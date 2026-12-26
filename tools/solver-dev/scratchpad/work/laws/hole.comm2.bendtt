@@ -1,2 +1,0 @@
-law__add__comm : ∀+x0 : Nat -> ∀+x1 : Nat -> {(Nat.add x0 x1) == (Nat.add x1 x0) : Nat} =
-  λ{}

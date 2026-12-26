@@ -1,4 +1,0 @@
-    case 1n++p M.Val.Min{+u0, +u1} @YP@:
-      match fx:
-        case (rg, ((+sa, +sb), _)):
-          MF.above_pre(ds, @BG@, @MINU@, @BH@, @BH@, MF.Run.pars(ds, @BG@, @MINU@, rg), Th.Pars.refl{{==}}, MF.above_min(ds, V.Val.back(ns, l, u0), V.Val.back(ns, l, u1), @BH@, qge_sound(@TPA@, p, m, l, u0, h, @XLA@, @YV@, @LLA@, kept(ds, ns, l, u0, @XLA@, C.Val.is_stop(@XLA@), forces(m, l, u0, log, sa)), fy, and_l(@QLA@, lg => C.Val.qge(p, m, tb, l, M.Ran.val(M.Val.force(m, tb, u1, lg)), @YV@, M.Ran.log(M.Val.force(m, tb, u1, lg))), e)), qge_sound(@TPA@, p, m, l, u1, h, @XLB@, @YV@, @LLB@, kept(ds, ns, l, u1, @XLB@, C.Val.is_stop(@XLB@), forces(m, l, u1, Got.log(@QLA@), sb)), fy, and_r(@QLA@, lg => C.Val.qge(p, m, tb, l, M.Ran.val(M.Val.force(m, tb, u1, lg)), @YV@, M.Ran.log(M.Val.force(m, tb, u1, lg))), e))))

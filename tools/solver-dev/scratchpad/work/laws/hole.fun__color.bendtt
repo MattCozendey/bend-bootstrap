@@ -1,2 +1,0 @@
-fun__color : ∀x0 : Color -> Color =
-  λ{}

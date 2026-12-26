@@ -1,2 +1,0 @@
-ft80 : {(mirror (full +n10)) == (full +n10) : Tree} =
-  {==}

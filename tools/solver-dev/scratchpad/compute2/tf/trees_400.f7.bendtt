@@ -1,2 +1,0 @@
-xf7 : {(mirror (full +n8)) == (full +n6) : Tree} =
-  {==}

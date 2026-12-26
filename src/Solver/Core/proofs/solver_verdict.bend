@@ -3,9 +3,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../impl.bend as S
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
@@ -39,26 +37,26 @@ def Is(b: Bool) -> Data:
 def Parts() -> Data:
   List<&2, V.Part>
 
-def Open(+i: S.Instance) -> Fi.Names():
+def Open(+i: D.Instance) -> Fi.Names():
   Sl.Instance.open(i)
 
-def G(+i: S.Instance) -> Fi.World():
-  V.World.given(Sl.Instance.open(i), Old.Instance.book(i))
+def G(+i: D.Instance) -> Fi.World():
+  V.World.given(Sl.Instance.open(i), Sl.Instance.book(i))
 
-type Given<-i: S.Instance, -x0: Sh.Shelf, -all: Fi.Choices(), -new: Fi.News(), -ps: Parts()> is Data:
+type Given<-i: D.Instance, -x0: Sh.Shelf, -all: Fi.Choices(), -new: Fi.News(), -ps: Parts()> is Data:
   Given{b: Tr.Base<i, G(i), x0, all, new>, fg: Is(T.Goals.fit(Sp.News.defs(new), Sp.Names.marked(i))), hp: Pl.Parts.In(Tr.Filled(i, G(i)), ps)}
 
 # the state, the part and what was accepted, as the try has them
-def T1(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ps: Parts()) -> V.Tried:
+def T1(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ps: Parts()) -> V.Tried:
   V.Tried{V.World.with(Open(i), G(i), all), Tr.X1(x0, all, new), Tr.Plain(i, ps), Nm.Trie.empty{}, Nil{}, Nil{}, Nm.Trie.empty{}}
 
 def P1(+x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names()) -> V.Part:
   Pt.P(Tr.X1(x0, all, new), Tr.Asked(ks, new))
 
-def Old1(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), step: Nat) -> V.Part:
+def Old1(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), step: Nat) -> V.Part:
   V.Part.known(step, Tr.Plain(i, ps), Nm.Trie.empty{}, P1(x0, all, new, ks))
 
-def Heads(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names()) -> Fi.Names():
+def Heads(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names()) -> Fi.Names():
   T.Names.in(Tr.Left(i, all, new), P1(x0, all, new, ks))
 
 def Ds(+x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names()) -> Fi.Defs():
@@ -67,15 +65,15 @@ def Ds(+x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names()) -> F
 def Raw(+x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +heads: Fi.Names(), +plain: Bool) -> Fi.Defs():
   Sl.Defs.headed(Ds(x0, all, new, ks), heads, plain)
 
-def base(-i: S.Instance, -x0: Sh.Shelf, -all: Fi.Choices(), -new: Fi.News(), -ps: Parts(), s: Given<i, x0, all, new, ps>) -> Tr.Base<i, G(i), x0, all, new>:
+def base(-i: D.Instance, -x0: Sh.Shelf, -all: Fi.Choices(), -new: Fi.News(), -ps: Parts(), s: Given<i, x0, all, new, ps>) -> Tr.Base<i, G(i), x0, all, new>:
   match s:
     case Given{b, fg, hp}:
       b
 
-def part_of(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), b: Tr.Base<i, G(i), x0, all, new>) -> {P1(x0, all, new, ks) == V.Part.of(Tr.Cs(x0, all, new, ks)) : V.Part}:
+def part_of(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), b: Tr.Base<i, G(i), x0, all, new>) -> {P1(x0, all, new, ks) == V.Part.of(Tr.Cs(x0, all, new, ks)) : V.Part}:
   Pt.part_is(Tr.X1(x0, all, new), Tr.Dw(i, G(i), all, new), Tr.Shelf.now(i, G(i), x0, all, new, b), Tr.Asked(ks, new))
 
-def raw_is(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +heads: Fi.Names(), +plain: Bool, +b: Tr.Base<i, G(i), x0, all, new>, eh: {Heads(i, x0, all, new, ks) == heads : Fi.Names()}) -> {Raw(x0, all, new, ks, heads, plain) == Tr.Tb(i, G(i), x0, all, new, ks, plain) : Fi.Defs()}:
+def raw_is(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +heads: Fi.Names(), +plain: Bool, +b: Tr.Base<i, G(i), x0, all, new>, eh: {Heads(i, x0, all, new, ks) == heads : Fi.Names()}) -> {Raw(x0, all, new, ks, heads, plain) == Tr.Tb(i, G(i), x0, all, new, ks, plain) : Fi.Defs()}:
   +c = Tr.Cs(x0, all, new, ks)
   %eh : {Raw(x0, all, new, ks, _, plain) == Tr.Tb(i, G(i), x0, all, new, ks, plain) : Fi.Defs()}
   %part_of(i, x0, all, new, ks, b) : {Raw(x0, all, new, ks, Heads(i, x0, all, new, ks), plain) == Pl.Book(Tr.Dw(i, G(i), all, new), c, T.Names.in(Tr.Left(i, all, new), _), plain) : Fi.Defs()}
@@ -83,7 +81,7 @@ def raw_is(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +
     Pt.book_is(Tr.X1(x0, all, new), Tr.Dw(i, G(i), all, new), Tr.Shelf.now(i, G(i), x0, all, new, b), Tr.Asked(ks, new)))
 
 # what the core says of the book is right
-def heard_ok(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), +heads: Fi.Names(), +plain: Bool, +step: Nat, +b: Tr.Base<i, G(i), x0, all, new>, +eh: {Heads(i, x0, all, new, ks) == heads : Fi.Names()}) ->
+def heard_ok(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), +heads: Fi.Names(), +plain: Bool, +step: Nat, +b: Tr.Base<i, G(i), x0, all, new>, +eh: {Heads(i, x0, all, new, ks) == heads : Fi.Names()}) ->
   Tr.Tried(i, G(i), x0, all, new, ks, ps, plain, step, T.Core.sized(step, Raw(x0, all, new, ks, heads, plain), Old1(i, x0, all, new, ks, ps, step))):
   +c = Tr.Cs(x0, all, new, ks)
   +tb = Tr.Tb(i, G(i), x0, all, new, ks, plain)
@@ -96,7 +94,7 @@ def heard_ok(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(),
 # A best result
 # -------------
 
-def partial_lasts(i: S.Instance, all: Fi.Choices(), new: Fi.News()) -> Is(V.Hint.lasts(T.Partial.of(i, all, new))):
+def partial_lasts(i: D.Instance, all: Fi.Choices(), new: Fi.News()) -> Is(V.Hint.lasts(T.Partial.of(i, all, new))):
   match all new:
     case Nil{} Nil{}:
       {==}
@@ -108,15 +106,15 @@ def partial_lasts(i: S.Instance, all: Fi.Choices(), new: Fi.News()) -> Is(V.Hint
       {==}
 
 # each goal has a type, by what the core said of it behind the defs of the try
-def Typed(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool) -> Data:
+def Typed(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool) -> Data:
   Sp.Goals.Typed(Raw(x0, all, new, ks, Heads(i, x0, all, new, ks), plain), T.Goals.free(i, new), new)
 
-def best_at(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool, b: Tr.Base<i, G(i), x0, all, new>, fg: Is(T.Goals.fit(Sp.News.defs(new), Sp.Names.marked(i))), w: Tr.Whole.In(i, G(i), x0, all, new, ks, plain), ty: Typed(i, x0, all, new, ks, plain)) -> Sp.Partial.Of<i, ks, T.Partial.of(i, all, new)>:
+def best_at(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool, b: Tr.Base<i, G(i), x0, all, new>, fg: Is(T.Goals.fit(Sp.News.defs(new), Sp.Names.marked(i))), w: Tr.Whole.In(i, G(i), x0, all, new, ks, plain), ty: Typed(i, x0, all, new, ks, plain)) -> Sp.Partial.Of<i, ks, T.Partial.of(i, all, new)>:
   match b:
     case Tr.Base{en, sf, ha, hw, hp, hn}:
       Sp.Partial.Of{x0, sf, all, new, plain, ha, hp, hw, fg, {==}, w, ty}
 
-def best_ok(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +why: List<&2, V.Why>, +s: Given<i, x0, all, new, ps>,
+def best_ok(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +why: List<&2, V.Why>, +s: Given<i, x0, all, new, ps>,
   h: Tr.Tried(i, G(i), x0, all, new, ks, ps, plain, step, V.Heard{why, True{}}), hn: Is(T.Whys.none(T.Whys.out(why, Tr.Heads(i, all, new, Tr.Cs(x0, all, new, ks))))), ty: Typed(i, x0, all, new, ks, plain)) -> Sp.Partial.Of<i, ks, T.Partial.of(i, all, new)>:
   match s:
     case Given{+b, fg, +hp}:
@@ -125,19 +123,19 @@ def best_ok(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), 
 # With goals
 # ----------
 
-def heads_is(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +heads: Fi.Names(), b: Tr.Base<i, G(i), x0, all, new>, eh: {Heads(i, x0, all, new, ks) == heads : Fi.Names()}) -> {heads == Tr.Heads(i, all, new, Tr.Cs(x0, all, new, ks)) : Fi.Names()}:
+def heads_is(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +heads: Fi.Names(), b: Tr.Base<i, G(i), x0, all, new>, eh: {Heads(i, x0, all, new, ks) == heads : Fi.Names()}) -> {heads == Tr.Heads(i, all, new, Tr.Cs(x0, all, new, ks)) : Fi.Names()}:
   Equal.trans(Fi.Names(), heads, Heads(i, x0, all, new, ks), Tr.Heads(i, all, new, Tr.Cs(x0, all, new, ks)), Equal.sym(Fi.Names(), Heads(i, x0, all, new, ks), heads, eh),
     Equal.cong(V.Part, Fi.Names(), p => T.Names.in(Tr.Left(i, all, new), p), P1(x0, all, new, ks), V.Part.of(Tr.Cs(x0, all, new, ks)), part_of(i, x0, all, new, ks, b)))
 
 # what was said when the answer is not a better result
-def none_ok(more: Bool, hs: List<&2, Sl.Hint>, +i: S.Instance, -ks: Fi.Names(), -stay: V.Best, -split: V.Best, h: H.Listed(i, hs)) -> Jd.Good(i, ks, stay, split, T.Judged.none(more, hs)):
+def none_ok(more: Bool, hs: List<&2, Sl.Hint>, +i: D.Instance, -ks: Fi.Names(), -stay: V.Best, -split: V.Best, h: H.Listed(i, hs)) -> Jd.Good(i, ks, stay, split, T.Judged.none(more, hs)):
   match more:
     case True{}:
       Unit{}
     case False{}:
       h
 
-def split_if(b: Bool, +i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +why: List<&2, V.Why>, +n: U32, +heads: Fi.Names(), +stay: V.Best, +split: V.Best, s: Given<i, x0, all, new, ps>,
+def split_if(b: Bool, +i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +why: List<&2, V.Why>, +n: U32, +heads: Fi.Names(), +stay: V.Best, +split: V.Best, s: Given<i, x0, all, new, ps>,
   h: Tr.Tried(i, G(i), x0, all, new, ks, ps, plain, step, V.Heard{why, True{}}), eh: {heads == Tr.Heads(i, all, new, Tr.Cs(x0, all, new, ks)) : Fi.Names()}, en: Is(T.Whys.none(T.Whys.out(why, heads))), ty: Is(b) -> Typed(i, x0, all, new, ks, plain)) ->
   Jd.Good(i, ks, stay, split, T.Judged.split.if(b, T.Best.of(True{}, n, i, all, new))):
   match b:
@@ -146,7 +144,7 @@ def split_if(b: Bool, +i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: F
     case False{}:
       Unit{}
 
-def goals_if(ok: Bool, sure: Bool, none: Bool, le: Bool, +i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +why: List<&2, V.Why>, +n: U32, +more: Bool, +heads: Fi.Names(), -typed: Unit -> Bool, +tb: Bool, +et: {tb == typed(Unit{}) : Bool}, +stay: V.Best, +split: V.Best, s: Given<i, x0, all, new, ps>,
+def goals_if(ok: Bool, sure: Bool, none: Bool, le: Bool, +i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +why: List<&2, V.Why>, +n: U32, +more: Bool, +heads: Fi.Names(), -typed: Unit -> Bool, +tb: Bool, +et: {tb == typed(Unit{}) : Bool}, +stay: V.Best, +split: V.Best, s: Given<i, x0, all, new, ps>,
   h: Tr.Tried(i, G(i), x0, all, new, ks, ps, plain, step, V.Heard{why, sure}), eh: {heads == Tr.Heads(i, all, new, Tr.Cs(x0, all, new, ks)) : Fi.Names()}, ty: Is(tb) -> Typed(i, x0, all, new, ks, plain), en: {T.Whys.none(T.Whys.out(why, heads)) == none : Bool}, e: {Bool.and(sure, Bool.and(none, le)) == ok : Bool}) ->
   Jd.Good(i, ks, stay, split, T.Judged.if(ok, u => T.Judged.split.if(typed(u), T.Best.of(True{}, n, i, all, new)), more, Nil{})):
   match ok sure none:
@@ -160,7 +158,7 @@ def goals_if(ok: Bool, sure: Bool, none: Bool, le: Bool, +i: S.Instance, +x0: Sh
       %et : Jd.Good(i, ks, stay, split, T.Judged.split.if(_, T.Best.of(True{}, n, i, all, new)))
       split_if(tb, i, x0, all, new, ks, ps, plain, step, why, n, heads, stay, split, s, h, eh, en, ty)
 
-def goals_ok(x: V.Heard, +i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +heads: Fi.Names(), -typed: Unit -> Bool, +tb: Bool, +et: {tb == typed(Unit{}) : Bool}, +stay: V.Best, +split: V.Best, s: Given<i, x0, all, new, ps>,
+def goals_ok(x: V.Heard, +i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +heads: Fi.Names(), -typed: Unit -> Bool, +tb: Bool, +et: {tb == typed(Unit{}) : Bool}, +stay: V.Best, +split: V.Best, s: Given<i, x0, all, new, ps>,
   h: Tr.Tried(i, G(i), x0, all, new, ks, ps, plain, step, x), eh: {heads == Tr.Heads(i, all, new, Tr.Cs(x0, all, new, ks)) : Fi.Names()}, ty: Is(tb) -> Typed(i, x0, all, new, ks, plain)) ->
   Jd.Good(i, ks, stay, split, T.Judged.goals(x, heads, all, new, typed, step, i, split)):
   match x:
@@ -172,7 +170,7 @@ def goals_ok(x: V.Heard, +i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new
 # With holes that have no body
 # ----------------------------
 
-def wins(+whole: Bool, told: Bool, +n: U32, +i: S.Instance, +all: Fi.Choices(), was: V.Best, et: {T.Best.is_told(was) == told : Bool}, h: Is(Bool.or(whole, Bool.not(told)))) -> Jd.Wins(was, T.Best.of(whole, n, i, all, Nil{})):
+def wins(+whole: Bool, told: Bool, +n: U32, +i: D.Instance, +all: Fi.Choices(), was: V.Best, et: {T.Best.is_told(was) == told : Bool}, h: Is(Bool.or(whole, Bool.not(told)))) -> Jd.Wins(was, T.Best.of(whole, n, i, all, Nil{})):
   match whole told:
     case True{} _:
       partial_lasts(i, all, Nil{})
@@ -181,7 +179,7 @@ def wins(+whole: Bool, told: Bool, +n: U32, +i: S.Instance, +all: Fi.Choices(), 
     case False{} True{}:
       K.ff(Jd.Wins(was, V.Best{n, None{}}), h)
 
-def stay_ok(sure: Bool, none: Bool, +i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +why: List<&2, V.Why>, +n: U32, s: Given<i, x0, all, Nil{}, ps>,
+def stay_ok(sure: Bool, none: Bool, +i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +why: List<&2, V.Why>, +n: U32, s: Given<i, x0, all, Nil{}, ps>,
   h: Tr.Tried(i, G(i), x0, all, Nil{}, ks, ps, plain, step, V.Heard{why, sure}), en: {T.Whys.none(T.Whys.out(why, Tr.Heads(i, all, Nil{}, Tr.Cs(x0, all, Nil{}, ks)))) == none : Bool}) -> Sp.Best.Ok(i, ks, T.Best.of(Bool.and(sure, none), n, i, all, Nil{})):
   match sure none:
     case True{} True{}:
@@ -191,12 +189,12 @@ def stay_ok(sure: Bool, none: Bool, +i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choi
     case False{} _:
       Unit{}
 
-def names_ha(-i: S.Instance, -x0: Sh.Shelf, -all: Fi.Choices(), -new: Fi.News(), -ps: Parts(), s: Given<i, x0, all, new, ps>) -> Pl.In(Sh.Choices.names(all), Open(i)):
+def names_ha(-i: D.Instance, -x0: Sh.Shelf, -all: Fi.Choices(), -new: Fi.News(), -ps: Parts(), s: Given<i, x0, all, new, ps>) -> Pl.In(Sh.Choices.names(all), Open(i)):
   match s:
     case Given{Tr.Base{_, _, ha, _, _, _}, _, _}:
       ha
 
-def heads_if(ok: Bool, +a: Bool, +b: Bool, +sure: Bool, +i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +why: List<&2, V.Why>, +n: U32, +more: Bool, +heads: Fi.Names(), +hints: List<&2, Sl.Hint>, +stay: V.Best, +split: V.Best, +s: Given<i, x0, all, Nil{}, ps>,
+def heads_if(ok: Bool, +a: Bool, +b: Bool, +sure: Bool, +i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +why: List<&2, V.Why>, +n: U32, +more: Bool, +heads: Fi.Names(), +hints: List<&2, Sl.Hint>, +stay: V.Best, +split: V.Best, +s: Given<i, x0, all, Nil{}, ps>,
   h: Tr.Tried(i, G(i), x0, all, Nil{}, ks, ps, plain, step, V.Heard{why, sure}), eh: {heads == Tr.Heads(i, all, Nil{}, Tr.Cs(x0, all, Nil{}, ks)) : Fi.Names()}, hl: H.Listed(i, hints),
   +e: {Bool.and(a, Bool.and(b, Bool.or(Bool.and(sure, T.Whys.none(T.Whys.out(why, heads))), Bool.not(T.Best.is_told(stay))))) == ok : Bool}) ->
   Jd.Good(i, ks, stay, split, T.Judged.if(ok, u => T.Judged.stays{all, T.Best.of(Bool.and(sure, T.Whys.none(T.Whys.out(why, heads))), n, i, all, Nil{}), hints}, more, hints)):
@@ -212,7 +210,7 @@ def heads_if(ok: Bool, +a: Bool, +b: Bool, +sure: Bool, +i: S.Instance, +x0: Sh.
         Sp.And{wins(whole, T.Best.is_told(stay), n, i, all, stay, {==}, K.and.r(b, c, K.and.r(a, Bool.and(b, c), e))), hl}}}
 
 # the hints of what the core said
-def heads_hints(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names(), +plain: Bool, +why: List<&2, V.Why>, +heads: Fi.Names(), s: Tr.Base<i, G(i), x0, all, Nil{}>, x: Hh.Whys(Sl.Defs.headed(Ds(x0, all, Nil{}, ks), heads, plain), why), eh: {Heads(i, x0, all, Nil{}, ks) == heads : Fi.Names()}) ->
+def heads_hints(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names(), +plain: Bool, +why: List<&2, V.Why>, +heads: Fi.Names(), s: Tr.Base<i, G(i), x0, all, Nil{}>, x: Hh.Whys(Sl.Defs.headed(Ds(x0, all, Nil{}, ks), heads, plain), why), eh: {Heads(i, x0, all, Nil{}, ks) == heads : Fi.Names()}) ->
   H.Listed(i, T.Whys.hints(T.Whys.out(why, heads), heads, plain, Ds(x0, all, Nil{}, ks), Open(i))):
   match s:
     case Tr.Base{+en, +sf, +ha, +hw, +hp, +hn}:
@@ -226,7 +224,7 @@ def heads_hints(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names
       Hh.hints_ok(why, i, w, c, heads, plain, Fd.closed_at(i, w, x1, sf1, Tr.Asked(ks, Nil{})), ho, Pl.in_two(heads, Open(i), Tr.Own(i), ho, hw), Fd.kept_names(i, w, x1, sf1, Tr.Asked(ks, Nil{})),
         (%eb : Hh.Whys(Sl.Defs.headed(_, heads, plain), why); x))
 
-def heads_ok(x: V.Heard, +i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +heads: Fi.Names(), +stay: V.Best, +split: V.Best, +s: Given<i, x0, all, Nil{}, ps>,
+def heads_ok(x: V.Heard, +i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +heads: Fi.Names(), +stay: V.Best, +split: V.Best, +s: Given<i, x0, all, Nil{}, ps>,
   +h: Tr.Tried(i, G(i), x0, all, Nil{}, ks, ps, plain, step, x), xs: Hh.Whys(Sl.Defs.headed(Ds(x0, all, Nil{}, ks), heads, plain), Fd.Heard.why(x)), +eh: {Heads(i, x0, all, Nil{}, ks) == heads : Fi.Names()}) ->
   Jd.Good(i, ks, stay, split, T.Judged.heads(x, heads, all, plain, Ds(x0, all, Nil{}, ks), step, i, stay)):
   match x:
@@ -243,10 +241,10 @@ def heads_ok(x: V.Heard, +i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks:
 # With a body for each hole
 # -------------------------
 
-def W1(+i: S.Instance, +all: Fi.Choices()) -> Fi.World():
+def W1(+i: D.Instance, +all: Fi.Choices()) -> Fi.World():
   V.World.with(Open(i), G(i), all)
 
-def tried_one(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ps: Parts(), s: Given<i, x0, all, Nil{}, ps>) -> Sp.Tried.Ok(i, T1(i, x0, all, Nil{}, ps)):
+def tried_one(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ps: Parts(), s: Given<i, x0, all, Nil{}, ps>) -> Sp.Tried.Ok(i, T1(i, x0, all, Nil{}, ps)):
   match s:
     case Given{Tr.Base{+en, +sf, +ha, +hw, +hp, +hn}, _, +hs}:
       +ed = Equal.sym(Fi.Defs(), Tr.Filled(i, W1(i, all)), Tr.Dw(i, G(i), all, Nil{}), Fi.fill_with(i, G(i), all, en, ha))
@@ -254,17 +252,17 @@ def tried_one(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ps: Parts(), s
       Sp.Tried.Of{Fi.with_length(Open(i), G(i), all, en), (%ed : Sp.Shelf.For<Tr.X1(x0, all, Nil{}), _>; Tr.Shelf.now(i, G(i), x0, all, Nil{}, b)),
         (%ed : Pl.Parts.In(_, Tr.Plain(i, ps)); Tr.parts_now(i, G(i), x0, all, Nil{}, ps, b, hs)), Unit{}, Unit{}, Unit{}, Unit{}}
 
-def known_one(-i: S.Instance, -w: Fi.World(), -x: Sh.Shelf, -ps: Parts(), -os: Nm.Trie<On.One>, h: Sp.Tried.Ok(i, V.Tried{w, x, ps, os, Nil{}, Nil{}, Nm.Trie.empty{}})) -> Jb.Known<i, w, ps, os>:
+def known_one(-i: D.Instance, -w: Fi.World(), -x: Sh.Shelf, -ps: Parts(), -os: Nm.Trie<On.One>, h: Sp.Tried.Ok(i, V.Tried{w, x, ps, os, Nil{}, Nil{}, Nm.Trie.empty{}})) -> Jb.Known<i, w, ps, os>:
   match h:
     case Sp.Tried.Of{_, _, a, b, _, _, _}:
       Jb.Known{a, b}
 
-def fails_ok(t: V.Tried, +i: S.Instance, +ks: Fi.Names(), +p: V.Part, h: Sp.Tried.Ok(i, t)) -> H.Listed(i, V.Fails.hints(V.Tried.fails(t), ks, p, Open(i))):
+def fails_ok(t: V.Tried, +i: D.Instance, +ks: Fi.Names(), +p: V.Part, h: Sp.Tried.Ok(i, t)) -> H.Listed(i, V.Fails.hints(V.Tried.fails(t), ks, p, Open(i))):
   match t h:
     case V.Tried{+w, +x, +ps, +os, +fs, _, _} Sp.Tried.Of{_, sf, _, _, hs, _, _}:
       H.once_all(V.Fails.said(fs, ks, p, Open(i)), i, Nm.Trie.empty{}, Fd.said_true(fs, i, w, x, sf, ks, p, Open(i), hs))
 
-def world_if(b: Bool, +t: V.Tried, +i: S.Instance, +ks: Fi.Names(), +p: V.Part, +stay: V.Best, +split: V.Best, +h: Sp.Tried.Ok(i, t), e: {V.Tried.has(t, ks) == b : Bool}) -> Jd.Good(i, ks, stay, split, T.Judged.world.if(b, t, ks, p, Open(i))):
+def world_if(b: Bool, +t: V.Tried, +i: D.Instance, +ks: Fi.Names(), +p: V.Part, +stay: V.Best, +split: V.Best, +h: Sp.Tried.Ok(i, t), e: {V.Tried.has(t, ks) == b : Bool}) -> Jd.Good(i, ks, stay, split, T.Judged.world.if(b, t, ks, p, Open(i))):
   match b:
     case True{}:
       Sp.And{h, e}
@@ -272,7 +270,7 @@ def world_if(b: Bool, +t: V.Tried, +i: S.Instance, +ks: Fi.Names(), +p: V.Part, 
       +fs = V.Tried.fails(t)
       none_ok(Bool.not(V.Fails.are_last(fs, ks, p, Open(i))), V.Fails.hints(fs, ks, p, Open(i)), i, ks, stay, split, fails_ok(t, i, ks, p, h))
 
-def world_ok(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names(), +ps: Parts(), +step: Nat, +p: V.Part, +stay: V.Best, +split: V.Best, s: Given<i, x0, all, Nil{}, ps>) ->
+def world_ok(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names(), +ps: Parts(), +step: Nat, +p: V.Part, +stay: V.Best, +split: V.Best, s: Given<i, x0, all, Nil{}, ps>) ->
   Jd.Good(i, ks, stay, split, T.Judged.world(V.Tried.run(V.Job.of(ks, step, i, Tr.X1(x0, all, Nil{}), Tr.Plain(i, ps), Nm.Trie.empty{}), T1(i, x0, all, Nil{}, ps)), ks, p, Open(i))):
   +x1 = Tr.X1(x0, all, Nil{})
   +pl = Tr.Plain(i, ps)
@@ -288,7 +286,7 @@ def world_ok(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names(),
 def whys_now(+n: Sl.Sizes, +ds: Fi.Defs(), +old: V.Part) -> Hh.Whys(ds, Fd.Heard.why(V.Part.heard(n, ds, old))):
   Fd.heard_whys(ds, Rn.Part.s(old), V.Part.heard(n, ds, old), V.Part.heard(n, ds, old), {==}, Rn.part_heard(n, ds, old, Wh.whole_read(n, ds)))
 
-def judge_ok(new: Fi.News(), heads: Fi.Names(), +i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names(), +ps: Parts(), +step: Nat, +stay: V.Best, +split: V.Best, +s: Given<i, x0, all, new, ps>, +eh: {Heads(i, x0, all, new, ks) == heads : Fi.Names()}) ->
+def judge_ok(new: Fi.News(), heads: Fi.Names(), +i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names(), +ps: Parts(), +step: Nat, +stay: V.Best, +split: V.Best, +s: Given<i, x0, all, new, ps>, +eh: {Heads(i, x0, all, new, ks) == heads : Fi.Names()}) ->
   Jd.Good(i, ks, stay, split, T.Trial.judge(T.Trial{all, new, T1(i, x0, all, new, ps), P1(x0, all, new, ks), Old1(i, x0, all, new, ks, ps, step), heads, step}, ks, i, stay, split)):
   match new heads:
     case Nil{} Nil{}:

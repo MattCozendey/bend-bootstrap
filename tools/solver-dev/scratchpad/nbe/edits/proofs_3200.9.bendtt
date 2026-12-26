@@ -1,2 +1,0 @@
-Bl505 : ∀x0 : An912 -> (Pair -(Cpy -An912 -x0) -(Cpy -An912 -x0)) =
-  Σx0 : <Bn505, Bc505> -> (Bl505.arms x0)

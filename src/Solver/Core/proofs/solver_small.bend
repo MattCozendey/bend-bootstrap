@@ -7,7 +7,6 @@ import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../impl.bend as C
 import ../laws.bend as L
 import ../rest.bend as Y
@@ -53,46 +52,46 @@ def no_yes(-G: Type, -b: Bool, n: {b == False{} : Bool}, y: Is(b)) -> G:
 # How many defs have the name
 # ---------------------------
 
-def keep_step(b: Bool, c: Bool, +d: Bk.Def, -a: Defs(), -r: Defs(), +k: Name(), +ec: {Sd.Name.is_eq(L.Def.name(d), k) == c : Bool}, hc: Is(c) -> Is(b), ih: {Old.Defs.count(a, k) == Old.Defs.count(r, k) : Nat}) ->
-  {Old.Defs.count(D.Defs.keep.if(b, d, a), k) == Old.Defs.count(Con{d, r}, k) : Nat}:
+def keep_step(b: Bool, c: Bool, +d: Bk.Def, -a: Defs(), -r: Defs(), +k: Name(), +ec: {Sd.Name.is_eq(L.Def.name(d), k) == c : Bool}, hc: Is(c) -> Is(b), ih: {Sl.Defs.count(a, k) == Sl.Defs.count(r, k) : Nat}) ->
+  {Sl.Defs.count(D.Defs.keep.if(b, d, a), k) == Sl.Defs.count(Con{d, r}, k) : Nat}:
   match b c:
     case True{} _:
-      Equal.cong(Nat, Nat, x => Old.Defs.count.if(Sd.Name.is_eq(Old.Def.name(d), k), x), Old.Defs.count(a, k), Old.Defs.count(r, k), ih)
+      Equal.cong(Nat, Nat, x => Sl.Defs.count.if(Sd.Name.is_eq(Sl.Def.name(d), k), x), Sl.Defs.count(a, k), Sl.Defs.count(r, k), ih)
     case False{} True{}:
-      K.ff({Old.Defs.count(a, k) == Old.Defs.count(Con{d, r}, k) : Nat}, hc({==}))
+      K.ff({Sl.Defs.count(a, k) == Sl.Defs.count(Con{d, r}, k) : Nat}, hc({==}))
     case False{} False{}:
       match d:
         case Bk.Def{+n, T, v, o}:
-          %Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, ec) : {Old.Defs.count(a, k) == Old.Defs.count.if(_, Old.Defs.count(r, k)) : Nat}
+          %Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, ec) : {Sl.Defs.count(a, k) == Sl.Defs.count.if(_, Sl.Defs.count(r, k)) : Nat}
           ih
 
 def same_has(+n: Name(), +k: Name(), +ks: Names(), hk: Is(Th.Names.has(ks, k)), e: Is(Sd.Name.is_eq(n, k))) -> Is(Th.Names.has(ks, n)):
   %Equal.sym(Name(), n, k, Np.name.eq(n, k, e)) : Is(Th.Names.has(ks, _))
   hk
 
-def count_keep(ds: Defs(), +ks: Names(), +k: Name(), +hk: Is(Th.Names.has(ks, k))) -> {Old.Defs.count(D.Defs.keep(ds, ks), k) == Old.Defs.count(ds, k) : Nat}:
+def count_keep(ds: Defs(), +ks: Names(), +k: Name(), +hk: Is(Th.Names.has(ks, k))) -> {Sl.Defs.count(D.Defs.keep(ds, ks), k) == Sl.Defs.count(ds, k) : Nat}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
       keep_step(Th.Names.has(ks, n), Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, D.Defs.keep(r, ks), r, k, {==}, e => same_has(n, k, ks, hk, e), count_keep(r, ks, k, hk))
 
-def head_count(b: Bool, +plain: Bool, +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -a: Defs(), -r: Defs(), +k: Name(), ih: {Old.Defs.count(a, k) == Old.Defs.count(r, k) : Nat}) ->
-  {Old.Defs.count(Con{Sl.Def.headed(b, plain, n, T, v, o), a}, k) == Old.Defs.count(Con{Bk.Def{n, T, v, o}, r}, k) : Nat}:
+def head_count(b: Bool, +plain: Bool, +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -a: Defs(), -r: Defs(), +k: Name(), ih: {Sl.Defs.count(a, k) == Sl.Defs.count(r, k) : Nat}) ->
+  {Sl.Defs.count(Con{Sl.Def.headed(b, plain, n, T, v, o), a}, k) == Sl.Defs.count(Con{Bk.Def{n, T, v, o}, r}, k) : Nat}:
   match b:
     case True{}:
-      Equal.cong(Nat, Nat, x => Old.Defs.count.if(Sd.Name.is_eq(n, k), x), Old.Defs.count(a, k), Old.Defs.count(r, k), ih)
+      Equal.cong(Nat, Nat, x => Sl.Defs.count.if(Sd.Name.is_eq(n, k), x), Sl.Defs.count(a, k), Sl.Defs.count(r, k), ih)
     case False{}:
-      Equal.cong(Nat, Nat, x => Old.Defs.count.if(Sd.Name.is_eq(n, k), x), Old.Defs.count(a, k), Old.Defs.count(r, k), ih)
+      Equal.cong(Nat, Nat, x => Sl.Defs.count.if(Sd.Name.is_eq(n, k), x), Sl.Defs.count(a, k), Sl.Defs.count(r, k), ih)
 
-def count_small(ds: Defs(), +real: Real(), +plain: Bool, +k: Name()) -> {Old.Defs.count(Q.Defs.small(ds, real, plain), k) == Old.Defs.count(ds, k) : Nat}:
+def count_small(ds: Defs(), +real: Real(), +plain: Bool, +k: Name()) -> {Sl.Defs.count(Q.Defs.small(ds, real, plain), k) == Sl.Defs.count(ds, k) : Nat}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
       head_count(Bool.not(Y.Marks.has(n, real)), plain, n, T, v, o, Q.Defs.small(r, real, plain), r, k, count_small(r, real, plain, k))
 
-def len_step(b: Bool, c: Bool, -d: Bk.Def, -a: Defs(), -m: Nat, e: {b == c : Bool}, ih: {List.length(&2, Bk.Def, a) == m : Nat}) -> {List.length(&2, Bk.Def, D.Defs.keep.if(b, d, a)) == Old.Defs.count.if(c, m) : Nat}:
+def len_step(b: Bool, c: Bool, -d: Bk.Def, -a: Defs(), -m: Nat, e: {b == c : Bool}, ih: {List.length(&2, Bk.Def, a) == m : Nat}) -> {List.length(&2, Bk.Def, D.Defs.keep.if(b, d, a)) == Sl.Defs.count.if(c, m) : Nat}:
   match b c:
     case True{} True{}:
       Equal.cong(Nat, Nat, x => 1n+x, List.length(&2, Bk.Def, a), m, ih)
@@ -118,12 +117,12 @@ def or_no(b: Bool, -c: Bool, e: {b == c : Bool}) -> {Bool.or(b, False{}) == c : 
     case False{}:
       e
 
-def len_count(ds: Defs(), +k: Name()) -> {List.length(&2, Bk.Def, D.Defs.keep(ds, [k])) == Old.Defs.count(ds, k) : Nat}:
+def len_count(ds: Defs(), +k: Name()) -> {List.length(&2, Bk.Def, D.Defs.keep(ds, [k])) == Sl.Defs.count(ds, k) : Nat}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
-      len_step(Th.Names.has([k], n), Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, D.Defs.keep(r, [k]), Old.Defs.count(r, k), or_no(Sd.Name.is_eq(k, n), Sd.Name.is_eq(n, k), turn_if(Sd.Name.is_eq(k, n), k, n, {==})), len_count(r, k))
+      len_step(Th.Names.has([k], n), Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, D.Defs.keep(r, [k]), Sl.Defs.count(r, k), or_no(Sd.Name.is_eq(k, n), Sd.Name.is_eq(n, k), turn_if(Sd.Name.is_eq(k, n), k, n, {==})), len_count(r, k))
 
 def one_len(ds: Defs(), h: Is(V.Defs.is_one(ds))) -> {List.length(&2, Bk.Def, ds) == 1n : Nat}:
   match ds:
@@ -135,8 +134,8 @@ def one_len(ds: Defs(), h: Is(V.Defs.is_one(ds))) -> {List.length(&2, Bk.Def, ds
       K.ff({1n+(1n+List.length(&2, Bk.Def, b)) == 1n : Nat}, h)
 
 # the solver looks at the shelf to see that one def has the name
-def once(+x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, +k: Name(), h: Is(V.Defs.is_one(Q.Shelf.names(x, [k])))) -> {Old.Defs.count(ds, k) == 1n : Nat}:
-  Equal.trans(Nat, Old.Defs.count(ds, k), List.length(&2, Bk.Def, D.Defs.keep(ds, [k])), 1n, Equal.sym(Nat, List.length(&2, Bk.Def, D.Defs.keep(ds, [k])), Old.Defs.count(ds, k), len_count(ds, k)),
+def once(+x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, +k: Name(), h: Is(V.Defs.is_one(Q.Shelf.names(x, [k])))) -> {Sl.Defs.count(ds, k) == 1n : Nat}:
+  Equal.trans(Nat, Sl.Defs.count(ds, k), List.length(&2, Bk.Def, D.Defs.keep(ds, [k])), 1n, Equal.sym(Nat, List.length(&2, Bk.Def, D.Defs.keep(ds, [k])), Sl.Defs.count(ds, k), len_count(ds, k)),
     one_len(D.Defs.keep(ds, [k]), (%Sb.taken(x, ds, p, [k]) : Is(V.Defs.is_one(_)); h)))
 
 # Where the def is
@@ -151,26 +150,26 @@ def there_more(+r: Defs(), -n: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +k: N
       There{1n+j, (%Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, eb) : {Lv.Book.index.if(_, Lv.Book.index(r, k)) == Some{1n+j} : Maybe<&2, Nat>};
         %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(r, k), Some{j}, at) : {Lv.Book.index.if(False{}, _) == Some{1n+j} : Maybe<&2, Nat>}; {==})}
 
-def there_if(b: Bool, +r: Defs(), -n: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +k: Name(), +eb: {Sd.Name.is_eq(n, k) == b : Bool}, h: Is(Nat.is_lt(0n, Old.Defs.count.if(b, Old.Defs.count(r, k)))), go: Is(Nat.is_lt(0n, Old.Defs.count(r, k))) -> There<r, k>) -> There<Con{Bk.Def{n, T, v, o}, r}, k>:
+def there_if(b: Bool, +r: Defs(), -n: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +k: Name(), +eb: {Sd.Name.is_eq(n, k) == b : Bool}, h: Is(Nat.is_lt(0n, Sl.Defs.count.if(b, Sl.Defs.count(r, k)))), go: Is(Nat.is_lt(0n, Sl.Defs.count(r, k))) -> There<r, k>) -> There<Con{Bk.Def{n, T, v, o}, r}, k>:
   match b:
     case True{}:
       There{0n, (%Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, eb) : {Lv.Book.index.if(_, Lv.Book.index(r, k)) == Some{0n} : Maybe<&2, Nat>}; {==})}
     case False{}:
       there_more(r, n, T, v, o, k, eb, go(h))
 
-def there(ds: Defs(), +k: Name(), h: Is(Nat.is_lt(0n, Old.Defs.count(ds, k)))) -> There<ds, k>:
+def there(ds: Defs(), +k: Name(), h: Is(Nat.is_lt(0n, Sl.Defs.count(ds, k)))) -> There<ds, k>:
   match ds:
     case Nil{}:
       K.ff(There<Nil{}, k>, h)
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
       there_if(Sd.Name.is_eq(n, k), r, n, T, v, o, k, {==}, h, y => there(r, k, y))
 
-def small_there(+x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, +js: Names(), +real: Real(), +k: Name(), +hk: Is(Th.Names.has(js, k)), c: {Old.Defs.count(ds, k) == 1n : Nat}) -> There<Q.Small.book(js, real, x), k>:
+def small_there(+x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, +js: Names(), +real: Real(), +k: Name(), +hk: Is(Th.Names.has(js, k)), c: {Sl.Defs.count(ds, k) == 1n : Nat}) -> There<Q.Small.book(js, real, x), k>:
   +ns = D.Defs.keep(ds, js)
   +S = Q.Small.book(js, real, x)
   +o = Q.Defs.is_open(ns, real)
-  there(S, k, (%Equal.sym(Defs(), S, Q.Defs.made(ns, real), Sb.book_is(x, ds, p, js, real)) : Is(Nat.is_lt(0n, Old.Defs.count(_, k)));
-    %Equal.sym(Nat, Old.Defs.count(Q.Defs.small(ns, real, o), k), 1n, Equal.trans(Nat, Old.Defs.count(Q.Defs.small(ns, real, o), k), Old.Defs.count(ns, k), 1n, count_small(ns, real, o, k), Equal.trans(Nat, Old.Defs.count(ns, k), Old.Defs.count(ds, k), 1n, count_keep(ds, js, k, hk), c))) : Is(Nat.is_lt(0n, _)); {==}))
+  there(S, k, (%Equal.sym(Defs(), S, Q.Defs.made(ns, real), Sb.book_is(x, ds, p, js, real)) : Is(Nat.is_lt(0n, Sl.Defs.count(_, k)));
+    %Equal.sym(Nat, Sl.Defs.count(Q.Defs.small(ns, real, o), k), 1n, Equal.trans(Nat, Sl.Defs.count(Q.Defs.small(ns, real, o), k), Sl.Defs.count(ns, k), 1n, count_small(ns, real, o, k), Equal.trans(Nat, Sl.Defs.count(ns, k), Sl.Defs.count(ds, k), 1n, count_keep(ds, js, k, hk), c))) : Is(Nat.is_lt(0n, _)); {==}))
 
 def get_lt(ds: Defs(), j: Nat, -d: Bk.Def, h: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>}) -> Is(Nat.is_lt(j, List.length(&2, Bk.Def, ds))):
   match ds j:
@@ -252,7 +251,7 @@ type Try<-x: Sh.Shelf, -ds: Defs(), -asked: Names(), -real: Real(), -js: Names()
     p: Sp.Shelf.For<x, ds>, ek: {Q.Small.names(asked, real, x) == Some{js} : Maybe<&2, Names()>}, all: O.In(asked, js),
     ec: Ru.AllJudged(Q.Small.book(js, real, x), V.Marks.of(V.Names.out(js, V.Marks.of(asked))), why, List.length(&2, Bk.Def, Q.Small.book(js, real, x)))}
 
-def stands_at(+x: Sh.Shelf, +ds: Defs(), +asked: Names(), +real: Real(), +js: Names(), +why: Rc.Whys(), +k: Name(), +ks: Names(), +c: {Old.Defs.count(ds, k) == 1n : Nat}, +p: Sp.Shelf.For<x, ds>, +ek: {Q.Small.names(asked, real, x) == Some{js} : Maybe<&2, Names()>},
+def stands_at(+x: Sh.Shelf, +ds: Defs(), +asked: Names(), +real: Real(), +js: Names(), +why: Rc.Whys(), +k: Name(), +ks: Names(), +c: {Sl.Defs.count(ds, k) == 1n : Nat}, +p: Sp.Shelf.For<x, ds>, +ek: {Q.Small.names(asked, real, x) == Some{js} : Maybe<&2, Names()>},
   ec: Ru.AllJudged(Q.Small.book(js, real, x), V.Marks.of(V.Names.out(js, V.Marks.of(asked))), why, List.length(&2, Bk.Def, Q.Small.book(js, real, x))), hk: Is(Th.Names.has(asked, k)), hb: {Y.Marks.has(k, V.Whys.marks(why)) == False{} : Bool},
   ej: {Q.Small.names([k], real, x) == Some{ks} : Maybe<&2, Names()>}, t: There<Q.Small.book(js, real, x), k>) -> Sp.Stood<ds, k, Q.Small.marks(ks, real)>:
   match t:
@@ -347,9 +346,9 @@ def tells_bs(-x: V.Ran, -bs: Bytes(), t: Tells<x, bs>) -> {Ran.bs(x) == bs : Byt
 def ran_bs(+small: Bool, +n: Sl.Sizes, +ds: Defs(), old: V.Part) -> {Ran.bs(V.Part.ran(small, n, ds, old)) == V.Part.letters(n, ds, old) : Bytes()}:
   match old:
     case V.Part{Nil{}, s}:
-      tells_bs(V.Part.ran(small, n, ds, V.Part{Nil{}, s}), V.Part.letters(n, ds, V.Part{Nil{}, s}), all_bs(C.Core.run(L.Command.ask(0, V.Defs.count(ds)), L.Core.after(Sl.Commands.whole(n, ds), C.Core.first())), small, ds))
+      tells_bs(V.Part.ran(small, n, ds, V.Part{Nil{}, s}), V.Part.letters(n, ds, V.Part{Nil{}, s}), all_bs(C.Core.run(L.Command.ask(0, V.Defs.count(ds)), V.Core.book(n, ds, C.Core.first())), small, ds))
     case V.Part{Con{+k, +ks}, +s}:
-      tells_bs(V.Part.ran(small, n, ds, V.Part{Con{k, ks}, s}), V.Part.letters(n, ds, V.Part{Con{k, ks}, s}), each_bs(ds, small, ds, s, s, 0, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first())))
+      tells_bs(V.Part.ran(small, n, ds, V.Part{Con{k, ks}, s}), V.Part.letters(n, ds, V.Part{Con{k, ks}, s}), each_bs(ds, small, ds, s, s, 0, V.Core.book(n, ds, C.Core.first())))
 
 def told_ran(x: V.Ran, -ds: Defs()) -> {Told.h(V.Told.ran(x, ds)) == V.Heard.of(ds, Ran.bs(x), 0n, Nil{}, True{}) : V.Heard}:
   match x:

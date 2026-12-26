@@ -1,2 +1,0 @@
-An1956 : *(.Q2) =
-  λ{(,): λ{.Cl1955: λ{(,): λ+x0 => λ{(): {==}; λ{}}}; λ{.Cn1955: λ{(,): λ+x0 => λ{(,): λ+x1 => λ{(): %(csize1955__mir +x1) : x2, x3 => {(add (csize1955 (cmir1955 x1)) (csize1955 (cmir1955 x0))) == (add (csize1955 x0) x2) : Nat}; %(csize1955__mir +x0) : x2, x3 => {(add (csize1955 (cmir1955 x1)) (csize1955 (cmir1955 x0))) == (add x2 (csize1955 (cmir1955 x1))) : Nat}; %(add__comm (csize1955 (cmir1955 x0)) +(csize1955 (cmir1955 x1))) : x2, x3 => {x2 == (add (csize1955 (cmir1955 x0)) (csize1955 (cmir1955 x1))) : Nat}; {==}; λ{}}}}; λ{}}}}

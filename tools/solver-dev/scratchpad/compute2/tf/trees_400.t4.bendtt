@@ -1,2 +1,0 @@
-xt4 : {(alltrue (full +n11)) == (.T, ()) : Bool} =
-  {==}

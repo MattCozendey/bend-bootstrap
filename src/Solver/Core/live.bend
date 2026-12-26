@@ -530,7 +530,7 @@ def Term.row(k: Nat, v: S.View, uses: Array<U32>, +l: U32, +g: Guard, rest: Todo
     # K.ANN
     case 5n S.View{s, _, x, _, _}:
       Walk.on(s, uses, Todo.term{l, g, True{}, x, rest})
-    # K.LET
+    # a Let
     case 6n S.View{s, +m, x, f, _}:
       Walk.bind(
         s, uses, l, S.Quan.of(m),

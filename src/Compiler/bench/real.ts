@@ -11,7 +11,6 @@
 // imports
 
 import { join } from "node:path";
-import { REPO } from "../../Shared/shared.ts";
 import { getRandom, getWork } from "./programs.ts";
 
 // types
@@ -87,10 +86,4 @@ export const getClosed = (): readonly Real[] => [
   ),
   getTheirs("terrain", "M.batch(4n, 0, 5n)", 4236200168),
   getTheirs("tree-matmul", "M.batch(2n, 0, 3, 3, 3n)", 4292995302),
-  {
-    name: "store",
-    file: join(REPO, "src/Solver/Store/bench/trial.bend"),
-    // 2,000 defs and all phases
-    input: Uint8Array.of(2000 % 256, Math.floor(2000 / 256), 0, 0, 6),
-  },
 ];

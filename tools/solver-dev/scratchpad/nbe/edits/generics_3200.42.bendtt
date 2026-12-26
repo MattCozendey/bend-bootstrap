@@ -1,2 +1,0 @@
-ln656 : ∀x0 : (Lst -(Pr -K656 -Nat)) -> Nat =
-  λx0 => (pmap -Nat -K811 -K811 λx1 => (.Ka811, (x1, ())) x0)

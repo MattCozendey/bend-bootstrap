@@ -3,8 +3,7 @@ import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Theory/impl.bend as Th
 import ../../solver_contract/spec.bend as Contract
-import ../impl.bend as S
-import ../laws.bend as Old
+import ../spec.bend as S
 import ./solver_laws.bend as Sl
 import ./proposal.bend as Pr
 import ./shelf.bend as Sh
@@ -104,7 +103,7 @@ def Turn.price(~steps: U32 -> U32, making: U32, n: U32) -> U32:
   U32.add(making, U32.shrn(steps(n), 8n))
 
 def Compiled.count(c: V.Compiled) -> U32:
-  U32.from_nat(List.length(&2, Bk.Def, Old.Instance.book(V.Compiled.i(c))))
+  U32.from_nat(List.length(&2, Bk.Def, Sl.Instance.book(V.Compiled.i(c))))
 
 def Step.go(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, held: Maybe<&1, Held<K>>, asks: List<&2, List<&2, List<&2, Word(8n)>>>, +fuel: U32) -> Step<K>:
   match held:
@@ -215,15 +214,16 @@ def Instance.headed(i: S.Instance) -> List<&2, Bk.Def>:
       Sl.Defs.headed(ds, open, False{})
 
 # after the change, each hole that had a body is a hole again
-def Held.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, held: Maybe<&1, Held<K>>, change: Sl.Change, +ds: List<&2, Bk.Def>) -> Maybe<&1, Held<K>>:
+def Held.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, held: Maybe<&1, Held<K>>, change: Sl.Change, i: Unit -> S.Instance) -> Maybe<&1, Held<K>>:
   match held:
     case None{}:
       None{}
     case Some{Held{k, _, filled}}:
+      +ds = Instance.headed(i(Unit{}))
       Some{Held{Edits.all(~K, ~edit, Con{Change.head(change), Changes.of(Sh.Choices.names(filled), Nil{}, ds)}, k, ds), Nil{}, Nil{}}}
 
 def Kept.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, +c: V.Compiled, held: Maybe<&1, Held<K>>, change: Sl.Change) -> Kept<K>:
-  Kept{c, Held.edit(~K, ~edit, held, change, Instance.headed(V.Compiled.i(c)))}
+  Kept{c, Held.edit(~K, ~edit, held, change, u => V.Compiled.i(c))}
 
 # the compiled instance after a change
 def Solver.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, kept: Kept<K>, +change: Sl.Change) -> Kept<K>:

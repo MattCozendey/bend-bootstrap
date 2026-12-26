@@ -4,10 +4,11 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../impl.bend as S
+import ../../spec.bend as S
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ./edit_refs.bend as R
+import ./look_near.bend as Ln
 
 # A look at a question
 # ====================
@@ -71,17 +72,19 @@ def put_same(told: Bool, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +ba
 
 def new_same(seen: Bool, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Names(),
   e: {Bool.or(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)) == seen : Bool}) ->
-  {V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, V.Tried.glance.new(seen, t, Sl.Instance.open(i), names, bad, ks), more, turns, room) == V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, t, more, turns, room) : V.Say}:
+  {V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, V.Tried.glance.new(seen, t, Sl.Instance.open(i), names, bad, None{}, ks), more, turns, room) == V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, t, more, turns, room) : V.Say}:
   match seen:
     case True{}:
       {==}
     case False{}:
+      %Equal.sym(V.Tried, V.Tried.glance.new(False{}, t, Sl.Instance.open(i), names, bad, None{}, ks), V.Tried.glance.put(Ln.Told(t, Sl.Instance.open(i), ks), u => V.Glance.of(t, Sl.Instance.open(i), names, bad, ks), t, ks), Ln.new_part(t, Sl.Instance.open(i), names, bad, ks)) :
+        {V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, _, more, turns, room) == V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, t, more, turns, room) : V.Say}
       put_same(V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i)), t, i, names, bad, whole, more, turns, room, ks,
         R.or_r(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks), e))
 
 # after the look at the question a, it is answered as before
 def ask_same(a: V.Ask, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool) ->
-  {V.Ask.say(a, i, names, bad, whole, V.Ask.glance(a, t, Sl.Instance.open(i), names, bad), more, turns, room) == V.Ask.say(a, i, names, bad, whole, t, more, turns, room) : V.Say}:
+  {V.Ask.say(a, i, names, bad, whole, V.Ask.glance(a, t, Sl.Instance.open(i), names, bad, None{}), more, turns, room) == V.Ask.say(a, i, names, bad, whole, t, more, turns, room) : V.Say}:
   match a:
     case V.Ask.bad{m}:
       {==}
@@ -90,7 +93,7 @@ def ask_same(a: V.Ask, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +bad:
     case V.Ask.goals{+ks}:
       new_same(Bool.or(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), t, i, names, bad, whole, more, turns, room, ks, {==})
 
-def none_left(m: Nat, -t: V.Tried, -open: Names(), -names: Nm.Trie<Bool>, -bad: List<&2, Sl.Hint>) -> {V.Tried.glance(m, Nil{}, t, open, names, bad) == t : V.Tried}:
+def none_left(m: Nat, -t: V.Tried, -open: Names(), -names: Nm.Trie<Bool>, -bad: List<&2, Sl.Hint>) -> {V.Tried.glance(m, Nil{}, t, open, names, bad, None{}) == t : V.Tried}:
   match m:
     case 0n:
       {==}
@@ -104,9 +107,13 @@ def one_same(any: Bool, m: Nat, +q: S.Question, +t: V.Tried, +i: S.Instance, +na
       {==}
     case True{} 0n:
       {==}
-    case True{} 1n+p:
-      %Equal.sym(V.Tried, V.Tried.glance(p, Nil{}, V.Ask.glance(V.Question.ask(q, names), t, Sl.Instance.open(i), names, bad), Sl.Instance.open(i), names, bad), V.Ask.glance(V.Question.ask(q, names), t, Sl.Instance.open(i), names, bad),
-        none_left(p, V.Ask.glance(V.Question.ask(q, names), t, Sl.Instance.open(i), names, bad), Sl.Instance.open(i), names, bad)) :
+    case True{} 1n++p:
+      +ns = V.Told.names(V.Tried.fails(t), Sl.Instance.open(i), bad)
+      +n = List.length(&2, List<&2, Word(8n)>, ns)
+      %Equal.sym(Ln.Near(), V.Tried.near(1n+p, [q], t, Sl.Instance.open(i), names, bad), None{}, Ln.near_one(Nat.is_le(n, V.NEAR()), V.Ask.is_new(V.Question.ask(q, names), t), p, ns, V.Tried.x(t), Nat.add(7n, n), t, names)) :
+        {V.Ask.say(V.Question.ask(q, names), i, names, bad, whole, V.Tried.glance(1n+p, [q], t, Sl.Instance.open(i), names, bad, _), more, turns, room) == V.Ask.say(V.Question.ask(q, names), i, names, bad, whole, t, more, turns, room) : V.Say}
+      %Equal.sym(V.Tried, V.Tried.glance(p, Nil{}, V.Ask.glance(V.Question.ask(q, names), t, Sl.Instance.open(i), names, bad, None{}), Sl.Instance.open(i), names, bad, None{}), V.Ask.glance(V.Question.ask(q, names), t, Sl.Instance.open(i), names, bad, None{}),
+        none_left(p, V.Ask.glance(V.Question.ask(q, names), t, Sl.Instance.open(i), names, bad, None{}), Sl.Instance.open(i), names, bad)) :
         {V.Ask.say(V.Question.ask(q, names), i, names, bad, whole, _, more, turns, room) == V.Ask.say(V.Question.ask(q, names), i, names, bad, whole, t, more, turns, room) : V.Say}
       ask_same(V.Question.ask(q, names), t, i, names, bad, whole, more, turns, room)
 

@@ -1,7 +1,7 @@
 // Hides programs of a book with the proofs of their laws, and lets the proposer (search.bend) find both from the types.
-// The core judges each program with its proofs in one book.
+// The solver's program judges each program with its proofs in one book.
 //
-//   bun programs.ts <search.wasm> <core.wasm> <book> <groups> <steps> <proof> <shard> <stride> [out]
+//   bun programs.ts <search.wasm> <solver.wasm> <book> <groups> <steps> <proof> <shard> <stride> [out]
 //
 // The modules and the book are as in search.ts. A line of groups has the name of a program and of its laws, in the
 // order of the book: each stride-th line is tried, from the line shard on. steps is what one search for a program may
@@ -11,7 +11,8 @@
 
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { getSession, getTurn } from "../../../Session/host.ts";
-import { getCommand, getDefs, getJudged, sendBook } from "./book.ts";
+import { getNumbersCommand } from "../../scripts/protocol.ts";
+import { ACCEPTED, getDefs, getJudged, sendBook } from "./book.ts";
 
 // types
 
@@ -21,7 +22,6 @@ type Row = { readonly held: number; readonly names: readonly string[]; readonly 
 
 // constants
 
-const ACCEPTED = "1";
 const HEAD = 27;
 // how a program stands to that of the book: ? not known, = they convert, ~ they agree on all samples, o they differ
 const SAME = "?=~o";
@@ -42,27 +42,26 @@ const getLine = (row: Row): string => `${isFilled(row) ? "F" : row.says === "F" 
 
 // side effects
 
-const [wasm, core, file, list, steps = "30000", proof = "30000", shard = "0", stride = "1", out] = process.argv.slice(2);
-if (wasm === undefined || core === undefined || file === undefined || list === undefined) throw Error("bun programs.ts <search.wasm> <core.wasm> <book> <groups> <steps> <proof> <shard> <stride> [out]");
+const [wasm, solver, file, list, steps = "30000", proof = "30000", shard = "0", stride = "1", out] = process.argv.slice(2);
+if (wasm === undefined || solver === undefined || file === undefined || list === undefined) throw Error("bun programs.ts <search.wasm> <solver.wasm> <book> <groups> <steps> <proof> <shard> <stride> [out]");
 const book = readFileSync(file);
 const defs = getDefs(book);
 const session = getSession(new WebAssembly.Module(readFileSync(wasm)));
-const judge = new WebAssembly.Module(readFileSync(core));
+const judge = new WebAssembly.Module(readFileSync(solver));
 sendBook(session, book);
 const places = new Map(defs.map(({ name }, i) => [name, i]));
-getTurn(session, getCommand("P", [UNUSED, 0]));
-const writeLine = (line: string): void => (out === undefined ? console.log(line) : appendFileSync(out, `${line}\n`));
+getTurn(session, getNumbersCommand("P", [UNUSED, 0]));
 if (out !== undefined) writeFileSync(out, "");
 const rows = readFileSync(list, "utf8").split("\n").filter((line, i) => line !== "" && i % Number(stride) === Number(shard)).map((line): Row => {
   const names = line.split(" ");
   const group = names.map((name) => places.get(name) ?? -1);
   if (group.includes(-1)) throw Error(`no def ${names[group.indexOf(-1)]}`);
-  group.forEach((place) => getTurn(session, getCommand("H", [place, 0])));
+  group.forEach((place) => getTurn(session, getNumbersCommand("H", [place, 0])));
   const start = performance.now();
-  const said = Buffer.from(getTurn(session, getCommand("G", [group[0] ?? 0, Number(steps), Number(proof), ...group.slice(1)])));
+  const said = Buffer.from(getTurn(session, getNumbersCommand("G", [group[0] ?? 0, Number(steps), Number(proof), ...group.slice(1)])));
   const ms = performance.now() - start;
   const reply = said.subarray(4);
-  group.forEach((place) => getTurn(session, getCommand("S", [place, 0])));
+  group.forEach((place) => getTurn(session, getNumbersCommand("S", [place, 0])));
   const bodies = [...getBodies(reply)].reverse();
   const letters = bodies.length === group.length ? getJudged(judge, book, defs, new Map(group.map((place, i) => [place, bodies[i] ?? Buffer.alloc(0)]))) : new Map<number, string>();
   const row = {
@@ -70,7 +69,8 @@ const rows = readFileSync(list, "utf8").split("\n").filter((line, i) => line !==
     shown: reply.readUInt32BE(19), seen: reply.readUInt32BE(23), letters: group.map((place) => letters.get(place) ?? "").join(""),
     same: SAME[reply[0] ?? 0] ?? "?",
   };
-  writeLine(getLine(row));
+  if (out === undefined) console.log(getLine(row));
+  else appendFileSync(out, `${getLine(row)}\n`);
   return row;
 });
 const filled = rows.filter(isFilled);

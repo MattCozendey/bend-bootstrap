@@ -1,2 +1,0 @@
-Cpyable : ∀-x0 : *(.Q1) -> ∀-x1 : x0 -> *(.Q1) =
-  λ-x0 => ∀x1 : x0 -> (Pair -(Cpy -x0 -x1) -(Cpy -x0 -x1))

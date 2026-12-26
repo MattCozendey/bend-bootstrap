@@ -3,9 +3,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../impl.bend as S
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
@@ -34,7 +32,7 @@ def Wins(+was: V.Best, b: V.Best) -> Data:
     case V.Best{_, None{}}:
       {T.Best.is_told(was) == False{} : Bool}
 
-def Good(+i: S.Instance, +ks: Fi.Names(), +stay: V.Best, +split: V.Best, j: T.Judged) -> Data:
+def Good(+i: D.Instance, +ks: Fi.Names(), +stay: V.Best, +split: V.Best, j: T.Judged) -> Data:
   match j:
     case T.Judged.found{+t}:
       Sp.And<Sp.Tried.Ok(i, t), Is(V.Tried.has(t, ks))>
@@ -95,7 +93,7 @@ def kept_last(cs: List<&2, Sl.Choice>, +hints: Hints(), +new: Hints(), +rest: Hi
     case Con{_, _}:
       h
 
-def turn_grown(j: T.Judged, t: V.Turn, +i: S.Instance, +ks: Fi.Names(), +left: List<&2, V.Try>, +cs: List<&2, Sl.Choice>, +goals: List<&2, Bk.Def>, +step: Nat, g: Good(i, ks, T.Turn.stay(t), T.Turn.split(t), j)) -> Tu.Grown<t, T.Judged.turn(j, T.Turn.rest(t, left), cs, goals, step)>:
+def turn_grown(j: T.Judged, t: V.Turn, +i: D.Instance, +ks: Fi.Names(), +left: List<&2, V.Try>, +cs: List<&2, Sl.Choice>, +goals: List<&2, Bk.Def>, +step: Nat, g: Good(i, ks, T.Turn.stay(t), T.Turn.split(t), j)) -> Tu.Grown<t, T.Judged.turn(j, T.Turn.rest(t, left), cs, goals, step)>:
   match j t g:
     case T.Judged.found{_} V.Turn{+js, +filled, +n, +m, +old, +hints, +paid, +stay, +split} _:
       Tu.Grown{{==}, +rest => h => h}
@@ -111,14 +109,14 @@ def turn_grown(j: T.Judged, t: V.Turn, +i: S.Instance, +ks: Fi.Names(), +left: L
       Tu.Grown{{==}, +rest => h => put_go(stay, V.Best.put(split, List.append(&2, Sl.Hint, hints, rest)), V.Best.put(split, List.append(&2, Sl.Hint, List.append(&2, Sl.Hint, hints, new), rest)),
         y => put_go(split, List.append(&2, Sl.Hint, hints, rest), List.append(&2, Sl.Hint, List.append(&2, Sl.Hint, hints, new), rest), z => last_mid(hints, new, rest, z), y), h)}
 
-def kept_ok(cs: List<&2, Sl.Choice>, +hints: Hints(), +new: Hints(), +i: S.Instance, h: H.Listed(i, hints), g: H.Listed(i, new)) -> H.Listed(i, T.Hints.kept(cs, hints, new)):
+def kept_ok(cs: List<&2, Sl.Choice>, +hints: Hints(), +new: Hints(), +i: D.Instance, h: H.Listed(i, hints), g: H.Listed(i, new)) -> H.Listed(i, T.Hints.kept(cs, hints, new)):
   match cs:
     case Nil{}:
       H.append_all(hints, i, new, h, g)
     case Con{_, _}:
       h
 
-def turn_good(j: T.Judged, t: V.Turn, +i: S.Instance, +left: List<&2, V.Try>, +cs: List<&2, Sl.Choice>, +goals: List<&2, Bk.Def>, +step: Nat, g: Good(i, T.Turn.ks(t), T.Turn.stay(t), T.Turn.split(t), j), h: Sp.Turn.Ok(i, t)) -> Sp.Turn.Ok(i, T.Judged.turn(j, T.Turn.rest(t, left), cs, goals, step)):
+def turn_good(j: T.Judged, t: V.Turn, +i: D.Instance, +left: List<&2, V.Try>, +cs: List<&2, Sl.Choice>, +goals: List<&2, Bk.Def>, +step: Nat, g: Good(i, T.Turn.ks(t), T.Turn.stay(t), T.Turn.split(t), j), h: Sp.Turn.Ok(i, t)) -> Sp.Turn.Ok(i, T.Judged.turn(j, T.Turn.rest(t, left), cs, goals, step)):
   match j t g h:
     case T.Judged.found{_} V.Turn{_, _, _, _, _, _, _, _, _} _ h:
       h

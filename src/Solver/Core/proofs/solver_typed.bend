@@ -9,7 +9,8 @@ import ../solver.bend as V
 import ../shelf.bend as Sh
 import ../turns.bend as T
 import ../solver_spec.bend as Sp
-import ./run_judge.bend as J
+import ./after.bend as Af
+import ./solver_check.bend as Ck
 import ./solver_whole.bend as Wh
 
 # The types of the goals
@@ -26,17 +27,19 @@ def Behind(ds: List<&2, Bk.Def>, d: Bk.Def) -> List<&2, Bk.Def>:
 def one(m: Maybe<&2, Word(8n)>, h: Is(T.Letter.is_one(m))) -> {m == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}:
   match m:
     case Some{+b}:
-      J.one_some(Some{b}, h)
+      Af.one_some(Some{b}, h)
     case None{}:
       K.ff({None{} == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, h)
 
 def takes_ok(+n: Sl.Sizes, +ds: List<&2, Bk.Def>, +d: Bk.Def, +h: Is(T.Core.takes(n, ds, d))) -> L.Found<Behind(ds, d), List.length(&2, Bk.Def, ds)>:
   +j = List.length(&2, Bk.Def, ds)
   +cs = Sl.Commands.whole(n, Behind(ds, d))
-  +m = L.Bytes.at(L.Reply.bytes(C.Core.run(J.Ask(j), L.Core.after(cs, C.Core.first()))), 12n)
+  +m = L.Bytes.at(L.Reply.bytes(C.Core.run(Af.Ask(j), V.Core.book(n, Behind(ds, d), C.Core.first()))), 12n)
   L.Found{cs, U32.from_nat(j), 1, 0n, Wh.whole_read(n, Behind(ds, d)),
     (%U32.add_comm(0, U32.from_nat(j)) : {j == U32.to_nat(_) : Nat}; K.eq.nat(j, U32.to_nat(U32.add(0, U32.from_nat(j))), K.and.l(V.Index.fits(j), T.Letter.is_one(m), h))),
-    one(m, K.and.r(V.Index.fits(j), T.Letter.is_one(m), h))}
+    (%Equal.sym(C.Core, L.Core.after(cs, C.Core.first()), V.Core.book(n, Behind(ds, d), C.Core.first()), Ck.book_sent(n, Behind(ds, d), C.Core.first())) :
+      {L.Bytes.at(L.Reply.bytes(C.Core.run(Af.Ask(j), _)), 12n) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>};
+     one(m, K.and.r(V.Index.fits(j), T.Letter.is_one(m), h)))}
 
 def typed_if(b: Bool, -rest: Unit -> Bool, h: Is(T.Goals.typed.if(b, rest))) -> Sp.And<Is(b), Is(rest(Unit{}))>:
   match b:

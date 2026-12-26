@@ -65,7 +65,7 @@ export const judgeBook = async (book: string, work: string, judge: Accepted): Pr
   const folder = dirname(book);
   const at = (file: string): string => join(folder, file);
   const [bytes, log, end] = [at("solver.bytes"), at("solver.log"), at("solver.end")];
-  const host = Bun.spawn([process.execPath, HOST, join(judge.folder, "serve.wasm"), book, bytes, log], {
+  const host = Bun.spawn([process.execPath, HOST, join(judge.folder, "solver.wasm"), book, bytes, log], {
     // bun gives a fast memory to 8 memories, and a session has two. A session without them takes 1.5 times as long
     env: { ...process.env, BUN_JSC_maxNumWasmFastMemories: "1024" },
     stdout: "ignore",
@@ -99,7 +99,6 @@ export const judgeBook = async (book: string, work: string, judge: Accepted): Pr
   });
   const text = await new Response(lean.stdout).text();
   const isDone = (await lean.exited) === 0 && /^SOLVER/m.test(text);
-  const code = isDone ? await ended : undefined;
   if (existsSync(log)) copyFileSync(log, join(work, "solver.log"));
   if (!isDone) {
     console.error(text);
@@ -107,9 +106,10 @@ export const judgeBook = async (book: string, work: string, judge: Accepted): Pr
   }
   if (!(FRESH ? /^SOLVER BOOK \w+: ALL \d+ DEFS ARE FOUND/m : /^SOLVER FORECAST: all \d+ defs are found/m).test(text)) {
     process.stdout.write(text);
+    host.kill();
     return undefined;
   }
-  if (code !== 0) return refuse("its host stopped, so this is no verdict");
+  if ((await ended) !== 0) return refuse("its host stopped, so this is no verdict");
   if (getFileHash(book) !== hash) return refuse("the run's own copy of the book changed");
   if (getWatch() !== judge.watch) return refuse("the Lean library changed during the run");
   const changed = getChanged(judge.folder);

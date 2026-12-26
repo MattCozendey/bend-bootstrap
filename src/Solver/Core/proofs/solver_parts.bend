@@ -7,7 +7,6 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/num.bend as Nu
 import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../impl.bend as S
 import ../../spec.bend as D
 import ../laws.bend as La
 import ../solver_laws.bend as Sl

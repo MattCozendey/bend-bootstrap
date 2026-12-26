@@ -1,17 +1,11 @@
 import Shared.DataForm
 
--- Made by src/Shared/scripts/Defs.lean from the `bend -o` output of src/Solver/Core/run_law.bend (src/Solver/generate.ts).
+-- Made by src/Shared/scripts/Defs.lean from the `bend -o` output of src/Solver/Program/spec.bend (src/Solver/generate.ts).
 -- Do not edit it.
 
 open Quan Term
 
 set_option maxRecDepth 100000
-
-def «theoryVersion.Answer.Claim» : Def :=
-  ⟨"Answer.Claim",
-    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q1")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def"))) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q1")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def"))) (Term.Typ (Term.Lab "Q1")))),
-    (Term.Prj (Term.Mat "Some" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "Some" (Term.Prj (Term.Prj (Term.Mat "Con" (Term.Prj (Term.Prj (Term.Mat "Def" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Prj (Term.Mat "Term.Enu" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Prj (Term.Mat "Term.Enu" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Found.Claim") (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Defs.fill") (Term.Var 0)) (Term.Var 3)) (Term.App Quan.Q1 (Term.Ref "Defs.bodies") (Term.Var 5)))) (Term.Var 2)) Term.Efq) Term.Efq))) Term.Efq))) Term.Efq))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Mat "()" (Term.Ref "Unit") Term.Efq) Term.Efq))) Term.Efq)))))))) Term.Efq))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Mat "()" (Term.Ref "Unit") Term.Efq) Term.Efq))) Term.Efq)))))))))))) Term.Efq))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Ref "Unit") Term.Efq)))))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Ref "Unit"))))) Term.Efq))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Ref "Unit")))))),
-    false⟩
 
 def «theoryVersion.Bool» : Def :=
   ⟨"Bool",
@@ -37,12 +31,6 @@ def «theoryVersion.Bool.cmp» : Def :=
     (Term.Prj (Term.Mat "False" (Term.Mat "()" (Term.Prj (Term.Mat "False" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "EQ") (Term.Lab "()")) Term.Efq) (Term.Mat "True" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "LT") (Term.Lab "()")) Term.Efq) Term.Efq))) Term.Efq) (Term.Mat "True" (Term.Mat "()" (Term.Prj (Term.Mat "False" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "GT") (Term.Lab "()")) Term.Efq) (Term.Mat "True" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "EQ") (Term.Lab "()")) Term.Efq) Term.Efq))) Term.Efq) Term.Efq))),
     false⟩
 
-def «theoryVersion.Bool.full__add» : Def :=
-  ⟨"Bool.full__add",
-    (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q2 (Term.Ref "Bool") (Term.All Quan.Q2 (Term.Ref "Bool") (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Pair") (Term.Ref "Bool")) (Term.Ref "Bool"))))),
-    (Term.Prj (Term.Mat "False" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "Tuple") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.xor") (Term.Var 1)) (Term.Var 0)) (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.and") (Term.Var 1)) (Term.Var 0)) (Term.Lab "()")))))) Term.Efq) (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "Tuple") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.not") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.xor") (Term.Var 1)) (Term.Var 0))) (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.or") (Term.Var 1)) (Term.Var 0)) (Term.Lab "()")))))) Term.Efq) Term.Efq))),
-    false⟩
-
 def «theoryVersion.Bool.not» : Def :=
   ⟨"Bool.not",
     (Term.All Quan.Q1 (Term.Ref "Bool") (Term.Ref "Bool")),
@@ -53,12 +41,6 @@ def «theoryVersion.Bool.or» : Def :=
   ⟨"Bool.or",
     (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Ref "Bool") (Term.Ref "Bool"))),
     (Term.Prj (Term.Mat "False" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Var 0)) Term.Efq) (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "True") (Term.Lab "()"))) Term.Efq) Term.Efq))),
-    false⟩
-
-def «theoryVersion.Bool.xor» : Def :=
-  ⟨"Bool.xor",
-    (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Ref "Bool") (Term.Ref "Bool"))),
-    (Term.Prj (Term.Mat "False" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Var 0)) Term.Efq) (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.not") (Term.Var 0))) Term.Efq) Term.Efq))),
     false⟩
 
 def «theoryVersion.Cmp» : Def :=
@@ -91,46 +73,10 @@ def «theoryVersion.Cmp.is__lt» : Def :=
     (Term.Prj (Term.Mat "LT" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "True") (Term.Lab "()")) Term.Efq) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")))))),
     false⟩
 
-def «theoryVersion.Defs.bodies» : Def :=
-  ⟨"Defs.bodies",
-    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Term"))),
-    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Prj (Term.Mat "Def" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Defs.bodies") (Term.Var 0)) (Term.Lab "()")))) Term.Efq))) Term.Efq))))))))) Term.Efq))) Term.Efq))),
-    false⟩
-
-def «theoryVersion.Found.Claim» : Def :=
-  ⟨"Found.Claim",
-    (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))) (Term.Typ (Term.Lab "Q1")))),
-    (Term.Lam Quan.Q2 (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Sigma") (Term.Lab "Q1")) (Term.Lab "Q1")) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Defs.Good") (Term.Var 0)) (Term.Tup Quan.Q1 (Term.Lab "Zero") (Term.Lab "()"))) (Term.Var 0))) (Term.Lam Quan.Q0 (Term.App Quan.Q1 (Term.Ref "Defs.Distinct") (Term.Var 1)))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Goals.Proven") (Term.Var 2)) (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))))) Term.Efq))))) Term.Efq)))),
-    false⟩
-
-def «theoryVersion.Goals.Proven» : Def :=
-  ⟨"Goals.Proven",
-    (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))) (Term.Typ (Term.Lab "Q1")))),
-    (Term.Lam Quan.Q2 (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Ref "Unit") Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Sigma") (Term.Lab "Q1")) (Term.Lab "Q1")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Proven") (Term.Var 2)) (Term.Var 1))) (Term.Lam Quan.Q0 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Goals.Proven") (Term.Var 3)) (Term.Var 1)))) Term.Efq))))) Term.Efq)))),
-    false⟩
-
-def «theoryVersion.Law.Run» : Def :=
-  ⟨"Law.Run",
-    (Term.All Quan.Q1 (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))) (Term.Typ (Term.Lab "Q1"))),
-    (Term.Lam Quan.Q1 (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Answer.Claim") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Tagged.book") (Term.App Quan.Q2 (Term.Var 1) (Term.Var 0))) (Term.Ref "U32.lit49"))) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Tagged.book") (Term.Var 0)) (Term.Ref "U32.lit81"))))),
-    false⟩
-
-def «theoryVersion.Law.Session» : Def :=
-  ⟨"Law.Session",
-    (Term.All Quan.Q1 (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Ref "Live"))) (Term.Typ (Term.Lab "Q1"))),
-    (Term.Lam Quan.Q1 (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))) (Term.All Quan.Q2 (Term.Ref "U32") (Term.All Quan.Q2 (Term.Ref "U32") (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.Ref "Book.read") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Commands.book") (Term.Var 3)) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")))) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 4) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q1")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")))) (Term.All Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bytes.at") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session.reply") (Term.Var 4)) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Command.ask") (Term.Var 3)) (Term.Var 2))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Var 8) (Term.Var 7)) (Term.Var 0))))) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Nat.add") (Form.nat 12)) (Term.Var 1))) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Byte.from__u32") (Term.Ref "U32.lit49")) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Good") (Term.Var 6)) (Term.App Quan.Q1 (Term.Ref "U32.to__nat") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.add") (Term.Var 4)) (Term.App Quan.Q1 (Term.Ref "U32.from__nat") (Term.Var 2)))))))))))))),
-    false⟩
-
 def «theoryVersion.List» : Def :=
   ⟨"List",
     (Term.All Quan.Q0 (Term.Enu ["Q0", "Q1", "Q2"]) (Term.All Quan.Q0 (Term.Typ (Term.Var 0)) (Term.Typ (Term.Var 1)))),
     (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.Sig Quan.Q1 (Term.Enu ["Nil", "Con"]) (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.arms") (Term.Var 2)) (Term.Var 1)) (Term.Var 0))))),
-    false⟩
-
-def «theoryVersion.List.append» : Def :=
-  ⟨"List.append",
-    (Term.All Quan.Q0 (Term.Enu ["Q0", "Q1", "Q2"]) (Term.All Quan.Q0 (Term.Typ (Term.Var 0)) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Var 1)) (Term.Var 0)) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Var 2)) (Term.Var 1)) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Var 3)) (Term.Var 2)))))),
-    (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Var 0)) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Var 4)) (Term.Var 3)) (Term.Var 1)) (Term.Var 0)) (Term.Lab "()"))))) Term.Efq))))) Term.Efq))))),
     false⟩
 
 def «theoryVersion.List.arms» : Def :=
@@ -149,18 +95,6 @@ def «theoryVersion.List.length» : Def :=
   ⟨"List.length",
     (Term.All Quan.Q0 (Term.Enu ["Q0", "Q1", "Q2"]) (Term.All Quan.Q0 (Term.Typ (Term.Var 0)) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Var 1)) (Term.Var 0)) (Term.Ref "Nat")))),
     (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Zero") (Term.Lab "()")) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Succ") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.length") (Term.Var 3)) (Term.Var 2)) (Term.Var 0)) (Term.Lab "()"))) Term.Efq))))) Term.Efq))))),
-    false⟩
-
-def «theoryVersion.Live.reply» : Def :=
-  ⟨"Live.reply",
-    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))) (Term.All Quan.Q1 (Term.Ref "Live") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))))),
-    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Prj (Term.Mat "End" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) (Term.Mat "Do" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Live.said") (Term.App Quan.Q1 (Term.Var 1) (Term.Var 0)))) Term.Efq))))) Term.Efq))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "End" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) (Term.Mat "Do" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Live.reply") (Term.Var 3)) (Term.App Quan.Q1 (Term.Var 1) (Term.Var 4))) (Term.Var 0))) Term.Efq))))) Term.Efq))) Term.Efq))))) Term.Efq))),
-    false⟩
-
-def «theoryVersion.Live.said» : Def :=
-  ⟨"Live.said",
-    (Term.All Quan.Q1 (Term.Ref "Live") (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))),
-    (Term.Prj (Term.Mat "Do" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Var 1) Term.Efq))))) (Term.Mat "End" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) Term.Efq) Term.Efq))),
     false⟩
 
 def «theoryVersion.Maybe» : Def :=
@@ -229,18 +163,6 @@ def «theoryVersion.Nat.sub» : Def :=
     (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Zero") (Term.Lab "()"))) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Succ") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Nat.sub") (Term.Var 1)) (Term.Var 0)) Term.Efq))) Term.Efq))) Term.Efq))) Term.Efq))),
     false⟩
 
-def «theoryVersion.Pair» : Def :=
-  ⟨"Pair",
-    (Term.All Quan.Q0 (Term.Typ (Term.Lab "Q1")) (Term.All Quan.Q0 (Term.Typ (Term.Lab "Q1")) (Term.Typ (Term.Lab "Q1")))),
-    (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Sigma") (Term.Lab "Q1")) (Term.Lab "Q1")) (Term.Var 1)) (Term.Lam Quan.Q0 (Term.Var 1))))),
-    false⟩
-
-def «theoryVersion.Session.reply» : Def :=
-  ⟨"Session.reply",
-    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.All Quan.Q1 (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Ref "Live")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))))),
-    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Live.said") (Term.App Quan.Q1 (Term.Var 0) (Term.Var 1))))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Live.reply") (Term.Var 2)) (Term.App Quan.Q1 (Term.Var 0) (Term.Var 3))) (Term.Var 1)))) Term.Efq))))) Term.Efq))),
-    false⟩
-
 def «theoryVersion.Sigma» : Def :=
   ⟨"Sigma",
     (Term.All Quan.Q0 (Term.Enu ["Q0", "Q1", "Q2"]) (Term.All Quan.Q0 (Term.Enu ["Q0", "Q1", "Q2"]) (Term.All Quan.Q0 (Term.Typ (Term.Var 1)) (Term.All Quan.Q0 (Term.All Quan.Q0 (Term.Var 0) (Term.Typ (Term.Var 2))) (Term.Typ (Term.Min (Term.Var 3) (Term.Var 2))))))),
@@ -253,28 +175,10 @@ def «theoryVersion.Sigma.arms» : Def :=
     (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.Mat "Tuple" (Term.Sig Quan.Q1 (Term.Var 1) (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.Var 1) (Term.Var 0)) (Term.Enu ["()"]))) Term.Efq))))),
     false⟩
 
-def «theoryVersion.Tagged.book» : Def :=
-  ⟨"Tagged.book",
-    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.All Quan.Q1 (Term.Ref "U32") (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q1")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def"))))),
-    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()"))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Tagged.book.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Byte.is__eq") (Term.Var 2)) (Term.App Quan.Q1 (Term.Ref "Byte.from__u32") (Term.Var 0)))) (Term.Var 1))) Term.Efq))))) Term.Efq))),
-    false⟩
-
-def «theoryVersion.Tagged.book.if» : Def :=
-  ⟨"Tagged.book.if",
-    (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q1")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def"))))),
-    (Term.Prj (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Book.read") (Term.Var 0))) Term.Efq) (Term.Mat "False" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()"))) Term.Efq) Term.Efq))),
-    false⟩
-
 def «theoryVersion.U32» : Def :=
   ⟨"U32",
     (Term.Typ (Term.Lab "Q2")),
     (Term.Sig Quan.Q1 (Term.Enu ["U32"]) (Term.App Quan.Q1 (Term.Ref "U32.arms") (Term.Var 0))),
-    false⟩
-
-def «theoryVersion.U32.add» : Def :=
-  ⟨"U32.add",
-    (Term.All Quan.Q1 (Term.Ref "U32") (Term.All Quan.Q1 (Term.Ref "U32") (Term.Ref "U32"))),
-    (Term.Prj (Term.Mat "U32" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "U32" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.add") (Form.nat 32)) (Term.Var 1)) (Term.Var 0)) (Term.Lab "()"))) Term.Efq))) Term.Efq)) Term.Efq))) Term.Efq)),
     false⟩
 
 def «theoryVersion.U32.arms» : Def :=
@@ -289,28 +193,10 @@ def «theoryVersion.U32.cmp» : Def :=
     (Term.Prj (Term.Mat "U32" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "U32" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.cmp") (Form.nat 32)) (Term.Var 1)) (Term.Var 0)) Term.Efq))) Term.Efq)) Term.Efq))) Term.Efq)),
     false⟩
 
-def «theoryVersion.U32.from__nat» : Def :=
-  ⟨"U32.from__nat",
-    (Term.All Quan.Q1 (Term.Ref "Nat") (Term.Ref "U32")),
-    (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Ref "U32.lit0") Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.Ref "U32.inc") (Term.App Quan.Q1 (Term.Ref "U32.from__nat") (Term.Var 0))) Term.Efq))) Term.Efq))),
-    false⟩
-
-def «theoryVersion.U32.inc» : Def :=
-  ⟨"U32.inc",
-    (Term.All Quan.Q1 (Term.Ref "U32") (Term.Ref "U32")),
-    (Term.Prj (Term.Mat "U32" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.inc") (Form.nat 32)) (Term.Var 0)) (Term.Lab "()"))) Term.Efq))) Term.Efq)),
-    false⟩
-
 def «theoryVersion.U32.is__eq» : Def :=
   ⟨"U32.is__eq",
     (Term.All Quan.Q1 (Term.Ref "U32") (Term.All Quan.Q1 (Term.Ref "U32") (Term.Ref "Bool"))),
     (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Cmp.is__eq") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.cmp") (Term.Var 1)) (Term.Var 0))))),
-    false⟩
-
-def «theoryVersion.U32.lit0» : Def :=
-  ⟨"U32.lit0",
-    (Term.Ref "U32"),
-    (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 0) (Term.Lab "()"))),
     false⟩
 
 def «theoryVersion.U32.lit48» : Def :=
@@ -331,40 +217,10 @@ def «theoryVersion.U32.lit50» : Def :=
     (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 50) (Term.Lab "()"))),
     false⟩
 
-def «theoryVersion.U32.lit66» : Def :=
-  ⟨"U32.lit66",
-    (Term.Ref "U32"),
-    (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 66) (Term.Lab "()"))),
-    false⟩
-
-def «theoryVersion.U32.lit67» : Def :=
-  ⟨"U32.lit67",
-    (Term.Ref "U32"),
-    (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 67) (Term.Lab "()"))),
-    false⟩
-
-def «theoryVersion.U32.lit73» : Def :=
-  ⟨"U32.lit73",
-    (Term.Ref "U32"),
-    (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 73) (Term.Lab "()"))),
-    false⟩
-
 def «theoryVersion.U32.lit81» : Def :=
   ⟨"U32.lit81",
     (Term.Ref "U32"),
     (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 81) (Term.Lab "()"))),
-    false⟩
-
-def «theoryVersion.U32.shr» : Def :=
-  ⟨"U32.shr",
-    (Term.All Quan.Q1 (Term.Ref "U32") (Term.Ref "U32")),
-    (Term.Prj (Term.Mat "U32" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.shr") (Form.nat 32)) (Term.Var 0)) (Term.Lab "()"))) Term.Efq))) Term.Efq)),
-    false⟩
-
-def «theoryVersion.U32.shrn» : Def :=
-  ⟨"U32.shrn",
-    (Term.All Quan.Q1 (Term.Ref "U32") (Term.All Quan.Q1 (Term.Ref "Nat") (Term.Ref "U32"))),
-    (Term.Lam Quan.Q2 (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Var 0) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.Ref "U32.shr") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.shrn") (Term.Var 1)) (Term.Var 0))) Term.Efq))) Term.Efq)))),
     false⟩
 
 def «theoryVersion.U32.to__nat» : Def :=
@@ -415,18 +271,6 @@ def «theoryVersion.Word.Nil.arms» : Def :=
     (Term.Mat "WNil" (Term.Enu ["()"]) Term.Efq),
     false⟩
 
-def «theoryVersion.Word.adc.group» : Def :=
-  ⟨"Word.adc.group",
-    (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 0)) (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 1)) (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Sig Quan.Q1 (Term.Enu ["Word.adc", "Word.adc.con"]) (Term.App Quan.Q1 (Term.Mat "Word.adc" (Term.Enu ["()"]) (Term.Mat "Word.adc.con" (Term.Sig Quan.Q1 (Term.Sig Quan.Q1 (Term.Enu ["Word.adc"]) (Term.Enu ["()"])) (Term.Enu ["()"])) Term.Efq)) (Term.Var 0))) (Term.App Quan.Q1 (Term.Prj (Term.Mat "Word.adc" (Term.Mat "()" (Term.All Quan.Q1 (Term.Ref "Bool") (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 5))) Term.Efq) (Term.Mat "Word.adc.con" (Term.Prj (Term.Prj (Term.Mat "Word.adc" (Term.Mat "()" (Term.Mat "()" (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Pair") (Term.Ref "Bool")) (Term.Ref "Bool")) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Tup Quan.Q1 (Term.Lab "Succ") (Term.Tup Quan.Q1 (Term.Var 5) (Term.Lab "()"))))) Term.Efq) Term.Efq) Term.Efq))) Term.Efq))) (Term.Var 0))))))),
-    (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Prj (Term.Mat "Word.adc" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "WNil") (Term.Lab "()")))))) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.Prj (Term.Mat "WCon" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.Prj (Term.Mat "WCon" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.Prj (Term.Mat "False" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Ann (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.adc.group") (Term.Var 5)) (Term.Var 3)) (Term.Var 1)) (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()"))) (Term.Tup Quan.Q1 (Term.Lab "Word.adc.con") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Word.adc") (Term.Lab "()")) (Term.Lab "()")))) (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Bool.full__add") (Term.Var 4)) (Term.Var 2)) (Term.Var 0))) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Tup Quan.Q1 (Term.Lab "Succ") (Term.Tup Quan.Q1 (Term.Var 5) (Term.Lab "()")))))) Term.Efq) (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Ann (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.adc.group") (Term.Var 5)) (Term.Var 3)) (Term.Var 1)) (Term.Tup Quan.Q1 (Term.Lab "True") (Term.Lab "()"))) (Term.Tup Quan.Q1 (Term.Lab "Word.adc.con") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Word.adc") (Term.Lab "()")) (Term.Lab "()")))) (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Bool.full__add") (Term.Var 4)) (Term.App Quan.Q1 (Term.Ref "Bool.not") (Term.Var 2))) (Term.Var 0))) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Tup Quan.Q1 (Term.Lab "Succ") (Term.Tup Quan.Q1 (Term.Var 5) (Term.Lab "()")))))) Term.Efq) Term.Efq))) Term.Efq))))) Term.Efq)) Term.Efq))))) Term.Efq)) Term.Efq))) Term.Efq))) (Term.Var 4)) (Term.Var 3)) (Term.Var 2)) (Term.Var 1)) (Term.Var 0))))))) Term.Efq) (Term.Mat "Word.adc.con" (Term.Prj (Term.Prj (Term.Mat "Word.adc" (Term.Mat "()" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Prj (Term.Mat "Tuple" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "WCon") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Ann (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.adc.group") (Term.Var 6)) (Term.Var 5)) (Term.Var 4)) (Term.Var 3)) (Term.Tup Quan.Q1 (Term.Lab "Word.adc") (Term.Lab "()"))) (Term.Var 0)) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 6))) (Term.Lab "()")))) Term.Efq))))) Term.Efq)) (Term.Var 0))))))) Term.Efq) Term.Efq) Term.Efq))) Term.Efq))) (Term.Var 0)) (Term.Var 4)) (Term.Var 3)) (Term.Var 2)) (Term.Var 1))))))),
-    false⟩
-
-def «theoryVersion.Word.add» : Def :=
-  ⟨"Word.add",
-    (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 0)) (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 1)) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 2))))),
-    (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Ann (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.adc.group") (Term.Var 2)) (Term.Var 1)) (Term.Var 0)) (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()"))) (Term.Tup Quan.Q1 (Term.Lab "Word.adc") (Term.Lab "()"))) (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()"))) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 2)))))),
-    false⟩
-
 def «theoryVersion.Word.cmp» : Def :=
   ⟨"Word.cmp",
     (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 0)) (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 1)) (Term.Ref "Cmp")))),
@@ -437,24 +281,6 @@ def «theoryVersion.Word.cmp.fin» : Def :=
   ⟨"Word.cmp.fin",
     (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Ref "Cmp") (Term.Ref "Cmp")))),
     (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Prj (Term.Mat "LT" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "LT") (Term.Lab "()")) Term.Efq) (Term.Mat "EQ" (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.cmp") (Term.Var 1)) (Term.Var 0)) Term.Efq) (Term.Mat "GT" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "GT") (Term.Lab "()")) Term.Efq) Term.Efq)))))),
-    false⟩
-
-def «theoryVersion.Word.inc» : Def :=
-  ⟨"Word.inc",
-    (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 0)) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 1)))),
-    (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "WNil") (Term.Lab "()"))) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "WCon" (Term.Prj (Term.Prj (Term.Mat "False" (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "WCon") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "True") (Term.Lab "()")) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()")))) Term.Efq))) Term.Efq) (Term.Mat "True" (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "WCon") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.inc") (Term.Var 1)) (Term.Var 0)) (Term.Lab "()")))) Term.Efq))) Term.Efq) Term.Efq)))) Term.Efq)) Term.Efq))) Term.Efq))),
-    false⟩
-
-def «theoryVersion.Word.shr» : Def :=
-  ⟨"Word.shr",
-    (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 0)) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 1)))),
-    (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "WNil") (Term.Lab "()"))) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "WCon" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.shr.pad") (Term.Var 2)) (Term.Var 0)) Term.Efq))))) Term.Efq)) Term.Efq))) Term.Efq))),
-    false⟩
-
-def «theoryVersion.Word.shr.pad» : Def :=
-  ⟨"Word.shr.pad",
-    (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 0)) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Tup Quan.Q1 (Term.Lab "Succ") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Lab "()")))))),
-    (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "WCon") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))))) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "WCon" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "WCon") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.shr.pad") (Term.Var 2)) (Term.Var 0)) (Term.Lab "()")))) Term.Efq))))) Term.Efq)) Term.Efq))) Term.Efq))),
     false⟩
 
 def «theoryVersion.Word.to__nat» : Def :=
@@ -1271,6 +1097,18 @@ def «theoryVersion.Walked.cmp» : Def :=
     (Term.Prj (Term.Mat "Walked.cmp" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Var 0) Term.Efq))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "GT") (Term.Lab "()")))))),
     false⟩
 
+def «theoryVersion.Def.name» : Def :=
+  ⟨"Def.name",
+    (Term.All Quan.Q1 (Term.Ref "Def") (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))),
+    (Term.Prj (Term.Mat "Def" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Var 3) Term.Efq))))))))) Term.Efq)),
+    false⟩
+
+def «theoryVersion.Defs.Distinct» : Def :=
+  ⟨"Defs.Distinct",
+    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.Typ (Term.Lab "Q1"))),
+    (Term.Lam Quan.Q1 (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q2 (Term.Ref "Def") (Term.All Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.get") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.Var 2)) (Term.Var 1)) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Def"))) (Term.Eql (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Book.index") (Term.Var 3)) (Term.App Quan.Q1 (Term.Ref "Def.name") (Term.Var 1))) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Nat"))))))),
+    false⟩
+
 def «theoryVersion.Def.Good» : Def :=
   ⟨"Def.Good",
     (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.Ref "Def") (Term.Typ (Term.Lab "Q1"))))),
@@ -1325,93 +1163,22 @@ def «theoryVersion.World.body.if» : Def :=
     (Term.Prj (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Var 1))) Term.Efq) (Term.Mat "False" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Var 0))) Term.Efq) Term.Efq))),
     false⟩
 
-def «theoryVersion.Bytes.four» : Def :=
-  ⟨"Bytes.four",
-    (Term.All Quan.Q2 (Term.Ref "U32") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))))),
-    (Term.Lam Quan.Q2 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Byte.from__u32") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.shrn") (Term.Var 1)) (Form.nat 24))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Byte.from__u32") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.shrn") (Term.Var 1)) (Form.nat 16))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Byte.from__u32") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.shrn") (Term.Var 1)) (Form.nat 8))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Byte.from__u32") (Term.Var 1)) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()")))) (Term.Lab "()")))) (Term.Lab "()")))) (Term.Lab "()")))))),
-    false⟩
-
-def «theoryVersion.Bytes.at» : Def :=
-  ⟨"Bytes.at",
-    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.All Quan.Q1 (Term.Ref "Nat") (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))))),
-    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()"))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Lab "()"))) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bytes.at") (Term.Var 1)) (Term.Var 0)) Term.Efq))) Term.Efq))) Term.Efq))))) Term.Efq))),
-    false⟩
-
-def «theoryVersion.Command.ask» : Def :=
-  ⟨"Command.ask",
-    (Term.All Quan.Q1 (Term.Ref "U32") (Term.All Quan.Q1 (Term.Ref "U32") (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))))),
-    (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Byte.from__u32") (Term.Ref "U32.lit67")) (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Bytes.four") (Term.Var 1)) (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Bytes.four") (Term.Var 0)) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")))) (Term.Lab "()")))))),
-    false⟩
-
-def «theoryVersion.Command.book» : Def :=
-  ⟨"Command.book",
-    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))))),
-    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Var 0)) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Command.book.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.App Quan.Q1 (Term.Ref "Byte.to__u32") (Term.Var 2))) (Term.Ref "U32.lit73"))) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.App Quan.Q1 (Term.Ref "Byte.to__u32") (Term.Var 2))) (Term.Ref "U32.lit66"))) (Term.Var 1)) (Term.Var 0))) Term.Efq))))) Term.Efq))),
-    false⟩
-
-def «theoryVersion.Command.book.if» : Def :=
-  ⟨"Command.book.if",
-    (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))))))),
-    (Term.Prj (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))))) Term.Efq) (Term.Mat "False" (Term.Mat "()" (Term.Prj (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Var 0)) (Term.Var 1)))) Term.Efq) (Term.Mat "False" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Var 0))) Term.Efq) Term.Efq))) Term.Efq) Term.Efq))),
-    false⟩
-
-def «theoryVersion.Commands.book» : Def :=
-  ⟨"Commands.book",
-    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))))),
-    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Var 0)) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Commands.book") (Term.Var 1)) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Command.book") (Term.Var 2)) (Term.Var 0)))) Term.Efq))))) Term.Efq))),
-    false⟩
-
-def «theoryVersion.Def.name» : Def :=
-  ⟨"Def.name",
-    (Term.All Quan.Q1 (Term.Ref "Def") (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))),
-    (Term.Prj (Term.Mat "Def" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Var 3) Term.Efq))))))))) Term.Efq)),
-    false⟩
-
-def «theoryVersion.Defs.Distinct» : Def :=
-  ⟨"Defs.Distinct",
-    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.Typ (Term.Lab "Q1"))),
-    (Term.Lam Quan.Q1 (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q2 (Term.Ref "Def") (Term.All Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.get") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.Var 2)) (Term.Var 1)) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Def"))) (Term.Eql (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Book.index") (Term.Var 3)) (Term.App Quan.Q1 (Term.Ref "Def.name") (Term.Var 1))) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Nat"))))))),
-    false⟩
-
-def «theoryVersion.Good» : Def :=
-  ⟨"Good",
-    (Term.All Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.All Quan.Q0 (Term.Ref "Nat") (Term.Typ (Term.Lab "Q1")))),
-    (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.Sig Quan.Q1 (Term.Enu ["Good"]) (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Good.arms") (Term.Var 2)) (Term.Var 1)) (Term.Var 0))))),
-    false⟩
-
-def «theoryVersion.Good.arms» : Def :=
-  ⟨"Good.arms",
-    (Term.All Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.All Quan.Q0 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.Enu ["Good"]) (Term.Typ (Term.Lab "Q1"))))),
-    (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.Mat "Good" (Term.Sig Quan.Q1 (Term.Ref "Def") (Term.Sig Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.get") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.Var 2)) (Term.Var 1)) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Def"))) (Term.Sig Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Def.Good") (Term.Var 3)) (Term.Var 2)) (Term.Var 1)) (Term.Sig Quan.Q1 (Term.Eql (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Book.index") (Term.Var 4)) (Term.App Quan.Q1 (Term.Ref "Def.name") (Term.Var 2))) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 3) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Nat"))) (Term.Enu ["()"]))))) Term.Efq))),
-    false⟩
-
 def theoryVersion : List Def :=
-  [«theoryVersion.Answer.Claim»,
-   «theoryVersion.Bool»,
+  [«theoryVersion.Bool»,
    «theoryVersion.Bool.and»,
    «theoryVersion.Bool.arms»,
    «theoryVersion.Bool.cmp»,
-   «theoryVersion.Bool.full__add»,
    «theoryVersion.Bool.not»,
    «theoryVersion.Bool.or»,
-   «theoryVersion.Bool.xor»,
    «theoryVersion.Cmp»,
    «theoryVersion.Cmp.arms»,
    «theoryVersion.Cmp.is__eq»,
    «theoryVersion.Cmp.is__le»,
    «theoryVersion.Cmp.is__lt»,
-   «theoryVersion.Defs.bodies»,
-   «theoryVersion.Found.Claim»,
-   «theoryVersion.Goals.Proven»,
-   «theoryVersion.Law.Run»,
-   «theoryVersion.Law.Session»,
    «theoryVersion.List»,
-   «theoryVersion.List.append»,
    «theoryVersion.List.arms»,
    «theoryVersion.List.get»,
    «theoryVersion.List.length»,
-   «theoryVersion.Live.reply»,
-   «theoryVersion.Live.said»,
    «theoryVersion.Maybe»,
    «theoryVersion.Maybe.arms»,
    «theoryVersion.Nat»,
@@ -1423,29 +1190,16 @@ def theoryVersion : List Def :=
    «theoryVersion.Nat.is__le»,
    «theoryVersion.Nat.is__lt»,
    «theoryVersion.Nat.sub»,
-   «theoryVersion.Pair»,
-   «theoryVersion.Session.reply»,
    «theoryVersion.Sigma»,
    «theoryVersion.Sigma.arms»,
-   «theoryVersion.Tagged.book»,
-   «theoryVersion.Tagged.book.if»,
    «theoryVersion.U32»,
-   «theoryVersion.U32.add»,
    «theoryVersion.U32.arms»,
    «theoryVersion.U32.cmp»,
-   «theoryVersion.U32.from__nat»,
-   «theoryVersion.U32.inc»,
    «theoryVersion.U32.is__eq»,
-   «theoryVersion.U32.lit0»,
    «theoryVersion.U32.lit48»,
    «theoryVersion.U32.lit49»,
    «theoryVersion.U32.lit50»,
-   «theoryVersion.U32.lit66»,
-   «theoryVersion.U32.lit67»,
-   «theoryVersion.U32.lit73»,
    «theoryVersion.U32.lit81»,
-   «theoryVersion.U32.shr»,
-   «theoryVersion.U32.shrn»,
    «theoryVersion.U32.to__nat»,
    «theoryVersion.Unit»,
    «theoryVersion.Unit.arms»,
@@ -1454,13 +1208,8 @@ def theoryVersion : List Def :=
    «theoryVersion.Word.Con.arms»,
    «theoryVersion.Word.Nil»,
    «theoryVersion.Word.Nil.arms»,
-   «theoryVersion.Word.adc.group»,
-   «theoryVersion.Word.add»,
    «theoryVersion.Word.cmp»,
    «theoryVersion.Word.cmp.fin»,
-   «theoryVersion.Word.inc»,
-   «theoryVersion.Word.shr»,
-   «theoryVersion.Word.shr.pad»,
    «theoryVersion.Word.to__nat»,
    «theoryVersion.Word.zero»,
    «theoryVersion.Def»,
@@ -1595,6 +1344,8 @@ def theoryVersion : List Def :=
    «theoryVersion.Walked»,
    «theoryVersion.Walked.arms»,
    «theoryVersion.Walked.cmp»,
+   «theoryVersion.Def.name»,
+   «theoryVersion.Defs.Distinct»,
    «theoryVersion.Def.Good»,
    «theoryVersion.Defs.Good»,
    «theoryVersion.Defs.fill»,
@@ -1603,14 +1354,4 @@ def theoryVersion : List Def :=
    «theoryVersion.Proven»,
    «theoryVersion.Proven.arms»,
    «theoryVersion.World.body»,
-   «theoryVersion.World.body.if»,
-   «theoryVersion.Bytes.four»,
-   «theoryVersion.Bytes.at»,
-   «theoryVersion.Command.ask»,
-   «theoryVersion.Command.book»,
-   «theoryVersion.Command.book.if»,
-   «theoryVersion.Commands.book»,
-   «theoryVersion.Def.name»,
-   «theoryVersion.Defs.Distinct»,
-   «theoryVersion.Good»,
-   «theoryVersion.Good.arms»]
+   «theoryVersion.World.body.if»]

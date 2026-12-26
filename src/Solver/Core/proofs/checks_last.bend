@@ -4,7 +4,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../impl.bend as S
 import ../rest.bend as Y
 import ../shelf.bend as Sh
 import ../solver.bend as V

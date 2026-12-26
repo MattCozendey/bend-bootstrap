@@ -11,11 +11,19 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../impl.bend as Eg
+import ../../../Book/Same/impl.bend as Sm
 import ./sets.bend as St
 import ./diff.bend as Df
 import ./picks.bend as Pk
 
 def and.yes(a: Bool, -b: Bool, h: {a == True{} : Bool}, g: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
+  match a:
+    case True{}:
+      g
+    case False{}:
+      h
+
+def then.yes(a: Bool, -b: Unit -> Bool, h: {a == True{} : Bool}, g: {b(Unit{}) == True{} : Bool}) -> {Sm.Bool.then(a, b) == True{} : Bool}:
   match a:
     case True{}:
       g
@@ -29,7 +37,7 @@ def nat.refl(n: Nat) -> {Nat.is_eq(n, n) == True{} : Bool}:
     case 1n++p:
       nat.refl(p)
 
-def quan.refl(q: Bk.Quan) -> {Eg.Quan.same(q, q) == True{} : Bool}:
+def quan.refl(q: Bk.Quan) -> {Sm.Quan.same(q, q) == True{} : Bool}:
   match q:
     case Bk.Quan.Q0{}:
       {==}
@@ -38,37 +46,37 @@ def quan.refl(q: Bk.Quan) -> {Eg.Quan.same(q, q) == True{} : Bool}:
     case Bk.Quan.Q2{}:
       {==}
 
-def names.refl(ks: List<&2, List<&2, Word(8n)>>) -> {Eg.Names.same(ks, ks) == True{} : Bool}:
+def names.refl(ks: List<&2, List<&2, Word(8n)>>) -> {Sm.Names.same(ks, ks) == True{} : Bool}:
   match ks:
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      and.yes(Sd.Name.is_eq(k, k), Eg.Names.same(rest, rest), Np.name.refl(k), names.refl(rest))
+      then.yes(Sd.Name.is_eq(k, k), _ => Sm.Names.same(rest, rest), Np.name.refl(k), names.refl(rest))
 
-def term.refl(t: Bk.Term) -> {Eg.Term.same(t, t) == True{} : Bool}:
+def term.refl(t: Bk.Term) -> {Sm.Term.same(t, t) == True{} : Bool}:
   match t:
     case Bk.Term.Var{+n}:
       nat.refl(n)
     case Bk.Term.Ref{+k}:
       Np.name.refl(k)
     case Bk.Term.Ann{+a, +b}:
-      and.yes(Eg.Term.same(a, a), Eg.Term.same(b, b), term.refl(a), term.refl(b))
+      then.yes(Sm.Term.same(a, a), _ => Sm.Term.same(b, b), term.refl(a), term.refl(b))
     case Bk.Term.Let{+q, +a, +b}:
-      and.yes(Bool.and(Eg.Quan.same(q, q), Eg.Term.same(a, a)), Eg.Term.same(b, b), and.yes(Eg.Quan.same(q, q), Eg.Term.same(a, a), quan.refl(q), term.refl(a)), term.refl(b))
+      then.yes(Sm.Quan.same(q, q), _ => Sm.Bool.then(Sm.Term.same(a, a), _ => Sm.Term.same(b, b)), quan.refl(q), then.yes(Sm.Term.same(a, a), _ => Sm.Term.same(b, b), term.refl(a), term.refl(b)))
     case Bk.Term.Typ{+a}:
       term.refl(a)
     case Bk.Term.Min{+a, +b}:
-      and.yes(Eg.Term.same(a, a), Eg.Term.same(b, b), term.refl(a), term.refl(b))
+      then.yes(Sm.Term.same(a, a), _ => Sm.Term.same(b, b), term.refl(a), term.refl(b))
     case Bk.Term.All{+q, +a, +b}:
-      and.yes(Bool.and(Eg.Quan.same(q, q), Eg.Term.same(a, a)), Eg.Term.same(b, b), and.yes(Eg.Quan.same(q, q), Eg.Term.same(a, a), quan.refl(q), term.refl(a)), term.refl(b))
+      then.yes(Sm.Quan.same(q, q), _ => Sm.Bool.then(Sm.Term.same(a, a), _ => Sm.Term.same(b, b)), quan.refl(q), then.yes(Sm.Term.same(a, a), _ => Sm.Term.same(b, b), term.refl(a), term.refl(b)))
     case Bk.Term.Lam{+q, +a}:
-      and.yes(Eg.Quan.same(q, q), Eg.Term.same(a, a), quan.refl(q), term.refl(a))
+      then.yes(Sm.Quan.same(q, q), _ => Sm.Term.same(a, a), quan.refl(q), term.refl(a))
     case Bk.Term.App{+q, +a, +b}:
-      and.yes(Bool.and(Eg.Quan.same(q, q), Eg.Term.same(a, a)), Eg.Term.same(b, b), and.yes(Eg.Quan.same(q, q), Eg.Term.same(a, a), quan.refl(q), term.refl(a)), term.refl(b))
+      then.yes(Sm.Quan.same(q, q), _ => Sm.Bool.then(Sm.Term.same(a, a), _ => Sm.Term.same(b, b)), quan.refl(q), then.yes(Sm.Term.same(a, a), _ => Sm.Term.same(b, b), term.refl(a), term.refl(b)))
     case Bk.Term.Sig{+q, +a, +b}:
-      and.yes(Bool.and(Eg.Quan.same(q, q), Eg.Term.same(a, a)), Eg.Term.same(b, b), and.yes(Eg.Quan.same(q, q), Eg.Term.same(a, a), quan.refl(q), term.refl(a)), term.refl(b))
+      then.yes(Sm.Quan.same(q, q), _ => Sm.Bool.then(Sm.Term.same(a, a), _ => Sm.Term.same(b, b)), quan.refl(q), then.yes(Sm.Term.same(a, a), _ => Sm.Term.same(b, b), term.refl(a), term.refl(b)))
     case Bk.Term.Tup{+q, +a, +b}:
-      and.yes(Bool.and(Eg.Quan.same(q, q), Eg.Term.same(a, a)), Eg.Term.same(b, b), and.yes(Eg.Quan.same(q, q), Eg.Term.same(a, a), quan.refl(q), term.refl(a)), term.refl(b))
+      then.yes(Sm.Quan.same(q, q), _ => Sm.Bool.then(Sm.Term.same(a, a), _ => Sm.Term.same(b, b)), quan.refl(q), then.yes(Sm.Term.same(a, a), _ => Sm.Term.same(b, b), term.refl(a), term.refl(b)))
     case Bk.Term.Prj{+a}:
       term.refl(a)
     case Bk.Term.Enu{+n}:
@@ -76,15 +84,15 @@ def term.refl(t: Bk.Term) -> {Eg.Term.same(t, t) == True{} : Bool}:
     case Bk.Term.Lab{+k}:
       Np.name.refl(k)
     case Bk.Term.Mat{+k, +a, +b}:
-      and.yes(Bool.and(Sd.Name.is_eq(k, k), Eg.Term.same(a, a)), Eg.Term.same(b, b), and.yes(Sd.Name.is_eq(k, k), Eg.Term.same(a, a), Np.name.refl(k), term.refl(a)), term.refl(b))
+      then.yes(Sd.Name.is_eq(k, k), _ => Sm.Bool.then(Sm.Term.same(a, a), _ => Sm.Term.same(b, b)), Np.name.refl(k), then.yes(Sm.Term.same(a, a), _ => Sm.Term.same(b, b), term.refl(a), term.refl(b)))
     case Bk.Term.Efq{}:
       {==}
     case Bk.Term.Eql{+a, +b, +c}:
-      and.yes(Bool.and(Eg.Term.same(a, a), Eg.Term.same(b, b)), Eg.Term.same(c, c), and.yes(Eg.Term.same(a, a), Eg.Term.same(b, b), term.refl(a), term.refl(b)), term.refl(c))
+      then.yes(Sm.Term.same(a, a), _ => Sm.Bool.then(Sm.Term.same(b, b), _ => Sm.Term.same(c, c)), term.refl(a), then.yes(Sm.Term.same(b, b), _ => Sm.Term.same(c, c), term.refl(b), term.refl(c)))
     case Bk.Term.Rfl{}:
       {==}
     case Bk.Term.Rwt{+a, +b, +c}:
-      and.yes(Bool.and(Eg.Term.same(a, a), Eg.Term.same(b, b)), Eg.Term.same(c, c), and.yes(Eg.Term.same(a, a), Eg.Term.same(b, b), term.refl(a), term.refl(b)), term.refl(c))
+      then.yes(Sm.Term.same(a, a), _ => Sm.Bool.then(Sm.Term.same(b, b), _ => Sm.Term.same(c, c)), term.refl(a), then.yes(Sm.Term.same(b, b), _ => Sm.Term.same(c, c), term.refl(b), term.refl(c)))
 
 def bool.refl(b: Bool) -> {Eg.Bool.same(b, b) == True{} : Bool}:
   match b:
@@ -96,7 +104,7 @@ def bool.refl(b: Bool) -> {Eg.Bool.same(b, b) == True{} : Bool}:
 def def.refl(d: Maybe<&2, Bk.Def>) -> {Eg.Def.same(d, d) == True{} : Bool}:
   match d:
     case Some{Bk.Def{+k, +t, +v, +o}}:
-      and.yes(Bool.and(Bool.and(Sd.Name.is_eq(k, k), Eg.Term.same(v, v)), Eg.Term.same(t, t)), Eg.Bool.same(o, o), and.yes(Bool.and(Sd.Name.is_eq(k, k), Eg.Term.same(v, v)), Eg.Term.same(t, t), and.yes(Sd.Name.is_eq(k, k), Eg.Term.same(v, v), Np.name.refl(k), term.refl(v)), term.refl(t)), bool.refl(o))
+      and.yes(Bool.and(Bool.and(Sd.Name.is_eq(k, k), Sm.Term.same(v, v)), Sm.Term.same(t, t)), Eg.Bool.same(o, o), and.yes(Bool.and(Sd.Name.is_eq(k, k), Sm.Term.same(v, v)), Sm.Term.same(t, t), and.yes(Sd.Name.is_eq(k, k), Sm.Term.same(v, v), Np.name.refl(k), term.refl(v)), term.refl(t)), bool.refl(o))
     case None{}:
       {==}
 

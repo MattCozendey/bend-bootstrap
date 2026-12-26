@@ -6,8 +6,8 @@
 //
 //   main.bendtt   the book
 //   main.wasm     its compiler, compiled by itself
-//   serve.bendtt  the book of its solver, src/Solver/Core/serve.bend
-//   serve.wasm    its solver, compiled by main.wasm
+//   solver.bendtt the book of its solver, src/Solver/Program/main.bend
+//   solver.wasm   its solver, compiled by main.wasm
 //   record.json   the hash of each of these, who accepted the book, and which book of the kernel is the first
 //
 // That the book holds the laws of its solver and of its compiler is tested when it joins, and again before it judges
@@ -53,7 +53,7 @@ export type Accepted = { readonly folder: string; readonly book: string; readonl
 // constants
 
 const FOLDERS = join(REPO, ".cache/verdict/accepted");
-const FILES = ["main.bendtt", "main.wasm", "serve.bendtt", "serve.wasm"];
+const FILES = ["main.bendtt", "main.wasm", "solver.bendtt", "solver.wasm"];
 const RECORD = "record.json";
 const KEPT = 4;
 // how the name of a folder begins that is not whole yet
@@ -110,20 +110,21 @@ export const getChanged = (folder: string): string[] => {
 
 // Lean's test that the book in the folder holds the laws; with a folder in work, it writes the pruned books there
 const getLawTest = (folder: string, work = ""): Parameters<typeof run>[0] =>
-  getLake(["lean", "src/Solver/scripts/Accept.lean"], {
+  getLake(["lean", "src/Solver/scripts/Accept.lean", "--", "--tstack=4194304"], {
     BOOK: join(folder, "main.bendtt"),
-    SERVE: join(folder, "serve.bendtt"),
+    PROGRAM: join(folder, "solver.bendtt"),
     WORK: work,
   });
 
-// the accepted book that judges: of the folder that ACCEPTED names, or else the last one that joined. Without one,
+// the accepted book that judges: of the folder that ACCEPTED names, or else the last one that joined, but for those with the
+// program of an older solver. Without one,
 // or when it can not judge, the script stops
 export const getJudge = (): Accepted => {
   const stop = (why: string): never => {
     console.log(`SOLVER: NOT ACCEPTED: ${why}`);
     process.exit(1);
   };
-  const [folder] = process.env.ACCEPTED ? [resolve(process.env.ACCEPTED)] : getFolders();
+  const [folder] = process.env.ACCEPTED ? [resolve(process.env.ACCEPTED)] : getFolders().filter((folder) => FILES.every((file) => file in getRecord(folder).hashes));
   if (folder === undefined || !existsSync(join(folder, RECORD))) return stop("no accepted book yet: run the kernel once (FRESH=1 bun src/verdict.ts WORK)");
   const changed = getChanged(folder);
   if (changed.length > 0) return stop(`the accepted book ${folder} changed since it joined: ${changed.join(", ")}. Take the folder away, and start from a kernel run`);
@@ -170,15 +171,15 @@ export const tryAcceptBook = (book: string, hash: string, compiler: string, judg
     const target = join(FOLDERS, hash);
     // the word of the kernel stands above that of a solver
     if (judge !== undefined && existsSync(join(target, RECORD))) return undefined;
-    make(getBend(join(REPO, "src/Solver/Core/serve.bend"), at("serve.bendtt")));
+    make(getBend(join(REPO, "src/Solver/Program/main.bend"), at("solver.bendtt")));
     const watch = getWatch();
     const library = getLibrary();
     make(getLawTest(folder, folder));
     if (getWatch() !== watch) return "the Lean library changed during the test of the book's laws";
     compile(compiler, at("main.book"), at("first.wasm"));
     compile(at("first.wasm"), at("main.book"), at("main.wasm"));
-    compile(at("main.wasm"), at("serve.book"), at("serve.wasm"));
-    ["main.book", "serve.book", "first.wasm"].forEach((file) => rmSync(at(file)));
+    compile(at("main.wasm"), at("solver.book"), at("solver.wasm"));
+    ["main.book", "solver.book", "first.wasm"].forEach((file) => rmSync(at(file)));
     const joined: Joined = {
       at: new Date().toISOString(),
       hashes: Object.fromEntries(FILES.map((file) => [file, getFileHash(at(file))])),

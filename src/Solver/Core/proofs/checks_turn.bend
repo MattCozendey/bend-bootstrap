@@ -5,8 +5,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/numop.bend as Q
 import ../../../Compiler/shared/wasm/num.bend as Nu
-import ../../impl.bend as S
-import ../../laws.bend as Old
+import ../../spec.bend as S
 import ../solver_laws.bend as Sl
 import ../proposal.bend as Pr
 import ../rest.bend as Y

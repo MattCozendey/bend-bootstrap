@@ -1,2 +1,0 @@
-fun__swap : ∀x0 : (Pair -Bool -Nat) -> (Pair -Nat -Bool) =
-  λ{}

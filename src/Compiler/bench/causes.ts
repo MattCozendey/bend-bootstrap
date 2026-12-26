@@ -87,7 +87,7 @@ const getRun = (
 };
 
 // the output of the module on each input that it gets
-export const getRunner = (wasm: Bytes): ((input: Bytes) => Bytes) => {
+const getRunner = (wasm: Bytes): ((input: Bytes) => Bytes) => {
   const module = new WebAssembly.Module(wasm);
   return (input) => getRun(module, input).output;
 };

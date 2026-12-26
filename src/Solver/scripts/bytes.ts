@@ -11,22 +11,24 @@ import { closeSync, openSync, readFileSync, writeFileSync, writeSync } from "nod
 
 // types
 
-// book: the text. bytes, names: the files to write, a name a line. written: two numbers, how many units of
+// book: the text. bytes, names: the files to write, a name a line in the order of getOrder. written: two numbers, how many units of
 // UNIT bytes the file has, and one of STATES
 export type Writing = { readonly book: string; readonly bytes: string; readonly names: string; readonly written: SharedArrayBuffer };
 
-// where the reader is in the text, from at to end, and what it wrote: the first size of bytes. binders: the
-// place and the length of each name that is bound here, the nearest one last
-type Place = { readonly text: Buffer; at: number; end: number; readonly bytes: Uint8Array; size: number; readonly binders: number[] };
+// where the reader is in the text, from at to end, and what it wrote: the first size of bytes. most: the greatest size
+// from which it went back. binders: the place and the length of each name that is bound here, the nearest one last
+type Place = { readonly text: Buffer; at: number; end: number; bytes: Uint8Array; size: number; most: number; readonly binders: number[] };
 
 // constants
 
 const UNIT = 2;
 const STATES = { writes: 0, done: 1, failed: 2 };
 const WAIT_MS = 1000;
-// room for the bytes of the defs between two blank lines, and how many bytes go to the file at once
-const MOST_BYTES = 2 ** 28;
+// room for the bytes of the defs between two blank lines, as long as they need no more, and how many bytes go to the file at once
+const PART_BYTES = 2 ** 28;
 const TURN_BYTES = 2 ** 19;
+// room for the bytes of a text in memory: our own book has 2 bytes for each one of its text
+const [LEAST_ROOM, ROOM_OF_BYTE] = [2 ** 16, 8];
 
 // the tokens of DataForm.lean. A quantity is its own token: 0, 1 or 2
 const TOKEN = {
@@ -48,10 +50,35 @@ const IS_NAME = Uint8Array.from({ length: 256 }, (_, code) => (/[\w.]/.test(Stri
 
 // functions
 
-// the name at the start of each part of the text after a blank line: those of all defs, but for a def that is
-// written in another way
-export const getHeads = (book: string): readonly string[] =>
-  Array.from(readFileSync(book, "latin1").matchAll(/(?:^|\n\n)(?:opaque )?([\w.]+)/g), ([, name = ""]) => name);
+// the names of the defs of the text, each one after those that it names, but for a circle. names: the same in the order of the
+// text, which is the answer when a def does not begin after a blank line
+const getOrder = (text: string, names: readonly string[]): readonly string[] => {
+  const heads = Array.from(text.matchAll(/(?:^|\n\n)(?:opaque )?([\w.]+) ?:/g));
+  if (heads.length !== names.length) return names;
+  const places = new Map(heads.map(([, name = ""], i) => [name, i]));
+  const refs = heads.map(({ index }, i) => {
+    const words = text.slice(index, heads[i + 1]?.index).matchAll(/(?<![\w.])\w[\w.]*/g);
+    return [...new Set(Array.from(words, ([word]) => places.get(word)))].filter((place) => place !== undefined);
+  });
+  const seen = new Uint8Array(heads.length);
+  const order: string[] = [];
+  for (let i = heads.length - 1; i >= 0; i--) {
+    // the defs that wait for one that they name, and how many of their names are done
+    const stack: { readonly place: number; next: number }[] = seen[i] === 1 ? [] : [{ place: i, next: 0 }];
+    seen[i] = 1;
+    for (let top = stack.at(-1); top !== undefined; top = stack.at(-1)) {
+      const place = refs[top.place]?.[top.next++];
+      if (place === undefined) {
+        order.push(names[top.place] ?? "");
+        stack.pop();
+      } else if (seen[place] !== 1) {
+        seen[place] = 1;
+        stack.push({ place, next: 0 });
+      }
+    }
+  }
+  return order;
+};
 
 const fail = ({ text, at }: Place, expected: string): never => {
   throw Error(`expected ${expected} at '${text.toString("utf8", at, at + 60)}'`);
@@ -237,6 +264,7 @@ const readParen = (p: Place, isTop: boolean): void => {
   if (quan !== 1) fail(p, "a pair after a quantity mark");
   // no pair, so the quantity goes
   p.bytes.copyWithin(start, start + UNIT, p.size);
+  p.most = Math.max(p.most, p.size);
   p.size -= UNIT;
   if (isTop && peek(p) === CODE.less && p.text[p.at + 1] === CODE.ampersand) {
     p.at += 2;
@@ -366,7 +394,7 @@ const readTerm = (p: Place): void => {
 
 // the defs of the text from from to end, in its order: the name of each one, and where its bytes end
 const readDefs = (p: Place, from: number, end: number): readonly (readonly [string, number])[] => {
-  Object.assign(p, { at: from, end, size: 0 });
+  Object.assign(p, { at: from, end, size: 0, most: 0 });
   p.binders.length = 0;
   const defs: (readonly [string, number])[] = [];
   while (peek(p) !== 0) {
@@ -383,8 +411,11 @@ const readDefs = (p: Place, from: number, end: number): readonly (readonly [stri
     write(p, TOKEN.defs);
     defs.push([name, p.size]);
   }
-  if (p.size > p.bytes.length) fail(p, "defs with fewer bytes");
-  return defs;
+  const most = Math.max(p.most, p.size);
+  if (most <= p.bytes.length) return defs;
+  // what had no room is lost, but it was counted
+  p.bytes = new Uint8Array(most);
+  return readDefs(p, from, end);
 };
 
 // writes the two files. The last def comes first in the bytes, so the parts of the text come from its end on. A
@@ -392,7 +423,7 @@ const readDefs = (p: Place, from: number, end: number): readonly (readonly [stri
 const writeFiles = ({ book, bytes, names }: Writing, tell: (size: number) => void): void => {
   const text = readFileSync(book);
   const file = openSync(bytes, "w");
-  const p: Place = { text, at: 0, end: 0, bytes: new Uint8Array(MOST_BYTES), size: 0, binders: [] };
+  const p: Place = { text, at: 0, end: 0, bytes: new Uint8Array(PART_BYTES), size: 0, most: 0, binders: [] };
   const held = Buffer.alloc(TURN_BYTES);
   const found: string[] = [];
   let count = 0;
@@ -424,8 +455,19 @@ const writeFiles = ({ book, bytes, names }: Writing, tell: (size: number) => voi
   }
   flush(new Uint8Array());
   closeSync(file);
-  writeFileSync(names, found.reverse().map((name) => `${name}\n`).join(""));
+  writeFileSync(names, getOrder(text.toString("latin1"), found.reverse()).map((name) => `${name}\n`).join(""));
 };
+
+// each def of the text, with its bytes, in the order of the text
+export const getDefs = (text: Buffer): readonly { readonly name: string; readonly bytes: Uint8Array }[] => {
+  const p: Place = { text, at: 0, end: 0, bytes: new Uint8Array(LEAST_ROOM + ROOM_OF_BYTE * text.length), size: 0, most: 0, binders: [] };
+  const defs = readDefs(p, 0, text.length);
+  return defs.map(([name, end], i) => ({ name, bytes: p.bytes.subarray(defs[i - 1]?.[1] ?? 0, end) }));
+};
+
+// the bytes of a book with these defs. The last one comes first
+export const getBook = (defs: readonly { readonly bytes: Uint8Array }[]): Uint8Array =>
+  Buffer.concat([Uint8Array.of(TOKEN.noDefs, 0), ...defs.map(({ bytes }) => bytes).reverse()]);
 
 // writes the files, and tells in written how far it is
 export const writeBook = (writing: Writing): void => {

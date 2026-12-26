@@ -5,8 +5,6 @@ import ../../Eval/impl.bend as Ev
 import ../../Theory/impl.bend as Th
 import ../../solver_contract/spec.bend as Contract
 import ../spec.bend as D
-import ../impl.bend as S
-import ../laws.bend as Old
 import ./impl.bend as C
 import ./laws.bend as L
 import ./write.bend as W
@@ -89,9 +87,69 @@ def Some.Allowed(n: U32) -> Data:
 # Books
 # -----
 
-def Instance.open(i: S.Instance) -> List<&2, List<&2, Word(8n)>>:
+def Instance.book(i: D.Instance) -> List<&2, Bk.Def>:
   match i:
-    case S.Instance{_, open}:
+    case D.Instance{ds, _}:
+      ds
+
+def Def.name(d: Bk.Def) -> List<&2, Word(8n)>:
+  match d:
+    case Bk.Def{k, _, _, _}:
+      k
+
+def Defs.put.if(same: Bool, d: Bk.Def, old: Bk.Def, rest: Unit -> List<&2, Bk.Def>, tail: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match same:
+    case True{}:
+      Con{d, tail}
+    case False{}:
+      Con{old, rest(Unit{})}
+
+# the defs, with the def d in the place of the first def of its name, or as a new last def
+def Defs.swap(ds: List<&2, Bk.Def>, +d: Bk.Def) -> List<&2, Bk.Def>:
+  match ds:
+    case Nil{}:
+      [d]
+    case Con{+old, +tail}:
+      Defs.put.if(Sd.Name.is_eq(Def.name(old), Def.name(d)), d, old, u => Defs.swap(tail, d), tail)
+
+def Defs.count.if(same: Bool, n: Nat) -> Nat:
+  match same:
+    case True{}:
+      1n+n
+    case False{}:
+      n
+
+# how many of the defs have the name k
+def Defs.count(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Nat:
+  match ds:
+    case Nil{}:
+      0n
+    case Con{d, tail}:
+      Defs.count.if(Sd.Name.is_eq(Def.name(d), k), Defs.count(tail, k))
+
+def Defs.add(ds: List<&2, Bk.Def>, d: Bk.Def) -> List<&2, Bk.Def>:
+  match ds:
+    case Nil{}:
+      [d]
+    case Con{old, tail}:
+      Con{old, Defs.add(tail, d)}
+
+def Defs.put.at(twice: Bool, ds: List<&2, Bk.Def>, d: Bk.Def) -> List<&2, Bk.Def>:
+  match twice:
+    case True{}:
+      Defs.add(ds, d)
+    case False{}:
+      Defs.swap(ds, d)
+
+# the defs after an edit with the def d: d in the place of the def of its name, or as a new
+# last def when no def has the name. When two or more defs have the name, d is one more def
+# of it at the end: such a name is never found, before the edit and after it
+def Defs.put(+ds: List<&2, Bk.Def>, +d: Bk.Def) -> List<&2, Bk.Def>:
+  Defs.put.at(Nat.is_gt(Defs.count(ds, Def.name(d)), 1n), ds, d)
+
+def Instance.open(i: D.Instance) -> List<&2, List<&2, Word(8n)>>:
+  match i:
+    case D.Instance{_, open}:
       open
 
 def Defs.drop.if(gone: Bool, d: Bk.Def, rest: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
@@ -141,7 +199,7 @@ def Defs.insert(there: Nat, ds: List<&2, Bk.Def>, d: Bk.Def, k: List<&2, Word(8n
     case 0n:
       Defs.before(ds, d, k)
     case 1n+_:
-      Old.Defs.put(ds, d)
+      Defs.put(ds, d)
 
 def Names.drop.if(gone: Bool, k: List<&2, Word(8n)>, rest: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match gone:
@@ -173,14 +231,14 @@ def Change.name(c: Change) -> List<&2, Word(8n)>:
     case Change.drop{k}:
       k
 
-def Instance.change(i: S.Instance, c: Change) -> S.Instance:
+def Instance.change(i: D.Instance, c: Change) -> D.Instance:
   match i c:
-    case S.Instance{ds, open} Change.put{+d, is_open}:
-      S.Instance{Old.Defs.put(ds, d), Names.put(open, L.Def.name(d), is_open)}
-    case S.Instance{+ds, open} Change.before{+d, k, is_open}:
-      S.Instance{Defs.insert(Old.Defs.count(ds, L.Def.name(d)), ds, d, k), Names.put(open, L.Def.name(d), is_open)}
-    case S.Instance{ds, open} Change.drop{+k}:
-      S.Instance{Defs.drop(ds, [k]), Names.drop(open, k)}
+    case D.Instance{ds, open} Change.put{+d, is_open}:
+      D.Instance{Defs.put(ds, d), Names.put(open, L.Def.name(d), is_open)}
+    case D.Instance{+ds, open} Change.before{+d, k, is_open}:
+      D.Instance{Defs.insert(Defs.count(ds, L.Def.name(d)), ds, d, k), Names.put(open, L.Def.name(d), is_open)}
+    case D.Instance{ds, open} Change.drop{+k}:
+      D.Instance{Defs.drop(ds, [k]), Names.drop(open, k)}
 
 # Hints
 # -----
@@ -193,10 +251,10 @@ type Hint is Data:
   # A partial result: next is the instance with some holes filled, and with new defs. The open defs of next are the
   # goals: the holes that are left, and the parts of the new bodies that are still to find. A goal is a def, so its
   # type is all that its body must have. filled: the names of the filled holes and the new defs
-  Hint.partial{filled: List<&2, List<&2, Word(8n)>>, next: S.Instance}
+  Hint.partial{filled: List<&2, List<&2, Word(8n)>>, next: D.Instance}
   # A suggestion: with the defs of the names changed as they are in next, the types too, the answer is found, up to
   # the goals, which are the open defs of next
-  Hint.fix{changed: List<&2, List<&2, Word(8n)>>, next: S.Instance}
+  Hint.fix{changed: List<&2, List<&2, Word(8n)>>, next: D.Instance}
   # no world that has these bodies answers the question, whatever the other holes get
   Hint.cut{choices: List<&2, Choice>}
   # in each world that has these bodies, whatever the other holes get, the core refuses the def k with the letter b
@@ -213,7 +271,10 @@ type Hint is Data:
   # the fuel ended at the def k; so many units more bring an answer or another hint
   Hint.fuel{k: List<&2, Word(8n)>, units: U32}
   # the solver has no way yet to establish this tag at this position
-  Hint.open{at: S.Position, tag: Contract.Tag}
+  Hint.open{at: D.Position, tag: Contract.Tag}
+  # A guess, which nobody has proven: with these changes, made in this order, the answer may be found. chance is from
+  # 0 to 100. see: the names of defs that are worth a look
+  Hint.guess{chance: U32, changes: List<&2, Change>, see: List<&2, List<&2, Word(8n)>>}
 
 # in the world, each def of the names ks is proven
 def Goals.Proven(ds: List<&2, Bk.Def>, ks: List<&2, List<&2, Word(8n)>>) -> Type:
@@ -251,30 +312,30 @@ def Names.free(ks: List<&2, List<&2, Word(8n)>>, +names: List<&2, List<&2, Word(
     case Con{+k, rest}:
       (Th.Names.has(open, k) || Bool.not(Th.Names.has(names, k))) && Names.free(rest, names, open)
 
-def Asked.names(asked: List<&2, S.Asked>) -> List<&2, List<&2, Word(8n)>>:
+def Asked.names(asked: List<&2, D.Asked>) -> List<&2, List<&2, Word(8n)>>:
   match asked:
     case Nil{}:
       Nil{}
-    case Con{S.Asked{S.Position{k, _}, _}, more}:
+    case Con{D.Asked{D.Position{k, _}, _}, more}:
       Con{k, Asked.names(more)}
 
-def Question.names(q: S.Question) -> List<&2, List<&2, Word(8n)>>:
+def Question.names(q: D.Question) -> List<&2, List<&2, Word(8n)>>:
   match q:
-    case S.Question{asked, _}:
+    case D.Question{asked, _}:
       Asked.names(asked)
 
 # the book has each def that the question names
-def Asked.Known(asked: List<&2, S.Asked>, +names: List<&2, List<&2, Word(8n)>>) -> Bool:
+def Asked.Known(asked: List<&2, D.Asked>, +names: List<&2, List<&2, Word(8n)>>) -> Bool:
   match asked:
     case Nil{}:
       True{}
-    case Con{S.Asked{S.Position{k, _}, _}, more}:
+    case Con{D.Asked{D.Position{k, _}, _}, more}:
       Th.Names.has(names, k) && Asked.Known(more, names)
 
-def Question.Known(i: S.Instance, q: S.Question) -> Type:
+def Question.Known(i: D.Instance, q: D.Question) -> Type:
   match q:
-    case S.Question{asked, _}:
-      {Asked.Known(asked, Defs.names(Old.Instance.book(i))) == True{} : Bool}
+    case D.Question{asked, _}:
+      {Asked.Known(asked, Defs.names(Instance.book(i))) == True{} : Bool}
 
 def Goal.type(d: Bk.Def) -> Bk.Term:
   match d:
@@ -303,8 +364,8 @@ def Goals.Are(+old: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, goals: 
             _ => Goals.Are(old, ds, rest)>>>
 
 # next is the instance but for the defs of the names changed, and the goals
-def Only(i: S.Instance, changed: List<&2, List<&2, Word(8n)>>, next: S.Instance) -> Type:
-  {Defs.drop(Old.Instance.book(next), List.append(&2, List<&2, Word(8n)>, Instance.open(next), changed)) == Defs.drop(Old.Instance.book(i), List.append(&2, List<&2, Word(8n)>, Instance.open(next), changed)) : List<&2, Bk.Def>}
+def Only(i: D.Instance, changed: List<&2, List<&2, Word(8n)>>, next: D.Instance) -> Type:
+  {Defs.drop(Instance.book(next), List.append(&2, List<&2, Word(8n)>, Instance.open(next), changed)) == Defs.drop(Instance.book(i), List.append(&2, List<&2, Word(8n)>, Instance.open(next), changed)) : List<&2, Bk.Def>}
 
 # The proofs of the goals: for each list of goals, a proof of each one. A proof can be used once only, and a question can
 # need the same goal many times. The smallest case is a question that asks for one goal k, at the positions k and k. So
@@ -314,26 +375,26 @@ def Goals.Given(ds: List<&2, Bk.Def>, goals: List<&2, List<&2, Word(8n)>>) -> Ty
 
 # whoever proves each goal, in any order and with any help, has the answer to the whole question: nothing else is
 # left to check. That a found for the goals gives the proofs is Goals.found (./proofs/hint_goals.bend)
-def Goals.Suffice(q: S.Question, next: S.Instance) -> Type:
+def Goals.Suffice(q: D.Question, next: D.Instance) -> Type:
   @world: List<&2, Bk.Term> -> Goals.Given(D.Instance.fill(next, world), Instance.open(next)) ->
     Contract.Matches(D.domain(), next, q, world)
 
 # The filled ones and the goals are holes of the instance or new, no hole is lost, and each def of the instance keeps
 # its type. With nothing filled it says that all but the holes is checked
-def Partial.True(i: S.Instance, q: S.Question, filled: List<&2, List<&2, Word(8n)>>, next: S.Instance) -> Type:
+def Partial.True(i: D.Instance, q: D.Question, filled: List<&2, List<&2, Word(8n)>>, next: D.Instance) -> Type:
   Sigma<Question.Known(i, q), _ => Sigma<Only(i, filled, next), _ => Sigma<
-    {Names.free(List.append(&2, List<&2, Word(8n)>, Instance.open(next), filled), Defs.names(Old.Instance.book(i)), Instance.open(i)) == True{} : Bool},
+    {Names.free(List.append(&2, List<&2, Word(8n)>, Instance.open(next), filled), Defs.names(Instance.book(i)), Instance.open(i)) == True{} : Bool},
     _ => Sigma<
       {Th.Names.within(Instance.open(i), List.append(&2, List<&2, Word(8n)>, Instance.open(next), filled)) == True{} : Bool},
       _ => Sigma<
-        {Defs.heads(D.Defs.keep(Old.Instance.book(next), Defs.names(Old.Instance.book(i)))) == Defs.heads(Old.Instance.book(i)) : List<&2, Bk.Def>},
-        _ => Sigma<Goals.Are(Defs.names(Old.Instance.book(i)), Old.Instance.book(next), Instance.open(next)), _ => Goals.Suffice(q, next)>>>>>>
+        {Defs.heads(D.Defs.keep(Instance.book(next), Defs.names(Instance.book(i)))) == Defs.heads(Instance.book(i)) : List<&2, Bk.Def>},
+        _ => Sigma<Goals.Are(Defs.names(Instance.book(i)), Instance.book(next), Instance.open(next)), _ => Goals.Suffice(q, next)>>>>>>
 
 # each def that the question names is there after the fix, and some of them are no goals
-def Fix.True(i: S.Instance, q: S.Question, changed: List<&2, List<&2, Word(8n)>>, next: S.Instance) -> Type:
+def Fix.True(i: D.Instance, q: D.Question, changed: List<&2, List<&2, Word(8n)>>, next: D.Instance) -> Type:
   Sigma<Only(i, changed, next), _ => Sigma<Question.Known(next, q), _ => Sigma<
     {Th.Names.within(Question.names(q), Instance.open(next)) == False{} : Bool},
-    _ => Sigma<Goals.Are(Defs.names(Old.Instance.book(i)), Old.Instance.book(next), Instance.open(next)), _ => Goals.Suffice(q, next)>>>>
+    _ => Sigma<Goals.Are(Defs.names(Instance.book(i)), Instance.book(next), Instance.open(next)), _ => Goals.Suffice(q, next)>>>>
 
 def Def.body(d: Bk.Def) -> Bk.Term:
   match d:
@@ -341,7 +402,7 @@ def Def.body(d: Bk.Def) -> Bk.Term:
       v
 
 # the hole k has the body v in the world
-def Choice.In(i: S.Instance, world: List<&2, Bk.Term>, c: Choice) -> Type:
+def Choice.In(i: D.Instance, world: List<&2, Bk.Term>, c: Choice) -> Type:
   match c:
     case Choice{k, v}:
       Sigma<
@@ -352,7 +413,7 @@ def Choice.In(i: S.Instance, world: List<&2, Bk.Term>, c: Choice) -> Type:
             {Ev.Book.get(D.Instance.fill(i, world), k) == Some{d} : Maybe<Bk.Def>},
             _ => {Def.body(d) == v : Bk.Term}>>>
 
-def Choices.In(i: S.Instance, world: List<&2, Bk.Term>, cs: List<&2, Choice>) -> Type:
+def Choices.In(i: D.Instance, world: List<&2, Bk.Term>, cs: List<&2, Choice>) -> Type:
   match cs:
     case Nil{}:
       Unit
@@ -367,11 +428,11 @@ def Choices.fit(cs: List<&2, Choice>, +open: List<&2, List<&2, Word(8n)>>, +name
     case Con{Choice{+k, _}, rest}:
       Th.Names.has(open, k) && Th.Names.has(names, k) && Choices.fit(rest, Names.drop(open, k), names)
 
-def Choices.Fit(i: S.Instance, cs: List<&2, Choice>) -> Type:
-  {Choices.fit(cs, Instance.open(i), Defs.names(Old.Instance.book(i))) == True{} : Bool}
+def Choices.Fit(i: D.Instance, cs: List<&2, Choice>) -> Type:
+  {Choices.fit(cs, Instance.open(i), Defs.names(Instance.book(i))) == True{} : Bool}
 
 # no world that agrees with the choices matches the question. With no choice this is a none
-def Cut.True(i: S.Instance, q: S.Question, cs: List<&2, Choice>) -> Type:
+def Cut.True(i: D.Instance, q: D.Question, cs: List<&2, Choice>) -> Type:
   Sigma<Choices.Fit(i, cs), _ => @world: List<&2, Bk.Term> -> Choices.In(i, world, cs) -> Contract.Matches(D.domain(), i, q, world) -> Empty>
 
 # b is a letter by which the core refuses a def: T, V, L or N (./impl.bend)
@@ -442,7 +503,7 @@ def Defs.within(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool
       Term.within(T, ks) && Term.within(v, ks) && Defs.within(rest, ks)
 
 # the core answers b for the def k in a part of the book that holds all that its defs name
-def Answered.In(i: S.Instance, world: List<&2, Bk.Term>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
+def Answered.In(i: D.Instance, world: List<&2, Bk.Term>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
   Sigma<
     List<&2, List<&2, Word(8n)>>,
     ks => Sigma<
@@ -452,7 +513,7 @@ def Answered.In(i: S.Instance, world: List<&2, Bk.Term>, k: List<&2, Word(8n)>, 
         _ => Told<D.Defs.keep(D.Instance.fill(i, world), ks), j, b>>>>>
 
 # so it is in each world that agrees with the choices
-def Answered.All(i: S.Instance, cs: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
+def Answered.All(i: D.Instance, cs: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
   Sigma<Choices.Fit(i, cs), _ => @world: List<&2, Bk.Term> -> Choices.In(i, world, cs) -> Answered.In(i, world, k, b)>
 
 # a head keeps its type, and has its own name for its body. It is opaque, so the core does not unfold it: the core
@@ -481,11 +542,11 @@ def Defs.is_opaque(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Bool:
       (Th.Names.has([k], j) && o) || Defs.is_opaque(rest, k)
 
 # the part ks of the book in the world, with the heads, for a check of the def k
-def Headed.book(+i: S.Instance, world: List<&2, Bk.Term>, ks: List<&2, List<&2, Word(8n)>>, hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
-  Defs.headed(D.Defs.keep(D.Instance.fill(i, world), ks), hs, Defs.is_opaque(Old.Instance.book(i), k))
+def Headed.book(+i: D.Instance, world: List<&2, Bk.Term>, ks: List<&2, List<&2, Word(8n)>>, hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
+  Defs.headed(D.Defs.keep(D.Instance.fill(i, world), ks), hs, Defs.is_opaque(Instance.book(i), k))
 
 # as Answered.In, with the heads
-def Headed.In(i: S.Instance, world: List<&2, Bk.Term>, hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
+def Headed.In(i: D.Instance, world: List<&2, Bk.Term>, hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
   Sigma<
     List<&2, List<&2, Word(8n)>>,
     ks => Sigma<
@@ -495,12 +556,12 @@ def Headed.In(i: S.Instance, world: List<&2, Bk.Term>, hs: List<&2, List<&2, Wor
         _ => Told<Headed.book(i, world, ks, hs, k), j, b>>>>>
 
 # the heads are holes of the book, and k is none of them: a head as such is always refused
-def Heads.fit(i: S.Instance, +hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Bool:
+def Heads.fit(i: D.Instance, +hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Bool:
   match i:
-    case S.Instance{ds, open}:
+    case D.Instance{ds, open}:
       Bool.not(Th.Names.has(hs, k)) && Th.Names.within(hs, open) && Th.Names.within(hs, Defs.names(ds))
 
-def Headed.All(i: S.Instance, cs: List<&2, Choice>, hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
+def Headed.All(i: D.Instance, cs: List<&2, Choice>, hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
   Sigma<
     {Heads.fit(i, hs, k) == True{} : Bool},
     _ => Sigma<Choices.Fit(i, cs), _ => @world: List<&2, Bk.Term> -> Choices.In(i, world, cs) -> Headed.In(i, world, hs, k, b)>>
@@ -509,35 +570,35 @@ def Headed.All(i: S.Instance, cs: List<&2, Choice>, hs: List<&2, List<&2, Word(8
 def Uses(ds: List<&2, Bk.Def>, by: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> Type:
   @ks: List<&2, List<&2, Word(8n)>> -> {Defs.within(D.Defs.keep(ds, [by]), ks) == True{} : Bool} -> {Th.Names.has(ks, k) == True{} : Bool}
 
-def Named(i: S.Instance, q: S.Question, by: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Type:
+def Named(i: D.Instance, q: D.Question, by: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Type:
   match by:
     case None{}:
       {Th.Names.has(Question.names(q), k) == True{} : Bool}
     case Some{d}:
-      Uses(Old.Instance.book(i), d, k)
+      Uses(Instance.book(i), d, k)
 
-def Missing.True(i: S.Instance, q: S.Question, by: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Type:
-  Sigma<Named(i, q, by, k), _ => {Th.Names.has(Defs.names(Old.Instance.book(i)), k) == False{} : Bool}>
+def Missing.True(i: D.Instance, q: D.Question, by: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Type:
+  Sigma<Named(i, q, by, k), _ => {Th.Names.has(Defs.names(Instance.book(i)), k) == False{} : Bool}>
 
-def Fuel.True(i: S.Instance, left: U32, k: List<&2, Word(8n)>) -> Type:
+def Fuel.True(i: D.Instance, left: U32, k: List<&2, Word(8n)>) -> Type:
   Sigma<
-    {Th.Names.has(Defs.names(Old.Instance.book(i)), k) == True{} : Bool},
+    {Th.Names.has(Defs.names(Instance.book(i)), k) == True{} : Bool},
     _ => {U32.is_zero(left) == True{} : Bool}>
 
 # the tags with no way yet: that a def is not proven, that a statement is true, and that it is false
-def Tag.Hard(at: S.Position, tag: Contract.Tag) -> Type:
+def Tag.Hard(at: D.Position, tag: Contract.Tag) -> Type:
   match at tag:
-    case S.Position{_, S.Claim.Proven{}} Contract.Break{}:
+    case D.Position{_, D.Claim.Proven{}} Contract.Break{}:
       Unit
-    case S.Position{_, S.Claim.True{}} Contract.Obey{}:
+    case D.Position{_, D.Claim.True{}} Contract.Obey{}:
       Unit
-    case S.Position{_, S.Claim.True{}} Contract.Break{}:
+    case D.Position{_, D.Claim.True{}} Contract.Break{}:
       Unit
     case _ _:
       Empty
 
 # what a hint for the question says is true. left: the fuel that the page gave back
-def Hint.True(i: S.Instance, left: U32, h: Hint, q: S.Question) -> Type:
+def Hint.True(i: D.Instance, left: U32, h: Hint, q: D.Question) -> Type:
   match h:
     case Hint.partial{filled, next}:
       Partial.True(i, q, filled, next)
@@ -554,11 +615,13 @@ def Hint.True(i: S.Instance, left: U32, h: Hint, q: S.Question) -> Type:
     case Hint.missing{by, k}:
       Missing.True(i, q, by, k)
     case Hint.twice{by, k}:
-      Sigma<Named(i, q, by, k), _ => {Nat.is_gt(Old.Defs.count(Old.Instance.book(i), k), 1n) == True{} : Bool}>
+      Sigma<Named(i, q, by, k), _ => {Nat.is_gt(Defs.count(Instance.book(i), k), 1n) == True{} : Bool}>
     case Hint.fuel{k, _}:
       Fuel.True(i, left, k)
     case Hint.open{at, tag}:
       Sigma<Tag.Hard(at, tag), _ => {D.tag(q, at) == tag : Contract.Tag}>
+    case Hint.guess{_, _, _}:
+      Unit
 
 # The contract
 # ------------
@@ -571,7 +634,7 @@ def Law.Edit(
   s: Solver(),
   edit: Contract.Solver.CompiledInstance(D.domain(), s) -> Change -> Contract.Solver.CompiledInstance(D.domain(), s)
 ) -> Type:
-  @c: Contract.Solver.CompiledInstance(D.domain(), s) -> @i: S.Instance -> @change: Change ->
+  @c: Contract.Solver.CompiledInstance(D.domain(), s) -> @i: D.Instance -> @change: Change ->
     Contract.Solver.Represents(D.domain(), s, c, i) ->
       Contract.Solver.Represents(D.domain(), s, edit(c, change), Instance.change(i, change))
 
@@ -580,8 +643,8 @@ def Law.Edit(
 
 def Bodies.Of(
   s: Solver(),
-  i: S.Instance,
-  batch: List<&2, S.Question>,
+  i: D.Instance,
+  batch: List<&2, D.Question>,
   solved: Contract.Solved<Contract.Solver.Page(D.domain(), s), Contract.Solver.Session(D.domain(), s)>
 ) -> Type:
   match solved:
@@ -598,7 +661,7 @@ def Bodies.Of(
 # a page that gives found lists a body for each hole, when the limits allow one witness. Law.Meets says that
 # they are right
 def Law.Bodies(s: Solver()) -> Type:
-  @i: S.Instance -> @batch: List<&2, S.Question> -> @implied: Contract.ImpliedVerdict ->
+  @i: D.Instance -> @batch: List<&2, D.Question> -> @implied: Contract.ImpliedVerdict ->
     @session: Contract.Solver.Session(D.domain(), s) -> Contract.Solver.Serves(D.domain(), s, session, i, batch, implied) ->
       @fuel: U32 -> @limits: Contract.Limits -> Some.Allowed(Contract.Limits.max_witnesses_per_answer(limits)) ->
         Bodies.Of(
@@ -611,18 +674,18 @@ def Law.Bodies(s: Solver()) -> Type:
         )
 
 # no page answers the question: the implied verdict is none, and it is true. A found is always said, with its bodies
-def Silence.True(i: S.Instance, q: S.Question, implied: Contract.ImpliedVerdict) -> Type:
+def Silence.True(i: D.Instance, q: D.Question, implied: Contract.ImpliedVerdict) -> Type:
   Sigma<{implied == Contract.ImpliedVerdict.None{} : Contract.ImpliedVerdict}, _ => Contract.Refuted(D.domain(), i, q)>
 
 # the answer may be unknown, and does not wait for fuel
 def Law.Answers(s: Solver()) -> Type:
-  @i: S.Instance -> @c: Contract.Solver.CompiledInstance(D.domain(), s) -> Contract.Solver.Represents(D.domain(), s, c, i) ->
-    @batch: List<&2, S.Question> -> @implied: Contract.ImpliedVerdict -> @fuel: U32 -> @limits: Contract.Limits ->
+  @i: D.Instance -> @c: Contract.Solver.CompiledInstance(D.domain(), s) -> Contract.Solver.Represents(D.domain(), s, c, i) ->
+    @batch: List<&2, D.Question> -> @implied: Contract.ImpliedVerdict -> @fuel: U32 -> @limits: Contract.Limits ->
       Some.Allowed(Contract.Limits.max_answers_per_page(limits)) ->
-        @at: Nat -> @q: S.Question -> {D.question_at(batch, at) == Some{q} : Maybe<&1, S.Question>} ->
+        @at: Nat -> @q: D.Question -> {D.question_at(batch, at) == Some{q} : Maybe<&1, D.Question>} ->
           Either<
             Pages.Say(
-              List.length(&2, S.Question, batch),
+              List.length(&2, D.Question, batch),
               s,
               Contract.Solver.get_session_from_compiled_instance_and_question_batch_and_implied_verdict(
                 D.domain(), s, c, batch, implied
@@ -634,20 +697,20 @@ def Law.Answers(s: Solver()) -> Type:
             Silence.True(i, q, implied)>
 
 # the question asks only that defs of the names ks are proven. A position with the tag Ignore asks nothing
-def Asked.within(asked: List<&2, S.Asked>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
+def Asked.within(asked: List<&2, D.Asked>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match asked:
     case Nil{}:
       True{}
-    case Con{S.Asked{S.Position{k, S.Claim.Proven{}}, Contract.Obey{}}, more}:
+    case Con{D.Asked{D.Position{k, D.Claim.Proven{}}, Contract.Obey{}}, more}:
       Th.Names.has(ks, k) && Asked.within(more, ks)
-    case Con{S.Asked{_, Contract.Ignore{}}, more}:
+    case Con{D.Asked{_, Contract.Ignore{}}, more}:
       Asked.within(more, ks)
     case _:
       False{}
 
-def Question.within(q: S.Question, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
+def Question.within(q: D.Question, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match q:
-    case S.Question{asked, Contract.Ignore{}}:
+    case D.Question{asked, Contract.Ignore{}}:
       Asked.within(asked, ks)
     case _:
       False{}
@@ -773,13 +836,13 @@ def Names.apart(ks: List<&2, List<&2, Word(8n)>>, +open: List<&2, List<&2, Word(
       Bool.not(Th.Names.has(open, k)) && Names.apart(rest, open)
 
 # ks holds the defs that the question asks for, and all that they name
-def Holds(+i: S.Instance, q: S.Question, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
+def Holds(+i: D.Instance, q: D.Question, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
   Sigma<
     {Question.within(q, ks) == True{} : Bool},
-    _ => {Defs.within(D.Defs.keep(Old.Instance.book(i), ks), ks) == True{} : Bool}>
+    _ => {Defs.within(D.Defs.keep(Instance.book(i), ks), ks) == True{} : Bool}>
 
 # ks is the part of the book that the question rests on: the least one that holds it. No hole is in it
-def Part(+i: S.Instance, +q: S.Question, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
+def Part(+i: D.Instance, +q: D.Question, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
   Sigma<Question.Known(i, q), _ => Sigma<Holds(i, q, ks), _ => Sigma<
     @js: List<&2, List<&2, Word(8n)>> -> Holds(i, q, js) -> {Th.Names.within(ks, js) == True{} : Bool},
     _ => {Names.apart(ks, Instance.open(i)) == True{} : Bool}>>>
@@ -795,7 +858,7 @@ def Pays(fuel: U32, +n: Nat) -> Type:
 def Soon(
   s: Solver(),
   c: Contract.Solver.CompiledInstance(D.domain(), s),
-  q: S.Question,
+  q: D.Question,
   fuel: U32,
   -Q: Contract.Solver.Page(D.domain(), s) -> Type
 ) -> Type:
@@ -812,12 +875,12 @@ def Soon(
     )
 
 # the core of the sizes n accepts each def of the names ks in the book ds: a page says found
-def Comes.found(s: Solver(), c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, fuel: U32, +n: Sizes, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
+def Comes.found(s: Solver(), c: Contract.Solver.CompiledInstance(D.domain(), s), q: D.Question, fuel: U32, +n: Sizes, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
   Letters(True{}, n, ds, ks, List.length(&2, Bk.Def, ds)) ->
     Soon(s, c, q, fuel, page => Contract.Solver.Gives(D.domain(), s, page, 0n, Contract.Verdict.Found{}))
 
 # it refuses one of them, k, with the letter b: a page says so, or has an answer
-def Comes.refused(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, fuel: U32, +n: Sizes, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
+def Comes.refused(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, c: Contract.Solver.CompiledInstance(D.domain(), s), q: D.Question, fuel: U32, +n: Sizes, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
   @j: Nat -> @+k: List<&2, Word(8n)> -> @b: Word(8n) -> {Th.Names.has(ks, k) == True{} : Bool} -> Def.at(ds, j, k) ->
     {Letter(n, ds, j) == Some{b} : Maybe<&2, Word(8n)>} -> {Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool} ->
       Soon(s, c, q, fuel, page => Either<
@@ -825,29 +888,29 @@ def Comes.refused(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List
         Hinted(s, rows, page, 0n, Hint.refused{Nil{}, k, b})>)
 
 # js holds ks and all that its own defs name, so the core can take these defs as a book
-def Holds.more(+i: S.Instance, +ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>) -> Type:
+def Holds.more(+i: D.Instance, +ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>) -> Type:
   Sigma<
     {Th.Names.within(ks, js) == True{} : Bool},
-    _ => {Defs.within(D.Defs.keep(Old.Instance.book(i), js), js) == True{} : Bool}>
+    _ => {Defs.within(D.Defs.keep(Instance.book(i), js), js) == True{} : Bool}>
 
 # When the question rests on no hole, what the core says of all that it rests on comes out in three pages, whatever else
 # the book has. A page needs no more fuel than the defs that the question rests on. The solver chooses the sizes, and
 # the defs js that it gives to the core: so one run can serve many questions
 def Law.Checks(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
-  @i: S.Instance -> @c: Contract.Solver.CompiledInstance(D.domain(), s) -> Contract.Solver.Represents(D.domain(), s, c, i) ->
-    @q: S.Question -> @ks: List<&2, List<&2, Word(8n)>> -> Part(i, q, ks) ->
-      @fuel: U32 -> Pays(fuel, List.length(&2, Bk.Def, D.Defs.keep(Old.Instance.book(i), ks))) ->
+  @i: D.Instance -> @c: Contract.Solver.CompiledInstance(D.domain(), s) -> Contract.Solver.Represents(D.domain(), s, c, i) ->
+    @q: D.Question -> @ks: List<&2, List<&2, Word(8n)>> -> Part(i, q, ks) ->
+      @fuel: U32 -> Pays(fuel, List.length(&2, Bk.Def, D.Defs.keep(Instance.book(i), ks))) ->
         Sigma<List<&2, List<&2, Word(8n)>>, js => Sigma<Holds.more(i, ks, js), _ => Sigma<Sizes, n => Sigma<
-          Sizes.Fit(n, D.Defs.keep(Old.Instance.book(i), js), ks),
+          Sizes.Fit(n, D.Defs.keep(Instance.book(i), js), ks),
           _ => Sigma<
-            Comes.found(s, c, q, fuel, n, D.Defs.keep(Old.Instance.book(i), js), ks),
-            _ => Comes.refused(s, rows, c, q, fuel, n, D.Defs.keep(Old.Instance.book(i), js), ks)>>>>>
+            Comes.found(s, c, q, fuel, n, D.Defs.keep(Instance.book(i), js), ks),
+            _ => Comes.refused(s, rows, c, q, fuel, n, D.Defs.keep(Instance.book(i), js), ks)>>>>>
 
 def Hints.Of(
   s: Solver(),
   rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>,
-  i: S.Instance,
-  batch: List<&2, S.Question>,
+  i: D.Instance,
+  batch: List<&2, D.Question>,
   solved: Contract.Solved<Contract.Solver.Page(D.domain(), s), Contract.Solver.Session(D.domain(), s)>
 ) -> Type:
   match solved:
@@ -857,7 +920,7 @@ def Hints.Of(
         _ => @at: Nat -> @h: Hint -> Hinted(s, rows, page, at, h) -> Contract.Asked(D.domain(), batch, at, q => Hint.True(i, left, h, q))>
 
 def Law.Hints(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
-  @i: S.Instance -> @batch: List<&2, S.Question> -> @implied: Contract.ImpliedVerdict ->
+  @i: D.Instance -> @batch: List<&2, D.Question> -> @implied: Contract.ImpliedVerdict ->
     @session: Contract.Solver.Session(D.domain(), s) -> Contract.Solver.Serves(D.domain(), s, session, i, batch, implied) ->
       @fuel: U32 -> @limits: Contract.Limits ->
         Hints.Of(
@@ -913,7 +976,7 @@ def Tells(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row
       Hinted(s, rows, page, at, Hint.fuel{k, units})
 
 # Q holds of the first page of a new session for the one question, with the fuel
-def First(s: Solver(), c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, fuel: U32, -Q: Contract.Solver.Page(D.domain(), s) -> Type) -> Type:
+def First(s: Solver(), c: Contract.Solver.CompiledInstance(D.domain(), s), q: D.Question, fuel: U32, -Q: Contract.Solver.Page(D.domain(), s) -> Type) -> Type:
   @limits: Contract.Limits -> Some.Allowed(Contract.Limits.max_answers_per_page(limits)) ->
     Pages.Say(
       1n,
@@ -927,28 +990,28 @@ def First(s: Solver(), c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.
     )
 
 # who asks the one question has the news at once, with no fuel
-def Free(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, n: News) -> Type:
+def Free(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, c: Contract.Solver.CompiledInstance(D.domain(), s), q: D.Question, n: News) -> Type:
   First(s, c, q, 0, page => Tells(s, rows, n, page, 0n))
 
 def Said.Then.Of(
   s: Solver(),
   rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>,
   n: News,
-  batch: List<&2, S.Question>,
+  batch: List<&2, D.Question>,
   solved: Contract.Solved<Contract.Solver.Page(D.domain(), s), Contract.Solver.Session(D.domain(), s)>,
-  -P: S.Question -> (List<&2, Bk.Term> -> Type) -> Contract.Solver.CompiledInstance(D.domain(), s) -> Type
+  -P: D.Question -> (List<&2, Bk.Term> -> Type) -> Contract.Solver.CompiledInstance(D.domain(), s) -> Type
 ) -> Type:
   match solved:
     case Contract.Solved{page, next, _, _}:
-      @at: Nat -> @q: S.Question -> {D.question_at(batch, at) == Some{q} : Maybe<&1, S.Question>} ->
+      @at: Nat -> @q: D.Question -> {D.question_at(batch, at) == Some{q} : Maybe<&1, D.Question>} ->
         Tells(s, rows, n, page, at) ->
-          @c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, S.Question> ->
-            {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, next) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, S.Question>} -> P(q, world => Contract.Solver.Witnesses(D.domain(), s, page, at, world), c)
+          @c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, D.Question> ->
+            {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, next) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, D.Question>} -> P(q, world => Contract.Solver.Witnesses(D.domain(), s, page, at, world), c)
 
 # P holds of each question that a page of a session tells the news of, of what it is for a world to be a witness
 # that the page lists for it, and of the compiled instance that the session gives back
-def Said.Then(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, n: News, -P: S.Instance -> S.Question -> (List<&2, Bk.Term> -> Type) -> Contract.Solver.CompiledInstance(D.domain(), s) -> Type) -> Type:
-  @i: S.Instance -> @batch: List<&2, S.Question> -> @implied: Contract.ImpliedVerdict ->
+def Said.Then(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, n: News, -P: D.Instance -> D.Question -> (List<&2, Bk.Term> -> Type) -> Contract.Solver.CompiledInstance(D.domain(), s) -> Type) -> Type:
+  @i: D.Instance -> @batch: List<&2, D.Question> -> @implied: Contract.ImpliedVerdict ->
     @session: Contract.Solver.Session(D.domain(), s) -> Contract.Solver.Serves(D.domain(), s, session, i, batch, implied) ->
       @fuel: U32 -> @limits: Contract.Limits ->
         Said.Then.Of(
@@ -963,15 +1026,15 @@ def Said.Then(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2,
         )
 
 # what the session gives back has the news of the question
-def Has(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, session: Contract.Solver.Session(D.domain(), s), q: S.Question, n: News) -> Type:
-  @-c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, S.Question> ->
-    {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, session) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, S.Question>} -> Free(s, rows, c, q, n)
+def Has(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, session: Contract.Solver.Session(D.domain(), s), q: D.Question, n: News) -> Type:
+  @-c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, D.Question> ->
+    {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, session) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, D.Question>} -> Free(s, rows, c, q, n)
 
 def Has.Next(
   s: Solver(),
   rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>,
   solved: Contract.Solved<Contract.Solver.Page(D.domain(), s), Contract.Solver.Session(D.domain(), s)>,
-  q: S.Question,
+  q: D.Question,
   n: News
 ) -> Type:
   match solved:
@@ -983,7 +1046,7 @@ def Has.Next(
 def Law.Once(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
   Sigma<
     @n: News -> News.Counts(n) -> Said.Then(s, rows, n, i => q => _ => c => Free(s, rows, c, q, n)),
-    _ => @i: S.Instance -> @batch: List<&2, S.Question> -> @implied: Contract.ImpliedVerdict -> @q: S.Question ->
+    _ => @i: D.Instance -> @batch: List<&2, D.Question> -> @implied: Contract.ImpliedVerdict -> @q: D.Question ->
       @n: News -> News.Counts(n) -> Sigma<
         @c: Contract.Solver.CompiledInstance(D.domain(), s) -> Contract.Solver.Represents(D.domain(), s, c, i) -> Free(s, rows, c, q, n) ->
           Has(
@@ -1009,9 +1072,9 @@ def Law.Once(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, 
 
 # no more than one unit for each def that the question rests on: ks holds the defs that it asks for, and all that they
 # name
-def Fair(+i: S.Instance, +q: S.Question, +units: U32) -> Type:
+def Fair(+i: D.Instance, +q: D.Question, +units: U32) -> Type:
   @ks: List<&2, List<&2, Word(8n)>> -> Holds(i, q, ks) ->
-    {Nat.is_le(U32.to_nat(units), List.length(&2, Bk.Def, D.Defs.keep(Old.Instance.book(i), ks))) == True{} : Bool}
+    {Nat.is_le(U32.to_nat(units), List.length(&2, Bk.Def, D.Defs.keep(Instance.book(i), ks))) == True{} : Bool}
 
 # When the fuel ended, the page says what is still to be paid, and that is the exact price: whoever asks the one question
 # with so much fuel hears no more that the fuel ended, so then there is an answer (Law.Answers) or another hint
@@ -1040,13 +1103,13 @@ def Adds.Told(
   s: Solver(),
   rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>,
   solved: Contract.Solved<Contract.Solver.Page(D.domain(), s), Contract.Solver.Session(D.domain(), s)>,
-  batch: List<&2, S.Question>,
-  q: S.Question,
+  batch: List<&2, D.Question>,
+  q: D.Question,
   n: News
 ) -> Type:
   match solved:
     case Contract.Solved{page, next, _, _}:
-      Has(s, rows, next, q, n) -> @at: Nat -> {D.question_at(batch, at) == Some{q} : Maybe<&1, S.Question>} ->
+      Has(s, rows, next, q, n) -> @at: Nat -> {D.question_at(batch, at) == Some{q} : Maybe<&1, D.Question>} ->
         @v: Contract.Verdict -> Contract.Solver.Gives(D.domain(), s, page, at, v) -> Tells(s, rows, n, page, at)
 
 # Fuel that was spent is not spent again: the news that one page with the fuel a + b leaves, a page with the fuel a and
@@ -1056,7 +1119,7 @@ def Adds.Told(
 # This does not say that the state is the same: looks that are kept, and what is still to be paid, can differ. A new
 # session is compared for its first page only. Law.Takes is for the pages after it.
 def Law.Adds(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
-  @i: S.Instance -> @batch: List<&2, S.Question> -> @implied: Contract.ImpliedVerdict -> @q: S.Question -> @n: News -> Sigma<
+  @i: D.Instance -> @batch: List<&2, D.Question> -> @implied: Contract.ImpliedVerdict -> @q: D.Question -> @n: News -> Sigma<
     @a: U32 -> @b: U32 -> @fuel: U32 -> {U32.to_nat(fuel) == Nat.add(U32.to_nat(a), U32.to_nat(b)) : Nat} ->
       @l0: Contract.Limits -> @l1: Contract.Limits -> @l2: Contract.Limits -> Sigma<
         @session: Contract.Solver.Session(D.domain(), s) ->
@@ -1109,8 +1172,8 @@ def Law.Adds(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, 
                   ),
                   a, l1
                 ),
-                next => @d: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, S.Question> ->
-                  {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, next) == (d, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, S.Question>} ->
+                next => @d: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, D.Question> ->
+                  {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, next) == (d, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, D.Question>} ->
                     Has.Next(
                       s,
                       rows,
@@ -1159,7 +1222,7 @@ def Takes.Next(
 #   - a first page with limits that are too small to answer each question
 #   - two sessions at the same time from one compiled instance
 def Law.Takes(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
-  @i: S.Instance -> @batch: List<&2, S.Question> -> @implied: Contract.ImpliedVerdict -> @q: S.Question -> @n: News -> News.Counts(n) ->
+  @i: D.Instance -> @batch: List<&2, D.Question> -> @implied: Contract.ImpliedVerdict -> @q: D.Question -> @n: News -> News.Counts(n) ->
     @session: Contract.Solver.Session(D.domain(), s) -> Contract.Solver.Serves(D.domain(), s, session, i, batch, implied) ->
       @a: U32 -> @b: U32 -> @l0: Contract.Limits -> @l1: Contract.Limits -> @l2: Contract.Limits -> @l3: Contract.Limits ->
         Takes.Next(
@@ -1177,8 +1240,8 @@ def Law.Takes(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2,
               q,
               n
             ) ->
-              @c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, S.Question> ->
-                {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, next) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, S.Question>} ->
+              @c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, D.Question> ->
+                {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, next) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, D.Question>} ->
                   Takes.Next(
                     s,
                     Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(

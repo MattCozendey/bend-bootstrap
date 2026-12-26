@@ -7,7 +7,6 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Link/proofs/num_nat.bend as Nt
-import ../../impl.bend as S
 import ../../spec.bend as D
 import ../ones.bend as On
 import ../shelf.bend as Sh

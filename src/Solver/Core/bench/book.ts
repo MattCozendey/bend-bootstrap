@@ -1,19 +1,22 @@
-// A book as bytes for the hosts of the search: the place of each body, the session that has the book, and what the
-// core says of a book in which some bodies are others.
+// A book as bytes for the hosts of the search: the place of each body, the session of search.bend that has the book, and what
+// the solver's program says of a book in which some bodies are others.
 
 // imports
 
 import { type Session, getSession, getTurn } from "../../../Session/host.ts";
+import { EFFORT, getAnswers, getReaches, sendBook as sendWhole, type Turn } from "../../scripts/ask.ts";
+import { type Name, readRefs, type Row } from "../../scripts/protocol.ts";
 
 // types
-
-type Bytes = Uint8Array<ArrayBuffer>;
 
 // from and to: the bytes of the body
 export type Def = { readonly name: string; readonly from: number; readonly to: number };
 
 // constants
 
+// the letter of a def that is found, and that of one that is not found for another def or for no def
+export const ACCEPTED = "1";
+const OTHER = "?";
 const PIECE = 1 << 21;
 const NIL = 5;
 const BYTE = 6;
@@ -22,13 +25,6 @@ const DEF = 13;
 const POPS = [0, 0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 0, 0, 5, 1, 1, 2, 3, 1, 2, 3, 2, 3, 3, 3, 1, 1, 1, 3, 0, 3, 0, 3];
 
 // functions
-
-export const getCommand = (letter: string, numbers: readonly number[]): Bytes => {
-  const command = new Uint8Array(1 + 4 * numbers.length);
-  command[0] = letter.charCodeAt(0);
-  numbers.forEach((n, i) => new DataView(command.buffer).setUint32(1 + 4 * i, n));
-  return command;
-};
 
 // the bytes in turns of whole tokens
 export const sendBook = (session: Session, book: Uint8Array): readonly Buffer[] =>
@@ -57,16 +53,25 @@ export const getDefs = (book: Uint8Array): readonly Def[] => {
   return defs.reverse();
 };
 
-// the letter of the core for each def that has another body, in the book with all of these bodies
-export const getJudged = (core: WebAssembly.Module, book: Uint8Array, defs: readonly Def[], bodies: ReadonlyMap<number, Uint8Array>): ReadonlyMap<number, string> => {
+// the letter with which the core refuses the def itself, when it is not found (Core/impl.bend)
+export const getLetter = <D>(row: Row<D> | undefined, name: Name): string => {
+  if (row?.verdict === "found") return ACCEPTED;
+  const hint = row?.hints.find((hint) => hint.kind === "refused" && hint.name === name && hint.choices.length === 0);
+  return hint?.kind === "refused" ? hint.letter : OTHER;
+};
+
+// the letter for each def that has another body, in the book with all of these bodies
+export const getJudged = (solver: WebAssembly.Module, book: Uint8Array, defs: readonly Def[], bodies: ReadonlyMap<number, Uint8Array>): ReadonlyMap<number, string> => {
   const places = [...bodies.keys()].sort((a, b) => b - a);
   const starts = [0, ...places.map((place) => defs[place]?.to ?? 0)];
-  const session = getSession(core);
-  getTurn(session, getCommand("I", [22, 21, 18, 21]));
-  const read = sendBook(session, Buffer.concat([
+  const session = getSession(solver);
+  const turn: Turn = (command) => getTurn(session, command);
+  const changed = Buffer.concat([
     ...places.flatMap((place, i) => [book.subarray(starts[i], defs[place]?.from), bodies.get(place) ?? new Uint8Array()]),
     book.subarray(starts.at(-1)),
-  ])).at(-1);
-  if (read?.[0] !== "O".charCodeAt(0)) throw Error(`the bytes are bad after ${read?.readUInt32BE(1) ?? 0} defs`);
-  return new Map(places.map((place) => [place, Buffer.from(getTurn(session, getCommand("C", [place, 1]))).toString("latin1", 12)]));
+  ]);
+  sendWhole(turn, (at, size) => changed.subarray(at, at + size), []);
+  const names = places.map((place) => defs[place]?.name ?? "");
+  const rows = getAnswers(turn, { defs, holes: [] }, names, getReaches(() => readRefs([changed])), EFFORT);
+  return new Map(places.map((place, i) => [place, getLetter(rows[i], names[i] ?? "")]));
 };

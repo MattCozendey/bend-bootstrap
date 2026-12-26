@@ -8,7 +8,6 @@ import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Prims/proofs/kit.bend as Nr
 import ../../spec.bend as D
-import ../../impl.bend as S
 import ../laws.bend as L
 import ../solver_laws.bend as Sl
 import ./impl.bend as I
@@ -144,13 +143,13 @@ def heads_fill(ds: List<&2, Bk.Def>, +open: List<&2, Hd.Name()>, +world: List<&2
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       heads_def(Th.Names.has(open, k), plain, k, T, v, o, open, world, Sl.Defs.headed(rest, open, plain), D.Defs.fill(rest, open, world), {==}, heads_fill(rest, open, world, plain))
 
-def Instance.heads(i: S.Instance, plain: Bool) -> List<&2, Bk.Def>:
+def Instance.heads(i: D.Instance, plain: Bool) -> List<&2, Bk.Def>:
   match i:
-    case S.Instance{ds, open}:
+    case D.Instance{ds, open}:
       Sl.Defs.headed(ds, open, plain)
 
 # one check of the def j with the holes as heads holds in each world, of any length and with any bodies
-def partial(i: S.Instance, +world: List<&2, Bk.Term>, +plain: Bool, +j: Nat, f: L.Found<Instance.heads(i, plain), j>) -> L.Good<D.Instance.fill(i, world), j>:
+def partial(i: D.Instance, +world: List<&2, Bk.Term>, +plain: Bool, +j: Nat, f: L.Found<Instance.heads(i, plain), j>) -> L.Good<D.Instance.fill(i, world), j>:
   match i:
-    case S.Instance{+ds, +open}:
+    case D.Instance{+ds, +open}:
       found(Sl.Defs.headed(ds, open, plain), D.Defs.fill(ds, open, world), heads_fill(ds, open, world, plain), j, f)

@@ -7,9 +7,7 @@ import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Theory/proofs/weak_good.bend as Wg
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../solver_contract/spec.bend as Contract
-import ../../impl.bend as S
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../laws.bend as L
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
@@ -47,8 +45,8 @@ def Has(ks: Fi.Names(), k: Fi.Name()) -> Data:
 def Not(ks: Fi.Names(), k: Fi.Name()) -> Data:
   {Th.Names.has(ks, k) == False{} : Bool}
 
-def Next(+ds: Fi.Defs(), +open: Fi.Names(), +all: Fi.Choices(), +new: Fi.News()) -> S.Instance:
-  V.Instance.with(S.Instance{ds, open}, all, new)
+def Next(+ds: Fi.Defs(), +open: Fi.Names(), +all: Fi.Choices(), +new: Fi.News()) -> D.Instance:
+  V.Instance.with(D.Instance{ds, open}, all, new)
 
 # The proofs of the heads, once for each name
 # -------------------------------------------
@@ -96,13 +94,13 @@ def each(js: Fi.Names(), +N: Fi.Defs(), +c: Fi.Names(), +S: Fi.Defs(), +hs: Fi.N
 # What the core said of the part
 # ------------------------------
 
-def base(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), sf: Sp.Shelf.For<x0, D.Instance.fill(i, Vd.G(i))>, fa: Pl.In(Sh.Choices.names(all), Sl.Instance.open(i)), hw: Pl.In(Sl.Instance.open(i), Tr.Own(i)), fp: Pl.In(Sh.News.places(new), Tr.Own(i)), +fg: Vd.Is(T.Goals.fit(Sp.News.defs(new), Sp.Names.marked(i)))) -> Tr.Base<i, Vd.G(i), x0, all, new>:
-  Tr.Base{W.given_length(Sl.Instance.open(i), Old.Instance.book(i)), sf, fa, hw, fp, Go.fit_apart(new, Tr.Own(i), Sp.Names.marked(i), {==}, fg)}
+def base(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), sf: Sp.Shelf.For<x0, D.Instance.fill(i, Vd.G(i))>, fa: Pl.In(Sh.Choices.names(all), Sl.Instance.open(i)), hw: Pl.In(Sl.Instance.open(i), Tr.Own(i)), fp: Pl.In(Sh.News.places(new), Tr.Own(i)), +fg: Vd.Is(T.Goals.fit(Sp.News.defs(new), Sp.Names.marked(i)))) -> Tr.Base<i, Vd.G(i), x0, all, new>:
+  Tr.Base{W.given_length(Sl.Instance.open(i), Sl.Instance.book(i)), sf, fa, hw, fp, Go.fit_apart(new, Tr.Own(i), Sp.Names.marked(i), {==}, fg)}
 
-def Part(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool) -> Fi.Defs():
+def Part(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool) -> Fi.Defs():
   Tr.Tb(i, Vd.G(i), x0, all, new, ks, plain)
 
-def Tops(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names()) -> Fi.Names():
+def Tops(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names()) -> Fi.Names():
   Tr.Heads(i, all, new, Tr.Cs(x0, all, new, ks))
 
 def raw_facts(+S: Fi.Defs(), +hs: Fi.Names(), -t: T.Trial, -plain: Bool, +eb: {Sp.Trial.book(t, plain) == S : Fi.Defs()}, eh: {Sp.Trial.heads(t) == hs : Fi.Names()}, w: Sp.Whole<t, plain>) -> Pr.Facts(S, hs, 0n, S):
@@ -110,16 +108,16 @@ def raw_facts(+S: Fi.Defs(), +hs: Fi.Names(), -t: T.Trial, -plain: Bool, +eb: {S
     case Sp.Whole{+old, h, fs}:
       Hs.facts(S, S, Sl.Defs.names(S), hs, old, 0n, Pb.within_self(Sl.Defs.names(S)), (%eb : Sp.KnownsIn(_, old, 0n, _); h), (%eh : Sp.Founds.in(S, V.Names.left(V.Names.left(Sl.Defs.names(S), _), old), 0n, S); %eb : Sp.Founds.in(_, V.Names.left(V.Names.left(Sl.Defs.names(_), Sp.Trial.heads(t)), old), 0n, _); fs))
 
-def part_facts(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool, +b: Tr.Base<i, Vd.G(i), x0, all, new>, w: Sp.Whole<Sp.Partial.trial(i, x0, all, new, ks), plain>) -> Pr.Facts(Part(i, x0, all, new, ks, plain), Tops(i, x0, all, new, ks), 0n, Part(i, x0, all, new, ks, plain)):
+def part_facts(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool, +b: Tr.Base<i, Vd.G(i), x0, all, new>, w: Sp.Whole<Sp.Partial.trial(i, x0, all, new, ks), plain>) -> Pr.Facts(Part(i, x0, all, new, ks, plain), Tops(i, x0, all, new, ks), 0n, Part(i, x0, all, new, ks, plain)):
   raw_facts(Part(i, x0, all, new, ks, plain), Tops(i, x0, all, new, ks), Sp.Partial.trial(i, x0, all, new, ks), plain, Vd.raw_is(i, x0, all, new, ks, Vd.Heads(i, x0, all, new, ks), plain, b, {==}), Vd.heads_is(i, x0, all, new, ks, Vd.Heads(i, x0, all, new, ks), b, {==}), w)
 
-def part_typed(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool, +b: Tr.Base<i, Vd.G(i), x0, all, new>, ty: Sp.Goals.Typed(Sp.Trial.book(Sp.Partial.trial(i, x0, all, new, ks), plain), T.Goals.free(i, new), new)) -> Sp.Goals.Typed(Part(i, x0, all, new, ks, plain), T.Goals.free(i, new), new):
+def part_typed(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool, +b: Tr.Base<i, Vd.G(i), x0, all, new>, ty: Sp.Goals.Typed(Sp.Trial.book(Sp.Partial.trial(i, x0, all, new, ks), plain), T.Goals.free(i, new), new)) -> Sp.Goals.Typed(Part(i, x0, all, new, ks, plain), T.Goals.free(i, new), new):
   %Vd.raw_is(i, x0, all, new, ks, Vd.Heads(i, x0, all, new, ks), plain, b, {==}) : Sp.Goals.Typed(_, T.Goals.free(i, new), new)
   ty
 
 # in each world of the partial result, the part is this one
 def part_heads(+ds: Fi.Defs(), +open: Fi.Names(), +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool, +w: Fi.World()) ->
-  Hd.Heads(Part(S.Instance{ds, open}, x0, all, new, ks, plain), D.Defs.keep(D.Instance.fill(Next(ds, open, all, new), w), Tr.Cs(x0, all, new, ks))):
+  Hd.Heads(Part(D.Instance{ds, open}, x0, all, new, ks, plain), D.Defs.keep(D.Instance.fill(Next(ds, open, all, new), w), Tr.Cs(x0, all, new, ks))):
   +left = V.Names.left(open, Sh.Choices.names(all))
   Hs.heads(ds, open, V.World.given(open, ds), all, new, Pl.Join(left, Sh.News.names(new)), Tr.Cs(x0, all, new, ks), w, plain, Pl.in_l(left, Sh.News.names(new)), Pl.in_r(left, Sh.News.names(new)))
 
@@ -134,7 +132,7 @@ def in_names(ks: Fi.Names(), +ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(),
       K.and.i(Th.Names.has(Sl.Defs.names(Sh.Defs.with(ds, cs, new)), k), Th.Names.within(rest, Sl.Defs.names(Sh.Defs.with(ds, cs, new))), Fi.names_more(ds, cs, new, k, K.and.l(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(rest, Sl.Defs.names(ds)), h)),
         in_names(rest, ds, cs, new, K.and.r(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(rest, Sl.Defs.names(ds)), h)))
 
-def in_part(js: Fi.Names(), +i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +b: Tr.Base<i, Vd.G(i), x0, all, new>, +hj: Pl.In(js, ks), +hd: Pl.In(js, Sl.Defs.names(Tr.Dw(i, Vd.G(i), all, new)))) -> Pl.In(js, Tr.Cs(x0, all, new, ks)):
+def in_part(js: Fi.Names(), +i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +b: Tr.Base<i, Vd.G(i), x0, all, new>, +hj: Pl.In(js, ks), +hd: Pl.In(js, Sl.Defs.names(Tr.Dw(i, Vd.G(i), all, new)))) -> Pl.In(js, Tr.Cs(x0, all, new, ks)):
   match js:
     case Nil{}:
       {==}
@@ -143,15 +141,15 @@ def in_part(js: Fi.Names(), +i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +
         Pt.asked(Tr.X1(x0, all, new), Tr.Dw(i, Vd.G(i), all, new), Tr.Shelf.now(i, Vd.G(i), x0, all, new, b), Tr.Asked(ks, new), k, Pl.join_l(ks, Sh.News.names(new), k, K.and.l(Th.Names.has(ks, k), Th.Names.within(rest, ks), hj)), K.and.l(Th.Names.has(Sl.Defs.names(Tr.Dw(i, Vd.G(i), all, new)), k), Th.Names.within(rest, Sl.Defs.names(Tr.Dw(i, Vd.G(i), all, new))), hd)),
         in_part(rest, i, x0, all, new, ks, b, K.and.r(Th.Names.has(ks, k), Th.Names.within(rest, ks), hj), K.and.r(Th.Names.has(Sl.Defs.names(Tr.Dw(i, Vd.G(i), all, new)), k), Th.Names.within(rest, Sl.Defs.names(Tr.Dw(i, Vd.G(i), all, new))), hd)))
 
-def tops_in(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names()) -> Pl.In(Tops(i, x0, all, new, ks), Tr.Left(i, all, new)):
+def tops_in(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names()) -> Pl.In(Tops(i, x0, all, new, ks), Tr.Left(i, all, new)):
   Tr.in_within(Tr.Left(i, all, new), V.Part.of(Tr.Cs(x0, all, new, ks)), Tr.Left(i, all, new), Pb.within_self(Tr.Left(i, all, new)))
 
 # the names ks hold in each world that fills the goals
-def given(+ds: Fi.Defs(), +open: Fi.Names(), +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool, +w: Fi.World(), +b: Tr.Base<S.Instance{ds, open}, Vd.G(S.Instance{ds, open}), x0, all, new>, +hk: Pl.In(ks, Sl.Defs.names(ds)),
-  +fs: Pr.Facts(Part(S.Instance{ds, open}, x0, all, new, ks, plain), Tops(S.Instance{ds, open}, x0, all, new, ks), 0n, Part(S.Instance{ds, open}, x0, all, new, ks, plain)),
+def given(+ds: Fi.Defs(), +open: Fi.Names(), +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool, +w: Fi.World(), +b: Tr.Base<D.Instance{ds, open}, Vd.G(D.Instance{ds, open}), x0, all, new>, +hk: Pl.In(ks, Sl.Defs.names(ds)),
+  +fs: Pr.Facts(Part(D.Instance{ds, open}, x0, all, new, ks, plain), Tops(D.Instance{ds, open}, x0, all, new, ks), 0n, Part(D.Instance{ds, open}, x0, all, new, ks, plain)),
   g: Sl.Goals.Given(D.Instance.fill(Next(ds, open, all, new), w), Sl.Instance.open(Next(ds, open, all, new)))) -> Sl.Goals.Given(D.Instance.fill(Next(ds, open, all, new), w), ks):
   +js => +hj =>
-    +i = {S.Instance{ds, open} : S.Instance}
+    +i = {D.Instance{ds, open} : D.Instance}
     +hs = Tops(i, x0, all, new, ks)
     +hd = Pl.in_two(js, ks, Sl.Defs.names(ds), hj, hk)
     each(js, D.Instance.fill(Next(ds, open, all, new), w), Tr.Cs(x0, all, new, ks), Part(i, x0, all, new, ks, plain), hs, part_heads(ds, open, x0, all, new, ks, plain, w), fs,
@@ -192,9 +190,9 @@ def with_in(b: Bool, +ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +k: Fi.
       Pl.join_l(Sl.Defs.names(ds), Sh.News.names(new), k, Fi.names_back(ds, cs, new, k, eb, h))
 
 # the name that the types get is in no book of the try
-def free_not(+ds: Fi.Defs(), +open: Fi.Names(), +cs: Fi.Choices(), +new: Fi.News()) -> Not(Sl.Defs.names(Sh.Defs.with(ds, cs, new)), T.Goals.free(S.Instance{ds, open}, new)):
+def free_not(+ds: Fi.Defs(), +open: Fi.Names(), +cs: Fi.Choices(), +new: Fi.News()) -> Not(Sl.Defs.names(Sh.Defs.with(ds, cs, new)), T.Goals.free(D.Instance{ds, open}, new)):
   +ks = Pl.Join(Sl.Defs.names(ds), Sh.News.names(new))
-  +n = T.Goals.free(S.Instance{ds, open}, new)
+  +n = T.Goals.free(D.Instance{ds, open}, new)
   Fi.not_in(Sl.Defs.names(Sh.Defs.with(ds, cs, new)), ks, n, Th.Names.has(Sl.Defs.names(Sh.Defs.with(ds, cs, new)), n), {==}, Fl.too_long(Th.Names.has(ks, n), ks, 1n+T.Names.longest(ks), {==}, lt_next(T.Names.longest(ks))),
     e => with_in(Th.Names.has(Sh.News.names(new), n), ds, cs, new, n, {==}, e))
 
@@ -284,10 +282,10 @@ def goals_are(gs: Fi.Names(), +ds: Fi.Defs(), +open: Fi.Names(), +cs: Fi.Choices
 # The partial result
 # ------------------
 
-def true_with(+ds: Fi.Defs(), +open: Fi.Names(), +q: S.Question, +ks: Fi.Names(), +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +plain: Bool, +ea: {V.Question.ask(q, Sp.Names.marked(S.Instance{ds, open})) == V.Ask.goals{ks} : V.Ask}, +hw: Pl.In(open, Sl.Defs.names(ds)),
-  +fa: Pl.In(Sh.Choices.names(all), open), +fp: Pl.In(Sh.News.places(new), Sl.Defs.names(ds)), +ha: Pl.Apart(Sh.News.names(new), Sl.Defs.names(ds)), +b: Tr.Base<S.Instance{ds, open}, Vd.G(S.Instance{ds, open}), x0, all, new>,
-  +w: Sp.Whole<Sp.Partial.trial(S.Instance{ds, open}, x0, all, new, ks), plain>, +ty: Sp.Goals.Typed(Sp.Trial.book(Sp.Partial.trial(S.Instance{ds, open}, x0, all, new, ks), plain), T.Goals.free(S.Instance{ds, open}, new), new)) -> Sl.Partial.True(S.Instance{ds, open}, q, Sh.Choices.names(all), Next(ds, open, all, new)):
-  +i = {S.Instance{ds, open} : S.Instance}
+def true_with(+ds: Fi.Defs(), +open: Fi.Names(), +q: D.Question, +ks: Fi.Names(), +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +plain: Bool, +ea: {V.Question.ask(q, Sp.Names.marked(D.Instance{ds, open})) == V.Ask.goals{ks} : V.Ask}, +hw: Pl.In(open, Sl.Defs.names(ds)),
+  +fa: Pl.In(Sh.Choices.names(all), open), +fp: Pl.In(Sh.News.places(new), Sl.Defs.names(ds)), +ha: Pl.Apart(Sh.News.names(new), Sl.Defs.names(ds)), +b: Tr.Base<D.Instance{ds, open}, Vd.G(D.Instance{ds, open}), x0, all, new>,
+  +w: Sp.Whole<Sp.Partial.trial(D.Instance{ds, open}, x0, all, new, ks), plain>, +ty: Sp.Goals.Typed(Sp.Trial.book(Sp.Partial.trial(D.Instance{ds, open}, x0, all, new, ks), plain), T.Goals.free(D.Instance{ds, open}, new), new)) -> Sl.Partial.True(D.Instance{ds, open}, q, Sh.Choices.names(all), Next(ds, open, all, new)):
+  +i = {D.Instance{ds, open} : D.Instance}
   +left = Pl.Join(V.Names.left(open, Sh.Choices.names(all)), Sh.News.names(new))
   +S = Part(i, x0, all, new, ks, plain)
   Tuple{Bo.question_known(q, i, Sp.Names.marked(i), ks, {==}, ea),
@@ -315,11 +313,11 @@ def left_nil(open: Fi.Names()) -> {Pl.Join(V.Names.left(open, Nil{}), Nil{}) == 
     case Con{+k, +rest}:
       Equal.cong(Fi.Names(), Fi.Names(), x => Con{k, x}, Pl.Join(V.Names.left(rest, Nil{}), Nil{}), rest, left_nil(rest))
 
-def hint_of(all: Fi.Choices(), new: Fi.News(), +ds: Fi.Defs(), +open: Fi.Names()) -> {T.Partial.of(S.Instance{ds, open}, all, new) == Sl.Hint.partial{Sh.Choices.names(all), Next(ds, open, all, new)} : Sl.Hint}:
+def hint_of(all: Fi.Choices(), new: Fi.News(), +ds: Fi.Defs(), +open: Fi.Names()) -> {T.Partial.of(D.Instance{ds, open}, all, new) == Sl.Hint.partial{Sh.Choices.names(all), Next(ds, open, all, new)} : Sl.Hint}:
   match all new:
     case Nil{} Nil{}:
-      %Equal.sym(Fi.Defs(), Sh.Defs.with(ds, Nil{}, Nil{}), ds, with_nil(ds)) : {Sl.Hint.partial{Nil{}, S.Instance{ds, open}} == Sl.Hint.partial{Nil{}, S.Instance{_, Pl.Join(V.Names.left(open, Nil{}), Nil{})}} : Sl.Hint}
-      %Equal.sym(Fi.Names(), Pl.Join(V.Names.left(open, Nil{}), Nil{}), open, left_nil(open)) : {Sl.Hint.partial{Nil{}, S.Instance{ds, open}} == Sl.Hint.partial{Nil{}, S.Instance{ds, _}} : Sl.Hint}
+      %Equal.sym(Fi.Defs(), Sh.Defs.with(ds, Nil{}, Nil{}), ds, with_nil(ds)) : {Sl.Hint.partial{Nil{}, D.Instance{ds, open}} == Sl.Hint.partial{Nil{}, D.Instance{_, Pl.Join(V.Names.left(open, Nil{}), Nil{})}} : Sl.Hint}
+      %Equal.sym(Fi.Names(), Pl.Join(V.Names.left(open, Nil{}), Nil{}), open, left_nil(open)) : {Sl.Hint.partial{Nil{}, D.Instance{ds, open}} == Sl.Hint.partial{Nil{}, D.Instance{ds, _}} : Sl.Hint}
       {==}
     case Nil{} Con{_, _}:
       {==}
@@ -328,7 +326,7 @@ def hint_of(all: Fi.Choices(), new: Fi.News(), +ds: Fi.Defs(), +open: Fi.Names()
     case Con{_, _} Con{_, _}:
       {==}
 
-def Means(+i: S.Instance, +q: S.Question, h: Sl.Hint) -> Type:
+def Means(+i: D.Instance, +q: D.Question, h: Sl.Hint) -> Type:
   match h:
     case Sl.Hint.partial{filled, next}:
       Sl.Partial.True(i, q, filled, next)
@@ -336,9 +334,9 @@ def Means(+i: S.Instance, +q: S.Question, h: Sl.Hint) -> Type:
       Unit
 
 # the best result of a question that is asked for the names ks is a partial result of it
-def best(+i: S.Instance, +q: S.Question, +ks: Fi.Names(), +h: Sl.Hint, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, x: Sp.Partial.Of<i, ks, h>) -> Means(i, q, h):
+def best(+i: D.Instance, +q: D.Question, +ks: Fi.Names(), +h: Sl.Hint, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, x: Sp.Partial.Of<i, ks, h>) -> Means(i, q, h):
   match i x:
-    case S.Instance{+ds, +open} Sp.Partial.Of{+x0, +sf, +all, +new, +plain, +fa, +fp, +hw, +fg, +eh, +w, +ty}:
-      +i = {S.Instance{ds, open} : S.Instance}
+    case D.Instance{+ds, +open} Sp.Partial.Of{+x0, +sf, +all, +new, +plain, +fa, +fp, +hw, +fg, +eh, +w, +ty}:
+      +i = {D.Instance{ds, open} : D.Instance}
       %Equal.sym(Sl.Hint, h, Sl.Hint.partial{Sh.Choices.names(all), Next(ds, open, all, new)}, Equal.trans(Sl.Hint, h, T.Partial.of(i, all, new), Sl.Hint.partial{Sh.Choices.names(all), Next(ds, open, all, new)}, eh, hint_of(all, new, ds, open))) : Means(i, q, _)
       true_with(ds, open, q, ks, x0, all, new, plain, ea, hw, fa, fp, Go.fit_apart(new, Sl.Defs.names(ds), Sp.Names.marked(i), {==}, fg), base(i, x0, all, new, sf, fa, hw, fp, fg), w, ty)
