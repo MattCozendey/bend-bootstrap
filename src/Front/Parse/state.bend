@@ -1,0 +1,369 @@
+import Base
+import ../../Shared/shared.bend as Sd
+import ../Term/impl.bend as T
+import ../Text/impl.bend as X
+
+# The state of the parser
+# =======================
+
+# What the parser knows of the program: the names, the declarations so far, and the file: its namespace,
+# and the namespaces that its aliases stand for
+type Alias is Data:
+  Alias{k: X.Bytes, ns: X.Bytes}
+
+type World is Data:
+  World{ns: X.Names, bk: T.Book, own: X.Bytes, al: List<&2, Alias>}
+
+# c: the place; sc: the binder that each name in scope stands for; fr: the number of the next binder; an: the
+# places where a ":" ends a statement, found by a try that failed
+type State is Data:
+  State{c: X.Cur, sc: T.Tab<U32>, fr: U32, an: T.Tab<Bool>, w: World}
+
+type Out<-A: Data> is Data:
+  Got{s: State, a: A}
+  # at: a byte of the file
+  Bad{at: U32, why: String}
+
+def P(A: Data) -> Type:
+  State -> Out<A>
+
+def P.pure(-A: Data, x: A) -> P(A):
+  s => Got{s, x}
+
+def P.bind.go(-A: Data, -B: Data, r: Out<A>, f: A -> P(B)) -> Out<B>:
+  match r:
+    case Got{s, a}:
+      f(a)(s)
+    case Bad{at, why}:
+      Bad{at, why}
+
+def P.bind(-A: Data, -B: Data, m: P(A), f: A -> P(B)) -> P(B):
+  s => P.bind.go(A, B, m(s), f)
+
+def P.if(-A: Data, c: Bool, yes: Unit -> P(A), no: Unit -> P(A)) -> P(A):
+  match c:
+    case True{}:
+      yes(Unit{})
+    case False{}:
+      no(Unit{})
+
+# The parts of the state
+# ----------------------
+
+def State.cur(s: State) -> X.Cur:
+  match s:
+    case State{c, _, _, _, _}:
+      c
+
+def State.world(s: State) -> World:
+  match s:
+    case State{_, _, _, _, w}:
+      w
+
+def State.move(s: State, c: X.Cur) -> State:
+  match s:
+    case State{_, sc, fr, an, w}:
+      State{c, sc, fr, an, w}
+
+def P.cur() -> P(X.Cur):
+  +s => Got{s, State.cur(s)}
+
+def P.move(c: X.Cur) -> P(Unit):
+  s => Got{State.move(s, c), Unit{}}
+
+def P.at() -> P(U32):
+  +s => Got{s, X.Cur.at(State.cur(s))}
+
+def P.col() -> P(U32):
+  +s => Got{s, X.Cur.col(State.cur(s))}
+
+def P.peek() -> P(U32):
+  +s => Got{s, X.Cur.peek(State.cur(s))}
+
+def P.skip() -> P(Unit):
+  +s => Got{State.move(s, X.Cur.skip(State.cur(s))), Unit{}}
+
+def P.step(n: Nat) -> P(Unit):
+  +s => Got{State.move(s, X.Cur.move(n, State.cur(s))), Unit{}}
+
+def P.fail(-A: Data, why: String) -> P(A):
+  s => Bad{X.Cur.at(State.cur(s)), why}
+
+def P.need(c: Bool, why: String) -> P(Unit):
+  match c:
+    case True{}:
+      P.pure(Unit, Unit{})
+    case False{}:
+      P.fail(Unit, why)
+
+def State.scope(s: State) -> T.Tab<U32>:
+  match s:
+    case State{_, sc, _, _, _}:
+      sc
+
+def State.rescope(s: State, sc: T.Tab<U32>) -> State:
+  match s:
+    case State{c, _, fr, an, w}:
+      State{c, sc, fr, an, w}
+
+# the names in scope; and back to those of before
+def P.scope() -> P(T.Tab<U32>):
+  +s => Got{s, State.scope(s)}
+
+def P.rescope(sc: T.Tab<U32>) -> P(Unit):
+  s => Got{State.rescope(s, sc), Unit{}}
+
+def State.fresh(s: State) -> Out<U32>:
+  match s:
+    case State{c, sc, +fr, an, w}:
+      Got{State{c, sc, U32.add(fr, 1), an, w}, fr}
+
+def P.fresh() -> P(U32):
+  s => State.fresh(s)
+
+def P.push(k: U32, i: U32) -> P(Unit):
+  +s => Got{State.rescope(s, T.Tab.put(U32, State.scope(s), k, i)), Unit{}}
+
+# a new binder of the name k
+def P.open(+k: U32) -> P(U32):
+  do P<U32>:
+    +i : U32 <- P.fresh
+    P.if(Unit, U32.is_eq(k, X.K.any), u => P.pure(Unit, Unit{}), u => P.push(k, i))
+    return i
+
+def State.marked(s: State, at: U32) -> Bool:
+  match s:
+    case State{_, _, _, an, _}:
+      Maybe.is_some(&2, Bool, T.Tab.get(Bool, an, at))
+
+def P.marked(at: U32) -> P(Bool):
+  +s => Got{s, State.marked(s, at)}
+
+# back to the place c, where the ":" ends a statement
+def State.back(s: State, +c: X.Cur) -> State:
+  match s:
+    case State{_, sc, fr, an, w}:
+      State{c, sc, fr, T.Tab.put(Bool, an, X.Cur.at(c), True{}), w}
+
+def P.back(c: X.Cur) -> P(Unit):
+  s => Got{State.back(s, c), Unit{}}
+
+# Tokens
+# ------
+
+def P.take.if(hit: Bool, n: Nat, s: State) -> Out<Bool>:
+  match hit:
+    case True{}:
+      P.bind(Unit, Bool, P.step(n), u => P.pure(Bool, True{}))(s)
+    case False{}:
+      Got{s, False{}}
+
+# past t, when it is here
+def P.take(+t: String) -> P(Bool):
+  +s => P.take.if(X.Cur.has(State.cur(s), t), X.Text.len(t), s)
+
+def P.has(t: String) -> P(Bool):
+  +s => Got{s, X.Cur.has(State.cur(s), t)}
+
+def P.eat(+t: String) -> P(Unit):
+  do P<Unit>:
+    P.skip
+    hit : Bool <- P.take(t)
+    P.need(hit, t)
+
+# past the word t, when it is here
+def P.word(+t: String) -> P(Bool):
+  do P<Bool>:
+    P.skip
+    +c : X.Cur <- P.cur
+    P.if(Bool, X.Cur.has_word(c, t), u => P.take(t), u => P.pure(Bool, False{}))
+
+def P.has_word(+t: String) -> P(Bool):
+  do P<Bool>:
+    P.skip
+    +c : X.Cur <- P.cur
+    return X.Cur.has_word(c, t)
+
+# Names
+# -----
+
+def World.names(w: World) -> X.Names:
+  match w:
+    case World{ns, _, _, _}:
+      ns
+
+def World.book(w: World) -> T.Book:
+  match w:
+    case World{_, bk, _, _}:
+      bk
+
+def World.rename(w: World, ns: X.Names) -> World:
+  match w:
+    case World{_, bk, own, al}:
+      World{ns, bk, own, al}
+
+def World.rebook(w: World, bk: T.Book) -> World:
+  match w:
+    case World{ns, _, own, al}:
+      World{ns, bk, own, al}
+
+def State.reworld(s: State, w: World) -> State:
+  match s:
+    case State{c, sc, fr, an, _}:
+      State{c, sc, fr, an, w}
+
+def P.world() -> P(World):
+  +s => Got{s, State.world(s)}
+
+def P.book() -> P(T.Book):
+  +s => Got{s, World.book(State.world(s))}
+
+def P.rebook(b: T.Book) -> P(Unit):
+  +s => Got{State.reworld(s, World.rebook(State.world(s), b)), Unit{}}
+
+def State.named(r: X.Names & U32, +s: State) -> Out<U32>:
+  (ns, k) = r
+  Got{State.reworld(s, World.rename(State.world(s), ns)), k}
+
+# the number of the name k
+def P.name_id(k: X.Bytes) -> P(U32):
+  +s => State.named(X.Names.add(World.names(State.world(s)), k), s)
+
+def P.text(k: U32) -> P(X.Bytes):
+  +s => Got{s, X.Names.text(World.names(State.world(s)), k)}
+
+# whether the book has a declaration k, or, if ctr, a constructor k
+def Book.has(ctr: Bool, b: T.Book, k: Maybe<&2, U32>) -> Bool:
+  match ctr k:
+    case _ None{}:
+      False{}
+    case True{} Some{k}:
+      Maybe.is_some(&2, T.Own, T.Book.own(b, k))
+    case False{} Some{k}:
+      Maybe.is_some(&2, T.Tld, T.Book.tld(b, k))
+
+def World.has(w: World, ctr: Bool, k: X.Bytes) -> Bool:
+  match w:
+    case World{ns, bk, _, _}:
+      Book.has(ctr, bk, X.Names.find(ns, k))
+
+def World.qual.if(own: X.Bytes, k: X.Bytes) -> X.Bytes:
+  match own:
+    case Nil{}:
+      k
+    case Con{c, r}:
+      X.Bytes.cat(Con{c, r}, Con{Sd.Byte.from_u32(58), k})
+
+# k in the namespace of the file
+def World.qual(w: World, k: X.Bytes) -> X.Bytes:
+  match w:
+    case World{_, _, own, _}:
+      World.qual.if(own, k)
+
+def Alias.find.if(hit: Bool, ns: X.Bytes, rest: Unit -> Maybe<&2, X.Bytes>) -> Maybe<&2, X.Bytes>:
+  match hit:
+    case True{}:
+      Some{ns}
+    case False{}:
+      rest(Unit{})
+
+def Alias.find(al: List<&2, Alias>, +k: X.Bytes) -> Maybe<&2, X.Bytes>:
+  match al:
+    case Nil{}:
+      None{}
+    case Con{Alias{j, ns}, r}:
+      Alias.find.if(Sd.Name.is_eq(j, k), ns, u => Alias.find(r, k))
+
+def World.alias(w: World, k: X.Bytes) -> Maybe<&2, X.Bytes>:
+  match w:
+    case World{_, _, _, al}:
+      Alias.find(al, k)
+
+# the namespace of the alias that heads a name, and the rest of the name
+def World.aliased.at(m: Maybe<&2, X.Bytes>, rest: X.Bytes) -> Maybe<&2, X.Bytes>:
+  match m:
+    case None{}:
+      None{}
+    case Some{ns}:
+      Some{World.qual.if(ns, rest)}
+
+def World.aliased.of(w: World, r: Maybe<&2, Sigma<&2, &2, X.Bytes, _ => X.Bytes>>) -> Maybe<&2, X.Bytes>:
+  match r:
+    case None{}:
+      None{}
+    case Some{(a, rest)}:
+      World.aliased.at(World.alias(w, a), rest)
+
+def World.aliased(w: World, k: X.Bytes) -> Maybe<&2, X.Bytes>:
+  World.aliased.of(w, X.Bytes.split(k, 46))
+
+# the number of q, when it is declared or k is not, and else that of k
+def P.pick.at(+q: X.Bytes, +k: X.Bytes, +ctr: Bool, +w: World) -> P(U32):
+  P.name_id(Bool.pick(X.Bytes, Bool.or(World.has(w, ctr, q), Bool.not(World.has(w, ctr, k))), q, k))
+
+# a name of the file, or else of Base
+def P.own.text(+k: X.Bytes, +ctr: Bool) -> P(U32):
+  +s => P.pick.at(World.qual(State.world(s), k), k, ctr, State.world(s))(s)
+
+def P.reso.if(q: Maybe<&2, X.Bytes>, +k: X.Bytes, +ctr: Bool, +w: World) -> P(U32):
+  match q:
+    case None{}:
+      P.own.text(k, ctr)
+    case Some{+q}:
+      P.if(U32, Bool.and(World.has(w, ctr, q), World.has(w, ctr, k)),
+        u => P.fail(U32, "an unambiguous name (an alias shadows it)"),
+        u => P.pick.at(q, k, ctr, w))
+
+# the same for a name that an alias can head
+def P.reso.text(+k: X.Bytes, +ctr: Bool) -> P(U32):
+  +s => P.reso.if(World.aliased(State.world(s), k), k, ctr, State.world(s))(s)
+
+def P.own(k: U32, +ctr: Bool) -> P(U32):
+  do P<U32>:
+    t : X.Bytes <- P.text(k)
+    P.own.text(t, ctr)
+
+def P.reso(k: U32, +ctr: Bool) -> P(U32):
+  do P<U32>:
+    t : X.Bytes <- P.text(k)
+    P.reso.text(t, ctr)
+
+def World.is_fresh(+w: World, +ctr: Bool, +k: X.Bytes) -> Bool:
+  Bool.not(Bool.or(World.has(w, ctr, World.qual(w, k)), Bool.or(World.has(w, ctr, k),
+    Maybe.is_some(&2, X.Bytes, World.aliased(w, k)))))
+
+# the name of a new declaration k
+def P.new(k: U32, +ctr: Bool) -> P(U32):
+  do P<U32>:
+    +t : X.Bytes <- P.text(k)
+    +w : World <- P.world
+    P.need(World.is_fresh(w, ctr, t), "a fresh name (a declaration or an alias has it)")
+    P.name_id(World.qual(w, t))
+
+def P.lexeme.at(+k: X.Bytes) -> P(U32):
+  do P<U32>:
+    P.need(X.Bytes.is_words(k), "a name (words joined by dots)")
+    P.step(List.length(&2, Word(8n), k))
+    P.name_id(k)
+
+# a name or a keyword
+def P.lexeme() -> P(U32):
+  do P<U32>:
+    P.skip
+    +c : X.Cur <- P.cur
+    P.need(X.Code.is_head(X.Cur.peek(c)), "a name")
+    P.lexeme.at(X.Bytes.name(X.Cur.bs(c)))
+
+def P.name() -> P(U32):
+  do P<U32>:
+    +k : U32 <- P.lexeme
+    P.if(U32, X.K.is_word(k), u => P.fail(U32, "a name (got a keyword)"), u => P.pure(U32, k))
+
+# a new declaration: no name is in scope
+def State.reset(s: State) -> State:
+  match s:
+    case State{c, _, _, _, w}:
+      State{c, T.Tip{}, 0, T.Tip{}, w}
+
+def P.reset() -> P(Unit):
+  s => Got{State.reset(s), Unit{}}

@@ -1,0 +1,516 @@
+import Base
+import ../Term/impl.bend as T
+import ../Text/impl.bend as X
+import ../Eval/heap.bend as H
+import ../Check/state.bend as S
+import ../Check/compare.bend as Q
+import ./kernel.bend as Kr
+
+# Scopes
+# ======
+#
+# Where the emission is, and what it asks of a term there (bend/bend2/safe.ts).
+
+# a variable of the source: the kernel's term for it, its type, and the term that it stands for when the kernel
+# has no variable for it
+type Known is Data:
+  Known{o: Kr.Ker, A: Maybe<&2, T.Term>, v: Maybe<&2, T.Term>}
+
+# c: the variables by level; d: how many; D: how many binders the kernel has; cols: the arguments of the tree's
+# next columns, Nul for one that is not specialized; self: the kernel's name of the def; empty: refutations at
+# hand; sub: this is an argument of a self-call; kq: the quantity of each binder of the kernel; tags: the levels of
+# the tags of default arms; dry: the tree is only built to count uses; again: it is built again
+type Scope is Data:
+  Scope{c: T.Tab<Known>, d: U32, D: U32, cols: T.Term, self: U32, empty: List<&2, Kr.Ker>, sub: Bool, kq: T.Tab<T.Quan>,
+    tags: List<&2, U32>, dry: Bool, again: Bool}
+
+def Scope.first() -> Scope:
+  Scope{T.Tip{}, 0, 0, T.End{}, X.K.none, Nil{}, False{}, T.Tip{}, Nil{}, False{}, False{}}
+
+def Scope.known(s: Scope, i: U32) -> Maybe<&2, Known>:
+  match s:
+    case Scope{c, _, _, _, _, _, _, _, _, _, _}:
+      T.Tab.get(Known, c, i)
+
+def Scope.d(s: Scope) -> U32:
+  match s:
+    case Scope{_, d, _, _, _, _, _, _, _, _, _}:
+      d
+
+def Scope.D(s: Scope) -> U32:
+  match s:
+    case Scope{_, _, D, _, _, _, _, _, _, _, _}:
+      D
+
+def Scope.cols(s: Scope) -> T.Term:
+  match s:
+    case Scope{_, _, _, cols, _, _, _, _, _, _, _}:
+      cols
+
+def Scope.self(s: Scope) -> U32:
+  match s:
+    case Scope{_, _, _, _, self, _, _, _, _, _, _}:
+      self
+
+def Scope.empty(s: Scope) -> List<&2, Kr.Ker>:
+  match s:
+    case Scope{_, _, _, _, _, empty, _, _, _, _, _}:
+      empty
+
+def Scope.sub(s: Scope) -> Bool:
+  match s:
+    case Scope{_, _, _, _, _, _, sub, _, _, _, _}:
+      sub
+
+def Scope.quan(s: Scope, l: U32) -> Maybe<&2, T.Quan>:
+  match s:
+    case Scope{_, _, _, _, _, _, _, kq, _, _, _}:
+      T.Tab.get(T.Quan, kq, l)
+
+def Scope.tags(s: Scope) -> List<&2, U32>:
+  match s:
+    case Scope{_, _, _, _, _, _, _, _, tags, _, _}:
+      tags
+
+def Scope.dry(s: Scope) -> Bool:
+  match s:
+    case Scope{_, _, _, _, _, _, _, _, _, dry, _}:
+      dry
+
+def Scope.again(s: Scope) -> Bool:
+  match s:
+    case Scope{_, _, _, _, _, _, _, _, _, _, again}:
+      again
+
+def Scope.with_cols(s: Scope, cols: T.Term) -> Scope:
+  match s:
+    case Scope{c, d, D, _, self, empty, sub, kq, tags, dry, again}:
+      Scope{c, d, D, cols, self, empty, sub, kq, tags, dry, again}
+
+def Scope.with_self(s: Scope, self: U32) -> Scope:
+  match s:
+    case Scope{c, d, D, cols, _, empty, sub, kq, tags, dry, again}:
+      Scope{c, d, D, cols, self, empty, sub, kq, tags, dry, again}
+
+def Scope.with_sub(s: Scope, sub: Bool) -> Scope:
+  match s:
+    case Scope{c, d, D, cols, self, empty, _, kq, tags, dry, again}:
+      Scope{c, d, D, cols, self, empty, sub, kq, tags, dry, again}
+
+def Scope.with_empty(s: Scope, empty: List<&2, Kr.Ker>) -> Scope:
+  match s:
+    case Scope{c, d, D, cols, self, _, sub, kq, tags, dry, again}:
+      Scope{c, d, D, cols, self, empty, sub, kq, tags, dry, again}
+
+def Scope.with_run(s: Scope, dry: Bool, again: Bool) -> Scope:
+  match s:
+    case Scope{c, d, D, cols, self, empty, sub, kq, tags, _, _}:
+      Scope{c, d, D, cols, self, empty, sub, kq, tags, dry, again}
+
+def Scope.with_tag(s: Scope, l: U32) -> Scope:
+  match s:
+    case Scope{c, d, D, cols, self, empty, sub, kq, tags, dry, again}:
+      Scope{c, d, D, cols, self, empty, sub, kq, Con{l, tags}, dry, again}
+
+# s, with the kernel's binders of r
+def Scope.below(s: Scope, r: Scope) -> Scope:
+  match s r:
+    case Scope{c, d, _, cols, self, empty, sub, _, tags, dry, again} Scope{_, _, D, _, _, _, _, kq, _, _, _}:
+      Scope{c, d, D, cols, self, empty, sub, kq, tags, dry, again}
+
+# s with no variable of the source, for the tree of a def with the arguments cols
+def Scope.blank(s: Scope, cols: T.Term) -> Scope:
+  match s:
+    case Scope{_, _, D, _, self, empty, _, kq, tags, dry, again}:
+      Scope{T.Tip{}, 0, D, cols, self, empty, False{}, kq, tags, dry, again}
+
+# the next variable of the source is o
+def Scope.bind(s: Scope, o: Kr.Ker, A: Maybe<&2, T.Term>, v: Maybe<&2, T.Term>) -> Scope:
+  match s:
+    case Scope{c, +d, D, cols, self, empty, sub, kq, tags, dry, again}:
+      Scope{T.Tab.put(Known, c, d, Known{o, A, v}), U32.add(d, 1), D, cols, self, empty, sub, kq, tags, dry, again}
+
+# a binder of the kernel that no variable of the source has
+def Scope.hide(s: Scope, q: Maybe<&2, T.Quan>) -> Scope:
+  match s q:
+    case Scope{c, d, D, cols, self, empty, sub, kq, tags, dry, again} None{}:
+      Scope{c, d, U32.add(D, 1), cols, self, empty, sub, kq, tags, dry, again}
+    case Scope{c, d, +D, cols, self, empty, sub, kq, tags, dry, again} Some{q}:
+      Scope{c, d, U32.add(D, 1), cols, self, empty, sub, T.Tab.put(T.Quan, kq, D, q), tags, dry, again}
+
+# a binder of both
+def Scope.var(+s: Scope, A: Maybe<&2, T.Term>, q: Maybe<&2, T.Quan>) -> Scope:
+  Scope.bind(Scope.hide(s, q), Kr.Ker.var{Scope.D(s)}, A, None{})
+
+# Moves
+# -----
+
+def Ker.move(o: Kr.Ker, +a: U32, +b: U32) -> Kr.Ker:
+  match o:
+    case Kr.Ker.var{+l}:
+      Kr.Ker.var{Bool.pick(U32, U32.is_eq(l, a), b, l)}
+    case Kr.Ker.app{q, f, x}:
+      Kr.Ker.app{q, Ker.move(f, a, b), Ker.move(x, a, b)}
+    case Kr.Ker.tup{q, x, y}:
+      Kr.Ker.tup{q, Ker.move(x, a, b), Ker.move(y, a, b)}
+    case Kr.Ker.prj{h}:
+      Kr.Ker.prj{Ker.move(h, a, b)}
+    case Kr.Ker.ann{x, X}:
+      Kr.Ker.ann{Ker.move(x, a, b), Ker.move(X, a, b)}
+    case Kr.Ker.use{_, x}:
+      Ker.move(x, a, b)
+    case o:
+      o
+
+def Kers.move(os: List<&2, Kr.Ker>, +a: U32, +b: U32) -> List<&2, Kr.Ker>:
+  match os:
+    case Nil{}:
+      Nil{}
+    case Con{o, r}:
+      Con{Ker.move(o, a, b), Kers.move(r, a, b)}
+
+def Known.move(m: Maybe<&2, Known>, a: U32, b: U32) -> Maybe<&2, Known>:
+  match m:
+    case Some{Known{o, A, v}}:
+      Some{Known{Ker.move(o, a, b), A, v}}
+    case None{}:
+      None{}
+
+def Knowns.move(c: T.Tab<Known>, +a: U32, +b: U32) -> T.Tab<Known>:
+  match c:
+    case T.Tip{}:
+      T.Tip{}
+    case T.Bin{m, l, r}:
+      T.Bin{Known.move(m, a, b), Knowns.move(l, a, b), Knowns.move(r, a, b)}
+
+def Tags.move(ts: List<&2, U32>, +a: U32, +b: U32) -> List<&2, U32>:
+  match ts:
+    case Nil{}:
+      Nil{}
+    case Con{+t, r}:
+      Con{t, List.append(&2, U32, Bool.pick(List<&2, U32>, U32.is_eq(t, a), [b], Nil{}), Tags.move(r, a, b))}
+
+# the variable of the kernel at the level a is at b from here on
+def Scope.move(s: Scope, +a: U32, +b: U32) -> Scope:
+  match s:
+    case Scope{c, d, D, cols, self, empty, sub, kq, tags, dry, again}:
+      Scope{Knowns.move(c, a, b), d, D, cols, self, Kers.move(empty, a, b), sub, kq, Tags.move(tags, a, b), dry, again}
+
+# λs that bind the variables cv again, then f
+def Convoy.bind(cv: List<&2, U32>, +s: Scope, f: Scope -> S.C(Kr.Ker)) -> S.C(Kr.Ker):
+  match cv:
+    case Nil{}:
+      f(s)
+    case Con{+l, r}:
+      +q = Maybe.default(&2, T.Quan, Scope.quan(s, l), T.Q1{})
+      +b = Scope.D(s)
+      do S.C<Kr.Ker>:
+        o : Kr.Ker <- Convoy.bind(r, Scope.move(Scope.hide(s, Some{q}), l, b), f)
+        return Kr.Ker.lam(q, b, o)
+
+# Terms of the source
+# -------------------
+
+# a term without its types, and the type that the outer one gives
+type Typed is Data:
+  Typed{x: T.Term, A: Maybe<&2, T.Term>}
+
+def Typed.x(t: Typed) -> T.Term:
+  match t:
+    case Typed{x, _}:
+      x
+
+def Typed.A(t: Typed) -> Maybe<&2, T.Term>:
+  match t:
+    case Typed{_, A}:
+      A
+
+def Term.open(t: T.Term, +h: H.Heap) -> Typed:
+  match t:
+    case T.Ann{x, A}:
+      Typed{H.Term.strip(h, x), Some{H.Term.view(h, A)}}
+    case t:
+      Typed{t, None{}}
+
+def C.open(t: T.Term) -> S.C(Typed):
+  +s => S.Got{s, Term.open(H.Term.view(S.St.heap(s), t), S.St.heap(s))}
+
+def Term.typed_as(old: Maybe<&2, T.Term>, t: T.Term, A: Maybe<&2, T.Term>) -> T.Term:
+  match old A:
+    case None{} Some{A}:
+      T.Ann{t, A}
+    case _ _:
+      t
+
+# t at the type A, unless it has one
+def C.typed(+t: T.Term, A: Maybe<&2, T.Term>) -> S.C(T.Term):
+  do S.C<T.Term>:
+    o : Typed <- C.open(t)
+    return Term.typed_as(Typed.A(o), t, A)
+
+# the function type that A is
+def C.all_of(A: Maybe<&2, T.Term>) -> S.C(Maybe<&2, S.Fun>):
+  match A:
+    case None{}:
+      S.C.pure(Maybe<&2, S.Fun>, None{})
+    case Some{A}:
+      S.C.fun(A)
+
+# whether t is a λ or a match
+def Term.is_node(t: T.Term) -> Bool:
+  match t:
+    case T.Lam{_, _, _, _}:
+      True{}
+    case T.Mat{_, _, _}:
+      True{}
+    case T.Efq{}:
+      True{}
+    case _:
+      False{}
+
+# λy => t(y), at the function type f
+def Term.eta(t: T.Term, +f: S.Fun) -> T.Term:
+  T.Ann{T.Lam{T.Q1{}, S.B.x, T.Bnd{S.B.f, t, T.Bnd{S.B.g, S.Fun.lam(f), T.Nul{}}},
+    T.Ann{T.Ap{T.Var{S.B.f}, T.Var{S.B.x}}, T.Ap{T.Var{S.B.g}, T.Var{S.B.x}}}}, S.Fun.term(f)}
+
+# the head of a call, with its type, and its arguments
+def Spine.go(n: Nat, h: T.Term, t: T.Term, xs: T.Term, +m: H.Heap) -> T.Spine:
+  match n t:
+    case 1n+p T.Ap{+f, x}:
+      Spine.go(p, f, H.Term.strip(m, f), T.Arg{x, xs}, m)
+    case _ _:
+      T.Spine{h, xs}
+
+def C.spine(+t: T.Term) -> S.C(T.Spine):
+  +s => S.Got{s, Spine.go(H.Fuel, t, H.Term.strip(S.St.heap(s), t), T.End{}, S.St.heap(s))}
+
+def Adt.gone(cs: List<&2, T.Con>, +r: List<&2, U32>) -> Bool:
+  match cs:
+    case Nil{}:
+      True{}
+    case Con{T.Cst{k, _, _}, cs}:
+      Bool.and(Q.U32s.has(r, k), Adt.gone(cs, r))
+
+def Tld.gone(t: Maybe<&2, T.Tld>, r: List<&2, U32>) -> Bool:
+  match t:
+    case Some{T.Dat{_, _, _, cs, _, _}}:
+      Adt.gone(cs, r)
+    case _:
+      False{}
+
+def No_ctr.of(t: T.Term) -> S.C(Bool):
+  match t:
+    case T.Adt{k, _, r}:
+      S.C.bind(Maybe<&2, T.Tld>, Bool, S.C.tld(k), d => S.C.pure(Bool, Tld.gone(d, r)))
+    case _:
+      S.C.pure(Bool, False{})
+
+# whether A is a datatype with no constructor left
+def C.no_ctr_left(A: T.Term) -> S.C(Bool):
+  S.C.bind(T.Term, Bool, S.C.wnf(A), t => No_ctr.of(t))
+
+# Variables
+# ---------
+
+# which levels: those below hi, or some
+type Which is Data:
+  Which.below{hi: U32}
+  Which.some{ls: List<&2, U32>}
+
+def Which.has(w: Which, l: U32) -> Bool:
+  match w:
+    case Which.below{hi}:
+      U32.is_lt(l, hi)
+    case Which.some{ls}:
+      Q.U32s.has(ls, l)
+
+# whether the term t, which is written out, names one of the levels w
+def Term.mentions(t: T.Term, +w: Which) -> Bool:
+  match t:
+    case T.Var{i}:
+      Which.has(w, i)
+    case T.Let{bs, _, f}:
+      Bool.or(Term.mentions(bs, w), Term.mentions(f, w))
+    case T.Typ{g}:
+      Term.mentions(g, w)
+    case T.Min{a, b}:
+      Bool.or(Term.mentions(a, w), Term.mentions(b, w))
+    case T.All{_, _, A, _, B}:
+      Bool.or(Term.mentions(A, w), Term.mentions(B, w))
+    case T.Lam{_, _, _, f}:
+      Term.mentions(f, w)
+    case T.Ap{f, x}:
+      Bool.or(Term.mentions(f, w), Term.mentions(x, w))
+    case T.Adt{_, xs, _}:
+      Term.mentions(xs, w)
+    case T.Ctr{_, xs}:
+      Term.mentions(xs, w)
+    case T.Mat{_, h, m}:
+      Bool.or(Term.mentions(h, w), Term.mentions(m, w))
+    case T.Eql{a, b, X}:
+      Bool.or(Term.mentions(a, w), Bool.or(Term.mentions(b, w), Term.mentions(X, w)))
+    case T.Rwt{e, P, f}:
+      Bool.or(Term.mentions(e, w), Bool.or(Term.mentions(P, w), Term.mentions(f, w)))
+    case T.Ann{x, X}:
+      Bool.or(Term.mentions(x, w), Term.mentions(X, w))
+    case T.Arg{x, r}:
+      Bool.or(Term.mentions(x, w), Term.mentions(r, w))
+    case T.Bind{_, _, v, r}:
+      Bool.or(Term.mentions(v, w), Term.mentions(r, w))
+    case _:
+      False{}
+
+# Normal forms
+# ------------
+
+type Nj is Data:
+  Nj.term{t: T.Term}
+  Nj.of{t: T.Term}
+  Nj.args{xs: T.Term}
+
+# the normal form of t, written out, where d binders are around it
+def Snf.go(n: Nat, j: Nj, +d: U32) -> S.C(T.Term):
+  match n j:
+    case 0n _:
+      S.C.out(T.Term, "a term with no normal form")
+    case 1n+p Nj.term{t}:
+      S.C.bind(T.Term, T.Term, S.C.wnf(t), u => Snf.go(p, Nj.of{u}, d))
+    case 1n+p Nj.of{T.Typ{g}}:
+      S.C.bind(T.Term, T.Term, Snf.go(p, Nj.term{g}, d), g => S.C.pure(T.Term, T.Typ{g}))
+    case 1n++p Nj.of{T.Min{a, b}}:
+      do S.C<T.Term>:
+        x : T.Term <- Snf.go(p, Nj.term{a}, d)
+        y : T.Term <- Snf.go(p, Nj.term{b}, d)
+        return T.Min{x, y}
+    case 1n++p Nj.of{T.All{q, i, A, e, B}}:
+      do S.C<T.Term>:
+        X : T.Term <- Snf.go(p, Nj.term{A}, d)
+        Y : T.Term <- Snf.go(p, Nj.term{T.Term.at(i, T.Var{d}, e, B)}, U32.add(d, 1))
+        return T.All{q, d, X, T.Nul{}, Y}
+    case 1n+p Nj.of{T.Lam{q, i, e, f}}:
+      do S.C<T.Term>:
+        g : T.Term <- Snf.go(p, Nj.term{T.Term.at(i, T.Var{d}, e, f)}, U32.add(d, 1))
+        return T.Lam{T.Q1{}, d, T.Nul{}, g}
+    case 1n+p Nj.of{T.Ap{T.Ref{k}, x}}:
+      S.C.bind(T.Term, T.Term, Snf.go(p, Nj.term{x}, d), y => S.C.pure(T.Term, T.Ap{T.Ref{k}, y}))
+    case 1n++p Nj.of{T.Ap{f, x}}:
+      do S.C<T.Term>:
+        g : T.Term <- Snf.go(p, Nj.term{f}, d)
+        y : T.Term <- Snf.go(p, Nj.term{x}, d)
+        return T.Ap{g, y}
+    case 1n+p Nj.of{T.Adt{k, xs, r}}:
+      S.C.bind(T.Term, T.Term, Snf.go(p, Nj.args{xs}, d), ys => S.C.pure(T.Term, T.Adt{k, ys, r}))
+    case 1n+p Nj.of{T.Ctr{k, xs}}:
+      S.C.bind(T.Term, T.Term, Snf.go(p, Nj.args{xs}, d), ys => S.C.pure(T.Term, T.Ctr{k, ys}))
+    case 1n++p Nj.of{T.Mat{k, h, m}}:
+      do S.C<T.Term>:
+        g : T.Term <- Snf.go(p, Nj.term{h}, d)
+        l : T.Term <- Snf.go(p, Nj.term{m}, d)
+        return T.Mat{k, g, l}
+    case 1n++p Nj.of{T.Eql{a, b, X}}:
+      do S.C<T.Term>:
+        x : T.Term <- Snf.go(p, Nj.term{a}, d)
+        y : T.Term <- Snf.go(p, Nj.term{b}, d)
+        Y : T.Term <- Snf.go(p, Nj.term{X}, d)
+        return T.Eql{x, y, Y}
+    case 1n++p Nj.of{T.Rwt{a, b, X}}:
+      do S.C<T.Term>:
+        x : T.Term <- Snf.go(p, Nj.term{a}, d)
+        y : T.Term <- Snf.go(p, Nj.term{b}, d)
+        Y : T.Term <- Snf.go(p, Nj.term{X}, d)
+        return T.Rwt{x, y, Y}
+    case 1n+_ Nj.of{t}:
+      S.C.pure(T.Term, t)
+    case 1n++p Nj.args{T.Arg{x, r}}:
+      do S.C<T.Term>:
+        y : T.Term <- Snf.go(p, Nj.term{x}, d)
+        s : T.Term <- Snf.go(p, Nj.args{r}, d)
+        return T.Arg{y, s}
+    case 1n+_ Nj.args{_}:
+      S.C.pure(T.Term, T.End{})
+
+def Known.value(m: Maybe<&2, Known>, i: U32, r: T.Term) -> T.Term:
+  match m:
+    case Some{Known{_, _, Some{v}}}:
+      T.Bnd{i, v, r}
+    case _:
+      r
+
+# the environment of the first n variables that stand for a term
+def Scope.values(n: Nat, +s: Scope, e: T.Term) -> T.Term:
+  match n:
+    case 0n:
+      e
+    case 1n++p:
+      +i = U32.from_nat(p)
+      Scope.values(p, s, Known.value(Scope.known(s, i), i, e))
+
+def Closed.of(open_: Bool, v: T.Term) -> Maybe<&2, T.Term>:
+  match open_:
+    case True{}:
+      None{}
+    case False{}:
+      Some{v}
+
+# the normal form of x, when it depends on no value of the run
+def C.closed(x: T.Term, +s: Scope) -> S.C(Maybe<&2, T.Term>):
+  +d = Scope.d(s)
+  do S.C<Maybe<&2, T.Term>>:
+    y : T.Term <- S.C.lower(x, d)
+    +v : T.Term <- Snf.go(H.Fuel, Nj.term{T.Term.with(Scope.values(U32.to_nat(d), s, T.Nul{}), y)}, d)
+    w : T.Term <- S.C.lower(v, 0)
+    return Closed.of(Term.mentions(v, Which.below{d}), w)
+
+# Kinds
+# -----
+
+def Tld.type(t: Maybe<&2, T.Tld>) -> Maybe<&2, T.Term>:
+  match t:
+    case Some{T.Dat{_, _, A, _, _, _}}:
+      Some{A}
+    case Some{T.Def{_, _, _, A, _, _, _, _, _, _}}:
+      Some{A}
+    case None{}:
+      None{}
+
+def Quan.kind(m: Maybe<&2, T.Term>) -> U32:
+  match m:
+    case None{}:
+      0
+    case Some{T.Qan{T.Q2{}}}:
+      2
+    case Some{_}:
+      1
+
+def Kind.of(K: T.Term, s: Scope) -> S.C(U32):
+  match K:
+    case T.Typ{g}:
+      S.C.bind(Maybe<&2, T.Term>, U32, C.closed(g, s), m => S.C.pure(U32, Quan.kind(m)))
+    case _:
+      S.C.pure(U32, 0)
+
+def Kind.fill(A: Maybe<&2, T.Term>, xs: T.Term, s: Scope) -> S.C(U32):
+  match A:
+    case None{}:
+      S.C.pure(U32, 0)
+    case Some{A}:
+      do S.C<U32>:
+        B : T.Term <- S.C.fill(xs, A)
+        K : T.Term <- S.C.wnf(B)
+        Kind.of(K, s)
+
+def Kind.head(h: T.Term, xs: T.Term, s: Scope) -> S.C(U32):
+  match h:
+    case T.Adt{k, xs, _}:
+      S.C.bind(Maybe<&2, T.Tld>, U32, S.C.tld(k), t => Kind.fill(Tld.type(t), xs, s))
+    case T.Ref{k}:
+      S.C.bind(Maybe<&2, T.Tld>, U32, S.C.tld(k), t => Kind.fill(Tld.type(t), xs, s))
+    case _:
+      S.C.pure(U32, 0)
+
+# 2 when A is Data, 1 when it is Type, and 0 when only the kernel can say
+def C.kind(A: T.Term, s: Scope) -> S.C(U32):
+  S.C.catch(U32, do S.C<U32>:
+    +p : T.Spine <- C.spine(A)
+    h : T.Term <- S.C.strip(T.Spine.head(p))
+    Kind.head(h, T.Spine.args(p), s), x => S.C.pure(U32, 0))
