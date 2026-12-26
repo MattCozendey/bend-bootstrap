@@ -1,13 +1,13 @@
 import Book.Prune
-import Shared.DataForm
+import Solver.Pieces
 import Shared.Script
 
 -- Write
 -- =====
 --
 -- Writes the bytes of the pruned book (README 2.3) of a .bendtt file, as
--- the Lean writer of src/Shared/DataForm.lean writes them (2.3): the input of
--- the compiler of 2.5.
+-- the Lean writer of src/Shared/DataForm.lean writes them (2.3), by its fast
+-- form (pieces_write, src/Solver/Pieces.lean): the input of the compiler of 2.5.
 --
 --   BOOK=prog.bendtt OUTPUT=prog.book lake lean src/Book/scripts/Write.lean
 --   JOBS=jobs lake lean src/Book/scripts/Write.lean
@@ -16,9 +16,9 @@ import Shared.Script
 
 -- writes the bytes of the pruned book at path to output
 def writeTo (path output : String) : IO Unit := do
-  let bs := write (prune (← Script.bookAt path))
-  IO.FS.writeBinFile output ⟨bs.toArray⟩
-  IO.println s!"{output}: {bs.length} bytes"
+  let ps := pieces (prune (← Script.bookAt path))
+  IO.FS.withFile output .write fun h => ps.forM fun p => h.write p.get
+  IO.println s!"{output}: {ps.foldl (· + ·.get.size) 0} bytes"
 
 def writeBook : IO Unit := do
   match ← Script.jobs with
