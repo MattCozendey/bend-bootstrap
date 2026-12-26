@@ -62,25 +62,62 @@ def Solved.Then(-s: Sl.Solver(), rows: Rows(s), r: Contract.Solved<Contract.Solv
     case Contract.Solved{page, x, left, done}:
       So<Q(State.asked{x}, Some{P.Reply{rows(page), left, done}})>
 
-def Step(s: Sl.Solver(), edit: Edit(s), rows: Rows(s), x: State<s>, c: P.Cmd, -Q: State<s> -> Maybe<&2, P.Reply> -> Type) -> Type:
-  match x c:
-    case _ P.Cmd.begin{}:
-      So<Q(State.bytes{Nil{}}, None{})>
-    case State.bytes{old} P.Cmd.more{bs}:
+# One helper for each command, so that each one uses s at most once. The kernel has no link between a field of a state and
+# an s that goes through the match on this state
+def Step.more(-s: Sl.Solver(), x: State<s>, bs: P.Bytes(), -Q: State<s> -> Maybe<&2, P.Reply> -> Type) -> Type:
+  match x:
+    case State.bytes{old}:
       So<Q(State.bytes{List.append(&2, Word(8n), old, bs)}, None{})>
-    case State.bytes{bs} P.Cmd.open{fuel, ks}:
+    case x:
+      So<Q(x, None{})>
+
+def Step.open(s: Sl.Solver(), x: State<s>, fuel: U32, ks: P.Names(), -Q: State<s> -> Maybe<&2, P.Reply> -> Type) -> Type:
+  match x:
+    case State.bytes{bs}:
       Open.Then(s, Bk.Book.read(bs), ks, fuel, Q)
-    case State.book{c} P.Cmd.edit{change}:
+    case x:
+      So<Q(x, None{})>
+
+def Step.edit(s: Sl.Solver(), edit: Edit(s), x: State<s>, change: Sl.Change, -Q: State<s> -> Maybe<&2, P.Reply> -> Type) -> Type:
+  match x:
+    case State.book{c}:
       So<Q(State.book{edit(c, change)}, None{})>
-    case State.asked{x} P.Cmd.edit{change}:
+    case State.asked{x}:
       Ended.Edit(s, edit, Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, x), change, Q)
-    case State.book{c} P.Cmd.ask{batch, implied}:
+    case x:
+      So<Q(x, None{})>
+
+def Step.ask(s: Sl.Solver(), x: State<s>, batch: List<&2, D.Question>, implied: Contract.ImpliedVerdict, -Q: State<s> -> Maybe<&2, P.Reply> -> Type) -> Type:
+  match x:
+    case State.book{c}:
       So<Q(State.asked{Contract.Solver.get_session_from_compiled_instance_and_question_batch_and_implied_verdict(D.domain(), s, c, batch, implied)}, None{})>
-    case State.asked{x} P.Cmd.ask{batch, implied}:
+    case State.asked{x}:
       Ended.Ask(s, Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, x), batch, implied, Q)
-    case State.asked{x} P.Cmd.page{fuel, limits}:
+    case x:
+      So<Q(x, None{})>
+
+def Step.page(s: Sl.Solver(), rows: Rows(s), x: State<s>, fuel: U32, limits: Contract.Limits, -Q: State<s> -> Maybe<&2, P.Reply> -> Type) -> Type:
+  match x:
+    case State.asked{x}:
       Solved.Then(s, rows, Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(D.domain(), s, x, fuel, limits), Q)
-    case x _:
+    case x:
+      So<Q(x, None{})>
+
+def Step(s: Sl.Solver(), edit: Edit(s), rows: Rows(s), x: State<s>, c: P.Cmd, -Q: State<s> -> Maybe<&2, P.Reply> -> Type) -> Type:
+  match c:
+    case P.Cmd.begin{}:
+      So<Q(State.bytes{Nil{}}, None{})>
+    case P.Cmd.more{bs}:
+      Step.more(s, x, bs, Q)
+    case P.Cmd.open{fuel, ks}:
+      Step.open(s, x, fuel, ks, Q)
+    case P.Cmd.edit{change}:
+      Step.edit(s, edit, x, change, Q)
+    case P.Cmd.ask{batch, implied}:
+      Step.ask(s, x, batch, implied, Q)
+    case P.Cmd.page{fuel, limits}:
+      Step.page(s, rows, x, fuel, limits, Q)
+    case P.Cmd.bad{}:
       So<Q(x, None{})>
 
 # Q holds of the page that the command a gives after the commands cs

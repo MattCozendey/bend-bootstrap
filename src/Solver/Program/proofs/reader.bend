@@ -606,77 +606,127 @@ def part_make(+last: U32, +d: Nat, +ed: {23n == d : Nat}, +tr: Ar.Tree<J.Row>, +
 # Tokens without parts
 # --------------------
 
+# the rows of J.Table.start
+def Starts() -> List<&2, J.Numbered>:
+  [
+    J.Numbered{1, Bk.Item.quan{Bk.Quan.Q0{}}}, J.Numbered{2, Bk.Item.quan{Bk.Quan.Q1{}}}, J.Numbered{3, Bk.Item.quan{Bk.Quan.Q2{}}},
+    J.Numbered{4, Bk.Item.nat{0n}}, J.Numbered{6, Bk.Item.name{Nil{}}}, J.Numbered{8, Bk.Item.names{Nil{}}},
+    J.Numbered{10, Bk.Item.bool{False{}}}, J.Numbered{11, Bk.Item.bool{True{}}},
+    J.Numbered{30, Bk.Item.term{Bk.Term.Efq{}}}, J.Numbered{32, Bk.Item.term{Bk.Term.Rfl{}}}]
+
+# the item at the number j in Table.first(xs), found row by row. None when a check of the ways does not tell
+def Look.if(here: Bool, same: Bool, x: Bk.Item, rest: Maybe<&2, Bk.Item>) -> Maybe<&2, Bk.Item>:
+  match here same:
+    case True{} _:
+      Some{x}
+    case False{} False{}:
+      rest
+    case False{} True{}:
+      None{}
+
+def Look(xs: List<&2, J.Numbered>, +j: U32) -> Maybe<&2, Bk.Item>:
+  match xs:
+    case Nil{}:
+      None{}
+    case Con{J.Numbered{+i, x}, rest}:
+      Look.if(U32.is_eq(i, j), T.Same(12n, i, j), x, Look(rest, j))
+
+def look_row(here: Bool, same: Bool, +i: U32, +j: U32, +x: Bk.Item, +t: J.Table, m: Maybe<&2, Bk.Item>, +y: Bk.Item, eh: {U32.is_eq(i, j) == here : Bool}, es: {T.Same(12n, i, j) == same : Bool}, e: {Look.if(here, same, x, m) == Some{y} : Maybe<&2, Bk.Item>}, k: {m == Some{y} : Maybe<&2, Bk.Item>} -> {J.Table.get(12n, j, t) == y : Bk.Item}) ->
+  {J.Table.get(12n, j, J.Table.put(12n, i, x, t)) == y : Bk.Item}:
+  match here same:
+    case True{} _:
+      %Q.eq.of(i, j, eh) : {J.Table.get(12n, _, J.Table.put(12n, i, x, t)) == y : Bk.Item}
+      Equal.trans(Bk.Item, J.Table.get(12n, i, J.Table.put(12n, i, x, t)), x, y, T.get_same(12n, i, x, t), K.some.inj(Bk.Item, x, y, e))
+    case False{} False{}:
+      Equal.trans(Bk.Item, J.Table.get(12n, j, J.Table.put(12n, i, x, t)), J.Table.get(12n, j, t), y, T.get_other(12n, i, j, x, t, es), k(e))
+    case False{} True{}:
+      Empty.absurd({J.Table.get(12n, j, J.Table.put(12n, i, x, t)) == y : Bk.Item}, K.none.some(Bk.Item, Empty, y, e))
+
+def look(xs: List<&2, J.Numbered>, +j: U32, +y: Bk.Item, e: {Look(xs, j) == Some{y} : Maybe<&2, Bk.Item>}) -> {J.Table.get(12n, j, J.Table.first(xs)) == y : Bk.Item}:
+  match xs e:
+    case Nil{} e:
+      Empty.absurd({J.Table.get(12n, j, J.Table.first(Nil{})) == y : Bk.Item}, K.none.some(Bk.Item, Empty, y, e))
+    case Con{J.Numbered{+i, +x}, +rest} e:
+      look_row(U32.is_eq(i, j), T.Same(12n, i, j), i, j, x, J.Table.first(rest), Look(rest, j), y, {==}, {==}, e, h => look(rest, j, y, h))
+
+def Token.First(m: Nat, s: Items(), w: Word(8n)) -> Data:
+  Ar.Both<{Nat.is_lt(1n+m, 33n) == True{} : Bool}, {Bk.Book.read.token(m, s, w) == Some{Con{J.Table.get(12n, U.U(1n+m), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>
+
+# y is the item of the tag m. The rows are looked at one by one: a check of the table itself makes it again at each step
+def first_at(+m: Nat, +s: Items(), +w: Word(8n), +y: Bk.Item, l: {Nat.is_lt(1n+m, 33n) == True{} : Bool}, e: {Look(Starts(), U.U(1n+m)) == Some{y} : Maybe<&2, Bk.Item>}, r: {Bk.Book.read.token(m, s, w) == Some{Con{y, s}} : Maybe<List<&2, Bk.Item>>}) -> Token.First(m, s, w):
+  Ar.Both{l, (%Equal.sym(Bk.Item, J.Table.get(12n, U.U(1n+m), J.Table.start()), y, look(Starts(), U.U(1n+m), y, e)) : {Bk.Book.read.token(m, s, w) == Some{Con{_, s}} : Maybe<List<&2, Bk.Item>>}; r)}
+
 # m is the tag of a token without parts: its item is there from the start
-def first_token(m: Nat, +s: Items(), +w: Word(8n), e: {J.Tag.parts(m) == 0n : Nat}) -> Ar.Both<{Nat.is_lt(1n+m, 33n) == True{} : Bool}, {Bk.Book.read.token(m, s, w) == Some{Con{J.Table.get(12n, U.U(1n+m), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>:
+def first_token(m: Nat, +s: Items(), +w: Word(8n), e: {J.Tag.parts(m) == 0n : Nat}) -> Token.First(m, s, w):
   match m:
     case 0n:
-      Ar.Both{{==}, {==}}
+      first_at(0n, s, w, Bk.Item.quan{Bk.Quan.Q0{}}, {==}, {==}, {==})
     case 1n:
-      Ar.Both{{==}, {==}}
+      first_at(1n, s, w, Bk.Item.quan{Bk.Quan.Q1{}}, {==}, {==}, {==})
     case 2n:
-      Ar.Both{{==}, {==}}
+      first_at(2n, s, w, Bk.Item.quan{Bk.Quan.Q2{}}, {==}, {==}, {==})
     case 3n:
-      Ar.Both{{==}, {==}}
+      first_at(3n, s, w, Bk.Item.nat{0n}, {==}, {==}, {==})
     case 4n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+4n, 33n) == True{} : Bool}, {Bk.Book.read.token(4n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+4n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 0n, Equal.sym(Nat, 1n, 0n, e))
+      K.zero.succ(Token.First(4n, s, w), 0n, Equal.sym(Nat, 1n, 0n, e))
     case 5n:
-      Ar.Both{{==}, {==}}
+      first_at(5n, s, w, Bk.Item.name{Nil{}}, {==}, {==}, {==})
     case 6n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+6n, 33n) == True{} : Bool}, {Bk.Book.read.token(6n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+6n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 0n, Equal.sym(Nat, 1n, 0n, e))
+      K.zero.succ(Token.First(6n, s, w), 0n, Equal.sym(Nat, 1n, 0n, e))
     case 7n:
-      Ar.Both{{==}, {==}}
+      first_at(7n, s, w, Bk.Item.names{Nil{}}, {==}, {==}, {==})
     case 8n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+8n, 33n) == True{} : Bool}, {Bk.Book.read.token(8n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+8n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 1n, Equal.sym(Nat, 2n, 0n, e))
+      K.zero.succ(Token.First(8n, s, w), 1n, Equal.sym(Nat, 2n, 0n, e))
     case 9n:
-      Ar.Both{{==}, {==}}
+      first_at(9n, s, w, Bk.Item.bool{False{}}, {==}, {==}, {==})
     case 10n:
-      Ar.Both{{==}, {==}}
+      first_at(10n, s, w, Bk.Item.bool{True{}}, {==}, {==}, {==})
     case 11n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+11n, 33n) == True{} : Bool}, {Bk.Book.read.token(11n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+11n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 3n, Equal.sym(Nat, 4n, 0n, e))
+      K.zero.succ(Token.First(11n, s, w), 3n, Equal.sym(Nat, 4n, 0n, e))
     case 12n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+12n, 33n) == True{} : Bool}, {Bk.Book.read.token(12n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+12n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 3n, Equal.sym(Nat, 4n, 0n, e))
+      K.zero.succ(Token.First(12n, s, w), 3n, Equal.sym(Nat, 4n, 0n, e))
     case 13n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+13n, 33n) == True{} : Bool}, {Bk.Book.read.token(13n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+13n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 3n, Equal.sym(Nat, 4n, 0n, e))
+      K.zero.succ(Token.First(13n, s, w), 3n, Equal.sym(Nat, 4n, 0n, e))
     case 14n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+14n, 33n) == True{} : Bool}, {Bk.Book.read.token(14n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+14n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 0n, Equal.sym(Nat, 1n, 0n, e))
+      K.zero.succ(Token.First(14n, s, w), 0n, Equal.sym(Nat, 1n, 0n, e))
     case 15n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+15n, 33n) == True{} : Bool}, {Bk.Book.read.token(15n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+15n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 0n, Equal.sym(Nat, 1n, 0n, e))
+      K.zero.succ(Token.First(15n, s, w), 0n, Equal.sym(Nat, 1n, 0n, e))
     case 16n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+16n, 33n) == True{} : Bool}, {Bk.Book.read.token(16n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+16n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 1n, Equal.sym(Nat, 2n, 0n, e))
+      K.zero.succ(Token.First(16n, s, w), 1n, Equal.sym(Nat, 2n, 0n, e))
     case 17n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+17n, 33n) == True{} : Bool}, {Bk.Book.read.token(17n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+17n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 2n, Equal.sym(Nat, 3n, 0n, e))
+      K.zero.succ(Token.First(17n, s, w), 2n, Equal.sym(Nat, 3n, 0n, e))
     case 18n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+18n, 33n) == True{} : Bool}, {Bk.Book.read.token(18n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+18n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 0n, Equal.sym(Nat, 1n, 0n, e))
+      K.zero.succ(Token.First(18n, s, w), 0n, Equal.sym(Nat, 1n, 0n, e))
     case 19n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+19n, 33n) == True{} : Bool}, {Bk.Book.read.token(19n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+19n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 1n, Equal.sym(Nat, 2n, 0n, e))
+      K.zero.succ(Token.First(19n, s, w), 1n, Equal.sym(Nat, 2n, 0n, e))
     case 20n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+20n, 33n) == True{} : Bool}, {Bk.Book.read.token(20n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+20n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 2n, Equal.sym(Nat, 3n, 0n, e))
+      K.zero.succ(Token.First(20n, s, w), 2n, Equal.sym(Nat, 3n, 0n, e))
     case 21n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+21n, 33n) == True{} : Bool}, {Bk.Book.read.token(21n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+21n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 1n, Equal.sym(Nat, 2n, 0n, e))
+      K.zero.succ(Token.First(21n, s, w), 1n, Equal.sym(Nat, 2n, 0n, e))
     case 22n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+22n, 33n) == True{} : Bool}, {Bk.Book.read.token(22n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+22n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 2n, Equal.sym(Nat, 3n, 0n, e))
+      K.zero.succ(Token.First(22n, s, w), 2n, Equal.sym(Nat, 3n, 0n, e))
     case 23n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+23n, 33n) == True{} : Bool}, {Bk.Book.read.token(23n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+23n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 2n, Equal.sym(Nat, 3n, 0n, e))
+      K.zero.succ(Token.First(23n, s, w), 2n, Equal.sym(Nat, 3n, 0n, e))
     case 24n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+24n, 33n) == True{} : Bool}, {Bk.Book.read.token(24n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+24n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 2n, Equal.sym(Nat, 3n, 0n, e))
+      K.zero.succ(Token.First(24n, s, w), 2n, Equal.sym(Nat, 3n, 0n, e))
     case 25n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+25n, 33n) == True{} : Bool}, {Bk.Book.read.token(25n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+25n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 0n, Equal.sym(Nat, 1n, 0n, e))
+      K.zero.succ(Token.First(25n, s, w), 0n, Equal.sym(Nat, 1n, 0n, e))
     case 26n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+26n, 33n) == True{} : Bool}, {Bk.Book.read.token(26n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+26n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 0n, Equal.sym(Nat, 1n, 0n, e))
+      K.zero.succ(Token.First(26n, s, w), 0n, Equal.sym(Nat, 1n, 0n, e))
     case 27n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+27n, 33n) == True{} : Bool}, {Bk.Book.read.token(27n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+27n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 0n, Equal.sym(Nat, 1n, 0n, e))
+      K.zero.succ(Token.First(27n, s, w), 0n, Equal.sym(Nat, 1n, 0n, e))
     case 28n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+28n, 33n) == True{} : Bool}, {Bk.Book.read.token(28n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+28n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 2n, Equal.sym(Nat, 3n, 0n, e))
+      K.zero.succ(Token.First(28n, s, w), 2n, Equal.sym(Nat, 3n, 0n, e))
     case 29n:
-      Ar.Both{{==}, {==}}
+      first_at(29n, s, w, Bk.Item.term{Bk.Term.Efq{}}, {==}, {==}, {==})
     case 30n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+30n, 33n) == True{} : Bool}, {Bk.Book.read.token(30n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+30n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 2n, Equal.sym(Nat, 3n, 0n, e))
+      K.zero.succ(Token.First(30n, s, w), 2n, Equal.sym(Nat, 3n, 0n, e))
     case 31n:
-      Ar.Both{{==}, {==}}
+      first_at(31n, s, w, Bk.Item.term{Bk.Term.Rfl{}}, {==}, {==}, {==})
     case 32n:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+32n, 33n) == True{} : Bool}, {Bk.Book.read.token(32n, s, w) == Some{Con{J.Table.get(12n, U.U(1n+32n), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 2n, Equal.sym(Nat, 3n, 0n, e))
+      K.zero.succ(Token.First(32n, s, w), 2n, Equal.sym(Nat, 3n, 0n, e))
     case 33n+m:
-      K.zero.succ(Ar.Both<{Nat.is_lt(1n+33n+m, 33n) == True{} : Bool}, {Bk.Book.read.token(33n+m, s, w) == Some{Con{J.Table.get(12n, U.U(1n+33n+m), J.Table.start()), s}} : Maybe<List<&2, Bk.Item>>}>, 3n, Equal.sym(Nat, 4n, 0n, e))
+      K.zero.succ(Token.First(33n+m, s, w), 3n, Equal.sym(Nat, 4n, 0n, e))
 
 def tag_nat(+tag: Word(8n)) -> {U.U(Word.to_nat(8n, tag)) == Sd.Byte.to_u32(tag) : U32}:
   %N.to.pad(8n, 24n, tag) : {U.U(_) == Sd.Byte.to_u32(tag) : U32}

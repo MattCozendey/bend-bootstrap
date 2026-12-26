@@ -17,8 +17,6 @@ import ./bytes.bend as By
 import ./whole.bend as Wh
 import ./turns.bend as L
 import ./program.bend as Pp
-import ../reader.bend as R
-import ./reader.bend as Rr
 import ../main.bend as Mn
 
 # The laws of the program
@@ -35,11 +33,11 @@ def bytes_of(-i: D.Instance, page: Maybe<&2, P.Reply>) -> {Pp.Page.bytes(Mn.Repl
       {==}
 
 def law_program() -> W.Law.Program(Pp.solver(), Pp.edit(), Pp.rows(), reply):
-  Pp.law_program(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~Rr.law_reader(), ~Mn.Reply.bytes, ~(i => page => Rp.Reply.write(i, page)), ~(i => page => bytes_of(i, page)))
+  Pp.law_program(~Mn.Reply.bytes, ~(i => page => Rp.Reply.write(i, page)), ~(i => page => bytes_of(i, page)))
 
 # after its n commands the program says nothing
 def late() -> By.Late(reply):
-  +n => cs => +a => h => Pp.late(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~Mn.Reply.bytes, n, cs, a, h)
+  +n => cs => +a => h => Pp.late(~Mn.Reply.bytes, n, cs, a, h)
 
 # a found in a reply is true of the book that was sent
 def law_found() -> W.Law.Found(reply):

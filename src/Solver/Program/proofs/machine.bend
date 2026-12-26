@@ -109,16 +109,36 @@ def Sent.at(rs: Cmds()) -> P.Sent:
 # The state has what was sent
 # ---------------------------
 
-def State.Has(s: Sl.Solver(), x: W.State<s>, y: P.Sent) -> Type:
-  match x y:
-    case W.State.bytes{a} P.Sent.bytes{b}:
+def Has.bytes(-s: Sl.Solver(), x: W.State<s>, b: P.Bytes()) -> Type:
+  match x:
+    case W.State.bytes{a}:
       {a == b : P.Bytes()}
-    case W.State.book{c} P.Sent.book{i}:
-      Contract.Solver.Represents(D.domain(), s, c, i)
-    case W.State.asked{x} P.Sent.asked{i, batch, implied}:
-      Contract.Solver.Serves(D.domain(), s, x, i, batch, implied)
-    case _ _:
+    case _:
       Empty
+
+def Has.book(s: Sl.Solver(), x: W.State<s>, i: D.Instance) -> Type:
+  match x:
+    case W.State.book{c}:
+      Contract.Solver.Represents(D.domain(), s, c, i)
+    case _:
+      Empty
+
+def Has.asked(s: Sl.Solver(), x: W.State<s>, i: D.Instance, batch: List<&2, D.Question>, implied: Contract.ImpliedVerdict) -> Type:
+  match x:
+    case W.State.asked{x}:
+      Contract.Solver.Serves(D.domain(), s, x, i, batch, implied)
+    case _:
+      Empty
+
+# y first: the kernel has no link between a field of x and an s that goes through a match on x
+def State.Has(s: Sl.Solver(), x: W.State<s>, y: P.Sent) -> Type:
+  match y:
+    case P.Sent.bytes{b}:
+      Has.bytes(s, x, b)
+    case P.Sent.book{i}:
+      Has.book(s, x, i)
+    case P.Sent.asked{i, batch, implied}:
+      Has.asked(s, x, i, batch, implied)
 
 def meets_compile(-s: Sl.Solver(), me: Sl.Law.Meets(s)) -> Contract.GetCompiledInstanceAndRemainingFuelFromInstanceAndFuel.Sound(D.domain(), s):
   match me:
