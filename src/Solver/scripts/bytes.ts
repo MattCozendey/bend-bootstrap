@@ -27,6 +27,8 @@ const WAIT_MS = 1000;
 // room for the bytes of the defs between two blank lines, and how many bytes go to the file at once
 const MOST_BYTES = 2 ** 28;
 const TURN_BYTES = 2 ** 19;
+// room for the bytes of a text in memory: our own book has 2 bytes for each one of its text
+const [LEAST_ROOM, ROOM_OF_BYTE] = [2 ** 16, 8];
 
 // the tokens of DataForm.lean. A quantity is its own token: 0, 1 or 2
 const TOKEN = {
@@ -426,6 +428,17 @@ const writeFiles = ({ book, bytes, names }: Writing, tell: (size: number) => voi
   closeSync(file);
   writeFileSync(names, found.reverse().map((name) => `${name}\n`).join(""));
 };
+
+// each def of the text, with its bytes, in the order of the text
+export const getDefs = (text: Buffer): readonly { readonly name: string; readonly bytes: Uint8Array }[] => {
+  const p: Place = { text, at: 0, end: 0, bytes: new Uint8Array(LEAST_ROOM + ROOM_OF_BYTE * text.length), size: 0, binders: [] };
+  const defs = readDefs(p, 0, text.length);
+  return defs.map(([name, end], i) => ({ name, bytes: p.bytes.subarray(defs[i - 1]?.[1] ?? 0, end) }));
+};
+
+// the bytes of a book with these defs. The last one comes first
+export const getBook = (defs: readonly { readonly bytes: Uint8Array }[]): Uint8Array =>
+  Buffer.concat([Uint8Array.of(TOKEN.noDefs, 0), ...defs.map(({ bytes }) => bytes).reverse()]);
 
 // writes the files, and tells in written how far it is
 export const writeBook = (writing: Writing): void => {
