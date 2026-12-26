@@ -264,7 +264,7 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 - An enum matched in the reverse order of its labels: 4,000 are found, 6,000 are not.
 - A yes of our theorems unfolds an opaque def, and the kernel's checker does not.
 
-**Where to take the solver next.** All of this is paused, and none of it is in PR #21. The commits are parents of `d12aabb` on the branch `claude/heavy-builds`. None may be merged as it is.
+**Where to take the solver next.** None of this is in PR #21. The commits are parents of `d12aabb` on the branch `claude/heavy-builds`. None may be merged as it is.
 
 1. **Asks about defs that a change touched** (`c8ae595`, a trace that is not for a merge). The usual ask takes under 1 ms, but on 7,650 defs the slowest tenth takes 5 s or more with 1 agent and 21 s or more with 16, and the whole book takes 6.7 s from nothing. 6 defs of a book of 750 take 2.7 s one by one, and all 750 take 0.5 s. The likely cause, from reading the code: each ask first makes up to 32 small books, and then reads its whole part of the book again. First count it with the trace. Then: one ask for all touched defs, no small books after a refusal, and no whole part when each asked def has its yes.
 2. **The program for people and agents** (`53d9e57`, laws `f93e266`). It never changes a file of the user. The laws True and Answers are proven from the law Readable, and Readable is not proven: that is first. Of the law GoesOn, two parts are proven. Open: the same ask again, the price, checks with asks in between; a search with asks in between leaves the law. Then clean error texts, and what `--fuel 0` says.
@@ -274,6 +274,14 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 6. **A first comparison that unfolds nothing** (`855b5ed`, a design). It takes away the second limit above, and changes proven code.
 7. **From the file to the book,** with Bend's own parser: 0.35 s for a small file, 17.7 s for `src/solver.bend` (7,837 defs), of which 13 s write the terms. Our own parser replaces this step.
 8. **Proven laws as rewrites,** only where the user says so: `2e35f00`, `3a63ec7`, `081489e`, `686f2ad`, `a699cd5`, `c04ae03`, `8933cf2`, and the prototype `473ecb4`.
+9. **A certain no** (planned with the owner, 2026-12-26; no code yet). The contract has it: `None` is true only when the question is `Refuted`, so no answer can exist. Our solver never says it. It refuses with `Unknown` and a hint that gives the reason. A yes is safe without this. The gain is for agents: after a `None` they change the code or the law, and do not search for a proof that cannot exist.
+   - **The contract does not change.** `Law.Meets` already asks that each `None` is true. How often the solver must say it is a law of our own, one for each kind of mistake that we choose: for that kind it always says `None`, never `Unknown`.
+   - **It cannot cover everything:** types may run almost any computation, so `Unknown` stays.
+   - [ ] First, a value used twice, or a recursion that does not get smaller. `Book.Live` is a computed test, so the proof is that our live check gives the same result. State the law first.
+   - [ ] Then, two finished values that differ, such as a proof of `True == False`. Both Bend's Lean file and our own theory (`src/Theory/proofs/meta_diamond.bend`) have the proof that this rests on: reduction is confluent.
+   - [ ] Later, the deeper type errors. The proof must show that no derivation exists.
+   - Never a `None`: out of steps, and a type that is not written.
+   - Measure how many of the refusals in real edits each kind covers, before its proof.
 
 **What the proof found so far,** each one closed in the code:
 
