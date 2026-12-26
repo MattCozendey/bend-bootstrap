@@ -2793,6 +2793,14 @@ def calls_holds.false_of_deny(+cs0: List<&2, Nat>, +cs: List<&2, Nat>, +k: Nat,
 
 # --- 2.2: SimWorld & SimEnv ---
 
+type IoState is Data:
+  IoState{batch: Maybe<&2, Word(64n)>, stdin: Bs(), stdout: Bs(), mode: XE.Mode}
+
+def Env.io(e: Mc.Env) -> IoState:
+  match e:
+    case Mc.Env{_, _, _, _, batch, _, _, _, _, _, _, _, stdin, stdout, mode}:
+      IoState{batch, stdin, stdout, mode}
+
 type SimWorld is Data:
   SimWorld{
     ss: List<&2, Sl.Slot>, n: Nu.Nums,
@@ -2807,91 +2815,96 @@ type SimWorld is Data:
     efx_funcs: {Ex.Wasm.Fixed.funcs(fx) == F.Fns.funcs(Sl.Slots.fns(ss, n)) : List<&2, Sx.Wasm.Func>},
     efx_canon: {Ex.Wasm.Fixed.canon(fx) == Ar.Count(2n+w, 0n) : List<&2, U32>},
     efx_pages: {Ex.Wasm.Fixed.pages(fx) == pages : Word(64n)},
-    etab: {tab == Tb.Table(List.length(&2, Sl.Slot, ss)) : Ex.Wasm.Tab}}
+    etab: {tab == Tb.Table(List.length(&2, Sl.Slot, ss)) : Ex.Wasm.Tab},
+    io_top: IoState}
 
 def SimWorld.ss(sw: SimWorld) -> List<&2, Sl.Slot>:
   match sw:
-    case SimWorld{ss, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: ss
+    case SimWorld{ss, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: ss
 
 def SimWorld.n(sw: SimWorld) -> Nu.Nums:
   match sw:
-    case SimWorld{_, n, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: n
+    case SimWorld{_, n, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: n
 
 def SimWorld.w(sw: SimWorld) -> Nat:
   match sw:
-    case SimWorld{_, _, w, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: w
+    case SimWorld{_, _, w, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: w
 
 def SimWorld.a(sw: SimWorld) -> Nat:
   match sw:
-    case SimWorld{_, _, _, a, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: a
+    case SimWorld{_, _, _, a, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: a
 
 def SimWorld.r(sw: SimWorld) -> Nat:
   match sw:
-    case SimWorld{_, _, _, _, r, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: r
+    case SimWorld{_, _, _, _, r, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: r
 
 def SimWorld.ns(sw: SimWorld) -> Bs():
   match sw:
-    case SimWorld{_, _, _, _, _, ns, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: ns
+    case SimWorld{_, _, _, _, _, ns, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: ns
 
 def SimWorld.argc(sw: SimWorld) -> Word(64n):
   match sw:
-    case SimWorld{_, _, _, _, _, _, argc, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: argc
+    case SimWorld{_, _, _, _, _, _, argc, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: argc
 
 def SimWorld.tab(sw: SimWorld) -> Ex.Wasm.Tab:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, tab, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: tab
+    case SimWorld{_, _, _, _, _, _, _, tab, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: tab
 
 def SimWorld.fx(sw: SimWorld) -> Ex.Wasm.Fixed:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, fx, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: fx
+    case SimWorld{_, _, _, _, _, _, _, _, fx, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: fx
 
 def SimWorld.pages(sw: SimWorld) -> Word(64n):
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, pages, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: pages
+    case SimWorld{_, _, _, _, _, _, _, _, _, pages, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: pages
 
 def SimWorld.bss(sw: SimWorld) -> U32:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, bss, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: bss
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, bss, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: bss
 
 def SimWorld.lo(sw: SimWorld) -> U32:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, lo, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: lo
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, lo, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: lo
 
 def SimWorld.hi(sw: SimWorld) -> U32:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, hi, _, _, _, _, _, _, _, _, _, _, _, _, _}: hi
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, hi, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: hi
 
 def SimWorld.m0(sw: SimWorld) -> XM.Bytes:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, m0, _, _, _, _, _, _, _, _, _, _, _, _}: m0
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, m0, _, _, _, _, _, _, _, _, _, _, _, _, _}: m0
 
 def SimWorld.xb_init(sw: SimWorld) -> XM.Bytes:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, xb_init, _, _, _, _, _, _, _, _, _, _, _}: xb_init
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, xb_init, _, _, _, _, _, _, _, _, _, _, _, _}: xb_init
 
 def SimWorld.e0_calls(sw: SimWorld) -> List<&2, Nat>:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, e0_calls, _, _, _, _, _, _, _, _, _, _}: e0_calls
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, e0_calls, _, _, _, _, _, _, _, _, _, _, _}: e0_calls
 
 def SimWorld.rbp_top(sw: SimWorld) -> Word(64n):
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, rbp_top, _, _, _, _, _, _, _, _, _}: rbp_top
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, rbp_top, _, _, _, _, _, _, _, _, _, _}: rbp_top
 
 def SimWorld.rsp_top(sw: SimWorld) -> Word(64n):
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, rsp_top, _, _, _, _, _, _, _, _}: rsp_top
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, rsp_top, _, _, _, _, _, _, _, _, _}: rsp_top
 
 def SimWorld.rip_top(sw: SimWorld) -> Word(64n):
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, rip_top, _, _, _, _, _, _, _}: rip_top
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, rip_top, _, _, _, _, _, _, _, _}: rip_top
 
 def SimWorld.bound_top(sw: SimWorld) -> Word(64n):
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, bound_top, _, _, _, _, _, _}: bound_top
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, bound_top, _, _, _, _, _, _, _}: bound_top
 
 def SimWorld.tw_top(sw: SimWorld) -> Bool:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, tw_top, _, _, _, _, _}: tw_top
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, tw_top, _, _, _, _, _, _}: tw_top
+
+def SimWorld.io_top(sw: SimWorld) -> IoState:
+  match sw:
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, io_top}: io_top
 
 def SimWorld.cn(+sw: SimWorld) -> V.Cn:
   Va.Cn(SimWorld.w(sw), Sl.Slots.fns(SimWorld.ss(sw), SimWorld.n(sw)), SimWorld.a(sw), SimWorld.r(sw), SimWorld.ns(sw))
@@ -2911,7 +2924,8 @@ type SimEnv<+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store> is Dat
     hsr: Wd.StoreRel(e, xb, ws, SimWorld.nf(sw), SimWorld.argc(sw), SimWorld.tab(sw)),
     hgl_t: Xs.AllTyped(Ex.Wasm.Store.globals(ws), True{}),
     hcs: St.CodeSame(xb, SimWorld.m0(sw)),
-    hmem_top: Wd.CallMemEq(SimWorld.xb_init(sw), xb, SimWorld.bound_top(sw))}
+    hmem_top: Wd.CallMemEq(SimWorld.xb_init(sw), xb, SimWorld.bound_top(sw)),
+    eio: {Env.io(e) == SimWorld.io_top(sw) : IoState}}
 
 # --- 2.3: SimLabels (intra-frame if/when label stack) ---
 
@@ -3628,11 +3642,25 @@ def env_dc.depth(e: Mc.Env, +d: Nat, +cs: List<&2, Nat>) -> {Mc.Env.depth(Wd.Env
   match e:
     case Mc.Env{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: {==}
 
+def env_dc.io(e: Mc.Env, +d: Nat, +cs: List<&2, Nat>) -> {Env.io(Wd.Env.with_dc(e, d, cs)) == Env.io(e) : IoState}:
+  match e:
+    case Mc.Env{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: {==}
+
+def env_same.io(e1: Mc.Env, e2: Mc.Env, h: Xs.EnvSame(e1, e2)) -> {Env.io(e2) == Env.io(e1) : IoState}:
+  match e1 e2 h:
+    case Mc.Env{_, _, _, _, +b1, _, _, _, _, _, _, _, +si1, +so1, +m1} Mc.Env{_, _, _, _, +b2, _, _, _, _, _, _, _, +si2, +so2, +m2} h0:
+      (_, (_, (_, (_, (_, (_, (_, (eb, (_, (esi, (eso, em))))))))))) = h0
+      %Equal.sym(Maybe<&2, Word(64n)>, b2, b1, eb) : {IoState{_, si2, so2, m2} == IoState{b1, si1, so1, m1} : IoState}
+      %Equal.sym(Bs(), si2, si1, esi) : {IoState{b1, _, so2, m2} == IoState{b1, si1, so1, m1} : IoState}
+      %Equal.sym(Bs(), so2, so1, eso) : {IoState{b1, si1, _, m2} == IoState{b1, si1, so1, m1} : IoState}
+      %Equal.sym(XE.Mode, m2, m1, em) : {IoState{b1, si1, so1, _} == IoState{b1, si1, so1, m1} : IoState}
+      {==}
+
 def sim_env.with_dc(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store, +d: Nat, +cs: List<&2, Nat>,
   hc_imp: CallsImp(SimWorld.e0_calls(sw), cs),
   senv: SimEnv<sw, e, xb, ws>) -> SimEnv<sw, Wd.Env.with_dc(e, d, cs), xb, ws>:
   match senv:
-    case SimEnv{ebss, elo, ehi, em0, epages, _, hfw, hsr, hgl_t, hcs, hmem_top}:
+    case SimEnv{ebss, elo, ehi, em0, epages, _, hfw, hsr, hgl_t, hcs, hmem_top, eio}:
       +e2 = Wd.Env.with_dc(e, d, cs)
       +ebss2 = Equal.trans(U32, Mc.Env.bss(e2), Mc.Env.bss(e), SimWorld.bss(sw), env_dc.bss(e, d, cs), ebss)
       +elo2 = Equal.trans(U32, Mc.Env.lo(e2), Mc.Env.lo(e), SimWorld.lo(sw), env_dc.lo(e, d, cs), elo)
@@ -3644,52 +3672,53 @@ def sim_env.with_dc(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store
       +hfw2 = Wd.fn_world.with_env(e, e2, xb, SimWorld.ss(sw), SimWorld.n(sw), SimWorld.w(sw), SimWorld.a(sw), SimWorld.r(sw), SimWorld.ns(sw),
         env_dc.bss(e, d, cs), env_dc.lo(e, d, cs), env_dc.hi(e, d, cs), Wd.env_dc.m0(e, d, cs), hfw)
       +hsr2 = Wd.store_rel.with_dc(e, d, cs, xb, ws, SimWorld.nf(sw), SimWorld.argc(sw), SimWorld.tab(sw), hsr)
-      SimEnv{ebss2, elo2, ehi2, em0_2, epages2, hcalls2, hfw2, hsr2, hgl_t, hcs, hmem_top}
+      +eio2 = Equal.trans(IoState, Env.io(e2), Env.io(e), SimWorld.io_top(sw), env_dc.io(e, d, cs), eio)
+      SimEnv{ebss2, elo2, ehi2, em0_2, epages2, hcalls2, hfw2, hsr2, hgl_t, hcs, hmem_top, eio2}
 
 def sim_env.with_depth(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store, +d: Nat,
   senv: SimEnv<sw, e, xb, ws>) -> SimEnv<sw, Mc.Env.with_depth(e, d), xb, ws>:
   match senv:
-    case SimEnv{ebss, elo, ehi, em0, epages, +hcalls, hfw, hsr, hgl_t, hcs, hmem_top}:
+    case SimEnv{ebss, elo, ehi, em0, epages, +hcalls, hfw, hsr, hgl_t, hcs, hmem_top, eio}:
       %Equal.sym(Mc.Env, Mc.Env.with_depth(e, d), Wd.Env.with_dc(e, d, Ca.Env.calls(e)), env.with_depth.eq_dc(e, d)) :
         SimEnv<sw, _, xb, ws>
       sim_env.with_dc(sw, e, xb, ws, d, Ca.Env.calls(e), hcalls,
-        SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw, hsr, hgl_t, hcs, hmem_top})
+        SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw, hsr, hgl_t, hcs, hmem_top, eio})
 
 def sim_env.with_call(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store,
   senv: SimEnv<sw, e, xb, ws>) -> SimEnv<sw, Ca.Env.with_call(e), xb, ws>:
   match senv:
-    case SimEnv{ebss, elo, ehi, em0, epages, +hcalls, hfw, hsr, hgl_t, hcs, hmem_top}:
+    case SimEnv{ebss, elo, ehi, em0, epages, +hcalls, hfw, hsr, hgl_t, hcs, hmem_top, eio}:
       %Equal.sym(Mc.Env, Ca.Env.with_call(e), Wd.Env.with_dc(e, 1n+Mc.Env.depth(e), XE.Calls.tail(Ca.Env.calls(e))), env.with_call.eq_dc(e)) :
         SimEnv<sw, _, xb, ws>
       sim_env.with_dc(sw, e, xb, ws, 1n+Mc.Env.depth(e), XE.Calls.tail(Ca.Env.calls(e)),
         calls_imp.tail(SimWorld.e0_calls(sw), Ca.Env.calls(e), hcalls),
-        SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw, hsr, hgl_t, hcs, hmem_top})
+        SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw, hsr, hgl_t, hcs, hmem_top, eio})
 
 def sim_env.below(+sw: SimWorld, +e: Mc.Env, +xb0: XM.Bytes, +xb1: XM.Bytes, +ws: Ex.Wasm.Store, +bound: Word(64n),
   +hle: {XW.U64.le_u(bound, SimWorld.bound_top(sw)) == True{} : Bool},
   +hb: Op.BelowEq(xb0, xb1, bound),
   senv: SimEnv<sw, e, xb0, ws>) -> SimEnv<sw, e, xb1, ws>:
   match senv:
-    case SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw, hsr, hgl_t, hcs, hmem_top}:
+    case SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw, hsr, hgl_t, hcs, hmem_top, eio}:
       +hc: Wd.CallMemEq(xb0, xb1, bound) = Wd.call_mem.of_below(xb0, xb1, bound, hb)
       +hfw2 = Wd.fn_world.call_mem(e, xb0, xb1, bound, SimWorld.ss(sw), SimWorld.n(sw), SimWorld.w(sw), SimWorld.a(sw), SimWorld.r(sw), SimWorld.ns(sw), hc, hfw)
       +hsr2 = Wd.store_rel.below(e, xb0, xb1, bound, ws, SimWorld.nf(sw), SimWorld.argc(sw), SimWorld.tab(sw), hsr, hb)
       +hcs2 = Op.below.code_same(xb0, xb1, SimWorld.m0(sw), bound, hcs, hb)
       +hmem_top2 = Wd.call_mem.trans(SimWorld.xb_init(sw), xb0, xb1, SimWorld.bound_top(sw), hmem_top,
         Wd.call_mem.widen(xb0, xb1, bound, SimWorld.bound_top(sw), hle, hc))
-      SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw2, hsr2, hgl_t, hcs2, hmem_top2}
+      SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw2, hsr2, hgl_t, hcs2, hmem_top2, eio}
 
 def sim_env.over(+sw: SimWorld, +e: Mc.Env, +xb0: XM.Bytes, +xb1: XM.Bytes, +ws: Ex.Wasm.Store,
   +ho: Ca.OverEq(xb0, xb1),
   senv: SimEnv<sw, e, xb0, ws>) -> SimEnv<sw, e, xb1, ws>:
   match senv:
-    case SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw, hsr, hgl_t, hcs, hmem_top}:
+    case SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw, hsr, hgl_t, hcs, hmem_top, eio}:
       +hc: Wd.CallMemEq(xb0, xb1, SimWorld.bound_top(sw)) = Wd.call_mem.of_over(xb0, xb1, SimWorld.bound_top(sw), ho)
       +hfw2 = Wd.fn_world.call_mem(e, xb0, xb1, SimWorld.bound_top(sw), SimWorld.ss(sw), SimWorld.n(sw), SimWorld.w(sw), SimWorld.a(sw), SimWorld.r(sw), SimWorld.ns(sw), hc, hfw)
       +hsr2 = Wd.store_rel.over(e, xb0, xb1, ws, SimWorld.nf(sw), SimWorld.argc(sw), SimWorld.tab(sw), hsr, ho)
       +hcs2 = Ca.over.code_same(xb0, xb1, SimWorld.m0(sw), ho, hcs)
       +hmem_top2 = Wd.call_mem.trans(SimWorld.xb_init(sw), xb0, xb1, SimWorld.bound_top(sw), hmem_top, hc)
-      SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw2, hsr2, hgl_t, hcs2, hmem_top2}
+      SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw2, hsr2, hgl_t, hcs2, hmem_top2, eio}
 
 def env.calls.xs_eq(e: Mc.Env) -> {Xs.env.calls(e) == Ca.Env.calls(e) : List<&2, Nat>}:
   match e:
@@ -3699,13 +3728,13 @@ def sim_env.plain_step(+sw: SimWorld, +e0: Mc.Env, +e1: Mc.Env, +xb0: XM.Bytes, 
   +ws0: Ex.Wasm.Store, +ws1: Ex.Wasm.Store, +bound: Word(64n),
   +hle: {XW.U64.le_u(bound, SimWorld.bound_top(sw)) == True{} : Bool},
   +hc: Wd.CallMemEq(xb0, xb1, bound),
-  hsame: Xs.EnvSame(e0, e1),
+  +hsame: Xs.EnvSame(e0, e1),
   hsr1: Wd.StoreRel(e1, xb1, ws1, SimWorld.nf(sw), SimWorld.argc(sw), SimWorld.tab(sw)),
   hgl_t1: Xs.AllTyped(Ex.Wasm.Store.globals(ws1), True{}),
   senv: SimEnv<sw, e0, xb0, ws0>) -> SimEnv<sw, e1, xb1, ws1>:
   (+sbss, (+slo, (+shi, (+sm0, (_, (+scalls, (+spages, _))))))) = hsame
   match senv:
-    case SimEnv{ebss0, elo0, ehi0, em0_0, epages0, hcalls0, hfw0, _, _, hcs0, hmem_top0}:
+    case SimEnv{ebss0, elo0, ehi0, em0_0, epages0, hcalls0, hfw0, _, _, hcs0, hmem_top0, eio0}:
       +ebss1 = Equal.trans(U32, Mc.Env.bss(e1), Mc.Env.bss(e0), SimWorld.bss(sw), sbss, ebss0)
       +elo1 = Equal.trans(U32, Mc.Env.lo(e1), Mc.Env.lo(e0), SimWorld.lo(sw), slo, elo0)
       +ehi1 = Equal.trans(U32, Mc.Env.hi(e1), Mc.Env.hi(e0), SimWorld.hi(sw), shi, ehi0)
@@ -3723,13 +3752,29 @@ def sim_env.plain_step(+sw: SimWorld, +e0: Mc.Env, +e1: Mc.Env, +xb0: XM.Bytes, 
       +hcs1 = Wd.call_mem.code_same(xb0, xb1, SimWorld.m0(sw), bound, hcs0, hc)
       +hmem_top1 = Wd.call_mem.trans(SimWorld.xb_init(sw), xb0, xb1, SimWorld.bound_top(sw), hmem_top0,
         Wd.call_mem.widen(xb0, xb1, bound, SimWorld.bound_top(sw), hle, hc))
-      SimEnv{ebss1, elo1, ehi1, em0_1, epages1, hcalls1, hfw1, hsr1, hgl_t1, hcs1, hmem_top1}
+      +eio1 = Equal.trans(IoState, Env.io(e1), Env.io(e0), SimWorld.io_top(sw), env_same.io(e0, e1, hsame), eio0)
+      SimEnv{ebss1, elo1, ehi1, em0_1, epages1, hcalls1, hfw1, hsr1, hgl_t1, hcs1, hmem_top1, eio1}
 
 def sim_env.code_same_env(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store,
   senv: SimEnv<sw, e, xb, ws>) -> St.CodeSame(xb, Mc.Env.m0(e)):
   match senv:
-    case SimEnv{_, _, _, _, _, _, _, hsr, _, _, _}:
+    case SimEnv{_, _, _, _, _, _, _, hsr, _, _, _, _}:
       Wd.store_rel.code_same(e, xb, ws, SimWorld.nf(sw), SimWorld.argc(sw), SimWorld.tab(sw), hsr)
+
+def sim_env.io(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store,
+  senv: SimEnv<sw, e, xb, ws>) -> {Env.io(e) == SimWorld.io_top(sw) : IoState}:
+  match senv:
+    case SimEnv{_, _, _, _, _, _, _, _, _, _, _, eio}: eio
+
+def sim_env.mem_top(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store,
+  senv: SimEnv<sw, e, xb, ws>) -> Wd.CallMemEq(SimWorld.xb_init(sw), xb, SimWorld.bound_top(sw)):
+  match senv:
+    case SimEnv{_, _, _, _, _, _, _, _, _, _, hmem_top, _}: hmem_top
+
+def sim_env.store_rel(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store,
+  senv: SimEnv<sw, e, xb, ws>) -> Wd.StoreRel(e, xb, ws, SimWorld.nf(sw), SimWorld.argc(sw), SimWorld.tab(sw)):
+  match senv:
+    case SimEnv{_, _, _, _, _, _, _, hsr, _, _, _, _}: hsr
 
 def w64.le.refl(+a: Word(64n)) -> {XW.U64.le_u(a, a) == True{} : Bool}:
   Equal.cong(Cmp, Bool, z => Cmp.is_le(z), Word.cmp(64n, a, a), EQ{}, X.cmp.refl(64n, a))
@@ -3765,7 +3810,7 @@ def sim.code_span.to_env(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.
   hc: Mc.CodeSpan(bs, SimWorld.bss(sw), SimWorld.lo(sw), SimWorld.hi(sw), SimWorld.m0(sw), rip)) ->
   Mc.CodeSpan(bs, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip):
   match senv:
-    case SimEnv{ebss, elo, ehi, em0, _, _, _, _, _, _, _}:
+    case SimEnv{ebss, elo, ehi, em0, _, _, _, _, _, _, _, _}:
       %Equal.sym(U32, Mc.Env.bss(e), SimWorld.bss(sw), ebss) : Mc.CodeSpan(bs, _, Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip)
       %Equal.sym(U32, Mc.Env.lo(e), SimWorld.lo(sw), elo) : Mc.CodeSpan(bs, SimWorld.bss(sw), _, Mc.Env.hi(e), Mc.Env.m0(e), rip)
       %Equal.sym(U32, Mc.Env.hi(e), SimWorld.hi(sw), ehi) : Mc.CodeSpan(bs, SimWorld.bss(sw), SimWorld.lo(sw), _, Mc.Env.m0(e), rip)
@@ -3778,7 +3823,7 @@ def sim.code_span.from_env(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Was
   hc: Mc.CodeSpan(bs, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip)) ->
   Mc.CodeSpan(bs, SimWorld.bss(sw), SimWorld.lo(sw), SimWorld.hi(sw), SimWorld.m0(sw), rip):
   match senv:
-    case SimEnv{ebss, elo, ehi, em0, _, _, _, _, _, _, _}:
+    case SimEnv{ebss, elo, ehi, em0, _, _, _, _, _, _, _, _}:
       %ebss : Mc.CodeSpan(bs, _, SimWorld.lo(sw), SimWorld.hi(sw), SimWorld.m0(sw), rip)
       %elo : Mc.CodeSpan(bs, Mc.Env.bss(e), _, SimWorld.hi(sw), SimWorld.m0(sw), rip)
       %ehi : Mc.CodeSpan(bs, Mc.Env.bss(e), Mc.Env.lo(e), _, SimWorld.m0(sw), rip)
@@ -5692,17 +5737,17 @@ def sim_env.fn_world(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Stor
   senv: SimEnv<sw, e, xb, ws>) ->
   Wd.FnWorld(e, xb, SimWorld.ss(sw), SimWorld.n(sw), SimWorld.w(sw), SimWorld.a(sw), SimWorld.r(sw), SimWorld.ns(sw)):
   match senv:
-    case SimEnv{_, _, _, _, _, _, hfw, _, _, _, _}: hfw
+    case SimEnv{_, _, _, _, _, _, hfw, _, _, _, _, _}: hfw
 
 def sim_env.hw(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store,
   senv: SimEnv<sw, e, xb, ws>) -> {Nat.is_le(SimWorld.w(sw), Nt.Fun.limit()) == True{} : Bool}:
   match senv:
-    case SimEnv{_, _, _, _, _, _, (_, (hw, _)), _, _, _, _}: hw
+    case SimEnv{_, _, _, _, _, _, (_, (hw, _)), _, _, _, _, _}: hw
 
 def sim_env.hbss(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store,
   senv: SimEnv<sw, e, xb, ws>) -> {U32.is_le(1048576, Mc.Env.bss(e)) == True{} : Bool}:
   match senv:
-    case SimEnv{_, _, _, _, _, _, (_, (_, (hbss, _))), _, _, _, _}: hbss
+    case SimEnv{_, _, _, _, _, _, (_, (_, (hbss, _))), _, _, _, _, _}: hbss
 
 def sim.enter_slot.body.go(+sw: SimWorld, +e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>, +ws: Ex.Wasm.Store,
   +s: Sl.Slot, +t: U32, +ls: Maybe<&2, U32>, +xs: List<&2, Em.Instr>, +reg_vs: Vals(), +over_vs: Vals(), +p_ar: U32, +tw: Bool,
@@ -6253,22 +6298,22 @@ type SlotLookup<+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +idx: U32> is Data:
 def SimWorld.efx_types(sw: SimWorld) ->
   {Ex.Wasm.Fixed.types(SimWorld.fx(sw)) == It.Tys.types(Mp.Types(SimWorld.w(sw))) : List<&2, Sx.Wasm.Functype>}:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, et, _, _, _, _}: et
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, et, _, _, _, _, _}: et
 
 def SimWorld.efx_funcs(sw: SimWorld) ->
   {Ex.Wasm.Fixed.funcs(SimWorld.fx(sw)) == F.Fns.funcs(Sl.Slots.fns(SimWorld.ss(sw), SimWorld.n(sw))) : List<&2, Sx.Wasm.Func>}:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, ef, _, _, _}: ef
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, ef, _, _, _, _}: ef
 
 def SimWorld.efx_canon(sw: SimWorld) ->
   {Ex.Wasm.Fixed.canon(SimWorld.fx(sw)) == Ar.Count(2n+SimWorld.w(sw), 0n) : List<&2, U32>}:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, ec, _, _}: ec
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, ec, _, _, _}: ec
 
 def SimWorld.etab(sw: SimWorld) ->
   {SimWorld.tab(sw) == Tb.Table(List.length(&2, Sl.Slot, SimWorld.ss(sw))) : Ex.Wasm.Tab}:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, et}: et
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, et, _}: et
 
 def sim_env.slot_lookup.fin(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store, +idx: U32,
   +s: Sl.Slot, +hat: {Sl.At(SimWorld.ss(sw), U32.to_nat(idx)) == Some{s} : Maybe<&2, Sl.Slot>},
@@ -6346,7 +6391,7 @@ def sim_env.slot_lookup(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.S
   +senv: SimEnv<sw, e, xb, ws>) ->
   SlotLookup<sw, e, xb, idx>:
   match senv:
-    case SimEnv{_, _, _, _, _, _, (+hnf27, (_, (_, (+hbss_memsz, (_, (_, (_, (_, (_, (+hsat, (+hsinv, _))))))))))), _, _, _, _}:
+    case SimEnv{_, _, _, _, _, _, (+hnf27, (_, (_, (+hbss_memsz, (_, (_, (_, (_, (_, (+hsat, (+hsinv, _))))))))))), _, _, _, _, _}:
       sim_env.slot_lookup.go(sw, e, xb, ws, idx, hlt_nf, senv, hnf27, hbss_memsz, hsat, hsinv)
 
 # PrepArgs: bundles argument splitting for call (fast/slow), jump, and goto
@@ -6814,12 +6859,12 @@ def invoke.step_eq(+sw: SimWorld, +idx: U32, +s: Sl.Slot, +tail: Bool, +rest: Li
 def sim_env.hnf27(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store,
   senv: SimEnv<sw, e, xb, ws>) -> {N.fits(27n, List.length(&2, Sl.Slot, SimWorld.ss(sw))) == True{} : Bool}:
   match senv:
-    case SimEnv{_, _, _, _, _, _, (h, _), _, _, _, _}: h
+    case SimEnv{_, _, _, _, _, _, (h, _), _, _, _, _, _}: h
 
 def sim_env.hcalls(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store,
   senv: SimEnv<sw, e, xb, ws>) -> CallsImp(SimWorld.e0_calls(sw), Ca.Env.calls(e)):
   match senv:
-    case SimEnv{_, _, _, _, _, h, _, _, _, _, _}: h
+    case SimEnv{_, _, _, _, _, h, _, _, _, _, _, _}: h
 
 def u32.pos_of_not_zero.go(n: Nat, +x: U32, +en: {U32.to_nat(x) == n : Nat}, h: {U32.is_zero(x) == False{} : Bool}) ->
   {U32.is_lt(0, x) == True{} : Bool}:
@@ -8317,7 +8362,7 @@ def fn_entry.tag(+xb: XM.Bytes, +u: U32, +va: Word(64n), +t: U32, h: Iv.FnEntry(
 def sim_env.nf_mem(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store,
   senv: SimEnv<sw, e, xb, ws>) -> {St.Bytes.load64(xb, H.W64(256, 80)) == H.W64(0, SimWorld.nf(sw)) : Word(64n)}:
   match senv:
-    case SimEnv{_, _, _, _, _, _, _, hsr, _, _, _}:
+    case SimEnv{_, _, _, _, _, _, _, hsr, _, _, _, _}:
       (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (hgl, _))))))))))))))))) = hsr
       (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (hnf, _))))))))))) = hgl
       hnf
@@ -8326,7 +8371,7 @@ def sim_env.tab_at0(+sw: SimWorld, +e: Mc.Env, +xb: XM.Bytes, +ws: Ex.Wasm.Store
   senv: SimEnv<sw, e, xb, ws>) ->
   {Ex.Wasm.at(Ex.Wasm.Tab, Ex.Wasm.Store.tables(ws), 0) == Some{Tb.Table(List.length(&2, Sl.Slot, SimWorld.ss(sw)))} : Maybe<&2, Ex.Wasm.Tab>}:
   match senv:
-    case SimEnv{_, _, _, _, _, _, _, hsr, _, _, _}:
+    case SimEnv{_, _, _, _, _, _, _, hsr, _, _, _, _}:
       (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (etabs, _)))))))))))))) = hsr
       %Equal.sym(List<&2, Ex.Wasm.Tab>, Ex.Wasm.Store.tables(ws), [SimWorld.tab(sw)], etabs) :
         {Ex.Wasm.at(Ex.Wasm.Tab, _, 0) == Some{Tb.Table(List.length(&2, Sl.Slot, SimWorld.ss(sw)))} : Maybe<&2, Ex.Wasm.Tab>}
@@ -9994,7 +10039,7 @@ def sim.step.plain.res(+sw: SimWorld, +f_rem: Nat, +n_vm: Nat, +n_cs: Nat,
 def SimWorld.efx_pages(sw: SimWorld) ->
   {Ex.Wasm.Fixed.pages(SimWorld.fx(sw)) == SimWorld.pages(sw) : Word(64n)}:
   match sw:
-    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, ep, _}: ep
+    case SimWorld{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, ep, _, _}: ep
 
 def sim.step.plain(+sw: SimWorld, +f_rem: Nat, +n_vm: Nat, +n_cs: Nat,
   +e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>, +ws: Ex.Wasm.Store,
@@ -10038,9 +10083,9 @@ def sim.step.plain(+sw: SimWorld, +f_rem: Nat, +n_vm: Nat, +n_cs: Nat,
   +senv: SimEnv<sw, e, xb, ws>) ->
   SimStep<sw, f_rem, n_vm, n_cs, e, rs, xb, bits, ws, wf0, wc>:
   match senv:
-    case SimEnv{ebss, elo, ehi, em0, epages, hcalls, +hfw, hsr, hgl_t, hcs, hmem_top}:
+    case SimEnv{ebss, elo, ehi, em0, epages, hcalls, +hfw, hsr, hgl_t, hcs, hmem_top, eio}:
       (_, (_, (hb1, (_, (hcode, (_, (_, (hg0, (hg1, _))))))))) = hfw
-      +senv0: SimEnv<sw, e, xb, ws> = SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw, hsr, hgl_t, hcs, hmem_top}
+      +senv0: SimEnv<sw, e, xb, ws> = SimEnv{ebss, elo, ehi, em0, epages, hcalls, hfw, hsr, hgl_t, hcs, hmem_top, eio}
       +hbss_ge: {U32.is_ge(Mc.Env.bss(e), 1048576) == True{} : Bool} = Op.u32.le.to_ge(Mc.Env.bss(e), 1048576, hb1)
       +epages_fx: {Ex.Wasm.Fixed.pages(SimWorld.fx(sw)) == Ct.Env.pages(e) : Word(64n)} =
         Equal.trans(Word(64n), Ex.Wasm.Fixed.pages(SimWorld.fx(sw)), SimWorld.pages(sw), Ct.Env.pages(e),
