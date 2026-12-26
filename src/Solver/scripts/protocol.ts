@@ -37,7 +37,7 @@ export type Change =
 
 export type Claim = "proven" | "true";
 export type Tag = "ignore" | "obey" | "break";
-export type Implied = "nothing" | "found" | "none";
+type Implied = "nothing" | "found" | "none";
 type Asked = { readonly name: Name; readonly claim: Claim; readonly tag: Tag };
 // rest: the tag of each position that the question does not name
 export type Question = { readonly asked: readonly Asked[]; readonly rest: Tag };

@@ -6,7 +6,6 @@ import ../../../solver_contract/spec.bend as Contract
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../spec.bend as D
 import ../../Core/impl.bend as C
-import ../../Core/laws.bend as L
 import ../../Core/rest.bend as Y
 import ../../Core/solver_laws.bend as Sl
 import ../../Core/solver.bend as V
@@ -19,7 +18,6 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../protocol.bend as P
 import ../spec.bend as Lw
 import ../reply.bend as R
-import ../same.bend as Same
 import ./same.bend as Sp
 
 # The reader gives back the page that was written
@@ -880,141 +878,6 @@ def read_write(+i: D.Instance, r: P.Reply, near: Reply.Near(i, r)) -> {R.Reply.r
 # LAW: no bytes are no page
 def read_none(i: D.Instance) -> {R.Reply.read(i, R.Reply.write(i, None{})) == None{} : Maybe<&2, P.Reply>}:
   {==}
-
-# The fixed places
-# ----------------
-
-# the first byte of a row
-def Lead(fits: Bool, v: Contract.Verdict) -> Word(8n):
-  match fits:
-    case True{}:
-      R.Byte(R.Verdict.byte(v))
-    case False{}:
-      R.Byte(76)
-
-def Row.at(r: Sl.Row) -> Nat:
-  match r:
-    case Sl.Row{at, _, _, _}:
-      at
-
-def Row.lead(r: Sl.Row) -> Word(8n):
-  match r:
-    case Sl.Row{+at, v, _, _}:
-      Lead(R.At.fits(at), v)
-
-def is_one(m: Maybe<&2, Word(8n)>) -> Bool:
-  U32.is_eq(Sd.Byte.to_u32(Maybe.default(&2, Word(8n), m, R.Byte(0))), 49)
-
-def lead_one(fits: Bool, v: Contract.Verdict, e: {Some{Lead(fits, v)} == Some{R.Byte(49)} : Maybe<&2, Word(8n)>}) -> Sigma<{v == Contract.Verdict.Found{} : Contract.Verdict}, _ => {fits == True{} : Bool}>:
-  match fits v:
-    case True{} Contract.Verdict.Found{}:
-      Tuple{{==}, {==}}
-    case True{} Contract.Verdict.None{}:
-      K.ff(Sigma<{Contract.Verdict.None{} == Contract.Verdict.Found{} : Contract.Verdict}, _ => {True{} == True{} : Bool}>, Equal.cong(Maybe<&2, Word(8n)>, Bool, m => is_one(m), Some{R.Byte(48)}, Some{R.Byte(49)}, e))
-    case True{} Contract.Verdict.Unknown{}:
-      K.ff(Sigma<{Contract.Verdict.Unknown{} == Contract.Verdict.Found{} : Contract.Verdict}, _ => {True{} == True{} : Bool}>, Equal.cong(Maybe<&2, Word(8n)>, Bool, m => is_one(m), Some{R.Byte(63)}, Some{R.Byte(49)}, e))
-    case False{} +v:
-      K.ff(Sigma<{v == Contract.Verdict.Found{} : Contract.Verdict}, _ => {False{} == True{} : Bool}>, Equal.cong(Maybe<&2, Word(8n)>, Bool, m => is_one(m), Some{R.Byte(76)}, Some{R.Byte(49)}, e))
-
-def line_lead(b: Bool, +at: Nat, v: Contract.Verdict, +kind: U32, +rest: P.Bytes()) -> {L.Bytes.at(R.Row.line(b, at, v, kind, rest), 0n) == Some{Lead(b, v)} : Maybe<&2, Word(8n)>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def line_past(b: Bool, +at: Nat, v: Contract.Verdict, +kind: U32, +rest: P.Bytes(), +n: Nat) -> {L.Bytes.at(R.Row.line(b, at, v, kind, rest), 6n+n) == L.Bytes.at(rest, n) : Maybe<&2, Word(8n)>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def line_drop(b: Bool, +at: Nat, v: Contract.Verdict, +kind: U32, +rest: P.Bytes(), +n: Nat) -> {V.Bytes.drop(8n+n, R.Row.line(b, at, v, kind, rest)) == V.Bytes.drop(2n+n, rest) : P.Bytes()}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-# the first byte of the row j
-def lead_at(rows: List<&2, Sl.Row>, j: Nat, +r: Sl.Row, +rest: P.Bytes(), e: {List.get(&2, Sl.Row, rows, j) == Some{r} : Maybe<&2, Sl.Row>}) ->
-  {L.Bytes.at(R.Rows.table(rows, rest), Nat.mul(j, 6n)) == Some{Row.lead(r)} : Maybe<&2, Word(8n)>}:
-  match rows j:
-    case Nil{} +j:
-      K.none.some(Sl.Row, {L.Bytes.at(rest, Nat.mul(j, 6n)) == Some{Row.lead(r)} : Maybe<&2, Word(8n)>}, r, e)
-    case Con{Sl.Row{+at, +v, +ws, +hs}, +more} 0n:
-      %K.some.inj(Sl.Row, Sl.Row{at, v, ws, hs}, r, e) : {L.Bytes.at(R.Rows.table(Con{Sl.Row{at, v, ws, hs}, more}, rest), 0n) == Some{Row.lead(_)} : Maybe<&2, Word(8n)>}
-      line_lead(R.At.fits(at), at, v, R.Row.kind(ws, hs), R.Rows.table(more, rest))
-    case Con{Sl.Row{+at, +v, +ws, +hs}, +more} 1n+p:
-      +p = p
-      Equal.trans(Maybe<&2, Word(8n)>, L.Bytes.at(R.Rows.table(Con{Sl.Row{at, v, ws, hs}, more}, rest), 6n+Nat.mul(p, 6n)), L.Bytes.at(R.Rows.table(more, rest), Nat.mul(p, 6n)), Some{Row.lead(r)},
-        line_past(R.At.fits(at), at, v, R.Row.kind(ws, hs), R.Rows.table(more, rest), Nat.mul(p, 6n)), lead_at(more, p, r, rest, e))
-
-def Four(bs: P.Bytes()) -> U32:
-  R.Num.x(C.Num.next(bs))
-
-def line_four(b: Bool, +at: Nat, v: Contract.Verdict, +kind: U32, +rest: P.Bytes(), h: {b == True{} : Bool}) -> {Four(V.Bytes.drop(2n, R.Row.line(b, at, v, kind, rest))) == U32.from_nat(at) : U32}:
-  match b:
-    case True{}:
-      Equal.cong(C.Num, U32, r => R.Num.x(r), C.Num.next(C.Bytes.four(U32.from_nat(at), rest)), C.Num{U32.from_nat(at), rest}, Fo.next_four(U32.from_nat(at), rest))
-    case False{}:
-      K.ff({Four(V.Bytes.drop(2n, R.Row.line(False{}, at, v, kind, rest))) == U32.from_nat(at) : U32}, h)
-
-# the position of the row j
-def four_at(rows: List<&2, Sl.Row>, j: Nat, +r: Sl.Row, +rest: P.Bytes(), fits: {R.At.fits(Row.at(r)) == True{} : Bool}, +e: {List.get(&2, Sl.Row, rows, j) == Some{r} : Maybe<&2, Sl.Row>}) ->
-  {Four(V.Bytes.drop(2n+Nat.mul(j, 6n), R.Rows.table(rows, rest))) == U32.from_nat(Row.at(r)) : U32}:
-  match rows j:
-    case Nil{} +j:
-      K.none.some(Sl.Row, {Four(V.Bytes.drop(2n+Nat.mul(j, 6n), rest)) == U32.from_nat(Row.at(r)) : U32}, r, e)
-    case Con{Sl.Row{+at, +v, +ws, +hs}, +more} 0n:
-      %K.some.inj(Sl.Row, Sl.Row{at, v, ws, hs}, r, e) : {Four(V.Bytes.drop(2n, R.Rows.table(Con{Sl.Row{at, v, ws, hs}, more}, rest))) == U32.from_nat(Row.at(_)) : U32}
-      line_four(R.At.fits(at), at, v, R.Row.kind(ws, hs), R.Rows.table(more, rest),
-        (%Equal.sym(Sl.Row, Sl.Row{at, v, ws, hs}, r, K.some.inj(Sl.Row, Sl.Row{at, v, ws, hs}, r, e)) : {R.At.fits(Row.at(_)) == True{} : Bool}; fits))
-    case Con{Sl.Row{+at, +v, +ws, +hs}, +more} 1n+p:
-      +p = p
-      Equal.trans(U32, Four(V.Bytes.drop(8n+Nat.mul(p, 6n), R.Rows.table(Con{Sl.Row{at, v, ws, hs}, more}, rest))), Four(V.Bytes.drop(2n+Nat.mul(p, 6n), R.Rows.table(more, rest))), U32.from_nat(Row.at(r)),
-        Equal.cong(P.Bytes(), U32, bs => Four(bs), V.Bytes.drop(8n+Nat.mul(p, 6n), R.Rows.table(Con{Sl.Row{at, v, ws, hs}, more}, rest)), V.Bytes.drop(2n+Nat.mul(p, 6n), R.Rows.table(more, rest)), line_drop(R.At.fits(at), at, v, R.Row.kind(ws, hs), R.Rows.table(more, rest), Nat.mul(p, 6n))),
-        four_at(more, p, r, rest, fits, e))
-
-def fits_of(+at: Nat, h: {U32.to_nat(U32.from_nat(at)) == at : Nat}) -> {R.At.fits(at) == True{} : Bool}:
-  %Equal.sym(Nat, U32.to_nat(U32.from_nat(at)), at, h) : {Nat.is_eq(_, at) == True{} : Bool}
-  K.eq.refl(at)
-
-def found_fits(-v: Contract.Verdict, +at: Nat, h: Sigma<{v == Contract.Verdict.Found{} : Contract.Verdict}, _ => {R.At.fits(at) == True{} : Bool}>) -> Sigma<{v == Contract.Verdict.Found{} : Contract.Verdict}, _ => {U32.to_nat(U32.from_nat(at)) == at : Nat}>:
-  match h:
-    case Tuple{a, b}:
-      Tuple{a, K.eq.nat(U32.to_nat(U32.from_nat(at)), at, b)}
-
-def lead_found(+v: Contract.Verdict, +at: Nat, h: Sigma<{v == Contract.Verdict.Found{} : Contract.Verdict}, _ => {U32.to_nat(U32.from_nat(at)) == at : Nat}>) -> {Some{Lead(R.At.fits(at), v)} == Some{R.Byte(49)} : Maybe<&2, Word(8n)>}:
-  match h:
-    case Tuple{a, b}:
-      %Equal.sym(Contract.Verdict, v, Contract.Verdict.Found{}, a) : {Some{Lead(R.At.fits(at), _)} == Some{R.Byte(49)} : Maybe<&2, Word(8n)>}
-      %Equal.sym(Bool, R.At.fits(at), True{}, fits_of(at, b)) : {Some{Lead(_, Contract.Verdict.Found{})} == Some{R.Byte(49)} : Maybe<&2, Word(8n)>}
-      {==}
-
-# the table of the reply, up to its end
-def After(+i: D.Instance, rows: List<&2, Sl.Row>) -> P.Bytes():
-  Con{R.Byte(0), Con{R.Byte(0), C.Bytes.four(0, W.Write.book(R.Rows.defs(Was(i), Base(i), rows, Nil{})))}}
-
-# LAW: the byte 5 + 6j is 49 exactly when the row j is a found whose position is below 2^32
-def found_place(+i: D.Instance, +rows: List<&2, Sl.Row>, +left: U32, +done: Bool, +j: Nat, +at: Nat, +v: Contract.Verdict, +ws: List<&2, List<&2, Bk.Term>>, +hs: List<&2, Sl.Hint>,
-  +e: {List.get(&2, Sl.Row, rows, j) == Some{Sl.Row{at, v, ws, hs}} : Maybe<&2, Sl.Row>}) ->
-  Sl.Same({L.Bytes.at(R.Reply.write(i, Some{P.Reply{rows, left, done}}), 5n+Nat.mul(j, 6n)) == Some{R.Byte(49)} : Maybe<&2, Word(8n)>},
-    Sigma<{v == Contract.Verdict.Found{} : Contract.Verdict}, _ => {U32.to_nat(U32.from_nat(at)) == at : Nat}>):
-  +r = {Sl.Row{at, v, ws, hs} : Sl.Row}
-  +b = L.Bytes.at(R.Rows.table(rows, After(i, rows)), Nat.mul(j, 6n))
-  +h = lead_at(rows, j, r, After(i, rows), e)
-  Tuple{
-    x => found_fits(v, at, lead_one(R.At.fits(at), v, Equal.trans(Maybe<&2, Word(8n)>, Some{Lead(R.At.fits(at), v)}, b, Some{R.Byte(49)}, Equal.sym(Maybe<&2, Word(8n)>, b, Some{Lead(R.At.fits(at), v)}, h), x))),
-    y => Equal.trans(Maybe<&2, Word(8n)>, b, Some{Lead(R.At.fits(at), v)}, Some{R.Byte(49)}, h, lead_found(v, at, y))}
-
-# LAW: then the four bytes from 7 + 6j on are the position
-def at_place(+i: D.Instance, +rows: List<&2, Sl.Row>, +left: U32, +done: Bool, +j: Nat, +at: Nat, +v: Contract.Verdict, +ws: List<&2, List<&2, Bk.Term>>, +hs: List<&2, Sl.Hint>,
-  e: {List.get(&2, Sl.Row, rows, j) == Some{Sl.Row{at, v, ws, hs}} : Maybe<&2, Sl.Row>}, +fits: {U32.to_nat(U32.from_nat(at)) == at : Nat}) ->
-  {U32.to_nat(R.Num.x(C.Num.next(V.Bytes.drop(7n+Nat.mul(j, 6n), R.Reply.write(i, Some{P.Reply{rows, left, done}}))))) == at : Nat}:
-  Equal.trans(Nat, U32.to_nat(Four(V.Bytes.drop(2n+Nat.mul(j, 6n), R.Rows.table(rows, After(i, rows))))), U32.to_nat(U32.from_nat(at)), at,
-    Equal.cong(U32, Nat, x => U32.to_nat(x), Four(V.Bytes.drop(2n+Nat.mul(j, 6n), R.Rows.table(rows, After(i, rows)))), U32.from_nat(at), four_at(rows, j, Sl.Row{at, v, ws, hs}, After(i, rows), fits_of(at, fits), e)), fits)
 
 # The premise holds for the pages of the solver
 # --------------------------------------------

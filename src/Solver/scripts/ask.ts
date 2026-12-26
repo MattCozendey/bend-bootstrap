@@ -10,7 +10,7 @@ import { getAsk, getBegin, getMore, getOpen, getPage, getRefusal, type Instance,
 // sends a command, and gives the reply
 export type Turn = (command: Uint8Array) => Uint8Array;
 // fuel: that of a page. passes: how often the questions are gone through at most
-export type Effort = { readonly fuel: number; readonly passes: number };
+type Effort = { readonly fuel: number; readonly passes: number };
 
 // constants
 

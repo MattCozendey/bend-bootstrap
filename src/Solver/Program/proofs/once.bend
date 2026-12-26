@@ -12,7 +12,6 @@ import ../../../solver_contract/spec.bend as Contract
 import ../../spec.bend as D
 import ../../Core/rest.bend as Y
 import ../../Core/solver.bend as V
-import ../../Core/search.bend as Se
 import ../../Core/proposal.bend as Pr
 import ../../Core/solver_laws.bend as Sl
 import ../../Core/solver_spec.bend as Sp
@@ -254,13 +253,6 @@ def valid_one(+i: D.Instance, +q: D.Question, +w: List<&2, Bk.Term>, +v: F.Valid
 
 def World() -> Data:
   List<&2, Bk.Term>
-
-def Say.told(y: V.Say) -> Maybe<&2, World()>:
-  match y:
-    case V.Say.found{told}:
-      told
-    case V.Say.unknown{_}:
-      None{}
 
 def World.or(m: Maybe<&2, World()>) -> World():
   match m:

@@ -74,7 +74,7 @@ const getText = (term: Term, vars: readonly string[], prefix: string): string =>
 export const getTermText = (term: Term, prefix = "x"): string =>
   JSON.stringify(term).includes(`["Ref","${prefix}`) ? getTermText(term, `${prefix}x`) : getText(term, [], prefix);
 
-export const getDefText = ({ name, type, body, isOpaque }: Def): string => `${isOpaque ? "opaque " : ""}${name} : ${getTermText(type)} =\n  ${getTermText(body)}`;
+const getDefText = ({ name, type, body, isOpaque }: Def): string => `${isOpaque ? "opaque " : ""}${name} : ${getTermText(type)} =\n  ${getTermText(body)}`;
 
 const getGoalText = ({ name, type }: Def): string => `${name} : ${getTermText(type)}`;
 
