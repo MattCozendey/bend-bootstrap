@@ -186,6 +186,24 @@ def Most(k: Nat, +fs: List<&2, Nt.Fun>, +n: Nu.Nums) -> Nat:
 # Finding a function
 # ------------------
 
+# only the tables of the store matter
+def here.same(d: Nt.Fun, -fx: Ex.Wasm.Fixed, -o: Ms.Out, -q: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, e: {Ms.Out.tables(q) == Ms.Out.tables(o) : List<&2, Ex.Wasm.Tab>}, h: Here(d, fx, o, n, fs, ds)) -> Here(d, fx, q, n, fs, ds):
+  match d:
+    case Nt.Fun{+f, +k, +c}:
+      (h1, h2) = h
+      (h3, h4) = h2
+      (h5, h6) = h3
+      +i = U32.from_nat(Sl.Num(n, f))
+      (h1, (((%Equal.sym(List<&2, Ex.Wasm.Tab>, Ms.Out.tables(q), Ms.Out.tables(o), e) : {Ex.Wasm.table.entry(Ex.Wasm.at(Ex.Wasm.Tab, _, 0), Ex.Wasm.addr(S.I(i))) == Some{Sx.Wasm.Value.func{i}} : Maybe<&2, Sx.Wasm.Value>}; h5 : Entry(q, i)), h6), h4))
+
+def world.same(gs: List<&2, Nt.Fun>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +q: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +e: {Ms.Out.tables(q) == Ms.Out.tables(o) : List<&2, Ex.Wasm.Tab>}, h: World(gs, fx, o, n, fs, ds)) -> World(gs, fx, q, n, fs, ds):
+  match gs:
+    case Nil{}:
+      Unit{}
+    case Con{+d, +rest}:
+      (a, b) = h
+      (here.same(d, fx, o, q, n, fs, ds, e, a), world.same(rest, fx, o, q, n, fs, ds, e, b))
+
 def Fun.name(d: Nt.Fun) -> Nt.Fn:
   Sl.Fun.name(d)
 

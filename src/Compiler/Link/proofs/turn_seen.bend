@@ -19,6 +19,9 @@ import ../../shared/wasm/limits.bend as Lm
 import ../../shared/wasm/eight.bend as Ei
 import ../../shared/wasm/code.bend as C
 import ../../shared/wasm/run.bend as R
+import ../../shared/wasm/model.bend as Ml
+import ../../shared/wasm/blind_ok.bend as Bo
+import ../../shared/wasm/canon.bend as Cn
 import ../../shared/wasm/step.bend as S
 import ../../shared/wasm/memstep.bend as Ms
 import ../../shared/wasm/calls.bend as Ca
@@ -44,11 +47,15 @@ def Early(+g: Nat, +b: Nat, -v: Wm.Wasm.Invoked) -> Data:
 def Refused(+cs: Do.Asks(), -v: Wm.Wasm.Invoked) -> Data:
   K.P2({Do.Holds(cs) == False{} : Bool}, Sigma<&2, &2, Wm.Wasm.Instance, i => {v == Wm.Wasm.Invoked.out_of_stack{i} : Wm.Wasm.Invoked}>)
 
+# the instance after a call has the tables of the one before
+def Same(-o: Ms.Out, -q: Ms.Out) -> Data:
+  {Ms.Out.tables(q) == Ms.Out.tables(o) : List<&2, Ex.Wasm.Tab>}
+
 # the low half of the word w, and the instance in the state s
 def Value(+w: Nt.Wd, +s: Nt.State, +g: Nat, +b: Nat, -fx: Ex.Wasm.Fixed, -o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), -v: Wm.Wasm.Invoked) -> Data:
-  Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => Sigma<&2, &2, Pc.Values(), gl => Sigma<&2, &2, Ms.Two, mem => Sigma<&2, &2, Do.Asks(), ds => Sigma<&2, &2, Nat, used =>
-    K.P2({v == Wm.Wasm.Invoked.values{[S.I(lo)], Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), ds}, used} : Wm.Wasm.Invoked},
-      K.P2(Re.Is(n, w, hi, lo), K.P2(Do.Glob(fx, n, gl, mem, s), K.P2(Do.Keeps(cs, ds), K.P2({Nat.is_le(used, g) == True{} : Bool}, {Nat.is_le(used, b) == True{} : Bool})))))>>>>>>
+  Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => Sigma<&2, &2, Pc.Values(), gl => Sigma<&2, &2, Ms.Two, mem => Sigma<&2, &2, Do.Asks(), ds => Sigma<&2, &2, Nat, used => Sigma<&2, &2, Ms.Out, q =>
+    K.P2({v == Wm.Wasm.Invoked.values{[S.I(lo)], Wm.Wasm.Instance{fx, Do.Store(q, gl, mem, s), ds}, used} : Wm.Wasm.Invoked},
+      K.P2(Re.Is(n, w, hi, lo), K.P2(Do.Glob(fx, n, gl, mem, s), K.P2(Do.Keeps(cs, ds), K.P2(Same(o, q), K.P2({Nat.is_le(used, g) == True{} : Bool}, {Nat.is_le(used, b) == True{} : Bool}))))))>>>>>>>
 
 def Seen(r: Nt.Res, +k: Nat, +g: Nat, +b: Nat, -fx: Ex.Wasm.Fixed, -o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), -v: Wm.Wasm.Invoked) -> Data:
   match r:
@@ -87,36 +94,42 @@ def le.not(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> {Nat.is_lt
 # a run that ends within a steps, with the fuel g
 def Ended(-e: R.End, -s: Ex.Wasm.Store, -ds: Do.Asks(), +g: Nat, +a: Nat, -v: Wm.Wasm.Call) -> Data:
   Either<&2, &2, K.P2({v == Wm.Wasm.Call.not_done{} : Wm.Wasm.Call}, {Nat.is_lt(g, a) == True{} : Bool}),
-    Sigma<&2, &2, Nat, u => K.P2({v == R.End.call(e, s, ds, u) : Wm.Wasm.Call}, K.P2({Nat.is_le(u, g) == True{} : Bool}, {Nat.is_le(u, a) == True{} : Bool}))>>
+    Sigma<&2, &2, Cn.Bits(), b => Sigma<&2, &2, Nat, u => K.P2({v == Ml.End.call(e, Bo.With(s, b), ds, u) : Wm.Wasm.Call}, K.P2({Nat.is_le(u, g) == True{} : Bool}, {Nat.is_le(u, a) == True{} : Bool}))>>>
 
-def ended.if(b: Bool, +j: Nat, +g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +ds: Do.Asks(), +a: Nat, +eb: {Nat.is_le(1n+j, g) == b : Bool}, +hl: R.Long(j, fx, c), +ha: {Nat.is_le(1n+j, a) == True{} : Bool}, +h: {R.Cfg.steps(1n+j, fx, c) == R.Cfg.off{e, s, ds} : R.Cfg}) ->
-  Ended(e, s, ds, g, a, R.resume(g, 0n, fx, c)):
+def ended.at(+j: Nat, +g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +ds: Do.Asks(), +a: Nat, +eb: {Nat.is_le(1n+j, g) == True{} : Bool}, +hl: Ml.Long(j, fx, c), +ha: {Nat.is_le(1n+j, a) == True{} : Bool}, h: Bo.Off(Ml.Real.steps(1n+j, fx, c), e, s, ds)) ->
+  Ended(e, s, ds, g, a, Ml.resume(g, 0n, fx, c)):
+  (+b, h1) = h
+  Inr{(b, (1n+j, ((%K.le.sub(1n+j, g, eb) : {Ml.resume(_, 0n, fx, c) == Ml.End.call(e, Bo.With(s, b), ds, 1n+j) : Wm.Wasm.Call};
+    %K.add.zero(j) : {Ml.resume(Nat.add(1n+j, Nat.sub(g, 1n+j)), 0n, fx, c) == Ml.End.call(e, Bo.With(s, b), ds, 1n+_) : Wm.Wasm.Call};
+    Ml.done(j, fx, c, e, Bo.With(s, b), ds, hl, h1, Nat.sub(g, 1n+j), 0n)
+    : {Ml.resume(g, 0n, fx, c) == Ml.End.call(e, Bo.With(s, b), ds, 1n+j) : Wm.Wasm.Call}), (eb, ha))))}
+
+def ended.if(b: Bool, +j: Nat, +g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +ds: Do.Asks(), +a: Nat, +eb: {Nat.is_le(1n+j, g) == b : Bool}, +ho: {Bo.End.ours(e) == True{} : Bool}, +hl: R.Long(j, fx, c), +ha: {Nat.is_le(1n+j, a) == True{} : Bool}, +h: {R.Cfg.steps(1n+j, fx, c) == R.Cfg.off{e, s, ds} : R.Cfg}) ->
+  Ended(e, s, ds, g, a, Ml.resume(g, 0n, fx, c)):
   match b:
     case True{}:
-      Inr{(1n+j, ((%K.le.sub(1n+j, g, eb) : {R.resume(_, 0n, fx, c) == R.End.call(e, s, ds, 1n+j) : Wm.Wasm.Call};
-        %K.add.zero(j) : {R.resume(Nat.add(1n+j, Nat.sub(g, 1n+j)), 0n, fx, c) == R.End.call(e, s, ds, 1n+_) : Wm.Wasm.Call};
-        R.done(j, fx, c, e, s, ds, hl, h, Nat.sub(g, 1n+j), 0n)
-        : {R.resume(g, 0n, fx, c) == R.End.call(e, s, ds, 1n+j) : Wm.Wasm.Call}), (eb, ha)))}
+      ended.at(j, g, fx, c, e, s, ds, a, eb, Bo.long(j, fx, c, hl), ha, Bo.ends(1n+j, fx, c, e, s, ds, ho, h))
     case False{}:
       +l = {le.not(1n+j, g, eb) : {Nat.is_lt(g, 1n+j) == True{} : Bool}}
       +lj = {K.lt.le(g, 1n+j, l) : {Nat.is_le(g, j) == True{} : Bool}}
-      Inl{(R.not_done(g, fx, c, R.shorter(g, Nat.sub(j, g), fx, c, (%Equal.sym(Nat, Nat.add(g, Nat.sub(j, g)), j, K.le.sub(g, j, lj)) : R.Long(_, fx, c); hl : R.Long(Nat.add(g, Nat.sub(j, g)), fx, c))), 0n), K.lt.le.lt(g, 1n+j, a, l, ha))}
+      Inl{(Ml.not_done(g, fx, c, Ml.shorter(g, Nat.sub(j, g), fx, c, (%Equal.sym(Nat, Nat.add(g, Nat.sub(j, g)), j, K.le.sub(g, j, lj)) : Ml.Long(_, fx, c); Bo.long(j, fx, c, hl) : Ml.Long(Nat.add(g, Nat.sub(j, g)), fx, c))), 0n), K.lt.le.lt(g, 1n+j, a, l, ha))}
 
-def ended.of(+g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +ds: Do.Asks(), +a: Nat, x: R.Ends(fx, c, e, s, ds, a)) -> Ended(e, s, ds, g, a, R.resume(g, 0n, fx, c)):
+def ended.of(+g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +ds: Do.Asks(), +a: Nat, ho: {Bo.End.ours(e) == True{} : Bool}, x: R.Ends(fx, c, e, s, ds, a)) -> Ended(e, s, ds, g, a, Ml.resume(g, 0n, fx, c)):
   (+j, q) = x
   (q1, h) = q
   (hl, ha) = q1
-  ended.if(Nat.is_le(1n+j, g), j, g, fx, c, e, s, ds, a, {==}, hl, ha, h)
+  ended.if(Nat.is_le(1n+j, g), j, g, fx, c, e, s, ds, a, {==}, ho, hl, ha, h)
 
-def ended(+g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +ds: Do.Asks(), +a: Nat, +hc: {R.Cfg.is_on(c) == True{} : Bool}, p: R.Goes(fx, c, R.Cfg.off{e, s, ds}, a, 0n)) -> Ended(e, s, ds, g, a, R.resume(g, 0n, fx, c)):
-  ended.of(g, fx, c, e, s, ds, a, R.ends(fx, c, e, s, ds, a, 0n, hc, p))
+# the run ends in our code (ho)
+def ended(+g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +ds: Do.Asks(), +a: Nat, ho: {Bo.End.ours(e) == True{} : Bool}, +hc: {R.Cfg.is_on(c) == True{} : Bool}, p: R.Goes(fx, c, R.Cfg.off{e, s, ds}, a, 0n)) -> Ended(e, s, ds, g, a, Ml.resume(g, 0n, fx, c)):
+  ended.of(g, fx, c, e, s, ds, a, ho, R.ends(fx, c, e, s, ds, a, 0n, hc, p))
 
 # What the run gives
 # ------------------
 
 # the host's view of a run from c with the fuel g
 def Got(g: Nat, +fx: Ex.Wasm.Fixed, c: R.Cfg) -> Wm.Wasm.Invoked:
-  Wm.Wasm.invoked(R.resume(g, 0n, fx, c), fx)
+  Wm.Wasm.invoked(Ml.resume(g, 0n, fx, c), fx)
 
 def got.early(-fx: Ex.Wasm.Fixed, +g: Nat, +b: Nat, -v: Wm.Wasm.Call, h: K.P2({v == Wm.Wasm.Call.not_done{} : Wm.Wasm.Call}, {Nat.is_lt(g, b) == True{} : Bool})) -> Early(g, b, Wm.Wasm.invoked(v, fx)):
   (e, l) = h
@@ -127,15 +140,16 @@ def refuse.of(+g: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, +s: Ex.Wasm.Store, +ds: Do.A
     case Inl{x}:
       Inl{got.early(fx, g, b, v, x)}
     case Inr{x}:
-      (+u, x1) = x
+      (+bs, x0) = x
+      (+u, x1) = x0
       (e, _) = x1
-      Inr{(hc, (Wm.Wasm.Instance{fx, s, ds}, Equal.cong(Wm.Wasm.Call, Wm.Wasm.Invoked, y => Wm.Wasm.invoked(y, fx), v, Wm.Wasm.Call.out_of_stack{s, ds}, e)))}
+      Inr{(hc, (Wm.Wasm.Instance{fx, Bo.With(s, bs), ds}, Equal.cong(Wm.Wasm.Call, Wm.Wasm.Invoked, y => Wm.Wasm.invoked(y, fx), v, Wm.Wasm.Call.out_of_stack{Bo.With(s, bs), ds}, e)))}
 
 def refuse(+g: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +cs: Do.Asks(), +hc: {R.Cfg.is_on(c) == True{} : Bool}, h: Do.Refuse(fx, c, b, cs)) -> Either<&2, &2, Early(g, b, Got(g, fx, c)), Refused(cs, Got(g, fx, c))>:
   (h1, h2) = h
   (+s, h3) = h2
   (+ds, h4) = h3
-  refuse.of(g, b, fx, s, ds, cs, R.resume(g, 0n, fx, c), h1, ended(g, fx, c, R.End.refused{}, s, ds, b, hc, h4))
+  refuse.of(g, b, fx, s, ds, cs, Ml.resume(g, 0n, fx, c), h1, ended(g, fx, c, R.End.refused{}, s, ds, b, {==}, hc, h4))
 
 def trap.of(+g: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, +s: Ex.Wasm.Store, +ds: Do.Asks(), +cs: Do.Asks(), -v: Wm.Wasm.Call, h: Ended(R.End.trap{}, s, ds, g, b, v)) ->
   Either<&2, &2, Early(g, b, Wm.Wasm.invoked(v, fx)), Either<&2, &2, Refused(cs, Wm.Wasm.invoked(v, fx)), Sigma<&2, &2, Wm.Wasm.Instance, i => {Wm.Wasm.invoked(v, fx) == Wm.Wasm.Invoked.trap{i} : Wm.Wasm.Invoked}>>>:
@@ -143,15 +157,21 @@ def trap.of(+g: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, +s: Ex.Wasm.Store, +ds: Do.Ask
     case Inl{x}:
       Inl{got.early(fx, g, b, v, x)}
     case Inr{x}:
-      (+u, x1) = x
+      (+bs, x0) = x
+      (+u, x1) = x0
       (e, _) = x1
-      Inr{Inr{(Wm.Wasm.Instance{fx, s, ds}, Equal.cong(Wm.Wasm.Call, Wm.Wasm.Invoked, y => Wm.Wasm.invoked(y, fx), v, Wm.Wasm.Call.trap{s, ds}, e))}}
+      Inr{Inr{(Wm.Wasm.Instance{fx, Bo.With(s, bs), ds}, Equal.cong(Wm.Wasm.Call, Wm.Wasm.Invoked, y => Wm.Wasm.invoked(y, fx), v, Wm.Wasm.Call.trap{Bo.With(s, bs), ds}, e))}}
 
 def trap(+g: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +cs: Do.Asks(), +hc: {R.Cfg.is_on(c) == True{} : Bool}, h: Do.Trap(fx, c, b)) ->
   Either<&2, &2, Early(g, b, Got(g, fx, c)), Either<&2, &2, Refused(cs, Got(g, fx, c)), Sigma<&2, &2, Wm.Wasm.Instance, i => {Got(g, fx, c) == Wm.Wasm.Invoked.trap{i} : Wm.Wasm.Invoked}>>>:
   (+s, h1) = h
   (+ds, h2) = h1
-  trap.of(g, b, fx, s, ds, cs, R.resume(g, 0n, fx, c), ended(g, fx, c, R.End.trap{}, s, ds, b, hc, h2))
+  trap.of(g, b, fx, s, ds, cs, Ml.resume(g, 0n, fx, c), ended(g, fx, c, R.End.trap{}, s, ds, b, {==}, hc, h2))
+
+def store.with(s: Nt.State, +o: Ms.Out, -gl: Pc.Values(), -mem: Ms.Two, -b: Cn.Bits()) -> {Bo.With(Do.Store(o, gl, mem, s), b) == Do.Store(Ms.Out.with(o, b), gl, mem, s) : Ex.Wasm.Store}:
+  match s:
+    case Nt.State{_, _, pages, _, oks}:
+      Ms.st.with_bits(o, gl, pages, mem, oks, b)
 
 def value.of(+w: Nt.Wd, +s: Nt.State, +g: Nat, +b: Nat, -fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), +hi: U32, +lo: U32, +gl: Pc.Values(), +mem: Ms.Two, +ds: Do.Asks(), -v: Wm.Wasm.Call, ri: Re.Is(n, w, hi, lo), hg: Do.Glob(fx, n, gl, mem, s), hk: Do.Keeps(cs, ds),
   h: Ended(R.End.done{[S.I(lo)]}, Do.Store(o, gl, mem, s), ds, g, b, v)) -> Either<&2, &2, Early(g, b, Wm.Wasm.invoked(v, fx)), Either<&2, &2, Refused(cs, Wm.Wasm.invoked(v, fx)), Value(w, s, g, b, fx, o, n, cs, Wm.Wasm.invoked(v, fx))>>:
@@ -159,10 +179,13 @@ def value.of(+w: Nt.Wd, +s: Nt.State, +g: Nat, +b: Nat, -fx: Ex.Wasm.Fixed, +o: 
     case Inl{x}:
       Inl{got.early(fx, g, b, v, x)}
     case Inr{x}:
-      (+u, x1) = x
+      (+bs, x0) = x
+      (+u, x1) = x0
       (e, x2) = x1
       (l1, l2) = x2
-      Inr{Inr{(hi, (lo, (gl, (mem, (ds, (u, (Equal.cong(Wm.Wasm.Call, Wm.Wasm.Invoked, y => Wm.Wasm.invoked(y, fx), v, Wm.Wasm.Call.done{[S.I(lo)], Do.Store(o, gl, mem, s), ds, u}, e), (ri, (hg, (hk, (l1, l2)))))))))))}}
+      +q = Ms.Out.with(o, bs)
+      Inr{Inr{(hi, (lo, (gl, (mem, (ds, (u, (q, (Equal.cong(Wm.Wasm.Call, Wm.Wasm.Invoked, y => Wm.Wasm.invoked(y, fx), v, Wm.Wasm.Call.done{[S.I(lo)], Do.Store(q, gl, mem, s), ds, u},
+        (%store.with(s, o, gl, mem, bs) : {v == Wm.Wasm.Call.done{[S.I(lo)], _, ds, u} : Wm.Wasm.Call}; e : {v == Wm.Wasm.Call.done{[S.I(lo)], Do.Store(q, gl, mem, s), ds, u} : Wm.Wasm.Call})), (ri, (hg, (hk, (Ms.tables.with(o, bs), (l1, l2)))))))))))))}}
 
 def value(+w: Nt.Wd, +s: Nt.State, +g: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), +hc: {R.Cfg.is_on(c) == True{} : Bool}, h: Tc.Gives(fx, c, b, o, n, cs, w, s)) ->
   Either<&2, &2, Early(g, b, Got(g, fx, c)), Either<&2, &2, Refused(cs, Got(g, fx, c)), Value(w, s, g, b, fx, o, n, cs, Got(g, fx, c))>>:
@@ -174,15 +197,15 @@ def value(+w: Nt.Wd, +s: Nt.State, +g: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, +c: R.C
   (ri, h6) = h5
   (hg, h7) = h6
   (hk, h8) = h7
-  value.of(w, s, g, b, fx, o, n, cs, hi, lo, gl, mem, ds, R.resume(g, 0n, fx, c), ri, hg, hk, ended(g, fx, c, R.End.done{[S.I(lo)]}, Do.Store(o, gl, mem, s), ds, b, hc, h8))
+  value.of(w, s, g, b, fx, o, n, cs, hi, lo, gl, mem, ds, Ml.resume(g, 0n, fx, c), ri, hg, hk, ended(g, fx, c, R.End.done{[S.I(lo)]}, Do.Store(o, gl, mem, s), ds, b, {==}, hc, h8))
 
 def long.if(l: Bool, +k: Nat, +g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +cs: Do.Asks(), +el: {Nat.is_le(g, k) == l : Bool}, h: R.Long(k, fx, c)) -> Either<&2, &2, {Nat.is_le(g, k) == False{} : Bool}, Either<&2, &2, Refused(cs, Got(g, fx, c)), {Got(g, fx, c) == Wm.Wasm.Invoked.not_done{} : Wm.Wasm.Invoked}>>:
   match l:
     case False{}:
       Inl{el}
     case True{}:
-      Inr{Inr{Equal.cong(Wm.Wasm.Call, Wm.Wasm.Invoked, y => Wm.Wasm.invoked(y, fx), R.resume(g, 0n, fx, c), Wm.Wasm.Call.not_done{},
-        R.not_done(g, fx, c, R.shorter(g, Nat.sub(k, g), fx, c, (%Equal.sym(Nat, Nat.add(g, Nat.sub(k, g)), k, K.le.sub(g, k, el)) : R.Long(_, fx, c); h : R.Long(Nat.add(g, Nat.sub(k, g)), fx, c))), 0n))}}
+      Inr{Inr{Equal.cong(Wm.Wasm.Call, Wm.Wasm.Invoked, y => Wm.Wasm.invoked(y, fx), Ml.resume(g, 0n, fx, c), Wm.Wasm.Call.not_done{},
+        Ml.not_done(g, fx, c, Ml.shorter(g, Nat.sub(k, g), fx, c, (%Equal.sym(Nat, Nat.add(g, Nat.sub(k, g)), k, K.le.sub(g, k, el)) : Ml.Long(_, fx, c); Bo.long(k, fx, c, h) : Ml.Long(Nat.add(g, Nat.sub(k, g)), fx, c))), 0n))}}
 
 def both(-A: Data, -B: Data, -C: Data, h: Either<&2, &2, A, B>) -> Either<&2, &2, A, Either<&2, &2, B, C>>:
   match h:

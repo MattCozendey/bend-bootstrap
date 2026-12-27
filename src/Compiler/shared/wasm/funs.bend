@@ -21,6 +21,7 @@ import ./module.bend as M
 import ./valid.bend as V
 import ./modvalid.bend as Mv
 import ./run.bend as R
+import ./model.bend as Ml
 import ./memstep.bend as Ms
 import ./calls.bend as Ca
 import ./table.bend as Tb
@@ -101,7 +102,7 @@ def Begin(fr: Ex.Wasm.Frame, s: Ex.Wasm.Store, +cs: List<&2, Nat>) -> R.Cfg:
   R.Cfg.called(Wm.Wasm.grants.call(cs, 1n), [fr], s, List.drop(&2, Nat, cs, 1n))
 
 def pushed(ok: Bool, -fuel: Nat, -fx: Ex.Wasm.Fixed, -frs: List<&2, Ex.Wasm.Frame>, -s: Ex.Wasm.Store, -cs: List<&2, Nat>) ->
-  {Wm.Wasm.call.pushed(ok, frs, s, cs, a => b => c => Wm.Wasm.call.go(fuel, 0n, fx, a, b, c)) == R.resume(fuel, 0n, fx, R.Cfg.called(ok, frs, s, cs)) : Wm.Wasm.Call}:
+  {Wm.Wasm.call.pushed(ok, frs, s, cs, a => b => c => Wm.Wasm.call.go(fuel, 0n, fx, a, b, c)) == Ml.resume(fuel, 0n, fx, R.Cfg.called(ok, frs, s, cs)) : Wm.Wasm.Call}:
   match ok:
     case True{}:
       {==}
@@ -113,16 +114,16 @@ def invoked(-fuel: Nat, +fx: Ex.Wasm.Fixed, -s: Ex.Wasm.Store, +cs: List<&2, Nat
   -args: List<&2, Sx.Wasm.Value>, hx: {Wm.Wasm.export(Wm.Wasm.fixed.exports(fx), nm) == Some{Sx.Wasm.Externidx.func{x}} : Maybe<&2, Sx.Wasm.Externidx>},
   hf: {Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), x) == Some{Sx.Wasm.Func{t, vs, body}} : Maybe<&2, Sx.Wasm.Func>},
   ht: {Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), t) == Some{Sx.Wasm.Functype{ps, [q]}} : Maybe<&2, Sx.Wasm.Functype>}, ha: {Wm.Wasm.are_of(fx, args, ps) == True{} : Bool}) ->
-  {Wm.Wasm.invoke(fuel, Wm.Wasm.Instance{fx, s, cs}, nm, args) == Wm.Wasm.invoked(R.resume(fuel, 0n, fx, Begin(Ca.Callee(body, Ca.Locals(args, vs)), s, cs)), fx) : Wm.Wasm.Invoked}:
+  {Wm.Wasm.invoke(fuel, Wm.Wasm.Instance{fx, s, cs}, nm, args) == Wm.Wasm.invoked(Ml.resume(fuel, 0n, fx, Begin(Ca.Callee(body, Ca.Locals(args, vs)), s, cs)), fx) : Wm.Wasm.Invoked}:
   %Equal.sym(Maybe<&2, Sx.Wasm.Externidx>, Wm.Wasm.export(Wm.Wasm.fixed.exports(fx), nm), Some{Sx.Wasm.Externidx.func{x}}, hx) :
-    {Wm.Wasm.invoke.found(_, fuel, fx, args, s, cs) == Wm.Wasm.invoked(R.resume(fuel, 0n, fx, Begin(Ca.Callee(body, Ca.Locals(args, vs)), s, cs)), fx) : Wm.Wasm.Invoked}
+    {Wm.Wasm.invoke.found(_, fuel, fx, args, s, cs) == Wm.Wasm.invoked(Ml.resume(fuel, 0n, fx, Begin(Ca.Callee(body, Ca.Locals(args, vs)), s, cs)), fx) : Wm.Wasm.Invoked}
   %Equal.sym(Maybe<&2, Sx.Wasm.Func>, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), x), Some{Sx.Wasm.Func{t, vs, body}}, hf) :
-    {Wm.Wasm.invoke.func(_, fuel, fx, args, s, cs) == Wm.Wasm.invoked(R.resume(fuel, 0n, fx, Begin(Ca.Callee(body, Ca.Locals(args, vs)), s, cs)), fx) : Wm.Wasm.Invoked}
+    {Wm.Wasm.invoke.func(_, fuel, fx, args, s, cs) == Wm.Wasm.invoked(Ml.resume(fuel, 0n, fx, Begin(Ca.Callee(body, Ca.Locals(args, vs)), s, cs)), fx) : Wm.Wasm.Invoked}
   %Equal.sym(Maybe<&2, Sx.Wasm.Functype>, Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), t), Some{Sx.Wasm.Functype{ps, [q]}}, ht) :
-    {Wm.Wasm.invoke.typed(_, Sx.Wasm.Func{t, vs, body}, fuel, fx, args, s, cs) == Wm.Wasm.invoked(R.resume(fuel, 0n, fx, Begin(Ca.Callee(body, Ca.Locals(args, vs)), s, cs)), fx) : Wm.Wasm.Invoked}
+    {Wm.Wasm.invoke.typed(_, Sx.Wasm.Func{t, vs, body}, fuel, fx, args, s, cs) == Wm.Wasm.invoked(Ml.resume(fuel, 0n, fx, Begin(Ca.Callee(body, Ca.Locals(args, vs)), s, cs)), fx) : Wm.Wasm.Invoked}
   %Equal.sym(Bool, Wm.Wasm.are_of(fx, args, ps), True{}, ha) :
-    {Wm.Wasm.invoke.arity(_, fuel, fx, 1n, Sx.Wasm.Func{t, vs, body}, args, s, cs) == Wm.Wasm.invoked(R.resume(fuel, 0n, fx, Begin(Ca.Callee(body, Ca.Locals(args, vs)), s, cs)), fx) : Wm.Wasm.Invoked}
+    {Wm.Wasm.invoke.arity(_, fuel, fx, 1n, Sx.Wasm.Func{t, vs, body}, args, s, cs) == Wm.Wasm.invoked(Ml.resume(fuel, 0n, fx, Begin(Ca.Callee(body, Ca.Locals(args, vs)), s, cs)), fx) : Wm.Wasm.Invoked}
   Equal.cong(Wm.Wasm.Call, Wm.Wasm.Invoked, c => Wm.Wasm.invoked(c, fx),
     Wm.Wasm.call.pushed(Wm.Wasm.grants.call(cs, 1n), [Ca.Callee(body, Ca.Locals(args, vs))], s, List.drop(&2, Nat, cs, 1n), a => b => c => Wm.Wasm.call.go(fuel, 0n, fx, a, b, c)),
-    R.resume(fuel, 0n, fx, Begin(Ca.Callee(body, Ca.Locals(args, vs)), s, cs)),
+    Ml.resume(fuel, 0n, fx, Begin(Ca.Callee(body, Ca.Locals(args, vs)), s, cs)),
     pushed(Wm.Wasm.grants.call(cs, 1n), fuel, fx, [Ca.Callee(body, Ca.Locals(args, vs))], s, List.drop(&2, Nat, cs, 1n)))
