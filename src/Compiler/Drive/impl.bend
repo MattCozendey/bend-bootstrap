@@ -385,8 +385,12 @@ def Ent.none() -> Ent:
   Ent{None{}, Node.any{}, Sort.any{}, None{}}
 
 # whether the entry i, when it is not 0, is on the left
-def Ix.side(+i: Nat) -> Bool:
-  Nat.is_eq(Nat.mod(Nat.sub(i, 1n), 2n), 0n)
+def Ix.side(i: Nat) -> Bool:
+  match i:
+    case 0n:
+      True{}
+    case 1n+p:
+      Nat.is_eq(Nat.mod(p, 2n), 0n)
 
 # left: Ix.side(i)
 def Ix.get.in(t: Ix, left: Bool, +i: Nat) -> Maybe<&2, Ent>:
@@ -440,27 +444,35 @@ def Ix.set.in(t: Ix, left: Bool, +i: Nat, e: Ent) -> Ix:
 def Ix.set(t: Ix, +i: Nat, e: Ent) -> Ix:
   Ix.set.in(t, Ix.side(i), i, e)
 
-def Ix.set.if(none: Bool, t: Ix, +i: Nat, e: Ent) -> Ix:
-  match none:
-    case True{}:
-      t
-    case False{}:
-      Ix.set(t, i, e)
-
-# the number of the entry that the name i reads, of m: the last one when there is no i
-def Ix.of(+m: Nat, +i: Nat) -> Nat:
-  Nat.sub(m, 1n+Nat.sub(m, 1n+i))
+# the entry that the name i reads, of m names: the last one when there is no i
+def Ix.at(lt: Bool, es: Ix, +i: Nat, m: Nat) -> Maybe<&2, Ent>:
+  match lt m:
+    case True{} _:
+      Ix.get(es, i)
+    case False{} 0n:
+      None{}
+    case False{} 1n+p:
+      Ix.get(es, p)
 
 # the name i
-def Tab.at(t: Tab, i: Nat) -> Ent:
+def Tab.at(t: Tab, +i: Nat) -> Ent:
   match t:
     case Tab{es, +m, _}:
-      Maybe.default(&2, Ent, Ix.get(es, Ix.of(m, i)), Ent.none())
+      Maybe.default(&2, Ent, Ix.at(Nat.is_lt(i, m), es, i, m), Ent.none())
 
-def Tab.set(t: Tab, i: Nat, e: Ent) -> Tab:
+def Ix.put(lt: Bool, es: Ix, +i: Nat, +m: Nat, e: Ent) -> Ix:
+  match lt m:
+    case True{} _:
+      Ix.set(es, i, e)
+    case False{} 0n:
+      es
+    case False{} 1n+(+p):
+      Ix.set(es, p, e)
+
+def Tab.set(t: Tab, +i: Nat, e: Ent) -> Tab:
   match t:
     case Tab{es, +m, n}:
-      Tab{Ix.set.if(Nat.is_eq(m, 0n), es, Ix.of(m, i), e), m, n}
+      Tab{Ix.put(Nat.is_lt(i, m), es, i, m, e), m, n}
 
 def Tab.names(t: Tab) -> Nat:
   match t:
