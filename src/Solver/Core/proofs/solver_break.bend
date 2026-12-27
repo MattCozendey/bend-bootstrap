@@ -305,7 +305,7 @@ def ran_cut(stays: Bool, +j: V.Job, +t: V.Tried, st: V.Stay, +a: Nat, +b: Nat, +
   Cut<i, names, over, qs, again, fits, b, V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(a, w, i, names, over, qs, again, st)), V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(Nat.add(a, b), w, i, names, over, qs, again, st))>:
   match stays st:
     case True{} V.Stay.kept{c, +at}:
-      kept_cut(V.Kept.job(j, V.Tried.x(t), at, c), j, t, at, a, b, i, names, over, qs, again, fits, c, hn, ih)
+      kept_cut(V.Kept.job(V.Job.again(j, t), V.Tried.x(t), at, c), V.Job.again(j, t), t, at, a, b, i, names, over, qs, again, fits, c, hn, ih)
     case True{} V.Stay.none{}:
       ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Stay.none{}, of_stays(V.Tried.run(j, t), i, names, over, qs, again), hn)
     case False{} st:
@@ -356,7 +356,7 @@ def kept_least(r: List<&2, Word(8n)> & Cr.Core, +j: V.Job, +t: V.Tried, +at: Nm.
 def ran_least(stays: Bool, +j: V.Job, +t: V.Tried, st: V.Stay, +a: Nat, +m: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, ih: @w: V.Work -> @st: V.Stay -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.go(a, w, i, names, over, qs, again, st))), m))) -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(a, w, i, names, over, qs, again, st)))), m)):
   match stays st:
     case True{} V.Stay.kept{c, +at}:
-      kept_least(V.Kept.job(j, V.Tried.x(t), at, c), j, t, at, a, m, i, names, over, qs, again, ih)
+      kept_least(V.Kept.job(V.Job.again(j, t), V.Tried.x(t), at, c), V.Job.again(j, t), t, at, a, m, i, names, over, qs, again, ih)
     case True{} V.Stay.none{}:
       ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Stay.none{})
     case False{} st:
