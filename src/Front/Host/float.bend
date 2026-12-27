@@ -1,5 +1,6 @@
 import Base
 import ../../Shared/shared.bend as Sd
+import ../../Shared/f32.bend as F
 import ../../Wasm/shared/shared/num/float.bend as Fl
 
 # F32 in Bend
@@ -15,128 +16,144 @@ def F32.of_bits(x: U32) -> F32:
     case U32{w}:
       F32{w}
 
-# the NaN of each operation that gives one: 0x7fc00000
-def F32.nan() -> F32:
-  F32.of_bits(2143289344)
-
-def F32.of_out(r: Fl.Float.Out<32n>) -> F32:
-  match r:
-    case Fl.Float.Out.val{w}:
-      F32{w}
-    case Fl.Float.Out.nan{_}:
-      F32.nan()
-
 def Host.F32.add(a: F32, b: F32) -> F32:
   match a b:
     case F32{x} F32{y}:
-      F32.of_out(Fl.Float.add(23n, 8n, x, y))
+      F32{F.Float32.add(x, y)}
 
 def Host.F32.sub(a: F32, b: F32) -> F32:
   match a b:
     case F32{x} F32{y}:
-      F32.of_out(Fl.Float.sub(23n, 8n, x, y))
+      F32{F.Float32.sub(x, y)}
 
 def Host.F32.mul(a: F32, b: F32) -> F32:
   match a b:
     case F32{x} F32{y}:
-      F32.of_out(Fl.Float.mul(23n, 8n, x, y))
+      F32{F.Float32.mul(x, y)}
 
 def Host.F32.div(a: F32, b: F32) -> F32:
   match a b:
     case F32{x} F32{y}:
-      F32.of_out(Fl.Float.div(23n, 8n, x, y))
+      F32{F.Float32.div(x, y)}
 
 def Host.F32.sqrt(a: F32) -> F32:
   match a:
     case F32{x}:
-      F32.of_out(Fl.Float.sqrt(23n, 8n, x))
+      F32{F.Float32.sqrt(x)}
 
 def Host.F32.floor(a: F32) -> F32:
   match a:
     case F32{x}:
-      F32.of_out(Fl.Float.integral(Fl.Float.Dir.floor{}, 23n, 8n, x))
+      F32{F.Float32.floor(x)}
 
 def Host.F32.ceil(a: F32) -> F32:
   match a:
     case F32{x}:
-      F32.of_out(Fl.Float.integral(Fl.Float.Dir.ceil{}, 23n, 8n, x))
+      F32{F.Float32.ceil(x)}
 
 def Host.F32.trunc(a: F32) -> F32:
   match a:
     case F32{x}:
-      F32.of_out(Fl.Float.integral(Fl.Float.Dir.trunc{}, 23n, 8n, x))
-
-# neg and abs change the sign bit alone, also of a NaN
-def Host.F32.neg(a: F32) -> F32:
-  match a:
-    case F32{x}:
-      F32{Fl.Float.neg(23n, 8n, x)}
-
-def Host.F32.abs(a: F32) -> F32:
-  match a:
-    case F32{x}:
-      F32{Fl.Float.abs(23n, 8n, x)}
-
-# Comparisons
-# -----------
-#
-# The two zeros are equal, and a NaN is not equal to anything, less than it or greater.
-
-def Host.F32.is_eq(a: F32, b: F32) -> Bool:
-  match a b:
-    case F32{x} F32{y}:
-      Fl.Float.eq(23n, 8n, x, y)
-
-def Host.F32.is_ne(a: F32, b: F32) -> Bool:
-  match a b:
-    case F32{x} F32{y}:
-      Fl.Float.ne(23n, 8n, x, y)
-
-def Host.F32.is_lt(a: F32, b: F32) -> Bool:
-  match a b:
-    case F32{x} F32{y}:
-      Fl.Float.lt(23n, 8n, x, y)
-
-def Host.F32.is_le(a: F32, b: F32) -> Bool:
-  match a b:
-    case F32{x} F32{y}:
-      Fl.Float.le(23n, 8n, x, y)
-
-def Host.F32.is_gt(a: F32, b: F32) -> Bool:
-  match a b:
-    case F32{x} F32{y}:
-      Fl.Float.gt(23n, 8n, x, y)
-
-def Host.F32.is_ge(a: F32, b: F32) -> Bool:
-  match a b:
-    case F32{x} F32{y}:
-      Fl.Float.ge(23n, 8n, x, y)
-
-# Conversions
-# -----------
+      F32{F.Float32.trunc(x)}
 
 def Host.F32.bits(a: F32) -> U32:
   match a:
     case F32{x}:
       U32{x}
 
+# neg and abs change the sign bit alone, also of a NaN
+def Host.F32.neg(a: F32) -> F32:
+  match a:
+    case F32{x}:
+      F32.of_bits(U32.xor(U32{x}, 2147483648))
+
+def Host.F32.abs(a: F32) -> F32:
+  match a:
+    case F32{x}:
+      F32.of_bits(U32.and(U32{x}, 2147483647))
+
+# Comparisons
+# -----------
+#
+# The two zeros are equal, and a NaN is not equal to anything, less than it or greater.
+
+# whether a float of the bits x is a number: without its sign, a NaN is past the infinity
+def F32.is_number(x: U32) -> Bool:
+  U32.is_lt(U32.and(x, 2147483647), 2139095041)
+
+def F32.key.if(x: U32, is_plus: Bool) -> U32:
+  match is_plus:
+    case True{}:
+      U32.xor(x, 2147483648)
+    case False{}:
+      U32.sub(0, x)
+
+# a number that grows with the float of the bits x, and is the same for the two zeros
+def F32.key(+x: U32) -> U32:
+  F32.key.if(x, U32.is_lt(x, 2147483648))
+
+def F32.are_numbers(x: U32, y: U32) -> Bool:
+  Bool.and(F32.is_number(x), F32.is_number(y))
+
+def F32.eq(+x: U32, +y: U32) -> Bool:
+  Bool.and(F32.are_numbers(x, y), U32.is_eq(F32.key(x), F32.key(y)))
+
+def F32.lt(+x: U32, +y: U32) -> Bool:
+  Bool.and(F32.are_numbers(x, y), U32.is_lt(F32.key(x), F32.key(y)))
+
+def F32.le(+x: U32, +y: U32) -> Bool:
+  Bool.and(F32.are_numbers(x, y), U32.is_le(F32.key(x), F32.key(y)))
+
+def Host.F32.is_eq(a: F32, b: F32) -> Bool:
+  F32.eq(Host.F32.bits(a), Host.F32.bits(b))
+
+def Host.F32.is_ne(a: F32, b: F32) -> Bool:
+  Bool.not(F32.eq(Host.F32.bits(a), Host.F32.bits(b)))
+
+def Host.F32.is_lt(a: F32, b: F32) -> Bool:
+  F32.lt(Host.F32.bits(a), Host.F32.bits(b))
+
+def Host.F32.is_le(a: F32, b: F32) -> Bool:
+  F32.le(Host.F32.bits(a), Host.F32.bits(b))
+
+def Host.F32.is_gt(a: F32, b: F32) -> Bool:
+  F32.lt(Host.F32.bits(b), Host.F32.bits(a))
+
+def Host.F32.is_ge(a: F32, b: F32) -> Bool:
+  F32.le(Host.F32.bits(b), Host.F32.bits(a))
+
+# Conversions
+# -----------
+
 def Host.U32.to_f32(a: U32) -> F32:
   match a:
     case U32{x}:
-      F32{Fl.Float.convert_u(23n, 8n, 32n, x)}
+      F32{F.Float32.convert(x)}
 
-def F32.to_u32.of(m: Maybe<&2, Word(32n)>) -> U32:
-  match m:
-    case Some{w}:
-      U32{w}
-    case None{}:
+def F32.to_u32.shift(m: U32, +e: U32, is_whole: Bool) -> U32:
+  match is_whole:
+    case True{}:
+      U32.shln(m, U32.to_nat(U32.sub(e, 150)))
+    case False{}:
+      U32.shrn(m, U32.to_nat(U32.sub(150, e)))
+
+def F32.to_u32.if(+x: U32, +e: U32, is_in: Bool) -> U32:
+  match is_in:
+    case True{}:
+      F32.to_u32.shift(U32.or(U32.and(x, 8388607), 8388608), e, U32.is_ge(e, 150))
+    case False{}:
       0
+
+# the bits x of a float: its fraction with a 1 before it, times 2^(e - 150), toward 0. e: its sign and its exponent field.
+# A float below 1 has an e below 127, and one of 2^32 or more, a negative one and a NaN have an e above 158
+def F32.to_u32.go(+x: U32, +e: U32) -> U32:
+  F32.to_u32.if(x, e, Bool.and(U32.is_ge(e, 127), U32.is_le(e, 158)))
 
 # toward 0. A NaN, and an a whose integer is no U32, give 0: Base's F32.to_nat counts on it
 def Host.F32.to_u32(a: F32) -> U32:
   match a:
-    case F32{x}:
-      F32.to_u32.of(Fl.Float.trunc_u(23n, 8n, 32n, x))
+    case F32{+x}:
+      F32.to_u32.go(U32{x}, U32.shrn(U32{x}, 23n))
 
 # whether n is a U32
 def F32.nat.fits(+n: Nat) -> Bool:
@@ -203,4 +220,4 @@ def F32.mod.of(x: Word(32n), a: Fl.Float.Class<24n>, b: Fl.Float.Class<24n>) -> 
 def Host.F32.mod(a: F32, b: F32) -> F32:
   match a b:
     case F32{+x} F32{y}:
-      F32.of_out(F32.mod.of(x, Fl.Float.classify(23n, 8n, x), Fl.Float.classify(23n, 8n, y)))
+      F32{F.Float32.out(F32.mod.of(x, Fl.Float.classify(23n, 8n, x), Fl.Float.classify(23n, 8n, y)))}
