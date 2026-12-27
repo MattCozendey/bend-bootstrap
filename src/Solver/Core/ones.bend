@@ -10,8 +10,8 @@ import ../../Compiler/Names/impl.bend as Nm
 
 # s: the names of the small book, each with whether it had its body there. stands: the 1 holds. shown: the defs whose bodies
 # the last check read, so it is a guess for the next one
-# kept: the core that stays, which got the whole book, said 1 of the def. Its book has all bodies, so a 1 there goes with
-# any change
+# kept: the core that stays, which got the whole book, said 1 of the def. It stays over each change of a def that it does
+# not rest on
 type One is Data:
   One{s: Nm.Trie<Bool>, shown: List<&2, List<&2, Word(8n)>>, stands: Bool}
   One.kept{}
@@ -48,22 +48,33 @@ def Small.stays(m: Maybe<&2, Bool>, typed: Bool) -> Bool:
     case Some{body}:
       Bool.and(typed, Bool.not(body))
 
-def One.change(o: Maybe<&2, One>, +n: List<&2, Word(8n)>, typed: Bool) -> Maybe<&2, One>:
-  match o:
-    case None{}:
+# far: the def does not rest on the one that changes
+def One.change(o: Maybe<&2, One>, +n: List<&2, Word(8n)>, typed: Bool, far: Bool) -> Maybe<&2, One>:
+  match o far:
+    case None{} _:
       None{}
-    case Some{One{+s, shown, stands}}:
+    case Some{One{+s, shown, stands}} _:
       Some{One{s, shown, Bool.and(stands, Small.stays(Nm.Trie.get(Bool, n, s), typed))}}
-    case Some{One.kept{}}:
+    case Some{One.kept{}} True{}:
+      Some{One.kept{}}
+    case Some{One.kept{}} False{}:
       None{}
 
-# what stands after a change of the def n
-def Ones.change(ones: Nm.Trie<One>, +n: List<&2, Word(8n)>, +typed: Bool) -> Nm.Trie<One>:
+# the def k is not one of gone, when it is known what rests on the def that changes
+def Kept.far(gone: Maybe<&2, Nm.Trie<Bool>>, +k: List<&2, Word(8n)>) -> Bool:
+  match gone:
+    case Some{g}:
+      Bool.not(Maybe.is_some(&2, Bool, Nm.Trie.get(Bool, k, g)))
+    case None{}:
+      False{}
+
+# what stands after a change of the def n. gone: n and all that rests on it, when it is known
+def Ones.change(ones: Nm.Trie<One>, +n: List<&2, Word(8n)>, +typed: Bool, +gone: Maybe<&2, Nm.Trie<Bool>>) -> Nm.Trie<One>:
   match ones:
     case Nm.Trie.empty{}:
       Nm.Trie.empty{}
-    case Nm.Trie.node{h, k, o, lo, hi}:
-      Nm.Trie.node{h, k, One.change(o, n, typed), Ones.change(lo, n, typed), Ones.change(hi, n, typed)}
+    case Nm.Trie.node{h, +k, o, lo, hi}:
+      Nm.Trie.node{h, k, One.change(o, n, typed, Kept.far(gone, k)), Ones.change(lo, n, typed, gone), Ones.change(hi, n, typed, gone)}
 
 # a 1 in the small book s
 def One.stand(o: Maybe<&2, One>, s: Nm.Trie<Bool>) -> One:
