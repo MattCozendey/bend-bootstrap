@@ -400,7 +400,7 @@ def more_in(ts: List<&2, V.Tried>, +ks: Names(), +room: Bool, +hs: Hints(), +k: 
 type Cost<-t: V.Tried, -i: S.Instance, -ks: Names(), -more: List<&2, V.Tried>, -k: List<&2, Word(8n)>, -n: U32> is Data:
   Cost{b: Wo.Blank(ks, Sl.Instance.open(i), t), e: {Sl.Hint.fuel{V.Name.first(ks), V.Left.units(Wo.Price(ks, Sl.Instance.open(i), t))} == Sl.Hint.fuel{k, n} : Sl.Hint}, m: {Has(more, ks) == False{} : Bool}}
 
-def cost_of(t: V.Tried, -i: S.Instance, -ks: Names(), -more: List<&2, V.Tried>, -k: List<&2, Word(8n)>, -n: U32, ea: {V.Parts.all(ks, V.Tried.parts(t)) == False{} : Bool}, ec: {V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))) == False{} : Bool}, u: Untold<t, ks, Sl.Instance.open(i), k, n>, m: {Has(more, ks) == False{} : Bool}) ->
+def cost_of(t: V.Tried, -i: S.Instance, -ks: Names(), -more: List<&2, V.Tried>, -k: List<&2, Word(8n)>, -n: U32, ea: {V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)) == False{} : Bool}, ec: {V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))) == False{} : Bool}, u: Untold<t, ks, Sl.Instance.open(i), k, n>, m: {Has(more, ks) == False{} : Bool}) ->
   Cost<t, i, ks, more, k, n>:
   match t u:
     case V.Tried{_, _, _, _, _, _, _} Untold{et, e}:
@@ -428,7 +428,7 @@ def goals_back(c: Bool, +i: S.Instance, +whole: Bool, +world: List<&2, Bk.Term>,
     case False{}:
       clear_of(i, whole, more, turns, ks, hs, k, n, us, more_back(more, ks, room, Put(i, whole, turns, ks, hs), k, n, l))
 
-def new_back(+t: V.Tried, +i: S.Instance, +more: List<&2, V.Tried>, +ks: Names(), +k: List<&2, Word(8n)>, +n: U32, ea: {V.Parts.all(ks, V.Tried.parts(t)) == False{} : Bool},
+def new_back(+t: V.Tried, +i: S.Instance, +more: List<&2, V.Tried>, +ks: Names(), +k: List<&2, Word(8n)>, +n: U32, ea: {V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)) == False{} : Bool},
   x: Clear<V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), more, ks, k, n, V.Tried.hints(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, V.Names.part(ks, V.Tried.x(t)))>) -> Cost<t, i, ks, more, k, n>:
   match x:
     case Clear{ec, m, l}:
@@ -446,7 +446,7 @@ def told_back(-A: Type, +t: V.Tried, +i: S.Instance, -more: List<&2, V.Tried>, +
       told_no(A, Lo.Bare(V.Tried.x(t), V.Tried.fails(t)), ks, Sl.Instance.open(i), k, n, h, hints_back(Lo.Bare(V.Tried.x(t), V.Tried.fails(t)), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, k, n, bad_other(Sl.Instance.book(i), Sp.Names.marked(i)), l))
 
 def saw_back(-g: V.Glance, +t: V.Tried, +i: S.Instance, +whole: Bool, +world: List<&2, Bk.Term>, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Names(), +k: List<&2, Word(8n)>, +n: U32, us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)),
-  ea: {V.Parts.all(ks, V.Tried.parts(t)) == False{} : Bool}, w: Saw<g, t, i, ks>, l: Fuel(k, n, Sa.Say.hints(Goals(i, whole, world, more, turns, room, ks, g)))) -> Cost<t, i, ks, more, k, n>:
+  ea: {V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)) == False{} : Bool}, w: Saw<g, t, i, ks>, l: Fuel(k, n, Sa.Say.hints(Goals(i, whole, world, more, turns, room, ks, g)))) -> Cost<t, i, ks, more, k, n>:
   match w:
     case Saw.new{+e}:
       +open = Sl.Instance.open(i)
@@ -466,7 +466,7 @@ def Says(+a: V.Ask, +i: S.Instance, +whole: Bool, +t: V.Tried, +more: List<&2, V
 def one_back(-A: Type, +h: Sl.Hint, +k: List<&2, Word(8n)>, +n: U32, hh: Is(Hint.other(h)), l: Fuel(k, n, [h])) -> A:
   other_no([h], A, k, n, two(h, Nil{}, hh, {==}), l)
 
-def all_back(all: Bool, +t: V.Tried, +i: S.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Names(), +k: List<&2, Word(8n)>, +n: U32, +ea: {V.Parts.all(ks, V.Tried.parts(t)) == all : Bool}, us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), tt: Sp.Tried.Ok(i, t),
+def all_back(all: Bool, +t: V.Tried, +i: S.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Names(), +k: List<&2, Word(8n)>, +n: U32, +ea: {V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)) == all : Bool}, us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), tt: Sp.Tried.Ok(i, t),
   l: Fuel(k, n, Sa.Say.hints(V.Say.if(all, room, V.Tried.world(t), u => Goals(i, whole, V.Tried.world(t), more, turns, room, ks, Seen(i, t, ks)))))) -> Priced<V.Ask.goals{ks}, t, i, more, k, n>:
   match all:
     case True{}:
@@ -483,7 +483,7 @@ def says_back(a: V.Ask, +i: S.Instance, +whole: Bool, +t: V.Tried, +more: List<&
     case V.Ask.open{+at, +tag}:
       one_back(Priced<V.Ask.open{at, tag}, t, i, more, k, n>, Sl.Hint.open{at, tag}, k, n, {==}, l)
     case V.Ask.goals{+ks}:
-      all_back(V.Parts.all(ks, V.Tried.parts(t)), t, i, whole, more, turns, room, ks, k, n, {==}, us, tt, l)
+      all_back(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), t, i, whole, more, turns, room, ks, k, n, {==}, us, tt, l)
 
 # The price is said
 # -----------------
@@ -497,7 +497,7 @@ def hints_in(t: V.Tried, +open: Names(), +names: Nm.Trie<Bool>, +bad: Hints(), +
       Inl{e}
 
 type Known3<-t: V.Tried, -ks: Names(), -open: Names()> is Data:
-  Known3{ea: {V.Parts.all(ks, V.Tried.parts(t)) == False{} : Bool}, ec: {V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))) == False{} : Bool}, et: {V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open) == False{} : Bool}}
+  Known3{ea: {V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)) == False{} : Bool}, ec: {V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))) == False{} : Bool}, et: {V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open) == False{} : Bool}}
 
 def blank_is(t: V.Tried, -ks: Names(), -open: Names(), b: Wo.Blank(ks, open, t)) -> Known3<t, ks, open>:
   match t b:
@@ -523,7 +523,7 @@ def cost_in(+t: V.Tried, +i: S.Instance, +whole: Bool, +more: List<&2, V.Tried>,
   +m: {Has(more, ks) == False{} : Bool}, b: Known3<t, ks, Sl.Instance.open(i)>) -> Fuel(k, n, Sa.Say.hints(Says(V.Ask.goals{ks}, i, whole, t, more, turns, room))):
   match b:
     case Known3{+ea, +ec, +et}:
-      %Equal.sym(Bool, V.Parts.all(ks, V.Tried.parts(t)), False{}, ea) : Fuel(k, n, Sa.Say.hints(V.Say.if(_, room, V.Tried.world(t), u => Goals(i, whole, V.Tried.world(t), more, turns, room, ks, Seen(i, t, ks)))))
+      %Equal.sym(Bool, V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), False{}, ea) : Fuel(k, n, Sa.Say.hints(V.Say.if(_, room, V.Tried.world(t), u => Goals(i, whole, V.Tried.world(t), more, turns, room, ks, Seen(i, t, ks)))))
       saw_in(Seen(i, t, ks), t, i, whole, V.Tried.world(t), more, turns, room, ks, k, n, ec, et, e, m, saw(t, i, ks, tt))
 
 def says_in(-a: V.Ask, +t: V.Tried, +i: S.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +k: List<&2, Word(8n)>, +n: U32, tt: Sp.Tried.Ok(i, t), p: Priced<a, t, i, more, k, n>) -> Fuel(k, n, Sa.Say.hints(Says(a, i, whole, t, more, turns, room))):
