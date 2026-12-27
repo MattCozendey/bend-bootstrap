@@ -583,6 +583,16 @@ def Mk.book.hit(hit: Hit, w: World) -> Booked:
   Hit{rows, +i} = hit
   Mk.book.if(U32.is_zero(i), w, rows, i)
 
+def World.def.at(r: Array<Def> & Def, book: Array<Head>, bm: U32, same: Array<Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, top: U32, era: U32, open: Bool) -> World & Def:
+  (defs, x) = r
+  (World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, x)
+
+# the def under the name k
+def World.def(w: World, +k: U32) -> World & Def:
+  match w:
+    case World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}:
+      World.def.at(Array.get(Def, defs, k), book, bm, same, seen, log, logged, turn, mark, top, era, open)
+
 def World.head.at(r: Array<Head> & Head, bm: U32, defs: Array<Def>, same: Array<Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, top: U32, era: U32, open: Bool) -> World & Head:
   (book, x) = r
   (World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, x)

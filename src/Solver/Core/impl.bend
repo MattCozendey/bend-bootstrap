@@ -148,28 +148,14 @@ def St.begin(s: S.St, open: Bool, left: U32) -> S.St:
 type Found is Type:
   Found{s: S.St, x: S.Def}
 
-def Def.got(
-  r: Array<S.Def> & S.Def,
-  book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, wtop: U32, wera: U32, open: Bool,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
-) -> Found:
-  (defs, x) = r
-  Found{
-    S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}}, x}
-
-def Def.world(
-  w: S.World, k: U32,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
-) -> Found:
-  match w:
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
-      Def.got(
-        Array.get(S.Def, defs, k), book, bm, same, seen, log, logged, turn, mark, wtop, wera, open, rows, heads, mask, weak, n, g, new, left)
+def Def.got(r: S.World & S.Def, rows: Array<S.Row>, left: U32, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32) -> Found:
+  (w, x) = r
+  Found{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, x}
 
 def Def.of(s: S.St, k: U32) -> Found:
   match s:
     case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
-      Def.world(w, k, rows, heads, mask, weak, n, g, new, left)
+      Def.got(S.World.def(w, k), rows, left, heads, mask, weak, n, g, new)
 
 # the byte of a def
 type Mark is Type:

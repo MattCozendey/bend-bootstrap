@@ -397,29 +397,14 @@ def Def.place(x: S.Def) -> U32:
     case S.Def{i, _, _, _}:
       i
 
-def Place.got(
-  r: Array<S.Def> & S.Def,
-  book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, wtop: U32, wera: U32, open: Bool,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
-) -> Place:
-  (defs, x) = r
-  Place{
-    S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}},
-    Def.place(x)}
-
-def Place.world(
-  w: S.World, k: U32,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
-) -> Place:
-  match w:
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
-      Place.got(
-        Array.get(S.Def, defs, k), book, bm, same, seen, log, logged, turn, mark, wtop, wera, open, rows, heads, mask, weak, n, g, new, left)
+def Place.got(r: S.World & S.Def, rows: Array<S.Row>, left: U32, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32) -> Place:
+  (w, x) = r
+  Place{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, Def.place(x)}
 
 def Place.of(s: S.St, k: U32) -> Place:
   match s:
     case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
-      Place.world(w, k, rows, heads, mask, weak, n, g, new, left)
+      Place.got(S.World.def(w, k), rows, left, heads, mask, weak, n, g, new)
 
 # Whether a call may be there: it names an earlier def, or its own def on arguments that descend
 # ------------------------------------------------------------------------------------------------
