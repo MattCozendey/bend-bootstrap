@@ -127,6 +127,18 @@ def wbodies(-r: R.Reader, +d: Nat, +dn: Nat, t: Rt.Tk<Some{Con{Bk.Item.term{Kt.K
     Rp.tokens(Kn.Known.wnat(), Some{Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}, Kn.Reader.tokens(Kn.Known.wzero(), r), d, dn, None{}, tk_as(By.Items(Rp.TokBytes(Kn.Known.wzero()), Some{Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}), Some{Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}, Kn.Reader.tokens(Kn.Known.wzero(), r), d, dn, None{}, body_wzero(Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}),
     Rp.tokens(Kn.Known.wzero(), Some{Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}, r, d, dn, None{}, t))))
 
+def body_go(-its: List<&2, Bk.Item>) -> {By.Items(Rp.TokBytes(Kn.Known.go()), Some{its}) == Some{Con{Bk.Item.term{Kt.Kt.divgo()}, its}} : Maybe<List<&2, Bk.Item>>}:
+  {==}
+
+def body_dm(-its: List<&2, Bk.Item>) -> {By.Items(Rp.TokBytes(Kn.Known.dm()), Some{its}) == Some{Con{Bk.Item.term{Kt.Kt.divmod()}, its}} : Maybe<List<&2, Bk.Item>>}:
+  {==}
+
+# the bodies of Nat.divmod.go and Nat.divmod, after those of Word.from_nat
+def dbodies(-r: R.Reader, +d: Nat, +dn: Nat, t: Rt.Tk<Some{Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}, r, d, dn, None{}>) -> Rt.Tk<Some{Con{Bk.Item.term{Kt.Kt.divmod()}, Con{Bk.Item.term{Kt.Kt.divgo()}, Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}}}, Kn.Reader.tokens(Kn.Known.dm(), Kn.Reader.tokens(Kn.Known.go(), r)), d, dn, None{}>:
+  tk_as(By.Items(Rp.TokBytes(Kn.Known.dm()), Some{Con{Bk.Item.term{Kt.Kt.divgo()}, Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}}), Some{Con{Bk.Item.term{Kt.Kt.divmod()}, Con{Bk.Item.term{Kt.Kt.divgo()}, Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}}}, Kn.Reader.tokens(Kn.Known.dm(), Kn.Reader.tokens(Kn.Known.go(), r)), d, dn, None{}, body_dm(Con{Bk.Item.term{Kt.Kt.divgo()}, Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}),
+    Rp.tokens(Kn.Known.dm(), Some{Con{Bk.Item.term{Kt.Kt.divgo()}, Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}}, Kn.Reader.tokens(Kn.Known.go(), r), d, dn, None{}, tk_as(By.Items(Rp.TokBytes(Kn.Known.go()), Some{Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}), Some{Con{Bk.Item.term{Kt.Kt.divgo()}, Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}}, Kn.Reader.tokens(Kn.Known.go(), r), d, dn, None{}, body_go(Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}),
+    Rp.tokens(Kn.Known.go(), Some{Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}, r, d, dn, None{}, t))))
+
 type Begun<-r: Kn.Start, -d: Nat, -dn: Nat> is Data:
   Begun.over{-r2: R.Reader, known: Kn.Known, o: Ov.Over<r2>, e: {r == Kn.Start{r2, known} : Kn.Start}}
   Begun.on{-r2: R.Reader, known: Kn.Known, o: Rt.On<Nil{}, r2, d, dn, Some{known}>, e: {r == Kn.Start{r2, known} : Kn.Start}}
@@ -135,31 +147,35 @@ def of_over(st: List<&2, U32>, +m: St.M, +n: Da.NM, +order: Ar.Tree<U32>, +count
   Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}), d, dn>:
   match st:
     case Nil{}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
     case Con{_, Nil{}}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
     case Con{_, Con{_, Nil{}}}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
     case Con{_, Con{_, Con{_, Nil{}}}}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
     case Con{_, Con{_, Con{_, Con{_, Nil{}}}}}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
     case Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
     case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
     case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
     case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
     case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
     case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
-    case Con{+x1, Con{+x2, Con{+x3, Con{+x4, Con{+x5, Con{+x6, Con{+x7, Con{+x8, Con{+x9, Con{+x10, Con{+x11, Nil{}}}}}}}}}}}}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Kn.Known{x11, x10, x9, x8, x7, x6, x5, x4, x3, x2, x1}, f(False{}), {==}}
-    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, _}}}}}}}}}}}}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}:
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}:
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+    case Con{+x1, Con{+x2, Con{+x3, Con{+x4, Con{+x5, Con{+x6, Con{+x7, Con{+x8, Con{+x9, Con{+x10, Con{+x11, Con{+x12, Con{+x13, Nil{}}}}}}}}}}}}}}:
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Kn.Known{x13, x12, x11, x10, x9, x8, x7, x6, x5, x4, x3, x2, x1}, f(False{}), {==}}
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, _}}}}}}}}}}}}}}:
+      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
 
 def over_bad(b: Bool, +m: St.M, +n: Da.NM, +order: Ar.Tree<U32>, +count: U32) -> Ov.Over<R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, Bool.or(b, True{})}>:
   match b:
@@ -182,9 +198,9 @@ def env_known(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -n: Da
     case Rt.Env{ok, tb, fd, pl, ec, fl, fi, sd, kn}:
       Rt.Env{ok, tb, fd, pl, ec, fl, fi, sd, k}
 
-def of_eleven(-r: R.Reader, -d: Nat, -dn: Nat, h: Rt.On<Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}, r, d, dn, None{}>) -> Begun<Kn.Start.of(r), d, dn>:
+def of_thirteen(-r: R.Reader, -d: Nat, -dn: Nat, h: Rt.On<Con{Bk.Item.term{Kt.Kt.divmod()}, Con{Bk.Item.term{Kt.Kt.divgo()}, Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}}, r, d, dn, None{}>) -> Begun<Kn.Start.of(r), d, dn>:
   match h:
-    case Rt.On{N, ds, w, +m, +n, l, st, +order, +count, e, en, Ss.Top{+x1, +r1, e1, Ss.Tm{p1, o1}, Ss.Top{+x2, +r2, e2, Ss.Tm{p2, o2}, Ss.Top{+x3, +r3, e3, Ss.Tm{p3, o3}, Ss.Top{+x4, +r4, e4, Ss.Tm{p4, o4}, Ss.Top{+x5, +r5, e5, Ss.Tm{p5, o5}, Ss.Top{+x6, +r6, e6, Ss.Tm{p6, o6}, Ss.Top{+x7, +r7, e7, Ss.Tm{p7, o7}, Ss.Top{+x8, +r8, e8, Ss.Tm{p8, o8}, Ss.Top{+x9, +r9, e9, Ss.Tm{p9, o9}, Ss.Top{+x10, +r10, e10, Ss.Tm{p10, o10}, Ss.Top{+x11, +r11, e11, Ss.Tm{p11, o11}, Ar.Both{e12, ed}}}}}}}}}}}}}:
+    case Rt.On{N, ds, w, +m, +n, l, st, +order, +count, e, en, Ss.Top{+x1, +r1, e1, Ss.Tm{p1, o1}, Ss.Top{+x2, +r2, e2, Ss.Tm{p2, o2}, Ss.Top{+x3, +r3, e3, Ss.Tm{p3, o3}, Ss.Top{+x4, +r4, e4, Ss.Tm{p4, o4}, Ss.Top{+x5, +r5, e5, Ss.Tm{p5, o5}, Ss.Top{+x6, +r6, e6, Ss.Tm{p6, o6}, Ss.Top{+x7, +r7, e7, Ss.Tm{p7, o7}, Ss.Top{+x8, +r8, e8, Ss.Tm{p8, o8}, Ss.Top{+x9, +r9, e9, Ss.Tm{p9, o9}, Ss.Top{+x10, +r10, e10, Ss.Tm{p10, o10}, Ss.Top{+x11, +r11, e11, Ss.Tm{p11, o11}, Ss.Top{+x12, +r12, e12, Ss.Tm{p12, o12}, Ss.Top{+x13, +r13, e13, Ss.Tm{p13, o13}, Ar.Both{e14, ed}}}}}}}}}}}}}}}:
       %Equal.sym(R.Reader, r, R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, False{}}, e) : Begun<Kn.Start.of(_), d, dn>
       %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), _, Ar.arr(U32, order), count, False{}}), d, dn>
       %Equal.sym(List<&2, U32>, r1, Con{x2, r2}, e2) : Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), Con{x1, _}, Ar.arr(U32, order), count, False{}}), d, dn>
@@ -197,13 +213,15 @@ def of_eleven(-r: R.Reader, -d: Nat, -dn: Nat, h: Rt.On<Con{Bk.Item.term{Kt.Kt.w
       %Equal.sym(List<&2, U32>, r8, Con{x9, r9}, e9) : Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), Con{x1, Con{x2, Con{x3, Con{x4, Con{x5, Con{x6, Con{x7, Con{x8, _}}}}}}}}, Ar.arr(U32, order), count, False{}}), d, dn>
       %Equal.sym(List<&2, U32>, r9, Con{x10, r10}, e10) : Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), Con{x1, Con{x2, Con{x3, Con{x4, Con{x5, Con{x6, Con{x7, Con{x8, Con{x9, _}}}}}}}}}, Ar.arr(U32, order), count, False{}}), d, dn>
       %Equal.sym(List<&2, U32>, r10, Con{x11, r11}, e11) : Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), Con{x1, Con{x2, Con{x3, Con{x4, Con{x5, Con{x6, Con{x7, Con{x8, Con{x9, Con{x10, _}}}}}}}}}}, Ar.arr(U32, order), count, False{}}), d, dn>
-      %Equal.sym(List<&2, U32>, r11, Nil{}, e12) : Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), Con{x1, Con{x2, Con{x3, Con{x4, Con{x5, Con{x6, Con{x7, Con{x8, Con{x9, Con{x10, Con{x11, _}}}}}}}}}}}, Ar.arr(U32, order), count, False{}}), d, dn>
-      +known : Kn.Known = Kn.Known{x11, x10, x9, x8, x7, x6, x5, x4, x3, x2, x1}
+      %Equal.sym(List<&2, U32>, r11, Con{x12, r12}, e12) : Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), Con{x1, Con{x2, Con{x3, Con{x4, Con{x5, Con{x6, Con{x7, Con{x8, Con{x9, Con{x10, Con{x11, _}}}}}}}}}}}, Ar.arr(U32, order), count, False{}}), d, dn>
+      %Equal.sym(List<&2, U32>, r12, Con{x13, r13}, e13) : Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), Con{x1, Con{x2, Con{x3, Con{x4, Con{x5, Con{x6, Con{x7, Con{x8, Con{x9, Con{x10, Con{x11, Con{x12, _}}}}}}}}}}}}, Ar.arr(U32, order), count, False{}}), d, dn>
+      %Equal.sym(List<&2, U32>, r13, Nil{}, e14) : Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), Con{x1, Con{x2, Con{x3, Con{x4, Con{x5, Con{x6, Con{x7, Con{x8, Con{x9, Con{x10, Con{x11, Con{x12, Con{x13, _}}}}}}}}}}}}}, Ar.arr(U32, order), count, False{}}), d, dn>
+      +known : Kn.Known = Kn.Known{x13, x12, x11, x10, x9, x8, x7, x6, x5, x4, x3, x2, x1}
       Begun.on{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, False{}}, known,
-        Rt.On{N, ds, w, m, n, l, Nil{}, order, count, {==}, env_known(N, ds, w, m, n, l, count, d, dn, None{}, known, Rr.KnownOk{x11, x10, x9, x8, x7, x6, x5, x4, x3, x2, x1, {==}, p11, p10, p9, p8, p7, p6, p5, p4, p3, p2, p1}, en), Ar.Both{{==}, ed}}, {==}}
+        Rt.On{N, ds, w, m, n, l, Nil{}, order, count, {==}, env_known(N, ds, w, m, n, l, count, d, dn, None{}, known, Rr.KnownOk{x13, x12, x11, x10, x9, x8, x7, x6, x5, x4, x3, x2, x1, {==}, p13, p12, p11, p10, p9, p8, p7, p6, p5, p4, p3, p2, p1}, en), Ar.Both{{==}, ed}}, {==}}
 
-def of_on(its: List<&2, Bk.Item>, -r: R.Reader, -d: Nat, -dn: Nat, e9: {its == Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}} : List<&2, Bk.Item>}, h: Rt.On<its, r, d, dn, None{}>) -> Begun<Kn.Start.of(r), d, dn>:
-  of_eleven(r, d, dn, (%e9 : Rt.On<_, r, d, dn, None{}>; h))
+def of_on(its: List<&2, Bk.Item>, -r: R.Reader, -d: Nat, -dn: Nat, e9: {its == Con{Bk.Item.term{Kt.Kt.divmod()}, Con{Bk.Item.term{Kt.Kt.divgo()}, Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}} : List<&2, Bk.Item>}, h: Rt.On<its, r, d, dn, None{}>) -> Begun<Kn.Start.of(r), d, dn>:
+  of_thirteen(r, d, dn, (%e9 : Rt.On<_, r, d, dn, None{}>; h))
 
 def get_items(x: Maybe<List<&2, Bk.Item>>) -> List<&2, Bk.Item>:
   match x:
@@ -219,19 +237,19 @@ def is_some(x: Maybe<List<&2, Bk.Item>>) -> Data:
     case Some{_}:
       Unit
 
-def start_of(-r: R.Reader, -d: Nat, -dn: Nat, t: Rt.Tk<Some{Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}, r, d, dn, None{}>) -> Begun<Kn.Start.of(r), d, dn>:
+def start_of(-r: R.Reader, -d: Nat, -dn: Nat, t: Rt.Tk<Some{Con{Bk.Item.term{Kt.Kt.divmod()}, Con{Bk.Item.term{Kt.Kt.divgo()}, Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}}}, r, d, dn, None{}>) -> Begun<Kn.Start.of(r), d, dn>:
   match t:
     case Rt.Tk.lost{e}:
       Empty.absurd(Begun<Kn.Start.of(r), d, dn>, (%e : is_some(_); Unit{}))
     case Rt.Tk.over{o}:
       of_over.any(r, d, dn, o)
     case Rt.Tk.on{its, e, h}:
-      of_on(its, r, d, dn, Equal.sym(List<&2, Bk.Item>, Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}, its, Equal.cong(Maybe<List<&2, Bk.Item>>, List<&2, Bk.Item>, z => get_items(z), Some{Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}, Some{its}, e)), h)
+      of_on(its, r, d, dn, Equal.sym(List<&2, Bk.Item>, Con{Bk.Item.term{Kt.Kt.divmod()}, Con{Bk.Item.term{Kt.Kt.divgo()}, Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}}, its, Equal.cong(Maybe<List<&2, Bk.Item>>, List<&2, Bk.Item>, z => get_items(z), Some{Con{Bk.Item.term{Kt.Kt.divmod()}, Con{Bk.Item.term{Kt.Kt.divgo()}, Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}}}, Some{its}, e)), h)
 
 # The state before the first token
 # --------------------------------
 
-def five(names: Nat, h: {Nat.is_le(23n, P.Pow(names)) == True{} : Bool}) -> {Nat.is_le(5n, names) == True{} : Bool}:
+def five(names: Nat, h: {Nat.is_le(26n, P.Pow(names)) == True{} : Bool}) -> {Nat.is_le(5n, names) == True{} : Bool}:
   match names:
     case 0n:
       h
@@ -293,7 +311,8 @@ def core_of(-s: Kn.Start, +rows: Nat, +names: Nat, b: Begun<s, rows, names>) -> 
       Ro.Read.on{Ro.Reading{Nil{}, {==}, {==}, Nil{}, {==}, rows, names, r2, known, us, U32.shln(1, rows), o, Nw.shln_u(rows), P.Uses{C.Places.near(rows, 18n), K.le.trans(C.Places.near(rows, 18n), 18n, 24n, Cu.nmin_r(rows, 18n), {==}), Nw.fill_full(U32, C.Places.near(rows, 18n), 0)}, {==}}}
 
 def start_new(-r: R.Reader, +d: Nat, +dn: Nat, t: Rt.Tk<Some{Nil{}}, r, d, dn, None{}>) -> Begun<Kn.Start.new(r), d, dn>:
-  start_of(Kn.Reader.tokens(Kn.Known.wnat(), Kn.Reader.tokens(Kn.Known.wzero(), Kn.Reader.nats(r))), d, dn, wbodies(Kn.Reader.nats(r), d, dn, bodies(Kn.Reader.sums(r), d, dn, sums(r, d, dn, t))))
+  start_of(Kn.Reader.tokens(Kn.Known.dm(), Kn.Reader.tokens(Kn.Known.go(), Kn.Reader.tokens(Kn.Known.wnat(), Kn.Reader.tokens(Kn.Known.wzero(), Kn.Reader.nats(r))))), d, dn,
+    dbodies(Kn.Reader.tokens(Kn.Known.wnat(), Kn.Reader.tokens(Kn.Known.wzero(), Kn.Reader.nats(r))), d, dn, wbodies(Kn.Reader.nats(r), d, dn, bodies(Kn.Reader.sums(r), d, dn, sums(r, d, dn, t)))))
 
 def start_ns(+rows: Nat, +book: Nat, +names: Nat, +hr: {Nat.is_le(rows, 24n) == True{} : Bool}, hb: {Nat.is_le(book, 24n) == True{} : Bool}, hs: {Nat.is_eq(book, 12n) == False{} : Bool}, +hn: {Nat.is_le(names, 24n) == True{} : Bool}, -ns: R.Names, f: Rf.First<names, ns>) ->
   Ro.Read<Nil{}, C.Core.start(Kn.Start.new(C.Reader.new(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), ns, names)), U32.shln(1, rows), rows)>:
