@@ -25,6 +25,7 @@ import ./solver_hints.bend as H
 import ./solver_named.bend as Bo
 import ./solver_reach.bend as Re
 import ./solver_shelf.bend as Sf
+import ../shelf.bend as Sh
 
 # The 1s of small books over a change
 # ===================================
@@ -325,8 +326,23 @@ def one_step(b: Bool, +shown: List<&2, Name()>, +i: D.Instance, +w: World(), +c:
     case False{}:
       Unit{}
 
-def one_after(o: Maybe<&2, O.One>, +i: D.Instance, +w: World(), +c: Sl.Change, +k: Name(), +typed: Bool, et: {Typed(i, w, c, Nm.Trie.get(Bool, Sl.Change.name(c), H.Known(Sl.Instance.book(i)))) == typed : Bool}, e: Fl.Fits(Sl.Instance.open(i), w), x: Sp.One.Ok(D.Instance.fill(i, w), k, o)) ->
-  Sp.One.Ok(After(i, w, c), k, O.One.change(o, Sl.Change.name(c), typed)):
+# A 1 of the core that stays, of a def that does not rest on the def that changes, stands after the change. x0: the shelf
+# of the book, whose users give the defs gone that rest on the changed one
+def kept_after(+i: D.Instance, +w: World(), +c: Sl.Change, +k: Name(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +e: Fl.Fits(Sl.Instance.open(i), w),
+  hf: {O.Kept.far(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), k) == True{} : Bool}, x: Sp.Kept.At<D.Instance.fill(i, w), k>) -> Sp.Kept.At<After(i, w, c), k>:
+  ?TODO
+
+def kept_if(far: Bool, +i: D.Instance, +w: World(), +c: Sl.Change, +k: Name(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +e: Fl.Fits(Sl.Instance.open(i), w),
+  ef: {O.Kept.far(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), k) == far : Bool}, +typed: Bool, x: Sp.Kept.At<D.Instance.fill(i, w), k>) -> Sp.One.Ok(After(i, w, c), k, O.One.change(Some{O.One.kept{}}, Sl.Change.name(c), typed, far)):
+  match far:
+    case True{}:
+      kept_after(i, w, c, k, x0, ex0, e, ef, x)
+    case False{}:
+      Unit{}
+
+def one_after(o: Maybe<&2, O.One>, +i: D.Instance, +w: World(), +c: Sl.Change, +k: Name(), +typed: Bool, et: {Typed(i, w, c, Nm.Trie.get(Bool, Sl.Change.name(c), H.Known(Sl.Instance.book(i)))) == typed : Bool}, e: Fl.Fits(Sl.Instance.open(i), w),
+  +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, x: Sp.One.Ok(D.Instance.fill(i, w), k, o)) ->
+  Sp.One.Ok(After(i, w, c), k, O.One.change(o, Sl.Change.name(c), typed, O.Kept.far(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), k))):
   match o:
     case None{}:
       Unit{}
@@ -335,12 +351,13 @@ def one_after(o: Maybe<&2, O.One>, +i: D.Instance, +w: World(), +c: Sl.Change, +
     case Some{O.One{+s, _, False{}}}:
       Unit{}
     case Some{O.One.kept{}}:
-      Unit{}
+      kept_if(O.Kept.far(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), k), i, w, c, k, x0, ex0, e, {==}, typed, x)
 
-def ones_after(ones: Nm.Trie<O.One>, +i: D.Instance, +w: World(), +c: Sl.Change, +typed: Bool, +et: {Typed(i, w, c, Nm.Trie.get(Bool, Sl.Change.name(c), H.Known(Sl.Instance.book(i)))) == typed : Bool}, +e: Fl.Fits(Sl.Instance.open(i), w), ok: Sp.Ones.Ok(D.Instance.fill(i, w), ones)) ->
-  Sp.Ones.Ok(After(i, w, c), O.Ones.change(ones, Sl.Change.name(c), typed)):
+def ones_after(ones: Nm.Trie<O.One>, +i: D.Instance, +w: World(), +c: Sl.Change, +typed: Bool, +et: {Typed(i, w, c, Nm.Trie.get(Bool, Sl.Change.name(c), H.Known(Sl.Instance.book(i)))) == typed : Bool}, +e: Fl.Fits(Sl.Instance.open(i), w),
+  +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, ok: Sp.Ones.Ok(D.Instance.fill(i, w), ones)) ->
+  Sp.Ones.Ok(After(i, w, c), O.Ones.change(ones, Sl.Change.name(c), typed, Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)))):
   match ones ok:
     case Nm.Trie.empty{} _:
       Unit{}
     case Nm.Trie.node{h, +k, +o, +lo, +hi} Sp.And{x, Sp.And{l, r}}:
-      Sp.And{one_after(o, i, w, c, k, typed, et, e, x), Sp.And{ones_after(lo, i, w, c, typed, et, e, l), ones_after(hi, i, w, c, typed, et, e, r)}}
+      Sp.And{one_after(o, i, w, c, k, typed, et, e, x0, ex0, x), Sp.And{ones_after(lo, i, w, c, typed, et, e, x0, ex0, l), ones_after(hi, i, w, c, typed, et, e, x0, ex0, r)}}
