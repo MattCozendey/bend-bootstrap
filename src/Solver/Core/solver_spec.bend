@@ -282,7 +282,7 @@ def Job.Ok(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, j: V.Job) ->
 # the instance has no hole, and no def names one that is not there or is there twice: then its book has all that its defs
 # name, and the core that stays has it
 def Fits(+i: D.Instance) -> Data:
-  {Bool.and(V.Hints.none(V.Hints.bad(Sl.Instance.book(i), Names.marked(i))), V.Names.none(Sl.Instance.open(i))) == True{} : Bool}
+  {V.Instance.fits(i, V.Hints.bad(Sl.Instance.book(i), Names.marked(i))) == True{} : Bool}
 
 # a session of the core that got the book ds said b of the def k
 type Said.At<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -b: Word(8n)> is Data:

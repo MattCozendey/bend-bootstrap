@@ -2262,6 +2262,10 @@ def Names.none(ks: List<&2, List<&2, Word(8n)>>) -> Bool:
     case Con{_, _}:
       False{}
 
+# the instance has no hole, and no def names one that is not there or is there twice (bad: Hints.bad)
+def Instance.fits(+i: D.Instance, +bad: List<&2, Sl.Hint>) -> Bool:
+  Bool.and(Hints.none(bad), Names.none(Sl.Instance.open(i)))
+
 def Paid.of(r: Worked & Stay, i: D.Instance, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, whole: Bool, over: Nm.Trie<Bool>, more: List<&2, Tried>, turns: List<&2, Turn>, fuel: U32) -> Paid & Stay:
   (w, st) = r
   match w:
@@ -2272,8 +2276,14 @@ def Paid.of(r: Worked & Stay, i: D.Instance, names: Nm.Trie<Bool>, bad: List<&2,
 def Compiled.work(c: Compiled, +fuel: U32, qs: List<&2, D.Question>, again: Bool, st: Stay) -> Paid & Stay:
   match c:
     case Compiled{+i, +names, +bad, whole, +over, t, more, turns}:
-      +fits = Bool.and(Hints.none(bad), Names.none(Sl.Instance.open(i)))
-      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again, fits, st), i, names, bad, whole, over, more, turns, fuel)
+      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again, Instance.fits(i, bad), st), i, names, bad, whole, over, more, turns, fuel)
+
+# The core that stays with a new compiled instance. It is made at once, so that sessions that go on from a copy of the
+# compiled instance have it
+def Compiled.stay(c: Compiled) -> Stay:
+  match c:
+    case Compiled{+i, _, +bad, _, _, +t, _, _}:
+      Stay.or(Instance.fits(i, bad), Stay.none{}, Tried.x(t))
 
 def Glance.is_for(m: Maybe<&2, Glance>, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match m:
