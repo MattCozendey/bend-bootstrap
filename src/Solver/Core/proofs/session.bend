@@ -30,6 +30,9 @@ import ./seal_names.bend as Sn
 import ./seal_unnames.bend as Sh
 import ./seal_facts.bend as Sf
 import ./sealed_twice.bend as Sw
+import ./part_lost.bend as Pl
+import ./part_within.bend as Pw
+import ../../../Theory/proofs/part_fill.bend as Pf
 
 # The checks of a session
 # =======================
@@ -102,6 +105,63 @@ def link_s(-N: Mg.Names, +ds: List<&2, Bk.Def>, -N2: Mg.Names, +ds2: List<&2, Bk
     case Ar.All.node{+xs, +ys, l1, l2, e}:
       Ar.All.node{xs, ys, link_s(N, ds, N2, ds2, l, w, xs, l1), link_s(N, ds, N2, ds2, l, w, ys, l2), e}
 
+
+# the books may also be a book and its part (part_lost.bend), one after the other
+type Far<-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>> is Data:
+  Far.link{l: Link<N, ds, N2, ds2>, a: List<&2, Bk.Def>, b: List<&2, Bk.Def>, ea: {a == ds : List<&2, Bk.Def>}, eb: {b == ds2 : List<&2, Bk.Def>}}
+  Far.cut{no: St.NamesOk<N>, uc: St.Uncut(N), ks: Pc.Ks(), a: List<&2, Bk.Def>, ea: {a == ds : List<&2, Bk.Def>}, hw: Pw.Closed(a, ks), en: {N2 == Pc.Cuts(N, ks) : Mg.Names}, ed: {ds2 == Pf.filled(a, ks) : List<&2, Bk.Def>}}
+  Far.then{N1: Mg.Names, ds1: List<&2, Bk.Def>, a: Far<N, ds, N1, ds1>, b: Far<N1, ds1, N2, ds2>}
+
+def Far.no(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, f: Far<N, ds, N2, ds2>) -> St.NamesOk<N2>:
+  match f:
+    case Far.link{l, _, _, _, _}:
+      Link.no(N, ds, N2, ds2, l)
+    case Far.cut{no, _, +ks, _, _, _, en, _}:
+      %Equal.sym(Mg.Names, N2, Pc.Cuts(N, ks), en) : St.NamesOk<_>
+      Pc.names_cut(N, no, ks)
+    case Far.then{N1, ds1, _, b}:
+      Far.no(N1, ds1, N2, ds2, b)
+
+def Far.fw(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +f: Far<N, ds, N2, ds2>, -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -x: S.Weak, p: St.FactW<N, ds, w, x>) -> St.FactW<N2, ds2, w, x>:
+  match f:
+    case Far.link{+l, +a, +b, ea, eb}:
+      %eb : St.FactW<N2, _, w, x>
+      Link.fw(N, a, N2, b, (%Equal.sym(List<&2, Bk.Def>, a, ds, ea) : Link<N, _, N2, b>; %Equal.sym(List<&2, Bk.Def>, b, ds2, eb) : Link<N, ds, N2, _>; l), w, x, (%Equal.sym(List<&2, Bk.Def>, a, ds, ea) : St.FactW<N, _, w, x>; p))
+    case Far.cut{+no, +uc, +ks, +a, ea, +hw, en, ed}:
+      %Equal.sym(Mg.Names, N2, Pc.Cuts(N, ks), en) : St.FactW<_, ds2, w, x>
+      %Equal.sym(List<&2, Bk.Def>, ds2, Pf.filled(a, ks), ed) : St.FactW<Pc.Cuts(N, ks), _, w, x>
+      Pl.factw_cut(N, no, uc, a, ks, hw, kk, M, w, rows, rk, x, (%Equal.sym(List<&2, Bk.Def>, a, ds, ea) : St.FactW<N, _, w, x>; p))
+    case Far.then{N1, ds1, +a, +b}:
+      Far.fw(N1, ds1, N2, ds2, b, kk, M, w, rows, rk, x, Far.fw(N, ds, N1, ds1, a, kk, M, w, rows, rk, x, p))
+
+def Far.fs(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +f: Far<N, ds, N2, ds2>, -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -x: S.Same, p: St.FactS<N, ds, w, x>) -> St.FactS<N2, ds2, w, x>:
+  match f:
+    case Far.link{+l, +a, +b, ea, eb}:
+      %eb : St.FactS<N2, _, w, x>
+      Link.fs(N, a, N2, b, (%Equal.sym(List<&2, Bk.Def>, a, ds, ea) : Link<N, _, N2, b>; %Equal.sym(List<&2, Bk.Def>, b, ds2, eb) : Link<N, ds, N2, _>; l), w, x, (%Equal.sym(List<&2, Bk.Def>, a, ds, ea) : St.FactS<N, _, w, x>; p))
+    case Far.cut{+no, +uc, +ks, +a, ea, +hw, en, ed}:
+      %Equal.sym(Mg.Names, N2, Pc.Cuts(N, ks), en) : St.FactS<_, ds2, w, x>
+      %Equal.sym(List<&2, Bk.Def>, ds2, Pf.filled(a, ks), ed) : St.FactS<Pc.Cuts(N, ks), _, w, x>
+      Pl.facts_cut(N, no, uc, a, ks, hw, kk, M, w, rows, rk, x, (%Equal.sym(List<&2, Bk.Def>, a, ds, ea) : St.FactS<N, _, w, x>; p))
+    case Far.then{N1, ds1, +a, +b}:
+      Far.fs(N1, ds1, N2, ds2, b, kk, M, w, rows, rk, x, Far.fs(N, ds, N1, ds1, a, kk, M, w, rows, rk, x, p))
+
+def far_w(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +f: Far<N, ds, N2, ds2>, -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -a: Ar.Tree<S.Weak>,
+  p: Ar.All<S.Weak, h => St.FactW<N, ds, w, h>, a>) -> Ar.All<S.Weak, h => St.FactW<N2, ds2, w, h>, a>:
+  match p:
+    case Ar.All.leaf{+x, px, e}:
+      Ar.All.leaf{x, Far.fw(N, ds, N2, ds2, f, kk, M, w, rows, rk, x, px), e}
+    case Ar.All.node{+xs, +ys, l1, l2, e}:
+      Ar.All.node{xs, ys, far_w(N, ds, N2, ds2, f, kk, M, w, rows, rk, xs, l1), far_w(N, ds, N2, ds2, f, kk, M, w, rows, rk, ys, l2), e}
+
+def far_s(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +f: Far<N, ds, N2, ds2>, -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -a: Ar.Tree<S.Same>,
+  p: Ar.All<S.Same, h => St.FactS<N, ds, w, h>, a>) -> Ar.All<S.Same, h => St.FactS<N2, ds2, w, h>, a>:
+  match p:
+    case Ar.All.leaf{+x, px, e}:
+      Ar.All.leaf{x, Far.fs(N, ds, N2, ds2, f, kk, M, w, rows, rk, x, px), e}
+    case Ar.All.node{+xs, +ys, l1, l2, e}:
+      Ar.All.node{xs, ys, far_s(N, ds, N2, ds2, f, kk, M, w, rows, rk, xs, l1), far_s(N, ds, N2, ds2, f, kk, M, w, rows, rk, ys, l2), e}
+
 # With no step left, what a check found says nothing
 def weak_dead(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +l: Link<N, ds, N2, ds2>, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M,
   dz: {U32.is_zero(St.M.left(m2)) == True{} : Bool}, -x: S.Weak, p: St.WeakOk<N, ds, w, g, m, x>) -> St.WeakOk<N2, ds2, w, g, m2, x>:
@@ -146,7 +206,7 @@ def across_check(
   +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left0: U32,
   +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open0: Bool,
   ok: St.Ok<St.Ctx{k, N, ds, w0, d0}, w, St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0}}>,
-  +hc: {k == True{} : Bool}, +l: Link<N, ds, N2, ds2>, +da: DefsAt<N2, ds2, w0, defs>, +open: Bool, +left: U32,
+  +hc: {k == True{} : Bool}, +l: Far<N, ds, N2, ds2>, +da: DefsAt<N2, ds2, w0, defs>, +open: Bool, +left: U32,
   hl: {Nat.is_le(Nat.add(U32.to_nat(mark), U32.to_nat(left)), P.Pow(d0)) == True{} : Bool},
   so: {Bool.and(St.Shut(N2), open) == False{} : Bool}, fs: I.FactsAt<ds2, open, wera>, +es: {U32.is_lt(g, 4294967280) == True{} : Bool}
 ) -> I.Begun<St.Ctx{True{}, N2, ds2, w0, d0}, defs, open, St.st(St.M{rows, heads, S.Mask.small(), weak, mark, T.Next(g), 2147483648, left, St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}})>:
@@ -164,14 +224,14 @@ def across_check(
       +nc : {St.Nc(St.Base(u)) == 0n : Nat} = Rs.nc_base(u)
       +nb : {St.Nb(St.Base(u)) == St.Nb(u) : Nat} = Rs.nb_base(u)
       I.Begun{St.Base(u), m2, {==},
-        St.Ok{Link.no(N, ds, N2, ds2, l), x1, d, St.Room{le, de2}, fr2,
+        St.Ok{Far.no(N, ds, N2, ds2, l), x1, d, St.Room{le, de2}, fr2,
           St.Rows.Held{St.Base(u), {==}, Rs.rows_base(True{}, M0, u, u, rows, rkt)},
           (%Equal.sym(Nat, St.Nc(St.Base(u)), 0n, nc) : {mark == U.U(Nat.add(_, M0)) : U32}; Equal.sym(U32, U.U(M0), mark, Gr.back(mark))),
           (%Equal.sym(Nat, St.Nc(St.Base(u)), 0n, nc) : {Nat.is_le(Nat.add(Nat.add(_, M0), U32.to_nat(left)), P.Pow(d)) == True{} : Bool};
            %Equal.sym(Nat, d, d0, de2) : {Nat.is_le(Nat.add(M0, U32.to_nat(left)), P.Pow(_)) == True{} : Bool}; hl),
           (%hc : Ar.All<S.Head, h => St.HeadOk<_, St.Base(u), g2, h>, heads>; I.heads_old(k, w, St.Base(u), g, g2, lt, heads, hs)),
           St.Weaks{wx, wy, we, wsx, wsy, I.weaks_old(N, ds, N2, ds2, w, St.Base(u), m, m2, g, g2, lt, wx, wnear),
-            link_w(N, ds, N2, ds2, l, St.Base(u), wy, Rf.factws_base(k, M0, N, ds, u, rows, rku, wy, (%Equal.sym(Mg.Rows, u, w, eu) : Ar.All<S.Weak, h => St.FactW<N, ds, _, h>, wy>; wfar)))},
+            far_w(N, ds, N2, ds2, l, k, M0, St.Base(u), rows, Rs.rows_base(k, M0, u, u, rows, rku), wy, Rf.factws_base(k, M0, N, ds, u, rows, rku, wy, (%Equal.sym(Mg.Rows, u, w, eu) : Ar.All<S.Weak, h => St.FactW<N, ds, _, h>, wy>; wfar)))},
           {==}, I.stamp_or(m2, g2, 4294967290, {==}, T.next_top(g, es)), {==},
           St.Based.check{{==}, fr, (%Equal.sym(Nat, St.Nb(St.Base(u)), St.Nb(u), nb) : {wtop == U.U(1n+_) : U32}; (%Equal.sym(Mg.Rows, u, w, eu) : {wtop == U.U(1n+St.Nb(_)) : U32}; et)),
             (%Equal.sym(Nat, St.Nb(St.Base(u)), St.Nb(u), nb) : {Nat.is_le(1n+_, M0) == True{} : Bool}; (%Equal.sym(Mg.Rows, u, w, eu) : {Nat.is_le(1n+St.Nb(_), M0) == True{} : Bool}; tm)), b0, ob, dn, fd, fn, ln, de},
@@ -179,7 +239,7 @@ def across_check(
             Rf.heads_base(True{}, u, book, (%hc : Ar.All<S.Head, h => St.HeadOk<_, u, 1, h>, book>; %Equal.sym(Mg.Rows, u, w, eu) : Ar.All<S.Head, h => St.HeadOk<k, _, 1, h>, book>; hb), ob), dn, fd, fn, ln,
             Sk.defs_up(N2, ds2, w0, St.Base(u), x1, defs, P.Pow(dn), de),
             St.Sames{sx, sy, se, ssx, ssy, I.sames_old(N, ds, N2, ds2, w, St.Base(u), m, m2, g, g2, lt, sx, snear),
-              link_s(N, ds, N2, ds2, l, St.Base(u), sy, Rf.factss_base(k, M0, N, ds, u, rows, rku, sy, (%Equal.sym(Mg.Rows, u, w, eu) : Ar.All<S.Same, h => St.FactS<N, ds, _, h>, sy>; sfar))),
+              far_s(N, ds, N2, ds2, l, k, M0, St.Base(u), rows, Rs.rows_base(k, M0, u, u, rows, rku), sy, Rf.factss_base(k, M0, N, ds, u, rows, rku, sy, (%Equal.sym(Mg.Rows, u, w, eu) : Ar.All<S.Same, h => St.FactS<N, ds, _, h>, sy>; sfar))),
               I.facts_at(ds2, open, wera, w2, {==}, {==}, fs)},
             so}},
         {==}, {==}}
@@ -229,7 +289,7 @@ def across_if(
 ) -> I.Begun<St.Ctx{True{}, N2, ds2, w0, d0}, defs, open, C.St.begun(stamps, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>:
   match stamps:
     case True{}:
-      across_check(k, N, ds, N2, ds2, w0, d0, w, rows, heads, mask, weak, n, g, new, left0, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0, ok, hc, l, da, open, left, hl, so, fs, es)
+      across_check(k, N, ds, N2, ds2, w0, d0, w, rows, heads, mask, weak, n, g, new, left0, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0, ok, hc, Far.link{l, ds, ds2, {==}, {==}}, da, open, left, hl, so, fs, es)
     case False{}:
       across_dead(k, N, ds, N2, ds2, w0, d0, w, rows, heads, mask, weak, n, g, new, left0, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0, ok, hc, l, da, open, so, fs)
 
