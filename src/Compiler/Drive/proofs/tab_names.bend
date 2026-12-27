@@ -13,6 +13,7 @@ import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./val_spec.bend as V
 import ./tab_kit.bend as K
+import ./tab_view.bend as Tv
 import ./tab_less.bend as L
 # the laws of other packages that the proofs use are filled in these files
 import ./val_den.bend as Vd
@@ -262,12 +263,22 @@ def ents.at(es: List<&2, Dr.Ent>, -x: R.Cx, -env: Fl.Val, +r: D.Rho(), +i: Nat, 
       (a, b) = h
       ents.at.if(e, rest, x, env, r, i, v, q, a, K.spot(List.length(&2, Dr.Ent, rest), i, l), m => ents.at(rest, x, env, r, i, v, b, q, m))
 
+# the table of the list es of m names is right
+def Ok(-es: List<&2, Dr.Ent>, -m: Nat, -n: Nat, -x: R.Cx, -env: Fl.Val, -r: D.Rho()) -> Data:
+  R.P4({m == List.length(&2, Dr.Ent, es) : Nat}, {m == D.Rho.length(r) : Nat}, {n == Fl.Val.length(env) : Nat}, R.EntsOk(es, x, env, r))
+
+def at.list(es: List<&2, Dr.Ent>, +m: Nat, -n: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: Ok(es, m, n, x, env, r), +i: Nat, +v: Cd.Val, +e: R.Is(D.Rho.at(r, i), v)) -> R.EntOk(Entry.of(es, Nat.sub(m, 1n+i)), x, i, env, r, v):
+  (+a, (b, (_, d))) = h
+  %Equal.sym(Nat, m, List.length(&2, Dr.Ent, es), a) : R.EntOk(Entry.of(es, Nat.sub(_, 1n+i)), x, i, env, r, v)
+  ents.at(es, x, env, r, i, v, d, e, (%a : R.True(Nat.is_lt(i, _)); (%Equal.sym(Nat, m, D.Rho.length(r), b) : R.True(Nat.is_lt(i, _)); length.at(r, i, v, e))))
+
 def tab.at(t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +i: Nat, +v: Cd.Val, +e: R.Is(D.Rho.at(r, i), v)) -> R.EntOk(Dr.Tab.at(t, i), x, i, env, r, v):
   match t:
-    case Dr.Tab{+es, +m, n}:
-      (+a, (b, (_, d))) = h
-      %Equal.sym(Nat, m, List.length(&2, Dr.Ent, es), a) : R.EntOk(Entry.of(es, Nat.sub(_, 1n+i)), x, i, env, r, v)
-      ents.at(es, x, env, r, i, v, d, e, (%a : R.True(Nat.is_lt(i, _)); (%Equal.sym(Nat, m, D.Rho.length(r), b) : R.True(Nat.is_lt(i, _)); length.at(r, i, v, e))))
+    case Dr.Tab{+es, +m, +n}:
+      (+a, (+b, (c, d))) = h
+      +lt = {(%Equal.sym(Nat, m, D.Rho.length(r), b) : R.True(Nat.is_lt(i, _)); length.at(r, i, v, e)) : R.True(Nat.is_lt(i, m))}
+      %Equal.sym(Dr.Ent, Dr.Tab.at(Dr.Tab{es, m, n}, i), Entry.of(D.Ix.list(es, m), Nat.sub(m, 1n+i)), Tv.tab.at(es, m, n, i, lt)) : R.EntOk(_, x, i, env, r, v)
+      at.list(D.Ix.list(es, m), m, n, x, env, r, (a, (b, (c, d))), i, v, e)
 
 def T.tab.at(t, x, env, r, h, i, v, e):
   tab.at(t, x, env, r, h, i, v, e)
@@ -418,19 +429,24 @@ def ents.more(es: List<&2, Dr.Ent>, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +y: May
         name.grow(D.Rho.at(r, List.length(&2, Dr.Ent, rest)), e, x, List.length(&2, Dr.Ent, rest), env, env, K.more.refl(env), r, D.Rho.snoc(r, y), less.snoc(r, y), a)),
         ents.more(rest, x, env, r, y, le.pred(List.length(&2, Dr.Ent, rest), D.Rho.length(r), l), b))
 
+def add.list(+es: List<&2, Dr.Ent>, +m: Nat, -n: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: Ok(es, m, n, x, env, r), +e: Dr.Ent, +v: Cd.Val, k: R.EntOk(e, x, D.Rho.length(r), env, D.Rho.snoc(r, Some{v}), v)) ->
+  Ok(Con{e, es}, 1n+m, n, x, env, D.Rho.snoc(r, Some{v})):
+  (+a, (+b, (c, d))) = h
+  +q = {Equal.trans(Nat, List.length(&2, Dr.Ent, es), m, D.Rho.length(r), Equal.sym(Nat, m, List.length(&2, Dr.Ent, es), a), b) : {List.length(&2, Dr.Ent, es) == D.Rho.length(r) : Nat}}
+  (Equal.cong(Nat, Nat, i => 1n+i, m, List.length(&2, Dr.Ent, es), a),
+    (Equal.trans(Nat, 1n+m, 1n+D.Rho.length(r), D.Rho.length(D.Rho.snoc(r, Some{v})), Equal.cong(Nat, Nat, i => 1n+i, m, D.Rho.length(r), b),
+        Equal.sym(Nat, D.Rho.length(D.Rho.snoc(r, Some{v})), 1n+D.Rho.length(r), rho.snoc.length(r, Some{v}))),
+      (c,
+        ((%Equal.sym(Nat, List.length(&2, Dr.Ent, es), D.Rho.length(r), q) : R.NameOk(D.Rho.at(D.Rho.snoc(r, Some{v}), _), e, x, _, env, D.Rho.snoc(r, Some{v}));
+          name.mk(D.Rho.at(D.Rho.snoc(r, Some{v}), D.Rho.length(r)), e, x, D.Rho.length(r), env, D.Rho.snoc(r, Some{v}), v, rho.last(r, Some{v}), k)),
+          ents.more(es, x, env, r, Some{v}, (%Equal.sym(Nat, List.length(&2, Dr.Ent, es), D.Rho.length(r), q) : R.True(Nat.is_le(_, D.Rho.length(r))); le.refl(D.Rho.length(r))), d)))))
+
 def tab.add(t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +e: Dr.Ent, +v: Cd.Val, k: R.EntOk(e, x, D.Rho.length(r), env, D.Rho.snoc(r, Some{v}), v)) ->
   R.TabOk(Dr.Tab.add(t, e), x, env, D.Rho.snoc(r, Some{v})):
   match t:
-    case Dr.Tab{+es, +m, n}:
-      (+a, (+b, (c, d))) = h
-      +q = {Equal.trans(Nat, List.length(&2, Dr.Ent, es), m, D.Rho.length(r), Equal.sym(Nat, m, List.length(&2, Dr.Ent, es), a), b) : {List.length(&2, Dr.Ent, es) == D.Rho.length(r) : Nat}}
-      (Equal.cong(Nat, Nat, i => 1n+i, m, List.length(&2, Dr.Ent, es), a),
-        (Equal.trans(Nat, 1n+m, 1n+D.Rho.length(r), D.Rho.length(D.Rho.snoc(r, Some{v})), Equal.cong(Nat, Nat, i => 1n+i, m, D.Rho.length(r), b),
-            Equal.sym(Nat, D.Rho.length(D.Rho.snoc(r, Some{v})), 1n+D.Rho.length(r), rho.snoc.length(r, Some{v}))),
-          (c,
-            ((%Equal.sym(Nat, List.length(&2, Dr.Ent, es), D.Rho.length(r), q) : R.NameOk(D.Rho.at(D.Rho.snoc(r, Some{v}), _), e, x, _, env, D.Rho.snoc(r, Some{v}));
-              name.mk(D.Rho.at(D.Rho.snoc(r, Some{v}), D.Rho.length(r)), e, x, D.Rho.length(r), env, D.Rho.snoc(r, Some{v}), v, rho.last(r, Some{v}), k)),
-              ents.more(es, x, env, r, Some{v}, (%Equal.sym(Nat, List.length(&2, Dr.Ent, es), D.Rho.length(r), q) : R.True(Nat.is_le(_, D.Rho.length(r))); le.refl(D.Rho.length(r))), d)))))
+    case Dr.Tab{+es, +m, +n}:
+      %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Dr.Ix.set(es, m, e), 1n+m), Con{e, D.Ix.list(es, m)}, Tv.list.push(es, m, e)) : Ok(_, 1n+m, n, x, env, D.Rho.snoc(r, Some{v}))
+      add.list(D.Ix.list(es, m), m, n, x, env, r, h, e, v, k)
 
 def T.tab.add(t, x, env, r, h, e, v, k):
   tab.add(t, x, env, r, h, e, v, k)
@@ -468,15 +484,23 @@ def ents.set(es: List<&2, Dr.Ent>, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), +i: Nat,
     case Con{+e0, +rest}:
       ents.set.if(e0, rest, x, env, r, i, e, v, q, k, h, K.spot(List.length(&2, Dr.Ent, rest), i, l), m => d => ents.set(rest, x, env, r, i, e, v, q, k, d, m))
 
+def set.list(+es: List<&2, Dr.Ent>, +m: Nat, -n: Nat, -x: R.Cx, -env: Fl.Val, +r: D.Rho(), h: Ok(es, m, n, x, env, r), +i: Nat, +e: Dr.Ent, -v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), k: R.EntOk(e, x, i, env, r, v)) ->
+  Ok(List.set(&2, Dr.Ent, es, Nat.sub(m, 1n+i), e), m, n, x, env, r):
+  (+a, (+b, (c, d))) = h
+  (Equal.trans(Nat, m, List.length(&2, Dr.Ent, es), List.length(&2, Dr.Ent, List.set(&2, Dr.Ent, es, Nat.sub(m, 1n+i), e)), a,
+      Equal.sym(Nat, List.length(&2, Dr.Ent, List.set(&2, Dr.Ent, es, Nat.sub(m, 1n+i), e)), List.length(&2, Dr.Ent, es), set.length(es, Nat.sub(m, 1n+i), e))),
+    (b, (c,
+      (%Equal.sym(Nat, m, List.length(&2, Dr.Ent, es), a) : R.EntsOk(List.set(&2, Dr.Ent, es, Nat.sub(_, 1n+i), e), x, env, r);
+        ents.set(es, x, env, r, i, e, v, g, k, d, (%a : R.True(Nat.is_lt(i, _)); (%Equal.sym(Nat, m, D.Rho.length(r), b) : R.True(Nat.is_lt(i, _)); length.at(r, i, v, g))))))))
+
 def tab.set(t: Dr.Tab, -x: R.Cx, -env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +i: Nat, +e: Dr.Ent, -v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), k: R.EntOk(e, x, i, env, r, v)) -> R.TabOk(Dr.Tab.set(t, i, e), x, env, r):
   match t:
-    case Dr.Tab{+es, +m, n}:
+    case Dr.Tab{+es, +m, +n}:
       (+a, (+b, (c, d))) = h
-      (Equal.trans(Nat, m, List.length(&2, Dr.Ent, es), List.length(&2, Dr.Ent, List.set(&2, Dr.Ent, es, Nat.sub(m, 1n+i), e)), a,
-          Equal.sym(Nat, List.length(&2, Dr.Ent, List.set(&2, Dr.Ent, es, Nat.sub(m, 1n+i), e)), List.length(&2, Dr.Ent, es), set.length(es, Nat.sub(m, 1n+i), e))),
-        (b, (c,
-          (%Equal.sym(Nat, m, List.length(&2, Dr.Ent, es), a) : R.EntsOk(List.set(&2, Dr.Ent, es, Nat.sub(_, 1n+i), e), x, env, r);
-            ents.set(es, x, env, r, i, e, v, g, k, d, (%a : R.True(Nat.is_lt(i, _)); (%Equal.sym(Nat, m, D.Rho.length(r), b) : R.True(Nat.is_lt(i, _)); length.at(r, i, v, g))))))))
+      +lt = {(%Equal.sym(Nat, m, D.Rho.length(r), b) : R.True(Nat.is_lt(i, _)); length.at(r, i, v, g)) : R.True(Nat.is_lt(i, m))}
+      %Equal.sym(Dr.Tab, Dr.Tab.set(Dr.Tab{es, m, n}, i, e), Dr.Tab{Dr.Ix.set(es, i, e), m, n}, Tv.tab.set(es, m, n, i, e, lt)) : R.TabOk(_, x, env, r)
+      %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Dr.Ix.set(es, i, e), m), List.set(&2, Dr.Ent, D.Ix.list(es, m), Nat.sub(m, 1n+i), e), Tv.list.set(es, m, i, e, lt)) : Ok(_, m, n, x, env, r)
+      set.list(D.Ix.list(es, m), m, n, x, env, r, (a, (b, (c, d))), i, e, v, g, k)
 
 def T.tab.set(t, x, env, r, h, i, e, v, g, k):
   tab.set(t, x, env, r, h, i, e, v, g, k)
@@ -484,11 +508,11 @@ def T.tab.set(t, x, env, r, h, i, e, v, g, k):
 # the code binds one value more
 def T.tab.bind(t, x, env, r, h, u):
   match t:
-    case Dr.Tab{+es, m, +n}:
+    case Dr.Tab{+es, +m, +n}:
       (a, (b, (c, d))) = h
       (a, (b, (Equal.trans(Nat, 1n+n, 1n+Fl.Val.length(env), Fl.Val.length(Fl.Val.snoc(env, u)), Equal.cong(Nat, Nat, i => 1n+i, n, Fl.Val.length(env), c),
           Equal.sym(Nat, Fl.Val.length(Fl.Val.snoc(env, u)), 1n+Fl.Val.length(env), K.snoc.length(env, u))),
-        ents.grow(es, x, env, Fl.Val.snoc(env, u), K.snoc.more(env, u), r, d))))
+        ents.grow(D.Ix.list(es, m), x, env, Fl.Val.snoc(env, u), K.snoc.more(env, u), r, d))))
 
 # States
 # ------
