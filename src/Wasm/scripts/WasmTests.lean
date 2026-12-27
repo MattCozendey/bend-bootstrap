@@ -1401,13 +1401,15 @@ def Model.ofBook (choices : Bool) : IO (Model Term) := do
     | throw (IO.userError s!"{engineName} has no field calls")
   -- the model's fuel per instantiation and invocation, enough for a loop over
   -- a page's 2^16 bytes (memory_grow.wast) and for a million tail calls
-  -- (return_call_ref.wast), and its engine (Wasm.Engine): a
+  -- (return_call_ref.wast), made by a loop, since the recursion of Form.nat
+  -- overflows the stack of Lean's interpreter; and its engine (Wasm.Engine): a
   -- memory limit of 2^16 pages, the spec's own limit for 32-bit memories; it
   -- refuses no grow within it and no call (no answers), accepts each module,
   -- as the spec's interpreter does, and chooses by its bits (BITS)
   let bs := if choices then List.replicate 100000 (Form.bool true) else []
   let engine := ctor engineName [bits 64 65536, list [], Form.bool true, list [], list bs]
-  let c : Cfg := { B, fuel := Form.nat 16000000, engine, names, calls }
+  let fuel := Nat.repeat (fun n => ctor "Succ" [n]) 16000000 (ctor "Zero" [])
+  let c : Cfg := { B, fuel, engine, names, calls }
   pure { names, start := pure (), instantiate := (pure <| c.instantiate ·), invoke := (pure <| c.invoke · · · ·), get := (pure <| c.get · ·) }
 
 -- runs the scripts, a thread for each of ms, and writes the report
