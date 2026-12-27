@@ -559,6 +559,8 @@ def rule_named(-N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -k: Mg.N
       St.RuleOk.nat{ef, ek, ev, dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 12n), Kt.Kt.inc(), e1), dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 13n), Kt.Kt.step(), e2), dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 14n), Kt.Kt.u32(0n), e3)}
     case St.RuleOk.wnat{ef, ek, ev, e1, e2}:
       St.RuleOk.wnat{ef, ek, ev, dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 13n), Kt.Kt.step(), e1), dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 20n), Kt.Kt.wzero(), e2)}
+    case St.RuleOk.divmod{ef, ek, ev, e1}:
+      St.RuleOk.divmod{ef, ek, ev, dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 23n), Kt.Kt.divgo(), e1)}
 
 def def_named(-N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: Mg.Name, +i: U32, -x: S.Def, o: St.DefOk<N, ds, w, i, x>) -> St.DefOk<Named(N, k), ds, w, i, x>:
   match o:
