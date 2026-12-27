@@ -35,6 +35,7 @@ import { getSession, getTurn } from "../../Session/host.ts";
 import { getFileHash, getInputsHash, REPO, run, runModule, SEED } from "../../Shared/shared.ts";
 import { type Effort, getAnswers, getReaches, MOST_FUEL, sendBook, type Turn } from "./ask.ts";
 import { getBook, getDefs } from "./bytes.ts";
+import { getCompact } from "./compact.ts";
 import { type Change, type Def, getChanged, getEdit, getRefs, getRefusal, type Hint, type Instance, isRefusal, type Name, type Reaches, readBook, readRefs, type Row, type Term } from "./protocol.ts";
 import { getHintText, getTermText } from "./show.ts";
 
@@ -232,7 +233,7 @@ if (missing.length > 0) {
   console.error(`the book has no def ${missing.join(", ")}`);
   process.exit(1);
 }
-const book = getBook(defs);
+const book = getCompact(getBook(defs));
 sendBook(turn, (at, size) => book.subarray(at, at + size), holes);
 say(`the book is read: ${defs.length} defs`, since);
 let state: State = { instance: { defs, holes }, isFound: false };

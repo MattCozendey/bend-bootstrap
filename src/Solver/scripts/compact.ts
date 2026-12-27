@@ -1,8 +1,7 @@
 // The compact bytes of a book (src/Solver/Program/compact.bend), from the bytes that write gives, one def after the other.
 // It writes what pack writes (src/Solver/Compact.lean), byte for byte: Judge.lean makes those bytes too and compares them.
 //
-// Each name of at least MIN_NAME bytes, and each term of at least MIN_TERM tokens, is a part where it first comes; where
-// it comes again, the number of its part. At most ROOM parts begin.
+// The parts are those of pack, with the same two walks.
 //
 // This file has mutation for speed: our own book has 300 MB of bytes.
 
@@ -12,16 +11,18 @@ const BEGIN = 253;
 const END = 254;
 const REF = 255;
 const ROOM = 2 ** 23;
-const MIN_NAME = 2;
-const MIN_TERM = 6;
+const MIN_NAME = 3;
+const MIN_TERM = 7;
 // the tokens of DataForm.lean
-const TOKEN = { zero: 3, succ: 4, word: 5, letter: 6, names: 8, def: 13, var: 14, ref: 15, lab: 27 } as const;
+const TOKEN = { zero: 3, succ: 4, word: 5, letter: 6, names: 8, defs: 12, def: 13, var: 14, ref: 15, lab: 27 } as const;
 const [FIRST_TERM, LAST_TERM] = [14, 32];
 // how many items each tag from 0 to 32 takes off the stack (src/Book/impl.bend)
 const POPS = Int8Array.from([0, 0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 0, 2, 4, 1, 1, 2, 3, 1, 2, 3, 2, 3, 3, 3, 1, 1, 1, 3, 0, 3, 0, 3]);
 const NONE = -1;
 // the kinds of items, in the low bits of their keys
 const [TERM, NAME, NAT, LEAF] = [0, 1, 2, 3];
+// what see learned of a name or a term: not met, met once, met again
+const SEEN = { no: 0, once: 1, again: 2 } as const;
 
 // functions
 
@@ -135,14 +136,18 @@ const getNames = (): ((bytes: Uint8Array, from: number, to: number) => number) =
   }
 };
 
-// the packer of the defs of one book, in the order of its bytes: each call gives the compact bytes of the next def
-export const getPacker = (): ((def: Uint8Array) => Uint8Array) => {
+// the packer of the defs of one book, in the order of its bytes. see takes each def once, in that order, to learn which
+// names and terms come again; then pack gives the compact bytes of each def, in the same order
+export const getPacker = (): { readonly see: (def: Uint8Array) => void; readonly pack: (def: Uint8Array) => Uint8Array } => {
   const findTerm = getTable();
   const findName = getNames();
   // the number of the part of each term and each name, or NONE
   let termParts = new Int32Array(2 ** 20).fill(NONE);
   let nameParts = new Int32Array(2 ** 16).fill(NONE);
-  let [begun, ended] = [0, 0];
+  // what see learned of each term and each name: one of SEEN
+  let termSeen = new Uint8Array(2 ** 20);
+  let nameSeen = new Uint8Array(2 ** 16);
+  let [begunSeen, begun, ended] = [0, 0, 0];
   let out = new Uint8Array(2 ** 16);
   let size = 0;
   // for each item of a def: its key, its first and last token, the first of its parts and how many
@@ -152,15 +157,19 @@ export const getPacker = (): ((def: Uint8Array) => Uint8Array) => {
   let kids = new Int32Array(3 * 2 ** 16);
   let todo = new Int32Array(4 * 2 ** 16);
   let stack = new Int32Array(2 ** 16);
+  // how many letters come before each token
+  let letters = new Int32Array(2 ** 16);
+  let items = 0;
   const reserve = (count: number): void => {
-    if (count <= keys.length) return;
-    const room = 2 ** Math.ceil(Math.log2(count));
-    [keys, firsts, lasts, kids, todo, stack] = [new Int32Array(room), new Int32Array(room), new Int32Array(room), new Int32Array(3 * room), new Int32Array(4 * room), new Int32Array(room)];
+    if (count < keys.length) return;
+    const room = 2 ** Math.ceil(Math.log2(count + 1));
+    [keys, firsts, lasts, kids, todo, stack, letters] = [new Int32Array(room), new Int32Array(room), new Int32Array(room), new Int32Array(3 * room),
+      new Int32Array(4 * room), new Int32Array(room), new Int32Array(room)];
   };
-  const grown = (parts: Int32Array<ArrayBuffer>, id: number): Int32Array<ArrayBuffer> => {
-    if (id < parts.length) return parts;
-    const more = new Int32Array(2 ** Math.ceil(Math.log2(id + 1))).fill(NONE);
-    more.set(parts);
+  const grown = <T extends Int32Array<ArrayBuffer> | Uint8Array<ArrayBuffer>>(table: T, id: number, empty: number): T => {
+    if (id < table.length) return table;
+    const more = (table instanceof Int32Array ? new Int32Array(2 ** Math.ceil(Math.log2(id + 1))) : new Uint8Array(2 ** Math.ceil(Math.log2(id + 1)))).fill(empty) as T;
+    more.set(table);
     return more;
   };
   const room = (more: number): void => {
@@ -169,32 +178,35 @@ export const getPacker = (): ((def: Uint8Array) => Uint8Array) => {
     bigger.set(out.subarray(0, size));
     out = bigger;
   };
+  // the tags of the tokens, and the letter of each letter
   const putTokens = (def: Uint8Array, first: number, last: number): void => {
-    const length = 2 * (last - first + 1);
-    room(length);
-    if (length > 64) out.set(def.subarray(2 * first, 2 * last + 2), size);
-    else for (let i = 0; i < length; i++) out[size + i] = def[2 * first + i] ?? 0;
-    size += length;
+    room(2 * (last - first + 1));
+    for (let i = first; i <= last; i++) {
+      const tag = def[2 * i] ?? 0;
+      out[size++] = tag;
+      if (tag === TOKEN.letter) out[size++] = def[2 * i + 1] ?? 0;
+    }
   };
   const putRef = (part: number): void => {
-    room(5);
+    room(4);
     out[size] = REF;
-    out[size + 1] = part >>> 24;
-    out[size + 2] = (part >>> 16) & 255;
-    out[size + 3] = (part >>> 8) & 255;
-    out[size + 4] = part & 255;
-    size += 5;
+    out[size + 1] = part >>> 16;
+    out[size + 2] = (part >>> 8) & 255;
+    out[size + 3] = part & 255;
+    size += 4;
   };
   const putByte = (byte: number): void => {
     room(1);
     out[size++] = byte;
   };
-  return (def) => {
+  // the items, one for each whole name, nat and term, and the others
+  const readItems = (def: Uint8Array): void => {
     const count = def.length / 2;
     reserve(count);
-    // the items, one for each whole name, nat and term, and the others
-    let items = 0;
+    items = 0;
     let height = 0;
+    letters[0] = 0;
+    for (let i = 0; i < count; i++) letters[i + 1] = (letters[i] ?? 0) + (def[2 * i] === TOKEN.letter ? 1 : 0);
     // the last token puts the def into the list of the book, which is not in these bytes
     for (let i = 0; i < count - 1; i++) {
       const tag = def[2 * i] ?? 0;
@@ -235,16 +247,64 @@ export const getPacker = (): ((def: Uint8Array) => Uint8Array) => {
       }
       stack[height++] = item;
     }
+  };
+  // whether the item can be a part: a name of at least MIN_NAME letters, or a term of at least MIN_TERM compact bytes
+  const isPart = (at: number): boolean => {
+    const kind = (keys[at] ?? 0) & 3;
+    const [first, last] = [firsts[at] ?? 0, lasts[at] ?? 0];
+    return kind === NAME ? last - first >= MIN_NAME : kind === TERM && last - first + 1 + (letters[last + 1] ?? 0) - (letters[first] ?? 0) >= MIN_TERM;
+  };
+  // the parts of the item, the first one last on the list
+  const putKids = (def: Uint8Array, at: number): void => {
+    if ((def[2 * (lasts[at] ?? 0)] ?? 0) === TOKEN.def) todo[tops++] = at - 1;
+    for (let j = 2; j >= 0; j--) {
+      const kid = kids[3 * at + j] ?? NONE;
+      if (kid !== NONE) todo[tops++] = kid;
+    }
+  };
+  // whether the item is one token or a run of tokens with no parts
+  const isFlat = (at: number): boolean => {
+    const kind = (keys[at] ?? 0) & 3;
+    return kind === NAME || kind === NAT || (kind === LEAF && firsts[at] === lasts[at]);
+  };
+  let tops = 0;
+  const see = (def: Uint8Array): void => {
+    readItems(def);
+    tops = 0;
+    todo[tops++] = items - 1;
+    while (tops > 0) {
+      const at = todo[--tops] ?? 0;
+      if (isPart(at)) {
+        const key = keys[at] ?? 0;
+        const id = key >>> 2;
+        const isName = (key & 3) === NAME;
+        if (isName) nameSeen = grown(nameSeen, id, SEEN.no);
+        else termSeen = grown(termSeen, id, SEEN.no);
+        const seen = isName ? nameSeen : termSeen;
+        if (seen[id] !== SEEN.no) {
+          seen[id] = SEEN.again;
+          continue;
+        }
+        if (begunSeen < ROOM) {
+          begunSeen++;
+          seen[id] = SEEN.once;
+        }
+      }
+      if (!isFlat(at)) putKids(def, at);
+    }
+  };
+  const pack = (def: Uint8Array): Uint8Array => {
+    readItems(def);
+    const count = def.length / 2;
     size = 0;
     // a part ends at -1 - item; the own token of the item at count + item
-    let tops = 0;
+    tops = 0;
     todo[tops++] = items - 1;
     while (tops > 0) {
       const at = todo[--tops] ?? 0;
       if (at < 0) {
-        const item = -1 - at;
+        const key = keys[-1 - at] ?? 0;
         putByte(END);
-        const key = keys[item] ?? 0;
         if ((key & 3) === NAME) nameParts[key >>> 2] = ended++;
         else termParts[key >>> 2] = ended++;
         continue;
@@ -254,38 +314,42 @@ export const getPacker = (): ((def: Uint8Array) => Uint8Array) => {
         putTokens(def, last, last);
         continue;
       }
-      const key = keys[at] ?? 0;
-      const kind = key & 3;
-      const [first, last] = [firsts[at] ?? 0, lasts[at] ?? 0];
-      const isPart = kind === NAME ? last - first >= MIN_NAME : kind === TERM && last - first + 1 >= MIN_TERM;
-      if (isPart) {
+      if (isPart(at)) {
+        const key = keys[at] ?? 0;
         const id = key >>> 2;
-        if (kind === NAME) nameParts = grown(nameParts, id);
-        else termParts = grown(termParts, id);
-        const part = (kind === NAME ? nameParts[id] : termParts[id]) ?? NONE;
+        const isName = (key & 3) === NAME;
+        if (isName) nameParts = grown(nameParts, id, NONE);
+        else termParts = grown(termParts, id, NONE);
+        const part = (isName ? nameParts : termParts)[id] ?? NONE;
         if (part !== NONE) {
           putRef(part);
           continue;
         }
-        if (begun < ROOM) {
+        if ((isName ? nameSeen : termSeen)[id] === SEEN.again && begun < ROOM) {
           begun++;
           putByte(BEGIN);
           todo[tops++] = -1 - at;
         }
       }
-      if (kind === NAME || kind === NAT || (kind === LEAF && first === last)) {
-        putTokens(def, first, last);
+      if (isFlat(at)) {
+        putTokens(def, firsts[at] ?? 0, lasts[at] ?? 0);
         continue;
       }
       todo[tops++] = count + at;
-      // the flag of a Def, then its other parts, the first one last on the list
-      if ((def[2 * last] ?? 0) === TOKEN.def) todo[tops++] = at - 1;
-      for (let j = 2; j >= 0; j--) {
-        const kid = kids[3 * at + j] ?? NONE;
-        if (kid !== NONE) todo[tops++] = kid;
-      }
+      putKids(def, at);
     }
     putTokens(def, count - 1, count - 1);
     return out.slice(0, size);
   };
+  return { see, pack };
+};
+
+// the compact bytes of a book from its bytes: the first token, then the defs, each up to the token that puts it into the list
+export const getCompact = (book: Uint8Array): Uint8Array => {
+  const ends: number[] = [];
+  for (let i = 2; i < book.length; i += 2) if (book[i] === TOKEN.defs) ends.push(i + 2);
+  const defs = ends.map((end, i) => book.subarray(ends[i - 1] ?? 2, end));
+  const { see, pack } = getPacker();
+  for (const def of defs) see(def);
+  return Buffer.concat([Uint8Array.of(book[0] ?? 0), ...defs.map(pack)]);
 };
