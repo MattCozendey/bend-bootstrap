@@ -43,6 +43,71 @@ def exps.more(es: List<&2, Nt.Exp>, +n: Nat, +m: Nat, +l: V.Le(n, m), h: V.Exps.
       (a, b) = h
       (exp.more(e, n, m, l, a), exps.more(rest, n, m, l, b))
 
+# a code that is fine with n locals is fine with more
+def ins.more(c: Nt.Ins, +n: Nat, +m: Nat, +l: V.Le(n, m), -fs: List<&2, Nt.Fun>, h: V.Ins.ok(c, n, fs)) -> V.Ins.ok(c, m, fs):
+  match c:
+    case Nt.Ins.let{+e, +d}:
+      (a, b) = h
+      (exp.more(e, n, m, l, a), ins.more(d, 1n+n, 1n+m, l, fs, b))
+    case Nt.Ins.if{_, +x, +y, +g, +k}:
+      (t, h1) = h
+      (a, h2) = h1
+      (b, h3) = h2
+      (u, v) = h3
+      (t, (exp.more(x, n, m, l, a), (exp.more(y, n, m, l, b), (ins.more(g, n, m, l, fs, u), ins.more(k, n, m, l, fs, v)))))
+    case Nt.Ins.cell{_, +es, +d}:
+      (a, b) = h
+      (exps.more(es, n, m, l, a), ins.more(d, 1n+n, 1n+m, l, fs, b))
+    case Nt.Ins.call{_, +es, +d}:
+      (a, h1) = h
+      (u, b) = h1
+      (exps.more(es, n, m, l, a), (u, ins.more(d, 1n+n, 1n+m, l, fs, b)))
+    case Nt.Ins.fix{_, +x, +y, +z, _, +es, +d}:
+      (t, h1) = h
+      (a, h2) = h1
+      (b, h3) = h2
+      (w, h4) = h3
+      (q, h5) = h4
+      (u, v) = h5
+      (t, (exp.more(x, n, m, l, a), (exp.more(y, n, m, l, b), (exp.more(z, n, m, l, w), (exps.more(es, n, m, l, q), (u, ins.more(d, 1n+n, 1n+m, l, fs, v)))))))
+    case Nt.Ins.store{+a0, _, +e, +d}:
+      (a, h1) = h
+      (b, v) = h1
+      (exp.more(a0, n, m, l, a), (exp.more(e, n, m, l, b), ins.more(d, n, m, l, fs, v)))
+    case Nt.Ins.set{_, +e, +d}:
+      (t, h1) = h
+      (b, v) = h1
+      (t, (exp.more(e, n, m, l, b), ins.more(d, n, m, l, fs, v)))
+    case Nt.Ins.put{+a0, +x, +e, +d}:
+      (a, h1) = h
+      (b, h2) = h1
+      (w, v) = h2
+      (exp.more(a0, n, m, l, a), (exp.more(x, n, m, l, b), (exp.more(e, n, m, l, w), ins.more(d, n, m, l, fs, v))))
+    case Nt.Ins.grow{+e, +d}:
+      (a, b) = h
+      (exp.more(e, n, m, l, a), ins.more(d, 1n+n, 1n+m, l, fs, b))
+    case Nt.Ins.flat_get{+e, +d}:
+      (a, b) = h
+      (exp.more(e, n, m, l, a), ins.more(d, 1n+n, 1n+m, l, fs, b))
+    case Nt.Ins.flat_set{+a0, +e, +d}:
+      (a, h1) = h
+      (b, v) = h1
+      (exp.more(a0, n, m, l, a), (exp.more(e, n, m, l, b), ins.more(d, n, m, l, fs, v)))
+    case Nt.Ins.flat_grow{+e, +d}:
+      (a, b) = h
+      (exp.more(e, n, m, l, a), ins.more(d, 1n+n, 1n+m, l, fs, b))
+    case Nt.Ins.jump{_, +es}:
+      (a, t) = h
+      (exps.more(es, n, m, l, a), t)
+    case Nt.Ins.goto{+e, +es}:
+      (a, h1) = h
+      (b, t) = h1
+      (exp.more(e, n, m, l, a), (exps.more(es, n, m, l, b), t))
+    case Nt.Ins.ret{+e}:
+      exp.more(e, n, m, l, h)
+    case Nt.Ins.trap{}:
+      h
+
 def le.up(b: Nat, +c: Nat) -> V.Le(c, Nat.add(b, c)):
   match b:
     case 0n:

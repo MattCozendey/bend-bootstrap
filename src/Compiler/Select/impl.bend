@@ -454,6 +454,12 @@ def Ctor.ins(t: Tree, +k: List<&2, Word(8n)>, es: List<&2, Nt.Exp>, c: Nt.Ins) -
     case _:
       Ctor.special(Nt.Special.of(k), k, es, c)
 
+# Op.whole of the word x, in the locals l (the pair of its components of the quantity Q1, when x is
+# a pair of the quantity Q2) and 1 + l (the value)
+def Whole.ins(+x: Nt.Exp, +l: Nat, c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.cell{Nt.Cell.pair{Bk.Quan.Q1{}}, Con{Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, x, Exp.any(), Nt.Exp.load{x, 0n}, x}, Con{Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, x, Exp.any(), Nt.Exp.load{x, 1n}, x}, Nil{}}},
+    Nt.Ins.let{Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, x, Exp.any(), Nt.Exp.loc{l}, x}, c}}
+
 # l: the local that o binds
 def Op.ins(o: Fl.Op, +env: Env, +l: Nat, c: Nt.Ins) -> Nt.Ins:
   match o:
@@ -472,6 +478,8 @@ def Op.ins(o: Fl.Op, +env: Env, +l: Nat, c: Nt.Ins) -> Nt.Ins:
       Nt.Ins.let{Nt.Exp.op{Nt.Op.prim{p}, Atom.exp(env, a), Atom.exp(env, b)}, Prim.ins(Prim.grows(p), l, c)}
     case Fl.Op.pick{r, a, b, x, y}:
       Nt.Ins.let{Nt.Exp.if{Nt.Test.rel{r}, Atom.exp(env, a), Atom.exp(env, b), Atom.exp(env, x), Atom.exp(env, y)}, c}
+    case Fl.Op.whole{x}:
+      Whole.ins(Atom.exp(env, x), l, c)
 
 # the fields of the constructor k at the local l: loads, or locals when k can
 # be a number
@@ -604,6 +612,8 @@ def Write.call(x: Fl.Atom, +env: Env, a: Fl.Atom, i: Fl.Atom, v: Fl.Atom, c: Nt.
 # the instructions of c, with the environment env, the frame k and n locals
 def Code.gen(c: Fl.Code, +env: Env, +k: Nt.Exp, +n: Nat) -> Gen:
   match c:
+    case Fl.Code.op{Fl.Op.whole{x}, c2}:
+      Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{1n+n}), k, 2n+n), 2n, d => Whole.ins(Atom.exp(env, x), n, d))
     case Fl.Code.op{+o, c2}:
       Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(o), d => Op.ins(o, env, n, d))
     case Fl.Code.push{f, +as, c2}:
@@ -1089,6 +1099,8 @@ def Op.atoms(o: Fl.Op) -> List<&2, Fl.Atom>:
       [a, b]
     case Fl.Op.pick{_, a, b, x, y}:
       [a, b, x, y]
+    case Fl.Op.whole{x}:
+      [x]
 
 def Op.on(o: Fl.Op, +as: List<&2, Fl.Atom>) -> Fl.Op:
   match o:
@@ -1106,6 +1118,8 @@ def Op.on(o: Fl.Op, +as: List<&2, Fl.Atom>) -> Fl.Op:
       Fl.Op.prim{p, Atoms.nth(as, 0n), Atoms.nth(as, 1n)}
     case Fl.Op.pick{r, _, _, _, _}:
       Fl.Op.pick{r, Atoms.nth(as, 0n), Atoms.nth(as, 1n), Atoms.nth(as, 2n), Atoms.nth(as, 3n)}
+    case Fl.Op.whole{_}:
+      Fl.Op.whole{Atoms.nth(as, 0n)}
 
 # r atoms, the levels from n on
 def Locs.from(r: Nat, +n: Nat) -> List<&2, Fl.Atom>:

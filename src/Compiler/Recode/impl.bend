@@ -279,6 +279,8 @@ def Op.is(+ls: Levels(), o: Fl.Op, p: Fl.Op) -> Bool:
       Prim.same(t, u) && (Atom.is(ls, a, c) && Atom.is(ls, b, d))
     case Fl.Op.pick{r, a, b, x, y} Fl.Op.pick{s, c, d, z, w}:
       Rel.same(r, s) && (Atom.is(ls, a, c) && (Atom.is(ls, b, d) && (Atom.is(ls, x, z) && Atom.is(ls, y, w))))
+    case Fl.Op.whole{x} Fl.Op.whole{y}:
+      Atom.is(ls, x, y)
     case _ _:
       False{}
 

@@ -263,6 +263,8 @@ def ops.one(o: Fl.Op, +p: Fs.Prog, +s: Fl.Step, +c: Fl.Code, +g: Fl.Val, +G: Y.F
       Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.prim{a, b, d}, c}, g, G}}), y)
     case Fl.Op.pick{+a, +b, +d, +x, +z}:
       Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.pick{a, b, d, x, z}, c}, g, G}}), y)
+    case Fl.Op.whole{+a}:
+      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.whole{a}, c}, g, G}}), y)
 
 def ops(os: G.Oper(), +p: Fs.Prog, +s: Fl.Step, +c: Fl.Code, +g: Fl.Val, +G: Y.Frs(), +g1: Fl.Val, h: G.Ops(os, g, g1), k: Seg(p, s, Fl.Step.next{Fl.State{c, g1, G}})) -> Seg(p, s, Fl.Step.next{Fl.State{Sl.Ops.code(os, c), g, G}}):
   match os:

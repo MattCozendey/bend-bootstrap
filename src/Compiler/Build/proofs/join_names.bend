@@ -166,6 +166,8 @@ def op.keep(o: Fl.Op, +env: List<&2, Sl.Sym>, +s: Nt.Side, +k: N.Name(), g: H.Tr
       K.ff(H.True(Op.has(Sl.Op.on(Fl.Op.prim{p, a, b}, Ats([a, b], env)), s, k)), g)
     case Fl.Op.pick{_, _, _, +a, +b}:
       N.or.map(Atom.has(a, s, k), Atom.has(b, s, k), Atom.has(At(env, a), s, k), Atom.has(At(env, b), s, k), g, q => atom.keep(a, env, s, k, q), q => atom.keep(b, env, s, k, q))
+    case Fl.Op.whole{+x}:
+      atom.keep(x, env, s, k, g)
 
 # a level that is a U32 is no constant, so it names nothing
 def u32.no(a: Fl.Atom, -env: List<&2, Sl.Sym>, -ks: List<&2, Sl.Known>, -s: Nt.Side, -k: N.Name(), -G: Type, e: H.True(Sl.Atom.is_u32(ks, At(env, a))), h: H.True(Atom.has(a, s, k))) -> G:
