@@ -15,6 +15,7 @@ import ../impl.bend as Cr
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
 import ./checks_price.bend as Pc
+import ./checks_kept.bend as Kk
 import ./solver_every.bend as E
 import ./store_grow.bend as Gr
 import ./solver_out.bend as O
@@ -799,8 +800,27 @@ def ran(+n: Nat, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.T
 
 # LEMMA (law change 1, open): the run in the core that stays settles the question, or leaves a failure at the step s.
 # bs: the letters that the core that stays said of the asked defs; add the facts of the core that it needs
-def kept_ends(+bs: List<&2, Word(8n)>, +j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>) -> After<ks, open, over, s, V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t)>:
-  ?TODO
+def kept_heard(h: V.Heard, +j: V.Job, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +bs: List<&2, Word(8n)>, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>,
+  +eh: {V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{}) == h : V.Heard}, hs: {V.Job.serves(j, ks, V.Names.part(ks, x), open) == True{} : Bool}, le: Le(s, Job.step(j)),
+  hl: Kk.Len(V.Kept.book(V.Job.asked(j), x), bs), hf: Kk.Fits.All(V.Kept.book(V.Job.asked(j), x), 0n), hc: Kk.Cover(ks, V.Kept.book(V.Job.asked(j), x), V.Part.s(V.Job.old(j)), ps, os)) ->
+  After<ks, open, over, s, V.Tried.kept.heard(h, j, V.Tried{w, x, ps, V.Ones.kept(V.Kept.book(V.Job.asked(j), x), bs, V.Part.s(V.Job.old(j)), os), fs, rs, g})>:
+  match h:
+    case V.Heard{Nil{}, sure}:
+      +os2 = V.Ones.kept(V.Kept.book(V.Job.asked(j), x), bs, V.Part.s(V.Job.old(j)), os)
+      After.done{settled_all(V.Known.all(ks, ps, os2), x, fs, ks, open, over,
+        Kk.kept_known(ks, ps, V.Kept.book(V.Job.asked(j), x), bs, V.Part.s(V.Job.old(j)), os, hl, hf, Equal.cong(V.Heard, List<&2, V.Why>, y => Sp.Heard.why(y), V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{}), V.Heard{Nil{}, sure}, eh), hc))}
+    case V.Heard{Con{+y, +ys}, _}:
+      After.more{ends_more(j, Con{y, ys}, False{}, fs, s, ks, V.Names.part(ks, x), open, hs, le)}
+
+# a run of the core that stays settles the question, or leaves a failure at the step s. hl: a letter for each def of the run,
+# hf: each index fits, hc: each name of the question is a def of the run that was not accepted before, or known already
+def kept_ends(+bs: List<&2, Word(8n)>, +j: V.Job, t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>,
+  hl: Kk.Len(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs), hf: Kk.Fits.All(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), 0n),
+  hc: Kk.Cover(ks, V.Kept.book(V.Job.asked(j), V.Tried.x(t)), V.Part.s(V.Job.old(j)), V.Tried.parts(t), V.Tried.ones(t))) ->
+  After<ks, open, over, s, V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t)>:
+  match t h:
+    case V.Tried{+w, +x, +ps, +os, +fs, +rs, +g} Starts{+hs, +le, _, _, _}:
+      kept_heard(V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{}), j, w, x, ps, os, fs, rs, g, bs, s, ks, open, over, {==}, hs, le, hl, hf, hc)
 
 # the run of j at the first unit, in the core that stays when it serves the run
 def kept_after(r: List<&2, Word(8n)> & Cr.Core, +j: V.Job, +t: V.Tried, +at: Nm.Trie<U32>, +m: Nat, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ag: Bool, +ks: Names(), +ea: Asks(q, names, ks), +s: Nat, h: Starts<j, t, s, ks, Sl.Instance.open(i)>) ->
