@@ -190,7 +190,7 @@ def ask_of(r: G.Kept() & List<&2, D.Question>, -batch: List<&2, D.Question>, -im
 def told_of(~write: D.Instance -> P.Reply -> P.Bytes(), x: G.Asked(), -r: P.Reply, -i: D.Instance, -batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, h: Contract.Solver.Serves(D.domain(), solver(), x, i, batch, implied)) ->
   {G.Asked.told(~write, R.Reader, x, r) == G.Told{G.State.asked{x}, write(i, r)} : G.Told<R.Reader>}:
   match x h:
-    case F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held} Sp.Serves.Of{Sp.Compiled.Of{ei, _, _, _, _, _, _, _, _}, _, _}:
+    case F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held, _} Sp.Serves.Of{Sp.Compiled.Of{ei, _, _, _, _, _, _, _, _}, _, _}:
       %ei : {G.Asked.told(~write, R.Reader, F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held}, r) ==
         G.Told{G.State.asked{F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held}}, write(_, r)} : G.Told<R.Reader>}
       {==}

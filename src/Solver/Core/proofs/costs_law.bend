@@ -158,7 +158,7 @@ def kept(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
   +at: Nat, +q: D.Question, eq: P.At(batch, at, q), +k: Name(), +units: U32, t: Y.News.On(~X, ~make, ~edit, ~propose, ~steps, P.The(d, D.Questions.drop(next, batch), next, limits), at, Sl.News.cost{k, units}), c: F.Kept<X>, -left: List<&2, D.Question>, e: {F.Solver.end(~X, s2) == Tuple{c, left} : F.Kept<X> & List<&2, D.Question>}) ->
   Says(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, c):
   match w c:
-    case Rw.Went{r, _, _} F.Kept{+c, held}:
+    case Rw.Went{r, _, _} F.Kept{+c, held, _}:
       says_of(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, c, held, (%Fr.back_c(X, s2, batch, d, c, held, left, nx, e) : Costs<_, i, q, k, units>;
         costs(i, d, r, q, P.Limits.room(limits), k, units, Fr.told_back(~X, ~make, ~edit, ~propose, ~steps, d, batch, next, limits, at, q, eq, Sl.News.cost{k, units}, t))))
 

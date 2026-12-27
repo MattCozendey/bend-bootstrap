@@ -101,7 +101,7 @@ def answers(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
 def kept(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, i: D.Instance, c: F.Kept<X>, batch: List<&2, D.Question>, implied: Contract.ImpliedVerdict, fuel: U32, limits: Contract.Limits, allowed: Sl.Some.Allowed(Contract.Limits.max_answers_per_page(limits)), at: Nat, q: D.Question, h: P.At(batch, at, q)) ->
   Either<P.Pages(~X, ~make, ~edit, ~propose, ~steps, List.length(&2, D.Question, batch), F.Solver.start(~X, c, batch, implied), fuel, limits, at), Sl.Silence.True(i, q, implied)>:
   match c:
-    case F.Kept{c, held}:
+    case F.Kept{c, held, _}:
       answers(~X, ~make, ~edit, ~propose, ~steps, i, c, held, batch, implied, fuel, limits, allowed, at, q, h)
 
 # Law.Answers, whole

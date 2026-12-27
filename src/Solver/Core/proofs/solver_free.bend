@@ -152,7 +152,7 @@ def Ended.c(x: Ended()) -> V.Compiled:
 
 def Kept.c(-X: Type, x: F.Kept<X>) -> V.Compiled:
   match x:
-    case F.Kept{c, _}:
+    case F.Kept{c, _, _}:
       c
 
 def Both.c(-X: Type, x: F.Kept<X> & List<&2, D.Question>) -> V.Compiled:
@@ -195,7 +195,7 @@ def told_back(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> L
 # the session gives back c, so what it gives back is c
 def back_c(~X: Type, s: F.Session<X>, -batch: List<&2, D.Question>, -c: V.Compiled, -k: V.Compiled, -held: P.Held(X), -left: List<&2, D.Question>, nx: Rw.Next(X, batch, c, s), e: {F.Solver.end(~X, s) == Tuple{F.Kept{k, held}, left} : F.Kept<X> & List<&2, D.Question>}) -> {c == k : V.Compiled}:
   match s:
-    case F.Session{V.Session{d, asked, rest, next, again}, held0}:
+    case F.Session{V.Session{d, asked, rest, next, again}, held0, _}:
       Equal.trans(V.Compiled, c, d, k, Equal.sym(V.Compiled, d, c, Equal.cong(Ended(), V.Compiled, x => Ended.c(x), Tuple{d, asked}, Tuple{c, batch}, nx)),
         Equal.cong(F.Kept<X> & List<&2, D.Question>, V.Compiled, x => Both.c(X, x), Tuple{F.Kept{d, held0}, asked}, Tuple{F.Kept{k, held}, left}, e))
 
@@ -203,7 +203,7 @@ def back_c(~X: Type, s: F.Session<X>, -batch: List<&2, D.Question>, -c: V.Compil
 def once_then(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +n: Sl.News, s: Sl.News.Counts(n), s2: F.Session<X>, +batch: List<&2, D.Question>, +d: V.Compiled, nx: Rw.Next(X, batch, d, s2), +next: Nat, +limits: Contract.Limits, +at: Nat, +q: D.Question, eq: P.At(batch, at, q),
   t: Y.News.On(~X, ~make, ~edit, ~propose, ~steps, P.The(d, D.Questions.drop(next, batch), next, limits), at, n), c: F.Kept<X>, -left: List<&2, D.Question>, e: {F.Solver.end(~X, s2) == Tuple{c, left} : F.Kept<X> & List<&2, D.Question>}) -> Free(~X, ~make, ~edit, ~propose, ~steps, c, q, n):
   match c:
-    case F.Kept{+k, held}:
+    case F.Kept{+k, held, _}:
       free(~X, ~make, ~edit, ~propose, ~steps, k, held, q, n, s, P.Limits.room(limits), (%back_c(~X, s2, batch, d, k, held, left, nx, e) : Y.Told(n, V.Say.of(_, q, P.Limits.room(limits))); told_back(~X, ~make, ~edit, ~propose, ~steps, d, batch, next, limits, at, q, eq, n, t)))
 
 def once_told(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +n: Sl.News, k: Sl.News.Counts(n), +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, s: F.Session<X>, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits) ->
@@ -222,7 +222,7 @@ def Ends(X: Type) -> Type:
 
 def has_start(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, c: F.Kept<X>, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, -q: D.Question, -n: Sl.News, h: Free(~X, ~make, ~edit, ~propose, ~steps, c, q, n)) -> Has(~X, ~make, ~edit, ~propose, ~steps, F.Solver.start(~X, c, batch, implied), q, n):
   match c:
-    case F.Kept{c, held}:
+    case F.Kept{c, held, _}:
       d => left => e => (%Equal.cong(Ends(X), F.Kept<X>, x => Both.kept(X, x), Tuple{F.Kept{c, held}, batch}, Tuple{d, left}, e) : Free(~X, ~make, ~edit, ~propose, ~steps, _, q, n); h)
 
 # what the session has, its compiled instance says
@@ -232,7 +232,7 @@ def has_back(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Li
 def has_told(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s2: F.Session<X>, -batch: List<&2, D.Question>, +c2: V.Compiled, nx: Rw.Next(X, batch, c2, s2), +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n), +y: V.Say, m: @room: Bool -> Y.More<y, V.Say.of(c2, q, room)>, t: Y.Told(n, y)) ->
   Has(~X, ~make, ~edit, ~propose, ~steps, s2, q, n):
   match s2:
-    case F.Session{V.Session{+d, asked, rest, next, again}, held}:
+    case F.Session{V.Session{+d, asked, rest, next, again}, held, _}:
       e => left => e2 => (%Equal.cong(Ends(X), F.Kept<X>, x => Both.kept(X, x), Tuple{F.Kept{d, held}, asked}, Tuple{e, left}, e2) : Free(~X, ~make, ~edit, ~propose, ~steps, _, q, n);
         free_by(~X, ~make, ~edit, ~propose, ~steps, d, held, q, n, k, y, (%Equal.sym(V.Compiled, d, c2, Equal.cong(Ended(), V.Compiled, x => Ended.c(x), Tuple{d, asked}, Tuple{c2, batch}, nx)) : @room: Bool -> Y.More<y, V.Say.of(_, q, room)>; m), t))
 
@@ -252,7 +252,7 @@ def stays_of(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Li
 def once_stays(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n), h: Sp.Session.Serves(X, s, i, batch, implied), g: Has(~X, ~make, ~edit, ~propose, ~steps, s, q, n), +fuel: U32, +limits: Contract.Limits) ->
   Sl.Has.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits), q, n):
   match s:
-    case F.Session{V.Session{+c, +asked, +left, +next, +again}, held}:
+    case F.Session{V.Session{+c, +asked, +left, +next, +again}, held, _}:
       stays_of(~X, ~make, ~edit, ~propose, ~steps, c, held, asked, left, next, again, i, batch, implied, q, n, k, h, has_back(~X, ~make, ~edit, ~propose, ~steps, c, held, asked, left, next, again, q, n, g), fuel, limits)
 
 # Law.Once, whole

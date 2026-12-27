@@ -296,7 +296,7 @@ def told_all(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Li
 def checks(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, i: D.Instance, c: F.Kept<X>, rep: Sp.Kept.Represents(X, c, i), +q: D.Question, +ks: Names(), part: Sl.Part(i, q, ks), +fuel: U32,
   pays: Sl.Pays(fuel, List.length(&2, Bk.Def, D.Defs.keep(Sl.Instance.book(i), ks)))) -> Whole(~X, ~make, ~edit, ~propose, ~steps, i, c, q, ks, fuel):
   match i c rep part:
-    case D.Instance{+book, +open} F.Kept{+c, held} +r Tuple{kn, Tuple{Tuple{+hq, +hc}, Tuple{least, +ap}}}:
+    case D.Instance{+book, +open} F.Kept{+c, held, _} +r Tuple{kn, Tuple{Tuple{+hq, +hc}, Tuple{least, +ap}}}:
       +kn2 = known_same(q, D.Instance{book, open}, kn)
       +kw = {St.Known{kn2, hq, hc, ap} : St.Known<book, open, q, ks>}
       +pay = St.pays_of(fuel, book, ks, pays)
