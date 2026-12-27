@@ -932,11 +932,41 @@ def Fun.array.all() -> Nt.Fun:
   Def(Rt.array.all(), 5n, Eq(L(1n), L(2n), Ret(Nt.Wd.num{0n}), Nt.Ins.call{Rt.array.find(), [Op1(Nt.Op.adr{}, L(0n)), t, Add(Op1(Nt.Op.from{}, L(0n)), L(1n))],
     Nt.Ins.call{Rt.array.move(), [L(5n), a, N(0n), Shape.width(t)], Go(Rt.array.all(), [L(0n), Add(L(1n), N(1n)), L(2n), Plus(a, Shape.width(t)), t])}}))
 
-# v, a, e, r: put the elements v, of r fields, from a to e
+# the k fields of the row v at a, the field j on; then c
+def Fill.row(+k: Nat, +j: Nat, +v: Nt.Exp, +a: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  match k:
+    case 0n:
+      c
+    case 1n+p:
+      Put(Plus(a, N(j)), Nt.Exp.load{Plus(Op1(Nt.Op.adr{}, v), N(j)), 0n}, Fill.row(p, 1n+j, v, a, c))
+
+# the row v of r fields at a, then the rest, when r is one of ks; else m
+def Fill.widths(ks: List<&2, Nat>, +v: Nt.Exp, +a: Nt.Exp, +e: Nt.Exp, +r: Nt.Exp, m: Nt.Ins) -> Nt.Ins:
+  match ks:
+    case Nil{}:
+      m
+    case Con{+k, rest}:
+      Eq(r, N(k), Fill.row(k, 0n, v, a, Go(Rt.array.fill(), [v, Plus(a, N(k)), e, r])), Fill.widths(rest, v, a, e, r, m))
+
+# the scalar v at the k words at a, the word j on; then c
+def Fill.words(+k: Nat, +j: Nat, +v: Nt.Exp, +a: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  match k:
+    case 0n:
+      c
+    case 1n+p:
+      Put(Plus(a, N(j)), v, Fill.words(p, 1n+j, v, a, c))
+
+# v, a, e, r: put the elements v, of r fields, from a to e: four scalars or one row at each step
 def Fun.array.fill() -> Nt.Fun:
+  +v = L(0n)
   +a = L(1n)
+  +e = L(2n)
   +r = L(3n)
-  Def(Rt.array.fill(), 4n, Eq(a, L(2n), Ret(Nt.Wd.num{0n}), Nt.Ins.call{Rt.array.put(), [L(0n), a, N(0n), r], Go(Rt.array.fill(), [L(0n), Plus(a, r), L(2n), r])}))
+  +slow = {Nt.Ins.call{Rt.array.put(), [v, a, N(0n), r], Go(Rt.array.fill(), [v, Plus(a, r), e, r])} : Nt.Ins}
+  +one = Fill.words(1n, 0n, v, a, Go(Rt.array.fill(), [v, Plus(a, N(1n)), e, r]))
+  +four = Fill.words(4n, 0n, v, a, Go(Rt.array.fill(), [v, Plus(a, N(4n)), e, r]))
+  Def(Rt.array.fill(), 4n, Eq(a, e, Ret(Nt.Wd.num{0n}), If1(Nt.Test.ptr{}, v, Fill.widths([5n, 2n, 4n, 3n, 1n, 6n, 7n, 8n], v, a, e, r, slow),
+    Eq(r, N(1n), Lt(e, Plus(a, N(4n)), one, four), slow))))
 
 # b, n, t: the block at b of n elements of the shape t, which it has
 def Fun.array.seal() -> Nt.Fun:
