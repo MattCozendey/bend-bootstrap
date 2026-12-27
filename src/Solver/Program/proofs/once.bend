@@ -344,43 +344,43 @@ def kept_flag(o: Bool, +ds: Defs(), +es: Defs(), +j: Nat, +k: Name(), +T: Bk.Ter
     case True{}:
       stays_call(ds, es, k, (%name_es(ds, es, j, k, T, v, True{}, g, rs) : W.Seal.Stays(True{}, ds, es, _); %flag_es(ds, es, j, k, T, v, g, rs) : W.Seal.Stays(_, ds, es, He.Name.at(List.get(&2, Bk.Def, es, j))); stay_at(es, j, ds, es, st)), p)
 
-def kept_once(-ds: Defs(), -k: Name(), x: Sp.Kept.At<ds, k>) -> {Sl.Defs.count(ds, k) == 1n : Nat}:
+def stood_once(-ds: Defs(), -k: Name(), -s: Nm.Trie<Bool>, x: Sp.Stood<ds, k, s>) -> {Sl.Defs.count(ds, k) == 1n : Nat}:
   match x:
-    case Sp.Kept.At{_, _, _, _, _, _, _, _, once, _}:
+    case Sp.Stood{_, _, _, _, _, _, _, _, once, _}:
       once
 
 def kept_if(b: Bool, +ds: Defs(), +i: Nat, +k: Name(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: Defs(),
   +e: {Pa.drop(ds, i) == Con{Bk.Def{n, T, v, o}, r} : Defs()}, +eb: {Sd.Name.is_eq(n, k) == b : Bool},
-  m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(r, k))) == True{} : Bool}, +x: Sp.Kept.At<ds, k>, +hn: F.Named(ds, k),
+  m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(r, k))) == True{} : Bool}, +s: Nm.Trie<Bool>, +x: Sp.Stood<ds, k, s>, +hn: F.Named(ds, k),
   go: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(r, k)) == True{} : Bool} -> One<ds, k>) -> One<ds, k>:
   match b:
     case True{}:
       +en : {n == k : Name()} = Np.name.eq(n, k, eb)
       +at = Pp.drop_get(ds, i, Bk.Def{n, T, v, o}, r, e)
       +g : {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>} = (%en : {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{_, T, v, o}} : Maybe<&2, Bk.Def>}; at)
-      +kn = Ok.kept_known(ds, i, k, Bk.Def{n, T, v, o}, en, at, x)
-      +once = kept_once(ds, k, x)
-      One{once, +es => +rs => st => Tuple{kept_flag(o, ds, es, i, k, T, v, g, kn, F.kept_proven(ds, k, x, hn), rs, st), (%same_count(ds, es, k, rs) : {_ == 1n : Nat}; once)}}
+      +kn = Ok.stood_known(ds, i, k, Bk.Def{n, T, v, o}, s, en, at, x)
+      +once = stood_once(ds, k, s, x)
+      One{once, +es => +rs => st => Tuple{kept_flag(o, ds, es, i, k, T, v, g, kn, F.kept_proven(ds, k, s, x, hn), rs, st), (%same_count(ds, es, k, rs) : {_ == 1n : Nat}; once)}}
     case False{}:
       go(m)
 
 # at the index of the def of k, what the core that stays said of it is known
 def kept_walk(+ds: Defs(), rest: Defs(), +i: Nat, +k: Name(), +e: {Pa.drop(ds, i) == rest : Defs()},
-  m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(rest, k)) == True{} : Bool}, +x: Sp.Kept.At<ds, k>, +hn: F.Named(ds, k)) -> One<ds, k>:
+  m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(rest, k)) == True{} : Bool}, +s: Nm.Trie<Bool>, +x: Sp.Stood<ds, k, s>, +hn: F.Named(ds, k)) -> One<ds, k>:
   match rest:
     case Nil{}:
       K.ff(One<ds, k>, m)
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
-      kept_if(Sd.Name.is_eq(n, k), ds, i, k, n, T, v, o, r, e, {==}, m, x, hn,
-        a => kept_walk(ds, r, 1n+i, k, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e), a, x, hn))
+      kept_if(Sd.Name.is_eq(n, k), ds, i, k, n, T, v, o, r, e, {==}, m, s, x, hn,
+        a => kept_walk(ds, r, 1n+i, k, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e), a, s, x, hn))
 
-def kept_one(+ds: Defs(), +k: Name(), +x: Sp.Kept.At<ds, k>, +h: F.Named(ds, k)) -> One<ds, k>:
-  kept_walk(ds, ds, 0n, k, Pa.drop_zero(ds), h, x, h)
+def kept_one(+ds: Defs(), +k: Name(), +s: Nm.Trie<Bool>, +x: Sp.Stood<ds, k, s>, +h: F.Named(ds, k)) -> One<ds, k>:
+  kept_walk(ds, ds, 0n, k, Pa.drop_zero(ds), h, s, x, h)
 
 def home_one(+i: D.Instance, +w: List<&2, Bk.Term>, +j: Name(), x: F.Home<i, w, j>, +h: F.Named(D.Instance.fill(i, w), j)) -> One<D.Instance.fill(i, w), j>:
   match x:
-    case F.Home.one{y}:
-      kept_one(D.Instance.fill(i, w), j, y, h)
+    case F.Home.one{+s, y}:
+      kept_one(D.Instance.fill(i, w), j, s, y, h)
     case F.Home{V.Part{+ks, +s}, has, Sp.And{+em, +g}}:
       +ds = D.Instance.fill(i, w)
       +hk : {Th.Names.has(ks, j) == True{} : Bool} = (%Ck.marks(ks, j) : {_ == True{} : Bool}; %em : {Y.Marks.has(j, _) == True{} : Bool}; has)
