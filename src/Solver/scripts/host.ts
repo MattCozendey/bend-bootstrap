@@ -1,12 +1,14 @@
 // The host of the solver's program src/Solver/Program/main.bend: asks it for each def of a book, and writes down what each
 // session was sent and what it replied. judge.ts starts it, and Judge.lean says yes or no from that log.
 //
-//   [THREADS=n] [FRESH=1] bun src/Solver/scripts/host.ts <solver.wasm> <BOOK.bendtt> <book bytes> <log>
+//   [THREADS=n] [FRESH=1] [RUNS=1] bun src/Solver/scripts/host.ts <solver.wasm> <BOOK.bendtt> <book bytes> <log>
 //
 // It writes the bytes of the book itself (bytes.ts), and sends them while it still does.
 //
-// Each thread asks for a share of the defs, in one batch of a session that holds the whole book. A session checks all that its
-// share rests on, so the shares are closed under it (shares.ts), and there are as few of them as the most costly def allows.
+// Each thread asks for a share of the defs, in one batch of a session that holds the whole book. A def is found by itself, so
+// any split is right. Today's solver checks all that its share rests on, so the shares are closed under it (getShares of
+// shares.ts), and there are as few of them as the most costly def allows. RUNS=1: runs of the book of equal cost, one for
+// each thread that memory allows (getRuns), for a solver that checks the share alone.
 // The sessions go on from a snapshot of the one that read the book (src/Session/host.ts); with FRESH=1 there is no
 // snapshot, and each reads the book itself, from its first bytes on. A thread gets its share when it is about to ask: the
 // shares need the whole book, and a session reads it meanwhile. When a session ends by an error, its share is asked again in two halves. Each def
@@ -33,7 +35,7 @@ import { getArgs } from "../../Shared/shared.ts";
 import { EFFORT, getAnswers, getReaches, getSharedSnapshot, sendBook, type Turn } from "./ask.ts";
 import { getWritten, writeBook, type Writing } from "./bytes.ts";
 import { getRefusal, type Instance, type Name, type Reaches, readRefs, type Row } from "./protocol.ts";
-import { getShares, type Shares } from "./shares.ts";
+import { getRuns, getShares, type Shares } from "./shares.ts";
 import { getHintText } from "./show.ts";
 
 // types
@@ -66,9 +68,11 @@ type Answer = { readonly asked: number; readonly lost: readonly (readonly [Name,
 
 const STATUS_MS = 30_000;
 const MIB = 2 ** 20;
-// about what a session takes, and for each byte of the book besides: 664 MiB for a book of 17 MB, 1,066 for one of 47 MB
-const [MIB_OF_SESSION, ROOM_OF_BYTE] = [500, 12];
+// about what a session takes, and for each byte of the book besides: 664 MiB for a book of 17 MB, 1,066 for one of 47 MB, and
+// four sessions of the book of src/main.bend (160 MB of text) took 8.3 GB at most in all, about 2 GB each
+const [MIB_OF_SESSION, ROOM_OF_BYTE] = [500, 6];
 const MEMORY_SHARE = 0.8;
+const RUNS = process.env.RUNS === "1";
 // the bytes of a book for each byte of its text: 1.9 for the book of src/Solver, 1.7 for a book of 15 MB
 const TEXT_BYTES = 2;
 
@@ -190,7 +194,7 @@ if (!isMainThread) {
   else if ("count" in workerData) {
     const { bytes, written, count } = workerData as Planning;
     getWritten(written, Number.POSITIVE_INFINITY);
-    parentPort?.postMessage(getShares(readRefs(getPieces(bytes)), count));
+    parentPort?.postMessage((RUNS ? getRuns : getShares)(readRefs(getPieces(bytes)), count));
   } else answerShare(workerData as Task, (answer) => parentPort?.postMessage(answer));
 } else {
   const [wasm, book, bytes, target] = getArgs("<solver.wasm>", "<BOOK.bendtt>", "<book bytes>", "<log>");
@@ -234,9 +238,9 @@ if (!isMainThread) {
     return { log, worker, ended, give };
   });
   const plan = await planned;
-  const { shares, costs } = plan.shares.length <= count ? plan : getShares(readRefs(getPieces(bytes)), count);
+  const { shares, costs } = plan.shares.length <= count ? plan : (RUNS ? getRuns : getShares)(readRefs(getPieces(bytes)), count);
   const names = readFileSync(list, "utf8").split("\n").slice(0, -1);
-  say(`${names.length} defs to check in ${shares.length} threads, with shares of ${shares.map((share) => share.length).join(", ")} defs that rest on ${costs.map((cost) => `${(cost / MIB).toFixed(0)}`).join(", ")} MiB`);
+  say(`${names.length} defs to check in ${shares.length} threads, with shares of ${shares.map((share) => share.length).join(", ")} defs, whose work is ${costs.map((cost) => `${(cost / MIB).toFixed(0)}`).join(", ")} MiB`);
   // a thread with no share stops: with FRESH=1 it would read the book for nothing
   const kept = threads.filter((thread, i) => {
     if (i < shares.length) thread.give({ names, share: shares[i] ?? [] });
