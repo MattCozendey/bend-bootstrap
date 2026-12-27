@@ -448,7 +448,7 @@ def pay_start(n: Nat, +i: D.Instance, +q: D.Question, +t: V.Tried, +ks: Names(),
   match n hn w:
     case 0n hn _:
       K.ff(Pay.Start(ks, i, q, 0n, t), hn)
-    case 1n+m hn Wo.Pays{+j, +left, +rest, +e, +el, _, _, Sp.And{Sp.And{Sp.And{+ep, _}, _}, sv}}:
+    case 1n+m hn Wo.Pays{+j, +left, +rest, +e, +el, _, _, Sp.And{Sp.And{Sp.And{+ep, _}, _}, +sv}}:
       +x = V.Tried.x(t)
       +open = Sl.Instance.open(i)
       +c = V.Names.part(ks, x)
@@ -461,7 +461,8 @@ def pay_start(n: Nat, +i: D.Instance, +q: D.Question, +t: V.Tried, +ks: Names(),
              (%ex : {V.Job.serves(j, ks, V.Names.part(ks, _), open) == True{} : Bool}; hs),
              K.le.of_zero(Go.Job.step(j)),
              (%ex : {Go.Job.part(j) == V.Names.part(Go.Job.asked(j), _) : V.Part}; ep),
-             (%ex : {Y.Names.in(ks, V.Part.s(V.Names.part(ks, _))) == True{} : Bool}; hk)}}})}
+             (%ex : {Y.Names.in(ks, V.Part.s(V.Names.part(ks, _))) == True{} : Bool}; hk),
+             Go.serves_stays(j, left, 0n, ks, c, open, sv)}}})}
 
 # no price is said of u
 def Unpriced(+i: D.Instance, +q: D.Question, u: V.Tried) -> Type:

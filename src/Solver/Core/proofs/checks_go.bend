@@ -15,6 +15,7 @@ import ../impl.bend as Cr
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
 import ./checks_price.bend as Pc
+import ./checks_kept.bend as Kk
 import ./solver_every.bend as E
 import ./store_grow.bend as Gr
 import ./solver_out.bend as O
@@ -682,7 +683,7 @@ def ends(h: V.Heard, +j: V.Job, t: V.Tried, +s: Nat, +ks: Names(), +open: Names(
       After.more{ends_more(j, Con{y, ys}, sure, fs, s, ks, V.Names.part(ks, x), open, hs, le)}
 
 # what the shown defs tell keeps each name known
-def is_kept_read(o: Maybe<&2, On.One>, -shown: Names()) -> {On.One.is_kept(Some{On.One.read(o, shown)}) == On.One.is_kept(o) : Bool}:
+def stands_read(o: Maybe<&2, On.One>, -shown: Names()) -> {On.One.stands(Some{On.One.read(o, shown)}) == On.One.stands(o) : Bool}:
   match o:
     case Some{On.One{_, _, _}}:
       {==}
@@ -691,18 +692,18 @@ def is_kept_read(o: Maybe<&2, On.One>, -shown: Names()) -> {On.One.is_kept(Some{
     case None{}:
       {==}
 
-# a read of the bodies of k keeps each 1 of the core that stays
-def kept_read_if(b: Bool, +ones: Nm.Trie<On.One>, +k: List<&2, Word(8n)>, +shown: Names(), +j: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}) ->
-  {On.Ones.kept(On.Ones.read(ones, k, shown), j) == On.Ones.kept(ones, j) : Bool}:
+# a read of the bodies of k keeps each 1 that stands
+def has_read_if(b: Bool, +ones: Nm.Trie<On.One>, +k: List<&2, Word(8n)>, +shown: Names(), +j: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}) ->
+  {On.Ones.has(On.Ones.read(ones, k, shown), j) == On.Ones.has(ones, j) : Bool}:
   match b:
     case True{}:
-      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : {On.Ones.kept(On.Ones.read(ones, k, shown), _) == On.Ones.kept(ones, _) : Bool}
+      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : {On.Ones.has(On.Ones.read(ones, k, shown), _) == On.Ones.has(ones, _) : Bool}
       +o = Nm.Trie.get(On.One, k, ones)
-      Equal.trans(Bool, On.Ones.kept(On.Ones.read(ones, k, shown), k), On.One.is_kept(Some{On.One.read(o, shown)}), On.One.is_kept(o),
-        Equal.cong(Maybe<&2, On.One>, Bool, m => On.One.is_kept(m), Nm.Trie.get(On.One, k, On.Ones.read(ones, k, shown)), Some{On.One.read(o, shown)}, Np.get.same(On.One, k, Some{On.One.read(o, shown)}, ones)),
-        is_kept_read(o, shown))
+      Equal.trans(Bool, On.Ones.has(On.Ones.read(ones, k, shown), k), On.One.stands(Some{On.One.read(o, shown)}), On.One.stands(o),
+        Equal.cong(Maybe<&2, On.One>, Bool, m => On.One.stands(m), Nm.Trie.get(On.One, k, On.Ones.read(ones, k, shown)), Some{On.One.read(o, shown)}, Np.get.same(On.One, k, Some{On.One.read(o, shown)}, ones)),
+        stands_read(o, shown))
     case False{}:
-      Equal.cong(Maybe<&2, On.One>, Bool, m => On.One.is_kept(m), Nm.Trie.get(On.One, j, On.Ones.read(ones, k, shown)), Nm.Trie.get(On.One, j, ones),
+      Equal.cong(Maybe<&2, On.One>, Bool, m => On.One.stands(m), Nm.Trie.get(On.One, j, On.Ones.read(ones, k, shown)), Nm.Trie.get(On.One, j, ones),
         Np.get.other(On.One, j, k, Some{On.One.read(Nm.Trie.get(On.One, k, ones), shown)}, ones, e))
 
 def known_read_one(ks: Names(), +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +k: List<&2, Word(8n)>, +shown: Names()) -> {V.Known.all(ks, ps, On.Ones.read(ones, k, shown)) == V.Known.all(ks, ps, ones) : Bool}:
@@ -710,8 +711,8 @@ def known_read_one(ks: Names(), +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      %Equal.sym(Bool, On.Ones.kept(On.Ones.read(ones, k, shown), j), On.Ones.kept(ones, j), kept_read_if(Sd.Name.is_eq(j, k), ones, k, shown, j, {==})) : {Bool.and(Bool.or(V.Parts.has(ps, j), _), V.Known.all(rest, ps, On.Ones.read(ones, k, shown))) == V.Known.all(Con{j, rest}, ps, ones) : Bool}
-      %Equal.sym(Bool, V.Known.all(rest, ps, On.Ones.read(ones, k, shown)), V.Known.all(rest, ps, ones), known_read_one(rest, ps, ones, k, shown)) : {Bool.and(Bool.or(V.Parts.has(ps, j), On.Ones.kept(ones, j)), _) == V.Known.all(Con{j, rest}, ps, ones) : Bool}
+      %Equal.sym(Bool, On.Ones.has(On.Ones.read(ones, k, shown), j), On.Ones.has(ones, j), has_read_if(Sd.Name.is_eq(j, k), ones, k, shown, j, {==})) : {Bool.and(Bool.or(V.Parts.has(ps, j), _), V.Known.all(rest, ps, On.Ones.read(ones, k, shown))) == V.Known.all(Con{j, rest}, ps, ones) : Bool}
+      %Equal.sym(Bool, V.Known.all(rest, ps, On.Ones.read(ones, k, shown)), V.Known.all(rest, ps, ones), known_read_one(rest, ps, ones, k, shown)) : {Bool.and(Bool.or(V.Parts.has(ps, j), On.Ones.has(ones, j)), _) == V.Known.all(Con{j, rest}, ps, ones) : Bool}
       {==}
 
 # what is known stays known after a read of the bodies that the checks read
@@ -799,8 +800,27 @@ def ran(+n: Nat, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.T
 
 # LEMMA (law change 1, open): the run in the core that stays settles the question, or leaves a failure at the step s.
 # bs: the letters that the core that stays said of the asked defs; add the facts of the core that it needs
-def kept_ends(+bs: List<&2, Word(8n)>, +j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>) -> After<ks, open, over, s, V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t)>:
-  ?TODO
+def kept_heard(h: V.Heard, +j: V.Job, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +bs: List<&2, Word(8n)>, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>,
+  +eh: {V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{}) == h : V.Heard}, hs: {V.Job.serves(j, ks, V.Names.part(ks, x), open) == True{} : Bool}, le: Le(s, Job.step(j)),
+  hl: Kk.Len(V.Kept.book(V.Job.asked(j), x), bs), hf: Kk.Fits.All(V.Kept.book(V.Job.asked(j), x), 0n), hc: Kk.Cover(ks, V.Kept.book(V.Job.asked(j), x), V.Part.s(V.Job.old(j)), ps, os)) ->
+  After<ks, open, over, s, V.Tried.kept.heard(h, j, V.Tried{w, x, ps, V.Ones.kept(V.Kept.book(V.Job.asked(j), x), bs, V.Part.s(V.Job.old(j)), os), fs, rs, g})>:
+  match h:
+    case V.Heard{Nil{}, sure}:
+      +os2 = V.Ones.kept(V.Kept.book(V.Job.asked(j), x), bs, V.Part.s(V.Job.old(j)), os)
+      After.done{settled_all(V.Known.all(ks, ps, os2), x, fs, ks, open, over,
+        Kk.kept_known(ks, ps, V.Kept.book(V.Job.asked(j), x), bs, V.Part.s(V.Job.old(j)), os, hl, hf, Equal.cong(V.Heard, List<&2, V.Why>, y => Sp.Heard.why(y), V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{}), V.Heard{Nil{}, sure}, eh), hc))}
+    case V.Heard{Con{+y, +ys}, _}:
+      After.more{ends_more(j, Con{y, ys}, False{}, fs, s, ks, V.Names.part(ks, x), open, hs, le)}
+
+# a run of the core that stays settles the question, or leaves a failure at the step s. hl: a letter for each def of the run,
+# hf: each index fits, hc: each name of the question is a def of the run that was not accepted before, or known already
+def kept_ends(+bs: List<&2, Word(8n)>, +j: V.Job, t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>,
+  hl: Kk.Len(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs), hf: Kk.Fits.All(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), 0n),
+  hc: Kk.Cover(ks, V.Kept.book(V.Job.asked(j), V.Tried.x(t)), V.Part.s(V.Job.old(j)), V.Tried.parts(t), V.Tried.ones(t))) ->
+  After<ks, open, over, s, V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t)>:
+  match t h:
+    case V.Tried{+w, +x, +ps, +os, +fs, +rs, +g} Starts{+hs, +le, _, _, _}:
+      kept_heard(V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{}), j, w, x, ps, os, fs, rs, g, bs, s, ks, open, over, {==}, hs, le, hl, hf, hc)
 
 # the run of j at the first unit, in the core that stays when it serves the run
 def kept_after(r: List<&2, Word(8n)> & Cr.Core, +j: V.Job, +t: V.Tried, +at: Nm.Trie<U32>, +m: Nat, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ag: Bool, +ks: Names(), +ea: Asks(q, names, ks), +s: Nat, h: Starts<j, t, s, ks, Sl.Instance.open(i)>) ->
