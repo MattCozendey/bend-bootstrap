@@ -1,5 +1,6 @@
 import Base
 import ../../Shared/shared.bend as Sd
+import ../../Compiler/Names/impl.bend as Nm
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 
@@ -257,6 +258,17 @@ def World.bare(w: World, +k: X.Bytes) -> X.Bytes:
 def P.name_id(k: X.Bytes) -> P(U32):
   +s => State.named(X.Names.add(World.names(State.world(s)), World.bare(State.world(s), k)), s)
 
+def P.name_id.if(over: Bool, +k: X.Bytes, +h: U32, +s: State) -> Out<U32>:
+  match over:
+    case True{}:
+      P.name_id(k)(s)
+    case False{}:
+      State.named(X.Names.add.hashed(World.names(State.world(s)), k, h), s)
+
+# the same, where h is Nm.Name.hash(k): a host file goes by the bare names
+def P.name_id.hashed(+k: X.Bytes, +h: U32) -> P(U32):
+  +s => P.name_id.if(World.over(State.world(s)), k, h, s)
+
 def P.text(k: U32) -> P(X.Bytes):
   +s => Got{s, X.Names.text(World.names(State.world(s)), k)}
 
@@ -388,11 +400,10 @@ def P.own.got(mq: Maybe<&2, U32>, +k: U32, +t: X.Bytes, +w: World) -> P(U32):
     case None{}:
       P.bind(U32, U32, P.name_id(World.qual(w, t)), +i => P.qual.set(k, i))
 
-# P.own.text for the name t whose number is k, by qm
+# P.own.text for the name t whose number is k, by qm. The names give t the number k
 def P.own.at(+mq: Maybe<&2, U32>, +k: U32, +t: X.Bytes, +ctr: Bool, +w: World) -> P(U32):
-  +mk = X.Names.find(World.names(w), t)
   P.if(U32, Book.has(ctr, World.book(w), mq), u => P.own.got(mq, k, t, w),
-    u => P.if(U32, Book.has(ctr, World.book(w), mk), u => P.pick.id(mk, t, False{}), u => P.own.got(mq, k, t, w)))
+    u => P.if(U32, Book.has(ctr, World.book(w), Some{k}), u => P.pure(U32, k), u => P.own.got(mq, k, t, w)))
 
 def P.own.id(+k: U32, +t: X.Bytes, +ctr: Bool) -> P(U32):
   do P<U32>:
@@ -444,11 +455,11 @@ def P.new(+k: U32, +ctr: Bool) -> P(U32):
     +i : U32 <- P.name_id(World.qual(w, t))
     P.if(U32, World.over(w), u => P.pure(U32, i), u => P.qual.set(k, i))
 
-def P.lexeme.at(+k: X.Bytes) -> P(U32):
+def P.lexeme.at(+x: X.Lex) -> P(U32):
   do P<U32>:
-    P.need(X.Bytes.is_words(k), "a name (words joined by dots)")
-    P.step(List.length(&2, Word(8n), k))
-    P.name_id(k)
+    P.need(X.Lex.ok(x), "a name (words joined by dots)")
+    P.step(X.Lex.size(x))
+    P.name_id.hashed(X.Lex.bytes(x), Nm.Hash.end(X.Lex.hash(x)))
 
 # a name or a keyword
 def P.lexeme() -> P(U32):
@@ -456,7 +467,7 @@ def P.lexeme() -> P(U32):
     P.skip
     +c : X.Cur <- P.cur
     P.need(X.Code.is_head(X.Cur.peek(c)), "a name")
-    P.lexeme.at(X.Bytes.name(X.Cur.bs(c)))
+    P.lexeme.at(X.Lex.read(X.Cur.bs(c), 2166136261))
 
 def P.name() -> P(U32):
   do P<U32>:

@@ -232,6 +232,52 @@ def Bytes.is_words(k: Bytes) -> Bool:
     case Con{b, +r}:
       Bool.and(Bool.or(Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 46)), Code.is_head(Bytes.peek(r))), Bytes.is_words(r))
 
+# a name read from the text, in one walk: its bytes, how many they are, the hash of Nm.Name.hash before its end (h), and
+# whether each dot in it has a letter or _ after it
+type Lex is Data:
+  Lex{bs: Bytes, n: Nat, h: U32, ok: Bool}
+
+def Lex.bytes(x: Lex) -> Bytes:
+  match x:
+    case Lex{bs, _, _, _}:
+      bs
+
+def Lex.size(x: Lex) -> Nat:
+  match x:
+    case Lex{_, n, _, _}:
+      n
+
+def Lex.hash(x: Lex) -> U32:
+  match x:
+    case Lex{_, _, h, _}:
+      h
+
+def Lex.ok(x: Lex) -> Bool:
+  match x:
+    case Lex{_, _, _, ok}:
+      ok
+
+def Lex.con(+b: Word(8n), +dot: Bool, +next: U32, x: Lex) -> Lex:
+  match x:
+    case Lex{bs, n, h, ok}:
+      Lex{Con{b, bs}, 1n+n, h, Bool.and(Bool.or(Bool.not(dot), Code.is_head(next)), ok)}
+
+def Lex.if(hit: Bool, more: Unit -> Lex, +h: U32) -> Lex:
+  match hit:
+    case True{}:
+      more(Unit{})
+    case False{}:
+      Lex{Nil{}, 0n, h, True{}}
+
+# the name at the start of bs, whose bytes before have the hash h
+def Lex.read(bs: Bytes, +h: U32) -> Lex:
+  match bs:
+    case Nil{}:
+      Lex{Nil{}, 0n, h, True{}}
+    case Con{+b, +r}:
+      +x = Sd.Byte.to_u32(b)
+      Lex.if(Code.is_name(x), u => Lex.con(b, U32.is_eq(x, 46), Bytes.peek(r), Lex.read(r, U32.mul(U32.xor(h, x), 16777619))), h)
+
 def Bytes.split.if(-A: Data, hit: Bool, yes: Unit -> Maybe<&2, A>, rest: Unit -> Maybe<&2, A>) -> Maybe<&2, A>:
   match hit:
     case True{}:
@@ -356,6 +402,24 @@ def Names.add.if(old: Maybe<&2, U32>, +k: Bytes, ns: Names) -> Names & U32:
 # the number of k
 def Names.add(+ns: Names, +k: Bytes) -> Names & U32:
   Names.add.if(Names.find(ns, k), k, ns)
+
+def Names.add.at(old: Maybe<&2, U32>, +h: U32, +k: Bytes, ns: Names) -> Names & U32:
+  match old:
+    case Some{i}:
+      (ns, i)
+    case None{}:
+      match ns:
+        case Names{ids, txs, ks, +n}:
+          (Names{Nm.Trie.put(U32, ids, h, h, k, Some{n}), T.Tab.put(Bytes, txs, n, k), ks, U32.add(n, 1)}, n)
+
+def Names.ids(ns: Names) -> Nm.Trie<U32>:
+  match ns:
+    case Names{ids, _, _, _}:
+      ids
+
+# the same, where h is Nm.Name.hash(k)
+def Names.add.hashed(+ns: Names, +k: Bytes, +h: U32) -> Names & U32:
+  Names.add.at(Nm.Trie.find(U32, Names.ids(ns), h, h, k), h, k, ns)
 
 def Keys.find(ks: List<&2, Keyed>, +k: Pack) -> Maybe<&2, U32>:
   match ks:
