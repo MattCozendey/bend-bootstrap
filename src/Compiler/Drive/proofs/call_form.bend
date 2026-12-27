@@ -36,6 +36,7 @@ import ./call_held.bend as He
 import ./call_words.bend as Wo
 import ./call_does.bend as Do
 import ./call_ret.bend as Re
+import ./trie_kit.bend as Tk2
 import ../../../Shared/f32.bend as F32
 
 # Numbers
@@ -104,13 +105,6 @@ def Named.sym(m: Dr.Named) -> Dr.Sym:
     case Dr.Named{s, _}:
       s
 
-def sub.same(n: Nat) -> {Nat.sub(n, n) == 0n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      sub.same(p)
-
 # the name of the number z looks like it
 def new.lit(m: Maybe<&2, Fl.Val>, t: Dr.Tab, +p: Nt.Prim, +s1: Dr.Sym, +s2: Dr.Sym, +z: Nt.Number, f: Do.Folded(m, z)) ->
   Do.Lit(Dr.Tab.look(Do.Named.tab(Dr.Prim.named.of(m, t, p, s1, s2)), Named.sym(Dr.Prim.named.of(m, t, p, s1, s2))), z):
@@ -119,7 +113,7 @@ def new.lit(m: Maybe<&2, Fl.Val>, t: Dr.Tab, +p: Nt.Prim, +s1: Dr.Sym, +s2: Dr.S
       f
     case None{} Dr.Tab{+es, +j, +n}:
       +e = {Dr.Ent{None{}, Dr.Node.prim{p, s1, s2}, Dr.Sort.num{Nt.Prim.num(p)}, None{}} : Dr.Ent}
-      %Equal.sym(Nat, Nat.sub(j, j), 0n, sub.same(j)) : Do.Lit(Dr.Look.of(j, Maybe.default(&2, Dr.Ent, List.get(&2, Dr.Ent, Con{e, es}, _), Dr.Ent.none())), z)
+      %Equal.sym(Dr.Ent, Dr.Tab.at(Dr.Tab{Dr.Ix.set(es, j, e), 1n+j, n}, j), e, Tk2.at.new(es, j, n, e)) : Do.Lit(Dr.Look.of(j, _), z)
       Unit{}
 
 def step.of(nd: Dr.Named, next: Dr.Sym -> Dr.Tab -> Dr.Named, -t: Dr.Tab, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +z: Nt.Number, mk: A.Makes(nd, x, env, r, D.K.num(z)), lz: Do.Lit(Dr.Tab.look(Do.Named.tab(nd), Named.sym(nd)), z),

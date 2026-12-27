@@ -17,6 +17,7 @@ import ./tab_less.bend as L
 import ./tab_names.bend as N
 import ./tab_nat.bend as W
 import ./tab_tpl.bend as P
+import ./tab_view.bend as Tv
 
 def one(m: Maybe<&2, Cd.Val>) -> Nat:
   match m:
@@ -51,106 +52,58 @@ def Known(-gs: D.Rho(), +lo: Nat, n: Nat) -> Data:
 # Tables that are right
 # ---------------------
 
-# a table that is right, taken apart at its last name: it is the last value, or not built
-def right.use(e: Dr.Ent, m: Nat, +rest: List<&2, Dr.Ent>, +n: Nat, -G: Dr.Ent -> Nat -> Nat -> Type, +h: R.True(D.Ents.are_right(Con{e, rest}, m, n)),
-  f: @+j: Nat -> @+so: Dr.Sort -> @+p: Nat -> @+k: R.True(D.Ents.are_right(rest, p, j)) -> G(Dr.Ent{Some{Fl.Atom.loc{j}}, Dr.Node.any{}, so, None{}}, 1n+p, 1n+j),
-  g: @+nd: Dr.Node -> @+so: Dr.Sort -> @+p: Nat -> @+a: R.True(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{rest, p, n}))) -> @+k: R.True(D.Ents.are_right(rest, p, n)) -> G(Dr.Ent{None{}, nd, so, None{}}, 1n+p, n)) -> G(e, m, n):
-  match e m:
-    case Dr.Ent{Some{Fl.Atom.loc{+j}}, Dr.Node.any{}, +so, None{}} 1n+(+p):
-      %Equal.sym(Nat, n, 1n+j, P.nat.eq(n, 1n+j, K.and.l(Nat.is_eq(n, 1n+j), D.Ents.are_right(rest, p, j), h))) : G(Dr.Ent{Some{Fl.Atom.loc{j}}, Dr.Node.any{}, so, None{}}, 1n+p, _)
-      f(j, so, p, K.and.r(Nat.is_eq(n, 1n+j), D.Ents.are_right(rest, p, j), h))
-    case Dr.Ent{None{}, +nd, +so, None{}} 1n+(+p):
-      g(nd, so, p, K.and.l(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{rest, p, n})), D.Ents.are_right(rest, p, n), h), K.and.r(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{rest, p, n})), D.Ents.are_right(rest, p, n), h))
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.any{}, _, None{}} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{None{}, _, _, None{}} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.any{}, _, Some{_}} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.any{}, _, Some{_}} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{None{}, _, _, Some{_}} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{None{}, _, _, Some{_}} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, _, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, _, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.tup{_, _, _}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.tup{_, _, _}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.row{_}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.row{_}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.ctor{_, _}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.ctor{_, _}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.norm{_}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.norm{_}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.view{_, _}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.view{_, _}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.two{_, _, _}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.two{_, _, _}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.fun{_, _, _}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.fun{_, _, _}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.pap{_, _, _}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.pap{_, _, _}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.exp{_, _}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.exp{_, _}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.part{_, _, _}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.part{_, _, _}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.rest{_, _}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.rest{_, _}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.tail{_, _, _}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.tail{_, _, _}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.open{_}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.open{_}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.prim{_, _, _}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.prim{_, _, _}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.pick{_, _, _, _, _}, _, _} 0n:
-      K.ff(G(e, 0n, n), h)
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.pick{_, _, _, _, _}, _, _} 1n+p:
-      K.ff(G(e, 1n+p, n), h)
+# a table of 1+p names that is right, taken apart at its last name e: it is the last value, or not built
+def right.use(e: Maybe<&2, Dr.Ent>, +es: Dr.Ix, +p: Nat, +n: Nat, -G: Maybe<&2, Dr.Ent> -> Nat -> Type, +h: R.True(D.Ent.right(e, es, p, n, j => D.Ents.are_right(es, p, j))),
+  f: @+j: Nat -> @+so: Dr.Sort -> @+k: R.True(D.Ents.are_right(es, p, j)) -> G(Some{Dr.Ent{Some{Fl.Atom.loc{j}}, Dr.Node.any{}, so, None{}}}, 1n+j),
+  g: @+nd: Dr.Node -> @+so: Dr.Sort -> @+a: R.True(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{es, p, n}))) -> @+k: R.True(D.Ents.are_right(es, p, n)) -> G(Some{Dr.Ent{None{}, nd, so, None{}}}, n)) -> G(e, n):
+  match e:
+    case Some{Dr.Ent{Some{Fl.Atom.loc{+j}}, Dr.Node.any{}, +so, None{}}}:
+      %Equal.sym(Nat, n, 1n+j, P.nat.eq(n, 1n+j, K.and.l(Nat.is_eq(n, 1n+j), D.Ents.are_right(es, p, j), h))) : G(Some{Dr.Ent{Some{Fl.Atom.loc{j}}, Dr.Node.any{}, so, None{}}}, _)
+      f(j, so, K.and.r(Nat.is_eq(n, 1n+j), D.Ents.are_right(es, p, j), h))
+    case Some{Dr.Ent{None{}, +nd, +so, None{}}}:
+      g(nd, so, K.and.l(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{es, p, n})), D.Ents.are_right(es, p, n), h), K.and.r(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{es, p, n})), D.Ents.are_right(es, p, n), h))
+    case None{}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.any{}, _, Some{_}}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{None{}, _, _, Some{_}}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.imm{_}}, _, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.tup{_, _, _}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.row{_}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.ctor{_, _}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.norm{_}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.view{_, _}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.two{_, _, _}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.fun{_, _, _}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.pap{_, _, _}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.exp{_, _}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.part{_, _, _}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.rest{_, _}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.tail{_, _, _}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.open{_}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.prim{_, _, _}, _, _}}:
+      K.ff(G(e, n), h)
+    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.pick{_, _, _, _, _}, _, _}}:
+      K.ff(G(e, n), h)
 
-# es has as many entries as m says
-def right.length(es: List<&2, Dr.Ent>, m: Nat, +n: Nat, h: R.True(D.Ents.are_right(es, m, n))) -> {m == List.length(&2, Dr.Ent, es) : Nat}:
-  match es:
-    case Nil{}:
-      match m:
-        case 0n:
-          {==}
-        case 1n+p:
-          K.ff({1n+p == 0n : Nat}, h)
-    case Con{e, +rest}:
-      right.use(e, m, rest, n, e0 => m0 => n0 => {m0 == 1n+List.length(&2, Dr.Ent, rest) : Nat}, h,
-        j => so => p => k => Equal.cong(Nat, Nat, i => 1n+i, p, List.length(&2, Dr.Ent, rest), right.length(rest, p, j, k)),
-        nd => so => p => a => k => Equal.cong(Nat, Nat, i => 1n+i, p, List.length(&2, Dr.Ent, rest), right.length(rest, p, n, k)))
+# the list of es has as many entries as m says
+def right.length(+es: Dr.Ix, m: Nat, -n: Nat, -h: R.True(D.Ents.are_right(es, m, n))) -> {m == List.length(&2, Dr.Ent, D.Ix.list(es, m)) : Nat}:
+  Tv.list.length(es, m)
 
 # The names of the first values
 # -----------------------------
@@ -182,27 +135,25 @@ def first.if(b: Bool, c: Bool, +i: Nat, +F: List<&2, Dr.Sym>, +kd: List<&2, Cd.D
     case False{} _:
       few.more(kd, p, D.Rho.snoc(p, D.Rho.at(gs, j)), N.less.snoc(p, D.Rho.at(gs, j)), F, w, w, W.le.refl(w), h)
 
-def first.loc(+j: Nat, +p: Nat, +rest: List<&2, Dr.Ent>, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +lo: Nat, +hi: Nat, h: R.True(D.Ents.are_right(rest, p, j)), k: Known(gs, lo, 1n+j),
-  f: Known(gs, lo, j) -> Few(kd, D.Ents.eval(kd, rest, gs), Dr.Ents.first(rest, p, lo, hi), sum(gs, lo, j))) ->
-  Few(kd, D.Rho.snoc(D.Ents.eval(kd, rest, gs), D.Rho.at(gs, j)), Dr.First.if(Bool.and(Nat.is_le(lo, j), Nat.is_lt(j, hi)), p, Dr.Ents.first(rest, p, lo, hi)), sum(gs, lo, 1n+j)):
+def first.loc(+j: Nat, +p: Nat, +es: Dr.Ix, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +lo: Nat, +hi: Nat, k: Known(gs, lo, 1n+j),
+  f: Known(gs, lo, j) -> Few(kd, D.Ents.eval(kd, D.Ix.list(es, p), gs), Dr.Ents.first(es, p, lo, hi), sum(gs, lo, j))) ->
+  Few(kd, D.Rho.snoc(D.Ents.eval(kd, D.Ix.list(es, p), gs), D.Rho.at(gs, j)), Dr.First.if(Bool.and(Nat.is_le(lo, j), Nat.is_lt(j, hi)), p, Dr.Ents.first(es, p, lo, hi)), sum(gs, lo, 1n+j)):
   (a, b) = k
-  first.if(Nat.is_le(lo, j), Nat.is_lt(j, hi), p, Dr.Ents.first(rest, p, lo, hi), kd, gs, j, D.Ents.eval(kd, rest, gs), sum(gs, lo, j),
-    Equal.trans(Nat, p, List.length(&2, Dr.Ent, rest), D.Rho.length(D.Ents.eval(kd, rest, gs)), right.length(rest, p, j, h), Equal.sym(Nat, D.Rho.length(D.Ents.eval(kd, rest, gs)), List.length(&2, Dr.Ent, rest), P.eval.length(rest, kd, gs))), a, f(b))
+  first.if(Nat.is_le(lo, j), Nat.is_lt(j, hi), p, Dr.Ents.first(es, p, lo, hi), kd, gs, j, D.Ents.eval(kd, D.Ix.list(es, p), gs), sum(gs, lo, j),
+    Equal.trans(Nat, p, List.length(&2, Dr.Ent, D.Ix.list(es, p)), D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, p), gs)), Tv.list.length(es, p),
+      Equal.sym(Nat, D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, p), gs)), List.length(&2, Dr.Ent, D.Ix.list(es, p)), P.eval.length(D.Ix.list(es, p), kd, gs))), a, f(b))
 
-def first.den(es: List<&2, Dr.Ent>, m: Nat, +n: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +lo: Nat, +hi: Nat, h: R.True(D.Ents.are_right(es, m, n)), k: Known(gs, lo, n)) -> Few(kd, D.Ents.eval(kd, es, gs), Dr.Ents.first(es, m, lo, hi), sum(gs, lo, n)):
-  match es:
-    case Nil{}:
-      match m:
-        case 0n:
-          (Cd.Val.nil{}, ({==}, W.le.zero(sum(gs, lo, n))))
-        case 1n+_:
-          (Cd.Val.nil{}, ({==}, W.le.zero(sum(gs, lo, n))))
-    case Con{e, +rest}:
-      {right.use(e, m, rest, n, e0 => m0 => n0 => Known(gs, lo, n0) -> Few(kd, D.Ents.eval(kd, Con{e0, rest}, gs), Dr.Ents.first(Con{e0, rest}, m0, lo, hi), sum(gs, lo, n0)), h,
-        j => so => p => i => k0 => first.loc(j, p, rest, kd, gs, lo, hi, i, k0, k1 => first.den(rest, p, j, kd, gs, lo, hi, i, k1)),
-        nd => so => p => a => i => k0 => few.more(kd, D.Ents.eval(kd, rest, gs), D.Rho.snoc(D.Ents.eval(kd, rest, gs), D.Node.den(kd, D.Ents.eval(kd, rest, gs), nd)), N.less.snoc(D.Ents.eval(kd, rest, gs), D.Node.den(kd, D.Ents.eval(kd, rest, gs), nd)),
-          Dr.Ents.first(rest, p, lo, hi), sum(gs, lo, n), sum(gs, lo, n), W.le.refl(sum(gs, lo, n)), first.den(rest, p, n, kd, gs, lo, hi, i, k0)))
-        : Known(gs, lo, n) -> Few(kd, D.Ents.eval(kd, Con{e, rest}, gs), Dr.Ents.first(Con{e, rest}, m, lo, hi), sum(gs, lo, n))}(k)
+def first.den(+es: Dr.Ix, m: Nat, +n: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +lo: Nat, +hi: Nat, h: R.True(D.Ents.are_right(es, m, n)), k: Known(gs, lo, n)) ->
+  Few(kd, D.Ents.eval(kd, D.Ix.list(es, m), gs), Dr.Ents.first(es, m, lo, hi), sum(gs, lo, n)):
+  match m:
+    case 0n:
+      (Cd.Val.nil{}, ({==}, W.le.zero(sum(gs, lo, n))))
+    case 1n+(+p):
+      {right.use(Dr.Ix.get(es, p), es, p, n, e0 => n0 => Known(gs, lo, n0) -> Few(kd, D.Eval.snoc(kd, Tv.Entry(e0), gs, D.Ents.eval(kd, D.Ix.list(es, p), gs)), Dr.First.con(Dr.Ent.place.of(e0), p, lo, hi, Dr.Ents.first(es, p, lo, hi)), sum(gs, lo, n0)), h,
+        j => so => i => k0 => first.loc(j, p, es, kd, gs, lo, hi, k0, k1 => first.den(es, p, j, kd, gs, lo, hi, i, k1)),
+        nd => so => a => i => k0 => few.more(kd, D.Ents.eval(kd, D.Ix.list(es, p), gs), D.Rho.snoc(D.Ents.eval(kd, D.Ix.list(es, p), gs), D.Node.den(kd, D.Ents.eval(kd, D.Ix.list(es, p), gs), nd)), N.less.snoc(D.Ents.eval(kd, D.Ix.list(es, p), gs), D.Node.den(kd, D.Ents.eval(kd, D.Ix.list(es, p), gs), nd)),
+          Dr.Ents.first(es, p, lo, hi), sum(gs, lo, n), sum(gs, lo, n), W.le.refl(sum(gs, lo, n)), first.den(es, p, n, kd, gs, lo, hi, i, k0)))
+        : Known(gs, lo, n) -> Few(kd, D.Ents.eval(kd, D.Ix.list(es, 1n+p), gs), Dr.Ents.first(es, 1n+p, lo, hi), sum(gs, lo, n))}(k)
 
 # All values
 # ----------
@@ -320,21 +271,21 @@ def sum.one(+gs: D.Rho(), n: Nat) -> W.Le(sum(gs, 1n, n), sum(gs, 0n, n)):
       W.le.add(one.if(Nat.is_le(1n, j), one(D.Rho.at(gs, j))), one(D.Rho.at(gs, j)), sum(gs, 1n, j), sum(gs, 0n, j), one.if.le(Nat.is_le(1n, j), one(D.Rho.at(gs, j))), sum.one(gs, j))
 
 # the names of the values from lo on, in a block that knows all its values ys
-def first.zero(+es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) ->
-  Few(kd, D.Ents.eval(kd, es, D.Rho.of(ys)), Dr.Ents.first(es, m, 0n, hi), W.cost(ys)):
-  few.more(kd, D.Ents.eval(kd, es, D.Rho.of(ys)), D.Ents.eval(kd, es, D.Rho.of(ys)), L.less.refl(D.Ents.eval(kd, es, D.Rho.of(ys))), Dr.Ents.first(es, m, 0n, hi), sum(D.Rho.of(ys), 0n, n), W.cost(ys),
+def first.zero(+es: Dr.Ix, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) ->
+  Few(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), Dr.Ents.first(es, m, 0n, hi), W.cost(ys)):
+  few.more(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), L.less.refl(D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys))), Dr.Ents.first(es, m, 0n, hi), sum(D.Rho.of(ys), 0n, n), W.cost(ys),
     (%Equal.sym(Nat, n, D.Rho.length(D.Rho.of(ys)), e) : W.Le(sum(D.Rho.of(ys), 0n, _), W.cost(ys)); sum.of(ys)), first.den(es, m, n, kd, D.Rho.of(ys), 0n, hi, a, known.of(ys, n, W.le.eq(n, D.Rho.length(D.Rho.of(ys)), e))))
 
-def first.one(+es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) ->
-  Few(kd, D.Ents.eval(kd, es, D.Rho.of(ys)), Dr.Ents.first(es, m, 1n, hi), W.cost(ys)):
-  few.more(kd, D.Ents.eval(kd, es, D.Rho.of(ys)), D.Ents.eval(kd, es, D.Rho.of(ys)), L.less.refl(D.Ents.eval(kd, es, D.Rho.of(ys))), Dr.Ents.first(es, m, 1n, hi), sum(D.Rho.of(ys), 1n, n), W.cost(ys),
+def first.one(+es: Dr.Ix, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) ->
+  Few(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), Dr.Ents.first(es, m, 1n, hi), W.cost(ys)):
+  few.more(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), L.less.refl(D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys))), Dr.Ents.first(es, m, 1n, hi), sum(D.Rho.of(ys), 1n, n), W.cost(ys),
     W.le.trans(sum(D.Rho.of(ys), 1n, n), sum(D.Rho.of(ys), 0n, n), W.cost(ys), sum.one(D.Rho.of(ys), n), (%Equal.sym(Nat, n, D.Rho.length(D.Rho.of(ys)), e) : W.Le(sum(D.Rho.of(ys), 0n, _), W.cost(ys)); sum.of(ys))),
     first.den(es, m, n, kd, D.Rho.of(ys), 1n, hi, a, known.one(D.Rho.of(ys), n, known.of(ys, n, W.le.eq(n, D.Rho.length(D.Rho.of(ys)), e)))))
 
 # the same when the first value is not one of ys: g is what is known of it
-def first.up(+es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +g: Maybe<&2, Cd.Val>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == 1n+D.Rho.length(D.Rho.of(ys)) : Nat}) ->
-  Few(kd, D.Ents.eval(kd, es, Con{g, D.Rho.of(ys)}), Dr.Ents.first(es, m, 1n, hi), W.cost(ys)):
-  few.more(kd, D.Ents.eval(kd, es, Con{g, D.Rho.of(ys)}), D.Ents.eval(kd, es, Con{g, D.Rho.of(ys)}), L.less.refl(D.Ents.eval(kd, es, Con{g, D.Rho.of(ys)})), Dr.Ents.first(es, m, 1n, hi), sum(Con{g, D.Rho.of(ys)}, 1n, n), W.cost(ys),
+def first.up(+es: Dr.Ix, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +g: Maybe<&2, Cd.Val>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == 1n+D.Rho.length(D.Rho.of(ys)) : Nat}) ->
+  Few(kd, D.Ents.eval(kd, D.Ix.list(es, m), Con{g, D.Rho.of(ys)}), Dr.Ents.first(es, m, 1n, hi), W.cost(ys)):
+  few.more(kd, D.Ents.eval(kd, D.Ix.list(es, m), Con{g, D.Rho.of(ys)}), D.Ents.eval(kd, D.Ix.list(es, m), Con{g, D.Rho.of(ys)}), L.less.refl(D.Ents.eval(kd, D.Ix.list(es, m), Con{g, D.Rho.of(ys)})), Dr.Ents.first(es, m, 1n, hi), sum(Con{g, D.Rho.of(ys)}, 1n, n), W.cost(ys),
     (%Equal.sym(Nat, n, 1n+D.Rho.length(D.Rho.of(ys)), e) : W.Le(sum(Con{g, D.Rho.of(ys)}, 1n, _), W.cost(ys));
       W.le.from(sum(Con{g, D.Rho.of(ys)}, 1n, 1n+D.Rho.length(D.Rho.of(ys))), sum(D.Rho.of(ys), 0n, D.Rho.length(D.Rho.of(ys))), W.cost(ys), sum.up(g, D.Rho.of(ys), D.Rho.length(D.Rho.of(ys))), sum.of(ys))),
     first.den(es, m, n, kd, Con{g, D.Rho.of(ys)}, 1n, hi, a,

@@ -155,12 +155,16 @@ def zip.size(ds: List<&2, Bool>, u: Nat, +ys: Cd.Val, lo: Long(u, ys), -d: Bool,
 # The function
 # ------------
 
-def seq.hole(u: Nat) -> R.True(D.Ents.hole(Go.seq(1n+u))):
+def ents.hole(u: Nat) -> R.True(D.Ents.hole(Go.ents(1n+u))):
   match u:
     case 0n:
       {==}
     case 1n+(+p):
-      seq.hole(p)
+      ents.hole(p)
+
+def seq.hole(+u: Nat) -> R.True(D.Ents.hole(D.Ix.list(Go.seq(1n+u), 1n+u))):
+  %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Go.seq(1n+u), 1n+u), Go.ents(1n+u), Go.seq.list(1n+u)) : R.True(D.Ents.hole(_))
+  ents.hole(u)
 
 # the table of a function of u values
 def table(+u: Nat) -> Dr.Tab:
@@ -168,9 +172,9 @@ def table(+u: Nat) -> Dr.Tab:
 
 def table.fits(+u: Nat, +vs: Fl.Val, l: {Fl.Val.length(vs) == u : Nat}) -> R.True(D.Tab.fits(True{}, table(u), Fl.Val.con{Fl.Val.nil{}, vs})):
   +env = {Fl.Val.con{Fl.Val.nil{}, vs} : Fl.Val}
-  K.and.i(Bool.or(Bool.not(True{}), D.Ents.hole(Go.seq(1n+u))), Bool.and(D.Ents.are_right(Go.seq(1n+u), 1n+u, 1n+u), Bool.and(Nat.is_eq(1n+u, Fl.Val.length(env)), D.Ents.fit(Go.seq(1n+u), env))), seq.hole(u),
-    K.and.i(D.Ents.are_right(Go.seq(1n+u), 1n+u, 1n+u), Bool.and(Nat.is_eq(1n+u, Fl.Val.length(env)), D.Ents.fit(Go.seq(1n+u), env)), Go.seq.right(1n+u),
-      K.and.i(Nat.is_eq(1n+u, Fl.Val.length(env)), D.Ents.fit(Go.seq(1n+u), env), (%Equal.sym(Nat, Fl.Val.length(vs), u, l) : R.True(Nat.is_eq(u, _)); Vn.nat.same(u)), Go.seq.fit(1n+u, env))))
+  K.and.i(Bool.or(Bool.not(True{}), D.Ents.hole(D.Ix.list(Go.seq(1n+u), 1n+u))), Bool.and(D.Ents.are_right(Go.seq(1n+u), 1n+u, 1n+u), Bool.and(Nat.is_eq(1n+u, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(Go.seq(1n+u), 1n+u), env))), seq.hole(u),
+    K.and.i(D.Ents.are_right(Go.seq(1n+u), 1n+u, 1n+u), Bool.and(Nat.is_eq(1n+u, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(Go.seq(1n+u), 1n+u), env)), Go.seq.right(1n+u),
+      K.and.i(Nat.is_eq(1n+u, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(Go.seq(1n+u), 1n+u), env), (%Equal.sym(Nat, Fl.Val.length(vs), u, l) : R.True(Nat.is_eq(u, _)); Vn.nat.same(u)), Go.seq.fit(1n+u, env))))
 
 def body(+k: List<&2, Word(8n)>, +d: Bool, +u: Nat, +ds: List<&2, Bool>) -> Dr.Body:
   Dr.Body.pap{k, d, Dr.Args.zip(ds, Dr.Sym.nams(u, 1n))}

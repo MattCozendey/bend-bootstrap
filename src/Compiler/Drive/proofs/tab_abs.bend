@@ -178,10 +178,10 @@ def capture.ok(+sn: List<&2, Dr.Seen>, +as: List<&2, Fl.Atom>, t: Dr.Tab, ms: Ma
   match t ms ok:
     case Dr.Tab{+es, +m, +n} None{} True{}:
       (+us, (+ys, (b, (+p, (l, (+f, (s, _))))))) = h
-      +p2 = P.Next(es, hole, R.Cx.defs(x), ys, y)
-      +g = {P.tab.loc.less(es, hole, R.Cx.defs(x), ys, y, p, P.tab.eval(es, m, n, hole, R.Cx.defs(x), us, ys, p, f)) : L.Less(p, P.Next(es, hole, R.Cx.defs(x), ys, y))}
-      +j = {last.at(m, D.Ents.eval(R.Cx.defs(x), es, P.Stand(hole, Cd.Val.snoc(ys, y))), y,
-          P.next.length(es, hole, R.Cx.defs(x), ys, y, m, p, P.tab.eval(es, m, n, hole, R.Cx.defs(x), us, ys, p, f), P.tab.length(es, m, n, hole, R.Cx.defs(x), us, ys, p, f))) : R.Is(D.Rho.at(P.Next(es, hole, R.Cx.defs(x), ys, y), m), y)}
+      +p2 = P.Next(D.Ix.list(es, m), hole, R.Cx.defs(x), ys, y)
+      +g = {P.tab.loc.less(D.Ix.list(es, m), hole, R.Cx.defs(x), ys, y, p, P.tab.eval(es, m, n, hole, R.Cx.defs(x), us, ys, p, f)) : L.Less(p, P.Next(D.Ix.list(es, m), hole, R.Cx.defs(x), ys, y))}
+      +j = {last.at(m, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), P.Stand(hole, Cd.Val.snoc(ys, y))), y,
+          P.next.length(D.Ix.list(es, m), hole, R.Cx.defs(x), ys, y, m, p, P.tab.eval(es, m, n, hole, R.Cx.defs(x), us, ys, p, f), P.tab.length(es, m, n, hole, R.Cx.defs(x), us, ys, p, f))) : R.Is(D.Rho.at(P.Next(D.Ix.list(es, m), hole, R.Cx.defs(x), ys, y), m), y)}
       (Fl.Val.snoc(us, u), (Cd.Val.snoc(ys, y), (held.more(as, a, x, env, us, ys, w, u, y, b, e, d, c),
         (p2, (past.trans(q, p, p2, l, g), (P.tab.loc(es, m, n, hole, R.Cx.defs(x), us, ys, p, so, u, y, f, k), (((y, (hy, j)), seens.less(sn, R.Cx.defs(x), r, p, p2, g, s)), j)))))))
     case t0 Some{_} True{}:

@@ -48,9 +48,9 @@ def tab.fits(t: Dr.Tab, +hole: Bool, -kd: List<&2, Cd.Def>, +us: Fl.Val, -ys: Cd
   match t:
     case Dr.Tab{+es, +m, +n}:
       ((_, (_, (e, _))), (a, (b, c))) = h
-      K.and.i(Bool.or(Bool.not(hole), D.Ents.hole(es)), Bool.and(D.Ents.are_right(es, m, n), Bool.and(Nat.is_eq(n, Fl.Val.length(P.Gets(hole, us))), D.Ents.fit(es, P.Gets(hole, us)))), b,
-        K.and.i(D.Ents.are_right(es, m, n), Bool.and(Nat.is_eq(n, Fl.Val.length(P.Gets(hole, us))), D.Ents.fit(es, P.Gets(hole, us))), a,
-          K.and.i(Nat.is_eq(n, Fl.Val.length(P.Gets(hole, us))), D.Ents.fit(es, P.Gets(hole, us)), (%e : R.True(Nat.is_eq(n, _)); P.nat.same(n)), c)))
+      K.and.i(Bool.or(Bool.not(hole), D.Ents.hole(D.Ix.list(es, m))), Bool.and(D.Ents.are_right(es, m, n), Bool.and(Nat.is_eq(n, Fl.Val.length(P.Gets(hole, us))), D.Ents.fit(D.Ix.list(es, m), P.Gets(hole, us)))), b,
+        K.and.i(D.Ents.are_right(es, m, n), Bool.and(Nat.is_eq(n, Fl.Val.length(P.Gets(hole, us))), D.Ents.fit(D.Ix.list(es, m), P.Gets(hole, us))), a,
+          K.and.i(Nat.is_eq(n, Fl.Val.length(P.Gets(hole, us))), D.Ents.fit(D.Ix.list(es, m), P.Gets(hole, us)), (%e : R.True(Nat.is_eq(n, _)); P.nat.same(n)), c)))
 
 def tab.eval(t: Dr.Tab, -hole: Bool, -kd: List<&2, Cd.Def>, -us: Fl.Val, -ys: Cd.Val, -p: D.Rho(), h: P.TabIs(t, hole, kd, us, ys, p)) -> {p == D.Tab.eval(kd, t, P.Stand(hole, ys)) : D.Rho()}:
   match t:
