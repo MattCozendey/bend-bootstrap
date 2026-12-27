@@ -88,7 +88,7 @@ def keep_nil(ds: Defs()) -> {D.Defs.keep(ds, Nil{}) == Nil{} : Defs()}:
 
 # no core stays: its part is empty
 def none_part(+i: D.Instance) -> Sp.Stay.Part<V.Stay.none{}, i>:
-  Sp.Stay.Part{Nil{}, (%Equal.sym(Defs(), D.Defs.keep(Sp.Stay.book(i), Nil{}), Nil{}, keep_nil(Sp.Stay.book(i))) : Is(Sl.Defs.within(_, Nil{})); {==}), Unit{}}
+  Sp.Stay.Part{Nil{}, (%Equal.sym(Defs(), D.Defs.keep(Sp.Stay.book(i), Nil{}), Nil{}, keep_nil(Sp.Stay.book(i))) : Is(Sl.Defs.within(_, Nil{})); {==}), Unit{}, Unit{}}
 
 def new_part(b: Bool, +x: Sh.Shelf, -ks: Unit -> List<&2, Bytes()>, +i: D.Instance, hx: Is(b) -> Sp.Stay.Part<V.Stay.of(V.Part.book(V.Names.part(ks(Unit{}), x), x)), i>) -> Sp.Stay.Part<V.Stay.new(b, x, ks), i>:
   match b:
@@ -306,11 +306,7 @@ def fill_given(+i: D.Instance, +t: V.Tried, ew: {V.Tried.world(t) == V.World.giv
 # --------------------------------------------------------
 
 def Stay.Fits(+i: D.Instance, st: V.Stay) -> Data:
-  match st:
-    case V.Stay.none{}:
-      Unit
-    case V.Stay.kept{_, _}:
-      Sp.Fits(i)
+  Sp.Stay.Fits(i, st)
 
 def new_fits(b: Bool, -x: Sh.Shelf, -ks: Unit -> List<&2, Bytes()>, +i: D.Instance, hf: {b == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}) ->
   Stay.Fits(i, V.Stay.new(b, x, ks)):
@@ -586,7 +582,7 @@ def fresh_part(+x: Sh.Shelf, +ks: List<&2, Bytes()>, +i: D.Instance, +sf: Sp.She
   +ds = Sp.Stay.book(i)
   +cs = Pt.C(x, ks)
   %Equal.sym(Defs(), V.Part.book(V.Names.part(ks, x), x), D.Defs.keep(ds, cs), Pt.book_is(x, ds, sf, ks)) : Sp.Stay.Part<V.Stay.of(_), i>
-  Sp.Stay.Part{cs, within_keep(ds, cs, Sl.Defs.names(ds), fits_closed(i, hf), Pt.closed(x, ds, sf, ks)), stay_of(D.Defs.keep(ds, cs))}
+  Sp.Stay.Part{cs, within_keep(ds, cs, Sl.Defs.names(ds), fits_closed(i, hf), Pt.closed(x, ds, sf, ks)), stay_of(D.Defs.keep(ds, cs)), hf}
 
 # What a run of the core that stays told
 # --------------------------------------

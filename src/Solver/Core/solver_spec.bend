@@ -512,11 +512,19 @@ def Stay.Ok(st: V.Stay, ds: List<&2, Bk.Def>) -> Type:
 def Stay.book(+i: D.Instance) -> List<&2, Bk.Def>:
   D.Instance.fill(i, V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)))
 
+# a core that stays is there only for an instance that fits
+def Stay.Fits(+i: D.Instance, st: V.Stay) -> Data:
+  match st:
+    case V.Stay.none{}:
+      Unit
+    case V.Stay.kept{_, _}:
+      Fits(i)
+
 # The core that stays has a part of that book: the defs of the names ks, which name no other def
 type Stay.Part<-st: V.Stay, -i: D.Instance> is Type:
   Stay.Part{
     ks: List<&2, List<&2, Word(8n)>>, closed: {Sl.Defs.within(D.Defs.keep(Stay.book(i), ks), ks) == True{} : Bool},
-    ok: Stay.Ok(st, D.Defs.keep(Stay.book(i), ks))}
+    ok: Stay.Ok(st, D.Defs.keep(Stay.book(i), ks)), fits: Stay.Fits(i, st)}
 
 # The value of the proposer is not looked at
 def Kept.Represents(-K: Type, kept: F.Kept<K>, i: D.Instance) -> Type:

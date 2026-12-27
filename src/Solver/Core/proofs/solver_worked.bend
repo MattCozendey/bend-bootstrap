@@ -146,7 +146,7 @@ def kept_by(-r: List<&2, Word(8n)> & C.Core, +j: V.Job, +t: V.Tried, +i: D.Insta
       +book = V.Kept.book(V.Job.asked(j), V.Tried.x(t))
       %Equal.sym(List<&2, Word(8n)> & C.Core, r, (bs, c), e) : G(V.Tried.kept(_, j, t, at))
       k((V.Tried.kept.of(book, bs, j, t), V.Stay.kept{c, at}), St.kept_of_ok(bs, j, t, i, hj, h, sf, hst, ew, ks, closed, said), kept_grows(book, bs, j, t),
-        Sp.Stay.Part{ks, closed, St.after_stay(c, at, D.Defs.keep(Sp.Stay.book(i), ks), a, ea)}, sf, bs, {==}, el)
+        Sp.Stay.Part{ks, closed, St.after_stay(c, at, D.Defs.keep(Sp.Stay.book(i), ks), a, ea), sf}, sf, bs, {==}, el)
 
 # the run that the core that stays makes again has what the run had to be served there
 def stays_again(j: V.Job, t: V.Tried) -> {V.Job.stays(V.Job.again(j, t)) == V.Job.stays(j) : Bool}:
@@ -173,7 +173,7 @@ def held_by(held: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, c: C.Core, +at: 
   match held:
     case True{}:
       match hs:
-        case Sp.Stay.Part{+ks, +closed, ok}:
+        case Sp.Stay.Part{+ks, +closed, ok, _}:
           +ds = Sp.Stay.book(i)
           +p = D.Defs.keep(ds, ks)
           +ka = St.stay_kept(c, at, p, ok)

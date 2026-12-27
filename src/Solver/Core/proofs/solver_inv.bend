@@ -174,7 +174,7 @@ def held_is(held: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, c: C.Core, +at: 
   match held:
     case True{}:
       match hs:
-        case Sp.Stay.Part{+ks, +closed, ok}:
+        case Sp.Stay.Part{+ks, +closed, ok, _}:
           +ds = Sp.Stay.book(i)
           +p = D.Defs.keep(ds, ks)
           +ka = St.stay_kept(c, at, p, ok)
