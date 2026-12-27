@@ -901,9 +901,9 @@ def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
     case Nt.Op.right{}:
       Put.tee(t, Flat.last(t, Put.shl(37, Put.add(ps))))
     case Nt.Op.from{}:
-      Put.set(t, Flat.rest(t, Put.shr(1, I64(0, 16777215, Put.and(ps)))))
+      Put.shr(38, Put.tee(t, Put.get(t, I64(0, 1, Put.sub(Put.and(Put.shr(1, I64(0, 16777215, Put.and(ps)))))))))
     case Nt.Op.count{}:
-      Put.set(t, Flat.last(t, I64(Hi(Kind.u32(), Flag.data()), 0, Put.or(ps))))
+      Put.shr(38, Put.tee(t, Put.get(t, Put.get(t, I64(0, 1, Put.sub(Put.and(Put.sub(I64(Hi(Kind.u32(), Flag.data()), 0, Put.or(ps))))))))))
     case Nt.Op.arr{}:
       I64(0, 33554432, Put.or(Put.shl(38, Put.or(I64(Flag.data(), 0, Put.or(ps))))))
     case Nt.Op.num{}:

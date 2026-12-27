@@ -86,6 +86,9 @@ def halt(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c
     case J.Jobs.dmc{t0, h, body, mm, a, r, x, H, q, z, q2, y, ys, Z, Y, X, AA, YS, e, he, fa, eH, hv, e1, ps, px, tx, pa, ta, dj, em, fm, n, qn, rn, er, lr, eq, qa, rz, ry}:
       %Equal.sym(E.Job, j, E.Job.dmc{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, body, mm, a, r, x}, e) : J.Got(c, w, m, T0, E.Job.halt(_))
       halted(c, w, m, ok, hc, T0)
+    case J.Jobs.mulc{t0, h, body, k, a, y, H, q, z, q2, y0, ys, Z, Y, X, W, B, AA, YR, YS, e, he, fa, eH, hm, ha, ps, py, ty, pa, ta, p, ek, fk, t, qa, rb, qz, qy, qw}:
+      %Equal.sym(E.Job, j, E.Job.mulc{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, ys}}, body, k, a, y}, e) : J.Got(c, w, m, T0, E.Job.halt(_))
+      halted(c, w, m, ok, hc, T0)
 
 def tight_rwt(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -h: U32, -xs: E.Args, +A: Bk.Term, +B: Bk.Term, +D: Bk.Term, -XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, Bk.Term.Rwt{A, B, D}, XS>) -> Sl.Tight(A):
   match he:
@@ -181,6 +184,12 @@ def run(
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.dmc{St.st(m2), t0, h, xs, body, mm, a, r, x}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.dmc(E.Eval.run(p, E.Want.of(St.st(m2), x)), t0, h, xs, body, mm, a, r),
         Fa.after_dmc(c, w2, m2, hc, ba, T0, t0, h, q, z, q2, y, ys, H, Z, Y, YS, he, body, fa, eH, hv, e1, ps, mm, dj, em, fm, ry, n, qn, rn, a, AA, pa, ta, qa, r, er, lr, eq, x, X, rz,
           E.Eval.run(p, E.Want.of(St.st(m2), x)), run(p, c, w2, m2, hc, ba, X, E.Want.of(St.st(m2), x), A.want(c, w2, m2, ok, x, X, px, tx)))))
+    case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.mulc{+t0, +h, +body, +k, +a, +y, +H, +q, +z, +q2, +y0, +ys, +Z, +Y, +X, +W, +B, +AA, +YR, +YS, e, +he, +fa, +eH, +hm, +ha, +ps, +py, +ty, +pa, +ta, +pk, +ek, +fk, +t, +qa, +rb, +qz, +qy, +qw}}:
+      +xs = {E.Args.arg{q, z, E.Args.arg{q2, y0, ys}} : E.Args}
+      %Equal.sym(E.Job, j, E.Job.mulc{St.st(m2), t0, h, xs, body, k, a, y}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
+      J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.mulc{St.st(m2), t0, h, xs, body, k, a, y}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.mulc(E.Eval.run(p, E.Want.of(St.st(m2), y)), t0, h, xs, body, k, a),
+        Fa.after_mulc(c, w2, m2, hc, ba, T0, t0, h, q, z, q2, y0, ys, H, Z, Y, YS, he, body, fa, eH, hm, ha, ps, k, pk, ek, fk, X, W, B, rb, qz, qy, t, a, AA, pa, ta, qa, y, YR, qw,
+          E.Eval.run(p, E.Want.of(St.st(m2), y)), run(p, c, w2, m2, hc, ba, YR, E.Want.of(St.st(m2), y), A.want(c, w2, m2, ok, y, YR, py, ty)))))
 
 def weak(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +T: Bk.Term, pt: St.Is(c, w, t, T), tt: Sl.Tight(T)

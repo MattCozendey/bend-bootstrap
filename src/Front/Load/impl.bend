@@ -398,8 +398,8 @@ def Load.top(l: Load) -> Segs:
 
 def World.at(w: S.World, own: X.Bytes, al: List<&2, S.Alias>) -> S.World:
   match w:
-    case S.World{ns, bk, _, _, over}:
-      S.World{ns, bk, own, al, over}
+    case S.World{ns, bk, _, _, over, _}:
+      S.World{ns, bk, own, al, over, T.Tip{}}
 
 def Tld.base(t: T.Tld) -> T.Tld:
   match t:
@@ -455,8 +455,8 @@ def Path.hosts() -> List<&2, X.Bytes>:
 
 def World.over(w: S.World, over: Bool) -> S.World:
   match w:
-    case S.World{ns, bk, own, al, _}:
-      S.World{ns, bk, own, al, over}
+    case S.World{ns, bk, own, al, _, qm}:
+      S.World{ns, bk, own, al, over, qm}
 
 def Names.retext.at(i: Maybe<&2, U32>, t: X.Bytes, ns: X.Names) -> X.Names:
   match i ns:
@@ -649,7 +649,7 @@ def Load.go(n: Nat, j: Job, +l: Load) -> Res:
           m => Load.go(p, Job.head{path, ns, ims, Con{S.Alias{a, Path.join(sub)}, al}, c}, m)))
 
 def World.first() -> S.World:
-  S.World{X.Names.first, T.Book{T.Tip{}, T.Tip{}, Nil{}, 0}, Nil{}, Nil{}, False{}}
+  S.World{X.Names.first, T.Book{T.Tip{}, T.Tip{}, Nil{}, 0}, Nil{}, Nil{}, False{}, T.Tip{}}
 
 def Load.first(f: Files) -> Res:
   match f:

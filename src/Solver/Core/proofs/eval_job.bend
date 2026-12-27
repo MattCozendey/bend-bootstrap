@@ -129,6 +129,16 @@ type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
     dj: Nat, em: {mm == U32.from_nat(1n+dj) : U32}, fm: {N.fits(31n, 1n+dj) == True{} : Bool},
     n: Nat, qn: Nat, rn: Nat, er: {r == U32.from_nat(rn) : U32}, lr: {Nat.is_le(rn, dj) == True{} : Bool}, eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat},
     qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, rz: St.May<m, Runs(c, Z, Nu.Sucs(n, X))>, ry: St.May<m, Runs(c, Y, Dv.Num(1n+dj))>}
+  # Nat.mul by k = 1 + p of the second argument, whose weak head W comes to t successors of the rest y so far: a is k t of them on the base B
+  Jobs.mulc{
+    t0: U32, h: U32, body: U32, k: U32, a: U32, y: U32, H: Bk.Term, q: U32, z: U32, q2: U32, y0: U32, ys: E.Args, Z: Bk.Term, Y: Bk.Term, X: Bk.Term, W: Bk.Term, B: Bk.Term, A: Bk.Term, YR: Bk.Term,
+    YS: List<&2, Sp.Call>,
+    e: {j == E.Job.mulc{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, ys}}, body, k, a, y} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, ys}}, H, Con1(q, Z, Con1(q2, Y, YS))>,
+    fa: Fast<c, w, h, 5n, body, H>, eH: {H == Bk.Term.Ref{Nu.Mn()} : Bk.Term}, hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
+    ps: Sp.Args.Is(c, w, ys, YS), py: St.Is(c, w, y, YR), ty: Sl.Tight(YR), pa: St.Is(c, w, a, A), ta: Sl.Tight(A),
+    p: Nat, ek: {k == U32.from_nat(1n+p) : U32}, fk: {N.fits(31n, 1n+p) == True{} : Bool}, t: Nat,
+    qa: St.May<m, {A == Nu.Sucs(Nat.mul(1n+p, t), B) : Bk.Term}>, rb: St.May<m, Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
+    qz: St.May<m, Runs(c, Z, Nu.Sucs(1n+p, X))>, qy: St.May<m, Runs(c, Y, W)>, qw: St.May<m, Runs(c, W, Nu.Sucs(t, YR))>}
 
 # what a step of the machine gives
 type Stepped<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:

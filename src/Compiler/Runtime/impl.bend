@@ -853,9 +853,73 @@ def Fun.array.chunk() -> Nt.Fun:
   Def(Rt.array.chunk(), 0n, Nt.Ins.call{Rt.array.room(), [size], If1(Nt.Test.none{}, L(0n), Ret(Nt.Wd.none{}),
     Put(c, N(1n), Put(Plus(c, N(1n)), size, Put(Plus(c, N(2n)), Add(L(0n), N(3n)), Nt.Ins.call{Rt.array.take(), [c, size], Put(A(5n), L(0n), Nt.Ins.ret{c})}))))})
 
-# w, i, v: w with v in place of the element i. The newest version of a whole block gets one
-# more. Else the elements of w move to a block of their own; but when they are many, a tree is better
-def Fun.array.set() -> Nt.Fun:
+# Fun.array.set when its element v is a cell of k fields that are scalars. Its locals: w, i, v, the
+# address p of w, the shape t of w and its width k; the address of the cell v, and its fields
+
+# the fields of the cell at the local 6, the field j on, k of them, are scalars, in the locals 7+j on: then c
+def Set.fine(+k: Nat, +j: Nat, c: Nt.Ins) -> Nt.Ins:
+  match k:
+    case 0n:
+      c
+    case 1n+n:
+      Nt.Ins.let{Nt.Exp.load{Plus(L(6n), N(j)), 0n}, If1(Nt.Test.nil{}, Sl.Exp.scalar(L(7n+j), W(Nt.Wd.rfl{})), Ret(Nt.Wd.none{}), Set.fine(n, 1n+j, c))}
+
+# the k words at e, the word j on, after the three words of the entry at q; the local i is the next
+# one; then c
+def Set.move(+k: Nat, +j: Nat, +i: Nat, +e: Nt.Exp, +q: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  match k:
+    case 0n:
+      c
+    case 1n+n:
+      Get(Plus(e, N(j)), Put(Plus(q, N(3n+j)), L(i), Set.move(n, 1n+j, 1n+i, e, q, c)))
+
+# the k fields, from the local 7+j on, at e, the word j on; then c
+def Set.put(+k: Nat, +j: Nat, +e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  match k:
+    case 0n:
+      c
+    case 1n+n:
+      Put(Plus(e, N(j)), L(7n+j), Set.put(n, 1n+j, e, c))
+
+# the entry of the element i into the log, and then the k fields into the block at b. The chunk is
+# at c, its free room starts at the local o
+def Set.entry(+k: Nat, +b: Nt.Exp, +c: Nt.Exp, +o: Nat) -> Nt.Ins:
+  +e = L(1n+o)
+  +q = L(2n+o)
+  Nt.Ins.let{Block.at(b, N(k), L(1n)), Nt.Ins.let{Adr(0n, L(o)),
+    Put(q, L(4n), Put(Plus(q, N(1n)), Num(L(3n)), Put(Plus(q, N(2n)), L(1n), Set.move(k, 0n, 3n+o, e, q, Put(Plus(c, N(2n)), Add(L(o), N(3n+k)),
+      Set.put(k, 0n, e, Put(b, L(o), Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, q, Block.count(L(0n))}})))))))}}
+
+# the same through Rt.array.log, whose answer is the local i. no: the code when the log has no room
+def Set.log(+k: Nat, +b: Nt.Exp, +i: Nat, no: Nt.Ins) -> Nt.Ins:
+  +c = L(i)
+  Nt.Ins.call{Rt.array.log(), [N(3n+k)], If1(Nt.Test.none{}, c, no, Get(Plus(c, N(2n)), Set.entry(k, b, c, 1n+i)))}
+
+# the same for one k
+def Set.width(+k: Nat) -> Nt.Ins:
+  +w = L(0n)
+  +v = L(2n)
+  +t = L(4n)
+  +b = Shape.block(t)
+  +none = Ret(Nt.Wd.none{})
+  +copy = Lt(N(64n), Block.count(w), none, Go(Rt.array.copy(), [w, L(1n), v, t]))
+  +test = Get(b, Eq(Adr(0n, L(7n+k)), L(3n), Get(Plus(b, N(1n)), Eq(Block.count(w), L(8n+k), Set.log(k, b, 9n+k, none), copy)), copy))
+  If.alike(t, v, Nt.Ins.let{Op1(Nt.Op.adr{}, v), Set.fine(k, 0n, test)}, none)
+
+# the same when k is one of ks, else m
+def Set.widths(ks: List<&2, Nat>, +m: Nt.Ins) -> Nt.Ins:
+  match ks:
+    case Nil{}:
+      m
+    case Con{+k, rest}:
+      Eq(L(5n), N(k), Set.width(k), Set.widths(rest, m))
+
+# the widths that Fun.array.set has code of its own for, the most common first
+def Set.ks() -> List<&2, Nat>:
+  [5n, 2n, 4n, 3n, 1n, 6n, 7n, 8n]
+
+# Fun.array.set after its first three locals, through Rt.array.shape
+def Set.slow() -> Nt.Ins:
   +w = L(0n)
   +p = L(3n)
   +t = L(4n)
@@ -864,7 +928,14 @@ def Fun.array.set() -> Nt.Fun:
   +none = Ret(Nt.Wd.none{})
   +copy = Lt(N(64n), Block.count(w), none, Go(Rt.array.copy(), [w, L(1n), L(2n), t]))
   +test = Get(b, Eq(Adr(0n, L(7n)), p, Get(Plus(b, N(1n)), Eq(Block.count(w), L(8n), Set.push(b, r, none), copy)), copy))
-  Def(Sl.Rt.array.set(), 3n, Nt.Ins.let{Op1(Nt.Op.adr{}, w), Get(p, Nt.Ins.let{Shape.width(t), Nt.Ins.call{Rt.array.shape(), [L(2n)], If1(Nt.Test.none{}, L(6n), none, If.alike(t, L(6n), test, none))}})})
+  Nt.Ins.call{Rt.array.shape(), [L(2n)], If1(Nt.Test.none{}, L(6n), none, If.alike(t, L(6n), test, none))}
+
+# w, i, v: w with v in place of the element i. The newest version of a whole block gets one
+# more. Else the elements of w move to a block of their own; but when they are many, a tree is better
+def Fun.array.set() -> Nt.Fun:
+  +v = L(2n)
+  Def(Sl.Rt.array.set(), 3n, Nt.Ins.let{Op1(Nt.Op.adr{}, L(0n)), Get(L(3n), Nt.Ins.let{Shape.width(L(4n)),
+    If1(Nt.Test.ptr{}, v, If1(Nt.Test.is_ctor{}, v, Set.widths(Set.ks(), Set.slow()), Set.slow()), Set.slow())})})
 
 # there are n pages more: try again. The program multiplies: Bend would compare the words of the
 # pages one by one, 12 s for 128 pages, each time that it compares this code

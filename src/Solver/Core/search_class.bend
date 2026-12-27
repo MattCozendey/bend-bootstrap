@@ -82,6 +82,92 @@ def Keep.go(n: Nat, q: K.Q, +t: U32, +i: U32, +stamp: U32, +x: U32) -> K.Q:
         q => Keep.go(p, q, t, Slot.next(i), stamp, x),
         q => K.Q.set(K.Q.set(q, U32.add(16384, U32.shl(i)), t), U32.add(16385, U32.shl(i)), U32.or(U32.shln(stamp, 9n), x))))
 
+# Signatures
+# ----------
+#
+# The signature of a class is a mask of the heads of its calls and of the labels of its tuples, a bit for each by a
+# hash, so that a law whose side no node of the class can be is passed over with one look (Chain of search_way.bend)
+
+def Sig.bit(+h: U32) -> U32:
+  U32.shln(1, U32.to_nat(U32.shrn(U32.mul(h, 2654435769), 27n)))
+
+# a mask that each class has
+def Sig.any() -> U32:
+  4294967295
+
+# what the node x puts in the signature: a pair with no label puts all, and a node that no call or tuple can be one
+# bit, so that each class has some
+def Sig.own(q: K.Q, +x: U32) -> K.Q & U32:
+  K.On(K.Q & U32, Node.get(q, x, 9), q => +key =>
+  K.If(K.Q & U32, U32.is_eq(U32.shrn(key, 2n), 1), q,
+    q => K.On(K.Q & U32, Node.get(q, x, 13), q => +h =>
+    (q, Sig.bit(h))),
+    q => K.On(K.Q & U32, Node.term(q, x), q => +t =>
+    K.If(K.Q & U32, Bool.not(S.Ref.is(t, S.K.TUP())), q,
+      q => (q, 1),
+      q => K.Row(K.Q & U32, q, t, q => _ => +a => _ => _ =>
+      (q, Bool.pick(U32, S.Ref.is(a, S.K.LAB()), Sig.bit(S.Ref.at(a)), Sig.any())))))))
+
+# the signature of the ring from x on, until end, after s
+def Sig.ring(n: Nat, q: K.Q, +x: U32, +end: U32, +s: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      (q, Sig.any())
+    case 1n++p:
+      K.On(K.Q & U32, Sig.own(q, x), q => +o =>
+      K.On(K.Q & U32, Node.get(q, x, 2), q => +y =>
+      K.If(K.Q & U32, U32.is_eq(y, end), q,
+        q => (q, U32.or(s, o)),
+        q => Sig.ring(p, q, y, end, U32.or(s, o)))))
+
+# the signature of the class of x; all bits when x is no node
+def Sig.of(q: K.Q, +x: U32) -> K.Q & U32:
+  K.If(K.Q & U32, K.is_none(x), q,
+    q => (q, Sig.any()),
+    q => Sig.ring(64n, q, x, x, 0))
+
+# the signatures of the classes of the last three arguments of the calls of a class, the last one first, each for all
+# the calls at once
+type Args is Type:
+  Args{q: K.Q, a: U32, b: U32, c: U32}
+
+def Args.on(-R: Type, r: Args, k: K.Q -> U32 -> U32 -> U32 -> R) -> R:
+  match r:
+    case Args{q, a, b, c}:
+      k(q, a, b, c)
+
+# the node x, a call, adds the classes of its arguments to the signatures, from the last one on
+def Args.call(n: Nat, q: K.Q, +x: U32, +i: U32, +a: U32, +b: U32, +c: U32) -> Args:
+  match n:
+    case 0n:
+      Args{q, a, b, c}
+    case 1n++p:
+      K.On(Args, Node.get(q, x, 9), q => +key =>
+      K.If(Args, Bool.not(U32.is_eq(U32.shrn(key, 2n), 1)), q,
+        q => Args{q, a, b, c},
+        q => K.On(Args, Node.get(q, x, 10), q => +f =>
+        K.On(Args, Node.get(q, x, 11), q => +y =>
+        K.On(Args, Sig.of(q, y), q => +s =>
+        Args.call(p, q, f, U32.inc(i), Bool.pick(U32, U32.is_eq(i, 0), U32.or(a, s), a), Bool.pick(U32, U32.is_eq(i, 1), U32.or(b, s), b), Bool.pick(U32, U32.is_eq(i, 2), U32.or(c, s), c)))))))
+
+# the signatures of the arguments of the calls of the ring from x on, until end
+def Args.ring(n: Nat, q: K.Q, +x: U32, +end: U32, +a: U32, +b: U32, +c: U32) -> Args:
+  match n:
+    case 0n:
+      Args{q, Sig.any(), Sig.any(), Sig.any()}
+    case 1n++p:
+      Args.on(Args, Args.call(3n, q, x, 0, a, b, c), q => +a => +b => +c =>
+      K.On(Args, Node.get(q, x, 2), q => +y =>
+      K.If(Args, U32.is_eq(y, end), q,
+        q => Args{q, a, b, c},
+        q => Args.ring(p, q, y, end, a, b, c))))
+
+# the signatures of the arguments of the calls of the class of x; all of them when x is no node
+def Args.of(q: K.Q, +x: U32) -> Args:
+  K.If(Args, K.is_none(x), q,
+    q => Args{q, Sig.any(), Sig.any(), Sig.any()},
+    q => Args.ring(64n, q, x, x, 0, 0, 0))
+
 # a new node
 def Node.new(q: K.Q, +t: U32, +key: U32, +a: U32, +b: U32, +head: U32) -> K.Q & U32:
   K.On(K.Q & U32, K.Q.get(K.Q.tick(q), K.Reg.nodes()), q => +n =>

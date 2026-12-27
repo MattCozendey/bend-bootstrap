@@ -58,6 +58,8 @@ type Job is Type:
   Job.wcount{s: S.St, t0: U32, h: U32, xs: Args, body: U32, w: U32, k: U32, r: U32}
   # the rule of Nat.divmod by m on a number in rows: the quotient so far is a, the remainder r, and the rest x
   Job.dmc{s: S.St, t0: U32, h: U32, xs: Args, body: U32, m: U32, a: U32, r: U32, x: U32}
+  # the rule of Nat.mul by k when the second argument is rows: those so far make a, and the rest is y
+  Job.mulc{s: S.St, t0: U32, h: U32, xs: Args, body: U32, k: U32, a: U32, y: U32}
 
 # Maps
 # ----
@@ -817,7 +819,11 @@ def Fast.less.a(r: S.St & U32, t0: U32, h: U32, m: U32, y: U32, rest: Args) -> J
 def Fast.fits(+k: U32, +m: U32) -> Bool:
   Bool.or(
     Bool.and(U32.is_lt(k, 32768), U32.is_lt(m, 32768)),
-    Bool.or(Bool.and(U32.is_lt(k, 1024), U32.is_lt(m, 1048576)), Bool.and(U32.is_lt(k, 1048576), U32.is_lt(m, 1024))))
+    Bool.or(Bool.and(U32.is_lt(k, 1024), U32.is_lt(m, 1048576)), Bool.or(Bool.and(U32.is_lt(k, 1048576), U32.is_lt(m, 1024)), Bool.and(U32.is_lt(k, 512), U32.is_lt(m, 2097152)))))
+
+# a run of k * m is one row: it is below 2^30 by the sizes, or k is 0 or 1
+def Prod.fits(+k: U32, +m: U32) -> Bool:
+  Bool.or(U32.is_lt(k, 2), Fast.fits(k, m))
 
 def Prod.suc(r: S.St & U32, +n: U32) -> S.St & U32:
   (s, x) = r
@@ -833,17 +839,21 @@ def Prod.of(n: Nat, fits: Bool, r: S.St & U32, +k: U32, +m: U32) -> S.St & U32:
       Prod.suc(r, U32.mul(k, m))
     case 1n++p False{}:
       +h = U32.shr(k)
-      +b = Fast.fits(h, m)
+      +b = Prod.fits(h, m)
       Prod.of(p, b, Prod.of(p, b, Prod.suc(r, Bool.pick(U32, U32.is_eq(U32.and(k, 1), 1), m, 0)), h, m), h, m)
 
 def Fast.mul.runs(zero: Bool, s: S.St, t0: U32, h: U32, +k: U32, x: U32, +m: U32, w: U32, rest: Args) -> Job:
   match zero:
     case True{}:
-      At.let.of(Prod.of(31n, False{}, (s, S.ZERO()), k, m), t0, rest)
+      At.let.of(Prod.of(31n, Prod.fits(k, m), (s, S.ZERO()), k, m), t0, rest)
     case False{}:
-      At.let.of(Prod.of(31n, False{}, Fast.call2(S.Mk.app(s, 1, h, x), 2, w), k, m), t0, rest)
+      At.let.of(Prod.of(31n, Prod.fits(k, m), Fast.call2(S.Mk.app(s, 1, h, x), 2, w), k, m), t0, rest)
 
-# k * m does not fit: in runs, when both are below 2^20, or m below 2^10
+# k times a row of m makes few runs: k is small, or both are
+def Mulc.few(+k: U32, +m: U32) -> Bool:
+  Bool.or(U32.is_lt(k, 1024), Bool.or(Bool.and(U32.is_lt(k, 2097152), U32.is_lt(m, 2097152)), U32.is_lt(m, 1024)))
+
+# k * m does not fit: in runs, when they make few
 def Fast.mul.big(small: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, +k: U32, +x: U32, +m: U32, w: U32) -> Job:
   match small:
     case True{}:
@@ -856,15 +866,67 @@ def Fast.mul(fits: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: 
     case True{}:
       Fast.mul.of(U32.is_eq(x, S.ZERO()), s, t0, h, U32.mul(k, m), x, w, rest)
     case False{}:
-      Fast.mul.big(Bool.or(Bool.and(U32.is_lt(k, 1048576), U32.is_lt(m, 1048576)), U32.is_lt(m, 1024)), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w)
+      Fast.mul.big(Mulc.few(k, m), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w)
 
 # the second argument of a product is m successors of y: a literal when y is zero
-def Fast.mul.lit(lit: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, +k: U32, +x: U32, +m: U32, w: U32) -> Job:
+# A product by rows: k times each row of the second number w, on the product of the rest x of the first one
+
+def Mulc.base(zero: Bool, s: S.St, h: U32, x: U32, w: U32) -> S.St & U32:
+  match zero:
+    case True{}:
+      (s, S.ZERO())
+    case False{}:
+      Fast.call2(S.Mk.app(s, 1, h, x), 2, w)
+
+# r: the state and the product of the rows so far
+def Mulc.next(r: S.St & U32, t0: U32, h: U32, xs: Args, body: U32, k: U32, y: U32) -> Job:
+  (s, a) = r
+  Job.mulc{s, t0, h, xs, body, k, a, y}
+
+def Mulc.end(s: S.St, t0: U32, h: U32, xs: Args, body: U32, a: U32) -> Job:
+  match xs:
+    case Args.arg{_, _, Args.arg{_, _, rest}}:
+      At.let.of((s, a), t0, rest)
+    case ys:
+      Fast.none(s, t0, h, ys, body)
+
+def Mulc.row(few: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, +k: U32, a: U32, +m: U32, y: U32) -> Job:
+  match few:
+    case True{}:
+      Mulc.next(Prod.of(31n, Prod.fits(k, m), (s, a), k, m), t0, h, xs, body, k, y)
+    case False{}:
+      Fast.none(s, t0, h, xs, body)
+
+def Mulc.view(v: S.View, t0: U32, h: U32, xs: Args, body: U32, +k: U32, a: U32) -> Job:
+  match v:
+    case S.View{s, _, +m, y, _}:
+      Mulc.row(Mulc.few(k, m), s, t0, h, xs, body, k, a, m, y)
+
+# x is the weak head of the rest. way: 0 it is zero, 1 more successors, 2 something else
+def Mulc.of(way: Nat, s: S.St, x: U32, t0: U32, h: U32, xs: Args, body: U32, k: U32, a: U32) -> Job:
+  match way:
+    case 0n:
+      Mulc.end(s, t0, h, xs, body, a)
+    case 1n:
+      Mulc.view(S.Row.view(s, x), t0, h, xs, body, k, a)
+    case _:
+      Fast.none(s, t0, h, xs, body)
+
+# the first row of the second argument w is m, and its rest is y
+def Fast.mul.rows(few: Bool, s: S.St, t0: U32, +h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, +k: U32, +x: U32, +m: U32, w: U32, y: U32) -> Job:
+  match few:
+    case True{}:
+      Mulc.next(Prod.of(31n, Prod.fits(k, m), Mulc.base(U32.is_eq(x, S.ZERO()), s, h, x, w), k, m), t0, h, Args.arg{q, z, Args.arg{q2, y0, rest}}, body, k, y)
+    case False{}:
+      Fast.none(s, t0, h, Args.arg{q, z, Args.arg{q2, y0, rest}}, body)
+
+# the second argument w is m successors of y: a literal when y is zero, and else rows
+def Fast.mul.lit(lit: Bool, s: S.St, t0: U32, +h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, +k: U32, +x: U32, +m: U32, +w: U32, y: U32) -> Job:
   match lit:
     case True{}:
       Fast.mul(Fast.fits(k, m), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w)
     case False{}:
-      Fast.none(s, t0, h, Args.arg{q, z, Args.arg{q2, y0, rest}}, body)
+      Fast.mul.rows(Mulc.few(k, m), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w, y)
 
 # The pair of the quotient and the remainder of two literals: (.Tuple, a, b, ())
 
@@ -944,7 +1006,7 @@ def Fast.dm(lit: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, k: U32, x:
 def Fast.two.suc(f: Nat, s: S.St, t0: U32, h: U32, xs: Args, body: U32, +k: U32, x: U32, +m: U32, +y: U32, w: U32) -> Job:
   match f xs:
     case 5n Args.arg{q, z, Args.arg{q2, y0, rest}}:
-      Fast.mul.lit(U32.is_eq(y, S.ZERO()), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w)
+      Fast.mul.lit(U32.is_eq(y, S.ZERO()), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w, y)
     case 8n ys:
       Fast.dm(U32.is_eq(y, S.ZERO()), s, t0, h, ys, body, k, x, m)
     case _ Args.arg{_, _, Args.arg{_, _, rest}}:
@@ -1170,6 +1232,10 @@ def After.wcount(r: S.St & U32, t0: U32, h: U32, xs: Args, body: U32, w: U32, k:
   (s, +x) = r
   Wd.count(Fast.count.way(x), s, x, t0, h, xs, body, w, k)
 
+def After.mulc(r: S.St & U32, t0: U32, h: U32, xs: Args, body: U32, k: U32, a: U32) -> Job:
+  (s, +x) = r
+  Mulc.of(Fast.count.way(x), s, x, t0, h, xs, body, k, a)
+
 def After.dmc(r: S.St & U32, t0: U32, h: U32, xs: Args, body: U32, m: U32, a: U32, rr: U32) -> Job:
   (s, +x) = r
   Dmc.of(Fast.count.way(x), s, x, t0, h, xs, body, m, a, rr)
@@ -1272,6 +1338,8 @@ def Job.halt(j: Job) -> S.St & U32:
       (S.St.halt(s), S.RFL())
     case Job.dmc{s, _, _, _, _, _, _, _, _}:
       (S.St.halt(s), S.RFL())
+    case Job.mulc{s, _, _, _, _, _, _, _}:
+      (S.St.halt(s), S.RFL())
 
 # what the job gives, in at most n steps
 def Eval.run(n: Nat, j: Job) -> S.St & U32:
@@ -1302,6 +1370,8 @@ def Eval.run(n: Nat, j: Job) -> S.St & U32:
       Eval.run(p, After.wcount(Eval.run(p, Want.of(s, r)), t0, h, xs, body, w, k))
     case 1n++p Job.dmc{s, t0, h, xs, body, m, a, r, x}:
       Eval.run(p, After.dmc(Eval.run(p, Want.of(s, x)), t0, h, xs, body, m, a, r))
+    case 1n++p Job.mulc{s, t0, h, xs, body, k, a, y}:
+      Eval.run(p, After.mulc(Eval.run(p, Want.of(s, y)), t0, h, xs, body, k, a))
 
 # the weak head of t, which needs no index
 def Weak.of(s: S.St, +t: U32) -> S.St & U32:
