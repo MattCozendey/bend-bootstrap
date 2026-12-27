@@ -652,10 +652,10 @@ def Def.size(d: Cd.Def) -> Nat:
 
 # at most how much code goes in place of a call, and how large its term is
 def Body.limit() -> Nat:
-  U32.to_nat(80)
+  U32.to_nat(240)
 
 def Term.limit() -> Nat:
-  U32.to_nat(200)
+  U32.to_nat(600)
 
 def Body.fit(ok: Bool, z: Nat, d: Cd.Def) -> Maybe<&2, Body>:
   match ok:
