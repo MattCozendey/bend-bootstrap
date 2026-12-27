@@ -1,5 +1,4 @@
 import Base
-import ../ones.bend as Oo
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ./solver_every.bend as E
 import ./solver_last.bend as Lt
@@ -30,24 +29,21 @@ def Is(b: Bool) -> Data:
 
 # only what is kept of the looks changed
 type Looks<-t: V.Tried, -u: V.Tried> is Data:
-  Looks{w: {V.Tried.world(u) == V.Tried.world(t) : List<&2, Bk.Term>}, x: {V.Tried.x(u) == V.Tried.x(t) : Sh.Shelf}, p: {V.Tried.parts(u) == V.Tried.parts(t) : List<&2, V.Part>}, f: {V.Tried.fails(u) == V.Tried.fails(t) : List<&2, V.Failed>},
-    o: {V.Tried.ones(u) == V.Tried.ones(t) : Nm.Trie<Oo.One>}}
+  Looks{w: {V.Tried.world(u) == V.Tried.world(t) : List<&2, Bk.Term>}, x: {V.Tried.x(u) == V.Tried.x(t) : Sh.Shelf}, p: {V.Tried.parts(u) == V.Tried.parts(t) : List<&2, V.Part>}, f: {V.Tried.fails(u) == V.Tried.fails(t) : List<&2, V.Failed>}}
 
 def grows(-t: V.Tried, -u: V.Tried, l: Looks<t, u>) -> G.Grows<t, u>:
   match l:
-    case Looks{w, x, +p, +f, +o}:
+    case Looks{w, x, p, +f}:
       G.Grows{w, x,
         ks => h => (%Equal.sym(List<&2, V.Part>, V.Tried.parts(u), V.Tried.parts(t), p) : Is(V.Parts.all(ks, _)); h),
         ks => c => h => (%Equal.sym(List<&2, V.Failed>, V.Tried.fails(u), V.Tried.fails(t), f) : Is(V.Fails.clear(_, ks, c)); h),
-        ks => c => open => h => (%Equal.sym(List<&2, V.Failed>, V.Tried.fails(u), V.Tried.fails(t), f) : Is(Lt.Last(V.Fails.hints(_, ks, c, open))); h),
-        ks => h => (%Equal.sym(List<&2, V.Part>, V.Tried.parts(u), V.Tried.parts(t), p) : Is(V.Known.all(ks, _, V.Tried.ones(u))); %Equal.sym(Nm.Trie<Oo.One>, V.Tried.ones(u), V.Tried.ones(t), o) : Is(V.Known.all(ks, V.Tried.parts(t), _)); h)}
+        ks => c => open => h => (%Equal.sym(List<&2, V.Failed>, V.Tried.fails(u), V.Tried.fails(t), f) : Is(Lt.Last(V.Fails.hints(_, ks, c, open))); h)}
 
 def then(-t: V.Tried, -u: V.Tried, -v: V.Tried, a: Looks<t, u>, b: Looks<u, v>) -> Looks<t, v>:
   match a b:
-    case Looks{w, x, p, f, o} Looks{w2, x2, p2, f2, o2}:
+    case Looks{w, x, p, f} Looks{w2, x2, p2, f2}:
       Looks{Equal.trans(List<&2, Bk.Term>, V.Tried.world(v), V.Tried.world(u), V.Tried.world(t), w2, w), Equal.trans(Sh.Shelf, V.Tried.x(v), V.Tried.x(u), V.Tried.x(t), x2, x),
-        Equal.trans(List<&2, V.Part>, V.Tried.parts(v), V.Tried.parts(u), V.Tried.parts(t), p2, p), Equal.trans(List<&2, V.Failed>, V.Tried.fails(v), V.Tried.fails(u), V.Tried.fails(t), f2, f),
-        Equal.trans(Nm.Trie<Oo.One>, V.Tried.ones(v), V.Tried.ones(u), V.Tried.ones(t), o2, o)}
+        Equal.trans(List<&2, V.Part>, V.Tried.parts(v), V.Tried.parts(u), V.Tried.parts(t), p2, p), Equal.trans(List<&2, V.Failed>, V.Tried.fails(v), V.Tried.fails(u), V.Tried.fails(t), f2, f)}
 
 def Glance.ks(g: V.Glance) -> Names():
   match g:
@@ -90,11 +86,11 @@ def names_if(clear: Bool, -ks: Names(), -hs: Unit -> List<&2, Sl.Hint>) -> {Glan
 def put(told: Bool, +i: S.Instance, t: V.Tried, +ks: Names(), et: {V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i)) == told : Bool}, ok: Sp.Tried.Ok(i, t)) -> Next(i, t, V.Tried.glance.put(told, u => Look(i, t, ks), t, ks)):
   match told t ok:
     case False{} t ok:
-      Sp.And{Looks{{==}, {==}, {==}, {==}, {==}}, ok}
+      Sp.And{Looks{{==}, {==}, {==}, {==}}, ok}
     case True{} V.Tried{+w, +x, +ps, +os, +fs, +runs, +gs} Sp.Tried.Of{en, ex, okp, oko, okf, okr, okg}:
       +c = V.Names.part(ks, x)
       +et = et
-      Sp.And{Looks{{==}, {==}, {==}, {==}, {==}}, Sp.Tried.Of{en, ex, okp, oko, okf, okr, E.set(V.Glance, V.Names.key(ks), Look(i, V.Tried{w, x, ps, os, fs, runs, gs}, ks), gs, g => Sp.Glance.Ok(i, x, fs, g),
+      Sp.And{Looks{{==}, {==}, {==}, {==}}, Sp.Tried.Of{en, ex, okp, oko, okf, okr, E.set(V.Glance, V.Names.key(ks), Look(i, V.Tried{w, x, ps, os, fs, runs, gs}, ks), gs, g => Sp.Glance.Ok(i, x, fs, g),
         kept_ok(Look(i, V.Tried{w, x, ps, os, fs, runs, gs}, ks), i, x, fs, ks, names_if(V.Fails.clear(fs, ks, c), ks, u => V.Tried.hints(V.Tried{w, x, ps, os, fs, runs, gs}, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, c)), et,
           told_same(V.Fails.told(fs, ks, c, Sl.Instance.open(i)), V.Fails.clear(fs, ks, c), ks, V.Names.hints(ks, Sp.Names.marked(i), Co.Bad(i), fs, c, Sl.Instance.open(i)), u => V.Limit.hints(V.Part.book(c, x), Sl.Instance.open(i)),
             u => Sl.Hint.fuel{V.Name.first(ks), V.Left.units(V.Runs.least(runs, 0n, ks, c, Sl.Instance.open(i), U32.to_nat(V.Part.units(c, V.Part.known(0n, ps, os, c)))))},
@@ -111,7 +107,7 @@ def shelf_for(+i: S.Instance, t: V.Tried, ok: Sp.Tried.Ok(i, t)) -> Sp.Shelf.For
 def new(seen: Bool, +i: S.Instance, +t: V.Tried, +near: Ln.Near(), +ks: Names(), +ok: Sp.Tried.Ok(i, t), g: Good(near, i, t)) -> Next(i, t, V.Tried.glance.new(seen, t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), near, ks)):
   match seen:
     case True{}:
-      Sp.And{Looks{{==}, {==}, {==}, {==}, {==}}, ok}
+      Sp.And{Looks{{==}, {==}, {==}, {==}}, ok}
     case False{}:
       +told = V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i))
       %Equal.sym(V.Tried, V.Tried.glance.new(False{}, t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), near, ks), V.Tried.glance.put(told, u => Look(i, t, ks), t, ks),
@@ -121,16 +117,16 @@ def new(seen: Bool, +i: S.Instance, +t: V.Tried, +near: Ln.Near(), +ks: Names(),
 def ask(a: V.Ask, +i: S.Instance, +t: V.Tried, +near: Ln.Near(), +ok: Sp.Tried.Ok(i, t), g: Good(near, i, t)) -> Next(i, t, V.Ask.glance(a, t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), near)):
   match a:
     case V.Ask.goals{+ks}:
-      new(Bool.or(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), i, t, near, ks, ok, g)
+      new(Bool.or(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), i, t, near, ks, ok, g)
     case V.Ask.bad{_}:
-      Sp.And{Looks{{==}, {==}, {==}, {==}, {==}}, ok}
+      Sp.And{Looks{{==}, {==}, {==}, {==}}, ok}
     case V.Ask.open{_, _}:
-      Sp.And{Looks{{==}, {==}, {==}, {==}, {==}}, ok}
+      Sp.And{Looks{{==}, {==}, {==}, {==}}, ok}
 
 # a look changes nothing that near depends on
 def good_on(-near: Ln.Near(), +i: S.Instance, -t: V.Tried, -u: V.Tried, l: Looks<t, u>, g: Good(near, i, t)) -> Good(near, i, u):
   match l:
-    case Looks{_, x, _, f, _}:
+    case Looks{_, x, _, f}:
       %Equal.sym(Sh.Shelf, V.Tried.x(u), V.Tried.x(t), x) : Ln.Good<near, _, V.Tried.fails(u), Sl.Instance.open(i), Co.Bad(i)>
       %Equal.sym(List<&2, V.Failed>, V.Tried.fails(u), V.Tried.fails(t), f) : Ln.Good<near, V.Tried.x(t), _, Sl.Instance.open(i), Co.Bad(i)>
       g
@@ -148,9 +144,9 @@ def look_on(-i: S.Instance, -t: V.Tried, +u: V.Tried, -v: V.Tried, a: Next(i, t,
 def all(m: Nat, qs: List<&2, S.Question>, +i: S.Instance, +t: V.Tried, +near: Ln.Near(), +ok: Sp.Tried.Ok(i, t), +g: Good(near, i, t)) -> Next(i, t, V.Tried.glance(m, qs, t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), near)):
   match m qs:
     case 0n _:
-      Sp.And{Looks{{==}, {==}, {==}, {==}, {==}}, ok}
+      Sp.And{Looks{{==}, {==}, {==}, {==}}, ok}
     case 1n+m Nil{}:
-      Sp.And{Looks{{==}, {==}, {==}, {==}, {==}}, ok}
+      Sp.And{Looks{{==}, {==}, {==}, {==}}, ok}
     case 1n++m Con{+q, +rest}:
       +u = V.Ask.glance(V.Question.ask(q, Sp.Names.marked(i)), t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), near)
       look_on(i, t, u, V.Tried.glance(m, rest, u, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), near), ask(V.Question.ask(q, Sp.Names.marked(i)), i, t, near, ok, g), l => ok2 => all(m, rest, i, u, near, ok2, good_on(near, i, t, u, l, g)))
@@ -160,7 +156,7 @@ def all_if(any: Bool, +m: Nat, +qs: List<&2, S.Question>, +i: S.Instance, +t: V.
     case True{}:
       all(m, qs, i, t, V.Tried.near(m, qs, t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)), ok, Ln.good(m, qs, t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)))
     case False{}:
-      Sp.And{Looks{{==}, {==}, {==}, {==}, {==}}, ok}
+      Sp.And{Looks{{==}, {==}, {==}, {==}}, ok}
 
 # The compiled instance
 # ---------------------
@@ -170,12 +166,12 @@ def With(+i: S.Instance, +t: V.Tried, +u: V.Tried, +more: List<&2, V.Tried>, +tu
 
 def world_same(-t: V.Tried, -u: V.Tried, -w: List<&2, Bk.Term>, l: Looks<t, u>, e: {V.Tried.world(t) == w : List<&2, Bk.Term>}) -> {V.Tried.world(u) == w : List<&2, Bk.Term>}:
   match l:
-    case Looks{ew, _, _, _, _}:
+    case Looks{ew, _, _, _}:
       Equal.trans(List<&2, Bk.Term>, V.Tried.world(u), V.Tried.world(t), w, ew, e)
 
 def over_same(-open: Names(), -t: V.Tried, -u: V.Tried, l: Looks<t, u>) -> {V.Open.over(open, V.Tried.x(t)) == V.Open.over(open, V.Tried.x(u)) : Nm.Trie<Bool>}:
   match l:
-    case Looks{_, ex, _, _, _}:
+    case Looks{_, ex, _, _}:
       Equal.cong(Sh.Shelf, Nm.Trie<Bool>, x => V.Open.over(open, x), V.Tried.x(t), V.Tried.x(u), Equal.sym(Sh.Shelf, V.Tried.x(u), V.Tried.x(t), ex))
 
 def went(+i: S.Instance, +t: V.Tried, +u: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),

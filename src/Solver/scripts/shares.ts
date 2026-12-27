@@ -1,10 +1,8 @@
-// The shares of the threads of a check (host.ts, and the bench src/Solver/Core/bench/run.ts). A def is found by itself
-// (Proven of src/Solver/spec.bend), so any split of the book is right; what differs is the work. The cost of a def is its
-// count of bytes.
+// The shares of the threads of a check (host.ts, and the bench src/Solver/Core/bench/run.ts). A session that finds a def has
+// checked all that the def rests on (Proven of src/Solver/spec.bend: a part of the book that is closed and well typed), so the
+// work of a thread is the closure of its share, and not the share. The cost of a def is its count of bytes.
 //
-// getShares: the solver of today gives its core a part that holds all that the asked defs rest on, and asks it for each
-// def there that it does not know, so the work of a thread is the closure of its share, and not the share. A root is a def
-// that nothing rests on; with all roots, the closures have each def. The roots go, the most costly one first,
+// A root is a def that nothing rests on; with all roots, the closures have each def. The roots go, the most costly one first,
 // to the thread whose closure grows the least by them, among those that stay under a bound. The least bound for which all
 // roots fit is found by halves: it is at least the closure of the most costly root, which one thread must check alone. A little
 // more than it (SLACK) lets fewer threads do the work. Each def is then asked by the thread with the least work of those whose
@@ -100,22 +98,4 @@ export const getShares = (defs: readonly Refs[], count: number): Shares => {
   });
   const kept = shares.flatMap((share, t) => (share.length > 0 ? [t] : []));
   return { shares: kept.map((t) => shares[t] ?? []), costs: kept.map((t) => loads[t] ?? 0) };
-};
-
-// getRuns: the threads get runs of the book of about equal cost, each def counted alone, for a solver that asks its core for
-// the share only. A run of the book keeps the defs that rest on each other together
-export const getRuns = (defs: readonly Refs[], count: number): Shares => {
-  const total = defs.reduce((sum, [, , bytes]) => sum + bytes, 0);
-  const threads = Math.max(1, Math.min(count, defs.length));
-  const shares: Name[][] = Array.from({ length: threads }, () => []);
-  const costs = new Array<number>(threads).fill(0);
-  let [t, done] = [0, 0];
-  for (const [name, , bytes] of defs) {
-    if (t < threads - 1 && done + bytes / 2 > (total * (t + 1)) / threads) t++;
-    shares[t]?.push(name);
-    costs[t] = (costs[t] ?? 0) + bytes;
-    done += bytes;
-  }
-  const kept = shares.flatMap((share, i) => (share.length > 0 ? [i] : []));
-  return { shares: kept.map((i) => shares[i] ?? []), costs: kept.map((i) => costs[i] ?? 0) };
 };

@@ -28,13 +28,11 @@ import ./edit.bend as E
 type Held<-K: Type> is Type:
   Held{k: K, ks: List<&2, List<&2, Word(8n)>>, filled: List<&2, Sl.Choice>}
 
-# st: the core that stays with the compiled instance (V.Stay). It is linear too, and goes from the compiled instance to the
-# session and back
 type Kept<-K: Type> is Type:
-  Kept{c: V.Compiled, held: Maybe<&1, Held<K>>, st: V.Stay}
+  Kept{c: V.Compiled, held: Maybe<&1, Held<K>>}
 
 type Session<-K: Type> is Type:
-  Session{s: V.Session, held: Maybe<&1, Held<K>>, st: V.Stay}
+  Session{s: V.Session, held: Maybe<&1, Held<K>>}
 
 # The book of the proposer
 # ------------------------
@@ -151,8 +149,8 @@ def Steps.all(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> L
 # --------------
 
 def Compiled.kept(-K: Type, r: V.Compiled & U32) -> Kept<K> & U32:
-  (+c, fuel) = r
-  (Kept{c, None{}, V.Compiled.stay(c)}, fuel)
+  (c, fuel) = r
+  (Kept{c, None{}}, fuel)
 
 # operation 1 of the contract
 def Solver.compile(~K: Type, i: S.Instance, fuel: U32) -> Kept<K> & U32:
@@ -161,40 +159,39 @@ def Solver.compile(~K: Type, i: S.Instance, fuel: U32) -> Kept<K> & U32:
 # operation 2 of the contract
 def Solver.start(~K: Type, kept: Kept<K>, batch: List<&2, S.Question>, implied: Contract.ImpliedVerdict) -> Session<K>:
   match kept:
-    case Kept{c, held, st}:
-      Session{V.Solver.start(c, batch, implied), held, st}
+    case Kept{c, held}:
+      Session{V.Solver.start(c, batch, implied), held}
 
-def Solved.held(-K: Type, r: Contract.Solved<V.Page, V.Session>, held: Maybe<&1, Held<K>>, st: V.Stay) -> Contract.Solved<V.Page, Session<K>>:
+def Solved.held(-K: Type, r: Contract.Solved<V.Page, V.Session>, held: Maybe<&1, Held<K>>) -> Contract.Solved<V.Page, Session<K>>:
   match r:
     case Contract.Solved{page, s, fuel, done}:
-      Contract.Solved{page, Session{s, held, st}, fuel, done}
+      Contract.Solved{page, Session{s, held}, fuel, done}
 
-def Solver.page.of(-K: Type, s: Step<K>, +m: Nat, room: Bool, batch: List<&2, S.Question>, +left: List<&2, S.Question>, next: Nat, again: Bool, st: V.Stay) -> Contract.Solved<V.Page, Session<K>>:
+def Solver.page.of(-K: Type, s: Step<K>, +m: Nat, room: Bool, batch: List<&2, S.Question>, +left: List<&2, S.Question>, next: Nat, again: Bool) -> Contract.Solved<V.Page, Session<K>>:
   match s:
     case Step{c, held, fuel, _}:
-      Solved.held(K, V.Solver.page.of(V.Compiled.glance(c, m, left), fuel, m, room, batch, left, next, again), held, st)
+      Solved.held(K, V.Solver.page.of(V.Compiled.glance(c, m, left), fuel, m, room, batch, left, next, again), held)
 
-def Solver.page.paid(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32, r: V.Paid & V.Stay, held: Maybe<&1, Held<K>>, m: Nat, room: Bool, +batch: List<&2, S.Question>, left: List<&2, S.Question>, next: Nat, +again: Bool) -> Contract.Solved<V.Page, Session<K>>:
-  (p, st) = r
+def Solver.page.paid(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32, p: V.Paid, held: Maybe<&1, Held<K>>, m: Nat, room: Bool, +batch: List<&2, S.Question>, left: List<&2, S.Question>, next: Nat, +again: Bool) -> Contract.Solved<V.Page, Session<K>>:
   match p:
     case V.Paid{c, +fuel}:
-      Solver.page.of(K, Steps.all(~K, ~make, ~edit, ~propose, ~steps, again, U32.to_nat(fuel), c, held, batch, fuel), m, room, batch, left, next, again, st)
+      Solver.page.of(K, Steps.all(~K, ~make, ~edit, ~propose, ~steps, again, U32.to_nat(fuel), c, held, batch, fuel), m, room, batch, left, next, again)
 
 # operation 3 of the contract: the core is asked first, then the search has its turns, and then come the answers
 def Solver.page(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: Session<K>, fuel: U32, limits: Contract.Limits) -> Contract.Solved<V.Page, Session<K>>:
   match s limits:
-    case Session{V.Session{c, +batch, left, next, +again}, held, st} Contract.Limits{answers, witnesses, _, _}:
-      Solver.page.paid(~K, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, batch, again, st), held, U32.to_nat(answers), Bool.not(U32.is_zero(witnesses)), batch, left, next, again)
+    case Session{V.Session{c, +batch, left, next, +again}, held} Contract.Limits{answers, witnesses, _, _}:
+      Solver.page.paid(~K, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, batch, again), held, U32.to_nat(answers), Bool.not(U32.is_zero(witnesses)), batch, left, next, again)
 
-def Compiled.end(-K: Type, r: V.Compiled & List<&2, S.Question>, held: Maybe<&1, Held<K>>, st: V.Stay) -> Kept<K> & List<&2, S.Question>:
+def Compiled.end(-K: Type, r: V.Compiled & List<&2, S.Question>, held: Maybe<&1, Held<K>>) -> Kept<K> & List<&2, S.Question>:
   (c, batch) = r
-  (Kept{c, held, st}, batch)
+  (Kept{c, held}, batch)
 
 # operation 4 of the contract
 def Solver.end(~K: Type, s: Session<K>) -> Kept<K> & List<&2, S.Question>:
   match s:
-    case Session{s, held, st}:
-      Compiled.end(K, V.Solver.end(s), held, st)
+    case Session{s, held}:
+      Compiled.end(K, V.Solver.end(s), held)
 
 def Def.head(d: Bk.Def) -> Bk.Def:
   match d:
@@ -225,12 +222,11 @@ def Held.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, held: Ma
       +ds = Instance.headed(i(Unit{}))
       Some{Held{Edits.all(~K, ~edit, Con{Change.head(change), Changes.of(Sh.Choices.names(filled), Nil{}, ds)}, k, ds), Nil{}, Nil{}}}
 
-# The core that stays had the old book, so it goes: the next run makes a new one
 def Kept.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, +c: V.Compiled, held: Maybe<&1, Held<K>>, change: Sl.Change) -> Kept<K>:
-  Kept{c, Held.edit(~K, ~edit, held, change, u => V.Compiled.i(c)), V.Stay.none{}}
+  Kept{c, Held.edit(~K, ~edit, held, change, u => V.Compiled.i(c))}
 
 # the compiled instance after a change
 def Solver.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, kept: Kept<K>, +change: Sl.Change) -> Kept<K>:
   match kept:
-    case Kept{c, held, _}:
+    case Kept{c, held}:
       Kept.edit(~K, ~edit, E.Edit.solver(c, change), held, change)

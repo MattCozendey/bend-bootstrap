@@ -67,11 +67,11 @@ def put_same(told: Bool, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +ba
     case True{} V.Tried{+w, +x, +ps, +os, +fs, +runs, +gs}:
       +t0 : V.Tried = V.Tried{w, x, ps, os, fs, runs, gs}
       +t2 : V.Tried = V.Tried{w, x, ps, os, fs, runs, Nm.Trie.set(V.Glance, V.Names.key(ks), Some{V.Glance.of(t0, Sl.Instance.open(i), names, bad, ks)}, gs)}
-      Equal.cong(V.Glance, V.Say, z => V.Say.if(V.Known.all(ks, ps, os), room, w, u => V.Goals.say(z, i, names, whole, w, more, turns, room, ks)),
+      Equal.cong(V.Glance, V.Say, z => V.Say.if(V.Parts.all(ks, ps), room, w, u => V.Goals.say(z, i, names, whole, w, more, turns, room, ks)),
         V.Glance.get(t2, Sl.Instance.open(i), names, bad, ks), V.Glance.get(t0, Sl.Instance.open(i), names, bad, ks), look_same(t0, gs, Sl.Instance.open(i), names, bad, ks, t2, {==}, h))
 
 def new_same(seen: Bool, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Names(),
-  e: {Bool.or(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)) == seen : Bool}) ->
+  e: {Bool.or(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)) == seen : Bool}) ->
   {V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, V.Tried.glance.new(seen, t, Sl.Instance.open(i), names, bad, None{}, ks), more, turns, room) == V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, t, more, turns, room) : V.Say}:
   match seen:
     case True{}:
@@ -80,7 +80,7 @@ def new_same(seen: Bool, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +ba
       %Equal.sym(V.Tried, V.Tried.glance.new(False{}, t, Sl.Instance.open(i), names, bad, None{}, ks), V.Tried.glance.put(Ln.Told(t, Sl.Instance.open(i), ks), u => V.Glance.of(t, Sl.Instance.open(i), names, bad, ks), t, ks), Ln.new_part(t, Sl.Instance.open(i), names, bad, ks)) :
         {V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, _, more, turns, room) == V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, t, more, turns, room) : V.Say}
       put_same(V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i)), t, i, names, bad, whole, more, turns, room, ks,
-        R.or_r(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks), e))
+        R.or_r(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks), e))
 
 # after the look at the question a, it is answered as before
 def ask_same(a: V.Ask, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool) ->
@@ -91,7 +91,7 @@ def ask_same(a: V.Ask, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +bad:
     case V.Ask.open{at, tag}:
       {==}
     case V.Ask.goals{+ks}:
-      new_same(Bool.or(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), t, i, names, bad, whole, more, turns, room, ks, {==})
+      new_same(Bool.or(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), t, i, names, bad, whole, more, turns, room, ks, {==})
 
 def none_left(m: Nat, -t: V.Tried, -open: Names(), -names: Nm.Trie<Bool>, -bad: List<&2, Sl.Hint>) -> {V.Tried.glance(m, Nil{}, t, open, names, bad, None{}) == t : V.Tried}:
   match m:

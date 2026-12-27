@@ -294,7 +294,7 @@ def clears_if(f: V.Failed, +ks: Names(), +c: V.Part, hs: {Ls.Failed.sure(f) == T
 # -------------------------------------
 
 def Clears(t: V.Tried, +ks: Names()) -> Data:
-  {Bool.or(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)))) == True{} : Bool}
+  {Bool.or(V.Parts.all(ks, V.Tried.parts(t)), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)))) == True{} : Bool}
 
 def Row(+t: V.Tried, +open: Names(), +ks: Names(), +k: Name(), b: Word(8n)) -> Type:
   +c = V.Names.part(ks, V.Tried.x(t))
@@ -321,7 +321,7 @@ def last_found(+t: V.Tried, +ks: Names(), +r: Names(), +c: Names(), +hc: O.In(c,
   +hf = fit_or(Nu.fits(32n, Ru.Len(ds)), n, ds, r, {==}, room, l)
   +hs = {(%eh : {Le.Sure(_) == True{} : Bool}; To.sure_core(n, ds, hf)) : {Ls.Failed.sure(f) == True{} : Bool}}
   +fs = V.Tried.fails(t)
-  Ls.or_right(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Fails.clear(fs, ks, V.Names.part(ks, V.Tried.x(t))), Tl.clear_mem(fs, f, ks, V.Names.part(ks, V.Tried.x(t)), m, clears_if(f, ks, V.Names.part(ks, V.Tried.x(t)), hs, hi,
+  Ls.or_right(V.Parts.all(ks, V.Tried.parts(t)), V.Fails.clear(fs, ks, V.Names.part(ks, V.Tried.x(t))), Tl.clear_mem(fs, f, ks, V.Names.part(ks, V.Tried.x(t)), m, clears_if(f, ks, V.Names.part(ks, V.Tried.x(t)), hs, hi,
     (%Equal.sym(V.Part, V.Names.part(ks, V.Tried.x(t)), V.Part.of(c), ep) : {V.Whys.meet(Ls.Failed.why(f), V.Part.s(_)) == False{} : Bool};
      no_meet(Ls.Failed.why(f), r, c, hc, (%Equal.cong(V.Heard, List<&2, V.Why>, z => Pa.Heard.why(z), V.Core.heard(n, ds), V.Heard{Ls.Failed.why(f), Ls.Failed.sure(f)}, eh) : Sp.Every(V.Why, _, w => Cs.Quiet(r, w)); Cs.letters_quiet(n, ds, r, l)))))))
 

@@ -11,7 +11,6 @@ import ../../spec.bend as D
 import ../laws.bend as L
 import ../rest.bend as Y
 import ../ones.bend as O
-import ../solver.bend as V
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
 import ./impl.bend as I
@@ -562,88 +561,6 @@ def stood_known(+ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def, +s: Small(), +nm: 
       Sp.Known{bs, j, ks, js, f, kept_name(bs, j, ks, k, db, nb, ab, hk), kept_name(ds, i, js, k, d, nm, at, hj), places(bs, j, ks, js, ds, i, k, db, d, f, nb, ab, hk, nm, at, once, hj, hd), hd, closed,
         seal_known(bs, j, ks, ds, i, k, s, d, f, db, nb, ab, hk, closed, small, nm, at, once, and_right(Th.Names.has(Sl.Defs.names(ds), k), Y.Marks.has(k, s), (%js_has(ds, s, k) : {_ == True{} : Bool}; hj)), sl)}
 
-# A 1 of the core that stays
-# --------------------------
-#
-# Its book is the whole book ds, so all that the def rests on is there, with its bodies, and no def is a head
-
-def names_same(ds: Defs()) -> {Sl.Defs.names(ds) == Pb.Book.names(ds) : Names()}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      %names_same(rest) : {Con{k, Sl.Defs.names(rest)} == Con{k, _} : Names()}
-      {==}
-
-def keep_names(+ds: Defs()) -> {ds == D.Defs.keep(ds, Sl.Defs.names(ds)) : Defs()}:
-  %Equal.sym(Names(), Sl.Defs.names(ds), Pb.Book.names(ds), names_same(ds)) : {ds == D.Defs.keep(ds, _) : Defs()}
-  Pb.keep_all(ds, Pb.Book.names(ds), Pb.names_in(ds))
-
-def seal_self(o: Bool, +ds: Defs(), +i: Nat, +X: Defs(), +eo: {Se.Def.flag(ds, i) == o : Bool}) -> Se.Seal<ds, i, X, X, o>:
-  match o:
-    case True{}:
-      Se.Seal.opaque{{==}}
-    case False{}:
-      Se.Seal.both{eo, Pk.heads_refl(Se.Sealed(X))}
-
-def mark_of(b: Bool) -> Maybe<&2, Bool>:
-  match b:
-    case True{}:
-      Some{True{}}
-    case False{}:
-      None{}
-
-def mark_if(b: Bool, +j: Name(), +rest: Names(), +k: Name(), +eb: {Sd.Name.is_eq(k, j) == b : Bool}, ih: {Nm.Trie.get(Bool, k, V.Marks.of(rest)) == mark_of(Th.Names.has(rest, k)) : Maybe<&2, Bool>}) ->
-  {Nm.Trie.get(Bool, k, V.Marks.of(Con{j, rest})) == mark_of(Bool.or(Sd.Name.is_eq(j, k), Th.Names.has(rest, k))) : Maybe<&2, Bool>}:
-  match b:
-    case True{}:
-      +ek = Np.name.eq(k, j, eb)
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, (%Equal.sym(Name(), k, j, ek) : {Sd.Name.is_eq(j, _) == True{} : Bool}; Np.name.refl(j))) : {Nm.Trie.get(Bool, k, V.Marks.of(Con{j, rest})) == mark_of(Bool.or(_, Th.Names.has(rest, k))) : Maybe<&2, Bool>}
-      %Equal.sym(Name(), k, j, ek) : {Nm.Trie.get(Bool, _, Nm.Trie.set(Bool, j, Some{True{}}, V.Marks.of(rest))) == Some{True{}} : Maybe<&2, Bool>}
-      Np.get.same(Bool, j, Some{True{}}, V.Marks.of(rest))
-    case False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, Np.name.sym(k, j, eb)) : {Nm.Trie.get(Bool, k, V.Marks.of(Con{j, rest})) == mark_of(Bool.or(_, Th.Names.has(rest, k))) : Maybe<&2, Bool>}
-      Equal.trans(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, j, Some{True{}}, V.Marks.of(rest))), Nm.Trie.get(Bool, k, V.Marks.of(rest)), mark_of(Th.Names.has(rest, k)),
-        Np.get.other(Bool, k, j, Some{True{}}, V.Marks.of(rest), eb), ih)
-
-# the marks of ks have a True for each name of ks, and nothing else
-def get_marks(ks: Names(), +k: Name()) -> {Nm.Trie.get(Bool, k, V.Marks.of(ks)) == mark_of(Th.Names.has(ks, k)) : Maybe<&2, Bool>}:
-  match ks:
-    case Nil{}:
-      {==}
-    case Con{+j, +rest}:
-      mark_if(Sd.Name.is_eq(k, j), j, rest, k, {==}, get_marks(rest, k))
-
-def put_mark(b: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +a: Defs(), +c: Defs(), e: {a == c : Defs()}) -> {Sp.Small.put(mark_of(b), k, T, v, o, a) == D.Defs.keep.if(b, Bk.Def{k, T, v, o}, c) : Defs()}:
-  match b:
-    case True{}:
-      Equal.cong(Defs(), Defs(), x => Con{Bk.Def{k, T, v, o}, x}, a, c, e)
-    case False{}:
-      e
-
-# the small book of the marks of ks has all of the defs of ks, with their bodies
-def small_marks(ds: Defs(), +ks: Names()) -> {Sp.Small.defs(ds, V.Marks.of(ks)) == D.Defs.keep(ds, ks) : Defs()}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+k, +T, +v, +o}, +r}:
-      %Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, V.Marks.of(ks)), mark_of(Th.Names.has(ks, k)), get_marks(ks, k)) : {Sp.Small.put(_, k, T, v, o, Sp.Small.defs(r, V.Marks.of(ks))) == D.Defs.keep(Con{Bk.Def{k, T, v, o}, r}, ks) : Defs()}
-      put_mark(Th.Names.has(ks, k), k, T, v, o, Sp.Small.defs(r, V.Marks.of(ks)), D.Defs.keep(r, ks), small_marks(r, ks))
-
-# a 1 of the core that stays is a 1 of the small book of all that its def rests on
-def kept_stood(+ds: Defs(), +k: Name(), x: Sp.Kept.At<ds, k>) -> Sp.Stood<ds, k, V.Marks.of(Sp.Kept.At.ks(ds, k, x))>:
-  match x:
-    case Sp.Kept.At{+bs, +j, +ks, f, at, hk, +small, closed, once, sl}:
-      +s = V.Marks.of(ks)
-      Sp.Stood{bs, j, ks, f, at, hk,
-        (%Equal.sym(Defs(), Sp.Small.defs(ds, s), D.Defs.keep(ds, ks), small_marks(ds, ks)) : Hd.Heads(D.Defs.keep(bs, ks), _); %small : Hd.Heads(D.Defs.keep(bs, ks), _); Pk.heads_refl(D.Defs.keep(bs, ks))), closed, once,
-        (%Equal.sym(Defs(), Sp.Small.defs(ds, s), D.Defs.keep(ds, ks), small_marks(ds, ks)) : Se.Seal<bs, j, D.Defs.keep(bs, ks), _, Sl.Defs.is_opaque(_, k)>; sl)}
-
-def kept_known(+ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, +at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, x: Sp.Kept.At<ds, k>) -> Sp.Known<ds, i>:
-  match x:
-    case Sp.Kept.At{+bs, +j, +ks, f, at2, hk, small, closed, once, sl}:
-      stood_known(ds, i, k, d, V.Marks.of(ks), nm, at, kept_stood(ds, k, Sp.Kept.At{bs, j, ks, f, at2, hk, small, closed, once, sl}))
-
 # The ones of a book
 # ------------------
 
@@ -683,39 +600,7 @@ def one_known(m: Maybe<&2, O.One>, +ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def,
       K.ff(Sp.Known<ds, i>, h)
     case Some{O.One{+s, _, True{}}}:
       stood_known(ds, i, k, d, s, nm, at, x)
-    case Some{O.One.kept{}}:
-      kept_known(ds, i, k, d, nm, at, x)
 
 # a name with a 1 that stands is known
 def known_of(+ds: Defs(), +ones: Nm.Trie<O.One>, +k: Name(), +i: Nat, -d: Bk.Def, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, name: {L.Def.name(d) == k : Name()}, h: {O.Ones.has(ones, k) == True{} : Bool}, ok: Sp.Ones.Ok(ds, ones)) -> Sp.Known<ds, i>:
   one_known(Nm.Trie.get(O.One, k, ones), ds, i, k, d, name, at, h, get_ok(ones, ds, k, ok))
-
-# A name in a part is known
-# -------------------------
-
-def parts_step(b: Bool, +k: Name(), +rest: Names(), +ps: List<&2, V.Part>, +os: Nm.Trie<O.One>, eb: {V.Parts.has(ps, k) == b : Bool}, h: {Bool.and(b, V.Parts.all(rest, ps)) == True{} : Bool},
-  ih: {V.Parts.all(rest, ps) == True{} : Bool} -> {V.Known.all(rest, ps, os) == True{} : Bool}) -> {Bool.and(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}:
-  match b:
-    case True{}:
-      %Equal.sym(Bool, V.Parts.has(ps, k), True{}, eb) : {Bool.and(Bool.or(_, O.Ones.has(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}
-      ih(h)
-    case False{}:
-      K.ff({Bool.and(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}, h)
-
-def parts_known(ks: Names(), +ps: List<&2, V.Part>, +os: Nm.Trie<O.One>, h: {V.Parts.all(ks, ps) == True{} : Bool}) -> {V.Known.all(ks, ps, os) == True{} : Bool}:
-  match ks:
-    case Nil{}:
-      {==}
-    case Con{+k, +rest}:
-      parts_step(V.Parts.has(ps, k), k, rest, ps, os, {==}, h, a => parts_known(rest, ps, os, a))
-
-def not_true(b: Bool, -c: Bool, f: {b == True{} : Bool} -> {c == True{} : Bool}, e: {c == False{} : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case True{}:
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, c, False{}, Equal.sym(Bool, c, True{}, f({==})), e))
-    case False{}:
-      {==}
-
-# a name that is not known is in no part
-def known_parts(+ks: Names(), +ps: List<&2, V.Part>, +os: Nm.Trie<O.One>, e: {V.Known.all(ks, ps, os) == False{} : Bool}) -> {V.Parts.all(ks, ps) == False{} : Bool}:
-  not_true(V.Parts.all(ks, ps), V.Known.all(ks, ps, os), h => parts_known(ks, ps, os, h), e)

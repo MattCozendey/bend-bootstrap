@@ -1,5 +1,4 @@
 import Base
-import ./ones_known.bend as Ok
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
@@ -265,7 +264,7 @@ def stands_at(+x: Sh.Shelf, +ds: Defs(), +asked: Names(), +real: Real(), +js: Na
         found_of(S, js, asked, why, k, j, hk, hb, a, Rc.judged_at(List.length(&2, Bk.Def, S), S, V.Marks.of(V.Names.out(js, V.Marks.of(asked))), why, ec, j, at_lt(S, j, k, a))), at, c, fr)
 
 def keep_ok(m: Maybe<&2, Names()>, +x: Sh.Shelf, +ds: Defs(), +asked: Names(), +real: Real(), +js: Names(), +why: Rc.Whys(), +k: Name(), +ones: Nm.Trie<One.One>, t: Try<x, ds, asked, real, js, why>, hk: Is(Th.Names.has(asked, k)), hb: {Y.Marks.has(k, V.Whys.marks(why)) == False{} : Bool},
-  h1: Is(V.Defs.is_one(Q.Shelf.names(x, [k]))), ej: {Q.Small.names([k], real, x) == m : Maybe<&2, Names()>}, +ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.One.keep(m, k, real, ones)):
+  h1: Is(V.Defs.is_one(Q.Shelf.names(x, [k]))), ej: {Q.Small.names([k], real, x) == m : Maybe<&2, Names()>}, ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.One.keep(m, k, real, ones)):
   match m t:
     case None{} _:
       ok
@@ -273,7 +272,7 @@ def keep_ok(m: Maybe<&2, Names()>, +x: Sh.Shelf, +ds: Defs(), +asked: Names(), +
       +c = once(x, ds, p, k, h1)
       +hk = hk
       Op.set_ok(ones, ds, k, Some{One.One.stand(Nm.Trie.get(One.One, k, ones), Q.Small.marks(ks, real))},
-        Op.stand_ok(Nm.Trie.get(One.One, k, ones), ds, k, Q.Small.marks(ks, real), Ok.get_ok(ones, ds, k, ok), stands_at(x, ds, asked, real, js, why, k, ks, c, p, ek, ec, Sf.fair_of(sealed, ds, asked, real, k, hk, fr), hk, hb, ej, small_there(x, ds, p, js, real, k, O.has_in(asked, js, k, all, hk), c))), ok)
+        Op.stand_ok(Nm.Trie.get(One.One, k, ones), ds, k, Q.Small.marks(ks, real), stands_at(x, ds, asked, real, js, why, k, ks, c, p, ek, ec, Sf.fair_of(sealed, ds, asked, real, k, hk, fr), hk, hb, ej, small_there(x, ds, p, js, real, k, O.has_in(asked, js, k, all, hk), c))), ok)
 
 def take_if(a: Bool, b: Bool, +x: Sh.Shelf, +ds: Defs(), +asked: Names(), +real: Real(), +js: Names(), +why: Rc.Whys(), +k: Name(), +ones: Nm.Trie<One.One>, t: Try<x, ds, asked, real, js, why>, hk: Is(Th.Names.has(asked, k)),
   ea: {Y.Marks.has(k, V.Whys.marks(why)) == a : Bool}, eb: {V.Defs.is_one(Q.Shelf.names(x, [k])) == b : Bool}, ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.One.take(Bool.and(Bool.not(a), b), k, real, x, ones)):

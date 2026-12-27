@@ -72,28 +72,28 @@ def one_of(+qs: Qs(), +at: Nat, +i: D.Instance, +t: V.Tried, -q: D.Question, -le
       One.quiet{quiet_at(qs, at, i, t, q, e, h)}
 
 # a run is told, or no fuel is left
-def no_fuel(-x: Sh.Shelf, -ps: List<&2, V.Part>, -os: Nm.Trie<On.One>, -fs: List<&2, V.Failed>, -ks: Names(), -open: Names(), -left: U32, k: Wa.Known<x, ps, os, fs, ks, open>, ea: {V.Known.all(ks, ps, os) == False{} : Bool}, ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == False{} : Bool}, et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == False{} : Bool}) ->
+def no_fuel(-x: Sh.Shelf, -ps: List<&2, V.Part>, -fs: List<&2, V.Failed>, -ks: Names(), -open: Names(), -left: U32, k: Wa.Known<x, ps, fs, ks, open>, ea: {V.Parts.all(ks, ps) == False{} : Bool}, ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == False{} : Bool}, et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == False{} : Bool}) ->
   {U32.is_zero(left) == True{} : Bool}:
   match k:
     case Wa.Known.all{e}:
-      H.true_not({U32.is_zero(left) == True{} : Bool}, V.Known.all(ks, ps, os), e, ea)
+      H.true_not({U32.is_zero(left) == True{} : Bool}, V.Parts.all(ks, ps), e, ea)
     case Wa.Known.clear{e}:
       H.true_not({U32.is_zero(left) == True{} : Bool}, V.Fails.clear(fs, ks, V.Names.part(ks, x)), e, ec)
     case Wa.Known.told{e}:
       H.true_not({U32.is_zero(left) == True{} : Bool}, V.Fails.told(fs, ks, V.Names.part(ks, x), open), e, et)
 
 def zero(-world: List<&2, Bk.Term>, -x: Sh.Shelf, -ps: List<&2, V.Part>, -ones: Nm.Trie<On.One>, -fs: List<&2, V.Failed>, -rs: List<&2, V.Run>, -g: Nm.Trie<V.Glance>, -ks: Names(), -open: Names(), -left: U32, o: One<V.Ask.goals{ks}, open, V.Tried{world, x, ps, ones, fs, rs, g}, left>,
-  ea: {V.Known.all(ks, ps, ones) == False{} : Bool}, ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == False{} : Bool}, et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == False{} : Bool}) -> {U32.is_zero(left) == True{} : Bool}:
+  ea: {V.Parts.all(ks, ps) == False{} : Bool}, ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == False{} : Bool}, et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == False{} : Bool}) -> {U32.is_zero(left) == True{} : Bool}:
   match o:
     case One.paid{z}:
       z
     case One.quiet{h}:
-      no_fuel(x, ps, ones, fs, ks, open, left, h, ea, ec, et)
+      no_fuel(x, ps, fs, ks, open, left, h, ea, ec, et)
 
 # What is said of it
 # ------------------
 
-def some_names(ks: Names(), -ps: List<&2, V.Part>, -os: Nm.Trie<On.One>, h: {V.Known.all(ks, ps, os) == False{} : Bool}) -> {Li.Some_(List<&2, Word(8n)>, ks) == True{} : Bool}:
+def some_names(ks: Names(), -ps: List<&2, V.Part>, h: {V.Parts.all(ks, ps) == False{} : Bool}) -> {Li.Some_(List<&2, Word(8n)>, ks) == True{} : Bool}:
   match ks:
     case Nil{}:
       K.ft({False{} == True{} : Bool}, h)
@@ -108,9 +108,9 @@ def goals_fine(+book: List<&2, Bk.Def>, +open: Names(), +whole: Bool, +world: Li
     case Sp.Tried.Of{_, +sf, _, _, +hf, _, _}:
       +i = {D.Instance{book, open} : D.Instance}
       +t = {V.Tried{world, x, ps, ones, fs, rs, g} : V.Tried}
-      Sy.fine_if(V.Known.all(ks, ps, ones), i, q, left, room, world, u => V.Goals.say(Cy.Seen(i, t, ks), i, Sp.Names.marked(i), whole, world, more, turns, room, ks),
+      Sy.fine_if(V.Parts.all(ks, ps), i, q, left, room, world, u => V.Goals.say(Cy.Seen(i, t, ks), i, Sp.Names.marked(i), whole, world, more, turns, room, ks),
         +e => Sy.goals_fine(Cy.Seen(i, t, ks), i, whole, world, more, turns, room, q, ks, left, ea, ew, us,
-          Sy.saw_shows(Cy.Seen(i, t, ks), book, open, world, x, (%eg : Sp.Shelf.For<x, D.Instance.fill(i, _)>; sf), ps, ones, fs, rs, g, ks, left, (%eg : Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, _, x, f)); hf), some_names(ks, ps, ones, e), Ak.book_in(q, i, ks, ea),
+          Sy.saw_shows(Cy.Seen(i, t, ks), book, open, world, x, (%eg : Sp.Shelf.For<x, D.Instance.fill(i, _)>; sf), ps, ones, fs, rs, g, ks, left, (%eg : Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, _, x, f)); hf), some_names(ks, ps, e), Ak.book_in(q, i, ks, ea),
             c => n => zero(world, x, ps, ones, fs, rs, Nm.Trie.empty{}, ks, open, left, o, e, c, n), Cy.saw(t, i, ks, tt))))
 
 def ask_fine(a: V.Ask, +book: List<&2, Bk.Def>, +open: Names(), +whole: Bool, +world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +q: D.Question, +left: U32,
@@ -242,5 +242,5 @@ def of_page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
 
 # Law.Hints, whole
 def law_hints(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Hints(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows):
-  +i => +batch => implied => s => h => +fuel => +limits => Sm.page_ends(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, +c => +again => st => r => hs => G => k => Id.work_ends(c, i, fuel, batch, again, st, r, hs, G, k),
+  +i => +batch => implied => s => h => +fuel => +limits => Sm.page_ends(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, +c => +again => r => Id.work_ends(c, i, fuel, batch, again, r),
     x => Sl.Hints.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, i, batch, x), page => s2 => +left => done => h2 => of_page(~X, ~make, ~edit, ~propose, ~steps, i, batch, limits, page, s2, left, done, h2))

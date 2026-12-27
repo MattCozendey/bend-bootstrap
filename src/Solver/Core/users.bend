@@ -82,27 +82,10 @@ def Users.go(n: Nat, todo: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>, +by:
     case 1n+m Con{+k, +more}:
       Users.go(m, Todo.if(Y.Marks.has(k, s), more, u => Users.near(Users.get(k, by), k, refs, more)), Y.Marks.put(k, s), by, refs)
 
-# how many users the index by has in all: with one more look than that, Users.go is never none
-def Users.weight(by: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Nat:
-  match by:
-    case Nm.Trie.empty{}:
-      0n
-    case Nm.Trie.node{_, _, v, lo, hi}:
-      Nat.add(List.length(&2, List<&2, Word(8n)>, Y.Refs.list(v)), Nat.add(Users.weight(lo), Users.weight(hi)))
-
-def Gone.if(m: Maybe<&2, Nm.Trie<Bool>>, again: Unit -> Maybe<&2, Nm.Trie<Bool>>) -> Maybe<&2, Nm.Trie<Bool>>:
-  match m:
-    case Some{s}:
-      Some{s}
-    case None{}:
-      again(Unit{})
-
-# the name k, and the defs that rest on it. It is none only when the index by is not there. The first walk has as many
-# looks as names; only if they are too few, the walk counts the users and walks again
+# the name k, and the defs that rest on it. There are enough looks, so it is never none when the index by is there
 def Users.gone(by: Maybe<&2, Nm.Trie<List<&2, List<&2, Word(8n)>>>>, x: Y.Index, k: List<&2, Word(8n)>) -> Maybe<&2, Nm.Trie<Bool>>:
   match by x:
-    case Some{+by} Y.Index{+refs, n}:
-      +k = k
-      Gone.if(Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs), u => Users.go(1n+Users.weight(by), [k], Nm.Trie.empty{}, by, refs))
+    case Some{by} Y.Index{refs, n}:
+      Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs)
     case None{} _:
       None{}

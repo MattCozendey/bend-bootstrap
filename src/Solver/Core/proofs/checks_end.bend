@@ -130,9 +130,9 @@ def end_tells(+book: Defs(), +open: Names(), +w: Terms(), +t: V.Tried, +sf: Sp.S
   +hs: O.In(r, Cs.Js(D.Instance{book, open}, w, V.Tried.x(t), ks)), +ok: Sp.Every(V.Failed, V.Tried.fails(t), f => Sp.Failed.Ok(D.Instance{book, open}, w, V.Tried.x(t), f)), +hc: {Sl.Defs.within(D.Defs.keep(book, r), r) == True{} : Bool}, +q: D.Question, e: Ls.End<t, ks, open>) -> Sa.Tells(book, open, t, ks, r):
   match e:
     case Ls.End.all{h}:
-      Sa.clear_tells(book, open, t, ks, r, hc, Ls.or_left(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), h))
+      Sa.clear_tells(book, open, t, ks, r, hc, Ls.or_left(V.Parts.all(ks, V.Tried.parts(t)), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), h))
     case Ls.End.clear{h}:
-      Sa.clear_tells(book, open, t, ks, r, hc, Ls.or_right(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), h))
+      Sa.clear_tells(book, open, t, ks, r, hc, Ls.or_right(V.Parts.all(ks, V.Tried.parts(t)), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), h))
     case Ls.End.last{Ls.Last{+f, +m, +sv, +kind}}:
       +x = V.Tried.x(t)
       Sa.last_tells(book, open, w, t, sf, ks, r, hr, ap, hk, hs, ok, f, m, sv, Ru.last_facts(book, open, w, x, sf, ks, r, hr, ap, hk, f, sv, kind, Sa.pick(V.Tried.fails(t), f, D.Instance{book, open}, w, x, ok, m)), q)

@@ -23,9 +23,6 @@ import ./checks_go.bend as Go
 import ./checks_price.bend as Pc
 import ./checks_say.bend as Sa
 import ./checks_turn.bend as Tu
-import ./checks_inv.bend as Ci
-import ./ones_edit.bend as Oe
-import ./checks_kept.bend as Kk
 import ./solver_checks.bend as Cs
 import ./solver_out.bend as O
 import ./solver_over.bend as Ov
@@ -122,12 +119,11 @@ def rests_of(+i: D.Instance, t: V.Tried, h: Sp.Tried.Ok(i, t)) -> Go.Rests(t):
     case V.Tried{+w, +x, _, _, _, +rs, _} Sp.Tried.Of{_, _, _, _, _, rs2, _}:
       rests_go(rs, i, w, x, rs2)
 
-# the stage of the compiled instance after the work y, from the stage of the last state of y
-def stood(y: V.Worked & V.Stay, -ks: Names(), -open: Names(), -s: Nat, -i: D.Instance, -names: Nm.Trie<Bool>, -bad: List<&2, Sl.Hint>, -whole: Bool, -over: Nm.Trie<Bool>, -more: List<&2, V.Tried>, -turns: List<&2, V.Turn>, -fuel: U32,
-  g: Go.Stage<ks, open, over, s, Go.Worked.t(Pair.fst(V.Worked, V.Stay, y))>) -> Stands(ks, open, s, P.Paid.c(Pair.fst(V.Paid, V.Stay, V.Paid.of(y, i, names, bad, whole, over, more, turns, fuel)))):
-  match y g:
-    case (V.Worked{_, _}, _) g:
-      g
+def paid_t(w: V.Worked, -i: D.Instance, -names: Nm.Trie<Bool>, -bad: List<&2, Sl.Hint>, -whole: Bool, -over: Nm.Trie<Bool>, -more: List<&2, V.Tried>, -turns: List<&2, V.Turn>, -fuel: U32) ->
+  {P.Paid.c(V.Paid.of(w, i, names, bad, whole, over, more, turns, fuel)) == V.Compiled{i, names, bad, whole, over, Go.Worked.t(w), more, turns} : V.Compiled}:
+  match w:
+    case V.Worked{_, _}:
+      {==}
 
 # the question asks for its names in each state of the instance, and none of them rests on a hole
 def plain(+book: Defs(), +open: Names(), +q: D.Question, +r: Names(), kw: Known<book, open, q, r>, c: V.Compiled, rep: Sp.Represents(c, D.Instance{book, open})) -> Tu.Plain(q, Cs.Question.names(q), c):
@@ -141,22 +137,9 @@ def plain(+book: Defs(), +open: Names(), +q: D.Question, +r: Names(), kw: Known<
          Ov.not_holed(ks, open, x, D.Defs.fill(book, open, w), tried_of(D.Instance{book, open}, t, tt), r, Cs.question_names(q, r, hq), ap,
            (%Equal.sym(Defs(), D.Defs.keep(D.Defs.fill(book, open, w), r), D.Defs.keep(book, r), Cs.fill_same(book, open, w, r, Cs.shuts_apart(book, r, open, ap))) : {Sl.Defs.within(_, r) == True{} : Bool}; hc)))}
 
-# the instance fits as the compiled instance says
-def fits_is(+i: D.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, en: {names == Sp.Names.marked(i) : Nm.Trie<Bool>}, eb: {bad == V.Hints.bad(Sl.Instance.book(i), names) : List<&2, Sl.Hint>}) ->
-  {V.Instance.fits(i, names, bad) == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}:
-  %Equal.sym(List<&2, Sl.Hint>, bad, V.Hints.bad(Sl.Instance.book(i), names), eb) : {V.Instance.fits(i, names, _) == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}
-  %Equal.sym(Nm.Trie<Bool>, names, Sp.Names.marked(i), en) : {V.Instance.fits(i, _, V.Hints.bad(Sl.Instance.book(i), _)) == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}
-  {==}
-
-# the names of the question are names of the book of the core that stays
-def names_in(+book: Defs(), +open: Names(), +q: D.Question, kn: {Cs.Asked.known(q, Sl.Defs.names(book)) == True{} : Bool}) ->
-  Kk.Is(Th.Names.within(Cs.Question.names(q), Sl.Defs.names(Sp.Stay.book(D.Instance{book, open})))):
-  %Equal.sym(Names(), Sl.Defs.names(D.Defs.fill(book, open, V.World.given(open, book))), Sl.Defs.names(book), Oe.fill_names(book, open, V.World.given(open, book))) : Kk.Is(Th.Names.within(Cs.Question.names(q), _))
-  En.known_all(q, Sl.Defs.names(book), kn)
-
 # the first page
-def begin(+mx: U32, +book: Defs(), +open: Names(), +q: D.Question, +r: Names(), kw: Known<book, open, q, r>, +pay: Pays<mx, book, r>, c: V.Compiled, +rep: Sp.Represents(c, D.Instance{book, open}), st: V.Stay, hss: Sp.Stay.Ok(st, Sp.Stay.book(D.Instance{book, open}))) ->
-  Stands(Cs.Question.names(q), open, 1n, B.Worked(c, mx, [q], False{}, st)):
+def begin(+mx: U32, +book: Defs(), +open: Names(), +q: D.Question, +r: Names(), kw: Known<book, open, q, r>, +pay: Pays<mx, book, r>, c: V.Compiled, +rep: Sp.Represents(c, D.Instance{book, open})) ->
+  Stands(Cs.Question.names(q), open, 1n, B.Worked(c, mx, [q], False{})):
   match kw c rep:
     case Known{+kn, +hq, +hc, +ap} V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{+ei, +en, +eb, +eg, +ew, +eo, +tt, +ts, +us}:
       +ks = Cs.Question.names(q)
@@ -165,22 +148,26 @@ def begin(+mx: U32, +book: Defs(), +open: Names(), +q: D.Question, +r: Names(), 
       +x = V.Tried.x(t)
       +sf = tried_of(i, t, tt)
       +few = Pc.part_few(book, open, w, x, sf, ks, r, Cs.own_in(book, open, w, x, sf, q, r, hq, hc, ap))
-      %Equal.sym(D.Instance, j, i, ei) : Stands(ks, open, 1n, B.Worked(V.Compiled{_, names, bad, whole, over, t, more, turns}, mx, [q], False{}, st))
-      Ci.first_inv(U32.to_nat(mx), t, i, names, over, q, ks, (%Equal.sym(Nm.Trie<Bool>, names, V.Names.of(Sl.Defs.names(book)), en) : Go.Asks(q, _, ks); En.asks(q, r, Sl.Defs.names(book), hq, kn)), one_le(mx, book, r, pay), big(mx, book, r, V.Names.part(ks, x), pay, few),
+      %Equal.sym(D.Instance, j, i, ei) : Stands(ks, open, 1n, B.Worked(V.Compiled{_, names, bad, whole, over, t, more, turns}, mx, [q], False{}))
+      %Equal.sym(V.Compiled, B.Worked(V.Compiled{i, names, bad, whole, over, t, more, turns}, mx, [q], False{}), V.Compiled{i, names, bad, whole, over, Go.All(U32.to_nat(mx), t, i, names, over, q, False{}), more, turns},
+        paid_t(V.Work.all(U32.to_nat(mx), t, i, names, over, [q], False{}), i, names, bad, whole, over, more, turns, mx)) : Stands(ks, open, 1n, _)
+      Fi.first(U32.to_nat(mx), t, i, names, over, q, ks, (%Equal.sym(Nm.Trie<Bool>, names, V.Names.of(Sl.Defs.names(book)), en) : Go.Asks(q, _, ks); En.asks(q, r, Sl.Defs.names(book), hq, kn)), one_le(mx, book, r, pay), big(mx, book, r, V.Names.part(ks, x), pay, few),
         En.held(book, open, w, x, sf, ks, En.known_all(q, Sl.Defs.names(book), kn)), rests_of(i, t, tt),
-        E.And.r(Go.Asks(q, names, ks), {Y.Names.meet(ks, over) == False{} : Bool}, plain(book, open, q, r, Known{kn, hq, hc, ap}, V.Compiled{j, names, bad, whole, over, t, more, turns}, Sp.Compiled.Of{ei, en, eb, eg, ew, eo, tt, ts, us})), V.Instance.fits(i, names, bad), st, tt, hss, fits_is(i, names, bad, en, eb), eg, names_in(book, open, q, kn))(y => Stands(ks, open, 1n, P.Paid.c(Pair.fst(V.Paid, V.Stay, V.Paid.of(y, i, names, bad, whole, over, more, turns, mx)))), y => g => stood(y, ks, open, 1n, i, names, bad, whole, over, more, turns, mx, g))
+        E.And.r(Go.Asks(q, names, ks), {Y.Names.meet(ks, over) == False{} : Bool}, plain(book, open, q, r, Known{kn, hq, hc, ap}, V.Compiled{j, names, bad, whole, over, t, more, turns}, Sp.Compiled.Of{ei, en, eb, eg, ew, eo, tt, ts, us})))
 
 # each other page
-def next(+mx: U32, +book: Defs(), +open: Names(), +q: D.Question, +r: Names(), +kw: Known<book, open, q, r>, +pay: Pays<mx, book, r>, c: V.Compiled, +rep: Sp.Represents(c, D.Instance{book, open}), +s: Nat, h: Stands(Cs.Question.names(q), open, s, c), st: V.Stay, hss: Sp.Stay.Ok(st, Sp.Stay.book(D.Instance{book, open}))) ->
-  Stands(Cs.Question.names(q), open, 1n+s, B.Worked(c, mx, [q], True{}, st)):
+def next(+mx: U32, +book: Defs(), +open: Names(), +q: D.Question, +r: Names(), +kw: Known<book, open, q, r>, +pay: Pays<mx, book, r>, c: V.Compiled, +rep: Sp.Represents(c, D.Instance{book, open}), +s: Nat, st: Stands(Cs.Question.names(q), open, s, c)) ->
+  Stands(Cs.Question.names(q), open, 1n+s, B.Worked(c, mx, [q], True{})):
   match kw c rep:
-    case Known{+kn, +hq, +hc, +ap} V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{+ei, +en, +eb, +eg, ew, eo, +tt, ts, us}:
+    case Known{+kn, +hq, +hc, +ap} V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{+ei, +en, eb, eg, ew, eo, +tt, ts, us}:
       +ks = Cs.Question.names(q)
       +i = {D.Instance{book, open} : D.Instance}
       +w = V.Tried.world(t)
       +x = V.Tried.x(t)
       +sf = tried_of(i, t, tt)
       +few = Pc.part_few(book, open, w, x, sf, ks, r, Cs.own_in(book, open, w, x, sf, q, r, hq, hc, ap))
-      %Equal.sym(D.Instance, j, i, ei) : Stands(ks, open, 1n+s, B.Worked(V.Compiled{_, names, bad, whole, over, t, more, turns}, mx, [q], True{}, st))
-      Ci.stage_inv(U32.to_nat(mx), t, i, names, over, q, ks, (%Equal.sym(Nm.Trie<Bool>, names, V.Names.of(Sl.Defs.names(book)), en) : Go.Asks(q, _, ks); En.asks(q, r, Sl.Defs.names(book), hq, kn)), one_le(mx, book, r, pay), big(mx, book, r, V.Names.part(ks, x), pay, few),
-        En.held(book, open, w, x, sf, ks, En.known_all(q, Sl.Defs.names(book), kn)), rests_of(i, t, tt), s, V.Instance.fits(i, names, bad), st, tt, hss, fits_is(i, names, bad, en, eb), eg, names_in(book, open, q, kn), h)(y => Stands(ks, open, 1n+s, P.Paid.c(Pair.fst(V.Paid, V.Stay, V.Paid.of(y, i, names, bad, whole, over, more, turns, mx)))), y => g => stood(y, ks, open, 1n+s, i, names, bad, whole, over, more, turns, mx, g))
+      %Equal.sym(D.Instance, j, i, ei) : Stands(ks, open, 1n+s, B.Worked(V.Compiled{_, names, bad, whole, over, t, more, turns}, mx, [q], True{}))
+      %Equal.sym(V.Compiled, B.Worked(V.Compiled{i, names, bad, whole, over, t, more, turns}, mx, [q], True{}), V.Compiled{i, names, bad, whole, over, Go.All(U32.to_nat(mx), t, i, names, over, q, True{}), more, turns},
+        paid_t(V.Work.all(U32.to_nat(mx), t, i, names, over, [q], True{}), i, names, bad, whole, over, more, turns, mx)) : Stands(ks, open, 1n+s, _)
+      Go.stage(U32.to_nat(mx), t, i, names, over, q, ks, (%Equal.sym(Nm.Trie<Bool>, names, V.Names.of(Sl.Defs.names(book)), en) : Go.Asks(q, _, ks); En.asks(q, r, Sl.Defs.names(book), hq, kn)), one_le(mx, book, r, pay), big(mx, book, r, V.Names.part(ks, x), pay, few),
+        En.held(book, open, w, x, sf, ks, En.known_all(q, Sl.Defs.names(book), kn)), rests_of(i, t, tt), s, st)

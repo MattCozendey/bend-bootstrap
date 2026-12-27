@@ -460,19 +460,10 @@ def go_has(n: Nat, todo: Names(), +s: Marks(), +by: Index(), +refs: Index(), +g:
 type Walk<-x: Sh.Shelf, -k: Name(), -g: Marks()> is Data:
   Walk{m: Nat, by: Index(), eb: {By(x) == Some{by} : Maybe<&2, Index()>}, e: Going(1n+m, [k], Nm.Trie.empty{}, by, Rf(x), g)}
 
-# the first walk, or else the one with as many looks as users
-def walk_if(a: Maybe<&2, Marks()>, -t: Sh.Tree, -at: Sf.Ats(), -refs: Index(), +n: Nat, +by: Index(), -k: Name(), -g: Marks(), ea: {U.Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs) == a : Maybe<&2, Marks()>},
-  e: {U.Gone.if(a, u => U.Users.go(1n+U.Users.weight(by), [k], Nm.Trie.empty{}, by, refs)) == Some{g} : Maybe<&2, Marks()>}) -> Walk<Sh.Shelf{t, at, Y.Index{refs, n}, Some{by}}, k, g>:
-  match a:
-    case Some{g2}:
-      Walk{n, by, {==}, Equal.trans(Maybe<&2, Marks()>, U.Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs), Some{g2}, Some{g}, ea, e)}
-    case None{}:
-      Walk{U.Users.weight(by), by, {==}, e}
-
-def walk(x: Sh.Shelf, +k: Name(), -g: Marks(), e: {Sh.Shelf.gone(x, k) == Some{g} : Maybe<&2, Marks()>}) -> Walk<x, k, g>:
+def walk(x: Sh.Shelf, -k: Name(), -g: Marks(), e: {Sh.Shelf.gone(x, k) == Some{g} : Maybe<&2, Marks()>}) -> Walk<x, k, g>:
   match x:
     case Sh.Shelf{t, at, Y.Index{refs, +n}, Some{+by}}:
-      walk_if(U.Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs), t, at, refs, n, by, k, g, {==}, e)
+      Walk{n, by, {==}, e}
     case Sh.Shelf{t, at, Y.Index{refs, n}, None{}}:
       K.ff(Walk<Sh.Shelf{t, at, Y.Index{refs, n}, None{}}, k, g>, Equal.cong(Maybe<&2, Marks()>, Bool, m => Maybe.is_some(&2, Marks(), m), None{}, Some{g}, e))
 

@@ -33,8 +33,8 @@ def Proposals() -> Data:
   List<&2, Pr.Proposal>
 
 # the work of the core (./solver_core.bend)
-def core_ok(+i: D.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +qs: List<&2, D.Question>, +again: Bool, st: V.Stay, hs: Sp.Stay.Ok(st, Sp.Stay.book(i))) -> Co.Core.By(i, c, fuel, qs, again, st):
-  Co.core_ok(i, c, r, fuel, qs, again, st, hs)
+def core_ok(+i: D.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +qs: List<&2, D.Question>, +again: Bool) -> Rw.Went<i, c, fuel, P.Paid.c(V.Compiled.work(c, fuel, qs, again)), P.Paid.fuel(V.Compiled.work(c, fuel, qs, again))>:
+  Co.core_ok(i, c, r, fuel, qs, again)
 
 def give_ok(+i: D.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +ks: List<&2, List<&2, Word(8n)>>, +ps: Proposals()) -> Rw.Went<i, c, fuel, T.Compiled.give(c, ks, ps), fuel>:
   Tu.give_ok(i, c, r, fuel, ks, ps)
@@ -91,7 +91,7 @@ def ask_more(a: V.Ask, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +bad:
       self_more(V.Say.unknown{[Sl.Hint.open{at, tag}]})
     case V.Ask.goals{+js}:
       +k = V.Glance.get(t, Sl.Instance.open(i), names, bad, js)
-      if_more(V.Known.all(js, V.Tried.parts(t), V.Tried.ones(t)), room, room2, V.Tried.world(t), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room, js), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room2, js),
+      if_more(V.Parts.all(js, V.Tried.parts(t)), room, room2, V.Tried.world(t), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room, js), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room2, js),
         glance_more(k, i, names, whole, V.Tried.world(t), more, turns, room, room2, js))
 
 def same_say(c: V.Compiled, +q: D.Question, +room: Bool, +room2: Bool) -> Y.More<V.Say.of(c, q, room), V.Say.of(c, q, room2)>:
@@ -169,18 +169,9 @@ def work(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
     case V.Paid{+c, +fuel}:
       steps_all(~X, ~make, ~edit, ~propose, ~steps, again, U32.to_nat(fuel), i, c0, fuel0, c, fuel, held, qs, w, R, k)
 
-# what is known of the work y of the core
-def ran(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, y: V.Paid & V.Stay, +again: Bool, +i: D.Instance, -c: V.Compiled, +fuel: U32, held: P.Held(X), +qs: List<&2, D.Question>,
-  w: Rw.Went<i, c, fuel, P.Paid.c(Pair.fst(V.Paid, V.Stay, y)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))>, hs: Sp.Stay.Ok(Pair.snd(V.Paid, V.Stay, y), Sp.Stay.book(i)), -G: (V.Paid & V.Stay -> Type),
-  k: @r: V.Paid & V.Stay -> Rw.Ran.Ok(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, held, qs, again, r) -> G(r)) -> G(y):
-  match y w hs:
-    case Tuple{+p, st} w hs:
-      k(Tuple{p, st}, Tuple{R => kk => work(~X, ~make, ~edit, ~propose, ~steps, p, again, i, c, fuel, held, qs, w, R, kk), hs})
-
 # the work of a page
-def went(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +c: V.Compiled, +fuel: U32, +qs: List<&2, D.Question>, held: P.Held(X), +again: Bool, st: V.Stay, r: Sp.Represents(c, i), hs: Sp.Stay.Ok(st, Sp.Stay.book(i))) ->
-  Rw.Ran.By(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, held, qs, again, st):
-  G => k => core_ok(i, c, r, fuel, qs, again, st, hs, G, y => w => hs2 => ran(~X, ~make, ~edit, ~propose, ~steps, y, again, i, c, fuel, held, qs, w, hs2, G, k))
+def went(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +c: V.Compiled, +fuel: U32, +qs: List<&2, D.Question>, held: P.Held(X), +again: Bool, r: Sp.Represents(c, i)) -> Rw.Works(X, i, c, fuel, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, qs, again), held, qs, again)):
+  R => k => work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, qs, again), again, i, c, fuel, held, qs, core_ok(i, c, r, fuel, qs, again), R, k)
 
 # with the looks at the questions of a page
 def look(+i: D.Instance, -c: V.Compiled, +fuel: U32, +limits: Contract.Limits, +left: List<&2, D.Question>, +c2: V.Compiled, +fuel2: U32, w: Rw.Went<i, c, fuel, c2, fuel2>) -> Rw.Went<i, c, fuel, P.Seen(c2, left, limits), fuel2>:
@@ -190,7 +181,7 @@ def look(+i: D.Instance, -c: V.Compiled, +fuel: U32, +limits: Contract.Limits, +
 
 # R holds of each page of a session of the instance, when it holds whatever the work comes to
 def page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits, -R: P.Solved(X) -> Type,
-  go: @c: V.Compiled -> @again: Bool -> @next: Nat -> Sp.Represents(c, i) -> Rw.Next(X, batch, c, s) -> @c2: V.Compiled -> @fuel2: U32 -> Rw.Went<i, c, fuel, c2, fuel2> -> @s2: F.Session<X> -> @done: Bool -> Rw.Next(X, batch, c2, s2) -> Rw.Stays(X, i, s2) ->
+  go: @c: V.Compiled -> @again: Bool -> @next: Nat -> Sp.Represents(c, i) -> Rw.Next(X, batch, c, s) -> @c2: V.Compiled -> @fuel2: U32 -> Rw.Went<i, c, fuel, c2, fuel2> -> @s2: F.Session<X> -> @done: Bool -> Rw.Next(X, batch, c2, s2) ->
     R(Contract.Solved{P.The(c2, D.Questions.drop(next, batch), next, limits), s2, fuel2, done})) -> R(F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits)):
-  Rw.page_is(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, R, +c => held => +again => st => r => hs => went(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, batch, held, again, st, r, hs),
+  Rw.page_is(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, R, +c => held => +again => r => went(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, batch, held, again, r),
     c => +left => +c2 => +fuel2 => w => look(i, c, fuel, limits, left, c2, fuel2, w), go)

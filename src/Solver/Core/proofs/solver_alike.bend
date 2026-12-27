@@ -1,5 +1,4 @@
 import Base
-import ../ones.bend as Oo
 import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Book/impl.bend as Bk
@@ -84,7 +83,7 @@ def new_bare(seen: Bool, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +name
 def ask_bare(a: V.Ask, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>) -> {Ba.bare(V.Ask.glance(a, t, open, names, bad, near)) == Ba.bare(t) : V.Tried}:
   match a:
     case V.Ask.goals{+ks}:
-      new_bare(Bool.or(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), t, open, names, bad, near, ks)
+      new_bare(Bool.or(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), t, open, names, bad, near, ks)
     case V.Ask.bad{_}:
       {==}
     case V.Ask.open{_, _}:
@@ -135,8 +134,7 @@ def looks(t: V.Tried, u: V.Tried, +e: {Ba.bare(t) == Ba.bare(u) : V.Tried}) -> L
       +b : V.Tried = V.Tried{w2, x2, ps2, os2, fs2, rs2, Nm.Trie.empty{}}
       +h : {b == a : V.Tried} = Equal.sym(V.Tried, a, b, e)
       Lk.Looks{Equal.cong(V.Tried, List<&2, Bk.Term>, t => V.Tried.world(t), b, a, h), Equal.cong(V.Tried, Sh.Shelf, t => V.Tried.x(t), b, a, h),
-        Equal.cong(V.Tried, List<&2, V.Part>, t => V.Tried.parts(t), b, a, h), Equal.cong(V.Tried, List<&2, V.Failed>, t => V.Tried.fails(t), b, a, h),
-        Equal.cong(V.Tried, Nm.Trie<Oo.One>, t => V.Tried.ones(t), b, a, h)}
+        Equal.cong(V.Tried, List<&2, V.Part>, t => V.Tried.parts(t), b, a, h), Equal.cong(V.Tried, List<&2, V.Failed>, t => V.Tried.fails(t), b, a, h)}
 
 def Compiled.t(c: V.Compiled) -> V.Tried:
   match c:
