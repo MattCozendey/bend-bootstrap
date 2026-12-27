@@ -33,8 +33,8 @@ def Runs() -> Data:
 
 def Blank(+ks: Names(), +open: Names(), t: V.Tried) -> Data:
   match t:
-    case V.Tried{_, x, ps, _, fs, _, _}:
-      Wa.Blank<x, ps, fs, ks, open>
+    case V.Tried{_, x, ps, os, fs, _, _}:
+      Wa.Blank<x, ps, os, fs, ks, open>
 
 def Marked(+ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, t: V.Tried) -> Data:
   Wa.Marked(ks, V.Tried.x(t), open, over)
