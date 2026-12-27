@@ -512,6 +512,56 @@ def Mk.near(
   +h = U32.and(hash, mask)
   Mk.new(Mk.look(rows, heads, h, g, m, a, b, c), mask, weak, n, g, new, left, w, h, m, a, b, c, tk)
 
+# The arena: rows after those of the book that stay for all defs of a session. A term whose parts are all of the
+# book or of the arena goes there while there is room, with bit 31 clear, and into the finder of the book. So it,
+# its weak head and what is known of it hold for the next defs too (eval.bend, Facts). A variable with a value
+# does not go there: the type of its level is in the binders of one def
+
+# the next row of the arena, or 0 when it is full
+def World.top(w: World) -> World & U32:
+  match w:
+    case World{book, bm, defs, same, seen, log, logged, turn, +mark, +top, era, open}:
+      (World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, Bool.pick(U32, U32.is_lt(top, mark), top, 0))
+
+def World.put.at(
+  r: Array<Head> & Head, bm: U32, defs: Array<Def>, same: Array<Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32,
+  mark: U32, top: U32, era: U32, open: Bool, h: U32, t: U32
+) -> World & U32:
+  (book, x) = r
+  (World{Array.set(Head, book, h, Head{1, t}), bm, defs, same, seen, log, logged, turn, mark, U32.inc(top), era, open}, Head.ref(x, 1))
+
+# the term t, of the hash h, at the top of the arena and the head of its chain in the finder of the book. Its row
+# has the term that was the head before it
+def World.put(w: World, +hash: U32, t: U32) -> World & U32:
+  match w:
+    case World{book, +bm, defs, same, seen, log, logged, turn, mark, top, era, open}:
+      +h = U32.and(hash, bm)
+      World.put.at(Array.get(Head, book, h), bm, defs, same, seen, log, logged, turn, mark, top, era, open, h, t)
+
+def Arena.made(r: World & U32, rows: Array<Row>, heads: Array<Head>, mask: U32, weak: Array<Weak>, n: U32, g: U32, left: U32, +i: U32, m: U32, a: U32, b: U32, c: U32, t: U32) -> St & U32:
+  (w, first) = r
+  (St{Array.set(Row, rows, i, Row{m, a, b, c, first}), left, Stay{heads, mask, weak, n, g, 2147483648, w}}, t)
+
+# i: the next row of the arena, 0 when the term does not go there
+def Arena.if(
+  none: Bool, +i: U32, w: World, rows: Array<Row>, heads: Array<Head>, mask: U32, weak: Array<Weak>, n: U32, g: U32, left: U32,
+  +hash: U32, m: U32, a: U32, b: U32, c: U32, +tk: U32
+) -> St & U32:
+  match none:
+    case True{}:
+      Mk.near(rows, heads, mask, weak, n, g, 2147483648, left, w, hash, m, a, b, c, tk)
+    case False{}:
+      +t = U32.or(U32.and(tk, 2147483647), i)
+      Arena.made(World.put(w, hash, t), rows, heads, mask, weak, n, g, left, i, m, a, b, c, t)
+
+def Arena.at(
+  r: World & U32, rows: Array<Row>, heads: Array<Head>, mask: U32, weak: Array<Weak>, n: U32, g: U32, left: U32,
+  hash: U32, m: U32, a: U32, b: U32, c: U32, +tk: U32
+) -> St & U32:
+  (w, +i) = r
+  Arena.if(Bool.or(U32.is_zero(i), Ref.is(tk, K.FLT())), i, w, rows, heads, mask, weak, n, g, left, hash, m, a, b, c, tk)
+
+# The book is only reached when all parts are of the book or the arena, and that is in the check of a def: new is bit 31
 def Mk.booked(
   k: Booked, heads: Array<Head>, mask: U32, weak: Array<Weak>, n: U32, g: U32, new: U32, left: U32,
   hash: U32, m: U32, a: U32, b: U32, c: U32, tk: U32
@@ -520,7 +570,7 @@ def Mk.booked(
     case Booked.hit{w, rows, i}:
       (St{rows, left, Stay{heads, mask, weak, n, g, new, w}}, i)
     case Booked.miss{w, rows}:
-      Mk.near(rows, heads, mask, weak, n, g, new, left, w, hash, m, a, b, c, tk)
+      Arena.at(World.top(w), rows, heads, mask, weak, n, g, left, hash, m, a, b, c, tk)
 
 def Mk.book.if(none: Bool, w: World, rows: Array<Row>, i: U32) -> Booked:
   match none:

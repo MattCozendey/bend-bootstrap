@@ -95,19 +95,25 @@ def Core.new(+rows: Nat, +book: Nat, +names: Nat, letters: Nat) -> Core:
 
 # after the last text the finder that was filled is the one of the book, and the other one is for the
 # terms of a check
-def World.freeze(w: S.World, book: Array<S.Head>, mark: U32) -> S.World & Array<S.Head>:
+# the arena (store.bend) has half of the rows that are not of the book, and at most 2^21
+def Arena.size(+left: U32) -> U32:
+  U32.min(U32.shrn(left, 1n), 2097152)
+
+# n: the first row after the book. mark: the first one after the arena
+def World.freeze(w: S.World, book: Array<S.Head>, n: U32, mark: U32) -> S.World & Array<S.Head>:
   match w:
-    case S.World{near, bm, defs, same, seen, log, logged, turn, _, wtop, wera, open}:
-      (S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}, near)
+    case S.World{near, bm, defs, same, seen, log, logged, turn, _, _, _, open}:
+      (S.World{book, bm, defs, same, seen, log, logged, turn, mark, n, 1, open}, near)
 
 def St.frozen(r: S.World & Array<S.Head>, rows: Array<S.Row>, weak: Array<S.Weak>, n: U32) -> S.St:
   (w, heads) = r
   S.St{rows, 0, S.Stay{heads, S.Mask.small(), weak, n, 2, 2147483648, w}}
 
-def St.freeze.if(new: U32, zero: Bool, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, +n: U32, g: U32, left: U32, w: S.World) -> S.St:
+def St.freeze.if(new: U32, zero: Bool, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, +n: U32, g: U32, +left: U32, w: S.World) -> S.St:
   match zero:
     case True{}:
-      St.frozen(World.freeze(w, heads, n), rows, weak, n)
+      +mark = U32.add(n, Arena.size(left))
+      St.frozen(World.freeze(w, heads, n, mark), rows, weak, mark)
     case False{}:
       S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}
 
