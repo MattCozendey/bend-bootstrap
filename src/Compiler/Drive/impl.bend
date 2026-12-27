@@ -4707,11 +4707,22 @@ def St.do(+cx: Ctx, s: St) -> Act:
 def Block.limit() -> Nat:
   U32.to_nat(256)
 
+# a, else what other gives. A step of St.leave waits for a name, but the next act
+# leaves in the same way and waits again, until no act is left: it fails at once
+def Leave.or(a: Maybe<&2, Act>, other: Unit -> Act) -> Act:
+  match a:
+    case Some{Act.step{_}}:
+      Act.fail{}
+    case Some{a0}:
+      a0
+    case None{}:
+      other(Unit{})
+
 # go on with the state s in another block, when it can; m: the template of s
 def St.leave.made(m: Made, +cx: Ctx, +s: St) -> Act:
   match m:
     case Made.ok{h, as}:
-      Act.or(St.leave(s, h, as), u => St.do(cx, s))
+      Leave.or(St.leave(s, h, as), u => St.do(cx, s))
     case Made.miss{+i, _}:
       St.build(Tab.at(St.tab(s), i), cx, St.task(s, i), i)
     case Made.no{}:
