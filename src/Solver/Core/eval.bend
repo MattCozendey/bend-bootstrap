@@ -374,21 +374,21 @@ type Got is Type:
 
 def Log.if(
   old: Bool, seen: Array<U32>, log: Array<U32>, +logged: U32, +k: U32, +turn: U32,
-  book: Array<S.Head>, bm: U32, defs: Array<S.Def>, same: Array<S.Same>, mark: U32, open: Bool
+  book: Array<S.Head>, bm: U32, defs: Array<S.Def>, same: Array<S.Same>, mark: U32, wtop: U32, wera: U32, open: Bool
 ) -> S.World:
   match old:
     case True{}:
-      S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}
+      S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}
     case False{}:
       S.World{
-        book, bm, defs, same, Array.set(U32, seen, k, turn), Array.set(U32, log, logged, k), U32.inc(logged), turn, mark, open}
+        book, bm, defs, same, Array.set(U32, seen, k, turn), Array.set(U32, log, logged, k), U32.inc(logged), turn, mark, wtop, wera, open}
 
 def Log.at(
   r: Array<U32> & U32, log: Array<U32>, logged: U32, k: U32, +turn: U32,
-  book: Array<S.Head>, bm: U32, defs: Array<S.Def>, same: Array<S.Same>, mark: U32, open: Bool
+  book: Array<S.Head>, bm: U32, defs: Array<S.Def>, same: Array<S.Same>, mark: U32, wtop: U32, wera: U32, open: Bool
 ) -> S.World:
   (seen, x) = r
-  Log.if(U32.is_eq(x, turn), seen, log, logged, k, turn, book, bm, defs, same, mark, open)
+  Log.if(U32.is_eq(x, turn), seen, log, logged, k, turn, book, bm, defs, same, mark, wtop, wera, open)
 
 # the def under the name k, and in the log that its type (part 0) or its body (part 1) was read
 # what the book has for a part of a def, and the book after the read
@@ -397,20 +397,20 @@ type Seen is Type:
 
 def Def.view(
   r: Array<S.Def> & S.Def, k: U32, part: U32, body: Bool,
-  book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, +open: Bool
+  book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, wtop: U32, wera: U32, +open: Bool
 ) -> Seen:
   (defs, x) = r
   S.Def{_, ty, v, +f} = x
   +key = U32.add(U32.shl(k), part)
   Seen{
-    Log.at(Array.get(U32, seen, key), log, logged, key, turn, book, bm, defs, same, mark, open),
+    Log.at(Array.get(U32, seen, key), log, logged, key, turn, book, bm, defs, same, mark, wtop, wera, open),
     Bool.pick(U32, body, Bool.pick(U32, Bool.and(Bool.not(open), U32.is_eq(U32.and(f, 1), 1)), 0, v), ty),
     U32.shr(f)}
 
 def Def.world(w: S.World, +k: U32, part: U32, body: Bool) -> Seen:
   match w:
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
-      Def.view(Array.get(S.Def, defs, k), k, part, body, book, bm, same, seen, log, logged, turn, mark, open)
+    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
+      Def.view(Array.get(S.Def, defs, k), k, part, body, book, bm, same, seen, log, logged, turn, mark, wtop, wera, open)
 
 def Def.seen(
   sn: Seen, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32

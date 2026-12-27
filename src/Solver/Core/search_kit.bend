@@ -446,8 +446,8 @@ def Q.back(q: Q, n: U32) -> Q:
 # the terms that there are now stay for all checks that come
 def Q.stay(q: Q) -> Q:
   match q:
-    case Q{S.St{rows, left, S.Stay{heads, mask, weak, +n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, _, open}}}, m}:
-      Q{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, n, open}}}, m}
+    case Q{S.St{rows, left, S.Stay{heads, mask, weak, +n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, _, _, wera, open}}}, m}:
+      Q{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, n, n, wera, open}}}, m}
 
 # a term outside of the store. old: one of the book, or a leaf
 type Copy is Data:

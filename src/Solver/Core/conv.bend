@@ -36,8 +36,8 @@ def Same.slot(a: U32, b: U32) -> U32:
 
 def World.same(w: S.World, slot: U32, x: S.Same) -> S.World:
   match w:
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
-      S.World{book, bm, defs, Array.set(S.Same, same, slot, x), seen, log, logged, turn, mark, open}
+    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
+      S.World{book, bm, defs, Array.set(S.Same, same, slot, x), seen, log, logged, turn, mark, wtop, wera, open}
 
 def Same.keep(s: S.St, +a: U32, +b: U32, r: U32) -> S.St:
   match s:
@@ -61,15 +61,15 @@ type Sought is Type:
 
 def Same.got(
   r: Array<S.Same> & S.Same, a: U32, b: U32, +g: U32,
-  book: Array<S.Head>, bm: U32, defs: Array<S.Def>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, open: Bool
+  book: Array<S.Head>, bm: U32, defs: Array<S.Def>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, wtop: U32, wera: U32, open: Bool
 ) -> Sought:
   (same, x) = r
-  Sought{S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}, Same.hit(x, g, a, b)}
+  Sought{S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}, Same.hit(x, g, a, b)}
 
 def Same.world(w: S.World, +a: U32, +b: U32, g: U32) -> Sought:
   match w:
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
-      Same.got(Array.get(S.Same, same, Same.slot(a, b)), a, b, g, book, bm, defs, seen, log, logged, turn, mark, open)
+    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
+      Same.got(Array.get(S.Same, same, Same.slot(a, b)), a, b, g, book, bm, defs, seen, log, logged, turn, mark, wtop, wera, open)
 
 def Same.sought(o: Sought, rows: Array<S.Row>, left: U32, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32) -> Known:
   Sought{w, k} = o

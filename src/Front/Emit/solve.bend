@@ -469,11 +469,11 @@ def Past.log(r: Log, rs: Array<S.Row>, heads: Array<S.Head>, +bm: U32, weak: Arr
   book: Array<S.Head>, defs: Array<S.Def>, same: Array<S.Same>, seen: Array<U32>, turn: U32, nk: T.Tab<U32>, kn: T.Tab<U32>, next: U32) -> Past:
   match r:
     case Log{log, ks}:
-      Past{Bld{S.St{rs, 0, S.Stay{book, bm, weak, mark, 1, 0, S.World{heads, bm, defs, same, seen, log, 0, turn, mark, False{}}}}, nk, kn, next}, out, g, ks}
+      Past{Bld{S.St{rs, 0, S.Stay{book, bm, weak, mark, 1, 0, S.World{heads, bm, defs, same, seen, log, 0, turn, mark, mark, 1, False{}}}}, nk, kn, next}, out, g, ks}
 
 def Past.of(b: Bld, rows: U32) -> Past:
   match b:
-    case Bld{S.St{rs, left, S.Stay{heads, _, weak, _, g, _, S.World{book, bm, defs, same, seen, log, logged, turn, mark, _}}}, nk, +kn, +next}:
+    case Bld{S.St{rs, left, S.Stay{heads, _, weak, _, g, _, S.World{book, bm, defs, same, seen, log, logged, turn, mark, _, _, _}}}, nk, +kn, +next}:
       Past.log(Log.go(U32.to_nat(logged), Log{log, Nil{}}, kn), rs, heads, bm, weak, mark, g, Bool.or(U32.is_zero(left), U32.is_ge(next, Rows.cap(U32.sub(rows, 2)))),
         book, defs, same, seen, turn, nk, kn, next)
 

@@ -356,5 +356,5 @@ def Rules.of(defs: Array<S.Def>, k: Known) -> Array<S.Def>:
 
 def World.rules(w: S.World, k: Known) -> S.World:
   match w:
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
-      S.World{book, bm, Rules.of(defs, k), same, seen, log, logged, turn, mark, open}
+    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
+      S.World{book, bm, Rules.of(defs, k), same, seen, log, logged, turn, mark, wtop, wera, open}

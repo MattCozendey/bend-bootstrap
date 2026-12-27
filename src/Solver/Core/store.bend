@@ -53,8 +53,9 @@ type World is Type:
     same: Array<Same>,
     # when the type and the body of a name were read last; what each def read, one after the other
     seen: Array<U32>, log: Array<U32>, logged: U32,
-    # how many defs were checked; the first row that is not of the book; whether opaque defs unfold
-    turn: U32, mark: U32, open: Bool}
+    # how many defs were checked; the first row that is not of the book or of its arena; the next row of the arena;
+    # the stamp of the facts of all defs (eval.bend, Facts); whether opaque defs unfold
+    turn: U32, mark: U32, top: U32, era: U32, open: Bool}
 
 # what only the making of a term and a few others change
 type Stay is Type:
@@ -436,8 +437,8 @@ def Finder.grown(r: Array<Row> & Array<Head>, weak: Array<Weak>, n: U32, g: U32,
 
 def World.mark(w: World) -> World & U32:
   match w:
-    case World{book, book_mask, defs, same, seen, log, logged, turn, +mark, open}:
-      (World{book, book_mask, defs, same, seen, log, logged, turn, mark, open}, mark)
+    case World{book, book_mask, defs, same, seen, log, logged, turn, +mark, wtop, wera, open}:
+      (World{book, book_mask, defs, same, seen, log, logged, turn, mark, wtop, wera, open}, mark)
 
 # the stamp of a def is even: with the large finder it is the odd one after it. The weak heads and the
 # comparisons that were kept are forgotten then, once for a def
@@ -533,17 +534,17 @@ def Mk.book.hit(hit: Hit, w: World) -> Booked:
   Mk.book.if(U32.is_zero(i), w, rows, i)
 
 def Mk.book_head(
-  r: Array<Head> & Head, bm: U32, defs: Array<Def>, same: Array<Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, open: Bool,
+  r: Array<Head> & Head, bm: U32, defs: Array<Def>, same: Array<Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, wtop: U32, wera: U32, open: Bool,
   rows: Array<Row>, +m: U32, +a: U32, +b: U32, +c: U32
 ) -> Booked:
   (book, x) = r
-  Mk.book.hit(Chain.from(rows, Head.ref(x, 1), m, a, b, c), World{book, bm, defs, same, seen, log, logged, turn, mark, open})
+  Mk.book.hit(Chain.from(rows, Head.ref(x, 1), m, a, b, c), World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open})
 
 # the term in the book
 def Mk.book(w: World, rows: Array<Row>, hash: U32, m: U32, a: U32, b: U32, c: U32) -> Booked:
   match w:
-    case World{book, +bm, defs, same, seen, log, logged, turn, mark, open}:
-      Mk.book_head(Array.get(Head, book, U32.and(hash, bm)), bm, defs, same, seen, log, logged, turn, mark, open, rows, m, a, b, c)
+    case World{book, +bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
+      Mk.book_head(Array.get(Head, book, U32.and(hash, bm)), bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, rows, m, a, b, c)
 
 # the term in the book, when all its parts are there
 def Mk.far(
