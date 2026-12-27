@@ -344,3 +344,36 @@ def kept_fine(ks: Names(), +sure: Bool, +why: List<&2, V.Why>, +x: Sh.Shelf, +pa
   said: Sp.Said.all(D.Instance.fill(i, world), V.Part.book(V.Job.p(j), x), V.Part.s(V.Job.old(j)), bs),
   h: Sp.Every(V.Part, parts, p => Sp.Part.Ok(i, world, p))) -> Sp.Every(V.Part, V.Parts.fine(ks, sure, why, x, parts), p => Sp.Part.Ok(i, world, p)):
   ?TODO
+
+# The core that stays is there only when the instance fits
+# --------------------------------------------------------
+
+def Stay.Fits(+i: D.Instance, st: V.Stay) -> Data:
+  match st:
+    case V.Stay.none{}:
+      Unit
+    case V.Stay.kept{_, _}:
+      Sp.Fits(i)
+
+def or_fits(fits: Bool, st: V.Stay, -x: Sh.Shelf, +i: D.Instance, hf: {fits == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}) -> Stay.Fits(i, V.Stay.or(fits, st, x)):
+  match fits st:
+    case True{} V.Stay.none{}:
+      Equal.sym(Bool, True{}, V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), hf)
+    case True{} V.Stay.kept{_, _}:
+      Equal.sym(Bool, True{}, V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), hf)
+    case False{} _:
+      Unit{}
+
+# r: the core that stays or a new one, st, which has the book ds and is there only when the instance fits
+type Or.Is<-i: D.Instance, -ds: Defs(), -r: V.Stay> is Type:
+  Or.Is{st: V.Stay, e: {r == st : V.Stay}, hs: Sp.Stay.Ok(st, ds), sf: Stay.Fits(i, st)}
+
+def or_is(fits: Bool, st: V.Stay, +x: Sh.Shelf, +ds: Defs(), +i: D.Instance, hx: Is(fits) -> {Sh.Shelf.defs(x) == ds : Defs()}, h: Sp.Stay.Ok(st, ds),
+  +hf: {fits == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}) -> Or.Is<i, ds, V.Stay.or(fits, st, x)>:
+  match fits st:
+    case True{} V.Stay.none{}:
+      Or.Is{V.Stay.or(True{}, V.Stay.none{}, x), {==}, stay_or(True{}, V.Stay.none{}, x, ds, hx, h), or_fits(True{}, V.Stay.none{}, x, i, hf)}
+    case True{} V.Stay.kept{c, +at}:
+      Or.Is{V.Stay.kept{c, at}, {==}, h, Equal.sym(Bool, True{}, V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), hf)}
+    case False{} _:
+      Or.Is{V.Stay.none{}, {==}, Unit{}, Unit{}}
