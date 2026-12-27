@@ -161,7 +161,7 @@ def restart_if(
           {==}, I.stamp_or(m2, g2, 4294967290, {==}, T.next_top(g, es)), {==},
           St.Based.check{{==}, fr, em, rk, hb, dn, fd, fn, ln2, de3},
           St.WorldOk{hb, dn, fd, fn, ln2, de3, I.sames_old(N, ds, Pc.Cuts(N, ks), Pf.filled(ds, ks), w, w0, m, m2, g, g2, l, same, sa), St.shut_no(Pc.Cuts(N, ks), open, Pc.shut_cut(N, sp, ks))}}}}
-    case True{} St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _}, _}:
+    case True{} St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _, _, _, _}, _}:
       I.tt_ff(Restart<St.Ctx{True{}, Pc.Cuts(N, ks), Pf.filled(ds, ks), w0, d0}, C.St.begun(True{}, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>, k, hc, e)
     case False{} _:
       Stop{{==}}

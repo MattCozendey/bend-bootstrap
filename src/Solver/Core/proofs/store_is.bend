@@ -573,36 +573,36 @@ def same_held(-rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32
         Equal.cong(S.Row, U32, Row.b, S.Row{m, a, b, c, n}, S.Row{m2, a2, b2, c2, n2}, g), Equal.cong(S.Row, U32, Row.c, S.Row{m, a, b, c, n}, S.Row{m2, a2, b2, c2, n2}, g)}
 
 # the rows of a good state have one row at each place
-def same_row(-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, w, w, rows), -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, x: Mg.In<w, Mg.Ent{i, m, a, b, c}>, y: Mg.In<w, Mg.Ent{i, m2, a2, b2, c2}>) -> Same4<m, a, b, c, m2, a2, b2, c2>:
-  same_held(rows, i, m, a, b, c, m2, a2, b2, c2, St.row_held(k, w, w, rows, i, m, a, b, c, x, ok), St.row_held(k, w, w, rows, i, m2, a2, b2, c2, y, ok))
+def same_row(-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, x: Mg.In<w, Mg.Ent{i, m, a, b, c}>, y: Mg.In<w, Mg.Ent{i, m2, a2, b2, c2}>) -> Same4<m, a, b, c, m2, a2, b2, c2>:
+  same_held(rows, S.Ref.at(i), m, a, b, c, m2, a2, b2, c2, St.row_held(k, M, w, w, rows, i, m, a, b, c, x, ok), St.row_held(k, M, w, w, rows, i, m2, a2, b2, c2, y, ok))
 
 def zero_no(-G: Type, -x: U32, e: {x == 0 : U32}, h: {U32.is_zero(x) == False{} : Bool}) -> G:
   Ar.no(G, Equal.sym(Bool, True{}, False{}, (%e : {U32.is_zero(_) == False{} : Bool}; h)))
 
-def labs_more(-N: Mg.Names, -a: U32, -b: U32, -m: U32, -c: U32, -a2: U32, -b2: U32, -m2: U32, -c2: U32, +js: List<&2, Mg.Name>, -js2: List<&2, Mg.Name>, -w: Mg.Rows, s: Same4<m, a, b, c, m2, a2, b2, c2>, q: Mg.Labs<N, w, S.Ref.at(b2), js2>, rec: Mg.Labs<N, w, S.Ref.at(b), js2> -> {js == js2 : List<&2, Mg.Name>}) -> {Con{Mg.Names.get(N, a), js} == Con{Mg.Names.get(N, a2), js2} : List<&2, Mg.Name>}:
+def labs_more(-N: Mg.Names, -a: U32, -b: U32, -m: U32, -c: U32, -a2: U32, -b2: U32, -m2: U32, -c2: U32, +js: List<&2, Mg.Name>, -js2: List<&2, Mg.Name>, -w: Mg.Rows, s: Same4<m, a, b, c, m2, a2, b2, c2>, q: Mg.Labs<N, w, Mg.Idx(b2), js2>, rec: Mg.Labs<N, w, Mg.Idx(b), js2> -> {js == js2 : List<&2, Mg.Name>}) -> {Con{Mg.Names.get(N, a), js} == Con{Mg.Names.get(N, a2), js2} : List<&2, Mg.Name>}:
   match s:
     case Same4{em, ea, eb, ec}:
       %ea : {Con{Mg.Names.get(N, a), js} == Con{Mg.Names.get(N, _), js2} : List<&2, Mg.Name>}
-      Equal.cong(List<&2, Mg.Name>, List<&2, Mg.Name>, l => Con{Mg.Names.get(N, a), l}, js, js2, rec((%Equal.sym(U32, b, b2, eb) : Mg.Labs<N, w, S.Ref.at(_), js2>; q)))
+      Equal.cong(List<&2, Mg.Name>, List<&2, Mg.Name>, l => Con{Mg.Names.get(N, a), l}, js, js2, rec((%Equal.sym(U32, b, b2, eb) : Mg.Labs<N, w, Mg.Idx(_), js2>; q)))
 
 
-def labs_one(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, w, w, rows), -x: U32, -ks: List<&2, Mg.Name>, -ks2: List<&2, Mg.Name>, p: Mg.Labs<N, w, x, ks>, q: Mg.Labs<N, w, x, ks2>) -> {ks == ks2 : List<&2, Mg.Name>}:
+def labs_one(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -x: U32, -ks: List<&2, Mg.Name>, -ks2: List<&2, Mg.Name>, p: Mg.Labs<N, w, x, ks>, q: Mg.Labs<N, w, x, ks2>) -> {ks == ks2 : List<&2, Mg.Name>}:
   match p q:
     case Mg.Labs.none{ex, eq} Mg.Labs.none{ex2, eq2}:
       Equal.trans(List<&2, Mg.Name>, ks, Nil{}, ks2, eq, Equal.sym(List<&2, Mg.Name>, ks2, Nil{}, eq2))
     case Mg.Labs.none{ex, eq} Mg.Labs.more{m2, a2, b2, c2, js2, in2, km2, na2, ne2, p2, eq2}:
-      zero_no({ks == ks2 : List<&2, Mg.Name>}, x, ex, ne2)
+      zero_no({ks == ks2 : List<&2, Mg.Name>}, S.Ref.at(x), ex, ne2)
     case Mg.Labs.more{m, a, b, c, js, in, km, na, ne, p, eq} Mg.Labs.none{ex2, eq2}:
-      zero_no({ks == ks2 : List<&2, Mg.Name>}, x, ex2, ne)
+      zero_no({ks == ks2 : List<&2, Mg.Name>}, S.Ref.at(x), ex2, ne)
     case Mg.Labs.more{+m, +a, +b, +c, +js, in, km, na, ne, p, eq} Mg.Labs.more{+m2, +a2, +b2, +c2, +js2, in2, km2, na2, ne2, p2, eq2}:
       %Equal.sym(List<&2, Mg.Name>, ks, Con{Mg.Names.get(N, a), js}, eq) : {_ == ks2 : List<&2, Mg.Name>}
       %Equal.sym(List<&2, Mg.Name>, ks2, Con{Mg.Names.get(N, a2), js2}, eq2) : {Con{Mg.Names.get(N, a), js} == _ : List<&2, Mg.Name>}
-      labs_more(N, a, b, m, c, a2, b2, m2, c2, js, js2, w, same_row(k, w, rows, ok, x, m, a, b, c, m2, a2, b2, c2, in, in2), p2, q => labs_one(N, k, w, rows, ok, S.Ref.at(b), js, js2, p, q))
+      labs_more(N, a, b, m, c, a2, b2, m2, c2, js, js2, w, same_row(k, w, rows, M, ok, x, m, a, b, c, m2, a2, b2, c2, in, in2), p2, q => labs_one(N, k, w, rows, M, ok, Mg.Idx(b), js, js2, p, q))
 
-def same_rowed(-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, w, w, rows), -t: U32, -T: Bk.Term, -T2: Bk.Term, -m: U32, -a: U32, -b: U32, -c: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, r: Mg.Rowed<w, t, m, a, b, c, T>, r2: Mg.Rowed<w, t, m2, a2, b2, c2, T2>) -> Same4<m, a, b, c, m2, a2, b2, c2>:
+def same_rowed(-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, -T2: Bk.Term, -m: U32, -a: U32, -b: U32, -c: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, r: Mg.Rowed<w, t, m, a, b, c, T>, r2: Mg.Rowed<w, t, m2, a2, b2, c2, T2>) -> Same4<m, a, b, c, m2, a2, b2, c2>:
   match r r2:
     case Mg.Rowed{in, km, lm, cl, nf} Mg.Rowed{in2, km2, lm2, cl2, nf2}:
-      same_row(k, w, rows, ok, S.Ref.at(t), m, a, b, c, m2, a2, b2, c2, in, in2)
+      same_row(k, w, rows, M, ok, Mg.Idx(t), m, a, b, c, m2, a2, b2, c2, in, in2)
 
 # one part of two rows that are the same
 def Part(-N: Mg.Names, -w: Mg.Rows, -a: U32, -X: Bk.Term) -> Type:
@@ -624,14 +624,14 @@ def one_a_at(
       {==}
 
 def one_a(
-  -N: Mg.Names, -kk: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, ok: St.Rows.Ok(kk, w, w, rows), -t: U32, -k: Nat, -T: Bk.Term, -T2: Bk.Term, +m: U32, +a: U32, +b: U32, +c: U32, +X: Bk.Term,
+  -N: Mg.Names, -kk: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, ok: St.Rows.Ok(kk, M, w, w, rows), -t: U32, -k: Nat, -T: Bk.Term, -T2: Bk.Term, +m: U32, +a: U32, +b: U32, +c: U32, +X: Bk.Term,
   r: Mg.Rowed<w, t, m, a, b, c, T>, eq: {T == Mg.Made1(N, k, m, a, X) : Bk.Term}, rx: Part(N, w, a, X), v: Mg.View1<N, w, t, k, T2>
 ) -> {T == T2 : Bk.Term}:
   match v:
     case Mg.View1{+m2, +a2, +b2, +c2, +X2, r2, px, eq2}:
       %Equal.sym(Bk.Term, T, Mg.Made1(N, k, m, a, X), eq) : {_ == T2 : Bk.Term}
       %Equal.sym(Bk.Term, T2, Mg.Made1(N, k, m2, a2, X2), eq2) : {Mg.Made1(N, k, m, a, X) == _ : Bk.Term}
-      one_a_at(N, w, k, m, a, b, c, m2, a2, b2, c2, X, X2, rx, px, same_rowed(kk, w, rows, ok, t, T, T2, m, a, b, c, m2, a2, b2, c2, r, r2))
+      one_a_at(N, w, k, m, a, b, c, m2, a2, b2, c2, X, X2, rx, px, same_rowed(kk, w, rows, M, ok, t, T, T2, m, a, b, c, m2, a2, b2, c2, r, r2))
 
 def one_b_at(
   -N: Mg.Names, -w: Mg.Rows, -k: Nat, -m: U32, -a: U32, -b: U32, -c: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, -X: Bk.Term, -X2: Bk.Term,
@@ -645,14 +645,14 @@ def one_b_at(
       {==}
 
 def one_b(
-  -N: Mg.Names, -kk: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, ok: St.Rows.Ok(kk, w, w, rows), -t: U32, -k: Nat, -T: Bk.Term, -T2: Bk.Term, +m: U32, +a: U32, +b: U32, +c: U32, +X: Bk.Term,
+  -N: Mg.Names, -kk: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, ok: St.Rows.Ok(kk, M, w, w, rows), -t: U32, -k: Nat, -T: Bk.Term, -T2: Bk.Term, +m: U32, +a: U32, +b: U32, +c: U32, +X: Bk.Term,
   r: Mg.Rowed<w, t, m, a, b, c, T>, eq: {T == Mg.Made1(N, k, m, a, X) : Bk.Term}, rx: Part(N, w, b, X), v: Mg.View1b<N, w, t, k, T2>
 ) -> {T == T2 : Bk.Term}:
   match v:
     case Mg.View1b{+m2, +a2, +b2, +c2, +X2, r2, px, ok2, eq2}:
       %Equal.sym(Bk.Term, T, Mg.Made1(N, k, m, a, X), eq) : {_ == T2 : Bk.Term}
       %Equal.sym(Bk.Term, T2, Mg.Made1(N, k, m2, a2, X2), eq2) : {Mg.Made1(N, k, m, a, X) == _ : Bk.Term}
-      one_b_at(N, w, k, m, a, b, c, m2, a2, b2, c2, X, X2, rx, px, same_rowed(kk, w, rows, ok, t, T, T2, m, a, b, c, m2, a2, b2, c2, r, r2))
+      one_b_at(N, w, k, m, a, b, c, m2, a2, b2, c2, X, X2, rx, px, same_rowed(kk, w, rows, M, ok, t, T, T2, m, a, b, c, m2, a2, b2, c2, r, r2))
 
 def one_ab_at(
   -N: Mg.Names, -w: Mg.Rows, -k: Nat, -m: U32, -a: U32, -b: U32, -c: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, -X: Bk.Term, -Y: Bk.Term, -X2: Bk.Term, -Y2: Bk.Term,
@@ -667,14 +667,14 @@ def one_ab_at(
       {==}
 
 def one_ab(
-  -N: Mg.Names, -kk: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, ok: St.Rows.Ok(kk, w, w, rows), -t: U32, -k: Nat, -T: Bk.Term, -T2: Bk.Term, +m: U32, +a: U32, +b: U32, +c: U32, +X: Bk.Term, +Y: Bk.Term,
+  -N: Mg.Names, -kk: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, ok: St.Rows.Ok(kk, M, w, w, rows), -t: U32, -k: Nat, -T: Bk.Term, -T2: Bk.Term, +m: U32, +a: U32, +b: U32, +c: U32, +X: Bk.Term, +Y: Bk.Term,
   r: Mg.Rowed<w, t, m, a, b, c, T>, eq: {T == Mg.Made2(N, k, m, a, X, Y) : Bk.Term}, rx: Part(N, w, a, X), ry: Part(N, w, b, Y), v: Mg.View2<N, w, t, k, T2>
 ) -> {T == T2 : Bk.Term}:
   match v:
     case Mg.View2{+m2, +a2, +b2, +c2, +X2, +Y2, r2, px, py, ok2, eq2}:
       %Equal.sym(Bk.Term, T, Mg.Made2(N, k, m, a, X, Y), eq) : {_ == T2 : Bk.Term}
       %Equal.sym(Bk.Term, T2, Mg.Made2(N, k, m2, a2, X2, Y2), eq2) : {Mg.Made2(N, k, m, a, X, Y) == _ : Bk.Term}
-      one_ab_at(N, w, k, m, a, b, c, m2, a2, b2, c2, X, Y, X2, Y2, rx, ry, px, py, same_rowed(kk, w, rows, ok, t, T, T2, m, a, b, c, m2, a2, b2, c2, r, r2))
+      one_ab_at(N, w, k, m, a, b, c, m2, a2, b2, c2, X, Y, X2, Y2, rx, ry, px, py, same_rowed(kk, w, rows, M, ok, t, T, T2, m, a, b, c, m2, a2, b2, c2, r, r2))
 
 def one_bc_at(
   -N: Mg.Names, -w: Mg.Rows, -k: Nat, -m: U32, -a: U32, -b: U32, -c: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, -X: Bk.Term, -Y: Bk.Term, -X2: Bk.Term, -Y2: Bk.Term,
@@ -689,14 +689,14 @@ def one_bc_at(
       {==}
 
 def one_bc(
-  -N: Mg.Names, -kk: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, ok: St.Rows.Ok(kk, w, w, rows), -t: U32, -k: Nat, -T: Bk.Term, -T2: Bk.Term, +m: U32, +a: U32, +b: U32, +c: U32, +X: Bk.Term, +Y: Bk.Term,
+  -N: Mg.Names, -kk: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, ok: St.Rows.Ok(kk, M, w, w, rows), -t: U32, -k: Nat, -T: Bk.Term, -T2: Bk.Term, +m: U32, +a: U32, +b: U32, +c: U32, +X: Bk.Term, +Y: Bk.Term,
   r: Mg.Rowed<w, t, m, a, b, c, T>, eq: {T == Mg.Made2(N, k, m, a, X, Y) : Bk.Term}, rx: Part(N, w, b, X), ry: Part(N, w, c, Y), v: Mg.View2b<N, w, t, k, T2>
 ) -> {T == T2 : Bk.Term}:
   match v:
     case Mg.View2b{+m2, +a2, +b2, +c2, +X2, +Y2, r2, px, py, ok2, eq2}:
       %Equal.sym(Bk.Term, T, Mg.Made2(N, k, m, a, X, Y), eq) : {_ == T2 : Bk.Term}
       %Equal.sym(Bk.Term, T2, Mg.Made2(N, k, m2, a2, X2, Y2), eq2) : {Mg.Made2(N, k, m, a, X, Y) == _ : Bk.Term}
-      one_bc_at(N, w, k, m, a, b, c, m2, a2, b2, c2, X, Y, X2, Y2, rx, ry, px, py, same_rowed(kk, w, rows, ok, t, T, T2, m, a, b, c, m2, a2, b2, c2, r, r2))
+      one_bc_at(N, w, k, m, a, b, c, m2, a2, b2, c2, X, Y, X2, Y2, rx, ry, px, py, same_rowed(kk, w, rows, M, ok, t, T, T2, m, a, b, c, m2, a2, b2, c2, r, r2))
 
 def one_abc_at(
   -N: Mg.Names, -w: Mg.Rows, -k: Nat, -m: U32, -a: U32, -b: U32, -c: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, -X: Bk.Term, -Y: Bk.Term, -Z: Bk.Term, -X2: Bk.Term, -Y2: Bk.Term, -Z2: Bk.Term,
@@ -710,41 +710,41 @@ def one_abc_at(
       {==}
 
 def one_abc(
-  -N: Mg.Names, -kk: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, ok: St.Rows.Ok(kk, w, w, rows), -t: U32, -k: Nat, -T: Bk.Term, -T2: Bk.Term, +m: U32, +a: U32, +b: U32, +c: U32, +X: Bk.Term, +Y: Bk.Term, +Z: Bk.Term,
+  -N: Mg.Names, -kk: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, ok: St.Rows.Ok(kk, M, w, w, rows), -t: U32, -k: Nat, -T: Bk.Term, -T2: Bk.Term, +m: U32, +a: U32, +b: U32, +c: U32, +X: Bk.Term, +Y: Bk.Term, +Z: Bk.Term,
   r: Mg.Rowed<w, t, m, a, b, c, T>, eq: {T == Mg.Made3(k, X, Y, Z) : Bk.Term}, rx: Part(N, w, a, X), ry: Part(N, w, b, Y), rz: Part(N, w, c, Z), v: Mg.View3<N, w, t, k, T2>
 ) -> {T == T2 : Bk.Term}:
   match v:
     case Mg.View3{+m2, +a2, +b2, +c2, +X2, +Y2, +Z2, r2, px, py, pz, eq2}:
       %Equal.sym(Bk.Term, T, Mg.Made3(k, X, Y, Z), eq) : {_ == T2 : Bk.Term}
       %Equal.sym(Bk.Term, T2, Mg.Made3(k, X2, Y2, Z2), eq2) : {Mg.Made3(k, X, Y, Z) == _ : Bk.Term}
-      one_abc_at(N, w, k, m, a, b, c, m2, a2, b2, c2, X, Y, Z, X2, Y2, Z2, rx, ry, rz, px, py, pz, same_rowed(kk, w, rows, ok, t, T, T2, m, a, b, c, m2, a2, b2, c2, r, r2))
+      one_abc_at(N, w, k, m, a, b, c, m2, a2, b2, c2, X, Y, Z, X2, Y2, Z2, rx, ry, rz, px, py, pz, same_rowed(kk, w, rows, M, ok, t, T, T2, m, a, b, c, m2, a2, b2, c2, r, r2))
 
 def one_leaf(-N: Mg.Names, -t: U32, -k: Nat, -T: Bk.Term, -T2: Bk.Term, eq: {T == Mg.Leaf(N, k, S.Ref.at(t)) : Bk.Term}, v: Mg.View0<N, t, k, T2>) -> {T == T2 : Bk.Term}:
   match v:
     case Mg.View0{ok, eq2, cu0}:
       Equal.trans(Bk.Term, T, Mg.Leaf(N, k, S.Ref.at(t)), T2, eq, Equal.sym(Bk.Term, T2, Mg.Leaf(N, k, S.Ref.at(t)), eq2))
 
-def one_labs(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, w, w, rows), -t: U32, -T: Bk.Term, -T2: Bk.Term, +ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, S.Ref.at(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}, v: Mg.ViewL<N, w, t, T2>) -> {T == T2 : Bk.Term}:
+def one_labs(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, -T2: Bk.Term, +ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, Mg.Idx(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}, v: Mg.ViewL<N, w, t, T2>) -> {T == T2 : Bk.Term}:
   match v:
     case Mg.ViewL{+ks2, lo, q, eq2}:
       %Equal.sym(Bk.Term, T, Bk.Term.Enu{ks}, eq) : {_ == T2 : Bk.Term}
       %Equal.sym(Bk.Term, T2, Bk.Term.Enu{ks2}, eq2) : {Bk.Term.Enu{ks} == _ : Bk.Term}
-      Equal.cong(List<&2, Mg.Name>, Bk.Term, l => Bk.Term.Enu{l}, ks, ks2, labs_one(N, k, w, rows, ok, S.Ref.at(t), ks, ks2, p, q))
+      Equal.cong(List<&2, Mg.Name>, Bk.Term, l => Bk.Term.Enu{l}, ks, ks2, labs_one(N, k, w, rows, M, ok, Mg.Idx(t), ks, ks2, p, q))
 
 
-def one(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, w, w, rows), -t: U32, -T: Bk.Term, -T2: Bk.Term, p: Mg.Is<N, w, t, T>, q: Mg.Is<N, w, t, T2>) -> {T == T2 : Bk.Term}:
+def one(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, -T2: Bk.Term, p: Mg.Is<N, w, t, T>, q: Mg.Is<N, w, t, T2>) -> {T == T2 : Bk.Term}:
   match p:
     case Mg.Is.leaf{f, lo, eq, cu}:
       one_leaf(N, t, Mg.Knd(t), T, T2, eq, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
     case Mg.Is.a{+m, +a, +b, +c, +X, f, r, px, eq}:
-      one_a(N, k, w, rows, ok, t, Mg.Knd(t), T, T2, m, a, b, c, X, r, eq, X2 => q => one(N, k, w, rows, ok, a, X, X2, px, q), (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
+      one_a(N, k, w, rows, M, ok, t, Mg.Knd(t), T, T2, m, a, b, c, X, r, eq, X2 => q => one(N, k, w, rows, M, ok, a, X, X2, px, q), (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
     case Mg.Is.b{+m, +a, +b, +c, +X, f, r, px, ko, eq}:
-      one_b(N, k, w, rows, ok, t, Mg.Knd(t), T, T2, m, a, b, c, X, r, eq, X2 => q => one(N, k, w, rows, ok, b, X, X2, px, q), (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
+      one_b(N, k, w, rows, M, ok, t, Mg.Knd(t), T, T2, m, a, b, c, X, r, eq, X2 => q => one(N, k, w, rows, M, ok, b, X, X2, px, q), (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
     case Mg.Is.ab{+m, +a, +b, +c, +X, +Y, f, r, px, py, ko, eq}:
-      one_ab(N, k, w, rows, ok, t, Mg.Knd(t), T, T2, m, a, b, c, X, Y, r, eq, X2 => q => one(N, k, w, rows, ok, a, X, X2, px, q), X2 => q => one(N, k, w, rows, ok, b, Y, X2, py, q), (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
+      one_ab(N, k, w, rows, M, ok, t, Mg.Knd(t), T, T2, m, a, b, c, X, Y, r, eq, X2 => q => one(N, k, w, rows, M, ok, a, X, X2, px, q), X2 => q => one(N, k, w, rows, M, ok, b, Y, X2, py, q), (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
     case Mg.Is.bc{+m, +a, +b, +c, +X, +Y, f, r, px, py, ko, eq}:
-      one_bc(N, k, w, rows, ok, t, Mg.Knd(t), T, T2, m, a, b, c, X, Y, r, eq, X2 => q => one(N, k, w, rows, ok, b, X, X2, px, q), X2 => q => one(N, k, w, rows, ok, c, Y, X2, py, q), (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
+      one_bc(N, k, w, rows, M, ok, t, Mg.Knd(t), T, T2, m, a, b, c, X, Y, r, eq, X2 => q => one(N, k, w, rows, M, ok, b, X, X2, px, q), X2 => q => one(N, k, w, rows, M, ok, c, Y, X2, py, q), (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
     case Mg.Is.abc{+m, +a, +b, +c, +X, +Y, +Z, f, r, px, py, pz, eq}:
-      one_abc(N, k, w, rows, ok, t, Mg.Knd(t), T, T2, m, a, b, c, X, Y, Z, r, eq, X2 => q => one(N, k, w, rows, ok, a, X, X2, px, q), X2 => q => one(N, k, w, rows, ok, b, Y, X2, py, q), X2 => q => one(N, k, w, rows, ok, c, Z, X2, pz, q), (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
+      one_abc(N, k, w, rows, M, ok, t, Mg.Knd(t), T, T2, m, a, b, c, X, Y, Z, r, eq, X2 => q => one(N, k, w, rows, M, ok, a, X, X2, px, q), X2 => q => one(N, k, w, rows, M, ok, b, Y, X2, py, q), X2 => q => one(N, k, w, rows, M, ok, c, Z, X2, pz, q), (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
     case Mg.Is.labs{+ks, f, lo, p, eq}:
-      one_labs(N, k, w, rows, ok, t, T, T2, ks, p, eq, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
+      one_labs(N, k, w, rows, M, ok, t, T, T2, ks, p, eq, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))

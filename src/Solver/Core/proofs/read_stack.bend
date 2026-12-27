@@ -76,7 +76,7 @@ type Tm<-N: Mg.Names, -w: Mg.Rows, -x: U32, -T: Bk.Term> is Data:
   Tm{p: Mg.Is<N, w, x, T>, o: {Mg.Ref.is_new(x) == False{} : Bool}}
 
 type Ls<-N: Mg.Names, -w: Mg.Rows, -x: U32, -ks: List<&2, Mg.Name>> is Data:
-  Ls{p: Mg.Labs<N, w, S.Ref.at(x), ks>, c: {S.Ref.is_closed(x) == True{} : Bool}, o: {Mg.Ref.is_new(x) == False{} : Bool}}
+  Ls{p: Mg.Labs<N, w, Mg.Idx(x), ks>, c: {S.Ref.is_closed(x) == True{} : Bool}, o: {Mg.Ref.is_new(x) == False{} : Bool}}
 
 def Fl(o: Bool) -> U32:
   match o:
@@ -122,7 +122,7 @@ def tm_rows(-N: Mg.Names, -w: Mg.Rows, -w2: Mg.Rows, x: Mg.Ext<w, w2>, -t: U32, 
 def ls_rows(-N: Mg.Names, -w: Mg.Rows, -w2: Mg.Rows, x: Mg.Ext<w, w2>, -t: U32, -ks: List<&2, Mg.Name>, p: Ls<N, w, t, ks>) -> Ls<N, w2, t, ks>:
   match p:
     case Ls{p, c, o}:
-      Ls{Mg.Labs.up(N, w, w2, x, S.Ref.at(t), ks, p), c, o}
+      Ls{Mg.Labs.up(N, w, w2, x, Mg.Idx(t), ks, p), c, o}
 
 def tm_named(-N: Mg.Names, no: St.NamesOk<N>, -k: Mg.Name, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Tm<N, w, t, T>) -> Tm<Rk.Named(N, k), w, t, T>:
   match p:
@@ -132,7 +132,7 @@ def tm_named(-N: Mg.Names, no: St.NamesOk<N>, -k: Mg.Name, -w: Mg.Rows, +t: U32,
 def ls_named(-N: Mg.Names, no: St.NamesOk<N>, -k: Mg.Name, -w: Mg.Rows, -t: U32, -ks: List<&2, Mg.Name>, p: Ls<N, w, t, ks>) -> Ls<Rk.Named(N, k), w, t, ks>:
   match p:
     case Ls{p, c, o}:
-      Ls{Rk.labs_named(N, no, k, w, S.Ref.at(t), ks, p), c, o}
+      Ls{Rk.labs_named(N, no, k, w, Mg.Idx(t), ks, p), c, o}
 
 def at_sub(-l: Se.Lts, -l2: Se.Lts, s: Se.Sub<l, l2>, -i: U32, -k: Mg.Name, a: Rn.At<l, i, k>) -> Rn.At<l2, i, k>:
   match a:

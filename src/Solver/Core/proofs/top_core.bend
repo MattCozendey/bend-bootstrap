@@ -28,6 +28,8 @@ import ./top_nums.bend as T
 import ./top_places.bend as Tp
 import ../../../Theory/proofs/free.bend as Fr
 import ./store_keep.bend as Sk
+import ./store_grow.bend as Gr
+import ./store_rows.bend as Rw
 
 import ./impl.bend as I
 import ../laws.bend as La
@@ -77,21 +79,21 @@ def limit_is(+room: U32, +mark: U32, +n: Nat, +p: Nat, em: {mark == U.U(n) : U32
   %Equal.sym(U32, room, U.U(p), er) : {Nat.is_le(Nat.add(n, U32.to_nat(C.Core.limit(_, U.U(n)))), p) == True{} : Bool}
   T.limit_fits(n, p, 8388608, h, hp)
 
-# the steps of a check and the terms of the book fit in the store
-def limit_of(-x: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<x, w, m>, hc: Su.Checks(x), hn: {Nat.is_le(1n+List.length(&2, Mg.Ent, St.Ctx.w0(x)), P.Pow(St.Ctx.d(x))) == True{} : Bool}, +room: U32, er: {room == U.U(P.Pow(St.Ctx.d(x))) : U32}) ->
-  {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(x)), U32.to_nat(C.Core.limit(room, St.World.mark(St.M.w(m))))), P.Pow(St.Ctx.d(x))) == True{} : Bool}:
+# the steps of a check and the rows that stay fit in the store
+def limit_of(-x: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<x, w, m>, hc: Su.Checks(x), hn: {Nat.is_le(1n+St.Nb(St.Ctx.w0(x)), P.Pow(St.Ctx.d(x))) == True{} : Bool}, +room: U32, er: {room == U.U(P.Pow(St.Ctx.d(x))) : U32}) ->
+  {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(C.Core.limit(room, St.World.mark(St.M.w(m))))), P.Pow(St.Ctx.d(x))) == True{} : Bool}:
   match ok:
-    case St.Ok{_, _, +d, St.Room{+le, +ed}, _, _, _, _, _, _, _, _, _, St.Based.check{e, _, em, St.Rows.Held{+v, +ev, _}, _, _, _, _, _, _}, _}:
-      %ed : {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(x)), U32.to_nat(C.Core.limit(room, St.World.mark(St.M.w(m))))), P.Pow(_)) == True{} : Bool}
-      %ev : {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, _), U32.to_nat(C.Core.limit(room, St.World.mark(St.M.w(m))))), P.Pow(d)) == True{} : Bool}
-      limit_is(room, St.World.mark(St.M.w(m)), 1n+List.length(&2, Mg.Ent, v), P.Pow(d),
-        (%Equal.sym(Mg.Rows, v, St.Ctx.w0(x), ev) : {St.World.mark(St.M.w(m)) == U.U(1n+List.length(&2, Mg.Ent, _)) : U32}; em),
-        (%Equal.sym(Nat, d, St.Ctx.d(x), ed) : {room == U.U(P.Pow(_)) : U32}; er),
-        (%Equal.sym(Nat, d, St.Ctx.d(x), ed) : {Nat.is_le(1n+List.length(&2, Mg.Ent, v), P.Pow(_)) == True{} : Bool};
-         %Equal.sym(Mg.Rows, v, St.Ctx.w0(x), ev) : {Nat.is_le(1n+List.length(&2, Mg.Ent, _), P.Pow(St.Ctx.d(x))) == True{} : Bool}; hn),
-        T.pow_fits(d, le))
-    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _}, _}:
-      I.tt_ff({Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(x)), U32.to_nat(C.Core.limit(room, St.World.mark(St.M.w(m))))), P.Pow(St.Ctx.d(x))) == True{} : Bool}, St.Ctx.checks(x), hc, e)
+    case St.Ok{_, _, +d, St.Room{+le, +ed}, _, St.Rows.Held{+u, +eu, _}, _, ro, _, _, _, _, _, St.Based.check{e, _, _, _, _, _, _, _, _, _, _}, _}:
+      +M0 = St.Mark(m)
+      +roT : {Nat.is_le(Nat.add(Nat.add(St.Nc(u), M0), U32.to_nat(St.M.left(m))), P.Pow(d)) == True{} : Bool} =
+        (%hc : {Nat.is_le(Nat.add(St.Next(_, M0, u), U32.to_nat(St.M.left(m))), P.Pow(d)) == True{} : Bool};
+         %Equal.sym(Mg.Rows, u, w, eu) : {Nat.is_le(Nat.add(St.Next(St.Ctx.checks(x), M0, _), U32.to_nat(St.M.left(m))), P.Pow(d)) == True{} : Bool}; ro)
+      +hM = K.le.trans(M0, Nat.add(St.Nc(u), M0), P.Pow(d), Rw.le_add(St.Nc(u), M0), K.le.trans(Nat.add(St.Nc(u), M0), Nat.add(Nat.add(St.Nc(u), M0), U32.to_nat(St.M.left(m))), P.Pow(d), K.le.add(Nat.add(St.Nc(u), M0), U32.to_nat(St.M.left(m))), roT))
+      %ed : {Nat.is_le(Nat.add(M0, U32.to_nat(C.Core.limit(room, St.World.mark(St.M.w(m))))), P.Pow(_)) == True{} : Bool}
+      limit_is(room, St.World.mark(St.M.w(m)), M0, P.Pow(d), Equal.sym(U32, U.U(M0), St.World.mark(St.M.w(m)), Gr.back(St.World.mark(St.M.w(m)))),
+        (%Equal.sym(Nat, d, St.Ctx.d(x), ed) : {room == U.U(P.Pow(_)) : U32}; er), hM, T.pow_fits(d, le))
+    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _, _, _, _}, _}:
+      I.tt_ff({Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(C.Core.limit(room, St.World.mark(St.M.w(m))))), P.Pow(St.Ctx.d(x))) == True{} : Bool}, St.Ctx.checks(x), hc, e)
 
 # the byte of a def is 63 when no step is left, else its mark
 def byte_if(z: Bool, -m: St.M, -b: U32, -Q: Data, ez: {U32.is_zero(St.M.left(m)) == z : Bool}, q: I.Marks<m, b, Q>) -> St.If<I.Is1(Bool.pick(U32, Bool.or(z, False{}), 63, b)), Q>:

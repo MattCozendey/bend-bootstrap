@@ -411,7 +411,7 @@ def labs_cut(-N: Mg.Names, +n: Split<N>, +ks: Ks(), -w: Mg.Rows, -t: U32, -ls: L
     case Mg.Labs.none{ex, eq}:
       Mg.Labs.none{ex, eq}
     case Mg.Labs.more{m, +a, +b, c, +js, in, km, +na, ne, p, eq}:
-      Mg.Labs.more{m, a, b, c, js, in, km, has_cut(N, n, ks, a, na), ne, labs_cut(N, n, ks, w, S.Ref.at(b), js, p),
+      Mg.Labs.more{m, a, b, c, js, in, km, has_cut(N, n, ks, a, na), ne, labs_cut(N, n, ks, w, Mg.Idx(b), js, p),
         (%Equal.sym(Mg.Name, Mg.Names.get(Cuts(N, ks), a), Mg.Names.get(N, a), get_cut(N, n, ks, a, na)) : {ls == Con{_, js} : List<&2, Mg.Name>}; eq)}
 
 def leaf_open(k: Nat, -N: Mg.Names, s: Split<N>, +ks: Ks(), +t: U32, ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}, h: W(Mg.Leaf(N, k, S.Ref.at(t)), ks)) -> {Mg.Leaf.cut(Cuts(N, ks), k, t) == False{} : Bool}:
@@ -459,7 +459,7 @@ def is_cut_go(-N: Mg.Names, +no: St.NamesOk<N>, +n: Split<N>, +ks: Ks(), -w: Mg.
       Mg.Is.abc{m, a, b, c, X, Y, Z, f, r, is_cut_go(N, no, n, ks, w, a, X, px, Live{a, {==}}, Mk.and_l(Lw.Term.within(X, ks), Lw.Term.within(Y, ks), Mk.and_l(Bool.and(Lw.Term.within(X, ks), Lw.Term.within(Y, ks)), Lw.Term.within(Z, ks), h3))), is_cut_go(N, no, n, ks, w, b, Y, py, Live{b, {==}}, Mk.and_r(Lw.Term.within(X, ks), Lw.Term.within(Y, ks), Mk.and_l(Bool.and(Lw.Term.within(X, ks), Lw.Term.within(Y, ks)), Lw.Term.within(Z, ks), h3))), is_cut_go(N, no, n, ks, w, c, Z, pz, Live{c, {==}}, Mk.and_r(Bool.and(Lw.Term.within(X, ks), Lw.Term.within(Y, ks)), Lw.Term.within(Z, ks), h3)),
         eq}
     case Mg.Is.labs{+ls, f, ok, p, eq} _:
-      Mg.Is.labs{ls, f, ok, labs_cut(N, n, ks, w, S.Ref.at(t), ls, p), eq}
+      Mg.Is.labs{ls, f, ok, labs_cut(N, n, ks, w, Mg.Idx(t), ls, p), eq}
 
 def is_cut(-N: Mg.Names, +no: St.NamesOk<N>, +ks: Ks(), -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, h: W(T, ks)) -> Mg.Is<Cuts(N, ks), w, t, T>:
   is_cut_go(N, no, split(N, no), ks, w, t, T, p, Live{t, {==}}, h)

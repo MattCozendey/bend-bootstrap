@@ -20,6 +20,7 @@ import ./array.bend as Ar
 import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
+import ./rows_base.bend as Rs
 import ./store.bend as Sl
 import ./subst.bend as Su
 import ./check.bend as Cl
@@ -170,6 +171,39 @@ def defs0(n: Nat, -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +t: Ar.Tree<
     case 1n++p:
       Ar.Both{St.DefOk.none{P.at_all(S.Def, x => {x == S.Def{0, 0, 0, 0} : S.Def}, t, U.U(p), a)}, defs0(p, N, ds, w, t, a)}
 
+def min_same(+n: Nat) -> {Nat.min(n, n) == n : Nat}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      Equal.cong(Nat, Nat, z => 1n+z, Nat.min(p, p), p, min_same(p))
+
+# the tables of facts have their own size, whatever the store
+def fixed_n(+r: Nat, +n: Nat) -> {C.Places.fixed(r, n) == n : Nat}:
+  match r n:
+    case 0n _:
+      min_same(n)
+    case 1n+a 0n:
+      {==}
+    case 1n+a 1n+b:
+      Equal.cong(Nat, Nat, z => 1n+z, Nat.min(Nat.max(a, b), b), b, fixed_n(a, b))
+
+def weaks0(-m: St.M, +rows: Nat) -> St.Weaks<Rr.N0(), Nil{}, Nil{}, 1, m, Ar.Fill(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0})>:
+  +z = {S.Weak{0, 0, 0} : S.Weak}
+  +xs = Ar.Fill(S.Weak, 20n, z)
+  St.Weaks{xs, xs, Equal.cong(Nat, Ar.Tree<S.Weak>, d => Ar.Fill(S.Weak, d, z), C.Places.fixed(rows, 21n), 21n, fixed_n(rows, 21n)),
+    P.full_size(S.Weak, 20n, xs, fill_full(S.Weak, 20n, z)), P.full_size(S.Weak, 20n, xs, fill_full(S.Weak, 20n, z)),
+    Fz.weaks_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, xs, Ar.new_all(S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, 20n, z, {==})),
+    Fz.factws_zero(Rr.N0(), Nil{}, Nil{}, xs, Ar.new_all(S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, 20n, z, {==}))}
+
+def sames0(-m: St.M, +rows: Nat, -x: St.World, ex: {St.World.same(x) == Ar.Fill(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}) : Ar.Tree<S.Same>}, fo: St.Facts<Nil{}, x>) -> St.Sames<Rr.N0(), Nil{}, Nil{}, 1, m, x>:
+  +z = {S.Same{0, 0, 0, 0} : S.Same}
+  +xs = Ar.Fill(S.Same, 19n, z)
+  St.Sames{xs, xs, Equal.trans(Ar.Tree<S.Same>, St.World.same(x), Ar.Fill(S.Same, C.Places.fixed(rows, 20n), z), Ar.Node{xs, xs}, ex, Equal.cong(Nat, Ar.Tree<S.Same>, d => Ar.Fill(S.Same, d, z), C.Places.fixed(rows, 20n), 20n, fixed_n(rows, 20n))),
+    P.full_size(S.Same, 19n, xs, fill_full(S.Same, 19n, z)), P.full_size(S.Same, 19n, xs, fill_full(S.Same, 19n, z)),
+    Fz.sames_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, xs, Ar.new_all(S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, 19n, z, {==})),
+    Fz.factss_zero(Rr.N0(), Nil{}, Nil{}, xs, Ar.new_all(S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, 19n, z, {==})), fo}
+
 def ok0(
   +rows: Nat, +book: Nat, +names: Nat, +left: U32, +hr: {Nat.is_le(rows, 24n) == True{} : Bool}, hb: {Nat.is_le(book, 24n) == True{} : Bool}, hs: {Nat.is_eq(book, 12n) == False{} : Bool},
   hn: {Nat.is_le(names, 24n) == True{} : Bool}, h4: {Nat.is_le(26n, P.Pow(names)) == True{} : Bool}, hl: {Nat.is_le(Nat.add(1n, U32.to_nat(left)), P.Pow(rows)) == True{} : Bool}
@@ -182,13 +216,13 @@ def ok0(
   +zw = Ar.new_all(S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0}, {==})
   +zs = Ar.new_all(S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}, {==})
   St.Ok{names0(), Mg.Ext.same{{==}}, rows, St.Room{hr, {==}}, fr, St.Rows.Held{Nil{}, {==}, Unit{}}, {==}, hl,
-    Fz.heads_zero(False{}, Nil{}, 1, {==}, Ar.Fill(S.Head, book, S.Head{0, 0}), zh), Fz.weaks_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, Ar.Fill(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0}), zw), {==},
+    Fz.heads_zero(False{}, Nil{}, 1, {==}, Ar.Fill(S.Head, book, S.Head{0, 0}), zh), weaks0(m, rows), {==},
     (%Equal.sym(Bool, U32.is_eq(U32.sub(U32.shln(1, book), 1), S.Mask.small()), False{}, ms) : {Bool.or(Bool.not(_), St.Lt(1, 4294967290)) == True{} : Bool}; {==}),
     (%Equal.sym(Bool, U32.is_eq(U32.sub(U32.shln(1, book), 1), S.Mask.small()), False{}, ms) : {Bool.or(Bool.not(_), False{}) == True{} : Bool}; {==}),
-    St.Based.read{{==}, fr, {==}, zw, zs, zb, {==}},
+    St.Based.read{{==}, fr, {==}, zw, zs, zb, {==}, {==}, {==}, {==}},
     St.WorldOk{Fz.heads_zero(False{}, Nil{}, 1, {==}, Ar.Fill(S.Head, C.Places.near(rows, 20n), S.Head{0, 0}), zb), names, fill_full(S.Def, names, S.Def{0, 0, 0, 0}), hn, h4,
       defs0(P.Pow(names), Rr.N0(), Nil{}, Nil{}, Ar.Fill(S.Def, names, S.Def{0, 0, 0, 0}), Ar.new_all(S.Def, h => {h == S.Def{0, 0, 0, 0} : S.Def}, names, S.Def{0, 0, 0, 0}, {==})),
-      Fz.sames_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, Ar.Fill(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}), zs), {==}}}
+      sames0(m, rows, St.M.w(m), {==}, St.Facts.off{{==}}), {==}}}
 # The first terms
 # ---------------
 
@@ -229,25 +263,27 @@ type Run<-d: Nat, -dn: Nat, -r: S.St & U32, -W: Mg.Rows> is Data:
     pl: Rr.Plain(m), fd: P.Full(S.Def, dn, St.World.defs(St.M.w(m)))}
 
 def More(+W: Mg.Rows, m: U32, a: U32, b: U32) -> Mg.Rows:
-  Con{Mg.Ent{U.U(1n+List.length(&2, Mg.Ent, W)), m, a, b, 0}, W}
+  Con{Mg.Ent{U.U(1n+St.Nb(W)), m, a, b, 0}, W}
 
-def go_more(-w: Mg.Rows, -W: Mg.Rows, -w2: Mg.Rows, -m2: St.M, -t: U32, +m: U32, -k: U32, -l: U32, +a: U32, +b: U32, +h: {Lacks(W, m, a, b) == True{} : Bool}, +e: {w == W : Mg.Rows}, g: Rw.Gave<w2, m2, t, m, k, l, a, b, 0>, gr: Rw.Grew<w, w2, m, a, b, 0>) ->
+def go_more(-M: Nat, -w: Mg.Rows, -W: Mg.Rows, -w2: Mg.Rows, -m2: St.M, -t: U32, +m: U32, -k: U32, -l: U32, +a: U32, +b: U32, +h: {Lacks(W, m, a, b) == True{} : Bool}, +e: {w == W : Mg.Rows}, g: Rw.Gave<w2, m2, t, m, k, l, a, b, 0>, gr: Rw.Grew<False{}, M, w, w2, m, a, b, 0>) ->
   St.May<m2, {w2 == More(W, m, a, b) : Mg.Rows}>:
   match g gr:
     case Rw.Gave.dead{et, el} _:
       St.May.dead{el}
     case Rw.Gave.yes{nz, in, km, lm, nw} Rw.Grew.same{e2}:
-      lacks_no(St.May<m2, {w2 == More(W, m, a, b) : Mg.Rows}>, W, S.Ref.at(t), m, a, b, (%e : Mg.In<_, Mg.Ent{S.Ref.at(t), m, a, b, 0}>; (%e2 : Mg.In<_, Mg.Ent{S.Ref.at(t), m, a, b, 0}>; in)), h)
-    case Rw.Gave.yes{nz, in, km, lm, nw} Rw.Grew.more{e2}:
-      St.May.yes{(%e : {w2 == More(_, m, a, b) : Mg.Rows}; e2)}
+      lacks_no(St.May<m2, {w2 == More(W, m, a, b) : Mg.Rows}>, W, Mg.Idx(t), m, a, b, (%e : Mg.In<_, Mg.Ent{Mg.Idx(t), m, a, b, 0}>; (%e2 : Mg.In<_, Mg.Ent{Mg.Idx(t), m, a, b, 0}>; in)), h)
+    case Rw.Gave.yes{nz, in, km, lm, nw} Rw.Grew.more{+i, e2, ep, nk}:
+      +ni : {Mg.Ref.is_new(i) == False{} : Bool} = Rs.not_true(Mg.Ref.is_new(i), nk)
+      +ei : {i == U.U(1n+St.Nb(w)) : U32} = (%ni : {i == St.Place(M, _, w) : U32}; ep)
+      St.May.yes{(%e : {w2 == More(_, m, a, b) : Mg.Rows}; %ei : {w2 == Con{Mg.Ent{_, m, a, b, 0}, w} : Mg.Rows}; e2)}
 
-def go_next(-w: Mg.Rows, -m1: St.M, -W: Mg.Rows, -w2: Mg.Rows, -m2: St.M, -t: U32, +m: U32, -k: U32, -l: U32, +a: U32, +b: U32, +h: {Lacks(W, m, a, b) == True{} : Bool}, la: St.Later<w, m1, w2, m2>, go: St.May<m1, {w == W : Mg.Rows}>, g: Rw.Gave<w2, m2, t, m, k, l, a, b, 0>, gr: Rw.Grew<w, w2, m, a, b, 0>) ->
+def go_next(-w: Mg.Rows, -m1: St.M, -W: Mg.Rows, -w2: Mg.Rows, -m2: St.M, -t: U32, +m: U32, -k: U32, -l: U32, +a: U32, +b: U32, +h: {Lacks(W, m, a, b) == True{} : Bool}, la: St.Later<w, m1, w2, m2>, go: St.May<m1, {w == W : Mg.Rows}>, g: Rw.Gave<w2, m2, t, m, k, l, a, b, 0>, gr: Rw.Grew<False{}, St.Mark(m1), w, w2, m, a, b, 0>) ->
   St.May<m2, {w2 == More(W, m, a, b) : Mg.Rows}>:
   match go:
     case St.May.dead{e}:
       Si.may(w, m1, w2, m2, {w2 == More(W, m, a, b) : Mg.Rows}, la, St.May.dead{e})
     case St.May.yes{e}:
-      go_more(w, W, w2, m2, t, m, k, l, a, b, h, e, g, gr)
+      go_more(St.Mark(m1), w, W, w2, m2, t, m, k, l, a, b, h, e, g, gr)
 
 def later_plain(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, la: St.Later<w, m, w2, m2>, pl: Rr.Plain(m)) -> Rr.Plain(m2):
   match la:

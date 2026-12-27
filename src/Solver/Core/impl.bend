@@ -104,11 +104,11 @@ def Core.new(+rows: Nat, +book: Nat, +names: Nat, letters: Nat) -> Core:
 def Arena.size(+left: U32) -> U32:
   U32.min(U32.shrn(left, 1n), 2097152)
 
-# n: the first row after the book. mark: the first one after the arena
+# n: the first row after the book. mark: the first one after the arena. No fact is kept until a check begins
 def World.freeze(w: S.World, book: Array<S.Head>, n: U32, mark: U32) -> S.World & Array<S.Head>:
   match w:
-    case S.World{near, bm, defs, same, seen, log, logged, turn, _, _, _, open}:
-      (S.World{book, bm, defs, same, seen, log, logged, turn, mark, n, 1, open}, near)
+    case S.World{near, bm, defs, same, seen, log, logged, turn, _, _, _, _}:
+      (S.World{book, bm, defs, same, seen, log, logged, turn, mark, n, 1, True{}}, near)
 
 def St.frozen(r: S.World & Array<S.Head>, rows: Array<S.Row>, weak: Array<S.Weak>, n: U32) -> S.St:
   (w, heads) = r
