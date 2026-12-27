@@ -5,6 +5,7 @@
 # (the Lean build, and WORK/kept of src/milestones.ts) is where the first run of
 # the next pull request starts. A merge also runs the slow WASM tests in Lean, which a pull request
 # leaves to the compiled model (LEAN_ALL, src/milestones.ts).
+# The job verdict runs the kernel on every proof, and makes both binaries again.
 
 name: milestones
 
@@ -64,21 +65,23 @@ jobs:
       - name: Type check
         run: bun install --frozen-lockfile && bun run typecheck
 
-      # each line of the base's src/statements.txt must stay as it is: a statement may be added,
-      # not changed or deleted
+      # each line of the base's src/statements.txt and src/laws.txt must stay as it is: a statement may be
+      # added, not changed or deleted. The step Milestones checks the fingerprints of src/laws.txt
       - name: Statements
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           lake lean src/Joining/scripts/Statements.lean
-          if git cat-file -e "$BASE:src/statements.txt" 2>/dev/null; then
-            git show "$BASE:src/statements.txt" | grep -vxFf src/statements.txt > "$RUNNER_TEMP/gone" || true
-            if [ -s "$RUNNER_TEMP/gone" ]; then
-              echo "changed or deleted since $BASE:"
-              cat "$RUNNER_TEMP/gone"
-              exit 1
+          for file in src/statements.txt src/laws.txt; do
+            if git cat-file -e "$BASE:$file" 2>/dev/null; then
+              git show "$BASE:$file" | grep -vxFf "$file" > "$RUNNER_TEMP/gone" || true
+              if [ -s "$RUNNER_TEMP/gone" ]; then
+                echo "changed or deleted in $file since $BASE:"
+                cat "$RUNNER_TEMP/gone"
+                exit 1
+              fi
             fi
-          fi
+          done
 
       # also when the step Statements failed: a changed statement asks for the owner's look, and
       # the milestones still show their own result
@@ -102,3 +105,57 @@ jobs:
         with:
           path: .lake
           key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
+
+  # the kernel's verdict on main.bend's book, with no cache of it; and the two binaries, which must be the committed ones.
+  # src/main.wasm is made from the base's, not from the new one: a binary that only writes itself again says nothing of
+  # where it comes from. src/front.wasm is made from `bend -o`'s book by src/main.wasm, so its old bytes have no part
+  verdict:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install elan
+        run: |
+          curl -sSfL --retry 5 -o "$RUNNER_TEMP/elan-init.sh" https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # the job milestones keeps it
+      - name: Restore the Lean build
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake
+          key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-
+
+      - name: The verdict, and src/main.wasm
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          FRESH: "1"
+        run: |
+          bun install --frozen-lockfile
+          cp src/main.wasm "$RUNNER_TEMP/main.wasm"
+          git show "$BASE:src/main.wasm" > src/main.wasm
+          bun src/selfhost.ts "$RUNNER_TEMP/verdict"
+          cmp src/main.wasm "$RUNNER_TEMP/main.wasm"
+
+      - name: src/front.wasm
+        run: |
+          cp src/front.wasm "$RUNNER_TEMP/front.wasm"
+          bun src/frontSelfhost.ts "$RUNNER_TEMP/front"
+          cmp src/front.wasm "$RUNNER_TEMP/front.wasm"
+
+      - name: The books of src/front.wasm against those of bend -o
+        run: bun src/Front/tests/run.ts

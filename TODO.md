@@ -50,7 +50,7 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
-| 0 | **Floats:** a program with `F32` gives right numbers (the notes "A checker that reasons about floats" and "Floats and SIMD" below). Until then such a program still compiles (the owner, 2026-12-26) | `raytrace` and `nbody` give the right checksums, and the benchmarks have them | no |
+| 0 | **Floats:** a program with `F32` gives right numbers (the notes "A checker that reasons about floats" and "Floats and SIMD" below). With our own parser they are right since 2026-12-27, but slow: `raytrace` at its small size takes 16 minutes, since each operation runs as Bend code on the bits. Next: the machine's instruction in its place, with a proof that both give the same bits | `raytrace` and `nbody` give the right checksums, and the benchmarks have them | no |
 | 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **Mostly done;** "What is left of item 1" below waits for item 2 | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
 | 2 | **In progress. One solver that replaces the verdict,** new ("Item 2, the plan" below), without incremental checking at first: one function under the Solver Contract. A check is a question with no holes, and the synth is the same question with holes, so there is no separate checker | it reads the text of `bend -o`, answers `found` for each def of our own book in less time than the verdict from scratch (51 s on 4 cores, 2026-12-24), and `Law.Meets` and the law of 1.6 are proven and frozen, the last also for the whole book. | the two laws of 1.6 are approved (2026-12-24); still to approve: the bytes of a question and of an answer |
 | 3 | **The front end, for edits** (1.4). It is built: our solver checks its book. But each call reads the whole program | an edit of one def works on that def alone | no |
@@ -244,14 +244,13 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 **Ready to swap at any time** (the owner, 2026-12-25; now first, and all that PR #21 still takes in). The solver lives beside the kernel, and the owner can put it in the verdict's place whenever they want.
 
 - [ ] The run of the interpreter that shows where `src/main.wasm` comes from. The last one that a commit names is of 2026-12-21.
-- [ ] The owner: the step in `README.md`, and whether CI also checks that our book holds the solver's law and pins the solver's statements.
+- [ ] The owner: the step in `README.md`. CI checks that our book holds the solver's law and pins the solver's statements.
 
 **Where the core says "do not know" and the kernel says yes** (measured 2026-12-25). Our own book needs none of them.
 
 - More than 2^23 steps for a def. A simple proof that counts takes 12 steps for each unit: 524,288 is found, 1,048,576 is not.
 - `f(x) == f(y)` where `f` does not use its argument, and `x` and `y` take long. The same for a type that takes long to compute (2^12 steps are found, 2^19 are not). The kernel compares first with no def unfolded.
 - An enum matched in the reverse order of its labels: 4,000 are found, 6,000 are not.
-- A yes of our theorems unfolds an opaque def, and the kernel's checker does not.
 
 **Where to take the solver next.** None of this is in PR #21. The commits are reachable from the head of the branch `claude/heavy-builds`. None may be merged as it is.
 
@@ -568,7 +567,7 @@ How it was measured: each benchmark got a `main` of README 1.3 that does not rea
 - [ ] **Calls on the machine's stack: not now.** Measured on 2026-12-25 in a form that keeps the frames in memory for the collector, and uses the machine's stack only to come back from a call. The compiler: 3% slower in bun, 1% faster in node. `queens`: 24% and 7% slower. `fib`: 19% slower in bun, 28% faster in node. Modules 16% larger. The full version, with no frames in memory, was only written by hand (2.4 to 2.6 times on recursion in V8, 1.4 to 1.6 in JavaScriptCore). It needs a collector that finds pointers without those frames.
 - [ ] **Loops with known arguments,** then the decision on a tiered JIT. Prototype, against the tree of PR #12: an interpreter 9.6 times, an expression tree 6.9, an automaton 2.9, a table 2.8, names 1.8. A program that gains takes up to 3 times as long to compile. Ten proof files pass; the others are open. (`handover/known.md`)
 - [ ] **The longest pause** is one full collection. Each module has the collector that the backend has. The only number is from the backend in a session: one collection moves 5.5 million words, in the most expensive edit of a book of 11,690 defs. No time is known for a module. No design yet.
-- [ ] **Floats and SIMD.** A program with `F32` compiles, and gives wrong numbers with no warning. `bend -o` writes each operation of `F32` that Base leaves to the machine (`F32.add`, `F32.mul`, `U32.to_f32` and others) as an opaque def whose body is 0, and the backend does what the book says. So `raytrace` at its small size gives 0, where the right checksum is 402971, and `nbody` gives a wrong one too. The backend does not refuse such a program (the owner, 2026-12-25). Until floats work, the benchmarks leave both out (`src/Compiler/bench/real.ts`).
+- [ ] **Floats and SIMD.** `bend -o` writes each operation of `F32` that Base leaves to the machine (`F32.add`, `F32.mul`, `U32.to_f32` and others) as an opaque def whose body is 0, so a program with `F32` that goes through it gives wrong numbers with no warning. Our own parser writes defs in Bend in their place (`README.md` 5.3), and refuses an operation that has none, such as `F32.sin`. With it, `raytrace` at its small size gives the right checksum, 402971, after 16 minutes. The benchmarks leave it and `nbody` out until the machine's instructions take the place of those defs (`src/Compiler/bench/real.ts`).
 - More ideas for the speed of a module are under "Tentative": loops that build a list in order.
 
 ### Backend: native code, threads and the GPU
@@ -748,6 +747,16 @@ The 16 laws. Their exact texts are in `src/Compiler/spec.bend` (the first eight)
 | `the_server_tells_the_log` | The reply to `G` is that log. |
 | `a_module_comes_from_a_good_book` | When our front end gives a module, each def of the book is well typed and live, and no name is there twice. The module is what the compiler gives for that book without defs that the program never uses. |
 
+`trusted_front` (`src/Solver/Front.lean`) says the last one of the `src/front.wasm` that runs.
+
+Three laws say that no def that is not opaque rests on an opaque body. The domain says nothing of this: `Proven` ignores the mark. No Lean theorem states them, so `src/laws.txt` pins them.
+
+| Law | It says |
+| --- | --- |
+| `Law.Found.Seals` (`src/Solver/Program/spec.bend`) | A def that the solver's program found stays proven when opaque defs get other bodies, if the opaque defs that were proven before are proven with these too. |
+| `Law.Module.Seals` (`src/Front/Gate/spec.bend`) | When the front end gives a module, its book stays good with other bodies for the opaque defs, if these are good in the changed book. |
+| `Law.Seals` (`src/Solver/Core/laws.bend`) | The same for one def that is not opaque and has a yes of the core, with nothing asked of the new bodies. |
+
 No law speaks of time. The WASM engines and the host are trusted (README 1.6).
 
 ---
@@ -883,7 +892,7 @@ PR #12 built the backend and deleted the compiler that was in `src/Compiler/` be
 - **The backend** (`src/Compiler/`): a reader of the book; an optimizer that runs the code of one def at a time on symbols, puts defs in place of calls under a fuel, and jumps back to a state that it has seen; a code generator; a runtime with a copying collector; a linker.
 - **The session server** (`src/server.bend`, `src/Session/Server/`, `src/Incremental/Engine/`): it keeps a book, compiles it, sends the module in parts, and after an edit sends what changed. It tells the log of a def (`G`) and what the last compile made (`W`). `src/Session/host.ts` is one host for it, of several possible; it also saves and restores a session.
 - **The binary** `src/main.wasm` is the backend compiled by itself. It was made in two steps: the `src/main.wasm` before it compiled the backend, and the result compiled the backend again. Node and Bun each ran both steps, and their results have the same bytes (`src/selfhost.ts`).
-- **The Lean side** (`src/Joining/`): theorems that say what the laws mean for `src/main.wasm` and for the server (`trusted_binary`, `next_binary`, `trusted_server`).
+- **The Lean side** (`src/Joining/`): theorems that say what the laws mean for `src/main.wasm` and for the server (`trusted_binary`, `next_binary`, `trusted_server`). And in `src/Solver/Front.lean`, what the law of the front end means for `src/front.wasm` (`trusted_front`).
 
 Where PR #12 differs from the decisions below:
 

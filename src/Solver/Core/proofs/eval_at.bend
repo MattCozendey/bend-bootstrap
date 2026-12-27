@@ -131,7 +131,7 @@ type Bodied<-c: St.Ctx, -w: Mg.Rows, -H: Bk.Term, -body: U32, -fw: U32> is Data:
   Bodied.some{
     k: Mg.Name, n: Mg.Name, T: Bk.Term, V: Bk.Term, o: Bool, eH: {H == Bk.Term.Ref{k} : Bk.Term},
     g: {Ev.Book.get(St.Ctx.ds(c), k) == Some{Bk.Def{n, T, V, o}} : Maybe<Bk.Def>},
-    pb: St.Is(c, w, body, V), tb: Sl.Tight(V), ru: St.RuleOk<St.Ctx.ds(c), k, V, fw>}
+    pb: St.Is(c, w, body, V), tb: Sl.Tight(V), ru: St.RuleOk<St.Ctx.N(c), St.Ctx.ds(c), k, V, fw>}
 
 # the walk of the tree of a head at its start: the body of a def on the arguments
 def Start(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -H: Bk.Term, -XS: List<&2, Sp.Call>, -t: U32, -T: Bk.Term) -> Data:
@@ -206,31 +206,34 @@ def part_none(o: Bool) -> {Es.Part(True{}, o, S.Def{0, 0, 0, 0}) == 0 : U32}:
     case False{}:
       {==}
 
-def def_bodied(-c: St.Ctx, -w: Mg.Rows, -k: U32, +n: Mg.Name, +en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +o: Bool, -x: S.Def, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool}, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, x>) -> Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, x), Es.Rule(x)>:
+def def_bodied(-c: St.Ctx, -w: Mg.Rows, -k: U32, +n: Mg.Name, +en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +o: Bool, -x: S.Def, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool}, so: {Bool.and(St.Shut(St.Ctx.N(c)), o) == False{} : Bool}, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, x>) -> Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, x), Es.Rule(x)>:
   match d:
     case St.DefOk.none{ex}:
       %Equal.sym(S.Def, x, S.Def{0, 0, 0, 0}, ex) : Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, _), Es.Rule(_)>
       Bodied.none{part_none(o)}
-    case St.DefOk.out{kc}:
+    case St.DefOk.out{kc, _, _}:
       St.cut_open(Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, x), Es.Rule(x)>, Mg.Names.cut(St.Ctx.N(c), k), kc, cu)
+    case St.DefOk.shut{sh, +i, +t, +b, +f, ex, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
+      %Equal.sym(S.Def, x, S.Def{i, t, b, f}, ex) : Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, _), Es.Rule(_)>
+      Bodied.none{Es.part_shut(St.Ctx.N(c), o, i, t, b, f, sh, so, op)}
     case St.DefOk.some{+i, +t, +b, +f, ex, j, +T, +V, +o2, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       %Equal.sym(S.Def, x, S.Def{i, t, b, f}, ex) : Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, _), Es.Rule(_)>
       bodied(c, w, Bk.Term.Ref{n}, b, Es.Part(True{}, o, S.Def{i, t, b, f}), U32.shr(f), part_body(o, i, t, b, f),
         Bodied.some{n, n, T, V, o2, {==}, (%Equal.sym(Mg.Name, n, Mg.Names.get(St.Ctx.N(c), k), en) : {Ev.Book.get(St.Ctx.ds(c), _) == Some{Bk.Def{_, T, V, o2}} : Maybe<Bk.Def>}; gb), pb, closed_tight(V, cv),
-          (%Equal.sym(Mg.Name, n, Mg.Names.get(St.Ctx.N(c), k), en) : St.RuleOk<St.Ctx.ds(c), _, V, U32.shr(f)>; ru)})
+          (%Equal.sym(Mg.Name, n, Mg.Names.get(St.Ctx.N(c), k), en) : St.RuleOk<St.Ctx.N(c), St.Ctx.ds(c), _, V, U32.shr(f)>; ru)})
 
 def unfold_got(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, -k: U32, +n: Mg.Name, +en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +XS: List<&2, Sp.Call>,
   he: J.Here<c, w, m, T0, t0, h, xs, Bk.Term.Ref{n}, XS>, -r: E.Got, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool}, v: Es.Viewed<c, w, m, k, True{}, r>
 ) -> J.Stepped<c, w, m, T0, E.Unfold.of(r, t0, h, xs)>:
   match v:
-    case Es.Viewed{+x, d, +m2, +o, e, +ok, +la}:
+    case Es.Viewed{+x, d, +m2, +o, e, so, +ok, +la}:
       +body = Es.Part(True{}, o, x)
       +fw = Es.Rule(x)
       %Equal.sym(E.Got, r, E.Got{St.st(m2), body, fw}, e) : J.Stepped<c, w, m, T0, E.Unfold.of(_, t0, h, xs)>
       J.stepped_later(c, w, m, w, m2, T0, E.Unfold.of(E.Got{St.st(m2), body, fw}, t0, h, xs), la,
         unfold_if(c, w, Bool.not(U32.is_zero(body)), Bool.not(U32.is_zero(fw)), body, fw, {==}, {==}, m2, ok, hc, T0, t0, h, xs, Bk.Term.Ref{n}, XS,
-          J.here_later(c, w, m, w, m2, T0, t0, h, xs, Bk.Term.Ref{n}, XS, la, he), def_bodied(c, w, k, n, en, o, x, cu, d)))
+          J.here_later(c, w, m, w, m2, T0, t0, h, xs, Bk.Term.Ref{n}, XS, la, he), def_bodied(c, w, k, n, en, o, x, cu, so, d)))
 
 def unfold(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +k: U32, +n: Mg.Name, en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +XS: List<&2, Sp.Call>, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool},

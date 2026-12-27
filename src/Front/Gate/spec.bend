@@ -99,3 +99,29 @@ law a_module_comes_from_a_good_book:
     {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool} &
     {Bk.Book.read(p) == Some{Defs.without(ds, js)} : Maybe<List<&2, Bk.Def>>} &
     {m == C.Compiler.compile(p) : List<&2, Word(8n)>}
+
+# Other bodies for opaque defs
+# ----------------------------
+
+def Opaque.Good(o: Bool, es: List<&2, Bk.Def>, i: Nat, d: Bk.Def) -> Type:
+  match o:
+    case True{}:
+      D.Def.Good(es, i, d)
+    case False{}:
+      Unit
+
+# each opaque def of rest, from the index i on, is typed and live in the book es
+def Opaques.Good(+es: List<&2, Bk.Def>, +i: Nat, rest: List<&2, Bk.Def>) -> Type:
+  match rest:
+    case Nil{}:
+      Unit
+    case Con{Bk.Def{k, T, v, +o}, tail}:
+      Sigma<Opaque.Good(o, es, i, Bk.Def{k, T, v, o}), _ => Opaques.Good(es, 1n+i, tail)>
+
+# LAW, as a_module_comes_from_a_good_book, for other proofs: when the front end's book gives a module, then each def of the
+# book es is typed and live in es, where es has other bodies for the opaque defs, and these are typed and live in es
+def Law.Module.Seals() -> Type:
+  @write: (List<&2, Word(8n)> -> G.Written) -> @files: List<&2, Word(8n)> -> @m: List<&2, Word(8n)> ->
+    {G.Gate.main(write, Command.module(files)) == m : List<&2, Word(8n)>} -> {Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool} ->
+      @ds: List<&2, Bk.Def> -> {write(files) == G.Written.book{ds} : G.Written} ->
+        @+es: List<&2, Bk.Def> -> La.Defs.Resealed(ds, es) -> Opaques.Good(es, 0n, es) -> D.Defs.Good(es, 0n, es)

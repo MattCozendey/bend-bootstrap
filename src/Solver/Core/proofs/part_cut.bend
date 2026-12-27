@@ -136,6 +136,13 @@ def len_cut(-N: Mg.Names, s: Split<N>, -ks: Ks()) -> {List.length(&2, Mg.Name, N
       %Equal.sym(Mg.Names, N, Con{k0, A}, e) : {List.length(&2, Mg.Name, _) == List.length(&2, Mg.Name, Cuts(_, ks)) : Nat}
       {==}
 
+# a cut has not the mark of a check that opens no opaque def
+def shut_cut(-N: Mg.Names, s: Split<N>, -ks: Ks()) -> {St.Shut(Cuts(N, ks)) == False{} : Bool}:
+  match s:
+    case Split{k0, A, e}:
+      %Equal.sym(Mg.Names, N, Con{k0, A}, e) : {St.Shut(Cuts(_, ks)) == False{} : Bool}
+      {==}
+
 def has_cut(-N: Mg.Names, s: Split<N>, -ks: Ks(), -x: U32, h: {Mg.Names.has(N, x) == True{} : Bool}) -> {Mg.Names.has(Cuts(N, ks), x) == True{} : Bool}:
   %len_cut(N, s, ks) : {Bool.and(Bool.not(U32.is_zero(x)), Nat.is_lt(U32.to_nat(x), _)) == True{} : Bool}
   h

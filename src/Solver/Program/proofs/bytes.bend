@@ -13,7 +13,7 @@ import ./hints.bend as H
 # ========================================
 
 def of_answer(-reply: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, rd: W.Law.Reads(), +at: Nat, +w: List<&2, Bk.Term>, +k: List<&2, Word(8n)>, x: H.Answer(i, batch, page => {reply == R.Reply.write(i, page) : P.Bytes()}),
-  f: W.Page.Found(R.Reply.read(i, reply), at, w), a: W.Asks(D.Instance.fill(i, w), batch, at, k)) -> W.Found.Def(D.Instance.fill(i, w), k):
+  f: W.Page.Found(R.Reply.read(i, reply), at, w), a: W.Asks(D.Instance.fill(i, w), batch, at, k)) -> O.Proven<D.Instance.fill(i, w), k>:
   match x:
     case Tuple{+page, Tuple{e, Tuple{t, hs}}}:
       t(at, w, (%rd(i, batch, page, hs) : W.Page.Found(_, at, w); %e : W.Page.Found(R.Reply.read(i, _), at, w); f), k, a)
@@ -39,16 +39,20 @@ def page_of(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Mee
 
 # b: the session still takes commands
 def found_if(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~sr: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), ~hi: Sl.Law.Hints(s, rows), -reply: Reply(), pr: W.Law.Program(s, edit, rows, reply), late: Late(reply), rd: W.Law.Reads(), b: Bool, +n: Nat, +cs: List<&2, P.Bytes()>, +a: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict, +lt: {Nat.is_lt(List.length(&2, P.Bytes(), cs), n) == b : Bool}, +ey: {P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}}) == P.Sent.asked{i, batch, implied} : P.Sent},
-  +at: Nat, +w: List<&2, Bk.Term>, f: W.Page.Found(R.Reply.read(i, reply(n, cs, a)), at, w), +k: List<&2, Word(8n)>, asks: W.Asks(D.Instance.fill(i, w), batch, at, k)) -> W.Found.Def(D.Instance.fill(i, w), k):
+  +at: Nat, +w: List<&2, Bk.Term>, f: W.Page.Found(R.Reply.read(i, reply(n, cs, a)), at, w), +k: List<&2, Word(8n)>, asks: W.Asks(D.Instance.fill(i, w), batch, at, k)) -> O.Proven<D.Instance.fill(i, w), k>:
   match b:
     case True{}:
       of_answer(reply(n, cs, a), i, batch, rd, at, w, k, page_of(~s, ~edit, ~rows, ~me, ~ed, ~sr, ~on, ~hi, reply, pr, n, cs, a, i, batch, implied, lt, ey), f, asks)
     case False{}:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), (%late(n, cs, a, lt) : W.Page.Found(R.Reply.read(i, _), at, w); f))
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, (%late(n, cs, a, lt) : W.Page.Found(R.Reply.read(i, _), at, w); f))
 
 def law_found(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~sr: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), ~hi: Sl.Law.Hints(s, rows), -reply: Reply(), pr: W.Law.Program(s, edit, rows, reply), late: Late(reply), rd: W.Law.Reads()) -> W.Law.Found(reply):
   +n => +cs => +a => +i => +batch => +implied => +ey => +at => +w => f => +k => asks =>
-    found_if(~s, ~edit, ~rows, ~me, ~ed, ~sr, ~on, ~hi, reply, pr, late, rd, Nat.is_lt(List.length(&2, P.Bytes(), cs), n), n, cs, a, i, batch, implied, {==}, ey, at, w, f, k, asks)
+    O.Proven.def(D.Instance.fill(i, w), k, found_if(~s, ~edit, ~rows, ~me, ~ed, ~sr, ~on, ~hi, reply, pr, late, rd, Nat.is_lt(List.length(&2, P.Bytes(), cs), n), n, cs, a, i, batch, implied, {==}, ey, at, w, f, k, asks))
+
+def law_seals(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~sr: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), ~hi: Sl.Law.Hints(s, rows), -reply: Reply(), pr: W.Law.Program(s, edit, rows, reply), late: Late(reply), rd: W.Law.Reads()) -> W.Law.Found.Seals(reply):
+  +n => +cs => +a => +i => +batch => +implied => +ey => +at => +w => f => +k => asks =>
+    O.Proven.stays(D.Instance.fill(i, w), k, found_if(~s, ~edit, ~rows, ~me, ~ed, ~sr, ~on, ~hi, reply, pr, late, rd, Nat.is_lt(List.length(&2, P.Bytes(), cs), n), n, cs, a, i, batch, implied, {==}, ey, at, w, f, k, asks))
 
 # A reply is empty, or it can be read
 # -----------------------------------

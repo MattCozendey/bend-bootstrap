@@ -16,6 +16,7 @@ import ./proposal.bend as Pr
 import ./turns.bend as T
 import ./search.bend as F
 import ./proofs/heads_typed.bend as Hd
+import ./proofs/sealed.bend as Se
 
 # The solver of the contract
 # ==========================
@@ -86,12 +87,14 @@ def Founds.in(-ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +j: Nat,
 
 # The core said 1 once of the def at the index i of the book ds: it was the one at j in the book bs. Of all that this rests
 # on, which are the defs of the closed names ks there, ds has the same as its defs of the names js: the same names and types
-# in the same order, and the same bodies, but where bs had a head
+# in the same order, and the same bodies, but where bs had a head. sl: when the def is not opaque in ds, the 1 rests on no
+# opaque body of ds
 type Known<-ds: List<&2, Bk.Def>, -i: Nat> is Data:
   Known{
     bs: List<&2, Bk.Def>, j: Nat, ks: List<&2, List<&2, Word(8n)>>, js: List<&2, List<&2, Word(8n)>>, f: L.Found<bs, j>,
     kb: {Pb.kept(bs, j, ks) == True{} : Bool}, kd: {Pb.kept(ds, i, js) == True{} : Bool}, er: {Pb.rank(bs, j, ks) == Pb.rank(ds, i, js) : Nat},
-    small: Hd.Heads(D.Defs.keep(bs, ks), D.Defs.keep(ds, js)), closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool}}
+    small: Hd.Heads(D.Defs.keep(bs, ks), D.Defs.keep(ds, js)), closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool},
+    sl: Se.Seal<bs, j, D.Defs.keep(bs, ks), D.Defs.keep(ds, js), Se.Def.flag(ds, i)>}
 
 # each of the defs rest, from the index i on, is known in the book ds
 def Knowns(-ds: List<&2, Bk.Def>, +i: Nat, rest: List<&2, Bk.Def>) -> Data:
@@ -151,7 +154,7 @@ type Stood<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -s: Nm.Trie<Bool>> is 
   Stood{
     bs: List<&2, Bk.Def>, j: Nat, ks: List<&2, List<&2, Word(8n)>>, f: L.Found<bs, j>, at: Def.At<bs, j, k>, hk: {Th.Names.has(ks, k) == True{} : Bool},
     small: Hd.Heads(D.Defs.keep(bs, ks), Small.defs(ds, s)), closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool},
-    once: {Sl.Defs.count(ds, k) == 1n : Nat}}
+    once: {Sl.Defs.count(ds, k) == 1n : Nat}, sl: Se.Seal<bs, j, D.Defs.keep(bs, ks), Small.defs(ds, s), Sl.Defs.is_opaque(Small.defs(ds, s), k)>}
 
 def One.Ok(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, o: Maybe<&2, O.One>) -> Data:
   match o:

@@ -15,13 +15,14 @@ import ./heads_typed.bend as Hd
 import ./solver_checks.bend as Sc
 import ./solver_fill.bend as Fi
 import ./part_known.bend as Pk
+import ./sealed.bend as Se
 import ../../../Compiler/Names/proof.bend as Np
 
 # A book but for its flags
 # ========================
 #
-# What is known of a def does not depend on the flags, so it stays known in the book that the core gets for a try: there
-# the defs with no head have at most other flags.
+# What is known of a def stays known when no def of the book is opaque any more, and when nothing changes. So it stays known
+# in the book that the core gets for a try: its defs with no head are the same, or none of them is opaque.
 
 def Bare(ds: Fi.Defs()) -> Fi.Defs():
   match ds:
@@ -80,28 +81,19 @@ def to_bare(x: Fi.Defs(), a: Fi.Defs(), h: Hd.Heads(x, a)) -> Hd.Heads(x, Bare(a
     case Con{Bk.Def{_, _, _, _}, +r} Con{Bk.Def{_, _, _, _}, +r2} Tuple{ek, Tuple{eT, Tuple{hb, h}}}:
       (ek, eT, hb, to_bare(r, r2, h))
 
-def of_bare(x: Fi.Defs(), a: Fi.Defs(), h: Hd.Heads(x, Bare(a))) -> Hd.Heads(x, a):
-  match x a h:
-    case Nil{} Nil{} _:
-      Unit{}
-    case Nil{} Con{Bk.Def{_, _, _, _}, _} h:
-      Empty.absurd(Hd.Heads(Nil{}, a), h)
-    case Con{_, _} Nil{} h:
-      Empty.absurd(Hd.Heads(x, Nil{}), h)
-    case Con{Bk.Def{_, _, _, _}, +r} Con{Bk.Def{_, _, _, _}, +r2} Tuple{ek, Tuple{eT, Tuple{hb, h}}}:
-      (ek, eT, hb, of_bare(r, r2, h))
+def sealed_bare(ds: Fi.Defs()) -> {Bare(ds) == Se.Sealed(Bare(ds)) : Fi.Defs()}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, _}, +rest}:
+      Equal.cong(Fi.Defs(), Fi.Defs(), r => Con{Bk.Def{k, T, v, False{}}, r}, Bare(rest), Se.Sealed(Bare(rest)), sealed_bare(rest))
 
 def known_bare(+ds: Fi.Defs(), +i: Nat, x: Sp.Known<ds, i>) -> Sp.Known<Bare(ds), i>:
   match x:
-    case Sp.Known{+bs, +j, +ks, +js, f, kb, kd, er, small, closed}:
+    case Sp.Known{+bs, +j, +ks, +js, f, kb, kd, er, +small, closed, _}:
       Sp.Known{bs, j, ks, js, f, kb, (%Equal.sym(Bool, Pb.kept(Bare(ds), i, js), Pb.kept(ds, i, js), bare_kept(ds, i, js)) : {_ == True{} : Bool}; kd),
-        (%Equal.sym(Nat, Pb.rank(Bare(ds), i, js), Pb.rank(ds, i, js), bare_rank(ds, i, js)) : {Pb.rank(bs, j, ks) == _ : Nat}; er), (%bare_keep(ds, js) : Hd.Heads(D.Defs.keep(bs, ks), _); to_bare(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), small)), closed}
-
-def bare_known(+ds: Fi.Defs(), +i: Nat, x: Sp.Known<Bare(ds), i>) -> Sp.Known<ds, i>:
-  match x:
-    case Sp.Known{+bs, +j, +ks, +js, f, kb, kd, er, small, closed}:
-      Sp.Known{bs, j, ks, js, f, kb, (%bare_kept(ds, i, js) : {_ == True{} : Bool}; kd), (%bare_rank(ds, i, js) : {Pb.rank(bs, j, ks) == _ : Nat}; er),
-        of_bare(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), (%Equal.sym(Fi.Defs(), Bare(D.Defs.keep(ds, js)), D.Defs.keep(Bare(ds), js), bare_keep(ds, js)) : Hd.Heads(D.Defs.keep(bs, ks), _); small)), closed}
+        (%Equal.sym(Nat, Pb.rank(Bare(ds), i, js), Pb.rank(ds, i, js), bare_rank(ds, i, js)) : {Pb.rank(bs, j, ks) == _ : Nat}; er), (%bare_keep(ds, js) : Hd.Heads(D.Defs.keep(bs, ks), _); to_bare(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), small)), closed,
+        Se.Seal.whole{(%bare_keep(ds, js) : Hd.Heads(D.Defs.keep(bs, ks), Se.Sealed(_)); %sealed_bare(D.Defs.keep(ds, js)) : Hd.Heads(D.Defs.keep(bs, ks), _); to_bare(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), small))}}
 
 def knowns_bare(+ds: Fi.Defs(), rest: Fi.Defs(), +i: Nat, x: Sp.Knowns(ds, i, rest)) -> Sp.Knowns(Bare(ds), i, Bare(rest)):
   match rest x:
@@ -110,32 +102,47 @@ def knowns_bare(+ds: Fi.Defs(), rest: Fi.Defs(), +i: Nat, x: Sp.Knowns(ds, i, re
     case Con{Bk.Def{_, _, _, _}, +more} Sp.And{x, xs}:
       Sp.And{known_bare(ds, i, x), knowns_bare(ds, more, 1n+i, xs)}
 
-def bare_knowns(+ds: Fi.Defs(), rest: Fi.Defs(), +i: Nat, x: Sp.Knowns(Bare(ds), i, Bare(rest))) -> Sp.Knowns(ds, i, rest):
-  match rest x:
-    case Nil{} _:
-      Unit{}
-    case Con{Bk.Def{_, _, _, _}, +more} Sp.And{x, xs}:
-      Sp.And{bare_known(ds, i, x), bare_knowns(ds, more, 1n+i, xs)}
+# the defs, with no opaque one when plain says so
+def Flat(plain: Bool, ds: Fi.Defs()) -> Fi.Defs():
+  match plain:
+    case True{}:
+      Bare(ds)
+    case False{}:
+      ds
 
-# a piece is one with any flags
-def piece(+a: Fi.Defs(), +b: Fi.Defs(), +ks: Fi.Names(), +e: {Bare(a) == Bare(b) : Fi.Defs()}, x: Sp.Piece<ks, a>) -> Sp.Piece<ks, b>:
-  match x:
-    case Sp.Piece{closed, all}:
-      Sp.Piece{(%bare_within(b, ks) : {_ == True{} : Bool}; %e : {Sl.Defs.within(_, ks) == True{} : Bool}; %Equal.sym(Bool, Sl.Defs.within(Bare(a), ks), Sl.Defs.within(a, ks), bare_within(a, ks)) : {_ == True{} : Bool}; closed),
-        bare_knowns(b, b, 0n, (%e : Sp.Knowns(_, 0n, _); knowns_bare(a, a, 0n, all)))}
+def flat_piece(plain: Bool, +a: Fi.Defs(), +ks: Fi.Names(), x: Sp.Piece<ks, a>) -> Sp.Piece<ks, Flat(plain, a)>:
+  match plain x:
+    case True{} Sp.Piece{closed, all}:
+      Sp.Piece{(%Equal.sym(Bool, Sl.Defs.within(Bare(a), ks), Sl.Defs.within(a, ks), bare_within(a, ks)) : {_ == True{} : Bool}; closed), knowns_bare(a, a, 0n, all)}
+    case False{} x:
+      x
 
 # The book of the core
 # --------------------
 
-def headed_if(b: Bool, h: Bool, -plain: Bool, +k: Fi.Name(), +T: Bk.Term, +v: Bk.Term, -o: Bool, -x: Fi.Defs(), -y: Fi.Defs(), eh: {b == True{} : Bool} -> {h == False{} : Bool}, e: {Bare(x) == Bare(y) : Fi.Defs()}) ->
-  {Bare(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, x)) == Bare(D.Defs.keep.if(b, Sl.Def.headed(h, plain, k, T, v, o), y)) : Fi.Defs()}:
+def flat_con(plain: Bool, +k: Fi.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -x: Fi.Defs(), -y: Fi.Defs(), e: {Flat(plain, x) == y : Fi.Defs()}) -> {Flat(plain, Con{Bk.Def{k, T, v, o}, x}) == Con{Bk.Def{k, T, v, Bool.and(Bool.not(plain), o)}, y} : Fi.Defs()}:
+  match plain:
+    case True{}:
+      Equal.cong(Fi.Defs(), Fi.Defs(), r => Con{Bk.Def{k, T, v, False{}}, r}, Bare(x), y, e)
+    case False{}:
+      Equal.cong(Fi.Defs(), Fi.Defs(), r => Con{Bk.Def{k, T, v, o}, r}, x, y, e)
+
+def headed_if(b: Bool, h: Bool, +plain: Bool, +k: Fi.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -x: Fi.Defs(), -y: Fi.Defs(), eh: {b == True{} : Bool} -> {h == False{} : Bool}, e: {Flat(plain, x) == y : Fi.Defs()}) ->
+  {Flat(plain, D.Defs.keep.if(b, Bk.Def{k, T, v, o}, x)) == D.Defs.keep.if(b, Sl.Def.headed(h, plain, k, T, v, o), y) : Fi.Defs()}:
   match b h:
     case False{} _:
       e
     case True{} False{}:
-      Equal.cong(Fi.Defs(), Fi.Defs(), r => Con{Bk.Def{k, T, v, False{}}, r}, Bare(x), Bare(y), e)
+      flat_con(plain, k, T, v, o, x, y, e)
     case True{} True{}:
-      K.ft({Bare(D.Defs.keep.if(True{}, Bk.Def{k, T, v, o}, x)) == Bare(D.Defs.keep.if(True{}, Sl.Def.headed(True{}, plain, k, T, v, o), y)) : Fi.Defs()}, eh({==}))
+      K.ft({Flat(plain, D.Defs.keep.if(True{}, Bk.Def{k, T, v, o}, x)) == D.Defs.keep.if(True{}, Sl.Def.headed(True{}, plain, k, T, v, o), y) : Fi.Defs()}, eh({==}))
+
+def flat_nil(plain: Bool) -> {Flat(plain, Nil{}) == Nil{} : Fi.Defs()}:
+  match plain:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
 
 def keep_headed_if(b: Bool, +js: Fi.Names(), +k: Fi.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +plain: Bool, -rest: Fi.Defs()) -> {D.Defs.keep(Con{Sl.Def.headed(b, plain, k, T, v, o), rest}, js) == D.Defs.keep.if(Th.Names.has(js, k), Sl.Def.headed(b, plain, k, T, v, o), D.Defs.keep(rest, js)) : Fi.Defs()}:
   match b:
@@ -144,13 +151,13 @@ def keep_headed_if(b: Bool, +js: Fi.Names(), +k: Fi.Name(), +T: Bk.Term, +v: Bk.
     case False{}:
       {==}
 
-def keep_headed(ds: Fi.Defs(), +hs: Fi.Names(), +plain: Bool, +js: Fi.Names(), +ap: {Sl.Names.apart(js, hs) == True{} : Bool}) -> {Bare(D.Defs.keep(ds, js)) == Bare(D.Defs.keep(Sl.Defs.headed(ds, hs, plain), js)) : Fi.Defs()}:
+def keep_headed(ds: Fi.Defs(), +hs: Fi.Names(), +plain: Bool, +js: Fi.Names(), +ap: {Sl.Names.apart(js, hs) == True{} : Bool}) -> {Flat(plain, D.Defs.keep(ds, js)) == D.Defs.keep(Sl.Defs.headed(ds, hs, plain), js) : Fi.Defs()}:
   match ds:
     case Nil{}:
-      {==}
+      flat_nil(plain)
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       %Equal.sym(Fi.Defs(), D.Defs.keep(Con{Sl.Def.headed(Th.Names.has(hs, k), plain, k, T, v, o), Sl.Defs.headed(rest, hs, plain)}, js), D.Defs.keep.if(Th.Names.has(js, k), Sl.Def.headed(Th.Names.has(hs, k), plain, k, T, v, o), D.Defs.keep(Sl.Defs.headed(rest, hs, plain), js)),
-        keep_headed_if(Th.Names.has(hs, k), js, k, T, v, o, plain, Sl.Defs.headed(rest, hs, plain))) : {Bare(D.Defs.keep(Con{Bk.Def{k, T, v, o}, rest}, js)) == Bare(_) : Fi.Defs()}
+        keep_headed_if(Th.Names.has(hs, k), js, k, T, v, o, plain, Sl.Defs.headed(rest, hs, plain))) : {Flat(plain, D.Defs.keep(Con{Bk.Def{k, T, v, o}, rest}, js)) == _ : Fi.Defs()}
       headed_if(Th.Names.has(js, k), Th.Names.has(hs, k), plain, k, T, v, o, D.Defs.keep(rest, js), D.Defs.keep(Sl.Defs.headed(rest, hs, plain), js), h => Sc.apart_no(js, hs, k, ap, h), keep_headed(rest, hs, plain, js, ap))
 
 def app_if(b: Bool, +d: Bk.Def, -x: Fi.Defs(), -y: Fi.Defs(), -z: Fi.Defs(), e: {x == List.append(&2, Bk.Def, y, z) : Fi.Defs()}) -> {D.Defs.keep.if(b, d, x) == List.append(&2, Bk.Def, D.Defs.keep.if(b, d, y), z) : Fi.Defs()}:

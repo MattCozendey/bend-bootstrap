@@ -162,12 +162,13 @@ def reads(
   match ok:
     case St.Ok{no, x0, +d1, St.Room{le, +ed}, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.check{e, fr1, em, rk1, hb1, dn1, fd1, fn1, ln1, de1}, wk}:
       K.ff(St.Ok<Rr.Cx(N2, ds2, d), w, St.M{rows, heads, mask, weak, n, g, new, left2, St.World{book, bm, defs2, same, seen, log, logged, turn, mark, open}}>, e)
-    case St.Ok{no, x0, +d1, St.Room{le, +ed}, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.read{e, fr1, +eg, +zw, +zs, zb, uc}, St.WorldOk{hb, dn1, fd1, fn1, ln1, de1, sa}}:
+    case St.Ok{no, x0, +d1, St.Room{le, +ed}, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.read{e, fr1, +eg, +zw, +zs, zb, uc}, St.WorldOk{hb, dn1, fd1, fn1, ln1, de1, sa, so}}:
+      +uc2 = ug(uc)
       St.Ok{no2, x0, d1, St.Room{le, ed}, fr, rk, en,
         (%Equal.sym(Nat, d1, d, ed) : {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, w), U32.to_nat(left2)), P.Pow(_)) == True{} : Bool}; ro2),
         hs, weaks_zero(N2, ds2, w, g, one_of(g, eg), St.M{rows, heads, mask, weak, n, g, new, left2, St.World{book, bm, defs2, same, seen, log, logged, turn, mark, open}}, weak, zw), nw, Gr.small_same(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, St.M{rows, heads, mask, weak, n, g, new, left2, St.World{book, bm, defs2, same, seen, log, logged, turn, mark, open}}, {==}, {==}, gb), mk,
-        St.Based.read{e, fr1, eg, zw, zs, zb, ug(uc)},
-        St.WorldOk{hb, dn, fd2, fn2, ln2, de2, sames_zero(N2, ds2, w, g, one_of(g, eg), St.M{rows, heads, mask, weak, n, g, new, left2, St.World{book, bm, defs2, same, seen, log, logged, turn, mark, open}}, same, zs)}}
+        St.Based.read{e, fr1, eg, zw, zs, zb, uc2},
+        St.WorldOk{hb, dn, fd2, fn2, ln2, de2, sames_zero(N2, ds2, w, g, one_of(g, eg), St.M{rows, heads, mask, weak, n, g, new, left2, St.World{book, bm, defs2, same, seen, log, logged, turn, mark, open}}, same, zs), St.shut_no(N2, open, St.uncut_shut(N2, uc2))}}
 
 # What a state has
 # ----------------
@@ -177,7 +178,7 @@ type Table<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -t: Ar.Tree<S.Def>>
 
 def table(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Table<St.Ctx.N(c), St.Ctx.ds(c), w, St.World.defs(St.M.w(m))>:
   match ok:
-    case St.Ok{no, x0, d1, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ba, St.WorldOk{hb, dn1, fd1, fn1, ln1, de1, sa}}:
+    case St.Ok{no, x0, d1, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ba, St.WorldOk{hb, dn1, fd1, fn1, ln1, de1, sa, so}}:
       Table{dn1, fd1, fn1, ln1, de1}
 
 def names_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.NamesOk<St.Ctx.N(c)>:

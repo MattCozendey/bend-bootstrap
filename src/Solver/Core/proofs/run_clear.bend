@@ -26,6 +26,7 @@ import ./solver_whole.bend as Wh
 import ./part_known.bend as Pk
 import ./part_run.bend as Rc
 import ./heads_typed.bend as Hd
+import ./sealed.bend as Se
 import ../shelf.bend as Sh
 
 # What a run with refused defs proves
@@ -203,6 +204,14 @@ def same_heads(-a: Defs(), +b: Defs(), e: {b == a : Defs()}) -> Hd.Heads(a, b):
   %e : Hd.Heads(_, b)
   Pk.heads_refl(b)
 
+# a run is one of defs as they are in the book
+def run_seal(o: Bool, -bs: Defs(), -j: Nat, +T: Defs(), -o2: Bool, eb: {Se.Def.flag(bs, j) == o : Bool}, e2: {o2 == o : Bool}) -> Se.Seal<bs, j, T, T, o2>:
+  match o:
+    case True{}:
+      Se.Seal.opaque{e2}
+    case False{}:
+      Se.Seal.both{eb, Pk.heads_refl(Se.Sealed(T))}
+
 def fact_known(b: Bool, +ds: Defs(), +ps: R.Names(), +cs: R.Names(), +i: Nat, +ec: {Pb.kept(ds, i, cs) == b : Bool}, +hp: {Th.Names.within(cs, ps) == True{} : Bool}, ek: {b == True{} : Bool} -> {Pb.kept(ds, i, ps) == True{} : Bool}, +hw: Rc.Closed.in(ds, cs), x: Fact.if(b, ds, ps, i)) -> Sp.Known.if(b, ds, i):
   match b x:
     case False{} _:
@@ -211,10 +220,13 @@ def fact_known(b: Bool, +ds: Defs(), +ps: R.Names(), +cs: R.Names(), +i: Nat, +e
       x
     case True{} Fact.one{f}:
       +bs = D.Defs.keep(ds, ps)
+      +hs = ek({==})
       Sp.Known{bs, Pb.rank(ds, i, ps), cs, cs, f,
-        (%Pk.kept_sub(ds, i, ps, cs, ek({==})) : {_ == True{} : Bool}; ec), ec, Equal.sym(Nat, Pb.rank(ds, i, cs), Pb.rank(bs, Pb.rank(ds, i, ps), cs), Pk.rank_sub(ds, i, ps, cs, hp)),
+        (%Pk.kept_sub(ds, i, ps, cs, hs) : {_ == True{} : Bool}; ec), ec, Equal.sym(Nat, Pb.rank(ds, i, cs), Pb.rank(bs, Pb.rank(ds, i, ps), cs), Pk.rank_sub(ds, i, ps, cs, hp)),
         same_heads(D.Defs.keep(bs, cs), D.Defs.keep(ds, cs), Pk.keep_sub(ds, ps, cs, hp)),
-        (%Pk.keep_sub(ds, ps, cs, hp) : {Sl.Defs.within(_, cs) == True{} : Bool}; hw)}
+        (%Pk.keep_sub(ds, ps, cs, hp) : {Sl.Defs.within(_, cs) == True{} : Bool}; hw),
+        (%Pk.keep_sub(ds, ps, cs, hp) : Se.Seal<bs, Pb.rank(ds, i, ps), _, D.Defs.keep(ds, cs), Se.Def.flag(ds, i)>;
+         run_seal(Se.Def.flag(ds, i), bs, Pb.rank(ds, i, ps), D.Defs.keep(ds, cs), Se.Def.flag(ds, i), Equal.sym(Bool, Se.Def.flag(ds, i), Se.Def.flag(bs, Pb.rank(ds, i, ps)), Pk.flag_sub(ds, i, ps, hs)), {==}))}
 
 def facts_known(+ds: Defs(), rest: Defs(), +ps: R.Names(), +cs: R.Names(), +i: Nat, +e: {Pa.drop(ds, i) == rest : Defs()}, +hp: {Th.Names.within(cs, ps) == True{} : Bool}, +hw: Rc.Closed.in(ds, cs), xs: Facts(ds, ps, cs, i, rest)) -> Sp.KnownsIn(ds, cs, i, rest):
   match rest xs:

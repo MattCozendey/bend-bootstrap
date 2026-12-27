@@ -16,7 +16,9 @@ import ../solver_spec.bend as Sp
 import ../small.bend as Sb
 import ./heads_typed.bend as Hd
 import ./small.bend as Sm
+import ./sealed.bend as Se
 import ./small_made.bend as Mk
+import ./ones_known.bend as Ok
 import ./solver_check.bend as Ck
 import ./solver_out.bend as O
 import ./solver_reach.bend as Re
@@ -32,9 +34,14 @@ import ./solver_shelf.bend as Ss
 #                the def alone needs, so it stays when others that were asked with it change
 #   Law.Joint    it rests on all names of the small book. This is one set for all defs that were asked
 
+# either the def k is opaque, or no opaque def has its body
+type Fair<-ds: Re.Defs(), -real: Nm.Trie<Bool>, -k: Re.Name()> is Data:
+  Fair.opaque{e: {Sl.Defs.is_opaque(ds, k) == True{} : Bool}}
+  Fair.plain{e: {Sb.Defs.is_open(ds, real) == False{} : Bool}}
+
 # the core accepts the def k of the small book for the names ks: then the 1 can be kept with the names js
 def Asked(+x: Sh.Shelf, +ds: Re.Defs(), +ks: Re.Names(), +real: Nm.Trie<Bool>, +k: Re.Name(), +js: Re.Names()) -> Type:
-  @+j: Nat -> L.Found<Sb.Small.book(ks, real, x), j> -> {Sb.Small.at(Sb.Small.book(ks, real, x), k) == Some{j} : Maybe<&2, Nat>} -> {Sl.Defs.count(ds, k) == 1n : Nat} ->
+  @+j: Nat -> L.Found<Sb.Small.book(ks, real, x), j> -> {Sb.Small.at(Sb.Small.book(ks, real, x), k) == Some{j} : Maybe<&2, Nat>} -> {Sl.Defs.count(ds, k) == 1n : Nat} -> Fair<ds, real, k> ->
     Sp.Stood<ds, k, Sb.Small.marks(js, real)>
 
 def Law.Own() -> Type:
@@ -604,14 +611,105 @@ def asked_has(+ds: Re.Defs(), +ks: Re.Names(), +real: Nm.Trie<Bool>, +plain: Boo
   Sm.index_has(ds, ks, k, (%Sm.heads_index(Sb.Defs.small(D.Defs.keep(ds, ks), real, plain), D.Defs.keep(ds, ks), k, Mk.made_heads(D.Defs.keep(ds, ks), real, plain)) : {Sm.Maybe.is(_) == True{} : Bool};
     Equal.cong(Maybe<&2, Nat>, Bool, m => Sm.Maybe.is(m), Lv.Book.index(Sb.Defs.small(D.Defs.keep(ds, ks), real, plain), k), Some{j}, e)))
 
+# No opaque body
+# --------------
+
+def opaque_put(m: Maybe<&2, Bool>, b: Bool, +o: Bool, +k: Re.Name(), +n: Re.Name(), +T: Bk.Term, +v: Bk.Term, +small: Re.Defs(), +r: Re.Defs(), +eb: {Th.Names.has([k], n) == b : Bool}, hm: {b == True{} : Bool} -> {Maybe.is_some(&2, Bool, m) == True{} : Bool},
+  h: {Bool.or(Bool.and(b, o), Sl.Defs.is_opaque(r, k)) == True{} : Bool}, go: {Sl.Defs.is_opaque(r, k) == True{} : Bool} -> {Sl.Defs.is_opaque(small, k) == True{} : Bool}) -> {Sl.Defs.is_opaque(Sp.Small.put(m, n, T, v, o, small), k) == True{} : Bool}:
+  match m b:
+    case None{} True{}:
+      K.ff({Sl.Defs.is_opaque(small, k) == True{} : Bool}, hm({==}))
+    case None{} False{}:
+      go(h)
+    case Some{True{}} True{}:
+      %Equal.sym(Bool, Th.Names.has([k], n), True{}, eb) : {Bool.or(Bool.and(_, o), Sl.Defs.is_opaque(small, k)) == True{} : Bool}
+      Ok.or_map(o, Sl.Defs.is_opaque(r, k), Sl.Defs.is_opaque(small, k), h, go)
+    case Some{True{}} False{}:
+      %Equal.sym(Bool, Th.Names.has([k], n), False{}, eb) : {Bool.or(Bool.and(_, o), Sl.Defs.is_opaque(small, k)) == True{} : Bool}
+      go(h)
+    case Some{False{}} True{}:
+      %Equal.sym(Bool, Th.Names.has([k], n), True{}, eb) : {Bool.or(Bool.and(_, True{}), Sl.Defs.is_opaque(small, k)) == True{} : Bool}
+      {==}
+    case Some{False{}} False{}:
+      %Equal.sym(Bool, Th.Names.has([k], n), False{}, eb) : {Bool.or(Bool.and(_, True{}), Sl.Defs.is_opaque(small, k)) == True{} : Bool}
+      go(h)
+
+# an opaque def is one in the small book
+def opaque_small(ds: Re.Defs(), +k: Re.Name(), +s: Nm.Trie<Bool>, +hs: {Maybe.is_some(&2, Bool, Nm.Trie.get(Bool, k, s)) == True{} : Bool}, h: {Sl.Defs.is_opaque(ds, k) == True{} : Bool}) -> {Sl.Defs.is_opaque(Sp.Small.defs(ds, s), k) == True{} : Bool}:
+  match ds:
+    case Nil{}:
+      h
+    case Con{Bk.Def{+n, +T, +v, +o}, +r}:
+      opaque_put(Nm.Trie.get(Bool, n, s), Th.Names.has([k], n), o, k, n, T, v, Sp.Small.defs(r, s), r, {==},
+        e => (%Np.name.eq(k, n, Ok.is_mine(Sd.Name.is_eq(k, n), True{}, K.and.i(Th.Names.has([k], n), True{}, e, {==}))) : {Maybe.is_some(&2, Bool, Nm.Trie.get(Bool, _, s)) == True{} : Bool}; hs), h, x => opaque_small(r, k, s, hs, x))
+
+def plain_put(b: Bool, c: Bool, +k: Re.Name(), +T: Bk.Term, +v: Bk.Term, -a: Re.Defs(), o: Bool, h: {Bool.and(o, c) == False{} : Bool}, ih: {a == Se.Sealed(a) : Re.Defs()}) ->
+  {Sp.Small.put(Mark.if(b, c), k, T, v, o, a) == Se.Sealed(Sp.Small.put(Mark.if(b, c), k, T, v, o, a)) : Re.Defs()}:
+  match b c o:
+    case False{} _ _:
+      ih
+    case True{} True{} True{}:
+      K.ft({Con{Bk.Def{k, T, v, True{}}, a} == Con{Bk.Def{k, T, Bk.Term.Ref{k}, True{}}, Se.Sealed(a)} : Re.Defs()}, h)
+    case True{} True{} False{}:
+      Equal.cong(Re.Defs(), Re.Defs(), x => Con{Bk.Def{k, T, v, False{}}, x}, a, Se.Sealed(a), ih)
+    case True{} False{} _:
+      Equal.cong(Re.Defs(), Re.Defs(), x => Con{Bk.Def{k, T, Bk.Term.Ref{k}, True{}}, x}, a, Se.Sealed(a), ih)
+
+type Shut<-o: Bool, -c: Bool, -r: Re.Defs(), -real: Nm.Trie<Bool>> is Data:
+  Shut{h: {Bool.and(o, c) == False{} : Bool}, more: {Sb.Defs.is_open(r, real) == False{} : Bool}}
+
+def shut_or(c: Bool, -r: Re.Defs(), -real: Nm.Trie<Bool>, h: {Bool.or(c, Sb.Defs.is_open(r, real)) == False{} : Bool}) -> Shut<True{}, c, r, real>:
+  match c:
+    case True{}:
+      K.ft(Shut<True{}, True{}, r, real>, h)
+    case False{}:
+      Shut{{==}, h}
+
+def shut_open(o: Bool, +k: Re.Name(), +T: Bk.Term, +v: Bk.Term, +r: Re.Defs(), +real: Nm.Trie<Bool>, h: {Sb.Defs.is_open(Con{Bk.Def{k, T, v, o}, r}, real) == False{} : Bool}) -> Shut<o, Y.Marks.has(k, real), r, real>:
+  match o:
+    case True{}:
+      shut_or(Y.Marks.has(k, real), r, real, h)
+    case False{}:
+      Shut{{==}, h}
+
+def plain_go(+o: Bool, +k: Re.Name(), +T: Bk.Term, +v: Bk.Term, +r: Re.Defs(), +js: Re.Names(), +real: Nm.Trie<Bool>, x: Shut<o, Y.Marks.has(k, real), r, real>, ih: {Sb.Defs.is_open(r, real) == False{} : Bool} -> {Sp.Small.defs(r, Sb.Small.marks(js, real)) == Se.Sealed(Sp.Small.defs(r, Sb.Small.marks(js, real))) : Re.Defs()}) ->
+  {Sp.Small.defs(Con{Bk.Def{k, T, v, o}, r}, Sb.Small.marks(js, real)) == Se.Sealed(Sp.Small.defs(Con{Bk.Def{k, T, v, o}, r}, Sb.Small.marks(js, real))) : Re.Defs()}:
+  match x:
+    case Shut{h, more}:
+      +a = Sp.Small.defs(r, Sb.Small.marks(js, real))
+      %Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, Sb.Small.marks(js, real)), Mark.if(Th.Names.has(js, k), Y.Marks.has(k, real)), marks_get(js, real, k)) : {Sp.Small.put(_, k, T, v, o, a) == Se.Sealed(Sp.Small.put(_, k, T, v, o, a)) : Re.Defs()}
+      plain_put(Th.Names.has(js, k), Y.Marks.has(k, real), k, T, v, a, o, h, ih(more))
+
+# when no opaque def has its body, each opaque def of the small book is a head
+def plain_small(ds: Re.Defs(), +js: Re.Names(), +real: Nm.Trie<Bool>, h: {Sb.Defs.is_open(ds, real) == False{} : Bool}) -> {Sp.Small.defs(ds, Sb.Small.marks(js, real)) == Se.Sealed(Sp.Small.defs(ds, Sb.Small.marks(js, real))) : Re.Defs()}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +r}:
+      plain_go(o, k, T, v, r, js, real, shut_open(o, k, T, v, r, real, h), x => plain_small(r, js, real, x))
+
+def marked(+js: Re.Names(), +real: Nm.Trie<Bool>, +k: Re.Name(), hk: {Th.Names.has(js, k) == True{} : Bool}) -> {Maybe.is_some(&2, Bool, Nm.Trie.get(Bool, k, Sb.Small.marks(js, real))) == True{} : Bool}:
+  %Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, Sb.Small.marks(js, real)), Mark.if(Th.Names.has(js, k), Y.Marks.has(k, real)), marks_get(js, real, k)) : {Maybe.is_some(&2, Bool, _) == True{} : Bool}
+  %Equal.sym(Bool, Th.Names.has(js, k), True{}, hk) : {Maybe.is_some(&2, Bool, Mark.if(_, Y.Marks.has(k, real))) == True{} : Bool}
+  {==}
+
+def seal_of(-bs: Re.Defs(), -j: Nat, -S: Re.Defs(), +ds: Re.Defs(), +js: Re.Names(), +real: Nm.Trie<Bool>, +k: Re.Name(), hk: {Th.Names.has(js, k) == True{} : Bool}, small: Hd.Heads(S, Sp.Small.defs(ds, Sb.Small.marks(js, real))), x: Fair<ds, real, k>) ->
+  Se.Seal<bs, j, S, Sp.Small.defs(ds, Sb.Small.marks(js, real)), Sl.Defs.is_opaque(Sp.Small.defs(ds, Sb.Small.marks(js, real)), k)>:
+  match x:
+    case Fair.opaque{e}:
+      Se.Seal.opaque{opaque_small(ds, k, Sb.Small.marks(js, real), marked(js, real, k, hk), e)}
+    case Fair.plain{e}:
+      Se.Seal.whole{(%plain_small(ds, js, real, e) : Hd.Heads(S, _); small)}
+
 # Law.Own and Law.Joint
 # ---------------------
 
-def stood_of(+S: Re.Defs(), +ds: Re.Defs(), +ks: Re.Names(), +real: Nm.Trie<Bool>, +plain: Bool, +k: Re.Name(), +js: Re.Names(), +es: {S == Sb.Defs.small(D.Defs.keep(ds, ks), real, plain) : Re.Defs()}, +h: O.In(js, ks), +w: {Done(js, ds, real, js) == True{} : Bool}, hk: {Th.Names.has(js, k) == True{} : Bool},
-  +j: Nat, f: L.Found<S, j>, at: {Sb.Small.at(S, k) == Some{j} : Maybe<&2, Nat>}, once: {Sl.Defs.count(ds, k) == 1n : Nat}) -> Sp.Stood<ds, k, Sb.Small.marks(js, real)>:
+def stood_of(+S: Re.Defs(), +ds: Re.Defs(), +ks: Re.Names(), +real: Nm.Trie<Bool>, +plain: Bool, +k: Re.Name(), +js: Re.Names(), +es: {S == Sb.Defs.small(D.Defs.keep(ds, ks), real, plain) : Re.Defs()}, +h: O.In(js, ks), +w: {Done(js, ds, real, js) == True{} : Bool}, +hk: {Th.Names.has(js, k) == True{} : Bool},
+  +j: Nat, f: L.Found<S, j>, at: {Sb.Small.at(S, k) == Some{j} : Maybe<&2, Nat>}, once: {Sl.Defs.count(ds, k) == 1n : Nat}, fair: Fair<ds, real, k>) -> Sp.Stood<ds, k, Sb.Small.marks(js, real)>:
   Sp.Stood{S, j, js, f, index_at(S, j, k, at), hk,
     (%Equal.sym(Re.Defs(), S, Sb.Defs.small(D.Defs.keep(ds, ks), real, plain), es) : Hd.Heads(D.Defs.keep(_, js), Sp.Small.defs(ds, Sb.Small.marks(js, real))); kept_is(ds, ks, js, real, plain, h)),
-    (%Equal.sym(Re.Defs(), S, Sb.Defs.small(D.Defs.keep(ds, ks), real, plain), es) : {Sl.Defs.within(D.Defs.keep(_, js), js) == True{} : Bool}; kept_closed(ds, ks, js, real, plain, w)), once}
+    (%Equal.sym(Re.Defs(), S, Sb.Defs.small(D.Defs.keep(ds, ks), real, plain), es) : {Sl.Defs.within(D.Defs.keep(_, js), js) == True{} : Bool}; kept_closed(ds, ks, js, real, plain, w)), once,
+    seal_of(S, j, D.Defs.keep(S, js), ds, js, real, k, hk, (%Equal.sym(Re.Defs(), S, Sb.Defs.small(D.Defs.keep(ds, ks), real, plain), es) : Hd.Heads(D.Defs.keep(_, js), Sp.Small.defs(ds, Sb.Small.marks(js, real))); kept_is(ds, ks, js, real, plain, h)), fair)}
 
 def book_is(+x: Sh.Shelf, +ds: Re.Defs(), +p: Sp.Shelf.For<x, ds>, +ks: Re.Names(), +real: Nm.Trie<Bool>) -> {Sb.Small.book(ks, real, x) == Sb.Defs.made(D.Defs.keep(ds, ks), real) : Re.Defs()}:
   Equal.cong(Re.Defs(), Re.Defs(), d => Sb.Defs.made(d, real), Sb.Shelf.names(x, ks), D.Defs.keep(ds, ks), taken(x, ds, p, ks))
@@ -620,21 +718,21 @@ def book_has(+x: Sh.Shelf, +ds: Re.Defs(), +p: Sp.Shelf.For<x, ds>, +ks: Re.Name
   asked_has(ds, ks, real, Sb.Defs.is_open(D.Defs.keep(ds, ks), real), k, j, (%book_is(x, ds, p, ks, real) : {Lv.Book.index(_, k) == Some{j} : Maybe<&2, Nat>}; at))
 
 def own_go(+x: Sh.Shelf, +ds: Re.Defs(), +p: Sp.Shelf.For<x, ds>, +real: Nm.Trie<Bool>, +ks: Re.Names(), +k: Re.Name(), +js: Re.Names(), +ej: {Sb.Small.names([k], real, x) == Some{js} : Maybe<&2, Re.Names()>}, -asked: Re.Names(), fk: Fact<asked, ds, real, ks>, fj: Fact<[k], ds, real, js>,
-  +j: Nat, f: L.Found<Sb.Small.book(ks, real, x), j>, +at: {Sb.Small.at(Sb.Small.book(ks, real, x), k) == Some{j} : Maybe<&2, Nat>}, once: {Sl.Defs.count(ds, k) == 1n : Nat}) -> Sp.Stood<ds, k, Sb.Small.marks(js, real)>:
+  +j: Nat, f: L.Found<Sb.Small.book(ks, real, x), j>, +at: {Sb.Small.at(Sb.Small.book(ks, real, x), k) == Some{j} : Maybe<&2, Nat>}, once: {Sl.Defs.count(ds, k) == 1n : Nat}, fair: Fair<ds, real, k>) -> Sp.Stood<ds, k, Sb.Small.marks(js, real)>:
   match fk fj:
     case Fact{dk, _} Fact{dj, hj}:
       stood_of(Sb.Small.book(ks, real, x), ds, ks, real, Sb.Defs.is_open(D.Defs.keep(ds, ks), real), k, js, book_is(x, ds, p, ks, real),
-        names_into(x, ds, p, [k], real, js, ej, ks, dk, K.and.i(Th.Names.has(ks, k), True{}, book_has(x, ds, p, ks, real, k, j, at), {==})), dj, K.and.l(Th.Names.has(js, k), True{}, hj), j, f, at, once)
+        names_into(x, ds, p, [k], real, js, ej, ks, dk, K.and.i(Th.Names.has(ks, k), True{}, book_has(x, ds, p, ks, real, k, j, at), {==})), dj, K.and.l(Th.Names.has(js, k), True{}, hj), j, f, at, once, fair)
 
 def law_own() -> Law.Own():
-  +x => +ds => +p => +asked => +real => +ks => ek => +k => +js => +ej => +j => f => +at => once =>
-    own_go(x, ds, p, real, ks, k, js, ej, asked, names_fact(x, ds, p, asked, real, ks, ek), names_fact(x, ds, p, [k], real, js, ej), j, f, at, once)
+  +x => +ds => +p => +asked => +real => +ks => ek => +k => +js => +ej => +j => f => +at => once => fair =>
+    own_go(x, ds, p, real, ks, k, js, ej, asked, names_fact(x, ds, p, asked, real, ks, ek), names_fact(x, ds, p, [k], real, js, ej), j, f, at, once, fair)
 
 def joint_go(+x: Sh.Shelf, +ds: Re.Defs(), +p: Sp.Shelf.For<x, ds>, +real: Nm.Trie<Bool>, +ks: Re.Names(), +k: Re.Name(), -asked: Re.Names(), fk: Fact<asked, ds, real, ks>,
-  +j: Nat, f: L.Found<Sb.Small.book(ks, real, x), j>, +at: {Sb.Small.at(Sb.Small.book(ks, real, x), k) == Some{j} : Maybe<&2, Nat>}, once: {Sl.Defs.count(ds, k) == 1n : Nat}) -> Sp.Stood<ds, k, Sb.Small.marks(ks, real)>:
+  +j: Nat, f: L.Found<Sb.Small.book(ks, real, x), j>, +at: {Sb.Small.at(Sb.Small.book(ks, real, x), k) == Some{j} : Maybe<&2, Nat>}, once: {Sl.Defs.count(ds, k) == 1n : Nat}, fair: Fair<ds, real, k>) -> Sp.Stood<ds, k, Sb.Small.marks(ks, real)>:
   match fk:
     case Fact{dk, _}:
-      stood_of(Sb.Small.book(ks, real, x), ds, ks, real, Sb.Defs.is_open(D.Defs.keep(ds, ks), real), k, ks, book_is(x, ds, p, ks, real), O.in_self(ks), dk, book_has(x, ds, p, ks, real, k, j, at), j, f, at, once)
+      stood_of(Sb.Small.book(ks, real, x), ds, ks, real, Sb.Defs.is_open(D.Defs.keep(ds, ks), real), k, ks, book_is(x, ds, p, ks, real), O.in_self(ks), dk, book_has(x, ds, p, ks, real, k, j, at), j, f, at, once, fair)
 
 def law_joint() -> Law.Joint():
-  +x => +ds => +p => +asked => +real => +ks => ek => +k => +j => f => +at => once => joint_go(x, ds, p, real, ks, k, asked, names_fact(x, ds, p, asked, real, ks, ek), j, f, at, once)
+  +x => +ds => +p => +asked => +real => +ks => ek => +k => +j => f => +at => once => fair => joint_go(x, ds, p, real, ks, k, asked, names_fact(x, ds, p, asked, real, ks, ek), j, f, at, once, fair)

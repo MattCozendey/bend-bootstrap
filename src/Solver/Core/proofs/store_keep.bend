@@ -208,8 +208,10 @@ def def_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: M
   match o:
     case St.DefOk.none{e}:
       St.DefOk.none{e}
-    case St.DefOk.out{kc}:
-      St.DefOk.out{kc}
+    case St.DefOk.out{kc, hk, no}:
+      St.DefOk.out{kc, hk, no}
+    case St.DefOk.shut{sh, i, +t, b, f, e, j, +T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
+      St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, Mg.Is.up(N, w, w2, x, t, T, pt), ct, nt, op}
     case St.DefOk.some{i, +t, +b, f, e, j, +T, +v, o, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       St.DefOk.some{i, t, b, f, e, j, T, v, o, hk, nz, pl, gi, gb, gj, Mg.Is.up(N, w, w2, x, t, T, pt), Mg.Is.up(N, w, w2, x, b, v, pb), ct, cv, nt, nb, op, ru}
 
@@ -226,7 +228,7 @@ def world_up(
   o: St.WorldOk<k, N, ds, w, m, v>
 ) -> St.WorldOk<k, N, ds, w2, m2, v>:
   match o:
-    case St.WorldOk{hb, +dn, fd, fn, ln, de, sa}:
+    case St.WorldOk{hb, +dn, fd, fn, ln, de, sa, so}:
       St.WorldOk{
         heads_up(k, w, w2, x, 1, 1, Stamp.same{{==}}, St.World.book(v), hb), dn, fd, fn, ln, defs_up(N, ds, w, w2, x, St.World.defs(v), P.Pow(dn), de),
-        sames_up(N, ds, w, w2, x, St.M.g(m), St.M.g(m2), s, m, m2, dd, St.World.same(v), sa)}
+        sames_up(N, ds, w, w2, x, St.M.g(m), St.M.g(m2), s, m, m2, dd, St.World.same(v), sa), so}

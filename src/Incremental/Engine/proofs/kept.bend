@@ -212,7 +212,7 @@ def widths.ask(ws: List<&2, Fx.Width>, +k: U32, +x: Sh.Shelf, +js: Names(), +ls:
     case Nil{}:
       (o, d)
     case Con{+w, +rest}:
-      +n = Fx.Need.of(js, ls, w)
+      +n = Fx.Need.group(js, ls, w)
       +ds = Need.book(n, x)
       %Equal.sym(Eg.Ask, Eg.Need.ask(k, x, js, n, xs), Eg.Ask{js, ds, Fx.Need.is_found(k, x, js, n)}, need.ask(n, k, x, js, xs, r)) :
         Group.Ok(Eg.Ask.then(_, done, y => Eg.Widths.ask(rest, k, x, js, ls, xs, y)), k, Fx.Widths.are_found(Con{w, rest}, k, x, js, ls))

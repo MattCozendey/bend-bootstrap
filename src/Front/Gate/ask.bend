@@ -53,16 +53,8 @@ def Groups.of(ds: List<&2, Bk.Def>) -> List<&2, Names()>:
 # Seals
 # -----
 #
-# The solver opens a sealed def (an opaque one) only when it checks another sealed def. A small book where a sealed def
-# has its body has no seals at all (Small.book). So the solver is asked for the sealed defs of a group on their own, and
-# in the small books of the others no sealed def has its body.
-
-def Link.is_sealed(l: Maybe<&2, Fa.Link>) -> Bool:
-  match l:
-    case Some{Fa.Link{Bk.Def{_, _, _, o}, _, _, _, _, _, _, _}}:
-      o
-    case None{}:
-      False{}
+# The solver is asked for the sealed defs of a group (the opaque ones) on their own, and in the small books of the others
+# no sealed def has its body (Need.sealed of Facts).
 
 # js with k when both are sealed, or neither is
 def Names.keep(k_sealed: Bool, sealed: Bool, k: List<&2, Word(8n)>, js: Names()) -> Names():
@@ -80,21 +72,7 @@ def Names.part(js: Names(), +sealed: Bool, +ls: Fa.Links) -> Names():
     case Nil{}:
       Nil{}
     case Con{+k, rest}:
-      Names.keep(Link.is_sealed(Fa.Links.get(k, ls)), sealed, k, Names.part(rest, sealed, ls))
-
-def Marks.sealed(ks: Names(), +ls: Fa.Links, +real: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
-  match ks:
-    case Nil{}:
-      real
-    case Con{+k, rest}:
-      Marks.sealed(rest, ls, Bool.pick(Unit -> Nm.Trie<Bool>, Link.is_sealed(Fa.Links.get(k, ls)), u => Nm.Trie.set(Bool, k, None{}, real), u => real)(Unit{}))
-
-def Need.sealed(sealed: Bool, need: Fa.Need, ls: Fa.Links) -> Fa.Need:
-  match sealed need:
-    case True{} need:
-      need
-    case False{} Fa.Need{+ks, real, seen}:
-      Fa.Need{ks, Marks.sealed(ks, ls, real), seen}
+      Names.keep(Fa.Link.is_sealed(Fa.Links.get(k, ls)), sealed, k, Names.part(rest, sealed, ls))
 
 # Bodies
 # ------
@@ -178,7 +156,7 @@ def Need.number(n: Nat, +js: Names(), +ls: Fa.Links) -> Fa.Need:
       Fa.Need.of(js, ls, Fa.Width.all{})
 
 def Need.of(n: Nat, sealed: Bool, +js: Names(), +ls: Fa.Links) -> Fa.Need:
-  Need.sealed(sealed, Need.number(n, js, ls), ls)
+  Fa.Need.sealed(sealed, Need.number(n, js, ls), ls)
 
 # The answer
 # ----------

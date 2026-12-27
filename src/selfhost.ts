@@ -1,7 +1,7 @@
 // selfhost.ts WORK: README 2.5, from the proofs to the binary, in one run. src/verdict.ts checks
 // the proofs of src/main.bend, and leaves its book in WORK; nothing checks them a second time. On
 // that book, src/Joining/scripts/Trusted.lean checks that it holds what the theorems are about,
-// also of the program of src/server.bend, and src/Book/scripts/Write.lean writes its pruned book. Then src/main.wasm, the last trusted
+// also of the programs of src/server.bend and src/front.bend, and src/Book/scripts/Write.lean writes its pruned book. Then src/main.wasm, the last trusted
 // binary, compiles that, and the result compiles it again, so that our compiler's own
 // optimizations apply to it. By next_binary (src/Joining/SelfHost.lean), this gives the binary
 // that the interpreter would write. Each of the two compiles runs in two engines, bun's
@@ -45,10 +45,12 @@ mkdirSync(work, { recursive: true });
 run({ cmd: [process.execPath, join(REPO, "src/verdict.ts"), work], env: { ...process.env, SOLVER: "" } });
 const hash = getFileHash(at("main.bendtt"));
 run(getBend(join(REPO, "src/server.bend"), at("server.bendtt")));
+run(getBend(join(REPO, "src/front.bend"), at("front.bendtt")));
 run(
-  getLake(["lean", "src/Joining/scripts/Trusted.lean"], {
+  getLake(["lean", "src/Joining/scripts/Trusted.lean", "--", "--tstack=4194304"], {
     BOOK: at("main.bendtt"),
     SERVER: at("server.bendtt"),
+    FRONT: at("front.bendtt"),
   }),
 );
 run(

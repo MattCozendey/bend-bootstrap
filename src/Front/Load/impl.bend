@@ -11,8 +11,9 @@ import ../Parse/impl.bend as P
 #
 # The input of the front end is a bundle: the files of a program one after the other, the entry first. A
 # file is its path and its text, and before each of them are 4 bytes, the lowest first, that say how long
-# it is. A path is absolute, and the one of Base is "Base". A bundle for a module also has the file "Host"
-# (../Host/impl.bend), which is read right after Base.
+# it is. A path is absolute, and the one of Base is "Base". A bundle for a module also has the host file
+# (../Host/impl.bend), which is read right after Base, then ../Host/float.bend if the program may use F32, and the files
+# that these import. The path of each of them is the one from our src/.
 
 # A file waits packed: only one that is open has its bytes as a list.
 
@@ -344,12 +345,12 @@ def Head.read(n: Nat, j: HeadJob, +c: X.Cur, +old: X.Cur) -> Head:
 # Loading
 # =======
 
-# the names of the file Host that the new main of a program needs: Live.done, Live.Main and Live.Next
+# the names of the host file that the new main of a program needs: Live.done, Live.Main and Live.Next
 type Hooks is Data:
   Hooks{done: U32, T: U32, next: U32}
 
 # w: the names and the book so far; seen: the files that are read (True), or whose imports are read now; hooks: those
-# of the file Host, once it is read
+# of the host file, once it is read
 type Load is Data:
   Load{w: S.World, seen: Nm.Trie<Bool>, fs: Nm.Trie<X.Pack>, top: Segs, hooks: Maybe<&2, Hooks>}
 
@@ -440,14 +441,17 @@ def World.base(is_base: Bool, +old: S.World, +w: S.World) -> S.World:
       +b = S.World.book(w)
       S.World.rebook(w, Book.base(Book.order(b), U32.to_nat(U32.sub(Book.count(b), Book.count(S.World.book(old)))), b))
 
-# The file Host
-# -------------
+# The host files
+# --------------
 
 def Path.is_base(+path: X.Bytes) -> Bool:
   Sd.Name.is_eq(path, X.Bytes.of("Base"))
 
-def Path.is_host(+path: X.Bytes) -> Bool:
-  Sd.Name.is_eq(path, X.Bytes.of("Host"))
+def Path.host() -> X.Bytes:
+  X.Bytes.of("Front/Host/impl.bend")
+
+def Path.float() -> X.Bytes:
+  X.Bytes.of("Front/Host/float.bend")
 
 def World.over(w: S.World, over: Bool) -> S.World:
   match w:
@@ -492,21 +496,21 @@ def Hooks.of(done: Maybe<&2, U32>, T: Maybe<&2, U32>, next: Maybe<&2, U32>) -> M
     case _ _ _:
       None{}
 
-def Load.hook(l: Load, w: S.World, hooks: Maybe<&2, Hooks>) -> Load:
+# l, which reads the host files next: a path from src/ is one from the folder of the program
+def Load.hosting(l: Load) -> Load:
   match l:
-    case Load{_, seen, fs, top, _}:
-      Load{w, seen, fs, top, hooks}
+    case Load{w, seen, fs, _, hooks}:
+      Load{World.over(w, True{}), seen, fs, Nil{}, hooks}
 
-# l, after the file Host, whose names go but for the hooks
-def Load.host_if(is_host: Bool, +old: X.Names, +l: Load) -> Load:
-  match is_host:
-    case False{}:
-      l
-    case True{}:
-      +w = Load.world(l)
+# l, with what the host files and their imports add to the book in m. Their names go, but for the hooks, and the program
+# can import the same files again, as its own
+def Load.hosted(l: Load, m: Load) -> Load:
+  match l m:
+    case Load{old, seen, _, top, _} Load{+w, _, fs, _, _}:
       +ns = S.World.names(w)
-      Load.hook(l, S.World.rename(World.over(w, False{}), Names.known(old, Names.bare(["Do", "Nil", "Con"], ns))),
-        Hooks.of(X.Names.find(ns, X.Bytes.of("Live.done")), X.Names.find(ns, X.Bytes.of("Live.Main")), X.Names.find(ns, X.Bytes.of("Live.Next"))))
+      Load{S.World.rename(World.over(w, False{}), Names.known(S.World.names(old), Names.bare(["Do", "Nil", "Con"], ns))),
+        Nm.Trie.set(Bool, Path.host, Some{True{}}, seen), fs, top,
+        Hooks.of(X.Names.find(ns, X.Bytes.of("Live.done")), X.Names.find(ns, X.Bytes.of("Live.Main")), X.Names.find(ns, X.Bytes.of("Live.Next")))}
 
 type Look is Data:
   Look.at{t: T.Term}
@@ -570,8 +574,7 @@ def Load.parsed(r: S.Out<Unit>, +path: X.Bytes, +l: Load) -> Res:
     case S.Bad{at, why}:
       Res.bad{path, at, X.Bytes.of(why)}
     case S.Got{s, _}:
-      Res.ok{Load.host_if(Path.is_host(path), S.World.names(Load.world(l)), Load.mark(Load.with(l,
-        World.base(Bool.or(Path.is_base(path), Path.is_host(path)), Load.world(l), S.State.world(s))), path, True{}))}
+      Res.ok{Load.mark(Load.with(l, World.base(Bool.or(Path.is_base(path), S.World.over(Load.world(l))), Load.world(l), S.State.world(s))), path, True{})}
 
 def Alias.fresh(al: List<&2, S.Alias>, k: X.Bytes) -> Bool:
   Maybe.is_none(&2, X.Bytes, S.Alias.find(al, k))
@@ -587,7 +590,7 @@ type Job is Data:
   # the file path, whose names are in the namespace ns
   Job.file{path: X.Bytes, ns: X.Bytes}
   Job.open{path: X.Bytes, ns: X.Bytes, seen: Maybe<&2, Bool>, text: Maybe<&2, X.Pack>}
-  # the file Host, when there is one and it is not read
+  # the host file, when there is one and it is not read
   Job.host{seen: Maybe<&2, Bool>, text: Maybe<&2, X.Pack>}
   # its imports is, then its text c. al: the aliases of the imports before
   Job.head{path: X.Bytes, ns: X.Bytes, ims: List<&2, Item>, al: List<&2, S.Alias>, c: X.Cur}
@@ -614,8 +617,10 @@ def Load.go(n: Nat, j: Job, +l: Load) -> Res:
     case 1n+p Job.open{+path, ns, None{}, Some{text}}:
       +c = X.Cur.first(X.Pack.bytes(text, Nil{}))
       Load.go(p, Job.of(path, ns, Head.read(1000000000n, HeadJob.line{}, c, c)), Load.mark(l, path, False{}))
-    case 1n+p Job.host{None{}, Some{_}}:
-      Load.go(p, Job.file{X.Bytes.of("Host"), Nil{}}, Load.with(l, World.over(Load.world(l), True{})))
+    case 1n++p Job.host{None{}, Some{_}}:
+      Res.then(Load.go(p, Job.file{Path.host, Nil{}}, Load.hosting(l)), +m =>
+        Res.then(Res.if(Maybe.is_some(&2, X.Pack, Load.text(m, Path.float)), u => Res.ok{m}, u => Load.go(p, Job.file{Path.float, Nil{}}, m)),
+          m => Res.ok{Load.hosted(l, m)}))
     case 1n+_ Job.host{_, _}:
       Res.ok{l}
     case 1n+_ Job.head{+path, ns, Nil{}, al, c}:
@@ -624,7 +629,7 @@ def Load.go(n: Nat, j: Job, +l: Load) -> Res:
       Res.bad{path, at, X.Bytes.of("an import ('import Base', or 'import <path>.bend as <Name>')")}
     case 1n++p Job.head{+path, +ns, Con{Item{Import.base{}, _}, +ims}, +al, +c}:
       Res.then(Load.go(p, Job.file{X.Bytes.of("Base"), Nil{}}, l), +m =>
-        Res.then(Load.go(p, Job.host{Load.seen(m, X.Bytes.of("Host")), Load.text(m, X.Bytes.of("Host"))}, m), m => Load.go(p, Job.head{path, ns, ims, al, c}, m)))
+        Res.then(Load.go(p, Job.host{Load.seen(m, Path.host), Load.text(m, Path.host)}, m), m => Load.go(p, Job.head{path, ns, ims, al, c}, m)))
     case 1n+p Job.head{+path, ns, Con{Item{Import.file{+k, +a}, at}, ims}, +al, c}:
       +ks = Segs.start(Path.parts(Bytes.stem(k)))
       +to = Segs.resolve(ks, Path.dir(path))

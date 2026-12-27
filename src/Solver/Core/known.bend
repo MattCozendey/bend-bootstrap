@@ -227,14 +227,16 @@ def Start.new(r: R.Reader) -> Start:
 # ----------
 
 # the def x with the rule of the number f, when its body is the known one. ok: a def that the rule needs
-# has its body too
+# has its body too, and is not opaque: a rule must not take a step that opens an opaque def. The number 0 is no rule, and
+# what rests on it asks for the bodies at each use (Asked.inc of eval.bend)
 type Rule is Type:
   Rule{defs: Array<S.Def>, ok: Bool}
 
 def Rule.put(ok: Bool, defs: Array<S.Def>, k: U32, x: S.Def, f: U32) -> Rule:
   match ok x:
-    case True{} S.Def{i, ty, v, o}:
-      Rule{Array.set(S.Def, defs, k, S.Def{i, ty, v, U32.or(U32.shl(f), o)}), True{}}
+    case True{} S.Def{i, ty, v, +o}:
+      +f = f
+      Rule{Array.set(S.Def, defs, k, S.Def{i, ty, v, U32.or(U32.shl(f), o)}), Bool.or(U32.is_zero(f), U32.is_zero(U32.and(o, 1)))}
     case False{} _:
       Rule{defs, False{}}
 

@@ -43,7 +43,7 @@ def name_len(-N: Mg.Names, n: Tw.Names<N>, +j: U32, h: {Mg.Names.has(N, j) == Tr
 
 def name_fits(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ok: St.Ok<c, w, m>, +j: U32, h: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}) -> {B.Fits(24n, j) == True{} : Bool}:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, St.WorldOk{hb, +dn, fd, fn, ln, de, sa}}:
+    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, St.WorldOk{hb, +dn, fd, fn, ln, de, sa, so}}:
       name_len(St.Ctx.N(c), Tw.names(c, w, m, ok), j, h, dn, fn, ln)
 
 # a part that is a small number, and no term
