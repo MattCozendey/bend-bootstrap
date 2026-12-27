@@ -27,7 +27,6 @@ import ./solver_part.bend as Pt
 import ./solver_rows.bend as Rw
 import ./solver_say.bend as Y
 import ./solver_told.bend as To
-import ./ones_known.bend as Ok
 
 # Law.Hints
 # =========
