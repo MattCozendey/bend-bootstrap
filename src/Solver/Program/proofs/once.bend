@@ -488,5 +488,5 @@ def page_one(+m: Nat, +batch: List<&2, D.Question>, +next: Nat, +c: V.Compiled, 
 def law_only(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Law.Only(Sp.solver(~X, ~make, ~edit, ~propose, ~steps)):
   +i => +batch => implied => s => h => +fuel => +limits =>
     Wt.page(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, x => Once.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, batch, x),
-      c => again => +next => r => n => +c2 => fuel2 => went => s2 => done => n2 => +at => +w => g => +q => hq => +k => eq =>
+      c => again => +next => r => n => +c2 => fuel2 => went => s2 => done => n2 => st2 => +at => +w => g => +q => hq => +k => eq =>
         page_one(P.Limits.m(limits), batch, next, c2, i, P.Limits.room(limits), Bo.went_ok(i, c, fuel, c2, fuel2, went), at, w, g, q, hq, k, eq))
