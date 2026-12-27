@@ -526,19 +526,33 @@ def then_keep(first: Bool, +ws: List<&2, V.Want>, +ws2: List<&2, V.Want>, +i: D.
 def of_keep(t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ag: Bool, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t)) -> Works(k, ks, open, Wo(t, i, names, over, q, ag)):
   match t:
     case V.Tried{+w, +x, +ps, +os, +fs, +rs, +g}:
-      +ws = V.Wants.of([q], names, False{}, x, ps, fs, Sl.Instance.open(i), over)
-      then_keep(Bool.or(V.Wants.any(ws), Bool.not(ag)), ws, V.Wants.of([q], names, True{}, x, ps, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g, k, ks, open, h)
+      +ws = V.Wants.of([q], names, False{}, x, ps, os, fs, Sl.Instance.open(i), over)
+      then_keep(Bool.or(V.Wants.any(ws), Bool.not(ag)), ws, V.Wants.of([q], names, True{}, x, ps, os, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g, k, ks, open, h)
 
 def Worked.t(w: V.Worked) -> V.Tried:
   match w:
     case V.Worked{_, t}:
       t
 
-def kept_keep(r: V.Heard & Cr.Core, +j: V.Job, +t: V.Tried, +at: Nm.Trie<U32>, +m: Nat, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ag: Bool, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t), ih: @w: V.Work -> @st: V.Stay -> @h: Works(k, ks, open, w) -> Kept(k, ks, open, Worked.t(Go(m, w, i, names, over, q, ag, st)))) ->
+def kept_heard_keep(h: V.Heard, +j: V.Job, t: V.Tried, +k: Nat, +ks: Names(), +open: Names(), h0: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.kept.heard(h, j, t)):
+  match h t:
+    case V.Heard{Nil{}, _} V.Tried{_, _, _, _, _, _, _}:
+      h0
+    case V.Heard{Con{+y, +ys}, _} V.Tried{_, +x, _, _, +fs, _, _}:
+      +c = V.Names.part(ks, x)
+      +f = {V.Failed{j, Con{y, ys}, False{}} : V.Failed}
+      K.le.trans(k, V.Fails.step(fs, ks, c, open), V.Fails.step(V.Fails.add(fs, f), ks, c, open), h0, add_keep(fs, f, ks, c, open))
+
+def kept_of_keep(+ds: List<&2, Bk.Def>, +bs: List<&2, Word(8n)>, +j: V.Job, t: V.Tried, +k: Nat, +ks: Names(), +open: Names(), h0: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.kept.of(ds, bs, j, t)):
+  match t:
+    case V.Tried{+w, +x, +ps, +os, +fs, +rs, +g}:
+      kept_heard_keep(V.Heard.of(ds, bs, 0n, Nil{}, True{}), j, V.Tried{w, x, ps, V.Ones.kept(ds, bs, V.Part.s(V.Job.old(j)), os), fs, rs, g}, k, ks, open, h0)
+
+def kept_keep(r: List<&2, Word(8n)> & Cr.Core, +j: V.Job, +t: V.Tried, +at: Nm.Trie<U32>, +m: Nat, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ag: Bool, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t), ih: @w: V.Work -> @st: V.Stay -> @h: Works(k, ks, open, w) -> Kept(k, ks, open, Worked.t(Go(m, w, i, names, over, q, ag, st)))) ->
   Kept(k, ks, open, Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Tried.kept(r, j, t, at), i, names, over, [q], ag), w => st => V.Work.go(m, w, i, names, over, [q], ag, st))))):
   match r:
-    case (+y, c):
-      ih(Wo(V.Tried.heard(y, j, t), i, names, over, q, ag), V.Stay.kept{c, at}, of_keep(V.Tried.heard(y, j, t), i, names, over, q, ag, k, ks, open, heard_keep(y, j, t, k, ks, open, h)))
+    case (+bs, c):
+      ih(Wo(V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t), i, names, over, q, ag), V.Stay.kept{c, at}, of_keep(V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t), i, names, over, q, ag, k, ks, open, kept_of_keep(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t, k, ks, open, h)))
 
 def ran_keep(stays: Bool, +j: V.Job, +t: V.Tried, st: V.Stay, +m: Nat, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ag: Bool, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t), ih: @w: V.Work -> @st: V.Stay -> @h: Works(k, ks, open, w) -> Kept(k, ks, open, Worked.t(Go(m, w, i, names, over, q, ag, st)))) ->
   Kept(k, ks, open, Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, [q], ag), w => st => V.Work.go(m, w, i, names, over, [q], ag, st))))):
