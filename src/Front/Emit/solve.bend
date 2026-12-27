@@ -418,11 +418,17 @@ def Told.of(a: Asked, l: U32) -> Told:
 def Rows.cap(rows: U32) -> U32:
   U32.shln(1, U32.to_nat(rows))
 
+# no fact of all defs (Solver/Core/eval.bend, Facts) is kept or read: more defs come in between the questions
+def World.quiet(w: S.World) -> S.World:
+  match w:
+    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, _, open}:
+      S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, 0, open}
+
 # as many steps as there is room for terms
 def St.room(s: S.St, rows: U32) -> S.St:
   match s:
     case S.St{rs, _, S.Stay{heads, mask, weak, +n, g, new, w}}:
-      S.St{rs, U32.sub(U32.sub(Rows.cap(rows), n), 1), S.Stay{heads, mask, weak, n, g, new, w}}
+      S.St{rs, U32.sub(U32.sub(Rows.cap(rows), n), 1), S.Stay{heads, mask, weak, n, g, new, World.quiet(w)}}
 
 def St.stamp(s: S.St, g: U32) -> S.St & U32:
   match s:
