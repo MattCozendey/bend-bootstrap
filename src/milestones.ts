@@ -8,6 +8,7 @@
 //      the first holds the Bend versions that the theorems are about, exactly, and the programs of the
 //      others are made of its defs. README 2.2, 2.3 and 2.5.
 //      src/Solver/scripts/MissingWhole.lean does the same for the laws of the solver, and its program.
+//      src/Joining/scripts/BendLaws.lean: the laws of src/laws.txt are as they were frozen.
 //      A book that an earlier run, or src/verdict.ts, left in WORK is kept when what it was lowered
 //      from is the same.
 //   3. src/Wasm/scripts/WasmTests.lean on src/Wasm/tests/bin: no assertion fails or runs out of
@@ -204,6 +205,7 @@ run(
     PROGRAM: at("solver.bendtt"),
   }),
 );
+run(getLake(["lean", "src/Joining/scripts/BendLaws.lean", "--", "--tstack=4194304"], { BOOK: book }));
 console.log(
   "2. ok: main.bend's book holds the proven Bend versions exactly, and server.bend, front.bend and the solver's program are made of them",
 );

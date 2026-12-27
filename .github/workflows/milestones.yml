@@ -65,21 +65,23 @@ jobs:
       - name: Type check
         run: bun install --frozen-lockfile && bun run typecheck
 
-      # each line of the base's src/statements.txt must stay as it is: a statement may be added,
-      # not changed or deleted
+      # each line of the base's src/statements.txt and src/laws.txt must stay as it is: a statement may be
+      # added, not changed or deleted. The step Milestones checks the fingerprints of src/laws.txt
       - name: Statements
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           lake lean src/Joining/scripts/Statements.lean
-          if git cat-file -e "$BASE:src/statements.txt" 2>/dev/null; then
-            git show "$BASE:src/statements.txt" | grep -vxFf src/statements.txt > "$RUNNER_TEMP/gone" || true
-            if [ -s "$RUNNER_TEMP/gone" ]; then
-              echo "changed or deleted since $BASE:"
-              cat "$RUNNER_TEMP/gone"
-              exit 1
+          for file in src/statements.txt src/laws.txt; do
+            if git cat-file -e "$BASE:$file" 2>/dev/null; then
+              git show "$BASE:$file" | grep -vxFf "$file" > "$RUNNER_TEMP/gone" || true
+              if [ -s "$RUNNER_TEMP/gone" ]; then
+                echo "changed or deleted in $file since $BASE:"
+                cat "$RUNNER_TEMP/gone"
+                exit 1
+              fi
             fi
-          fi
+          done
 
       # also when the step Statements failed: a changed statement asks for the owner's look, and
       # the milestones still show their own result
