@@ -254,7 +254,7 @@ def enough_last(fs: Go.Fs(), +ks: Names(), +c: V.Part, +open: Names(), h: {V.Fai
 # ------------------------------
 
 type End<-t: V.Tried, -ks: Names(), -open: Names()> is Data:
-  End.all{h: {V.Parts.all(ks, V.Tried.parts(t)) == True{} : Bool}}
+  End.all{h: {V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)) == True{} : Bool}}
   End.clear{h: {V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))) == True{} : Bool}}
   End.last{l: Last<V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open>}
 
@@ -282,7 +282,7 @@ def read_end(enough: Bool, near: Bool, +t: V.Tried, +ks: Names(), +open: Names()
         +a => (End.clear{a}),
         +b => (End.last{are_last(fs, ks, c, open, hm, b)}))
 
-def look_end(proven: Bool, +t: V.Tried, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: {V.Part.meets(V.Names.part(ks, V.Tried.x(t)), open) == False{} : Bool}, +nh: {Y.Names.meet(ks, over) == False{} : Bool}, ep: {V.Parts.all(ks, V.Tried.parts(t)) == proven : Bool},
+def look_end(proven: Bool, +t: V.Tried, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: {V.Part.meets(V.Names.part(ks, V.Tried.x(t)), open) == False{} : Bool}, +nh: {Y.Names.meet(ks, over) == False{} : Bool}, ep: {V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)) == proven : Bool},
   h: {V.Want.look(proven, True{}, V.Tried.x(t), V.Tried.fails(t), ks, open, over, Nil{}) == Nil{} : List<&2, V.Want>}) -> End<t, ks, open>:
   match proven:
     case True{}:
@@ -292,7 +292,7 @@ def look_end(proven: Bool, +t: V.Tried, +ks: Names(), +open: Names(), +over: Nm.
       read_end(V.Fails.enough(True{}, fs, ks, False{}), V.Fails.near(fs, ks), t, ks, open, hm, {==},
         (%nh : {V.Want.read(V.Fails.enough(True{}, fs, ks, _), V.Fails.near(fs, ks), True{}, V.Tried.x(t), fs, ks, open, Nil{}) == Nil{} : List<&2, V.Want>}; h))
 
-def settled_look(t: V.Tried, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Go.Settled(ks, open, over, t)) -> {Go.Wanted(True{}, V.Tried.x(t), V.Tried.parts(t), V.Tried.fails(t), ks, open, over) == Nil{} : List<&2, V.Want>}:
+def settled_look(t: V.Tried, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Go.Settled(ks, open, over, t)) -> {Go.Wanted(True{}, V.Tried.x(t), V.Tried.parts(t), V.Tried.ones(t), V.Tried.fails(t), ks, open, over) == Nil{} : List<&2, V.Want>}:
   match t h:
     case V.Tried{_, _, _, _, _, _, _} Sp.And{_, b}:
       b
@@ -305,6 +305,6 @@ def kept_step(t: V.Tried, +ks: Names(), +open: Names(), h: Go.Kept(3n, ks, open,
 def end_of(+t: V.Tried, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: {V.Part.meets(V.Names.part(ks, V.Tried.x(t)), open) == False{} : Bool}, +nh: {Y.Names.meet(ks, over) == False{} : Bool}, s: Go.Stage<ks, open, over, 3n, t>) -> End<t, ks, open>:
   match s:
     case Go.Stage.done{h}:
-      look_end(V.Parts.all(ks, V.Tried.parts(t)), t, ks, open, over, hm, nh, {==}, settled_look(t, ks, open, over, h))
+      look_end(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), t, ks, open, over, hm, nh, {==}, settled_look(t, ks, open, over, h))
     case Go.Stage.at{h}:
       End.last{step_last(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open, kept_step(t, ks, open, h))}
