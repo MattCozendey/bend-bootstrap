@@ -387,42 +387,44 @@ def Log.at(
   Log.if(U32.is_eq(x, turn), seen, log, logged, k, turn, book, bm, defs, same, mark, open)
 
 # the def under the name k, and in the log that its type (part 0) or its body (part 1) was read
+# what the book has for a part of a def, and the book after the read
+type Seen is Type:
+  Seen{w: S.World, x: U32, f: U32}
+
 def Def.view(
   r: Array<S.Def> & S.Def, k: U32, part: U32, body: Bool,
-  book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, +open: Bool,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
-) -> Got:
+  book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, +open: Bool
+) -> Seen:
   (defs, x) = r
   S.Def{_, ty, v, +f} = x
   +key = U32.add(U32.shl(k), part)
-  Got{
-    S.St{
-      rows, heads, mask, weak, n, g, new, left,
-      Log.at(Array.get(U32, seen, key), log, logged, key, turn, book, bm, defs, same, mark, open)},
+  Seen{
+    Log.at(Array.get(U32, seen, key), log, logged, key, turn, book, bm, defs, same, mark, open),
     Bool.pick(U32, body, Bool.pick(U32, Bool.and(Bool.not(open), U32.is_eq(U32.and(f, 1), 1)), 0, v), ty),
     U32.shr(f)}
 
-def Def.world(
-  w: S.World, +k: U32, part: U32, body: Bool,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
-) -> Got:
+def Def.world(w: S.World, +k: U32, part: U32, body: Bool) -> Seen:
   match w:
     case S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
-      Def.view(
-        Array.get(S.Def, defs, k), k, part, body, book, bm, same, seen, log, logged, turn, mark, open,
-        rows, heads, mask, weak, n, g, new, left)
+      Def.view(Array.get(S.Def, defs, k), k, part, body, book, bm, same, seen, log, logged, turn, mark, open)
+
+def Def.seen(
+  sn: Seen, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
+) -> Got:
+  Seen{w, x, f} = sn
+  Got{S.St{rows, heads, mask, weak, n, g, new, left, w}, x, f}
 
 # the body of the def of the name k: 0 when it does not unfold
 def Def.body(s: S.St, k: U32) -> Got:
   match s:
     case S.St{rows, heads, mask, weak, n, g, new, left, w}:
-      Def.world(w, k, 1, True{}, rows, heads, mask, weak, n, g, new, left)
+      Def.seen(Def.world(w, k, 1, True{}), rows, heads, mask, weak, n, g, new, left)
 
 # its type: 0 when there is no such def
 def Def.type(s: S.St, k: U32) -> Got:
   match s:
     case S.St{rows, heads, mask, weak, n, g, new, left, w}:
-      Def.world(w, k, 0, False{}, rows, heads, mask, weak, n, g, new, left)
+      Def.seen(Def.world(w, k, 0, False{}), rows, heads, mask, weak, n, g, new, left)
 
 # The machine
 # -----------
