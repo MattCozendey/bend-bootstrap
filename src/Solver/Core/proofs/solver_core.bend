@@ -39,12 +39,18 @@ def Core.By(+i: S.Instance, +c: V.Compiled, +fuel: U32, +qs: List<&2, S.Question
 def Fits(+i: S.Instance) -> Unit -> Bool:
   u => V.Instance.fits(i, Sp.Names.marked(i), Bad(i))
 
+# the part of the core that stays, and that it fits, once more
+def with_fits(-st: V.Stay, -i: S.Instance, h: Sp.Stay.Part<st, i>, -R: Type, k: Sp.Stay.Part<st, i> -> Sp.Stay.Fits(i, st) -> R) -> R:
+  match h:
+    case Sp.Stay.Part{ks, closed, ok, +f}:
+      k(Sp.Stay.Part{ks, closed, ok, f}, f)
+
 # the work of n units, with the core that stays (./solver_worked.bend)
 def all_st(n: Nat, +t: V.Tried, +i: S.Instance, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, st: V.Stay, h: Sp.Tried.Ok(i, t), hs: Sp.Stay.Part<st, i>,
   ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}) ->
   @-G: (V.Worked & V.Stay -> Type) -> (@y: V.Worked & V.Stay -> W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, y)) -> G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, y))> -> Sp.Stay.Part<Pair.snd(V.Worked, V.Stay, y), i> -> G(y)) ->
     G(V.Work.all(n, t, i, Sp.Names.marked(i), over, qs, again, Fits(i), st)):
-  G => k => Wd.all_by(n, t, i, Sp.Names.marked(i), over, qs, again, Fits(i), st, h, hs, {==}, ew, G, k)
+  G => k => with_fits(st, i, hs, G(V.Work.all(n, t, i, Sp.Names.marked(i), over, qs, again, Fits(i), st)), hs2 => sf => Wd.all_by(n, t, i, Sp.Names.marked(i), over, qs, again, Fits(i), st, h, hs2, sf, {==}, ew, G, k))
 
 def paid(y: V.Worked & V.Stay, +i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t), ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)),
   us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), ok: W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, y)), g: G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, y))>, hs: Sp.Stay.Part<Pair.snd(V.Worked, V.Stay, y), i>, -R: V.Paid & V.Stay -> Type,

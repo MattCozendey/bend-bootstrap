@@ -18,6 +18,7 @@ import ./solver_work.bend as W
 import ../../../Compiler/shared/wasm/num.bend as N
 import ./solver_stay.bend as St
 import ./solver_worked.bend as Wd
+import ./solver_core.bend as Co
 
 # The work of the core over a page break
 # ======================================
@@ -476,8 +477,8 @@ def or_more(+n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: 
       %Equal.sym(V.Stay, r, st, e) : G.Grows<At(n, V.Work.of(t, i, names, over, qs, False{}), i, names, over, qs, False{}, _), At(n, V.Work.of(t, i, names, over, qs, True{}), i, names, over, qs, True{}, _)>
       of_more(n, t, i, names, over, qs, st, h, hs, sf, ew, r => u => st => h => hs => sf => ew => go_more(n, r, u, i, names, over, qs, st, h, hs, sf, ew))
 
-def all_more(n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, -fits: Unit -> Bool, st: V.Stay, +h: Sp.Tried.Ok(i, t), hs: Sp.Stay.Part<st, i>,
-  +hf: {fits == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}, +ew: Wd.World.Is(i, t)) ->
+def all_more(n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, fits: Unit -> Bool, st: V.Stay, +h: Sp.Tried.Ok(i, t), hs: Sp.Stay.Part<st, i>,
+  +hf: {fits(Unit{}) == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}, +ew: Wd.World.Is(i, t)) ->
   G.Grows<G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.all(n, t, i, names, over, qs, False{}, fits, st))), G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.all(n, t, i, names, over, qs, True{}, fits, st)))>:
   match n:
     case 0n:
@@ -485,5 +486,6 @@ def all_more(n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: 
     case 1n+(+n):
       +ks = V.Asks.names(qs, names)
       +fi = V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i)))
-      or_more(1n+n, t, i, names, over, qs, V.Stay.or(fits, st, V.Tried.x(t), ks),
-        St.or_is(fits, st, V.Tried.x(t), ks, i, u => St.fresh_part(V.Tried.x(t), ks, i, Wd.shelf_for(t, i, h, ew), Equal.trans(Bool, fi, fits, True{}, Equal.sym(Bool, fits, fi, hf), u)), hs, hf), h, ew)
+      Co.with_fits(st, i, hs, G.Grows<G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.all(1n+n, t, i, names, over, qs, False{}, fits, st))), G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.all(1n+n, t, i, names, over, qs, True{}, fits, st)))>,
+        hs2 => sf => or_more(1n+n, t, i, names, over, qs, V.Stay.or(fits, st, V.Tried.x(t), u => ks),
+          St.or_is(fits, st, V.Tried.x(t), u => ks, i, u => St.fresh_part(V.Tried.x(t), ks, i, Wd.shelf_for(t, i, h, ew), Equal.trans(Bool, fi, fits(Unit{}), True{}, Equal.sym(Bool, fits(Unit{}), fi, hf), u)), hs2, hf, sf), h, ew))
