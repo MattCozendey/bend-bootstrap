@@ -18,19 +18,19 @@ import ./sealed_twice.bend as Sw
 # A fact holds of the sealed book and of the book. With heads (Sn.Shuts, Se.Sealed) it is the same fact: the sealed book
 # sealed again is the sealed book, and what holds of the sealed book holds of the book (Hd)
 
-def factw_shut(-N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Weak, p: St.FactW<N, ds, w, x>) -> St.FactW<Sn.Shuts(N), Se.Sealed(ds), w, x>:
+def factw_shut(-N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Weak, p: St.FactW<N, ds, w, x>) -> St.FactW<Sn.Shuts(N), Se.Sealed(ds), w, x>:
   match p:
     case St.FactW.none{e}:
       St.FactW.none{e}
     case St.FactW.is{s, +t, +r, e, nz, +T, +R, pt, pr, +q, q2, tr, nn}:
-      St.FactW.is{s, t, r, e, nz, T, R, Sn.is_shut(N, no, w, t, T, pt), Sn.is_shut(N, no, w, r, R, pr), (%Sw.sealed_twice(ds) : MF.Run<_, T, R>; q), q, tr, nn}
+      St.FactW.is{s, t, r, e, nz, T, R, Sn.is_shut(N, no, w, t, T, pt), Sn.is_shut(N, no, w, r, R, pr), (%Equal.sym(List<&2, Bk.Def>, Se.Sealed(Se.Sealed(ds)), Se.Sealed(ds), Sw.sealed_twice(ds)) : MF.Run<_, T, R>; q), q, tr, nn}
 
-def facts_shut(-N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Same, p: St.FactS<N, ds, w, x>) -> St.FactS<Sn.Shuts(N), Se.Sealed(ds), w, x>:
+def facts_shut(-N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Same, p: St.FactS<N, ds, w, x>) -> St.FactS<Sn.Shuts(N), Se.Sealed(ds), w, x>:
   match p:
     case St.FactS.none{e}:
       St.FactS.none{e}
     case St.FactS.is{s, +a, +b, r, e, nz, +A, +B, pa, pb, +q, q2, nn}:
-      St.FactS.is{s, a, b, r, e, nz, A, B, Sn.is_shut(N, no, w, a, A, pa), Sn.is_shut(N, no, w, b, B, pb), (%Sw.sealed_twice(ds) : TD.ConvD<_, A, B>; q), q, nn}
+      St.FactS.is{s, a, b, r, e, nz, A, B, Sn.is_shut(N, no, w, a, A, pa), Sn.is_shut(N, no, w, b, B, pb), (%Equal.sym(List<&2, Bk.Def>, Se.Sealed(Se.Sealed(ds)), Se.Sealed(ds), Sw.sealed_twice(ds)) : TD.ConvD<_, A, B>; q), q, nn}
 
 def factw_back(-N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Weak, p: St.FactW<Sn.Shuts(N), Se.Sealed(ds), w, x>) -> St.FactW<N, ds, w, x>:
   match p:
@@ -46,14 +46,14 @@ def facts_back(-N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, -w: Mg.R
     case St.FactS.is{s, +a, +b, r, e, nz, +A, +B, pa, pb, q, +q2, nn}:
       St.FactS.is{s, a, b, r, e, nz, A, B, Sh.is_unshut(N, no, w, a, A, pa), Sh.is_unshut(N, no, w, b, B, pb), q2, Hd.convs(Se.Sealed(ds), ds, Se.own_heads(ds), A, B, q2), nn}
 
-def factws_shut(-N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -a: Ar.Tree<S.Weak>, p: Ar.All<S.Weak, h => St.FactW<N, ds, w, h>, a>) -> Ar.All<S.Weak, h => St.FactW<Sn.Shuts(N), Se.Sealed(ds), w, h>, a>:
+def factws_shut(-N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, -w: Mg.Rows, -a: Ar.Tree<S.Weak>, p: Ar.All<S.Weak, h => St.FactW<N, ds, w, h>, a>) -> Ar.All<S.Weak, h => St.FactW<Sn.Shuts(N), Se.Sealed(ds), w, h>, a>:
   match p:
     case Ar.All.leaf{+x, px, e}:
       Ar.All.leaf{x, factw_shut(N, no, ds, w, x, px), e}
     case Ar.All.node{+xs, +ys, l1, l2, e}:
       Ar.All.node{xs, ys, factws_shut(N, no, ds, w, xs, l1), factws_shut(N, no, ds, w, ys, l2), e}
 
-def factss_shut(-N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -a: Ar.Tree<S.Same>, p: Ar.All<S.Same, h => St.FactS<N, ds, w, h>, a>) -> Ar.All<S.Same, h => St.FactS<Sn.Shuts(N), Se.Sealed(ds), w, h>, a>:
+def factss_shut(-N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, -w: Mg.Rows, -a: Ar.Tree<S.Same>, p: Ar.All<S.Same, h => St.FactS<N, ds, w, h>, a>) -> Ar.All<S.Same, h => St.FactS<Sn.Shuts(N), Se.Sealed(ds), w, h>, a>:
   match p:
     case Ar.All.leaf{+x, px, e}:
       Ar.All.leaf{x, facts_shut(N, no, ds, w, x, px), e}
