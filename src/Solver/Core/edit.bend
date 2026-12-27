@@ -502,7 +502,7 @@ def Tried.at(world: List<&2, Bk.Term>, +x: Sh.Shelf, parts: List<&2, V.Part>, on
   +fails = fails
   Tried.with(
     w, Shelf.change(Change.is_body(typed, change, Sl.Instance.open(i), old), Change.is_new(once, Change.place(change, names), change), u => Change.spot(Mark.is_twice(once), n, names, ds), change, x, u => Sh.Shelf.of(D.Instance.fill(j, w))), Parts.out(gone, Fails.parts(Fails.gone(fails, gone), ds, parts), ds, n),
-    O.Ones.more(O.Ones.change(ones, n, typed), n, Change.refs(change, old)), Fails.kept(fails, gone))
+    O.Ones.more(O.Ones.change(ones, n, typed, gone), n, Change.refs(change, old)), Fails.kept(fails, gone))
 
 def Tried.change(t: V.Tried, +i: D.Instance, +j: D.Instance, +names: Nm.Trie<Bool>, +change: Sl.Change) -> V.Tried:
   match t:
