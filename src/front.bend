@@ -9,7 +9,7 @@
 # A foreign def has no body in Bend, and neither have Base's operations of F32. In a book for B such a def goes out as a term
 # of its type that does nothing. For M, some of Base's have a body: an effect asks the host (Front/Host/impl.bend), and a
 # main that is an IO becomes a session (README 1.3); an operation of F32 computes (Front/Host/float.bend, README 5.3). A
-# program whose main runs another one has no module.
+# program whose main runs another one has no module, and neither has one with a main that no host can run.
 #
 # Front/Gate/impl.bend goes from the book to the result, and Front/Gate/spec.bend has its law.
 #
@@ -50,7 +50,7 @@ def Program.write(r: L.Res, module: Bool) -> G.Written:
       +w = L.Load.program(l)
       Written.of(S.C.bind(Unit, List<&2, Kr.Def>, La.Book.laws(), u => do S.C<List<&2, Kr.Def>>:
         +ds : List<&2, Kr.Def> <- E.Book.emit()
-        S.C.if(Unit, module, u => La.Book.no_bare(ds), u => S.C.pure(Unit, Unit{}))
+        S.C.if(Unit, module, u => S.C.bind(Unit, Unit, La.Book.no_bare(ds), u => La.Book.runs()), u => S.C.pure(Unit, Unit{}))
         return ds)(S.Run{S.St.first(P.World.book(w), P.World.names(w)), Q.Ses.first}))
 
 def main(p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:

@@ -385,7 +385,10 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
     case 1n+p Job.term_at{T.Ap{_, _}, _, t, live}:
       Emit.go(p, Job.spine{t, live}, Sc.Scope.with_sub(s, False{}))
     case 1n+p Job.term_at{T.Adt{+k, xs, _}, _, _, live}:
-      S.C.bind(Maybe<&2, T.Tld>, P.Res, S.C.tld(k), d => Emit.go(p, Job.args{P.Head.item{k}, Sc.Tld.type(d), xs, live}, Sc.Scope.with_sub(s, False{})))
+      do S.C<P.Res>:
+        +d : Maybe<&2, T.Tld> <- S.C.tld(k)
+        S.C.need(C.Tld.is_data(d), k, "a declared datatype (a def takes its arguments in parentheses)")
+        Emit.go(p, Job.args{P.Head.item{k}, Sc.Tld.type(d), xs, live}, Sc.Scope.with_sub(s, False{}))
     case 1n+p Job.term_at{T.Typ{g}, _, _, _}:
       do S.C<P.Res>:
         q : Kr.Ker <- P.got(Emit.go(p, Job.term{g, False{}}, Sc.Scope.with_sub(s, False{})))
@@ -545,6 +548,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
     case 1n+p Job.inst{+k, +xs, +live}:
       do S.C<P.Res>:
         +d : Maybe<&2, T.Tld> <- S.C.tld(k)
+        S.C.need(Bool.not(C.Tld.is_family(d)), k, "its arguments in <> (it is a datatype)")
         S.C.if(Unit, Bool.and(live, Bool.not(Sc.Scope.dead(s))), u => I.Going.ready(d), u => S.C.pure(Unit, Unit{}))
         S.C.if(P.Res, Nat.is_lt(T.Term.len(xs), I.Tld.x(d)), u => P.out("a template short of its ~ arguments"),
           u => Emit.go(p, Job.args{P.Head.item{k}, Sc.Tld.type(d), xs, live}, s))

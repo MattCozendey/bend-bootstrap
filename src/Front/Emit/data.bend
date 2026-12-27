@@ -36,6 +36,21 @@ def Cons.left(cs: List<&2, T.Con>, +r: List<&2, U32>) -> List<&2, T.Con>:
     case Con{T.Cst{+k, n, X}, cs}:
       Cons.keep(U32s.has(r, k), T.Cst{k, n, X}, Cons.left(cs, r))
 
+def Tld.is_data(t: Maybe<&2, T.Tld>) -> Bool:
+  match t:
+    case Some{T.Dat{_, _, _, _, _, _}}:
+      True{}
+    case _:
+      False{}
+
+# whether t is a datatype with parameters
+def Tld.is_family(t: Maybe<&2, T.Tld>) -> Bool:
+  match t:
+    case Some{T.Dat{1n+_, _, _, _, _, _}}:
+      True{}
+    case _:
+      False{}
+
 def Fam.of(t: Maybe<&2, T.Tld>, r: List<&2, U32>, k: U32) -> S.C(Data_):
   match t:
     case Some{T.Dat{n, _, _, cs, _, _}}:
