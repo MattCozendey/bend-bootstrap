@@ -327,14 +327,16 @@ def Heard.why(h: V.Heard) -> List<&2, V.Why>:
       why
 
 # What the core said of the defs of the job. fresh: a core that got only all that their names rest on. kept: the core
-# that stays, which got the whole book, for a run with no choices in an instance that fits, at the first sizes. It was
-# asked for the names of the job only, so it is never sure of the others: its failure is a hint only
+# that stays, which got a part of the book that names nothing else (the defs of ks), for a run with no choices in an
+# instance that fits, at the first sizes. It was asked for the names of the job only, so it is never sure of the others:
+# its failure is a hint only
 type Heard.Of<-i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -h: V.Heard> is Data:
   Heard.fresh{e: {V.Job.heard(j, x) == h : V.Heard}}
   Heard.kept{
     bs: List<&2, Word(8n)>, fits: Fits(i), stays: {V.Job.stays(j) == True{} : Bool},
     e: {V.Heard{Heard.why(V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{})), False{}} == h : V.Heard},
-    said: Said.all(D.Instance.fill(i, world), V.Kept.book(V.Job.asked(j), x), V.Part.s(V.Job.old(j)), bs)}
+    ks: List<&2, List<&2, Word(8n)>>, closed: {Sl.Defs.within(D.Defs.keep(D.Instance.fill(i, world), ks), ks) == True{} : Bool},
+    said: Said.all(D.Defs.keep(D.Instance.fill(i, world), ks), V.Kept.book(V.Job.asked(j), x), V.Part.s(V.Job.old(j)), bs)}
 
 # the failure is what the core said of all that the names of the job rest on
 def Failed.Ok(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, f: V.Failed) -> Data:
@@ -510,16 +512,22 @@ def Stay.Ok(st: V.Stay, ds: List<&2, Bk.Def>) -> Type:
 def Stay.book(+i: D.Instance) -> List<&2, Bk.Def>:
   D.Instance.fill(i, V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)))
 
+# The core that stays has a part of that book: the defs of the names ks, which name no other def
+type Stay.Part<-st: V.Stay, -i: D.Instance> is Type:
+  Stay.Part{
+    ks: List<&2, List<&2, Word(8n)>>, closed: {Sl.Defs.within(D.Defs.keep(Stay.book(i), ks), ks) == True{} : Bool},
+    ok: Stay.Ok(st, D.Defs.keep(Stay.book(i), ks))}
+
 # The value of the proposer is not looked at
 def Kept.Represents(-K: Type, kept: F.Kept<K>, i: D.Instance) -> Type:
   match kept:
     case F.Kept{c, _, st}:
-      Sigma<Represents(c, i), _ => Stay.Ok(st, Stay.book(i))>
+      Sigma<Represents(c, i), _ => Stay.Part<st, i>>
 
 def Session.Serves(-K: Type, s: F.Session<K>, i: D.Instance, batch: List<&2, D.Question>, implied: Contract.ImpliedVerdict) -> Type:
   match s:
     case F.Session{s, _, st}:
-      Sigma<Serves(s, i, batch, implied), _ => Stay.Ok(st, Stay.book(i))>
+      Sigma<Serves(s, i, batch, implied), _ => Stay.Part<st, i>>
 
 def Session.Covers(-K: Type, s: F.Session<K>, at: Nat) -> Data:
   match s:
