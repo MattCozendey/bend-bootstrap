@@ -67,7 +67,7 @@ type Fast<-c: St.Ctx, -w: Mg.Rows, -h: U32, -f: Nat, -body: U32, -H: Bk.Term> is
 
 # the rules that take two numbers
 def Two(+f: Nat) -> Bool:
-  Bool.and(Nat.is_lt(2n, f), Nat.is_lt(f, 6n))
+  Bool.or(Bool.and(Nat.is_lt(2n, f), Nat.is_lt(f, 6n)), Nat.is_eq(f, 8n))
 
 type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
   Jobs.done{t: U32, X: Bk.Term, e: {j == E.Job.done{St.st(m), t} : E.Job}, pt: St.Is(c, w, t, X), tt: Sl.Tight(X), q: St.May<m, Runs(c, T0, X)>}
@@ -106,12 +106,12 @@ type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
     pz: St.Is(c, w, z, Z), tz: Sl.Tight(Z), hq: {S.Mask.keep(q) == q : U32}, py: St.Is(c, w, y, Y), ty: Sl.Tight(Y), hq2: {S.Mask.keep(q2) == q2 : U32}, ps: Sp.Args.Is(c, w, ys, YS),
     pr: St.Is(c, w, r, X), tr: Sl.Tight(X), hk: {U32.is_zero(k) == False{} : Bool}, lk: {U32.is_lt(k, 2147483648) == True{} : Bool},
     rz: St.May<m, Runs(c, Z, Sl.Suced(c, k, X))>}
-  # the argument of U32.from_nat is k successors of r
+  # the argument of U32.from_nat is n successors of r, and k is n modulo 2^32
   Jobs.count{
     t0: U32, h: U32, body: U32, k: U32, r: U32, H: Bk.Term, q: U32, z: U32, ys: E.Args, Z: Bk.Term, X: Bk.Term, YS: List<&2, Sp.Call>,
     e: {j == E.Job.count{St.st(m), t0, h, E.Args.arg{q, z, ys}, body, k, r} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, ys}, H, Con1(q, Z, YS)>,
     fa: Fast<c, w, h, 6n, body, H>, eH: {H == Bk.Term.Ref{Cn.Fn()} : Bk.Term}, bs: Nats<c>, ps: Sp.Args.Is(c, w, ys, YS),
-    pr: St.Is(c, w, r, X), tr: Sl.Tight(X), rz: St.May<m, Runs(c, Z, Sl.Suced(c, k, X))>}
+    pr: St.Is(c, w, r, X), tr: Sl.Tight(X), n: Nat, ek: {k == U32.from_nat(n) : U32}, rz: St.May<m, Runs(c, Z, Nu.Sucs(n, X))>}
   # the width of Word.from_nat is wd, below 2^10 + 1, and its number k successors of r
   Jobs.wcount{
     t0: U32, h: U32, body: U32, wd: U32, k: U32, r: U32, H: Bk.Term, q: U32, z: U32, q2: U32, y: U32, ys: E.Args, Z: Bk.Term, Y: Bk.Term, X: Bk.Term, YS: List<&2, Sp.Call>,

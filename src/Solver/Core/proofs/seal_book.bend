@@ -153,3 +153,5 @@ def rule_sealed(-N: Mg.Names, +s: Pc.Split<N>, +ds: Defs(), -k: Mg.Name, -v: Bk.
         dep_sealed(N, s, ds, Mg.Names.go(Kt.Kt.names(), 14n), Kt.Kt.u32(0n), e3)}
     case St.RuleOk.wnat{ef, ek, ev, e1, e2}:
       St.RuleOk.wnat{ef, ek, ev, dep_sealed(N, s, ds, Mg.Names.go(Kt.Kt.names(), 13n), Kt.Kt.step(), e1), dep_sealed(N, s, ds, Mg.Names.go(Kt.Kt.names(), 20n), Kt.Kt.wzero(), e2)}
+    case St.RuleOk.divmod{ef, ek, ev, e1}:
+      St.RuleOk.divmod{ef, ek, ev, dep_sealed(N, s, ds, Mg.Names.go(Kt.Kt.names(), 23n), Kt.Kt.divgo(), e1)}

@@ -232,6 +232,13 @@ A median edit takes 2 to 11 ms, and 95 of 100 at most 0.11 s. To measure: `bun s
 - Loops that build a list in order, such as map: a loop that fills the tail later could give 3 to 4 times (estimate).
 - One copy of functions that are equal: 75 KB in one module.
 - An undo that keeps the tables from before the last edit; a small module with only the changed functions, which needs a new law.
+- Laws about the hot code, so the compiler can change the algorithm or the data layout. The book's 14,129 proven equations, used as rewrites, gave at most -0.07% (branch `claude/measure-lawopt`, `measure/lawopt/results/`): they are about the compiler's spec and Base arithmetic, which the backend already makes native, and the hottest defs have no laws. Candidates:
+  - get-after-set for the name map (`Tab.get` after `Tab.set`; `Tab.get` alone is 56 G instructions of the parser);
+  - idempotence of evaluation (`Wnf.go`);
+  - fusion laws for the emitter (`Emit.go`, `Uses.join`);
+  - decode-after-encode for the book reader (`Reader.next`, `Book.read.token`), so a book already in memory is not read again.
+
+  A cost model must know native ops and strictness, and check that a rewrite is cheaper: a static cost picked the wrong direction for 4 of the 10 best rules, and one rule made a lazy def strict and ran out of call stack.
 
 ## 3. Laws to prove
 

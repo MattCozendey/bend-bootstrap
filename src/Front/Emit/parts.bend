@@ -841,12 +841,31 @@ def Con.need(m: Maybe<&2, T.Con>) -> S.C(T.Con):
     case None{}:
       S.C.out(T.Con, "an unknown constructor")
 
+# a constructor, and the datatype that it is of
+type Ctr is Data:
+  Ctr{c: T.Con, f: C.Data_}
+
+def Ctr.con(x: Ctr) -> T.Con:
+  match x:
+    case Ctr{c, _}:
+      c
+
+def Ctr.fam(x: Ctr) -> C.Data_:
+  match x:
+    case Ctr{_, f}:
+      f
+
 # the constructor k, and its datatype
-def Ctr.find(+k: U32) -> S.C(T.Con):
-  do S.C<T.Con>:
+def Ctr.with(+k: U32) -> S.C(Ctr):
+  do S.C<Ctr>:
     d : U32 <- Ctr.data(k)
-    f : C.Data_ <- C.C.fam(d, Nil{}, k)
-    Con.need(C.Cons.find(C.Fam.cs(f), k))
+    +f : C.Data_ <- C.C.fam(d, Nil{}, k)
+    c : T.Con <- Con.need(C.Cons.find(C.Fam.cs(f), k))
+    return Ctr{c, f}
+
+# the constructor k
+def Ctr.find(+k: U32) -> S.C(T.Con):
+  S.C.bind(Ctr, T.Con, Ctr.with(k), x => S.C.pure(T.Con, Ctr.con(x)))
 
 def Params.none(n: Nat) -> T.Term:
   match n:

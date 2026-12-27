@@ -96,6 +96,10 @@ def Node.new(q: K.Q, +t: U32, +key: U32, +a: U32, +b: U32, +head: U32) -> K.Q & 
     q = Node.set(Node.set(Node.set(Node.set(q, x, 12, con), x, 13, head), x, 14, 0), x, 15, 0)
     (K.Q.set(K.Q.set(Keep.go(4096n, q, t, Slot.of(t), stamp, x), K.Reg.nodes(), x), K.Reg.dirty(), 1), x)))))
 
+# a value of the book with no index in it, such as the literal of a word: one node, as its parts would fill the classes
+def Is.constant(+t: U32) -> Bool:
+  Bool.and(S.Ref.is_closed(t), U32.is_lt(t, 2147483648))
+
 # the node of t, which is a new one when there is none. 0: there is no room
 def Add(n: Nat, q: K.Q, +t: U32) -> K.Q & U32:
   match n:
@@ -117,7 +121,7 @@ def Add(n: Nat, q: K.Q, +t: U32) -> K.Q & U32:
             K.If(K.Q & U32, Bool.or(K.is_none(a), K.is_none(b)), q,
               q => (q, 0),
               q => Node.new(q, t, U32.or(4, u), a, b, head)))))),
-            q => K.If(K.Q & U32, S.Ref.is(t, S.K.TUP()), q,
+            q => K.If(K.Q & U32, Bool.and(S.Ref.is(t, S.K.TUP()), Bool.not(Is.constant(t))), q,
               q => K.Row(K.Q & U32, q, t, q => +u => +x => +y => _ =>
               K.On(K.Q & U32, Add(p, q, x), q => +a =>
               K.On(K.Q & U32, Add(p, q, y), q => +b =>

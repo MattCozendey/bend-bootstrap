@@ -645,11 +645,9 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         h : H.Heap <- S.C.heap
         w : Maybe<&2, U32> <- S.C.if(Maybe<&2, U32>, Sc.Scope.sub(s), u => S.C.pure(Maybe<&2, U32>, None{}), u => S.C.pure(Maybe<&2, U32>, P.Term.word(T.Ctr{k, xs}, h)))
         P.Opt.of(U32, w, v => Emit.go(p, Job.word{k, v}, s), u => do S.C<P.Res>:
-          +c : T.Con <- P.Ctr.find(k)
-          +d : U32 <- P.Ctr.data(k)
-          f : C.Data_ <- C.C.fam(d, Nil{}, k)
-          ps : T.Term <- P.Params.at(A, C.Fam.n(f))
-          B : T.Term <- S.C.fill(ps, C.Cst.type(c))
+          +cf : P.Ctr <- P.Ctr.with(k)
+          ps : T.Term <- P.Params.at(A, C.Fam.n(P.Ctr.fam(cf)))
+          B : T.Term <- S.C.fill(ps, C.Cst.type(P.Ctr.con(cf)))
           r : P.Res <- Emit.go(p, Job.fields{xs, B, live}, s)
           j : U32 <- I.Name.tt(k)
           P.ker(Kr.Ker.tuple(Con{Kr.Ker.Arg.of{T.Q1{}, Kr.Ker.lab{j}}, P.Res.as(r)})))

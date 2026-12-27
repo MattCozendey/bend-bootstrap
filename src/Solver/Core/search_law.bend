@@ -125,7 +125,17 @@ def Type.eql(q: K.Q, +t: U32) -> K.Q & U32:
     Under.with(U32.to_nat(n), q, t, c)))
 
 def Entry(+i: U32, f: U32) -> U32:
-  U32.add(U32.add(524288, U32.shln(i, 3n)), f)
+  U32.add(U32.add(524288, U32.shln(i, 4n)), f)
+
+# The far chain of a head: its laws in the order in which they were put, so the earliest ones (the library) first, by
+# field 7 of each entry. The near chain (field 2) has the latest ones first. Each entry keeps the first entry of the far
+# chain of its head (field 8) and how many entries the head has (field 9), so the head's latest entry knows both
+def Far.put(q: K.Q, +next: U32, +j: U32) -> K.Q:
+  K.If(K.Q, U32.is_zero(next), q,
+    q => K.Q.set(K.Q.set(q, Entry(j, 8), j), Entry(j, 9), 1),
+    q => K.On(K.Q, K.Q.get(q, Entry(next, 8)), q => +first =>
+    K.On(K.Q, K.Q.get(q, Entry(next, 9)), q => +n =>
+    K.Q.set(K.Q.set(K.Q.set(q, Entry(next, 7), j), Entry(j, 8), first), Entry(j, 9), U32.inc(n)))))
 
 # the law k of the place place, under the head h
 # side: the pattern, which is under more binders less than the equation
@@ -136,7 +146,8 @@ def Index.put(q: K.Q, +h: U32, +k: U32, +place: U32, +c: U32, +n: U32, +side: U3
     q => +j = U32.inc(i)
     K.On(K.Q, K.Q.get(q, U32.add(262144, h)), q => +next =>
     q = K.Q.set(K.Q.set(K.Q.set(q, Entry(j, 0), k), Entry(j, 1), c), Entry(j, 2), next)
-    K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(q, Entry(j, 3), n), Entry(j, 4), place), Entry(j, 5), side), Entry(j, 6), more), U32.add(262144, h), j), K.Reg.laws(), j))))
+    q = K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(q, Entry(j, 3), n), Entry(j, 4), place), Entry(j, 5), side), Entry(j, 6), more), U32.add(262144, h), j), K.Reg.laws(), j)
+    Far.put(q, next, j))))
 
 # the law k by the sides of its premises, for a law that says of a variable what it is. left: the binders of t
 def Index.when(m: Nat, q: K.Q, +t: U32, +k: U32, +place: U32, +c: U32, +n: U32, +left: U32) -> K.Q:
@@ -262,6 +273,30 @@ def Ways.closed(q: K.Q, +p: U32, +x: U32, +ws: List<&2, List<&2, U32>>) -> Ways:
     K.On(Ways, Cl.Same(q, x, z), q => +ok =>
     Ways.keep(q, ok, ws))))))
 
+# the quantity of the node x, of the key key, and the nodes of its two parts, when it is of the kind k: a call (1) or a
+# tuple (13); else no nodes. The parts of a constant of the book (Is.constant of search_class.bend) become nodes here,
+# when a pattern asks for them
+type Parts is Type:
+  Parts{q: K.Q, u: U32, a: U32, b: U32}
+
+def Parts.on(-R: Type, r: Parts, k: K.Q -> U32 -> U32 -> U32 -> R) -> R:
+  match r:
+    case Parts{q, u, a, b}:
+      k(q, u, a, b)
+
+def Parts.of(q: K.Q, +x: U32, +key: U32, +k: U32) -> Parts:
+  K.If(Parts, U32.is_eq(U32.shrn(key, 2n), k), q,
+    q => K.On(Parts, Cl.Node.get(q, x, 10), q => +a =>
+    K.On(Parts, Cl.Node.get(q, x, 11), q => +b =>
+    Parts{q, U32.and(key, 3), a, b})),
+    q => K.On(Parts, Cl.Node.term(q, x), q => +c =>
+    K.If(Parts, Bool.not(Bool.and(Bool.and(U32.is_eq(k, 13), U32.is_zero(key)), S.Ref.is(c, S.K.TUP()))), q,
+      q => Parts{q, 0, 0, 0},
+      q => K.Row(Parts, q, c, q => +u => +a => +b => _ =>
+      K.On(Parts, Cl.Add(64n, q, a), q => +na =>
+      K.On(Parts, Cl.Add(64n, q, b), q => +nb =>
+      Parts{q, u, na, nb}))))))
+
 # at most 6 ways
 def WAYS() -> Nat:
   6n
@@ -295,37 +330,26 @@ def Match(n: Nat, q: K.Q, work: Work, +ws: List<&2, List<&2, U32>>) -> Ways:
     case 1n++p Work.node{+t, +x}:
       K.On(Ways, Cl.Node.get(q, x, 9), q => +key =>
       +kind = U32.shrn(key, 2n)
-      K.If(Ways, K.is_call(t), q,
-        q => K.If(Ways, Bool.not(U32.is_eq(kind, 1)), q,
+      K.If(Ways, Bool.or(K.is_call(t), S.Ref.is(t, S.K.TUP())), q,
+        q => K.Row(Ways, q, t, q => +u => +f => +y => _ =>
+        Parts.on(Ways, Parts.of(q, x, key, Bool.pick(U32, K.is_call(t), 1, 13)), q => +v => +a => +b =>
+        K.If(Ways, Bool.or(Bool.not(U32.is_eq(u, v)), Bool.or(K.is_none(a), K.is_none(b))), q,
           q => Ways{q, Nil{}},
-          q => K.Row(Ways, q, t, q => +u => +f => +y => _ =>
-          K.On(Ways, Cl.Node.get(q, x, 10), q => +a =>
+          q => Ways.on(Ways, Match(p, q, Work.at{f, a}, ws), q => +ws2 =>
+          Match(p, q, Work.at{y, b}, ws2))))),
+        q => K.If(Ways, Bool.and(S.Ref.is(t, S.K.SUC()), U32.is_eq(kind, 14)), q,
+          q => K.Row(Ways, q, t, q => _ => +k => +y => _ =>
+          K.On(Ways, Cl.Node.get(q, x, 10), q => +j =>
           K.On(Ways, Cl.Node.get(q, x, 11), q => +b =>
-          K.If(Ways, Bool.not(U32.is_eq(u, U32.and(key, 3))), q,
+          K.If(Ways, U32.is_lt(j, k), q,
             q => Ways{q, Nil{}},
-            q => Ways.on(Ways, Match(p, q, Work.at{f, a}, ws), q => +ws2 =>
-            Match(p, q, Work.at{y, b}, ws2))))))),
-        q => K.If(Ways, Bool.and(S.Ref.is(t, S.K.TUP()), U32.is_eq(kind, 13)), q,
-          q => K.Row(Ways, q, t, q => +u => +f => +y => _ =>
-          K.On(Ways, Cl.Node.get(q, x, 10), q => +a =>
-          K.On(Ways, Cl.Node.get(q, x, 11), q => +b =>
-          K.If(Ways, Bool.not(U32.is_eq(u, U32.and(key, 3))), q,
-            q => Ways{q, Nil{}},
-            q => Ways.on(Ways, Match(p, q, Work.at{f, a}, ws), q => +ws2 =>
-            Match(p, q, Work.at{y, b}, ws2)))))),
-          q => K.If(Ways, Bool.and(S.Ref.is(t, S.K.SUC()), U32.is_eq(kind, 14)), q,
-            q => K.Row(Ways, q, t, q => _ => +k => +y => _ =>
-            K.On(Ways, Cl.Node.get(q, x, 10), q => +j =>
-            K.On(Ways, Cl.Node.get(q, x, 11), q => +b =>
-            K.If(Ways, U32.is_lt(j, k), q,
-              q => Ways{q, Nil{}},
-              q => K.If(Ways, U32.is_eq(j, k), q,
-                q => Match(p, q, Work.at{y, b}, ws),
-                q => K.On(Ways, Cl.Node.term(q, b), q => +z =>
-                K.On(Ways, K.Q.suc(q, U32.sub(j, k), z), q => +r =>
-                K.On(Ways, Cl.Add(64n, q, r), q => +c =>
-                Match(p, q, Work.at{y, c}, ws))))))))),
-            q => Ways{q, Nil{}}))))
+            q => K.If(Ways, U32.is_eq(j, k), q,
+              q => Match(p, q, Work.at{y, b}, ws),
+              q => K.On(Ways, Cl.Node.term(q, b), q => +z =>
+              K.On(Ways, K.Q.suc(q, U32.sub(j, k), z), q => +r =>
+              K.On(Ways, Cl.Add(64n, q, r), q => +c =>
+              Match(p, q, Work.at{y, c}, ws))))))))),
+          q => Ways{q, Nil{}})))
 
 # Premises
 # --------
