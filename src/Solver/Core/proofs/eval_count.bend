@@ -249,8 +249,9 @@ def flagged(-c: St.Ctx, -w: Mg.Rows, -k: U32, -x: S.Def, -o: Bool, -n: Mg.Name, 
       %Equal.sym(S.Def, x, S.Def{0, 0, 0, 0}, e) : {Es.Part(True{}, o, _) == 0 : U32}
       %Equal.sym(Bool, o, False{}, Es.shut_world(St.Ctx.N(c), o, sh, so)) : {Es.Part(True{}, _, S.Def{0, 0, 0, 0}) == 0 : U32}
       {==}
-    case St.DefOk.out{kc, un}:
-      St.cut_open({Es.Part(True{}, o, x) == 0 : U32}, St.Shut(St.Ctx.N(c)), sh, un)
+    case St.DefOk.out{kc, _, no}:
+      Kt.ff({Es.Part(True{}, o, x) == 0 : U32}, Equal.cong(Maybe<Bk.Def>, Bool, m => Got.open(m), None{}, Some{Bk.Def{n, T, u, True{}}},
+        Equal.trans(Maybe<Bk.Def>, None{}, Ev.Book.get(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), k)), Some{Bk.Def{n, T, u, True{}}}, Equal.sym(Maybe<Bk.Def>, Ev.Book.get(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), k)), None{}, no), g)))
     case St.DefOk.shut{sh2, i, t, b, f, e, j, T2, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
       %Equal.sym(S.Def, x, S.Def{i, t, b, f}, e) : {Es.Part(True{}, o, _) == 0 : U32}
       Es.part_shut(St.Ctx.N(c), o, i, t, b, f, sh, so, op)

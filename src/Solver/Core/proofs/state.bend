@@ -288,8 +288,8 @@ def Placed(ds: List<&2, Bk.Def>, i: U32, +j: Nat) -> Data:
 # x is what the table has under the name k
 type DefOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: U32, -x: S.Def> is Data:
   DefOk.none{e: {x == S.Def{0, 0, 0, 0} : S.Def}}
-  # no term has a Ref of a cut name, so nothing is said of its def
-  DefOk.out{kc: {Mg.Names.cut(N, k) == True{} : Bool}, un: {Shut(N) == False{} : Bool}}
+  # no term has a Ref of a cut name, and the book has no such def, so nothing is said of it
+  DefOk.out{kc: {Mg.Names.cut(N, k) == True{} : Bool}, hk: {Mg.Names.has(N, k) == True{} : Bool}, no: {Ev.Book.get(ds, Mg.Names.get(N, k)) == None{} : Maybe<Bk.Def>}}
   # an opaque def whose body no check opens: nothing is said of the body in the table
   DefOk.shut{
     sh: {Shut(N) == True{} : Bool}, i: U32, t: U32, b: U32, f: U32, e: {x == S.Def{i, t, b, f} : S.Def}, j: Nat, T: Bk.Term, v: Bk.Term,

@@ -191,7 +191,7 @@ def def_go(-c: St.Ctx, +i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>,
     case St.DefOk.none{e}:
       %Equal.sym(S.Def, x, S.Def{0, 0, 0, 0}, e) : St.Said<c, w, m, L.Called.place(L.Place{St.st(m), L.Def.place(_)}, self, xs, g, l), R.Tr(Lv.Term.called.at(Lv.Book.index(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), q)), i, u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n)))>
       St.Said{w, m, False{}, {==}, ok, Sl.later_refl(w, m), St.If.no{{==}}}
-    case St.DefOk.out{kc, un}:
+    case St.DefOk.out{kc, _, _}:
       St.cut_open(St.Said<c, w, m, L.Called.place(L.Place{St.st(m), L.Def.place(x)}, self, xs, g, l), R.Tr(Lv.Term.called.at(Lv.Book.index(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), q)), i, u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n)))>, Mg.Names.cut(St.Ctx.N(c), q), kc, cu)
     case St.DefOk.shut{sh, +a, t, b, f, e, +j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
       %Equal.sym(S.Def, x, S.Def{a, t, b, f}, e) : St.Said<c, w, m, L.Called.place(L.Place{St.st(m), L.Def.place(_)}, self, xs, g, l), R.Tr(Lv.Term.called.at(Lv.Book.index(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), q)), i, u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n)))>

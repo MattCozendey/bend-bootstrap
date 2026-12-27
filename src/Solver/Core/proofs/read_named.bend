@@ -570,8 +570,10 @@ def def_named(-N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Ro
         (%eg : {Ev.Book.get(ds, _) == Some{Bk.Def{_, T, v, True{}}} : Maybe<Bk.Def>}; gb),
         (%eg : {Lv.Book.index(ds, _) == Some{j} : Maybe<&2, Nat>}; gj),
         is_named(N, no, k, w, t, T, pt), ct, nt, op}
-    case St.DefOk.out{kc, un}:
-      St.DefOk.out{Equal.trans(Bool, Mg.Names.cut(Named(N, k), i), Mg.Names.cut(N, i), True{}, Equal.sym(Bool, Mg.Names.cut(N, i), Mg.Names.cut(Named(N, k), i), cut_named(N, no, k, i)), kc), (%Equal.sym(Bool, St.Shut(Named(N, k)), St.Shut(N), shut_named(N, no, k)) : {_ == False{} : Bool}; un)}
+    case St.DefOk.out{kc, +hk, no0}:
+      +n = names_of(N, no)
+      St.DefOk.out{Equal.trans(Bool, Mg.Names.cut(Named(N, k), i), Mg.Names.cut(N, i), True{}, Equal.sym(Bool, Mg.Names.cut(N, i), Mg.Names.cut(Named(N, k), i), cut_named(N, no, k, i)), kc), has_named(N, n, k, i, hk),
+        (%Equal.sym(Mg.Name, Mg.Names.get(Named(N, k), i), Mg.Names.get(N, i), get_named(N, n, k, i, hk)) : {Ev.Book.get(ds, _) == None{} : Maybe<Bk.Def>}; no0)}
     case St.DefOk.some{y, +t, +b, f, e, j, +T, +v, o, +hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       +n = names_of(N, no)
       +eg = Equal.sym(Mg.Name, Mg.Names.get(Named(N, k), i), Mg.Names.get(N, i), get_named(N, n, k, i, hk))

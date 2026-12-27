@@ -72,23 +72,26 @@ def def_named(-N: Mg.Names, +no: St.NamesOk<N>, +s: Pc.Split<N>, +ds: Sb.Defs(),
         (%ne : {Lv.Book.index(ds, _) == Some{j} : Maybe<&2, Nat>}; gj), pt, pb, ct, cv, nt, nb, op, (%ne : St.RuleOk<N, ds, _, v, U32.shr(f)>; ru))
 
 # what the table has for the number k, with heads
-def def_sealed(-N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +s: Pc.Split<N>, +ds: Sb.Defs(), -w: Mg.Rows, +k: U32, -x: S.Def, q: St.DefOk<N, ds, w, k, x>) -> St.DefOk<Sn.Shuts(N), Sb.Sealed(ds), w, k, x>:
+def def_sealed(+N: Mg.Names, +no: St.NamesOk<N>, +un: {St.Shut(N) == False{} : Bool}, +s: Pc.Split<N>, +ds: Sb.Defs(), -w: Mg.Rows, +k: U32, -x: S.Def, q: St.DefOk<N, ds, w, k, x>) -> St.DefOk<Sn.Shuts(N), Sb.Sealed(ds), w, k, x>:
   match q:
     case St.DefOk.none{e}:
       St.DefOk.none{e}
-    case St.DefOk.out{kc, un}:
-      St.cut_open(St.DefOk<Sn.Shuts(N), Sb.Sealed(ds), w, k, x>, Mg.Names.cut(N, k), kc, St.uncut_open(N, k, uc))
+    case St.DefOk.out{kc, +hk, e}:
+      St.DefOk.out{Equal.trans(Bool, Mg.Names.cut(Sn.Shuts(N), k), Mg.Names.cut(N, k), True{}, Sn.cut_shut(N, s, k, hk), kc), Sn.has_shut(N, s, k, hk),
+        (%Equal.sym(Mg.Name, Mg.Names.get(Sn.Shuts(N), k), Mg.Names.get(N, k), Sn.get_shut(N, s, k, hk)) : {Ev.Book.get(Sb.Sealed(ds), _) == None{} : Maybe<Bk.Def>};
+         Equal.trans(Maybe<Bk.Def>, Ev.Book.get(Sb.Sealed(ds), Mg.Names.get(N, k)), Sb.GotB(Ev.Book.get(ds, Mg.Names.get(N, k))), None{}, Sb.bget_all(ds, Mg.Names.get(N, k)),
+           Equal.cong(Maybe<Bk.Def>, Maybe<Bk.Def>, m => Sb.GotB(m), Ev.Book.get(ds, Mg.Names.get(N, k)), None{}, e)))}
     case St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
-      St.cut_open(St.DefOk<Sn.Shuts(N), Sb.Sealed(ds), w, k, x>, St.Shut(N), sh, St.uncut_shut(N, uc))
+      St.cut_open(St.DefOk<Sn.Shuts(N), Sb.Sealed(ds), w, k, x>, St.Shut(N), sh, un)
     case St.DefOk.some{+i, +t, +b, +f, e, +j, +T, +v, +o, +hk, nz, pl, +gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       def_named(N, no, s, ds, w, k, x, Rc.named(ds, j, N, k, T, v, o, gi), i, t, b, f, e, j, T, v, o, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru)
 
-def defs_sealed(n: Nat, -N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +s: Pc.Split<N>, +ds: Sb.Defs(), -w: Mg.Rows, -defs: Ar.Tree<S.Def>, q: St.DefsOk(N, ds, w, defs, n)) -> St.DefsOk(Sn.Shuts(N), Sb.Sealed(ds), w, defs, n):
+def defs_sealed(n: Nat, +N: Mg.Names, +no: St.NamesOk<N>, +un: {St.Shut(N) == False{} : Bool}, +s: Pc.Split<N>, +ds: Sb.Defs(), -w: Mg.Rows, -defs: Ar.Tree<S.Def>, q: St.DefsOk(N, ds, w, defs, n)) -> St.DefsOk(Sn.Shuts(N), Sb.Sealed(ds), w, defs, n):
   match n q:
     case 0n _:
       Unit{}
     case 1n++p Ar.Both{l, r}:
-      Ar.Both{def_sealed(N, no, uc, s, ds, w, U.U(p), P.At(S.Def, defs, U.U(p)), l), defs_sealed(p, N, no, uc, s, ds, w, defs, r)}
+      Ar.Both{def_sealed(N, no, un, s, ds, w, U.U(p), P.At(S.Def, defs, U.U(p)), l), defs_sealed(p, N, no, un, s, ds, w, defs, r)}
 
 # The def that the core is asked for
 # ----------------------------------
@@ -99,7 +102,7 @@ type Plain<-ds: Sb.Defs(), -self: U32> is Data:
 
 # the def x of the table is that one, or has another place
 type Which<-N: Mg.Names, -k: U32, -x: S.Def, -self: U32> is Data:
-  Which.mine{op: {I.Def.open(x) == False{} : Bool}, cu: {Mg.Names.cut(Sn.Shuts(N), k) == False{} : Bool}}
+  Which.mine{op: {I.Def.open(x) == False{} : Bool}, hk: {Mg.Names.has(N, k) == True{} : Bool}}
   Which.other{e: {Bool.and(U32.is_eq(I.Def.i(x), self), Bool.not(U32.is_zero(self))) == False{} : Bool}}
 
 def Got.o(m: Maybe<&2, Bk.Def>) -> Bool:
@@ -119,7 +122,7 @@ def which_mine(-N: Mg.Names, s: Pc.Split<N>, -ds: Sb.Defs(), +k: U32, -x: S.Def,
            Equal.cong(Maybe<&2, Bk.Def>, Bool, z => Got.o(z), Some{Bk.Def{n, T, v, o}}, Some{Bk.Def{n2, T2, v2, False{}}},
              Equal.trans(Maybe<&2, Bk.Def>, Some{Bk.Def{n, T, v, o}}, List.get(&2, Bk.Def, ds, j), Some{Bk.Def{n2, T2, v2, False{}}}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, j), Some{Bk.Def{n, T, v, o}}, gi),
                (%Rc.one_index(ds, self, j2, j, ps, (%es : St.Placed(ds, _, j); pl)) : {List.get(&2, Bk.Def, ds, _) == Some{Bk.Def{n2, T2, v2, False{}}} : Maybe<&2, Bk.Def>}; at))))),
-        Sn.is_open(N, s, k, hk)}
+        hk}
 
 def which_if(y: Bool, -N: Mg.Names, s: Pc.Split<N>, -ds: Sb.Defs(), +k: U32, -x: S.Def, +self: U32, +i: U32, -t: U32, -b: U32, -f: U32, +e: {x == S.Def{i, t, b, f} : S.Def}, ey: {Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))) == y : Bool}, -n: Mg.Name, -T: Bk.Term, -v: Bk.Term, -o: Bool, +j: Nat,
   hk: {Mg.Names.has(N, k) == True{} : Bool}, pl: St.Placed(ds, i, j), gi: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{n, T, v, o}} : Maybe<&2, Bk.Def>}, op: {U32.is_eq(U32.and(f, 1), 1) == o : Bool}, a: Plain<ds, self>) -> Which<N, k, x, self>:
@@ -133,7 +136,7 @@ def which(-N: Mg.Names, uc: St.Uncut(N), s: Pc.Split<N>, -ds: Sb.Defs(), -w: Mg.
   match q:
     case St.DefOk.none{e}:
       Which.other{(%Equal.sym(S.Def, x, S.Def{0, 0, 0, 0}, e) : {Bool.and(U32.is_eq(I.Def.i(_), self), Bool.not(U32.is_zero(self))) == False{} : Bool}; I.no_place(self, U32.is_zero(self), {==}))}
-    case St.DefOk.out{kc, un}:
+    case St.DefOk.out{kc, _, _}:
       St.cut_open(Which<N, k, x, self>, Mg.Names.cut(N, k), kc, St.uncut_open(N, k, uc))
     case St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
       St.cut_open(Which<N, k, x, self>, St.Shut(N), sh, St.uncut_shut(N, uc))
@@ -182,7 +185,7 @@ def restart_if(
       +m2 : St.M = St.M{rows, heads, S.Mask.small(), weak, mark, g2, 2147483648, left, w2}
       +sp = Pc.split(N, no)
       +ln2 : {Nat.is_le(List.length(&2, Mg.Name, Sn.Shuts(N)), P.Pow(dn)) == True{} : Bool} = (%Sn.len_shut(N, sp) : {Nat.is_le(_, P.Pow(dn)) == True{} : Bool}; ln)
-      +de3 : St.DefsOk(Sn.Shuts(N), Sb.Sealed(ds), w0, defs, P.Pow(dn)) = defs_sealed(P.Pow(dn), N, no, uc, sp, ds, w0, defs, de)
+      +de3 : St.DefsOk(Sn.Shuts(N), Sb.Sealed(ds), w0, defs, P.Pow(dn)) = defs_sealed(P.Pow(dn), N, no, St.uncut_shut(N, uc), sp, ds, w0, defs, de)
       Go{I.Begun{w0, m2, {==},
         St.Ok{Sn.names_shut(N, no), Mg.Ext.same{{==}}, d, St.Room{le, de2}, fr2, rk, em, (%Equal.sym(Nat, d, d0, de2) : {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, w0), U32.to_nat(left)), P.Pow(_)) == True{} : Bool}; hl),
           (%hc : Ar.All<S.Head, h => St.HeadOk<_, w0, g2, h>, heads>; I.heads_old(k, w, w0, g, g2, l, heads, hs)),
@@ -209,7 +212,7 @@ def shut_checks(x: St.Ctx) -> Su.Checks(Shut(x)):
 def shut_def(+x: St.Ctx, +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)), +k: U32, -y: S.Def, o: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k, y>) -> St.DefOk<St.Ctx.N(Shut(x)), St.Ctx.ds(Shut(x)), St.Ctx.w0(Shut(x)), k, y>:
   match x:
     case St.Ctx{c, +N, +ds, +w0, d}:
-      def_sealed(N, no, uc, Pc.split(N, no), ds, w0, k, y, o)
+      def_sealed(N, no, St.uncut_shut(N, uc), Pc.split(N, no), ds, w0, k, y, o)
 
 def no_open(+N: Mg.Names, -y: S.Def, op: {I.Def.open(y) == False{} : Bool}) -> {Bool.and(St.Shut(N), I.Def.open(y)) == False{} : Bool}:
   %Equal.sym(Bool, I.Def.open(y), False{}, op) : {Bool.and(St.Shut(N), _) == False{} : Bool}
@@ -252,8 +255,8 @@ def told_go(+x: St.Ctx, +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x))
   +m2: St.M, -us2: Ar.Tree<U32>, -b1: U32, e: {C.Def.mark(Bool.and(U32.is_eq(I.Def.i(y), self), Bool.not(U32.is_zero(self))), C.St.begin(St.st(m), I.Def.open(y), steps), Ar.arr(U32, us), self, I.Def.t(y), I.Def.b(y)) == C.Mark{St.st(m2), Ar.arr(U32, us2), b1} : C.Mark},
   al: I.Alive(m2), h1: {I.Is1(b1) == True{} : Bool}, q: Which<St.Ctx.N(x), k, y, self>) -> I.Told<Shut(x), self>:
   match q:
-    case Which.mine{+op, cu}:
-      told_mine(x, no, uc, ba, us, fu, self, k, C.St.begin(St.st(m), I.Def.open(y), steps), y, o, restart(x, w, m, ok, hc, uc, I.Def.open(y), steps, hl, mine_open(x, y, op)), nz, m2, us2, b1, e, al, h1, op, cu)
+    case Which.mine{+op, hk}:
+      told_mine(x, no, uc, ba, us, fu, self, k, C.St.begin(St.st(m), I.Def.open(y), steps), y, o, restart(x, w, m, ok, hc, uc, I.Def.open(y), steps, hl, mine_open(x, y, op)), nz, m2, us2, b1, e, al, h1, op, Sn.is_open(St.Ctx.N(x), Pc.split(St.Ctx.N(x), no), k, hk, St.uncut_open(St.Ctx.N(x), k, uc)))
     case Which.other{ea}:
       told_other(Shut(x), self, Bool.and(U32.is_eq(I.Def.i(y), self), Bool.not(U32.is_zero(self))), ea, C.St.begin(St.st(m), I.Def.open(y), steps), Ar.arr(U32, us), I.Def.t(y), I.Def.b(y), St.st(m2), Ar.arr(U32, us2), b1, e, h1)
 

@@ -480,14 +480,14 @@ def def_checked(
       %Equal.sym(S.Def, x, S.Def{0, 0, 0, 0}, e) : Checked<c, C.Def.mark(Bool.and(U32.is_eq(Def.i(_), self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, Def.t(_), Def.b(_)), Ar.Both<Told<c, self>, Alive(m)>>
       %Equal.sym(Bool, Bool.and(U32.is_eq(0, self), Bool.not(U32.is_zero(self))), False{}, no_place(self, U32.is_zero(self), {==})) : Checked<c, C.Def.mark(_, St.st(m), Ar.arr(U32, us), self, 0, 0), Ar.Both<Told<c, self>, Alive(m)>>
       Checked{w, m, us, 78, {==}, ok, fu, Marks.no{{==}}}
-    case St.DefOk.out{kc, un} Meant.open{cu, so}:
+    case St.DefOk.out{kc, _, _} Meant.open{cu, so}:
       St.cut_open(Checked<c, C.Def.mark(Bool.and(U32.is_eq(Def.i(x), self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, Def.t(x), Def.b(x)), Ar.Both<Told<c, self>, Alive(m)>>, Mg.Names.cut(St.Ctx.N(c), k), kc, cu)
     case St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op} Meant.open{cu, so}:
       shut_open(Checked<c, C.Def.mark(Bool.and(U32.is_eq(Def.i(x), self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, Def.t(x), Def.b(x)), Ar.Both<Told<c, self>, Alive(m)>>, St.Ctx.N(c), x, i, t, b, f, sh, e, op, so)
     case St.DefOk.shut{sh, i, t, b, f, e0, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op} Meant.other{e}:
       %Equal.sym(Bool, Bool.and(U32.is_eq(Def.i(x), self), Bool.not(U32.is_zero(self))), False{}, e) : Checked<c, C.Def.mark(_, St.st(m), Ar.arr(U32, us), self, Def.t(x), Def.b(x)), Ar.Both<Told<c, self>, Alive(m)>>
       Checked{w, m, us, 78, {==}, ok, fu, Marks.no{{==}}}
-    case St.DefOk.out{kc, un} Meant.other{e}:
+    case St.DefOk.out{kc, _, _} Meant.other{e}:
       %Equal.sym(Bool, Bool.and(U32.is_eq(Def.i(x), self), Bool.not(U32.is_zero(self))), False{}, e) : Checked<c, C.Def.mark(_, St.st(m), Ar.arr(U32, us), self, Def.t(x), Def.b(x)), Ar.Both<Told<c, self>, Alive(m)>>
       Checked{w, m, us, 78, {==}, ok, fu, Marks.no{{==}}}
     case St.DefOk.some{+i, +t, +b, f, e, +j, +T, +v, +op, hk, nz, +pl, +gi, gb, +gj, pt, pb, ct, +cv, nt, nb, of, ru} _:

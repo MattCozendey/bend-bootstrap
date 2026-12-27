@@ -211,7 +211,7 @@ def def_bodied(-c: St.Ctx, -w: Mg.Rows, -k: U32, +n: Mg.Name, +en: {n == Mg.Name
     case St.DefOk.none{ex}:
       %Equal.sym(S.Def, x, S.Def{0, 0, 0, 0}, ex) : Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, _), Es.Rule(_)>
       Bodied.none{part_none(o)}
-    case St.DefOk.out{kc, un}:
+    case St.DefOk.out{kc, _, _}:
       St.cut_open(Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, x), Es.Rule(x)>, Mg.Names.cut(St.Ctx.N(c), k), kc, cu)
     case St.DefOk.shut{sh, +i, +t, +b, +f, ex, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
       %Equal.sym(S.Def, x, S.Def{i, t, b, f}, ex) : Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, _), Es.Rule(_)>

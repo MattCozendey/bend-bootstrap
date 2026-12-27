@@ -181,7 +181,7 @@ def ruled(
   match o:
     case St.DefOk.none{e}:
       K.ff(RuledIs<N, ds, w, k, Ruled(x, F), KT, F, Goes(True{}, x, F)>, (%e : {Kn.Def.has(_, body) == True{} : Bool}; h))
-    case St.DefOk.out{kc, un}:
+    case St.DefOk.out{kc, _, _}:
       St.cut_open(RuledIs<N, ds, w, k, Ruled(x, F), KT, F, Goes(True{}, x, F)>, Mg.Names.cut(N, k), kc, St.uncut_open(N, k, uc))
     case St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
       St.cut_open(RuledIs<N, ds, w, k, Ruled(x, F), KT, F, Goes(True{}, x, F)>, St.Shut(N), sh, St.uncut_shut(N, uc))

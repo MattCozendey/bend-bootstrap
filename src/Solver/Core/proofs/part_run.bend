@@ -337,6 +337,34 @@ def def_in(-N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +sp: Pc.Split<N>,
         Pc.is_cut(N, no, ks, w, t, T, pt, hT), Pc.is_cut(N, no, ks, w, b, v, pb, hv), ct, cv, nt, nb, op,
         (%ec : St.RuleOk<Pc.Cuts(N, ks), Pf.filled(ds, ks), _, v, U32.shr(f)>; rule_cut(N, uc, Pc.Cuts(N, ks), ds, ks, Mg.Names.get(N, k), v, U32.shr(f), hw, hv, ru))}
 
+def none_here(b: Bool, +n: Pb.Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -r: List<&2, Bk.Def>, +ks: Pc.Ks(), +k: Pb.Name(), eb: {Sd.Name.is_eq(n, k) == b : Bool}, hn: {Th.Names.has(ks, n) == True{} : Bool}, hk: {Th.Names.has(ks, k) == False{} : Bool}, ih: {Ev.Book.get(r, k) == None{} : Maybe<Bk.Def>})
+  -> {Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(r, k)) == None{} : Maybe<Bk.Def>}:
+  match b:
+    case True{}:
+      K.ff({Some{Bk.Def{n, T, v, o}} == None{} : Maybe<Bk.Def>}, Equal.trans(Bool, False{}, Th.Names.has(ks, n), True{}, (%Equal.sym(Pb.Name(), n, k, Pr.name.eq(n, k, eb)) : {False{} == Th.Names.has(ks, _) : Bool}; Equal.sym(Bool, Th.Names.has(ks, k), False{}, hk)), hn))
+    case False{}:
+      ih
+
+def none_kept(b: Bool, +n: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -r: List<&2, Bk.Def>, +ks: Pc.Ks(), +k: Pb.Name(), eb: {Th.Names.has(ks, n) == b : Bool}, +hk: {Th.Names.has(ks, k) == False{} : Bool}, ih: {Ev.Book.get(r, k) == None{} : Maybe<Bk.Def>})
+  -> {Ev.Book.get(D.Defs.keep.if(b, Bk.Def{n, T, v, o}, r), k) == None{} : Maybe<Bk.Def>}:
+  match b:
+    case True{}:
+      none_here(Sd.Name.is_eq(n, k), n, T, v, o, r, ks, k, {==}, eb, hk, ih)
+    case False{}:
+      ih
+
+def none_keep(ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +k: Pb.Name(), +hk: {Th.Names.has(ks, k) == False{} : Bool}) -> {Ev.Book.get(D.Defs.keep(ds, ks), k) == None{} : Maybe<Bk.Def>}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+n, +T, +v, +o}, rest}:
+      +r = rest
+      none_kept(Th.Names.has(ks, n), n, T, v, o, D.Defs.keep(r, ks), ks, k, {==}, hk, none_keep(r, ks, k, hk))
+
+# the part has no def of a name outside
+def none_cut(+ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +k: Pb.Name(), hk: {Th.Names.has(ks, k) == False{} : Bool}) -> {Ev.Book.get(Pf.filled(ds, ks), k) == None{} : Maybe<Bk.Def>}:
+  Equal.trans(Maybe<Bk.Def>, Ev.Book.get(Pf.filled(ds, ks), k), Ev.Book.get(D.Defs.keep(ds, ks), k), None{}, Pf.get_filled(ds, ks, k), none_keep(ds, ks, k, hk))
+
 def def_if(g: Bool, -N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +sp: Pc.Split<N>, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Closed.in(ds, ks), -w: Mg.Rows, +k: U32, -x: S.Def, +n: Mg.Name, +en: {n == Mg.Names.get(N, k) : Mg.Name}, +hn: {Th.Names.has(ks, n) == g : Bool},
   +i: U32, +t: U32, +b: U32, +f: U32, e: {x == S.Def{i, t, b, f} : S.Def}, +j: Nat, +T: Bk.Term, +v: Bk.Term, +o: Bool, +hk: {Mg.Names.has(N, k) == True{} : Bool}, nz: {U32.is_zero(i) == False{} : Bool}, pl: St.Placed(ds, i, j),
   +gi: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{Mg.Names.get(N, k), T, v, o}} : Maybe<&2, Bk.Def>},
@@ -350,7 +378,10 @@ def def_if(g: Bool, -N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +sp: Pc.
       def_in(N, no, uc, sp, ds, ks, w, k, x, n, en, hn, i, t, b, f, e, j, T, v, o, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru, hw,
         in_at(ds, j, ks, ks, Mg.Names.get(N, k), T, v, o, (%en : {Th.Names.has(ks, _) == True{} : Bool}; hn), gi, hw))
     case False{}:
-      St.DefOk.out{Pc.cut_yes(N, sp, ks, k, hk, (%en : {Th.Names.has(ks, _) == False{} : Bool}; hn)), Pc.shut_cut(N, sp, ks)}
+      St.DefOk.out{Pc.cut_yes(N, sp, ks, k, hk, (%en : {Th.Names.has(ks, _) == False{} : Bool}; hn)), Pc.has_cut(N, sp, ks, k, hk),
+        (%Equal.sym(Mg.Name, Mg.Names.get(Pc.Cuts(N, ks), k), Mg.Names.get(N, k), Pc.get_cut(N, sp, ks, k, hk)) : {Ev.Book.get(Pf.filled(ds, ks), _) == None{} : Maybe<Bk.Def>};
+         %en : {Ev.Book.get(Pf.filled(ds, ks), _) == None{} : Maybe<Bk.Def>};
+         none_cut(ds, ks, n, hn))}
 
 def def_named(-N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +sp: Pc.Split<N>, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), hw: Closed.in(ds, ks), -w: Mg.Rows, +k: U32, -x: S.Def, nm: Named<N, k>,
   +i: U32, +t: U32, +b: U32, +f: U32, e: {x == S.Def{i, t, b, f} : S.Def}, +j: Nat, +T: Bk.Term, +v: Bk.Term, +o: Bool, +hk: {Mg.Names.has(N, k) == True{} : Bool}, nz: {U32.is_zero(i) == False{} : Bool}, pl: St.Placed(ds, i, j),
@@ -371,7 +402,7 @@ def def_cut(-N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +sp: Pc.Split<N>
       St.DefOk.none{e}
     case St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
       St.cut_open(St.DefOk<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, k, x>, St.Shut(N), sh, St.uncut_shut(N, uc))
-    case St.DefOk.out{kc, un}:
+    case St.DefOk.out{kc, _, _}:
       St.cut_open(St.DefOk<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, k, x>, Mg.Names.cut(N, k), kc, St.uncut_open(N, k, uc))
     case St.DefOk.some{+i, +t, +b, +f, e, +j, +T, +v, +o, +hk, nz, pl, +gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       def_named(N, no, uc, sp, ds, ks, hw, w, k, x, named(ds, j, N, k, T, v, o, gi), i, t, b, f, e, j, T, v, o, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru)
@@ -415,7 +446,7 @@ def meant(-N: Mg.Names, +uc: St.Uncut(N), +sp: Pc.Split<N>, -ds: List<&2, Bk.Def
       I.Meant.other{(%Equal.sym(S.Def, x, S.Def{0, 0, 0, 0}, e) : {Bool.and(U32.is_eq(I.Def.i(_), self), Bool.not(U32.is_zero(self))) == False{} : Bool}; I.no_place(self, U32.is_zero(self), {==}))}
     case St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
       St.cut_open(I.Meant<Pc.Cuts(N, ks), k, x, self>, St.Shut(N), sh, St.uncut_shut(N, uc))
-    case St.DefOk.out{kc, un}:
+    case St.DefOk.out{kc, _, _}:
       St.cut_open(I.Meant<Pc.Cuts(N, ks), k, x, self>, Mg.Names.cut(N, k), kc, St.uncut_open(N, k, uc))
     case St.DefOk.some{+i, t, b, f, e, +j, T, v, o, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       meant_if(Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))), N, sp, ks, ds, k, x, self, i, t, b, f, e, {==}, T, v, o, j, hk, pl, gi, a)

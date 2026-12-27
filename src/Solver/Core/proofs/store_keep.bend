@@ -208,8 +208,8 @@ def def_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: M
   match o:
     case St.DefOk.none{e}:
       St.DefOk.none{e}
-    case St.DefOk.out{kc, un}:
-      St.DefOk.out{kc, un}
+    case St.DefOk.out{kc, hk, no}:
+      St.DefOk.out{kc, hk, no}
     case St.DefOk.shut{sh, i, +t, b, f, e, j, +T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
       St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, Mg.Is.up(N, w, w2, x, t, T, pt), ct, nt, op}
     case St.DefOk.some{i, +t, +b, f, e, j, +T, +v, o, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
