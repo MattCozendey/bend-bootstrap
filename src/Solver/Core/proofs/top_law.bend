@@ -126,7 +126,7 @@ def ask_core(-bs: List<&2, Word(8n)>, -c: C.Core, k: As.Asking<bs, c>) -> Da.CoO
       Da.CoOf{Da.CD{Da.RD{m, n, st, order, count, True{}}, us, room, known, False{}, steps, most, reads}, e}
     case As.Asking.idle{bad, As.Any{m, n, st, order, count, us, room, known, steps, most, reads, e}, _}:
       Da.CoOf{Da.CD{Da.RD{m, n, st, order, count, bad}, us, room, known, True{}, steps, most, reads}, e}
-    case As.Asking.good{_, _, Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _}}:
+    case As.Asking.good{_, _, Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _, _, _, _}}:
       Da.CoOf{Da.CD{Da.RD{m, n, Nil{}, order, count, bad}, us, room, known, True{}, steps, most, reads}, e}
 
 def on_core(-c: C.Core, -r: R.Reader, us: Ar.Tree<U32>, room: U32, known: Kn.Known, e: {c == C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}, o: Da.ReOf<r>) -> Da.CoOf<c>:

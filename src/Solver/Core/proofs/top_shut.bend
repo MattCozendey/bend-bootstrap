@@ -120,7 +120,7 @@ type Unbad<-c: C.Core> is Data:
 
 def good_any(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> Unbad<c>:
   match k:
-    case Co.Checking{w, m, us, order, n, count, +bad, room, known, steps, most, reads, e, fx, ok, fu, ec, nb, er}:
+    case Co.Checking{w, m, us, order, n, count, +bad, room, known, steps, most, reads, e, fx, o, ok, eo, sd, fu, ec, nb, er}:
       Unbad{bad, As.Any{m, n, Nil{}, order, count, us, room, known, steps, most, reads, e}}
 
 # a book that is being checked takes no more
@@ -219,9 +219,9 @@ def any_freeze(-bad: Bool, -c: C.Core, k: As.Any<True{}, bad, c>) -> As.Any<True
 
 def good_freeze(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> Co.Checking<x, C.Core.freeze(c)>:
   match k:
-    case Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, fx, ok, fu, ec, nb, er}:
+    case Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, fx, o, ok, eo, sd, fu, ec, nb, er}:
       %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, e) : Co.Checking<x, C.Core.freeze(_)>
-      Co.Checking{w, m, us, order, n, count, bad, room, known, 0, 0, 0, {==}, fx, ok, fu, ec, nb, er}
+      Co.Checking{w, m, us, order, n, count, bad, room, known, 0, 0, 0, {==}, fx, o, ok, eo, sd, fu, ec, nb, er}
 
 def dull_freeze(-c: C.Core, k: As.Any<False{}, True{}, c>) -> As.Any<False{}, True{}, C.Core.freeze(c)>:
   shut_freeze(c, dull_shut(c, k))

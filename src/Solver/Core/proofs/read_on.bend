@@ -196,26 +196,26 @@ def held(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Rows.Is<w>:
 
 def good_at(-bs: List<&2, Word(8n)>, +N: Mg.Names, +ds: List<&2, Bk.Def>, +w: Mg.Rows, +d: Nat, +m: St.M, +n: Da.NM, +st: List<&2, U32>, +order: Ar.Tree<U32>, +count: U32, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known,
   +ez: {Sh.Whole(False{}, m, n, st) == True{} : Bool}, hb: {Bk.Book.read(bs) == Some{ds} : Maybe<List<&2, Bk.Def>>}, ec: {count == U.U(List.length(&2, Bk.Def, ds)) : U32}, fl: {Nu.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool},
-  er: {room == U.U(P.Pow(d)) : U32}, fu: P.Uses<us>, +m2: St.M, e: {C.St.freeze(C.St.known(St.st(m), known)) == St.st(m2) : S.St}, fx: I.Fixed<Rr.Cy(N, ds, w, d)>, ok: St.Ok<Rr.Cy(N, ds, w, d), w, m2>) -> As.Asking<bs, Sh.Frozen(m, n, st, order, count, False{}, us, room, known)>:
+  er: {room == U.U(P.Pow(d)) : U32}, fu: P.Uses<us>, +m2: St.M, e: {C.St.freeze(C.St.known(St.st(m), known)) == St.st(m2) : S.St}, +fx: I.Fixed<Rr.Cy(N, ds, w, d)>, +ok: St.Ok<Rr.Cy(N, ds, w, d), w, m2>, eo: {St.World.open(St.M.w(m2)) == True{} : Bool}) -> As.Asking<bs, Sh.Frozen(m, n, st, order, count, False{}, us, room, known)>:
   %Equal.sym(Bool, Sh.Whole(False{}, m, n, st), True{}, ez) : As.Asking<bs, C.Core{R.Reader{C.St.freeze(C.St.known(St.st(m), known)), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Ar.arr(U32, us), room, known, _, 0, 0, 0}>
   %Equal.sym(S.St, C.St.freeze(C.St.known(St.st(m), known)), St.st(m2), e) : As.Asking<bs, C.Core{R.Reader{_, Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Ar.arr(U32, us), room, known, True{}, 0, 0, 0}>
-  As.Asking.good{Rr.Cy(N, ds, w, d), hb, Co.Checking{w, m2, us, order, n, count, True{}, room, known, 0, 0, 0, {==}, fx, ok, fu, ec, fl, er}}
+  As.Asking.good{Rr.Cy(N, ds, w, d), hb, Co.Checking{w, m2, us, order, n, count, True{}, room, known, 0, 0, 0, {==}, fx, True{}, ok, eo, Co.sess_of(Rr.Cy(N, ds, w, d), w, m2, ok, Co.fixed_hc(Rr.Cy(N, ds, w, d), fx)), fu, ec, fl, er}}
 
 def good_v(-bs: List<&2, Word(8n)>, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, +m: St.M, +n: Da.NM, +st: List<&2, U32>, +order: Ar.Tree<U32>, +count: U32, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known,
   +ez: {Sh.Whole(False{}, m, n, st) == True{} : Bool}, hb: {Bk.Book.read(bs) == Some{ds} : Maybe<List<&2, Bk.Def>>}, ec: {count == U.U(List.length(&2, Bk.Def, ds)) : U32}, fl: {Nu.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool},
-  er: {room == U.U(P.Pow(d)) : U32}, fu: P.Uses<us>, +m2: St.M, e: {C.St.freeze(C.St.known(St.st(m), known)) == St.st(m2) : S.St}, fx: I.Fixed<Rr.Cy(N, ds, w, d)>, ok: St.Ok<Rr.Cy(N, ds, w, d), w, m2>, h: Rows.Is<w>) -> As.Asking<bs, Sh.Frozen(m, n, st, order, count, False{}, us, room, known)>:
+  er: {room == U.U(P.Pow(d)) : U32}, fu: P.Uses<us>, +m2: St.M, e: {C.St.freeze(C.St.known(St.st(m), known)) == St.st(m2) : S.St}, fx: I.Fixed<Rr.Cy(N, ds, w, d)>, ok: St.Ok<Rr.Cy(N, ds, w, d), w, m2>, eo: {St.World.open(St.M.w(m2)) == True{} : Bool}, h: Rows.Is<w>) -> As.Asking<bs, Sh.Frozen(m, n, st, order, count, False{}, us, room, known)>:
   match h:
     case Rows.Is{+v, +ev}:
       +wv = Equal.sym(Mg.Rows, v, w, ev)
-      good_at(bs, N, ds, v, d, m, n, st, order, count, us, room, known, ez, hb, ec, fl, er, fu, m2, e, (%wv : I.Fixed<Rr.Cy(N, ds, _, d)>; fx), (%wv : St.Ok<Rr.Cy(N, ds, _, d), _, m2>; ok))
+      good_at(bs, N, ds, v, d, m, n, st, order, count, us, room, known, ez, hb, ec, fl, er, fu, m2, e, (%wv : I.Fixed<Rr.Cy(N, ds, _, d)>; fx), (%wv : St.Ok<Rr.Cy(N, ds, _, d), _, m2>; ok), eo)
 
 def good_go(-bs: List<&2, Word(8n)>, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, +m: St.M, +n: Da.NM, +st: List<&2, U32>, +order: Ar.Tree<U32>, +count: U32, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known,
   +ez: {Sh.Whole(False{}, m, n, st) == True{} : Bool}, hb: {Bk.Book.read(bs) == Some{ds} : Maybe<List<&2, Bk.Def>>}, ec: {count == U.U(List.length(&2, Bk.Def, ds)) : U32}, fl: {Nu.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool},
   er: {room == U.U(P.Pow(d)) : U32}, fu: P.Uses<us>, f: Rr.Frozen<N, ds, w, d, C.St.freeze(C.St.known(St.st(m), known))>) -> As.Asking<bs, Sh.Frozen(m, n, st, order, count, False{}, us, room, known)>:
   match f:
-    case Rr.Frozen{+m2, e, fx, +ok}:
+    case Rr.Frozen{+m2, e, fx, +ok, eo}:
       +h = held(Rr.Cy(N, ds, w, d), w, m2, ok)
-      good_v(bs, N, ds, w, d, m, n, st, order, count, us, room, known, ez, hb, ec, fl, er, fu, m2, e, fx, ok, h)
+      good_v(bs, N, ds, w, d, m, n, st, order, count, us, room, known, ez, hb, ec, fl, er, fu, m2, e, fx, ok, eo, h)
 
 def good_ask(z: Bool, -bs: List<&2, Word(8n)>, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, -dn: Nat, +m: St.M, +n: Da.NM, -l: Se.Lts, +st: List<&2, U32>, +order: Ar.Tree<U32>, +count: U32, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known,
   +ez: {Sh.Whole(False{}, m, n, st) == z : Bool}, hb: {Bk.Book.read(bs) == Some{ds} : Maybe<List<&2, Bk.Def>>}, er: {room == U.U(P.Pow(d)) : U32}, fu: P.Uses<us>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, Some{known}>) ->

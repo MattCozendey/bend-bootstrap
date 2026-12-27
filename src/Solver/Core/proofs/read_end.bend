@@ -192,7 +192,7 @@ def freeze_with(
   match tb:
     case Ru.Tabled{+t5, e5, fd5, de5}:
       Rr.Frozen{St.M{rows, book, S.Mask.small(), weak, U32.add(n, C.Arena.size(left)), 2, 2147483648, 0, St.World{heads, bm, t5, same, seen, log, logged, turn, U32.add(n, C.Arena.size(left)), n, 1, True{}}}, frozen_is(rows, heads, mask, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, known, t5, e5, new_zero(N, ds, w, d, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok)), fixed_of(N, ds, w, d, so, St.read_uncut(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok, {==}), fi, hn),
-        ok_frozen(N, ds, w, d, rows, heads, mask, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, ok, dn, t5, fd5, fn, ln, de5)}
+        ok_frozen(N, ds, w, d, rows, heads, mask, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, ok, dn, t5, fd5, fn, ln, de5), {==}}
 
 def freeze_go(
   +N: Mg.Names, -ds: List<&2, Bk.Def>, +w: Mg.Rows, +d: Nat, m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>, pl: Rr.Plain(m), known: Kn.Known, kn: Rr.KnownOk<N, w, known>, fi: Rr.Firsts<N, w>, so: Fr.Solid(ds),

@@ -349,6 +349,14 @@ def fixed_hc(-x: St.Ctx, fx: I.Fixed<x>) -> Su.Checks(x):
     case I.Fixed{hc, _, _, _}:
       hc
 
+# what the session knows of the book: what the first store knows
+def sess_of(-x: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<x, w, m>, hc: Su.Checks(x)) -> SessOk<x, St.World.defs(St.M.w(m))>:
+  match ok:
+    case St.Ok{no, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.check{_, _, _, _, _, _, dn, fd, fn, ln, de}, _}:
+      SessOk{no, Ss.DefsAt{dn, fd, fn, ln, de}}
+    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _, _, _, _}, _}:
+      I.tt_ff(SessOk<x, St.World.defs(St.M.w(m))>, St.Ctx.checks(x), hc, e)
+
 # the core of a whole book, after any checks: the store is in the book with heads after a def that is not opaque
 type Checking<-x: St.Ctx, -c: C.Core> is Data:
   Checking{
