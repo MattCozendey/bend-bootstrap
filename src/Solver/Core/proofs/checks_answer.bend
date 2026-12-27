@@ -192,10 +192,10 @@ def row_goals(clear: Bool, +t: V.Tried, +i: S.Instance, +whole: Bool, +more: Lis
         or_lists(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks, i, t, h, looks_ok(t, i, ks, ok), ec, ht, l))
 
 def row_at(+t: V.Tried, +i: S.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Names(), +ok: Sp.Tried.Ok(i, t), +k: List<&2, Word(8n)>, +b: Word(8n), r: Sa.Row(t, Sl.Instance.open(i), ks, k, b)) ->
-  Answer(V.Say.if(V.Parts.all(ks, V.Tried.parts(t)), room, V.Tried.world(t), u => Says(V.Glance.get(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks)), Tl.R(k, b)):
+  Answer(V.Say.if(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), room, V.Tried.world(t), u => Says(V.Glance.get(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks)), Tl.R(k, b)):
   match r:
     case Tuple{ht, l}:
-      say_or(V.Parts.all(ks, V.Tried.parts(t)), room, V.Tried.world(t), u => Says(V.Glance.get(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks), Tl.R(k, b),
+      say_or(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), room, V.Tried.world(t), u => Says(V.Glance.get(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks), Tl.R(k, b),
         row_goals(V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), t, i, whole, more, turns, room, ks, ok, Tl.R(k, b), {==}, ht, l))
 
 # The answer of a compiled instance of the instance
@@ -203,7 +203,7 @@ def row_at(+t: V.Tried, +i: S.Instance, +whole: Bool, +more: List<&2, V.Tried>, 
 
 def asked_say(c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, +ks: Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), rep: Sp.Represents(c, i), -G: V.Say -> Type,
   go: @+t: V.Tried -> @+whole: Bool -> @+more: List<&2, V.Tried> -> @+turns: List<&2, V.Turn> -> Sp.Tried.Ok(i, t) -> {t == St.Compiled.t(c) : V.Tried} ->
-    G(V.Say.if(V.Parts.all(ks, V.Tried.parts(t)), room, V.Tried.world(t), u => Says(V.Glance.get(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks)))) -> G(V.Say.of(c, q, room)):
+    G(V.Say.if(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), room, V.Tried.world(t), u => Says(V.Glance.get(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks)))) -> G(V.Say.of(c, q, room)):
   match c rep:
     case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, _, _, _, tt, _, _}:
       %Equal.sym(S.Instance, j, i, ei) : G(V.Say.of(V.Compiled{_, names, bad, whole, over, t, more, turns}, q, room))
@@ -214,7 +214,7 @@ def asked_say(c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, +ks: N
 
 def found_say(+c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, +ks: Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), rep: Sp.Represents(c, i), +h: Sa.Clears(St.Compiled.t(c), ks)) -> Kk.Found(V.Say.of(c, q, room)):
   asked_say(c, i, q, room, ks, ea, rep, y => Kk.Found(y), +t => +whole => +more => +turns => ok => e =>
-    (found_at(V.Parts.all(ks, V.Tried.parts(t)), t, i, whole, more, turns, room, ks, ok, (%Equal.sym(V.Tried, t, St.Compiled.t(c), e) : Sa.Clears(_, ks); h))))
+    (found_at(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), t, i, whole, more, turns, room, ks, ok, Kk.known_has(V.Parts.all(ks, V.Tried.parts(t)), ks, V.Tried.parts(t), V.Tried.ones(t), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), {==}, (%Equal.sym(V.Tried, t, St.Compiled.t(c), e) : Sa.Clears(_, ks); h)))))
 
 def row_say(+c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, +ks: Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), rep: Sp.Represents(c, i), +k: List<&2, Word(8n)>, +b: Word(8n), h: Sa.Row(St.Compiled.t(c), Sl.Instance.open(i), ks, k, b)) -> Answer(V.Say.of(c, q, room), Tl.R(k, b)):
   asked_say(c, i, q, room, ks, ea, rep, y => Answer(y, Tl.R(k, b)), +t => +whole => +more => +turns => +ok => e =>

@@ -117,7 +117,7 @@ def new(seen: Bool, +i: S.Instance, +t: V.Tried, +near: Ln.Near(), +ks: Names(),
 def ask(a: V.Ask, +i: S.Instance, +t: V.Tried, +near: Ln.Near(), +ok: Sp.Tried.Ok(i, t), g: Good(near, i, t)) -> Next(i, t, V.Ask.glance(a, t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), near)):
   match a:
     case V.Ask.goals{+ks}:
-      new(Bool.or(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), i, t, near, ks, ok, g)
+      new(Bool.or(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), i, t, near, ks, ok, g)
     case V.Ask.bad{_}:
       Sp.And{Looks{{==}, {==}, {==}, {==}}, ok}
     case V.Ask.open{_, _}:
