@@ -51,13 +51,13 @@ def paid(y: V.Worked & V.Stay, +i: S.Instance, +t: V.Tried, +more: List<&2, V.Tr
   k: @y: V.Paid & V.Stay -> Rw.Went<i, At(i, t, more, turns), fuel, P.Paid.c(Pair.fst(V.Paid, V.Stay, y)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))> -> Sp.Stay.Ok(Pair.snd(V.Paid, V.Stay, y), Sp.Stay.book(i)) -> R(y)) ->
   R(V.Paid.of(y, i, Sp.Names.marked(i), Bad(i), Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), more, turns, fuel)):
   match y ok g:
-    case Tuple{V.Worked{+n, +u}, st} +ok G.Grows{+ew, +ex, ps, cl, gh}:
+    case Tuple{V.Worked{+n, +u}, st} +ok G.Grows{+ew, +ex, ps, cl, gh, kn}:
       k(Tuple{V.Paid{V.Compiled{i, Sp.Names.marked(i), Bad(i), Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), u, more, turns}, U32.min(U32.from_nat(n), fuel)}, st},
         Rw.Went{
           Sp.Compiled.Of{{==}, {==}, {==}, Equal.trans(List<&2, Bk.Term>, V.Tried.world(u), V.Tried.world(t), V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)), ew, eg), {==},
             (%ex : {V.Open.over(Sl.Instance.open(i), _) == V.Open.over(Sl.Instance.open(i), V.Tried.x(u)) : Nm.Trie<Bool>}; {==}), ok, ts, us},
           less(U32.from_nat(n), fuel),
-          +q => +room => +room2 => G.ask_more(V.Question.ask(q, Sp.Names.marked(i)), t, u, i, Whole(i), more, turns, room, room2, tt, ok, G.Grows{ew, ex, ps, cl, gh})},
+          +q => +room => +room2 => G.ask_more(V.Question.ask(q, Sp.Names.marked(i)), t, u, i, Whole(i), more, turns, room, room2, tt, ok, G.Grows{ew, ex, ps, cl, gh, kn})},
         hs)
 
 def work_at(+i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
