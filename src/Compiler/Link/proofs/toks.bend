@@ -11,6 +11,7 @@ import ../../shared/bytes.bend as By
 import ../../shared/leb.bend as Lb
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
+import ../../shared/flo.bend as Fo
 import ../../Object/impl.bend as Ob
 import ../../shared/wasm/leb.bend as L
 import ../../shared/wasm/fixed.bend as Fx
@@ -120,6 +121,36 @@ def toks.fn(f: Nt.Fn, ts: List<&2, Tok>) -> List<&2, Tok>:
     case Nt.Fn.rt{u}:
       Con{Tok.uleb{U32.from_nat(u)}, ts}
 
+# an operation on floats, with the local t
+def toks.flo(js: List<&2, Fo.Is>, +t: U32, ts: List<&2, Tok>) -> List<&2, Tok>:
+  match js:
+    case Nil{}:
+      ts
+    case Con{Fo.Is.op{o}, rest}:
+      B(Fo.Flo.byte(o), toks.flo(rest, t, ts))
+    case Con{Fo.Is.wrap{}, rest}:
+      B(167, toks.flo(rest, t, ts))
+    case Con{Fo.Is.from{}, rest}:
+      B(190, toks.flo(rest, t, ts))
+    case Con{Fo.Is.bits{}, rest}:
+      B(188, toks.flo(rest, t, ts))
+    case Con{Fo.Is.wide{}, rest}:
+      B(173, toks.flo(rest, t, ts))
+    case Con{Fo.Is.and{}, rest}:
+      B(131, toks.flo(rest, t, ts))
+    case Con{Fo.Is.less{}, rest}:
+      B(84, toks.flo(rest, t, ts))
+    case Con{Fo.Is.pick{}, rest}:
+      B(27, toks.flo(rest, t, ts))
+    case Con{Fo.Is.set{}, rest}:
+      B(33, Con{Tok.uleb{t}, toks.flo(rest, t, ts)})
+    case Con{Fo.Is.tee{}, rest}:
+      B(34, Con{Tok.uleb{t}, toks.flo(rest, t, ts)})
+    case Con{Fo.Is.get{}, rest}:
+      B(32, Con{Tok.uleb{t}, toks.flo(rest, t, ts)})
+    case Con{Fo.Is.num{hi, lo}, rest}:
+      B(66, Con{Tok.sleb{hi, lo}, toks.flo(rest, t, ts)})
+
 # the tokens of the code xs, then ts
 def toks(xs: List<&2, Em.Instr>, ts: List<&2, Tok>) -> List<&2, Tok>:
   match xs:
@@ -175,6 +206,8 @@ def toks(xs: List<&2, Em.Instr>, ts: List<&2, Tok>) -> List<&2, Tok>:
       B(4, B(64, toks(a, B(11, toks(rest, ts)))))
     case Con{Em.Instr.loop{a}, rest}:
       B(3, B(126, toks(a, B(11, toks(rest, ts)))))
+    case Con{Em.Instr.flo{o, t}, rest}:
+      toks.flo(Fo.Flo.code(o), t, toks(rest, ts))
     case Con{Em.Instr.flat_grow{}, rest}:
       B(64, B(1, toks(rest, ts)))
     case Con{Em.Instr.flat_store{}, rest}:
@@ -200,6 +233,35 @@ def out.fn(f: Nt.Fn, -ts: List<&2, Tok>, -o: Ob.Out) -> {Toks.out(toks.fn(f, ts)
       {==}
     case Nt.Fn.rt{_}:
       {==}
+
+def out.flo(js: List<&2, Fo.Is>, +t: U32, +ts: List<&2, Tok>, +o: Ob.Out) -> {Toks.out(toks.flo(js, t, ts), o) == Toks.out(ts, Ob.Out.flo(js, t, o)) : Ob.Out}:
+  match js:
+    case Nil{}:
+      {==}
+    case Con{Fo.Is.op{+x}, +rest}:
+      out.flo(rest, t, ts, Ob.Out.byte(Fo.Flo.byte(x), o))
+    case Con{Fo.Is.wrap{}, +rest}:
+      out.flo(rest, t, ts, Ob.Out.byte(167, o))
+    case Con{Fo.Is.from{}, +rest}:
+      out.flo(rest, t, ts, Ob.Out.byte(190, o))
+    case Con{Fo.Is.bits{}, +rest}:
+      out.flo(rest, t, ts, Ob.Out.byte(188, o))
+    case Con{Fo.Is.wide{}, +rest}:
+      out.flo(rest, t, ts, Ob.Out.byte(173, o))
+    case Con{Fo.Is.and{}, +rest}:
+      out.flo(rest, t, ts, Ob.Out.byte(131, o))
+    case Con{Fo.Is.less{}, +rest}:
+      out.flo(rest, t, ts, Ob.Out.byte(84, o))
+    case Con{Fo.Is.pick{}, +rest}:
+      out.flo(rest, t, ts, Ob.Out.byte(27, o))
+    case Con{Fo.Is.set{}, +rest}:
+      out.flo(rest, t, ts, Ob.Out.uleb(t, Ob.Out.byte(33, o)))
+    case Con{Fo.Is.tee{}, +rest}:
+      out.flo(rest, t, ts, Ob.Out.uleb(t, Ob.Out.byte(34, o)))
+    case Con{Fo.Is.get{}, +rest}:
+      out.flo(rest, t, ts, Ob.Out.uleb(t, Ob.Out.byte(32, o)))
+    case Con{Fo.Is.num{+hi, +lo}, +rest}:
+      out.flo(rest, t, ts, Ob.Out.sleb(hi, lo, Ob.Out.byte(66, o)))
 
 def out(xs: List<&2, Em.Instr>, +ts: List<&2, Tok>, +o: Ob.Out) -> {Toks.out(toks(xs, ts), o) == Toks.out(ts, Ob.Out.code(xs, o)) : Ob.Out}:
   match xs:
@@ -256,6 +318,9 @@ def out(xs: List<&2, Em.Instr>, +ts: List<&2, Tok>, +o: Ob.Out) -> {Toks.out(tok
       Equal.trans(Ob.Out, Toks.out(toks(a, B(11, toks(rest, ts))), Ob.Out.byte(64, Ob.Out.byte(4, o))), Toks.out(toks(rest, ts), Ob.Out.byte(11, Ob.Out.code(a, Ob.Out.byte(64, Ob.Out.byte(4, o))))), Toks.out(ts, Ob.Out.code(rest, Ob.Out.byte(11, Ob.Out.code(a, Ob.Out.byte(64, Ob.Out.byte(4, o)))))), out(a, B(11, toks(rest, ts)), Ob.Out.byte(64, Ob.Out.byte(4, o))), out(rest, ts, Ob.Out.byte(11, Ob.Out.code(a, Ob.Out.byte(64, Ob.Out.byte(4, o))))))
     case Con{Em.Instr.loop{+a}, +rest}:
       Equal.trans(Ob.Out, Toks.out(toks(a, B(11, toks(rest, ts))), Ob.Out.byte(126, Ob.Out.byte(3, o))), Toks.out(toks(rest, ts), Ob.Out.byte(11, Ob.Out.code(a, Ob.Out.byte(126, Ob.Out.byte(3, o))))), Toks.out(ts, Ob.Out.code(rest, Ob.Out.byte(11, Ob.Out.code(a, Ob.Out.byte(126, Ob.Out.byte(3, o)))))), out(a, B(11, toks(rest, ts)), Ob.Out.byte(126, Ob.Out.byte(3, o))), out(rest, ts, Ob.Out.byte(11, Ob.Out.code(a, Ob.Out.byte(126, Ob.Out.byte(3, o))))))
+    case Con{Em.Instr.flo{+x, +t}, +rest}:
+      Equal.trans(Ob.Out, Toks.out(toks.flo(Fo.Flo.code(x), t, toks(rest, ts)), o), Toks.out(toks(rest, ts), Ob.Out.flo(Fo.Flo.code(x), t, o)), Toks.out(ts, Ob.Out.code(rest, Ob.Out.flo(Fo.Flo.code(x), t, o))),
+        out.flo(Fo.Flo.code(x), t, toks(rest, ts), o), out(rest, ts, Ob.Out.flo(Fo.Flo.code(x), t, o)))
     case Con{Em.Instr.flat_grow{}, +rest}:
       out(rest, ts, Ob.Out.byte(1, Ob.Out.byte(64, o)))
     case Con{Em.Instr.flat_store{}, +rest}:
@@ -349,6 +414,35 @@ def bytes.fn(f: Nt.Fn, -rest: List<&2, C.As>, -n: Nu.Nums, -ts: List<&2, Tok>, -
     case Nt.Fn.rt{+u}:
       Equal.cong(Bs(), Bs(), x => L.Put(18, L.Uleb(U32.from_nat(u), x)), C.As.bytes(rest, s), Toks.bytes(ts, n, r), h)
 
+def bytes.flo(js: List<&2, Fo.Is>, +t: U32, +n: Nu.Nums, +ts: List<&2, Tok>, +r: Bs()) -> {C.Is.bytes(js, t, Toks.bytes(ts, n, r)) == Toks.bytes(toks.flo(js, t, ts), n, r) : Bs()}:
+  match js:
+    case Nil{}:
+      {==}
+    case Con{Fo.Is.op{+o}, +rest}:
+      Equal.cong(Bs(), Bs(), x => L.Put(Fo.Flo.byte(o), x), C.Is.bytes(rest, t, Toks.bytes(ts, n, r)), Toks.bytes(toks.flo(rest, t, ts), n, r), bytes.flo(rest, t, n, ts, r))
+    case Con{Fo.Is.wrap{}, +rest}:
+      Equal.cong(Bs(), Bs(), x => L.Put(167, x), C.Is.bytes(rest, t, Toks.bytes(ts, n, r)), Toks.bytes(toks.flo(rest, t, ts), n, r), bytes.flo(rest, t, n, ts, r))
+    case Con{Fo.Is.from{}, +rest}:
+      Equal.cong(Bs(), Bs(), x => L.Put(190, x), C.Is.bytes(rest, t, Toks.bytes(ts, n, r)), Toks.bytes(toks.flo(rest, t, ts), n, r), bytes.flo(rest, t, n, ts, r))
+    case Con{Fo.Is.bits{}, +rest}:
+      Equal.cong(Bs(), Bs(), x => L.Put(188, x), C.Is.bytes(rest, t, Toks.bytes(ts, n, r)), Toks.bytes(toks.flo(rest, t, ts), n, r), bytes.flo(rest, t, n, ts, r))
+    case Con{Fo.Is.wide{}, +rest}:
+      Equal.cong(Bs(), Bs(), x => L.Put(173, x), C.Is.bytes(rest, t, Toks.bytes(ts, n, r)), Toks.bytes(toks.flo(rest, t, ts), n, r), bytes.flo(rest, t, n, ts, r))
+    case Con{Fo.Is.and{}, +rest}:
+      Equal.cong(Bs(), Bs(), x => L.Put(131, x), C.Is.bytes(rest, t, Toks.bytes(ts, n, r)), Toks.bytes(toks.flo(rest, t, ts), n, r), bytes.flo(rest, t, n, ts, r))
+    case Con{Fo.Is.less{}, +rest}:
+      Equal.cong(Bs(), Bs(), x => L.Put(84, x), C.Is.bytes(rest, t, Toks.bytes(ts, n, r)), Toks.bytes(toks.flo(rest, t, ts), n, r), bytes.flo(rest, t, n, ts, r))
+    case Con{Fo.Is.pick{}, +rest}:
+      Equal.cong(Bs(), Bs(), x => L.Put(27, x), C.Is.bytes(rest, t, Toks.bytes(ts, n, r)), Toks.bytes(toks.flo(rest, t, ts), n, r), bytes.flo(rest, t, n, ts, r))
+    case Con{Fo.Is.set{}, +rest}:
+      Equal.cong(Bs(), Bs(), x => L.Put(33, L.Uleb(t, x)), C.Is.bytes(rest, t, Toks.bytes(ts, n, r)), Toks.bytes(toks.flo(rest, t, ts), n, r), bytes.flo(rest, t, n, ts, r))
+    case Con{Fo.Is.tee{}, +rest}:
+      Equal.cong(Bs(), Bs(), x => L.Put(34, L.Uleb(t, x)), C.Is.bytes(rest, t, Toks.bytes(ts, n, r)), Toks.bytes(toks.flo(rest, t, ts), n, r), bytes.flo(rest, t, n, ts, r))
+    case Con{Fo.Is.get{}, +rest}:
+      Equal.cong(Bs(), Bs(), x => L.Put(32, L.Uleb(t, x)), C.Is.bytes(rest, t, Toks.bytes(ts, n, r)), Toks.bytes(toks.flo(rest, t, ts), n, r), bytes.flo(rest, t, n, ts, r))
+    case Con{Fo.Is.num{+hi, +lo}, +rest}:
+      Equal.cong(Bs(), Bs(), x => L.Put(66, L.Sleb(hi, lo, x)), C.Is.bytes(rest, t, Toks.bytes(ts, n, r)), Toks.bytes(toks.flo(rest, t, ts), n, r), bytes.flo(rest, t, n, ts, r))
+
 def bytes(xs: List<&2, Em.Instr>, +ts: List<&2, Tok>, +n: Nu.Nums, +r: Bs()) -> {C.As.bytes(Lo.Low.code(xs, n), Toks.bytes(ts, n, r)) == Toks.bytes(toks(xs, ts), n, r) : Bs()}:
   match xs:
     case Nil{}:
@@ -410,6 +504,9 @@ def bytes(xs: List<&2, Em.Instr>, +ts: List<&2, Tok>, +n: Nu.Nums, +r: Bs()) -> 
     case Con{Em.Instr.loop{+a}, +rest}:
       %Equal.sym(Bs(), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r)) : {L.Put(3, L.Put(126, C.As.bytes(Lo.Low.code(a, n), L.Put(11, _)))) == Toks.bytes(toks(Con{Em.Instr.loop{a}, rest}, ts), n, r) : Bs()}
       Equal.cong(Bs(), Bs(), x => L.Put(3, L.Put(126, x)), C.As.bytes(Lo.Low.code(a, n), Toks.bytes(B(11, toks(rest, ts)), n, r)), Toks.bytes(toks(a, B(11, toks(rest, ts))), n, r), bytes(a, B(11, toks(rest, ts)), n, r))
+    case Con{Em.Instr.flo{+o, +t}, +rest}:
+      Equal.trans(Bs(), C.Is.bytes(Fo.Flo.code(o), t, C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r))), C.Is.bytes(Fo.Flo.code(o), t, Toks.bytes(toks(rest, ts), n, r)), Toks.bytes(toks.flo(Fo.Flo.code(o), t, toks(rest, ts)), n, r),
+        Equal.cong(Bs(), Bs(), x => C.Is.bytes(Fo.Flo.code(o), t, x), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r)), bytes.flo(Fo.Flo.code(o), t, n, toks(rest, ts), r))
     case Con{Em.Instr.flat_grow{}, +rest}:
       Equal.cong(Bs(), Bs(), x => L.Put(64, L.Put(1, x)), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r))
     case Con{Em.Instr.flat_store{}, +rest}:

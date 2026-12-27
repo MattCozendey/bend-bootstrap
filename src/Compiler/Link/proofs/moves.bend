@@ -22,6 +22,7 @@ import ../../shared/wasm/run.bend as R
 import ../../shared/wasm/cost.bend as Co
 import ../../shared/wasm/memstep.bend as Ms
 import ../../shared/wasm/frag.bend as Fg
+import ../../shared/wasm/locals.bend as Lc
 import ./nums.bend as Nu
 import ./low.bend as Lo
 import ./place.bend as Pc
@@ -60,10 +61,10 @@ def set.swap(ls: Pc.Values(), i: Nat, j: Nat, +v: Sx.Wasm.Value, +w: Sx.Wasm.Val
 def put.swap(+ls: Pc.Values(), +t: U32, +i: Nat, +v: Sx.Wasm.Value, +w: Sx.Wasm.Value, +fi: {N.fits(32n, i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}) ->
   {Ex.Wasm.put(Sx.Wasm.Value, Fg.put(ls, t, v), U32.from_nat(i), w) == Fg.put(List.set(&2, Sx.Wasm.Value, ls, i, w), t, v) : Pc.Values()}:
   +j = U32.to_nat(t)
-  %Equal.sym(Pc.Values(), Fg.put(ls, t, v), List.set(&2, Sx.Wasm.Value, ls, j, v), Fg.put.set(ls, t, v)) : {Ex.Wasm.put(Sx.Wasm.Value, _, U32.from_nat(i), w) == Fg.put(List.set(&2, Sx.Wasm.Value, ls, i, w), t, v) : Pc.Values()}
+  %Equal.sym(Pc.Values(), Fg.put(ls, t, v), List.set(&2, Sx.Wasm.Value, ls, j, v), Lc.put.set(ls, t, v)) : {Ex.Wasm.put(Sx.Wasm.Value, _, U32.from_nat(i), w) == Fg.put(List.set(&2, Sx.Wasm.Value, ls, i, w), t, v) : Pc.Values()}
   %Equal.sym(Pc.Values(), Ex.Wasm.put(Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, j, v), U32.from_nat(i), w), List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, j, v), i, w), I.put(Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, j, v), i, w, fi)) :
     {_ == Fg.put(List.set(&2, Sx.Wasm.Value, ls, i, w), t, v) : Pc.Values()}
-  %Equal.sym(Pc.Values(), Fg.put(List.set(&2, Sx.Wasm.Value, ls, i, w), t, v), List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, i, w), j, v), Fg.put.set(List.set(&2, Sx.Wasm.Value, ls, i, w), t, v)) :
+  %Equal.sym(Pc.Values(), Fg.put(List.set(&2, Sx.Wasm.Value, ls, i, w), t, v), List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, i, w), j, v), Lc.put.set(List.set(&2, Sx.Wasm.Value, ls, i, w), t, v)) :
     {List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, j, v), i, w) == _ : Pc.Values()}
   set.swap(ls, j, i, v, w, ne)
 

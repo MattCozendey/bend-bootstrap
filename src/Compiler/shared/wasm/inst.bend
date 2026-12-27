@@ -76,6 +76,8 @@ def eval.const(x: C.As, -s: Ex.Wasm.Store, h: {Mv.As.is_const(x) == True{} : Boo
       K.ff({Wm.Wasm.eval(C.As.code([C.As.set{i}], Nil{}), s) == Some{S.V(As.value(C.As.set{i}))} : Maybe<&2, Sx.Wasm.Value>}, h)
     case C.As.tee{+i}:
       K.ff({Wm.Wasm.eval(C.As.code([C.As.tee{i}], Nil{}), s) == Some{S.V(As.value(C.As.tee{i}))} : Maybe<&2, Sx.Wasm.Value>}, h)
+    case C.As.flo{+o, +i}:
+      K.ff({Wm.Wasm.eval(C.As.code([C.As.flo{o, i}], Nil{}), s) == Some{S.V(As.value(C.As.flo{o, i}))} : Maybe<&2, Sx.Wasm.Value>}, h)
     case C.As.reg{+i}:
       K.ff({Wm.Wasm.eval(C.As.code([C.As.reg{i}], Nil{}), s) == Some{S.V(As.value(C.As.reg{i}))} : Maybe<&2, Sx.Wasm.Value>}, h)
     case C.As.reg_set{+i}:

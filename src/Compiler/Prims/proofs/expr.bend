@@ -84,6 +84,10 @@ type X is Data:
   # the constructor k with its fields
   X.c1{k: List<&2, Word(8n)>, a: X}
   X.c2{k: List<&2, Word(8n)>, a: X, b: X}
+  # a pair
+  X.tup{a: X, b: X}
+  # a term t that evaluates to r
+  X.run{t: Bk.Term, r: Bk.Term}
   # the call of the def k with the arguments as, which gives r
   X.f{k: List<&2, Word(8n)>, as: X, r: Bk.Term}
   X.ann{x: X, T: Bk.Term}
@@ -109,6 +113,10 @@ def X.tm(x: X, f: Bk.Term) -> Bk.Term:
       pair(Bk.Term.Lab{k}, pair(X.tm(a, Bk.Term.Efq{}), unit()))
     case X.c2{k, a, b}:
       pair(Bk.Term.Lab{k}, pair(X.tm(a, Bk.Term.Efq{}), pair(X.tm(b, Bk.Term.Efq{}), unit())))
+    case X.tup{a, b}:
+      pair(X.tm(a, Bk.Term.Efq{}), X.tm(b, Bk.Term.Efq{}))
+    case X.run{t, _}:
+      t
     case X.f{k, as, _}:
       X.tm(as, Bk.Term.Ref{k})
     case X.ann{x0, T}:
@@ -130,6 +138,10 @@ def X.res(x: X) -> Bk.Term:
       pair(Bk.Term.Lab{k}, pair(X.res(a), unit()))
     case X.c2{k, a, b}:
       pair(Bk.Term.Lab{k}, pair(X.res(a), pair(X.res(b), unit())))
+    case X.tup{a, b}:
+      pair(X.res(a), X.res(b))
+    case X.run{_, r}:
+      r
     case X.f{_, _, r}:
       r
     case X.ann{x0, _}:
@@ -149,6 +161,10 @@ def X.vals(x: X) -> List<&2, W.A>:
     case _:
       Nil{}
 
+# t evaluates to the plain term v
+def Ev(-ds: List<&2, Bk.Def>, -t: Bk.Term, -v: Bk.Term) -> Data:
+  K.P2(K.Rn(ds, t, v), C.Pl(v))
+
 # what x says is right. m: x is one term, not a list of arguments
 def X.ok(-ds: List<&2, Bk.Def>, x: X, m: Bool) -> Data:
   match x m:
@@ -158,6 +174,10 @@ def X.ok(-ds: List<&2, Bk.Def>, x: X, m: Bool) -> Data:
       X.ok(ds, a, True{})
     case X.c2{_, a, b} True{}:
       K.P2(X.ok(ds, a, True{}), X.ok(ds, b, True{}))
+    case X.tup{a, b} True{}:
+      K.P2(X.ok(ds, a, True{}), X.ok(ds, b, True{}))
+    case X.run{t, r} True{}:
+      Ev(ds, t, r)
     case X.f{k, +as, r} True{}:
       K.P2(X.ok(ds, as, False{}), Cl<ds, k, X.vals(as), r>)
     case X.ann{x0, _} True{}:
@@ -172,10 +192,6 @@ def X.ok(-ds: List<&2, Bk.Def>, x: X, m: Bool) -> Data:
       X.ok(ds, rest, False{})
     case _ _:
       Empty
-
-# t evaluates to the plain term v
-def Ev(-ds: List<&2, Bk.Def>, -t: Bk.Term, -v: Bk.Term) -> Data:
-  K.P2(K.Rn(ds, t, v), C.Pl(v))
 
 # the same for each argument of a list
 def Evs(-ds: List<&2, Bk.Def>, as: X) -> Data:
@@ -206,6 +222,10 @@ def tm.run(as: X, +ds: List<&2, Bk.Def>, +t: Bk.Term, +v: Bk.Term, h: K.Rn(ds, t
     case X.c1{_, _}:
       K.rn.refl(ds, X.tm(as, t))
     case X.c2{_, _, _}:
+      K.rn.refl(ds, X.tm(as, t))
+    case X.tup{_, _}:
+      K.rn.refl(ds, X.tm(as, t))
+    case X.run{_, _}:
       K.rn.refl(ds, X.tm(as, t))
     case X.f{_, _, _}:
       K.rn.refl(ds, X.tm(as, t))
@@ -278,6 +298,10 @@ def args.run(as: X, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +b: Bk.Term, 
       Empty.absurd(K.Rn(ds, X.tm(X.c1{x0, x1}, f), u), hs)
     case X.c2{+x0, +x1, +x2}:
       Empty.absurd(K.Rn(ds, X.tm(X.c2{x0, x1, x2}, f), u), hs)
+    case X.tup{+x0, +x1}:
+      Empty.absurd(K.Rn(ds, X.tm(X.tup{x0, x1}, f), u), hs)
+    case X.run{+x0, +x1}:
+      Empty.absurd(K.Rn(ds, X.tm(X.run{x0, x1}, f), u), hs)
     case X.f{+x0, +x1, +x2}:
       Empty.absurd(K.Rn(ds, X.tm(X.f{x0, x1, x2}, f), u), hs)
     case X.ann{+x0, +x1}:
@@ -317,6 +341,12 @@ def c2.ev(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +a: Bk.Term, +b: Bk.Ter
         C.plug.run(C.Cx.snd{v}, ds, pair(b, unit()), pair(w, unit()), C.pl.vl(v, ds, p), C.plug.run(C.Cx.fst{unit()}, ds, b, w, Unit{}, s)))),
     K.and.i(C.plain(v), C.plain(pair(w, unit())), p, K.and.i(C.plain(w), True{}, q, {==})))
 
+def tup.ev(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, +v: Bk.Term, +w: Bk.Term, h: Ev(ds, a, v), g: Ev(ds, b, w)) -> Ev(ds, pair(a, b), pair(v, w)):
+  (r, +p) = h
+  (s, +q) = g
+  (K.rn.trans(ds, pair(a, b), pair(v, b), pair(v, w), C.plug.run(C.Cx.fst{b}, ds, a, v, Unit{}, r), C.plug.run(C.Cx.snd{v}, ds, b, w, C.pl.vl(v, ds, p), s)),
+    K.and.i(C.plain(v), C.plain(w), p, q))
+
 def ann.ev(+ds: List<&2, Bk.Def>, -x: Bk.Term, -T: Bk.Term, -v: Bk.Term, h: Ev(ds, x, v)) -> Ev(ds, Bk.Term.Ann{x, T}, v):
   (r, p) = h
   (K.rn.step(ds, Bk.Term.Ann{x, T}, x, v, {==}, r), p)
@@ -336,6 +366,11 @@ def ev(x: X, m: Bool, +ds: List<&2, Bk.Def>, h: X.ok(ds, x, m)) -> Sem(ds, x, m)
     case X.c2{+k, +a, +b} True{}:
       (ha, hb) = h
       c2.ev(ds, k, X.tm(a, Bk.Term.Efq{}), X.tm(b, Bk.Term.Efq{}), X.res(a), X.res(b), ev(a, True{}, ds, ha), ev(b, True{}, ds, hb))
+    case X.tup{+a, +b} True{}:
+      (ha, hb) = h
+      tup.ev(ds, X.tm(a, Bk.Term.Efq{}), X.tm(b, Bk.Term.Efq{}), X.res(a), X.res(b), ev(a, True{}, ds, ha), ev(b, True{}, ds, hb))
+    case X.run{+t, +r} True{}:
+      h
     case X.f{+k, +as, +r} True{}:
       (ha, hc) = h
       f.run(ds, k, as, r, ev(as, False{}, ds, ha), hc)
@@ -356,6 +391,10 @@ def ev(x: X, m: Bool, +ds: List<&2, Bk.Def>, h: X.ok(ds, x, m)) -> Sem(ds, x, m)
     case X.c1{+k, +a} False{}:
       h
     case X.c2{+k, +a, +b} False{}:
+      h
+    case X.tup{+a, +b} False{}:
+      h
+    case X.run{+t, +r} False{}:
       h
     case X.f{+k, +as, +r} False{}:
       h

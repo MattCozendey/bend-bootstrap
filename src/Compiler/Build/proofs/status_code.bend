@@ -11,6 +11,7 @@ import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
+import ../../shared/flo.bend as Fo
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
 import ../../Link/proofs/out.bend as Ou
@@ -259,6 +260,36 @@ def fn.more(f: Nt.Fn, +o: Ob.Out) -> More(o, Ob.Out.fn(f, o), Fn.size(f), 0n):
 # Code
 # ----
 
+# an operation on floats, with the local t
+def Flo.size(js: List<&2, Fo.Is>, +t: U32) -> Nat:
+  match js:
+    case Nil{}:
+      0n
+    case Con{Fo.Is.op{_}, rest}:
+      1n+Flo.size(rest, t)
+    case Con{Fo.Is.wrap{}, rest}:
+      1n+Flo.size(rest, t)
+    case Con{Fo.Is.from{}, rest}:
+      1n+Flo.size(rest, t)
+    case Con{Fo.Is.bits{}, rest}:
+      1n+Flo.size(rest, t)
+    case Con{Fo.Is.wide{}, rest}:
+      1n+Flo.size(rest, t)
+    case Con{Fo.Is.and{}, rest}:
+      1n+Flo.size(rest, t)
+    case Con{Fo.Is.less{}, rest}:
+      1n+Flo.size(rest, t)
+    case Con{Fo.Is.pick{}, rest}:
+      1n+Flo.size(rest, t)
+    case Con{Fo.Is.set{}, rest}:
+      1n+Nat.add(Lk.Uleb.room(t), Flo.size(rest, t))
+    case Con{Fo.Is.tee{}, rest}:
+      1n+Nat.add(Lk.Uleb.room(t), Flo.size(rest, t))
+    case Con{Fo.Is.get{}, rest}:
+      1n+Nat.add(Lk.Uleb.room(t), Flo.size(rest, t))
+    case Con{Fo.Is.num{hi, lo}, rest}:
+      1n+Nat.add(Sleb.room(10n, hi, lo), Flo.size(rest, t))
+
 # how many bytes the code xs is
 def Code.size(xs: List<&2, Em.Instr>) -> Nat:
   match xs:
@@ -318,6 +349,8 @@ def Code.size(xs: List<&2, Em.Instr>) -> Nat:
       4n+Code.size(rest)
     case Con{Em.Instr.flat_store{}, rest}:
       4n+Code.size(rest)
+    case Con{Em.Instr.flo{o, t}, rest}:
+      Nat.add(Flo.size(Fo.Flo.code(o), t), Code.size(rest))
     case Con{Em.Instr.flat_grow{}, rest}:
       2n+Code.size(rest)
 
@@ -342,6 +375,55 @@ def Code.labs(xs: List<&2, Em.Instr>) -> Nat:
       Code.labs(rest)
 
 # FACT: the code xs has so many bytes, and names so many labels
+def flo.more(js: List<&2, Fo.Is>, +t: U32, +o: Ob.Out) -> More(o, Ob.Out.flo(js, t, o), Flo.size(js, t), 0n):
+  match js:
+    case Nil{}:
+      more.none(o)
+    case Con{Fo.Is.op{+x}, +rest}:
+      +o1 = Ob.Out.byte(Fo.Flo.byte(x), o)
+      more.next(o, o1, Ob.Out.flo(rest, t, o1), 1n, 0n, Flo.size(rest, t), 0n, byte.more(Fo.Flo.byte(x), o), flo.more(rest, t, o1))
+    case Con{Fo.Is.wrap{}, +rest}:
+      +o1 = Ob.Out.byte(167, o)
+      more.next(o, o1, Ob.Out.flo(rest, t, o1), 1n, 0n, Flo.size(rest, t), 0n, byte.more(167, o), flo.more(rest, t, o1))
+    case Con{Fo.Is.from{}, +rest}:
+      +o1 = Ob.Out.byte(190, o)
+      more.next(o, o1, Ob.Out.flo(rest, t, o1), 1n, 0n, Flo.size(rest, t), 0n, byte.more(190, o), flo.more(rest, t, o1))
+    case Con{Fo.Is.bits{}, +rest}:
+      +o1 = Ob.Out.byte(188, o)
+      more.next(o, o1, Ob.Out.flo(rest, t, o1), 1n, 0n, Flo.size(rest, t), 0n, byte.more(188, o), flo.more(rest, t, o1))
+    case Con{Fo.Is.wide{}, +rest}:
+      +o1 = Ob.Out.byte(173, o)
+      more.next(o, o1, Ob.Out.flo(rest, t, o1), 1n, 0n, Flo.size(rest, t), 0n, byte.more(173, o), flo.more(rest, t, o1))
+    case Con{Fo.Is.and{}, +rest}:
+      +o1 = Ob.Out.byte(131, o)
+      more.next(o, o1, Ob.Out.flo(rest, t, o1), 1n, 0n, Flo.size(rest, t), 0n, byte.more(131, o), flo.more(rest, t, o1))
+    case Con{Fo.Is.less{}, +rest}:
+      +o1 = Ob.Out.byte(84, o)
+      more.next(o, o1, Ob.Out.flo(rest, t, o1), 1n, 0n, Flo.size(rest, t), 0n, byte.more(84, o), flo.more(rest, t, o1))
+    case Con{Fo.Is.pick{}, +rest}:
+      +o1 = Ob.Out.byte(27, o)
+      more.next(o, o1, Ob.Out.flo(rest, t, o1), 1n, 0n, Flo.size(rest, t), 0n, byte.more(27, o), flo.more(rest, t, o1))
+    case Con{Fo.Is.set{}, +rest}:
+      +o1 = Ob.Out.byte(33, o)
+      +o2 = Ob.Out.uleb(t, o1)
+      more.next(o, o1, Ob.Out.flo(rest, t, o2), 1n, 0n, Nat.add(Lk.Uleb.room(t), Flo.size(rest, t)), 0n, byte.more(33, o),
+        more.next(o1, o2, Ob.Out.flo(rest, t, o2), Lk.Uleb.room(t), 0n, Flo.size(rest, t), 0n, uleb.more(5n, t, o1), flo.more(rest, t, o2)))
+    case Con{Fo.Is.tee{}, +rest}:
+      +o1 = Ob.Out.byte(34, o)
+      +o2 = Ob.Out.uleb(t, o1)
+      more.next(o, o1, Ob.Out.flo(rest, t, o2), 1n, 0n, Nat.add(Lk.Uleb.room(t), Flo.size(rest, t)), 0n, byte.more(34, o),
+        more.next(o1, o2, Ob.Out.flo(rest, t, o2), Lk.Uleb.room(t), 0n, Flo.size(rest, t), 0n, uleb.more(5n, t, o1), flo.more(rest, t, o2)))
+    case Con{Fo.Is.get{}, +rest}:
+      +o1 = Ob.Out.byte(32, o)
+      +o2 = Ob.Out.uleb(t, o1)
+      more.next(o, o1, Ob.Out.flo(rest, t, o2), 1n, 0n, Nat.add(Lk.Uleb.room(t), Flo.size(rest, t)), 0n, byte.more(32, o),
+        more.next(o1, o2, Ob.Out.flo(rest, t, o2), Lk.Uleb.room(t), 0n, Flo.size(rest, t), 0n, uleb.more(5n, t, o1), flo.more(rest, t, o2)))
+    case Con{Fo.Is.num{+hi, +lo}, +rest}:
+      +o1 = Ob.Out.byte(66, o)
+      +o2 = Ob.Out.sleb(hi, lo, o1)
+      more.next(o, o1, Ob.Out.flo(rest, t, o2), 1n, 0n, Nat.add(Sleb.room(10n, hi, lo), Flo.size(rest, t)), 0n, byte.more(66, o),
+        more.next(o1, o2, Ob.Out.flo(rest, t, o2), Sleb.room(10n, hi, lo), 0n, Flo.size(rest, t), 0n, sleb.more(10n, hi, lo, o1), flo.more(rest, t, o2)))
+
 def code.more(xs: List<&2, Em.Instr>, +o: Ob.Out) -> More(o, Ob.Out.code(xs, o), Code.size(xs), Code.labs(xs)):
   match xs:
     case Nil{}:
@@ -544,6 +626,9 @@ def code.more(xs: List<&2, Em.Instr>, +o: Ob.Out) -> More(o, Ob.Out.code(xs, o),
         more.next(o2, o3, Ob.Out.code(rest, o4), 1n, 0n, 1n+Code.size(rest), Code.labs(rest), byte.more(1, o2),
         more.next(o3, o4, Ob.Out.code(rest, o4), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o3),
         code.more(rest, o4)))))
+    case Con{Em.Instr.flo{+x, +t}, +rest}:
+      +o1 = Ob.Out.flo(Fo.Flo.code(x), t, o)
+      more.next(o, o1, Ob.Out.code(rest, o1), Flo.size(Fo.Flo.code(x), t), 0n, Code.size(rest), Code.labs(rest), flo.more(Fo.Flo.code(x), t, o), code.more(rest, o1))
     case Con{Em.Instr.flat_grow{}, +rest}:
       +o1 = Ob.Out.byte(64, o)
       +o2 = Ob.Out.byte(1, o1)

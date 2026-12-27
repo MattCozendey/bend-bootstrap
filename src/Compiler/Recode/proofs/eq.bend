@@ -2,6 +2,7 @@
 # =============================================================
 
 import Base
+import ../../../Shared/f32.bend as F32
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/frag.bend as Fr
 import ../../../Book/impl.bend as Bk
@@ -199,6 +200,48 @@ def count.of(c: Nt.Count) -> {Count.of(Rc.Count.tag(c)) == c : Nt.Count}:
     case Nt.Count.log{}:
       {==}
 
+def Flo.of(n: Nat) -> F32.Flo:
+  match n:
+    case 0n:
+      F32.Flo.add{}
+    case 1n:
+      F32.Flo.sub{}
+    case 2n:
+      F32.Flo.mul{}
+    case 3n:
+      F32.Flo.div{}
+    case 4n:
+      F32.Flo.sqrt{}
+    case 5n:
+      F32.Flo.floor{}
+    case 6n:
+      F32.Flo.ceil{}
+    case 7n:
+      F32.Flo.trunc{}
+    case _:
+      F32.Flo.convert{}
+
+def flo.of(o: F32.Flo) -> {Flo.of(Rc.Flo.tag(o)) == o : F32.Flo}:
+  match o:
+    case F32.Flo.add{}:
+      {==}
+    case F32.Flo.sub{}:
+      {==}
+    case F32.Flo.mul{}:
+      {==}
+    case F32.Flo.div{}:
+      {==}
+    case F32.Flo.sqrt{}:
+      {==}
+    case F32.Flo.floor{}:
+      {==}
+    case F32.Flo.ceil{}:
+      {==}
+    case F32.Flo.trunc{}:
+      {==}
+    case F32.Flo.convert{}:
+      {==}
+
 def Prim.of(t: Nat, n: Nat) -> Nt.Prim:
   match t:
     case 0n:
@@ -257,8 +300,10 @@ def Prim.of(t: Nat, n: Nat) -> Nt.Prim:
       Nt.Prim.word_nat{n}
     case 27n:
       Nt.Prim.u32_word{}
-    case _:
+    case 28n:
       Nt.Prim.word_tail{n}
+    case _:
+      Nt.Prim.f32{Flo.of(n)}
 
 def prim.of(p: Nt.Prim) -> {Prim.of(Rc.Prim.tag(p), Rc.Prim.arg(p)) == p : Nt.Prim}:
   match p:
@@ -320,6 +365,8 @@ def prim.of(p: Nt.Prim) -> {Prim.of(Rc.Prim.tag(p), Rc.Prim.arg(p)) == p : Nt.Pr
       {==}
     case Nt.Prim.word_tail{+n}:
       {==}
+    case Nt.Prim.f32{+o}:
+      Equal.cong(F32.Flo, Nt.Prim, z => Nt.Prim.f32{z}, Flo.of(Rc.Flo.tag(o)), o, flo.of(o))
 
 def prim.eq(+p: Nt.Prim, +q: Nt.Prim, +h: T(Rc.Prim.same(p, q))) -> {p == q : Nt.Prim}:
   %prim.of(p) : {_ == q : Nt.Prim}

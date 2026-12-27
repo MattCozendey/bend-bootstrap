@@ -29,6 +29,7 @@ import ./sim_test.bend as St
 import ./sim_two.bend as Sw
 import ./sim_atoms.bend as Sa
 import ./sim_op.bend as So
+import ../../../Shared/f32.bend as F32
 
 # Numbers that a word holds
 # -------------------------
@@ -81,9 +82,28 @@ def fit.good(b: Bool, +m: Nat, +w: Word(32n), +z: Nt.Number, h: {Nat.is_le(m, 32
     case False{}:
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
 
+def flo.good(two: Bool, +o: F32.Flo, x: Maybe<&2, Word(32n)>, y: Maybe<&2, Word(32n)>, +z: Nt.Number, e: {Nt.Flo.number(two, o, x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
+  match two x y:
+    case True{} Some{+a} Some{+b}:
+      %K.some.inj(Nt.Number, Nt.Number.word{32n, F32.Flo.run(o, a, b)}, z, e) : Ss.T(Number.good(_))
+      {==}
+    case True{} Some{_} None{}:
+      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
+    case True{} None{} Some{_}:
+      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
+    case True{} None{} None{}:
+      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
+    case False{} Some{+a} _:
+      %K.some.inj(Nt.Number, Nt.Number.word{32n, F32.Flo.run(o, a, a)}, z, e) : Ss.T(Number.good(_))
+      {==}
+    case False{} None{} _:
+      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
+
 # an operation that does not grow gives such a number for such a number
 def prim.good(p: Nt.Prim, x: Nt.Number, y: Nt.Number, +z: Nt.Number, small: {Sl.Prim.grows(p) == False{} : Bool}, +good: Ss.T(Number.good(x)), e: {Nt.Prim.run(p, x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
   match p x y:
+    case Nt.Prim.f32{+o} +x0 +y0:
+      flo.good(F32.Flo.is_two(o), o, Nt.Number.float(x0), Nt.Number.float(y0), z, e)
     case Nt.Prim.nat_add{} _ _:
       K.ft(Ss.T(Number.good(z)), small)
     case Nt.Prim.nat_sub{} Nt.Number.nat{+a1} Nt.Number.nat{+a2}:
@@ -328,6 +348,8 @@ def prim.good(p: Nt.Prim, x: Nt.Number, y: Nt.Number, +z: Nt.Number, small: {Sl.
 # one that grows gives a Nat
 def prim.nat(p: Nt.Prim, x: Nt.Number, y: Nt.Number, +z: Nt.Number, large: Ss.T(Sl.Prim.grows(p)), e: {Nt.Prim.run(p, x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}):
   match p x y:
+    case Nt.Prim.f32{_} _ _:
+      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
     case Nt.Prim.nat_add{} Nt.Number.nat{+a1} Nt.Number.nat{+a2}:
       (Nat.add(a1, a2), Equal.sym(Nt.Number, Nt.Number.nat{Nat.add(a1, a2)}, z, K.some.inj(Nt.Number, Nt.Number.nat{Nat.add(a1, a2)}, z, e)))
     case Nt.Prim.nat_add{} Nt.Number.nat{+a1} Nt.Number.u32{+a2}:

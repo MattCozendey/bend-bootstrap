@@ -23,6 +23,7 @@ import ../../shared/wasm/sections.bend as Sc
 import ../../shared/wasm/module.bend as M
 import ../../shared/wasm/modvalid.bend as Mv
 import ../../shared/wasm/run.bend as R
+import ../../shared/wasm/model.bend as Ml
 import ../../shared/wasm/calls.bend as Ca
 import ../../shared/wasm/inst.bend as In
 import ../../shared/wasm/funs.bend as Fu
@@ -169,13 +170,13 @@ def run.took(+fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +g: Ho.Host(fx, a, r), +f: Na
   Took(Wm.Wasm.invoke(f, Wm.Wasm.Instance{fx, s, cs}, Wm.Wasm.name.run(), [Sx.Wasm.Value.i32{x}, Sx.Wasm.Value.i32{k}]), fx):
   %Equal.sym(Wm.Wasm.Invoked, Wm.Wasm.invoke(f, Wm.Wasm.Instance{fx, s, cs}, Wm.Wasm.name.run(), [Sx.Wasm.Value.i32{x}, Sx.Wasm.Value.i32{k}]), Ho.Called(f, fx, Ho.Run.xs(), [Sx.Wasm.Value.i32{x}, Sx.Wasm.Value.i32{k}], s, cs),
     Ho.run(f, fx, a, r, g, s, cs, x, k)) : Took(_, fx)
-  took(R.resume(f, 0n, fx, Fu.Begin(Ca.Callee(C.As.code(Ho.Run.xs(), Nil{}), Ca.Locals([Sx.Wasm.Value.i32{x}, Sx.Wasm.Value.i32{k}], Nil{})), s, cs)), fx)
+  took(Ml.resume(f, 0n, fx, Fu.Begin(Ca.Callee(C.As.code(Ho.Run.xs(), Nil{}), Ca.Locals([Sx.Wasm.Value.i32{x}, Sx.Wasm.Value.i32{k}], Nil{})), s, cs)), fx)
 
 def alloc.took(+fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +g: Ho.Host(fx, a, r), +f: Nat, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +k: U32) ->
   Took(Wm.Wasm.invoke(f, Wm.Wasm.Instance{fx, s, cs}, Wm.Wasm.name.alloc(), [Sx.Wasm.Value.i32{k}]), fx):
   %Equal.sym(Wm.Wasm.Invoked, Wm.Wasm.invoke(f, Wm.Wasm.Instance{fx, s, cs}, Wm.Wasm.name.alloc(), [Sx.Wasm.Value.i32{k}]), Ho.Called(f, fx, Ho.Alloc.xs(), [Sx.Wasm.Value.i32{k}], s, cs),
     Ho.alloc(f, fx, a, r, g, s, cs, k)) : Took(_, fx)
-  took(R.resume(f, 0n, fx, Fu.Begin(Ca.Callee(C.As.code(Ho.Alloc.xs(), Nil{}), Ca.Locals([Sx.Wasm.Value.i32{k}], Nil{})), s, cs)), fx)
+  took(Ml.resume(f, 0n, fx, Fu.Begin(Ca.Callee(C.As.code(Ho.Alloc.xs(), Nil{}), Ca.Locals([Sx.Wasm.Value.i32{k}], Nil{})), s, cs)), fx)
 
 def written(m: Maybe<&2, Mm.Wasm.Mem>, inst: Wm.Wasm.Instance, +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +g: Ho.Host(fx, a, r), +f: Nat, +x: U32, +k: U32, hi: {Instance.fixed(inst) == fx : Ex.Wasm.Fixed}) ->
   Turned(Wm.Wasm.turn.written(m, f, inst, x, k), fx):

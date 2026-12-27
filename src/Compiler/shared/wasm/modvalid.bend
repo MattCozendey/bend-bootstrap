@@ -272,6 +272,8 @@ def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, h: {As.i
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.set{i}], Nil{})) == True{} : Bool}, h)
     case C.As.tee{+i}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.tee{i}], Nil{})) == True{} : Bool}, h)
+    case C.As.flo{+o, +i}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.flo{o, i}], Nil{})) == True{} : Bool}, h)
     case C.As.reg{+i}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.reg{i}], Nil{})) == True{} : Bool}, h)
     case C.As.reg_set{+i}:
@@ -573,6 +575,8 @@ def const.refs(x: C.As, -r: List<&2, U32>, h: {As.is_const(x) == True{} : Bool})
       K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.set{i}], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.tee{+i}:
       K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.tee{i}], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.flo{+o, +i}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.flo{o, i}], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.reg{+i}:
       K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.reg{i}], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.reg_set{+i}:

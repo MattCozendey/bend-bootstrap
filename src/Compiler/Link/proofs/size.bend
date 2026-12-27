@@ -90,6 +90,8 @@ def seen(xs: List<&2, Em.Instr>, +cn: V.Cn, +n: Nu.Nums, +k: Nat, +lb: T.Labels(
       Equal.cong(Bool, Bool, x => Bool.and(Ad.Seen(a, cx), x), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, cx), seen(rest, cn, n, k, lb))
     case Con{Em.Instr.br{_}, +rest}:
       seen(rest, cn, n, k, lb)
+    case Con{Em.Instr.flo{_, +i}, +rest}:
+      Equal.cong(Bool, Bool, b => Bool.and(Nat.is_lt(U32.to_nat(i), k), b), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, Ad.Cx{cn, n, Ad.Lim.at{k}, lb}), seen(rest, cn, n, k, lb))
     case Con{Em.Instr.flat_grow{}, +rest}:
       seen(rest, cn, n, k, lb)
     case Con{Em.Instr.flat_store{}, +rest}:
@@ -199,6 +201,8 @@ def sets(xs: List<&2, Em.Instr>, +n: Nu.Nums, +r: Bs()) -> Room(Ad.Sets(xs), r, 
       room.put(3, t, r, L.Put(126, sa), room.put(126, t, r, sa, ha))
     case Con{Em.Instr.br{+d}, +rest}:
       room.one(C.As.br{d}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
+    case Con{Em.Instr.flo{+o, +t}, +rest}:
+      room.one(C.As.flo{o, t}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
     case Con{Em.Instr.flat_grow{}, +rest}:
       room.one(C.As.far_grow{}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
     case Con{Em.Instr.flat_store{}, +rest}:
