@@ -31,7 +31,7 @@ const FRESH = process.env.FRESH === "1";
 const HOST = join(import.meta.dirname, "host.ts");
 // what a yes rests on besides the theorem; the comment above and that of accepted.ts say more
 const TRUSTED = `SOLVER: this trusts, with no test:
-  that the first src/main.wasm of the chain is what the interpreter writes for its book: nothing ran it on that book
+  that the first src/seed.wasm of the chain is what the interpreter writes for its book: nothing ran it on that book
   the folder of the accepted book: its hashes find a changed file, not a false record, so CI, or an owner who takes
     care, starts from a kernel run of their own
   the kernel's parser, Lean, the engine, and the host's log of what it sent and got`;

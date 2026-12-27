@@ -2,7 +2,7 @@
 // law can replace it, since the kernel has no source syntax.
 //
 // Each file is given to both. When `bend -o` writes a book, ours must say the same: each def of theirs is in ours, with
-// an equal type and an equal body. Our solver judges that (same.bend), in a program that `bend -o` and src/main.wasm
+// an equal type and an equal body. Our solver judges that (same.bend), in a program that `bend -o` and src/seed.wasm
 // make, so src/front.wasm has no part in its own judgement. When `bend -o` refuses the file, or says that it is out of the
 // kernel's scope, ours must refuse it too. Without files: those of bend/tests and bend/demos, Base, and each file of src/ that
 // no other file imports, but for src/main.bend, which with all proofs takes each of the two minutes.
@@ -20,7 +20,7 @@ import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "
 import { availableParallelism, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { getBend, MAIN, REPO, run, runModule } from "../../Shared/shared.ts";
+import { getBend, REPO, run, runModule, SEED } from "../../Shared/shared.ts";
 import { getBook, getDefs } from "../../Solver/scripts/bytes.ts";
 import { type Def, getBookBytes, type Name, readBook, type Term } from "../../Solver/scripts/protocol.ts";
 import { FRONT, getResult, type Outcome, tryOutcome } from "../host.ts";
@@ -221,7 +221,7 @@ const getProgram = (folder: string): string => {
   const at = (file: string) => join(folder, file);
   run(getBend(join(import.meta.dirname, "same.bend"), at("same.bendtt")));
   writeFileSync(at("same.book"), getBook(getDefs(readFileSync(at("same.bendtt")))));
-  runModule(MAIN, at("same.book"), at("same.wasm"));
+  runModule(SEED, at("same.book"), at("same.wasm"));
   return at("same.wasm");
 };
 

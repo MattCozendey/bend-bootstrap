@@ -64,7 +64,7 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 What "Done when" names is a proposal until the owner approves it as a check.
 
-**What is left of item 1,** in this order. The speedups that are finished are in PR #22 (branch `feature/array-speedups`). The step for a read or a write at a wrapped index landed later, in PR #21: `editdist` 1.39 times fewer instructions, `terrain` 1.25, `bfs` 1.11, for 12.7% more of `src/main.wasm`.
+**What is left of item 1,** in this order. The speedups that are finished are in PR #22 (branch `feature/array-speedups`). The step for a read or a write at a wrapped index landed later, in PR #21: `editdist` 1.39 times fewer instructions, `terrain` 1.25, `bfs` 1.11, for 12.7% more of `src/seed.wasm`.
 
 1. **No log for arrays.** Paused, with a prototype. An array has one owner: `Array` is a `Type`, and the kernel accepts no def that uses one twice (tried on `bendtt.lean` itself, 2026-12-25). So nobody can hold the old version that the log keeps. But the laws of 2.5 also cover books that the kernel refuses, and there a write with no log gives a wrong result (tried: 707 in place of 507). So:
    - The word of a flat array is not marked as Data. The test that a value passes before it is copied finds it then, and makes a tree of it. A book that the kernel accepts never comes there.
@@ -243,7 +243,7 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 
 **Ready to swap at any time** (the owner, 2026-12-25; now first, and all that PR #21 still takes in). The solver lives beside the kernel, and the owner can put it in the verdict's place whenever they want.
 
-- [ ] The run of the interpreter that shows where `src/main.wasm` comes from. The last one that a commit names is of 2026-12-21.
+- [ ] The run of the interpreter that shows where `src/seed.wasm` comes from. The last one that a commit names is of 2026-12-21.
 - [ ] The owner: the step in `README.md`. CI checks that our book holds the solver's law and pins the solver's statements.
 
 **Where the core says "do not know" and the kernel says yes** (measured 2026-12-25). Our own book needs none of them.
@@ -343,9 +343,9 @@ Times with the reading of the text, one thread but where it says 4 cores, in a c
 
 **How to measure a change of the compiler:**
 
-- **To build a changed compiler** without the proofs: `src/Compiler/tests/compile.bend` is the compiler as a program. Make its book with `bend -o` and `book.ts`. With `src/Compiler/tests/host.ts`, `src/main.wasm` compiles that book, and the result compiles it again.
+- **To build a changed compiler** without the proofs: `src/Compiler/tests/compile.bend` is the compiler as a program. Make its book with `bend -o` and `book.ts`. With `src/Compiler/tests/host.ts`, `src/seed.wasm` compiles that book, and the result compiles it again.
 - **Measure both modules the same way,** in the same minute, the least of five runs.
-- **Full proof, about 10 minutes and 8 GB:** `FRESH=1 bun src/selfhost.ts WORK`. It also builds `src/main.wasm`.
+- **Full proof, about 10 minutes and 8 GB:** `FRESH=1 bun src/selfhost.ts WORK`. It also builds `src/seed.wasm`.
 
 **Why items 5 to 10 are in this order:** 5 needs the solver and the front end; 6 needs 5; 7 needs 6; 8 needs 2. Items 9 and 10 come last because the goal at the top of this file needs all the others first.
 
@@ -542,7 +542,7 @@ The owner's words:
 
 A compiled game is its module alone, with the runtime that the module holds. What counts for it is the speed of the module's code, its pauses and its memory. How the game was compiled does not count for it.
 
-The measure is C of both kinds, by the owner's word: the C that the untrusted compiler writes, and C that a person writes. The benchmarks of the untrusted compiler, which the supercompiler is to supersede, are in `bend/bench/runtime/`, in its style: `U32`, `Nat`, trees, strings and arrays. The numbers from here to the list of tasks were measured on 4 cores of a Xeon at 2.1 GHz, those of the module on 2026-12-25 (branch `feature/speedup`), all others after PR #12: the module that `src/main.wasm` makes, in bun 1.4.5, on one thread; the untrusted JS in the same bun; and the untrusted C, which `bend -o` builds with clang 18 and `-O3`. Times are in ms: the least of 3 runs for the module, and medians for the others, of 3 runs for the C and of 3 to 5 for the JS. The file of each benchmark gives a small size and a big size, with the checksum of each. The table shows the call of each line, whose size is between the two. The module, the JS and the C gave the same checksum on each line, and at the small size the module gave the checksum that the file gives.
+The measure is C of both kinds, by the owner's word: the C that the untrusted compiler writes, and C that a person writes. The benchmarks of the untrusted compiler, which the supercompiler is to supersede, are in `bend/bench/runtime/`, in its style: `U32`, `Nat`, trees, strings and arrays. The numbers from here to the list of tasks were measured on 4 cores of a Xeon at 2.1 GHz, those of the module on 2026-12-25 (branch `feature/speedup`), all others after PR #12: the module that `src/seed.wasm` makes, in bun 1.4.5, on one thread; the untrusted JS in the same bun; and the untrusted C, which `bend -o` builds with clang 18 and `-O3`. Times are in ms: the least of 3 runs for the module, and medians for the others, of 3 runs for the C and of 3 to 5 for the JS. The file of each benchmark gives a small size and a big size, with the checksum of each. The table shows the call of each line, whose size is between the two. The module, the JS and the C gave the same checksum on each line, and at the small size the module gave the checksum that the file gives.
 
 | Benchmark | Call | Module | Untrusted JS | Untrusted C, 1 thread | Untrusted C, 4 threads |
 | --- | --- | --- | --- | --- | --- |
@@ -600,9 +600,9 @@ The aim: 10 to 100 times faster. Today a first compile takes about 0.5 to 0.6 s 
 
 - [ ] **Scale: the memory of a session after an edit that makes nearly all sides again.** A session of 11,690 defs holds 673 MiB after its first compile, and 1,009 MiB after two such edits. A WASM memory never gets smaller, and it ends at 4 GiB: by a straight line that is about 70,000 small defs after a first compile, and about 47,000 after such edits. The second collector patch (`b42a1d4`: the old space may grow by half before its next large collection) gives 152 MiB of the rise. It saves about 7% of the time of each of those edits, which is 0.6 s of the 15.3 s that the 200 edits take, and nothing that shows elsewhere (one run each). The other 184 MiB come without it; where they come from is not known. Take the rule out or put a limit on it, and find the rest. A saved session has 558 MiB with the rule and 481 without. The owner kept the patch in PR #12 and put this task next; the queue is newer.
 - [ ] **Lists of bytes.** Paused, with a prototype and a part of its proofs: one word holds 1 to 3 bytes, and the end of the list or the address of the word with the rest. A byte takes 2.7 bytes of memory where it took 16. The prototype against the tree without it, in ms: `rev` 295 to 94, `sort` 332 to 196, `deep` 163 to 86, `inc` 158 to 82, `tree` 742 to 598; the compiler about 5% faster, which is about the noise, and its module 9% larger. Cells of 7 bytes and a link were the first design. An address and a count over shared blocks is ruled out by a counterexample: either the memory law becomes false, or a collection writes more than it reserved.
-- [ ] **The binary's book in the order of the names.** The owner said yes. Then `src/main.wasm` depends on the backend's code alone, and a change of proofs never changes it. That holds as long as `src/main.bend` imports `Compiler/impl.bend` first, because Bend numbers the copies of a def as it meets them. The fingerprint of `prune_gives` changes. (`handover/prune.md`)
+- [ ] **The binary's book in the order of the names.** The owner said yes. Then `src/seed.wasm` depends on the backend's code alone, and a change of proofs never changes it. That holds as long as `src/main.bend` imports `Compiler/impl.bend` first, because Bend numbers the copies of a def as it meets them. The fingerprint of `prune_gives` changes. (`handover/prune.md`)
 - [ ] **Scale: an edit of a def that nearly all others use** makes them all again: 7,688 sides and 5.4 to 8.7 s in a book of 11,690 defs, which is as long as its first compile. No law covers it, because the group is touched.
-- [ ] **Edits.** A median edit takes 2 to 11 ms, and 95 of 100 edits take at most 0.11 s. The optimizer on the one edited def is about half of a median edit, and names 13 to 15%. To measure edits: `bun src/Compiler/bench/edits.ts COMPILER.wasm`, where `COMPILER.wasm` is a binary of the backend (`src/main.wasm` when it is left out); compile each server with the backend of its own tree; give the sum of the edits beside the median; use more than 20 different defs. (`handover/edits.md`, `handover/engine.md`)
+- [ ] **Edits.** A median edit takes 2 to 11 ms, and 95 of 100 edits take at most 0.11 s. The optimizer on the one edited def is about half of a median edit, and names 13 to 15%. To measure edits: `bun src/Compiler/bench/edits.ts COMPILER.wasm`, where `COMPILER.wasm` is a binary of the backend (`src/seed.wasm` when it is left out); compile each server with the backend of its own tree; give the sum of the edits beside the median; use more than 20 different defs. (`handover/edits.md`, `handover/engine.md`)
 
 ### Backend: what it needs from the parser and the solver
 
@@ -893,8 +893,8 @@ PR #12 built the backend and deleted the compiler that was in `src/Compiler/` be
 
 - **The backend** (`src/Compiler/`): a reader of the book; an optimizer that runs the code of one def at a time on symbols, puts defs in place of calls under a fuel, and jumps back to a state that it has seen; a code generator; a runtime with a copying collector; a linker.
 - **The session server** (`src/server.bend`, `src/Session/Server/`, `src/Incremental/Engine/`): it keeps a book, compiles it, sends the module in parts, and after an edit sends what changed. It tells the log of a def (`G`) and what the last compile made (`W`). `src/Session/host.ts` is one host for it, of several possible; it also saves and restores a session.
-- **The binary** `src/main.wasm` is the backend compiled by itself. It was made in two steps: the `src/main.wasm` before it compiled the backend, and the result compiled the backend again. Node and Bun each ran both steps, and their results have the same bytes (`src/selfhost.ts`).
-- **The Lean side** (`src/Joining/`): theorems that say what the laws mean for `src/main.wasm` and for the server (`trusted_binary`, `next_binary`, `trusted_server`). And in `src/Solver/Front.lean`, what the law of the front end means for `src/front.wasm` (`trusted_front`).
+- **The binary** `src/seed.wasm` is the backend compiled by itself. It was made in two steps: the `src/seed.wasm` before it compiled the backend, and the result compiled the backend again. Node and Bun each ran both steps, and their results have the same bytes (`src/selfhost.ts`).
+- **The Lean side** (`src/Joining/`): theorems that say what the laws mean for `src/seed.wasm` and for the server (`trusted_binary`, `next_binary`, `trusted_server`). And in `src/Solver/Front.lean`, what the law of the front end means for `src/front.wasm` (`trusted_front`).
 
 Where PR #12 differs from the decisions below:
 
@@ -950,7 +950,7 @@ no def to a pinned file; (2) prove each law again: `FRESH=1 bun src/verdict.ts`;
 `bun src/selfhost.ts`: the old binary compiles the new compiler, and the result compiles it
 again; (5) `Statements.lean`: a line may be added, never changed. A new Lean law needs a new
 `VERSIONS` entry and its own generated file, and nothing new of Base. The compiler module
-`src/main.wasm` is the compiler's own compiled binary: a change of the compiler shows in a
+`src/seed.wasm` is the compiler's own compiled binary: a change of the compiler shows in a
 build only after the compiler is compiled again.
 
 **Ownership of cells, by types (design only).** The owner's prize: a value with one owner is updated in place

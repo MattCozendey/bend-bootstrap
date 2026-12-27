@@ -15,7 +15,7 @@
 //      fuel, each unsupported one has a cause outside the subset, and passing assertions run each
 //      form of instruction, module part and encoding that the compiler emits (README
 //      3.1). README 2.4.
-//      Two runs of it must give this: on each script, with the model compiled by src/main.wasm
+//      Two runs of it must give this: on each script, with the model compiled by src/seed.wasm
 //      (src/Wasm/tests/model.ts), and on each script but those of SLOW, with the model run by the
 //      Lean interpreter; and on each script of both, they must give the same counts and causes. With
 //      LEAN_ALL=1 the interpreter runs those of SLOW too.
@@ -53,10 +53,10 @@ import {
   getLake,
   getStamp,
   isKept,
-  MAIN,
   REPO,
   run,
   runModule,
+  SEED,
 } from "./Shared/shared.ts";
 import { writeRunner } from "./Wasm/tests/model.ts";
 
@@ -212,7 +212,7 @@ console.log(
 
 run(getBend(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));
 writeBooks([join(REPO, "src/Compiler/tests/forms.bend")], work);
-runModule(MAIN, at("forms.book"), at("forms.wasm"));
+runModule(SEED, at("forms.book"), at("forms.wasm"));
 // the program gives the same modules on each input
 runModule(at("forms.wasm"), at("forms.book"), at("forms.bin"));
 mkdirSync(at("kept"), { recursive: true });
