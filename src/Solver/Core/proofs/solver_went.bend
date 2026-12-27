@@ -91,7 +91,7 @@ def ask_more(a: V.Ask, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +bad:
       self_more(V.Say.unknown{[Sl.Hint.open{at, tag}]})
     case V.Ask.goals{+js}:
       +k = V.Glance.get(t, Sl.Instance.open(i), names, bad, js)
-      if_more(V.Parts.all(js, V.Tried.parts(t)), room, room2, V.Tried.world(t), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room, js), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room2, js),
+      if_more(V.Known.all(js, V.Tried.parts(t), V.Tried.ones(t)), room, room2, V.Tried.world(t), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room, js), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room2, js),
         glance_more(k, i, names, whole, V.Tried.world(t), more, turns, room, room2, js))
 
 def same_say(c: V.Compiled, +q: D.Question, +room: Bool, +room2: Bool) -> Y.More<V.Say.of(c, q, room), V.Say.of(c, q, room2)>:
