@@ -134,7 +134,7 @@ def Defs.Distinct(ds: List<&2, Bk.Def>) -> Type:
 # ----------------------------
 
 # only the body of an opaque def may differ
-def Body.Kept(o: Bool, v: Bk.Term, w: Bk.Term) -> Type:
+def Body.Kept(o: Bool, v: Bk.Term, w: Bk.Term) -> Data:
   match o:
     case True{}:
       Unit
@@ -142,13 +142,13 @@ def Body.Kept(o: Bool, v: Bk.Term, w: Bk.Term) -> Type:
       {v == w : Bk.Term}
 
 # es is ds with other bodies for some opaque defs: the same names, types and flags, in the same order
-def Defs.Resealed(ds: List<&2, Bk.Def>, es: List<&2, Bk.Def>) -> Type:
+def Defs.Resealed(ds: List<&2, Bk.Def>, es: List<&2, Bk.Def>) -> Data:
   match ds es:
     case Nil{} Nil{}:
       Unit
     case Con{Bk.Def{k, T, v, +o}, rest} Con{Bk.Def{j, U, w, p}, more}:
-      Sigma<{k == j : List<&2, Word(8n)>}, _ => Sigma<{T == U : Bk.Term}, _ => Sigma<{o == p : Bool}, _ =>
-        Sigma<Body.Kept(o, v, w), _ => Defs.Resealed(rest, more)>>>>
+      Sigma<&2, &2, {k == j : List<&2, Word(8n)>}, _ => Sigma<&2, &2, {T == U : Bk.Term}, _ => Sigma<&2, &2, {o == p : Bool}, _ =>
+        Sigma<&2, &2, Body.Kept(o, v, w), _ => Defs.Resealed(rest, more)>>>>
     case _ _:
       Empty
 
