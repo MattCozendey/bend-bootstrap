@@ -2139,10 +2139,12 @@ def Tried.kept(r: List<&2, Word(8n)> & C.Core, +j: Job, +t: Tried, +at: Nm.Trie<
 def Tried.run(+j: Job, +t: Tried) -> Tried:
   Job.run(j, t)
 
-# the run, in the core that stays when it serves the run
+# The run, in the core that stays when it serves the run. That core is not asked for the defs that are known when the
+# run starts (Job.again), so these are known after it
 def Job.ran(stays: Bool, +j: Job, +t: Tried, st: Stay) -> Tried & Stay:
   match stays st:
     case True{} Stay.kept{c, +at}:
+      +j = Job.again(j, t)
       Tried.kept(Kept.job(j, Tried.x(t), at, c), j, t, at)
     case _ st:
       (Tried.run(j, t), st)
