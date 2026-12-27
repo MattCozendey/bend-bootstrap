@@ -7,12 +7,16 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../ones.bend as O
 import ../solver.bend as V
+import ../../spec.bend as D
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
 import ../rest.bend as Y
 import ../laws.bend as L
 import ./ones_kept.bend as Ok
 import ./solver_every.bend as E
+import ./solver_stay.bend as St
+import ./solver_letters.bend as Lt
+import ../../../Compiler/shared/wasm/num.bend as Nu
 
 # What a run of the core that stays makes known
 # =============================================
@@ -222,3 +226,53 @@ def known_cover(ks: Names(), +ps: List<&2, V.Part>, +ds: List<&2, Bk.Def>, +bs: 
 def kept_known(+ks: Names(), +ps: List<&2, V.Part>, +ds: List<&2, Bk.Def>, +bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +os: Ones(), hl: Len(ds, bs), hf: Fits.All(ds, 0n),
   h: {Sp.Heard.why(V.Heard.of(ds, bs, 0n, Nil{}, True{})) == Nil{} : Why()}, hc: Cover(ks, ds, old, ps, os)) -> Is(V.Known.all(ks, ps, V.Ones.kept(ds, bs, old, os))):
   known_cover(ks, ps, ds, bs, old, os, hl, heard_ones(ds, bs, 0n, Nil{}, True{}, hf, h), hc)
+
+# Each index fits
+# ---------------
+
+def fits_le(+n: Nat, +m: Nat, h: Is(Nat.is_le(n, m)), f: Is(V.Index.fits(m))) -> Is(V.Index.fits(n)):
+  Lt.index_fits(n, Nu.fits.le(32n, n, m, h, St.index_back(m, f)))
+
+def add_succ(a: Nat, -b: Nat) -> {Nat.add(a, 1n+b) == 1n+Nat.add(a, b) : Nat}:
+  match a:
+    case 0n:
+      {==}
+    case 1n+a:
+      Equal.cong(Nat, Nat, x => 1n+x, Nat.add(a, 1n+b), 1n+Nat.add(a, b), add_succ(a, b))
+
+def le_add(a: Nat, +b: Nat) -> Is(Nat.is_le(a, Nat.add(a, b))):
+  match a:
+    case 0n:
+      K.le.of_zero(b)
+    case 1n+a:
+      le_add(a, b)
+
+# the defs ds from the index from on fit when the index after the last one fits
+def fits_all_of(ds: List<&2, Bk.Def>, +from: Nat, h: Is(V.Index.fits(Nat.add(from, List.length(&2, Bk.Def, ds))))) -> Fits.All(ds, from):
+  match ds:
+    case Nil{}:
+      Unit{}
+    case Con{_, +rest}:
+      +n = List.length(&2, Bk.Def, rest)
+      +h2 = {(%add_succ(from, n) : Is(V.Index.fits(_)); h) : Is(V.Index.fits(1n+Nat.add(from, n)))}
+      Sp.And{fits_le(from, 1n+Nat.add(from, n), K.le.succ(from, Nat.add(from, n), le_add(from, n)), h2),
+        fits_all_of(rest, 1n+from, h2)}
+
+def keep_len_if(b: Bool, -d: Bk.Def, +rest: List<&2, Bk.Def>, +ks: Names(), h: Is(Nat.is_le(List.length(&2, Bk.Def, D.Defs.keep(rest, ks)), List.length(&2, Bk.Def, rest)))) ->
+  Is(Nat.is_le(List.length(&2, Bk.Def, D.Defs.keep.if(b, d, D.Defs.keep(rest, ks))), 1n+List.length(&2, Bk.Def, rest))):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      K.le.succ(List.length(&2, Bk.Def, D.Defs.keep(rest, ks)), List.length(&2, Bk.Def, rest), h)
+
+def keep_len(ds: List<&2, Bk.Def>, +ks: Names()) -> Is(Nat.is_le(List.length(&2, Bk.Def, D.Defs.keep(ds, ks)), List.length(&2, Bk.Def, ds))):
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      keep_len_if(Th.Names.has(ks, k), Bk.Def{k, T, v, o}, rest, ks, keep_len(rest, ks))
+
+# each index of the defs of ds whose names are in ks fits, when the book ds fits
+def keep_fits(+ds: List<&2, Bk.Def>, +ks: Names(), f: St.Fit(ds)) -> Fits.All(D.Defs.keep(ds, ks), 0n):
+  fits_all_of(D.Defs.keep(ds, ks), 0n, fits_le(List.length(&2, Bk.Def, D.Defs.keep(ds, ks)), List.length(&2, Bk.Def, ds), keep_len(ds, ks), f))
