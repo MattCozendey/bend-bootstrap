@@ -124,11 +124,11 @@ def Eval(-o: Maybe<&2, Dr.Tpl>, -l: D.Fit, -E: D.Env, -vs: Fl.Val, -u: Cd.Val, -
   &t: Dr.Tpl -> R.P5({o == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.exp{} : Fl.Way}, {Fl.Val.length(vs) == Dr.Tpl.count(t) : Nat},
     {D.Tpl.pos.if(l, t, E, vs, kf) == Some{Cd.Step.eval(u, kf)} : Maybe<&2, Cd.Step>}, T.Fits(t, E, vs, kf, R.Hands(u, kf)))
 
-def fit.n(-hole: Bool, -es: List<&2, Dr.Ent>, -m: Nat, -n: Nat, -env: Fl.Val, h: Kn.Fit(hole, es, m, n, env)) -> {n == Fl.Val.length(env) : Nat}:
+def fit.n(-hole: Bool, -es: Dr.Ix, -m: Nat, -n: Nat, -env: Fl.Val, h: Kn.Fit(hole, es, m, n, env)) -> {n == Fl.Val.length(env) : Nat}:
   (_, (_, (e, _))) = h
   e
 
-def fit.right(-hole: Bool, -es: List<&2, Dr.Ent>, -m: Nat, -n: Nat, -env: Fl.Val, h: Kn.Fit(hole, es, m, n, env)) -> R.True(D.Ents.are_right(es, m, n)):
+def fit.right(-hole: Bool, -es: Dr.Ix, -m: Nat, -n: Nat, -env: Fl.Val, h: Kn.Fit(hole, es, m, n, env)) -> R.True(D.Ents.are_right(es, m, n)):
   (_, (e, _)) = h
   e
 
