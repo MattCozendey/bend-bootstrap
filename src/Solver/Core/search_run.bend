@@ -615,7 +615,9 @@ def Tick.call(ts: List<&2, U32>, q: K.Q, +f: U32, +es: List<&2, U32>, +later: Li
             q => +mv = MV.at(Mv.count(es))
             K.On(Told, K.Q.app(q, u, f, mv), q => +f2 =>
             Tick.call(rest, q, f2, Con{mv, es}, later, b2, down, U32.inc(i), G.Goal{vs, gt, args, new}, d, ws, fs, max, t)),
-          q => K.If(Told, U32.is_eq(claim, 1), q,
+          # the way with a guess takes data from the context only: to build a value of data is what the way with
+          # meta variables leaves to the premises
+          q => K.If(Told, Bool.and(U32.is_eq(claim, 1), Bool.not(Bool.and(U32.is_le(NOMV(), i), Bool.or(S.Ref.is(wt, S.K.SIG()), S.Ref.is(wt, S.K.ENU()))))), q,
             q => +has = Has.mv(es)
             Uni.on(Told, Mv.of(q, has, ty), q => +eq => +bs =>
             K.If(Told, eq, q,
