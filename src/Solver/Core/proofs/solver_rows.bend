@@ -98,7 +98,7 @@ def of_page(+m: Nat, +batch: List<&2, D.Question>, +next: Nat, +at: Nat, +c: V.C
 # the session gives back the compiled instance c
 def Next(-X: Type, batch: List<&2, D.Question>, c: V.Compiled, s: F.Session<X>) -> Data:
   match s:
-    case F.Session{s, _}:
+    case F.Session{s, _, _}:
       {V.Solver.end(s) == Tuple{c, batch} : V.Compiled & List<&2, D.Question>}
 
 def session_of(-X: Type, rest: List<&2, D.Question>, +c: V.Compiled, held: P.Held(X), +batch: List<&2, D.Question>, +next: Nat, +again: Bool, -page: V.Page, -fuel: U32, -R: P.Solved(X) -> Type,
@@ -125,7 +125,7 @@ def page_is(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
   go: @c: V.Compiled -> @again: Bool -> @next: Nat -> Sp.Represents(c, i) -> Next(X, batch, c, s) -> @c2: V.Compiled -> @fuel2: U32 -> Went<i, c, fuel, c2, fuel2> -> @s2: F.Session<X> -> @done: Bool -> Next(X, batch, c2, s2) ->
     R(Contract.Solved{P.The(c2, D.Questions.drop(next, batch), next, limits), s2, fuel2, done})) -> R(F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits)):
   match s h:
-    case F.Session{V.Session{+c, +asked, +left, +next, +again}, held} Sp.Serves.Of{+r, +eb, +el}:
+    case F.Session{V.Session{+c, +asked, +left, +next, +again}, held, _} Sp.Serves.Of{+r, +eb, +el}:
       %Equal.sym(P.Solved(X), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, asked, left, next, again}, held}, fuel, limits), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, asked, again), held, asked, again), asked, left, next, again, limits),
         P.paged(~X, ~make, ~edit, ~propose, ~steps, c, held, asked, left, next, again, fuel, limits)) : R(_)
       %Equal.sym(List<&2, D.Question>, left, D.Questions.drop(next, asked), el) : R(P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, asked, again), held, asked, again), asked, _, next, again, limits))

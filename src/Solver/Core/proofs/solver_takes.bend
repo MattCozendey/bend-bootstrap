@@ -108,7 +108,7 @@ def ends(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
 def takes(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, hs: Sp.Session.Serves(X, s, i, batch, implied), +a: U32, +b: U32, l0: Contract.Limits, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n)) ->
   Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, a, l0), s => Then(~X, ~make, ~edit, ~propose, ~steps, s, batch, implied, b, l1, l2, l3, q, n)):
   match s hs l0:
-    case F.Session{V.Session{+c, +asked, +left, +next, +again}, held} Sp.Serves.Of{r, eb, _} Contract.Limits{+m, +w, +cs, +ks}:
+    case F.Session{V.Session{+c, +asked, +left, +next, +again}, held, _} Sp.Serves.Of{r, eb, _} Contract.Limits{+m, +w, +cs, +ks}:
       +l0 : Contract.Limits = Contract.Limits{m, w, cs, ks}
       %Equal.sym(P.Solved(X), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, asked, left, next, again}, held}, a, l0), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, a, asked, again), held, asked, again), asked, left, next, again, l0), P.paged(~X, ~make, ~edit, ~propose, ~steps, c, held, asked, left, next, again, a, l0)) :
         Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), _, s => Then(~X, ~make, ~edit, ~propose, ~steps, s, batch, implied, b, l1, l2, l3, q, n))

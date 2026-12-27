@@ -123,13 +123,13 @@ def known_at(+i: D.Instance, +c: V.Compiled, +r: Sp.Represents(c, i), +q: D.Ques
 
 def KnownKept(-X: Type, k: F.Kept<X>, i: D.Instance, js: R.Names(), ks: R.Names()) -> Data:
   match k:
-    case F.Kept{c, _}:
+    case F.Kept{c, _, _}:
       Kn.Known<c, i, js, ks>
 
 def kept_step(~X: Type, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, k: F.Kept<X>, +i: D.Instance, +x: Sl.Change, +js: R.Names(), +ks: R.Names(), hj: Is(Th.Names.within(js, ks)), hn: {Th.Names.has(ks, Sl.Change.name(x)) == False{} : Bool}, h: KnownKept(X, k, i, js, ks)) ->
   KnownKept(X, F.Solver.edit(~X, ~edit, k, x), Sl.Instance.change(i, x), js, ks):
   match k:
-    case F.Kept{+c, held}:
+    case F.Kept{+c, held, _}:
       Kn.known_step(c, i, x, js, ks, hj, hn, h)
 
 def is_found(v: Contract.Verdict) -> Bool:
@@ -144,7 +144,7 @@ def sure_found() -> Sl.Sure(Contract.Verdict.Found{}):
 
 def found_free(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, k: F.Kept<X>, +i: D.Instance, +q: D.Question, +ks: R.Names(), +hq: Is(Sl.Question.within(q, ks)), hl: Listed(i, q), h: KnownKept(X, k, i, Ka.Question.names(q), ks)) -> Fr.Free(~X, ~make, ~edit, ~propose, ~steps, k, q, Sl.News.verdict{Contract.Verdict.Found{}}):
   match k:
-    case F.Kept{+c, held}:
+    case F.Kept{+c, held, _}:
       Fr.free(~X, ~make, ~edit, ~propose, ~steps, c, held, q, Sl.News.verdict{Contract.Verdict.Found{}}, sure_found(), True{}, Kn.known_found(c, i, q, ks, True{}, hq, hl, h))
 
 def not_has(b: Bool, h: Is(Bool.not(b))) -> {b == False{} : Bool}:
@@ -199,7 +199,7 @@ def keeps(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<
   e: {F.Solver.end(~X, s2) == Tuple{k, left} : F.Kept<X> & List<&2, D.Question>}, +world: World(), l: Sp.Witnesses<P.The(d, D.Questions.drop(next, batch), next, limits), at, world>, +ks: R.Names(), +changes: List<&2, Sl.Change>, +hq: Is(Sl.Question.within(q, ks)), hc: Closed(i, world, ks), ha: Is(Sl.Changes.apart(changes, ks)), hn: Is(Sl.Changes.apart(changes, Sl.Question.names(q)))) ->
   After(~X, ~make, ~edit, ~propose, ~steps, k, q, changes):
   match k:
-    case F.Kept{+c, held}:
+    case F.Kept{+c, held, _}:
       keeps_go(~X, ~make, ~edit, ~propose, ~steps, i, d, c, held, q, ks, changes, hq, ha, hn, Equal.sym(V.Compiled, d, c, Fr.back_c(~X, s2, batch, d, c, held, left, nx, e)), known_at(i, d, r, q, ks, P.Limits.room(limits), world, hq, hc, listed(d, batch, next, limits, at, q, eq, world, l)))
 
 def page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, s: F.Session<X>, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits) ->

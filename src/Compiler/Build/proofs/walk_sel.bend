@@ -5,6 +5,7 @@
 # (../program.bend) are homes that their functions of Native name.
 
 import Base
+import ../../../Book/impl.bend as Bk
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Select/impl.bend as Sl
@@ -52,6 +53,9 @@ def Op.has(o: Fl.Op, +s: Nt.Side, +k: N.Name()) -> Bool:
       False{}
     case Fl.Op.pick{_, _, _, x, y}:
       Bool.or(Atom.has(x, s, k), Atom.has(y, s, k))
+    case Fl.Op.whole{x}:
+      Atom.has(x, s, k)
+
 
 def Code.has(c: Fl.Code, +s: Nt.Side, +k: N.Name()) -> Bool:
   match c:
@@ -219,6 +223,8 @@ def op.homes(o: Fl.Op, +r: List<&2, Nt.Home>, +s: Nt.Side, +k: N.Name(), +b0: H.
     case Fl.Op.pick{_, +a, +b, +x, +y}:
       +xy = {K.and.r(Bool.and(B.Atom.is_bare(a), B.Atom.is_bare(b)), Bool.and(B.Atom.is_bare(x), B.Atom.is_bare(y)), b0) : H.True(Bool.and(B.Atom.is_bare(x), B.Atom.is_bare(y)))}
       two(Bp.Homes.has(Bp.Atom.homes(x, Bp.Atom.homes(y, r)), Nt.Home.def{s, k}), Atom.has(x, s, k), Bp.Homes.has(Bp.Atom.homes(y, r), Nt.Home.def{s, k}), Atom.has(y, s, k), Bp.Homes.has(r, Nt.Home.def{s, k}), atom.homes(x, Bp.Atom.homes(y, r), s, k, K.and.l(B.Atom.is_bare(x), B.Atom.is_bare(y), xy)), atom.homes(y, r, s, k, K.and.r(B.Atom.is_bare(x), B.Atom.is_bare(y), xy)))
+    case Fl.Op.whole{+x}:
+      atom.homes(x, r, s, k, b0)
 
 def code.homes(c: Fl.Code, +r: List<&2, Nt.Home>, +s: Nt.Side, +k: N.Name(), +b0: H.True(B.Code.is_bare(c))) -> {Bp.Homes.has(Bp.Code.homes(c, r), Nt.Home.def{s, k}) == Bool.or(Code.has(c, s, k), Bp.Homes.has(r, Nt.Home.def{s, k})) : Bool}:
   match c:
@@ -456,6 +462,8 @@ def op.keep(o: Fl.Op, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: N.Name
       prim.keep(Sl.Prim.grows(p), l, c, s, k, h)
     case Fl.Op.pick{_, +a, +b, +x, +y}:
       H.or.r(Bool.or(N.Exp.has(Sl.Atom.exp(env, x), s, k), N.Exp.has(Sl.Atom.exp(env, y), s, k)), N.Ins.has(c, s, k), h)
+    case Fl.Op.whole{+x}:
+      H.or.r(N.Exps.has([Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 0n}, Sl.Atom.exp(env, x)}, Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 1n}, Sl.Atom.exp(env, x)}], s, k), N.Ins.has(Nt.Ins.let{Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.loc{l}, Sl.Atom.exp(env, x)}, c}, s, k), H.or.r(N.Exp.has(Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.loc{l}, Sl.Atom.exp(env, x)}, s, k), N.Ins.has(c, s, k), h))
 
 def op.has(o: Fl.Op, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: N.Name(), g: H.True(Op.has(o, s, k))) -> H.True(N.Ins.has(Sl.Op.ins(o, env, l, c), s, k)):
   match o:
@@ -476,6 +484,9 @@ def op.has(o: Fl.Op, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: N.Name(
 
 # Calls
 # -----
+    case Fl.Op.whole{+x}:
+      H.or.l(N.Exps.has([Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 0n}, Sl.Atom.exp(env, x)}, Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 1n}, Sl.Atom.exp(env, x)}], s, k), N.Ins.has(Nt.Ins.let{Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.loc{l}, Sl.Atom.exp(env, x)}, c}, s, k),
+        H.or.l(N.Exp.has(Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 0n}, Sl.Atom.exp(env, x)}, s, k), N.Exps.has([Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 1n}, Sl.Atom.exp(env, x)}], s, k), H.or.r(N.Exp.has(Nt.Exp.load{Sl.Atom.exp(env, x), 0n}, s, k), N.Exp.has(Sl.Atom.exp(env, x), s, k), atom.exp(x, env, s, k, g))))
 
 def words.has(d: Bool, +f: Nt.Exp, +x: Nt.Exp, +fr: Nt.Exp, +s: Nt.Side, +k: N.Name(), g: H.True(Bool.or(N.Exp.has(f, s, k), N.Exp.has(x, s, k)))) -> H.True(N.Exps.has(Sl.Call.words(d, f, x, fr), s, k)):
   match d:
@@ -1048,10 +1059,42 @@ def local.has(a: Fl.Atom, +env: Sl.Env, +n: Nat, go: Nt.Exp -> Sl.Env -> Nat -> 
 # FACT: the instructions of a code name what it names. fr: the frame
 def gen.has(c: Fl.Code, +env: Sl.Env, +fr: Nt.Exp, +n: Nat, +s: Nt.Side, +k: N.Name(), g: H.True(Code.has(c, s, k))) -> H.True(N.Ins.has(Gen.ins(Sl.Code.gen(c, env, fr, n)), s, k)):
   match c:
-    case Fl.Code.op{+o, +d}:
-      N.or.case(Op.has(o, s, k), Code.has(d, s, k), H.True(N.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{o, d}, env, fr, n)), s, k)), g,
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(o), z => Sl.Op.ins(o, env, n, z), True{}, s, k, {==}, +z => y => op.has(o, env, n, z, s, k, q)),
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(o), z => Sl.Op.ins(o, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(o, env, n, z, s, k, y)))
+    case Fl.Code.op{Fl.Op.whole{+x}, +d}:
+      N.or.case(Op.has(Fl.Op.whole{x}, s, k), Code.has(d, s, k), H.True(N.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.whole{x}, d}, env, fr, n)), s, k)), g,
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n), 2n, z => Sl.Whole.ins(Sl.Atom.exp(env, x), n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.whole{x}, env, n, z, s, k, q)),
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n), 2n, z => Sl.Whole.ins(Sl.Atom.exp(env, x), n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n, s, k, q), +z => y => op.keep(Fl.Op.whole{x}, env, n, z, s, k, y)))
+    case Fl.Code.op{Fl.Op.whole{+x}, +d}:
+      N.or.case(Op.has(Fl.Op.whole{x}, s, k), Code.has(d, s, k), H.True(N.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.whole{x}, d}, env, fr, n)), s, k)), g,
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n), 2n, z => Sl.Whole.ins(Sl.Atom.exp(env, x), n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.whole{x}, env, n, z, s, k, q)),
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n), 2n, z => Sl.Whole.ins(Sl.Atom.exp(env, x), n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n, s, k, q), +z => y => op.keep(Fl.Op.whole{x}, env, n, z, s, k, y)))
+    case Fl.Code.op{Fl.Op.tup{+q_o, +a_o, +b_o}, +d}:
+      N.or.case(Op.has(Fl.Op.tup{q_o, a_o, b_o}, s, k), Code.has(d, s, k), H.True(N.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.tup{q_o, a_o, b_o}, d}, env, fr, n)), s, k)), g,
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.tup{q_o, a_o, b_o}), z => Sl.Op.ins(Fl.Op.tup{q_o, a_o, b_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.tup{q_o, a_o, b_o}, env, n, z, s, k, q)),
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.tup{q_o, a_o, b_o}), z => Sl.Op.ins(Fl.Op.tup{q_o, a_o, b_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.tup{q_o, a_o, b_o}, env, n, z, s, k, y)))
+    case Fl.Code.op{Fl.Op.con{+a_o, +b_o}, +d}:
+      N.or.case(Op.has(Fl.Op.con{a_o, b_o}, s, k), Code.has(d, s, k), H.True(N.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.con{a_o, b_o}, d}, env, fr, n)), s, k)), g,
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.con{a_o, b_o}), z => Sl.Op.ins(Fl.Op.con{a_o, b_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.con{a_o, b_o}, env, n, z, s, k, q)),
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.con{a_o, b_o}), z => Sl.Op.ins(Fl.Op.con{a_o, b_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.con{a_o, b_o}, env, n, z, s, k, y)))
+    case Fl.Code.op{Fl.Op.ctor{+k_o, +as_o}, +d}:
+      N.or.case(Op.has(Fl.Op.ctor{k_o, as_o}, s, k), Code.has(d, s, k), H.True(N.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.ctor{k_o, as_o}, d}, env, fr, n)), s, k)), g,
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.ctor{k_o, as_o}), z => Sl.Op.ins(Fl.Op.ctor{k_o, as_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.ctor{k_o, as_o}, env, n, z, s, k, q)),
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.ctor{k_o, as_o}), z => Sl.Op.ins(Fl.Op.ctor{k_o, as_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.ctor{k_o, as_o}, env, n, z, s, k, y)))
+    case Fl.Code.op{Fl.Op.fun{+f_o, +as_o}, +d}:
+      N.or.case(Op.has(Fl.Op.fun{f_o, as_o}, s, k), Code.has(d, s, k), H.True(N.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.fun{f_o, as_o}, d}, env, fr, n)), s, k)), g,
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.fun{f_o, as_o}), z => Sl.Op.ins(Fl.Op.fun{f_o, as_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.fun{f_o, as_o}, env, n, z, s, k, q)),
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.fun{f_o, as_o}), z => Sl.Op.ins(Fl.Op.fun{f_o, as_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.fun{f_o, as_o}, env, n, z, s, k, y)))
+    case Fl.Code.op{Fl.Op.exp{+f_o, +as_o}, +d}:
+      N.or.case(Op.has(Fl.Op.exp{f_o, as_o}, s, k), Code.has(d, s, k), H.True(N.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.exp{f_o, as_o}, d}, env, fr, n)), s, k)), g,
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.exp{f_o, as_o}), z => Sl.Op.ins(Fl.Op.exp{f_o, as_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.exp{f_o, as_o}, env, n, z, s, k, q)),
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.exp{f_o, as_o}), z => Sl.Op.ins(Fl.Op.exp{f_o, as_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.exp{f_o, as_o}, env, n, z, s, k, y)))
+    case Fl.Code.op{Fl.Op.prim{+p_o, +a_o, +b_o}, +d}:
+      N.or.case(Op.has(Fl.Op.prim{p_o, a_o, b_o}, s, k), Code.has(d, s, k), H.True(N.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.prim{p_o, a_o, b_o}, d}, env, fr, n)), s, k)), g,
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.prim{p_o, a_o, b_o}), z => Sl.Op.ins(Fl.Op.prim{p_o, a_o, b_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.prim{p_o, a_o, b_o}, env, n, z, s, k, q)),
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.prim{p_o, a_o, b_o}), z => Sl.Op.ins(Fl.Op.prim{p_o, a_o, b_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.prim{p_o, a_o, b_o}, env, n, z, s, k, y)))
+    case Fl.Code.op{Fl.Op.pick{+r_o, +a_o, +b_o, +x_o, +y_o}, +d}:
+      N.or.case(Op.has(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, s, k), Code.has(d, s, k), H.True(N.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, d}, env, fr, n)), s, k)), g,
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}), z => Sl.Op.ins(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, z, s, k, q)),
+        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}), z => Sl.Op.ins(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, z, s, k, y)))
     case Fl.Code.push{+f, +as, +d}:
       +w = Nat.add(2n, List.length(&2, Fl.Atom, as))
       with.or(Sl.Code.gen(d, env, Nt.Exp.loc{n}, 1n+n), w, z => Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{w, f}}, Con{fr, Sl.Atom.exps(env, as)}}, z}, Bool.or(N.Fn.is(f, s, k), Bool.or(N.Exp.has(fr, s, k), N.Exps.has(Sl.Atom.exps(env, as), s, k))), s, k,

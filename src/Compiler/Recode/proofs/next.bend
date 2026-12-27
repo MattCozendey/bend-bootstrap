@@ -163,6 +163,8 @@ def sub.next(o: Fl.Op, +e: Fl.Val, +n: Nat, +s: Maybe<&2, Nat>, +l: Nat, +N: U32
       sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
     case Fl.Op.con{+a0, +b0}:
       sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+    case Fl.Op.whole{+x0}:
+      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
     case Fl.Op.ctor{+k0, +l0}:
       sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
     case Fl.Op.fun{+f0, +l0}:
@@ -237,6 +239,8 @@ def and.next(o: Fl.Op, +ls: Rc.Levels(), +e: Fl.Val, +g: Fl.Val, +X: Fl.Val, +a:
     case Fl.Op.tup{+q0, +a0, +b0}:
       and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
     case Fl.Op.con{+a0, +b0}:
+      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
+    case Fl.Op.whole{+x0}:
       and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
     case Fl.Op.ctor{+k0, +l0}:
       and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)

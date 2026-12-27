@@ -130,6 +130,8 @@ def Op.homes(o: Fl.Op, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
       r
     case Fl.Op.pick{_, _, _, x, y}:
       Atom.homes(x, Atom.homes(y, r))
+    case Fl.Op.whole{x}:
+      Atom.homes(x, r)
 
 def Code.homes(c: Fl.Code, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match c:

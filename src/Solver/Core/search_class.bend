@@ -202,6 +202,20 @@ def Put(q: K.Q, +t: U32) -> K.Q & U32:
   K.On(K.Q & U32, Join(q, x, y, 0, 0, 0), q => _ =>
   (q, x)))))
 
+# the node of t, with the normal form of t and of each call in it, down to n levels, in their classes: a law whose side
+# is the body of a call that t has then matches t
+def Put.deep(n: Nat, q: K.Q, +t: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      Put(q, t)
+    case 1n++p:
+      K.If(K.Q & U32, Bool.not(Bool.or(K.is_call(t), S.Ref.is(t, S.K.TUP()))), q,
+        q => Put(q, t),
+        q => K.Row(K.Q & U32, q, t, q => _ => +a => +b => _ =>
+        K.On(K.Q & U32, Put.deep(p, q, b), q => _ =>
+        K.On(K.Q & U32, K.If(K.Q & U32, K.is_call(t), q, q => (q, 0), q => Put.deep(p, q, a)), q => _ =>
+        Put(q, t)))))
+
 # Closure
 # -------
 

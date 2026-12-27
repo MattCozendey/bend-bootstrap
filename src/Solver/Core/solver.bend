@@ -101,6 +101,12 @@ type Page is Data:
 type Session is Data:
   Session{c: Compiled, batch: List<&2, D.Question>, left: List<&2, D.Question>, next: Nat, again: Bool}
 
+# The core that stays with a compiled instance: it got the whole book of the world that the book gives, once, and a run
+# with no choices asks it for each of its defs. at: the index of each name there. none: there is no such core yet
+type Stay is Type:
+  Stay.none{}
+  Stay.kept{core: C.Core, at: Nm.Trie<U32>}
+
 # Parts of a book
 # ---------------
 
@@ -317,6 +323,13 @@ def Choices.any(cs: List<&2, Sl.Choice>) -> Bool:
     case Con{_, _}:
       True{}
 
+# the core that stays serves a run with no choices and the first sizes: its book is the one of all such runs.
+# It asks for one def at a time, so the core of such a run did not decide on all defs at once
+def Job.stays(j: Job) -> Bool:
+  match j:
+    case Job{_, _, _, step, choices, _}:
+      Bool.and(Nat.is_eq(step, 0n), Bool.not(Choices.any(choices)))
+
 # one of the names is in the part
 def Part.meets(p: Part, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match p:
@@ -393,12 +406,13 @@ def Part.is_empty(p: Part) -> Bool:
     case Part{Con{_, _}, _}:
       False{}
 
-# The core decided on each def of c when it was asked for all defs, or it had the largest sizes. When c has a hole, one refused def is enough: this
-# world is no answer then, and what the others say changes with the body of the hole
+# The core decided on each def of c when it was asked for all defs at once, or it had the largest sizes. When c has a hole, one refused def is
+# enough: this world is no answer then, and what the others say changes with the body of the hole
 def Failed.is_last(f: Failed, ks: List<&2, List<&2, Word(8n)>>, +c: Part, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
   match f:
-    case Failed{Job{asked, p, +old, +step, choices, fit}, +why, sure}:
-      Bool.and(Job.serves(Job{asked, p, old, step, choices, fit}, ks, c, open), Bool.or(Nat.is_le(2n, step), Bool.or(Bool.and(sure, Bool.and(Part.is_empty(old), Bool.not(Whys.gave_up(why, Part.s(c))))), Bool.and(Part.meets(c, open), Whys.refuse(why, Part.s(c))))))
+    case Failed{Job{+asked, +p, +old, +step, +choices, +fit}, +why, sure}:
+      +all = Bool.and(Part.is_empty(old), Bool.not(Job.stays(Job{asked, p, old, step, choices, fit})))
+      Bool.and(Job.serves(Job{asked, p, old, step, choices, fit}, ks, c, open), Bool.or(Nat.is_le(2n, step), Bool.or(Bool.and(sure, Bool.and(all, Bool.not(Whys.gave_up(why, Part.s(c))))), Bool.and(Part.meets(c, open), Whys.refuse(why, Part.s(c))))))
 
 # larger sizes of the core can not help
 def Fails.are_last(fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, +c: Part, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
@@ -1458,6 +1472,79 @@ def Job.told(j: Job, x: Sh.Shelf) -> Told:
     case Job{_, +p, +old, step, _, _}:
       Job.told.if(Y.Names.in(Part.ks(p), Part.s(old)), p, old, step, x)
 
+# The core that stays
+# -------------------
+
+# the index of each def from the index j on. Of two defs with one name, the first one counts, as in the core
+def At.of(ds: List<&2, Bk.Def>, +j: U32) -> Nm.Trie<U32>:
+  match ds:
+    case Nil{}:
+      Nm.Trie.empty{}
+    case Con{d, rest}:
+      Nm.Trie.set(U32, L.Def.name(d), Some{j}, At.of(rest, U32.add(j, 1)))
+
+# the core that gets the whole book ds
+def Stay.of(+ds: List<&2, Bk.Def>) -> Stay:
+  Stay.kept{Core.book(Sizes.of(0n, ds), ds, C.Core.first()), At.of(ds, 0)}
+
+# The core that stays, or a new one for the book of the shelf. fits: the instance has no hole, and no def names one that
+# is not there or is there twice. Then its book is the whole book of the core, and has all that its defs name
+def Stay.or(fits: Bool, st: Stay, +x: Sh.Shelf) -> Stay:
+  match fits st:
+    case True{} Stay.none{}:
+      Stay.of(Sh.Shelf.defs(x))
+    case True{} Stay.kept{c, at}:
+      Stay.kept{c, at}
+    case False{} _:
+      Stay.none{}
+
+# the letter of a def of the index m in the core that stays. known: the core accepted it before
+def Kept.next(known: Bool, m: Maybe<&2, U32>, c: C.Core) -> Maybe<&2, Word(8n)> & C.Core:
+  match known m:
+    case True{} _:
+      (Some{Sd.Byte.from_u32(49)}, c)
+    case False{} Some{j}:
+      Reply.next(C.Core.run(L.Command.ask(j, 1), c))
+    case False{} None{}:
+      (None{}, c)
+
+def Kept.put(b: Maybe<&2, Word(8n)>, r: List<&2, Word(8n)> & C.Core) -> List<&2, Word(8n)> & C.Core:
+  (bs, c) = r
+  (Letters.put(b, bs), c)
+
+def Kept.went(r: Maybe<&2, Word(8n)> & C.Core, rest: C.Core -> List<&2, Word(8n)> & C.Core) -> List<&2, Word(8n)> & C.Core:
+  (b, c) = r
+  Kept.put(b, rest(c))
+
+# as Core.each, in the core that stays, where each def has its own index
+def Kept.each(ds: List<&2, Bk.Def>, +old: Nm.Trie<Bool>, +at: Nm.Trie<U32>, c: C.Core) -> List<&2, Word(8n)> & C.Core:
+  match ds:
+    case Nil{}:
+      (Nil{}, c)
+    case Con{d, rest}:
+      +k = L.Def.name(d)
+      Kept.went(Kept.next(Y.Marks.has(k, old), Nm.Trie.get(U32, k, at), c), c => Kept.each(rest, old, at, c))
+
+def Kept.heard(+ds: List<&2, Bk.Def>, r: List<&2, Word(8n)> & C.Core) -> Heard & C.Core:
+  (bs, c) = r
+  (Heard.of(ds, bs, 0n, Nil{}, True{}), c)
+
+def Kept.heard.if(all: Bool, p: Part, old: Part, x: Sh.Shelf, +at: Nm.Trie<U32>, c: C.Core) -> Heard & C.Core:
+  match all:
+    case True{}:
+      (Heard{Nil{}, True{}}, c)
+    case False{}:
+      +part = Part.book(p, x)
+      Kept.heard(part, Kept.each(part, Part.s(old), at, c))
+
+# as Job.heard, from the core that stays
+def Kept.job(j: Job, x: Sh.Shelf, +at: Nm.Trie<U32>, c: C.Core) -> Heard & C.Core:
+  match j:
+    case Job{_, p, +old, _, _, _}:
+      +p = p
+      Kept.heard.if(Y.Names.in(Part.ks(p), Part.s(old)), p, old, x, at, c)
+
+
 # Defs that can not be proven
 # ---------------------------
 
@@ -2006,36 +2093,59 @@ def Job.run(j: Job, t: Tried) -> Tried:
       +ks = Names.out(Part.ks(p), Part.s(old))
       Tried.few(Names.few(ks, step, Part.ks(p)), ks, Job{asked, p, old, step, choices, fit}, t)
 
+def Tried.kept(r: Heard & C.Core, +j: Job, t: Tried, +at: Nm.Trie<U32>) -> Tried & Stay:
+  (h, c) = r
+  (Tried.heard(h, j, t), Stay.kept{c, at})
+
 def Tried.run(+j: Job, +t: Tried) -> Tried:
   Job.run(j, t)
 
+# the run, in the core that stays when it serves the run
+def Job.ran(stays: Bool, +j: Job, +t: Tried, st: Stay) -> Tried & Stay:
+  match stays st:
+    case True{} Stay.kept{c, +at}:
+      Tried.kept(Kept.job(j, Tried.x(t), at, c), j, t, at)
+    case _ st:
+      (Tried.run(j, t), st)
+
+def Tried.go(+j: Job, +t: Tried, st: Stay) -> Tried & Stay:
+  Job.ran(Job.stays(j), j, t, st)
+
+def Work.ran(r: Tried & Stay, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, qs: List<&2, D.Question>, again: Bool) -> Work & Stay:
+  (t, st) = r
+  (Work.of(t, i, names, over, qs, again), st)
+
 # one more unit is paid. The last one starts the core
-def Work.pay(r: Run, t: Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, qs: List<&2, D.Question>, again: Bool) -> Work:
+def Work.pay(r: Run, t: Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, qs: List<&2, D.Question>, again: Bool, st: Stay) -> Work & Stay:
   match r:
     case Run{j, 1n+(1n+left)}:
-      Work.run{t, Run{j, 1n+left}}
+      (Work.run{t, Run{j, 1n+left}}, st)
     case Run{j, _}:
-      Work.of(Tried.run(j, t), i, names, over, qs, again)
+      Work.ran(Tried.go(j, t, st), i, names, over, qs, again)
 
 type Worked is Data:
   Worked{n: Nat, t: Tried}
 
+def Work.paid(r: Work & Stay, go: Work -> Stay -> Worked & Stay) -> Worked & Stay:
+  (w, st) = r
+  go(w, st)
+
 # at most n units, and how many are left. The run that is not paid whole waits
-def Work.go(n: Nat, w: Work, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool) -> Worked:
+def Work.go(n: Nat, w: Work, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, st: Stay) -> Worked & Stay:
   match n w:
     case n Work.idle{t}:
-      Worked{n, t}
+      (Worked{n, t}, st)
     case 0n Work.run{t, r}:
-      Worked{0n, Tried.wait(t, r)}
+      (Worked{0n, Tried.wait(t, r)}, st)
     case 1n+m Work.run{t, r}:
-      Work.go(m, Work.pay(r, t, i, names, over, qs, again), i, names, over, qs, again)
+      Work.paid(Work.pay(r, t, i, names, over, qs, again, st), w => st => Work.go(m, w, i, names, over, qs, again, st))
 
-def Work.all(n: Nat, t: Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool) -> Worked:
+def Work.all(n: Nat, +t: Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, fits: Bool, st: Stay) -> Worked & Stay:
   match n:
     case 0n:
-      Worked{0n, t}
+      (Worked{0n, t}, st)
     case 1n+m:
-      Work.go(1n+m, Work.of(t, i, names, over, qs, again), i, names, over, qs, again)
+      Work.go(1n+m, Work.of(t, i, names, over, qs, again), i, names, over, qs, again, Stay.or(fits, st, Tried.x(t)))
 
 # The operations
 # --------------
@@ -2138,16 +2248,42 @@ def Solver.page.of(+c: Compiled, +fuel: U32, +m: Nat, room: Bool, batch: List<&2
 type Paid is Data:
   Paid{c: Compiled, fuel: U32}
 
-def Paid.of(w: Worked, i: D.Instance, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, whole: Bool, over: Nm.Trie<Bool>, more: List<&2, Tried>, turns: List<&2, Turn>, fuel: U32) -> Paid:
+def Hints.none(hs: List<&2, Sl.Hint>) -> Bool:
+  match hs:
+    case Nil{}:
+      True{}
+    case Con{_, _}:
+      False{}
+
+def Names.none(ks: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match ks:
+    case Nil{}:
+      True{}
+    case Con{_, _}:
+      False{}
+
+# the instance has no hole, and no def names one that is not there or is there twice (bad: Hints.bad)
+def Instance.fits(+i: D.Instance, +bad: List<&2, Sl.Hint>) -> Bool:
+  Bool.and(Hints.none(bad), Names.none(Sl.Instance.open(i)))
+
+def Paid.of(r: Worked & Stay, i: D.Instance, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, whole: Bool, over: Nm.Trie<Bool>, more: List<&2, Tried>, turns: List<&2, Turn>, fuel: U32) -> Paid & Stay:
+  (w, st) = r
   match w:
     case Worked{n, t}:
-      Paid{Compiled{i, names, bad, whole, over, t, more, turns}, U32.min(U32.from_nat(n), fuel)}
+      (Paid{Compiled{i, names, bad, whole, over, t, more, turns}, U32.min(U32.from_nat(n), fuel)}, st)
 
-# all fuel goes to the world that the book gives
-def Compiled.work(c: Compiled, +fuel: U32, qs: List<&2, D.Question>, again: Bool) -> Paid:
+# All fuel goes to the world that the book gives. st: the core that stays with the compiled instance
+def Compiled.work(c: Compiled, +fuel: U32, qs: List<&2, D.Question>, again: Bool, st: Stay) -> Paid & Stay:
   match c:
-    case Compiled{+i, +names, bad, whole, +over, t, more, turns}:
-      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again), i, names, bad, whole, over, more, turns, fuel)
+    case Compiled{+i, +names, +bad, whole, +over, t, more, turns}:
+      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again, Instance.fits(i, bad), st), i, names, bad, whole, over, more, turns, fuel)
+
+# The core that stays with a new compiled instance. It is made at once, so that sessions that go on from a copy of the
+# compiled instance have it
+def Compiled.stay(c: Compiled) -> Stay:
+  match c:
+    case Compiled{+i, _, +bad, _, _, +t, _, _}:
+      Stay.or(Instance.fits(i, bad), Stay.none{}, Tried.x(t))
 
 def Glance.is_for(m: Maybe<&2, Glance>, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match m:

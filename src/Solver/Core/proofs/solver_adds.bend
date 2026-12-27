@@ -408,7 +408,7 @@ def goes_all(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Li
 def adds_next(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, hs: Sp.Session.Serves(X, s, i, batch, implied), +a: U32, +b: U32, +fuel: U32, +l0: Contract.Limits, +l1: Contract.Limits, +l2: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n), +ek: Fu.Sum(fuel, a, b),
   h: HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, l0), q, n)) -> On(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, a, l1), b, l2, q, n):
   match s hs:
-    case F.Session{V.Session{+c, +asked, +left, +next, +again}, held} Sp.Serves.Of{+r, eb, _}:
+    case F.Session{V.Session{+c, +asked, +left, +next, +again}, held, _} Sp.Serves.Of{+r, eb, _}:
       %Equal.sym(P.Solved(X), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, asked, left, next, again}, held}, a, l1), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, a, asked, again), held, asked, again), asked, left, next, again, l1), P.paged(~X, ~make, ~edit, ~propose, ~steps, c, held, asked, left, next, again, a, l1)) : On(~X, ~make, ~edit, ~propose, ~steps, _, b, l2, q, n)
       goes_all(~X, ~make, ~edit, ~propose, ~steps, again, i, c, r, held, asked, left, next, a, b, fuel, l0, l1, l2, q, n, k, ek,
         (%P.paged(~X, ~make, ~edit, ~propose, ~steps, c, held, asked, left, next, again, fuel, l0) : HasNext(~X, ~make, ~edit, ~propose, ~steps, _, q, n); h))
@@ -427,7 +427,7 @@ def adds_new(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Li
   h: HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Solver.start(~X, c, batch, implied), fuel, l0), q, n)) ->
   Sl.Adds.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Solver.start(~X, c, batch, implied), a, l1), s => @d: F.Kept<X> -> @left: List<&2, D.Question> -> {F.Solver.end(~X, s) == Tuple{d, left} : F.Kept<X> & List<&2, D.Question>} -> HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Solver.start(~X, d, batch, implied), b, l2), q, n)):
   match c hr l1:
-    case F.Kept{+c, held} +r Contract.Limits{+m, +w, +cs, +ks}:
+    case F.Kept{+c, held, _} +r Contract.Limits{+m, +w, +cs, +ks}:
       +l1 : Contract.Limits = Contract.Limits{m, w, cs, ks}
       +p = V.Compiled.work(c, a, batch, False{})
       %Equal.sym(P.Solved(X), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, batch, batch, 0n, False{}}, held}, a, l1), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, p, held, batch, False{}), batch, batch, 0n, False{}, l1), P.paged(~X, ~make, ~edit, ~propose, ~steps, c, held, batch, batch, 0n, False{}, a, l1)) : Sl.Adds.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), _, s => @d: F.Kept<X> -> @left: List<&2, D.Question> -> {F.Solver.end(~X, s) == Tuple{d, left} : F.Kept<X> & List<&2, D.Question>} -> HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Solver.start(~X, d, batch, implied), b, l2), q, n))
@@ -461,7 +461,7 @@ def tells_after(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change ->
 
 def tells(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, -i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, hs: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n)) -> Sl.Adds.Told(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits), batch, q, n):
   match s hs:
-    case F.Session{V.Session{+c, +asked, +left, +next, +again}, held} Sp.Serves.Of{_, +eb, +el}:
+    case F.Session{V.Session{+c, +asked, +left, +next, +again}, held, _} Sp.Serves.Of{_, +eb, +el}:
       %Equal.sym(P.Solved(X), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, asked, left, next, again}, held}, fuel, limits), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, asked, again), held, asked, again), asked, left, next, again, limits), P.paged(~X, ~make, ~edit, ~propose, ~steps, c, held, asked, left, next, again, fuel, limits)) :
         Sl.Adds.Told(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, _, batch, q, n)
       %Equal.sym(List<&2, D.Question>, left, D.Questions.drop(next, asked), el) : Sl.Adds.Told(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, asked, again), held, asked, again), asked, _, next, again, limits), batch, q, n)

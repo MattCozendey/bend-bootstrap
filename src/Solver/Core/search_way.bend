@@ -116,8 +116,8 @@ def Rule.put(ws: List<&2, List<&2, U32>>, q: K.Q, +e: U32, +t: U32, +self: U32, 
       +w: Way = Way.rule{e, t, List.reverse(&2, U32, ts), self}
       # a rule with arguments that the goal does not give comes twice: with meta variables, and with a guess from the
       # context for each one (self + 2)
-      +old: List<&2, Way> = Bool.pick(List<&2, Way>, Bool.or(U32.is_zero(open), U32.is_eq(self, 1)), out, Way.put(out, Way.rule{e, t, List.reverse(&2, U32, ts), U32.add(self, 2)}, open))
-      Rule.put(rest, q, e, t, self, Way.put(old, w, open)))
+      +mv: List<&2, Way> = Way.put(out, w, open)
+      Rule.put(rest, q, e, t, self, Bool.pick(List<&2, Way>, Bool.or(U32.is_zero(open), U32.is_eq(self, 1)), mv, Way.put(mv, Way.rule{e, t, List.reverse(&2, U32, ts), U32.add(self, 2)}, open))))
 
 # the term e of the type t, whose end under n binders is c, for the goal of the node x; or of the nodes x and y, for an
 # equation. out: the ways before, the best one last
@@ -267,13 +267,13 @@ def Goal.ways.of(q: K.Q, +g: G.Goal, +w: U32, +d: U32) -> Ways:
         q => q = Cl.Clear(q)
         K.If(Ways, S.Ref.is(w, S.K.EQL()), q,
           q => K.Row(Ways, q, w, q => _ => +a => +b => _ =>
-          K.On(Ways, Cl.Put(q, a), q => +x =>
-          K.On(Ways, Cl.Put(q, b), q => +y =>
+          K.On(Ways, Cl.Put.deep(3n, q, a), q => +x =>
+          K.On(Ways, Cl.Put.deep(3n, q, b), q => +y =>
           K.If(Ways, Bool.or(U32.is_zero(x), U32.is_zero(y)), q,
             q => Ways{q, Nil{}},
             q => Ways.on(Ways, Rules(q, vs, x, y, a, b), q => +rs =>
             Ways{q, List.reverse(&2, Way, rs)}))))),
-          q => K.On(Ways, Cl.Add(64n, q, t), q => +x =>
+          q => K.On(Ways, Cl.Put.deep(3n, q, t), q => +x =>
           K.If(Ways, U32.is_zero(x), q,
             q => Ways{q, ms},
             q => Ways.on(Ways, Rules(q, vs, x, 0, t, 0), q => +rs =>

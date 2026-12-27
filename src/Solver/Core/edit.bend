@@ -440,9 +440,56 @@ def Shelf.change(is_body: Bool, is_new: Bool, spot: Unit -> Spot, change: Sl.Cha
     case _ _ _:
       new(Unit{})
 
-# what is proven in a world after the change
-def Tried.with(world: List<&2, Bk.Term>, x: Sh.Shelf, parts: List<&2, V.Part>, ones: Nm.Trie<O.One>) -> V.Tried:
-  V.Tried{world, x, parts, ones, Nil{}, Nil{}, Nm.Trie.empty{}}
+# what is proven in a world after the change, and the runs that failed and stay
+def Tried.with(world: List<&2, Bk.Term>, x: Sh.Shelf, parts: List<&2, V.Part>, ones: Nm.Trie<O.One>, fails: List<&2, V.Failed>) -> V.Tried:
+  V.Tried{world, x, parts, ones, fails, Nil{}, Nm.Trie.empty{}}
+
+# A run that failed stays when it asked for no name that goes and no def that goes is in its part: the job for its names
+# after the change is the same, and the core says the same of it. A run that chose a body for a hole goes
+def Fails.if(stays: Bool, f: V.Failed, rest: List<&2, V.Failed>) -> List<&2, V.Failed>:
+  match stays:
+    case True{}:
+      Con{f, rest}
+    case False{}:
+      rest
+
+def Failed.stays(f: V.Failed, +gone: Nm.Trie<Bool>) -> Bool:
+  match f:
+    case V.Failed{V.Job{asked, V.Part{ks, _}, _, _, Nil{}, _}, _, _}:
+      Bool.not(Bool.or(Y.Names.meet(asked, gone), Y.Names.meet(ks, gone)))
+    case V.Failed{_, _, _}:
+      False{}
+
+def Fails.less(fs: List<&2, V.Failed>, +gone: Nm.Trie<Bool>) -> List<&2, V.Failed>:
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{+f, rest}:
+      Fails.if(Failed.stays(f, gone), f, Fails.less(rest, gone))
+
+# the runs that do not stay
+def Fails.went(fs: List<&2, V.Failed>, +gone: Nm.Trie<Bool>) -> List<&2, V.Failed>:
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{+f, rest}:
+      Fails.if(Bool.not(Failed.stays(f, gone)), f, Fails.went(rest, gone))
+
+# the runs that do not stay, when what goes is known, and else all
+def Fails.gone(fs: List<&2, V.Failed>, gone: Maybe<&2, Nm.Trie<Bool>>) -> List<&2, V.Failed>:
+  match gone:
+    case Some{gone}:
+      Fails.went(fs, gone)
+    case None{}:
+      fs
+
+# the runs that failed after the change. gone: as in Parts.out
+def Fails.kept(fs: List<&2, V.Failed>, gone: Maybe<&2, Nm.Trie<Bool>>) -> List<&2, V.Failed>:
+  match gone:
+    case Some{gone}:
+      Fails.less(fs, gone)
+    case None{}:
+      Nil{}
 
 # names, once, old: of the instance i before the change. j: the instance after it. body: as in World.change. x: the shelf
 # before the change, with its index
@@ -451,9 +498,11 @@ def Tried.at(world: List<&2, Bk.Term>, +x: Sh.Shelf, parts: List<&2, V.Part>, on
   +n = Sl.Change.name(change)
   +w = World.change(change, Sl.Instance.open(i), world, body)
   +typed = Change.is_typed(once, change, old)
+  +gone = Sh.Shelf.gone(x, n)
+  +fails = fails
   Tried.with(
-    w, Shelf.change(Change.is_body(typed, change, Sl.Instance.open(i), old), Change.is_new(once, Change.place(change, names), change), u => Change.spot(Mark.is_twice(once), n, names, ds), change, x, u => Sh.Shelf.of(D.Instance.fill(j, w))), Parts.out(Sh.Shelf.gone(x, n), Fails.parts(fails, ds, parts), ds, n),
-    O.Ones.more(O.Ones.change(ones, n, typed), n, Change.refs(change, old)))
+    w, Shelf.change(Change.is_body(typed, change, Sl.Instance.open(i), old), Change.is_new(once, Change.place(change, names), change), u => Change.spot(Mark.is_twice(once), n, names, ds), change, x, u => Sh.Shelf.of(D.Instance.fill(j, w))), Parts.out(gone, Fails.parts(Fails.gone(fails, gone), ds, parts), ds, n),
+    O.Ones.more(O.Ones.change(ones, n, typed), n, Change.refs(change, old)), Fails.kept(fails, gone))
 
 def Tried.change(t: V.Tried, +i: D.Instance, +j: D.Instance, +names: Nm.Trie<Bool>, +change: Sl.Change) -> V.Tried:
   match t:

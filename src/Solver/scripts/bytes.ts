@@ -1,19 +1,20 @@
 // The bytes of a book (write, src/Shared/DataForm.lean) from the text of its .bendtt file, for the host
-// (host.ts), which sends them to the solver while a thread of it still writes them. The kernel's parser takes
-// longer for the same, and the solver does not wait for it: Judge.lean parses the book meanwhile, and compares
-// each of these bytes with those that it makes. So an error here can only cost a yes.
+// (host.ts), and their compact form (compact.ts), which it sends to the solver while a thread of it still writes them.
+// The kernel's parser takes longer for the same, and the solver does not wait for it: Judge.lean parses the book
+// meanwhile, and compares each of the compact bytes with those that it makes. So an error here can only cost a yes.
 //
 // This file has mutation for speed: our own book has 300 MB of bytes.
 
 // imports
 
 import { closeSync, openSync, readFileSync, writeFileSync, writeSync } from "node:fs";
+import { getPacker } from "./compact.ts";
 
 // types
 
-// book: the text. bytes, names: the files to write, a name a line in the order of getOrder. written: two numbers, how many units of
-// UNIT bytes the file has, and one of STATES
-export type Writing = { readonly book: string; readonly bytes: string; readonly names: string; readonly written: SharedArrayBuffer };
+// book: the text. bytes, plain, names: the files to write: the compact bytes, the bytes, and a name a line in the order of
+// getOrder. written: two numbers, how many bytes the compact file has, and one of STATES
+export type Writing = { readonly book: string; readonly bytes: string; readonly plain: string; readonly names: string; readonly written: SharedArrayBuffer };
 
 // where the reader is in the text, from at to end, and what it wrote: the first size of bytes. most: the greatest size
 // from which it went back. binders: the place and the length of each name that is bound here, the nearest one last
@@ -418,26 +419,39 @@ const readDefs = (p: Place, from: number, end: number): readonly (readonly [stri
   return readDefs(p, from, end);
 };
 
-// writes the two files. The last def comes first in the bytes, so the parts of the text come from its end on. A
+// writes the three files. The last def comes first in the bytes, so the parts of the text come from its end on. A
 // part begins after a blank line; when it is no list of defs, that line was in a def, and the part begins earlier
-const writeFiles = ({ book, bytes, names }: Writing, tell: (size: number) => void): void => {
+const writeFiles = ({ book, bytes, plain, names }: Writing, tell: (size: number) => void): void => {
   const text = readFileSync(book);
-  const file = openSync(bytes, "w");
   const p: Place = { text, at: 0, end: 0, bytes: new Uint8Array(PART_BYTES), size: 0, most: 0, binders: [] };
-  const held = Buffer.alloc(TURN_BYTES);
+  const pack = getPacker();
   const found: string[] = [];
-  let count = 0;
-  const flush = (more: Uint8Array): void => {
-    for (const part of [held.subarray(0, count), more]) for (let at = 0; at < part.length; ) at += writeSync(file, part, at);
-    tell(count + more.length);
-    count = 0;
+  // a file and the bytes that wait for it
+  const getOut = (path: string, onFlush: (size: number) => void): { readonly send: (part: Uint8Array) => void; readonly close: () => void } => {
+    const file = openSync(path, "w");
+    const held = Buffer.alloc(TURN_BYTES);
+    let count = 0;
+    const flush = (more: Uint8Array): void => {
+      for (const part of [held.subarray(0, count), more]) for (let at = 0; at < part.length; ) at += writeSync(file, part, at);
+      onFlush(count + more.length);
+      count = 0;
+    };
+    return {
+      send: (part) => {
+        if (count + part.length > held.length) return flush(part);
+        held.set(part, count);
+        count += part.length;
+      },
+      close: () => {
+        flush(new Uint8Array());
+        closeSync(file);
+      },
+    };
   };
-  const send = (part: Uint8Array): void => {
-    if (count + part.length > held.length) return flush(part);
-    held.set(part, count);
-    count += part.length;
-  };
-  send(Uint8Array.of(TOKEN.noDefs, 0));
+  const [packed, plainOut] = [getOut(bytes, tell), getOut(plain, () => undefined)];
+  const first = Uint8Array.of(TOKEN.noDefs, 0);
+  packed.send(first);
+  plainOut.send(first);
   for (let end = text.length, from = end; end > 0; ) {
     // the blank line before the one that ends just before from
     const line = from < 3 ? -1 : text.lastIndexOf("\n\n", from - 3);
@@ -446,15 +460,17 @@ const writeFiles = ({ book, bytes, names }: Writing, tell: (size: number) => voi
       const defs = readDefs(p, from, end);
       for (let i = defs.length - 1; i >= 0; i--) {
         found.push(defs[i]?.[0] ?? "");
-        send(p.bytes.subarray(defs[i - 1]?.[1] ?? 0, defs[i]?.[1]));
+        const def = p.bytes.subarray(defs[i - 1]?.[1] ?? 0, defs[i]?.[1]);
+        plainOut.send(def);
+        packed.send(pack(def));
       }
       end = from;
     } catch (error) {
       if (from === 0) throw error;
     }
   }
-  flush(new Uint8Array());
-  closeSync(file);
+  plainOut.close();
+  packed.close();
   writeFileSync(names, getOrder(text.toString("latin1"), found.reverse()).map((name) => `${name}\n`).join(""));
 };
 
@@ -478,7 +494,7 @@ export const writeBook = (writing: Writing): void => {
   };
   try {
     writeFiles(writing, (size) => {
-      Atomics.add(state, 0, size / UNIT);
+      Atomics.add(state, 0, size);
       Atomics.notify(state, 0);
     });
     end(STATES.done);
@@ -494,9 +510,9 @@ export const getWritten = (written: SharedArrayBuffer, wanted: number): number =
   for (;;) {
     // in this order: once it is whole, the count is the last one
     const now = Atomics.load(state, 1);
-    const units = Atomics.load(state, 0);
+    const size = Atomics.load(state, 0);
     if (now === STATES.failed) throw Error("the bytes of the book are not whole");
-    if (units * UNIT >= wanted || now === STATES.done) return units * UNIT;
-    Atomics.wait(state, 0, units, WAIT_MS);
+    if (size >= wanted || now === STATES.done) return size;
+    Atomics.wait(state, 0, size, WAIT_MS);
   }
 };

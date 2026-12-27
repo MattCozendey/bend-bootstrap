@@ -140,6 +140,10 @@ def arm.none(s: Sl.Fields, e: Nt.Exp, +r: Nat, +k: List<&2, Word(8n)>, +n: Nat, 
     case Sl.Fields.let{} +e0:
       arm.let(r, k, e0, n, env, go, fs, he, hv, hgo)
 
+# the value in the local 1 + n, after a word in the local n
+def env.whole(+env: Sl.Env, +n: Nat, he: E.Env.ok(env, n)) -> E.Env.ok(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n):
+  E.env.snoc(env, Nt.Exp.loc{1n+n}, 2n+n, E.env.more(env, n, 2n+n, E.le.up(2n, n), he), E.lt.one(1n+n))
+
 def env.next(+env: Sl.Env, +n: Nat, he: E.Env.ok(env, n)) -> E.Env.ok(Sl.Env.snoc(env, Nt.Exp.loc{n}), 1n+n):
   E.env.snoc(env, Nt.Exp.loc{n}, 1n+n, E.env.more(env, n, 1n+n, E.le.up(1n, n), he), E.lt.one(n))
 
@@ -366,12 +370,54 @@ def code.gen(c: Fl.Code, +left: Nat, +env: Sl.Env, +k: Nt.Exp, +n: Nat, +y: Rt.L
   +fits: V.T(Fl.Code.fits(c, left)), +jumps: V.T(Fs.Code.jumps(c, Fs.Prog.blocks(Fs.Prog{st, ps}))), +he: E.Env.ok(env, n), +hk: V.Exp.ok(k, n)) ->
   Gen.ok(Sl.Code.gen(c, env, k, n), n, fs):
   match c:
-    case Fl.Code.op{+o, +d}:
-      +m = Nat.sub(left, Fl.Op.room(o))
-      +t = Fl.Op.fits(o) && Nat.is_le(Fl.Op.room(o), left)
-      gen.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(o), i => Sl.Op.ins(o, env, n, i), 1n+n, n, fs,
+    case Fl.Code.op{Fl.Op.whole{+x}, +d}:
+      +m = Nat.sub(left, 2n)
+      +t = Fl.Op.fits(Fl.Op.whole{x}) && Nat.is_le(2n, left)
+      gen.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), k, 2n+n), 2n, i => Sl.Whole.ins(Sl.Atom.exp(env, x), n, i), 2n+n, n, fs,
+        code.gen(d, m, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), k, 2n+n, y, st, ps, fs, fe, named, snd(t, Fl.Code.fits(d, m), fits), jumps, env.whole(env, n, he), exp.next2(k, n, hk)),
+        i => h => C.whole.ok(x, env, i, n, fs, fst(Fl.Op.fits(Fl.Op.whole{x}), Nat.is_le(2n, left), fst(t, Fl.Code.fits(d, m), fits)), he, h))
+    case Fl.Code.op{Fl.Op.tup{+q_o, +a_o, +b_o}, +d}:
+      +m = Nat.sub(left, Fl.Op.room(Fl.Op.tup{q_o, a_o, b_o}))
+      +t = Fl.Op.fits(Fl.Op.tup{q_o, a_o, b_o}) && Nat.is_le(Fl.Op.room(Fl.Op.tup{q_o, a_o, b_o}), left)
+      gen.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.tup{q_o, a_o, b_o}), i => Sl.Op.ins(Fl.Op.tup{q_o, a_o, b_o}, env, n, i), 1n+n, n, fs,
         code.gen(d, m, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n, y, st, ps, fs, fe, named, snd(t, Fl.Code.fits(d, m), fits), jumps, env.next(env, n, he), exp.next(k, n, hk)),
-        i => h => C.op.ok(o, env, i, n, y, st, ps, fs, fe, fst(Fl.Op.fits(o), Nat.is_le(Fl.Op.room(o), left), fst(t, Fl.Code.fits(d, m), fits)), he, h))
+        i => h => C.op.ok(Fl.Op.tup{q_o, a_o, b_o}, env, i, n, y, st, ps, fs, fe, fst(Fl.Op.fits(Fl.Op.tup{q_o, a_o, b_o}), Nat.is_le(Fl.Op.room(Fl.Op.tup{q_o, a_o, b_o}), left), fst(t, Fl.Code.fits(d, m), fits)), he, h))
+    case Fl.Code.op{Fl.Op.con{+a_o, +b_o}, +d}:
+      +m = Nat.sub(left, Fl.Op.room(Fl.Op.con{a_o, b_o}))
+      +t = Fl.Op.fits(Fl.Op.con{a_o, b_o}) && Nat.is_le(Fl.Op.room(Fl.Op.con{a_o, b_o}), left)
+      gen.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.con{a_o, b_o}), i => Sl.Op.ins(Fl.Op.con{a_o, b_o}, env, n, i), 1n+n, n, fs,
+        code.gen(d, m, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n, y, st, ps, fs, fe, named, snd(t, Fl.Code.fits(d, m), fits), jumps, env.next(env, n, he), exp.next(k, n, hk)),
+        i => h => C.op.ok(Fl.Op.con{a_o, b_o}, env, i, n, y, st, ps, fs, fe, fst(Fl.Op.fits(Fl.Op.con{a_o, b_o}), Nat.is_le(Fl.Op.room(Fl.Op.con{a_o, b_o}), left), fst(t, Fl.Code.fits(d, m), fits)), he, h))
+    case Fl.Code.op{Fl.Op.ctor{+k_o, +as_o}, +d}:
+      +m = Nat.sub(left, Fl.Op.room(Fl.Op.ctor{k_o, as_o}))
+      +t = Fl.Op.fits(Fl.Op.ctor{k_o, as_o}) && Nat.is_le(Fl.Op.room(Fl.Op.ctor{k_o, as_o}), left)
+      gen.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.ctor{k_o, as_o}), i => Sl.Op.ins(Fl.Op.ctor{k_o, as_o}, env, n, i), 1n+n, n, fs,
+        code.gen(d, m, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n, y, st, ps, fs, fe, named, snd(t, Fl.Code.fits(d, m), fits), jumps, env.next(env, n, he), exp.next(k, n, hk)),
+        i => h => C.op.ok(Fl.Op.ctor{k_o, as_o}, env, i, n, y, st, ps, fs, fe, fst(Fl.Op.fits(Fl.Op.ctor{k_o, as_o}), Nat.is_le(Fl.Op.room(Fl.Op.ctor{k_o, as_o}), left), fst(t, Fl.Code.fits(d, m), fits)), he, h))
+    case Fl.Code.op{Fl.Op.fun{+f_o, +as_o}, +d}:
+      +m = Nat.sub(left, Fl.Op.room(Fl.Op.fun{f_o, as_o}))
+      +t = Fl.Op.fits(Fl.Op.fun{f_o, as_o}) && Nat.is_le(Fl.Op.room(Fl.Op.fun{f_o, as_o}), left)
+      gen.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.fun{f_o, as_o}), i => Sl.Op.ins(Fl.Op.fun{f_o, as_o}, env, n, i), 1n+n, n, fs,
+        code.gen(d, m, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n, y, st, ps, fs, fe, named, snd(t, Fl.Code.fits(d, m), fits), jumps, env.next(env, n, he), exp.next(k, n, hk)),
+        i => h => C.op.ok(Fl.Op.fun{f_o, as_o}, env, i, n, y, st, ps, fs, fe, fst(Fl.Op.fits(Fl.Op.fun{f_o, as_o}), Nat.is_le(Fl.Op.room(Fl.Op.fun{f_o, as_o}), left), fst(t, Fl.Code.fits(d, m), fits)), he, h))
+    case Fl.Code.op{Fl.Op.exp{+f_o, +as_o}, +d}:
+      +m = Nat.sub(left, Fl.Op.room(Fl.Op.exp{f_o, as_o}))
+      +t = Fl.Op.fits(Fl.Op.exp{f_o, as_o}) && Nat.is_le(Fl.Op.room(Fl.Op.exp{f_o, as_o}), left)
+      gen.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.exp{f_o, as_o}), i => Sl.Op.ins(Fl.Op.exp{f_o, as_o}, env, n, i), 1n+n, n, fs,
+        code.gen(d, m, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n, y, st, ps, fs, fe, named, snd(t, Fl.Code.fits(d, m), fits), jumps, env.next(env, n, he), exp.next(k, n, hk)),
+        i => h => C.op.ok(Fl.Op.exp{f_o, as_o}, env, i, n, y, st, ps, fs, fe, fst(Fl.Op.fits(Fl.Op.exp{f_o, as_o}), Nat.is_le(Fl.Op.room(Fl.Op.exp{f_o, as_o}), left), fst(t, Fl.Code.fits(d, m), fits)), he, h))
+    case Fl.Code.op{Fl.Op.prim{+p_o, +a_o, +b_o}, +d}:
+      +m = Nat.sub(left, Fl.Op.room(Fl.Op.prim{p_o, a_o, b_o}))
+      +t = Fl.Op.fits(Fl.Op.prim{p_o, a_o, b_o}) && Nat.is_le(Fl.Op.room(Fl.Op.prim{p_o, a_o, b_o}), left)
+      gen.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.prim{p_o, a_o, b_o}), i => Sl.Op.ins(Fl.Op.prim{p_o, a_o, b_o}, env, n, i), 1n+n, n, fs,
+        code.gen(d, m, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n, y, st, ps, fs, fe, named, snd(t, Fl.Code.fits(d, m), fits), jumps, env.next(env, n, he), exp.next(k, n, hk)),
+        i => h => C.op.ok(Fl.Op.prim{p_o, a_o, b_o}, env, i, n, y, st, ps, fs, fe, fst(Fl.Op.fits(Fl.Op.prim{p_o, a_o, b_o}), Nat.is_le(Fl.Op.room(Fl.Op.prim{p_o, a_o, b_o}), left), fst(t, Fl.Code.fits(d, m), fits)), he, h))
+    case Fl.Code.op{Fl.Op.pick{+r_o, +a_o, +b_o, +x_o, +y_o}, +d}:
+      +m = Nat.sub(left, Fl.Op.room(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}))
+      +t = Fl.Op.fits(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}) && Nat.is_le(Fl.Op.room(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}), left)
+      gen.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}), i => Sl.Op.ins(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, i), 1n+n, n, fs,
+        code.gen(d, m, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n, y, st, ps, fs, fe, named, snd(t, Fl.Code.fits(d, m), fits), jumps, env.next(env, n, he), exp.next(k, n, hk)),
+        i => h => C.op.ok(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, i, n, y, st, ps, fs, fe, fst(Fl.Op.fits(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}), Nat.is_le(Fl.Op.room(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}), left), fst(t, Fl.Code.fits(d, m), fits)), he, h))
     case Fl.Code.push{+f, +as, +d}:
       +m = Nat.sub(left, Fl.Frame.room(as))
       +t = Fl.Atoms.hold(as, 2n) && Nat.is_le(Fl.Frame.room(as), left)

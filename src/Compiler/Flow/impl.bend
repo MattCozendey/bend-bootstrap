@@ -55,6 +55,8 @@ type Op is Data:
   Op.prim{p: Nt.Prim, a: Atom, b: Atom}
   # x when the numbers a and b are so, else y
   Op.pick{r: Nt.Rel, a: Atom, b: Atom, x: Atom, y: Atom}
+  # x, but the pair of its components of the quantity Q1 when it is a pair of the quantity Q2
+  Op.whole{x: Atom}
 
 type Code is Data:
   Code.op{o: Op, c: Code}
@@ -538,6 +540,14 @@ def Pick.atom(c: Bool, x: Atom, y: Atom) -> Atom:
 def Atom.val2(+e: Val, a: Atom, b: Atom, f: Val -> Val -> Maybe<&2, Val>) -> Maybe<&2, Val>:
   Maybe.bind(&2, Val, Val, Atom.val(e, a), x => Maybe.bind(&2, Val, Val, Atom.val(e, b), y => f(x, y)))
 
+# v, but the pair of its components of the quantity Q1 when it is a pair of the quantity Q2
+def Val.whole(v: Val) -> Val:
+  match v:
+    case Val.tup{Bk.Quan.Q2{}, a, b}:
+      Val.tup{Bk.Quan.Q1{}, a, b}
+    case v0:
+      v0
+
 # the value that o binds
 def Op.run(o: Op, +e: Val) -> Maybe<&2, Val>:
   match o:
@@ -555,6 +565,8 @@ def Op.run(o: Op, +e: Val) -> Maybe<&2, Val>:
       Atom.val2(e, a, b, x => y => Prim.run(p, x, y))
     case Op.pick{r, a, b, x, y}:
       Maybe.bind(&2, Bool, Val, Rel.maybe(r, Atom.val(e, a), Atom.val(e, b)), c => Atom.val(e, Pick.atom(c, x, y)))
+    case Op.whole{x}:
+      Maybe.map(&2, Val, Val, v => Val.whole(v), Atom.val(e, x))
 
 # Arrays
 # ------
@@ -767,6 +779,8 @@ def Op.is_fine(o: Op, +e: Val) -> Bool:
       Second.is_fine(Nt.Prim.is_two(p), e, b)
     case Op.pick{r, _, b, _, _}:
       Second.is_fine(Nt.Rel.is_two(r), e, b)
+    case Op.whole{x}:
+      Atom.is_term(e, x)
     case _:
       True{}
 
@@ -1159,6 +1173,8 @@ def Op.room(o: Op) -> Nat:
       1n+List.length(&2, Atom, as)
     case Op.exp{_, as}:
       1n+List.length(&2, Atom, as)
+    case Op.whole{_}:
+      2n
     case _:
       0n
 
@@ -1314,6 +1330,8 @@ def Op.fits(o: Op) -> Bool:
       Nt.Op.is_valid(Nt.Op.prim{p}) && Atom.fits(a) && Atom.fits(b)
     case Op.pick{_, a, b, x, y}:
       Atom.fits(a) && Atom.fits(b) && Atom.fits(x) && Atom.fits(y)
+    case Op.whole{x}:
+      Atom.fits(x)
 
 # the code c, whose cells take at most left words
 def Code.fits(c: Code, +left: Nat) -> Bool:

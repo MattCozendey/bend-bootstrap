@@ -272,6 +272,8 @@ def has.op(o: Fl.Op, +j: Nat, +i: Nat, +g: Fl.Val, -rest: Bool, -ks: List<&2, Sl
       k(e)
     case Fl.Op.con{_, _}:
       k(e)
+    case Fl.Op.whole{_}:
+      k(e)
     case Fl.Op.ctor{_, _}:
       k(e)
     case Fl.Op.fun{_, _}:
@@ -507,6 +509,8 @@ def half.of(o: Maybe<&2, Fl.Op>, +ks: List<&2, Sl.Known>, +b: Fl.Atom, +i: Nat, 
       K.ff(Halved(b, g, x), h)
     case Some{Fl.Op.con{_, _}}:
       K.ff(Halved(b, g, x), h)
+    case Some{Fl.Op.whole{_}}:
+      K.ff(Halved(b, g, x), h)
     case Some{Fl.Op.ctor{_, _}}:
       K.ff(Halved(b, g, x), h)
     case Some{Fl.Op.fun{_, _}}:
@@ -567,6 +571,8 @@ def first.of(o: Maybe<&2, Fl.Op>, +ks: List<&2, Sl.Known>, +z: Fl.Atom, +i: Nat,
     case Some{Fl.Op.tup{_, _, _}}:
       K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
     case Some{Fl.Op.con{_, _}}:
+      K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
+    case Some{Fl.Op.whole{_}}:
       K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
     case Some{Fl.Op.ctor{_, _}}:
       K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)

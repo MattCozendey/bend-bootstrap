@@ -2862,6 +2862,23 @@ def Pair.named.of(row: Maybe<&2, List<&2, Sym>>, +t: Tab, +a: Sym, b: Sym) -> Na
     case None{}:
       Tab.node(t, Node.tup{Bk.Quan.Q1{}, a, b}, Sort.any{})
 
+# the name x, when a and b are the two components of x as a look took them apart (Tab.parts): x is
+# a constructor or a pair whose first component is live, so the pair of a and b of the quantity Q1
+# is x but when x is a pair of the quantity Q2 (Fl.Op.whole)
+def Pair.whole.if(same: Bool, x: Sym) -> Maybe<&2, Sym>:
+  match same:
+    case True{}:
+      Some{x}
+    case False{}:
+      None{}
+
+def Pair.whole(l: Look, +b: Sym) -> Maybe<&2, Sym>:
+  match l b:
+    case Look.nam{_, Ent{_, Node.part{x, True{}, Some{j}}, _, _}} Sym.nam{k}:
+      Pair.whole.if(Nat.is_eq(j, k), x)
+    case _ _:
+      None{}
+
 # the pair of a and b
 def Pair.named(q: Bk.Quan, +t: Tab, a: Sym, +b: Sym) -> Named:
   match q:
@@ -4392,6 +4409,15 @@ def St.named(s: St, c: Cd.Code, e: List<&2, Sym>, r: Named) -> St:
     case Named{x, t}:
       St.go(s, c, Syms.snoc(e, x), t)
 
+# the pair of a and b of the quantity Q1, which is Fl.Op.whole of w when the two are its components
+def St.tup(w: Maybe<&2, Sym>, +s: St, a: Cd.Atom, b: Cd.Atom, c: Cd.Code, +e: List<&2, Sym>) -> Act:
+  match w:
+    case Some{Sym.nam{+i}}:
+      +t = St.tab(s)
+      St.use(Tab.at(t, i), s, i, x => Act.bind{Bind.op{Fl.Op.whole{x}}, St.go(s, c, Syms.snoc(e, Sym.nam{Tab.names(t)}), Tab.new(t, Node.any{}, Sort.any{}, None{}))})
+    case _:
+      Act.step{St.named(s, c, e, Pair.named(Bk.Quan.Q1{}, St.tab(s), Atom.sym(e, a), Atom.sym(e, b)))}
+
 # the same, when the frames get that value
 def St.named.ret(s: St, r: Named) -> St:
   match r:
@@ -4624,6 +4650,8 @@ def St.code(c: Cd.Code, +cx: Ctx, +s: St, +e: List<&2, Sym>) -> Act:
       St.more(Atom.sym(e, a), s, h, m, e)
     case Cd.Code.push{f, as, c2}:
       Act.step{St.go(St.frame(s, Fr{f, Atom.syms(e, as), Mark.one{}}), c2, e, St.tab(s))}
+    case Cd.Code.tup{Bk.Quan.Q1{}, +a, +b, +c2}:
+      St.tup(Pair.whole(Tab.look(St.tab(s), Atom.sym(e, a)), Atom.sym(e, b)), s, a, b, c2, e)
     case Cd.Code.tup{q, a, b, c2}:
       Act.step{St.named(s, c2, e, Pair.named(q, St.tab(s), Atom.sym(e, a), Atom.sym(e, b)))}
     case Cd.Code.con{a, b, c2}:

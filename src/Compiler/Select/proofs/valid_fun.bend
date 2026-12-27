@@ -248,8 +248,22 @@ def room.atom(b: Fl.Atom, +env: Sl.Env, +n: Nat, go: Nt.Exp -> Sl.Env -> Nat -> 
 # a code asks for the words that Flow says
 def code.room(c: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +n: Nat) -> {Gen.room(Sl.Code.gen(c, env, k, n)) == Fl.Code.room(c) : Nat}:
   match c:
-    case Fl.Code.op{+o, +d}:
-      room.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(o), i => Sl.Op.ins(o, env, n, i), Fl.Code.room(d), code.room(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n))
+    case Fl.Code.op{Fl.Op.whole{+x}, +d}:
+      room.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), k, 2n+n), 2n, i => Sl.Whole.ins(Sl.Atom.exp(env, x), n, i), Fl.Code.room(d), code.room(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), k, 2n+n))
+    case Fl.Code.op{Fl.Op.tup{+q_o, +a_o, +b_o}, +d}:
+      room.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.tup{q_o, a_o, b_o}), i => Sl.Op.ins(Fl.Op.tup{q_o, a_o, b_o}, env, n, i), Fl.Code.room(d), code.room(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n))
+    case Fl.Code.op{Fl.Op.con{+a_o, +b_o}, +d}:
+      room.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.con{a_o, b_o}), i => Sl.Op.ins(Fl.Op.con{a_o, b_o}, env, n, i), Fl.Code.room(d), code.room(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n))
+    case Fl.Code.op{Fl.Op.ctor{+k_o, +as_o}, +d}:
+      room.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.ctor{k_o, as_o}), i => Sl.Op.ins(Fl.Op.ctor{k_o, as_o}, env, n, i), Fl.Code.room(d), code.room(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n))
+    case Fl.Code.op{Fl.Op.fun{+f_o, +as_o}, +d}:
+      room.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.fun{f_o, as_o}), i => Sl.Op.ins(Fl.Op.fun{f_o, as_o}, env, n, i), Fl.Code.room(d), code.room(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n))
+    case Fl.Code.op{Fl.Op.exp{+f_o, +as_o}, +d}:
+      room.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.exp{f_o, as_o}), i => Sl.Op.ins(Fl.Op.exp{f_o, as_o}, env, n, i), Fl.Code.room(d), code.room(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n))
+    case Fl.Code.op{Fl.Op.prim{+p_o, +a_o, +b_o}, +d}:
+      room.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.prim{p_o, a_o, b_o}), i => Sl.Op.ins(Fl.Op.prim{p_o, a_o, b_o}, env, n, i), Fl.Code.room(d), code.room(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n))
+    case Fl.Code.op{Fl.Op.pick{+r_o, +a_o, +b_o, +x_o, +y_o}, +d}:
+      room.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}), i => Sl.Op.ins(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, i), Fl.Code.room(d), code.room(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n))
     case Fl.Code.push{+f, +as, +d}:
       room.with(Sl.Code.gen(d, env, Nt.Exp.loc{n}, 1n+n), Nat.add(2n, List.length(&2, Fl.Atom, as)),
         i => Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{k, Sl.Atom.exps(env, as)}}, i}, Fl.Code.room(d), code.room(d, env, Nt.Exp.loc{n}, 1n+n))
