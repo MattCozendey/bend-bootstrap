@@ -242,5 +242,5 @@ def of_page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
 
 # Law.Hints, whole
 def law_hints(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Hints(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows):
-  +i => +batch => implied => s => h => +fuel => +limits => Sm.page_ends(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, +c => +again => r => Id.work_ends(c, i, fuel, batch, again, r),
+  +i => +batch => implied => s => h => +fuel => +limits => Sm.page_ends(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, +c => +again => st => r => hs => G => k => Id.work_ends(c, i, fuel, batch, again, st, r, hs, G, k),
     x => Sl.Hints.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, i, batch, x), page => s2 => +left => done => h2 => of_page(~X, ~make, ~edit, ~propose, ~steps, i, batch, limits, page, s2, left, done, h2))
