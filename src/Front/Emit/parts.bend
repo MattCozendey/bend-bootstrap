@@ -21,6 +21,10 @@ import ./items.bend as I
 # after them. two: they are fields of a + value, so the source copies them
 type Chain is Data:
   Chain{n: Nat, cv: List<&2, U32>, two: Bool}
+  # the field of a Succ: a match on it takes the unit after it first, so that no arm of that match takes it
+  Chain.succ{cv: List<&2, U32>, two: Bool}
+  # the field of a Succ that a match took alone, with the unit after it gone: it splits no pair
+  Chain.held{two: Bool}
 
 # an argument: its quantity, its type, and its value when its parameter is specialized. Then x is a closed term, as the source has it
 type Pass is Data:
@@ -181,6 +185,8 @@ def Chains.next(fs: List<&2, Chain>) -> List<&2, Chain>:
   match fs:
     case Con{Chain{1n+n, cv, two}, r}:
       Con{Chain{n, cv, two}, r}
+    case Con{Chain.succ{cv, two}, r}:
+      Con{Chain{0n, cv, two}, r}
     case fs:
       fs
 
@@ -191,6 +197,10 @@ def Chains.two(fs: List<&2, Chain>, q: T.Quan) -> Bool:
       True{}
     case Con{Chain{_, _, two}, _} _:
       two
+    case Con{Chain.succ{_, two}, _} _:
+      two
+    case Con{Chain.held{two}, _} _:
+      two
     case _ _:
       False{}
 
@@ -198,6 +208,8 @@ def Chains.two(fs: List<&2, Chain>, q: T.Quan) -> Bool:
 def Chains.wrap(fs: List<&2, Chain>, o: Kr.Ker) -> Kr.Ker:
   match fs:
     case Nil{}:
+      o
+    case Con{Chain.held{_}, _}:
       o
     case _:
       Kr.Ker.prj{o}
