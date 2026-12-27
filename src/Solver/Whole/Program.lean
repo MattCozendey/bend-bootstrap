@@ -78,11 +78,12 @@ def wholeName : String := place "Program_2f_proofs_2f_whole" "whole"
 def laws : List (String × Term) :=
   [(foundName, «turnsVersion.law__found».2), (readableName, «turnsVersion.readable».2), (wholeName, «turnsVersion.whole_3a_whole».2)]
 
--- the names that are known in B, with those of `ours`: what the walk starts from
+-- the names that are known in B, with those of `ours`: what the walk starts from. No law reaches Defs.keep, of which the theory
+-- has a copy for src/Solver/Gate.lean, so its name is given
 def ourKnown (B : Book) : List (String × String) :=
   let types := laws.foldl (fun r (k, T) => match B.get k with
     | some d => Server.zip T d.T r
-    | none => r) []
+    | none => r) [("Defs.keep", "Solver_2f_spec_3a_Defs.keep")]
   match B.get mainName with
   | some d => Server.zip mainBody d.v types
   | none => types
