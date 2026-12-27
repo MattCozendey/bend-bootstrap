@@ -8,7 +8,8 @@
 // Each thread asks for a share of the defs, in one batch of a session that holds the whole book. A session checks all that its
 // share rests on, so the shares are closed under it (shares.ts), and there are as few of them as the most costly def allows.
 // The sessions go on from a snapshot of the one that read the book (src/Session/host.ts); with FRESH=1 there is no
-// snapshot, and each reads the book itself. When a session ends by an error, its share is asked again in two halves. Each def
+// snapshot, and each reads the book itself, from its first bytes on. A thread gets its share when it is about to ask: the
+// shares need the whole book, and a session reads it meanwhile. When a session ends by an error, its share is asked again in two halves. Each def
 // that is not found shows, with the reason.
 //
 // What it says goes to stderr. Each thread writes a log of its own, <log>.0 and so on, a line for each command that was
@@ -24,9 +25,9 @@
 
 // imports
 
-import { appendFileSync, closeSync, openSync, readFileSync, readSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, openSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
+import { isMainThread, MessageChannel, type MessagePort, parentPort, receiveMessageOnPort, Worker, workerData } from "node:worker_threads";
 import { type Session, getSession, getTurn } from "../../Session/host.ts";
 import { getArgs } from "../../Shared/shared.ts";
 import { EFFORT, getAnswers, getReaches, getSharedSnapshot, sendBook, type Turn } from "./ask.ts";
@@ -46,13 +47,16 @@ type Copy = { readonly snapshot: SharedArrayBuffer; readonly lines: string };
 // where the bytes of the book are, and how many of them (bytes.ts)
 type Source = { readonly bytes: string; readonly written: SharedArrayBuffer };
 
-// names: those of the whole book. share: the ones that the thread asks for. copy: none with FRESH=1
+// names: those of the whole book. share: the ones that the thread asks for, none when it has no share
+type Given = { readonly names: readonly Name[]; readonly share: readonly Name[] };
+
+// copy: none with FRESH=1. The Given comes on the port, once the flag is 1
 type Task = Source & {
   readonly wasm: string;
   readonly log: string;
   readonly copy: Copy | undefined;
-  readonly names: readonly Name[];
-  readonly share: readonly Name[];
+  readonly port: MessagePort;
+  readonly flag: Int32Array;
 };
 
 // the defs of a batch that are not found, with the reason of each one
@@ -65,11 +69,13 @@ const MIB = 2 ** 20;
 // about what a session takes, and for each byte of the book besides: 664 MiB for a book of 17 MB, 1,066 for one of 47 MB
 const [MIB_OF_SESSION, ROOM_OF_BYTE] = [500, 12];
 const MEMORY_SHARE = 0.8;
+// the bytes of a book for each byte of its text: 1.9 for the book of src/Solver, 1.7 for a book of 15 MB
+const TEXT_BYTES = 2;
 
 // functions
 
-// a turn of the session that writes its line of the log. names: those of the batch that it gets
-const getLogged = (session: Session, names: readonly Name[], write: (line: string) => void): Turn => {
+// a turn of the session that writes its line of the log. getNames: those of the batch that it gets
+const getLogged = (session: Session, getNames: () => readonly Name[], write: (line: string) => void): Turn => {
   let sent = 0;
   return (command) => {
     const reply = getTurn(session, command);
@@ -82,7 +88,7 @@ const getLogged = (session: Session, names: readonly Name[], write: (line: strin
       write(`B ${sent} ${length - 1}\n`);
       sent += length - 1;
     } else if (letter === "O") write(`O ${getNumbers(1)}\n`);
-    else if (letter === "Q") write(`Q ${names.join(" ")}\n`);
+    else if (letter === "Q") write(`Q ${getNames().join(" ")}\n`);
     else if (letter === "P") write(`P ${getNumbers(5)} ${Buffer.from(reply).toString("hex")}\n`);
     else throw Error(`the log has no line for the command ${letter}`);
     return reply;
@@ -109,7 +115,7 @@ const sendWhole = (turn: Turn, { bytes, written }: Source): void => {
 const getCopy = (module: WebAssembly.Module, source: Source): Copy => {
   const lines: string[] = [];
   const session = getSession(module);
-  sendWhole(getLogged(session, [], (line) => lines.push(line)), source);
+  sendWhole(getLogged(session, () => [], (line) => lines.push(line)), source);
   return { snapshot: getSharedSnapshot(session), lines: lines.join("") };
 };
 
@@ -131,31 +137,50 @@ function* getPieces(path: string): Generator<Uint8Array> {
   closeSync(file);
 }
 
-// the thread: a session for its share, and for each half of a share whose session ended by an error
-const answerShare = ({ wasm, log, copy, names, share, ...source }: Task, tell: (answer: Answer) => void): void => {
+// what the host gives the thread: it waits for it
+const getGiven = (port: MessagePort, flag: Int32Array): Given => {
+  Atomics.wait(flag, 0, 0);
+  const given = receiveMessageOnPort(port)?.message as Given | undefined;
+  port.close();
+  if (given === undefined) throw Error("the host gave no share");
+  return given;
+};
+
+// the thread: a session for its share, and for each half of a share whose session ended by an error. The first session of
+// FRESH=1 reads the book before the share comes; one from the snapshot needs no time for that
+const answerShare = ({ wasm, log, copy, port, flag, ...source }: Task, tell: (answer: Answer) => void): void => {
   const module = new WebAssembly.Module(readFileSync(wasm));
-  const instance: Instance<{ readonly name: Name }> = { defs: names.map((name) => ({ name })), holes: [] };
+  let given: Given | undefined;
   const reaches = getReaches(() => readRefs(getPieces(source.bytes)));
-  const answer = (batch: readonly Name[]): Answer => {
+  const answer = (part: readonly Name[] | undefined): Answer => {
+    let batch = part ?? (copy === undefined ? [] : (given = getGiven(port, flag)).share);
+    if (batch.length === 0 && copy !== undefined) return { asked: 0, lost: [] };
     const session = getSession(module, copy && new Uint8Array(copy.snapshot));
-    const turn = getLogged(session, batch, (line) => appendFileSync(log, line));
+    const turn = getLogged(session, () => batch, (line) => appendFileSync(log, line));
     if (copy === undefined) sendWhole(turn, source);
     else appendFileSync(log, copy.lines);
+    if (given === undefined) batch = (given = getGiven(port, flag)).share;
+    const instance: Instance<{ readonly name: Name }> = { defs: given.names.map((name) => ({ name })), holes: [] };
+    if (batch.length === 0) return { asked: 0, lost: [] };
     const rows = getAnswers(turn, instance, batch, reaches, EFFORT);
     return { asked: batch.length, lost: batch.flatMap((name, i) => (rows[i]?.verdict === "found" ? [] : [[name, getReason(rows[i], name, reaches)] as const])) };
   };
-  const left = [share];
-  for (let batch = left.pop(); batch !== undefined; batch = left.pop()) {
+  // part: undefined for the share that the host gives
+  const answerAll = (part: readonly Name[] | undefined): void => {
     try {
-      tell(answer(batch));
+      tell(answer(part));
     } catch (error) {
+      if (given === undefined) throw error;
+      const batch = part ?? given.share;
       const half = Math.ceil(batch.length / 2);
       if (batch.length > 1) {
         console.error(`a session for ${batch.length} defs ended, so they are asked in two halves: ${error}`);
-        left.push(batch.slice(half), batch.slice(0, half));
+        answerAll(batch.slice(0, half));
+        answerAll(batch.slice(half));
       } else tell({ asked: 1, lost: batch.map((name) => [name, String(error)]) });
     }
-  }
+  };
+  answerAll(undefined);
 };
 
 // side effects
@@ -180,34 +205,47 @@ if (!isMainThread) {
   const copy = isFresh ? undefined : getCopy(new WebAssembly.Module(readFileSync(wasm)), { bytes, written });
   Bun.gc(true);
   say(isFresh ? "each session reads the book" : "the book is read, for all sessions (FRESH=1: for each one)");
-  const size = getWritten(written, Number.POSITIVE_INFINITY);
-  const names = readFileSync(list, "utf8").split("\n").slice(0, -1);
+  // with FRESH=1 the sessions begin before the bytes are whole: the text of the book has about half as many
+  const size = isFresh ? TEXT_BYTES * statSync(book).size : getWritten(written, Number.POSITIVE_INFINITY);
   // in a part of the memory that is there
   const most = Math.max(1, Math.floor((MEMORY_SHARE * process.availableMemory()) / (MIB_OF_SESSION * MIB + ROOM_OF_BYTE * size)));
-  const plan = await planned;
-  const { shares, costs } = plan.shares.length <= most ? plan : getShares(readRefs(getPieces(bytes)), most);
-  const threads = shares.length;
-  say(`${names.length} defs to check in ${threads} threads, with shares of ${shares.map((share) => share.length).join(", ")} defs that rest on ${costs.map((cost) => `${(cost / MIB).toFixed(0)}`).join(", ")} MiB`);
+  const count = Math.min(wanted, most);
   let [asked, lost] = [0, 0];
-  const timer = setInterval(() => say(`${asked}/${names.length} defs answered`), STATUS_MS);
-  const logs = Array.from({ length: threads }, (_, i) => `${target}.${i}`);
+  const logs = Array.from({ length: count }, (_, i) => `${target}.${i}`);
   logs.forEach((log) => writeFileSync(log, ""));
-  await Promise.all(
-    logs.map(
-      (log, i) =>
-        new Promise<void>((done, fail) => {
-          const worker = new Worker(import.meta.path, { workerData: { wasm, log, bytes, written, copy, names, share: shares[i] ?? [] } satisfies Task });
-          worker.on("message", (answer: Answer) => {
-            asked += answer.asked;
-            lost += answer.lost.length;
-            answer.lost.forEach(([name, why]) => console.error(`NOT FOUND ${name}: ${why}`));
-          });
-          worker.once("error", fail);
-          worker.once("exit", () => done());
-        }),
-    ),
-  );
+  const threads = logs.map((log) => {
+    const { port1, port2 } = new MessageChannel();
+    const flag = new Int32Array(new SharedArrayBuffer(4));
+    const worker = new Worker(import.meta.path, { workerData: { wasm, log, bytes, written, copy, port: port2, flag } satisfies Task, transferList: [port2] });
+    worker.on("message", (answer: Answer) => {
+      asked += answer.asked;
+      lost += answer.lost.length;
+      answer.lost.forEach(([name, why]) => console.error(`NOT FOUND ${name}: ${why}`));
+    });
+    const ended = new Promise<void>((done, fail) => {
+      worker.once("error", fail);
+      worker.once("exit", () => done());
+    });
+    const give = (given: Given): void => {
+      port1.postMessage(given);
+      Atomics.store(flag, 0, 1);
+      Atomics.notify(flag, 0);
+    };
+    return { log, worker, ended, give };
+  });
+  const plan = await planned;
+  const { shares, costs } = plan.shares.length <= count ? plan : getShares(readRefs(getPieces(bytes)), count);
+  const names = readFileSync(list, "utf8").split("\n").slice(0, -1);
+  say(`${names.length} defs to check in ${shares.length} threads, with shares of ${shares.map((share) => share.length).join(", ")} defs that rest on ${costs.map((cost) => `${(cost / MIB).toFixed(0)}`).join(", ")} MiB`);
+  // a thread with no share stops: with FRESH=1 it would read the book for nothing
+  const kept = threads.filter((thread, i) => {
+    if (i < shares.length) thread.give({ names, share: shares[i] ?? [] });
+    else void thread.worker.terminate();
+    return i < shares.length;
+  });
+  const timer = setInterval(() => say(`${asked}/${names.length} defs answered`), STATUS_MS);
+  await Promise.all(threads.map(({ ended }) => ended));
   clearInterval(timer);
-  writeFileSync(target, logs.map((log) => readFileSync(log, "utf8")).join(""));
-  say(`the solver finds ${names.length - lost} of ${names.length} defs, with ${threads} threads`);
+  writeFileSync(target, kept.map(({ log }) => readFileSync(log, "utf8")).join(""));
+  say(`the solver finds ${names.length - lost} of ${names.length} defs, with ${kept.length} threads`);
 }
