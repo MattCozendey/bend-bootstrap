@@ -126,30 +126,33 @@ def all_with(~U: D.Instance -> Marks() -> Marks() -> Qs() -> V.Work -> Data, ~F:
 # As all_with, for a fact U of each state of the work and the fuel left, that each step keeps: a run that is paid
 # (ustep, which is told how the run went) or waits (uwait). ctx is what U and F know besides. F holds of the end.
 
-# how a run went: in a new core, or in the core that stays, which said h
-type Ran.Is<-j: V.Job, -t: V.Tried, -u: V.Tried> is Data:
+# how a run went: in a new core, or in the core that stays, which said the letters bs of the defs of the run, each what
+# a session that got the book ds says of it (Sp.Said.all)
+type Ran.Is<-ds: List<&2, Bk.Def>, -j: V.Job, -t: V.Tried, -u: V.Tried> is Data:
   Ran.fresh{e: {u == V.Tried.run(j, t) : V.Tried}}
-  Ran.kept{h: V.Heard, e: {u == V.Tried.heard(h, j, t) : V.Tried}}
+  Ran.kept{bs: List<&2, Word(8n)>, said: Sp.Said.all(ds, V.Kept.book(V.Job.asked(j), V.Tried.x(t)), V.Part.s(V.Job.old(j)), bs),
+    e: {u == V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t) : V.Tried}}
 
-def kept_is(-r: V.Heard & C.Core, +j: V.Job, +t: V.Tried, +i: D.Instance, +at: Nm.Trie<U32>, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), +h: Sp.Tried.Ok(i, t), +sf: Sp.Fits(i),
-  ea: {at == V.At.of(Sp.Stay.book(i), 0) : Nm.Trie<U32>}, x: St.Job.Is<i, V.Tried.world(t), V.Tried.x(t), j, Sp.Stay.book(i), r>, -G: V.Tried & V.Stay -> Type,
-  k: @y: V.Tried & V.Stay -> Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)) -> G.Grows<t, Pair.fst(V.Tried, V.Stay, y)> -> Sp.Stay.Ok(Pair.snd(V.Tried, V.Stay, y), Sp.Stay.book(i)) -> St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)) -> Ran.Is<j, t, Pair.fst(V.Tried, V.Stay, y)> -> G(y)) ->
+def kept_is(-r: List<&2, Word(8n)> & C.Core, +j: V.Job, +t: V.Tried, +i: D.Instance, +at: Nm.Trie<U32>, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), +h: Sp.Tried.Ok(i, t), +sf: Sp.Fits(i),
+  +hst: {V.Job.stays(j) == True{} : Bool}, +ew: Wd.World.Is(i, t), ea: {at == V.At.of(Sp.Stay.book(i), 0) : Nm.Trie<U32>},
+  x: St.Each.Is<Sp.Stay.book(i), V.Kept.book(V.Job.asked(j), V.Tried.x(t)), V.Part.s(V.Job.old(j)), r>, -G: V.Tried & V.Stay -> Type,
+  k: @y: V.Tried & V.Stay -> Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)) -> G.Grows<t, Pair.fst(V.Tried, V.Stay, y)> -> Sp.Stay.Ok(Pair.snd(V.Tried, V.Stay, y), Sp.Stay.book(i)) -> St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)) -> Ran.Is<Sp.Stay.book(i), j, t, Pair.fst(V.Tried, V.Stay, y)> -> G(y)) ->
   G(V.Tried.kept(r, j, t, at)):
   match x:
-    case St.Job.Is{+y, c, e, eh, a}:
-      %Equal.sym(V.Heard & C.Core, r, (y, c), e) : G(V.Tried.kept(_, j, t, at))
-      k((V.Tried.heard(y, j, t), V.Stay.kept{c, at}), W.heard_ok(y, j, i, t, eh, hj, h), G.heard(y, j, t, G.Tried.marked(i, t, h)), St.after_stay(c, at, Sp.Stay.book(i), a, ea), sf, Ran.kept{y, {==}})
+    case St.Each.Is{+bs, c, e, +said, a}:
+      +book = V.Kept.book(V.Job.asked(j), V.Tried.x(t))
+      %Equal.sym(List<&2, Word(8n)> & C.Core, r, (bs, c), e) : G(V.Tried.kept(_, j, t, at))
+      k((V.Tried.kept.of(book, bs, j, t), V.Stay.kept{c, at}), St.kept_of_ok(bs, j, t, i, hj, h, sf, hst, ew, said), Wd.kept_grows(book, bs, j, t), St.after_stay(c, at, Sp.Stay.book(i), a, ea), sf, Ran.kept{bs, said, {==}})
 
 def ran_is(stays: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, st: V.Stay, +es: {V.Job.stays(j) == stays : Bool}, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), +h: Sp.Tried.Ok(i, t),
   hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), +sf: St.Stay.Fits(i, st), +ew: Wd.World.Is(i, t), -G: V.Tried & V.Stay -> Type,
-  k: @y: V.Tried & V.Stay -> Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)) -> G.Grows<t, Pair.fst(V.Tried, V.Stay, y)> -> Sp.Stay.Ok(Pair.snd(V.Tried, V.Stay, y), Sp.Stay.book(i)) -> St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)) -> Ran.Is<j, t, Pair.fst(V.Tried, V.Stay, y)> -> G(y)) ->
+  k: @y: V.Tried & V.Stay -> Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)) -> G.Grows<t, Pair.fst(V.Tried, V.Stay, y)> -> Sp.Stay.Ok(Pair.snd(V.Tried, V.Stay, y), Sp.Stay.book(i)) -> St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)) -> Ran.Is<Sp.Stay.book(i), j, t, Pair.fst(V.Tried, V.Stay, y)> -> G(y)) ->
   G(V.Job.ran(stays, j, t, st)):
   match stays st:
     case True{} V.Stay.kept{c, +at}:
       +ds = Sp.Stay.book(i)
       +ka = St.stay_kept(c, at, ds, hs)
-      kept_is(V.Kept.job(j, V.Tried.x(t), at, c), j, t, i, at, hj, h, sf, St.Kept.Is.ea(ds, c, at, ka),
-        St.kept_job(j, i, V.Tried.world(t), V.Tried.x(t), ds, c, at, ka, St.fill_given(i, t, ew), sf, es, St.fits_fit(i, sf)), G, k)
+      kept_is(V.Kept.job(j, V.Tried.x(t), at, c), j, t, i, at, hj, h, sf, es, ew, St.Kept.Is.ea(ds, c, at, ka), St.kept_job(j, V.Tried.x(t), ds, c, at, ka, St.fits_fit(i, sf)), G, k)
     case True{} V.Stay.none{}:
       k((V.Tried.run(j, t), V.Stay.none{}), W.run_ok(j, i, t, hj, h), G.run(j, t, G.Tried.marked(i, t, h)), hs, sf, Ran.fresh{{==}})
     case False{} V.Stay.kept{c, at}:
@@ -158,12 +161,12 @@ def ran_is(stays: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, st: V.Stay, +es:
       k((V.Tried.run(j, t), V.Stay.none{}), W.run_ok(j, i, t, hj, h), G.run(j, t, G.Tried.marked(i, t, h)), hs, sf, Ran.fresh{{==}})
 
 def work_go(~Cx: Data, ~U: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> Nat -> V.Work -> Data, ~F: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> V.Worked -> Data,
-  ~ustep: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @again: Bool -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> @u: V.Tried -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}) -> Ran.Is<j, t, u> -> U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)),
+  ~ustep: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @again: Bool -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> @u: V.Tried -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}) -> Ran.Is<Sp.Stay.book(i), j, t, u> -> U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)),
   ~uwait: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, 1n+(1n+l)}}) -> U(c, i, names, over, qs, m, V.Work.run{t, V.Run{j, 1n+l}}),
   ~fidle: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @n: Nat -> @t: V.Tried -> U(c, i, names, over, qs, n, V.Work.idle{t}) -> F(c, i, names, over, qs, V.Worked{n, t}),
   ~fwait: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @t: V.Tried -> @r: V.Run -> U(c, i, names, over, qs, 0n, V.Work.run{t, r}) -> F(c, i, names, over, qs, V.Worked{0n, V.Tried.wait(t, r)}),
   +ctx: Cx, +m: Nat, +l: Nat, +j: V.Job, y: V.Tried & V.Stay, +t: V.Tried, +i: D.Instance, +names: Marks(), +over: Marks(), +qs: Qs(), +again: Bool, hu: U(ctx, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}),
-  ht: Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)), g: G.Grows<t, Pair.fst(V.Tried, V.Stay, y)>, hs: Sp.Stay.Ok(Pair.snd(V.Tried, V.Stay, y), Sp.Stay.book(i)), sf: St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)), ri: Ran.Is<j, t, Pair.fst(V.Tried, V.Stay, y)>, -G: V.Work & V.Stay -> Type,
+  ht: Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)), g: G.Grows<t, Pair.fst(V.Tried, V.Stay, y)>, hs: Sp.Stay.Ok(Pair.snd(V.Tried, V.Stay, y), Sp.Stay.book(i)), sf: St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)), ri: Ran.Is<Sp.Stay.book(i), j, t, Pair.fst(V.Tried, V.Stay, y)>, -G: V.Work & V.Stay -> Type,
   k: @y: V.Work & V.Stay -> W.Work.Ok(i, Pair.fst(V.Work, V.Stay, y)) -> G.Grows<t, G.Work.t(Pair.fst(V.Work, V.Stay, y))> -> Sp.Stay.Ok(Pair.snd(V.Work, V.Stay, y), Sp.Stay.book(i)) -> St.Stay.Fits(i, Pair.snd(V.Work, V.Stay, y)) -> U(ctx, i, names, over, qs, m, Pair.fst(V.Work, V.Stay, y)) -> G(y)) ->
   G(V.Work.ran(y, i, names, over, qs, again)):
   match y ri:
@@ -172,7 +175,7 @@ def work_go(~Cx: Data, ~U: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> Nat
         ustep(ctx, i, names, over, qs, again, m, t, j, l, u, hu, ri))
 
 def pay_go(~Cx: Data, ~U: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> Nat -> V.Work -> Data, ~F: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> V.Worked -> Data,
-  ~ustep: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @again: Bool -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> @u: V.Tried -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}) -> Ran.Is<j, t, u> -> U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)),
+  ~ustep: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @again: Bool -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> @u: V.Tried -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}) -> Ran.Is<Sp.Stay.book(i), j, t, u> -> U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)),
   ~uwait: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, 1n+(1n+l)}}) -> U(c, i, names, over, qs, m, V.Work.run{t, V.Run{j, 1n+l}}),
   ~fidle: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @n: Nat -> @t: V.Tried -> U(c, i, names, over, qs, n, V.Work.idle{t}) -> F(c, i, names, over, qs, V.Worked{n, t}),
   ~fwait: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @t: V.Tried -> @r: V.Run -> U(c, i, names, over, qs, 0n, V.Work.run{t, r}) -> F(c, i, names, over, qs, V.Worked{0n, V.Tried.wait(t, r)}),
@@ -189,7 +192,7 @@ def pay_go(~Cx: Data, ~U: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> Nat 
       ran_is(V.Job.stays(j), j, t, i, st, {==}, hj, h, hs, sf, ew, y => G(V.Work.ran(y, i, names, over, qs, again)), y => ht => g => hs2 => sf2 => ri => work_go(~Cx, ~U, ~F, ~ustep, ~uwait, ~fidle, ~fwait, ctx, m, 0n, j, y, t, i, names, over, qs, again, hu, ht, g, hs2, sf2, ri, G, k))
 
 def paid_go(~Cx: Data, ~U: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> Nat -> V.Work -> Data, ~F: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> V.Worked -> Data,
-  ~ustep: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @again: Bool -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> @u: V.Tried -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}) -> Ran.Is<j, t, u> -> U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)),
+  ~ustep: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @again: Bool -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> @u: V.Tried -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}) -> Ran.Is<Sp.Stay.book(i), j, t, u> -> U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)),
   ~uwait: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, 1n+(1n+l)}}) -> U(c, i, names, over, qs, m, V.Work.run{t, V.Run{j, 1n+l}}),
   ~fidle: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @n: Nat -> @t: V.Tried -> U(c, i, names, over, qs, n, V.Work.idle{t}) -> F(c, i, names, over, qs, V.Worked{n, t}),
   ~fwait: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @t: V.Tried -> @r: V.Run -> U(c, i, names, over, qs, 0n, V.Work.run{t, r}) -> F(c, i, names, over, qs, V.Worked{0n, V.Tried.wait(t, r)}),
@@ -208,7 +211,7 @@ def paid_go(~Cx: Data, ~U: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> Nat
 
 # The work of n units from w, for any use G of it: k gets the work with its facts, and F of it
 def go_on(~Cx: Data, ~U: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> Nat -> V.Work -> Data, ~F: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> V.Worked -> Data,
-  ~ustep: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @again: Bool -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> @u: V.Tried -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}) -> Ran.Is<j, t, u> -> U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)),
+  ~ustep: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @again: Bool -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> @u: V.Tried -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}) -> Ran.Is<Sp.Stay.book(i), j, t, u> -> U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)),
   ~uwait: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, 1n+(1n+l)}}) -> U(c, i, names, over, qs, m, V.Work.run{t, V.Run{j, 1n+l}}),
   ~fidle: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @n: Nat -> @t: V.Tried -> U(c, i, names, over, qs, n, V.Work.idle{t}) -> F(c, i, names, over, qs, V.Worked{n, t}),
   ~fwait: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @t: V.Tried -> @r: V.Run -> U(c, i, names, over, qs, 0n, V.Work.run{t, r}) -> F(c, i, names, over, qs, V.Worked{0n, V.Tried.wait(t, r)}),
@@ -227,7 +230,7 @@ def go_on(~Cx: Data, ~U: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> Nat -
           w2 => st2 => hw2 => hs3 => sf3 => hu3 => ew2 => k2 => go_on(~Cx, ~U, ~F, ~ustep, ~uwait, ~fidle, ~fwait, ctx, m, w2, i, names, over, qs, again, st2, hw2, hs3, sf3, hu3, ew2, G, k2), k))
 
 def all_or(~Cx: Data, ~U: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> Nat -> V.Work -> Data, ~F: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> V.Worked -> Data,
-  ~ustep: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @again: Bool -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> @u: V.Tried -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}) -> Ran.Is<j, t, u> -> U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)),
+  ~ustep: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @again: Bool -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> @u: V.Tried -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}) -> Ran.Is<Sp.Stay.book(i), j, t, u> -> U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)),
   ~uwait: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, 1n+(1n+l)}}) -> U(c, i, names, over, qs, m, V.Work.run{t, V.Run{j, 1n+l}}),
   ~fidle: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @n: Nat -> @t: V.Tried -> U(c, i, names, over, qs, n, V.Work.idle{t}) -> F(c, i, names, over, qs, V.Worked{n, t}),
   ~fwait: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @t: V.Tried -> @r: V.Run -> U(c, i, names, over, qs, 0n, V.Work.run{t, r}) -> F(c, i, names, over, qs, V.Worked{0n, V.Tried.wait(t, r)}),
@@ -253,7 +256,7 @@ def Start(~Cx: Data, ~U: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> Nat -
 
 # The work, with the core that stays, for any use G of it: k gets the work with its facts, and F of it
 def all_on(~Cx: Data, ~U: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> Nat -> V.Work -> Data, ~F: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> V.Worked -> Data,
-  ~ustep: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @again: Bool -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> @u: V.Tried -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}) -> Ran.Is<j, t, u> -> U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)),
+  ~ustep: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @again: Bool -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> @u: V.Tried -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}) -> Ran.Is<Sp.Stay.book(i), j, t, u> -> U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)),
   ~uwait: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @m: Nat -> @t: V.Tried -> @j: V.Job -> @l: Nat -> U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, 1n+(1n+l)}}) -> U(c, i, names, over, qs, m, V.Work.run{t, V.Run{j, 1n+l}}),
   ~fidle: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @n: Nat -> @t: V.Tried -> U(c, i, names, over, qs, n, V.Work.idle{t}) -> F(c, i, names, over, qs, V.Worked{n, t}),
   ~fwait: @c: Cx -> @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @t: V.Tried -> @r: V.Run -> U(c, i, names, over, qs, 0n, V.Work.run{t, r}) -> F(c, i, names, over, qs, V.Worked{0n, V.Tried.wait(t, r)}),
