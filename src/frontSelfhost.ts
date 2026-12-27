@@ -1,10 +1,13 @@
-// frontSelfhost.ts WORK: src/front.wasm compiles its own source (src/front.bend, all of its imports, and Base),
-// and what this gives compiles the same source again. Each compile runs in two engines, bun's JavaScriptCore and
-// node's V8. All must write the same bytes, which become src/front.wasm. `bend -o` has no part in it.
+// frontSelfhost.ts WORK: makes src/front.wasm. `bend -o` writes the book of src/front.bend, and src/main.wasm compiles that book
+// without the defs that never run. This is the module that trusted_front (src/Solver/Front.lean) is about.
 //
-//   [SEED=1] bun src/frontSelfhost.ts WORK
+// Then it compiles its own source (src/front.bend, all of its imports, and Base), and what this gives compiles the same source
+// again: the two must be the same bytes, or our parser and `bend -o` make compilers that differ. The first one has other bytes:
+// our parser writes some types of a term that `bend -o` leaves out.
 //
-// SEED=1 begins without src/front.wasm: `bend -o` writes the book of src/front.bend, and src/main.wasm compiles it.
+// Each compile runs in two engines, bun's JavaScriptCore and node's V8, which must write the same bytes.
+//
+//   bun src/frontSelfhost.ts WORK
 
 // imports
 
@@ -12,7 +15,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { FRONT } from "./Front/host.ts";
 import { getSources } from "./Front/sources.ts";
-import { getArgs, getBend, getFileHash, HOST, MAIN, REPO, run, runModule } from "./Shared/shared.ts";
+import { getArgs, getBend, getFileHash, getLake, HOST, MAIN, REPO, run } from "./Shared/shared.ts";
 
 // constants
 
@@ -38,21 +41,15 @@ const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 writeFileSync(at("front.sources"), getSources("M", SOURCE));
 
-// the first compiler: the one that is there, or one that is made the old way
-const getFirst = (): string => {
-  if (process.env.SEED !== "1") return FRONT;
-  run(getBend(SOURCE, at("seed.bendtt")));
-  run({ cmd: [process.execPath, join(REPO, "src/Solver/scripts/book.ts"), at("seed.bendtt"), at("seed.book")] });
-  runModule(MAIN, at("seed.book"), at("seed.wasm"));
-  return at("seed.wasm");
-};
+run(getBend(SOURCE, at("front.bendtt")));
+run(getLake(["lean", "src/Book/scripts/Write.lean"], { BOOK: at("front.bendtt"), OUTPUT: at("front.book") }));
 
-// what a compiler writes for the source, in each engine. One after the other: each may take 3 GB
-const getBinary = (module: string, name: string): string => {
+// what a compiler writes for the input, in each engine. One after the other: each may take 3 GB
+const getBinary = (module: string, input: string, name: string): string => {
   const start = performance.now();
   const outputs = ENGINES.map(([engine, cmd]) => {
     const output = at(`${name}.${engine}.wasm`);
-    run({ cmd: [cmd, HOST, module, at("front.sources"), output], stdout: "ignore" });
+    run({ cmd: [cmd, HOST, module, input, output], stdout: "ignore" });
     return output;
   });
   if (new Set(outputs.map(getFileHash)).size > 1) stop(`the engines differ: ${outputs.join(", ")}`);
@@ -62,8 +59,9 @@ const getBinary = (module: string, name: string): string => {
   return output;
 };
 
-const first = getBinary(getFirst(), "first");
-const second = getBinary(first, "second");
-if (getFileHash(first) !== getFileHash(second)) stop("the compiler does not write itself again: run it once more on what it wrote");
-copyFileSync(second, FRONT);
+const front = getBinary(MAIN, at("front.book"), "front");
+const first = getBinary(front, at("front.sources"), "first");
+const second = getBinary(first, at("front.sources"), "second");
+if (getFileHash(first) !== getFileHash(second)) stop("the compiler does not write itself again");
+copyFileSync(front, FRONT);
 console.log(`${FRONT}: ${readFileSync(FRONT).length} bytes, ${getFileHash(FRONT)}`);

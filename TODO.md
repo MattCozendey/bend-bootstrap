@@ -244,7 +244,7 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 **Ready to swap at any time** (the owner, 2026-12-25; now first, and all that PR #21 still takes in). The solver lives beside the kernel, and the owner can put it in the verdict's place whenever they want.
 
 - [ ] The run of the interpreter that shows where `src/main.wasm` comes from. The last one that a commit names is of 2026-12-21.
-- [ ] The owner: the step in `README.md`, and whether CI also checks that our book holds the solver's law and pins the solver's statements.
+- [ ] The owner: the step in `README.md`. CI checks that our book holds the solver's law and pins the solver's statements.
 
 **Where the core says "do not know" and the kernel says yes** (measured 2026-12-25). Our own book needs none of them.
 
@@ -883,7 +883,7 @@ PR #12 built the backend and deleted the compiler that was in `src/Compiler/` be
 - **The backend** (`src/Compiler/`): a reader of the book; an optimizer that runs the code of one def at a time on symbols, puts defs in place of calls under a fuel, and jumps back to a state that it has seen; a code generator; a runtime with a copying collector; a linker.
 - **The session server** (`src/server.bend`, `src/Session/Server/`, `src/Incremental/Engine/`): it keeps a book, compiles it, sends the module in parts, and after an edit sends what changed. It tells the log of a def (`G`) and what the last compile made (`W`). `src/Session/host.ts` is one host for it, of several possible; it also saves and restores a session.
 - **The binary** `src/main.wasm` is the backend compiled by itself. It was made in two steps: the `src/main.wasm` before it compiled the backend, and the result compiled the backend again. Node and Bun each ran both steps, and their results have the same bytes (`src/selfhost.ts`).
-- **The Lean side** (`src/Joining/`): theorems that say what the laws mean for `src/main.wasm` and for the server (`trusted_binary`, `next_binary`, `trusted_server`).
+- **The Lean side** (`src/Joining/`): theorems that say what the laws mean for `src/main.wasm` and for the server (`trusted_binary`, `next_binary`, `trusted_server`). And in `src/Solver/Front.lean`, what the law of the front end means for `src/front.wasm` (`trusted_front`).
 
 Where PR #12 differs from the decisions below:
 

@@ -150,8 +150,6 @@ jobs:
           cmp src/main.wasm "$RUNNER_TEMP/main.wasm"
 
       - name: src/front.wasm
-        env:
-          SEED: "1"
         run: |
           cp src/front.wasm "$RUNNER_TEMP/front.wasm"
           bun src/frontSelfhost.ts "$RUNNER_TEMP/front"

@@ -40,12 +40,16 @@ const LAKE_ENV = {
 const STACK_BYTES = 2_000_000_000;
 const STACK_VAR = "BUN_JSC_maxPerThreadStackUsage";
 const STACK_LIMIT = `ulimit -s ${STACK_BYTES / 1024}`;
-const STACK_ENV = { ...process.env, [STACK_VAR]: String(STACK_BYTES) };
+// The RAM that it takes the machine to have: with all of 16 GB, its collector waits until the book of src/main.bend has 11 GB,
+// of which 5 are in use
+const RAM_BYTES = 5_000_000_000;
+const RAM_VAR = "BUN_JSC_forceRAMSize";
+const BEND_ENV = { ...process.env, [STACK_VAR]: String(STACK_BYTES), [RAM_VAR]: String(RAM_BYTES) };
 const BIG_STACK =
   process.platform === "win32" ? [] : ["sh", "-c", `${STACK_LIMIT} && exec "$0" "$@"`];
 
 // the bun that runs Bend: on Windows, WSL's (AGENTS.md 2.4.1), whose shell first turns each
-// Windows path (C:\…) into its WSL path, and sets the stack that the Windows env cannot give it
+// Windows path (C:\…) into its WSL path, and sets the stack and the RAM that the Windows env cannot give it
 const BEND_BUN =
   process.platform === "win32"
     ? [
@@ -53,7 +57,7 @@ const BEND_BUN =
         "-e",
         "bash",
         "-lc",
-        `${STACK_LIMIT} && export ${STACK_VAR}=${STACK_BYTES} && ` +
+        `${STACK_LIMIT} && export ${STACK_VAR}=${STACK_BYTES} ${RAM_VAR}=${RAM_BYTES} && ` +
           'for a; do case $a in [A-Za-z]:[\\\\/]*) a=$(wslpath -a "$a");; esac; set -- "$@" "$a"; shift; done; exec bun "$@"',
         "bun",
       ]
@@ -87,7 +91,7 @@ export const isKept = (book: string, inputs: string): boolean =>
 // that runs it (src/Shared/progress.ts)
 export const getBend = (file: string, out: string, cli = join(REPO, "bend/bend2/main.ts")) => ({
   cmd: [...BEND_BUN, cli, file, "-o", out],
-  env: STACK_ENV,
+  env: BEND_ENV,
   stdout: "ignore" as const,
 });
 

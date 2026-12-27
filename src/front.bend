@@ -53,9 +53,13 @@ def Program.write(r: L.Res, module: Bool) -> G.Written:
         S.C.if(Unit, module, u => S.C.bind(Unit, Unit, La.Book.no_bare(ds), u => La.Book.runs()), u => S.C.pure(Unit, Unit{}))
         return ds)(S.Run{S.St.first(P.World.book(w), P.World.names(w)), Q.Ses.first}))
 
+# what the command c, and then the files of a program, ask for: the front end of Gate/spec.bend's law
+def Front.write(c: Word(8n), files: List<&2, Word(8n)>) -> G.Written:
+  Program.write(L.Load.bundle(files), U32.is_eq(Sd.Byte.to_u32(c), 77))
+
 def main(p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match p:
     case Nil{}:
       G.Gate.main(files => G.Written.refused{files}, Nil{})
     case Con{+c, files}:
-      G.Gate.main(files => Program.write(L.Load.bundle(files), U32.is_eq(Sd.Byte.to_u32(c), 77)), Con{c, files})
+      G.Gate.main(files => Front.write(c, files), Con{c, files})
