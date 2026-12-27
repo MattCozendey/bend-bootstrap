@@ -140,11 +140,11 @@ def Right(a: V.Ask, x: Sh.Shelf, open: Names(), over: Nm.Trie<Bool>) -> Data:
     case _:
       Unit
 
-def goals_two(-world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, -ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, -rs: List<&2, V.Run>, -g: Nm.Trie<V.Glance>, +open: Names(), +over: Nm.Trie<Bool>, -rest: Wants(), +ks: Names(), hm: Wa.Marked(ks, x, open, over),
-  h: Two<Go.Wanted(False{}, x, ps, ones, fs, ks, open, over), rest>) -> Sp.And<Wa.Known<x, ps, fs, ks, open>, {rest == Nil{} : Wants()}>:
+def goals_two(-world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, -rs: List<&2, V.Run>, -g: Nm.Trie<V.Glance>, +open: Names(), +over: Nm.Trie<Bool>, -rest: Wants(), +ks: Names(), hm: Wa.Marked(ks, x, open, over),
+  h: Two<Go.Wanted(False{}, x, ps, ones, fs, ks, open, over), rest>) -> Sp.And<Wa.Known<x, ps, ones, fs, ks, open>, {rest == Nil{} : Wants()}>:
   match h:
     case Two{a, b}:
-      Sp.And{Wa.settled(x, ps, fs, ks, open, over, hm, Wa.which(x, ps, fs, ks, open), a), b}
+      Sp.And{Wa.settled(x, ps, ones, fs, ks, open, over, hm, Wa.which(x, ps, ones, fs, ks, open), a), b}
 
 def ask_two(a: V.Ask, -world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, -rs: List<&2, V.Run>, -g: Nm.Trie<V.Glance>, +open: Names(), +over: Nm.Trie<Bool>, -rest: Wants(), hm: Right(a, x, open, over),
   h: {V.Want.ask(a, False{}, x, ps, ones, fs, open, over, rest) == Nil{} : Wants()}) -> Sp.And<Sm.Settled(a, open, V.Tried{world, x, ps, ones, fs, rs, g}), {rest == Nil{} : Wants()}>:

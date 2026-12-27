@@ -172,7 +172,7 @@ def pays(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>
 def ends_paid(+n: Nat, +j: V.Job, +left: Nat, +t: V.Tried, +t2: V.Tried, +et: {V.Tried.x(t2) == V.Tried.x(t) : Sh.Shelf}, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, n), hl: Go.Le(left, n),
   +hk: Go.Part.held(ks, V.Tried.x(t)), fit: Go.Fit(V.Tried.x(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i), 0n, V.Run{j, left}), st: V.Stay) -> Go.After<ks, Sl.Instance.open(i), over, 0n, Go.Worked.t(Go.Go(n, V.Work.run{t2, V.Run{j, left}}, i, names, over, q, False{}, st))>:
   match fit:
-    case Sp.And{Sp.And{Sp.And{+ep, _}, _}, sv}:
+    case Sp.And{Sp.And{Sp.And{+ep, _}, _}, +sv}:
       +x = V.Tried.x(t)
       +open = Sl.Instance.open(i)
       +c = V.Names.part(ks, x)
@@ -184,7 +184,7 @@ def ends_paid(+n: Nat, +j: V.Job, +left: Nat, +t: V.Tried, +t2: V.Tried, +et: {V
             (%ex : {V.Job.serves(j, ks, V.Names.part(ks, _), open) == True{} : Bool}; hs),
             K.le.of_zero(Go.Job.step(j)),
             (%ex : {Go.Job.part(j) == V.Names.part(Go.Job.asked(j), _) : V.Part}; ep),
-            (%ex : {Y.Names.in(ks, V.Part.s(V.Names.part(ks, _))) == True{} : Bool}; hk)}))
+            (%ex : {Y.Names.in(ks, V.Part.s(V.Names.part(ks, _))) == True{} : Bool}; hk), Go.serves_stays(j, left, 0n, ks, c, open, sv)}))
 
 def paid(n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), +hk: Go.Part.held(ks, V.Tried.x(t)), hn: Go.Le(1n, n), hl: Go.Le(Price(ks, Sl.Instance.open(i), t), n), p: Pays<Go.Wo(t, i, names, over, q, False{}), t, i, ks>, +fits: Bool, st: V.Stay) ->
   Go.After<ks, Sl.Instance.open(i), over, 0n, Go.All(n, t, i, names, over, q, False{}, fits, st)>:
