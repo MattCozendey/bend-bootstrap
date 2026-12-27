@@ -145,22 +145,12 @@ def Tld.n(t: Maybe<&2, T.Tld>) -> Nat:
     case _:
       0n
 
-# a Nat above top as q * base + r, by Base's Nat.mul and Nat.add. bend -o's top and base are 4096 (bend/bend2/safe.ts, NAT_MAX).
-# Where free, code that runs has a top of 64, and a base of 8 up to 4096: the same number in fewer terms, and above 4096 the
-# shape of bend -o, which the proofs about such numbers need
-def Nat.top(free: Bool) -> U32:
-  Bool.pick(U32, free, 64, 4096)
-
-def Nat.split(+free: Bool, +v: U32) -> T.Term:
-  +base = Bool.pick(U32, Bool.and(free, U32.is_le(v, 4096)), 8, 4096)
-  Bool.pick(T.Term, U32.is_gt(v, Nat.top(free)),
-    T.Term.apps(T.Term.args2(T.Term.apps(T.Term.args2(T.Num{U32.div(v, base)}, T.Num{base}), T.Ref{X.K.nat_mul}), T.Num{U32.mod(v, base)}), T.Ref{X.K.nat_add}),
-    L.Lit.step(T.Num{v}))
-
-def Nat.big(t: T.Term, d: Maybe<&2, T.Tld>, free: Bool) -> T.Term:
+def Nat.big(t: T.Term, d: Maybe<&2, T.Tld>) -> T.Term:
   match t d:
-    case T.Num{v} Some{T.Dat{_, _, _, _, True{}, _}}:
-      Nat.split(free, v)
+    case T.Num{+v} Some{T.Dat{_, _, _, _, True{}, _}}:
+      Bool.pick(T.Term, U32.is_gt(v, 4096),
+        T.Term.apps(T.Term.args2(T.Term.apps(T.Term.args2(T.Num{U32.div(v, 4096)}, T.Num{4096}), T.Ref{X.K.nat_mul}), T.Num{U32.mod(v, 4096)}), T.Ref{X.K.nat_add}),
+        L.Lit.step(T.Num{v}))
     case t _:
       L.Lit.step(t)
 
@@ -358,11 +348,8 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
       Emit.go(p, Job.term{T.Ann{x, X}, live}, s)
     case 1n+p Job.term_at{T.Ctr{k, xs}, A, _, live}:
       Emit.go(p, Job.ctr{k, xs, A, live}, s)
-    case 1n++p Job.term_at{T.Num{+v}, _, _, +live}:
-      do S.C<P.Res>:
-        d : Maybe<&2, T.Tld> <- S.C.tld(X.K.Nat)
-        free : Bool <- Ty.Lits.free(Bool.and(live, U32.is_gt(v, Nat.top(True{}))), Sc.Scope.self(s))
-        Emit.go(p, Job.term{Nat.big(T.Num{v}, d, free), live}, s)
+    case 1n++p Job.term_at{T.Num{+v}, _, _, live}:
+      S.C.bind(Maybe<&2, T.Tld>, P.Res, S.C.tld(X.K.Nat), d => Emit.go(p, Job.term{Nat.big(T.Num{v}, d), live}, s))
     case 1n+p Job.term_at{T.Str{cs}, _, _, live}:
       Emit.go(p, Job.term{L.Lit.step(T.Str{cs}), live}, s)
     case 1n+p Job.term_at{T.Wrd{+k, +v}, _, _, live}:

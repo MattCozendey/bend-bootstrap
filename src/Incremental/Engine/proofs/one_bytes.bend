@@ -38,8 +38,8 @@ def fns.row(t: Nm.Trie<Ob.Place>, p: Ob.Place, +s: Nt.Side, +u: Nat, +l: Lk.Link
 
 def label.is(+h: U32, +k: Fa.Name(), +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Lk.Label.number(h, k, Lk.Linked.labels(l)) == Lk.Label.number(h, k, Lk.Linked.labels(m)) : U32}:
   +c = Lk.Label.cell(h)
-  %Fa.twins.at(l, m, q, c) : {Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(33554432, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(l)), k, 64)) == Lk.Label.index.if(Lk.Uses.is_first(_, k), U32.or(33554432, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(m)), k, 64)) : U32}
-  %Fa.twins.others(l, m, q) : {Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(33554432, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(l)), k, 64)) == Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(33554432, c), u => Lk.Label.index(_, k, 64)) : U32}
+  %Fa.twins.at(l, m, q, c) : {Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(8388608, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(l)), k, 0)) == Lk.Label.index.if(Lk.Uses.is_first(_, k), U32.or(8388608, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(m)), k, 0)) : U32}
+  %Fa.twins.others(l, m, q) : {Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(8388608, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(l)), k, 0)) == Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(8388608, c), u => Lk.Label.index(_, k, 0)) : U32}
   {==}
 
 def kind.row(t: Nm.Trie<Ob.Place>, p: Ob.Place, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Row.at(U32, p, Lk.Table.kinds(t, Lk.Linked.labels(l)), 0) == Ob.Row.at(U32, p, Lk.Table.kinds(t, Lk.Linked.labels(m)), 0) : U32}:
