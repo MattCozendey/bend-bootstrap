@@ -81,11 +81,11 @@ type Sort is Data:
 type Ent is Data:
   Ent{at: Maybe<&2, Fl.Atom>, nd: Node, so: Sort, up: Maybe<&2, Nat>}
 
-# entries by their numbers: the number 0 at the root, then the odd numbers on the left
-# and the even ones on the right (a Braun tree)
+# entries by their numbers: the number 0 at the root; a number 1 + p is the number p / 2 on
+# the left when p is even, else on the right
 type Ix is Data:
   Ix.tip{}
-  Ix.bin{e: Ent, l: Ix, r: Ix}
+  Ix.bin{e: Maybe<&2, Ent>, l: Ix, r: Ix}
 
 # the m names, the last one first, and how many values the code has bound
 type Tab is Data:
@@ -394,7 +394,7 @@ def Ix.get.in(t: Ix, left: Bool, +i: Nat) -> Maybe<&2, Ent>:
     case Ix.tip{} _ _:
       None{}
     case Ix.bin{e, _, _} _ 0n:
-      Some{e}
+      e
     case Ix.bin{_, l, _} True{} 1n+(+p):
       +k = Nat.div(p, 2n)
       Ix.get.in(l, Ix.side(k), k)
@@ -405,13 +405,31 @@ def Ix.get.in(t: Ix, left: Bool, +i: Nat) -> Maybe<&2, Ent>:
 def Ix.get(t: Ix, +i: Nat) -> Maybe<&2, Ent>:
   Ix.get.in(t, Ix.side(i), i)
 
-# t with e at i; the entry i of a tip, which ends the path, is a new one
+def Ix.one.if(left: Bool, c: Ix) -> Ix:
+  match left:
+    case True{}:
+      Ix.bin{None{}, c, Ix.tip{}}
+    case False{}:
+      Ix.bin{None{}, Ix.tip{}, c}
+
+# the tree that has only e at i; n: more steps than the path takes (i itself)
+def Ix.one(n: Nat, left: Bool, +i: Nat, e: Ent) -> Ix:
+  match n i:
+    case _ 0n:
+      Ix.bin{Some{e}, Ix.tip{}, Ix.tip{}}
+    case 1n+m 1n+(+p):
+      +k = Nat.div(p, 2n)
+      Ix.one.if(left, Ix.one(m, Ix.side(k), k, e))
+    case 0n _:
+      Ix.tip{}
+
+# t with e at i
 def Ix.set.in(t: Ix, left: Bool, +i: Nat, e: Ent) -> Ix:
   match t left i:
     case Ix.tip{} _ _:
-      Ix.bin{e, Ix.tip{}, Ix.tip{}}
+      Ix.one(i, left, i, e)
     case Ix.bin{_, l, r} _ 0n:
-      Ix.bin{e, l, r}
+      Ix.bin{Some{e}, l, r}
     case Ix.bin{e0, l, r} True{} 1n+(+p):
       +k = Nat.div(p, 2n)
       Ix.bin{e0, Ix.set.in(l, Ix.side(k), k, e), r}
@@ -891,12 +909,21 @@ def Ent.is_eq(a: Ent, b: Ent) -> Bool:
     case Ent{x, nd, so, up} Ent{y, ne, sp, uq}:
       Bool.all(Sort.is_eq(so, sp), u => Bool.all(Atom.at_eq(x, y), u => Bool.all(Nat.maybe_eq(up, uq), u => Node.is_eq(nd, ne))))
 
+def Ent.maybe_eq(a: Maybe<&2, Ent>, b: Maybe<&2, Ent>) -> Bool:
+  match a b:
+    case Some{x} Some{y}:
+      Ent.is_eq(x, y)
+    case None{} None{}:
+      True{}
+    case _ _:
+      False{}
+
 def Ents.is_eq(as: Ix, bs: Ix) -> Bool:
   match as bs:
     case Ix.tip{} Ix.tip{}:
       True{}
     case Ix.bin{a, l, r} Ix.bin{b, k, s}:
-      Bool.all(Ent.is_eq(a, b), u => Bool.all(Ents.is_eq(l, k), u => Ents.is_eq(r, s)))
+      Bool.all(Ent.maybe_eq(a, b), u => Bool.all(Ents.is_eq(l, k), u => Ents.is_eq(r, s)))
     case _ _:
       False{}
 
