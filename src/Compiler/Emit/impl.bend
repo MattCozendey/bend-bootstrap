@@ -230,7 +230,7 @@ def Hi(kind: U32, flags: U32) -> U32:
 
 # the kind of a flat array
 def Flat.kind(s: Nat, k: Nat) -> U32:
-  U32.or(50331648, U32.from_nat(Nt.Flat.code(s, k)))
+  U32.or(33554432, U32.from_nat(Nt.Flat.code(s, k)))
 
 # Words
 # -----
@@ -429,9 +429,10 @@ def Is.count(n: Nat, ps: List<&2, Instr>) -> List<&2, Instr>:
 def Is.packed(ps: List<&2, Instr>) -> List<&2, Instr>:
   I64(Hi(Kind.label(), 0), 0, Put.lt(ps))
 
-# whether it is a flat array. The first bits of Wd.none{} are 111
+# whether it is a flat array: the first bit of its kind, which is 2^25 or more. Wd.none{} has it too,
+# but Native tests no kind of it
 def Is.arr(ps: List<&2, Instr>) -> List<&2, Instr>:
-  Put.shr(61, I64(0, 6, Put.eq(ps)))
+  Put.shr(63, I64(0, 1, Put.eq(ps)))
 
 # Special constructors
 # --------------------
@@ -900,11 +901,11 @@ def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
     case Nt.Op.right{}:
       Put.tee(t, Flat.last(t, Put.shl(37, Put.add(ps))))
     case Nt.Op.from{}:
-      Put.set(t, Flat.rest(t, Put.shr(1, I64(0, 4194303, Put.and(ps)))))
+      Put.set(t, Flat.rest(t, Put.shr(1, I64(0, 16777215, Put.and(ps)))))
     case Nt.Op.count{}:
       Put.set(t, Flat.last(t, I64(Hi(Kind.u32(), Flag.data()), 0, Put.or(ps))))
     case Nt.Op.arr{}:
-      I64(0, 50331648, Put.or(Put.shl(38, Put.or(I64(Flag.data(), 0, Put.or(ps))))))
+      I64(0, 33554432, Put.or(Put.shl(38, Put.or(I64(Flag.data(), 0, Put.or(ps))))))
     case Nt.Op.num{}:
       Put.low(ps)
     case Nt.Op.mul{}:

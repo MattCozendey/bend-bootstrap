@@ -334,6 +334,8 @@ def one_after(o: Maybe<&2, O.One>, +i: D.Instance, +w: World(), +c: Sl.Change, +
       one_step(O.Small.stays(Nm.Trie.get(Bool, Sl.Change.name(c), s), typed), shown, i, w, c, s, k, typed, et, e, {==}, x)
     case Some{O.One{+s, _, False{}}}:
       Unit{}
+    case Some{O.One.kept{}}:
+      Unit{}
 
 def ones_after(ones: Nm.Trie<O.One>, +i: D.Instance, +w: World(), +c: Sl.Change, +typed: Bool, +et: {Typed(i, w, c, Nm.Trie.get(Bool, Sl.Change.name(c), H.Known(Sl.Instance.book(i)))) == typed : Bool}, +e: Fl.Fits(Sl.Instance.open(i), w), ok: Sp.Ones.Ok(D.Instance.fill(i, w), ones)) ->
   Sp.Ones.Ok(After(i, w, c), O.Ones.change(ones, Sl.Change.name(c), typed)):
