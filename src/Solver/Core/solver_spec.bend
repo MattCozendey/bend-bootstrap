@@ -158,10 +158,19 @@ type Stood<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -s: Nm.Trie<Bool>> is 
     small: Hd.Heads(D.Defs.keep(bs, ks), Small.defs(ds, s)), closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool},
     once: {Sl.Defs.count(ds, k) == 1n : Nat}, sl: Se.Seal<bs, j, D.Defs.keep(bs, ks), Small.defs(ds, s), Sl.Defs.is_opaque(Small.defs(ds, s), k)>}
 
-# The core that stays said 1 of the def k in the book that it got. That 1 stands as one of the small book s, which has the
-# bodies of all that k rests on, so it stays over each change that s does not have
+# The core that stays said 1 of the def k in the book bs that it got. All that k rests on there are the defs of the closed
+# names ks, and ds has the same defs of them, so the 1 stays over each change of a def that k does not rest on. ds has one
+# def k. sl: when the def is not opaque, the 1 rests on no opaque body
 type Kept.At<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>> is Data:
-  Kept.At{s: Nm.Trie<Bool>, x: Stood<ds, k, s>}
+  Kept.At{
+    bs: List<&2, Bk.Def>, j: Nat, ks: List<&2, List<&2, Word(8n)>>, f: L.Found<bs, j>, at: Def.At<bs, j, k>, hk: {Th.Names.has(ks, k) == True{} : Bool},
+    small: {D.Defs.keep(bs, ks) == D.Defs.keep(ds, ks) : List<&2, Bk.Def>}, closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool},
+    once: {Sl.Defs.count(ds, k) == 1n : Nat}, sl: Se.Seal<bs, j, D.Defs.keep(bs, ks), D.Defs.keep(ds, ks), Sl.Defs.is_opaque(D.Defs.keep(ds, ks), k)>}
+
+def Kept.At.ks(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, x: Kept.At<ds, k>) -> List<&2, List<&2, Word(8n)>>:
+  match x:
+    case Kept.At{_, _, ks, _, _, _, _, _, _, _}:
+      ks
 
 def One.Ok(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, o: Maybe<&2, O.One>) -> Data:
   match o:
