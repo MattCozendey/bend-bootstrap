@@ -92,6 +92,31 @@ def after(-X: Type, -c: V.Compiled, -held: Held(X), -fuel: U32, -more: Bool, -ba
     case Contract.Limits{a, b, cs, ks}:
       h
 
+# R holds of the work of the core and the core after it, when it holds of each pair: the core is linear, so a proof
+# looks at it once
+def pair(r: V.Paid & V.Stay, -R: V.Paid & V.Stay -> Type, go: @p: V.Paid -> @st: V.Stay -> R((p, st))) -> R(r):
+  match r:
+    case (p, st):
+      go(p, st)
+
+def paid_each(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, p: V.Paid, held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +a: U32, +b: U32, +cs: U32, +ks: U32, st: V.Stay, -R: Solved(X) -> Type,
+  go: @c2: V.Compiled -> @held2: Held(X) -> @spare: U32 -> @more: Bool -> @st2: V.Stay -> R(Given(X, Seen(c2, left, Contract.Limits{a, b, cs, ks}), held2, batch, left, next, again, Contract.Limits{a, b, cs, ks}, spare, st2))) ->
+  R(F.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, (p, st), held, U32.to_nat(a), Bool.not(U32.is_zero(b)), batch, left, next, again)):
+  match p:
+    case V.Paid{c1, +f1}:
+      each(X, Work(~X, ~make, ~edit, ~propose, ~steps, V.Paid{c1, f1}, held, batch, again), z => R(After(X, z, batch, left, next, again, Contract.Limits{a, b, cs, ks}, st)),
+        c2 => held2 => spare => more => after(X, c2, held2, spare, more, batch, left, next, again, Contract.Limits{a, b, cs, ks}, st, R, go(c2, held2, spare, more, st)))
+
+# R holds of the page of a session, when it holds of each page that the work and the looks can give
+def page_each(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +fuel: U32, limits: Contract.Limits, st: V.Stay, -R: Solved(X) -> Type,
+  go: @c2: V.Compiled -> @held2: Held(X) -> @spare: U32 -> @more: Bool -> @st2: V.Stay -> R(Given(X, Seen(c2, left, limits), held2, batch, left, next, again, limits, spare, st2))) ->
+  R(F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, batch, left, next, again}, held, st}, fuel, limits)):
+  match limits:
+    case Contract.Limits{+a, +b, +cs, +ks}:
+      +l = {Contract.Limits{a, b, cs, ks} : Contract.Limits}
+      pair(V.Compiled.work(c, fuel, batch, again, st), r => R(F.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, r, held, U32.to_nat(a), Bool.not(U32.is_zero(b)), batch, left, next, again)),
+        p => st2 => paid_each(~X, ~make, ~edit, ~propose, ~steps, p, held, batch, left, next, again, a, b, cs, ks, st2, R, go))
+
 # Positions
 # ---------
 
