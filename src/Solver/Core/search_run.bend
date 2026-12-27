@@ -315,6 +315,18 @@ def Has.proof(n: Nat, q: K.Q, +t: U32, +l: U32) -> K.Q & U32:
 def LOOK() -> U32:
   300
 
+# Has.proof of the type w, kept for the ask: the types of the variables come again at each goal under them. 4096
+# places of 2 numbers from 160000 on: w, and the ask with the answer in its low bit
+def Has.proof.kept(q: K.Q, +w: U32, +l: U32) -> K.Q & U32:
+  +slot = U32.add(160000, U32.shl(U32.shrn(U32.mul(w, 2654435761), 20n)))
+  K.On(K.Q & U32, K.Q.get(q, K.Reg.ask()), q => +ask =>
+  K.On(K.Q & U32, K.Q.get(q, slot), q => +had =>
+  K.On(K.Q & U32, K.Q.get(q, U32.inc(slot)), q => +said =>
+  K.If(K.Q & U32, Bool.and(U32.is_eq(had, w), U32.is_eq(U32.shrn(said, 1n), ask)), q,
+    q => (q, U32.and(said, 1)),
+    q => K.On(K.Q & U32, K.Within(q, LOOK(), q => Has.proof(24n, q, w, l)), q => +has =>
+    (K.Q.set(K.Q.set(q, slot, w), U32.inc(slot), U32.or(U32.shln(ask, 1n), U32.and(has, 1))), has))))))
+
 # the first variable with such a type
 def Vars.proof(vs: List<&2, G.V>, q: K.Q, +l: U32) -> G.Vars:
   match vs:
@@ -324,7 +336,7 @@ def Vars.proof(vs: List<&2, G.V>, q: K.Q, +l: U32) -> G.Vars:
       K.On(G.Vars, K.Q.weak(q, t), q => +w =>
       K.If(G.Vars, Bool.or(U32.is_zero(u), Bool.not(S.Ref.is(w, S.K.SIG()))), q,
         q => Vars.proof(rest, q, l),
-        q => K.On(G.Vars, K.Within(q, LOOK(), q => Has.proof(24n, q, w, l)), q => +has =>
+        q => K.On(G.Vars, Has.proof.kept(q, w, l), q => +has =>
         K.If(G.Vars, U32.is_eq(has, 1), q,
           q => G.Vars{q, [G.V{v, t, u, org, sub}]},
           q => Vars.proof(rest, q, l)))))
