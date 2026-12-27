@@ -9,6 +9,7 @@ import ../Core/laws.bend as L
 import ../Core/solver_laws.bend as Sl
 import ./protocol.bend as P
 import ./reply.bend as R
+import ./compact.bend as Cp
 
 # The solver as a machine that takes commands
 # ===========================================
@@ -74,7 +75,7 @@ def Step.more(-s: Sl.Solver(), x: State<s>, bs: P.Bytes(), -Q: State<s> -> Maybe
 def Step.open(s: Sl.Solver(), x: State<s>, fuel: U32, ks: P.Names(), -Q: State<s> -> Maybe<&2, P.Reply> -> Type) -> Type:
   match x:
     case State.bytes{bs}:
-      Open.Then(s, Bk.Book.read(bs), ks, fuel, Q)
+      Open.Then(s, Cp.Unpack.read(bs), ks, fuel, Q)
     case x:
       So<Q(x, None{})>
 

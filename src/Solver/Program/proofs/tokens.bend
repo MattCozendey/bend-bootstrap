@@ -1,9 +1,6 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../protocol.bend as P
-import ./turns.bend as L
-import ./bytewise.bend as R
 
 # Tokens and the stack
 # ====================
@@ -239,25 +236,3 @@ def token_below(n: Nat, st: Items(), -b: Word(8n), -more: Items()) -> Below(Bk.B
 def token_on(+n: Nat, +us: Items(), -b: Word(8n), -vs: Items(), -more: Items(), e: {Bk.Book.read.token(n, us, b) == Some{vs} : Maybe<List<&2, Bk.Item>>}) ->
   {Bk.Book.read.token(n, K.app(Bk.Item, us, more), b) == Some{K.app(Bk.Item, vs, more)} : Maybe<List<&2, Bk.Item>>}:
   (%e : Below(_, Bk.Book.read.token(n, K.app(Bk.Item, us, more), b), more); token_below(n, us, b, more))
-
-# From ./bytewise.bend to any reader
-# ----------------------------------
-#
-# Means(r, x): the reader r is as far as the reader x of ./bytewise.bend. When this holds at the start, stays with each piece,
-# and gives the same book at the end, r has Law.Reader.
-
-def Bytewise(ps: List<&2, P.Bytes()>) -> R.Reader:
-  L.Fed(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ps)
-
-def fed(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~Means: A -> R.Reader -> Type, ~begins: Means(start, R.Reader.start()), ~takes: @r: A -> @x: R.Reader -> @+p: P.Bytes() -> Means(r, x) -> Means(take(r, p), R.Reader.take(x, p)), ps: List<&2, P.Bytes()>) ->
-  Means(L.Fed(~A, ~start, ~take, ps), Bytewise(ps)):
-  match ps:
-    case Nil{}:
-      begins
-    case Con{+p, +before}:
-      takes(L.Fed(~A, ~start, ~take, before), Bytewise(before), p, fed(~A, ~start, ~take, ~Means, ~begins, ~takes, before))
-
-def law_from(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Maybe<List<&2, Bk.Def>>, ~Means: A -> R.Reader -> Type, ~begins: Means(start, R.Reader.start()), ~takes: @r: A -> @x: R.Reader -> @+p: P.Bytes() -> Means(r, x) -> Means(take(r, p), R.Reader.take(x, p)),
-  ~ends: @r: A -> @x: R.Reader -> Means(r, x) -> {done(r) == R.Reader.done(x) : Maybe<List<&2, Bk.Def>>}) -> L.Law.Reader(~A, ~start, ~take, ~done):
-  +ps => Equal.trans(Maybe<List<&2, Bk.Def>>, done(L.Fed(~A, ~start, ~take, ps)), R.Reader.done(Bytewise(ps)), Bk.Book.read(L.Joined(ps)),
-    ends(L.Fed(~A, ~start, ~take, ps), Bytewise(ps), fed(~A, ~start, ~take, ~Means, ~begins, ~takes, ps)), R.law_reader()(ps))
