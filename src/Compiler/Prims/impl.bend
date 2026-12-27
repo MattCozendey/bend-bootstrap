@@ -1938,24 +1938,30 @@ def Names.has(ns: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> Bool:
     case Con{n, rest}:
       Bool.or(Sd.Name.is_eq(n, k), Names.has(rest, k))
 
-# no name comes twice in ns
-def Names.apart(ns: List<&2, List<&2, Word(8n)>>) -> Bool:
-  match ns:
-    case Nil{}:
-      True{}
-    case Con{+n, +rest}:
-      Bool.all(Bool.not(Names.has(rest, n)), u => Names.apart(rest))
-
 # the labels that the terms of numbers and quantities are made of
 def Ren.kept() -> List<&2, List<&2, Word(8n)>>:
   [Name.of([81, 48]), Name.of([81, 49]), Name.of([81, 50]), Pg.Program.name.unit(), Pg.Program.name.true(), Pg.Program.name.false(),
     Pg.Program.name.wnil(), Pg.Program.name.wcon(), Name.zero(), Name.succ(), Name.u32(), Name.tuple(), Name.lt(), Name.eq(), Name.gt(), Name.adc()]
 
-# r is a swap: no name of it comes twice, and it keeps the labels of Ren.kept
+# z is none of the names as and bs
+def Ren.fresh(+z: List<&2, Word(8n)>, as: List<&2, List<&2, Word(8n)>>, bs: List<&2, List<&2, Word(8n)>>) -> Bool:
+  Bool.not(Bool.or(Names.has(as, z), Names.has(bs, z)))
+
+# a and b are as long, and no name of them comes twice or is one of Ren.kept
+def Ren.ok.go(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match a b:
+    case Nil{} Nil{}:
+      True{}
+    case Con{+x, +as} Con{+y, +bs}:
+      Bool.all(Bool.and(Bool.not(Sd.Name.is_eq(x, y)), Bool.and(Ren.fresh(x, as, bs), Bool.and(Ren.fresh(y, as, bs), Bool.and(Bool.not(Names.has(Ren.kept(), x)), Bool.not(Names.has(Ren.kept(), y)))))), u => Ren.ok.go(as, bs))
+    case _ _:
+      False{}
+
+# r is a swap, which keeps the labels of Ren.kept
 def Ren.ok(r: Ren) -> Bool:
   match r:
     case Ren{a, b}:
-      Names.apart(List.append(&2, List<&2, Word(8n)>, a, List.append(&2, List<&2, Word(8n)>, b, Ren.kept())))
+      Ren.ok.go(a, b)
 
 # the names that the rows know, of src/Wasm/shared/shared/num/float.bend
 def Px.names() -> List<&2, List<&2, Word(8n)>>:
