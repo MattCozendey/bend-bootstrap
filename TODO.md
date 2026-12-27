@@ -129,7 +129,7 @@ Loops over plain numbers have little left: `mandelbrot` takes 553 ms and the unt
 6. **Tactics only propose,** and one checker decides, as in "The solver: read this before you touch it". A check is the search with no hole.
 7. **Each stored result records what it used:** the defs whose body it unfolded, and the defs whose type it read. An edit then checks again only what used the changed part.
 
-**The trial of the core** (2026-12-24, `tools/solver-dev/scratchpad/core/`, TypeScript, no proofs). It finds all 36,069 defs of our own book. On 1,214 damaged defs of three books it gave the kernel's answer each time, 1,068 of them a refusal.
+**The trial of the core** (2026-12-24, TypeScript, no proofs; its scripts are in git at `02e46b71`, in `tools/solver-dev/scratchpad/core/`). It finds all 36,069 defs of our own book. On 1,214 damaged defs of three books it gave the kernel's answer each time, 1,068 of them a refusal.
 
 | | Kernel | The trial |
 | --- | --- | --- |
@@ -184,7 +184,7 @@ The theory, in two parts:
 - **Reduce in chunks until nothing changes.** Work on chunks of defs, not on the whole book. When a chunk shrinks enough, new chunks are likely to be born from what is left. So the whole program gets smaller step by step, lazily.
 - **Search is a bounded enumeration, symbolic where that is possible, of nested chunks of a guessed size.** The searchers estimate as well as they can, so "optimal" is always an approximation.
 
-What was seen (`rounds.ts` and `chunk.ts`; 30,000 steps for each question, two groups of 300 neighbouring proofs, all open at once):
+What was seen (`rounds.ts` and `chunk.ts` of the trial; 30,000 steps for each question, two groups of 300 neighbouring proofs, all open at once):
 
 | How the 300 are asked | Group 1 | Group 2 |
 | --- | --- | --- |
@@ -198,7 +198,7 @@ What was seen (`rounds.ts` and `chunk.ts`; 30,000 steps for each question, two g
 - **Different defs get stuck on the same goals.** The 217 defs of group 1 that were not proven left 196 different goals. 108 of those are left in two defs or more, and they touch 174 of the 217. In group 2 it is 97 of 161, and 179 of 215. This looks like the birth of new chunks. Beware: many of these goals come from one popular law that all neighbours try, some are false (`False{} == True{}` is the most common).
 - **More fuel for one goal stops to help early** (the table above). Here a chunk is still one def, with a fixed share of fuel for each pass. No chunk had several defs, a guessed size, or a split.
 
-**The first question that would decide it was tested, and the answer is no, in the simplest form** (`birth.ts`, 2026-12-25). After the 300 were asked as a chunk, each goal that two defs or more were stuck on became a law of its own, before the defs that wait for it. A proof of it then woke those defs. The other way was to give the same extra steps to the stuck defs themselves:
+**The first question that would decide it was tested, and the answer is no, in the simplest form** (`birth.ts` of the trial, 2026-12-25). After the 300 were asked as a chunk, each goal that two defs or more were stuck on became a law of its own, before the defs that wait for it. A proof of it then woke those defs. The other way was to give the same extra steps to the stuck defs themselves:
 
 | Group | As a chunk | Then shared goals as laws | Or more fuel for each | Extra steps of the two |
 | --- | --- | --- | --- | --- |
@@ -506,7 +506,6 @@ No order here, except where a line says so. An item enters the queue when the ow
 - [ ] **A checker that reasons about floats.** No new rules and no axioms. The first step is done: with our own parser the operations of `F32` are defs in Bend on its 32 bits, so the solver can prove facts of them, and the machine's instructions take their place with a proof that both give the same bits. Next, the solver gets ranges and rounding errors, each answer still by the kernel's rules. After the proof of the solver.
 - [ ] **The Lean verdict as an option**, shown beside the solver's answer with the reason when they differ.
 - [ ] **Each solver checks the next one.** The check must also see that the next solver proves the same frozen law. It needs a step in `README.md`, which only the owner writes.
-- [ ] **Delete `tools/solver-dev/`** when its content has a proper place.
 
 ### Solver: notes on the synth and the search
 
@@ -522,6 +521,7 @@ What a survey of Bend's own repository found for the checker (the numbers are th
 
 ### Server
 
+- [ ] **Share a found answer between books.** The solver's 1 for a def `k` in a small book holds in each book that has `k` once and the same small book (`Law.Made`, `Law.Own`). The key is the hash of the small book and the name `k`. The small book as bytes has, for each def in order, its name, its type, and its body or the mark that the check did not read the body. The marks `opaque` count too, since no proof may rest on an opaque body: `k` is opaque, or no def whose body the small book has is opaque (`Fair` in `src/Solver/Core/proofs/small_book.bend`). Keep only a 1: a refusal in a small book says nothing of the whole one.
 - [ ] **Many tried changes in one call**, each in its own book.
 - [ ] **Run a def inside the server**, for small tests.
 - [ ] **Tell what an edit touches.**
@@ -590,6 +590,8 @@ The aim: 10 to 100 times faster. Today a first compile takes about 0.5 to 0.6 s 
 - [ ] **One book on several cores.** Most of a first compile is work on one def at a time; two measurements put that share at 81% and at about half. Estimate: 2 to 3.4 times.
 - [ ] **Names as numbers.** Not a large gain in the backend alone: all work on names is 10.9% of a compile, 27% of an edit and 28% of what the solver keeps (counts of instructions, 2026-12-25). The best prototype, short names made from the hash, saves 10.5% of a compile and up to 24% of an edit, but its module differs, and its proof must say that no meaning depends on a name. The number must come from the name itself and not from the order in which names arrive, because of `incremental_equals_fresh`. Do it once for all parts, with the store (1.1).
 - [ ] **An edit compares all functions of the runtime again** (`Homes.patches`, `Parts.same` in `src/Compiler/Link/impl.bend`), and they never change: 6.6% of a small edit.
+- [ ] **A program from nothing takes the general way of an edit** in the linker (`Changes.sets`, `Members.numbers`): about 40 ms of a first compile of the backend's own book (2026-12-22).
+- [ ] **The batch compiler gives the module as one list of bytes:** about 300 ms for 2.2 million cells, two thirds of it in the collector (2026-12-22). The server gives it in pieces and does not pay this.
 - [ ] **Update in place** the backend's own tables.
 - [ ] **The backend's own tables as flat memory,** and **a reader that makes no cell for each byte of input** (a twin that is proven equal to the pinned reader). SIMD has nothing to work on until text is flat.
 - [ ] **Specialize the backend's own loops** for their known arguments (see "Loops with known arguments").
@@ -931,6 +933,33 @@ What the next proofs must respect:
 - **Conversion is sound only for well scoped values.**
 - **For a let:** let a scope with a let mean a context plus a substitution of the let's
   value; then `Typed.lett` needs only `typed_shift` and `typed_let`.
+
+What makes a checker slow, and what helps:
+
+- **Bend compares two terms as they are written, and when they differ it unfolds both to the end.** There it counts a large `Nat` one by one, and walks the linker's tree of 2^21 pages. So write both sides alike, down to the name of a type: `List<&2, Word(8n)>` and a def that gives it count as different.
+- **Keep large things variable:** a number, the layout of the memory, the runtime, a depth, a linked program. State the fact for any value, and put the real one in at the end, written exactly as the law has it.
+- **Open one def at a time,** in a lemma of its own for variables, and rewrite with it.
+- **The Lean kernel keeps values only for closed terms.** An evaluation with no variables needs a def with no parameters; inside a def with parameters its work can double at each step.
+- **The Lean kernel sees each instance of a template as a def of its own.** Two defs with the same body, given to one template, give two functions that are never equal there, though Bend finds them equal.
+- **`bend -o` must find an example of each `~` argument by itself.** "no model for f~x" means that it found none. State such a premise as one Bool, and begin a def that is given as a `~` argument with a match, not with a rewrite.
+- **`chk.sh` can say ok too early:** it trusts a law whose fill is not imported, and it does not check the statements of laws. `bun run bendcheck FILE` checks the statements, and `remaining.sh` tells which open laws a law reaches.
+
+### Changing the backend: what must change with it
+
+- **A primitive:** `Prim`, `Prim.id`, `Prim.row` and a list of names in `Prims/impl.bend`; the lists in `Prims/proofs/ids.bend` and `depth.bend`; a law, a lemma and a line in `Prims/proofs/laws.bend`; and, when it is arithmetic, a row in `Drive/proofs/made_size.bend`. Each loop that its body reaches needs a shape of its own: in a template Bend unfolds the function and leaves only the loop.
+- **`Drive.run`:** make the same change in `Drive.fast`. The proof `fast.same` shows a difference.
+- **The hash of `World.has`:** do not make it finer. The optimizer makes a block only for a hash that it saw before, so the hash decides the blocks: with a hash of the whole code, the backend's own book got 20% larger.
+- **`Code.join` in Select:** it must keep each home that the block itself names, or `Bp.module.prog` is false.
+- **An instruction of the plain code that costs more bytes:** the budgets of `Flat/proofs/weight_place.bend` need a new solution of their linear program.
+- **The size of the runtime, or `Linked.fits`:** `plain_rt.bend` and `status.bend` in `Build/proofs` evaluate the size, and `status_fits.bend` has a copy of the tests of `Linked.fits` (`Tests`).
+- **The collector:** the proof lets `Reg.to`, `Exp.stale` and the choice in `Exp.settled` have any value, so they can be tuned. `Reg.full` cannot: it is the bound of the law on memory. `Rt.gather` must run once in each turn, with the room that the turn asks for; two calls need more memory than the law allows.
+
+### The backend: known limits
+
+- **Very long blocks at fuel 0:** each value that a block binds is a WASM local, and V8 takes at most 50,000 in a function. A chain of about 12,000 projections or lambdas in one term reaches this. The module is right, but V8 refuses it. The plain code is used only for a program that is too large with the optimizer, and no such program was seen.
+- **A def with n live variables:** its plain code has about n^2 parts, and about 1,600 of them need more than 4 GB. A template of the optimizer has at most 512 names (`Abs.limit`).
+- **A read of an old version of a flat array** takes one step for each later write, until the next sweep. When the memory of arrays is full, new arrays are trees.
+- **Not seen in a test, but proven:** the runtime's frames 34 and 35 (the projections of a stored pair with the quantity 2).
 
 ### The backend: facts and memory
 
