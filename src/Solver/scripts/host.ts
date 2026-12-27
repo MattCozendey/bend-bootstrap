@@ -3,7 +3,7 @@
 //
 //   [THREADS=n] [FRESH=1] bun src/Solver/scripts/host.ts <solver.wasm> <BOOK.bendtt> <book bytes> <log>
 //
-// It writes the bytes of the book itself (bytes.ts), and sends them while it still does.
+// It writes the compact bytes of the book itself (bytes.ts, compact.ts), and sends them while it still does.
 //
 // Each thread asks for a share of the defs, in one batch of a session that holds the whole book. A session checks all that its
 // share rests on, so the shares are closed under it (shares.ts), and there are as few of them as the most costly def allows.
@@ -16,7 +16,7 @@
 // answered, and at the end all are joined to <log>:
 //
 //   I                        a session begins
-//   B place size             the piece of the book that was sent, in the file of its bytes
+//   B place size             the piece of the book that was sent, in the file of its compact bytes
 //   O fuel                   the book is whole, and has no holes
 //   Q name name ...          a batch, with one question for each of these defs
 //   P fuel a w c k reply     a page, with its five numbers, and its reply in hex
@@ -129,6 +129,9 @@ const getReason = (row: Row<{ readonly name: Name }> | undefined, name: Name, re
   return refusal === undefined ? `no answer, but a hint: ${text}` : text;
 };
 
+// the file of the bytes that write gives, beside the file of the compact bytes that the sessions get
+const getPlain = (bytes: string): string => `${bytes}.plain`;
+
 // the bytes of the whole file. A piece has whole tokens
 function* getPieces(path: string): Generator<Uint8Array> {
   const file = openSync(path, "r");
@@ -151,13 +154,15 @@ const getGiven = (port: MessagePort, flag: Int32Array): Given => {
 const answerShare = ({ wasm, log, copy, port, flag, ...source }: Task, tell: (answer: Answer) => void): void => {
   const module = new WebAssembly.Module(readFileSync(wasm));
   let given: Given | undefined;
-  const reaches = getReaches(() => readRefs(getPieces(source.bytes)));
+  const reaches = getReaches(() => readRefs(getPieces(getPlain(source.bytes))));
   const answer = (part: readonly Name[] | undefined): Answer => {
     let batch = part ?? (copy === undefined ? [] : (given = getGiven(port, flag)).share);
     if (batch.length === 0 && copy !== undefined) return { asked: 0, lost: [] };
     const session = getSession(module, copy && new Uint8Array(copy.snapshot));
     const turn = getLogged(session, () => batch, (line) => appendFileSync(log, line));
+    const reading = performance.now();
     if (copy === undefined) sendWhole(turn, source);
+    if (copy === undefined) console.error(`a session read the book in ${((performance.now() - reading) / 1000).toFixed(1)} s`);
     else appendFileSync(log, copy.lines);
     if (given === undefined) batch = (given = getGiven(port, flag)).share;
     const instance: Instance<{ readonly name: Name }> = { defs: given.names.map((name) => ({ name })), holes: [] };
@@ -190,7 +195,7 @@ if (!isMainThread) {
   else if ("count" in workerData) {
     const { bytes, written, count } = workerData as Planning;
     getWritten(written, Number.POSITIVE_INFINITY);
-    parentPort?.postMessage(getShares(readRefs(getPieces(bytes)), count));
+    parentPort?.postMessage(getShares(readRefs(getPieces(getPlain(bytes))), count));
   } else answerShare(workerData as Task, (answer) => parentPort?.postMessage(answer));
 } else {
   const [wasm, book, bytes, target] = getArgs("<solver.wasm>", "<BOOK.bendtt>", "<book bytes>", "<log>");
@@ -199,7 +204,7 @@ if (!isMainThread) {
   const say = (text: string): void => console.error(`[${((performance.now() - since) / 1000).toFixed(0)} s] ${text}`);
   const written = new SharedArrayBuffer(8);
   const list = `${bytes}.names`;
-  new Worker(import.meta.path, { workerData: { book, bytes, names: list, written } satisfies Writing });
+  new Worker(import.meta.path, { workerData: { book, bytes, plain: getPlain(bytes), names: list, written } satisfies Writing });
   const wanted = Math.max(1, Math.trunc(Number(process.env.THREADS)) || availableParallelism());
   const planned = new Promise<Shares>((done) => new Worker(import.meta.path, { workerData: { bytes, written, count: wanted } satisfies Planning }).once("message", done));
   const copy = isFresh ? undefined : getCopy(new WebAssembly.Module(readFileSync(wasm)), { bytes, written });
@@ -234,7 +239,11 @@ if (!isMainThread) {
     return { log, worker, ended, give };
   });
   const plan = await planned;
-  const { shares, costs } = plan.shares.length <= count ? plan : getShares(readRefs(getPieces(bytes)), count);
+  const all = plan.shares.length <= count ? plan : getShares(readRefs(getPieces(getPlain(bytes))), count);
+  // ONLY=name: only the share of that def, to time its session
+  const only = process.env.ONLY;
+  const kept0 = all.shares.flatMap((share, i) => (only === undefined || share.includes(only) ? [i] : []));
+  const [shares, costs] = [kept0.map((i) => all.shares[i] ?? []), kept0.map((i) => all.costs[i] ?? 0)];
   const names = readFileSync(list, "utf8").split("\n").slice(0, -1);
   say(`${names.length} defs to check in ${shares.length} threads, with shares of ${shares.map((share) => share.length).join(", ")} defs that rest on ${costs.map((cost) => `${(cost / MIB).toFixed(0)}`).join(", ")} MiB`);
   // a thread with no share stops: with FRESH=1 it would read the book for nothing
