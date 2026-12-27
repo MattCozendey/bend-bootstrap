@@ -3,14 +3,14 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
-import ../../../Theory/proofs/part_book.bend as Pb
+import ../../../Theory/proofs/part.bend as Pa
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Names/proof.bend as Np
 import ../../spec.bend as D
 import ../../Core/laws.bend as L
 import ../../Core/solver_laws.bend as Sl
 import ../../Core/solver_spec.bend as Sp
-import ../../Core/proofs/hint_part.bend as Hp
+import ../../Core/proofs/part_proof.bend as Pp
 import ../spec.bend as W
 
 # Law.Whole: when each def of a book is found, the book is good as a whole, and no name is there twice
@@ -131,24 +131,43 @@ def one_at(rest: Defs(), i: Nat, -ds: Defs(), +d: Bk.Def, h: Get(rest, i, d), os
     case Con{Bk.Def{+n, +T, +v, +o}, +r} 1n+p Sp.And{_, more}:
       one_at(r, p, ds, d, h, more)
 
-def names_same(ds: Defs()) -> {Sl.Defs.names(ds) == Pb.Book.names(ds) : Names()}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      %names_same(rest) : {Con{k, Sl.Defs.names(rest)} == Con{k, _} : Names()}
-      {==}
+def Num.of(m: Maybe<&2, Nat>) -> Nat:
+  match m:
+    case Some{n}:
+      n
+    case None{}:
+      0n
 
-def good_all(+ds: Defs(), x: Hp.Joined<ds, Sl.Defs.names(ds)>) -> D.Defs.Good(ds, 0n, ds):
-  match x:
-    case Hp.Joined{+js, +hj, good}:
-      %Equal.sym(Defs(), ds, D.Defs.keep(ds, js), Pb.keep_all(ds, js, (%names_same(ds) : {Th.Names.within(_, js) == True{} : Bool}; hj))) : D.Defs.Good(_, 0n, _)
-      good
+def some_nat(+a: Nat, +b: Nat, e: {Some{a} == Some{b} : Maybe<&2, Nat>}) -> {a == b : Nat}:
+  Equal.cong(Maybe<&2, Nat>, Nat, m => Num.of(m), Some{a}, Some{b}, e)
+
+def Def.or(m: Maybe<&2, Bk.Def>) -> Bk.Def:
+  match m:
+    case Some{d}:
+      d
+    case None{}:
+      Bk.Def{Nil{}, Bk.Term.Efq{}, Bk.Term.Efq{}, False{}}
+
+# the proof of the def at the index i, which is the only one of its name, is of that def
+def good_at(+ds: Defs(), +i: Nat, +d: Bk.Def, +h: Get(ds, i, d), +c: {Sl.Defs.count(ds, L.Def.name(d)) == 1n : Nat}, p: D.Proven<ds, L.Def.name(d)>) -> D.Def.Good(ds, i, d):
+  match p:
+    case D.Proven{+j, +e, +ga, first, good}:
+      +ej : {j == i : Nat} = some_nat(j, i, Equal.trans(Maybe<&2, Nat>, Some{j}, Lv.Book.index(ds, L.Def.name(d)), Some{i}, Equal.sym(Maybe<&2, Nat>, Lv.Book.index(ds, L.Def.name(d)), Some{j}, first), at(ds, i, d, h, c)))
+      +ed : {Some{e} == Some{d} : Maybe<&2, Bk.Def>} = Equal.trans(Maybe<&2, Bk.Def>, Some{e}, List.get(&2, Bk.Def, ds, i), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), Some{e}, (%ej : {List.get(&2, Bk.Def, ds, _) == Some{e} : Maybe<&2, Bk.Def>}; ga)), h)
+      (%Equal.cong(Maybe<&2, Bk.Def>, Bk.Def, m => Def.or(m), Some{e}, Some{d}, ed) : D.Def.Good(ds, i, _); %ej : D.Def.Good(ds, _, e); good)
+
+# each def from the index i on is good, by the proof of its name
+def goods(+ds: Defs(), rest: Defs(), +i: Nat, +e: {Pa.drop(ds, i) == rest : Defs()}, p: Sl.Goals.Proven(ds, Sl.Defs.names(rest)), os: Ones(ds, Sl.Defs.names(rest))) -> D.Defs.Good(ds, i, rest):
+  match rest p os:
+    case Nil{} _ _:
+      Unit{}
+    case Con{Bk.Def{+n, +T, +v, +o}, +r} Tuple{a, more} Sp.And{c, cs}:
+      Tuple{good_at(ds, i, Bk.Def{n, T, v, o}, Pp.drop_get(ds, i, Bk.Def{n, T, v, o}, r, e), c, a), goods(ds, r, 1n+i, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e), more, cs)}
 
 def both(+ds: Defs(), x: Sigma<Sl.Goals.Proven(ds, Sl.Defs.names(ds)), _ => Ones(ds, Sl.Defs.names(ds))>) -> Sigma<D.Defs.Good(ds, 0n, ds), _ => L.Defs.Distinct(ds)>:
   match x:
-    case Tuple{p, os}:
-      Tuple{good_all(ds, Hp.join_all(ds, Sl.Defs.names(ds), p)), +i => +d => +h => at(ds, i, d, h, one_at(ds, i, ds, d, h, os))}
+    case Tuple{p, +os}:
+      Tuple{goods(ds, ds, 0n, Pa.drop_zero(ds), p, os), +i => +d => +h => at(ds, i, d, h, one_at(ds, i, ds, d, h, os))}
 
 def whole() -> W.Law.Whole():
   +ds => f => both(ds, split(Sl.Defs.names(ds), ds, f))

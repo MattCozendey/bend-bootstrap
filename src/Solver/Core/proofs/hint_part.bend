@@ -3,6 +3,8 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
+import ../../../Theory/live.bend as Lv
+import ../../../Compiler/Names/proof.bend as Np
 import ../../../Theory/proofs/part.bend as Pa
 import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Theory/proofs/weak_good.bend as Wg
@@ -24,7 +26,8 @@ import ./keep_parts.bend as Kp
 # ==============================================
 #
 # The core accepted all defs of a part but the heads. When each head is proven in a book, so is each name of the part:
-# the proof is the part and the defs of all proofs of the heads together (proven).
+# a head by its own proof, and each other def by what the core said of it (proven). A def that the core accepted in a
+# good part is proven alone (piece_proven).
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -139,80 +142,79 @@ def up(+ds: Defs(), rest: Defs(), +c: Names(), +hs: Names(), +i: Nat, +e: {Pa.dr
 # With the proofs of the heads
 # ----------------------------
 
-def good_one(j: Bool, c: Bool, h: Bool, +ds: Defs(), +i: Nat, +d: Bk.Def, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, some: {Bool.or(j, c) == True{} : Bool}, hj: {h == True{} : Bool} -> {j == True{} : Bool},
-  x: Wg.Good.if(j, ds, i, d), f: FactIn(c, h, ds, i)) -> D.Def.Good(ds, i, d):
-  match j c h:
-    case True{} _ _:
-      x
-    case False{} False{} _:
-      K.ff(D.Def.Good(ds, i, d), some)
-    case False{} True{} True{}:
-      K.ff(D.Def.Good(ds, i, d), hj({==}))
-    case False{} True{} False{}:
-      Pn.known_good(ds, i, d, at, La.good_of(ds, i, f))
+# the def at the index i of the book has the name k, and the core said 1 of it there
+def of_at(+ds: Defs(), +i: Nat, +k: Name(), -n: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, at0: {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{n, T, v, o}} : Maybe<&2, Bk.Def>}, en: {n == k : Name()}, g: L.Good<ds, i>) -> D.Proven<ds, k>:
+  match g:
+    case L.Good{Bk.Def{dn, dT, dv, dfl}, +at, good, first}:
+      +e : {Some{Bk.Def{dn, dT, dv, dfl}} == Some{Bk.Def{n, T, v, o}} : Maybe<&2, Bk.Def>} = Equal.trans(Maybe<&2, Bk.Def>, Some{Bk.Def{dn, dT, dv, dfl}}, List.get(&2, Bk.Def, ds, i), Some{Bk.Def{n, T, v, o}}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), Some{Bk.Def{dn, dT, dv, dfl}}, at), at0)
+      +ed : {dn == n : Name()} = Equal.cong(Maybe<&2, Bk.Def>, Name(), m => He.Name.at(m), Some{Bk.Def{dn, dT, dv, dfl}}, Some{Bk.Def{n, T, v, o}}, e)
+      D.Proven{i, Bk.Def{dn, dT, dv, dfl}, at, (%Equal.trans(Name(), dn, n, k, ed, en) : {Lv.Book.index(ds, _) == Some{i} : Maybe<&2, Nat>}; first), good}
 
-def goods(+ds: Defs(), rest: Defs(), +js: Names(), +c: Names(), +hs: Names(), +i: Nat, +e: {Pa.drop(ds, i) == rest : Defs()}, +hj: In(hs, js), +hb: {Pb.Book.in(rest, Wg.Both(js, c)) == True{} : Bool}, xs: Wg.GoodIn(ds, i, rest, js), fs: FactsIn(ds, c, hs, i, rest)) ->
-  D.Defs.Good(ds, i, rest):
-  match rest xs fs:
-    case Nil{} _ _:
-      Unit{}
-    case Con{Bk.Def{+k, +T, +v, +o}, +r} Tuple{x, xs} Sp.And{f, fs}:
-      +all = Wg.Both(js, c)
-      Tuple{good_one(Th.Names.has(js, k), Th.Names.has(c, k), Th.Names.has(hs, k), ds, i, Bk.Def{k, T, v, o}, Pp.drop_get(ds, i, Bk.Def{k, T, v, o}, r, e),
-          (%Equal.sym(Bool, Bool.or(Th.Names.has(js, k), Th.Names.has(c, k)), Th.Names.has(all, k), Wg.has_both(js, c, k)) : {_ == True{} : Bool}; K.and.l(Th.Names.has(all, k), Pb.Book.in(r, all), hb)),
-          h => Wg.has_in(hs, js, k, hj, h), x, f),
-        goods(ds, r, js, c, hs, 1n+i, Pa.drop_next(ds, i, Bk.Def{k, T, v, o}, r, e), hj, K.and.r(Th.Names.has(all, k), Pb.Book.in(r, all), hb), xs, fs)}
+def pick_if(b: Bool, +ds: Defs(), +c: Names(), +hs: Names(), +i: Nat, +k: Name(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: Defs(),
+  +e: {Pa.drop(ds, i) == Con{Bk.Def{n, T, v, o}, r} : Defs()}, +eb: {Sd.Name.is_eq(n, k) == b : Bool}, +hc: Has(c, k), +hh: {Th.Names.has(hs, k) == False{} : Bool},
+  m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(r, k))) == True{} : Bool}, x: FactIn(Th.Names.has(c, n), Th.Names.has(hs, n), ds, i),
+  go: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(r, k)) == True{} : Bool} -> D.Proven<ds, k>) -> D.Proven<ds, k>:
+  match b:
+    case True{}:
+      +en : {n == k : Name()} = Np.name.eq(n, k, eb)
+      +g : FactIn(True{}, False{}, ds, i) = (%hc : FactIn(_, False{}, ds, i); %hh : FactIn(Th.Names.has(c, k), _, ds, i); %en : FactIn(Th.Names.has(c, _), Th.Names.has(hs, _), ds, i); x)
+      of_at(ds, i, k, n, T, v, o, Pp.drop_get(ds, i, Bk.Def{n, T, v, o}, r, e), en, La.good_of(ds, i, g))
+    case False{}:
+      go(m)
 
-# the defs of all proofs of the heads
-type Joined<-ds: Defs(), -hs: Names()> is Type:
-  Joined{js: Names(), hj: In(hs, js), good: D.Defs.Good(D.Defs.keep(ds, js), 0n, D.Defs.keep(ds, js))}
+# the first def of the name k from the index i on is good, when the part c has the name and no head has it
+def pick(+ds: Defs(), rest: Defs(), +c: Names(), +hs: Names(), +i: Nat, +k: Name(), +e: {Pa.drop(ds, i) == rest : Defs()}, +hc: Has(c, k), +hh: {Th.Names.has(hs, k) == False{} : Bool},
+  m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(rest, k)) == True{} : Bool}, xs: FactsIn(ds, c, hs, i, rest)) -> D.Proven<ds, k>:
+  match rest xs:
+    case Nil{} _:
+      K.ff(D.Proven<ds, k>, m)
+    case Con{Bk.Def{+n, +T, +v, +o}, +r} Sp.And{x, more}:
+      pick_if(Sd.Name.is_eq(n, k), ds, c, hs, i, k, n, T, v, o, r, e, {==}, hc, hh, m, x,
+        a => pick(ds, r, c, hs, 1n+i, k, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e), hc, hh, a, more))
 
-def in_two(xs: Names(), +a: Names(), +b: Names(), +h: In(xs, a), +g: In(a, b)) -> In(xs, b):
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{+k, +rest}:
-      K.and.i(Th.Names.has(b, k), Th.Names.within(rest, b), Wg.has_in(a, b, k, g, K.and.l(Th.Names.has(a, k), Th.Names.within(rest, a), h)), in_two(rest, a, b, K.and.r(Th.Names.has(a, k), Th.Names.within(rest, a), h), g))
+def goal_if(b: Bool, -ds: Defs(), +j: Name(), +k: Name(), -rest: Names(), +eb: {Sd.Name.is_eq(j, k) == b : Bool}, h: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool},
+  p: Sigma<D.Proven<ds, j>, _ => Sl.Goals.Proven(ds, rest)>, go: {Th.Names.has(rest, k) == True{} : Bool} -> Sl.Goals.Proven(ds, rest) -> D.Proven<ds, k>) -> D.Proven<ds, k>:
+  match b p:
+    case True{} Tuple{a, _}:
+      (%Np.name.eq(j, k, eb) : D.Proven<ds, _>; a)
+    case False{} Tuple{_, more}:
+      go(h, more)
 
-def join_one(+ds: Defs(), +k: Name(), +hs: Names(), p: D.Proven<ds, k>, x: Joined<ds, hs>) -> Joined<ds, Con{k, hs}>:
-  match p x:
-    case D.Proven{+ks, d, has, g} Joined{+js, +hj, g2}:
-      +all = Wg.Both(ks, js)
-      Joined{all, K.and.i(Th.Names.has(all, k), Th.Names.within(hs, all), Wg.has_in(ks, all, k, Wg.left_in(ks, js), Pb.get_has(ds, ks, k, d, has)), in_two(hs, js, all, hj, Wg.right_in(ks, js))), Wg.join(ds, ks, js, g, g2)}
-
-def keep_none(ds: Defs()) -> {Nil{} == D.Defs.keep(ds, Nil{}) : Defs()}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+k, +T, +v, +o}, +r}:
-      keep_none(r)
-
-def join_all(+ds: Defs(), hs: Names(), p: Sl.Goals.Proven(ds, hs)) -> Joined<ds, hs>:
+# the proof of one of the goals
+def goal(-ds: Defs(), hs: Names(), +k: Name(), h: Has(hs, k), p: Sl.Goals.Proven(ds, hs)) -> D.Proven<ds, k>:
   match hs p:
     case Nil{} _:
-      Joined{Nil{}, {==}, (%keep_none(ds) : D.Defs.Good(_, 0n, _); Unit{})}
-    case Con{+k, +rest} Tuple{a, more}:
-      join_one(ds, k, rest, a, join_all(ds, rest, more))
+      K.ff(D.Proven<ds, k>, h)
+    case Con{+j, rest} p:
+      goal_if(Sd.Name.is_eq(j, k), ds, j, k, rest, {==}, h, p, a => b => goal(ds, rest, k, a, b))
 
-def proven_at(+ds: Defs(), +ks: Names(), +k: Name(), m: Maybe<Bk.Def>, e: {Ev.Book.get(D.Defs.keep(ds, ks), k) == m : Maybe<Bk.Def>}, hm: {Maybe.is_some(&1, Bk.Def, m) == True{} : Bool}, good: D.Defs.Good(D.Defs.keep(ds, ks), 0n, D.Defs.keep(ds, ks))) -> D.Proven<ds, k>:
-  match m:
-    case Some{d}:
-      D.Proven{ks, d, e, good}
-    case None{}:
-      K.ff(D.Proven<ds, k>, hm)
+def proven_if(b: Bool, +ds: Defs(), +c: Names(), +S: Defs(), +hs: Names(), +hd: Hd.Heads(S, D.Defs.keep(ds, c)), +fs: Facts(S, hs, 0n, S), +k: Name(), +hk: Has(c, k), +hn: Has(Sl.Defs.names(ds), k),
+  +eb: {Th.Names.has(hs, k) == b : Bool}, p: Sl.Goals.Proven(ds, hs)) -> D.Proven<ds, k>:
+  match b:
+    case True{}:
+      goal(ds, hs, k, eb, p)
+    case False{}:
+      pick(ds, ds, c, hs, 0n, k, Pa.drop_zero(ds), hk, eb,
+        (%Equal.sym(Bool, Maybe.is_some(&1, Bk.Def, Ev.Book.get(ds, k)), Th.Names.has(Sl.Defs.names(ds), k), Kp.get_named(ds, k)) : {_ == True{} : Bool}; hn),
+        up(ds, ds, c, hs, 0n, Pa.drop_zero(ds), (%Equal.sym(Nat, Pb.rank(ds, 0n, c), 0n, Pa.rank_zero(ds, c)) : Facts(D.Defs.keep(ds, c), hs, _, D.Defs.keep(ds, c));
+          moved(S, D.Defs.keep(ds, c), S, D.Defs.keep(ds, c), hd, hs, 0n, hd, fs))))
 
-def with_heads(+ds: Defs(), +c: Names(), +S: Defs(), +hs: Names(), +hd: Hd.Heads(S, D.Defs.keep(ds, c)), +fs: Facts(S, hs, 0n, S), +k: Name(), +hk: Has(c, k), +hn: Has(Sl.Defs.names(ds), k), x: Joined<ds, hs>) -> D.Proven<ds, k>:
-  match x:
-    case Joined{+js, +hj, g}:
-      +all = Wg.Both(js, c)
-      +T = D.Defs.keep(ds, all)
-      +ek : {D.Defs.keep(T, c) == D.Defs.keep(ds, c) : Defs()} = Wg.keep_in(ds, c, all, Wg.right_in(js, c))
-      +hd2 : Hd.Heads(S, D.Defs.keep(T, c)) = (%Equal.sym(Defs(), D.Defs.keep(T, c), D.Defs.keep(ds, c), ek) : Hd.Heads(S, _); hd)
-      +up1 : FactsIn(T, c, hs, 0n, T) = up(T, T, c, hs, 0n, Pa.drop_zero(T), (%Equal.sym(Nat, Pb.rank(T, 0n, c), 0n, Pa.rank_zero(T, c)) : Facts(D.Defs.keep(T, c), hs, _, D.Defs.keep(T, c)); moved(S, D.Defs.keep(T, c), S, D.Defs.keep(T, c), hd2, hs, 0n, hd2, fs)))
-      proven_at(ds, all, k, Ev.Book.get(T, k), {==},
-        (%Pb.get_keep(ds, all, k, Wg.has_in(c, all, k, Wg.right_in(js, c), hk)) : {Maybe.is_some(&1, Bk.Def, _) == True{} : Bool}; %Equal.sym(Bool, Maybe.is_some(&1, Bk.Def, Ev.Book.get(ds, k)), Th.Names.has(Sl.Defs.names(ds), k), Kp.get_named(ds, k)) : {_ == True{} : Bool}; hn),
-        goods(T, T, js, c, hs, 0n, Pa.drop_zero(T), hj, Wg.names_kept(ds, all), Wg.good_part(ds, js, all, Wg.left_in(js, c), g), up1))
-
-# each name of the part is proven, when the heads are
+# each name of the part is proven: a head by its own proof, and each other def by what the core said of it with the heads
 def proven(+ds: Defs(), +c: Names(), +S: Defs(), +hs: Names(), +hd: Hd.Heads(S, D.Defs.keep(ds, c)), +fs: Facts(S, hs, 0n, S), +k: Name(), +hk: Has(c, k), +hn: Has(Sl.Defs.names(ds), k), p: Sl.Goals.Proven(ds, hs)) -> D.Proven<ds, k>:
-  with_heads(ds, c, S, hs, hd, fs, k, hk, hn, join_all(ds, hs, p))
+  proven_if(Th.Names.has(hs, k), ds, c, S, hs, hd, fs, k, hk, hn, {==}, p)
+
+# what the core said of each def of a good part
+def knowns_facts(+ds: Defs(), rest: Defs(), +i: Nat, xs: Sp.Knowns(ds, i, rest)) -> Facts(ds, Nil{}, i, rest):
+  match rest xs:
+    case Nil{} _:
+      Unit{}
+    case Con{Bk.Def{+k, T, v, o}, r} Sp.And{x, more}:
+      Sp.And{of_known(ds, i, x), knowns_facts(ds, r, 1n+i, more)}
+
+# a name of a good part is proven
+def piece_proven(+ds: Defs(), +ks: Names(), +k: Name(), +hk: Has(ks, k), m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(ds, k)) == True{} : Bool}, g: Sp.Piece<ks, D.Defs.keep(ds, ks)>) -> D.Proven<ds, k>:
+  match g:
+    case Sp.Piece{_, all}:
+      pick(ds, ds, ks, Nil{}, 0n, k, Pa.drop_zero(ds), hk, {==}, m,
+        up(ds, ds, ks, Nil{}, 0n, Pa.drop_zero(ds), (%Equal.sym(Nat, Pb.rank(ds, 0n, ks), 0n, Pa.rank_zero(ds, ks)) : Facts(D.Defs.keep(ds, ks), Nil{}, _, D.Defs.keep(ds, ks));
+          knowns_facts(D.Defs.keep(ds, ks), D.Defs.keep(ds, ks), 0n, all))))

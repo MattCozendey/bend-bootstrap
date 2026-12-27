@@ -211,7 +211,7 @@ def named(+ds: Defs(), +k: Name(), h: {Th.Names.has(Sl.Defs.names(ds), k) == Tru
   h
 
 def piece_proven(+ds: Defs(), +ks: Names(), +k: Name(), +hk: {Th.Names.has(ks, k) == True{} : Bool}, h: F.Named(ds, k), g: Sp.Piece<ks, D.Defs.keep(ds, ks)>) -> D.Proven<ds, k>:
-  F.proven_of(ds, ks, k, F.some_def(Ev.Book.get(D.Defs.keep(ds, ks), k), F.keep_named(ds, ks, k, hk, h)), Pn.good(D.Defs.keep(ds, ks), ks, g))
+  Hp.piece_proven(ds, ks, k, hk, h, g)
 
 def seal_if(b: Bool, o: Bool, +ds: Defs(), -es: Defs(), +ks: Names(), +k: Name(), -T: Bk.Term, -v: Bk.Term, -r: Defs(), +g: Sp.Piece<ks, D.Defs.keep(ds, ks)>, eb: {Th.Names.has(ks, k) == b : Bool}, hn: {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool},
   st: W.Seal.Stays(o, ds, es, k), ih: Sl.Goals.Proven(es, Sf.Opaques(r))) -> Sl.Goals.Proven(es, Sf.Opaques(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, r))):
