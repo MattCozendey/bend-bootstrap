@@ -13,6 +13,15 @@ import ../../Theory/swaps.bend as Sw
 import ../../Theory/proofs/run_reduces.bend as RR
 import ../Names/proof.bend as Np
 import ../shared/wasm/kit.bend as K
+import ../../Program/impl.bend as Pg
+import ../Facts/impl.bend as Fx
+import ../Facts/proofs/used_walk.bend as W
+import ../Facts/proofs/used_names.bend as N
+import ../Facts/proofs/laws.bend as La
+import ../../Solver/Core/laws.bend as Lk
+import ../../Solver/Core/rest.bend as Y
+import ../Facts/proofs/groups.bend as G
+import ../Names/impl.bend as Nm
 import ./impl.bend as F
 
 # Reflexive
@@ -425,3 +434,282 @@ def body.sound(+rs: List<&2, Sw.Rule>, t: Bk.Term) -> Sw.Tree<rs, t, F.Body.swap
       leaf.sound(rs, Bk.Term.Rfl{})
     case Bk.Term.Rwt{+e, +P, +f}:
       leaf.sound(rs, Bk.Term.Rwt{e, P, f})
+
+# Books
+# -----
+
+def Def.got(m: Maybe<Bk.Def>) -> Bool:
+  match m:
+    case Some{_}:
+      True{}
+    case None{}:
+      False{}
+
+def Def.get(m: Maybe<Bk.Def>, d: Bk.Def) -> Bk.Def:
+  match m:
+    case Some{x}:
+      x
+    case None{}:
+      d
+
+def Def.sure(m: Maybe<&2, Bk.Def>, d: Bk.Def) -> Bk.Def:
+  match m:
+    case Some{x}:
+      x
+    case None{}:
+      d
+
+def Nat.sure(m: Maybe<&2, Nat>) -> Nat:
+  match m:
+    case Some{x}:
+      x
+    case None{}:
+      0n
+
+def Nat.got(m: Maybe<&2, Nat>) -> Bool:
+  match m:
+    case Some{_}:
+      True{}
+    case None{}:
+      False{}
+
+def Nat.is_zero(n: Nat) -> Bool:
+  match n:
+    case 0n:
+      True{}
+    case 1n+_:
+      False{}
+
+def Nat.pred(n: Nat) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 1n+p:
+      p
+
+# the body of the def that the rules rs swap, in the book that Book.swap gives
+def Def.swapped(+rs: List<&2, Sw.Rule>, m: Maybe<Bk.Def>) -> Maybe<Bk.Def>:
+  match m:
+    case Some{Bk.Def{k, T, v, o}}:
+      Some{Bk.Def{k, T, F.Body.swap(rs, v), o}}
+    case None{}:
+      None{}
+
+def get.if(b: Bool, +rs: List<&2, Sw.Rule>, -k: List<&2, Word(8n)>, -T: Bk.Term, -v: Bk.Term, -o: Bool, -r: Maybe<Bk.Def>, -r2: Maybe<Bk.Def>, e: {r2 == Def.swapped(rs, r) : Maybe<Bk.Def>}) ->
+  {Ev.Book.get.if(b, Bk.Def{k, T, F.Body.swap(rs, v), o}, r2) == Def.swapped(rs, Ev.Book.get.if(b, Bk.Def{k, T, v, o}, r)) : Maybe<Bk.Def>}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      e
+
+# FACT: the def of a name in the swapped defs is the swapped def of the name
+def get.swap(+rs: List<&2, Sw.Rule>, ds: List<&2, Bk.Def>, +j: List<&2, Word(8n)>) -> {Ev.Book.get(F.Defs.swap(rs, ds), j) == Def.swapped(rs, Ev.Book.get(ds, j)) : Maybe<Bk.Def>}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      get.if(Sd.Name.is_eq(k, j), rs, k, T, v, o, Ev.Book.get(rest, j), Ev.Book.get(F.Defs.swap(rs, rest), j), get.swap(rs, rest, j))
+
+# each def of ws is the def of its name in ds
+def Gives.all(ws: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>) -> Data:
+  match ws:
+    case Nil{}:
+      Unit
+    case Con{+d, rest}:
+      Sigma<&2, &2, {Ev.Book.get(ds, Fx.Def.name(d)) == Some{d} : Maybe<Bk.Def>}, _ => Gives.all(rest, ds)>
+
+def app.if(b: Bool, -d: Bk.Def, -r: Maybe<Bk.Def>, -s: Maybe<Bk.Def>, -k: List<&2, Word(8n)>, -j: List<&2, Word(8n)>, eb: {Sd.Name.is_eq(k, j) == b : Bool},
+  hit: @x: {Sd.Name.is_eq(k, j) == True{} : Bool} -> {s == Some{d} : Maybe<Bk.Def>}, ih: {r == s : Maybe<Bk.Def>}) -> {Ev.Book.get.if(b, d, r) == s : Maybe<Bk.Def>}:
+  match b:
+    case True{}:
+      Equal.sym(Maybe<Bk.Def>, s, Some{d}, hit(eb))
+    case False{}:
+      ih
+
+# FACT: the defs ws, each the def of its name in ds, change no def of a name in front of ds
+def get.app(ws: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +j: List<&2, Word(8n)>, g: Gives.all(ws, ds)) -> {Ev.Book.get(List.append(&2, Bk.Def, ws, ds), j) == Ev.Book.get(ds, j) : Maybe<Bk.Def>}:
+  match ws:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
+      (+gd, more) = g
+      app.if(Sd.Name.is_eq(n, j), Bk.Def{n, T, v, o}, Ev.Book.get(List.append(&2, Bk.Def, rest, ds), j), Ev.Book.get(ds, j), n, j, {==},
+        x => (%Np.name.eq(n, j, x) : {Ev.Book.get(ds, _) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}; gd),
+        get.app(rest, ds, j, more))
+
+def wholes.gives(o: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +M: List<&2, List<&2, Word(8n)>>, h: W.Wholes(o, ds, M)) -> Gives.all(o, ds):
+  match o:
+    case Nil{}:
+      Unit{}
+    case Con{+d, +rest}:
+      ((+g, _), more) = h
+      Tuple{W.gives.book(ds, Fx.Def.name(d), d, g), wholes.gives(rest, ds, M, more)}
+
+def back.gives(o: List<&2, Bk.Def>, +acc: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, h: Gives.all(o, ds), g: Gives.all(acc, ds)) -> Gives.all(Fx.Defs.back(o, acc), ds):
+  match o:
+    case Nil{}:
+      g
+    case Con{+d, +rest}:
+      (+hd, more) = h
+      back.gives(rest, Con{d, acc}, ds, more, Tuple{hd, g})
+
+def walk.gives(w: Fx.Walk, +n: Nat, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, e: {Fx.Used.walk.from(n, Fx.Defs.of(ds), ks) == w : Fx.Walk}) -> Gives.all(F.Walk.defs(w), ds):
+  match w:
+    case Fx.Walk{+s, +o, +mo, True{}}:
+      back.gives(o, Nil{}, ds, wholes.gives(o, ds, W.names(o), K.p2.snd({N.sub(ks, W.names(o)) == True{} : Bool}, W.Wholes(o, ds, W.names(o)), La.from.used(n, ds, s, o, mo, ks, e))), Unit{})
+    case Fx.Walk{_, _, _, False{}}:
+      Unit{}
+
+# FACT: in the book in Book.order, a name has the def that it has in fs
+def order.get(+js: List<&2, List<&2, Word(8n)>>, +fs: List<&2, Bk.Def>, +j: List<&2, Word(8n)>) -> {Ev.Book.get(F.Book.order(js, fs), j) == Ev.Book.get(fs, j) : Maybe<Bk.Def>}:
+  +ks = {Con{Pg.Program.name.main(), js} : List<&2, List<&2, Word(8n)>>}
+  +w = Fx.Used.walk.from(Fx.Walk.room(), Fx.Defs.of(fs), ks)
+  get.app(F.Walk.defs(w), fs, j, walk.gives(w, Fx.Walk.room(), fs, ks, {==}))
+
+def Def.has(m: Maybe<&2, Bk.Def>) -> Bool:
+  match m:
+    case Some{_}:
+      True{}
+    case None{}:
+      False{}
+
+def none.def(-G: Type, -d: Bk.Def, e: {None{} == Some{d} : Maybe<&2, Bk.Def>}) -> G:
+  K.ff(G, Equal.cong(Maybe<&2, Bk.Def>, Bool, m => Def.has(m), None{}, Some{d}, e))
+
+def none.nat(-G: Type, -j: Nat, e: {None{} == Some{j} : Maybe<&2, Nat>}) -> G:
+  K.ff(G, Equal.cong(Maybe<&2, Nat>, Bool, m => Nat.got(m), None{}, Some{j}, e))
+
+def zero.succ(-G: Type, -j: Nat, e: {Some{0n} == Some{1n+j} : Maybe<&2, Nat>}) -> G:
+  K.ff(G, Equal.sym(Bool, True{}, False{}, Equal.cong(Maybe<&2, Nat>, Bool, m => Nat.is_zero(Nat.sure(m)), Some{0n}, Some{1n+j}, e)))
+
+def idx.step(c: Bool, +j: Nat, -d: Bk.Def, -D: Bk.Def, -r: Maybe<Bk.Def>, m: Maybe<&2, Nat>, gj: {Lv.Book.index.if(c, m) == Some{1n+j} : Maybe<&2, Nat>},
+  rec: @h: {m == Some{j} : Maybe<&2, Nat>} -> {r == Some{d} : Maybe<Bk.Def>}) -> {Ev.Book.get.if(c, D, r) == Some{d} : Maybe<Bk.Def>}:
+  match c m:
+    case True{} _:
+      zero.succ({Ev.Book.get.if(True{}, D, r) == Some{d} : Maybe<Bk.Def>}, j, gj)
+    case False{} None{}:
+      none.nat({r == Some{d} : Maybe<Bk.Def>}, 1n+j, gj)
+    case False{} Some{+i}:
+      rec(Equal.cong(Nat, Maybe<&2, Nat>, x => Some{x}, i, j, Equal.cong(Maybe<&2, Nat>, Nat, x => Nat.pred(Nat.sure(x)), Some{1n+i}, Some{1n+j}, gj)))
+
+# FACT: a def at the index i, which is that of its name, is the def of its name
+def idx.get(ds: List<&2, Bk.Def>, i: Nat, +d: Bk.Def, gi: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, gj: {Lv.Book.index(ds, Lk.Def.name(d)) == Some{i} : Maybe<&2, Nat>}) ->
+  {Ev.Book.get(ds, Lk.Def.name(d)) == Some{d} : Maybe<Bk.Def>}:
+  match ds i:
+    case Nil{} _:
+      none.def({Ev.Book.get(Nil{}, Lk.Def.name(d)) == Some{d} : Maybe<Bk.Def>}, d, gi)
+    case Con{Bk.Def{+n, +T, +v, +o}, +rest} 0n:
+      %Equal.cong(Maybe<&2, Bk.Def>, Bk.Def, x => Def.sure(x, d), Some{Bk.Def{n, T, v, o}}, Some{d}, gi) : {Ev.Book.get(Con{Bk.Def{n, T, v, o}, rest}, Lk.Def.name(_)) == Some{_} : Maybe<Bk.Def>}
+      %Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : {Ev.Book.get.if(_, Bk.Def{n, T, v, o}, Ev.Book.get(rest, n)) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}
+      {==}
+    case Con{Bk.Def{+n, +T, +v, +o}, +rest} 1n++j:
+      idx.step(Sd.Name.is_eq(n, Lk.Def.name(d)), j, d, Bk.Def{n, T, v, o}, Ev.Book.get(rest, Lk.Def.name(d)), Lv.Book.index(rest, Lk.Def.name(d)), gj, h => idx.get(rest, j, d, gi, h))
+
+# the defs of es past the first i
+def Skip(i: Nat, xs: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match i xs:
+    case 0n _:
+      xs
+    case 1n+_ Nil{}:
+      Nil{}
+    case 1n+j Con{_, rest}:
+      Skip(j, rest)
+
+def Defs.head(es: List<&2, Bk.Def>, d: Bk.Def) -> Bk.Def:
+  match es:
+    case Con{x, _}:
+      x
+    case Nil{}:
+      d
+
+def Defs.tail(es: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match es:
+    case Con{_, rest}:
+      rest
+    case Nil{}:
+      Nil{}
+
+def Defs.has(es: List<&2, Bk.Def>) -> Bool:
+  match es:
+    case Con{_, _}:
+      True{}
+    case Nil{}:
+      False{}
+
+def nil.con(-G: Type, -d: Bk.Def, -tail: List<&2, Bk.Def>, e: {Nil{} == Con{d, tail} : List<&2, Bk.Def>}) -> G:
+  K.ff(G, Equal.cong(List<&2, Bk.Def>, Bool, x => Defs.has(x), Nil{}, Con{d, tail}, e))
+
+# FACT: where es past i begins with d, d is at the index i, and es past 1+i is the rest
+def skip.con(i: Nat, xs: List<&2, Bk.Def>, -d: Bk.Def, -tail: List<&2, Bk.Def>, +e: {Skip(i, xs) == Con{d, tail} : List<&2, Bk.Def>}) ->
+  K.P2({List.get(&2, Bk.Def, xs, i) == Some{d} : Maybe<&2, Bk.Def>}, {Skip(1n+i, xs) == tail : List<&2, Bk.Def>}):
+  match i xs:
+    case 0n Nil{}:
+      nil.con(K.P2({List.get(&2, Bk.Def, Nil{}, 0n) == Some{d} : Maybe<&2, Bk.Def>}, {Skip(1n, Nil{}) == tail : List<&2, Bk.Def>}), d, tail, e)
+    case 0n Con{+x, +rest}:
+      (Equal.cong(Bk.Def, Maybe<&2, Bk.Def>, y => Some{y}, x, d, Equal.cong(List<&2, Bk.Def>, Bk.Def, y => Defs.head(y, x), Con{x, rest}, Con{d, tail}, e)),
+        Equal.cong(List<&2, Bk.Def>, List<&2, Bk.Def>, y => Defs.tail(y), Con{x, rest}, Con{d, tail}, e))
+    case 1n+_ Nil{}:
+      nil.con(K.P2({List.get(&2, Bk.Def, Nil{}, i) == Some{d} : Maybe<&2, Bk.Def>}, {Skip(1n+i, Nil{}) == tail : List<&2, Bk.Def>}), d, tail, e)
+    case 1n+j Con{_, +rest}:
+      skip.con(j, rest, d, tail, e)
+
+# the def of a name of es is that of the def at its index: es has each name once
+def at.first(+es: List<&2, Bk.Def>, +h: {Fx.Defs.are_new(es, Nm.Trie.empty{}) == True{} : Bool}, +j: Nat, +d: Bk.Def, +g: {List.get(&2, Bk.Def, es, j) == Some{d} : Maybe<&2, Bk.Def>}) ->
+  {Ev.Book.get(es, Lk.Def.name(d)) == Some{d} : Maybe<Bk.Def>}:
+  idx.get(es, j, d, g, K.p2.fst({Lv.Book.index(es, Lk.Def.name(d)) == Some{j} : Maybe<&2, Nat>}, {Y.Marks.has(Lk.Def.name(d), Nm.Trie.empty{}) == False{} : Bool}, G.once(es, Nm.Trie.empty{}, j, d, h, g)))
+
+# the def of a name of the book fs that the gate checks
+def at.swapped(+r: Sw.Rule, +more: List<&2, Sw.Rule>, +js: List<&2, List<&2, Word(8n)>>, +es: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) ->
+  {Ev.Book.get(F.Book.order(js, F.Defs.swap(Con{r, more}, es)), k) == Def.swapped(Con{r, more}, Ev.Book.get(es, k)) : Maybe<Bk.Def>}:
+  Equal.trans(Maybe<Bk.Def>, Ev.Book.get(F.Book.order(js, F.Defs.swap(Con{r, more}, es)), k), Ev.Book.get(F.Defs.swap(Con{r, more}, es), k), Def.swapped(Con{r, more}, Ev.Book.get(es, k)),
+    order.get(js, F.Defs.swap(Con{r, more}, es), k), get.swap(Con{r, more}, es, k))
+
+def swapped.go(+r: Sw.Rule, +more: List<&2, Sw.Rule>, +js: List<&2, List<&2, Word(8n)>>, +es: List<&2, Bk.Def>, +h: {Fx.Defs.are_new(es, Nm.Trie.empty{}) == True{} : Bool},
+  rest: List<&2, Bk.Def>, +i: Nat, +er: {Skip(i, es) == rest : List<&2, Bk.Def>}) -> Sw.Defs.Swapped(Con{r, more}, F.Book.order(js, F.Defs.swap(Con{r, more}, es)), rest):
+  match rest:
+    case Nil{}:
+      Unit{}
+    case Con{Bk.Def{+k, +T, +v, +o}, +tail}:
+      +rs = {Con{r, more} : List<&2, Sw.Rule>}
+      +sk = skip.con(i, es, Bk.Def{k, T, v, o}, tail, er)
+      +g = {K.p2.fst({List.get(&2, Bk.Def, es, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, {Skip(1n+i, es) == tail : List<&2, Bk.Def>}, sk) : {List.get(&2, Bk.Def, es, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}}
+      Tuple{Tuple{k, Tuple{T, Tuple{F.Body.swap(rs, v), Tuple{o, Tuple{
+        Equal.trans(Maybe<Bk.Def>, Ev.Book.get(F.Book.order(js, F.Defs.swap(rs, es)), k), Def.swapped(rs, Ev.Book.get(es, k)), Some{Bk.Def{k, T, F.Body.swap(rs, v), o}}, at.swapped(r, more, js, es, k),
+          Equal.cong(Maybe<Bk.Def>, Maybe<Bk.Def>, x => Def.swapped(rs, x), Ev.Book.get(es, k), Some{Bk.Def{k, T, v, o}}, at.first(es, h, i, Bk.Def{k, T, v, o}, g))),
+        body.sound(rs, v)}}}}},
+        swapped.go(r, more, js, es, h, tail, 1n+i, K.p2.snd({List.get(&2, Bk.Def, es, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, {Skip(1n+i, es) == tail : List<&2, Bk.Def>}, sk))}
+
+# FACT: the book that the gate checks, Book.order of Book.swap, is es with the calls of rules swapped,
+# when es has each name once (as the solver asks of it)
+def swapped(+r: Sw.Rule, +more: List<&2, Sw.Rule>, +js: List<&2, List<&2, Word(8n)>>, +es: List<&2, Bk.Def>, +h: {Fx.Defs.are_new(es, Nm.Trie.empty{}) == True{} : Bool}) ->
+  Sw.Defs.Swapped(Con{r, more}, F.Book.order(js, F.Book.swap(Con{r, more}, es)), es):
+  swapped.go(r, more, js, es, h, es, 0n, {==})
+
+# Rules
+# -----
+
+def keep.held(b: Bool, +ds: List<&2, Bk.Def>, +r: Sw.Rule, -rs: List<&2, Sw.Rule>, eb: {Sw.Rule.is_held(ds, r) == b : Bool}, ih: {Sw.Rules.are_held(ds, rs) == True{} : Bool}) ->
+  {Sw.Rules.are_held(ds, F.Rules.put(F.Rule.keep(b, r), rs)) == True{} : Bool}:
+  match b:
+    case True{}:
+      %Equal.sym(Bool, Sw.Rule.is_held(ds, r), True{}, eb) : {Bool.and(_, Sw.Rules.are_held(ds, rs)) == True{} : Bool}
+      %Equal.sym(Bool, Sw.Rules.are_held(ds, rs), True{}, ih) : {Bool.and(True{}, _) == True{} : Bool}
+      {==}
+    case False{}:
+      ih
+
+def held.of(m: Maybe<&2, Sw.Rule>, +ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, ih: {Sw.Rules.are_held(ds, rs) == True{} : Bool}) -> {Sw.Rules.are_held(ds, F.Rules.put(F.Rule.held(ds, m), rs)) == True{} : Bool}:
+  match m:
+    case Some{+r}:
+      keep.held(Sw.Rule.is_held(ds, r), ds, r, rs, {==}, ih)
+    case None{}:
+      ih
+
+# FACT: the rules that Rules.of reads pass their test
+def rules.held(+ds: List<&2, Bk.Def>, ns: List<&2, List<&2, Word(8n)>>) -> {Sw.Rules.are_held(ds, F.Rules.of(ds, ns)) == True{} : Bool}:
+  match ns:
+    case Nil{}:
+      {==}
+    case Con{+n, +rest}:
+      held.of(F.Rule.law(ds, n, Ev.Book.get(ds, n)), ds, F.Rules.of(ds, rest), rules.held(ds, rest))
