@@ -457,12 +457,14 @@ def fact_asked(-s: Sl.Solver(), -i: D.Instance, -batch: List<&2, D.Question>, -l
     case Tuple{_, Tuple{_, Tuple{_, Tuple{f, _}}}}:
       asked_of(Contract.Solver.Gives(D.domain(), s, page, at, Contract.Verdict.Found{}), Contract.Asked(D.domain(), batch, at, q => Contract.Witness.Valid(D.domain(), i, q, w)), f(at, w, g))
 
-def found_def(-ds: List<&2, Bk.Def>, -k: Name(), +c: {Sl.Defs.count(ds, k) == 1n : Nat}, p: {Sl.Defs.count(ds, k) == 1n : Nat} -> D.Proven<ds, k>) -> W.Found.Def(ds, k):
-  Tuple{p(c), c}
+def found_def(-ds: List<&2, Bk.Def>, -k: Name(), x: O.One<ds, k>, p: {Sl.Defs.count(ds, k) == 1n : Nat} -> D.Proven<ds, k>) -> O.Proven<ds, k>:
+  match x:
+    case O.One{+c, st}:
+      O.Proven{Tuple{p(c), c}, st}
 
 # the two laws about the one page
 def solved_found(~s: Sl.Solver(), r: Solved(s), +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, -x: W.Session(s), -fuel: U32, -limits: Contract.Limits, +at: Nat, +w: World(), +k: Name(), +q: D.Question,
-  +eq: {D.question_at(batch, at) == Some{q} : Maybe<&1, D.Question>}, +et: O.Wants(q, k), fact: Page.Fact(s, i, batch, implied, x, fuel, limits, r), only: O.Once.Of(s, i, batch, r), a: Lists.world(s, at, w, r), b: Lists.world(s, at, w, r)) -> W.Found.Def(D.Instance.fill(i, w), k):
+  +eq: {D.question_at(batch, at) == Some{q} : Maybe<&1, D.Question>}, +et: O.Wants(q, k), fact: Page.Fact(s, i, batch, implied, x, fuel, limits, r), only: O.Once.Of(s, i, batch, r), a: Lists.world(s, at, w, r), b: Lists.world(s, at, w, r)) -> O.Proven<D.Instance.fill(i, w), k>:
   match r fact only a b:
     case Contract.Solved{page, _, _, _} Tuple{_, Tuple{_, Tuple{h, _}}} only a b:
       found_def(D.Instance.fill(i, w), k, only(at, w, a, q, eq, k, et), c => asked_proven(i, batch, at, w, k, fact_asked(s, i, batch, limits, page, at, w, h, b), q, eq, et, c))
@@ -480,15 +482,15 @@ def two_worlds(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~rd: Sl.Law.
 
 def with_worlds(~s: Sl.Solver(), ~edit: W.Edit(s), +rs: Cmds(), -z: W.Session(s), e: {W.State.asked{z} == At(~s, ~edit, rs) : W.State<s>}, +fuel: U32, +limits: Contract.Limits, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, +at: Nat, +w: World(), +k: Name(), +q: D.Question,
   +eq: {D.question_at(batch, at) == Some{q} : Maybe<&1, D.Question>}, +et: O.Wants(q, k), fact: Page.Fact(s, i, batch, implied, z, fuel, limits, Work(s, z, fuel, limits)), only: O.Once.Of(s, i, batch, Work(s, z, fuel, limits)),
-  h: Sigma<Lists.world(s, at, w, Work(s, z, fuel, limits)), _ => Lists.world(s, at, w, Work(s, z, fuel, limits))>) -> W.Found.Def(D.Instance.fill(i, w), k):
+  h: Sigma<Lists.world(s, at, w, Work(s, z, fuel, limits)), _ => Lists.world(s, at, w, Work(s, z, fuel, limits))>) -> O.Proven<D.Instance.fill(i, w), k>:
   match h:
     case Tuple{a, b}:
-      work(~s, ~edit, rs, z, e, fuel, limits, r => Page.Fact(s, i, batch, implied, z, fuel, limits, r) -> O.Once.Of(s, i, batch, r) -> Lists.world(s, at, w, r) -> Lists.world(s, at, w, r) -> W.Found.Def(D.Instance.fill(i, w), k),
+      work(~s, ~edit, rs, z, e, fuel, limits, r => Page.Fact(s, i, batch, implied, z, fuel, limits, r) -> O.Once.Of(s, i, batch, r) -> Lists.world(s, at, w, r) -> Lists.world(s, at, w, r) -> O.Proven<D.Instance.fill(i, w), k>,
         r => fact => only => a => b => solved_found(~s, r, i, batch, implied, z, fuel, limits, at, w, k, q, eq, et, fact, only, a, b))(fact, only, a, b)
 
 def asked_found(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~rd: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), +rs: Cmds(), z: W.Session(s), +e: {W.State.asked{z} == At(~s, ~edit, rs) : W.State<s>}, +fuel: U32, +limits: Contract.Limits,
   +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict, r1: State.Has(s, W.State.asked{z}, P.Sent.asked{i, batch, implied}), r2: State.Has(s, W.State.asked{z}, P.Sent.asked{i, batch, implied}), +at: Nat, +w: World(), +k: Name(),
-  f: W.Page.Found(Solved.page(s, rows, Work(s, z, fuel, limits)), at, w), a: W.Asks(D.Instance.fill(i, w), batch, at, k)) -> W.Found.Def(D.Instance.fill(i, w), k):
+  f: W.Page.Found(Solved.page(s, rows, Work(s, z, fuel, limits)), at, w), a: W.Asks(D.Instance.fill(i, w), batch, at, k)) -> O.Proven<D.Instance.fill(i, w), k>:
   match a:
     case Tuple{+q, Tuple{+eq, Tuple{+et, _}}}:
       with_worlds(~s, ~edit, rs, z, e, fuel, limits, i, batch, implied, at, w, k, q, eq, et,
@@ -499,54 +501,54 @@ def asked_found(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law
 
 def state_found(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~rd: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), +rs: Cmds(), x: W.State<s>, c: P.Cmd, +e: {x == At(~s, ~edit, rs) : W.State<s>},
   +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict, r1: State.Has(s, x, P.Sent.asked{i, batch, implied}), r2: State.Has(s, x, P.Sent.asked{i, batch, implied}), +at: Nat, +w: World(), +k: Name(),
-  f: W.Page.Found(Said(~s, ~rows, x, c), at, w), a: W.Asks(D.Instance.fill(i, w), batch, at, k)) -> W.Found.Def(D.Instance.fill(i, w), k):
+  f: W.Page.Found(Said(~s, ~rows, x, c), at, w), a: W.Asks(D.Instance.fill(i, w), batch, at, k)) -> O.Proven<D.Instance.fill(i, w), k>:
   match x c f:
     case W.State.asked{z} P.Cmd.page{+fuel, +limits} f:
       asked_found(~s, ~edit, ~rows, ~me, ~ed, ~rd, ~on, rs, z, e, fuel, limits, i, batch, implied, r1, r2, at, w, k, f, a)
     case W.State.bytes{_} P.Cmd.begin{} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.bytes{_} P.Cmd.more{_} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.bytes{_} P.Cmd.open{_, _} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.bytes{_} P.Cmd.edit{_} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.bytes{_} P.Cmd.ask{_, _} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.bytes{_} P.Cmd.page{_, _} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.bytes{_} P.Cmd.bad{} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.book{_} P.Cmd.begin{} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.book{_} P.Cmd.more{_} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.book{_} P.Cmd.open{_, _} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.book{_} P.Cmd.edit{_} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.book{_} P.Cmd.ask{_, _} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.book{_} P.Cmd.page{_, _} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.book{_} P.Cmd.bad{} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.asked{_} P.Cmd.begin{} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.asked{_} P.Cmd.more{_} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.asked{_} P.Cmd.open{_, _} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.asked{_} P.Cmd.edit{_} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.asked{_} P.Cmd.ask{_, _} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
     case W.State.asked{_} P.Cmd.bad{} f:
-      Empty.absurd(W.Found.Def(D.Instance.fill(i, w), k), f)
+      Empty.absurd(O.Proven<D.Instance.fill(i, w), k>, f)
 
 # A page after the commands rs has a found with the bodies w, for a question that asks for k. Then the def is found
 def found(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~rd: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), +rs: Cmds(), +c: P.Cmd, +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict,
-  +ey: {Sent.at(rs) == P.Sent.asked{i, batch, implied} : P.Sent}, +at: Nat, +w: World(), +k: Name(), f: W.Page.Found(Said(~s, ~rows, At(~s, ~edit, rs), c), at, w), a: W.Asks(D.Instance.fill(i, w), batch, at, k)) -> W.Found.Def(D.Instance.fill(i, w), k):
+  +ey: {Sent.at(rs) == P.Sent.asked{i, batch, implied} : P.Sent}, +at: Nat, +w: World(), +k: Name(), f: W.Page.Found(Said(~s, ~rows, At(~s, ~edit, rs), c), at, w), a: W.Asks(D.Instance.fill(i, w), batch, at, k)) -> O.Proven<D.Instance.fill(i, w), k>:
   state_found(~s, ~edit, ~rows, ~me, ~ed, ~rd, ~on, rs, At(~s, ~edit, rs), c, {==}, i, batch, implied,
     (%ey : State.Has(s, At(~s, ~edit, rs), _); has(~s, ~edit, ~me, ~ed, rs)), (%ey : State.Has(s, At(~s, ~edit, rs), _); has(~s, ~edit, ~me, ~ed, rs)), at, w, k, f, a)
 

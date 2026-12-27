@@ -219,6 +219,35 @@ def Law.Found(
         @k: List<&2, Word(8n)> -> Asks(D.Instance.fill(i, w), batch, at, k) ->
           Found.Def(D.Instance.fill(i, w), k)
 
+# Other bodies for the opaque defs
+# --------------------------------
+
+def Seal.Stays(o: Bool, -ds: List<&2, Bk.Def>, -es: List<&2, Bk.Def>, -k: List<&2, Word(8n)>) -> Type:
+  match o:
+    case True{}:
+      D.Proven<ds, k> -> D.Proven<es, k>
+    case False{}:
+      Unit
+
+# each opaque def of fs that was proven in the book ds is proven in es
+def Seals.Stay(fs: List<&2, Bk.Def>, -ds: List<&2, Bk.Def>, -es: List<&2, Bk.Def>) -> Type:
+  match fs:
+    case Nil{}:
+      Unit
+    case Con{Bk.Def{k, _, _, o}, rest}:
+      Sigma<Seal.Stays(o, ds, es, k), _ => Seals.Stay(rest, ds, es)>
+
+# The found of Law.Found, and a book es that has other bodies for some opaque defs. When the opaque defs stay proven with
+# them, so does the def that was found: no proof of a def that is not opaque rests on an opaque body
+def Law.Found.Seals(
+  reply: Nat -> List<&2, P.Bytes()> -> P.Bytes() -> P.Bytes()
+) -> Type:
+  @n: Nat -> @cs: List<&2, P.Bytes()> -> @a: P.Bytes() -> @i: D.Instance -> @batch: List<&2, D.Question> -> @implied: Contract.ImpliedVerdict ->
+    {P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}}) == P.Sent.asked{i, batch, implied} : P.Sent} ->
+      @at: Nat -> @w: List<&2, Bk.Term> -> Page.Found(R.Reply.read(i, reply(n, cs, a)), at, w) ->
+        @k: List<&2, Word(8n)> -> Asks(D.Instance.fill(i, w), batch, at, k) ->
+          @es: List<&2, Bk.Def> -> L.Defs.Resealed(D.Instance.fill(i, w), es) -> Seals.Stay(es, D.Instance.fill(i, w), es) -> Found.Def(es, k)
+
 # From the parts to the book
 # ==========================
 
