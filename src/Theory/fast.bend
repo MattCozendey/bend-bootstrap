@@ -108,10 +108,11 @@ def Lams.are(v: Bk.Term, qs: List<&2, Bk.Quan>) -> Bool:
 # Plain types
 # -----------
 #
-# A type whose closed values are plain: labels, {==}, and pairs of live quantities of such. The
-# type is run (Eval) to its head first, at most n steps in all. A type already met on the path
-# (seen) counts as plain, since its values there are smaller ones of the same type. The second
-# part of a pair whose first part is a label is checked at each label.
+# A type whose closed values are plain: labels, {==}, and pairs of live quantities of such. A
+# set S of types is plain when each of them runs (Eval) to such a head, and the parts of its
+# pairs are again in S: the type of the first part, and that of the second part at each label of
+# the first (or for any first part, when the second part does not use it). Plain.collect finds a
+# candidate S; only the check of S counts.
 
 def Names.is_eq(ks: List<&2, List<&2, Word(8n)>>, js: List<&2, List<&2, Word(8n)>>) -> Bool:
   match ks js:
@@ -210,41 +211,79 @@ def Rest.items(+C: Bk.Term, h: Head) -> List<&2, Bk.Term>:
     case _:
       Rest.closed(Th.Term.is_closed(C, 0n), C)
 
-def Terms.first(ts: List<&2, Bk.Term>) -> Bk.Term:
-  match ts:
-    case Nil{}:
-      Bk.Term.Efq{}
-    case Con{t, _}:
-      t
-
 # how many steps a type may take to its head
 def Type.fuel() -> Nat:
   4096n
 
-# the types todo are plain, with n more to look at. has: the first is one of seen; h: its head
-def Plain.go(+ds: List<&2, Bk.Def>, n: Nat, +seen: List<&2, Bk.Term>, todo: List<&2, Bk.Term>, has: Bool, h: Head) -> Bool:
-  match n todo has h:
-    case _ Nil{} _ _:
+# the types that a pair of the type A asks of its parts, when its head is that of a pair
+def Next.of(+ds: List<&2, Bk.Def>, h: Head) -> List<&2, Bk.Term>:
+  match h:
+    case Head{_, Bk.Term.Sig{_, +B, C}}:
+      Con{B, Rest.items(C, Head.of(Type.fuel(), ds, B))}
+    case _:
+      Nil{}
+
+def Seen.add(has: Bool, +A: Bk.Term, seen: List<&2, Bk.Term>) -> List<&2, Bk.Term>:
+  match has:
+    case True{}:
+      seen
+    case False{}:
+      Con{A, seen}
+
+def Todo.add(has: Bool, +ds: List<&2, Bk.Def>, +A: Bk.Term, rest: List<&2, Bk.Term>) -> List<&2, Bk.Term>:
+  match has:
+    case True{}:
+      rest
+    case False{}:
+      List.append(&2, Bk.Term, Next.of(ds, Head.of(Type.fuel(), ds, A)), rest)
+
+# the types todo and those they ask, after seen, looking at n of them at most
+def Plain.collect(+ds: List<&2, Bk.Def>, n: Nat, +seen: List<&2, Bk.Term>, todo: List<&2, Bk.Term>) -> List<&2, Bk.Term>:
+  match n todo:
+    case 1n+m Con{+A, rest}:
+      +has = Terms.has(seen, A)
+      Plain.collect(ds, m, Seen.add(has, A, seen), Todo.add(has, ds, A, rest))
+    case _ _:
+      seen
+
+def Terms.all_in(ts: List<&2, Bk.Term>, +S: List<&2, Bk.Term>) -> Bool:
+  match ts:
+    case Nil{}:
       True{}
-    case 1n+m Con{_, +rest} True{} _:
-      Plain.go(ds, m, seen, rest, Terms.has(seen, Terms.first(rest)), Head.of(Type.fuel(), ds, Terms.first(rest)))
-    case 1n+m Con{+A, +rest} False{} Head{1n+_, Bk.Term.Enu{_}}:
-      Plain.go(ds, m, Con{A, seen}, rest, Terms.has(Con{A, seen}, Terms.first(rest)), Head.of(Type.fuel(), ds, Terms.first(rest)))
-    case 1n+m Con{+A, +rest} False{} Head{1n+_, Bk.Term.Eql{_, _, _}}:
-      Plain.go(ds, m, Con{A, seen}, rest, Terms.has(Con{A, seen}, Terms.first(rest)), Head.of(Type.fuel(), ds, Terms.first(rest)))
-    case 1n+m Con{+A, +rest} False{} Head{1n+_, Bk.Term.Efq{}}:
-      Plain.go(ds, m, Con{A, seen}, rest, Terms.has(Con{A, seen}, Terms.first(rest)), Head.of(Type.fuel(), ds, Terms.first(rest)))
-    case 1n+m Con{+A, rest} False{} Head{1n+_, Bk.Term.Sig{q, +B, C}}:
-      Ev.Quan.live(q) && Plain.go(ds, m, Con{A, seen}, Con{B, List.append(&2, Bk.Term, Rest.items(C, Head.of(Type.fuel(), ds, B)), rest)}, Terms.has(Con{A, seen}, B), Head.of(Type.fuel(), ds, B))
-    case _ _ _ _:
+    case Con{t, rest}:
+      Terms.has(S, t) && Terms.all_in(rest, S)
+
+# the head h of a type of S is plain, and the types that its pairs ask are in S
+def Plain.head.fits(+ds: List<&2, Bk.Def>, +S: List<&2, Bk.Term>, h: Head) -> Bool:
+  match h:
+    case Head{1n+_, Bk.Term.Enu{_}}:
+      True{}
+    case Head{1n+_, Bk.Term.Eql{_, _, _}}:
+      True{}
+    case Head{1n+_, Bk.Term.Efq{}}:
+      True{}
+    case Head{1n+_, Bk.Term.Sig{q, +B, C}}:
+      Ev.Quan.live(q) && Terms.all_in(Con{B, Rest.items(C, Head.of(Type.fuel(), ds, B))}, S)
+    case _:
       False{}
+
+# each type of ts fits in S
+def Plain.fits(+ds: List<&2, Bk.Def>, ts: List<&2, Bk.Term>, +S: List<&2, Bk.Term>) -> Bool:
+  match ts:
+    case Nil{}:
+      True{}
+    case Con{+A, rest}:
+      Plain.head.fits(ds, S, Head.of(Type.fuel(), ds, A)) && Plain.fits(ds, rest, S)
 
 # how many types a check may look at
 def Plain.fuel() -> Nat:
   1024n
 
+def Plain.of(+ds: List<&2, Bk.Def>, +A: Bk.Term, +S: List<&2, Bk.Term>) -> Bool:
+  Terms.has(S, A) && Plain.fits(ds, S, S)
+
 def Type.is_plain.of(+ds: List<&2, Bk.Def>, +A: Bk.Term) -> Bool:
-  Th.Term.is_closed(A, 0n) && Plain.go(ds, Plain.fuel(), Nil{}, [A], False{}, Head.of(Type.fuel(), ds, A))
+  Th.Term.is_closed(A, 0n) && Plain.of(ds, A, Plain.collect(ds, Plain.fuel(), Nil{}, [A]))
 
 def Claim.plain() -> Type:
   @+ds: List<&2, Bk.Def> -> @+book: Cl.Defs.Typed(ds, ds) -> @+live: {Cl.Book.is_live(ds) == True{} : Bool} ->
