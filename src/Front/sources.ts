@@ -5,7 +5,7 @@
 // imports
 
 import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { REPO } from "../Shared/shared.ts";
 
 // types
@@ -15,11 +15,15 @@ type Sources = ReadonlyMap<string, Buffer>;
 
 // constants
 
+const SRC = realpathSync(join(REPO, "src"));
 const BASE = realpathSync(join(REPO, "bend/bend2/base.bend"));
 const BASE_NAME = "Base";
-// what a module has in place of some defs of Base (src/Front/Host/impl.bend)
-const HOST = join(REPO, "src/Front/Host/impl.bend");
-const HOST_NAME = "Host";
+// what a module has in place of some defs of Base: of IO, and of F32. Each program without F32 would pay for the second one
+// with a fifth of its compile
+const HOST = join(SRC, "Front/Host/impl.bend");
+const HOST_F32 = join(SRC, "Front/Host/float.bend");
+// a text that may use F32. Each def of Base that does has it in its name
+const F32 = /f32/i;
 const IMPORT = /^import\s+(\S+)/;
 // the bytes of a size
 const SIZE_BYTES = 4;
@@ -45,6 +49,13 @@ const addSource = (found: Sources, path: string): Sources => {
     .reduce(addSource, new Map([...found, [name, Buffer.from(text)]]));
 };
 
+// what a module of the program has besides them: the host files and what they import, by their paths from src/
+const getHostSources = (program: Sources): Sources => {
+  const hasF32 = [...program].some(([name, text]) => name !== BASE_NAME && F32.test(text.toString()));
+  const found = (hasF32 ? [HOST, HOST_F32] : [HOST]).reduce(addSource, new Map<string, Buffer>());
+  return new Map([...found].filter(([name]) => name !== BASE_NAME).map(([name, text]) => [relative(SRC, name), text]));
+};
+
 const getPart = (bytes: Buffer): Buffer => {
   const size = Buffer.alloc(SIZE_BYTES);
   size.writeUInt32LE(bytes.length);
@@ -58,6 +69,6 @@ export const getSources = (command: "M" | "B", file: string): Buffer => {
   const laws = join(dirname(entry), "LAWS.bend");
   // the rule of bend for a proof beside its laws
   if (basename(entry) === "PROOF.bend" && existsSync(laws) && !sources.has(laws)) throw Error("PROOF.bend must import ./LAWS.bend");
-  const files = command === "M" ? [...sources, [HOST_NAME, readFileSync(HOST)] as const] : [...sources];
+  const files = command === "M" ? [...sources, ...getHostSources(sources)] : [...sources];
   return Buffer.concat([Buffer.from(command), ...files.flatMap(([name, text]) => [getPart(Buffer.from(name)), getPart(text)])]);
 };

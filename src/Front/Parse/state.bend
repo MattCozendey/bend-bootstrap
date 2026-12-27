@@ -7,8 +7,8 @@ import ../Text/impl.bend as X
 # =======================
 
 # What the parser knows of the program: the names, the declarations so far, and the file: its namespace,
-# and the namespaces that its aliases stand for. over: this is the file Host (../Host/impl.bend), where Host.k is Base's k,
-# and a declaration can take the place of another one
+# and the namespaces that its aliases stand for. over: this is a host file (../Host/impl.bend) or an import of one,
+# where Host.k is Base's k, and a declaration can take the place of another one
 type Alias is Data:
   Alias{k: X.Bytes, ns: X.Bytes}
 
