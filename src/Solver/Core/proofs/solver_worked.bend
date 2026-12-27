@@ -1,4 +1,5 @@
 import Base
+import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Book/impl.bend as Bk
 import ../../spec.bend as D
@@ -9,9 +10,14 @@ import ../impl.bend as C
 import ./solver_grow.bend as G
 import ./solver_work.bend as W
 import ./solver_stay.bend as St
+import ./run_clear.bend as Rc
 import ./solver_shelf.bend as Sf
 import ../shelf.bend as Sh
 import ../ones.bend as O
+import ./ones_kept.bend as Ok2
+import ../laws.bend as L
+import ../rest.bend as Y
+import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/num.bend as N
 
 # The work with the core that stays
@@ -45,32 +51,78 @@ def shelf_book(t: V.Tried, +i: D.Instance, h: Sp.Tried.Ok(i, t), ew: World.Is(i,
     case V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances} Sp.Tried.Of{_, ex, _, _, _, _, _}:
       Equal.trans(List<&2, Bk.Def>, Sh.Shelf.defs(x), D.Instance.fill(i, world), Sp.Stay.book(i), Sf.defs(x, D.Instance.fill(i, world), ex), St.fill_given(i, V.Tried{world, x, parts, ones, fails, runs, glances}, ew))
 
+# A 1 of the core that stays stays when the run adds more of them
+def put_kept(one: Bool, +k: List<&2, Word(8n)>, +ones: Nm.Trie<O.One>, +j: List<&2, Word(8n)>, h: G.Is(O.Ones.kept(ones, j))) -> G.Is(O.Ones.kept(V.One.kept.put(one, k, ones), j)):
+  match one:
+    case True{}:
+      Ok2.set_kept(ones, k, j, Some{O.One.kept{}}, u => {==}, h)
+    case False{}:
+      h
+
+def kept_kept(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +ones: Nm.Trie<O.One>, +j: List<&2, Word(8n)>, h: G.Is(O.Ones.kept(ones, j))) -> G.Is(O.Ones.kept(V.Ones.kept(ds, bs, old, ones), j)):
+  match ds bs:
+    case Con{+d, rest} Con{+b, more}:
+      +k = L.Def.name(d)
+      +one = Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(k, old)))
+      kept_kept(rest, more, old, V.One.kept.put(one, k, ones), j, put_kept(one, k, ones, j, h))
+    case Nil{} _:
+      h
+    case Con{_, _} Nil{}:
+      h
+
+# what is known of the names ks stays known when the run adds 1s
+def known_kept(ks: List<&2, List<&2, Word(8n)>>, +ps: List<&2, V.Part>, +ds: List<&2, Bk.Def>, +bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +ones: Nm.Trie<O.One>, +h: G.Is(V.Known.all(ks, ps, ones))) ->
+  G.Is(V.Known.all(ks, ps, V.Ones.kept(ds, bs, old, ones))):
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{+k, +rest}:
+      +a = Bool.or(V.Parts.has(ps, k), O.Ones.kept(ones, k))
+      K.and.i(Bool.or(V.Parts.has(ps, k), O.Ones.kept(V.Ones.kept(ds, bs, old, ones), k)), V.Known.all(rest, ps, V.Ones.kept(ds, bs, old, ones)),
+        Ok2.or_kept(V.Parts.has(ps, k), O.Ones.kept(ones, k), O.Ones.kept(V.Ones.kept(ds, bs, old, ones), k), y => kept_kept(ds, bs, old, ones, k, y), K.and.l(a, V.Known.all(rest, ps, ones), h)),
+        known_kept(rest, ps, ds, bs, old, ones, K.and.r(a, V.Known.all(rest, ps, ones), h)))
+
 # A run in the core that stays, or in a new one
 # the failure that the core that stays heard is one more
-def heard_grows(y: V.Heard, +j: V.Job, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -parts: List<&2, V.Part>, -ones: Nm.Trie<O.One>, -ones2: Nm.Trie<O.One>, +fails: List<&2, V.Failed>, -runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>) ->
+def heard_grows(y: V.Heard, +j: V.Job, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -parts: List<&2, V.Part>, -ones: Nm.Trie<O.One>, -ones2: Nm.Trie<O.One>, +fails: List<&2, V.Failed>, -runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>,
+  kno: @ks: List<&2, List<&2, Word(8n)>> -> G.Is(V.Known.all(ks, parts, ones)) -> G.Is(V.Known.all(ks, parts, ones2))) ->
   G.Grows<V.Tried{world, x, parts, ones, fails, runs, glances}, V.Tried.kept.heard(y, j, V.Tried{world, x, parts, ones2, fails, runs, glances})>:
   match y:
     case V.Heard{Nil{}, _}:
-      G.Grows{{==}, {==}, ks => h => h, ks => c => h => h, ks => c => open => h => h}
+      G.Grows{{==}, {==}, ks => h => h, ks => c => h => h, ks => c => open => h => h, kno}
     case V.Heard{Con{+w, +ws}, _}:
-      G.Grows{{==}, {==}, ks => h => h, ks => c => h => G.clear_more(fails, V.Failed{j, Con{w, ws}, False{}}, ks, c, h), ks => c => open => h => G.hints_more(fails, V.Failed{j, Con{w, ws}, False{}}, ks, c, open, h)}
+      G.Grows{{==}, {==}, ks => h => h, ks => c => h => G.clear_more(fails, V.Failed{j, Con{w, ws}, False{}}, ks, c, h), ks => c => open => h => G.hints_more(fails, V.Failed{j, Con{w, ws}, False{}}, ks, c, open, h), kno}
 
 def kept_grows(+book: List<&2, Bk.Def>, +bs: List<&2, Word(8n)>, +j: V.Job, t: V.Tried) -> G.Grows<t, V.Tried.kept.of(book, bs, j, t)>:
   match t:
-    case V.Tried{world, x, parts, +ones, +fails, runs, glances}:
-      heard_grows(V.Heard.of(book, bs, 0n, Nil{}, True{}), j, world, x, parts, ones, V.Ones.kept(book, bs, V.Part.s(V.Job.old(j)), ones), fails, runs, glances)
+    case V.Tried{world, x, +parts, +ones, +fails, runs, glances}:
+      +old = V.Part.s(V.Job.old(j))
+      heard_grows(V.Heard.of(book, bs, 0n, Nil{}, True{}), j, world, x, parts, ones, V.Ones.kept(book, bs, old, ones), fails, runs, glances,
+        ks => h => known_kept(ks, parts, book, bs, old, ones, h))
 
-# A run in the core that stays, or in a new one
+# the asked defs of a run of the core that stays are defs of its book
+def kept_book_in(+asked: List<&2, List<&2, Word(8n)>>, t: V.Tried, +i: D.Instance, h: Sp.Tried.Ok(i, t), ew: World.Is(i, t)) ->
+  {Th.Names.within(Sl.Defs.names(V.Kept.book(asked, V.Tried.x(t))), Sl.Defs.names(Sp.Stay.book(i))) == True{} : Bool}:
+  match t h:
+    case V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances} Sp.Tried.Of{_, +ex, _, _, _, _, _}:
+      +ds = D.Instance.fill(i, world)
+      %Equal.sym(List<&2, Bk.Def>, V.Kept.book(asked, x), D.Defs.keep(ds, asked), Sf.take(x, ds, ex, asked)) : {Th.Names.within(Sl.Defs.names(_), Sl.Defs.names(Sp.Stay.book(i))) == True{} : Bool}
+      %St.fill_given(i, V.Tried{world, x, parts, ones, fails, runs, glances}, ew) : {Th.Names.within(Sl.Defs.names(D.Defs.keep(ds, asked)), Sl.Defs.names(_)) == True{} : Bool}
+      Rc.names_in(ds, asked)
+
+# A run in the core that stays, or in a new one. bs: its letters, one for each asked def
 def kept_by(-r: List<&2, Word(8n)> & C.Core, +j: V.Job, +t: V.Tried, +i: D.Instance, +at: Nm.Trie<U32>, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), +h: Sp.Tried.Ok(i, t), +sf: Sp.Fits(i),
   +hst: {V.Job.stays(j) == True{} : Bool}, +ew: World.Is(i, t), ea: {at == V.At.of(Sp.Stay.book(i), 0) : Nm.Trie<U32>},
-  x: St.Each.Is<Sp.Stay.book(i), V.Kept.book(V.Job.asked(j), V.Tried.x(t)), V.Part.s(V.Job.old(j)), r>, -G: V.Tried & V.Stay -> Type,
-  k: @y: V.Tried & V.Stay -> Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)) -> G.Grows<t, Pair.fst(V.Tried, V.Stay, y)> -> Sp.Stay.Ok(Pair.snd(V.Tried, V.Stay, y), Sp.Stay.book(i)) -> St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)) -> G(y)) ->
+  x: St.Each.Full<Sp.Stay.book(i), V.Kept.book(V.Job.asked(j), V.Tried.x(t)), V.Part.s(V.Job.old(j)), r>, -G: V.Tried & V.Stay -> Type,
+  k: @y: V.Tried & V.Stay -> Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)) -> G.Grows<t, Pair.fst(V.Tried, V.Stay, y)> -> Sp.Stay.Ok(Pair.snd(V.Tried, V.Stay, y), Sp.Stay.book(i)) -> St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)) ->
+    @bs: List<&2, Word(8n)> -> {Pair.fst(V.Tried, V.Stay, y) == V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t) : V.Tried} ->
+    {List.length(&2, Word(8n), bs) == List.length(&2, Bk.Def, V.Kept.book(V.Job.asked(j), V.Tried.x(t))) : Nat} -> G(y)) ->
   G(V.Tried.kept(r, j, t, at)):
   match x:
-    case St.Each.Is{+bs, c, e, said, a}:
+    case St.Each.Full{+bs, c, e, said, el, a}:
       +book = V.Kept.book(V.Job.asked(j), V.Tried.x(t))
       %Equal.sym(List<&2, Word(8n)> & C.Core, r, (bs, c), e) : G(V.Tried.kept(_, j, t, at))
-      k((V.Tried.kept.of(book, bs, j, t), V.Stay.kept{c, at}), St.kept_of_ok(bs, j, t, i, hj, h, sf, hst, ew, said), kept_grows(book, bs, j, t), St.after_stay(c, at, Sp.Stay.book(i), a, ea), sf)
+      k((V.Tried.kept.of(book, bs, j, t), V.Stay.kept{c, at}), St.kept_of_ok(bs, j, t, i, hj, h, sf, hst, ew, said), kept_grows(book, bs, j, t), St.after_stay(c, at, Sp.Stay.book(i), a, ea), sf, bs, {==}, el)
 
 def ran_by(stays: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, st: V.Stay, +es: {V.Job.stays(j) == stays : Bool}, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), +h: Sp.Tried.Ok(i, t),
   hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), +sf: St.Stay.Fits(i, st), +ew: World.Is(i, t), -G: V.Tried & V.Stay -> Type,
@@ -80,7 +132,8 @@ def ran_by(stays: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, st: V.Stay, +es:
     case True{} V.Stay.kept{c, +at}:
       +ds = Sp.Stay.book(i)
       +ka = St.stay_kept(c, at, ds, hs)
-      kept_by(V.Kept.job(j, V.Tried.x(t), at, c), j, t, i, at, hj, h, sf, es, ew, St.Kept.Is.ea(ds, c, at, ka), St.kept_job(j, V.Tried.x(t), ds, c, at, ka, St.fits_fit(i, sf)), G, k)
+      kept_by(V.Kept.job(j, V.Tried.x(t), at, c), j, t, i, at, hj, h, sf, es, ew, St.Kept.Is.ea(ds, c, at, ka), St.kept_job_full(j, V.Tried.x(t), ds, c, at, ka, St.fits_fit(i, sf), kept_book_in(V.Job.asked(j), t, i, h, ew)), G,
+        y => ht => g => hs2 => sf2 => bs => eb => hb => k(y, ht, g, hs2, sf2))
     case True{} V.Stay.none{}:
       k((V.Tried.run(j, t), V.Stay.none{}), W.run_ok(j, i, t, hj, h), G.run(j, t, G.Tried.marked(i, t, h)), hs, sf)
     case False{} V.Stay.kept{c, at}:
