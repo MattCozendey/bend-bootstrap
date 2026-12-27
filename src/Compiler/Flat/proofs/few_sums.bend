@@ -569,8 +569,8 @@ def first.len(d: Bool, r: Maybe<&2, List<&2, Bool>>, +n: Nat, h: {Nat.is_le(Some
   match r:
     case Some{Con{_, +ds}}:
       +b = List.length(&2, Bool, ds)
-      +a = List.length(&2, Bool, Fc.Flags.take(15n, ds))
-      L.lin([a, b, n], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}}], (take.len(15n, ds), (h, Unit{})), {==})
+      +a = List.length(&2, Bool, Fc.Flags.take(18n, ds))
+      L.lin([a, b, n], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}}], (take.len(18n, ds), (h, Unit{})), {==})
     case Some{Nil{}}:
       K.le.of_zero(n)
     case None{}:

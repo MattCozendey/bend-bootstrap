@@ -950,7 +950,7 @@ def Term.arity(t: Bk.Term) -> Maybe<&2, Nat>:
 
 # the most arguments that a call gives at once
 def Sig.limit() -> Nat:
-  16n
+  19n
 
 def Sig.of(takes: Bool, n: Maybe<&2, Nat>) -> Sig:
   match takes n:

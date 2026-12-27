@@ -128,8 +128,8 @@ def lt.self(n: Nat, -r: Nat) -> {Nat.is_lt(n, 1n+Nat.add(n, r)) == True{} : Bool
 def few.at(a: Maybe<&2, Nat>, +p: Nat, +r: Nat, e: {Some{Nv.Sig.of(True{}, a)} == Some{Nv.Sig.fun{1n+Nat.add(p, 1n+r)}} : Maybe<&2, Nv.Sig>}) -> {Ar.few(a, 1n+p) == True{} : Bool}:
   match a:
     case Some{1n++m}:
-      +l = {1n+Nat.min(m, 15n) : Nat}
-      K.p2.fst({Nat.is_lt(1n+p, 1n+m) == True{} : Bool}, {Nat.is_lt(1n+p, 16n) == True{} : Bool}, Ar.lt.min(1n+p, 1n+m, 16n,
+      +l = {1n+Nat.min(m, 18n) : Nat}
+      K.p2.fst({Nat.is_lt(1n+p, 1n+m) == True{} : Bool}, {Nat.is_lt(1n+p, 19n) == True{} : Bool}, Ar.lt.min(1n+p, 1n+m, 19n,
         (%Equal.sym(Nat, l, 1n+Nat.add(1n+p, r), Equal.trans(Nat, l, 1n+Nat.add(p, 1n+r), 2n+Nat.add(p, r), Equal.cong(Maybe<&2, Nv.Sig>, Nat, g => sg.n(g), Some{Nv.Sig.fun{l}}, Some{Nv.Sig.fun{1n+Nat.add(p, 1n+r)}}, e), Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, 1n+r), 1n+Nat.add(p, r), K.add_succ(p, r)))) : {Nat.is_lt(1n+p, _) == True{} : Bool};
           lt.self(1n+p, r) : {Nat.is_lt(1n+p, l) == True{} : Bool})))
     case Some{0n}:
