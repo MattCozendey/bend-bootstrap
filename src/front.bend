@@ -4,9 +4,11 @@
 # main takes the source files of a program (Front/Load/impl.bend says how) after one byte, the command:
 #
 #   M   the WASM module of the program: our solver finds each def of its book, and our compiler compiles that book
-#   B   the bytes of the same book, as the Lean writer writes them (README 2.3), after the same answer of the solver
+#   B   the same book, with each name once (Front/Short/impl.bend), after the same answer of the solver
+#   U   the book for a judge that checks each def itself (tools/verdict.ts), with no answer of the solver. It has the text that
+#       `bend -o` gives: a type that the source wrote and the kernel does not need is left out. For M and B, the solver judges it
 #
-# A foreign def has no body in Bend, and neither have Base's operations of F32 and of Array.atomic. In a book for B such a def
+# A foreign def has no body in Bend, and neither have Base's operations of F32 and of Array.atomic. In a book for B or U such a def
 # goes out as a term of its type that does nothing. For M, some of Base's have a body: an effect asks the host
 # (Front/Host/impl.bend), and a main that is an IO becomes a session (README 1.3); an operation of F32 computes
 # (Front/Host/float.bend, README 5.3), and so does one of Array.atomic (Front/Host/atomic.bend, README 5.5). A program whose main runs
@@ -42,8 +44,8 @@ def Written.of(r: S.Out<List<&2, Kr.Def>>) -> G.Written:
     case S.Exc{_, _}:
       G.Written.refused{X.Bytes.of("a circle of defs")}
 
-# the book of the program that was read, for a module or not
-def Program.write(r: L.Res, module: Bool) -> G.Written:
+# the book of the program that was read, for a module or not. said: whether each type that the source wrote is in it
+def Program.write(r: L.Res, module: Bool, said: Bool) -> G.Written:
   match r:
     case L.Res.bad{path, at, why}:
       G.Written.refused{X.Bytes.cat(path, X.Bytes.cat(X.Bytes.of(":"), X.Bytes.cat(X.Bytes.num(at), X.Bytes.cat(X.Bytes.of(": expected "), why))))}
@@ -52,11 +54,12 @@ def Program.write(r: L.Res, module: Bool) -> G.Written:
       Written.of(S.C.bind(Unit, List<&2, Kr.Def>, La.Book.laws(), u => do S.C<List<&2, Kr.Def>>:
         +ds : List<&2, Kr.Def> <- E.Book.emit()
         S.C.if(Unit, module, u => S.C.bind(Unit, Unit, La.Book.no_bare(ds), u => La.Book.runs()), u => S.C.pure(Unit, Unit{}))
-        return ds)(S.Run{S.St.first(P.World.book(w), P.World.names(w)), Q.Ses.first}))
+        return ds)(S.Run{S.St.first(P.World.book(w), P.World.names(w), said), Q.Ses.first}))
 
 # what the command c, and then the files of a program, ask for: the front end of Gate/spec.bend's law
 def Front.write(c: Word(8n), files: List<&2, Word(8n)>) -> G.Written:
-  Program.write(L.Load.bundle(files), U32.is_eq(Sd.Byte.to_u32(c), 77))
+  +k : U32 = Sd.Byte.to_u32(c)
+  Program.write(L.Load.bundle(files), U32.is_eq(k, 77), Bool.not(U32.is_eq(k, 85)))
 
 def main(p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match p:

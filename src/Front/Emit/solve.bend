@@ -38,13 +38,12 @@ type Open is Type:
   Open.no{}
   Open.on{b: Bld, fed: T.Tab<Bool>, rows: U32, g: U32}
 
-# ds: the defs that are out, or going out; os: what their names stand for; ins: the arguments of the instances of each
-# template, the last one first
+# ds: the defs that are out, or going out; os: what their names stand for
 type Ses is Type:
-  Ses{ds: T.Tab<Dfn>, os: T.Tab<Own>, ins: T.Tab<List<&2, T.Term>>, b: Open}
+  Ses{ds: T.Tab<Dfn>, os: T.Tab<Own>, b: Open}
 
 def Ses.first() -> Ses:
-  Ses{T.Tip{}, T.Tip{}, T.Tip{}, Open.no{}}
+  Ses{T.Tip{}, T.Tip{}, Open.no{}}
 
 # the store has nothing of the def k any more: it goes in again when a question reads it
 def Open.forget(b: Open, k: U32) -> Open:
@@ -56,31 +55,18 @@ def Open.forget(b: Open, k: U32) -> Open:
 
 def Ses.def(+k: U32, d: Dfn, v: Ses) -> Ses:
   match v:
-    case Ses{ds, os, ins, b}:
-      Ses{T.Tab.put(Dfn, ds, k, d), os, ins, Open.forget(b, k)}
+    case Ses{ds, os, b}:
+      Ses{T.Tab.put(Dfn, ds, k, d), os, Open.forget(b, k)}
 
 def Ses.own(k: U32, o: Own, v: Ses) -> Ses:
   match v:
-    case Ses{ds, os, ins, b}:
-      Ses{ds, T.Tab.put(Own, os, k, o), ins, b}
-
-def Insts.get(ins: T.Tab<List<&2, T.Term>>, k: U32) -> List<&2, T.Term>:
-  Maybe.default(&2, List<&2, T.Term>, T.Tab.get(List<&2, T.Term>, ins, k), Nil{})
-
-def Ses.inst(+k: U32, xs: T.Term, v: Ses) -> Ses:
-  match v:
-    case Ses{ds, os, +ins, b}:
-      Ses{ds, os, T.Tab.put(List<&2, T.Term>, ins, k, Con{xs, Insts.get(ins, k)}), b}
-
-def Ses.insts(k: U32, v: Ses) -> Ses & List<&2, T.Term>:
-  match v:
-    case Ses{ds, os, +ins, b}:
-      (Ses{ds, os, ins, b}, Insts.get(ins, k))
+    case Ses{ds, os, b}:
+      Ses{ds, T.Tab.put(Own, os, k, o), b}
 
 def Ses.owned(+k: U32, v: Ses) -> Ses & Maybe<&2, Own>:
   match v:
-    case Ses{ds, +os, ins, b}:
-      (Ses{ds, os, ins, b}, T.Tab.get(Own, os, k))
+    case Ses{ds, +os, b}:
+      (Ses{ds, os, b}, T.Tab.get(Own, os, k))
 
 # Names
 # -----
@@ -334,12 +320,12 @@ def Ker.out(n: Nat, w: Look, +vs: List<&2, U32>, +l: U32, +kn: T.Tab<U32>) -> S.
 # Questions
 # ---------
 
-# the head of a call: a def, or a term of this type. fits: no call; whether v can be the body of an opaque def of the
-# type A
+# the head of a call: a def, or a term of this type. fits: no call; whether v can be the body of a def of the type A.
+# open: there opaque defs unfold
 type Hd is Data:
   Hd.ref{k: U32}
   Hd.type{A: Kr.Ker}
-  Hd.fits{v: Kr.Ker, A: Kr.Ker}
+  Hd.fits{v: Kr.Ker, A: Kr.Ker, open: Bool}
 
 # the type t with the values e: 0 when there is none
 type Asked is Type:
@@ -378,7 +364,7 @@ def Hd.asked(h: Hd, b: Bld, rows: U32) -> Asked:
       Def.asked(Bld.name(b, k))
     case Hd.type{A}:
       Type.asked(Ker.put(A, T.Tip{}, 0, b))
-    case Hd.fits{v, A}:
+    case Hd.fits{v, A, _}:
       Fits.type(Ker.put(v, T.Tip{}, 0, b), A, U32.to_nat(rows))
 
 def Arg.named(r: Bld & U32, d: U32, p: U32, +e: List<&2, U32>) -> Asked:
@@ -448,10 +434,10 @@ def St.begin(r: S.St & U32, open: Bool) -> S.St:
   (s, left) = r
   So.St.begin(s, open, left)
 
-def Hd.is_fits(h: Hd) -> Bool:
+def Hd.is_open(h: Hd) -> Bool:
   match h:
-    case Hd.fits{_, _}:
-      True{}
+    case Hd.fits{_, _, open}:
+      open
     case _:
       False{}
 
@@ -580,7 +566,7 @@ def Open.try(b: Open, +h: Hd, xs: List<&2, Kr.Ker.Arg>, l: U32, ds: T.Tab<Dfn>) 
     case Open.no{}:
       Try{Open.on{Bld.new(13), T.Tip{}, 13, 2}, None{}, True{}}
     case Open.on{b, fed, +rows, g}:
-      Try.told(Told.of(Args.asked(xs, Hd.asked(h, Bld.begin(b, rows, g, Hd.is_fits(h)), rows)), l), ds, fed, rows)
+      Try.told(Told.of(Args.asked(xs, Hd.asked(h, Bld.begin(b, rows, g, Hd.is_open(h)), rows)), l), ds, fed, rows)
 
 def Try.go(n: Nat, t: Try, +h: Hd, +xs: List<&2, Kr.Ker.Arg>, +l: U32, +ds: T.Tab<Dfn>) -> Open & Maybe<&2, Kr.Ker>:
   match n t:
@@ -589,12 +575,12 @@ def Try.go(n: Nat, t: Try, +h: Hd, +xs: List<&2, Kr.Ker.Arg>, +l: U32, +ds: T.Ta
     case _ Try{b, o, _}:
       (b, o)
 
-def Ses.asked(r: Open & Maybe<&2, Kr.Ker>, ds: T.Tab<Dfn>, os: T.Tab<Own>, ins: T.Tab<List<&2, T.Term>>) -> Ses & Maybe<&2, Kr.Ker>:
+def Ses.asked(r: Open & Maybe<&2, Kr.Ker>, ds: T.Tab<Dfn>, os: T.Tab<Own>) -> Ses & Maybe<&2, Kr.Ker>:
   (b, o) = r
-  (Ses{ds, os, ins, b}, o)
+  (Ses{ds, os, b}, o)
 
 # the type of the call of h on xs, if the solver finds one. l: a level above those of the call
 def Ses.ask(h: Hd, xs: List<&2, Kr.Ker.Arg>, l: U32, v: Ses) -> Ses & Maybe<&2, Kr.Ker>:
   match v:
-    case Ses{+ds, os, ins, b}:
-      Ses.asked(Try.go(1000000n, Try{b, None{}, True{}}, h, xs, l, ds), ds, os, ins)
+    case Ses{+ds, os, b}:
+      Ses.asked(Try.go(1000000n, Try{b, None{}, True{}}, h, xs, l, ds), ds, os)

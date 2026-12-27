@@ -17,9 +17,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { writeBooks } from "../../Compiler/bench/books.ts";
+import { getLowering } from "../../Front/lower.ts";
 import {
   getArgs,
-  getBend,
   getLake,
   getOutcome,
   REPO,
@@ -181,7 +181,7 @@ const work = resolve(workArg);
 const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 
-run(getBend(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));
+run(getLowering(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));
 const cases = [...HOSTED, ...COMPILED, ...ENGINES];
 const programs = [
   ...new Set(cases.flatMap((c) => ("program" in c.module ? [c.module.program] : []))),

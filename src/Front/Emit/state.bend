@@ -16,8 +16,8 @@ type Group is Data:
   Group{k: U32, ms: List<&2, U32>, qs: List<&2, T.Quan>}
 
 # a def, or the group of the def k if g, at its specialized arguments: an Arg list with Nul for each other one.
-# Such a column is an Ann of the argument, which goes out, and of its normal form, which names it (Item.of). One
-# that the front end makes is only the second
+# Such a column is the normal form of the argument. With an At in place of the list, it is no def, but what the source has as
+# a ~ argument of k, which the solver judges (Arg.ask)
 type Item is Data:
   Item{key: U32, k: U32, g: Bool, cols: T.Term}
 
@@ -31,9 +31,10 @@ type Em is Data:
   Em{out: List<&2, Kr.Def>, nm: T.Tab<U32>, seen: T.Tab<Bool>, todo: List<&2, Item>, taken: T.Tab<Bool>,
     gs: T.Tab<Group>, st: List<&2, Item>, grew: Bool, cs: T.Tab<U32>, fin: T.Tab<Bool>}
 
-# now, model: what of the book shows (Eval/wnf.bend)
+# now, model: what of the book shows (Eval/wnf.bend); said: whether each type that the source wrote goes out, so that the solver
+# judges it. Without it, those go out that the kernel needs, as in a book of `bend -o`
 type St is Data:
-  St{h: H.Heap, bk: T.Book, ns: X.Names, now: U32, model: Bool, em: Em}
+  St{h: H.Heap, bk: T.Book, ns: X.Names, now: U32, model: Bool, said: Bool, em: Em}
 
 type Exn is Data:
   # the def k is refused
@@ -139,53 +140,61 @@ def C.set(s: St) -> C(Unit):
 
 def St.heap(s: St) -> H.Heap:
   match s:
-    case St{h, _, _, _, _, _}:
+    case St{h, _, _, _, _, _, _}:
       h
 
 def St.book(s: St) -> T.Book:
   match s:
-    case St{_, bk, _, _, _, _}:
+    case St{_, bk, _, _, _, _, _}:
       bk
 
 def St.names(s: St) -> X.Names:
   match s:
-    case St{_, _, ns, _, _, _}:
+    case St{_, _, ns, _, _, _, _}:
       ns
 
 def St.em(s: St) -> Em:
   match s:
-    case St{_, _, _, _, _, em}:
+    case St{_, _, _, _, _, _, em}:
       em
+
+def St.said(s: St) -> Bool:
+  match s:
+    case St{_, _, _, _, _, said, _}:
+      said
 
 def St.with_heap(s: St, h: H.Heap) -> St:
   match s:
-    case St{_, bk, ns, now, model, em}:
-      St{h, bk, ns, now, model, em}
+    case St{_, bk, ns, now, model, said, em}:
+      St{h, bk, ns, now, model, said, em}
 
 def St.with_book(s: St, bk: T.Book) -> St:
   match s:
-    case St{h, _, ns, now, model, em}:
-      St{h, bk, ns, now, model, em}
+    case St{h, _, ns, now, model, said, em}:
+      St{h, bk, ns, now, model, said, em}
 
 def St.with_names(s: St, ns: X.Names) -> St:
   match s:
-    case St{h, bk, _, now, model, em}:
-      St{h, bk, ns, now, model, em}
+    case St{h, bk, _, now, model, said, em}:
+      St{h, bk, ns, now, model, said, em}
 
 def St.with_em(s: St, em: Em) -> St:
   match s:
-    case St{h, bk, ns, now, model, _}:
-      St{h, bk, ns, now, model, em}
+    case St{h, bk, ns, now, model, said, _}:
+      St{h, bk, ns, now, model, said, em}
 
 def St.at(s: St, now: U32, model: Bool) -> St:
   match s:
-    case St{h, bk, ns, _, _, em}:
-      St{h, bk, ns, now, model, em}
+    case St{h, bk, ns, _, _, said, em}:
+      St{h, bk, ns, now, model, said, em}
 
 def St.view(s: St, rigid: Bool) -> W.View:
   match s:
-    case St{_, bk, _, now, model, _}:
+    case St{_, bk, _, now, model, _, _}:
       W.View{bk, rigid, now, model}
+
+def C.said() -> C(Bool):
+  C.read(Bool, s => St.said(s))
 
 def C.heap() -> C(H.Heap):
   C.read(H.Heap, s => St.heap(s))
@@ -245,14 +254,6 @@ def Run.owned(w: Run, k: U32) -> Out<Maybe<&2, Q.Own>>:
 
 def C.owned(k: U32) -> C(Maybe<&2, Q.Own>):
   w => Run.owned(w, k)
-
-def Run.insts(w: Run, k: U32) -> Out<List<&2, T.Term>>:
-  Run{s, v} = w
-  Ses.got(List<&2, T.Term>, Q.Ses.insts(k, v), s)
-
-# the ~ arguments of each instance of the template k that has a name, the last one first
-def C.insts(k: U32) -> C(List<&2, T.Term>):
-  w => Run.insts(w, k)
 
 def Run.ask(w: Run, h: Q.Hd, xs: List<&2, Kr.Ker.Arg>, l: U32) -> Out<Maybe<&2, Kr.Ker>>:
   Run{s, v} = w
@@ -380,5 +381,5 @@ def B.y() -> U32: 4294967283
 def B.t() -> U32: 4294967284
 
 # the state that the emission of the book bk begins with
-def St.first(bk: T.Book, ns: X.Names) -> St:
-  St{H.Heap.first, bk, ns, 4294967295, False{}, Em{Nil{}, T.Tip{}, T.Tip{}, Nil{}, T.Tip{}, T.Tip{}, Nil{}, False{}, T.Tip{}, T.Tip{}}}
+def St.first(bk: T.Book, ns: X.Names, said: Bool) -> St:
+  St{H.Heap.first, bk, ns, 4294967295, False{}, said, Em{Nil{}, T.Tip{}, T.Tip{}, Nil{}, T.Tip{}, T.Tip{}, Nil{}, False{}, T.Tip{}, T.Tip{}}}

@@ -5,7 +5,8 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
-import { getBend, getFileHash, getLake, getStamp, isKept, REPO, run, runModule, SEED } from "../../Shared/shared.ts";
+import { getLowering } from "../../Front/lower.ts";
+import { getFileHash, getLake, getStamp, isKept, REPO, run, runModule, SEED } from "../../Shared/shared.ts";
 
 // constants
 
@@ -18,7 +19,7 @@ const WRITER = "src/Book/scripts/Write.lean";
 // processor
 export const writeRunner = (work: string): Record<"RUNNER" | "BUN" | "THREADS", string> => {
   const at = (name: string) => join(work, `runner.${name}`);
-  run(getBend(join(REPO, "src/Wasm/tests/runner.bend"), at("bendtt")));
+  run(getLowering(join(REPO, "src/Wasm/tests/runner.bend"), at("bendtt")));
   const made = [at("bendtt"), SEED, join(REPO, WRITER)].map(getFileHash).join(" ");
   if (!existsSync(at("wasm")) || !isKept(at("wasm"), made)) {
     run({

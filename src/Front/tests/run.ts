@@ -5,7 +5,7 @@
 // an equal type and an equal body. Our solver judges that (same.bend), in a program that `bend -o` and bin/seed.wasm
 // make, so bin/front.wasm has no part in its own judgement. When `bend -o` refuses the file, or says that it is out of the
 // kernel's scope, ours must refuse it too. Without files: those of bend/tests and bend/demos, Base, and each file of src/ that
-// no other file imports, but for src/main.bend, which with all proofs takes each of the two minutes.
+// no other file imports, but for src/main.bend, which takes each of the two minutes and ours the 4 GB of a WASM memory.
 //
 // The two number the copies of a template, and the groups of defs that call each other, in their own way. So those get
 // their pairs from the places that use them, from the defs on that the source wrote, and no name says which two are the
@@ -24,6 +24,7 @@ import { getBend, REPO, run, runModule, SEED } from "../../Shared/shared.ts";
 import { getBook, getDefs } from "../../Solver/scripts/bytes.ts";
 import { type Def, getBookBytes, type Name, readBook, type Term } from "../../Solver/scripts/protocol.ts";
 import { FRONT, getResult, type Outcome, tryOutcome } from "../host.ts";
+import { getLongBook } from "../short.ts";
 
 // types
 
@@ -193,7 +194,8 @@ const compare = async (files: readonly string[], program: string): Promise<void>
   const scratch = mkdtempSync(join(tmpdir(), "front-test-"));
   for (const file of files) {
     const theirs = await getReference(bend, safe, file, scratch);
-    const ours = tryOutcome(module, "B", file);
+    const short = tryOutcome(module, "B", file);
+    const ours = "refused" in short ? short : { bytes: getLongBook(short.bytes) };
     const refused = "refused" in theirs && "refused" in ours;
     // the memory of the instance goes now, and not some files later
     Bun.gc(true);

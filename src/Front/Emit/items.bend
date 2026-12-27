@@ -99,6 +99,7 @@ def Out.going(n: U32, A: Kr.Ker) -> S.C(Unit):
 # Keys
 # ----
 
+# a column as Sc.C.col gives it: the ~ argument as the source has it, or its simplest form
 def Col.raw(c: T.Term) -> T.Term:
   match c:
     case T.Ann{x, _}:
@@ -127,7 +128,7 @@ def Cols.key(cols: T.Term, r: X.Bytes) -> X.Bytes:
     case T.Arg{T.Nul{}, xs}:
       Cols.key(xs, r)
     case T.Arg{x, xs}:
-      K.Term.key(Col.norm(x), Cols.key(xs, r))
+      K.Term.key(x, Cols.key(xs, r))
     case _:
       r
 
@@ -158,8 +159,6 @@ def Cols.tag(cols: T.Term) -> X.Bytes:
   match cols:
     case T.Arg{T.Nul{}, r}:
       Cols.tag(r)
-    case T.Arg{T.Ann{_, v}, r}:
-      Cols.tag(T.Arg{v, r})
     case T.Arg{T.Qan{T.Q0{}}, r}:
       X.Bytes.cat(X.Bytes.of("0"), Cols.tag(r))
     case T.Arg{T.Qan{T.Q1{}}, r}:
@@ -204,7 +203,6 @@ def Item.named(m: Maybe<&2, U32>, +i: S.Item) -> S.C(U32):
         m : S.Em <- Em.get
         Em.set(Em.name_as(m, key, n, Some{S.Item{key, k, g, cols}}))
         S.C.ses(v => Q.Ses.own(n, Q.Own.item{k, g, cols}, v))
-        S.C.if(Unit, Bool.and(Bool.not(g), Cols.any(cols)), u => S.C.ses(v => Q.Ses.inst(k, cols, v)), u => S.C.pure(Unit, Unit{}))
         return n
 
 def Item.id(i: S.Item) -> U32:
@@ -234,66 +232,33 @@ def Items.k(st: List<&2, S.Item>) -> U32:
 def Going.need(c: Bool, why: String) -> S.C(Unit):
   S.C.bind(S.Em, Unit, Em.get, m => S.C.need(c, Items.k(Em.stack(m)), why))
 
-def Cols.raw(cols: T.Term) -> T.Term:
-  match cols:
-    case T.Arg{x, r}:
-      T.Arg{Col.raw(x), Cols.raw(r)}
-    case r:
-      r
-
-def Maybe.is_same(a: Maybe<&2, U32>, b: Maybe<&2, U32>) -> Bool:
-  match a b:
-    case Some{x} Some{y}:
-      U32.is_eq(x, y)
-    case _ _:
-      False{}
-
-def Items.at(is_: List<&2, S.Item>, +key: U32) -> Maybe<&2, T.Term>:
-  match is_:
-    case Nil{}:
-      None{}
-    case Con{S.Item{+j, _, _, +cols}, r}:
-      Bool.pick(Maybe<&2, T.Term>, U32.is_eq(j, key), Some{cols}, Items.at(r, key))
-
-# the key of the arguments cols of k as they are written
-def Raw.key(k: U32, cols: T.Term) -> S.C(U32):
-  S.C.key(K.tag(8, K.num(k, Cols.key(Cols.raw(cols), Nil{}))))
-
-# whether the item key is going out at other arguments than those of the key raw
-def Raw.other(m: Maybe<&2, T.Term>, k: U32, +raw: U32) -> S.C(Bool):
+# m, with the item i to come after all the others, once
+def Em.asked(m: S.Em, key: U32, i: S.Item) -> S.Em:
   match m:
-    case Some{cols}:
-      S.C.bind(U32, Bool, Raw.key(k, cols), j => S.C.pure(Bool, U32.is_ne(j, raw)))
-    case None{}:
-      S.C.pure(Bool, False{})
+    case S.Em{out, nm, +seen, +todo, taken, gs, st, grew, cs, fin}:
+      +k = key
+      +old = Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, k))
+      S.Em{out, nm, T.Tab.put(Bool, seen, k, True{}), Bool.pick(List<&2, S.Item>, old, todo, List.append(&2, S.Item, todo, [i])), taken, gs, st, grew, cs, fin}
 
-# The item of k at cols, which has two keys: one of the normal forms, and one of what is written. Arguments with
-# the normal forms of an item share it. When they are written in another way they also go out once by themselves,
-# for the solver to judge, and that item takes the calls in the other one, which are no recursion
-def Raw.item(+m: Maybe<&2, U32>, +k: U32, +cols: T.Term, +key: U32) -> S.C(S.Item):
-  do S.C<S.Item>:
-    +raw : U32 <- Raw.key(k, cols)
-    +i : S.Item = S.Item{key, k, False{}, cols}
-    +j : S.Item = S.Item{raw, k, False{}, cols}
-    e : S.Em <- Em.get
-    +e : S.Em = e
-    S.C.if(S.Item, Maybe.is_none(&2, U32, m), u => do S.C<S.Item>:
-      n : U32 <- Item.name(i)
-      e : S.Em <- Em.get
-      Em.set(Em.name_as(e, raw, n, None{}))
-      return i,
-      u => S.C.if(S.Item, Maybe.is_same(m, Em.name(e, raw)), u => S.C.pure(S.Item, i), u => do S.C<S.Item>:
-        n : U32 <- Item.name(j)
-        o : Bool <- Raw.other(Items.at(Em.stack(e), key), k, raw)
-        return Bool.pick(S.Item, o, j, i)))
+# the simplest form v of a ~ argument goes out, and the solver has to judge the one that the source has, x, when it is another
+# one: x waits among the items (Item.finish) at its type A, for the template k
+def Arg.ask(+x: T.Term, v: T.Term, +A: T.Term, +k: U32) -> S.C(Unit):
+  do S.C<Unit>:
+    +a : U32 <- S.C.key(K.Term.key(x, Nil{}))
+    b : U32 <- S.C.key(K.Term.key(v, Nil{}))
+    S.C.if(Unit, U32.is_eq(a, b), u => S.C.pure(Unit, Unit{}), u => do S.C<Unit>:
+      A : T.Term <- S.C.lower(A, 0)
+      +A : T.Term = A
+      +key : U32 <- S.C.key(K.tag(8, K.Term.key(x, K.Term.key(A, Nil{}))))
+      m : S.Em <- Em.get
+      Em.set(Em.asked(m, key, S.Item{key, k, False{}, T.At{x, A}})))
 
 def Item.of(+g: Bool, +k: U32, +cols: T.Term) -> S.C(S.Item):
   +any = Cols.any(cols)
   do S.C<S.Item>:
     Going.need(Bool.or(Bool.not(any), Nat.is_lt(List.length(&2, Word(8n), Cols.key(cols, Nil{})), 262144n)), "a ~ argument that stops growing")
     +key : U32 <- Item.key(g, k, cols, any)
-    S.C.if(S.Item, Bool.and(any, Bool.not(g)), u => S.C.bind(S.Em, S.Item, Em.get, e => Raw.item(Em.name(e, key), k, cols, key)),
-      u => S.C.pure(S.Item, S.Item{key, k, g, cols}))
+    return S.Item{key, k, g, cols}
 
 # Going out
 # ---------
@@ -379,8 +344,8 @@ def Em.undo(old: S.Em, new: S.Em) -> S.Em:
 
 def St.undo(old: S.St, new: S.St) -> S.St:
   match old new:
-    case S.St{h, bk, _, now, model, em} S.St{_, _, ns, _, _, en}:
-      S.St{h, bk, ns, now, model, Em.undo(em, en)}
+    case S.St{h, bk, _, now, model, said, em} S.St{_, _, ns, _, _, _, en}:
+      S.St{h, bk, ns, now, model, said, Em.undo(em, en)}
 
 def Exn.is_group(x: S.Exn, key: U32) -> Bool:
   match x:

@@ -1,28 +1,30 @@
-// verdict.ts WORK: judges src/main.bend, fast and in view. It lowers it with `bend -o` into WORK, stops if a def is out of
-// the kernel's scope, and gives the book to its judges:
+// verdict.ts WORK: judges src/main.bend, fast and in view. It makes a book of it in WORK, stops if a def is out of the
+// kernel's scope, and gives the book to its judges:
 //
-//   [THREADS=n] [FRESH=1] bun tools/verdict.ts WORK     our own solver (README 5.4)
-//   KERNEL=1 [THREADS=n] [FRESH=1] bun tools/verdict.ts WORK       the kernel (README 1.5)
-//   KERNEL=1 SOLVER=1 [THREADS=n] [FRESH=1] bun tools/verdict.ts WORK     both, and both have to accept it
+//   [THREADS=n] [FRESH=1] [BEND=1] bun tools/verdict.ts WORK                      our own solver (README 5.4)
+//   KERNEL=1 [THREADS=n] [FRESH=1] [BEND=1] bun tools/verdict.ts WORK             the kernel (README 1.5)
+//   KERNEL=1 SOLVER=1 [THREADS=n] [FRESH=1] [BEND=1] bun tools/verdict.ts WORK    both, and both have to accept it
 //
-// THREADS: the threads of the judge (default: one per core). Without FRESH=1, a yes is a forecast: the run keeps
-// WORK/main.bendtt from an earlier run when what `bend -o` reads (src's .bend files and bend2's) is the same, by
-// WORK/main.bendtt.sha256. Else it lowers by src/Shared/progress.ts, so that its status line names the def that bend2
-// checks, and the slowest so far. WORK/bend2.log has each line of bend -o.
+// BEND=1 (src/Front/lower.ts): `bend -o` makes the book, WORK/main.bendtt, and WORK/bend2.log has each line that it says. Without it, our own parser
+// does (tools/compile.ts, README 5.1), WORK/main.front.bendtt. It checks no def, since the judge checks each of them.
+//
+// THREADS: the threads of the judge (default: one per core). Without FRESH=1, a yes is a forecast: the run keeps the book
+// of an earlier run when what it was made from is the same, by the hash in the file with .sha256 after its name. `bend -o` then
+// lowers by src/Shared/progress.ts, so that its status line names the def that bend2 checks, and the slowest so far.
 //
 // The solver is the compiled one of an accepted book (src/Solver/scripts/judge.ts, which says what its word rests on). It is
 // asked for every def, with no cache of them. A book that is accepted with FRESH=1 becomes an accepted book
-// (src/Solver/scripts/accepted.ts), whose solver can judge the next one. The first one comes from the kernel, so without
-// an accepted book, only KERNEL=1 alone can run.
+// (src/Solver/scripts/accepted.ts), whose solver can judge the next one. The first one comes from the kernel, so without one,
+// only KERNEL=1 alone can run.
 //
 // For the kernel, src/Shared/scripts/Verdict.lean runs its Book.check, each def on the next free thread
 // (Book.checkAll, and checkAll_shards for its one shard). Each failure shows as soon as its def ends, and a status line
 // every STATUS_MS says how far it is and which defs run, longest first. WORK/verdict.log has each event with its time.
 // Without FRESH=1, it skips each def that the cache .cache/verdict/keys says checked. With it, it skips none, and accepts
-// only when the shard prints its acceptance line and the book is unchanged: it is `bend src/main.bend --verdict`.
+// only when the shard prints its acceptance line and the book is unchanged: with BEND=1, it is `bend src/main.bend --verdict`.
 //
 // --verdict also refuses a def that relies on @unsafe or foreign code. `bend -o` checks what `bend --check-only`
-// checks, and puts each def that relies on @unsafe out of scope, which stops the run; a foreign def
+// checks, and puts each def that relies on @unsafe out of scope, which stops the run, as our parser refuses it; a foreign def
 // goes out with a model for its body, so a source that has one is refused (FOREIGN), but for a forecast of the kernel.
 
 // imports
@@ -44,6 +46,7 @@ import {
   run,
   SEED,
 } from "../src/Shared/shared.ts";
+import { getFront, getMain, isBend } from "../src/Front/lower.ts";
 import { getJudge, getWatch, tryAcceptBook } from "../src/Solver/scripts/accepted.ts";
 import { getOwnBook, judgeBook } from "../src/Solver/scripts/judge.ts";
 
@@ -60,6 +63,7 @@ const STATUS_MS = 30_000;
 // the running defs that a status line names
 const SHOWN = 5;
 const FRESH = process.env.FRESH === "1";
+const BEND = isBend();
 const KERNEL = process.env.KERNEL === "1";
 const SOLVER = !KERNEL || process.env.SOLVER === "1";
 const THREADS = Math.max(1, Math.trunc(Number(process.env.THREADS)) || availableParallelism());
@@ -175,6 +179,17 @@ const lowerBook = async (book: string, log: string): Promise<boolean> => {
   return code === 0 && !readFileSync(log, "utf8").includes(OUT_OF_SCOPE);
 };
 
+// the same with our own parser
+const parseBook = async (book: string): Promise<boolean> => {
+  const since = Date.now();
+  const timer = setInterval(() => console.log(`[${getClock(Date.now() - since)}] our parser runs`), STATUS_MS);
+  const { cmd, ...options } = getFront(join(REPO, "src/main.bend"), book);
+  const code = await Bun.spawn(cmd, { ...options, stderr: "inherit" }).exited;
+  clearInterval(timer);
+  console.log(`[${getClock(Date.now() - since)}] our parser ended (${code})`);
+  return code === 0;
+};
+
 // runs Verdict.lean on the book: its events go to the log (and an ok def's key to the cache) as
 // they come, a failure also to the screen at once, and a status line every STATUS_MS; gives
 // the hash of the book, when it accepted it
@@ -217,7 +232,7 @@ const checkBook = async (book: string, log: string, keys: string): Promise<strin
   clearInterval(timer);
   console.log(getStatus(readFileSync(log, "utf8"), Date.now(), since));
   if (code !== 0) return undefined;
-  // checkAll_shards with n = 1, on the book as `bend -o` wrote it
+  // checkAll_shards with n = 1, on the book as it was written
   const isAccepted = /^SHARD 0\/1 BOOK \d+: ALL DEFS OF THE SHARD CHECK$/m.test(text) && getFileHash(book) === bytes;
   return !FRESH || isAccepted ? bytes : undefined;
 };
@@ -226,11 +241,11 @@ const checkBook = async (book: string, log: string, keys: string): Promise<strin
 
 const [workArg] = getArgs("WORK");
 const work = resolve(workArg);
-const book = join(work, "main.bendtt");
 mkdirSync(work, { recursive: true });
 mkdirSync(join(REPO, ".cache", "verdict"), { recursive: true });
 
 const inputs = getInputsHash();
+const { book, origin } = getMain(work);
 const foreign = FRESH || SOLVER
   ? globSync("src/**/*.bend", { cwd: REPO }).filter((file) => FOREIGN.test(readFileSync(join(REPO, file), "utf8")))
   : [];
@@ -239,11 +254,11 @@ if (foreign.length > 0) {
   process.exit(1);
 }
 const judge = SOLVER ? getJudge() : undefined;
-const kept = !FRESH && isKept(book, inputs);
-if (kept) console.log(`bend -o: kept ${book}, whose inputs are the same`);
+const kept = !FRESH && isKept(book, origin);
+if (kept) console.log(`kept ${book}, whose inputs are the same`);
 if (!kept) rmSync(getStamp(book), { force: true });
-if (!kept && !(await lowerBook(book, join(work, "bend2.log")))) process.exit(1);
-if (!kept) writeFileSync(getStamp(book), inputs);
+if (!kept && !(await (BEND ? lowerBook(book, join(work, "bend2.log")) : parseBook(book)))) process.exit(1);
+if (!kept) writeFileSync(getStamp(book), origin);
 const keys = join(REPO, ".cache", "verdict", "keys");
 // what is judged is what joins the accepted books, also when another run writes WORK's book in the meantime
 const own = FRESH || SOLVER ? getOwnBook(book, work) : book;
@@ -271,6 +286,6 @@ if (KERNEL) console.log(FRESH ? "VERDICT: ALL PROOFS CHECK" : "FORECAST: all def
 if (FRESH) {
   // the word of the kernel stands above that of the solver
   const by = KERNEL ? undefined : judge;
-  const why = tryAcceptBook(own, judged, by ? join(by.folder, "main.wasm") : SEED, by);
+  const why = tryAcceptBook(own, judged, BEND ? getBend : getFront, by ? join(by.folder, "main.wasm") : SEED, by);
   console.log(why === undefined ? "Its solver can judge the next book now (src/Solver/scripts/accepted.ts)" : `Its solver can not judge the next book: ${why}`);
 }

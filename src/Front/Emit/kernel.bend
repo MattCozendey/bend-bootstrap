@@ -174,6 +174,16 @@ def Uses.mask(us: T.Tab<U32>, +bits: U32) -> T.Tab<U32>:
     case T.Bin{x, l, r}:
       T.Bin{Maybe.map(&2, U32, U32, u => U32.and(u, bits), x), Uses.mask(l, bits), Uses.mask(r, bits)}
 
+def Use.twice(+u: U32) -> U32:
+  Use.of(Use.kernel(u), Use.sat(U32.add(Use.source(u), Use.source(u))))
+
+def Uses.twice(us: T.Tab<U32>) -> T.Tab<U32>:
+  match us:
+    case T.Tip{}:
+      T.Tip{}
+    case T.Bin{x, l, r}:
+      T.Bin{Maybe.map(&2, U32, U32, u => Use.twice(u), x), Uses.twice(l), Uses.twice(r)}
+
 # t, which stands where a + let was: the source counts what the let itself uses (Ker.spent), and no use of it
 def Ker.free(t: Ker) -> Ker:
   +g = Ker.used(t)
@@ -271,6 +281,39 @@ def Ker.apps(xs: List<&2, Ker.Arg>, f: Ker) -> Ker:
     case Con{Ker.Arg.of{q, x}, r}:
       Ker.apps(r, Ker.app{q, f, x})
 
+# t, whose uses the source counts twice
+def Ker.twice(t: Ker) -> Ker:
+  +g = Ker.used(t)
+  Ker.use{Uses.twice(Ker.uses(g)), g}
+
+# the arguments xs of the ~ argument v. A λ of it with 0 (Term.marked) uses an argument twice that its type takes once. For the
+# source, the argument stands in both places
+def Ker.Args.twice(v: T.Term, xs: List<&2, Ker.Arg>) -> List<&2, Ker.Arg>:
+  match v xs:
+    case T.At{v, _} xs:
+      Ker.Args.twice(v, xs)
+    case T.Lam{T.Q0{}, _, _, f} Con{Ker.Arg.of{T.Q1{}, x}, r}:
+      Con{Ker.Arg.of{T.Q1{}, Ker.twice(x)}, Ker.Args.twice(f, r)}
+    case T.Lam{_, _, _, f} Con{x, r}:
+      Con{x, Ker.Args.twice(f, r)}
+    case _ xs:
+      xs
+
+# the simplest form v of a ~ argument, with 0 at each λ whose variable the source uses twice though its type gives it once. o: the
+# argument as the source wrote it, in the kernel's terms. The simplest form can use a variable more often than the source
+def Term.marked(v: T.Term, o: Ker) -> T.Term:
+  match v o:
+    case v Ker.use{_, o}:
+      Term.marked(v, o)
+    case v Ker.ann{o, _}:
+      Term.marked(v, o)
+    case T.Lam{q, i, e, f} Ker.lam{T.Q1{}, l, +g}:
+      T.Lam{Bool.pick(T.Quan, U32.is_gt(Use.source(Maybe.default(&2, U32, T.Tab.get(U32, Ker.uses(g), l), 0)), 1), T.Q0{}, q), i, e, Term.marked(f, g)}
+    case T.Lam{q, i, e, f} Ker.lam{_, _, g}:
+      T.Lam{q, i, e, Term.marked(f, g)}
+    case v _:
+      v
+
 # the unit type and its value. The name "()" has the number of K.unit
 def Unit.type() -> Ker:
   Ker.enu{[X.K.unit]}
@@ -311,11 +354,16 @@ def Quan.copies.if(two: Bool) -> T.Quan:
     case False{}:
       T.Q1{}
 
+# that of a binder of 1 with these uses. The kernel cannot see that a ~ argument uses its own argument twice (Ker.Args.twice), so a variable
+# that the source then uses too often gets 0, which no check takes
+def Quan.copies.of(+u: U32) -> T.Quan:
+  Bool.pick(T.Quan, Bool.and(U32.is_gt(Use.source(u), 1), U32.is_lt(Use.kernel(u), 2)), T.Q0{}, Quan.copies.if(Use.copies(u)))
+
 # q, or 2 when q is 1 and the binder of the level l copies
 def Quan.copies(q: T.Quan, us: T.Tab<U32>, l: U32) -> T.Quan:
   match q:
     case T.Q1{}:
-      Quan.copies.if(Uses.copies(us, l))
+      Quan.copies.of(Maybe.default(&2, U32, T.Tab.get(U32, us, l), 0))
     case q:
       q
 

@@ -18,6 +18,9 @@ type Exports = {
 // what the front end gives: the bytes of a module or of a book, or why it refuses the program
 export type Outcome = { readonly bytes: Uint8Array } | { readonly refused: string };
 
+// what the front end is asked for (src/front.bend)
+export type Command = "M" | "B" | "U";
+
 // constants
 
 // FRONT in the env: another build, which stands in for the one of the repo
@@ -46,7 +49,7 @@ export const getResult = (module: WebAssembly.Module, input: Uint8Array): Outcom
   return { bytes: new Uint8Array(memory.buffer, view.getUint32(0, true), view.getUint32(4, true)).slice() };
 };
 
-const getOutcome = (module: WebAssembly.Module, command: "M" | "B", file: string): Outcome => {
+const getOutcome = (module: WebAssembly.Module, command: Command, file: string): Outcome => {
   const result = getResult(module, getSources(command, file));
   if ("refused" in result) return result;
   const { bytes } = result;
@@ -55,7 +58,7 @@ const getOutcome = (module: WebAssembly.Module, command: "M" | "B", file: string
 };
 
 // the same, and a file that cannot be read, or an engine that gives up, is a refusal too
-export const tryOutcome = (module: WebAssembly.Module, command: "M" | "B", file: string): Outcome => {
+export const tryOutcome = (module: WebAssembly.Module, command: Command, file: string): Outcome => {
   try {
     return getOutcome(module, command, file);
   } catch (error) {

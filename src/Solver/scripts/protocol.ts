@@ -72,13 +72,13 @@ type Item = Term | Def | Name | number | boolean | readonly Name[];
 // constants
 
 // the token of each term, and how many parts it has
-const TERMS = {
+export const TERMS = {
   ...{ Var: [14, 1], Ref: [15, 1], Ann: [16, 2], Let: [17, 3], Typ: [18, 1], Min: [19, 2], All: [20, 3], Lam: [21, 2], App: [22, 3] },
   ...{ Sig: [23, 3], Tup: [24, 3], Prj: [25, 1], Enu: [26, 1], Lab: [27, 1], Mat: [28, 3], Efq: [29, 0], Eql: [30, 3], Rfl: [31, 0], Rwt: [32, 3] },
 } as const satisfies Record<Term[0], readonly [number, number]>;
 const TERM_OF = new Map(Object.entries(TERMS).map(([tag, [token, parts]]) => [token as number, { tag, parts }]));
 // the other tokens. A quantity is its own token
-const TOKEN = { zero: 3, succ: 4, word: 5, letter: 6, nil: 7, cons: 8, false: 9, true: 10, noDefs: 11, defs: 12, def: 13 } as const;
+export const TOKEN = { zero: 3, succ: 4, word: 5, letter: 6, nil: 7, cons: 8, false: 9, true: 10, noDefs: 11, defs: 12, def: 13 } as const;
 
 const EFQ: Term = ["Efq"];
 const CLAIMS: readonly Claim[] = ["proven", "true"];

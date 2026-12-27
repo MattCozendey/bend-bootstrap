@@ -253,7 +253,7 @@ def Models.show(on: Bool) -> S.C(Unit):
 
 def Defs.all(s: S.St) -> List<&2, U32>:
   match s:
-    case S.St{_, T.Book{_, _, o, _}, _, _, _, _}:
+    case S.St{_, T.Book{_, _, o, _}, _, _, _, _, _}:
       List.reverse(&2, U32, o)
 
 def Model.def(A: T.Term) -> S.C(Maybe<&2, T.Term>):

@@ -110,7 +110,7 @@ jobs:
 
   # the kernel's verdict on main.bend's book, with no cache of it; and the two binaries, which must be the committed ones.
   # bin/seed.wasm is made from the base's, not from the new one: a binary that only writes itself again says nothing of
-  # where it comes from. bin/front.wasm is made from `bend -o`'s book by bin/seed.wasm, so its old bytes have no part
+  # where it comes from. bin/front.wasm is made twice: from its own book, and from `bend -o`'s, so that its old bytes have no part
   verdict:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
@@ -158,6 +158,8 @@ jobs:
         run: |
           cp bin/front.wasm "$RUNNER_TEMP/front.wasm"
           bun tools/frontSelfhost.ts "$RUNNER_TEMP/front"
+          cmp bin/front.wasm "$RUNNER_TEMP/front.wasm"
+          BEND=1 bun tools/frontSelfhost.ts "$RUNNER_TEMP/front"
           cmp bin/front.wasm "$RUNNER_TEMP/front.wasm"
 
       - name: The books of bin/front.wasm against those of bend -o
