@@ -344,9 +344,13 @@ def P.reso.if(q: Maybe<&2, X.Bytes>, +k: X.Bytes, +ctr: Bool, +w: World) -> P(U3
     case None{}:
       P.own.text(k, ctr)
     case Some{+q}:
-      P.if(U32, Bool.and(World.has(w, ctr, q), World.has(w, ctr, k)),
+      +mq = X.Names.find(World.names(w), q)
+      +mk = X.Names.find(World.names(w), k)
+      +hq = Book.has(ctr, World.book(w), mq)
+      +hk = Book.has(ctr, World.book(w), mk)
+      P.if(U32, Bool.and(hq, hk),
         u => P.fail(U32, "an unambiguous name (an alias shadows it)"),
-        u => P.pick.at(q, k, ctr, w))
+        u => P.if(U32, Bool.or(hq, Bool.not(hk)), u => P.pick.id(mq, q, World.over(w)), u => P.pick.id(mk, k, World.over(w))))
 
 # the same for a name that an alias can head
 def P.reso.text(+k: X.Bytes, +ctr: Bool) -> P(U32):
