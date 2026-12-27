@@ -14,46 +14,62 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Shared/f32.bend as F32
 import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/exec.bend as Ex
+import ../flo.bend as Fo
 import ./half.bend as H
 
 # The code after an instruction on floats
 # ---------------------------------------
 
-type Is is Data:
-  Is.bits{}
-  Is.wide{}
-  Is.tee{}
-  Is.get{}
-  Is.num{hi: U32, lo: U32}
-  Is.and{}
-  Is.less{}
-  Is.pick{}
+def Flo.instr(o: F32.Flo) -> Sx.Wasm.Instr:
+  match o:
+    case F32.Flo.add{}:
+      Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.f32{}, Sx.Wasm.Binop.add{}}
+    case F32.Flo.sub{}:
+      Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.f32{}, Sx.Wasm.Binop.sub{}}
+    case F32.Flo.mul{}:
+      Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.f32{}, Sx.Wasm.Binop.mul{}}
+    case F32.Flo.div{}:
+      Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.f32{}, Sx.Wasm.Binop.fdiv{}}
+    case F32.Flo.sqrt{}:
+      Sx.Wasm.Instr.unop{Sx.Wasm.Numtype.f32{}, Sx.Wasm.Unop.sqrt{}}
+    case F32.Flo.floor{}:
+      Sx.Wasm.Instr.unop{Sx.Wasm.Numtype.f32{}, Sx.Wasm.Unop.floor{}}
+    case F32.Flo.ceil{}:
+      Sx.Wasm.Instr.unop{Sx.Wasm.Numtype.f32{}, Sx.Wasm.Unop.ceil{}}
+    case F32.Flo.trunc{}:
+      Sx.Wasm.Instr.unop{Sx.Wasm.Numtype.f32{}, Sx.Wasm.Unop.trunc{}}
+    case F32.Flo.convert{}:
+      Sx.Wasm.Instr.cvtop{Sx.Wasm.Numtype.f32{}, Sx.Wasm.Cvtop.convert{False{}}, Sx.Wasm.Numtype.i32{}}
 
 # with the local t
-def Is.instr(i: Is, t: U32) -> Sx.Wasm.Instr:
+def Is.instr(i: Fo.Is, t: U32) -> Sx.Wasm.Instr:
   match i:
-    case Is.bits{}:
+    case Fo.Is.op{o}:
+      Flo.instr(o)
+    case Fo.Is.wrap{}:
+      Sx.Wasm.Instr.cvtop{Sx.Wasm.Numtype.i32{}, Sx.Wasm.Cvtop.wrap{}, Sx.Wasm.Numtype.i64{}}
+    case Fo.Is.from{}:
+      Sx.Wasm.Instr.cvtop{Sx.Wasm.Numtype.f32{}, Sx.Wasm.Cvtop.reinterpret{}, Sx.Wasm.Numtype.i32{}}
+    case Fo.Is.set{}:
+      Sx.Wasm.Instr.local_set{t}
+    case Fo.Is.bits{}:
       Sx.Wasm.Instr.cvtop{Sx.Wasm.Numtype.i32{}, Sx.Wasm.Cvtop.reinterpret{}, Sx.Wasm.Numtype.f32{}}
-    case Is.wide{}:
+    case Fo.Is.wide{}:
       Sx.Wasm.Instr.cvtop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Cvtop.extend{False{}}, Sx.Wasm.Numtype.i32{}}
-    case Is.tee{}:
+    case Fo.Is.tee{}:
       Sx.Wasm.Instr.local_tee{t}
-    case Is.get{}:
+    case Fo.Is.get{}:
       Sx.Wasm.Instr.local_get{t}
-    case Is.num{hi, lo}:
+    case Fo.Is.num{hi, lo}:
       Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}
-    case Is.and{}:
+    case Fo.Is.and{}:
       Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.and{}}
-    case Is.less{}:
+    case Fo.Is.less{}:
       Sx.Wasm.Instr.relop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Relop.lt{False{}}}
-    case Is.pick{}:
+    case Fo.Is.pick{}:
       Sx.Wasm.Instr.select{None{}}
 
-# the bits of the float on the stack as a word, or 0x7fc00000 for a NaN; and the same in the local t
-def Canon() -> List<&2, Is>:
-  [Is.bits{}, Is.wide{}, Is.tee{}, Is.num{0, 2143289344}, Is.get{}, Is.num{0, 2147483647}, Is.and{}, Is.num{0, 2139095041}, Is.less{}, Is.pick{}, Is.tee{}]
-
-def Is.code(js: List<&2, Is>, +t: U32, k: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
+def Is.code(js: List<&2, Fo.Is>, +t: U32, k: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
   match js:
     case Nil{}:
       k
@@ -138,24 +154,27 @@ def Is.at_pick(x: Sx.Wasm.Instr) -> Bool:
       False{}
 
 # whether x is i
-def Is.at(i: Is, t: U32, x: Sx.Wasm.Instr) -> Bool:
+def Is.at(i: Fo.Is, t: U32, x: Sx.Wasm.Instr) -> Bool:
   match i:
-    case Is.bits{}:
+    case Fo.Is.bits{}:
       Is.at_bits(x)
-    case Is.wide{}:
+    case Fo.Is.wide{}:
       Is.at_wide(x)
-    case Is.tee{}:
+    case Fo.Is.tee{}:
       Is.at_tee(x, t)
-    case Is.get{}:
+    case Fo.Is.get{}:
       Is.at_get(x, t)
-    case Is.num{hi, lo}:
+    case Fo.Is.num{hi, lo}:
       Is.at_num(x, hi, lo)
-    case Is.and{}:
+    case Fo.Is.and{}:
       Is.at_and(x)
-    case Is.less{}:
+    case Fo.Is.less{}:
       Is.at_less(x)
-    case Is.pick{}:
+    case Fo.Is.pick{}:
       Is.at_pick(x)
+    # Canon has no other
+    case _:
+      False{}
 
 def After.if(b: Bool, r: Maybe<&2, List<&2, Sx.Wasm.Instr>>) -> Maybe<&2, List<&2, Sx.Wasm.Instr>>:
   match b:
@@ -165,7 +184,7 @@ def After.if(b: Bool, r: Maybe<&2, List<&2, Sx.Wasm.Instr>>) -> Maybe<&2, List<&
       None{}
 
 # the code after the instructions js
-def After(js: List<&2, Is>, +t: U32, k: List<&2, Sx.Wasm.Instr>) -> Maybe<&2, List<&2, Sx.Wasm.Instr>>:
+def After(js: List<&2, Fo.Is>, +t: U32, k: List<&2, Sx.Wasm.Instr>) -> Maybe<&2, List<&2, Sx.Wasm.Instr>>:
   match js k:
     case Nil{} k2:
       Some{k2}
@@ -316,7 +335,7 @@ def Blind.instr(d: How, +fx: Ex.Wasm.Fixed, x: Sx.Wasm.Instr, +rest: List<&2, Sx
       Some{Ex.Wasm.step.instr(fx, x, rest, labels, results, st, ls, s)}
     case How.float{w, st2}:
       +t = Canon.local(rest)
-      Blind.float(After(Canon(), t, rest), Ex.Wasm.at(Sx.Wasm.Value, ls, t), t, w, labels, results, st2, ls, s)
+      Blind.float(After(Fo.Canon(), t, rest), Ex.Wasm.at(Sx.Wasm.Value, ls, t), t, w, labels, results, st2, ls, s)
     case How.other{}:
       None{}
 

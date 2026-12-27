@@ -86,6 +86,8 @@ def Seen.at(xs: Is(), +cn: V.Cn, +l: Lim) -> Bool:
       Lim.has(l, i) && Seen.at(rest, cn, l)
     case Con{Em.Instr.tee{i}, rest}:
       Lim.has(l, i) && Seen.at(rest, cn, l)
+    case Con{Em.Instr.flo{_, i}, rest}:
+      Lim.has(l, i) && Seen.at(rest, cn, l)
     case Con{Em.Instr.reg{i}, rest}:
       T.Reg.seen(i, cn) && Seen.at(rest, cn, l)
     case Con{Em.Instr.reg_set{i}, rest}:

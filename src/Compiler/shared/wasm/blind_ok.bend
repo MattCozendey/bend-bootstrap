@@ -16,16 +16,17 @@ import ./word.bend as W
 import ./half.bend as H
 import ./numop.bend as Q
 import ./blind.bend as Bl
+import ../flo.bend as Fo
 import ./canon.bend as Cn
 import ./bits_kept.bend as Bk
 import ./run.bend as R
 import ./model.bend as Ml
-import ./found.bend as Fo
+import ./found.bend as Fd
 
 def Values() -> Data:
   List<&2, Sx.Wasm.Value>
 
-def On(k: Fo.Code(), lb: List<&2, Ex.Wasm.Label>, rn: Nat, st: Values(), ls: Values(), fs: List<&2, Ex.Wasm.Frame>, s: Ex.Wasm.Store, cs: List<&2, Nat>) -> R.Cfg:
+def On(k: Fd.Code(), lb: List<&2, Ex.Wasm.Label>, rn: Nat, st: Values(), ls: Values(), fs: List<&2, Ex.Wasm.Frame>, s: Ex.Wasm.Store, cs: List<&2, Nat>) -> R.Cfg:
   R.Cfg.on{Con{Ex.Wasm.Frame{k, lb, rn, st, ls}, fs}, s, cs}
 
 def Put(ls: Values(), t: U32, v: Sx.Wasm.Value) -> Values():
@@ -72,8 +73,8 @@ def put.put(ls: Values(), +t: U32, +y: Sx.Wasm.Value, +w: Sx.Wasm.Value) -> {Put
 # The code Canon
 # --------------
 
-def Trail(j: Nat) -> List<&2, Bl.Is>:
-  List.drop(&2, Bl.Is, Bl.Canon(), j)
+def Trail(j: Nat) -> List<&2, Fo.Is>:
+  List.drop(&2, Fo.Is, Fo.Canon(), j)
 
 def Wide(w: Word(32n)) -> Word(64n):
   Sd.Word.extend(32n, 32n, False{}, w)
@@ -84,19 +85,19 @@ def Number(x: Word(64n)) -> Bool:
 def Pick(b: Bool, +x: Word(64n)) -> Sx.Wasm.Value:
   Bool.pick(Sx.Wasm.Value, U32.is_zero(Bool.to_u32(b)), Sx.Wasm.Value.i64{H.W64(0, 2143289344)}, Sx.Wasm.Value.i64{x})
 
-def seg.one(+fx: Ex.Wasm.Fixed, +t: U32, -k: Fo.Code(), -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: Values(), -ls: Values(), -fs: List<&2, Ex.Wasm.Frame>, s: Ex.Wasm.Store, -cs: List<&2, Nat>, -w: Word(32n)) ->
-  {Ml.Real.steps(4n, fx, On(Bl.Is.code(Bl.Canon(), t, k), lb, rn, Con{Sx.Wasm.Value.f32{w}, st}, ls, fs, s, cs)) ==
+def seg.one(+fx: Ex.Wasm.Fixed, +t: U32, -k: Fd.Code(), -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: Values(), -ls: Values(), -fs: List<&2, Ex.Wasm.Frame>, s: Ex.Wasm.Store, -cs: List<&2, Nat>, -w: Word(32n)) ->
+  {Ml.Real.steps(4n, fx, On(Bl.Is.code(Fo.Canon(), t, k), lb, rn, Con{Sx.Wasm.Value.f32{w}, st}, ls, fs, s, cs)) ==
     On(Bl.Is.code(Trail(4n), t, k), lb, rn, Con{Sx.Wasm.Value.i64{H.W64(0, 2143289344)}, Con{Sx.Wasm.Value.i64{Wide(w)}, st}}, Put(ls, t, Sx.Wasm.Value.i64{Wide(w)}), fs, s, cs) : R.Cfg}:
   match s:
     case Ex.Wasm.Store{ts, ms, gs, es, ds, xs, ws, bs}:
       {==}
 
-def seg.get(+fx: Ex.Wasm.Fixed, +t: U32, +k: Fo.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +v: Sx.Wasm.Value,
+def seg.get(+fx: Ex.Wasm.Fixed, +t: U32, +k: Fd.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +v: Sx.Wasm.Value,
   h: {Ex.Wasm.at(Sx.Wasm.Value, ls, t) == Some{v} : Maybe<&2, Sx.Wasm.Value>}) ->
   {Ml.Real.steps(1n, fx, On(Bl.Is.code(Trail(4n), t, k), lb, rn, st, ls, fs, s, cs)) == On(Bl.Is.code(Trail(5n), t, k), lb, rn, Con{v, st}, ls, fs, s, cs) : R.Cfg}:
   Equal.cong(Maybe<&2, Sx.Wasm.Value>, R.Cfg, m => On(Bl.Is.code(Trail(5n), t, k), lb, rn, Con{Maybe.default(&2, Sx.Wasm.Value, m, Sx.Wasm.Value.i32{0}), st}, ls, fs, s, cs), Ex.Wasm.at(Sx.Wasm.Value, ls, t), Some{v}, h)
 
-def seg.test(+fx: Ex.Wasm.Fixed, +t: U32, -k: Fo.Code(), -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: Values(), -ls: Values(), -fs: List<&2, Ex.Wasm.Frame>, s: Ex.Wasm.Store, -cs: List<&2, Nat>, -x: Word(64n)) ->
+def seg.test(+fx: Ex.Wasm.Fixed, +t: U32, -k: Fd.Code(), -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: Values(), -ls: Values(), -fs: List<&2, Ex.Wasm.Frame>, s: Ex.Wasm.Store, -cs: List<&2, Nat>, -x: Word(64n)) ->
   {Ml.Real.steps(6n, fx, On(Bl.Is.code(Trail(5n), t, k), lb, rn, Con{Sx.Wasm.Value.i64{x}, Con{Sx.Wasm.Value.i64{H.W64(0, 2143289344)}, Con{Sx.Wasm.Value.i64{x}, st}}}, ls, fs, s, cs)) ==
     On(k, lb, rn, Con{Pick(Number(x), x), st}, Put(ls, t, Pick(Number(x), x)), fs, s, cs) : R.Cfg}:
   match s:
@@ -120,15 +121,15 @@ def picked(+w: Word(32n)) -> {Pick(Number(Wide(w)), Wide(w)) == Bl.Canon.value(F
   %Equal.sym(Bool, Number(H.W64(0, U32{w})), Cn.Is.number(w), number(w)) : {Pick(_, H.W64(0, U32{w})) == Bl.Canon.value(F32.Float32.canon(w)) : Sx.Wasm.Value}
   pick.if(Cn.Is.number(w), w)
 
-def canon(+fx: Ex.Wasm.Fixed, +t: U32, +k: Fo.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +w: Word(32n), +old: Sx.Wasm.Value,
+def canon(+fx: Ex.Wasm.Fixed, +t: U32, +k: Fd.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +w: Word(32n), +old: Sx.Wasm.Value,
   h: {Ex.Wasm.at(Sx.Wasm.Value, ls, t) == Some{old} : Maybe<&2, Sx.Wasm.Value>}) ->
-  {Ml.Real.steps(11n, fx, On(Bl.Is.code(Bl.Canon(), t, k), lb, rn, Con{Sx.Wasm.Value.f32{w}, st}, ls, fs, s, cs)) ==
+  {Ml.Real.steps(11n, fx, On(Bl.Is.code(Fo.Canon(), t, k), lb, rn, Con{Sx.Wasm.Value.f32{w}, st}, ls, fs, s, cs)) ==
     On(k, lb, rn, Con{Bl.Canon.value(F32.Float32.canon(w)), st}, Put(ls, t, Bl.Canon.value(F32.Float32.canon(w))), fs, s, cs) : R.Cfg}:
   +x = {Sx.Wasm.Value.i64{Wide(w)} : Sx.Wasm.Value}
   +n = {Sx.Wasm.Value.i64{H.W64(0, 2143289344)} : Sx.Wasm.Value}
   +l2 = Put(ls, t, x)
   +end = {On(k, lb, rn, Con{Bl.Canon.value(F32.Float32.canon(w)), st}, Put(ls, t, Bl.Canon.value(F32.Float32.canon(w))), fs, s, cs) : R.Cfg}
-  %Equal.sym(R.Cfg, Ml.Real.steps(4n, fx, On(Bl.Is.code(Bl.Canon(), t, k), lb, rn, Con{Sx.Wasm.Value.f32{w}, st}, ls, fs, s, cs)), On(Bl.Is.code(Trail(4n), t, k), lb, rn, Con{n, Con{x, st}}, l2, fs, s, cs), seg.one(fx, t, k, lb, rn, st, ls, fs, s, cs, w)) :
+  %Equal.sym(R.Cfg, Ml.Real.steps(4n, fx, On(Bl.Is.code(Fo.Canon(), t, k), lb, rn, Con{Sx.Wasm.Value.f32{w}, st}, ls, fs, s, cs)), On(Bl.Is.code(Trail(4n), t, k), lb, rn, Con{n, Con{x, st}}, l2, fs, s, cs), seg.one(fx, t, k, lb, rn, st, ls, fs, s, cs, w)) :
     {Ml.Real.steps(7n, fx, _) == end : R.Cfg}
   %Equal.sym(R.Cfg, Ml.Real.steps(1n, fx, On(Bl.Is.code(Trail(4n), t, k), lb, rn, Con{n, Con{x, st}}, l2, fs, s, cs)), On(Bl.Is.code(Trail(5n), t, k), lb, rn, Con{x, Con{n, Con{x, st}}}, l2, fs, s, cs),
     seg.get(fx, t, k, lb, rn, Con{n, Con{x, st}}, l2, fs, s, cs, x, at.put(ls, t, x, old, h))) :
@@ -147,7 +148,7 @@ def With(s: Ex.Wasm.Store, b: Cn.Bits()) -> Ex.Wasm.Store:
   Bk.With(s, b)
 
 # x gives a float w1, that Canon makes w
-def Floats(-fx: Ex.Wasm.Fixed, -x: Sx.Wasm.Instr, -k: Fo.Code(), -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: Values(), -ls: Values(), -s: Ex.Wasm.Store, -b: Cn.Bits(), -w: Word(32n), -st2: Values()) -> Data:
+def Floats(-fx: Ex.Wasm.Fixed, -x: Sx.Wasm.Instr, -k: Fd.Code(), -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: Values(), -ls: Values(), -s: Ex.Wasm.Store, -b: Cn.Bits(), -w: Word(32n), -st2: Values()) -> Data:
   Sigma<&2, &2, Word(32n), w1 => Sigma<&2, &2, Cn.Bits(), b1 => K.P2(
     {Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Ex.Wasm.Step.next{Ex.Wasm.Frame{k, lb, rn, Con{Sx.Wasm.Value.f32{w1}, st2}, ls}, With(s, b1)} : Ex.Wasm.Step},
     {F32.Float32.canon(w1) == w : Word(32n)})>>
@@ -181,13 +182,13 @@ def bits.with(s: Ex.Wasm.Store, -b: Cn.Bits()) -> {Ex.Wasm.Store.bits(With(s, b)
     case Ex.Wasm.Store{ts, ms, gs, es, ds, xs, ws, bs}:
       {==}
 
-def given.kept(-k: Fo.Code(), -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -ls: Values(), s: Ex.Wasm.Store, -b: Cn.Bits(), -w1: Word(32n), -b1: Cn.Bits(), -r: Values()) ->
+def given.kept(-k: Fd.Code(), -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -ls: Values(), s: Ex.Wasm.Store, -b: Cn.Bits(), -w1: Word(32n), -b1: Cn.Bits(), -r: Values()) ->
   {Ex.Wasm.step.plain(Ex.Wasm.pushed(Ex.Wasm.got.f32((w1, b1)), r, With(s, b)), k, lb, rn, ls) == Ex.Wasm.Step.next{Ex.Wasm.Frame{k, lb, rn, Con{Sx.Wasm.Value.f32{w1}, r}, ls}, With(s, b1)} : Ex.Wasm.Step}:
   match s:
     case Ex.Wasm.Store{ts, ms, gs, es, ds, xs, ws, bs}:
       {==}
 
-def given.step(-fx: Ex.Wasm.Fixed, -x: Sx.Wasm.Instr, -k: Fo.Code(), -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: Values(), -ls: Values(), s: Ex.Wasm.Store, -b: Cn.Bits(), -w1: Word(32n), -b1: Cn.Bits(), -st2: Values(), -r: Values(), -o: Fl.Float.Out<32n>,
+def given.step(-fx: Ex.Wasm.Fixed, -x: Sx.Wasm.Instr, -k: Fd.Code(), -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: Values(), -ls: Values(), s: Ex.Wasm.Store, -b: Cn.Bits(), -w1: Word(32n), -b1: Cn.Bits(), -st2: Values(), -r: Values(), -o: Fl.Float.Out<32n>,
   e1: {Ex.Wasm.out(22n, 8n, o, b) == (w1, b1) : Word(32n) & Cn.Bits()}, er: {r == st2 : Values()},
   e: {Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Ex.Wasm.step.plain(Ex.Wasm.pushed(Ex.Wasm.got.f32(Ex.Wasm.out(22n, 8n, o, b)), r, With(s, b)), k, lb, rn, ls) : Ex.Wasm.Step}) ->
   {Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Ex.Wasm.Step.next{Ex.Wasm.Frame{k, lb, rn, Con{Sx.Wasm.Value.f32{w1}, st2}, ls}, With(s, b1)} : Ex.Wasm.Step}:
@@ -199,7 +200,7 @@ def given.step(-fx: Ex.Wasm.Fixed, -x: Sx.Wasm.Instr, -k: Fo.Code(), -lb: List<&
   given.kept(k, lb, rn, ls, s, b, w1, b1, r)
 
 # the engine chose the bits of what o is
-def given(-fx: Ex.Wasm.Fixed, -x: Sx.Wasm.Instr, -k: Fo.Code(), -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: Values(), -ls: Values(), s: Ex.Wasm.Store, -b: Cn.Bits(), -w: Word(32n), -st2: Values(), -r: Values(), -o: Fl.Float.Out<32n>,
+def given(-fx: Ex.Wasm.Fixed, -x: Sx.Wasm.Instr, -k: Fd.Code(), -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: Values(), -ls: Values(), s: Ex.Wasm.Store, -b: Cn.Bits(), -w: Word(32n), -st2: Values(), -r: Values(), -o: Fl.Float.Out<32n>,
   +h: {Bl.How.float{F32.Float32.out(o), r} == Bl.How.float{w, st2} : Bl.How},
   e: {Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Ex.Wasm.step.plain(Ex.Wasm.pushed(Ex.Wasm.got.f32(Ex.Wasm.out(22n, 8n, o, b)), r, With(s, b)), k, lb, rn, ls) : Ex.Wasm.Step}, c: Cn.Chosen(o, b)) -> Floats(fx, x, k, lb, rn, st, ls, s, b, w, st2):
   (+w1, c1) = c
@@ -208,7 +209,7 @@ def given(-fx: Ex.Wasm.Fixed, -x: Sx.Wasm.Instr, -k: Fo.Code(), -lb: List<&2, Ex
   (w1, (b1, (given.step(fx, x, k, lb, rn, st, ls, s, b, w1, b1, st2, r, o, e1, Equal.cong(Bl.How, Values(), q => How.rest(q, r), Bl.How.float{F32.Float32.out(o), r}, Bl.How.float{w, st2}, h), e),
     Equal.trans(Word(32n), F32.Float32.canon(w1), F32.Float32.out(o), w, e2, Equal.cong(Bl.How, Word(32n), q => How.word(q, w), Bl.How.float{F32.Float32.out(o), r}, Bl.How.float{w, st2}, h)))))
 
-def floats.unop(+fx: Ex.Wasm.Fixed, +t: Sx.Wasm.Numtype, +o: Sx.Wasm.Unop, +k: Fo.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +s: Ex.Wasm.Store, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), h: {Bl.How.unop(o, st) == Bl.How.float{w, st2} : Bl.How}) -> Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, st, ls, s, b, w, st2):
+def floats.unop(+fx: Ex.Wasm.Fixed, +t: Sx.Wasm.Numtype, +o: Sx.Wasm.Unop, +k: Fd.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +s: Ex.Wasm.Store, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), h: {Bl.How.unop(o, st) == Bl.How.float{w, st2} : Bl.How}) -> Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, st, ls, s, b, w, st2):
   match st:
     case Nil{}:
       not_float(Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, Nil{}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
@@ -253,7 +254,7 @@ def nil_one(-G: Type, a: Sx.Wasm.Value, -o: Sx.Wasm.Binop, -w: Word(32n), -st2: 
     case Sx.Wasm.Value.extern{z}:
       not_float(G, Bl.How.other{}, w, st2, h, {==})
 
-def floats.binop(+fx: Ex.Wasm.Fixed, +t: Sx.Wasm.Numtype, +o: Sx.Wasm.Binop, +k: Fo.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +s: Ex.Wasm.Store, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), h: {Bl.How.binop(o, st) == Bl.How.float{w, st2} : Bl.How}) -> Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, st, ls, s, b, w, st2):
+def floats.binop(+fx: Ex.Wasm.Fixed, +t: Sx.Wasm.Numtype, +o: Sx.Wasm.Binop, +k: Fd.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +s: Ex.Wasm.Store, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), h: {Bl.How.binop(o, st) == Bl.How.float{w, st2} : Bl.How}) -> Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, st, ls, s, b, w, st2):
   match st:
     case Nil{}:
       not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Nil{}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
@@ -423,7 +424,7 @@ def floats.binop(+fx: Ex.Wasm.Fixed, +t: Sx.Wasm.Numtype, +o: Sx.Wasm.Binop, +k:
     case Con{Sx.Wasm.Value.extern{+a}, Con{Sx.Wasm.Value.extern{+c}, +r}}:
       not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.extern{a}, Con{Sx.Wasm.Value.extern{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
 
-def floats(+fx: Ex.Wasm.Fixed, +x: Sx.Wasm.Instr, +k: Fo.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +s: Ex.Wasm.Store, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), h: {Bl.How.of(x, st) == Bl.How.float{w, st2} : Bl.How}) -> Floats(fx, x, k, lb, rn, st, ls, s, b, w, st2):
+def floats(+fx: Ex.Wasm.Fixed, +x: Sx.Wasm.Instr, +k: Fd.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +s: Ex.Wasm.Store, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), h: {Bl.How.of(x, st) == Bl.How.float{w, st2} : Bl.How}) -> Floats(fx, x, k, lb, rn, st, ls, s, b, w, st2):
   match x:
     case Sx.Wasm.Instr.const{x0}:
       not_float(Floats(fx, Sx.Wasm.Instr.const{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
@@ -668,19 +669,19 @@ def step.eq(+t: Ex.Wasm.Step, -u: Ex.Wasm.Step, +fs: List<&2, Ex.Wasm.Frame>, +c
   %Equal.sym(Ex.Wasm.Step, u, Bk.Step.with(t, b), e) : {R.Cfg.stepped(_, fs, cs) == Cfg.with(R.Cfg.stepped(t, fs, cs), b) : R.Cfg}
   stepped.with(t, fs, cs, b)
 
-def float.run(+fx: Ex.Wasm.Fixed, +x: Sx.Wasm.Instr, +k: Fo.Code(), +t: U32, +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), +r: Fo.Code(), +old: Sx.Wasm.Value, +w1: Word(32n), +b1: Cn.Bits(),
-  em: {k == Bl.Is.code(Bl.Canon(), t, r) : Fo.Code()}, eo: {Ex.Wasm.at(Sx.Wasm.Value, ls, t) == Some{old} : Maybe<&2, Sx.Wasm.Value>},
+def float.run(+fx: Ex.Wasm.Fixed, +x: Sx.Wasm.Instr, +k: Fd.Code(), +t: U32, +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), +r: Fd.Code(), +old: Sx.Wasm.Value, +w1: Word(32n), +b1: Cn.Bits(),
+  em: {k == Bl.Is.code(Fo.Canon(), t, r) : Fd.Code()}, eo: {Ex.Wasm.at(Sx.Wasm.Value, ls, t) == Some{old} : Maybe<&2, Sx.Wasm.Value>},
   e1: {Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Ex.Wasm.Step.next{Ex.Wasm.Frame{k, lb, rn, Con{Sx.Wasm.Value.f32{w1}, st2}, ls}, With(s, b1)} : Ex.Wasm.Step}, e2: {F32.Float32.canon(w1) == w : Word(32n)}) ->
   {Ml.Real.steps(11n, fx, Ml.Real.step(fx, On(Con{x, k}, lb, rn, st, ls, fs, With(s, b), cs))) == On(r, lb, rn, Con{Bl.Canon.value(w), st2}, Put(ls, t, Bl.Canon.value(w)), fs, With(s, b1), cs) : R.Cfg}:
   %Equal.sym(Ex.Wasm.Step, Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)), Ex.Wasm.Step.next{Ex.Wasm.Frame{k, lb, rn, Con{Sx.Wasm.Value.f32{w1}, st2}, ls}, With(s, b1)}, e1) :
     {Ml.Real.steps(11n, fx, R.Cfg.stepped(_, fs, cs)) == On(r, lb, rn, Con{Bl.Canon.value(w), st2}, Put(ls, t, Bl.Canon.value(w)), fs, With(s, b1), cs) : R.Cfg}
-  %Equal.sym(Fo.Code(), k, Bl.Is.code(Bl.Canon(), t, r), em) :
+  %Equal.sym(Fd.Code(), k, Bl.Is.code(Fo.Canon(), t, r), em) :
     {Ml.Real.steps(11n, fx, On(_, lb, rn, Con{Sx.Wasm.Value.f32{w1}, st2}, ls, fs, With(s, b1), cs)) == On(r, lb, rn, Con{Bl.Canon.value(w), st2}, Put(ls, t, Bl.Canon.value(w)), fs, With(s, b1), cs) : R.Cfg}
-  %e2 : {Ml.Real.steps(11n, fx, On(Bl.Is.code(Bl.Canon(), t, r), lb, rn, Con{Sx.Wasm.Value.f32{w1}, st2}, ls, fs, With(s, b1), cs)) == On(r, lb, rn, Con{Bl.Canon.value(_), st2}, Put(ls, t, Bl.Canon.value(_)), fs, With(s, b1), cs) : R.Cfg}
+  %e2 : {Ml.Real.steps(11n, fx, On(Bl.Is.code(Fo.Canon(), t, r), lb, rn, Con{Sx.Wasm.Value.f32{w1}, st2}, ls, fs, With(s, b1), cs)) == On(r, lb, rn, Con{Bl.Canon.value(_), st2}, Put(ls, t, Bl.Canon.value(_)), fs, With(s, b1), cs) : R.Cfg}
   canon(fx, t, r, lb, rn, st2, ls, fs, With(s, b1), cs, w1, old, eo)
 
-def float.near(+fx: Ex.Wasm.Fixed, +x: Sx.Wasm.Instr, +k: Fo.Code(), +t: U32, +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), +r: Fo.Code(), +old: Sx.Wasm.Value,
-  em: {k == Bl.Is.code(Bl.Canon(), t, r) : Fo.Code()}, eo: {Ex.Wasm.at(Sx.Wasm.Value, ls, t) == Some{old} : Maybe<&2, Sx.Wasm.Value>}, f: Floats(fx, x, k, lb, rn, st, ls, s, b, w, st2)) ->
+def float.near(+fx: Ex.Wasm.Fixed, +x: Sx.Wasm.Instr, +k: Fd.Code(), +t: U32, +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), +r: Fd.Code(), +old: Sx.Wasm.Value,
+  em: {k == Bl.Is.code(Fo.Canon(), t, r) : Fd.Code()}, eo: {Ex.Wasm.at(Sx.Wasm.Value, ls, t) == Some{old} : Maybe<&2, Sx.Wasm.Value>}, f: Floats(fx, x, k, lb, rn, st, ls, s, b, w, st2)) ->
   Near(fx, On(Bl.Nops(11n, r), lb, rn, Con{Bl.Canon.value(w), st2}, Put(ls, t, Bl.Canon.value(w)), fs, s, cs), Ml.Real.step(fx, On(Con{x, k}, lb, rn, st, ls, fs, With(s, b), cs))):
   (+w1, f1) = f
   (+b1, f2) = f1
@@ -688,29 +689,29 @@ def float.near(+fx: Ex.Wasm.Fixed, +x: Sx.Wasm.Instr, +k: Fo.Code(), +t: U32, +l
   (11n, (On(r, lb, rn, Con{Bl.Canon.value(w), st2}, Put(ls, t, Bl.Canon.value(w)), fs, s, cs), (b1, ({==}, (float.run(fx, x, k, t, lb, rn, st, ls, fs, s, cs, b, w, st2, r, old, w1, b1, em, eo, e1, e2), {==})))))
 
 # a float, then Canon
-def near.float(m: Maybe<&2, Fo.Code()>, o: Maybe<&2, Sx.Wasm.Value>, +fx: Ex.Wasm.Fixed, +x: Sx.Wasm.Instr, +k: Fo.Code(), +t: U32, +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +b: Cn.Bits(), +w: Word(32n), +st2: Values(),
-  em: {Bl.After(Bl.Canon(), t, k) == m : Maybe<&2, Fo.Code()>}, eo: {Ex.Wasm.at(Sx.Wasm.Value, ls, t) == o : Maybe<&2, Sx.Wasm.Value>}, f: Floats(fx, x, k, lb, rn, st, ls, s, b, w, st2)) ->
+def near.float(m: Maybe<&2, Fd.Code()>, o: Maybe<&2, Sx.Wasm.Value>, +fx: Ex.Wasm.Fixed, +x: Sx.Wasm.Instr, +k: Fd.Code(), +t: U32, +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +b: Cn.Bits(), +w: Word(32n), +st2: Values(),
+  em: {Bl.After(Fo.Canon(), t, k) == m : Maybe<&2, Fd.Code()>}, eo: {Ex.Wasm.at(Sx.Wasm.Value, ls, t) == o : Maybe<&2, Sx.Wasm.Value>}, f: Floats(fx, x, k, lb, rn, st, ls, s, b, w, st2)) ->
   Nearly(fx, R.Cfg.blind(Bl.Blind.float(m, o, t, w, lb, rn, st2, ls, s), s, fs, cs), Ml.Real.step(fx, On(Con{x, k}, lb, rn, st, ls, fs, With(s, b), cs))):
   match m o:
     case Some{+r} Some{+old}:
-      Inr{float.near(fx, x, k, t, lb, rn, st, ls, fs, s, cs, b, w, st2, r, old, Fo.after(Bl.Canon(), t, k, r, em), eo, f)}
+      Inr{float.near(fx, x, k, t, lb, rn, st, ls, fs, s, cs, b, w, st2, r, old, Fd.after(Fo.Canon(), t, k, r, em), eo, f)}
     case Some{r} None{}:
       Inl{{==}}
     case None{} _:
       Inl{{==}}
 
-def near.instr(d: Bl.How, +fx: Ex.Wasm.Fixed, +x: Sx.Wasm.Instr, +k: Fo.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +b: Cn.Bits(), h: {Bl.How.of(x, st) == d : Bl.How}) ->
+def near.instr(d: Bl.How, +fx: Ex.Wasm.Fixed, +x: Sx.Wasm.Instr, +k: Fd.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +b: Cn.Bits(), h: {Bl.How.of(x, st) == d : Bl.How}) ->
   Nearly(fx, R.Cfg.blind(Bl.Blind.instr(d, fx, x, k, lb, rn, st, ls, s), s, fs, cs), Ml.Real.step(fx, On(Con{x, k}, lb, rn, st, ls, fs, With(s, b), cs))):
   match d:
     case Bl.How.plain{}:
       Inr{at_once(fx, R.Cfg.stepped(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), fs, cs), Ml.Real.step(fx, On(Con{x, k}, lb, rn, st, ls, fs, With(s, b), cs)), b,
         step.eq(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)), fs, cs, b, Bk.instr(fx, x, k, lb, rn, st, ls, h, s, b)))}
     case Bl.How.float{+w, +st2}:
-      near.float(Bl.After(Bl.Canon(), Bl.Canon.local(k), k), Ex.Wasm.at(Sx.Wasm.Value, ls, Bl.Canon.local(k)), fx, x, k, Bl.Canon.local(k), lb, rn, st, ls, fs, s, cs, b, w, st2, {==}, {==}, floats(fx, x, k, lb, rn, st, ls, s, b, w, st2, h))
+      near.float(Bl.After(Fo.Canon(), Bl.Canon.local(k), k), Ex.Wasm.at(Sx.Wasm.Value, ls, Bl.Canon.local(k)), fx, x, k, Bl.Canon.local(k), lb, rn, st, ls, fs, s, cs, b, w, st2, {==}, {==}, floats(fx, x, k, lb, rn, st, ls, s, b, w, st2, h))
     case Bl.How.other{}:
       Inl{{==}}
 
-def near.first(k: Fo.Code(), +fx: Ex.Wasm.Fixed, +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +b: Cn.Bits()) ->
+def near.first(k: Fd.Code(), +fx: Ex.Wasm.Fixed, +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +fs: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +b: Cn.Bits()) ->
   Nearly(fx, R.Cfg.step(fx, On(k, lb, rn, st, ls, fs, s, cs)), Ml.Real.step(fx, On(k, lb, rn, st, ls, fs, With(s, b), cs))):
   match k:
     case Nil{}:

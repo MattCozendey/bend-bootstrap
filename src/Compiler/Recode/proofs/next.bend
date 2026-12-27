@@ -227,6 +227,8 @@ def sub.next(o: Fl.Op, +e: Fl.Val, +n: Nat, +s: Maybe<&2, Nat>, +l: Nat, +N: U32
       sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
     case Fl.Op.prim{Nt.Prim.word_tail{_}, +a0, +b0}:
       sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+    case Fl.Op.prim{Nt.Prim.f32{_}, +a0, +b0}:
+      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
     case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0}:
       sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
 
@@ -299,6 +301,8 @@ def and.next(o: Fl.Op, +ls: Rc.Levels(), +e: Fl.Val, +g: Fl.Val, +X: Fl.Val, +a:
     case Fl.Op.prim{Nt.Prim.u32_word{}, +a0, +b0}:
       and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
     case Fl.Op.prim{Nt.Prim.word_tail{_}, +a0, +b0}:
+      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
+    case Fl.Op.prim{Nt.Prim.f32{_}, +a0, +b0}:
       and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
     case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0}:
       and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)

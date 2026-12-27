@@ -1,6 +1,7 @@
 import Base
 import ../shared/leb.bend as Lb
 import ../shared/bytes.bend as By
+import ../shared/flo.bend as Fo
 import ../Names/impl.bend as Nm
 import ../Native/impl.bend as Nt
 import ../Emit/impl.bend as Em
@@ -293,6 +294,36 @@ def Out.mask(m: Em.Mask, o: Out) -> Out:
     case Em.Mask.no_data{}:
       Out.byte(125, Out.byte(240, Out.byte(128, Out.byte(128, Out.byte(128, Out.byte(128, o))))))
 
+# the code js with the local t
+def Out.flo(js: List<&2, Fo.Is>, +t: U32, o: Out) -> Out:
+  match js:
+    case Nil{}:
+      o
+    case Con{Fo.Is.op{x}, rest}:
+      Out.flo(rest, t, Out.byte(Fo.Flo.byte(x), o))
+    case Con{Fo.Is.wrap{}, rest}:
+      Out.flo(rest, t, Out.byte(167, o))
+    case Con{Fo.Is.from{}, rest}:
+      Out.flo(rest, t, Out.byte(190, o))
+    case Con{Fo.Is.bits{}, rest}:
+      Out.flo(rest, t, Out.byte(188, o))
+    case Con{Fo.Is.wide{}, rest}:
+      Out.flo(rest, t, Out.byte(173, o))
+    case Con{Fo.Is.set{}, rest}:
+      Out.flo(rest, t, Out.uleb(t, Out.byte(33, o)))
+    case Con{Fo.Is.tee{}, rest}:
+      Out.flo(rest, t, Out.uleb(t, Out.byte(34, o)))
+    case Con{Fo.Is.get{}, rest}:
+      Out.flo(rest, t, Out.uleb(t, Out.byte(32, o)))
+    case Con{Fo.Is.num{hi, lo}, rest}:
+      Out.flo(rest, t, Out.sleb(hi, lo, Out.byte(66, o)))
+    case Con{Fo.Is.and{}, rest}:
+      Out.flo(rest, t, Out.byte(131, o))
+    case Con{Fo.Is.less{}, rest}:
+      Out.flo(rest, t, Out.byte(84, o))
+    case Con{Fo.Is.pick{}, rest}:
+      Out.flo(rest, t, Out.byte(27, o))
+
 # the number of the function f
 def Out.fn(f: Nt.Fn, o: Out) -> Out:
   match f:
@@ -362,6 +393,8 @@ def Out.code(xs: List<&2, Em.Instr>, o: Out) -> Out:
       Out.code(rest, Out.byte(0, Out.byte(1, Out.byte(67, Out.byte(55, o)))))
     case Con{Em.Instr.flat_grow{}, rest}:
       Out.code(rest, Out.byte(1, Out.byte(64, o)))
+    case Con{Em.Instr.flo{x, t}, rest}:
+      Out.code(rest, Out.flo(Fo.Flo.code(x), t, o))
 
 # o with the types and numbers of the locals of a function
 def Out.locals(ls: Maybe<&2, U32>, o: Out) -> Out:

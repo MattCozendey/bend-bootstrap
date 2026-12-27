@@ -12,6 +12,7 @@ import ../../Names/proof.bend as Np
 import ../../shared/leb.bend as Lb
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
+import ../../shared/flo.bend as Fo
 import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md
 import ../../Link/impl.bend as Lk
@@ -58,6 +59,35 @@ def mask.has(m: Em.Mask, +ts: Toks(), +s: Nt.Side, +k: N.Name(), h: H.True(Toks.
       h
     case Em.Mask.no_data{}:
       h
+
+def flo.has(js: List<&2, Fo.Is>, -t: U32, -ts: Toks(), -s: Nt.Side, -k: N.Name(), h: H.True(Toks.has(ts, s, k))) -> H.True(Toks.has(To.toks.flo(js, t, ts), s, k)):
+  match js:
+    case Nil{}:
+      h
+    case Con{Fo.Is.op{_}, rest}:
+      flo.has(rest, t, ts, s, k, h)
+    case Con{Fo.Is.wrap{}, rest}:
+      flo.has(rest, t, ts, s, k, h)
+    case Con{Fo.Is.from{}, rest}:
+      flo.has(rest, t, ts, s, k, h)
+    case Con{Fo.Is.bits{}, rest}:
+      flo.has(rest, t, ts, s, k, h)
+    case Con{Fo.Is.wide{}, rest}:
+      flo.has(rest, t, ts, s, k, h)
+    case Con{Fo.Is.and{}, rest}:
+      flo.has(rest, t, ts, s, k, h)
+    case Con{Fo.Is.less{}, rest}:
+      flo.has(rest, t, ts, s, k, h)
+    case Con{Fo.Is.pick{}, rest}:
+      flo.has(rest, t, ts, s, k, h)
+    case Con{Fo.Is.set{}, rest}:
+      flo.has(rest, t, ts, s, k, h)
+    case Con{Fo.Is.tee{}, rest}:
+      flo.has(rest, t, ts, s, k, h)
+    case Con{Fo.Is.get{}, rest}:
+      flo.has(rest, t, ts, s, k, h)
+    case Con{Fo.Is.num{_, _}, rest}:
+      flo.has(rest, t, ts, s, k, h)
 
 def fn.has(f: Nt.Fn, +ts: Toks(), +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(N.Fn.is(f, s, k), Toks.has(ts, s, k)))) -> H.True(Toks.has(To.toks.fn(f, ts), s, k)):
   match f:
@@ -125,6 +155,8 @@ def toks.has(xs: List<&2, Em.Instr>, +ts: Toks(), +s: Nt.Side, +k: N.Name(), h: 
       toks.has(rest, ts, s, k, h)
     case Con{Em.Instr.flat_store{}, +rest}:
       toks.has(rest, ts, s, k, h)
+    case Con{Em.Instr.flo{+o, +t}, +rest}:
+      flo.has(Fo.Flo.code(o), t, To.toks(rest, ts), s, k, toks.has(rest, ts, s, k, h))
     case Con{Em.Instr.flat_grow{}, +rest}:
       toks.has(rest, ts, s, k, h)
 

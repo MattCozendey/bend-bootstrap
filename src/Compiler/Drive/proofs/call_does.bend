@@ -27,6 +27,7 @@ import ./val_words.bend as Vw
 import ./name_pair.bend as Np
 import ./call_num.bend as Nu
 import ./call_words.bend as Wo
+import ../../../Shared/f32.bend as F32
 
 # Kinds
 # -----
@@ -75,9 +76,26 @@ def pred.of(n: Nat, -y: Nt.Number) -> R.True(Gives(Nt.Prim.run(Nt.Prim.nat_pred{
     case 1n+_:
       {==}
 
+def flo.kind(two: Bool, -o: F32.Flo, x: Maybe<&2, Word(32n)>, y: Maybe<&2, Word(32n)>) -> R.True(Gives(Nt.Flo.number(two, o, x, y), Nt.Num.word{32n})):
+  match two x y:
+    case True{} Some{_} Some{_}:
+      {==}
+    case True{} Some{_} None{}:
+      {==}
+    case True{} None{} Some{_}:
+      {==}
+    case True{} None{} None{}:
+      {==}
+    case False{} Some{_} _:
+      {==}
+    case False{} None{} _:
+      {==}
+
 # an operation gives a number of its kind
 def prim.kind(p: Nt.Prim, x: Nt.Number, y: Nt.Number) -> R.True(Gives(Nt.Prim.run(p, x, y), Nt.Prim.num(p))):
   match p x y:
+    case Nt.Prim.f32{+o} +x0 +y0:
+      flo.kind(F32.Flo.is_two(o), o, Nt.Number.float(x0), Nt.Number.float(y0))
     case Nt.Prim.nat_add{} Nt.Number.nat{_} Nt.Number.nat{_}:
       {==}
     case Nt.Prim.nat_add{} Nt.Number.nat{_} Nt.Number.u32{_}:

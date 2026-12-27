@@ -24,6 +24,11 @@ import ./num.bend as N
 import ./amount.bend as Am
 import ./run.bend as R
 import ./step.bend as S
+import ./locals.bend as Lc
+import ../../../Shared/f32.bend as F32
+import ../flo.bend as Fo
+import ./blind.bend as Bl
+import ./floats.bend as Fs
 
 # Values
 # ------
@@ -745,6 +750,8 @@ type Fr is Data:
   Fr.set{}
   # if with one result
   Fr.if{a: List<&2, Fr>, b: List<&2, Fr>}
+  # an operation on floats, with the local t
+  Fr.flo{o: F32.Flo}
 
 # the code fs with the local t, then ws
 def Fr.put(+t: U32, fs: List<&2, Fr>, ws: List<&2, C.As>) -> List<&2, C.As>:
@@ -761,6 +768,8 @@ def Fr.put(+t: U32, fs: List<&2, Fr>, ws: List<&2, C.As>) -> List<&2, C.As>:
       Con{C.As.set{t}, Fr.put(t, rest, ws)}
     case Con{Fr.if{a, b}, rest}:
       Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}
+    case Con{Fr.flo{o}, rest}:
+      Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}
 
 # the stack, and the word in the local t
 type Mc is Data:
@@ -796,6 +805,24 @@ def Then.mc(r: Maybe<&2, Mc>, more: Els() -> U32 -> U32 -> Maybe<&2, Mc>) -> May
     case None{}:
       None{}
 
+def Flo.lo(o: F32.Flo, x: U32, y: U32) -> U32:
+  match x y:
+    case U32{a} U32{b}:
+      U32{F32.Flo.run(o, a, b)}
+
+def Flo.done(+x: U32, st: Els()) -> Maybe<&2, Mc>:
+  Some{Mc{Con{El.w{0, x}, st}, 0, x}}
+
+# after an operation on floats of two words or one
+def Flo.exec(two: Bool, o: F32.Flo, st: Els()) -> Maybe<&2, Mc>:
+  match two st:
+    case True{} Con{El.w{_, y}, Con{El.w{_, x}, r}}:
+      Flo.done(Flo.lo(o, x, y), r)
+    case False{} Con{El.w{_, +x}, r}:
+      Flo.done(Flo.lo(o, x, x), r)
+    case _ _:
+      None{}
+
 # run fs on the stack st, with the word hi, lo in t; None{} when it does more
 # than compute
 def Fr.exec(fs: List<&2, Fr>, +st: Els(), +hi: U32, +lo: U32) -> Maybe<&2, Mc>:
@@ -824,6 +851,8 @@ def Fr.exec(fs: List<&2, Fr>, +st: Els(), +hi: U32, +lo: U32) -> Maybe<&2, Mc>:
       Fr.exec(rest, st0, h, l)
     case Con{Fr.if{a, b}, rest} Con{El.t{c}, +st0}:
       Then.mc(Bool.pick(Maybe<&2, Mc>, c, Fr.exec(a, st0, hi, lo), Fr.exec(b, st0, hi, lo)), st1 => h => l => Fr.exec(rest, st1, h, l))
+    case Con{Fr.flo{+o}, rest} st0:
+      Then.mc(Flo.exec(F32.Flo.is_two(o), o, st0), st1 => h => l => Fr.exec(rest, st1, h, l))
     case _ _:
       None{}
 
@@ -831,37 +860,10 @@ def Fr.exec(fs: List<&2, Fr>, +st: Els(), +hi: U32, +lo: U32) -> Maybe<&2, Mc>:
 # -----------------------
 
 def put(+ls: Values(), +t: U32, v: Sx.Wasm.Value) -> Values():
-  Ex.Wasm.put(Sx.Wasm.Value, ls, t, v)
+  Lc.put(ls, t, v)
 
 def InLocals(t: U32, ls: Values()) -> Data:
-  {Nat.is_lt(U32.to_nat(t), List.length(&2, Sx.Wasm.Value, ls)) == True{} : Bool}
-
-def put.set(+ls: Values(), +t: U32, +v: Sx.Wasm.Value) -> {put(ls, t, v) == List.set(&2, Sx.Wasm.Value, ls, U32.to_nat(t), v) : Values()}:
-  %I.put(Sx.Wasm.Value, ls, U32.to_nat(t), v, A.fits.u32(t)) : {put(ls, t, v) == _ : Values()}
-  Equal.cong(U32, Values(), u => put(ls, u, v), t, U32.from_nat(U32.to_nat(t)), Equal.sym(U32, U32.from_nat(U32.to_nat(t)), t, V.back(t)))
-
-# the local t, after a write to it
-def at.put(+ls: Values(), +t: U32, +v: Sx.Wasm.Value, +h: InLocals(t, ls)) -> {Ex.Wasm.at(Sx.Wasm.Value, put(ls, t, v), t) == Some{v} : Maybe<&2, Sx.Wasm.Value>}:
-  +us = List.set(&2, Sx.Wasm.Value, ls, U32.to_nat(t), v)
-  %Equal.sym(Values(), put(ls, t, v), us, put.set(ls, t, v)) : {Ex.Wasm.at(Sx.Wasm.Value, _, t) == Some{v} : Maybe<&2, Sx.Wasm.Value>}
-  %V.back(t) : {Ex.Wasm.at(Sx.Wasm.Value, us, _) == Some{v} : Maybe<&2, Sx.Wasm.Value>}
-  Equal.trans(Maybe<&2, Sx.Wasm.Value>, Ex.Wasm.at(Sx.Wasm.Value, us, U32.from_nat(U32.to_nat(t))), List.get(&2, Sx.Wasm.Value, us, U32.to_nat(t)), Some{v}, I.at(Sx.Wasm.Value, us, U32.to_nat(t), A.fits.u32(t)), I.get.set(Sx.Wasm.Value, ls, U32.to_nat(t), v, h))
-
-def set.set(ls: Values(), i: Nat, -v: Sx.Wasm.Value, +w: Sx.Wasm.Value) -> {List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, i, v), i, w) == List.set(&2, Sx.Wasm.Value, ls, i, w) : Values()}:
-  match ls i:
-    case Nil{} _:
-      {==}
-    case Con{_, _} 0n:
-      {==}
-    case Con{+x, +rest} 1n++p:
-      Equal.cong(Values(), Values(), l => Con{x, l}, List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, rest, p, v), p, w), List.set(&2, Sx.Wasm.Value, rest, p, w), set.set(rest, p, v, w))
-
-def put.put(+ls: Values(), +t: U32, +v: Sx.Wasm.Value, +w: Sx.Wasm.Value) -> {put(put(ls, t, v), t, w) == put(ls, t, w) : Values()}:
-  +i = U32.to_nat(t)
-  %Equal.sym(Values(), put(ls, t, v), List.set(&2, Sx.Wasm.Value, ls, i, v), put.set(ls, t, v)) : {put(_, t, w) == put(ls, t, w) : Values()}
-  %Equal.sym(Values(), put(List.set(&2, Sx.Wasm.Value, ls, i, v), t, w), List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, i, v), i, w), put.set(List.set(&2, Sx.Wasm.Value, ls, i, v), t, w)) : {_ == put(ls, t, w) : Values()}
-  %Equal.sym(Values(), put(ls, t, w), List.set(&2, Sx.Wasm.Value, ls, i, w), put.set(ls, t, w)) : {List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, i, v), i, w) == _ : Values()}
-  set.set(ls, i, v, w)
+  Lc.InLocals(t, ls)
 
 # a run before the code xs, with the stack st on base, and hi, lo in the local t
 # of ls
@@ -933,6 +935,91 @@ def if.run(m: Maybe<&2, Mc>, c: Bool, +a: List<&2, Fr>, +b: List<&2, Fr>, +rest:
         S.if(fx, e, False{}, C.As.code(Fr.put(t, a, Nil{}), Nil{}), C.As.code(Fr.put(t, b, Nil{}), Nil{}), k, Vals(st, base), put(ls, t, S.V(H.W64(hi, lo))), s),
         branch(Fr.put(t, b, Nil{}), rest, fx, e, t, ws, st, base, ls, hi, lo, s, m2, z, ca, st1, h1, l1, ihb(Mc{st1, h1, l1}, q), ih(st1, h1, l1, eq)))
 
+# Operations on floats
+# --------------------
+
+def flo.wide(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -d: R.Cfg, +j: Nat, +z: Nat, h: {Nat.is_le(j, 18n) == True{} : Bool}, p: R.Goes(fx, c, d, Nat.add(j, z), z)) -> R.Goes(fx, c, d, Nat.add(18n, z), z):
+  R.wide(fx, c, d, Nat.add(j, z), z, Nat.add(18n, z), z, p, (%K.add.comm(z, j) : {Nat.is_le(_, Nat.add(18n, z)) == True{} : Bool}; %K.add.comm(z, 18n) : {Nat.is_le(Nat.add(z, j), _) == True{} : Bool}; K.le.mono(z, j, 18n, h) : {Nat.is_le(Nat.add(j, z), Nat.add(18n, z)) == True{} : Bool}), K.le.refl(z))
+
+def flo.two(o: F32.Flo, +h1: U32, +a: Word(32n), +h2: U32, +b: Word(32n), +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +r: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +z: Nat, +ht: InLocals(t, ls), h: {F32.Flo.is_two(o) == True{} : Bool}) ->
+  R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z):
+  match o:
+    case F32.Flo.add{}:
+      Fs.two(fx, e, t, F32.Flo.add{}, F32.Flo.run(F32.Flo.add{}, a, b), h1, a, h2, b, C.As.code(ws, Nil{}), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.in.put(ls, t, S.V(H.W64(hi, lo)), ht))
+    case F32.Flo.sub{}:
+      Fs.two(fx, e, t, F32.Flo.sub{}, F32.Flo.run(F32.Flo.sub{}, a, b), h1, a, h2, b, C.As.code(ws, Nil{}), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.in.put(ls, t, S.V(H.W64(hi, lo)), ht))
+    case F32.Flo.mul{}:
+      Fs.two(fx, e, t, F32.Flo.mul{}, F32.Flo.run(F32.Flo.mul{}, a, b), h1, a, h2, b, C.As.code(ws, Nil{}), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.in.put(ls, t, S.V(H.W64(hi, lo)), ht))
+    case F32.Flo.div{}:
+      Fs.two(fx, e, t, F32.Flo.div{}, F32.Flo.run(F32.Flo.div{}, a, b), h1, a, h2, b, C.As.code(ws, Nil{}), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.in.put(ls, t, S.V(H.W64(hi, lo)), ht))
+    case F32.Flo.sqrt{}:
+      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.sqrt{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.sqrt{}, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.sqrt{}, a, b))), s), Nat.add(18n, z), z), h)
+    case F32.Flo.floor{}:
+      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.floor{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.floor{}, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.floor{}, a, b))), s), Nat.add(18n, z), z), h)
+    case F32.Flo.ceil{}:
+      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.ceil{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.ceil{}, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.ceil{}, a, b))), s), Nat.add(18n, z), z), h)
+    case F32.Flo.trunc{}:
+      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.trunc{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.trunc{}, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.trunc{}, a, b))), s), Nat.add(18n, z), z), h)
+    case F32.Flo.convert{}:
+      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.convert{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.convert{}, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.convert{}, a, b))), s), Nat.add(18n, z), z), h)
+
+def flo.one(o: F32.Flo, +h1: U32, +a: Word(32n), +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +r: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +z: Nat, +ht: InLocals(t, ls), h: {F32.Flo.is_two(o) == False{} : Bool}) ->
+  R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), Nat.add(18n, z), z):
+  match o:
+    case F32.Flo.add{}:
+      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.add{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.add{}, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.add{}, a, a))), s), Nat.add(18n, z), z), Equal.sym(Bool, True{}, False{}, h))
+    case F32.Flo.sub{}:
+      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.sub{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.sub{}, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.sub{}, a, a))), s), Nat.add(18n, z), z), Equal.sym(Bool, True{}, False{}, h))
+    case F32.Flo.mul{}:
+      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.mul{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.mul{}, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.mul{}, a, a))), s), Nat.add(18n, z), z), Equal.sym(Bool, True{}, False{}, h))
+    case F32.Flo.div{}:
+      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.div{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.div{}, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.div{}, a, a))), s), Nat.add(18n, z), z), Equal.sym(Bool, True{}, False{}, h))
+    case F32.Flo.sqrt{}:
+      flo.wide(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.sqrt{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.sqrt{}, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.sqrt{}, a, a))), s), 14n, z, {==}, Fs.one(fx, e, t, F32.Flo.sqrt{}, F32.Flo.run(F32.Flo.sqrt{}, a, a), S.V(H.W64(hi, lo)), h1, a, C.As.code(ws, Nil{}), Vals(r, base), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.at.put(ls, t, S.V(H.W64(hi, lo)), ht)))
+    case F32.Flo.floor{}:
+      flo.wide(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.floor{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.floor{}, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.floor{}, a, a))), s), 14n, z, {==}, Fs.one(fx, e, t, F32.Flo.floor{}, F32.Flo.run(F32.Flo.floor{}, a, a), S.V(H.W64(hi, lo)), h1, a, C.As.code(ws, Nil{}), Vals(r, base), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.at.put(ls, t, S.V(H.W64(hi, lo)), ht)))
+    case F32.Flo.ceil{}:
+      flo.wide(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.ceil{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.ceil{}, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.ceil{}, a, a))), s), 14n, z, {==}, Fs.one(fx, e, t, F32.Flo.ceil{}, F32.Flo.run(F32.Flo.ceil{}, a, a), S.V(H.W64(hi, lo)), h1, a, C.As.code(ws, Nil{}), Vals(r, base), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.at.put(ls, t, S.V(H.W64(hi, lo)), ht)))
+    case F32.Flo.trunc{}:
+      flo.wide(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.trunc{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.trunc{}, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.trunc{}, a, a))), s), 14n, z, {==}, Fs.one(fx, e, t, F32.Flo.trunc{}, F32.Flo.run(F32.Flo.trunc{}, a, a), S.V(H.W64(hi, lo)), h1, a, C.As.code(ws, Nil{}), Vals(r, base), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.at.put(ls, t, S.V(H.W64(hi, lo)), ht)))
+    case F32.Flo.convert{}:
+      flo.wide(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.convert{}), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(F32.Flo.convert{}, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(F32.Flo.convert{}, a, a))), s), 5n, z, {==}, Fs.number(fx, e, t, F32.Flo.run(F32.Flo.convert{}, a, a), h1, a, C.As.code(ws, Nil{}), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}))
+
+def flo.run(two: Bool, st: Els(), +o: F32.Flo, +rest: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc, +z: Nat, +ht: InLocals(t, ls),
+  h: {F32.Flo.is_two(o) == two : Bool}, eq: {Then.mc(Flo.exec(two, o, st), st1 => h1 => l1 => Fr.exec(rest, st1, h1, l1)) == Some{m2} : Maybe<&2, Mc>},
+  ih: @st1: Els() -> @h1: U32 -> @l1: U32 -> @d: {Fr.exec(rest, st1, h1, l1) == Some{m2} : Maybe<&2, Mc>} -> Gets(fx, e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s, m2, ws, z)) -> Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s, m2, ws, z):
+  match two st:
+    case True{} Con{El.w{+h2, U32{+b}}, Con{El.w{+h1, U32{+a}}, +r}}:
+      R.trans(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Con{El.w{h2, U32{b}}, Con{El.w{h1, U32{a}}, r}}, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{0, U32{F32.Flo.run(o, a, b)}}, r}, base, ls, t, 0, U32{F32.Flo.run(o, a, b)}, s), Done(m2, e, ws, base, ls, t, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
+        (%Lc.put.put(ls, t, S.V(H.W64(hi, lo)), Fs.W(F32.Flo.run(o, a, b))) : R.Goes(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Con{El.w{h2, U32{b}}, Con{El.w{h1, U32{a}}, r}}, base, ls, t, hi, lo, s), S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, _, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z));
+         flo.two(o, h1, a, h2, b, fx, e, t, Fr.put(t, rest, ws), r, base, ls, hi, lo, s, Co.Cost(Fr.put(t, rest, ws), z), ht, h)
+         : R.Goes(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Con{El.w{h2, U32{b}}, Con{El.w{h1, U32{a}}, r}}, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{0, U32{F32.Flo.run(o, a, b)}}, r}, base, ls, t, 0, U32{F32.Flo.run(o, a, b)}, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z))),
+        ih(Con{El.w{0, U32{F32.Flo.run(o, a, b)}}, r}, 0, U32{F32.Flo.run(o, a, b)}, eq))
+    case False{} Con{El.w{+h1, U32{+a}}, +r}:
+      R.trans(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Con{El.w{h1, U32{a}}, r}, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{0, U32{F32.Flo.run(o, a, a)}}, r}, base, ls, t, 0, U32{F32.Flo.run(o, a, a)}, s), Done(m2, e, ws, base, ls, t, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
+        (%Lc.put.put(ls, t, S.V(H.W64(hi, lo)), Fs.W(F32.Flo.run(o, a, a))) : R.Goes(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Con{El.w{h1, U32{a}}, r}, base, ls, t, hi, lo, s), S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, _, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z));
+         flo.one(o, h1, a, fx, e, t, Fr.put(t, rest, ws), r, base, ls, hi, lo, s, Co.Cost(Fr.put(t, rest, ws), z), ht, h)
+         : R.Goes(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Con{El.w{h1, U32{a}}, r}, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{0, U32{F32.Flo.run(o, a, a)}}, r}, base, ls, t, 0, U32{F32.Flo.run(o, a, a)}, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z))),
+        ih(Con{El.w{0, U32{F32.Flo.run(o, a, a)}}, r}, 0, U32{F32.Flo.run(o, a, a)}, eq))
+    case True{} Nil{}:
+      K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Nil{}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case False{} Nil{}:
+      K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Nil{}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case True{} Con{El.u{+x}, +r}:
+      K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Con{El.u{x}, r}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case False{} Con{El.u{+x}, +r}:
+      K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Con{El.u{x}, r}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case True{} Con{El.t{+x}, +r}:
+      K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Con{El.t{x}, r}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case False{} Con{El.t{+x}, +r}:
+      K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Con{El.t{x}, r}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case True{} Con{El.w{+h2, +y}, Nil{}}:
+      K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Con{El.w{h2, y}, Nil{}}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case True{} Con{El.w{+h2, +y}, Con{El.u{+x}, +r}}:
+      K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Con{El.w{h2, y}, Con{El.u{x}, r}}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case True{} Con{El.w{+h2, +y}, Con{El.t{+x}, +r}}:
+      K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, Con{El.w{h2, y}, Con{El.t{x}, r}}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+
 def mask.word(m: C.Mask) -> {S.V(C.Mask.word(m)) == S.V(H.W64(Mask.hi(m), Mask.lo(m))) : Sx.Wasm.Value}:
   match m:
     case C.Mask.ones{}:
@@ -981,17 +1068,17 @@ def run(fs: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, 
         run(rest, fx, e, t, ws, Con{El.w{Mask.hi(m), Mask.lo(m)}, st0}, base, ls, hi, lo, s, m2, z, ht, eq))
     case Con{Fr.get{}, +rest} +st0:
       R.then(fx, Pos(e, Con{C.As.get{t}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{hi, lo}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
-        S.get(fx, e, t, S.V(H.W64(hi, lo)), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s, at.put(ls, t, S.V(H.W64(hi, lo)), ht)),
+        S.get(fx, e, t, S.V(H.W64(hi, lo)), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s, Lc.at.put(ls, t, S.V(H.W64(hi, lo)), ht)),
         run(rest, fx, e, t, ws, Con{El.w{hi, lo}, st0}, base, ls, hi, lo, s, m2, z, ht, eq))
     case Con{Fr.tee{}, +rest} Con{El.w{+h, +l}, +st0}:
       R.then(fx, Pos(e, Con{C.As.tee{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{h, l}, st0}, base, ls, t, h, l, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
-        (%put.put(ls, t, S.V(H.W64(hi, lo)), S.V(H.W64(h, l))) : {R.Cfg.step(fx, Pos(e, Con{C.As.tee{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s)) == S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(Con{El.w{h, l}, st0}, base), _, s) : R.Cfg};
+        (%Lc.put.put(ls, t, S.V(H.W64(hi, lo)), S.V(H.W64(h, l))) : {R.Cfg.step(fx, Pos(e, Con{C.As.tee{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s)) == S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(Con{El.w{h, l}, st0}, base), _, s) : R.Cfg};
          S.tee(fx, e, t, S.V(H.W64(h, l)), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s)
          : {R.Cfg.step(fx, Pos(e, Con{C.As.tee{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s)) == Pos(e, Fr.put(t, rest, ws), Con{El.w{h, l}, st0}, base, ls, t, h, l, s) : R.Cfg}),
         run(rest, fx, e, t, ws, Con{El.w{h, l}, st0}, base, ls, h, l, s, m2, z, ht, eq))
     case Con{Fr.set{}, +rest} Con{El.w{+h, +l}, +st0}:
       R.then(fx, Pos(e, Con{C.As.set{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), st0, base, ls, t, h, l, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
-        (%put.put(ls, t, S.V(H.W64(hi, lo)), S.V(H.W64(h, l))) : {R.Cfg.step(fx, Pos(e, Con{C.As.set{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s)) == S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), _, s) : R.Cfg};
+        (%Lc.put.put(ls, t, S.V(H.W64(hi, lo)), S.V(H.W64(h, l))) : {R.Cfg.step(fx, Pos(e, Con{C.As.set{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s)) == S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), _, s) : R.Cfg};
          S.set(fx, e, t, S.V(H.W64(h, l)), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s)
          : {R.Cfg.step(fx, Pos(e, Con{C.As.set{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s)) == Pos(e, Fr.put(t, rest, ws), st0, base, ls, t, h, l, s) : R.Cfg}),
         run(rest, fx, e, t, ws, st0, base, ls, h, l, s, m2, z, ht, eq))
@@ -1058,3 +1145,7 @@ def run(fs: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, 
       K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.loop{a}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.br{+d}}, +rest} +st0:
       K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.br{d}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case Con{Fr.as{C.As.flo{+o, +i}}, +rest} +st0:
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.flo{o, i}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case Con{Fr.flo{+o}, +rest} +st0:
+      flo.run(F32.Flo.is_two(o), st0, o, rest, fx, e, t, ws, base, ls, hi, lo, s, m2, z, ht, {==}, eq, st1 => h => l => d => run(rest, fx, e, t, ws, st1, base, ls, h, l, s, m2, z, ht, d))
