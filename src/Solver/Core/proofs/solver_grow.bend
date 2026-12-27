@@ -268,15 +268,6 @@ def run(j: V.Job, +t: V.Tried, m: Marked(V.Tried.parts(t))) -> Grows<t, V.Tried.
 def ran(+j: V.Job, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, m: Marked(V.Tried.parts(t))) -> Grows<t, Work.t(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again))>:
   then(t, V.Tried.run(j, t), Work.t(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again)), run(j, t, m), work_of(V.Tried.run(j, t), i, names, over, qs, again))
 
-def pay(r: V.Run, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, m: Marked(V.Tried.parts(t))) -> Grows<t, Work.t(V.Work.pay(r, t, i, names, over, qs, again))>:
-  match r:
-    case V.Run{_, 1n+(1n+left)}:
-      same(t)
-    case V.Run{+j, 1n}:
-      ran(j, t, i, names, over, qs, again, m)
-    case V.Run{+j, 0n}:
-      ran(j, t, i, names, over, qs, again, m)
-
 def Worked.t(x: V.Worked) -> V.Tried:
   match x:
     case V.Worked{_, t}:
@@ -286,25 +277,6 @@ def wait(t: V.Tried, -r: V.Run) -> Grows<t, V.Tried.wait(t, r)>:
   match t:
     case V.Tried{_, _, _, _, _, _, _}:
       Grows{{==}, {==}, ks => h => h, ks => c => h => h, ks => c => open => h => h}
-
-def go(n: Nat, w: V.Work, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, h: W.Work.Ok(i, w)) -> Grows<Work.t(w), Worked.t(V.Work.go(n, w, i, names, over, qs, again))>:
-  match n w h:
-    case n V.Work.idle{+t} _:
-      same(t)
-    case 0n V.Work.run{+t, r} _:
-      wait(t, r)
-    case 1n+m V.Work.run{+t, +r} Sp.And{+h, hr}:
-      +w2 = V.Work.pay(r, t, i, names, over, qs, again)
-      then(t, Work.t(w2), Worked.t(V.Work.go(m, w2, i, names, over, qs, again)), pay(r, t, i, names, over, qs, again, Tried.marked(i, t, h)),
-        go(m, w2, i, names, over, qs, again, W.pay(r, t, i, names, over, qs, again, h, hr)))
-
-def all(n: Nat, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, h: Sp.Tried.Ok(i, t)) -> Grows<t, Worked.t(V.Work.all(n, t, i, names, over, qs, again))>:
-  match n:
-    case 0n:
-      same(t)
-    case 1n+(+m):
-      +w = V.Work.of(t, i, names, over, qs, again)
-      then(t, Work.t(w), Worked.t(V.Work.go(1n+m, w, i, names, over, qs, again)), work_of(t, i, names, over, qs, again), go(1n+m, w, i, names, over, qs, again, W.work_of(t, i, names, over, qs, again, h)))
 
 # A look at a question
 # --------------------
