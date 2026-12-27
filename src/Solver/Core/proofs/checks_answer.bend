@@ -214,7 +214,7 @@ def asked_say(c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, +ks: N
 
 def found_say(+c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, +ks: Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), rep: Sp.Represents(c, i), +h: Sa.Clears(St.Compiled.t(c), ks)) -> Kk.Found(V.Say.of(c, q, room)):
   asked_say(c, i, q, room, ks, ea, rep, y => Kk.Found(y), +t => +whole => +more => +turns => ok => e =>
-    (found_at(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), t, i, whole, more, turns, room, ks, ok, Kk.known_has(V.Parts.all(ks, V.Tried.parts(t)), ks, V.Tried.parts(t), V.Tried.ones(t), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), {==}, (%Equal.sym(V.Tried, t, St.Compiled.t(c), e) : Sa.Clears(_, ks); h)))))
+    (found_at(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), t, i, whole, more, turns, room, ks, ok, (%Equal.sym(V.Tried, t, St.Compiled.t(c), e) : Sa.Clears(_, ks); h))))
 
 def row_say(+c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, +ks: Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), rep: Sp.Represents(c, i), +k: List<&2, Word(8n)>, +b: Word(8n), h: Sa.Row(St.Compiled.t(c), Sl.Instance.open(i), ks, k, b)) -> Answer(V.Say.of(c, q, room), Tl.R(k, b)):
   asked_say(c, i, q, room, ks, ea, rep, y => Answer(y, Tl.R(k, b)), +t => +whole => +more => +turns => +ok => e =>
