@@ -702,10 +702,12 @@ def Left.units(left: Nat) -> U32:
       U32.from_nat(1n+l)
 
 # the run serves the names, with the largest sizes when these are wanted
-def Run.serves(r: Run, step: Nat, ks: List<&2, List<&2, Word(8n)>>, c: Part, open: List<&2, List<&2, Word(8n)>>) -> Bool:
+# A run of the core that stays asks for its own names only, so it serves no others
+def Run.serves(r: Run, step: Nat, +ks: List<&2, List<&2, Word(8n)>>, c: Part, open: List<&2, List<&2, Word(8n)>>) -> Bool:
   match r:
-    case Run{Job{asked, p, old, +b, choices, fit}, _}:
-      Bool.and(Nat.is_le(step, b), Job.serves(Job{asked, p, old, b, choices, fit}, ks, c, open))
+    case Run{Job{+asked, +p, +old, +b, +choices, +fit}, _}:
+      +j : Job = Job{asked, p, old, b, choices, fit}
+      Bool.and(Nat.is_le(step, b), Bool.and(Job.serves(j, ks, c, open), Bool.or(Bool.not(Job.stays(j)), Names.same(asked, ks))))
 
 def Run.left(r: Run) -> Nat:
   match r:
