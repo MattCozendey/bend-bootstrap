@@ -336,7 +336,19 @@ def Match(n: Nat, q: K.Q, work: Work, +ws: List<&2, List<&2, U32>>) -> Ways:
                 K.On(Ways, K.Q.suc(q, U32.sub(j, k), z), q => +r =>
                 K.On(Ways, Cl.Add(64n, q, r), q => +c =>
                 Match(p, q, Work.at{y, c}, ws))))))))),
-            q => Ways{q, Nil{}}))))
+            q => K.On(Ways, Cl.Node.term(q, x), q => +c =>
+            K.If(Ways, Bool.not(Bool.and(Bool.and(S.Ref.is(t, S.K.TUP()), U32.is_zero(key)), S.Ref.is(c, S.K.TUP()))), q,
+              q => Ways{q, Nil{}},
+              # a constant of the book is one node (Is.constant of search_class.bend): its parts become nodes when a
+              # pattern asks for them
+              q => K.Row(Ways, q, t, q => +u => +f => +y => _ =>
+              K.Row(Ways, q, c, q => +v => +a => +b => _ =>
+              K.On(Ways, Cl.Add(64n, q, a), q => +na =>
+              K.On(Ways, Cl.Add(64n, q, b), q => +nb =>
+              K.If(Ways, Bool.or(Bool.not(U32.is_eq(u, v)), Bool.or(K.is_none(na), K.is_none(nb))), q,
+                q => Ways{q, Nil{}},
+                q => Ways.on(Ways, Match(p, q, Work.at{f, na}, ws), q => +ws2 =>
+                Match(p, q, Work.at{y, nb}, ws2)))))))))))))
 
 # Premises
 # --------
