@@ -24,7 +24,7 @@
 // - The folder. A hash finds a file that changed, but who can write to the folder can write a false record with
 //   right hashes. So CI, or an owner who takes care, starts from a kernel run of their own.
 // - The engines. Each compile runs in two, bun's and node's, which must write the same bytes, as in tools/selfhost.ts.
-// - That each session of a solver before it was sent the whole book: only a run with STRICT=1 lets a book join, since
+// - That each session of a solver before it was sent the whole book: only a run with FRESH=1 lets a book join, since
 //   no theorem speaks of a session that goes on from a snapshot.
 
 // imports

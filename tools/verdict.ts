@@ -1,7 +1,7 @@
 // verdict.ts WORK: judges src/main.bend, fast and in view. It lowers it with `bend -o` into WORK, stops if a def is out of
 // the kernel's scope, and gives the book to its judges:
 //
-//   [THREADS=n] [FRESH=1] [STRICT=1] bun tools/verdict.ts WORK     our own solver (README 5.4)
+//   [THREADS=n] [FRESH=1] bun tools/verdict.ts WORK     our own solver (README 5.4)
 //   KERNEL=1 [THREADS=n] [FRESH=1] bun tools/verdict.ts WORK       the kernel (README 1.5)
 //   KERNEL=1 SOLVER=1 [THREADS=n] [FRESH=1] bun tools/verdict.ts WORK     both, and both have to accept it
 //
@@ -11,9 +11,9 @@
 // checks, and the slowest so far. WORK/bend2.log has each line of bend -o.
 //
 // The solver is the compiled one of an accepted book (src/Solver/scripts/judge.ts, which says what its word rests on). It is
-// asked for every def, with no cache of them. A book that the kernel accepts with FRESH=1, or the solver with FRESH=1
-// STRICT=1, becomes an accepted book (src/Solver/scripts/accepted.ts), whose solver can judge the next one. The first one
-// comes from the kernel, so without an accepted book, only KERNEL=1 alone can run.
+// asked for every def, with no cache of them. A book that is accepted with FRESH=1 becomes an accepted book
+// (src/Solver/scripts/accepted.ts), whose solver can judge the next one. The first one comes from the kernel, so without
+// an accepted book, only KERNEL=1 alone can run.
 //
 // For the kernel, src/Shared/scripts/Verdict.lean runs its Book.check, each def on the next free thread
 // (Book.checkAll, and checkAll_shards for its one shard). Each failure shows as soon as its def ends, and a status line
@@ -268,7 +268,7 @@ if ((FRESH || SOLVER) && getFileHash(book) !== judged) {
 if (found) console.log(found.lines);
 if (SOLVER) console.log(FRESH ? "SOLVER: ALL DEFS ARE FOUND" : "SOLVER FORECAST: all defs are found");
 if (KERNEL) console.log(FRESH ? "VERDICT: ALL PROOFS CHECK" : "FORECAST: all defs check (some by the cache)");
-if (FRESH && (KERNEL || process.env.STRICT === "1")) {
+if (FRESH) {
   // the word of the kernel stands above that of the solver
   const by = KERNEL ? undefined : judge;
   const why = tryAcceptBook(own, judged, by ? join(by.folder, "main.wasm") : SEED, by);
