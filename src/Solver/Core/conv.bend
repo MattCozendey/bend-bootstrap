@@ -41,8 +41,8 @@ def World.same(w: S.World, slot: U32, x: S.Same) -> S.World:
 
 def Same.keep(s: S.St, +a: U32, +b: U32, r: U32) -> S.St:
   match s:
-    case S.St{rows, heads, mask, weak, n, +g, new, left, w}:
-      S.St{rows, heads, mask, weak, n, g, new, left, World.same(w, Same.slot(a, b), S.Same{g, a, b, r})}
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, +g, new, w}}:
+      S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, World.same(w, Same.slot(a, b), S.Same{g, a, b, r})}}
 
 # 0 unknown, 1 they do not convert, 2 they do
 def Same.hit(x: S.Same, g: U32, a: U32, b: U32) -> Nat:
@@ -62,7 +62,7 @@ def Same.got(
 ) -> Known:
   (same, x) = r
   Known{
-    S.St{rows, heads, mask, weak, n, g, new, left, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}},
+    S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}},
     Same.hit(x, g, a, b)}
 
 def Same.world(
@@ -77,7 +77,7 @@ def Same.world(
 
 def Same.get(s: S.St, a: U32, b: U32) -> Known:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
       Same.world(w, a, b, rows, heads, mask, weak, n, g, new, left)
 
 # Questions

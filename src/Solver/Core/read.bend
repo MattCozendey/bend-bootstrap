@@ -176,8 +176,8 @@ def Def.put(w: S.World, +k: U32, x: S.Def) -> S.World:
 
 def Def.store(s: S.St, k: U32, x: S.Def) -> S.St:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
-      S.St{rows, heads, mask, weak, n, g, new, left, Def.put(w, k, x)}
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
+      S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, Def.put(w, k, x)}}
 
 # the def before those that are read. It is the first one of its name, so far
 def Reader.def(r: Named, closed: Bool, s: S.St, order: Array<U32>, +count: U32, st: List<&2, U32>, o: U32, v: U32, ty: U32) -> Reader:

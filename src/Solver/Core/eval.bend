@@ -343,8 +343,8 @@ def Weak.slot(t: U32) -> U32:
 
 def Weak.keep(s: S.St, +t: U32, r: U32) -> S.St:
   match s:
-    case S.St{rows, heads, mask, weak, n, +g, new, left, w}:
-      S.St{rows, heads, mask, Array.set(S.Weak, weak, Weak.slot(t), S.Weak{g, t, r}), n, g, new, left, w}
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, +g, new, w}}:
+      S.St{rows, left, S.Stay{heads, mask, Array.set(S.Weak, weak, Weak.slot(t), S.Weak{g, t, r}), n, g, new, w}}
 
 def Weak.hit(x: S.Weak, g: U32, t: U32) -> U32:
   match x:
@@ -353,12 +353,12 @@ def Weak.hit(x: S.Weak, g: U32, t: U32) -> U32:
 
 def Weak.got(r: Array<S.Weak> & S.Weak, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, n: U32, +g: U32, new: U32, left: U32, w: S.World, t: U32) -> S.St & U32:
   (weak, x) = r
-  (S.St{rows, heads, mask, weak, n, g, new, left, w}, Weak.hit(x, g, t))
+  (S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, Weak.hit(x, g, t))
 
 # the weak head of t, or 0 when it is not known
 def Weak.get(s: S.St, +t: U32) -> S.St & U32:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
       Weak.got(Array.get(S.Weak, weak, Weak.slot(t)), rows, heads, mask, n, g, new, left, w, t)
 
 # Defs
@@ -412,18 +412,18 @@ def Def.seen(
   sn: Seen, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
 ) -> Got:
   Seen{w, x, f} = sn
-  Got{S.St{rows, heads, mask, weak, n, g, new, left, w}, x, f}
+  Got{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, x, f}
 
 # the body of the def of the name k: 0 when it does not unfold
 def Def.body(s: S.St, k: U32) -> Got:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
       Def.seen(Def.world(w, k, 1, True{}), rows, heads, mask, weak, n, g, new, left)
 
 # its type: 0 when there is no such def
 def Def.type(s: S.St, k: U32) -> Got:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
       Def.seen(Def.world(w, k, 0, False{}), rows, heads, mask, weak, n, g, new, left)
 
 # The machine

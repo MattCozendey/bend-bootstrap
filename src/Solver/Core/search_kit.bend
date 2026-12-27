@@ -347,15 +347,15 @@ def St.forget(r: S.World & U32, rows: Array<S.Row>, heads: Array<S.Head>, weak: 
 
 def Q.fuel(q: Q, left: U32) -> Q:
   match q:
-    case Q{S.St{rows, heads, mask, weak, n, g, new, _, w}, m}:
-      Q{S.St{rows, heads, mask, weak, n, g, new, left, w}, m}
+    case Q{S.St{rows, _, S.Stay{heads, mask, weak, n, g, new, w}}, m}:
+      Q{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, m}
 
 # The core keeps weak heads and comparisons. When no step is left, what it keeps may be wrong, as it throws all away
 # then. So before the search goes on, or checks a proposal, these are forgotten; the terms stay. ok: whether the
 # normal forms here stay
 def Q.forget(q: Q) -> Q:
   match q:
-    case Q{S.St{rows, heads, _, weak, n, g, new, left, w}, m}:
+    case Q{S.St{rows, left, S.Stay{heads, _, weak, n, g, new, w}}, m}:
       On(Q, Q.of(St.forget(S.World.mark(w), rows, heads, weak, n, g, new, left), m), q => _ => On(Q, Q.get(q, 1), q => +ask => Q.set(q, 1, U32.inc(ask))))
 
 # after f, which had the steps part of all the steps that there are. 0 when it did not end
@@ -425,8 +425,8 @@ def Q.norm(q: Q, +t: U32) -> Q & U32:
 # how many terms there are
 def Q.used(q: Q) -> Q & U32:
   match q:
-    case Q{S.St{rows, heads, mask, weak, +n, g, new, left, w}, m}:
-      (Q{S.St{rows, heads, mask, weak, n, g, new, left, w}, m}, n)
+    case Q{S.St{rows, left, S.Stay{heads, mask, weak, +n, g, new, w}}, m}:
+      (Q{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, m}, n)
 
 def Q.back.ask(r: Q & U32) -> Q:
   (q, _) = r
@@ -436,14 +436,14 @@ def Q.back.ask(r: Q & U32) -> Q:
 # only the first n terms stay, and nothing that was known of them: a hole may have another body now
 def Q.back(q: Q, n: U32) -> Q:
   match q:
-    case Q{S.St{rows, heads, _, weak, _, g, new, left, w}, m}:
+    case Q{S.St{rows, left, S.Stay{heads, _, weak, _, g, new, w}}, m}:
       Q.back.ask(Q.of(St.forget(S.World.mark(w), rows, heads, weak, n, g, new, left), m))
 
 # the terms that there are now stay for all checks that come
 def Q.stay(q: Q) -> Q:
   match q:
-    case Q{S.St{rows, heads, mask, weak, +n, g, new, left, S.World{book, bm, defs, same, seen, log, logged, turn, _, open}}, m}:
-      Q{S.St{rows, heads, mask, weak, n, g, new, left, S.World{book, bm, defs, same, seen, log, logged, turn, n, open}}, m}
+    case Q{S.St{rows, left, S.Stay{heads, mask, weak, +n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, _, open}}}, m}:
+      Q{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, n, open}}}, m}
 
 # a term outside of the store. old: one of the book, or a leaf
 type Copy is Data:

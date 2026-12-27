@@ -56,9 +56,9 @@ type World is Type:
     # how many defs were checked; the first row that is not of the book; whether opaque defs unfold
     turn: U32, mark: U32, open: Bool}
 
-type St is Type:
-  St{
-    rows: Array<Row>,
+# what only the making of a term and a few others change
+type Stay is Type:
+  Stay{
     # the finder, and its mask
     heads: Array<Head>, mask: U32,
     weak: Array<Weak>,
@@ -66,9 +66,15 @@ type St is Type:
     n: U32,
     # the stamp; and bit 31 of each new number
     g: U32, new: U32,
+    w: World}
+
+# what a step reads most comes first: a read of a row or of the steps makes a new cell of three words
+type St is Type:
+  St{
+    rows: Array<Row>,
     # the steps that are left. At 0 each run stops, and its result means nothing
     left: U32,
-    w: World}
+    o: Stay}
 
 # the parts of a term
 type View is Type:
@@ -317,32 +323,32 @@ def Mask.named(m: U32) -> Bool:
 
 def St.left(s: St) -> St & U32:
   match s:
-    case St{rows, heads, mask, weak, n, g, new, +left, w}:
-      (St{rows, heads, mask, weak, n, g, new, left, w}, left)
+    case St{rows, +left, o}:
+      (St{rows, left, o}, left)
 
 # one step less. True when none is left
 def St.tick(s: St) -> St & Bool:
   match s:
-    case St{rows, heads, mask, weak, n, g, new, +left, w}:
+    case St{rows, +left, o}:
       +l = Bool.pick(U32, U32.is_zero(left), 0, U32.sub(left, 1))
-      (St{rows, heads, mask, weak, n, g, new, l, w}, U32.is_zero(l))
+      (St{rows, l, o}, U32.is_zero(l))
 
 # no step is left
 def St.halt(s: St) -> St:
   match s:
-    case St{rows, heads, mask, weak, n, g, new, _, w}:
-      St{rows, heads, mask, weak, n, g, new, 0, w}
+    case St{rows, _, o}:
+      St{rows, 0, o}
 
-def View.of(r: Array<Row> & Row, heads: Array<Head>, mask: U32, weak: Array<Weak>, n: U32, g: U32, new: U32, left: U32, w: World) -> View:
+def View.of(r: Array<Row> & Row, left: U32, o: Stay) -> View:
   (rows, x) = r
   Row{m, a, b, c, _} = x
-  View{St{rows, heads, mask, weak, n, g, new, left, w}, m, a, b, c}
+  View{St{rows, left, o}, m, a, b, c}
 
 # the parts of a term that has a row
 def Row.view(s: St, t: U32) -> View:
   match s:
-    case St{rows, heads, mask, weak, n, g, new, left, w}:
-      View.of(Array.get(Row, rows, Ref.at(t)), heads, mask, weak, n, g, new, left, w)
+    case St{rows, left, o}:
+      View.of(Array.get(Row, rows, Ref.at(t)), left, o)
 
 # Making a term
 # -------------
@@ -422,7 +428,7 @@ def Finder.fill(k: Nat, end: Bool, r: Array<Row> & Array<Head>, +i: U32, +n: U32
 
 def Finder.grown(r: Array<Row> & Array<Head>, weak: Array<Weak>, n: U32, g: U32, new: U32, left: U32, w: World, t: U32) -> St & U32:
   (rows, heads) = r
-  (St{rows, heads, Mask.large(), weak, n, g, new, left, w}, t)
+  (St{rows, left, Stay{heads, Mask.large(), weak, n, g, new, w}}, t)
 
 def World.mark(w: World) -> World & U32:
   match w:
@@ -440,7 +446,7 @@ def Finder.grow.at(mw: World & U32, rows: Array<Row>, heads: Array<Head>, weak: 
 def Finder.grow(full: Bool, rows: Array<Row>, heads: Array<Head>, mask: U32, weak: Array<Weak>, n: U32, g: U32, new: U32, left: U32, w: World, t: U32) -> St & U32:
   match full:
     case False{}:
-      (St{rows, heads, mask, weak, n, g, new, left, w}, t)
+      (St{rows, left, Stay{heads, mask, weak, n, g, new, w}}, t)
     case True{}:
       Finder.grow.at(World.mark(w), rows, heads, weak, n, g, new, left, t)
 
@@ -462,7 +468,7 @@ def Mk.new(
 ) -> St & U32:
   match f:
     case Found.hit{rows, heads, i}:
-      (St{rows, heads, mask, weak, n, g, new, left, w}, i)
+      (St{rows, left, Stay{heads, mask, weak, n, g, new, w}}, i)
     case Found.miss{rows, heads, first}:
       +t = U32.or(tk, n)
       # a chain of the small finder has about two terms before it grows
@@ -507,7 +513,7 @@ def Mk.booked(
 ) -> St & U32:
   match k:
     case Booked.hit{w, rows, i}:
-      (St{rows, heads, mask, weak, n, g, new, left, w}, i)
+      (St{rows, left, Stay{heads, mask, weak, n, g, new, w}}, i)
     case Booked.miss{w, rows}:
       Mk.near(rows, heads, mask, weak, n, g, new, left, w, hash, m, a, b, c, tk)
 
@@ -549,7 +555,7 @@ def Mk.go(
 ) -> St & U32:
   match way:
     case 0n:
-      (St{rows, heads, mask, weak, n, g, new, 0, w}, RFL())
+      (St{rows, 0, Stay{heads, mask, weak, n, g, new, w}}, RFL())
     case 1n:
       Mk.far(w, rows, heads, mask, weak, n, g, new, left, hash, m, a, b, c, tk)
     case _:
@@ -559,7 +565,7 @@ def Mk.go(
 # of a number, so new - parts is 0 or more only when a part is of this check
 def Mk(s: St, +k: U32, +q: U32, +a: U32, +b: U32, +c: U32, +loose: U32) -> St & U32:
   match s:
-    case St{rows, heads, mask, weak, n, g, +new, +left, w}:
+    case St{rows, +left, Stay{heads, mask, weak, n, g, +new, w}}:
       +far = U32.is_gt(new, U32.and(U32.or(a, U32.or(b, c)), 2147483648))
       Mk.go(
         Bool.pick(Nat, U32.is_zero(left), 0n, Bool.pick(Nat, far, 1n, 2n)),
