@@ -56,3 +56,9 @@ def readable(+n: Nat, +cs: List<&2, P.Bytes()>, +a: P.Bytes(), +i: D.Instance, +
 def proven() -> W.Law.All(Pp.solver(), Pp.edit(), Pp.rows(), reply):
   Tuple{Sm.proven(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
     Tuple{law_program(), Tuple{Rpp.reads(), Tuple{law_found(), Wh.whole()}}}}
+
+# LAW: a found in a reply stays true with other bodies for the opaque defs
+def law_seals() -> W.Law.Found.Seals(reply):
+  By.law_seals(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), ~Me.law_meets(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Ed.law_edit(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
+    ~Rd.law_reads(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~O.law_only(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
+    reply, law_program(), late(), Rpp.reads())

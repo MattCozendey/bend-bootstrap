@@ -832,6 +832,43 @@ def Need.of(+js: List<&2, List<&2, Word(8n)>>, +ls: Links, +w: Width) -> Need:
   Need.go(Links.room(ls), Next{Need{Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{}}, js},
     Rule{Sb.Names.all(js, Links.types(js, ls, Width.near(w, js, ls))), Links.labels(js, ls), w}, ls)
 
+# The solver opens an opaque def only when it checks another opaque one. A small book where an opaque def has its body has
+# no such flags at all (Small.book). So opaque defs and the others are never in one group, and in the small books of the
+# others no opaque def has its body.
+
+def Link.is_sealed(l: Maybe<&2, Link>) -> Bool:
+  match l:
+    case Some{Link{Bk.Def{_, _, _, o}, _, _, _, _, _, _, _}}:
+      o
+    case None{}:
+      False{}
+
+# whether the defs of the group js are opaque: all are when the first one is
+def Names.are_sealed(js: List<&2, List<&2, Word(8n)>>, ls: Links) -> Bool:
+  match js:
+    case Nil{}:
+      False{}
+    case Con{k, _}:
+      Link.is_sealed(Links.get(k, ls))
+
+def Marks.sealed(ks: List<&2, List<&2, Word(8n)>>, +ls: Links, +real: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
+  match ks:
+    case Nil{}:
+      real
+    case Con{+k, rest}:
+      Marks.sealed(rest, ls, Bool.pick(Unit -> Nm.Trie<Bool>, Link.is_sealed(Links.get(k, ls)), u => Nm.Trie.set(Bool, k, None{}, real), u => real)(Unit{}))
+
+def Need.sealed(sealed: Bool, need: Need, ls: Links) -> Need:
+  match sealed need:
+    case True{} need:
+      need
+    case False{} Need{+ks, real, seen}:
+      Need{ks, Marks.sealed(ks, ls, real), seen}
+
+# what the small book of the group js has
+def Need.group(+js: List<&2, List<&2, Word(8n)>>, +ls: Links, w: Width) -> Need:
+  Need.sealed(Names.are_sealed(js, ls), Need.of(js, ls, w), ls)
+
 def And.then(a: Bool, b: Unit -> Bool) -> Bool:
   match a:
     case True{}:
@@ -892,7 +929,7 @@ def Widths.are_found(ws: List<&2, Width>, +k: U32, +x: Sh.Shelf, +js: List<&2, L
     case Nil{}:
       False{}
     case Con{w, rest}:
-      Or.else(Need.is_found(k, x, js, Need.of(js, ls, w)), u => Widths.are_found(rest, k, x, js, ls))
+      Or.else(Need.is_found(k, x, js, Need.group(js, ls, w)), u => Widths.are_found(rest, k, x, js, ls))
 
 def Group.is_found(+k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Links) -> Bool:
   Widths.are_found(Widths(), k, x, js, ls)
@@ -900,8 +937,8 @@ def Group.is_found(+k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls
 # Groups
 # ------
 #
-# A group ends at a def when the hash of its name says so. So a new def, or one that goes away, changes the groups
-# beside it, and no others.
+# A group ends at a def when the hash of its name says so, or when one of the def and the next one is opaque. So a new
+# def, or one that goes away, changes the groups beside it, and no others.
 
 # about how many defs a group has: a power of 2
 def Group.size() -> U32:
@@ -933,12 +970,22 @@ def Groups.put(ends: Bool, k: List<&2, Word(8n)>, gs: List<&2, Group>) -> List<&
     case Con{Group{+n, js}, rest}:
       Groups.new(Bool.or(ends, U32.is_ge(n, Group.most())), k, n, js, rest)
 
+# whether the first one of ds is opaque and a def before it, with the flag o, is not, or the other way
+def Defs.turn(ds: List<&2, Bk.Def>, o: Bool) -> Bool:
+  match ds o:
+    case Nil{} _:
+      False{}
+    case Con{Bk.Def{_, _, _, p}, _} True{}:
+      Bool.not(p)
+    case Con{Bk.Def{_, _, _, p}, _} False{}:
+      p
+
 def Groups.of(ds: List<&2, Bk.Def>) -> List<&2, Group>:
   match ds:
     case Nil{}:
       Nil{}
-    case Con{Bk.Def{+k, _, _, _}, rest}:
-      Groups.put(Name.ends(k), k, Groups.of(rest))
+    case Con{Bk.Def{+k, _, _, o}, +rest}:
+      Groups.put(Bool.or(Name.ends(k), Defs.turn(rest, o)), k, Groups.of(rest))
 
 def Groups.are_found(+k: U32, gs: List<&2, Group>, +x: Sh.Shelf, +ls: Links) -> Bool:
   match gs:

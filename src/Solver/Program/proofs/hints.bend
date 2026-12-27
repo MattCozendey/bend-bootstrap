@@ -162,7 +162,7 @@ def page_hints(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.
 
 # each found of the page is true of the instance and the batch
 def Page.True(page: Maybe<&2, P.Reply>, i: D.Instance, batch: List<&2, D.Question>) -> Type:
-  @at: Nat -> @w: List<&2, Bk.Term> -> W.Page.Found(page, at, w) -> @k: List<&2, Word(8n)> -> W.Asks(D.Instance.fill(i, w), batch, at, k) -> W.Found.Def(D.Instance.fill(i, w), k)
+  @at: Nat -> @w: List<&2, Bk.Term> -> W.Page.Found(page, at, w) -> @k: List<&2, Word(8n)> -> W.Asks(D.Instance.fill(i, w), batch, at, k) -> O.Proven<D.Instance.fill(i, w), k>
 
 # a page with Q, whose founds and hints are true of the instance and the batch
 def Answer(i: D.Instance, batch: List<&2, D.Question>, -Q: Maybe<&2, P.Reply> -> Type) -> Type:

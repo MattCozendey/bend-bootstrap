@@ -35,16 +35,16 @@ import ./eval_rest.bend as Re
 # The rule and its name
 # ---------------------
 
-type Rule<-ds: Rn.Ds, -f: Nat, -k: Mg.Name> is Data:
+type Rule<-c: St.Ctx, -ds: Rn.Ds, -f: Nat, -k: Mg.Name> is Data:
   Rule.add{e: {f == 1n : Nat}, ek: {k == Nu.An() : Mg.Name}, h: Nu.Has<ds, Nu.An(), K.Kt.add()>}
   Rule.double{e: {f == 2n : Nat}, ek: {k == Nu.Dn() : Mg.Name}, h: Nu.Has<ds, Nu.Dn(), K.Kt.double()>}
   Rule.cmp{e: {f == 3n : Nat}, ek: {k == Nu.Cn() : Mg.Name}, h: Nu.Has<ds, Nu.Cn(), K.Kt.cmp()>}
   Rule.sub{e: {f == 4n : Nat}, ek: {k == Nu.Bn() : Mg.Name}, h: Nu.Has<ds, Nu.Bn(), K.Kt.sub()>}
   Rule.mul{e: {f == 5n : Nat}, ek: {k == Nu.Mn() : Mg.Name}, h: Nu.Has<ds, Nu.Mn(), K.Kt.mul()>, ha: Nu.Has<ds, Nu.An(), K.Kt.add()>}
-  Rule.nat{e: {f == 6n : Nat}, ek: {k == Cn.Fn() : Mg.Name}, h: Cn.Bodies<ds>}
+  Rule.nat{e: {f == 6n : Nat}, ek: {k == Cn.Fn() : Mg.Name}, h: J.Nats<c>}
 
 type Ruled<-c: St.Ctx, -f: Nat, -H: Bk.Term> is Data:
-  Ruled{k: Mg.Name, eH: {H == Bk.Term.Ref{k} : Bk.Term}, r: Rule<St.Ctx.ds(c), f, k>}
+  Ruled{k: Mg.Name, eH: {H == Bk.Term.Ref{k} : Bk.Term}, r: Rule<c, St.Ctx.ds(c), f, k>}
 
 def has_of(-ds: Rn.Ds, -k: Mg.Name, -j: Mg.Name, n: Mg.Name, T: Bk.Term, -V: Bk.Term, -B: Bk.Term, o: Bool, g: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, V, o}} : Maybe<Bk.Def>}, ek: {k == j : Mg.Name}, ev: {V == B : Bk.Term}) -> Nu.Has<ds, j, B>:
   Nu.Has{n, T, o, (%ek : {Ev.Book.get(ds, _) == Some{Bk.Def{n, T, B, o}} : Maybe<Bk.Def>}; (%ev : {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, _, o}} : Maybe<Bk.Def>}; g))}
@@ -65,10 +65,10 @@ def ruled(-c: St.Ctx, -w: Mg.Rows, -h: U32, +f: Nat, -body: U32, -H: Bk.Term, fa
       Ruled{k, eH, Rule.cmp{f_of(f, fw, 3, ef, e), ek, has_of(St.Ctx.ds(c), k, Nu.Cn(), n, T, V, K.Kt.cmp(), o, g, ek, ev)}}
     case J.Fast{+k, n, T, V, o, +fw, eH, g, pb, tb, ef, nz, St.RuleOk.sub{e, +ek, ev}}:
       Ruled{k, eH, Rule.sub{f_of(f, fw, 4, ef, e), ek, has_of(St.Ctx.ds(c), k, Nu.Bn(), n, T, V, K.Kt.sub(), o, g, ek, ev)}}
-    case J.Fast{+k, n, T, V, o, +fw, eH, g, pb, tb, ef, nz, St.RuleOk.mul{e, +ek, ev, n2, T2, o2, ea}}:
-      Ruled{k, eH, Rule.mul{f_of(f, fw, 5, ef, e), ek, has_of(St.Ctx.ds(c), k, Nu.Mn(), n, T, V, K.Kt.mul(), o, g, ek, ev), Nu.Has{n2, T2, o2, ea}}}
-    case J.Fast{+k, n, T, V, o, +fw, eH, g, pb, tb, ef, nz, St.RuleOk.nat{e, +ek, ev, n1, T1, o1, e1, n2, T2, o2, e2, n3, T3, o3, e3}}:
-      Ruled{k, eH, Rule.nat{f_of(f, fw, 6, ef, e), ek, Cn.Bodies{has_of(St.Ctx.ds(c), k, Cn.Fn(), n, T, V, K.Kt.nat(), o, g, ek, ev), Nu.Has{n1, T1, o1, e1}, Nu.Has{n2, T2, o2, e2}, Nu.Has{n3, T3, o3, e3}}}}
+    case J.Fast{+k, n, T, V, o, +fw, eH, g, pb, tb, ef, nz, St.RuleOk.mul{e, +ek, ev, n2, T2, ea}}:
+      Ruled{k, eH, Rule.mul{f_of(f, fw, 5, ef, e), ek, has_of(St.Ctx.ds(c), k, Nu.Mn(), n, T, V, K.Kt.mul(), o, g, ek, ev), Nu.Has{n2, T2, False{}, ea}}}
+    case J.Fast{+k, n, T, V, o, +fw, eH, g, pb, tb, ef, nz, St.RuleOk.nat{e, +ek, ev, e1, e2, e3}}:
+      Ruled{k, eH, Rule.nat{f_of(f, fw, 6, ef, e), ek, J.Nats{has_of(St.Ctx.ds(c), k, Cn.Fn(), n, T, V, K.Kt.nat(), o, g, ek, ev), e1, e2, e3}}}
 
 def fast_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, la: St.Later<w, m, w2, m2>, -h: U32, -f: Nat, -body: U32, -H: Bk.Term, fa: J.Fast<c, w, h, f, body, H>) -> J.Fast<c, w2, h, f, body, H>:
   match fa:
@@ -363,7 +363,7 @@ def two_step(
 # the rule of U32.from_nat asks for the rest of its number
 def count_step(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +ys: E.Args, +H: Bk.Term, +Z: Bk.Term, +YS: List<&2, Sp.Call>,
-  he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, ys}, H, J.Con1(q, Z, YS)>, +body: U32, fa: J.Fast<c, w, h, 6n, body, H>, eH: {H == Bk.Term.Ref{Cn.Fn()} : Bk.Term}, bs: Cn.Bodies<St.Ctx.ds(c)>, ps: Sp.Args.Is(c, w, ys, YS),
+  he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, ys}, H, J.Con1(q, Z, YS)>, +body: U32, fa: J.Fast<c, w, h, 6n, body, H>, eH: {H == Bk.Term.Ref{Cn.Fn()} : Bk.Term}, bs: J.Nats<c>, ps: Sp.Args.Is(c, w, ys, YS),
   +X: Bk.Term, qx: St.May<m, J.Runs(c, Z, X)>, +k: U32, +rr: U32, +R: Bk.Term, su: Above<c, w, X, k, rr, R>
 ) -> J.Stepped<c, w, m, T0, E.Job.count{St.st(m), t0, h, E.Args.arg{q, z, ys}, body, k, rr}>:
   match su:

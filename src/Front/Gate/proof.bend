@@ -17,6 +17,7 @@ import ./impl.bend as G
 import ./part.bend as P
 import ./proofs/ask.bend as As
 import ./proofs/part.bend as Pp
+import ./proofs/seals.bend as Se
 import ./proofs/size.bend as Sz
 import ./spec.bend as S
 
@@ -76,3 +77,21 @@ def of.good(w: G.Written, +m: Bs(), e: {G.Module.of(w, True{}) == m : Bs()}, no:
 
 def S.a_module_comes_from_a_good_book(write, files, m, e, no):
   of.good(write(files), m, e, no)
+
+# Other bodies for opaque defs
+# ----------------------------
+
+def if.seals(js: A.Names(), +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +m: Bs(), i: {A.Book.left(ds) == js : A.Names()}, e: {G.Module.if(js, True{}, ds) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool},
+  r: La.Defs.Resealed(ds, es), o: S.Opaques.Good(es, 0n, es)) -> D.Defs.Good(es, 0n, es):
+  match js:
+    case Nil{}:
+      Se.book.good(ds, es, r, i, o)
+    case Con{+k, _}:
+      error.no(D.Defs.Good(es, 0n, es), X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds")), m, e, no)
+
+def of.seals(w: G.Written, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +m: Bs(), e: {G.Module.of(w, True{}) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}, +ew: {w == G.Written.book{ds} : G.Written},
+  r: La.Defs.Resealed(ds, es), o: S.Opaques.Good(es, 0n, es)) -> D.Defs.Good(es, 0n, es):
+  if.seals(A.Book.left(ds), ds, es, m, {==}, (%ew : {G.Module.of(_, True{}) == m : Bs()}; e), no, r, o)
+
+def Law.Module.Seals() -> S.Law.Module.Seals():
+  write => files => +m => e => no => +ds => ew => +es => r => o => of.seals(write(files), ds, es, m, e, no, ew, r, o)

@@ -11,8 +11,10 @@
 # Solver/Core/solver_laws.bend), which the Lean files of src/Solver ask of the book, and that no silent solver meets
 # them (Solver/Core/proofs/solver_ties.bend). So is the proof that a part of a book with calls swapped by its laws gives
 # what the whole book gives (Claim.whole of Theory/parts.bend). So is the law of the compiler with its own parser
-# (Front/Gate/spec.bend): a module comes from a good book. And so is the program of front.bend itself, so that trusted_front
-# (src/Solver/Front.lean) speaks of the parser that runs, and not of any parser.
+# (Front/Gate/spec.bend): a module comes from a good book. So are the laws that no def that is not opaque rests on an opaque
+# body: of the core (Law.Seals of Solver/Core/laws.bend), of the solver's program (Law.Found.Seals of
+# Solver/Program/spec.bend) and of the parser's gate (Law.Module.Seals of Front/Gate/spec.bend). And so is the program of
+# front.bend itself, so that trusted_front (src/Solver/Front.lean) speaks of the parser that runs, and not of any parser.
 
 import Base
 import ./Compiler/impl.bend as C
@@ -25,6 +27,7 @@ import ./Session/Server/proof.bend as ServerProof
 import ./Session/Server/impl.bend as Server
 import ./Solver/Program/proofs/main.bend as SolverProgram
 import ./Solver/Core/proofs/solver_ties.bend as SolverTies
+import ./Solver/Core/proofs/seal_proof.bend as SealProof
 import ./Theory/proofs/part_whole.bend as TheoryProof
 import ./Front/Gate/proof.bend as GateProof
 import ./front.bend as Front

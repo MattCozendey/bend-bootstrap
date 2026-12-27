@@ -234,24 +234,33 @@ type SameOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: M, -x
 # The defs
 # --------
 
+# The number 0 is the number of no name, so a cut there says something else: that no check opens the body of an
+# opaque def. A proof with that mark (seal_run.bend) says nothing of such a body
+def Shut(N: Mg.Names) -> Bool:
+  Mg.Cut.at(Mg.Names.go(N, 0n), 0n)
+
+# the def k that a rule rests on has the body v, or nothing is said of its body
+type Dep<-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, -v: Bk.Term> is Data:
+  Dep.is{n: Mg.Name, T: Bk.Term, o: Bool, e: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}}
+  Dep.shut{sh: {Shut(N) == True{} : Bool}, n: Mg.Name, T: Bk.Term, u: Bk.Term, e: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, u, True{}}} : Maybe<Bk.Def>}}
+
 # the body v of the def k has the fast rule of the number f; 0 is no rule
-type RuleOk<-ds: List<&2, Bk.Def>, -k: Mg.Name, -v: Bk.Term, -f: U32> is Data:
+type RuleOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, -v: Bk.Term, -f: U32> is Data:
   RuleOk.none{ef: {f == 0 : U32}}
   RuleOk.add{ef: {f == 1 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 6n) : Mg.Name}, ev: {v == K.Kt.add() : Bk.Term}}
   RuleOk.double{ef: {f == 2 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 7n) : Mg.Name}, ev: {v == K.Kt.double() : Bk.Term}}
   RuleOk.cmp{ef: {f == 3 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 8n) : Mg.Name}, ev: {v == K.Kt.cmp() : Bk.Term}}
   RuleOk.sub{ef: {f == 4 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 9n) : Mg.Name}, ev: {v == K.Kt.sub() : Bk.Term}}
-  # a product is a sum of sums: Nat.add has its body too
+  # a product is a sum of sums: Nat.add has its body too, and is not opaque
   RuleOk.mul{
     ef: {f == 5 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 10n) : Mg.Name}, ev: {v == K.Kt.mul() : Bk.Term},
-    n: Mg.Name, T: Bk.Term, o: Bool,
-    ea: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 6n)) == Some{Bk.Def{n, T, K.Kt.add(), o}} : Maybe<Bk.Def>}}
+    n: Mg.Name, T: Bk.Term,
+    ea: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 6n)) == Some{Bk.Def{n, T, K.Kt.add(), False{}}} : Maybe<Bk.Def>}}
   # U32.from_nat calls U32.inc and has the literal 0, and U32.inc calls Word.inc
   RuleOk.nat{
     ef: {f == 6 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 11n) : Mg.Name}, ev: {v == K.Kt.nat() : Bk.Term},
-    n1: Mg.Name, T1: Bk.Term, o1: Bool, e1: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 12n)) == Some{Bk.Def{n1, T1, K.Kt.inc(), o1}} : Maybe<Bk.Def>},
-    n2: Mg.Name, T2: Bk.Term, o2: Bool, e2: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 13n)) == Some{Bk.Def{n2, T2, K.Kt.step(), o2}} : Maybe<Bk.Def>},
-    n3: Mg.Name, T3: Bk.Term, o3: Bool, e3: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 14n)) == Some{Bk.Def{n3, T3, K.Kt.u32(0n), o3}} : Maybe<Bk.Def>}}
+    e1: Dep<N, ds, Mg.Names.go(K.Kt.names(), 12n), K.Kt.inc()>, e2: Dep<N, ds, Mg.Names.go(K.Kt.names(), 13n), K.Kt.step()>,
+    e3: Dep<N, ds, Mg.Names.go(K.Kt.names(), 14n), K.Kt.u32(0n)>}
 
 # a term that a def may have: no index and no free variable
 def Closed(+T: Bk.Term) -> Bool:
@@ -279,8 +288,16 @@ def Placed(ds: List<&2, Bk.Def>, i: U32, +j: Nat) -> Data:
 # x is what the table has under the name k
 type DefOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: U32, -x: S.Def> is Data:
   DefOk.none{e: {x == S.Def{0, 0, 0, 0} : S.Def}}
-  # no term has a Ref of a cut name, so nothing is said of its def
-  DefOk.out{kc: {Mg.Names.cut(N, k) == True{} : Bool}}
+  # no term has a Ref of a cut name, and the book has no such def, so nothing is said of it
+  DefOk.out{kc: {Mg.Names.cut(N, k) == True{} : Bool}, hk: {Mg.Names.has(N, k) == True{} : Bool}, no: {Ev.Book.get(ds, Mg.Names.get(N, k)) == None{} : Maybe<Bk.Def>}}
+  # an opaque def whose body no check opens: nothing is said of the body in the table
+  DefOk.shut{
+    sh: {Shut(N) == True{} : Bool}, i: U32, t: U32, b: U32, f: U32, e: {x == S.Def{i, t, b, f} : S.Def}, j: Nat, T: Bk.Term, v: Bk.Term,
+    hk: {Mg.Names.has(N, k) == True{} : Bool}, nz: {U32.is_zero(i) == False{} : Bool}, pl: Placed(ds, i, j),
+    gi: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{Mg.Names.get(N, k), T, v, True{}}} : Maybe<&2, Bk.Def>},
+    gb: {Ev.Book.get(ds, Mg.Names.get(N, k)) == Some{Bk.Def{Mg.Names.get(N, k), T, v, True{}}} : Maybe<Bk.Def>},
+    gj: {Lv.Book.index(ds, Mg.Names.get(N, k)) == Some{j} : Maybe<&2, Nat>},
+    pt: Mg.Is<N, w, t, T>, ct: {Closed(T) == True{} : Bool}, nt: {Mg.Ref.is_new(t) == False{} : Bool}, op: {U32.is_eq(U32.and(f, 1), 1) == True{} : Bool}}
   DefOk.some{
     i: U32, t: U32, b: U32, f: U32, e: {x == S.Def{i, t, b, f} : S.Def}, j: Nat, T: Bk.Term, v: Bk.Term, o: Bool,
     hk: {Mg.Names.has(N, k) == True{} : Bool}, nz: {U32.is_zero(i) == False{} : Bool}, pl: Placed(ds, i, j),
@@ -290,7 +307,7 @@ type DefOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: U32, -x: S.Def>
     pt: Mg.Is<N, w, t, T>, pb: Mg.Is<N, w, b, v>,
     ct: {Closed(T) == True{} : Bool}, cv: {Closed(v) == True{} : Bool},
     nt: {Mg.Ref.is_new(t) == False{} : Bool}, nb: {Mg.Ref.is_new(b) == False{} : Bool},
-    op: {U32.is_eq(U32.and(f, 1), 1) == o : Bool}, ru: RuleOk<ds, Mg.Names.get(N, k), v, U32.shr(f)>}
+    op: {U32.is_eq(U32.and(f, 1), 1) == o : Bool}, ru: RuleOk<N, ds, Mg.Names.get(N, k), v, U32.shr(f)>}
 
 # the first n names
 def DefsOk(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Ar.Tree<S.Def>, n: Nat) -> Data:
@@ -329,6 +346,15 @@ def cut_nil(i: Nat) -> {Mg.Cut.at(Nil{}, i) == False{} : Bool}:
 # a name that is cut is not open
 def cut_open(-P: Data, -b: Bool, h: {b == True{} : Bool}, g: {b == False{} : Bool}) -> P:
   Ar.no(P, Equal.trans(Bool, False{}, b, True{}, Equal.sym(Bool, b, False{}, g), h))
+
+def uncut_shut(-N: Mg.Names, u: Uncut(N)) -> {Shut(N) == False{} : Bool}:
+  %Equal.sym(Mg.Name, Mg.Names.go(N, 0n), Nil{}, u) : {Mg.Cut.at(_, 0n) == False{} : Bool}
+  {==}
+
+# without the mark each world is good, open or not
+def shut_no(-N: Mg.Names, -b: Bool, h: {Shut(N) == False{} : Bool}) -> {Bool.and(Shut(N), b) == False{} : Bool}:
+  %Equal.sym(Bool, Shut(N), False{}, h) : {Bool.and(_, b) == False{} : Bool}
+  {==}
 
 def uncut_open(-N: Mg.Names, +x: U32, u: Uncut(N)) -> {Mg.Names.cut(N, x) == False{} : Bool}:
   %Equal.sym(Mg.Name, Mg.Names.go(N, 0n), Nil{}, u) : {Mg.Cut.at(_, U32.to_nat(x)) == False{} : Bool}
@@ -369,7 +395,8 @@ type WorldOk<-k: Bool, -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: M, 
     dn: Nat, fd: P.Full(S.Def, dn, World.defs(x)), fn: {Nat.is_le(dn, 24n) == True{} : Bool},
     ln: {Nat.is_le(List.length(&2, Mg.Name, N), P.Pow(dn)) == True{} : Bool},
     de: DefsOk(N, ds, w, World.defs(x), P.Pow(dn)),
-    sa: Ar.All<S.Same, h => SameOk<N, ds, w, M.g(m), m, h>, World.same(x)>}
+    sa: Ar.All<S.Same, h => SameOk<N, ds, w, M.g(m), m, h>, World.same(x)>,
+    so: {Bool.and(Shut(N), World.open(x)) == False{} : Bool}}
 
 # the store has 2^d rows
 type Room<-c: Ctx, -d: Nat> is Data:

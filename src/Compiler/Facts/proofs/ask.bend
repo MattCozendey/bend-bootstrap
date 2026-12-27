@@ -232,7 +232,7 @@ def widths.good(ws: List<&2, F.Width>, +js: Tr.Names(), +k: U32, +ds: Tr.Defs(),
     case Nil{}:
       K.ff(G.All(js, ds), h)
     case Con{+w, +rest}:
-      +n = F.Need.of(js, ls, w)
+      +n = F.Need.group(js, ls, w)
       G.or.else(F.Need.is_found(k, F.Defs.shelf(ds), js, n), u => F.Widths.are_found(rest, k, F.Defs.shelf(ds), js, ls), G.All(js, ds), y => need.good(n, k, ds, js, y), z => widths.good(rest, js, k, ds, ls, z), h)
 
 def groups.good(gs: List<&2, F.Group>, +k: U32, +ds: Tr.Defs(), +ls: F.Links, h: {F.Groups.are_found(k, gs, F.Defs.shelf(ds), ls) == True{} : Bool}) -> G.All(G.Named(gs), ds):

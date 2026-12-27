@@ -587,8 +587,8 @@ def old_piece(+ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +ps: List<&2, 
   +kn = Pk.less(d0, d0, u, z, 0n, z_u(Sl.Defs.names(ds), u, c), u_known(T.Parts.plain(ps, open), d0, hp))
   Pk.piece(d0, z, Cr.closed(d0, d0, z, 0n, z, Pb.within_self(z), Pa.drop_zero(d0), facts_old(d0, d0, z, z, 0n, kn), old_rests(ds, cs, new, ps, open, c, hn, hk, u_closed(T.Parts.plain(ps, open), d0, hp))), kn)
 
-def old_bare(+ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +ps: List<&2, V.Part>, +open: Fi.Names(), +c: Fi.Names(), +heads: Fi.Names(), +plain: Bool, h: Try<ds, cs, new, open, c, heads>, hu: Apart(U(T.Parts.plain(ps, open)), open)) ->
-  {Fl.Bare(D.Defs.keep(Sh.Defs.with(ds, cs, Nil{}), Old(ds, ps, open, c))) == Fl.Bare(D.Defs.keep(Book(Sh.Defs.with(ds, cs, new), c, heads, plain), Old(ds, ps, open, c))) : Fi.Defs()}:
+def old_flat(+ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +ps: List<&2, V.Part>, +open: Fi.Names(), +c: Fi.Names(), +heads: Fi.Names(), +plain: Bool, h: Try<ds, cs, new, open, c, heads>, hu: Apart(U(T.Parts.plain(ps, open)), open)) ->
+  {Fl.Flat(plain, D.Defs.keep(Sh.Defs.with(ds, cs, Nil{}), Old(ds, ps, open, c))) == D.Defs.keep(Book(Sh.Defs.with(ds, cs, new), c, heads, plain), Old(ds, ps, open, c)) : Fi.Defs()}:
   match h:
     case Try{+hc, +hn, +hk, +hh}:
       +z = Old(ds, ps, open, c)
@@ -596,7 +596,7 @@ def old_bare(+ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +ps: List<&2, V
       +dw = Sh.Defs.with(ds, cs, new)
       +d0 = Sh.Defs.with(ds, cs, Nil{})
       +hd = Sl.Defs.headed(D.Defs.keep(dw, c), heads, plain)
-      %old_same(ds, cs, new, ps, open, c, hn) : {Fl.Bare(_) == Fl.Bare(D.Defs.keep(hd, z)) : Fi.Defs()}
+      %old_same(ds, cs, new, ps, open, c, hn) : {Fl.Flat(plain, _) == D.Defs.keep(hd, z) : Fi.Defs()}
       Fl.keep_headed(D.Defs.keep(dw, c), heads, plain, z, apart_more(z, heads, Join(open, Sh.News.names(new)), hh,
         apart_join(z, open, Sh.News.names(new), apart_less(z, u, open, z_u(Sl.Defs.names(ds), u, c), hu), flip(Sh.News.names(new), z, old_news(ds, new, ps, open, c, hn)))))
 
@@ -607,4 +607,4 @@ def old_known(+ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +ps: List<&2, 
     case Try{+hc, +hn, +hk, +hh}:
       +z = Old(ds, ps, open, c)
       +b = Book(Sh.Defs.with(ds, cs, new), c, heads, plain)
-      Pk.knowns(b, z, Fl.piece(D.Defs.keep(Sh.Defs.with(ds, cs, Nil{}), z), D.Defs.keep(b, z), z, old_bare(ds, cs, new, ps, open, c, heads, plain, Try{hc, hn, hk, hh}, u_plain(ps, ds, open, hp)), old_piece(ds, cs, new, ps, open, c, hc, hn, hk, hp)))
+      Pk.knowns(b, z, (%old_flat(ds, cs, new, ps, open, c, heads, plain, Try{hc, hn, hk, hh}, u_plain(ps, ds, open, hp)) : Sp.Piece<z, _>; Fl.flat_piece(plain, D.Defs.keep(Sh.Defs.with(ds, cs, Nil{}), z), z, old_piece(ds, cs, new, ps, open, c, hc, hn, hk, hp))))

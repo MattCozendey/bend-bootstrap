@@ -184,7 +184,7 @@ def ok0(
     St.Based.read{{==}, fr, {==}, zw, zs, zb, {==}},
     St.WorldOk{Fz.heads_zero(False{}, Nil{}, 1, {==}, Ar.Fill(S.Head, C.Places.near(rows, 20n), S.Head{0, 0}), zb), names, fill_full(S.Def, names, S.Def{0, 0, 0, 0}), hn, h4,
       defs0(P.Pow(names), Rr.N0(), Nil{}, Nil{}, Ar.Fill(S.Def, names, S.Def{0, 0, 0, 0}), Ar.new_all(S.Def, h => {h == S.Def{0, 0, 0, 0} : S.Def}, names, S.Def{0, 0, 0, 0}, {==})),
-      Fz.sames_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, Ar.Fill(S.Same, C.Places.near(rows, 16n), S.Same{0, 0, 0, 0}), zs)}}
+      Fz.sames_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, Ar.Fill(S.Same, C.Places.near(rows, 16n), S.Same{0, 0, 0, 0}), zs), {==}}}
 # The first terms
 # ---------------
 

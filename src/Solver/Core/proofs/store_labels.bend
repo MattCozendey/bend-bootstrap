@@ -35,7 +35,7 @@ def names_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.NamesO
 
 def few_go(+n: Nat, +j: Nat, -k: Bool, -NN: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -x: St.World, e: {n == List.length(&2, Mg.Name, NN) : Nat}, h: {Nat.is_lt(j, n) == True{} : Bool}, wk: St.WorldOk<k, NN, ds, w, m, x>) -> {Nat.is_lt(j, P.Pow(24n)) == True{} : Bool}:
   match wk:
-    case St.WorldOk{hb, +dn, fd, fn, ln, de, sa}:
+    case St.WorldOk{hb, +dn, fd, fn, ln, de, sa, so}:
       K.lt.le.lt(j, P.Pow(dn), P.Pow(24n), K.lt.le.lt(j, n, P.Pow(dn), h, (%Equal.sym(Nat, n, List.length(&2, Mg.Name, NN), e) : {Nat.is_le(_, P.Pow(dn)) == True{} : Bool}; ln)), Kp.pow_le(dn, 24n, fn))
 
 def name_lt(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, M: Tw.Names<St.Ctx.N(c)>, +j: U32, h: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(j), P.Pow(24n)) == True{} : Bool}:

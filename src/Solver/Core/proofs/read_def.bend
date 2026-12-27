@@ -178,8 +178,20 @@ def def_old(
   match o:
     case St.DefOk.none{e}:
       St.DefOk.none{e}
-    case St.DefOk.out{kc}:
-      St.DefOk.out{kc}
+    case St.DefOk.out{kc, +hk, no0}:
+      +n = Mg.Names.get(N, k)
+      +n2 = Mg.Names.get(N, p)
+      St.DefOk.out{kc, hk, Equal.trans(Maybe<Bk.Def>, Ev.Book.get.if(Sd.Name.is_eq(n, n2), Bk.Def{n, T0, v0, o0}, Ev.Book.get(ds, n2)), Ev.Book.get(ds, n2), None{},
+        get_later(Sd.Name.is_eq(n, n2), Bk.Def{n, T0, v0, o0}, Ev.Book.get(ds, n2), apart.if(Sd.Name.is_eq(n, n2), N, no, k, p, hk0, hk, n, n2, {==}, {==}, ne, {==})), no0)}
+    case St.DefOk.shut{sh, +y, +t, +b, +f, +e, +j, +T, +v, +hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
+      +n = Mg.Names.get(N, k)
+      +n2 = Mg.Names.get(N, p)
+      +ap = apart.if(Sd.Name.is_eq(n, n2), N, no, k, p, hk0, hk, n, n2, {==}, {==}, ne, {==})
+      St.DefOk.shut{sh, y, t, b, f, e, 1n+j, T, v, hk, nz,
+        (%Equal.sym(Nat, Nat.add(U32.to_nat(y), 1n+List.length(&2, Bk.Def, ds)), 1n+Nat.add(U32.to_nat(y), List.length(&2, Bk.Def, ds)), add_succ(U32.to_nat(y), ds)) : {_ == 1n+Nat.add(j, St.Whole(16777216, j)) : Nat};
+         Equal.cong(Nat, Nat, z => 1n+z, Nat.add(U32.to_nat(y), List.length(&2, Bk.Def, ds)), Nat.add(j, St.Whole(16777216, j)), pl)),
+        gi, Equal.trans(Maybe<Bk.Def>, Ev.Book.get.if(Sd.Name.is_eq(n, n2), Bk.Def{n, T0, v0, o0}, Ev.Book.get(ds, n2)), Ev.Book.get(ds, n2), Some{Bk.Def{n2, T, v, True{}}}, get_later(Sd.Name.is_eq(n, n2), Bk.Def{n, T0, v0, o0}, Ev.Book.get(ds, n2), ap), gb),
+        index_later(Sd.Name.is_eq(n, n2), Lv.Book.index(ds, n2), j, ap, gj), pt, ct, nt, op}
     case St.DefOk.some{+y, +t, +b, +f, +e, +j, +T, +v, +o, +hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       +n = Mg.Names.get(N, k)
       +n2 = Mg.Names.get(N, p)

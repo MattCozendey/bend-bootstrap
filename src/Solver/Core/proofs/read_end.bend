@@ -85,14 +85,14 @@ def ok_frozen(
   match ok:
     case St.Ok{no, x0, +d1, St.Room{le, +ed}, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.check{e, fr1, em, rk1, hb1, dn1, fd1, fn1, ln1, de1}, wk}:
       K.ff(St.Ok<Rr.Cy(N, ds, w, d), w, St.M{rows, book, S.Mask.small(), weak, n, 2, 2147483648, 0, St.World{heads, bm, t5, same, seen, log, logged, turn, n, open}}>, e)
-    case St.Ok{no, x0, +d1, St.Room{le, +ed}, +fr, +rk, +en, ro, hs, ws, nw, gb, mk, St.Based.read{e, fr1, +eg, +zw, +zs, zb, uc}, St.WorldOk{hb, dn1, fd1, fn1, ln1, de1, sa}}:
+    case St.Ok{no, x0, +d1, St.Room{le, +ed}, +fr, +rk, +en, ro, hs, ws, nw, gb, mk, St.Based.read{e, fr1, +eg, +zw, +zs, zb, uc}, St.WorldOk{hb, dn1, fd1, fn1, ln1, de1, sa, so}}:
       +rk2 = Fz.held_check(False{}, w, rows, rk)
       +hs2 : Ar.All<S.Head, h => St.HeadOk<True{}, w, 1, h>, heads> = Fz.heads_check(False{}, w, 1, heads, (%eg : Ar.All<S.Head, h => St.HeadOk<False{}, w, _, h>, heads>; hs))
       St.Ok{no, Mg.Ext.same{{==}}, d1, St.Room{le, ed}, fr, rk2, en,
         (%Equal.sym(Nat, d1, d, ed) : {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, w), 0n), P.Pow(_)) == True{} : Bool}; hr),
         Fz.heads_zero(True{}, w, 2, {==}, book, zb), Fz.weaks_zero(N, ds, w, 2, {==}, St.M{rows, book, S.Mask.small(), weak, n, 2, 2147483648, 0, St.World{heads, bm, t5, same, seen, log, logged, turn, n, open}}, weak, zw), {==}, {==}, {==},
         St.Based.check{{==}, (%ed : P.Full(S.Row, _, rows); fr), en, rk2, hs2, dn, fd5, fn, ln, de5},
-        St.WorldOk{hs2, dn, fd5, fn, ln, de5, Fz.sames_zero(N, ds, w, 2, {==}, St.M{rows, book, S.Mask.small(), weak, n, 2, 2147483648, 0, St.World{heads, bm, t5, same, seen, log, logged, turn, n, open}}, same, zs)}}
+        St.WorldOk{hs2, dn, fd5, fn, ln, de5, Fz.sames_zero(N, ds, w, 2, {==}, St.M{rows, book, S.Mask.small(), weak, n, 2, 2147483648, 0, St.World{heads, bm, t5, same, seen, log, logged, turn, n, open}}, same, zs), St.shut_no(N, open, St.uncut_shut(N, uc))}}
 
 def new_zero(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -d: Nat, -m: St.M, ok: St.Ok<Rr.Cx(N, ds, d), w, m>) -> {St.M.new(m) == 0 : U32}:
   match ok:
