@@ -23,6 +23,7 @@ import ./after.bend as Af
 import ./conv_open.bend as Co
 import ./solver_letters.bend as Lt
 import ./store_grow.bend as Gr
+import ./top_law.bend as Tl
 import ./solver_named.bend as Nd
 import ./ones_put.bend as Op
 import ./solver_run.bend as R
@@ -539,3 +540,131 @@ def kept_of_ok(+bs: Bytes(), +j: V.Job, t: V.Tried, +i: D.Instance, +hj: Sp.Job.
       +closed : Is(Sl.Defs.within(ds, Sl.Defs.names(ds))) = (%ed : Is(Sl.Defs.within(_, Sl.Defs.names(_))); fits_closed(i, hf))
       kept_heard(V.Heard.of(book, bs, 0n, Nil{}, True{}), bs, j, i, world, x, parts, V.Ones.kept(book, bs, old, ones), fails, runs, glances, {==}, hj, hf, hst, said2,
         Sp.Tried.Of{en, ex, ps, ones_kept(book, bs, old, ones, i, world, said2, os, hf, closed), fs, rs, gs})
+
+# One letter for each def
+# -----------------------
+
+# the reply to an ask for one def after any commands has a letter at its byte 12
+def ask_is_one(+cs: List<&2, Bytes()>, +m: U32) -> {List.length(&2, Word(8n), V.Bytes.drop(12n, L.Reply.bytes(C.Core.run(L.Command.ask(m, 1), L.Core.after(cs, C.Core.first()))))) == U32.to_nat(1) : Nat}:
+  %Equal.sym(C.Reply, C.Core.run(L.Command.ask(m, 1), L.Core.after(cs, C.Core.first())), Lt.Said(m, 1, L.Core.after(cs, C.Core.first())), Lt.ask_is(m, 1, L.Core.after(cs, C.Core.first()))) :
+    {List.length(&2, Word(8n), V.Bytes.drop(12n, L.Reply.bytes(_))) == U32.to_nat(1) : Nat}
+  %K.add.zero(U32.to_nat(1)) : {List.length(&2, Word(8n), V.Bytes.drop(12n, L.Reply.bytes(Lt.Said(m, 1, L.Core.after(cs, C.Core.first()))))) == _ : Nat}
+  Lt.long_end(L.Commands.book(cs, Nil{}), C.Core.check(U32.to_nat(1), m, C.Reply{Nil{}, C.Core.freeze(L.Core.after(cs, C.Core.first()))}), Nat.add(U32.to_nat(1), 0n),
+    Lt.long_all(U32.to_nat(1), L.Commands.book(cs, Nil{}), m, Nil{}, C.Core.freeze(L.Core.after(cs, C.Core.first())),
+      Tl.freeze(L.Commands.book(cs, Nil{}), L.Core.after(cs, C.Core.first()), Tl.after(cs, Nil{}, C.Core.first(), Tl.first()))))
+
+def nat_ne(-A: Type, -p: Nat, h: {0n == 1n+p : Nat}) -> A:
+  K.ft(A, Equal.cong(Nat, Bool, x => Nat.is_eq(x, 0n), 0n, 1n+p, h))
+
+def drop_some(n: Nat, bs: Bytes(), -p: Nat, h: {List.length(&2, Word(8n), V.Bytes.drop(n, bs)) == 1n+p : Nat}) -> Is(Maybe.is_some(&2, Word(8n), L.Bytes.at(bs, n))):
+  match n bs:
+    case 0n Nil{}:
+      nat_ne(Is(Maybe.is_some(&2, Word(8n), L.Bytes.at(Nil{}, 0n))), p, h)
+    case 0n Con{_, _}:
+      {==}
+    case 1n+m Nil{}:
+      nat_ne(Is(Maybe.is_some(&2, Word(8n), L.Bytes.at(Nil{}, 1n+m))), p, h)
+    case 1n+m Con{_, rest}:
+      drop_some(m, rest, p, h)
+
+def reply_some(r: C.Reply, +cs: List<&2, Bytes()>, +m: U32, er: {C.Core.run(L.Command.ask(m, 1), L.Core.after(cs, C.Core.first())) == r : C.Reply}) ->
+  Is(Maybe.is_some(&2, Word(8n), Pair.fst(Letter(), C.Core, V.Reply.next(r)))):
+  match r:
+    case C.Reply{+bs, c2}:
+      drop_some(12n, bs, 0n, (%er : {List.length(&2, Word(8n), V.Bytes.drop(12n, L.Reply.bytes(_))) == 1n : Nat}; ask_is_one(cs, m)))
+
+def at_step(b: Bool, +n: Bytes(), +k: Bytes(), +j: U32, +rest: Defs(), eb: {Sd.Name.is_eq(n, k) == b : Bool}, hk: Is(Bool.or(b, Th.Names.has(Sl.Defs.names(rest), k))),
+  go: Is(Th.Names.has(Sl.Defs.names(rest), k)) -> Is(Maybe.is_some(&2, U32, Nm.Trie.get(U32, k, V.At.of(rest, U32.add(j, 1)))))) ->
+  Is(Maybe.is_some(&2, U32, Nm.Trie.get(U32, k, Nm.Trie.set(U32, n, Some{j}, V.At.of(rest, U32.add(j, 1)))))):
+  match b:
+    case True{}:
+      +t = V.At.of(rest, U32.add(j, 1))
+      %Np.name.eq(n, k, eb) : Is(Maybe.is_some(&2, U32, Nm.Trie.get(U32, _, Nm.Trie.set(U32, n, Some{j}, t))))
+      %Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, n, Nm.Trie.set(U32, n, Some{j}, t)), Some{j}, Np.get.same(U32, n, Some{j}, t)) : Is(Maybe.is_some(&2, U32, _))
+      {==}
+    case False{}:
+      +t = V.At.of(rest, U32.add(j, 1))
+      %Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, k, Nm.Trie.set(U32, n, Some{j}, t)), Nm.Trie.get(U32, k, t), Np.get.other(U32, k, n, Some{j}, t, Np.name.sym(n, k, eb))) : Is(Maybe.is_some(&2, U32, _))
+      go(hk)
+
+# the name k of ds has an index in At.of
+def at_some(ds: Defs(), +j: U32, +k: Bytes(), hk: Is(Th.Names.has(Sl.Defs.names(ds), k))) -> Is(Maybe.is_some(&2, U32, Nm.Trie.get(U32, k, V.At.of(ds, j)))):
+  match ds:
+    case Nil{}:
+      K.ff(Is(Maybe.is_some(&2, U32, Nm.Trie.get(U32, k, V.At.of(Nil{}, j)))), hk)
+    case Con{Bk.Def{+n, T, v, o}, +rest}:
+      at_step(Sd.Name.is_eq(n, k), n, k, j, rest, {==}, hk, h => at_some(rest, U32.add(j, 1), k, h))
+
+# an asked def of ds gets a letter
+def next_some(+known: Bool, +ds: Defs(), +k: Bytes(), +m: Maybe<&2, U32>, -c: C.Core, hm: {Nm.Trie.get(U32, k, V.At.of(ds, 0)) == m : Maybe<&2, U32>}, a: After<ds, c>, hk: Is(Th.Names.has(Sl.Defs.names(ds), k))) ->
+  Is(Maybe.is_some(&2, Word(8n), Pair.fst(Letter(), C.Core, V.Kept.next(known, m, c)))):
+  match known m:
+    case True{} _:
+      {==}
+    case False{} None{}:
+      K.ff(Is(Maybe.is_some(&2, Word(8n), Pair.fst(Letter(), C.Core, V.Kept.next(False{}, None{}, c)))), (%hm : Is(Maybe.is_some(&2, U32, _)); at_some(ds, 0, k, hk)))
+    case False{} Some{+m}:
+      match a:
+        case After{+cs, _, ec}:
+          %Equal.sym(C.Core, c, L.Core.after(cs, C.Core.first()), ec) : Is(Maybe.is_some(&2, Word(8n), Pair.fst(Letter(), C.Core, V.Kept.next(False{}, Some{m}, _))))
+          reply_some(C.Core.run(L.Command.ask(m, 1), L.Core.after(cs, C.Core.first())), cs, m, {==})
+
+# r: the letter b that the core said of the def k, and the core c after it, which still has the book ds
+type Next.Full<known: Bool, -ds: Defs(), -k: Bytes(), -r: Letter() & C.Core> is Type:
+  Next.Full{b: Word(8n), c: C.Core, e: {r == (Some{b}, c) : Letter() & C.Core}, said: Letter.Ok(known, ds, k, Some{b}), a: After<ds, c>}
+
+def full_b(b: Letter(), c: C.Core, known: Bool, -ds: Defs(), -k: Bytes(), hs: Is(Maybe.is_some(&2, Word(8n), b)), said: Letter.Ok(known, ds, k, b), a: After<ds, c>) -> Next.Full<known, ds, k, (b, c)>:
+  match b:
+    case Some{b}:
+      Next.Full{b, c, {==}, said, a}
+    case None{}:
+      K.ff(Next.Full<known, ds, k, (None{}, c)>, hs)
+
+def full_of(-r: Letter() & C.Core, known: Bool, -ds: Defs(), -k: Bytes(), x: Next.Is<known, ds, k, r>, hs: Is(Maybe.is_some(&2, Word(8n), Pair.fst(Letter(), C.Core, r)))) -> Next.Full<known, ds, k, r>:
+  match x:
+    case Next.Is{+b, c, +e, said, a}:
+      %Equal.sym(Letter() & C.Core, r, (b, c), e) : Next.Full<known, ds, k, _>
+      full_b(b, c, known, ds, k, (%e : Is(Maybe.is_some(&2, Word(8n), Pair.fst(Letter(), C.Core, _))); hs), said, a)
+
+def next_full(+known: Bool, +ds: Defs(), +k: Bytes(), +m: Maybe<&2, U32>, c: C.Core, +hm: {Nm.Trie.get(U32, k, V.At.of(ds, 0)) == m : Maybe<&2, U32>}, +a: After<ds, c>, +fit: Fit(ds), +hk: Is(Th.Names.has(Sl.Defs.names(ds), k))) ->
+  Next.Full<known, ds, k, V.Kept.next(known, m, c)>:
+  full_of(V.Kept.next(known, m, c), known, ds, k, next_ok(known, ds, k, m, c, hm, a, fit), next_some(known, ds, k, m, c, hm, a, hk))
+
+# r: the letters bs, one for each def of rest, that said all of them, and the core c after them, which still has the book ds
+type Each.Full<-ds: Defs(), -rest: Defs(), -old: Nm.Trie<Bool>, -r: Bytes() & C.Core> is Type:
+  Each.Full{bs: Bytes(), c: C.Core, e: {r == (bs, c) : Bytes() & C.Core}, said: Sp.Said.all(ds, rest, old, bs), el: {List.length(&2, Word(8n), bs) == List.length(&2, Bk.Def, rest) : Nat}, a: After<ds, c>}
+
+def put_full(+b: Word(8n), -ds: Defs(), +k: Bytes(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -rest: Defs(), +old: Nm.Trie<Bool>, -r: Bytes() & C.Core, sb: Letter.Ok(Y.Marks.has(k, old), ds, k, Some{b}), h: Each.Full<ds, rest, old, r>) ->
+  Each.Full<ds, Con{Bk.Def{k, T, v, o}, rest}, old, V.Kept.put(Some{b}, r)>:
+  match h:
+    case Each.Full{+bs, c, e, sa, el, a}:
+      %Equal.sym(Bytes() & C.Core, r, (bs, c), e) : Each.Full<ds, Con{Bk.Def{k, T, v, o}, rest}, old, V.Kept.put(Some{b}, _)>
+      Each.Full{Con{b, bs}, c, {==}, Sp.And{sb, sa}, Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Word(8n), bs), List.length(&2, Bk.Def, rest), el), a}
+
+def went_full(-r: Letter() & C.Core, -ds: Defs(), +k: Bytes(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +rest: Defs(), +old: Nm.Trie<Bool>, +at: Nm.Trie<U32>, hr: Next.Full<Y.Marks.has(k, old), ds, k, r>,
+  rec: @c: C.Core -> After<ds, c> -> Each.Full<ds, rest, old, V.Kept.each(rest, old, at, c)>) -> Each.Full<ds, Con{Bk.Def{k, T, v, o}, rest}, old, V.Kept.went(r, c => V.Kept.each(rest, old, at, c))>:
+  match hr:
+    case Next.Full{+b, c, e, sb, a}:
+      %Equal.sym(Letter() & C.Core, r, (Some{b}, c), e) : Each.Full<ds, Con{Bk.Def{k, T, v, o}, rest}, old, V.Kept.went(_, c => V.Kept.each(rest, old, at, c))>
+      put_full(b, ds, k, T, v, o, rest, old, V.Kept.each(rest, old, at, c), sb, rec(c, a))
+
+# as kept_each, with one letter for each def, when each def of rest is one of ds
+def each_full(rest: Defs(), +ds: Defs(), +old: Nm.Trie<Bool>, c: C.Core, +a: After<ds, c>, +fit: Fit(ds), +hin: Is(Th.Names.within(Sl.Defs.names(rest), Sl.Defs.names(ds)))) ->
+  Each.Full<ds, rest, old, V.Kept.each(rest, old, V.At.of(ds, 0), c)>:
+  match rest:
+    case Nil{}:
+      Each.Full{Nil{}, c, {==}, Unit{}, {==}, a}
+    case Con{Bk.Def{+k, +T, +v, +o}, +more}:
+      +at = V.At.of(ds, 0)
+      +ns = Sl.Defs.names(ds)
+      went_full(V.Kept.next(Y.Marks.has(k, old), Nm.Trie.get(U32, k, at), c), ds, k, T, v, o, more, old, at,
+        next_full(Y.Marks.has(k, old), ds, k, Nm.Trie.get(U32, k, at), c, {==}, a, fit, K.and.l(Th.Names.has(ns, k), Th.Names.within(Sl.Defs.names(more), ns), hin)),
+        c2 => a2 => each_full(more, ds, old, c2, a2, fit, K.and.r(Th.Names.has(ns, k), Th.Names.within(Sl.Defs.names(more), ns), hin)))
+
+# as kept_job, with one letter for each asked def
+def kept_job_full(j: V.Job, +x: Sh.Shelf, +ds: Defs(), c: C.Core, +at: Nm.Trie<U32>, ka: Kept.Is<ds, c, at>, +fit: Fit(ds), +hin: Is(Th.Names.within(Sl.Defs.names(V.Kept.book(V.Job.asked(j), x)), Sl.Defs.names(ds)))) ->
+  Each.Full<ds, V.Kept.book(V.Job.asked(j), x), V.Part.s(V.Job.old(j)), V.Kept.job(j, x, at, c)>:
+  match j ka:
+    case V.Job{+asked, _, +old, _, _, _} Kept.Is{a, ea}:
+      %Equal.sym(Nm.Trie<U32>, at, V.At.of(ds, 0), ea) : Each.Full<ds, V.Kept.book(asked, x), V.Part.s(old), V.Kept.each(V.Kept.book(asked, x), V.Part.s(old), _, c)>
+      each_full(V.Kept.book(asked, x), ds, V.Part.s(old), c, a, fit, hin)
