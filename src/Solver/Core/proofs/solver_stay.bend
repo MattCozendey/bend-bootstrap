@@ -233,3 +233,103 @@ def kept_each(rest: Defs(), +ds: Defs(), +old: Nm.Trie<Bool>, c: C.Core, a: Afte
       +at = V.At.of(ds, 0)
       went_ok(V.Kept.next(Y.Marks.has(k, old), Nm.Trie.get(U32, k, at), c), ds, k, T, v, o, more, old, at, next_ok(Y.Marks.has(k, old), ds, k, Nm.Trie.get(U32, k, at), c, {==}, a, fit),
         c2 => a2 => kept_each(more, ds, old, c2, a2, fit))
+
+# A job of the core that stays
+# ----------------------------
+
+# the core that stays got the book ds, and at has the index of each of its names
+type Kept.Is<-ds: Defs(), -c: C.Core, -at: Nm.Trie<U32>> is Data:
+  Kept.Is{a: After<ds, c>, ea: {at == V.At.of(ds, 0) : Nm.Trie<U32>}}
+
+def stay_kept(-c: C.Core, -at: Nm.Trie<U32>, -ds: Defs(), h: Sp.Stay.Ok(V.Stay.kept{c, at}, ds)) -> Kept.Is<ds, c, at>:
+  match h:
+    case Tuple{+cs, Tuple{read, Tuple{ec, ea}}}:
+      Kept.Is{After{cs, read, ec}, ea}
+
+def Kept.Is.ea(-ds: Defs(), -c: C.Core, -at: Nm.Trie<U32>, k: Kept.Is<ds, c, at>) -> {at == V.At.of(ds, 0) : Nm.Trie<U32>}:
+  match k:
+    case Kept.Is{_, ea}:
+      ea
+
+def fill_length(ds: Defs(), +open: List<&2, Bytes()>, +world: List<&2, Bk.Term>) -> {List.length(&2, Bk.Def, D.Defs.fill(ds, open, world)) == List.length(&2, Bk.Def, ds) : Nat}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bk.Def, D.Defs.fill(rest, open, world)), List.length(&2, Bk.Def, rest), fill_length(rest, open, world))
+
+# an instance that fits has fewer than 2^32 defs
+def fits_fit(i: D.Instance, hf: Sp.Fits(i)) -> Fit(Sp.Stay.book(i)):
+  match i:
+    case D.Instance{+ds, +open}:
+      +names = Sp.Names.marked(D.Instance{ds, open})
+      +bad = V.Hints.bad(ds, names)
+      +l = List.length(&2, Bk.Def, ds)
+      +h = K.and.r(Bool.and(V.Hints.none(bad), V.Names.none(open)), Bool.and(V.Names.once(names), V.Index.fits(l)), hf)
+      %Equal.sym(Nat, List.length(&2, Bk.Def, D.Defs.fill(ds, open, V.World.given(open, ds))), l, fill_length(ds, open, V.World.given(open, ds))) : Is(V.Index.fits(_))
+      K.and.r(V.Names.once(names), V.Index.fits(l), h)
+
+# r: what the core that stays heard for the job, h, and the core c after it, which still has the book ds
+type Job.Is<-i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -ds: Defs(), -r: V.Heard & C.Core> is Type:
+  Job.Is{h: V.Heard, c: C.Core, e: {r == (h, c) : V.Heard & C.Core}, heard: Sp.Heard.Of<i, world, x, j, h>, a: After<ds, c>}
+
+def heard_each(-r: Bytes() & C.Core, +i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, +j: V.Job, +ds: Defs(), +ed: {D.Instance.fill(i, world) == ds : Defs()}, +hf: Sp.Fits(i), +hst: {V.Job.stays(j) == True{} : Bool},
+  h: Each.Is<ds, V.Part.book(V.Job.p(j), x), V.Part.s(V.Job.old(j)), r>) -> Job.Is<i, world, x, j, ds, V.Kept.heard(V.Part.book(V.Job.p(j), x), r)>:
+  match h:
+    case Each.Is{+bs, c, e, said, a}:
+      +part = V.Part.book(V.Job.p(j), x)
+      %Equal.sym(Bytes() & C.Core, r, (bs, c), e) : Job.Is<i, world, x, j, ds, V.Kept.heard(part, _)>
+      Job.Is{V.Heard.of(part, bs, 0n, Nil{}, True{}), c, {==},
+        Sp.Heard.kept{bs, hf, hst, {==}, (%Equal.sym(Defs(), D.Instance.fill(i, world), ds, ed) : Sp.Said.all(_, part, V.Part.s(V.Job.old(j)), bs); said)}, a}
+
+def heard_if(all: Bool, +asked: List<&2, Bytes()>, +p: V.Part, +old: V.Part, +step: Nat, +choices: List<&2, Sl.Choice>, +fit2: Bool, +i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, +ds: Defs(), c: C.Core, +at: Nm.Trie<U32>,
+  +ka: Kept.Is<ds, c, at>, +ed: {D.Instance.fill(i, world) == ds : Defs()}, +hf: Sp.Fits(i), +hst: {V.Job.stays(V.Job{asked, p, old, step, choices, fit2}) == True{} : Bool}, +fit: Fit(ds),
+  eall: {Y.Names.in(V.Part.ks(p), V.Part.s(old)) == all : Bool}) -> Job.Is<i, world, x, V.Job{asked, p, old, step, choices, fit2}, ds, V.Kept.heard.if(all, p, old, x, at, c)>:
+  match all ka:
+    case True{} Kept.Is{a, _}:
+      Job.Is{V.Heard{Nil{}, True{}}, c, {==},
+        Sp.Heard.fresh{(%Equal.sym(Bool, Y.Names.in(V.Part.ks(p), V.Part.s(old)), True{}, eall) : {V.Job.heard.if(_, p, old, step, x) == V.Heard{Nil{}, True{}} : V.Heard}; {==})}, a}
+    case False{} Kept.Is{a, ea}:
+      +part = V.Part.book(p, x)
+      %Equal.sym(Nm.Trie<U32>, at, V.At.of(ds, 0), ea) : Job.Is<i, world, x, V.Job{asked, p, old, step, choices, fit2}, ds, V.Kept.heard(part, V.Kept.each(part, V.Part.s(old), _, c))>
+      heard_each(V.Kept.each(part, V.Part.s(old), V.At.of(ds, 0), c), i, world, x, V.Job{asked, p, old, step, choices, fit2}, ds, ed, hf, hst, kept_each(part, ds, V.Part.s(old), c, a, fit))
+
+# what the core that stays heard for a job: the letters are what it said of each def
+def kept_job(j: V.Job, +i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, +ds: Defs(), c: C.Core, +at: Nm.Trie<U32>, +ka: Kept.Is<ds, c, at>, +ed: {D.Instance.fill(i, world) == ds : Defs()}, +hf: Sp.Fits(i),
+  +hst: {V.Job.stays(j) == True{} : Bool}, +fit: Fit(ds)) -> Job.Is<i, world, x, j, ds, V.Kept.job(j, x, at, c)>:
+  match j:
+    case V.Job{+asked, +p, +old, +step, +choices, +fit2}:
+      heard_if(Y.Names.in(V.Part.ks(p), V.Part.s(old)), asked, p, old, step, choices, fit2, i, world, x, ds, c, at, ka, ed, hf, hst, fit, {==})
+
+def job_heard(-r: V.Heard & C.Core, -i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -ds: Defs(), h: Job.Is<i, world, x, j, ds, r>) -> Sp.Heard.Of<i, world, x, j, Pair.fst(V.Heard, C.Core, r)>:
+  match h:
+    case Job.Is{y, c, e, heard, _}:
+      %Equal.sym(V.Heard & C.Core, r, (y, c), e) : Sp.Heard.Of<i, world, x, j, Pair.fst(V.Heard, C.Core, _)>
+      heard
+
+def job_stays(-r: V.Heard & C.Core, -i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -ds: Defs(), -at: Nm.Trie<U32>, ea: {at == V.At.of(ds, 0) : Nm.Trie<U32>}, h: Job.Is<i, world, x, j, ds, r>) ->
+  Sp.Stay.Ok(V.Stay.kept{Pair.snd(V.Heard, C.Core, r), at}, ds):
+  match h:
+    case Job.Is{y, c, e, _, a}:
+      %Equal.sym(V.Heard & C.Core, r, (y, c), e) : Sp.Stay.Ok(V.Stay.kept{Pair.snd(V.Heard, C.Core, _), at}, ds)
+      after_stay(c, at, ds, a, ea)
+
+def fill_given(+i: D.Instance, +t: V.Tried, ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}) -> {D.Instance.fill(i, V.Tried.world(t)) == Sp.Stay.book(i) : Defs()}:
+  Equal.cong(List<&2, Bk.Term>, Defs(), w => D.Instance.fill(i, w), V.Tried.world(t), V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)), ew)
+
+# what the core that stays heard for a job of the world that the book gives
+def kept_heard(+j: V.Job, +i: D.Instance, +t: V.Tried, c: C.Core, +at: Nm.Trie<U32>, hs: Sp.Stay.Ok(V.Stay.kept{c, at}, Sp.Stay.book(i)),
+  ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +hf: Sp.Fits(i), +hst: {V.Job.stays(j) == True{} : Bool}) ->
+  Sp.Heard.Of<i, V.Tried.world(t), V.Tried.x(t), j, Pair.fst(V.Heard, C.Core, V.Kept.job(j, V.Tried.x(t), at, c))>:
+  +ds = Sp.Stay.book(i)
+  job_heard(V.Kept.job(j, V.Tried.x(t), at, c), i, V.Tried.world(t), V.Tried.x(t), j, ds,
+    kept_job(j, i, V.Tried.world(t), V.Tried.x(t), ds, c, at, stay_kept(c, at, ds, hs), fill_given(i, t, ew), hf, hst, fits_fit(i, hf)))
+
+# the core that stays still has the book after a job
+def kept_stays(+j: V.Job, +i: D.Instance, +t: V.Tried, c: C.Core, +at: Nm.Trie<U32>, hs: Sp.Stay.Ok(V.Stay.kept{c, at}, Sp.Stay.book(i)),
+  ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +hf: Sp.Fits(i), +hst: {V.Job.stays(j) == True{} : Bool}) ->
+  Sp.Stay.Ok(V.Stay.kept{Pair.snd(V.Heard, C.Core, V.Kept.job(j, V.Tried.x(t), at, c)), at}, Sp.Stay.book(i)):
+  +ds = Sp.Stay.book(i)
+  +ka = stay_kept(c, at, ds, hs)
+  job_stays(V.Kept.job(j, V.Tried.x(t), at, c), i, V.Tried.world(t), V.Tried.x(t), j, ds, at, Kept.Is.ea(ds, c, at, ka),
+    kept_job(j, i, V.Tried.world(t), V.Tried.x(t), ds, c, at, ka, fill_given(i, t, ew), hf, hst, fits_fit(i, hf)))
