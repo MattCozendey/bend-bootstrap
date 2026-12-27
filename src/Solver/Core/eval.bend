@@ -779,7 +779,7 @@ def Fast.one.suc(f: Nat, s: S.St, t0: U32, +h: U32, xs: Args, body: U32, +k: U32
     case 1n Args.arg{_, _, Args.arg{_, y, rest}}:
       Fast.add(U32.is_eq(x, S.ZERO()), s, t0, h, k, x, y, rest)
     case 2n Args.arg{_, _, rest}:
-      Fast.double(U32.is_lt(k, 536870912), s, t0, h, k, x, rest)
+      Fast.double(U32.is_lt(k, 1073741824), s, t0, h, k, x, rest)
     case 6n Args.arg{q, z, rest}:
       Job.count{s, t0, h, Args.arg{q, z, rest}, body, k, x}
     case 7n Args.arg{q, z, Args.arg{q2, +y, rest}}:
@@ -844,11 +844,11 @@ def Prod.of(n: Nat, fits: Bool, r: S.St & U32, +k: U32, +m: U32) -> S.St & U32:
 def Fast.mul.runs(zero: Bool, s: S.St, t0: U32, h: U32, +k: U32, x: U32, +m: U32, w: U32, rest: Args) -> Job:
   match zero:
     case True{}:
-      At.let.of(Prod.of(20n, False{}, (s, S.ZERO()), k, m), t0, rest)
+      At.let.of(Prod.of(31n, False{}, (s, S.ZERO()), k, m), t0, rest)
     case False{}:
-      At.let.of(Prod.of(20n, False{}, Fast.call2(S.Mk.app(s, 1, h, x), 2, w), k, m), t0, rest)
+      At.let.of(Prod.of(31n, False{}, Fast.call2(S.Mk.app(s, 1, h, x), 2, w), k, m), t0, rest)
 
-# k * m does not fit: in runs, when both are below 2^20
+# k * m does not fit: in runs, when both are below 2^20, or m below 2^10
 def Fast.mul.big(small: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, +k: U32, +x: U32, +m: U32, w: U32) -> Job:
   match small:
     case True{}:
@@ -861,7 +861,7 @@ def Fast.mul(fits: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: 
     case True{}:
       Fast.mul.of(U32.is_eq(x, S.ZERO()), s, t0, h, U32.mul(k, m), x, w, rest)
     case False{}:
-      Fast.mul.big(Bool.and(U32.is_lt(k, 1048576), U32.is_lt(m, 1048576)), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w)
+      Fast.mul.big(Bool.or(Bool.and(U32.is_lt(k, 1048576), U32.is_lt(m, 1048576)), U32.is_lt(m, 1024)), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w)
 
 # the second argument of a product is m successors of y: a literal when y is zero
 def Fast.mul.lit(lit: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, +k: U32, +x: U32, +m: U32, w: U32) -> Job:
