@@ -29,12 +29,28 @@ def Cons.keep(gone: Bool, c: T.Con, r: List<&2, T.Con>) -> List<&2, T.Con>:
     case False{}:
       Con{c, r}
 
-def Cons.left(cs: List<&2, T.Con>, +r: List<&2, U32>) -> List<&2, T.Con>:
-  match cs:
-    case Nil{}:
+# whether the constructor k is one of r, when it is not the next one of them (hit)
+def Cons.gone(hit: Bool, +r: List<&2, U32>, k: U32) -> Bool:
+  match hit:
+    case True{}:
+      True{}
+    case False{}:
+      U32s.has(r, k)
+
+# cs without the constructors of r. rest: those of r that cs did not meet yet. A match mostly takes its cases in the order
+# of the constructors, so the next one of rest is most often the one at hand, and another looks in all of r
+def Cons.left.go(cs: List<&2, T.Con>, rest: List<&2, U32>, +r: List<&2, U32>) -> List<&2, T.Con>:
+  match cs rest:
+    case Nil{} _:
       Nil{}
-    case Con{T.Cst{+k, n, X}, cs}:
-      Cons.keep(U32s.has(r, k), T.Cst{k, n, X}, Cons.left(cs, r))
+    case Con{T.Cst{+k, n, X}, cs} Con{+j, +more}:
+      +hit = U32.is_eq(j, k)
+      Cons.keep(Cons.gone(hit, r, k), T.Cst{k, n, X}, Cons.left.go(cs, Bool.pick(List<&2, U32>, hit, more, Con{j, more}), r))
+    case left Nil{}:
+      left
+
+def Cons.left(cs: List<&2, T.Con>, +r: List<&2, U32>) -> List<&2, T.Con>:
+  Cons.left.go(cs, r, r)
 
 def Tld.is_data(t: Maybe<&2, T.Tld>) -> Bool:
   match t:
