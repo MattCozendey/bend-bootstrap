@@ -30,6 +30,16 @@ def less(+a: U32, +fuel: U32) -> {U32.is_le(U32.min(a, fuel), fuel) == True{} : 
 def At(+i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>) -> V.Compiled:
   V.Compiled{i, Sp.Names.marked(i), Bad(i), Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), t, more, turns}
 
+def world_is(-t: V.Tried, -u: V.Tried, g: G.Grows<t, u>) -> {V.Tried.world(u) == V.Tried.world(t) : List<&2, Bk.Term>}:
+  match g:
+    case G.Grows{w, _, _, _, _}:
+      w
+
+def shelf_is(-t: V.Tried, -u: V.Tried, g: G.Grows<t, u>) -> {V.Tried.x(u) == V.Tried.x(t) : Sh.Shelf}:
+  match g:
+    case G.Grows{_, x, _, _, _}:
+      x
+
 def paid(y: V.Worked & V.Stay, +i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t), +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)),
   +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +ok: W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, y)), g: G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, y))>, s: Sp.Stay.Ok(Pair.snd(V.Worked, V.Stay, y), Sp.Stay.book(i)),
   -G: V.Paid & V.Stay -> Type, k: Rw.Goes(i, At(i, t, more, turns), fuel, G)) ->
