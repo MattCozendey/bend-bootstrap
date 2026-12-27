@@ -832,7 +832,7 @@ def ran_keep_by(stays: Bool, +j: V.Job, +t: V.Tried, st: V.Stay, +m: Nat, +i: D.
   By(x => Kept(k, ks, open, x), Go.paid(m, V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, [q], ag), i, names, over, q, ag)):
   match stays st:
     case True{} V.Stay.kept{c, +at}:
-      kept_keep_by(V.Kept.job(j, V.Tried.x(t), at, c), j, t, at, m, i, names, over, q, ag, k, ks, open, h, ih)
+      kept_keep_by(V.Kept.job(V.Job.again(j, t), V.Tried.x(t), at, c), V.Job.again(j, t), t, at, m, i, names, over, q, ag, k, ks, open, h, ih)
     case True{} V.Stay.none{}:
       ih(Wo(V.Tried.run(j, t), i, names, over, q, ag), V.Stay.none{}, of_keep(V.Tried.run(j, t), i, names, over, q, ag, k, ks, open, run_keep(j, t, k, ks, open, h)))
     case False{} st:
