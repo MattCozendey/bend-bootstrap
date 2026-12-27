@@ -302,13 +302,13 @@ def Parts.all(ks: List<&2, List<&2, Word(8n)>>, +ps: List<&2, Part>) -> Bool:
     case Con{k, rest}:
       Bool.and(Parts.has(ps, k), Parts.all(rest, ps))
 
-# each def of the names is proven by itself: a part has it, or it has a 1 that stands
+# each def of the names is proven by itself: a part has it, or the core that stays said 1 of it
 def Known.all(ks: List<&2, List<&2, Word(8n)>>, +ps: List<&2, Part>, +ones: Nm.Trie<O.One>) -> Bool:
   match ks:
     case Nil{}:
       True{}
     case Con{k, rest}:
-      Bool.and(Bool.or(Parts.has(ps, k), O.Ones.has(ones, k)), Known.all(rest, ps, ones))
+      Bool.and(Bool.or(Parts.has(ps, k), O.Ones.kept(ones, k)), Known.all(rest, ps, ones))
 
 def Names.same(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>) -> Bool:
   match a b:

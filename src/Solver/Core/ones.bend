@@ -25,6 +25,17 @@ def One.stands(o: Maybe<&2, One>) -> Bool:
     case None{}:
       False{}
 
+def One.is_kept(o: Maybe<&2, One>) -> Bool:
+  match o:
+    case Some{One.kept{}}:
+      True{}
+    case _:
+      False{}
+
+# the def k has a 1 of the core that stays
+def Ones.kept(ones: Nm.Trie<One>, +k: List<&2, Word(8n)>) -> Bool:
+  One.is_kept(Nm.Trie.get(One, k, ones))
+
 # the def k has a 1 that stands
 def Ones.has(ones: Nm.Trie<One>, +k: List<&2, Word(8n)>) -> Bool:
   One.stands(Nm.Trie.get(One, k, ones))
