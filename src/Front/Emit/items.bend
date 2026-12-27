@@ -204,7 +204,6 @@ def Item.named(m: Maybe<&2, U32>, +i: S.Item) -> S.C(U32):
         m : S.Em <- Em.get
         Em.set(Em.name_as(m, key, n, Some{S.Item{key, k, g, cols}}))
         S.C.ses(v => Q.Ses.own(n, Q.Own.item{k, g, cols}, v))
-        S.C.if(Unit, Bool.and(Bool.not(g), Cols.any(cols)), u => S.C.ses(v => Q.Ses.inst(k, cols, v)), u => S.C.pure(Unit, Unit{}))
         return n
 
 def Item.id(i: S.Item) -> U32:

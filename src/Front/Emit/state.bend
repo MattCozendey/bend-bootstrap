@@ -246,14 +246,6 @@ def Run.owned(w: Run, k: U32) -> Out<Maybe<&2, Q.Own>>:
 def C.owned(k: U32) -> C(Maybe<&2, Q.Own>):
   w => Run.owned(w, k)
 
-def Run.insts(w: Run, k: U32) -> Out<List<&2, T.Term>>:
-  Run{s, v} = w
-  Ses.got(List<&2, T.Term>, Q.Ses.insts(k, v), s)
-
-# the ~ arguments of each instance of the template k that has a name, the last one first
-def C.insts(k: U32) -> C(List<&2, T.Term>):
-  w => Run.insts(w, k)
-
 def Run.ask(w: Run, h: Q.Hd, xs: List<&2, Kr.Ker.Arg>, l: U32) -> Out<Maybe<&2, Kr.Ker>>:
   Run{s, v} = w
   Ses.got(Maybe<&2, Kr.Ker>, Q.Ses.ask(h, xs, l, v), s)

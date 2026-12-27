@@ -14,6 +14,7 @@ import ./items.bend as I
 import ./parts.bend as P
 import ./solve.bend as Q
 import ./types.bend as Ty
+import ./firsts.bend as F
 
 # The kernel's book
 # =================
@@ -1183,7 +1184,7 @@ def Const.of(+k: U32, h: U32, j: U32, B: T.Term, a: Maybe<&2, T.Term>) -> S.C(U3
 def Arg.at(xs: T.Term, j: Nat) -> Maybe<&2, T.Term>:
   match xs j:
     case T.Arg{x, _} 0n:
-      Some{I.Col.raw(x)}
+      Some{x}
     case T.Arg{_, r} 1n+j:
       Arg.at(r, j)
     case _ _:
@@ -1287,6 +1288,12 @@ def Em.pop(m: S.Em) -> S.Em:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
       S.Em{out, nm, seen, List.tail(&2, S.Item, todo), taken, gs, st, grew, cs, fin}
 
+# m with nothing left to go out
+def Em.idle(m: S.Em) -> S.Em:
+  match m:
+    case S.Em{out, nm, seen, _, taken, gs, st, grew, cs, fin}:
+      S.Em{out, nm, seen, Nil{}, taken, gs, st, grew, cs, fin}
+
 def Item.finish(i: S.Item) -> S.C(Unit):
   match i:
     case S.Item{key, k, False{}, cols}:
@@ -1315,103 +1322,70 @@ def Todo.go(n: Nat) -> S.C(Unit):
           Item.finish(i)
           Todo.go(n))
 
-# whether each of the arguments xs has the type of its place in A, with those before it put in: the solver says so
-def Insts.fits(xs: T.Term, A: T.Term) -> S.C(Bool):
+# whether the ~ argument x of a template has the type A where it runs: the solver says so. All that it names goes out first,
+# since the solver knows no other def
+def Arg.fits(x: T.Term, +A: T.Term) -> S.C(Bool):
+  do S.C<Bool>:
+    e : S.Em <- I.Em.get
+    I.Em.set(Em.idle(e))
+    X : Kr.Ker <- Emit.ker(Job.term{A, False{}}, Sc.Scope.first)
+    t : T.Term <- Sc.C.typed(x, Some{A})
+    o : Kr.Ker <- Emit.ker(Job.tree{t, Nil{}}, Sc.Scope.first)
+    Todo.go(H.Fuel)
+    m : Maybe<&2, Kr.Ker> <- S.C.ask(Q.Hd.fits{o, X}, Nil{}, 0)
+    return Maybe.is_some(&2, Kr.Ker, m)
+
+# whether each of the ~ arguments xs of the template k fits its place in A, with those before it put in
+def Insts.fits(xs: T.Term, A: T.Term, +k: U32) -> S.C(Bool):
   match xs:
-    # the others are no ~ parameters
-    case T.Arg{T.Nul{}, _}:
-      S.C.pure(Bool, True{})
-    case T.Arg{+c, r}:
+    case T.Arg{+x, r}:
       do S.C<Bool>:
         +f : S.Fun <- S.C.head(A)
-        X : Kr.Ker <- Emit.ker(Job.term{S.Fun.dom(f), False{}}, Sc.Scope.first)
-        t : T.Term <- Sc.C.typed(I.Col.raw(c), Some{S.Fun.dom(f)})
-        o : Kr.Ker <- Emit.ker(Job.tree{t, Nil{}}, Sc.Scope.first)
-        m : Maybe<&2, Kr.Ker> <- S.C.ask(Q.Hd.fits{o, X}, Nil{}, 0)
-        y : T.Term <- Col.typed(I.Col.norm(c), S.Fun.dom(f))
-        S.C.if(Bool, Maybe.is_some(&2, Kr.Ker, m), u => Insts.fits(r, S.Fun.at(f, y)), u => S.C.pure(Bool, False{}))
+        +B : T.Term = S.Fun.dom(f)
+        plain : Bool <- F.Arg.is_plain(x, B, k)
+        ok : Bool <- S.C.if(Bool, plain, u => S.C.pure(Bool, True{}), u => Arg.fits(x, B))
+        S.C.if(Bool, ok, u => Insts.fits(r, S.Fun.at(f, T.At{x, B}), k), u => S.C.pure(Bool, False{}))
     case _:
       S.C.pure(Bool, True{})
 
 # the first of the instances ins whose arguments all fit. What the look at one emits is gone after it
-def Insts.pick(ins: List<&2, T.Term>, +A: T.Term) -> S.C(Maybe<&2, T.Term>):
+def Insts.pick(ins: List<&2, T.Term>, +A: T.Term, +k: U32) -> S.C(Maybe<&2, T.Term>):
   match ins:
     case Nil{}:
       S.C.pure(Maybe<&2, T.Term>, None{})
     case Con{+xs, r}:
       do S.C<Maybe<&2, T.Term>>:
         old : S.St <- S.C.get
-        ok : Bool <- S.C.catch(Bool, Insts.fits(xs, A), x => S.C.pure(Bool, False{}))
+        ok : Bool <- S.C.catch(Bool, Insts.fits(xs, A, k), x => S.C.pure(Bool, False{}))
         new : S.St <- S.C.get
         S.C.set(I.St.undo(old, new))
-        S.C.if(Maybe<&2, T.Term>, ok, u => S.C.pure(Maybe<&2, T.Term>, Some{xs}), u => Insts.pick(r, A))
+        S.C.if(Maybe<&2, T.Term>, ok, u => S.C.pure(Maybe<&2, T.Term>, Some{xs}), u => Insts.pick(r, A, k))
 
-# what is late when k has no model: k, and nothing of it goes out
-def Late.of(x: S.Exn, k: U32, old: S.St) -> S.C(List<&2, U32>):
-  match x:
-    case S.Exn.model{_}:
-      S.C.bind(S.St, List<&2, U32>, S.C.get, new => S.C.bind(Unit, List<&2, U32>, S.C.set(I.St.undo(old, new)), u => S.C.pure(List<&2, U32>, [k])))
-    case x:
-      S.C.throw(List<&2, U32>, x)
-
-# the declaration k goes out, with the models of the instance as, and so do the constants of a template. The result has k
-# when one of them has no model yet
-def Root.late(+k: U32, +d: Maybe<&2, T.Tld>, as: Maybe<&2, T.Term>) -> S.C(List<&2, U32>):
-  do S.C<List<&2, U32>>:
+# the declaration k goes out, with the models of the instance as, and so do the constants of a template
+def Root.with(+k: U32, +d: Maybe<&2, T.Tld>, as: Maybe<&2, T.Term>) -> S.C(Unit):
+  do S.C<Unit>:
     S.C.set_heap(H.Heap.first)
-    old : S.St <- S.C.get
-    S.C.catch(List<&2, U32>, do S.C<List<&2, U32>>:
-      Root.tilde(Tld.ks(d), k, d, as)
-      S.C.if(Unit, List.is_empty(&2, U32, Tld.ks(d)), u => S.C.pure(Unit, Unit{}), u => Todo.go(H.Fuel))
-      return Nil{}, x => Late.of(x, k, old))
+    Root.tilde(Tld.ks(d), k, d, as)
+    S.C.if(Unit, List.is_empty(&2, U32, Tld.ks(d)), u => S.C.pure(Unit, Unit{}), u => Todo.go(H.Fuel))
 
 # the declaration k of the program, whose place is i: it goes out at its last place
-def Root.emit(+k: U32, i: U32) -> S.C(List<&2, U32>):
-  do S.C<List<&2, U32>>:
+def Root.emit(+k: U32, i: U32, fs: F.Firsts) -> S.C(Unit):
+  do S.C<Unit>:
     d : Maybe<&2, T.Tld> <- S.C.tld(k)
     +d : Maybe<&2, T.Tld> = d
-    S.C.if(List<&2, U32>, Bool.or(Tld.is_base(d), U32.is_ne(I.Tld.place(d), i)), u => S.C.pure(List<&2, U32>, Nil{}), u => Root.late(k, d, None{}))
+    S.C.if(Unit, Bool.or(Tld.is_base(d), U32.is_ne(I.Tld.place(d), i)), u => S.C.pure(Unit, Unit{}), u => do S.C<Unit>:
+      as : Maybe<&2, T.Term> <- Insts.pick(F.Firsts.of(fs, k), Tld.A(d), k)
+      Root.with(k, d, as))
 
-# the declarations ks go out. The result: those that have no model yet
-def Roots.go(ks: List<&2, U32>, +i: U32) -> S.C(List<&2, U32>):
+# the declarations ks go out. i: the place of the first one
+def Roots.go(ks: List<&2, U32>, +i: U32, +fs: F.Firsts) -> S.C(Unit):
   match ks:
     case Nil{}:
-      S.C.pure(List<&2, U32>, Nil{})
+      S.C.pure(Unit, Unit{})
     case Con{k, r}:
-      do S.C<List<&2, U32>>:
-        js : List<&2, U32> <- Root.emit(k, i)
-        ls : List<&2, U32> <- Roots.go(r, U32.add(i, 1))
-        return List.append(&2, U32, js, ls)
-
-# the template k goes out with the models of an instance that fits
-def Late.emit(+k: U32) -> S.C(List<&2, U32>):
-  do S.C<List<&2, U32>>:
-    d : Maybe<&2, T.Tld> <- S.C.tld(k)
-    +d : Maybe<&2, T.Tld> = d
-    ins : List<&2, T.Term> <- S.C.insts(k)
-    m : Maybe<&2, T.Term> <- Insts.pick(List.reverse(&2, T.Term, ins), Tld.A(d))
-    +m : Maybe<&2, T.Term> = m
-    S.C.if(List<&2, U32>, Maybe.is_some(&2, T.Term, m), u => Root.late(k, d, m), u => S.C.pure(List<&2, U32>, [k]))
-
-def Lates.go(ks: List<&2, U32>) -> S.C(List<&2, U32>):
-  match ks:
-    case Nil{}:
-      S.C.pure(List<&2, U32>, Nil{})
-    case Con{k, r}:
-      do S.C<List<&2, U32>>:
-        js : List<&2, U32> <- Late.emit(k)
-        ls : List<&2, U32> <- Lates.go(r)
-        return List.append(&2, U32, js, ls)
-
-# rounds over the late templates ks: one that goes out can have an instance of another
-def Lates.rounds(n: Nat, +ks: List<&2, U32>) -> S.C(Unit):
-  match n:
-    case 0n:
-      S.C.out(Unit, "fewer templates with no model")
-    case 1n+n:
-      S.C.if(Unit, List.is_empty(&2, U32, ks), u => S.C.pure(Unit, Unit{}), u => do S.C<Unit>:
-        +ls : List<&2, U32> <- Lates.go(ks)
-        S.C.if(Unit, Nat.is_lt(List.length(&2, U32, ls), List.length(&2, U32, ks)), u => Lates.rounds(n, ls), u => S.C.throw(Unit, S.Exn.model{Maybe.default(&2, U32, List.head(&2, U32, ls), X.K.none)})))
+      do S.C<Unit>:
+        Root.emit(k, i, fs)
+        Roots.go(r, U32.add(i, 1), fs)
 
 def Keys.any(ks: List<&2, U32>, +nm: T.Tab<U32>) -> Bool:
   match ks:
@@ -1450,7 +1424,7 @@ def Em.out(m: S.Em) -> List<&2, Kr.Def>:
       out
 
 # passes over the book, until no pass finds a new group. old: the state before each of them
-def Passes.go(n: Nat, +ks: List<&2, U32>, +old: S.St) -> S.C(List<&2, Kr.Def>):
+def Passes.go(n: Nat, +ks: List<&2, U32>, +fs: F.Firsts, +old: S.St) -> S.C(List<&2, Kr.Def>):
   match n:
     case 0n:
       S.C.out(List<&2, Kr.Def>, "fewer groups")
@@ -1459,19 +1433,19 @@ def Passes.go(n: Nat, +ks: List<&2, U32>, +old: S.St) -> S.C(List<&2, Kr.Def>):
         +g0 : List<&2, U32> = Em.members(S.St.em(old))
         S.C.set(old)
         M.Models.show(False{})
-        ls : List<&2, U32> <- Roots.go(ks, 0)
-        Todo.go(H.Fuel)
-        Lates.rounds(1000000n, ls)
+        Roots.go(ks, 0, fs)
         Todo.go(H.Fuel)
         m : S.Em <- I.Em.get
         +m : S.Em = m
         +g1 : List<&2, U32> = Em.members(m)
         S.C.if(List<&2, Kr.Def>, Em.is_stale(m, Bool.pick(List<&2, U32>, Nat.is_gt(List.length(&2, U32, g1), List.length(&2, U32, g0)), g1, Nil{})),
-          u => Passes.go(n, ks, S.St.with_em(old, Em.again(m, S.St.em(old)))), u => S.C.pure(List<&2, Kr.Def>, Em.out(m)))
+          u => Passes.go(n, ks, fs, S.St.with_em(old, Em.again(m, S.St.em(old)))), u => S.C.pure(List<&2, Kr.Def>, Em.out(m)))
 
 # the defs of the kernel's book for a book of the source, the last one first
 def Book.emit() -> S.C(List<&2, Kr.Def>):
   do S.C<List<&2, Kr.Def>>:
-    s : S.St <- S.C.get
     b : T.Book <- S.C.book
-    Passes.go(1000000n, T.Book.names(b), s)
+    +b : T.Book = b
+    fs : F.Firsts <- F.Firsts.of_book(b)
+    s : S.St <- S.C.get
+    Passes.go(1000000n, T.Book.names(b), fs, s)
