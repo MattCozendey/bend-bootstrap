@@ -87,8 +87,8 @@ type Start<-ws: List<&2, V.Want>, -ks: Names(), -out: Data> is Data:
   Start.one{step: Nat, e: {ws == [V.Want{ks, step}] : List<&2, V.Want>}}
 
 # settled, or there is a failure
-type Out<-x: Sh.Shelf, -ps: List<&2, V.Part>, -fs: Fs(), -ks: Names(), -open: Names(), -over: Nm.Trie<Bool>> is Data:
-  Out.all{e: {Go.Wanted(True{}, x, ps, fs, ks, open, over) == Nil{} : List<&2, V.Want>}}
+type Out<-x: Sh.Shelf, -ps: List<&2, V.Part>, -os: Nm.Trie<On.One>, -fs: Fs(), -ks: Names(), -open: Names(), -over: Nm.Trie<Bool>> is Data:
+  Out.all{e: {Go.Wanted(True{}, x, ps, os, fs, ks, open, over) == Nil{} : List<&2, V.Want>}}
   Out.some{h: Go.Le(1n, V.Fails.step(fs, ks, V.Names.part(ks, x), open))}
 
 def clear_all(more: Bool, -near: Bool, +x: Sh.Shelf, +fs: Fs(), +ks: Names(), +open: Names(), en: {near == True{} : Bool}, ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == True{} : Bool}) ->
@@ -101,45 +101,45 @@ def clear_all(more: Bool, -near: Bool, +x: Sh.Shelf, +fs: Fs(), +ks: Names(), +o
       %Equal.sym(Bool, V.Fails.clear(fs, ks, V.Names.part(ks, x)), True{}, ec) : {V.Want.if(Bool.or(_, V.Fails.are_done(True{}, fs, ks, V.Names.part(ks, x), open)), ks, V.Fails.step(fs, ks, V.Names.part(ks, x), open), Nil{}) == Nil{} : List<&2, V.Want>}
       {==}
 
-def start_done(clear: Bool, told: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +en: {V.Fails.near(fs, ks) == True{} : Bool}, +ep: {V.Parts.all(ks, ps) == False{} : Bool},
+def start_done(clear: Bool, told: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +en: {V.Fails.near(fs, ks) == True{} : Bool}, +ep: {V.Known.all(ks, ps, os) == False{} : Bool},
   ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == clear : Bool}, et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == told : Bool}) ->
-  Start<V.Want.if(Bool.or(clear, told), ks, V.Fails.step(fs, ks, V.Names.part(ks, x), open), Nil{}), ks, Out<x, ps, fs, ks, open, over>>:
+  Start<V.Want.if(Bool.or(clear, told), ks, V.Fails.step(fs, ks, V.Names.part(ks, x), open), Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>:
   match clear told:
     case True{} _:
-      Start.none{{==}, Out.all{(%Equal.sym(Bool, V.Parts.all(ks, ps), False{}, ep) : {V.Want.look(_, True{}, x, fs, ks, open, over, Nil{}) == Nil{} : List<&2, V.Want>};
+      Start.none{{==}, Out.all{(%Equal.sym(Bool, V.Known.all(ks, ps, os), False{}, ep) : {V.Want.look(_, True{}, x, fs, ks, open, over, Nil{}) == Nil{} : List<&2, V.Want>};
         clear_all(V.Fails.enough(True{}, fs, ks, Y.Names.meet(ks, over)), V.Fails.near(fs, ks), x, fs, ks, open, en, ec))}}
     case False{} True{}:
       Start.none{{==}, Out.some{told_step(fs, ks, V.Names.part(ks, x), open, et)}}
     case False{} False{}:
       Start.one{V.Fails.step(fs, ks, V.Names.part(ks, x), open), {==}}
 
-def start_if(proven: Bool, enough: Bool, near: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: {Y.Names.meet(ks, over) == False{} : Bool}, +ep: {V.Parts.all(ks, ps) == proven : Bool},
-  +ee: {V.Fails.enough(False{}, fs, ks, False{}) == enough : Bool}, +en: {V.Fails.near(fs, ks) == near : Bool}) -> Start<V.Want.look(proven, False{}, x, fs, ks, open, over, Nil{}), ks, Out<x, ps, fs, ks, open, over>>:
+def start_if(proven: Bool, enough: Bool, near: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: {Y.Names.meet(ks, over) == False{} : Bool}, +ep: {V.Known.all(ks, ps, os) == proven : Bool},
+  +ee: {V.Fails.enough(False{}, fs, ks, False{}) == enough : Bool}, +en: {V.Fails.near(fs, ks) == near : Bool}) -> Start<V.Want.look(proven, False{}, x, fs, ks, open, over, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>:
   match proven enough near:
     case True{} _ _:
-      Start.none{{==}, Out.all{(%Equal.sym(Bool, V.Parts.all(ks, ps), True{}, ep) : {V.Want.look(_, True{}, x, fs, ks, open, over, Nil{}) == Nil{} : List<&2, V.Want>}; {==})}}
+      Start.none{{==}, Out.all{(%Equal.sym(Bool, V.Known.all(ks, ps, os), True{}, ep) : {V.Want.look(_, True{}, x, fs, ks, open, over, Nil{}) == Nil{} : List<&2, V.Want>}; {==})}}
     case False{} True{} _:
-      %Equal.sym(Bool, Y.Names.meet(ks, over), False{}, hm) : Start<V.Want.read(V.Fails.enough(False{}, fs, ks, _), V.Fails.near(fs, ks), False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, fs, ks, open, over>>
-      %Equal.sym(Bool, V.Fails.enough(False{}, fs, ks, False{}), True{}, ee) : Start<V.Want.read(_, V.Fails.near(fs, ks), False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, fs, ks, open, over>>
+      %Equal.sym(Bool, Y.Names.meet(ks, over), False{}, hm) : Start<V.Want.read(V.Fails.enough(False{}, fs, ks, _), V.Fails.near(fs, ks), False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
+      %Equal.sym(Bool, V.Fails.enough(False{}, fs, ks, False{}), True{}, ee) : Start<V.Want.read(_, V.Fails.near(fs, ks), False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
       Start.none{{==}, Out.some{enough_step(fs, ks, V.Names.part(ks, x), open, ee)}}
     case False{} False{} False{}:
-      %Equal.sym(Bool, Y.Names.meet(ks, over), False{}, hm) : Start<V.Want.read(V.Fails.enough(False{}, fs, ks, _), V.Fails.near(fs, ks), False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, fs, ks, open, over>>
-      %Equal.sym(Bool, V.Fails.enough(False{}, fs, ks, False{}), False{}, ee) : Start<V.Want.read(_, V.Fails.near(fs, ks), False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, fs, ks, open, over>>
-      %Equal.sym(Bool, V.Fails.near(fs, ks), False{}, en) : Start<V.Want.read(False{}, _, False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, fs, ks, open, over>>
+      %Equal.sym(Bool, Y.Names.meet(ks, over), False{}, hm) : Start<V.Want.read(V.Fails.enough(False{}, fs, ks, _), V.Fails.near(fs, ks), False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
+      %Equal.sym(Bool, V.Fails.enough(False{}, fs, ks, False{}), False{}, ee) : Start<V.Want.read(_, V.Fails.near(fs, ks), False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
+      %Equal.sym(Bool, V.Fails.near(fs, ks), False{}, en) : Start<V.Want.read(False{}, _, False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
       Start.one{0n, {==}}
     case False{} False{} True{}:
-      %Equal.sym(Bool, Y.Names.meet(ks, over), False{}, hm) : Start<V.Want.read(V.Fails.enough(False{}, fs, ks, _), V.Fails.near(fs, ks), False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, fs, ks, open, over>>
-      %Equal.sym(Bool, V.Fails.enough(False{}, fs, ks, False{}), False{}, ee) : Start<V.Want.read(_, V.Fails.near(fs, ks), False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, fs, ks, open, over>>
-      %Equal.sym(Bool, V.Fails.near(fs, ks), True{}, en) : Start<V.Want.read(False{}, _, False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, fs, ks, open, over>>
-      start_done(V.Fails.clear(fs, ks, V.Names.part(ks, x)), V.Fails.told(fs, ks, V.Names.part(ks, x), open), x, ps, fs, ks, open, over, en, ep, {==}, {==})
+      %Equal.sym(Bool, Y.Names.meet(ks, over), False{}, hm) : Start<V.Want.read(V.Fails.enough(False{}, fs, ks, _), V.Fails.near(fs, ks), False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
+      %Equal.sym(Bool, V.Fails.enough(False{}, fs, ks, False{}), False{}, ee) : Start<V.Want.read(_, V.Fails.near(fs, ks), False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
+      %Equal.sym(Bool, V.Fails.near(fs, ks), True{}, en) : Start<V.Want.read(False{}, _, False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
+      start_done(V.Fails.clear(fs, ks, V.Names.part(ks, x)), V.Fails.told(fs, ks, V.Names.part(ks, x), open), x, ps, os, fs, ks, open, over, en, ep, {==}, {==})
 
-def start(+x: Sh.Shelf, +ps: List<&2, V.Part>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: {Y.Names.meet(ks, over) == False{} : Bool}) -> Start<Go.Wanted(False{}, x, ps, fs, ks, open, over), ks, Out<x, ps, fs, ks, open, over>>:
-  start_if(V.Parts.all(ks, ps), V.Fails.enough(False{}, fs, ks, False{}), V.Fails.near(fs, ks), x, ps, fs, ks, open, over, hm, {==}, {==}, {==})
+def start(+x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: {Y.Names.meet(ks, over) == False{} : Bool}) -> Start<Go.Wanted(False{}, x, ps, os, fs, ks, open, over), ks, Out<x, ps, os, fs, ks, open, over>>:
+  start_if(V.Known.all(ks, ps, os), V.Fails.enough(False{}, fs, ks, False{}), V.Fails.near(fs, ks), x, ps, os, fs, ks, open, over, hm, {==}, {==}, {==})
 
 # The first page
 # --------------
 
-def out_stage(+w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, e: {Go.Wanted(False{}, x, ps, fs, ks, open, over) == Nil{} : List<&2, V.Want>}, o: Out<x, ps, fs, ks, open, over>) ->
+def out_stage(+w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, e: {Go.Wanted(False{}, x, ps, os, fs, ks, open, over) == Nil{} : List<&2, V.Want>}, o: Out<x, ps, os, fs, ks, open, over>) ->
   Go.Stage<ks, open, over, 1n, V.Tried{w, x, ps, os, fs, rs, g}>:
   match o:
     case Out.all{f}:
@@ -159,16 +159,16 @@ def run_stage(+n: Nat, +w: V.Work, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<
 
 def begun(+n: Nat, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, 1n+n),
   +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, big: Go.Big(1n+n, V.Names.part(ks, x)), +hk: Go.Part.held(ks, x), hs: Go.Rests(V.Tried{w, x, ps, os, fs, rs, g}), +a: List<&2, V.Want>,
-  +ea2: {Go.Wanted(False{}, x, ps, fs, ks, Sl.Instance.open(i), over) == a : List<&2, V.Want>}, st: V.Stay, b: Start<a, ks, Out<x, ps, fs, ks, Sl.Instance.open(i), over>>) ->
-  Go.Stage<ks, Sl.Instance.open(i), over, 1n, Go.Worked.t(Go.Go(1n+n, V.Work.then(Bool.or(V.Wants.any(a), True{}), a, u => V.Wants.of([q], names, True{}, x, ps, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g), i, names, over, q, False{}, st))>:
+  +ea2: {Go.Wanted(False{}, x, ps, os, fs, ks, Sl.Instance.open(i), over) == a : List<&2, V.Want>}, st: V.Stay, b: Start<a, ks, Out<x, ps, os, fs, ks, Sl.Instance.open(i), over>>) ->
+  Go.Stage<ks, Sl.Instance.open(i), over, 1n, Go.Worked.t(Go.Go(1n+n, V.Work.then(Bool.or(V.Wants.any(a), True{}), a, u => V.Wants.of([q], names, True{}, x, ps, os, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g), i, names, over, q, False{}, st))>:
   match b:
     case Start.none{+e, o}:
       %Equal.sym(List<&2, V.Want>, a, Nil{}, e) :
-        Go.Stage<ks, Sl.Instance.open(i), over, 1n, Go.Worked.t(Go.Go(1n+n, V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g), i, names, over, q, False{}, st))>
-      out_stage(w, x, ps, os, fs, rs, g, ks, Sl.Instance.open(i), over, Equal.trans(List<&2, V.Want>, Go.Wanted(False{}, x, ps, fs, ks, Sl.Instance.open(i), over), a, Nil{}, ea2, e), o)
+        Go.Stage<ks, Sl.Instance.open(i), over, 1n, Go.Worked.t(Go.Go(1n+n, V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, os, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g), i, names, over, q, False{}, st))>
+      out_stage(w, x, ps, os, fs, rs, g, ks, Sl.Instance.open(i), over, Equal.trans(List<&2, V.Want>, Go.Wanted(False{}, x, ps, os, fs, ks, Sl.Instance.open(i), over), a, Nil{}, ea2, e), o)
     case Start.one{+step, +e}:
       %Equal.sym(List<&2, V.Want>, a, [V.Want{ks, step}], e) :
-        Go.Stage<ks, Sl.Instance.open(i), over, 1n, Go.Worked.t(Go.Go(1n+n, V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g), i, names, over, q, False{}, st))>
+        Go.Stage<ks, Sl.Instance.open(i), over, 1n, Go.Worked.t(Go.Go(1n+n, V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, os, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g), i, names, over, q, False{}, st))>
       +t = {V.Tried{w, x, ps, os, fs, rs, g} : V.Tried}
       +work = V.Work.want([V.Want{ks, step}], i, over, w, x, ps, os, fs, rs, g)
       run_stage(n, work, t, i, names, over, q, ks, ea, hn, big, hk, st, Go.want_one(0n, step, i, over, w, x, ps, os, fs, rs, g, ks, Empty, K.le.of_zero(step), hs))
@@ -180,10 +180,10 @@ def first(n: Nat, t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.T
       K.ff(Go.Stage<ks, Sl.Instance.open(i), over, 1n, Go.All(0n, t, i, names, over, q, False{}, fits, st)>, hn)
     case 1n++m V.Tried{+w, +x, +ps, +os, +fs, +rs, +g}:
       +open = Sl.Instance.open(i)
-      +a = Go.Wanted(False{}, x, ps, fs, ks, open, over)
-      %Equal.sym(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, fs, open, over), a, Go.wanted_is(False{}, i, names, over, q, False{}, x, ps, fs, ks, ea)) :
-        Go.Stage<ks, open, over, 1n, Go.Worked.t(Go.Go(1n+m, V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, fs, open, over), i, over, w, x, ps, os, fs, rs, g), i, names, over, q, False{}, V.Stay.or(fits, st, x)))>
-      begun(m, i, names, over, q, ks, ea, hn, w, x, ps, os, fs, rs, g, big, hk, hs, a, {==}, V.Stay.or(fits, st, x), start(x, ps, fs, ks, open, over, hm))
+      +a = Go.Wanted(False{}, x, ps, os, fs, ks, open, over)
+      %Equal.sym(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, os, fs, open, over), a, Go.wanted_is(False{}, i, names, over, q, False{}, x, ps, os, fs, ks, ea)) :
+        Go.Stage<ks, open, over, 1n, Go.Worked.t(Go.Go(1n+m, V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, os, fs, open, over), i, over, w, x, ps, os, fs, rs, g), i, names, over, q, False{}, V.Stay.or(fits, st, x)))>
+      begun(m, i, names, over, q, ks, ea, hn, w, x, ps, os, fs, rs, g, big, hk, hs, a, {==}, V.Stay.or(fits, st, x), start(x, ps, os, fs, ks, open, over, hm))
 
 # The first page, for any use of the work
 # ---------------------------------------
@@ -200,16 +200,16 @@ def run_stage_by(+n: Nat, +w: V.Work, +t: V.Tried, +i: D.Instance, +names: Nm.Tr
 
 def begun_by(+n: Nat, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, 1n+n),
   +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, big: Go.Big(1n+n, V.Names.part(ks, x)), +hk: Go.Part.held(ks, x), hs: Go.Rests(V.Tried{w, x, ps, os, fs, rs, g}), +a: List<&2, V.Want>,
-  +ea2: {Go.Wanted(False{}, x, ps, fs, ks, Sl.Instance.open(i), over) == a : List<&2, V.Want>}, st: V.Stay, b: Start<a, ks, Out<x, ps, fs, ks, Sl.Instance.open(i), over>>) ->
-  Go.By(y => Go.Stage<ks, Sl.Instance.open(i), over, 1n, y>, V.Work.go(1n+n, V.Work.then(Bool.or(V.Wants.any(a), True{}), a, u => V.Wants.of([q], names, True{}, x, ps, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g), i, names, over, [q], False{}, st)):
+  +ea2: {Go.Wanted(False{}, x, ps, os, fs, ks, Sl.Instance.open(i), over) == a : List<&2, V.Want>}, st: V.Stay, b: Start<a, ks, Out<x, ps, os, fs, ks, Sl.Instance.open(i), over>>) ->
+  Go.By(y => Go.Stage<ks, Sl.Instance.open(i), over, 1n, y>, V.Work.go(1n+n, V.Work.then(Bool.or(V.Wants.any(a), True{}), a, u => V.Wants.of([q], names, True{}, x, ps, os, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g), i, names, over, [q], False{}, st)):
   match b:
     case Start.none{+e, o}:
       R => k => (%Equal.sym(List<&2, V.Want>, a, Nil{}, e) :
-          R(V.Work.go(1n+n, V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g), i, names, over, [q], False{}, st))
-        k((V.Worked{1n+n, V.Tried{w, x, ps, os, fs, rs, g}}, st), out_stage(w, x, ps, os, fs, rs, g, ks, Sl.Instance.open(i), over, Equal.trans(List<&2, V.Want>, Go.Wanted(False{}, x, ps, fs, ks, Sl.Instance.open(i), over), a, Nil{}, ea2, e), o)))
+          R(V.Work.go(1n+n, V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, os, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g), i, names, over, [q], False{}, st))
+        k((V.Worked{1n+n, V.Tried{w, x, ps, os, fs, rs, g}}, st), out_stage(w, x, ps, os, fs, rs, g, ks, Sl.Instance.open(i), over, Equal.trans(List<&2, V.Want>, Go.Wanted(False{}, x, ps, os, fs, ks, Sl.Instance.open(i), over), a, Nil{}, ea2, e), o)))
     case Start.one{+step, +e}:
       R => k => (%Equal.sym(List<&2, V.Want>, a, [V.Want{ks, step}], e) :
-          R(V.Work.go(1n+n, V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g), i, names, over, [q], False{}, st))
+          R(V.Work.go(1n+n, V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, os, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g), i, names, over, [q], False{}, st))
         run_stage_by(n, V.Work.want([V.Want{ks, step}], i, over, w, x, ps, os, fs, rs, g), V.Tried{w, x, ps, os, fs, rs, g}, i, names, over, q, ks, ea, hn, big, hk, st,
           Go.want_one(0n, step, i, over, w, x, ps, os, fs, rs, g, ks, Empty, K.le.of_zero(step), hs))(R, k))
 
@@ -221,7 +221,7 @@ def first_by(n: Nat, t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: N
       K.ff(Go.By(y => Go.Stage<ks, Sl.Instance.open(i), over, 1n, y>, V.Work.all(0n, t, i, names, over, [q], False{}, fits, st)), hn)
     case 1n++m V.Tried{+w, +x, +ps, +os, +fs, +rs, +g}:
       +open = Sl.Instance.open(i)
-      +a = Go.Wanted(False{}, x, ps, fs, ks, open, over)
-      R => k => (%Equal.sym(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, fs, open, over), a, Go.wanted_is(False{}, i, names, over, q, False{}, x, ps, fs, ks, ea)) :
-          R(V.Work.go(1n+m, V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, fs, open, over), i, over, w, x, ps, os, fs, rs, g), i, names, over, [q], False{}, V.Stay.or(fits, st, x)))
-        begun_by(m, i, names, over, q, ks, ea, hn, w, x, ps, os, fs, rs, g, big, hk, hs, a, {==}, V.Stay.or(fits, st, x), start(x, ps, fs, ks, open, over, hm))(R, k))
+      +a = Go.Wanted(False{}, x, ps, os, fs, ks, open, over)
+      R => k => (%Equal.sym(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, os, fs, open, over), a, Go.wanted_is(False{}, i, names, over, q, False{}, x, ps, os, fs, ks, ea)) :
+          R(V.Work.go(1n+m, V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, os, fs, open, over), i, over, w, x, ps, os, fs, rs, g), i, names, over, [q], False{}, V.Stay.or(fits, st, x)))
+        begun_by(m, i, names, over, q, ks, ea, hn, w, x, ps, os, fs, rs, g, big, hk, hs, a, {==}, V.Stay.or(fits, st, x), start(x, ps, os, fs, ks, open, over, hm))(R, k))

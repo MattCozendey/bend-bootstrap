@@ -671,9 +671,48 @@ def ends(h: V.Heard, +j: V.Job, t: V.Tried, +s: Nat, +ks: Names(), +open: Names(
     case V.Heard{Con{+y, +ys}, +sure} V.Tried{_, +x, _, _, +fs, _, _}:
       After.more{ends_more(j, Con{y, ys}, sure, fs, s, ks, V.Names.part(ks, x), open, hs, le)}
 
-# LEMMA (law change 1, open): what the shown defs tell keeps each name known
-def read_known(-xs: List<&2, V.Shown>, +ks: Names(), +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, h: {V.Known.all(ks, ps, os) == True{} : Bool}) -> {V.Known.all(ks, ps, V.Ones.read(xs, os)) == True{} : Bool}:
-  ?TODO
+# what the shown defs tell keeps each name known
+def is_kept_read(o: Maybe<&2, On.One>, -shown: Names()) -> {On.One.is_kept(Some{On.One.read(o, shown)}) == On.One.is_kept(o) : Bool}:
+  match o:
+    case Some{On.One{_, _, _}}:
+      {==}
+    case Some{On.One.kept{}}:
+      {==}
+    case None{}:
+      {==}
+
+# a read of the bodies of k keeps each 1 of the core that stays
+def kept_read_if(b: Bool, +ones: Nm.Trie<On.One>, +k: List<&2, Word(8n)>, +shown: Names(), +j: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}) ->
+  {On.Ones.kept(On.Ones.read(ones, k, shown), j) == On.Ones.kept(ones, j) : Bool}:
+  match b:
+    case True{}:
+      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : {On.Ones.kept(On.Ones.read(ones, k, shown), _) == On.Ones.kept(ones, _) : Bool}
+      +o = Nm.Trie.get(On.One, k, ones)
+      Equal.trans(Bool, On.Ones.kept(On.Ones.read(ones, k, shown), k), On.One.is_kept(Some{On.One.read(o, shown)}), On.One.is_kept(o),
+        Equal.cong(Maybe<&2, On.One>, Bool, m => On.One.is_kept(m), Nm.Trie.get(On.One, k, On.Ones.read(ones, k, shown)), Some{On.One.read(o, shown)}, Np.get.same(On.One, k, Some{On.One.read(o, shown)}, ones)),
+        is_kept_read(o, shown))
+    case False{}:
+      Equal.cong(Maybe<&2, On.One>, Bool, m => On.One.is_kept(m), Nm.Trie.get(On.One, j, On.Ones.read(ones, k, shown)), Nm.Trie.get(On.One, j, ones),
+        Np.get.other(On.One, j, k, Some{On.One.read(Nm.Trie.get(On.One, k, ones), shown)}, ones, e))
+
+def known_read_one(ks: Names(), +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +k: List<&2, Word(8n)>, +shown: Names()) -> {V.Known.all(ks, ps, On.Ones.read(ones, k, shown)) == V.Known.all(ks, ps, ones) : Bool}:
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{+j, +rest}:
+      %Equal.sym(Bool, On.Ones.kept(On.Ones.read(ones, k, shown), j), On.Ones.kept(ones, j), kept_read_if(Sd.Name.is_eq(j, k), ones, k, shown, j, {==})) : {Bool.and(Bool.or(V.Parts.has(ps, j), _), V.Known.all(rest, ps, On.Ones.read(ones, k, shown))) == V.Known.all(Con{j, rest}, ps, ones) : Bool}
+      %Equal.sym(Bool, V.Known.all(rest, ps, On.Ones.read(ones, k, shown)), V.Known.all(rest, ps, ones), known_read_one(rest, ps, ones, k, shown)) : {Bool.and(Bool.or(V.Parts.has(ps, j), On.Ones.kept(ones, j)), _) == V.Known.all(Con{j, rest}, ps, ones) : Bool}
+      {==}
+
+# what is known stays known after a read of the bodies that the checks read
+def read_known(xs: List<&2, V.Shown>, +ks: Names(), +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, h: {V.Known.all(ks, ps, os) == True{} : Bool}) -> {V.Known.all(ks, ps, V.Ones.read(xs, os)) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      h
+    case Con{V.Shown{True{}, +k, +js}, rest}:
+      read_known(rest, ks, ps, On.Ones.read(os, k, js), (%Equal.sym(Bool, V.Known.all(ks, ps, On.Ones.read(os, k, js)), V.Known.all(ks, ps, os), known_read_one(ks, ps, os, k, js)) : {_ == True{} : Bool}; h))
+    case Con{V.Shown{False{}, _, _}, rest}:
+      read_known(rest, ks, ps, os, h)
 
 # a settled question stays settled when it is known after the look as before
 def settled_known(a: Bool, b: Bool, -x: Sh.Shelf, -fs: Fs(), -ks: Names(), -open: Names(), -over: Nm.Trie<Bool>, ab: {a == True{} : Bool} -> {b == True{} : Bool},
