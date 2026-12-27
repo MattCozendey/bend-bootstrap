@@ -363,12 +363,24 @@ def Gate.asked(k: Nat, +js: List<&2, List<&2, Word(8n)>>, q: Maybe<&2, Fx.Questi
     case _ _:
       Nil{}
 
+# the work that the solver may do on a book with laws: that of %steps, or else Gate.effort. A
+# rule never fires without the solver's answer
+def Gate.effort() -> Nat:
+  20n
+
+def Gate.work(k: Nat) -> Nat:
+  match k:
+    case 0n:
+      Gate.effort()
+    case 1n+p:
+      1n+p
+
 def Gate.laws(+t: Nm.Trie<Bk.Def>, js: List<&2, List<&2, Word(8n)>>) -> List<&2, Sw.Rule>:
   match js:
     case Nil{}:
       Nil{}
     case Con{+j, +rest}:
-      Gate.asked(Fx.Trie.steps(t), Con{j, rest}, Fx.Laws.book(t, Con{j, rest}))
+      Gate.asked(Gate.work(Fx.Trie.steps(t)), Con{j, rest}, Fx.Laws.book(t, Con{j, rest}))
 
 # the rules that the compiler swaps in the book ds
 def Fast.rules(+ds: List<&2, Bk.Def>) -> List<&2, Sw.Rule>:
@@ -378,3 +390,19 @@ def Fast.rules(+ds: List<&2, Bk.Def>) -> List<&2, Sw.Rule>:
 # the book that the compiler compiles in place of ds
 def Fast.book(+ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   Book.swap(Fast.rules(ds), ds)
+
+# Later: a retry for enough_memory
+# --------------------------------
+#
+# Not built. A swapped book may need more memory than Program.need asks, which only the plain book's
+# run bounds (README 4.2 keeps "enough" free of the compiler). So the compiler of README 2.5 uses no
+# rule yet, and a compile with rules is the entry of measure/fastdefs/compiler.bend. The plan, for a
+# program (a session can not run again: its requests are out):
+#   (a) one module links both books; the names of the swapped one get a prefix that no source
+#       writes (%), so that their homes differ;
+#   (b) Export.run starts the swapped program; on Status.memory it resets the registers of the heap
+#       and starts the plain one;
+#   (c) the input bytes outlive the first run: run copies them first to a region that no
+#       collection reaches (alloc puts them in the heap today), or the host hands them in again;
+#   (d) proofs: Mo.Holds for the two runs (the first one's outcome, then the second from a fresh
+#       heap), and the start, export and link proofs for two programs. About 3 to 8 thousand lines.
