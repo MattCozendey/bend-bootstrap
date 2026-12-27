@@ -3,6 +3,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
+import ../../../Theory/impl.bend as Th
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/num.bend as Nu
 import ../../spec.bend as D
@@ -323,3 +324,23 @@ def kept_job_ok(+j: V.Job, +i: D.Instance, +t: V.Tried, c: C.Core, +at: Nm.Trie<
   +ka = stay_kept(c, at, ds, hs)
   job_went(V.Kept.job(j, V.Tried.x(t), at, c), i, V.Tried.world(t), V.Tried.x(t), j, ds, at, Kept.Is.ea(ds, c, at, ka),
     kept_job(j, i, V.Tried.world(t), V.Tried.x(t), ds, c, at, ka, fill_given(i, t, ew), hf, hst, fits_fit(i, hf)))
+
+# What the core that stays proves of a part
+# -----------------------------------------
+
+def Names() -> Data:
+  List<&2, Bytes()>
+
+# all letters are 1: the part is one that the solver can keep
+def kept_all(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, +ex: Sp.Shelf.For<x, D.Instance.fill(i, world)>, +j: V.Job, +hj: Sp.Job.Ok(i, world, x, j), +bs: Bytes(), +hf: Sp.Fits(i),
+  e: {V.Heard.of(V.Part.book(V.Job.p(j), x), bs, 0n, Nil{}, True{}) == V.Heard{Nil{}, True{}} : V.Heard},
+  said: Sp.Said.all(D.Instance.fill(i, world), V.Part.book(V.Job.p(j), x), V.Part.s(V.Job.old(j)), bs)) -> Sp.Part.Ok(i, world, V.Job.p(j)):
+  ?TODO
+
+# the parts of the defs ks that rest on no refused def are ones that the solver can keep
+def kept_fine(ks: Names(), +sure: Bool, +why: List<&2, V.Why>, +x: Sh.Shelf, +parts: List<&2, V.Part>, +i: D.Instance, +world: List<&2, Bk.Term>, +ex: Sp.Shelf.For<x, D.Instance.fill(i, world)>, +j: V.Job,
+  hp: {Th.Names.within(ks, Sp.Part.ks(V.Job.p(j))) == True{} : Bool}, +hj: Sp.Job.Ok(i, world, x, j), +bs: Bytes(), +hf: Sp.Fits(i),
+  e: {V.Heard.of(V.Part.book(V.Job.p(j), x), bs, 0n, Nil{}, True{}) == V.Heard{why, sure} : V.Heard},
+  said: Sp.Said.all(D.Instance.fill(i, world), V.Part.book(V.Job.p(j), x), V.Part.s(V.Job.old(j)), bs),
+  h: Sp.Every(V.Part, parts, p => Sp.Part.Ok(i, world, p))) -> Sp.Every(V.Part, V.Parts.fine(ks, sure, why, x, parts), p => Sp.Part.Ok(i, world, p)):
+  ?TODO
