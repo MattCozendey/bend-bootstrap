@@ -383,7 +383,7 @@ def ran_a(-ds: List<&2, Bk.Def>, +j: V.Job, +t: V.Tried, +u: V.Tried, +over: Nm.
     case Inv.Ran.fresh{e} h:
       %Equal.sym(V.Tried, u, V.Tried.run(j, t), e) : Go.After<ks, open, over, 0n, _>
       Go.job_ends(j, t, 0n, ks, open, over, h)
-    case Inv.Ran.kept{+bs, _, e} h:
+    case Inv.Ran.kept{+bs, _, _, e} h:
       %Equal.sym(V.Tried, u, V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t), e) : Go.After<ks, open, over, 0n, _>
       Go.kept_ends(bs, j, t, 0n, ks, open, over, h)
 
@@ -392,7 +392,7 @@ def ran_b(-ds: List<&2, Bk.Def>, +j: V.Job, +t: V.Tried, +u: V.Tried, +ks: Names
     case Inv.Ran.fresh{e}:
       %Equal.sym(V.Tried, u, V.Tried.run(j, t), e) : Go.Kept(1n, ks, open, _)
       Go.run_keep(j, t, 1n, ks, open, h)
-    case Inv.Ran.kept{+bs, _, e}:
+    case Inv.Ran.kept{+bs, _, _, e}:
       +ds2 = V.Kept.book(V.Job.asked(j), V.Tried.x(t))
       %Equal.sym(V.Tried, u, V.Tried.kept.of(ds2, bs, j, t), e) : Go.Kept(1n, ks, open, _)
       Go.kept_of_keep(ds2, bs, j, t, 1n, ks, open, h)
