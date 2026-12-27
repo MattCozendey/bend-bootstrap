@@ -279,10 +279,10 @@ def Job.Ok(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, j: V.Job) ->
         {V.Job{asked, p, old, step, choices, fit} == Job.over(asked, old, step, i, x) : V.Job},
         And<And<Part.Marked(old), {Bool.or(Nat.is_eq(step, 0n), V.Part.is_empty(old)) == True{} : Bool}>, And<{Th.Names.within(Part.ks(old), Part.ks(p)) == True{} : Bool}, KnownsIn(D.Instance.fill(i, world), Part.ks(old), 0n, D.Instance.fill(i, world))>>>
 
-# the instance has no hole, and no def names one that is not there or is there twice: then its book has all that its defs
-# name, and the core that stays has it
+# the instance has no hole, no def names one that is not there or is there twice, no name is there twice, and a U32 is the
+# index of each def: then its book has all that its defs name, and the core that stays has it with one index for each def
 def Fits(+i: D.Instance) -> Data:
-  {V.Instance.fits(i, V.Hints.bad(Sl.Instance.book(i), Names.marked(i))) == True{} : Bool}
+  {V.Instance.fits(i, Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Names.marked(i))) == True{} : Bool}
 
 # a session of the core that got the book ds said b of the def k
 type Said.At<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -b: Word(8n)> is Data:
