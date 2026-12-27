@@ -132,10 +132,20 @@ def Job.step(j: V.Job) -> Nat:
     case V.Job{_, _, _, step, _, _}:
       step
 
+def or_true(b: Bool) -> Is(Bool.or(b, True{})):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 def own(+step: Nat, +asked: Names(), +p: V.Part, +old: V.Part, +b: Nat, +choices: List<&2, Sl.Choice>, +fit: Bool, +open: Names(), eb: {b == step : Nat}) -> Serves(V.Run.of(V.Job{asked, p, old, b, choices, fit}), step, asked, p, open):
-  both(Nat.is_le(step, b), V.Job.serves(V.Job{asked, p, old, b, choices, fit}, asked, p, open),
+  +on = Bool.or(Bool.not(V.Job.stays(V.Job{asked, p, old, b, choices, fit})), V.Names.same(asked, asked))
+  both(Nat.is_le(step, b), Bool.and(V.Job.serves(V.Job{asked, p, old, b, choices, fit}, asked, p, open), on),
     (%Equal.sym(Nat, b, step, eb) : Is(Nat.is_le(step, _)); K.le.refl(step)),
-    (%Equal.sym(Bool, V.Names.same(asked, asked), True{}, names_same(asked)) : Is(Bool.or(_, Bool.and(fit, Bool.and(Y.Names.in(asked, V.Part.s(p)), Bool.or(Bool.not(V.Choices.any(choices)), V.Part.meets(p, open)))))); {==}))
+    both(V.Job.serves(V.Job{asked, p, old, b, choices, fit}, asked, p, open), on,
+      (%Equal.sym(Bool, V.Names.same(asked, asked), True{}, names_same(asked)) : Is(Bool.or(_, Bool.and(fit, Bool.and(Y.Names.in(asked, V.Part.s(p)), Bool.or(Bool.not(V.Choices.any(choices)), V.Part.meets(p, open)))))); {==}),
+      (%Equal.sym(Bool, V.Names.same(asked, asked), True{}, names_same(asked)) : Is(Bool.or(Bool.not(V.Job.stays(V.Job{asked, p, old, b, choices, fit})), _)); or_true(Bool.not(V.Job.stays(V.Job{asked, p, old, b, choices, fit}))))))
 
 # each job that is picked has the step that is wanted
 def fit_step(j: V.Job, +first: Names(), +step: Nat, +i: S.Instance, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, h: {Job.step(j) == step : Nat}) -> {Job.step(V.Job.fit(j, first, step, i, x, ps, ones)) == step : Nat}:
