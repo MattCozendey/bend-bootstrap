@@ -298,6 +298,85 @@ def Inst.if(closed: Bool, s: S.St, t: U32, e: List<&2, U32>) -> S.St & U32:
 def Inst.of(s: S.St, +t: U32, e: List<&2, U32>) -> S.St & U32:
   Inst.if(S.Ref.is_closed(t), s, t, e)
 
+# Free indexes
+# ------------
+
+# a look for the index i at a term, and ok: it is not in the parts before. way: 0 it is not there, 1 it may be, 2 the
+# part a of the row v, 3 its parts a and b, 4 its parts a, b and c. The part a (way 2) or b has i + dep
+type Lacks is Type:
+  Lacks{way: Nat, dep: Nat, v: S.View, ok: Bool}
+
+# what the walk gave: ok, i is not in the parts so far
+type Lacked is Type:
+  Lacked{s: S.St, ok: Bool}
+
+# the form of a kind: 1 a part a, 3 parts a and b, 5 parts a, b and c, else one that the walk does not open
+def Lacks.form(+k: U32) -> Nat:
+  S.Kind.way(k, 1395786551, 36716819, 5641008, 7n)
+
+# how many binders are on the part a (form 1) or b (forms 3 and 5)
+def Lacks.dep(+k: U32) -> Nat:
+  S.Kind.way(k, 553648128, 16, 272, 0n)
+
+# a row of the form f, as the meaning has it: 1 a part a, 3 parts a and b, 5 parts a, b and c. The walk opens no other
+def Lacks.row(f: Nat, s: S.St, +t: U32, ok: Bool) -> Lacks:
+  match f:
+    case 1n:
+      Lacks{2n, Lacks.dep(S.Ref.kind(t)), S.Row.view(s, t), ok}
+    case 3n:
+      Lacks{3n, Lacks.dep(S.Ref.kind(t)), S.Row.view(s, t), ok}
+    case 5n:
+      Lacks{4n, Lacks.dep(S.Ref.kind(t)), S.Row.view(s, t), ok}
+    case _:
+      Lacks{1n, 0n, S.View{s, 0, 0, 0, 0}, ok}
+
+# way: 0 t is closed, 1 a variable, 2 a row
+def Lacks.at(way: Nat, s: S.St, +t: U32, +i: Nat, ok: Bool) -> Lacks:
+  match way:
+    case 0n:
+      Lacks{0n, 0n, S.View{s, 0, 0, 0, 0}, ok}
+    case 1n:
+      Lacks{Bool.pick(Nat, Nat.is_eq(U32.to_nat(S.Ref.at(t)), i), 1n, 0n), 0n, S.View{s, 0, 0, 0, 0}, ok}
+    case _:
+      Lacks.row(Lacks.form(S.Ref.kind(t)), s, t, ok)
+
+def Lacks.look(s: S.St, +t: U32, +i: Nat, ok: Bool) -> Lacks:
+  Lacks.at(Bool.pick(Nat, S.Ref.is_closed(t), 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), 1n, 2n)), s, t, i, ok)
+
+# the walk stops once i may be in a part
+def Lacks.next(o: Lacked, +t: U32, +i: Nat) -> Lacks:
+  match o:
+    case Lacked{s, True{}}:
+      Lacks.look(s, t, i, True{})
+    case Lacked{s, False{}}:
+      Lacks{1n, 0n, S.View{s, 0, 0, 0, 0}, False{}}
+
+# whether the index i is surely not in the term of the look w, nor in the parts before it, in at most n steps down
+def Lacks.go(n: Nat, w: Lacks, +i: Nat) -> Lacked:
+  match n w:
+    case _ Lacks{0n, _, S.View{s, _, _, _, _}, ok}:
+      Lacked{s, ok}
+    case 1n+p Lacks{2n, dep, S.View{s, _, a, _, _}, ok}:
+      +j = Nat.add(dep, i)
+      Lacks.go(p, Lacks.look(s, a, j, ok), j)
+    case 1n++p Lacks{3n, dep, S.View{s, _, a, b, _}, ok}:
+      +j = Nat.add(dep, i)
+      Lacks.go(p, Lacks.next(Lacks.go(p, Lacks.look(s, a, i, ok), i), b, j), j)
+    case 1n++p Lacks{4n, dep, S.View{s, _, a, b, c}, ok}:
+      +j = Nat.add(dep, i)
+      Lacks.go(p, Lacks.next(Lacks.go(p, Lacks.next(Lacks.go(p, Lacks.look(s, a, i, ok), i), b, j), j), c, i), i)
+    case _ Lacks{_, _, S.View{s, _, _, _, _}, _}:
+      Lacked{s, False{}}
+
+def Lacked.of(o: Lacked) -> S.St & Bool:
+  match o:
+    case Lacked{s, ok}:
+      (s, ok)
+
+# the index 0 is surely not in t: as many steps as Map.of
+def Lacks.of(s: S.St, +t: U32) -> S.St & Bool:
+  Lacked.of(Lacks.go(U32.to_nat(U32.shr(U32.or(t, 4294967295))), Lacks.look(s, t, 0n, True{}), 0n))
+
 # t, which needs no index, with the index 0 for the free variable v
 def Pick.of(s: S.St, t: U32, v: U32, top: U32) -> S.St & U32:
   Map.of(Sub.pick{v, top}, s, t)
