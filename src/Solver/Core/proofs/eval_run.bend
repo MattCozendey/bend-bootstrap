@@ -25,6 +25,7 @@ import ./eval_store.bend as Es
 import ./eval_job.bend as J
 import ./eval_at.bend as A
 import ./eval_tree.bend as T
+import ./eval_walk.bend as Wk
 import ./eval_need.bend as Ne
 import ./eval_rest.bend as Re
 import ./eval_fast.bend as Fa
@@ -144,7 +145,7 @@ def run(
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.tree{+t0, +h, +xs, +t, +l, +ys, +H, +XS, +T, +ES, +YS, e, +he, +wa, +py}}:
       %Equal.sym(E.Job, j, E.Job.tree{St.st(m2), t0, h, xs, t, l, ys}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.tree{St.st(m2), t0, h, xs, t, l, ys}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.Tree.kind(E.Tree.way(S.Ref.kind(t)), St.st(m2), t0, h, xs, t, l, ys),
-        T.tree_step(c, w2, m2, ok, hc, T0, t0, h, xs, t, l, ys, H, XS, T, ES, YS, he, wa, py)))
+        Wk.tree_step(c, w2, m2, ok, hc, T0, t0, h, xs, t, l, ys, H, XS, T, ES, YS, he, wa, py)))
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.need{+t0, +h, +xs, +lab, +a, +b, +l, +q, +y, +ys, +t, +H, +XS, +T, +ES, +Y, +YS, e, +he, +wa, +ar, +hq, +py, +ty, +ps}}:
       %Equal.sym(E.Job, j, E.Job.need{St.st(m2), t0, h, xs, lab, a, b, l, q, y, ys, t}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.need{St.st(m2), t0, h, xs, lab, a, b, l, q, y, ys, t}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.need(E.Eval.run(p, E.Want.of(St.st(m2), y)), t0, h, xs, lab, a, b, l, q, y, ys, t),
