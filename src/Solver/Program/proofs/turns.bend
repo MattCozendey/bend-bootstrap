@@ -3,6 +3,7 @@ import ../../../Book/impl.bend as Bk
 import ../../spec.bend as D
 import ../protocol.bend as P
 import ../main.bend as Mn
+import ../compact.bend as Cp
 
 # The program for its laws
 # ========================
@@ -28,9 +29,9 @@ def Joined(ps: List<&2, P.Bytes()>) -> P.Bytes():
     case Con{p, before}:
       List.append(&2, Word(8n), Joined(before), p)
 
-# after any pieces a reader has the book of all their bytes
+# after any pieces a reader has the book of the compact bytes of all of them
 def Law.Reader(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Maybe<List<&2, Bk.Def>>) -> Type:
-  @+ps: List<&2, P.Bytes()> -> {done(Fed(~A, ~start, ~take, ps)) == Bk.Book.read(Joined(ps)) : Maybe<List<&2, Bk.Def>>}
+  @+ps: List<&2, P.Bytes()> -> {done(Fed(~A, ~start, ~take, ps)) == Cp.Unpack.read(Joined(ps)) : Maybe<List<&2, Bk.Def>>}
 
 # The program
 # -----------
