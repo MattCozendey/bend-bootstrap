@@ -68,6 +68,22 @@ def paged(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<
     case Contract.Limits{answers, witnesses, _, _}:
       paid(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, batch, again, st), held, batch, left, next, again, U32.to_nat(answers), Bool.not(U32.is_zero(witnesses)))
 
+# R holds of a page, when it holds of the page after each work. The core that stays is linear, so a proof splits the
+# work once, and the next session gets the core that the work left
+def paid_on(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, r: V.Paid & V.Stay, -held: Held(X), -batch: List<&2, D.Question>, -left: List<&2, D.Question>, -next: Nat, -again: Bool, -m: Nat, -room: Bool, -R: Solved(X) -> Type,
+  go: @p: V.Paid -> @st: V.Stay -> R(F.Solver.page.of(X, Work(~X, ~make, ~edit, ~propose, ~steps, p, held, batch, again), m, room, batch, left, next, again, st))) ->
+  R(F.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, r, held, m, room, batch, left, next, again)):
+  match r:
+    case (V.Paid{c, fuel}, st):
+      go(V.Paid{c, fuel}, st)
+
+def paging(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, c: V.Compiled, -held: Held(X), +batch: List<&2, D.Question>, -left: List<&2, D.Question>, -next: Nat, +again: Bool, fuel: U32, limits: Contract.Limits, st: V.Stay, -R: Solved(X) -> Type,
+  go: @p: V.Paid -> @st: V.Stay -> R(After(X, Work(~X, ~make, ~edit, ~propose, ~steps, p, held, batch, again), batch, left, next, again, limits, st))) ->
+  R(F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, batch, left, next, again}, held, st}, fuel, limits)):
+  match limits:
+    case Contract.Limits{answers, witnesses, a, b}:
+      paid_on(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, batch, again, st), held, batch, left, next, again, U32.to_nat(answers), Bool.not(U32.is_zero(witnesses)), R, go)
+
 # The page that lists what c says
 def The(c: V.Compiled, left: List<&2, D.Question>, next: Nat, +limits: Contract.Limits) -> V.Page:
   V.Page{next, V.Says.of(Limits.m(limits), left, c, Limits.room(limits))}
