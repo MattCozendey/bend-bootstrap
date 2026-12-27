@@ -6,7 +6,7 @@
 
 // imports
 
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { basename, join } from "node:path";
 import { getBend, getFileHash, getLake, getStamp, isKept, REPO, run } from "../../Shared/shared.ts";
@@ -14,6 +14,8 @@ import { getBend, getFileHash, getLake, getStamp, isKept, REPO, run } from "../.
 // constants
 
 const WRITER = "src/Book/scripts/Write.lean";
+// what `bend -o` puts before the name of a def of src/ in a program of .cache/bench
+const FROM_BENCH = "_2e_._2f_.._2f_src_2f_";
 
 // functions
 
@@ -49,6 +51,11 @@ export const writeNewBooks = async (files: readonly string[], work: string): Pro
   };
   const books = files.map((file) => join(work, basename(file, ".bend")));
   await runAll(files.map((file, k) => getBend(file, `${books[k]}.bendtt`)));
+  // the names that they have in a module (src/front.ts), by which Prims finds the operations of F32
+  books.forEach((at) => {
+    const text = readFileSync(`${at}.bendtt`, "utf8");
+    if (text.includes(FROM_BENCH)) writeFileSync(`${at}.bendtt`, text.replaceAll(FROM_BENCH, ""));
+  });
   const writer = ["src/Shared/DataForm.lean", WRITER].map((file) => getFileHash(join(REPO, file)));
   const jobs = books.flatMap((at) => {
     const hash = [getFileHash(`${at}.bendtt`), ...writer].join(" ");
