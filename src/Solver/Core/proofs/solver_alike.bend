@@ -1,4 +1,5 @@
 import Base
+import ../ones.bend as Oo
 import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Book/impl.bend as Bk
@@ -134,7 +135,8 @@ def looks(t: V.Tried, u: V.Tried, +e: {Ba.bare(t) == Ba.bare(u) : V.Tried}) -> L
       +b : V.Tried = V.Tried{w2, x2, ps2, os2, fs2, rs2, Nm.Trie.empty{}}
       +h : {b == a : V.Tried} = Equal.sym(V.Tried, a, b, e)
       Lk.Looks{Equal.cong(V.Tried, List<&2, Bk.Term>, t => V.Tried.world(t), b, a, h), Equal.cong(V.Tried, Sh.Shelf, t => V.Tried.x(t), b, a, h),
-        Equal.cong(V.Tried, List<&2, V.Part>, t => V.Tried.parts(t), b, a, h), Equal.cong(V.Tried, List<&2, V.Failed>, t => V.Tried.fails(t), b, a, h)}
+        Equal.cong(V.Tried, List<&2, V.Part>, t => V.Tried.parts(t), b, a, h), Equal.cong(V.Tried, List<&2, V.Failed>, t => V.Tried.fails(t), b, a, h),
+        Equal.cong(V.Tried, Nm.Trie<Oo.One>, t => V.Tried.ones(t), b, a, h)}
 
 def Compiled.t(c: V.Compiled) -> V.Tried:
   match c:

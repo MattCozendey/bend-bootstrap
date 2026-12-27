@@ -76,12 +76,14 @@ def Ones.change(ones: Nm.Trie<One>, +n: List<&2, Word(8n)>, +typed: Bool, +gone:
     case Nm.Trie.node{h, +k, o, lo, hi}:
       Nm.Trie.node{h, k, One.change(o, n, typed, Kept.far(gone, k)), Ones.change(lo, n, typed, gone), Ones.change(hi, n, typed, gone)}
 
-# a 1 in the small book s
+# a 1 in the small book s. A 1 of the core that stays is the stronger one, and stays
 def One.stand(o: Maybe<&2, One>, s: Nm.Trie<Bool>) -> One:
   match o:
     case Some{One{_, shown, _}}:
       One{s, shown, True{}}
-    case _:
+    case Some{One.kept{}}:
+      One.kept{}
+    case None{}:
       One{s, Nil{}, True{}}
 
 def One.read(o: Maybe<&2, One>, shown: List<&2, List<&2, Word(8n)>>) -> One:
