@@ -301,35 +301,25 @@ def kept_job(j: V.Job, +i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, 
     case V.Job{+asked, +p, +old, +step, +choices, +fit2}:
       heard_if(Y.Names.in(V.Part.ks(p), V.Part.s(old)), asked, p, old, step, choices, fit2, i, world, x, ds, c, at, ka, ed, hf, hst, fit, {==})
 
-def job_heard(-r: V.Heard & C.Core, -i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -ds: Defs(), h: Job.Is<i, world, x, j, ds, r>) -> Sp.Heard.Of<i, world, x, j, Pair.fst(V.Heard, C.Core, r)>:
-  match h:
-    case Job.Is{y, c, e, heard, _}:
-      %Equal.sym(V.Heard & C.Core, r, (y, c), e) : Sp.Heard.Of<i, world, x, j, Pair.fst(V.Heard, C.Core, _)>
-      heard
+# what the core that stays heard, and that it still has the book after
+def Went.Ok(-i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -ds: Defs(), -at: Nm.Trie<U32>, r: V.Heard & C.Core) -> Type:
+  Sigma<Sp.Heard.Of<i, world, x, j, Pair.fst(V.Heard, C.Core, r)>, _ => Sp.Stay.Ok(V.Stay.kept{Pair.snd(V.Heard, C.Core, r), at}, ds)>
 
-def job_stays(-r: V.Heard & C.Core, -i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -ds: Defs(), -at: Nm.Trie<U32>, ea: {at == V.At.of(ds, 0) : Nm.Trie<U32>}, h: Job.Is<i, world, x, j, ds, r>) ->
-  Sp.Stay.Ok(V.Stay.kept{Pair.snd(V.Heard, C.Core, r), at}, ds):
+def job_went(-r: V.Heard & C.Core, -i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -ds: Defs(), -at: Nm.Trie<U32>, ea: {at == V.At.of(ds, 0) : Nm.Trie<U32>}, h: Job.Is<i, world, x, j, ds, r>) ->
+  Went.Ok(i, world, x, j, ds, at, r):
   match h:
-    case Job.Is{y, c, e, _, a}:
-      %Equal.sym(V.Heard & C.Core, r, (y, c), e) : Sp.Stay.Ok(V.Stay.kept{Pair.snd(V.Heard, C.Core, _), at}, ds)
-      after_stay(c, at, ds, a, ea)
+    case Job.Is{y, c, e, heard, a}:
+      %Equal.sym(V.Heard & C.Core, r, (y, c), e) : Went.Ok(i, world, x, j, ds, at, _)
+      Tuple{heard, after_stay(c, at, ds, a, ea)}
 
 def fill_given(+i: D.Instance, +t: V.Tried, ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}) -> {D.Instance.fill(i, V.Tried.world(t)) == Sp.Stay.book(i) : Defs()}:
   Equal.cong(List<&2, Bk.Term>, Defs(), w => D.Instance.fill(i, w), V.Tried.world(t), V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)), ew)
 
-# what the core that stays heard for a job of the world that the book gives
-def kept_heard(+j: V.Job, +i: D.Instance, +t: V.Tried, c: C.Core, +at: Nm.Trie<U32>, hs: Sp.Stay.Ok(V.Stay.kept{c, at}, Sp.Stay.book(i)),
+# what the core that stays heard for a job of the world that the book gives, and that it still has the book after
+def kept_job_ok(+j: V.Job, +i: D.Instance, +t: V.Tried, c: C.Core, +at: Nm.Trie<U32>, hs: Sp.Stay.Ok(V.Stay.kept{c, at}, Sp.Stay.book(i)),
   ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +hf: Sp.Fits(i), +hst: {V.Job.stays(j) == True{} : Bool}) ->
-  Sp.Heard.Of<i, V.Tried.world(t), V.Tried.x(t), j, Pair.fst(V.Heard, C.Core, V.Kept.job(j, V.Tried.x(t), at, c))>:
-  +ds = Sp.Stay.book(i)
-  job_heard(V.Kept.job(j, V.Tried.x(t), at, c), i, V.Tried.world(t), V.Tried.x(t), j, ds,
-    kept_job(j, i, V.Tried.world(t), V.Tried.x(t), ds, c, at, stay_kept(c, at, ds, hs), fill_given(i, t, ew), hf, hst, fits_fit(i, hf)))
-
-# the core that stays still has the book after a job
-def kept_stays(+j: V.Job, +i: D.Instance, +t: V.Tried, c: C.Core, +at: Nm.Trie<U32>, hs: Sp.Stay.Ok(V.Stay.kept{c, at}, Sp.Stay.book(i)),
-  ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +hf: Sp.Fits(i), +hst: {V.Job.stays(j) == True{} : Bool}) ->
-  Sp.Stay.Ok(V.Stay.kept{Pair.snd(V.Heard, C.Core, V.Kept.job(j, V.Tried.x(t), at, c)), at}, Sp.Stay.book(i)):
+  Sigma<Sp.Heard.Of<i, V.Tried.world(t), V.Tried.x(t), j, Pair.fst(V.Heard, C.Core, V.Kept.job(j, V.Tried.x(t), at, c))>, _ => Sp.Stay.Ok(V.Stay.kept{Pair.snd(V.Heard, C.Core, V.Kept.job(j, V.Tried.x(t), at, c)), at}, Sp.Stay.book(i))>:
   +ds = Sp.Stay.book(i)
   +ka = stay_kept(c, at, ds, hs)
-  job_stays(V.Kept.job(j, V.Tried.x(t), at, c), i, V.Tried.world(t), V.Tried.x(t), j, ds, at, Kept.Is.ea(ds, c, at, ka),
+  job_went(V.Kept.job(j, V.Tried.x(t), at, c), i, V.Tried.world(t), V.Tried.x(t), j, ds, at, Kept.Is.ea(ds, c, at, ka),
     kept_job(j, i, V.Tried.world(t), V.Tried.x(t), ds, c, at, ka, fill_given(i, t, ew), hf, hst, fits_fit(i, hf)))
