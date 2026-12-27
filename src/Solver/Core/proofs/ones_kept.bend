@@ -9,6 +9,7 @@ import ../shelf.bend as Sh
 import ../small.bend as Q
 import ../solver.bend as V
 import ../rest.bend as Y
+import ../laws.bend as L
 
 # A 1 of the core that stays stays
 # ================================
@@ -231,3 +232,36 @@ def grow_go(ks: Names(), +ps: List<&2, V.Part>, +qs: List<&2, V.Part>, +os: Ones
 # a question known when the parts were ps is known when they are qs, and qs has each part of ps
 def known_grow(+ks: Names(), +ps: List<&2, V.Part>, +qs: List<&2, V.Part>, +os: Ones(), pg: @ks: Names() -> Is(V.Parts.all(ks, ps)) -> Is(V.Parts.all(ks, qs)), +h: Is(V.Known.all(ks, ps, os))) -> Is(V.Known.all(ks, qs, os)):
   grow_go(ks, ps, qs, os, h, pg(In.parts(ks, ps), in_all(ks, ps)))
+
+# The run of the core that stays
+# ------------------------------
+
+def put_kept(one: Bool, +j: Name(), +ones: Ones(), +k: Name(), h: Is(O.Ones.kept(ones, k))) -> Is(O.Ones.kept(V.One.kept.put(one, j, ones), k)):
+  match one:
+    case True{}:
+      set_kept(ones, j, k, Some{O.One.kept{}}, a => {==}, h)
+    case False{}:
+      h
+
+# the 1s of the core that stays only add kept 1s
+def kept_kept(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +ones: Ones(), +k: Name(), h: Is(O.Ones.kept(ones, k))) -> Is(O.Ones.kept(V.Ones.kept(ds, bs, old, ones), k)):
+  match ds bs:
+    case Con{d, rest} Con{b, more}:
+      +j = L.Def.name(d)
+      +one = Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old)))
+      kept_kept(rest, more, old, V.One.kept.put(one, j, ones), k, put_kept(one, j, ones, k, h))
+    case Nil{} _:
+      h
+    case Con{_, _} Nil{}:
+      h
+
+def known_kept(ks: Names(), +ps: List<&2, V.Part>, +ds: List<&2, Bk.Def>, +bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +ones: Ones(), +h: Is(V.Known.all(ks, ps, ones))) -> Is(V.Known.all(ks, ps, V.Ones.kept(ds, bs, old, ones))):
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{+k, +rest}:
+      +a = Bool.or(V.Parts.has(ps, k), O.Ones.kept(ones, k))
+      +n = V.Ones.kept(ds, bs, old, ones)
+      K.and.i(Bool.or(V.Parts.has(ps, k), O.Ones.kept(n, k)), V.Known.all(rest, ps, n),
+        or_kept(V.Parts.has(ps, k), O.Ones.kept(ones, k), O.Ones.kept(n, k), y => kept_kept(ds, bs, old, ones, k, y), K.and.l(a, V.Known.all(rest, ps, ones), h)),
+        known_kept(rest, ps, ds, bs, old, ones, K.and.r(a, V.Known.all(rest, ps, ones), h)))
