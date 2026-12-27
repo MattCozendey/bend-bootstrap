@@ -52,7 +52,7 @@ type Job is Type:
   # a fast rule of numbers needs its first argument, and then its second one n: k successors of r
   Job.fast{s: S.St, t0: U32, h: U32, xs: Args, f: Nat, body: U32}
   Job.fast2{s: S.St, t0: U32, h: U32, xs: Args, f: Nat, body: U32, k: U32, r: U32}
-  # the rule of U32.from_nat: its argument is k successors of r, and r has to be a number too
+  # the rule of U32.from_nat: its argument is successors of r, as many as k is modulo 2^32, and r has to be a number too
   Job.count{s: S.St, t0: U32, h: U32, xs: Args, body: U32, k: U32, r: U32}
   # the rule of Word.from_nat of Shared: the width is w, and the number k successors of r
   Job.wcount{s: S.St, t0: U32, h: U32, xs: Args, body: U32, w: U32, k: U32, r: U32}
@@ -748,17 +748,10 @@ def Fast.wnat(ok: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, w: U32, y
     case False{}:
       Fast.none(s, t0, h, xs, body)
 
-def Fast.count.more(fits: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, k: U32, r: U32) -> Job:
-  match fits:
-    case True{}:
-      Job.count{s, t0, h, xs, body, k, r}
-    case False{}:
-      Fast.none(s, t0, h, xs, body)
-
-def Fast.count.suc(v: S.View, t0: U32, h: U32, xs: Args, body: U32, +k: U32) -> Job:
+def Fast.count.suc(v: S.View, t0: U32, h: U32, xs: Args, body: U32, k: U32) -> Job:
   match v:
-    case S.View{s, _, +m, y, _}:
-      Fast.count.more(U32.is_lt(U32.or(k, m), 536870912), s, t0, h, xs, body, U32.add(k, m), y)
+    case S.View{s, _, m, y, _}:
+      Job.count{s, t0, h, xs, body, U32.add(k, m), y}
 
 # x is the weak head of the rest of the number. way: 0 it is zero, 1 more successors, 2 something else
 def Fast.count(way: Nat, s: S.St, x: U32, t0: U32, h: U32, xs: Args, body: U32, k: U32) -> Job:
