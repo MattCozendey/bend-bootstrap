@@ -414,19 +414,21 @@ def doomed_end_part(opens: Opens(), -out: Bytes(), +parts: Opens(), h: Either<&2
     case Con{+p, rest} Inr{Inr{a}}:
       doomed_ended(Bool.and(Cp.Unpack.one(Run(p, Cp.Unpack.empty())), U32.is_lt(U32.from_nat(Len(parts)), Cp.Unpack.ROOM())), Cp.Unpack{out, Con{p, parts}, rest, Cp.Mode.idle{}}, Inr{a})
 
-def doomed_idle(b: Bool, e: Bool, r: Bool, -x: Word(8n), out: Bytes(), +parts: Opens(), opens: Opens(), h: Either<&2, &2, Lost(Run(out, Cp.Unpack.empty())), AnyLost(opens)>) ->
-  Doomed(Cp.Unpack.idle(b, e, r, x, out, parts, opens)):
-  match b e r h:
-    case True{} _ _ Inl{l}:
+def doomed_idle(b: Bool, e: Bool, r: Bool, l: Bool, +x: Word(8n), out: Bytes(), +parts: Opens(), opens: Opens(), h: Either<&2, &2, Lost(Run(out, Cp.Unpack.empty())), AnyLost(opens)>) ->
+  Doomed(Cp.Unpack.idle(b, e, r, l, x, out, parts, opens)):
+  match b e r l h:
+    case True{} _ _ _ Inl{l}:
       Inl{l}
-    case True{} _ _ Inr{a}:
+    case True{} _ _ _ Inr{a}:
       Inr{Inr{a}}
-    case False{} True{} _ h:
+    case False{} True{} _ _ h:
       doomed_end_part(opens, out, parts, h)
-    case False{} False{} True{} h:
+    case False{} False{} True{} _ h:
       h
-    case False{} False{} False{} h:
+    case False{} False{} False{} True{} h:
       h
+    case False{} False{} False{} False{} h:
+      stuck_put(out, opens, [x, Word.zero(8n)], h)
 
 def doomed_copy(p: Maybe<&2, Bytes()>, out: Bytes(), -parts: Opens(), opens: Opens(), h: Either<&2, &2, Lost(Run(out, Cp.Unpack.empty())), AnyLost(opens)>) ->
   Doomed(Cp.Unpack.copy(p, out, parts, opens)):
@@ -440,18 +442,16 @@ def doomed_copy(p: Maybe<&2, Bytes()>, out: Bytes(), -parts: Opens(), opens: Ope
 def doomed_next(u: Cp.Unpack, +x: Word(8n), h: Stuck(u)) -> Doomed(Cp.Unpack.next(u, x)):
   match u h:
     case Cp.Unpack{out, +parts, opens, Cp.Mode.idle{}} h:
-      doomed_idle(U32.is_eq(Sd.Byte.to_u32(x), 253), U32.is_eq(Sd.Byte.to_u32(x), 254), U32.is_eq(Sd.Byte.to_u32(x), 255), x, out, parts, opens, h)
+      doomed_idle(U32.is_eq(Sd.Byte.to_u32(x), 253), U32.is_eq(Sd.Byte.to_u32(x), 254), U32.is_eq(Sd.Byte.to_u32(x), 255), U32.is_eq(Sd.Byte.to_u32(x), 6), x, out, parts, opens, h)
     case Cp.Unpack{out, parts, opens, Cp.Mode.tag{+t}} h:
       stuck_put(out, opens, [t, x], h)
-    case Cp.Unpack{out, +parts, opens, Cp.Mode.ref{Con{a, Con{b, Con{c, Nil{}}}}}} h:
-      doomed_copy(Cp.Unpack.part(U32.to_nat(Cp.Unpack.index(C.Num.next([a, b, c, x]))), parts), out, parts, opens, h)
+    case Cp.Unpack{out, +parts, opens, Cp.Mode.ref{Con{a, Con{b, Nil{}}}}} h:
+      doomed_copy(Cp.Unpack.part(U32.to_nat(Cp.Unpack.index(C.Num.next([Word.zero(8n), a, b, x]))), parts), out, parts, opens, h)
     case Cp.Unpack{_, _, _, Cp.Mode.ref{Nil{}}} h:
       h
     case Cp.Unpack{_, _, _, Cp.Mode.ref{Con{_, Nil{}}}} h:
       h
-    case Cp.Unpack{_, _, _, Cp.Mode.ref{Con{_, Con{_, Nil{}}}}} h:
-      h
-    case Cp.Unpack{_, _, _, Cp.Mode.ref{Con{_, Con{_, Con{_, Con{_, _}}}}}} h:
+    case Cp.Unpack{_, _, _, Cp.Mode.ref{Con{_, Con{_, Con{_, _}}}}} h:
       h
 
 def done_lost(r: Cp.Run, h: Lost(r)) -> {Done(r) == None{} : Maybe<List<&2, Bk.Def>>}:
@@ -598,35 +598,35 @@ def end_means(outer: List<&2, Items()>, opens: Opens(), st: Items(), +t: J.Table
     case Con{_, _} Nil{} _ fr:
       Empty.absurd(Means(J.Reader.end(outer, st, t, n), Cp.Unpack.end(Nil{}, out, parts)), fr)
 
-def idle_means(b: Bool, e: Bool, r: Bool, +x: Word(8n), +t: J.Table, +n: U32, +st: Items(), +outer: List<&2, Items()>, +out: Bytes(), +parts: Opens(), +opens: Opens(), k: Kept(t, n, st, outer, out, parts, opens)) ->
-  Means(J.Reader.idle(b, e, r, x, t, n, st, outer), Cp.Unpack.idle(b, e, r, x, out, parts, opens)):
-  match b e r k:
-    case True{} _ _ Tuple{en, Tuple{d, Tuple{ed, Tuple{le, Tuple{ph, fr}}}}}:
+def idle_means(b: Bool, e: Bool, r: Bool, l: Bool, +x: Word(8n), +t: J.Table, +n: U32, +st: Items(), +outer: List<&2, Items()>, +out: Bytes(), +parts: Opens(), +opens: Opens(), k: Kept(t, n, st, outer, out, parts, opens)) ->
+  Means(J.Reader.idle(b, e, r, l, x, t, n, st, outer), Cp.Unpack.idle(b, e, r, l, x, out, parts, opens)):
+  match b e r l k:
+    case True{} _ _ _ Tuple{en, Tuple{d, Tuple{ed, Tuple{le, Tuple{ph, fr}}}}}:
       Tuple{{==}, Tuple{en, Tuple{d, Tuple{ed, Tuple{le, Tuple{ph, Tuple{{==}, fr}}}}}}}
-    case False{} True{} _ Tuple{en, Tuple{d, Tuple{ed, Tuple{le, Tuple{ph, fr}}}}}:
+    case False{} True{} _ _ Tuple{en, Tuple{d, Tuple{ed, Tuple{le, Tuple{ph, fr}}}}}:
       end_means(outer, opens, st, t, n, out, parts, en, d, ed, le, ph, fr)
-    case False{} False{} True{} k:
+    case False{} False{} True{} _ k:
       live(t, n, st, outer, Cp.Mode.ref{Nil{}}, out, parts, opens, k)
-    case False{} False{} False{} k:
+    case False{} False{} False{} True{} k:
       live(t, n, st, outer, Cp.Mode.tag{x}, out, parts, opens, k)
+    case False{} False{} False{} False{} k:
+      token_means(Bk.Book.read.step(Some{st}, x, Word.zero(8n)), x, Word.zero(8n), t, n, st, outer, out, parts, opens, {==}, k)
 
 def mode_means(m: Cp.Mode, +x: Word(8n), +t: J.Table, +n: U32, +st: Items(), +outer: List<&2, Items()>, +out: Bytes(), +parts: Opens(), +opens: Opens(), k: Kept(t, n, st, outer, out, parts, opens)) ->
   Means(J.Reader.next(J.Reader{t, n, st, outer, m}, x), Cp.Unpack.next(Cp.Unpack{out, parts, opens, m}, x)):
   match m:
     case Cp.Mode.idle{}:
-      idle_means(U32.is_eq(Sd.Byte.to_u32(x), 253), U32.is_eq(Sd.Byte.to_u32(x), 254), U32.is_eq(Sd.Byte.to_u32(x), 255), x, t, n, st, outer, out, parts, opens, k)
+      idle_means(U32.is_eq(Sd.Byte.to_u32(x), 253), U32.is_eq(Sd.Byte.to_u32(x), 254), U32.is_eq(Sd.Byte.to_u32(x), 255), U32.is_eq(Sd.Byte.to_u32(x), 6), x, t, n, st, outer, out, parts, opens, k)
     case Cp.Mode.tag{+tag}:
       token_means(Bk.Book.read.step(Some{st}, tag, x), tag, x, t, n, st, outer, out, parts, opens, {==}, k)
-    case Cp.Mode.ref{Con{a, Con{b, Con{c, Nil{}}}}}:
-      ref_means(Cp.Unpack.index(C.Num.next([a, b, c, x])), t, n, st, outer, out, parts, opens, k)
+    case Cp.Mode.ref{Con{a, Con{b, Nil{}}}}:
+      ref_means(Cp.Unpack.index(C.Num.next([Word.zero(8n), a, b, x])), t, n, st, outer, out, parts, opens, k)
     case Cp.Mode.ref{Nil{}}:
       live(t, n, st, outer, Cp.Mode.ref{[x]}, out, parts, opens, k)
     case Cp.Mode.ref{Con{a, Nil{}}}:
       live(t, n, st, outer, Cp.Mode.ref{[a, x]}, out, parts, opens, k)
-    case Cp.Mode.ref{Con{a, Con{b, Nil{}}}}:
-      live(t, n, st, outer, Cp.Mode.ref{[a, b, x]}, out, parts, opens, k)
-    case Cp.Mode.ref{Con{a, Con{b, Con{c, Con{d, more}}}}}:
-      live(t, n, st, outer, Cp.Mode.ref{Con{a, Con{b, Con{c, Con{d, List.append(&2, Word(8n), more, [x])}}}}}, out, parts, opens, k)
+    case Cp.Mode.ref{Con{a, Con{b, Con{c, more}}}}:
+      live(t, n, st, outer, Cp.Mode.ref{Con{a, Con{b, Con{c, List.append(&2, Word(8n), more, [x])}}}}, out, parts, opens, k)
 
 def next_means(r: J.Reader, u: Cp.Unpack, +x: Word(8n), h: Means(r, Some{u})) -> Means(J.Reader.next(r, x), Cp.Unpack.next(u, x)):
   match r u h:
