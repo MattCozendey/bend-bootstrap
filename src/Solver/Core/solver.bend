@@ -302,6 +302,14 @@ def Parts.all(ks: List<&2, List<&2, Word(8n)>>, +ps: List<&2, Part>) -> Bool:
     case Con{k, rest}:
       Bool.and(Parts.has(ps, k), Parts.all(rest, ps))
 
+# each def of the names is proven by itself: a part has it, or it has a 1 that stands
+def Known.all(ks: List<&2, List<&2, Word(8n)>>, +ps: List<&2, Part>, +ones: Nm.Trie<O.One>) -> Bool:
+  match ks:
+    case Nil{}:
+      True{}
+    case Con{k, rest}:
+      Bool.and(Bool.or(Parts.has(ps, k), O.Ones.has(ones, k)), Known.all(rest, ps, ones))
+
 def Names.same(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>) -> Bool:
   match a b:
     case Nil{} Nil{}:
@@ -392,6 +400,11 @@ def Whys.refuse(why: List<&2, Why>, +s: Nm.Trie<Bool>) -> Bool:
       False{}
     case Con{Why{_, k, b}, rest}:
       Bool.or(Bool.and(Y.Marks.has(k, s), Sl.Letter.refuses(Sd.Byte.to_u32(b))), Whys.refuse(rest, s))
+
+def Job.asked(j: Job) -> List<&2, List<&2, Word(8n)>>:
+  match j:
+    case Job{asked, _, _, _, _, _}:
+      asked
 
 def Job.old(j: Job) -> Part:
   match j:
@@ -874,8 +887,8 @@ def Say.if(by: Bool, room: Bool, world: List<&2, Bk.Term>, rest: Unit -> Say) ->
 # in the world, the defs of the names are all proven
 def Tried.has(t: Tried, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match t:
-    case Tried{_, x, ps, _, fs, _, _}:
-      Bool.or(Parts.all(ks, ps), Fails.clear(fs, ks, Names.part(ks, x)))
+    case Tried{_, x, ps, os, fs, _, _}:
+      Bool.or(Known.all(ks, ps, os), Fails.clear(fs, ks, Names.part(ks, x)))
 
 # the first of the worlds in which the defs of the names are all proven. room: the limits allow a witness
 def Tried.say(ts: List<&2, Tried>, +ks: List<&2, List<&2, Word(8n)>>, +room: Bool, rest: Unit -> Say) -> Say:
@@ -943,7 +956,7 @@ def Ask.say(ask: Ask, +i: D.Instance, +names: Nm.Trie<Bool>, bad: List<&2, Sl.Hi
     case Ask.open{at, tag}:
       Say.unknown{[Sl.Hint.open{at, tag}]}
     case Ask.goals{+ks}:
-      Say.if(Parts.all(ks, Tried.parts(t)), room, Tried.world(t), u => Goals.say(Glance.get(t, Sl.Instance.open(i), names, bad, ks), i, names, whole, Tried.world(t), more, turns, room, ks))
+      Say.if(Known.all(ks, Tried.parts(t), Tried.ones(t)), room, Tried.world(t), u => Goals.say(Glance.get(t, Sl.Instance.open(i), names, bad, ks), i, names, whole, Tried.world(t), more, turns, room, ks))
 
 def Say.of(c: Compiled, q: D.Question, room: Bool) -> Say:
   match c:
@@ -1083,20 +1096,20 @@ def Want.look(proven: Bool, +more: Bool, x: Sh.Shelf, +fs: List<&2, Failed>, +ks
     case False{}:
       Want.read(Fails.enough(more, fs, ks, Y.Names.meet(ks, over)), Fails.near(fs, ks), more, x, fs, ks, open, rest)
 
-def Want.ask(ask: Ask, more: Bool, x: Sh.Shelf, ps: List<&2, Part>, fs: List<&2, Failed>, open: List<&2, List<&2, Word(8n)>>, over: Nm.Trie<Bool>, rest: List<&2, Want>) -> List<&2, Want>:
+def Want.ask(ask: Ask, more: Bool, x: Sh.Shelf, ps: List<&2, Part>, os: Nm.Trie<O.One>, fs: List<&2, Failed>, open: List<&2, List<&2, Word(8n)>>, over: Nm.Trie<Bool>, rest: List<&2, Want>) -> List<&2, Want>:
   match ask:
     case Ask.goals{+ks}:
-      Want.look(Parts.all(ks, ps), more, x, fs, ks, open, over, rest)
+      Want.look(Known.all(ks, ps, os), more, x, fs, ks, open, over, rest)
     case _:
       rest
 
 # the questions that want a run
-def Wants.of(qs: List<&2, D.Question>, +names: Nm.Trie<Bool>, +more: Bool, +x: Sh.Shelf, +ps: List<&2, Part>, +fs: List<&2, Failed>, +open: List<&2, List<&2, Word(8n)>>, +over: Nm.Trie<Bool>) -> List<&2, Want>:
+def Wants.of(qs: List<&2, D.Question>, +names: Nm.Trie<Bool>, +more: Bool, +x: Sh.Shelf, +ps: List<&2, Part>, +os: Nm.Trie<O.One>, +fs: List<&2, Failed>, +open: List<&2, List<&2, Word(8n)>>, +over: Nm.Trie<Bool>) -> List<&2, Want>:
   match qs:
     case Nil{}:
       Nil{}
     case Con{q, rest}:
-      Want.ask(Question.ask(q, names), more, x, ps, fs, open, over, Wants.of(rest, names, more, x, ps, fs, open, over))
+      Want.ask(Question.ask(q, names), more, x, ps, os, fs, open, over, Wants.of(rest, names, more, x, ps, os, fs, open, over))
 
 def Wants.names(ws: List<&2, Want>) -> List<&2, List<&2, Word(8n)>>:
   match ws:
@@ -1525,24 +1538,16 @@ def Kept.each(ds: List<&2, Bk.Def>, +old: Nm.Trie<Bool>, +at: Nm.Trie<U32>, c: C
       +k = L.Def.name(d)
       Kept.went(Kept.next(Y.Marks.has(k, old), Nm.Trie.get(U32, k, at), c), c => Kept.each(rest, old, at, c))
 
-def Kept.heard(+ds: List<&2, Bk.Def>, r: List<&2, Word(8n)> & C.Core) -> Heard & C.Core:
-  (bs, c) = r
-  (Heard.of(ds, bs, 0n, Nil{}, True{}), c)
+# The defs that a run of the core that stays asks for: the ones that it was asked for, in the order of the book. The core
+# has all that they rest on, and is never asked for it: a def is proven by itself (Proven of ../spec.bend)
+def Kept.book(+asked: List<&2, List<&2, Word(8n)>>, x: Sh.Shelf) -> List<&2, Bk.Def>:
+  Part.book(Part.of(asked), x)
 
-def Kept.heard.if(all: Bool, p: Part, old: Part, x: Sh.Shelf, +at: Nm.Trie<U32>, c: C.Core) -> Heard & C.Core:
-  match all:
-    case True{}:
-      (Heard{Nil{}, True{}}, c)
-    case False{}:
-      +part = Part.book(p, x)
-      Kept.heard(part, Kept.each(part, Part.s(old), at, c))
-
-# as Job.heard, from the core that stays
-def Kept.job(j: Job, x: Sh.Shelf, +at: Nm.Trie<U32>, c: C.Core) -> Heard & C.Core:
+# the letters of the defs of the run, from the core that stays
+def Kept.job(j: Job, x: Sh.Shelf, +at: Nm.Trie<U32>, c: C.Core) -> List<&2, Word(8n)> & C.Core:
   match j:
-    case Job{_, p, +old, _, _, _}:
-      +p = p
-      Kept.heard.if(Y.Names.in(Part.ks(p), Part.s(old)), p, old, x, at, c)
+    case Job{+asked, _, +old, _, _, _}:
+      Kept.each(Kept.book(asked, x), Part.s(old), at, c)
 
 
 # Defs that can not be proven
@@ -1672,8 +1677,8 @@ def Work.of(t: Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool
   match t:
     case Tried{world, +x, +parts, +ones, +fails, runs, glances}:
       +open = Sl.Instance.open(i)
-      +ws = Wants.of(qs, names, False{}, x, parts, fails, open, over)
-      Work.then(Bool.or(Wants.any(ws), Bool.not(again)), ws, u => Wants.of(qs, names, True{}, x, parts, fails, open, over), i, over, world, x, parts, ones, fails, runs, glances)
+      +ws = Wants.of(qs, names, False{}, x, parts, ones, fails, open, over)
+      Work.then(Bool.or(Wants.any(ws), Bool.not(again)), ws, u => Wants.of(qs, names, True{}, x, parts, ones, fails, open, over), i, over, world, x, parts, ones, fails, runs, glances)
 
 def Fails.add(fs: List<&2, Failed>, f: Failed) -> List<&2, Failed>:
   match fs:
@@ -1771,7 +1776,7 @@ def One.shown(o: Maybe<&2, O.One>, new: Unit -> List<&2, List<&2, Word(8n)>>) ->
   match o:
     case Some{O.One{_, shown, _}}:
       shown
-    case None{}:
+    case _:
       new(Unit{})
 
 # real, with the bodies that the checks of the defs ks can need: what the last check of each read. Of a def with no check
@@ -2093,9 +2098,40 @@ def Job.run(j: Job, t: Tried) -> Tried:
       +ks = Names.out(Part.ks(p), Part.s(old))
       Tried.few(Names.few(ks, step, Part.ks(p)), ks, Job{asked, p, old, step, choices, fit}, t)
 
-def Tried.kept(r: Heard & C.Core, +j: Job, t: Tried, +at: Nm.Trie<U32>) -> Tried & Stay:
-  (h, c) = r
-  (Tried.heard(h, j, t), Stay.kept{c, at})
+def One.kept.put(one: Bool, +k: List<&2, Word(8n)>, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
+  match one:
+    case True{}:
+      Nm.Trie.set(O.One, k, Some{O.One.kept{}}, ones)
+    case False{}:
+      ones
+
+# each def of ds that the core that stays said 1 of, and that it was asked for, has a 1 that stands
+def Ones.kept(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
+  match ds bs:
+    case Con{d, rest} Con{b, more}:
+      +k = L.Def.name(d)
+      Ones.kept(rest, more, old, One.kept.put(Bool.and(Byte.is_one(b), Bool.not(Y.Marks.has(k, old))), k, ones))
+    case _ _:
+      ones
+
+# The defs that the core that stays did not accept are a failure, which is never sure: the core was asked for none of the
+# defs that they rest on. So it tells of them, and never makes a part
+def Tried.kept.heard(h: Heard, +j: Job, t: Tried) -> Tried:
+  match h t:
+    case Heard{Nil{}, _} t:
+      t
+    case Heard{Con{+y, +ys}, _} Tried{world, x, parts, ones, fails, runs, _}:
+      Tried{world, x, parts, ones, Fails.add(fails, Failed{j, Con{y, ys}, False{}}), runs, Nm.Trie.empty{}}
+
+# what the run of the core that stays told, of the defs ds and their letters bs
+def Tried.kept.of(+ds: List<&2, Bk.Def>, +bs: List<&2, Word(8n)>, +j: Job, t: Tried) -> Tried:
+  match t:
+    case Tried{world, x, parts, ones, fails, runs, glances}:
+      Tried.kept.heard(Heard.of(ds, bs, 0n, Nil{}, True{}), j, Tried{world, x, parts, Ones.kept(ds, bs, Part.s(Job.old(j)), ones), fails, runs, glances})
+
+def Tried.kept(r: List<&2, Word(8n)> & C.Core, +j: Job, +t: Tried, +at: Nm.Trie<U32>) -> Tried & Stay:
+  (+bs, c) = r
+  (Tried.kept.of(Kept.book(Job.asked(j), Tried.x(t)), bs, j, t), Stay.kept{c, at})
 
 def Tried.run(+j: Job, +t: Tried) -> Tried:
   Job.run(j, t)
@@ -2262,9 +2298,10 @@ def Names.none(ks: List<&2, List<&2, Word(8n)>>) -> Bool:
     case Con{_, _}:
       False{}
 
-# the instance has no hole, and no def names one that is not there or is there twice (bad: Hints.bad)
-def Instance.fits(+i: D.Instance, +bad: List<&2, Sl.Hint>) -> Bool:
-  Bool.and(Hints.none(bad), Names.none(Sl.Instance.open(i)))
+# the instance has no hole, no def names one that is not there or is there twice (bad: Hints.bad), and no name is there
+# twice
+def Instance.fits(+i: D.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>) -> Bool:
+  Bool.and(Bool.and(Hints.none(bad), Names.none(Sl.Instance.open(i))), Names.are_once(Sl.Defs.names(Sl.Instance.book(i)), names))
 
 def Paid.of(r: Worked & Stay, i: D.Instance, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, whole: Bool, over: Nm.Trie<Bool>, more: List<&2, Tried>, turns: List<&2, Turn>, fuel: U32) -> Paid & Stay:
   (w, st) = r
@@ -2276,14 +2313,14 @@ def Paid.of(r: Worked & Stay, i: D.Instance, names: Nm.Trie<Bool>, bad: List<&2,
 def Compiled.work(c: Compiled, +fuel: U32, qs: List<&2, D.Question>, again: Bool, st: Stay) -> Paid & Stay:
   match c:
     case Compiled{+i, +names, +bad, whole, +over, t, more, turns}:
-      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again, Instance.fits(i, bad), st), i, names, bad, whole, over, more, turns, fuel)
+      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again, Instance.fits(i, names, bad), st), i, names, bad, whole, over, more, turns, fuel)
 
 # The core that stays with a new compiled instance. It is made at once, so that sessions that go on from a copy of the
 # compiled instance have it
 def Compiled.stay(c: Compiled) -> Stay:
   match c:
-    case Compiled{+i, _, +bad, _, _, +t, _, _}:
-      Stay.or(Instance.fits(i, bad), Stay.none{}, Tried.x(t))
+    case Compiled{+i, +names, +bad, _, _, +t, _, _}:
+      Stay.or(Instance.fits(i, names, bad), Stay.none{}, Tried.x(t))
 
 def Glance.is_for(m: Maybe<&2, Glance>, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match m:
@@ -2371,7 +2408,7 @@ def Told.names(fs: List<&2, Failed>, open: List<&2, List<&2, Word(8n)>>, bad: Li
 def Ask.is_new(ask: Ask, +t: Tried) -> Bool:
   match ask:
     case Ask.goals{+ks}:
-      Bool.not(Bool.or(Parts.all(ks, Tried.parts(t)), Glance.is_for(Nm.Trie.get(Glance, Names.key(ks), Tried.glances(t)), ks)))
+      Bool.not(Bool.or(Known.all(ks, Tried.parts(t), Tried.ones(t)), Glance.is_for(Nm.Trie.get(Glance, Names.key(ks), Tried.glances(t)), ks)))
     case _:
       False{}
 
@@ -2447,7 +2484,7 @@ def Tried.glance.new(seen: Bool, +t: Tried, +open: List<&2, List<&2, Word(8n)>>,
 def Ask.glance(ask: Ask, +t: Tried, open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, near: Maybe<&2, List<&2, Near>>) -> Tried:
   match ask:
     case Ask.goals{+ks}:
-      Tried.glance.new(Bool.or(Parts.all(ks, Tried.parts(t)), Glance.is_for(Nm.Trie.get(Glance, Names.key(ks), Tried.glances(t)), ks)), t, open, names, bad, near, ks)
+      Tried.glance.new(Bool.or(Known.all(ks, Tried.parts(t), Tried.ones(t)), Glance.is_for(Nm.Trie.get(Glance, Names.key(ks), Tried.glances(t)), ks)), t, open, names, bad, near, ks)
     case _:
       t
 
