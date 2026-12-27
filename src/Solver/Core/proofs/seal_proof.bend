@@ -49,7 +49,7 @@ def told_sealed(+ds: Sb.Defs(), +i: U32, hn: {N.fits(32n, List.length(&2, Bk.Def
 
 def ctx_shut(-c: St.Ctx, -ds: Sb.Defs(), e: {St.Ctx.ds(c) == ds : List<&2, Bk.Def>}, -self: U32, t: I.Run<c, self>) -> {St.Ctx.ds(Tl.Shut(c)) == Se.Sealed(ds) : List<&2, Bk.Def>}:
   match t:
-    case I.Run{+x, +ex, w, m, us, k, steps, m2, us2, b, ok, fi, fu, hl, eq, al, h1}:
+    case I.Run{+x, +ex, w, m, us, k, steps, m2, us2, b, ok, fi, fu, hl, _, eq, al, h1}:
       %ex : {St.Ctx.ds(Tl.Shut(_)) == Se.Sealed(ds) : List<&2, Bk.Def>}
       ds_shut(x, ds, (%Equal.sym(St.Ctx, x, c, ex) : {St.Ctx.ds(_) == ds : List<&2, Bk.Def>}; e))
 

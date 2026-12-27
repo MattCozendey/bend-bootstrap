@@ -64,7 +64,7 @@ type Held<-c: St.Ctx> is Data:
 
 def held(-c: St.Ctx, -self: U32, q: I.Run<c, self>) -> Held<c>:
   match q:
-    case I.Run{x, ex, w, m, us, k, steps, m2, us2, b, ok, fx, fu, hl, e, al, h1}:
+    case I.Run{x, ex, w, m, us, k, steps, m2, us2, b, ok, fx, fu, hl, _, e, al, h1}:
       Held{x, ex}
 
 def ds_cut(x: St.Ctx, -ks: Pc.Ks()) -> {St.Ctx.ds(Pd.Cut(x, ks)) == Pf.filled(St.Ctx.ds(x), ks) : List<&2, Bk.Def>}:

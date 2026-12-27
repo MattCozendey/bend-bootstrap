@@ -81,7 +81,7 @@ def restart_if(
   so: {Bool.and(St.Shut(Sn.Shuts(Pc.Cuts(N, ks))), open) == False{} : Bool}, +es: {U32.is_lt(g, 4294967280) == stamps : Bool}
 ) -> Tl.Restart<St.Ctx{True{}, Sn.Shuts(Pc.Cuts(N, ks)), Se.Sealed(Pf.filled(ds, ks)), w0, d0}, C.St.begun(stamps, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>:
   match stamps ok:
-    case True{} St.Ok{+no, x0, +d, St.Room{le, +de2}, fr2, _, _, _, hs, ws, _, _, _, St.Based.check{+e, +fr, +em, +rk, +hb, +dn, +fd, +fn, +ln, +de}, St.WorldOk{_, _, _, _, _, _, sa, _}}:
+    case True{} St.Ok{+no, x0, +d, St.Room{le, +de2}, fr2, _, _, _, hs, ws, _, _, _, St.Based.check{+e, +fr, +em, +rk, +hb, _, +dn, +fd, +fn, +ln, +de}, St.WorldOk{_, _, _, _, _, _, sa, _}}:
       +g2 = T.Next(g)
       +l = T.next_more(g, es)
       +m : St.M = St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0}}
@@ -98,7 +98,7 @@ def restart_if(
           I.weaks_old(N, ds, Sn.Shuts(Pc.Cuts(N, ks)), Se.Sealed(Pf.filled(ds, ks)), w, w0, m, m2, g, g2, l, weak, ws),
           {==}, I.stamp_or(m2, g2, 4294967290, {==}, T.next_top(g, es)), {==},
           St.Based.check{{==}, fr, em, rk, hb, dn, fd, fn, ln2, de3},
-          St.WorldOk{hb, dn, fd, fn, ln2, de3, I.sames_old(N, ds, Sn.Shuts(Pc.Cuts(N, ks)), Se.Sealed(Pf.filled(ds, ks)), w, w0, m, m2, g, g2, l, same, sa), so}}}}
+          St.WorldOk{hb, dn, fd, fn, ln2, de3, I.sames_old(N, ds, Sn.Shuts(Pc.Cuts(N, ks)), Se.Sealed(Pf.filled(ds, ks)), w, w0, m, m2, g, g2, l, same, sa), so}}, {==}, {==}}}
     case True{} St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _, _, _, _}, _}:
       I.tt_ff(Tl.Restart<St.Ctx{True{}, Sn.Shuts(Pc.Cuts(N, ks)), Se.Sealed(Pf.filled(ds, ks)), w0, d0}, C.St.begun(True{}, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>, k, hc, e)
     case False{} _:
@@ -161,7 +161,7 @@ def told_run(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +sel
 # what a 1 for a def that is not opaque says in the book with heads
 def told_both(-c: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(c), ks), +self: U32, a: Tl.Plain<St.Ctx.ds(c), self>, a2: Rc.Asked<St.Ctx.ds(c), ks, self>, q: I.Run<c, self>) -> I.Told<Both(c, ks), self>:
   match q:
-    case I.Run{+x, +ex, w, +m, +us, +k, +steps, +m2, us2, b, ok, I.Fixed{hc, hn, ba, uc}, fu, hl, e, al, h1}:
+    case I.Run{+x, +ex, w, +m, +us, +k, +steps, +m2, us2, b, ok, I.Fixed{hc, hn, ba, uc}, fu, hl, _, e, al, h1}:
       %ex : I.Told<Both(_, ks), self>
       +xe = Equal.sym(St.Ctx, x, c, ex)
       told_run(x, ks, (%xe : Rc.Closed.in(St.Ctx.ds(_), ks); hw), self, (%xe : Tl.Plain<St.Ctx.ds(_), self>; a), (%xe : Rc.Asked<St.Ctx.ds(_), ks, self>; a2), w, m, us, k, steps, m2, us2, b, (%xe : St.Ok<_, w, m>; ok), (%xe : Su.Checks(_); hc), (%xe : Sl.Base<_>; ba),
