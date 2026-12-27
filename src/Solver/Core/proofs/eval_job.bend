@@ -13,6 +13,8 @@ import ./subst.bend as Su
 import ./spine.bend as Sp
 import ./eval_runs.bend as Rn
 import ./eval_store.bend as Es
+import ./eval_num.bend as Nu
+import ./known_terms.bend as K
 import ./eval_nat.bend as Cn
 
 # What a job of the evaluator means
@@ -46,12 +48,18 @@ type Arm<-c: St.Ctx, -w: Mg.Rows, -t: U32, -lab: U32, -a: U32, -b: U32, -T: Bk.T
     A: Bk.Term, B: Bk.Term, hl: {Mg.Names.has(St.Ctx.N(c), lab) == True{} : Bool}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B),
     eT: {T == Bk.Term.Mat{Mg.Names.get(St.Ctx.N(c), lab), A, B} : Bk.Term}}
 
+# the body of U32.from_nat, and what its rule rests on
+type Nats<-c: St.Ctx> is Data:
+  Nats{
+    hf: Nu.Has<St.Ctx.ds(c), Cn.Fn(), K.Kt.nat()>, h1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Cn.In(), K.Kt.inc()>,
+    h2: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Cn.Wn(), K.Kt.step()>, h3: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Cn.Ln(), K.Kt.u32(0n)>}
+
 # the head H is a def with the body V, which has the fast rule f
 type Fast<-c: St.Ctx, -w: Mg.Rows, -h: U32, -f: Nat, -body: U32, -H: Bk.Term> is Data:
   Fast{
     k: Mg.Name, n: Mg.Name, T: Bk.Term, V: Bk.Term, o: Bool, fw: U32, eH: {H == Bk.Term.Ref{k} : Bk.Term},
     g: {Ev.Book.get(St.Ctx.ds(c), k) == Some{Bk.Def{n, T, V, o}} : Maybe<Bk.Def>},
-    pb: St.Is(c, w, body, V), tb: Sl.Tight(V), ef: {f == U32.to_nat(fw) : Nat}, nz: {U32.is_zero(fw) == False{} : Bool}, ru: St.RuleOk<St.Ctx.ds(c), k, V, fw>}
+    pb: St.Is(c, w, body, V), tb: Sl.Tight(V), ef: {f == U32.to_nat(fw) : Nat}, nz: {U32.is_zero(fw) == False{} : Bool}, ru: St.RuleOk<St.Ctx.N(c), St.Ctx.ds(c), k, V, fw>}
 
 # the rules that take two numbers
 def Two(+f: Nat) -> Bool:
@@ -98,7 +106,7 @@ type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
   Jobs.count{
     t0: U32, h: U32, body: U32, k: U32, r: U32, H: Bk.Term, q: U32, z: U32, ys: E.Args, Z: Bk.Term, X: Bk.Term, YS: List<&2, Sp.Call>,
     e: {j == E.Job.count{St.st(m), t0, h, E.Args.arg{q, z, ys}, body, k, r} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, ys}, H, Con1(q, Z, YS)>,
-    fa: Fast<c, w, h, 6n, body, H>, eH: {H == Bk.Term.Ref{Cn.Fn()} : Bk.Term}, bs: Cn.Bodies<St.Ctx.ds(c)>, ps: Sp.Args.Is(c, w, ys, YS),
+    fa: Fast<c, w, h, 6n, body, H>, eH: {H == Bk.Term.Ref{Cn.Fn()} : Bk.Term}, bs: Nats<c>, ps: Sp.Args.Is(c, w, ys, YS),
     pr: St.Is(c, w, r, X), tr: Sl.Tight(X), rz: St.May<m, Runs(c, Z, Sl.Suced(c, k, X))>}
 
 # what a step of the machine gives

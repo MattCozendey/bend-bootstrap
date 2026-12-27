@@ -130,7 +130,7 @@ def names_lt(+k: U32, -N: Mg.Names, h: R.Tr(Mg.Names.has(N, k))) -> R.Tr(Nat.is_
 
 def world_def(-c: St.Ctx, -w: Mg.Rows, -m: St.M, no: St.NamesOk<St.Ctx.N(c)>, +k: U32, hk: R.Tr(Mg.Names.has(St.Ctx.N(c), k)), z: St.WorldOk<St.Ctx.checks(c), St.Ctx.N(c), St.Ctx.ds(c), w, m, St.M.w(m)>) -> St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, P.At(S.Def, St.World.defs(St.M.w(m)), k)>:
   match z:
-    case St.WorldOk{hb, +dn, fd, fn, ln, de, sa}:
+    case St.WorldOk{hb, +dn, fd, fn, ln, de, sa, so}:
       %R.u_to(k) : St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, _, P.At(S.Def, St.World.defs(St.M.w(m)), _)>
       defs_at(St.Ctx.N(c), St.Ctx.ds(c), w, St.World.defs(St.M.w(m)), P.Pow(dn), U32.to_nat(k),
         lt_names(St.Ctx.N(c), no, U32.to_nat(k), P.Pow(dn), names_lt(k, St.Ctx.N(c), hk), ln), de)
@@ -191,8 +191,15 @@ def def_go(-c: St.Ctx, +i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>,
     case St.DefOk.none{e}:
       %Equal.sym(S.Def, x, S.Def{0, 0, 0, 0}, e) : St.Said<c, w, m, L.Called.place(L.Place{St.st(m), L.Def.place(_)}, self, xs, g, l), R.Tr(Lv.Term.called.at(Lv.Book.index(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), q)), i, u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n)))>
       St.Said{w, m, False{}, {==}, ok, Sl.later_refl(w, m), St.If.no{{==}}}
-    case St.DefOk.out{kc}:
+    case St.DefOk.out{kc, un}:
       St.cut_open(St.Said<c, w, m, L.Called.place(L.Place{St.st(m), L.Def.place(x)}, self, xs, g, l), R.Tr(Lv.Term.called.at(Lv.Book.index(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), q)), i, u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n)))>, Mg.Names.cut(St.Ctx.N(c), q), kc, cu)
+    case St.DefOk.shut{sh, +a, t, b, f, e, +j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
+      %Equal.sym(S.Def, x, S.Def{a, t, b, f}, e) : St.Said<c, w, m, L.Called.place(L.Place{St.st(m), L.Def.place(_)}, self, xs, g, l), R.Tr(Lv.Term.called.at(Lv.Book.index(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), q)), i, u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n)))>
+      %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), q)), Some{j}, gj) : St.Said<c, w, m, L.Called.place(L.Place{St.st(m), a}, self, xs, g, l), R.Tr(Lv.Term.called.at(_, i, u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n)))>
+      %Equal.sym(Bool, U32.is_zero(a), False{}, nz) : St.Said<c, w, m, L.Called.go(Bool.pick(Nat, _, 2n, Way(U32.cmp(a, self))), St.st(m), xs, g, l), R.Tr(Lv.Term.called.at(Some{j}, i, u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n)))>
+      +eo = order(St.Ctx.ds(c), a, self, j, i, pl, ps)
+      %eo : St.Said<c, w, m, L.Called.go(Way(U32.cmp(a, self)), St.st(m), xs, g, l), R.Tr(Lv.Bool.or_else(Cmp.is_lt(_), u => Lv.Term.called.own(Cmp.is_eq(_), u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n))))>
+      way_go(U32.cmp(a, self), c, i, hc, no, g, k, l, hu, ho, fa, w, m, ok, xs, ys, pa)
     case St.DefOk.some{+a, t, b, f, e, +j, T, v, o, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       %Equal.sym(S.Def, x, S.Def{a, t, b, f}, e) : St.Said<c, w, m, L.Called.place(L.Place{St.st(m), L.Def.place(_)}, self, xs, g, l), R.Tr(Lv.Term.called.at(Lv.Book.index(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), q)), i, u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n)))>
       %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), q)), Some{j}, gj) : St.Said<c, w, m, L.Called.place(L.Place{St.st(m), a}, self, xs, g, l), R.Tr(Lv.Term.called.at(_, i, u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n)))>
