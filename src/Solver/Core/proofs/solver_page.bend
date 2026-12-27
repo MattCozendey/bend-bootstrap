@@ -43,23 +43,30 @@ def Work(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
     case V.Paid{c, +fuel}:
       F.Steps.all(~X, ~make, ~edit, ~propose, ~steps, again, U32.to_nat(fuel), c, held, batch, fuel)
 
-# the page of a session after its work
-def After(-X: Type, s: F.Step<X>, +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, again: Bool, limits: Contract.Limits) -> Solved(X):
+# the page of a session after its work. st: the core that stays after it
+def After(-X: Type, s: F.Step<X>, +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, again: Bool, limits: Contract.Limits, st: V.Stay) -> Solved(X):
   match limits:
     case Contract.Limits{answers, witnesses, _, _}:
-      F.Solver.page.of(X, s, U32.to_nat(answers), Bool.not(U32.is_zero(witnesses)), batch, left, next, again)
+      F.Solver.page.of(X, s, U32.to_nat(answers), Bool.not(U32.is_zero(witnesses)), batch, left, next, again, st)
 
-def paid(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, p: V.Paid, -held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +m: Nat, +room: Bool) ->
-  {F.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, p, held, m, room, batch, left, next, again) == F.Solver.page.of(X, Work(~X, ~make, ~edit, ~propose, ~steps, p, held, batch, again), m, room, batch, left, next, again) : Solved(X)}:
-  match p:
-    case V.Paid{c, fuel}:
+# the work of the core, for a session with the core that stays st
+def Ran(c: V.Compiled, +fuel: U32, qs: List<&2, D.Question>, again: Bool, st: V.Stay) -> V.Paid:
+  Pair.fst(V.Paid, V.Stay, V.Compiled.work(c, fuel, qs, again, st))
+
+def Stays(c: V.Compiled, +fuel: U32, qs: List<&2, D.Question>, again: Bool, st: V.Stay) -> V.Stay:
+  Pair.snd(V.Paid, V.Stay, V.Compiled.work(c, fuel, qs, again, st))
+
+def paid(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, r: V.Paid & V.Stay, -held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +m: Nat, +room: Bool) ->
+  {F.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, r, held, m, room, batch, left, next, again) == F.Solver.page.of(X, Work(~X, ~make, ~edit, ~propose, ~steps, Pair.fst(V.Paid, V.Stay, r), held, batch, again), m, room, batch, left, next, again, Pair.snd(V.Paid, V.Stay, r)) : Solved(X)}:
+  match r:
+    case (V.Paid{c, fuel}, st):
       {==}
 
-def paged(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +fuel: U32, limits: Contract.Limits) ->
-  {F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, batch, left, next, again}, held}, fuel, limits) == After(X, Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, batch, again), held, batch, again), batch, left, next, again, limits) : Solved(X)}:
+def paged(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +fuel: U32, limits: Contract.Limits, st: V.Stay) ->
+  {F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, batch, left, next, again}, held, st}, fuel, limits) == After(X, Work(~X, ~make, ~edit, ~propose, ~steps, Ran(c, fuel, batch, again, st), held, batch, again), batch, left, next, again, limits, Stays(c, fuel, batch, again, st)) : Solved(X)}:
   match limits:
     case Contract.Limits{answers, witnesses, _, _}:
-      paid(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, batch, again), held, batch, left, next, again, U32.to_nat(answers), Bool.not(U32.is_zero(witnesses)))
+      paid(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, batch, again, st), held, batch, left, next, again, U32.to_nat(answers), Bool.not(U32.is_zero(witnesses)))
 
 # The page that lists what c says
 def The(c: V.Compiled, left: List<&2, D.Question>, next: Nat, +limits: Contract.Limits) -> V.Page:
@@ -70,9 +77,9 @@ def Seen(c: V.Compiled, left: List<&2, D.Question>, limits: Contract.Limits) -> 
   V.Compiled.glance(c, Limits.m(limits), left)
 
 # what a page and the session after it are, when c and held are what the work and the looks left
-def Given(-X: Type, c: V.Compiled, held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, again: Bool, +limits: Contract.Limits, fuel: U32) -> Solved(X):
+def Given(-X: Type, c: V.Compiled, held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, again: Bool, +limits: Contract.Limits, fuel: U32, st: V.Stay) -> Solved(X):
   +c = c
-  F.Solved.held(X, V.Session.of(D.Questions.drop(Limits.m(limits), left), c, batch, Nat.add(next, Limits.m(limits)), again, The(c, left, next, limits), fuel), held)
+  F.Solved.held(X, V.Session.of(D.Questions.drop(Limits.m(limits), left), c, batch, Nat.add(next, Limits.m(limits)), again, The(c, left, next, limits), fuel), held, st)
 
 # R holds of a step, when it holds of each one. The value of the proposer is linear, so a proof looks at it once
 def each(-X: Type, s: F.Step<X>, -R: F.Step<X> -> Type, go: @c: V.Compiled -> @held: Held(X) -> @fuel: U32 -> @more: Bool -> R(F.Step{c, held, fuel, more})) -> R(s):
@@ -81,8 +88,8 @@ def each(-X: Type, s: F.Step<X>, -R: F.Step<X> -> Type, go: @c: V.Compiled -> @h
       go(c, held, fuel, more)
 
 # the page after a step
-def after(-X: Type, -c: V.Compiled, -held: Held(X), -fuel: U32, -more: Bool, -batch: List<&2, D.Question>, -left: List<&2, D.Question>, -next: Nat, -again: Bool, limits: Contract.Limits, -R: Solved(X) -> Type,
-  h: R(Given(X, Seen(c, left, limits), held, batch, left, next, again, limits, fuel))) -> R(After(X, F.Step{c, held, fuel, more}, batch, left, next, again, limits)):
+def after(-X: Type, -c: V.Compiled, -held: Held(X), -fuel: U32, -more: Bool, -batch: List<&2, D.Question>, -left: List<&2, D.Question>, -next: Nat, -again: Bool, limits: Contract.Limits, -st: V.Stay, -R: Solved(X) -> Type,
+  h: R(Given(X, Seen(c, left, limits), held, batch, left, next, again, limits, fuel, st))) -> R(After(X, F.Step{c, held, fuel, more}, batch, left, next, again, limits, st)):
   match limits:
     case Contract.Limits{a, b, cs, ks}:
       h
@@ -162,8 +169,8 @@ def answered(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Li
   Tuple{Sp.Say.verdict(z), Sp.Gives{z, Equal.trans(Maybe<&2, V.Say>, V.Says.at(ys, next, Nat.add(next, j)), List.get(&2, V.Say, ys, j), Some{z}, says_at(ys, next, j), e), {==}}}
 
 # the page with the question on it, whatever session comes after it
-def on_page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, rest: List<&2, D.Question>, -c: V.Compiled, -held: Held(X), -batch: List<&2, D.Question>, -next: Nat, -again: Bool, -page: V.Page, -fuel: U32, -Q: V.Page -> Type, -Rest: F.Session<X> -> Type, h: Q(page)) ->
-  Sl.Solved.Say(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solved.held(X, V.Session.of(rest, c, batch, next, again, page, fuel), held), Q, Rest):
+def on_page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, rest: List<&2, D.Question>, -c: V.Compiled, -held: Held(X), -batch: List<&2, D.Question>, -next: Nat, -again: Bool, -page: V.Page, -fuel: U32, -st: V.Stay, -Q: V.Page -> Type, -Rest: F.Session<X> -> Type, h: Q(page)) ->
+  Sl.Solved.Say(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solved.held(X, V.Session.of(rest, c, batch, next, again, page, fuel), held, st), Q, Rest):
   match rest:
     case Nil{}:
       Inl{h}
@@ -171,11 +178,11 @@ def on_page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
       Inl{h}
 
 # a page without it: the session that comes next has it
-def on_next(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, rest: List<&2, D.Question>, -c: V.Compiled, -held: Held(X), -batch: List<&2, D.Question>, -next: Nat, -again: Bool, -page: V.Page, -fuel: U32, -Q: V.Page -> Type, -Rest: F.Session<X> -> Type, +k: Nat, -q: D.Question,
-  h: At(rest, k, q), go: Rest(F.Session{V.Session{c, batch, rest, next, again}, held})) ->
-  Sl.Solved.Say(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solved.held(X, V.Session.of(rest, c, batch, next, again, page, fuel), held), Q, Rest):
+def on_next(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, rest: List<&2, D.Question>, -c: V.Compiled, -held: Held(X), -batch: List<&2, D.Question>, -next: Nat, -again: Bool, -page: V.Page, -fuel: U32, -st: V.Stay, -Q: V.Page -> Type, -Rest: F.Session<X> -> Type, +k: Nat, -q: D.Question,
+  h: At(rest, k, q), go: Rest(F.Session{V.Session{c, batch, rest, next, again}, held, st})) ->
+  Sl.Solved.Say(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solved.held(X, V.Session.of(rest, c, batch, next, again, page, fuel), held, st), Q, Rest):
   match rest:
     case Nil{}:
-      no_question(Sl.Solved.Say(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solved.held(X, V.Session.of(Nil{}, c, batch, next, again, page, fuel), held), Q, Rest), q, h)
+      no_question(Sl.Solved.Say(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solved.held(X, V.Session.of(Nil{}, c, batch, next, again, page, fuel), held, st), Q, Rest), q, h)
     case Con{_, _}:
       Inr{go}
