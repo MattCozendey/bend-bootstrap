@@ -112,24 +112,26 @@ def Reader.end(outer: List<&2, List<&2, Bk.Item>>, st: List<&2, Bk.Item>, t: Tab
     case _ _:
       Reader.lost{}
 
-# b, e, r: whether x is 253, 254 or 255
-def Reader.idle(b: Bool, e: Bool, r: Bool, x: Word(8n), t: Table, n: U32, st: List<&2, Bk.Item>, outer: List<&2, List<&2, Bk.Item>>) -> Reader:
-  match b e r:
-    case True{} _ _:
-      Reader{t, n, Nil{}, Con{st, outer}, Cp.Mode.idle{}}
-    case False{} True{} _:
-      Reader.end(outer, st, t, n)
-    case False{} False{} True{}:
-      Reader{t, n, st, outer, Cp.Mode.ref{Nil{}}}
-    case False{} False{} False{}:
-      Reader{t, n, st, outer, Cp.Mode.tag{x}}
-
 def Reader.token(r: Maybe<List<&2, Bk.Item>>, t: Table, n: U32, outer: List<&2, List<&2, Bk.Item>>) -> Reader:
   match r:
     case Some{st}:
       Reader{t, n, st, outer, Cp.Mode.idle{}}
     case None{}:
       Reader.lost{}
+
+# b, e, r, l: whether x is 253, 254, 255 or 6
+def Reader.idle(b: Bool, e: Bool, r: Bool, l: Bool, +x: Word(8n), t: Table, n: U32, st: List<&2, Bk.Item>, outer: List<&2, List<&2, Bk.Item>>) -> Reader:
+  match b e r l:
+    case True{} _ _ _:
+      Reader{t, n, Nil{}, Con{st, outer}, Cp.Mode.idle{}}
+    case False{} True{} _ _:
+      Reader.end(outer, st, t, n)
+    case False{} False{} True{} _:
+      Reader{t, n, st, outer, Cp.Mode.ref{Nil{}}}
+    case False{} False{} False{} True{}:
+      Reader{t, n, st, outer, Cp.Mode.tag{x}}
+    case False{} False{} False{} False{}:
+      Reader.token(Bk.Book.read.step(Some{st}, x, Word.zero(8n)), t, n, outer)
 
 def Reader.got(ok: Bool, +i: U32, +t: Table, n: U32, st: List<&2, Bk.Item>, outer: List<&2, List<&2, Bk.Item>>) -> Reader:
   match ok:
@@ -145,11 +147,11 @@ def Reader.next(r: Reader, +x: Word(8n)) -> Reader:
   match r:
     case Reader{t, n, st, outer, Cp.Mode.idle{}}:
       +u = Sd.Byte.to_u32(x)
-      Reader.idle(U32.is_eq(u, 253), U32.is_eq(u, 254), U32.is_eq(u, 255), x, t, n, st, outer)
+      Reader.idle(U32.is_eq(u, 253), U32.is_eq(u, 254), U32.is_eq(u, 255), U32.is_eq(u, 6), x, t, n, st, outer)
     case Reader{t, n, st, outer, Cp.Mode.tag{tag}}:
       Reader.token(Bk.Book.read.step(Some{st}, tag, x), t, n, outer)
-    case Reader{t, n, st, outer, Cp.Mode.ref{Con{a, Con{b, Con{c, Nil{}}}}}}:
-      Reader.ref(Cp.Unpack.index(C.Num.next([a, b, c, x])), t, n, st, outer)
+    case Reader{t, n, st, outer, Cp.Mode.ref{Con{a, Con{b, Nil{}}}}}:
+      Reader.ref(Cp.Unpack.index(C.Num.next([Word.zero(8n), a, b, x])), t, n, st, outer)
     case Reader{t, n, st, outer, Cp.Mode.ref{bs}}:
       Reader{t, n, st, outer, Cp.Mode.ref{List.append(&2, Word(8n), bs, [x])}}
     case Reader.lost{}:

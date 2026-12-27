@@ -398,6 +398,24 @@ def Memo.close(q: K.Q, +g: G.Goal, +w: U32, +n: Nat) -> K.Q & U32:
     q => (q, Bool.pick(U32, U32.is_lt(v, FAILED()), v, 0)),
     q => Memo.keep(Cs.Goal.close(q, g, w, n), slot, a, b, ask, k))))))))
 
+def First.v(vs: List<&2, G.V>) -> G.V:
+  match vs:
+    case Con{v, _}:
+      v
+    case Nil{}:
+      G.V{0, 0, 0, 0, 0}
+
+# 1 when the evaluation of the goal g waits for a variable that is a whole argument of the hole: a split of it, an
+# induction, then comes after only FEW ways
+def Waits.whole(q: K.Q, +g: G.Goal, +w: U32) -> K.Q & U32:
+  G.Terms.on(K.Q & U32, Waits.type(q, w, Nil{}), q => +xs =>
+  G.Terms.on(K.Q & U32, Waits.vars(Cs.Goal.vars(g), q, xs), q => +ys =>
+  G.Vars.on(K.Q & U32, Order(ys, q, Cs.Goal.vars(g), Nil{}, Nil{}), q => +zs =>
+  (q, Bool.pick(U32, Bool.and(Bool.not(List.is_empty(&2, G.V, zs)), Is.whole(First.v(zs))), 1, 0)))))
+
+def FEW() -> U32:
+  4
+
 # a proof of the goal g by what is in reach, or else the ways to build it
 def Tick.enter(q: K.Q, +g: G.Goal, +d: U32, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
   K.On(Told, K.Q.weak(q, Goal.type(g)), q => +w =>
@@ -417,8 +435,10 @@ def Tick.enter(q: K.Q, +g: G.Goal, +d: U32, +fs: List<&2, Frame>, +max: U32, +t:
         q => K.On(Told, G.Is.unit(q, w), q => +unit =>
         K.If(Told, U32.is_eq(unit, 1), q,
           q => Search.at(q, Go.give{S.Lab.unit()}, fs, max, t),
-          q => Wy.Ways.on(Told, Wy.Goal.ways(q, g, w, d), q => +ws =>
-          Search.at(q, Go.ways{g, d, ws}, fs, max, t))))))))))))
+          q => K.On(Told, Waits.whole(q, g, w), q => +stuck =>
+          K.On(Told, K.Q.get(q, K.Reg.ways()), q => +most =>
+          Wy.Ways.on(Told, Wy.Goal.ways(K.Q.set(q, K.Reg.ways(), Bool.pick(U32, U32.is_eq(stuck, 1), U32.min(most, FEW()), most)), g, w, d), q => +ws =>
+          Search.at(K.Q.set(q, K.Reg.ways(), most), Go.ways{g, d, ws}, fs, max, t))))))))))))))
 
 # the cases of a split are the next goals. With one case the depth stays
 def Tick.arms(q: K.Q, arms: List<&2, G.Arm>, +g: G.Goal, +d: U32, +x: G.V, +ds: List<&2, G.V>, +rest: List<&2, G.V>, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
