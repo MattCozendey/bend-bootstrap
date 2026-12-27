@@ -22,7 +22,7 @@ server; each later call uses it, and uses what the calls of all other agents mad
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
 | 1 | **Flat memory in the backend.** Mostly done | the texts and tables of the shared store are flat in a module, with all frozen laws proven again | no |
-| 2 | **The solver in the place of the kernel's verdict.** It is built and proven. The kernel stays the authority until the owner decides | the owner changes `README.md` 1.5, which speaks of `Book.check` | the step in `README.md` |
+| 2 | **The solver and our parser beside the kernel's verdict and `bend -o`.** The solver is built and proven, and `SOLVER=1` runs it | our parser writes the book of `src/main.bend` too, and that book means the same as the one of `bend -o` | no |
 | 3 | **The front end, for edits.** Today each call reads the whole program | an edit of one def works on that def alone | no |
 | 4 | **The solver for the whole workflow:** fast answers after an edit, and a better search | a new tactic plugs in with no change elsewhere; on our own proven bodies, hidden one at a time, the search finds all that `tools/bend-synth` finds, and more, in less time | the law "up to one renaming" (section 3) |
 | 5 | **One server program** on the shared store | two clients check and compile two books in one server, and an equal def is checked once | no |
@@ -57,9 +57,8 @@ An item with no number in its title enters the queue when the owner says so. A c
 
 **Arrays with pointers in them stay trees.** The collector does not look in the old cells, which is right only because a cell never changes. A write in place would need a list of the arrays that were written.
 
-### Item 2: the solver in the kernel's place
+### Item 2: our own tools beside the trusted ones
 
-- [ ] The owner: the step in `README.md` 1.5.
 - [ ] The run of the interpreter that shows where `bin/seed.wasm` comes from. The last one is of 2026-12-21, for an older binary. A new one is not practical today: it had not come through its first step after 10 minutes, and the cause is not known.
 - [ ] A table of times against the kernel on a quiet machine, with equal threads. Before the last changes: 60 to 62 s against 61 to 73 s on 4 threads, 127 against 202 s on 1.
 - [ ] A command that the solver's program cannot read gets an empty reply, the same as one that it took. A reply of one byte, taken or ignored, changes `Law.Program`.
@@ -67,7 +66,7 @@ An item with no number in its title enters the queue when the owner says so. A c
 ### Item 3: the front end
 
 - [ ] **An edit of one def works on that def alone.**
-- [ ] **The memory of a large source.** `src/main.bend` (38.9 MB of source, a book of about 300 MB) asked for as a book ends with "out of memory" at 4 GB, after 314 s. The likely cause is the book as one list of bytes. So `bend -o` still writes the compiler's own book.
+- [ ] **The memory of a large source.** `src/main.bend` (38.9 MB of source, a book of about 300 MB) asked for as a book ends with "out of memory" at 4 GB, after 314 s. The cause: a book has the full name of a def at each use, as one list of bytes. In a prototype that writes each name once, the book has 45 MB and is made in 158 s with no check, but it still fills the 4 GB. Parsing takes 2.4 GB of them, so that must shrink too.
 - [ ] **A comparison for a literal pattern.** A match on `32n` is one test for each unit, and its cost grows with the square of the literal.
 - [ ] **`Array.atomic.*` gives 0 as the old value, with no warning,** because Base gives these operations no body. Give them defs, and refuse a program that uses an operation with no body.
 - [ ] **The place of each def and term in the source,** kept for traces and messages.
@@ -257,6 +256,7 @@ The laws that hold are in `frozen/` and in each `spec.bend`. Open, and each with
 - **Three kinds of output.** A fact (`found`, `none`) is proven. A hint comes with `unknown`. A suggestion is a change that the caller takes or not; a change to a law needs the owner. Only facts go to the backend.
 - **The solver never changes the user's code.** It works like a linter: it shows a body, a fix or a hint, and a person or an agent decides. The compiler uses `fast` in place of `slow` only where the user said so. How the user says it is open.
 - **`unknown` is always allowed,** and no law speaks of progress or says "found in the end", but for ownership (section 3). Measure the share of questions that get an answer.
+- **Nothing is replaced** (2026-12-27). The solver stands beside the kernel's verdict, and our parser beside `bend -o`, as the Lean interpreter stays beside the compiler.
 - **One solver** checks, refutes, fills and suggests, under one Solver Contract.
 - **Two claims:** Proven, and True (no counterexample). Each `none` on True comes with a counterexample that the page lists.
 - **A partial suggestion is a big lever,** and each search works in rounds until nothing changes or the work ends, and says which of the two it was.
