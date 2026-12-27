@@ -671,7 +671,7 @@ def ends(h: V.Heard, +j: V.Job, t: V.Tried, +s: Nat, +ks: Names(), +open: Names(
     case V.Heard{Con{+y, +ys}, +sure} V.Tried{_, +x, _, _, +fs, _, _}:
       After.more{ends_more(j, Con{y, ys}, sure, fs, s, ks, V.Names.part(ks, x), open, hs, le)}
 
-# LEMMA (law change 1, open): what the shown defs tell keeps each name known
+# what the shown defs tell keeps each name known
 def is_kept_read(o: Maybe<&2, On.One>, -shown: Names()) -> {On.One.is_kept(Some{On.One.read(o, shown)}) == On.One.is_kept(o) : Bool}:
   match o:
     case Some{On.One{_, _, _}}:
