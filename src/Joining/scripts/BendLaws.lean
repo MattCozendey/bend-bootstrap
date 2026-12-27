@@ -3,11 +3,13 @@ import Shared.Script
 -- BendLaws
 -- ========
 --
--- As Statements.lean, for the laws that only main.bend's book states, and no Lean theorem. Each line of frozen/laws.txt is a def
--- that proves such a law, the programs that the law is about, and a fingerprint: a hash of what the law means. That is the type
--- of the def, and the type and the body of each def that it reaches. Of a program it is the type alone: a program may change
--- as long as its law holds. The script fails when a fingerprint differs from the file's. With WRITE=1, it writes what it
--- computes into the file instead: for a new line, or a change that the owner approves.
+-- As Statements.lean, for the laws that only main.bend's book states, and no Lean theorem, and for what Trusted.lean leaves open:
+-- it compares the defs of its lists, and not each other def that they use, such as the model of WASM. Each line of
+-- frozen/laws.txt is a def that proves such a law, the programs that the law is about, and a fingerprint: a hash of what the law
+-- means. That is the type of the def, and the type and the body of each def that it reaches. Of a program it is the type alone: a
+-- program may change as long as its law holds. The code and the tables of the compiler are such programs. The script fails when a
+-- fingerprint differs from the file's. With WRITE=1, it writes what it computes into the file instead: for a new line, or a change
+-- that the owner approves.
 --
 --   bend src/main.bend -o main.bendtt
 --   BOOK=main.bendtt [WRITE=1] lake lean src/Joining/scripts/BendLaws.lean -- --tstack=4194304
