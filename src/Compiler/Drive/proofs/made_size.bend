@@ -20,6 +20,8 @@ import ./den.bend as D
 import ./call_defs.bend as Df
 import ./call_prim.bend as Pr
 import ./call_arith.bend as Ar
+import ../../../Shared/f32.bend as F32
+import ./call_flo.bend as Cf
 
 def Size.fits(ds: List<&2, Bool>, ts: List<&2, Nt.Num>) -> Bool:
   match ds ts:
@@ -38,9 +40,40 @@ def Size.ok(ds: List<&2, Bool>, a: Maybe<&2, Fc.Arith>) -> Bool:
     case _:
       True{}
 
+def flo.size(o: F32.Flo, -ns: List<&2, List<&2, Word(8n)>>) -> {Size.ok(Fc.Def.args(Nv.Term.is_fun(G.tm(Cf.P(o), ns)), G.tm(Cf.P(o), ns)), Fc.Arith.flo(Some{o})) == True{} : Bool}:
+  match o:
+    case F32.Flo.add{}:
+      {==}
+    case F32.Flo.sub{}:
+      {==}
+    case F32.Flo.mul{}:
+      {==}
+    case F32.Flo.div{}:
+      {==}
+    case F32.Flo.sqrt{}:
+      {==}
+    case F32.Flo.floor{}:
+      {==}
+    case F32.Flo.ceil{}:
+      {==}
+    case F32.Flo.trunc{}:
+      {==}
+    case F32.Flo.convert{}:
+      {==}
+
+def flt.size(m: Maybe<&2, F32.Flo>, +f: Pm.Flt, -ns: List<&2, List<&2, Word(8n)>>, hm: {Fc.Flt.flo(f) == m : Maybe<&2, F32.Flo>}) -> {Size.ok(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.flt{f}, ns)), G.tm(Pm.Prim.flt{f}, ns)), Fc.Arith.flo(m)) == True{} : Bool}:
+  match m:
+    case Some{+o}:
+      %Equal.sym(Pm.Flt, f, Cf.Def(o), Cf.def.is(f, o, hm)) : {Size.ok(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.flt{_}, ns)), G.tm(Pm.Prim.flt{_}, ns)), Fc.Arith.flo(Some{o})) == True{} : Bool}
+      flo.size(o, ns)
+    case None{}:
+      {==}
+
 # each primitive has the right ones
 def all.size(p: Pm.Prim, -ns: List<&2, List<&2, Word(8n)>>) -> {Size.ok(Fc.Def.args(Nv.Term.is_fun(G.tm(p, ns)), G.tm(p, ns)), Fc.Arith.of(p)) == True{} : Bool}:
   match p:
+    case Pm.Prim.flt{+f}:
+      flt.size(Fc.Flt.flo(f), f, ns, {==})
     case Pm.Prim.nat_add{}:
       {==}
     case Pm.Prim.nat_sub{}:
