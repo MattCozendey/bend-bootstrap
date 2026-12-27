@@ -452,7 +452,7 @@ def heard_true(+i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +j: V.Job, +
   match h:
     case Sp.Heard.fresh{e}:
       e
-    case Sp.Heard.kept{+bs, _, _, e, _}:
+    case Sp.Heard.kept{+bs, _, _, e, _, _, _}:
       K.ff({V.Job.heard(j, x) == V.Heard{why, sure} : V.Heard}, Equal.trans(Bool, False{}, sure, True{}, Equal.cong(V.Heard, Bool, y => sure_of(y), V.Heard{Sp.Heard.why(V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{})), False{}}, V.Heard{why, sure}, e), hs))
 
 # the failed run clears the names cs, which hold all that they rest on: they are a piece of the filled book

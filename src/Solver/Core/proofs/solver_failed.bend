@@ -279,7 +279,7 @@ def failed_heard(+i: D.Instance, +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x,
   match eh:
     case Sp.Heard.fresh{e}:
       made_true(i, w, x, sf, asked, old, step, why, sure, ks, c, open, whys_of(i, w, x, sf, asked, old, step, why, sure, e))
-    case Sp.Heard.kept{+bs, +fits, _, e, said}:
+    case Sp.Heard.kept{+bs, +fits, _, e, _, _, said}:
       +j = Made(i, w, x, asked, old, step)
       +fit = Bool.or(Fit(i, H.Kept(i, w, Pt.C(x, asked))), Bool.not(V.Choices.any(H.Chosen(i, w, Pt.C(x, asked)))))
       +kb = V.Kept.book(asked, x)

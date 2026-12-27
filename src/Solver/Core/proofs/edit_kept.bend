@@ -666,7 +666,7 @@ def heard_kept(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks()
     case Sp.Heard.fresh{e1}:
       +j : V.Job = V.Job{ks, pp, old, step, Nil{}, fit}
       Sp.Heard.fresh{Equal.trans(V.Heard, V.Job.heard(j, x2), V.Job.heard(j, x0), V.Heard{why, sure}, heard_after(i, w, c, g, x0, p0, x2, p2, e, hn, wk, ks, pp, old, step, fit, hka, hkp, ej), e1)}
-    case Sp.Heard.kept{_, fits, stays, _, _}:
+    case Sp.Heard.kept{_, fits, stays, _, _, _, _}:
       +j : V.Job = V.Job{ks, pp, old, step, Nil{}, fit}
       +t : {Bool.not(Bool.and(True{}, True{})) == True{} : Bool} =
         (%stays : {Bool.not(Bool.and(_, True{})) == True{} : Bool};
