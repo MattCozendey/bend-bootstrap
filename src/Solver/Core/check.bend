@@ -67,8 +67,6 @@ type Job is Type:
   # a rewrite by r with the motive p; and the check of p in c2, where r is of {a == b : _}
   Job.rwt{s: S.St, c: Cx, r: U32, p: U32, f: U32, y: Ex}
   Job.motive{s: S.St, c: Cx, c2: Cx, p: U32, f: U32, r: U32, a: U32, b: U32, y: Ex}
-  # the check of t, and then the fact that t has the type u: both are of the book or its arena (eval.bend, Facts)
-  Job.fact{s: S.St, c: Cx, t: U32, y: Ex, u: U32}
 
 # Types and their weak heads
 # --------------------------
@@ -1009,63 +1007,6 @@ def Motive.next(g: Got, c: Cx, p: U32, f: U32, w: U32, a: U32, b: U32, y: Ex) ->
     case Got{s, r, _}:
       Motive.if(U32.is_zero(r), s, c, p, f, w, a, b, y)
 
-# Facts of all defs
-# -----------------
-#
-# A term of the book or of its arena with no index has a type of the book or of its arena whatever the binders are, so
-# the check of one def keeps it for the next ones
-
-# the type of a fact for t and y, or 0
-def Fact.type(+t: U32, y: Ex) -> Ex & U32:
-  match y:
-    case Ex.ty{+u, e}:
-      (Ex.ty{u, e}, Bool.pick(U32, Bool.and(E.Fact.is_far(t), E.Fact.is_far(u)), u, 0))
-    case Ex.fun{q, d, e, k}:
-      (Ex.fun{q, d, e, k}, 0)
-
-# a fact of a type is kept from the empty context alone: there a closed term is typed in any context
-def Fact.at(top: Bool, s: S.St, c: Cx, t: U32, y: Ex, u: U32) -> Job:
-  match top:
-    case True{}:
-      Job.fact{s, c, t, y, u}
-    case False{}:
-      Check.of(s, c, t, y)
-
-def Fact.known.if(none: Bool, s: S.St, +c: Cx, t: U32, y: Ex, u: U32) -> Job:
-  match none:
-    case True{}:
-      Fact.at(U32.is_zero(Cx.l(c)), s, c, t, y, u)
-    case False{}:
-      Job.done{s, 1, Nil{}}
-
-def Fact.known(r: S.St & U32, c: Cx, t: U32, y: Ex, u: U32) -> Job:
-  (s, +v) = r
-  Fact.known.if(U32.is_zero(v), s, c, t, y, u)
-
-def Fact.ask.if(none: Bool, s: S.St, c: Cx, +t: U32, y: Ex, +u: U32) -> Job:
-  match none:
-    case True{}:
-      Check.of(s, c, t, y)
-    case False{}:
-      Fact.known(E.Fact.get(s, E.FACT.type(), t, u), c, t, y, u)
-
-# the check of t, or what is known of it
-def Fact.ask(r: Ex & U32, s: S.St, c: Cx, +t: U32) -> Job:
-  (y, +u) = r
-  Fact.ask.if(U32.is_zero(u), s, c, t, y, u)
-
-def Fact.kept.if(none: Bool, s: S.St, r: U32, e: List<&2, U32>, +t: U32, +u: U32) -> Got:
-  match none:
-    case True{}:
-      Got{s, r, e}
-    case False{}:
-      Got{E.Fact.put(s, E.FACT.type(), t, u, 1), r, e}
-
-def Fact.kept(g: Got, +t: U32, +u: U32) -> Got:
-  match g:
-    case Got{s, +r, e}:
-      Fact.kept.if(U32.is_zero(r), s, r, e, t, u)
-
 def Job.halt(j: Job) -> Got:
   match j:
     case Job.done{s, _, _}:
@@ -1094,8 +1035,6 @@ def Job.halt(j: Job) -> Got:
       Got{S.St.halt(s), 0, Nil{}}
     case Job.motive{s, _, _, _, _, _, _, _, _}:
       Got{S.St.halt(s), 0, Nil{}}
-    case Job.fact{s, _, _, _, _}:
-      Got{S.St.halt(s), 0, Nil{}}
 
 def Job.run(n: Nat, j: Job) -> Got:
   match n j:
@@ -1105,10 +1044,8 @@ def Job.run(n: Nat, j: Job) -> Got:
       Got{s, t, e}
     case 1n+p Job.infer{s, c, t}:
       Job.run(p, Infer.of(s, c, t))
-    case 1n+p Job.check{s, c, +t, y}:
-      Job.run(p, Fact.ask(Fact.type(t, y), s, c, t))
-    case 1n+p Job.fact{s, c, +t, y, +u}:
-      Fact.kept(Job.run(p, Check.of(s, c, t, y)), t, u)
+    case 1n+p Job.check{s, c, t, y}:
+      Job.run(p, Check.of(s, c, t, y))
     case 1n+p Job.any{s, +c, t, y}:
       Any.next(Job.run(p, Job.infer{s, c, t}), Cx.l(c), y)
     case 1n++p Job.both{s, c, t, y, c2, t2, y2}:
