@@ -55,30 +55,30 @@ def Same.hit(x: S.Same, g: U32, a: U32, b: U32) -> Nat:
 type Known is Type:
   Known{s: S.St, k: Nat}
 
-def Same.got(
-  r: Array<S.Same> & S.Same, a: U32, b: U32,
-  book: Array<S.Head>, bm: U32, defs: Array<S.Def>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, open: Bool,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, +g: U32, new: U32, left: U32
-) -> Known:
-  (same, x) = r
-  Known{
-    S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}},
-    Same.hit(x, g, a, b)}
+# what the table of comparisons has, and the book after the read
+type Sought is Type:
+  Sought{w: S.World, k: Nat}
 
-def Same.world(
-  w: S.World, +a: U32, +b: U32,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
-) -> Known:
+def Same.got(
+  r: Array<S.Same> & S.Same, a: U32, b: U32, +g: U32,
+  book: Array<S.Head>, bm: U32, defs: Array<S.Def>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, open: Bool
+) -> Sought:
+  (same, x) = r
+  Sought{S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}, Same.hit(x, g, a, b)}
+
+def Same.world(w: S.World, +a: U32, +b: U32, g: U32) -> Sought:
   match w:
     case S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
-      Same.got(
-        Array.get(S.Same, same, Same.slot(a, b)), a, b, book, bm, defs, seen, log, logged, turn, mark, open,
-        rows, heads, mask, weak, n, g, new, left)
+      Same.got(Array.get(S.Same, same, Same.slot(a, b)), a, b, g, book, bm, defs, seen, log, logged, turn, mark, open)
+
+def Same.sought(o: Sought, rows: Array<S.Row>, left: U32, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32) -> Known:
+  Sought{w, k} = o
+  Known{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, k}
 
 def Same.get(s: S.St, a: U32, b: U32) -> Known:
   match s:
-    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
-      Same.world(w, a, b, rows, heads, mask, weak, n, g, new, left)
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, +g, new, w}}:
+      Same.sought(Same.world(w, a, b, g), rows, left, heads, mask, weak, n, g, new)
 
 # Questions
 # ---------
