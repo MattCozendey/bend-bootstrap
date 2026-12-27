@@ -1,4 +1,6 @@
 import Base
+import ./ones_known.bend as Ok
+import ../ones.bend as On
 import ../../../Shared/shared.bend as Sd
 import ../../../solver_contract/spec.bend as Contract
 import ../../../Book/impl.bend as Bk
@@ -177,7 +179,7 @@ def fair_of(+i: D.Instance, +q: D.Question, +t: V.Tried, +eg: {V.Tried.world(t) 
       +hk = held_in(q, i, ks, js, ea, hq)
       %eu : Go.Le(U32.to_nat(_), n)
       units_few(Wo.Price(ks, open, t), n, Fa.fair(book, open, t, eg, world_ok(i, t, St.tried_of(i, t, tt)), ks, js, hk, hc),
-        some_def(ks, book, js, V.Tried.parts(t), ep, hk, names_in(q, i, ks, ea, Bo.question_known(q, i, Sp.Names.marked(i), ks, {==}, ea))))
+        some_def(ks, book, js, V.Tried.parts(t), Ok.known_parts(ks, V.Tried.parts(t), V.Tried.ones(t), ep), hk, names_in(q, i, ks, ea, Bo.question_known(q, i, Sp.Names.marked(i), ks, {==}, ea))))
 
 def fair(+i: D.Instance, +q: D.Question, +t: V.Tried, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t), -more: List<&2, V.Tried>, -k: Name(), +units: U32, p: Cy.Priced<V.Question.ask(q, Sp.Names.marked(i)), t, i, more, k, units>) -> Fair(i, q, units):
   match p:
@@ -229,10 +231,10 @@ def own_low(t: V.Tried, +ks: Names(), +open: Names()) -> Go.Le(Wo.Price(ks, open
     case V.Tried{_, +x, +ps, +os, _, +rs, _}:
       Fa.least_low(rs, 0n, ks, V.Names.part(ks, x), open, Wo.Own(x, ps, os, ks))
 
-def blank_none(-A: Type, -x: Sh.Shelf, -ps: List<&2, V.Part>, -fs: List<&2, V.Failed>, -ks: Names(), -open: Names(), b: Wa.Blank<x, ps, fs, ks, open>, h: Wa.Known<x, ps, fs, ks, open>) -> A:
+def blank_none(-A: Type, -x: Sh.Shelf, -ps: List<&2, V.Part>, -os: Nm.Trie<On.One>, -fs: List<&2, V.Failed>, -ks: Names(), -open: Names(), b: Wa.Blank<x, ps, os, fs, ks, open>, h: Wa.Known<x, ps, os, fs, ks, open>) -> A:
   match b h:
     case Wa.Blank{e, _, _} Wa.Known.all{h}:
-      K.ft(A, Equal.trans(Bool, True{}, V.Parts.all(ks, ps), False{}, Equal.sym(Bool, V.Parts.all(ks, ps), True{}, h), e))
+      K.ft(A, Equal.trans(Bool, True{}, V.Known.all(ks, ps, os), False{}, Equal.sym(Bool, V.Known.all(ks, ps, os), True{}, h), e))
     case Wa.Blank{_, e, _} Wa.Known.clear{h}:
       K.ft(A, Equal.trans(Bool, True{}, V.Fails.clear(fs, ks, V.Names.part(ks, x)), False{}, Equal.sym(Bool, V.Fails.clear(fs, ks, V.Names.part(ks, x)), True{}, h), e))
     case Wa.Blank{_, _, e} Wa.Known.told{h}:
@@ -240,8 +242,8 @@ def blank_none(-A: Type, -x: Sh.Shelf, -ps: List<&2, V.Part>, -fs: List<&2, V.Fa
 
 def of_none(-A: Type, t: V.Tried, -ks: Names(), -open: Names(), b: Wo.Blank(ks, open, t), h: Wa.Of(ks, open, t)) -> A:
   match t:
-    case V.Tried{_, x, ps, _, fs, _, _}:
-      blank_none(A, x, ps, fs, ks, open, b, h)
+    case V.Tried{_, x, ps, os, fs, _, _}:
+      blank_none(A, x, ps, os, fs, ks, open, b, h)
 
 # after the price is paid no price is said
 def priced_none(-A: Type, -a: V.Ask, +t: V.Tried, -i: D.Instance, -more: List<&2, V.Tried>, -j: Name(), -m: U32, +ks: Names(), +ea: {a == V.Ask.goals{ks} : V.Ask}, h: Wa.Of(ks, Sl.Instance.open(i), t), p: Cy.Priced<a, t, i, more, j, m>) -> A:
@@ -471,7 +473,7 @@ def Whole.K(+i: D.Instance, +q: D.Question, -G: V.Worked & V.Stay -> Type) -> Ty
 def none_by(y: V.Worked & V.Stay, +i: D.Instance, +q: D.Question, +t: V.Tried, +ks: Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), +hm: Wo.Marked(ks, Sl.Instance.open(i), Over(i, t), t),
   +ok: W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, y)), g: G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, y))>, f: Go.After<ks, Sl.Instance.open(i), Over(i, t), 0n, Go.Worked.t(Pair.fst(V.Worked, V.Stay, y))>, -G: V.Worked & V.Stay -> Type, k: Whole.K(i, q, G)) -> G(y):
   match y g f:
-    case (V.Worked{+n, +u}, st) G.Grows{_, +ex, _, _, _} f:
+    case (V.Worked{+n, +u}, st) G.Grows{_, +ex, _, _, _, _} f:
       +open = Sl.Instance.open(i)
       +over = Over(i, t)
       k((V.Worked{n, u}, st), ok, A => more => j => m => p2 =>
