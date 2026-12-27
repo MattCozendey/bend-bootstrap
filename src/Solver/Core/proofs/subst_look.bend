@@ -14,16 +14,17 @@ import ./store.bend as Sl
 import ./subst_terms.bend as Tm
 import ./subst_parts.bend as Pa
 import ./subst_bits.bend as Bi
+import ./kind_way.bend as KW
 
 # What a term is, by its kind
 # ===========================
 
 # the parts of a row of the kind k, by the shape of the kind (E.Shape.of)
 type Node<-c: St.Ctx, -w: Mg.Rows, -k: Nat, -mm: U32, -a: U32, -b: U32, -cc: U32, -X: Bk.Term> is Data:
-  Node.two{A: Bk.Term, B: Bk.Term, f: {E.Shape.of(k) == 2n : Nat}, px: St.Is(c, w, a, A), py: St.Is(c, w, b, B), eX: {X == Mg.Made2(St.Ctx.N(c), k, mm, a, A, B) : Bk.Term}}
-  Node.bind{A: Bk.Term, B: Bk.Term, f: {E.Shape.of(k) == 3n : Nat}, px: St.Is(c, w, a, A), py: St.Is(c, w, b, B), ok: {Mg.Row.ab.ok(k, mm, a, B) == True{} : Bool}, eX: {X == Mg.Made2(St.Ctx.N(c), k, mm, a, A, B) : Bk.Term}}
+  Node.two{A: Bk.Term, B: Bk.Term, f: {KW.Shape.old(k) == 2n : Nat}, px: St.Is(c, w, a, A), py: St.Is(c, w, b, B), eX: {X == Mg.Made2(St.Ctx.N(c), k, mm, a, A, B) : Bk.Term}}
+  Node.bind{A: Bk.Term, B: Bk.Term, f: {KW.Shape.old(k) == 3n : Nat}, px: St.Is(c, w, a, A), py: St.Is(c, w, b, B), ok: {Mg.Row.ab.ok(k, mm, a, B) == True{} : Bool}, eX: {X == Mg.Made2(St.Ctx.N(c), k, mm, a, A, B) : Bk.Term}}
   Node.lam{A: Bk.Term, f: {k == 9n : Nat}, px: St.Is(c, w, a, A), eX: {X == Mg.Made1(St.Ctx.N(c), 9n, mm, a, A) : Bk.Term}}
-  Node.one{A: Bk.Term, f: {E.Shape.of(k) == 5n : Nat}, px: St.Is(c, w, a, A), eX: {X == Mg.Made1(St.Ctx.N(c), k, mm, a, A) : Bk.Term}}
+  Node.one{A: Bk.Term, f: {KW.Shape.old(k) == 5n : Nat}, px: St.Is(c, w, a, A), eX: {X == Mg.Made1(St.Ctx.N(c), k, mm, a, A) : Bk.Term}}
   Node.suc{A: Bk.Term, f: {k == 14n : Nat}, px: St.Is(c, w, b, A), ok: {Mg.Row.b.ok(14n, a, A) == True{} : Bool}, eX: {X == Mg.Made1(St.Ctx.N(c), 14n, mm, a, A) : Bk.Term}}
   Node.mat{A: Bk.Term, B: Bk.Term, f: {k == 11n : Nat}, px: St.Is(c, w, b, A), py: St.Is(c, w, cc, B), ok: {Mg.Names.has(St.Ctx.N(c), a) == True{} : Bool}, eX: {X == Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B) : Bk.Term}}
   Node.eql{A: Bk.Term, B: Bk.Term, C: Bk.Term, f: {k == 21n : Nat}, px: St.Is(c, w, a, A), py: St.Is(c, w, b, B), pz: St.Is(c, w, cc, C), eX: {X == Mg.Made3(21n, A, B, C) : Bk.Term}}
@@ -31,7 +32,7 @@ type Node<-c: St.Ctx, -w: Mg.Rows, -k: Nat, -mm: U32, -a: U32, -b: U32, -cc: U32
 
 # a kind whose row has parts
 def Rowy(k: Nat) -> Bool:
-  Bool.not(Nat.is_eq(E.Shape.of(k), 0n))
+  Bool.not(Nat.is_eq(KW.Shape.old(k), 0n))
 
 type Look<-c: St.Ctx, -w: Mg.Rows, -t: U32, -X: Bk.Term> is Data:
   # a def, a label, <> or {==}

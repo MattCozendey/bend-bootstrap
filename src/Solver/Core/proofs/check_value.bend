@@ -78,7 +78,7 @@ def is_nil(+x: U32, h: {U32.is_zero(x) == True{} : Bool}) -> {x == 0 : U32}:
 def flt_dead(+m: St.M, +l: U32, +a: U32, e: {U32.is_zero(St.M.left(m)) == True{} : Bool}) -> {S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0) == (St.st(m), S.RFL()) : S.St & U32}:
   match m:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +v}:
-      %Equal.sym(U32, left, 0, is_nil(left, e)) : {S.Mk(S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, _, St.wo(v)}, S.K.FLT(), 0, l, a, 0, 0) == (S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, _, St.wo(v)}, S.RFL()) : S.St & U32}
+      %Equal.sym(U32, left, 0, is_nil(left, e)) : {S.Mk(S.St{Ar.arr(S.Row, rows), _, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, St.wo(v)}}, S.K.FLT(), 0, l, a, 0, 0) == (S.St{Ar.arr(S.Row, rows), _, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, St.wo(v)}}, S.RFL()) : S.St & U32}
       {==}
 
 def flt(

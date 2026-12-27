@@ -14,7 +14,7 @@ import ./search_kit.bend as K
 #   5 e, 6 the type of the sides of e, 7 1 when e says that this term is the other one, 0 the other way round
 #   8 how many nodes the class has, 9 4 times the kind and the quantity, 0 when it has no parts, 10 11 the nodes
 #   of its parts (of a successor: how many, and the node), 12 a constructor of the class, or 0
-#   13 the name of the def that it is a call of, or 0, 14 the mark of a path
+#   13 the name of the def that it is a call of, or 0, 14 the mark of a path, 15 the parts of its last sweep
 # 1, 8 and 12 hold for the node that stands for a class.
 
 # a link of a path: the nodes, and why (4 to 7)
@@ -93,7 +93,7 @@ def Node.new(q: K.Q, +t: U32, +key: U32, +a: U32, +b: U32, +head: U32) -> K.Q & 
     +con = Bool.pick(U32, K.is_con(t), x, 0)
     q = Node.set(Node.set(Node.set(Node.set(q, x, 0, t), x, 1, x), x, 2, x), x, 3, 0)
     q = Node.set(Node.set(Node.set(Node.set(q, x, 8, 1), x, 9, key), x, 10, a), x, 11, b)
-    q = Node.set(Node.set(Node.set(q, x, 12, con), x, 13, head), x, 14, 0)
+    q = Node.set(Node.set(Node.set(Node.set(q, x, 12, con), x, 13, head), x, 14, 0), x, 15, 0)
     (K.Q.set(K.Q.set(Keep.go(4096n, q, t, Slot.of(t), stamp, x), K.Reg.nodes(), x), K.Reg.dirty(), 1), x)))))
 
 # the node of t, which is a new one when there is none. 0: there is no room
@@ -202,6 +202,20 @@ def Put(q: K.Q, +t: U32) -> K.Q & U32:
   K.On(K.Q & U32, Join(q, x, y, 0, 0, 0), q => _ =>
   (q, x)))))
 
+# the node of t, with the normal form of t and of each call in it, down to n levels, in their classes: a law whose side
+# is the body of a call that t has then matches t
+def Put.deep(n: Nat, q: K.Q, +t: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      Put(q, t)
+    case 1n++p:
+      K.If(K.Q & U32, Bool.not(Bool.or(K.is_call(t), S.Ref.is(t, S.K.TUP()))), q,
+        q => Put(q, t),
+        q => K.Row(K.Q & U32, q, t, q => _ => +a => +b => _ =>
+        K.On(K.Q & U32, Put.deep(p, q, b), q => _ =>
+        K.On(K.Q & U32, K.If(K.Q & U32, K.is_call(t), q, q => (q, 0), q => Put.deep(p, q, a)), q => _ =>
+        Put(q, t)))))
+
 # Closure
 # -------
 
@@ -230,16 +244,20 @@ def Sweep(n: Nat, q: K.Q, +x: U32, +most: U32, +stamp: U32) -> K.Q:
         q => K.On(K.Q, Node.get(q, x, 9), q => +key =>
         K.If(K.Q, K.is_none(key), q,
           q => Sweep(p, q, U32.inc(x), most, stamp),
-          q => K.On(K.Q, Node.get(K.Q.tick(q), x, 10), q => +a =>
+          q => K.On(K.Q, Node.get(q, x, 10), q => +a =>
           K.On(K.Q, Node.get(q, x, 11), q => +b =>
           K.On(K.Q, Node.root(q, b), q => +rb =>
           K.On(K.Q, Node.root(q, Bool.pick(U32, U32.is_eq(key, 56), 0, a)), q => +ra =>
           K.If(K.Q, Bool.and(U32.is_eq(key, 56), U32.is_lt(511, a)), q,
             q => Sweep(p, q, U32.inc(x), most, stamp),
             q => +parts = U32.or(U32.shln(key, 18n), U32.or(U32.shln(Bool.pick(U32, U32.is_eq(key, 56), a, ra), 9n), rb))
-            K.On(K.Q, Call.go(4096n, q, parts, Slot.of(parts), stamp, x), q => +y =>
-            K.On(K.Q, Join(q, x, y, 1, 0, 0), q => _ =>
-            Sweep(p, q, U32.inc(x), most, stamp)))))))))))
+            # a node whose parts are of the classes of its last sweep is in the finder of calls already
+            K.On(K.Q, Node.get(q, x, 15), q => +had =>
+            K.If(K.Q, U32.is_eq(had, parts), q,
+              q => Sweep(p, q, U32.inc(x), most, stamp),
+              q => K.On(K.Q, Call.go(4096n, K.Q.tick(Node.set(q, x, 15, parts)), parts, Slot.of(parts), stamp, x), q => +y =>
+              K.On(K.Q, Join(q, x, y, 1, 0, 0), q => _ =>
+              Sweep(p, q, U32.inc(x), most, stamp)))))))))))))
 
 # calls whose parts are equal are equal
 def Close.go(n: Nat, q: K.Q) -> K.Q:
@@ -252,7 +270,7 @@ def Close.go(n: Nat, q: K.Q) -> K.Q:
         q => q,
         q => K.On(K.Q, K.Q.get(q, K.Reg.calls()), q => +calls =>
         K.On(K.Q, K.Q.get(q, K.Reg.nodes()), q => +most =>
-        Close.go(p, Sweep(1024n, K.Q.set(K.Q.set(q, K.Reg.dirty(), 0), K.Reg.calls(), U32.inc(calls)), 1, most, U32.inc(calls)))))))
+        Close.go(p, Sweep(1024n, K.Q.set(q, K.Reg.dirty(), 0), 1, most, calls))))))
 
 def Close(q: K.Q) -> K.Q:
   Close.go(64n, q)
@@ -260,7 +278,8 @@ def Close(q: K.Q) -> K.Q:
 # no nodes
 def Clear(q: K.Q) -> K.Q:
   K.On(K.Q, K.Q.get(q, K.Reg.stamp()), q => +stamp =>
-  Node.set(Node.set(K.Q.set(K.Q.set(K.Q.set(q, K.Reg.stamp(), U32.inc(stamp)), K.Reg.nodes(), 0), K.Reg.dirty(), 0), 0, 13, 0), 0, 1, 0))
+  K.On(K.Q, K.Q.get(q, K.Reg.calls()), q => +calls =>
+  Node.set(Node.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(q, K.Reg.calls(), U32.inc(calls)), K.Reg.stamp(), U32.inc(stamp)), K.Reg.nodes(), 0), K.Reg.dirty(), 0), 0, 13, 0), 0, 1, 0)))
 
 # Paths
 # -----
@@ -328,9 +347,9 @@ def Back(ls: List<&2, Link>, ys: List<&2, Link>) -> List<&2, Link>:
 
 # the links from x to y, which are of one class
 def Path(q: K.Q, +x: U32, +y: U32) -> Links:
-  K.On(Links, K.Q.get(q, K.Reg.calls()), q => +c =>
+  K.On(Links, K.Q.get(q, K.Reg.marks()), q => +c =>
   +mark = U32.inc(c)
-  q = Up(1024n, K.Q.set(q, K.Reg.calls(), mark), x, mark)
+  q = Up(1024n, K.Q.set(q, K.Reg.marks(), mark), x, mark)
   Links.on(Links, Down(1024n, Links{q, Nil{}}, y, mark), q => +down =>
   Links.on(Links, Rise(1024n, Links{q, Nil{}}, x, Links.start(down, y)), q => +up =>
   Links{q, Back(up, down)})))

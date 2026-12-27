@@ -53,6 +53,26 @@ export const getDefs = (book: Uint8Array): readonly Def[] => {
   return defs.reverse();
 };
 
+// the tokens of each def alone, in the order of the book: what comes after the defs before it, up to the token that adds it
+export const getDefTokens = (book: Uint8Array): readonly Uint8Array[] => {
+  const stack: number[] = [];
+  const spans: Uint8Array[] = [];
+  for (let i = 0; i < book.length; i += 2) {
+    const tag = book[i] ?? 0;
+    const size = stack.length - (POPS[tag] ?? 0);
+    // the token after it puts it into the list of the defs before it
+    if (tag === DEF) spans.push(book.subarray(stack[size] ?? 0, i + 4));
+    if (tag !== NIL) {
+      stack.length = size;
+      stack.push(i + 2);
+      continue;
+    }
+    while (book[i + 2] === BYTE) i += 2;
+    stack.push(i + 2);
+  }
+  return spans.reverse();
+};
+
 // the letter with which the core refuses the def itself, when it is not found (Core/impl.bend)
 export const getLetter = <D>(row: Row<D> | undefined, name: Name): string => {
   if (row?.verdict === "found") return ACCEPTED;

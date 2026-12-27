@@ -54,6 +54,10 @@ type Nats<-c: St.Ctx> is Data:
     hf: Nu.Has<St.Ctx.ds(c), Cn.Fn(), K.Kt.nat()>, h1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Cn.In(), K.Kt.inc()>,
     h2: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Cn.Wn(), K.Kt.step()>, h3: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Cn.Ln(), K.Kt.u32(0n)>}
 
+# the bodies that the rule of Word.from_nat of Shared rests on
+type WNats<-c: St.Ctx> is Data:
+  WNats{hf: Nu.Has<St.Ctx.ds(c), Cn.Wf(), K.Kt.wnat()>, h1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Cn.Wn(), K.Kt.step()>, h2: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Cn.Zn(), K.Kt.wzero()>}
+
 # the head H is a def with the body V, which has the fast rule f
 type Fast<-c: St.Ctx, -w: Mg.Rows, -h: U32, -f: Nat, -body: U32, -H: Bk.Term> is Data:
   Fast{
@@ -108,6 +112,12 @@ type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
     e: {j == E.Job.count{St.st(m), t0, h, E.Args.arg{q, z, ys}, body, k, r} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, ys}, H, Con1(q, Z, YS)>,
     fa: Fast<c, w, h, 6n, body, H>, eH: {H == Bk.Term.Ref{Cn.Fn()} : Bk.Term}, bs: Nats<c>, ps: Sp.Args.Is(c, w, ys, YS),
     pr: St.Is(c, w, r, X), tr: Sl.Tight(X), rz: St.May<m, Runs(c, Z, Sl.Suced(c, k, X))>}
+  # the width of Word.from_nat is wd, below 2^10 + 1, and its number k successors of r
+  Jobs.wcount{
+    t0: U32, h: U32, body: U32, wd: U32, k: U32, r: U32, H: Bk.Term, q: U32, z: U32, q2: U32, y: U32, ys: E.Args, Z: Bk.Term, Y: Bk.Term, X: Bk.Term, YS: List<&2, Sp.Call>,
+    e: {j == E.Job.wcount{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, body, wd, k, r} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, H, Con1(q, Z, Con1(q2, Y, YS))>,
+    fa: Fast<c, w, h, 7n, body, H>, eH: {H == Bk.Term.Ref{Cn.Wf()} : Bk.Term}, bs: WNats<c>, ps: Sp.Args.Is(c, w, ys, YS),
+    pr: St.Is(c, w, r, X), tr: Sl.Tight(X), rz: St.May<m, Runs(c, Z, Nu.Sucs(U32.to_nat(wd), Nu.Zero()))>, ry: St.May<m, Runs(c, Y, Sl.Suced(c, k, X))>}
 
 # what a step of the machine gives
 type Stepped<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:

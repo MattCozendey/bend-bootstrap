@@ -29,9 +29,11 @@ import ./search_way.bend as Wy
 type Frame is Data:
   Frame.lam{v: G.V}
   Frame.split{x: G.V, ds: List<&2, G.V>, arm: G.Arm, left: List<&2, G.Arm>, made: List<&2, G.Made>, g: G.Goal, d: U32, others: List<&2, G.V>}
-  Frame.call{f: U32, es: List<&2, U32>, b: U32, ts: List<&2, U32>, down: U32, i: U32, u: U32, g: G.Goal, d: U32, ws: List<&2, Wy.Way>}
+  Frame.call{f: U32, es: List<&2, U32>, later: List<&2, U32>, b: U32, ts: List<&2, U32>, down: U32, i: U32, u: U32, g: G.Goal, d: U32, ws: List<&2, Wy.Way>}
   Frame.first{u: U32, b: U32, g: G.Goal, d: U32, ws: List<&2, Wy.Way>}
   Frame.second{u: U32, a: U32, g: G.Goal, d: U32, ws: List<&2, Wy.Way>}
+  # a premise that was put off is in work: its proof takes the place of the meta variable m in f and es
+  Frame.later{f: U32, es: List<&2, U32>, m: U32, later: List<&2, U32>, g: G.Goal, d: U32, ws: List<&2, Wy.Way>}
 
 type Go is Data:
   Go.enter{g: G.Goal, d: U32}
@@ -344,6 +346,46 @@ def Tick.waits(q: K.Q, +g: G.Goal, +d: U32, +fs: List<&2, Frame>, +max: U32, +t:
     K.On(Told, K.Q.get(q, K.Reg.wide()), q => +wide =>
     Search.at(q, Go.split{g, d, Bool.pick(List<&2, G.V>, U32.is_eq(first, 1), List.take(&2, G.V, zs, U32.to_nat(wide)), zs)}, fs, max, t))))))))
 
+# a hash of two numbers
+def Mix(+h: U32, +x: U32) -> U32:
+  +y = U32.mul(U32.xor(h, x), 2654435761)
+  U32.xor(y, U32.shrn(y, 15n))
+
+# The table of goals of one question. A goal is its type, the variables around it and the pass; it keeps a
+# proof, or the most rounds that gave none. It holds while the ask stays: the terms of a store are kept until then
+def Memo.sig(vs: List<&2, G.V>, +h: U32) -> U32:
+  match vs:
+    case Nil{}:
+      h
+    case Con{G.V{+v, +t, +u, _, _}, rest}:
+      Memo.sig(rest, Mix(Mix(Mix(h, v), t), u))
+
+def FAILED() -> U32:
+  4294967040
+
+def Memo.keep(r: K.Q & U32, +slot: U32, +a: U32, +b: U32, +ask: U32, +n: U32) -> K.Q & U32:
+  K.On(K.Q & U32, r, q => +pf =>
+  +v = Bool.pick(U32, K.is_some(pf), pf, U32.add(FAILED(), n))
+  (K.Q.set(K.Q.set(K.Q.set(K.Q.set(q, slot, a), U32.inc(slot), b), U32.add(slot, 2), ask), U32.add(slot, 3), v), pf))
+
+def Memo.close(q: K.Q, +g: G.Goal, +w: U32, +n: Nat) -> K.Q & U32:
+  +vs = Cs.Goal.vars(g)
+  +a = Goal.type(g)
+  K.On(K.Q & U32, K.Q.get(q, K.Reg.ask()), q => +ask =>
+  K.On(K.Q & U32, K.Q.get(q, K.Reg.first()), q => +first =>
+  +b = U32.or(Memo.sig(vs, Mix(Goal.level(g), first)), 1)
+  +slot = U32.add(400000, U32.shln(U32.and(Mix(a, b), 4095), 2n))
+  +k = U32.from_nat(n)
+  K.On(K.Q & U32, K.Q.get(q, slot), q => +a2 =>
+  K.On(K.Q & U32, K.Q.get(q, U32.inc(slot)), q => +b2 =>
+  K.On(K.Q & U32, K.Q.get(q, U32.add(slot, 2)), q => +ask2 =>
+  K.On(K.Q & U32, K.Q.get(q, U32.add(slot, 3)), q => +v =>
+  +hit = Bool.and(Bool.and(U32.is_eq(a, a2), U32.is_eq(b, b2)), U32.is_eq(ask, ask2))
+  +known = Bool.and(hit, Bool.or(U32.is_lt(v, FAILED()), U32.is_le(k, U32.sub(v, FAILED()))))
+  K.If(K.Q & U32, known, q,
+    q => (q, Bool.pick(U32, U32.is_lt(v, FAILED()), v, 0)),
+    q => Memo.keep(Cs.Goal.close(q, g, w, n), slot, a, b, ask, k))))))))
+
 # a proof of the goal g by what is in reach, or else the ways to build it
 def Tick.enter(q: K.Q, +g: G.Goal, +d: U32, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
   K.On(Told, K.Q.weak(q, Goal.type(g)), q => +w =>
@@ -355,7 +397,9 @@ def Tick.enter(q: K.Q, +g: G.Goal, +d: U32, +fs: List<&2, Frame>, +max: U32, +t:
       q => K.On(Told, K.Q.get(q, K.Reg.first()), q => +first =>
       K.On(Told, K.Q.get(q, K.Reg.rounds()), q => +most =>
       +rounds = Bool.pick(U32, U32.is_eq(first, 1), 1, most)
-      K.On(Told, Cs.Goal.close(q, g, w, U32.to_nat(U32.min(d, rounds))), q => +pf =>
+      # the rounds of laws grow with the depth that is left, one more than it: a shallow goal stays cheap, and the table
+      # keeps the most rounds that gave no proof
+      K.On(Told, Memo.close(q, g, w, U32.to_nat(U32.min(U32.inc(d), rounds))), q => +pf =>
       K.If(Told, K.is_some(pf), q,
         q => Search.at(q, Go.give{pf}, fs, max, t),
         q => K.On(Told, G.Is.unit(q, w), q => +unit =>
@@ -382,13 +426,166 @@ def Tick.split(q: K.Q, +g: G.Goal, +d: U32, +x: G.V, +rest: List<&2, G.V>, +fs: 
     q => Search.at(q, Go.split{g, d, rest}, fs, max, t),
     q => Tick.arms(q, arms, g, d, x, ds, rest, fs, max, t))))
 
+# the numbers of the arguments of a rule start here when its arguments get no meta variables: they count only for a
+# call of the hole itself, which never gets them
+def NOMV() -> U32:
+  1048576
+
+# Meta variables for the arguments that only later premises say, as in L(f(x), x, {==}) or L(x, y, h): an
+# equation of a premise with a meta variable as a side gives its value, and a premise that a hypothesis matches gives
+# the values of the meta variables in it
+def MV.base() -> U32:
+  16000001
+
+def MV.at(+k: U32) -> U32:
+  S.Ref.free(U32.add(MV.base(), k))
+
+def Is.mv(+t: U32) -> Bool:
+  Bool.and(S.Ref.is(t, S.K.FVR()), Bool.and(U32.is_le(MV.base(), S.Ref.at(t)), U32.is_lt(S.Ref.at(t), U32.add(MV.base(), 64))))
+
+def Mv.count(es: List<&2, U32>) -> U32:
+  match es:
+    case Nil{}:
+      0
+    case Con{+e, rest}:
+      U32.add(Bool.pick(U32, Is.mv(e), 1, 0), Mv.count(rest))
+
+def Has.mv(es: List<&2, U32>) -> Bool:
+  match es:
+    case Nil{}:
+      False{}
+    case Con{+e, rest}:
+      Bool.or(Is.mv(e), Has.mv(rest))
+
+def Mv.swap(es: List<&2, U32>, +m: U32, +e: U32) -> List<&2, U32>:
+  match es:
+    case Nil{}:
+      Nil{}
+    case Con{+x, rest}:
+      Con{Bool.pick(U32, U32.is_eq(x, m), e, x), Mv.swap(rest, m, e)}
+
+# the value of the meta variable m in the pairs bs, or 0
+def Mv.get(bs: List<&2, U32>, +m: U32) -> U32:
+  match bs:
+    case Con{+k, Con{+v, rest}}:
+      Bool.pick(U32, U32.is_eq(k, m), v, Mv.get(rest, m))
+    case _:
+      0
+
+# a first-order match of the pattern p, whose meta variables are free, with the term t. bs: pairs of a meta
+# variable and its value
+type Uni is Type:
+  Uni{q: K.Q, ok: Bool, bs: List<&2, U32>}
+
+def Uni.on(-R: Type, x: Uni, k: K.Q -> Bool -> List<&2, U32> -> R) -> R:
+  match x:
+    case Uni{q, ok, bs}:
+      k(q, ok, bs)
+
+def Unify(n: Nat, q: K.Q, +p: U32, +t: U32, +bs: List<&2, U32>) -> Uni:
+  match n:
+    case 0n:
+      Uni{q, False{}, bs}
+    case 1n++n:
+      K.If(Uni, U32.is_eq(p, t), q,
+        q => Uni{q, True{}, bs},
+        q => K.If(Uni, Is.mv(p), q,
+          q => +had = Mv.get(bs, p)
+          Uni{q, Bool.or(U32.is_zero(had), U32.is_eq(had, t)), Bool.pick(List<&2, U32>, U32.is_zero(had), Con{p, Con{t, bs}}, bs)},
+          q => K.If(Uni, Bool.or(U32.is_lt(p, 2147483648), Bool.not(U32.is_eq(S.Ref.kind(p), S.Ref.kind(t)))), q,
+            q => Uni{q, False{}, bs},
+            q => K.If(Uni, Bool.or(K.is_call(p), S.Ref.is(p, S.K.TUP())), q,
+              q => K.Row(Uni, q, p, q => _ => +a => +b => _ =>
+              K.Row(Uni, q, t, q => _ => +x => +y => _ =>
+              Uni.on(Uni, Unify(n, q, a, x, bs), q => +ok => +bs =>
+              K.If(Uni, ok, q, q => Unify(n, q, b, y, bs), q => Uni{q, False{}, bs})))),
+              q => K.If(Uni, S.Ref.is(p, S.K.EQL()), q,
+                q => K.Row(Uni, q, p, q => _ => +a => +b => _ =>
+                K.Row(Uni, q, t, q => _ => +x => +y => _ =>
+                Uni.on(Uni, Unify(n, q, a, x, bs), q => +ok => +bs =>
+              K.If(Uni, ok, q, q => Unify(n, q, b, y, bs), q => Uni{q, False{}, bs})))),
+                q => K.If(Uni, S.Ref.is(p, S.K.SUC()), q,
+                  q => K.Row(Uni, q, p, q => _ => +a => +b => _ =>
+                  K.Row(Uni, q, t, q => _ => +x => +y => _ =>
+                  K.If(Uni, U32.is_eq(a, x), q, q => Unify(n, q, b, y, bs), q => Uni{q, False{}, bs}))),
+                  q => Uni{q, False{}, bs}))))))
+
+# a hypothesis whose type the premise ty matches, and the values of the meta variables
+type Hyp is Type:
+  Hyp{q: K.Q, v: U32, bs: List<&2, U32>}
+
+def Hyp.of(vs: List<&2, G.V>, q: K.Q, +ty: U32) -> Hyp:
+  match vs:
+    case Nil{}:
+      Hyp{q, 0, Nil{}}
+    case Con{G.V{+v, +t, +u, _, _}, +rest}:
+      K.If(Hyp, U32.is_zero(u), q,
+        q => Hyp.of(rest, q, ty),
+        q => Uni.on(Hyp, Unify(64n, q, ty, t, Nil{}), q => +ok => +bs =>
+        K.If(Hyp, ok, q, q => Hyp{q, v, bs}, q => Hyp.of(rest, q, ty))))
+
+def Hyp.on(-R: Type, x: Hyp, k: K.Q -> U32 -> List<&2, U32> -> R) -> R:
+  match x:
+    case Hyp{q, v, bs}:
+      k(q, v, bs)
+
+# f and es with the values bs of their meta variables
+type Bound is Type:
+  Bound{q: K.Q, f: U32, es: List<&2, U32>}
+
+def Bound.on(-R: Type, x: Bound, k: K.Q -> U32 -> List<&2, U32> -> R) -> R:
+  match x:
+    case Bound{q, f, es}:
+      k(q, f, es)
+
+def Mv.apply(bs: List<&2, U32>, q: K.Q, +f: U32, +es: List<&2, U32>) -> Bound:
+  match bs:
+    case Con{+m, Con{+e, rest}}:
+      K.On(Bound, K.Q.swap(q, f, m, e), q => +f2 =>
+      Mv.apply(rest, q, f2, Mv.swap(es, m, e)))
+    case _:
+      Bound{q, f, es}
+
+# the side of the equation ty that is not a meta variable, when the other one is one, as a binding
+def Mv.of(q: K.Q, has: Bool, +ty: U32) -> Uni:
+  K.If(Uni, Bool.not(has), q,
+    q => Uni{q, False{}, Nil{}},
+    q => K.On(Uni, K.Q.weak(q, ty), q => +w =>
+    K.If(Uni, Bool.not(S.Ref.is(w, S.K.EQL())), q,
+      q => Uni{q, False{}, Nil{}},
+      q => K.Row(Uni, q, w, q => _ => +a => +b => _ =>
+      K.If(Uni, Bool.and(Is.mv(b), Bool.not(Is.mv(a))), q,
+        q => Uni{q, True{}, [b, a]},
+        q => K.If(Uni, Bool.and(Is.mv(a), Bool.not(Is.mv(b))), q,
+          q => Uni{q, True{}, [a, b]},
+          q => Uni{q, False{}, Nil{}}))))))
+
 # the arguments ts of a rule. A premise that says something is a new goal; for any other one that is not known a variable
 # of the context has to do
-def Tick.call(ts: List<&2, U32>, q: K.Q, +f: U32, +es: List<&2, U32>, +b: U32, +down: U32, +i: U32, +g: G.Goal, +d: U32, +ws: List<&2, Wy.Way>, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
-  match ts g:
-    case Nil{} g:
-      Search.at(q, Bool.pick(Go, U32.is_eq(down, 1), Go.give{f}, Go.ways{g, d, ws}), fs, max, t)
-    case Con{+x, +rest} G.Goal{+vs, +gt, +args, +new}:
+# the premises that were put off: triples of a meta variable, the type of the premise under the binders of the
+# arguments before it, and how many these are
+def Later.count(ls: List<&2, U32>) -> U32:
+  match ls:
+    case Con{_, Con{_, Con{_, rest}}}:
+      U32.inc(Later.count(rest))
+    case _:
+      0
+
+def Tick.call(ts: List<&2, U32>, q: K.Q, +f: U32, +es: List<&2, U32>, +later: List<&2, U32>, +b: U32, +down: U32, +i: U32, +g: G.Goal, +d: U32, +ws: List<&2, Wy.Way>, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
+  match ts later g:
+    case Nil{} Nil{} g:
+      Search.at(q, Bool.pick(Go, Bool.and(U32.is_eq(down, 1), Bool.not(Has.mv(es))), Go.give{f}, Go.ways{g, d, ws}), fs, max, t)
+    case Nil{} Con{+pm, Con{+a, Con{+k, +more}}} G.Goal{+vs, +gt, +args, +new}:
+      # the premises that were put off, once each meta variable of data has its value. A premise is under the
+      # binders of the k arguments before it, which are the first ones of es from its end
+      K.If(Told, U32.is_eq(Mv.count(es), U32.inc(Later.count(more))), q,
+        q => K.On(Told, K.Q.inst(q, a, List.drop(&2, U32, es, Nat.sub(List.length(&2, U32, es), U32.to_nat(k)))), q => +ty =>
+        K.On(Told, K.Q.get(q, K.Reg.price()), q => +price =>
+        Search.at(q, Go.enter{G.Goal{vs, ty, args, new}, U32.sub(d, U32.min(d, price))}, Con{Frame.later{f, es, pm, more, G.Goal{vs, gt, args, new}, d, ws}, fs}, max, t))),
+        q => Search.at(q, Go.ways{G.Goal{vs, gt, args, new}, d, ws}, fs, max, t))
+    case Nil{} _ g:
+      Search.at(q, Go.ways{g, d, ws}, fs, max, t)
+    case Con{+x, +rest} later G.Goal{+vs, +gt, +args, +new}:
       K.Row(Told, q, b, q => +u => +a => +b2 => _ =>
       K.If(Told, Bool.not(S.Ref.is(b, S.K.ALL())), q,
         q => Search.at(q, Go.ways{G.Goal{vs, gt, args, new}, d, ws}, fs, max, t),
@@ -397,18 +594,41 @@ def Tick.call(ts: List<&2, U32>, q: K.Q, +f: U32, +es: List<&2, U32>, +b: U32, +
           K.If(Told, U32.is_eq(down2, 2), q,
             q => Search.at(q, Go.ways{G.Goal{vs, gt, args, new}, d, ws}, fs, max, t),
             q => K.On(Told, K.Q.app(q, u, f, x), q => +f2 =>
-            Tick.call(rest, q, f2, Con{x, es}, b2, down2, U32.inc(i), G.Goal{vs, gt, args, new}, d, ws, fs, max, t)))),
+            Tick.call(rest, q, f2, Con{x, es}, later, b2, down2, U32.inc(i), G.Goal{vs, gt, args, new}, d, ws, fs, max, t)))),
           q => K.On(Told, K.Q.inst(q, a, es), q => +ty =>
           K.On(Told, Wy.Is.claim(64n, q, ty, new), q => +claim =>
-          K.If(Told, U32.is_eq(claim, 1), q,
-            q => K.On(Told, K.Q.get(q, K.Reg.price()), q => +price =>
-            Search.at(q, Go.enter{G.Goal{vs, ty, args, new}, U32.sub(d, U32.min(d, price))}, Con{Frame.call{f, es, b2, rest, down, i, u, G.Goal{vs, gt, args, new}, d, ws}, fs}, max, t)),
-            q => K.On(Told, Lw.Fact(q, vs, new, ty), q => +y =>
+          K.On(Told, K.Q.weak(q, ty), q => +wt =>
+          # a value of data that the goal does not give is a meta variable, for the premises after it to say
+          K.If(Told, Bool.and(Bool.or(S.Ref.is(wt, S.K.SIG()), S.Ref.is(wt, S.K.ENU())), Bool.and(Bool.and(U32.is_eq(down, 1), U32.is_lt(i, NOMV())), U32.is_lt(Mv.count(es), 8))), q,
+            q => +mv = MV.at(Mv.count(es))
+            K.On(Told, K.Q.app(q, u, f, mv), q => +f2 =>
+            Tick.call(rest, q, f2, Con{mv, es}, later, b2, down, U32.inc(i), G.Goal{vs, gt, args, new}, d, ws, fs, max, t)),
+          q => K.If(Told, U32.is_eq(claim, 1), q,
+            q => +has = Has.mv(es)
+            Uni.on(Told, Mv.of(q, has, ty), q => +eq => +bs =>
+            K.If(Told, eq, q,
+              q => Bound.on(Told, Mv.apply(bs, q, f, es), q => +f1 => +es1 =>
+              K.On(Told, K.Q.app(q, u, f1, S.RFL()), q => +f2 =>
+              Tick.call(rest, q, f2, Con{S.RFL(), es1}, later, b2, down, U32.inc(i), G.Goal{vs, gt, args, new}, d, ws, fs, max, t))),
+              q => Hyp.on(Told, K.If(Hyp, has, q, q => Hyp.of(vs, q, ty), q => Hyp{q, 0, Nil{}}), q => +v => +hs =>
+              K.If(Told, K.is_some(v), q,
+                q => Bound.on(Told, Mv.apply(hs, q, f, es), q => +f1 => +es1 =>
+                K.On(Told, K.Q.app(q, u, f1, v), q => +f2 =>
+                Tick.call(rest, q, f2, Con{v, es1}, later, b2, down, U32.inc(i), G.Goal{vs, gt, args, new}, d, ws, fs, max, t))),
+                # a premise with a meta variable that no hypothesis gives is put off, for the premises after it to say it
+                q => K.If(Told, Bool.and(has, U32.is_lt(Mv.count(es), 8)), q,
+                  q => +pm = MV.at(Mv.count(es))
+                  K.On(Told, K.Q.app(q, u, f, pm), q => +f2 =>
+                  Tick.call(rest, q, f2, Con{pm, es}, Con{pm, Con{a, Con{U32.from_nat(List.length(&2, U32, es)), later}}}, b2, down, U32.inc(i), G.Goal{vs, gt, args, new}, d, ws, fs, max, t)),
+                  q => K.On(Told, K.Q.get(q, K.Reg.price()), q => +price =>
+                  Search.at(q, Go.enter{G.Goal{vs, ty, args, new}, U32.sub(d, U32.min(d, price))}, Con{Frame.call{f, es, later, b2, rest, down, i, u, G.Goal{vs, gt, args, new}, d, ws}, fs}, max, t))))))),
+            q => K.On(Told, Lw.Fact(q, vs, new, ty), q => +y0 =>
+            +y = Bool.pick(U32, Bool.and(U32.is_zero(y0), Bool.and(Bool.and(U32.is_eq(down, 1), U32.is_lt(i, NOMV())), U32.is_lt(Mv.count(es), 8))), MV.at(Mv.count(es)), y0)
             K.On(Told, Lw.Arg.down(q, vs, args, u, y, i, down), q => +down2 =>
             K.If(Told, Bool.or(U32.is_zero(y), U32.is_eq(down2, 2)), q,
               q => Search.at(q, Go.ways{G.Goal{vs, gt, args, new}, d, ws}, fs, max, t),
               q => K.On(Told, K.Q.app(q, u, f, y), q => +f2 =>
-              Tick.call(rest, q, f2, Con{y, es}, b2, down2, U32.inc(i), G.Goal{vs, gt, args, new}, d, ws, fs, max, t)))))))))))
+              Tick.call(rest, q, f2, Con{y, es}, later, b2, down2, U32.inc(i), G.Goal{vs, gt, args, new}, d, ws, fs, max, t)))))))))))))
 
 # the parts of the pair with the first part a, or with one that is still to find
 def Tick.make(q: K.Q, +lab: U32, +g: G.Goal, +d: U32, +ws: List<&2, Wy.Way>, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
@@ -443,7 +663,7 @@ def Tick(x: Search) -> Told:
     case Search{q, Go.ways{+g, +d, Nil{}}, +fs, +max, +t}:
       Tick.waits(q, g, d, fs, max, t)
     case Search{q, Go.ways{+g, +d, Con{Wy.Way.rule{+e, +b, +ts, +self}, +ws}}, +fs, +max, +t}:
-      Tick.call(ts, q, e, Nil{}, b, U32.sub(1, self), 1, g, d, ws, fs, max, t)
+      Tick.call(ts, q, e, Nil{}, Nil{}, b, U32.sub(1, U32.and(self, 1)), Bool.pick(U32, U32.is_lt(1, self), U32.inc(NOMV()), 1), g, d, ws, fs, max, t)
     case Search{q, Go.ways{+g, +d, Con{Wy.Way.make{+lab}, +ws}}, +fs, +max, +t}:
       Tick.make(q, lab, g, d, ws, fs, max, t)
     case Search{q, Go.split{+g, +d, Nil{}}, +fs, +max, +t}:
@@ -462,18 +682,23 @@ def Tick(x: Search) -> Told:
     case Search{q, Go.give{+b}, Con{Frame.split{+v, +ds, +arm, Con{+next, +left}, +made, +g, +d, +others}, +fs}, +max, +t}:
       K.On(Told, G.Arm.wrap(q, arm, b), q => +r =>
       Search.at(q, Go.enter{Arm.goal(next), U32.sub(d, 1)}, Con{Frame.split{v, ds, next, left, Con{G.Made{Arm.label(arm), r}, made}, g, d, others}, fs}, max, t))
-    case Search{q, Go.give{+a}, Con{Frame.call{+f, +es, +b, +ts, +down, +i, +u, +g, +d, +ws}, +fs}, +max, +t}:
+    case Search{q, Go.give{+a}, Con{Frame.call{+f, +es, +later, +b, +ts, +down, +i, +u, +g, +d, +ws}, +fs}, +max, +t}:
       K.On(Told, Lw.Arg.down(q, Cs.Goal.vars(g), Goal.args(g), u, a, i, down), q => +down2 =>
       K.If(Told, U32.is_eq(down2, 2), q,
         q => Search.at(q, Go.ways{g, d, ws}, fs, max, t),
         q => K.On(Told, K.Q.app(q, u, f, a), q => +f2 =>
-        Tick.call(ts, q, f2, Con{a, es}, b, down2, U32.inc(i), g, d, ws, fs, max, t))))
+        Tick.call(ts, q, f2, Con{a, es}, later, b, down2, U32.inc(i), g, d, ws, fs, max, t))))
     case Search{q, Go.give{+a}, Con{Frame.first{+u, +b, +g, +d, +ws}, +fs}, +max, +t}:
       Tick.second(q, u, a, b, g, d, ws, fs, max, t)
     case Search{q, Go.give{+b}, Con{Frame.second{+u, +a, _, _, _}, +fs}, +max, +t}:
       K.On(Told, K.Q.tup(q, u, a, b), q => +r =>
       Search.at(q, Go.give{r}, fs, max, t))
-    case Search{q, Go.fail{}, Con{Frame.call{_, _, _, _, _, _, _, +g, +d, +ws}, +fs}, +max, +t}:
+    case Search{q, Go.fail{}, Con{Frame.call{_, _, _, _, _, _, _, _, +g, +d, +ws}, +fs}, +max, +t}:
+      Search.at(q, Go.ways{g, d, ws}, fs, max, t)
+    case Search{q, Go.give{+a}, Con{Frame.later{+f, +es, +m, +later, +g, +d, +ws}, +fs}, +max, +t}:
+      K.On(Told, K.Q.swap(q, f, m, a), q => +f2 =>
+      Tick.call(Nil{}, q, f2, Mv.swap(es, m, a), later, 0, 1, 0, g, d, ws, fs, max, t))
+    case Search{q, Go.fail{}, Con{Frame.later{_, _, _, _, +g, +d, +ws}, +fs}, +max, +t}:
       Search.at(q, Go.ways{g, d, ws}, fs, max, t)
     case Search{q, Go.fail{}, Con{Frame.first{_, _, +g, +d, +ws}, +fs}, +max, +t}:
       Search.at(q, Go.ways{g, d, ws}, fs, max, t)

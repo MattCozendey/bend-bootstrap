@@ -241,6 +241,15 @@ def mul_one(-ds: R.Ds, h: Has<ds, Mn(), K.Kt.mul()>, +p: Bk.Quan, +q: Bk.Quan, +
     (%R.back(x, y) : R.Run(ds, Bk.Term.App{q, g, y}, Rec(An(), Q1(), y, Rec(Mn(), Q2(), _, y)));
      R.beta(ds, q, Q2(), r, y)))
 
+def mul_zero(-ds: R.Ds, h: Has<ds, Mn(), K.Kt.mul()>, +p: Bk.Quan, +q: Bk.Quan, +y: Bk.Term) -> R.Run(ds, On(p, q, Bk.Term.Ref{Mn()}, Zero(), y), Zero()):
+  +f = {Bk.Term.Lam{Q2(), Rec(An(), Q1(), Bk.Term.Var{0n}, Rec(Mn(), Q2(), Bk.Term.Var{1n}, Bk.Term.Var{0n}))} : Bk.Term}
+  +z = {Bk.Term.Lam{Q2(), Zero()} : Bk.Term}
+  +t = {Bk.Term.App{p, Bk.Term.Ref{Mn()}, Zero()} : Bk.Term}
+  R.trans(ds, On(p, q, Bk.Term.Ref{Mn()}, Zero(), y), Bk.Term.App{q, z, y}, Zero(),
+    R.app_f(ds, q, t, z, y,
+      R.trans(ds, t, Bk.Term.App{p, K.Kt.mul(), Zero()}, z, call(ds, Mn(), K.Kt.mul(), h, {==}, p, Zero()), case_zero(ds, p, z, Arm(Q1(), f)))),
+    R.beta(ds, q, Q2(), Zero(), y))
+
 # m successors of n successors
 def sucs_add(m: Nat, +n: Nat, +x: Bk.Term) -> {Sucs(m, Sucs(n, x)) == Sucs(Nat.add(m, n), x) : Bk.Term}:
   match m:

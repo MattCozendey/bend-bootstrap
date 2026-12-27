@@ -89,6 +89,7 @@ theorem book_val [Code B] (h : Val v (mk B (bookT ds))) :
 -- ------
 
 vals provenV := cl "Proven" [(Q0, Var 0), (Q0, Var 1)]
+
 reds! keep_if := each Forms.bool fun b => cl "Defs.keep.if" [(Q1, b), (Q1, Var 10), (Q1, Var 11)]
 reds! keep' ["Names.has", "Defs.keep.if"] := [("Nil", cl "Defs.keep" [(Q1, ctor "Nil" []), (Q2, Var 1)]),
   ("Con", cl "Defs.keep" [(Q1, ctor "Con" [ctor "Def" [Var 0, Var 1, Var 2, Var 3], Var 4]), (Q2, Var 10)])]
@@ -108,27 +109,40 @@ theorem keep_q [Code B] : ∀ {ds : List Def}, ⟪"Defs.keep" Q1 (mk B (defsF nm
     rw [names_has_q, keep_if_q, keep_q]
     by_cases h : d.k ∈ ks <;> simp [h] <;> rfl
 
-theorem proven_val [Code B] (h : Val v (mk B (Solver.provenOf ds k))) :
-    ∃ ks d, Book.get (Solver.keep ds ks) k = some d ∧ Book.WellTyped (Solver.keep ds ks) ∧ Book.Live (Solver.keep ds ks) := by
+-- the def at the index of the first def of a name is the first def of that name
+theorem get_of_index {ds : List Def} (hi : Book.index (Book.of ds) k = some i) (hd : ds[i]? = some d) : Book.get (Book.of ds) k = some d := by
+  rw [index_find] at hi; rw [get_find]
+  have hi : ds.findIdx? (·.k == k) = some i := hi
+  show ds.find? (·.k == k) = some d
+  rw [List.findIdx?_eq_some_iff_getElem] at hi
+  obtain ⟨h, hp, hb⟩ := hi
+  rw [List.getElem?_eq_getElem h] at hd
+  cases hd
+  rw [List.find?_eq_some_iff_getElem]
+  exact ⟨hp, i, h, rfl, fun j hj => by simpa using hb j hj⟩
+
+theorem proven_val [Code B] (h : Val v (mk B (Solver.provenOf ds k))) : DefRight (Book.of ds) k := by
   obtain ⟨nm, _, hn⟩ := name_all (k :: defsNames ds)
   unfold Solver.provenOf at h
   rw [← defsF_utf nm fun s hs => hn s (.tail _ hs), ← nameF_utf nm (hn k (.head _))] at h
   have g0 := (provenV.iff (l := [mk B (defsF nm ds), mk B (nameF nm k)])).1 h
   rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
-  · obtain ⟨ks, _, rfl, s1⟩ := (fields_names nm).1 s0
+  · obtain ⟨i, _, rfl, s1⟩ := fields_nat.1 s0
     obtain ⟨d, _, rfl, s2⟩ := (fields_def nm).1 s1
     obtain ⟨_, rfl, e1, s3⟩ := fields_eql.1 s2
-    obtain ⟨g, _, rfl, hg, s4⟩ := fields_val.1 s3
-    have K := keep_q nm (B := B) (ks := ks) (ds := ds)
-    have e1 : ⟪"Book.get" Q1 ⟪"Defs.keep" Q1 (mk B (defsF nm ds)) Q2 (mk B (namesF nm ks))⟫ Q2 (mk B (nameF nm k))⟫ = mk B (Form.maybe (defF nm) (some d)) := e1
-    have hg : Val g (⟪"Defs.Good" Q1 ⟪"Defs.keep" Q1 (mk B (defsF nm ds)) Q2 (mk B (namesF nm ks))⟫ Q1 (mk B (Form.nat 0)) Q1 ⟪"Defs.keep" Q1 (mk B (defsF nm ds)) Q2 (mk B (namesF nm ks))⟫⟫) := hg
-    rw [K] at e1 hg
-    rw [book_get_q] at e1
-    exact ⟨ks, d, md nm e1, good_book fun n d e => by have := defs_good_of nm (i := 0) hg n d e; rwa [Nat.zero_add] at this⟩
+    obtain ⟨_, rfl, e2, s4⟩ := fields_eql.1 s3
+    obtain ⟨g, _, rfl, hg, _⟩ := fields_val.1 s4
+    have e1 : ⟪"List.get" Q0 (mk B (Lab "Q2")) Q0 (mk B (Ref "Def")) Q1 (mk B (defsF nm ds)) Q1 (mk B (Form.nat i))⟫ = mk B (Form.maybe (defF nm) (some d)) := e1
+    have e2 : ⟪"Book.index" Q1 (mk B (defsF nm ds)) Q2 (mk B (nameF nm k))⟫ = mk B (Form.maybe Form.nat (some i)) := e2
+    rw [list_get_q] at e1
+    rw [index_q] at e2
+    have e1 := md nm e1
+    have e2 := maybe_inj nat_inj' (plain_eq (plain_maybe fun _ => plain_nat) (plain_maybe fun _ => plain_nat) e2)
+    have g := def_good_of nm (d := d) (i := i) hg
+    exact ⟨i, d, e2, get_of_index e2 e1, g.type, g.body, g.closed, g.live⟩
   · exact (arms_nil.1 g0).elim
 
-theorem proven_sound [Code B] (h : _root_.Has B p (Solver.provenOf ds k)) :
-    ∃ ks d, Book.get (Solver.keep ds ks) k = some d ∧ Book.WellTyped (Solver.keep ds ks) ∧ Book.Live (Solver.keep ds ks) :=
+theorem proven_sound [Code B] (h : _root_.Has B p (Solver.provenOf ds k)) : DefRight (Book.of ds) k :=
   proven_val (Has.val h).choose_spec
 
 end Sound

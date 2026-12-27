@@ -404,7 +404,7 @@ def Place.got(
 ) -> Place:
   (defs, x) = r
   Place{
-    S.St{rows, heads, mask, weak, n, g, new, left, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}},
+    S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}},
     Def.place(x)}
 
 def Place.world(
@@ -418,7 +418,7 @@ def Place.world(
 
 def Place.of(s: S.St, k: U32) -> Place:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
       Place.world(w, k, rows, heads, mask, weak, n, g, new, left)
 
 # Whether a call may be there: it names an earlier def, or its own def on arguments that descend

@@ -40,13 +40,16 @@ end Solver
 
 open Solver
 
--- a proven def is well typed and live in Lean's theory: some of the defs of ds, the def k among
--- them, are a book that the kernel's own definitions accept
+-- the def k of the book is well typed and live, as Book.WellTyped and Book.Live ask of each def: the first def of its
+-- name is at the index i, its type is a type, its closed body has it, and its case tree passed the live check at i
+def DefRight (bk : Book) (k : String) : Prop :=
+  ∃ i d, Book.index bk k = some i ∧ Book.get bk k = some d ∧
+    Typed bk [] d.T T1 ∧ Typed bk [] d.v d.T ∧ Term.Closed d.v ∧ Term.tree ⟨bk, i, [], [], []⟩ [] d.v = true
+
+-- a proven def is well typed and live in Lean's theory, in the book ds itself. The defs that it names may not be
 def proven_is_well_typed_statement (solverVersion : List Def) : Prop :=
   ∀ (B : Book) (p : Term) (ds : List Def) (k : String),
-    Book.WellTyped B ∧ Book.Live B → Contains B solverVersion → Has B p (provenOf ds k) →
-    ∃ ks d, Book.get (keep ds ks) k = some d ∧
-      Book.WellTyped (keep ds ks) ∧ Book.Live (keep ds ks)
+    Book.WellTyped B ∧ Book.Live B → Contains B solverVersion → Has B p (provenOf ds k) → DefRight (Book.of ds) k
 
 -- a counterexample means that no proof exists, in Lean's theory: no well typed, live book that has
 -- the kept defs has a proof of T

@@ -239,7 +239,7 @@ def store_eq(m: St.M, +k: U32, +x: S.Def) -> {R.Def.store(St.st(m), k, x) == St.
   match m:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}}:
       Equal.cong(Array<S.Def>, S.St,
-        d => S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, S.World{Ar.arr(S.Head, book), bm, d, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open}},
+        d => S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, S.World{Ar.arr(S.Head, book), bm, d, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open}}},
         Array.set(S.Def, Ar.arr(S.Def, defs), k, x), Ar.arr(S.Def, P.With(S.Def, defs, k, x)), P.set_is(S.Def, defs, k, x))
 
 def with_left(m: St.M, -k: U32, -x: S.Def) -> {St.M.left(With.def(m, k, x)) == St.M.left(m) : U32}:

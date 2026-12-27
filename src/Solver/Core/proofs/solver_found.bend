@@ -20,6 +20,7 @@ import ./part_known.bend as Pk
 import ./solver_part.bend as Pt
 import ./fails_known.bend as Fk
 import ./keep_parts.bend as Kp
+import ./hint_part.bend as Hq
 
 # A found is true
 # ===============
@@ -348,17 +349,11 @@ def some_def(m: Maybe<Bk.Def>, h: {Maybe.is_some(&1, Bk.Def, m) == True{} : Bool
     case Some{+d}:
       SomeDef{d, {==}}
 
-def proven_of(-ds: List<&2, Bk.Def>, +ks: Names(), +j: Name(), x: SomeDef<Ev.Book.get(D.Defs.keep(ds, ks), j)>, good: D.Defs.Good(D.Defs.keep(ds, ks), 0n, D.Defs.keep(ds, ks))) -> D.Proven<ds, j>:
-  match x:
-    case SomeDef{d, e}:
-      D.Proven{ks, d, e, good}
-
 def part_proven(+i: D.Instance, +w: List<&2, Bk.Term>, +j: Name(), x: Home<i, w, j>, h: Named(D.Instance.fill(i, w), j)) -> D.Proven<D.Instance.fill(i, w), j>:
   match x:
     case Home{V.Part{+ks, +s}, has, Sp.And{+em, g}}:
-      +ds = D.Instance.fill(i, w)
       +hk : Has(ks, j) = (%Ck.marks(ks, j) : {_ == True{} : Bool}; %em : {Y.Marks.has(j, _) == True{} : Bool}; has)
-      proven_of(ds, ks, j, some_def(Ev.Book.get(D.Defs.keep(ds, ks), j), keep_named(ds, ks, j, hk, h)), Pk.good(D.Defs.keep(ds, ks), ks, g))
+      Hq.piece_proven(D.Instance.fill(i, w), ks, j, hk, h, g)
 
 # The question in the world
 # -------------------------

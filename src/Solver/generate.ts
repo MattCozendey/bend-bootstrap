@@ -45,9 +45,9 @@ const FILES = [
   "Solver/Program/protocol",
   SPEC,
 ];
-// the defs that the proofs of src/Solver/Sound name, with all that they need
+// the defs that the proofs of src/Solver/Sound name, with all that they need (Defs.keep for src/Solver/Gate.lean)
 const THEORY = [
-  [SOLVER, ["Proven", "Def.Good", "Defs.Good", "Defs.fill"]],
+  [SOLVER, ["Proven", "Def.Good", "Defs.Good", "Defs.fill", "Defs.keep"]],
   [LAWS, ["Defs.Distinct"]],
   ["Shared/shared", ["Byte.to__u32"]],
 ] as const;

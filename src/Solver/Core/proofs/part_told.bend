@@ -128,7 +128,7 @@ def base_cut(+x: St.Ctx, +ks: Pc.Ks(), +no: St.NamesOk<St.Ctx.N(x)>, b: Sl.Base<
 
 def Left(s: S.St) -> U32:
   match s:
-    case S.St{_, _, _, _, _, _, _, x, _}:
+    case S.St{_, x, _}:
       x
 
 # the check begins in a good state of the part, or has no step

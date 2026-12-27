@@ -421,13 +421,13 @@ def Rows.cap(rows: U32) -> U32:
 # as many steps as there is room for terms
 def St.room(s: S.St, rows: U32) -> S.St:
   match s:
-    case S.St{rs, heads, mask, weak, +n, g, new, _, w}:
-      S.St{rs, heads, mask, weak, n, g, new, U32.sub(U32.sub(Rows.cap(rows), n), 1), w}
+    case S.St{rs, _, S.Stay{heads, mask, weak, +n, g, new, w}}:
+      S.St{rs, U32.sub(U32.sub(Rows.cap(rows), n), 1), S.Stay{heads, mask, weak, n, g, new, w}}
 
 def St.stamp(s: S.St, g: U32) -> S.St & U32:
   match s:
-    case S.St{rs, heads, mask, weak, n, _, new, +left, w}:
-      (S.St{rs, heads, mask, weak, n, g, new, left, w}, left)
+    case S.St{rs, +left, S.Stay{heads, mask, weak, n, _, new, w}}:
+      (S.St{rs, left, S.Stay{heads, mask, weak, n, g, new, w}}, left)
 
 # open: opaque defs unfold
 def St.begin(r: S.St & U32, open: Bool) -> S.St:
@@ -469,11 +469,11 @@ def Past.log(r: Log, rs: Array<S.Row>, heads: Array<S.Head>, +bm: U32, weak: Arr
   book: Array<S.Head>, defs: Array<S.Def>, same: Array<S.Same>, seen: Array<U32>, turn: U32, nk: T.Tab<U32>, kn: T.Tab<U32>, next: U32) -> Past:
   match r:
     case Log{log, ks}:
-      Past{Bld{S.St{rs, book, bm, weak, mark, 1, 0, 0, S.World{heads, bm, defs, same, seen, log, 0, turn, mark, False{}}}, nk, kn, next}, out, g, ks}
+      Past{Bld{S.St{rs, 0, S.Stay{book, bm, weak, mark, 1, 0, S.World{heads, bm, defs, same, seen, log, 0, turn, mark, False{}}}}, nk, kn, next}, out, g, ks}
 
 def Past.of(b: Bld, rows: U32) -> Past:
   match b:
-    case Bld{S.St{rs, heads, _, weak, _, g, _, left, S.World{book, bm, defs, same, seen, log, logged, turn, mark, _}}, nk, +kn, +next}:
+    case Bld{S.St{rs, left, S.Stay{heads, _, weak, _, g, _, S.World{book, bm, defs, same, seen, log, logged, turn, mark, _}}}, nk, +kn, +next}:
       Past.log(Log.go(U32.to_nat(logged), Log{log, Nil{}}, kn), rs, heads, bm, weak, mark, g, Bool.or(U32.is_zero(left), U32.is_ge(next, Rows.cap(U32.sub(rows, 2)))),
         book, defs, same, seen, turn, nk, kn, next)
 
@@ -509,8 +509,8 @@ def Bld.room(b: Bld, rows: U32) -> Bld:
 
 def Bld.is_out(b: Bld, rows: U32) -> Bld & Bool:
   match b:
-    case Bld{S.St{rs, heads, mask, weak, n, g, new, +left, w}, nk, kn, +next}:
-      (Bld{S.St{rs, heads, mask, weak, n, g, new, left, w}, nk, kn, next}, Bool.or(U32.is_zero(left), U32.is_ge(next, Rows.cap(U32.sub(rows, 2)))))
+    case Bld{S.St{rs, +left, S.Stay{heads, mask, weak, n, g, new, w}}, nk, kn, +next}:
+      (Bld{S.St{rs, left, S.Stay{heads, mask, weak, n, g, new, w}}, nk, kn, next}, Bool.or(U32.is_zero(left), U32.is_ge(next, Rows.cap(U32.sub(rows, 2)))))
 
 # what a try of a question leaves. again: it goes again, with more defs or with a larger store
 type Try is Type:

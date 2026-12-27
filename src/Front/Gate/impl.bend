@@ -20,6 +20,9 @@ type Written is Data:
   # the defs of a book
   Written.book{ds: List<&2, Bk.Def>}
   Written.refused{why: List<&2, Word(8n)>}
+  # the bytes of a book with each name once (../Short/impl.bend), for the command U only: no module and no answer of the solver
+  # comes from them
+  Written.short{bs: List<&2, Word(8n)>}
 
 # "Error: ", and then r
 def Error.of(r: X.Bytes) -> X.Bytes:
@@ -48,6 +51,8 @@ def Module.of(w: Written, module: Bool) -> X.Bytes:
       Module.if(A.Book.left(ds), module, ds)
     case Written.refused{why}:
       Error.of(why)
+    case Written.short{_}:
+      Error.of(X.Bytes.of("a book that the solver can judge"))
 
 # the book of w, which nobody checked
 def Unchecked.of(w: Written) -> X.Bytes:
@@ -56,6 +61,8 @@ def Unchecked.of(w: Written) -> X.Bytes:
       Sh.Short.book(ds)
     case Written.refused{why}:
       Error.of(why)
+    case Written.short{bs}:
+      bs
 
 def Gate.of(unchecked: Bool, w: Written, module: Bool) -> X.Bytes:
   match unchecked:
