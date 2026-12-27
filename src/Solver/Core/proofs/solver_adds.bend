@@ -73,7 +73,7 @@ def ok_at(m: Maybe<&2, Lst.Cmds()>, +ks: List<&2, List<&2, Word(8n)>>, +i: D.Ins
 
 def copy_of(st: V.Stay, +i: D.Instance, h: Sp.Stay.Part<st, i>) -> Copy<st, i>:
   match h:
-    case Sp.Stay.Part{+ks, +closed, ok}:
+    case Sp.Stay.Part{+ks, +closed, ok, _}:
       Copy{ks, closed, Lst.copy(st, Part(i, ks), ok)}
 
 def ok_of(-st: V.Stay, +i: D.Instance, cp: Copy<st, i>) -> Sp.Stay.Part<st, i>:
