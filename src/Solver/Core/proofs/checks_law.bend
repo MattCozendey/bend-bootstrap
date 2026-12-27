@@ -173,7 +173,7 @@ def all_st(n: Nat, t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.
       {==}
     case 1n+m V.Tried{+w, +x, +p, +o, +f, +rs, +g}:
       +u = {V.Tried{w, x, p, o, f, rs, g} : V.Tried}
-      s = V.Stay.or(fits, st, x)
+      s = V.Stay.or(fits, st, x, V.Asks.names(qs, names))
       Equal.trans(V.Stay, Gsn(1n+m, V.Work.of(B.bare(u), i, names, over, qs, again), i, names, over, qs, again, bad, whole, more, turns, fuel, s),
         Gsn(1n+m, B.Bare.work(V.Work.of(u, i, names, over, qs, again)), i, names, over, qs, again, bad, whole, more, turns, fuel, s), Gsn(1n+m, V.Work.of(u, i, names, over, qs, again), i, names, over, qs, again, bad, whole, more, turns, fuel, s),
         Equal.cong(V.Work, V.Stay, z => Gsn(1n+m, z, i, names, over, qs, again, bad, whole, more, turns, fuel, s), V.Work.of(B.bare(u), i, names, over, qs, again), B.Bare.work(V.Work.of(u, i, names, over, qs, again)), B.of_bare(u, i, names, over, qs, again)),

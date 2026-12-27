@@ -118,7 +118,7 @@ def all_with(~U: D.Instance -> Marks() -> Marks() -> Qs() -> V.Work -> Data, ~F:
     case 0n:
       k((V.Worked{0n, t}, st), h, G.same(t), hs, f0(i, names, over, qs, t))
     case 1n+m:
-      all_go(~U, ~F, ~uof, ~urun, ~f0, ~fidle, 1n+m, t, i, names, over, qs, again, h, ew, V.Stay.or(fits, st, V.Tried.x(t)),
+      all_go(~U, ~F, ~uof, ~urun, ~f0, ~fidle, 1n+m, t, i, names, over, qs, again, h, ew, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names(qs, names)),
         St.or_is(fits, st, V.Tried.x(t), Sp.Stay.book(i), i, u => Wd.shelf_book(t, i, h, ew), hs, hf), G, k)
 
 
@@ -292,5 +292,5 @@ def all_on(~Cx: Data, ~U: Cx -> D.Instance -> Marks() -> Marks() -> Qs() -> Nat 
     case 0n hu:
       k((V.Worked{0n, t}, st), h, G.same(t), hs, hu)
     case 1n+m hu:
-      all_or(~Cx, ~U, ~F, ~ustep, ~uwait, ~fidle, ~fwait, ctx, m, t, i, names, over, qs, again, h, ew, V.Stay.or(fits, st, V.Tried.x(t)),
+      all_or(~Cx, ~U, ~F, ~ustep, ~uwait, ~fidle, ~fwait, ctx, m, t, i, names, over, qs, again, h, ew, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names(qs, names)),
         St.or_is(fits, st, V.Tried.x(t), Sp.Stay.book(i), i, u => Wd.shelf_book(t, i, h, ew), hs, hf), hu, G, k)

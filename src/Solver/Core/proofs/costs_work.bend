@@ -210,8 +210,8 @@ def part(p: Nat, +l: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +o
     case 1n++m Pays{+j, +left, +rest, +e, +ep, +s, +hm, _}:
       +open = Sl.Instance.open(i)
       +en = {Equal.trans(Nat, left, Price(ks, open, t), 1n+Nat.add(m, 1n+l), ep, el) : {left == 1n+Nat.add(m, 1n+l) : Nat}}
-      %Equal.sym(V.Work, Go.Wo(t, i, names, over, q, False{}), V.Work.run{Go.Runs(t, rest), V.Run{j, left}}, e) : Less<Go.Worked.t(Go.Go(1n+m, _, i, names, over, q, False{}, V.Stay.or(fits, st, V.Tried.x(t)))), t, ks, open, 1n+l>
-      %Equal.sym(Nat, left, 1n+Nat.add(m, 1n+l), en) : Less<Go.Worked.t(Go.Go(1n+m, V.Work.run{Go.Runs(t, rest), V.Run{j, _}}, i, names, over, q, False{}, V.Stay.or(fits, st, V.Tried.x(t)))), t, ks, open, 1n+l>
-      %Equal.sym(V.Worked, Go.Go(1n+m, V.Work.run{Go.Runs(t, rest), V.Run{j, 1n+Nat.add(m, 1n+l)}}, i, names, over, q, False{}, V.Stay.or(fits, st, V.Tried.x(t))), V.Worked{0n, V.Tried.wait(Go.Runs(t, rest), V.Run{j, 1n+l})}, go_wait(1n+m, l, j, Go.Runs(t, rest), i, names, over, q, V.Stay.or(fits, st, V.Tried.x(t)))) :
+      %Equal.sym(V.Work, Go.Wo(t, i, names, over, q, False{}), V.Work.run{Go.Runs(t, rest), V.Run{j, left}}, e) : Less<Go.Worked.t(Go.Go(1n+m, _, i, names, over, q, False{}, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names([q], names)))), t, ks, open, 1n+l>
+      %Equal.sym(Nat, left, 1n+Nat.add(m, 1n+l), en) : Less<Go.Worked.t(Go.Go(1n+m, V.Work.run{Go.Runs(t, rest), V.Run{j, _}}, i, names, over, q, False{}, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names([q], names)))), t, ks, open, 1n+l>
+      %Equal.sym(V.Worked, Go.Go(1n+m, V.Work.run{Go.Runs(t, rest), V.Run{j, 1n+Nat.add(m, 1n+l)}}, i, names, over, q, False{}, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names([q], names))), V.Worked{0n, V.Tried.wait(Go.Runs(t, rest), V.Run{j, 1n+l})}, go_wait(1n+m, l, j, Go.Runs(t, rest), i, names, over, q, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names([q], names)))) :
         Less<Go.Worked.t(_), t, ks, open, 1n+l>
       Less{Con{V.Run{j, 1n+l}, rest}, price_runs(t, ks, open, j, 1n+l, rest), price_wait(t, ks, open, j, left, 1n+l, rest, s, (%Equal.sym(Nat, left, 1n+Nat.add(m, 1n+l), en) : Go.Le(1n+l, _); add_le(1n+m, 1n+l)), hm)}
