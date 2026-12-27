@@ -18,6 +18,7 @@ import ./val_spec.bend as S
 import ./tab_kit.bend as K
 import ./tab_less.bend as L
 import ./tab_names.bend as N
+import ./tab_view.bend as Tv
 import ./code_sym.bend as Sy
 import ./val_fields.bend as F
 import ./test_fields.bend as Fd
@@ -139,8 +140,8 @@ def vals.length(env: Fl.Val, +vs: Fl.Val) -> {Fl.Val.length(Fl.Val.append(env, v
 # for p
 def Part(t: Dr.Tab, -m: Nat, -n: Nat, -x: R.Cx, -env: Fl.Val, -p: D.Rho()) -> Data:
   match t:
-    case Dr.Tab{es, m2, n2}:
-      R.P4({m2 == List.length(&2, Dr.Ent, es) : Nat}, {m2 == m : Nat}, {n2 == n : Nat}, R.EntsOk(es, x, env, p))
+    case Dr.Tab{es, +m2, n2}:
+      R.P4({m2 == List.length(&2, Dr.Ent, D.Ix.list(es, m2)) : Nat}, {m2 == m : Nat}, {n2 == n : Nat}, R.EntsOk(D.Ix.list(es, m2), x, env, p))
 
 # a new name for the value y, which the code bound as its value n
 def new.entry(-es: List<&2, Dr.Ent>, -x: R.Cx, -env: Fl.Val, -p: D.Rho(), +m: Nat, +n: Nat, +so: Dr.Sort, +up: Maybe<&2, Nat>, +y: Cd.Val, a: {m == List.length(&2, Dr.Ent, es) : Nat}, g: R.Is(D.Rho.at(p, m), y),
@@ -180,24 +181,25 @@ def news.entry(+es: List<&2, Dr.Ent>, +x: R.Cx, +env2: Fl.Val, +p: D.Rho(), +m: 
 # the names for the values vs, which are ys in K. r and env: what is there before them;
 # q: what comes after them
 def news.ok(vs: Fl.Val, +ys: Cd.Val, +x: R.Cx, +env2: Fl.Val, +p: D.Rho(), +so: Dr.Sort, +up: Maybe<&2, Nat>, +u: R.Up(up, p), +hv: S.Is(R.Cx.env(x), vs, ys), hs: Fd.Each(ys, so),
-  +es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, +r: D.Rho(), +env: Fl.Val, +q: D.Rho(), +ep: {p == List.append(&2, Maybe<&2, Cd.Val>, r, List.append(&2, Maybe<&2, Cd.Val>, D.Rho.of(ys), q)) : D.Rho()},
-  +ee: {env2 == Fl.Val.append(env, vs) : Fl.Val}, +a: {m == List.length(&2, Dr.Ent, es) : Nat}, +b: {m == D.Rho.length(r) : Nat}, +c: {n == Fl.Val.length(env) : Nat}, +h: R.EntsOk(es, x, env2, p)) ->
+  +es: Dr.Ix, +m: Nat, +n: Nat, +r: D.Rho(), +env: Fl.Val, +q: D.Rho(), +ep: {p == List.append(&2, Maybe<&2, Cd.Val>, r, List.append(&2, Maybe<&2, Cd.Val>, D.Rho.of(ys), q)) : D.Rho()},
+  +ee: {env2 == Fl.Val.append(env, vs) : Fl.Val}, +a: {m == List.length(&2, Dr.Ent, D.Ix.list(es, m)) : Nat}, +b: {m == D.Rho.length(r) : Nat}, +c: {n == Fl.Val.length(env) : Nat}, +h: R.EntsOk(D.Ix.list(es, m), x, env2, p)) ->
   Part(Dr.Tab.news(Fl.Val.length(vs), Dr.Tab{es, m, n}, Dr.Sort.part(so), up), Nat.add(Fl.Val.length(vs), m), Nat.add(Fl.Val.length(vs), n), x, env2, p):
   match vs:
     case Fl.Val.con{+v, +vs2}:
       Sy.con.use(D.Val.den(R.Cx.env(x), v), D.Val.den(R.Cx.env(x), vs2),
         w => Fd.Each(w, so) -> @+ep: {p == List.append(&2, Maybe<&2, Cd.Val>, r, List.append(&2, Maybe<&2, Cd.Val>, D.Rho.of(w), q)) : D.Rho()} ->
           Part(Dr.Tab.news(1n+Fl.Val.length(vs2), Dr.Tab{es, m, n}, Dr.Sort.part(so), up), 1n+Nat.add(Fl.Val.length(vs2), m), 1n+Nat.add(Fl.Val.length(vs2), n), x, env2, p), ys, hv,
-        +y => +z => +i => +j => +hs => +ep => part.succ(Dr.Tab.news(Fl.Val.length(vs2), Dr.Tab{Con{Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, Dr.Sort.part(so), up}, es}, 1n+m, 1n+n}, Dr.Sort.part(so), up), Fl.Val.length(vs2), m, n, x, env2, p,
-          news.ok(vs2, z, x, env2, p, so, up, u, j, Fd.Each.rest(y, z, so, hs), Con{Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, Dr.Sort.part(so), up}, es}, 1n+m, 1n+n, D.Rho.snoc(r, Some{y}), Fl.Val.snoc(env, v), q,
+        +y => +z => +i => +j => +hs => +ep => part.succ(Dr.Tab.news(Fl.Val.length(vs2), Dr.Tab{Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, Dr.Sort.part(so), up}), 1n+m, 1n+n}, Dr.Sort.part(so), up), Fl.Val.length(vs2), m, n, x, env2, p,
+          news.ok(vs2, z, x, env2, p, so, up, u, j, Fd.Each.rest(y, z, so, hs), Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, Dr.Sort.part(so), up}), 1n+m, 1n+n, D.Rho.snoc(r, Some{y}), Fl.Val.snoc(env, v), q,
             Equal.trans(D.Rho(), p, List.append(&2, Maybe<&2, Cd.Val>, r, Con{Some{y}, List.append(&2, Maybe<&2, Cd.Val>, D.Rho.of(z), q)}), List.append(&2, Maybe<&2, Cd.Val>, D.Rho.snoc(r, Some{y}), List.append(&2, Maybe<&2, Cd.Val>, D.Rho.of(z), q)), ep,
               append.snoc(r, Some{y}, List.append(&2, Maybe<&2, Cd.Val>, D.Rho.of(z), q))),
             Equal.trans(Fl.Val, env2, Fl.Val.append(env, Fl.Val.con{v, vs2}), Fl.Val.append(Fl.Val.snoc(env, v), vs2), ee, vals.snoc(env, v, vs2)),
-            Equal.cong(Nat, Nat, k => 1n+k, m, List.length(&2, Dr.Ent, es), a),
+            Tv.list.length(Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, Dr.Sort.part(so), up}), 1n+m),
             Equal.trans(Nat, 1n+m, 1n+D.Rho.length(r), D.Rho.length(D.Rho.snoc(r, Some{y})), Equal.cong(Nat, Nat, k => 1n+k, m, D.Rho.length(r), b), Equal.sym(Nat, D.Rho.length(D.Rho.snoc(r, Some{y})), 1n+D.Rho.length(r), N.rho.snoc.length(r, Some{y}))),
             Equal.trans(Nat, 1n+n, 1n+Fl.Val.length(env), Fl.Val.length(Fl.Val.snoc(env, v)), Equal.cong(Nat, Nat, k => 1n+k, n, Fl.Val.length(env), c), Equal.sym(Nat, Fl.Val.length(Fl.Val.snoc(env, v)), 1n+Fl.Val.length(env), K.snoc.length(env, v))),
-            news.entry(es, x, env2, p, m, n, so, up, y, a, next.at(p, r, Some{y}, List.append(&2, Maybe<&2, Cd.Val>, D.Rho.of(z), q), m, ep, b), Fd.Each.first(y, z, so, hs),
-              vals.den(Fl.Val.at(env2, n), v, R.Cx.env(x), y, next.val(env2, env, v, vs2, n, ee, c), i), u, h))))(hs, ep)
+            (%Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, Dr.Sort.part(so), up}), 1n+m), Con{Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, Dr.Sort.part(so), up}, D.Ix.list(es, m)}, Tv.list.push(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, Dr.Sort.part(so), up})) : R.EntsOk(_, x, env2, p);
+              news.entry(D.Ix.list(es, m), x, env2, p, m, n, so, up, y, a, next.at(p, r, Some{y}, List.append(&2, Maybe<&2, Cd.Val>, D.Rho.of(z), q), m, ep, b), Fd.Each.first(y, z, so, hs),
+                vals.den(Fl.Val.at(env2, n), v, R.Cx.env(x), y, next.val(env2, env, v, vs2, n, ee, c), i), u, h)))))(hs, ep)
     case Fl.Val.lab{_}:
       (a, ({==}, ({==}, h)))
     case Fl.Val.rfl{}:
@@ -300,15 +302,18 @@ def last.length(r: D.Rho(), +u: D.Rho(), +c: Maybe<&2, Cd.Val>) -> {D.Rho.length
       Equal.cong(Nat, Nat, n => 1n+n, D.Rho.length(List.append(&2, Maybe<&2, Cd.Val>, rest, List.append(&2, Maybe<&2, Cd.Val>, u, [c]))), 1n+Nat.add(D.Rho.length(rest), D.Rho.length(u)), last.length(rest, u, c))
 
 # one entry more, for the last name
-def part.add(t: Dr.Tab, +m: Nat, +n: Nat, -x: R.Cx, -env: Fl.Val, -p: D.Rho(), h: Part(t, m, n, x, env, p), -e: Dr.Ent, k: R.NameOk(D.Rho.at(p, m), e, x, m, env, p), lp: {D.Rho.length(p) == 1n+m : Nat}, lv: {Fl.Val.length(env) == n : Nat}) ->
+def part.add(t: Dr.Tab, +m: Nat, +n: Nat, -x: R.Cx, -env: Fl.Val, -p: D.Rho(), h: Part(t, m, n, x, env, p), +e: Dr.Ent, k: R.NameOk(D.Rho.at(p, m), e, x, m, env, p), lp: {D.Rho.length(p) == 1n+m : Nat}, lv: {Fl.Val.length(env) == n : Nat}) ->
   R.TabOk(Dr.Tab.add(t, e), x, env, p):
   match t:
     case Dr.Tab{+es, +m2, +n2}:
       (+a, (+b, (c, d))) = h
-      (Equal.cong(Nat, Nat, i => 1n+i, m2, List.length(&2, Dr.Ent, es), a),
+      +ls = D.Ix.list(es, m2)
+      %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Dr.Ix.set(es, m2, e), 1n+m2), Con{e, ls}, Tv.list.push(es, m2, e)) :
+        R.P4({1n+m2 == List.length(&2, Dr.Ent, _) : Nat}, {1n+m2 == D.Rho.length(p) : Nat}, {n2 == Fl.Val.length(env) : Nat}, R.EntsOk(_, x, env, p))
+      (Equal.cong(Nat, Nat, i => 1n+i, m2, List.length(&2, Dr.Ent, ls), a),
         (Equal.trans(Nat, 1n+m2, 1n+m, D.Rho.length(p), Equal.cong(Nat, Nat, i => 1n+i, m2, m, b), Equal.sym(Nat, D.Rho.length(p), 1n+m, lp)),
           (Equal.trans(Nat, n2, n, Fl.Val.length(env), c, Equal.sym(Nat, Fl.Val.length(env), n, lv)),
-            ((%Equal.trans(Nat, m, m2, List.length(&2, Dr.Ent, es), Equal.sym(Nat, m2, m, b), a) : R.NameOk(D.Rho.at(p, _), e, x, _, env, p); k), d))))
+            ((%Equal.trans(Nat, m, m2, List.length(&2, Dr.Ent, ls), Equal.sym(Nat, m2, m, b), a) : R.NameOk(D.Rho.at(p, _), e, x, _, env, p); k), d))))
 
 # what the names stand for after a hit: the old ones, one for each field, and one for the
 # constructor
@@ -375,7 +380,7 @@ def hit.syms(+x: R.Cx, +m: Nat, +r: D.Rho(), +b1: {m == D.Rho.length(r) : Nat}, 
   nams.den(xs, so, R.Cx.defs(x), Hit.rho(r, k, xs), m, r, [Some{D.K.ctor(k, xs)}], hs, {==}, b1)
 
 # the names of the fields, and of the constructor, which each field is a part of
-def hit.news(+es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +a1: {m == List.length(&2, Dr.Ent, es) : Nat}, +b1: {m == D.Rho.length(r) : Nat}, +c1: {n == Fl.Val.length(env) : Nat}, +d1: R.EntsOk(es, x, env, r),
+def hit.news(+es: Dr.Ix, +m: Nat, +n: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +a1: {m == List.length(&2, Dr.Ent, D.Ix.list(es, m)) : Nat}, +b1: {m == D.Rho.length(r) : Nat}, +c1: {n == Fl.Val.length(env) : Nat}, +d1: R.EntsOk(D.Ix.list(es, m), x, env, r),
   +j0: Nat, +k: List<&2, Word(8n)>, +vs: Fl.Val, +xs: Cd.Val, +so: Dr.Sort, +hv: S.Is(R.Cx.env(x), vs, xs), +hs: Fd.Each(xs, so), +ca: R.Is(D.Vals.den(Fl.Val.at(env, j0), R.Cx.env(x)), D.K.ctor(k, xs))) ->
   R.TabOk(Dr.Tab.add(Dr.Tab.news(Fl.Val.length(vs), Dr.Tab{es, m, n}, Dr.Sort.part(so), Some{Nat.add(Fl.Val.length(vs), m)}),
     Dr.Ent{Some{Fl.Atom.loc{j0}}, Dr.Node.ctor{k, Dr.Sym.nams(Fl.Val.length(vs), m)}, Dr.Sort.part(so), None{}}), x, Fl.Val.append(env, vs), Hit.rho(r, k, xs)):
@@ -384,8 +389,8 @@ def hit.news(+es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, +x: R.Cx, +env: Fl.Val, +r
     last.at(r, D.Rho.of(xs), Some{D.K.ctor(k, xs)})) : R.Is(D.Rho.at(Hit.rho(r, k, xs), Nat.add(Fl.Val.length(vs), m)), D.K.ctor(k, xs))}
   part.add(Dr.Tab.news(Fl.Val.length(vs), Dr.Tab{es, m, n}, Dr.Sort.part(so), Some{Nat.add(Fl.Val.length(vs), m)}), Nat.add(Fl.Val.length(vs), m), Nat.add(Fl.Val.length(vs), n), x, Fl.Val.append(env, vs), Hit.rho(r, k, xs),
     news.ok(vs, xs, x, Fl.Val.append(env, vs), Hit.rho(r, k, xs), so, Some{Nat.add(Fl.Val.length(vs), m)}, (D.K.ctor(k, xs), at), hv, hs, es, m, n, r, env, [Some{D.K.ctor(k, xs)}], {==}, {==}, a1, b1, c1,
-      ents.grown(es, x, env, Fl.Val.append(env, vs), K.more.append(env, vs), r, List.append(&2, Maybe<&2, Cd.Val>, D.Rho.of(xs), [Some{D.K.ctor(k, xs)}]),
-        (%b1 : R.True(Nat.is_le(List.length(&2, Dr.Ent, es), _)); (%a1 : R.True(Nat.is_le(_, m)); N.le.refl(m))), d1)),
+      ents.grown(D.Ix.list(es, m), x, env, Fl.Val.append(env, vs), K.more.append(env, vs), r, List.append(&2, Maybe<&2, Cd.Val>, D.Rho.of(xs), [Some{D.K.ctor(k, xs)}]),
+        (%b1 : R.True(Nat.is_le(List.length(&2, Dr.Ent, D.Ix.list(es, m)), _)); (%a1 : R.True(Nat.is_le(_, m)); N.le.refl(m))), d1)),
     Dr.Ent{Some{Fl.Atom.loc{j0}}, Dr.Node.ctor{k, Dr.Sym.nams(Fl.Val.length(vs), m)}, Dr.Sort.part(so), None{}},
     N.name.mk(D.Rho.at(Hit.rho(r, k, xs), Nat.add(Fl.Val.length(vs), m)), Dr.Ent{Some{Fl.Atom.loc{j0}}, Dr.Node.ctor{k, Dr.Sym.nams(Fl.Val.length(vs), m)}, Dr.Sort.part(so), None{}}, x, Nat.add(Fl.Val.length(vs), m), Fl.Val.append(env, vs), Hit.rho(r, k, xs), D.K.ctor(k, xs), at,
       hit.ctor(x, env, Fl.Val.append(env, vs), K.more.append(env, vs), Hit.rho(r, k, xs), j0, k, xs, Dr.Sym.nams(Fl.Val.length(vs), m), so, Nat.add(Fl.Val.length(vs), m), hs, ca, hit.syms(x, m, r, b1, k, vs, xs, so, hv, hs))),
@@ -393,7 +398,7 @@ def hit.news(+es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, +x: R.Cx, +env: Fl.Val, +r
     Equal.trans(Nat, Fl.Val.length(Fl.Val.append(env, vs)), Nat.add(Fl.Val.length(env), Fl.Val.length(vs)), Nat.add(Fl.Val.length(vs), n), vals.length(env, vs),
       (%c1 : {Nat.add(_, Fl.Val.length(vs)) == Nat.add(Fl.Val.length(vs), n) : Nat}; Q.add.comm(n, Fl.Val.length(vs)))))
 
-def hit.of(+es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +a1: {m == List.length(&2, Dr.Ent, es) : Nat}, +b1: {m == D.Rho.length(r) : Nat}, +c1: {n == Fl.Val.length(env) : Nat}, +d1: R.EntsOk(es, x, env, r),
+def hit.of(+es: Dr.Ix, +m: Nat, +n: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +a1: {m == List.length(&2, Dr.Ent, D.Ix.list(es, m)) : Nat}, +b1: {m == D.Rho.length(r) : Nat}, +c1: {n == Fl.Val.length(env) : Nat}, +d1: R.EntsOk(D.Ix.list(es, m), x, env, r),
   +i: Nat, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), +e: Dr.Ent, +ke: R.EntOk(e, x, i, env, r, v), c: {R.Node.is_closure(Dr.Ent.node(e)) == False{} : Bool},
   +j0: Nat, +k: List<&2, Word(8n)>, +vs: Fl.Val, +xs: Cd.Val, +hv: S.Is(R.Cx.env(x), vs, xs), +w: R.View(v, k, Fl.Val.length(vs), xs), +ca: R.Is(D.Vals.den(Fl.Val.at(env, j0), R.Cx.env(x)), D.K.ctor(k, xs))) ->
   R.P2(R.TabOk(Dr.Tab.hit.of(Fl.Val.length(vs), Dr.Tab{es, m, n}, Fl.Atom.loc{j0}, i, k, e, Dr.Sym.nams(Fl.Val.length(vs), m)), x, Fl.Val.append(env, vs), Hit.rho(r, k, xs)),

@@ -408,8 +408,8 @@ def EntsOk(es: List<&2, Dr.Ent>, -x: Cx, -env: Fl.Val, -r: D.Rho()) -> Data:
 # for r
 def TabOk(t: Dr.Tab, -x: Cx, -env: Fl.Val, -r: D.Rho()) -> Data:
   match t:
-    case Dr.Tab{es, m, n}:
-      P4({m == List.length(&2, Dr.Ent, es) : Nat}, {m == D.Rho.length(r) : Nat}, {n == Fl.Val.length(env) : Nat}, EntsOk(es, x, env, r))
+    case Dr.Tab{es, +m, n}:
+      P4({m == List.length(&2, Dr.Ent, D.Ix.list(es, m)) : Nat}, {m == D.Rho.length(r) : Nat}, {n == Fl.Val.length(env) : Nat}, EntsOk(D.Ix.list(es, m), x, env, r))
 
 # a table of more names keeps what the first ones stand for
 def Grown(-r: D.Rho(), -p: D.Rho()) -> Data:
