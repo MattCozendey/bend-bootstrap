@@ -18,8 +18,6 @@ import ./solver_part.bend as Pt
 import ./solver_rest.bend as R
 import ./solver_run.bend as Rn
 import ./solver_whole.bend as Wh
-import ./ones_known.bend as Ok
-import ./bad_within.bend as Bw
 
 # The hints of a failed run are true
 # ==================================
@@ -219,50 +217,53 @@ def names_nil(ks: Names(), h: {V.Names.none(ks) == True{} : Bool}) -> {ks == Nil
     case Con{y, more}:
       K.ff({Con{y, more} == Nil{} : Names()}, h)
 
-def kept_said(+k: List<&2, Word(8n)>, +b: Word(8n), -rest: List<&2, Sl.Hint>, +book: Defs(), +wb: {Sl.Defs.within(book, Sl.Defs.names(book)) == True{} : Bool},
-  y: Said.Kept<book, k, b>, a: H.Listed(D.Instance{book, Nil{}}, rest)) -> H.Listed(D.Instance{book, Nil{}}, V.Why.put.hint(True{}, Nil{}, k, b, rest)):
+def kept_said(+k: List<&2, Word(8n)>, +b: Word(8n), -rest: List<&2, Sl.Hint>, +book: Defs(), +ps: Names(), +wb: {Sl.Defs.within(D.Defs.keep(book, ps), ps) == True{} : Bool},
+  y: Said.Kept<D.Defs.keep(book, ps), k, b>, a: H.Listed(D.Instance{book, Nil{}}, rest)) -> H.Listed(D.Instance{book, Nil{}}, V.Why.put.hint(True{}, Nil{}, k, b, rest)):
   match y:
     case Said.Kept{+j, +at, +h, +told}:
-      +ks = Sl.Defs.names(book)
-      +F = D.Defs.keep(D.Defs.fill(book, Nil{}, Nil{}), ks)
-      +eF : {book == F : Defs()} = (%Equal.sym(Defs(), D.Defs.fill(book, Nil{}, Nil{}), book, fill_open(book, Nil{})) : {book == D.Defs.keep(_, ks) : Defs()}; Ok.keep_names(book))
+      +F = D.Defs.keep(D.Defs.fill(book, Nil{}, Nil{}), ps)
+      +eF : {D.Defs.keep(book, ps) == F : Defs()} = Equal.cong(Defs(), Defs(), d => D.Defs.keep(d, ps), book, D.Defs.fill(book, Nil{}, Nil{}), Equal.sym(Defs(), D.Defs.fill(book, Nil{}, Nil{}), book, fill_open(book, Nil{})))
       Sp.And{H.said_if(Sl.Letter.refuses(Sd.Byte.to_u32(b)), D.Instance{book, Nil{}}, Nil{}, k, b, {==}, h,
-        Sp.Said.Of{Nil{}, ks, j, (%eF : {Sl.Defs.within(_, ks) == True{} : Bool}; wb), Equal.sym(List<&2, Sl.Choice>, V.Choices.of(F, Nil{}), Nil{}, choices_nil(F)), {==},
+        Sp.Said.Of{Nil{}, ps, j, (%eF : {Sl.Defs.within(_, ps) == True{} : Bool}; wb), Equal.sym(List<&2, Sl.Choice>, V.Choices.of(F, Nil{}), Nil{}, choices_nil(F)), {==},
           (%eF : Sp.Def.At<_, j, k>; at), (%eF : Sl.Told<_, j, b>; told)}), a}
 
-# the core that stays did not accept the def k: a hint with the whole book as its part
-def kept_put(is_in: Bool, +k: List<&2, Word(8n)>, +b: Word(8n), -rest: List<&2, Sl.Hint>, +book: Defs(), +wb: {Sl.Defs.within(book, Sl.Defs.names(book)) == True{} : Bool},
-  y: Said.Kept<book, k, b>, a: H.Listed(D.Instance{book, Nil{}}, rest)) -> H.Listed(D.Instance{book, Nil{}}, V.Why.put.hint(is_in, Nil{}, k, b, rest)):
+# the core that stays did not accept the def k: a hint with the part ps that the core got as its part
+def kept_put(is_in: Bool, +k: List<&2, Word(8n)>, +b: Word(8n), -rest: List<&2, Sl.Hint>, +book: Defs(), +ps: Names(), +wb: {Sl.Defs.within(D.Defs.keep(book, ps), ps) == True{} : Bool},
+  y: Said.Kept<D.Defs.keep(book, ps), k, b>, a: H.Listed(D.Instance{book, Nil{}}, rest)) -> H.Listed(D.Instance{book, Nil{}}, V.Why.put.hint(is_in, Nil{}, k, b, rest)):
   match is_in:
     case True{}:
-      kept_said(k, b, rest, book, wb, y, a)
+      kept_said(k, b, rest, book, ps, wb, y, a)
     case False{}:
       a
 
-def kept_all(why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +rest: List<&2, Sl.Hint>, +book: Defs(), +wb: {Sl.Defs.within(book, Sl.Defs.names(book)) == True{} : Bool}, x: Kept.Whys(book, why),
+def kept_all(why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +rest: List<&2, Sl.Hint>, +book: Defs(), +ps: Names(), +wb: {Sl.Defs.within(D.Defs.keep(book, ps), ps) == True{} : Bool}, x: Kept.Whys(D.Defs.keep(book, ps), why),
   a: H.Listed(D.Instance{book, Nil{}}, rest)) -> H.Listed(D.Instance{book, Nil{}}, V.Whys.hints(why, Nil{}, s, rest)):
   match why x:
     case Nil{} _:
       a
     case Con{V.Why{+j, +k, +b}, +more} Sp.And{y, z}:
-      kept_all(more, s, V.Why.put.hint(Y.Marks.has(k, s), Nil{}, k, b, rest), book, wb, z, kept_put(Y.Marks.has(k, s), k, b, rest, book, wb, y, a))
+      kept_all(more, s, V.Why.put.hint(Y.Marks.has(k, s), Nil{}, k, b, rest), book, ps, wb, z, kept_put(Y.Marks.has(k, s), k, b, rest, book, ps, wb, y, a))
 
-def kept_nil(+book: Defs(), +open: Names(), +w: Terms(), +cs: Names(), +why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +eo: {open == Nil{} : Names()}, +wb: {Sl.Defs.within(book, Sl.Defs.names(book)) == True{} : Bool},
-  x: Kept.Whys(D.Defs.fill(book, open, w), why)) -> H.Listed(D.Instance{book, open}, V.Whys.hints(why, V.Choices.of(D.Defs.keep(D.Defs.fill(book, open, w), cs), open), s, Nil{})):
+def kept_nil(+book: Defs(), +open: Names(), +w: Terms(), +cs: Names(), +why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +eo: {open == Nil{} : Names()}, +ps: Names(),
+  +wb: {Sl.Defs.within(D.Defs.keep(D.Defs.fill(book, open, w), ps), ps) == True{} : Bool}, x: Kept.Whys(D.Defs.keep(D.Defs.fill(book, open, w), ps), why)) ->
+  H.Listed(D.Instance{book, open}, V.Whys.hints(why, V.Choices.of(D.Defs.keep(D.Defs.fill(book, open, w), cs), open), s, Nil{})):
   +K = D.Defs.keep(D.Defs.fill(book, Nil{}, w), cs)
+  +ef : {D.Defs.keep(D.Defs.fill(book, Nil{}, w), ps) == D.Defs.keep(book, ps) : Defs()} = Equal.cong(Defs(), Defs(), d => D.Defs.keep(d, ps), D.Defs.fill(book, Nil{}, w), book, fill_open(book, w))
   %Equal.sym(Names(), open, Nil{}, eo) : H.Listed(D.Instance{book, _}, V.Whys.hints(why, V.Choices.of(D.Defs.keep(D.Defs.fill(book, _, w), cs), _), s, Nil{}))
   %Equal.sym(List<&2, Sl.Choice>, V.Choices.of(K, Nil{}), Nil{}, choices_nil(K)) : H.Listed(D.Instance{book, Nil{}}, V.Whys.hints(why, _, s, Nil{}))
-  kept_all(why, s, Nil{}, book, wb, (%fill_open(book, w) : Kept.Whys(_, why); (%eo : Kept.Whys(D.Defs.fill(book, _, w), why); x)), Unit{})
+  kept_all(why, s, Nil{}, book, ps, (%ef : {Sl.Defs.within(_, ps) == True{} : Bool}; (%eo : {Sl.Defs.within(D.Defs.keep(D.Defs.fill(book, _, w), ps), ps) == True{} : Bool}; wb)),
+    (%ef : Kept.Whys(_, why); (%eo : Kept.Whys(D.Defs.keep(D.Defs.fill(book, _, w), ps), why); x)), Unit{})
 
 # The hints of the core that stays, in an instance that fits it: it has no hole, so its book is filled as it is, and
-# no choice is made
-def kept_inst(i: D.Instance, +w: Terms(), +cs: Names(), +why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +fits: Sp.Fits(i), x: Kept.Whys(D.Instance.fill(i, w), why)) -> H.Listed(i, V.Whys.hints(why, H.Chosen(i, w, cs), s, Nil{})):
+# no choice is made. ps: the closed part that the core got
+def kept_inst(i: D.Instance, +w: Terms(), +cs: Names(), +why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +fits: Sp.Fits(i), +ps: Names(), +wb: {Sl.Defs.within(D.Defs.keep(D.Instance.fill(i, w), ps), ps) == True{} : Bool},
+  x: Kept.Whys(D.Defs.keep(D.Instance.fill(i, w), ps), why)) -> H.Listed(i, V.Whys.hints(why, H.Chosen(i, w, cs), s, Nil{})):
   match i:
     case D.Instance{+book, +open}:
       +bad = V.Hints.bad(book, Sp.Names.marked(D.Instance{book, open}))
       +A = Bool.and(V.Hints.none(bad), V.Names.none(open))
       +B = Bool.and(V.Names.are_once(Sl.Defs.names(book), Sp.Names.marked(D.Instance{book, open})), V.Index.fits(List.length(&2, Bk.Def, book)))
-      kept_nil(book, open, w, cs, why, s, names_nil(open, K.and.r(V.Hints.none(bad), V.Names.none(open), K.and.l(A, B, fits))), Bw.fits_within(D.Instance{book, open}, fits), x)
+      kept_nil(book, open, w, cs, why, s, names_nil(open, K.and.r(V.Hints.none(bad), V.Names.none(open), K.and.l(A, B, fits))), ps, wb, x)
 
 def hints_kept(b: Bool, -i: D.Instance, -ch: List<&2, Sl.Choice>, -why: List<&2, V.Why>, -c: V.Part, x: H.Listed(i, V.Whys.hints(why, ch, V.Part.s(c), Nil{}))) -> H.Listed(i, V.Failed.hints.if(b, ch, why, c)):
   match b:
@@ -279,14 +280,14 @@ def failed_heard(+i: D.Instance, +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x,
   match eh:
     case Sp.Heard.fresh{e}:
       made_true(i, w, x, sf, asked, old, step, why, sure, ks, c, open, whys_of(i, w, x, sf, asked, old, step, why, sure, e))
-    case Sp.Heard.kept{+bs, +fits, _, e, _, _, said}:
+    case Sp.Heard.kept{+bs, +fits, _, e, +ps, +closed, said}:
       +j = Made(i, w, x, asked, old, step)
       +fit = Bool.or(Fit(i, H.Kept(i, w, Pt.C(x, asked))), Bool.not(V.Choices.any(H.Chosen(i, w, Pt.C(x, asked)))))
       +kb = V.Kept.book(asked, x)
       hints_kept(Bool.and(fit, V.Job.serves(j, ks, c, open)), i, H.Chosen(i, w, Pt.C(x, asked)), why, c,
-        kept_inst(i, w, Pt.C(x, asked), why, V.Part.s(c), fits,
-          (%why_of(V.Heard.of(kb, bs, 0n, Nil{}, True{}), why, sure, e) : Kept.Whys(D.Instance.fill(i, w), _);
-            heard_kept(kb, bs, 0n, Nil{}, True{}, D.Instance.fill(i, w), V.Part.s(old), said, Unit{}))))
+        kept_inst(i, w, Pt.C(x, asked), why, V.Part.s(c), fits, ps, closed,
+          (%why_of(V.Heard.of(kb, bs, 0n, Nil{}, True{}), why, sure, e) : Kept.Whys(D.Defs.keep(D.Instance.fill(i, w), ps), _);
+            heard_kept(kb, bs, 0n, Nil{}, True{}, D.Defs.keep(D.Instance.fill(i, w), ps), V.Part.s(old), said, Unit{}))))
 
 # each hint that a question gets from a failed run is true, for all names ks and parts c
 def failed_true(+i: D.Instance, +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, f: V.Failed, +ks: Names(), +c: V.Part, +open: Names(), h: Sp.Failed.Ok(i, w, x, f)) -> H.Listed(i, V.Failed.hints(f, ks, c, open)):
