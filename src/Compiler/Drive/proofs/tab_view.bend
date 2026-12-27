@@ -42,7 +42,7 @@ def list.length(+es: Dr.Ix, m: Nat) -> {m == List.length(&2, Dr.Ent, D.Ix.list(e
       Equal.cong(Nat, Nat, z => 1n+z, p, List.length(&2, Dr.Ent, D.Ix.list(es, p)), list.length(es, p))
 
 # an entry at i or past it does not change the first p
-def list.other(+es: Dr.Ix, +i: Nat, +e: Dr.Ent, p: Nat, +h: {Nat.is_le(p, i) == True{} : Bool}) -> {D.Ix.list(Dr.Ix.set(es, i, e), p) == D.Ix.list(es, p) : Ents()}:
+def list.other(+es: Dr.Ix, +i: Nat, -e: Dr.Ent, p: Nat, +h: {Nat.is_le(p, i) == True{} : Bool}) -> {D.Ix.list(Dr.Ix.set(es, i, e), p) == D.Ix.list(es, p) : Ents()}:
   match p:
     case 0n:
       {==}
@@ -54,7 +54,7 @@ def list.other(+es: Dr.Ix, +i: Nat, +e: Dr.Ent, p: Nat, +h: {Nat.is_le(p, i) == 
       {==}
 
 # a new name m
-def list.push(+es: Dr.Ix, +m: Nat, +e: Dr.Ent) -> {D.Ix.list(Dr.Ix.set(es, m, e), 1n+m) == Con{e, D.Ix.list(es, m)} : Ents()}:
+def list.push(+es: Dr.Ix, +m: Nat, -e: Dr.Ent) -> {D.Ix.list(Dr.Ix.set(es, m, e), 1n+m) == Con{e, D.Ix.list(es, m)} : Ents()}:
   %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(Dr.Ix.set(es, m, e), m), Some{e}, Ix.set.at(es, m, e)) :
     {Con{Entry(_), D.Ix.list(Dr.Ix.set(es, m, e), m)} == Con{e, D.Ix.list(es, m)} : Ents()}
   %Equal.sym(Ents(), D.Ix.list(Dr.Ix.set(es, m, e), m), D.Ix.list(es, m), list.other(es, m, e, m, Wk.le.refl(m))) :
@@ -81,7 +81,7 @@ def list.at(+es: Dr.Ix, m: Nat, +i: Nat, h: Lt(i, m)) -> {Entry(List.get(&2, Dr.
     case 1n+(+p):
       at.if(es, p, i, Tk.spot(p, i, h), g => list.at(es, p, i, g))
 
-def set.if(+es: Dr.Ix, +p: Nat, +i: Nat, +e: Dr.Ent, s: Sigma<&2, &2, Bool, b => Tk.Spot(b, p, i)>,
+def set.if(+es: Dr.Ix, +p: Nat, +i: Nat, -e: Dr.Ent, s: Sigma<&2, &2, Bool, b => Tk.Spot(b, p, i)>,
   f: Lt(i, p) -> {D.Ix.list(Dr.Ix.set(es, i, e), p) == List.set(&2, Dr.Ent, D.Ix.list(es, p), Nat.sub(p, 1n+i), e) : Ents()}) ->
   {D.Ix.list(Dr.Ix.set(es, i, e), 1n+p) == List.set(&2, Dr.Ent, Con{Entry(Dr.Ix.get(es, p)), D.Ix.list(es, p)}, Nat.sub(p, i), e) : Ents()}:
   match s:
@@ -98,7 +98,7 @@ def set.if(+es: Dr.Ix, +p: Nat, +i: Nat, +e: Dr.Ent, s: Sigma<&2, &2, Bool, b =>
       {==}
 
 # a new entry for the name i < m
-def list.set(+es: Dr.Ix, m: Nat, +i: Nat, +e: Dr.Ent, h: Lt(i, m)) -> {D.Ix.list(Dr.Ix.set(es, i, e), m) == List.set(&2, Dr.Ent, D.Ix.list(es, m), Nat.sub(m, 1n+i), e) : Ents()}:
+def list.set(+es: Dr.Ix, m: Nat, +i: Nat, -e: Dr.Ent, h: Lt(i, m)) -> {D.Ix.list(Dr.Ix.set(es, i, e), m) == List.set(&2, Dr.Ent, D.Ix.list(es, m), Nat.sub(m, 1n+i), e) : Ents()}:
   match m:
     case 0n:
       Wk.lt.zero({D.Ix.list(Dr.Ix.set(es, i, e), 0n) == List.set(&2, Dr.Ent, D.Ix.list(es, 0n), Nat.sub(0n, 1n+i), e) : Ents()}, i, h)
@@ -343,7 +343,7 @@ def list.agree(+es: Dr.Ix, +es2: Dr.Ix, p: Nat, g: Agree(es, es2, p)) -> {D.Ix.l
       {==}
 
 # an entry at i or past it leaves the ones below p
-def agree.set(+es: Dr.Ix, +i: Nat, +e: Dr.Ent, p: Nat, +h: {Nat.is_le(p, i) == True{} : Bool}) -> Agree(Dr.Ix.set(es, i, e), es, p):
+def agree.set(+es: Dr.Ix, +i: Nat, -e: Dr.Ent, p: Nat, +h: {Nat.is_le(p, i) == True{} : Bool}) -> Agree(Dr.Ix.set(es, i, e), es, p):
   match p:
     case 0n:
       Unit{}
@@ -406,3 +406,14 @@ def right.agree(+es: Dr.Ix, +es2: Dr.Ix, p: Nat, +n: Nat, +g: Agree(es, es2, p))
       (+a, +g2) = g
       %a : {D.Ent.right(Dr.Ix.get(es, q), es, q, n, j => D.Ents.are_right(es, q, j)) == D.Ent.right(_, es2, q, n, j => D.Ents.are_right(es2, q, j)) : Bool}
       right.at(Dr.Ix.get(es, q), es, es2, q, n, list.agree(es, es2, q, g2), j => D.Ents.are_right(es, q, j), j => D.Ents.are_right(es2, q, j), +j => right.agree(es, es2, q, j, g2))
+
+# the names of the values from lo to hi do not look past the m entries
+def first.agree(-es: Dr.Ix, -es2: Dr.Ix, m: Nat, -lo: Nat, -hi: Nat, +g: Agree(es, es2, m)) -> {Dr.Ents.first.go(m, es, lo, hi) == Dr.Ents.first.go(m, es2, lo, hi) : List<&2, Dr.Sym>}:
+  match m:
+    case 0n:
+      {==}
+    case 1n+(+q):
+      (a, g2) = g
+      %a : {Dr.First.con(Dr.Ent.place.of(Dr.Ix.get(es, q)), q, lo, hi, Dr.Ents.first.go(q, es, lo, hi)) == Dr.First.con(Dr.Ent.place.of(_), q, lo, hi, Dr.Ents.first.go(q, es2, lo, hi)) : List<&2, Dr.Sym>}
+      %first.agree(es, es2, q, lo, hi, g2) : {Dr.First.con(Dr.Ent.place.of(Dr.Ix.get(es, q)), q, lo, hi, Dr.Ents.first.go(q, es, lo, hi)) == Dr.First.con(Dr.Ent.place.of(Dr.Ix.get(es, q)), q, lo, hi, _) : List<&2, Dr.Sym>}
+      {==}

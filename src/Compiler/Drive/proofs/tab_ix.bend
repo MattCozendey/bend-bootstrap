@@ -53,7 +53,7 @@ def half.le(+p: Nat, +n: Nat, h: Le(p, n)) -> Le(Nat.div(p, 2n), n):
 # ---------------------------------------
 
 # the path of n steps holds e at i
-def one.at(n: Nat, left: Bool, +i: Nat, e: Dr.Ent, h: Le(i, n)) -> {Dr.Ix.get.in(Dr.Ix.one(n, left, i, e), left, i) == Some{e} : Maybe<&2, Dr.Ent>}:
+def one.at(n: Nat, left: Bool, +i: Nat, -e: Dr.Ent, h: Le(i, n)) -> {Dr.Ix.get.in(Dr.Ix.one(n, left, i, e), left, i) == Some{e} : Maybe<&2, Dr.Ent>}:
   match n left i:
     case 0n True{} 0n:
       {==}
@@ -72,7 +72,7 @@ def one.at(n: Nat, left: Bool, +i: Nat, e: Dr.Ent, h: Le(i, n)) -> {Dr.Ix.get.in
       +k = Nat.div(p, 2n)
       one.at(m, Dr.Ix.side(k), k, e, half.le(p, m, h))
 
-def set.at.in(t: Dr.Ix, left: Bool, +i: Nat, e: Dr.Ent) -> {Dr.Ix.get.in(Dr.Ix.set.in(t, left, i, e), left, i) == Some{e} : Maybe<&2, Dr.Ent>}:
+def set.at.in(t: Dr.Ix, left: Bool, +i: Nat, -e: Dr.Ent) -> {Dr.Ix.get.in(Dr.Ix.set.in(t, left, i, e), left, i) == Some{e} : Maybe<&2, Dr.Ent>}:
   match t left i:
     case Dr.Ix.tip{} +l _:
       one.at(i, l, i, e, Wk.le.refl(i))
@@ -87,7 +87,7 @@ def set.at.in(t: Dr.Ix, left: Bool, +i: Nat, e: Dr.Ent) -> {Dr.Ix.get.in(Dr.Ix.s
       +k = Nat.div(p, 2n)
       set.at.in(r, Dr.Ix.side(k), k, e)
 
-def set.at(t: Dr.Ix, +i: Nat, e: Dr.Ent) -> {Dr.Ix.get(Dr.Ix.set(t, i, e), i) == Some{e} : Maybe<&2, Dr.Ent>}:
+def set.at(t: Dr.Ix, +i: Nat, -e: Dr.Ent) -> {Dr.Ix.get(Dr.Ix.set(t, i, e), i) == Some{e} : Maybe<&2, Dr.Ent>}:
   set.at.in(t, Dr.Ix.side(i), i, e)
 
 # Ix.get after Ix.set, at another number
@@ -139,7 +139,7 @@ def side.is(-l: Bool, +p: Nat, h: {l == Dr.Ix.side(1n+p) : Bool}) -> {l == Nat.i
   Equal.trans(Bool, l, Dr.Ix.side(1n+p), Nat.is_eq(Nat.mod(p, 2n), 0n), h, side.of(p))
 
 # the path of n steps for i holds nothing at another number j
-def one.other(n: Nat, li: Bool, +i: Nat, lj: Bool, +j: Nat, e: Dr.Ent, hi: {li == Dr.Ix.side(i) : Bool}, hj: {lj == Dr.Ix.side(j) : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}) ->
+def one.other(n: Nat, li: Bool, +i: Nat, lj: Bool, +j: Nat, -e: Dr.Ent, hi: {li == Dr.Ix.side(i) : Bool}, hj: {lj == Dr.Ix.side(j) : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}) ->
   {Dr.Ix.get.in(Dr.Ix.one(n, li, i, e), lj, j) == None{} : Maybe<&2, Dr.Ent>}:
   match n li i lj j:
     case 0n True{} 0n True{} 0n:
@@ -199,7 +199,7 @@ def one.other(n: Nat, li: Bool, +i: Nat, lj: Bool, +j: Nat, e: Dr.Ent, hi: {li =
     case 1n+(+m) False{} 1n+(+p) False{} 1n+(+q):
       one.other(m, Dr.Ix.side(Nat.div(p, 2n)), Nat.div(p, 2n), Dr.Ix.side(Nat.div(q, 2n)), Nat.div(q, 2n), e, {==}, {==}, kids.ne(False{}, p, q, side.is(False{}, p, hi), side.is(False{}, q, hj), ne))
 
-def set.other.in(t: Dr.Ix, li: Bool, +i: Nat, lj: Bool, +j: Nat, e: Dr.Ent, hi: {li == Dr.Ix.side(i) : Bool}, hj: {lj == Dr.Ix.side(j) : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}) ->
+def set.other.in(t: Dr.Ix, li: Bool, +i: Nat, lj: Bool, +j: Nat, -e: Dr.Ent, hi: {li == Dr.Ix.side(i) : Bool}, hj: {lj == Dr.Ix.side(j) : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}) ->
   {Dr.Ix.get.in(Dr.Ix.set.in(t, li, i, e), lj, j) == Dr.Ix.get.in(t, lj, j) : Maybe<&2, Dr.Ent>}:
   match t li i lj j:
     case Dr.Ix.tip{} +l0 +i0 +l1 +j0:
@@ -237,5 +237,5 @@ def set.other.in(t: Dr.Ix, li: Bool, +i: Nat, lj: Bool, +j: Nat, e: Dr.Ent, hi: 
     case Dr.Ix.bin{+e0, +l, +r} False{} 1n+(+p) False{} 1n+(+q):
       set.other.in(r, Dr.Ix.side(Nat.div(p, 2n)), Nat.div(p, 2n), Dr.Ix.side(Nat.div(q, 2n)), Nat.div(q, 2n), e, {==}, {==}, kids.ne(False{}, p, q, side.is(False{}, p, hi), side.is(False{}, q, hj), ne))
 
-def set.other(t: Dr.Ix, +i: Nat, +j: Nat, e: Dr.Ent, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> {Dr.Ix.get(Dr.Ix.set(t, i, e), j) == Dr.Ix.get(t, j) : Maybe<&2, Dr.Ent>}:
+def set.other(t: Dr.Ix, +i: Nat, +j: Nat, -e: Dr.Ent, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> {Dr.Ix.get(Dr.Ix.set(t, i, e), j) == Dr.Ix.get(t, j) : Maybe<&2, Dr.Ent>}:
   set.other.in(t, Dr.Ix.side(i), i, Dr.Ix.side(j), j, e, {==}, {==}, ne)
