@@ -241,11 +241,11 @@ type RuleOk<-ds: List<&2, Bk.Def>, -k: Mg.Name, -v: Bk.Term, -f: U32> is Data:
   RuleOk.double{ef: {f == 2 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 7n) : Mg.Name}, ev: {v == K.Kt.double() : Bk.Term}}
   RuleOk.cmp{ef: {f == 3 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 8n) : Mg.Name}, ev: {v == K.Kt.cmp() : Bk.Term}}
   RuleOk.sub{ef: {f == 4 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 9n) : Mg.Name}, ev: {v == K.Kt.sub() : Bk.Term}}
-  # a product is a sum of sums: Nat.add has its body too
+  # a product is a sum of sums: Nat.add has its body too, and is not opaque
   RuleOk.mul{
     ef: {f == 5 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 10n) : Mg.Name}, ev: {v == K.Kt.mul() : Bk.Term},
-    n: Mg.Name, T: Bk.Term, o: Bool,
-    ea: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 6n)) == Some{Bk.Def{n, T, K.Kt.add(), o}} : Maybe<Bk.Def>}}
+    n: Mg.Name, T: Bk.Term,
+    ea: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 6n)) == Some{Bk.Def{n, T, K.Kt.add(), False{}}} : Maybe<Bk.Def>}}
   # U32.from_nat calls U32.inc and has the literal 0, and U32.inc calls Word.inc
   RuleOk.nat{
     ef: {f == 6 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 11n) : Mg.Name}, ev: {v == K.Kt.nat() : Bk.Term},

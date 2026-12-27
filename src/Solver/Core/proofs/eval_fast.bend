@@ -65,8 +65,8 @@ def ruled(-c: St.Ctx, -w: Mg.Rows, -h: U32, +f: Nat, -body: U32, -H: Bk.Term, fa
       Ruled{k, eH, Rule.cmp{f_of(f, fw, 3, ef, e), ek, has_of(St.Ctx.ds(c), k, Nu.Cn(), n, T, V, K.Kt.cmp(), o, g, ek, ev)}}
     case J.Fast{+k, n, T, V, o, +fw, eH, g, pb, tb, ef, nz, St.RuleOk.sub{e, +ek, ev}}:
       Ruled{k, eH, Rule.sub{f_of(f, fw, 4, ef, e), ek, has_of(St.Ctx.ds(c), k, Nu.Bn(), n, T, V, K.Kt.sub(), o, g, ek, ev)}}
-    case J.Fast{+k, n, T, V, o, +fw, eH, g, pb, tb, ef, nz, St.RuleOk.mul{e, +ek, ev, n2, T2, o2, ea}}:
-      Ruled{k, eH, Rule.mul{f_of(f, fw, 5, ef, e), ek, has_of(St.Ctx.ds(c), k, Nu.Mn(), n, T, V, K.Kt.mul(), o, g, ek, ev), Nu.Has{n2, T2, o2, ea}}}
+    case J.Fast{+k, n, T, V, o, +fw, eH, g, pb, tb, ef, nz, St.RuleOk.mul{e, +ek, ev, n2, T2, ea}}:
+      Ruled{k, eH, Rule.mul{f_of(f, fw, 5, ef, e), ek, has_of(St.Ctx.ds(c), k, Nu.Mn(), n, T, V, K.Kt.mul(), o, g, ek, ev), Nu.Has{n2, T2, False{}, ea}}}
     case J.Fast{+k, n, T, V, o, +fw, eH, g, pb, tb, ef, nz, St.RuleOk.nat{e, +ek, ev, n1, T1, o1, e1, n2, T2, o2, e2, n3, T3, o3, e3}}:
       Ruled{k, eH, Rule.nat{f_of(f, fw, 6, ef, e), ek, Cn.Bodies{has_of(St.Ctx.ds(c), k, Cn.Fn(), n, T, V, K.Kt.nat(), o, g, ek, ev), Nu.Has{n1, T1, o1, e1}, Nu.Has{n2, T2, o2, e2}, Nu.Has{n3, T3, o3, e3}}}}
 

@@ -288,9 +288,9 @@ def rule_cut(+ds: List<&2, Bk.Def>, +ks: Pc.Ks(), -k: Mg.Name, -v: Bk.Term, -f: 
       St.RuleOk.cmp{ef, ek, ev}
     case St.RuleOk.sub{ef, ek, ev}:
       St.RuleOk.sub{ef, ek, ev}
-    case St.RuleOk.mul{ef, ek, +ev, +n, +T, +o, ea}:
-      St.RuleOk.mul{ef, ek, ev, n, T, o,
-        (%get_cut(ds, ks, Mg.Names.go(Kt.Kt.names(), 6n), mul_add(ks, (%ev : W(_, ks); hv))) : {_ == Some{Bk.Def{n, T, Kt.Kt.add(), o}} : Maybe<Bk.Def>}; ea)}
+    case St.RuleOk.mul{ef, ek, +ev, +n, +T, ea}:
+      St.RuleOk.mul{ef, ek, ev, n, T,
+        (%get_cut(ds, ks, Mg.Names.go(Kt.Kt.names(), 6n), mul_add(ks, (%ev : W(_, ks); hv))) : {_ == Some{Bk.Def{n, T, Kt.Kt.add(), False{}}} : Maybe<Bk.Def>}; ea)}
     case St.RuleOk.nat{ef, ek, +ev, n1, T1, o1, e1, n2, T2, o2, e2, n3, T3, o3, e3}:
       nat_cut(ds, ks, hw, k, v, f, ef, ek, ev, n1, T1, o1, e1, n2, T2, o2, e2, n3, T3, o3, e3, nat_two(ks, (%ev : W(_, ks); hv)))
 
