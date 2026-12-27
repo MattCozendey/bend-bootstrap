@@ -79,6 +79,8 @@ def Part.bytes(p: Ob.Part, +t: Ob.Rows, r: Bs()) -> Bs():
       L.Put(b, r)
     case Ob.Part.four{w}:
       Ob.Four(w, r)
+    case Ob.Part.eight{a, b, c, d, e, f, g, h}:
+      Ob.Four(h, Ob.Four(g, Ob.Four(f, Ob.Four(e, Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, r))))))))
     case Ob.Part.fn{s, q, u}:
       Fx.Four(Ob.Rows.fn(s, q, u, t), r)
     case Ob.Part.kind{q}:
@@ -105,6 +107,8 @@ def link.con(p: Ob.Part, -ps: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs()) -> {Ob.P
     case Ob.Part.byte{_}:
       {==}
     case Ob.Part.four{_}:
+      {==}
+    case Ob.Part.eight{_, _, _, _, _, _, _, _}:
       {==}
     case Ob.Part.fn{_, _, _}:
       {==}

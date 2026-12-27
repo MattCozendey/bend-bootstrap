@@ -70,6 +70,9 @@ type Part is Data:
   Part.byte{b: U32}
   # four bytes, the first one lowest
   Part.four{w: U32}
+  # the bytes of eight Part.four, the last one first, as in a list of parts: one cell in place of
+  # eight, and of the list cells that hold them
+  Part.eight{a: U32, b: U32, c: U32, d: U32, e: U32, f: U32, g: U32, h: U32}
   # the number of the function u of the set s of the def at p, or of the label at p, in
   # 4 bytes; the same number as the first 4 bytes of a longer one
   Part.fn{s: Nt.Side, p: Place, u: Nat}
@@ -85,6 +88,8 @@ def Part.size(p: Part) -> Nat:
       1n
     case Part.ctor{_, _, _}:
       10n
+    case Part.eight{_, _, _, _, _, _, _, _}:
+      32n
     case _:
       4n
 
@@ -428,10 +433,69 @@ def Byte.put(b: U32, r: List<&2, U32>) -> List<&2, U32>:
 def Uleb.size(x: Nat) -> Nat:
   List.length(&2, U32, Lb.Leb.unsigned(~U32, ~Byte.put, U32.from_nat(x), Nil{}))
 
+# the parts ps, the first one first, in front of r
+def Parts.back(ps: List<&2, Part>, r: List<&2, Part>) -> List<&2, Part>:
+  match ps:
+    case Nil{}:
+      r
+    case Con{p, rest}:
+      Parts.back(rest, Con{p, r})
+
+# whether ps begins with eight Part.four
+def Parts.is_eight(ps: List<&2, Part>) -> Bool:
+  match ps:
+    case Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, _}}}}}}}}:
+      True{}
+    case _:
+      False{}
+
+# the parts left to pack, and those packed, the last one first
+type Pack is Data:
+  Pack{ps: List<&2, Part>, r: List<&2, Part>}
+
+def Pack.ps(k: Pack) -> List<&2, Part>:
+  match k:
+    case Pack{ps, _}:
+      ps
+
+def Pack.r(k: Pack) -> List<&2, Part>:
+  match k:
+    case Pack{_, r}:
+      r
+
+# the eight Part.four that ps begins with as one Part.eight in front of r, and the rest of ps
+def Parts.eight(ps: List<&2, Part>, r: List<&2, Part>) -> Pack:
+  match ps:
+    case Con{Part.four{a}, Con{Part.four{b}, Con{Part.four{c}, Con{Part.four{d}, Con{Part.four{e}, Con{Part.four{f}, Con{Part.four{g}, Con{Part.four{h}, rest}}}}}}}}:
+      Pack{rest, Con{Part.eight{a, b, c, d, e, f, g, h}, r}}
+    case _:
+      Pack{ps, r}
+
+# the parts ps with each run of eight Part.four in one Part.eight, after those of r, which come
+# the last one first; n: how many parts may be left. eight: whether ps begins with eight Part.four.
+# A part that is in no such run stays the cell that it is
+def Parts.pack.go(n: Nat, eight: Bool, +ps: List<&2, Part>, r: List<&2, Part>) -> List<&2, Part>:
+  match n eight:
+    case 1n+m True{}:
+      +k = Parts.eight(ps, r)
+      Parts.pack.go(m, Parts.is_eight(Pack.ps(k)), Pack.ps(k), Pack.r(k))
+    case 1n+m False{}:
+      match ps:
+        case Con{p, +rest}:
+          Parts.pack.go(m, Parts.is_eight(rest), rest, Con{p, r})
+        case Nil{}:
+          Parts.back(r, Nil{})
+    case 0n _:
+      Parts.back(r, ps)
+
+# the parts ps of a body of n bytes, packed: a body has fewer parts than bytes, and one more
+def Parts.pack(+n: Nat, +ps: List<&2, Part>) -> List<&2, Part>:
+  Parts.pack.go(1n+n, Parts.is_eight(ps), ps, Nil{})
+
 def Obj.with(o: Out, t: U32, n: Nat, size: Nat, bs: List<&2, Body>) -> Obj:
   match o:
     case Out{i, w, ps, +m, tb}:
-      Obj{1n+n, Nat.add(Nat.add(Uleb.size(m), m), size), Con{Body{t, m, Wait.parts(i, w, ps)}, bs}, tb}
+      Obj{1n+n, Nat.add(Nat.add(Uleb.size(m), m), size), Con{Body{t, m, Parts.pack(m, Wait.parts(i, w, ps))}, bs}, tb}
 
 # o with one more function
 def Obj.add(b: Em.Body, o: Obj) -> Obj:
@@ -566,6 +630,8 @@ def Parts.bytes(ps: List<&2, Part>, +t: Rows, r: List<&2, Word(8n)>) -> List<&2,
       r
     case Con{Part.four{w}, rest}:
       Parts.bytes(rest, t, Four(w, r))
+    case Con{Part.eight{a, b, c, d, e, f, g, h}, rest}:
+      Parts.bytes(rest, t, Four(h, Four(g, Four(f, Four(e, Four(d, Four(c, Four(b, Four(a, r)))))))))
     case Con{Part.byte{b}, rest}:
       Parts.bytes(rest, t, By.Put(b, r))
     case Con{Part.fn{s, p, u}, rest}:
