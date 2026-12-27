@@ -39,10 +39,21 @@ def World.same(w: S.World, slot: U32, x: S.Same) -> S.World:
     case S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
       S.World{book, bm, defs, Array.set(S.Same, same, slot, x), seen, log, logged, turn, mark, wtop, wera, open}
 
-def Same.keep(s: S.St, +a: U32, +b: U32, r: U32) -> S.St:
+def Same.kept(s: S.St, +a: U32, +b: U32, r: U32) -> S.St:
   match s:
     case S.St{rows, left, S.Stay{heads, mask, weak, n, +g, new, w}}:
       S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, World.same(w, Same.slot(a, b), S.Same{g, a, b, r})}}
+
+def Same.keep.if(all: Bool, s: S.St, +a: U32, +b: U32) -> S.St:
+  match all:
+    case True{}:
+      E.Fact.put(s, E.FACT.same(), a, b, 1)
+    case False{}:
+      s
+
+# a and b convert (r = 1) or not (0), in this def; and in all defs when they convert and are of the book or its arena
+def Same.keep(s: S.St, +a: U32, +b: U32, +r: U32) -> S.St:
+  Same.keep.if(Bool.and(U32.is_eq(r, 1), E.Fact.is_far(U32.or(a, b))), Same.kept(s, a, b, r), a, b)
 
 # 0 unknown, 1 they do not convert, 2 they do
 def Same.hit(x: S.Same, g: U32, a: U32, b: U32) -> Nat:
@@ -75,10 +86,28 @@ def Same.sought(o: Sought, rows: Array<S.Row>, left: U32, heads: Array<S.Head>, 
   Sought{w, k} = o
   Known{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, k}
 
-def Same.get(s: S.St, a: U32, b: U32) -> Known:
+def Same.all(r: S.St & U32) -> Known:
+  (s, +v) = r
+  Known{s, Bool.pick(Nat, U32.is_zero(v), 0n, 2n)}
+
+def Same.far.if(far: Bool, s: S.St, +a: U32, +b: U32) -> Known:
+  match far:
+    case True{}:
+      Same.all(E.Fact.get(s, E.FACT.same(), a, b))
+    case False{}:
+      Known{s, 0n}
+
+def Same.near(k: Known, +a: U32, +b: U32) -> Known:
+  match k:
+    case Known{s, 0n}:
+      Same.far.if(E.Fact.is_far(U32.or(a, b)), s, a, b)
+    case k:
+      k
+
+def Same.get(s: S.St, +a: U32, +b: U32) -> Known:
   match s:
     case S.St{rows, left, S.Stay{heads, mask, weak, n, +g, new, w}}:
-      Same.sought(Same.world(w, a, b, g), rows, left, heads, mask, weak, n, g, new)
+      Same.near(Same.sought(Same.world(w, a, b, g), rows, left, heads, mask, weak, n, g, new), a, b)
 
 # Questions
 # ---------

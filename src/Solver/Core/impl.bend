@@ -63,10 +63,10 @@ def Places.near(rows: Nat, n: Nat) -> Nat:
 # the store has 2^rows terms, 2^book heads and 2^names names. The finder of the book is the one that St
 # has while the book is read. Each step makes one term at most, so the steps are the terms that fit
 def St.new(+rows: Nat, +book: Nat, +names: Nat, left: U32) -> S.St:
-  S.St{Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), left, S.Stay{Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Weak, Places.near(rows, 20n), S.Weak{0, 0, 0}), 1, 1, 0, S.World{
+  S.St{Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), left, S.Stay{Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Weak, 21n, S.Weak{0, 0, 0}), 1, 1, 0, S.World{
       Array.new(S.Head, Places.near(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
-      Array.new(S.Same, Places.near(rows, 16n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
-      0, 0, 0, 0, 1, False{}}}}
+      Array.new(S.Same, 20n, S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
+      0, 0, 0, 0, 0, False{}}}}
 
 def Names.new(+letters: Nat, names: Nat) -> R.Names:
   R.Names{
@@ -277,7 +277,7 @@ def Core.first() -> Core:
     R.Reader{
       S.St{Array.new(S.Row, 0n, S.Row{0, 0, 0, 0, 0}), 0, S.Stay{Array.new(S.Head, 0n, S.Head{0, 0}), 0, Array.new(S.Weak, 0n, S.Weak{0, 0, 0}), 1, 1, 0, S.World{
           Array.new(S.Head, 0n, S.Head{0, 0}), 0, Array.new(S.Def, 0n, S.Def{0, 0, 0, 0}), Array.new(S.Same, 0n, S.Same{0, 0, 0, 0}),
-          Array.new(U32, 0n, 0), Array.new(U32, 0n, 0), 0, 0, 0, 0, 1, False{}}}},
+          Array.new(U32, 0n, 0), Array.new(U32, 0n, 0), 0, 0, 0, 0, 0, False{}}}},
       R.Names{Array.new(R.Letter, 0n, R.Letter{0, 0, 0}), Array.new(U32, 0n, 0), 0, 0, 0, Array.new(U32, 0n, 0), 0, 0},
       Nil{}, Array.new(U32, 0n, 0), 0, True{}},
     Array.new(U32, 0n, 0), 0, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, False{}, 0, 0, 0}

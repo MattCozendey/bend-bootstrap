@@ -265,12 +265,12 @@ type Thawed is Type:
 def St.thaw(s: S.St, room: U32) -> Thawed:
   match s:
     case S.St{rows, _, S.Stay{near, _, weak, _, g, _, S.World{book, +bm, defs, same, seen, log, logged, turn, +mark, _, wera, open}}}:
-      Thawed{S.St{rows, U32.sub(room, mark), S.Stay{book, bm, weak, mark, 1, 0, S.World{near, bm, defs, same, seen, log, logged, turn, mark, mark, wera, open}}}, g}
+      Thawed{S.St{rows, U32.sub(room, mark), S.Stay{book, bm, weak, mark, 1, 0, S.World{near, bm, defs, same, seen, log, logged, turn, mark, mark, 0, open}}}, g}
 
 def St.freeze(s: S.St, g: U32) -> S.St:
   match s:
     case S.St{rows, _, S.Stay{book, _, weak, +n, _, _, S.World{near, bm, defs, same, seen, log, logged, turn, _, _, wera, open}}}:
-      S.St{rows, 0, S.Stay{near, S.Mask.small(), weak, n, g, 2147483648, S.World{book, bm, defs, same, seen, log, logged, turn, n, n, wera, open}}}
+      S.St{rows, 0, S.Stay{near, S.Mask.small(), weak, n, g, 2147483648, S.World{book, bm, defs, same, seen, log, logged, turn, n, n, 0, open}}}
 
 def Names.one(r: O.Names & U32) -> O.Names:
   (x, _) = r

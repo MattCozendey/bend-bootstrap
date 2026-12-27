@@ -469,7 +469,7 @@ def Past.log(r: Log, rs: Array<S.Row>, heads: Array<S.Head>, +bm: U32, weak: Arr
   book: Array<S.Head>, defs: Array<S.Def>, same: Array<S.Same>, seen: Array<U32>, turn: U32, nk: T.Tab<U32>, kn: T.Tab<U32>, next: U32) -> Past:
   match r:
     case Log{log, ks}:
-      Past{Bld{S.St{rs, 0, S.Stay{book, bm, weak, mark, 1, 0, S.World{heads, bm, defs, same, seen, log, 0, turn, mark, mark, 1, False{}}}}, nk, kn, next}, out, g, ks}
+      Past{Bld{S.St{rs, 0, S.Stay{book, bm, weak, mark, 1, 0, S.World{heads, bm, defs, same, seen, log, 0, turn, mark, mark, 0, False{}}}}, nk, kn, next}, out, g, ks}
 
 def Past.of(b: Bld, rows: U32) -> Past:
   match b:
