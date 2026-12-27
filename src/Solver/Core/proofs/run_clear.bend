@@ -442,6 +442,19 @@ def cleared_if(sure: Bool, +ds: Defs(), +ps: R.Names(), +old: R.Names(), +why: W
     case False{}:
       K.ff(Sp.Piece<cs, D.Defs.keep(ds, cs)>, hs)
 
+def sure_of(h: V.Heard) -> Bool:
+  match h:
+    case V.Heard{_, sure}:
+      sure
+
+# a sure run is not one of the core that stays: what it heard is fresh
+def heard_true(+i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +j: V.Job, +why: Whys(), +sure: Bool, hs: {sure == True{} : Bool}, h: Sp.Heard.Of<i, w, x, j, V.Heard{why, sure}>) -> {V.Job.heard(j, x) == V.Heard{why, sure} : V.Heard}:
+  match h:
+    case Sp.Heard.fresh{e}:
+      e
+    case Sp.Heard.kept{+bs, _, _, e, _}:
+      K.ff({V.Job.heard(j, x) == V.Heard{why, sure} : V.Heard}, Equal.trans(Bool, False{}, sure, True{}, Equal.cong(V.Heard, Bool, y => sure_of(y), V.Heard{Sp.Heard.why(V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{})), False{}}, V.Heard{why, sure}, e), hs))
+
 # the failed run clears the names cs, which hold all that they rest on: they are a piece of the filled book
 def failed_piece(+i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, f: V.Failed, +ks: R.Names(), +cs: R.Names(), eb: {V.Part.book(Failed.p(f), x) == D.Defs.keep(D.Instance.fill(i, w), Sp.Part.ks(Failed.p(f))) : Defs()},
   hp: {Th.Names.within(cs, Sp.Part.ks(Failed.p(f))) == True{} : Bool}, hc: Rests(D.Instance.fill(i, w), cs, D.Defs.keep(D.Instance.fill(i, w), cs)), h: Sp.Failed.Ok(i, w, x, f), +e: {V.Failed.clears(f, ks, V.Part.of(cs)) == True{} : Bool}) -> Sp.Piece<cs, D.Defs.keep(D.Instance.fill(i, w), cs)>:
@@ -451,4 +464,4 @@ def failed_piece(+i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, f: V.Faile
       +r = K.and.r(sure, Bool.and(Y.Names.in(ks, V.Part.s(p)), Bool.not(V.Whys.meet(why, V.Marks.of(cs)))), e)
       cleared_if(sure, ds, Sp.Part.ks(p), Sp.Part.ks(old), why, cs, hp, hc, K.and.l(sure, Bool.and(Y.Names.in(ks, V.Part.s(p)), Bool.not(V.Whys.meet(why, V.Marks.of(cs)))), e),
         not_true(V.Whys.meet(why, V.Marks.of(cs)), K.and.r(Y.Names.in(ks, V.Part.s(p)), Bool.not(V.Whys.meet(why, V.Marks.of(cs))), r)), xs,
-        job_heard(asked, p, old, step, ch, fit, ds, x, V.Heard{why, sure}, eb, mo, eh))
+        job_heard(asked, p, old, step, ch, fit, ds, x, V.Heard{why, sure}, eb, mo, heard_true(i, w, x, V.Job{asked, p, old, step, ch, fit}, why, sure, K.and.l(sure, Bool.and(Y.Names.in(ks, V.Part.s(p)), Bool.not(V.Whys.meet(why, V.Marks.of(cs)))), e), eh)))
