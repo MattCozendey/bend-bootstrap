@@ -253,7 +253,7 @@ def paid(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
 
 # the page after the work y, which is split once
 def paid_y(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, y: V.Paid & V.Stay, -c: V.Compiled, held: P.Held(X), +i: D.Instance, +batch: Qs(), +next: Nat, +again: Bool, -fuel: U32, +limits: Contract.Limits,
-  w: Rw.Went<i, c, fuel, P.Paid.c(Pair.fst(V.Paid, V.Stay, y)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))>, hs: Sp.Stay.Ok(Pair.snd(V.Paid, V.Stay, y), Sp.Stay.book(i)),
+  w: Rw.Went<i, c, fuel, P.Paid.c(Pair.fst(V.Paid, V.Stay, y)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))>, hs: Sp.Stay.Part<Pair.snd(V.Paid, V.Stay, y), i>,
   e: Ended<i, batch, Core(P.Paid.c(Pair.fst(V.Paid, V.Stay, y))), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))>, -R: P.Solved(X) -> Type, k: Pages(X, i, batch, limits, R)) ->
   R(F.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, y, held, P.Limits.m(limits), P.Limits.room(limits), batch, D.Questions.drop(next, batch), next, again)):
   match y limits:
@@ -263,13 +263,13 @@ def paid_y(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List
 # what k gets of the work of the core: what the compiled instance after it says, that the core that stays after it
 # still has the book, and that something is known of each question, or no fuel is left
 def Goes(i: D.Instance, qs: Qs(), c: V.Compiled, fuel: U32, -G: V.Paid & V.Stay -> Type) -> Type:
-  @y: V.Paid & V.Stay -> Rw.Went<i, c, fuel, P.Paid.c(Pair.fst(V.Paid, V.Stay, y)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))> -> Sp.Stay.Ok(Pair.snd(V.Paid, V.Stay, y), Sp.Stay.book(i)) ->
+  @y: V.Paid & V.Stay -> Rw.Went<i, c, fuel, P.Paid.c(Pair.fst(V.Paid, V.Stay, y)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))> -> Sp.Stay.Part<Pair.snd(V.Paid, V.Stay, y), i> ->
     Ended<i, qs, Core(P.Paid.c(Pair.fst(V.Paid, V.Stay, y))), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))> -> G(y)
 
 # R holds of the page, when something is known of each question after the work of the core, or no fuel is left, and R
 # holds of each page for which that is so. The core that stays is linear, so core looks at the work once
 def page_ends(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: D.Instance, +batch: Qs(), -implied: Contract.ImpliedVerdict, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits,
-  core: @+c: V.Compiled -> @+again: Bool -> @st: V.Stay -> Sp.Represents(c, i) -> Sp.Stay.Ok(st, Sp.Stay.book(i)) -> @-G: (V.Paid & V.Stay -> Type) -> Goes(i, batch, c, fuel, G) -> G(V.Compiled.work(c, fuel, batch, again, st)),
+  core: @+c: V.Compiled -> @+again: Bool -> @st: V.Stay -> Sp.Represents(c, i) -> Sp.Stay.Part<st, i> -> @-G: (V.Paid & V.Stay -> Type) -> Goes(i, batch, c, fuel, G) -> G(V.Compiled.work(c, fuel, batch, again, st)),
   -R: P.Solved(X) -> Type, k: Pages(X, i, batch, limits, R)) -> R(F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits)):
   match s h limits:
     case F.Session{V.Session{+c, +asked, +left, +next, +again}, held, st} Tuple{Sp.Serves.Of{+r, +eb, +el}, hs} Contract.Limits{+la, +lw, +ln, +lo}:

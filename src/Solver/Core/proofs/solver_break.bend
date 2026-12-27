@@ -254,16 +254,16 @@ def norm_kept(fits: Bool, -c: Cr.Core, -c2: Cr.Core, -at: Nm.Trie<U32>, h: Norm(
       Empty.absurd(Norm(False{}, V.Stay.kept{c2, at}), h)
 
 # a page takes again the core that stays
-def or_norm(fits: Bool, st: V.Stay, -x: Sh.Shelf, h: Norm(fits, st)) -> {V.Stay.or(fits, st, x) == st : V.Stay}:
+def or_norm(fits: Bool, st: V.Stay, -x: Sh.Shelf, -ks: List<&2, List<&2, Word(8n)>>, h: Norm(fits, st)) -> {V.Stay.or(fits, st, x, ks) == st : V.Stay}:
   match fits st:
     case True{} V.Stay.kept{_, _}:
       {==}
     case False{} V.Stay.none{}:
       {==}
     case True{} V.Stay.none{}:
-      Empty.absurd({V.Stay.or(True{}, V.Stay.none{}, x) == V.Stay.none{} : V.Stay}, h)
+      Empty.absurd({V.Stay.or(True{}, V.Stay.none{}, x, ks) == V.Stay.none{} : V.Stay}, h)
     case False{} V.Stay.kept{c, at}:
-      Empty.absurd({V.Stay.or(False{}, V.Stay.kept{c, at}, x) == V.Stay.kept{c, at} : V.Stay}, h)
+      Empty.absurd({V.Stay.or(False{}, V.Stay.kept{c, at}, x, ks) == V.Stay.kept{c, at} : V.Stay}, h)
 
 # x: what the first page leaves, and s its core. y: what one page with all the fuel leaves. b: the fuel of the second page
 type Cut<-i: S.Instance, -names: Nm.Trie<Bool>, -over: Nm.Trie<Bool>, -qs: List<&2, S.Question>, -again: Bool, -fits: Bool, -b: Nat, -x: V.Worked & V.Stay, -y: V.Worked & V.Stay> is Data:
@@ -283,7 +283,7 @@ def idle_all(b: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: 
     case 0n:
       {==}
     case 1n+(+m):
-      Equal.cong(V.Work, V.Worked, w => Pair.fst(V.Worked, V.Stay, V.Work.go(1n+m, w, i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t)))), V.Work.of(t, i, names, over, qs, again), V.Work.idle{t}, h)
+      Equal.cong(V.Work, V.Worked, w => Pair.fst(V.Worked, V.Stay, V.Work.go(1n+m, w, i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names(qs, names)))), V.Work.of(t, i, names, over, qs, again), V.Work.idle{t}, h)
 
 def wait_all(b: Nat, +t: V.Tried, +r: V.Run, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +fits: Bool, st: V.Stay, h: {V.Work.of(V.Tried.wait(t, r), i, names, over, qs, again) == V.Work.run{t, r} : V.Work}, hn: Norm(fits, st)) ->
   {Pair.fst(V.Worked, V.Stay, V.Work.all(b, V.Tried.wait(t, r), i, names, over, qs, again, fits, st)) == Pair.fst(V.Worked, V.Stay, V.Work.go(b, V.Work.run{t, r}, i, names, over, qs, again, st)) : V.Worked}:
@@ -291,7 +291,7 @@ def wait_all(b: Nat, +t: V.Tried, +r: V.Run, +i: S.Instance, +names: Nm.Trie<Boo
     case 0n:
       {==}
     case 1n+(+m):
-      %Equal.sym(V.Stay, V.Stay.or(fits, st, V.Tried.x(V.Tried.wait(t, r))), st, or_norm(fits, st, V.Tried.x(V.Tried.wait(t, r)), hn)) :
+      %Equal.sym(V.Stay, V.Stay.or(fits, st, V.Tried.x(V.Tried.wait(t, r)), V.Asks.names(qs, names)), st, or_norm(fits, st, V.Tried.x(V.Tried.wait(t, r)), V.Asks.names(qs, names), hn)) :
         {Pair.fst(V.Worked, V.Stay, V.Work.go(1n+m, V.Work.of(V.Tried.wait(t, r), i, names, over, qs, again), i, names, over, qs, again, _)) == Pair.fst(V.Worked, V.Stay, V.Work.go(1n+m, V.Work.run{t, r}, i, names, over, qs, again, st)) : V.Worked}
       Equal.cong(V.Work, V.Worked, w => Pair.fst(V.Worked, V.Stay, V.Work.go(1n+m, w, i, names, over, qs, again, st)), V.Work.of(V.Tried.wait(t, r), i, names, over, qs, again), V.Work.run{t, r}, h)
 
@@ -301,11 +301,19 @@ def kept_cut(r: List<&2, Word(8n)> & Cr.Core, +j: V.Job, +t: V.Tried, +at: Nm.Tr
     case (+bs, c2):
       ih(V.Work.of(V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t), i, names, over, qs, again), V.Stay.kept{c2, at}, of_stays(V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t), i, names, over, qs, again), norm_kept(fits, c, c2, at, hn))
 
+def held_cut(held: Bool, +j: V.Job, +t: V.Tried, c: Cr.Core, +at: Nm.Trie<U32>, +a: Nat, +b: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +fits: Bool, hn: Norm(fits, V.Stay.kept{c, at}), ih: @w: V.Work -> @st: V.Stay -> Stays(i, names, over, qs, again, w) -> Norm(fits, st) -> Cut<i, names, over, qs, again, fits, b, V.Work.go(a, w, i, names, over, qs, again, st), V.Work.go(Nat.add(a, b), w, i, names, over, qs, again, st)>) ->
+  Cut<i, names, over, qs, again, fits, b, V.Work.paid(V.Work.ran(V.Job.held(held, j, t, c, at), i, names, over, qs, again), w => st => V.Work.go(a, w, i, names, over, qs, again, st)), V.Work.paid(V.Work.ran(V.Job.held(held, j, t, c, at), i, names, over, qs, again), w => st => V.Work.go(Nat.add(a, b), w, i, names, over, qs, again, st))>:
+  match held:
+    case True{}:
+      kept_cut(V.Kept.job(V.Job.again(j, t), V.Tried.x(t), at, c), V.Job.again(j, t), t, at, a, b, i, names, over, qs, again, fits, c, hn, ih)
+    case False{}:
+      ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Stay.kept{c, at}, of_stays(V.Tried.run(j, t), i, names, over, qs, again), hn)
+
 def ran_cut(stays: Bool, +j: V.Job, +t: V.Tried, st: V.Stay, +a: Nat, +b: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +fits: Bool, hn: Norm(fits, st), ih: @w: V.Work -> @st: V.Stay -> Stays(i, names, over, qs, again, w) -> Norm(fits, st) -> Cut<i, names, over, qs, again, fits, b, V.Work.go(a, w, i, names, over, qs, again, st), V.Work.go(Nat.add(a, b), w, i, names, over, qs, again, st)>) ->
   Cut<i, names, over, qs, again, fits, b, V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(a, w, i, names, over, qs, again, st)), V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(Nat.add(a, b), w, i, names, over, qs, again, st))>:
   match stays st:
     case True{} V.Stay.kept{c, +at}:
-      kept_cut(V.Kept.job(V.Job.again(j, t), V.Tried.x(t), at, c), V.Job.again(j, t), t, at, a, b, i, names, over, qs, again, fits, c, hn, ih)
+      held_cut(V.Names.held(V.Job.asked(j), at), j, t, c, at, a, b, i, names, over, qs, again, fits, hn, ih)
     case True{} V.Stay.none{}:
       ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Stay.none{}, of_stays(V.Tried.run(j, t), i, names, over, qs, again), hn)
     case False{} st:
@@ -337,7 +345,7 @@ def all_cut(a: Nat, +b: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>,
     case 0n _ st:
       Cut.wait{t, st, {==}, {==}}
     case 1n+(+a) True{} V.Stay.none{}:
-      go_cut(1n+a, b, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, True{}, V.Stay.of(Sh.Shelf.defs(V.Tried.x(t))), of_stays(t, i, names, over, qs, again), Unit{})
+      go_cut(1n+a, b, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, True{}, V.Stay.of(V.Part.book(V.Names.part(V.Asks.names(qs, names), V.Tried.x(t)), V.Tried.x(t))), of_stays(t, i, names, over, qs, again), Unit{})
     case 1n+(+a) True{} V.Stay.kept{c, +at}:
       go_cut(1n+a, b, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, True{}, V.Stay.kept{c, at}, of_stays(t, i, names, over, qs, again), Unit{})
     case 1n+(+a) False{} st:
@@ -353,10 +361,17 @@ def kept_least(r: List<&2, Word(8n)> & Cr.Core, +j: V.Job, +t: V.Tried, +at: Nm.
     case (+bs, c2):
       ih(V.Work.of(V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t), i, names, over, qs, again), V.Stay.kept{c2, at})
 
+def held_least(held: Bool, +j: V.Job, +t: V.Tried, c: Cr.Core, +at: Nm.Trie<U32>, +a: Nat, +m: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, ih: @w: V.Work -> @st: V.Stay -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.go(a, w, i, names, over, qs, again, st))), m))) -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Job.held(held, j, t, c, at), i, names, over, qs, again), w => st => V.Work.go(a, w, i, names, over, qs, again, st)))), m)):
+  match held:
+    case True{}:
+      kept_least(V.Kept.job(V.Job.again(j, t), V.Tried.x(t), at, c), V.Job.again(j, t), t, at, a, m, i, names, over, qs, again, ih)
+    case False{}:
+      ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Stay.kept{c, at})
+
 def ran_least(stays: Bool, +j: V.Job, +t: V.Tried, st: V.Stay, +a: Nat, +m: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, ih: @w: V.Work -> @st: V.Stay -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.go(a, w, i, names, over, qs, again, st))), m))) -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(a, w, i, names, over, qs, again, st)))), m)):
   match stays st:
     case True{} V.Stay.kept{c, +at}:
-      kept_least(V.Kept.job(V.Job.again(j, t), V.Tried.x(t), at, c), V.Job.again(j, t), t, at, a, m, i, names, over, qs, again, ih)
+      held_least(V.Names.held(V.Job.asked(j), at), j, t, c, at, a, m, i, names, over, qs, again, ih)
     case True{} V.Stay.none{}:
       ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Stay.none{})
     case False{} st:
@@ -388,7 +403,7 @@ def all_least(a: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over:
     case 0n:
       {==}
     case 1n+(+a):
-      go_least(1n+a, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t)), 1n+a, K.le.refl(1n+a))
+      go_least(1n+a, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names(qs, names)), 1n+a, K.le.refl(1n+a))
 
 # After the first page
 # --------------------
@@ -475,4 +490,4 @@ def all_more(n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: 
     case 0n:
       G.same(t)
     case 1n+(+n):
-      or_more(1n+n, t, i, names, over, qs, V.Stay.or(fits, st, V.Tried.x(t)), St.or_is(fits, st, V.Tried.x(t), Sp.Stay.book(i), i, u => Wd.shelf_book(t, i, h, ew), hs, hf), h, ew)
+      or_more(1n+n, t, i, names, over, qs, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names(qs, names)), St.or_is(fits, st, V.Tried.x(t), Sp.Stay.book(i), i, u => Wd.shelf_book(t, i, h, ew), hs, hf), h, ew)
