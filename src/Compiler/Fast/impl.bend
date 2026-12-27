@@ -169,23 +169,30 @@ def Rules.of(+ds: List<&2, Bk.Def>, ns: List<&2, List<&2, Word(8n)>>) -> List<&2
 # Swaps
 # -----
 
-# the rule for the call of k on xs, and its index in rs from i on
+# the rule for the call of k on xs, and its index in rs
 type Hit is Data:
   Hit{i: Nat, r: Sw.Rule}
 
-def Hit.if(b: Bool, +i: Nat, +r: Sw.Rule, other: Unit -> Maybe<&2, Hit>) -> Maybe<&2, Hit>:
+def Hit.next(m: Maybe<&2, Hit>) -> Maybe<&2, Hit>:
+  match m:
+    case Some{Hit{i, r}}:
+      Some{Hit{1n+i, r}}
+    case None{}:
+      None{}
+
+def Hit.if(b: Bool, +r: Sw.Rule, other: Unit -> Maybe<&2, Hit>) -> Maybe<&2, Hit>:
   match b:
     case True{}:
-      Some{Hit{i, r}}
+      Some{Hit{0n, r}}
     case False{}:
-      other(Unit{})
+      Hit.next(other(Unit{}))
 
-def Rules.hit(rs: List<&2, Sw.Rule>, +i: Nat, +k: List<&2, Word(8n)>, +xs: List<&2, Ev.Arg>) -> Maybe<&2, Hit>:
+def Rules.hit(rs: List<&2, Sw.Rule>, +k: List<&2, Word(8n)>, +xs: List<&2, Ev.Arg>) -> Maybe<&2, Hit>:
   match rs:
     case Nil{}:
       None{}
     case Con{Sw.Rule{+first, +j, +n, +bs, +b, +A, +R}, rest}:
-      Hit.if(Sd.Name.is_eq(j, k) && Sw.Binds.take(bs, xs), i, Sw.Rule{first, j, n, bs, b, A, R}, u => Rules.hit(rest, 1n+i, k, xs))
+      Hit.if(Sd.Name.is_eq(j, k) && Sw.Binds.take(bs, xs), Sw.Rule{first, j, n, bs, b, A, R}, u => Rules.hit(rest, k, xs))
 
 def Hit.term(m: Maybe<&2, Hit>, xs: List<&2, Ev.Arg>) -> Maybe<Bk.Term>:
   match m:
@@ -198,7 +205,7 @@ def Hit.term(m: Maybe<&2, Hit>, xs: List<&2, Ev.Arg>) -> Maybe<Bk.Term>:
 def Call.swap(+rs: List<&2, Sw.Rule>, h: Bk.Term, +xs: List<&2, Ev.Arg>) -> Maybe<Bk.Term>:
   match h:
     case Bk.Term.Ref{+k}:
-      Hit.term(Rules.hit(rs, 0n, k, xs), xs)
+      Hit.term(Rules.hit(rs, k, xs), xs)
     case _:
       None{}
 
@@ -236,17 +243,18 @@ def Term.swap(+rs: List<&2, Sw.Rule>, t: Bk.Term) -> Bk.Term:
     case u:
       u
 
-# a leaf t of a case tree, swapped when it stays a leaf
-def Leaf.pick(b: Bool, t: Bk.Term, u: Bk.Term) -> Bk.Term:
-  match b:
-    case True{}:
-      t
-    case False{}:
+# a leaf t of a case tree, swapped when it stays a leaf: t, when the test of a leaf fails for t or
+# for what it becomes
+def Leaf.if(bt: Bool, bu: Bool, t: Bk.Term, u: Bk.Term) -> Bk.Term:
+  match bt bu:
+    case False{} False{}:
       u
+    case _ _:
+      t
 
 def Leaf.swap(+rs: List<&2, Sw.Rule>, +t: Bk.Term) -> Bk.Term:
   +u = Term.swap(rs, t)
-  Leaf.pick(Lv.Term.node(u), t, u)
+  Leaf.if(Lv.Term.node(t), Lv.Term.node(u), t, u)
 
 def Node.pick(b: Bool, node: Unit -> Bk.Term, leaf: Unit -> Bk.Term) -> Bk.Term:
   match b:
@@ -254,6 +262,14 @@ def Node.pick(b: Bool, node: Unit -> Bk.Term, leaf: Unit -> Bk.Term) -> Bk.Term:
       node(Unit{})
     case False{}:
       leaf(Unit{})
+
+# u, when it is a node of a case tree as t is; else t
+def Node.keep(b: Bool, t: Bk.Term, u: Bk.Term) -> Bk.Term:
+  match b:
+    case True{}:
+      u
+    case False{}:
+      t
 
 # the body t with its leaves swapped (Sw.Tree)
 def Body.swap(+rs: List<&2, Sw.Rule>, t: Bk.Term) -> Bk.Term:
@@ -267,8 +283,9 @@ def Body.swap(+rs: List<&2, Sw.Rule>, t: Bk.Term) -> Bk.Term:
     case Bk.Term.Efq{}:
       Bk.Term.Efq{}
     case Bk.Term.App{+q, +f, Bk.Term.Var{+v}}:
+      +u = {Bk.Term.App{q, Body.swap(rs, f), Bk.Term.Var{v}} : Bk.Term}
       Node.pick(Lv.Term.node(Bk.Term.App{q, f, Bk.Term.Var{v}}),
-        u => Bk.Term.App{q, Body.swap(rs, f), Bk.Term.Var{v}}, u => Leaf.swap(rs, Bk.Term.App{q, f, Bk.Term.Var{v}}))
+        x => Node.keep(Lv.Term.node(u), Bk.Term.App{q, f, Bk.Term.Var{v}}, u), x => Leaf.swap(rs, Bk.Term.App{q, f, Bk.Term.Var{v}}))
     case +u:
       Leaf.swap(rs, u)
 
