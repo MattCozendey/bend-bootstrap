@@ -75,6 +75,14 @@ def join.same(-m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie
       (h1, h2) = h
       join.same(m, px, t, u, rest, Pm.Names.add(ms, n), k, F.add.hd(ms, n, k, hk), h2, add.tl(m, px, t, u, ms, n, k, hk, g, h1))
 
+def calls.when(b: Bool, -p: Pm.Prim, -us: List<&2, Pm.Prim>, -cs: List<&2, List<&2, Word(8n)>>, -m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>,
+  h: Sp.Same(1n+m, px, t, u, cs)) -> Sp.Same(1n+m, px, t, u, So.calls(Pm.Fit.when(b, Pm.Fit{p, us, cs}))):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      Unit{}
+
 def calls.if(ok: Bool, -p: Pm.Prim, -us: List<&2, Pm.Prim>, ns: List<&2, List<&2, Word(8n)>>, -m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>, +r: Pm.Ren,
   h: Sp.Same(1n+m, px, t, u, Pm.Ren.names(r, tl(ns)))) -> Sp.Same(1n+m, px, t, u, So.calls(Pm.Fit.back(r, Pm.Fit.if(ok, p, us, ns)))):
   match ok ns:
@@ -84,8 +92,8 @@ def calls.if(ok: Bool, -p: Pm.Prim, -us: List<&2, Pm.Prim>, ns: List<&2, List<&2
       Unit{}
     case True{} Nil{}:
       Unit{}
-    case True{} Con{_, _}:
-      h
+    case True{} Con{_, +cs}:
+      calls.when(Pm.Ren.ok(r), p, us, Pm.Ren.names(r, cs), m, px, t, u, h)
 
 def calls.row(r0: Pm.Row, -p: Pm.Prim, +ns: List<&2, List<&2, Word(8n)>>, b: Bk.Term, -m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>, +r: Pm.Ren,
   h: Sp.Same(1n+m, px, t, u, Pm.Ren.names(r, tl(ns)))) -> Sp.Same(1n+m, px, t, u, So.calls(Pm.Fit.back(r, Pm.Row.fit(r0, p, ns, b)))):

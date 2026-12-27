@@ -834,9 +834,12 @@ def ok.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>
 
 def live.has(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +p: Pm.Prim, +b: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, g: @+ns: List<&2, List<&2, Word(8n)>> -> {live(Fc.Def.args(Nv.Term.is_fun(G.tm(p, ns)), G.tm(p, ns))) == True{} : Bool}, h: Pr.Has(ds, k, p)) ->
   {live(Fc.Def.args(Nv.Term.is_fun(v), v)) == True{} : Bool}:
-  (+ns, hb) = h
-  %Fw.some.inj(G.tm(p, Con{k, ns}), v, Equal.trans(Maybe<Bk.Term>, Some{G.tm(p, Con{k, ns})}, Gh.bod(El.Book.get(ds, k)), Some{v}, Equal.sym(Maybe<Bk.Term>, Gh.bod(El.Book.get(ds, k)), Some{G.tm(p, Con{k, ns})}, hb), b)) : {live(Fc.Def.args(Nv.Term.is_fun(_), _)) == True{} : Bool}
-  g(Con{k, ns})
+  (+ok, e) = h
+  (+ns, hb) = e
+  %Fw.some.inj(Pm.Term.ren(Pm.Px.ren(Pm.Px.of(k)), G.tm(p, Con{Pm.Ren.name(Pm.Px.ren(Pm.Px.of(k)), k), ns})), v, Equal.trans(Maybe<Bk.Term>, Some{Pm.Term.ren(Pm.Px.ren(Pm.Px.of(k)), G.tm(p, Con{Pm.Ren.name(Pm.Px.ren(Pm.Px.of(k)), k), ns}))}, Gh.bod(El.Book.get(ds, k)), Some{v}, Equal.sym(Maybe<Bk.Term>, Gh.bod(El.Book.get(ds, k)), Some{Pm.Term.ren(Pm.Px.ren(Pm.Px.of(k)), G.tm(p, Con{Pm.Ren.name(Pm.Px.ren(Pm.Px.of(k)), k), ns}))}, hb), b)) :
+    {live(Fc.Def.args(Nv.Term.is_fun(_), _)) == True{} : Bool}
+  %Equal.sym(List<&2, Bool>, Fc.Def.args(Nv.Term.is_fun(Pm.Term.ren(Pm.Px.ren(Pm.Px.of(k)), G.tm(p, Con{Pm.Ren.name(Pm.Px.ren(Pm.Px.of(k)), k), ns}))), Pm.Term.ren(Pm.Px.ren(Pm.Px.of(k)), G.tm(p, Con{Pm.Ren.name(Pm.Px.ren(Pm.Px.of(k)), k), ns}))), Fc.Def.args(Nv.Term.is_fun(G.tm(p, Con{Pm.Ren.name(Pm.Px.ren(Pm.Px.of(k)), k), ns})), G.tm(p, Con{Pm.Ren.name(Pm.Px.ren(Pm.Px.of(k)), k), ns})), Pr.args.ren(Pm.Px.ren(Pm.Px.of(k)), ok, G.tm(p, Con{Pm.Ren.name(Pm.Px.ren(Pm.Px.of(k)), k), ns}))) : {live(_) == True{} : Bool}
+  g(Con{Pm.Ren.name(Pm.Px.ren(Pm.Px.of(k)), k), ns})
 
 def live.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +a: Fc.Arith, +b: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, h: Prim.is(ds, k, a)) -> {live(Fc.Def.args(Nv.Term.is_fun(v), v)) == True{} : Bool}:
   (+p, +hp, +ha) = h

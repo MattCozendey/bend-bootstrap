@@ -538,18 +538,18 @@ def Fit.names(f: Maybe<&2, Pm.Fit>, js: List<&2, List<&2, Word(8n)>>, go: List<&
     case None{}:
       js
 
-# the names cs, and those that the defs of t with these names depend on. n: how
-# deep their calls go
-def Prims.under(n: Nat, +t: Nm.Trie<Bk.Def>, cs: List<&2, List<&2, Word(8n)>>, js: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+# the names cs, and those that the defs of t with these names depend on, read
+# through the Ren of px. n: how deep their calls go
+def Prims.under(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, cs: List<&2, List<&2, Word(8n)>>, js: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match n cs:
     case 1n++m Con{+c, rest}:
-      Con{c, Fit.names(Pm.Def.fit(Nm.Trie.get(Bk.Def, c, t), c), Prims.under(1n+m, t, rest, js), ds => ks => Prims.under(m, t, ds, ks))}
+      Con{c, Fit.names(Pm.Def.fit(px, Nm.Trie.get(Bk.Def, c, t), c), Prims.under(px, 1n+m, t, rest, js), ds => ks => Prims.under(px, m, t, ds, ks))}
     case _ _:
       js
 
 # the names that Prims.at(t, k) depends on
-def Prims.names(t: Nm.Trie<Bk.Def>, k: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
-  Prims.under(1n+Pm.Prims.depth(), t, [k], Nil{})
+def Prims.names(t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
+  Prims.under(Pm.Px.of(k), 1n+Pm.Prims.depth(), t, [k], Nil{})
 
 def Names.has(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> Bool:
   match ks:

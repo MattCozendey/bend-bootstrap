@@ -2071,11 +2071,18 @@ def Row.fit(r: Row, p: Prim, +ns: List<&2, List<&2, Word(8n)>>, b: Bk.Term) -> M
     case Row{us, v}:
       Fit.if(Term.is_eq(b, Pat.term(v, ns, Pg.Program.name.unit())), p, us, ns)
 
-# m, with the names of the book for those that it calls
+def Fit.when(ok: Bool, f: Fit) -> Maybe<&2, Fit>:
+  match ok:
+    case True{}:
+      Some{f}
+    case False{}:
+      None{}
+
+# m, with the names of the book for those that it calls, when r is a swap
 def Fit.back(+r: Ren, m: Maybe<&2, Fit>) -> Maybe<&2, Fit>:
   match m:
     case Some{Fit{p, us, cs}}:
-      Some{Fit{p, us, Ren.names(r, cs)}}
+      Fit.when(Ren.ok(r), Fit{p, us, Ren.names(r, cs)})
     case None{}:
       None{}
 
