@@ -87,19 +87,20 @@ def part_at(+i: D.Instance, +t: V.Tried, +more: Tries(), +turns: Turns(), +q: D.
 
 # The core that stays is linear, so the proofs of each page get a core built again from its commands (Ls.copy)
 def costs_from(+i: D.Instance, +t: V.Tried, +more: Tries(), +turns: Turns(), +q: D.Question, +k: Name(), +units: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
-  +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +room0: Bool, m: Maybe<&2, Ls.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, +closed: Ad.Closed(i, pk), +read: Ls.Reads(m, Ad.Part(i, pk)), l: Fuel(k, units, Co.At(i, t, more, turns), q, room0)) -> Costs<Co.At(i, t, more, turns), Ad.S0(m, pk, i), i, q, k, units>:
+  +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +room0: Bool, m: Maybe<&2, Ls.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, +closed: Ad.Closed(i, pk), +read: Ls.Reads(m, Ad.Part(i, pk)), +fi: Sp.Stay.Fits(i, Ad.S0(m, pk, i)), l: Fuel(k, units, Co.At(i, t, more, turns), q, room0)) -> Costs<Co.At(i, t, more, turns), Ad.S0(m, pk, i), i, q, k, units>:
   +m = m
   +p = Cy.says_back(Cc.Asked(i, q), i, Co.Whole(i), t, more, turns, room0, k, units, us, tt, l)
   Costs{Cc.fair(i, q, t, eg, tt, more, k, units, p),
-    +room => +j => +mm => l2 => whole_at(i, t, more, turns, q, k, units, eg, tt, ts, us, p, Ad.S0(m, pk, i), Ad.ok_at(m, pk, i, closed, read), room, j, mm, l2),
-    +paid => +left => nz => e => +room => part_at(i, t, more, turns, q, k, units, eg, tt, ts, us, p, Ad.S0(m, pk, i), Ad.ok_at(m, pk, i, closed, read), paid, left, nz, e, room)}
+    +room => +j => +mm => l2 => whole_at(i, t, more, turns, q, k, units, eg, tt, ts, us, p, Ad.S0(m, pk, i), Ad.ok_at(m, pk, i, closed, read, fi), room, j, mm, l2),
+    +paid => +left => nz => e => +room => part_at(i, t, more, turns, q, k, units, eg, tt, ts, us, p, Ad.S0(m, pk, i), Ad.ok_at(m, pk, i, closed, read, fi), paid, left, nz, e, room)}
 
 def costs_copy(+i: D.Instance, +t: V.Tried, +more: Tries(), +turns: Turns(), +q: D.Question, +k: Name(), +units: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
   +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +room0: Bool, -st: V.Stay, x: Ad.Copy<st, i>, l: Fuel(k, units, Co.At(i, t, more, turns), q, room0)) -> Costs<Co.At(i, t, more, turns), st, i, q, k, units>:
   match x:
-    case Ad.Copy{+pk, +closed, Ls.Copy{m, e, +read}}:
+    case Ad.Copy{+pk, +closed, Ls.Copy{+m, +e, +read}, +f0}:
+      +fi = {(%e : Sp.Stay.Fits(i, _); f0) : Sp.Stay.Fits(i, Ad.S0(m, pk, i))}
       %Equal.sym(V.Stay, st, Ad.S0(m, pk, i), e) : Costs<Co.At(i, t, more, turns), _, i, q, k, units>
-      costs_from(i, t, more, turns, q, k, units, eg, tt, ts, us, room0, m, pk, closed, read, l)
+      costs_from(i, t, more, turns, q, k, units, eg, tt, ts, us, room0, m, pk, closed, read, fi, l)
 
 def costs_at(+i: D.Instance, +t: V.Tried, +more: Tries(), +turns: Turns(), +q: D.Question, +k: Name(), +units: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
   +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +room0: Bool, st: V.Stay, hs: Sp.Stay.Part<st, i>, l: Fuel(k, units, Co.At(i, t, more, turns), q, room0)) -> Costs<Co.At(i, t, more, turns), st, i, q, k, units>:
@@ -193,9 +194,10 @@ def back(~X: Type, s: F.Session<X>, -batch: List<&2, D.Question>, -d: V.Compiled
 def kept_copy(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +d: V.Compiled, r: Sp.Represents(d, i), +c: V.Compiled, -held: P.Held(X), +q: D.Question, +room: Bool, +k: Name(), +units: U32, ec: {d == c : V.Compiled}, -st: V.Stay, x: Ad.Copy<st, i>, l: Fuel(k, units, d, q, room)) ->
   Says(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, F.Kept{c, held, st}):
   match x:
-    case Ad.Copy{+pk, +closed, Ls.Copy{+m, e, +read}}:
+    case Ad.Copy{+pk, +closed, Ls.Copy{+m, +e, +read}, +f0}:
+      +fi = {(%e : Sp.Stay.Fits(i, _); f0) : Sp.Stay.Fits(i, Ad.S0(m, pk, i))}
       %Equal.sym(V.Stay, st, Ad.S0(m, pk, i), e) : Says(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, F.Kept{c, held, _})
-      says_of(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, c, held, m, pk, (%ec : Costs<_, Ad.S0(m, pk, i), i, q, k, units>; costs(i, d, r, q, room, k, units, Ad.S0(m, pk, i), Ad.ok_at(m, pk, i, closed, read))(l)))
+      says_of(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, c, held, m, pk, (%ec : Costs<_, Ad.S0(m, pk, i), i, q, k, units>; costs(i, d, r, q, room, k, units, Ad.S0(m, pk, i), Ad.ok_at(m, pk, i, closed, read, fi))(l)))
 
 def kept_back(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +d: V.Compiled, r: Sp.Represents(d, i), +c: V.Compiled, -held: P.Held(X), st: V.Stay, +q: D.Question, +room: Bool, +k: Name(), +units: U32, b: Back<d, c, st, i>, l: Fuel(k, units, d, q, room)) ->
   Says(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, F.Kept{c, held, st}):
