@@ -7,6 +7,7 @@ import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../spec.bend as S
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
+import ../impl.bend as Cr
 import ../solver_spec.bend as Sp
 import ../shelf.bend as Sh
 import ../ones.bend as O
@@ -14,6 +15,9 @@ import ../rest.bend as Y
 import ./solver_fuel.bend as Fu
 import ./solver_grow.bend as G
 import ./solver_work.bend as W
+import ../../../Compiler/shared/wasm/num.bend as N
+import ./solver_stay.bend as St
+import ./solver_worked.bend as Wd
 
 # The work of the core over a page break
 # ======================================
@@ -215,146 +219,250 @@ def of_stays(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<B
       +ws = V.Wants.of(qs, names, False{}, x, parts, fails, Sl.Instance.open(i), over)
       then_stays(Bool.or(V.Wants.any(ws), Bool.not(again)), ws, u => V.Wants.of(qs, names, True{}, x, parts, fails, Sl.Instance.open(i), over), runs, i, names, over, qs, again, world, x, parts, ones, fails, glances, r => {==})
 
-def pay_stays(j: V.Job, l: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, h: Stays(i, names, over, qs, again, V.Work.run{t, V.Run{j, l}})) -> Stays(i, names, over, qs, again, V.Work.pay(V.Run{j, l}, t, i, names, over, qs, again)):
-  match l:
-    case 0n:
-      of_stays(V.Tried.run(j, t), i, names, over, qs, again)
-    case 1n:
-      of_stays(V.Tried.run(j, t), i, names, over, qs, again)
-    case 1n+(1n+(+l)):
-      +n => hn => h(n, K.le.trans(n, 1n+l, 2n+l, hn, K.le.succ(l, l, K.le.refl(l))))
-
 # Two pages, and one
 # ------------------
+#
+# st: the core that stays. Both sides take the same first steps with it, so a proof splits it once for both; at the cut
+# it stays what it is (Norm): the core that stays, when the instance fits, and none when it does not
 
-# x: what the first page leaves. y: what one page with all the fuel leaves. b: the fuel of the second page
-type Cut<-i: S.Instance, -names: Nm.Trie<Bool>, -over: Nm.Trie<Bool>, -qs: List<&2, S.Question>, -again: Bool, -b: Nat, -x: V.Worked, -y: V.Worked> is Data:
-  Cut.idle{n: Nat, t: V.Tried, ex: {x == V.Worked{n, t} : V.Worked}, ey: {y == V.Worked{Nat.add(n, b), t} : V.Worked}, et: {V.Work.all(b, t, i, names, over, qs, again) == V.Worked{b, t} : V.Worked}}
-  Cut.wait{t: V.Tried, ex: {x == V.Worked{0n, t} : V.Worked}, ey: {V.Work.all(b, t, i, names, over, qs, again) == y : V.Worked}}
+def Norm(fits: Bool, st: V.Stay) -> Data:
+  match fits st:
+    case True{} V.Stay.kept{_, _}:
+      Unit
+    case False{} V.Stay.none{}:
+      Unit
+    case True{} V.Stay.none{}:
+      Empty
+    case False{} V.Stay.kept{_, _}:
+      Empty
 
-def go_idle(n: Nat, -t: V.Tried, -i: S.Instance, -names: Nm.Trie<Bool>, -over: Nm.Trie<Bool>, -qs: List<&2, S.Question>, -again: Bool) -> {V.Work.go(n, V.Work.idle{t}, i, names, over, qs, again) == V.Worked{n, t} : V.Worked}:
+def norm_kept(fits: Bool, -c: Cr.Core, -c2: Cr.Core, -at: Nm.Trie<U32>, h: Norm(fits, V.Stay.kept{c, at})) -> Norm(fits, V.Stay.kept{c2, at}):
+  match fits:
+    case True{}:
+      Unit{}
+    case False{}:
+      Empty.absurd(Norm(False{}, V.Stay.kept{c2, at}), h)
+
+# a page takes again the core that stays
+def or_norm(fits: Bool, st: V.Stay, -x: Sh.Shelf, h: Norm(fits, st)) -> {V.Stay.or(fits, st, x) == st : V.Stay}:
+  match fits st:
+    case True{} V.Stay.kept{_, _}:
+      {==}
+    case False{} V.Stay.none{}:
+      {==}
+    case True{} V.Stay.none{}:
+      Empty.absurd({V.Stay.or(True{}, V.Stay.none{}, x) == V.Stay.none{} : V.Stay}, h)
+    case False{} V.Stay.kept{c, at}:
+      Empty.absurd({V.Stay.or(False{}, V.Stay.kept{c, at}, x) == V.Stay.kept{c, at} : V.Stay}, h)
+
+# x: what the first page leaves, and s its core. y: what one page with all the fuel leaves. b: the fuel of the second page
+type Cut<-i: S.Instance, -names: Nm.Trie<Bool>, -over: Nm.Trie<Bool>, -qs: List<&2, S.Question>, -again: Bool, -fits: Bool, -b: Nat, -x: V.Worked & V.Stay, -y: V.Worked & V.Stay> is Data:
+  Cut.idle{n: Nat, t: V.Tried, -s: V.Stay, ex: {x == (V.Worked{n, t}, s) : V.Worked & V.Stay}, ey: {Pair.fst(V.Worked, V.Stay, y) == V.Worked{Nat.add(n, b), t} : V.Worked},
+    et: {Pair.fst(V.Worked, V.Stay, V.Work.all(b, t, i, names, over, qs, again, fits, s)) == V.Worked{b, t} : V.Worked}}
+  Cut.wait{t: V.Tried, -s: V.Stay, ex: {x == (V.Worked{0n, t}, s) : V.Worked & V.Stay}, ey: {Pair.fst(V.Worked, V.Stay, V.Work.all(b, t, i, names, over, qs, again, fits, s)) == Pair.fst(V.Worked, V.Stay, y) : V.Worked}}
+
+def go_idle(n: Nat, -t: V.Tried, -i: S.Instance, -names: Nm.Trie<Bool>, -over: Nm.Trie<Bool>, -qs: List<&2, S.Question>, -again: Bool, -st: V.Stay) -> {V.Work.go(n, V.Work.idle{t}, i, names, over, qs, again, st) == (V.Worked{n, t}, st) : V.Worked & V.Stay}:
   match n:
     case 0n:
       {==}
     case 1n+_:
       {==}
 
-def idle_all(b: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, h: {V.Work.of(t, i, names, over, qs, again) == V.Work.idle{t} : V.Work}) -> {V.Work.all(b, t, i, names, over, qs, again) == V.Worked{b, t} : V.Worked}:
+def idle_all(b: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, -fits: Bool, -st: V.Stay, h: {V.Work.of(t, i, names, over, qs, again) == V.Work.idle{t} : V.Work}) -> {Pair.fst(V.Worked, V.Stay, V.Work.all(b, t, i, names, over, qs, again, fits, st)) == V.Worked{b, t} : V.Worked}:
   match b:
     case 0n:
       {==}
     case 1n+(+m):
-      Equal.cong(V.Work, V.Worked, w => V.Work.go(1n+m, w, i, names, over, qs, again), V.Work.of(t, i, names, over, qs, again), V.Work.idle{t}, h)
+      Equal.cong(V.Work, V.Worked, w => Pair.fst(V.Worked, V.Stay, V.Work.go(1n+m, w, i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t)))), V.Work.of(t, i, names, over, qs, again), V.Work.idle{t}, h)
 
-def wait_all(b: Nat, +t: V.Tried, +r: V.Run, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, h: {V.Work.of(V.Tried.wait(t, r), i, names, over, qs, again) == V.Work.run{t, r} : V.Work}) ->
-  {V.Work.all(b, V.Tried.wait(t, r), i, names, over, qs, again) == V.Work.go(b, V.Work.run{t, r}, i, names, over, qs, again) : V.Worked}:
+def wait_all(b: Nat, +t: V.Tried, +r: V.Run, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +fits: Bool, st: V.Stay, h: {V.Work.of(V.Tried.wait(t, r), i, names, over, qs, again) == V.Work.run{t, r} : V.Work}, hn: Norm(fits, st)) ->
+  {Pair.fst(V.Worked, V.Stay, V.Work.all(b, V.Tried.wait(t, r), i, names, over, qs, again, fits, st)) == Pair.fst(V.Worked, V.Stay, V.Work.go(b, V.Work.run{t, r}, i, names, over, qs, again, st)) : V.Worked}:
   match b:
     case 0n:
       {==}
     case 1n+(+m):
-      Equal.cong(V.Work, V.Worked, w => V.Work.go(1n+m, w, i, names, over, qs, again), V.Work.of(V.Tried.wait(t, r), i, names, over, qs, again), V.Work.run{t, r}, h)
+      %Equal.sym(V.Stay, V.Stay.or(fits, st, V.Tried.x(V.Tried.wait(t, r))), st, or_norm(fits, st, V.Tried.x(V.Tried.wait(t, r)), hn)) :
+        {Pair.fst(V.Worked, V.Stay, V.Work.go(1n+m, V.Work.of(V.Tried.wait(t, r), i, names, over, qs, again), i, names, over, qs, again, _)) == Pair.fst(V.Worked, V.Stay, V.Work.go(1n+m, V.Work.run{t, r}, i, names, over, qs, again, st)) : V.Worked}
+      Equal.cong(V.Work, V.Worked, w => Pair.fst(V.Worked, V.Stay, V.Work.go(1n+m, w, i, names, over, qs, again, st)), V.Work.of(V.Tried.wait(t, r), i, names, over, qs, again), V.Work.run{t, r}, h)
 
-def go_cut(a: Nat, +b: Nat, w: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, h: Stays(i, names, over, qs, again, w)) ->
-  Cut<i, names, over, qs, again, b, V.Work.go(a, w, i, names, over, qs, again), V.Work.go(Nat.add(a, b), w, i, names, over, qs, again)>:
+def kept_cut(r: V.Heard & Cr.Core, +j: V.Job, +t: V.Tried, +at: Nm.Trie<U32>, +a: Nat, +b: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +fits: Bool, -c: Cr.Core, hn: Norm(fits, V.Stay.kept{c, at}), ih: @w: V.Work -> @st: V.Stay -> Stays(i, names, over, qs, again, w) -> Norm(fits, st) -> Cut<i, names, over, qs, again, fits, b, V.Work.go(a, w, i, names, over, qs, again, st), V.Work.go(Nat.add(a, b), w, i, names, over, qs, again, st)>) ->
+  Cut<i, names, over, qs, again, fits, b, V.Work.paid(V.Work.ran(V.Tried.kept(r, j, t, at), i, names, over, qs, again), w => st => V.Work.go(a, w, i, names, over, qs, again, st)), V.Work.paid(V.Work.ran(V.Tried.kept(r, j, t, at), i, names, over, qs, again), w => st => V.Work.go(Nat.add(a, b), w, i, names, over, qs, again, st))>:
+  match r:
+    case (+y, c2):
+      ih(V.Work.of(V.Tried.heard(y, j, t), i, names, over, qs, again), V.Stay.kept{c2, at}, of_stays(V.Tried.heard(y, j, t), i, names, over, qs, again), norm_kept(fits, c, c2, at, hn))
+
+def ran_cut(stays: Bool, +j: V.Job, +t: V.Tried, st: V.Stay, +a: Nat, +b: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +fits: Bool, hn: Norm(fits, st), ih: @w: V.Work -> @st: V.Stay -> Stays(i, names, over, qs, again, w) -> Norm(fits, st) -> Cut<i, names, over, qs, again, fits, b, V.Work.go(a, w, i, names, over, qs, again, st), V.Work.go(Nat.add(a, b), w, i, names, over, qs, again, st)>) ->
+  Cut<i, names, over, qs, again, fits, b, V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(a, w, i, names, over, qs, again, st)), V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(Nat.add(a, b), w, i, names, over, qs, again, st))>:
+  match stays st:
+    case True{} V.Stay.kept{c, +at}:
+      kept_cut(V.Kept.job(j, V.Tried.x(t), at, c), j, t, at, a, b, i, names, over, qs, again, fits, c, hn, ih)
+    case True{} V.Stay.none{}:
+      ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Stay.none{}, of_stays(V.Tried.run(j, t), i, names, over, qs, again), hn)
+    case False{} st:
+      ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), st, of_stays(V.Tried.run(j, t), i, names, over, qs, again), hn)
+
+def pay_cut(+j: V.Job, l: Nat, +t: V.Tried, st: V.Stay, +a: Nat, +b: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +fits: Bool, h: Stays(i, names, over, qs, again, V.Work.run{t, V.Run{j, l}}), hn: Norm(fits, st), ih: @w: V.Work -> @st: V.Stay -> Stays(i, names, over, qs, again, w) -> Norm(fits, st) -> Cut<i, names, over, qs, again, fits, b, V.Work.go(a, w, i, names, over, qs, again, st), V.Work.go(Nat.add(a, b), w, i, names, over, qs, again, st)>) ->
+  Cut<i, names, over, qs, again, fits, b, V.Work.paid(V.Work.pay(V.Run{j, l}, t, i, names, over, qs, again, st), w => st => V.Work.go(a, w, i, names, over, qs, again, st)), V.Work.paid(V.Work.pay(V.Run{j, l}, t, i, names, over, qs, again, st), w => st => V.Work.go(Nat.add(a, b), w, i, names, over, qs, again, st))>:
+  match l:
+    case 0n:
+      ran_cut(V.Job.stays(j), j, t, st, a, b, i, names, over, qs, again, fits, hn, ih)
+    case 1n:
+      ran_cut(V.Job.stays(j), j, t, st, a, b, i, names, over, qs, again, fits, hn, ih)
+    case 1n+(1n+(+l)):
+      ih(V.Work.run{t, V.Run{j, 1n+l}}, st, +n => hn2 => h(n, K.le.trans(n, 1n+l, 2n+l, hn2, K.le.succ(l, l, K.le.refl(l)))), hn)
+
+def go_cut(a: Nat, +b: Nat, w: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +fits: Bool, st: V.Stay, h: Stays(i, names, over, qs, again, w), hn: Norm(fits, st)) ->
+  Cut<i, names, over, qs, again, fits, b, V.Work.go(a, w, i, names, over, qs, again, st), V.Work.go(Nat.add(a, b), w, i, names, over, qs, again, st)>:
   match a w h:
     case +a V.Work.idle{+t} h:
-      Cut.idle{a, t, go_idle(a, t, i, names, over, qs, again), go_idle(Nat.add(a, b), t, i, names, over, qs, again), idle_all(b, t, i, names, over, qs, again, h)}
+      Cut.idle{a, t, st, go_idle(a, t, i, names, over, qs, again, st), Equal.cong(V.Worked & V.Stay, V.Worked, z => Pair.fst(V.Worked, V.Stay, z), V.Work.go(Nat.add(a, b), V.Work.idle{t}, i, names, over, qs, again, st), (V.Worked{Nat.add(a, b), t}, st), go_idle(Nat.add(a, b), t, i, names, over, qs, again, st)), idle_all(b, t, i, names, over, qs, again, fits, st, h)}
     case 0n V.Work.run{+t, V.Run{+j, +l}} h:
-      Cut.wait{V.Tried.wait(t, V.Run{j, l}), {==}, wait_all(b, t, V.Run{j, l}, i, names, over, qs, again, h(l, K.le.refl(l)))}
-    case 1n+a V.Work.run{+t, V.Run{+j, +l}} h:
-      go_cut(a, b, V.Work.pay(V.Run{j, l}, t, i, names, over, qs, again), i, names, over, qs, again, pay_stays(j, l, t, i, names, over, qs, again, h))
+      Cut.wait{V.Tried.wait(t, V.Run{j, l}), st, {==}, wait_all(b, t, V.Run{j, l}, i, names, over, qs, again, fits, st, h(l, K.le.refl(l)), hn)}
+    case 1n+(+a) V.Work.run{+t, V.Run{+j, l}} h:
+      pay_cut(j, l, t, st, a, b, i, names, over, qs, again, fits, h, hn, +w => st => h => hn => go_cut(a, b, w, i, names, over, qs, again, fits, st, h, hn))
 
-def all_cut(a: Nat, +b: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool) ->
-  Cut<i, names, over, qs, again, b, V.Work.all(a, t, i, names, over, qs, again), V.Work.all(Nat.add(a, b), t, i, names, over, qs, again)>:
-  match a:
-    case 0n:
-      Cut.wait{t, {==}, {==}}
-    case 1n+(+a):
-      go_cut(1n+a, b, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, of_stays(t, i, names, over, qs, again))
+def all_cut(a: Nat, +b: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +fits: Bool, st: V.Stay) ->
+  Cut<i, names, over, qs, again, fits, b, V.Work.all(a, t, i, names, over, qs, again, fits, st), V.Work.all(Nat.add(a, b), t, i, names, over, qs, again, fits, st)>:
+  match a fits st:
+    case 0n _ st:
+      Cut.wait{t, st, {==}, {==}}
+    case 1n+(+a) True{} V.Stay.none{}:
+      go_cut(1n+a, b, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, True{}, V.Stay.of(Sh.Shelf.defs(V.Tried.x(t))), of_stays(t, i, names, over, qs, again), Unit{})
+    case 1n+(+a) True{} V.Stay.kept{c, +at}:
+      go_cut(1n+a, b, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, True{}, V.Stay.kept{c, at}, of_stays(t, i, names, over, qs, again), Unit{})
+    case 1n+(+a) False{} st:
+      go_cut(1n+a, b, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, False{}, V.Stay.none{}, of_stays(t, i, names, over, qs, again), Unit{})
 
 def Worked.n(x: V.Worked) -> Nat:
   match x:
     case V.Worked{n, _}:
       n
 
-def go_least(a: Nat, w: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool) -> Is(Nat.is_le(Worked.n(V.Work.go(a, w, i, names, over, qs, again)), a)):
+def kept_least(r: V.Heard & Cr.Core, +j: V.Job, +t: V.Tried, +at: Nm.Trie<U32>, +a: Nat, +m: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, ih: @w: V.Work -> @st: V.Stay -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.go(a, w, i, names, over, qs, again, st))), m))) -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Tried.kept(r, j, t, at), i, names, over, qs, again), w => st => V.Work.go(a, w, i, names, over, qs, again, st)))), m)):
+  match r:
+    case (+y, c2):
+      ih(V.Work.of(V.Tried.heard(y, j, t), i, names, over, qs, again), V.Stay.kept{c2, at})
+
+def ran_least(stays: Bool, +j: V.Job, +t: V.Tried, st: V.Stay, +a: Nat, +m: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, ih: @w: V.Work -> @st: V.Stay -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.go(a, w, i, names, over, qs, again, st))), m))) -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(a, w, i, names, over, qs, again, st)))), m)):
+  match stays st:
+    case True{} V.Stay.kept{c, +at}:
+      kept_least(V.Kept.job(j, V.Tried.x(t), at, c), j, t, at, a, m, i, names, over, qs, again, ih)
+    case True{} V.Stay.none{}:
+      ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Stay.none{})
+    case False{} st:
+      ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), st)
+
+def pay_least(r: V.Run, +t: V.Tried, st: V.Stay, +a: Nat, +m: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, ih: @w: V.Work -> @st: V.Stay -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.go(a, w, i, names, over, qs, again, st))), m))) -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.pay(r, t, i, names, over, qs, again, st), w => st => V.Work.go(a, w, i, names, over, qs, again, st)))), m)):
+  match r:
+    case V.Run{+j, 0n}:
+      ran_least(V.Job.stays(j), j, t, st, a, m, i, names, over, qs, again, ih)
+    case V.Run{+j, 1n}:
+      ran_least(V.Job.stays(j), j, t, st, a, m, i, names, over, qs, again, ih)
+    case V.Run{+j, 1n+(1n+(+l))}:
+      ih(V.Work.run{t, V.Run{j, 1n+l}}, st)
+
+# m: a bound of a
+def go_least(+a: Nat, w: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, st: V.Stay, +m: Nat, hm: Is(Nat.is_le(a, m))) -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.go(a, w, i, names, over, qs, again, st))), m)):
   match a w:
     case +a V.Work.idle{+t}:
-      %Equal.sym(V.Worked, V.Work.go(a, V.Work.idle{t}, i, names, over, qs, again), V.Worked{a, t}, go_idle(a, t, i, names, over, qs, again)) : Is(Nat.is_le(Worked.n(_), a))
-      K.le.refl(a)
+      %Equal.sym(V.Worked & V.Stay, V.Work.go(a, V.Work.idle{t}, i, names, over, qs, again, st), (V.Worked{a, t}, st), go_idle(a, t, i, names, over, qs, again, st)) : Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, _)), m))
+      hm
     case 0n V.Work.run{t, r}:
-      {==}
+      K.le.of_zero(m)
     case 1n+(+a) V.Work.run{+t, +r}:
-      +w = V.Work.pay(r, t, i, names, over, qs, again)
-      K.le.succ(Worked.n(V.Work.go(a, w, i, names, over, qs, again)), a, go_least(a, w, i, names, over, qs, again))
+      pay_least(r, t, st, a, m, i, names, over, qs, again, +w => st => go_least(a, w, i, names, over, qs, again, st, m, K.le.trans(a, 1n+a, m, K.le.succ(a, a, K.le.refl(a)), hm)))
 
 # no more is left than there was
-def all_least(a: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool) -> Is(Nat.is_le(Worked.n(V.Work.all(a, t, i, names, over, qs, again)), a)):
+def all_least(a: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +fits: Bool, st: V.Stay) -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.all(a, t, i, names, over, qs, again, fits, st))), a)):
   match a:
     case 0n:
       {==}
     case 1n+(+a):
-      go_least(1n+a, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again)
+      go_least(1n+a, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t)), 1n+a, K.le.refl(1n+a))
 
 # After the first page
 # --------------------
 #
 # When each question had an answer, the core can get larger sizes too. That tells more, and nothing less.
 
-def At(n: Nat, w: V.Work, i: S.Instance, names: Nm.Trie<Bool>, over: Nm.Trie<Bool>, qs: List<&2, S.Question>, again: Bool) -> V.Tried:
-  G.Worked.t(V.Work.go(n, w, i, names, over, qs, again))
+def At(n: Nat, w: V.Work, i: S.Instance, names: Nm.Trie<Bool>, over: Nm.Trie<Bool>, qs: List<&2, S.Question>, again: Bool, st: V.Stay) -> V.Tried:
+  G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.go(n, w, i, names, over, qs, again, st)))
 
-# the page with larger sizes tells at least as much
-def Tells(+n: Nat, w: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>) -> Type:
+# the page with larger sizes tells at least as much. st: the core that stays. Without larger sizes the work stops where
+# the other one goes on, so the first run is a prefix of the second, and a proof splits st once for both
+def Tells(+n: Nat, w: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, st: V.Stay) -> Type:
   +w = w
-  G.Grows<At(n, w, i, names, over, qs, False{}), At(n, w, i, names, over, qs, True{})>
+  G.Grows<At(n, w, i, names, over, qs, False{}, st), At(n, w, i, names, over, qs, True{}, st)>
 
 def Runs.tell(+n: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>) -> Type:
-  @r: V.Run -> @u: V.Tried -> W.Work.Ok(i, V.Work.run{u, r}) -> Tells(n, V.Work.run{u, r}, i, names, over, qs)
+  @r: V.Run -> @u: V.Tried -> @st: V.Stay -> W.Work.Ok(i, V.Work.run{u, r}) -> Sp.Stay.Ok(st, Sp.Stay.book(i)) -> St.Stay.Fits(i, st) -> Wd.World.Is(i, u) -> Tells(n, V.Work.run{u, r}, i, names, over, qs, st)
 
-def work_more(+n: Nat, w: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, h: W.Work.Ok(i, w), go: Runs.tell(n, i, names, over, qs)) -> Tells(n, w, i, names, over, qs):
+def work_more(+n: Nat, w: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, st: V.Stay, h: W.Work.Ok(i, w), hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), +sf: St.Stay.Fits(i, st), +ew: Wd.World.Is(i, G.Work.t(w)), go: Runs.tell(n, i, names, over, qs)) -> Tells(n, w, i, names, over, qs, st):
   match w h:
     case V.Work.idle{+t} _:
-      %Equal.sym(V.Worked, V.Work.go(n, V.Work.idle{t}, i, names, over, qs, False{}), V.Worked{n, t}, go_idle(n, t, i, names, over, qs, False{})) : G.Grows<G.Worked.t(_), At(n, V.Work.idle{t}, i, names, over, qs, True{})>
-      %Equal.sym(V.Worked, V.Work.go(n, V.Work.idle{t}, i, names, over, qs, True{}), V.Worked{n, t}, go_idle(n, t, i, names, over, qs, True{})) : G.Grows<t, G.Worked.t(_)>
+      %Equal.sym(V.Worked & V.Stay, V.Work.go(n, V.Work.idle{t}, i, names, over, qs, False{}, st), (V.Worked{n, t}, st), go_idle(n, t, i, names, over, qs, False{}, st)) : G.Grows<G.Worked.t(Pair.fst(V.Worked, V.Stay, _)), At(n, V.Work.idle{t}, i, names, over, qs, True{}, st)>
+      %Equal.sym(V.Worked & V.Stay, V.Work.go(n, V.Work.idle{t}, i, names, over, qs, True{}, st), (V.Worked{n, t}, st), go_idle(n, t, i, names, over, qs, True{}, st)) : G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, _))>
       G.same(t)
     case V.Work.run{+t, +r} h:
-      go(r, t, h)
+      go(r, t, st, h, hs, sf, ew)
 
-def idle_more(+n: Nat, +t: V.Tried, +w: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, g: G.Grows<t, G.Work.t(w)>, h: W.Work.Ok(i, w)) -> G.Grows<At(n, V.Work.idle{t}, i, names, over, qs, False{}), At(n, w, i, names, over, qs, True{})>:
-  %Equal.sym(V.Worked, V.Work.go(n, V.Work.idle{t}, i, names, over, qs, False{}), V.Worked{n, t}, go_idle(n, t, i, names, over, qs, False{})) : G.Grows<G.Worked.t(_), At(n, w, i, names, over, qs, True{})>
-  G.then(t, G.Work.t(w), At(n, w, i, names, over, qs, True{}), g, G.go(n, w, i, names, over, qs, True{}, h))
+def idle_more(+n: Nat, +t: V.Tried, +w: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, st: V.Stay, g: G.Grows<t, G.Work.t(w)>, h: W.Work.Ok(i, w), hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), +sf: St.Stay.Fits(i, st), +ew: Wd.World.Is(i, G.Work.t(w))) -> G.Grows<At(n, V.Work.idle{t}, i, names, over, qs, False{}, st), At(n, w, i, names, over, qs, True{}, st)>:
+  %Equal.sym(V.Worked & V.Stay, V.Work.go(n, V.Work.idle{t}, i, names, over, qs, False{}, st), (V.Worked{n, t}, st), go_idle(n, t, i, names, over, qs, False{}, st)) : G.Grows<G.Worked.t(Pair.fst(V.Worked, V.Stay, _)), At(n, w, i, names, over, qs, True{}, st)>
+  Wd.go_by(n, w, i, names, over, qs, True{}, st, h, hs, sf, ew, y => G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, y))>, y => _ => g2 => _ => G.then(t, G.Work.t(w), G.Worked.t(Pair.fst(V.Worked, V.Stay, y)), g, g2))
 
-def then_more(+n: Nat, ws: List<&2, V.Want>, more: Unit -> List<&2, V.Want>, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +world: List<&2, Bk.Term>, +x: Sh.Shelf, +parts: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +fails: List<&2, V.Failed>, +runs: Runs(), +glances: Nm.Trie<V.Glance>,
-  h: Sp.Tried.Of<i, world, x, parts, ones, fails, runs, glances>, go: Runs.tell(n, i, names, over, qs)) ->
-  G.Grows<At(n, V.Work.then(Bool.or(V.Wants.any(ws), True{}), ws, more, i, over, world, x, parts, ones, fails, runs, glances), i, names, over, qs, False{}), At(n, V.Work.then(Bool.or(V.Wants.any(ws), False{}), ws, more, i, over, world, x, parts, ones, fails, runs, glances), i, names, over, qs, True{})>:
+def then_more(+n: Nat, ws: List<&2, V.Want>, more: Unit -> List<&2, V.Want>, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +world: List<&2, Bk.Term>, +x: Sh.Shelf, +parts: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +fails: List<&2, V.Failed>, +runs: Runs(), +glances: Nm.Trie<V.Glance>, st: V.Stay,
+  +h: Sp.Tried.Of<i, world, x, parts, ones, fails, runs, glances>, hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), +sf: St.Stay.Fits(i, st), +ew: Wd.World.Is(i, V.Tried{world, x, parts, ones, fails, runs, glances}), go: Runs.tell(n, i, names, over, qs)) ->
+  G.Grows<At(n, V.Work.then(Bool.or(V.Wants.any(ws), True{}), ws, more, i, over, world, x, parts, ones, fails, runs, glances), i, names, over, qs, False{}, st), At(n, V.Work.then(Bool.or(V.Wants.any(ws), False{}), ws, more, i, over, world, x, parts, ones, fails, runs, glances), i, names, over, qs, True{}, st)>:
   match ws:
     case Nil{}:
       +ms = more(Unit{})
-      idle_more(n, V.Tried{world, x, parts, ones, fails, runs, glances}, V.Work.want(ms, i, over, world, x, parts, ones, fails, runs, glances), i, names, over, qs, G.want(ms, i, over, world, x, parts, ones, fails, runs, glances), W.want(ms, i, over, world, x, parts, ones, fails, runs, glances, h))
-    case Con{+w, +rest}:
-      work_more(n, V.Work.want(Con{w, rest}, i, over, world, x, parts, ones, fails, runs, glances), i, names, over, qs, W.want(Con{w, rest}, i, over, world, x, parts, ones, fails, runs, glances, h), go)
+      +w = V.Work.want(ms, i, over, world, x, parts, ones, fails, runs, glances)
+      +t = {V.Tried{world, x, parts, ones, fails, runs, glances} : V.Tried}
+      idle_more(n, t, w, i, names, over, qs, st, G.want(ms, i, over, world, x, parts, ones, fails, runs, glances), W.want(ms, i, over, world, x, parts, ones, fails, runs, glances, h), hs, sf,
+        Wd.grows_world(t, G.Work.t(w), i, G.want(ms, i, over, world, x, parts, ones, fails, runs, glances), ew))
+    case Con{+w0, +rest}:
+      +w = V.Work.want(Con{w0, rest}, i, over, world, x, parts, ones, fails, runs, glances)
+      work_more(n, w, i, names, over, qs, st, W.want(Con{w0, rest}, i, over, world, x, parts, ones, fails, runs, glances, h), hs, sf,
+        Wd.grows_world(V.Tried{world, x, parts, ones, fails, runs, glances}, G.Work.t(w), i, G.want(Con{w0, rest}, i, over, world, x, parts, ones, fails, runs, glances), ew), go)
 
-def of_more(+n: Nat, t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, h: Sp.Tried.Ok(i, t), go: Runs.tell(n, i, names, over, qs)) ->
-  G.Grows<At(n, V.Work.of(t, i, names, over, qs, False{}), i, names, over, qs, False{}), At(n, V.Work.of(t, i, names, over, qs, True{}), i, names, over, qs, True{})>:
+def of_more(+n: Nat, t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, st: V.Stay, h: Sp.Tried.Ok(i, t), hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), +sf: St.Stay.Fits(i, st), +ew: Wd.World.Is(i, t), go: Runs.tell(n, i, names, over, qs)) ->
+  G.Grows<At(n, V.Work.of(t, i, names, over, qs, False{}), i, names, over, qs, False{}, st), At(n, V.Work.of(t, i, names, over, qs, True{}), i, names, over, qs, True{}, st)>:
   match t h:
     case V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances} h:
-      then_more(n, V.Wants.of(qs, names, False{}, x, parts, fails, Sl.Instance.open(i), over), u => V.Wants.of(qs, names, True{}, x, parts, fails, Sl.Instance.open(i), over), i, names, over, qs, world, x, parts, ones, fails, runs, glances, h, go)
+      then_more(n, V.Wants.of(qs, names, False{}, x, parts, fails, Sl.Instance.open(i), over), u => V.Wants.of(qs, names, True{}, x, parts, fails, Sl.Instance.open(i), over), i, names, over, qs, world, x, parts, ones, fails, runs, glances, st, h, hs, sf, ew, go)
 
-def go_more(n: Nat, r: V.Run, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, h: W.Work.Ok(i, V.Work.run{t, r})) -> Tells(n, V.Work.run{t, r}, i, names, over, qs):
+# what a run left, and its core, go on the same in both
+def ran_more(y: V.Tried & V.Stay, +n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, ht: Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)), hs: Sp.Stay.Ok(Pair.snd(V.Tried, V.Stay, y), Sp.Stay.book(i)), +sf: St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)),
+  +ew: Wd.World.Is(i, Pair.fst(V.Tried, V.Stay, y)), go: Runs.tell(n, i, names, over, qs)) -> G.Grows<G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(y, i, names, over, qs, False{}), w => st => V.Work.go(n, w, i, names, over, qs, False{}, st)))), G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(y, i, names, over, qs, True{}), w => st => V.Work.go(n, w, i, names, over, qs, True{}, st))))>:
+  match y:
+    case (+u, st):
+      of_more(n, u, i, names, over, qs, st, ht, hs, sf, ew, go)
+
+def go_more(n: Nat, r: V.Run, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, st: V.Stay, h: W.Work.Ok(i, V.Work.run{t, r}), hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), +sf: St.Stay.Fits(i, st), +ew: Wd.World.Is(i, t)) -> Tells(n, V.Work.run{t, r}, i, names, over, qs, st):
   match n r h:
     case 0n +r _:
       G.same(V.Tried.wait(t, r))
-    case 1n+n V.Run{+j, 1n+(1n+(+l))} Sp.And{ht, hr}:
-      go_more(n, V.Run{j, 1n+l}, t, i, names, over, qs, W.pay(V.Run{j, 2n+l}, t, i, names, over, qs, False{}, ht, hr))
-    case 1n+(+n) V.Run{+j, 1n} Sp.And{ht, Sp.And{hj, _}}:
-      of_more(n, V.Tried.run(j, t), i, names, over, qs, W.run_ok(j, i, t, hj, ht), r => +u => k => go_more(n, r, u, i, names, over, qs, k))
-    case 1n+(+n) V.Run{+j, 0n} Sp.And{ht, Sp.And{hj, _}}:
-      of_more(n, V.Tried.run(j, t), i, names, over, qs, W.run_ok(j, i, t, hj, ht), r => +u => k => go_more(n, r, u, i, names, over, qs, k))
+    case 1n+n V.Run{+j, 1n+(1n++l)} Sp.And{ht, Sp.And{hj, fits}}:
+      go_more(n, V.Run{j, 1n+l}, t, i, names, over, qs, st, Sp.And{ht, Sp.And{hj, N.fits.pred(32n, 1n+l, fits)}}, hs, sf, ew)
+    case 1n+(+n) V.Run{+j, 1n} Sp.And{+ht, Sp.And{+hj, _}}:
+      Wd.ran_by(V.Job.stays(j), j, t, i, st, {==}, hj, ht, hs, sf, ew, y => G.Grows<G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(y, i, names, over, qs, False{}), w => st => V.Work.go(n, w, i, names, over, qs, False{}, st)))), G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(y, i, names, over, qs, True{}), w => st => V.Work.go(n, w, i, names, over, qs, True{}, st))))>,
+        y => ht2 => g => hs2 => sf2 => ran_more(y, n, t, i, names, over, qs, ht2, hs2, sf2, Wd.grows_world(t, Pair.fst(V.Tried, V.Stay, y), i, g, ew), r => u => st => h => hs => sf => ew => go_more(n, r, u, i, names, over, qs, st, h, hs, sf, ew)))
+    case 1n+(+n) V.Run{+j, 0n} Sp.And{+ht, Sp.And{+hj, _}}:
+      Wd.ran_by(V.Job.stays(j), j, t, i, st, {==}, hj, ht, hs, sf, ew, y => G.Grows<G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(y, i, names, over, qs, False{}), w => st => V.Work.go(n, w, i, names, over, qs, False{}, st)))), G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(y, i, names, over, qs, True{}), w => st => V.Work.go(n, w, i, names, over, qs, True{}, st))))>,
+        y => ht2 => g => hs2 => sf2 => ran_more(y, n, t, i, names, over, qs, ht2, hs2, sf2, Wd.grows_world(t, Pair.fst(V.Tried, V.Stay, y), i, g, ew), r => u => st => h => hs => sf => ew => go_more(n, r, u, i, names, over, qs, st, h, hs, sf, ew)))
 
-def all_more(n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, h: Sp.Tried.Ok(i, t)) -> G.Grows<G.Worked.t(V.Work.all(n, t, i, names, over, qs, False{})), G.Worked.t(V.Work.all(n, t, i, names, over, qs, True{}))>:
+def or_more(+n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, -r: V.Stay, o: St.Or.Is<i, Sp.Stay.book(i), r>, h: Sp.Tried.Ok(i, t), +ew: Wd.World.Is(i, t)) ->
+  G.Grows<At(n, V.Work.of(t, i, names, over, qs, False{}), i, names, over, qs, False{}, r), At(n, V.Work.of(t, i, names, over, qs, True{}), i, names, over, qs, True{}, r)>:
+  match o:
+    case St.Or.Is{st, e, hs, +sf}:
+      %Equal.sym(V.Stay, r, st, e) : G.Grows<At(n, V.Work.of(t, i, names, over, qs, False{}), i, names, over, qs, False{}, _), At(n, V.Work.of(t, i, names, over, qs, True{}), i, names, over, qs, True{}, _)>
+      of_more(n, t, i, names, over, qs, st, h, hs, sf, ew, r => u => st => h => hs => sf => ew => go_more(n, r, u, i, names, over, qs, st, h, hs, sf, ew))
+
+def all_more(n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +fits: Bool, st: V.Stay, +h: Sp.Tried.Ok(i, t), hs: Sp.Stay.Ok(st, Sp.Stay.book(i)),
+  +hf: {fits == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}, +ew: Wd.World.Is(i, t)) ->
+  G.Grows<G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.all(n, t, i, names, over, qs, False{}, fits, st))), G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.all(n, t, i, names, over, qs, True{}, fits, st)))>:
   match n:
     case 0n:
       G.same(t)
     case 1n+(+n):
-      of_more(1n+n, t, i, names, over, qs, h, r => +u => k => go_more(1n+n, r, u, i, names, over, qs, k))
+      or_more(1n+n, t, i, names, over, qs, V.Stay.or(fits, st, V.Tried.x(t)), St.or_is(fits, st, V.Tried.x(t), Sp.Stay.book(i), i, u => Wd.shelf_book(t, i, h, ew), hs, hf), h, ew)

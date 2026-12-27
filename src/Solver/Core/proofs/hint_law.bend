@@ -27,6 +27,7 @@ import ./solver_part.bend as Pt
 import ./solver_rows.bend as Rw
 import ./solver_say.bend as Y
 import ./solver_told.bend as To
+import ./ones_known.bend as Ok
 
 # Law.Hints
 # =========
@@ -93,7 +94,7 @@ def zero(-world: List<&2, Bk.Term>, -x: Sh.Shelf, -ps: List<&2, V.Part>, -ones: 
 # What is said of it
 # ------------------
 
-def some_names(ks: Names(), -ps: List<&2, V.Part>, h: {V.Parts.all(ks, ps) == False{} : Bool}) -> {Li.Some_(List<&2, Word(8n)>, ks) == True{} : Bool}:
+def some_names(ks: Names(), -ps: List<&2, V.Part>, -os: Nm.Trie<On.One>, h: {V.Known.all(ks, ps, os) == False{} : Bool}) -> {Li.Some_(List<&2, Word(8n)>, ks) == True{} : Bool}:
   match ks:
     case Nil{}:
       K.ft({False{} == True{} : Bool}, h)
@@ -108,10 +109,10 @@ def goals_fine(+book: List<&2, Bk.Def>, +open: Names(), +whole: Bool, +world: Li
     case Sp.Tried.Of{_, +sf, _, _, +hf, _, _}:
       +i = {D.Instance{book, open} : D.Instance}
       +t = {V.Tried{world, x, ps, ones, fs, rs, g} : V.Tried}
-      Sy.fine_if(V.Parts.all(ks, ps), i, q, left, room, world, u => V.Goals.say(Cy.Seen(i, t, ks), i, Sp.Names.marked(i), whole, world, more, turns, room, ks),
+      Sy.fine_if(V.Known.all(ks, ps, ones), i, q, left, room, world, u => V.Goals.say(Cy.Seen(i, t, ks), i, Sp.Names.marked(i), whole, world, more, turns, room, ks),
         +e => Sy.goals_fine(Cy.Seen(i, t, ks), i, whole, world, more, turns, room, q, ks, left, ea, ew, us,
-          Sy.saw_shows(Cy.Seen(i, t, ks), book, open, world, x, (%eg : Sp.Shelf.For<x, D.Instance.fill(i, _)>; sf), ps, ones, fs, rs, g, ks, left, (%eg : Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, _, x, f)); hf), some_names(ks, ps, e), Ak.book_in(q, i, ks, ea),
-            c => n => zero(world, x, ps, ones, fs, rs, Nm.Trie.empty{}, ks, open, left, o, e, c, n), Cy.saw(t, i, ks, tt))))
+          Sy.saw_shows(Cy.Seen(i, t, ks), book, open, world, x, (%eg : Sp.Shelf.For<x, D.Instance.fill(i, _)>; sf), ps, ones, fs, rs, g, ks, left, (%eg : Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, _, x, f)); hf), some_names(ks, ps, ones, e), Ak.book_in(q, i, ks, ea),
+            c => n => zero(world, x, ps, ones, fs, rs, Nm.Trie.empty{}, ks, open, left, o, Ok.known_parts(ks, ps, ones, e), c, n), Cy.saw(t, i, ks, tt))))
 
 def ask_fine(a: V.Ask, +book: List<&2, Bk.Def>, +open: Names(), +whole: Bool, +world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +q: D.Question, +left: U32,
   +ea: {V.Question.ask(q, Sp.Names.marked(D.Instance{book, open})) == a : V.Ask}, +eg: {world == V.World.given(open, book) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(D.Instance{book, open}, V.Tried{world, x, ps, ones, fs, rs, g}),
@@ -242,5 +243,5 @@ def of_page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
 
 # Law.Hints, whole
 def law_hints(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Hints(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows):
-  +i => +batch => implied => s => h => +fuel => +limits => Sm.page_ends(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, +c => +again => r => Id.work_ends(c, i, fuel, batch, again, r),
+  +i => +batch => implied => s => h => +fuel => +limits => Sm.page_ends(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, +c => +again => st => r => hs => G => k => Id.work_ends(c, i, fuel, batch, again, st, r, hs, G, k),
     x => Sl.Hints.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, i, batch, x), page => s2 => +left => done => h2 => of_page(~X, ~make, ~edit, ~propose, ~steps, i, batch, limits, page, s2, left, done, h2))
