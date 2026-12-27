@@ -33,6 +33,15 @@ def no(+x: Nt.Wd, +n: Nu.Nums, +j: U32, +g: U32, +m: Nu.Made(n), +o: Re.Ok(n, x)
   %Equal.sym(Bool, U32.is_eq(Re.Hi(n, x), Em.Hi(j, g)), False{}, hi.ne(x, n, j, g, m, o, t, hj, hg, k)) : {Bool.and(_, c) == False{} : Bool}
   {==}
 
+# the same when the flags are not g
+def no.flags(+x: Nt.Wd, +n: Nu.Nums, +j: U32, +g: U32, +m: Nu.Made(n), +o: Re.Ok(n, x), t: {Lk.Wd.is_tagged(x) == True{} : Bool}, hj: Tg.Few(j), hg: Tg.Six(g), -c: Bool, k: {U32.is_eq(Lk.Wd.flags(x), g) == False{} : Bool}) ->
+  {Bool.and(U32.is_eq(Re.Hi(n, x), Em.Hi(j, g)), c) == False{} : Bool}:
+  %Equal.sym(U32, Re.Hi(n, x), Em.Hi(Lk.Wd.kind(n, x), Lk.Wd.flags(x)), Lk.hi(x, n, t)) : {Bool.and(U32.is_eq(_, Em.Hi(j, g)), c) == False{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(Em.Hi(Lk.Wd.kind(n, x), Lk.Wd.flags(x)), Em.Hi(j, g)), Bool.and(U32.is_eq(Lk.Wd.kind(n, x), j), U32.is_eq(Lk.Wd.flags(x), g)), Tg.eq(Lk.Wd.kind(n, x), Lk.Wd.flags(x), j, g, Lk.few(x, n, m, o), Lk.six(x, n, o), hj, hg)) : {Bool.and(_, c) == False{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(Lk.Wd.flags(x), g), False{}, k) : {Bool.and(Bool.and(U32.is_eq(Lk.Wd.kind(n, x), j), _), c) == False{} : Bool}
+  %Equal.sym(Bool, Bool.and(U32.is_eq(Lk.Wd.kind(n, x), j), False{}), False{}, K.and.f(U32.is_eq(Lk.Wd.kind(n, x), j))) : {Bool.and(_, c) == False{} : Bool}
+  {==}
+
 # the high half of an address, and the low half of a slot, have a bit 0
 def high.top(x: U32) -> {U32.is_eq(U32.shrn(x, 29n), 4294967295) == False{} : Bool}:
   match x:
@@ -316,4 +325,4 @@ def none(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(n
     case Nt.Wd.flat{+ws, +pg}:
       K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.flat{ws, pg}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.flat{ws, pg}), 4294967295)) == b : Bool}, b, e)
     case Nt.Wd.arr{+a, +s, +k}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.arr{a, s, k}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k}), 4294967295)), False{}, b, no(Nt.Wd.arr{a, s, k}, n, 67108863, 63, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k}), 4294967295), Re.arr.some(n, a, s, k, o)), K.some.inj(Bool, False{}, b, e))
+      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.arr{a, s, k}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k}), 4294967295)), False{}, b, no.flags(Nt.Wd.arr{a, s, k}, n, 67108863, 63, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))

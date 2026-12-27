@@ -7,8 +7,6 @@ import ./state.bend as S
 import ./kernel.bend as Kr
 import ./scope.bend as Sc
 import ./solve.bend as Q
-import ./kept.bend as Kp
-import ../../Compiler/Names/impl.bend as Nm
 
 # Types of the source
 # ===================
@@ -36,35 +34,6 @@ def Bytes.of_tt(k: X.Bytes, at: Maybe<&2, U32>) -> X.Bytes:
 
 def Name.of_tt(k: U32) -> S.C(U32):
   S.C.bind(X.Bytes, U32, S.C.text(k), t => S.C.name(Bytes.of_tt(t, None{})))
-
-def Bytes.drop3(k: X.Bytes) -> X.Bytes:
-  match k:
-    case Con{_, Con{_, Con{_, r}}}:
-      r
-    case _:
-      Nil{}
-
-# what comes after the last _3a_ of the kernel's name k (a : of the source), or best when there is none
-def Bytes.local(k: X.Bytes, best: X.Bytes) -> X.Bytes:
-  match k:
-    case Nil{}:
-      best
-    case Con{b, +r}:
-      Bool.pick(Unit -> X.Bytes, Bool.and(U32.is_eq(Sd.Byte.to_u32(b), 95), X.Bytes.starts("3a_", r)),
-        u => Bytes.local(r, Bytes.drop3(r)), u => Bytes.local(r, best))(Unit{})
-
-# whether the def of the kernel's name t keeps its long Nat literals as bend -o writes them (../kept.ts)
-def Lits.kept(+t: X.Bytes) -> Bool:
-  List.contains(~U32, ~U32.is_eq, Kp.Kept.hashes, Nm.Name.hash(Bytes.local(t, t)))
-
-# whether the long Nat literal that runs, when ask says it is one, in the def of the kernel's name k may be arithmetic on
-# short ones (Nat.split of impl.bend)
-def Lits.free(ask: Bool, +k: U32) -> S.C(Bool):
-  match ask:
-    case True{}:
-      S.C.bind(X.Bytes, Bool, S.C.text(k), t => S.C.pure(Bool, Bool.and(U32.is_ne(k, X.K.none), Bool.not(Lits.kept(t)))))
-    case False{}:
-      S.C.pure(Bool, False{})
 
 # Variables
 # ---------

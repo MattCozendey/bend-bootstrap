@@ -304,7 +304,7 @@ def Try(q: K.Q, +r: Lw.Rule, +g: G.Goal, +x: U32, +h: U32) -> K.Q:
       Try.head(q, Lw.Rule{e, t, c, n, self}, g, x, b, n, h))
 
 # the laws of the entry i and those after it, for the node x
-def Laws(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +h: U32, +i: U32, +root: U32, +place: U32, m: Nat) -> K.Q:
+def Laws(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +h: U32, +i: U32, +root: U32, +place: U32, m: Nat, +f: U32) -> K.Q:
   match n m:
     case 0n _:
       q
@@ -314,18 +314,18 @@ def Laws(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +h: U32, +i: U32, +root: U32, +pla
       K.On(K.Q, K.Q.left(q), q => +left =>
       K.If(K.Q, Bool.or(U32.is_zero(i), U32.is_zero(left)), q,
         q => q,
-        q => K.On(K.Q, K.Q.get(q, Lw.Entry(i, 2)), q => +next =>
+        q => K.On(K.Q, K.Q.get(q, Lw.Entry(i, f)), q => +next =>
         K.On(K.Q, K.Q.get(q, Lw.Entry(i, 4)), q => +at =>
         K.On(K.Q, K.Q.get(q, Lw.Entry(i, 1)), q => +c =>
         K.If(K.Q, Bool.or(U32.is_lt(place, at), Bool.not(S.Ref.is(c, S.K.EQL()))), q,
-          q => Laws(p, q, g, x, h, next, root, place, 1n+m),
+          q => Laws(p, q, g, x, h, next, root, place, 1n+m, f),
           q => K.On(K.Q, K.Q.get(q, Lw.Entry(i, 0)), q => +k =>
           K.On(K.Q, K.Q.get(q, Lw.Entry(i, 3)), q => +c2 =>
           K.Type.of(K.Q, q, k, q => +t =>
           K.On(K.Q, K.Q.get(K.Q.tick(q), Lw.Entry(i, 5)), q => +side =>
           K.On(K.Q, K.Q.get(q, Lw.Entry(i, 6)), q => +more =>
           q = Try.side(q, Lw.Rule{S.Ref.ref(k), t, c, c2, Bool.pick(U32, U32.is_eq(k, root), 1, 0)}, g, x, side, c2, more)
-          Laws(p, q, g, x, h, next, root, place, m))))))))))))
+          Laws(p, q, g, x, h, next, root, place, m, f))))))))))))
 
 # the hypotheses that are functions, for the node x
 def Hyps(vs: List<&2, G.V>, q: K.Q, +g: G.Goal, +x: U32, +h: U32) -> K.Q:
@@ -383,8 +383,13 @@ def Laws.at(q: K.Q, +g: G.Goal, +x: U32, +h: U32, +root: U32, +place: U32) -> K.
       q = Try.head(Try(q, r, g, x, h), r, g, x, a, n, h)
       Try.head(q, r, g, x, b, n, h))))))),
     q => K.On(K.Q, K.Q.get(q, U32.add(262144, h)), q => +i =>
+    K.On(K.Q, K.Q.get(q, Lw.Entry(i, 8)), q => +j =>
+    K.On(K.Q, K.Q.get(q, Lw.Entry(i, 9)), q => +n =>
     K.On(K.Q, K.Q.get(q, K.Reg.tries()), q => +tries =>
-    Laws(65536n, q, g, x, h, i, root, place, U32.to_nat(tries))))))
+    # the tries for the latest laws, and, when they do not reach all laws of the head, a quarter more for the earliest
+    # ones: the library
+    +far = Bool.pick(U32, Bool.and(K.is_some(i), U32.is_lt(tries, n)), U32.min(U32.shrn(tries, 2n), U32.sub(n, tries)), 0)
+    Laws(65536n, Laws(65536n, q, g, x, h, i, root, place, U32.to_nat(tries), 2), g, x, h, j, root, place, U32.to_nat(far), 7)))))))
 
 # the laws for each node from x on
 def Round(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +most: U32, +root: U32, +place: U32) -> K.Q:
