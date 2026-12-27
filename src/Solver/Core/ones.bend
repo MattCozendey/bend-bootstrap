@@ -48,14 +48,47 @@ def Small.stays(m: Maybe<&2, Bool>, typed: Bool) -> Bool:
     case Some{body}:
       Bool.and(typed, Bool.not(body))
 
+def Marks.less.if(out: Bool, v: Maybe<&2, Bool>) -> Maybe<&2, Bool>:
+  match out:
+    case True{}:
+      None{}
+    case False{}:
+      v
+
+# the names of s that are not in g
+def Marks.less(s: Nm.Trie<Bool>, +g: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
+  match s:
+    case Nm.Trie.empty{}:
+      Nm.Trie.empty{}
+    case Nm.Trie.node{h, +k, v, lo, hi}:
+      Nm.Trie.node{h, k, Marks.less.if(Maybe.is_some(&2, Bool, Nm.Trie.get(Bool, k, g)), v), Marks.less(lo, g), Marks.less(hi, g)}
+
+def Marks.cut(s: Nm.Trie<Bool>, gone: Maybe<&2, Nm.Trie<Bool>>) -> Nm.Trie<Bool>:
+  match gone:
+    case Some{g}:
+      Marks.less(s, g)
+    case None{}:
+      s
+
+# A 1 of a small book after the change. same: the small book stays the same. far: the def does not rest on the one that
+# changes, so the small book without gone, which is all that rests on it, holds the def's check
+def One.small(same: Bool, far: Bool, s: Nm.Trie<Bool>, shown: List<&2, List<&2, Word(8n)>>, stands: Bool, gone: Maybe<&2, Nm.Trie<Bool>>) -> Maybe<&2, One>:
+  match same far:
+    case True{} _:
+      Some{One{s, shown, stands}}
+    case False{} True{}:
+      Some{One{Marks.cut(s, gone), shown, stands}}
+    case False{} False{}:
+      Some{One{s, shown, False{}}}
+
 # far: the def does not rest on the one that changes. A 1 that stands stays then, of any kind; a 1 of a small book also
-# stays when its small book stays the same
-def One.change(o: Maybe<&2, One>, +n: List<&2, Word(8n)>, typed: Bool, far: Bool) -> Maybe<&2, One>:
+# stays when its small book stays the same. gone: the def that changes and all that rests on it, when it is known
+def One.change(o: Maybe<&2, One>, +n: List<&2, Word(8n)>, typed: Bool, far: Bool, gone: Maybe<&2, Nm.Trie<Bool>>) -> Maybe<&2, One>:
   match o far:
     case None{} _:
       None{}
-    case Some{One{+s, shown, stands}} _:
-      Some{One{s, shown, Bool.and(stands, Bool.or(far, Small.stays(Nm.Trie.get(Bool, n, s), typed)))}}
+    case Some{One{+s, shown, stands}} far:
+      One.small(Small.stays(Nm.Trie.get(Bool, n, s), typed), far, s, shown, stands, gone)
     case Some{One.kept{}} True{}:
       Some{One.kept{}}
     case Some{One.kept{}} False{}:
@@ -75,7 +108,7 @@ def Ones.change(ones: Nm.Trie<One>, +n: List<&2, Word(8n)>, +typed: Bool, +gone:
     case Nm.Trie.empty{}:
       Nm.Trie.empty{}
     case Nm.Trie.node{h, +k, o, lo, hi}:
-      Nm.Trie.node{h, k, One.change(o, n, typed, Kept.far(gone, k)), Ones.change(lo, n, typed, gone), Ones.change(hi, n, typed, gone)}
+      Nm.Trie.node{h, k, One.change(o, n, typed, Kept.far(gone, k), gone), Ones.change(lo, n, typed, gone), Ones.change(hi, n, typed, gone)}
 
 # a 1 in the small book s. A 1 of the core that stays is the stronger one, and stays
 def One.stand(o: Maybe<&2, One>, s: Nm.Trie<Bool>) -> One:

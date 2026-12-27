@@ -132,10 +132,20 @@ def Job.step(j: V.Job) -> Nat:
     case V.Job{_, _, _, step, _, _}:
       step
 
+def or_true(b: Bool) -> Is(Bool.or(b, True{})):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 def own(+step: Nat, +asked: Names(), +p: V.Part, +old: V.Part, +b: Nat, +choices: List<&2, Sl.Choice>, +fit: Bool, +open: Names(), eb: {b == step : Nat}) -> Serves(V.Run.of(V.Job{asked, p, old, b, choices, fit}), step, asked, p, open):
-  both(Nat.is_le(step, b), V.Job.serves(V.Job{asked, p, old, b, choices, fit}, asked, p, open),
+  +on = Bool.or(Bool.not(V.Job.stays(V.Job{asked, p, old, b, choices, fit})), V.Names.same(asked, asked))
+  both(Nat.is_le(step, b), Bool.and(V.Job.serves(V.Job{asked, p, old, b, choices, fit}, asked, p, open), on),
     (%Equal.sym(Nat, b, step, eb) : Is(Nat.is_le(step, _)); K.le.refl(step)),
-    (%Equal.sym(Bool, V.Names.same(asked, asked), True{}, names_same(asked)) : Is(Bool.or(_, Bool.and(fit, Bool.and(Y.Names.in(asked, V.Part.s(p)), Bool.or(Bool.not(V.Choices.any(choices)), V.Part.meets(p, open)))))); {==}))
+    both(V.Job.serves(V.Job{asked, p, old, b, choices, fit}, asked, p, open), on,
+      (%Equal.sym(Bool, V.Names.same(asked, asked), True{}, names_same(asked)) : Is(Bool.or(_, Bool.and(fit, Bool.and(Y.Names.in(asked, V.Part.s(p)), Bool.or(Bool.not(V.Choices.any(choices)), V.Part.meets(p, open)))))); {==}),
+      (%Equal.sym(Bool, V.Names.same(asked, asked), True{}, names_same(asked)) : Is(Bool.or(Bool.not(V.Job.stays(V.Job{asked, p, old, b, choices, fit})), _)); or_true(Bool.not(V.Job.stays(V.Job{asked, p, old, b, choices, fit}))))))
 
 # each job that is picked has the step that is wanted
 def fit_step(j: V.Job, +first: Names(), +step: Nat, +i: S.Instance, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, h: {Job.step(j) == step : Nat}) -> {Job.step(V.Job.fit(j, first, step, i, x, ps, ones)) == step : Nat}:
@@ -295,7 +305,7 @@ def ran_cut(stays: Bool, +j: V.Job, +t: V.Tried, st: V.Stay, +a: Nat, +b: Nat, +
   Cut<i, names, over, qs, again, fits, b, V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(a, w, i, names, over, qs, again, st)), V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(Nat.add(a, b), w, i, names, over, qs, again, st))>:
   match stays st:
     case True{} V.Stay.kept{c, +at}:
-      kept_cut(V.Kept.job(j, V.Tried.x(t), at, c), j, t, at, a, b, i, names, over, qs, again, fits, c, hn, ih)
+      kept_cut(V.Kept.job(V.Job.again(j, t), V.Tried.x(t), at, c), V.Job.again(j, t), t, at, a, b, i, names, over, qs, again, fits, c, hn, ih)
     case True{} V.Stay.none{}:
       ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Stay.none{}, of_stays(V.Tried.run(j, t), i, names, over, qs, again), hn)
     case False{} st:
@@ -346,7 +356,7 @@ def kept_least(r: List<&2, Word(8n)> & Cr.Core, +j: V.Job, +t: V.Tried, +at: Nm.
 def ran_least(stays: Bool, +j: V.Job, +t: V.Tried, st: V.Stay, +a: Nat, +m: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, ih: @w: V.Work -> @st: V.Stay -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.go(a, w, i, names, over, qs, again, st))), m))) -> Is(Nat.is_le(Worked.n(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(a, w, i, names, over, qs, again, st)))), m)):
   match stays st:
     case True{} V.Stay.kept{c, +at}:
-      kept_least(V.Kept.job(j, V.Tried.x(t), at, c), j, t, at, a, m, i, names, over, qs, again, ih)
+      kept_least(V.Kept.job(V.Job.again(j, t), V.Tried.x(t), at, c), V.Job.again(j, t), t, at, a, m, i, names, over, qs, again, ih)
     case True{} V.Stay.none{}:
       ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Stay.none{})
     case False{} st:

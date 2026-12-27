@@ -206,12 +206,22 @@ def kept_same(r: List<&2, Word(8n)> & Cr.Core, +j: V.Job, +t: V.Tried, +u: V.Tri
       ih(V.Work.of(V.Tried.kept.of(ds, bs, j, t), i, names, over, qs, again), V.Work.of(V.Tried.kept.of(ds, bs, j, u), i, names, over, qs, again), V.Stay.kept{c, at},
         of_same(V.Tried.kept.of(ds, bs, j, t), V.Tried.kept.of(ds, bs, j, u), i, names, over, qs, again, via(z => V.Tried.kept.of(ds, bs, j, z), t, u, e, kept_b(ds, bs, j, t), kept_b(ds, bs, j, u))))
 
+def again_b(j: V.Job, t: V.Tried) -> {V.Job.again(j, t) == V.Job.again(j, bare(t)) : V.Job}:
+  match j t:
+    case V.Job{_, _, _, _, _, _} V.Tried{_, _, _, _, _, _, _}:
+      {==}
+
+def again_same(+j: V.Job, +t: V.Tried, +u: V.Tried, +e: {bare(t) == bare(u) : V.Tried}) -> {V.Job.again(j, t) == V.Job.again(j, u) : V.Job}:
+  Equal.trans(V.Job, V.Job.again(j, t), V.Job.again(j, bare(t)), V.Job.again(j, u), again_b(j, t),
+    Equal.trans(V.Job, V.Job.again(j, bare(t)), V.Job.again(j, bare(u)), V.Job.again(j, u), Equal.cong(V.Tried, V.Job, z => V.Job.again(j, z), bare(t), bare(u), e), Equal.sym(V.Job, V.Job.again(j, u), V.Job.again(j, bare(u)), again_b(j, u))))
+
 def ran_same(stays: Bool, +j: V.Job, +t: V.Tried, +u: V.Tried, st: V.Stay, +m: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +e: {bare(t) == bare(u) : V.Tried}, ih: @w: V.Work -> @v: V.Work -> @st: V.Stay -> @h: {Work.bare(w) == Work.bare(v) : V.Work} -> {Go(m, w, i, names, over, qs, again, st) == Go(m, v, i, names, over, qs, again, st) : V.Worked}) ->
   {Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)))) == Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Job.ran(stays, j, u, st), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)))) : V.Worked}:
   match stays st:
     case True{} V.Stay.kept{c, +at}:
-      %x_same(t, u, e) : {Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Tried.kept(V.Kept.job(j, V.Tried.x(t), at, c), j, t, at), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)))) == Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Tried.kept(V.Kept.job(j, _, at, c), j, u, at), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)))) : V.Worked}
-      kept_same(V.Kept.job(j, V.Tried.x(t), at, c), j, t, u, at, m, i, names, over, qs, again, e, ih)
+      %again_same(j, t, u, e) : {Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Tried.kept(V.Kept.job(V.Job.again(j, t), V.Tried.x(t), at, c), V.Job.again(j, t), t, at), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)))) == Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Tried.kept(V.Kept.job(_, V.Tried.x(u), at, c), _, u, at), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)))) : V.Worked}
+      %x_same(t, u, e) : {Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Tried.kept(V.Kept.job(V.Job.again(j, t), V.Tried.x(t), at, c), V.Job.again(j, t), t, at), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)))) == Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Tried.kept(V.Kept.job(V.Job.again(j, t), _, at, c), V.Job.again(j, t), u, at), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)))) : V.Worked}
+      kept_same(V.Kept.job(V.Job.again(j, t), V.Tried.x(t), at, c), V.Job.again(j, t), t, u, at, m, i, names, over, qs, again, e, ih)
     case True{} V.Stay.none{}:
       ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Work.of(V.Tried.run(j, u), i, names, over, qs, again), V.Stay.none{}, of_same(V.Tried.run(j, t), V.Tried.run(j, u), i, names, over, qs, again, via(z => V.Tried.run(j, z), t, u, e, run_bare(j, t), run_bare(j, u))))
     case False{} st:

@@ -694,13 +694,13 @@ def known_of(+ds: Defs(), +ones: Nm.Trie<O.One>, +k: Name(), +i: Nat, -d: Bk.Def
 # -------------------------
 
 def parts_step(b: Bool, +k: Name(), +rest: Names(), +ps: List<&2, V.Part>, +os: Nm.Trie<O.One>, eb: {V.Parts.has(ps, k) == b : Bool}, h: {Bool.and(b, V.Parts.all(rest, ps)) == True{} : Bool},
-  ih: {V.Parts.all(rest, ps) == True{} : Bool} -> {V.Known.all(rest, ps, os) == True{} : Bool}) -> {Bool.and(Bool.or(V.Parts.has(ps, k), O.Ones.kept(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}:
+  ih: {V.Parts.all(rest, ps) == True{} : Bool} -> {V.Known.all(rest, ps, os) == True{} : Bool}) -> {Bool.and(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Bool, V.Parts.has(ps, k), True{}, eb) : {Bool.and(Bool.or(_, O.Ones.kept(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}
+      %Equal.sym(Bool, V.Parts.has(ps, k), True{}, eb) : {Bool.and(Bool.or(_, O.Ones.has(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}
       ih(h)
     case False{}:
-      K.ff({Bool.and(Bool.or(V.Parts.has(ps, k), O.Ones.kept(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}, h)
+      K.ff({Bool.and(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}, h)
 
 def parts_known(ks: Names(), +ps: List<&2, V.Part>, +os: Nm.Trie<O.One>, h: {V.Parts.all(ks, ps) == True{} : Bool}) -> {V.Known.all(ks, ps, os) == True{} : Bool}:
   match ks:
