@@ -45,6 +45,8 @@ def one_read(o: Maybe<&2, O.One>, -ds: Defs(), -k: Name(), +shown: List<&2, Name
       x
     case Some{O.One{s, _, False{}}}:
       Unit{}
+    case Some{O.One.kept{}}:
+      x
 
 def read_ok(+ones: Nm.Trie<O.One>, -ds: Defs(), +k: Name(), +shown: List<&2, Name()>, +ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, O.Ones.read(ones, k, shown)):
   set_ok(ones, ds, k, Some{O.One.read(Nm.Trie.get(O.One, k, ones), shown)}, one_read(Nm.Trie.get(O.One, k, ones), ds, k, shown, Ok.get_ok(ones, ds, k, ok)), ok)
@@ -57,6 +59,8 @@ def more_if(o: Maybe<&2, O.One>, -ds: Defs(), +k: Name(), +ks: List<&2, Name()>,
       set_ok(ones, ds, k, Some{O.One{s, List.append(&2, Name(), ks, shown), True{}}}, x, ok)
     case Some{O.One{+s, +shown, False{}}}:
       set_ok(ones, ds, k, Some{O.One{s, List.append(&2, Name(), ks, shown), False{}}}, Unit{}, ok)
+    case Some{O.One.kept{}}:
+      ok
 
 def more_ok(+ones: Nm.Trie<O.One>, -ds: Defs(), +k: Name(), +ks: List<&2, Name()>, +ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, O.Ones.more(ones, k, ks)):
   more_if(Nm.Trie.get(O.One, k, ones), ds, k, ks, ones, Ok.get_ok(ones, ds, k, ok), ok)
@@ -67,4 +71,6 @@ def stand_ok(o: Maybe<&2, O.One>, -ds: Defs(), -k: Name(), +s: Nm.Trie<Bool>, x:
     case None{}:
       x
     case Some{O.One{_, shown, _}}:
+      x
+    case Some{O.One.kept{}}:
       x

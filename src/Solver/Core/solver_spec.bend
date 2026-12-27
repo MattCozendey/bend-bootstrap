@@ -158,10 +158,19 @@ type Stood<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -s: Nm.Trie<Bool>> is 
     small: Hd.Heads(D.Defs.keep(bs, ks), Small.defs(ds, s)), closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool},
     once: {Sl.Defs.count(ds, k) == 1n : Nat}, sl: Se.Seal<bs, j, D.Defs.keep(bs, ks), Small.defs(ds, s), Sl.Defs.is_opaque(Small.defs(ds, s), k)>}
 
+# The core that stays, which got the whole book ds, said 1 of the def k, at its index j there. Each name of ds is there once,
+# and each name in a def is one of ds
+type Kept.At<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>> is Data:
+  Kept.At{
+    j: Nat, f: L.Found<ds, j>, at: Def.At<ds, j, k>, once: {Sl.Defs.count(ds, k) == 1n : Nat},
+    closed: {Sl.Defs.within(ds, Sl.Defs.names(ds)) == True{} : Bool}}
+
 def One.Ok(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, o: Maybe<&2, O.One>) -> Data:
   match o:
     case Some{O.One{s, _, True{}}}:
       Stood<ds, k, s>
+    case Some{O.One.kept{}}:
+      Kept.At<ds, k>
     case _:
       Unit
 
@@ -282,7 +291,7 @@ def Job.Ok(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, j: V.Job) ->
 # the instance has no hole, and no def names one that is not there or is there twice: then its book has all that its defs
 # name, and the core that stays has it
 def Fits(+i: D.Instance) -> Data:
-  {V.Instance.fits(i, V.Hints.bad(Sl.Instance.book(i), Names.marked(i))) == True{} : Bool}
+  {V.Instance.fits(i, Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Names.marked(i))) == True{} : Bool}
 
 # a session of the core that got the book ds said b of the def k
 type Said.At<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -b: Word(8n)> is Data:
