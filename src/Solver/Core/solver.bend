@@ -1046,16 +1046,17 @@ def Whys.give_up(why: List<&2, Why>) -> Bool:
       Bool.or(Sl.Letter.gives_up(Sd.Byte.to_u32(b)), Whys.give_up(rest))
 
 # A run that tells enough of the question. holed: it rests on a hole. This only saves the look at all that the question
-# rests on
+# rests on. With more, larger sizes can help after a run that was not asked for all defs at once (Failed.is_last)
 def Fails.enough(+more: Bool, fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, +holed: Bool) -> Bool:
   match fs:
     case Nil{}:
       False{}
-    case Con{Failed{Job{_, p, old, _, choices, fit}, why, _}, rest}:
+    case Con{Failed{Job{+asked, +p, +old, +step, +choices, +fit}, why, _}, rest}:
+      +each = Bool.or(Bool.not(Part.is_empty(old)), Job.stays(Job{asked, p, old, step, choices, fit}))
       Bool.or(
         Bool.and(
           Bool.and(fit, Bool.or(holed, Bool.not(Choices.any(choices)))),
-          Bool.and(Y.Names.in(ks, Part.s(p)), Bool.not(Bool.and(more, Bool.or(Bool.not(Part.is_empty(old)), Whys.give_up(why)))))),
+          Bool.and(Y.Names.in(ks, Part.s(p)), Bool.not(Bool.and(more, Bool.or(each, Whys.give_up(why)))))),
         Fails.enough(more, rest, ks, holed))
 
 # one of the runs can tell something of the names
@@ -2262,9 +2263,20 @@ def Names.none(ks: List<&2, List<&2, Word(8n)>>) -> Bool:
     case Con{_, _}:
       False{}
 
-# the instance has no hole, and no def names one that is not there or is there twice (bad: Hints.bad)
-def Instance.fits(+i: D.Instance, +bad: List<&2, Sl.Hint>) -> Bool:
-  Bool.and(Hints.none(bad), Names.none(Sl.Instance.open(i)))
+# no name is there twice (Names.of)
+def Names.once(t: Nm.Trie<Bool>) -> Bool:
+  match t:
+    case Nm.Trie.empty{}:
+      True{}
+    case Nm.Trie.node{_, _, Some{True{}}, _, _}:
+      False{}
+    case Nm.Trie.node{_, _, _, lo, hi}:
+      Bool.and(Names.once(lo), Names.once(hi))
+
+# The instance has no hole, no def names one that is not there or is there twice (bad: Hints.bad), no name is there
+# twice (names: Names.of), and a U32 is the index of each def. Then the core that stays has one index for each def
+def Instance.fits(+i: D.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>) -> Bool:
+  Bool.and(Bool.and(Hints.none(bad), Names.none(Sl.Instance.open(i))), Bool.and(Names.once(names), Index.fits(List.length(&2, Bk.Def, Sl.Instance.book(i)))))
 
 def Paid.of(r: Worked & Stay, i: D.Instance, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, whole: Bool, over: Nm.Trie<Bool>, more: List<&2, Tried>, turns: List<&2, Turn>, fuel: U32) -> Paid & Stay:
   (w, st) = r
@@ -2276,14 +2288,14 @@ def Paid.of(r: Worked & Stay, i: D.Instance, names: Nm.Trie<Bool>, bad: List<&2,
 def Compiled.work(c: Compiled, +fuel: U32, qs: List<&2, D.Question>, again: Bool, st: Stay) -> Paid & Stay:
   match c:
     case Compiled{+i, +names, +bad, whole, +over, t, more, turns}:
-      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again, Instance.fits(i, bad), st), i, names, bad, whole, over, more, turns, fuel)
+      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again, Instance.fits(i, names, bad), st), i, names, bad, whole, over, more, turns, fuel)
 
 # The core that stays with a new compiled instance. It is made at once, so that sessions that go on from a copy of the
 # compiled instance have it
 def Compiled.stay(c: Compiled) -> Stay:
   match c:
-    case Compiled{+i, _, +bad, _, _, +t, _, _}:
-      Stay.or(Instance.fits(i, bad), Stay.none{}, Tried.x(t))
+    case Compiled{+i, +names, +bad, _, _, +t, _, _}:
+      Stay.or(Instance.fits(i, names, bad), Stay.none{}, Tried.x(t))
 
 def Glance.is_for(m: Maybe<&2, Glance>, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match m:

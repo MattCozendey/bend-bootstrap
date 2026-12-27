@@ -43,18 +43,18 @@ def Work(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
     case V.Paid{c, +fuel}:
       F.Steps.all(~X, ~make, ~edit, ~propose, ~steps, again, U32.to_nat(fuel), c, held, batch, fuel)
 
-# what the work of the core leaves: the paid work, and the core that stays
-def Paid(c: V.Compiled, +fuel: U32, batch: List<&2, D.Question>, again: Bool, st: V.Stay) -> V.Paid:
-  Pair.fst(V.Paid, V.Stay, V.Compiled.work(c, fuel, batch, again, st))
-
-def Stayed(c: V.Compiled, +fuel: U32, batch: List<&2, D.Question>, again: Bool, st: V.Stay) -> V.Stay:
-  Pair.snd(V.Paid, V.Stay, V.Compiled.work(c, fuel, batch, again, st))
-
-# the page of a session after its work
+# the page of a session after its work. st: the core that stays after it
 def After(-X: Type, s: F.Step<X>, +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, again: Bool, limits: Contract.Limits, st: V.Stay) -> Solved(X):
   match limits:
     case Contract.Limits{answers, witnesses, _, _}:
       F.Solver.page.of(X, s, U32.to_nat(answers), Bool.not(U32.is_zero(witnesses)), batch, left, next, again, st)
+
+# the work of the core, for a session with the core that stays st
+def Ran(c: V.Compiled, +fuel: U32, qs: List<&2, D.Question>, again: Bool, st: V.Stay) -> V.Paid:
+  Pair.fst(V.Paid, V.Stay, V.Compiled.work(c, fuel, qs, again, st))
+
+def Stays(c: V.Compiled, +fuel: U32, qs: List<&2, D.Question>, again: Bool, st: V.Stay) -> V.Stay:
+  Pair.snd(V.Paid, V.Stay, V.Compiled.work(c, fuel, qs, again, st))
 
 def paid(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, r: V.Paid & V.Stay, -held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +m: Nat, +room: Bool) ->
   {F.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, r, held, m, room, batch, left, next, again) == F.Solver.page.of(X, Work(~X, ~make, ~edit, ~propose, ~steps, Pair.fst(V.Paid, V.Stay, r), held, batch, again), m, room, batch, left, next, again, Pair.snd(V.Paid, V.Stay, r)) : Solved(X)}:
@@ -63,7 +63,7 @@ def paid(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
       {==}
 
 def paged(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +fuel: U32, limits: Contract.Limits, st: V.Stay) ->
-  {F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, batch, left, next, again}, held, st}, fuel, limits) == After(X, Work(~X, ~make, ~edit, ~propose, ~steps, Paid(c, fuel, batch, again, st), held, batch, again), batch, left, next, again, limits, Stayed(c, fuel, batch, again, st)) : Solved(X)}:
+  {F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, batch, left, next, again}, held, st}, fuel, limits) == After(X, Work(~X, ~make, ~edit, ~propose, ~steps, Ran(c, fuel, batch, again, st), held, batch, again), batch, left, next, again, limits, Stays(c, fuel, batch, again, st)) : Solved(X)}:
   match limits:
     case Contract.Limits{answers, witnesses, _, _}:
       paid(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, batch, again, st), held, batch, left, next, again, U32.to_nat(answers), Bool.not(U32.is_zero(witnesses)))
