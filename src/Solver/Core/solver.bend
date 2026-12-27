@@ -1777,11 +1777,11 @@ def Names.open(+sealed: Bool, ks: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf) ->
 def Real.open.at(m: Maybe<&2, Bool>, k: List<&2, Word(8n)>, x: Sh.Shelf) -> Maybe<&2, Bool>:
   match m:
     case Some{b}:
-      Some{Bool.and(b, Bool.not(Defs.are_sealed(Q.Shelf.names(x, [k]))))}
+      Bool.pick(Maybe<&2, Bool>, Defs.are_sealed(Q.Shelf.names(x, [k])), None{}, Some{b})
     case None{}:
       None{}
 
-# the same for real
+# the same for real, where each name that has a value has its body
 def Real.open(+sealed: Bool, real: Nm.Trie<Bool>, +x: Sh.Shelf) -> Nm.Trie<Bool>:
   match sealed real:
     case True{} real:
