@@ -14,7 +14,7 @@ import ./search_close.bend as Cs
 # (search_run.bend) goes on with it. Nothing here is trusted (search_kit.bend).
 
 # rule: the term e of the type t, on the arguments ts, the first one first: 0 is one that is not known. self: 1 for the
-# hole. make: the constructor lab, or 0 for a pair
+# hole, and 2 more when the arguments that are not known get no meta variables. make: the constructor lab, or 0 for a pair
 type Way is Data:
   Way.rule{e: U32, t: U32, ts: List<&2, U32>, self: U32}
   Way.make{lab: U32}
@@ -112,7 +112,12 @@ def Rule.put(ws: List<&2, List<&2, U32>>, q: K.Q, +e: U32, +t: U32, +self: U32, 
       Ways{q, out}
     case Con{+w, rest}:
       G.Terms.on(Ways, Cs.Way.terms(w, q), q => +ts =>
-      Rule.put(rest, q, e, t, self, Way.put(out, Way.rule{e, t, List.reverse(&2, U32, ts), self}, Terms.open(ts))))
+      +open = Terms.open(ts)
+      +w: Way = Way.rule{e, t, List.reverse(&2, U32, ts), self}
+      # a rule with arguments that the goal does not give comes twice: with meta variables, and with a guess from the
+      # context for each one (self + 2)
+      +old: List<&2, Way> = Bool.pick(List<&2, Way>, Bool.or(U32.is_zero(open), U32.is_eq(self, 1)), out, Way.put(out, Way.rule{e, t, List.reverse(&2, U32, ts), U32.add(self, 2)}, open))
+      Rule.put(rest, q, e, t, self, Way.put(old, w, open)))
 
 # the term e of the type t, whose end under n binders is c, for the goal of the node x; or of the nodes x and y, for an
 # equation. out: the ways before, the best one last

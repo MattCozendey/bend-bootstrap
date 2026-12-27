@@ -424,6 +424,11 @@ def Tick.split(q: K.Q, +g: G.Goal, +d: U32, +x: G.V, +rest: List<&2, G.V>, +fs: 
     q => Search.at(q, Go.split{g, d, rest}, fs, max, t),
     q => Tick.arms(q, arms, g, d, x, ds, rest, fs, max, t))))
 
+# the numbers of the arguments of a rule start here when its arguments get no meta variables: they count only for a
+# call of the hole itself, which never gets them
+def NOMV() -> U32:
+  1048576
+
 # Meta variables for the arguments that only later premises say, as in L(f(x), x, {==}) or L(x, y, h): an
 # equation of a premise with a meta variable as a side gives its value, and a premise that a hypothesis matches gives
 # the values of the meta variables in it
@@ -592,7 +597,7 @@ def Tick.call(ts: List<&2, U32>, q: K.Q, +f: U32, +es: List<&2, U32>, +later: Li
           K.On(Told, Wy.Is.claim(64n, q, ty, new), q => +claim =>
           K.On(Told, K.Q.weak(q, ty), q => +wt =>
           # a value of data that the goal does not give is a meta variable, for the premises after it to say
-          K.If(Told, Bool.and(Bool.or(S.Ref.is(wt, S.K.SIG()), S.Ref.is(wt, S.K.ENU())), Bool.and(U32.is_eq(down, 1), U32.is_lt(Mv.count(es), 8))), q,
+          K.If(Told, Bool.and(Bool.or(S.Ref.is(wt, S.K.SIG()), S.Ref.is(wt, S.K.ENU())), Bool.and(Bool.and(U32.is_eq(down, 1), U32.is_lt(i, NOMV())), U32.is_lt(Mv.count(es), 8))), q,
             q => +mv = MV.at(Mv.count(es))
             K.On(Told, K.Q.app(q, u, f, mv), q => +f2 =>
             Tick.call(rest, q, f2, Con{mv, es}, later, b2, down, U32.inc(i), G.Goal{vs, gt, args, new}, d, ws, fs, max, t)),
@@ -616,7 +621,7 @@ def Tick.call(ts: List<&2, U32>, q: K.Q, +f: U32, +es: List<&2, U32>, +later: Li
                   q => K.On(Told, K.Q.get(q, K.Reg.price()), q => +price =>
                   Search.at(q, Go.enter{G.Goal{vs, ty, args, new}, U32.sub(d, U32.min(d, price))}, Con{Frame.call{f, es, later, b2, rest, down, i, u, G.Goal{vs, gt, args, new}, d, ws}, fs}, max, t))))))),
             q => K.On(Told, Lw.Fact(q, vs, new, ty), q => +y0 =>
-            +y = Bool.pick(U32, Bool.and(U32.is_zero(y0), Bool.and(U32.is_eq(down, 1), U32.is_lt(Mv.count(es), 8))), MV.at(Mv.count(es)), y0)
+            +y = Bool.pick(U32, Bool.and(U32.is_zero(y0), Bool.and(Bool.and(U32.is_eq(down, 1), U32.is_lt(i, NOMV())), U32.is_lt(Mv.count(es), 8))), MV.at(Mv.count(es)), y0)
             K.On(Told, Lw.Arg.down(q, vs, args, u, y, i, down), q => +down2 =>
             K.If(Told, Bool.or(U32.is_zero(y), U32.is_eq(down2, 2)), q,
               q => Search.at(q, Go.ways{G.Goal{vs, gt, args, new}, d, ws}, fs, max, t),
@@ -656,7 +661,7 @@ def Tick(x: Search) -> Told:
     case Search{q, Go.ways{+g, +d, Nil{}}, +fs, +max, +t}:
       Tick.waits(q, g, d, fs, max, t)
     case Search{q, Go.ways{+g, +d, Con{Wy.Way.rule{+e, +b, +ts, +self}, +ws}}, +fs, +max, +t}:
-      Tick.call(ts, q, e, Nil{}, Nil{}, b, U32.sub(1, self), 1, g, d, ws, fs, max, t)
+      Tick.call(ts, q, e, Nil{}, Nil{}, b, U32.sub(1, U32.and(self, 1)), Bool.pick(U32, U32.is_lt(1, self), U32.inc(NOMV()), 1), g, d, ws, fs, max, t)
     case Search{q, Go.ways{+g, +d, Con{Wy.Way.make{+lab}, +ws}}, +fs, +max, +t}:
       Tick.make(q, lab, g, d, ws, fs, max, t)
     case Search{q, Go.split{+g, +d, Nil{}}, +fs, +max, +t}:
