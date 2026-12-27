@@ -155,11 +155,11 @@ export const getPacker = (): ((def: Uint8Array) => Uint8Array) => {
   let lasts = new Int32Array(2 ** 16);
   let kids = new Int32Array(3 * 2 ** 16);
   let todo = new Int32Array(4 * 2 ** 16);
-  const stack: number[] = [];
+  let stack = new Int32Array(2 ** 16);
   const reserve = (count: number): void => {
     if (count <= keys.length) return;
     const room = 2 ** Math.ceil(Math.log2(count));
-    [keys, firsts, lasts, kids, todo] = [new Int32Array(room), new Int32Array(room), new Int32Array(room), new Int32Array(3 * room), new Int32Array(4 * room)];
+    [keys, firsts, lasts, kids, todo, stack] = [new Int32Array(room), new Int32Array(room), new Int32Array(room), new Int32Array(3 * room), new Int32Array(4 * room), new Int32Array(room)];
   };
   const grown = (parts: Int32Array<ArrayBuffer>, id: number): Int32Array<ArrayBuffer> => {
     if (id < parts.length) return parts;
@@ -174,9 +174,11 @@ export const getPacker = (): ((def: Uint8Array) => Uint8Array) => {
     out = bigger;
   };
   const putTokens = (def: Uint8Array, first: number, last: number): void => {
-    room(2 * (last - first + 1));
-    out.set(def.subarray(2 * first, 2 * last + 2), size);
-    size += 2 * (last - first + 1);
+    const length = 2 * (last - first + 1);
+    room(length);
+    if (length > 64) out.set(def.subarray(2 * first, 2 * last + 2), size);
+    else for (let i = 0; i < length; i++) out[size + i] = def[2 * first + i] ?? 0;
+    size += length;
   };
   const putRef = (part: number): void => {
     room(5);
@@ -196,7 +198,7 @@ export const getPacker = (): ((def: Uint8Array) => Uint8Array) => {
     reserve(count);
     // the items, one for each whole name, nat and term, and the others
     let items = 0;
-    stack.length = 0;
+    let height = 0;
     // the last token puts the def into the list of the book, which is not in these bytes
     for (let i = 0; i < count - 1; i++) {
       const tag = def[2 * i] ?? 0;
@@ -216,20 +218,22 @@ export const getPacker = (): ((def: Uint8Array) => Uint8Array) => {
         i = j;
       } else {
         const pops = POPS[tag] ?? 0;
-        const top = stack.length - pops;
-        const ks = [NONE, NONE, NONE];
-        for (let j = 0; j < 3; j++) {
-          const kid = j < pops ? (stack[top + j] ?? 0) : NONE;
-          kids[3 * item + j] = kid;
-          if (kid !== NONE) ks[j] = keys[kid] ?? 0;
-        }
+        const top = height - pops;
+        const k0 = pops > 0 ? (stack[top] ?? 0) : NONE;
+        const k1 = pops > 1 ? (stack[top + 1] ?? 0) : NONE;
+        const k2 = pops > 2 ? (stack[top + 2] ?? 0) : NONE;
+        kids[3 * item] = k0;
+        kids[3 * item + 1] = k1;
+        kids[3 * item + 2] = k2;
         // a Def has a fourth part, its flag, which is the last token before it
-        keys[item] = pops === 0 ? 4 * tag + LEAF : 4 * findTerm(tag, ks[0] ?? NONE, ks[1] ?? NONE, ks[2] ?? NONE) + (tag >= FIRST_TERM && tag <= LAST_TERM ? TERM : LEAF);
-        if (pops > 0) firsts[item] = firsts[stack[top] ?? 0] ?? i;
+        keys[item] = pops === 0 ? 4 * tag + LEAF
+          : 4 * findTerm(tag, k0 === NONE ? NONE : (keys[k0] ?? 0), k1 === NONE ? NONE : (keys[k1] ?? 0), k2 === NONE ? NONE : (keys[k2] ?? 0)) +
+            (tag >= FIRST_TERM && tag <= LAST_TERM ? TERM : LEAF);
+        if (pops > 0) firsts[item] = firsts[k0] ?? i;
         lasts[item] = i;
-        stack.length = top;
+        height = top;
       }
-      stack.push(item);
+      stack[height++] = item;
     }
     size = 0;
     // a part ends at -1 - item; the own token of the item at count + item
