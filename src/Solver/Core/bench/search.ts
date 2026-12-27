@@ -21,7 +21,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { getSession, getTurn } from "../../../Session/host.ts";
 import { getNumbersCommand } from "../../scripts/protocol.ts";
-import { ACCEPTED, getDefs, getJudged, sendBook } from "./book.ts";
+import { ACCEPTED, getDefs, getDefTokens, getJudged, sendBook } from "./book.ts";
 
 // types
 
@@ -58,23 +58,26 @@ const [wasm, solver, file, list, steps = "30000", shard = "0", stride = "5", out
 if (wasm === undefined || solver === undefined || file === undefined || list === undefined) throw Error("bun search.ts <search.wasm> <solver.wasm> <book> <names> <steps> <shard> <stride> [out]");
 const book = readFileSync(file);
 const defs = getDefs(book);
+const tokens = getDefTokens(book);
+// a command about the def of the place, with its tokens after the numbers
+const getDefCommand = (letter: string, place: number, x: number): Uint8Array => Buffer.concat([getNumbersCommand(letter, [place, x]), tokens[place] ?? new Uint8Array()]);
 const session = getSession(new WebAssembly.Module(readFileSync(wasm)));
 sendBook(session, book);
 const places = new Map(defs.map(({ name }, i) => [name, i]));
 const names = readFileSync(list, "utf8").split("\n").filter((name, i) => name !== "" && i % Number(stride) === Number(shard));
 const start = performance.now();
 [`${UNUSED}=0`, ...(process.env.LIMITS ?? "").split(",").filter((x) => x !== "")].forEach((x) => getTurn(session, getNumbersCommand("P", x.split("=").map(Number))));
-console.log(`${names.length} laws, ${(performance.now() - start).toFixed(0)} ms for the kept value of ${defs.length} defs`);
+console.log(`${names.length} laws, ${(performance.now() - start).toFixed(0)} ms for the kept value of ${defs.length} defs, memory ${(session.memory.buffer.byteLength / 2 ** 20).toFixed(0)} MiB, flat ${(session.flat.buffer.byteLength / 2 ** 20).toFixed(0)} MiB`);
 const turn = steps.startsWith("t") ? Number(steps.slice(1)) : undefined;
 const rows = names.map((name): Row => {
   const place = places.get(name);
   if (place === undefined) throw Error(`no def ${name}`);
   const before = performance.now();
-  getTurn(session, getNumbersCommand("H", [place, 0]));
+  getTurn(session, getDefCommand("H", place, 0));
   const hidden = performance.now();
-  const reply = Buffer.from(getTurn(session, turn === undefined ? getNumbersCommand("Q", [place, Number(steps)]) : getNumbersCommand("T", [place, turn])));
+  const reply = Buffer.from(getTurn(session, turn === undefined ? getDefCommand("Q", place, Number(steps)) : getDefCommand("T", place, turn)));
   const ms = performance.now() - hidden;
-  getTurn(session, getNumbersCommand("S", [place, 0]));
+  getTurn(session, getDefCommand("S", place, 0));
   const row = { name, place, ms, edit: hidden - before };
   if (turn !== undefined) return { ...row, says: reply.length > 0 ? "F" : "U", why: 0, bad: 0, depth: 0, steps: 0, body: reply };
   const says = "UFDCBN"[reply[0] ?? 0] ?? "?";
