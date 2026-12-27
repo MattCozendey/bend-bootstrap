@@ -15,6 +15,7 @@ import ../laws.bend as L
 import ./ones_kept.bend as Ok
 import ./solver_every.bend as E
 import ./solver_stay.bend as St
+import ./solver_check.bend as Ck
 import ./solver_letters.bend as Lt
 import ../../../Compiler/shared/wasm/num.bend as Nu
 
@@ -276,3 +277,87 @@ def keep_len(ds: List<&2, Bk.Def>, +ks: Names()) -> Is(Nat.is_le(List.length(&2,
 # each index of the defs of ds whose names are in ks fits, when the book ds fits
 def keep_fits(+ds: List<&2, Bk.Def>, +ks: Names(), f: St.Fit(ds)) -> Fits.All(D.Defs.keep(ds, ks), 0n):
   fits_all_of(D.Defs.keep(ds, ks), 0n, fits_le(List.length(&2, Bk.Def, D.Defs.keep(ds, ks)), List.length(&2, Bk.Def, ds), keep_len(ds, ks), f))
+
+# Each name of the question is covered
+# ------------------------------------
+
+def known_same(same: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +ps: List<&2, V.Part>, +os: Ones(), +k: List<&2, Word(8n)>, +es: {Sd.Name.is_eq(j, k) == same : Bool}, +eb: {Bool.or(V.Parts.has(ps, j), O.Ones.has(os, j)) == True{} : Bool},
+  ih: Is(Th.Names.has(V.Names.known(rest, ps, os), k)) -> Is(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k))), h: Is(Bool.or(same, Th.Names.has(V.Names.known(rest, ps, os), k)))) ->
+  Is(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k))):
+  match same:
+    case True{}:
+      %Np.name.eq(j, k, es) : Is(Bool.or(V.Parts.has(ps, _), O.Ones.has(os, _)))
+      eb
+    case False{}:
+      ih(h)
+
+def known_if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +ps: List<&2, V.Part>, +os: Ones(), +k: List<&2, Word(8n)>, +eb: {Bool.or(V.Parts.has(ps, j), O.Ones.has(os, j)) == b : Bool},
+  ih: Is(Th.Names.has(V.Names.known(rest, ps, os), k)) -> Is(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k))), h: Is(Th.Names.has(V.Names.known.if(b, j, V.Names.known(rest, ps, os)), k))) ->
+  Is(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k))):
+  match b:
+    case True{}:
+      known_same(Sd.Name.is_eq(j, k), j, rest, ps, os, k, {==}, eb, ih, h)
+    case False{}:
+      ih(h)
+
+# a name that is known by the job is known
+def known_has(ks0: Names(), +ps: List<&2, V.Part>, +os: Ones(), +k: List<&2, Word(8n)>, h: Is(Th.Names.has(V.Names.known(ks0, ps, os), k))) -> Is(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k))):
+  match ks0:
+    case Nil{}:
+      K.ff(Is(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k))), h)
+    case Con{+j, +rest}:
+      known_if(Bool.or(V.Parts.has(ps, j), O.Ones.has(os, j)), j, rest, ps, os, k, {==}, h2 => known_has(rest, ps, os, k, h2), h)
+
+# the old part of a job made with what ps and os know: its names are known
+def old_known(+step: Nat, +ps: List<&2, V.Part>, +os: Ones(), p: V.Part, +k: List<&2, Word(8n)>, h: Is(Y.Marks.has(k, V.Part.s(V.Part.known(step, ps, os, p))))) -> Is(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k))):
+  match step p:
+    case 0n V.Part{+ks0, _}:
+      known_has(ks0, ps, os, k, (%Ck.marks(V.Names.known(ks0, ps, os), k) : Is(_); h))
+    case 1n+_ V.Part{_, _}:
+      K.ff(Is(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k))), h)
+
+def keep_same(same: Bool, kept: Bool, +n: List<&2, Word(8n)>, +d: Bk.Def, +rest: List<&2, Bk.Def>, +ks: Names(), +k: List<&2, Word(8n)>, +es: {Sd.Name.is_eq(n, k) == same : Bool}, +ek: {Th.Names.has(ks, n) == kept : Bool},
+  +hk: Is(Th.Names.has(ks, k)), ih: Is(Th.Names.has(Sl.Defs.names(rest), k)) -> Is(Th.Names.has(Sl.Defs.names(D.Defs.keep(rest, ks)), k)), en: {L.Def.name(d) == n : List<&2, Word(8n)>},
+  h: Is(Bool.or(same, Th.Names.has(Sl.Defs.names(rest), k)))) -> Is(Th.Names.has(Sl.Defs.names(D.Defs.keep.if(kept, d, D.Defs.keep(rest, ks))), k)):
+  match same kept:
+    case True{} True{}:
+      %Equal.sym(List<&2, Word(8n)>, L.Def.name(d), n, en) : Is(Bool.or(Sd.Name.is_eq(_, k), Th.Names.has(Sl.Defs.names(D.Defs.keep(rest, ks)), k)))
+      %Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, es) : Is(Bool.or(_, Th.Names.has(Sl.Defs.names(D.Defs.keep(rest, ks)), k)))
+      {==}
+    case True{} False{}:
+      +e = Np.name.eq(n, k, es)
+      K.ft(Is(Th.Names.has(Sl.Defs.names(D.Defs.keep(rest, ks)), k)), Equal.trans(Bool, True{}, Th.Names.has(ks, n), False{}, Equal.sym(Bool, Th.Names.has(ks, n), True{}, (%Equal.sym(List<&2, Word(8n)>, n, k, e) : Is(Th.Names.has(ks, _)); hk)), ek))
+    case False{} True{}:
+      %Equal.sym(List<&2, Word(8n)>, L.Def.name(d), n, en) : Is(Bool.or(Sd.Name.is_eq(_, k), Th.Names.has(Sl.Defs.names(D.Defs.keep(rest, ks)), k)))
+      Ok.or_right2(Sd.Name.is_eq(n, k), Th.Names.has(Sl.Defs.names(D.Defs.keep(rest, ks)), k), ih(h))
+    case False{} False{}:
+      ih(h)
+
+# a def of ds whose name is in ks is a def of the ones that ks keeps
+def keep_has(ds: List<&2, Bk.Def>, +ks: Names(), +k: List<&2, Word(8n)>, hd: Is(Th.Names.has(Sl.Defs.names(ds), k)), +hk: Is(Th.Names.has(ks, k))) -> Is(Th.Names.has(Sl.Defs.names(D.Defs.keep(ds, ks)), k)):
+  match ds:
+    case Nil{}:
+      K.ff(Is(False{}), hd)
+    case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
+      keep_same(Sd.Name.is_eq(n, k), Th.Names.has(ks, n), n, Bk.Def{n, T, v, o}, rest, ks, k, {==}, {==}, hk, h2 => keep_has(rest, ks, k, h2, hk), {==}, hd)
+
+def cover_one(b: Bool, +k: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +a: Names(), +step: Nat, +ps: List<&2, V.Part>, +os: Ones(), +p: V.Part, +eb: {Y.Marks.has(k, V.Part.s(V.Part.known(step, ps, os, p))) == b : Bool},
+  +hd: Is(Th.Names.has(Sl.Defs.names(ds), k)), +hk: Is(Th.Names.has(a, k))) ->
+  Either<&2, &2, Sp.And<Is(Th.Names.has(Sl.Defs.names(D.Defs.keep(ds, a)), k)), {Y.Marks.has(k, V.Part.s(V.Part.known(step, ps, os, p))) == False{} : Bool}>, Is(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k)))>:
+  match b:
+    case True{}:
+      Inr{old_known(step, ps, os, p, k, eb)}
+    case False{}:
+      Inl{Sp.And{keep_has(ds, a, k, hd, hk), eb}}
+
+# the names of a question that a job of the core that stays asked for, made with what ps and os know, are covered
+def cover_of(ks: Names(), +ds: List<&2, Bk.Def>, +a: Names(), +step: Nat, +ps: List<&2, V.Part>, +os: Ones(), +p: V.Part, hw: Is(Th.Names.within(ks, Sl.Defs.names(ds))), ha: Is(Th.Names.within(ks, a))) ->
+  Cover(ks, D.Defs.keep(ds, a), V.Part.s(V.Part.known(step, ps, os, p)), ps, os):
+  match ks:
+    case Nil{}:
+      Unit{}
+    case Con{+k, +rest}:
+      +hw = hw
+      +ha = ha
+      Sp.And{cover_one(Y.Marks.has(k, V.Part.s(V.Part.known(step, ps, os, p))), k, ds, a, step, ps, os, p, {==}, K.and.l(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(rest, Sl.Defs.names(ds)), hw), K.and.l(Th.Names.has(a, k), Th.Names.within(rest, a), ha)),
+        cover_of(rest, ds, a, step, ps, os, p, K.and.r(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(rest, Sl.Defs.names(ds)), hw), K.and.r(Th.Names.has(a, k), Th.Names.within(rest, a), ha))}
