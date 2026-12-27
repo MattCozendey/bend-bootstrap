@@ -11,6 +11,7 @@ import ./solver_page.bend as P
 import ./solver_rows.bend as Rw
 import ./solver_say.bend as Y
 import ./solver_work.bend as W
+import ./solver_worked.bend as Wk
 import ./top_nums.bend as Tn
 import ../../../Compiler/Link/proofs/num_nat.bend as Nn
 
@@ -29,48 +30,47 @@ def less(+a: U32, +fuel: U32) -> {U32.is_le(U32.min(a, fuel), fuel) == True{} : 
 def At(+i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>) -> V.Compiled:
   V.Compiled{i, Sp.Names.marked(i), Bad(i), Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), t, more, turns}
 
-def paid(y: V.Worked, +i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t), ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)),
-  us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +ok: W.Worked.Ok(i, y), ex: {V.Tried.x(G.Worked.t(y)) == V.Tried.x(t) : Sh.Shelf}, ew: {V.Tried.world(G.Worked.t(y)) == V.Tried.world(t) : List<&2, Bk.Term>}, g: S.Question -> G.Grows<t, G.Worked.t(y)>) ->
-  Rw.Went<i, At(i, t, more, turns), fuel, P.Paid.c(V.Paid.of(y, i, Sp.Names.marked(i), Bad(i), Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), more, turns, fuel)), P.Paid.fuel(V.Paid.of(y, i, Sp.Names.marked(i), Bad(i), Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), more, turns, fuel))>:
-  match y:
-    case V.Worked{+n, +u}:
-      Rw.Went{
-        Sp.Compiled.Of{{==}, {==}, {==}, Equal.trans(List<&2, Bk.Term>, V.Tried.world(u), V.Tried.world(t), V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)), ew, eg), {==},
-          (%ex : {V.Open.over(Sl.Instance.open(i), _) == V.Open.over(Sl.Instance.open(i), V.Tried.x(u)) : Nm.Trie<Bool>}; {==}), ok, ts, us},
-        less(U32.from_nat(n), fuel),
-        +q => +room => +room2 => G.ask_more(V.Question.ask(q, Sp.Names.marked(i)), t, u, i, Whole(i), more, turns, room, room2, tt, ok, g(q))}
+# what k gets of the work: what the compiled instance after it says, and the core that stays after it
+def Goes(+i: S.Instance, c: V.Compiled, +fuel: U32, -G: V.Paid & V.Stay -> Type) -> Type:
+  @y: V.Paid & V.Stay -> Rw.Went<i, c, fuel, P.Paid.c(Pair.fst(V.Paid, V.Stay, y)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))> -> Sp.Stay.Ok(Pair.snd(V.Paid, V.Stay, y), Sp.Stay.book(i)) -> G(y)
 
-def world_is(-t: V.Tried, -u: V.Tried, g: G.Grows<t, u>) -> {V.Tried.world(u) == V.Tried.world(t) : List<&2, Bk.Term>}:
-  match g:
-    case G.Grows{w, _, _, _, _}:
-      w
+def paid(y: V.Worked & V.Stay, +i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t), +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)),
+  +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +ok: W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, y)), g: G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, y))>, s: Sp.Stay.Ok(Pair.snd(V.Worked, V.Stay, y), Sp.Stay.book(i)),
+  -G: V.Paid & V.Stay -> Type, k: Goes(i, At(i, t, more, turns), fuel, G)) ->
+  G(V.Paid.of(y, i, Sp.Names.marked(i), Bad(i), Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), more, turns, fuel)):
+  match y g:
+    case (V.Worked{+n, +u}, st) G.Grows{+ew, +ex, ps, cl, hs}:
+      k((V.Paid{V.Compiled{i, Sp.Names.marked(i), Bad(i), Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), u, more, turns}, U32.min(U32.from_nat(n), fuel)}, st),
+        Rw.Went{
+          Sp.Compiled.Of{{==}, {==}, {==}, Equal.trans(List<&2, Bk.Term>, V.Tried.world(u), V.Tried.world(t), V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)), ew, eg), {==},
+            (%ex : {V.Open.over(Sl.Instance.open(i), _) == V.Open.over(Sl.Instance.open(i), V.Tried.x(u)) : Nm.Trie<Bool>}; {==}), ok, ts, us},
+          less(U32.from_nat(n), fuel),
+          +q => +room => +room2 => G.ask_more(V.Question.ask(q, Sp.Names.marked(i)), t, u, i, Whole(i), more, turns, room, room2, tt, ok, G.Grows{ew, ex, ps, cl, hs})},
+        s)
 
-def shelf_is(-t: V.Tried, -u: V.Tried, g: G.Grows<t, u>) -> {V.Tried.x(u) == V.Tried.x(t) : Sh.Shelf}:
-  match g:
-    case G.Grows{_, x, _, _, _}:
-      x
-
-def work_at(+i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
-  ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u))) ->
-  Rw.Went<i, At(i, t, more, turns), fuel, P.Paid.c(V.Compiled.work(At(i, t, more, turns), fuel, qs, again)), P.Paid.fuel(V.Compiled.work(At(i, t, more, turns), fuel, qs, again))>:
+def work_at(+i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
+  +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), st: V.Stay, hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), -G: V.Paid & V.Stay -> Type, k: Goes(i, At(i, t, more, turns), fuel, G)) ->
+  G(V.Compiled.work(At(i, t, more, turns), fuel, qs, again, st)):
   +names = Sp.Names.marked(i)
   +over = V.Open.over(Sl.Instance.open(i), V.Tried.x(t))
-  +n = U32.to_nat(fuel)
-  +y = V.Work.all(n, t, i, names, over, qs, again)
-  paid(y, i, t, more, turns, fuel, eg, tt, ts, us, W.all(n, t, i, names, over, qs, again, tt), shelf_is(t, G.Worked.t(y), G.all(n, t, i, names, over, qs, again, tt)),
-    world_is(t, G.Worked.t(y), G.all(n, t, i, names, over, qs, again, tt)), q => G.all(n, t, i, names, over, qs, again, tt))
+  Wk.all_by(U32.to_nat(fuel), t, i, names, over, qs, again, V.Instance.fits(i, names, Bad(i)), st, tt, hs, {==}, eg,
+    y => G(V.Paid.of(y, i, names, Bad(i), Whole(i), over, more, turns, fuel)),
+    y => +ok => g => s => paid(y, i, t, more, turns, fuel, eg, tt, ts, us, ok, g, s, G, k))
 
-def Goal(+i: S.Instance, +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, +c: V.Compiled) -> Type:
-  Rw.Went<i, c, fuel, P.Paid.c(V.Compiled.work(c, fuel, qs, again)), P.Paid.fuel(V.Compiled.work(c, fuel, qs, again))>
+def Goal(+i: S.Instance, +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, st: V.Stay, -G: V.Paid & V.Stay -> Type, c: V.Compiled) -> Type:
+  Goes(i, c, fuel, G) -> G(V.Compiled.work(c, fuel, qs, again, st))
 
-# the core works for the questions of a page
-def core_ok(+i: S.Instance, c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +qs: List<&2, S.Question>, +again: Bool) -> Goal(i, fuel, qs, again, c):
+# the core works for the questions of a page: k gets the work, with what the compiled instance after it says and the
+# core that stays after it. The core is linear, so the work is looked at once
+def core_by(+i: S.Instance, c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, st: V.Stay, hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), -G: V.Paid & V.Stay -> Type, k: Goes(i, c, fuel, G)) ->
+  G(V.Compiled.work(c, fuel, qs, again, st)):
   match c r:
-    case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, eg, ew, eo, tt, ts, us}:
+    case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, +eg, ew, eo, +tt, +ts, +us}:
       +m = Sp.Names.marked(i)
-      %Equal.sym(S.Instance, j, i, ei) : Goal(i, fuel, qs, again, V.Compiled{_, names, bad, whole, over, t, more, turns})
-      %Equal.sym(List<&2, Sl.Hint>, bad, V.Hints.bad(Sl.Instance.book(i), names), eb) : Goal(i, fuel, qs, again, V.Compiled{i, names, _, whole, over, t, more, turns})
-      %Equal.sym(Bool, whole, V.Names.marked(Sl.Instance.open(i), names), ew) : Goal(i, fuel, qs, again, V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), _, over, t, more, turns})
-      %Equal.sym(Nm.Trie<Bool>, over, V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), eo) : Goal(i, fuel, qs, again, V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), V.Names.marked(Sl.Instance.open(i), names), _, t, more, turns})
-      %Equal.sym(Nm.Trie<Bool>, names, m, en) : Goal(i, fuel, qs, again, V.Compiled{i, _, V.Hints.bad(Sl.Instance.book(i), _), V.Names.marked(Sl.Instance.open(i), _), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), t, more, turns})
-      work_at(i, t, more, turns, fuel, qs, again, eg, tt, ts, us)
+      go : Goal(i, fuel, qs, again, st, G, V.Compiled{j, names, bad, whole, over, t, more, turns}) = (%Equal.sym(S.Instance, j, i, ei) : Goal(i, fuel, qs, again, st, G, V.Compiled{_, names, bad, whole, over, t, more, turns})
+        %Equal.sym(List<&2, Sl.Hint>, bad, V.Hints.bad(Sl.Instance.book(i), names), eb) : Goal(i, fuel, qs, again, st, G, V.Compiled{i, names, _, whole, over, t, more, turns})
+        %Equal.sym(Bool, whole, V.Names.marked(Sl.Instance.open(i), names), ew) : Goal(i, fuel, qs, again, st, G, V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), _, over, t, more, turns})
+        %Equal.sym(Nm.Trie<Bool>, over, V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), eo) : Goal(i, fuel, qs, again, st, G, V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), V.Names.marked(Sl.Instance.open(i), names), _, t, more, turns})
+        %Equal.sym(Nm.Trie<Bool>, names, m, en) : Goal(i, fuel, qs, again, st, G, V.Compiled{i, _, V.Hints.bad(Sl.Instance.book(i), _), V.Names.marked(Sl.Instance.open(i), _), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), t, more, turns})
+        k2 => work_at(i, t, more, turns, fuel, qs, again, eg, tt, ts, us, st, hs, G, k2))
+      go(k)
