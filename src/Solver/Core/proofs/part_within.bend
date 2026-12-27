@@ -9,7 +9,7 @@ import ../../../Theory/proofs/part_fill.bend as Pf
 import ../../spec.bend as D
 import ../solver_laws.bend as Lw
 import ./sealed.bend as Se
-import ./seal_part.bend as Sq
+import ./seal_fill.bend as Sq
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Theory/proofs/weak_view.bend as Wv
 import ../../../Theory/proofs/part_book.bend as Pb
