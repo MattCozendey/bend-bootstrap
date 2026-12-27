@@ -36,7 +36,7 @@ def World.Is(+i: D.Instance, t: V.Tried) -> Data:
 
 def grows_world(-t: V.Tried, -u: V.Tried, -i: D.Instance, g: G.Grows<t, u>, ew: World.Is(i, t)) -> World.Is(i, u):
   match g:
-    case G.Grows{e, _, _, _, _}:
+    case G.Grows{e, _, _, _, _, _}:
       Equal.trans(List<&2, Bk.Term>, V.Tried.world(u), V.Tried.world(t), Given(i), e, ew)
 
 def shelf_book(t: V.Tried, +i: D.Instance, h: Sp.Tried.Ok(i, t), ew: World.Is(i, t)) -> {Sh.Shelf.defs(V.Tried.x(t)) == Sp.Stay.book(i) : List<&2, Bk.Def>}:
@@ -101,9 +101,9 @@ def paid_by(m: Nat, y: V.Work & V.Stay, +t: V.Tried, +i: D.Instance, +names: Nm.
   k: @z: V.Worked & V.Stay -> W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, z)) -> G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, z))> -> Sp.Stay.Ok(Pair.snd(V.Worked, V.Stay, z), Sp.Stay.book(i)) -> G(z)) ->
   G(V.Work.paid(y, w => st => V.Work.go(m, w, i, names, over, qs, again, st))):
   match y g:
-    case (+w2, st2) G.Grows{+e, ex, ps, cl, hh}:
+    case (+w2, st2) G.Grows{+e, ex, ps, cl, hh, kn}:
       rec(w2, st2, hw, hs, sf, Equal.trans(List<&2, Bk.Term>, V.Tried.world(G.Work.t(w2)), V.Tried.world(t), Given(i), e, ew),
-        z => hz => g2 => hs3 => k(z, hz, G.then(t, G.Work.t(w2), G.Worked.t(Pair.fst(V.Worked, V.Stay, z)), G.Grows{e, ex, ps, cl, hh}, g2), hs3))
+        z => hz => g2 => hs3 => k(z, hz, G.then(t, G.Work.t(w2), G.Worked.t(Pair.fst(V.Worked, V.Stay, z)), G.Grows{e, ex, ps, cl, hh, kn}, g2), hs3))
 
 def go_by(n: Nat, w: V.Work, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, st: V.Stay, h: W.Work.Ok(i, w),
   hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), +sf: St.Stay.Fits(i, st), +ew: World.Is(i, G.Work.t(w)), -G: V.Worked & V.Stay -> Type,

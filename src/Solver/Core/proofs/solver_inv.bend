@@ -61,9 +61,9 @@ def paid_with(~U: D.Instance -> Marks() -> Marks() -> Qs() -> V.Work -> Data, ~F
   k: @z: V.Worked & V.Stay -> W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, z)) -> G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, z))> -> Sp.Stay.Ok(Pair.snd(V.Worked, V.Stay, z), Sp.Stay.book(i)) -> F(i, names, over, qs, Pair.fst(V.Worked, V.Stay, z)) -> G(z)) ->
   G(V.Work.paid(y, w => st => V.Work.go(m, w, i, names, over, qs, again, st))):
   match y g:
-    case (+w2, st2) G.Grows{+e, ex, ps, cl, hh}:
+    case (+w2, st2) G.Grows{+e, ex, ps, cl, hh, kn}:
       rec(w2, st2, hw, hs, sf, hu, Equal.trans(List<&2, Bk.Term>, V.Tried.world(G.Work.t(w2)), V.Tried.world(t), Wd.Given(i), e, ew),
-        z => hz => g2 => hs3 => hf => k(z, hz, G.then(t, G.Work.t(w2), G.Worked.t(Pair.fst(V.Worked, V.Stay, z)), G.Grows{e, ex, ps, cl, hh}, g2), hs3, hf))
+        z => hz => g2 => hs3 => hf => k(z, hz, G.then(t, G.Work.t(w2), G.Worked.t(Pair.fst(V.Worked, V.Stay, z)), G.Grows{e, ex, ps, cl, hh, kn}, g2), hs3, hf))
 
 def go_with(~U: D.Instance -> Marks() -> Marks() -> Qs() -> V.Work -> Data, ~F: D.Instance -> Marks() -> Marks() -> Qs() -> V.Worked -> Data, ~uof: @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @again: Bool -> @u: V.Tried -> U(i, names, over, qs, V.Work.of(u, i, names, over, qs, again)),
   ~urun: @i: D.Instance -> @names: Marks() -> @over: Marks() -> @qs: Qs() -> @t: V.Tried -> @r: V.Run -> U(i, names, over, qs, V.Work.run{t, r}),
