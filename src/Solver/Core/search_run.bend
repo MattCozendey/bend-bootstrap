@@ -344,6 +344,46 @@ def Tick.waits(q: K.Q, +g: G.Goal, +d: U32, +fs: List<&2, Frame>, +max: U32, +t:
     K.On(Told, K.Q.get(q, K.Reg.wide()), q => +wide =>
     Search.at(q, Go.split{g, d, Bool.pick(List<&2, G.V>, U32.is_eq(first, 1), List.take(&2, G.V, zs, U32.to_nat(wide)), zs)}, fs, max, t))))))))
 
+# a hash of two numbers
+def Mix(+h: U32, +x: U32) -> U32:
+  +y = U32.mul(U32.xor(h, x), 2654435761)
+  U32.xor(y, U32.shrn(y, 15n))
+
+# The table of goals of one question. A goal is its type, the variables around it and the pass; it keeps a
+# proof, or the most rounds that gave none. It holds while the ask stays: the terms of a store are kept until then
+def Memo.sig(vs: List<&2, G.V>, +h: U32) -> U32:
+  match vs:
+    case Nil{}:
+      h
+    case Con{G.V{+v, +t, +u, _, _}, rest}:
+      Memo.sig(rest, Mix(Mix(Mix(h, v), t), u))
+
+def FAILED() -> U32:
+  4294967040
+
+def Memo.keep(r: K.Q & U32, +slot: U32, +a: U32, +b: U32, +ask: U32, +n: U32) -> K.Q & U32:
+  K.On(K.Q & U32, r, q => +pf =>
+  +v = Bool.pick(U32, K.is_some(pf), pf, U32.add(FAILED(), n))
+  (K.Q.set(K.Q.set(K.Q.set(K.Q.set(q, slot, a), U32.inc(slot), b), U32.add(slot, 2), ask), U32.add(slot, 3), v), pf))
+
+def Memo.close(q: K.Q, +g: G.Goal, +w: U32, +n: Nat) -> K.Q & U32:
+  +vs = Cs.Goal.vars(g)
+  +a = Goal.type(g)
+  K.On(K.Q & U32, K.Q.get(q, K.Reg.ask()), q => +ask =>
+  K.On(K.Q & U32, K.Q.get(q, K.Reg.first()), q => +first =>
+  +b = U32.or(Memo.sig(vs, Mix(Goal.level(g), first)), 1)
+  +slot = U32.add(400000, U32.shln(U32.and(Mix(a, b), 4095), 2n))
+  +k = U32.from_nat(n)
+  K.On(K.Q & U32, K.Q.get(q, slot), q => +a2 =>
+  K.On(K.Q & U32, K.Q.get(q, U32.inc(slot)), q => +b2 =>
+  K.On(K.Q & U32, K.Q.get(q, U32.add(slot, 2)), q => +ask2 =>
+  K.On(K.Q & U32, K.Q.get(q, U32.add(slot, 3)), q => +v =>
+  +hit = Bool.and(Bool.and(U32.is_eq(a, a2), U32.is_eq(b, b2)), U32.is_eq(ask, ask2))
+  +known = Bool.and(hit, Bool.or(U32.is_lt(v, FAILED()), U32.is_le(k, U32.sub(v, FAILED()))))
+  K.If(K.Q & U32, known, q,
+    q => (q, Bool.pick(U32, U32.is_lt(v, FAILED()), v, 0)),
+    q => Memo.keep(Cs.Goal.close(q, g, w, n), slot, a, b, ask, k))))))))
+
 # a proof of the goal g by what is in reach, or else the ways to build it
 def Tick.enter(q: K.Q, +g: G.Goal, +d: U32, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
   K.On(Told, K.Q.weak(q, Goal.type(g)), q => +w =>
@@ -355,7 +395,7 @@ def Tick.enter(q: K.Q, +g: G.Goal, +d: U32, +fs: List<&2, Frame>, +max: U32, +t:
       q => K.On(Told, K.Q.get(q, K.Reg.first()), q => +first =>
       K.On(Told, K.Q.get(q, K.Reg.rounds()), q => +most =>
       +rounds = Bool.pick(U32, U32.is_eq(first, 1), 1, most)
-      K.On(Told, Cs.Goal.close(q, g, w, U32.to_nat(U32.min(d, rounds))), q => +pf =>
+      K.On(Told, Memo.close(q, g, w, U32.to_nat(rounds)), q => +pf =>
       K.If(Told, K.is_some(pf), q,
         q => Search.at(q, Go.give{pf}, fs, max, t),
         q => K.On(Told, G.Is.unit(q, w), q => +unit =>
