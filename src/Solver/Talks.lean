@@ -4,8 +4,9 @@ import Solver.Whole.Program
 -- =====
 --
 -- found_whole_statement (src/Solver/Whole.lean) for a host that writes down what it did: a talk for each session of the
--- solver's program. A talk says where each piece of the book is in the file of its bytes, not the piece, so it is small. A run of
--- Talk.sentAll and Talks.foundAll on the talks says that they judge the whole book (Talks.judged).
+-- solver's program. A talk says where each piece of the book is in the file of its compact bytes, not the piece, so it is
+-- small. A run of Talk.sentAll and Talks.foundAll on the talks says that they judge the whole book, when the file's bytes
+-- unpack to those of the book (Talks.judged): the bytes that pack writes do (Compact.unpack_pack).
 
 open Quan Term
 
@@ -145,7 +146,7 @@ theorem acts_on {ts : List Turn} : (ts.map Turn.act).foldl Act.on x = x := by
   | nil => rfl
   | cons t ts ih => exact ih
 
-theorem Talk.foundIn {t : Talk} (h : t.Served B w (write bk)) (hs : t.sentAll (write bk).length = true) (hk : k ∈ t.found) :
+theorem Talk.foundIn {t : Talk} (h : t.Served B w c) (hu : Compact.unpack c = some (write bk)) (hs : t.sentAll c.length = true) (hk : k ∈ t.found) :
     FoundIn B w bk [] [] k := by
   obtain ⟨rs, hr, hp⟩ := h
   unfold Talk.found at hk
@@ -153,7 +154,7 @@ theorem Talk.foundIn {t : Talk} (h : t.Served B w (write bk)) (hs : t.sentAll (w
   · rename_i ks ts e
     obtain ⟨xs, ks', ps, f, a, n, m, l, r, ys, p, e', hps, h, hn⟩ := foundFrom_mem (xs := []) (ps := []) (by simp) hk
     simp only [List.nil_append, List.cons_append, ← e] at e'
-    refine ⟨[], t.chunks.map fun c => ((write bk).drop c.1).take c.2, t.fuel, bk, [], xs.map Turn.act, ks'.map ([·]), ps.map Turn.bytes,
+    refine ⟨[], t.chunks.map fun d => (c.drop d.1).take d.2, t.fuel, bk, [], xs.map Turn.act, ks'.map ([·]), ps.map Turn.bytes,
       askPage f a n m l, ys.map Turn.bytes, rs, r, p, [k], ?_, ?_, ?_, acts_on, ?_, pageFound_finds h, by simp [hn], by simp⟩
     · have o : (xs.map Turn.act).map Act.bytes = xs.map Turn.bytes := by simp [Turn.act, Act.bytes, Function.comp_def]
       simpa [Talk.requests, e', o, Turn.bytes] using hr
@@ -164,21 +165,21 @@ theorem Talk.foundIn {t : Talk} (h : t.Served B w (write bk)) (hs : t.sentAll (w
         cases t with
         | page => exact ⟨_, _, _, _, _, rfl⟩
         | ask => exact absurd (hps _ ht) (by simp [Turn.isPage])
-    · simpa using sent_pieces (i := 0) hs
+    · rw [show (t.chunks.map fun d => (c.drop d.1).take d.2).flatten = c by simpa using sent_pieces (i := 0) hs]; exact hu
     · rw [← hp (xs.length + (ps.length + 1)) f a n m l r (by rw [e', List.getElem?_append_right (by simp)]; simp)]
       congr 1
       simp; omega
   · cases hk
 
 -- the talks find each def of the book
-theorem Talks.found_each {talks : List Talk} (h : ∀ t ∈ talks, t.Served B w (write bk))
-    (hs : talks.all (Talk.sentAll (write bk).length) = true) (hf : Talks.foundAll (bk.defs.map (·.k)) talks = true) :
+theorem Talks.found_each {talks : List Talk} (h : ∀ t ∈ talks, t.Served B w c) (hu : Compact.unpack c = some (write bk))
+    (hs : talks.all (Talk.sentAll c.length) = true) (hf : Talks.foundAll (bk.defs.map (·.k)) talks = true) :
     ∀ d ∈ bk.defs, FoundIn B w bk [] [] d.k := by
   intro d hd
   have := List.all_eq_true.1 hf d.k (List.mem_map_of_mem hd)
   rw [Std.HashSet.contains_ofList, List.contains_iff_mem, List.mem_flatMap] at this
   obtain ⟨t, ht, hk⟩ := this
-  exact Talk.foundIn (h t ht) (List.all_eq_true.1 hs t ht) hk
+  exact Talk.foundIn (h t ht) hu (List.all_eq_true.1 hs t ht) hk
 
 -- The proof of the program
 -- ------------------------
@@ -195,14 +196,14 @@ def whole : Option WholeLaw := some ⟨missingWhole, found_whole⟩
 def lackingWhole (B S : Book) : List String := Trusted.missing B ++ whole.elim [] (·.missing B (prune S))
 
 -- The solver judged the whole book bk: a run of three functions on the talks says it, for a solver S that is the one of the sound
--- book B. B is a book that was accepted before, and not bk: with B = bk this says nothing. Nothing here tests that w is the
--- binary that B's compiler writes for S (Compiled B S w)
+-- book B, when the host sent the compact bytes that pack writes for bk. B is a book that was accepted before, and not bk: with
+-- B = bk this says nothing. Nothing here tests that w is the binary that B's compiler writes for S (Compiled B S w)
 theorem Talks.judged {talks : List Talk} (hl : whole = some law) (hc : Book.Sound B) (hB : lackingWhole B S = []) (hw : Compiled B S w)
-    (h : ∀ t ∈ talks, t.Served B w (write bk)) (hs : talks.all (Talk.sentAll (write bk).length) = true)
+    (h : ∀ t ∈ talks, t.Served B w (Compact.pack bk).data.toList) (hs : talks.all (Talk.sentAll (Compact.pack bk).size) = true)
     (hf : Talks.foundAll (bk.defs.map (·.k)) talks = true) :
     (bk.defs.map (·.k)).Nodup ∧ Book.WellTyped bk ∧ Book.Live bk := by
   simp only [lackingWhole, hl, Option.elim_some, List.append_eq_nil_iff] at hB
-  have := law.found_whole B S w hc hB.1 hB.2 hw bk [] [] (Talks.found_each h hs hf)
+  have := law.found_whole B S w hc hB.1 hB.2 hw bk [] [] (Talks.found_each h Compact.unpack_pack (by simpa using hs) hf)
   rwa [fill_nil] at this
 
 end Supersolver

@@ -1,4 +1,4 @@
-import Solver.Whole.Reply
+import Solver.Whole.Unpack
 import Solver.Generated.Turns
 
 -- Found
@@ -292,7 +292,7 @@ theorem found_def {A : Book} {found readable whole : String} (hL : Laws B found 
   obtain ⟨n, hrep⟩ := hw cs after rs page r hs hg
   have hsent : ⟪"Sent.after" Q1 (⟪"Cmds.read" Q1 (mk B (Form.texts cs))⟫) Q1 (qCtor "Sent.bytes" [qCtor "Nil" []])⟫ =
       qCtor "Sent.asked" [mk B (instF bk.defs holes), mk B (batchF batch), mk B nothingF] := by
-    rw [← hcs]; exact sent_q hr hb ha fun c hc => hp c (.tail _ hc)
+    rw [← hcs]; exact sent_q hr (unpack_read hr hb) ha fun c hc => hp c (.tail _ hc)
   -- the reader reads the reply
   obtain ⟨d, hd, hT⟩ := hL.readable
   obtain ⟨f, hf0⟩ := Has.val (hT ▸ _root_.Has.ref hd)
