@@ -116,8 +116,8 @@ def Rule.put(ws: List<&2, List<&2, U32>>, q: K.Q, +e: U32, +t: U32, +self: U32, 
       +w: Way = Way.rule{e, t, List.reverse(&2, U32, ts), self}
       # a rule with arguments that the goal does not give comes twice: with meta variables, and with a guess from the
       # context for each one (self + 2)
-      +old: List<&2, Way> = Bool.pick(List<&2, Way>, Bool.or(U32.is_zero(open), U32.is_eq(self, 1)), out, Way.put(out, Way.rule{e, t, List.reverse(&2, U32, ts), U32.add(self, 2)}, open))
-      Rule.put(rest, q, e, t, self, Way.put(old, w, open)))
+      +mv: List<&2, Way> = Way.put(out, w, open)
+      Rule.put(rest, q, e, t, self, Bool.pick(List<&2, Way>, Bool.or(U32.is_zero(open), U32.is_eq(self, 1)), mv, Way.put(mv, Way.rule{e, t, List.reverse(&2, U32, ts), U32.add(self, 2)}, open))))
 
 # the term e of the type t, whose end under n binders is c, for the goal of the node x; or of the nodes x and y, for an
 # equation. out: the ways before, the best one last
