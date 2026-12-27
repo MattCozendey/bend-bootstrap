@@ -583,18 +583,23 @@ def Mk.book.hit(hit: Hit, w: World) -> Booked:
   Hit{rows, +i} = hit
   Mk.book.if(U32.is_zero(i), w, rows, i)
 
-def Mk.book_head(
-  r: Array<Head> & Head, bm: U32, defs: Array<Def>, same: Array<Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, wtop: U32, wera: U32, open: Bool,
-  rows: Array<Row>, +m: U32, +a: U32, +b: U32, +c: U32
-) -> Booked:
+def World.head.at(r: Array<Head> & Head, bm: U32, defs: Array<Def>, same: Array<Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, top: U32, era: U32, open: Bool) -> World & Head:
   (book, x) = r
-  Mk.book.hit(Chain.from(rows, Head.ref(x, 1), m, a, b, c), World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open})
+  (World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, x)
+
+# the head of the chain of the book for the hash h
+def World.head(w: World, +h: U32) -> World & Head:
+  match w:
+    case World{book, +bm, defs, same, seen, log, logged, turn, mark, top, era, open}:
+      World.head.at(Array.get(Head, book, U32.and(h, bm)), bm, defs, same, seen, log, logged, turn, mark, top, era, open)
+
+def Mk.book_head(r: World & Head, rows: Array<Row>, +m: U32, +a: U32, +b: U32, +c: U32) -> Booked:
+  (w, x) = r
+  Mk.book.hit(Chain.from(rows, Head.ref(x, 1), m, a, b, c), w)
 
 # the term in the book
 def Mk.book(w: World, rows: Array<Row>, hash: U32, m: U32, a: U32, b: U32, c: U32) -> Booked:
-  match w:
-    case World{book, +bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
-      Mk.book_head(Array.get(Head, book, U32.and(hash, bm)), bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, rows, m, a, b, c)
+  Mk.book_head(World.head(w, hash), rows, m, a, b, c)
 
 # the term in the book, when all its parts are there
 def Mk.far(
