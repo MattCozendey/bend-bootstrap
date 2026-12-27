@@ -19,9 +19,19 @@ type Went<-i: D.Instance, -t: V.Tried, -r: V.Worked & V.Stay> is Type:
     ok: W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, r)), grows: G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, r))>,
     stays: Sp.Stay.Ok(Pair.snd(V.Worked, V.Stay, r), Sp.Stay.book(i))}
 
+# The same for any use G of the work: k gets the work with its facts. The work takes st once
+def all_by(n: Nat, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, +fits: Bool, st: V.Stay,
+  h: Sp.Tried.Ok(i, t), hs: Sp.Stay.Ok(st, Sp.Stay.book(i)),
+  hf: {fits == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
+  ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>},
+  -G: V.Worked & V.Stay -> Type,
+  k: @y: V.Worked & V.Stay -> W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, y)) -> G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, y))> -> Sp.Stay.Ok(Pair.snd(V.Worked, V.Stay, y), Sp.Stay.book(i)) -> G(y)) ->
+  G(V.Work.all(n, t, i, names, over, qs, again, fits, st)):
+  ?TODO
+
 def all(n: Nat, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, +fits: Bool, st: V.Stay,
   h: Sp.Tried.Ok(i, t), hs: Sp.Stay.Ok(st, Sp.Stay.book(i)),
   hf: {fits == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
   ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}) ->
   Went<i, t, V.Work.all(n, t, i, names, over, qs, again, fits, st)>:
-  ?TODO
+  all_by(n, t, i, names, over, qs, again, fits, st, h, hs, hf, ew, y => Went<i, t, y>, y => ok => g => s => Went{ok, g, s})
