@@ -803,65 +803,6 @@ def Leaf.open(n: Nat, l: Leaf, +e: List<&2, U32>, t0: U32) -> Job:
 def Leaf.of(s: S.St, +t: U32, e: List<&2, U32>, t0: U32, ys: Args) -> Job:
   Leaf.open(S.Steps.of(t), Leaf{s, t, ys, Ref.is_call(t)}, e, t0)
 
-def Tree.lam(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
-  match v ys:
-    case S.View{s, _, a, _, _} Args.arg{_, x, rest}:
-      Job.tree{s, t0, h, xs, a, Con{x, e}, rest}
-    case S.View{s, _, _, _, _} Args.nil{}:
-      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
-
-def Tree.prj(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
-  match v ys:
-    case S.View{s, _, a, _, _} Args.arg{q, y, rest}:
-      Job.need{s, t0, h, xs, 0, a, 0, e, q, y, rest, t}
-    case S.View{s, _, _, _, _} Args.nil{}:
-      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
-
-def Tree.mat(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
-  match v ys:
-    case S.View{s, _, k, a, b} Args.arg{q, y, rest}:
-      Job.need{s, t0, h, xs, k, a, b, e, q, y, rest, t}
-    case S.View{s, _, _, _, _} Args.nil{}:
-      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
-
-def Var.value(is_var: Bool, x: U32, e: List<&2, U32>) -> U32:
-  match is_var:
-    case True{}:
-      Env.get(e, S.Ref.at(x))
-    case False{}:
-      x
-
-def Tree.node(node: Bool, s: S.St, m: U32, f: U32, +x: U32, t0: U32, h: U32, xs: Args, t: U32, +e: List<&2, U32>, ys: Args) -> Job:
-  match node:
-    case True{}:
-      Job.tree{s, t0, h, xs, f, e, Args.arg{S.Quan.of(m), Var.value(S.Ref.is(x, S.K.VAR()), x, e), ys}}
-    case False{}:
-      Leaf.of(s, t, e, t0, ys)
-
-def Tree.apl(v: S.View, t0: U32, h: U32, xs: Args, +t: U32, e: List<&2, U32>, ys: Args) -> Job:
-  match v:
-    case S.View{s, m, f, +x, _}:
-      Tree.node(S.Ref.is_node(t, x), s, m, f, x, t0, h, xs, t, e, ys)
-
-# way: the kind of the tree at t, the most frequent first
-def Tree.way(+k: U32) -> Nat:
-  S.Kind.way(k, 1431654741, 1431569189, 1431655765, 5n)
-
-def Tree.kind(way: Nat, s: S.St, t0: U32, h: U32, xs: Args, +t: U32, e: List<&2, U32>, ys: Args) -> Job:
-  match way:
-    case 0n:
-      Tree.mat(S.Row.view(s, t), t0, h, xs, t, e, ys)
-    case 1n:
-      Tree.apl(S.Row.view(s, t), t0, h, xs, t, e, ys)
-    case 2n:
-      Tree.lam(S.Row.view(s, t), t0, h, xs, t, e, ys)
-    case 3n:
-      Tree.prj(S.Row.view(s, t), t0, h, xs, t, e, ys)
-    case 4n:
-      Stuck.of(s, t0, h, xs, t, e, ys)
-    case _:
-      Leaf.of(s, t, e, t0, ys)
-
 # A pattern of a number, such as 3n+p, is a chain of λ-matches: one on a pair, one on .Succ, and so
 # on. It takes its successors at once. A round is over when the next tree is no such pair of matches
 
@@ -1036,6 +977,73 @@ def After.fast2(r: S.St & U32, t0: U32, h: U32, xs: Args, f: Nat, body: U32, k: 
 def After.count(r: S.St & U32, t0: U32, h: U32, xs: Args, body: U32, k: U32) -> Job:
   (s, +x) = r
   Fast.count(Fast.count.way(x), s, x, t0, h, xs, body, k)
+
+# a λ-match needs y. When y has no step, its weak head is y: the machine goes on with no job for it
+def Need.of(steps: Bool, s: S.St, t0: U32, h: U32, xs: Args, lab: U32, a: U32, b: U32, e: List<&2, U32>, q: U32, +y: U32, ys: Args, t: U32) -> Job:
+  match steps:
+    case True{}:
+      Job.need{s, t0, h, xs, lab, a, b, e, q, y, ys, t}
+    case False{}:
+      After.need((s, y), t0, h, xs, lab, a, b, e, q, y, ys, t)
+
+def Tree.lam(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
+  match v ys:
+    case S.View{s, _, a, _, _} Args.arg{_, x, rest}:
+      Job.tree{s, t0, h, xs, a, Con{x, e}, rest}
+    case S.View{s, _, _, _, _} Args.nil{}:
+      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
+
+def Tree.prj(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
+  match v ys:
+    case S.View{s, _, a, _, _} Args.arg{q, +y, rest}:
+      Need.of(S.Ref.can_step(y), s, t0, h, xs, 0, a, 0, e, q, y, rest, t)
+    case S.View{s, _, _, _, _} Args.nil{}:
+      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
+
+def Tree.mat(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
+  match v ys:
+    case S.View{s, _, k, a, b} Args.arg{q, +y, rest}:
+      Need.of(S.Ref.can_step(y), s, t0, h, xs, k, a, b, e, q, y, rest, t)
+    case S.View{s, _, _, _, _} Args.nil{}:
+      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
+
+def Var.value(is_var: Bool, x: U32, e: List<&2, U32>) -> U32:
+  match is_var:
+    case True{}:
+      Env.get(e, S.Ref.at(x))
+    case False{}:
+      x
+
+def Tree.node(node: Bool, s: S.St, m: U32, f: U32, +x: U32, t0: U32, h: U32, xs: Args, t: U32, +e: List<&2, U32>, ys: Args) -> Job:
+  match node:
+    case True{}:
+      Job.tree{s, t0, h, xs, f, e, Args.arg{S.Quan.of(m), Var.value(S.Ref.is(x, S.K.VAR()), x, e), ys}}
+    case False{}:
+      Leaf.of(s, t, e, t0, ys)
+
+def Tree.apl(v: S.View, t0: U32, h: U32, xs: Args, +t: U32, e: List<&2, U32>, ys: Args) -> Job:
+  match v:
+    case S.View{s, m, f, +x, _}:
+      Tree.node(S.Ref.is_node(t, x), s, m, f, x, t0, h, xs, t, e, ys)
+
+# way: the kind of the tree at t, the most frequent first
+def Tree.way(+k: U32) -> Nat:
+  S.Kind.way(k, 1431654741, 1431569189, 1431655765, 5n)
+
+def Tree.kind(way: Nat, s: S.St, t0: U32, h: U32, xs: Args, +t: U32, e: List<&2, U32>, ys: Args) -> Job:
+  match way:
+    case 0n:
+      Tree.mat(S.Row.view(s, t), t0, h, xs, t, e, ys)
+    case 1n:
+      Tree.apl(S.Row.view(s, t), t0, h, xs, t, e, ys)
+    case 2n:
+      Tree.lam(S.Row.view(s, t), t0, h, xs, t, e, ys)
+    case 3n:
+      Tree.prj(S.Row.view(s, t), t0, h, xs, t, e, ys)
+    case 4n:
+      Stuck.of(s, t0, h, xs, t, e, ys)
+    case _:
+      Leaf.of(s, t, e, t0, ys)
 
 # the job stops: no step is left
 def Job.halt(j: Job) -> S.St & U32:
