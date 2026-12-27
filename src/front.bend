@@ -6,10 +6,11 @@
 #   M   the WASM module of the program: our solver finds each def of its book, and our compiler compiles that book
 #   B   the bytes of the same book, as the Lean writer writes them (README 2.3), after the same answer of the solver
 #
-# A foreign def has no body in Bend, and neither have Base's operations of F32. In a book for B such a def goes out as a term
-# of its type that does nothing. For M, some of Base's have a body: an effect asks the host (Front/Host/impl.bend), and a
-# main that is an IO becomes a session (README 1.3); an operation of F32 computes (Front/Host/float.bend, README 5.3). A
-# program whose main runs another one has no module, and neither has one with a main that no host can run.
+# A foreign def has no body in Bend, and neither have Base's operations of F32 and of Array.atomic. In a book for B such a def
+# goes out as a term of its type that does nothing. For M, some of Base's have a body: an effect asks the host
+# (Front/Host/impl.bend), and a main that is an IO becomes a session (README 1.3); an operation of F32 computes
+# (Front/Host/float.bend, README 5.3), and so does one of Array.atomic (Front/Host/atomic.bend). A program whose main runs
+# another one has no module, and neither has one with a main that no host can run.
 #
 # Front/Gate/impl.bend goes from the book to the result, and Front/Gate/spec.bend has its law.
 #

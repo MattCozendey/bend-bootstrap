@@ -221,3 +221,15 @@ def Host.F32.mod(a: F32, b: F32) -> F32:
   match a b:
     case F32{+x} F32{y}:
       F32{F.Float32.out(F32.mod.of(x, Fl.Float.classify(23n, 8n, x), Fl.Float.classify(23n, 8n, y)))}
+
+# Arrays
+# ------
+#
+# The one operation of Array.atomic on floats. ./impl.bend has the others.
+
+def Atomic.fadd(i: U32, v: F32, r: Array<F32> & F32) -> Array<F32> & F32:
+  (a, +x) = r
+  (Array.set(F32, a, i, Host.F32.add(x, v)), x)
+
+def Host.Array.atomic.fadd(a: Array<F32>, +i: U32, +v: F32) -> Array<F32> & F32:
+  Atomic.fadd(i, v, Array.get(F32, a, i))

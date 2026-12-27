@@ -18,12 +18,14 @@ type Sources = ReadonlyMap<string, Buffer>;
 const SRC = realpathSync(join(REPO, "src"));
 const BASE = realpathSync(join(REPO, "bend/bend2/base.bend"));
 const BASE_NAME = "Base";
-// what a module has in place of some defs of Base: of IO, and of F32. Each program without F32 would pay for the second one
-// with a fifth of its compile
-const HOST = join(SRC, "Front/Host/impl.bend");
-const HOST_F32 = join(SRC, "Front/Host/float.bend");
-// a text that may use F32. Each def of Base that does has it in its name
-const F32 = /f32/i;
+// what a module has in place of some defs of Base: of IO, and, when a text of the program may use them, of F32 and of
+// Array.atomic. Each def of Base that uses F32 has it in its name, but for Array.atomic.fadd. Each program without F32 would
+// pay for its file with a fifth of its compile
+const HOSTS = [
+  [join(SRC, "Front/Host/impl.bend"), /^/],
+  [join(SRC, "Front/Host/float.bend"), /f32|fadd/i],
+  [join(SRC, "Front/Host/atomic.bend"), /atomic/],
+] as const;
 const IMPORT = /^import\s+(\S+)/;
 // the bytes of a size
 const SIZE_BYTES = 4;
@@ -51,8 +53,10 @@ const addSource = (found: Sources, path: string): Sources => {
 
 // what a module of the program has besides them: the host files and what they import, by their paths from src/
 const getHostSources = (program: Sources): Sources => {
-  const hasF32 = [...program].some(([name, text]) => name !== BASE_NAME && F32.test(text.toString()));
-  const found = (hasF32 ? [HOST, HOST_F32] : [HOST]).reduce(addSource, new Map<string, Buffer>());
+  const texts = [...program].filter(([name]) => name !== BASE_NAME).map(([, text]) => text.toString());
+  const found = HOSTS.filter(([, use]) => texts.some((text) => use.test(text)))
+    .map(([path]) => path)
+    .reduce(addSource, new Map<string, Buffer>());
   return new Map([...found].filter(([name]) => name !== BASE_NAME).map(([name, text]) => [relative(SRC, name), text]));
 };
 
