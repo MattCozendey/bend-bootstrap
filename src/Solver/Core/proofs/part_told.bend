@@ -33,7 +33,6 @@ import ./impl.bend as I
 import ../laws.bend as La
 import ../../spec.bend as D
 
-import ./top_core.bend as Co
 import ./top_data.bend as Da
 import ./top_over.bend as Ov
 
@@ -54,7 +53,6 @@ import ./part_cut.bend as Pc
 import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Theory/proofs/part_fill.bend as Pf
 import ./part_run.bend as Rc
-import ./laws.bend as Lp
 import ../../../Theory/proofs/part_typed.bend as Pt
 
 # The answer of a check, in the part

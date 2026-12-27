@@ -51,9 +51,7 @@ type Shut<-c: C.Core> is Data:
 # ----------------
 
 def M.fill(m: St.M, +room: U32) -> St.M:
-  match m:
-    case St.M{rows, heads, mask, weak, +n, g, new, left, w}:
-      St.M{rows, heads, mask, weak, n, g, new, Bool.pick(U32, U32.is_zero(left), 0, U32.sub(room, n)), w}
+  St.M.fill(m, room)
 
 def fill_eq(m: St.M, +room: U32) -> {C.St.refill(St.st(m), room) == St.st(M.fill(m, room)) : S.St}:
   match m:

@@ -34,7 +34,6 @@ import ./impl.bend as I
 import ../laws.bend as La
 import ../../spec.bend as D
 
-import ./top_core.bend as Co
 import ./top_data.bend as Da
 import ./top_over.bend as Ov
 
@@ -42,7 +41,6 @@ import ./top_over.bend as Ov
 import ./known_terms.bend as Kt
 
 import ./read_rel.bend as Rr
-import ./top_shut.bend as Sh
 import ./store_mk.bend as Mk
 import ./store_is.bend as Si
 import ./store_bits.bend as B
@@ -238,7 +236,7 @@ def fill_room(+a: Nat, +d: Nat, +n: U32, +left: U32, en: {n == U.U(a) : U32}, hd
   fill_room.if(U32.is_zero(left), a, P.Pow(d), K.le.trans(a, Nat.add(a, U32.to_nat(left)), P.Pow(d), K.le.add(a, U32.to_nat(left)), h), T.pow_fits(d, hd))
 
 def fill_go(-N: Mg.Names, -ds: List<&2, Bk.Def>, +w: Mg.Rows, +d: Nat, m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>, tb: Table<N, ds, w, St.World.defs(St.M.w(m))>) ->
-  St.Ok<Rr.Cx(N, ds, d), w, Sh.M.fill(m, U.U(P.Pow(d)))>:
+  St.Ok<Rr.Cx(N, ds, d), w, St.M.fill(m, U.U(P.Pow(d)))>:
   match m tb:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}} Table{+dn1, +fd1, +fn1, ln1, de1}:
       reads(N, ds, N, ds, w, d, rows, heads, mask, weak, n, g, new, left, Bool.pick(U32, U32.is_zero(left), 0, U32.sub(U.U(P.Pow(d)), n)), book, bm, defs, defs, same, seen, log, logged, turn, mark, wtop, wera, open, ok, u => u,
@@ -255,13 +253,13 @@ def listed(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Listed<w>:
       Listed{v, e}
 
 def fill_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>, l: Listed<w>) ->
-  St.Ok<Rr.Cx(N, ds, d), w, Sh.M.fill(m, U.U(P.Pow(d)))>:
+  St.Ok<Rr.Cx(N, ds, d), w, St.M.fill(m, U.U(P.Pow(d)))>:
   match l:
     case Listed{+v, +e}:
-      %e : St.Ok<Rr.Cx(N, ds, d), _, Sh.M.fill(m, U.U(P.Pow(d)))>
+      %e : St.Ok<Rr.Cx(N, ds, d), _, St.M.fill(m, U.U(P.Pow(d)))>
       +o2 : St.Ok<Rr.Cx(N, ds, d), v, m> = (%Equal.sym(Mg.Rows, v, w, e) : St.Ok<Rr.Cx(N, ds, d), _, m>; ok)
       fill_go(N, ds, v, d, m, o2, table(Rr.Cx(N, ds, d), v, m, o2))
 
 def fill(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>) ->
-  St.Ok<Rr.Cx(N, ds, d), w, Sh.M.fill(m, U.U(P.Pow(d)))>:
+  St.Ok<Rr.Cx(N, ds, d), w, St.M.fill(m, U.U(P.Pow(d)))>:
   fill_at(N, ds, w, d, m, ok, listed(Rr.Cx(N, ds, d), w, m, ok))

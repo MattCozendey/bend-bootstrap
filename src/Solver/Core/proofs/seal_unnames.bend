@@ -31,7 +31,6 @@ import ./store_keep.bend as Sk
 import ./impl.bend as I
 import ../laws.bend as La
 import ../../spec.bend as D
-import ./top_core.bend as Co
 import ./top_data.bend as Da
 import ./top_over.bend as Ov
 import ./known_terms.bend as Kt

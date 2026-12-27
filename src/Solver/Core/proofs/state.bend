@@ -130,6 +130,12 @@ def M.w(m: M) -> World:
     case M{_, _, _, _, _, _, _, _, x}:
       x
 
+# the steps that a store of room rows has left after the text (impl.bend, St.refill)
+def M.fill(m: M, +room: U32) -> M:
+  match m:
+    case M{rows, heads, mask, weak, +n, g, new, left, w}:
+      M{rows, heads, mask, weak, n, g, new, Bool.pick(U32, U32.is_zero(left), 0, U32.sub(room, n)), w}
+
 def World.book(w: World) -> Ar.Tree<S.Head>:
   match w:
     case World{x, _, _, _, _, _, _, _, _, _, _, _}:

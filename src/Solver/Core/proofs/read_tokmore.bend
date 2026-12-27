@@ -152,7 +152,7 @@ def new_of(-t: U32, -k: U32, -i: U32, -l: U32, -b: Bool, r: B.RefIs<t, k, i, l, 
 
 def enum_tm(-N: Mg.Names, -w: Mg.Rows, +x: U32, +ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, Mg.Idx(x), ks>, c: {S.Ref.is_closed(x) == True{} : Bool}, o: {Mg.Ref.is_new(x) == False{} : Bool}) -> Ss.Tm<N, w, S.Labels.enum(x), Bk.Term.Enu{ks}>:
   Ss.Tm{
-    Lb.enum_as(N, w, x, S.Labels.enum(x), ks, S.Ref.at(x), S.Ref.loose(x), Mg.Ref.is_new(x), U.zero.eq(S.Ref.loose(x), Si.closed_zero(x, c)), {==}, B.enum_is(x), p),
+    Lb.enum_as(N, w, x, S.Labels.enum(x), ks, S.Ref.at(x), S.Ref.loose(x), Mg.Ref.is_new(x), U.zero.eq(S.Ref.loose(x), Si.closed_zero(x, c)), {==}, {==}, B.enum_is(x), p),
     Equal.trans(Bool, Mg.Ref.is_new(S.Labels.enum(x)), Mg.Ref.is_new(x), False{}, new_of(S.Labels.enum(x), 20, S.Ref.at(x), S.Ref.loose(x), Mg.Ref.is_new(x), B.enum_is(x)), o)}
 
 # A byte
