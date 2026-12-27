@@ -1,7 +1,8 @@
 // compile.ts FILE.bend OUT: compiles a Bend program from its source with bin/front.wasm, our own compiler with its
 // own parser. OUT is the WASM module of the program, or its book: as the text that the kernel reads, like the one of
 // `bend -o`, when the name ends in .bendtt, and as the bytes of that text (src/Solver/scripts/book.ts) when it ends in
-// .book. When the program is refused, it says why, writes nothing, and exits with 1.
+// .book, and as its compact bytes (src/Front/Short/compact.bend), which the solver's sessions read, when it ends in .compact. When
+// the program is refused, it says why, writes nothing, and exits with 1.
 //
 // UNCHECKED=1: the book goes out with no answer of our solver, for a judge that checks each def (tools/verdict.ts), and without
 // the types that the source wrote and the kernel does not need, as in a book of `bend -o`. A module always waits for the solver.
@@ -17,8 +18,9 @@ import { getDefText } from "../src/Solver/scripts/show.ts";
 // side effects
 
 const [file, out] = getArgs("FILE.bend", "OUT");
-const [isBytes, isText] = [out.endsWith(".book"), out.endsWith(".bendtt")];
-const outcome = tryOutcome(new WebAssembly.Module(readFileSync(FRONT)), isBytes || isText ? (process.env.UNCHECKED === "1" ? "U" : "B") : "M", file);
+const [isBytes, isText, isCompact] = [out.endsWith(".book"), out.endsWith(".bendtt"), out.endsWith(".compact")];
+const command = isCompact ? "C" : isBytes || isText ? (process.env.UNCHECKED === "1" ? "U" : "B") : "M";
+const outcome = tryOutcome(new WebAssembly.Module(readFileSync(FRONT)), command, file);
 if ("refused" in outcome) {
   console.error(`Error: ${outcome.refused}`);
   process.exit(1);
