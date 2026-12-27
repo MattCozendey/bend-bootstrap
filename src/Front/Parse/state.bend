@@ -81,8 +81,16 @@ def P.col() -> P(U32):
 def P.peek() -> P(U32):
   +s => Got{s, X.Cur.peek(State.cur(s))}
 
+# s itself when it is at a character past each space and #, the last of them
+def P.skip.if(stop: Bool, +s: State) -> Out<Unit>:
+  match stop:
+    case True{}:
+      Got{s, Unit{}}
+    case False{}:
+      Got{State.move(s, X.Cur.skip(State.cur(s))), Unit{}}
+
 def P.skip() -> P(Unit):
-  +s => Got{State.move(s, X.Cur.skip(State.cur(s))), Unit{}}
+  +s => P.skip.if(U32.is_gt(X.Cur.peek(State.cur(s)), 35), s)
 
 def P.step(n: Nat) -> P(Unit):
   +s => Got{State.move(s, X.Cur.move(n, State.cur(s))), Unit{}}
