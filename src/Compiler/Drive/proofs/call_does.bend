@@ -27,6 +27,7 @@ import ./val_words.bend as Vw
 import ./name_pair.bend as Np
 import ./call_num.bend as Nu
 import ./call_words.bend as Wo
+import ./trie_kit.bend as Tk2
 import ../../../Shared/f32.bend as F32
 
 # Kinds
@@ -592,26 +593,14 @@ def rel.dir(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, e
 # A table with one name more
 # --------------------------
 
-def sub.next(i: Nat, m: Nat, h: R.True(Nat.is_lt(i, m))) -> {Nat.sub(m, i) == 1n+Nat.sub(m, 1n+i) : Nat}:
-  match i m:
-    case 0n 0n:
-      K.ff({Nat.sub(0n, 0n) == 1n+Nat.sub(0n, 1n) : Nat}, h)
-    case 1n+(+j) 0n:
-      K.ff({Nat.sub(0n, 1n+j) == 1n+Nat.sub(0n, 2n+j) : Nat}, h)
-    case 0n 1n+(+q):
-      Equal.cong(Nat, Nat, z => 1n+z, q, Nat.sub(q, 0n), Equal.sym(Nat, Nat.sub(q, 0n), q, Tk.sub.zero(q)))
-    case 1n+j 1n+q:
-      sub.next(j, q, h)
-
 def look.old(s: Dr.Sym, t: Dr.Tab, +e: Dr.Ent, -x: R.Cx, -env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), -v: Cd.Val, d: R.Is(D.Sym.den(R.Cx.defs(x), r, s), v)) ->
   {Dr.Tab.look(Dr.Tab.add(t, e), s) == Dr.Tab.look(t, s) : Dr.Look}:
   match s t:
     case Dr.Sym.nam{+i} Dr.Tab{+es, +m, +n}:
       (_, p) = h
       (l, _) = p
-      %Equal.sym(Nat, Nat.sub(m, i), 1n+Nat.sub(m, 1n+i), sub.next(i, m, (%Equal.sym(Nat, m, D.Rho.length(r), l) : R.True(Nat.is_lt(i, _)); Tn.length.at(r, i, v, d)))) :
-        {Dr.Look.of(i, Maybe.default(&2, Dr.Ent, List.get(&2, Dr.Ent, Con{e, es}, _), Dr.Ent.none())) == Dr.Look.of(i, Dr.Tab.at(Dr.Tab{es, m, n}, i)) : Dr.Look}
-      {==}
+      Equal.cong(Dr.Ent, Dr.Look, z => Dr.Look.of(i, z), Dr.Tab.at(Dr.Tab.add(Dr.Tab{es, m, n}, e), i), Dr.Tab.at(Dr.Tab{es, m, n}, i),
+        Tk2.at.add(es, m, n, i, e, (%Equal.sym(Nat, m, D.Rho.length(r), l) : R.True(Nat.is_lt(i, _)); Tn.length.at(r, i, v, d))))
     case Dr.Sym.imm{_} _:
       {==}
     case Dr.Sym.con{_, _} _:

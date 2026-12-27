@@ -119,6 +119,80 @@ def or.ok(a: Maybe<&2, Dr.Act>, -b: Unit -> Dr.Act, -x: R.Cx, +env: Fl.Val, h: A
     case None{}:
       g
 
+# a failure in place of a step
+def leave.step.ok(a: Dr.Act, -x: R.Cx, +env: Fl.Val, h: R.Act.is(a, x, env)) -> R.Act.is(Dr.Leave.step(a), x, env):
+  match a:
+    case Dr.Act.step{_}:
+      Unit{}
+    case Dr.Act.bind{_, _}:
+      h
+    case Dr.Act.hold{_, _, _, _, _}:
+      h
+    case Dr.Act.fork{_, _, _}:
+      h
+    case Dr.Act.guard{_, _, _}:
+      h
+    case Dr.Act.shape{_, _, _, _, _, _, _, _}:
+      h
+    case Dr.Act.ask{_, _, _, _}:
+      h
+    case Dr.Act.memo{_}:
+      h
+    case Dr.Act.end{_, _}:
+      h
+    case Dr.Act.fields{_}:
+      h
+    case Dr.Act.fail{}:
+      h
+
+# the same for Dr.Leave.or
+def leave.or.ok(a: Maybe<&2, Dr.Act>, -b: Unit -> Dr.Act, -x: R.Cx, +env: Fl.Val, h: A.Maybe.right(a, x, env), g: R.Act.is(b(Unit{}), x, env)) -> R.Act.is(Dr.Leave.or(a, b), x, env):
+  match a:
+    case Some{a0}:
+      leave.step.ok(a0, x, env, h)
+    case None{}:
+      g
+
+# the same for Dr.Leave.build
+def leave.build.ok(e: Dr.Ent, a: Dr.Act, -x: R.Cx, +env: Fl.Val, h: R.Act.is(a, x, env)) -> R.Act.is(Dr.Leave.build(e, a), x, env):
+  match e:
+    case Dr.Ent{Some{_}, _, _, _}:
+      h
+    case Dr.Ent{None{}, nd, _, _}:
+      match nd:
+        case Dr.Node.any{}:
+          leave.step.ok(a, x, env, h)
+        case Dr.Node.tup{_, _, _}:
+          leave.step.ok(a, x, env, h)
+        case Dr.Node.row{_}:
+          leave.step.ok(a, x, env, h)
+        case Dr.Node.ctor{_, _}:
+          leave.step.ok(a, x, env, h)
+        case Dr.Node.norm{_}:
+          leave.step.ok(a, x, env, h)
+        case Dr.Node.view{_, _}:
+          leave.step.ok(a, x, env, h)
+        case Dr.Node.two{_, _, _}:
+          leave.step.ok(a, x, env, h)
+        case Dr.Node.fun{_, _, _}:
+          leave.step.ok(a, x, env, h)
+        case Dr.Node.pap{_, _, _}:
+          leave.step.ok(a, x, env, h)
+        case Dr.Node.exp{_, _}:
+          leave.step.ok(a, x, env, h)
+        case Dr.Node.part{_, _, _}:
+          leave.step.ok(a, x, env, h)
+        case Dr.Node.rest{_, _}:
+          h
+        case Dr.Node.tail{_, _, _}:
+          h
+        case Dr.Node.open{_}:
+          leave.step.ok(a, x, env, h)
+        case Dr.Node.prim{_, _, _}:
+          leave.step.ok(a, x, env, h)
+        case Dr.Node.pick{_, _, _, _, _}:
+          leave.step.ok(a, x, env, h)
+
 # a template of the state with the code c misses the name i: it is a name of the state
 def miss.code(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n), +i: Nat, +g: Dr.Tpl,
   +m: {Dr.Go.tpl(t, Fl.Way.run{}, T.Way.abs(Fl.Way.run{}), c, e, Dr.Frs.top(fs), Dr.Mode.is_slow(o)) == Dr.Made.miss{i, g} : Dr.Made}) -> R.Named(r, i):
@@ -161,9 +235,10 @@ def leave.made(m: Dr.Made, +u: Dr.Run, +x: R.Cx, +cx: Dr.Ctx, hc: R.Ctx.fits(cx,
   hn: A.Sane(x, n), hm: A.Sane(x, 1n+n), hk: A.Sane(x, 2n+n), e: {Dr.St.made(Dr.St.topped(Dr.St{u, fs, t, o})) == m : Dr.Made}) -> R.Act.is(Dr.St.leave.made(m, cx, Dr.St{u, fs, t, o}), x, env):
   match m:
     case Dr.Made.ok{+g, +as}:
-      or.ok(Dr.St.leave(Dr.St{u, fs, t, o}, g, as), z => Dr.St.do(cx, Dr.St{u, fs, t, o}), x, env, A.leave.ok(x, Dr.St{u, fs, t, o}, env, r, n, h, g, as, e), do.ok(o, u, x, cx, hc, fs, t, env, r, n, h, hn, hm, hk))
+      leave.or.ok(Dr.St.leave(Dr.St{u, fs, t, o}, g, as), z => Dr.St.do(cx, Dr.St{u, fs, t, o}), x, env, A.leave.ok(x, Dr.St{u, fs, t, o}, env, r, n, h, g, as, e), do.ok(o, u, x, cx, hc, fs, t, env, r, n, h, hn, hm, hk))
     case Dr.Made.miss{+i, +g}:
-      A.build.ok(x, cx, hc, u, fs, t, o, i, env, r, n, T.st.task(Dr.St{u, fs, t, o}, x, env, r, n, h, i, miss.named(u, fs, t, o, x, env, r, n, h, i, g, e)))
+      leave.build.ok(Dr.Tab.at(t, i), Dr.St.build(Dr.Tab.at(t, i), cx, Dr.St.task(Dr.St{u, fs, t, o}, i), i), x, env,
+        A.build.ok(x, cx, hc, u, fs, t, o, i, env, r, n, T.st.task(Dr.St{u, fs, t, o}, x, env, r, n, h, i, miss.named(u, fs, t, o, x, env, r, n, h, i, g, e))))
     case Dr.Made.no{}:
       Unit{}
 

@@ -75,10 +75,12 @@ def Gate.of(unchecked: Bool, w: Written, module: Bool) -> X.Bytes:
 #
 #   M   the WASM module of the program
 #   U   its book, with each name once (../Short/impl.bend), and no answer of the solver
+#   C   the same, as the compact bytes that the front end writes
 #   any other byte   the same book, when the solver finds each def
 def Gate.main(write: List<&2, Word(8n)> -> Written, p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match p:
     case Nil{}:
       Error.of(X.Bytes.of("no command"))
     case Con{+b, r}:
-      Gate.of(U32.is_eq(Sd.Byte.to_u32(b), 85), write(r), U32.is_eq(Sd.Byte.to_u32(b), 77))
+      +k = Sd.Byte.to_u32(b)
+      Gate.of(Bool.or(U32.is_eq(k, 85), U32.is_eq(k, 67)), write(r), U32.is_eq(k, 77))
