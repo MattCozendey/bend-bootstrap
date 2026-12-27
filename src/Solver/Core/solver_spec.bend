@@ -7,8 +7,10 @@ import ../../Compiler/Names/impl.bend as Nm
 import ../../solver_contract/spec.bend as Contract
 import ../../Compiler/shared/wasm/num.bend as N
 import ../spec.bend as D
+import ./impl.bend as C
 import ./laws.bend as L
 import ./solver_laws.bend as Sl
+import ./rest.bend as Y
 import ./solver.bend as V
 import ./shelf.bend as Sh
 import ./ones.bend as O
@@ -277,11 +279,46 @@ def Job.Ok(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, j: V.Job) ->
         {V.Job{asked, p, old, step, choices, fit} == Job.over(asked, old, step, i, x) : V.Job},
         And<And<Part.Marked(old), {Bool.or(Nat.is_eq(step, 0n), V.Part.is_empty(old)) == True{} : Bool}>, And<{Th.Names.within(Part.ks(old), Part.ks(p)) == True{} : Bool}, KnownsIn(D.Instance.fill(i, world), Part.ks(old), 0n, D.Instance.fill(i, world))>>>
 
+# the instance has no hole, and no def names one that is not there or is there twice: then its book has all that its defs
+# name, and the core that stays has it
+def Fits(+i: D.Instance) -> Data:
+  {Bool.and(V.Hints.none(V.Hints.bad(Sl.Instance.book(i), Names.marked(i))), V.Names.none(Sl.Instance.open(i))) == True{} : Bool}
+
+# a session of the core that got the book ds said b of the def k
+type Said.At<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -b: Word(8n)> is Data:
+  Said.At{j: Nat, at: Def.At<ds, j, k>, told: Sl.Told<ds, j, b>}
+
+# old: the def is one that the core accepted before, and that it was not asked for
+def Said.if(old: Bool, -ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, b: Word(8n)) -> Data:
+  match old:
+    case True{}:
+      {b == Sd.Byte.from_u32(49) : Word(8n)}
+    case False{}:
+      Said.At<ds, k, b>
+
+# bs: the letters of the defs rest, each said of it by a session that got the book ds, or a 1 for one of old. There can
+# be fewer letters than defs
+def Said.all(-ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, +old: Nm.Trie<Bool>, bs: List<&2, Word(8n)>) -> Data:
+  match rest bs:
+    case Con{Bk.Def{+k, _, _, _}, more} Con{b, bs}:
+      And<Said.if(Y.Marks.has(k, old), ds, k, b), Said.all(ds, more, old, bs)>
+    case _ _:
+      Unit
+
+# What the core said of all that the names of the job rest on. fresh: a core that got only these defs. kept: the core that
+# stays, which got the whole book: a run with no choices in an instance that fits, at the first sizes
+type Heard.Of<-i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -h: V.Heard> is Data:
+  Heard.fresh{e: {V.Job.heard(j, x) == h : V.Heard}}
+  Heard.kept{
+    bs: List<&2, Word(8n)>, fits: Fits(i), stays: {V.Job.stays(j) == True{} : Bool},
+    e: {V.Heard.of(V.Part.book(V.Job.p(j), x), bs, 0n, Nil{}, True{}) == h : V.Heard},
+    said: Said.all(D.Instance.fill(i, world), V.Part.book(V.Job.p(j), x), V.Part.s(V.Job.old(j)), bs)}
+
 # the failure is what the core said of all that the names of the job rest on
 def Failed.Ok(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, f: V.Failed) -> Data:
   match f:
     case V.Failed{+j, why, sure}:
-      And<Job.Ok(i, world, x, j), {V.Job.heard(j, x) == V.Heard{why, sure} : V.Heard}>
+      And<Job.Ok(i, world, x, j), Heard.Of<i, world, x, j, V.Heard{why, sure}>>
 
 def Run.Ok(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, r: V.Run) -> Data:
   match r:
@@ -436,16 +473,31 @@ def Cores(p: V.Page, at: Nat, core: Unit) -> Type:
 def Has(core: Unit, at: D.Position) -> Type:
   Empty
 
-# The value of the proposer is not looked at
-def Kept.Represents(-K: Type, kept: F.Kept<K>, i: D.Instance) -> Data:
-  match kept:
-    case F.Kept{c, _, _}:
-      Represents(c, i)
+# The core that stays got the book ds, and after that it was only asked: what it says of a def is what a session that got
+# ds says (L.Found, Sl.Told). at: the index of each def of ds
+def Stay.Ok(st: V.Stay, ds: List<&2, Bk.Def>) -> Type:
+  match st:
+    case V.Stay.none{}:
+      Unit
+    case V.Stay.kept{c, at}:
+      Sigma<List<&2, List<&2, Word(8n)>>, cs => Sigma<
+        {Bk.Book.read(L.Commands.book(cs, Nil{})) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+        _ => Sigma<{c == L.Core.after(cs, C.Core.first()) : C.Core}, _ => {at == V.At.of(ds, 0) : Nm.Trie<U32>}>>>
 
-def Session.Serves(-K: Type, s: F.Session<K>, i: D.Instance, batch: List<&2, D.Question>, implied: Contract.ImpliedVerdict) -> Data:
+# the book of the world that the book gives, which the core that stays gets
+def Stay.book(+i: D.Instance) -> List<&2, Bk.Def>:
+  D.Instance.fill(i, V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)))
+
+# The value of the proposer is not looked at
+def Kept.Represents(-K: Type, kept: F.Kept<K>, i: D.Instance) -> Type:
+  match kept:
+    case F.Kept{c, _, st}:
+      Sigma<Represents(c, i), _ => Stay.Ok(st, Stay.book(i))>
+
+def Session.Serves(-K: Type, s: F.Session<K>, i: D.Instance, batch: List<&2, D.Question>, implied: Contract.ImpliedVerdict) -> Type:
   match s:
-    case F.Session{s, _, _}:
-      Serves(s, i, batch, implied)
+    case F.Session{s, _, st}:
+      Sigma<Serves(s, i, batch, implied), _ => Stay.Ok(st, Stay.book(i))>
 
 def Session.Covers(-K: Type, s: F.Session<K>, at: Nat) -> Data:
   match s:

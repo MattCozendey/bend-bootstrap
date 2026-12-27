@@ -323,6 +323,13 @@ def Choices.any(cs: List<&2, Sl.Choice>) -> Bool:
     case Con{_, _}:
       True{}
 
+# the core that stays serves a run with no choices and the first sizes: its book is the one of all such runs.
+# It asks for one def at a time, so the core of such a run did not decide on all defs at once
+def Job.stays(j: Job) -> Bool:
+  match j:
+    case Job{_, _, _, step, choices, _}:
+      Bool.and(Nat.is_eq(step, 0n), Bool.not(Choices.any(choices)))
+
 # one of the names is in the part
 def Part.meets(p: Part, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match p:
@@ -399,12 +406,13 @@ def Part.is_empty(p: Part) -> Bool:
     case Part{Con{_, _}, _}:
       False{}
 
-# The core decided on each def of c when it was asked for all defs, or it had the largest sizes. When c has a hole, one refused def is enough: this
-# world is no answer then, and what the others say changes with the body of the hole
+# The core decided on each def of c when it was asked for all defs at once, or it had the largest sizes. When c has a hole, one refused def is
+# enough: this world is no answer then, and what the others say changes with the body of the hole
 def Failed.is_last(f: Failed, ks: List<&2, List<&2, Word(8n)>>, +c: Part, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
   match f:
-    case Failed{Job{asked, p, +old, +step, choices, fit}, +why, sure}:
-      Bool.and(Job.serves(Job{asked, p, old, step, choices, fit}, ks, c, open), Bool.or(Nat.is_le(2n, step), Bool.or(Bool.and(sure, Bool.and(Part.is_empty(old), Bool.not(Whys.gave_up(why, Part.s(c))))), Bool.and(Part.meets(c, open), Whys.refuse(why, Part.s(c))))))
+    case Failed{Job{+asked, +p, +old, +step, +choices, +fit}, +why, sure}:
+      +all = Bool.and(Part.is_empty(old), Bool.not(Job.stays(Job{asked, p, old, step, choices, fit})))
+      Bool.and(Job.serves(Job{asked, p, old, step, choices, fit}, ks, c, open), Bool.or(Nat.is_le(2n, step), Bool.or(Bool.and(sure, Bool.and(all, Bool.not(Whys.gave_up(why, Part.s(c))))), Bool.and(Part.meets(c, open), Whys.refuse(why, Part.s(c))))))
 
 # larger sizes of the core can not help
 def Fails.are_last(fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, +c: Part, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
@@ -1536,11 +1544,6 @@ def Kept.job(j: Job, x: Sh.Shelf, +at: Nm.Trie<U32>, c: C.Core) -> Heard & C.Cor
       +p = p
       Kept.heard.if(Y.Names.in(Part.ks(p), Part.s(old)), p, old, x, at, c)
 
-# the core that stays serves a run with no choices and the first sizes: its book is the one of all such runs
-def Job.stays(j: Job) -> Bool:
-  match j:
-    case Job{_, _, _, step, choices, _}:
-      Bool.and(Nat.is_eq(step, 0n), Bool.not(Choices.any(choices)))
 
 # Defs that can not be proven
 # ---------------------------
