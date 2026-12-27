@@ -1,4 +1,4 @@
-# The demo of fast defs (src/Theory/fast.bend): a sum with a proven closed form
+# The demo of fast defs (src/Compiler/Fast): a sum with a proven closed form
 import Base
 import ../../src/Shared/shared.bend as Sd
 import ../../src/Compiler/shared/wasm/kit.bend as K

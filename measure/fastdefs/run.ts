@@ -1,13 +1,14 @@
-// run.ts: the exact instructions (src/Compiler/bench/counters.ts) that the module of each .bend file,
-// compiled by FRONT (command M), runs on the input bytes; and its output bytes.
+// run.ts: the exact instructions (src/Compiler/bench/counters.ts) that the module of each file runs on the input
+// bytes, and its output bytes. A .bend file is compiled by FRONT (command M); a .book file, by the compiler module
+// COMPILER (as measure/fastdefs/compiler.bend, with tools/compile.ts).
 //
-//   bun measure/fastdefs/run.ts INPUT_HEX FILE.bend...
+//   [COMPILER=compiler.wasm] bun measure/fastdefs/run.ts INPUT_HEX FILE...
 
 // imports
 
 import { readFileSync } from "node:fs";
 import { getCounted, getCounts } from "../../src/Compiler/bench/counters.ts";
-import { FRONT, tryOutcome } from "../../src/Front/host.ts";
+import { FRONT, getResult, tryOutcome } from "../../src/Front/host.ts";
 
 // types
 
@@ -38,8 +39,9 @@ const getRun = (wasm: Uint8Array, input: Uint8Array): { readonly total: number; 
 const [hex = "", ...files] = process.argv.slice(2);
 const input = new Uint8Array(Buffer.from(hex, "hex"));
 const front = new WebAssembly.Module(readFileSync(FRONT));
+const compiler = process.env.COMPILER === undefined ? undefined : new WebAssembly.Module(readFileSync(process.env.COMPILER));
 files.forEach((file) => {
-  const outcome = tryOutcome(front, "M", file);
+  const outcome = file.endsWith(".book") && compiler !== undefined ? getResult(compiler, readFileSync(file)) : tryOutcome(front, "M", file);
   if ("refused" in outcome) throw Error(`${file}: refused ${outcome.refused.slice(0, 300)}`);
   const { total, output } = getRun(outcome.bytes, input);
   console.log(`${file}\t${total.toLocaleString()} instructions\toutput ${output}`);
