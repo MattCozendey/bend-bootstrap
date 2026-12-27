@@ -30,12 +30,12 @@ import ./eval_at.bend as A
 import ./eval_tree.bend as T
 import ./eval_need.bend as Ne
 import ./eval_rest.bend as Re
-import ../../../Compiler/shared/wasm/divide.bend as Dd
+import ./divide_nat.bend as Dd
 import ./array.bend as Ar
 import ./eval_ask.bend as As
 import ./eval_pair.bend as Pr
 import ./eval_div.bend as Dv
-import ../../../Compiler/Naive/proofs/lin.bend as Li
+import ./lin_nat.bend as Li
 
 # The defs of numbers
 # ===================
