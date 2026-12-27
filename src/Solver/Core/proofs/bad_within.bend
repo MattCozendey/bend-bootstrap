@@ -8,7 +8,7 @@ import ../rest.bend as Y
 import ../solver.bend as V
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
-import ./solver_bodies.bend as Bo
+import ./solver_named.bend as Bo
 
 # A book with no misnamed def names only its own defs
 # ====================================================
