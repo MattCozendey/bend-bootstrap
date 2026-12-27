@@ -23,6 +23,7 @@ import ./laws.bend as La
 import ./heads_typed.bend as Hd
 import ./heads.bend as He
 import ./small.bend as Sm
+import ./sealed.bend as Se
 
 # A good part, from a 1 for each of its defs
 # ==========================================
@@ -465,6 +466,23 @@ def closed_heads(a: Defs(), b: Defs(), +cs: Names(), +ks: Names(), h: Hd.Heads(a
       closed_step(Th.Names.has(ks, k), cs, ks, k, T, v, o, v2, o2, D.Defs.keep(r, ks), D.Defs.keep(r2, ks), {==}, hb, K.and.l(Bool.and(Sl.Term.within(T, cs), Sl.Term.within(v, cs)), Sl.Defs.within(r, cs), wa), wb2,
         x => closed_heads(r, r2, cs, ks, h, K.and.r(Bool.and(Sl.Term.within(T, cs), Sl.Term.within(v, cs)), Sl.Defs.within(r, cs), wa), x))
 
+# No opaque body
+# --------------
+
+def seal_less(-bs: Defs(), -j: Nat, +S: Defs(), +T: Defs(), -o: Bool, +ls: Names(), sl: Se.Seal<bs, j, S, T, o>) -> Se.Seal<bs, j, D.Defs.keep(S, ls), D.Defs.keep(T, ls), o>:
+  match sl:
+    case Se.Seal.opaque{e}:
+      Se.Seal.opaque{e}
+    case Se.Seal.both{e, h}:
+      Se.Seal.both{e, (%Equal.sym(Defs(), Se.Sealed(D.Defs.keep(S, ls)), D.Defs.keep(Se.Sealed(S), ls), Se.seal_keep(S, ls)) : Hd.Heads(_, Se.Sealed(D.Defs.keep(T, ls)));
+        %Equal.sym(Defs(), Se.Sealed(D.Defs.keep(T, ls)), D.Defs.keep(Se.Sealed(T), ls), Se.seal_keep(T, ls)) : Hd.Heads(D.Defs.keep(Se.Sealed(S), ls), _); heads_keep(Se.Sealed(S), Se.Sealed(T), ls, h))}
+    case Se.Seal.whole{h}:
+      Se.Seal.whole{(%Equal.sym(Defs(), Se.Sealed(D.Defs.keep(T, ls)), D.Defs.keep(Se.Sealed(T), ls), Se.seal_keep(T, ls)) : Hd.Heads(D.Defs.keep(S, ls), _); heads_keep(S, Se.Sealed(T), ls, h))}
+
+# the def is opaque in the book when it is in the part
+def flag_sub(ds: Defs(), +i: Nat, +ps: Names(), ek: {Pb.kept(ds, i, ps) == True{} : Bool}) -> {Se.Def.flag(ds, i) == Se.Def.flag(D.Defs.keep(ds, ps), Pb.rank(ds, i, ps)) : Bool}:
+  Equal.cong(Maybe<&2, Bk.Def>, Bool, m => Se.Got.flag(m), List.get(&2, Bk.Def, ds, i), List.get(&2, Bk.Def, D.Defs.keep(ds, ps), Pb.rank(ds, i, ps)), get_sub(ds, i, ps, ek))
+
 # What is known
 # -------------
 
@@ -473,11 +491,12 @@ type Small<-ds: Defs(), -i: Nat, -ls: Names()> is Data:
   Small{
     bs: Defs(), j: Nat, ks: Names(), js: Names(), f: L.Found<bs, j>,
     kb: {Pb.kept(bs, j, ks) == True{} : Bool}, kd: {Pb.kept(ds, i, js) == True{} : Bool}, er: {Pb.rank(bs, j, ks) == Pb.rank(ds, i, js) : Nat},
-    small: Hd.Heads(D.Defs.keep(bs, ks), D.Defs.keep(ds, js)), closed: Rc.Closed.in(bs, ks), hs: {Th.Names.within(js, ls) == True{} : Bool}}
+    small: Hd.Heads(D.Defs.keep(bs, ks), D.Defs.keep(ds, js)), closed: Rc.Closed.in(bs, ks), hs: {Th.Names.within(js, ls) == True{} : Bool},
+    sl: Se.Seal<bs, j, D.Defs.keep(bs, ks), D.Defs.keep(ds, js), Se.Def.flag(ds, i)>}
 
 def small(+ds: Defs(), +i: Nat, +ls: Names(), +ek: {Pb.kept(ds, i, ls) == True{} : Bool}, +hw: Rc.Closed.in(ds, ls), x: Sp.Known<ds, i>) -> Small<ds, i, ls>:
   match x:
-    case Sp.Known{+bs, +j, +ks, +js, f, +kb, +kd, +er, +hd, +closed}:
+    case Sp.Known{+bs, +j, +ks, +js, f, +kb, +kd, +er, +hd, +closed, sl}:
       +bl : {Pb.kept(bs, j, ls) == True{} : Bool} =
         (%Equal.sym(Bool, Pb.kept(bs, j, ls), Pb.kept(D.Defs.keep(bs, ks), Pb.rank(bs, j, ks), ls), kept_sub(bs, j, ks, ls, kb)) : {_ == True{} : Bool};
          %Equal.sym(Bool, Pb.kept(D.Defs.keep(bs, ks), Pb.rank(bs, j, ks), ls), Pb.kept(D.Defs.keep(ds, js), Pb.rank(bs, j, ks), ls), kept_heads(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), Pb.rank(bs, j, ks), ls, hd)) : {_ == True{} : Bool};
@@ -493,25 +512,31 @@ def small(+ds: Defs(), +i: Nat, +ls: Names(), +ek: {Pb.kept(ds, i, ls) == True{}
          heads_keep(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), ls, hd)),
         (%Equal.sym(Defs(), D.Defs.keep(bs, Meet(ks, ls)), D.Defs.keep(D.Defs.keep(bs, ks), ls), keep_meet(bs, ks, ls)) : In(_, Meet(ks, ls));
          closed_heads(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), ks, ls, hd, closed, part_in(ds, js, ls, hw))),
-        meet_right(js, ls)}
+        meet_right(js, ls),
+        (%Equal.sym(Defs(), D.Defs.keep(bs, Meet(ks, ls)), D.Defs.keep(D.Defs.keep(bs, ks), ls), keep_meet(bs, ks, ls)) : Se.Seal<bs, j, _, D.Defs.keep(ds, Meet(js, ls)), Se.Def.flag(ds, i)>;
+         %Equal.sym(Defs(), D.Defs.keep(ds, Meet(js, ls)), D.Defs.keep(D.Defs.keep(ds, js), ls), keep_meet(ds, js, ls)) : Se.Seal<bs, j, D.Defs.keep(D.Defs.keep(bs, ks), ls), _, Se.Def.flag(ds, i)>;
+         seal_less(bs, j, D.Defs.keep(bs, ks), D.Defs.keep(ds, js), Se.Def.flag(ds, i), ls, sl))}
 
 # what is known in a book is known in its part
 def into(+ds: Defs(), +i: Nat, +ls: Names(), +ek: {Pb.kept(ds, i, ls) == True{} : Bool}, x: Small<ds, i, ls>) -> Sp.Known<D.Defs.keep(ds, ls), Pb.rank(ds, i, ls)>:
   match x:
-    case Small{+bs, +j, +ks, +js, f, kb, kd, er, hd, closed, +hs}:
+    case Small{+bs, +j, +ks, +js, f, kb, kd, er, hd, closed, +hs, sl}:
       Sp.Known{bs, j, ks, js, f, kb,
         (%kept_sub(ds, i, ls, js, ek) : {_ == True{} : Bool}; kd),
         (%rank_sub(ds, i, ls, js, hs) : {Pb.rank(bs, j, ks) == _ : Nat}; er),
-        (%keep_sub(ds, ls, js, hs) : Hd.Heads(D.Defs.keep(bs, ks), _); hd), closed}
+        (%keep_sub(ds, ls, js, hs) : Hd.Heads(D.Defs.keep(bs, ks), _); hd), closed,
+        (%keep_sub(ds, ls, js, hs) : Se.Seal<bs, j, D.Defs.keep(bs, ks), _, Se.Def.flag(D.Defs.keep(ds, ls), Pb.rank(ds, i, ls))>; %flag_sub(ds, i, ls, ek) : Se.Seal<bs, j, D.Defs.keep(bs, ks), D.Defs.keep(ds, js), _>; sl)}
 
 # and the other way
 def onto(+ds: Defs(), +i: Nat, +ls: Names(), +ek: {Pb.kept(ds, i, ls) == True{} : Bool}, x: Small<D.Defs.keep(ds, ls), Pb.rank(ds, i, ls), ls>) -> Sp.Known<ds, i>:
   match x:
-    case Small{+bs, +j, +ks, +js, f, kb, kd, er, hd, closed, +hs}:
+    case Small{+bs, +j, +ks, +js, f, kb, kd, er, hd, closed, +hs, sl}:
       Sp.Known{bs, j, ks, js, f, kb,
         Equal.trans(Bool, Pb.kept(ds, i, js), Pb.kept(D.Defs.keep(ds, ls), Pb.rank(ds, i, ls), js), True{}, kept_sub(ds, i, ls, js, ek), kd),
         Equal.trans(Nat, Pb.rank(bs, j, ks), Pb.rank(D.Defs.keep(ds, ls), Pb.rank(ds, i, ls), js), Pb.rank(ds, i, js), er, Equal.sym(Nat, Pb.rank(ds, i, js), Pb.rank(D.Defs.keep(ds, ls), Pb.rank(ds, i, ls), js), rank_sub(ds, i, ls, js, hs))),
-        (%Equal.sym(Defs(), D.Defs.keep(ds, js), D.Defs.keep(D.Defs.keep(ds, ls), js), keep_sub(ds, ls, js, hs)) : Hd.Heads(D.Defs.keep(bs, ks), _); hd), closed}
+        (%Equal.sym(Defs(), D.Defs.keep(ds, js), D.Defs.keep(D.Defs.keep(ds, ls), js), keep_sub(ds, ls, js, hs)) : Hd.Heads(D.Defs.keep(bs, ks), _); hd), closed,
+        (%Equal.sym(Defs(), D.Defs.keep(ds, js), D.Defs.keep(D.Defs.keep(ds, ls), js), keep_sub(ds, ls, js, hs)) : Se.Seal<bs, j, D.Defs.keep(bs, ks), _, Se.Def.flag(ds, i)>;
+         %Equal.sym(Bool, Se.Def.flag(ds, i), Se.Def.flag(D.Defs.keep(ds, ls), Pb.rank(ds, i, ls)), flag_sub(ds, i, ls, ek)) : Se.Seal<bs, j, D.Defs.keep(bs, ks), D.Defs.keep(D.Defs.keep(ds, ls), js), _>; sl)}
 
 def keep_twice(+ds: Defs(), +ks: Names()) -> {D.Defs.keep(ds, ks) == D.Defs.keep(D.Defs.keep(ds, ks), ks) : Defs()}:
   keep_sub(ds, ks, ks, Pb.within_self(ks))
@@ -549,7 +574,7 @@ def part_good(+bs: Defs(), +j: Nat, +ks: Names(), +kb: {Pb.kept(bs, j, ks) == Tr
 
 def known_fact(+ds: Defs(), +i: Nat, x: Sp.Known<ds, i>) -> L.Good<ds, i>:
   match x:
-    case Sp.Known{+bs, +j, +ks, +js, +f, +kb, +kd, +er, +hd, +closed}:
+    case Sp.Known{+bs, +j, +ks, +js, +f, +kb, +kd, +er, +hd, +closed, _}:
       La.good_of(ds, i, Sm.part_fact(ds, i, js, kd, (%er : I.Good<D.Defs.keep(ds, js), _>; He.fact(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), hd, Pb.rank(bs, j, ks), part_good(bs, j, ks, kb, closed, f, La.found_fact(bs, j, f))))))
 
 def Got.def(m: Maybe<&2, Bk.Def>, d: Bk.Def) -> Bk.Def:

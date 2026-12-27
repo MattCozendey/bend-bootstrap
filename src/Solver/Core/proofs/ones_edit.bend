@@ -17,6 +17,7 @@ import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../edit.bend as E
 import ./heads_typed.bend as Hd
+import ./sealed.bend as Se
 import ./edit_refs.bend as R
 import ./edit_fill.bend as Fl
 import ./ones_known.bend as Ok
@@ -312,8 +313,9 @@ def moved(m: Maybe<&2, Bool>, typed: Bool, +i: D.Instance, +w: World(), +c: Sl.C
 # the 1 stands after the change
 def stood(-a: Defs(), -b: Defs(), -k: Name(), -s: Small(), x: Sp.Stood<a, k, s>, y: Moved<a, b, k, s>) -> Sp.Stood<b, k, s>:
   match x y:
-    case Sp.Stood{+bs, +j, +ks, f, at, hk, small, closed, once} Moved{es, ec}:
-      Sp.Stood{bs, j, ks, f, at, hk, (%Equal.sym(Defs(), Sp.Small.defs(b, s), Sp.Small.defs(a, s), es) : Hd.Heads(D.Defs.keep(bs, ks), _); small), closed, Equal.trans(Nat, Sl.Defs.count(b, k), Sl.Defs.count(a, k), 1n, ec, once)}
+    case Sp.Stood{+bs, +j, +ks, f, at, hk, small, closed, once, sl} Moved{+es, ec}:
+      Sp.Stood{bs, j, ks, f, at, hk, (%Equal.sym(Defs(), Sp.Small.defs(b, s), Sp.Small.defs(a, s), es) : Hd.Heads(D.Defs.keep(bs, ks), _); small), closed, Equal.trans(Nat, Sl.Defs.count(b, k), Sl.Defs.count(a, k), 1n, ec, once),
+        (%Equal.sym(Defs(), Sp.Small.defs(b, s), Sp.Small.defs(a, s), es) : Se.Seal<bs, j, D.Defs.keep(bs, ks), _, Sl.Defs.is_opaque(_, k)>; sl)}
 
 def one_step(b: Bool, +shown: List<&2, Name()>, +i: D.Instance, +w: World(), +c: Sl.Change, +s: Small(), +k: Name(), +typed: Bool, et: {Typed(i, w, c, Nm.Trie.get(Bool, Sl.Change.name(c), H.Known(Sl.Instance.book(i)))) == typed : Bool}, e: Fl.Fits(Sl.Instance.open(i), w),
   eb: {O.Small.stays(Nm.Trie.get(Bool, Sl.Change.name(c), s), typed) == b : Bool}, +x: Sp.Stood<D.Instance.fill(i, w), k, s>) -> Sp.One.Ok(After(i, w, c), k, Some{O.One{s, shown, b}}):

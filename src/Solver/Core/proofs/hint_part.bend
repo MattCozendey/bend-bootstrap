@@ -61,7 +61,7 @@ def Facts(-ds: Defs(), +hs: Names(), +i: Nat, rest: Defs()) -> Data:
 
 def of_known(+ds: Defs(), +i: Nat, x: Sp.Known<ds, i>) -> I.Good<ds, i>:
   match x:
-    case Sp.Known{+bs, +j, +ks, +js, +f, +kb, +kd, +er, +hd, +closed}:
+    case Sp.Known{+bs, +j, +ks, +js, +f, +kb, +kd, +er, +hd, +closed, _}:
       Sm.part_fact(ds, i, js, kd, (%er : I.Good<D.Defs.keep(ds, js), _>; He.fact(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), hd, Pb.rank(bs, j, ks), Pn.part_good(bs, j, ks, kb, closed, f, La.found_fact(bs, j, f)))))
 
 # The part in the larger book

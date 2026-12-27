@@ -21,6 +21,7 @@ import ./solver_out.bend as Ou
 import ./solver_part.bend as Pt
 import ./solver_run.bend as R
 import ./solver_small.bend as Sm
+import ./small_book.bend as Sb
 
 # All work keeps what the compiled instance holds
 # ===============================================
@@ -205,7 +206,8 @@ def small_ok(+ks: Names(), +i: D.Instance, t: V.Tried, h: Sp.Tried.Ok(i, t)) -> 
     case V.Tried{+world, +x, parts, +ones, fails, runs, glances} Sp.Tried.Of{en, +ex, ps, os, fs, rs, gs}:
       +as = Q.Shelf.names(x, ks)
       +ds = D.Instance.fill(i, world)
-      Sp.Tried.Of{en, ex, ps, Sm.part_ok(as, True{}, x, ds, V.Ones.part(as, False{}, x, ones), ex, Sm.part_ok(as, False{}, x, ds, ones, ex, os)), fs, rs, gs}
+      +ea = Sb.taken(x, ds, ex, ks)
+      Sp.Tried.Of{en, ex, ps, Sm.part_ok(as, True{}, x, ds, V.Ones.part(as, False{}, x, ones), ex, ks, ea, Sm.part_ok(as, False{}, x, ds, ones, ex, ks, ea, os)), fs, rs, gs}
 
 # the job with another list of what is known
 def Job.put(j: V.Job, old: V.Part) -> V.Job:

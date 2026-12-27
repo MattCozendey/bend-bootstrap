@@ -25,6 +25,7 @@ import ./part_told.bend as Pd
 import ./read_named.bend as Rn
 import ./seal_names.bend as Sn
 import ./seal_book.bend as Sb
+import ./sealed.bend as Se
 import ./seal_told.bend as Tl
 import ./part_proof.bend as Pp
 import ./laws.bend as Lp
@@ -78,7 +79,7 @@ def restart_if(
   +hc: {k == True{} : Bool}, +uc: St.Uncut(N), +open: Bool, +left: U32,
   hl: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, w0), U32.to_nat(left)), P.Pow(d0)) == True{} : Bool},
   so: {Bool.and(St.Shut(Sn.Shuts(Pc.Cuts(N, ks))), open) == False{} : Bool}, +es: {U32.is_lt(g, 4294967280) == stamps : Bool}
-) -> Tl.Restart<St.Ctx{True{}, Sn.Shuts(Pc.Cuts(N, ks)), Sb.Sealed(Pf.filled(ds, ks)), w0, d0}, C.St.begun(stamps, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>:
+) -> Tl.Restart<St.Ctx{True{}, Sn.Shuts(Pc.Cuts(N, ks)), Se.Sealed(Pf.filled(ds, ks)), w0, d0}, C.St.begun(stamps, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>:
   match stamps ok:
     case True{} St.Ok{+no, x0, +d, St.Room{le, +de2}, fr2, _, _, _, hs, ws, _, _, _, St.Based.check{+e, +fr, +em, +rk, +hb, +dn, +fd, +fn, +ln, +de}, St.WorldOk{_, _, _, _, _, _, sa, _}}:
       +g2 = T.Next(g)
@@ -90,16 +91,16 @@ def restart_if(
       +no2 = Pc.names_cut(N, no, ks)
       +sp2 = Pc.split(Pc.Cuts(N, ks), no2)
       +ln2 : {Nat.is_le(List.length(&2, Mg.Name, Sn.Shuts(Pc.Cuts(N, ks))), P.Pow(dn)) == True{} : Bool} = (%Sn.len_shut(Pc.Cuts(N, ks), sp2) : {Nat.is_le(_, P.Pow(dn)) == True{} : Bool}; %Pc.len_cut(N, sp, ks) : {Nat.is_le(_, P.Pow(dn)) == True{} : Bool}; ln)
-      +de3 : St.DefsOk(Sn.Shuts(Pc.Cuts(N, ks)), Sb.Sealed(Pf.filled(ds, ks)), w0, defs, P.Pow(dn)) = Tl.defs_sealed(P.Pow(dn), Pc.Cuts(N, ks), no2, Pc.shut_cut(N, sp, ks), sp2, Pf.filled(ds, ks), w0, defs, Rc.defs_cut(P.Pow(dn), N, no, uc, sp, ds, ks, hw, w0, defs, de))
+      +de3 : St.DefsOk(Sn.Shuts(Pc.Cuts(N, ks)), Se.Sealed(Pf.filled(ds, ks)), w0, defs, P.Pow(dn)) = Tl.defs_sealed(P.Pow(dn), Pc.Cuts(N, ks), no2, Pc.shut_cut(N, sp, ks), sp2, Pf.filled(ds, ks), w0, defs, Rc.defs_cut(P.Pow(dn), N, no, uc, sp, ds, ks, hw, w0, defs, de))
       Tl.Go{I.Begun{w0, m2, {==},
         St.Ok{Sn.names_shut(Pc.Cuts(N, ks), no2), Mg.Ext.same{{==}}, d, St.Room{le, de2}, fr2, rk, em, (%Equal.sym(Nat, d, d0, de2) : {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, w0), U32.to_nat(left)), P.Pow(_)) == True{} : Bool}; hl),
           (%hc : Ar.All<S.Head, h => St.HeadOk<_, w0, g2, h>, heads>; I.heads_old(k, w, w0, g, g2, l, heads, hs)),
-          I.weaks_old(N, ds, Sn.Shuts(Pc.Cuts(N, ks)), Sb.Sealed(Pf.filled(ds, ks)), w, w0, m, m2, g, g2, l, weak, ws),
+          I.weaks_old(N, ds, Sn.Shuts(Pc.Cuts(N, ks)), Se.Sealed(Pf.filled(ds, ks)), w, w0, m, m2, g, g2, l, weak, ws),
           {==}, I.stamp_or(m2, g2, 4294967290, {==}, T.next_top(g, es)), {==},
           St.Based.check{{==}, fr, em, rk, hb, dn, fd, fn, ln2, de3},
-          St.WorldOk{hb, dn, fd, fn, ln2, de3, I.sames_old(N, ds, Sn.Shuts(Pc.Cuts(N, ks)), Sb.Sealed(Pf.filled(ds, ks)), w, w0, m, m2, g, g2, l, same, sa), so}}}}
+          St.WorldOk{hb, dn, fd, fn, ln2, de3, I.sames_old(N, ds, Sn.Shuts(Pc.Cuts(N, ks)), Se.Sealed(Pf.filled(ds, ks)), w, w0, m, m2, g, g2, l, same, sa), so}}}}
     case True{} St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _}, _}:
-      I.tt_ff(Tl.Restart<St.Ctx{True{}, Sn.Shuts(Pc.Cuts(N, ks)), Sb.Sealed(Pf.filled(ds, ks)), w0, d0}, C.St.begun(True{}, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>, k, hc, e)
+      I.tt_ff(Tl.Restart<St.Ctx{True{}, Sn.Shuts(Pc.Cuts(N, ks)), Se.Sealed(Pf.filled(ds, ks)), w0, d0}, C.St.begun(True{}, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>, k, hc, e)
     case False{} _:
       Tl.Stop{{==}}
 
@@ -179,132 +180,100 @@ def two_defs(b: Bool, -d: Bk.Def, -f: Bk.Def, -x: Defs(), -y: Defs(), e: {x == y
     case False{}:
       Equal.cong(Defs(), Defs(), r => Con{Sb.Def.sealed(f), r}, x, y, e)
 
-def seal_con(d: Bk.Def, -r: Defs()) -> {Sb.Sealed(Con{d, r}) == Con{Sb.Def.sealed(d), Sb.Sealed(r)} : Defs()}:
+def seal_con(d: Bk.Def, -r: Defs()) -> {Se.Sealed(Con{d, r}) == Con{Sb.Def.sealed(d), Se.Sealed(r)} : Defs()}:
   match d:
     case Bk.Def{k, T, v, o}:
       {==}
 
-def fill_con(o: Bool, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +rest: Defs(), +ks: Pc.Ks(), +f: Bk.Def) -> {Pf.fill(Con{Sb.Sealed.def(o, k, T, v), rest}, ks, f) == Con{Pf.put(Th.Names.has(ks, k), Sb.Sealed.def(o, k, T, v), f), Pf.fill(rest, ks, f)} : Defs()}:
+def fill_con(o: Bool, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +rest: Defs(), +ks: Pc.Ks(), +f: Bk.Def) -> {Pf.fill(Con{Se.Sealed.def(o, k, T, v), rest}, ks, f) == Con{Pf.put(Th.Names.has(ks, k), Se.Sealed.def(o, k, T, v), f), Pf.fill(rest, ks, f)} : Defs()}:
   match o:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def seal_fill(ds: Defs(), +ks: Pc.Ks(), +f: Bk.Def) -> {Sb.Sealed(Pf.fill(ds, ks, f)) == Pf.fill(Sb.Sealed(ds), ks, Sb.Def.sealed(f)) : Defs()}:
+def seal_fill(ds: Defs(), +ks: Pc.Ks(), +f: Bk.Def) -> {Se.Sealed(Pf.fill(ds, ks, f)) == Pf.fill(Se.Sealed(ds), ks, Sb.Def.sealed(f)) : Defs()}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       +b = Th.Names.has(ks, k)
       +d = {Bk.Def{k, T, v, o} : Bk.Def}
-      %Equal.sym(Defs(), Sb.Sealed(Con{Pf.put(b, d, f), Pf.fill(rest, ks, f)}), Con{Sb.Def.sealed(Pf.put(b, d, f)), Sb.Sealed(Pf.fill(rest, ks, f))}, seal_con(Pf.put(b, d, f), Pf.fill(rest, ks, f))) : {_ == Pf.fill(Sb.Sealed(Con{Bk.Def{k, T, v, o}, rest}), ks, Sb.Def.sealed(f)) : Defs()}
-      %Equal.sym(Defs(), Pf.fill(Con{Sb.Sealed.def(o, k, T, v), Sb.Sealed(rest)}, ks, Sb.Def.sealed(f)), Con{Pf.put(b, Sb.Sealed.def(o, k, T, v), Sb.Def.sealed(f)), Pf.fill(Sb.Sealed(rest), ks, Sb.Def.sealed(f))}, fill_con(o, k, T, v, Sb.Sealed(rest), ks, Sb.Def.sealed(f))) :
-          {Con{Sb.Def.sealed(Pf.put(b, d, f)), Sb.Sealed(Pf.fill(rest, ks, f))} == _ : Defs()}
-      two_defs(b, d, f, Sb.Sealed(Pf.fill(rest, ks, f)), Pf.fill(Sb.Sealed(rest), ks, Sb.Def.sealed(f)), seal_fill(rest, ks, f))
+      %Equal.sym(Defs(), Se.Sealed(Con{Pf.put(b, d, f), Pf.fill(rest, ks, f)}), Con{Sb.Def.sealed(Pf.put(b, d, f)), Se.Sealed(Pf.fill(rest, ks, f))}, seal_con(Pf.put(b, d, f), Pf.fill(rest, ks, f))) : {_ == Pf.fill(Se.Sealed(Con{Bk.Def{k, T, v, o}, rest}), ks, Sb.Def.sealed(f)) : Defs()}
+      %Equal.sym(Defs(), Pf.fill(Con{Se.Sealed.def(o, k, T, v), Se.Sealed(rest)}, ks, Sb.Def.sealed(f)), Con{Pf.put(b, Se.Sealed.def(o, k, T, v), Sb.Def.sealed(f)), Pf.fill(Se.Sealed(rest), ks, Sb.Def.sealed(f))}, fill_con(o, k, T, v, Se.Sealed(rest), ks, Sb.Def.sealed(f))) :
+          {Con{Sb.Def.sealed(Pf.put(b, d, f)), Se.Sealed(Pf.fill(rest, ks, f))} == _ : Defs()}
+      two_defs(b, d, f, Se.Sealed(Pf.fill(rest, ks, f)), Pf.fill(Se.Sealed(rest), ks, Sb.Def.sealed(f)), seal_fill(rest, ks, f))
 
 def filled_con(o: Bool, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +rest: Defs(), +ks: Pc.Ks()) ->
-  {Pf.filled(Con{Sb.Sealed.def(o, k, T, v), rest}, ks) == Pf.filled.if(Th.Names.has(ks, k), Con{Sb.Sealed.def(o, k, T, v), Pf.fill(rest, ks, Sb.Sealed.def(o, k, T, v))}, Pf.filled(rest, ks)) : Defs()}:
+  {Pf.filled(Con{Se.Sealed.def(o, k, T, v), rest}, ks) == Pf.filled.if(Th.Names.has(ks, k), Con{Se.Sealed.def(o, k, T, v), Pf.fill(rest, ks, Se.Sealed.def(o, k, T, v))}, Pf.filled(rest, ks)) : Defs()}:
   match o:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def filled_if(b: Bool, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Defs(), +ks: Pc.Ks(), ih: {Sb.Sealed(Pf.filled(rest, ks)) == Pf.filled(Sb.Sealed(rest), ks) : Defs()}) ->
-  {Sb.Sealed(Pf.filled.if(b, Con{Bk.Def{k, T, v, o}, Pf.fill(rest, ks, Bk.Def{k, T, v, o})}, Pf.filled(rest, ks))) == Pf.filled.if(b, Con{Sb.Sealed.def(o, k, T, v), Pf.fill(Sb.Sealed(rest), ks, Sb.Sealed.def(o, k, T, v))}, Pf.filled(Sb.Sealed(rest), ks)) : Defs()}:
+def filled_if(b: Bool, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Defs(), +ks: Pc.Ks(), ih: {Se.Sealed(Pf.filled(rest, ks)) == Pf.filled(Se.Sealed(rest), ks) : Defs()}) ->
+  {Se.Sealed(Pf.filled.if(b, Con{Bk.Def{k, T, v, o}, Pf.fill(rest, ks, Bk.Def{k, T, v, o})}, Pf.filled(rest, ks))) == Pf.filled.if(b, Con{Se.Sealed.def(o, k, T, v), Pf.fill(Se.Sealed(rest), ks, Se.Sealed.def(o, k, T, v))}, Pf.filled(Se.Sealed(rest), ks)) : Defs()}:
   match b:
     case True{}:
-      Equal.cong(Defs(), Defs(), r => Con{Sb.Sealed.def(o, k, T, v), r}, Sb.Sealed(Pf.fill(rest, ks, Bk.Def{k, T, v, o})), Pf.fill(Sb.Sealed(rest), ks, Sb.Sealed.def(o, k, T, v)), seal_fill(rest, ks, Bk.Def{k, T, v, o}))
+      Equal.cong(Defs(), Defs(), r => Con{Se.Sealed.def(o, k, T, v), r}, Se.Sealed(Pf.fill(rest, ks, Bk.Def{k, T, v, o})), Pf.fill(Se.Sealed(rest), ks, Se.Sealed.def(o, k, T, v)), seal_fill(rest, ks, Bk.Def{k, T, v, o}))
     case False{}:
       ih
 
-def seal_filled(ds: Defs(), +ks: Pc.Ks()) -> {Sb.Sealed(Pf.filled(ds, ks)) == Pf.filled(Sb.Sealed(ds), ks) : Defs()}:
+def seal_filled(ds: Defs(), +ks: Pc.Ks()) -> {Se.Sealed(Pf.filled(ds, ks)) == Pf.filled(Se.Sealed(ds), ks) : Defs()}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      %Equal.sym(Defs(), Pf.filled(Con{Sb.Sealed.def(o, k, T, v), Sb.Sealed(rest)}, ks), Pf.filled.if(Th.Names.has(ks, k), Con{Sb.Sealed.def(o, k, T, v), Pf.fill(Sb.Sealed(rest), ks, Sb.Sealed.def(o, k, T, v))}, Pf.filled(Sb.Sealed(rest), ks)), filled_con(o, k, T, v, Sb.Sealed(rest), ks)) :
-          {Sb.Sealed(Pf.filled(Con{Bk.Def{k, T, v, o}, rest}, ks)) == _ : Defs()}
+      %Equal.sym(Defs(), Pf.filled(Con{Se.Sealed.def(o, k, T, v), Se.Sealed(rest)}, ks), Pf.filled.if(Th.Names.has(ks, k), Con{Se.Sealed.def(o, k, T, v), Pf.fill(Se.Sealed(rest), ks, Se.Sealed.def(o, k, T, v))}, Pf.filled(Se.Sealed(rest), ks)), filled_con(o, k, T, v, Se.Sealed(rest), ks)) :
+          {Se.Sealed(Pf.filled(Con{Bk.Def{k, T, v, o}, rest}, ks)) == _ : Defs()}
       filled_if(Th.Names.has(ks, k), k, T, v, o, rest, ks, seal_filled(rest, ks))
-
-def keep_con(o: Bool, b: Bool, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +rest: Defs(), +ks: Pc.Ks(), eb: {Th.Names.has(ks, k) == b : Bool}, -x: Defs(), ih: {Sb.Sealed(x) == D.Defs.keep(rest, ks) : Defs()}) -> {Sb.Sealed(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, x)) == D.Defs.keep(Con{Sb.Sealed.def(o, k, T, v), rest}, ks) : Defs()}:
-  match o b:
-    case True{} True{}:
-      %Equal.sym(Bool, Th.Names.has(ks, k), True{}, eb) : {Con{Bk.Def{k, T, Bk.Term.Ref{k}, True{}}, Sb.Sealed(x)} == D.Defs.keep.if(_, Bk.Def{k, T, Bk.Term.Ref{k}, True{}}, D.Defs.keep(rest, ks)) : Defs()}
-      Equal.cong(Defs(), Defs(), r => Con{Bk.Def{k, T, Bk.Term.Ref{k}, True{}}, r}, Sb.Sealed(x), D.Defs.keep(rest, ks), ih)
-    case True{} False{}:
-      %Equal.sym(Bool, Th.Names.has(ks, k), False{}, eb) : {Sb.Sealed(x) == D.Defs.keep.if(_, Bk.Def{k, T, Bk.Term.Ref{k}, True{}}, D.Defs.keep(rest, ks)) : Defs()}
-      ih
-    case False{} True{}:
-      %Equal.sym(Bool, Th.Names.has(ks, k), True{}, eb) : {Con{Bk.Def{k, T, v, False{}}, Sb.Sealed(x)} == D.Defs.keep.if(_, Bk.Def{k, T, v, False{}}, D.Defs.keep(rest, ks)) : Defs()}
-      Equal.cong(Defs(), Defs(), r => Con{Bk.Def{k, T, v, False{}}, r}, Sb.Sealed(x), D.Defs.keep(rest, ks), ih)
-    case False{} False{}:
-      %Equal.sym(Bool, Th.Names.has(ks, k), False{}, eb) : {Sb.Sealed(x) == D.Defs.keep.if(_, Bk.Def{k, T, v, False{}}, D.Defs.keep(rest, ks)) : Defs()}
-      ih
-
-def seal_keep(ds: Defs(), +ks: Pc.Ks()) -> {Sb.Sealed(D.Defs.keep(ds, ks)) == D.Defs.keep(Sb.Sealed(ds), ks) : Defs()}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      keep_con(o, Th.Names.has(ks, k), k, T, v, Sb.Sealed(rest), ks, {==}, D.Defs.keep(rest, ks), seal_keep(rest, ks))
-
-# a book has the bodies for the heads of its own sealed book
-def own_heads(ds: Defs()) -> Hd.Heads(Sb.Sealed(ds), ds):
-  match ds:
-    case Nil{}:
-      Unit{}
-    case Con{Bk.Def{k, T, v, True{}}, rest}:
-      ({==}, ({==}, (Hd.BodyOf.head{{==}}, own_heads(rest))))
-    case Con{Bk.Def{k, T, v, False{}}, rest}:
-      ({==}, ({==}, (Hd.BodyOf.same{{==}}, own_heads(rest))))
 
 # The def
 # -------
 
-def ds_both(x: St.Ctx, -ks: Pc.Ks()) -> {St.Ctx.ds(Both(x, ks)) == Sb.Sealed(Pf.filled(St.Ctx.ds(x), ks)) : Defs()}:
+def ds_both(x: St.Ctx, -ks: Pc.Ks()) -> {St.Ctx.ds(Both(x, ks)) == Se.Sealed(Pf.filled(St.Ctx.ds(x), ks)) : Defs()}:
   match x:
     case St.Ctx{_, _, _, _, _}:
       {==}
 
-def ds_boths(-c: St.Ctx, -ds: Defs(), -ks: Pc.Ks(), ex: {St.Ctx.ds(c) == ds : Defs()}, h: Pp.Held<c>) -> {St.Ctx.ds(Both(c, ks)) == Sb.Sealed(Pf.filled(ds, ks)) : Defs()}:
+def ds_boths(-c: St.Ctx, -ds: Defs(), -ks: Pc.Ks(), ex: {St.Ctx.ds(c) == ds : Defs()}, h: Pp.Held<c>) -> {St.Ctx.ds(Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Defs()}:
   match h:
     case Pp.Held{x, e}:
-      %ex : {St.Ctx.ds(Both(c, ks)) == Sb.Sealed(Pf.filled(_, ks)) : Defs()}
-      %e : {St.Ctx.ds(Both(_, ks)) == Sb.Sealed(Pf.filled(St.Ctx.ds(_), ks)) : Defs()}
+      %ex : {St.Ctx.ds(Both(c, ks)) == Se.Sealed(Pf.filled(_, ks)) : Defs()}
+      %e : {St.Ctx.ds(Both(_, ks)) == Se.Sealed(Pf.filled(St.Ctx.ds(_), ks)) : Defs()}
       ds_both(x, ks)
 
-def two_part(+ds: Defs(), +ks: Pc.Ks(), +T: Bk.Term, +v: Bk.Term, t: Pp.Two<Sb.Sealed(Pf.filled(ds, ks)), T, v>) -> Pp.Two<Sb.Sealed(D.Defs.keep(ds, ks)), T, v>:
-  %Equal.sym(Defs(), Sb.Sealed(D.Defs.keep(ds, ks)), D.Defs.keep(Sb.Sealed(ds), ks), seal_keep(ds, ks)) : Pp.Two<_, T, v>
-  Pp.two_part(Sb.Sealed(ds), ks, T, v, (%seal_filled(ds, ks) : Pp.Two<_, T, v>; t))
+def two_part(+ds: Defs(), +ks: Pc.Ks(), +T: Bk.Term, +v: Bk.Term, t: Pp.Two<Se.Sealed(Pf.filled(ds, ks)), T, v>) -> Pp.Two<Se.Sealed(D.Defs.keep(ds, ks)), T, v>:
+  %Equal.sym(Defs(), Se.Sealed(D.Defs.keep(ds, ks)), D.Defs.keep(Se.Sealed(ds), ks), Se.seal_keep(ds, ks)) : Pp.Two<_, T, v>
+  Pp.two_part(Se.Sealed(ds), ks, T, v, (%seal_filled(ds, ks) : Pp.Two<_, T, v>; t))
 
-def two_ran(+ds: Defs(), +ks: Pc.Ks(), +self: U32, -c: St.Ctx, +ed: {St.Ctx.ds(Both(c, ks)) == Sb.Sealed(Pf.filled(ds, ks)) : Defs()}, +n: Nat, pn: St.Placed(ds, self, n), +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +hk: {Th.Names.has(ks, k) == True{} : Bool},
-  +at: {List.get(&2, Bk.Def, ds, n) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, t: I.Told<Both(c, ks), self>) -> Pp.Two<Sb.Sealed(Pf.filled(ds, ks)), T, v>:
+def two_ran(+ds: Defs(), +ks: Pc.Ks(), +self: U32, -c: St.Ctx, +ed: {St.Ctx.ds(Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Defs()}, +n: Nat, pn: St.Placed(ds, self, n), +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +hk: {Th.Names.has(ks, k) == True{} : Bool},
+  +at: {List.get(&2, Bk.Def, ds, n) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, t: I.Told<Both(c, ks), self>) -> Pp.Two<Se.Sealed(Pf.filled(ds, ks)), T, v>:
   match t:
     case I.Told{+i, ps, g}:
       +F = Pf.filled(ds, ks)
       +j = Pf.shift(ds, ks, n)
-      Pp.two_of(Sb.Sealed(F), j, k, T, v, False{}, Sb.get_sealed(F, j, Bk.Def{k, T, v, False{}}, Pf.at_filled(ds, ks, n, k, T, v, False{}, hk, at)),
-        (%Rc.one_index(Sb.Sealed(F), self, i, j, (%ed : St.Placed(_, self, i); ps), Tl.placed(F, self, j, Rc.place_cut(ds, n, ks, self, k, T, v, False{}, hk, at, pn))) : I.Good<Sb.Sealed(F), _>; (%ed : I.Good<_, i>; g)))
+      Pp.two_of(Se.Sealed(F), j, k, T, v, False{}, Sb.get_sealed(F, j, Bk.Def{k, T, v, False{}}, Pf.at_filled(ds, ks, n, k, T, v, False{}, hk, at)),
+        (%Rc.one_index(Se.Sealed(F), self, i, j, (%ed : St.Placed(_, self, i); ps), Tl.placed(F, self, j, Rc.place_cut(ds, n, ks, self, k, T, v, False{}, hk, at, pn))) : I.Good<Se.Sealed(F), _>; (%ed : I.Good<_, i>; g)))
 
-def two_asked(+ds: Defs(), +ks: Pc.Ks(), +i: U32, +hn: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, -c: St.Ctx, ed: {St.Ctx.ds(Both(c, ks)) == Sb.Sealed(Pf.filled(ds, ks)) : Defs()}, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term,
+def two_asked(+ds: Defs(), +ks: Pc.Ks(), +i: U32, +hn: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, -c: St.Ctx, ed: {St.Ctx.ds(Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Defs()}, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term,
   +hk: {Th.Names.has(ks, k) == True{} : Bool}, +at: {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, +j: Nat, +ps: St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j), +g: I.Good<ds, j>,
-  f: Tl.Plain<ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Both(c, ks), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> Pp.Two<Sb.Sealed(Pf.filled(ds, ks)), T, v>:
+  f: Tl.Plain<ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Both(c, ks), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> Pp.Two<Se.Sealed(Pf.filled(ds, ks)), T, v>:
   +e : {U32.to_nat(i) == j : Nat} = Pp.self_at(ds, U.U(List.length(&2, Bk.Def, ds)), i, j, N.fits.le(32n, j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), Lp.good_lt(ds, j, g, ds, {==})), hn), List.length(&2, Bk.Def, ds), {==}, {==}, ps)
   +pi : St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), U32.to_nat(i)) = Pp.place_of(ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), U32.to_nat(i), j, e, ps)
   two_ran(ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), c, ed, U32.to_nat(i), pi, k, T, v, hk, at, f(Tl.Plain{U32.to_nat(i), k, T, v, pi, at}, Pp.asked_at(ds, ks, i, hn, k, T, v, False{}, at, hk, j, ps, g)))
 
-def two_first(+ds: Defs(), +ks: Pc.Ks(), +i: U32, +hn: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, -c: St.Ctx, +ex: {St.Ctx.ds(c) == ds : Defs()}, ed: {St.Ctx.ds(Both(c, ks)) == Sb.Sealed(Pf.filled(ds, ks)) : Defs()},
+def two_first(+ds: Defs(), +ks: Pc.Ks(), +i: U32, +hn: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, -c: St.Ctx, +ex: {St.Ctx.ds(c) == ds : Defs()}, ed: {St.Ctx.ds(Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Defs()},
   +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +hk: {Th.Names.has(ks, k) == True{} : Bool}, +at: {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, t: I.Told<c, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>,
-  f: Tl.Plain<ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Both(c, ks), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> Pp.Two<Sb.Sealed(Pf.filled(ds, ks)), T, v>:
+  f: Tl.Plain<ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Both(c, ks), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> Pp.Two<Se.Sealed(Pf.filled(ds, ks)), T, v>:
   match t:
     case I.Told{+j, ps, g}:
       two_asked(ds, ks, i, hn, c, ed, k, T, v, hk, at, j, (%ex : St.Placed(_, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j); ps), (%ex : I.Good<_, j>; g), f)
 
 # a def that is not opaque is typed in the part with heads
 def two_found(+ds: Defs(), +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), -n: Nat, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +hk: {Th.Names.has(ks, k) == True{} : Bool}, +at: {List.get(&2, Bk.Def, ds, n) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>},
-  q: Lp.Ran<ds, n>) -> Pp.Two<Sb.Sealed(D.Defs.keep(ds, ks)), T, v>:
+  q: Lp.Ran<ds, n>) -> Pp.Two<Se.Sealed(D.Defs.keep(ds, ks)), T, v>:
   match q:
     case Lp.Ran{+i, +en, x, +ex, nb, t}:
       +self = Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)
@@ -323,18 +292,18 @@ def Got.name(m: Maybe<&2, Bk.Def>) -> Pb.Name():
       Nil{}
 
 # what is good, and typed behind the heads, is good behind the heads
-def good_two(+X: Defs(), +r: Nat, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +at: {List.get(&2, Bk.Def, X, r) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, t: Pp.Two<Sb.Sealed(X), T, v>, l: Ar.Both<{Th.Term.is_closed(v, 0n) == True{} : Bool}, {Lv.Def.is_live(X, r, v) == True{} : Bool}>, g: I.Good<X, r>) ->
-  I.Good<Sb.Sealed(X), r>:
+def good_two(+X: Defs(), +r: Nat, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +at: {List.get(&2, Bk.Def, X, r) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, t: Pp.Two<Se.Sealed(X), T, v>, l: Ar.Both<{Th.Term.is_closed(v, 0n) == True{} : Bool}, {Lv.Def.is_live(X, r, v) == True{} : Bool}>, g: I.Good<X, r>) ->
+  I.Good<Se.Sealed(X), r>:
   match t l g:
     case Pp.Two{pT, pv} Ar.Both{ec, lv} I.Good{+k1, +T1, +v1, +o1, at1, fi, _, _, _, _}:
-      +hd = own_heads(X)
+      +hd = Se.own_heads(X)
       +ek : {k1 == k : Pb.Name()} = Equal.cong(Maybe<&2, Bk.Def>, Pb.Name(), m => Got.name(m), Some{Bk.Def{k1, T1, v1, o1}}, Some{Bk.Def{k, T, v, False{}}},
         Equal.trans(Maybe<&2, Bk.Def>, Some{Bk.Def{k1, T1, v1, o1}}, List.get(&2, Bk.Def, X, r), Some{Bk.Def{k, T, v, False{}}}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, X, r), Some{Bk.Def{k1, T1, v1, o1}}, at1), at))
       I.Good{k, T, v, False{}, Sb.get_sealed(X, r, Bk.Def{k, T, v, False{}}, at),
         (%Sb.index_sealed(X, k) : {_ == Some{r} : Maybe<&2, Nat>}; %ek : {Lv.Book.index(X, _) == Some{r} : Maybe<&2, Nat>}; fi), pT, pv, ec,
-        Equal.trans(Bool, Lv.Def.is_live(Sb.Sealed(X), r, v), Lv.Def.is_live(X, r, v), True{}, Hl.is_live(Sb.Sealed(X), X, hd, r, v), lv)}
+        Equal.trans(Bool, Lv.Def.is_live(Se.Sealed(X), r, v), Lv.Def.is_live(X, r, v), True{}, Hl.is_live(Se.Sealed(X), X, hd, r, v), lv)}
 
 # What the core says 1 of, when it is not opaque, is good in a closed part of the book with a head for each opaque def
 def sealed_good(+bs: Defs(), +j: Nat, +ks: Pc.Ks(), +closed: Rc.Closed.in(bs, ks), +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +hk: {Th.Names.has(ks, k) == True{} : Bool}, +at: {List.get(&2, Bk.Def, bs, j) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>},
-  +r: Nat, +at2: {List.get(&2, Bk.Def, D.Defs.keep(bs, ks), r) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, +g: I.Good<D.Defs.keep(bs, ks), r>, f: La.Found<bs, j>) -> I.Good<Sb.Sealed(D.Defs.keep(bs, ks)), r>:
+  +r: Nat, +at2: {List.get(&2, Bk.Def, D.Defs.keep(bs, ks), r) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, +g: I.Good<D.Defs.keep(bs, ks), r>, f: La.Found<bs, j>) -> I.Good<Se.Sealed(D.Defs.keep(bs, ks)), r>:
   good_two(D.Defs.keep(bs, ks), r, k, T, v, at2, two_found(bs, ks, closed, j, k, T, v, hk, at, Lp.found_ran(bs, j, f)), Pp.live_of(D.Defs.keep(bs, ks), r, k, T, v, False{}, at2, g), g)
