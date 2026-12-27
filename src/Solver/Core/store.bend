@@ -561,17 +561,21 @@ def Mk.go(
     case _:
       Mk.near(rows, heads, mask, weak, n, g, new, left, w, hash, m, a, b, c, tk)
 
-# the term of the kind k with these parts. q: its quantity, and the bit of its variable. new: bit 31
-# of a number, so new - parts is 0 or more only when a part is of this check
-def Mk(s: St, +k: U32, +q: U32, +a: U32, +b: U32, +c: U32, +loose: U32) -> St & U32:
+def Mk.at(+hash: U32, s: St, +k: U32, +q: U32, +a: U32, +b: U32, +c: U32, +loose: U32) -> St & U32:
   match s:
     case St{rows, +left, Stay{heads, mask, weak, n, g, +new, w}}:
       +far = U32.is_gt(new, U32.and(U32.or(a, U32.or(b, c)), 2147483648))
       Mk.go(
         Bool.pick(Nat, U32.is_zero(left), 0n, Bool.pick(Nat, far, 1n, 2n)),
         rows, heads, mask, weak, n, g, new, U32.sub(left, 1), w,
-        Hash.of(U32.or(k, U32.shln(q, 5n)), a, b, c),
+        hash,
         U32.or(q, U32.or(U32.shln(loose, 2n), U32.shln(k, 27n))), a, b, c, Ref.of(k, 0, loose, new))
+
+# the term of the kind k with these parts. q: its quantity, and the bit of its variable. new: bit 31
+# of a number, so new - parts is 0 or more only when a part is of this check. The hash comes first, so
+# that few values wait for it
+def Mk(s: St, +k: U32, +q: U32, +a: U32, +b: U32, +c: U32, loose: U32) -> St & U32:
+  Mk.at(Hash.of(U32.or(k, U32.shln(q, 5n)), a, b, c), s, k, q, a, b, c, loose)
 
 # How many indexes a term needs
 # -----------------------------
