@@ -203,7 +203,7 @@ def tried_change(t: V.Tried, +i: D.Instance, +c: Sl.Change, +names: Nm.Trie<Bool
             Fa.fails_parts(E.Fails.gone(fails, Sh.Shelf.gone(x, n), kp), parts, i, w, x0, ex0, Kp.gone_ok(Sh.Shelf.gone(x, n), fails, kp, q => Sp.Failed.Ok(i, w, x0, q), fs), ps))),
         (%Equal.sym(Nm.Trie<Bool>, names, H.Known(Sl.Instance.book(i)), en) : Sp.Ones.Ok(BookAt(i, w, c), O.Ones.more(O.Ones.change(ones, n, E.Change.is_typed(Nm.Trie.get(Bool, n, _), c, g), Sh.Shelf.gone(x, n)), n, E.Change.refs(c, g)))
           Op.more_ok(O.Ones.change(ones, n, E.Change.is_typed(Nm.Trie.get(Bool, n, H.Known(Sl.Instance.book(i))), c, g), Sh.Shelf.gone(x, n)), BookAt(i, w, c), n, E.Change.refs(c, g),
-            Oe.ones_after(ones, i, w, c, E.Change.is_typed(Nm.Trie.get(Bool, n, H.Known(Sl.Instance.book(i))), c, g), {==}, el, os))),
+            Oe.ones_after(ones, i, w, c, E.Change.is_typed(Nm.Trie.get(Bool, n, H.Known(Sl.Instance.book(i))), c, g), {==}, el, x0, ex0, os))),
         Kp.kept_ok(Sh.Shelf.gone(x, n), i, w, c, x0, ex0, Shelf2(i, w, c, x0, names), sp, el, {==}, kp, hf, fails, fs), Unit{}, Unit{}}
 
 def worlds_change(ts: List<&2, V.Tried>, +i: D.Instance, +c: Sl.Change, +names: Nm.Trie<Bool>, +en: {names == H.Known(Sl.Instance.book(i)) : Nm.Trie<Bool>}, +kp: Bool, +hf: {kp == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}, ok: Sp.Every(V.Tried, ts, t => Sp.Tried.Ok(i, t))) -> Sp.Every(V.Tried, E.Worlds.change(ts, i, Sl.Instance.change(i, c), names, c, kp), t => Sp.Tried.Ok(Sl.Instance.change(i, c), t)):
