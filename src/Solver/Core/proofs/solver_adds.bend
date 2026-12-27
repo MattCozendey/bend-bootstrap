@@ -457,7 +457,7 @@ def later(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<
 # A session before its first full answer: only the core works
 # -----------------------------------------------------------
 
-def cut_same(-i: D.Instance, -names: Nm.Trie<Bool>, -over: Nm.Trie<Bool>, -qs: List<&2, D.Question>, -again: Bool, -fits: Bool, -b: Nat, -x: V.Worked & V.Stay, -y: V.Worked & V.Stay, z: Br.Cut<i, names, over, qs, again, fits, b, x, y>) ->
+def cut_same(-i: D.Instance, -names: Nm.Trie<Bool>, -over: Nm.Trie<Bool>, -qs: List<&2, D.Question>, -again: Bool, -fits: Unit -> Bool, -b: Nat, -x: V.Worked & V.Stay, -y: V.Worked & V.Stay, z: Br.Cut<i, names, over, qs, again, fits, b, x, y>) ->
   {G.Worked.t(Fst(V.Work.all(b, G.Worked.t(Fst(x)), i, names, over, qs, again, fits, Snd(x)))) == G.Worked.t(Fst(y)) : V.Tried}:
   match z:
     case Br.Cut.idle{+n, +t, s, +ex, +ey, +et}:
