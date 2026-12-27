@@ -1505,14 +1505,21 @@ def Stay.of(+ds: List<&2, Bk.Def>) -> Stay:
 
 # The core that stays, or a new one for all that the names ks rest on, which is a part of the book of the shelf. fits: the
 # instance has no hole, and no def names one that is not there or is there twice. Then the part has all that its defs name
-def Stay.or(fits: Bool, st: Stay, +x: Sh.Shelf, +ks: List<&2, List<&2, Word(8n)>>) -> Stay:
-  match fits st:
-    case True{} Stay.none{}:
-      Stay.of(Part.book(Names.part(ks, x), x))
-    case True{} Stay.kept{c, at}:
-      Stay.kept{c, at}
-    case False{} _:
+def Stay.new(fits: Bool, +x: Sh.Shelf, ks: Unit -> List<&2, List<&2, Word(8n)>>) -> Stay:
+  match fits:
+    case True{}:
+      Stay.of(Part.book(Names.part(ks(Unit{}), x), x))
+    case False{}:
       Stay.none{}
+
+# A kept one stays: only an edit changes whether the instance fits, and an edit drops it. Each page of a session comes
+# here, so fits and ks are looked at only for a new one
+def Stay.or(fits: Unit -> Bool, st: Stay, +x: Sh.Shelf, ks: Unit -> List<&2, List<&2, Word(8n)>>) -> Stay:
+  match st:
+    case Stay.none{}:
+      Stay.new(fits(Unit{}), x, ks)
+    case Stay.kept{c, at}:
+      Stay.kept{c, at}
 
 # the letter of a def of the index m in the core that stays. known: the core accepted it before
 def Kept.next(known: Bool, m: Maybe<&2, U32>, c: C.Core) -> Maybe<&2, Word(8n)> & C.Core:
@@ -1546,11 +1553,70 @@ def Kept.each(ds: List<&2, Bk.Def>, +old: Nm.Trie<Bool>, +at: Nm.Trie<U32>, c: C
 def Kept.book(+asked: List<&2, List<&2, Word(8n)>>, x: Sh.Shelf) -> List<&2, Bk.Def>:
   Part.book(Part.of(asked), x)
 
-# the letters of the defs of the run, from the core that stays
+def Kept.index(m: Maybe<&2, U32>) -> Nat:
+  match m:
+    case Some{j}:
+      1n+U32.to_nat(j)
+    case None{}:
+      0n
+
+# one more than the highest index of the defs, or m
+def Kept.top(ds: List<&2, Bk.Def>, +at: Nm.Trie<U32>, +m: Nat) -> Nat:
+  match ds:
+    case Nil{}:
+      m
+    case Con{d, rest}:
+      Kept.top(rest, at, Nat.max(m, Kept.index(Nm.Trie.get(U32, L.Def.name(d), at))))
+
+# the letter of the def at the index n, from the letters bs of the defs from the index i on. back: the def has no letter
+# there, so the core is asked for it and the others one at a time
+def Kept.drop(ok: Bool, bs: List<&2, Word(8n)>, +n: Nat, c: C.Core, go: Nat -> List<&2, Word(8n)> -> C.Core -> List<&2, Word(8n)> & C.Core, back: C.Core -> List<&2, Word(8n)> & C.Core) -> List<&2, Word(8n)> & C.Core:
+  match ok bs:
+    case True{} Con{b, more}:
+      Kept.put(Some{b}, go(1n+n, more, c))
+    case _ _:
+      back(c)
+
+def Kept.step(m: Maybe<&2, U32>, +i: Nat, bs: List<&2, Word(8n)>, c: C.Core, go: Nat -> List<&2, Word(8n)> -> C.Core -> List<&2, Word(8n)> & C.Core, back: C.Core -> List<&2, Word(8n)> & C.Core) -> List<&2, Word(8n)> & C.Core:
+  match m:
+    case Some{j}:
+      +n = U32.to_nat(j)
+      Kept.drop(Nat.is_le(i, n), Bytes.drop(Nat.sub(n, i), bs), n, c, go, back)
+    case None{}:
+      back(c)
+
+# The letters of the defs, from the letters bs of one reply for all defs from the index i on. The defs come in the order
+# of their indices, so the reply is read once
+def Kept.walk(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +i: Nat, +at: Nm.Trie<U32>, c: C.Core) -> List<&2, Word(8n)> & C.Core:
+  match ds:
+    case Nil{}:
+      (Nil{}, c)
+    case Con{+d, +rest}:
+      Kept.step(Nm.Trie.get(U32, L.Def.name(d), at), i, bs, c, n => more => c => Kept.walk(rest, more, n, at, c), c => Kept.each(Con{d, rest}, Nm.Trie.empty{}, at, c))
+
+def Kept.read(r: C.Reply, ds: List<&2, Bk.Def>, +at: Nm.Trie<U32>) -> List<&2, Word(8n)> & C.Core:
+  match r:
+    case C.Reply{bs, c}:
+      Kept.walk(ds, Bytes.drop(12n, bs), 0n, at, c)
+
+# all: one command asks for the defs of the indices below m, and the core is not asked for others again
+def Kept.ask(all: Bool, +m: Nat, ds: List<&2, Bk.Def>, +old: Nm.Trie<Bool>, +at: Nm.Trie<U32>, c: C.Core) -> List<&2, Word(8n)> & C.Core:
+  match all:
+    case True{}:
+      Kept.read(C.Core.run(L.Command.ask(0, U32.from_nat(m)), c), ds, at)
+    case False{}:
+      Kept.each(ds, old, at, c)
+
+# The letters of the defs of the run, from the core that stays. When none is known and they are most of the defs below
+# their highest index (as all defs of the part that the core has), one command asks for all of them, which costs less than
+# one command each
 def Kept.job(j: Job, x: Sh.Shelf, +at: Nm.Trie<U32>, c: C.Core) -> List<&2, Word(8n)> & C.Core:
   match j:
     case Job{+asked, _, +old, _, _, _}:
-      Kept.each(Kept.book(asked, x), Part.s(old), at, c)
+      +ds = Kept.book(asked, x)
+      +m = Kept.top(ds, at, 0n)
+      +n = List.length(&2, Bk.Def, ds)
+      Kept.ask(Bool.and(Part.is_empty(old), Bool.and(Nat.is_lt(0n, m), Nat.is_le(m, Nat.add(n, n)))), m, ds, Part.s(old), at, c)
 
 
 # Defs that can not be proven
@@ -2212,12 +2278,12 @@ def Asks.names(qs: List<&2, D.Question>, +names: Nm.Trie<Bool>) -> List<&2, List
     case Con{q, rest}:
       Ask.names(Question.ask(q, names), Asks.names(rest, names))
 
-def Work.all(n: Nat, +t: Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, fits: Bool, st: Stay) -> Worked & Stay:
+def Work.all(n: Nat, +t: Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, fits: Unit -> Bool, st: Stay) -> Worked & Stay:
   match n:
     case 0n:
       (Worked{0n, t}, st)
     case 1n+m:
-      Work.go(1n+m, Work.of(t, i, names, over, qs, again), i, names, over, qs, again, Stay.or(fits, st, Tried.x(t), Asks.names(qs, names)))
+      Work.go(1n+m, Work.of(t, i, names, over, qs, again), i, names, over, qs, again, Stay.or(fits, st, Tried.x(t), u => Asks.names(qs, names)))
 
 # The operations
 # --------------
@@ -2349,7 +2415,7 @@ def Paid.of(r: Worked & Stay, i: D.Instance, names: Nm.Trie<Bool>, bad: List<&2,
 def Compiled.work(c: Compiled, +fuel: U32, qs: List<&2, D.Question>, again: Bool, st: Stay) -> Paid & Stay:
   match c:
     case Compiled{+i, +names, +bad, whole, +over, t, more, turns}:
-      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again, Instance.fits(i, names, bad), st), i, names, bad, whole, over, more, turns, fuel)
+      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again, u => Instance.fits(i, names, bad), st), i, names, bad, whole, over, more, turns, fuel)
 
 # The core that stays with a new compiled instance: none yet. The first work makes it, for all that its questions rest on
 def Compiled.stay(c: Compiled) -> Stay:
