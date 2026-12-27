@@ -588,12 +588,8 @@ def seal_self(o: Bool, +ds: Defs(), +i: Nat, +X: Defs(), +eo: {Se.Def.flag(ds, i
 
 def kept_known(+ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, +at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, x: Sp.Kept.At<ds, k>) -> Sp.Known<ds, i>:
   match x:
-    case Sp.Kept.At{+j, f, Sp.Def.At{d2, +g2, +n2}, +once, +closed}:
-      +ks = Sl.Defs.names(ds)
-      +ej : {j == i : Nat} = some_nat(j, i, Equal.trans(Maybe<&2, Nat>, Some{j}, Lv.Book.index(ds, k), Some{i}, Equal.sym(Maybe<&2, Nat>, Lv.Book.index(ds, k), Some{j}, once_index(ds, j, k, d2, n2, g2, once)), once_index(ds, i, k, d, nm, at, once)))
-      +kp = kept_name(ds, i, ks, k, d, nm, at, names_there(ds, i, k, d, nm, at))
-      +X = D.Defs.keep(ds, ks)
-      Sp.Known{ds, i, ks, ks, (%ej : L.Found<ds, _>; f), kp, kp, {==}, Pk.heads_refl(X), (%keep_names(ds) : {Sl.Defs.within(_, ks) == True{} : Bool}; closed), seal_self(Se.Def.flag(ds, i), ds, i, X, {==})}
+    case Sp.Kept.At{+s, y}:
+      stood_known(ds, i, k, d, s, nm, at, y)
 
 # The ones of a book
 # ------------------
