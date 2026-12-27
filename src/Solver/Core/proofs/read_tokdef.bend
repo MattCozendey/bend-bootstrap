@@ -70,7 +70,7 @@ def fl_pick(o: Bool) -> {Bool.pick(U32, o, 1, 0) == Ss.Fl(o) : U32}:
 
 def put_full(m: St.M, +dn: Nat, +k: U32, -x: S.Def, f: P.Full(S.Def, dn, St.World.defs(St.M.w(m)))) -> P.Full(S.Def, dn, St.World.defs(St.M.w(Ov.With.def(m, k, x)))):
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, +defs, same, seen, log, logged, turn, mark, open}}:
+    case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, +defs, same, seen, log, logged, turn, mark, wtop, wera, open}}:
       P.with_full(S.Def, dn, defs, k, x, f)
 
 def room_more(+q: Nat, +fl: {Nu.fits(32n, q) == True{} : Bool}, h: {U32.is_lt(U.U(q), R.DEFS()) == True{} : Bool}) -> {Nu.fits(32n, 1n+q) == True{} : Bool}:

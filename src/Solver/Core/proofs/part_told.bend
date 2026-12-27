@@ -138,18 +138,18 @@ type Restart<-c: St.Ctx, -r: S.St> is Data:
 
 def restart_if(
   stamps: Bool, -k: Bool, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w0: Mg.Rows, -d0: Nat, +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left0: U32,
-  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +open0: Bool,
-  ok: St.Ok<St.Ctx{k, N, ds, w0, d0}, w, St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open0}}>,
+  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open0: Bool,
+  ok: St.Ok<St.Ctx{k, N, ds, w0, d0}, w, St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0}}>,
   +hc: {k == True{} : Bool}, +uc: St.Uncut(N), +open: Bool, +left: U32,
   hl: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, w0), U32.to_nat(left)), P.Pow(d0)) == True{} : Bool},
   +es: {U32.is_lt(g, 4294967280) == stamps : Bool}
-) -> Restart<St.Ctx{True{}, Pc.Cuts(N, ks), Pf.filled(ds, ks), w0, d0}, C.St.begun(stamps, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>:
+) -> Restart<St.Ctx{True{}, Pc.Cuts(N, ks), Pf.filled(ds, ks), w0, d0}, C.St.begun(stamps, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>:
   match stamps ok:
     case True{} St.Ok{+no, x0, +d, St.Room{le, +de2}, fr2, _, _, _, hs, ws, _, _, _, St.Based.check{+e, +fr, +em, +rk, +hb, +dn, +fd, +fn, +ln, +de}, St.WorldOk{_, _, _, _, _, _, sa, _}}:
       +g2 = T.Next(g)
       +l = T.next_more(g, es)
-      +m : St.M = St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open0}}
-      +w2 : St.World = St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}
+      +m : St.M = St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0}}
+      +w2 : St.World = St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}
       +m2 : St.M = St.M{rows, heads, S.Mask.small(), weak, mark, g2, 2147483648, left, w2}
       +sp = Pc.split(N, no)
       +ln2 : {Nat.is_le(List.length(&2, Mg.Name, Pc.Cuts(N, ks)), P.Pow(dn)) == True{} : Bool} = (%Pc.len_cut(N, sp, ks) : {Nat.is_le(_, P.Pow(dn)) == True{} : Bool}; ln)
@@ -162,15 +162,15 @@ def restart_if(
           St.Based.check{{==}, fr, em, rk, hb, dn, fd, fn, ln2, de3},
           St.WorldOk{hb, dn, fd, fn, ln2, de3, I.sames_old(N, ds, Pc.Cuts(N, ks), Pf.filled(ds, ks), w, w0, m, m2, g, g2, l, same, sa), St.shut_no(Pc.Cuts(N, ks), open, Pc.shut_cut(N, sp, ks))}}}}
     case True{} St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _}, _}:
-      I.tt_ff(Restart<St.Ctx{True{}, Pc.Cuts(N, ks), Pf.filled(ds, ks), w0, d0}, C.St.begun(True{}, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>, k, hc, e)
+      I.tt_ff(Restart<St.Ctx{True{}, Pc.Cuts(N, ks), Pf.filled(ds, ks), w0, d0}, C.St.begun(True{}, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>, k, hc, e)
     case False{} _:
       Stop{{==}}
 
 def restart(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), -w: Mg.Rows, m: St.M, ok: St.Ok<x, w, m>, +hc: {St.Ctx.checks(x) == True{} : Bool}, +uc: St.Uncut(St.Ctx.N(x)), +open: Bool, +left: U32,
   hl: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(x)), U32.to_nat(left)), P.Pow(St.Ctx.d(x))) == True{} : Bool}) -> Restart<Cut(x, ks), C.St.begin(St.st(m), open, left)>:
   match x m:
-    case St.Ctx{k, +N, +ds, w0, d0} St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left0, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open0}}:
-      restart_if(U32.is_lt(g, 4294967280), k, N, ds, w0, d0, ks, hw, w, rows, heads, mask, weak, n, g, new, left0, book, bm, defs, same, seen, log, logged, turn, mark, open0, ok, hc, uc, open, left, hl, {==})
+    case St.Ctx{k, +N, +ds, w0, d0} St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left0, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open0}}:
+      restart_if(U32.is_lt(g, 4294967280), k, N, ds, w0, d0, ks, hw, w, rows, heads, mask, weak, n, g, new, left0, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0, ok, hc, uc, open, left, hl, {==})
 
 # A check that said 1 had steps
 # -----------------------------

@@ -619,10 +619,10 @@ def ok_named.go(
   tb: Fz.Table<N, ds, w, St.World.defs(St.M.w(m))>
 ) -> St.Ok<Rr.Cx(Named(N, k), ds, d), w, m>:
   match m tb:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}} Fz.Table{+dn1, +fd1, +fn1, ln1, de1}:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}} Fz.Table{+dn1, +fd1, +fn1, ln1, de1}:
       +ed = full_one(S.Def, dn, dn1, defs, fd, fd1)
-      Fz.reads(N, ds, Named(N, k), ds, w, d, rows, heads, mask, weak, n, g, new, left, left, book, bm, defs, defs, same, seen, log, logged, turn, mark, open, ok, u => uncut_named(N, no, k, u),
-        names_named(N, no, k, nk, so), Fz.room_of(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok),
+      Fz.reads(N, ds, Named(N, k), ds, w, d, rows, heads, mask, weak, n, g, new, left, left, book, bm, defs, defs, same, seen, log, logged, turn, mark, wtop, wera, open, ok, u => uncut_named(N, no, k, u),
+        names_named(N, no, k, nk, so), Fz.room_of(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok),
         dn1, fd1, fn1, (%Equal.sym(Nat, List.length(&2, Mg.Name, Named(N, k)), 1n+List.length(&2, Mg.Name, N), len_named(N, k)) : {Nat.is_le(_, P.Pow(dn1)) == True{} : Bool}; (%ed : {Nat.is_le(1n+List.length(&2, Mg.Name, N), P.Pow(_)) == True{} : Bool}; K.lt.le(List.length(&2, Mg.Name, N), P.Pow(dn), ln))),
         defs_named(P.Pow(dn1), N, no, ds, w, k, defs, de1))
 

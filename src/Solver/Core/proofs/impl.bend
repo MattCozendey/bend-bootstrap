@@ -120,18 +120,18 @@ def stamp_same(-m: St.M, -m2: St.M, -hi: U32, eg: {St.M.g(m) == St.M.g(m2) : U32
 
 def begin_if(
   stamps: Bool, -c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left0: U32,
-  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +open0: Bool,
-  ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open0}}>,
+  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open0: Bool,
+  ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0}}>,
   +hc: {St.Ctx.checks(c) == True{} : Bool}, +open: Bool, +left: U32,
   hl: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(c)), U32.to_nat(left)), P.Pow(St.Ctx.d(c))) == True{} : Bool},
   so: {Bool.and(St.Shut(St.Ctx.N(c)), open) == False{} : Bool}, +es: {U32.is_lt(g, 4294967280) == stamps : Bool}
-) -> Begun<c, C.St.begun(stamps, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>:
+) -> Begun<c, C.St.begun(stamps, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>:
   match stamps ok:
     case True{} St.Ok{no, x0, +d, St.Room{le, +de2}, fr2, _, _, _, hs, ws, _, _, _, St.Based.check{+e, +fr, +em, +rk, +hb, +dn, +fd, +fn, +ln, +de}, St.WorldOk{_, _, _, _, _, _, sa, _}}:
       +g2 = T.Next(g)
       +l = T.next_more(g, es)
-      +m : St.M = St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open0}}
-      +w2 : St.World = St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}
+      +m : St.M = St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0}}
+      +w2 : St.World = St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}
       +m2 : St.M = St.M{rows, heads, S.Mask.small(), weak, mark, g2, 2147483648, left, w2}
       Begun{St.Ctx.w0(c), m2, {==},
         St.Ok{no, Mg.Ext.same{{==}}, d, St.Room{le, de2}, fr2, (%flip(c, hc) : St.Rows.Held<_, St.Ctx.w0(c), rows>; rk), em, (%Equal.sym(Nat, d, St.Ctx.d(c), de2) : {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(c)), U32.to_nat(left)), P.Pow(_)) == True{} : Bool}; hl),
@@ -141,10 +141,10 @@ def begin_if(
           St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de},
           St.WorldOk{(%flip(c, hc) : Ar.All<S.Head, h => St.HeadOk<_, St.Ctx.w0(c), 1, h>, book>; hb), dn, fd, fn, ln, de, sames_old(St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.N(c), St.Ctx.ds(c), w, St.Ctx.w0(c), m, m2, g, g2, l, same, sa), so}}}
     case _ St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _}, _}:
-      tt_ff(Begun<c, C.St.begun(stamps, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>, St.Ctx.checks(c), hc, e)
+      tt_ff(Begun<c, C.St.begun(stamps, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>, St.Ctx.checks(c), hc, e)
     case False{} St.Ok{no, x0, +d, hd2, fr2, +rk2, en, ro, hs, ws, _, gb, mk, St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}, St.WorldOk{hb2, dn2, fd2, fn2, ln2, de2, sa, _}}:
-      +m : St.M = St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open0}}
-      +w2 : St.World = St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}
+      +m : St.M = St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0}}
+      +w2 : St.World = St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}
       +m2 : St.M = St.M{rows, heads, mask, weak, n, g, 2147483648, 0, w2}
       Begun{w, m2, {==},
         St.Ok{no, x0, d, hd2, fr2, rk2, en, room_held(St.Ctx.checks(c), w, rows, rk2, U32.to_nat(left0), P.Pow(d), ro), hs,
@@ -160,8 +160,8 @@ def begin(
   hl: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(c)), U32.to_nat(left)), P.Pow(St.Ctx.d(c))) == True{} : Bool}, so: {Bool.and(St.Shut(St.Ctx.N(c)), open) == False{} : Bool}
 ) -> Begun<c, C.St.begin(St.st(m), open, left)>:
   match m:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left0, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open0}}:
-      begin_if(U32.is_lt(g, 4294967280), c, w, rows, heads, mask, weak, n, g, new, left0, book, bm, defs, same, seen, log, logged, turn, mark, open0, ok, hc, open, left, hl, so, {==})
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left0, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open0}}:
+      begin_if(U32.is_lt(g, 4294967280), c, w, rows, heads, mask, weak, n, g, new, left0, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0, ok, hc, open, left, hl, so, {==})
 
 # The check of one def
 # --------------------
@@ -503,10 +503,10 @@ def check_eq(-s: S.St, x: S.Def, -us: Array<U32>, -self: U32, -steps: U32) ->
 
 def of_eq(m: St.M, +k: U32) -> {C.Def.of(St.st(m), k) == C.Found{St.st(m), P.At(S.Def, St.World.defs(St.M.w(m)), k)} : C.Found}:
   match m:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}}:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}}:
       %Equal.sym(Array<S.Def> & S.Def, Array.get(S.Def, Ar.arr(S.Def, defs), k), (Ar.arr(S.Def, defs), P.At(S.Def, defs, k)), P.get_is(S.Def, defs, k)) :
-        {C.Def.got(_, Ar.arr(S.Head, book), bm, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left)
-          == C.Found{St.st(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}), P.At(S.Def, defs, k)} : C.Found}
+        {C.Def.got(S.World.def.at(_, Ar.arr(S.Head, book), bm, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open), Ar.arr(S.Row, rows), left, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new)
+          == C.Found{St.st(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}), P.At(S.Def, defs, k)} : C.Found}
       {==}
 
 # the table of the defs, as the book left it

@@ -129,7 +129,7 @@ type Grown<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -t: U32> is Data:
 
 def mark_is(v: St.World) -> {S.World.mark(St.wo(v)) == (St.wo(v), St.World.mark(v)) : S.World & U32}:
   match v:
-    case St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
+    case St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
       {==}
 
 def grow_filled(

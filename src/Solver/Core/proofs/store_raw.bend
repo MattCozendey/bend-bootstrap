@@ -265,7 +265,7 @@ def raw_far(
   +ek: {U32.shrn(m, 27n) == k : U32}, +el: {S.Mask.loose(m) == l : U32}, +sk: B.Shape5<k>, +op: {St.Parts.ok(St.Ctx.checks(c), m, a, b, c3) == True{} : Bool}, +hash: U32
 ) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.far(St.wo(v), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), hash, m, a, b, c3, S.Ref.of(k, 0, l, new)), m, k, l, a, b, c3>:
   match v:
-    case St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}:
+    case St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}:
       +h = U32.and(hash, bm)
       +first = S.Head.ref(P.At(S.Head, book, h), 1)
       +nf = Ch.head_num(St.Ctx.checks(c), w, 1, P.At(S.Head, book, h), P.at_all(S.Head, z => St.HeadOk<St.Ctx.checks(c), w, 1, z>, book, h, book_ok(c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, ok)))

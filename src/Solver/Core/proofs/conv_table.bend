@@ -162,19 +162,19 @@ def sames_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M
 
 def Placed(m: St.M, i: U32, x: S.Same) -> St.M:
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}:
-      St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, P.With(S.Same, same, i, x), seen, log, logged, turn, mark, open}}
+    case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}:
+      St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, P.With(S.Same, same, i, x), seen, log, logged, turn, mark, wtop, wera, open}}
 
 def set_later(-w: Mg.Rows, m: St.M, -i: U32, -x: S.Same) -> St.Later<w, m, w, Placed(m, i, x)>:
   match m:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}}:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}}:
       St.Later{Mg.Ext.same{{==}}, St.Kept.same{{==}}, {==}, {==}, {==}}
 
 def set_based(-c: St.Ctx, hc: {St.Ctx.checks(c) == True{} : Bool}, m: St.M, -i: U32, -x: S.Same, p: St.Based<c, m>) -> St.Based<c, Placed(m, i, x)>:
   match m p:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}} St.Based.read{e, fr, eg, zw, zs, zb, uc}:
-      Ar.no(St.Based<c, Placed(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, i, x)>, (%e : {_ == True{} : Bool}; hc))
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}} St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}} St.Based.read{e, fr, eg, zw, zs, zb, uc}:
+      Ar.no(St.Based<c, Placed(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, i, x)>, (%e : {_ == True{} : Bool}; hc))
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}} St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}:
       St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}
 
 def set_small(-m: St.M, -m2: St.M, ek: {St.M.mask(m) == St.M.mask(m2) : U32}, eg: {St.M.g(m) == St.M.g(m2) : U32}, h: {Bool.or(Bool.not(U32.is_eq(St.M.mask(m), S.Mask.small())), St.Lt(St.M.g(m), 4294967290)) == True{} : Bool}) -> {Bool.or(Bool.not(U32.is_eq(St.M.mask(m2), S.Mask.small())), St.Lt(St.M.g(m2), 4294967290)) == True{} : Bool}:
@@ -183,15 +183,15 @@ def set_small(-m: St.M, -m2: St.M, ek: {St.M.mask(m) == St.M.mask(m2) : U32}, eg
   h
 
 def set_go(
-  -c: St.Ctx, -w: Mg.Rows, hc: {St.Ctx.checks(c) == True{} : Bool}, -rows: Ar.Tree<S.Row>, -heads: Ar.Tree<S.Head>, -mask: U32, -weak: Ar.Tree<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32, -book: Ar.Tree<S.Head>, -bm: U32, -defs: Ar.Tree<S.Def>, -same: Ar.Tree<S.Same>, -seen: Ar.Tree<U32>, -log: Ar.Tree<U32>, -logged: U32, -turn: U32, -mark: U32, -open: Bool,
-  ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}>, -same2: Ar.Tree<S.Same>,
-  sa2: Ar.All<S.Same, h => St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same2, seen, log, logged, turn, mark, open}}, h>, same2>,
-  ml2: St.Based<c, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same2, seen, log, logged, turn, mark, open}}>
-) -> St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same2, seen, log, logged, turn, mark, open}}>:
+  -c: St.Ctx, -w: Mg.Rows, hc: {St.Ctx.checks(c) == True{} : Bool}, -rows: Ar.Tree<S.Row>, -heads: Ar.Tree<S.Head>, -mask: U32, -weak: Ar.Tree<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32, -book: Ar.Tree<S.Head>, -bm: U32, -defs: Ar.Tree<S.Def>, -same: Ar.Tree<S.Same>, -seen: Ar.Tree<U32>, -log: Ar.Tree<U32>, -logged: U32, -turn: U32, -mark: U32, -wtop: U32, -wera: U32, -open: Bool,
+  ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}>, -same2: Ar.Tree<S.Same>,
+  sa2: Ar.All<S.Same, h => St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same2, seen, log, logged, turn, mark, wtop, wera, open}}, h>, same2>,
+  ml2: St.Based<c, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same2, seen, log, logged, turn, mark, wtop, wera, open}}>
+) -> St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same2, seen, log, logged, turn, mark, wtop, wera, open}}>:
   match ok:
     case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, St.WorldOk{hb, dn, fd, fn, ln, de, sa, so}}:
-      St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, weaks_at(St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same2, seen, log, logged, turn, mark, open}}, weak, {==}, ws), nw,
-        set_small(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same2, seen, log, logged, turn, mark, open}}, {==}, {==}, gb), mk, ml2, St.WorldOk{hb, dn, fd, fn, ln, de, sa2, so}}
+      St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, weaks_at(St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same2, seen, log, logged, turn, mark, wtop, wera, open}}, weak, {==}, ws), nw,
+        set_small(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same2, seen, log, logged, turn, mark, wtop, wera, open}}, {==}, {==}, gb), mk, ml2, St.WorldOk{hb, dn, fd, fn, ln, de, sa2, so}}
 
 def ok_same(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Ar.All<S.Same, h => St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, St.M.g(m), m, h>, St.World.same(St.M.w(m))>:
   match ok:
@@ -205,22 +205,22 @@ def ok_based(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.Based<
 
 def set_ok(-c: St.Ctx, -w: Mg.Rows, +hc: {St.Ctx.checks(c) == True{} : Bool}, m: St.M, +ok: St.Ok<c, w, m>, +i: U32, +x: S.Same, px: St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, St.M.g(m), m, x>) -> St.Ok<c, w, Placed(m, i, x)>:
   match m:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}}:
-      set_go(c, w, hc, rows, heads, mask, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, open, ok, P.With(S.Same, same, i, x),
-        sames_at(St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, P.With(S.Same, same, i, x), seen, log, logged, turn, mark, open}}, P.With(S.Same, same, i, x), {==},
-          P.with_all(S.Same, h => St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, h>, same, i, x, ok_same(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok), px)),
-        set_based(c, hc, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, i, x, ok_based(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok)))
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}}:
+      set_go(c, w, hc, rows, heads, mask, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, ok, P.With(S.Same, same, i, x),
+        sames_at(St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, P.With(S.Same, same, i, x), seen, log, logged, turn, mark, wtop, wera, open}}, P.With(S.Same, same, i, x), {==},
+          P.with_all(S.Same, h => St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, h>, same, i, x, ok_same(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok), px)),
+        set_based(c, hc, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, i, x, ok_based(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok)))
 
 def set_may(m: St.M, -i: U32, -x: S.Same, -P: Data, p: St.May<m, P>) -> St.May<Placed(m, i, x), P>:
   match m:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}}:
-      +m1: St.M = St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}}:
+      +m1: St.M = St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}
       may_at(m1, Placed(m1, i, x), P, {==}, p)
 
 def set_is(m: St.M, +a: U32, +b: U32, +r: U32) -> {Cv.Same.keep(St.st(m), a, b, r) == St.st(Placed(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, r})) : S.St}:
   match m:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}}:
-      %P.set_is(S.Same, same, Cv.Same.slot(a, b), S.Same{g, a, b, r}) : {S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, S.World{Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Array.set(S.Same, Ar.arr(S.Same, same), Cv.Same.slot(a, b), S.Same{g, a, b, r}), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open}}} == S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, S.World{Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), _, Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open}}} : S.St}
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}}:
+      %P.set_is(S.Same, same, Cv.Same.slot(a, b), S.Same{g, a, b, r}) : {S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, S.World{Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Array.set(S.Same, Ar.arr(S.Same, same), Cv.Same.slot(a, b), S.Same{g, a, b, r}), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open}}} == S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, S.World{Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), _, Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open}}} : S.St}
       {==}
 
 # a comparison that ended goes to the table

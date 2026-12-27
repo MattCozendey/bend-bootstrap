@@ -67,7 +67,7 @@ def Older(-c: Ctx, -t: U32) -> Data:
 type World is Data:
   World{
     book: Ar.Tree<S.Head>, bm: U32, defs: Ar.Tree<S.Def>, same: Ar.Tree<S.Same>, seen: Ar.Tree<U32>, log: Ar.Tree<U32>,
-    logged: U32, turn: U32, mark: U32, open: Bool}
+    logged: U32, turn: U32, mark: U32, top: U32, era: U32, open: Bool}
 
 type M is Data:
   M{
@@ -75,9 +75,9 @@ type M is Data:
 
 def wo(w: World) -> S.World:
   match w:
-    case World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
+    case World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
       S.World{
-        Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open}
+        Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open}
 
 def st(m: M) -> S.St:
   match m:
@@ -131,27 +131,37 @@ def M.w(m: M) -> World:
 
 def World.book(w: World) -> Ar.Tree<S.Head>:
   match w:
-    case World{x, _, _, _, _, _, _, _, _, _}:
+    case World{x, _, _, _, _, _, _, _, _, _, _, _}:
       x
 
 def World.defs(w: World) -> Ar.Tree<S.Def>:
   match w:
-    case World{_, _, x, _, _, _, _, _, _, _}:
+    case World{_, _, x, _, _, _, _, _, _, _, _, _}:
       x
 
 def World.same(w: World) -> Ar.Tree<S.Same>:
   match w:
-    case World{_, _, _, x, _, _, _, _, _, _}:
+    case World{_, _, _, x, _, _, _, _, _, _, _, _}:
       x
 
 def World.mark(w: World) -> U32:
   match w:
-    case World{_, _, _, _, _, _, _, _, x, _}:
+    case World{_, _, _, _, _, _, _, _, x, _, _, _}:
+      x
+
+def World.top(w: World) -> U32:
+  match w:
+    case World{_, _, _, _, _, _, _, _, _, x, _, _}:
+      x
+
+def World.era(w: World) -> U32:
+  match w:
+    case World{_, _, _, _, _, _, _, _, _, _, x, _}:
       x
 
 def World.open(w: World) -> Bool:
   match w:
-    case World{_, _, _, _, _, _, _, _, _, x}:
+    case World{_, _, _, _, _, _, _, _, _, _, _, x}:
       x
 
 # While there are steps

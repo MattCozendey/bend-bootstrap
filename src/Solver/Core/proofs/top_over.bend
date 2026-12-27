@@ -232,19 +232,19 @@ def reader_defs(empty: Bool, +m: St.M, +n: Da.NM, o: Out<m, n>, +order: Ar.Tree<
 # m with the def x at the number k
 def With.def(m: St.M, +k: U32, x: S.Def) -> St.M:
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}:
-      St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, P.With(S.Def, defs, k, x), same, seen, log, logged, turn, mark, open}}
+    case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}:
+      St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, P.With(S.Def, defs, k, x), same, seen, log, logged, turn, mark, wtop, wera, open}}
 
 def store_eq(m: St.M, +k: U32, +x: S.Def) -> {R.Def.store(St.st(m), k, x) == St.st(With.def(m, k, x)) : S.St}:
   match m:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}}:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}}:
       Equal.cong(Array<S.Def>, S.St,
-        d => S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, S.World{Ar.arr(S.Head, book), bm, d, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open}}},
+        d => S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, S.World{Ar.arr(S.Head, book), bm, d, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open}}},
         Array.set(S.Def, Ar.arr(S.Def, defs), k, x), Ar.arr(S.Def, P.With(S.Def, defs, k, x)), P.set_is(S.Def, defs, k, x))
 
 def with_left(m: St.M, -k: U32, -x: S.Def) -> {St.M.left(With.def(m, k, x)) == St.M.left(m) : U32}:
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}:
+    case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}:
       {==}
 
 def with_out(+m: St.M, -n: Da.NM, -k: U32, -x: S.Def, o: Out<m, n>) -> Out<With.def(m, k, x), n>:
