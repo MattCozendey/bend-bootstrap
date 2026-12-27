@@ -15,7 +15,7 @@ const ROOM = 2 ** 23;
 const MIN_NAME = 2;
 const MIN_TERM = 6;
 // the tokens of DataForm.lean
-const TOKEN = { zero: 3, succ: 4, word: 5, letter: 6, names: 8, def: 13 } as const;
+const TOKEN = { zero: 3, succ: 4, word: 5, letter: 6, names: 8, def: 13, var: 14, ref: 15, lab: 27 } as const;
 const [FIRST_TERM, LAST_TERM] = [14, 32];
 // how many items each tag from 0 to 32 takes off the stack (src/Book/impl.bend)
 const POPS = Int8Array.from([0, 0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 0, 2, 4, 1, 1, 2, 3, 1, 2, 3, 2, 3, 3, 3, 1, 1, 1, 3, 0, 3, 0, 3]);
@@ -31,44 +31,40 @@ const getHash = (a: number, b: number, c: number, d: number): number => {
   return h ^ (h >>> 16);
 };
 
-// a table of keys of four numbers and their numbers, made as they come
+// a table of keys of four numbers and their numbers, made as they come. A slot is eight numbers in a row, the number of the
+// key first (NONE when the slot is free): one line of the cache
 const getTable = (): ((a: number, b: number, c: number, d: number) => number) => {
-  let size = 2 ** 20;
-  let keys = new Int32Array(4 * size);
-  let ids = new Int32Array(size).fill(NONE);
+  let size = 2 ** 23;
+  let slots = new Int32Array(8 * size).fill(NONE);
   let count = 0;
   const slot = (a: number, b: number, c: number, d: number): number => {
     const mask = size - 1;
     for (let h = getHash(a, b, c, d) & mask; ; h = (h + 1) & mask) {
-      const k = 4 * h;
-      if (ids[h] === NONE || (keys[k] === a && keys[k + 1] === b && keys[k + 2] === c && keys[k + 3] === d)) return h;
+      const k = 8 * h;
+      if (slots[k] === NONE || (slots[k + 1] === a && slots[k + 2] === b && slots[k + 3] === c && slots[k + 4] === d)) return k;
     }
   };
   const grow = (): void => {
-    const [oldKeys, oldIds] = [keys, ids];
+    const old = slots;
     size *= 2;
-    keys = new Int32Array(4 * size);
-    ids = new Int32Array(size).fill(NONE);
-    for (let i = 0; i < oldIds.length; i++) {
-      const id = oldIds[i] ?? NONE;
-      if (id === NONE) continue;
-      const k = 4 * i;
-      const h = slot(oldKeys[k] ?? 0, oldKeys[k + 1] ?? 0, oldKeys[k + 2] ?? 0, oldKeys[k + 3] ?? 0);
-      keys.set(oldKeys.subarray(k, k + 4), 4 * h);
-      ids[h] = id;
+    slots = new Int32Array(8 * size).fill(NONE);
+    for (let k = 0; k < old.length; k += 8) {
+      if (old[k] === NONE) continue;
+      slots.set(old.subarray(k, k + 5), slot(old[k + 1] ?? 0, old[k + 2] ?? 0, old[k + 3] ?? 0, old[k + 4] ?? 0));
     }
   };
   return (a, b, c, d) => {
-    const found = slot(a, b, c, d);
-    if (ids[found] !== NONE) return ids[found] ?? NONE;
-    if (2 * count >= size) grow();
-    const h = slot(a, b, c, d);
-    const k = 4 * h;
-    keys[k] = a;
-    keys[k + 1] = b;
-    keys[k + 2] = c;
-    keys[k + 3] = d;
-    ids[h] = count;
+    let k = slot(a, b, c, d);
+    if (slots[k] !== NONE) return slots[k] ?? NONE;
+    if (2 * count >= size) {
+      grow();
+      k = slot(a, b, c, d);
+    }
+    slots[k] = count;
+    slots[k + 1] = a;
+    slots[k + 2] = b;
+    slots[k + 3] = c;
+    slots[k + 4] = d;
     return count++;
   };
 };
@@ -226,9 +222,13 @@ export const getPacker = (): ((def: Uint8Array) => Uint8Array) => {
         kids[3 * item + 1] = k1;
         kids[3 * item + 2] = k2;
         // a Def has a fourth part, its flag, which is the last token before it
-        keys[item] = pops === 0 ? 4 * tag + LEAF
-          : 4 * findTerm(tag, k0 === NONE ? NONE : (keys[k0] ?? 0), k1 === NONE ? NONE : (keys[k1] ?? 0), k2 === NONE ? NONE : (keys[k2] ?? 0)) +
-            (tag >= FIRST_TERM && tag <= LAST_TERM ? TERM : LEAF);
+        const key0 = k0 === NONE ? NONE : (keys[k0] ?? 0);
+        // a Var, a Ref and a Lab have their numbers from their one part, with no look in the table
+        if (tag === TOKEN.var || tag === TOKEN.ref || tag === TOKEN.lab) keys[item] = 4 * (4 * (key0 >>> 2) + (tag === TOKEN.var ? 1 : tag === TOKEN.ref ? 2 : 3)) + TERM;
+        else
+          keys[item] = pops === 0 ? -4 * (tag + 2) + LEAF
+            : 4 * (4 * findTerm(tag, key0, k1 === NONE ? NONE : (keys[k1] ?? 0), k2 === NONE ? NONE : (keys[k2] ?? 0))) +
+              (tag >= FIRST_TERM && tag <= LAST_TERM ? TERM : LEAF);
         if (pops > 0) firsts[item] = firsts[k0] ?? i;
         lasts[item] = i;
         height = top;
