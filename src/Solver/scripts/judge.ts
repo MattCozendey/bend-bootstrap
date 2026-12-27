@@ -1,20 +1,20 @@
 // Judges the book of a .bendtt file with the compiled solver of an accepted book (accepted.ts), beside the kernel.
-// `SOLVER=1 bun tools/verdict.ts WORK` runs it on src/main.bend; alone, it judges any book:
+// `bun tools/verdict.ts WORK` runs it on src/main.bend; alone, it judges any book:
 //
-//   [THREADS=n] [STRICT=1] [FRESH=1] [ACCEPTED=folder] bun src/Solver/scripts/judge.ts BOOK.bendtt WORK
+//   [THREADS=n] [FRESH=1] [ACCEPTED=folder] bun src/Solver/scripts/judge.ts BOOK.bendtt WORK
 //
 // Judge.lean says yes or no, and the acceptance line is its line: any other end is no acceptance. The sessions of the
 // solver (host.ts) begin at once, beside it. Without FRESH=1, a yes is only a forecast. Nothing of the judge comes from
 // the source of today.
 //
-// Nothing here is the kernel's word: only tools/verdict.ts without SOLVER says that. What the solver's word
+// Nothing here is the kernel's word: only tools/verdict.ts with KERNEL=1 says that. What the solver's word
 // rests on besides the theorem (chain, src/Solver/Chain.lean):
 // - what accepted.ts says of the accepted book;
 // - all that read the book read one copy, in a folder that this run makes for its user alone (getOwnBook). Who can
 //   write in that folder during the run is trusted;
 // - no other build writes in .lake while this run loads the Lean library (getWatch sees the sources only);
 // - the kernel's own parser makes the book of the text;
-// - host.ts sent what its log says, and got the replies that it says. Without STRICT=1, the threads go on from
+// - host.ts sent what its log says, and got the replies that it says. Without FRESH=1, the threads go on from
 //   a snapshot of one session that read the book, as if each had read it: nobody has proven that this is the
 //   same, and such a run lets no book join the accepted ones.
 

@@ -22,7 +22,7 @@ server; each later call uses it, and uses what the calls of all other agents mad
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
 | 1 | **Flat memory in the backend.** Mostly done | the texts and tables of the shared store are flat in a module, with all frozen laws proven again | no |
-| 2 | **The solver and our parser beside the kernel's verdict and `bend -o`.** The solver is built and proven, and `SOLVER=1` runs it | our parser writes the book of `src/main.bend` too, and that book means the same as the one of `bend -o` | no |
+| 2 | **The solver and our parser beside the kernel's verdict and `bend -o`.** The solver is built and proven, and `tools/verdict.ts` asks it by default (`KERNEL=1`: the kernel) | our parser writes the book of `src/main.bend` too, and that book means the same as the one of `bend -o` | no |
 | 3 | **The front end, for edits.** Today each call reads the whole program | an edit of one def works on that def alone | no |
 | 4 | **The solver for the whole workflow:** fast answers after an edit, and a better search | a new tactic plugs in with no change elsewhere; on our own proven bodies, hidden one at a time, the search finds all that `tools/bend-synth` finds, and more, in less time | the law "up to one renaming" (section 3) |
 | 5 | **One server program** on the shared store | two clients check and compile two books in one server, and an equal def is checked once | no |
@@ -256,7 +256,7 @@ The laws that hold are in `frozen/` and in each `spec.bend`. Open, and each with
 - **Three kinds of output.** A fact (`found`, `none`) is proven. A hint comes with `unknown`. A suggestion is a change that the caller takes or not; a change to a law needs the owner. Only facts go to the backend.
 - **The solver never changes the user's code.** It works like a linter: it shows a body, a fix or a hint, and a person or an agent decides. The compiler uses `fast` in place of `slow` only where the user said so. How the user says it is open.
 - **`unknown` is always allowed,** and no law speaks of progress or says "found in the end", but for ownership (section 3). Measure the share of questions that get an answer.
-- **Nothing is replaced** (2026-12-27). The solver stands beside the kernel's verdict, and our parser beside `bend -o`, as the Lean interpreter stays beside the compiler.
+- **Nothing is replaced** (2026-12-27). The solver stands beside the kernel's verdict, and our parser beside `bend -o`, as the Lean interpreter stays beside the compiler. A version of the compiler that only the solver accepted counts too (`README.md` 5.4).
 - **One solver** checks, refutes, fills and suggests, under one Solver Contract.
 - **Two claims:** Proven, and True (no counterexample). Each `none` on True comes with a counterexample that the page lists.
 - **A partial suggestion is a big lever,** and each search works in rounds until nothing changes or the work ends, and says which of the two it was.
@@ -523,7 +523,7 @@ book that the kernel accepts and that has certain defs; those defs are Lean data
 `Compiler/Link/numbers`, `Compiler/Build/spec`, `Incremental/Engine/spec`, `Incremental/impl`,
 `Session/Server/spec`; by type only the 16 laws and `Compiler.fuel`. All other compiler code
 is free. The steps of a change: (1) change or add Bend code outside the pinned list, and add
-no def to a pinned file; (2) prove each law again: `FRESH=1 bun tools/verdict.ts`; (3)
+no def to a pinned file; (2) prove each law again: `KERNEL=1 FRESH=1 bun tools/verdict.ts`; (3)
 `src/Joining/scripts/Trusted.lean` checks that the book still has the generated defs; (4)
 `bun tools/selfhost.ts`: the old binary compiles the new compiler, and the result compiles it
 again; (5) `Statements.lean`: a line may be added, never changed. A new Lean law needs a new

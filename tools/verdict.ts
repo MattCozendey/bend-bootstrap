@@ -1,34 +1,29 @@
-// verdict.ts WORK: `bend src/main.bend --verdict`, fast and in view. It lowers src/main.bend with
-// `bend -o` into WORK, stops if a def is out of the kernel's scope, and runs
-// src/Shared/scripts/Verdict.lean on that book: the kernel's Book.check, each def on the next free
-// of THREADS threads (Book.checkAll, and checkAll_shards for its one shard). Each failure shows as
-// soon as its def ends, and a status line every STATUS_MS says how far it is and which defs run,
-// longest first. WORK/verdict.log has each event with its time, and WORK/bend2.log each line of
-// bend -o.
+// verdict.ts WORK: judges src/main.bend, fast and in view. It lowers it with `bend -o` into WORK, stops if a def is out of
+// the kernel's scope, and gives the book to its judges:
 //
-// A run without FRESH=1 keeps WORK/main.bendtt from an earlier run when what `bend -o` reads
-// (src's .bend files and bend2's) is the same, by WORK/main.bendtt.sha256. Else it lowers by
-// src/Shared/progress.ts, so that its status line names the def that bend2 checks, and the
-// slowest so far.
+//   [THREADS=n] [FRESH=1] bun tools/verdict.ts WORK     our own solver (README 5.4)
+//   KERNEL=1 [THREADS=n] [FRESH=1] bun tools/verdict.ts WORK       the kernel (README 1.5)
+//   KERNEL=1 SOLVER=1 [THREADS=n] [FRESH=1] bun tools/verdict.ts WORK     both, and both have to accept it
 //
-//   [THREADS=n] [FRESH=1] bun tools/verdict.ts WORK
+// THREADS: the threads of the judge (default: one per core). Without FRESH=1, a yes is a forecast: the run keeps
+// WORK/main.bendtt from an earlier run when what `bend -o` reads (src's .bend files and bend2's) is the same, by
+// WORK/main.bendtt.sha256. Else it lowers by src/Shared/progress.ts, so that its status line names the def that bend2
+// checks, and the slowest so far. WORK/bend2.log has each line of bend -o.
 //
-// THREADS: the kernel's threads (default: one per core). Without FRESH=1, it skips each def that the
-// cache .cache/verdict/keys says checked. With it, it skips none, and accepts only when the shard
-// prints its acceptance line and the book is unchanged: it is --verdict (README 1.5). --verdict also
-// refuses a def that relies on @unsafe or foreign code. `bend -o` checks what `bend --check-only`
+// The solver is the compiled one of an accepted book (src/Solver/scripts/judge.ts, which says what its word rests on). It is
+// asked for every def, with no cache of them. A book that is accepted with FRESH=1 becomes an accepted book
+// (src/Solver/scripts/accepted.ts), whose solver can judge the next one. The first one comes from the kernel, so without
+// an accepted book, only KERNEL=1 alone can run.
+//
+// For the kernel, src/Shared/scripts/Verdict.lean runs its Book.check, each def on the next free thread
+// (Book.checkAll, and checkAll_shards for its one shard). Each failure shows as soon as its def ends, and a status line
+// every STATUS_MS says how far it is and which defs run, longest first. WORK/verdict.log has each event with its time.
+// Without FRESH=1, it skips each def that the cache .cache/verdict/keys says checked. With it, it skips none, and accepts
+// only when the shard prints its acceptance line and the book is unchanged: it is `bend src/main.bend --verdict`.
+//
+// --verdict also refuses a def that relies on @unsafe or foreign code. `bend -o` checks what `bend --check-only`
 // checks, and puts each def that relies on @unsafe out of scope, which stops the run; a foreign def
-// goes out with a model for its body, so FRESH=1 refuses a source that has one (FOREIGN).
-//
-//   SOLVER=1 [THREADS=n] [STRICT=1] [FRESH=1] bun tools/verdict.ts WORK
-//
-// The same book, judged by the compiled solver of an accepted book in place of the kernel
-// (src/Solver/scripts/judge.ts, which says what its word rests on), with the same two refusals. It asks for
-// every def, with no cache of them. FRESH=1 is what it is for the kernel: without it, a yes is a forecast. It has
-// a last line of its own: the kernel is the authority, and its acceptance comes only from a run without SOLVER.
-//
-// A book that the kernel accepts with FRESH=1, or the solver with FRESH=1 STRICT=1, becomes an accepted book
-// (src/Solver/scripts/accepted.ts), whose solver can judge the next one. The first one comes from the kernel.
+// goes out with a model for its body, so a source that has one is refused (FOREIGN), but for a forecast of the kernel.
 
 // imports
 
@@ -65,7 +60,8 @@ const STATUS_MS = 30_000;
 // the running defs that a status line names
 const SHOWN = 5;
 const FRESH = process.env.FRESH === "1";
-const SOLVER = process.env.SOLVER === "1";
+const KERNEL = process.env.KERNEL === "1";
+const SOLVER = !KERNEL || process.env.SOLVER === "1";
 const THREADS = Math.max(1, Math.trunc(Number(process.env.THREADS)) || availableParallelism());
 // the body of a foreign def, comments between its words included
 const FOREIGN = /\bimport(?:\s|#.*\n)*"/;
@@ -253,8 +249,13 @@ const keys = join(REPO, ".cache", "verdict", "keys");
 const own = FRESH || SOLVER ? getOwnBook(book, work) : book;
 const watch = getWatch();
 const found = judge && (await judgeBook(own, work, judge));
-const judged = judge ? found?.hash : await checkBook(own, join(work, "verdict.log"), keys);
-if (judged === undefined) process.exit(1);
+const checked = KERNEL ? await checkBook(own, join(work, "verdict.log"), keys) : undefined;
+const judged = KERNEL ? checked : found?.hash;
+if (judged === undefined || (SOLVER && found?.hash !== judged)) {
+  if (found) console.log("the solver accepts the book, and the kernel does not");
+  if (checked !== undefined) console.log("the kernel accepts the book, and the solver does not");
+  process.exit(1);
+}
 if ((FRESH || SOLVER) && (getInputsHash() !== inputs || getWatch() !== watch)) {
   console.log("the source changed during the run: no verdict");
   process.exit(1);
@@ -265,9 +266,11 @@ if ((FRESH || SOLVER) && getFileHash(book) !== judged) {
   process.exit(1);
 }
 if (found) console.log(found.lines);
-if (SOLVER) console.log(FRESH ? "SOLVER: ALL DEFS ARE FOUND. No verdict of the kernel" : "SOLVER FORECAST: all defs are found");
-else console.log(FRESH ? "VERDICT: ALL PROOFS CHECK" : "FORECAST: all defs check (some by the cache)");
-if (FRESH && (judge === undefined || process.env.STRICT === "1")) {
-  const why = tryAcceptBook(own, judged, judge ? join(judge.folder, "main.wasm") : SEED, judge);
+if (SOLVER) console.log(FRESH ? "SOLVER: ALL DEFS ARE FOUND" : "SOLVER FORECAST: all defs are found");
+if (KERNEL) console.log(FRESH ? "VERDICT: ALL PROOFS CHECK" : "FORECAST: all defs check (some by the cache)");
+if (FRESH) {
+  // the word of the kernel stands above that of the solver
+  const by = KERNEL ? undefined : judge;
+  const why = tryAcceptBook(own, judged, by ? join(by.folder, "main.wasm") : SEED, by);
   console.log(why === undefined ? "Its solver can judge the next book now (src/Solver/scripts/accepted.ts)" : `Its solver can not judge the next book: ${why}`);
 }

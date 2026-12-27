@@ -24,7 +24,7 @@
 // - The folder. A hash finds a file that changed, but who can write to the folder can write a false record with
 //   right hashes. So CI, or an owner who takes care, starts from a kernel run of their own.
 // - The engines. Each compile runs in two, bun's and node's, which must write the same bytes, as in tools/selfhost.ts.
-// - That each session of a solver before it was sent the whole book: only a run with STRICT=1 lets a book join, since
+// - That each session of a solver before it was sent the whole book: only a run with FRESH=1 lets a book join, since
 //   no theorem speaks of a session that goes on from a snapshot.
 
 // imports
@@ -125,7 +125,7 @@ export const getJudge = (): Accepted => {
     process.exit(1);
   };
   const [folder] = process.env.ACCEPTED ? [resolve(process.env.ACCEPTED)] : getFolders().filter((folder) => FILES.every((file) => file in getRecord(folder).hashes));
-  if (folder === undefined || !existsSync(join(folder, RECORD))) return stop("no accepted book yet: run the kernel once (FRESH=1 bun tools/verdict.ts WORK)");
+  if (folder === undefined || !existsSync(join(folder, RECORD))) return stop("no accepted book yet: run the kernel once (KERNEL=1 FRESH=1 bun tools/verdict.ts WORK)");
   const changed = getChanged(folder);
   if (changed.length > 0) return stop(`the accepted book ${folder} changed since it joined: ${changed.join(", ")}. Take the folder away, and start from a kernel run`);
   const record = getRecord(folder);

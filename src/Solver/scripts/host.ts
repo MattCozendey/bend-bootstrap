@@ -1,13 +1,13 @@
 // The host of the solver's program src/Solver/Program/main.bend: asks it for each def of a book, and writes down what each
 // session was sent and what it replied. judge.ts starts it, and Judge.lean says yes or no from that log.
 //
-//   [THREADS=n] [STRICT=1] bun src/Solver/scripts/host.ts <solver.wasm> <BOOK.bendtt> <book bytes> <log>
+//   [THREADS=n] [FRESH=1] bun src/Solver/scripts/host.ts <solver.wasm> <BOOK.bendtt> <book bytes> <log>
 //
 // It writes the bytes of the book itself (bytes.ts), and sends them while it still does.
 //
 // Each thread asks for a share of the defs, in one batch of a session that holds the whole book. A share is a run of the order
 // in which each def comes after what it names, so two shares rest on few of the same defs, which each of their sessions checks.
-// The sessions go on from a snapshot of the one that read the book (src/Session/host.ts); with STRICT=1 there is no
+// The sessions go on from a snapshot of the one that read the book (src/Session/host.ts); with FRESH=1 there is no
 // snapshot, and each reads the book itself. When a session ends by an error, its share is asked again in two halves. Each def
 // that is not found shows, with the reason.
 //
@@ -42,7 +42,7 @@ type Copy = { readonly snapshot: SharedArrayBuffer; readonly lines: string };
 // where the bytes of the book are, and how many of them (bytes.ts)
 type Source = { readonly bytes: string; readonly written: SharedArrayBuffer };
 
-// names: those of the whole book. share: the ones that the thread asks for. copy: none in the strict way
+// names: those of the whole book. share: the ones that the thread asks for. copy: none with FRESH=1
 type Task = Source & {
   readonly wasm: string;
   readonly log: string;
@@ -161,15 +161,15 @@ if (!isMainThread) {
   else answerShare(workerData as Task, (answer) => parentPort?.postMessage(answer));
 } else {
   const [wasm, book, bytes, target] = getArgs("<solver.wasm>", "<BOOK.bendtt>", "<book bytes>", "<log>");
-  const isStrict = process.env.STRICT === "1";
+  const isFresh = process.env.FRESH === "1";
   const since = performance.now();
   const say = (text: string): void => console.error(`[${((performance.now() - since) / 1000).toFixed(0)} s] ${text}`);
   const written = new SharedArrayBuffer(8);
   const list = `${bytes}.names`;
   new Worker(import.meta.path, { workerData: { book, bytes, names: list, written } satisfies Writing });
-  const copy = isStrict ? undefined : getCopy(new WebAssembly.Module(readFileSync(wasm)), { bytes, written });
+  const copy = isFresh ? undefined : getCopy(new WebAssembly.Module(readFileSync(wasm)), { bytes, written });
   Bun.gc(true);
-  say(isStrict ? "each session reads the book (STRICT=1)" : "the book is read, for all sessions (STRICT=1: for each one)");
+  say(isFresh ? "each session reads the book" : "the book is read, for all sessions (FRESH=1: for each one)");
   const size = getWritten(written, Number.POSITIVE_INFINITY);
   const names = readFileSync(list, "utf8").split("\n").slice(0, -1);
   // in a part of the memory that is there

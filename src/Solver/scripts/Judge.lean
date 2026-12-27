@@ -19,7 +19,7 @@ import Solver.Talks
 -- What no program can check is that the log is true (Talk.Served): the host sent these bytes to a session of the
 -- module, and got these replies.
 --
---   BOOK=prog.bendtt BYTES=file LOG=file END=file PARENT=pid HASH=h JUDGE=j FIRST=k [FRESH=1] [STRICT=1] \
+--   BOOK=prog.bendtt BYTES=file LOG=file END=file PARENT=pid HASH=h JUDGE=j FIRST=k [FRESH=1] \
 --     lake lean src/Solver/scripts/Judge.lean
 --
 -- BYTES, LOG  the files of the host
@@ -136,8 +136,7 @@ def judge : IO Unit := do
   if !isFresh then
     IO.println s!"SOLVER FORECAST: all {names.length} defs are found. No verdict without FRESH=1: the book may be of an earlier run"
     return
-  let from_ := if (← IO.getEnv "STRICT") == some "1" then "each read the book" else "all from a snapshot of one that read the book"
-  IO.println <| s!"SOLVER BOOK {← Script.env "HASH"}: ALL {names.length} DEFS ARE FOUND, in {talks.length} sessions, {from_}, by the " ++
+  IO.println <| s!"SOLVER BOOK {← Script.env "HASH"}: ALL {names.length} DEFS ARE FOUND, in {talks.length} sessions, each read the book, by the " ++
     s!"solver of the accepted book {← Script.env "JUDGE"}, whose chain starts at the kernel's book {← Script.env "FIRST"}"
 
 #eval judge
