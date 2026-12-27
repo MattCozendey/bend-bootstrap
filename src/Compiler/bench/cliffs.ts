@@ -6,7 +6,7 @@
 //
 //   bun cliffs.ts [--axes arguments,fields] [--no-baseline] [[LABEL=]COMPILER.wasm ...]
 //
-// The first compiler is src/seed.wasm. For each axis and compiler, it prints the instructions of a
+// The first compiler is bin/seed.wasm. For each axis and compiler, it prints the instructions of a
 // round at each size. A cliff is a step that is dearer than the median step of its axis by more
 // than CLIFF of what the size before it costs. Its line has the cause (causes.ts) that grew most.
 // The script leaves the books in .cache/bench.

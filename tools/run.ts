@@ -1,12 +1,12 @@
-// run.ts MODULE: runs the module of a program whose main is an IO (src/front.ts makes it), and exits with the code of the
+// run.ts MODULE: runs the module of a program whose main is an IO (tools/compile.ts makes it), and exits with the code of the
 // program. The module has no code of an effect: it stops at a request for one, whose bytes src/Front/Host/impl.bend
 // describes, and goes on with the answer. The effects are those of EFFECTS.
 
 // imports
 
 import { readFileSync, writeFileSync } from "node:fs";
-import { getSession, getStop } from "./Session/host.ts";
-import { getArgs } from "./Shared/shared.ts";
+import { getSession, getStop } from "../src/Session/host.ts";
+import { getArgs } from "../src/Shared/shared.ts";
 
 // types
 

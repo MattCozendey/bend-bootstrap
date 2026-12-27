@@ -17,7 +17,7 @@ import Shared.Script
 --
 -- With RUNNER=<file.wasm> in place of BOOK, the compiled model gives what the model gives
 -- (src/Wasm/tests/model.ts writes the module, and runner.ts runs it, with the bun at BUN), and the
--- rest is the same. That rests on the laws of src/seed.wasm, which speak of the model that they
+-- rest is the same. That rests on the laws of bin/seed.wasm, which speak of the model that they
 -- were proven with.
 --
 -- THREADS threads (default 1) take the scripts from one queue, slowest first by

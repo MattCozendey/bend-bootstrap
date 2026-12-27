@@ -1,10 +1,10 @@
-# The checks of src/milestones.ts, the type check, and the promised statements
-# (src/statements.txt), on each pull request, with the tools that the repo pins: Lean by
+# The checks of tools/milestones.ts, the type check, and the promised statements
+# (frozen/statements.txt), on each pull request, with the tools that the repo pins: Lean by
 # lean-toolchain, bun by package.json, and OCaml, dune and menhir by src/Wasm/tests/spec.ts.
 # A pull request reads only its own caches and main's, so a merge also starts a run: what it keeps
-# (the Lean build, and WORK/kept of src/milestones.ts) is where the first run of
+# (the Lean build, and WORK/kept of tools/milestones.ts) is where the first run of
 # the next pull request starts. A merge also runs the slow WASM tests in Lean, which a pull request
-# leaves to the compiled model (LEAN_ALL, src/milestones.ts).
+# leaves to the compiled model (LEAN_ALL, tools/milestones.ts).
 # The job verdict runs the kernel on every proof, and makes both binaries again.
 
 name: milestones
@@ -65,21 +65,23 @@ jobs:
       - name: Type check
         run: bun install --frozen-lockfile && bun run typecheck
 
-      # each line of the base's src/statements.txt and src/laws.txt must stay as it is: a statement may be
-      # added, not changed or deleted. The step Milestones checks the fingerprints of src/laws.txt
+      # each line of the base's frozen/statements.txt and frozen/laws.txt must stay as it is: a statement may be
+      # added, not changed or deleted. The step Milestones checks the fingerprints of frozen/laws.txt
       - name: Statements
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           lake lean src/Joining/scripts/Statements.lean
-          for file in src/statements.txt src/laws.txt; do
-            if git cat-file -e "$BASE:$file" 2>/dev/null; then
-              git show "$BASE:$file" | grep -vxFf "$file" > "$RUNNER_TEMP/gone" || true
-              if [ -s "$RUNNER_TEMP/gone" ]; then
-                echo "changed or deleted in $file since $BASE:"
-                cat "$RUNNER_TEMP/gone"
-                exit 1
-              fi
+          for file in frozen/statements.txt frozen/laws.txt; do
+            # a base from before the move has it in src/
+            old=$file
+            git cat-file -e "$BASE:$old" 2>/dev/null || old="src/${file#frozen/}"
+            git cat-file -e "$BASE:$old"
+            git show "$BASE:$old" | grep -vxFf "$file" > "$RUNNER_TEMP/gone" || true
+            if [ -s "$RUNNER_TEMP/gone" ]; then
+              echo "changed or deleted in $file since $BASE:"
+              cat "$RUNNER_TEMP/gone"
+              exit 1
             fi
           done
 
@@ -89,7 +91,7 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           LEAN_ALL: ${{ github.event_name == 'push' && '1' || '' }}
-        run: opam exec -- bun src/milestones.ts "$RUNNER_TEMP/work"
+        run: opam exec -- bun tools/milestones.ts "$RUNNER_TEMP/work"
 
       # also after a failure or a stop: the next run goes on from what this one did
       - name: Save the records of the WASM tests and the compiled model
@@ -107,8 +109,8 @@ jobs:
           key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
 
   # the kernel's verdict on main.bend's book, with no cache of it; and the two binaries, which must be the committed ones.
-  # src/seed.wasm is made from the base's, not from the new one: a binary that only writes itself again says nothing of
-  # where it comes from. src/front.wasm is made from `bend -o`'s book by src/seed.wasm, so its old bytes have no part
+  # bin/seed.wasm is made from the base's, not from the new one: a binary that only writes itself again says nothing of
+  # where it comes from. bin/front.wasm is made from `bend -o`'s book by bin/seed.wasm, so its old bytes have no part
   verdict:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
@@ -140,23 +142,23 @@ jobs:
           key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-
 
-      - name: The verdict, and src/seed.wasm
+      - name: The verdict, and bin/seed.wasm
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           FRESH: "1"
         run: |
           bun install --frozen-lockfile
-          cp src/seed.wasm "$RUNNER_TEMP/seed.wasm"
-          # a base from before the rename has it as src/main.wasm
-          { git show "$BASE:src/seed.wasm" 2>/dev/null || git show "$BASE:src/main.wasm"; } > src/seed.wasm
-          bun src/selfhost.ts "$RUNNER_TEMP/verdict"
-          cmp src/seed.wasm "$RUNNER_TEMP/seed.wasm"
+          cp bin/seed.wasm "$RUNNER_TEMP/seed.wasm"
+          # a base from before the move has it as src/seed.wasm
+          { git show "$BASE:bin/seed.wasm" 2>/dev/null || git show "$BASE:src/seed.wasm"; } > bin/seed.wasm
+          bun tools/selfhost.ts "$RUNNER_TEMP/verdict"
+          cmp bin/seed.wasm "$RUNNER_TEMP/seed.wasm"
 
-      - name: src/front.wasm
+      - name: bin/front.wasm
         run: |
-          cp src/front.wasm "$RUNNER_TEMP/front.wasm"
-          bun src/frontSelfhost.ts "$RUNNER_TEMP/front"
-          cmp src/front.wasm "$RUNNER_TEMP/front.wasm"
+          cp bin/front.wasm "$RUNNER_TEMP/front.wasm"
+          bun tools/frontSelfhost.ts "$RUNNER_TEMP/front"
+          cmp bin/front.wasm "$RUNNER_TEMP/front.wasm"
 
-      - name: The books of src/front.wasm against those of bend -o
+      - name: The books of bin/front.wasm against those of bend -o
         run: bun src/Front/tests/run.ts

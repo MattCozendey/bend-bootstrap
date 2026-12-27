@@ -4,7 +4,7 @@ import Joining.SelfHost
 -- Server
 -- ======
 --
--- The compile server that runs: src/seed.wasm writes a module for the program of src/server.bend, and a host runs it as a
+-- The compile server that runs: bin/seed.wasm writes a module for the program of src/server.bend, and a host runs it as a
 -- session. The laws of Session/Server/spec.bend are about the server's code in the book of src/main.bend, which --verdict
 -- accepts. The program's own book needs no verdict: its defs are those of main.bend's book (Server.missing, which
 -- src/Joining/scripts/Trusted.lean checks). So what a host gets from the running server is what the laws say
@@ -468,11 +468,11 @@ def Serves (B : Book) (w : List UInt8) (qs rs : List (List UInt8)) : Prop :=
 def moduleOf (rs : List (List UInt8)) : Term := App Q1 (Ref "Session_2f_Server_2f_spec_3a_Client.module") (Form.texts rs)
 
 -- the running server. B is the book of src/main.bend, which --verdict accepts and which holds the laws of the server, and S
--- the program of src/server.bend. src/seed.wasm, wc, writes the module w for S, and a host runs w. Then, for any engine and
+-- the program of src/server.bend. bin/seed.wasm, wc, writes the module w for S, and a host runs w. Then, for any engine and
 -- any of its choices:
 -- 1. The module is fresh: the host has sent any requests before, then C, then any others but C. The last reply starts with
 --    M, and each has fewer than 2^32 bytes. The bytes m that it puts together from the replies are the module that a
---    compile from nothing gives of the book that the requests before make. They are also the bytes that src/seed.wasm
+--    compile from nothing gives of the book that the requests before make. They are also the bytes that bin/seed.wasm
 --    writes for this book: for each book bk that is the one of these requests and has fewer than 2^26 bytes.
 -- 2. The module comes: for any requests before but H there is an n such that a host that sends them, then C, and then N
 --    n times has a last reply that starts with M. (The server takes 2^32 - 1 requests in all.)

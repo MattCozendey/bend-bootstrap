@@ -4,7 +4,7 @@ import Solver
 -- Statements
 -- ==========
 --
--- Each line of src/statements.txt is a theorem that the project promises, and
+-- Each line of frozen/statements.txt is a theorem that the project promises, and
 -- its fingerprint: a hash of what its statement means. That is each constant
 -- that the statement reaches, with its type, the value of each definition, and
 -- the constructors of each inductive type, but never a theorem's proof. So a
@@ -20,7 +20,7 @@ open Lean
 namespace Statements
 
 -- the file, from the root of the repo
-def file : System.FilePath := "src/statements.txt"
+def file : System.FilePath := "frozen/statements.txt"
 
 -- the parts of a constant that its meaning depends on: its type, and the value
 -- of a definition (the value of a theorem is its proof)

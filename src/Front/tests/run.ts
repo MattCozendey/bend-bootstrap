@@ -1,9 +1,9 @@
-// run.ts [FILE.bend ..]: a test of kind b of src/front.wasm, against a source that we do not own: `bend -o`. No
+// run.ts [FILE.bend ..]: a test of kind b of bin/front.wasm, against a source that we do not own: `bend -o`. No
 // law can replace it, since the kernel has no source syntax.
 //
 // Each file is given to both. When `bend -o` writes a book, ours must say the same: each def of theirs is in ours, with
-// an equal type and an equal body. Our solver judges that (same.bend), in a program that `bend -o` and src/seed.wasm
-// make, so src/front.wasm has no part in its own judgement. When `bend -o` refuses the file, or says that it is out of the
+// an equal type and an equal body. Our solver judges that (same.bend), in a program that `bend -o` and bin/seed.wasm
+// make, so bin/front.wasm has no part in its own judgement. When `bend -o` refuses the file, or says that it is out of the
 // kernel's scope, ours must refuse it too. Without files: those of bend/tests and bend/demos, Base, and each file of src/ that
 // no other file imports, but for src/main.bend, which with all proofs takes each of the two minutes.
 //

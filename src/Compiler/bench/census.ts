@@ -5,7 +5,7 @@
 //
 //   bun census.ts [--closed] [--rows N] [--no-baseline] [[LABEL=]COMPILER.wasm ...]
 //
-// The first compiler is src/seed.wasm. The first table has the instructions of each program, and
+// The first compiler is bin/seed.wasm. The first table has the instructions of each program, and
 // how many times fewer the module of each other compiler runs, with the geometric mean and the
 // worst. The second has the causes (causes.ts), the largest first: its share of the instructions
 // of a program, in the mean over all programs, for each compiler, and in how many programs it has

@@ -1,4 +1,4 @@
-// The compiled model for WasmTests.lean: runner.bend, compiled by src/seed.wasm.
+// The compiled model for WasmTests.lean: runner.bend, compiled by bin/seed.wasm.
 
 // imports
 

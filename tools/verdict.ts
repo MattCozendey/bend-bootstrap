@@ -11,7 +11,7 @@
 // src/Shared/progress.ts, so that its status line names the def that bend2 checks, and the
 // slowest so far.
 //
-//   [THREADS=n] [FRESH=1] bun src/verdict.ts WORK
+//   [THREADS=n] [FRESH=1] bun tools/verdict.ts WORK
 //
 // THREADS: the kernel's threads (default: one per core). Without FRESH=1, it skips each def that the
 // cache .cache/verdict/keys says checked. With it, it skips none, and accepts only when the shard
@@ -20,7 +20,7 @@
 // checks, and puts each def that relies on @unsafe out of scope, which stops the run; a foreign def
 // goes out with a model for its body, so FRESH=1 refuses a source that has one (FOREIGN).
 //
-//   SOLVER=1 [THREADS=n] [STRICT=1] [FRESH=1] bun src/verdict.ts WORK
+//   SOLVER=1 [THREADS=n] [STRICT=1] [FRESH=1] bun tools/verdict.ts WORK
 //
 // The same book, judged by the compiled solver of an accepted book in place of the kernel
 // (src/Solver/scripts/judge.ts, which says what its word rests on), with the same two refusals. It asks for
@@ -48,9 +48,9 @@ import {
   REPO,
   run,
   SEED,
-} from "./Shared/shared.ts";
-import { getJudge, getWatch, tryAcceptBook } from "./Solver/scripts/accepted.ts";
-import { getOwnBook, judgeBook } from "./Solver/scripts/judge.ts";
+} from "../src/Shared/shared.ts";
+import { getJudge, getWatch, tryAcceptBook } from "../src/Solver/scripts/accepted.ts";
+import { getOwnBook, judgeBook } from "../src/Solver/scripts/judge.ts";
 
 // types
 
@@ -259,7 +259,7 @@ if ((FRESH || SOLVER) && (getInputsHash() !== inputs || getWatch() !== watch)) {
   console.log("the source changed during the run: no verdict");
   process.exit(1);
 }
-// src/selfhost.ts goes on with this file
+// tools/selfhost.ts goes on with this file
 if ((FRESH || SOLVER) && getFileHash(book) !== judged) {
   console.log(`${book} changed during the run: no verdict`);
   process.exit(1);

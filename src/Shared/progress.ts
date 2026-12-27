@@ -5,7 +5,7 @@
 // the census of src/Shared/census.ts, and stops before it translates. It patches bend2's sources as
 // Bun loads them, as bend/tools/bend-cache does (AGENTS.md 2.4.2: the submodule stays as it is),
 // and stops when a patch no longer matches exactly once. Its output comes from a patched bend2, so it is not
-// `bend -o` (README 1.4): src/verdict.ts uses it only for a forecast.
+// `bend -o` (README 1.4): tools/verdict.ts uses it only for a forecast.
 //
 //   bun src/Shared/progress.ts src/main.bend -o main.bendtt
 

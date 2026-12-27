@@ -1,14 +1,14 @@
-// selfhost.ts WORK: README 2.5, from the proofs to the binary, in one run. src/verdict.ts checks
+// selfhost.ts WORK: README 2.5, from the proofs to the binary, in one run. tools/verdict.ts checks
 // the proofs of src/main.bend, and leaves its book in WORK; nothing checks them a second time. On
 // that book, src/Joining/scripts/Trusted.lean checks that it holds what the theorems are about,
-// also of the programs of src/server.bend and src/front.bend, and src/Book/scripts/Write.lean writes its pruned book. Then src/seed.wasm, the last trusted
+// also of the programs of src/server.bend and src/front.bend, and src/Book/scripts/Write.lean writes its pruned book. Then bin/seed.wasm, the last trusted
 // binary, compiles that, and the result compiles it again, so that our compiler's own
 // optimizations apply to it. By next_binary (src/Joining/SelfHost.lean), this gives the binary
 // that the interpreter would write. Each of the two compiles runs in two engines, bun's
 // JavaScriptCore and node's V8, which must write the same bytes. On success, they become
-// src/seed.wasm.
+// bin/seed.wasm.
 //
-//   [FRESH=1] bun src/selfhost.ts WORK
+//   [FRESH=1] bun tools/selfhost.ts WORK
 //
 // FRESH=1 is verdict.ts's: without it, the proofs that its cache says checked are skipped, which
 // is quick, and no verdict. A binary to commit needs it.
@@ -17,7 +17,7 @@
 
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getArgs, getBend, getFileHash, getLake, HOST, REPO, run, SEED } from "./Shared/shared.ts";
+import { getArgs, getBend, getFileHash, getLake, HOST, REPO, run, SEED } from "../src/Shared/shared.ts";
 
 // constants
 
@@ -42,7 +42,7 @@ const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 
 // the kernel's run also when the caller asks for the solver's
-run({ cmd: [process.execPath, join(REPO, "src/verdict.ts"), work], env: { ...process.env, SOLVER: "" } });
+run({ cmd: [process.execPath, join(REPO, "tools/verdict.ts"), work], env: { ...process.env, SOLVER: "" } });
 const hash = getFileHash(at("main.bendtt"));
 run(getBend(join(REPO, "src/server.bend"), at("server.bendtt")));
 run(getBend(join(REPO, "src/front.bend"), at("front.bendtt")));
@@ -81,5 +81,5 @@ if (getFileHash(at("main.bendtt")) !== hash) stop("the book changed during the r
 const kept = getFileHash(next) === getFileHash(SEED);
 copyFileSync(next, SEED);
 console.log(
-  `src/seed.wasm: ${readFileSync(SEED).length} bytes${kept ? ", as before" : ""}, from the book ${hash}`,
+  `bin/seed.wasm: ${readFileSync(SEED).length} bytes${kept ? ", as before" : ""}, from the book ${hash}`,
 );
