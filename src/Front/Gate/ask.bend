@@ -135,8 +135,27 @@ def Need.number(n: Nat, +js: Names(), +ls: Fa.Links) -> Fa.Need:
     case _:
       Fa.Need.of(js, ls, Fa.Width.all{})
 
-def Need.of(n: Nat, sealed: Bool, +js: Names(), +ls: Fa.Links) -> Fa.Need:
-  Fa.Need.sealed(sealed, Need.number(n, js, ls), ls)
+# what the first small book of the defs that are not sealed has: each def of the book ns, with its body. So no walk from
+# def to def is needed to know it
+def Need.whole(+ns: Names()) -> Fa.Need:
+  Fa.Need{ns, Sb.Names.all(ns, Nm.Trie.empty{}), Nm.Trie.empty{}}
+
+def Need.first(n: Nat, first: Fa.Need, +js: Names(), +ls: Fa.Links) -> Fa.Need:
+  match n:
+    case 0n:
+      first
+    case 1n+p:
+      Need.number(1n+p, js, ls)
+
+def Need.pick(n: Nat, sealed: Bool, first: Fa.Need, +js: Names(), +ls: Fa.Links) -> Fa.Need:
+  match sealed:
+    case True{}:
+      Need.number(n, js, ls)
+    case False{}:
+      Need.first(n, first, js, ls)
+
+def Need.of(n: Nat, +sealed: Bool, first: Fa.Need, +js: Names(), +ls: Fa.Links) -> Fa.Need:
+  Fa.Need.sealed(sealed, Need.pick(n, sealed, first, js, ls), ls)
 
 # The answer
 # ----------
@@ -216,19 +235,20 @@ def Need.left(+more: U32, js: Names(), x: Sh.Shelf, need: Fa.Need) -> Left:
     case Fa.Need{ks, real, _}:
       Small.left(more, js, Sb.Small.book(ks, real, x))
 
-# after a small book, the next one has more bodies, and a larger store when there were too few steps
+# after a small book, the next one has more bodies, and a larger store when there were too few steps. first: what the
+# first one has
 type Try is Data:
-  Try{n: Nat, more: U32}
+  Try{n: Nat, more: U32, first: Fa.Need}
 
 def Try.next(t: Try, short: Bool) -> Try:
   match t:
-    case Try{n, more}:
-      Try{1n+n, U32.add(more, Bool.pick(U32, short, 4, 0))}
+    case Try{n, more, first}:
+      Try{1n+n, U32.add(more, Bool.pick(U32, short, 4, 0)), first}
 
 def Try.left(t: Try, sealed: Bool, +js: Names(), x: Sh.Shelf, ls: Fa.Links) -> Left:
   match t:
-    case Try{n, more}:
-      Need.left(more, js, x, Need.of(n, sealed, js, ls))
+    case Try{n, more, first}:
+      Need.left(more, js, x, Need.of(n, sealed, first, js, ls))
 
 def Left.then(l: Left, next: Names() -> Bool -> Names()) -> Names():
   match l:
@@ -245,8 +265,8 @@ def Names.go(m: Nat, +t: Try, +sealed: Bool, js: Names(), +x: Sh.Shelf, +ls: Fa.
     case 1n+p Con{+k, +r}:
       Left.then(Try.left(t, sealed, Con{k, r}, x, ls), js => short => Names.go(p, Try.next(t, short), sealed, js, x, ls))
 
-def Part.left(+sealed: Bool, js: Names(), x: Sh.Shelf, +ls: Fa.Links) -> Names():
-  Names.go(6n, Try{0n, 0}, sealed, Names.part(js, sealed, ls), x, ls)
+def Part.left(+sealed: Bool, js: Names(), x: Sh.Shelf, +ls: Fa.Links, first: Fa.Need) -> Names():
+  Names.go(6n, Try{0n, 0, first}, sealed, Names.part(js, sealed, ls), x, ls)
 
 def Names.if(js: Names(), next: Unit -> Names()) -> Names():
   match js:
@@ -257,7 +277,8 @@ def Names.if(js: Names(), next: Unit -> Names()) -> Names():
 
 # what the solver leaves of the defs js that are not sealed, and when it leaves none, of the sealed ones
 def Parts.left(+js: Names(), +x: Sh.Shelf, +ls: Fa.Links) -> Names():
-  Names.if(Part.left(False{}, js, x, ls), u => Part.left(True{}, js, x, ls))
+  +first = Need.whole(js)
+  Names.if(Part.left(False{}, js, x, ls, first), u => Part.left(True{}, js, x, ls, first))
 
 def Book.if(is_new: Bool, next: Unit -> Names()) -> Names():
   match is_new:

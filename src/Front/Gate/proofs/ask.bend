@@ -215,8 +215,8 @@ def mode.need(+ds: Tr.Defs(), +es: Tr.Defs(), +sealed: Bool, +ls: F.Links, +need
 
 def try.good(+t: A.Try, +sealed: Bool, +js: A.Names(), +ds: Tr.Defs(), +es: Tr.Defs(), +ls: F.Links, m: Mode<ds, es, sealed, ls>, al: Gr.All(Left.js(A.Try.left(t, sealed, js, F.Defs.shelf(ds), ls)), es)) -> Gr.All(js, es):
   match t:
-    case A.Try{+n, +more}:
-      need.good(A.Need.of(n, sealed, js, ls), more, js, ds, es, mode.need(ds, es, sealed, ls, A.Need.number(n, js, ls), m), al)
+    case A.Try{+n, +more, +first}:
+      need.good(A.Need.of(n, sealed, first, js, ls), more, js, ds, es, mode.need(ds, es, sealed, ls, A.Need.pick(n, sealed, first, js, ls), m), al)
 
 def then.good(l: A.Left, -next: A.Names() -> Bool -> A.Names(), -ds: Tr.Defs(), e: {A.Left.then(l, next) == Nil{} : A.Names()}, g: @js: A.Names() -> @b: Bool -> {next(js, b) == Nil{} : A.Names()} -> Gr.All(js, ds)) -> Gr.All(Left.js(l), ds):
   match l:
@@ -278,8 +278,8 @@ def parts.good(+js: A.Names(), +ds: Tr.Defs(), +ls: F.Links, e: {A.Parts.left(js
   +x = F.Defs.shelf(ds)
   +no = A.Names.part(js, False{}, ls)
   +ye = A.Names.part(js, True{}, ls)
-  parts.join(js, ls, ds, if.good(A.Part.left(False{}, js, x, ls), A.Part.left(True{}, js, x, ls), Gr.All(no, ds), Gr.All(ye, ds), e,
-    y => go.good(6n, A.Try{0n, 0}, False{}, no, ds, ds, ls, Mode.same{{==}}, y), z => go.good(6n, A.Try{0n, 0}, True{}, ye, ds, ds, ls, Mode.same{{==}}, z)))
+  parts.join(js, ls, ds, if.good(A.Part.left(False{}, js, x, ls, A.Need.whole(js)), A.Part.left(True{}, js, x, ls, A.Need.whole(js)), Gr.All(no, ds), Gr.All(ye, ds), e,
+    y => go.good(6n, A.Try{0n, 0, A.Need.whole(js)}, False{}, no, ds, ds, ls, Mode.same{{==}}, y), z => go.good(6n, A.Try{0n, 0, A.Need.whole(js)}, True{}, ye, ds, ds, ls, Mode.same{{==}}, z)))
 
 def names(ds: Tr.Defs()) -> {A.Defs.names(ds) == Sl.Defs.names(ds) : A.Names()}:
   match ds:
