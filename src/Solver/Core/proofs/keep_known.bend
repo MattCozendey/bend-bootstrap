@@ -19,6 +19,9 @@ import ./edit_fails.bend as Fa
 import ./fails_known.bend as Fk
 import ./edit_law.bend as El
 import ./keep_parts.bend as Kp
+import ./edit_kept.bend as Ek
+import ./edit_users.bend as Eu
+import ./look_near.bend as Ln
 import ./keep_ask.bend as Ka
 import ./solver_found.bend as F
 import ./solver_shelf.bend as Sf
@@ -63,6 +66,96 @@ def after(a: Bool, +j: D.Instance, +w: World(), +ks: R.Names(), +b: Bool, ha: {a
     case False{}:
       K.ff({Bool.and(b, Sl.Defs.within(D.Defs.keep(D.Instance.fill(j, w), ks), ks)) == True{} : Bool}, ha)
 
+def after2(b: Bool, a: Bool, +j: D.Instance, +w: World(), +ks: R.Names(), hb: {b == True{} : Bool}, hc: {Sl.Defs.within(D.Defs.keep(D.Instance.fill(j, w), ks), ks) == True{} : Bool}) ->
+  {Bool.and(Bool.or(a, b), Sl.Defs.within(D.Defs.keep(D.Instance.fill(j, w), ks), ks)) == True{} : Bool}:
+  match b:
+    case True{}:
+      %Equal.sym(Bool, Bool.or(a, True{}), True{}, K.or.t(a)) : {Bool.and(_, Sl.Defs.within(D.Defs.keep(D.Instance.fill(j, w), ks), ks)) == True{} : Bool}
+      hc
+    case False{}:
+      K.ff({Bool.and(Bool.or(a, False{}), Sl.Defs.within(D.Defs.keep(D.Instance.fill(j, w), ks), ks)) == True{} : Bool}, hb)
+
+# the names js, in the closed names ks that do not meet what goes, do not meet it
+def meet_apart(js: R.Names(), +ks: R.Names(), +g: Nm.Trie<Bool>, +a: R.Apart(ks, g), +h: {Th.Names.within(js, ks) == True{} : Bool}) -> {Y.Names.meet(js, g) == False{} : Bool}:
+  match js:
+    case Nil{}:
+      {==}
+    case Con{+j, +rest}:
+      %Equal.sym(Bool, Y.Marks.has(j, g), False{}, R.every_has(ks, j, k => {Y.Marks.has(k, g) == False{} : Bool}, a, K.and.l(Th.Names.has(ks, j), Th.Names.within(rest, ks), h))) :
+        {Bool.or(_, Y.Names.meet(rest, g)) == False{} : Bool}
+      meet_apart(rest, ks, g, a, K.and.r(Th.Names.has(ks, j), Th.Names.within(rest, ks), h))
+
+# what the runs that go leave as parts holds the names after the change
+def by_parts(+i: D.Instance, +w: World(), +c: Sl.Change, +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +parts: List<&2, V.Part>, +ps: Sp.Every(V.Part, parts, p => Sp.Part.Ok(i, w, p)),
+  +went: List<&2, V.Failed>, +okw: Sp.Every(V.Failed, went, f => Sp.Failed.Ok(i, w, x0, f)), +js: R.Names(), +hb2: {Th.Names.within(js, Sl.Defs.names(D.Instance.fill(i, w))) == True{} : Bool},
+  hw: {Bool.or(V.Parts.all(js, parts), V.Fails.clear(went, js, V.Names.part(js, x0))) == True{} : Bool}, +m: Maybe<&2, Nm.Trie<Bool>>, +em: {Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)) == m : Maybe<&2, Nm.Trie<Bool>>},
+  +ks: R.Names(), +hc: St.Closed(D.Instance.fill(i, w), ks), +hn: {Th.Names.has(ks, Sl.Change.name(c)) == False{} : Bool}, +hj: {Th.Names.within(js, ks) == True{} : Bool}, +el: Fl.Fits(Sl.Instance.open(i), w), +b: Bool) ->
+  {Bool.and(Bool.or(V.Parts.all(js, E.Parts.out(m, E.Fails.parts(went, D.Instance.fill(i, w), parts), D.Instance.fill(i, w), Sl.Change.name(c))), b), Sl.Defs.within(D.Defs.keep(El.BookAt(i, w, c), ks), ks)) == True{} : Bool}:
+  +f = D.Instance.fill(i, w)
+  +x = Sh.Shelf.users(x0)
+  +ex : Sp.Shelf.For<x, f> = Sp.For.users{x0, ex0, {==}}
+  +n = Sl.Change.name(c)
+  +hp = Fk.in_parts(i, w, x0, ex0, parts, went, js, hb2, okw, hw)
+  +ps2 = E.Fails.parts(went, f, parts)
+  +hs = Kp.all_out(m, js, ps2, f, n, x, ex, em, ks, hc, hn, hj, marks_of(ps2, i, w, Fa.fails_parts(went, parts, i, w, x0, ex0, okw, ps)), hp)
+  after(V.Parts.all(js, E.Parts.out(m, ps2, f, n)), Sl.Instance.change(i, c), Fl.Next(i, w, c), ks, b, hs,
+    (%Equal.sym(Defs(), D.Defs.keep(El.BookAt(i, w, c), ks), D.Defs.keep(f, ks), Fl.change_keep(i, w, c, ks, hn, el)) : {Sl.Defs.within(_, ks) == True{} : Bool}; hc))
+
+
+def Gone(+x0: Sh.Shelf, +c: Sl.Change) -> Maybe<&2, Nm.Trie<Bool>>:
+  Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c))
+
+# a run that stays tells of js after the change what it told before
+def kept_clear(cw: Bool, +i: D.Instance, +w: World(), +c: Sl.Change, +names: Nm.Trie<Bool>, +en: {names == Hi.Known(Sl.Instance.book(i)) : Nm.Trie<Bool>}, +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>,
+  +el: Fl.Fits(Sl.Instance.open(i), w), +parts: List<&2, V.Part>, +ps: Sp.Every(V.Part, parts, p => Sp.Part.Ok(i, w, p)), +fs: List<&2, V.Failed>, +ok2: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, x0, f)),
+  +js: R.Names(), +hb2: {Th.Names.within(js, Sl.Defs.names(D.Instance.fill(i, w))) == True{} : Bool}, +ks: R.Names(), +hc: St.Closed(D.Instance.fill(i, w), ks), +hn: {Th.Names.has(ks, Sl.Change.name(c)) == False{} : Bool},
+  +hj: {Th.Names.within(js, ks) == True{} : Bool}, +g: Nm.Trie<Bool>, +em: {Gone(x0, c) == Some{g} : Maybe<&2, Nm.Trie<Bool>>},
+  ecw: {V.Fails.clear(E.Fails.went(fs, g), js, V.Names.part(js, x0)) == cw : Bool},
+  hs: {Bool.or(cw, V.Fails.clear(E.Fails.less(fs, g), js, V.Names.part(js, x0))) == True{} : Bool}) -> {Bool.and(Bool.or(V.Parts.all(js, E.Parts.out(Some{g}, E.Fails.parts(E.Fails.gone(fs, Some{g}), D.Instance.fill(i, w), parts), D.Instance.fill(i, w), Sl.Change.name(c))), V.Fails.clear(E.Fails.kept(fs, Some{g}), js, V.Names.part(js, El.Shelf2(i, w, c, x0, names)))), Sl.Defs.within(D.Defs.keep(El.BookAt(i, w, c), ks), ks)) == True{} : Bool}:
+  match cw:
+    case True{}:
+      by_parts(i, w, c, x0, ex0, parts, ps, E.Fails.went(fs, g), Ek.went_ok(fs, g, q => Sp.Failed.Ok(i, w, x0, q), ok2), js, hb2,
+        (%Equal.sym(Bool, V.Fails.clear(E.Fails.went(fs, g), js, V.Names.part(js, x0)), True{}, ecw) : {Bool.or(V.Parts.all(js, parts), _) == True{} : Bool}; K.or.t(V.Parts.all(js, parts))),
+        Some{g}, em, ks, hc, hn, hj, el, V.Fails.clear(E.Fails.less(fs, g), js, V.Names.part(js, El.Shelf2(i, w, c, x0, names))))
+    case False{}:
+      +f = D.Instance.fill(i, w)
+      +x = Sh.Shelf.users(x0)
+      +ex : Sp.Shelf.For<x, f> = Sp.For.users{x0, ex0, {==}}
+      +n = Sl.Change.name(c)
+      +hc2 : {Sl.Defs.within(D.Defs.keep(El.BookAt(i, w, c), ks), ks) == True{} : Bool} = (%Equal.sym(Defs(), D.Defs.keep(El.BookAt(i, w, c), ks), D.Defs.keep(f, ks), Fl.change_keep(i, w, c, ks, hn, el)) : {Sl.Defs.within(_, ks) == True{} : Bool}; hc)
+      +x2 = El.Shelf2(i, w, c, x0, names)
+      +wk = Eu.walk(x, n, g, em)
+      +meet = meet_apart(js, ks, g, Eu.apart(x, f, ex, ks, hc, n, hn, g, wk), hj)
+      +ep = Equal.trans(V.Part, V.Names.part(js, x0), V.Names.part(js, x), V.Names.part(js, x2), Equal.sym(V.Part, V.Names.part(js, x), V.Names.part(js, x0), Ln.part_users(js, x0)),
+        Ek.part_same(i, w, c, g, x, ex, x2, El.shelf2_ok(i, w, c, x0, ex0, names, en, el), el, Eu.gone_n(x, n, g, wk, Eu.Rf(x), {==}), wk, js, meet))
+      +hk : {V.Fails.clear(E.Fails.less(fs, g), js, V.Names.part(js, x2)) == True{} : Bool} = (%ep : {V.Fails.clear(E.Fails.less(fs, g), js, _) == True{} : Bool}; hs)
+      after2(V.Fails.clear(E.Fails.less(fs, g), js, V.Names.part(js, x2)), V.Parts.all(js, E.Parts.out(Some{g}, E.Fails.parts(E.Fails.went(fs, g), f, parts), f, n)), Sl.Instance.change(i, c), Fl.Next(i, w, c), ks, hk, hc2)
+
+def some_case(a0: Bool, +i: D.Instance, +w: World(), +c: Sl.Change, +names: Nm.Trie<Bool>, +en: {names == Hi.Known(Sl.Instance.book(i)) : Nm.Trie<Bool>}, +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>,
+  +el: Fl.Fits(Sl.Instance.open(i), w), +parts: List<&2, V.Part>, +ps: Sp.Every(V.Part, parts, p => Sp.Part.Ok(i, w, p)), +fs: List<&2, V.Failed>, +ok2: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, x0, f)),
+  +js: R.Names(), +hb2: {Th.Names.within(js, Sl.Defs.names(D.Instance.fill(i, w))) == True{} : Bool}, +ks: R.Names(), +hc: St.Closed(D.Instance.fill(i, w), ks), +hn: {Th.Names.has(ks, Sl.Change.name(c)) == False{} : Bool},
+  +hj: {Th.Names.within(js, ks) == True{} : Bool}, +g: Nm.Trie<Bool>, +em: {Gone(x0, c) == Some{g} : Maybe<&2, Nm.Trie<Bool>>},
+  ea0: {V.Parts.all(js, parts) == a0 : Bool}, h0: {Bool.or(a0, V.Fails.clear(fs, js, V.Names.part(js, x0))) == True{} : Bool}) -> {Bool.and(Bool.or(V.Parts.all(js, E.Parts.out(Some{g}, E.Fails.parts(E.Fails.gone(fs, Some{g}), D.Instance.fill(i, w), parts), D.Instance.fill(i, w), Sl.Change.name(c))), V.Fails.clear(E.Fails.kept(fs, Some{g}), js, V.Names.part(js, El.Shelf2(i, w, c, x0, names)))), Sl.Defs.within(D.Defs.keep(El.BookAt(i, w, c), ks), ks)) == True{} : Bool}:
+  match a0:
+    case True{}:
+      by_parts(i, w, c, x0, ex0, parts, ps, E.Fails.went(fs, g), Ek.went_ok(fs, g, q => Sp.Failed.Ok(i, w, x0, q), ok2), js, hb2,
+        (%Equal.sym(Bool, V.Parts.all(js, parts), True{}, ea0) : {Bool.or(_, V.Fails.clear(E.Fails.went(fs, g), js, V.Names.part(js, x0))) == True{} : Bool}; {==}),
+        Some{g}, em, ks, hc, hn, hj, el, V.Fails.clear(E.Fails.less(fs, g), js, V.Names.part(js, El.Shelf2(i, w, c, x0, names))))
+    case False{}:
+      +sp = Ek.clear_split(fs, g, js, V.Names.part(js, x0), h0)
+      kept_clear(V.Fails.clear(E.Fails.went(fs, g), js, V.Names.part(js, x0)), i, w, c, names, en, x0, ex0, el, parts, ps, fs, ok2, js, hb2, ks, hc, hn, hj, g, em, {==}, sp)
+
+def holds_after(m: Maybe<&2, Nm.Trie<Bool>>, +i: D.Instance, +w: World(), +c: Sl.Change, +names: Nm.Trie<Bool>, +en: {names == Hi.Known(Sl.Instance.book(i)) : Nm.Trie<Bool>}, +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>,
+  +el: Fl.Fits(Sl.Instance.open(i), w), +parts: List<&2, V.Part>, +ps: Sp.Every(V.Part, parts, p => Sp.Part.Ok(i, w, p)), +fs: List<&2, V.Failed>, +ok2: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, x0, f)),
+  +js: R.Names(), +hb2: {Th.Names.within(js, Sl.Defs.names(D.Instance.fill(i, w))) == True{} : Bool}, +ks: R.Names(), +hc: St.Closed(D.Instance.fill(i, w), ks), +hn: {Th.Names.has(ks, Sl.Change.name(c)) == False{} : Bool},
+  +hj: {Th.Names.within(js, ks) == True{} : Bool}, em: {Gone(x0, c) == m : Maybe<&2, Nm.Trie<Bool>>},
+  h0: {Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x0))) == True{} : Bool}) -> {Bool.and(Bool.or(V.Parts.all(js, E.Parts.out(m, E.Fails.parts(E.Fails.gone(fs, m), D.Instance.fill(i, w), parts), D.Instance.fill(i, w), Sl.Change.name(c))), V.Fails.clear(E.Fails.kept(fs, m), js, V.Names.part(js, El.Shelf2(i, w, c, x0, names)))), Sl.Defs.within(D.Defs.keep(El.BookAt(i, w, c), ks), ks)) == True{} : Bool}:
+  match m:
+    case Some{+g}:
+      some_case(V.Parts.all(js, parts), i, w, c, names, en, x0, ex0, el, parts, ps, fs, ok2, js, hb2, ks, hc, hn, hj, g, em, {==}, h0)
+    case None{}:
+      by_parts(i, w, c, x0, ex0, parts, ps, fs, ok2, js, hb2, h0, None{}, em, ks, hc, hn, hj, el, V.Fails.clear(Nil{}, js, V.Names.part(js, El.Shelf2(i, w, c, x0, names))))
+
 def world_step(t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +en: {names == Hi.Known(Sl.Instance.book(i)) : Nm.Trie<Bool>}, +c: Sl.Change, +js: R.Names(), +ks: R.Names(), +hj: {Th.Names.within(js, ks) == True{} : Bool}, hb: {Th.Names.within(js, Sl.Defs.names(Sl.Instance.book(i))) == True{} : Bool}, +hn: {Th.Names.has(ks, Sl.Change.name(c)) == False{} : Bool}, ok: Sp.Tried.Ok(i, t), +h: {Holds.at(t, i, js, ks) == True{} : Bool}) ->
   {Holds.at(E.Tried.change(t, i, Sl.Instance.change(i, c), names, c), Sl.Instance.change(i, c), js, ks) == True{} : Bool}:
   match t ok:
@@ -72,16 +165,13 @@ def world_step(t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +en: {names ==
       +ex : Sp.Shelf.For<x, f> = Sp.For.users{x0, ex0, {==}}
       +n = Sl.Change.name(c)
       +hc = K.and.r(Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x0))), Sl.Defs.within(D.Defs.keep(f, ks), ks), h)
-      +hp = Fk.in_parts(i, w, x0, ex0, parts, fs, js, (%Equal.sym(R.Names(), Sl.Defs.names(f), Sl.Defs.names(Sl.Instance.book(i)), Fk.names_filled(i, w)) : {Th.Names.within(js, _) == True{} : Bool}; hb), ok2,
-        K.and.l(Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x0))), Sl.Defs.within(D.Defs.keep(f, ks), ks), h))
-      +ps2 = E.Fails.parts(fs, f, parts)
-      +hs = Kp.all_out(Sh.Shelf.gone(x, n), js, ps2, f, n, x, ex, {==}, ks, hc, hn, hj, marks_of(ps2, i, w, Fa.fails_parts(fs, parts, i, w, x0, ex0, ok2, ps)), hp)
+      +hb2 : {Th.Names.within(js, Sl.Defs.names(f)) == True{} : Bool} = (%Equal.sym(R.Names(), Sl.Defs.names(f), Sl.Defs.names(Sl.Instance.book(i)), Fk.names_filled(i, w)) : {Th.Names.within(js, _) == True{} : Bool}; hb)
+      +h0 = K.and.l(Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x0))), Sl.Defs.within(D.Defs.keep(f, ks), ks), h)
       %Equal.sym(V.Tried, E.Tried.change(V.Tried{w, x0, parts, ones, fs, Nil{}, Nm.Trie.empty{}}, i, Sl.Instance.change(i, c), names, c), El.Changed(i, w, x0, parts, ones, fs, names, c), El.changed_is(i, w, x0, parts, ones, fs, names, c, en, ex)) :
         {Holds.at(_, Sl.Instance.change(i, c), js, ks) == True{} : Bool}
       %Equal.sym(Defs(), Sh.Shelf.defs(x), f, Sf.defs(x, f, ex)) :
-        {Holds.at(E.Tried.with(Fl.Next(i, w, c), x, E.Parts.out(Sh.Shelf.gone(x, n), E.Fails.parts(fs, _, parts), _, n), ones), Sl.Instance.change(i, c), js, ks) == True{} : Bool}
-      after(V.Parts.all(js, E.Parts.out(Sh.Shelf.gone(x, n), ps2, f, n)), Sl.Instance.change(i, c), Fl.Next(i, w, c), ks, False{}, hs,
-        (%Equal.sym(Defs(), D.Defs.keep(El.BookAt(i, w, c), ks), D.Defs.keep(f, ks), Fl.change_keep(i, w, c, ks, hn, el)) : {Sl.Defs.within(_, ks) == True{} : Bool}; hc))
+        {Holds.at(E.Tried.with(Fl.Next(i, w, c), El.Shelf2(i, w, c, x0, names), E.Parts.out(Sh.Shelf.gone(x, n), E.Fails.parts(E.Fails.gone(fs, Sh.Shelf.gone(x, n)), _, parts), _, n), ones, E.Fails.kept(fs, Sh.Shelf.gone(x, n))), Sl.Instance.change(i, c), js, ks) == True{} : Bool}
+      holds_after(Gone(x0, c), i, w, c, names, en, x0, ex0, el, parts, ps, fs, ok2, js, hb2, ks, hc, hn, hj, {==}, h0)
 
 # All worlds
 # ----------
