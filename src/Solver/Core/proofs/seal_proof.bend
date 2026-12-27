@@ -47,21 +47,15 @@ def told_sealed(+ds: Sb.Defs(), +i: U32, hn: {N.fits(32n, List.length(&2, Bk.Def
     case I.Told{+j, ps, g}:
       asked_sealed(ds, i, hn, c, ed, k, T, v, at, j, (%ex : St.Placed(_, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j); ps), (%ex : I.Good<_, j>; g), f)
 
-def ctx_shut(-c: St.Ctx, -ds: Sb.Defs(), e: {St.Ctx.ds(c) == ds : List<&2, Bk.Def>}, -self: U32, t: I.Run<c, self>) -> {St.Ctx.ds(Tl.Shut(c)) == Se.Sealed(ds) : List<&2, Bk.Def>}:
-  match t:
-    case I.Run{+x, +ex, w, m, us, k, steps, m2, us2, b, ok, fi, fu, hl, _, eq, al, h1}:
-      %ex : {St.Ctx.ds(Tl.Shut(_)) == Se.Sealed(ds) : List<&2, Bk.Def>}
-      ds_shut(x, ds, (%Equal.sym(St.Ctx, x, c, ex) : {St.Ctx.ds(_) == ds : List<&2, Bk.Def>}; e))
-
 def ran_sealed(+ds: Sb.Defs(), -n: Nat, -k: Name(), -T: Bk.Term, -v: Bk.Term, at: {List.get(&2, Bk.Def, ds, n) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, q: Lp.Ran<ds, n>) -> I.Good<Se.Sealed(ds), n>:
   match q:
-    case Lp.Ran{+i, +en, x, +ex, nb, t}:
-      +t2 : I.Run<x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> = (%ex : I.Run<x, Co.Self(U.U(List.length(&2, Bk.Def, _)), i)>; t)
+    case Lp.Ran{+i, +en, +x, +ex, nb, t}:
+      +t2 : Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> = (%ex : Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, _)), i)>; t)
       +xe = Equal.sym(List<&2, Bk.Def>, St.Ctx.ds(x), ds, ex)
       %Equal.sym(Nat, n, U32.to_nat(i), en) : I.Good<Se.Sealed(ds), _>
-      told_sealed(ds, i, (%ex : {N.fits(32n, List.length(&2, Bk.Def, _)) == True{} : Bool}; nb), x, ex, ctx_shut(x, ds, ex, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), t2), k, T, v,
-        (%en : {List.get(&2, Bk.Def, ds, _) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}; at), I.told_of(x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), t2),
-        a => Tl.told_shut(x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), (%xe : Tl.Plain<_, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>; a), t2))
+      told_sealed(ds, i, (%ex : {N.fits(32n, List.length(&2, Bk.Def, _)) == True{} : Bool}; nb), x, ex, ds_shut(x, ds, ex), k, T, v,
+        (%en : {List.get(&2, Bk.Def, ds, _) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}; at), Co.told_ran(x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), t2),
+        a => Co.told_seal(x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), (%xe : Tl.Plain<_, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>; a), t2))
 
 # as Data
 def seals(+ds: Sb.Defs(), +es: Sb.Defs(), +i: Nat, -k: Name(), -T: Bk.Term, -v: Bk.Term, at: {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, h: La.Defs.Resealed(ds, es), f: La.Found<ds, i>) -> I.Good<es, i>:
