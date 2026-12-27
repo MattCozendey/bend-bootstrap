@@ -13,6 +13,8 @@ import ./impl.bend as C
 #   Law.Def    a def that the core answers 1 for is typed in the book and live, and is the first of its name
 #   Law.Book   when each def of a book has such an answer, from any sessions, the names differ and each def
 #              is typed and live
+#   Law.Seals  a def that is not opaque and has the answer 1 stays typed and live with any other bodies for
+#              the opaque defs
 #
 # The book is what the compiler reads from the same bytes (Bk.Book.read). No law says that a good def gets
 # a 1: each other answer leaves it open.
@@ -128,6 +130,28 @@ def Defs.Distinct(ds: List<&2, Bk.Def>) -> Type:
   @+i: Nat -> @+d: Bk.Def ->
     {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>} -> {Lv.Book.index(ds, Def.name(d)) == Some{i} : Maybe<&2, Nat>}
 
+# Other bodies for opaque defs
+# ----------------------------
+
+# only the body of an opaque def may differ
+def Body.Kept(o: Bool, v: Bk.Term, w: Bk.Term) -> Type:
+  match o:
+    case True{}:
+      Unit
+    case False{}:
+      {v == w : Bk.Term}
+
+# es is ds with other bodies for some opaque defs: the same names, types and flags, in the same order
+def Defs.Resealed(ds: List<&2, Bk.Def>, es: List<&2, Bk.Def>) -> Type:
+  match ds es:
+    case Nil{} Nil{}:
+      Unit
+    case Con{Bk.Def{k, T, v, +o}, rest} Con{Bk.Def{j, U, w, p}, more}:
+      Sigma<{k == j : List<&2, Word(8n)>}, _ => Sigma<{T == U : Bk.Term}, _ => Sigma<{o == p : Bool}, _ =>
+        Sigma<Body.Kept(o, v, w), _ => Defs.Resealed(rest, more)>>>>
+    case _ _:
+      Empty
+
 # Laws
 # ----
 
@@ -138,3 +162,8 @@ def Law.Book() -> Type:
   @+ds: List<&2, Bk.Def> ->
     Founds(ds, List.length(&2, Bk.Def, ds)) ->
       Sigma<D.Defs.Good(ds, 0n, ds), _ => Defs.Distinct(ds)>
+
+# nothing is asked of the new bodies
+def Law.Seals() -> Type:
+  @+ds: List<&2, Bk.Def> -> @+es: List<&2, Bk.Def> -> @+i: Nat -> @+k: List<&2, Word(8n)> -> @+T: Bk.Term -> @+v: Bk.Term ->
+    {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>} -> Defs.Resealed(ds, es) -> Found<ds, i> -> Good<es, i>
