@@ -5,7 +5,8 @@
 # (the Lean build, and WORK/kept of tools/milestones.ts) is where the first run of
 # the next pull request starts. A merge also runs the slow WASM tests in Lean, which a pull request
 # leaves to the compiled model (LEAN_ALL, tools/milestones.ts).
-# The job verdict runs the kernel on every proof, and makes both binaries again.
+# The job verdict runs the kernel on every proof, and makes both binaries again. A merge also runs the kernel on the book of
+# `bend -o`, and makes bin/seed.wasm from it.
 
 name: milestones
 
@@ -164,3 +165,16 @@ jobs:
 
       - name: The books of bin/front.wasm against those of bend -o
         run: bun src/Front/tests/run.ts
+
+      # `bend -o` also refuses a wrong written type that the kernel does not need, which our parser leaves out of the book of a
+      # verdict. Its book has to give the same bin/seed.wasm. This takes 10 minutes or more, so a pull request leaves it to the merge
+      - name: The verdict, and bin/seed.wasm, with bend -o
+        if: github.event_name == 'push'
+        env:
+          BASE: ${{ github.event.before }}
+          BEND: "1"
+          FRESH: "1"
+        run: |
+          git show "$BASE:bin/seed.wasm" > bin/seed.wasm
+          bun tools/selfhost.ts "$RUNNER_TEMP/bend"
+          cmp bin/seed.wasm "$RUNNER_TEMP/seed.wasm"
