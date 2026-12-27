@@ -445,29 +445,37 @@ def Reads.add(n: Nat, +count: U32, +open: Bool, r: Reads) -> Reads:
     case 1n++p Reads{log, defs, rest}:
       Reads.add(p, count, open, Reads.key(Array.get(U32, log, U32.from_nat(p)), defs, count, open, rest))
 
-def Core.reads.end(
-  r: Reads, book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, logged: U32, turn: U32, mark: U32, wtop: U32, wera: U32, open: Bool,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32,
-  ns: R.Names, st: List<&2, U32>, order: Array<U32>, count: U32, bad: Bool,
-  uses: Array<U32>, room: U32, known: Kn.Known, whole: Bool, steps: U32, most: U32, reads: U32
-) -> Reply:
+def World.reads.end(r: Reads, book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, logged: U32, turn: U32, mark: U32, top: U32, era: U32, open: Bool) -> S.World & List<&2, Word(8n)>:
   match r:
     case Reads{log, defs, bs}:
-      Reply{
-        bs,
-        Core{
-          R.Reader{
-            S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}},
-            ns, st, order, count, bad},
-          uses, room, known, whole, steps, most, reads}}
+      (S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, bs)
+
+# the reads of the last check, as the reply to R says them
+def World.reads(w: S.World, +count: U32) -> S.World & List<&2, Word(8n)>:
+  match w:
+    case S.World{book, bm, defs, same, seen, log, +logged, turn, mark, top, era, +open}:
+      World.reads.end(Reads.add(U32.to_nat(logged), count, open, Reads{log, defs, Nil{}}), book, bm, same, seen, logged, turn, mark, top, era, open)
+
+def St.reads.end(r: S.World & List<&2, Word(8n)>, rows: Array<S.Row>, left: U32, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32) -> S.St & List<&2, Word(8n)>:
+  (w, bs) = r
+  (S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, bs)
+
+def St.reads(s: S.St, +count: U32) -> S.St & List<&2, Word(8n)>:
+  match s:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
+      St.reads.end(World.reads(w, count), rows, left, heads, mask, weak, n, g, new)
+
+def Core.reads.end(
+  r: S.St & List<&2, Word(8n)>, ns: R.Names, st: List<&2, U32>, order: Array<U32>, count: U32, bad: Bool,
+  uses: Array<U32>, room: U32, known: Kn.Known, whole: Bool, steps: U32, most: U32, reads: U32
+) -> Reply:
+  (s, bs) = r
+  Reply{bs, Core{R.Reader{s, ns, st, order, count, bad}, uses, room, known, whole, steps, most, reads}}
 
 def Core.reads(c: Core) -> Reply:
   match c:
-    case Core{R.Reader{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, +logged, turn, mark, wtop, wera, +open}}}, ns, st, order, +count, bad}, uses, room, known, whole, steps, most, reads}:
-      Core.reads.end(
-        Reads.add(U32.to_nat(logged), count, open, Reads{log, defs, Nil{}}),
-        book, bm, same, seen, logged, turn, mark, wtop, wera, open, rows, heads, mask, weak, n, g, new, left, ns, st, order, count, bad,
-        uses, room, known, whole, steps, most, reads)
+    case Core{R.Reader{s, ns, st, order, +count, bad}, uses, room, known, whole, steps, most, reads}:
+      Core.reads.end(St.reads(s, count), ns, st, order, count, bad, uses, room, known, whole, steps, most, reads)
 
 # at most 24
 def Size.of(+x: U32) -> Nat:
