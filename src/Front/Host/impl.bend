@@ -4,9 +4,9 @@ import Base
 # ===================
 #
 # How a program that is compiled to a module asks its host for an effect: with the requests of a session (README 1.3).
-# It has no code of the host. In a bundle for a module this file is the one with the path "Host": the loader
-# (Load/impl.bend) reads it right after Base, and there a def Host.k takes the place of Base's k. The program knows no
-# other name of this file. For anyone who imports the file, it is one like any other.
+# It has no code of the host. In a bundle for a module the loader (Load/impl.bend) reads this file right after Base, and there a
+# def Host.k takes the place of Base's k. The program knows no other name of this file. For anyone who imports the file,
+# it is one like any other.
 #
 # Bytes, from the program to the host and back:
 #
