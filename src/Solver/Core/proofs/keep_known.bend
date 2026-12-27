@@ -185,11 +185,13 @@ type GoneSome<-x0: Sh.Shelf, -n: R.Name()> is Data:
 def gone_some(+i: D.Instance, +w: World(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +n: R.Name()) -> GoneSome<x0, n>:
   ?TODO
 
-def change_kept(v: Maybe<&2, O.One>, +n: R.Name(), +typed: Bool, h: Is(O.One.is_kept(v))) -> Is(O.One.is_kept(O.One.change(v, n, typed, True{}))):
+def change_has(v: Maybe<&2, O.One>, +n: R.Name(), +typed: Bool, h: Is(O.One.stands(v))) -> Is(O.One.stands(O.One.change(v, n, typed, True{}))):
   match v:
     case Some{O.One.kept{}}:
       {==}
-    case Some{O.One{_, _, _}}:
+    case Some{O.One{_, _, True{}}}:
+      {==}
+    case Some{O.One{_, _, False{}}}:
       K.ff(Is(False{}), h)
     case None{}:
       K.ff(Is(False{}), h)
@@ -203,21 +205,21 @@ def node_same(b: Bool, -j: R.Name(), -k: R.Name(), h: {Nm.Same.if(b, j, k) == Tr
 
 def change_step(has: Bool, zero: Bool, +i: U32, +j: R.Name(), +v: Maybe<&2, O.One>, -lo: Unit -> Maybe<&2, O.One>, -hi: Unit -> Maybe<&2, O.One>, -lo2: Unit -> Maybe<&2, O.One>, -hi2: Unit -> Maybe<&2, O.One>,
   +n: R.Name(), +typed: Bool, +gone: Maybe<&2, Nm.Trie<Bool>>, +h: U32, +k: R.Name(), eh: {Nm.Node.has(i, j, h, k) == has : Bool}, hf: Is(O.Kept.far(gone, k)),
-  l: Is(O.One.is_kept(lo(Unit{}))) -> Is(O.One.is_kept(lo2(Unit{}))), r: Is(O.One.is_kept(hi(Unit{}))) -> Is(O.One.is_kept(hi2(Unit{}))), x: Is(O.One.is_kept(Nm.Find.if(O.One, has, zero, v, lo, hi)))) ->
-  Is(O.One.is_kept(Nm.Find.if(O.One, has, zero, O.One.change(v, n, typed, O.Kept.far(gone, j)), lo2, hi2))):
+  l: Is(O.One.stands(lo(Unit{}))) -> Is(O.One.stands(lo2(Unit{}))), r: Is(O.One.stands(hi(Unit{}))) -> Is(O.One.stands(hi2(Unit{}))), x: Is(O.One.stands(Nm.Find.if(O.One, has, zero, v, lo, hi)))) ->
+  Is(O.One.stands(Nm.Find.if(O.One, has, zero, O.One.change(v, n, typed, O.Kept.far(gone, j)), lo2, hi2))):
   match has zero:
     case True{} _:
       +ej = Np.same.eq(j, k, node_same(U32.is_eq(i, h), j, k, eh))
-      %Equal.sym(R.Name(), j, k, ej) : Is(O.One.is_kept(O.One.change(v, n, typed, O.Kept.far(gone, _))))
-      %Equal.sym(Bool, O.Kept.far(gone, k), True{}, hf) : Is(O.One.is_kept(O.One.change(v, n, typed, _)))
-      change_kept(v, n, typed, x)
+      %Equal.sym(R.Name(), j, k, ej) : Is(O.One.stands(O.One.change(v, n, typed, O.Kept.far(gone, _))))
+      %Equal.sym(Bool, O.Kept.far(gone, k), True{}, hf) : Is(O.One.stands(O.One.change(v, n, typed, _)))
+      change_has(v, n, typed, x)
     case False{} True{}:
       l(x)
     case False{} False{}:
       r(x)
 
-def change_find(ones: Nm.Trie<O.One>, +n: R.Name(), +typed: Bool, +gone: Maybe<&2, Nm.Trie<Bool>>, +b: U32, +h: U32, +k: R.Name(), +hf: Is(O.Kept.far(gone, k)), x: Is(O.One.is_kept(Nm.Trie.find(O.One, ones, b, h, k)))) ->
-  Is(O.One.is_kept(Nm.Trie.find(O.One, O.Ones.change(ones, n, typed, gone), b, h, k))):
+def change_find(ones: Nm.Trie<O.One>, +n: R.Name(), +typed: Bool, +gone: Maybe<&2, Nm.Trie<Bool>>, +b: U32, +h: U32, +k: R.Name(), +hf: Is(O.Kept.far(gone, k)), x: Is(O.One.stands(Nm.Trie.find(O.One, ones, b, h, k)))) ->
+  Is(O.One.stands(Nm.Trie.find(O.One, O.Ones.change(ones, n, typed, gone), b, h, k))):
   match ones:
     case Nm.Trie.empty{}:
       x
@@ -227,20 +229,36 @@ def change_find(ones: Nm.Trie<O.One>, +n: R.Name(), +typed: Bool, +gone: Maybe<&
         y => change_find(lo, n, typed, gone, U32.shr(b), h, k, hf, y), y => change_find(hi, n, typed, gone, U32.shr(b), h, k, hf, y), x)
 
 # a 1 of the core that stays of a def far from the change stays
-def kept_change(+ones: Nm.Trie<O.One>, +n: R.Name(), +typed: Bool, +gone: Maybe<&2, Nm.Trie<Bool>>, +k: R.Name(), +hf: Is(O.Kept.far(gone, k)), h: Is(O.Ones.kept(ones, k))) -> Is(O.Ones.kept(O.Ones.change(ones, n, typed, gone), k)):
-  Np.to.get(O.One, m => Is(O.One.is_kept(m)), k, O.Ones.change(ones, n, typed, gone),
-    change_find(ones, n, typed, gone, Nm.Name.hash(k), Nm.Name.hash(k), k, hf, Np.to.find(O.One, m => Is(O.One.is_kept(m)), k, ones, h)))
+def has_change(+ones: Nm.Trie<O.One>, +n: R.Name(), +typed: Bool, +gone: Maybe<&2, Nm.Trie<Bool>>, +k: R.Name(), +hf: Is(O.Kept.far(gone, k)), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(O.Ones.change(ones, n, typed, gone), k)):
+  Np.to.get(O.One, m => Is(O.One.stands(m)), k, O.Ones.change(ones, n, typed, gone),
+    change_find(ones, n, typed, gone, Nm.Name.hash(k), Nm.Name.hash(k), k, hf, Np.to.find(O.One, m => Is(O.One.stands(m)), k, ones, h)))
 
-def more_if(m: Maybe<&2, O.One>, +ones: Nm.Trie<O.One>, +j: R.Name(), +ks: R.Names(), +k: R.Name(), em: {Nm.Trie.get(O.One, j, ones) == m : Maybe<&2, O.One>}, h: Is(O.Ones.kept(ones, k))) -> Is(O.Ones.kept(O.Ones.more.if(m, j, ks, ones), k)):
+def has_set_if(b: Bool, +ones: Nm.Trie<O.One>, +j: R.Name(), +k: R.Name(), +v: Maybe<&2, O.One>, +eb: {Sd.Name.is_eq(k, j) == b : Bool}, hv: Is(O.Ones.has(ones, j)) -> Is(O.One.stands(v)), h: Is(O.Ones.has(ones, k))) ->
+  Is(O.Ones.has(Nm.Trie.set(O.One, j, v, ones), k)):
+  match b:
+    case True{}:
+      +e : {k == j : R.Name()} = Np.name.eq(k, j, eb)
+      %Equal.sym(R.Name(), k, j, e) : Is(O.One.stands(Nm.Trie.get(O.One, _, Nm.Trie.set(O.One, j, v, ones))))
+      %Equal.sym(Maybe<&2, O.One>, Nm.Trie.get(O.One, j, Nm.Trie.set(O.One, j, v, ones)), v, Np.get.same(O.One, j, v, ones)) : Is(O.One.stands(_))
+      hv((%e : Is(O.Ones.has(ones, _)); h))
+    case False{}:
+      %Equal.sym(Maybe<&2, O.One>, Nm.Trie.get(O.One, k, Nm.Trie.set(O.One, j, v, ones)), Nm.Trie.get(O.One, k, ones), Np.get.other(O.One, k, j, v, ones, eb)) : Is(O.One.stands(_))
+      h
+
+# a 1 that stands stays when the trie gets a new value at j that stands whenever the old one did
+def has_set(+ones: Nm.Trie<O.One>, +j: R.Name(), +k: R.Name(), +v: Maybe<&2, O.One>, hv: Is(O.Ones.has(ones, j)) -> Is(O.One.stands(v)), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(Nm.Trie.set(O.One, j, v, ones), k)):
+  has_set_if(Sd.Name.is_eq(k, j), ones, j, k, v, {==}, hv, h)
+
+def more_if(m: Maybe<&2, O.One>, +ones: Nm.Trie<O.One>, +j: R.Name(), +ks: R.Names(), +k: R.Name(), em: {Nm.Trie.get(O.One, j, ones) == m : Maybe<&2, O.One>}, h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(O.Ones.more.if(m, j, ks, ones), k)):
   match m:
     case Some{O.One{+s, +shown, +stands}}:
-      Oq.set_kept(ones, j, k, Some{O.One{s, List.append(&2, R.Name(), ks, shown), stands}}, y => K.ff(Is(False{}), (%em : Is(O.One.is_kept(_)); y)), h)
+      has_set(ones, j, k, Some{O.One{s, List.append(&2, R.Name(), ks, shown), stands}}, y => (%em : Is(O.One.stands(_)); y), h)
     case Some{O.One.kept{}}:
       h
     case None{}:
       h
 
-def kept_more(+ones: Nm.Trie<O.One>, +j: R.Name(), +ks: R.Names(), +k: R.Name(), h: Is(O.Ones.kept(ones, k))) -> Is(O.Ones.kept(O.Ones.more(ones, j, ks), k)):
+def has_more(+ones: Nm.Trie<O.One>, +j: R.Name(), +ks: R.Names(), +k: R.Name(), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(O.Ones.more(ones, j, ks), k)):
   more_if(Nm.Trie.get(O.One, j, ones), ones, j, ks, k, {==}, h)
 
 def Old(+i: D.Instance, +w: World(), +c: Sl.Change) -> Maybe<&2, Bk.Def>:
@@ -274,8 +292,8 @@ def part_one(+i: D.Instance, +w: World(), +c: Sl.Change, +kp: Bool, +x0: Sh.Shel
 
 # a name of the closed ks, apart from what goes, that had a 1 of the core that stays has it after the change
 def one_one(+i: D.Instance, +w: World(), +c: Sl.Change, +names: Nm.Trie<Bool>, +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +ones: Nm.Trie<O.One>, +ks: R.Names(), +hc: St.Closed(D.Instance.fill(i, w), ks),
-  +hn: {Th.Names.has(ks, Sl.Change.name(c)) == False{} : Bool}, +g: Nm.Trie<Bool>, +eg: {Gone(x0, c) == Some{g} : Maybe<&2, Nm.Trie<Bool>>}, +k: R.Name(), +hk: Is(Th.Names.has(ks, k)), o: Is(O.Ones.kept(ones, k))) ->
-  Is(O.Ones.kept(Ones2(i, w, c, names, ones, Some{g}), k)):
+  +hn: {Th.Names.has(ks, Sl.Change.name(c)) == False{} : Bool}, +g: Nm.Trie<Bool>, +eg: {Gone(x0, c) == Some{g} : Maybe<&2, Nm.Trie<Bool>>}, +k: R.Name(), +hk: Is(Th.Names.has(ks, k)), o: Is(O.Ones.has(ones, k))) ->
+  Is(O.Ones.has(Ones2(i, w, c, names, ones, Some{g}), k)):
   +f = D.Instance.fill(i, w)
   +n = Sl.Change.name(c)
   +x = Sh.Shelf.users(x0)
@@ -283,7 +301,7 @@ def one_one(+i: D.Instance, +w: World(), +c: Sl.Change, +names: Nm.Trie<Bool>, +
   +ap = Eu.apart(x, f, ex, ks, hc, n, hn, g, Eu.walk(x, n, g, eg))
   +far : Is(O.Kept.far(Some{g}, k)) = (%Equal.sym(Bool, Y.Marks.has(k, g), False{}, R.every_has(ks, k, z => {Y.Marks.has(z, g) == False{} : Bool}, ap, hk)) : Is(Bool.not(_)); {==})
   +typed = E.Change.is_typed(Nm.Trie.get(Bool, n, names), c, Old(i, w, c))
-  kept_more(O.Ones.change(ones, n, typed, Some{g}), n, E.Change.refs(c, Old(i, w, c)), k, kept_change(ones, n, typed, Some{g}, k, far, o))
+  has_more(O.Ones.change(ones, n, typed, Some{g}), n, E.Change.refs(c, Old(i, w, c)), k, has_change(ones, n, typed, Some{g}, k, far, o))
 
 # each name of js that is in a part or has a 1 of the core that stays, is so after the change
 def known_map(js: R.Names(), +i: D.Instance, +w: World(), +c: Sl.Change, +kp: Bool, +names: Nm.Trie<Bool>, +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +el: Fl.Fits(Sl.Instance.open(i), w),
@@ -300,13 +318,13 @@ def known_map(js: R.Names(), +i: D.Instance, +w: World(), +c: Sl.Change, +kp: Bo
       +nf = Sl.Defs.names(D.Instance.fill(i, w))
       +hk = K.and.l(Th.Names.has(ks, k), Th.Names.within(rest, ks), hj)
       +hkf = K.and.l(Th.Names.has(nf, k), Th.Names.within(rest, nf), hb)
-      +a = K.and.l(Bool.or(V.Parts.has(parts, k), O.Ones.kept(ones, k)), V.Known.all(rest, parts, ones), h)
-      K.and.i(Bool.or(V.Parts.has(P2, k), O.Ones.kept(O2, k)), V.Known.all(rest, P2, O2),
-        Ok.or_case(V.Parts.has(parts, k), O.Ones.kept(ones, k), Is(Bool.or(V.Parts.has(P2, k), O.Ones.kept(O2, k))), a,
-          p => Ns.or.l(V.Parts.has(P2, k), O.Ones.kept(O2, k), part_one(i, w, c, kp, x0, ex0, el, parts, ps, fs, ok2, ks, hc, hn, g, eg, k, hk, hkf, p)),
-          o => Ns.or.r(V.Parts.has(P2, k), O.Ones.kept(O2, k), one_one(i, w, c, names, x0, ex0, ones, ks, hc, hn, g, eg, k, hk, o))),
+      +a = K.and.l(Bool.or(V.Parts.has(parts, k), O.Ones.has(ones, k)), V.Known.all(rest, parts, ones), h)
+      K.and.i(Bool.or(V.Parts.has(P2, k), O.Ones.has(O2, k)), V.Known.all(rest, P2, O2),
+        Ok.or_case(V.Parts.has(parts, k), O.Ones.has(ones, k), Is(Bool.or(V.Parts.has(P2, k), O.Ones.has(O2, k))), a,
+          p => Ns.or.l(V.Parts.has(P2, k), O.Ones.has(O2, k), part_one(i, w, c, kp, x0, ex0, el, parts, ps, fs, ok2, ks, hc, hn, g, eg, k, hk, hkf, p)),
+          o => Ns.or.r(V.Parts.has(P2, k), O.Ones.has(O2, k), one_one(i, w, c, names, x0, ex0, ones, ks, hc, hn, g, eg, k, hk, o))),
         known_map(rest, i, w, c, kp, names, x0, ex0, el, parts, ps, ones, fs, ok2, ks, hc, hn, g, eg, K.and.r(Th.Names.has(ks, k), Th.Names.within(rest, ks), hj),
-          K.and.r(Th.Names.has(nf, k), Th.Names.within(rest, nf), hb), K.and.r(Bool.or(V.Parts.has(parts, k), O.Ones.kept(ones, k)), V.Known.all(rest, parts, ones), h)))
+          K.and.r(Th.Names.has(nf, k), Th.Names.within(rest, nf), hb), K.and.r(Bool.or(V.Parts.has(parts, k), O.Ones.has(ones, k)), V.Known.all(rest, parts, ones), h)))
 
 def known_case(v: Bool, +i: D.Instance, +w: World(), +c: Sl.Change, +kp: Bool, +names: Nm.Trie<Bool>, +en: {names == Hi.Known(Sl.Instance.book(i)) : Nm.Trie<Bool>}, +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>,
   +el: Fl.Fits(Sl.Instance.open(i), w), +parts: List<&2, V.Part>, +ps: Sp.Every(V.Part, parts, p => Sp.Part.Ok(i, w, p)), +ones: Nm.Trie<O.One>, +fs: List<&2, V.Failed>, +ok2: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, x0, f)),
