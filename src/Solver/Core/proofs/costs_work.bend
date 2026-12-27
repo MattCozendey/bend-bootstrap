@@ -169,32 +169,6 @@ def pays(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>
 # So much is paid
 # ---------------
 
-def ends_paid(+n: Nat, +j: V.Job, +left: Nat, +t: V.Tried, +t2: V.Tried, +et: {V.Tried.x(t2) == V.Tried.x(t) : Sh.Shelf}, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, n), hl: Go.Le(left, n),
-  +hk: Go.Part.held(ks, V.Tried.x(t)), fit: Go.Fit(V.Tried.x(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i), 0n, V.Run{j, left}), st: V.Stay) -> Go.After<ks, Sl.Instance.open(i), over, 0n, Go.Worked.t(Go.Go(n, V.Work.run{t2, V.Run{j, left}}, i, names, over, q, False{}, st))>:
-  match fit:
-    case Sp.And{Sp.And{Sp.And{+ep, _}, _}, +sv}:
-      +x = V.Tried.x(t)
-      +open = Sl.Instance.open(i)
-      +c = V.Names.part(ks, x)
-      +hs = E.And.r(Go.Le(0n, Go.Job.step(j)), {V.Job.serves(j, ks, c, open) == True{} : Bool}, Go.serves_job(j, left, 0n, ks, c, open, sv))
-      +ex = Equal.sym(Sh.Shelf, V.Tried.x(t2), V.Tried.x(t), et)
-      Go.pay(n, left, j, t2, i, names, over, q, False{}, st, w => Go.After<ks, open, over, 0n, Go.Worked.t(w)>, hn, hl,
-        m => Go.ran_after(V.Job.stays(j), j, t2, st, m, i, names, over, q, False{}, ks, ea, 0n,
-          Go.Starts{
-            (%ex : {V.Job.serves(j, ks, V.Names.part(ks, _), open) == True{} : Bool}; hs),
-            K.le.of_zero(Go.Job.step(j)),
-            (%ex : {Go.Job.part(j) == V.Names.part(Go.Job.asked(j), _) : V.Part}; ep),
-            (%ex : {Y.Names.in(ks, V.Part.s(V.Names.part(ks, _))) == True{} : Bool}; hk), Go.serves_stays(j, left, 0n, ks, c, open, sv)}))
-
-def paid(n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), +hk: Go.Part.held(ks, V.Tried.x(t)), hn: Go.Le(1n, n), hl: Go.Le(Price(ks, Sl.Instance.open(i), t), n), p: Pays<Go.Wo(t, i, names, over, q, False{}), t, i, ks>, +fits: Bool, st: V.Stay) ->
-  Go.After<ks, Sl.Instance.open(i), over, 0n, Go.All(n, t, i, names, over, q, False{}, fits, st)>:
-  match n p:
-    case 0n _:
-      K.ff(Go.After<ks, Sl.Instance.open(i), over, 0n, Go.All(0n, t, i, names, over, q, False{}, fits, st)>, hn)
-    case 1n++m Pays{+j, +left, +rest, +e, +el, _, _, +fit}:
-      %Equal.sym(V.Work, Go.Wo(t, i, names, over, q, False{}), V.Work.run{Go.Runs(t, rest), V.Run{j, left}}, e) : Go.After<ks, Sl.Instance.open(i), over, 0n, Go.Worked.t(Go.Go(1n+m, _, i, names, over, q, False{}, V.Stay.or(fits, st, V.Tried.x(t))))>
-      ends_paid(1n+m, j, left, t, Go.Runs(t, rest), Go.runs_x(t, rest), i, names, over, q, ks, ea, hn, (%Equal.sym(Nat, left, Price(ks, Sl.Instance.open(i), t), el) : Go.Le(_, 1n+m); hl), hk, fit, V.Stay.or(fits, st, V.Tried.x(t)))
-
 # A part of it is paid
 # --------------------
 
