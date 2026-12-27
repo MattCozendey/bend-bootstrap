@@ -267,13 +267,13 @@ def Goal.ways.of(q: K.Q, +g: G.Goal, +w: U32, +d: U32) -> Ways:
         q => q = Cl.Clear(q)
         K.If(Ways, S.Ref.is(w, S.K.EQL()), q,
           q => K.Row(Ways, q, w, q => _ => +a => +b => _ =>
-          K.On(Ways, Cl.Put(q, a), q => +x =>
-          K.On(Ways, Cl.Put(q, b), q => +y =>
+          K.On(Ways, Cl.Put.deep(3n, q, a), q => +x =>
+          K.On(Ways, Cl.Put.deep(3n, q, b), q => +y =>
           K.If(Ways, Bool.or(U32.is_zero(x), U32.is_zero(y)), q,
             q => Ways{q, Nil{}},
             q => Ways.on(Ways, Rules(q, vs, x, y, a, b), q => +rs =>
             Ways{q, List.reverse(&2, Way, rs)}))))),
-          q => K.On(Ways, Cl.Add(64n, q, t), q => +x =>
+          q => K.On(Ways, Cl.Put.deep(3n, q, t), q => +x =>
           K.If(Ways, U32.is_zero(x), q,
             q => Ways{q, ms},
             q => Ways.on(Ways, Rules(q, vs, x, 0, t, 0), q => +rs =>
