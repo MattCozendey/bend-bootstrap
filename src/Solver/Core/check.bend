@@ -1023,10 +1023,18 @@ def Fact.type(+t: U32, y: Ex) -> Ex & U32:
     case Ex.fun{q, d, e, k}:
       (Ex.fun{q, d, e, k}, 0)
 
-def Fact.known.if(none: Bool, s: S.St, c: Cx, t: U32, y: Ex, u: U32) -> Job:
-  match none:
+# a fact of a type is kept from the empty context alone: there a closed term is typed in any context
+def Fact.at(top: Bool, s: S.St, c: Cx, t: U32, y: Ex, u: U32) -> Job:
+  match top:
     case True{}:
       Job.fact{s, c, t, y, u}
+    case False{}:
+      Check.of(s, c, t, y)
+
+def Fact.known.if(none: Bool, s: S.St, +c: Cx, t: U32, y: Ex, u: U32) -> Job:
+  match none:
+    case True{}:
+      Fact.at(U32.is_zero(Cx.l(c)), s, c, t, y, u)
     case False{}:
       Job.done{s, 1, Nil{}}
 
