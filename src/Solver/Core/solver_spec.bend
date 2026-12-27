@@ -439,17 +439,17 @@ def Has(core: Unit, at: D.Position) -> Type:
 # The value of the proposer is not looked at
 def Kept.Represents(-K: Type, kept: F.Kept<K>, i: D.Instance) -> Data:
   match kept:
-    case F.Kept{c, _}:
+    case F.Kept{c, _, _}:
       Represents(c, i)
 
 def Session.Serves(-K: Type, s: F.Session<K>, i: D.Instance, batch: List<&2, D.Question>, implied: Contract.ImpliedVerdict) -> Data:
   match s:
-    case F.Session{s, _}:
+    case F.Session{s, _, _}:
       Serves(s, i, batch, implied)
 
 def Session.Covers(-K: Type, s: F.Session<K>, at: Nat) -> Data:
   match s:
-    case F.Session{s, _}:
+    case F.Session{s, _, _}:
       Covers(s, at)
 
 # The solver, for any proposer (./search.bend). A session goes on after `done`: then the core gets more room for the
