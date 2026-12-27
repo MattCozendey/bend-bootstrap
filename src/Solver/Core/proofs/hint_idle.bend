@@ -214,7 +214,7 @@ def rest_ends(+n: Nat, t: V.Tried, +i: D.Instance, +fuel: U32, +qs: Sm.Qs(), +na
 # the page after the work y: what Co.paid says of it, and something is known of each question, or no fuel is left
 def paid(y: V.Worked & V.Stay, +i: D.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +qs: Sm.Qs(), +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
   ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +ok: W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, y)), g: G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, y))>,
-  hs: Sp.Stay.Ok(Pair.snd(V.Worked, V.Stay, y), Sp.Stay.book(i)), hr: Rests(Pair.fst(V.Worked, V.Stay, y), Sl.Instance.open(i), Sp.Names.marked(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), qs), -R: V.Paid & V.Stay -> Type,
+  hs: Sp.Stay.Part<Pair.snd(V.Worked, V.Stay, y), i>, hr: Rests(Pair.fst(V.Worked, V.Stay, y), Sl.Instance.open(i), Sp.Names.marked(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), qs), -R: V.Paid & V.Stay -> Type,
   k: Sm.Goes(i, qs, Co.At(i, t, more, turns), fuel, R)) ->
   R(V.Paid.of(y, i, Sp.Names.marked(i), Co.Bad(i), Co.Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), more, turns, fuel)):
   match y ok g hr:
@@ -228,7 +228,7 @@ def paid(y: V.Worked & V.Stay, +i: D.Instance, +t: V.Tried, +more: List<&2, V.Tr
 
 # the work of the core from Co.At, with the core that stays; it ends when nothing is wanted, or with no fuel
 def work_at(+i: D.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +qs: Sm.Qs(), +again: Bool, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
-  ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), st: V.Stay, hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), -R: V.Paid & V.Stay -> Type, k: Sm.Goes(i, qs, Co.At(i, t, more, turns), fuel, R)) ->
+  ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), st: V.Stay, hs: Sp.Stay.Part<st, i>, -R: V.Paid & V.Stay -> Type, k: Sm.Goes(i, qs, Co.At(i, t, more, turns), fuel, R)) ->
   R(V.Compiled.work(Co.At(i, t, more, turns), fuel, qs, again, st)):
   +names = Sp.Names.marked(i)
   +over = V.Open.over(Sl.Instance.open(i), V.Tried.x(t))
@@ -243,7 +243,7 @@ def Goal(+i: D.Instance, +fuel: U32, +qs: Sm.Qs(), +again: Bool, st: V.Stay, -R:
 
 # after the work of the core something is known of each question, or no fuel is left: k gets the work with that, what
 # the compiled instance after it says, and the core that stays after it
-def work_ends(c: V.Compiled, +i: D.Instance, +fuel: U32, +qs: Sm.Qs(), +again: Bool, st: V.Stay, r: Sp.Represents(c, i), hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), -R: V.Paid & V.Stay -> Type, k: Sm.Goes(i, qs, c, fuel, R)) ->
+def work_ends(c: V.Compiled, +i: D.Instance, +fuel: U32, +qs: Sm.Qs(), +again: Bool, st: V.Stay, r: Sp.Represents(c, i), hs: Sp.Stay.Part<st, i>, -R: V.Paid & V.Stay -> Type, k: Sm.Goes(i, qs, c, fuel, R)) ->
   R(V.Compiled.work(c, fuel, qs, again, st)):
   match c r:
     case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, +eg, ew, eo, +tt, ts, us}:
