@@ -367,7 +367,7 @@ def step.old(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +a: Nat, +i: Nat, +k: N
 def deep.of(+k: Nat, +h: Nat, e: {Nt.Flat.fits(h, k) == True{} : Bool}) -> Sp.Le(k, Nt.Flat.depth()):
   +a = Nat.is_le(k, Nt.Flat.depth())
   +b = Nt.Flat.is_at(k, h)
-  +c = U32.is_lt(U32.from_nat(Nt.Flat.code(h, k)), 8388608)
+  +c = U32.is_lt(U32.from_nat(Nt.Flat.code(h, k)), 33554432)
   K.and.l(a, b, K.and.l(a && b, c, K.and.l(a && b && c, Nt.Nat.fits(Nt.Flat.code(h, k)), e)))
 
 def step.new(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +a: Nat, +i: Nat, +k: Nat, +z: Sp.Tree, +t: A.Sh, +ea: List<&2, A.Row()>, +b: Nat, +m: Nat, +eb: List<&2, A.Row()>, +us: List<&2, A.Old>, +rest: List<&2, Nt.Wd>, +p: Nat, +q: Nat, +y: Nat, +pages: Nat, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Heal.found(fs), ih: Heal.less(d0, rest, p, q, y, pages, max, fs), +af: A.Dir.after(d0, ds), +arr: A.Arr(d0, a, i, k, z), +fines: Fines(d0, rest),
