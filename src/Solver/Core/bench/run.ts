@@ -7,6 +7,8 @@
 //
 // A part is a worker with a session of its own, which asks for a run of the defs in one batch. The book is read once: each
 // worker starts from a snapshot of that session.
+// The shares are closed under what their defs rest on (src/Solver/scripts/shares.ts); with CUT=1 they are runs of the book of one
+// count each, as before.
 // The env: SHOW=n how many defs that are not found to name, 25; ONLY=name one def.
 
 // imports
@@ -16,6 +18,7 @@ import { isMainThread, parentPort, Worker, workerData } from "node:worker_thread
 import { type Session, getSession, getTurn } from "../../../Session/host.ts";
 import { EFFORT, getAnswers, getReaches, getSharedSnapshot, sendBook } from "../../scripts/ask.ts";
 import { type Name, type Reaches, readRefs } from "../../scripts/protocol.ts";
+import { getShares } from "../../scripts/shares.ts";
 import { getDefs, getLetter } from "./book.ts";
 
 // types
@@ -75,13 +78,16 @@ if (isMainThread) {
   sendBook((command) => getTurn(session, command), (at, size) => bytes.subarray(at, at + size), []);
   const read = performance.now() - start;
   const names = getDefs(bytes).map(({ name }) => name);
-  const { ONLY: only, SHOW: show = "25" } = process.env;
+  const { ONLY: only, SHOW: show = "25", CUT: cut } = process.env;
   const asked = only === undefined ? names : [only];
   const count = Number(parts);
   const place = (i: number): number => Math.floor((i * asked.length) / count);
-  const results = count === 1
+  const planned = performance.now();
+  const shares = cut === "1" || only !== undefined ? Array.from({ length: count }, (_, i) => asked.slice(place(i), place(i + 1))) : getShares(readRefs([bytes]), count).shares;
+  console.log(`${shares.length} shares of ${shares.map((share) => share.length).join(", ")} defs, in ${(performance.now() - planned).toFixed(0)} ms`);
+  const results = shares.length === 1
     ? [getResult(session, names, asked, getReaches(() => readRefs([bytes])), 0)]
-    : await Promise.all(((snapshot) => Array.from({ length: count }, (_, i) => getWorked({ wasm, book, snapshot, names, share: asked.slice(place(i), place(i + 1)) })))(getSharedSnapshot(session)));
+    : await Promise.all(((snapshot) => shares.map((share) => getWorked({ wasm, book, snapshot, names, share })))(getSharedSnapshot(session)));
   const lost = results.flatMap((result) => result.lost);
   console.log(`${names.length} defs: found ${asked.length - lost.length}, not found ${lost.length}, ${(performance.now() - start).toFixed(0)} ms in all, read ${read.toFixed(0)} ms`);
   results.forEach(({ start, check, fuel, mib }) => console.log(`start ${start.toFixed(0)} ms, check ${check.toFixed(0)} ms, ${fuel} units of fuel, ${mib.toFixed(0)} MiB`));

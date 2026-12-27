@@ -5,8 +5,8 @@
 //
 // It writes the bytes of the book itself (bytes.ts), and sends them while it still does.
 //
-// Each thread asks for a share of the defs, in one batch of a session that holds the whole book. A share is a run of the order
-// in which each def comes after what it names, so two shares rest on few of the same defs, which each of their sessions checks.
+// Each thread asks for a share of the defs, in one batch of a session that holds the whole book. A session checks all that its
+// share rests on, so the shares are closed under it (shares.ts), and there are as few of them as the most costly def allows.
 // The sessions go on from a snapshot of the one that read the book (src/Session/host.ts); with FRESH=1 there is no
 // snapshot, and each reads the book itself. When a session ends by an error, its share is asked again in two halves. Each def
 // that is not found shows, with the reason.
@@ -32,9 +32,13 @@ import { getArgs } from "../../Shared/shared.ts";
 import { EFFORT, getAnswers, getReaches, getSharedSnapshot, sendBook, type Turn } from "./ask.ts";
 import { getWritten, writeBook, type Writing } from "./bytes.ts";
 import { getRefusal, type Instance, type Name, type Reaches, readRefs, type Row } from "./protocol.ts";
+import { getShares, type Shares } from "./shares.ts";
 import { getHintText } from "./show.ts";
 
 // types
+
+// the shares for at most count threads, once the bytes of the book are whole
+type Planning = Source & { readonly count: number };
 
 // a snapshot of a session that read the book, and the lines of its log
 type Copy = { readonly snapshot: SharedArrayBuffer; readonly lines: string };
@@ -158,7 +162,11 @@ const answerShare = ({ wasm, log, copy, names, share, ...source }: Task, tell: (
 
 if (!isMainThread) {
   if ("book" in workerData) writeBook(workerData as Writing);
-  else answerShare(workerData as Task, (answer) => parentPort?.postMessage(answer));
+  else if ("count" in workerData) {
+    const { bytes, written, count } = workerData as Planning;
+    getWritten(written, Number.POSITIVE_INFINITY);
+    parentPort?.postMessage(getShares(readRefs(getPieces(bytes)), count));
+  } else answerShare(workerData as Task, (answer) => parentPort?.postMessage(answer));
 } else {
   const [wasm, book, bytes, target] = getArgs("<solver.wasm>", "<BOOK.bendtt>", "<book bytes>", "<log>");
   const isFresh = process.env.FRESH === "1";
@@ -167,6 +175,8 @@ if (!isMainThread) {
   const written = new SharedArrayBuffer(8);
   const list = `${bytes}.names`;
   new Worker(import.meta.path, { workerData: { book, bytes, names: list, written } satisfies Writing });
+  const wanted = Math.max(1, Math.trunc(Number(process.env.THREADS)) || availableParallelism());
+  const planned = new Promise<Shares>((done) => new Worker(import.meta.path, { workerData: { bytes, written, count: wanted } satisfies Planning }).once("message", done));
   const copy = isFresh ? undefined : getCopy(new WebAssembly.Module(readFileSync(wasm)), { bytes, written });
   Bun.gc(true);
   say(isFresh ? "each session reads the book" : "the book is read, for all sessions (FRESH=1: for each one)");
@@ -174,18 +184,19 @@ if (!isMainThread) {
   const names = readFileSync(list, "utf8").split("\n").slice(0, -1);
   // in a part of the memory that is there
   const most = Math.max(1, Math.floor((MEMORY_SHARE * process.availableMemory()) / (MIB_OF_SESSION * MIB + ROOM_OF_BYTE * size)));
-  const threads = Math.min(Math.max(1, Math.trunc(Number(process.env.THREADS)) || availableParallelism()), most, Math.max(1, names.length));
-  say(`${names.length} defs to check in ${threads} threads`);
+  const plan = await planned;
+  const { shares, costs } = plan.shares.length <= most ? plan : getShares(readRefs(getPieces(bytes)), most);
+  const threads = shares.length;
+  say(`${names.length} defs to check in ${threads} threads, with shares of ${shares.map((share) => share.length).join(", ")} defs that rest on ${costs.map((cost) => `${(cost / MIB).toFixed(0)}`).join(", ")} MiB`);
   let [asked, lost] = [0, 0];
   const timer = setInterval(() => say(`${asked}/${names.length} defs answered`), STATUS_MS);
   const logs = Array.from({ length: threads }, (_, i) => `${target}.${i}`);
   logs.forEach((log) => writeFileSync(log, ""));
-  const place = (i: number): number => Math.floor((i * names.length) / threads);
   await Promise.all(
     logs.map(
       (log, i) =>
         new Promise<void>((done, fail) => {
-          const worker = new Worker(import.meta.path, { workerData: { wasm, log, bytes, written, copy, names, share: names.slice(place(i), place(i + 1)) } satisfies Task });
+          const worker = new Worker(import.meta.path, { workerData: { wasm, log, bytes, written, copy, names, share: shares[i] ?? [] } satisfies Task });
           worker.on("message", (answer: Answer) => {
             asked += answer.asked;
             lost += answer.lost.length;
