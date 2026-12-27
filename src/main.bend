@@ -10,7 +10,8 @@
 # So are the laws of the solver and of its program with commands (Law.All of Solver/Program/spec.bend, with the laws of
 # Solver/Core/solver_laws.bend), which the Lean files of src/Solver ask of the book, and that no silent solver meets
 # them (Solver/Core/proofs/solver_ties.bend). So is the proof that a part of a book with calls swapped by its laws gives
-# what the whole book gives (Claim.whole of Theory/parts.bend).
+# what the whole book gives (Claim.whole of Theory/parts.bend). So is the law of the compiler with its own parser
+# (Front/Gate/spec.bend): a module comes from a good book.
 
 import Base
 import ./Compiler/impl.bend as C
@@ -24,6 +25,7 @@ import ./Session/Server/impl.bend as Server
 import ./Solver/Program/proofs/main.bend as SolverProgram
 import ./Solver/Core/proofs/solver_ties.bend as SolverTies
 import ./Theory/proofs/part_whole.bend as TheoryProof
+import ./Front/Gate/proof.bend as GateProof
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

@@ -50,9 +50,10 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
+| 0 | **Floats:** a program with `F32` gives right numbers (the notes "A checker that reasons about floats" and "Floats and SIMD" below). Until then such a program still compiles (the owner, 2026-12-26) | `raytrace` and `nbody` give the right checksums, and the benchmarks have them | no |
 | 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **Mostly done;** "What is left of item 1" below waits for item 2 | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
 | 2 | **In progress. One solver that replaces the verdict,** new ("Item 2, the plan" below), without incremental checking at first: one function under the Solver Contract. A check is a question with no holes, and the synth is the same question with holes, so there is no separate checker | it reads the text of `bend -o`, answers `found` for each def of our own book in less time than the verdict from scratch (51 s on 4 cores, 2026-12-24), and `Law.Meets` and the law of 1.6 are proven and frozen, the last also for the whole book. | the two laws of 1.6 are approved (2026-12-24); still to approve: the bytes of a question and of an answer |
-| 3 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver, which gives it the type of each node | its book means the same as the one of `bend -o` (1.4), and an edit of one def works on that def alone | what the law of a front end says |
+| 3 | **The front end, for edits** (1.4). It is built: our solver checks its book. But each call reads the whole program | an edit of one def works on that def alone | no |
 | 4 | **The solver for the whole workflow:** incremental checking, tactics, and the synth with all its features (the ideas of 1.7, and each point of "Solver: notes on the synth and the search" in section 2) | a new tactic plugs in with no change elsewhere, a hole gets its body as a witness of `found`, and the yardstick of 1.7 is met | the law "up to one renaming" (section 4) |
 | 5 | **One server program** on the shared store | two clients check and compile two books in one server, and an equal def is checked once | no |
 | 6 | **The `bend3` command** (1.8) | two shells call it at once, with no server running, and one server starts | the parts of 1.8 that are only proposed |
@@ -275,9 +276,8 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
    - **100 times is for edits:** check only what a change touched (item 1).
    - **Tried, with no gain:** one flat array for the state (1.5 times slower), arrays with no log (1.8 times slower), heavy defs first with 4 threads, small loops for the letters of a name, a memory of types over all defs (10% of the steps), threads that skip bodies (2 to 3 s once each term is sent once), one compiled module for all threads.
 6. **A first comparison that unfolds nothing** (`855b5ed`, a design). It takes away the second limit above, and changes proven code.
-7. **From the file to the book,** with Bend's own parser: 0.35 s for a small file, 17.7 s for `src/solver.bend` (7,837 defs), of which 13 s write the terms. Our own parser replaces this step.
-8. **Proven laws as rewrites,** only where the user says so: `2e35f00`, `3a63ec7`, `081489e`, `686f2ad`, `a699cd5`, `c04ae03`, `8933cf2`, and the prototype `473ecb4`.
-9. **A certain no** (planned with the owner, 2026-12-26; no code yet). The contract has it: `None` is true only when the question is `Refuted`, so no answer can exist. Our solver never says it. It refuses with `Unknown` and a hint that gives the reason. A yes is safe without this. The gain is for agents: after a `None` they change the code or the law, and do not search for a proof that cannot exist.
+7. **Proven laws as rewrites,** only where the user says so: `2e35f00`, `3a63ec7`, `081489e`, `686f2ad`, `a699cd5`, `c04ae03`, `8933cf2`, and the prototype `473ecb4`.
+8. **A certain no** (planned with the owner, 2026-12-26; no code yet). The contract has it: `None` is true only when the question is `Refuted`, so no answer can exist. Our solver never says it. It refuses with `Unknown` and a hint that gives the reason. A yes is safe without this. The gain is for agents: after a `None` they change the code or the law, and do not search for a proof that cannot exist.
    - **The contract does not change.** `Law.Meets` already asks that each `None` is true. How often the solver must say it is a law of our own, one for each kind of mistake that we choose: for that kind it always says `None`, never `Unknown`.
    - **It cannot cover everything:** types may run almost any computation, so `Unknown` stays.
    - [ ] First, a value used twice, or a recursion that does not get smaller. `Book.Live` is a computed test, so the proof is that our live check gives the same result. State the law first.
@@ -350,7 +350,7 @@ Times with the reading of the text, one thread but where it says 4 cores, in a c
 
 **Why items 5 to 10 are in this order:** 5 needs the solver and the front end; 6 needs 5; 7 needs 6; 8 needs 2. Items 9 and 10 come last because the goal at the top of this file needs all the others first.
 
-**Why the solver is proven before the front end** (the owner, 2026-12-24): it does not wait for a parser, since `bend -o` already writes the text that it checks, and our own book is its first user. When its `found` is proven, a change of our source no longer needs the verdict each time. README 1.5 names the verdict, and only the owner changes that.
+When the solver's `found` is proven, a change of our source no longer needs the verdict each time. README 1.5 names the verdict, and only the owner changes that.
 
 ### 1.1 The shared store: layout first
 
@@ -409,16 +409,12 @@ Arrays of plain numbers, and of rows of them, are flat. Texts are not yet: point
 
 ### 1.4 The front end
 
-- **It has two jobs.** Parse: text to a tree. Elaborate: that tree to the kernel's form, with datatypes as pairs and tags, matches as the kernel's matches, and a copy of each template.
-- **It needs a checker inside it.** To elaborate, it must know the type of each node. `bend -o` takes them from Bend's JS check. Ours takes them from the solver, so that one check serves both. This is why the solver comes first.
-- **Not tried yet:** Bend's types and the kernel's types have different forms. Test a few hard cases before item 3 starts, since a bad result changes the solver's shape.
-- **Today's Bend2 syntax first.** The syntax of section 5 comes after. A tree with no syntax in it, between the two jobs, keeps the second job as it is.
-- **Two syntaxes over one tree** (planned with the owner, 2026-12-25; the parser is the likely next work after PR #21):
+- **Two syntaxes over one tree** (planned with the owner, 2026-12-25):
   - **The shape:** each syntax has a parser and a printer of its own. All give one shared tree with no syntax in it, and names, imports, types and the book come from that tree, once. The file extension picks the parser. A file may import a file of the other syntax.
   - **The rule:** a syntax changes only how something is written, never what can be said. So each feature of the language gets a form in both.
   - **The laws to state first** (not agreed yet): what a printer writes, its parser reads back as the same tree; so a file that is converted gives the same book.
   - **The tree keeps comments and layout,** or a conversion loses them.
-  - **The order:** design the tree and its laws for several syntaxes, then build one: today's Bend2, since all our source can test it against `bend -o`. The second one comes later and changes nothing after the tree.
+  - **The order:** today's Bend2 is built. The second one comes later and changes nothing after the tree.
   - **The cost:** two parsers, two printers and their proofs, and two sets of messages, format rules and docs. One syntax for each project keeps a swarm from mixing them.
   - [ ] Decide what the second syntax is: section 5, or the one with braces at its end.
 - **It keeps the place of each def and term in the source**, for traces and messages.
@@ -427,7 +423,6 @@ Arrays of plain numbers, and of rows of them, are flat. Texts are not yet: point
   - **Code that runs:** when one of the two gives a result, the other gives the same one, each with enough steps. When one never ends, the other never ends. Not every program ends: the kernel shows it only for the live part of a def that it accepts, and the front end also gets code that nobody has checked.
   - **Types and laws:** they do not run, so results say nothing about them, and a changed law would be a different claim. They are to be the same text as from `bend -o`, or equal by the kernel's conversion.
   - **The test:** compare each def with the one of `bend -o`. Equal text needs no look. Each other difference is one that we chose, with a reason why it means the same, and a proof for each kind of change where we can. All else is a fault.
-- **Its law is open:** the kernel has no source syntax, so a law can speak of our chosen changes, but not of the source text.
 
 ### 1.5 Speed of compiled programs: the order
 
@@ -709,7 +704,6 @@ Ideas without a decision. Each needs a measurement, or a second one, before any 
 - **A law may rest on README 1.6** for what compiled code gave.
 - **Frozen statements** (`src/statements.txt`) may gain lines and never change.
 - **No easy form first.** The work of a proof is no reason for a weaker design.
-- **No network front before the parser exists.** So the parser comes before `bend3`.
 - **Agents write source code** and never speak the server's protocol.
 - **Merging is for git and the file system,** not for the server (proposed on 2026-12-23).
 - **The second Lean law:** try to prove it for each larger book; if that is false, state it for the kept book.
@@ -736,7 +730,7 @@ and in which each def is good: so a def is proven only with each def that it res
 
 ### Proven and frozen
 
-The 15 laws. Their exact texts are in `src/Compiler/spec.bend` (the first eight), `src/Incremental/Engine/spec.bend`, `src/Session/Server/spec.bend` and `src/Compiler/Build/spec.bend`. `src/Session/spec.bend` defines the four properties that the laws for sessions state of the backend.
+The 16 laws. Their exact texts are in `src/Compiler/spec.bend` (the first eight), `src/Incremental/Engine/spec.bend`, `src/Session/Server/spec.bend`, `src/Compiler/Build/spec.bend` and `src/Front/Gate/spec.bend`. `src/Session/spec.bend` defines the four properties that the laws for sessions state of the backend.
 
 | Law | It says |
 | --- | --- |
@@ -752,6 +746,7 @@ The 15 laws. Their exact texts are in `src/Compiler/spec.bend` (the first eight)
 | `the_log_is_the_truth` | A replay of the log gives the same code. |
 | `every_function_has_the_right_origin` | Each function of a module belongs to the def and the form that its number says. |
 | `the_server_tells_the_log` | The reply to `G` is that log. |
+| `a_module_comes_from_a_good_book` | When our front end gives a module, each def of the book is well typed and live, and no name is there twice. The module is what the compiler gives for that book without defs that the program never uses. |
 
 No law speaks of time. The WASM engines and the host are trusted (README 1.6).
 
@@ -877,8 +872,8 @@ Each term has one sense in this file. An entry says what the thing is, and no mo
 - **First compile:** the compile of a book that the session has not seen.
 - **Edit:** a change of defs in a session, with the compile that follows.
 - **Fuel:** a limit on work, given by the caller. For the optimizer: how many defs it may put in place of calls. For the solver: how much it may try before it answers `unknown`.
-- **Law:** one of the 15 frozen Bend2 statements that the owner approved. `src/statements.txt` pins 26 names: these 15, and 11 of the Lean side. All other statements are lemmas, also where the source writes `law`.
-- **Frozen statements:** the texts of the 15 laws and of the Lean theorems whose fingerprints are in `src/statements.txt`.
+- **Law:** one of the 16 frozen Bend2 statements that the owner approved. `src/statements.txt` pins 27 names: these 16, and 11 of the Lean side. All other statements are lemmas, also where the source writes `law`.
+- **Frozen statements:** the texts of the 16 laws and of the Lean theorems whose fingerprints are in `src/statements.txt`.
 - **Untrusted compiler:** the TypeScript compiler of the `bend` submodule, with its JS and C targets.
 
 ### What exists: the backend
@@ -937,7 +932,7 @@ book that the kernel accepts and that has certain defs; those defs are Lean data
 `Reply`, `Put`, `Live`, with the defs that read and write them (`Cmd.read`, `Reply.put`,
 `Choices.put` and others, so `Choice` can have no new case), and each def of `Session/impl`, `Session/spec`,
 `Compiler/Link/numbers`, `Compiler/Build/spec`, `Incremental/Engine/spec`, `Incremental/impl`,
-`Session/Server/spec`; by type only the 15 laws and `Compiler.fuel`. All other compiler code
+`Session/Server/spec`; by type only the 16 laws and `Compiler.fuel`. All other compiler code
 is free. The steps of a change: (1) change or add Bend code outside the pinned list, and add
 no def to a pinned file; (2) prove each law again: `FRESH=1 bun src/verdict.ts`; (3)
 `src/Joining/scripts/Trusted.lean` checks that the book still has the generated defs; (4)

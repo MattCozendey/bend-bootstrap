@@ -1,0 +1,60 @@
+import Base
+import ../../Shared/shared.bend as Sd
+import ../../Book/impl.bend as Bk
+import ../../Compiler/impl.bend as C
+import ../../Compiler/Build/impl.bend as Bd
+import ../../Solver/Core/write.bend as Wr
+import ../Text/impl.bend as X
+import ./ask.bend as A
+import ./part.bend as P
+import ./size.bend as Z
+
+# Gate
+# ====
+#
+# The one way from what a front end writes to a result: our solver has to find each def of the book first.
+
+# what a front end makes of the source files of a program
+type Written is Data:
+  # the defs of a book
+  Written.book{ds: List<&2, Bk.Def>}
+  Written.refused{why: List<&2, Word(8n)>}
+
+# "Error: ", and then r
+def Error.of(r: X.Bytes) -> X.Bytes:
+  X.Bytes.cat(X.Bytes.of("Error: "), r)
+
+# The result
+# ----------
+
+# what C.Compiler.compile gives for the bytes of the book ds, which nobody writes
+def Module.build(+ds: List<&2, Bk.Def>) -> X.Bytes:
+  Bd.Bytes.build.of(Bd.Own{}, Z.Size.is_under(ds, 67108864), C.Compiler.fuel(), Some{ds})
+
+# left: the names that the solver does not find
+def Module.if(left: A.Names(), module: Bool, +ds: List<&2, Bk.Def>) -> X.Bytes:
+  match left module:
+    case Nil{} True{}:
+      Module.build(P.Book.part(ds))
+    case Nil{} False{}:
+      Wr.Write.book(ds)
+    case Con{k, _} _:
+      Error.of(X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds")))
+
+def Module.of(w: Written, module: Bool) -> X.Bytes:
+  match w:
+    case Written.book{+ds}:
+      Module.if(A.Book.left(ds), module, ds)
+    case Written.refused{why}:
+      Error.of(why)
+
+# the program with the front end write. p: the command, one byte, and then the source files
+#
+#   M   the WASM module of the program
+#   any other byte   the bytes of its book
+def Gate.main(write: List<&2, Word(8n)> -> Written, p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match p:
+    case Nil{}:
+      Error.of(X.Bytes.of("no command"))
+    case Con{b, r}:
+      Module.of(write(r), U32.is_eq(Sd.Byte.to_u32(b), 77))

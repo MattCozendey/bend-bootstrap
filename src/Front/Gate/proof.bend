@@ -1,0 +1,78 @@
+import Base
+import ../../Book/impl.bend as Bk
+import ../../Compiler/impl.bend as C
+import ../../Compiler/Build/impl.bend as Bd
+import ../../Compiler/Facts/proofs/groups.bend as Gr
+import ../../Compiler/proofs/build.bend as Bu
+import ../../Compiler/shared/wasm/kit.bend as K
+import ../../Program/impl.bend as Pg
+import ../../Solver/spec.bend as D
+import ../../Solver/Core/laws.bend as La
+import ../../Solver/Core/proofs/write.bend as Wp
+import ../../Solver/Core/write.bend as Wr
+import ../../Theory/impl.bend as Th
+import ../Text/impl.bend as X
+import ./ask.bend as A
+import ./impl.bend as G
+import ./part.bend as P
+import ./proofs/ask.bend as As
+import ./proofs/part.bend as Pp
+import ./proofs/size.bend as Sz
+import ./spec.bend as S
+
+# Gate: the proof of its law
+# ==========================
+
+def Bs() -> Data:
+  List<&2, Word(8n)>
+
+# The result
+# ----------
+
+# the gate gives the module of the bytes that it does not write
+def build.same(+ds: List<&2, Bk.Def>) -> {G.Module.build(ds) == C.Compiler.compile(Wr.Write.book(ds)) : Bs()}:
+  +p = Wr.Write.book(ds)
+  +n = C.Compiler.fuel()
+  %Bu.form.build(n, p) : {G.Module.build(ds) == _ : Bs()}
+  %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds}, Wp.read_write(ds)) : {G.Module.build(ds) == Bd.Bytes.build.of(Bd.Own{}, Bd.Bytes.are_few(p, 0), n, _) : Bs()}
+  %Sz.is_under_right(ds) : {G.Module.build(ds) == Bd.Bytes.build.of(Bd.Own{}, _, n, Some{ds}) : Bs()}
+  {==}
+
+def Whole(w: G.Written, m: Bs()) -> Type:
+  Sigma<Bs(), p => Sigma<List<&2, Bk.Def>, ds => Sigma<List<&2, Bs()>, js => {w == G.Written.book{ds} : G.Written} &
+    D.Defs.Good(ds, 0n, ds) & La.Defs.Distinct(ds) & {S.Defs.miss(S.Defs.without(ds, js), js) == True{} : Bool} &
+    {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool} & {Bk.Book.read(p) == Some{S.Defs.without(ds, js)} : Maybe<List<&2, Bk.Def>>} & {m == C.Compiler.compile(p) : Bs()}>>>
+
+# an error is no module
+def error.no(-X: Type, -r: Bs(), -m: Bs(), e: {G.Error.of(r) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> X:
+  K.ff(X, Equal.sym(Bool, True{}, False{}, (%Equal.sym(Bs(), G.Error.of(r), m, e) : {S.Bytes.begin(X.Bytes.of("Error: "), _) == False{} : Bool}; no)))
+
+# q: the defs that the compiler gets, which are ds without js
+def gave.of(+m: Bs(), +ds: List<&2, Bk.Def>, +q: List<&2, Bk.Def>, +js: List<&2, Bs()>, g: Gr.Good(ds), x: {S.Defs.miss(q, js) == True{} : Bool}, y: {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool},
+  +z: {q == S.Defs.without(ds, js) : List<&2, Bk.Def>}, e: {G.Module.build(q) == m : Bs()}) -> Whole(G.Written.book{ds}, m):
+  (a, b) = g
+  +p = Wr.Write.book(q)
+  (p, (ds, (js, ({==}, (a, (b, ((%z : {S.Defs.miss(_, js) == True{} : Bool}; x), (y, ((%z : {Bk.Book.read(p) == Some{_} : Maybe<List<&2, Bk.Def>>}; Wp.read_write(q)),
+    (%e : {_ == C.Compiler.compile(p) : Bs()}; build.same(q)))))))))))
+
+def gave(+m: Bs(), +ds: List<&2, Bk.Def>, +q: List<&2, Bk.Def>, g: Gr.Good(ds), w: Pp.Part(ds, q), e: {G.Module.build(q) == m : Bs()}) -> Whole(G.Written.book{ds}, m):
+  match w:
+    case (+js, (x, (y, z))):
+      gave.of(m, ds, q, js, g, x, y, z, e)
+
+def if.good(js: A.Names(), +ds: List<&2, Bk.Def>, +m: Bs(), i: {A.Book.left(ds) == js : A.Names()}, e: {G.Module.if(js, True{}, ds) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Whole(G.Written.book{ds}, m):
+  match js:
+    case Nil{}:
+      gave(m, ds, P.Book.part(ds), As.book.good(ds, i), Pp.part_right(ds), e)
+    case Con{+k, _}:
+      error.no(Whole(G.Written.book{ds}, m), X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds")), m, e, no)
+
+def of.good(w: G.Written, +m: Bs(), e: {G.Module.of(w, True{}) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Whole(w, m):
+  match w:
+    case G.Written.book{+ds}:
+      if.good(A.Book.left(ds), ds, m, {==}, e, no)
+    case G.Written.refused{+why}:
+      error.no(Whole(G.Written.refused{why}, m), why, m, e, no)
+
+def S.a_module_comes_from_a_good_book(write, files, m, e, no):
+  of.good(write(files), m, e, no)
