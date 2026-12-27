@@ -332,7 +332,7 @@ def Reg.marks() -> U32:
   50
 
 def Limits(q: Q) -> Q:
-  Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(q, Reg.wide(), 2), Reg.pass(), 5000), Reg.most(), 420), Reg.tries(), 80), Reg.uses(), 100000), Reg.rounds(), 3), Reg.norm(), 1500), Reg.conv(), 3000), Reg.price(), 1), Reg.ways(), 24), Reg.near(), 300)
+  Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(q, Reg.wide(), 2), Reg.pass(), 5000), Reg.most(), 420), Reg.tries(), 30), Reg.uses(), 100000), Reg.rounds(), 3), Reg.norm(), 1500), Reg.conv(), 3000), Reg.price(), 1), Reg.ways(), 24), Reg.near(), 300)
 
 # Budgets
 # -------
