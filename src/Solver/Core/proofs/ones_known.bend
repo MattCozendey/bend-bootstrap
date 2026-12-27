@@ -561,6 +561,39 @@ def stood_known(+ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def, +s: Small(), +nm: 
       Sp.Known{bs, j, ks, js, f, kept_name(bs, j, ks, k, db, nb, ab, hk), kept_name(ds, i, js, k, d, nm, at, hj), places(bs, j, ks, js, ds, i, k, db, d, f, nb, ab, hk, nm, at, once, hj, hd), hd, closed,
         seal_known(bs, j, ks, ds, i, k, s, d, f, db, nb, ab, hk, closed, small, nm, at, once, and_right(Th.Names.has(Sl.Defs.names(ds), k), Y.Marks.has(k, s), (%js_has(ds, s, k) : {_ == True{} : Bool}; hj)), sl)}
 
+# A 1 of the core that stays
+# --------------------------
+#
+# Its book is the whole book ds, so all that the def rests on is there, with its bodies, and no def is a head
+
+def names_same(ds: Defs()) -> {Sl.Defs.names(ds) == Pb.Book.names(ds) : Names()}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      %names_same(rest) : {Con{k, Sl.Defs.names(rest)} == Con{k, _} : Names()}
+      {==}
+
+def keep_names(+ds: Defs()) -> {ds == D.Defs.keep(ds, Sl.Defs.names(ds)) : Defs()}:
+  %Equal.sym(Names(), Sl.Defs.names(ds), Pb.Book.names(ds), names_same(ds)) : {ds == D.Defs.keep(ds, _) : Defs()}
+  Pb.keep_all(ds, Pb.Book.names(ds), Pb.names_in(ds))
+
+def seal_self(o: Bool, +ds: Defs(), +i: Nat, +X: Defs(), +eo: {Se.Def.flag(ds, i) == o : Bool}) -> Se.Seal<ds, i, X, X, o>:
+  match o:
+    case True{}:
+      Se.Seal.opaque{{==}}
+    case False{}:
+      Se.Seal.both{eo, Pk.heads_refl(Se.Sealed(X))}
+
+def kept_known(+ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, +at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, x: Sp.Kept.At<ds, k>) -> Sp.Known<ds, i>:
+  match x:
+    case Sp.Kept.At{+j, f, Sp.Def.At{d2, +g2, +n2}, +once, +closed}:
+      +ks = Sl.Defs.names(ds)
+      +ej : {j == i : Nat} = some_nat(j, i, Equal.trans(Maybe<&2, Nat>, Some{j}, Lv.Book.index(ds, k), Some{i}, Equal.sym(Maybe<&2, Nat>, Lv.Book.index(ds, k), Some{j}, once_index(ds, j, k, d2, n2, g2, once)), once_index(ds, i, k, d, nm, at, once)))
+      +kp = kept_name(ds, i, ks, k, d, nm, at, names_there(ds, i, k, d, nm, at))
+      +X = D.Defs.keep(ds, ks)
+      Sp.Known{ds, i, ks, ks, (%ej : L.Found<ds, _>; f), kp, kp, {==}, Pk.heads_refl(X), (%keep_names(ds) : {Sl.Defs.within(_, ks) == True{} : Bool}; closed), seal_self(Se.Def.flag(ds, i), ds, i, X, {==})}
+
 # The ones of a book
 # ------------------
 
@@ -600,6 +633,8 @@ def one_known(m: Maybe<&2, O.One>, +ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def,
       K.ff(Sp.Known<ds, i>, h)
     case Some{O.One{+s, _, True{}}}:
       stood_known(ds, i, k, d, s, nm, at, x)
+    case Some{O.One.kept{}}:
+      kept_known(ds, i, k, d, nm, at, x)
 
 # a name with a 1 that stands is known
 def known_of(+ds: Defs(), +ones: Nm.Trie<O.One>, +k: Name(), +i: Nat, -d: Bk.Def, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, name: {L.Def.name(d) == k : Name()}, h: {O.Ones.has(ones, k) == True{} : Bool}, ok: Sp.Ones.Ok(ds, ones)) -> Sp.Known<ds, i>:
