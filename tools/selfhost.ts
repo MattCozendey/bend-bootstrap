@@ -41,8 +41,8 @@ const work = resolve(workArg);
 const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 
-// the kernel's run also when the caller asks for the solver's
-run({ cmd: [process.execPath, join(REPO, "tools/verdict.ts"), work], env: { ...process.env, KERNEL: "1", SOLVER: "" } });
+// the kernel's run on the book of `bend -o`, also when the caller asks for others
+run({ cmd: [process.execPath, join(REPO, "tools/verdict.ts"), work], env: { ...process.env, BEND: "1", KERNEL: "1", SOLVER: "" } });
 const hash = getFileHash(at("main.bendtt"));
 run(getBend(join(REPO, "src/server.bend"), at("server.bendtt")));
 run(getBend(join(REPO, "src/front.bend"), at("front.bendtt")));

@@ -125,7 +125,7 @@ export const getJudge = (): Accepted => {
     process.exit(1);
   };
   const [folder] = process.env.ACCEPTED ? [resolve(process.env.ACCEPTED)] : getFolders().filter((folder) => FILES.every((file) => file in getRecord(folder).hashes));
-  if (folder === undefined || !existsSync(join(folder, RECORD))) return stop("no accepted book yet: run the kernel once (KERNEL=1 FRESH=1 bun tools/verdict.ts WORK)");
+  if (folder === undefined || !existsSync(join(folder, RECORD))) return stop("no accepted book yet: run the kernel once (BEND=1 KERNEL=1 FRESH=1 bun tools/verdict.ts WORK)");
   const changed = getChanged(folder);
   if (changed.length > 0) return stop(`the accepted book ${folder} changed since it joined: ${changed.join(", ")}. Take the folder away, and start from a kernel run`);
   const record = getRecord(folder);
