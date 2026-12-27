@@ -98,6 +98,11 @@ def Next.op(m: Maybe<&2, Infix>, +c: X.Cur, lvl: U32) -> Next:
       Bool.pick(Next, Infix.is_end(X.Cur.peek(c), Nat.is_eq(n, 1n), X.Cur.peek(X.Cur.move(n, c)), Bool.not(X.Cur.sp(c)), U32.is_lt(prc, lvl)),
         Next.stop{}, Next.infix{n, prc, r, act})
 
+# whether an operator of Infix.all can start with the character o
+def Infix.is_head(+o: U32) -> Bool:
+  Bool.or(Bool.or(Bool.or(U32.is_eq(o, 60), U32.is_eq(o, 45)), Bool.or(U32.is_eq(o, 38), U32.is_eq(o, 124))),
+    Bool.or(Bool.or(Bool.or(U32.is_eq(o, 62), U32.is_eq(o, 46)), Bool.or(U32.is_eq(o, 43), U32.is_eq(o, 42))), Bool.or(U32.is_eq(o, 47), U32.is_eq(o, 37))))
+
 def Next.of(+c: X.Cur, +lvl: U32) -> Next:
   +par = X.Cur.has(c, "(")
   +ind = X.Cur.has(c, "[")
@@ -106,7 +111,7 @@ def Next.of(+c: X.Cur, +lvl: U32) -> Next:
       u => Next.if(X.Cur.has(c, "!("), Next.bang{},
         u => Next.if(ind, Next.index{},
           u => Next.if(Bool.and(U32.is_zero(lvl), X.Cur.has(c, "=>")), Next.lam{},
-            u => Next.op(Infix.find(Infix.all, c), c, lvl))))))
+            u => Next.if(Bool.not(Infix.is_head(X.Cur.peek(c))), Next.stop{}, u => Next.op(Infix.find(Infix.all, c), c, lvl)))))))
 
 # Characters
 # ==========

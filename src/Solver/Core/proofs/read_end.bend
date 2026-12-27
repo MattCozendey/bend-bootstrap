@@ -70,7 +70,7 @@ def frozen_is(
 ) -> {C.St.freeze(C.St.known(St.st(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}), known)) == St.st(St.M{rows, book, S.Mask.small(), weak, n, 2, 2147483648, 0, St.World{heads, bm, t5, same, seen, log, logged, turn, n, open}}) : S.St}:
   %Equal.sym(U32, new, 0, nw) : {C.St.freeze(C.St.known(St.st(St.M{rows, heads, mask, weak, n, g, _, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}), known)) == St.st(St.M{rows, book, S.Mask.small(), weak, n, 2, 2147483648, 0, St.World{heads, bm, t5, same, seen, log, logged, turn, n, open}}) : S.St}
   %Equal.sym(Array<S.Def>, Kn.Rules.of(Ar.arr(S.Def, defs), known), Ar.arr(S.Def, t5), e5) :
-    {S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, book), S.Mask.small(), Ar.arr(S.Weak, weak), n, 2, 2147483648, 0, S.World{Ar.arr(S.Head, heads), bm, _, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, n, open}} == St.st(St.M{rows, book, S.Mask.small(), weak, n, 2, 2147483648, 0, St.World{heads, bm, t5, same, seen, log, logged, turn, n, open}}) : S.St}
+    {S.St{Ar.arr(S.Row, rows), 0, S.Stay{Ar.arr(S.Head, book), S.Mask.small(), Ar.arr(S.Weak, weak), n, 2, 2147483648, S.World{Ar.arr(S.Head, heads), bm, _, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, n, open}}} == St.st(St.M{rows, book, S.Mask.small(), weak, n, 2, 2147483648, 0, St.World{heads, bm, t5, same, seen, log, logged, turn, n, open}}) : S.St}
   {==}
 
 # Its meaning
@@ -121,14 +121,14 @@ def freeze_go(
   +no: St.NamesOk<N>, tb: Fz.Table<N, ds, w, St.World.defs(St.M.w(m))>
 ) -> Rr.Frozen<N, ds, w, d, C.St.freeze(C.St.known(St.st(m), known))>:
   match m kn tb:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}} Rr.KnownOk{+add, +double, +cmp, +sub, +mul, +nat, +inc, +word, +zero, +ek, p1, p2, p3, p4, p5, p6, p7, p8, p9} Fz.Table{+dn, +fd, +fn, +ln, +de}:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}} Rr.KnownOk{+add, +double, +cmp, +sub, +mul, +nat, +inc, +word, +zero, +wzero, +wnat, +ek, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11} Fz.Table{+dn, +fd, +fn, +ln, +de}:
       +hr = Fz.room_of(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok)
       +a : Nat = 1n+List.length(&2, Mg.Ent, w)
       +hn = K.le.trans(a, Nat.add(a, U32.to_nat(left)), P.Pow(d), K.le.add(a, U32.to_nat(left)), hr)
-      +h16 = K.le.trans(16n, List.length(&2, Mg.Name, N), P.Pow(dn), Ru.sixteen(N, no), ln)
+      +h23 = K.le.trans(23n, List.length(&2, Mg.Name, N), P.Pow(dn), Ru.known_room(N, no), ln)
       freeze_with(N, ds, w, d, rows, heads, mask, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, open, ok, known, fi, so, hn, (%Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : {Nat.is_le(_, P.Pow(d)) == True{} : Bool}; hn), dn, fn, ln,
-        (%Equal.sym(Kn.Known, known, Kn.Known{add, double, cmp, sub, mul, nat, inc, word, zero}, ek) : Ru.Tabled<N, ds, w, dn, Kn.Rules.of(Ar.arr(S.Def, defs), _)>;
-         Ru.rules(N, no, ds, w, dn, Ru.Facts{False{}, rows, St.ok_rows(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok), T.pow_fits(dn, fn), h16, St.read_uncut(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok, {==})}, defs, fd, de, pl, add, double, cmp, sub, mul, nat, inc, word, zero, p1, p2, p3, p4, p5, p6, p7, p8, p9)))
+        (%Equal.sym(Kn.Known, known, Kn.Known{add, double, cmp, sub, mul, nat, inc, word, zero, wzero, wnat}, ek) : Ru.Tabled<N, ds, w, dn, Kn.Rules.of(Ar.arr(S.Def, defs), _)>;
+         Ru.rules(N, no, ds, w, dn, Ru.Facts{False{}, rows, St.ok_rows(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok), T.pow_fits(dn, fn), h23, St.read_uncut(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok, {==})}, defs, fd, de, pl, add, double, cmp, sub, mul, nat, inc, word, zero, wzero, wnat, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)))
 
 def freeze_at(
   +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>, pl: Rr.Plain(m), +known: Kn.Known, kn: Rr.KnownOk<N, w, known>, fi: Rr.Firsts<N, w>, so: Fr.Solid(ds), l: Fz.Listed<w>

@@ -22,13 +22,15 @@ def «gateVersion.Char.arms» : Def :=
 def «gateVersion.Front_2f_Gate_2f_impl_3a_Written» : Def :=
   ⟨"Front_2f_Gate_2f_impl_3a_Written",
     (Term.Typ (Term.Lab "Q2")),
-    (Term.Sig Quan.Q1 (Term.Enu ["Front_2f_Gate_2f_impl_3a_Written.book", "Front_2f_Gate_2f_impl_3a_Written.refused"]) (Term.App Quan.Q1 (Term.Ref "Front_2f_Gate_2f_impl_3a_Written.arms") (Term.Var 0))),
+    (Term.Sig Quan.Q1 (Term.Enu ["Front_2f_Gate_2f_impl_3a_Written.book", "Front_2f_Gate_2f_impl_3a_Written.refused",
+ "Front_2f_Gate_2f_impl_3a_Written.short"]) (Term.App Quan.Q1 (Term.Ref "Front_2f_Gate_2f_impl_3a_Written.arms") (Term.Var 0))),
     false⟩
 
 def «gateVersion.Front_2f_Gate_2f_impl_3a_Written.arms» : Def :=
   ⟨"Front_2f_Gate_2f_impl_3a_Written.arms",
-    (Term.All Quan.Q1 (Term.Enu ["Front_2f_Gate_2f_impl_3a_Written.book", "Front_2f_Gate_2f_impl_3a_Written.refused"]) (Term.Typ (Term.Lab "Q2"))),
-    (Term.Mat "Front_2f_Gate_2f_impl_3a_Written.book" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")) (Term.Enu ["()"])) (Term.Mat "Front_2f_Gate_2f_impl_3a_Written.refused" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) Term.Efq)),
+    (Term.All Quan.Q1 (Term.Enu ["Front_2f_Gate_2f_impl_3a_Written.book", "Front_2f_Gate_2f_impl_3a_Written.refused",
+ "Front_2f_Gate_2f_impl_3a_Written.short"]) (Term.Typ (Term.Lab "Q2"))),
+    (Term.Mat "Front_2f_Gate_2f_impl_3a_Written.book" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")) (Term.Enu ["()"])) (Term.Mat "Front_2f_Gate_2f_impl_3a_Written.refused" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) (Term.Mat "Front_2f_Gate_2f_impl_3a_Written.short" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) Term.Efq))),
     false⟩
 
 def «gateVersion.Front_2f_Gate_2f_spec_3a_Bytes.begin» : Def :=
@@ -53,6 +55,24 @@ def «gateVersion.Front_2f_Gate_2f_spec_3a_Defs.without» : Def :=
   ⟨"Front_2f_Gate_2f_spec_3a_Defs.without",
     (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")) (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")))),
     (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Prj (Term.Mat "Book_2f_impl_3a_Def" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Solver_2f_spec_3a_Defs.keep.if") (Term.App Quan.Q1 (Term.Ref "Bool.not") (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Theory_2f_impl_3a_Names.has") (Term.Var 0)) (Term.Var 5)))) (Term.Tup Quan.Q1 (Term.Lab "Book_2f_impl_3a_Def") (Term.Tup Quan.Q1 (Term.Var 5) (Term.Tup Quan.Q1 (Term.Var 4) (Term.Tup Quan.Q1 (Term.Var 3) (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))))))) (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Front_2f_Gate_2f_spec_3a_Defs.without") (Term.Var 1)) (Term.Var 0)))) Term.Efq))) Term.Efq))))))))) Term.Efq))) Term.Efq))),
+    false⟩
+
+def «gateVersion.Front_2f_Gate_2f_spec_3a_Law.Module.Seals» : Def :=
+  ⟨"Front_2f_Gate_2f_spec_3a_Law.Module.Seals",
+    (Term.Typ (Term.Lab "Q1")),
+    (Term.All Quan.Q1 (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Ref "Front_2f_Gate_2f_impl_3a_Written")) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.All Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Front_2f_Gate_2f_impl_3a_Gate.main") (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Var 3) (Term.Var 0)))) (Term.App Quan.Q1 (Term.Ref "Front_2f_Gate_2f_spec_3a_Command.module") (Term.Var 1))) (Term.Var 0) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))) (Term.All Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Front_2f_Gate_2f_spec_3a_Bytes.begin") (Term.App Quan.Q1 (Term.Ref "Front_2f_Text_2f_impl_3a_Bytes.of") (Term.Tup Quan.Q1 (Term.Lab "SCon") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Chr") (Term.Tup Quan.Q1 (Term.Ref "U32.lit69") (Term.Lab "()"))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "SCon") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Chr") (Term.Tup Quan.Q1 (Term.Ref "U32.lit114") (Term.Lab "()"))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "SCon") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Chr") (Term.Tup Quan.Q1 (Term.Ref "U32.lit114") (Term.Lab "()"))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "SCon") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Chr") (Term.Tup Quan.Q1 (Term.Ref "U32.lit111") (Term.Lab "()"))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "SCon") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Chr") (Term.Tup Quan.Q1 (Term.Ref "U32.lit114") (Term.Lab "()"))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "SCon") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Chr") (Term.Tup Quan.Q1 (Term.Ref "U32.lit58") (Term.Lab "()"))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "SCon") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Chr") (Term.Tup Quan.Q1 (Term.Ref "U32.lit32") (Term.Lab "()"))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "SNil") (Term.Lab "()")) (Term.Lab "()")))) (Term.Lab "()")))) (Term.Lab "()")))) (Term.Lab "()")))) (Term.Lab "()")))) (Term.Lab "()")))) (Term.Lab "()")))))) (Term.Var 1)) (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) (Term.Ref "Bool")) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")) (Term.All Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.Var 5) (Term.Var 4)) (Term.Tup Quan.Q1 (Term.Lab "Front_2f_Gate_2f_impl_3a_Written.book") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))) (Term.Ref "Front_2f_Gate_2f_impl_3a_Written")) (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")) (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Solver_2f_Core_2f_laws_3a_Defs.Resealed") (Term.Var 2)) (Term.Var 0)) (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.Ref "Front_2f_Gate_2f_spec_3a_Opaques.Good") (Term.Var 1)) (Term.Tup Quan.Q1 (Term.Lab "Zero") (Term.Lab "()"))) (Term.Var 1)) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Solver_2f_spec_3a_Defs.Good") (Term.Var 2)) (Term.Tup Quan.Q1 (Term.Lab "Zero") (Term.Lab "()"))) (Term.Var 2)))))))))))),
+    false⟩
+
+def «gateVersion.Front_2f_Gate_2f_spec_3a_Opaque.Good» : Def :=
+  ⟨"Front_2f_Gate_2f_spec_3a_Opaque.Good",
+    (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")) (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.Ref "Book_2f_impl_3a_Def") (Term.Typ (Term.Lab "Q1")))))),
+    (Term.Prj (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Solver_2f_spec_3a_Def.Good") (Term.Var 2)) (Term.Var 1)) (Term.Var 0))))) Term.Efq) (Term.Mat "False" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Ref "Unit")))) Term.Efq) Term.Efq))),
+    false⟩
+
+def «gateVersion.Front_2f_Gate_2f_spec_3a_Opaques.Good» : Def :=
+  ⟨"Front_2f_Gate_2f_spec_3a_Opaques.Good",
+    (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")) (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")) (Term.Typ (Term.Lab "Q1"))))),
+    (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Ref "Unit") Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Prj (Term.Mat "Book_2f_impl_3a_Def" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Sigma") (Term.Lab "Q1")) (Term.Lab "Q1")) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Front_2f_Gate_2f_spec_3a_Opaque.Good") (Term.Var 1)) (Term.Var 6)) (Term.Var 5)) (Term.Tup Quan.Q1 (Term.Lab "Book_2f_impl_3a_Def") (Term.Tup Quan.Q1 (Term.Var 4) (Term.Tup Quan.Q1 (Term.Var 3) (Term.Tup Quan.Q1 (Term.Var 2) (Term.Tup Quan.Q1 (Term.Var 1) (Term.Lab "()")))))))) (Term.Lam Quan.Q0 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.Ref "Front_2f_Gate_2f_spec_3a_Opaques.Good") (Term.Var 7)) (Term.Tup Quan.Q1 (Term.Lab "Succ") (Term.Tup Quan.Q1 (Term.Var 6) (Term.Lab "()")))) (Term.Var 1)))) Term.Efq))) Term.Efq))))))))) Term.Efq))) Term.Efq))))),
     false⟩
 
 def «gateVersion.Front_2f_Gate_2f_spec_3a_Term.miss» : Def :=
@@ -146,6 +166,9 @@ def gateVersion : List Def :=
    «gateVersion.Front_2f_Gate_2f_spec_3a_Command.module»,
    «gateVersion.Front_2f_Gate_2f_spec_3a_Defs.miss»,
    «gateVersion.Front_2f_Gate_2f_spec_3a_Defs.without»,
+   «gateVersion.Front_2f_Gate_2f_spec_3a_Law.Module.Seals»,
+   «gateVersion.Front_2f_Gate_2f_spec_3a_Opaque.Good»,
+   «gateVersion.Front_2f_Gate_2f_spec_3a_Opaques.Good»,
    «gateVersion.Front_2f_Gate_2f_spec_3a_Term.miss»,
    «gateVersion.Front_2f_Text_2f_impl_3a_Bytes»,
    «gateVersion.Front_2f_Text_2f_impl_3a_Bytes.of»,

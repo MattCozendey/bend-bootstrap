@@ -34,7 +34,7 @@ type Em is Data:
 # now, model: what of the book shows (Eval/wnf.bend); said: whether each type that the source wrote goes out, so that the solver
 # judges it. Without it, those go out that the kernel needs, as in a book of `bend -o`
 type St is Data:
-  St{h: H.Heap, bk: T.Book, ns: X.Names, now: U32, model: Bool, said: Bool, em: Em}
+  St{h: H.Heap, bk: T.Book, ns: X.Names, now: U32, model: Bool, said: Bool, em: Em, tt: T.Tab<U32>}
 
 type Exn is Data:
   # the def k is refused
@@ -140,57 +140,68 @@ def C.set(s: St) -> C(Unit):
 
 def St.heap(s: St) -> H.Heap:
   match s:
-    case St{h, _, _, _, _, _, _}:
+    case St{h, _, _, _, _, _, _, _}:
       h
 
 def St.book(s: St) -> T.Book:
   match s:
-    case St{_, bk, _, _, _, _, _}:
+    case St{_, bk, _, _, _, _, _, _}:
       bk
 
 def St.names(s: St) -> X.Names:
   match s:
-    case St{_, _, ns, _, _, _, _}:
+    case St{_, _, ns, _, _, _, _, _}:
       ns
 
 def St.em(s: St) -> Em:
   match s:
-    case St{_, _, _, _, _, _, em}:
+    case St{_, _, _, _, _, _, em, _}:
       em
 
 def St.said(s: St) -> Bool:
   match s:
-    case St{_, _, _, _, _, said, _}:
+    case St{_, _, _, _, _, said, _, _}:
       said
+
+# the kernel's names that ../items.bend's Name.tt gave, by the names of the source
+def St.tt(s: St) -> T.Tab<U32>:
+  match s:
+    case St{_, _, _, _, _, _, _, tt}:
+      tt
+
+def St.with_tt(s: St, k: U32, j: U32) -> St:
+  match s:
+    case St{h, bk, ns, now, model, said, em, tt}:
+      St{h, bk, ns, now, model, said, em, T.Tab.put(U32, tt, k, j)}
 
 def St.with_heap(s: St, h: H.Heap) -> St:
   match s:
-    case St{_, bk, ns, now, model, said, em}:
-      St{h, bk, ns, now, model, said, em}
+    case St{_, bk, ns, now, model, said, em, tt}:
+      St{h, bk, ns, now, model, said, em, tt}
 
 def St.with_book(s: St, bk: T.Book) -> St:
   match s:
-    case St{h, _, ns, now, model, said, em}:
-      St{h, bk, ns, now, model, said, em}
+    case St{h, _, ns, now, model, said, em, tt}:
+      St{h, bk, ns, now, model, said, em, tt}
 
 def St.with_names(s: St, ns: X.Names) -> St:
   match s:
-    case St{h, bk, _, now, model, said, em}:
-      St{h, bk, ns, now, model, said, em}
+    case St{h, bk, _, now, model, said, em, tt}:
+      St{h, bk, ns, now, model, said, em, tt}
 
 def St.with_em(s: St, em: Em) -> St:
   match s:
-    case St{h, bk, ns, now, model, said, _}:
-      St{h, bk, ns, now, model, said, em}
+    case St{h, bk, ns, now, model, said, _, tt}:
+      St{h, bk, ns, now, model, said, em, tt}
 
 def St.at(s: St, now: U32, model: Bool) -> St:
   match s:
-    case St{h, bk, ns, _, _, said, em}:
-      St{h, bk, ns, now, model, said, em}
+    case St{h, bk, ns, _, _, said, em, tt}:
+      St{h, bk, ns, now, model, said, em, tt}
 
 def St.view(s: St, rigid: Bool) -> W.View:
   match s:
-    case St{_, bk, _, now, model, _, _}:
+    case St{_, bk, _, now, model, _, _, _}:
       W.View{bk, rigid, now, model}
 
 def C.said() -> C(Bool):
@@ -382,4 +393,4 @@ def B.t() -> U32: 4294967284
 
 # the state that the emission of the book bk begins with
 def St.first(bk: T.Book, ns: X.Names, said: Bool) -> St:
-  St{H.Heap.first, bk, ns, 4294967295, False{}, said, Em{Nil{}, T.Tip{}, T.Tip{}, Nil{}, T.Tip{}, T.Tip{}, Nil{}, False{}, T.Tip{}, T.Tip{}}}
+  St{H.Heap.first, bk, ns, 4294967295, False{}, said, Em{Nil{}, T.Tip{}, T.Tip{}, Nil{}, T.Tip{}, T.Tip{}, Nil{}, False{}, T.Tip{}, T.Tip{}}, T.Tip{}}

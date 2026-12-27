@@ -206,7 +206,7 @@ def got_is(m: St.M, +a: U32, +b: U32) -> {Cv.Same.get(St.st(m), a, b) == Cv.Know
   match m:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}}:
       %Equal.sym(Array<S.Same> & S.Same, Array.get(S.Same, Ar.arr(S.Same, same), Cv.Same.slot(a, b)), (Ar.arr(S.Same, same), P.At(S.Same, same, Cv.Same.slot(a, b))), P.get_is(S.Same, same, Cv.Same.slot(a, b))) : {
-        Cv.Same.got(_, a, b, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left)
+        Cv.Same.sought(Cv.Same.got(_, a, b, g, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open), Ar.arr(S.Row, rows), left, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new)
         == Cv.Known{St.st(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}), Cv.Same.hit(P.At(S.Same, same, Cv.Same.slot(a, b)), g, a, b)} : Cv.Known}
       {==}
 

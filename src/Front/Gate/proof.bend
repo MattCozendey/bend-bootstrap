@@ -74,6 +74,8 @@ def of.good(w: G.Written, +m: Bs(), e: {G.Module.of(w, True{}) == m : Bs()}, no:
       if.good(A.Book.left(ds), ds, m, {==}, e, no)
     case G.Written.refused{+why}:
       error.no(Whole(G.Written.refused{why}, m), why, m, e, no)
+    case G.Written.short{+bs}:
+      error.no(Whole(G.Written.short{bs}, m), X.Bytes.of("a book that the solver can judge"), m, e, no)
 
 def S.a_module_comes_from_a_good_book(write, files, m, e, no):
   of.good(write(files), m, e, no)

@@ -29,12 +29,21 @@ import ./Front/Emit/state.bend as S
 import ./Front/Emit/laws.bend as La
 import ./Front/Emit/solve.bend as Q
 import ./Front/Emit/impl.bend as E
+import ./Front/Short/ids.bend as Id
 import ./Front/Gate/impl.bend as G
 
-def Written.of(r: S.Out<List<&2, Kr.Def>>) -> G.Written:
+def Written.ok(short: Bool, ds: List<&2, Kr.Def>, +ns: X.Names) -> G.Written:
+  match short:
+    case True{}:
+      G.Written.short{Id.Ids.book(ds, ns)}
+    case False{}:
+      G.Written.book{Kr.Defs.book(ds, ns, Nil{})}
+
+# short: the book goes out as its bytes with each name once, for the command U
+def Written.of(r: S.Out<List<&2, Kr.Def>>, short: Bool) -> G.Written:
   match r:
     case S.Got{S.Run{s, _}, ds}:
-      G.Written.book{Kr.Defs.book(ds, S.St.names(s), Nil{})}
+      Written.ok(short, ds, S.St.names(s))
     case S.Exc{S.Run{s, _}, S.Exn.bad{k, why}}:
       G.Written.refused{X.Bytes.cat(X.Names.text(S.St.names(s), k), X.Bytes.cat(X.Bytes.of(": expected "), X.Bytes.of(why)))}
     case S.Exc{_, S.Exn.out{_, why}}:
@@ -44,8 +53,9 @@ def Written.of(r: S.Out<List<&2, Kr.Def>>) -> G.Written:
     case S.Exc{_, _}:
       G.Written.refused{X.Bytes.of("a circle of defs")}
 
-# the book of the program that was read, for a module or not. said: whether each type that the source wrote is in it
-def Program.write(r: L.Res, module: Bool, said: Bool) -> G.Written:
+# the book of the program that was read, for a module or not. said: whether each type that the source wrote is in it; without
+# them, the book goes out as the bytes of the command U
+def Program.write(r: L.Res, module: Bool, +said: Bool) -> G.Written:
   match r:
     case L.Res.bad{path, at, why}:
       G.Written.refused{X.Bytes.cat(path, X.Bytes.cat(X.Bytes.of(":"), X.Bytes.cat(X.Bytes.num(at), X.Bytes.cat(X.Bytes.of(": expected "), why))))}
@@ -54,7 +64,7 @@ def Program.write(r: L.Res, module: Bool, said: Bool) -> G.Written:
       Written.of(S.C.bind(Unit, List<&2, Kr.Def>, La.Book.laws(), u => do S.C<List<&2, Kr.Def>>:
         +ds : List<&2, Kr.Def> <- E.Book.emit()
         S.C.if(Unit, module, u => S.C.bind(Unit, Unit, La.Book.no_bare(ds), u => La.Book.runs()), u => S.C.pure(Unit, Unit{}))
-        return ds)(S.Run{S.St.first(P.World.book(w), P.World.names(w), said), Q.Ses.first}))
+        return ds)(S.Run{S.St.first(P.World.book(w), P.World.names(w), said), Q.Ses.first}), Bool.not(said))
 
 # what the command c, and then the files of a program, ask for: the front end of Gate/spec.bend's law
 def Front.write(c: Word(8n), files: List<&2, Word(8n)>) -> G.Written:

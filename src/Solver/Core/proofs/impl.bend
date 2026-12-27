@@ -587,7 +587,7 @@ def Mark.b(r: C.Mark) -> U32:
 
 def Mark.left(r: C.Mark) -> U32:
   match r:
-    case C.Mark{S.St{_, _, _, _, _, _, _, x, _}, _, _}:
+    case C.Mark{S.St{_, x, _}, _, _}:
       x
 
 def left_is(m: St.M, -us: Array<U32>, -b: U32) -> {Mark.left(C.Mark{St.st(m), us, b}) == St.M.left(m) : U32}:

@@ -14,6 +14,7 @@ import ./spine.bend as Sp
 import ./eval_runs.bend as Rn
 import ./eval_store.bend as Es
 import ./eval_job.bend as J
+import ./kind_way.bend as KW
 
 # The machine at a head
 # =====================
@@ -313,7 +314,7 @@ def at_ref(
 def at_kind(
   -c: St.Ctx, -w: Mg.Rows, k: Nat, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, +he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
   v: Mg.Viewed(St.Ctx.N(c), w, h, Mg.Form(k), k, H)
-) -> J.Stepped<c, w, m, T0, E.At.kind(k, St.st(m), t0, h, xs)>:
+) -> J.Stepped<c, w, m, T0, E.At.kind(KW.At.old(k), St.st(m), t0, h, xs)>:
   match k:
     case 0n:
       end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
@@ -386,6 +387,7 @@ def at_spine(
   match o:
     case Sp.Opened{+h, +xs, +call, +H, +XS, e, ec, +ph, th, px, eq}:
       %Equal.sym(E.Spine, r, E.Spine{St.st(m), h, xs, call}, e) : J.Stepped<c, w, m, T0, E.At.spine(_, t0)>
+      %Equal.sym(Nat, E.At.way(S.Ref.kind(h)), KW.At.old(U32.to_nat(S.Ref.kind(h))), KW.at_way(h)) : J.Stepped<c, w, m, T0, E.At.kind(_, St.st(m), t0, h, xs)>
       at_kind(c, w, Mg.Knd(h), m, ok, hc, T0, t0, h, xs, H, XS, J.Here{p0, ph, th, px, (%Equal.sym(Bk.Term, Sp.Calls(XS, H), Z, eq) : St.May<m, J.Runs(c, T0, _)>; q)}, Mg.Is.view.at(St.Ctx.N(c), w, h, H, ph))
 
 # no step is left
@@ -404,16 +406,27 @@ def at_if(
     case False{} J.Here{p0, ph, th, px, q} _:
       at_spine(c, w, m, ok, hc, T0, t0, Sp.Calls(XS, H), E.Spine.open(S.Steps.of(h), E.Spine.of(St.st(m), h, xs)), p0, q, Sp.spine_open(S.Steps.of(h), c, w, m, ok, True{}, h, xs, H, XS, ph, th, px))
 
+# E.At.tick, after its step is taken
+def Tick(r: S.St & Bool, t0: U32, h: U32, xs: E.Args) -> E.Job:
+  (s, over) = r
+  E.At.if(over, s, t0, h, xs)
+
+def tick_is(m: St.M, t0: U32, h: U32, xs: E.Args) -> {E.At.tick(St.st(m), t0, h, xs) == Tick(S.St.tick(St.st(m)), t0, h, xs) : E.Job}:
+  match m:
+    case St.M{rows, heads, mask, weak, n, g, new, left, v}:
+      {==}
+
 def at_ticked(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, -r: S.St & Bool, s: Sl.Ticked<c, w, m, r>
-) -> J.Stepped<c, w, m, T0, E.At.tick(r, t0, h, xs)>:
+) -> J.Stepped<c, w, m, T0, Tick(r, t0, h, xs)>:
   match s:
     case Sl.Ticked{+m2, +b, e, ok, +la, o}:
-      %Equal.sym(S.St & Bool, r, (St.st(m2), b), e) : J.Stepped<c, w, m, T0, E.At.tick(_, t0, h, xs)>
+      %Equal.sym(S.St & Bool, r, (St.st(m2), b), e) : J.Stepped<c, w, m, T0, Tick(_, t0, h, xs)>
       J.stepped_later(c, w, m, w, m2, T0, E.At.if(b, St.st(m2), t0, h, xs), la, at_if(c, w, b, m2, ok, hc, T0, t0, h, xs, H, XS, J.here_later(c, w, m, w, m2, T0, t0, h, xs, H, XS, la, he), o))
 
 # the machine stands at h
 def at_step(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>
-) -> J.Stepped<c, w, m, T0, E.At.tick(S.St.tick(St.st(m)), t0, h, xs)>:
+) -> J.Stepped<c, w, m, T0, E.At.tick(St.st(m), t0, h, xs)>:
+  %Equal.sym(E.Job, E.At.tick(St.st(m), t0, h, xs), Tick(S.St.tick(St.st(m)), t0, h, xs), tick_is(m, t0, h, xs)) : J.Stepped<c, w, m, T0, _>
   at_ticked(c, w, m, hc, T0, t0, h, xs, H, XS, he, S.St.tick(St.st(m)), Sl.tick(c, w, m, ok))

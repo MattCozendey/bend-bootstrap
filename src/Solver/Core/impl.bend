@@ -63,13 +63,10 @@ def Places.near(rows: Nat, n: Nat) -> Nat:
 # the store has 2^rows terms, 2^book heads and 2^names names. The finder of the book is the one that St
 # has while the book is read. Each step makes one term at most, so the steps are the terms that fit
 def St.new(+rows: Nat, +book: Nat, +names: Nat, left: U32) -> S.St:
-  S.St{
-    Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1),
-    Array.new(S.Weak, Places.near(rows, 20n), S.Weak{0, 0, 0}), 1, 1, 0, left,
-    S.World{
+  S.St{Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), left, S.Stay{Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Weak, Places.near(rows, 20n), S.Weak{0, 0, 0}), 1, 1, 0, S.World{
       Array.new(S.Head, Places.near(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
       Array.new(S.Same, Places.near(rows, 16n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
-      0, 0, 0, False{}}}
+      0, 0, 0, False{}}}}
 
 def Names.new(+letters: Nat, names: Nat) -> R.Names:
   R.Names{
@@ -105,18 +102,18 @@ def World.freeze(w: S.World, book: Array<S.Head>, mark: U32) -> S.World & Array<
 
 def St.frozen(r: S.World & Array<S.Head>, rows: Array<S.Row>, weak: Array<S.Weak>, n: U32) -> S.St:
   (w, heads) = r
-  S.St{rows, heads, S.Mask.small(), weak, n, 2, 2147483648, 0, w}
+  S.St{rows, 0, S.Stay{heads, S.Mask.small(), weak, n, 2, 2147483648, w}}
 
 def St.freeze.if(new: U32, zero: Bool, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, +n: U32, g: U32, left: U32, w: S.World) -> S.St:
   match zero:
     case True{}:
       St.frozen(World.freeze(w, heads, n), rows, weak, n)
     case False{}:
-      S.St{rows, heads, mask, weak, n, g, new, left, w}
+      S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}
 
 def St.freeze(s: S.St) -> S.St:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, +new, left, w}:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, +new, w}}:
       St.freeze.if(new, U32.is_zero(new), rows, heads, mask, weak, n, g, left, w)
 
 # the world for the check of the next def, and where its terms begin
@@ -130,16 +127,16 @@ def St.begun(stamps: Bool, r: S.World & U32, rows: Array<S.Row>, heads: Array<S.
   match stamps:
     case True{}:
       (w, mark) = r
-      S.St{rows, heads, S.Mask.small(), weak, mark, U32.and(U32.add(g, 2), 4294967294), 2147483648, left, w}
+      S.St{rows, left, S.Stay{heads, S.Mask.small(), weak, mark, U32.and(U32.add(g, 2), 4294967294), 2147483648, w}}
     case False{}:
       (w, _) = r
-      S.St{rows, heads, mask, weak, n, g, 2147483648, 0, w}
+      S.St{rows, 0, S.Stay{heads, mask, weak, n, g, 2147483648, w}}
 
 # the store for the check of the next def, with the steps left: a new even stamp forgets all, and when
 # there is none, all stays and there is no step
 def St.begin(s: S.St, open: Bool, left: U32) -> S.St:
   match s:
-    case S.St{rows, heads, mask, weak, n, +g, _, _, w}:
+    case S.St{rows, _, S.Stay{heads, mask, weak, n, +g, _, w}}:
       St.begun(U32.is_lt(g, 4294967280), World.begin(w, open), rows, heads, mask, weak, n, g, left)
 
 type Found is Type:
@@ -152,7 +149,7 @@ def Def.got(
 ) -> Found:
   (defs, x) = r
   Found{
-    S.St{rows, heads, mask, weak, n, g, new, left, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, x}
+    S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}}, x}
 
 def Def.world(
   w: S.World, k: U32,
@@ -165,7 +162,7 @@ def Def.world(
 
 def Def.of(s: S.St, k: U32) -> Found:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
       Def.world(w, k, rows, heads, mask, weak, n, g, new, left)
 
 # the byte of a def
@@ -219,9 +216,9 @@ type Used is Type:
 
 def St.used(s: S.St) -> Used:
   match s:
-    case S.St{rows, heads, mask, weak, +n, g, new, +left, S.World{book, bm, defs, same, seen, log, +logged, turn, mark, open}}:
+    case S.St{rows, +left, S.Stay{heads, mask, weak, +n, g, new, S.World{book, bm, defs, same, seen, log, +logged, turn, mark, open}}}:
       Used{
-        S.St{rows, heads, mask, weak, n, g, new, left, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, n, left, logged}
+        S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}}, n, left, logged}
 
 type Tell is Type:
   Tell{b: U32, c: Core}
@@ -250,12 +247,12 @@ def Core.one.at(r: Array<U32> & U32, s: S.St, ns: R.Names, count: U32, bad: Bool
 
 def St.marked(r: S.World & U32, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32) -> S.St & U32:
   (w, mark) = r
-  (S.St{rows, heads, mask, weak, n, g, new, left, w}, mark)
+  (S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, mark)
 
 # the number of the first term that is not of the book
 def St.mark(s: S.St) -> S.St & U32:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
       St.marked(S.World.mark(w), rows, heads, mask, weak, n, g, new, left)
 
 def Core.one.mark(r: S.St & U32, ns: R.Names, order: Array<U32>, +count: U32, bad: Bool, uses: Array<U32>, room: U32, known: Kn.Known, +whole: Bool, steps: U32, most: U32, reads: U32, +j: U32) -> Tell:
@@ -272,14 +269,12 @@ def Core.one(c: Core, i: U32) -> Tell:
 def Core.first() -> Core:
   Core{
     R.Reader{
-      S.St{
-        Array.new(S.Row, 0n, S.Row{0, 0, 0, 0, 0}), Array.new(S.Head, 0n, S.Head{0, 0}), 0, Array.new(S.Weak, 0n, S.Weak{0, 0, 0}), 1, 1, 0, 0,
-        S.World{
+      S.St{Array.new(S.Row, 0n, S.Row{0, 0, 0, 0, 0}), 0, S.Stay{Array.new(S.Head, 0n, S.Head{0, 0}), 0, Array.new(S.Weak, 0n, S.Weak{0, 0, 0}), 1, 1, 0, S.World{
           Array.new(S.Head, 0n, S.Head{0, 0}), 0, Array.new(S.Def, 0n, S.Def{0, 0, 0, 0}), Array.new(S.Same, 0n, S.Same{0, 0, 0, 0}),
-          Array.new(U32, 0n, 0), Array.new(U32, 0n, 0), 0, 0, 0, False{}}},
+          Array.new(U32, 0n, 0), Array.new(U32, 0n, 0), 0, 0, 0, False{}}}},
       R.Names{Array.new(R.Letter, 0n, R.Letter{0, 0, 0}), Array.new(U32, 0n, 0), 0, 0, 0, Array.new(U32, 0n, 0), 0, 0},
       Nil{}, Array.new(U32, 0n, 0), 0, True{}},
-    Array.new(U32, 0n, 0), 0, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0}, False{}, 0, 0, 0}
+    Array.new(U32, 0n, 0), 0, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, False{}, 0, 0, 0}
 
 def Reply.put(t: Tell, r: List<&2, Word(8n)>) -> Reply:
   match t:
@@ -335,8 +330,8 @@ def Core.is_whole(c: Core) -> Core & Bool:
 # too, and a book has each of its terms many times. When no step was left, none comes back
 def St.refill(s: S.St, room: U32) -> S.St:
   match s:
-    case S.St{rows, heads, mask, weak, +n, g, new, left, w}:
-      S.St{rows, heads, mask, weak, n, g, new, Bool.pick(U32, U32.is_zero(left), 0, U32.sub(room, n)), w}
+    case S.St{rows, left, S.Stay{heads, mask, weak, +n, g, new, w}}:
+      S.St{rows, Bool.pick(U32, U32.is_zero(left), 0, U32.sub(room, n)), S.Stay{heads, mask, weak, n, g, new, w}}
 
 def Reader.refill(r: R.Reader, room: U32) -> R.Reader:
   match r:
@@ -366,8 +361,8 @@ def Names.fit(ns: R.Names) -> R.Names & Bool:
 
 def St.known(s: S.St, k: Kn.Known) -> S.St:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
-      S.St{rows, heads, mask, weak, n, g, new, left, Kn.World.rules(w, k)}
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
+      S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, Kn.World.rules(w, k)}}
 
 # no more bytes may come (bad): the stack is gone, and the rows after the mark are those of a check
 def Core.frozen(r: S.St & U32, fit: R.Names & Bool, st: List<&2, U32>, order: Array<U32>, count: U32, bad: Bool, uses: Array<U32>, room: U32, +known: Kn.Known) -> Core:
@@ -455,13 +450,13 @@ def Core.reads.end(
         bs,
         Core{
           R.Reader{
-            S.St{rows, heads, mask, weak, n, g, new, left, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}},
+            S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}},
             ns, st, order, count, bad},
           uses, room, known, whole, steps, most, reads}}
 
 def Core.reads(c: Core) -> Reply:
   match c:
-    case Core{R.Reader{S.St{rows, heads, mask, weak, n, g, new, left, S.World{book, bm, defs, same, seen, log, +logged, turn, mark, +open}}, ns, st, order, +count, bad}, uses, room, known, whole, steps, most, reads}:
+    case Core{R.Reader{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, +logged, turn, mark, +open}}}, ns, st, order, +count, bad}, uses, room, known, whole, steps, most, reads}:
       Core.reads.end(
         Reads.add(U32.to_nat(logged), count, open, Reads{log, defs, Nil{}}),
         book, bm, same, seen, logged, turn, mark, open, rows, heads, mask, weak, n, g, new, left, ns, st, order, count, bad,

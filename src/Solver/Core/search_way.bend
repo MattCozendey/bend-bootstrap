@@ -14,7 +14,7 @@ import ./search_close.bend as Cs
 # (search_run.bend) goes on with it. Nothing here is trusted (search_kit.bend).
 
 # rule: the term e of the type t, on the arguments ts, the first one first: 0 is one that is not known. self: 1 for the
-# hole. make: the constructor lab, or 0 for a pair
+# hole, and 2 more when the arguments that are not known get no meta variables. make: the constructor lab, or 0 for a pair
 type Way is Data:
   Way.rule{e: U32, t: U32, ts: List<&2, U32>, self: U32}
   Way.make{lab: U32}
@@ -112,7 +112,12 @@ def Rule.put(ws: List<&2, List<&2, U32>>, q: K.Q, +e: U32, +t: U32, +self: U32, 
       Ways{q, out}
     case Con{+w, rest}:
       G.Terms.on(Ways, Cs.Way.terms(w, q), q => +ts =>
-      Rule.put(rest, q, e, t, self, Way.put(out, Way.rule{e, t, List.reverse(&2, U32, ts), self}, Terms.open(ts))))
+      +open = Terms.open(ts)
+      +w: Way = Way.rule{e, t, List.reverse(&2, U32, ts), self}
+      # a rule with arguments that the goal does not give comes twice: with meta variables, and with a guess from the
+      # context for each one (self + 2)
+      +old: List<&2, Way> = Bool.pick(List<&2, Way>, Bool.or(U32.is_zero(open), U32.is_eq(self, 1)), out, Way.put(out, Way.rule{e, t, List.reverse(&2, U32, ts), U32.add(self, 2)}, open))
+      Rule.put(rest, q, e, t, self, Way.put(old, w, open)))
 
 # the term e of the type t, whose end under n binders is c, for the goal of the node x; or of the nodes x and y, for an
 # equation. out: the ways before, the best one last
@@ -127,6 +132,15 @@ def Rule.ways(q: K.Q, +e: U32, +t: U32, +c: U32, +n: U32, +self: U32, +x: U32, +
       Lw.Ways.on(Ways, Lw.Match(4096n, q, Lw.Work.at{a, x}, none), q => +ws =>
       Lw.Ways.on(Ways, Lw.Match(4096n, q, Lw.Work.at{b, y}, ws), q => +ws =>
       Rule.put(ws, q, e, t, self, out))))))
+
+def Way.seen(ws: List<&2, Way>, +e: U32) -> Bool:
+  match ws:
+    case Nil{}:
+      False{}
+    case Con{Way.rule{+f, _, _, _}, rest}:
+      Bool.or(U32.is_eq(f, e), Way.seen(rest, e))
+    case Con{_, rest}:
+      Way.seen(rest, e)
 
 # the laws of the entry i and those after it, the ones that end as the goal does
 def Chain(n: Nat, q: K.Q, +i: U32, +root: U32, +place: U32, +x: U32, +y: U32, +most: U32, +out: List<&2, Way>) -> Ways:
@@ -144,9 +158,10 @@ def Chain(n: Nat, q: K.Q, +i: U32, +root: U32, +place: U32, +x: U32, +y: U32, +m
         K.On(Ways, K.Q.get(q, Lw.Entry(i, 1)), q => +c =>
         K.On(Ways, K.Q.get(q, Lw.Entry(i, 3)), q => +n =>
         K.On(Ways, K.Q.get(q, Lw.Entry(i, 5)), q => +side =>
-        # each law once: by its end, or by the left side of its equation as it stands
+        # each law once, by any entry: a side as it stands or evaluated, or a premise of a law whose end says what a
+        # variable is
         K.On(Ways, Lw.End.first(q, c), q => +first =>
-        K.If(Ways, Bool.or(U32.is_lt(place, at), Bool.or(Bool.not(U32.is_eq(first, side)), Bool.and(U32.is_zero(y), S.Ref.is(c, S.K.EQL())))), q,
+        K.If(Ways, Bool.or(U32.is_lt(place, at), Bool.or(Way.seen(out, S.Ref.ref(k)), Bool.and(U32.is_zero(y), S.Ref.is(c, S.K.EQL())))), q,
           q => Chain(p, q, next, root, place, x, y, most, out),
           q => K.Type.of(Ways, q, k, q => +t =>
           Ways.on(Ways, Rule.ways(q, S.Ref.ref(k), t, c, n, Bool.pick(U32, U32.is_eq(k, root), 1, 0), x, y, out), q => +out =>
@@ -164,17 +179,48 @@ def Hyps(vs: List<&2, G.V>, q: K.Q, +x: U32, +y: U32, +out: List<&2, Way>) -> Wa
         Ways.on(Ways, Rule.ways(q, v, t, c, n, 0, x, y, out), q => +out =>
         Hyps(rest, q, x, y, out))))
 
-# side: what the index has the laws of the goal by
-def Rules(q: K.Q, +vs: List<&2, G.V>, +x: U32, +y: U32, +side: U32) -> Ways:
-  Ways.on(Ways, Hyps(vs, q, x, y, Nil{}), q => +out =>
-  K.On(Ways, Lw.Head(1024n, q, side), q => +h =>
+# the laws under the head h, after out
+def Rules.head(q: K.Q, +h: U32, +x: U32, +y: U32, +out: List<&2, Way>) -> Ways:
   K.If(Ways, U32.is_zero(h), q,
     q => Ways{q, out},
     q => K.On(Ways, K.Q.get(q, K.Reg.root()), q => +root =>
     K.On(Ways, K.Q.get(q, K.Reg.place()), q => +place =>
     K.On(Ways, K.Q.get(q, U32.add(262144, h)), q => +i =>
     K.On(Ways, K.Q.get(q, K.Reg.ways()), q => +most =>
-    Chain(4096n, q, i, root, place, x, y, most, out))))))))
+    Chain(4096n, q, i, root, place, x, y, most, out))))))
+
+def Is.in(hs: List<&2, U32>, +h: U32) -> Bool:
+  match hs:
+    case Nil{}:
+      False{}
+    case Con{+g, rest}:
+      Bool.or(U32.is_eq(g, h), Is.in(rest, h))
+
+# the heads of the term t, as it stands and evaluated, that are not in hs
+def Heads.of(q: K.Q, +t: U32, +hs: List<&2, U32>) -> G.Terms:
+  K.If(G.Terms, U32.is_zero(t), q,
+    q => G.Terms{q, hs},
+    q => K.On(G.Terms, Lw.Head(1024n, q, t), q => +h =>
+    K.On(G.Terms, K.Q.norm(q, t), q => +v =>
+    K.On(G.Terms, Lw.Head(1024n, q, v), q => +g =>
+    +hs2 = Bool.pick(List<&2, U32>, Bool.or(U32.is_zero(h), Is.in(hs, h)), hs, Con{h, hs})
+    G.Terms{q, Bool.pick(List<&2, U32>, Bool.or(U32.is_zero(g), Is.in(hs2, g)), hs2, Con{g, hs2})}))))
+
+def Rules.heads(hs: List<&2, U32>, q: K.Q, +x: U32, +y: U32, +out: List<&2, Way>) -> Ways:
+  match hs:
+    case Nil{}:
+      Ways{q, out}
+    case Con{+h, rest}:
+      Ways.on(Ways, Rules.head(q, h, x, y, out), q => +out =>
+      Rules.heads(rest, q, x, y, out))
+
+# side, other: the sides of the goal, or its type and 0. The laws come by the heads of both sides, as they stand and
+# evaluated
+def Rules(q: K.Q, +vs: List<&2, G.V>, +x: U32, +y: U32, +side: U32, +other: U32) -> Ways:
+  Ways.on(Ways, Hyps(vs, q, x, y, Nil{}), q => +out =>
+  G.Terms.on(Ways, Heads.of(q, side, Nil{}), q => +hs =>
+  G.Terms.on(Ways, Heads.of(q, other, hs), q => +hs =>
+  Rules.heads(List.reverse(&2, U32, hs), q, x, y, out))))
 
 # Constructors
 # ------------
@@ -225,12 +271,12 @@ def Goal.ways.of(q: K.Q, +g: G.Goal, +w: U32, +d: U32) -> Ways:
           K.On(Ways, Cl.Put(q, b), q => +y =>
           K.If(Ways, Bool.or(U32.is_zero(x), U32.is_zero(y)), q,
             q => Ways{q, Nil{}},
-            q => Ways.on(Ways, Rules(q, vs, x, y, a), q => +rs =>
+            q => Ways.on(Ways, Rules(q, vs, x, y, a, b), q => +rs =>
             Ways{q, List.reverse(&2, Way, rs)}))))),
           q => K.On(Ways, Cl.Add(64n, q, t), q => +x =>
           K.If(Ways, U32.is_zero(x), q,
             q => Ways{q, ms},
-            q => Ways.on(Ways, Rules(q, vs, x, 0, t), q => +rs =>
+            q => Ways.on(Ways, Rules(q, vs, x, 0, t, 0), q => +rs =>
             Ways{q, List.append(&2, Way, List.reverse(&2, Way, rs), ms)}))))))
 
 def Goal.ways(q: K.Q, +g: G.Goal, +w: U32, +d: U32) -> Ways:

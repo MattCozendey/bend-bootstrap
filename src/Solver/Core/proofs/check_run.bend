@@ -159,16 +159,16 @@ def mot_soft(+c: St.Ctx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R0: Bk.Term, 
 def do_infer(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +cx: Ch.Cx, +t: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +px: B.CxIs(c, w, cx, cs, xs), +pt: St.Is(c, w, t, T0), +cv: Su.Covers(T0, xs), +so: St.May<m, J.Soft<c, cs, J.At(T0, xs), Bk.Term.Rfl{}>>, back: J.FinT(c, w, m, cs, J.At(T0, xs), Q)
-) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Infer.of(S.St.tick(St.st(m)), cx, t)), Q>:
-  then(c, p, ih1, w, m, Ch.Infer.of(S.St.tick(St.st(m)), cx, t), Q, In.step(c, ba, w, m, ok, cx, cs, xs, Q, t, T0, pt, P.ToInfer{px, cv, so, back}))
+) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Infer.of(St.st(m), cx, t)), Q>:
+  then(c, p, ih1, w, m, Ch.Infer.of(St.st(m), cx, t), Q, In.step(c, ba, w, m, ok, cx, cs, xs, Q, t, T0, pt, P.ToInfer{px, cv, so, back}))
 
 def do_check(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, +p0: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, back: J.Fin(w, m, J.Holds(c, cs, J.At(T0, xs), Y), Q)
-) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Check.of(S.St.tick(St.st(m)), cx, t, y)), Q>:
+) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Check.of(St.st(m), cx, t, y)), Q>:
   match p0:
     case J.Asks{px, pt, cv, py, so}:
-      then(c, p, ih1, w, m, Ch.Check.of(S.St.tick(St.st(m)), cx, t, y), Q, Go.step(c, hc, ba, w, m, ok, cx, y, cs, xs, Y, Q, t, T0, pt, P.ToCheck{px, cv, py, so, back}))
+      then(c, p, ih1, w, m, Ch.Check.of(St.st(m), cx, t, y), Q, Go.step(c, hc, ba, w, m, ok, cx, y, cs, xs, Y, Q, t, T0, pt, P.ToCheck{px, cv, py, so, back}))
 
 def do_any(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,

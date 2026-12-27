@@ -1,7 +1,8 @@
 # The proposer (../propose.bend) as a session, to measure it: bench/search.ts is its host. The commands, with numbers of
 # four bytes:
 #   B tokens        more of the book. The first other command makes the kept value
-#   H from          the def at the index from is a hole now
+#   H from          the def at the index from is a hole now. H, S, Q and T carry the tokens of the def after their
+#                   numbers (getDefTokens of book.ts): the session keeps no parsed book once its kept value is made
 #   S from          it is as in the book again
 #   Q from steps    a search for this hole. The reply: what it says and why (Tell of ../propose.bend), how many
 #                   proposals its own check refused, the depth, the steps that are left, and the tokens of the body
@@ -293,16 +294,35 @@ def Kept.limit(kept: B.Kept, i: U32, x: U32) -> B.Kept:
     case B.Kept{q, uses, names, room, top, fits, at}:
       B.Kept{K.Q.set(q, i, x), uses, names, room, top, fits, at}
 
+# the def that comes after the numbers of a command, as the tokens of a book with it alone, so that the session
+# keeps no parsed book: only the kept value has it
+def Def.go(bs: List<&2, Word(8n)>, st: Maybe<List<&2, Bk.Item>>) -> Maybe<List<&2, Bk.Item>>:
+  match bs:
+    case Con{tag, Con{b, rest}}:
+      Def.go(rest, Bk.Book.read.step(st, tag, b))
+    case _:
+      st
+
+def Def.first(r: Maybe<List<&2, Bk.Def>>, d: Maybe<&2, Bk.Def>) -> Maybe<&2, Bk.Def>:
+  match r:
+    case Some{Con{e, _}}:
+      Some{e}
+    case _:
+      d
+
+def Def.read(bs: List<&2, Word(8n)>, d: Maybe<&2, Bk.Def>) -> Maybe<&2, Bk.Def>:
+  Def.first(Bk.Book.read.done(Def.go(Con{Sd.Byte.from_u32(11), Con{Sd.Byte.from_u32(0), bs}}, Some{Nil{}})), d)
+
 # the letters are H 72, S 83, Q 81, T 84 and P 80
 def Host.two(limit: Bool, +b: U32, ds: List<&2, Bk.Def>, kept: B.Kept, i: U32, r: C.Num) -> Back:
   match limit r:
     case True{} C.Num{x, _}:
       Back{Nil{}, Host.book{ds, Kept.limit(kept, i, x)}}
-    case False{} C.Num{x, _}:
+    case False{} C.Num{x, more}:
       +ds = ds
       Host.def(
         Bool.pick(Nat, U32.is_eq(b, 72), 0n, Bool.pick(Nat, U32.is_eq(b, 83), 1n, Bool.pick(Nat, U32.is_eq(b, 81), 2n, 3n))),
-        List.get(&2, Bk.Def, ds, U32.to_nat(i)), ds, kept, x)
+        Def.read(more, List.get(&2, Bk.Def, ds, U32.to_nat(i))), ds, kept, x)
 
 def Host.one(b: U32, ds: List<&2, Bk.Def>, kept: B.Kept, r: C.Num) -> Back:
   match r:
@@ -324,8 +344,8 @@ def Read.go(bs: List<&2, Word(8n)>, st: Maybe<List<&2, Bk.Item>>) -> Maybe<List<
     case _:
       st
 
-def Host.make(b: U32, +ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>) -> Back:
-  Host.one(b, ds, Pr.Propose.make(ds), C.Num.next(bs))
+def Host.make(b: U32, ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>) -> Back:
+  Host.one(b, Nil{}, Pr.Propose.make(ds), C.Num.next(bs))
 
 # the letter B is 66
 def Host.first(more: Bool, st: Maybe<List<&2, Bk.Item>>, b: U32, bs: List<&2, Word(8n)>) -> Back:

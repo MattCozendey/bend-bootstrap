@@ -82,7 +82,7 @@ def wo(w: World) -> S.World:
 def st(m: M) -> S.St:
   match m:
     case M{rows, heads, mask, weak, n, g, new, left, w}:
-      S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, wo(w)}
+      S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, wo(w)}}
 
 def M.rows(m: M) -> Ar.Tree<S.Row>:
   match m:
@@ -261,6 +261,10 @@ type RuleOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, -v: Bk.Term, -f: U
     ef: {f == 6 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 11n) : Mg.Name}, ev: {v == K.Kt.nat() : Bk.Term},
     e1: Dep<N, ds, Mg.Names.go(K.Kt.names(), 12n), K.Kt.inc()>, e2: Dep<N, ds, Mg.Names.go(K.Kt.names(), 13n), K.Kt.step()>,
     e3: Dep<N, ds, Mg.Names.go(K.Kt.names(), 14n), K.Kt.u32(0n)>}
+  # Word.from_nat of Shared calls Word.zero and Word.inc
+  RuleOk.wnat{
+    ef: {f == 7 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 21n) : Mg.Name}, ev: {v == K.Kt.wnat() : Bk.Term},
+    e1: Dep<N, ds, Mg.Names.go(K.Kt.names(), 13n), K.Kt.step()>, e2: Dep<N, ds, Mg.Names.go(K.Kt.names(), 20n), K.Kt.wzero()>}
 
 # a term that a def may have: no index and no free variable
 def Closed(+T: Bk.Term) -> Bool:
@@ -466,10 +470,10 @@ type Said<-c: Ctx, -w: Mg.Rows, -m: M, -r: S.St & Bool, -Q: Data> is Data:
 # Reading a row
 # -------------
 
-def view_go(+m: M, +t: U32) -> {S.Row.view(st(m), t) == S.View.of((Ar.arr(S.Row, M.rows(m)), P.At(S.Row, M.rows(m), S.Ref.at(t))), Ar.arr(S.Head, M.heads(m)), M.mask(m), Ar.arr(S.Weak, M.weak(m)), M.n(m), M.g(m), M.new(m), M.left(m), wo(M.w(m))) : S.View}:
+def view_go(+m: M, +t: U32) -> {S.Row.view(st(m), t) == S.View.of((Ar.arr(S.Row, M.rows(m)), P.At(S.Row, M.rows(m), S.Ref.at(t))), M.left(m), S.Stay{Ar.arr(S.Head, M.heads(m)), M.mask(m), Ar.arr(S.Weak, M.weak(m)), M.n(m), M.g(m), M.new(m), wo(M.w(m))}) : S.View}:
   match m:
     case M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +w}:
-      %Equal.sym(Array<S.Row> & S.Row, Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(t)), (Ar.arr(S.Row, rows), P.At(S.Row, rows, S.Ref.at(t))), P.get_is(S.Row, rows, S.Ref.at(t))) : {S.View.of(_, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, wo(w)) == S.View.of((Ar.arr(S.Row, rows), P.At(S.Row, rows, S.Ref.at(t))), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, wo(w)) : S.View}
+      %Equal.sym(Array<S.Row> & S.Row, Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(t)), (Ar.arr(S.Row, rows), P.At(S.Row, rows, S.Ref.at(t))), P.get_is(S.Row, rows, S.Ref.at(t))) : {S.View.of(_, left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, wo(w)}) == S.View.of((Ar.arr(S.Row, rows), P.At(S.Row, rows, S.Ref.at(t))), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, wo(w)}) : S.View}
       {==}
 
 # the row of an entry: its parts are in the store
@@ -506,7 +510,7 @@ def row_held(-k: Bool, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U3
     case Mg.In.there{h, t, p, eq}:
       row_held(k, t, all, rows, i, m, a, b, c, p, row_rest(k, h, t, all, rows, (%eq : Rows.Ok(k, _, all, rows); ok)))
 
-def view_st(m: M, -mm: U32, -a: U32, -b: U32, -c: U32) -> {S.View{S.St{Ar.arr(S.Row, M.rows(m)), Ar.arr(S.Head, M.heads(m)), M.mask(m), Ar.arr(S.Weak, M.weak(m)), M.n(m), M.g(m), M.new(m), M.left(m), wo(M.w(m))}, mm, a, b, c} == S.View{st(m), mm, a, b, c} : S.View}:
+def view_st(m: M, -mm: U32, -a: U32, -b: U32, -c: U32) -> {S.View{S.St{Ar.arr(S.Row, M.rows(m)), M.left(m), S.Stay{Ar.arr(S.Head, M.heads(m)), M.mask(m), Ar.arr(S.Weak, M.weak(m)), M.n(m), M.g(m), M.new(m), wo(M.w(m))}}, mm, a, b, c} == S.View{st(m), mm, a, b, c} : S.View}:
   match m:
     case M{rows, heads, mask, weak, n, g, new, left, w}:
       {==}
@@ -515,8 +519,8 @@ def view_st(m: M, -mm: U32, -a: U32, -b: U32, -c: U32) -> {S.View{S.St{Ar.arr(S.
 def row_view(+m: M, +t: U32, -mm: U32, -a: U32, -b: U32, -c: U32, h: Held<M.rows(m), S.Ref.at(t), mm, a, b, c>) -> {S.Row.view(st(m), t) == S.View{st(m), mm, a, b, c} : S.View}:
   match h:
     case Held{next, e}:
-      %Equal.sym(S.View, S.Row.view(st(m), t), S.View.of((Ar.arr(S.Row, M.rows(m)), P.At(S.Row, M.rows(m), S.Ref.at(t))), Ar.arr(S.Head, M.heads(m)), M.mask(m), Ar.arr(S.Weak, M.weak(m)), M.n(m), M.g(m), M.new(m), M.left(m), wo(M.w(m))), view_go(m, t)) : {_ == S.View{st(m), mm, a, b, c} : S.View}
-      %Equal.sym(S.Row, P.At(S.Row, M.rows(m), S.Ref.at(t)), S.Row{mm, a, b, c, next}, e) : {S.View.of((Ar.arr(S.Row, M.rows(m)), _), Ar.arr(S.Head, M.heads(m)), M.mask(m), Ar.arr(S.Weak, M.weak(m)), M.n(m), M.g(m), M.new(m), M.left(m), wo(M.w(m))) == S.View{st(m), mm, a, b, c} : S.View}
+      %Equal.sym(S.View, S.Row.view(st(m), t), S.View.of((Ar.arr(S.Row, M.rows(m)), P.At(S.Row, M.rows(m), S.Ref.at(t))), M.left(m), S.Stay{Ar.arr(S.Head, M.heads(m)), M.mask(m), Ar.arr(S.Weak, M.weak(m)), M.n(m), M.g(m), M.new(m), wo(M.w(m))}), view_go(m, t)) : {_ == S.View{st(m), mm, a, b, c} : S.View}
+      %Equal.sym(S.Row, P.At(S.Row, M.rows(m), S.Ref.at(t)), S.Row{mm, a, b, c, next}, e) : {S.View.of((Ar.arr(S.Row, M.rows(m)), _), M.left(m), S.Stay{Ar.arr(S.Head, M.heads(m)), M.mask(m), Ar.arr(S.Weak, M.weak(m)), M.n(m), M.g(m), M.new(m), wo(M.w(m))}) == S.View{st(m), mm, a, b, c} : S.View}
       view_st(m, mm, a, b, c)
 
 def rows_ok(-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, h: Rows.Held<k, w, rows>) -> Rows.Ok(k, w, w, rows):

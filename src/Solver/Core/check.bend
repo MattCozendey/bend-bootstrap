@@ -329,68 +329,65 @@ def Infer.def(g: E.Got) -> Job:
       Job.done{s, x, Nil{}}
 
 # t of the kind k has a row
-def Infer.row(k: Nat, v: S.View, +c: Cx, t0: U32) -> Job:
-  match k v:
-    case 1n S.View{s, m, f, x, _}:
-      Job.call{s, c, S.Quan.of(m), f, x}
+# way: Infer.way of its kind
+def Infer.row(way: Nat, v: S.View, +c: Cx, t0: U32) -> Job:
+  match way v:
     case 2n S.View{s, m, f, x, _}:
       Job.call{s, c, S.Quan.of(m), f, x}
-    case 4n S.View{s, _, l, _, _}:
-      Job.level(s, c, l, t0)
-    case 5n S.View{s, _, x, +t, _}:
-      +e = Cx.e(c)
-      Job.give{s, c, t, Ex.of(S.T1()), c, x, Ex.ty{t, e}, t, e}
-    case 8n S.View{s, _, a, b, _}:
-      Job.give{s, c, a, Ex.of(S.QS()), c, b, Ex.of(S.QS()), S.QS(), Nil{}}
-    case 17n S.View{s, m, +a, b, _}:
+    case 3n S.View{s, m, +a, b, _}:
       Job.give{
         s, c, a, Ex.of(Kind.of(S.Quan.of(m), S.T1())), Cx.bind(c, a, Cx.e(c)), b, Ex.of(S.T1()), S.T1(), Nil{}}
-    case 19n S.View{s, _, q, _, _}:
+    case 4n S.View{s, _, q, _, _}:
       Job.one{s, c, q, Ex.of(S.QS()), S.T1()}
-    case 21n S.View{s, _, a, b, t}:
+    case 6n S.View{s, _, x, +t, _}:
+      +e = Cx.e(c)
+      Job.give{s, c, t, Ex.of(S.T1()), c, x, Ex.ty{t, e}, t, e}
+    case 8n S.View{s, _, l, _, _}:
+      Job.level(s, c, l, t0)
+    case 9n S.View{s, _, a, b, _}:
+      Job.give{s, c, a, Ex.of(S.QS()), c, b, Ex.of(S.QS()), S.QS(), Nil{}}
+    case 10n S.View{s, _, a, b, t}:
       Job.eql{s, c, a, b, t}
     case _ S.View{s, _, _, _, _}:
       Job.no(s)
 
-def Infer.go(k: Nat, s: S.St, +t: U32, +c: Cx) -> Job:
-  match k:
+# the kind k, the most frequent first: 0 VAR, 1 REF, 2 APP and APL, 3 ALL, 4 TYP, 5 FVR, 6 ANN, 7 ENU,
+# 8 FLT, 9 MIN, 10 EQL, 11 none or a kind with no row (EFQ, LAB, RFL), 12 the others
+def Infer.way(+k: U32) -> Nat:
+  S.Kind.way(k, 3429372459, 3167472841, 195513397, 12n)
+
+def Infer.go(way: Nat, s: S.St, +t: U32, +c: Cx) -> Job:
+  match way:
     case 0n:
-      Job.no(s)
-    # K.REF
-    case 3n:
-      Infer.def(E.Def.type(s, S.Ref.at(t)))
-    case 16n:
-      Job.level(s, c, S.Ref.at(t), t)
-    # K.ENU
-    case 20n:
-      Job.done{s, S.T2(), Nil{}}
-    # K.VAR
-    case 23n:
       Job.index(s, c, S.Ref.at(t))
-    # K.EFQ, K.LAB and K.RFL have no row
-    case 12n:
+    case 1n:
+      Infer.def(E.Def.type(s, S.Ref.at(t)))
+    case 5n:
+      Job.level(s, c, S.Ref.at(t), t)
+    case 7n:
+      Job.done{s, S.T2(), Nil{}}
+    case 11n:
       Job.no(s)
-    case 15n:
-      Job.no(s)
-    case 22n:
-      Job.no(s)
-    case k:
-      Infer.row(k, S.Row.view(s, t), c, t)
+    case w:
+      Infer.row(w, S.Row.view(s, t), c, t)
 
 def Infer.if(over: Bool, s: S.St, c: Cx, +t: U32) -> Job:
   match over:
     case True{}:
       Job.no(s)
     case False{}:
-      Infer.go(U32.to_nat(S.Ref.kind(t)), s, t, c)
+      Infer.go(Infer.way(S.Ref.kind(t)), s, t, c)
 
 # there is room for no more binders
 def Cx.is_deep(c: Cx) -> Bool:
   Bool.not(U32.is_lt(Cx.l(c), S.LEVELS()))
 
-def Infer.of(r: S.St & Bool, +c: Cx, t: U32) -> Job:
-  (s, over) = r
-  Infer.if(Bool.or(over, Cx.is_deep(c)), s, c, t)
+# one step less
+def Infer.of(s: S.St, +c: Cx, t: U32) -> Job:
+  match s:
+    case S.St{rows, +left, o}:
+      +l = Bool.pick(U32, U32.is_zero(left), 0, U32.sub(left, 1))
+      Infer.if(Bool.or(U32.is_zero(l), Cx.is_deep(c)), S.St{rows, l, o}, c, t)
 
 # Whether a term has a type
 # -------------------------
@@ -789,60 +786,64 @@ def Any.if(node: Bool, s: S.St, c: Cx, t: U32, m: U32, f: U32, +x: U32, y: Ex) -
       Job.any{s, c, t, y}
 
 # t of the kind k has a row
-def Check.row(k: Nat, v: S.View, +c: Cx, +t: U32, y: Ex) -> Job:
-  match k v:
+# way: Check.way of its kind
+def Check.row(way: Nat, v: S.View, +c: Cx, +t: U32, y: Ex) -> Job:
+  match way v:
+    case 0n S.View{s, m, a, _, _}:
+      Lam.fun(Fun.of(s, y), S.Quan.of(m), c, a)
+    case 1n S.View{s, _, a, b, d}:
+      Mat.fun(Fun.of(s, y), a, c, b, d)
     case 2n S.View{s, m, f, +x, _}:
       Any.if(S.Ref.is_node(t, x), s, c, t, m, f, x, y)
-    case 6n S.View{s, m, a, b, _}:
-      Job.let{s, c, S.Quan.of(m), a, b, y}
-    case 7n S.View{s, _, a, b, f}:
-      Job.rwt{s, c, a, b, f, y}
-    case 9n S.View{s, m, a, _, _}:
-      Lam.fun(Fun.of(s, y), S.Quan.of(m), c, a)
-    case 10n S.View{s, _, a, _, _}:
-      Prj.fun(Fun.of(s, y), c, a)
-    case 11n S.View{s, _, a, b, d}:
-      Mat.fun(Fun.of(s, y), a, c, b, d)
-    case 13n S.View{s, m, a, b, _}:
+    case 3n S.View{s, m, a, b, _}:
       Tup.sig(Sig.of(Got.want(s, y)), S.Quan.of(m), c, a, b)
-    case 14n S.View{s, _, a, b, _}:
+    case 5n S.View{s, m, a, b, _}:
+      Job.let{s, c, S.Quan.of(m), a, b, y}
+    case 6n S.View{s, _, a, b, _}:
       Suc.got(Got.want(s, y), c, a, b)
-    case 18n S.View{s, m, a, b, _}:
+    case 7n S.View{s, _, a, _, _}:
+      Prj.fun(Fun.of(s, y), c, a)
+    case 8n S.View{s, _, a, b, f}:
+      Job.rwt{s, c, a, b, f, y}
+    case 9n S.View{s, m, a, b, _}:
       Sig.kind.got(Got.want(s, y), S.Quan.of(m), c, a, b)
     case _ S.View{s, _, _, _, _}:
       Job.any{s, c, t, y}
 
-def Check.go(k: Nat, s: S.St, +t: U32, +c: Cx, y: Ex) -> Job:
-  match k:
-    case 12n:
+# the kind k, the most frequent first: 0 LAM, 1 MAT, 2 APL, 3 TUP, 4 a kind with no row that is
+# inferred (REF, FVR, ENU, VAR), 5 LET, 6 SUC, 7 PRJ, 8 RWT, 9 SIG, 10 EFQ, 11 LAB, 12 RFL, 13 none,
+# 14 the others
+def Check.way(+k: U32) -> Nat:
+  S.Kind.way(k, 2246984429, 3057260302, 1290070500, 14n)
+
+def Check.go(way: Nat, s: S.St, +t: U32, +c: Cx, y: Ex) -> Job:
+  match way:
+    case 4n:
+      Job.any{s, c, t, y}
+    case 10n:
       Efq.fun(Fun.of(s, y))
-    case 15n:
+    case 11n:
       Job.is(Has.label(Got.want(s, y), S.Ref.at(t)))
-    case 22n:
+    case 12n:
       Rfl.eql(Eql.of(Got.want(s, y)), Cx.l(c))
-    case 0n:
+    case 13n:
       Job.no(s)
-    case 3n:
-      Job.any{s, c, t, y}
-    case 16n:
-      Job.any{s, c, t, y}
-    case 20n:
-      Job.any{s, c, t, y}
-    case 23n:
-      Job.any{s, c, t, y}
-    case k:
-      Check.row(k, S.Row.view(s, t), c, t, y)
+    case w:
+      Check.row(w, S.Row.view(s, t), c, t, y)
 
 def Check.if(over: Bool, s: S.St, c: Cx, +t: U32, y: Ex) -> Job:
   match over:
     case True{}:
       Job.no(s)
     case False{}:
-      Check.go(U32.to_nat(S.Ref.kind(t)), s, t, c, y)
+      Check.go(Check.way(S.Ref.kind(t)), s, t, c, y)
 
-def Check.of(r: S.St & Bool, +c: Cx, t: U32, y: Ex) -> Job:
-  (s, over) = r
-  Check.if(Bool.or(over, Cx.is_deep(c)), s, c, t, y)
+# one step less
+def Check.of(s: S.St, +c: Cx, t: U32, y: Ex) -> Job:
+  match s:
+    case S.St{rows, +left, o}:
+      +l = Bool.pick(U32, U32.is_zero(left), 0, U32.sub(left, 1))
+      Check.if(Bool.or(U32.is_zero(l), Cx.is_deep(c)), S.St{rows, l, o}, c, t, y)
 
 # What follows a result. t is 0 when it is none
 # ---------------------------------------------
@@ -1042,9 +1043,9 @@ def Job.run(n: Nat, j: Job) -> Got:
     case 1n+_ Job.done{s, t, e}:
       Got{s, t, e}
     case 1n+p Job.infer{s, c, t}:
-      Job.run(p, Infer.of(S.St.tick(s), c, t))
+      Job.run(p, Infer.of(s, c, t))
     case 1n+p Job.check{s, c, t, y}:
-      Job.run(p, Check.of(S.St.tick(s), c, t, y))
+      Job.run(p, Check.of(s, c, t, y))
     case 1n+p Job.any{s, +c, t, y}:
       Any.next(Job.run(p, Job.infer{s, c, t}), Cx.l(c), y)
     case 1n++p Job.both{s, c, t, y, c2, t2, y2}:

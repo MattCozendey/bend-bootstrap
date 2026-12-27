@@ -46,12 +46,12 @@ def end(-log: Ar.Tree<U32>, -defs: Ar.Tree<S.Def>, -r: C.Reads, h: Same<log, def
   -ns: R.Names, -st: List<&2, U32>, -order: Array<U32>, -count: U32, -bad: Bool,
   -us: Array<U32>, -room: U32, -known: Kn.Known, -whole: Bool, -steps: U32, -most: U32, -reads: U32
 ) -> {La.Reply.core(C.Core.reads.end(r, book, bm, same, seen, logged, turn, mark, open, rows, heads, mask, weak, n, g, new, left, ns, st, order, count, bad, us, room, known, whole, steps, most, reads))
-    == C.Core{R.Reader{S.St{rows, heads, mask, weak, n, g, new, left, S.World{book, bm, Ar.arr(S.Def, defs), same, seen, Ar.arr(U32, log), logged, turn, mark, open}}, ns, st, order, count, bad}, us, room, known, whole, steps, most, reads} : C.Core}:
+    == C.Core{R.Reader{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, Ar.arr(S.Def, defs), same, seen, Ar.arr(U32, log), logged, turn, mark, open}}}, ns, st, order, count, bad}, us, room, known, whole, steps, most, reads} : C.Core}:
   match h:
     case Same{l, e}:
       %Equal.sym(C.Reads, r, C.Reads{Ar.arr(U32, log), Ar.arr(S.Def, defs), l}, e) :
         {La.Reply.core(C.Core.reads.end(_, book, bm, same, seen, logged, turn, mark, open, rows, heads, mask, weak, n, g, new, left, ns, st, order, count, bad, us, room, known, whole, steps, most, reads))
-          == C.Core{R.Reader{S.St{rows, heads, mask, weak, n, g, new, left, S.World{book, bm, Ar.arr(S.Def, defs), same, seen, Ar.arr(U32, log), logged, turn, mark, open}}, ns, st, order, count, bad}, us, room, known, whole, steps, most, reads} : C.Core}
+          == C.Core{R.Reader{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, Ar.arr(S.Def, defs), same, seen, Ar.arr(U32, log), logged, turn, mark, open}}}, ns, st, order, count, bad}, us, room, known, whole, steps, most, reads} : C.Core}
       {==}
 
 def reads_co(x: Da.CD) -> {La.Reply.core(C.Core.reads(Da.co(x))) == Da.co(x) : C.Core}:

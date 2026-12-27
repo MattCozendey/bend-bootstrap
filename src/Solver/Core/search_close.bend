@@ -401,8 +401,9 @@ def Round(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +most: U32, +root: U32, +place: U
           q => q = Bool.pick(K.Q -> K.Q, U32.is_zero(h), q => q, q => Laws.at(q, g, x, h, root, place))(q)
           Round(p, Hyps(Goal.vars(g), q, g, x, h), g, U32.inc(x), most, root, place)))))
 
-# n rounds. A proof of the goal, or 0
-def Rounds(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +y: U32, +d: U32, +w: U32) -> K.Q & U32:
+# n rounds. A proof of the goal, or 0. A round tries the laws on the nodes from from on: the ones that the round before
+# made (semi-naive)
+def Rounds(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +y: U32, +d: U32, +w: U32, +from: U32) -> K.Q & U32:
   match n:
     case 0n:
       Run(4n, q, x, y, d, w)
@@ -416,11 +417,11 @@ def Rounds(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +y: U32, +d: U32, +w: U32) -> K.
         K.On(K.Q & U32, K.Q.get(q, K.Reg.place()), q => +place =>
         K.On(K.Q & U32, K.Q.get(q, K.Reg.uses()), q => +uses =>
         q = Hyps.goal(Goal.vars(g), K.Q.set(K.Q.set(q, Reg.more(), 0), K.Reg.room(), uses), g, x, y)
-        q = Round(1024n, q, g, 1, most, root, place)
+        q = Round(1024n, q, g, from, most, root, place)
         K.On(K.Q & U32, K.Q.get(q, Reg.more()), q => +more =>
         K.If(K.Q & U32, U32.is_zero(more), q,
           q => (q, 0),
-          q => Rounds(p, q, g, x, y, d, w))))))))))
+          q => Rounds(p, q, g, x, y, d, w, U32.inc(most)))))))))))
 
 # Goals
 # -----
@@ -453,7 +454,7 @@ def Goal.close(q: K.Q, g: G.Goal, +w: U32, +n: Nat) -> K.Q & U32:
           q => K.On(K.Q & U32, Facts(vs, q, w), q => +pf =>
           K.If(K.Q & U32, K.is_some(pf), q,
             q => (q, pf),
-            q => Rounds(Nat.min(n, 0n), q, G.Goal{vs, t, args, new}, 0, 0, 0, w))))),
+            q => Rounds(Nat.min(n, 0n), q, G.Goal{vs, t, args, new}, 0, 0, 0, w, 1))))),
         q => K.Row(K.Q & U32, q, w, q => _ => +a => +b => +d =>
         K.On(K.Q & U32, K.Q.get(q, K.Reg.conv()), q => +most =>
         K.On(K.Q & U32, K.Within(q, most, q => K.Q.conv(q, new, a, b)), q => +same =>
@@ -467,4 +468,4 @@ def Goal.close(q: K.Q, g: G.Goal, +w: U32, +n: Nat) -> K.Q & U32:
             K.On(K.Q & U32, Facts(vs, q, w), q => +pf =>
             K.If(K.Q & U32, K.is_some(pf), q,
               q => (q, pf),
-              q => Rounds(n, q, G.Goal{vs, t, args, new}, x, y, d, w))))))))))))
+              q => Rounds(n, q, G.Goal{vs, t, args, new}, x, y, d, w, 1))))))))))))

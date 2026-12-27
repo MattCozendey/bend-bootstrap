@@ -42,7 +42,6 @@ const DEF_ENDS: ReadonlyMap<number, readonly number[]> = new Map([
   [KINDS.length + 1, [TOKEN.true, TOKEN.def, TOKEN.defs]],
 ]);
 
-const NO_DEFS = Buffer.from([TOKEN.noDefs, 0]);
 
 // functions
 
@@ -69,65 +68,80 @@ const getReader = (short: Uint8Array): Reader => {
   return { names, isEnd: () => at >= short.length, getByte, getNumber };
 };
 
-// the bytes that Write.book (src/Solver/Core/write.bend) gives for each def, the last def first
-function* getDefBytes(short: Uint8Array): Generator<Uint8Array> {
+// the bytes of the book, as Write.book (src/Solver/Core/write.bend) gives them, the last def first: in one pass, into one
+// buffer, with the bytes of each name made once
+export const getLongBook = (short: Uint8Array): Uint8Array => {
   const { names, isEnd, getByte, getNumber } = getReader(short);
-  let out = Buffer.alloc(FIRST_ROOM);
+  const nameBytes = names.map((name) => {
+    const bytes = new Uint8Array(UNIT * (name.length + 1));
+    bytes[0] = TOKEN.word;
+    for (let i = 0; i < name.length; i++) {
+      bytes[UNIT * (i + 1)] = TOKEN.letter;
+      bytes[UNIT * (i + 1) + 1] = name[name.length - 1 - i] ?? 0;
+    }
+    return bytes;
+  });
+  let out = new Uint8Array(Math.max(FIRST_ROOM, 8 * short.length));
   let size = 0;
-  const write = (token: number, letter = 0): void => {
-    if (size === out.length) out = Buffer.concat([out, Buffer.alloc(out.length)]);
+  const room = (more: number): void => {
+    if (size + more <= out.length) return;
+    const bigger = new Uint8Array(Math.max(2 * out.length, size + more));
+    bigger.set(out.subarray(0, size));
+    out = bigger;
+  };
+  const write = (token: number): void => {
+    room(UNIT);
     out[size] = token;
-    out[size + 1] = letter;
+    out[size + 1] = 0;
     size += UNIT;
   };
-  const getName = (): Uint8Array => names[getNumber()] ?? fail("name of this number");
-  const writeName = (name: Uint8Array): void => {
-    write(TOKEN.word);
-    for (let i = name.length - 1; i >= 0; i--) write(TOKEN.letter, name[i]);
+  const writeName = (number: number): void => {
+    const bytes = nameBytes[number] ?? fail("name of this number");
+    room(bytes.length);
+    out.set(bytes, size);
+    size += bytes.length;
   };
-  const open: Open[] = [];
+  // what is open: how many parts each still has, and what ends it (a kind, or a def by DEF_ENDS)
+  const parts: number[] = [];
+  const ends: (readonly number[])[] = [];
+  write(TOKEN.noDefs);
   while (!isEnd()) {
     const byte = getByte();
-    const defEnd = open.length === 0 ? DEF_ENDS.get(byte) : undefined;
+    const defEnd = parts.length === 0 ? DEF_ENDS.get(byte) : undefined;
     if (defEnd !== undefined) {
-      writeName(getName());
-      open.push({ parts: 2, end: defEnd });
+      writeName(getNumber());
+      parts.push(2);
+      ends.push(defEnd);
       continue;
     }
-    const kind = open.length === 0 ? undefined : TERM_KINDS[byte % 32];
+    const kind = parts.length === 0 ? undefined : TERM_KINDS[byte % 32];
     if (kind === undefined) return fail(`kind ${byte}`);
     if (kind.hasQuan) write(Math.floor(byte / 32));
-    if (kind.hasName) writeName(getName());
+    if (kind.hasName) writeName(getNumber());
     if (kind.tag === "Var") {
       write(TOKEN.zero);
       for (let i = getNumber(); i > 0; i--) write(TOKEN.succ);
     }
     if (kind.tag === "Enu") {
       write(TOKEN.nil);
-      for (const name of Array.from({ length: getNumber() }, getName).reverse()) {
-        writeName(name);
+      const numbers = Array.from({ length: getNumber() }, getNumber).reverse();
+      for (const number of numbers) {
+        writeName(number);
         write(TOKEN.cons);
       }
     }
-    open.push({ parts: kind.parts, end: kind.end });
+    parts.push(kind.parts);
+    ends.push(kind.end);
     // what has all its parts ends, and is a part of what is open before it
-    for (let last = open.at(-1); last?.parts === 0; last = open.at(-1)) {
-      for (const token of last.end) write(token);
-      open.pop();
-      const before = open.at(-1);
-      if (before !== undefined) before.parts--;
-    }
-    if (open.length === 0) {
-      // a copy, for the next def goes to the same place
-      yield Uint8Array.from(out.subarray(0, size));
-      size = 0;
+    while (parts.length > 0 && parts[parts.length - 1] === 0) {
+      for (const token of ends.pop() ?? []) write(token);
+      parts.pop();
+      if (parts.length > 0) parts[parts.length - 1] = (parts[parts.length - 1] ?? 0) - 1;
     }
   }
-  if (open.length > 0) fail("end");
-}
-
-// the bytes of the book, as Write.book gives them
-export const getLongBook = (short: Uint8Array): Uint8Array => Buffer.concat([NO_DEFS, ...getDefBytes(short)]);
+  if (parts.length > 0) fail("end");
+  return out.subarray(0, size);
+};
 
 // the defs of the book, the last one first. They are what readBook gives for the long form, without its 300 MB
 export function* readShortBook(short: Uint8Array): Generator<Def> {
