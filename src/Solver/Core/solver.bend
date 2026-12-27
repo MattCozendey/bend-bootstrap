@@ -1046,16 +1046,17 @@ def Whys.give_up(why: List<&2, Why>) -> Bool:
       Bool.or(Sl.Letter.gives_up(Sd.Byte.to_u32(b)), Whys.give_up(rest))
 
 # A run that tells enough of the question. holed: it rests on a hole. This only saves the look at all that the question
-# rests on
+# rests on. With more, larger sizes can help after a run that was not asked for all defs at once (Failed.is_last)
 def Fails.enough(+more: Bool, fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, +holed: Bool) -> Bool:
   match fs:
     case Nil{}:
       False{}
-    case Con{Failed{Job{_, p, old, _, choices, fit}, why, _}, rest}:
+    case Con{Failed{Job{+asked, +p, +old, +step, +choices, +fit}, why, _}, rest}:
+      +each = Bool.or(Bool.not(Part.is_empty(old)), Job.stays(Job{asked, p, old, step, choices, fit}))
       Bool.or(
         Bool.and(
           Bool.and(fit, Bool.or(holed, Bool.not(Choices.any(choices)))),
-          Bool.and(Y.Names.in(ks, Part.s(p)), Bool.not(Bool.and(more, Bool.or(Bool.not(Part.is_empty(old)), Whys.give_up(why)))))),
+          Bool.and(Y.Names.in(ks, Part.s(p)), Bool.not(Bool.and(more, Bool.or(each, Whys.give_up(why)))))),
         Fails.enough(more, rest, ks, holed))
 
 # one of the runs can tell something of the names

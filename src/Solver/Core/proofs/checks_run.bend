@@ -366,7 +366,7 @@ def last_empty(f: V.Failed, -c: V.Part, k: Ls.Ends<f, c>, ho: {Bool.or(Nat.is_eq
   match f k:
     case V.Failed{V.Job{_, _, +old, +step, _, _}, _, _} Ls.Ends.large{le}:
       later_empty(step, V.Part.is_empty(old), ho, le)
-    case V.Failed{V.Job{_, _, +old, +step, _, _}, _, _} Ls.Ends.whole{eo, _, _}:
+    case V.Failed{V.Job{_, _, +old, +step, _, _}, _, _} Ls.Ends.whole{eo, _, _, _}:
       eo
 
 def size_of(+step: Nat, +ds: Defs(), +open: Names(), +asked: Names(), +p: V.Part, +old: V.Part, +choices: List<&2, Sl.Choice>, +why: List<&2, V.Why>, +sure: Bool, +c: V.Part, eh: {V.Core.heard(V.Sizes.of(step, ds), ds) == V.Heard{why, sure} : V.Heard},
@@ -374,7 +374,7 @@ def size_of(+step: Nat, +ds: Defs(), +open: Names(), +asked: Names(), +p: V.Part
   match k:
     case Ls.Ends.large{le}:
       Size.large{le}
-    case Ls.Ends.whole{_, es, en}:
+    case Ls.Ends.whole{_, es, en, _}:
       Size.whole{whole_len(sure, V.Sizes.of(step, ds), ds, open, why, eh, es), en}
 
 def clean_none(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +ks: Names(), +asked: Names(), cl: Clean<book, open, w, x, ks, asked>) -> {H.Chosen(D.Instance{book, open}, w, Pt.C(x, asked)) == Nil{} : List<&2, Sl.Choice>}:
@@ -400,10 +400,28 @@ def made_facts(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp
     Fd.whys_of(i, w, x, sf, asked, old, step, why, sure, eh), size_of(step, ds, open, asked, Pt.P(x, asked), old, H.Chosen(i, w, Pt.C(x, asked)), why, sure, c, e2, k),
     Go.job_holds(Fd.Made(i, w, x, asked, old, step), x, ks, c, open, {==}, hs, hk), clean_none(book, open, w, x, ks, asked, cl)}
 
+# A run of the core that stays is never the last one
+def kept_step(step: Nat, -A: Data, +asked: Names(), +p: V.Part, +old: V.Part, +choices: List<&2, Sl.Choice>, +fit: Bool, hs: {V.Job.stays(V.Job{asked, p, old, step, choices, fit}) == True{} : Bool}, le: Go.Le(2n, step)) -> A:
+  match step:
+    case 0n:
+      K.ff(A, le)
+    case 1n+m:
+      K.ff(A, hs)
+
+def kept_last(-A: Data, +asked: Names(), +p: V.Part, +old: V.Part, +step: Nat, +choices: List<&2, Sl.Choice>, +fit: Bool, +why: List<&2, V.Why>, +sure: Bool, -c: V.Part,
+  hs: {V.Job.stays(V.Job{asked, p, old, step, choices, fit}) == True{} : Bool}, k: Ls.Ends<V.Failed{V.Job{asked, p, old, step, choices, fit}, why, sure}, c>) -> A:
+  match k:
+    case Ls.Ends.large{le}:
+      kept_step(step, A, asked, p, old, choices, fit, hs, le)
+    case Ls.Ends.whole{_, _, _, ns}:
+      K.ff(A, (%ns : {_ == True{} : Bool}; hs))
+
 def last_facts(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +ks: Names(), +r: Names(), +hr: O.In(Pt.C(x, ks), r), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +hk: Go.Part.held(ks, x),
   f: V.Failed, hs: {V.Job.serves(V.Failed.j(f), ks, V.Names.part(ks, x), open) == True{} : Bool}, +k: Ls.Ends<f, V.Names.part(ks, x)>, ok: Sp.Failed.Ok(D.Instance{book, open}, w, x, f)) -> Facts<book, open, w, x, ks, r, f>:
   match f ok:
-    case V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, +sure} Sp.And{Sp.And{+ej, Sp.And{Sp.And{mk, ho}, _}}, eh}:
+    case V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, +sure} Sp.And{_, Sp.Heard.kept{_, _, hs, _, _}}:
+      kept_last(Facts<book, open, w, x, ks, r, V.Failed{V.Job{asked, p, old, step, choices, fit}, why, sure}>, asked, p, old, step, choices, fit, why, sure, V.Names.part(ks, x), hs, k)
+    case V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, +sure} Sp.And{Sp.And{+ej, Sp.And{Sp.And{mk, ho}, _}}, Sp.Heard.fresh{eh}}:
       +i = {D.Instance{book, open} : D.Instance}
       +c = V.Names.part(ks, x)
       +j = {V.Job{asked, p, old, step, choices, fit} : V.Job}
