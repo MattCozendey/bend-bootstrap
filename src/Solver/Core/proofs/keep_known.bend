@@ -1,4 +1,5 @@
 import Base
+import ./ones_known.bend as Ok
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
@@ -251,10 +252,19 @@ def say_if(b: Bool, +room: Bool, +w: World(), -rest: Unit -> V.Say, -G: Bool, h:
     case False{}:
       go(h)
 
+# a question with its names in parts is known
+def known_has(b: Bool, js: R.Names(), +ps: List<&2, V.Part>, +os: Nm.Trie<O.One>, -c: Bool, eb: {V.Parts.all(js, ps) == b : Bool}, h: {Bool.or(b, c) == True{} : Bool}) -> {Bool.or(V.Known.all(js, ps, os), c) == True{} : Bool}:
+  match b:
+    case True{}:
+      %Equal.sym(Bool, V.Known.all(js, ps, os), True{}, Ok.parts_known(js, ps, os, eb)) : {Bool.or(_, c) == True{} : Bool}
+      {==}
+    case False{}:
+      Ok.or_right(V.Known.all(js, ps, os), c, h)
+
 def tried_has(t: V.Tried, +i: D.Instance, +js: R.Names(), +ks: R.Names(), h: {Holds.at(t, i, js, ks) == True{} : Bool}) -> {V.Tried.has(t, js) == True{} : Bool}:
   match t:
-    case V.Tried{+w, +x, +ps, _, +fs, _, _}:
-      K.and.l(Bool.or(V.Parts.all(js, ps), V.Fails.clear(fs, js, V.Names.part(js, x))), Sl.Defs.within(D.Defs.keep(D.Instance.fill(i, w), ks), ks), h)
+    case V.Tried{+w, +x, +ps, +os, +fs, _, _}:
+      known_has(V.Parts.all(js, ps), js, ps, os, V.Fails.clear(fs, js, V.Names.part(js, x)), {==}, K.and.l(Bool.or(V.Parts.all(js, ps), V.Fails.clear(fs, js, V.Names.part(js, x))), Sl.Defs.within(D.Defs.keep(D.Instance.fill(i, w), ks), ks), h))
 
 def more_found(ts: List<&2, V.Tried>, +i: D.Instance, +js: R.Names(), +ks: R.Names(), +room: Bool, -rest: Unit -> V.Say, h: {Holds(ts, i, js, ks) == True{} : Bool}) -> Found(V.Tried.say(ts, js, room, rest)):
   match ts:
@@ -271,14 +281,14 @@ def look_is(t: V.Tried, +i: D.Instance, +open: R.Names(), +names: Nm.Trie<Bool>,
       F.look_or(Nm.Trie.get(V.Glance, V.Names.key(js), gs), i, js, x, fs, u => V.Glance.of(t, open, names, bad, js), Se.get(V.Glance, V.Names.key(js), gs, g => Sp.Glance.Ok(i, x, fs, g), og),
         F.new_clear(V.Fails.clear(fs, js, V.Names.part(js, x)), js, u => V.Tried.hints(t, open, names, bad, js, V.Names.part(js, x))))
 
-def has_or(t: V.Tried, +js: R.Names(), h: {V.Tried.has(t, js) == True{} : Bool}, e: {V.Parts.all(js, V.Tried.parts(t)) == False{} : Bool}) -> {V.Fails.clear(V.Tried.fails(t), js, V.Names.part(js, V.Tried.x(t))) == True{} : Bool}:
+def has_or(t: V.Tried, +js: R.Names(), h: {V.Tried.has(t, js) == True{} : Bool}, e: {V.Known.all(js, V.Tried.parts(t), V.Tried.ones(t)) == False{} : Bool}) -> {V.Fails.clear(V.Tried.fails(t), js, V.Names.part(js, V.Tried.x(t))) == True{} : Bool}:
   match t:
-    case V.Tried{w, +x, +ps, _, +fs, _, _}:
+    case V.Tried{w, +x, +ps, +os, +fs, _, _}:
       %e : {Bool.or(_, V.Fails.clear(fs, js, V.Names.part(js, x))) == True{} : Bool}
       h
 
 def goals_found(k: V.Glance, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +js: R.Names(), +ks: R.Names(), h: {Bool.or(Holds.at(t, i, js, ks), Holds(more, i, js, ks)) == True{} : Bool},
-  +hn: {V.Parts.all(js, V.Tried.parts(t)) == False{} : Bool}, +ek: {F.Glance.clear(k) == V.Fails.clear(V.Tried.fails(t), js, V.Names.part(js, V.Tried.x(t))) : Bool}) -> Found(V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room, js)):
+  +hn: {V.Known.all(js, V.Tried.parts(t), V.Tried.ones(t)) == False{} : Bool}, +ek: {F.Glance.clear(k) == V.Fails.clear(V.Tried.fails(t), js, V.Names.part(js, V.Tried.x(t))) : Bool}) -> Found(V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room, js)):
   match k:
     case V.Glance{_, +clear, +hints}:
       +hs = V.Goals.put(Bool.and(whole, Bool.and(V.Names.are_once(js, names), V.Names.within(js, Sl.Instance.open(i)))), i, V.Turns.hints(turns, js, hints))
@@ -288,7 +298,7 @@ def goals_found(k: V.Glance, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>,
         z => more_found(more, i, js, ks, room, v => V.Say.unknown{hs}, z))
 
 def ask_if(b: Bool, +i: D.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +whole: Bool, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +js: R.Names(), +ks: R.Names(), h: {Bool.or(Holds.at(t, i, js, ks), Holds(more, i, js, ks)) == True{} : Bool},
-  eb: {V.Parts.all(js, V.Tried.parts(t)) == b : Bool}, ok: Sp.Tried.Ok(i, t)) -> Found(V.Say.if(b, room, V.Tried.world(t), u => V.Goals.say(V.Glance.get(t, Sl.Instance.open(i), names, bad, js), i, names, whole, V.Tried.world(t), more, turns, room, js))):
+  eb: {V.Known.all(js, V.Tried.parts(t), V.Tried.ones(t)) == b : Bool}, ok: Sp.Tried.Ok(i, t)) -> Found(V.Say.if(b, room, V.Tried.world(t), u => V.Goals.say(V.Glance.get(t, Sl.Instance.open(i), names, bad, js), i, names, whole, V.Tried.world(t), more, turns, room, js))):
   match b:
     case True{}:
       {==}
@@ -303,4 +313,4 @@ def known_found(c: V.Compiled, +i: D.Instance, +q: D.Question, +ks: R.Names(), +
       %Equal.sym(D.Instance, j, i, ei) : Found(V.Ask.say(V.Question.ask(q, names), _, names, bad, whole, t, more, turns, room))
       %Equal.sym(Nm.Trie<Bool>, names, V.Names.of(ns), en) : Found(V.Ask.say(V.Question.ask(q, _), i, _, bad, whole, t, more, turns, room))
       %Equal.sym(V.Ask, V.Question.ask(q, V.Names.of(ns)), V.Ask.goals{Ka.Question.names(q)}, Ka.question_asks(q, ks, ns, hq, hl)) : Found(V.Ask.say(_, i, V.Names.of(ns), bad, whole, t, more, turns, room))
-      ask_if(V.Parts.all(Ka.Question.names(q), V.Tried.parts(t)), i, V.Names.of(ns), bad, whole, t, more, turns, room, Ka.Question.names(q), ks, h, {==}, tt)
+      ask_if(V.Known.all(Ka.Question.names(q), V.Tried.parts(t), V.Tried.ones(t)), i, V.Names.of(ns), bad, whole, t, more, turns, room, Ka.Question.names(q), ks, h, {==}, tt)

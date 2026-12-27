@@ -11,6 +11,7 @@ import ../../spec.bend as D
 import ../laws.bend as L
 import ../rest.bend as Y
 import ../ones.bend as O
+import ../solver.bend as V
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
 import ./impl.bend as I
@@ -639,3 +640,33 @@ def one_known(m: Maybe<&2, O.One>, +ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def,
 # a name with a 1 that stands is known
 def known_of(+ds: Defs(), +ones: Nm.Trie<O.One>, +k: Name(), +i: Nat, -d: Bk.Def, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, name: {L.Def.name(d) == k : Name()}, h: {O.Ones.has(ones, k) == True{} : Bool}, ok: Sp.Ones.Ok(ds, ones)) -> Sp.Known<ds, i>:
   one_known(Nm.Trie.get(O.One, k, ones), ds, i, k, d, name, at, h, get_ok(ones, ds, k, ok))
+
+# A name in a part is known
+# -------------------------
+
+def parts_step(b: Bool, +k: Name(), +rest: Names(), +ps: List<&2, V.Part>, +os: Nm.Trie<O.One>, eb: {V.Parts.has(ps, k) == b : Bool}, h: {Bool.and(b, V.Parts.all(rest, ps)) == True{} : Bool},
+  ih: {V.Parts.all(rest, ps) == True{} : Bool} -> {V.Known.all(rest, ps, os) == True{} : Bool}) -> {Bool.and(Bool.or(V.Parts.has(ps, k), O.Ones.kept(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}:
+  match b:
+    case True{}:
+      %Equal.sym(Bool, V.Parts.has(ps, k), True{}, eb) : {Bool.and(Bool.or(_, O.Ones.kept(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}
+      ih(h)
+    case False{}:
+      K.ff({Bool.and(Bool.or(V.Parts.has(ps, k), O.Ones.kept(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}, h)
+
+def parts_known(ks: Names(), +ps: List<&2, V.Part>, +os: Nm.Trie<O.One>, h: {V.Parts.all(ks, ps) == True{} : Bool}) -> {V.Known.all(ks, ps, os) == True{} : Bool}:
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{+k, +rest}:
+      parts_step(V.Parts.has(ps, k), k, rest, ps, os, {==}, h, a => parts_known(rest, ps, os, a))
+
+def not_true(b: Bool, -c: Bool, f: {b == True{} : Bool} -> {c == True{} : Bool}, e: {c == False{} : Bool}) -> {b == False{} : Bool}:
+  match b:
+    case True{}:
+      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, c, False{}, Equal.sym(Bool, c, True{}, f({==})), e))
+    case False{}:
+      {==}
+
+# a name that is not known is in no part
+def known_parts(+ks: Names(), +ps: List<&2, V.Part>, +os: Nm.Trie<O.One>, e: {V.Known.all(ks, ps, os) == False{} : Bool}) -> {V.Parts.all(ks, ps) == False{} : Bool}:
+  not_true(V.Parts.all(ks, ps), V.Known.all(ks, ps, os), h => parts_known(ks, ps, os, h), e)
