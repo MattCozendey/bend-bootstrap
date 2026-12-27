@@ -3,7 +3,7 @@ import Base
 # Store
 # =====
 #
-# The terms of the solver, each one stored once under a number (TODO.md, "Item 2, the plan").
+# The terms of the solver, each one stored once under a number (TODO.md, "The shared store").
 #
 # The number of a term says more than its place, so that most questions on it read no memory:
 #   bits 0..23   the place of its row; or, for a leaf, what it holds: the index of a variable, the
