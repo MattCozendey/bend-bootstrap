@@ -13,7 +13,7 @@ import { getPacker } from "./compact.ts";
 // types
 
 // book: the text. bytes, plain, names: the files to write: the compact bytes, the bytes, and a name a line in the order of
-// getOrder. written: two numbers, how many units of UNIT bytes the compact file has, and one of STATES
+// getOrder. written: two numbers, how many bytes the compact file has, and one of STATES
 export type Writing = { readonly book: string; readonly bytes: string; readonly plain: string; readonly names: string; readonly written: SharedArrayBuffer };
 
 // where the reader is in the text, from at to end, and what it wrote: the first size of bytes. most: the greatest size
@@ -22,7 +22,7 @@ type Place = { readonly text: Buffer; at: number; end: number; bytes: Uint8Array
 
 // constants
 
-const UNIT = 1;
+const UNIT = 2;
 const STATES = { writes: 0, done: 1, failed: 2 };
 const WAIT_MS = 1000;
 // room for the bytes of the defs between two blank lines, as long as they need no more, and how many bytes go to the file at once
@@ -494,7 +494,7 @@ export const writeBook = (writing: Writing): void => {
   };
   try {
     writeFiles(writing, (size) => {
-      Atomics.add(state, 0, size / UNIT);
+      Atomics.add(state, 0, size);
       Atomics.notify(state, 0);
     });
     end(STATES.done);
@@ -510,9 +510,9 @@ export const getWritten = (written: SharedArrayBuffer, wanted: number): number =
   for (;;) {
     // in this order: once it is whole, the count is the last one
     const now = Atomics.load(state, 1);
-    const units = Atomics.load(state, 0);
+    const size = Atomics.load(state, 0);
     if (now === STATES.failed) throw Error("the bytes of the book are not whole");
-    if (units * UNIT >= wanted || now === STATES.done) return units * UNIT;
-    Atomics.wait(state, 0, units, WAIT_MS);
+    if (size >= wanted || now === STATES.done) return size;
+    Atomics.wait(state, 0, size, WAIT_MS);
   }
 };
