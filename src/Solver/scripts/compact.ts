@@ -1,0 +1,291 @@
+// The compact bytes of a book (src/Solver/Program/compact.bend), from the bytes that write gives, one def after the other.
+// It writes what pack writes (src/Solver/Compact.lean), byte for byte: Judge.lean makes those bytes too and compares them.
+//
+// Each name of at least MIN_NAME bytes, and each term of at least MIN_TERM tokens, is a part where it first comes; where
+// it comes again, the number of its part. At most ROOM parts begin.
+//
+// This file has mutation for speed: our own book has 300 MB of bytes.
+
+// constants
+
+const BEGIN = 253;
+const END = 254;
+const REF = 255;
+const ROOM = 2 ** 23;
+const MIN_NAME = 2;
+const MIN_TERM = 6;
+// the tokens of DataForm.lean
+const TOKEN = { zero: 3, succ: 4, word: 5, letter: 6, names: 8, def: 13 } as const;
+const [FIRST_TERM, LAST_TERM] = [14, 32];
+// how many items each tag from 0 to 32 takes off the stack (src/Book/impl.bend)
+const POPS = Int8Array.from([0, 0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 0, 2, 4, 1, 1, 2, 3, 1, 2, 3, 2, 3, 3, 3, 1, 1, 1, 3, 0, 3, 0, 3]);
+const NONE = -1;
+// the kinds of items, in the low bits of their keys
+const [TERM, NAME, NAT, LEAF] = [0, 1, 2, 3];
+
+// functions
+
+const getHash = (a: number, b: number, c: number, d: number): number => {
+  let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35);
+  h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f) ^ Math.imul(c + 0x165667b1, 0x9e3779b1) ^ Math.imul(d + 0x7f4a7c15, 0x85ebca77);
+  return h ^ (h >>> 16);
+};
+
+// a table of keys of four numbers and their numbers, made as they come
+const getTable = (): ((a: number, b: number, c: number, d: number) => number) => {
+  let size = 2 ** 20;
+  let keys = new Int32Array(4 * size);
+  let ids = new Int32Array(size).fill(NONE);
+  let count = 0;
+  const slot = (a: number, b: number, c: number, d: number): number => {
+    const mask = size - 1;
+    for (let h = getHash(a, b, c, d) & mask; ; h = (h + 1) & mask) {
+      const k = 4 * h;
+      if (ids[h] === NONE || (keys[k] === a && keys[k + 1] === b && keys[k + 2] === c && keys[k + 3] === d)) return h;
+    }
+  };
+  const grow = (): void => {
+    const [oldKeys, oldIds] = [keys, ids];
+    size *= 2;
+    keys = new Int32Array(4 * size);
+    ids = new Int32Array(size).fill(NONE);
+    for (let i = 0; i < oldIds.length; i++) {
+      const id = oldIds[i] ?? NONE;
+      if (id === NONE) continue;
+      const k = 4 * i;
+      const h = slot(oldKeys[k] ?? 0, oldKeys[k + 1] ?? 0, oldKeys[k + 2] ?? 0, oldKeys[k + 3] ?? 0);
+      keys.set(oldKeys.subarray(k, k + 4), 4 * h);
+      ids[h] = id;
+    }
+  };
+  return (a, b, c, d) => {
+    const found = slot(a, b, c, d);
+    if (ids[found] !== NONE) return ids[found] ?? NONE;
+    if (2 * count >= size) grow();
+    const h = slot(a, b, c, d);
+    const k = 4 * h;
+    keys[k] = a;
+    keys[k + 1] = b;
+    keys[k + 2] = c;
+    keys[k + 3] = d;
+    ids[h] = count;
+    return count++;
+  };
+};
+
+// the names by their bytes, each with a number, made as they come
+const getNames = (): ((bytes: Uint8Array, from: number, to: number) => number) => {
+  let size = 2 ** 16;
+  let ids = new Int32Array(size).fill(NONE);
+  let hashes = new Int32Array(size);
+  let store = new Uint8Array(2 ** 20);
+  let used = 0;
+  const starts: number[] = [];
+  const ends: number[] = [];
+  const isSame = (id: number, bytes: Uint8Array, from: number, to: number): boolean => {
+    const start = starts[id] ?? 0;
+    if ((ends[id] ?? 0) - start !== to - from) return false;
+    for (let i = 0; i < to - from; i++) if (store[start + i] !== bytes[from + i]) return false;
+    return true;
+  };
+  const grow = (): void => {
+    const [oldIds, oldHashes] = [ids, hashes];
+    size *= 2;
+    ids = new Int32Array(size).fill(NONE);
+    hashes = new Int32Array(size);
+    for (let i = 0; i < oldIds.length; i++) {
+      const id = oldIds[i] ?? NONE;
+      if (id === NONE) continue;
+      let h = (oldHashes[i] ?? 0) & (size - 1);
+      while (ids[h] !== NONE) h = (h + 1) & (size - 1);
+      ids[h] = id;
+      hashes[h] = oldHashes[i] ?? 0;
+    }
+  };
+  // bytes from to to: every second byte is a letter
+  return (bytes, from, to) => {
+    let hash = 0x811c9dc5;
+    for (let i = from; i < to; i++) hash = Math.imul(hash ^ (bytes[i] ?? 0), 0x01000193);
+    for (let h = hash & (size - 1); ; h = (h + 1) & (size - 1)) {
+      const id = ids[h] ?? NONE;
+      if (id === NONE) {
+        if (2 * starts.length >= size) {
+          grow();
+          return getNamesAgain(bytes, from, to, hash);
+        }
+        return add(h, hash, bytes, from, to);
+      }
+      if (hashes[h] === hash && isSame(id, bytes, from, to)) return id;
+    }
+  };
+  function add(h: number, hash: number, bytes: Uint8Array, from: number, to: number): number {
+    while (used + to - from > store.length) {
+      const more = new Uint8Array(2 * store.length);
+      more.set(store);
+      store = more;
+    }
+    store.set(bytes.subarray(from, to), used);
+    starts.push(used);
+    used += to - from;
+    ends.push(used);
+    ids[h] = starts.length - 1;
+    hashes[h] = hash;
+    return starts.length - 1;
+  }
+  function getNamesAgain(bytes: Uint8Array, from: number, to: number, hash: number): number {
+    let h = hash & (size - 1);
+    while (ids[h] !== NONE) h = (h + 1) & (size - 1);
+    return add(h, hash, bytes, from, to);
+  }
+};
+
+// the packer of the defs of one book, in the order of its bytes: each call gives the compact bytes of the next def
+export const getPacker = (): ((def: Uint8Array) => Uint8Array) => {
+  const findTerm = getTable();
+  const findName = getNames();
+  // the number of the part of each term and each name, or NONE
+  let termParts = new Int32Array(2 ** 20).fill(NONE);
+  let nameParts = new Int32Array(2 ** 16).fill(NONE);
+  let [begun, ended] = [0, 0];
+  let out = new Uint8Array(2 ** 16);
+  let size = 0;
+  // for each item of a def: its key, its first and last token, the first of its parts and how many
+  let keys = new Int32Array(2 ** 16);
+  let firsts = new Int32Array(2 ** 16);
+  let lasts = new Int32Array(2 ** 16);
+  let kids = new Int32Array(3 * 2 ** 16);
+  let todo = new Int32Array(4 * 2 ** 16);
+  let stack = new Int32Array(2 ** 16);
+  const reserve = (count: number): void => {
+    if (count <= keys.length) return;
+    const room = 2 ** Math.ceil(Math.log2(count));
+    [keys, firsts, lasts, kids, todo, stack] = [new Int32Array(room), new Int32Array(room), new Int32Array(room), new Int32Array(3 * room), new Int32Array(4 * room), new Int32Array(room)];
+  };
+  const grown = (parts: Int32Array<ArrayBuffer>, id: number): Int32Array<ArrayBuffer> => {
+    if (id < parts.length) return parts;
+    const more = new Int32Array(2 ** Math.ceil(Math.log2(id + 1))).fill(NONE);
+    more.set(parts);
+    return more;
+  };
+  const room = (more: number): void => {
+    if (size + more <= out.length) return;
+    const bigger = new Uint8Array(2 * (size + more));
+    bigger.set(out.subarray(0, size));
+    out = bigger;
+  };
+  const putTokens = (def: Uint8Array, first: number, last: number): void => {
+    const length = 2 * (last - first + 1);
+    room(length);
+    if (length > 64) out.set(def.subarray(2 * first, 2 * last + 2), size);
+    else for (let i = 0; i < length; i++) out[size + i] = def[2 * first + i] ?? 0;
+    size += length;
+  };
+  const putRef = (part: number): void => {
+    room(5);
+    out[size] = REF;
+    out[size + 1] = part >>> 24;
+    out[size + 2] = (part >>> 16) & 255;
+    out[size + 3] = (part >>> 8) & 255;
+    out[size + 4] = part & 255;
+    size += 5;
+  };
+  const putByte = (byte: number): void => {
+    room(1);
+    out[size++] = byte;
+  };
+  return (def) => {
+    const count = def.length / 2;
+    reserve(count);
+    // the items, one for each whole name, nat and term, and the others
+    let items = 0;
+    let height = 0;
+    // the last token puts the def into the list of the book, which is not in these bytes
+    for (let i = 0; i < count - 1; i++) {
+      const tag = def[2 * i] ?? 0;
+      const item = items++;
+      firsts[item] = i;
+      if (tag === TOKEN.word) {
+        let j = i;
+        while (j + 1 < count - 1 && def[2 * (j + 1)] === TOKEN.letter) j++;
+        keys[item] = 4 * findName(def, 2 * i, 2 * j + 2) + NAME;
+        lasts[item] = j;
+        i = j;
+      } else if (tag === TOKEN.zero) {
+        let j = i;
+        while (j + 1 < count - 1 && def[2 * (j + 1)] === TOKEN.succ) j++;
+        keys[item] = 4 * (j - i) + NAT;
+        lasts[item] = j;
+        i = j;
+      } else {
+        const pops = POPS[tag] ?? 0;
+        const top = height - pops;
+        const k0 = pops > 0 ? (stack[top] ?? 0) : NONE;
+        const k1 = pops > 1 ? (stack[top + 1] ?? 0) : NONE;
+        const k2 = pops > 2 ? (stack[top + 2] ?? 0) : NONE;
+        kids[3 * item] = k0;
+        kids[3 * item + 1] = k1;
+        kids[3 * item + 2] = k2;
+        // a Def has a fourth part, its flag, which is the last token before it
+        keys[item] = pops === 0 ? 4 * tag + LEAF
+          : 4 * findTerm(tag, k0 === NONE ? NONE : (keys[k0] ?? 0), k1 === NONE ? NONE : (keys[k1] ?? 0), k2 === NONE ? NONE : (keys[k2] ?? 0)) +
+            (tag >= FIRST_TERM && tag <= LAST_TERM ? TERM : LEAF);
+        if (pops > 0) firsts[item] = firsts[k0] ?? i;
+        lasts[item] = i;
+        height = top;
+      }
+      stack[height++] = item;
+    }
+    size = 0;
+    // a part ends at -1 - item; the own token of the item at count + item
+    let tops = 0;
+    todo[tops++] = items - 1;
+    while (tops > 0) {
+      const at = todo[--tops] ?? 0;
+      if (at < 0) {
+        const item = -1 - at;
+        putByte(END);
+        const key = keys[item] ?? 0;
+        if ((key & 3) === NAME) nameParts[key >>> 2] = ended++;
+        else termParts[key >>> 2] = ended++;
+        continue;
+      }
+      if (at >= count) {
+        const last = lasts[at - count] ?? 0;
+        putTokens(def, last, last);
+        continue;
+      }
+      const key = keys[at] ?? 0;
+      const kind = key & 3;
+      const [first, last] = [firsts[at] ?? 0, lasts[at] ?? 0];
+      const isPart = kind === NAME ? last - first >= MIN_NAME : kind === TERM && last - first + 1 >= MIN_TERM;
+      if (isPart) {
+        const id = key >>> 2;
+        if (kind === NAME) nameParts = grown(nameParts, id);
+        else termParts = grown(termParts, id);
+        const part = (kind === NAME ? nameParts[id] : termParts[id]) ?? NONE;
+        if (part !== NONE) {
+          putRef(part);
+          continue;
+        }
+        if (begun < ROOM) {
+          begun++;
+          putByte(BEGIN);
+          todo[tops++] = -1 - at;
+        }
+      }
+      if (kind === NAME || kind === NAT || (kind === LEAF && first === last)) {
+        putTokens(def, first, last);
+        continue;
+      }
+      todo[tops++] = count + at;
+      // the flag of a Def, then its other parts, the first one last on the list
+      if ((def[2 * last] ?? 0) === TOKEN.def) todo[tops++] = at - 1;
+      for (let j = 2; j >= 0; j--) {
+        const kid = kids[3 * at + j] ?? NONE;
+        if (kid !== NONE) todo[tops++] = kid;
+      }
+    }
+    putTokens(def, count - 1, count - 1);
+    return out.slice(0, size);
+  };
+};

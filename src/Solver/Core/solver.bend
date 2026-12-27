@@ -323,6 +323,13 @@ def Choices.any(cs: List<&2, Sl.Choice>) -> Bool:
     case Con{_, _}:
       True{}
 
+# the core that stays serves a run with no choices and the first sizes: its book is the one of all such runs.
+# It asks for one def at a time, so the core of such a run did not decide on all defs at once
+def Job.stays(j: Job) -> Bool:
+  match j:
+    case Job{_, _, _, step, choices, _}:
+      Bool.and(Nat.is_eq(step, 0n), Bool.not(Choices.any(choices)))
+
 # one of the names is in the part
 def Part.meets(p: Part, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match p:
@@ -399,12 +406,13 @@ def Part.is_empty(p: Part) -> Bool:
     case Part{Con{_, _}, _}:
       False{}
 
-# The core decided on each def of c when it was asked for all defs, or it had the largest sizes. When c has a hole, one refused def is enough: this
-# world is no answer then, and what the others say changes with the body of the hole
+# The core decided on each def of c when it was asked for all defs at once, or it had the largest sizes. When c has a hole, one refused def is
+# enough: this world is no answer then, and what the others say changes with the body of the hole
 def Failed.is_last(f: Failed, ks: List<&2, List<&2, Word(8n)>>, +c: Part, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
   match f:
-    case Failed{Job{asked, p, +old, +step, choices, fit}, +why, sure}:
-      Bool.and(Job.serves(Job{asked, p, old, step, choices, fit}, ks, c, open), Bool.or(Nat.is_le(2n, step), Bool.or(Bool.and(sure, Bool.and(Part.is_empty(old), Bool.not(Whys.gave_up(why, Part.s(c))))), Bool.and(Part.meets(c, open), Whys.refuse(why, Part.s(c))))))
+    case Failed{Job{+asked, +p, +old, +step, +choices, +fit}, +why, sure}:
+      +all = Bool.and(Part.is_empty(old), Bool.not(Job.stays(Job{asked, p, old, step, choices, fit})))
+      Bool.and(Job.serves(Job{asked, p, old, step, choices, fit}, ks, c, open), Bool.or(Nat.is_le(2n, step), Bool.or(Bool.and(sure, Bool.and(all, Bool.not(Whys.gave_up(why, Part.s(c))))), Bool.and(Part.meets(c, open), Whys.refuse(why, Part.s(c))))))
 
 # larger sizes of the core can not help
 def Fails.are_last(fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, +c: Part, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
@@ -1038,16 +1046,17 @@ def Whys.give_up(why: List<&2, Why>) -> Bool:
       Bool.or(Sl.Letter.gives_up(Sd.Byte.to_u32(b)), Whys.give_up(rest))
 
 # A run that tells enough of the question. holed: it rests on a hole. This only saves the look at all that the question
-# rests on
+# rests on. With more, larger sizes can help after a run that was not asked for all defs at once (Failed.is_last)
 def Fails.enough(+more: Bool, fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, +holed: Bool) -> Bool:
   match fs:
     case Nil{}:
       False{}
-    case Con{Failed{Job{_, p, old, _, choices, fit}, why, _}, rest}:
+    case Con{Failed{Job{+asked, +p, +old, +step, +choices, +fit}, why, _}, rest}:
+      +each = Bool.or(Bool.not(Part.is_empty(old)), Job.stays(Job{asked, p, old, step, choices, fit}))
       Bool.or(
         Bool.and(
           Bool.and(fit, Bool.or(holed, Bool.not(Choices.any(choices)))),
-          Bool.and(Y.Names.in(ks, Part.s(p)), Bool.not(Bool.and(more, Bool.or(Bool.not(Part.is_empty(old)), Whys.give_up(why)))))),
+          Bool.and(Y.Names.in(ks, Part.s(p)), Bool.not(Bool.and(more, Bool.or(each, Whys.give_up(why)))))),
         Fails.enough(more, rest, ks, holed))
 
 # one of the runs can tell something of the names
@@ -1536,11 +1545,6 @@ def Kept.job(j: Job, x: Sh.Shelf, +at: Nm.Trie<U32>, c: C.Core) -> Heard & C.Cor
       +p = p
       Kept.heard.if(Y.Names.in(Part.ks(p), Part.s(old)), p, old, x, at, c)
 
-# the core that stays serves a run with no choices and the first sizes: its book is the one of all such runs
-def Job.stays(j: Job) -> Bool:
-  match j:
-    case Job{_, _, _, step, choices, _}:
-      Bool.and(Nat.is_eq(step, 0n), Bool.not(Choices.any(choices)))
 
 # Defs that can not be proven
 # ---------------------------
@@ -2259,6 +2263,21 @@ def Names.none(ks: List<&2, List<&2, Word(8n)>>) -> Bool:
     case Con{_, _}:
       False{}
 
+# no name is there twice (Names.of)
+def Names.once(t: Nm.Trie<Bool>) -> Bool:
+  match t:
+    case Nm.Trie.empty{}:
+      True{}
+    case Nm.Trie.node{_, _, Some{True{}}, _, _}:
+      False{}
+    case Nm.Trie.node{_, _, _, lo, hi}:
+      Bool.and(Names.once(lo), Names.once(hi))
+
+# The instance has no hole, no def names one that is not there or is there twice (bad: Hints.bad), no name is there
+# twice (names: Names.of), and a U32 is the index of each def. Then the core that stays has one index for each def
+def Instance.fits(+i: D.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>) -> Bool:
+  Bool.and(Bool.and(Hints.none(bad), Names.none(Sl.Instance.open(i))), Bool.and(Names.once(names), Index.fits(List.length(&2, Bk.Def, Sl.Instance.book(i)))))
+
 def Paid.of(r: Worked & Stay, i: D.Instance, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, whole: Bool, over: Nm.Trie<Bool>, more: List<&2, Tried>, turns: List<&2, Turn>, fuel: U32) -> Paid & Stay:
   (w, st) = r
   match w:
@@ -2269,8 +2288,14 @@ def Paid.of(r: Worked & Stay, i: D.Instance, names: Nm.Trie<Bool>, bad: List<&2,
 def Compiled.work(c: Compiled, +fuel: U32, qs: List<&2, D.Question>, again: Bool, st: Stay) -> Paid & Stay:
   match c:
     case Compiled{+i, +names, +bad, whole, +over, t, more, turns}:
-      +fits = Bool.and(Hints.none(bad), Names.none(Sl.Instance.open(i)))
-      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again, fits, st), i, names, bad, whole, over, more, turns, fuel)
+      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again, Instance.fits(i, names, bad), st), i, names, bad, whole, over, more, turns, fuel)
+
+# The core that stays with a new compiled instance. It is made at once, so that sessions that go on from a copy of the
+# compiled instance have it
+def Compiled.stay(c: Compiled) -> Stay:
+  match c:
+    case Compiled{+i, +names, +bad, _, _, +t, _, _}:
+      Stay.or(Instance.fits(i, names, bad), Stay.none{}, Tried.x(t))
 
 def Glance.is_for(m: Maybe<&2, Glance>, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match m:

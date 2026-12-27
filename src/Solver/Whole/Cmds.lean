@@ -35,7 +35,7 @@ wreds! next_begin := [("bytes", cl "Sent.next" [(Q1, ctor "Sent.bytes" [Var 0]),
   ("book", cl "Sent.next" [(Q1, ctor "Sent.book" [Var 0]), (Q1, ctor "Cmd.begin" [])]),
   ("asked", cl "Sent.next" [(Q1, ctor "Sent.asked" [Var 0, Var 1, Var 2]), (Q1, ctor "Cmd.begin" [])])]
 wreds! next_more ["List.append"] := [("bytes", cl "Sent.next" [(Q1, ctor "Sent.bytes" [Var 0]), (Q1, ctor "Cmd.more" [Var 1])])]
-wreds! next_open ["Book.read"] := [("bytes", cl "Sent.next" [(Q1, ctor "Sent.bytes" [Var 0]), (Q1, ctor "Cmd.open" [Var 1, Var 2])])]
+wreds! next_open ["compact_3a_Unpack.read"] := [("bytes", cl "Sent.next" [(Q1, ctor "Sent.bytes" [Var 0]), (Q1, ctor "Cmd.open" [Var 1, Var 2])])]
 wreds! sent_read := [("Some", cl "Sent.read" [(Q1, ctor "Some" [Var 0]), (Q1, Var 1)])]
 -- the commands that leave the instance as it is
 def stillC : List (String × Term) := [("more", ctor "Cmd.more" [Var 5]), ("open", ctor "Cmd.open" [Var 5, Var 6]), ("ask", ctor "Cmd.ask" [Var 5, Var 6]),
@@ -451,19 +451,20 @@ theorem acts_q (hr : Contains B reader) (nm : Naming) : ∀ {acts : List Act} {x
   | a :: acts, _, _, h => by rw [List.map_cons, after_cons, List.foldl_cons]; exact acts_q hr nm (act_next hr nm h)
 
 -- the instance and the batch that the commands before a page gave
-theorem sent_q {first pieces pages : List (List UInt8)} {acts : List Act} {ds : List Def} {holes sentHoles : List String} (hr : Contains B reader) (hb : pieces.flatten = write sent) (ha : acts.foldl Act.on (sent.defs, sentHoles) = (ds, holes))
+theorem sent_q {sent : Book} {first pieces pages : List (List UInt8)} {acts : List Act} {ds : List Def} {holes sentHoles : List String} (hr : Contains B reader)
+    (hb : ⟪"compact_3a_Unpack.read" Q1 (mk B (bytes pieces.flatten))⟫ = mk B (Form.some (Form.defs sent.defs))) (ha : acts.foldl Act.on (sent.defs, sentHoles) = (ds, holes))
     (hp : ∀ c ∈ pages, ∃ f a n m l, c = askPage f a n m l) :
     afterQ (first ++ beginBook :: pieces.map moreBook ++ openBook fuel sentHoles :: acts.map Act.bytes ++ askBatch batch :: pages) (mk B (ctor "Sent.bytes" [bytes []])) =
       askedQ B ds holes batch := by
   obtain ⟨v, hv, e⟩ := after_val (B := B) first
   obtain ⟨nm, _, _⟩ := name_all []
-  rw [after_append, after_append, after_append, e, after_cons (c := beginBook), begin_q hv, pieces_q, List.nil_append, hb,
+  rw [after_append, after_append, after_append, e, after_cons (c := beginBook), begin_q hv, pieces_q, List.nil_append,
     after_cons (c := askBatch batch), after_cons (c := openBook fuel sentHoles)]
   obtain ⟨x, e⟩ := read_open (B := B) (fuel := fuel) (holes := sentHoles) hr
-  have e1 : ⟪"Sent.next" Q1 (sentBytes (B := B) (write sent)) Q1 (readQ B (openBook fuel sentHoles))⟫ = qCtor "Sent.book" [mk B (instF sent.defs sentHoles)] := by
+  have e1 : ⟪"Sent.next" Q1 (sentBytes (B := B) pieces.flatten) Q1 (readQ B (openBook fuel sentHoles))⟫ = qCtor "Sent.book" [mk B (instF sent.defs sentHoles)] := by
     rw [e]
-    refine (next_open.bytes (mk B (bytes (write sent))) x (mk B (namesT' sentHoles))).trans ?_
-    rw [book_read hr]
+    refine (next_open.bytes (mk B (bytes pieces.flatten)) x (mk B (namesT' sentHoles))).trans ?_
+    rw [hb]
     exact sent_read.Some (mk B (Form.defs sent.defs)) (mk B (namesT' sentHoles))
   have h := acts_q hr nm (x := (sent.defs, sentHoles)) (acts := acts) (s := _) (.inl e1)
   rw [ha] at h

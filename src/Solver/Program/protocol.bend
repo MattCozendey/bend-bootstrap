@@ -6,15 +6,16 @@ import ../spec.bend as D
 import ../Core/impl.bend as C
 import ../Core/solver_laws.bend as Sl
 import ../Core/write.bend as W
+import ./compact.bend as Cp
 
 # Protocol
 # ========
 #
-# What the bytes of the solver's program mean. A number is four bytes, the highest first. All else is a book, as
-# Bk.Book.read reads it.
+# What the bytes of the solver's program mean. A number is four bytes, the highest first. The bytes of B are those of
+# compact.bend; all else is a book, as Bk.Book.read reads it.
 #
 #   I                 a new book begins
-#   B bytes           more bytes of the book
+#   B bytes           more compact bytes of the book
 #   O fuel book       the book is whole. The names of its holes are the type of the one def, an enum
 #   E book            a change: put, before or drop
 #   Q implied book    the questions, as one batch
@@ -62,7 +63,7 @@ def Sent.next(x: Sent, c: Cmd) -> Sent:
     case Sent.bytes{old} Cmd.more{bs}:
       Sent.bytes{List.append(&2, Word(8n), old, bs)}
     case Sent.bytes{bs} Cmd.open{_, ks}:
-      Sent.read(Bk.Book.read(bs), ks)
+      Sent.read(Cp.Unpack.read(bs), ks)
     case Sent.book{i} Cmd.edit{c}:
       Sent.book{Sl.Instance.change(i, c)}
     case Sent.asked{i, _, _} Cmd.edit{c}:

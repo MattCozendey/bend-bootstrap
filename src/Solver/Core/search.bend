@@ -151,8 +151,8 @@ def Steps.all(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> L
 # --------------
 
 def Compiled.kept(-K: Type, r: V.Compiled & U32) -> Kept<K> & U32:
-  (c, fuel) = r
-  (Kept{c, None{}, V.Stay.none{}}, fuel)
+  (+c, fuel) = r
+  (Kept{c, None{}, V.Compiled.stay(c)}, fuel)
 
 # operation 1 of the contract
 def Solver.compile(~K: Type, i: S.Instance, fuel: U32) -> Kept<K> & U32:

@@ -19,6 +19,7 @@ import ../main.bend as Mn
 import ./turns.bend as L
 import ../reader.bend as R
 import ./reader.bend as Rr
+import ../compact.bend as Cp
 
 # The program does what the machine does
 # ======================================
@@ -78,7 +79,7 @@ def joined_next(z: P.Sent, c: P.Cmd, -ps: List<&2, P.Bytes()>, h: Joined.is(z, p
     case P.Sent.bytes{+bs} P.Cmd.more{+b} h:
       Equal.cong(P.Bytes(), P.Bytes(), x => List.append(&2, Word(8n), x, b), bs, L.Joined(ps), h)
     case P.Sent.bytes{+bs} P.Cmd.open{_, +ks} h:
-      joined_open(Bk.Book.read(bs), ks)
+      joined_open(Cp.Unpack.read(bs), ks)
     case P.Sent.bytes{+bs} P.Cmd.edit{_} h:
       h
     case P.Sent.bytes{+bs} P.Cmd.ask{_, _} h:
@@ -190,9 +191,9 @@ def ask_of(r: G.Kept() & List<&2, D.Question>, -batch: List<&2, D.Question>, -im
 def told_of(~write: D.Instance -> P.Reply -> P.Bytes(), x: G.Asked(), -r: P.Reply, -i: D.Instance, -batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, h: Contract.Solver.Serves(D.domain(), solver(), x, i, batch, implied)) ->
   {G.Asked.told(~write, R.Reader, x, r) == G.Told{G.State.asked{x}, write(i, r)} : G.Told<R.Reader>}:
   match x h:
-    case F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held, _} Sp.Serves.Of{Sp.Compiled.Of{ei, _, _, _, _, _, _, _, _}, _, _}:
-      %ei : {G.Asked.told(~write, R.Reader, F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held}, r) ==
-        G.Told{G.State.asked{F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held}}, write(_, r)} : G.Told<R.Reader>}
+    case F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held, st} Tuple{Sp.Serves.Of{Sp.Compiled.Of{ei, _, _, _, _, _, _, _, _}, _, _}, _}:
+      %ei : {G.Asked.told(~write, R.Reader, F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held, st}, r) ==
+        G.Told{G.State.asked{F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held, st}}, write(_, r)} : G.Told<R.Reader>}
       {==}
 
 def page_of(~write: D.Instance -> P.Reply -> P.Bytes(), -ps: List<&2, P.Bytes()>, r: M.Solved(solver()), -i: D.Instance, -batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, h: M.State.Has(solver(), M.Solved.state(solver(), r), P.Sent.asked{i, batch, implied})) ->
@@ -228,9 +229,9 @@ def next_of(~write: D.Instance -> P.Reply -> P.Bytes(), y: W.State<solver()>, c:
     case W.State.bytes{_} P.Cmd.more{_} _ _:
       {==}
     case W.State.bytes{+bs} P.Cmd.open{+fuel, +ks} h0 _:
-      %Equal.sym(Maybe<List<&2, Bk.Def>>, R.Reader.done(L.Fed(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ps)), Bk.Book.read(bs), (%Equal.sym(P.Bytes(), bs, L.Joined(ps), bytes_joined(bs, z, ps, h0, j)) : {R.Reader.done(L.Fed(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ps)) == Bk.Book.read(_) : Maybe<List<&2, Bk.Def>>}; Rr.law_reader()(ps))) :
-        Quiet(G.Open.of(~R.Reader, ~R.Reader.start(), _, ks, fuel), M.Open.of(~solver(), Bk.Book.read(bs), ks, fuel), Nil{})
-      open_of(Bk.Book.read(bs), ks, fuel)
+      %Equal.sym(Maybe<List<&2, Bk.Def>>, R.Reader.done(L.Fed(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ps)), Cp.Unpack.read(bs), (%Equal.sym(P.Bytes(), bs, L.Joined(ps), bytes_joined(bs, z, ps, h0, j)) : {R.Reader.done(L.Fed(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ps)) == Cp.Unpack.read(_) : Maybe<List<&2, Bk.Def>>}; Rr.law_reader()(ps))) :
+        Quiet(G.Open.of(~R.Reader, ~R.Reader.start(), _, ks, fuel), M.Open.of(~solver(), Cp.Unpack.read(bs), ks, fuel), Nil{})
+      open_of(Cp.Unpack.read(bs), ks, fuel)
     case W.State.asked{x} P.Cmd.edit{+change} _ _:
       edit_of(F.Solver.end(~B.Kept, x), change, ps)
     case W.State.asked{x} P.Cmd.ask{+batch, +implied} _ _:
@@ -303,7 +304,7 @@ def page_made(~s: Sl.Solver(), ~rows: W.Rows(s), r: M.Solved(s), -Q: W.State<s> 
 def step_made(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), x: W.State<s>, c: P.Cmd, -Q: W.State<s> -> Maybe<&2, P.Reply> -> Type, h: Q(M.Next(~s, ~edit, x, c), M.Said(~s, ~rows, x, c))) -> W.Step(s, edit, rows, x, c, Q):
   match x c h:
     case W.State.bytes{+bs} P.Cmd.open{+fuel, +ks} h:
-      open_made(~s, Bk.Book.read(bs), ks, fuel, Q, h)
+      open_made(~s, Cp.Unpack.read(bs), ks, fuel, Q, h)
     case W.State.asked{x} P.Cmd.edit{+change} h:
       edit_made(~s, ~edit, Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, x), change, Q, h)
     case W.State.asked{x} P.Cmd.ask{+batch, +implied} h:
