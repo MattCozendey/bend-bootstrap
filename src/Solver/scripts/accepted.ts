@@ -32,7 +32,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { copyFileSync, existsSync, globSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve, sep } from "node:path";
-import { getBend, getFileHash, getLake, HOST, REPO, type run } from "../../Shared/shared.ts";
+import { type getBend, getFileHash, type getFront, getLake, HOST, REPO, type run } from "../../Shared/shared.ts";
 
 // types
 
@@ -125,7 +125,7 @@ export const getJudge = (): Accepted => {
     process.exit(1);
   };
   const [folder] = process.env.ACCEPTED ? [resolve(process.env.ACCEPTED)] : getFolders().filter((folder) => FILES.every((file) => file in getRecord(folder).hashes));
-  if (folder === undefined || !existsSync(join(folder, RECORD))) return stop("no accepted book yet: run the kernel once (BEND=1 KERNEL=1 FRESH=1 bun tools/verdict.ts WORK)");
+  if (folder === undefined || !existsSync(join(folder, RECORD))) return stop("no accepted book yet: run the kernel once (KERNEL=1 FRESH=1 bun tools/verdict.ts WORK)");
   const changed = getChanged(folder);
   if (changed.length > 0) return stop(`the accepted book ${folder} changed since it joined: ${changed.join(", ")}. Take the folder away, and start from a kernel run`);
   const record = getRecord(folder);
@@ -157,10 +157,11 @@ const compile = (compiler: string, book: string, module: string): void => {
 };
 
 // makes the folder of a book of src/main.bend that was judged just now, by the solver of judge or else by the
-// kernel. book: the file that was judged, getOwnBook of judge.ts; hash: what it was then. compiler: the binary that
+// kernel. book: the file that was judged, getOwnBook of judge.ts; hash: what it was then. getBook: what made it, and makes that
+// of its solver, since both name the copies of a template alike. compiler: the binary that
 // begins, bin/seed.wasm for the kernel's book. Gives why the book did not join, for example a law of its solver that it
 // lacks; undefined, when it did
-export const tryAcceptBook = (book: string, hash: string, compiler: string, judge?: Accepted): string | undefined => {
+export const tryAcceptBook = (book: string, hash: string, getBook: typeof getBend | typeof getFront, compiler: string, judge?: Accepted): string | undefined => {
   // another run may do the same: the folder comes to its place when it is whole
   const folder = join(FOLDERS, `${NEW}${randomUUID()}`);
   const at = (file: string): string => join(folder, file);
@@ -171,7 +172,7 @@ export const tryAcceptBook = (book: string, hash: string, compiler: string, judg
     const target = join(FOLDERS, hash);
     // the word of the kernel stands above that of a solver
     if (judge !== undefined && existsSync(join(target, RECORD))) return undefined;
-    make(getBend(join(REPO, "src/Solver/Program/main.bend"), at("solver.bendtt")));
+    make(getBook(join(REPO, "src/Solver/Program/main.bend"), at("solver.bendtt")));
     const watch = getWatch();
     const library = getLibrary();
     make(getLawTest(folder, folder));

@@ -13,10 +13,9 @@
 // lowers by src/Shared/progress.ts, so that its status line names the def that bend2 checks, and the slowest so far.
 //
 // The solver is the compiled one of an accepted book (src/Solver/scripts/judge.ts, which says what its word rests on). It is
-// asked for every def, with no cache of them. A book of `bend -o` that is accepted with FRESH=1 becomes an accepted book
-// (src/Solver/scripts/accepted.ts), whose solver can judge the next one. One of our parser does not yet: Accept.lean asks
-// for the text of `bend -o`, which numbers the copies of a template in another way. The first accepted book comes from the
-// kernel, so without one, only KERNEL=1 alone can run.
+// asked for every def, with no cache of them. A book that is accepted with FRESH=1 becomes an accepted book
+// (src/Solver/scripts/accepted.ts), whose solver can judge the next one. The first one comes from the kernel, so without one,
+// only KERNEL=1 alone can run.
 //
 // For the kernel, src/Shared/scripts/Verdict.lean runs its Book.check, each def on the next free thread
 // (Book.checkAll, and checkAll_shards for its one shard). Each failure shows as soon as its def ends, and a status line
@@ -38,6 +37,7 @@ import { Readable } from "node:stream";
 import {
   getArgs,
   getBend,
+  getFront,
   getFileHash,
   getInputsHash,
   getLake,
@@ -184,7 +184,7 @@ const lowerBook = async (book: string, log: string): Promise<boolean> => {
 const parseBook = async (book: string): Promise<boolean> => {
   const since = Date.now();
   const timer = setInterval(() => console.log(`[${getClock(Date.now() - since)}] our parser and solver run`), STATUS_MS);
-  const cmd = [process.execPath, join(REPO, "tools/compile.ts"), join(REPO, "src/main.bend"), book];
+  const { cmd } = getFront(join(REPO, "src/main.bend"), book);
   const code = await Bun.spawn(cmd, { stdout: "inherit", stderr: "inherit" }).exited;
   clearInterval(timer);
   console.log(`[${getClock(Date.now() - since)}] our parser ended (${code})`);
@@ -286,10 +286,9 @@ if ((FRESH || SOLVER) && getFileHash(book) !== judged) {
 if (found) console.log(found.lines);
 if (SOLVER) console.log(FRESH ? "SOLVER: ALL DEFS ARE FOUND" : "SOLVER FORECAST: all defs are found");
 if (KERNEL) console.log(FRESH ? "VERDICT: ALL PROOFS CHECK" : "FORECAST: all defs check (some by the cache)");
-if (FRESH && !BEND) console.log("This book does not judge the next one: that takes the text of `bend -o` (BEND=1)");
-if (FRESH && BEND) {
+if (FRESH) {
   // the word of the kernel stands above that of the solver
   const by = KERNEL ? undefined : judge;
-  const why = tryAcceptBook(own, judged, by ? join(by.folder, "main.wasm") : SEED, by);
+  const why = tryAcceptBook(own, judged, BEND ? getBend : getFront, by ? join(by.folder, "main.wasm") : SEED, by);
   console.log(why === undefined ? "Its solver can judge the next book now (src/Solver/scripts/accepted.ts)" : `Its solver can not judge the next book: ${why}`);
 }

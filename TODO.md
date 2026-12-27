@@ -60,7 +60,7 @@ An item with no number in its title enters the queue when the owner says so. A c
 ### Item 2: our own tools beside the trusted ones
 
 - [ ] The run of the interpreter that shows where `bin/seed.wasm` comes from. The last one is of 2026-12-21, for an older binary. A new one is not practical today: it had not come through its first step after 10 minutes, and the cause is not known.
-- [ ] **The same copies of templates as `bend -o`.** Our parser writes the book of `src/main.bend` (`tools/verdict.ts`), and the kernel accepts it, but the two tools make other copies: 2,216 against 2,178, and 128 of 489 templates have another count. So names such as `Wasm.decode.list.qvv_18` have other numbers, and `src/Joining/scripts/Trusted.lean`, which compares by exact text, refuses 2 of its 510 defs: `Codes.section` and `Names.section.if` of `src/Compiler/Build/spec.bend`. Until this is done, an accepted book comes only from `BEND=1`.
+- [ ] **A few more copies of templates than `bend -o`.** Our parser keeps a `~` argument as the source has it, and `bend -o` takes its normal form. So the same argument, written in two ways, gives us two copies, and a `~` lambda names a def that theirs does not. The solver then judges what the source says. `src/Joining/scripts/Trusted.lean` accepts both books of `src/main.bend`.
 - [ ] A table of times against the kernel on a quiet machine, with equal threads. Before the last changes: 60 to 62 s against 61 to 73 s on 4 threads, 127 against 202 s on 1.
 - [ ] A command that the solver's program cannot read gets an empty reply, the same as one that it took. A reply of one byte, taken or ignored, changes `Law.Program`.
 
