@@ -386,7 +386,7 @@ def none_by(y: V.Worked & V.Stay, +i: D.Instance, +q: D.Question, +t: V.Tried, +
         priced_none(A, Asked(i, q), u, i, more, j, m, ks, ea, Wa.after(u, ks, open, over, (%Equal.sym(Sh.Shelf, V.Tried.x(u), V.Tried.x(t), ex) : Wa.Marked(ks, _, open, over); hm), f), p2))
 
 def whole_go(+i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t), +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +ks: Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), +b: Wo.Blank(ks, Sl.Instance.open(i), t),
-  +n: Nat, hn: Sp.And<Go.Le(1n, n), Go.Le(Wo.Price(ks, Sl.Instance.open(i), t), n)>, hm2: Sp.And<Go.Part.held(ks, V.Tried.x(t)), Wo.Marked(ks, Sl.Instance.open(i), Over(i, t), t)>, st: V.Stay, hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), -G: V.Worked & V.Stay -> Type, kk: Whole.K(i, q, G)) ->
+  +n: Nat, hn: Sp.And<Go.Le(1n, n), Go.Le(Wo.Price(ks, Sl.Instance.open(i), t), n)>, hm2: Sp.And<Go.Part.held(ks, V.Tried.x(t)), Wo.Marked(ks, Sl.Instance.open(i), Over(i, t), t)>, st: V.Stay, hs: Sp.Stay.Part<st, i>, -G: V.Worked & V.Stay -> Type, kk: Whole.K(i, q, G)) ->
   G(V.Work.all(n, t, i, Sp.Names.marked(i), Over(i, t), [q], False{}, Co.Fits(i), st)):
   match hn hm2:
     case Sp.And{h1, hp} Sp.And{+hk, +hm}:
@@ -401,7 +401,7 @@ def whole_go(+i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t)
 
 # whoever pays the price hears no price: k gets the work with that, and that what it ends in is of the instance
 def whole_by(+i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t), +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, -more: List<&2, V.Tried>, -k: Name(), +units: U32,
-  p: Cy.Priced<Asked(i, q), t, i, more, k, units>, st: V.Stay, hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), -G: V.Worked & V.Stay -> Type, kk: Whole.K(i, q, G)) ->
+  p: Cy.Priced<Asked(i, q), t, i, more, k, units>, st: V.Stay, hs: Sp.Stay.Part<st, i>, -G: V.Worked & V.Stay -> Type, kk: Whole.K(i, q, G)) ->
   G(V.Work.all(U32.to_nat(units), t, i, Sp.Names.marked(i), Over(i, t), [q], False{}, Co.Fits(i), st)):
   match p:
     case Cy.Priced{+ks, +ea, Cy.Cost{+b, +e, _}}:

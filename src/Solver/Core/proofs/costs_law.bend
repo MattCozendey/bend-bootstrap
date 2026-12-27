@@ -23,6 +23,7 @@ import ./solver_went.bend as Wt
 import ./solver_worked.bend as Wd
 import ./solver_work.bend as W
 import ./solver_laws_st.bend as Ls
+import ./solver_adds.bend as Ad
 
 # Law.Costs: what a page says of the price is so
 # ==============================================
@@ -65,7 +66,7 @@ def whole_y(y: V.Worked & V.Stay, +i: D.Instance, +t: V.Tried, +more: Tries(), +
       l => none(Empty, more, j, m, Cy.says_back(Cc.Asked(i, q), i, Co.Whole(i), u, more, turns, room, j, m, us, ok, l))
 
 def whole_at(+i: D.Instance, +t: V.Tried, +more: Tries(), +turns: Turns(), +q: D.Question, +k: Name(), +units: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
-  +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), p: Cy.Priced<Cc.Asked(i, q), t, i, more, k, units>, st: V.Stay, hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), +room: Bool, +j: Name(), +m: U32, l: Fuel(j, m, Worked(Co.At(i, t, more, turns), units, q, st), q, room)) -> Empty:
+  +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), p: Cy.Priced<Cc.Asked(i, q), t, i, more, k, units>, st: V.Stay, hs: Sp.Stay.Part<st, i>, +room: Bool, +j: Name(), +m: U32, l: Fuel(j, m, Worked(Co.At(i, t, more, turns), units, q, st), q, room)) -> Empty:
   (Cc.whole_by(i, q, t, tt, eg, more, k, units, p, st, hs, y => Fuel(j, m, P.Paid.c(Pair.fst(V.Paid, V.Stay, V.Paid.of(y, i, Sp.Names.marked(i), Co.Bad(i), Co.Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), more, turns, units))), q, room) -> Empty,
     y => ok => none => whole_y(y, i, t, more, turns, q, k, units, eg, tt, ts, us, room, j, m, ok, none)))(l)
 
@@ -77,7 +78,7 @@ def part_y(y: V.Worked & V.Stay, +i: D.Instance, +t: V.Tried, +more: Tries(), +t
       pr => Cy.says_in(Cc.Asked(i, q), u, i, Co.Whole(i), more, turns, room, k, left, ok, pr)
 
 def part_at(+i: D.Instance, +t: V.Tried, +more: Tries(), +turns: Turns(), +q: D.Question, +k: Name(), +units: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
-  +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), p: Cy.Priced<Cc.Asked(i, q), t, i, more, k, units>, st: V.Stay, hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), +paid: U32, +left: U32, nz: {U32.is_zero(left) == False{} : Bool}, e: {U32.to_nat(units) == Nat.add(U32.to_nat(paid), U32.to_nat(left)) : Nat}, +room: Bool) ->
+  +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), p: Cy.Priced<Cc.Asked(i, q), t, i, more, k, units>, st: V.Stay, hs: Sp.Stay.Part<st, i>, +paid: U32, +left: U32, nz: {U32.is_zero(left) == False{} : Bool}, e: {U32.to_nat(units) == Nat.add(U32.to_nat(paid), U32.to_nat(left)) : Nat}, +room: Bool) ->
   Fuel(k, left, Worked(Co.At(i, t, more, turns), paid, q, st), q, room):
   (Wd.all_by(U32.to_nat(paid), t, i, Sp.Names.marked(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), [q], False{}, Co.Fits(i), st, tt, hs, {==}, eg,
     y => Cy.Priced<Cc.Asked(i, q), Go.Worked.t(Pair.fst(V.Worked, V.Stay, y)), i, more, k, left> -> Fuel(k, left, P.Paid.c(Pair.fst(V.Paid, V.Stay, V.Paid.of(y, i, Sp.Names.marked(i), Co.Bad(i), Co.Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), more, turns, paid))), q, room),
@@ -85,28 +86,28 @@ def part_at(+i: D.Instance, +t: V.Tried, +more: Tries(), +turns: Turns(), +q: D.
 
 # The core that stays is linear, so the proofs of each page get a core built again from its commands (Ls.copy)
 def costs_from(+i: D.Instance, +t: V.Tried, +more: Tries(), +turns: Turns(), +q: D.Question, +k: Name(), +units: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
-  +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +room0: Bool, m: Maybe<&2, Ls.Cmds()>, +read: Ls.Reads(m, Sp.Stay.book(i)), l: Fuel(k, units, Co.At(i, t, more, turns), q, room0)) -> Costs<Co.At(i, t, more, turns), Ls.Stay.from(m, Sp.Stay.book(i)), i, q, k, units>:
+  +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +room0: Bool, m: Maybe<&2, Ls.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, +closed: Ad.Closed(i, pk), +read: Ls.Reads(m, Ad.Part(i, pk)), l: Fuel(k, units, Co.At(i, t, more, turns), q, room0)) -> Costs<Co.At(i, t, more, turns), Ad.S0(m, pk, i), i, q, k, units>:
   +m = m
   +p = Cy.says_back(Cc.Asked(i, q), i, Co.Whole(i), t, more, turns, room0, k, units, us, tt, l)
   Costs{Cc.fair(i, q, t, eg, tt, more, k, units, p),
-    +room => +j => +mm => l2 => whole_at(i, t, more, turns, q, k, units, eg, tt, ts, us, p, Ls.Stay.from(m, Sp.Stay.book(i)), Ls.from_ok(m, Sp.Stay.book(i), read), room, j, mm, l2),
-    +paid => +left => nz => e => +room => part_at(i, t, more, turns, q, k, units, eg, tt, ts, us, p, Ls.Stay.from(m, Sp.Stay.book(i)), Ls.from_ok(m, Sp.Stay.book(i), read), paid, left, nz, e, room)}
+    +room => +j => +mm => l2 => whole_at(i, t, more, turns, q, k, units, eg, tt, ts, us, p, Ad.S0(m, pk, i), Ad.ok_at(m, pk, i, closed, read), room, j, mm, l2),
+    +paid => +left => nz => e => +room => part_at(i, t, more, turns, q, k, units, eg, tt, ts, us, p, Ad.S0(m, pk, i), Ad.ok_at(m, pk, i, closed, read), paid, left, nz, e, room)}
 
 def costs_copy(+i: D.Instance, +t: V.Tried, +more: Tries(), +turns: Turns(), +q: D.Question, +k: Name(), +units: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
-  +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +room0: Bool, -st: V.Stay, x: Ls.Copy<st, Sp.Stay.book(i)>, l: Fuel(k, units, Co.At(i, t, more, turns), q, room0)) -> Costs<Co.At(i, t, more, turns), st, i, q, k, units>:
+  +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +room0: Bool, -st: V.Stay, x: Ad.Copy<st, i>, l: Fuel(k, units, Co.At(i, t, more, turns), q, room0)) -> Costs<Co.At(i, t, more, turns), st, i, q, k, units>:
   match x:
-    case Ls.Copy{m, e, +read}:
-      %Equal.sym(V.Stay, st, Ls.Stay.from(m, Sp.Stay.book(i)), e) : Costs<Co.At(i, t, more, turns), _, i, q, k, units>
-      costs_from(i, t, more, turns, q, k, units, eg, tt, ts, us, room0, m, read, l)
+    case Ad.Copy{+pk, +closed, Ls.Copy{m, e, +read}}:
+      %Equal.sym(V.Stay, st, Ad.S0(m, pk, i), e) : Costs<Co.At(i, t, more, turns), _, i, q, k, units>
+      costs_from(i, t, more, turns, q, k, units, eg, tt, ts, us, room0, m, pk, closed, read, l)
 
 def costs_at(+i: D.Instance, +t: V.Tried, +more: Tries(), +turns: Turns(), +q: D.Question, +k: Name(), +units: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
-  +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +room0: Bool, st: V.Stay, hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), l: Fuel(k, units, Co.At(i, t, more, turns), q, room0)) -> Costs<Co.At(i, t, more, turns), st, i, q, k, units>:
-  costs_copy(i, t, more, turns, q, k, units, eg, tt, ts, us, room0, st, Ls.copy(st, Sp.Stay.book(i), hs), l)
+  +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +room0: Bool, st: V.Stay, hs: Sp.Stay.Part<st, i>, l: Fuel(k, units, Co.At(i, t, more, turns), q, room0)) -> Costs<Co.At(i, t, more, turns), st, i, q, k, units>:
+  costs_copy(i, t, more, turns, q, k, units, eg, tt, ts, us, room0, st, Ad.copy_of(st, i, hs), l)
 
 def Goal(+i: D.Instance, +q: D.Question, +room: Bool, +k: Name(), +units: U32, st: V.Stay, c: V.Compiled) -> Type:
   Fuel(k, units, c, q, room) -> Costs<c, st, i, q, k, units>
 
-def costs(+i: D.Instance, c: V.Compiled, r: Sp.Represents(c, i), +q: D.Question, +room: Bool, +k: Name(), +units: U32, st: V.Stay, hs: Sp.Stay.Ok(st, Sp.Stay.book(i))) -> Goal(i, q, room, k, units, st, c):
+def costs(+i: D.Instance, c: V.Compiled, r: Sp.Represents(c, i), +q: D.Question, +room: Bool, +k: Name(), +units: U32, st: V.Stay, hs: Sp.Stay.Part<st, i>) -> Goal(i, q, room, k, units, st, c):
   match c r:
     case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, +eg, ew, eo, +tt, +ts, +us}:
       +m = Sp.Names.marked(i)
@@ -161,15 +162,15 @@ def Says(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
         Sl.First(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), c, q, paid, page => Sl.Hinted(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, page, 0n, Sl.Hint.fuel{k, left}))>>
 
 # the core that stays built again from its commands m, as often as a proof needs it
-def says_of(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +k: Name(), +units: U32, +i: D.Instance, +q: D.Question, +c: V.Compiled, -held: P.Held(X), +m: Maybe<&2, Ls.Cmds()>, x: Costs<c, Ls.Stay.from(m, Sp.Stay.book(i)), i, q, k, units>) ->
-  Says(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, F.Kept{c, held, Ls.Stay.from(m, Sp.Stay.book(i))}):
+def says_of(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +k: Name(), +units: U32, +i: D.Instance, +q: D.Question, +c: V.Compiled, -held: P.Held(X), +m: Maybe<&2, Ls.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, x: Costs<c, Ad.S0(m, pk, i), i, q, k, units>) ->
+  Says(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, F.Kept{c, held, Ad.S0(m, pk, i)}):
   match x:
     case Costs{fair, whole, part}:
       Tuple{fair, Tuple{
-        +limits => +allowed => first(~X, ~make, ~edit, ~propose, ~steps, c, held, q, units, limits, Ls.Stay.from(m, Sp.Stay.book(i)), page => @j: Name() -> @more: U32 -> Sl.Hinted(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, page, 0n, Sl.Hint.fuel{j, more}) -> Empty,
-          +j => +more => h => whole(P.Limits.room(limits), j, more, page_back(~X, ~make, ~edit, ~propose, ~steps, Worked(c, units, q, Ls.Stay.from(m, Sp.Stay.book(i))), q, limits, allowed, Sl.News.cost{j, more}, h))),
-        +paid => +left => nz => e => +limits => +allowed => first(~X, ~make, ~edit, ~propose, ~steps, c, held, q, paid, limits, Ls.Stay.from(m, Sp.Stay.book(i)), page => Sl.Hinted(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, page, 0n, Sl.Hint.fuel{k, left}),
-          page_tells(~X, ~make, ~edit, ~propose, ~steps, Worked(c, paid, q, Ls.Stay.from(m, Sp.Stay.book(i))), q, limits, allowed, Sl.News.cost{k, left}, part(paid, left, nz, e, P.Limits.room(limits))))}}
+        +limits => +allowed => first(~X, ~make, ~edit, ~propose, ~steps, c, held, q, units, limits, Ad.S0(m, pk, i), page => @j: Name() -> @more: U32 -> Sl.Hinted(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, page, 0n, Sl.Hint.fuel{j, more}) -> Empty,
+          +j => +more => h => whole(P.Limits.room(limits), j, more, page_back(~X, ~make, ~edit, ~propose, ~steps, Worked(c, units, q, Ad.S0(m, pk, i)), q, limits, allowed, Sl.News.cost{j, more}, h))),
+        +paid => +left => nz => e => +limits => +allowed => first(~X, ~make, ~edit, ~propose, ~steps, c, held, q, paid, limits, Ad.S0(m, pk, i), page => Sl.Hinted(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, page, 0n, Sl.Hint.fuel{k, left}),
+          page_tells(~X, ~make, ~edit, ~propose, ~steps, Worked(c, paid, q, Ad.S0(m, pk, i)), q, limits, allowed, Sl.News.cost{k, left}, part(paid, left, nz, e, P.Limits.room(limits))))}}
 
 def Kept.st(-X: Type, k: F.Kept<X>) -> V.Stay:
   match k:
@@ -178,7 +179,7 @@ def Kept.st(-X: Type, k: F.Kept<X>) -> V.Stay:
 
 # the session gives back c and the core that stays st, so c is the compiled instance of the page, and st still has the book
 type Back<-d: V.Compiled, -c: V.Compiled, -st: V.Stay, -i: D.Instance> is Type:
-  Back{ec: {d == c : V.Compiled}, hs: Sp.Stay.Ok(st, Sp.Stay.book(i))}
+  Back{ec: {d == c : V.Compiled}, hs: Sp.Stay.Part<st, i>}
 
 def back(~X: Type, s: F.Session<X>, -batch: List<&2, D.Question>, -d: V.Compiled, -c: V.Compiled, -held: P.Held(X), -st: V.Stay, -left: List<&2, D.Question>, -i: D.Instance, nx: Rw.Next(X, batch, d, s), hs: Rw.Stays(X, i, s),
   +e: {F.Solver.end(~X, s) == Tuple{F.Kept{c, held, st}, left} : F.Kept<X> & List<&2, D.Question>}) -> Back<d, c, st, i>:
@@ -186,20 +187,20 @@ def back(~X: Type, s: F.Session<X>, -batch: List<&2, D.Question>, -d: V.Compiled
     case F.Session{V.Session{d0, asked, rest, next, again}, held0, st0}:
       Back{Equal.trans(V.Compiled, d, d0, c, Equal.sym(V.Compiled, d0, d, Equal.cong(Fr.Ended(), V.Compiled, x => Fr.Ended.c(x), Tuple{d0, asked}, Tuple{d, batch}, nx)),
           Equal.cong(F.Kept<X> & List<&2, D.Question>, V.Compiled, x => Fr.Both.c(X, x), Tuple{F.Kept{d0, held0, st0}, asked}, Tuple{F.Kept{c, held, st}, left}, e)),
-        (%Equal.cong(F.Kept<X> & List<&2, D.Question>, V.Stay, x => Kept.st(X, Pair.fst(F.Kept<X>, List<&2, D.Question>, x)), Tuple{F.Kept{d0, held0, st0}, asked}, Tuple{F.Kept{c, held, st}, left}, e) : Sp.Stay.Ok(_, Sp.Stay.book(i)); hs)}
+        (%Equal.cong(F.Kept<X> & List<&2, D.Question>, V.Stay, x => Kept.st(X, Pair.fst(F.Kept<X>, List<&2, D.Question>, x)), Tuple{F.Kept{d0, held0, st0}, asked}, Tuple{F.Kept{c, held, st}, left}, e) : Sp.Stay.Part<_, i>; hs)}
 
-def kept_copy(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +d: V.Compiled, r: Sp.Represents(d, i), +c: V.Compiled, -held: P.Held(X), +q: D.Question, +room: Bool, +k: Name(), +units: U32, ec: {d == c : V.Compiled}, -st: V.Stay, x: Ls.Copy<st, Sp.Stay.book(i)>, l: Fuel(k, units, d, q, room)) ->
+def kept_copy(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +d: V.Compiled, r: Sp.Represents(d, i), +c: V.Compiled, -held: P.Held(X), +q: D.Question, +room: Bool, +k: Name(), +units: U32, ec: {d == c : V.Compiled}, -st: V.Stay, x: Ad.Copy<st, i>, l: Fuel(k, units, d, q, room)) ->
   Says(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, F.Kept{c, held, st}):
   match x:
-    case Ls.Copy{+m, e, +read}:
-      %Equal.sym(V.Stay, st, Ls.Stay.from(m, Sp.Stay.book(i)), e) : Says(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, F.Kept{c, held, _})
-      says_of(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, c, held, m, (%ec : Costs<_, Ls.Stay.from(m, Sp.Stay.book(i)), i, q, k, units>; costs(i, d, r, q, room, k, units, Ls.Stay.from(m, Sp.Stay.book(i)), Ls.from_ok(m, Sp.Stay.book(i), read))(l)))
+    case Ad.Copy{+pk, +closed, Ls.Copy{+m, e, +read}}:
+      %Equal.sym(V.Stay, st, Ad.S0(m, pk, i), e) : Says(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, F.Kept{c, held, _})
+      says_of(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, c, held, m, pk, (%ec : Costs<_, Ad.S0(m, pk, i), i, q, k, units>; costs(i, d, r, q, room, k, units, Ad.S0(m, pk, i), Ad.ok_at(m, pk, i, closed, read))(l)))
 
 def kept_back(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +d: V.Compiled, r: Sp.Represents(d, i), +c: V.Compiled, -held: P.Held(X), st: V.Stay, +q: D.Question, +room: Bool, +k: Name(), +units: U32, b: Back<d, c, st, i>, l: Fuel(k, units, d, q, room)) ->
   Says(~X, ~make, ~edit, ~propose, ~steps, k, units, i, q, F.Kept{c, held, st}):
   match b:
     case Back{+ec, hs}:
-      kept_copy(~X, ~make, ~edit, ~propose, ~steps, i, d, r, c, held, q, room, k, units, ec, st, Ls.copy(st, Sp.Stay.book(i), hs), l)
+      kept_copy(~X, ~make, ~edit, ~propose, ~steps, i, d, r, c, held, q, room, k, units, ec, st, Ad.copy_of(st, i, hs), l)
 
 def kept(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, -fuel: U32, -fuel2: U32, +i: D.Instance, -c0: V.Compiled, +d: V.Compiled, w: Rw.Went<i, c0, fuel, d, fuel2>, s2: F.Session<X>, +batch: List<&2, D.Question>, nx: Rw.Next(X, batch, d, s2), ss: Rw.Stays(X, i, s2), +next: Nat, +limits: Contract.Limits,
   +at: Nat, +q: D.Question, eq: P.At(batch, at, q), +k: Name(), +units: U32, t: Y.News.On(~X, ~make, ~edit, ~propose, ~steps, P.The(d, D.Questions.drop(next, batch), next, limits), at, Sl.News.cost{k, units}), c: F.Kept<X>, -left: List<&2, D.Question>, e: {F.Solver.end(~X, s2) == Tuple{c, left} : F.Kept<X> & List<&2, D.Question>}) ->
