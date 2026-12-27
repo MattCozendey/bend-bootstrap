@@ -125,7 +125,17 @@ def Type.eql(q: K.Q, +t: U32) -> K.Q & U32:
     Under.with(U32.to_nat(n), q, t, c)))
 
 def Entry(+i: U32, f: U32) -> U32:
-  U32.add(U32.add(524288, U32.shln(i, 3n)), f)
+  U32.add(U32.add(524288, U32.shln(i, 4n)), f)
+
+# The far chain of a head: its laws in the order in which they were put, so the earliest ones (the library) first, by
+# field 7 of each entry. The near chain (field 2) has the latest ones first. Each entry keeps the first entry of the far
+# chain of its head (field 8) and how many entries the head has (field 9), so the head's latest entry knows both
+def Far.put(q: K.Q, +next: U32, +j: U32) -> K.Q:
+  K.If(K.Q, U32.is_zero(next), q,
+    q => K.Q.set(K.Q.set(q, Entry(j, 8), j), Entry(j, 9), 1),
+    q => K.On(K.Q, K.Q.get(q, Entry(next, 8)), q => +first =>
+    K.On(K.Q, K.Q.get(q, Entry(next, 9)), q => +n =>
+    K.Q.set(K.Q.set(K.Q.set(q, Entry(next, 7), j), Entry(j, 8), first), Entry(j, 9), U32.inc(n)))))
 
 # the law k of the place place, under the head h
 # side: the pattern, which is under more binders less than the equation
@@ -136,7 +146,8 @@ def Index.put(q: K.Q, +h: U32, +k: U32, +place: U32, +c: U32, +n: U32, +side: U3
     q => +j = U32.inc(i)
     K.On(K.Q, K.Q.get(q, U32.add(262144, h)), q => +next =>
     q = K.Q.set(K.Q.set(K.Q.set(q, Entry(j, 0), k), Entry(j, 1), c), Entry(j, 2), next)
-    K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(q, Entry(j, 3), n), Entry(j, 4), place), Entry(j, 5), side), Entry(j, 6), more), U32.add(262144, h), j), K.Reg.laws(), j))))
+    q = K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(q, Entry(j, 3), n), Entry(j, 4), place), Entry(j, 5), side), Entry(j, 6), more), U32.add(262144, h), j), K.Reg.laws(), j)
+    Far.put(q, next, j))))
 
 # the law k by the sides of its premises, for a law that says of a variable what it is. left: the binders of t
 def Index.when(m: Nat, q: K.Q, +t: U32, +k: U32, +place: U32, +c: U32, +n: U32, +left: U32) -> K.Q:

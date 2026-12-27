@@ -20,7 +20,7 @@ import ./check.bend as Ch
 #   65536   the normal forms: 16384 places of 3 numbers
 #   131072  values of closed types: 64 places of 16 numbers
 #   262144  for each name of the book its first entry in the laws
-#   524288  the laws by the head of a side: 4 numbers each
+#   524288  the laws by the head of a side: 16 numbers each (Entry of search_law.bend), in 2^21 numbers in all
 
 type Q is Type:
   Q{s: S.St, m: Array<U32>}

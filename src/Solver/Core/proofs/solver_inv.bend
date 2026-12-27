@@ -10,6 +10,8 @@ import ./solver_grow.bend as G
 import ./solver_work.bend as W
 import ./solver_stay.bend as St
 import ./solver_worked.bend as Wd
+import ./checks_kept.bend as Kk
+import ./solver_shelf.bend as Sf
 import ../../../Compiler/shared/wasm/num.bend as N
 
 # The work with the core that stays, and one more fact of it
@@ -126,24 +128,39 @@ def all_with(~U: D.Instance -> Marks() -> Marks() -> Qs() -> V.Work -> Data, ~F:
 # As all_with, for a fact U of each state of the work and the fuel left, that each step keeps: a run that is paid
 # (ustep, which is told how the run went) or waits (uwait). ctx is what U and F know besides. F holds of the end.
 
-# how a run went: in a new core, or in the core that stays, which said the letters bs of the defs of the run, each what
-# a session that got the book ds says of it (Sp.Said.all)
+# what a run j of the core that stays told: the letters bs of the defs of the run, each what a session that got the book
+# ds says of it (said), one for each def (el), each index fits (hf), and the defs of the run are the ones of ds that it
+# asked for (ek)
+type Kept.Facts<-ds: List<&2, Bk.Def>, -j: V.Job, -t: V.Tried, -u: V.Tried> is Data:
+  Kept.Facts{bs: List<&2, Word(8n)>, said: Sp.Said.all(ds, V.Kept.book(V.Job.asked(j), V.Tried.x(t)), V.Part.s(V.Job.old(j)), bs),
+    el: Kk.Len(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs), hf: Kk.Fits.All(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), 0n),
+    ek: {V.Kept.book(V.Job.asked(j), V.Tried.x(t)) == D.Defs.keep(ds, V.Job.asked(j)) : List<&2, Bk.Def>},
+    e: {u == V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t) : V.Tried}}
+
+# how a run j went: in a new core, or in the core that stays, which runs j again with what t knows (V.Job.again)
 type Ran.Is<-ds: List<&2, Bk.Def>, -j: V.Job, -t: V.Tried, -u: V.Tried> is Data:
   Ran.fresh{e: {u == V.Tried.run(j, t) : V.Tried}}
-  Ran.kept{bs: List<&2, Word(8n)>, said: Sp.Said.all(ds, V.Kept.book(V.Job.asked(j), V.Tried.x(t)), V.Part.s(V.Job.old(j)), bs),
-    el: {List.length(&2, Word(8n), bs) == List.length(&2, Bk.Def, V.Kept.book(V.Job.asked(j), V.Tried.x(t))) : Nat},
-    e: {u == V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t) : V.Tried}}
+  Ran.kept{stays: {V.Job.stays(j) == True{} : Bool}, f: Kept.Facts<ds, V.Job.again(j, t), t, u>}
+
+# the defs of a run of the core that stays are the ones of the book that it asked for
+def book_keep(+asked: List<&2, List<&2, Word(8n)>>, t: V.Tried, +i: D.Instance, h: Sp.Tried.Ok(i, t), ew: Wd.World.Is(i, t)) ->
+  {V.Kept.book(asked, V.Tried.x(t)) == D.Defs.keep(Sp.Stay.book(i), asked) : List<&2, Bk.Def>}:
+  match t h:
+    case V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances} Sp.Tried.Of{_, +ex, _, _, _, _, _}:
+      +ds = D.Instance.fill(i, world)
+      %St.fill_given(i, V.Tried{world, x, parts, ones, fails, runs, glances}, ew) : {V.Kept.book(asked, x) == D.Defs.keep(_, asked) : List<&2, Bk.Def>}
+      Sf.take(x, ds, ex, asked)
 
 def kept_is(-r: List<&2, Word(8n)> & C.Core, +j: V.Job, +t: V.Tried, +i: D.Instance, +at: Nm.Trie<U32>, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), +h: Sp.Tried.Ok(i, t), +sf: Sp.Fits(i),
   +hst: {V.Job.stays(j) == True{} : Bool}, +ew: Wd.World.Is(i, t), ea: {at == V.At.of(Sp.Stay.book(i), 0) : Nm.Trie<U32>},
   x: St.Each.Full<Sp.Stay.book(i), V.Kept.book(V.Job.asked(j), V.Tried.x(t)), V.Part.s(V.Job.old(j)), r>, -G: V.Tried & V.Stay -> Type,
-  k: @y: V.Tried & V.Stay -> Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)) -> G.Grows<t, Pair.fst(V.Tried, V.Stay, y)> -> Sp.Stay.Ok(Pair.snd(V.Tried, V.Stay, y), Sp.Stay.book(i)) -> St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)) -> Ran.Is<Sp.Stay.book(i), j, t, Pair.fst(V.Tried, V.Stay, y)> -> G(y)) ->
+  k: @y: V.Tried & V.Stay -> Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)) -> G.Grows<t, Pair.fst(V.Tried, V.Stay, y)> -> Sp.Stay.Ok(Pair.snd(V.Tried, V.Stay, y), Sp.Stay.book(i)) -> St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)) -> Kept.Facts<Sp.Stay.book(i), j, t, Pair.fst(V.Tried, V.Stay, y)> -> G(y)) ->
   G(V.Tried.kept(r, j, t, at)):
   match x:
     case St.Each.Full{+bs, c, e, +said, +el, a}:
       +book = V.Kept.book(V.Job.asked(j), V.Tried.x(t))
       %Equal.sym(List<&2, Word(8n)> & C.Core, r, (bs, c), e) : G(V.Tried.kept(_, j, t, at))
-      k((V.Tried.kept.of(book, bs, j, t), V.Stay.kept{c, at}), St.kept_of_ok(bs, j, t, i, hj, h, sf, hst, ew, said), Wd.kept_grows(book, bs, j, t), St.after_stay(c, at, Sp.Stay.book(i), a, ea), sf, Ran.kept{bs, said, el, {==}})
+      k((V.Tried.kept.of(book, bs, j, t), V.Stay.kept{c, at}), St.kept_of_ok(bs, j, t, i, hj, h, sf, hst, ew, said), Wd.kept_grows(book, bs, j, t), St.after_stay(c, at, Sp.Stay.book(i), a, ea), sf, Kept.Facts{bs, said, el, (%Equal.sym(List<&2, Bk.Def>, V.Kept.book(V.Job.asked(j), V.Tried.x(t)), D.Defs.keep(Sp.Stay.book(i), V.Job.asked(j)), book_keep(V.Job.asked(j), t, i, h, ew)) : Kk.Fits.All(_, 0n); Kk.keep_fits(Sp.Stay.book(i), V.Job.asked(j), St.fits_fit(i, sf))), book_keep(V.Job.asked(j), t, i, h, ew), {==}})
 
 def ran_is(stays: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, st: V.Stay, +es: {V.Job.stays(j) == stays : Bool}, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), +h: Sp.Tried.Ok(i, t),
   hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), +sf: St.Stay.Fits(i, st), +ew: Wd.World.Is(i, t), -G: V.Tried & V.Stay -> Type,
@@ -153,7 +170,10 @@ def ran_is(stays: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, st: V.Stay, +es:
     case True{} V.Stay.kept{c, +at}:
       +ds = Sp.Stay.book(i)
       +ka = St.stay_kept(c, at, ds, hs)
-      kept_is(V.Kept.job(j, V.Tried.x(t), at, c), j, t, i, at, hj, h, sf, es, ew, St.Kept.Is.ea(ds, c, at, ka), St.kept_job_full(j, V.Tried.x(t), ds, c, at, ka, St.fits_fit(i, sf), Wd.kept_book_in(V.Job.asked(j), t, i, h, ew)), G, k)
+      +j2 = V.Job.again(j, t)
+      +e2 = Equal.trans(Bool, V.Job.stays(j2), V.Job.stays(j), True{}, Wd.stays_again(j, t), es)
+      kept_is(V.Kept.job(j2, V.Tried.x(t), at, c), j2, t, i, at, W.again_ok(j, i, t, hj, h), h, sf, e2, ew, St.Kept.Is.ea(ds, c, at, ka), St.kept_job_full(j2, V.Tried.x(t), ds, c, at, ka, St.fits_fit(i, sf), Wd.kept_book_in(V.Job.asked(j2), t, i, h, ew)), G,
+        y => ht => g => hs2 => sf2 => f => k(y, ht, g, hs2, sf2, Ran.kept{es, f}))
     case True{} V.Stay.none{}:
       k((V.Tried.run(j, t), V.Stay.none{}), W.run_ok(j, i, t, hj, h), G.run(j, t, G.Tried.marked(i, t, h)), hs, sf, Ran.fresh{{==}})
     case False{} V.Stay.kept{c, at}:
