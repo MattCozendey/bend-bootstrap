@@ -128,7 +128,8 @@ def kept_book_in(+asked: List<&2, List<&2, Word(8n)>>, t: V.Tried, +i: D.Instanc
     case V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances} Sp.Tried.Of{_, +ex, _, _, _, _, _}:
       +ds = D.Instance.fill(i, world)
       %Equal.sym(List<&2, Bk.Def>, V.Kept.book(asked, x), D.Defs.keep(ds, asked), Sf.take(x, ds, ex, asked)) : {Th.Names.within(Sl.Defs.names(_), Sl.Defs.names(Sp.Stay.book(i))) == True{} : Bool}
-      %St.fill_given(i, V.Tried{world, x, parts, ones, fails, runs, glances}, ew) : {Th.Names.within(Sl.Defs.names(D.Defs.keep(ds, asked)), Sl.Defs.names(_)) == True{} : Bool}
+      +ef : {D.Instance.fill(i, world) == Sp.Stay.book(i) : List<&2, Bk.Def>} = St.fill_given(i, V.Tried{world, x, parts, ones, fails, runs, glances}, ew)
+      %ef : {Th.Names.within(Sl.Defs.names(D.Defs.keep(ds, asked)), Sl.Defs.names(_)) == True{} : Bool}
       Rc.names_in(ds, asked)
 
 # A run in the core that stays, which got the closed part of the book of the names ks, or in a new one. bs: its letters, one
