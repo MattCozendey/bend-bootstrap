@@ -133,8 +133,8 @@ def of_bare(t: V.Tried, +i: S.Instance, +names: Marks(), +over: Marks(), +qs: Qs
   match t:
     case V.Tried{+world, +x, +parts, +ones, +fails, +runs, +g}:
       +open = Sl.Instance.open(i)
-      +ws = V.Wants.of(qs, names, False{}, x, parts, fails, open, over)
-      then_bare(Bool.or(V.Wants.any(ws), Bool.not(again)), ws, V.Wants.of(qs, names, True{}, x, parts, fails, open, over), i, over, world, x, parts, ones, fails, runs, g)
+      +ws = V.Wants.of(qs, names, False{}, x, parts, ones, fails, open, over)
+      then_bare(Bool.or(V.Wants.any(ws), Bool.not(again)), ws, V.Wants.of(qs, names, True{}, x, parts, ones, fails, open, over), i, over, world, x, parts, ones, fails, runs, g)
 
 def pay_run(+j: V.Job, +t: V.Tried, +i: S.Instance, +names: Marks(), +over: Marks(), +qs: Qs(), +again: Bool) -> {V.Work.of(V.Tried.run(j, bare(t)), i, names, over, qs, again) == Bare.work(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again)) : V.Work}:
   %Equal.sym(V.Tried, V.Tried.run(j, bare(t)), bare(V.Tried.run(j, t)), run_bare(j, t)) : {V.Work.of(_, i, names, over, qs, again) == Bare.work(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again)) : V.Work}
@@ -147,14 +147,28 @@ def pay_run(+j: V.Job, +t: V.Tried, +i: S.Instance, +names: Marks(), +over: Mark
 def O(r: V.Worked & V.Stay, i: S.Instance, names: Marks(), over: Marks(), qs: Qs(), again: Bool, bad: List<&2, Sl.Hint>, whole: Bool, more: List<&2, V.Tried>, turns: List<&2, V.Turn>, fuel: U32) -> V.Compiled:
   P.Paid.c(Pair.fst(V.Paid, V.Stay, V.Paid.of(r, i, names, bad, whole, over, more, turns, fuel)))
 
-def kept_go(r: V.Heard & Cr.Core, +j: V.Job, +t: V.Tried, +at: Nm.Trie<U32>, +m: Nat, +i: S.Instance, +names: Marks(), +over: Marks(), +qs: Qs(), +again: Bool, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, ih: @w: V.Work -> @st: V.Stay -> {O(V.Work.go(m, Bare.work(w), i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.go(m, w, i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}) ->
+def kept_heard_bare(h: V.Heard, +j: V.Job, t: V.Tried) -> {V.Tried.kept.heard(h, j, bare(t)) == bare(V.Tried.kept.heard(h, j, t)) : V.Tried}:
+  match h t:
+    case V.Heard{Nil{}, _} V.Tried{_, _, _, _, _, _, _}:
+      {==}
+    case V.Heard{Con{_, _}, _} V.Tried{_, _, _, _, _, _, _}:
+      {==}
+
+def kept_of_bare(+ds: List<&2, Bk.Def>, +bs: List<&2, Word(8n)>, +j: V.Job, t: V.Tried) -> {V.Tried.kept.of(ds, bs, j, bare(t)) == bare(V.Tried.kept.of(ds, bs, j, t)) : V.Tried}:
+  match t:
+    case V.Tried{+world, +x, +parts, +ones, +fails, +runs, +g}:
+      kept_heard_bare(V.Heard.of(ds, bs, 0n, Nil{}, True{}), j, V.Tried{world, x, parts, V.Ones.kept(ds, bs, V.Part.s(V.Job.old(j)), ones), fails, runs, g})
+
+def kept_go(r: List<&2, Word(8n)> & Cr.Core, +j: V.Job, +t: V.Tried, +at: Nm.Trie<U32>, +m: Nat, +i: S.Instance, +names: Marks(), +over: Marks(), +qs: Qs(), +again: Bool, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, ih: @w: V.Work -> @st: V.Stay -> {O(V.Work.go(m, Bare.work(w), i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.go(m, w, i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}) ->
   {O(V.Work.paid(V.Work.ran(V.Tried.kept(r, j, bare(t), at), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.paid(V.Work.ran(V.Tried.kept(r, j, t, at), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}:
   match r:
-    case (+h, c):
+    case (+bs, c):
       st = {V.Stay.kept{c, at} : V.Stay}
-      %Equal.sym(V.Tried, V.Tried.heard(h, j, bare(t)), bare(V.Tried.heard(h, j, t)), heard_bare(h, j, t)) : {O(V.Work.go(m, V.Work.of(_, i, names, over, qs, again), i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.go(m, V.Work.of(V.Tried.heard(h, j, t), i, names, over, qs, again), i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}
-      %Equal.sym(V.Work, V.Work.of(bare(V.Tried.heard(h, j, t)), i, names, over, qs, again), Bare.work(V.Work.of(V.Tried.heard(h, j, t), i, names, over, qs, again)), of_bare(V.Tried.heard(h, j, t), i, names, over, qs, again)) : {O(V.Work.go(m, _, i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.go(m, V.Work.of(V.Tried.heard(h, j, t), i, names, over, qs, again), i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}
-      ih(V.Work.of(V.Tried.heard(h, j, t), i, names, over, qs, again), st)
+      +u = V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t)
+      %Equal.sym(Sh.Shelf, V.Tried.x(bare(t)), V.Tried.x(t), x_bare(t)) : {O(V.Work.go(m, V.Work.of(V.Tried.kept.of(V.Kept.book(V.Job.asked(j), _), bs, j, bare(t)), i, names, over, qs, again), i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.go(m, V.Work.of(u, i, names, over, qs, again), i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}
+      %Equal.sym(V.Tried, V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, bare(t)), bare(u), kept_of_bare(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t)) : {O(V.Work.go(m, V.Work.of(_, i, names, over, qs, again), i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.go(m, V.Work.of(u, i, names, over, qs, again), i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}
+      %Equal.sym(V.Work, V.Work.of(bare(u), i, names, over, qs, again), Bare.work(V.Work.of(u, i, names, over, qs, again)), of_bare(u, i, names, over, qs, again)) : {O(V.Work.go(m, _, i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.go(m, V.Work.of(u, i, names, over, qs, again), i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}
+      ih(V.Work.of(u, i, names, over, qs, again), st)
 
 def ran_go(stays: Bool, +j: V.Job, +t: V.Tried, st: V.Stay, +m: Nat, +i: S.Instance, +names: Marks(), +over: Marks(), +qs: Qs(), +again: Bool, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, ih: @w: V.Work -> @st: V.Stay -> {O(V.Work.go(m, Bare.work(w), i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.go(m, w, i, names, over, qs, again, st), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}) ->
   {O(V.Work.paid(V.Work.ran(V.Job.ran(stays, j, bare(t), st), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}:
@@ -233,7 +247,7 @@ def new_bare(seen: Bool, +t: V.Tried, +open: Names(), -names: Marks(), -bad: Lis
 def ask_bare(a: V.Ask, +t: V.Tried, +open: Names(), -names: Marks(), -bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>) -> {bare(V.Ask.glance(a, t, open, names, bad, near)) == bare(t) : V.Tried}:
   match a:
     case V.Ask.goals{+ks}:
-      new_bare(Bool.or(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), t, open, names, bad, near, ks)
+      new_bare(Bool.or(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), t, open, names, bad, near, ks)
     case V.Ask.bad{_}:
       {==}
     case V.Ask.open{_, _}:
