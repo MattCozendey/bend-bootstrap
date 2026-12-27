@@ -127,7 +127,7 @@ def run(
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.done{St.st(m2), t}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, St.Ran{w2, m2, t, X, {==}, ok, Sl.later_refl(w2, m2), pt, J.older(c, t, hc), tt, q})
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.at{+t0, +h, +xs, +H, +XS, e, +he}}:
       %Equal.sym(E.Job, j, E.Job.at{St.st(m2), t0, h, xs}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
-      J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.at{St.st(m2), t0, h, xs}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.At.tick(S.St.tick(St.st(m2)), t0, h, xs),
+      J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.at{St.st(m2), t0, h, xs}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.At.tick(St.st(m2), t0, h, xs),
         A.at_step(c, w2, m2, ok, hc, T0, t0, h, xs, H, XS, he)))
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.rwt{+t0, +h, +xs, +a, +b, +d, +A, +B, +D, +XS, e, +he, +pa, +pb, +pd}}:
       %Equal.sym(E.Job, j, E.Job.rwt{St.st(m2), t0, h, xs, a, b, d}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
@@ -143,7 +143,7 @@ def run(
         Re.after_min2(c, w2, m2, hc, T0, t0, xs, a, A, B, XS, p0, px, pa, ta, q, E.Eval.run(p, E.Want.of(St.st(m2), b)), run(p, c, w2, m2, hc, ba, B, E.Want.of(St.st(m2), b), A.want(c, w2, m2, ok, b, B, pb, tb)))))
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.tree{+t0, +h, +xs, +t, +l, +ys, +H, +XS, +T, +ES, +YS, e, +he, +wa, +py}}:
       %Equal.sym(E.Job, j, E.Job.tree{St.st(m2), t0, h, xs, t, l, ys}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
-      J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.tree{St.st(m2), t0, h, xs, t, l, ys}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.Tree.kind(U32.to_nat(S.Ref.kind(t)), St.st(m2), t0, h, xs, t, l, ys),
+      J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.tree{St.st(m2), t0, h, xs, t, l, ys}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.Tree.kind(E.Tree.way(S.Ref.kind(t)), St.st(m2), t0, h, xs, t, l, ys),
         T.tree_step(c, w2, m2, ok, hc, T0, t0, h, xs, t, l, ys, H, XS, T, ES, YS, he, wa, py)))
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.need{+t0, +h, +xs, +lab, +a, +b, +l, +q, +y, +ys, +t, +H, +XS, +T, +ES, +Y, +YS, e, +he, +wa, +ar, +hq, +py, +ty, +ps}}:
       %Equal.sym(E.Job, j, E.Job.need{St.st(m2), t0, h, xs, lab, a, b, l, q, y, ys, t}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))

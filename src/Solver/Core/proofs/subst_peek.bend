@@ -18,6 +18,7 @@ import ./subst_terms.bend as Tm
 import ./subst_parts.bend as Pa
 import ./subst_bits.bend as Bi
 import ./subst_look.bend as Lk
+import ./kind_way.bend as KW
 
 # A look of a map at a term
 # =========================
@@ -104,7 +105,7 @@ type Looked<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -sub: E.Sub, -sb: Pa.Sb, -d: Nat,
     i: U32, a: U32, R: Bk.Term, e: {r == E.Peek{1n, 0, S.View{St.st(m), 0, i, 0, 0}} : E.Peek}, ev: {E.Sub.get(sub, i) == a : U32},
     pr: St.Is(c, w, a, R), sh: Pa.Shape<sb, d, X, R>, go: Pa.Good<sb, d, X, R>}
   Looked.row{
-    k: Nat, mm: U32, a: U32, b: U32, cc: U32, e: {r == E.Peek{E.Shape.of(k), U.U(k), S.View{St.st(m), mm, a, b, cc}} : E.Peek},
+    k: Nat, mm: U32, a: U32, b: U32, cc: U32, e: {r == E.Peek{KW.Shape.old(k), U.U(k), S.View{St.st(m), mm, a, b, cc}} : E.Peek},
     nd: Lk.Node<c, w, k, mm, a, b, cc, X>}
 
 # t stays
@@ -127,9 +128,10 @@ def rowed(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, -sub: E.Sub, -s
   ek: {Mg.Knd(t) == k : Nat}, r: Mg.Rowed<w, t, mm, a, b, cc, X>, nd: Lk.Node<c, w, k, mm, a, b, cc, X>
 ) -> Looked<c, w, m, sub, sb, d, X, E.Peek.row(S.Ref.kind(t), S.Row.view(St.st(m), t))>:
   %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), mm, a, b, cc}, St.view_is(c, w, m, ok, t, mm, a, b, cc, X, r)) : Looked<c, w, m, sub, sb, d, X, E.Peek.row(S.Ref.kind(t), _)>
+  %Equal.sym(Nat, E.Shape.of(S.Ref.kind(t)), KW.Shape.old(U32.to_nat(S.Ref.kind(t))), KW.shape_way(t)) : Looked<c, w, m, sub, sb, d, X, E.Peek{_, S.Ref.kind(t), S.View{St.st(m), mm, a, b, cc}}>
   Looked.row{k, mm, a, b, cc,
-    (%ek : {E.Peek{E.Shape.of(Mg.Knd(t)), S.Ref.kind(t), S.View{St.st(m), mm, a, b, cc}} == E.Peek{E.Shape.of(_), U.U(_), S.View{St.st(m), mm, a, b, cc}} : E.Peek};
-     Equal.cong(U32, E.Peek, x => E.Peek{E.Shape.of(Mg.Knd(t)), x, S.View{St.st(m), mm, a, b, cc}}, S.Ref.kind(t), U.U(Mg.Knd(t)), Bi.kind_u(t))),
+    (%ek : {E.Peek{KW.Shape.old(Mg.Knd(t)), S.Ref.kind(t), S.View{St.st(m), mm, a, b, cc}} == E.Peek{KW.Shape.old(_), U.U(_), S.View{St.st(m), mm, a, b, cc}} : E.Peek};
+     Equal.cong(U32, E.Peek, x => E.Peek{KW.Shape.old(Mg.Knd(t)), x, S.View{St.st(m), mm, a, b, cc}}, S.Ref.kind(t), U.U(Mg.Knd(t)), Bi.kind_u(t))),
     nd}
 
 # How many indexes a term needs

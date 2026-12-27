@@ -47,6 +47,43 @@ type Raw<-c: St.Ctx, -w: Mg.Rows, -m0: St.M, -r: S.St & U32, -m: U32, -k: U32, -
     -w2: Mg.Rows, m2: St.M, t: U32, e: {r == (St.st(m2), t) : S.St & U32}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m0, w2, m2>, ol: St.Older(c, t),
     g: Gave<w2, m2, t, m, k, l, a, b, c3>, gr: Grew<w, w2, m, a, b, c3>}
 
+# The number of a new term
+# ------------------------
+
+def or3_bit(a: Bool, b: Bool, c: Bool) -> {Bool.or(Bool.or(Bool.or(a, False{}), b), c) == Bool.or(Bool.or(a, c), b) : Bool}:
+  match a b c:
+    case True{} _ _:
+      {==}
+    case False{} True{} True{}:
+      {==}
+    case False{} True{} False{}:
+      {==}
+    case False{} False{} True{}:
+      {==}
+    case False{} False{} False{}:
+      {==}
+
+def or3_word(n: Nat, x: Word(n), y: Word(n), z: Word(n)) -> {Word.or(n, Word.or(n, Word.or(n, x, Word.zero(n)), y), z) == Word.or(n, Word.or(n, x, z), y) : Word(n)}:
+  match n:
+    case 0n:
+      match x y z:
+        case WNil{} WNil{} WNil{}:
+          {==}
+    case 1n+p:
+      match x y z:
+        case WCon{+a, +s} WCon{+b, +t} WCon{+c, +u}:
+          %Equal.sym(Bool, Bool.or(Bool.or(Bool.or(a, False{}), b), c), Bool.or(Bool.or(a, c), b), or3_bit(a, b, c)) : {WCon{_, Word.or(p, Word.or(p, Word.or(p, s, Word.zero(p)), t), u)} == WCon{Bool.or(Bool.or(a, c), b), Word.or(p, Word.or(p, s, u), t)} : Word(1n+p)}
+          Equal.cong(Word(p), Word(1n+p), r => WCon{Bool.or(Bool.or(a, c), b), r}, Word.or(p, Word.or(p, Word.or(p, s, Word.zero(p)), t), u), Word.or(p, Word.or(p, s, u), t), or3_word(p, s, t, u))
+
+def or3(x: U32, y: U32, z: U32) -> {U32.or(U32.or(U32.or(x, 0), y), z) == U32.or(U32.or(x, z), y) : U32}:
+  match x y z:
+    case U32{+a} U32{+b} U32{+c}:
+      Equal.cong(Word(32n), U32, r => U32{r}, Word.or(32n, Word.or(32n, Word.or(32n, a, Word.zero(32n)), b), c), Word.or(32n, Word.or(32n, a, c), b), or3_word(32n, a, b, c))
+
+# the number that S.Mk gives a new term is the one of S.Ref.of
+def ref_or(k: U32, i: U32, l: U32, new: U32) -> {U32.or(S.Ref.of(k, 0, l, new), i) == S.Ref.of(k, i, l, new) : U32}:
+  or3(U32.shln(k, 24n), U32.or(U32.shln(U32.min(l, 3), 29n), new), i)
+
 # The term is there
 # -----------------
 
@@ -54,10 +91,10 @@ def raw_some(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +g: U32, +new: U32, +left: U32, +v: St.World, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}>, +nz: {U32.is_zero(left) == False{} : Bool}, +m: U32, +a: U32, +b: U32, +c3: U32, +k: U32, +l: U32,
   +ek: {U32.shrn(m, 27n) == k : U32}, +el: {S.Mask.loose(m) == l : U32}, +sk: B.Shape5<k>, +op: {St.Parts.ok(St.Ctx.checks(c), m, a, b, c3) == True{} : Bool},
   +i: U32, q: Ch.Got<St.Ctx.checks(c), w, i, m, a, b, c3>, ez: {U32.is_zero(i) == False{} : Bool}
-) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, (S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v)}, i), m, k, l, a, b, c3>:
+) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, (S.St{Ar.arr(S.Row, rows), U32.sub(left, 1), S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, St.wo(v)}}, i), m, k, l, a, b, c3>:
   match q:
     case Ch.Got.none{e}:
-      Ar.no(Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, (S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v)}, i), m, k, l, a, b, c3>, Equal.trans(Bool, False{}, U32.is_zero(i), True{}, Equal.sym(Bool, U32.is_zero(i), False{}, ez), e))
+      Ar.no(Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, (S.St{Ar.arr(S.Row, rows), U32.sub(left, 1), S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, St.wo(v)}}, i), m, k, l, a, b, c3>, Equal.trans(Bool, False{}, U32.is_zero(i), True{}, Equal.sym(Bool, U32.is_zero(i), False{}, ez), e))
     case Ch.Got.some{nz2, in, km, lm, nw, ol}:
       Raw{
         w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), v}, i, {==}, Gr.fewer(c, w, rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v, ok, U32.sub(left, 1), Mk.pred_le(left, nz), Mk.dead_nz(left, U32.is_zero(U32.sub(left, 1)), nz)),
@@ -142,13 +179,14 @@ def raw_row(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +g: U32, +new: U32, +left: U32, +v: St.World, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}>, +nz: {U32.is_zero(left) == False{} : Bool}, +m: U32, +a: U32, +b: U32, +c3: U32, +k: U32, +l: U32,
   +ek: {U32.shrn(m, 27n) == k : U32}, +el: {S.Mask.loose(m) == l : U32}, +sk: B.Shape5<k>, +op: {St.Parts.ok(St.Ctx.checks(c), m, a, b, c3) == True{} : Bool}, -i: U32,
   +h: U32, +first: U32, nf: St.Num<St.Ctx.checks(c), w, first>, +gt: Ch.Got<St.Ctx.checks(c), Con{Mg.Ent{U.U(1n+Kp.Len(w)), m, a, b, c3}, w}, S.Ref.of(k, U.U(1n+Kp.Len(w)), l, new), m, a, b, c3>, nz3: {U32.is_zero(S.Ref.of(k, U.U(1n+Kp.Len(w)), l, new)) == False{} : Bool}
-) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.new(True{}, i, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), h, first, m, a, b, c3, k, l), m, k, l, a, b, c3>:
+) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.new(S.Found.miss{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), first}, mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), h, m, a, b, c3, S.Ref.of(k, 0, l, new)), m, k, l, a, b, c3>:
   +t = S.Ref.of(k, U.U(1n+Kp.Len(w)), l, new)
   +full = Bool.and(U32.is_eq(mask, S.Mask.small()), U32.is_eq(U32.and(U.U(1n+Kp.Len(w)), 8191), 8191))
   +y = {S.Row{m, a, b, c3, first} : S.Row}
   +x = {S.Head{g, t} : S.Head}
   +w2 = {Con{Mg.Ent{U.U(1n+Kp.Len(w)), m, a, b, c3}, w} : Mg.Rows}
   +ok2 = Mk.row_ok(c, w, rows, heads, mask, weak, g, new, left, v, ok, nz, h, first, nf, m, a, b, c3, op, t, Fi.got_num(St.Ctx.checks(c), w2, t, m, a, b, c3, gt))
+  %Equal.sym(U32, U32.or(S.Ref.of(k, 0, l, new), U.U(1n+Kp.Len(w))), t, ref_or(k, U.U(1n+Kp.Len(w)), l, new)) : Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Finder.grow(full, Array.set(S.Row, Ar.arr(S.Row, rows), U.U(1n+Kp.Len(w)), y), Array.set(S.Head, Ar.arr(S.Head, heads), h, S.Head{g, _}), mask, Ar.arr(S.Weak, weak), U32.inc(U.U(1n+Kp.Len(w))), g, new, U32.sub(left, 1), St.wo(v), _), m, k, l, a, b, c3>
   %Equal.sym(Array<S.Row>, Array.set(S.Row, Ar.arr(S.Row, rows), U.U(1n+Kp.Len(w)), y), Ar.arr(S.Row, P.With(S.Row, rows, U.U(1n+Kp.Len(w)), y)), P.set_is(S.Row, rows, U.U(1n+Kp.Len(w)), y)) : Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Finder.grow(full, _, Array.set(S.Head, Ar.arr(S.Head, heads), h, x), mask, Ar.arr(S.Weak, weak), U32.inc(U.U(1n+Kp.Len(w))), g, new, U32.sub(left, 1), St.wo(v), t), m, k, l, a, b, c3>
   %Equal.sym(Array<S.Head>, Array.set(S.Head, Ar.arr(S.Head, heads), h, x), Ar.arr(S.Head, P.With(S.Head, heads, h, x)), P.set_is(S.Head, heads, h, x)) : Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Finder.grow(full, Ar.arr(S.Row, P.With(S.Row, rows, U.U(1n+Kp.Len(w)), y)), _, mask, Ar.arr(S.Weak, weak), U32.inc(U.U(1n+Kp.Len(w))), g, new, U32.sub(left, 1), St.wo(v), t), m, k, l, a, b, c3>
   grown_raw(c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, w2, St.M{P.With(S.Row, rows, U.U(1n+Kp.Len(w)), S.Row{m, a, b, c3, first}), P.With(S.Head, heads, h, S.Head{g, t}), mask, weak, U32.inc(U.U(1n+Kp.Len(w))), g, new, U32.sub(left, 1), v}, S.Finder.grow(full, Ar.arr(S.Row, P.With(S.Row, rows, U.U(1n+Kp.Len(w)), y)), Ar.arr(S.Head, P.With(S.Head, heads, h, x)), mask, Ar.arr(S.Weak, weak), U32.inc(U.U(1n+Kp.Len(w))), g, new, U32.sub(left, 1), St.wo(v), t), t,
@@ -161,7 +199,7 @@ def raw_pick(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +g: U32, +new: U32, +left: U32, +v: St.World, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}>, +nz: {U32.is_zero(left) == False{} : Bool}, +m: U32, +a: U32, +b: U32, +c3: U32, +k: U32, +l: U32,
   +ek: {U32.shrn(m, 27n) == k : U32}, +el: {S.Mask.loose(m) == l : U32}, +sk: B.Shape5<k>, +op: {St.Parts.ok(St.Ctx.checks(c), m, a, b, c3) == True{} : Bool}, none: Bool, +i: U32, ez: {U32.is_zero(i) == none : Bool}, q: Ch.Got<St.Ctx.checks(c), w, i, m, a, b, c3>,
   +h: U32, +first: U32, nf: St.Num<St.Ctx.checks(c), w, first>
-) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.new(none, i, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), h, first, m, a, b, c3, k, l), m, k, l, a, b, c3>:
+) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.new(S.Mk.look.if(none, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), i, first), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), h, m, a, b, c3, S.Ref.of(k, 0, l, new)), m, k, l, a, b, c3>:
   match none:
     case False{}:
       raw_some(c, w, rows, heads, mask, weak, g, new, left, v, ok, nz, m, a, b, c3, k, l, ek, el, sk, op, i, q, ez)
@@ -173,10 +211,10 @@ def raw_found(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +g: U32, +new: U32, +left: U32, +v: St.World, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}>, +nz: {U32.is_zero(left) == False{} : Bool}, +m: U32, +a: U32, +b: U32, +c3: U32, +k: U32, +l: U32,
   +ek: {U32.shrn(m, 27n) == k : U32}, +el: {S.Mask.loose(m) == l : U32}, +sk: B.Shape5<k>, +op: {St.Parts.ok(St.Ctx.checks(c), m, a, b, c3) == True{} : Bool}, -x: S.Hit, q: Ch.HitOk<St.Ctx.checks(c), w, rows, x, m, a, b, c3>,
   +h: U32, +first: U32, nf: St.Num<St.Ctx.checks(c), w, first>
-) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.found(x, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), h, first, m, a, b, c3, k, l), m, k, l, a, b, c3>:
+) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.new(S.Mk.look.hit(x, Ar.arr(S.Head, heads), first), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), h, m, a, b, c3, S.Ref.of(k, 0, l, new)), m, k, l, a, b, c3>:
   match q:
     case Ch.HitOk{+i, e, g2}:
-      %Equal.sym(S.Hit, x, S.Hit{Ar.arr(S.Row, rows), i}, e) : Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.found(_, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), h, first, m, a, b, c3, k, l), m, k, l, a, b, c3>
+      %Equal.sym(S.Hit, x, S.Hit{Ar.arr(S.Row, rows), i}, e) : Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.new(S.Mk.look.hit(_, Ar.arr(S.Head, heads), first), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), h, m, a, b, c3, S.Ref.of(k, 0, l, new)), m, k, l, a, b, c3>
       raw_pick(c, w, rows, heads, mask, weak, g, new, left, v, ok, nz, m, a, b, c3, k, l, ek, el, sk, op, U32.is_zero(i), i, {==}, g2, h, first, nf)
 
 def heads_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Ar.All<S.Head, h => St.HeadOk<St.Ctx.checks(c), w, St.M.g(m), h>, St.M.heads(m)>:
@@ -187,12 +225,12 @@ def heads_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Ar.All<S.
 def raw_near(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +g: U32, +new: U32, +left: U32, +v: St.World, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}>, +nz: {U32.is_zero(left) == False{} : Bool}, +m: U32, +a: U32, +b: U32, +c3: U32, +k: U32, +l: U32,
   +ek: {U32.shrn(m, 27n) == k : U32}, +el: {S.Mask.loose(m) == l : U32}, +sk: B.Shape5<k>, +op: {St.Parts.ok(St.Ctx.checks(c), m, a, b, c3) == True{} : Bool}, +hash: U32
-) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.near(Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), hash, m, a, b, c3, k, l), m, k, l, a, b, c3>:
+) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.near(Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), hash, m, a, b, c3, S.Ref.of(k, 0, l, new)), m, k, l, a, b, c3>:
   +h = U32.and(hash, mask)
   +first = S.Head.ref(P.At(S.Head, heads, h), g)
   +nf = Ch.head_num(St.Ctx.checks(c), w, g, P.At(S.Head, heads, h), P.at_all(S.Head, z => St.HeadOk<St.Ctx.checks(c), w, g, z>, heads, h, heads_ok(c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, ok)))
   %Equal.sym(Array<S.Head> & S.Head, Array.get(S.Head, Ar.arr(S.Head, heads), h), (Ar.arr(S.Head, heads), P.At(S.Head, heads, h)), P.get_is(S.Head, heads, h))
-    : Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.first(_, Ar.arr(S.Row, rows), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), h, m, a, b, c3, k, l), m, k, l, a, b, c3>
+    : Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.new(S.Mk.look.at(_, Ar.arr(S.Row, rows), g, m, a, b, c3), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), h, m, a, b, c3, S.Ref.of(k, 0, l, new)), m, k, l, a, b, c3>
   raw_found(c, w, rows, heads, mask, weak, g, new, left, v, ok, nz, m, a, b, c3, k, l, ek, el, sk, op, S.Chain.from(Ar.arr(S.Row, rows), first, m, a, b, c3), Ch.from_ok(St.Ctx.checks(c), w, rows, St.ok_rows(c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, ok), first, m, a, b, c3, nf), h, first, nf)
 
 # The term in the book
@@ -201,7 +239,7 @@ def raw_near(
 def raw_booked(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +g: U32, +new: U32, +left: U32, +v: St.World, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}>, +nz: {U32.is_zero(left) == False{} : Bool}, +m: U32, +a: U32, +b: U32, +c3: U32, +k: U32, +l: U32,
   +ek: {U32.shrn(m, 27n) == k : U32}, +el: {S.Mask.loose(m) == l : U32}, +sk: B.Shape5<k>, +op: {St.Parts.ok(St.Ctx.checks(c), m, a, b, c3) == True{} : Bool}, +hash: U32, none: Bool, +i: U32, ez: {U32.is_zero(i) == none : Bool}, q: Ch.Got<St.Ctx.checks(c), w, i, m, a, b, c3>
-) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.booked(none, i, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), hash, m, a, b, c3, k, l), m, k, l, a, b, c3>:
+) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.booked(S.Mk.book.if(none, St.wo(v), Ar.arr(S.Row, rows), i), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), hash, m, a, b, c3, S.Ref.of(k, 0, l, new)), m, k, l, a, b, c3>:
   match none:
     case False{}:
       raw_some(c, w, rows, heads, mask, weak, g, new, left, v, ok, nz, m, a, b, c3, k, l, ek, el, sk, op, i, q, ez)
@@ -211,10 +249,10 @@ def raw_booked(
 def raw_hit(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +g: U32, +new: U32, +left: U32, +v: St.World, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}>, +nz: {U32.is_zero(left) == False{} : Bool}, +m: U32, +a: U32, +b: U32, +c3: U32, +k: U32, +l: U32,
   +ek: {U32.shrn(m, 27n) == k : U32}, +el: {S.Mask.loose(m) == l : U32}, +sk: B.Shape5<k>, +op: {St.Parts.ok(St.Ctx.checks(c), m, a, b, c3) == True{} : Bool}, +hash: U32, -x: S.Hit, q: Ch.HitOk<St.Ctx.checks(c), w, rows, x, m, a, b, c3>
-) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.book_hit(x, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), hash, m, a, b, c3, k, l), m, k, l, a, b, c3>:
+) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.booked(S.Mk.book.hit(x, St.wo(v)), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), hash, m, a, b, c3, S.Ref.of(k, 0, l, new)), m, k, l, a, b, c3>:
   match q:
     case Ch.HitOk{+i, e, g2}:
-      %Equal.sym(S.Hit, x, S.Hit{Ar.arr(S.Row, rows), i}, e) : Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.book_hit(_, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), hash, m, a, b, c3, k, l), m, k, l, a, b, c3>
+      %Equal.sym(S.Hit, x, S.Hit{Ar.arr(S.Row, rows), i}, e) : Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.booked(S.Mk.book.hit(_, St.wo(v)), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), hash, m, a, b, c3, S.Ref.of(k, 0, l, new)), m, k, l, a, b, c3>
       raw_booked(c, w, rows, heads, mask, weak, g, new, left, v, ok, nz, m, a, b, c3, k, l, ek, el, sk, op, hash, U32.is_zero(i), i, {==}, g2)
 
 def book_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Ar.All<S.Head, h => St.HeadOk<St.Ctx.checks(c), w, 1, h>, St.World.book(St.M.w(m))>:
@@ -225,14 +263,14 @@ def book_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Ar.All<S.H
 def raw_far(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +g: U32, +new: U32, +left: U32, +v: St.World, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}>, +nz: {U32.is_zero(left) == False{} : Bool}, +m: U32, +a: U32, +b: U32, +c3: U32, +k: U32, +l: U32,
   +ek: {U32.shrn(m, 27n) == k : U32}, +el: {S.Mask.loose(m) == l : U32}, +sk: B.Shape5<k>, +op: {St.Parts.ok(St.Ctx.checks(c), m, a, b, c3) == True{} : Bool}, +hash: U32
-) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.far(St.wo(v), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), hash, m, a, b, c3, k, l), m, k, l, a, b, c3>:
+) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.far(St.wo(v), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), hash, m, a, b, c3, S.Ref.of(k, 0, l, new)), m, k, l, a, b, c3>:
   match v:
     case St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}:
       +h = U32.and(hash, bm)
       +first = S.Head.ref(P.At(S.Head, book, h), 1)
       +nf = Ch.head_num(St.Ctx.checks(c), w, 1, P.At(S.Head, book, h), P.at_all(S.Head, z => St.HeadOk<St.Ctx.checks(c), w, 1, z>, book, h, book_ok(c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, ok)))
       %Equal.sym(Array<S.Head> & S.Head, Array.get(S.Head, Ar.arr(S.Head, book), h), (Ar.arr(S.Head, book), P.At(S.Head, book, h)), P.get_is(S.Head, book, h))
-        : Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.book_head(_, bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), hash, m, a, b, c3, k, l), m, k, l, a, b, c3>
+        : Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.booked(S.Mk.book_head(_, bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open, Ar.arr(S.Row, rows), m, a, b, c3), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), hash, m, a, b, c3, S.Ref.of(k, 0, l, new)), m, k, l, a, b, c3>
       raw_hit(c, w, rows, heads, mask, weak, g, new, left, v, ok, nz, m, a, b, c3, k, l, ek, el, sk, op, hash, S.Chain.from(Ar.arr(S.Row, rows), first, m, a, b, c3), Ch.from_ok(St.Ctx.checks(c), w, rows, St.ok_rows(c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, ok), first, m, a, b, c3, nf))
 
 # All ways
@@ -240,7 +278,7 @@ def raw_far(
 
 def raw_dead(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +g: U32, +new: U32, +left: U32, +v: St.World, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}>, -m: U32, -a: U32, -b: U32, -c3: U32, -k: U32, -l: U32
-) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, (S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, 0, St.wo(v)}, S.RFL()), m, k, l, a, b, c3>:
+) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, (S.St{Ar.arr(S.Row, rows), 0, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, St.wo(v)}}, S.RFL()), m, k, l, a, b, c3>:
   +dd = Mk.or_true(Bool.not(U32.is_zero(left)))
   Raw{
     w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, 0, v}, S.RFL(), {==}, Gr.fewer(c, w, rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v, ok, 0, K.le.of_zero(U32.to_nat(left)), dd),
@@ -249,7 +287,7 @@ def raw_dead(
 def raw_go(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +g: U32, +new: U32, +left: U32, +v: St.World, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}>, z: Bool, +nz: {U32.is_zero(left) == z : Bool}, far: Bool, +m: U32, +a: U32, +b: U32, +c3: U32, +k: U32, +l: U32,
   +ek: {U32.shrn(m, 27n) == k : U32}, +el: {S.Mask.loose(m) == l : U32}, +sk: B.Shape5<k>, +op: {St.Parts.ok(St.Ctx.checks(c), m, a, b, c3) == True{} : Bool}, +hash: U32
-) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.go(Bool.pick(Nat, z, 0n, Bool.pick(Nat, far, 1n, 2n)), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), hash, m, a, b, c3, k, l), m, k, l, a, b, c3>:
+) -> Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Mk.go(Bool.pick(Nat, z, 0n, Bool.pick(Nat, far, 1n, 2n)), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), St.wo(v), hash, m, a, b, c3, S.Ref.of(k, 0, l, new)), m, k, l, a, b, c3>:
   match z far:
     case True{} _:
       raw_dead(c, w, rows, heads, mask, weak, g, new, left, v, ok, m, a, b, c3, k, l)

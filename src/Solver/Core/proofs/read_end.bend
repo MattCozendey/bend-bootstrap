@@ -70,7 +70,7 @@ def frozen_is(
 ) -> {C.St.freeze(C.St.known(St.st(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}), known)) == St.st(St.M{rows, book, S.Mask.small(), weak, n, 2, 2147483648, 0, St.World{heads, bm, t5, same, seen, log, logged, turn, n, open}}) : S.St}:
   %Equal.sym(U32, new, 0, nw) : {C.St.freeze(C.St.known(St.st(St.M{rows, heads, mask, weak, n, g, _, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}), known)) == St.st(St.M{rows, book, S.Mask.small(), weak, n, 2, 2147483648, 0, St.World{heads, bm, t5, same, seen, log, logged, turn, n, open}}) : S.St}
   %Equal.sym(Array<S.Def>, Kn.Rules.of(Ar.arr(S.Def, defs), known), Ar.arr(S.Def, t5), e5) :
-    {S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, book), S.Mask.small(), Ar.arr(S.Weak, weak), n, 2, 2147483648, 0, S.World{Ar.arr(S.Head, heads), bm, _, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, n, open}} == St.st(St.M{rows, book, S.Mask.small(), weak, n, 2, 2147483648, 0, St.World{heads, bm, t5, same, seen, log, logged, turn, n, open}}) : S.St}
+    {S.St{Ar.arr(S.Row, rows), 0, S.Stay{Ar.arr(S.Head, book), S.Mask.small(), Ar.arr(S.Weak, weak), n, 2, 2147483648, S.World{Ar.arr(S.Head, heads), bm, _, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, n, open}}} == St.st(St.M{rows, book, S.Mask.small(), weak, n, 2, 2147483648, 0, St.World{heads, bm, t5, same, seen, log, logged, turn, n, open}}) : S.St}
   {==}
 
 # Its meaning

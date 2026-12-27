@@ -268,7 +268,7 @@ def weak_keep(
           +m1 = {St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}} : St.M}
           +weak2 = P.With(S.Weak, weak, i, S.Weak{g, t, r})
           +m2 = {St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}} : St.M}
-          Kept{m2, Equal.cong(Array<S.Weak>, S.St, a => S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, a, n, g, new, left, St.wo(St.World{book, bm, defs, same, seen, log, logged, turn, mark, open})}, Array.set(S.Weak, Ar.arr(S.Weak, weak), i, S.Weak{g, t, r}), Ar.arr(S.Weak, weak2), P.set_is(S.Weak, weak, i, S.Weak{g, t, r})),
+          Kept{m2, Equal.cong(Array<S.Weak>, S.St, a => S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, a, n, g, new, St.wo(St.World{book, bm, defs, same, seen, log, logged, turn, mark, open})}}, Array.set(S.Weak, Ar.arr(S.Weak, weak), i, S.Weak{g, t, r}), Ar.arr(S.Weak, weak2), P.set_is(S.Weak, weak, i, S.Weak{g, t, r})),
             touch(c, w, rows, heads, mask, weak, weak2, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, open, seen, log, logged, ok,
               P.with_all(S.Weak, h => St.WeakOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m2, h>, weak, i, S.Weak{g, t, r},
                 weak_all(c, w, g, m1, m2, weak, {==}, ok_weak(c, w, m1, ok)),
@@ -413,12 +413,12 @@ def viewed_log(
   -k: U32, -body: Bool, +open: Bool, +i: U32, +ty: U32, +v: U32, +f: U32, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, S.Def{i, ty, v, f}>, so: {Bool.and(St.Shut(St.Ctx.N(c)), open) == False{} : Bool}, -r: S.World,
   l: Logged<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x0}, rows, heads, mask, weak, n, g, new, left, r>
 ) -> Viewed<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x0}, k, body,
-  E.Got{S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, r},
+  E.Got{S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, r}},
     Bool.pick(U32, body, Bool.pick(U32, Bool.and(Bool.not(open), U32.is_eq(U32.and(f, 1), 1)), 0, v), ty), U32.shr(f)}>:
   match l:
     case Logged{+x, e, ok, em, eo, ed}:
       Viewed{S.Def{i, ty, v, f}, d, St.M{rows, heads, mask, weak, n, g, new, left, x}, open,
-        Equal.cong(S.World, E.Got, a => E.Got{S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, a},
+        Equal.cong(S.World, E.Got, a => E.Got{S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, a}},
           Bool.pick(U32, body, Bool.pick(U32, Bool.and(Bool.not(open), U32.is_eq(U32.and(f, 1), 1)), 0, v), ty), U32.shr(f)}, r, St.wo(x), e), so,
         ok, same_later(w, St.M{rows, heads, mask, weak, n, g, new, left, x0}, St.M{rows, heads, mask, weak, n, g, new, left, x}, {==}, em, eo, ed)}
 
@@ -427,12 +427,12 @@ def viewed_at(
   +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +open: Bool, +k: U32, +part: U32, +body: Bool,
   +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}>, +x: S.Def, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, x>
 ) -> Viewed<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, k, body,
-  E.Def.view((Ar.arr(S.Def, defs), x), k, part, body, Ar.arr(S.Head, book), bm, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left)>:
+  E.Def.seen(E.Def.view((Ar.arr(S.Def, defs), x), k, part, body, Ar.arr(S.Head, book), bm, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left)>:
   match x:
     case S.Def{+i, +ty, +v, +f}:
       +key = U32.add(U32.shl(k), part)
       %Equal.sym(Array<U32> & U32, Array.get(U32, Ar.arr(U32, seen), key), (Ar.arr(U32, seen), P.At(U32, seen, key)), P.get_is(U32, seen, key)) : Viewed<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, k, body,
-        E.Got{S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, E.Log.at(_, Ar.arr(U32, log), logged, key, turn, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), mark, open)},
+        E.Got{S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, E.Log.at(_, Ar.arr(U32, log), logged, key, turn, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), mark, open)}},
           Bool.pick(U32, body, Bool.pick(U32, Bool.and(Bool.not(open), U32.is_eq(U32.and(f, 1), 1)), 0, v), ty), U32.shr(f)}>
       viewed_log(c, w, rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}, k, body, open, i, ty, v, f, d, ok_open(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok),
         E.Log.if(U32.is_eq(P.At(U32, seen, key), turn), Ar.arr(U32, seen), Ar.arr(U32, log), logged, key, turn, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), mark, open),
@@ -440,17 +440,17 @@ def viewed_at(
 
 def Def.ask(s: S.St, k: U32, part: U32, body: Bool) -> E.Got:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
-      E.Def.world(w, k, part, body, rows, heads, mask, weak, n, g, new, left)
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
+      E.Def.seen(E.Def.world(w, k, part, body), rows, heads, mask, weak, n, g, new, left)
 
 def ask_type(s: S.St, -k: U32) -> {Def.ask(s, k, 0, False{}) == E.Def.type(s, k) : E.Got}:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
       {==}
 
 def ask_body(s: S.St, -k: U32) -> {Def.ask(s, k, 1, True{}) == E.Def.body(s, k) : E.Got}:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
       {==}
 
 def viewed(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, +part: U32, +body: Bool, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}) -> Viewed<c, w, m, k, body, Def.ask(St.st(m), k, part, body)>:
@@ -459,5 +459,5 @@ def viewed(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, +par
       match x:
         case St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}:
           +m1 = {St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}} : St.M}
-          %Equal.sym(Array<S.Def> & S.Def, Array.get(S.Def, Ar.arr(S.Def, defs), k), (Ar.arr(S.Def, defs), P.At(S.Def, defs, k)), P.get_is(S.Def, defs, k)) : Viewed<c, w, m1, k, body, E.Def.view(_, k, part, body, Ar.arr(S.Head, book), bm, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left)>
+          %Equal.sym(Array<S.Def> & S.Def, Array.get(S.Def, Ar.arr(S.Def, defs), k), (Ar.arr(S.Def, defs), P.At(S.Def, defs, k)), P.get_is(S.Def, defs, k)) : Viewed<c, w, m1, k, body, E.Def.seen(E.Def.view(_, k, part, body, Ar.arr(S.Head, book), bm, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left)>
           viewed_at(c, w, rows, heads, mask, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, open, k, part, body, ok, P.At(S.Def, defs, k), ok_def(c, w, m1, ok, k, hk))

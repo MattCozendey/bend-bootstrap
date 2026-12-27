@@ -23,6 +23,7 @@ import ./check_job.bend as J
 import ./check_rules.bend as R
 import ./check_cx.bend as X
 import ./check_step.bend as P
+import ./kind_way.bend as KW
 
 # The type of a term, by its kind
 # ===============================
@@ -359,10 +360,10 @@ def none_row(
 def go_app(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, ro: X.Room(cx), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
   r: T.Row2<c, w, m, t, 1n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
-) -> J.Stepped<c, w, m, Ch.Infer.row(1n, S.Row.view(St.st(m), t), cx, t), Q>:
+) -> J.Stepped<c, w, m, Ch.Infer.row(2n, S.Row.view(St.st(m), t), cx, t), Q>:
   match r:
     case T.Row2{+n, +a, +b, +d, +V, +D, ev, pa, pb, _, eq}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(1n, _, cx, t), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(2n, _, cx, t), Q>
       inf_call(c, w, m, ok, cx, cs, xs, Q, S.Quan.of(n), T.quan_is(n), a, b, V, D, pa, pb,
         to_is(c, w, m, cx, cs, xs, T0, Bk.Term.App{Mg.Quan.of(S.Quan.of(n)), V, D}, quan_eq(n, T0, q => Bk.Term.App{q, V, D}, eq), Q, u))
 
@@ -379,56 +380,56 @@ def go_apl(
 def go_ann(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, ro: X.Room(cx), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
   r: T.Row2<c, w, m, t, 5n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
-) -> J.Stepped<c, w, m, Ch.Infer.row(5n, S.Row.view(St.st(m), t), cx, t), Q>:
+) -> J.Stepped<c, w, m, Ch.Infer.row(6n, S.Row.view(St.st(m), t), cx, t), Q>:
   match r:
     case T.Row2{+n, +a, +b, +d, +V, +D, ev, pa, pb, _, eq}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(5n, _, cx, t), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(6n, _, cx, t), Q>
       inf_ann(c, ba, w, m, ok, cx, cs, xs, Q, a, b, V, D, pa, pb, to_is(c, w, m, cx, cs, xs, T0, Bk.Term.Ann{V, D}, eq, Q, u))
 
 def go_min(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, ro: X.Room(cx), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
   r: T.Row2<c, w, m, t, 8n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
-) -> J.Stepped<c, w, m, Ch.Infer.row(8n, S.Row.view(St.st(m), t), cx, t), Q>:
+) -> J.Stepped<c, w, m, Ch.Infer.row(9n, S.Row.view(St.st(m), t), cx, t), Q>:
   match r:
     case T.Row2{+n, +a, +b, +d, +V, +D, ev, pa, pb, _, eq}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(8n, _, cx, t), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(9n, _, cx, t), Q>
       inf_min(c, ba, w, m, ok, cx, cs, xs, Q, a, b, V, D, pa, pb, to_is(c, w, m, cx, cs, xs, T0, Bk.Term.Min{V, D}, eq, Q, u))
 
 def go_all(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, ro: X.Room(cx), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
   r: T.Row2<c, w, m, t, 17n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
-) -> J.Stepped<c, w, m, Ch.Infer.row(17n, S.Row.view(St.st(m), t), cx, t), Q>:
+) -> J.Stepped<c, w, m, Ch.Infer.row(3n, S.Row.view(St.st(m), t), cx, t), Q>:
   match r:
     case T.Row2{+n, +a, +b, +d, +V, +D, ev, pa, pb, _, eq}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(17n, _, cx, t), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(3n, _, cx, t), Q>
       inf_all(c, ba, w, m, ok, cx, ro, cs, xs, Q, S.Quan.of(n), T.quan_is(n), a, b, V, D, pa, pb,
         to_is(c, w, m, cx, cs, xs, T0, Bk.Term.All{Mg.Quan.of(S.Quan.of(n)), V, D}, quan_eq(n, T0, q => Bk.Term.All{q, V, D}, eq), Q, u))
 
 def go_typ(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, ro: X.Room(cx), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
   r: T.Row1<c, w, m, t, 19n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
-) -> J.Stepped<c, w, m, Ch.Infer.row(19n, S.Row.view(St.st(m), t), cx, t), Q>:
+) -> J.Stepped<c, w, m, Ch.Infer.row(4n, S.Row.view(St.st(m), t), cx, t), Q>:
   match r:
     case T.Row1{+n, +a, +b, +d, +V, ev, pa, eq}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(19n, _, cx, t), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(4n, _, cx, t), Q>
       inf_typ(c, ba, w, m, ok, cx, cs, xs, Q, a, V, pa, to_is(c, w, m, cx, cs, xs, T0, Bk.Term.Typ{V}, eq, Q, u))
 
 def go_eql(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, ro: X.Room(cx), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
   r: T.Row3<c, w, m, t, 21n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
-) -> J.Stepped<c, w, m, Ch.Infer.row(21n, S.Row.view(St.st(m), t), cx, t), Q>:
+) -> J.Stepped<c, w, m, Ch.Infer.row(10n, S.Row.view(St.st(m), t), cx, t), Q>:
   match r:
     case T.Row3{+n, +a, +b, +d, +V, +D, +Z, ev, pa, pb, pd, eq}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(21n, _, cx, t), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(10n, _, cx, t), Q>
       inf_eql(c, w, m, ok, cx, cs, xs, Q, a, b, d, V, D, Z, pa, pb, pd, to_is(c, w, m, cx, cs, xs, T0, Bk.Term.Eql{V, D, Z}, eq, Q, u))
 
 def go_flt(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, ro: X.Room(cx), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0),
   r: T.Row1b<c, w, m, t, 4n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
-) -> J.Stepped<c, w, m, Ch.Infer.row(4n, S.Row.view(St.st(m), t), cx, t), Q>:
+) -> J.Stepped<c, w, m, Ch.Infer.row(8n, S.Row.view(St.st(m), t), cx, t), Q>:
   match r:
     case T.Row1b{+n, +a, +b, +d, +V, ev, pa, h, eq}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(4n, _, cx, t), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(8n, _, cx, t), Q>
       level(c, w, m, ok, cx, cs, xs, Q, a, t, T0, pt,
         (%Equal.sym(Bk.Term, T0, V, eq) : Sl.Tight(_); K.eq.nat(Mg.Term.loose(V), 0n, K.and.l(Nat.is_eq(Mg.Term.loose(V), 0n), Mg.Term.below(V, U32.to_nat(a)), h))), u)
 
@@ -469,7 +470,7 @@ def go_enu(
 def go(
   k: Nat, +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, ro: X.Room(cx), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
   +ek: {Mg.Knd(t) == k : Nat}, +pt: St.Is(c, w, t, T0), u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
-) -> J.Stepped<c, w, m, Ch.Infer.go(k, St.st(m), t, cx), Q>:
+) -> J.Stepped<c, w, m, Ch.Infer.go(KW.Infer.old(k), St.st(m), t, cx), Q>:
   match k:
     case 0n:
       J.no(c, w, m, ok, Q)
@@ -484,23 +485,23 @@ def go(
     case 5n:
       go_ann(c, ba, w, m, ok, cx, ro, cs, xs, Q, t, T0, T.row2(c, w, m, ok, t, T0, pt, 5n, ek, {==}), u)
     case 6n:
-      none_row(6n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
+      none_row(12n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
     case 7n:
-      none_row(7n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
+      none_row(12n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
     case 8n:
       go_min(c, ba, w, m, ok, cx, ro, cs, xs, Q, t, T0, T.row2(c, w, m, ok, t, T0, pt, 8n, ek, {==}), u)
     case 9n:
-      none_row(9n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
+      none_row(12n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
     case 10n:
-      none_row(10n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
+      none_row(12n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
     case 11n:
-      none_row(11n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
+      none_row(12n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
     case 12n:
       J.no(c, w, m, ok, Q)
     case 13n:
-      none_row(13n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
+      none_row(12n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
     case 14n:
-      none_row(14n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
+      none_row(12n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
     case 15n:
       J.no(c, w, m, ok, Q)
     case 16n:
@@ -508,7 +509,7 @@ def go(
     case 17n:
       go_all(c, ba, w, m, ok, cx, ro, cs, xs, Q, t, T0, T.row2(c, w, m, ok, t, T0, pt, 17n, ek, {==}), u)
     case 18n:
-      none_row(18n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
+      none_row(12n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
     case 19n:
       go_typ(c, ba, w, m, ok, cx, ro, cs, xs, Q, t, T0, T.row1(c, w, m, ok, t, T0, pt, 19n, ek, {==}), u)
     case 20n:
@@ -520,10 +521,20 @@ def go(
     case 23n:
       go_var(c, w, m, ok, cx, cs, xs, Q, t, T0, view0(c, w, t, T0, pt, 23n, ek, {==}), u)
     case 24n+j:
-      none_row(24n+j, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
+      none_row(12n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
 
 # One step
 # --------
+
+# Ch.Infer.of, after its step is taken
+def Of(r: S.St & Bool, +c: Ch.Cx, t: U32) -> Ch.Job:
+  (s, over) = r
+  Ch.Infer.if(Bool.or(over, Ch.Cx.is_deep(c)), s, c, t)
+
+def of_is(m: St.M, +c: Ch.Cx, t: U32) -> {Ch.Infer.of(St.st(m), c, t) == Of(S.St.tick(St.st(m)), c, t) : Ch.Job}:
+  match m:
+    case St.M{rows, heads, mask, weak, n, g, new, left, v}:
+      {==}
 
 def step_if(
   b: Bool, +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, -o: Bool, eb: {Bool.or(o, Ch.Cx.is_deep(cx)) == b : Bool}, ro: @h: {b == False{} : Bool} -> X.Room(cx),
@@ -534,20 +545,22 @@ def step_if(
     case True{}:
       J.no(c, w, m, ok, Q)
     case False{}:
+      %Equal.sym(Nat, Ch.Infer.way(S.Ref.kind(t)), KW.Infer.old(U32.to_nat(S.Ref.kind(t))), KW.infer_way(t)) : J.Stepped<c, w, m, Ch.Infer.go(_, St.st(m), t, cx), Q>
       go(U32.to_nat(S.Ref.kind(t)), c, ba, w, m, ok, cx, ro({==}), cs, xs, Q, t, T0, {==}, pt, u)
 
 def step.at(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
   +pt: St.Is(c, w, t, T0), u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>, -r: S.St & Bool, k: Sl.Ticked<c, w, m, r>
-) -> J.Stepped<c, w, m, Ch.Infer.of(r, cx, t), Q>:
+) -> J.Stepped<c, w, m, Of(r, cx, t), Q>:
   match k:
     case Sl.Ticked{+m2, +b, e, +ok, +la, _}:
-      %Equal.sym(S.St & Bool, r, (St.st(m2), b), e) : J.Stepped<c, w, m, Ch.Infer.of(_, cx, t), Q>
+      %Equal.sym(S.St & Bool, r, (St.st(m2), b), e) : J.Stepped<c, w, m, Of(_, cx, t), Q>
       J.step_from(c, w, m, w, m2, la, Ch.Infer.if(Bool.or(b, Ch.Cx.is_deep(cx)), St.st(m2), cx, t), Q,
         step_if(Bool.or(b, Ch.Cx.is_deep(cx)), c, ba, w, m2, ok, cx, b, {==}, h => X.room(cx, P.not_deep(b, cx, h)), cs, xs, Q, t, T0, pt, P.infer_later(c, w, m, w, m2, la, cx, cs, xs, T0, Q, u)))
 
 def step(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
   +pt: St.Is(c, w, t, T0), u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
-) -> J.Stepped<c, w, m, Ch.Infer.of(S.St.tick(St.st(m)), cx, t), Q>:
+) -> J.Stepped<c, w, m, Ch.Infer.of(St.st(m), cx, t), Q>:
+  %Equal.sym(Ch.Job, Ch.Infer.of(St.st(m), cx, t), Of(S.St.tick(St.st(m)), cx, t), of_is(m, cx, t)) : J.Stepped<c, w, m, _, Q>
   step.at(c, ba, w, m, cx, cs, xs, Q, t, T0, pt, u, S.St.tick(St.st(m)), Sl.tick(c, w, m, ok))

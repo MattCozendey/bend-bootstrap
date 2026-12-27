@@ -21,6 +21,7 @@ import ./eval_runs.bend as Rn
 import ./eval_store.bend as Es
 import ./eval_job.bend as J
 import ./eval_at.bend as A
+import ./kind_way.bend as KW
 
 # The walk of a case tree
 # =======================
@@ -364,7 +365,7 @@ def tree_kind(
   -c: St.Ctx, -w: Mg.Rows, k: Nat, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +t: U32, +l: List<&2, U32>, +ys: E.Args,
   +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>, +he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS),
   +ek: {Mg.Knd(t) == k : Nat}, v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, T)
-) -> J.Stepped<c, w, m, T0, E.Tree.kind(k, St.st(m), t0, h, xs, t, l, ys)>:
+) -> J.Stepped<c, w, m, T0, E.Tree.kind(KW.Tree.old(k), St.st(m), t0, h, xs, t, l, ys)>:
   match k:
     case 0n:
       leaf(c, w, m, ok, hc, T0, t0, h, xs, t, l, ys, H, XS, T, ES, YS, he, wa, py)
@@ -429,7 +430,8 @@ def tree_kind(
 def tree_step(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +t: U32, +l: List<&2, U32>, +ys: E.Args,
   +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS)
-) -> J.Stepped<c, w, m, T0, E.Tree.kind(U32.to_nat(S.Ref.kind(t)), St.st(m), t0, h, xs, t, l, ys)>:
+) -> J.Stepped<c, w, m, T0, E.Tree.kind(E.Tree.way(S.Ref.kind(t)), St.st(m), t0, h, xs, t, l, ys)>:
   match wa:
     case J.Walk{+pt, +pl, +cv, +q}:
+      %Equal.sym(Nat, E.Tree.way(S.Ref.kind(t)), KW.Tree.old(U32.to_nat(S.Ref.kind(t))), KW.tree_way(t)) : J.Stepped<c, w, m, T0, E.Tree.kind(_, St.st(m), t0, h, xs, t, l, ys)>
       tree_kind(c, w, Mg.Knd(t), m, ok, hc, T0, t0, h, xs, t, l, ys, H, XS, T, ES, YS, he, J.Walk{pt, pl, cv, q}, py, {==}, Mg.Is.view.at(St.Ctx.N(c), w, t, T, pt))

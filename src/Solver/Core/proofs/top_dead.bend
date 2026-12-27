@@ -15,7 +15,7 @@ import ./top_data.bend as Da
 
 def Dead(s: S.St) -> Bool:
   match s:
-    case S.St{_, _, _, _, _, _, _, left, _}:
+    case S.St{_, left, _}:
       U32.is_zero(left)
 
 def DeadP(r: S.St & U32) -> Bool:
@@ -31,22 +31,22 @@ def is_succ(n: Nat) -> Type:
 
 def mk_go(
   way: Nat, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32, w: S.World,
-  hash: U32, m: U32, a: U32, b: U32, c: U32, k: U32, loose: U32, h: {way == 0n : Nat}
-) -> {DeadP(S.Mk.go(way, rows, heads, mask, weak, n, g, new, left, w, hash, m, a, b, c, k, loose)) == True{} : Bool}:
+  hash: U32, m: U32, a: U32, b: U32, c: U32, tk: U32, h: {way == 0n : Nat}
+) -> {DeadP(S.Mk.go(way, rows, heads, mask, weak, n, g, new, left, w, hash, m, a, b, c, tk)) == True{} : Bool}:
   match way:
     case 0n:
       {==}
     case 1n+p:
-      Empty.absurd({DeadP(S.Mk.go(1n+p, rows, heads, mask, weak, n, g, new, left, w, hash, m, a, b, c, k, loose)) == True{} : Bool}, (%h : is_succ(_); Unit{}))
+      Empty.absurd({DeadP(S.Mk.go(1n+p, rows, heads, mask, weak, n, g, new, left, w, hash, m, a, b, c, tk)) == True{} : Bool}, (%h : is_succ(_); Unit{}))
 
 def mk(s: S.St, +k: U32, +q: U32, +a: U32, +b: U32, +c: U32, +loose: U32, h: {Dead(s) == True{} : Bool}) -> {DeadP(S.Mk(s, k, q, a, b, c, loose)) == True{} : Bool}:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, +new, +left, w}:
+    case S.St{rows, +left, S.Stay{heads, mask, weak, n, g, +new, w}}:
       +far = U32.is_gt(new, U32.and(U32.or(a, U32.or(b, c)), 2147483648))
       mk_go(Bool.pick(Nat, U32.is_zero(left), 0n, Bool.pick(Nat, far, 1n, 2n)),
         rows, heads, mask, weak, n, g, new, U32.sub(left, 1), w,
         S.Hash.of(U32.or(k, U32.shln(q, 5n)), a, b, c),
-        U32.or(q, U32.or(U32.shln(loose, 2n), U32.shln(k, 27n))), a, b, c, k, loose,
+        U32.or(q, U32.or(U32.shln(loose, 2n), U32.shln(k, 27n))), a, b, c, S.Ref.of(k, 0, loose, new),
         (%Equal.sym(Bool, U32.is_zero(left), True{}, h) : {Bool.pick(Nat, _, 0n, Bool.pick(Nat, far, 1n, 2n)) == 0n : Nat}; {==}))
 
 # the store m2 and the number x are the result, and there is no step
