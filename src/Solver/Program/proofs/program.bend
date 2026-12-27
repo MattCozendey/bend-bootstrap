@@ -191,9 +191,9 @@ def ask_of(r: G.Kept() & List<&2, D.Question>, -batch: List<&2, D.Question>, -im
 def told_of(~write: D.Instance -> P.Reply -> P.Bytes(), x: G.Asked(), -r: P.Reply, -i: D.Instance, -batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, h: Contract.Solver.Serves(D.domain(), solver(), x, i, batch, implied)) ->
   {G.Asked.told(~write, R.Reader, x, r) == G.Told{G.State.asked{x}, write(i, r)} : G.Told<R.Reader>}:
   match x h:
-    case F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held, _} Sp.Serves.Of{Sp.Compiled.Of{ei, _, _, _, _, _, _, _, _}, _, _}:
-      %ei : {G.Asked.told(~write, R.Reader, F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held}, r) ==
-        G.Told{G.State.asked{F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held}}, write(_, r)} : G.Told<R.Reader>}
+    case F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held, st} Tuple{Sp.Serves.Of{Sp.Compiled.Of{ei, _, _, _, _, _, _, _, _}, _, _}, _}:
+      %ei : {G.Asked.told(~write, R.Reader, F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held, st}, r) ==
+        G.Told{G.State.asked{F.Session{V.Session{V.Compiled{j, names, bad, whole, over, t, more, turns}, asked, left, next, again}, held, st}}, write(_, r)} : G.Told<R.Reader>}
       {==}
 
 def page_of(~write: D.Instance -> P.Reply -> P.Bytes(), -ps: List<&2, P.Bytes()>, r: M.Solved(solver()), -i: D.Instance, -batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, h: M.State.Has(solver(), M.Solved.state(solver(), r), P.Sent.asked{i, batch, implied})) ->

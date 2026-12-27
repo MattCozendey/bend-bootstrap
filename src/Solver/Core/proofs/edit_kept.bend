@@ -659,7 +659,7 @@ def knowns_after(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks
 def heard_kept(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +x0: Sh.Shelf, +p0: Sp.Shelf.For<x0, Before(i, w)>, +x2: Sh.Shelf, +p2: Sp.Shelf.For<x2, After(i, w, c)>,
   +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool}, +wk: Eu.Walk<Sh.Shelf.users(x0), Sl.Change.name(c), g>,
   +ks: Names(), +pp: V.Part, +old: V.Part, +step: Nat, +fit: Bool, +why: List<&2, V.Why>, +sure: Bool, +hka: {Y.Names.meet(ks, g) == False{} : Bool}, +hkp: {Y.Names.meet(Sp.Part.ks(pp), g) == False{} : Bool},
-  +ej: {V.Job{ks, pp, old, step, Nil{}, fit} == Sp.Job.over(ks, old, step, i, x0) : V.Job}, +kp: Bool, +hf: {kp == V.Instance.fits(i, V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
+  +ej: {V.Job{ks, pp, old, step, Nil{}, fit} == Sp.Job.over(ks, old, step, i, x0) : V.Job}, +kp: Bool, +hf: {kp == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
   hs: {Bool.not(Bool.and(V.Job.stays(V.Job{ks, pp, old, step, Nil{}, fit}), kp)) == True{} : Bool}, eh: Sp.Heard.Of<i, w, x0, V.Job{ks, pp, old, step, Nil{}, fit}, V.Heard{why, sure}>) ->
   Sp.Heard.Of<Sl.Instance.change(i, c), Fl.Next(i, w, c), x2, V.Job{ks, pp, old, step, Nil{}, fit}, V.Heard{why, sure}>:
   match eh:
@@ -670,13 +670,13 @@ def heard_kept(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks()
       +j : V.Job = V.Job{ks, pp, old, step, Nil{}, fit}
       +t : {Bool.not(Bool.and(True{}, True{})) == True{} : Bool} =
         (%stays : {Bool.not(Bool.and(_, True{})) == True{} : Bool};
-         %Equal.trans(Bool, kp, V.Instance.fits(i, V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), True{}, hf, fits) : {Bool.not(Bool.and(V.Job.stays(j), _)) == True{} : Bool}; hs)
+         %Equal.trans(Bool, kp, V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), True{}, hf, fits) : {Bool.not(Bool.and(V.Job.stays(j), _)) == True{} : Bool}; hs)
       K.ff(Sp.Heard.Of<Sl.Instance.change(i, c), Fl.Next(i, w, c), x2, j, V.Heard{why, sure}>, t)
 
 def failed_after(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +x0: Sh.Shelf, +p0: Sp.Shelf.For<x0, Before(i, w)>, +x2: Sh.Shelf, +p2: Sp.Shelf.For<x2, After(i, w, c)>,
   +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool}, +wk: Eu.Walk<Sh.Shelf.users(x0), Sl.Change.name(c), g>,
   +ks: Names(), +pp: V.Part, +old: V.Part, +step: Nat, +fit: Bool, +why: List<&2, V.Why>, +sure: Bool, +hka: {Y.Names.meet(ks, g) == False{} : Bool}, +hkp: {Y.Names.meet(Sp.Part.ks(pp), g) == False{} : Bool},
-  +kp: Bool, +hf: {kp == V.Instance.fits(i, V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}, hs: {Bool.not(Bool.and(V.Job.stays(V.Job{ks, pp, old, step, Nil{}, fit}), kp)) == True{} : Bool},
+  +kp: Bool, +hf: {kp == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}, hs: {Bool.not(Bool.and(V.Job.stays(V.Job{ks, pp, old, step, Nil{}, fit}), kp)) == True{} : Bool},
   ok: Sp.Failed.Ok(i, w, x0, V.Failed{V.Job{ks, pp, old, step, Nil{}, fit}, why, sure})) -> Sp.Failed.Ok(Sl.Instance.change(i, c), Fl.Next(i, w, c), x2, V.Failed{V.Job{ks, pp, old, step, Nil{}, fit}, why, sure}):
   match ok:
     case Sp.And{Sp.And{+ej, Sp.And{mc, Sp.And{+hin, kn}}}, +eh}:
@@ -693,7 +693,7 @@ def Ok2(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +x2: Sh.Shelf, f: 
   Sp.Failed.Ok(Sl.Instance.change(i, c), Fl.Next(i, w, c), x2, f)
 
 def stay_if(a: Bool, b: Bool, d: Bool, +i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +x0: Sh.Shelf, +p0: Sp.Shelf.For<x0, Before(i, w)>, +x2: Sh.Shelf, +p2: Sp.Shelf.For<x2, After(i, w, c)>,
-  +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool}, +wk: Eu.Walk<Sh.Shelf.users(x0), Sl.Change.name(c), g>, +kp: Bool, +hf: {kp == V.Instance.fits(i, V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
+  +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool}, +wk: Eu.Walk<Sh.Shelf.users(x0), Sl.Change.name(c), g>, +kp: Bool, +hf: {kp == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
   +ks: Names(), +pks: Names(), +ps: Marks(), +old: V.Part, +step: Nat, +fit: Bool, +why: List<&2, V.Why>, +sure: Bool, -rest: List<&2, V.Failed>,
   ea: {Y.Names.meet(ks, g) == a : Bool}, eb: {Y.Names.meet(pks, g) == b : Bool}, ed: {Bool.not(Bool.and(V.Job.stays(V.Job{ks, V.Part{pks, ps}, old, step, Nil{}, fit}), kp)) == d : Bool},
   ok: Sp.Failed.Ok(i, w, x0, V.Failed{V.Job{ks, V.Part{pks, ps}, old, step, Nil{}, fit}, why, sure}),
@@ -709,7 +709,7 @@ def stay_if(a: Bool, b: Bool, d: Bool, +i: D.Instance, +w: List<&2, Bk.Term>, +c
       r
 
 def chosen_if(cs: List<&2, Sl.Choice>, +i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +x0: Sh.Shelf, +p0: Sp.Shelf.For<x0, Before(i, w)>, +x2: Sh.Shelf, +p2: Sp.Shelf.For<x2, After(i, w, c)>,
-  +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool}, +wk: Eu.Walk<Sh.Shelf.users(x0), Sl.Change.name(c), g>, +kp: Bool, +hf: {kp == V.Instance.fits(i, V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
+  +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool}, +wk: Eu.Walk<Sh.Shelf.users(x0), Sl.Change.name(c), g>, +kp: Bool, +hf: {kp == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
   +ks: Names(), +pks: Names(), +ps: Marks(), +old: V.Part, +step: Nat, +fit: Bool, +why: List<&2, V.Why>, +sure: Bool, -rest: List<&2, V.Failed>,
   ok: Sp.Failed.Ok(i, w, x0, V.Failed{V.Job{ks, V.Part{pks, ps}, old, step, cs, fit}, why, sure}), r: Sp.Every(V.Failed, rest, f => Ok2(i, w, c, x2, f))) ->
   Sp.Every(V.Failed, E.Fails.if(E.Failed.stays(V.Failed{V.Job{ks, V.Part{pks, ps}, old, step, cs, fit}, why, sure}, g, kp), V.Failed{V.Job{ks, V.Part{pks, ps}, old, step, cs, fit}, why, sure}, rest), f => Ok2(i, w, c, x2, f)):
@@ -721,7 +721,7 @@ def chosen_if(cs: List<&2, Sl.Choice>, +i: D.Instance, +w: List<&2, Bk.Term>, +c
 
 # each run that stays is one of the book after the change
 def fails_after(fs: List<&2, V.Failed>, +i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +x0: Sh.Shelf, +p0: Sp.Shelf.For<x0, Before(i, w)>, +x2: Sh.Shelf, +p2: Sp.Shelf.For<x2, After(i, w, c)>,
-  +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool}, +wk: Eu.Walk<Sh.Shelf.users(x0), Sl.Change.name(c), g>, +kp: Bool, +hf: {kp == V.Instance.fits(i, V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
+  +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool}, +wk: Eu.Walk<Sh.Shelf.users(x0), Sl.Change.name(c), g>, +kp: Bool, +hf: {kp == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
   ok: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, x0, f))) -> Sp.Every(V.Failed, E.Fails.less(fs, g, kp), f => Ok2(i, w, c, x2, f)):
   match fs ok:
     case Nil{} _:
@@ -731,7 +731,7 @@ def fails_after(fs: List<&2, V.Failed>, +i: D.Instance, +w: List<&2, Bk.Term>, +
 
 # the runs that the edit keeps are runs of the book after it
 def kept_ok(m: Maybe<&2, Marks()>, +i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +x0: Sh.Shelf, +p0: Sp.Shelf.For<x0, Before(i, w)>, +x2: Sh.Shelf, +p2: Sp.Shelf.For<x2, After(i, w, c)>,
-  +e: Fl.Fits(Sl.Instance.open(i), w), em: {Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)) == m : Maybe<&2, Marks()>}, +kp: Bool, +hf: {kp == V.Instance.fits(i, V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}, fs: List<&2, V.Failed>,
+  +e: Fl.Fits(Sl.Instance.open(i), w), em: {Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)) == m : Maybe<&2, Marks()>}, +kp: Bool, +hf: {kp == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}, fs: List<&2, V.Failed>,
   ok: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, x0, f))) -> Sp.Every(V.Failed, E.Fails.kept(fs, m, kp), f => Ok2(i, w, c, x2, f)):
   match m:
     case Some{+g}:

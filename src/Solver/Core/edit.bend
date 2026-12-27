@@ -504,7 +504,7 @@ def Tried.at(world: List<&2, Bk.Term>, +x: Sh.Shelf, parts: List<&2, V.Part>, on
   +fails = fails
   Tried.with(
     w, Shelf.change(Change.is_body(typed, change, Sl.Instance.open(i), old), Change.is_new(once, Change.place(change, names), change), u => Change.spot(Mark.is_twice(once), n, names, ds), change, x, u => Sh.Shelf.of(D.Instance.fill(j, w))), Parts.out(gone, Fails.parts(Fails.gone(fails, gone, kept), ds, parts), ds, n),
-    O.Ones.more(O.Ones.change(ones, n, typed), n, Change.refs(change, old)), Fails.kept(fails, gone, kept))
+    O.Ones.more(O.Ones.change(ones, n, typed, gone), n, Change.refs(change, old)), Fails.kept(fails, gone, kept))
 
 def Tried.change(t: V.Tried, +i: D.Instance, +j: D.Instance, +names: Nm.Trie<Bool>, +change: Sl.Change, +kept: Bool) -> V.Tried:
   match t:
@@ -629,7 +629,7 @@ def Edit.at(j: D.Instance, +names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, +t: V.
 # names, bad: of the instance i before the change
 def Edit.with(+i: D.Instance, +j: D.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +t: V.Tried, more: List<&2, V.Tried>, +change: Sl.Change) -> V.Compiled:
   +names2 = Names.change(change, names, j)
-  +kept = V.Instance.fits(i, bad)
+  +kept = V.Instance.fits(i, names, bad)
   Edit.at(j, names2, Hints.change(Nm.Trie.get(Bool, Sl.Change.name(change), names), change, bad, u => Sh.Shelf.gone(Sh.Shelf.users(V.Tried.x(t)), Sl.Change.name(change)), names2, j), Tried.change(t, i, j, names, change, kept), Worlds.change(more, i, j, names, change, kept))
 
 # a def that goes before another one, and that the book has, goes into its own place. once: as in Names.same.if

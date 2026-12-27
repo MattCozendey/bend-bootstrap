@@ -112,7 +112,7 @@ def first.any(b: Bool, +x: L.Ops(), +y: L.Ops(), +c: U32, +k: Name(), +eb: {U32.
 
 # the number of a label rests on two things
 def Number(b: Bool, +c: U32, +os: L.Names(), +k: Name()) -> U32:
-  Lk.Label.index.if(b, U32.or(33554432, c), u => Lk.Label.index(os, k, 64))
+  Lk.Label.index.if(b, U32.or(8388608, c), u => Lk.Label.index(os, k, 0))
 
 def number.is(+h: U32, +k: Name(), +ls: Lk.Labels) -> {Lk.Label.number(h, k, ls) == Number(Lk.Uses.is_first(Lk.Labels.at(ls, Lk.Label.cell(h)), k), Lk.Label.cell(h), Lk.Labels.others(ls), k) : U32}:
   {==}

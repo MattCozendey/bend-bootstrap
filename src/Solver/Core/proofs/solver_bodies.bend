@@ -89,7 +89,7 @@ def question_known(q: D.Question, +i: D.Instance, -names: Nm.Trie<Bool>, -ks: F.
 
 def valid_known(+q: D.Question, +i: D.Instance, -w: List<&2, Bk.Term>, v: F.Valid<i, q, w>) -> Sl.Question.Known(i, q):
   match v:
-    case F.Valid{names, en, ks, _, _, _, _, ea, _, _, _}:
+    case F.Valid{names, en, ks, _, _, _, _, _, ea, _, _, _, _}:
       question_known(q, i, names, ks, en, ea)
 
 # The page

@@ -125,7 +125,7 @@ def ask_turns(a: V.Ask, +i: D.Instance, +whole: Bool, +t: V.Tried, +more: List<&
     case V.Ask.open{+at, +tag}:
       Sa.More{h => h, h => h}
     case V.Ask.goals{+js}:
-      G.if_more(V.Parts.all(js, V.Tried.parts(t)), V.Parts.all(js, V.Tried.parts(t)), room, room2, V.Tried.world(t), V.Tried.world(t), u => V.Goals.say(G.Got(t, i, js), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, ts, room, js),
+      G.if_more(V.Known.all(js, V.Tried.parts(t), V.Tried.ones(t)), V.Known.all(js, V.Tried.parts(t), V.Tried.ones(t)), room, room2, V.Tried.world(t), V.Tried.world(t), u => V.Goals.say(G.Got(t, i, js), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, ts, room, js),
         u => V.Goals.say(G.Got(t, i, js), i, Sp.Names.marked(i), whole, V.Tried.world(t), more2, ts2, room2, js), y => y, e => h(js))
 
 # The turn of the names

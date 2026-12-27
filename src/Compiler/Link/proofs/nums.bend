@@ -155,12 +155,12 @@ def label(n: Nums, +k: Tb.Key(), h: Made(n)) -> {U32.is_lt(Lab(n, k), 67108863) 
       Nb.a_label_has_a_small_number(rt, ps, new, (%e : {Lk.Linked.fits(_) == True{} : Bool}; fits : {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}), k)
 
 # it is less than each kind of a flat array
-def below(n: Nums, +k: Tb.Key(), h: Made(n)) -> {U32.is_lt(Lab(n, k), 50331648) == True{} : Bool}:
+def below(n: Nums, +k: Tb.Key(), h: Made(n)) -> {U32.is_lt(Lab(n, k), 33554432) == True{} : Bool}:
   match n:
     case Nums{+rt, +ps, +l}:
       (+e, r) = h
       (_, fits) = r
-      %Equal.sym(Lk.Linked, l, Nb.Parts.linked(rt, ps), e) : {U32.is_lt(Nb.Num.label(_, k), 50331648) == True{} : Bool}
+      %Equal.sym(Lk.Linked, l, Nb.Parts.linked(rt, ps), e) : {U32.is_lt(Nb.Num.label(_, k), 33554432) == True{} : Bool}
       Ll.below(rt, ps, (%e : {Lk.Linked.fits(_) == True{} : Bool}; fits : {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}), k)
 
 def small(+n: Nums, +k: Tb.Key(), h: Made(n)) -> {Fx.small(Lab(n, k)) == True{} : Bool}:
