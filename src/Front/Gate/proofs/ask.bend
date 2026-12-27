@@ -237,7 +237,7 @@ def part.good(js: A.Names(), +ls: F.Links, -ds: Tr.Defs(), x: Gr.All(A.Names.par
     case Nil{}:
       Unit{}
     case Con{+k, +rest}:
-      keep.good(A.Link.is_sealed(F.Links.get(k, ls)), k, A.Names.part(rest, False{}, ls), A.Names.part(rest, True{}, ls), rest, ds, a => b => part.good(rest, ls, ds, a, b), x, y)
+      keep.good(F.Link.is_sealed(F.Links.get(k, ls)), k, A.Names.part(rest, False{}, ls), A.Names.part(rest, True{}, ls), rest, ds, a => b => part.good(rest, ls, ds, a, b), x, y)
 
 def parts.join(+js: A.Names(), -ks: A.Names(), +ls: F.Links, -ds: Tr.Defs(),
   p: Sigma<Gr.All(A.Names.part(js, False{}, ls), ds), _ => Sigma<Gr.All(A.Names.part(js, True{}, ls), ds), _ => Gr.All(ks, ds)>>) -> Gr.All(List.append(&2, Tr.Name(), js, ks), ds):

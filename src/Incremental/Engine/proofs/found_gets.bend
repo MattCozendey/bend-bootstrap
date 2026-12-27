@@ -224,14 +224,45 @@ def need.of(+js: List<&2, List<&2, Word(8n)>>, +w: Fx.Width, +l: Links(), +m: Li
   %labels.same(js, l, m, n, a) : {Fx.Need.of(js, Fx.Links{l, n}, w) == Fx.Need.go(U32.to_nat(n), x, Fx.Rule{Sb.Names.all(js, o), _, w}, Fx.Links{m, n}) : Fx.Need}
   need.go(U32.to_nat(n), x, Fx.Rule{Sb.Names.all(js, o), b, w}, l, m, n, a)
 
+def seal.same(js: List<&2, List<&2, Word(8n)>>, +l: Links(), +m: Links(), +n: U32, a: Alike(Fx.Link, l, m)) -> {Fx.Names.are_sealed(js, Fx.Links{l, n}) == Fx.Names.are_sealed(js, Fx.Links{m, n}) : Bool}:
+  match js:
+    case Nil{}:
+      {==}
+    case Con{+k, _}:
+      Equal.cong(Maybe<&2, Fx.Link>, Bool, y => Fx.Link.is_sealed(y), At(l, k), At(m, k), alike.at(Fx.Link, l, m, a, k))
+
+def marks.same(ks: List<&2, List<&2, Word(8n)>>, +l: Links(), +m: Links(), +n: U32, +real: Nm.Trie<Bool>, +a: Alike(Fx.Link, l, m)) -> {Fx.Marks.sealed(ks, Fx.Links{l, n}, real) == Fx.Marks.sealed(ks, Fx.Links{m, n}, real) : Nm.Trie<Bool>}:
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{+k, +rest}:
+      +r = Bool.pick(Unit -> Nm.Trie<Bool>, Fx.Link.is_sealed(At(l, k)), u => Nm.Trie.set(Bool, k, None{}, real), u => real)(Unit{})
+      %alike.at(Fx.Link, l, m, a, k) : {Fx.Marks.sealed(rest, Fx.Links{l, n}, r) == Fx.Marks.sealed(rest, Fx.Links{m, n}, Bool.pick(Unit -> Nm.Trie<Bool>, Fx.Link.is_sealed(_), u => Nm.Trie.set(Bool, k, None{}, real), u => real)(Unit{})) : Nm.Trie<Bool>}
+      marks.same(rest, l, m, n, r, a)
+
+def need.sealed(sealed: Bool, x: Fx.Need, +l: Links(), +m: Links(), +n: U32, a: Alike(Fx.Link, l, m)) -> {Fx.Need.sealed(sealed, x, Fx.Links{l, n}) == Fx.Need.sealed(sealed, x, Fx.Links{m, n}) : Fx.Need}:
+  match sealed x:
+    case True{} _:
+      {==}
+    case False{} Fx.Need{+ks, +real, +seen}:
+      Equal.cong(Nm.Trie<Bool>, Fx.Need, y => Fx.Need{ks, y, seen}, Fx.Marks.sealed(ks, Fx.Links{l, n}, real), Fx.Marks.sealed(ks, Fx.Links{m, n}, real), marks.same(ks, l, m, n, real, a))
+
+def need.group(+js: List<&2, List<&2, Word(8n)>>, +w: Fx.Width, +l: Links(), +m: Links(), +n: U32, +a: Alike(Fx.Link, l, m)) -> {Fx.Need.group(js, Fx.Links{l, n}, w) == Fx.Need.group(js, Fx.Links{m, n}, w) : Fx.Need}:
+  +b = Fx.Names.are_sealed(js, Fx.Links{l, n})
+  +x = Fx.Need.of(js, Fx.Links{l, n}, w)
+  +z = Fx.Need.sealed(b, x, Fx.Links{l, n})
+  %seal.same(js, l, m, n, a) : {z == Fx.Need.sealed(_, Fx.Need.of(js, Fx.Links{m, n}, w), Fx.Links{m, n}) : Fx.Need}
+  %need.of(js, w, l, m, n, a) : {z == Fx.Need.sealed(b, _, Fx.Links{m, n}) : Fx.Need}
+  need.sealed(b, x, l, m, n, a)
+
 def widths.same(ws: List<&2, Fx.Width>, +js: List<&2, List<&2, Word(8n)>>, +k: U32, +x: Sh.Shelf, +l: Links(), +m: Links(), +n: U32, +a: Alike(Fx.Link, l, m)) -> {Fx.Widths.are_found(ws, k, x, js, Fx.Links{l, n}) == Fx.Widths.are_found(ws, k, x, js, Fx.Links{m, n}) : Bool}:
   match ws:
     case Nil{}:
       {==}
     case Con{+w, +rest}:
       +z = Fx.Widths.are_found(Con{w, rest}, k, x, js, Fx.Links{l, n})
-      %need.of(js, w, l, m, n, a) : {z == Fx.Or.else(Fx.Need.is_found(k, x, js, _), u => Fx.Widths.are_found(rest, k, x, js, Fx.Links{m, n})) : Bool}
-      %widths.same(rest, js, k, x, l, m, n, a) : {z == Fx.Or.else(Fx.Need.is_found(k, x, js, Fx.Need.of(js, Fx.Links{l, n}, w)), u => _) : Bool}
+      %need.group(js, w, l, m, n, a) : {z == Fx.Or.else(Fx.Need.is_found(k, x, js, _), u => Fx.Widths.are_found(rest, k, x, js, Fx.Links{m, n})) : Bool}
+      %widths.same(rest, js, k, x, l, m, n, a) : {z == Fx.Or.else(Fx.Need.is_found(k, x, js, Fx.Need.group(js, Fx.Links{l, n}, w)), u => _) : Bool}
       {==}
 
 def group.same(+js: List<&2, List<&2, Word(8n)>>, +k: U32, +x: Sh.Shelf, +l: Links(), +m: Links(), +n: U32, +a: Alike(Fx.Link, l, m)) -> {Fx.Group.is_found(k, x, js, Fx.Links{l, n}) == Fx.Group.is_found(k, x, js, Fx.Links{m, n}) : Bool}:
