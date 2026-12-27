@@ -60,12 +60,17 @@ def St.first(s: S.St) -> S.St & U32:
 def Places.near(rows: Nat, n: Nat) -> Nat:
   Nat.min(rows, n)
 
+# n, whatever rows is: the proofs read the store of St.new with rows unknown, and a closed array of 2^n cells would be
+# read whole there
+def Places.fixed(rows: Nat, +n: Nat) -> Nat:
+  Nat.min(Nat.max(rows, n), n)
+
 # the store has 2^rows terms, 2^book heads and 2^names names. The finder of the book is the one that St
 # has while the book is read. Each step makes one term at most, so the steps are the terms that fit
 def St.new(+rows: Nat, +book: Nat, +names: Nat, left: U32) -> S.St:
-  S.St{Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), left, S.Stay{Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Weak, 21n, S.Weak{0, 0, 0}), 1, 1, 0, S.World{
+  S.St{Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), left, S.Stay{Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Weak, Places.fixed(rows, 21n), S.Weak{0, 0, 0}), 1, 1, 0, S.World{
       Array.new(S.Head, Places.near(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
-      Array.new(S.Same, 20n, S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
+      Array.new(S.Same, Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
       0, 0, 0, 0, 0, False{}}}}
 
 def Names.new(+letters: Nat, names: Nat) -> R.Names:
