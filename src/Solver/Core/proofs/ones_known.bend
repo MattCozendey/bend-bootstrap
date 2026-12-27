@@ -586,10 +586,63 @@ def seal_self(o: Bool, +ds: Defs(), +i: Nat, +X: Defs(), +eo: {Se.Def.flag(ds, i
     case False{}:
       Se.Seal.both{eo, Pk.heads_refl(Se.Sealed(X))}
 
+def mark_of(b: Bool) -> Maybe<&2, Bool>:
+  match b:
+    case True{}:
+      Some{True{}}
+    case False{}:
+      None{}
+
+def mark_if(b: Bool, +j: Name(), +rest: Names(), +k: Name(), +eb: {Sd.Name.is_eq(k, j) == b : Bool}, ih: {Nm.Trie.get(Bool, k, V.Marks.of(rest)) == mark_of(Th.Names.has(rest, k)) : Maybe<&2, Bool>}) ->
+  {Nm.Trie.get(Bool, k, V.Marks.of(Con{j, rest})) == mark_of(Bool.or(Sd.Name.is_eq(j, k), Th.Names.has(rest, k))) : Maybe<&2, Bool>}:
+  match b:
+    case True{}:
+      +ek = Np.name.eq(k, j, eb)
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, (%Equal.sym(Name(), k, j, ek) : {Sd.Name.is_eq(j, _) == True{} : Bool}; Np.name.refl(j))) : {Nm.Trie.get(Bool, k, V.Marks.of(Con{j, rest})) == mark_of(Bool.or(_, Th.Names.has(rest, k))) : Maybe<&2, Bool>}
+      %Equal.sym(Name(), k, j, ek) : {Nm.Trie.get(Bool, _, Nm.Trie.set(Bool, j, Some{True{}}, V.Marks.of(rest))) == Some{True{}} : Maybe<&2, Bool>}
+      Np.get.same(Bool, j, Some{True{}}, V.Marks.of(rest))
+    case False{}:
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, Np.name.sym(k, j, eb)) : {Nm.Trie.get(Bool, k, V.Marks.of(Con{j, rest})) == mark_of(Bool.or(_, Th.Names.has(rest, k))) : Maybe<&2, Bool>}
+      Equal.trans(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, j, Some{True{}}, V.Marks.of(rest))), Nm.Trie.get(Bool, k, V.Marks.of(rest)), mark_of(Th.Names.has(rest, k)),
+        Np.get.other(Bool, k, j, Some{True{}}, V.Marks.of(rest), eb), ih)
+
+# the marks of ks have a True for each name of ks, and nothing else
+def get_marks(ks: Names(), +k: Name()) -> {Nm.Trie.get(Bool, k, V.Marks.of(ks)) == mark_of(Th.Names.has(ks, k)) : Maybe<&2, Bool>}:
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{+j, +rest}:
+      mark_if(Sd.Name.is_eq(k, j), j, rest, k, {==}, get_marks(rest, k))
+
+def put_mark(b: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +a: Defs(), +c: Defs(), e: {a == c : Defs()}) -> {Sp.Small.put(mark_of(b), k, T, v, o, a) == D.Defs.keep.if(b, Bk.Def{k, T, v, o}, c) : Defs()}:
+  match b:
+    case True{}:
+      Equal.cong(Defs(), Defs(), x => Con{Bk.Def{k, T, v, o}, x}, a, c, e)
+    case False{}:
+      e
+
+# the small book of the marks of ks has all of the defs of ks, with their bodies
+def small_marks(ds: Defs(), +ks: Names()) -> {Sp.Small.defs(ds, V.Marks.of(ks)) == D.Defs.keep(ds, ks) : Defs()}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +r}:
+      %Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, V.Marks.of(ks)), mark_of(Th.Names.has(ks, k)), get_marks(ks, k)) : {Sp.Small.put(_, k, T, v, o, Sp.Small.defs(r, V.Marks.of(ks))) == D.Defs.keep(Con{Bk.Def{k, T, v, o}, r}, ks) : Defs()}
+      put_mark(Th.Names.has(ks, k), k, T, v, o, Sp.Small.defs(r, V.Marks.of(ks)), D.Defs.keep(r, ks), small_marks(r, ks))
+
+# a 1 of the core that stays is a 1 of the small book of all that its def rests on
+def kept_stood(+ds: Defs(), +k: Name(), x: Sp.Kept.At<ds, k>) -> Sp.Stood<ds, k, V.Marks.of(Sp.Kept.At.ks(ds, k, x))>:
+  match x:
+    case Sp.Kept.At{+bs, +j, +ks, f, at, hk, +small, closed, once, sl}:
+      +s = V.Marks.of(ks)
+      Sp.Stood{bs, j, ks, f, at, hk,
+        (%Equal.sym(Defs(), Sp.Small.defs(ds, s), D.Defs.keep(ds, ks), small_marks(ds, ks)) : Hd.Heads(D.Defs.keep(bs, ks), _); %small : Hd.Heads(D.Defs.keep(bs, ks), _); Pk.heads_refl(D.Defs.keep(bs, ks))), closed, once,
+        (%Equal.sym(Defs(), Sp.Small.defs(ds, s), D.Defs.keep(ds, ks), small_marks(ds, ks)) : Se.Seal<bs, j, D.Defs.keep(bs, ks), _, Sl.Defs.is_opaque(_, k)>; sl)}
+
 def kept_known(+ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, +at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, x: Sp.Kept.At<ds, k>) -> Sp.Known<ds, i>:
   match x:
-    case Sp.Kept.At{+s, y}:
-      stood_known(ds, i, k, d, s, nm, at, y)
+    case Sp.Kept.At{+bs, +j, +ks, f, at2, hk, small, closed, once, sl}:
+      stood_known(ds, i, k, d, V.Marks.of(ks), nm, at, kept_stood(ds, k, Sp.Kept.At{bs, j, ks, f, at2, hk, small, closed, once, sl}))
 
 # The ones of a book
 # ------------------

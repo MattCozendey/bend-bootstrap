@@ -357,32 +357,30 @@ def some_def(m: Maybe<Bk.Def>, h: {Maybe.is_some(&1, Bk.Def, m) == True{} : Bool
       SomeDef{d, {==}}
 
 # a def of the core that stays is proven
-def kept_if(b: Bool, +ds: List<&2, Bk.Def>, +i: Nat, +k: Name(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: List<&2, Bk.Def>, +s: Nm.Trie<Bool>,
+def kept_if(b: Bool, +ds: List<&2, Bk.Def>, +i: Nat, +k: Name(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: List<&2, Bk.Def>,
   +e: {Pa.drop(ds, i) == Con{Bk.Def{n, T, v, o}, r} : List<&2, Bk.Def>}, +eb: {Sd.Name.is_eq(n, k) == b : Bool},
-  m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(r, k))) == True{} : Bool}, +x: Sp.Stood<ds, k, s>,
+  m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(r, k))) == True{} : Bool}, +x: Sp.Kept.At<ds, k>,
   go: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(r, k)) == True{} : Bool} -> D.Proven<ds, k>) -> D.Proven<ds, k>:
   match b:
     case True{}:
       +en : {n == k : Name()} = Np.name.eq(n, k, eb)
       +at = Pp.drop_get(ds, i, Bk.Def{n, T, v, o}, r, e)
-      Hq.of_at(ds, i, k, n, T, v, o, at, en, La.good_of(ds, i, Hq.of_known(ds, i, Ok.stood_known(ds, i, k, Bk.Def{n, T, v, o}, s, en, at, x))))
+      Hq.of_at(ds, i, k, n, T, v, o, at, en, La.good_of(ds, i, Hq.of_known(ds, i, Ok.kept_known(ds, i, k, Bk.Def{n, T, v, o}, en, at, x))))
     case False{}:
       go(m)
 
 # the def of the name k is proven when the core that stays said 1 of it: at the index of its def, what the core said is known
-def kept_pick(+ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, +i: Nat, +k: Name(), +s: Nm.Trie<Bool>, +e: {Pa.drop(ds, i) == rest : List<&2, Bk.Def>},
-  m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(rest, k)) == True{} : Bool}, +x: Sp.Stood<ds, k, s>) -> D.Proven<ds, k>:
+def kept_pick(+ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, +i: Nat, +k: Name(), +e: {Pa.drop(ds, i) == rest : List<&2, Bk.Def>},
+  m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(rest, k)) == True{} : Bool}, +x: Sp.Kept.At<ds, k>) -> D.Proven<ds, k>:
   match rest:
     case Nil{}:
       K.ff(D.Proven<ds, k>, m)
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
-      kept_if(Sd.Name.is_eq(n, k), ds, i, k, n, T, v, o, r, s, e, {==}, m, x,
-        a => kept_pick(ds, r, 1n+i, k, s, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e), a, x))
+      kept_if(Sd.Name.is_eq(n, k), ds, i, k, n, T, v, o, r, e, {==}, m, x,
+        a => kept_pick(ds, r, 1n+i, k, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e), a, x))
 
-def kept_proven(+ds: List<&2, Bk.Def>, +k: Name(), x: Sp.Kept.At<ds, k>, m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(ds, k)) == True{} : Bool}) -> D.Proven<ds, k>:
-  match x:
-    case Sp.Kept.At{+s, +y}:
-      kept_pick(ds, ds, 0n, k, s, Pa.drop_zero(ds), m, y)
+def kept_proven(+ds: List<&2, Bk.Def>, +k: Name(), +x: Sp.Kept.At<ds, k>, m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(ds, k)) == True{} : Bool}) -> D.Proven<ds, k>:
+  kept_pick(ds, ds, 0n, k, Pa.drop_zero(ds), m, x)
 
 def part_proven(+i: D.Instance, +w: List<&2, Bk.Term>, +j: Name(), x: Home<i, w, j>, h: Named(D.Instance.fill(i, w), j)) -> D.Proven<D.Instance.fill(i, w), j>:
   match x:
