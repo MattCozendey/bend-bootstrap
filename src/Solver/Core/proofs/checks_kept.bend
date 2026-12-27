@@ -122,6 +122,16 @@ def pred(n: Nat) -> Nat:
 def len_tail(-d: Bk.Def, -rest: List<&2, Bk.Def>, -b: Word(8n), -more: List<&2, Word(8n)>, h: Len(Con{d, rest}, Con{b, more})) -> Len(rest, more):
   Equal.cong(Nat, Nat, x => pred(x), 1n+List.length(&2, Word(8n), more), 1n+List.length(&2, Bk.Def, rest), h)
 
+# a kept 1 stands
+def kept_stands(m: Maybe<&2, O.One>, h: Is(O.One.is_kept(m))) -> Is(O.One.stands(m)):
+  match m:
+    case Some{O.One.kept{}}:
+      {==}
+    case Some{O.One{s, shown, stands}}:
+      K.ff(Is(O.One.stands(Some{O.One{s, shown, stands}})), h)
+    case None{}:
+      K.ff(Is(False{}), h)
+
 def put_here(+one: Bool, +j: List<&2, Word(8n)>, +ones: Ones(), +k: List<&2, Word(8n)>, ho: Is(one), e: {j == k : List<&2, Word(8n)>}) -> Is(O.Ones.kept(V.One.kept.put(one, j, ones), k)):
   %Equal.sym(Bool, one, True{}, ho) : Is(O.Ones.kept(V.One.kept.put(_, j, ones), k))
   %e : Is(O.Ones.kept(V.One.kept.put(True{}, j, ones), _))
@@ -135,40 +145,30 @@ def not_old(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +old: Nm.Trie<Bool>,
 # the def j with the letter b comes first, and the defs rest with their letters more after it
 def kept_go(rest: List<&2, Bk.Def>, same: Bool, +j: List<&2, Word(8n)>, +b: Word(8n), more: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +ones: Ones(), +k: List<&2, Word(8n)>, +es: {Sd.Name.is_eq(j, k) == same : Bool},
   hl: Len(rest, more), ha: Ones.All(rest, more), +h1: Is(V.Byte.is_one(b)), hk: Is(Bool.or(same, Th.Names.has(Sl.Defs.names(rest), k))), +hn: {Y.Marks.has(k, old) == False{} : Bool}) ->
-  Is(O.Ones.kept(V.Ones.kept(rest, more, old, V.One.kept.put(Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old))), j, ones)), k)):
+  Is(O.Ones.has(V.Ones.kept(rest, more, old, V.One.kept.put(Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old))), j, ones)), k)):
   match rest same more ha:
     case rest True{} more _:
       +one = Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old)))
       +e = Np.name.eq(j, k, es)
-      Ok.kept_kept(rest, more, old, V.One.kept.put(one, j, ones), k, put_here(one, j, ones, k, K.and.i(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old)), h1, not_old(j, k, old, e, hn)), e))
+      Ok.kept_kept(rest, more, old, V.One.kept.put(one, j, ones), k, kept_stands(Nm.Trie.get(O.One, k, V.One.kept.put(one, j, ones)), put_here(one, j, ones, k, K.and.i(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old)), h1, not_old(j, k, old, e, hn)), e)))
     case Nil{} False{} more _:
-      K.ff(Is(O.Ones.kept(V.Ones.kept(Nil{}, more, old, V.One.kept.put(Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old))), j, ones)), k)), hk)
+      K.ff(Is(O.Ones.has(V.Ones.kept(Nil{}, more, old, V.One.kept.put(Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old))), j, ones)), k)), hk)
     case Con{d, rest2} False{} Nil{} _:
-      no_len2(Is(O.Ones.kept(V.Ones.kept(Con{d, rest2}, Nil{}, old, V.One.kept.put(Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old))), j, ones)), k)), List.length(&2, Bk.Def, rest2), Equal.sym(Nat, 0n, 1n+List.length(&2, Bk.Def, rest2), hl))
+      no_len2(Is(O.Ones.has(V.Ones.kept(Con{d, rest2}, Nil{}, old, V.One.kept.put(Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old))), j, ones)), k)), List.length(&2, Bk.Def, rest2), Equal.sym(Nat, 0n, 1n+List.length(&2, Bk.Def, rest2), hl))
     case Con{Bk.Def{+j2, +T, +v, +o}, +rest2} False{} Con{+b2, +more2} Sp.And{+h2, ha2}:
       +one = Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old)))
       kept_go(rest2, Sd.Name.is_eq(j2, k), j2, b2, more2, old, V.One.kept.put(one, j, ones), k, {==}, len_tail(Bk.Def{j2, T, v, o}, rest2, b2, more2, hl), ha2, h2, hk, hn)
 
 # a def that the core was asked for, said 1 of, and did not accept before has a 1 of the core that stays
 def kept_mark(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +ones: Ones(), +k: List<&2, Word(8n)>, hl: Len(ds, bs), ha: Ones.All(ds, bs), hk: Is(Th.Names.has(Sl.Defs.names(ds), k)),
-  +hn: {Y.Marks.has(k, old) == False{} : Bool}) -> Is(O.Ones.kept(V.Ones.kept(ds, bs, old, ones), k)):
+  +hn: {Y.Marks.has(k, old) == False{} : Bool}) -> Is(O.Ones.has(V.Ones.kept(ds, bs, old, ones), k)):
   match ds bs ha:
     case Nil{} _ _:
-      K.ff(Is(O.Ones.kept(V.Ones.kept(Nil{}, bs, old, ones), k)), hk)
+      K.ff(Is(O.Ones.has(V.Ones.kept(Nil{}, bs, old, ones), k)), hk)
     case Con{d, rest} Nil{} _:
-      no_len(Is(O.Ones.kept(V.Ones.kept(Con{d, rest}, Nil{}, old, ones), k)), List.length(&2, Bk.Def, rest), hl)
+      no_len(Is(O.Ones.has(V.Ones.kept(Con{d, rest}, Nil{}, old, ones), k)), List.length(&2, Bk.Def, rest), hl)
     case Con{Bk.Def{+j, +T, +v, +o}, +rest} Con{+b, +more} Sp.And{+h1, ha}:
       kept_go(rest, Sd.Name.is_eq(j, k), j, b, more, old, ones, k, {==}, len_tail(Bk.Def{j, T, v, o}, rest, b, more, hl), ha, h1, hk, hn)
-
-# a kept 1 stands
-def kept_stands(m: Maybe<&2, O.One>, h: Is(O.One.is_kept(m))) -> Is(O.One.stands(m)):
-  match m:
-    case Some{O.One.kept{}}:
-      {==}
-    case Some{O.One{s, shown, stands}}:
-      K.ff(Is(O.One.stands(Some{O.One{s, shown, stands}})), h)
-    case None{}:
-      K.ff(Is(False{}), h)
 
 def has_set_if(b: Bool, +ones: Ones(), +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +eb: {Sd.Name.is_eq(k, j) == b : Bool}, h: Is(O.Ones.has(ones, k))) ->
   Is(O.Ones.has(Nm.Trie.set(O.One, j, Some{O.One.kept{}}, ones), k)):
@@ -216,7 +216,7 @@ def known_cover(ks: Names(), +ps: List<&2, V.Part>, +ds: List<&2, Bk.Def>, +bs: 
       {==}
     case Con{+k, +rest} Sp.And{Inl{Sp.And{hk, hn}}, hc}:
       +n = V.Ones.kept(ds, bs, old, os)
-      K.and.i(Bool.or(V.Parts.has(ps, k), O.Ones.has(n, k)), V.Known.all(rest, ps, n), Ok.or_right2(V.Parts.has(ps, k), O.Ones.has(n, k), kept_stands(Nm.Trie.get(O.One, k, n), kept_mark(ds, bs, old, os, k, hl, ha, hk, hn))),
+      K.and.i(Bool.or(V.Parts.has(ps, k), O.Ones.has(n, k)), V.Known.all(rest, ps, n), Ok.or_right2(V.Parts.has(ps, k), O.Ones.has(n, k), kept_mark(ds, bs, old, os, k, hl, ha, hk, hn)),
         known_cover(rest, ps, ds, bs, old, os, hl, ha, hc))
     case Con{+k, +rest} Sp.And{Inr{h}, hc}:
       +n = V.Ones.kept(ds, bs, old, os)
