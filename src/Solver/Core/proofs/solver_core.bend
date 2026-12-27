@@ -11,6 +11,7 @@ import ./solver_page.bend as P
 import ./solver_rows.bend as Rw
 import ./solver_say.bend as Y
 import ./solver_work.bend as W
+import ./solver_worked.bend as Wd
 import ./top_nums.bend as Tn
 import ../../../Compiler/Link/proofs/num_nat.bend as Nn
 
@@ -39,10 +40,11 @@ def Fits(+i: S.Instance) -> Bool:
   V.Instance.fits(i, Sp.Names.marked(i), Bad(i))
 
 # PENDING (asked of the coordinator): the work of n units, with the core that stays
-def all_st(n: Nat, +t: V.Tried, +i: S.Instance, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, st: V.Stay, h: Sp.Tried.Ok(i, t), hs: Sp.Stay.Ok(st, Sp.Stay.book(i))) ->
+def all_st(n: Nat, +t: V.Tried, +i: S.Instance, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, st: V.Stay, h: Sp.Tried.Ok(i, t), hs: Sp.Stay.Ok(st, Sp.Stay.book(i)),
+  ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}) ->
   @-G: (V.Worked & V.Stay -> Type) -> (@y: V.Worked & V.Stay -> W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, y)) -> G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, y))> -> Sp.Stay.Ok(Pair.snd(V.Worked, V.Stay, y), Sp.Stay.book(i)) -> G(y)) ->
     G(V.Work.all(n, t, i, Sp.Names.marked(i), over, qs, again, Fits(i), st)):
-  ?TODO
+  G => k => Wd.all_by(n, t, i, Sp.Names.marked(i), over, qs, again, Fits(i), st, h, hs, {==}, ew, G, k)
 
 def paid(y: V.Worked & V.Stay, +i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t), ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)),
   us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), ok: W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, y)), g: G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, y))>, hs: Sp.Stay.Ok(Pair.snd(V.Worked, V.Stay, y), Sp.Stay.book(i)), -R: V.Paid & V.Stay -> Type,
@@ -58,10 +60,10 @@ def paid(y: V.Worked & V.Stay, +i: S.Instance, +t: V.Tried, +more: List<&2, V.Tr
           +q => +room => +room2 => G.ask_more(V.Question.ask(q, Sp.Names.marked(i)), t, u, i, Whole(i), more, turns, room, room2, tt, ok, G.Grows{ew, ex, ps, cl, gh})},
         hs)
 
-def work_at(+i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
+def work_at(+i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
   ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), st: V.Stay, hs: Sp.Stay.Ok(st, Sp.Stay.book(i))) -> Core.By(i, At(i, t, more, turns), fuel, qs, again, st):
   +over = V.Open.over(Sl.Instance.open(i), V.Tried.x(t))
-  R => k => all_st(U32.to_nat(fuel), t, i, over, qs, again, st, tt, hs, y => R(V.Paid.of(y, i, Sp.Names.marked(i), Bad(i), Whole(i), over, more, turns, fuel)),
+  R => k => all_st(U32.to_nat(fuel), t, i, over, qs, again, st, tt, hs, eg, y => R(V.Paid.of(y, i, Sp.Names.marked(i), Bad(i), Whole(i), over, more, turns, fuel)),
     y => ok => g => hs2 => paid(y, i, t, more, turns, fuel, eg, tt, ts, us, ok, g, hs2, R, k))
 
 def Goal(+i: S.Instance, +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, st: V.Stay, +c: V.Compiled) -> Type:
