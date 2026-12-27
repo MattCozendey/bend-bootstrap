@@ -26,6 +26,10 @@ import ./solver_named.bend as Bo
 import ./solver_reach.bend as Re
 import ./solver_shelf.bend as Sf
 import ../shelf.bend as Sh
+import ./edit_users.bend as Eu
+import ./edit_left.bend as Lf
+import ./part_known.bend as Pk
+import ./solver_names.bend as Ns
 
 # The 1s of small books over a change
 # ===================================
@@ -326,11 +330,248 @@ def one_step(b: Bool, +shown: List<&2, Name()>, +i: D.Instance, +w: World(), +c:
     case False{}:
       Unit{}
 
+# A 1 of the core that stays over a change
+# ----------------------------------------
+#
+# The def does not rest on the one that changes: it is not among gone, the changed def and all that rests on it. The defs
+# that are not gone name nothing that is (edit_users), so the names it rests on that are not gone are closed too, and they
+# do not have the changed def. Their defs are the same after the change.
+
+def Out.if(b: Bool, +k: Name(), rest: Names()) -> Names():
+  match b:
+    case True{}:
+      rest
+    case False{}:
+      Con{k, rest}
+
+# the names of ks that are not in g
+def Out(ks: Names(), +g: Nm.Trie<Bool>) -> Names():
+  match ks:
+    case Nil{}:
+      Nil{}
+    case Con{+k, rest}:
+      Out.if(Y.Marks.has(k, g), k, Out(rest, g))
+
+def Is(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+def No(b: Bool) -> Data:
+  {b == False{} : Bool}
+
+def out_has_if(b: Bool, a: Bool, +j: Name(), +rest: Names(), +g: Nm.Trie<Bool>, +k: Name(), eb: {Y.Marks.has(j, g) == b : Bool}, ea: {Sd.Name.is_eq(j, k) == a : Bool}, hk: Is(Bool.or(a, Th.Names.has(rest, k))), hg: No(Y.Marks.has(k, g)),
+  go: Is(Th.Names.has(rest, k)) -> Is(Th.Names.has(Out(rest, g), k))) -> Is(Th.Names.has(Out.if(b, j, Out(rest, g)), k)):
+  match b a:
+    case True{} True{}:
+      +ej = Np.name.eq(j, k, ea)
+      K.ft(Is(Th.Names.has(Out.if(True{}, j, Out(rest, g)), k)), Equal.trans(Bool, True{}, Y.Marks.has(k, g), False{}, (%ej : {True{} == Y.Marks.has(_, g) : Bool}; Equal.sym(Bool, Y.Marks.has(j, g), True{}, eb)), hg))
+    case True{} False{}:
+      go(hk)
+    case False{} True{}:
+      Ns.or.l(Sd.Name.is_eq(j, k), Th.Names.has(Out(rest, g), k), ea)
+    case False{} False{}:
+      Ns.or.r(Sd.Name.is_eq(j, k), Th.Names.has(Out(rest, g), k), go(hk))
+
+def out_has(ks: Names(), +g: Nm.Trie<Bool>, +k: Name(), hk: Is(Th.Names.has(ks, k)), +hg: No(Y.Marks.has(k, g))) -> Is(Th.Names.has(Out(ks, g), k)):
+  match ks:
+    case Nil{}:
+      K.ff(Is(False{}), hk)
+    case Con{+j, +rest}:
+      out_has_if(Y.Marks.has(j, g), Sd.Name.is_eq(j, k), j, rest, g, k, {==}, {==}, hk, hg, h => out_has(rest, g, k, h, hg))
+
+def out_not_if(b: Bool, a: Bool, +j: Name(), +rest: Names(), +g: Nm.Trie<Bool>, +n: Name(), eb: {Y.Marks.has(j, g) == b : Bool}, ea: {Sd.Name.is_eq(j, n) == a : Bool}, hg: Is(Y.Marks.has(n, g)), ih: No(Th.Names.has(Out(rest, g), n))) ->
+  No(Th.Names.has(Out.if(b, j, Out(rest, g)), n)):
+  match b a:
+    case True{} _:
+      ih
+    case False{} True{}:
+      +ej = Np.name.eq(j, n, ea)
+      K.ft(No(Th.Names.has(Out.if(False{}, j, Out(rest, g)), n)), Equal.trans(Bool, True{}, Y.Marks.has(j, g), False{}, (%Equal.sym(Name(), j, n, ej) : {True{} == Y.Marks.has(_, g) : Bool}; Equal.sym(Bool, Y.Marks.has(n, g), True{}, hg)), eb))
+    case False{} False{}:
+      H.no_or(Sd.Name.is_eq(j, n), Th.Names.has(Out(rest, g), n), ea, ih)
+
+# a name of g is not among the names out of g
+def out_not(ks: Names(), +g: Nm.Trie<Bool>, +n: Name(), +hg: Is(Y.Marks.has(n, g))) -> No(Th.Names.has(Out(ks, g), n)):
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{+j, +rest}:
+      out_not_if(Y.Marks.has(j, g), Sd.Name.is_eq(j, n), j, rest, g, n, {==}, {==}, hg, out_not(rest, g, n, hg))
+
+def out_sub_if(b: Bool, +j: Name(), +rest: Names(), +g: Nm.Trie<Bool>, +ks: Names(), +hj: Is(Th.Names.has(ks, j)), ih: Is(Th.Names.within(Out(rest, g), ks))) -> Is(Th.Names.within(Out.if(b, j, Out(rest, g)), ks)):
+  match b:
+    case True{}:
+      ih
+    case False{}:
+      K.and.i(Th.Names.has(ks, j), Th.Names.within(Out(rest, g), ks), hj, ih)
+
+def out_sub(xs: Names(), +g: Nm.Trie<Bool>, +ks: Names(), +h: Is(Th.Names.within(xs, ks))) -> Is(Th.Names.within(Out(xs, g), ks)):
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+j, +rest}:
+      out_sub_if(Y.Marks.has(j, g), j, rest, g, ks, K.and.l(Th.Names.has(ks, j), Th.Names.within(rest, ks), h), out_sub(rest, g, ks, K.and.r(Th.Names.has(ks, j), Th.Names.within(rest, ks), h)))
+
+# the names out of g are some of ks
+def out_within(+ks: Names(), +g: Nm.Trie<Bool>) -> Is(Th.Names.within(Out(ks, g), ks)):
+  out_sub(ks, g, ks, Pb.within_self(ks))
+
+# a term of names of ks that names nothing of g names only names out of g
+def term_out(t: Bk.Term, +ks: Names(), +g: Nm.Trie<Bool>, +hw: Is(Sl.Term.within(t, ks)), +hc: No(E.Term.hits(t, g))) -> Is(Sl.Term.within(t, Out(ks, g))):
+  match t:
+    case Bk.Term.Ref{+r}:
+      out_has(ks, g, r, hw, hc)
+    case Bk.Term.Ann{+x, +T}:
+      K.and.i(Sl.Term.within(x, Out(ks, g)), Sl.Term.within(T, Out(ks, g)), term_out(x, ks, g, K.and.l(Sl.Term.within(x, ks), Sl.Term.within(T, ks), hw), H.or_no_l(E.Term.hits(x, g), E.Term.hits(T, g), hc)),
+        term_out(T, ks, g, K.and.r(Sl.Term.within(x, ks), Sl.Term.within(T, ks), hw), H.or_no_r(E.Term.hits(x, g), E.Term.hits(T, g), hc)))
+    case Bk.Term.Let{q, +v, +f}:
+      K.and.i(Sl.Term.within(v, Out(ks, g)), Sl.Term.within(f, Out(ks, g)), term_out(v, ks, g, K.and.l(Sl.Term.within(v, ks), Sl.Term.within(f, ks), hw), H.or_no_l(E.Term.hits(v, g), E.Term.hits(f, g), hc)),
+        term_out(f, ks, g, K.and.r(Sl.Term.within(v, ks), Sl.Term.within(f, ks), hw), H.or_no_r(E.Term.hits(v, g), E.Term.hits(f, g), hc)))
+    case Bk.Term.Typ{+q}:
+      term_out(q, ks, g, hw, hc)
+    case Bk.Term.Min{+a, +b}:
+      K.and.i(Sl.Term.within(a, Out(ks, g)), Sl.Term.within(b, Out(ks, g)), term_out(a, ks, g, K.and.l(Sl.Term.within(a, ks), Sl.Term.within(b, ks), hw), H.or_no_l(E.Term.hits(a, g), E.Term.hits(b, g), hc)),
+        term_out(b, ks, g, K.and.r(Sl.Term.within(a, ks), Sl.Term.within(b, ks), hw), H.or_no_r(E.Term.hits(a, g), E.Term.hits(b, g), hc)))
+    case Bk.Term.All{q, +A, +B}:
+      K.and.i(Sl.Term.within(A, Out(ks, g)), Sl.Term.within(B, Out(ks, g)), term_out(A, ks, g, K.and.l(Sl.Term.within(A, ks), Sl.Term.within(B, ks), hw), H.or_no_l(E.Term.hits(A, g), E.Term.hits(B, g), hc)),
+        term_out(B, ks, g, K.and.r(Sl.Term.within(A, ks), Sl.Term.within(B, ks), hw), H.or_no_r(E.Term.hits(A, g), E.Term.hits(B, g), hc)))
+    case Bk.Term.Lam{q, +f}:
+      term_out(f, ks, g, hw, hc)
+    case Bk.Term.App{q, +f, +x}:
+      K.and.i(Sl.Term.within(f, Out(ks, g)), Sl.Term.within(x, Out(ks, g)), term_out(f, ks, g, K.and.l(Sl.Term.within(f, ks), Sl.Term.within(x, ks), hw), H.or_no_l(E.Term.hits(f, g), E.Term.hits(x, g), hc)),
+        term_out(x, ks, g, K.and.r(Sl.Term.within(f, ks), Sl.Term.within(x, ks), hw), H.or_no_r(E.Term.hits(f, g), E.Term.hits(x, g), hc)))
+    case Bk.Term.Sig{q, +A, +B}:
+      K.and.i(Sl.Term.within(A, Out(ks, g)), Sl.Term.within(B, Out(ks, g)), term_out(A, ks, g, K.and.l(Sl.Term.within(A, ks), Sl.Term.within(B, ks), hw), H.or_no_l(E.Term.hits(A, g), E.Term.hits(B, g), hc)),
+        term_out(B, ks, g, K.and.r(Sl.Term.within(A, ks), Sl.Term.within(B, ks), hw), H.or_no_r(E.Term.hits(A, g), E.Term.hits(B, g), hc)))
+    case Bk.Term.Tup{q, +a, +b}:
+      K.and.i(Sl.Term.within(a, Out(ks, g)), Sl.Term.within(b, Out(ks, g)), term_out(a, ks, g, K.and.l(Sl.Term.within(a, ks), Sl.Term.within(b, ks), hw), H.or_no_l(E.Term.hits(a, g), E.Term.hits(b, g), hc)),
+        term_out(b, ks, g, K.and.r(Sl.Term.within(a, ks), Sl.Term.within(b, ks), hw), H.or_no_r(E.Term.hits(a, g), E.Term.hits(b, g), hc)))
+    case Bk.Term.Prj{+h}:
+      term_out(h, ks, g, hw, hc)
+    case Bk.Term.Mat{q, +h, +m}:
+      K.and.i(Sl.Term.within(h, Out(ks, g)), Sl.Term.within(m, Out(ks, g)), term_out(h, ks, g, K.and.l(Sl.Term.within(h, ks), Sl.Term.within(m, ks), hw), H.or_no_l(E.Term.hits(h, g), E.Term.hits(m, g), hc)),
+        term_out(m, ks, g, K.and.r(Sl.Term.within(h, ks), Sl.Term.within(m, ks), hw), H.or_no_r(E.Term.hits(h, g), E.Term.hits(m, g), hc)))
+    case Bk.Term.Eql{+a, +b, +T}:
+      +hab = K.and.l(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(b, ks)), Sl.Term.within(T, ks), hw)
+      +hr = H.or_no_r(E.Term.hits(a, g), Bool.or(E.Term.hits(b, g), E.Term.hits(T, g)), hc)
+      K.and.i(Bool.and(Sl.Term.within(a, Out(ks, g)), Sl.Term.within(b, Out(ks, g))), Sl.Term.within(T, Out(ks, g)),
+        K.and.i(Sl.Term.within(a, Out(ks, g)), Sl.Term.within(b, Out(ks, g)), term_out(a, ks, g, K.and.l(Sl.Term.within(a, ks), Sl.Term.within(b, ks), hab), H.or_no_l(E.Term.hits(a, g), Bool.or(E.Term.hits(b, g), E.Term.hits(T, g)), hc)),
+          term_out(b, ks, g, K.and.r(Sl.Term.within(a, ks), Sl.Term.within(b, ks), hab), H.or_no_l(E.Term.hits(b, g), E.Term.hits(T, g), hr))),
+        term_out(T, ks, g, K.and.r(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(b, ks)), Sl.Term.within(T, ks), hw), H.or_no_r(E.Term.hits(b, g), E.Term.hits(T, g), hr)))
+    case Bk.Term.Rwt{+u, +P, +f}:
+      +hab = K.and.l(Bool.and(Sl.Term.within(u, ks), Sl.Term.within(P, ks)), Sl.Term.within(f, ks), hw)
+      +hr = H.or_no_r(E.Term.hits(u, g), Bool.or(E.Term.hits(P, g), E.Term.hits(f, g)), hc)
+      K.and.i(Bool.and(Sl.Term.within(u, Out(ks, g)), Sl.Term.within(P, Out(ks, g))), Sl.Term.within(f, Out(ks, g)),
+        K.and.i(Sl.Term.within(u, Out(ks, g)), Sl.Term.within(P, Out(ks, g)), term_out(u, ks, g, K.and.l(Sl.Term.within(u, ks), Sl.Term.within(P, ks), hab), H.or_no_l(E.Term.hits(u, g), Bool.or(E.Term.hits(P, g), E.Term.hits(f, g)), hc)),
+          term_out(P, ks, g, K.and.r(Sl.Term.within(u, ks), Sl.Term.within(P, ks), hab), H.or_no_l(E.Term.hits(P, g), E.Term.hits(f, g), hr))),
+        term_out(f, ks, g, K.and.r(Bool.and(Sl.Term.within(u, ks), Sl.Term.within(P, ks)), Sl.Term.within(f, ks), hw), H.or_no_r(E.Term.hits(P, g), E.Term.hits(f, g), hr)))
+    case Bk.Term.Var{q}:
+      {==}
+    case Bk.Term.Enu{q}:
+      {==}
+    case Bk.Term.Lab{q}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+
+def closed_step(a: Bool, b: Bool, +m: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +x: Defs(), +y: Defs(), +ks: Names(), +g: Nm.Trie<Bool>, ea: {Th.Names.has(ks, m) == a : Bool}, eb: {Th.Names.has(Out(ks, g), m) == b : Bool},
+  +hc: Is(Sl.Defs.within(D.Defs.keep.if(a, Bk.Def{m, T, v, o}, x), ks)), st: Lf.Stay<g, Bk.Def{m, T, v, o}, Lf.Clean(g, Bk.Def{m, T, v, o})>, ih: Is(Sl.Defs.within(x, ks)) -> Is(Sl.Defs.within(y, Out(ks, g)))) ->
+  Is(Sl.Defs.within(D.Defs.keep.if(b, Bk.Def{m, T, v, o}, y), Out(ks, g))):
+  match a b st:
+    case True{} True{} Lf.Stay.in{q}:
+      +wT = K.and.l(Sl.Term.within(T, ks), Sl.Term.within(v, ks), K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(x, ks), hc))
+      +wv = K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(x, ks), hc))
+      +h2 = H.or_no_r(Y.Marks.has(m, g), Bool.or(E.Term.hits(T, g), E.Term.hits(v, g)), q)
+      K.and.i(Bool.and(Sl.Term.within(T, Out(ks, g)), Sl.Term.within(v, Out(ks, g))), Sl.Defs.within(y, Out(ks, g)),
+        K.and.i(Sl.Term.within(T, Out(ks, g)), Sl.Term.within(v, Out(ks, g)), term_out(T, ks, g, wT, H.or_no_l(E.Term.hits(T, g), E.Term.hits(v, g), h2)), term_out(v, ks, g, wv, H.or_no_r(E.Term.hits(T, g), E.Term.hits(v, g), h2))),
+        ih(K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(x, ks), hc)))
+    case True{} True{} Lf.Stay.out{e}:
+      +hk : Is(Th.Names.has(Out(ks, g), m)) = eb
+      K.ft(Is(Sl.Defs.within(D.Defs.keep.if(True{}, Bk.Def{m, T, v, o}, y), Out(ks, g))), Equal.trans(Bool, True{}, Th.Names.has(Out(ks, g), m), False{}, Equal.sym(Bool, Th.Names.has(Out(ks, g), m), True{}, hk), out_not(ks, g, m, e)))
+    case True{} False{} _:
+      ih(K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(x, ks), hc))
+    case False{} True{} _:
+      K.ft(Is(Sl.Defs.within(D.Defs.keep.if(True{}, Bk.Def{m, T, v, o}, y), Out(ks, g))), Equal.trans(Bool, True{}, Th.Names.has(ks, m), False{},
+        Equal.sym(Bool, Th.Names.has(ks, m), True{}, Pk.within_has(Out(ks, g), ks, m, out_within(ks, g), eb)), ea))
+    case False{} False{} _:
+      ih(hc)
+
+# the defs of ks, which name only names of ks, name only names out of g, when they are out of g
+def out_closed(ds: Defs(), +ks: Names(), +g: Nm.Trie<Bool>, hc: Is(Sl.Defs.within(D.Defs.keep(ds, ks), ks)), st: Eu.Stays(ds, g)) -> Is(Sl.Defs.within(D.Defs.keep(ds, Out(ks, g)), Out(ks, g))):
+  match ds st:
+    case Nil{} _:
+      {==}
+    case Con{Bk.Def{+m, +T, +v, +o}, +r} Sp.And{s1, sr}:
+      closed_step(Th.Names.has(ks, m), Th.Names.has(Out(ks, g), m), m, T, v, o, D.Defs.keep(r, ks), D.Defs.keep(r, Out(ks, g)), ks, g, {==}, {==}, hc, s1, h => out_closed(r, ks, g, h, sr))
+
+def opaque_if(b: Bool, a: Bool, +j: Name(), -T: Bk.Term, -v: Bk.Term, +o: Bool, +r: Defs(), +ls: Names(), +k: Name(), eb: {Th.Names.has(ls, j) == b : Bool}, ea: {Sd.Name.is_eq(k, j) == a : Bool}, hk: Is(Th.Names.has(ls, k)),
+  ih: {Sl.Defs.is_opaque(D.Defs.keep(r, ls), k) == Sl.Defs.is_opaque(r, k) : Bool}) ->
+  {Sl.Defs.is_opaque(D.Defs.keep.if(b, Bk.Def{j, T, v, o}, D.Defs.keep(r, ls)), k) == Bool.or(Bool.and(Th.Names.has([k], j), o), Sl.Defs.is_opaque(r, k)) : Bool}:
+  match b a:
+    case True{} _:
+      Equal.cong(Bool, Bool, z => Bool.or(Bool.and(Th.Names.has([k], j), o), z), Sl.Defs.is_opaque(D.Defs.keep(r, ls), k), Sl.Defs.is_opaque(r, k), ih)
+    case False{} False{}:
+      %Equal.sym(Bool, Sd.Name.is_eq(k, j), False{}, ea) : {Sl.Defs.is_opaque(D.Defs.keep(r, ls), k) == Bool.or(Bool.and(Bool.or(_, False{}), o), Sl.Defs.is_opaque(r, k)) : Bool}
+      ih
+    case False{} True{}:
+      +ej = Np.name.eq(k, j, ea)
+      K.ft({Sl.Defs.is_opaque(D.Defs.keep(r, ls), k) == Bool.or(Bool.and(Th.Names.has([k], j), o), Sl.Defs.is_opaque(r, k)) : Bool}, Equal.trans(Bool, True{}, Th.Names.has(ls, j), False{}, Equal.sym(Bool, Th.Names.has(ls, j), True{}, (%ej : {Th.Names.has(ls, _) == True{} : Bool}; hk)), eb))
+
+# a part with the def k has its flag
+def opaque_keep(ds: Defs(), +ls: Names(), +k: Name(), +hk: Is(Th.Names.has(ls, k))) -> {Sl.Defs.is_opaque(D.Defs.keep(ds, ls), k) == Sl.Defs.is_opaque(ds, k) : Bool}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+j, +T, +v, +o}, +r}:
+      opaque_if(Th.Names.has(ls, j), Sd.Name.is_eq(k, j), j, T, v, o, r, ls, k, {==}, {==}, hk, opaque_keep(r, ls, k, hk))
+
+def other_name(+k: Name(), +n: Name(), -g: Nm.Trie<Bool>, hk: No(Y.Marks.has(k, g)), hn: Is(Y.Marks.has(n, g))) -> {Sd.Name.is_eq(k, n) == False{} : Bool}:
+  Np.name.ne(k, n, e => K.ft(Empty, Equal.trans(Bool, True{}, Y.Marks.has(k, g), False{}, (%Equal.sym(Name(), k, n, e) : {True{} == Y.Marks.has(_, g) : Bool}; Equal.sym(Bool, Y.Marks.has(n, g), True{}, hn)), hk)))
+
+def kept_gone(m: Maybe<&2, Nm.Trie<Bool>>, +i: D.Instance, +w: World(), +c: Sl.Change, +k: Name(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +e: Fl.Fits(Sl.Instance.open(i), w),
+  em: {Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)) == m : Maybe<&2, Nm.Trie<Bool>>}, hf: Is(O.Kept.far(m, k)), x: Sp.Kept.At<D.Instance.fill(i, w), k>) -> Sp.Kept.At<After(i, w, c), k>:
+  match m x:
+    case None{} _:
+      K.ff(Sp.Kept.At<After(i, w, c), k>, hf)
+    case Some{+g} Sp.Kept.At{+bs, +j, +ks, f0, at, +hk, +small, +closed, +once, sl}:
+      +f = D.Instance.fill(i, w)
+      +a = After(i, w, c)
+      +n = Sl.Change.name(c)
+      +xu = Sh.Shelf.users(x0)
+      +ex : Sp.Shelf.For<xu, f> = Sp.For.users{x0, ex0, {==}}
+      +wk = Eu.walk(xu, n, g, em)
+      +hng = Eu.gone_n(xu, n, g, wk, Eu.Rf(xu), {==})
+      +hkg = H.not_is(Y.Marks.has(k, g), hf)
+      +O = Out(ks, g)
+      +hO = out_within(ks, g)
+      +hkO = out_has(ks, g, k, hk, hkg)
+      +ec = Fl.change_keep(i, w, c, O, out_not(ks, g, n, hng), e)
+      +sb = Pk.keep_sub(bs, ks, O, hO)
+      +sf = Pk.keep_sub(f, ks, O, hO)
+      +kb : {D.Defs.keep(bs, O) == D.Defs.keep(f, O) : Defs()} = Equal.trans(Defs(), D.Defs.keep(bs, O), D.Defs.keep(D.Defs.keep(bs, ks), O), D.Defs.keep(f, O), sb,
+        Equal.trans(Defs(), D.Defs.keep(D.Defs.keep(bs, ks), O), D.Defs.keep(D.Defs.keep(f, ks), O), D.Defs.keep(f, O), Equal.cong(Defs(), Defs(), z => D.Defs.keep(z, O), D.Defs.keep(bs, ks), D.Defs.keep(f, ks), small), Equal.sym(Defs(), D.Defs.keep(f, O), D.Defs.keep(D.Defs.keep(f, ks), O), sf)))
+      +ka : {D.Defs.keep(bs, O) == D.Defs.keep(a, O) : Defs()} = Equal.trans(Defs(), D.Defs.keep(bs, O), D.Defs.keep(f, O), D.Defs.keep(a, O), kb, Equal.sym(Defs(), D.Defs.keep(a, O), D.Defs.keep(f, O), ec))
+      +cf : Is(Sl.Defs.within(D.Defs.keep(f, ks), ks)) = (%small : Is(Sl.Defs.within(_, ks)); closed)
+      +cl : Is(Sl.Defs.within(D.Defs.keep(bs, O), O)) = (%Equal.sym(Defs(), D.Defs.keep(bs, O), D.Defs.keep(f, O), kb) : Is(Sl.Defs.within(_, O)); out_closed(f, ks, g, cf, Eu.stays_all(xu, f, ex, n, g, wk)))
+      +on : {Sl.Defs.count(a, k) == 1n : Nat} = Equal.trans(Nat, Sl.Defs.count(a, k), Sl.Defs.count(f, k), 1n, count_other(i, w, c, k, other_name(k, n, g, hkg, hng), e), once)
+      +s1 = Pk.seal_less(bs, j, D.Defs.keep(bs, ks), D.Defs.keep(f, ks), Sl.Defs.is_opaque(D.Defs.keep(f, ks), k), O, sl)
+      +s2 : Se.Seal<bs, j, D.Defs.keep(bs, O), D.Defs.keep(f, O), Sl.Defs.is_opaque(D.Defs.keep(f, ks), k)> =
+        (%Equal.sym(Defs(), D.Defs.keep(f, O), D.Defs.keep(D.Defs.keep(f, ks), O), sf) : Se.Seal<bs, j, D.Defs.keep(bs, O), _, Sl.Defs.is_opaque(D.Defs.keep(f, ks), k)>;
+         %Equal.sym(Defs(), D.Defs.keep(bs, O), D.Defs.keep(D.Defs.keep(bs, ks), O), sb) : Se.Seal<bs, j, _, D.Defs.keep(D.Defs.keep(f, ks), O), Sl.Defs.is_opaque(D.Defs.keep(f, ks), k)>; s1)
+      +eo : {Sl.Defs.is_opaque(D.Defs.keep(f, ks), k) == Sl.Defs.is_opaque(D.Defs.keep(a, O), k) : Bool} =
+        Equal.trans(Bool, Sl.Defs.is_opaque(D.Defs.keep(f, ks), k), Sl.Defs.is_opaque(D.Defs.keep(D.Defs.keep(f, ks), O), k), Sl.Defs.is_opaque(D.Defs.keep(a, O), k),
+          Equal.sym(Bool, Sl.Defs.is_opaque(D.Defs.keep(D.Defs.keep(f, ks), O), k), Sl.Defs.is_opaque(D.Defs.keep(f, ks), k), opaque_keep(D.Defs.keep(f, ks), O, k, hkO)),
+          (%sf : {Sl.Defs.is_opaque(_, k) == Sl.Defs.is_opaque(D.Defs.keep(a, O), k) : Bool}; %Equal.sym(Defs(), D.Defs.keep(a, O), D.Defs.keep(f, O), ec) : {Sl.Defs.is_opaque(D.Defs.keep(f, O), k) == Sl.Defs.is_opaque(_, k) : Bool}; {==}))
+      +s3 : Se.Seal<bs, j, D.Defs.keep(bs, O), D.Defs.keep(a, O), Sl.Defs.is_opaque(D.Defs.keep(a, O), k)> =
+        (%Equal.sym(Defs(), D.Defs.keep(a, O), D.Defs.keep(f, O), ec) : Se.Seal<bs, j, D.Defs.keep(bs, O), _, Sl.Defs.is_opaque(D.Defs.keep(a, O), k)>; %eo : Se.Seal<bs, j, D.Defs.keep(bs, O), D.Defs.keep(f, O), _>; s2)
+      Sp.Kept.At{bs, j, O, f0, at, hkO, ka, cl, on, s3}
+
 # A 1 of the core that stays, of a def that does not rest on the def that changes, stands after the change. x0: the shelf
 # of the book, whose users give the defs gone that rest on the changed one
 def kept_after(+i: D.Instance, +w: World(), +c: Sl.Change, +k: Name(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +e: Fl.Fits(Sl.Instance.open(i), w),
   hf: {O.Kept.far(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), k) == True{} : Bool}, x: Sp.Kept.At<D.Instance.fill(i, w), k>) -> Sp.Kept.At<After(i, w, c), k>:
-  ?TODO
+  kept_gone(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), i, w, c, k, x0, ex0, e, {==}, hf, x)
 
 def kept_if(far: Bool, +i: D.Instance, +w: World(), +c: Sl.Change, +k: Name(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +e: Fl.Fits(Sl.Instance.open(i), w),
   ef: {O.Kept.far(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), k) == far : Bool}, +typed: Bool, x: Sp.Kept.At<D.Instance.fill(i, w), k>) -> Sp.One.Ok(After(i, w, c), k, O.One.change(Some{O.One.kept{}}, Sl.Change.name(c), typed, far)):
