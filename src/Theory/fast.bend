@@ -26,29 +26,36 @@ import ./proofs/typed_data.bend as TD
 # Rules
 # -----
 
-# the law k says that slow and fast give one result; qs: the quantities of its binders
+# the law k says that slow and fast give one result. qs: the quantities at which the law's side
+# slow(x1, .., xn) applies slow, which are those of the lambdas of slow's body; ps: those at which
+# the side fast(x1, .., xn) applies fast
 type Rule is Data:
-  Rule{k: List<&2, Word(8n)>, slow: List<&2, Word(8n)>, fast: List<&2, Word(8n)>, qs: List<&2, Bk.Quan>}
+  Rule{k: List<&2, Word(8n)>, slow: List<&2, Word(8n)>, fast: List<&2, Word(8n)>, qs: List<&2, Bk.Quan>, ps: List<&2, Bk.Quan>}
 
 def Rule.law(r: Rule) -> List<&2, Word(8n)>:
   match r:
-    case Rule{k, _, _, _}:
+    case Rule{k, _, _, _, _}:
       k
 
 def Rule.slow(r: Rule) -> List<&2, Word(8n)>:
   match r:
-    case Rule{_, s, _, _}:
+    case Rule{_, s, _, _, _}:
       s
 
 def Rule.fast(r: Rule) -> List<&2, Word(8n)>:
   match r:
-    case Rule{_, _, f, _}:
+    case Rule{_, _, f, _, _}:
       f
 
 def Rule.qs(r: Rule) -> List<&2, Bk.Quan>:
   match r:
-    case Rule{_, _, _, qs}:
+    case Rule{_, _, _, qs, _}:
       qs
+
+def Rule.ps(r: Rule) -> List<&2, Bk.Quan>:
+  match r:
+    case Rule{_, _, _, _, ps}:
+      ps
 
 def Quan.is_eq(p: Bk.Quan, q: Bk.Quan) -> Bool:
   Th.Quan.is_eq(p, q)
@@ -74,15 +81,21 @@ def Spine.is.rev(t: Bk.Term, +f: List<&2, Word(8n)>, rs: List<&2, Bk.Quan>, +i: 
     case Bk.Term.Ref{k} Nil{}:
       Sd.Name.is_eq(k, f)
     case Bk.Term.App{q, g, Bk.Term.Var{j}} Con{r, rest}:
-      Quan.is_eq(q, r) && Nat.is_eq(j, i) && Spine.is.rev(g, f, rest, 1n+i)
+      Nat.is_eq(j, i) && Spine.is.rev(g, f, rest, 1n+i)
     case _ _:
       False{}
 
 def Spine.is(t: Bk.Term, +f: List<&2, Word(8n)>, qs: List<&2, Bk.Quan>, +i: Nat) -> Bool:
   Spine.is.rev(t, f, List.reverse(&2, Bk.Quan, qs), i)
 
-# t is the def f applied to the variables of the binders qs, in their order: f(x1, .., xn), with
-# xn the variable 0. i: the variable of the last binder of qs
+# the quantities of the applications of a spine, the first argument's first; rs: those after
+def Spine.quans(t: Bk.Term, rs: List<&2, Bk.Quan>) -> List<&2, Bk.Quan>:
+  match t:
+    case Bk.Term.App{q, g, _}:
+      Spine.quans(g, Con{q, rs})
+    case _:
+      rs
+
 # the body v starts with the lambdas of the quantities qs
 def Lams.are(v: Bk.Term, qs: List<&2, Bk.Quan>) -> Bool:
   match v qs:
@@ -262,8 +275,9 @@ def Rule.slow.fits(qs: List<&2, Bk.Quan>, d: Maybe<Bk.Def>) -> Bool:
 def Rule.of.sides(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +qs: List<&2, Bk.Quan>, hs: Bk.Term, hf: Bk.Term, +a: Bk.Term, +b: Bk.Term, +A: Bk.Term) -> Maybe<&2, Rule>:
   match hs hf:
     case Bk.Term.Ref{+s} Bk.Term.Ref{+f}:
-      Rule.if(Spine.is(a, s, qs, 0n) && Spine.is(b, f, qs, 0n) && Type.is_plain.of(ds, A) && Rule.slow.fits(qs, Ev.Book.get(ds, s))
-        && Bool.not(Sd.Name.is_eq(s, f)) && Bool.not(Sd.Name.is_eq(s, k)), Rule{k, s, f, qs})
+      +qa = Spine.quans(a, Nil{})
+      Rule.if(Spine.is(a, s, qs, 0n) && Spine.is(b, f, qs, 0n) && Type.is_plain.of(ds, A) && Rule.slow.fits(qa, Ev.Book.get(ds, s))
+        && Bool.not(Sd.Name.is_eq(s, f)) && Bool.not(Sd.Name.is_eq(s, k)), Rule{k, s, f, qa, Spine.quans(b, Nil{})})
     case _ _:
       None{}
 
@@ -293,7 +307,7 @@ def Rule.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Rule>:
 # Swaps
 # -----
 
-# λx1..xn. f(x1, .., xn) at the quantities qs. i: the binders around
+# f(x1, .., xn) at the quantities rs, the last argument's first. i: the variable of xn
 def Eta.body(+f: List<&2, Word(8n)>, rs: List<&2, Bk.Quan>, +i: Nat) -> Bk.Term:
   match rs:
     case Nil{}:
@@ -308,8 +322,9 @@ def Eta.lams(qs: List<&2, Bk.Quan>, b: Bk.Term) -> Bk.Term:
     case Con{q, rest}:
       Bk.Term.Lam{q, Eta.lams(rest, b)}
 
-def Eta.of(+f: List<&2, Word(8n)>, +qs: List<&2, Bk.Quan>) -> Bk.Term:
-  Eta.lams(qs, Eta.body(f, List.reverse(&2, Bk.Quan, qs), 0n))
+# λx1..xn. f(x1, .., xn): the lambdas at the quantities qs, the applications at ps
+def Eta.of(+f: List<&2, Word(8n)>, qs: List<&2, Bk.Quan>, ps: List<&2, Bk.Quan>) -> Bk.Term:
+  Eta.lams(qs, Eta.body(f, List.reverse(&2, Bk.Quan, ps), 0n))
 
 def Def.swap.if(b: Bool, d: Bk.Def, e: Bk.Def) -> Bk.Def:
   match b:
@@ -320,8 +335,8 @@ def Def.swap.if(b: Bool, d: Bk.Def, e: Bk.Def) -> Bk.Def:
 
 def Def.swap(+r: Rule, d: Bk.Def) -> Bk.Def:
   match r d:
-    case Rule{_, +s, +f, +qs} Bk.Def{+n, +T, v, +o}:
-      Def.swap.if(Sd.Name.is_eq(n, s), Bk.Def{n, T, v, o}, Bk.Def{n, T, Eta.of(f, qs), o})
+    case Rule{_, +s, +f, qs, ps} Bk.Def{+n, +T, v, +o}:
+      Def.swap.if(Sd.Name.is_eq(n, s), Bk.Def{n, T, v, o}, Bk.Def{n, T, Eta.of(f, qs, ps), o})
 
 # the book ds in which the body of the rule's slow def calls its fast one
 def Book.swap(ds: List<&2, Bk.Def>, +r: Rule) -> List<&2, Bk.Def>:
@@ -337,7 +352,7 @@ def Swap.fits.at(+es: List<&2, Bk.Def>, +i: Nat, +v: Bk.Term) -> Bool:
 def Swap.fits.if(+ds: List<&2, Bk.Def>, +r: Rule, m: Maybe<&2, Nat>) -> Bool:
   match m:
     case Some{+i}:
-      Swap.fits.at(Book.swap(ds, r), i, Eta.of(Rule.fast(r), Rule.qs(r)))
+      Swap.fits.at(Book.swap(ds, r), i, Eta.of(Rule.fast(r), Rule.qs(r), Rule.ps(r)))
     case None{}:
       False{}
 
