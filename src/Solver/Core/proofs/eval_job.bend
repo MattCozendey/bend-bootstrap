@@ -67,7 +67,7 @@ type Fast<-c: St.Ctx, -w: Mg.Rows, -h: U32, -f: Nat, -body: U32, -H: Bk.Term> is
 
 # the rules that take two numbers
 def Two(+f: Nat) -> Bool:
-  Bool.and(Nat.is_lt(2n, f), Nat.is_lt(f, 6n))
+  Bool.or(Bool.and(Nat.is_lt(2n, f), Nat.is_lt(f, 6n)), Nat.is_eq(f, 8n))
 
 type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
   Jobs.done{t: U32, X: Bk.Term, e: {j == E.Job.done{St.st(m), t} : E.Job}, pt: St.Is(c, w, t, X), tt: Sl.Tight(X), q: St.May<m, Runs(c, T0, X)>}
