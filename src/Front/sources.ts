@@ -7,6 +7,7 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { REPO } from "../Shared/shared.ts";
+import type { Command } from "./host.ts";
 
 // types
 
@@ -67,7 +68,7 @@ const getPart = (bytes: Buffer): Buffer => {
 };
 
 // the bytes of the program whose entry is the file, after the command of src/front.bend
-export const getSources = (command: "M" | "B", file: string): Buffer => {
+export const getSources = (command: Command, file: string): Buffer => {
   const entry = realpathSync(file);
   const sources = addSource(new Map(), entry);
   const laws = join(dirname(entry), "LAWS.bend");

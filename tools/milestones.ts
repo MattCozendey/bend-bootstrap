@@ -29,7 +29,9 @@
 //   5. src/Wasm/tests/differential.ts: on modules inside the subset that seeds generate, the model
 //      gives what the spec's reference interpreter gives (README 3.1). README 2.4.
 //
-//   opam exec --switch=wasm-spec -- bun tools/milestones.ts WORK
+//   [BEND=1] opam exec --switch=wasm-spec -- bun tools/milestones.ts WORK
+//
+// BEND=1 is src/Front/lower.ts's: `bend -o` makes the books, and not our own parser.
 
 // imports
 
@@ -45,11 +47,10 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { writeBooks } from "../src/Compiler/bench/books.ts";
+import { getMain, getPart } from "../src/Front/lower.ts";
 import {
   getArgs,
-  getBend,
   getFileHash,
-  getInputsHash,
   getLake,
   getStamp,
   isKept,
@@ -182,15 +183,14 @@ mkdirSync(work, { recursive: true });
 run(getLake(["build"]));
 console.log("1. ok: the Lean library checks, with no axiom but Lean's own");
 
-const book = at("main.bendtt");
-const inputs = getInputsHash();
-if (!isKept(book, inputs)) {
+const { book, origin } = getMain(work);
+if (!isKept(book, origin)) {
   rmSync(getStamp(book), { force: true });
-  run(getBend(join(REPO, "src/main.bend"), book));
-  writeFileSync(getStamp(book), inputs);
+  run(getPart(join(REPO, "src/main.bend"), book));
+  writeFileSync(getStamp(book), origin);
 }
-run(getBend(join(REPO, "src/server.bend"), at("server.bendtt")));
-run(getBend(join(REPO, "src/front.bend"), at("front.bendtt")));
+run(getPart(join(REPO, "src/server.bend"), at("server.bendtt")));
+run(getPart(join(REPO, "src/front.bend"), at("front.bendtt")));
 run(
   getLake(["lean", "src/Joining/scripts/Trusted.lean", "--", "--tstack=4194304"], {
     BOOK: book,
@@ -198,7 +198,7 @@ run(
     FRONT: at("front.bendtt"),
   }),
 );
-run(getBend(join(REPO, "src/Solver/Program/main.bend"), at("solver.bendtt")));
+run(getPart(join(REPO, "src/Solver/Program/main.bend"), at("solver.bendtt")));
 run(
   getLake(["lean", "src/Solver/scripts/MissingWhole.lean", "--", "--tstack=4194304"], {
     BOOK: book,
@@ -210,7 +210,7 @@ console.log(
   "2. ok: main.bend's book holds the proven Bend versions exactly, and server.bend, front.bend and the solver's program are made of them",
 );
 
-run(getBend(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));
+run(getPart(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));
 writeBooks([join(REPO, "src/Compiler/tests/forms.bend")], work);
 runModule(SEED, at("forms.book"), at("forms.wasm"));
 // the program gives the same modules on each input

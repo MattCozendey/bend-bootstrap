@@ -8,8 +8,9 @@
 // JavaScriptCore and node's V8, which must write the same bytes. On success, they become
 // bin/seed.wasm.
 //
-//   [FRESH=1] bun tools/selfhost.ts WORK
+//   [FRESH=1] [BEND=1] bun tools/selfhost.ts WORK
 //
+// BEND=1 is src/Front/lower.ts's: `bend -o` makes the books, and not our own parser.
 // FRESH=1 is verdict.ts's: without it, the proofs that its cache says checked are skipped, which
 // is quick, and no verdict. A binary to commit needs it.
 
@@ -17,7 +18,8 @@
 
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getArgs, getBend, getFileHash, getLake, HOST, REPO, run, SEED } from "../src/Shared/shared.ts";
+import { getMain, getPart } from "../src/Front/lower.ts";
+import { getArgs, getFileHash, getLake, HOST, REPO, run, SEED } from "../src/Shared/shared.ts";
 
 // constants
 
@@ -41,21 +43,22 @@ const work = resolve(workArg);
 const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 
-// the kernel's run on the book of `bend -o`, also when the caller asks for others
-run({ cmd: [process.execPath, join(REPO, "tools/verdict.ts"), work], env: { ...process.env, BEND: "1", KERNEL: "1", SOLVER: "" } });
-const hash = getFileHash(at("main.bendtt"));
-run(getBend(join(REPO, "src/server.bend"), at("server.bendtt")));
-run(getBend(join(REPO, "src/front.bend"), at("front.bendtt")));
+const { book } = getMain(work);
+// the kernel's run, also when the caller asks for others
+run({ cmd: [process.execPath, join(REPO, "tools/verdict.ts"), work], env: { ...process.env, KERNEL: "1", SOLVER: "" } });
+const hash = getFileHash(book);
+run(getPart(join(REPO, "src/server.bend"), at("server.bendtt")));
+run(getPart(join(REPO, "src/front.bend"), at("front.bendtt")));
 run(
   getLake(["lean", "src/Joining/scripts/Trusted.lean", "--", "--tstack=4194304"], {
-    BOOK: at("main.bendtt"),
+    BOOK: book,
     SERVER: at("server.bendtt"),
     FRONT: at("front.bendtt"),
   }),
 );
 run(
   getLake(["lean", "src/Book/scripts/Write.lean"], {
-    BOOK: at("main.bendtt"),
+    BOOK: book,
     OUTPUT: at("main.book"),
   }),
 );
@@ -77,7 +80,7 @@ const getBinary = async (module: string, name: string): Promise<string> => {
   return outputs[0] ?? stop("no engine");
 };
 const next = await getBinary(await getBinary(SEED, "first"), "second");
-if (getFileHash(at("main.bendtt")) !== hash) stop("the book changed during the run");
+if (getFileHash(book) !== hash) stop("the book changed during the run");
 const kept = getFileHash(next) === getFileHash(SEED);
 copyFileSync(next, SEED);
 console.log(

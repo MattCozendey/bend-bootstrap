@@ -22,7 +22,7 @@ import ./items.bend as I
 type Chain is Data:
   Chain{n: Nat, cv: List<&2, U32>, two: Bool}
 
-# an argument: its quantity, its type, and its value when its parameter is specialized
+# an argument: its quantity, its type, and its value when its parameter is specialized. Then x is a closed term, as the source has it
 type Pass is Data:
   Pass{q: T.Quan, x: T.Term, A: T.Term, v: Maybe<&2, T.Term>}
 
@@ -127,7 +127,8 @@ def Opt.of(-A: Data, m: Maybe<&2, A>, some: A -> S.C(Res), none: Unit -> S.C(Res
 
 type Head is Data:
   Head.item{k: U32}
-  Head.ker{o: Kr.Ker}
+  # v: the ~ argument that it is, or Nul
+  Head.ker{o: Kr.Ker, v: T.Term}
 
 # what is at a place of a tree
 type Node is Data:
@@ -139,7 +140,7 @@ type Node is Data:
 def Node.of(t: T.Term) -> Node:
   match t:
     case T.Lam{q, i, e, f}:
-      Node.lam{T.Quan.is_many(q), i, e, f}
+      Node.lam{Bool.not(T.Quan.is_eq(q, T.Q1{})), i, e, f}
     case T.Mat{_, _, _}:
       Node.match{}
     case T.Efq{}:
@@ -153,7 +154,7 @@ def Cols.first(cols: T.Term, fs: List<&2, Chain>) -> Maybe<&2, T.Term>:
     case T.Arg{T.Nul{}, _} Nil{}:
       None{}
     case T.Arg{v, _} Nil{}:
-      Some{I.Col.raw(v)}
+      Some{v}
     case _ _:
       None{}
 
@@ -166,14 +167,6 @@ def Cols.rest(cols: T.Term) -> T.Term:
 
 def Cols.head(cols: T.Term) -> Maybe<&2, T.Term>:
   Cols.first(cols, Nil{})
-
-# the normal form of the first column
-def Cols.norm(cols: T.Term) -> T.Term:
-  match cols:
-    case T.Arg{v, _}:
-      I.Col.norm(v)
-    case _:
-      T.Nul{}
 
 def Fun.opt(m: Maybe<&2, S.Fun>) -> Maybe<&2, T.Term>:
   Maybe.map(&2, S.Fun, T.Term, f => S.Fun.dom(f), m)
@@ -664,20 +657,20 @@ def Passed.A(p: Passed) -> T.Term:
     case Passed{_, A}:
       A
 
-def Value.of(m: Maybe<&2, T.Term>) -> S.C(Maybe<&2, T.Term>):
+def Value.of(m: Maybe<&2, T.Term>, A: T.Term, k: U32) -> S.C(Maybe<&2, T.Term>):
   match m:
-    case Some{v}:
-      S.C.pure(Maybe<&2, T.Term>, Some{v})
+    case Some{+c}:
+      S.C.bind(Unit, Maybe<&2, T.Term>, I.Arg.ask(I.Col.raw(c), I.Col.norm(c), A, k), u => S.C.pure(Maybe<&2, T.Term>, Some{c}))
     case None{}:
       S.C.throw(Maybe<&2, T.Term>, S.Exn.out{True{}, "a template argument that depends on a run-time value"})
 
-# whether another of n parameters is specialized, and its value
-def Value.at(n: Nat, x: T.Term, s: Sc.Scope) -> S.C(Maybe<&2, T.Term>):
+# whether another of n parameters of k, of the type A, is specialized, and its column
+def Value.at(n: Nat, x: T.Term, A: T.Term, k: U32, s: Sc.Scope) -> S.C(Maybe<&2, T.Term>):
   match n:
     case 0n:
       S.C.pure(Maybe<&2, T.Term>, None{})
     case 1n+_:
-      S.C.bind(Maybe<&2, T.Term>, Maybe<&2, T.Term>, Sc.C.col(x, s), m => Value.of(m))
+      S.C.bind(Maybe<&2, T.Term>, Maybe<&2, T.Term>, Sc.C.col(x, s), m => Value.of(m, A, k))
 
 def Fun.need(m: Maybe<&2, S.Fun>) -> S.C(S.Fun):
   match m:
@@ -686,17 +679,61 @@ def Fun.need(m: Maybe<&2, S.Fun>) -> S.C(S.Fun):
     case None{}:
       S.C.out(S.Fun, "an application past its head's known type")
 
-# the arguments xs along the telescope A, whose first n parameters are specialized
-def Args.open(xs: T.Term, A: T.Term, n: Nat, +s: Sc.Scope) -> S.C(Passed):
+def Term.is_lam(t: T.Term) -> Bool:
+  match t:
+    case T.Lam{_, _, _, _}:
+      True{}
+    case _:
+      False{}
+
+def Lam.body(m: Maybe<&2, S.Fun>, v: T.Term, A: T.Term, f: S.Fun -> S.C(T.Term)) -> S.C(T.Term):
+  match m:
+    case Some{g}:
+      f(g)
+    case None{}:
+      Sc.C.typed(v, Some{A})
+
+# a λ in a specialized argument has the type of its place, and so has its body
+def Lam.typed(n: Nat, v: T.Term, +A: T.Term, +d: U32) -> S.C(T.Term):
+  match n v:
+    case 1n+n T.Lam{+q, +i, +e, +f}:
+      do S.C<T.Term>:
+        m : Maybe<&2, S.Fun> <- S.C.fun(A)
+        Lam.body(m, T.Lam{q, i, e, f}, A, g => do S.C<T.Term>:
+          b : T.Term <- S.C.seen(T.Term.at(i, T.Var{d}, e, f))
+          c : T.Term <- Lam.typed(n, b, S.Fun.at(g, T.Var{d}), U32.add(d, 1))
+          return T.Lam{q, d, T.Nul{}, c})
+    case _ v:
+      Sc.C.typed(v, Some{A})
+
+# the normal form w of a specialized argument, of the type A
+def Col.typed(+w: T.Term, +A: T.Term) -> S.C(T.Term):
+  S.C.if(T.Term, Term.is_lam(w), u => Lam.typed(H.Fuel, w, A, 0), u => Sc.C.typed(w, Some{A}))
+
+# the telescope A after the value v of a specialized argument, with the type of v
+def Fun.after(m: Maybe<&2, S.Fun>, v: Maybe<&2, T.Term>, A: T.Term) -> S.C(T.Term):
+  match m v:
+    case Some{+f} Some{v}:
+      S.C.bind(T.Term, T.Term, Col.typed(v, S.Fun.dom(f)), y => S.C.pure(T.Term, S.Fun.at(f, y)))
+    case _ _:
+      S.C.pure(T.Term, A)
+
+# the arguments xs of k along the telescope A, whose first n parameters are specialized. B: A where the value of each such
+# argument has its type, for what the solver has to judge (items.bend, Arg.ask)
+def Args.open(xs: T.Term, A: T.Term, +B: T.Term, n: Nat, +k: U32, +s: Sc.Scope) -> S.C(Passed):
   match xs:
     case T.Arg{+x, r}:
       do S.C<Passed>:
-        +k : Nat = n
+        +n : Nat = n
         m : Maybe<&2, S.Fun> <- S.C.fun(A)
         +f : S.Fun <- Fun.need(m)
-        +v : Maybe<&2, T.Term> <- Value.at(k, x, s)
-        +p : Passed <- Args.open(r, S.Fun.at(f, Maybe.default(&2, T.Term, Maybe.map(&2, T.Term, T.Term, c => I.Col.norm(c), v), x)), Nat.sub(k, 1n), s)
-        return Passed{Con{Pass{S.Fun.quan(f), x, S.Fun.dom(f), v}, Passed.ps(p)}, Passed.A(p)}
+        +g : Maybe<&2, S.Fun> <- S.C.if(Maybe<&2, S.Fun>, Nat.is_eq(n, 0n), u => S.C.pure(Maybe<&2, S.Fun>, None{}), u => S.C.fun(B))
+        +X : T.Term = Maybe.default(&2, T.Term, Fun.opt(g), T.Hol{})
+        +c : Maybe<&2, T.Term> <- Value.at(n, x, X, k, s)
+        +v : Maybe<&2, T.Term> = Maybe.map(&2, T.Term, T.Term, c => I.Col.norm(c), c)
+        C : T.Term <- Fun.after(g, v, B)
+        +p : Passed <- Args.open(r, S.Fun.at(f, Maybe.default(&2, T.Term, v, x)), C, Nat.sub(n, 1n), k, s)
+        return Passed{Con{Pass{S.Fun.quan(f), Maybe.default(&2, T.Term, Maybe.map(&2, T.Term, T.Term, c => T.At{I.Col.raw(c), X}, c), x), S.Fun.dom(f), v}, Passed.ps(p)}, Passed.A(p)}
     case _:
       S.C.pure(Passed, Passed{Nil{}, A})
 
@@ -851,13 +888,6 @@ def Fun.done(m: Maybe<&2, S.Fun>) -> S.C(Bool):
     case None{}:
       S.C.pure(Bool, True{})
 
-def Term.is_lam(t: T.Term) -> Bool:
-  match t:
-    case T.Lam{_, _, _, _}:
-      True{}
-    case _:
-      False{}
-
 def Term.is_eql(t: T.Term) -> Bool:
   match t:
     case T.Eql{_, _, _}:
@@ -919,10 +949,10 @@ def Ref.name(t: T.Term) -> U32:
     case _:
       X.K.none
 
-def Passed.of(A: Maybe<&2, T.Term>, xs: T.Term, n: Nat, s: Sc.Scope) -> S.C(Passed):
+def Passed.of(A: Maybe<&2, T.Term>, xs: T.Term, n: Nat, k: U32, s: Sc.Scope) -> S.C(Passed):
   match A xs:
-    case Some{A} xs:
-      Args.open(xs, A, n, s)
+    case Some{+A} xs:
+      Args.open(xs, A, A, n, k, s)
     case None{} T.Arg{_, _}:
       S.C.out(Passed, "an application past its head's known type")
     case None{} _:

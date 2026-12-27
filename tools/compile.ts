@@ -2,6 +2,9 @@
 // own parser. OUT is the WASM module of the program, or its book: as the text that the kernel reads, like the one of
 // `bend -o`, when the name ends in .bendtt, and as the bytes of that text (src/Solver/scripts/book.ts) when it ends in
 // .book. When the program is refused, it says why, writes nothing, and exits with 1.
+//
+// UNCHECKED=1: the book goes out with no answer of our solver, for a judge that checks each def (tools/verdict.ts), and without
+// the types that the source wrote and the kernel does not need, as in a book of `bend -o`. A module always waits for the solver.
 
 // imports
 
@@ -15,10 +18,12 @@ import { getDefText } from "../src/Solver/scripts/show.ts";
 
 const [file, out] = getArgs("FILE.bend", "OUT");
 const [isBytes, isText] = [out.endsWith(".book"), out.endsWith(".bendtt")];
-const outcome = tryOutcome(new WebAssembly.Module(readFileSync(FRONT)), isBytes || isText ? "B" : "M", file);
+const outcome = tryOutcome(new WebAssembly.Module(readFileSync(FRONT)), isBytes || isText ? (process.env.UNCHECKED === "1" ? "U" : "B") : "M", file);
 if ("refused" in outcome) {
   console.error(`Error: ${outcome.refused}`);
   process.exit(1);
 }
+// the parser has up to 4 GB that nothing needs from here on. While it is there, the engine lets the garbage of the text grow as large
+Bun.gc(true);
 if (isText) writeFileSync(out, Buffer.concat(Array.from(readShortBook(outcome.bytes), (def) => Buffer.from(`${getDefText(def)}\n\n`)).reverse()));
 else writeFileSync(out, isBytes ? getLongBook(outcome.bytes) : outcome.bytes);

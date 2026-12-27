@@ -9,6 +9,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { basename, join } from "node:path";
+import { getLowering } from "../../Front/lower.ts";
 import { getBend, getFileHash, getLake, getStamp, isKept, REPO, run } from "../../Shared/shared.ts";
 
 // constants
@@ -28,7 +29,7 @@ const FROM_BENCH = Array.from("_2e_._2f_.._2f_src_2f_", (letter) => `\x06${lette
 export const writeBooks = (files: readonly string[], work: string): void => {
   const jobs = files.map((file) => {
     const at = join(work, basename(file, ".bend"));
-    run(getBend(file, `${at}.bendtt`));
+    run(getLowering(file, `${at}.bendtt`));
     return `${at}.bendtt\t${at}.book\n`;
   });
   writeFileSync(join(work, "write.jobs"), jobs.join(""));
@@ -68,7 +69,7 @@ export const writeNewBooks = async (files: readonly string[], work: string): Pro
     .forEach((file) => writeFloats(file, join(work, `${basename(file, ".bend")}.book`)));
   const others = files.filter((file) => !hasFloats(file));
   const books = others.map((file) => join(work, basename(file, ".bend")));
-  await runAll(others.map((file, k) => getBend(file, `${books[k]}.bendtt`)));
+  await runAll(others.map((file, k) => getLowering(file, `${books[k]}.bendtt`)));
   const writer = ["src/Shared/DataForm.lean", WRITER].map((file) => getFileHash(join(REPO, file)));
   const jobs = books.flatMap((at) => {
     const hash = [getFileHash(`${at}.bendtt`), ...writer].join(" ");

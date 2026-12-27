@@ -29,8 +29,10 @@
 
 import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { FRONT } from "../../Front/host.ts";
+import { getLowering, isBend } from "../../Front/lower.ts";
 import { getSession, getTurn } from "../../Session/host.ts";
-import { getBend, getFileHash, getInputsHash, REPO, run, runModule, SEED } from "../../Shared/shared.ts";
+import { getFileHash, getInputsHash, REPO, run, runModule, SEED } from "../../Shared/shared.ts";
 import { type Effort, getAnswers, getReaches, MOST_FUEL, sendBook, type Turn } from "./ask.ts";
 import { getBook, getDefs } from "./bytes.ts";
 import { type Change, type Def, getChanged, getEdit, getRefs, getRefusal, type Hint, type Instance, isRefusal, type Name, type Reaches, readBook, readRefs, type Row, type Term } from "./protocol.ts";
@@ -71,7 +73,7 @@ const getNumber = (name: string, otherwise: number): number => {
 
 // the program that bin/seed.wasm makes of the source of today
 const getProgram = (): string => {
-  const getKey = (): string => [getInputsHash(), getFileHash(SEED)].map((hash) => hash.slice(0, 32)).join("-");
+  const getKey = (): string => [getInputsHash(), getFileHash(SEED), ...(isBend() ? [] : [getFileHash(FRONT)])].map((hash) => hash.slice(0, 32)).join("-");
   const key = getKey();
   const program = join(FOLDER, `${key}.wasm`);
   if (existsSync(program)) {
@@ -84,7 +86,7 @@ const getProgram = (): string => {
   const folder = mkdtempSync(join(FOLDER, "run-"));
   process.on("exit", () => rmSync(folder, { recursive: true, force: true }));
   const at = (file: string): string => join(folder, file);
-  run(getBend(join(REPO, "src/Solver/Program/main.bend"), at("main.bendtt")));
+  run(getLowering(join(REPO, "src/Solver/Program/main.bend"), at("main.bendtt")));
   writeFileSync(at("main.book"), getBook(getDefs(readFileSync(at("main.bendtt")))));
   runModule(SEED, at("main.book"), at("main.wasm"));
   if (getKey() !== key) fail("the source changed while the solver's program was made of it: start again");

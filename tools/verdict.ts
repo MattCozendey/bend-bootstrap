@@ -5,8 +5,8 @@
 //   KERNEL=1 [THREADS=n] [FRESH=1] [BEND=1] bun tools/verdict.ts WORK             the kernel (README 1.5)
 //   KERNEL=1 SOLVER=1 [THREADS=n] [FRESH=1] [BEND=1] bun tools/verdict.ts WORK    both, and both have to accept it
 //
-// BEND=1: `bend -o` makes the book, WORK/main.bendtt, and WORK/bend2.log has each line that it says. Without it, our own parser
-// does (tools/compile.ts, README 5.1), WORK/main.front.bendtt, which also asks our solver of today for each def.
+// BEND=1 (src/Front/lower.ts): `bend -o` makes the book, WORK/main.bendtt, and WORK/bend2.log has each line that it says. Without it, our own parser
+// does (tools/compile.ts, README 5.1), WORK/main.front.bendtt. It checks no def, since the judge checks each of them.
 //
 // THREADS: the threads of the judge (default: one per core). Without FRESH=1, a yes is a forecast: the run keeps the book
 // of an earlier run when what it was made from is the same, by the hash in the file with .sha256 after its name. `bend -o` then
@@ -37,7 +37,6 @@ import { Readable } from "node:stream";
 import {
   getArgs,
   getBend,
-  getFront,
   getFileHash,
   getInputsHash,
   getLake,
@@ -47,7 +46,7 @@ import {
   run,
   SEED,
 } from "../src/Shared/shared.ts";
-import { FRONT } from "../src/Front/host.ts";
+import { getFront, getMain, isBend } from "../src/Front/lower.ts";
 import { getJudge, getWatch, tryAcceptBook } from "../src/Solver/scripts/accepted.ts";
 import { getOwnBook, judgeBook } from "../src/Solver/scripts/judge.ts";
 
@@ -64,7 +63,7 @@ const STATUS_MS = 30_000;
 // the running defs that a status line names
 const SHOWN = 5;
 const FRESH = process.env.FRESH === "1";
-const BEND = process.env.BEND === "1";
+const BEND = isBend();
 const KERNEL = process.env.KERNEL === "1";
 const SOLVER = !KERNEL || process.env.SOLVER === "1";
 const THREADS = Math.max(1, Math.trunc(Number(process.env.THREADS)) || availableParallelism());
@@ -180,12 +179,12 @@ const lowerBook = async (book: string, log: string): Promise<boolean> => {
   return code === 0 && !readFileSync(log, "utf8").includes(OUT_OF_SCOPE);
 };
 
-// the same with our own parser, and our solver of today, which find each def or write nothing
+// the same with our own parser
 const parseBook = async (book: string): Promise<boolean> => {
   const since = Date.now();
-  const timer = setInterval(() => console.log(`[${getClock(Date.now() - since)}] our parser and solver run`), STATUS_MS);
-  const { cmd } = getFront(join(REPO, "src/main.bend"), book);
-  const code = await Bun.spawn(cmd, { stdout: "inherit", stderr: "inherit" }).exited;
+  const timer = setInterval(() => console.log(`[${getClock(Date.now() - since)}] our parser runs`), STATUS_MS);
+  const { cmd, ...options } = getFront(join(REPO, "src/main.bend"), book);
+  const code = await Bun.spawn(cmd, { ...options, stderr: "inherit" }).exited;
   clearInterval(timer);
   console.log(`[${getClock(Date.now() - since)}] our parser ended (${code})`);
   return code === 0;
@@ -242,13 +241,11 @@ const checkBook = async (book: string, log: string, keys: string): Promise<strin
 
 const [workArg] = getArgs("WORK");
 const work = resolve(workArg);
-const book = join(work, BEND ? "main.bendtt" : "main.front.bendtt");
 mkdirSync(work, { recursive: true });
 mkdirSync(join(REPO, ".cache", "verdict"), { recursive: true });
 
 const inputs = getInputsHash();
-// our parser is a file of its own
-const origin = BEND ? inputs : `${inputs} ${getFileHash(FRONT)}`;
+const { book, origin } = getMain(work);
 const foreign = FRESH || SOLVER
   ? globSync("src/**/*.bend", { cwd: REPO }).filter((file) => FOREIGN.test(readFileSync(join(REPO, file), "utf8")))
   : [];

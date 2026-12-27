@@ -5,12 +5,20 @@
 
 // imports
 
-import { type Def, readBook, TERMS, TOKEN } from "../Solver/scripts/protocol.ts";
+import { type Def, type Name, type Quan, TERMS, type Term, TOKEN } from "../Solver/scripts/protocol.ts";
 
 // types
 
 // what is still to come of a term or a def: how many parts, and the tokens after them
 type Open = { parts: number; readonly end: readonly number[] };
+
+// the short form from a place on, which each call moves. names: those of the table at its start
+type Reader = {
+  readonly names: readonly Uint8Array[];
+  readonly isEnd: () => boolean;
+  readonly getByte: () => number;
+  readonly getNumber: () => number;
+};
 
 // constants
 
@@ -42,39 +50,44 @@ const fail = (what: string): never => {
   throw Error(`the short book has no ${what}`);
 };
 
-// the bytes that Write.book (src/Solver/Core/write.bend) gives for each def, the last def first
-function* getDefBytes(short: Uint8Array): Generator<Uint8Array> {
+const getReader = (short: Uint8Array): Reader => {
   let at = 0;
-  let out = Buffer.alloc(FIRST_ROOM);
-  let size = 0;
+  const getByte = (): number => short[at++] ?? fail("end");
   const getNumber = (): number => {
     let number = 0;
     for (let scale = 1; ; scale *= 128) {
-      const byte = short[at++];
-      if (byte === undefined) return fail("end");
+      const byte = getByte();
       number += (byte % 128) * scale;
       if (byte < 128) return number;
     }
-  };
-  const write = (token: number, letter = 0): void => {
-    if (size === out.length) out = Buffer.concat([out, Buffer.alloc(out.length)]);
-    out[size] = token;
-    out[size + 1] = letter;
-    size += UNIT;
   };
   const names = Array.from({ length: getNumber() }, () => {
     const length = getNumber();
     at += length;
     return short.subarray(at - length, at);
   });
+  return { names, isEnd: () => at >= short.length, getByte, getNumber };
+};
+
+// the bytes that Write.book (src/Solver/Core/write.bend) gives for each def, the last def first
+function* getDefBytes(short: Uint8Array): Generator<Uint8Array> {
+  const { names, isEnd, getByte, getNumber } = getReader(short);
+  let out = Buffer.alloc(FIRST_ROOM);
+  let size = 0;
+  const write = (token: number, letter = 0): void => {
+    if (size === out.length) out = Buffer.concat([out, Buffer.alloc(out.length)]);
+    out[size] = token;
+    out[size + 1] = letter;
+    size += UNIT;
+  };
   const getName = (): Uint8Array => names[getNumber()] ?? fail("name of this number");
   const writeName = (name: Uint8Array): void => {
     write(TOKEN.word);
     for (let i = name.length - 1; i >= 0; i--) write(TOKEN.letter, name[i]);
   };
   const open: Open[] = [];
-  while (at < short.length) {
-    const byte = short[at++] ?? 0;
+  while (!isEnd()) {
+    const byte = getByte();
     const defEnd = open.length === 0 ? DEF_ENDS.get(byte) : undefined;
     if (defEnd !== undefined) {
       writeName(getName());
@@ -116,7 +129,25 @@ function* getDefBytes(short: Uint8Array): Generator<Uint8Array> {
 // the bytes of the book, as Write.book gives them
 export const getLongBook = (short: Uint8Array): Uint8Array => Buffer.concat([NO_DEFS, ...getDefBytes(short)]);
 
-// the defs of the book, the last one first
+// the defs of the book, the last one first. They are what readBook gives for the long form, without its 300 MB
 export function* readShortBook(short: Uint8Array): Generator<Def> {
-  for (const bytes of getDefBytes(short)) yield* readBook(Buffer.concat([NO_DEFS, bytes]));
+  const { names, isEnd, getByte, getNumber } = getReader(short);
+  const texts = names.map((name) => Buffer.from(name).toString("latin1"));
+  const getName = (): Name => texts[getNumber()] ?? fail("name of this number");
+  const getTerm = (): Term => {
+    const byte = getByte();
+    const { tag, hasQuan, hasName, parts } = TERM_KINDS[byte % 32] ?? fail(`kind ${byte}`);
+    if (tag === "Var") return [tag, getNumber()];
+    if (tag === "Enu") return [tag, Array.from({ length: getNumber() }, getName)];
+    const term: unknown[] = [tag];
+    if (hasQuan) term.push(Math.floor(byte / 32) as Quan);
+    if (hasName) term.push(getName());
+    for (let i = 0; i < parts; i++) term.push(getTerm());
+    return term as unknown as Term;
+  };
+  while (!isEnd()) {
+    const byte = getByte();
+    if (!DEF_ENDS.has(byte)) fail(`kind ${byte}`);
+    yield { name: getName(), type: getTerm(), body: getTerm(), isOpaque: byte === KINDS.length + 1 };
+  }
 }

@@ -32,7 +32,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { copyFileSync, existsSync, globSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve, sep } from "node:path";
-import { type getBend, getFileHash, type getFront, getLake, HOST, REPO, type run } from "../../Shared/shared.ts";
+import type { getFront } from "../../Front/lower.ts";
+import { type getBend, getFileHash, getLake, HOST, REPO, type run } from "../../Shared/shared.ts";
 
 // types
 

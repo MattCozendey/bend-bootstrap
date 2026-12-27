@@ -14,41 +14,38 @@ const UNIT = "()";
 
 const getLabel = (name: Name): string => (name === UNIT ? UNIT : `.${name}`);
 
-// vars: the names of the variables, the last one bound first. prefix: how these names begin
-const getText = (term: Term, vars: readonly string[], prefix: string): string => {
-  const show = (part: Term, more: readonly string[] = []): string => getText(part, [...more, ...vars], prefix);
-  const name = `${prefix}${vars.length}`;
+// depth: how many variables are bound. The one at level n is the prefix and n
+const getText = (term: Term, depth: number, prefix: string): string => {
+  const show = (part: Term, more = 0): string => getText(part, depth + more, prefix);
+  const name = `${prefix}${depth}`;
   const bind = (mark: string, quan: Quan): string => `${mark}${QUANS[quan]}${name}`;
+  // the arguments of one function stand in one pair of brackets, which is still open here
+  const getCall = (call: Term): string => (call[0] === "App" ? `${getCall(call[2])} ${QUANS[call[1]]}${show(call[3])}` : `(${show(call)}`);
+  // so do the parts of a tuple. Its bracket is open before this
+  const getParts = (tuple: Term): string => (tuple[0] === "Tup" ? `${QUANS[tuple[1]]}${show(tuple[2])}, ${getParts(tuple[3])}` : `${show(tuple)})`);
   switch (term[0]) {
     case "Var":
-      return vars[term[1]] ?? `the variable ${term[1]}`;
+      return term[1] < depth ? `${prefix}${depth - 1 - term[1]}` : `the variable ${term[1]}`;
     case "Ref":
       return term[1];
     case "Ann":
       return `{${show(term[1])} : ${show(term[2])}}`;
     case "Let":
-      return `${bind("!", term[1])} = ${show(term[2])}; ${show(term[3], [name])}`;
+      return `${bind("!", term[1])} = ${show(term[2])}; ${show(term[3], 1)}`;
     case "Typ":
       return `*(${show(term[1])})`;
     case "Min":
       return `(${show(term[1])} <&> ${show(term[2])})`;
     case "All":
-      return `${bind("∀", term[1])} : ${show(term[2])} -> ${show(term[3], [name])}`;
+      return `${bind("∀", term[1])} : ${show(term[2])} -> ${show(term[3], 1)}`;
     case "Sig":
-      return `${bind("Σ", term[1])} : ${show(term[2])} -> ${show(term[3], [name])}`;
+      return `${bind("Σ", term[1])} : ${show(term[2])} -> ${show(term[3], 1)}`;
     case "Lam":
-      return `${bind("λ", term[1])} => ${show(term[2], [name])}`;
-    case "App": {
-      const [, quan, fun, arg] = term;
-      const text = show(fun);
-      // the arguments of one function stand in one pair of brackets
-      return `${fun[0] === "App" ? text.slice(0, -1) : `(${text}`} ${QUANS[quan]}${show(arg)})`;
-    }
-    case "Tup": {
-      const [, quan, first, rest] = term;
-      const text = show(rest);
-      return `(${QUANS[quan]}${show(first)}, ${rest[0] === "Tup" ? text.slice(1) : `${text})`}`;
-    }
+      return `${bind("λ", term[1])} => ${show(term[2], 1)}`;
+    case "App":
+      return `${getCall(term)})`;
+    case "Tup":
+      return `(${getParts(term)}`;
     case "Prj":
       return `λ{(,): ${show(term[1])}}`;
     case "Enu":
@@ -63,16 +60,17 @@ const getText = (term: Term, vars: readonly string[], prefix: string): string =>
       return `{${show(term[1])} == ${show(term[2])} : ${show(term[3])}}`;
     case "Rfl":
       return "{==}";
-    case "Rwt": {
-      const inner = `${prefix}${vars.length + 1}`;
-      return `%${show(term[1])} : ${name}, ${inner} => ${show(term[2], [inner, name])}; ${show(term[3])}`;
-    }
+    case "Rwt":
+      return `%${show(term[1])} : ${name}, ${prefix}${depth + 1} => ${show(term[2], 2)}; ${show(term[3])}`;
   }
 };
 
+// whether a def of the term has a name that begins with the prefix
+const hasName = (term: Term, prefix: string): boolean =>
+  term[0] === "Ref" ? term[1].startsWith(prefix) : term[0] !== "Enu" && term.some((part) => Array.isArray(part) && hasName(part as unknown as Term, prefix));
+
 // no variable has the name of a def in the term
-export const getTermText = (term: Term, prefix = "x"): string =>
-  JSON.stringify(term).includes(`["Ref","${prefix}`) ? getTermText(term, `${prefix}x`) : getText(term, [], prefix);
+export const getTermText = (term: Term, prefix = "x"): string => (hasName(term, prefix) ? getTermText(term, `${prefix}x`) : getText(term, 0, prefix));
 
 // a def of a .bendtt file
 export const getDefText = ({ name, type, body, isOpaque }: Def): string => `${isOpaque ? "opaque " : ""}${name} : ${getTermText(type)} =\n  ${getTermText(body)}`;

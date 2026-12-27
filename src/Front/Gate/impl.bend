@@ -12,7 +12,8 @@ import ./size.bend as Z
 # Gate
 # ====
 #
-# The one way from what a front end writes to a result: our solver has to find each def of the book first.
+# The one way from what a front end writes to a result: our solver has to find each def of the book first. Only the command
+# U gives a book with no such answer, for a judge that asks about each def itself.
 
 # what a front end makes of the source files of a program
 type Written is Data:
@@ -48,13 +49,29 @@ def Module.of(w: Written, module: Bool) -> X.Bytes:
     case Written.refused{why}:
       Error.of(why)
 
+# the book of w, which nobody checked
+def Unchecked.of(w: Written) -> X.Bytes:
+  match w:
+    case Written.book{ds}:
+      Sh.Short.book(ds)
+    case Written.refused{why}:
+      Error.of(why)
+
+def Gate.of(unchecked: Bool, w: Written, module: Bool) -> X.Bytes:
+  match unchecked:
+    case True{}:
+      Unchecked.of(w)
+    case False{}:
+      Module.of(w, module)
+
 # the program with the front end write. p: the command, one byte, and then the source files
 #
 #   M   the WASM module of the program
-#   any other byte   its book, with each name once (../Short/impl.bend)
+#   U   its book, with each name once (../Short/impl.bend), and no answer of the solver
+#   any other byte   the same book, when the solver finds each def
 def Gate.main(write: List<&2, Word(8n)> -> Written, p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match p:
     case Nil{}:
       Error.of(X.Bytes.of("no command"))
-    case Con{b, r}:
-      Module.of(write(r), U32.is_eq(Sd.Byte.to_u32(b), 77))
+    case Con{+b, r}:
+      Gate.of(U32.is_eq(Sd.Byte.to_u32(b), 85), write(r), U32.is_eq(Sd.Byte.to_u32(b), 77))

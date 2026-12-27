@@ -1,13 +1,16 @@
-// frontSelfhost.ts WORK: makes bin/front.wasm. `bend -o` writes the book of src/front.bend, and bin/seed.wasm compiles that book
-// without the defs that never run. This is the module that trusted_front (src/Solver/Front.lean) is about.
+// frontSelfhost.ts WORK: makes bin/front.wasm. The parser of the old one writes the book of src/front.bend, and bin/seed.wasm compiles
+// that book without the defs that never run. This is the module that trusted_front (src/Solver/Front.lean) is about.
 //
 // Then it compiles its own source (src/front.bend, all of its imports, and Base), and what this gives compiles the same source
-// again: the two must be the same bytes, or our parser and `bend -o` make compilers that differ. The first one has other bytes:
-// our parser writes some types of a term that `bend -o` leaves out.
+// again: the two must be the same bytes, or the two parsers make compilers that differ. The first one has other bytes:
+// for a module, our parser also writes the types that the source has and the kernel does not need.
 //
 // Each compile runs in two engines, bun's JavaScriptCore and node's V8, which must write the same bytes.
 //
-//   bun tools/frontSelfhost.ts WORK
+//   [BEND=1] bun tools/frontSelfhost.ts WORK
+//
+// BEND=1 is src/Front/lower.ts's: then `bend -o` writes the book, and the old bin/front.wasm has no part in the new one. The bytes
+// must be the same.
 
 // imports
 
@@ -15,7 +18,8 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { FRONT } from "../src/Front/host.ts";
 import { getSources } from "../src/Front/sources.ts";
-import { getArgs, getBend, getFileHash, getLake, HOST, REPO, run, SEED } from "../src/Shared/shared.ts";
+import { getPart } from "../src/Front/lower.ts";
+import { getArgs, getFileHash, getLake, HOST, REPO, run, SEED } from "../src/Shared/shared.ts";
 
 // constants
 
@@ -41,7 +45,7 @@ const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 writeFileSync(at("front.sources"), getSources("M", SOURCE));
 
-run(getBend(SOURCE, at("front.bendtt")));
+run(getPart(SOURCE, at("front.bendtt")));
 run(getLake(["lean", "src/Book/scripts/Write.lean"], { BOOK: at("front.bendtt"), OUTPUT: at("front.book") }));
 
 // what a compiler writes for the input, in each engine. One after the other: each may take 3 GB

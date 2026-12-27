@@ -320,12 +320,12 @@ def Ker.out(n: Nat, w: Look, +vs: List<&2, U32>, +l: U32, +kn: T.Tab<U32>) -> S.
 # Questions
 # ---------
 
-# the head of a call: a def, or a term of this type. fits: no call; whether v can be the body of an opaque def of the
-# type A
+# the head of a call: a def, or a term of this type. fits: no call; whether v can be the body of a def of the type A.
+# open: there opaque defs unfold
 type Hd is Data:
   Hd.ref{k: U32}
   Hd.type{A: Kr.Ker}
-  Hd.fits{v: Kr.Ker, A: Kr.Ker}
+  Hd.fits{v: Kr.Ker, A: Kr.Ker, open: Bool}
 
 # the type t with the values e: 0 when there is none
 type Asked is Type:
@@ -364,7 +364,7 @@ def Hd.asked(h: Hd, b: Bld, rows: U32) -> Asked:
       Def.asked(Bld.name(b, k))
     case Hd.type{A}:
       Type.asked(Ker.put(A, T.Tip{}, 0, b))
-    case Hd.fits{v, A}:
+    case Hd.fits{v, A, _}:
       Fits.type(Ker.put(v, T.Tip{}, 0, b), A, U32.to_nat(rows))
 
 def Arg.named(r: Bld & U32, d: U32, p: U32, +e: List<&2, U32>) -> Asked:
@@ -434,10 +434,10 @@ def St.begin(r: S.St & U32, open: Bool) -> S.St:
   (s, left) = r
   So.St.begin(s, open, left)
 
-def Hd.is_fits(h: Hd) -> Bool:
+def Hd.is_open(h: Hd) -> Bool:
   match h:
-    case Hd.fits{_, _}:
-      True{}
+    case Hd.fits{_, _, open}:
+      open
     case _:
       False{}
 
@@ -566,7 +566,7 @@ def Open.try(b: Open, +h: Hd, xs: List<&2, Kr.Ker.Arg>, l: U32, ds: T.Tab<Dfn>) 
     case Open.no{}:
       Try{Open.on{Bld.new(13), T.Tip{}, 13, 2}, None{}, True{}}
     case Open.on{b, fed, +rows, g}:
-      Try.told(Told.of(Args.asked(xs, Hd.asked(h, Bld.begin(b, rows, g, Hd.is_fits(h)), rows)), l), ds, fed, rows)
+      Try.told(Told.of(Args.asked(xs, Hd.asked(h, Bld.begin(b, rows, g, Hd.is_open(h)), rows)), l), ds, fed, rows)
 
 def Try.go(n: Nat, t: Try, +h: Hd, +xs: List<&2, Kr.Ker.Arg>, +l: U32, +ds: T.Tab<Dfn>) -> Open & Maybe<&2, Kr.Ker>:
   match n t:

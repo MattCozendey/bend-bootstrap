@@ -95,11 +95,6 @@ export const getBend = (file: string, out: string, cli = join(REPO, "bend/bend2/
   stdout: "ignore" as const,
 });
 
-// the same with our own parser and solver, which write nothing when a def does not check
-export const getFront = (file: string, out: string) => ({
-  cmd: [process.execPath, join(REPO, "tools/compile.ts"), file, out],
-});
-
 // `lake <args>` at the root of the Lean project (the repo), with these variables
 export const getLake = (args: readonly string[], vars: Record<string, string> = {}) => ({
   cmd: ["lake", ...args],
