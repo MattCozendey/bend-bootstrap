@@ -231,13 +231,10 @@ def arr.few(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, o: Ok(n, Nt.Wd.arr{a, s, k})
 
 # its kind is none of the first 64, and not that of none{}
 def arr.past(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, +j: U32, o: Ok(n, Nt.Wd.arr{a, s, k}), hj: {U32.is_lt(j, 64) == True{} : Bool}) -> {U32.is_lt(j, Em.Flat.kind(s, k)) == True{} : Bool}:
-  Ft.past(j, s, k, arr.fits(n, a, s, k, o), Q.lt.trans(j, 64, 50331648, hj, {==}))
+  Ft.past(j, s, k, arr.fits(n, a, s, k, o), Q.lt.trans(j, 64, 33554432, hj, {==}))
 
 def arr.ne(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, +j: U32, o: Ok(n, Nt.Wd.arr{a, s, k}), hj: {U32.is_lt(j, 64) == True{} : Bool}) -> {U32.is_eq(Em.Flat.kind(s, k), j) == False{} : Bool}:
-  Ft.ne(s, k, j, arr.fits(n, a, s, k, o), Q.lt.trans(j, 64, 50331648, hj, {==}))
-
-def arr.some(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, o: Ok(n, Nt.Wd.arr{a, s, k})) -> {U32.is_eq(Em.Flat.kind(s, k), 67108863) == False{} : Bool}:
-  Q.lt.ne(Em.Flat.kind(s, k), 67108863, Ft.some(s, k, arr.fits(n, a, s, k, o)))
+  Ft.ne(s, k, j, arr.fits(n, a, s, k, o), Q.lt.trans(j, 64, 33554432, hj, {==}))
 
 def arr.big(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, o: Ok(n, Nt.Wd.arr{a, s, k})) -> {U32.is_le(64, Em.Flat.kind(s, k)) == True{} : Bool}:
   Ft.not.lt(Em.Flat.kind(s, k), 64, Q.lt.not(64, Em.Flat.kind(s, k), Ft.past(64, s, k, arr.fits(n, a, s, k, o), {==})))

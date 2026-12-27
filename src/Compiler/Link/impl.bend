@@ -1130,7 +1130,7 @@ def Labels.others(ls: Labels) -> List<&2, List<&2, Word(8n)>>:
       os
 
 def Label.cell(h: U32) -> U32:
-  U32.and(h, 16777215)
+  U32.and(h, 8388607)
 
 # the labels with the bits c
 def Labels.at(ls: Labels, +c: U32) -> List<&2, Use>:
@@ -1226,13 +1226,14 @@ def Label.index.if(here: Bool, i: U32, more: Unit -> U32) -> U32:
     case False{}:
       more(Unit{})
 
-# the number of k when that of the first one of ks is i; 0 when it is none of them
+# the number of k: 2^24 and its place in ks, when the place of the first one is i; 0 when it is none
+# of them
 def Label.index(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +i: U32) -> U32:
   match ks:
     case Nil{}:
       0
     case Con{j, rest}:
-      Label.index.if(Sd.Name.is_eq(j, k), i, u => Label.index(rest, k, U32.inc(i)))
+      Label.index.if(Sd.Name.is_eq(j, k), U32.or(16777216, i), u => Label.index(rest, k, U32.inc(i)))
 
 def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
   match us:
@@ -1244,7 +1245,7 @@ def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
 # the number of the label k, whose hash is h
 def Label.number(h: U32, +k: List<&2, Word(8n)>, +ls: Labels) -> U32:
   +c = Label.cell(h)
-  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(33554432, c), u => Label.index(Labels.others(ls), k, 64))
+  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(8388608, c), u => Label.index(Labels.others(ls), k, 0))
 
 def Obj.labels(o: Ob.Obj) -> Nm.Trie<Ob.Place>:
   match o:

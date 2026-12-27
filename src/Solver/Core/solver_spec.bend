@@ -158,10 +158,19 @@ type Stood<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -s: Nm.Trie<Bool>> is 
     small: Hd.Heads(D.Defs.keep(bs, ks), Small.defs(ds, s)), closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool},
     once: {Sl.Defs.count(ds, k) == 1n : Nat}, sl: Se.Seal<bs, j, D.Defs.keep(bs, ks), Small.defs(ds, s), Sl.Defs.is_opaque(Small.defs(ds, s), k)>}
 
+# The core that stays, which got the whole book ds, said 1 of the def k, at its index j there. Each name of ds is there once,
+# and each name in a def is one of ds
+type Kept.At<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>> is Data:
+  Kept.At{
+    j: Nat, f: L.Found<ds, j>, at: Def.At<ds, j, k>, once: {Sl.Defs.count(ds, k) == 1n : Nat},
+    closed: {Sl.Defs.within(ds, Sl.Defs.names(ds)) == True{} : Bool}}
+
 def One.Ok(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, o: Maybe<&2, O.One>) -> Data:
   match o:
     case Some{O.One{s, _, True{}}}:
       Stood<ds, k, s>
+    case Some{O.One.kept{}}:
+      Kept.At<ds, k>
     case _:
       Unit
 
@@ -305,14 +314,20 @@ def Said.all(-ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, +old: Nm.Trie<Bool>,
     case _ _:
       Unit
 
-# What the core said of all that the names of the job rest on. fresh: a core that got only these defs. kept: the core that
-# stays, which got the whole book: a run with no choices in an instance that fits, at the first sizes
+def Heard.why(h: V.Heard) -> List<&2, V.Why>:
+  match h:
+    case V.Heard{why, _}:
+      why
+
+# What the core said of the defs of the job. fresh: a core that got only all that their names rest on. kept: the core
+# that stays, which got the whole book, for a run with no choices in an instance that fits, at the first sizes. It was
+# asked for the names of the job only, so it is never sure of the others: its failure is a hint only
 type Heard.Of<-i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -h: V.Heard> is Data:
   Heard.fresh{e: {V.Job.heard(j, x) == h : V.Heard}}
   Heard.kept{
     bs: List<&2, Word(8n)>, fits: Fits(i), stays: {V.Job.stays(j) == True{} : Bool},
-    e: {V.Heard.of(V.Part.book(V.Job.p(j), x), bs, 0n, Nil{}, True{}) == h : V.Heard},
-    said: Said.all(D.Instance.fill(i, world), V.Part.book(V.Job.p(j), x), V.Part.s(V.Job.old(j)), bs)}
+    e: {V.Heard{Heard.why(V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{})), False{}} == h : V.Heard},
+    said: Said.all(D.Instance.fill(i, world), V.Kept.book(V.Job.asked(j), x), V.Part.s(V.Job.old(j)), bs)}
 
 # the failure is what the core said of all that the names of the job rest on
 def Failed.Ok(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, f: V.Failed) -> Data:

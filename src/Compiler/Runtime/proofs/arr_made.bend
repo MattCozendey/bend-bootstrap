@@ -191,23 +191,23 @@ def ask.of(+r: Nat, +n: Nat, +a: U32, +b: U32, +few: Sp.Le(r, 8n), +f: {Gn.Twice
   +x = U32.to_nat(a)
   K.le.trans(A.Block.size(r, n), Gn.Nat.twice(5n, x), U32.to_nat(b), ask.le(r, n, x, few, h), (%Gn.lit.twice(5n, a, f) : Sp.Le(_, U32.to_nat(b)); Gn.lit.le(Gn.Twice(5n, a), b, t)))
 
-def four() -> {An.Pow(22n) == 4194304 : U32}:
+def four() -> {An.Pow(24n) == 16777216 : U32}:
   {==}
 
-def four.nat() -> {U32.to_nat(4194304) == Nt.Flat.size(22n) : Nat}:
-  %four() : {U32.to_nat(_) == Nt.Flat.size(22n) : Nat}
-  An.pow.nat(22n, {==})
+def four.nat() -> {U32.to_nat(16777216) == Nt.Flat.size(24n) : Nat}:
+  %four() : {U32.to_nat(_) == Nt.Flat.size(24n) : Nat}
+  An.pow.nat(24n, {==})
 
-def five.carry() -> {H.carry(1, 4194304) == False{} : Bool}:
+def five.carry() -> {H.carry(1, 16777216) == False{} : Bool}:
   {==}
 
-def five() -> {U32.add(1, 4194304) == 4194305 : U32}:
+def five() -> {U32.add(1, 16777216) == 16777217 : U32}:
   {==}
 
-def ask.fits() -> {Gn.Twice.fits(5n, 4194305) == True{} : Bool}:
+def ask.fits() -> {Gn.Twice.fits(5n, 16777217) == True{} : Bool}:
   {==}
 
-def ask.most() -> {U32.is_le(Gn.Twice(5n, 4194305), Sp.Ask.most()) == True{} : Bool}:
+def ask.most() -> {U32.is_le(Gn.Twice(5n, 16777217), Sp.Ask.most()) == True{} : Bool}:
   {==}
 
 # a shape has some fields, and not many
@@ -220,4 +220,4 @@ def sh.most(+t: A.Sh, h: A.Sh.fine(t)) -> Sp.And(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.S
       x
 
 def ask(+t: A.Sh, +k: Nat, +sh: A.Sh.fine(t), +deep: Sp.Le(k, Nt.Flat.depth())) -> Sp.Le(A.Block.size(A.Sh.r(t), Nt.Flat.size(k)), U32.to_nat(Sp.Ask.most())):
-  ask.of(A.Sh.r(t), Nt.Flat.size(k), 4194305, Sp.Ask.most(), L.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), sh.most(t, sh)), ask.fits(), ask.most(), small(k, 22n, 4194304, 4194305, deep, four.nat(), five.carry(), five()))
+  ask.of(A.Sh.r(t), Nt.Flat.size(k), 16777217, Sp.Ask.most(), L.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), sh.most(t, sh)), ask.fits(), ask.most(), small(k, 24n, 16777216, 16777217, deep, four.nat(), five.carry(), five()))

@@ -161,9 +161,9 @@ def pays(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>
   match t:
     case V.Tried{+w, +x, +ps, +os, +fs, +rs, +g}:
       +open = Sl.Instance.open(i)
-      %Equal.sym(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, fs, open, over), [V.Want{ks, 0n}],
-          Equal.trans(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, fs, open, over), Go.Wanted(False{}, x, ps, fs, ks, open, over), [V.Want{ks, 0n}], Go.wanted_is(False{}, i, names, over, q, False{}, x, ps, fs, ks, ea), Wa.wanted(x, ps, fs, ks, open, over, hm, b))) :
-        Pays<V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, fs, open, over), i, over, w, x, ps, os, fs, rs, g), Go.Tr(w, x, ps, os, fs, rs, g), i, ks>
+      %Equal.sym(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, os, fs, open, over), [V.Want{ks, 0n}],
+          Equal.trans(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, os, fs, open, over), Go.Wanted(False{}, x, ps, os, fs, ks, open, over), [V.Want{ks, 0n}], Go.wanted_is(False{}, i, names, over, q, False{}, x, ps, os, fs, ks, ea), Wa.wanted(x, ps, os, fs, ks, open, over, hm, b))) :
+        Pays<V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, os, fs, open, over), i, over, w, x, ps, os, fs, rs, g), Go.Tr(w, x, ps, os, fs, rs, g), i, ks>
       want_pays(i, over, w, x, ps, os, fs, rs, g, ks, hs)
 
 # So much is paid

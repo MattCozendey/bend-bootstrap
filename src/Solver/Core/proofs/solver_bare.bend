@@ -74,8 +74,8 @@ def then(first: Bool, ws: List<&2, V.Want>, more: Unit -> List<&2, V.Want>, +i: 
 def of_bare(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool) -> {Work.bare(V.Work.of(t, i, names, over, qs, again)) == Work.bare(V.Work.of(bare(t), i, names, over, qs, again)) : V.Work}:
   match t:
     case V.Tried{world, +x, +parts, +ones, +fails, +runs, glances}:
-      +ws = V.Wants.of(qs, names, False{}, x, parts, fails, Sl.Instance.open(i), over)
-      then(Bool.or(V.Wants.any(ws), Bool.not(again)), ws, u => V.Wants.of(qs, names, True{}, x, parts, fails, Sl.Instance.open(i), over), i, over, world, x, parts, ones, fails, runs, glances, Nm.Trie.empty{})
+      +ws = V.Wants.of(qs, names, False{}, x, parts, ones, fails, Sl.Instance.open(i), over)
+      then(Bool.or(V.Wants.any(ws), Bool.not(again)), ws, u => V.Wants.of(qs, names, True{}, x, parts, ones, fails, Sl.Instance.open(i), over), i, over, world, x, parts, ones, fails, runs, glances, Nm.Trie.empty{})
 
 # A run
 # -----
@@ -185,12 +185,26 @@ def Run.of(w: V.Work, d: V.Run) -> V.Run:
     case V.Work.run{_, r}:
       r
 
-def kept_same(r: V.Heard & Cr.Core, +j: V.Job, +t: V.Tried, +u: V.Tried, +at: Nm.Trie<U32>, +m: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +e: {bare(t) == bare(u) : V.Tried}, ih: @w: V.Work -> @v: V.Work -> @st: V.Stay -> @h: {Work.bare(w) == Work.bare(v) : V.Work} -> {Go(m, w, i, names, over, qs, again, st) == Go(m, v, i, names, over, qs, again, st) : V.Worked}) ->
+def kept_heard_b(h: V.Heard, -j: V.Job, t: V.Tried) -> {bare(V.Tried.kept.heard(h, j, t)) == bare(V.Tried.kept.heard(h, j, bare(t))) : V.Tried}:
+  match h t:
+    case V.Heard{Nil{}, _} V.Tried{_, _, _, _, _, _, _}:
+      {==}
+    case V.Heard{Con{_, _}, _} V.Tried{_, _, _, _, _, _, _}:
+      {==}
+
+def kept_b(+ds: List<&2, Bk.Def>, +bs: List<&2, Word(8n)>, +j: V.Job, t: V.Tried) -> {bare(V.Tried.kept.of(ds, bs, j, t)) == bare(V.Tried.kept.of(ds, bs, j, bare(t))) : V.Tried}:
+  match t:
+    case V.Tried{+world, +x, +parts, +ones, +fails, +runs, +g}:
+      kept_heard_b(V.Heard.of(ds, bs, 0n, Nil{}, True{}), j, V.Tried{world, x, parts, V.Ones.kept(ds, bs, V.Part.s(V.Job.old(j)), ones), fails, runs, g})
+
+def kept_same(r: List<&2, Word(8n)> & Cr.Core, +j: V.Job, +t: V.Tried, +u: V.Tried, +at: Nm.Trie<U32>, +m: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +e: {bare(t) == bare(u) : V.Tried}, ih: @w: V.Work -> @v: V.Work -> @st: V.Stay -> @h: {Work.bare(w) == Work.bare(v) : V.Work} -> {Go(m, w, i, names, over, qs, again, st) == Go(m, v, i, names, over, qs, again, st) : V.Worked}) ->
   {Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Tried.kept(r, j, t, at), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)))) == Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Tried.kept(r, j, u, at), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)))) : V.Worked}:
   match r:
-    case (+h, c):
-      ih(V.Work.of(V.Tried.heard(h, j, t), i, names, over, qs, again), V.Work.of(V.Tried.heard(h, j, u), i, names, over, qs, again), V.Stay.kept{c, at},
-        of_same(V.Tried.heard(h, j, t), V.Tried.heard(h, j, u), i, names, over, qs, again, via(z => V.Tried.heard(h, j, z), t, u, e, heard_b(h, j, t), heard_b(h, j, u))))
+    case (+bs, c):
+      +ds = V.Kept.book(V.Job.asked(j), V.Tried.x(t))
+      %x_same(t, u, e) : {Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.go(m, V.Work.of(V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t), i, names, over, qs, again), i, names, over, qs, again, V.Stay.kept{c, at}))) == Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.go(m, V.Work.of(V.Tried.kept.of(V.Kept.book(V.Job.asked(j), _), bs, j, u), i, names, over, qs, again), i, names, over, qs, again, V.Stay.kept{c, at}))) : V.Worked}
+      ih(V.Work.of(V.Tried.kept.of(ds, bs, j, t), i, names, over, qs, again), V.Work.of(V.Tried.kept.of(ds, bs, j, u), i, names, over, qs, again), V.Stay.kept{c, at},
+        of_same(V.Tried.kept.of(ds, bs, j, t), V.Tried.kept.of(ds, bs, j, u), i, names, over, qs, again, via(z => V.Tried.kept.of(ds, bs, j, z), t, u, e, kept_b(ds, bs, j, t), kept_b(ds, bs, j, u))))
 
 def ran_same(stays: Bool, +j: V.Job, +t: V.Tried, +u: V.Tried, st: V.Stay, +m: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +e: {bare(t) == bare(u) : V.Tried}, ih: @w: V.Work -> @v: V.Work -> @st: V.Stay -> @h: {Work.bare(w) == Work.bare(v) : V.Work} -> {Go(m, w, i, names, over, qs, again, st) == Go(m, v, i, names, over, qs, again, st) : V.Worked}) ->
   {Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)))) == Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(V.Job.ran(stays, j, u, st), i, names, over, qs, again), w => st => V.Work.go(m, w, i, names, over, qs, again, st)))) : V.Worked}:

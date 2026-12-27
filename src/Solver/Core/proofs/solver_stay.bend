@@ -266,9 +266,9 @@ def fits_fit(i: D.Instance, hf: Sp.Fits(i)) -> Fit(Sp.Stay.book(i)):
       +names = Sp.Names.marked(D.Instance{ds, open})
       +bad = V.Hints.bad(ds, names)
       +l = List.length(&2, Bk.Def, ds)
-      +h = K.and.r(Bool.and(V.Hints.none(bad), V.Names.none(open)), Bool.and(V.Names.once(names), V.Index.fits(l)), hf)
+      +h = K.and.r(Bool.and(V.Hints.none(bad), V.Names.none(open)), Bool.and(V.Names.are_once(Sl.Defs.names(ds), names), V.Index.fits(l)), hf)
       %Equal.sym(Nat, List.length(&2, Bk.Def, D.Defs.fill(ds, open, V.World.given(open, ds))), l, fill_length(ds, open, V.World.given(open, ds))) : Is(V.Index.fits(_))
-      K.and.r(V.Names.once(names), V.Index.fits(l), h)
+      K.and.r(V.Names.are_once(Sl.Defs.names(ds), names), V.Index.fits(l), h)
 
 # r: what the core that stays heard for the job, h, and the core c after it, which still has the book ds
 type Job.Is<-i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -ds: Defs(), -r: V.Heard & C.Core> is Type:
