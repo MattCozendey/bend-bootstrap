@@ -252,3 +252,29 @@ def reply_core(-bs: List<&2, Word(8n)>, -r: C.Reply, -i: U32, a: Answers<bs, r, 
       %Equal.sym(C.Reply, r, C.Reply{l, c}, e) : Asking<bs, La.Reply.core(C.Reply.end(_))>
       %Equal.sym(C.Core, La.Reply.core(C.Reply.stats(l, c)), c, end_core(l, c, shape(bs, c, k))) : Asking<bs, _>
       k
+
+# A new era of facts
+# ------------------
+
+def M.era(one: Bool, m: St.M) -> St.M:
+  match one m:
+    case True{} St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
+      St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}
+    case False{} m:
+      m
+
+def era_core(one: Bool, m: St.M, -n: R.Names, -st: List<&2, U32>, -order: Array<U32>, -count: U32, -bad: Bool, -us: Array<U32>, -room: U32, -known: Kn.Known, -whole: Bool, -steps: U32, -most: U32, -reads: U32) ->
+  {C.Core.era(one, C.Core{R.Reader{St.st(m), n, st, order, count, bad}, us, room, known, whole, steps, most, reads}) == C.Core{R.Reader{St.st(M.era(one, m)), n, st, order, count, bad}, us, room, known, whole, steps, most, reads} : C.Core}:
+  match one m:
+    case True{} St.M{rows, heads, mask, weak, n2, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
+      {==}
+    case False{} St.M{rows, heads, mask, weak, n2, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
+      {==}
+
+def any_era(-whole: Bool, -bad: Bool, +one: Bool, -c: C.Core, k: Any<whole, bad, c>) -> Any<whole, bad, C.Core.era(one, c)>:
+  match k:
+    case Any{+m, +n, +st, +order, +count, +us, +room, +known, +steps, +most, +reads, e}:
+      %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}, e) : Any<whole, bad, C.Core.era(one, _)>
+      %Equal.sym(C.Core, C.Core.era(one, C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}), C.Core{R.Reader{St.st(M.era(one, m)), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}, era_core(one, m, Da.na(n), st, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known, whole, steps, most, reads)) : Any<whole, bad, _>
+      Any{M.era(one, m), n, st, order, count, us, room, known, steps, most, reads, {==}}
+

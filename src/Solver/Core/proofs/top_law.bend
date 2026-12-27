@@ -178,28 +178,6 @@ def sized(r: C.Num, -c: C.Core, h: As.Shape<c>) -> Re.Read<Nil{}, La.Reply.core(
 # A new era of facts
 # ------------------
 
-def M.era(one: Bool, m: St.M) -> St.M:
-  match one m:
-    case True{} St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
-      St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}
-    case False{} m:
-      m
-
-def era_core(one: Bool, m: St.M, -n: R.Names, -st: List<&2, U32>, -order: Array<U32>, -count: U32, -bad: Bool, -us: Array<U32>, -room: U32, -known: Kn.Known, -whole: Bool, -steps: U32, -most: U32, -reads: U32) ->
-  {C.Core.era(one, C.Core{R.Reader{St.st(m), n, st, order, count, bad}, us, room, known, whole, steps, most, reads}) == C.Core{R.Reader{St.st(M.era(one, m)), n, st, order, count, bad}, us, room, known, whole, steps, most, reads} : C.Core}:
-  match one m:
-    case True{} St.M{rows, heads, mask, weak, n2, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
-      {==}
-    case False{} St.M{rows, heads, mask, weak, n2, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
-      {==}
-
-def any_era(-whole: Bool, -bad: Bool, +one: Bool, -c: C.Core, k: As.Any<whole, bad, c>) -> As.Any<whole, bad, C.Core.era(one, c)>:
-  match k:
-    case As.Any{+m, +n, +st, +order, +count, +us, +room, +known, +steps, +most, +reads, e}:
-      %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}, e) : As.Any<whole, bad, C.Core.era(one, _)>
-      %Equal.sym(C.Core, C.Core.era(one, C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}), C.Core{R.Reader{St.st(M.era(one, m)), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}, era_core(one, m, Da.na(n), st, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known, whole, steps, most, reads)) : As.Any<whole, bad, _>
-      As.Any{M.era(one, m), n, st, order, count, us, room, known, steps, most, reads, {==}}
-
 def dead_same(b: Bool) -> {Bool.or(Bool.not(b), b) == True{} : Bool}:
   match b:
     case True{}:
@@ -243,28 +221,28 @@ def ok_era_at(
       I.tt_ff(St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}>, St.Ctx.checks(c), hc, e)
 
 def ok_era1(+x: St.Ctx, +o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<Co.After(x, o), w, m>, hc: {St.Ctx.checks(Co.After(x, o)) == True{} : Bool}, eo: {St.World.open(St.M.w(m)) == o : Bool}) ->
-  St.Ok<Co.After(x, o), w, M.era(True{}, m)>:
+  St.Ok<Co.After(x, o), w, As.M.era(True{}, m)>:
   match m:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +top, +era, +open}}:
       ok_era_at(Co.After(x, o), w, rows, heads, mask, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, top, era, open, ok, hc,
         fo_era(x, o, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}, eo))
 
 def ok_era(one: Bool, +x: St.Ctx, +o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<Co.After(x, o), w, m>, hc: {St.Ctx.checks(Co.After(x, o)) == True{} : Bool}, eo: {St.World.open(St.M.w(m)) == o : Bool}) ->
-  St.Ok<Co.After(x, o), w, M.era(one, m)>:
+  St.Ok<Co.After(x, o), w, As.M.era(one, m)>:
   match one:
     case True{}:
       ok_era1(x, o, w, m, ok, hc, eo)
     case False{}:
       ok
 
-def era_open(one: Bool, m: St.M, -o: Bool, eo: {St.World.open(St.M.w(m)) == o : Bool}) -> {St.World.open(St.M.w(M.era(one, m))) == o : Bool}:
+def era_open(one: Bool, m: St.M, -o: Bool, eo: {St.World.open(St.M.w(m)) == o : Bool}) -> {St.World.open(St.M.w(As.M.era(one, m))) == o : Bool}:
   match one m:
     case True{} St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
       eo
     case False{} m:
       eo
 
-def era_defs(one: Bool, -x: St.Ctx, m: St.M, sd: Co.SessOk<x, St.World.defs(St.M.w(m))>) -> Co.SessOk<x, St.World.defs(St.M.w(M.era(one, m)))>:
+def era_defs(one: Bool, -x: St.Ctx, m: St.M, sd: Co.SessOk<x, St.World.defs(St.M.w(m))>) -> Co.SessOk<x, St.World.defs(St.M.w(As.M.era(one, m)))>:
   match one m:
     case True{} St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
       sd
@@ -275,16 +253,16 @@ def checking_era(+x: St.Ctx, +one: Bool, -c: C.Core, k: Co.Checking<x, c>) -> Co
   match k:
     case Co.Checking{w, +m, +us, +order, +n, +count, +bad, +room, +known, +steps, +most, +reads, e, +fx, +o, ok, +eo, sd, fu, ec, nb, er}:
       %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, e) : Co.Checking<x, C.Core.era(one, _)>
-      %Equal.sym(C.Core, C.Core.era(one, C.Core{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}), C.Core{R.Reader{St.st(M.era(one, m)), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, era_core(one, m, Da.na(n), Nil{}, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known, True{}, steps, most, reads)) : Co.Checking<x, _>
-      Co.Checking{w, M.era(one, m), us, order, n, count, bad, room, known, steps, most, reads, {==}, fx, o,
+      %Equal.sym(C.Core, C.Core.era(one, C.Core{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}), C.Core{R.Reader{St.st(As.M.era(one, m)), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, As.era_core(one, m, Da.na(n), Nil{}, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known, True{}, steps, most, reads)) : Co.Checking<x, _>
+      Co.Checking{w, As.M.era(one, m), us, order, n, count, bad, room, known, steps, most, reads, {==}, fx, o,
         ok_era(one, x, o, w, m, ok, Co.after_checks(x, o, Co.fixed_hc(x, fx)), eo), era_open(one, m, o, eo), era_defs(one, x, m, sd), fu, ec, nb, er}
 
 def ask_era(-bs: List<&2, Word(8n)>, +one: Bool, -c: C.Core, k: As.Asking<bs, c>) -> As.Asking<bs, C.Core.era(one, c)>:
   match k:
     case As.Asking.dull{k}:
-      As.Asking.dull{any_era(False{}, True{}, one, c, k)}
+      As.Asking.dull{As.any_era(False{}, True{}, one, c, k)}
     case As.Asking.idle{bad, k, e}:
-      As.Asking.idle{bad, any_era(True{}, bad, one, c, k), e}
+      As.Asking.idle{bad, As.any_era(True{}, bad, one, c, k), e}
     case As.Asking.good{+x, er, k}:
       As.Asking.good{x, er, checking_era(x, one, c, k)}
 
