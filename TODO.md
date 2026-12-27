@@ -68,7 +68,6 @@ An item with no number in its title enters the queue when the owner says so. A c
 - [ ] **An edit of one def works on that def alone.**
 - [ ] **The memory of a large source.** `src/main.bend` (38.9 MB of source, a book of about 300 MB) asked for as a book ends with "out of memory" at 4 GB, after 314 s. The cause: a book has the full name of a def at each use, as one list of bytes. In a prototype that writes each name once, the book has 45 MB and is made in 158 s with no check, but it still fills the 4 GB. Parsing takes 2.4 GB of them, so that must shrink too.
 - [ ] **A comparison for a literal pattern.** A match on `32n` is one test for each unit, and its cost grows with the square of the literal.
-- [ ] **`Array.atomic.*` gives 0 as the old value, with no warning,** because Base gives these operations no body. Give them defs, and refuse a program that uses an operation with no body.
 - [ ] **The place of each def and term in the source,** kept for traces and messages.
 - [ ] **Two syntaxes over one tree** (section 5).
 

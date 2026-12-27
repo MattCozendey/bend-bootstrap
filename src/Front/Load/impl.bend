@@ -12,8 +12,8 @@ import ../Parse/impl.bend as P
 # The input of the front end is a bundle: the files of a program one after the other, the entry first. A
 # file is its path and its text, and before each of them are 4 bytes, the lowest first, that say how long
 # it is. A path is absolute, and the one of Base is "Base". A bundle for a module also has the host file
-# (../Host/impl.bend), which is read right after Base, then ../Host/float.bend if the program may use F32, and the files
-# that these import. The path of each of them is the one from our src/.
+# (../Host/impl.bend), which is read right after Base, then ../Host/float.bend if the program may use F32, ../Host/atomic.bend
+# if it may use Array.atomic, and the files that these import. The path of each of them is the one from our src/.
 
 # A file waits packed: only one that is open has its bytes as a list.
 
@@ -450,8 +450,8 @@ def Path.is_base(+path: X.Bytes) -> Bool:
 def Path.host() -> X.Bytes:
   X.Bytes.of("Front/Host/impl.bend")
 
-def Path.float() -> X.Bytes:
-  X.Bytes.of("Front/Host/float.bend")
+def Path.hosts() -> List<&2, X.Bytes>:
+  [Path.host, X.Bytes.of("Front/Host/float.bend"), X.Bytes.of("Front/Host/atomic.bend")]
 
 def World.over(w: S.World, over: Bool) -> S.World:
   match w:
@@ -592,6 +592,8 @@ type Job is Data:
   Job.open{path: X.Bytes, ns: X.Bytes, seen: Maybe<&2, Bool>, text: Maybe<&2, X.Pack>}
   # the host file, when there is one and it is not read
   Job.host{seen: Maybe<&2, Bool>, text: Maybe<&2, X.Pack>}
+  # those of the host files ks that there are
+  Job.hosts{ks: List<&2, X.Bytes>}
   # its imports is, then its text c. al: the aliases of the imports before
   Job.head{path: X.Bytes, ns: X.Bytes, ims: List<&2, Item>, al: List<&2, S.Alias>, c: X.Cur}
   # the import of the file ks as a
@@ -618,11 +620,14 @@ def Load.go(n: Nat, j: Job, +l: Load) -> Res:
       +c = X.Cur.first(X.Pack.bytes(text, Nil{}))
       Load.go(p, Job.of(path, ns, Head.read(1000000000n, HeadJob.line{}, c, c)), Load.mark(l, path, False{}))
     case 1n++p Job.host{None{}, Some{_}}:
-      Res.then(Load.go(p, Job.file{Path.host, Nil{}}, Load.hosting(l)), +m =>
-        Res.then(Res.if(Maybe.is_some(&2, X.Pack, Load.text(m, Path.float)), u => Res.ok{m}, u => Load.go(p, Job.file{Path.float, Nil{}}, m)),
-          m => Res.ok{Load.hosted(l, m)}))
+      Res.then(Load.go(p, Job.hosts{Path.hosts}, Load.hosting(l)), m => Res.ok{Load.hosted(l, m)})
     case 1n+_ Job.host{_, _}:
       Res.ok{l}
+    case 1n+_ Job.hosts{Nil{}}:
+      Res.ok{l}
+    case 1n++p Job.hosts{Con{+k, +ks}}:
+      Res.then(Res.if(Maybe.is_some(&2, X.Pack, Load.text(l, k)), u => Res.ok{l}, u => Load.go(p, Job.file{k, Nil{}}, l)),
+        m => Load.go(p, Job.hosts{ks}, m))
     case 1n+_ Job.head{+path, ns, Nil{}, al, c}:
       Load.parsed(P.File.parse(c, World.at(Load.world(l), ns, al)), path, l)
     case 1n+_ Job.head{path, _, Con{Item{Import.bad{}, at}, _}, _, _}:
