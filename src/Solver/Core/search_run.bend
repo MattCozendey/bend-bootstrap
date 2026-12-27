@@ -397,7 +397,9 @@ def Tick.enter(q: K.Q, +g: G.Goal, +d: U32, +fs: List<&2, Frame>, +max: U32, +t:
       q => K.On(Told, K.Q.get(q, K.Reg.first()), q => +first =>
       K.On(Told, K.Q.get(q, K.Reg.rounds()), q => +most =>
       +rounds = Bool.pick(U32, U32.is_eq(first, 1), 1, most)
-      K.On(Told, Memo.close(q, g, w, U32.to_nat(rounds)), q => +pf =>
+      # the rounds of laws grow with the depth that is left, one more than it: a shallow goal stays cheap, and the table
+      # keeps the most rounds that gave no proof
+      K.On(Told, Memo.close(q, g, w, U32.to_nat(U32.min(U32.inc(d), rounds))), q => +pf =>
       K.If(Told, K.is_some(pf), q,
         q => Search.at(q, Go.give{pf}, fs, max, t),
         q => K.On(Told, G.Is.unit(q, w), q => +unit =>
