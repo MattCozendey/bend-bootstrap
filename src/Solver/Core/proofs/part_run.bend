@@ -299,6 +299,14 @@ def wnat_cut(-N: Mg.Names, +uc: St.Uncut(N), -M: Mg.Names, +ds: List<&2, Bk.Def>
       St.RuleOk.wnat{ef, ek, ev, dep_cut(N, uc, M, ds, ks, Mg.Names.go(Kt.Kt.names(), 13n), Kt.Kt.step(), h1, e1),
         dep_cut(N, uc, M, ds, ks, Mg.Names.go(Kt.Kt.names(), 20n), Kt.Kt.wzero(), h2, e2)}
 
+# the body of Nat.divmod names Nat.divmod.go
+def dm_go(+ks: Pc.Ks(), +h: W(Kt.Kt.divmod(), ks)) -> {Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 23n)) == True{} : Bool}:
+  five_t(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 23n)), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 23n)), True{}), True{}), True{}), True{}), True{}), True{}, h))
+
+def dm_cut(-N: Mg.Names, +uc: St.Uncut(N), -M: Mg.Names, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), -k: Mg.Name, -v: Bk.Term, -f: U32, ef: {f == 8 : U32}, ek: {k == Mg.Names.go(Kt.Kt.names(), 24n) : Mg.Name}, ev: {v == Kt.Kt.divmod() : Bk.Term},
+  e1: St.Dep<N, ds, Mg.Names.go(Kt.Kt.names(), 23n), Kt.Kt.divgo()>, h: {Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 23n)) == True{} : Bool}) -> St.RuleOk<M, Pf.filled(ds, ks), k, v, f>:
+  St.RuleOk.divmod{ef, ek, ev, dep_cut(N, uc, M, ds, ks, Mg.Names.go(Kt.Kt.names(), 23n), Kt.Kt.divgo(), h, e1)}
+
 def rule_cut(-N: Mg.Names, uc: St.Uncut(N), -M: Mg.Names, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), -k: Mg.Name, -v: Bk.Term, -f: U32, hw: Closed.in(ds, ks), hv: W(v, ks), r: St.RuleOk<N, ds, k, v, f>) -> St.RuleOk<M, Pf.filled(ds, ks), k, v, f>:
   match r:
     case St.RuleOk.none{ef}:
@@ -318,6 +326,8 @@ def rule_cut(-N: Mg.Names, uc: St.Uncut(N), -M: Mg.Names, +ds: List<&2, Bk.Def>,
       nat_cut(N, uc, M, ds, ks, hw, k, v, f, ef, ek, ev, e1, e2, e3, nat_two(ks, (%ev : W(_, ks); hv)))
     case St.RuleOk.wnat{ef, ek, +ev, e1, e2}:
       wnat_cut(N, uc, M, ds, ks, k, v, f, ef, ek, ev, e1, e2, wnat_two(ks, (%ev : W(_, ks); hv)))
+    case St.RuleOk.divmod{ef, ek, +ev, e1}:
+      dm_cut(N, uc, M, ds, ks, k, v, f, ef, ek, ev, e1, dm_go(ks, (%ev : W(_, ks); hv)))
 
 # a def of the table whose name is n
 type Named<-N: Mg.Names, -k: U32> is Data:

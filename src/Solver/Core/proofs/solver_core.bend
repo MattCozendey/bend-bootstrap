@@ -36,8 +36,8 @@ def Core.By(+i: S.Instance, +c: V.Compiled, +fuel: U32, +qs: List<&2, S.Question
   @-G: (V.Paid & V.Stay -> Type) -> (@y: V.Paid & V.Stay -> Rw.Went<i, c, fuel, P.Paid.c(Pair.fst(V.Paid, V.Stay, y)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))> -> Sp.Stay.Part<Pair.snd(V.Paid, V.Stay, y), i> -> G(y)) ->
     G(V.Compiled.work(c, fuel, qs, again, st))
 
-def Fits(+i: S.Instance) -> Bool:
-  V.Instance.fits(i, Sp.Names.marked(i), Bad(i))
+def Fits(+i: S.Instance) -> Unit -> Bool:
+  u => V.Instance.fits(i, Sp.Names.marked(i), Bad(i))
 
 # the work of n units, with the core that stays (./solver_worked.bend)
 def all_st(n: Nat, +t: V.Tried, +i: S.Instance, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, st: V.Stay, h: Sp.Tried.Ok(i, t), hs: Sp.Stay.Part<st, i>,

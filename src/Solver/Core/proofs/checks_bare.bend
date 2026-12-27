@@ -219,14 +219,14 @@ def go_bare(+n: Nat, w: V.Work, +i: S.Instance, +names: Marks(), +over: Marks(),
     case 1n+m V.Work.run{+t, +r}:
       pay_go(r, t, st, m, i, names, over, qs, again, bad, whole, more, turns, fuel, +w => st => go_bare(m, w, i, names, over, qs, again, bad, whole, more, turns, fuel, st))
 
-def all_bare(n: Nat, +t: V.Tried, +i: S.Instance, +names: Marks(), +over: Marks(), +qs: Qs(), +again: Bool, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +fits: Bool, st: V.Stay) -> {O(V.Work.all(n, bare(t), i, names, over, qs, again, fits, st), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.all(n, t, i, names, over, qs, again, fits, st), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}:
+def all_bare(n: Nat, +t: V.Tried, +i: S.Instance, +names: Marks(), +over: Marks(), +qs: Qs(), +again: Bool, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, fits: Unit -> Bool, st: V.Stay) -> {O(V.Work.all(n, bare(t), i, names, over, qs, again, fits, st), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.all(n, t, i, names, over, qs, again, fits, st), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}:
   match n:
     case 0n:
       {==}
     case 1n+m:
-      %Equal.sym(Sh.Shelf, V.Tried.x(bare(t)), V.Tried.x(t), x_bare(t)) : {O(V.Work.go(1n+m, V.Work.of(bare(t), i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, _, V.Asks.names(qs, names))), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.go(1n+m, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names(qs, names))), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}
-      %Equal.sym(V.Work, V.Work.of(bare(t), i, names, over, qs, again), Bare.work(V.Work.of(t, i, names, over, qs, again)), of_bare(t, i, names, over, qs, again)) : {O(V.Work.go(1n+m, _, i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names(qs, names))), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.go(1n+m, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names(qs, names))), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}
-      go_bare(1n+m, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, bad, whole, more, turns, fuel, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names(qs, names)))
+      %Equal.sym(Sh.Shelf, V.Tried.x(bare(t)), V.Tried.x(t), x_bare(t)) : {O(V.Work.go(1n+m, V.Work.of(bare(t), i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, _, u => V.Asks.names(qs, names))), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.go(1n+m, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t), u => V.Asks.names(qs, names))), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}
+      %Equal.sym(V.Work, V.Work.of(bare(t), i, names, over, qs, again), Bare.work(V.Work.of(t, i, names, over, qs, again)), of_bare(t, i, names, over, qs, again)) : {O(V.Work.go(1n+m, _, i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t), u => V.Asks.names(qs, names))), i, names, over, qs, again, bad, whole, more, turns, fuel) == Bare(O(V.Work.go(1n+m, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t), u => V.Asks.names(qs, names))), i, names, over, qs, again, bad, whole, more, turns, fuel)) : V.Compiled}
+      go_bare(1n+m, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, bad, whole, more, turns, fuel, V.Stay.or(fits, st, V.Tried.x(t), u => V.Asks.names(qs, names)))
 
 # the compiled instance after the work of the core for a page. st: the core that stays
 def Worked(c: V.Compiled, +fuel: U32, qs: Qs(), again: Bool, st: V.Stay) -> V.Compiled:
@@ -235,7 +235,7 @@ def Worked(c: V.Compiled, +fuel: U32, qs: Qs(), again: Bool, st: V.Stay) -> V.Co
 def work_bare(c: V.Compiled, +fuel: U32, +qs: Qs(), +again: Bool, st: V.Stay) -> {Worked(Bare(c), fuel, qs, again, st) == Bare(Worked(c, fuel, qs, again, st)) : V.Compiled}:
   match c:
     case V.Compiled{+i, +names, +bad, +whole, +over, +t, +more, +turns}:
-      all_bare(U32.to_nat(fuel), t, i, names, over, qs, again, bad, whole, more, turns, fuel, V.Instance.fits(i, names, bad), st)
+      all_bare(U32.to_nat(fuel), t, i, names, over, qs, again, bad, whole, more, turns, fuel, u => V.Instance.fits(i, names, bad), st)
 
 # A look changes the glances only
 # -------------------------------

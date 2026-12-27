@@ -264,13 +264,13 @@ def go_same(+n: Nat, w: V.Work, v: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>
       %Equal.cong(V.Work, V.Run, z => Run.of(z, r), V.Work.run{bare(t), r}, V.Work.run{bare(u), q}, h) : {Go(1n+m, V.Work.run{t, r}, i, names, over, qs, again, st) == Go(1n+m, V.Work.run{u, _}, i, names, over, qs, again, st) : V.Worked}
       step(m, t, u, r, i, names, over, qs, again, st, e, +w => +v => st => h => go_same(m, w, v, i, names, over, qs, again, st, h))
 
-def All(n: Nat, t: V.Tried, i: S.Instance, names: Nm.Trie<Bool>, over: Nm.Trie<Bool>, qs: List<&2, S.Question>, again: Bool, fits: Bool, st: V.Stay) -> V.Worked:
+def All(n: Nat, t: V.Tried, i: S.Instance, names: Nm.Trie<Bool>, over: Nm.Trie<Bool>, qs: List<&2, S.Question>, again: Bool, fits: Unit -> Bool, st: V.Stay) -> V.Worked:
   Worked.bare(Pair.fst(V.Worked, V.Stay, V.Work.all(n, t, i, names, over, qs, again, fits, st)))
 
-def all_same(n: Nat, +t: V.Tried, +u: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, +fits: Bool, st: V.Stay, +e: {bare(t) == bare(u) : V.Tried}) -> {All(n, t, i, names, over, qs, again, fits, st) == All(n, u, i, names, over, qs, again, fits, st) : V.Worked}:
+def all_same(n: Nat, +t: V.Tried, +u: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, fits: Unit -> Bool, st: V.Stay, +e: {bare(t) == bare(u) : V.Tried}) -> {All(n, t, i, names, over, qs, again, fits, st) == All(n, u, i, names, over, qs, again, fits, st) : V.Worked}:
   match n:
     case 0n:
       Equal.cong(V.Tried, V.Worked, x => V.Worked{0n, x}, bare(t), bare(u), e)
     case 1n+(+n):
-      %x_same(t, u, e) : {Go(1n+n, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names(qs, names))) == Go(1n+n, V.Work.of(u, i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, _, V.Asks.names(qs, names))) : V.Worked}
-      go_same(1n+n, V.Work.of(t, i, names, over, qs, again), V.Work.of(u, i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t), V.Asks.names(qs, names)), of_same(t, u, i, names, over, qs, again, e))
+      %x_same(t, u, e) : {Go(1n+n, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t), z => V.Asks.names(qs, names))) == Go(1n+n, V.Work.of(u, i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, _, z => V.Asks.names(qs, names))) : V.Worked}
+      go_same(1n+n, V.Work.of(t, i, names, over, qs, again), V.Work.of(u, i, names, over, qs, again), i, names, over, qs, again, V.Stay.or(fits, st, V.Tried.x(t), z => V.Asks.names(qs, names)), of_same(t, u, i, names, over, qs, again, e))

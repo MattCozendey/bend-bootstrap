@@ -267,6 +267,10 @@ def Lab.false() -> U32:
 def Lab.true() -> U32:
   251658260
 
+# .Tuple
+def Lab.tuple() -> U32:
+  251658263
+
 def EFQ() -> U32:
   201326592
 

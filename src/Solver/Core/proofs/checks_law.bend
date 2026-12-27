@@ -172,14 +172,14 @@ def go_st(+n: Nat, w: V.Work, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.T
     case 1n+m V.Work.run{+t, +r}:
       pay_st(r, t, st, m, i, names, over, qs, again, bad, whole, more, turns, fuel, w => st => go_st(m, w, i, names, over, qs, again, bad, whole, more, turns, fuel, st))
 
-def all_st(n: Nat, t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +fits: Bool, st: V.Stay) ->
+def all_st(n: Nat, t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, fits: Unit -> Bool, st: V.Stay) ->
   {Sn(V.Work.all(n, B.bare(t), i, names, over, qs, again, fits, st), i, names, bad, whole, over, more, turns, fuel) == Sn(V.Work.all(n, t, i, names, over, qs, again, fits, st), i, names, bad, whole, over, more, turns, fuel) : V.Stay}:
   match n t:
     case 0n _:
       {==}
     case 1n+m V.Tried{+w, +x, +p, +o, +f, +rs, +g}:
       +u = {V.Tried{w, x, p, o, f, rs, g} : V.Tried}
-      s = V.Stay.or(fits, st, x, V.Asks.names(qs, names))
+      s = V.Stay.or(fits, st, x, z => V.Asks.names(qs, names))
       Equal.trans(V.Stay, Gsn(1n+m, V.Work.of(B.bare(u), i, names, over, qs, again), i, names, over, qs, again, bad, whole, more, turns, fuel, s),
         Gsn(1n+m, B.Bare.work(V.Work.of(u, i, names, over, qs, again)), i, names, over, qs, again, bad, whole, more, turns, fuel, s), Gsn(1n+m, V.Work.of(u, i, names, over, qs, again), i, names, over, qs, again, bad, whole, more, turns, fuel, s),
         Equal.cong(V.Work, V.Stay, z => Gsn(1n+m, z, i, names, over, qs, again, bad, whole, more, turns, fuel, s), V.Work.of(B.bare(u), i, names, over, qs, again), B.Bare.work(V.Work.of(u, i, names, over, qs, again)), B.of_bare(u, i, names, over, qs, again)),
@@ -188,7 +188,7 @@ def all_st(n: Nat, t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.
 def stays_bare(c: V.Compiled, +fuel: U32, +qs: List<&2, D.Question>, +again: Bool, st: V.Stay) -> {P.Stays(B.Bare(c), fuel, qs, again, st) == P.Stays(c, fuel, qs, again, st) : V.Stay}:
   match c:
     case V.Compiled{+i, +names, +bad, +whole, +over, +t, +more, +turns}:
-      all_st(U32.to_nat(fuel), t, i, names, over, qs, again, bad, whole, more, turns, fuel, V.Instance.fits(i, names, bad), st)
+      all_st(U32.to_nat(fuel), t, i, names, over, qs, again, bad, whole, more, turns, fuel, z => V.Instance.fits(i, names, bad), st)
 
 # The states of the session
 # -------------------------

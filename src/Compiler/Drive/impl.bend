@@ -81,9 +81,15 @@ type Sort is Data:
 type Ent is Data:
   Ent{at: Maybe<&2, Fl.Atom>, nd: Node, so: Sort, up: Maybe<&2, Nat>}
 
+# entries by their numbers: the number 0 at the root; a number 1 + p is the number p / 2 on
+# the left when p is even, else on the right
+type Ix is Data:
+  Ix.tip{}
+  Ix.bin{e: Maybe<&2, Ent>, l: Ix, r: Ix}
+
 # the m names, the last one first, and how many values the code has bound
 type Tab is Data:
-  Tab{es: List<&2, Ent>, m: Nat, n: Nat}
+  Tab{es: Ix, m: Nat, n: Nat}
 
 # States
 # ------
@@ -378,16 +384,95 @@ def Atom.syms(+e: List<&2, Sym>, as: List<&2, Cd.Atom>) -> List<&2, Sym>:
 def Ent.none() -> Ent:
   Ent{None{}, Node.any{}, Sort.any{}, None{}}
 
-# the name i
-def Tab.at(t: Tab, i: Nat) -> Ent:
-  match t:
-    case Tab{es, m, _}:
-      Maybe.default(&2, Ent, List.get(&2, Ent, es, Nat.sub(m, 1n+i)), Ent.none())
+# whether the entry i, when it is not 0, is on the left
+def Ix.side(i: Nat) -> Bool:
+  match i:
+    case 0n:
+      True{}
+    case 1n+p:
+      Nat.is_eq(Nat.mod(p, 2n), 0n)
 
-def Tab.set(t: Tab, i: Nat, e: Ent) -> Tab:
+# left: Ix.side(i)
+def Ix.get.in(t: Ix, left: Bool, +i: Nat) -> Maybe<&2, Ent>:
+  match t left i:
+    case Ix.tip{} _ _:
+      None{}
+    case Ix.bin{e, _, _} _ 0n:
+      e
+    case Ix.bin{_, l, _} True{} 1n+(+p):
+      +k = Nat.div(p, 2n)
+      Ix.get.in(l, Ix.side(k), k)
+    case Ix.bin{_, _, r} False{} 1n+(+p):
+      +k = Nat.div(p, 2n)
+      Ix.get.in(r, Ix.side(k), k)
+
+def Ix.get(t: Ix, +i: Nat) -> Maybe<&2, Ent>:
+  Ix.get.in(t, Ix.side(i), i)
+
+def Ix.one.if(left: Bool, c: Ix) -> Ix:
+  match left:
+    case True{}:
+      Ix.bin{None{}, c, Ix.tip{}}
+    case False{}:
+      Ix.bin{None{}, Ix.tip{}, c}
+
+# the tree that has only e at i; n: more steps than the path takes (i itself)
+def Ix.one(n: Nat, left: Bool, +i: Nat, e: Ent) -> Ix:
+  match n i:
+    case _ 0n:
+      Ix.bin{Some{e}, Ix.tip{}, Ix.tip{}}
+    case 1n+m 1n+(+p):
+      +k = Nat.div(p, 2n)
+      Ix.one.if(left, Ix.one(m, Ix.side(k), k, e))
+    case 0n _:
+      Ix.tip{}
+
+# t with e at i
+def Ix.set.in(t: Ix, left: Bool, +i: Nat, e: Ent) -> Ix:
+  match t left i:
+    case Ix.tip{} _ _:
+      Ix.one(i, left, i, e)
+    case Ix.bin{_, l, r} _ 0n:
+      Ix.bin{Some{e}, l, r}
+    case Ix.bin{e0, l, r} True{} 1n+(+p):
+      +k = Nat.div(p, 2n)
+      Ix.bin{e0, Ix.set.in(l, Ix.side(k), k, e), r}
+    case Ix.bin{e0, l, r} False{} 1n+(+p):
+      +k = Nat.div(p, 2n)
+      Ix.bin{e0, l, Ix.set.in(r, Ix.side(k), k, e)}
+
+def Ix.set(t: Ix, +i: Nat, e: Ent) -> Ix:
+  Ix.set.in(t, Ix.side(i), i, e)
+
+# the entry that the name i reads, of m names: the last one when there is no i
+def Ix.at(lt: Bool, es: Ix, +i: Nat, m: Nat) -> Maybe<&2, Ent>:
+  match lt m:
+    case True{} _:
+      Ix.get(es, i)
+    case False{} 0n:
+      None{}
+    case False{} 1n+p:
+      Ix.get(es, p)
+
+# the name i
+def Tab.at(t: Tab, +i: Nat) -> Ent:
+  match t:
+    case Tab{es, +m, _}:
+      Maybe.default(&2, Ent, Ix.at(Nat.is_lt(i, m), es, i, m), Ent.none())
+
+def Ix.put(lt: Bool, es: Ix, +i: Nat, +m: Nat, e: Ent) -> Ix:
+  match lt m:
+    case True{} _:
+      Ix.set(es, i, e)
+    case False{} 0n:
+      es
+    case False{} 1n+(+p):
+      Ix.set(es, p, e)
+
+def Tab.set(t: Tab, +i: Nat, e: Ent) -> Tab:
   match t:
     case Tab{es, +m, n}:
-      Tab{List.set(&2, Ent, es, Nat.sub(m, 1n+i), e), m, n}
+      Tab{Ix.put(Nat.is_lt(i, m), es, i, m, e), m, n}
 
 def Tab.names(t: Tab) -> Nat:
   match t:
@@ -405,8 +490,8 @@ def Tab.next(t: Tab) -> Sym:
 
 def Tab.add(t: Tab, e: Ent) -> Tab:
   match t:
-    case Tab{es, m, n}:
-      Tab{Con{e, es}, 1n+m, n}
+    case Tab{es, +m, n}:
+      Tab{Ix.set(es, m, e), 1n+m, n}
 
 # the code binds one value more
 def Tab.bind(t: Tab) -> Tab:
@@ -417,8 +502,8 @@ def Tab.bind(t: Tab) -> Tab:
 # a new name for the next value that the code binds
 def Tab.new(t: Tab, nd: Node, so: Sort, up: Maybe<&2, Nat>) -> Tab:
   match t:
-    case Tab{es, m, +n}:
-      Tab{Con{Ent{Some{Fl.Atom.loc{n}}, nd, so, up}, es}, 1n+m, 1n+n}
+    case Tab{es, +m, +n}:
+      Tab{Ix.set(es, m, Ent{Some{Fl.Atom.loc{n}}, nd, so, up}), 1n+m, 1n+n}
 
 # r new names for the next r values
 def Tab.news(r: Nat, t: Tab, +so: Sort, +up: Maybe<&2, Nat>) -> Tab:
@@ -836,12 +921,21 @@ def Ent.is_eq(a: Ent, b: Ent) -> Bool:
     case Ent{x, nd, so, up} Ent{y, ne, sp, uq}:
       Bool.all(Sort.is_eq(so, sp), u => Bool.all(Atom.at_eq(x, y), u => Bool.all(Nat.maybe_eq(up, uq), u => Node.is_eq(nd, ne))))
 
-def Ents.is_eq(as: List<&2, Ent>, bs: List<&2, Ent>) -> Bool:
-  match as bs:
-    case Nil{} Nil{}:
+def Ent.maybe_eq(a: Maybe<&2, Ent>, b: Maybe<&2, Ent>) -> Bool:
+  match a b:
+    case Some{x} Some{y}:
+      Ent.is_eq(x, y)
+    case None{} None{}:
       True{}
-    case Con{a, r} Con{b, s}:
-      Bool.all(Ent.is_eq(a, b), u => Ents.is_eq(r, s))
+    case _ _:
+      False{}
+
+def Ents.is_eq(as: Ix, bs: Ix) -> Bool:
+  match as bs:
+    case Ix.tip{} Ix.tip{}:
+      True{}
+    case Ix.bin{a, l, r} Ix.bin{b, k, s}:
+      Bool.all(Ent.maybe_eq(a, b), u => Bool.all(Ents.is_eq(l, k), u => Ents.is_eq(r, s)))
     case _ _:
       False{}
 
@@ -1438,7 +1532,7 @@ def Visit.end(v: Visit, next: Abs -> AbsSyms) -> AbsSyms:
     case Visit.done{s, b}:
       AbsSyms.con(s, next(b))
     case _:
-      next(Abs{Nil{}, Nil{}, Tab{Nil{}, 0n, 0n}, None{}, False{}})
+      next(Abs{Nil{}, Nil{}, Tab{Ix.tip{}, 0n, 0n}, None{}, False{}})
 
 def Visit.con.end(r: AbsSyms, next: Abs -> AbsSyms) -> AbsSyms:
   match r:
@@ -1505,10 +1599,10 @@ def Abs.frs(+t: Tab, fs: List<&2, Fr>, mk: Mark, b: Abs) -> AbsFrs:
 
 # a template with no names; with one for the value that the block gets
 def Abs.start() -> Abs:
-  Abs{Nil{}, Nil{}, Tab{Nil{}, 0n, 0n}, None{}, True{}}
+  Abs{Nil{}, Nil{}, Tab{Ix.tip{}, 0n, 0n}, None{}, True{}}
 
 def Abs.hole() -> Abs:
-  Abs{Nil{}, Nil{}, Tab.new(Tab{Nil{}, 0n, 0n}, Node.any{}, Sort.any{}, None{}), None{}, True{}}
+  Abs{Nil{}, Nil{}, Tab.new(Tab{Ix.tip{}, 0n, 0n}, Node.any{}, Sort.any{}, None{}), None{}, True{}}
 
 # a template, and what its block captures
 # a template, and what its block captures
@@ -3335,7 +3429,7 @@ def Args.zip(ds: List<&2, Bool>, ss: List<&2, Sym>) -> Sym:
       Sym.nil()
 
 def Tab.args(n: Nat) -> Tab:
-  Tab.news(n, Tab{Nil{}, 0n, 0n}, Sort.any{}, None{})
+  Tab.news(n, Tab{Ix.tip{}, 0n, 0n}, Sort.any{}, None{})
 
 def Kind.sort(k: Maybe<&2, Nt.Num>) -> Sort:
   match k:
@@ -3377,7 +3471,7 @@ def Loop.body(k: List<&2, Word(8n)>, +ds: List<&2, Bool>, t: Tab, sl: Bool) -> T
 
 # the block that knows that the values are of the kinds ks
 def Loop.tpl(k: List<&2, Word(8n)>, ds: List<&2, Bool>, ks: Kinds()) -> Tpl:
-  Loop.body(k, ds, Tab.kinds(ks, Tab{Nil{}, 0n, 0n}), False{})
+  Loop.body(k, ds, Tab.kinds(ks, Tab{Ix.tip{}, 0n, 0n}), False{})
 
 # its plain version, which is one for all kinds
 def Loop.plain(k: List<&2, Word(8n)>, +ds: List<&2, Bool>) -> Tpl:
@@ -3543,7 +3637,7 @@ def St.part.call(s: St, k: List<&2, Word(8n)>, +d: Bool, p: Sym, x: Sym) -> St:
 # arithmetic meets the arithmetic around it, and elsewhere it is only copied.
 
 def Body.short() -> Nat:
-  U32.to_nat(240)
+  U32.to_nat(100)
 
 def Ent.is_num(e: Ent) -> Bool:
   match e:
@@ -4820,15 +4914,34 @@ def Sort.plain(so: Sort) -> Sort:
       s
 
 # es: m names for n values
-def Ents.plain(es: List<&2, Ent>, m: Nat, +n: Nat) -> List<&2, Ent>:
-  match es m:
-    case Con{Ent{Some{Fl.Atom.loc{+j}}, Node.any{}, so, up}, rest} 1n+p:
-      Con{Ent{Some{Fl.Atom.loc{j}}, Node.any{}, Sort.plain(so), up}, Ents.plain(rest, p, j)}
-    case Con{Ent{None{}, +nd, so, up}, rest} 1n+(+p):
-      +r = Ents.plain(rest, p, n)
-      Con{Ent{None{}, nd, Node.sort(nd, so, Tab{r, p, n}), up}, r}
-    case es0 _:
-      es0
+# what Ents.plain does with an entry
+type PK is Data:
+  PK.stop{}
+  PK.loc{j: Nat, so: Sort, up: Maybe<&2, Nat>}
+  PK.none{nd: Node, so: Sort, up: Maybe<&2, Nat>}
+
+def PK.of(e: Maybe<&2, Ent>) -> PK:
+  match e:
+    case Some{Ent{Some{Fl.Atom.loc{j}}, Node.any{}, so, up}}:
+      PK.loc{j, so, up}
+    case Some{Ent{None{}, nd, so, up}}:
+      PK.none{nd, so, up}
+    case _:
+      PK.stop{}
+
+# es: m names for n values; k: what to do with the entry m-1
+def Ents.plain.go(m: Nat, k: PK, +es: Ix, +n: Nat) -> Ix:
+  match m k:
+    case 1n+(+p) PK.loc{+j, so, up}:
+      Ix.set(Ents.plain.go(p, PK.of(Ix.get(es, Nat.sub(p, 1n))), es, j), p, Ent{Some{Fl.Atom.loc{j}}, Node.any{}, Sort.plain(so), up})
+    case 1n+(+p) PK.none{+nd, so, up}:
+      +r = Ents.plain.go(p, PK.of(Ix.get(es, Nat.sub(p, 1n))), es, n)
+      Ix.set(r, p, Ent{None{}, nd, Node.sort(nd, so, Tab{r, p, n}), up})
+    case _ _:
+      es
+
+def Ents.plain(+es: Ix, +m: Nat, +n: Nat) -> Ix:
+  Ents.plain.go(m, PK.of(Ix.get(es, Nat.sub(m, 1n))), es, n)
 
 # the same names, but not which of the values that the block gets are numbers: so the blocks
 # that differ only in this have one plain version
@@ -5508,12 +5621,22 @@ def First.con(at: Maybe<&2, Fl.Atom>, i: Nat, lo: Nat, hi: Nat, rest: List<&2, S
 
 # the names of the entries es that are one of the values from lo to hi, without hi; m:
 # how many entries there are
-def Ents.first(es: List<&2, Ent>, m: Nat, +lo: Nat, +hi: Nat) -> List<&2, Sym>:
-  match es m:
-    case Con{Ent{at, _, _, _}, rest} 1n+(+i):
-      First.con(at, i, lo, hi, Ents.first(rest, i, lo, hi))
-    case _ _:
+def Ent.place.of(e: Maybe<&2, Ent>) -> Maybe<&2, Fl.Atom>:
+  match e:
+    case Some{Ent{at, _, _, _}}:
+      at
+    case None{}:
+      None{}
+
+def Ents.first.go(m: Nat, +es: Ix, +lo: Nat, +hi: Nat) -> List<&2, Sym>:
+  match m:
+    case 1n+(+i):
+      First.con(Ent.place.of(Ix.get(es, i)), i, lo, hi, Ents.first.go(i, es, lo, hi))
+    case 0n:
       Nil{}
+
+def Ents.first(+es: Ix, m: Nat, +lo: Nat, +hi: Nat) -> List<&2, Sym>:
+  Ents.first.go(m, es, lo, hi)
 
 # the names of the first n values that a block of the way w captured. A frame's block
 # ignores the value that it waited for
