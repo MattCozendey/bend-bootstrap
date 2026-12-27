@@ -46,8 +46,16 @@ def Bytes.tt(k: X.Bytes, first: Bool) -> X.Bytes:
       Bytes.tt.if(Code.is_plain(c, first), u0 => Con{b, t}, u0 => Con{u, Bool.pick(X.Bytes, U32.is_eq(c, 95), Con{u, t}, Hex.code(c, Con{u, t}))})
 
 # the kernel's name for the name k of the source
-def Name.tt(k: U32) -> S.C(U32):
-  S.C.bind(X.Bytes, U32, S.C.text(k), t => S.C.name(Bytes.tt(t, True{})))
+def Name.tt.got(m: Maybe<&2, U32>, +k: U32) -> S.C(U32):
+  match m:
+    case Some{j}:
+      S.C.pure(U32, j)
+    case None{}:
+      S.C.bind(X.Bytes, U32, S.C.text(k), t => S.C.bind(U32, U32, S.C.name(Bytes.tt(t, True{})),
+        +j => S.C.bind(Unit, U32, S.C.step(s => S.St.with_tt(s, k, j)), u => S.C.pure(U32, j))))
+
+def Name.tt(+k: U32) -> S.C(U32):
+  S.C.bind(Maybe<&2, U32>, U32, S.C.read(Maybe<&2, U32>, s => T.Tab.get(U32, S.St.tt(s), k)), m => Name.tt.got(m, k))
 
 def Em.get() -> S.C(S.Em):
   S.C.read(S.Em, s => S.St.em(s))
@@ -351,8 +359,8 @@ def Em.undo(old: S.Em, new: S.Em) -> S.Em:
 
 def St.undo(old: S.St, new: S.St) -> S.St:
   match old new:
-    case S.St{h, bk, _, now, model, said, em} S.St{_, _, ns, _, _, _, en}:
-      S.St{h, bk, ns, now, model, said, Em.undo(em, en)}
+    case S.St{h, bk, _, now, model, said, em, _} S.St{_, _, ns, _, _, _, en, tt}:
+      S.St{h, bk, ns, now, model, said, Em.undo(em, en), tt}
 
 def Exn.is_group(x: S.Exn, key: U32) -> Bool:
   match x:
