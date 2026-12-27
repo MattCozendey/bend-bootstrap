@@ -28,6 +28,10 @@ import ./solver_named.bend as Nd
 import ./ones_put.bend as Op
 import ./solver_run.bend as R
 import ./names_once.bend as No
+import ./ones_known.bend as Ok
+import ./part_known.bend as Pk
+import ./sealed.bend as Se
+import ./solver_names.bend as Ns
 
 # The core that stays
 # ===================
@@ -428,11 +432,58 @@ def defs_clean(ds: Defs(), +ks: Names(), h: Is(V.Hints.none(V.Hints.bad(ds, V.Na
       defs_clean_step(V.Term.bad(T, n, V.Term.bad(v, n, None{})), k, T, v, o, ks, rest, {==}, h, hr => defs_clean(rest, ks, hr))
 
 # the core that stays said 1 of the def k of a book that fits
+def def_name(m: Maybe<&2, Bk.Def>) -> Bytes():
+  match m:
+    case Some{Bk.Def{k, _, _, _}}:
+      k
+    case None{}:
+      Nil{}
+
+def def_flag(m: Maybe<&2, Bk.Def>) -> Bool:
+  match m:
+    case Some{Bk.Def{_, _, _, o}}:
+      o
+    case None{}:
+      False{}
+
+def opaque_head(+n: Bytes(), -T: Bk.Term, -v: Bk.Term, +o: Bool, +r: Defs(), +k: Bytes(), -T2: Bk.Term, -v2: Bk.Term, +g: {Some{Bk.Def{n, T, v, o}} == Some{Bk.Def{k, T2, v2, True{}}} : Maybe<&2, Bk.Def>}) ->
+  Is(Sl.Defs.is_opaque(Con{Bk.Def{n, T, v, o}, r}, k)):
+  +en : {n == k : Bytes()} = Equal.cong(Maybe<&2, Bk.Def>, Bytes(), m => def_name(m), Some{Bk.Def{n, T, v, o}}, Some{Bk.Def{k, T2, v2, True{}}}, g)
+  +eo : {o == True{} : Bool} = Equal.cong(Maybe<&2, Bk.Def>, Bool, m => def_flag(m), Some{Bk.Def{n, T, v, o}}, Some{Bk.Def{k, T2, v2, True{}}}, g)
+  %Equal.sym(Bool, o, True{}, eo) : Is(Bool.or(Bool.and(Th.Names.has([k], n), _), Sl.Defs.is_opaque(r, k)))
+  %Equal.sym(Bytes(), n, k, en) : Is(Bool.or(Bool.and(Th.Names.has([k], _), True{}), Sl.Defs.is_opaque(r, k)))
+  %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : Is(Bool.or(Bool.and(Bool.or(_, False{}), True{}), Sl.Defs.is_opaque(r, k)))
+  {==}
+
+# an opaque def of the name k makes k opaque in the book
+def opaque_at(ds: Defs(), +j: Nat, +k: Bytes(), -T: Bk.Term, -v: Bk.Term, g: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{k, T, v, True{}}} : Maybe<&2, Bk.Def>}) -> Is(Sl.Defs.is_opaque(ds, k)):
+  match ds j:
+    case Nil{} _:
+      K.none.some(Bk.Def, Is(False{}), Bk.Def{k, T, v, True{}}, g)
+    case Con{Bk.Def{+n, T0, v0, +o}, +r} 0n:
+      opaque_head(n, T0, v0, o, r, k, T, v, g)
+    case Con{Bk.Def{+n, T0, v0, +o}, +r} 1n+p:
+      Ns.or.r(Bool.and(Th.Names.has([k], n), o), Sl.Defs.is_opaque(r, k), opaque_at(r, p, k, T, v, g))
+
+def kept_seal(o: Bool, +ds: Defs(), +j: Nat, +k: Bytes(), +T: Bk.Term, +v: Bk.Term, +X: Defs(), ex: {ds == X : Defs()}, g: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}) ->
+  Se.Seal<ds, j, X, X, Sl.Defs.is_opaque(X, k)>:
+  match o:
+    case True{}:
+      Se.Seal.opaque{(%ex : Is(Sl.Defs.is_opaque(_, k)); opaque_at(ds, j, k, T, v, g))}
+    case False{}:
+      Se.Seal.both{(%Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, j), Some{Bk.Def{k, T, v, False{}}}, g) : {Se.Got.flag(_) == False{} : Bool}; {==}), Pk.heads_refl(Se.Sealed(X))}
+
 def kept_at(+i: D.Instance, +world: List<&2, Bk.Term>, +hf: Sp.Fits(i), +k: Bytes(), +b: Word(8n), sa: Sp.Said.At<D.Instance.fill(i, world), k, b>, one: {V.Byte.is_one(b) == True{} : Bool},
   closed: Is(Sl.Defs.within(D.Instance.fill(i, world), Sl.Defs.names(D.Instance.fill(i, world))))) -> Sp.Kept.At<D.Instance.fill(i, world), k>:
   match sa:
-    case Sp.Said.At{+n, +at, told}:
-      Sp.Kept.At{n, R.found_of(D.Instance.fill(i, world), n, b, one, told), at, No.fill_count(i, world, hf, n, k, at), closed}
+    case Sp.Said.At{+n, Sp.Def.At{Bk.Def{+dk, +T, +v, +o}, +g, +nm}, told}:
+      +ds = D.Instance.fill(i, world)
+      +ks = Sl.Defs.names(ds)
+      +ek = Ok.keep_names(ds)
+      +g2 : {List.get(&2, Bk.Def, ds, n) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>} = (%nm : {List.get(&2, Bk.Def, ds, n) == Some{Bk.Def{_, T, v, o}} : Maybe<&2, Bk.Def>}; g)
+      +at : Sp.Def.At<ds, n, k> = Sp.Def.At{Bk.Def{dk, T, v, o}, g, nm}
+      Sp.Kept.At{ds, n, ks, R.found_of(ds, n, b, one, told), at, (%nm : Is(Th.Names.has(ks, _)); No.has_at(ds, n, Bk.Def{dk, T, v, o}, g)), {==},
+        (%ek : Is(Sl.Defs.within(_, ks)); closed), No.fill_count(i, world, hf, n, k, at), kept_seal(o, ds, n, k, T, v, D.Defs.keep(ds, ks), ek, g2)}
 
 # A book that fits has no hole
 # ----------------------------

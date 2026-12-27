@@ -54,8 +54,8 @@ def step(b: Bool, +room: Bool, +w: World(), -world: World(), -rest: Unit -> V.Sa
 
 def holds_at(t: V.Tried, +i: D.Instance, +js: R.Names(), +ks: R.Names(), h: Is(V.Tried.has(t, js)), hc: Closed(i, V.Tried.world(t), ks)) -> Is(Kn.Holds.at(t, i, js, ks)):
   match t:
-    case V.Tried{+w, +x, +ps, _, +fs, _, _}:
-      K.and.i(Bool.or(V.Parts.all(js, ps), V.Fails.clear(fs, js, V.Names.part(js, x))), Sl.Defs.within(D.Defs.keep(D.Instance.fill(i, w), ks), ks), h, hc)
+    case V.Tried{+w, +x, +ps, +os, +fs, _, _}:
+      K.and.i(Bool.or(V.Known.all(js, ps, os), V.Fails.clear(fs, js, V.Names.part(js, x))), Sl.Defs.within(D.Defs.keep(D.Instance.fill(i, w), ks), ks), h, hc)
 
 def here(+t: V.Tried, +i: D.Instance, +js: R.Names(), +ks: R.Names(), +more: List<&2, V.Tried>, +world: World(), hc: Closed(i, world, ks), h: Is(V.Tried.has(t, js)), ew: {V.Tried.world(t) == world : World()}) -> Is(Kn.Holds(Con{t, more}, i, js, ks)):
   Fo.or_l(Kn.Holds.at(t, i, js, ks), Kn.Holds(more, i, js, ks), holds_at(t, i, js, ks, h, (%Equal.sym(World(), V.Tried.world(t), world, ew) : Closed(i, _, ks); hc)))
@@ -81,7 +81,7 @@ def goals(g: V.Glance, +i: D.Instance, +names: Nm.Trie<Bool>, +whole: Bool, +t: 
 def asks(+i: D.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +whole: Bool, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +js: R.Names(), +ks: R.Names(), +world: World(), +hc: Closed(i, world, ks), +ok: Sp.Tried.Ok(i, t),
   e: Lists(V.Ask.say(V.Ask.goals{js}, i, names, bad, whole, t, more, turns, room), world)) -> Is(Kn.Holds(Con{t, more}, i, js, ks)):
   +g = V.Glance.get(t, Sl.Instance.open(i), names, bad, js)
-  step(V.Parts.all(js, V.Tried.parts(t)), room, V.Tried.world(t), world, u => V.Goals.say(g, i, names, whole, V.Tried.world(t), more, turns, room, js), Is(Kn.Holds(Con{t, more}, i, js, ks)), e,
+  step(V.Known.all(js, V.Tried.parts(t), V.Tried.ones(t)), room, V.Tried.world(t), world, u => V.Goals.say(g, i, names, whole, V.Tried.world(t), more, turns, room, js), Is(Kn.Holds(Con{t, more}, i, js, ks)), e,
     h => ew => here(t, i, js, ks, more, world, hc, Fo.parts_say(t, js, h), ew),
     e2 => goals(g, i, names, whole, t, more, turns, room, js, ks, world, hc, h => Fo.look_clear(t, i, Sl.Instance.open(i), names, bad, js, ok, h), e2))
 

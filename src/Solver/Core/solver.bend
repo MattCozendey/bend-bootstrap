@@ -302,13 +302,13 @@ def Parts.all(ks: List<&2, List<&2, Word(8n)>>, +ps: List<&2, Part>) -> Bool:
     case Con{k, rest}:
       Bool.and(Parts.has(ps, k), Parts.all(rest, ps))
 
-# each def of the names is proven by itself: a part has it, or the core that stays said 1 of it
+# each def of the names is proven by itself: a part has it, or it has a 1 that stands (of a small book, or of the core that stays)
 def Known.all(ks: List<&2, List<&2, Word(8n)>>, +ps: List<&2, Part>, +ones: Nm.Trie<O.One>) -> Bool:
   match ks:
     case Nil{}:
       True{}
     case Con{+k, rest}:
-      Bool.and(Bool.or(Parts.has(ps, k), O.Ones.kept(ones, k)), Known.all(rest, ps, ones))
+      Bool.and(Bool.or(Parts.has(ps, k), O.Ones.has(ones, k)), Known.all(rest, ps, ones))
 
 def Names.same(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>) -> Bool:
   match a b:
@@ -2139,10 +2139,12 @@ def Tried.kept(r: List<&2, Word(8n)> & C.Core, +j: Job, +t: Tried, +at: Nm.Trie<
 def Tried.run(+j: Job, +t: Tried) -> Tried:
   Job.run(j, t)
 
-# the run, in the core that stays when it serves the run
+# The run, in the core that stays when it serves the run. That core is not asked for the defs that are known when the
+# run starts (Job.again), so these are known after it
 def Job.ran(stays: Bool, +j: Job, +t: Tried, st: Stay) -> Tried & Stay:
   match stays st:
     case True{} Stay.kept{c, +at}:
+      +j = Job.again(j, t)
       Tried.kept(Kept.job(j, Tried.x(t), at, c), j, t, at)
     case _ st:
       (Tried.run(j, t), st)
