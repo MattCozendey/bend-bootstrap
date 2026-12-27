@@ -18,6 +18,7 @@ import ./solver_reads.bend as Rd
 import ./solver_rows.bend as Rw
 import ./solver_work.bend as Wk
 import ./solver_went.bend as Wt
+import ./solver_stay.bend as St
 
 # The solver meets the contract: Law.Meets
 # ========================================
@@ -374,16 +375,16 @@ def Out(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2
   Contract.GetPageAndNextSessionAndRemainingFuelAndDoneFromSessionAndFuelAndLimits.Sound.Of(D.domain(), Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, batch, implied, s, fuel, limits, x)
 
 def session(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, rest: Qs(), -c0: V.Compiled, -held0: P.Held(X), +batch: Qs(), +next: Nat, +again: Bool, +c: V.Compiled, -held: P.Held(X), +i: D.Instance, -implied: Contract.ImpliedVerdict, -fuel: U32, -spare: U32, +limits: Contract.Limits,
-  lf: {U32.is_le(spare, fuel) == True{} : Bool}, +r: Sp.Represents(c, i), +er: {rest == D.Questions.drop(P.Limits.m(limits), D.Questions.drop(next, batch)) : Qs()}) ->
-  Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{Old(c0, batch, next, again), held0}, fuel, limits,
-    Se.Solved.held(X, V.Session.of(rest, c, batch, Nat.add(next, P.Limits.m(limits)), again, The(P.Limits.m(limits), batch, next, c, P.Limits.room(limits)), spare), held)):
+  lf: {U32.is_le(spare, fuel) == True{} : Bool}, +r: Sp.Represents(c, i), +er: {rest == D.Questions.drop(P.Limits.m(limits), D.Questions.drop(next, batch)) : Qs()}, -st0: V.Stay, -st: V.Stay, hs: Sp.Stay.Ok(st, Sp.Stay.book(i))) ->
+  Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{Old(c0, batch, next, again), held0, st0}, fuel, limits,
+    Se.Solved.held(X, V.Session.of(rest, c, batch, Nat.add(next, P.Limits.m(limits)), again, The(P.Limits.m(limits), batch, next, c, P.Limits.room(limits)), spare), held, st)):
   match rest:
     case Nil{}:
-      Tuple{lf, Tuple{Sp.Serves.Of{r, {==}, Equal.sym(Qs(), D.Questions.drop(0n, batch), batch, P.drop_zero(batch))}, Tuple{page(~X, ~make, ~edit, ~propose, ~steps, batch, next, c, i, limits, r), Tuple{
+      Tuple{lf, Tuple{Tuple{Sp.Serves.Of{r, {==}, Equal.sym(Qs(), D.Questions.drop(0n, batch), batch, P.drop_zero(batch))}, hs}, Tuple{page(~X, ~make, ~edit, ~propose, ~steps, batch, next, c, i, limits, r), Tuple{
         at => h => cover_nil(c0, P.Limits.m(limits), batch, next, again, c, P.Limits.room(limits), i, implied, er, at, h),
         done => at => asks => Sp.And{asks, {==}}}}}}
     case Con{+q, +more}:
-      Tuple{lf, Tuple{Sp.Serves.Of{r, {==}, Equal.trans(Qs(), Con{q, more}, D.Questions.drop(P.Limits.m(limits), D.Questions.drop(next, batch)), D.Questions.drop(Nat.add(next, P.Limits.m(limits)), batch), er, drop_add(next, P.Limits.m(limits), batch))},
+      Tuple{lf, Tuple{Tuple{Sp.Serves.Of{r, {==}, Equal.trans(Qs(), Con{q, more}, D.Questions.drop(P.Limits.m(limits), D.Questions.drop(next, batch)), D.Questions.drop(Nat.add(next, P.Limits.m(limits)), batch), er, drop_add(next, P.Limits.m(limits), batch))}, hs},
         Tuple{page(~X, ~make, ~edit, ~propose, ~steps, batch, next, c, i, limits, r), Tuple{
           at => h => cover_con(c0, P.Limits.m(limits), batch, next, again, c, P.Limits.room(limits), i, implied, Con{q, more}, at, h),
           done => at => asks => Sp.And{asks, F.or_l(again, Nat.is_lt(at, Nat.add(next, P.Limits.m(limits))), done)}}}}}
@@ -391,30 +392,32 @@ def session(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
 # The four laws
 # -------------
 
-def page_end(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +batch: Qs(), -implied: Contract.ImpliedVerdict, -c: V.Compiled, -held0: P.Held(X), +next: Nat, +again: Bool, -fuel: U32, +limits: Contract.Limits, +c2: V.Compiled, -held: P.Held(X), -fuel2: U32, w: Rw.Went<i, c, fuel, c2, fuel2>) ->
-  Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{Old(c, batch, next, again), held0}, fuel, limits, P.Given(X, c2, held, batch, D.Questions.drop(next, batch), next, again, limits, fuel2)):
+def page_end(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +batch: Qs(), -implied: Contract.ImpliedVerdict, -c: V.Compiled, -held0: P.Held(X), -st0: V.Stay, +next: Nat, +again: Bool, -fuel: U32, +limits: Contract.Limits, +c2: V.Compiled, -held: P.Held(X), -fuel2: U32, -st: V.Stay, w: Rw.Went<i, c, fuel, c2, fuel2>, hs: Sp.Stay.Ok(st, Sp.Stay.book(i))) ->
+  Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{Old(c, batch, next, again), held0, st0}, fuel, limits, P.Given(X, c2, held, batch, D.Questions.drop(next, batch), next, again, limits, fuel2, st)):
   match w:
     case Rw.Went{+r, le, _}:
-      session(~X, ~make, ~edit, ~propose, ~steps, D.Questions.drop(P.Limits.m(limits), D.Questions.drop(next, batch)), c, held0, batch, next, again, c2, held, i, implied, fuel, fuel2, limits, le, r, {==})
+      session(~X, ~make, ~edit, ~propose, ~steps, D.Questions.drop(P.Limits.m(limits), D.Questions.drop(next, batch)), c, held0, batch, next, again, c2, held, i, implied, fuel, fuel2, limits, le, r, {==}, st0, st, hs)
 
-def page_held(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +batch: Qs(), -implied: Contract.ImpliedVerdict, +c: V.Compiled, held: P.Held(X), -held0: P.Held(X), +next: Nat, +again: Bool, +fuel: U32, +limits: Contract.Limits, +r: Sp.Represents(c, i)) ->
-  Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{Old(c, batch, next, again), held0}, fuel, limits, P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, batch, again), held, batch, again), batch, D.Questions.drop(next, batch), next, again, limits)):
-  Wt.went(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, batch, held, again, r, x => Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{Old(c, batch, next, again), held0}, fuel, limits, P.After(X, x, batch, D.Questions.drop(next, batch), next, again, limits)),
-    +c2 => held2 => +fuel2 => more => w => P.after(X, c2, held2, fuel2, more, batch, D.Questions.drop(next, batch), next, again, limits, x => Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{Old(c, batch, next, again), held0}, fuel, limits, x),
-      page_end(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, c, held0, next, again, fuel, limits, P.Seen(c2, D.Questions.drop(next, batch), limits), held2, fuel2, Wt.look(i, c, fuel, limits, D.Questions.drop(next, batch), c2, fuel2, w))))
-
-def page_go(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +batch: Qs(), -implied: Contract.ImpliedVerdict, +c: V.Compiled, held: P.Held(X), +next: Nat, +again: Bool, +fuel: U32, +limits: Contract.Limits, +r: Sp.Represents(c, i)) ->
-  Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{Old(c, batch, next, again), held}, fuel, limits, P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, batch, again), held, batch, again), batch, D.Questions.drop(next, batch), next, again, limits)):
-  page_held(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, c, held, held, next, again, fuel, limits, r)
+# the page after the work z of the core
+def page_paid(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, z: V.Paid & V.Stay, -held: P.Held(X), +i: D.Instance, +batch: Qs(), -implied: Contract.ImpliedVerdict, +c: V.Compiled, -st0: V.Stay, +next: Nat, +again: Bool, +fuel: U32, +limits: Contract.Limits,
+  hw: Rw.Ran.Ok(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, held, batch, again, z)) ->
+  Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{Old(c, batch, next, again), held, st0}, fuel, limits, Se.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, z, held, P.Limits.m(limits), P.Limits.room(limits), batch, D.Questions.drop(next, batch), next, again)):
+  match z limits hw:
+    case Tuple{V.Paid{+c1, +f1}, st} Contract.Limits{+a, +b, +x, +y} Tuple{wk, hs}:
+      +l : Contract.Limits = Contract.Limits{a, b, x, y}
+      wk(u => Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{Old(c, batch, next, again), held, st0}, fuel, l, P.After(X, u, batch, D.Questions.drop(next, batch), next, again, l, st)),
+        +c2 => held2 => +fuel2 => more => w => P.after(X, c2, held2, fuel2, more, batch, D.Questions.drop(next, batch), next, again, l, st, u => Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{Old(c, batch, next, again), held, st0}, fuel, l, u),
+          page_end(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, c, held, st0, next, again, fuel, l, P.Seen(c2, D.Questions.drop(next, batch), l), held2, fuel2, st, Wt.look(i, c, fuel, l, D.Questions.drop(next, batch), c2, fuel2, w), hs)))
 
 def page_law(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +batch: Qs(), -implied: Contract.ImpliedVerdict, s: Se.Session<X>, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits) -> Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, s, fuel, limits, Se.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits)):
-  match s h:
-    case Se.Session{V.Session{+c, +asked, +left, +next, +again}, held, _} Sp.Serves.Of{+r, +eb, +el}:
-      %Equal.sym(P.Solved(X), Se.Solver.page(~X, ~make, ~edit, ~propose, ~steps, Se.Session{V.Session{c, asked, left, next, again}, held}, fuel, limits), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, asked, again), held, asked, again), asked, left, next, again, limits),
-        P.paged(~X, ~make, ~edit, ~propose, ~steps, c, held, asked, left, next, again, fuel, limits)) : Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{V.Session{c, asked, left, next, again}, held}, fuel, limits, _)
-      %Equal.sym(Qs(), left, D.Questions.drop(next, asked), el) : Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{V.Session{c, asked, _, next, again}, held}, fuel, limits, P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, asked, again), held, asked, again), asked, _, next, again, limits))
-      %Equal.sym(Qs(), asked, batch, eb) : Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{V.Session{c, _, D.Questions.drop(next, _), next, again}, held}, fuel, limits, P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, _, again), held, _, again), _, D.Questions.drop(next, _), next, again, limits))
-      page_go(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, c, held, next, again, fuel, limits, r)
+  match s h limits:
+    case Se.Session{V.Session{+c, +asked, +left, +next, +again}, held, st} Tuple{Sp.Serves.Of{+r, +eb, +el}, hs} Contract.Limits{+a, +b, +x, +y}:
+      +l : Contract.Limits = Contract.Limits{a, b, x, y}
+      %Equal.sym(Qs(), left, D.Questions.drop(next, asked), el) : Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{V.Session{c, asked, _, next, again}, held, st}, fuel, l, Se.Solver.page(~X, ~make, ~edit, ~propose, ~steps, Se.Session{V.Session{c, asked, _, next, again}, held, st}, fuel, l))
+      %Equal.sym(Qs(), asked, batch, eb) : Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{V.Session{c, _, D.Questions.drop(next, _), next, again}, held, st}, fuel, l, Se.Solver.page(~X, ~make, ~edit, ~propose, ~steps, Se.Session{V.Session{c, _, D.Questions.drop(next, _), next, again}, held, st}, fuel, l))
+      Wt.went(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, batch, held, again, st, r, hs,
+        z => Out(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, Se.Session{Old(c, batch, next, again), held, st}, fuel, l, Se.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, z, held, U32.to_nat(a), Bool.not(U32.is_zero(b)), batch, D.Questions.drop(next, batch), next, again)),
+        z => hw => page_paid(~X, ~make, ~edit, ~propose, ~steps, z, held, i, batch, implied, c, st, next, again, fuel, l, hw))
 
 def start_none(-c: V.Compiled, -batch: Qs(), +at: Nat, h: Sp.Covers(V.Session{c, batch, batch, 0n, False{}}, at)) -> Empty:
   match h:
@@ -424,17 +427,17 @@ def start_none(-c: V.Compiled, -batch: Qs(), +at: Nat, h: Sp.Covers(V.Session{c,
 def end_law(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, -i: D.Instance, -batch: Qs(), -implied: Contract.ImpliedVerdict, s: Se.Session<X>, h: Sp.Session.Serves(X, s, i, batch, implied)) ->
   Contract.GetCompiledInstanceAndQuestionBatchFromSession.Sound.Of(D.domain(), Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, batch, Se.Solver.end(~X, s)):
   match s h:
-    case Se.Session{V.Session{c, asked, rest, next, again}, held, _} Sp.Serves.Of{r, +eb, el}:
-      Tuple{r, at => Equal.cong(Qs(), Maybe<&1, D.Question>, qs => D.question_at(qs, at), asked, batch, eb)}
+    case Se.Session{V.Session{c, asked, rest, next, again}, held, st} Tuple{Sp.Serves.Of{r, +eb, el}, hs}:
+      Tuple{Tuple{r, hs}, at => Equal.cong(Qs(), Maybe<&1, D.Question>, qs => D.question_at(qs, at), asked, batch, eb)}
 
 def compile_law(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +fuel: U32) -> Contract.GetCompiledInstanceAndRemainingFuelFromInstanceAndFuel.Sound.Of(D.domain(), Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, fuel, Se.Solver.compile(~X, i, fuel)):
-  Tuple{Nums.u32_le_refl(fuel), Wk.compiled(i)}
+  Tuple{Nums.u32_le_refl(fuel), Tuple{Wk.compiled(i), St.compiled_stay(V.Compiled.of(i), i, Wk.compiled(i))}}
 
 def start_law(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, -i: D.Instance, c: Se.Kept<X>, r: Sp.Kept.Represents(X, c, i), +batch: Qs(), implied: Contract.ImpliedVerdict) ->
   Contract.GetSessionFromCompiledInstanceAndQuestionBatchAndImpliedVerdict.Sound.Of(D.domain(), Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, batch, implied, Se.Solver.start(~X, c, batch, implied)):
-  match c:
-    case Se.Kept{c, held, _}:
-      Tuple{Sp.Serves.Of{r, {==}, Equal.sym(Qs(), D.Questions.drop(0n, batch), batch, P.drop_zero(batch))}, at => h => start_none(c, batch, at, h)}
+  match c r:
+    case Se.Kept{c, held, st} Tuple{r, hs}:
+      Tuple{Tuple{Sp.Serves.Of{r, {==}, Equal.sym(Qs(), D.Questions.drop(0n, batch), batch, P.drop_zero(batch))}, hs}, at => h => start_none(c, batch, at, h)}
 
 # Law.Meets, for any proposer
 def law_meets(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Meets(Sp.solver(~X, ~make, ~edit, ~propose, ~steps)):

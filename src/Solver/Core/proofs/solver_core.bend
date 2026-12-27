@@ -39,7 +39,7 @@ def Core.By(+i: S.Instance, +c: V.Compiled, +fuel: U32, +qs: List<&2, S.Question
 def Fits(+i: S.Instance) -> Bool:
   V.Instance.fits(i, Sp.Names.marked(i), Bad(i))
 
-# PENDING (asked of the coordinator): the work of n units, with the core that stays
+# the work of n units, with the core that stays (./solver_worked.bend)
 def all_st(n: Nat, +t: V.Tried, +i: S.Instance, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, st: V.Stay, h: Sp.Tried.Ok(i, t), hs: Sp.Stay.Ok(st, Sp.Stay.book(i)),
   ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}) ->
   @-G: (V.Worked & V.Stay -> Type) -> (@y: V.Worked & V.Stay -> W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, y)) -> G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, y))> -> Sp.Stay.Ok(Pair.snd(V.Worked, V.Stay, y), Sp.Stay.book(i)) -> G(y)) ->
