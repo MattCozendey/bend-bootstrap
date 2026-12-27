@@ -41,18 +41,19 @@ def idleF : Term := ctor "compact_3a_Mode.idle" []
 wreds! u_go [unp "next"] := [("Nil", cl (unp "go") [(Q1, ctor "Nil" []), (Q1, Var 0)]),
   ("Some", cl (unp "go") [(Q1, ctor "Con" [Var 0, Var 1]), (Q1, ctor "Some" [Var 2])])]
 wreds! u_next [unp "idle", "List.append", unp "add", unp "copy", unp "part", "U32.to__nat", unp "index", "Num.next", "Byte.to__u32", "U32.is__eq",
-    "U32.lit253", "U32.lit254", "U32.lit255"] :=
+    "U32.lit253", "U32.lit254", "U32.lit255", "U32.lit6"] :=
   [("idle", cl (unp "next") [(Q1, uF (Var 0) (Var 1) (Var 2) idleF), (Q2, Var 3)]),
    ("tag", cl (unp "next") [(Q1, uF (Var 0) (Var 1) (Var 2) (ctor "compact_3a_Mode.tag" [Var 4])), (Q2, Var 3)]),
    ("ref0", cl (unp "next") [(Q1, uF (Var 0) (Var 1) (Var 2) (ctor "compact_3a_Mode.ref" [list []])), (Q2, Var 3)]),
    ("ref1", cl (unp "next") [(Q1, uF (Var 0) (Var 1) (Var 2) (ctor "compact_3a_Mode.ref" [list [Var 4]])), (Q2, Var 3)]),
    ("ref2", cl (unp "next") [(Q1, uF (Var 0) (Var 1) (Var 2) (ctor "compact_3a_Mode.ref" [list [Var 4, Var 5]])), (Q2, Var 3)]),
-   ("ref3", cl (unp "next") [(Q1, uF (Var 0) (Var 1) (Var 2) (ctor "compact_3a_Mode.ref" [list [Var 4, Var 5, Var 6]])), (Q2, Var 3)]),
-   ("ref4", cl (unp "next") [(Q1, uF (Var 0) (Var 1) (Var 2) (ctor "compact_3a_Mode.ref" [ctor "Con" [Var 4, ctor "Con" [Var 5, ctor "Con" [Var 6, ctor "Con" [Var 7, Var 8]]]]])), (Q2, Var 3)])]
-wreds! u_idle [unp "end"] := [("begin", cl (unp "idle") [(Q1, bf true), (Q1, Var 0), (Q1, Var 1), (Q1, Var 2), (Q1, Var 3), (Q1, Var 4), (Q1, Var 5)]),
-  ("end", cl (unp "idle") [(Q1, bf false), (Q1, bf true), (Q1, Var 1), (Q1, Var 2), (Q1, Var 3), (Q1, Var 4), (Q1, Var 5)]),
-  ("ref", cl (unp "idle") [(Q1, bf false), (Q1, bf false), (Q1, bf true), (Q1, Var 2), (Q1, Var 3), (Q1, Var 4), (Q1, Var 5)]),
-  ("tag", cl (unp "idle") [(Q1, bf false), (Q1, bf false), (Q1, bf false), (Q1, Var 2), (Q1, Var 3), (Q1, Var 4), (Q1, Var 5)])]
+   ("ref3", cl (unp "next") [(Q1, uF (Var 0) (Var 1) (Var 2) (ctor "compact_3a_Mode.ref" [ctor "Con" [Var 4, ctor "Con" [Var 5, ctor "Con" [Var 6, Var 7]]]])), (Q2, Var 3)])]
+wreds! u_idle [unp "end", "List.append", unp "add"] :=
+  [("begin", cl (unp "idle") [(Q1, bf true), (Q1, Var 0), (Q1, Var 1), (Q1, Var 2), (Q2, Var 3), (Q1, Var 4), (Q1, Var 5), (Q1, Var 6)]),
+  ("end", cl (unp "idle") [(Q1, bf false), (Q1, bf true), (Q1, Var 0), (Q1, Var 1), (Q2, Var 2), (Q1, Var 3), (Q1, Var 4), (Q1, Var 5)]),
+  ("ref", cl (unp "idle") [(Q1, bf false), (Q1, bf false), (Q1, bf true), (Q1, Var 0), (Q2, Var 1), (Q1, Var 2), (Q1, Var 3), (Q1, Var 4)]),
+  ("tag", cl (unp "idle") [(Q1, bf false), (Q1, bf false), (Q1, bf false), (Q1, bf true), (Q2, Var 0), (Q1, Var 1), (Q1, Var 2), (Q1, Var 3)]),
+  ("tok", cl (unp "idle") [(Q1, bf false), (Q1, bf false), (Q1, bf false), (Q1, bf false), (Q2, Var 0), (Q1, Var 1), (Q1, Var 2), (Q1, Var 3)])]
 wreds! u_end [unp "ended", "Bool.and", unp "one", unp "run", "U32.is__lt", "U32.from__nat", "List.length", unp "ROOM", unp "empty"] :=
   [("Con", cl (unp "end") [(Q1, ctor "Con" [Var 0, Var 1]), (Q1, Var 2), (Q2, Var 3)])]
 wreds! u_ended := [("True", cl (unp "ended") [(Q1, bf true), (Q1, Var 0)])]
@@ -70,7 +71,7 @@ wreds! u_book ["Book.read"] := [("Some", cl (unp "book") [(Q1, ctor "Some" [Var 
 wreds! u_read [unp "go", unp "start"] := [("all", cl (unp "read") [(Q1, Var 0)])]
 wreds! u_start := [("all", Ref (unp "start"))]
 wreds! u_empty := [("all", Ref (unp "empty"))]
-wreds! u_lit := [("a", Ref "U32.lit253"), ("b", Ref "U32.lit254"), ("c", Ref "U32.lit255")]
+wreds! u_lit := [("a", Ref "U32.lit253"), ("b", Ref "U32.lit254"), ("c", Ref "U32.lit255"), ("d", Ref "U32.lit6")]
 wreds! u_index := [("Num", cl (unp "index") [(Q1, ctor "Num" [Var 0, Var 1])])]
 wreds! u_band := [("True", cl "Bool.and" [(Q1, bf true), (Q1, Var 0)])]
 wreds! u_len := [("Nil", cl "List.length" [(Q0, Var 0), (Q0, Var 1), (Q1, ctor "Nil" [])]),
@@ -171,20 +172,21 @@ theorem part_q : ∀ {ps : List (List UInt8)} {i : Nat} {p : List UInt8}, Compac
       refine (u_at.False _ _).trans ?_
       exact part_q h
 
-theorem four_number (a b c d : UInt8) : four (Compact.number a b c d) = [a, b, c, d] ∧ Compact.number a b c d < 2 ^ 32 := by
-  have ha := a.toNat_lt; have hb := b.toNat_lt; have hc := c.toNat_lt; have hd := d.toNat_lt
+theorem four_number (a b c : UInt8) : four (Compact.number a b c) = [0, a, b, c] ∧ Compact.number a b c < 2 ^ 32 := by
+  have ha := a.toNat_lt; have hb := b.toNat_lt; have hc := c.toNat_lt
+  have h0 : UInt8.toNat 0 = 0 := rfl
   refine ⟨?_, by simp only [Compact.number]; omega⟩
-  simp only [four, Compact.number, List.cons.injEq, and_true, ← UInt8.toNat_inj, UInt8.toNat_ofNat']
+  simp only [four, Compact.number, List.cons.injEq, and_true, ← UInt8.toNat_inj, UInt8.toNat_ofNat', h0]
   omega
 
 -- the number of a ref
-theorem u_index_q (a b c d : UInt8) :
-    ⟪"U32.to__nat" Q1 (⟪"compact_3a_Unpack.index" Q1 (⟪"Num.next" Q1 (mk B (bytes [a, b, c, d]))⟫)⟫)⟫ = mk B (Form.nat (Compact.number a b c d)) := by
-  obtain ⟨e, lt⟩ := four_number a b c d
+theorem u_index_q (a b c : UInt8) :
+    ⟪"U32.to__nat" Q1 (⟪"compact_3a_Unpack.index" Q1 (⟪"Num.next" Q1 (mk B (bytes [0, a, b, c]))⟫)⟫)⟫ = mk B (Form.nat (Compact.number a b c)) := by
+  obtain ⟨e, lt⟩ := four_number a b c
   have := num_q (B := B) (rest := []) lt
   rw [List.append_nil, e] at this
   rw [this]
-  refine (congrArg (fun y => ⟪"U32.to__nat" Q1 y⟫) (u_index.Num (mk B (Ops.u32 (Compact.number a b c d))) (mk B (bytes [])))).trans ?_
+  refine (congrArg (fun y => ⟪"U32.to__nat" Q1 y⟫) (u_index.Num (mk B (Ops.u32 (Compact.number a b c))) (mk B (bytes [])))).trans ?_
   rw [to_nat_q, Nat.mod_eq_of_lt lt]
 
 def stQ (B : Book) (u : Compact.St) : Qt B := mk B (stF u)
@@ -210,18 +212,18 @@ theorem u_next_q (hr : Contains B reader) {u u' : Compact.St} {x : UInt8} (h : u
   cases mode with
   | idle =>
     refine (u_next.idle (mk B (bytes out)) (mk B (Form.texts parts)) (mk B (Form.texts opens)) (mk B (byte x))).trans ?_
-    rw [eq_lit (v := 253) u_lit.a (by omega), eq_lit (v := 254) u_lit.b (by omega), eq_lit (v := 255) u_lit.c (by omega)]
+    rw [eq_lit (v := 253) u_lit.a (by omega), eq_lit (v := 254) u_lit.b (by omega), eq_lit (v := 255) u_lit.c (by omega), eq_lit (v := 6) u_lit.d (by omega)]
     simp only [Compact.St.next] at h
     by_cases e1 : x = 253
     · simp only [e1, ↓reduceIte] at h
       cases h
       simp only [e1]
-      exact u_idle.begin _ _ _ _ _ _
+      exact u_idle.begin _ _ _ _ _ _ _
     simp only [e1, ↓reduceIte] at h
     by_cases e2 : x = 254
     · simp only [e2, ↓reduceIte] at h
       rw [show (x == UInt8.ofNat 253) = false by simp [e1], show (x == UInt8.ofNat 254) = true by simp [e2]]
-      refine (u_idle.end _ _ _ _ _).trans ?_
+      refine (u_idle.end _ _ _ _ _ _).trans ?_
       match opens, h with
       | p :: rest, h =>
         simp only at h
@@ -240,11 +242,21 @@ theorem u_next_q (hr : Contains B reader) {u u' : Compact.St} {x : UInt8} (h : u
     · simp only [e3, ↓reduceIte] at h
       cases h
       rw [show (x == UInt8.ofNat 253) = false by simp [e1], show (x == UInt8.ofNat 254) = false by simp [e2], show (x == UInt8.ofNat 255) = true by simp [e3]]
-      exact u_idle.ref _ _ _ _
-    · simp only [e3, ↓reduceIte] at h
+      exact u_idle.ref _ _ _ _ _
+    simp only [e3, ↓reduceIte] at h
+    rw [show (x == UInt8.ofNat 253) = false by simp [e1], show (x == UInt8.ofNat 254) = false by simp [e2],
+      show (x == UInt8.ofNat 255) = false by simp [e3]]
+    by_cases e4 : x = 6
+    · simp only [e4, ↓reduceIte] at h
       cases h
-      rw [show (x == UInt8.ofNat 253) = false by simp [e1], show (x == UInt8.ofNat 254) = false by simp [e2], show (x == UInt8.ofNat 255) = false by simp [e3]]
+      rw [show (x == UInt8.ofNat 6) = true by simp [e4]]
+      simp only [e4]
       exact u_idle.tag _ _ _ _
+    · simp only [e4, ↓reduceIte, Option.some.injEq] at h
+      subst h
+      rw [show (x == UInt8.ofNat 6) = false by simp [e4]]
+      refine (u_idle.tok (mk B (byte x)) (mk B (bytes out)) (mk B (Form.texts parts)) (mk B (Form.texts opens))).trans ?_
+      exact u_put_q ⟨out, parts, opens, .idle⟩ [x, 0] _
   | tag t =>
     simp only [Compact.St.next, Option.some.injEq] at h
     subst h
@@ -261,24 +273,20 @@ theorem u_next_q (hr : Contains B reader) {u u' : Compact.St} {x : UInt8} (h : u
       subst h
       exact (u_next.ref1 (mk B (bytes out)) (mk B (Form.texts parts)) (mk B (Form.texts opens)) (mk B (byte x)) (mk B (byte a))).trans (ref_more_q out parts opens [a] x _)
     | [a, b], h =>
-      simp only [Compact.St.next, Option.some.injEq] at h
-      subst h
-      exact (u_next.ref2 (mk B (bytes out)) (mk B (Form.texts parts)) (mk B (Form.texts opens)) (mk B (byte x)) (mk B (byte a)) (mk B (byte b))).trans (ref_more_q out parts opens [a, b] x _)
-    | [a, b, c], h =>
       simp only [Compact.St.next] at h
-      cases hp : Compact.part (Compact.number a b c x) parts with
+      cases hp : Compact.part (Compact.number a b x) parts with
       | none => rw [hp] at h; cases h
       | some q =>
         rw [hp] at h
         cases h
-        refine (u_next.ref3 (mk B (bytes out)) (mk B (Form.texts parts)) (mk B (Form.texts opens)) (mk B (byte x)) (mk B (byte a)) (mk B (byte b)) (mk B (byte c))).trans ?_
-        rw [show qTup Q1 (mk B (Lab "Con")) _ = mk B (bytes [a, b, c, x]) from rfl, u_index_q, part_q hp]
+        refine (u_next.ref2 (mk B (bytes out)) (mk B (Form.texts parts)) (mk B (Form.texts opens)) (mk B (byte x)) (mk B (byte a)) (mk B (byte b))).trans ?_
+        rw [show qTup Q1 (mk B (Lab "Con")) _ = mk B (bytes [0, a, b, x]) from rfl, u_index_q, part_q hp]
         refine (u_copy.Some _ _ _ _).trans ?_
         exact u_put_q ⟨out, parts, opens, .idle⟩ q _
-    | a :: b :: c :: d :: more, h =>
+    | a :: b :: c :: more, h =>
       simp only [Compact.St.next, Option.some.injEq] at h
       subst h
-      exact (u_next.ref4 (mk B (bytes out)) (mk B (Form.texts parts)) (mk B (Form.texts opens)) (mk B (byte x)) (mk B (byte a)) (mk B (byte b)) (mk B (byte c)) (mk B (byte d)) (mk B (bytes more))).trans (ref_more_q out parts opens (a :: b :: c :: d :: more) x _)
+      exact (u_next.ref3 (mk B (bytes out)) (mk B (Form.texts parts)) (mk B (Form.texts opens)) (mk B (byte x)) (mk B (byte a)) (mk B (byte b)) (mk B (byte c)) (mk B (bytes more))).trans (ref_more_q out parts opens (a :: b :: c :: more) x _)
 
 theorem go_q (hr : Contains B reader) : ∀ {c : List UInt8} {u u' : Compact.St}, c.foldlM Compact.St.next u = some u' →
     ⟪"compact_3a_Unpack.go" Q1 (mk B (bytes c)) Q1 (qCtor "Some" [stQ B u])⟫ = qCtor "Some" [stQ B u']

@@ -138,8 +138,7 @@ def Unpack.idle(b: Bool, e: Bool, r: Bool, l: Bool, +x: Word(8n), out: Bytes(), 
 def Unpack.next(u: Unpack, +x: Word(8n)) -> Maybe<&2, Unpack>:
   match u:
     case Unpack{out, parts, opens, Mode.idle{}}:
-      +v = Sd.Byte.to_u32(x)
-      Unpack.idle(U32.is_eq(v, 253), U32.is_eq(v, 254), U32.is_eq(v, 255), U32.is_eq(v, 6), x, out, parts, opens)
+      Unpack.idle(U32.is_eq(Sd.Byte.to_u32(x), 253), U32.is_eq(Sd.Byte.to_u32(x), 254), U32.is_eq(Sd.Byte.to_u32(x), 255), U32.is_eq(Sd.Byte.to_u32(x), 6), x, out, parts, opens)
     case Unpack{out, parts, opens, Mode.tag{+t}}:
       Some{Unpack{List.append(&2, Word(8n), out, [t, x]), parts, Unpack.add(opens, [t, x]), Mode.idle{}}}
     case Unpack{out, +parts, opens, Mode.ref{Con{a, Con{b, Nil{}}}}}:
