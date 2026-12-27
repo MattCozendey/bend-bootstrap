@@ -402,10 +402,25 @@ def Reply.end(r: Reply) -> Reply:
     case Reply{bs, c}:
       Reply.stats(bs, c)
 
+def World.era.next(one: Bool, w: S.World) -> S.World:
+  match one:
+    case True{}:
+      S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open} = w
+      S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}
+    case False{}:
+      w
+
+# A check of one def alone has a new era of facts (eval.bend, Facts): what R says that it read is all that it rests on.
+# The defs of one check of many share the facts of their era
+def Core.era(one: Bool, c: Core) -> Core:
+  match c:
+    case Core{R.Reader{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, ns, st, order, count, bad}, uses, room, known, whole, steps, most, reads}:
+      Core{R.Reader{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, World.era.next(one, w)}}, ns, st, order, count, bad}, uses, room, known, whole, steps, most, reads}
+
 def Core.ask.count(c: Core, from: U32, r: Num) -> Reply:
   match r:
-    case Num{n, _}:
-      Reply.end(Core.check(U32.to_nat(n), from, Reply{Nil{}, Core.freeze(c)}))
+    case Num{+n, _}:
+      Reply.end(Core.check(U32.to_nat(n), from, Reply{Nil{}, Core.era(U32.is_eq(n, 1), Core.freeze(c))}))
 
 def Core.ask(c: Core, r: Num) -> Reply:
   match r:
