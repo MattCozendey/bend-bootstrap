@@ -1,5 +1,5 @@
 // Judges the book of a .bendtt file with the compiled solver of an accepted book (accepted.ts), beside the kernel.
-// `SOLVER=1 bun tools/verdict.ts WORK` runs it on src/main.bend; alone, it judges any book:
+// `bun tools/verdict.ts WORK` runs it on src/main.bend; alone, it judges any book:
 //
 //   [THREADS=n] [STRICT=1] [FRESH=1] [ACCEPTED=folder] bun src/Solver/scripts/judge.ts BOOK.bendtt WORK
 //
@@ -7,7 +7,7 @@
 // solver (host.ts) begin at once, beside it. Without FRESH=1, a yes is only a forecast. Nothing of the judge comes from
 // the source of today.
 //
-// Nothing here is the kernel's word: only tools/verdict.ts without SOLVER says that. What the solver's word
+// Nothing here is the kernel's word: only tools/verdict.ts with KERNEL=1 says that. What the solver's word
 // rests on besides the theorem (chain, src/Solver/Chain.lean):
 // - what accepted.ts says of the accepted book;
 // - all that read the book read one copy, in a folder that this run makes for its user alone (getOwnBook). Who can
