@@ -1154,12 +1154,32 @@ def Tree.half(+n: Nt.Exp, +l: Nat, h: Nt.Ins) -> Nt.Ins:
   +none = Ret(Nt.Wd.none{})
   Nt.Ins.let{Op.u32(Nt.Prim.u32_shr{}, n, n), If.rel(Nt.Rel.eq{}, L(l), W(Sl.Wd.of(Fl.Val.u32{0})), none, If.rel(Nt.Rel.eq{}, Op.u32(Nt.Prim.u32_shl{}, L(l), L(l)), n, h, none))}
 
-# the element i of the flat array a. Most often a is the newest version of scalars. l: the next local
+# a cell of the shape t for the k fields at e, the field j on: the words of the fields before j are
+# at hp already. l: the next local
+def Row.copy(+k: Nat, +j: Nat, +t: Nt.Exp, +e: Nt.Exp, +l: Nat) -> Nt.Ins:
+  match k:
+    case 0n:
+      Nt.Ins.let{Nt.Exp.op{Nt.Op.move{}, t, Reg(Nt.Reg.hp())}, Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(j)), Nt.Ins.ret{L(l)}}}
+    case 1n+p:
+      Get(Plus(e, N(j)), Nt.Ins.store{Plus(Reg(Nt.Reg.hp()), N(j)), 0n, L(l), Row.copy(p, 1n+j, t, e, 1n+l)})
+
+# the same for the r fields at e, when r is k or less; else m
+def Row.widths(+k: Nat, +r: Nt.Exp, +t: Nt.Exp, +e: Nt.Exp, +l: Nat, m: Nt.Ins) -> Nt.Ins:
+  match k:
+    case 0n:
+      m
+    case 1n+p:
+      Eq(r, N(1n+p), Row.copy(1n+p, 0n, t, e, l), Row.widths(p, r, t, e, l, m))
+
+# the element i of the flat array a. Most often a is the newest version of scalars; a row of the newest
+# version is copied with no loop. l: the next local
 def Tree.read(+a: Nt.Exp, +i: Nt.Exp, +l: Nat) -> Nt.Ins:
   +t = L(1n+l)
   +old = Go(Sl.Rt.array.get(), [a, Sl.Exp.num(i)])
+  +e = Block.at(Shape.block(t), L(3n+l), Add(Op1(Nt.Op.from{}, a), Sl.Exp.num(i)))
+  +row = {Nt.Ins.let{Shape.width(t), Nt.Ins.let{e, Row.widths(Sl.Row.most(), L(3n+l), t, L(4n+l), 5n+l, old)}} : Nt.Ins}
   Nt.Ins.let{Op1(Nt.Op.adr{}, a), Get(L(l), Get(Shape.block(t), Eq(Adr(0n, L(2n+l)), L(l),
-    If1(Nt.Test.data{}, t, old, Get(Plus(Plus(Shape.block(t), N(3n)), Add(Op1(Nt.Op.from{}, a), Sl.Exp.num(i))), Nt.Ins.ret{L(3n+l)})), old)))}
+    If1(Nt.Test.data{}, t, row, Get(Plus(Plus(Shape.block(t), N(3n)), Add(Op1(Nt.Op.from{}, a), Sl.Exp.num(i))), Nt.Ins.ret{L(3n+l)})), old)))}
 
 # a, n, i: the element i of the array a of n elements; or none. The caller has room for a row
 def Fun.tree.at() -> Nt.Fun:
