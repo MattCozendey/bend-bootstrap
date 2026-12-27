@@ -168,7 +168,7 @@ def fine_heard(+ks: Names(), +sure: Bool, +why: List<&2, V.Why>, +x: Sh.Shelf, +
   match eh:
     case Sp.Heard.fresh{e}:
       fine_ok(ks, sure, why, x, parts, i, world, ex, V.Job.p(j), hp, ran(j, i, world, x, V.Heard{why, sure}, ex, hj, e), h)
-    case Sp.Heard.kept{bs, _, _, e, _}:
+    case Sp.Heard.kept{bs, _, _, e, _, _, _}:
       +w = Sp.Heard.why(V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{}))
       %Equal.cong(V.Heard, Bool, y => Heard.sure(y), V.Heard{w, False{}}, V.Heard{why, sure}, e) : Sp.Every(V.Part, V.Parts.fine(ks, _, why, x, parts), p => Sp.Part.Ok(i, world, p))
       fine_false(ks, why, x, parts, i, world, h)
@@ -178,7 +178,7 @@ def all_heard(+i: D.Instance, +world: World(), +x: Sh.Shelf, +ex: Sp.Shelf.For<x
   match eh:
     case Sp.Heard.fresh{e}:
       all_ok(i, world, x, V.Job.p(j), ran(j, i, world, x, V.Heard{Nil{}, True{}}, ex, hj, e))
-    case Sp.Heard.kept{bs, _, _, e, _}:
+    case Sp.Heard.kept{bs, _, _, e, _, _, _}:
       +w = Sp.Heard.why(V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{}))
       K.ff(Sp.Part.Ok(i, world, V.Job.p(j)), Equal.cong(V.Heard, Bool, y => Heard.sure(y), V.Heard{w, False{}}, V.Heard{Nil{}, True{}}, e))
 

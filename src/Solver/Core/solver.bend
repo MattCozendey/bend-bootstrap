@@ -1503,12 +1503,12 @@ def At.of(ds: List<&2, Bk.Def>, +j: U32) -> Nm.Trie<U32>:
 def Stay.of(+ds: List<&2, Bk.Def>) -> Stay:
   Stay.kept{Core.book(Sizes.of(0n, ds), ds, C.Core.first()), At.of(ds, 0)}
 
-# The core that stays, or a new one for the book of the shelf. fits: the instance has no hole, and no def names one that
-# is not there or is there twice. Then its book is the whole book of the core, and has all that its defs name
-def Stay.or(fits: Bool, st: Stay, +x: Sh.Shelf) -> Stay:
+# The core that stays, or a new one for all that the names ks rest on, which is a part of the book of the shelf. fits: the
+# instance has no hole, and no def names one that is not there or is there twice. Then the part has all that its defs name
+def Stay.or(fits: Bool, st: Stay, +x: Sh.Shelf, +ks: List<&2, List<&2, Word(8n)>>) -> Stay:
   match fits st:
     case True{} Stay.none{}:
-      Stay.of(Sh.Shelf.defs(x))
+      Stay.of(Part.book(Names.part(ks, x), x))
     case True{} Stay.kept{c, at}:
       Stay.kept{c, at}
     case False{} _:
@@ -2141,11 +2141,27 @@ def Tried.run(+j: Job, +t: Tried) -> Tried:
 
 # The run, in the core that stays when it serves the run. That core is not asked for the defs that are known when the
 # run starts (Job.again), so these are known after it
+# each name has an index in the core that stays
+def Names.held(ks: List<&2, List<&2, Word(8n)>>, +at: Nm.Trie<U32>) -> Bool:
+  match ks:
+    case Nil{}:
+      True{}
+    case Con{+k, rest}:
+      Bool.and(Maybe.is_some(&2, U32, Nm.Trie.get(U32, k, at)), Names.held(rest, at))
+
+# the run in the core that stays, when it has all names of the run, or in a new one
+def Job.held(held: Bool, +j: Job, +t: Tried, c: C.Core, +at: Nm.Trie<U32>) -> Tried & Stay:
+  match held:
+    case True{}:
+      +j = Job.again(j, t)
+      Tried.kept(Kept.job(j, Tried.x(t), at, c), j, t, at)
+    case False{}:
+      (Tried.run(j, t), Stay.kept{c, at})
+
 def Job.ran(stays: Bool, +j: Job, +t: Tried, st: Stay) -> Tried & Stay:
   match stays st:
     case True{} Stay.kept{c, +at}:
-      +j = Job.again(j, t)
-      Tried.kept(Kept.job(j, Tried.x(t), at, c), j, t, at)
+      Job.held(Names.held(Job.asked(j), at), j, t, c, at)
     case _ st:
       (Tried.run(j, t), st)
 
@@ -2181,12 +2197,27 @@ def Work.go(n: Nat, w: Work, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Tr
     case 1n+m Work.run{t, r}:
       Work.paid(Work.pay(r, t, i, names, over, qs, again, st), w => st => Work.go(m, w, i, names, over, qs, again, st))
 
+def Ask.names(a: Ask, rest: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match a:
+    case Ask.goals{ks}:
+      List.append(&2, List<&2, Word(8n)>, ks, rest)
+    case _:
+      rest
+
+# the names that the questions ask for
+def Asks.names(qs: List<&2, D.Question>, +names: Nm.Trie<Bool>) -> List<&2, List<&2, Word(8n)>>:
+  match qs:
+    case Nil{}:
+      Nil{}
+    case Con{q, rest}:
+      Ask.names(Question.ask(q, names), Asks.names(rest, names))
+
 def Work.all(n: Nat, +t: Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, fits: Bool, st: Stay) -> Worked & Stay:
   match n:
     case 0n:
       (Worked{0n, t}, st)
     case 1n+m:
-      Work.go(1n+m, Work.of(t, i, names, over, qs, again), i, names, over, qs, again, Stay.or(fits, st, Tried.x(t)))
+      Work.go(1n+m, Work.of(t, i, names, over, qs, again), i, names, over, qs, again, Stay.or(fits, st, Tried.x(t), Asks.names(qs, names)))
 
 # The operations
 # --------------
@@ -2320,12 +2351,9 @@ def Compiled.work(c: Compiled, +fuel: U32, qs: List<&2, D.Question>, again: Bool
     case Compiled{+i, +names, +bad, whole, +over, t, more, turns}:
       Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again, Instance.fits(i, names, bad), st), i, names, bad, whole, over, more, turns, fuel)
 
-# The core that stays with a new compiled instance. It is made at once, so that sessions that go on from a copy of the
-# compiled instance have it
+# The core that stays with a new compiled instance: none yet. The first work makes it, for all that its questions rest on
 def Compiled.stay(c: Compiled) -> Stay:
-  match c:
-    case Compiled{+i, +names, +bad, _, _, +t, _, _}:
-      Stay.or(Instance.fits(i, names, bad), Stay.none{}, Tried.x(t))
+  Stay.none{}
 
 def Glance.is_for(m: Maybe<&2, Glance>, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match m:

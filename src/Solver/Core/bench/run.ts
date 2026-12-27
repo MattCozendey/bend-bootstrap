@@ -17,6 +17,7 @@ import { readFileSync } from "node:fs";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { type Session, getSession, getTurn } from "../../../Session/host.ts";
 import { EFFORT, getAnswers, getReaches, getSharedSnapshot, sendBook } from "../../scripts/ask.ts";
+import { getCompact } from "../../scripts/compact.ts";
 import { type Name, type Reaches, readRefs } from "../../scripts/protocol.ts";
 import { getShares } from "../../scripts/shares.ts";
 import { getDefs, getLetter } from "./book.ts";
@@ -74,8 +75,9 @@ if (isMainThread) {
   if (wasm === undefined || book === undefined) throw Error("bun run.ts <solver.wasm> <book> [parts]");
   const start = performance.now();
   const bytes = readFileSync(book);
+  const compact = getCompact(bytes);
   const session = getSession(new WebAssembly.Module(readFileSync(wasm)));
-  sendBook((command) => getTurn(session, command), (at, size) => bytes.subarray(at, at + size), []);
+  sendBook((command) => getTurn(session, command), (at, size) => compact.subarray(at, at + size), []);
   const read = performance.now() - start;
   const names = getDefs(bytes).map(({ name }) => name);
   const { ONLY: only, SHOW: show = "25", CUT: cut } = process.env;

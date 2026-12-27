@@ -419,7 +419,7 @@ def kept_last(-A: Data, +asked: Names(), +p: V.Part, +old: V.Part, +step: Nat, +
 def last_facts(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +ks: Names(), +r: Names(), +hr: O.In(Pt.C(x, ks), r), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +hk: Go.Part.held(ks, x),
   f: V.Failed, hs: {V.Job.serves(V.Failed.j(f), ks, V.Names.part(ks, x), open) == True{} : Bool}, +k: Ls.Ends<f, V.Names.part(ks, x)>, ok: Sp.Failed.Ok(D.Instance{book, open}, w, x, f)) -> Facts<book, open, w, x, ks, r, f>:
   match f ok:
-    case V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, +sure} Sp.And{_, Sp.Heard.kept{_, _, hs, _, _}}:
+    case V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, +sure} Sp.And{_, Sp.Heard.kept{_, _, hs, _, _, _, _}}:
       kept_last(Facts<book, open, w, x, ks, r, V.Failed{V.Job{asked, p, old, step, choices, fit}, why, sure}>, asked, p, old, step, choices, fit, why, sure, V.Names.part(ks, x), hs, k)
     case V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, +sure} Sp.And{Sp.And{+ej, Sp.And{Sp.And{mk, ho}, _}}, Sp.Heard.fresh{eh}}:
       +i = {D.Instance{book, open} : D.Instance}

@@ -424,7 +424,9 @@ const readDefs = (p: Place, from: number, end: number): readonly (readonly [stri
 const writeFiles = ({ book, bytes, plain, names }: Writing, tell: (size: number) => void): void => {
   const text = readFileSync(book);
   const p: Place = { text, at: 0, end: 0, bytes: new Uint8Array(PART_BYTES), size: 0, most: 0, binders: [] };
-  const pack = getPacker();
+  const { see, pack } = getPacker();
+  // each def, in the order of the bytes, for pack once see had them all
+  const kept: Uint8Array[] = [];
   const found: string[] = [];
   // a file and the bytes that wait for it
   const getOut = (path: string, onFlush: (size: number) => void): { readonly send: (part: Uint8Array) => void; readonly close: () => void } => {
@@ -450,7 +452,7 @@ const writeFiles = ({ book, bytes, plain, names }: Writing, tell: (size: number)
   };
   const [packed, plainOut] = [getOut(bytes, tell), getOut(plain, () => undefined)];
   const first = Uint8Array.of(TOKEN.noDefs, 0);
-  packed.send(first);
+  packed.send(first.subarray(0, 1));
   plainOut.send(first);
   for (let end = text.length, from = end; end > 0; ) {
     // the blank line before the one that ends just before from
@@ -462,7 +464,8 @@ const writeFiles = ({ book, bytes, plain, names }: Writing, tell: (size: number)
         found.push(defs[i]?.[0] ?? "");
         const def = p.bytes.subarray(defs[i - 1]?.[1] ?? 0, defs[i]?.[1]);
         plainOut.send(def);
-        packed.send(pack(def));
+        see(def);
+        kept.push(def.slice());
       }
       end = from;
     } catch (error) {
@@ -470,6 +473,7 @@ const writeFiles = ({ book, bytes, plain, names }: Writing, tell: (size: number)
     }
   }
   plainOut.close();
+  for (const def of kept) packed.send(pack(def));
   packed.close();
   writeFileSync(names, getOrder(text.toString("latin1"), found.reverse()).map((name) => `${name}\n`).join(""));
 };
