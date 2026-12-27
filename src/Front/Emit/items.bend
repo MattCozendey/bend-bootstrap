@@ -268,10 +268,18 @@ def Arg.ask(+x: T.Term, v: T.Term, +A: T.Term, +k: U32) -> S.C(Unit):
       m : S.Em <- Em.get
       Em.set(Em.asked(m, key, S.Item{key, k, False{}, T.At{x, A}})))
 
+# whether the key of cols is small enough, when there is a ~ argument in it
+def Cols.small(any: Bool, +cols: T.Term) -> Bool:
+  match any:
+    case False{}:
+      True{}
+    case True{}:
+      Nat.is_lt(List.length(&2, Word(8n), Cols.key(cols, Nil{})), 262144n)
+
 def Item.of(+g: Bool, +k: U32, +cols: T.Term) -> S.C(S.Item):
   +any = Cols.any(cols)
   do S.C<S.Item>:
-    Going.need(Bool.or(Bool.not(any), Nat.is_lt(List.length(&2, Word(8n), Cols.key(cols, Nil{})), 262144n)), "a ~ argument that stops growing")
+    Going.need(Cols.small(any, cols), "a ~ argument that stops growing")
     +key : U32 <- Item.key(g, k, cols, any)
     return S.Item{key, k, g, cols}
 
