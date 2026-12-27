@@ -48,13 +48,14 @@ def Small.stays(m: Maybe<&2, Bool>, typed: Bool) -> Bool:
     case Some{body}:
       Bool.and(typed, Bool.not(body))
 
-# far: the def does not rest on the one that changes
+# far: the def does not rest on the one that changes. A 1 that stands stays then, of any kind; a 1 of a small book also
+# stays when its small book stays the same
 def One.change(o: Maybe<&2, One>, +n: List<&2, Word(8n)>, typed: Bool, far: Bool) -> Maybe<&2, One>:
   match o far:
     case None{} _:
       None{}
     case Some{One{+s, shown, stands}} _:
-      Some{One{s, shown, Bool.and(stands, Small.stays(Nm.Trie.get(Bool, n, s), typed))}}
+      Some{One{s, shown, Bool.and(stands, Bool.or(far, Small.stays(Nm.Trie.get(Bool, n, s), typed)))}}
     case Some{One.kept{}} True{}:
       Some{One.kept{}}
     case Some{One.kept{}} False{}:

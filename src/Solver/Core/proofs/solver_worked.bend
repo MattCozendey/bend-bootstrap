@@ -138,6 +138,12 @@ def kept_by(-r: List<&2, Word(8n)> & C.Core, +j: V.Job, +t: V.Tried, +i: D.Insta
       %Equal.sym(List<&2, Word(8n)> & C.Core, r, (bs, c), e) : G(V.Tried.kept(_, j, t, at))
       k((V.Tried.kept.of(book, bs, j, t), V.Stay.kept{c, at}), St.kept_of_ok(bs, j, t, i, hj, h, sf, hst, ew, said), kept_grows(book, bs, j, t), St.after_stay(c, at, Sp.Stay.book(i), a, ea), sf, bs, {==}, el)
 
+# the run that the core that stays makes again has what the run had to be served there
+def stays_again(j: V.Job, t: V.Tried) -> {V.Job.stays(V.Job.again(j, t)) == V.Job.stays(j) : Bool}:
+  match j t:
+    case V.Job{_, _, _, _, _, _} V.Tried{_, _, _, _, _, _, _}:
+      {==}
+
 def ran_by(stays: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, st: V.Stay, +es: {V.Job.stays(j) == stays : Bool}, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), +h: Sp.Tried.Ok(i, t),
   hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), +sf: St.Stay.Fits(i, st), +ew: World.Is(i, t), -G: V.Tried & V.Stay -> Type,
   k: @y: V.Tried & V.Stay -> Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)) -> G.Grows<t, Pair.fst(V.Tried, V.Stay, y)> -> Sp.Stay.Ok(Pair.snd(V.Tried, V.Stay, y), Sp.Stay.book(i)) -> St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)) -> G(y)) ->
@@ -146,7 +152,9 @@ def ran_by(stays: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, st: V.Stay, +es:
     case True{} V.Stay.kept{c, +at}:
       +ds = Sp.Stay.book(i)
       +ka = St.stay_kept(c, at, ds, hs)
-      kept_by(V.Kept.job(j, V.Tried.x(t), at, c), j, t, i, at, hj, h, sf, es, ew, St.Kept.Is.ea(ds, c, at, ka), St.kept_job_full(j, V.Tried.x(t), ds, c, at, ka, St.fits_fit(i, sf), kept_book_in(V.Job.asked(j), t, i, h, ew)), G,
+      +j2 = V.Job.again(j, t)
+      +e2 = Equal.trans(Bool, V.Job.stays(j2), V.Job.stays(j), True{}, stays_again(j, t), es)
+      kept_by(V.Kept.job(j2, V.Tried.x(t), at, c), j2, t, i, at, W.again_ok(j, i, t, hj, h), h, sf, e2, ew, St.Kept.Is.ea(ds, c, at, ka), St.kept_job_full(j2, V.Tried.x(t), ds, c, at, ka, St.fits_fit(i, sf), kept_book_in(V.Job.asked(j2), t, i, h, ew)), G,
         y => ht => g => hs2 => sf2 => bs => eb => hb => k(y, ht, g, hs2, sf2))
     case True{} V.Stay.none{}:
       k((V.Tried.run(j, t), V.Stay.none{}), W.run_ok(j, i, t, hj, h), G.run(j, t, G.Tried.marked(i, t, h)), hs, sf)
