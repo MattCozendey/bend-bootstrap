@@ -32,10 +32,6 @@ def Name.own(k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Name.steps() -> List<&2, Word(8n)>:
   Name.own([Sd.Byte.from_u32(115), Sd.Byte.from_u32(116), Sd.Byte.from_u32(101), Sd.Byte.from_u32(112), Sd.Byte.from_u32(115)])
 
-# %fast
-def Name.fast() -> List<&2, Word(8n)>:
-  Name.own([Sd.Byte.from_u32(102), Sd.Byte.from_u32(97), Sd.Byte.from_u32(115), Sd.Byte.from_u32(116)])
-
 def Name.list() -> List<&2, Word(8n)>:
   [Sd.Byte.from_u32(76), Sd.Byte.from_u32(105), Sd.Byte.from_u32(115), Sd.Byte.from_u32(116)]
 
@@ -85,31 +81,6 @@ def Steps.of(d: Maybe<&2, Bk.Def>) -> Nat:
       Term.nat(v)
     case None{}:
       0n
-
-# Fast laws
-# ---------
-#
-# The def %fast has the laws that the compiler may use as its body (src/Theory/fast.bend): pairs
-# whose first parts are their names, Ref{k}. The walk goes into them too, so that the solver asks
-# of them, and of the defs that they name, what it asks of main's.
-
-def Term.laws(t: Bk.Term) -> List<&2, List<&2, Word(8n)>>:
-  match t:
-    case Bk.Term.Tup{_, Bk.Term.Ref{k}, rest}:
-      Con{k, Term.laws(rest)}
-    case _:
-      Nil{}
-
-def Laws.of(d: Maybe<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
-  match d:
-    case Some{Bk.Def{_, _, v, _}}:
-      Term.laws(v)
-    case None{}:
-      Nil{}
-
-# the laws that the defs t let the compiler use
-def Trie.laws(t: Nm.Trie<Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
-  Laws.of(Nm.Trie.get(Bk.Def, Name.fast(), t))
 
 # Used defs
 # ---------
@@ -193,6 +164,29 @@ def Def.rest(d: Bk.Def, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, W
   match d:
     case Bk.Def{_, T, v, _}:
       Term.names(T, Part.all{}, Term.names(v, Part.rest{}, ks))
+
+# Fast laws
+# ---------
+#
+# The def fast of the source's main file names the laws that the compiler may use
+# (src/Compiler/Fast): its body uses each, as in `-l = twice.fast`, and of the names in it, those
+# of laws count. The walk goes into them too, so that the solver asks of them, and of the defs
+# that they name, what it asks of main's.
+
+# fast
+def Name.fast() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(102), Sd.Byte.from_u32(97), Sd.Byte.from_u32(115), Sd.Byte.from_u32(116)]
+
+def Laws.of(d: Maybe<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
+  match d:
+    case Some{Bk.Def{_, _, v, _}}:
+      Term.names(v, Part.all{}, Nil{})
+    case None{}:
+      Nil{}
+
+# the laws that the defs t let the compiler use
+def Trie.laws(t: Nm.Trie<Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
+  Laws.of(Nm.Trie.get(Bk.Def, Name.fast(), t))
 
 # seen: the names that the walk went into. out: the defs that it put down, the last one first.
 # more: names for later. ok: each name had a def, and the walk came to its end

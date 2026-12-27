@@ -58,3 +58,8 @@ def twice.fast(n: Nat) -> {twice(n) == twice.closed(n) : Nat}:
       %Equal.sym(Nat, twice(p), twice.closed(p), twice.fast(p)) : {Nat.add(Nat.double(1n+p), _) == Nat.mul(1n+p, 2n+p) : Nat}
       %Equal.sym(Nat, Nat.mul(p, 2n+p), Nat.add(p, Nat.mul(p, 1n+p)), mul.succ(p, 1n+p)) : {Nat.add(Nat.double(1n+p), Nat.mul(p, 1n+p)) == Nat.add(2n+p, _) : Nat}
       Equal.cong(Nat, Nat, n => 2n+n, Nat.add(Nat.double(p), Nat.mul(p, 1n+p)), Nat.add(p, Nat.add(p, Nat.mul(p, 1n+p))), double.add(p, Nat.mul(p, 1n+p)))
+
+# the laws that the compiler may use
+def fast() -> Unit:
+  -l = twice.fast
+  Unit{}
