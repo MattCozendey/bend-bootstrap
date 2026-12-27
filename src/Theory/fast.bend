@@ -15,13 +15,12 @@ import ./proofs/typed_data.bend as TD
 #
 # A law  ∀ x1..xn. {slow(x1, .., xn) == fast(x1, .., xn) : A}  lets the compiler run fast where
 # the program calls slow: it compiles the book in which the body of slow is  λx1..xn. fast(x1, .., xn)
-# (Book.swap). A is a plain type: its closed values are plain terms, which Claim.one_result
-# needs.
+# (Book.swap), when that book is live and short (Swap.fits). A is a plain type: its closed values
+# are plain terms, which Claim.one_result needs.
 #
 #   Claim.plain    a closed typed value at a plain type is plain
-#   Claim.fits     a rule that Rule.of gives and Swap.fits accepts keeps the book live and short
-#   Claim.swap     a run of a closed typed term to a plain value in the book is one in the swapped
-#                  book, and the other way round
+#   Claim.swap     a run of a closed typed term to a plain value in the book is one in the book
+#                  swapped by rules of its laws, and the other way round
 
 # Rules
 # -----
@@ -326,45 +325,46 @@ def Eta.lams(qs: List<&2, Bk.Quan>, b: Bk.Term) -> Bk.Term:
 def Eta.of(+f: List<&2, Word(8n)>, qs: List<&2, Bk.Quan>, ps: List<&2, Bk.Quan>) -> Bk.Term:
   Eta.lams(qs, Eta.body(f, List.reverse(&2, Bk.Quan, ps), 0n))
 
-def Def.swap.if(b: Bool, d: Bk.Def, e: Bk.Def) -> Bk.Def:
+def Body.swap.if(b: Bool, e: Bk.Term, v: Bk.Term) -> Bk.Term:
   match b:
     case True{}:
       e
     case False{}:
-      d
+      v
 
-def Def.swap(+r: Rule, d: Bk.Def) -> Bk.Def:
-  match r d:
-    case Rule{_, +s, +f, qs, ps} Bk.Def{+n, +T, v, +o}:
-      Def.swap.if(Sd.Name.is_eq(n, s), Bk.Def{n, T, v, o}, Bk.Def{n, T, Eta.of(f, qs, ps), o})
+# the body of the def of the name n: that of the first rule whose slow is n, or v
+def Body.swap(rs: List<&2, Rule>, +n: List<&2, Word(8n)>, v: Bk.Term) -> Bk.Term:
+  match rs:
+    case Nil{}:
+      v
+    case Con{Rule{_, s, +f, qs, ps}, rest}:
+      Body.swap.if(Sd.Name.is_eq(s, n), Eta.of(f, qs, ps), Body.swap(rest, n, v))
 
-# the book ds in which the body of the rule's slow def calls its fast one
-def Book.swap(ds: List<&2, Bk.Def>, +r: Rule) -> List<&2, Bk.Def>:
+def Def.swap(+rs: List<&2, Rule>, d: Bk.Def) -> Bk.Def:
+  match d:
+    case Bk.Def{+n, T, v, o}:
+      Bk.Def{n, T, Body.swap(rs, n, v), o}
+
+# the book ds in which the body of each rule's slow def calls its fast one
+def Book.swap(ds: List<&2, Bk.Def>, +rs: List<&2, Rule>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
       Nil{}
     case Con{d, rest}:
-      Con{Def.swap(r, d), Book.swap(rest, r)}
+      Con{Def.swap(rs, d), Book.swap(rest, rs)}
 
-def Swap.fits.at(+es: List<&2, Bk.Def>, +i: Nat, +v: Bk.Term) -> Bool:
-  Lv.Def.is_live(es, i, v) && En.Term.is_short(v, En.Columns.most(), Lv.Guard{es, i, Nil{}, Nil{}, Nil{}}, Nil{})
+# what the compiler checks of a swap: the swapped book is live and short
+def Swap.fits(+ds: List<&2, Bk.Def>, +rs: List<&2, Rule>) -> Bool:
+  +es = Book.swap(ds, rs)
+  Cl.Book.is_live(es) && En.Book.is_short(es)
 
-def Swap.fits.if(+ds: List<&2, Bk.Def>, +r: Rule, m: Maybe<&2, Nat>) -> Bool:
-  match m:
-    case Some{+i}:
-      Swap.fits.at(Book.swap(ds, r), i, Eta.of(Rule.fast(r), Rule.qs(r), Rule.ps(r)))
-    case None{}:
-      False{}
-
-def Swap.fits(+ds: List<&2, Bk.Def>, +r: Rule) -> Bool:
-  Swap.fits.if(ds, r, Lv.Book.index(ds, Rule.slow(r)))
-
-# what the compiler checks of a swap: the new body is live and short in the swapped book, at the
-# index of slow (the other defs keep their bodies, and with them their checks)
-def Claim.fits() -> Type:
-  @+ds: List<&2, Bk.Def> -> @live: {Cl.Book.is_live(ds) == True{} : Bool} -> @short: {En.Book.is_short(ds) == True{} : Bool} ->
-  @+k: List<&2, Word(8n)> -> @+r: Rule -> @rule: {Rule.of(ds, k) == Some{r} : Maybe<&2, Rule>} -> @fits: {Swap.fits(ds, r) == True{} : Bool} ->
-  Sigma<{Cl.Book.is_live(Book.swap(ds, r)) == True{} : Bool}, _ => {En.Book.is_short(Book.swap(ds, r)) == True{} : Bool}>
+# each rule of rs is that of its law in the book ds
+def Rules.Hold(-ds: List<&2, Bk.Def>, rs: List<&2, Rule>) -> Data:
+  match rs:
+    case Nil{}:
+      Unit
+    case Con{r, rest}:
+      Sigma<&2, &2, {Rule.of(ds, Rule.law(r)) == Some{r} : Maybe<&2, Rule>}, _ => Rules.Hold(ds, rest)>
 
 # t runs to u in the book ds, and so in es
 def Moves(-ds: List<&2, Bk.Def>, -es: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term) -> Type:
@@ -372,11 +372,11 @@ def Moves(-ds: List<&2, Bk.Def>, -es: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term
 
 # the congruence: a closed live typed term runs to a plain value in the book when it does so in
 # the swapped book. Not only calls of slow at the top: also calls under binders, in arguments,
-# in closures that other defs take
+# in closures that other defs take. Each law is proven in ds, which is typed; the swapped book
+# needs no type
 def Claim.swap() -> Type:
   @+ds: List<&2, Bk.Def> -> @+book: Cl.Defs.Typed(ds, ds) -> @+live: {Cl.Book.is_live(ds) == True{} : Bool} -> @+short: {En.Book.is_short(ds) == True{} : Bool} ->
-  @+k: List<&2, Word(8n)> -> @+r: Rule -> @+rule: {Rule.of(ds, k) == Some{r} : Maybe<&2, Rule>} ->
-  @+live2: {Cl.Book.is_live(Book.swap(ds, r)) == True{} : Bool} -> @+short2: {En.Book.is_short(Book.swap(ds, r)) == True{} : Bool} ->
+  @+rs: List<&2, Rule> -> @+rules: Rules.Hold(ds, rs) -> @+fits: {Swap.fits(ds, rs) == True{} : Bool} ->
   @+t: Bk.Term -> @+B: Bk.Term -> @+typed: TD.TypedD<ds, Nil{}, t, B> -> @+lt: {Cl.Term.is_live(ds, t) == True{} : Bool} ->
   @+u: Bk.Term -> @+plain: {Sv.Term.is_plain(u) == True{} : Bool} ->
-  Sigma<Moves(ds, Book.swap(ds, r), t, u), _ => Moves(Book.swap(ds, r), ds, t, u)>
+  Sigma<Moves(ds, Book.swap(ds, rs), t, u), _ => Moves(Book.swap(ds, rs), ds, t, u)>
