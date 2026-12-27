@@ -3,6 +3,7 @@ import Joining.Generated.Base
 import Joining.Generated.Build
 import Joining.Generated.Compile
 import Joining.Generated.Exists
+import Joining.Generated.Gate
 import Joining.Generated.Incremental
 import Joining.Generated.Server
 import Joining.Generated.Sessions

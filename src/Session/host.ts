@@ -21,6 +21,9 @@ export type Session = {
   readonly load: (address: number) => number;
 };
 
+// what a turn stops at: the bytes of its request, or of its end
+export type Stop = { readonly isEnd: boolean; readonly bytes: Bytes };
+
 type Piece = { readonly kind: string; readonly index: number; readonly bytes: Bytes };
 
 // BLOCK pieces of one kind, one after the other, and their bytes joined. A piece that never came is
@@ -134,17 +137,19 @@ export const getSnapshot = ({ memory, flat, alloc, save }: Session): Bytes => {
   return snapshot;
 };
 
-// the turn of the session on this input: the bytes of its request, or of its end. Without either,
-// it throws
-export const getTurn = ({ memory, alloc, run }: Session, input: Uint8Array): Bytes => {
+// the turn of the session on this input. When it stops at no bytes, it throws
+export const getStop = ({ memory, alloc, run }: Session, input: Uint8Array): Stop => {
   const address = alloc(input.length) >>> 0;
   if (address === NO_ROOM) throw Error(STATUS[1]);
   new Uint8Array(memory.buffer).set(input, address);
   const status = run(address, input.length) >>> 0;
   if (status !== 0 && status !== 3) throw Error(STATUS[status] ?? `status ${status}`);
   const [from = 0, size] = new Uint32Array(memory.buffer, 0, 2);
-  return new Uint8Array(memory.buffer, from, size).slice();
+  return { isEnd: status === 0, bytes: new Uint8Array(memory.buffer, from, size).slice() };
 };
+
+// the same, for a host that knows from the bytes whether they are the end
+export const getTurn = (session: Session, input: Uint8Array): Bytes => getStop(session, input).bytes;
 
 // no module yet
 export const getPieces = (): Pieces =>

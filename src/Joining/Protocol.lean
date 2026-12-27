@@ -255,9 +255,9 @@ theorem word_zero (cl : Book.Closed B) (hb : Contains B baseVersion) : Pars B (A
       (by simp only [«baseVersion.Word.zero»]; walks_num)) ?_
     exact pars_tup .refl (pars_tup .refl (pars_tup ih .refl))
 
-theorem word_pad (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contains B serverVersion) (hv : v < 2 ^ n) :
+theorem word_pad (cl : Book.Closed B) (hb : Contains B baseVersion)
+    (hk : Book.get B "Shared_2f_shared_3a_Word.pad" = some «serverVersion.Shared_2f_shared_3a_Word.pad») (hv : v < 2 ^ n) :
     Pars B (App Q1 (App Q1 (App Q1 (Ref "Shared_2f_shared_3a_Word.pad") (Form.nat n)) (Form.nat m)) (bits n v)) (bits (n + m) v) := by
-  have hk := sv hS «serverVersion.Shared_2f_shared_3a_Word.pad»
   induction n generalizing v with
   | zero =>
     obtain rfl : v = 0 := by omega
@@ -272,12 +272,14 @@ theorem word_pad (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contai
       (by simp only [«serverVersion.Shared_2f_shared_3a_Word.pad»]; walks_num)) ?_
     exact pars_tup .refl (pars_tup .refl (pars_tup (ih (by omega)) .refl))
 
-theorem to_u32 (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contains B serverVersion) {b : UInt8} :
+theorem to_u32 (cl : Book.Closed B) (hb : Contains B baseVersion)
+    (hp : Book.get B "Shared_2f_shared_3a_Word.pad" = some «serverVersion.Shared_2f_shared_3a_Word.pad»)
+    (hk : Book.get B "Shared_2f_shared_3a_Byte.to__u32" = some «serverVersion.Shared_2f_shared_3a_Byte.to__u32») {b : UInt8} :
     Pars B (App Q1 (Ref "Shared_2f_shared_3a_Byte.to__u32") (byte b)) (u32 b.toNat) := by
-  refine pars_trans (pars_call (xs := [(Q1, _)]) cl (sv hS «serverVersion.Shared_2f_shared_3a_Byte.to__u32»)
+  refine pars_trans (pars_call (xs := [(Q1, _)]) cl hk
     (u := ctor "U32" [App Q1 (App Q1 (App Q1 (Ref "Shared_2f_shared_3a_Word.pad") (Form.nat 8)) (Form.nat 24)) (byte b)])
     (by simp only [«serverVersion.Shared_2f_shared_3a_Byte.to__u32»]; walks)) ?_
-  exact pars_tup .refl (pars_tup (word_pad cl hb hS (n := 8) (m := 24) b.toNat_lt) .refl)
+  exact pars_tup .refl (pars_tup (word_pad cl hb hp (n := 8) (m := 24) b.toNat_lt) .refl)
 
 -- a def U32.litN
 macro "litd" d:term : term => `(lit_pars (by assumption) (by assumption) $d (by simp [baseVersion]) rfl)
@@ -334,7 +336,7 @@ theorem cmd_read (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contai
   refine pars_trans (pars_call (xs := [(Q1, _)]) cl (sv hS «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.read»)
     (u := App Q2 (App Q2 (Ref "Session_2f_Server_2f_impl_3a_Cmd.of") (App Q1 (Ref "Shared_2f_shared_3a_Byte.to__u32") (byte b))) (bytes p))
     (by simp only [«serverVersion.Session_2f_Server_2f_impl_3a_Cmd.read», bytes_cons]; walks)) ?_
-  refine pars_trans (pars_app (pars_app .refl (to_u32 cl hb hS)) .refl) ?_
+  refine pars_trans (pars_app (pars_app .refl (to_u32 cl hb (sv hS «serverVersion.Shared_2f_shared_3a_Word.pad») (sv hS «serverVersion.Shared_2f_shared_3a_Byte.to__u32»))) .refl) ?_
   refine pars_trans (pars_call (xs := [(Q2, _), (Q2, _)]) cl (sv hS «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.of»)
     (by simp only [«serverVersion.Session_2f_Server_2f_impl_3a_Cmd.of»]
         simp [walk, bindsAt, Quan.live, data_u32, Gives.dbytes, unspine, Term.node, takes, Term.sub, Env.sub, Term.spine, Subst.up, Term.ren, ren_u32]
@@ -472,7 +474,7 @@ theorem is_last (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contain
     refine pars_trans (pars_call (xs := [(Q1, _)]) cl hk
       (u := App Q1 (App Q1 (Ref "U32.is__eq") (App Q1 (Ref "Shared_2f_shared_3a_Byte.to__u32") (byte b))) (Ref "U32.lit77"))
       (by simp only [«serverVersion.Session_2f_Server_2f_spec_3a_Reply.is__last», bytes_cons]; walks)) ?_
-    refine pars_trans (pars_app (pars_app .refl (to_u32 cl hb hS)) .refl) ?_
+    refine pars_trans (pars_app (pars_app .refl (to_u32 cl hb (sv hS «serverVersion.Shared_2f_shared_3a_Word.pad») (sv hS «serverVersion.Shared_2f_shared_3a_Byte.to__u32»))) .refl) ?_
     have h := is_letter cl hb (b := b) (litd «baseVersion.U32.lit77») (n := 77) (by decide)
     have e : decide ((b :: p).head? = some 77) = decide (b.toNat = 77) := by
       simp only [List.head?_cons, Option.some.injEq, decide_eq_decide]

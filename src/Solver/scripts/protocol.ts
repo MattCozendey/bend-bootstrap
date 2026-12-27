@@ -131,7 +131,7 @@ const getTermBytes = (term: Term): string => {
 };
 
 // the last def comes first
-const getBookBytes = (defs: readonly Def[]): string =>
+export const getBookBytes = (defs: readonly Def[]): string =>
   getToken(TOKEN.noDefs) +
   defs
     .map(({ name, type, body, isOpaque }) =>
