@@ -41,6 +41,7 @@ import ./part_cut.bend as Pc
 import ./part_run.bend as Rc
 import ./seal_names.bend as Sn
 import ./seal_told.bend as Tl
+import ./part_told.bend as Pd
 import ./seal_back.bend as Sbk
 import ./session.bend as Ss
 
@@ -162,6 +163,24 @@ def begun_78(-c: St.Ctx, -D: Ar.Tree<S.Def>, -O: Bool, -s: S.St, b: I.Begun<c, D
       %Equal.sym(S.St, s, St.st(m), e) : I.Checked<c, D, O, C.Def.mark(False{}, _, Ar.arr(U32, us), self, t, v), Q>
       I.Checked{w, m, us, 78, {==}, ok, fu, I.Marks.no{{==}}, ed, eo}
 
+def fst(-A: Data, -B: Data, h: Ar.Both<A, B>) -> A:
+  match h:
+    case Ar.Both{a, _}:
+      a
+
+def snd(-A: Data, -B: Data, h: Ar.Both<A, B>) -> B:
+  match h:
+    case Ar.Both{_, b}:
+      b
+
+# and the check began with steps left
+def SaidAt(-x: St.Ctx, -self: U32, -s: S.St) -> Data:
+  Ar.Both<Said(x, self), {U32.is_zero(Pd.Left(s)) == False{} : Bool}>
+
+def alive_st(m: St.M, -A: Data, h: Ar.Both<A, I.Alive(m)>) -> {U32.is_zero(Pd.Left(St.st(m))) == False{} : Bool}:
+  %Equal.sym(U32, Pd.Left(St.st(m)), St.M.left(m), Pd.left_st(m)) : {U32.is_zero(_) == False{} : Bool}
+  snd(A, I.Alive(m), h)
+
 def said_plain(+x: St.Ctx, +self: U32, a: Tl.Plain<St.Ctx.ds(x), self>, +t: I.Told<Tl.Shut(x), self>) -> Said(x, self):
   Ar.Both{Sbk.told_unshut(x, self, a, t), Sealed.plain{t}}
 
@@ -181,27 +200,27 @@ def route_fresh(o: Bool, +x: St.Ctx, -D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<Af
   +pl: St.Placed(St.Ctx.ds(x), i, j), +gi: {List.get(&2, Bk.Def, St.Ctx.ds(x), j) == Some{Bk.Def{Mg.Names.get(St.Ctx.N(x), k2), T, v, op0}} : Maybe<&2, Bk.Def>},
   +of: {U32.is_eq(U32.and(f, 1), 1) == op0 : Bool}, +eo: {U32.is_eq(U32.and(f, 1), 1) == o : Bool}, +ey: {Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))) == True{} : Bool},
   dok: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k2, S.Def{i, t, b0, f}>
-) -> I.Checked<After(x, o), D, o, C.Def.mark(True{}, s, Ar.arr(U32, us), self, t, b0), Said(x, self)>:
+) -> I.Checked<After(x, o), D, o, C.Def.mark(True{}, s, Ar.arr(U32, us), self, t, b0), SaidAt(x, self, s)>:
   match o b:
     case True{} I.Begun{w, +m, e, ok, ed, eo2}:
-      %Equal.sym(S.St, s, St.st(m), e) : I.Checked<x, D, True{}, C.Def.mark(True{}, _, Ar.arr(U32, us), self, t, b0), Said(x, self)>
-      %ed : I.Checked<x, _, True{}, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), Said(x, self)>
-      %eo2 : I.Checked<x, St.World.defs(St.M.w(m)), _, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), Said(x, self)>
-      %ey : I.Checked<x, St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(_, St.st(m), Ar.arr(U32, us), self, t, b0), Said(x, self)>
+      %Equal.sym(S.St, s, St.st(m), e) : I.Checked<x, D, True{}, C.Def.mark(True{}, _, Ar.arr(U32, us), self, t, b0), SaidAt(x, self, _)>
+      %ed : I.Checked<x, _, True{}, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), SaidAt(x, self, St.st(m))>
+      %eo2 : I.Checked<x, St.World.defs(St.M.w(m)), _, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), SaidAt(x, self, St.st(m))>
+      %ey : I.Checked<x, St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(_, St.st(m), Ar.arr(U32, us), self, t, b0), SaidAt(x, self, St.st(m))>
       I.checked_map(x, St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, t, b0),
-        Ar.Both<I.Told<x, self>, I.Alive(m)>, Said(x, self),
-        h => said_open(x, self, j, Mg.Names.get(St.Ctx.N(x), k2), T, v, I.place_here(x, i, self, j, ey, pl), plain_at(St.Ctx.ds(x), j, Mg.Names.get(St.Ctx.N(x), k2), T, v, op0, f, True{}, gi, of, eo), m, h),
+        Ar.Both<I.Told<x, self>, I.Alive(m)>, SaidAt(x, self, St.st(m)),
+        +h => Ar.Both{said_open(x, self, j, Mg.Names.get(St.Ctx.N(x), k2), T, v, I.place_here(x, i, self, j, ey, pl), plain_at(St.Ctx.ds(x), j, Mg.Names.get(St.Ctx.N(x), k2), T, v, op0, f, True{}, gi, of, eo), m, h), alive_st(m, I.Told<x, self>, h)},
         I.def_checked(x, w, m, ok, hc, ba, us, fu, self, k2, S.Def{i, t, b0, f}, dok,
           I.Meant.open{St.uncut_open(St.Ctx.N(x), k2, uc), St.shut_no(St.Ctx.N(x), I.Def.open(S.Def{i, t, b0, f}), St.uncut_shut(St.Ctx.N(x), uc))}))
     case False{} I.Begun{w, +m, e, ok, ed, eo2}:
-      %Equal.sym(S.St, s, St.st(m), e) : I.Checked<Tl.Shut(x), D, False{}, C.Def.mark(True{}, _, Ar.arr(U32, us), self, t, b0), Said(x, self)>
-      %ed : I.Checked<Tl.Shut(x), _, False{}, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), Said(x, self)>
-      %eo2 : I.Checked<Tl.Shut(x), St.World.defs(St.M.w(m)), _, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), Said(x, self)>
-      %ey : I.Checked<Tl.Shut(x), St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(_, St.st(m), Ar.arr(U32, us), self, t, b0), Said(x, self)>
+      %Equal.sym(S.St, s, St.st(m), e) : I.Checked<Tl.Shut(x), D, False{}, C.Def.mark(True{}, _, Ar.arr(U32, us), self, t, b0), SaidAt(x, self, _)>
+      %ed : I.Checked<Tl.Shut(x), _, False{}, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), SaidAt(x, self, St.st(m))>
+      %eo2 : I.Checked<Tl.Shut(x), St.World.defs(St.M.w(m)), _, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), SaidAt(x, self, St.st(m))>
+      %ey : I.Checked<Tl.Shut(x), St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(_, St.st(m), Ar.arr(U32, us), self, t, b0), SaidAt(x, self, St.st(m))>
       I.checked_map(Tl.Shut(x), St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, t, b0),
-        Ar.Both<I.Told<Tl.Shut(x), self>, I.Alive(m)>, Said(x, self),
-        h => said_plain(x, self, Tl.Plain{j, Mg.Names.get(St.Ctx.N(x), k2), T, v, I.place_here(x, i, self, j, ey, pl), plain_at(St.Ctx.ds(x), j, Mg.Names.get(St.Ctx.N(x), k2), T, v, op0, f, False{}, gi, of, eo)},
-          I.fst(I.Told<Tl.Shut(x), self>, I.Alive(m), h)),
+        Ar.Both<I.Told<Tl.Shut(x), self>, I.Alive(m)>, SaidAt(x, self, St.st(m)),
+        +h => Ar.Both{said_plain(x, self, Tl.Plain{j, Mg.Names.get(St.Ctx.N(x), k2), T, v, I.place_here(x, i, self, j, ey, pl), plain_at(St.Ctx.ds(x), j, Mg.Names.get(St.Ctx.N(x), k2), T, v, op0, f, False{}, gi, of, eo)},
+          I.fst(I.Told<Tl.Shut(x), self>, I.Alive(m), h)), alive_st(m, I.Told<Tl.Shut(x), self>, h)},
         I.def_checked(Tl.Shut(x), w, m, ok, Tl.shut_checks(x), Tl.base_shut(x, no, ba), us, fu, self, k2, S.Def{i, t, b0, f}, Tl.shut_def(x, no, uc, k2, S.Def{i, t, b0, f}, dok),
           Tl.shut_meant(x, k2, S.Def{i, t, b0, f}, self, eo, Sn.is_open(St.Ctx.N(x), Pc.split(St.Ctx.N(x), no), k2, hk, St.uncut_open(St.Ctx.N(x), k2, uc)))))
 
@@ -211,42 +230,42 @@ def route_some(fr: Bool, +x: St.Ctx, +o: Bool, -D: Ar.Tree<S.Def>, -s: S.St, b: 
   +pl: St.Placed(St.Ctx.ds(x), i, j), +gi: {List.get(&2, Bk.Def, St.Ctx.ds(x), j) == Some{Bk.Def{Mg.Names.get(St.Ctx.N(x), k2), T, v, op0}} : Maybe<&2, Bk.Def>},
   +of: {U32.is_eq(U32.and(f, 1), 1) == op0 : Bool}, +eo: {U32.is_eq(U32.and(f, 1), 1) == o : Bool}, +ey: {Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))) == fr : Bool},
   dok: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k2, S.Def{i, t, b0, f}>
-) -> I.Checked<After(x, o), D, o, C.Def.mark(fr, s, Ar.arr(U32, us), self, t, b0), Said(x, self)>:
+) -> I.Checked<After(x, o), D, o, C.Def.mark(fr, s, Ar.arr(U32, us), self, t, b0), SaidAt(x, self, s)>:
   match fr:
     case False{}:
-      begun_78(After(x, o), D, o, s, b, us, fu, self, t, b0, Said(x, self))
+      begun_78(After(x, o), D, o, s, b, us, fu, self, t, b0, SaidAt(x, self, s))
     case True{}:
       route_fresh(o, x, D, s, b, no, uc, hc, ba, us, fu, self, k2, i, t, b0, f, j, T, v, op0, hk, pl, gi, of, eo, ey, dok)
 
 def route_ok(+x: St.Ctx, +o: Bool, -D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<After(x, o), D, o, s>, +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)),
   +hc: Su.Checks(x), +ba: Sl.Base<x>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k2: U32, -y: S.Def, eo: {I.Def.open(y) == o : Bool},
   dok: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k2, y>
-) -> I.Checked<After(x, o), D, o, MarkOf(y, s, us, self), Said(x, self)>:
+) -> I.Checked<After(x, o), D, o, MarkOf(y, s, us, self), SaidAt(x, self, s)>:
   match dok:
     case St.DefOk.none{e}:
-      %Equal.sym(S.Def, y, S.Def{0, 0, 0, 0}, e) : I.Checked<After(x, o), D, o, MarkOf(_, s, us, self), Said(x, self)>
-      %Equal.sym(Bool, Bool.and(U32.is_eq(0, self), Bool.not(U32.is_zero(self))), False{}, I.no_place(self, U32.is_zero(self), {==})) : I.Checked<After(x, o), D, o, C.Def.mark(_, s, Ar.arr(U32, us), self, 0, 0), Said(x, self)>
-      begun_78(After(x, o), D, o, s, b, us, fu, self, 0, 0, Said(x, self))
+      %Equal.sym(S.Def, y, S.Def{0, 0, 0, 0}, e) : I.Checked<After(x, o), D, o, MarkOf(_, s, us, self), SaidAt(x, self, s)>
+      %Equal.sym(Bool, Bool.and(U32.is_eq(0, self), Bool.not(U32.is_zero(self))), False{}, I.no_place(self, U32.is_zero(self), {==})) : I.Checked<After(x, o), D, o, C.Def.mark(_, s, Ar.arr(U32, us), self, 0, 0), SaidAt(x, self, s)>
+      begun_78(After(x, o), D, o, s, b, us, fu, self, 0, 0, SaidAt(x, self, s))
     case St.DefOk.out{kc, _, _}:
-      St.cut_open(I.Checked<After(x, o), D, o, MarkOf(y, s, us, self), Said(x, self)>, Mg.Names.cut(St.Ctx.N(x), k2), kc, St.uncut_open(St.Ctx.N(x), k2, uc))
+      St.cut_open(I.Checked<After(x, o), D, o, MarkOf(y, s, us, self), SaidAt(x, self, s)>, Mg.Names.cut(St.Ctx.N(x), k2), kc, St.uncut_open(St.Ctx.N(x), k2, uc))
     case St.DefOk.shut{sh, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      I.tt_ff(I.Checked<After(x, o), D, o, MarkOf(y, s, us, self), Said(x, self)>, St.Shut(St.Ctx.N(x)), sh, St.uncut_shut(St.Ctx.N(x), uc))
+      I.tt_ff(I.Checked<After(x, o), D, o, MarkOf(y, s, us, self), SaidAt(x, self, s)>, St.Shut(St.Ctx.N(x)), sh, St.uncut_shut(St.Ctx.N(x), uc))
     case St.DefOk.some{+i, +t, +b0, +f, +e, +j, +T, +v, +op0, +hk, nz, +pl, +gi, gb, gj, pt, pb, ct, cv, nt, nb, +of, ru}:
-      %Equal.sym(S.Def, y, S.Def{i, t, b0, f}, e) : I.Checked<After(x, o), D, o, MarkOf(_, s, us, self), Said(x, self)>
+      %Equal.sym(S.Def, y, S.Def{i, t, b0, f}, e) : I.Checked<After(x, o), D, o, MarkOf(_, s, us, self), SaidAt(x, self, s)>
       route_some(Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))), x, o, D, s, b, no, uc, hc, ba, us, fu, self, k2, i, t, b0, f, j, T, v, op0, hk, pl, gi, of,
         (%e : {I.Def.open(_) == o : Bool}; eo), {==},
         St.DefOk.some{i, t, b0, f, {==}, j, T, v, op0, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, of, ru})
 
 def route_any(+x: St.Ctx, +o: Bool, -D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<After(x, o), D, o, s>, +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)),
   +hc: Su.Checks(x), +ba: Sl.Base<x>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, -y: S.Def, eo: {I.Def.open(y) == o : Bool}, a: Tp.AnyDef<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), y>
-) -> I.Checked<After(x, o), D, o, MarkOf(y, s, us, self), Said(x, self)>:
+) -> I.Checked<After(x, o), D, o, MarkOf(y, s, us, self), SaidAt(x, self, s)>:
   match a:
     case Tp.AnyDef{+k2, dok}:
       route_ok(x, o, D, s, b, no, uc, hc, ba, us, fu, self, k2, y, eo, dok)
 
 def route_go(+x: St.Ctx, o0: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<After(x, o0), w, m>, +sd: SessOk<x, St.World.defs(St.M.w(m))>, +fx: I.Fixed<x>,
   +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +steps: U32, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool}, +k: U32
-) -> I.Checked<After(x, I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k))), St.World.defs(St.M.w(m)), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), MarkOf(P.At(S.Def, St.World.defs(St.M.w(m)), k), C.St.begin(St.st(m), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), steps), us, self), Said(x, self)>:
+) -> I.Checked<After(x, I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k))), St.World.defs(St.M.w(m)), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), MarkOf(P.At(S.Def, St.World.defs(St.M.w(m)), k), C.St.begin(St.st(m), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), steps), us, self), SaidAt(x, self, C.St.begin(St.st(m), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), steps))>:
   match sd fx:
     case SessOk{+no, Ss.DefsAt{+dn, +fd, fn, ln, +de}} I.Fixed{+hc, +hn, +ba, +uc}:
       route_any(x, I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), St.World.defs(St.M.w(m)), C.St.begin(St.st(m), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), steps),
@@ -256,11 +275,11 @@ def route_go(+x: St.Ctx, o0: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<After(x, o0)
 # the check of the def under the name k, which begins in the store m
 def route(+x: St.Ctx, o0: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<After(x, o0), w, m>, +sd: SessOk<x, St.World.defs(St.M.w(m))>, +fx: I.Fixed<x>,
   +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k: U32, +steps: U32, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool}
-) -> I.Checked<After(x, I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k))), St.World.defs(St.M.w(m)), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), Said(x, self)>:
+) -> I.Checked<After(x, I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k))), St.World.defs(St.M.w(m)), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), SaidAt(x, self, C.St.begin(St.st(m), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), steps))>:
   +y = P.At(S.Def, St.World.defs(St.M.w(m)), k)
   +o = I.Def.open(y)
-  %Equal.sym(C.Found, C.Def.of(St.st(m), k), C.Found{St.st(m), y}, I.of_eq(m, k)) : I.Checked<After(x, o), St.World.defs(St.M.w(m)), o, C.Def.check(_, Ar.arr(U32, us), self, steps), Said(x, self)>
-  %I.check_eq(St.st(m), y, Ar.arr(U32, us), self, steps) : I.Checked<After(x, o), St.World.defs(St.M.w(m)), o, _, Said(x, self)>
+  %Equal.sym(C.Found, C.Def.of(St.st(m), k), C.Found{St.st(m), y}, I.of_eq(m, k)) : I.Checked<After(x, o), St.World.defs(St.M.w(m)), o, C.Def.check(_, Ar.arr(U32, us), self, steps), SaidAt(x, self, C.St.begin(St.st(m), o, steps))>
+  %I.check_eq(St.st(m), y, Ar.arr(U32, us), self, steps) : I.Checked<After(x, o), St.World.defs(St.M.w(m)), o, _, SaidAt(x, self, C.St.begin(St.st(m), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), steps))>
   route_go(x, o0, w, m, ok, sd, fx, us, fu, self, steps, hl, k)
 
 
@@ -299,13 +318,9 @@ def ran_of(+x: St.Ctx, o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<After(x, o), w,
 def ran_said(+x: St.Ctx, +self: U32, q: Ran<x, self>) -> Said(x, self):
   match q:
     case Ran{o, w, +m, ok, +sd, +fx, +us, fu, +k, +steps, hl, +m2, us2, b, e, al, h1}:
-      I.marked(After(x, I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k))), C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), Said(x, self), m2, m2, {==}, us2, b, e, al, h1,
-        St.World.defs(St.M.w(m)), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), route(x, o, w, m, ok, sd, fx, us, fu, self, k, steps, hl))
-
-def snd(-A: Data, -B: Data, h: Ar.Both<A, B>) -> B:
-  match h:
-    case Ar.Both{_, b}:
-      b
+      fst(Said(x, self), {U32.is_zero(Pd.Left(C.St.begin(St.st(m), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), steps))) == False{} : Bool},
+        I.marked(After(x, I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k))), C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), SaidAt(x, self, C.St.begin(St.st(m), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), steps)), m2, m2, {==}, us2, b, e, al, h1,
+          St.World.defs(St.M.w(m)), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), route(x, o, w, m, ok, sd, fx, us, fu, self, k, steps, hl)))
 
 def told_ran(+x: St.Ctx, +self: U32, q: Ran<x, self>) -> I.Told<x, self>:
   I.fst(I.Told<x, self>, Sealed<x, self>, ran_said(x, self, q))
@@ -406,5 +421,5 @@ def one(+x: St.Ctx, -c: C.Core, k: Checking<x, c>, +i: U32) -> One<x, C.Core.one
       one_marked(x, C.Def.check(C.Def.of(St.st(m), kd), Ar.arr(U32, us), Self(count, i), lim), order, n, count, bad, room, known, steps, most, reads, lim, Self(count, i),
         fx, ec, nb, er, I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), kd)), St.World.defs(St.M.w(m)), sd,
         ran_of(x, o, w, m, ok, sd, fx, us, fu, Self(count, i), kd, lim, hl,
-          After(x, I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), kd))), St.World.defs(St.M.w(m)), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), kd)), Said(x, Self(count, i)),
+          After(x, I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), kd))), St.World.defs(St.M.w(m)), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), kd)), SaidAt(x, Self(count, i), C.St.begin(St.st(m), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), kd)), lim)),
           route(x, o, w, m, ok, sd, fx, us, fu, Self(count, i), kd, lim, hl)))

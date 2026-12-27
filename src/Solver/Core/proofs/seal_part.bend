@@ -21,6 +21,7 @@ import ./top_nums.bend as T
 import ./top_places.bend as Tp
 import ./part_cut.bend as Pc
 import ./seal_fill.bend as Sf2
+import ./both.bend as Bo
 import ./part_run.bend as Rc
 import ./part_told.bend as Pd
 import ./read_named.bend as Rn
@@ -44,34 +45,6 @@ import ../../../Compiler/shared/wasm/num.bend as N
 # ================================================================
 #
 # This has both changes: first the part (part_told.bend), then the heads (seal_told.bend).
-
-def Both(c: St.Ctx, +ks: Pc.Ks()) -> St.Ctx:
-  Tl.Shut(Pd.Cut(c, ks))
-
-def both_checks(x: St.Ctx, -ks: Pc.Ks()) -> Su.Checks(Both(x, ks)):
-  match x:
-    case St.Ctx{c, N, ds, w0, d}:
-      {==}
-
-def both_base(+x: St.Ctx, +ks: Pc.Ks(), +no: St.NamesOk<St.Ctx.N(x)>, b: Sl.Base<x>) -> Sl.Base<Both(x, ks)>:
-  match x:
-    case St.Ctx{+c, +N, +ds, +w0, +d}:
-      Tl.base_shut(St.Ctx{True{}, Pc.Cuts(N, ks), Pf.filled(ds, ks), w0, d}, Pc.names_cut(N, no, ks), Pd.base_cut(St.Ctx{c, N, ds, w0, d}, ks, no, b))
-
-def both_def(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)), +k: U32, -y: S.Def, o: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k, y>)
-  -> St.DefOk<St.Ctx.N(Both(x, ks)), St.Ctx.ds(Both(x, ks)), St.Ctx.w0(Both(x, ks)), k, y>:
-  match x:
-    case St.Ctx{c, +N, +ds, +w0, d}:
-      +no2 = Pc.names_cut(N, no, ks)
-      +sp = Pc.split(N, no)
-      Tl.def_sealed(Pc.Cuts(N, ks), no2, Pc.shut_cut(N, sp, ks), Pc.split(Pc.Cuts(N, ks), no2), Pf.filled(ds, ks), w0, k, y, Rc.def_cut(N, no, uc, sp, ds, ks, hw, w0, k, y, o))
-
-def both_meant(+x: St.Ctx, +ks: Pc.Ks(), +no: St.NamesOk<St.Ctx.N(x)>, +k: U32, -y: S.Def, -self: U32, hk: {Mg.Names.has(St.Ctx.N(x), k) == True{} : Bool}, op: {I.Def.open(y) == False{} : Bool}, me: I.Meant<St.Ctx.N(Pd.Cut(x, ks)), k, y, self>) -> I.Meant<St.Ctx.N(Both(x, ks)), k, y, self>:
-  match x me:
-    case St.Ctx{c, +N, +ds, +w0, d} I.Meant.open{cu, _}:
-      I.Meant.open{Sn.is_open(Pc.Cuts(N, ks), Pc.split(Pc.Cuts(N, ks), Pc.names_cut(N, no, ks)), k, Pc.has_cut(N, Pc.split(N, no), ks, k, hk), cu), Tl.no_open(Sn.Shuts(Pc.Cuts(N, ks)), y, op)}
-    case St.Ctx{c, +N, +ds, +w0, d} I.Meant.other{e}:
-      I.Meant.other{e}
 
 def restart_if(
   stamps: Bool, -k: Bool, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w0: Mg.Rows, -d0: Nat, +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left0: U32,
@@ -106,48 +79,48 @@ def restart_if(
       Tl.Stop{{==}}
 
 def restart(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), -w: Mg.Rows, m: St.M, ok: St.Ok<x, w, m>, +hc: {St.Ctx.checks(x) == True{} : Bool}, +uc: St.Uncut(St.Ctx.N(x)), +open: Bool, +left: U32,
-  hl: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(x)), U32.to_nat(left)), P.Pow(St.Ctx.d(x))) == True{} : Bool}, so: {Bool.and(St.Shut(St.Ctx.N(Both(x, ks))), open) == False{} : Bool}) -> Tl.Restart<Both(x, ks), C.St.begin(St.st(m), open, left)>:
+  hl: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(x)), U32.to_nat(left)), P.Pow(St.Ctx.d(x))) == True{} : Bool}, so: {Bool.and(St.Shut(St.Ctx.N(Bo.Both(x, ks))), open) == False{} : Bool}) -> Tl.Restart<Bo.Both(x, ks), C.St.begin(St.st(m), open, left)>:
   match x m:
     case St.Ctx{k, +N, +ds, w0, d0} St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left0, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open0}}:
       restart_if(U32.is_lt(g, 4294967280), k, N, ds, w0, d0, ks, hw, w, rows, heads, mask, weak, n, g, new, left0, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0, ok, hc, uc, open, left, hl, so, {==})
 
 def told_mine(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)), ba: Sl.Base<x>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k: U32,
-  -s: S.St, +y: S.Def, o: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k, y>, b: Tl.Restart<Both(x, ks), s>, nz: {U32.is_zero(Pd.Left(s)) == False{} : Bool},
+  -s: S.St, +y: S.Def, o: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k, y>, b: Tl.Restart<Bo.Both(x, ks), s>, nz: {U32.is_zero(Pd.Left(s)) == False{} : Bool},
   +m2: St.M, -us2: Ar.Tree<U32>, -b1: U32, e: {C.Def.mark(Bool.and(U32.is_eq(I.Def.i(y), self), Bool.not(U32.is_zero(self))), s, Ar.arr(U32, us), self, I.Def.t(y), I.Def.b(y)) == C.Mark{St.st(m2), Ar.arr(U32, us2), b1} : C.Mark},
-  al: I.Alive(m2), h1: {I.Is1(b1) == True{} : Bool}, op: {I.Def.open(y) == False{} : Bool}, hk: {Mg.Names.has(St.Ctx.N(x), k) == True{} : Bool}, me: I.Meant<St.Ctx.N(Pd.Cut(x, ks)), k, y, self>) -> I.Told<Both(x, ks), self>:
+  al: I.Alive(m2), h1: {I.Is1(b1) == True{} : Bool}, op: {I.Def.open(y) == False{} : Bool}, hk: {Mg.Names.has(St.Ctx.N(x), k) == True{} : Bool}, me: I.Meant<St.Ctx.N(Pd.Cut(x, ks)), k, y, self>) -> I.Told<Bo.Both(x, ks), self>:
   match b:
     case Tl.Stop{z}:
-      I.tt_ff(I.Told<Both(x, ks), self>, U32.is_zero(Pd.Left(s)), z, nz)
+      I.tt_ff(I.Told<Bo.Both(x, ks), self>, U32.is_zero(Pd.Left(s)), z, nz)
     case Tl.Go{b}:
-      I.marked(Both(x, ks), C.Def.mark(Bool.and(U32.is_eq(I.Def.i(y), self), Bool.not(U32.is_zero(self))), s, Ar.arr(U32, us), self, I.Def.t(y), I.Def.b(y)), I.Told<Both(x, ks), self>, m2, m2, {==}, us2, b1, e, al, h1,
-        Pd.told_checked(Both(x, ks), s, b, both_checks(x, ks), both_base(x, ks, no, ba), us, fu, self, y, k, both_def(x, ks, hw, no, uc, k, y, o), both_meant(x, ks, no, k, y, self, hk, op, me)))
+      I.marked(Bo.Both(x, ks), C.Def.mark(Bool.and(U32.is_eq(I.Def.i(y), self), Bool.not(U32.is_zero(self))), s, Ar.arr(U32, us), self, I.Def.t(y), I.Def.b(y)), I.Told<Bo.Both(x, ks), self>, m2, m2, {==}, us2, b1, e, al, h1,
+        Pd.told_checked(Bo.Both(x, ks), s, b, Bo.both_checks(x, ks), Bo.both_base(x, ks, no, ba), us, fu, self, y, k, Bo.both_def(x, ks, hw, no, uc, k, y, o), Bo.both_meant(x, ks, no, k, y, self, hk, op, me)))
 
-def mine_open(+x: St.Ctx, +ks: Pc.Ks(), -y: S.Def, op: {I.Def.open(y) == False{} : Bool}) -> {Bool.and(St.Shut(St.Ctx.N(Both(x, ks))), I.Def.open(y)) == False{} : Bool}:
-  Tl.no_open(St.Ctx.N(Both(x, ks)), y, op)
+def mine_open(+x: St.Ctx, +ks: Pc.Ks(), -y: S.Def, op: {I.Def.open(y) == False{} : Bool}) -> {Bool.and(St.Shut(St.Ctx.N(Bo.Both(x, ks))), I.Def.open(y)) == False{} : Bool}:
+  Tl.no_open(St.Ctx.N(Bo.Both(x, ks)), y, op)
 
 def told_go(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)), ba: Sl.Base<x>, +hc: Su.Checks(x), +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k: U32, +steps: U32, -w: Mg.Rows, +m: St.M, ok: St.Ok<x, w, m>,
   hl: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(x)), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool},
   +y: S.Def, o: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k, y>, nz: {U32.is_zero(Pd.Left(C.St.begin(St.st(m), I.Def.open(y), steps))) == False{} : Bool},
   +m2: St.M, -us2: Ar.Tree<U32>, -b1: U32, e: {C.Def.mark(Bool.and(U32.is_eq(I.Def.i(y), self), Bool.not(U32.is_zero(self))), C.St.begin(St.st(m), I.Def.open(y), steps), Ar.arr(U32, us), self, I.Def.t(y), I.Def.b(y)) == C.Mark{St.st(m2), Ar.arr(U32, us2), b1} : C.Mark},
-  al: I.Alive(m2), h1: {I.Is1(b1) == True{} : Bool}, me: I.Meant<St.Ctx.N(Pd.Cut(x, ks)), k, y, self>, q: Tl.Which<St.Ctx.N(x), k, y, self>) -> I.Told<Both(x, ks), self>:
+  al: I.Alive(m2), h1: {I.Is1(b1) == True{} : Bool}, me: I.Meant<St.Ctx.N(Pd.Cut(x, ks)), k, y, self>, q: Tl.Which<St.Ctx.N(x), k, y, self>) -> I.Told<Bo.Both(x, ks), self>:
   match q:
     case Tl.Which.mine{+op, hk}:
       told_mine(x, ks, hw, no, uc, ba, us, fu, self, k, C.St.begin(St.st(m), I.Def.open(y), steps), y, o, restart(x, ks, hw, w, m, ok, hc, uc, I.Def.open(y), steps, hl, mine_open(x, ks, y, op)), nz, m2, us2, b1, e, al, h1, op, hk, me)
     case Tl.Which.other{ea}:
-      Tl.told_other(Both(x, ks), self, Bool.and(U32.is_eq(I.Def.i(y), self), Bool.not(U32.is_zero(self))), ea, C.St.begin(St.st(m), I.Def.open(y), steps), Ar.arr(U32, us), I.Def.t(y), I.Def.b(y), St.st(m2), Ar.arr(U32, us2), b1, e, h1)
+      Tl.told_other(Bo.Both(x, ks), self, Bool.and(U32.is_eq(I.Def.i(y), self), Bool.not(U32.is_zero(self))), ea, C.St.begin(St.st(m), I.Def.open(y), steps), Ar.arr(U32, us), I.Def.t(y), I.Def.b(y), St.st(m2), Ar.arr(U32, us2), b1, e, h1)
 
 def told_any(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)), ba: Sl.Base<x>, +hc: Su.Checks(x), +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, a: Tl.Plain<St.Ctx.ds(x), self>, +a2: Rc.Asked<St.Ctx.ds(x), ks, self>, +steps: U32, -w: Mg.Rows, +m: St.M, ok: St.Ok<x, w, m>,
   hl: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(x)), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool},
   +y: S.Def, d: Tp.AnyDef<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), y>, nz: {U32.is_zero(Pd.Left(C.St.begin(St.st(m), I.Def.open(y), steps))) == False{} : Bool},
   +m2: St.M, -us2: Ar.Tree<U32>, -b1: U32, e: {C.Def.mark(Bool.and(U32.is_eq(I.Def.i(y), self), Bool.not(U32.is_zero(self))), C.St.begin(St.st(m), I.Def.open(y), steps), Ar.arr(U32, us), self, I.Def.t(y), I.Def.b(y)) == C.Mark{St.st(m2), Ar.arr(U32, us2), b1} : C.Mark},
-  al: I.Alive(m2), h1: {I.Is1(b1) == True{} : Bool}) -> I.Told<Both(x, ks), self>:
+  al: I.Alive(m2), h1: {I.Is1(b1) == True{} : Bool}) -> I.Told<Bo.Both(x, ks), self>:
   match d:
     case Tp.AnyDef{+k, +o}:
       told_go(x, ks, hw, no, uc, ba, hc, us, fu, self, k, steps, w, m, ok, hl, y, o, nz, m2, us2, b1, e, al, h1, Pd.cut_meant(x, ks, no, uc, k, y, self, o, a2), Tl.which(St.Ctx.N(x), uc, Pc.split(St.Ctx.N(x), no), St.Ctx.ds(x), St.Ctx.w0(x), k, y, self, o, a))
 
 def told_run(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +self: U32, a: Tl.Plain<St.Ctx.ds(x), self>, +a2: Rc.Asked<St.Ctx.ds(x), ks, self>, -w: Mg.Rows, +m: St.M, +us: Ar.Tree<U32>, +k: U32, +steps: U32, +m2: St.M, -us2: Ar.Tree<U32>, -b: U32,
   +ok: St.Ok<x, w, m>, +hc: Su.Checks(x), +ba: Sl.Base<x>, +uc: St.Uncut(St.Ctx.N(x)), +fu: P.Uses<us>, +hl: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(x)), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool},
-  e: {C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps) == C.Mark{St.st(m2), Ar.arr(U32, us2), b} : C.Mark}, +al: I.Alive(m2), +h1: {I.Is1(b) == True{} : Bool}) -> I.Told<Both(x, ks), self>:
+  e: {C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps) == C.Mark{St.st(m2), Ar.arr(U32, us2), b} : C.Mark}, +al: I.Alive(m2), +h1: {I.Is1(b) == True{} : Bool}) -> I.Told<Bo.Both(x, ks), self>:
   +y = P.At(S.Def, St.World.defs(St.M.w(m)), k)
   -s = C.St.begin(St.st(m), I.Def.open(y), steps)
   -r = C.Def.mark(Bool.and(U32.is_eq(I.Def.i(y), self), Bool.not(U32.is_zero(self))), s, Ar.arr(U32, us), self, I.Def.t(y), I.Def.b(y))
@@ -160,10 +133,10 @@ def told_run(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +sel
     m2, us2, b, er, al, h1)
 
 # what a 1 for a def that is not opaque says in the book with heads
-def told_both(-c: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(c), ks), +self: U32, a: Tl.Plain<St.Ctx.ds(c), self>, a2: Rc.Asked<St.Ctx.ds(c), ks, self>, q: I.Run<c, self>) -> I.Told<Both(c, ks), self>:
+def told_both(-c: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(c), ks), +self: U32, a: Tl.Plain<St.Ctx.ds(c), self>, a2: Rc.Asked<St.Ctx.ds(c), ks, self>, q: I.Run<c, self>) -> I.Told<Bo.Both(c, ks), self>:
   match q:
     case I.Run{+x, +ex, w, +m, +us, +k, +steps, +m2, us2, b, ok, I.Fixed{hc, hn, ba, uc}, fu, hl, _, e, al, h1}:
-      %ex : I.Told<Both(_, ks), self>
+      %ex : I.Told<Bo.Both(_, ks), self>
       +xe = Equal.sym(St.Ctx, x, c, ex)
       told_run(x, ks, (%xe : Rc.Closed.in(St.Ctx.ds(_), ks); hw), self, (%xe : Tl.Plain<St.Ctx.ds(_), self>; a), (%xe : Rc.Asked<St.Ctx.ds(_), ks, self>; a2), w, m, us, k, steps, m2, us2, b, (%xe : St.Ok<_, w, m>; ok), (%xe : Su.Checks(_); hc), (%xe : Sl.Base<_>; ba),
         (%xe : St.Uncut(St.Ctx.N(_)); uc), fu, (%xe : {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(_)), U32.to_nat(steps)), P.Pow(St.Ctx.d(_))) == True{} : Bool}; hl), e, al, h1)
@@ -174,24 +147,24 @@ def told_both(-c: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(c), ks), +se
 # The def
 # -------
 
-def ds_both(x: St.Ctx, -ks: Pc.Ks()) -> {St.Ctx.ds(Both(x, ks)) == Se.Sealed(Pf.filled(St.Ctx.ds(x), ks)) : Sf2.Defs()}:
+def ds_both(x: St.Ctx, -ks: Pc.Ks()) -> {St.Ctx.ds(Bo.Both(x, ks)) == Se.Sealed(Pf.filled(St.Ctx.ds(x), ks)) : Sf2.Defs()}:
   match x:
     case St.Ctx{_, _, _, _, _}:
       {==}
 
-def ds_boths(-c: St.Ctx, -ds: Sf2.Defs(), -ks: Pc.Ks(), ex: {St.Ctx.ds(c) == ds : Sf2.Defs()}, h: Pp.Held<c>) -> {St.Ctx.ds(Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Sf2.Defs()}:
+def ds_boths(-c: St.Ctx, -ds: Sf2.Defs(), -ks: Pc.Ks(), ex: {St.Ctx.ds(c) == ds : Sf2.Defs()}, h: Pp.Held<c>) -> {St.Ctx.ds(Bo.Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Sf2.Defs()}:
   match h:
     case Pp.Held{x, e}:
-      %ex : {St.Ctx.ds(Both(c, ks)) == Se.Sealed(Pf.filled(_, ks)) : Sf2.Defs()}
-      %e : {St.Ctx.ds(Both(_, ks)) == Se.Sealed(Pf.filled(St.Ctx.ds(_), ks)) : Sf2.Defs()}
+      %ex : {St.Ctx.ds(Bo.Both(c, ks)) == Se.Sealed(Pf.filled(_, ks)) : Sf2.Defs()}
+      %e : {St.Ctx.ds(Bo.Both(_, ks)) == Se.Sealed(Pf.filled(St.Ctx.ds(_), ks)) : Sf2.Defs()}
       ds_both(x, ks)
 
 def two_part(+ds: Sf2.Defs(), +ks: Pc.Ks(), +T: Bk.Term, +v: Bk.Term, t: Pp.Two<Se.Sealed(Pf.filled(ds, ks)), T, v>) -> Pp.Two<Se.Sealed(D.Defs.keep(ds, ks)), T, v>:
   %Equal.sym(Sf2.Defs(), Se.Sealed(D.Defs.keep(ds, ks)), D.Defs.keep(Se.Sealed(ds), ks), Se.seal_keep(ds, ks)) : Pp.Two<_, T, v>
   Pp.two_part(Se.Sealed(ds), ks, T, v, (%Sf2.seal_filled(ds, ks) : Pp.Two<_, T, v>; t))
 
-def two_ran(+ds: Sf2.Defs(), +ks: Pc.Ks(), +self: U32, -c: St.Ctx, +ed: {St.Ctx.ds(Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Sf2.Defs()}, +n: Nat, pn: St.Placed(ds, self, n), +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +hk: {Th.Names.has(ks, k) == True{} : Bool},
-  +at: {List.get(&2, Bk.Def, ds, n) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, t: I.Told<Both(c, ks), self>) -> Pp.Two<Se.Sealed(Pf.filled(ds, ks)), T, v>:
+def two_ran(+ds: Sf2.Defs(), +ks: Pc.Ks(), +self: U32, -c: St.Ctx, +ed: {St.Ctx.ds(Bo.Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Sf2.Defs()}, +n: Nat, pn: St.Placed(ds, self, n), +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +hk: {Th.Names.has(ks, k) == True{} : Bool},
+  +at: {List.get(&2, Bk.Def, ds, n) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, t: I.Told<Bo.Both(c, ks), self>) -> Pp.Two<Se.Sealed(Pf.filled(ds, ks)), T, v>:
   match t:
     case I.Told{+i, ps, g}:
       +F = Pf.filled(ds, ks)
@@ -199,16 +172,16 @@ def two_ran(+ds: Sf2.Defs(), +ks: Pc.Ks(), +self: U32, -c: St.Ctx, +ed: {St.Ctx.
       Pp.two_of(Se.Sealed(F), j, k, T, v, False{}, Sb.get_sealed(F, j, Bk.Def{k, T, v, False{}}, Pf.at_filled(ds, ks, n, k, T, v, False{}, hk, at)),
         (%Rc.one_index(Se.Sealed(F), self, i, j, (%ed : St.Placed(_, self, i); ps), Tl.placed(F, self, j, Rc.place_cut(ds, n, ks, self, k, T, v, False{}, hk, at, pn))) : I.Good<Se.Sealed(F), _>; (%ed : I.Good<_, i>; g)))
 
-def two_asked(+ds: Sf2.Defs(), +ks: Pc.Ks(), +i: U32, +hn: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, -c: St.Ctx, ed: {St.Ctx.ds(Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Sf2.Defs()}, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term,
+def two_asked(+ds: Sf2.Defs(), +ks: Pc.Ks(), +i: U32, +hn: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, -c: St.Ctx, ed: {St.Ctx.ds(Bo.Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Sf2.Defs()}, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term,
   +hk: {Th.Names.has(ks, k) == True{} : Bool}, +at: {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, +j: Nat, +ps: St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j), +g: I.Good<ds, j>,
-  f: Tl.Plain<ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Both(c, ks), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> Pp.Two<Se.Sealed(Pf.filled(ds, ks)), T, v>:
+  f: Tl.Plain<ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Bo.Both(c, ks), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> Pp.Two<Se.Sealed(Pf.filled(ds, ks)), T, v>:
   +e : {U32.to_nat(i) == j : Nat} = Pp.self_at(ds, U.U(List.length(&2, Bk.Def, ds)), i, j, N.fits.le(32n, j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), Lp.good_lt(ds, j, g, ds, {==})), hn), List.length(&2, Bk.Def, ds), {==}, {==}, ps)
   +pi : St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), U32.to_nat(i)) = Pp.place_of(ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), U32.to_nat(i), j, e, ps)
   two_ran(ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), c, ed, U32.to_nat(i), pi, k, T, v, hk, at, f(Tl.Plain{U32.to_nat(i), k, T, v, pi, at}, Pp.asked_at(ds, ks, i, hn, k, T, v, False{}, at, hk, j, ps, g)))
 
-def two_first(+ds: Sf2.Defs(), +ks: Pc.Ks(), +i: U32, +hn: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, -c: St.Ctx, +ex: {St.Ctx.ds(c) == ds : Sf2.Defs()}, ed: {St.Ctx.ds(Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Sf2.Defs()},
+def two_first(+ds: Sf2.Defs(), +ks: Pc.Ks(), +i: U32, +hn: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, -c: St.Ctx, +ex: {St.Ctx.ds(c) == ds : Sf2.Defs()}, ed: {St.Ctx.ds(Bo.Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Sf2.Defs()},
   +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +hk: {Th.Names.has(ks, k) == True{} : Bool}, +at: {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, t: I.Told<c, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>,
-  f: Tl.Plain<ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Both(c, ks), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> Pp.Two<Se.Sealed(Pf.filled(ds, ks)), T, v>:
+  f: Tl.Plain<ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Bo.Both(c, ks), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> Pp.Two<Se.Sealed(Pf.filled(ds, ks)), T, v>:
   match t:
     case I.Told{+j, ps, g}:
       two_asked(ds, ks, i, hn, c, ed, k, T, v, hk, at, j, (%ex : St.Placed(_, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j); ps), (%ex : I.Good<_, j>; g), f)
