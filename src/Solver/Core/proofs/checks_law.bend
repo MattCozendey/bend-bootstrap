@@ -135,12 +135,13 @@ def ran_st(stays: Bool, +j: V.Job, t: V.Tried, st: V.Stay, +m: Nat, +i: D.Instan
   ih: Gsame(m, i, names, over, qs, again, bad, whole, more, turns, fuel)) ->
   {Sn(V.Work.paid(V.Work.ran(V.Job.ran(stays, j, B.bare(t), st), i, names, over, qs, again), z => st => V.Work.go(m, z, i, names, over, qs, again, st)), i, names, bad, whole, over, more, turns, fuel)
     == Sn(V.Work.paid(V.Work.ran(V.Job.ran(stays, j, t, st), i, names, over, qs, again), z => st => V.Work.go(m, z, i, names, over, qs, again, st)), i, names, bad, whole, over, more, turns, fuel) : V.Stay}:
-  match stays t st:
-    case True{} V.Tried{+w, +x, +p, +o, +f, +rs, +g} V.Stay.kept{c, +at}:
-      kept_st(V.Kept.job(j, x, at, c), j, w, x, p, o, f, rs, g, at, m, i, names, over, qs, again, bad, whole, more, turns, fuel, ih)
-    case True{} +t V.Stay.none{}:
+  match stays j t st:
+    case True{} V.Job{+asked, +p0, _, +step, +choices, +fit} V.Tried{+w, +x, +p, +o, +f, +rs, +g} V.Stay.kept{c, +at}:
+      +j2 = {V.Job{asked, p0, V.Part.known(step, p, o, p0), step, choices, fit} : V.Job}
+      kept_st(V.Kept.job(j2, x, at, c), j2, w, x, p, o, f, rs, g, at, m, i, names, over, qs, again, bad, whole, more, turns, fuel, ih)
+    case True{} +j +t V.Stay.none{}:
       run_st(j, t, V.Stay.none{}, m, i, names, over, qs, again, bad, whole, more, turns, fuel, ih)
-    case False{} +t st:
+    case False{} +j +t st:
       run_st(j, t, st, m, i, names, over, qs, again, bad, whole, more, turns, fuel, ih)
 
 def pay_st(r: V.Run, +t: V.Tried, st: V.Stay, +m: Nat, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32,
@@ -245,9 +246,9 @@ def last_tells(+book: List<&2, Bk.Def>, +open: Names(), +q: D.Question, +r: Name
   +d2 = D2(c, mx, q, m, i)
   +r2 = worked_ok(i, d1, r1, mx, q, True{}, U1(c, mx, q, m, i), ok_of(U1(c, mx, q, m, i), i, c1))
   +c2 = stays_cp(i, d1, r1, mx, q, True{}, U1(c, mx, q, m, i), ok_of(U1(c, mx, q, m, i), i, c1))
-  +s1 = St.begin(mx, book, open, q, r, kw, pay, b0, r0, S0(m, i))
-  +s2 = St.next(mx, book, open, q, r, kw, pay, d1, r1, 1n, s1, U1(c, mx, q, m, i))
-  tells_of(book, open, q, r, kw, Last(c, mx, q, m, i), worked_ok(i, d2, r2, mx, q, True{}, U2(c, mx, q, m, i), ok_of(U2(c, mx, q, m, i), i, c2)), least, St.next(mx, book, open, q, r, kw, pay, d2, r2, 2n, s2, U2(c, mx, q, m, i)))
+  +s1 = St.begin(mx, book, open, q, r, kw, pay, b0, r0, S0(m, i), Lst.from_ok(m, Book(i), read))
+  +s2 = St.next(mx, book, open, q, r, kw, pay, d1, r1, 1n, s1, U1(c, mx, q, m, i), ok_of(U1(c, mx, q, m, i), i, c1))
+  tells_of(book, open, q, r, kw, Last(c, mx, q, m, i), worked_ok(i, d2, r2, mx, q, True{}, U2(c, mx, q, m, i), ok_of(U2(c, mx, q, m, i), i, c2)), least, St.next(mx, book, open, q, r, kw, pay, d2, r2, 2n, s2, U2(c, mx, q, m, i), ok_of(U2(c, mx, q, m, i), i, c2)))
 
 # c is a state of the session, with the core that stays s; d and u are the same without the glances
 type Now<-i: D.Instance, -c: V.Compiled, -d: V.Compiled, -s: V.Stay, -u: V.Stay> is Data:
