@@ -1115,7 +1115,8 @@ def Fun.tree.size() -> Nt.Fun:
   +none = Ret(Nt.Wd.nil{})
   +half = Go(Sl.Rt.tree.size(), [Sl.Exp.half(0n, True{}), Op.u32(Nt.Prim.u32_shl{}, n, n)])
   +next = If.rel(Nt.Rel.lt{}, n, W(Sl.Wd.of(Fl.Val.u32{2147483648})), half, none)
-  Def(Sl.Rt.tree.size(), 2n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, One(), Nt.Ins.ret{Sl.Exp.count(a)}, If.rel(Nt.Rel.eq{}, Sl.Exp.count(a), One(), Nt.Ins.ret{n}, next)),
+  +prod = {Nt.Ins.let{Op.u32(Nt.Prim.u32_mul{}, n, Sl.Exp.count(a)), If.rel(Nt.Rel.eq{}, L(2n), W(Sl.Wd.of(Fl.Val.u32{0})), none, Nt.Ins.ret{L(2n)})} : Nt.Ins}
+  Def(Sl.Rt.tree.size(), 2n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, One(), Nt.Ins.ret{Sl.Exp.count(a)}, prod),
     If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, Nt.Ins.ret{n}, If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, next, none))))
 
 # h, with half of n in the local l, when n is even and not 0; else none

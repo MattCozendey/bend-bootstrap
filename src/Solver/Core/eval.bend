@@ -58,61 +58,14 @@ type Job is Type:
 # Maps
 # ----
 
-def Shape.of(k: Nat) -> Nat:
-  match k:
-    case 0n:
-      0n
-    # APP, APL
-    case 1n:
-      2n
-    case 2n:
-      2n
-    case 3n:
-      0n
-    case 4n:
-      0n
-    case 5n:
-      2n
-    case 6n:
-      3n
-    case 7n:
-      9n
-    case 8n:
-      2n
-    case 9n:
-      4n
-    case 10n:
-      5n
-    case 11n:
-      7n
-    case 12n:
-      0n
-    case 13n:
-      2n
-    case 14n:
-      6n
-    case 15n:
-      0n
-    case 16n:
-      0n
-    case 17n:
-      3n
-    case 18n:
-      3n
-    case 19n:
-      5n
-    case 20n:
-      0n
-    case 21n:
-      8n
-    case _:
-      0n
+def Shape.of(+k: U32) -> Nat:
+  S.Kind.way(k, 2468348448, 102790466, 8409904, 0n)
 
 def Peek.stay(s: S.St, t: U32) -> Peek:
   Peek{0n, 0, S.View{s, 0, t, 0, 0}}
 
 def Peek.row(+k: U32, v: S.View) -> Peek:
-  Peek{Shape.of(U32.to_nat(k)), k, v}
+  Peek{Shape.of(k), k, v}
 
 # the index is below d: t stays. loose: how many indexes t needs
 def Peek.env.if(stays: Bool, s: S.St, +t: U32, d: U32) -> Peek:
@@ -201,12 +154,10 @@ def Peek.if(over: Bool, sub: Sub, s: S.St, t: U32, d: U32) -> Peek:
     case False{}:
       Peek.sub(sub, s, t, d)
 
-def Peek.left(r: S.St & U32, sub: Sub, t: U32, d: U32) -> Peek:
-  (s, left) = r
-  Peek.if(U32.is_zero(left), sub, s, t, d)
-
 def Peek.of(sub: Sub, s: S.St, t: U32, d: U32) -> Peek:
-  Peek.left(S.St.left(s), sub, t, d)
+  match s:
+    case S.St{rows, +left, o}:
+      Peek.if(U32.is_zero(left), sub, S.St{rows, left, o}, t, d)
 
 def Env.get.go(e: List<&2, U32>, z: Bool, +i: U32) -> U32:
   match e z:
@@ -390,8 +341,8 @@ def Weak.slot(t: U32) -> U32:
 
 def Weak.keep(s: S.St, +t: U32, r: U32) -> S.St:
   match s:
-    case S.St{rows, heads, mask, weak, n, +g, new, left, w}:
-      S.St{rows, heads, mask, Array.set(S.Weak, weak, Weak.slot(t), S.Weak{g, t, r}), n, g, new, left, w}
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, +g, new, w}}:
+      S.St{rows, left, S.Stay{heads, mask, Array.set(S.Weak, weak, Weak.slot(t), S.Weak{g, t, r}), n, g, new, w}}
 
 def Weak.hit(x: S.Weak, g: U32, t: U32) -> U32:
   match x:
@@ -400,12 +351,12 @@ def Weak.hit(x: S.Weak, g: U32, t: U32) -> U32:
 
 def Weak.got(r: Array<S.Weak> & S.Weak, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, n: U32, +g: U32, new: U32, left: U32, w: S.World, t: U32) -> S.St & U32:
   (weak, x) = r
-  (S.St{rows, heads, mask, weak, n, g, new, left, w}, Weak.hit(x, g, t))
+  (S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, Weak.hit(x, g, t))
 
 # the weak head of t, or 0 when it is not known
 def Weak.get(s: S.St, +t: U32) -> S.St & U32:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
       Weak.got(Array.get(S.Weak, weak, Weak.slot(t)), rows, heads, mask, n, g, new, left, w, t)
 
 # Defs
@@ -434,42 +385,44 @@ def Log.at(
   Log.if(U32.is_eq(x, turn), seen, log, logged, k, turn, book, bm, defs, same, mark, open)
 
 # the def under the name k, and in the log that its type (part 0) or its body (part 1) was read
+# what the book has for a part of a def, and the book after the read
+type Seen is Type:
+  Seen{w: S.World, x: U32, f: U32}
+
 def Def.view(
   r: Array<S.Def> & S.Def, k: U32, part: U32, body: Bool,
-  book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, +open: Bool,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
-) -> Got:
+  book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, +open: Bool
+) -> Seen:
   (defs, x) = r
   S.Def{_, ty, v, +f} = x
   +key = U32.add(U32.shl(k), part)
-  Got{
-    S.St{
-      rows, heads, mask, weak, n, g, new, left,
-      Log.at(Array.get(U32, seen, key), log, logged, key, turn, book, bm, defs, same, mark, open)},
+  Seen{
+    Log.at(Array.get(U32, seen, key), log, logged, key, turn, book, bm, defs, same, mark, open),
     Bool.pick(U32, body, Bool.pick(U32, Bool.and(Bool.not(open), U32.is_eq(U32.and(f, 1), 1)), 0, v), ty),
     U32.shr(f)}
 
-def Def.world(
-  w: S.World, +k: U32, part: U32, body: Bool,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
-) -> Got:
+def Def.world(w: S.World, +k: U32, part: U32, body: Bool) -> Seen:
   match w:
     case S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
-      Def.view(
-        Array.get(S.Def, defs, k), k, part, body, book, bm, same, seen, log, logged, turn, mark, open,
-        rows, heads, mask, weak, n, g, new, left)
+      Def.view(Array.get(S.Def, defs, k), k, part, body, book, bm, same, seen, log, logged, turn, mark, open)
+
+def Def.seen(
+  sn: Seen, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
+) -> Got:
+  Seen{w, x, f} = sn
+  Got{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, x, f}
 
 # the body of the def of the name k: 0 when it does not unfold
 def Def.body(s: S.St, k: U32) -> Got:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
-      Def.world(w, k, 1, True{}, rows, heads, mask, weak, n, g, new, left)
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
+      Def.seen(Def.world(w, k, 1, True{}), rows, heads, mask, weak, n, g, new, left)
 
 # its type: 0 when there is no such def
 def Def.type(s: S.St, k: U32) -> Got:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
-      Def.world(w, k, 0, False{}, rows, heads, mask, weak, n, g, new, left)
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
+      Def.seen(Def.world(w, k, 0, False{}), rows, heads, mask, weak, n, g, new, left)
 
 # The machine
 # -----------
@@ -578,32 +531,32 @@ def At.tree(none: Bool, s: S.St, t0: U32, +h: U32, +xs: Args) -> Job:
       Job.tree{s, t0, h, xs, h, Nil{}, xs}
 
 # the head h of the kind k on xs
-def At.kind(k: Nat, s: S.St, t0: U32, +h: U32, +xs: Args) -> Job:
-  match k:
-    case 3n:
+# way: the kind of h, the most frequent first
+def At.way(+k: U32) -> Nat:
+  S.Kind.way(k, 1412564855, 2004291862, 2004318071, 7n)
+
+def At.kind(way: Nat, s: S.St, t0: U32, +h: U32, +xs: Args) -> Job:
+  match way:
+    case 0n:
       Unfold.of(Def.body(s, S.Ref.at(h)), t0, h, xs)
-    case 4n:
+    case 1n:
+      At.tree(Args.are_none(xs), s, t0, h, xs)
+    case 2n:
       At.flt(S.Row.view(s, h), t0, xs)
-    case 5n:
+    case 3n:
       At.ann(S.Row.view(s, h), t0, xs)
-    case 6n:
+    case 4n:
       At.let(S.Row.view(s, h), t0, xs)
-    case 7n:
+    case 5n:
       At.rwt(S.Row.view(s, h), t0, h, xs)
-    case 8n:
+    case 6n:
       At.min(S.Row.view(s, h), t0, h, xs)
-    case 9n:
-      At.tree(Args.are_none(xs), s, t0, h, xs)
-    case 10n:
-      At.tree(Args.are_none(xs), s, t0, h, xs)
-    case 11n:
-      At.tree(Args.are_none(xs), s, t0, h, xs)
     case _:
       End.of(Spine.close(xs, (s, h)), t0)
 
 def At.spine(sp: Spine, t0: U32) -> Job:
   Spine{s, +h, xs, _} = sp
-  At.kind(U32.to_nat(S.Ref.kind(h)), s, t0, h, xs)
+  At.kind(At.way(S.Ref.kind(h)), s, t0, h, xs)
 
 def At.if(over: Bool, s: S.St, t0: U32, +h: U32, xs: Args) -> Job:
   match over:
@@ -612,9 +565,12 @@ def At.if(over: Bool, s: S.St, t0: U32, +h: U32, xs: Args) -> Job:
     case False{}:
       At.spine(Spine.open(S.Steps.of(h), Spine.of(s, h, xs)), t0)
 
-def At.tick(r: S.St & Bool, t0: U32, h: U32, xs: Args) -> Job:
-  (s, over) = r
-  At.if(over, s, t0, h, xs)
+# one step less
+def At.tick(s: S.St, t0: U32, h: U32, xs: Args) -> Job:
+  match s:
+    case S.St{rows, +left, o}:
+      +l = Bool.pick(U32, U32.is_zero(left), 0, U32.sub(left, 1))
+      At.if(U32.is_zero(l), S.St{rows, l, o}, t0, h, xs)
 
 # Numbers
 # -------
@@ -633,6 +589,22 @@ def Fast.call2(r: S.St & U32, q: U32, y: U32) -> S.St & U32:
 # n successors of h on x at 1 and y at q. The calls that a body leaves have the quantities of the body
 def Fast.sum(s: S.St, t0: U32, h: U32, n: U32, x: U32, q: U32, y: U32, rest: Args) -> Job:
   Fast.sum.of(Fast.call2(S.Mk.app(s, 1, h, x), q, y), t0, n, rest)
+
+# Nat.add on k successors of x: k successors of y when x is zero, for Nat.add(0n, y) is y
+def Fast.add(zero: Bool, s: S.St, t0: U32, h: U32, k: U32, x: U32, y: U32, rest: Args) -> Job:
+  match zero:
+    case True{}:
+      Fast.sum.of((s, y), t0, k, rest)
+    case False{}:
+      Fast.sum(s, t0, h, k, x, 1, y, rest)
+
+# n successors of a product, of zero when x is zero, for Nat.mul(0n, w) is 0n: a number stays a literal
+def Fast.mul.of(zero: Bool, s: S.St, t0: U32, h: U32, n: U32, x: U32, w: U32, rest: Args) -> Job:
+  match zero:
+    case True{}:
+      Fast.sum.of((s, S.ZERO()), t0, n, rest)
+    case False{}:
+      Fast.sum(s, t0, h, n, x, 2, w, rest)
 
 def Fast.double.big(r: S.St & U32, t0: U32, h: U32, rest: Args) -> Job:
   (s, x) = r
@@ -742,10 +714,10 @@ def Fast.count.way(+x: U32) -> Nat:
   Bool.pick(Nat, U32.is_eq(x, S.ZERO()), 0n, Bool.pick(Nat, S.Ref.is(x, S.K.SUC()), 1n, 2n))
 
 # the first argument is k successors of x
-def Fast.one.suc(f: Nat, s: S.St, t0: U32, +h: U32, xs: Args, body: U32, +k: U32, x: U32) -> Job:
+def Fast.one.suc(f: Nat, s: S.St, t0: U32, +h: U32, xs: Args, body: U32, +k: U32, +x: U32) -> Job:
   match f xs:
     case 1n Args.arg{_, _, Args.arg{_, y, rest}}:
-      Fast.sum(s, t0, h, k, x, 1, y, rest)
+      Fast.add(U32.is_eq(x, S.ZERO()), s, t0, h, k, x, y, rest)
     case 2n Args.arg{_, _, rest}:
       Fast.double(U32.is_lt(k, 536870912), s, t0, h, k, x, rest)
     case 6n Args.arg{q, z, rest}:
@@ -782,10 +754,10 @@ def Fast.less.a(r: S.St & U32, t0: U32, h: U32, m: U32, y: U32, rest: Args) -> J
   Fast.less.b(S.Mk.suc(s, m, y), t0, h, x, rest)
 
 # m successors of y, the weak head w, are the second argument of a product
-def Fast.mul(fits: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, k: U32, x: U32, m: U32, w: U32) -> Job:
+def Fast.mul(fits: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, k: U32, +x: U32, m: U32, w: U32) -> Job:
   match fits:
     case True{}:
-      Fast.sum(s, t0, h, U32.mul(k, m), x, 2, w, rest)
+      Fast.mul.of(U32.is_eq(x, S.ZERO()), s, t0, h, U32.mul(k, m), x, w, rest)
     case False{}:
       Fast.none(s, t0, h, Args.arg{q, z, Args.arg{q2, y0, rest}}, body)
 
@@ -846,62 +818,6 @@ def Leaf.open(n: Nat, l: Leaf, +e: List<&2, U32>, t0: U32) -> Job:
 
 def Leaf.of(s: S.St, +t: U32, e: List<&2, U32>, t0: U32, ys: Args) -> Job:
   Leaf.open(S.Steps.of(t), Leaf{s, t, ys, Ref.is_call(t)}, e, t0)
-
-def Tree.lam(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
-  match v ys:
-    case S.View{s, _, a, _, _} Args.arg{_, x, rest}:
-      Job.tree{s, t0, h, xs, a, Con{x, e}, rest}
-    case S.View{s, _, _, _, _} Args.nil{}:
-      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
-
-def Tree.prj(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
-  match v ys:
-    case S.View{s, _, a, _, _} Args.arg{q, y, rest}:
-      Job.need{s, t0, h, xs, 0, a, 0, e, q, y, rest, t}
-    case S.View{s, _, _, _, _} Args.nil{}:
-      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
-
-def Tree.mat(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
-  match v ys:
-    case S.View{s, _, k, a, b} Args.arg{q, y, rest}:
-      Job.need{s, t0, h, xs, k, a, b, e, q, y, rest, t}
-    case S.View{s, _, _, _, _} Args.nil{}:
-      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
-
-def Var.value(is_var: Bool, x: U32, e: List<&2, U32>) -> U32:
-  match is_var:
-    case True{}:
-      Env.get(e, S.Ref.at(x))
-    case False{}:
-      x
-
-def Tree.node(node: Bool, s: S.St, m: U32, f: U32, +x: U32, t0: U32, h: U32, xs: Args, t: U32, +e: List<&2, U32>, ys: Args) -> Job:
-  match node:
-    case True{}:
-      Job.tree{s, t0, h, xs, f, e, Args.arg{S.Quan.of(m), Var.value(S.Ref.is(x, S.K.VAR()), x, e), ys}}
-    case False{}:
-      Leaf.of(s, t, e, t0, ys)
-
-def Tree.apl(v: S.View, t0: U32, h: U32, xs: Args, +t: U32, e: List<&2, U32>, ys: Args) -> Job:
-  match v:
-    case S.View{s, m, f, +x, _}:
-      Tree.node(S.Ref.is_node(t, x), s, m, f, x, t0, h, xs, t, e, ys)
-
-# the tree is at t, of the kind k
-def Tree.kind(k: Nat, s: S.St, t0: U32, h: U32, xs: Args, +t: U32, e: List<&2, U32>, ys: Args) -> Job:
-  match k:
-    case 2n:
-      Tree.apl(S.Row.view(s, t), t0, h, xs, t, e, ys)
-    case 9n:
-      Tree.lam(S.Row.view(s, t), t0, h, xs, t, e, ys)
-    case 10n:
-      Tree.prj(S.Row.view(s, t), t0, h, xs, t, e, ys)
-    case 11n:
-      Tree.mat(S.Row.view(s, t), t0, h, xs, t, e, ys)
-    case 12n:
-      Stuck.of(s, t0, h, xs, t, e, ys)
-    case _:
-      Leaf.of(s, t, e, t0, ys)
 
 # A pattern of a number, such as 3n+p, is a chain of λ-matches: one on a pair, one on .Succ, and so
 # on. It takes its successors at once. A round is over when the next tree is no such pair of matches
@@ -1078,6 +994,73 @@ def After.count(r: S.St & U32, t0: U32, h: U32, xs: Args, body: U32, k: U32) -> 
   (s, +x) = r
   Fast.count(Fast.count.way(x), s, x, t0, h, xs, body, k)
 
+# a λ-match needs y. When y has no step, its weak head is y: the machine goes on with no job for it
+def Need.of(steps: Bool, s: S.St, t0: U32, h: U32, xs: Args, lab: U32, a: U32, b: U32, e: List<&2, U32>, q: U32, +y: U32, ys: Args, t: U32) -> Job:
+  match steps:
+    case True{}:
+      Job.need{s, t0, h, xs, lab, a, b, e, q, y, ys, t}
+    case False{}:
+      After.need((s, y), t0, h, xs, lab, a, b, e, q, y, ys, t)
+
+def Tree.lam(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
+  match v ys:
+    case S.View{s, _, a, _, _} Args.arg{_, x, rest}:
+      Job.tree{s, t0, h, xs, a, Con{x, e}, rest}
+    case S.View{s, _, _, _, _} Args.nil{}:
+      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
+
+def Tree.prj(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
+  match v ys:
+    case S.View{s, _, a, _, _} Args.arg{q, +y, rest}:
+      Need.of(S.Ref.can_step(y), s, t0, h, xs, 0, a, 0, e, q, y, rest, t)
+    case S.View{s, _, _, _, _} Args.nil{}:
+      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
+
+def Tree.mat(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
+  match v ys:
+    case S.View{s, _, k, a, b} Args.arg{q, +y, rest}:
+      Need.of(S.Ref.can_step(y), s, t0, h, xs, k, a, b, e, q, y, rest, t)
+    case S.View{s, _, _, _, _} Args.nil{}:
+      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
+
+def Var.value(is_var: Bool, x: U32, e: List<&2, U32>) -> U32:
+  match is_var:
+    case True{}:
+      Env.get(e, S.Ref.at(x))
+    case False{}:
+      x
+
+def Tree.node(node: Bool, s: S.St, m: U32, f: U32, +x: U32, t0: U32, h: U32, xs: Args, t: U32, +e: List<&2, U32>, ys: Args) -> Job:
+  match node:
+    case True{}:
+      Job.tree{s, t0, h, xs, f, e, Args.arg{S.Quan.of(m), Var.value(S.Ref.is(x, S.K.VAR()), x, e), ys}}
+    case False{}:
+      Leaf.of(s, t, e, t0, ys)
+
+def Tree.apl(v: S.View, t0: U32, h: U32, xs: Args, +t: U32, e: List<&2, U32>, ys: Args) -> Job:
+  match v:
+    case S.View{s, m, f, +x, _}:
+      Tree.node(S.Ref.is_node(t, x), s, m, f, x, t0, h, xs, t, e, ys)
+
+# way: the kind of the tree at t, the most frequent first
+def Tree.way(+k: U32) -> Nat:
+  S.Kind.way(k, 1431654741, 1431569189, 1431655765, 5n)
+
+def Tree.kind(way: Nat, s: S.St, t0: U32, h: U32, xs: Args, +t: U32, e: List<&2, U32>, ys: Args) -> Job:
+  match way:
+    case 0n:
+      Tree.mat(S.Row.view(s, t), t0, h, xs, t, e, ys)
+    case 1n:
+      Tree.apl(S.Row.view(s, t), t0, h, xs, t, e, ys)
+    case 2n:
+      Tree.lam(S.Row.view(s, t), t0, h, xs, t, e, ys)
+    case 3n:
+      Tree.prj(S.Row.view(s, t), t0, h, xs, t, e, ys)
+    case 4n:
+      Stuck.of(s, t0, h, xs, t, e, ys)
+    case _:
+      Leaf.of(s, t, e, t0, ys)
+
 # the job stops: no step is left
 def Job.halt(j: Job) -> S.St & U32:
   match j:
@@ -1110,9 +1093,9 @@ def Eval.run(n: Nat, j: Job) -> S.St & U32:
     case 1n+_ Job.done{s, t}:
       (s, t)
     case 1n+p Job.at{s, t0, h, xs}:
-      Eval.run(p, At.tick(S.St.tick(s), t0, h, xs))
+      Eval.run(p, At.tick(s, t0, h, xs))
     case 1n+p Job.tree{s, t0, h, xs, +t, e, ys}:
-      Eval.run(p, Tree.kind(U32.to_nat(S.Ref.kind(t)), s, t0, h, xs, t, e, ys))
+      Eval.run(p, Tree.kind(Tree.way(S.Ref.kind(t)), s, t0, h, xs, t, e, ys))
     case 1n++p Job.need{s, t0, h, xs, lab, a, b, e, q, +y, ys, t}:
       Eval.run(p, After.need(Eval.run(p, Want.of(s, y)), t0, h, xs, lab, a, b, e, q, y, ys, t))
     case 1n++p Job.rwt{s, t0, h, xs, +e, pm, f}:

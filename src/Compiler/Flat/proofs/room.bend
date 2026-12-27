@@ -187,27 +187,27 @@ def double.le(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_
       K.ff({Nat.is_le(Nat.double(1n+p), 0n) == True{} : Bool}, h)
 
 # a call that gives its arguments as a list
-def args.low(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +xs: List<&2, Fl.Atom>, +n: Nat, few: {Nat.is_le(List.length(&2, Bool, ds), 16n) == True{} : Bool}) -> {Nat.is_le(Fl.Code.room(Fa.Args.code(k, ds, xs, n)), 64n) == True{} : Bool}:
+def args.low(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +xs: List<&2, Fl.Atom>, +n: Nat, few: {Nat.is_le(List.length(&2, Bool, ds), 19n) == True{} : Bool}) -> {Nat.is_le(Fl.Code.room(Fa.Args.code(k, ds, xs, n)), 76n) == True{} : Bool}:
   +as = Fa.Args.zip(ds, xs)
   +l = List.length(&2, Fl.Atom, as)
-  %Equal.sym(Nat, Fl.Code.room(Fa.Args.code(k, ds, xs, n)), Nat.add(Nat.double(l), 0n), A.list.room(as, n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}, 0n, +a => +i => {==})) : {Nat.is_le(_, 64n) == True{} : Bool}
-  %Equal.sym(Nat, Nat.add(Nat.double(l), 0n), Nat.double(l), K.add.zero(Nat.double(l))) : {Nat.is_le(_, 64n) == True{} : Bool}
-  double.le(l, 32n, K.le.trans(l, Nat.double(List.length(&2, Bool, ds)), 32n, zip.few(ds, xs), double.le(List.length(&2, Bool, ds), 16n, few)))
+  %Equal.sym(Nat, Fl.Code.room(Fa.Args.code(k, ds, xs, n)), Nat.add(Nat.double(l), 0n), A.list.room(as, n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}, 0n, +a => +i => {==})) : {Nat.is_le(_, 76n) == True{} : Bool}
+  %Equal.sym(Nat, Nat.add(Nat.double(l), 0n), Nat.double(l), K.add.zero(Nat.double(l))) : {Nat.is_le(_, 76n) == True{} : Bool}
+  double.le(l, 38n, K.le.trans(l, Nat.double(List.length(&2, Bool, ds)), 38n, zip.few(ds, xs), double.le(List.length(&2, Bool, ds), 19n, few)))
 
-def val.low(last: Bool, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, few: {Nat.is_le(List.length(&2, Bool, all), 16n) == True{} : Bool}) -> {Nat.is_le(Fl.Code.room(Fa.Val.code(last, k, i, all)), 64n) == True{} : Bool}:
+def val.low(last: Bool, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, few: {Nat.is_le(List.length(&2, Bool, all), 19n) == True{} : Bool}) -> {Nat.is_le(Fl.Code.room(Fa.Val.code(last, k, i, all)), 76n) == True{} : Bool}:
   match last:
     case True{}:
       {==}
     case False{}:
       args.low(k, all, Fa.Vals.atoms(i), 1n+i, few)
 
-def vals.low(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, all), 16n) == True{} : Bool}, +most: Nat, +h: {Nat.is_le(64n, most) == True{} : Bool}) -> A.Lows(Fa.Vals.blocks(ds, k, i, all), most):
+def vals.low(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, all), 19n) == True{} : Bool}, +most: Nat, +h: {Nat.is_le(76n, most) == True{} : Bool}) -> A.Lows(Fa.Vals.blocks(ds, k, i, all), most):
   match ds:
     case Nil{}:
       {==}
     case Con{_, +rest}:
       +c = Fa.Val.code(Fa.Bools.is_nil(rest), k, i, all)
-      (K.le.trans(Fl.Code.room(c), 64n, most, val.low(Fa.Bools.is_nil(rest), k, i, all, few), h), vals.low(rest, k, 1n+i, all, few, most, h))
+      (K.le.trans(Fl.Code.room(c), 76n, most, val.low(Fa.Bools.is_nil(rest), k, i, all, few), h), vals.low(rest, k, 1n+i, all, few, most, h))
 
 # the naive code of a def, and each code in it, costs at most most words
 def Def.asks(d: Cd.Def, +most: Nat) -> Data:
@@ -217,12 +217,12 @@ def Def.asks(d: Cd.Def, +most: Nat) -> Data:
     case Cd.Def.run{_, +c}:
       K.P2({Nat.is_le(C.Code.cost(c, False{}), most) == True{} : Bool}, A.Under(c, most))
 
-def side.low(s: Nt.Side, d: Cd.Def, +ds: List<&2, Bool>, +ns: Nm.Trie<Fc.Info>, +most: Nat, h: Def.asks(d, most), +few: {Nat.is_le(List.length(&2, Bool, ds), 16n) == True{} : Bool}, +hm: {Nat.is_le(64n, most) == True{} : Bool}) -> A.Lows(Pl.Side.blocks(s, ns, ds, d), most):
+def side.low(s: Nt.Side, d: Cd.Def, +ds: List<&2, Bool>, +ns: Nm.Trie<Fc.Info>, +most: Nat, h: Def.asks(d, most), +few: {Nat.is_le(List.length(&2, Bool, ds), 19n) == True{} : Bool}, +hm: {Nat.is_le(76n, most) == True{} : Bool}) -> A.Lows(Pl.Side.blocks(s, ns, ds, d), most):
   match s d:
     case Nt.Side.call{} Cd.Def.fun{+k, _, _}:
       +n = List.length(&2, Bool, ds)
       +c = Fa.Args.code(k, ds, Fa.Atoms.levels(n, 0n), n)
-      (K.le.trans(Fl.Code.room(c), 64n, most, args.low(k, ds, Fa.Atoms.levels(n, 0n), n, few), hm), {==})
+      (K.le.trans(Fl.Code.room(c), 76n, most, args.low(k, ds, Fa.Atoms.levels(n, 0n), n, few), hm), {==})
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
       (x, y) = h
       +o = {Nt.Home.def{Nt.Side.call{}, k} : Nt.Home}
@@ -234,7 +234,7 @@ def side.low(s: Nt.Side, d: Cd.Def, +ds: List<&2, Bool>, +ns: Nm.Trie<Fc.Info>, 
       +o = {Nt.Home.def{Nt.Side.tree{}, k} : Nt.Home}
       +env = Fa.Env.of([Fl.Atom.loc{0n}])
       +r = Fa.Code.flat(c, Fa.Place{o, ns}, env, 1n, Nil{}, 4n)
-      +six = K.le.trans(6n, 64n, most, {==}, hm)
+      +six = K.le.trans(6n, 76n, most, {==}, hm)
       blocks.low(r, Nt.Fn.tree(k), 1n, [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}], most,
         A.up(r, C.Code.cost(c, False{}), most, most, A.flat.rm(c, o, ns, A.View.any{env}, 1n, Nil{}, 4n, most, y, {==}), x), (six, (six, (K.le.of_zero(most), {==}))))
     case Nt.Side.tree{} Cd.Def.run{_, _}:
@@ -279,7 +279,7 @@ def plain.low(+s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, d: Bk.De
     case Bk.Def{+k, _, +v, _}:
       +takes = Nv.Term.is_fun(v)
       +g = Nv.Sig.of(takes, Nv.Term.arity(v))
-      side.low(s, Nv.Def.code.of(g, sg, k, v), Fc.Def.args(takes, v), ns, most, def.asks(g, sg, k, v, most, hm), S.args.few(takes, v), Li.lin([C.Term.words(v), most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.k{64n}, Li.Ex.v{1n}, {==}, (hm, {==})))
+      side.low(s, Nv.Def.code.of(g, sg, k, v), Fc.Def.args(takes, v), ns, most, def.asks(g, sg, k, v, most, hm), S.args.few(takes, v), Li.lin([C.Term.words(v), most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.k{76n}, Li.Ex.v{1n}, {==}, (hm, {==})))
 
 # The law room
 # ------------

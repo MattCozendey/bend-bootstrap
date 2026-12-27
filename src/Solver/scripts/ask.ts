@@ -45,7 +45,7 @@ export const getSharedSnapshot = (session: Session): SharedArrayBuffer => {
 
 // getRefs: the defs with the names that they have in their types and their bodies, without the bodies of the holes. It is
 // called at most once, and only when a refusal is about another def than the one that was asked for
-export const getReaches = (getRefs: () => Iterable<readonly [Name, Iterable<Name>]>): Reaches => {
+export const getReaches = (getRefs: () => Iterable<readonly [Name, Iterable<Name>, ...unknown[]]>): Reaches => {
   const users = new Map<Name, Name[]>();
   // all that rest on a name
   const restOn = new Map<Name, ReadonlySet<Name>>();

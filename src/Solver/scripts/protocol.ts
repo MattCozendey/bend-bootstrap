@@ -323,16 +323,17 @@ export const readReply = <D extends { readonly name: Name }>(bytes: Uint8Array, 
   return { isDone: text[0] === "1".charCodeAt(0), left: text.readUInt32BE(1), rows };
 };
 
-// The defs of the bytes of a book, each with the names that its type and its body have. Each piece has whole tokens. The
-// terms are not made: a book can have 300 MB
-export const readRefs = (pieces: Iterable<Uint8Array>): readonly (readonly [Name, ReadonlySet<Name>])[] => {
-  const all: (readonly [Name, ReadonlySet<Name>])[] = [];
-  // words: how many the def has so far. The first one is its name
-  let [name, refs, words] = ["", new Set<Name>(), 0];
+// The defs of the bytes of a book, each with the names that its type and its body have, and its count of bytes. Each piece
+// has whole tokens. The terms are not made: a book can have 300 MB
+export const readRefs = (pieces: Iterable<Uint8Array>): readonly (readonly [Name, ReadonlySet<Name>, number])[] => {
+  const all: (readonly [Name, ReadonlySet<Name>, number])[] = [];
+  // words: how many the def has so far. The first one is its name. size: its bytes so far
+  let [name, refs, words, size] = ["", new Set<Name>(), 0, 0];
   // the bytes of the last word, the last one first
   const word: number[] = [];
   const getWord = (): Name => String.fromCharCode(...word.toReversed());
   for (const piece of pieces) {
+    size += piece.length;
     for (let at = 0; at < piece.length; at += 2) {
       const token = piece[at];
       if (token === TOKEN.letter) word.push(piece[at + 1] ?? 0);
@@ -341,8 +342,8 @@ export const readRefs = (pieces: Iterable<Uint8Array>): readonly (readonly [Name
         word.length = 0;
       } else if (token === TERMS.Ref[0]) refs.add(getWord());
       else if (token === TOKEN.defs) {
-        all.push([words === 1 ? getWord() : name, refs]);
-        [refs, words] = [new Set(), 0];
+        all.push([words === 1 ? getWord() : name, refs, size - piece.length + at + 2]);
+        [refs, words, size] = [new Set(), 0, piece.length - at - 2];
       }
     }
   }

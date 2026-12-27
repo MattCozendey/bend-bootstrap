@@ -234,9 +234,16 @@ def World.over(w: World) -> Bool:
 def Text.host() -> String:
   "Host."
 
+def World.bare.if(c: Bool, +k: X.Bytes) -> X.Bytes:
+  match c:
+    case True{}:
+      Bool.pick(X.Bytes, X.Bytes.starts(Text.host, k), List.drop(&2, Word(8n), k, X.Text.len(Text.host)), k)
+    case False{}:
+      k
+
 # the name that k stands for
 def World.bare(w: World, +k: X.Bytes) -> X.Bytes:
-  Bool.pick(X.Bytes, Bool.and(World.over(w), X.Bytes.starts(Text.host, k)), List.drop(&2, Word(8n), k, X.Text.len(Text.host)), k)
+  World.bare.if(World.over(w), k)
 
 # the number of the name k
 def P.name_id(k: X.Bytes) -> P(U32):
@@ -310,9 +317,23 @@ def World.aliased.of(w: World, r: Maybe<&2, Sigma<&2, &2, X.Bytes, _ => X.Bytes>
 def World.aliased(w: World, k: X.Bytes) -> Maybe<&2, X.Bytes>:
   World.aliased.of(w, X.Bytes.split(k, 46))
 
+# the number of the name t, which m is when the names have t. A host file goes by its bare names
+def P.pick.id(m: Maybe<&2, U32>, +t: X.Bytes, over: Bool) -> P(U32):
+  match m over:
+    case Some{i} False{}:
+      P.pure(U32, i)
+    case _ _:
+      P.name_id(t)
+
+# the same, when q, whose number is mq, is not declared: k, when it is, and else q
+def P.pick.k(+q: X.Bytes, +mq: Maybe<&2, U32>, +k: X.Bytes, +ctr: Bool, +w: World) -> P(U32):
+  +mk = X.Names.find(World.names(w), k)
+  P.if(U32, Book.has(ctr, World.book(w), mk), u => P.pick.id(mk, k, World.over(w)), u => P.pick.id(mq, q, World.over(w)))
+
 # the number of q, when it is declared or k is not, and else that of k
 def P.pick.at(+q: X.Bytes, +k: X.Bytes, +ctr: Bool, +w: World) -> P(U32):
-  P.name_id(Bool.pick(X.Bytes, Bool.or(World.has(w, ctr, q), Bool.not(World.has(w, ctr, k))), q, k))
+  +mq = X.Names.find(World.names(w), q)
+  P.if(U32, Book.has(ctr, World.book(w), mq), u => P.pick.id(mq, q, World.over(w)), u => P.pick.k(q, mq, k, ctr, w))
 
 # a name of the file, or else of Base
 def P.own.text(+k: X.Bytes, +ctr: Bool) -> P(U32):

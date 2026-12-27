@@ -60,18 +60,18 @@ def wo_of(w: S.World) -> WoOf<w>:
 def st_of.go(
   -rows: Array<S.Row>, -heads: Array<S.Head>, mask: U32, -weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32, -w: S.World,
   a: TreeOf<S.Row, rows>, b: TreeOf<S.Head, heads>, c: TreeOf<S.Weak, weak>, d: WoOf<w>
-) -> StOf<S.St{rows, heads, mask, weak, n, g, new, left, w}>:
+) -> StOf<S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}>:
   match a b c d:
     case TreeOf{a, ea} TreeOf{b, eb} TreeOf{c, ec} WoOf{x, ex}:
-      %Equal.sym(Array<S.Row>, rows, Ar.arr(S.Row, a), ea) : StOf<S.St{_, heads, mask, weak, n, g, new, left, w}>
-      %Equal.sym(Array<S.Head>, heads, Ar.arr(S.Head, b), eb) : StOf<S.St{Ar.arr(S.Row, a), _, mask, weak, n, g, new, left, w}>
-      %Equal.sym(Array<S.Weak>, weak, Ar.arr(S.Weak, c), ec) : StOf<S.St{Ar.arr(S.Row, a), Ar.arr(S.Head, b), mask, _, n, g, new, left, w}>
-      %Equal.sym(S.World, w, St.wo(x), ex) : StOf<S.St{Ar.arr(S.Row, a), Ar.arr(S.Head, b), mask, Ar.arr(S.Weak, c), n, g, new, left, _}>
+      %Equal.sym(Array<S.Row>, rows, Ar.arr(S.Row, a), ea) : StOf<S.St{_, left, S.Stay{heads, mask, weak, n, g, new, w}}>
+      %Equal.sym(Array<S.Head>, heads, Ar.arr(S.Head, b), eb) : StOf<S.St{Ar.arr(S.Row, a), left, S.Stay{_, mask, weak, n, g, new, w}}>
+      %Equal.sym(Array<S.Weak>, weak, Ar.arr(S.Weak, c), ec) : StOf<S.St{Ar.arr(S.Row, a), left, S.Stay{Ar.arr(S.Head, b), mask, _, n, g, new, w}}>
+      %Equal.sym(S.World, w, St.wo(x), ex) : StOf<S.St{Ar.arr(S.Row, a), left, S.Stay{Ar.arr(S.Head, b), mask, Ar.arr(S.Weak, c), n, g, new, _}}>
       StOf{St.M{a, b, mask, c, n, g, new, left, x}, {==}}
 
 def st_of(s: S.St) -> StOf<s>:
   match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
       st_of.go(rows, heads, mask, weak, n, g, new, left, w, tree_of(S.Row, rows), tree_of(S.Head, heads), tree_of(S.Weak, weak), wo_of(w))
 
 # a store and a number

@@ -122,11 +122,11 @@ def shown_now(-w: Mg.Rows, -m: St.M, -G: Data, -Q: Mg.Rows -> St.M -> U32 -> Lis
 type AnyRow<-m: St.M, -t: U32> is Data:
   AnyRow{n: U32, a: U32, b: U32, d: U32, ev: {S.Row.view(St.st(m), t) == S.View{St.st(m), n, a, b, d} : S.View}}
 
-def any_go(+m: St.M, -t: U32, x: S.Row, e: {S.Row.view(St.st(m), t) == S.View.of((Ar.arr(S.Row, St.M.rows(m)), x), Ar.arr(S.Head, St.M.heads(m)), St.M.mask(m), Ar.arr(S.Weak, St.M.weak(m)), St.M.n(m), St.M.g(m), St.M.new(m), St.M.left(m), St.wo(St.M.w(m))) : S.View}) -> AnyRow<m, t>:
+def any_go(+m: St.M, -t: U32, x: S.Row, e: {S.Row.view(St.st(m), t) == S.View.of((Ar.arr(S.Row, St.M.rows(m)), x), St.M.left(m), S.Stay{Ar.arr(S.Head, St.M.heads(m)), St.M.mask(m), Ar.arr(S.Weak, St.M.weak(m)), St.M.n(m), St.M.g(m), St.M.new(m), St.wo(St.M.w(m))}) : S.View}) -> AnyRow<m, t>:
   match x:
     case S.Row{+n, +a, +b, +d, _}:
       AnyRow{n, a, b, d, Equal.trans(S.View, S.Row.view(St.st(m), t),
-        S.View{S.St{Ar.arr(S.Row, St.M.rows(m)), Ar.arr(S.Head, St.M.heads(m)), St.M.mask(m), Ar.arr(S.Weak, St.M.weak(m)), St.M.n(m), St.M.g(m), St.M.new(m), St.M.left(m), St.wo(St.M.w(m))}, n, a, b, d},
+        S.View{S.St{Ar.arr(S.Row, St.M.rows(m)), St.M.left(m), S.Stay{Ar.arr(S.Head, St.M.heads(m)), St.M.mask(m), Ar.arr(S.Weak, St.M.weak(m)), St.M.n(m), St.M.g(m), St.M.new(m), St.wo(St.M.w(m))}}, n, a, b, d},
         S.View{St.st(m), n, a, b, d}, e, St.view_st(m, n, a, b, d))}
 
 def any_row(+m: St.M, +t: U32) -> AnyRow<m, t>:

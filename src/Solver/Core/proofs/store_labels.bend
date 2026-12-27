@@ -96,14 +96,14 @@ def other_name(-NN: Mg.Names, n: Tw.Names<NN>, no: St.NamesOk<NN>, +x: U32, +y: 
 type Viewed<-m: St.M, -v: S.View> is Data:
   Viewed{mm: U32, a: U32, b: U32, cc: U32, e: {v == S.View{St.st(m), mm, a, b, cc} : S.View}}
 
-def view_row(+m: St.M, +r: S.Row) -> Viewed<m, S.View.of((Ar.arr(S.Row, St.M.rows(m)), r), Ar.arr(S.Head, St.M.heads(m)), St.M.mask(m), Ar.arr(S.Weak, St.M.weak(m)), St.M.n(m), St.M.g(m), St.M.new(m), St.M.left(m), St.wo(St.M.w(m)))>:
+def view_row(+m: St.M, +r: S.Row) -> Viewed<m, S.View.of((Ar.arr(S.Row, St.M.rows(m)), r), St.M.left(m), S.Stay{Ar.arr(S.Head, St.M.heads(m)), St.M.mask(m), Ar.arr(S.Weak, St.M.weak(m)), St.M.n(m), St.M.g(m), St.M.new(m), St.wo(St.M.w(m))})>:
   match r:
     case S.Row{+mm, +a, +b, +cc, next}:
       Viewed{mm, a, b, cc, St.view_st(m, mm, a, b, cc)}
 
 # what is at any place
 def view_any(+m: St.M, +t: U32) -> Viewed<m, S.Row.view(St.st(m), t)>:
-  %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View.of((Ar.arr(S.Row, St.M.rows(m)), P.At(S.Row, St.M.rows(m), S.Ref.at(t))), Ar.arr(S.Head, St.M.heads(m)), St.M.mask(m), Ar.arr(S.Weak, St.M.weak(m)), St.M.n(m), St.M.g(m), St.M.new(m), St.M.left(m), St.wo(St.M.w(m))), St.view_go(m, t)) : Viewed<m, _>
+  %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View.of((Ar.arr(S.Row, St.M.rows(m)), P.At(S.Row, St.M.rows(m), S.Ref.at(t))), St.M.left(m), S.Stay{Ar.arr(S.Head, St.M.heads(m)), St.M.mask(m), Ar.arr(S.Weak, St.M.weak(m)), St.M.n(m), St.M.g(m), St.M.new(m), St.wo(St.M.w(m))}), St.view_go(m, t)) : Viewed<m, _>
   view_row(m, P.At(S.Row, St.M.rows(m), S.Ref.at(t)))
 
 def view_in(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -mm: U32, -a: U32, -b: U32, -cc: U32, in: Mg.In<w, Mg.Ent{S.Ref.at(t), mm, a, b, cc}>) -> {S.Row.view(St.st(m), t) == S.View{St.st(m), mm, a, b, cc} : S.View}:
