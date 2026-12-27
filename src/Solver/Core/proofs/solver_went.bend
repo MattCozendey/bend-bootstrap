@@ -33,7 +33,7 @@ def Proposals() -> Data:
   List<&2, Pr.Proposal>
 
 # the work of the core (./solver_core.bend)
-def core_ok(+i: D.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +qs: List<&2, D.Question>, +again: Bool, st: V.Stay, hs: Sp.Stay.Ok(st, Sp.Stay.book(i))) -> Co.Core.By(i, c, fuel, qs, again, st):
+def core_ok(+i: D.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +qs: List<&2, D.Question>, +again: Bool, st: V.Stay, hs: Sp.Stay.Part<st, i>) -> Co.Core.By(i, c, fuel, qs, again, st):
   Co.core_ok(i, c, r, fuel, qs, again, st, hs)
 
 def give_ok(+i: D.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +ks: List<&2, List<&2, Word(8n)>>, +ps: Proposals()) -> Rw.Went<i, c, fuel, T.Compiled.give(c, ks, ps), fuel>:
@@ -171,14 +171,14 @@ def work(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
 
 # what is known of the work y of the core
 def ran(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, y: V.Paid & V.Stay, +again: Bool, +i: D.Instance, -c: V.Compiled, +fuel: U32, held: P.Held(X), +qs: List<&2, D.Question>,
-  w: Rw.Went<i, c, fuel, P.Paid.c(Pair.fst(V.Paid, V.Stay, y)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))>, hs: Sp.Stay.Ok(Pair.snd(V.Paid, V.Stay, y), Sp.Stay.book(i)), -G: (V.Paid & V.Stay -> Type),
+  w: Rw.Went<i, c, fuel, P.Paid.c(Pair.fst(V.Paid, V.Stay, y)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))>, hs: Sp.Stay.Part<Pair.snd(V.Paid, V.Stay, y), i>, -G: (V.Paid & V.Stay -> Type),
   k: @r: V.Paid & V.Stay -> Rw.Ran.Ok(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, held, qs, again, r) -> G(r)) -> G(y):
   match y w hs:
     case Tuple{+p, st} w hs:
       k(Tuple{p, st}, Tuple{R => kk => work(~X, ~make, ~edit, ~propose, ~steps, p, again, i, c, fuel, held, qs, w, R, kk), hs})
 
 # the work of a page
-def went(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +c: V.Compiled, +fuel: U32, +qs: List<&2, D.Question>, held: P.Held(X), +again: Bool, st: V.Stay, r: Sp.Represents(c, i), hs: Sp.Stay.Ok(st, Sp.Stay.book(i))) ->
+def went(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +c: V.Compiled, +fuel: U32, +qs: List<&2, D.Question>, held: P.Held(X), +again: Bool, st: V.Stay, r: Sp.Represents(c, i), hs: Sp.Stay.Part<st, i>) ->
   Rw.Ran.By(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, held, qs, again, st):
   G => k => core_ok(i, c, r, fuel, qs, again, st, hs, G, y => w => hs2 => ran(~X, ~make, ~edit, ~propose, ~steps, y, again, i, c, fuel, held, qs, w, hs2, G, k))
 

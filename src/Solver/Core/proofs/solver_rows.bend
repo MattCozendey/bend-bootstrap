@@ -105,9 +105,9 @@ def Next(-X: Type, batch: List<&2, D.Question>, c: V.Compiled, s: F.Session<X>) 
 def Stays(-X: Type, i: D.Instance, s: F.Session<X>) -> Type:
   match s:
     case F.Session{_, _, st}:
-      Sp.Stay.Ok(st, Sp.Stay.book(i))
+      Sp.Stay.Part<st, i>
 
-def session_of(-X: Type, rest: List<&2, D.Question>, +c: V.Compiled, held: P.Held(X), +batch: List<&2, D.Question>, +next: Nat, +again: Bool, -page: V.Page, -fuel: U32, st: V.Stay, -i: D.Instance, hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), -R: P.Solved(X) -> Type,
+def session_of(-X: Type, rest: List<&2, D.Question>, +c: V.Compiled, held: P.Held(X), +batch: List<&2, D.Question>, +next: Nat, +again: Bool, -page: V.Page, -fuel: U32, st: V.Stay, -i: D.Instance, hs: Sp.Stay.Part<st, i>, -R: P.Solved(X) -> Type,
   go: @s: F.Session<X> -> @done: Bool -> Next(X, batch, c, s) -> Stays(X, i, s) -> R(Contract.Solved{page, s, fuel, done})) -> R(F.Solved.held(X, V.Session.of(rest, c, batch, next, again, page, fuel), held, st)):
   match rest:
     case Nil{}:
@@ -127,7 +127,7 @@ def Works(-X: Type, i: D.Instance, c: V.Compiled, fuel: U32, s: F.Step<X>) -> Ty
 # What the work r of the core, from c in a session with held, is: the steps after it come to pages of the instance, and the
 # core that stays after it is the one of the instance
 def Ran.Ok(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, i: D.Instance, c: V.Compiled, fuel: U32, held: P.Held(X), batch: List<&2, D.Question>, again: Bool, r: V.Paid & V.Stay) -> Type:
-  Sigma<Works(X, i, c, fuel, P.Work(~X, ~make, ~edit, ~propose, ~steps, Pair.fst(V.Paid, V.Stay, r), held, batch, again)), _ => Sp.Stay.Ok(Pair.snd(V.Paid, V.Stay, r), Sp.Stay.book(i))>
+  Sigma<Works(X, i, c, fuel, P.Work(~X, ~make, ~edit, ~propose, ~steps, Pair.fst(V.Paid, V.Stay, r), held, batch, again)), _ => Sp.Stay.Part<Pair.snd(V.Paid, V.Stay, r), i>>
 
 # The work of the core is linear in the core that stays, so a lemma of it gives its value r with what is known of r
 def Ran.By(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, i: D.Instance, c: V.Compiled, fuel: U32, held: P.Held(X), batch: List<&2, D.Question>, again: Bool, st: V.Stay) -> Type:
@@ -149,7 +149,7 @@ def paid_is(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
 
 # R holds of each page of a session of the instance, when it holds whatever the work comes to
 def page_is(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits, -R: P.Solved(X) -> Type,
-  went: @c: V.Compiled -> @held: P.Held(X) -> @again: Bool -> @st: V.Stay -> Sp.Represents(c, i) -> Sp.Stay.Ok(st, Sp.Stay.book(i)) -> Ran.By(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, held, batch, again, st),
+  went: @c: V.Compiled -> @held: P.Held(X) -> @again: Bool -> @st: V.Stay -> Sp.Represents(c, i) -> Sp.Stay.Part<st, i> -> Ran.By(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, held, batch, again, st),
   look: @-c: V.Compiled -> @+left: List<&2, D.Question> -> @+c2: V.Compiled -> @+fuel2: U32 -> Went<i, c, fuel, c2, fuel2> -> Went<i, c, fuel, P.Seen(c2, left, limits), fuel2>,
   go: @c: V.Compiled -> @again: Bool -> @next: Nat -> Sp.Represents(c, i) -> Next(X, batch, c, s) -> @c2: V.Compiled -> @fuel2: U32 -> Went<i, c, fuel, c2, fuel2> -> @s2: F.Session<X> -> @done: Bool -> Next(X, batch, c2, s2) -> Stays(X, i, s2) ->
     R(Contract.Solved{P.The(c2, D.Questions.drop(next, batch), next, limits), s2, fuel2, done})) -> R(F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits)):
