@@ -3,7 +3,7 @@
 // proven. Each program of progs/ is compiled, and its module runs on each input in a real engine,
 // bun's JavaScriptCore, as the host of Wasm.run does. It must give the result that the Lean
 // interpreter gives (src/Interpreter/scripts/Run.lean, which gives what Eval gives), or no result
-// when it gives none. The compiler is src/seed.wasm, in the same engine. bun is pinned: the script
+// when it gives none. The compiler is bin/seed.wasm, in the same engine. bun is pinned: the script
 // refuses any other. WORK is a folder for what the tests write.
 //
 // The interpreter runs all its jobs in one process. Its answers are cached in .cache/interp/, by

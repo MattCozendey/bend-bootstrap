@@ -2,7 +2,7 @@
 // .bendtt file that `bend -o` writes for src/main.bend: the defs that the theorems of src/Joining
 // speak of, and the types of the laws. A theorem holds for a book that has these defs exactly, which
 // src/Joining/scripts/Trusted.lean checks. So run this when Trusted.lean says that main.bend's book
-// holds another def, then look at what changed: src/statements.txt says which theorems it changes.
+// holds another def, then look at what changed: frozen/statements.txt says which theorems it changes.
 //
 //   bend src/main.bend -o main.bendtt
 //   bun src/Joining/generate.ts main.bendtt

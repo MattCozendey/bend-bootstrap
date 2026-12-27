@@ -12,7 +12,7 @@
 //
 //   bun bend/bend2/main.ts FILE.bend -o W/x.bendtt
 //   sh -c 'ulimit -s 1953125; BUN_JSC_maxPerThreadStackUsage=2000000000 exec bun src/Solver/scripts/book.ts "$@"' -- W/x.bendtt W/x.book
-//   bun src/Compiler/tests/host.ts src/seed.wasm W/x.book W/x.wasm
+//   bun src/Compiler/tests/host.ts bin/seed.wasm W/x.book W/x.wasm
 //
 // The env: LIMITS="register=value,.." sets limits of search_kit.bend.
 

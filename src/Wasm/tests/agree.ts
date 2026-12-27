@@ -3,7 +3,7 @@
 // (src/Wasm/scripts/Host.lean), and a real host, src/Compiler/tests/host.ts in bun's engine, give
 // the same outcome. A law cannot state it: the real host is not Bend. The cases are the paths of
 // host/cases.wasm and the modules host/init.wasm and host/nomemory.wasm, whose outcomes are also
-// fixed here, and a few programs that src/seed.wasm compiles, all on an engine that grants each
+// fixed here, and a few programs that bin/seed.wasm compiles, all on an engine that grants each
 // grow within 2^16 pages and each call, and accepts each module, as bun does on these. Bun never
 // refuses a grow, so on engines that refuse some (fewer pages, answers that refuse a grow or a
 // call, or a refused module: README 1.6), the model alone runs paths of host/cases.wasm and a

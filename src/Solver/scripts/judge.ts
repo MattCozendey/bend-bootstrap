@@ -1,5 +1,5 @@
 // Judges the book of a .bendtt file with the compiled solver of an accepted book (accepted.ts), beside the kernel.
-// `SOLVER=1 bun src/verdict.ts WORK` runs it on src/main.bend; alone, it judges any book:
+// `SOLVER=1 bun tools/verdict.ts WORK` runs it on src/main.bend; alone, it judges any book:
 //
 //   [THREADS=n] [STRICT=1] [FRESH=1] [ACCEPTED=folder] bun src/Solver/scripts/judge.ts BOOK.bendtt WORK
 //
@@ -7,7 +7,7 @@
 // solver (host.ts) begin at once, beside it. Without FRESH=1, a yes is only a forecast. Nothing of the judge comes from
 // the source of today.
 //
-// Nothing here is the kernel's word: only src/verdict.ts without SOLVER says that. What the solver's word
+// Nothing here is the kernel's word: only tools/verdict.ts without SOLVER says that. What the solver's word
 // rests on besides the theorem (chain, src/Solver/Chain.lean):
 // - what accepted.ts says of the accepted book;
 // - all that read the book read one copy, in a folder that this run makes for its user alone (getOwnBook). Who can
@@ -31,7 +31,7 @@ const FRESH = process.env.FRESH === "1";
 const HOST = join(import.meta.dirname, "host.ts");
 // what a yes rests on besides the theorem; the comment above and that of accepted.ts say more
 const TRUSTED = `SOLVER: this trusts, with no test:
-  that the first src/seed.wasm of the chain is what the interpreter writes for its book: nothing ran it on that book
+  that the first bin/seed.wasm of the chain is what the interpreter writes for its book: nothing ran it on that book
   the folder of the accepted book: its hashes find a changed file, not a false record, so CI, or an owner who takes
     care, starts from a kernel run of their own
   the kernel's parser, Lean, the engine, and the host's log of what it sent and got`;

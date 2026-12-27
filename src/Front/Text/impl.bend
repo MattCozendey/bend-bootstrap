@@ -253,7 +253,7 @@ def Bytes.split.go(k: Bytes, +c: U32, acc: Bytes) -> Maybe<&2, Sigma<&2, &2, Byt
 def Bytes.split(k: Bytes, c: U32) -> Maybe<&2, Sigma<&2, &2, Bytes, _ => Bytes>>:
   Bytes.split.go(k, c, Nil{})
 
-# the word that begins an import. src/verdict.ts looks in our sources for that word and a quote after it, which
+# the word that begins an import. tools/verdict.ts looks in our sources for that word and a quote after it, which
 # begin a foreign def, and there is none here
 def Text.import() -> String:
   "impor\u{74}"

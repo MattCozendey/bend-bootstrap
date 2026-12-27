@@ -4,7 +4,7 @@ import Joining.SelfHost
 -- Front
 -- =====
 --
--- trusted_front: the law of Gate.lean for the front end that runs, src/front.wasm. That law is about any front end, so on
+-- trusted_front: the law of Gate.lean for the front end that runs, bin/front.wasm. That law is about any front end, so on
 -- its own it says nothing of what the program of src/front.bend does with its own. Here the program's defs are those of
 -- main.bend's book (Front.missing), a run of the module is one of the program (no_wrong_result), and its main gives the
 -- parser of that book to the gate.

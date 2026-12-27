@@ -1,4 +1,4 @@
-// Runs src/front.wasm, the compiler with its own parser, on a program (src/front.bend says what it gives).
+// Runs bin/front.wasm, the compiler with its own parser, on a program (src/front.bend says what it gives).
 
 // imports
 
@@ -21,7 +21,7 @@ export type Outcome = { readonly bytes: Uint8Array } | { readonly refused: strin
 // constants
 
 // FRONT in the env: another build, which stands in for the one of the repo
-export const FRONT = process.env.FRONT ?? join(REPO, "src/front.wasm");
+export const FRONT = process.env.FRONT ?? join(REPO, "bin/front.wasm");
 const NO_ROOM = 0xffffffff;
 const REFUSED = "Error: ";
 

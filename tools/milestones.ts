@@ -8,14 +8,14 @@
 //      the first holds the Bend versions that the theorems are about, exactly, and the programs of the
 //      others are made of its defs. README 2.2, 2.3 and 2.5.
 //      src/Solver/scripts/MissingWhole.lean does the same for the laws of the solver, and its program.
-//      src/Joining/scripts/BendLaws.lean: the laws of src/laws.txt are as they were frozen.
-//      A book that an earlier run, or src/verdict.ts, left in WORK is kept when what it was lowered
+//      src/Joining/scripts/BendLaws.lean: the laws of frozen/laws.txt are as they were frozen.
+//      A book that an earlier run, or tools/verdict.ts, left in WORK is kept when what it was lowered
 //      from is the same.
 //   3. src/Wasm/scripts/WasmTests.lean on src/Wasm/tests/bin: no assertion fails or runs out of
 //      fuel, each unsupported one has a cause outside the subset, and passing assertions run each
 //      form of instruction, module part and encoding that the compiler emits (README
 //      3.1). README 2.4.
-//      Two runs of it must give this: on each script, with the model compiled by src/seed.wasm
+//      Two runs of it must give this: on each script, with the model compiled by bin/seed.wasm
 //      (src/Wasm/tests/model.ts), and on each script but those of SLOW, with the model run by the
 //      Lean interpreter; and on each script of both, they must give the same counts and causes. With
 //      LEAN_ALL=1 the interpreter runs those of SLOW too.
@@ -29,7 +29,7 @@
 //   5. src/Wasm/tests/differential.ts: on modules inside the subset that seeds generate, the model
 //      gives what the spec's reference interpreter gives (README 3.1). README 2.4.
 //
-//   opam exec --switch=wasm-spec -- bun src/milestones.ts WORK
+//   opam exec --switch=wasm-spec -- bun tools/milestones.ts WORK
 
 // imports
 
@@ -44,7 +44,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
-import { writeBooks } from "./Compiler/bench/books.ts";
+import { writeBooks } from "../src/Compiler/bench/books.ts";
 import {
   getArgs,
   getBend,
@@ -57,8 +57,8 @@ import {
   run,
   runModule,
   SEED,
-} from "./Shared/shared.ts";
-import { writeRunner } from "./Wasm/tests/model.ts";
+} from "../src/Shared/shared.ts";
+import { writeRunner } from "../src/Wasm/tests/model.ts";
 
 // constants
 

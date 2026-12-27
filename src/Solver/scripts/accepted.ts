@@ -17,13 +17,13 @@
 //
 // What is trusted here:
 // - The first compiler. Chain.first asks that the interpreter would write main.wasm for the kernel's book (README
-//   2.5), and nothing tests that: src/seed.wasm compiles that book, and the result compiles it again, which gives
-//   that binary when src/seed.wasm is right for the book that it came from. So src/seed.wasm is trusted at the
-//   start, as it is by src/selfhost.ts: the interpreter ran for an older book, and each binary since then comes from
+//   2.5), and nothing tests that: bin/seed.wasm compiles that book, and the result compiles it again, which gives
+//   that binary when bin/seed.wasm is right for the book that it came from. So bin/seed.wasm is trusted at the
+//   start, as it is by tools/selfhost.ts: the interpreter ran for an older book, and each binary since then comes from
 //   the one before it.
 // - The folder. A hash finds a file that changed, but who can write to the folder can write a false record with
 //   right hashes. So CI, or an owner who takes care, starts from a kernel run of their own.
-// - The engines. Each compile runs in two, bun's and node's, which must write the same bytes, as in src/selfhost.ts.
+// - The engines. Each compile runs in two, bun's and node's, which must write the same bytes, as in tools/selfhost.ts.
 // - That each session of a solver before it was sent the whole book: only a run with STRICT=1 lets a book join, since
 //   no theorem speaks of a session that goes on from a snapshot.
 
@@ -125,7 +125,7 @@ export const getJudge = (): Accepted => {
     process.exit(1);
   };
   const [folder] = process.env.ACCEPTED ? [resolve(process.env.ACCEPTED)] : getFolders().filter((folder) => FILES.every((file) => file in getRecord(folder).hashes));
-  if (folder === undefined || !existsSync(join(folder, RECORD))) return stop("no accepted book yet: run the kernel once (FRESH=1 bun src/verdict.ts WORK)");
+  if (folder === undefined || !existsSync(join(folder, RECORD))) return stop("no accepted book yet: run the kernel once (FRESH=1 bun tools/verdict.ts WORK)");
   const changed = getChanged(folder);
   if (changed.length > 0) return stop(`the accepted book ${folder} changed since it joined: ${changed.join(", ")}. Take the folder away, and start from a kernel run`);
   const record = getRecord(folder);
@@ -158,7 +158,7 @@ const compile = (compiler: string, book: string, module: string): void => {
 
 // makes the folder of a book of src/main.bend that was judged just now, by the solver of judge or else by the
 // kernel. book: the file that was judged, getOwnBook of judge.ts; hash: what it was then. compiler: the binary that
-// begins, src/seed.wasm for the kernel's book. Gives why the book did not join, for example a law of its solver that it
+// begins, bin/seed.wasm for the kernel's book. Gives why the book did not join, for example a law of its solver that it
 // lacks; undefined, when it did
 export const tryAcceptBook = (book: string, hash: string, compiler: string, judge?: Accepted): string | undefined => {
   // another run may do the same: the folder comes to its place when it is whole

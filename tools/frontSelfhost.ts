@@ -1,4 +1,4 @@
-// frontSelfhost.ts WORK: makes src/front.wasm. `bend -o` writes the book of src/front.bend, and src/seed.wasm compiles that book
+// frontSelfhost.ts WORK: makes bin/front.wasm. `bend -o` writes the book of src/front.bend, and bin/seed.wasm compiles that book
 // without the defs that never run. This is the module that trusted_front (src/Solver/Front.lean) is about.
 //
 // Then it compiles its own source (src/front.bend, all of its imports, and Base), and what this gives compiles the same source
@@ -7,15 +7,15 @@
 //
 // Each compile runs in two engines, bun's JavaScriptCore and node's V8, which must write the same bytes.
 //
-//   bun src/frontSelfhost.ts WORK
+//   bun tools/frontSelfhost.ts WORK
 
 // imports
 
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { FRONT } from "./Front/host.ts";
-import { getSources } from "./Front/sources.ts";
-import { getArgs, getBend, getFileHash, getLake, HOST, REPO, run, SEED } from "./Shared/shared.ts";
+import { FRONT } from "../src/Front/host.ts";
+import { getSources } from "../src/Front/sources.ts";
+import { getArgs, getBend, getFileHash, getLake, HOST, REPO, run, SEED } from "../src/Shared/shared.ts";
 
 // constants
 

@@ -3,7 +3,7 @@ import Shared.Script
 -- BendLaws
 -- ========
 --
--- As Statements.lean, for the laws that only main.bend's book states, and no Lean theorem. Each line of src/laws.txt is a def
+-- As Statements.lean, for the laws that only main.bend's book states, and no Lean theorem. Each line of frozen/laws.txt is a def
 -- that proves such a law, the programs that the law is about, and a fingerprint: a hash of what the law means. That is the type
 -- of the def, and the type and the body of each def that it reaches. Of a program it is the type alone: a program may change
 -- as long as its law holds. The script fails when a fingerprint differs from the file's. With WRITE=1, it writes what it
@@ -17,7 +17,7 @@ open Quan Term
 namespace BendLaws
 
 -- the file, from the root of the repo
-def file : System.FilePath := "src/laws.txt"
+def file : System.FilePath := "frozen/laws.txt"
 
 def quan : Quan → UInt64
   | Q0 => 1 | Q1 => 2 | Q2 => 3

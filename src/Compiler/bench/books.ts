@@ -41,7 +41,7 @@ export const writeBooks = (files: readonly string[], work: string): void => {
 // the book of a program with floats, from our front end: Prims finds the operations of F32 by the names and the bodies
 // that they have in a module, and `bend -o` writes some of these bodies in another way
 const writeFloats = (file: string, book: string): void => {
-  run({ cmd: ["bun", join(REPO, "src/front.ts"), file, book], env: process.env });
+  run({ cmd: ["bun", join(REPO, "tools/compile.ts"), file, book], env: process.env });
   const bytes = readFileSync(book, "latin1").replaceAll(FROM_BENCH, "");
   writeFileSync(book, Buffer.from(bytes, "latin1"));
 };
