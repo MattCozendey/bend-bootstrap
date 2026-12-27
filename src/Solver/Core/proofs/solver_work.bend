@@ -203,7 +203,9 @@ def ask_ok(+j: V.Job, +i: D.Instance, +t: V.Tried, hj: Sp.Job.Ok(i, V.Tried.worl
 def small_ok(+ks: Names(), +i: D.Instance, t: V.Tried, h: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(i, V.Tried.small(ks, t)):
   match t h:
     case V.Tried{+world, +x, parts, +ones, fails, runs, glances} Sp.Tried.Of{en, +ex, ps, os, fs, rs, gs}:
-      Sp.Tried.Of{en, ex, ps, Sm.small_ok(List.length(&2, List<&2, Word(8n)>, ks), Sl.Defs.names(Q.Shelf.names(x, ks)), x, D.Instance.fill(i, world), ones, ex, os), fs, rs, gs}
+      +as = Q.Shelf.names(x, ks)
+      +ds = D.Instance.fill(i, world)
+      Sp.Tried.Of{en, ex, ps, Sm.part_ok(as, True{}, x, ds, V.Ones.part(as, False{}, x, ones), ex, Sm.part_ok(as, False{}, x, ds, ones, ex, os)), fs, rs, gs}
 
 # the job with another list of what is known
 def Job.put(j: V.Job, old: V.Part) -> V.Job:

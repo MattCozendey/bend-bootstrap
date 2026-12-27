@@ -109,7 +109,8 @@ def few(b: Bool, +ks: Names(), +j: V.Job, +world: List<&2, Bk.Term>, +x: Sh.Shel
   {bare(V.Tried.few(b, ks, j, V.Tried{world, x, parts, ones, fails, runs, g})) == bare(V.Tried.few(b, ks, j, V.Tried{world, x, parts, ones, fails, runs, k})) : V.Tried}:
   match b:
     case True{}:
-      +o = V.Ones.small(List.length(&2, List<&2, Word(8n)>, ks), Sl.Defs.names(Q.Shelf.names(x, ks)), x, ones)
+      +ds = Q.Shelf.names(x, ks)
+      +o = V.Ones.part(ds, True{}, x, V.Ones.part(ds, False{}, x, ones))
       +j2 = V.Job.again(j, V.Tried{world, x, parts, o, fails, runs, k})
       %Equal.sym(V.Job, V.Job.again(j, V.Tried{world, x, parts, o, fails, runs, g}), j2, again(j, world, x, parts, o, fails, runs, g, k)) :
         {bare(V.Tried.ask(_, V.Tried{world, x, parts, o, fails, runs, g})) == bare(V.Tried.ask(j2, V.Tried{world, x, parts, o, fails, runs, k})) : V.Tried}

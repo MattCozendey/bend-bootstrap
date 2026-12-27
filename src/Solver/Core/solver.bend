@@ -1745,6 +1745,52 @@ def Names.out(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>) -> List<&2, L
     case Con{+k, rest}:
       Names.left.if(Y.Marks.has(k, s), k, Names.out(rest, s))
 
+# The core opens an opaque def only when it checks another opaque one. But a small book where an opaque def has its body has
+# no such flags (Defs.made of ./small.bend). So the opaque defs get small books of their own, and in those of the others
+# no opaque def has its body. sealed: the small book is for opaque defs
+
+def Defs.are_sealed(ds: List<&2, Bk.Def>) -> Bool:
+  match ds:
+    case Nil{}:
+      False{}
+    case Con{Bk.Def{_, _, _, o}, rest}:
+      Bool.or(o, Defs.are_sealed(rest))
+
+# the names of the opaque defs of ds, or those of the others
+def Defs.part(ds: List<&2, Bk.Def>, +sealed: Bool) -> List<&2, List<&2, Word(8n)>>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{Bk.Def{k, _, _, +o}, rest}:
+      Names.left.if(Bool.pick(Bool, sealed, Bool.not(o), o), k, Defs.part(rest, sealed))
+
+# the names of ks whose bodies the small book may have
+def Names.open(+sealed: Bool, ks: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf) -> List<&2, List<&2, Word(8n)>>:
+  match sealed ks:
+    case True{} ks:
+      ks
+    case False{} Nil{}:
+      Nil{}
+    case False{} Con{+k, rest}:
+      Names.left.if(Defs.are_sealed(Q.Shelf.names(x, [k])), k, Names.open(False{}, rest, x))
+
+def Real.open.at(m: Maybe<&2, Bool>, k: List<&2, Word(8n)>, x: Sh.Shelf) -> Maybe<&2, Bool>:
+  match m:
+    case Some{b}:
+      Some{Bool.and(b, Bool.not(Defs.are_sealed(Q.Shelf.names(x, [k]))))}
+    case None{}:
+      None{}
+
+# the same for real
+def Real.open(+sealed: Bool, real: Nm.Trie<Bool>, +x: Sh.Shelf) -> Nm.Trie<Bool>:
+  match sealed real:
+    case True{} real:
+      real
+    case False{} Nm.Trie.empty{}:
+      Nm.Trie.empty{}
+    case False{} Nm.Trie.node{h, +k, m, lo, hi}:
+      Nm.Trie.node{h, k, Real.open.at(m, k, x), Real.open(False{}, lo, x), Real.open(False{}, hi, x)}
+
 # The sizes for a small book. Each run makes new arrays, and a check that lacks a body can take all steps that there are,
 # so these are not larger than what most need
 def Small.sizes.if(few: Bool, some: Bool, many: Bool) -> Sl.Sizes:
@@ -1792,28 +1838,29 @@ def Miss.put(js: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>, x: Miss) -
     case Con{j, js} Miss{ks, real}:
       Miss{Con{k, ks}, Q.Names.all(Con{j, js}, real)}
 
-def Miss.of(xs: List<&2, Shown>, +real: Nm.Trie<Bool>) -> Miss:
+def Miss.of(xs: List<&2, Shown>, +sealed: Bool, +real: Nm.Trie<Bool>, +x: Sh.Shelf) -> Miss:
   match xs:
     case Nil{}:
       Miss{Nil{}, real}
     case Con{Shown{True{}, _, _}, rest}:
-      Miss.of(rest, real)
+      Miss.of(rest, sealed, real, x)
     case Con{Shown{False{}, k, js}, rest}:
-      Miss.put(Names.out(js, real), k, Miss.of(rest, real))
+      Miss.put(Names.open(sealed, Names.out(js, real), x), k, Miss.of(rest, sealed, real, x))
 
-def Told.miss(y: Told, real: Nm.Trie<Bool>) -> Miss:
+def Told.miss(y: Told, sealed: Bool, real: Nm.Trie<Bool>, x: Sh.Shelf) -> Miss:
   match y:
     case Told{_, shown}:
-      Miss.of(shown, real)
+      Miss.of(shown, sealed, real, x)
 
-# Small books for the defs ks. When a check wants a body that is a head, the next book has that body. n: at most so many
-def Ones.try(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +real: Nm.Trie<Bool>, +x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
+# Small books for the defs ks. When a check wants a body that is a head, the next book has that body, if it may. n: at most
+# so many
+def Ones.try(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +sealed: Bool, +real: Nm.Trie<Bool>, +x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
   match n ks:
     case 1n+m Con{k, rest}:
       +ks : List<&2, List<&2, Word(8n)>> = Con{k, rest}
       +y = Small.told(Q.Small.names(ks, real, x), ks, real, x)
-      +miss = Told.miss(y, real)
-      Ones.try(m, Miss.ks(miss), Miss.real(miss), x, Ones.told(y, ks, real, x, ones))
+      +miss = Told.miss(y, sealed, real, x)
+      Ones.try(m, Miss.ks(miss), sealed, Miss.real(miss), x, Ones.told(y, ks, real, x, ones))
     case _ _:
       ones
 
@@ -1872,9 +1919,9 @@ def Real.types(ks: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf, +real: Nm.Trie<Bo
 def TRIES() -> Nat:
   32n
 
-def Ones.group(+ks: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf, +ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
-  +real = Real.types(Names.unread(ks, ones), x, Real.of(ks, x, ones, Nm.Trie.empty{}))
-  Ones.try(TRIES(), ks, real, x, ones)
+def Ones.group(+ks: List<&2, List<&2, Word(8n)>>, +sealed: Bool, +x: Sh.Shelf, +ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
+  +real = Real.open(sealed, Real.types(Names.unread(ks, ones), x, Real.of(ks, x, ones, Nm.Trie.empty{})), x)
+  Ones.try(TRIES(), ks, sealed, real, x, ones)
 
 def Names.first(n: Nat, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match n ks:
@@ -1895,13 +1942,18 @@ def GROUP() -> Nat:
   64n
 
 # The 1s that small books give for the defs ks, which are in the order of the book. n: at most so many small books
-def Ones.small(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
+def Ones.small(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +sealed: Bool, +x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
   match n ks:
     case 1n+m Con{k, rest}:
       +ks : List<&2, List<&2, Word(8n)>> = Con{k, rest}
-      Ones.small(m, Names.after(GROUP(), ks), x, Ones.group(Names.first(GROUP(), ks), x, ones))
+      Ones.small(m, Names.after(GROUP(), ks), sealed, x, Ones.group(Names.first(GROUP(), ks), sealed, x, ones))
     case _ _:
       ones
+
+# the same for the opaque defs of ds, or for the others
+def Ones.part(ds: List<&2, Bk.Def>, +sealed: Bool, x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
+  +ks = Defs.part(ds, sealed)
+  Ones.small(List.length(&2, List<&2, Word(8n)>, ks), ks, sealed, x, ones)
 
 def Tried.shown(shown: List<&2, Shown>, t: Tried) -> Tried:
   match t:
@@ -1925,7 +1977,8 @@ def Job.again(j: Job, t: Tried) -> Job:
 def Tried.small(+ks: List<&2, List<&2, Word(8n)>>, t: Tried) -> Tried:
   match t:
     case Tried{world, +x, parts, ones, fails, runs, glances}:
-      Tried{world, x, parts, Ones.small(List.length(&2, List<&2, Word(8n)>, ks), Sl.Defs.names(Q.Shelf.names(x, ks)), x, ones), fails, runs, glances}
+      +ds = Q.Shelf.names(x, ks)
+      Tried{world, x, parts, Ones.part(ds, True{}, x, Ones.part(ds, False{}, x, ones)), fails, runs, glances}
 
 def Tried.few(few: Bool, ks: List<&2, List<&2, Word(8n)>>, j: Job, t: Tried) -> Tried:
   match few:
