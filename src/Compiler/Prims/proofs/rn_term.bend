@@ -8,6 +8,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
+import ../../../Shared/shared.bend as Sd
 import ../impl.bend as Pm
 import ./rn_name.bend as N
 
@@ -118,3 +119,42 @@ def term.inv(+r: Pm.Ren, +h: N.Ok(r), t: Bk.Term) -> {Pm.Term.ren(r, Pm.Term.ren
 # FACT: r undoes itself on a book
 def defs.inv(+r: Pm.Ren, +h: N.Ok(r), ds: List<&2, Bk.Def>) -> {Defs.ren(r, Defs.ren(r, ds)) == ds : List<&2, Bk.Def>}:
   ?TODO
+
+# Names
+# -----
+
+# FACT: the names of the swap of t are the swaps of its names
+def names(+r: Pm.Ren, t: Bk.Term, +ns: List<&2, List<&2, Word(8n)>>) -> {Pm.Term.names(Pm.Term.ren(r, t), Pm.Ren.names(r, ns)) == Pm.Ren.names(r, Pm.Term.names(t, ns)) : List<&2, List<&2, Word(8n)>>}:
+  ?TODO
+
+def add.if.ren(b: Bool, +r: Pm.Ren, +m: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +n: List<&2, Word(8n)>,
+  ih: {Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n)) == Pm.Ren.names(r, Pm.Names.add(rest, n)) : List<&2, List<&2, Word(8n)>>}) ->
+  {Pm.Names.add.if(b, Pm.Ren.name(r, m), Pm.Ren.names(r, rest), u => Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n))) == Pm.Ren.names(r, Pm.Names.add.if(b, m, rest, u => Pm.Names.add(rest, n))) : List<&2, List<&2, Word(8n)>>}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      %Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n)), Pm.Ren.names(r, Pm.Names.add(rest, n)), ih) :
+        {Con{Pm.Ren.name(r, m), _} == Pm.Ren.names(r, Con{m, Pm.Names.add(rest, n)}) : List<&2, List<&2, Word(8n)>>}
+      {==}
+
+# FACT
+def add.ren(+r: Pm.Ren, +h: N.Ok(r), ms: List<&2, List<&2, Word(8n)>>, +n: List<&2, Word(8n)>) ->
+  {Pm.Names.add(Pm.Ren.names(r, ms), Pm.Ren.name(r, n)) == Pm.Ren.names(r, Pm.Names.add(ms, n)) : List<&2, List<&2, Word(8n)>>}:
+  match ms:
+    case Nil{}:
+      {==}
+    case Con{+m, +rest}:
+      %Equal.sym(Bool, Sd.Name.is_eq(Pm.Ren.name(r, m), Pm.Ren.name(r, n)), Sd.Name.is_eq(m, n), N.inj(r, h, m, n)) :
+        {Pm.Names.add.if(_, Pm.Ren.name(r, m), Pm.Ren.names(r, rest), u => Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n))) == Pm.Ren.names(r, Pm.Names.add(Con{m, rest}, n)) : List<&2, List<&2, Word(8n)>>}
+      add.if.ren(Sd.Name.is_eq(m, n), r, m, rest, n, add.ren(r, h, rest, n))
+
+# FACT
+def join.ren(+r: Pm.Ren, +h: N.Ok(r), ns: List<&2, List<&2, Word(8n)>>, +ms: List<&2, List<&2, Word(8n)>>) ->
+  {Pm.Names.join(Pm.Ren.names(r, ns), Pm.Ren.names(r, ms)) == Pm.Ren.names(r, Pm.Names.join(ns, ms)) : List<&2, List<&2, Word(8n)>>}:
+  match ns:
+    case Nil{}:
+      {==}
+    case Con{+n, +rest}:
+      %Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Names.add(Pm.Ren.names(r, ms), Pm.Ren.name(r, n)), Pm.Ren.names(r, Pm.Names.add(ms, n)), add.ren(r, h, ms, n)) : {Pm.Names.join(Pm.Ren.names(r, rest), _) == Pm.Ren.names(r, Pm.Names.join(rest, Pm.Names.add(ms, n))) : List<&2, List<&2, Word(8n)>>}
+      join.ren(r, h, rest, Pm.Names.add(ms, n))

@@ -2148,7 +2148,10 @@ def Px.check(+px: List<&2, Word(8n)>, m: Maybe<&2, Prim>) -> Maybe<&2, Prim>:
     case None{}:
       None{}
 
+# what the def k of the book t is, through the Ren of px
+def Prims.at.px(+px: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Prim>:
+  Px.check(px, Def.prim(px, Nm.Trie.get(Bk.Def, k, t), k, t))
+
 # what the def k of the book t is
 def Prims.at(+t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Prim>:
-  +px = Px.of(k)
-  Px.check(px, Def.prim(px, Nm.Trie.get(Bk.Def, k, t), k, t))
+  Prims.at.px(Px.of(k), t, k)

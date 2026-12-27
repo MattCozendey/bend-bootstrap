@@ -255,3 +255,13 @@ def inj.go(c: Bool, +r: Pm.Ren, +h: Ok(r), +j: List<&2, Word(8n)>, +k: List<&2, 
 # FACT: r tells two names apart as they were
 def inj(+r: Pm.Ren, +h: Ok(r), +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>) -> {Sd.Name.is_eq(Pm.Ren.name(r, j), Pm.Ren.name(r, k)) == Sd.Name.is_eq(j, k) : Bool}:
   inj.go(Sd.Name.is_eq(Pm.Ren.name(r, j), Pm.Ren.name(r, k)), r, h, j, k, {==})
+
+# FACT: r undoes itself on a list of names
+def names.inv(+r: Pm.Ren, +h: Ok(r), ks: List<&2, List<&2, Word(8n)>>) -> {Pm.Ren.names(r, Pm.Ren.names(r, ks)) == ks : List<&2, List<&2, Word(8n)>>}:
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{+k, +rest}:
+      %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, Pm.Ren.name(r, k)), k, inv(r, h, k)) : {Con{_, Pm.Ren.names(r, Pm.Ren.names(r, rest))} == Con{k, rest} : List<&2, List<&2, Word(8n)>>}
+      %Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Ren.names(r, Pm.Ren.names(r, rest)), rest, names.inv(r, h, rest)) : {Con{k, _} == Con{k, rest} : List<&2, List<&2, Word(8n)>>}
+      {==}
