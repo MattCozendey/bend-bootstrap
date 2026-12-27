@@ -501,6 +501,8 @@ def half.of(o: Maybe<&2, Fl.Op>, +ks: List<&2, Sl.Known>, +b: Fl.Atom, +i: Nat, 
           K.ff(Halved(b, g, x), h)
         case Nt.Prim.word_tail{_}:
           K.ff(Halved(b, g, x), h)
+        case Nt.Prim.f32{_}:
+          K.ff(Halved(b, g, x), h)
     case Some{Fl.Op.tup{_, _, _}}:
       K.ff(Halved(b, g, x), h)
     case Some{Fl.Op.con{_, _}}:

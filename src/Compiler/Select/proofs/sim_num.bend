@@ -18,6 +18,7 @@ import ../../Runtime/proofs/gc_fits.bend as Fit
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_val.bend as Sv
+import ../../../Shared/f32.bend as F32
 
 # The second operand
 # ------------------
@@ -187,8 +188,19 @@ def test.rel(v: Fl.Val, +r: Nt.Rel, +w: Fl.Val, +a: Sv.Ad, +c: Sv.Ad, +b: Bool, 
 
 # the same for an operation on one number
 
+def one.flo(two: Bool, -o: F32.Flo, x: Maybe<&2, Word(32n)>, -y: Maybe<&2, Word(32n)>, -z: Maybe<&2, Word(32n)>, +u: Nt.Number, h: {two == False{} : Bool}, e: {Nt.Flo.number(two, o, x, y) == Some{u} : Maybe<&2, Nt.Number>}) -> {Nt.Flo.number(two, o, x, z) == Some{u} : Maybe<&2, Nt.Number>}:
+  match two x:
+    case True{} +x0:
+      K.ft({Nt.Flo.number(True{}, o, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, h)
+    case False{} Some{_}:
+      e
+    case False{} None{}:
+      K.none.some(Nt.Number, {None{} == Some{u} : Maybe<&2, Nt.Number>}, u, e)
+
 def one.prim(p: Nt.Prim, x: Nt.Number, -y: Nt.Number, -z: Nt.Number, +u: Nt.Number, one: {Nt.Prim.is_two(p) == False{} : Bool}, e: {Nt.Prim.run(p, x, y) == Some{u} : Maybe<&2, Nt.Number>}) -> {Nt.Prim.run(p, x, z) == Some{u} : Maybe<&2, Nt.Number>}:
   match p x:
+    case Nt.Prim.f32{+o} +x0:
+      one.flo(F32.Flo.is_two(o), o, Nt.Number.float(x0), Nt.Number.float(y), Nt.Number.float(z), u, one, e)
     case Nt.Prim.nat_add{} +x0:
       K.ft({Nt.Prim.run(Nt.Prim.nat_add{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
     case Nt.Prim.nat_sub{} +x0:

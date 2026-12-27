@@ -9,6 +9,7 @@ import Base
 import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
+import ../../shared/flo.bend as Fo
 import ../../Object/impl.bend as Ob
 import ../../Names/impl.bend as Nm
 import ../../Link/impl.bend as Lk
@@ -75,6 +76,35 @@ def mask.only(m: Em.Mask, -ts: List<&2, Tk.Tok>, -xs: N.Keys(), g: Toks.only(ts,
       g
     case Em.Mask.no_data{}:
       g
+
+def flo.only(js: List<&2, Fo.Is>, -t: U32, -ts: List<&2, Tk.Tok>, -xs: N.Keys(), g: Toks.only(ts, xs)) -> Toks.only(Tk.toks.flo(js, t, ts), xs):
+  match js:
+    case Nil{}:
+      g
+    case Con{Fo.Is.op{_}, rest}:
+      flo.only(rest, t, ts, xs, g)
+    case Con{Fo.Is.wrap{}, rest}:
+      flo.only(rest, t, ts, xs, g)
+    case Con{Fo.Is.from{}, rest}:
+      flo.only(rest, t, ts, xs, g)
+    case Con{Fo.Is.bits{}, rest}:
+      flo.only(rest, t, ts, xs, g)
+    case Con{Fo.Is.wide{}, rest}:
+      flo.only(rest, t, ts, xs, g)
+    case Con{Fo.Is.and{}, rest}:
+      flo.only(rest, t, ts, xs, g)
+    case Con{Fo.Is.less{}, rest}:
+      flo.only(rest, t, ts, xs, g)
+    case Con{Fo.Is.pick{}, rest}:
+      flo.only(rest, t, ts, xs, g)
+    case Con{Fo.Is.set{}, rest}:
+      flo.only(rest, t, ts, xs, g)
+    case Con{Fo.Is.tee{}, rest}:
+      flo.only(rest, t, ts, xs, g)
+    case Con{Fo.Is.get{}, rest}:
+      flo.only(rest, t, ts, xs, g)
+    case Con{Fo.Is.num{_, _}, rest}:
+      flo.only(rest, t, ts, xs, g)
 
 def jump.only(f: Nt.Fn, -ts: List<&2, Tk.Tok>, -xs: N.Keys(), g: Toks.only(ts, xs)) -> Toks.only(Tk.toks.fn(f, ts), xs):
   match f:
@@ -145,6 +175,8 @@ def toks.only(ps: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +xs: N.Keys(), h: O
     case Con{Em.Instr.loop{+a}, +rest}:
       (i, k) = h
       toks.only(a, Tk.B(11, Tk.toks(rest, ts)), xs, i, toks.only(rest, ts, xs, k, g))
+    case Con{Em.Instr.flo{+o, +t}, +rest}:
+      flo.only(Fo.Flo.code(o), t, Tk.toks(rest, ts), xs, toks.only(rest, ts, xs, h, g))
     case Con{Em.Instr.flat_grow{}, +rest}:
       toks.only(rest, ts, xs, h, g)
     case Con{Em.Instr.flat_store{}, +rest}:

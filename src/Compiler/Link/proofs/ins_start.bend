@@ -21,6 +21,7 @@ import ../../shared/wasm/memstep.bend as Ms
 import ../../shared/wasm/calls.bend as Ca
 import ../../shared/wasm/func.bend as F
 import ../../shared/wasm/frag.bend as Fg
+import ../../shared/wasm/locals.bend as Lw
 import ./nums.bend as Nu
 import ./low.bend as Lo
 import ./place.bend as Pc
@@ -75,7 +76,7 @@ def zero.at(+vs: Pc.Values(), +d: Nat, +c: Nat, +i: Nat, e: {K.len(Sx.Wasm.Value
 
 # so what is in it for a code
 def tmp(+ls: Pc.Values(), +t: U32, h: {List.get(&2, Sx.Wasm.Value, ls, U32.to_nat(t)) == Some{Ps.Value(0, 0)} : Maybe<&2, Sx.Wasm.Value>}) -> {Fg.put(ls, t, Ps.Value(0, 0)) == ls : Pc.Values()}:
-  Equal.trans(Pc.Values(), Fg.put(ls, t, Ps.Value(0, 0)), List.set(&2, Sx.Wasm.Value, ls, U32.to_nat(t), Ps.Value(0, 0)), ls, Fg.put.set(ls, t, Ps.Value(0, 0)), I.set.same(Sx.Wasm.Value, ls, U32.to_nat(t), Ps.Value(0, 0), h))
+  Equal.trans(Pc.Values(), Fg.put(ls, t, Ps.Value(0, 0)), List.set(&2, Sx.Wasm.Value, ls, U32.to_nat(t), Ps.Value(0, 0)), ls, Lw.put.set(ls, t, Ps.Value(0, 0)), I.set.same(Sx.Wasm.Value, ls, U32.to_nat(t), Ps.Value(0, 0), h))
 
 # The state of the caller
 # -----------------------

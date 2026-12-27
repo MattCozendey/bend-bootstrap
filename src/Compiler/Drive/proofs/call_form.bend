@@ -36,6 +36,7 @@ import ./call_held.bend as He
 import ./call_words.bend as Wo
 import ./call_does.bend as Do
 import ./call_ret.bend as Re
+import ../../../Shared/f32.bend as F32
 
 # Numbers
 # -------
@@ -446,6 +447,8 @@ def adc.table(b: Bool, +n: Nat, +m: Nat, +u: U32, +run: Dr.Run, +fs: List<&2, Dr
 # LEMMA: each shape of a primitive keeps its promise
 def table(p: Pm.Prim, +n: Nat, +m: Nat, +b: Bool, +u: U32, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), +k: List<&2, Word(8n)>, +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +hp: Ps.Is(Bd.Defs.of(D.Env.book(R.Cx.env(x))), k, p)) -> Claim(Fc.Shape.of(p, n, m, b, u), run, fs, t, o, x, env, r, n0, k, gs):
   match p:
+    case Pm.Prim.flt{_}:
+      Unit{}
     case Pm.Prim.nat_add{}:
       Unit{}
     case Pm.Prim.nat_sub{}:
@@ -660,8 +663,24 @@ def form.yes(a: Maybe<&2, Fc.Arith>) -> Bool:
 def form.inj(+p: Pm.Prim, +p0: Pm.Prim, e: {Some{Fc.Arith.form{p}} == Some{Fc.Arith.form{p0}} : Maybe<&2, Fc.Arith>}) -> {p == p0 : Pm.Prim}:
   Equal.cong(Maybe<&2, Fc.Arith>, Pm.Prim, a => form.get(a, p0), Some{Fc.Arith.form{p}}, Some{Fc.Arith.form{p0}}, e)
 
+def flo.of.no(two: Bool, -o: F32.Flo) -> {form.yes(Fc.Arith.flo.of(two, o)) == False{} : Bool}:
+  match two:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def flo.no(m: Maybe<&2, F32.Flo>) -> {form.yes(Fc.Arith.flo(m)) == False{} : Bool}:
+  match m:
+    case Some{+o}:
+      flo.of.no(F32.Flo.is_two(o), o)
+    case None{}:
+      {==}
+
 def form.is(p: Pm.Prim, +p0: Pm.Prim, e: {Fc.Arith.of(p) == Some{Fc.Arith.form{p0}} : Maybe<&2, Fc.Arith>}) -> {p == p0 : Pm.Prim}:
   match p:
+    case Pm.Prim.flt{+f}:
+      K.ff({Pm.Prim.flt{f} == p0 : Pm.Prim}, Equal.trans(Bool, False{}, form.yes(Fc.Arith.flo(Fc.Flt.flo(f))), True{}, Equal.sym(Bool, form.yes(Fc.Arith.flo(Fc.Flt.flo(f))), False{}, flo.no(Fc.Flt.flo(f))), Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.flt{f}), Some{Fc.Arith.form{p0}}, e)))
     case Pm.Prim.nat_add{}:
       K.ff({Pm.Prim.nat_add{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_add{}), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_sub{}:

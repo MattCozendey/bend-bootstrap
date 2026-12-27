@@ -13,6 +13,10 @@ import ./half.bend as H
 import ./code.bend as C
 import ./items.bend as It
 import ./valid.bend as V
+import ../../../Shared/f32.bend as F32
+import ../flo.bend as Fo
+import ./blind.bend as Bl
+import ./floats_valid.bend as Fv
 
 # The check
 # ---------
@@ -88,6 +92,16 @@ def Br.typed(t: Maybe<&2, List<&2, Sx.Wasm.Valtype>>) -> Maybe<&2, Out>:
     case Some{Nil{}}:
       Some{Out.dead{}}
     case _:
+      None{}
+
+# an operation on floats of two words or one, in a function whose locals are words
+def Flo.typed(two: Bool, w: Bool, vs: List<&2, Bool>, more: List<&2, Bool> -> Maybe<&2, Out>) -> Maybe<&2, Out>:
+  match two w vs:
+    case True{} True{} Con{True{}, Con{True{}, us}}:
+      more(Con{True{}, us})
+    case False{} True{} Con{True{}, us}:
+      more(Con{True{}, us})
+    case _ _ _:
       None{}
 
 # the code xs in a function of the width w, in the blocks lb, from the operands vs
@@ -169,6 +183,8 @@ def As.typed(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2,
       when(Ends.one(As.typed(a, n, w, Con{Nil{}, lb}, Nil{}), True{}), As.typed(rest, n, w, lb, Con{True{}, us}))
     case Con{C.As.br{d}, Nil{}} _:
       Br.typed(Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, lb, d))
+    case Con{C.As.flo{o, _}, rest} us:
+      Flo.typed(F32.Flo.is_two(o), w, us, r => As.typed(rest, n, w, lb, r))
     case Con{C.As.op{C.Op.return{}}, Nil{}} Con{b, _}:
       when(V.same(b, w), Some{Out.dead{}})
     case Con{C.As.op{C.Op.unreachable{}}, Nil{}} _:
@@ -191,6 +207,8 @@ def As.seen(xs: List<&2, C.As>, +n: V.Cn, +k: Nat) -> Bool:
     case Con{C.As.set{i}, rest}:
       Nat.is_lt(U32.to_nat(i), k) && As.seen(rest, n, k)
     case Con{C.As.tee{i}, rest}:
+      Nat.is_lt(U32.to_nat(i), k) && As.seen(rest, n, k)
+    case Con{C.As.flo{_, i}, rest}:
       Nat.is_lt(U32.to_nat(i), k) && As.seen(rest, n, k)
     case Con{C.As.reg{i}, rest}:
       Reg.seen(i, n) && As.seen(rest, n, k)
@@ -305,6 +323,40 @@ def goto(s: Maybe<&2, It.Ty>, +n: V.Cn, +w: Bool, +lb: Labels(), +vs: List<&2, B
         tail.pops(V.Pops(p, w, vs), t, (%q : {Tail.after(V.Pops(p, _, vs)) == Some{t} : Maybe<&2, Out>}; when.r(V.same(v, w), Tail.after(V.Pops(p, v, vs)), t, e) : {Tail.after(V.Pops(p, w, vs)) == Some{t} : Maybe<&2, Out>})))
     case None{}:
       K.none.some(Out, Sound([C.As.goto{y}], n, w, lb, Con{False{}, vs}, k, t), t, e)
+
+# Operations on floats
+# --------------------
+
+def flo(two: Bool, w: Bool, vs: List<&2, Bool>, +o: F32.Flo, +i: U32, +n: V.Cn, +lb: Labels(), +k: Nat, +t: Out, +rest: List<&2, C.As>, h: {F32.Flo.is_two(o) == two : Bool}, hi: V.InLocals(i, k),
+  e: {Flo.typed(two, w, vs, r => As.typed(rest, n, w, lb, r)) == Some{t} : Maybe<&2, Out>}, ih: @us: List<&2, Bool> -> @d: {As.typed(rest, n, w, lb, us) == Some{t} : Maybe<&2, Out>} -> Sound(rest, n, w, lb, us, k, t)) ->
+  Sound(Con{C.As.flo{o, i}, rest}, n, w, lb, vs, k, t):
+  match two w vs:
+    case True{} True{} Con{True{}, Con{True{}, +us}}:
+      Equal.trans(Maybe<&2, Vd.Wasm.Stack>, V.go(Bl.Is.code(Fo.Flo.code(o), i, C.As.code(rest, Nil{})), n, True{}, lb, V.St(True{}, Con{True{}, Con{True{}, us}}, k)), V.go(C.As.code(rest, Nil{}), n, True{}, lb, V.St(True{}, Con{True{}, us}, k)), Some{Out.stack(t, True{}, k)},
+        (%h : {V.go(Bl.Is.code(Fo.Flo.code(o), i, C.As.code(rest, Nil{})), n, True{}, lb, V.St(True{}, Fv.Takes(_, us), k)) == V.go(C.As.code(rest, Nil{}), n, True{}, lb, V.St(True{}, Con{True{}, us}, k)) : Maybe<&2, Vd.Wasm.Stack>};
+         Fv.code(o, n, i, lb, k, us, C.As.code(rest, Nil{}), hi)
+         : {V.go(Bl.Is.code(Fo.Flo.code(o), i, C.As.code(rest, Nil{})), n, True{}, lb, V.St(True{}, Con{True{}, Con{True{}, us}}, k)) == V.go(C.As.code(rest, Nil{}), n, True{}, lb, V.St(True{}, Con{True{}, us}, k)) : Maybe<&2, Vd.Wasm.Stack>}), ih(Con{True{}, us}, e))
+    case False{} True{} Con{True{}, +us}:
+      Equal.trans(Maybe<&2, Vd.Wasm.Stack>, V.go(Bl.Is.code(Fo.Flo.code(o), i, C.As.code(rest, Nil{})), n, True{}, lb, V.St(True{}, Con{True{}, us}, k)), V.go(C.As.code(rest, Nil{}), n, True{}, lb, V.St(True{}, Con{True{}, us}, k)), Some{Out.stack(t, True{}, k)},
+        (%h : {V.go(Bl.Is.code(Fo.Flo.code(o), i, C.As.code(rest, Nil{})), n, True{}, lb, V.St(True{}, Fv.Takes(_, us), k)) == V.go(C.As.code(rest, Nil{}), n, True{}, lb, V.St(True{}, Con{True{}, us}, k)) : Maybe<&2, Vd.Wasm.Stack>};
+         Fv.code(o, n, i, lb, k, us, C.As.code(rest, Nil{}), hi)
+         : {V.go(Bl.Is.code(Fo.Flo.code(o), i, C.As.code(rest, Nil{})), n, True{}, lb, V.St(True{}, Con{True{}, us}, k)) == V.go(C.As.code(rest, Nil{}), n, True{}, lb, V.St(True{}, Con{True{}, us}, k)) : Maybe<&2, Vd.Wasm.Stack>}), ih(Con{True{}, us}, e))
+    case True{} True{} Nil{}:
+      K.none.some(Out, Sound(Con{C.As.flo{o, i}, rest}, n, True{}, lb, Nil{}, k, t), t, e)
+    case True{} True{} Con{False{}, +us}:
+      K.none.some(Out, Sound(Con{C.As.flo{o, i}, rest}, n, True{}, lb, Con{False{}, us}, k, t), t, e)
+    case True{} True{} Con{True{}, Nil{}}:
+      K.none.some(Out, Sound(Con{C.As.flo{o, i}, rest}, n, True{}, lb, Con{True{}, Nil{}}, k, t), t, e)
+    case True{} True{} Con{True{}, Con{False{}, +us}}:
+      K.none.some(Out, Sound(Con{C.As.flo{o, i}, rest}, n, True{}, lb, Con{True{}, Con{False{}, us}}, k, t), t, e)
+    case True{} False{} +us:
+      K.none.some(Out, Sound(Con{C.As.flo{o, i}, rest}, n, False{}, lb, us, k, t), t, e)
+    case False{} True{} Nil{}:
+      K.none.some(Out, Sound(Con{C.As.flo{o, i}, rest}, n, True{}, lb, Nil{}, k, t), t, e)
+    case False{} True{} Con{False{}, +us}:
+      K.none.some(Out, Sound(Con{C.As.flo{o, i}, rest}, n, True{}, lb, Con{False{}, us}, k, t), t, e)
+    case False{} False{} +us:
+      K.none.some(Out, Sound(Con{C.As.flo{o, i}, rest}, n, False{}, lb, us, k, t), t, e)
 
 # go on from the start of a loop
 def br(m: Maybe<&2, List<&2, Sx.Wasm.Valtype>>, +n: V.Cn, +w: Bool, +lb: Labels(), +vs: List<&2, Bool>, +k: Nat, +t: Out, +d: U32, h: {Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, lb, d) == m : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}, e: {Br.typed(m) == Some{t} : Maybe<&2, Out>}) ->
@@ -665,6 +717,8 @@ def sound(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bo
         V.loop(n, w, lb, us, k, C.As.code(rest, Nil{}), C.As.code(a, Nil{}),
           block.loop(As.typed(a, n, w, Con{Nil{}, lb}, Nil{}), a, n, w, lb, k, when.ok(oa, tr, t, e), {==}, u => d => sound(a, n, w, Con{Nil{}, lb}, Nil{}, k, u, K.and.l(As.seen(a, n, k), As.seen(rest, n, k), hs), d))),
         sound(rest, n, w, lb, Con{True{}, us}, k, t, K.and.r(As.seen(a, n, k), As.seen(rest, n, k), hs), when.r(oa, tr, t, e)))
+    case Con{C.As.flo{+o, +i}, +rest} +us:
+      flo(F32.Flo.is_two(o), w, us, o, i, n, lb, k, t, rest, {==}, K.and.l(Nat.is_lt(U32.to_nat(i), k), As.seen(rest, n, k), hs), e, r => d => sound(rest, n, w, lb, r, k, t, K.and.r(Nat.is_lt(U32.to_nat(i), k), As.seen(rest, n, k), hs), d))
     case Con{C.As.br{+d}, Nil{}} +us:
       br(Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, lb, d), n, w, lb, us, k, t, d, {==}, e)
     case Con{C.As.br{+d}, Con{+x, +rest}} +us:

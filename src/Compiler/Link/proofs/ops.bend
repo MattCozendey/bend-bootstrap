@@ -5,6 +5,7 @@
 # (Nt.Exp.is_valid).
 
 import Base
+import ../../../Shared/f32.bend as F32
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
@@ -95,6 +96,8 @@ def prim.mid(p: Nt.Prim, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Prim.mid
     case Nt.Prim.word_nat{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Prim.u32_word{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Prim.f32{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Prim.word_tail{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
@@ -194,6 +197,24 @@ def prim.fin(p: Nt.Prim, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, 
       down(U32.add(2, U32.from_nat(n)), ps, us, c, Wo.each(~Down.plus, 32n, n, {==}, v))
     case Nt.Prim.u32_word{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Prim.f32{F32.Flo.add{}}:
+      ({==}, (Te.t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
+    case Nt.Prim.f32{F32.Flo.sub{}}:
+      ({==}, (Te.t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
+    case Nt.Prim.f32{F32.Flo.mul{}}:
+      ({==}, (Te.t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
+    case Nt.Prim.f32{F32.Flo.div{}}:
+      ({==}, (Te.t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
+    case Nt.Prim.f32{F32.Flo.sqrt{}}:
+      ({==}, (Te.t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
+    case Nt.Prim.f32{F32.Flo.floor{}}:
+      ({==}, (Te.t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
+    case Nt.Prim.f32{F32.Flo.ceil{}}:
+      ({==}, (Te.t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
+    case Nt.Prim.f32{F32.Flo.trunc{}}:
+      ({==}, (Te.t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
+    case Nt.Prim.f32{F32.Flo.convert{}}:
+      ({==}, (Te.t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
     case Nt.Prim.word_tail{+n}:
       tail(n, ps, us, c, v)
 
@@ -328,6 +349,8 @@ def prim.valid(p: Nt.Prim, h: {Nt.Op.is_valid(Nt.Op.prim{p}) == True{} : Bool}) 
     case Nt.Prim.word_nat{_}:
       h
     case Nt.Prim.u32_word{}:
+      {==}
+    case Nt.Prim.f32{_}:
       {==}
     case Nt.Prim.word_tail{_}:
       h

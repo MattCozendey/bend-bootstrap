@@ -10,6 +10,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Select/impl.bend as Sl
 import ../../Emit/impl.bend as Em
+import ../../shared/flo.bend as Fo
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
 import ../../Link/proofs/out.bend as Ou
@@ -147,6 +148,8 @@ def Quick(xs: List<&2, Em.Instr>) -> Nat:
       4n+Quick(rest)
     case Con{Em.Instr.flat_store{}, rest}:
       4n+Quick(rest)
+    case Con{Em.Instr.flo{o, t}, rest}:
+      Nat.add(Sc.Flo.size(Fo.Flo.code(o), t), Quick(rest))
     case Con{Em.Instr.flat_grow{}, rest}:
       2n+Quick(rest)
 
@@ -240,6 +243,8 @@ def quick(xs: List<&2, Em.Instr>) -> {Quick(xs) == Sc.Code.size(xs) : Nat}:
     case Con{Em.Instr.flat_store{}, +rest}:
       %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {4n+_ == Sc.Code.size(Con{Em.Instr.flat_store{}, rest}) : Nat}
       {==}
+    case Con{Em.Instr.flo{+o, +t}, +rest}:
+      Equal.cong(Nat, Nat, n => Nat.add(Sc.Flo.size(Fo.Flo.code(o), t), n), Quick(rest), Sc.Code.size(rest), quick(rest))
     case Con{Em.Instr.flat_grow{}, +rest}:
       %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+_ == Sc.Code.size(Con{Em.Instr.flat_grow{}, rest}) : Nat}
       {==}

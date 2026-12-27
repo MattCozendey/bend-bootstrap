@@ -1,4 +1,5 @@
 import Base
+import ../../Shared/f32.bend as F32
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../Native/impl.bend as Nt
@@ -104,6 +105,8 @@ type Instr is Data:
   Instr.flat_load{}
   Instr.flat_store{}
   Instr.flat_grow{}
+  # the operation o on the low halves of the words on the stack, with the local t
+  Instr.flo{o: F32.Flo, t: U32}
   # call the function u of the runtime; go on with the function f, or with the one
   # whose number is on the stack, of the type t
   Instr.call{u: U32}
@@ -761,6 +764,8 @@ def Prim.fin(p: Nt.Prim, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
       Kind.up(33, ps)
     case Nt.Prim.word_tail{+n}:
       Put.low(Put.shr(1, I64(Hi(Kind.word(n), Flag.data()), 0, Put.or(ps))))
+    case Nt.Prim.f32{o}:
+      Con{Instr.flo{o, t}, I64(Hi(Kind.word(32n), Flag.data()), 0, Put.or(ps))}
 
 # the U32 on the stack shifted by the constant n < 32 with the instruction o
 def Shift.by(ok: Bool, o: Opcode, n: U32, ps: List<&2, Instr>) -> List<&2, Instr>:

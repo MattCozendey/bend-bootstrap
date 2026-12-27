@@ -61,3 +61,50 @@ def Float32.trunc(x: Word(32n)) -> Word(32n):
 # the float nearest to the number x
 def Float32.convert(x: Word(32n)) -> Word(32n):
   Fl.Float.convert_u(23n, 8n, 32n, x)
+
+# an operation that is one instruction of WebAssembly
+type Flo is Data:
+  Flo.add{}
+  Flo.sub{}
+  Flo.mul{}
+  Flo.div{}
+  Flo.sqrt{}
+  Flo.floor{}
+  Flo.ceil{}
+  Flo.trunc{}
+  Flo.convert{}
+
+# x and y: the operands; y is any when the operation has one
+def Flo.run(o: Flo, x: Word(32n), y: Word(32n)) -> Word(32n):
+  match o:
+    case Flo.add{}:
+      Float32.add(x, y)
+    case Flo.sub{}:
+      Float32.sub(x, y)
+    case Flo.mul{}:
+      Float32.mul(x, y)
+    case Flo.div{}:
+      Float32.div(x, y)
+    case Flo.sqrt{}:
+      Float32.sqrt(x)
+    case Flo.floor{}:
+      Float32.floor(x)
+    case Flo.ceil{}:
+      Float32.ceil(x)
+    case Flo.trunc{}:
+      Float32.trunc(x)
+    case Flo.convert{}:
+      Float32.convert(x)
+
+def Flo.is_two(o: Flo) -> Bool:
+  match o:
+    case Flo.add{}:
+      True{}
+    case Flo.sub{}:
+      True{}
+    case Flo.mul{}:
+      True{}
+    case Flo.div{}:
+      True{}
+    case _:
+      False{}

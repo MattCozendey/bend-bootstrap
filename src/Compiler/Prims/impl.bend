@@ -20,6 +20,107 @@ import ../Names/impl.bend as Nm
 # -----
 
 # named after its def: word_shl_put is Word.shl.put
+# the functions of src/Shared/f32.bend and of what they call
+type Flt is Data:
+  Flt.f32_bits{}
+  Flt.lit_2143289344{}
+  Flt.f32_nan{}
+  Flt.f32_canon_if{}
+  Flt.lit_2147483647{}
+  Flt.lit_2139095041{}
+  Flt.f32_canon{}
+  Flt.f32_out{}
+  Flt.sd_cat{}
+  Flt.pack_of{}
+  Flt.sd_high{}
+  Flt.sd_split{}
+  Flt.pack{}
+  Flt.inf{}
+  Flt.zero{}
+  Flt.round_if{}
+  Flt.sd_is_zero{}
+  Flt.lit_2{}
+  Flt.lit_65536{}
+  Flt.offset{}
+  Flt.bias{}
+  Flt.emin{}
+  Flt.sd_resize{}
+  Flt.dir_is_up{}
+  Flt.round_field{}
+  Flt.inf_field{}
+  Flt.round_bits{}
+  Flt.round_up{}
+  Flt.jam{}
+  Flt.shr_jam_step{}
+  Flt.shr_jam{}
+  Flt.lit_3{}
+  Flt.round_final{}
+  Flt.round_wide{}
+  Flt.normalize_if{}
+  Flt.sd_msb_go{}
+  Flt.sd_msb{}
+  Flt.normalize{}
+  Flt.round{}
+  Flt.class_round{}
+  Flt.real_resize{}
+  Flt.sum_diff{}
+  Flt.sum_signed{}
+  Flt.sum_align{}
+  Flt.sum_of{}
+  Flt.sum{}
+  Flt.add_class{}
+  Flt.sd_push{}
+  Flt.sd_top{}
+  Flt.classify_of{}
+  Flt.sd_is_ones{}
+  Flt.classify_mag{}
+  Flt.classify_sign{}
+  Flt.unpack_sign{}
+  Flt.unpack_of{}
+  Flt.unpack{}
+  Flt.classify{}
+  Flt.add{}
+  Flt.f32_add{}
+  Flt.with_sign{}
+  Flt.width{}
+  Flt.neg{}
+  Flt.sub{}
+  Flt.f32_sub{}
+  Flt.real_mul{}
+  Flt.mul_of{}
+  Flt.class_sign{}
+  Flt.mul_class{}
+  Flt.mul{}
+  Flt.f32_mul{}
+  Flt.real_div_of{}
+  Flt.sd_divmod_fin{}
+  Flt.sd_divmod_shl{}
+  Flt.sd_divmod_rec{}
+  Flt.sd_divmod{}
+  Flt.real_div{}
+  Flt.div_of{}
+  Flt.div_class{}
+  Flt.div{}
+  Flt.f32_div{}
+  Flt.real_sqrt_of{}
+  Flt.isqrt_step{}
+  Flt.isqrt{}
+  Flt.real_sqrt{}
+  Flt.sqrt_num{}
+  Flt.sqrt_class{}
+  Flt.sqrt{}
+  Flt.f32_sqrt{}
+  Flt.lsb{}
+  Flt.real_integral_of{}
+  Flt.real_integral{}
+  Flt.integral_class{}
+  Flt.integral{}
+  Flt.f32_floor{}
+  Flt.f32_ceil{}
+  Flt.f32_trunc{}
+  Flt.convert_u{}
+  Flt.f32_convert{}
+
 type Prim is Data:
   Prim.nat_add{}
   Prim.nat_sub{}
@@ -119,6 +220,7 @@ type Prim is Data:
   Prim.u32_popcount{}
   Prim.u32_ctz{}
   Prim.u32_log2{}
+  Prim.flt{f: Flt}
 
 # the term of a def's body, in fewer cells
 type Pat is Data:
@@ -136,6 +238,7 @@ type Pat is Data:
   # the constructor k with its fields
   Pat.con1{k: List<&2, Word(8n)>, a: Pat}
   Pat.con2{k: List<&2, Word(8n)>, a: Pat, b: Pat}
+  Pat.tup{a: Pat, b: Pat}
   # a match on a Nat, on a Bool, and on a type whose only constructor k has n
   # fields; q: the quantity of the fields
   Pat.nat{q: Bk.Quan, z: Pat, s: Pat}
@@ -257,6 +360,8 @@ def Pat.term(v: Pat, +ns: List<&2, List<&2, Word(8n)>>, +unit: List<&2, Word(8n)
       Term.pair(Bk.Term.Lab{k}, Term.pair(Pat.term(a, ns, unit), Bk.Term.Lab{unit}))
     case Pat.con2{k, a, b}:
       Term.pair(Bk.Term.Lab{k}, Term.pair(Pat.term(a, ns, unit), Term.pair(Pat.term(b, ns, unit), Bk.Term.Lab{unit})))
+    case Pat.tup{a, b}:
+      Term.pair(Pat.term(a, ns, unit), Pat.term(b, ns, unit))
     case Pat.nat{q, z, s}:
       Bk.Term.Prj{Term.case(Name.zero(), 0n, Bk.Quan.Q1{}, unit, Pat.term(z, ns, unit),
         Term.case(Name.succ(), 1n, q, unit, Pat.term(s, ns, unit), Bk.Term.Efq{}))}
@@ -287,6 +392,9 @@ def Pat.num(n: Nat) -> Pat:
 
 def Pat.con0(k: List<&2, Word(8n)>) -> Pat:
   Pat.is{Term.ctor(k)}
+
+def Pat.con3(k: List<&2, Word(8n)>, a: Pat, b: Pat, c: Pat) -> Pat:
+  Pat.tup{Pat.is{Bk.Term.Lab{k}}, Pat.tup{a, Pat.tup{b, Pat.tup{c, Pat.is{Bk.Term.Lab{Pg.Program.name.unit()}}}}}}
 
 def Pat.succ(a: Pat) -> Pat:
   Pat.con1{Name.succ(), a}
@@ -478,6 +586,254 @@ def Pat.divmod_rec() -> Pat:
   call = Pat.app1(Pat.app2(Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.var(4n)}, 1n}, Pat.var(2n)), Pat.on{Pat.on{Pat.app1(Pat.def{2n}, Pat.num(32n)), 3n}, 0n})
   Pat.lam{Bk.Quan.Q0{}, 1n, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.mat{Name.tuple(), Pat.prj{Pat.lam1(1n, Pat.prj{Pat.prj{Pat.mat{Name.u32(),
     Pat.prj{Pat.lam1(1n, Pat.mat{unit, Pat.mat{unit, call, efq}, efq})}, efq}}})}, efq}}})}
+
+def Name.fl_out_val() -> List<&2, Word(8n)>:
+  Name.of([87, 97, 115, 109, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 110, 117, 109, 95, 50, 102, 95, 102, 108, 111, 97, 116, 95, 51, 97, 95, 70, 108, 111, 97, 116, 46, 79, 117, 116, 46, 118, 97, 108])
+
+def Name.fl_out_nan() -> List<&2, Word(8n)>:
+  Name.of([87, 97, 115, 109, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 110, 117, 109, 95, 50, 102, 95, 102, 108, 111, 97, 116, 95, 51, 97, 95, 70, 108, 111, 97, 116, 46, 79, 117, 116, 46, 110, 97, 110])
+
+def Name.base_nat_add() -> List<&2, Word(8n)>:
+  Name.of([78, 97, 116, 46, 97, 100, 100])
+
+def Name.base_unit() -> List<&2, Word(8n)>:
+  Name.of([85, 110, 105, 116])
+
+def Name.fl_dir_nearest() -> List<&2, Word(8n)>:
+  Name.of([87, 97, 115, 109, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 110, 117, 109, 95, 50, 102, 95, 102, 108, 111, 97, 116, 95, 51, 97, 95, 70, 108, 111, 97, 116, 46, 68, 105, 114, 46, 110, 101, 97, 114, 101, 115, 116])
+
+def Name.fl_dir_trunc() -> List<&2, Word(8n)>:
+  Name.of([87, 97, 115, 109, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 110, 117, 109, 95, 50, 102, 95, 102, 108, 111, 97, 116, 95, 51, 97, 95, 70, 108, 111, 97, 116, 46, 68, 105, 114, 46, 116, 114, 117, 110, 99])
+
+def Name.fl_dir_ceil() -> List<&2, Word(8n)>:
+  Name.of([87, 97, 115, 109, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 110, 117, 109, 95, 50, 102, 95, 102, 108, 111, 97, 116, 95, 51, 97, 95, 70, 108, 111, 97, 116, 46, 68, 105, 114, 46, 99, 101, 105, 108])
+
+def Name.fl_dir_floor() -> List<&2, Word(8n)>:
+  Name.of([87, 97, 115, 109, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 110, 117, 109, 95, 50, 102, 95, 102, 108, 111, 97, 116, 95, 51, 97, 95, 70, 108, 111, 97, 116, 46, 68, 105, 114, 46, 102, 108, 111, 111, 114])
+
+def Name.fl_real() -> List<&2, Word(8n)>:
+  Name.of([87, 97, 115, 109, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 110, 117, 109, 95, 50, 102, 95, 102, 108, 111, 97, 116, 95, 51, 97, 95, 70, 108, 111, 97, 116, 46, 82, 101, 97, 108])
+
+def Name.fl_class_nan() -> List<&2, Word(8n)>:
+  Name.of([87, 97, 115, 109, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 110, 117, 109, 95, 50, 102, 95, 102, 108, 111, 97, 116, 95, 51, 97, 95, 70, 108, 111, 97, 116, 46, 67, 108, 97, 115, 115, 46, 110, 97, 110])
+
+def Name.fl_class_inf() -> List<&2, Word(8n)>:
+  Name.of([87, 97, 115, 109, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 110, 117, 109, 95, 50, 102, 95, 102, 108, 111, 97, 116, 95, 51, 97, 95, 70, 108, 111, 97, 116, 46, 67, 108, 97, 115, 115, 46, 105, 110, 102])
+
+def Name.fl_class_zero() -> List<&2, Word(8n)>:
+  Name.of([87, 97, 115, 109, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 110, 117, 109, 95, 50, 102, 95, 102, 108, 111, 97, 116, 95, 51, 97, 95, 70, 108, 111, 97, 116, 46, 67, 108, 97, 115, 115, 46, 122, 101, 114, 111])
+
+def Name.fl_class_num() -> List<&2, Word(8n)>:
+  Name.of([87, 97, 115, 109, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 110, 117, 109, 95, 50, 102, 95, 102, 108, 111, 97, 116, 95, 51, 97, 95, 70, 108, 111, 97, 116, 46, 67, 108, 97, 115, 115, 46, 110, 117, 109])
+
+def Name.fl_class() -> List<&2, Word(8n)>:
+  Name.of([87, 97, 115, 109, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 110, 117, 109, 95, 50, 102, 95, 102, 108, 111, 97, 116, 95, 51, 97, 95, 70, 108, 111, 97, 116, 46, 67, 108, 97, 115, 115])
+
+def Name.base_nat_double() -> List<&2, Word(8n)>:
+  Name.of([78, 97, 116, 46, 100, 111, 117, 98, 108, 101])
+
+# the def k, where it is a type
+def Pat.ref(k: List<&2, Word(8n)>) -> Pat:
+  Pat.is{Bk.Term.Ref{k}}
+
+def Flt.row(f: Flt) -> Row:
+  match f:
+    case Flt.f32_bits{}:
+      Row{[], Pat.prj{Pat.case{Name.u32(), 1n, Bk.Quan.Q1{}, Pat.var(0n), Pat.is{Bk.Term.Efq{}}}}}
+    case Flt.lit_2143289344{}:
+      Row{[], Pat.lit(2143289344)}
+    case Flt.f32_nan{}:
+      Row{[Prim.flt{Flt.f32_bits{}}, Prim.flt{Flt.lit_2143289344{}}], Pat.app1(Pat.def{1n}, Pat.def{2n})}
+    case Flt.f32_canon_if{}:
+      Row{[Prim.flt{Flt.f32_nan{}}], Pat.lam1(1n, Pat.prj{Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, Pat.var(0n), Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, Pat.def{1n}, Pat.is{Bk.Term.Efq{}}}}})}
+    case Flt.lit_2147483647{}:
+      Row{[], Pat.lit(2147483647)}
+    case Flt.lit_2139095041{}:
+      Row{[], Pat.lit(2139095041)}
+    case Flt.f32_canon{}:
+      Row{[Prim.flt{Flt.f32_canon_if{}}, Prim.u32_is_lt{}, Prim.u32_and{}, Prim.flt{Flt.lit_2147483647{}}, Prim.flt{Flt.lit_2139095041{}}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.app1(Pat.on{Pat.def{1n}, 0n}, Pat.app1(Pat.app1(Pat.def{2n}, Pat.app1(Pat.app1(Pat.def{3n}, Pat.con1{Name.u32(), Pat.var(0n)}), Pat.def{4n})), Pat.def{5n}))}}
+    case Flt.f32_out{}:
+      Row{[Prim.flt{Flt.f32_canon{}}, Prim.flt{Flt.f32_nan{}}], Pat.prj{Pat.case{Name.fl_out_val(), 1n, Bk.Quan.Q1{}, Pat.app2(Pat.def{1n}, Pat.var(0n)), Pat.case{Name.fl_out_nan(), 1n, Bk.Quan.Q1{}, Pat.def{2n}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.sd_cat{}:
+      Row{[], Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q0{}, 1n, Pat.prj{Pat.case{Pg.Program.name.wnil(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.var(0n)), Pat.is{Bk.Term.Efq{}}}}}, Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q0{}, 1n, Pat.prj{Pat.case{Pg.Program.name.wcon(), 2n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.wcon(Pat.var(2n), Pat.on{Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.on{Pat.def{0n}, 4n}, Pat.var(3n)}, 1n}, 0n})), Pat.is{Bk.Term.Efq{}}}}}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.pack_of{}:
+      Row{[Prim.flt{Flt.sd_cat{}}], Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.prj{Pat.case{Name.tuple(), 2n, Bk.Quan.Q1{}, Pat.app1(Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.on{Pat.def{1n}, 4n}, Pat.app1(Pat.on{Pat.ref(Name.base_nat_add()), 3n}, Pat.num(1n))}, 1n}, Pat.app1(Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.on{Pat.def{1n}, 3n}, Pat.num(1n)}, 0n}, Pat.wcon(Pat.var(2n), Pat.wnil()))), Pat.is{Bk.Term.Efq{}}}})})}
+    case Flt.sd_high{}:
+      Row{[], Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.lam1(2n, Pat.var(0n)), Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.prj{Pat.case{Pg.Program.name.wcon(), 2n, Bk.Quan.Q1{}, Pat.on{Pat.on{Pat.on{Pat.def{0n}, 3n}, 2n}, 0n}, Pat.is{Bk.Term.Efq{}}}}), Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.sd_split{}:
+      Row{[Prim.word_low{}, Prim.flt{Flt.sd_high{}}], Pat.lam{Bk.Quan.Q2{}, 3n, Pat.con2{Name.tuple(), Pat.on{Pat.on{Pat.on{Pat.def{1n}, 2n}, 1n}, 0n}, Pat.on{Pat.on{Pat.on{Pat.def{2n}, 2n}, 1n}, 0n}}}}
+    case Flt.pack{}:
+      Row{[Prim.flt{Flt.pack_of{}}, Prim.flt{Flt.sd_split{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(2n, Pat.app1(Pat.on{Pat.app2(Pat.on{Pat.def{1n}, 3n}, Pat.var(2n)), 1n}, Pat.app2(Pat.app2(Pat.app2(Pat.def{2n}, Pat.var(3n)), Pat.var(2n)), Pat.var(0n))))}}
+    case Flt.inf{}:
+      Row{[Prim.flt{Flt.pack{}}, Prim.flt{Flt.sd_cat{}}, Prim.word_zero{}, Prim.word_not{}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.app1(Pat.on{Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(2n)), Pat.var(1n)), 0n}, Pat.app1(Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.on{Pat.def{2n}, 2n}, Pat.var(1n)}, Pat.on{Pat.def{3n}, 2n}), Pat.app1(Pat.on{Pat.def{4n}, 1n}, Pat.on{Pat.def{3n}, 1n}))))}}
+    case Flt.zero{}:
+      Row{[Prim.flt{Flt.pack{}}, Prim.word_zero{}, Prim.nat_add{}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.app1(Pat.on{Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(2n)), Pat.var(1n)), 0n}, Pat.app1(Pat.def{2n}, Pat.on{Pat.on{Pat.def{3n}, 2n}, 1n})))}}
+    case Flt.round_if{}:
+      Row{[], Pat.lam{Bk.Quan.Q0{}, 2n, Pat.prj{Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, Pat.lam1(2n, Pat.var(1n)), Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, Pat.lam1(2n, Pat.app1(Pat.var(0n), Pat.con0(Name.base_unit()))), Pat.is{Bk.Term.Efq{}}}}}}}
+    case Flt.sd_is_zero{}:
+      Row{[Prim.cmp_is_eq{}, Prim.word_cmp{}, Prim.word_zero{}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.app1(Pat.def{1n}, Pat.app1(Pat.on{Pat.on{Pat.def{2n}, 1n}, 0n}, Pat.on{Pat.def{3n}, 1n})))}}
+    case Flt.lit_2{}:
+      Row{[], Pat.lit(2)}
+    case Flt.lit_65536{}:
+      Row{[], Pat.lit(65536)}
+    case Flt.offset{}:
+      Row{[Prim.flt{Flt.lit_65536{}}], Pat.def{1n}}
+    case Flt.bias{}:
+      Row{[Prim.u32_sub{}, Prim.u32_shln{}, Prim.u32_lit1{}, Prim.nat_sub{}], Pat.lam1(1n, Pat.app1(Pat.app1(Pat.def{1n}, Pat.app1(Pat.app1(Pat.def{2n}, Pat.def{3n}), Pat.app1(Pat.on{Pat.def{4n}, 0n}, Pat.num(1n)))), Pat.def{3n}))}
+    case Flt.emin{}:
+      Row{[Prim.u32_sub{}, Prim.u32_add{}, Prim.flt{Flt.offset{}}, Prim.u32_lit1{}, Prim.flt{Flt.bias{}}], Pat.lam1(1n, Pat.app1(Pat.app1(Pat.def{1n}, Pat.app1(Pat.app1(Pat.def{2n}, Pat.def{3n}), Pat.def{4n})), Pat.on{Pat.def{5n}, 0n}))}
+    case Flt.sd_resize{}:
+      Row{[Prim.word_zero{}], Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.wnil()), Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.app1(Pat.def{1n}, Pat.succ(Pat.var(1n)))), Pat.is{Bk.Term.Efq{}}}}}, Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.wnil()), Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Pg.Program.name.wcon(), 2n, Bk.Quan.Q1{}, Pat.wcon(Pat.var(1n), Pat.on{Pat.on{Pat.on{Pat.def{0n}, 3n}, 2n}, 0n}), Pat.is{Bk.Term.Efq{}}}}, Pat.is{Bk.Term.Efq{}}}}}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.dir_is_up{}:
+      Row{[Prim.bool_and{}, Prim.bool_or{}, Prim.bool_not{}], Pat.prj{Pat.case{Name.fl_dir_nearest(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.app1(Pat.on{Pat.def{1n}, 1n}, Pat.on{Pat.on{Pat.def{2n}, 2n}, 0n}))}), Pat.case{Name.fl_dir_trunc(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.con0(Pg.Program.name.false()))}), Pat.case{Name.fl_dir_ceil(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.app1(Pat.app1(Pat.def{1n}, Pat.on{Pat.def{3n}, 3n}), Pat.on{Pat.on{Pat.def{2n}, 2n}, 1n}))}), Pat.case{Name.fl_dir_floor(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.app1(Pat.on{Pat.def{1n}, 3n}, Pat.on{Pat.on{Pat.def{2n}, 2n}, 1n}))}), Pat.is{Bk.Term.Efq{}}}}}}}}
+    case Flt.round_field{}:
+      Row{[Prim.flt{Flt.inf{}}, Prim.flt{Flt.pack{}}, Prim.flt{Flt.sd_cat{}}, Prim.flt{Flt.sd_resize{}}], Pat.lam{Bk.Quan.Q2{}, 3n, Pat.prj{Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, Pat.lam1(2n, Pat.on{Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(4n)), Pat.var(3n)), 2n}), Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.prj{Pat.case{Name.u32(), 1n, Bk.Quan.Q1{}, Pat.app1(Pat.on{Pat.app2(Pat.app2(Pat.def{2n}, Pat.var(4n)), Pat.var(3n)), 2n}, Pat.app1(Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.on{Pat.def{3n}, 4n}, Pat.var(3n)}, 1n}, Pat.on{Pat.on{Pat.app1(Pat.def{4n}, Pat.num(32n)), 3n}, 0n})), Pat.is{Bk.Term.Efq{}}}}), Pat.is{Bk.Term.Efq{}}}}}}}
+    case Flt.inf_field{}:
+      Row{[Prim.u32_sub{}, Prim.u32_shln{}, Prim.u32_lit1{}], Pat.lam1(1n, Pat.app1(Pat.app1(Pat.def{1n}, Pat.on{Pat.app1(Pat.def{2n}, Pat.def{3n}), 0n}), Pat.def{3n}))}
+    case Flt.round_bits{}:
+      Row{[Prim.u32_add{}, Prim.flt{Flt.sd_resize{}}, Prim.flt{Flt.round_field{}}, Prim.u32_is_ge{}, Prim.flt{Flt.inf_field{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.prj{Pat.case{Name.tuple(), 2n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.let{Bk.Quan.Q2{}, Pat.app1(Pat.on{Pat.def{1n}, 0n}, Pat.con1{Name.u32(), Pat.on{Pat.app1(Pat.app1(Pat.def{2n}, Pat.num(2n)), Pat.num(32n)), 1n}}), Pat.on{Pat.on{Pat.app1(Pat.on{Pat.app2(Pat.app2(Pat.def{3n}, Pat.var(6n)), Pat.var(5n)), 4n}, Pat.app1(Pat.on{Pat.def{4n}, 0n}, Pat.on{Pat.def{5n}, 5n})), 3n}, 0n}}), Pat.is{Bk.Term.Efq{}}}})}}
+    case Flt.round_up{}:
+      Row{[Prim.flt{Flt.sd_resize{}}, Prim.nat_add{}, Prim.flt{Flt.dir_is_up{}}, Prim.flt{Flt.round_bits{}}, Prim.flt{Flt.sd_split{}}, Prim.bool_pick{}, Prim.word_inc{}], Pat.lam{Bk.Quan.Q2{}, 3n, Pat.prj{Pat.mat{Pg.Program.name.wcon(), Pat.prj{Pat.lam1(1n, Pat.prj{Pat.prj{Pat.mat{Pg.Program.name.wcon(), Pat.prj{Pat.lam1(1n, Pat.prj{Pat.prj{Pat.mat{Pg.Program.name.wcon(), Pat.prj{Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.lam1(1n, Pat.mat{Pg.Program.name.unit(), Pat.mat{Pg.Program.name.unit(), Pat.mat{Pg.Program.name.unit(), Pat.lam1(1n, Pat.let{Bk.Quan.Q2{}, Pat.app1(Pat.app1(Pat.app1(Pat.def{1n}, Pat.succ(Pat.var(7n))), Pat.app1(Pat.on{Pat.def{2n}, 7n}, Pat.num(2n))), Pat.wcon(Pat.var(2n), Pat.var(1n))), Pat.let{Bk.Quan.Q2{}, Pat.on{Pat.app2(Pat.app2(Pat.on{Pat.app1(Pat.def{3n}, Pat.con0(Name.fl_dir_nearest())), 6n}, Pat.var(5n)), Pat.var(4n)), 3n}, Pat.on{Pat.app1(Pat.on{Pat.app2(Pat.app2(Pat.def{4n}, Pat.var(9n)), Pat.var(8n)), 7n}, Pat.app2(Pat.app2(Pat.app2(Pat.def{5n}, Pat.var(9n)), Pat.num(2n)), Pat.on{Pat.app1(Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.def{6n}, Pat.app1(Pat.ref(Name.word()), Pat.app1(Pat.on{Pat.ref(Name.base_nat_add()), 9n}, Pat.num(2n)))}, 0n}, Pat.on{Pat.app1(Pat.def{7n}, Pat.app1(Pat.on{Pat.def{2n}, 9n}, Pat.num(2n))), 1n}), 1n})), 2n}}}), Pat.is{Bk.Term.Efq{}}}, Pat.is{Bk.Term.Efq{}}}, Pat.is{Bk.Term.Efq{}}})}}}, Pat.is{Bk.Term.Efq{}}}}})}, Pat.is{Bk.Term.Efq{}}}}})}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.jam{}:
+      Row{[Prim.bool_or{}], Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Pg.Program.name.wnil(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.wnil()), Pat.is{Bk.Term.Efq{}}}}, Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Pg.Program.name.wcon(), 2n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.wcon(Pat.on{Pat.on{Pat.def{1n}, 2n}, 0n}, Pat.var(1n))), Pat.is{Bk.Term.Efq{}}}}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.shr_jam_step{}:
+      Row{[Prim.flt{Flt.jam{}}, Prim.word_shr_pad{}], Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Pg.Program.name.wnil(), 0n, Bk.Quan.Q1{}, Pat.wnil(), Pat.is{Bk.Term.Efq{}}}}, Pat.case{Name.succ(), 1n, Bk.Quan.Q2{}, Pat.prj{Pat.case{Pg.Program.name.wcon(), 2n, Bk.Quan.Q1{}, Pat.on{Pat.app1(Pat.app1(Pat.def{1n}, Pat.succ(Pat.var(2n))), Pat.on{Pat.on{Pat.def{2n}, 2n}, 0n}), 1n}, Pat.is{Bk.Term.Efq{}}}}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.shr_jam{}:
+      Row{[Prim.flt{Flt.shr_jam_step{}}], Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.var(0n))}, Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.app1(Pat.app2(Pat.on{Pat.def{0n}, 2n}, Pat.var(1n)), Pat.on{Pat.app2(Pat.def{1n}, Pat.var(1n)), 0n}))}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.lit_3{}:
+      Row{[], Pat.lit(3)}
+    case Flt.round_final{}:
+      Row{[Prim.u32_add{}, Prim.u32_from_nat{}, Prim.flt{Flt.lit_2{}}, Prim.flt{Flt.emin{}}, Prim.u32_max{}, Prim.flt{Flt.round_up{}}, Prim.flt{Flt.shr_jam{}}, Prim.u32_to_nat{}, Prim.u32_min{}, Prim.u32_sub{}, Prim.flt{Flt.lit_3{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(3n, Pat.let{Bk.Quan.Q2{}, Pat.app1(Pat.app1(Pat.def{1n}, Pat.app1(Pat.on{Pat.def{1n}, 0n}, Pat.on{Pat.def{2n}, 4n})), Pat.def{3n}), Pat.let{Bk.Quan.Q2{}, Pat.on{Pat.def{4n}, 4n}, Pat.let{Bk.Quan.Q2{}, Pat.on{Pat.on{Pat.def{5n}, 1n}, 0n}, Pat.app1(Pat.app1(Pat.app2(Pat.app2(Pat.app2(Pat.def{6n}, Pat.var(7n)), Pat.var(6n)), Pat.var(5n)), Pat.on{Pat.app2(Pat.app1(Pat.def{7n}, Pat.app1(Pat.def{8n}, Pat.app1(Pat.app1(Pat.def{9n}, Pat.on{Pat.on{Pat.def{10n}, 0n}, 2n}), Pat.app1(Pat.app1(Pat.def{1n}, Pat.on{Pat.def{2n}, 7n}), Pat.def{11n})))), Pat.succ(Pat.succ(Pat.succ(Pat.var(7n))))), 4n}), Pat.on{Pat.on{Pat.def{10n}, 0n}, 1n})}}})}}
+    case Flt.round_wide{}:
+      Row{[Prim.flt{Flt.round_final{}}, Prim.flt{Flt.sd_resize{}}, Prim.nat_add{}, Prim.flt{Flt.shr_jam{}}, Prim.u32_add{}, Prim.u32_from_nat{}], Pat.lam{Bk.Quan.Q2{}, 3n, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q1{}, Pat.app1(Pat.app1(Pat.on{Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(5n)), Pat.var(4n)), 2n}, Pat.app1(Pat.app1(Pat.app1(Pat.def{2n}, Pat.app1(Pat.on{Pat.def{3n}, 3n}, Pat.app1(Pat.on{Pat.def{3n}, 5n}, Pat.num(3n)))), Pat.succ(Pat.succ(Pat.succ(Pat.var(5n))))), Pat.on{Pat.app2(Pat.on{Pat.def{4n}, 3n}, Pat.app1(Pat.on{Pat.def{3n}, 3n}, Pat.app1(Pat.on{Pat.def{3n}, 5n}, Pat.num(3n)))), 1n})), Pat.app1(Pat.on{Pat.def{5n}, 0n}, Pat.on{Pat.def{6n}, 3n})), Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.normalize_if{}:
+      Row{[], Pat.lam{Bk.Quan.Q0{}, 1n, Pat.prj{Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, Pat.lam1(2n, Pat.var(1n)), Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, Pat.lam1(2n, Pat.app1(Pat.var(0n), Pat.con0(Name.base_unit()))), Pat.is{Bk.Term.Efq{}}}}}}}
+    case Flt.sd_msb_go{}:
+      Row{[], Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.prj{Pat.case{Pg.Program.name.wnil(), 0n, Bk.Quan.Q1{}, Pat.var(0n), Pat.is{Bk.Term.Efq{}}}}), Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.prj{Pat.case{Pg.Program.name.wcon(), 2n, Bk.Quan.Q1{}, Pat.on{Pat.on{Pat.on{Pat.def{0n}, 3n}, 1n}, 0n}, Pat.is{Bk.Term.Efq{}}}}), Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.sd_msb{}:
+      Row{[Prim.flt{Flt.sd_msb_go{}}], Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Pg.Program.name.wnil(), 0n, Bk.Quan.Q1{}, Pat.con0(Pg.Program.name.false()), Pat.is{Bk.Term.Efq{}}}}, Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Pg.Program.name.wcon(), 2n, Bk.Quan.Q1{}, Pat.on{Pat.on{Pat.on{Pat.def{1n}, 2n}, 1n}, 0n}, Pat.is{Bk.Term.Efq{}}}}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.normalize{}:
+      Row{[Prim.flt{Flt.normalize_if{}}, Prim.flt{Flt.sd_msb{}}, Prim.word_shl{}, Prim.u32_sub{}, Prim.u32_lit1{}], Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 4n, Pat.con3(Name.fl_real(), Pat.var(2n), Pat.var(1n), Pat.var(0n))}, Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 4n, Pat.app1(Pat.app1(Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.var(3n)}, Pat.on{Pat.on{Pat.def{2n}, 3n}, 1n}), Pat.con3(Name.fl_real(), Pat.var(2n), Pat.var(1n), Pat.var(0n))), Pat.lam1(1n, Pat.app2(Pat.app2(Pat.app2(Pat.app2(Pat.on{Pat.def{0n}, 5n}, Pat.var(4n)), Pat.var(3n)), Pat.on{Pat.on{Pat.def{3n}, 4n}, 2n}), Pat.app1(Pat.on{Pat.def{4n}, 1n}, Pat.def{5n}))))}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.round{}:
+      Row{[Prim.flt{Flt.round_if{}}, Prim.flt{Flt.sd_is_zero{}}, Prim.flt{Flt.zero{}}, Prim.flt{Flt.round_wide{}}, Prim.flt{Flt.normalize{}}, Prim.nat_add{}, Prim.flt{Flt.sd_resize{}}], Pat.lam{Bk.Quan.Q2{}, 3n, Pat.prj{Pat.mat{Name.fl_real(), Pat.prj{Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.lam1(1n, Pat.mat{Pg.Program.name.unit(), Pat.app1(Pat.app1(Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.var(5n)}, Pat.var(4n)}, Pat.on{Pat.app2(Pat.def{2n}, Pat.var(3n)), 1n}), Pat.on{Pat.app2(Pat.app2(Pat.def{3n}, Pat.var(5n)), Pat.var(4n)), 2n}), Pat.lam1(1n, Pat.app1(Pat.app2(Pat.app2(Pat.app2(Pat.def{4n}, Pat.var(6n)), Pat.var(5n)), Pat.var(4n)), Pat.app2(Pat.app2(Pat.app2(Pat.app2(Pat.app1(Pat.def{5n}, Pat.app1(Pat.on{Pat.def{6n}, 4n}, Pat.app1(Pat.on{Pat.def{6n}, 6n}, Pat.num(3n)))), Pat.app1(Pat.on{Pat.def{6n}, 4n}, Pat.app1(Pat.on{Pat.def{6n}, 6n}, Pat.num(3n)))), Pat.var(3n)), Pat.on{Pat.app1(Pat.on{Pat.def{7n}, 4n}, Pat.app1(Pat.on{Pat.def{6n}, 4n}, Pat.app1(Pat.on{Pat.def{6n}, 6n}, Pat.num(3n)))), 2n}), Pat.var(1n))))), Pat.is{Bk.Term.Efq{}}})}}}}}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.class_round{}:
+      Row{[Prim.bool_not{}, Prim.flt{Flt.inf{}}, Prim.flt{Flt.zero{}}, Prim.flt{Flt.round{}}], Pat.lam{Bk.Quan.Q2{}, 3n, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_out_nan(), Pat.on{Pat.def{1n}, 0n}}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_out_val(), Pat.on{Pat.app2(Pat.app2(Pat.def{2n}, Pat.var(3n)), Pat.var(2n)), 0n}}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_out_val(), Pat.on{Pat.app2(Pat.app2(Pat.def{3n}, Pat.var(3n)), Pat.var(2n)), 0n}}, Pat.case{Name.fl_class_num(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_out_val(), Pat.on{Pat.app2(Pat.app2(Pat.app2(Pat.def{4n}, Pat.var(3n)), Pat.var(2n)), Pat.var(1n)), 0n}}, Pat.is{Bk.Term.Efq{}}}}}}}}}
+    case Flt.real_resize{}:
+      Row{[Prim.flt{Flt.sd_resize{}}], Pat.lam1(1n, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.con3(Name.fl_real(), Pat.var(3n), Pat.on{Pat.on{Pat.on{Pat.def{1n}, 4n}, 0n}, 2n}, Pat.var(1n))}, Pat.is{Bk.Term.Efq{}}}})}
+    case Flt.sum_diff{}:
+      Row{[Prim.word_sub{}, Prim.word_zero{}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Name.gt(), 0n, Bk.Quan.Q1{}, Pat.lam1(2n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.con3(Name.fl_real(), Pat.var(4n), Pat.on{Pat.on{Pat.app1(Pat.def{1n}, Pat.succ(Pat.var(5n))), 2n}, 1n}, Pat.var(0n)))}), Pat.case{Name.lt(), 0n, Bk.Quan.Q1{}, Pat.lam1(2n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.con3(Name.fl_real(), Pat.var(3n), Pat.on{Pat.on{Pat.app1(Pat.def{1n}, Pat.succ(Pat.var(5n))), 1n}, 2n}, Pat.var(0n)))}), Pat.case{Name.eq(), 0n, Bk.Quan.Q1{}, Pat.lam1(2n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.con3(Name.fl_real(), Pat.con0(Pg.Program.name.false()), Pat.app1(Pat.def{2n}, Pat.succ(Pat.var(5n))), Pat.var(0n)))}), Pat.is{Bk.Term.Efq{}}}}}}}}
+    case Flt.sum_signed{}:
+      Row{[Prim.word_add{}, Prim.flt{Flt.sum_diff{}}, Prim.word_cmp{}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.con3(Name.fl_real(), Pat.var(4n), Pat.on{Pat.on{Pat.app1(Pat.def{1n}, Pat.succ(Pat.var(5n))), 2n}, 1n}, Pat.var(0n)))})}, Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.on{Pat.app2(Pat.app2(Pat.on{Pat.on{Pat.app1(Pat.app2(Pat.def{2n}, Pat.var(5n)), Pat.on{Pat.on{Pat.app1(Pat.def{3n}, Pat.succ(Pat.var(5n))), 2n}, 1n}), 4n}, 3n}, Pat.var(2n)), Pat.var(1n)), 0n})})}, Pat.is{Bk.Term.Efq{}}}}}}}
+    case Flt.sum_align{}:
+      Row{[Prim.flt{Flt.sum_signed{}}, Prim.bool_xor{}, Prim.flt{Flt.sd_resize{}}, Prim.flt{Flt.shr_jam{}}, Prim.u32_to_nat{}, Prim.u32_min{}, Prim.u32_sub{}, Prim.u32_from_nat{}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(2n, Pat.on{Pat.app2(Pat.app2(Pat.on{Pat.app2(Pat.app1(Pat.app2(Pat.def{1n}, Pat.var(6n)), Pat.on{Pat.on{Pat.def{2n}, 5n}, 2n}), Pat.var(5n)), 2n}, Pat.on{Pat.app1(Pat.on{Pat.def{3n}, 6n}, Pat.succ(Pat.var(6n))), 4n}), Pat.app1(Pat.app2(Pat.app1(Pat.def{4n}, Pat.app1(Pat.def{5n}, Pat.app1(Pat.app1(Pat.def{6n}, Pat.on{Pat.on{Pat.def{7n}, 3n}, 0n}), Pat.app1(Pat.def{8n}, Pat.succ(Pat.var(6n)))))), Pat.succ(Pat.var(6n))), Pat.on{Pat.app1(Pat.on{Pat.def{3n}, 6n}, Pat.succ(Pat.var(6n))), 1n})), 3n})})}}
+    case Flt.sum_of{}:
+      Row{[Prim.bool_pick{}, Prim.u32_is_ge{}, Prim.flt{Flt.sum_align{}}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q2{}, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q2{}, Pat.app1(Pat.app1(Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.app{Bk.Quan.Q0{}, Pat.ref(Name.fl_real()), Pat.succ(Pat.var(6n))}}, Pat.on{Pat.on{Pat.def{2n}, 3n}, 0n}), Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.on{Pat.app2(Pat.app2(Pat.def{3n}, Pat.var(6n)), Pat.var(5n)), 4n}, Pat.var(3n)), Pat.var(2n)), 1n}, 0n}), Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.on{Pat.app2(Pat.app2(Pat.def{3n}, Pat.var(6n)), Pat.var(2n)), 1n}, Pat.var(0n)), Pat.var(5n)), 4n}, 3n}), Pat.is{Bk.Term.Efq{}}}}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.sum{}:
+      Row{[Prim.flt{Flt.sum_of{}}, Prim.flt{Flt.normalize{}}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q1{}, Pat.app1(Pat.app1(Pat.app2(Pat.def{1n}, Pat.var(6n)), Pat.app2(Pat.app2(Pat.app2(Pat.app2(Pat.on{Pat.def{2n}, 6n}, Pat.var(6n)), Pat.var(5n)), Pat.var(4n)), Pat.var(3n))), Pat.app2(Pat.app2(Pat.app2(Pat.app2(Pat.on{Pat.def{2n}, 6n}, Pat.var(6n)), Pat.var(2n)), Pat.var(1n)), Pat.var(0n))), Pat.is{Bk.Term.Efq{}}}}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.add_class{}:
+      Row{[Prim.bool_and{}, Prim.bool_pick{}, Prim.bool_xor{}, Prim.flt{Flt.real_resize{}}, Prim.nat_add{}, Prim.flt{Flt.sum{}}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q2{}, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.on{Pat.on{Pat.def{1n}, 1n}, 0n}}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(1n)}, Pat.lam1(2n, Pat.con1{Name.fl_class_nan(), Pat.var(2n)})}}}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q2{}, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(0n)}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.app1(Pat.app1(Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.def{2n}, Pat.app{Bk.Quan.Q0{}, Pat.ref(Name.fl_class()), Pat.succ(Pat.app1(Pat.on{Pat.ref(Name.base_nat_add()), 2n}, Pat.num(3n)))}}, Pat.on{Pat.on{Pat.def{3n}, 1n}, 0n}), Pat.con1{Name.fl_class_nan(), Pat.con0(Pg.Program.name.true())}), Pat.con1{Name.fl_class_inf(), Pat.var(1n)}), Pat.lam1(2n, Pat.con1{Name.fl_class_inf(), Pat.var(2n)})}}}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(0n)}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_inf(), Pat.var(0n)}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_zero(), Pat.on{Pat.on{Pat.def{1n}, 1n}, 0n}}, Pat.case{Name.fl_class_num(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_num(), Pat.app2(Pat.on{Pat.on{Pat.def{4n}, 2n}, 0n}, Pat.succ(Pat.app1(Pat.on{Pat.def{5n}, 2n}, Pat.num(3n))))}, Pat.is{Bk.Term.Efq{}}}}}}}, Pat.case{Name.fl_class_num(), 1n, Bk.Quan.Q2{}, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(0n)}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_inf(), Pat.var(0n)}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_num(), Pat.app2(Pat.on{Pat.on{Pat.def{4n}, 2n}, 1n}, Pat.succ(Pat.app1(Pat.on{Pat.def{5n}, 2n}, Pat.num(3n))))}, Pat.case{Name.fl_class_num(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_num(), Pat.app1(Pat.app1(Pat.app2(Pat.def{6n}, Pat.app1(Pat.on{Pat.def{5n}, 2n}, Pat.num(3n))), Pat.app2(Pat.on{Pat.on{Pat.def{4n}, 2n}, 1n}, Pat.app1(Pat.on{Pat.def{5n}, 2n}, Pat.num(3n)))), Pat.app2(Pat.on{Pat.on{Pat.def{4n}, 2n}, 0n}, Pat.app1(Pat.on{Pat.def{5n}, 2n}, Pat.num(3n))))}, Pat.is{Bk.Term.Efq{}}}}}}}, Pat.is{Bk.Term.Efq{}}}}}}}}}
+    case Flt.sd_push{}:
+      Row{[], Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.lam1(2n, Pat.wcon(Pat.var(1n), Pat.wnil())), Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.prj{Pat.case{Pg.Program.name.wcon(), 2n, Bk.Quan.Q1{}, Pat.wcon(Pat.var(1n), Pat.on{Pat.on{Pat.on{Pat.def{0n}, 3n}, 2n}, 0n}), Pat.is{Bk.Term.Efq{}}}}), Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.sd_top{}:
+      Row{[Prim.flt{Flt.sd_push{}}, Prim.word_zero{}], Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.wnil(), Pat.case{Name.succ(), 1n, Bk.Quan.Q2{}, Pat.app1(Pat.app1(Pat.on{Pat.def{1n}, 0n}, Pat.con0(Pg.Program.name.true())), Pat.on{Pat.def{2n}, 0n}), Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.classify_of{}:
+      Row{[Prim.cmp_is_eq{}, Prim.word_cmp{}, Prim.flt{Flt.sd_top{}}, Prim.flt{Flt.sd_cat{}}, Prim.u32_sub{}, Prim.flt{Flt.emin{}}, Prim.u32_from_nat{}, Prim.u32_add{}, Prim.flt{Flt.sd_resize{}}, Prim.u32_lit1{}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.prj{Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.prj{Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.con1{Name.fl_class_inf(), Pat.var(2n)})}), Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.con1{Name.fl_class_nan(), Pat.app1(Pat.def{1n}, Pat.app1(Pat.on{Pat.on{Pat.def{2n}, 5n}, 1n}, Pat.app2(Pat.def{3n}, Pat.var(5n))))})}), Pat.is{Bk.Term.Efq{}}}}}), Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.con1{Name.fl_class_zero(), Pat.var(2n)})}), Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.con1{Name.fl_class_num(), Pat.con3(Name.fl_real(), Pat.var(2n), Pat.app1(Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.on{Pat.def{4n}, 4n}, Pat.num(1n)}, 1n}, Pat.wcon(Pat.con0(Pg.Program.name.false()), Pat.wnil())), Pat.app1(Pat.app1(Pat.def{5n}, Pat.on{Pat.def{6n}, 3n}), Pat.on{Pat.def{7n}, 4n}))})}), Pat.is{Bk.Term.Efq{}}}}}, Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, Pat.lam1(2n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.con1{Name.fl_class_num(), Pat.con3(Name.fl_real(), Pat.var(2n), Pat.app1(Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.on{Pat.def{4n}, 5n}, Pat.num(1n)}, 1n}, Pat.wcon(Pat.con0(Pg.Program.name.true()), Pat.wnil())), Pat.app1(Pat.app1(Pat.def{5n}, Pat.app1(Pat.app1(Pat.def{8n}, Pat.app1(Pat.app1(Pat.def{5n}, Pat.on{Pat.def{6n}, 4n}), Pat.on{Pat.def{7n}, 5n})), Pat.con1{Name.u32(), Pat.on{Pat.app1(Pat.on{Pat.def{9n}, 4n}, Pat.num(32n)), 0n}})), Pat.def{10n}))})}), Pat.is{Bk.Term.Efq{}}}}}, Pat.is{Bk.Term.Efq{}}}}}}}
+    case Flt.sd_is_ones{}:
+      Row{[Prim.cmp_is_eq{}, Prim.word_cmp{}, Prim.word_not{}, Prim.word_zero{}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.app1(Pat.def{1n}, Pat.app1(Pat.on{Pat.on{Pat.def{2n}, 1n}, 0n}, Pat.app1(Pat.on{Pat.def{3n}, 1n}, Pat.on{Pat.def{4n}, 1n}))))}}
+    case Flt.classify_mag{}:
+      Row{[Prim.flt{Flt.classify_of{}}, Prim.flt{Flt.sd_is_ones{}}, Prim.flt{Flt.sd_is_zero{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.prj{Pat.case{Name.tuple(), 2n, Bk.Quan.Q2{}, Pat.on{Pat.app2(Pat.on{Pat.app1(Pat.app1(Pat.app1(Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(4n)), Pat.var(3n)), Pat.on{Pat.app2(Pat.def{2n}, Pat.var(3n)), 0n}), Pat.on{Pat.app2(Pat.def{3n}, Pat.var(3n)), 0n}), Pat.on{Pat.app2(Pat.def{3n}, Pat.var(4n)), 1n}), 2n}, Pat.var(1n)), 0n}, Pat.is{Bk.Term.Efq{}}}})}}
+    case Flt.classify_sign{}:
+      Row{[Prim.flt{Flt.classify_mag{}}, Prim.flt{Flt.sd_split{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.prj{Pat.case{Name.tuple(), 2n, Bk.Quan.Q1{}, Pat.app1(Pat.on{Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(3n)), Pat.var(2n)), 1n}, Pat.app2(Pat.app2(Pat.app2(Pat.def{2n}, Pat.var(3n)), Pat.var(2n)), Pat.var(0n))), Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.unpack_sign{}:
+      Row{[Prim.flt{Flt.sd_cat{}}], Pat.lam1(1n, Pat.lam{Bk.Quan.Q0{}, 1n, Pat.lam1(1n, Pat.prj{Pat.mat{Name.tuple(), Pat.prj{Pat.lam1(1n, Pat.prj{Pat.prj{Pat.case{Pg.Program.name.wcon(), 2n, Bk.Quan.Q1{}, Pat.mat{Pg.Program.name.unit(), Pat.con2{Name.tuple(), Pat.var(1n), Pat.on{Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.on{Pat.def{1n}, 5n}, Pat.var(4n)}, 3n}, 2n}}, Pat.is{Bk.Term.Efq{}}}, Pat.is{Bk.Term.Efq{}}}}})}, Pat.is{Bk.Term.Efq{}}}})})}
+    case Flt.unpack_of{}:
+      Row{[Prim.flt{Flt.unpack_sign{}}, Prim.flt{Flt.sd_split{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.prj{Pat.case{Name.tuple(), 2n, Bk.Quan.Q1{}, Pat.app1(Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.on{Pat.def{1n}, 3n}, Pat.var(2n)}, 1n}, Pat.app2(Pat.app2(Pat.app2(Pat.def{2n}, Pat.var(2n)), Pat.num(1n)), Pat.var(0n))), Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.unpack{}:
+      Row{[Prim.flt{Flt.unpack_of{}}, Prim.flt{Flt.sd_split{}}, Prim.nat_add{}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.app1(Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(2n)), Pat.var(1n)), Pat.app2(Pat.app2(Pat.app2(Pat.def{2n}, Pat.var(2n)), Pat.app1(Pat.on{Pat.def{3n}, 1n}, Pat.num(1n))), Pat.var(0n))))}}
+    case Flt.classify{}:
+      Row{[Prim.flt{Flt.classify_sign{}}, Prim.flt{Flt.unpack{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.app1(Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(2n)), Pat.var(1n)), Pat.on{Pat.app2(Pat.app2(Pat.def{2n}, Pat.var(2n)), Pat.var(1n)), 0n}))}}
+    case Flt.add{}:
+      Row{[Prim.flt{Flt.class_round{}}, Prim.nat_add{}, Prim.flt{Flt.add_class{}}, Prim.flt{Flt.classify{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(2n, Pat.app1(Pat.app2(Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(3n)), Pat.var(2n)), Pat.succ(Pat.app1(Pat.app1(Pat.def{2n}, Pat.app1(Pat.on{Pat.def{2n}, 3n}, Pat.num(1n))), Pat.num(3n)))), Pat.app1(Pat.app1(Pat.app2(Pat.def{3n}, Pat.app1(Pat.on{Pat.def{2n}, 3n}, Pat.num(1n))), Pat.on{Pat.app2(Pat.app2(Pat.def{4n}, Pat.var(3n)), Pat.var(2n)), 1n}), Pat.on{Pat.app2(Pat.app2(Pat.def{4n}, Pat.var(3n)), Pat.var(2n)), 0n})))}}
+    case Flt.f32_add{}:
+      Row{[Prim.flt{Flt.f32_out{}}, Prim.flt{Flt.add{}}], Pat.lam1(2n, Pat.app1(Pat.def{1n}, Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.def{2n}, Pat.num(23n)), Pat.num(8n)), 1n}, 0n}))}
+    case Flt.with_sign{}:
+      Row{[Prim.flt{Flt.pack{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.prj{Pat.case{Name.tuple(), 2n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(4n)), Pat.var(3n)), 0n}, 1n}), Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.width{}:
+      Row{[Prim.nat_add{}], Pat.lam1(2n, Pat.app1(Pat.on{Pat.def{1n}, 1n}, Pat.app1(Pat.on{Pat.def{1n}, 0n}, Pat.num(1n))))}
+    case Flt.neg{}:
+      Row{[Prim.flt{Flt.with_sign{}}, Prim.flt{Flt.unpack{}}, Prim.bool_not{}, Prim.flt{Flt.sd_msb{}}, Prim.flt{Flt.width{}}], Pat.lam{Bk.Quan.Q2{}, 3n, Pat.app1(Pat.app1(Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(2n)), Pat.var(1n)), Pat.on{Pat.app2(Pat.app2(Pat.def{2n}, Pat.var(2n)), Pat.var(1n)), 0n}), Pat.app1(Pat.def{3n}, Pat.on{Pat.app1(Pat.def{4n}, Pat.on{Pat.on{Pat.def{5n}, 2n}, 1n}), 0n}))}}
+    case Flt.sub{}:
+      Row{[Prim.flt{Flt.add{}}, Prim.flt{Flt.neg{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(2n, Pat.app1(Pat.on{Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(3n)), Pat.var(2n)), 1n}, Pat.app2(Pat.app2(Pat.app2(Pat.def{2n}, Pat.var(3n)), Pat.var(2n)), Pat.var(0n))))}}
+    case Flt.f32_sub{}:
+      Row{[Prim.flt{Flt.f32_out{}}, Prim.flt{Flt.sub{}}], Pat.lam1(2n, Pat.app1(Pat.def{1n}, Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.def{2n}, Pat.num(23n)), Pat.num(8n)), 1n}, 0n}))}
+    case Flt.real_mul{}:
+      Row{[Prim.word_mul{}, Prim.nat_double{}, Prim.flt{Flt.sd_resize{}}, Prim.u32_sub{}, Prim.u32_add{}, Prim.flt{Flt.offset{}}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q1{}, Pat.con3(Name.fl_real(), Pat.var(6n), Pat.app1(Pat.app1(Pat.app2(Pat.def{1n}, Pat.on{Pat.def{2n}, 7n}), Pat.on{Pat.app1(Pat.on{Pat.def{3n}, 7n}, Pat.on{Pat.def{2n}, 7n}), 4n}), Pat.on{Pat.app1(Pat.on{Pat.def{3n}, 7n}, Pat.on{Pat.def{2n}, 7n}), 1n}), Pat.app1(Pat.app1(Pat.def{4n}, Pat.on{Pat.on{Pat.def{5n}, 3n}, 0n}), Pat.def{6n})), Pat.is{Bk.Term.Efq{}}}}, Pat.is{Bk.Term.Efq{}}}})}}
+    case Flt.mul_of{}:
+      Row{[Prim.bool_and{}, Prim.flt{Flt.real_mul{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q2{}, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.on{Pat.on{Pat.def{1n}, 1n}, 0n}}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(1n)}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(1n)}, Pat.lam1(2n, Pat.con1{Name.fl_class_nan(), Pat.var(2n)})}}}}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(0n)}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.con0(Pg.Program.name.true())}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_inf(), Pat.var(2n)}, Pat.lam1(2n, Pat.con1{Name.fl_class_inf(), Pat.var(3n)})}}}}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(0n)}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.con0(Pg.Program.name.true())}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_zero(), Pat.var(2n)}, Pat.lam1(2n, Pat.con1{Name.fl_class_zero(), Pat.var(3n)})}}}}, Pat.case{Name.fl_class_num(), 1n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(0n)}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_inf(), Pat.var(2n)}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_zero(), Pat.var(2n)}, Pat.case{Name.fl_class_num(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_num(), Pat.on{Pat.on{Pat.on{Pat.app2(Pat.def{2n}, Pat.var(3n)), 2n}, 1n}, 0n}}, Pat.is{Bk.Term.Efq{}}}}}}}, Pat.is{Bk.Term.Efq{}}}}}}}}}
+    case Flt.class_sign{}:
+      Row{[], Pat.lam{Bk.Quan.Q0{}, 1n, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con0(Pg.Program.name.false()), Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.var(0n), Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.var(0n), Pat.mat{Name.fl_class_num(), Pat.prj{Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q1{}, Pat.mat{Pg.Program.name.unit(), Pat.var(2n), Pat.is{Bk.Term.Efq{}}}, Pat.is{Bk.Term.Efq{}}}}}, Pat.is{Bk.Term.Efq{}}}}}}}}}
+    case Flt.mul_class{}:
+      Row{[Prim.flt{Flt.mul_of{}}, Prim.bool_xor{}, Prim.flt{Flt.class_sign{}}], Pat.lam{Bk.Quan.Q2{}, 3n, Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(2n)), Pat.app1(Pat.app1(Pat.def{2n}, Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.def{3n}, Pat.var(2n)}, 1n}), Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.def{3n}, Pat.var(2n)}, 0n})), 1n}, 0n}}}
+    case Flt.mul{}:
+      Row{[Prim.flt{Flt.class_round{}}, Prim.nat_double{}, Prim.nat_add{}, Prim.flt{Flt.mul_class{}}, Prim.flt{Flt.classify{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(2n, Pat.app1(Pat.app2(Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(3n)), Pat.var(2n)), Pat.app1(Pat.def{2n}, Pat.app1(Pat.on{Pat.def{3n}, 3n}, Pat.num(1n)))), Pat.app2(Pat.app2(Pat.app2(Pat.def{4n}, Pat.app1(Pat.on{Pat.def{3n}, 3n}, Pat.num(1n))), Pat.on{Pat.app2(Pat.app2(Pat.def{5n}, Pat.var(3n)), Pat.var(2n)), 1n}), Pat.on{Pat.app2(Pat.app2(Pat.def{5n}, Pat.var(3n)), Pat.var(2n)), 0n})))}}
+    case Flt.f32_mul{}:
+      Row{[Prim.flt{Flt.f32_out{}}, Prim.flt{Flt.mul{}}], Pat.lam1(2n, Pat.app1(Pat.def{1n}, Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.def{2n}, Pat.num(23n)), Pat.num(8n)), 1n}, 0n}))}
+    case Flt.real_div_of{}:
+      Row{[Prim.flt{Flt.jam{}}, Prim.bool_not{}, Prim.flt{Flt.sd_is_zero{}}], Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.prj{Pat.case{Name.tuple(), 2n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.con3(Name.fl_real(), Pat.var(3n), Pat.app1(Pat.on{Pat.on{Pat.def{1n}, 5n}, 2n}, Pat.app1(Pat.def{2n}, Pat.on{Pat.app2(Pat.def{3n}, Pat.var(4n)), 1n})), Pat.var(0n))), Pat.is{Bk.Term.Efq{}}}})})}
+    case Flt.sd_divmod_fin{}:
+      Row{[Prim.word_sub{}], Pat.lam{Bk.Quan.Q0{}, 1n, Pat.lam{Bk.Quan.Q2{}, 3n, Pat.lam1(1n, Pat.prj{Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, Pat.con2{Name.tuple(), Pat.wcon(Pat.con0(Pg.Program.name.true()), Pat.var(2n)), Pat.on{Pat.on{Pat.on{Pat.def{1n}, 3n}, 1n}, 0n}}, Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, Pat.con2{Name.tuple(), Pat.wcon(Pat.con0(Pg.Program.name.false()), Pat.var(2n)), Pat.var(1n)}, Pat.is{Bk.Term.Efq{}}}}})}}}
+    case Flt.sd_divmod_shl{}:
+      Row{[Prim.flt{Flt.sd_divmod_fin{}}, Prim.bool_or{}, Prim.cmp_is_ge{}, Prim.word_cmp{}], Pat.lam{Bk.Quan.Q0{}, 1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.mat{Name.tuple(), Pat.prj{Pat.lam1(1n, Pat.prj{Pat.lam{Bk.Quan.Q2{}, 1n, Pat.mat{Pg.Program.name.unit(), Pat.let{Bk.Quan.Q0{}, Pat.ann{Pat.var(0n), Pat.on{Pat.ref(Name.word()), 4n}}, Pat.app1(Pat.on{Pat.on{Pat.on{Pat.app2(Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.var(6n)}, Pat.var(5n)), 4n}, 1n}, 3n}, Pat.app1(Pat.on{Pat.def{2n}, 2n}, Pat.app1(Pat.def{3n}, Pat.on{Pat.on{Pat.on{Pat.def{4n}, 5n}, 1n}, 3n})))}, Pat.is{Bk.Term.Efq{}}}}})}, Pat.is{Bk.Term.Efq{}}}}})}}}
+    case Flt.sd_divmod_rec{}:
+      Row{[Prim.flt{Flt.sd_divmod_shl{}}, Prim.word_shl_out{}], Pat.lam{Bk.Quan.Q0{}, 1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Name.tuple(), 2n, Bk.Quan.Q1{}, Pat.app1(Pat.app2(Pat.on{Pat.app2(Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.var(5n)}, Pat.var(4n)), 1n}, Pat.var(2n)), Pat.on{Pat.on{Pat.on{Pat.def{2n}, 4n}, 3n}, 0n}), Pat.is{Bk.Term.Efq{}}}}})}}}
+    case Flt.sd_divmod{}:
+      Row{[Prim.word_zero{}, Prim.flt{Flt.sd_divmod_rec{}}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Pg.Program.name.wnil(), 0n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.con2{Name.tuple(), Pat.wnil(), Pat.on{Pat.def{1n}, 1n}}}, Pat.is{Bk.Term.Efq{}}}}, Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Pg.Program.name.wcon(), 2n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.app1(Pat.app2(Pat.on{Pat.app2(Pat.app{Bk.Quan.Q0{}, Pat.def{2n}, Pat.var(3n)}, Pat.var(4n)), 2n}, Pat.var(0n)), Pat.app2(Pat.on{Pat.on{Pat.app2(Pat.def{0n}, Pat.var(4n)), 3n}, 1n}, Pat.var(0n)))}, Pat.is{Bk.Term.Efq{}}}}, Pat.is{Bk.Term.Efq{}}}}}}}
+    case Flt.real_div{}:
+      Row{[Prim.flt{Flt.real_div_of{}}, Prim.nat_add{}, Prim.flt{Flt.sd_divmod{}}, Prim.flt{Flt.sd_cat{}}, Prim.word_zero{}, Prim.u32_add{}, Prim.u32_sub{}, Prim.u32_from_nat{}, Prim.flt{Flt.offset{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q1{}, Pat.app1(Pat.app1(Pat.on{Pat.app2(Pat.app1(Pat.def{1n}, Pat.on{Pat.app1(Pat.def{2n}, Pat.app1(Pat.on{Pat.def{2n}, 7n}, Pat.app1(Pat.on{Pat.def{2n}, 8n}, Pat.num(2n)))), 7n}), Pat.var(7n)), 6n}, Pat.app2(Pat.app1(Pat.app1(Pat.app2(Pat.def{3n}, Pat.var(7n)), Pat.on{Pat.app1(Pat.def{2n}, Pat.app1(Pat.on{Pat.def{2n}, 7n}, Pat.app1(Pat.on{Pat.def{2n}, 8n}, Pat.num(2n)))), 7n}), Pat.on{Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.app1(Pat.def{4n}, Pat.app1(Pat.on{Pat.def{2n}, 7n}, Pat.app1(Pat.on{Pat.def{2n}, 8n}, Pat.num(2n)))), Pat.var(7n)}, Pat.app1(Pat.def{5n}, Pat.app1(Pat.on{Pat.def{2n}, 7n}, Pat.app1(Pat.on{Pat.def{2n}, 8n}, Pat.num(2n))))), 4n}), Pat.var(1n))), Pat.app1(Pat.app1(Pat.def{6n}, Pat.app1(Pat.app1(Pat.def{7n}, Pat.on{Pat.on{Pat.def{7n}, 3n}, 0n}), Pat.app1(Pat.def{8n}, Pat.app1(Pat.on{Pat.def{2n}, 7n}, Pat.app1(Pat.on{Pat.def{2n}, 8n}, Pat.num(2n)))))), Pat.def{9n})), Pat.is{Bk.Term.Efq{}}}}, Pat.is{Bk.Term.Efq{}}}})}}
+    case Flt.div_of{}:
+      Row{[Prim.bool_and{}, Prim.flt{Flt.real_div{}}], Pat.lam{Bk.Quan.Q2{}, 3n, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q2{}, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.on{Pat.on{Pat.def{1n}, 1n}, 0n}}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(1n)}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(1n)}, Pat.lam1(2n, Pat.con1{Name.fl_class_nan(), Pat.var(2n)})}}}}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(0n)}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.con0(Pg.Program.name.true())}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_inf(), Pat.var(2n)}, Pat.lam1(2n, Pat.con1{Name.fl_class_inf(), Pat.var(3n)})}}}}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(0n)}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.con0(Pg.Program.name.true())}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_zero(), Pat.var(2n)}, Pat.lam1(2n, Pat.con1{Name.fl_class_zero(), Pat.var(3n)})}}}}, Pat.case{Name.fl_class_num(), 1n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(0n)}, Pat.case{Name.fl_class_inf(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_zero(), Pat.var(2n)}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_inf(), Pat.var(2n)}, Pat.case{Name.fl_class_num(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_num(), Pat.on{Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.def{2n}, Pat.var(4n)), Pat.var(3n)), 2n}, 1n}, 0n}}, Pat.is{Bk.Term.Efq{}}}}}}}, Pat.is{Bk.Term.Efq{}}}}}}}}}
+    case Flt.div_class{}:
+      Row{[Prim.flt{Flt.div_of{}}, Prim.bool_xor{}, Prim.flt{Flt.class_sign{}}], Pat.lam{Bk.Quan.Q2{}, 4n, Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(3n)), Pat.var(2n)), Pat.app1(Pat.app1(Pat.def{2n}, Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.def{3n}, Pat.var(2n)}, 1n}), Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.def{3n}, Pat.var(2n)}, 0n})), 1n}, 0n}}}
+    case Flt.div{}:
+      Row{[Prim.flt{Flt.class_round{}}, Prim.nat_add{}, Prim.flt{Flt.div_class{}}, Prim.flt{Flt.classify{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(2n, Pat.app1(Pat.app2(Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(3n)), Pat.var(2n)), Pat.app1(Pat.app1(Pat.def{2n}, Pat.app1(Pat.app1(Pat.def{2n}, Pat.app1(Pat.on{Pat.def{2n}, 3n}, Pat.num(1n))), Pat.app1(Pat.on{Pat.def{2n}, 3n}, Pat.num(2n)))), Pat.app1(Pat.on{Pat.def{2n}, 3n}, Pat.num(1n)))), Pat.app2(Pat.app2(Pat.app2(Pat.app2(Pat.def{3n}, Pat.var(3n)), Pat.app1(Pat.on{Pat.def{2n}, 3n}, Pat.num(1n))), Pat.on{Pat.app2(Pat.app2(Pat.def{4n}, Pat.var(3n)), Pat.var(2n)), 1n}), Pat.on{Pat.app2(Pat.app2(Pat.def{4n}, Pat.var(3n)), Pat.var(2n)), 0n})))}}
+    case Flt.f32_div{}:
+      Row{[Prim.flt{Flt.f32_out{}}, Prim.flt{Flt.div{}}], Pat.lam1(2n, Pat.app1(Pat.def{1n}, Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.def{2n}, Pat.num(23n)), Pat.num(8n)), 1n}, 0n}))}
+    case Flt.real_sqrt_of{}:
+      Row{[Prim.flt{Flt.jam{}}, Prim.bool_not{}, Prim.flt{Flt.sd_is_zero{}}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Name.tuple(), 2n, Bk.Quan.Q1{}, Pat.lam1(1n, Pat.con3(Name.fl_real(), Pat.con0(Pg.Program.name.false()), Pat.app1(Pat.on{Pat.on{Pat.def{1n}, 3n}, 2n}, Pat.app1(Pat.def{2n}, Pat.on{Pat.app2(Pat.def{3n}, Pat.var(3n)), 1n})), Pat.var(0n))), Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.isqrt_step{}:
+      Row{[Prim.word_shl_put{}, Prim.word_shl{}, Prim.cmp_is_ge{}, Prim.word_cmp{}, Prim.bool_pick{}, Prim.word_sub{}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(2n, Pat.prj{Pat.mat{Name.tuple(), Pat.prj{Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.lam1(1n, Pat.mat{Pg.Program.name.unit(), Pat.let{Bk.Quan.Q2{}, Pat.app1(Pat.on{Pat.on{Pat.def{1n}, 4n}, 3n}, Pat.on{Pat.on{Pat.on{Pat.def{1n}, 4n}, 2n}, 0n}), Pat.let{Bk.Quan.Q2{}, Pat.app1(Pat.app1(Pat.on{Pat.def{1n}, 5n}, Pat.con0(Pg.Program.name.true())), Pat.on{Pat.on{Pat.def{2n}, 5n}, 2n}), Pat.let{Bk.Quan.Q2{}, Pat.app1(Pat.def{3n}, Pat.on{Pat.on{Pat.on{Pat.def{4n}, 6n}, 1n}, 0n}), Pat.con2{Name.tuple(), Pat.on{Pat.on{Pat.on{Pat.def{1n}, 7n}, 0n}, 4n}, Pat.on{Pat.app1(Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.def{5n}, Pat.on{Pat.ref(Name.word()), 7n}}, 0n}, Pat.on{Pat.on{Pat.on{Pat.def{6n}, 7n}, 2n}, 1n}), 2n}}}}}, Pat.is{Bk.Term.Efq{}}})}}}, Pat.is{Bk.Term.Efq{}}}})}}
+    case Flt.isqrt{}:
+      Row{[Prim.word_zero{}, Prim.flt{Flt.isqrt_step{}}], Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Pg.Program.name.wnil(), 0n, Bk.Quan.Q1{}, Pat.con2{Name.tuple(), Pat.on{Pat.def{1n}, 0n}, Pat.on{Pat.def{1n}, 0n}}, Pat.is{Bk.Term.Efq{}}}}}, Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.mat{Pg.Program.name.wcon(), Pat.prj{Pat.lam1(1n, Pat.prj{Pat.prj{Pat.case{Pg.Program.name.wcon(), 2n, Bk.Quan.Q1{}, Pat.mat{Pg.Program.name.unit(), Pat.app1(Pat.on{Pat.on{Pat.app2(Pat.def{2n}, Pat.var(3n)), 2n}, 1n}, Pat.on{Pat.app2(Pat.on{Pat.def{0n}, 4n}, Pat.var(3n)), 0n}), Pat.is{Bk.Term.Efq{}}}, Pat.is{Bk.Term.Efq{}}}}})}, Pat.is{Bk.Term.Efq{}}}}}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.real_sqrt{}:
+      Row{[Prim.nat_add{}, Prim.u32_sub{}, Prim.u32_from_nat{}, Prim.u32_is_ne{}, Prim.u32_and{}, Prim.u32_lit1{}, Prim.u32_lit0{}, Prim.flt{Flt.sd_resize{}}, Prim.nat_double{}, Prim.flt{Flt.sd_cat{}}, Prim.word_zero{}, Prim.flt{Flt.real_sqrt_of{}}, Prim.flt{Flt.isqrt{}}, Prim.bool_pick{}, Prim.word_shl{}, Prim.u32_shr{}, Prim.u32_add{}, Prim.bool_to_u32{}, Prim.flt{Flt.offset{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(2n, Pat.let{Bk.Quan.Q2{}, Pat.app1(Pat.on{Pat.def{1n}, 2n}, Pat.app1(Pat.on{Pat.def{1n}, 3n}, Pat.num(3n))), Pat.let{Bk.Quan.Q2{}, Pat.app1(Pat.on{Pat.def{2n}, 1n}, Pat.on{Pat.def{3n}, 0n}), Pat.let{Bk.Quan.Q2{}, Pat.app1(Pat.app1(Pat.def{4n}, Pat.app1(Pat.on{Pat.def{5n}, 0n}, Pat.def{6n})), Pat.def{7n}), Pat.let{Bk.Quan.Q2{}, Pat.app1(Pat.app1(Pat.app1(Pat.def{8n}, Pat.on{Pat.on{Pat.def{1n}, 2n}, 5n}), Pat.on{Pat.def{9n}, 2n}), Pat.on{Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.on{Pat.def{10n}, 2n}, Pat.var(5n)}, Pat.on{Pat.def{11n}, 2n}), 4n}), Pat.app1(Pat.app1(Pat.app2(Pat.def{12n}, Pat.app1(Pat.on{Pat.def{1n}, 3n}, Pat.num(2n))), Pat.app1(Pat.app2(Pat.on{Pat.def{13n}, 3n}, Pat.app1(Pat.on{Pat.def{1n}, 3n}, Pat.num(2n))), Pat.on{Pat.app1(Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.def{14n}, Pat.app1(Pat.ref(Name.word()), Pat.on{Pat.ref(Name.base_nat_double()), 3n})}, 1n}, Pat.on{Pat.app1(Pat.def{15n}, Pat.on{Pat.def{9n}, 3n}), 0n}), 0n})), Pat.app1(Pat.def{16n}, Pat.app1(Pat.app1(Pat.def{17n}, Pat.app1(Pat.on{Pat.def{2n}, 2n}, Pat.on{Pat.def{18n}, 1n})), Pat.def{19n})))}}}})}}
+    case Flt.sqrt_num{}:
+      Row{[Prim.flt{Flt.real_sqrt{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.prj{Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, Pat.lam1(2n, Pat.con1{Name.fl_class_nan(), Pat.con0(Pg.Program.name.true())}), Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, Pat.lam1(2n, Pat.con1{Name.fl_class_num(), Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(3n)), Pat.var(2n)), 1n}, 0n}}), Pat.is{Bk.Term.Efq{}}}}}}}
+    case Flt.sqrt_class{}:
+      Row{[Prim.flt{Flt.sqrt_num{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.prj{Pat.case{Name.fl_class_nan(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_nan(), Pat.var(0n)}, Pat.mat{Name.fl_class_inf(), Pat.prj{Pat.prj{Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, Pat.mat{Pg.Program.name.unit(), Pat.con1{Name.fl_class_nan(), Pat.con0(Pg.Program.name.true())}, Pat.is{Bk.Term.Efq{}}}, Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, Pat.mat{Pg.Program.name.unit(), Pat.con1{Name.fl_class_inf(), Pat.con0(Pg.Program.name.false())}, Pat.is{Bk.Term.Efq{}}}, Pat.is{Bk.Term.Efq{}}}}}}, Pat.case{Name.fl_class_zero(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_zero(), Pat.var(0n)}, Pat.mat{Name.fl_class_num(), Pat.prj{Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q1{}, Pat.mat{Pg.Program.name.unit(), Pat.on{Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(4n)), Pat.var(3n)), 2n}, 1n}, 0n}, Pat.is{Bk.Term.Efq{}}}, Pat.is{Bk.Term.Efq{}}}}}, Pat.is{Bk.Term.Efq{}}}}}}}}}
+    case Flt.sqrt{}:
+      Row{[Prim.flt{Flt.class_round{}}, Prim.nat_add{}, Prim.flt{Flt.sqrt_class{}}, Prim.flt{Flt.classify{}}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.app1(Pat.app2(Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(2n)), Pat.var(1n)), Pat.app1(Pat.app1(Pat.def{2n}, Pat.app1(Pat.app1(Pat.def{2n}, Pat.app1(Pat.on{Pat.def{2n}, 2n}, Pat.num(1n))), Pat.app1(Pat.on{Pat.def{2n}, 2n}, Pat.num(3n)))), Pat.num(2n))), Pat.app1(Pat.app2(Pat.app2(Pat.def{3n}, Pat.var(2n)), Pat.app1(Pat.on{Pat.def{2n}, 2n}, Pat.num(1n))), Pat.on{Pat.app2(Pat.app2(Pat.def{4n}, Pat.var(2n)), Pat.var(1n)), 0n})))}}
+    case Flt.f32_sqrt{}:
+      Row{[Prim.flt{Flt.f32_out{}}, Prim.flt{Flt.sqrt{}}], Pat.lam1(1n, Pat.app1(Pat.def{1n}, Pat.on{Pat.app2(Pat.app2(Pat.def{2n}, Pat.num(23n)), Pat.num(8n)), 0n}))}
+    case Flt.lsb{}:
+      Row{[], Pat.prj{Pat.case{Name.zero(), 0n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Pg.Program.name.wnil(), 0n, Bk.Quan.Q1{}, Pat.con0(Pg.Program.name.false()), Pat.is{Bk.Term.Efq{}}}}, Pat.case{Name.succ(), 1n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Pg.Program.name.wcon(), 2n, Bk.Quan.Q1{}, Pat.var(1n), Pat.is{Bk.Term.Efq{}}}}, Pat.is{Bk.Term.Efq{}}}}}}
+    case Flt.real_integral_of{}:
+      Row{[Prim.bool_pick{}, Prim.flt{Flt.dir_is_up{}}, Prim.flt{Flt.lsb{}}, Prim.word_inc{}, Prim.flt{Flt.offset{}}], Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.prj{Pat.mat{Pg.Program.name.wcon(), Pat.prj{Pat.lam1(1n, Pat.prj{Pat.prj{Pat.mat{Pg.Program.name.wcon(), Pat.prj{Pat.lam1(1n, Pat.prj{Pat.lam{Bk.Quan.Q2{}, 1n, Pat.mat{Pg.Program.name.unit(), Pat.mat{Pg.Program.name.unit(), Pat.con3(Name.fl_real(), Pat.var(3n), Pat.on{Pat.app1(Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.on{Pat.ref(Name.word()), 4n}}, Pat.app1(Pat.app2(Pat.app2(Pat.on{Pat.on{Pat.def{2n}, 5n}, 3n}, Pat.var(2n)), Pat.var(1n)), Pat.on{Pat.on{Pat.def{3n}, 4n}, 0n})), Pat.on{Pat.on{Pat.def{4n}, 4n}, 0n}), 0n}, Pat.def{5n}), Pat.is{Bk.Term.Efq{}}}, Pat.is{Bk.Term.Efq{}}}}})}, Pat.is{Bk.Term.Efq{}}}}})}, Pat.is{Bk.Term.Efq{}}}}})}
+    case Flt.real_integral{}:
+      Row{[Prim.bool_pick{}, Prim.u32_is_ge{}, Prim.flt{Flt.offset{}}, Prim.flt{Flt.real_integral_of{}}, Prim.flt{Flt.shr_jam{}}, Prim.u32_to_nat{}, Prim.u32_min{}, Prim.u32_sub{}, Prim.u32_from_nat{}], Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q2{}, Pat.app1(Pat.app1(Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.app{Bk.Quan.Q0{}, Pat.ref(Name.fl_real()), Pat.var(3n)}}, Pat.app1(Pat.on{Pat.def{2n}, 0n}, Pat.def{3n})), Pat.con3(Name.fl_real(), Pat.var(2n), Pat.var(1n), Pat.var(0n))), Pat.app1(Pat.app2(Pat.app2(Pat.on{Pat.def{4n}, 4n}, Pat.var(3n)), Pat.var(2n)), Pat.app1(Pat.app2(Pat.app1(Pat.def{5n}, Pat.app1(Pat.def{6n}, Pat.app1(Pat.app1(Pat.def{7n}, Pat.on{Pat.app1(Pat.def{8n}, Pat.def{3n}), 0n}), Pat.app1(Pat.def{9n}, Pat.succ(Pat.succ(Pat.var(3n))))))), Pat.succ(Pat.succ(Pat.var(3n)))), Pat.wcon(Pat.con0(Pg.Program.name.false()), Pat.wcon(Pat.con0(Pg.Program.name.false()), Pat.var(1n)))))), Pat.is{Bk.Term.Efq{}}}}})}
+    case Flt.integral_class{}:
+      Row{[Prim.flt{Flt.real_integral{}}], Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Name.fl_class_num(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_num(), Pat.on{Pat.app2(Pat.on{Pat.def{1n}, 2n}, Pat.var(1n)), 0n}}, Pat.lam1(2n, Pat.tup{Pat.var(1n), Pat.var(0n)})}}})}
+    case Flt.integral{}:
+      Row{[Prim.flt{Flt.class_round{}}, Prim.nat_add{}, Prim.flt{Flt.integral_class{}}, Prim.flt{Flt.classify{}}], Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.app1(Pat.app2(Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(2n)), Pat.var(1n)), Pat.app1(Pat.on{Pat.def{2n}, 2n}, Pat.num(1n))), Pat.app1(Pat.app2(Pat.on{Pat.def{3n}, 3n}, Pat.app1(Pat.on{Pat.def{2n}, 2n}, Pat.num(1n))), Pat.on{Pat.app2(Pat.app2(Pat.def{4n}, Pat.var(2n)), Pat.var(1n)), 0n})))})}
+    case Flt.f32_floor{}:
+      Row{[Prim.flt{Flt.f32_out{}}, Prim.flt{Flt.integral{}}], Pat.lam1(1n, Pat.app1(Pat.def{1n}, Pat.on{Pat.app2(Pat.app2(Pat.app1(Pat.def{2n}, Pat.con0(Name.fl_dir_floor())), Pat.num(23n)), Pat.num(8n)), 0n}))}
+    case Flt.f32_ceil{}:
+      Row{[Prim.flt{Flt.f32_out{}}, Prim.flt{Flt.integral{}}], Pat.lam1(1n, Pat.app1(Pat.def{1n}, Pat.on{Pat.app2(Pat.app2(Pat.app1(Pat.def{2n}, Pat.con0(Name.fl_dir_ceil())), Pat.num(23n)), Pat.num(8n)), 0n}))}
+    case Flt.f32_trunc{}:
+      Row{[Prim.flt{Flt.f32_out{}}, Prim.flt{Flt.integral{}}], Pat.lam1(1n, Pat.app1(Pat.def{1n}, Pat.on{Pat.app2(Pat.app2(Pat.app1(Pat.def{2n}, Pat.con0(Name.fl_dir_trunc())), Pat.num(23n)), Pat.num(8n)), 0n}))}
+    case Flt.convert_u{}:
+      Row{[Prim.flt{Flt.round{}}, Prim.flt{Flt.offset{}}], Pat.lam{Bk.Quan.Q2{}, 3n, Pat.lam1(1n, Pat.app1(Pat.app2(Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(3n)), Pat.var(2n)), Pat.var(1n)), Pat.con3(Name.fl_real(), Pat.con0(Pg.Program.name.false()), Pat.var(0n), Pat.def{2n})))}}
+    case Flt.f32_convert{}:
+      Row{[Prim.flt{Flt.convert_u{}}], Pat.lam1(1n, Pat.on{Pat.app2(Pat.app2(Pat.app2(Pat.def{1n}, Pat.num(23n)), Pat.num(8n)), Pat.num(32n)), 0n})}
 
 def Prim.row(p: Prim) -> Row:
   match p:
@@ -695,6 +1051,8 @@ def Prim.row(p: Prim) -> Row:
         Pat.app1(Pat.app1(Pat.def{2n}, Pat.call1(3n, 0n)), Pat.app1(Pat.call1(4n, 0n), Pat.def{5n})))}}
     case Prim.u32_log2{}:
       Row{[Prim.u32_log2_go{}], Pat.lam1(1n, Pat.app1(Pat.app2(Pat.app2(Pat.def{1n}, Pat.num(5n)), Pat.var(0n)), Pat.num(0n)))}
+    case Prim.flt{f}:
+      Flt.row(f)
 
 # Names of Base
 # -------------
@@ -799,7 +1157,111 @@ def Names.u32() -> List<&2, Named>:
     Named{[108, 105, 116, 49, 52, 51, 49, 54, 53, 53, 55, 54, 53], Prim.u32_lit_5{}},
     Named{[108, 105, 116, 56, 53, 56, 57, 57, 51, 52, 53, 57], Prim.u32_lit_3{}},
     Named{[108, 105, 116, 50, 53, 50, 54, 52, 53, 49, 51, 53], Prim.u32_lit_f{}},
-    Named{[108, 105, 116, 49, 54, 56, 52, 51, 48, 48, 57], Prim.u32_lit_01{}}]
+    Named{[108, 105, 116, 49, 54, 56, 52, 51, 48, 48, 57], Prim.u32_lit_01{}},
+    Named{[108, 105, 116, 50, 49, 52, 51, 50, 56, 57, 51, 52, 52], Prim.flt{Flt.lit_2143289344{}}},
+    Named{[108, 105, 116, 50, 49, 52, 55, 52, 56, 51, 54, 52, 55], Prim.flt{Flt.lit_2147483647{}}},
+    Named{[108, 105, 116, 50, 49, 51, 57, 48, 57, 53, 48, 52, 49], Prim.flt{Flt.lit_2139095041{}}},
+    Named{[108, 105, 116, 50], Prim.flt{Flt.lit_2{}}},
+    Named{[108, 105, 116, 54, 53, 53, 51, 54], Prim.flt{Flt.lit_65536{}}},
+    Named{[108, 105, 116, 51], Prim.flt{Flt.lit_3{}}}]
+
+def Names.float() -> List<&2, Named>:
+  [Named{[112, 97, 99, 107, 46, 111, 102], Prim.flt{Flt.pack_of{}}},
+    Named{[112, 97, 99, 107], Prim.flt{Flt.pack{}}},
+    Named{[105, 110, 102], Prim.flt{Flt.inf{}}},
+    Named{[122, 101, 114, 111], Prim.flt{Flt.zero{}}},
+    Named{[114, 111, 117, 110, 100, 46, 105, 102], Prim.flt{Flt.round_if{}}},
+    Named{[111, 102, 102, 115, 101, 116], Prim.flt{Flt.offset{}}},
+    Named{[98, 105, 97, 115], Prim.flt{Flt.bias{}}},
+    Named{[101, 109, 105, 110], Prim.flt{Flt.emin{}}},
+    Named{[68, 105, 114, 46, 105, 115, 95, 95, 117, 112], Prim.flt{Flt.dir_is_up{}}},
+    Named{[114, 111, 117, 110, 100, 46, 102, 105, 101, 108, 100], Prim.flt{Flt.round_field{}}},
+    Named{[105, 110, 102, 95, 95, 102, 105, 101, 108, 100], Prim.flt{Flt.inf_field{}}},
+    Named{[114, 111, 117, 110, 100, 46, 98, 105, 116, 115], Prim.flt{Flt.round_bits{}}},
+    Named{[114, 111, 117, 110, 100, 46, 117, 112], Prim.flt{Flt.round_up{}}},
+    Named{[106, 97, 109], Prim.flt{Flt.jam{}}},
+    Named{[115, 104, 114, 95, 95, 106, 97, 109, 46, 115, 116, 101, 112], Prim.flt{Flt.shr_jam_step{}}},
+    Named{[115, 104, 114, 95, 95, 106, 97, 109], Prim.flt{Flt.shr_jam{}}},
+    Named{[114, 111, 117, 110, 100, 46, 102, 105, 110, 97, 108], Prim.flt{Flt.round_final{}}},
+    Named{[114, 111, 117, 110, 100, 46, 119, 105, 100, 101], Prim.flt{Flt.round_wide{}}},
+    Named{[110, 111, 114, 109, 97, 108, 105, 122, 101, 46, 105, 102], Prim.flt{Flt.normalize_if{}}},
+    Named{[110, 111, 114, 109, 97, 108, 105, 122, 101], Prim.flt{Flt.normalize{}}},
+    Named{[114, 111, 117, 110, 100], Prim.flt{Flt.round{}}},
+    Named{[67, 108, 97, 115, 115, 46, 114, 111, 117, 110, 100], Prim.flt{Flt.class_round{}}},
+    Named{[82, 101, 97, 108, 46, 114, 101, 115, 105, 122, 101], Prim.flt{Flt.real_resize{}}},
+    Named{[115, 117, 109, 46, 100, 105, 102, 102], Prim.flt{Flt.sum_diff{}}},
+    Named{[115, 117, 109, 46, 115, 105, 103, 110, 101, 100], Prim.flt{Flt.sum_signed{}}},
+    Named{[115, 117, 109, 46, 97, 108, 105, 103, 110], Prim.flt{Flt.sum_align{}}},
+    Named{[115, 117, 109, 46, 111, 102], Prim.flt{Flt.sum_of{}}},
+    Named{[115, 117, 109], Prim.flt{Flt.sum{}}},
+    Named{[97, 100, 100, 46, 99, 108, 97, 115, 115], Prim.flt{Flt.add_class{}}},
+    Named{[99, 108, 97, 115, 115, 105, 102, 121, 46, 111, 102], Prim.flt{Flt.classify_of{}}},
+    Named{[99, 108, 97, 115, 115, 105, 102, 121, 46, 109, 97, 103], Prim.flt{Flt.classify_mag{}}},
+    Named{[99, 108, 97, 115, 115, 105, 102, 121, 46, 115, 105, 103, 110], Prim.flt{Flt.classify_sign{}}},
+    Named{[117, 110, 112, 97, 99, 107, 46, 115, 105, 103, 110], Prim.flt{Flt.unpack_sign{}}},
+    Named{[117, 110, 112, 97, 99, 107, 46, 111, 102], Prim.flt{Flt.unpack_of{}}},
+    Named{[117, 110, 112, 97, 99, 107], Prim.flt{Flt.unpack{}}},
+    Named{[99, 108, 97, 115, 115, 105, 102, 121], Prim.flt{Flt.classify{}}},
+    Named{[97, 100, 100], Prim.flt{Flt.add{}}},
+    Named{[119, 105, 116, 104, 95, 95, 115, 105, 103, 110], Prim.flt{Flt.with_sign{}}},
+    Named{[119, 105, 100, 116, 104], Prim.flt{Flt.width{}}},
+    Named{[110, 101, 103], Prim.flt{Flt.neg{}}},
+    Named{[115, 117, 98], Prim.flt{Flt.sub{}}},
+    Named{[82, 101, 97, 108, 46, 109, 117, 108], Prim.flt{Flt.real_mul{}}},
+    Named{[109, 117, 108, 46, 111, 102], Prim.flt{Flt.mul_of{}}},
+    Named{[67, 108, 97, 115, 115, 46, 115, 105, 103, 110], Prim.flt{Flt.class_sign{}}},
+    Named{[109, 117, 108, 46, 99, 108, 97, 115, 115], Prim.flt{Flt.mul_class{}}},
+    Named{[109, 117, 108], Prim.flt{Flt.mul{}}},
+    Named{[82, 101, 97, 108, 46, 100, 105, 118, 46, 111, 102], Prim.flt{Flt.real_div_of{}}},
+    Named{[82, 101, 97, 108, 46, 100, 105, 118], Prim.flt{Flt.real_div{}}},
+    Named{[100, 105, 118, 46, 111, 102], Prim.flt{Flt.div_of{}}},
+    Named{[100, 105, 118, 46, 99, 108, 97, 115, 115], Prim.flt{Flt.div_class{}}},
+    Named{[100, 105, 118], Prim.flt{Flt.div{}}},
+    Named{[82, 101, 97, 108, 46, 115, 113, 114, 116, 46, 111, 102], Prim.flt{Flt.real_sqrt_of{}}},
+    Named{[105, 115, 113, 114, 116, 46, 115, 116, 101, 112], Prim.flt{Flt.isqrt_step{}}},
+    Named{[105, 115, 113, 114, 116], Prim.flt{Flt.isqrt{}}},
+    Named{[82, 101, 97, 108, 46, 115, 113, 114, 116], Prim.flt{Flt.real_sqrt{}}},
+    Named{[115, 113, 114, 116, 46, 110, 117, 109], Prim.flt{Flt.sqrt_num{}}},
+    Named{[115, 113, 114, 116, 46, 99, 108, 97, 115, 115], Prim.flt{Flt.sqrt_class{}}},
+    Named{[115, 113, 114, 116], Prim.flt{Flt.sqrt{}}},
+    Named{[108, 115, 98], Prim.flt{Flt.lsb{}}},
+    Named{[82, 101, 97, 108, 46, 105, 110, 116, 101, 103, 114, 97, 108, 46, 111, 102], Prim.flt{Flt.real_integral_of{}}},
+    Named{[82, 101, 97, 108, 46, 105, 110, 116, 101, 103, 114, 97, 108], Prim.flt{Flt.real_integral{}}},
+    Named{[105, 110, 116, 101, 103, 114, 97, 108, 46, 99, 108, 97, 115, 115], Prim.flt{Flt.integral_class{}}},
+    Named{[105, 110, 116, 101, 103, 114, 97, 108], Prim.flt{Flt.integral{}}},
+    Named{[99, 111, 110, 118, 101, 114, 116, 95, 95, 117], Prim.flt{Flt.convert_u{}}}]
+
+def Names.float32() -> List<&2, Named>:
+  [Named{[98, 105, 116, 115], Prim.flt{Flt.f32_bits{}}},
+    Named{[110, 97, 110], Prim.flt{Flt.f32_nan{}}},
+    Named{[99, 97, 110, 111, 110, 46, 105, 102], Prim.flt{Flt.f32_canon_if{}}},
+    Named{[99, 97, 110, 111, 110], Prim.flt{Flt.f32_canon{}}},
+    Named{[111, 117, 116], Prim.flt{Flt.f32_out{}}},
+    Named{[97, 100, 100], Prim.flt{Flt.f32_add{}}},
+    Named{[115, 117, 98], Prim.flt{Flt.f32_sub{}}},
+    Named{[109, 117, 108], Prim.flt{Flt.f32_mul{}}},
+    Named{[100, 105, 118], Prim.flt{Flt.f32_div{}}},
+    Named{[115, 113, 114, 116], Prim.flt{Flt.f32_sqrt{}}},
+    Named{[102, 108, 111, 111, 114], Prim.flt{Flt.f32_floor{}}},
+    Named{[99, 101, 105, 108], Prim.flt{Flt.f32_ceil{}}},
+    Named{[116, 114, 117, 110, 99], Prim.flt{Flt.f32_trunc{}}},
+    Named{[99, 111, 110, 118, 101, 114, 116], Prim.flt{Flt.f32_convert{}}}]
+
+def Names.shared() -> List<&2, Named>:
+  [Named{[99, 97, 116], Prim.flt{Flt.sd_cat{}}},
+    Named{[104, 105, 103, 104], Prim.flt{Flt.sd_high{}}},
+    Named{[115, 112, 108, 105, 116], Prim.flt{Flt.sd_split{}}},
+    Named{[105, 115, 95, 95, 122, 101, 114, 111], Prim.flt{Flt.sd_is_zero{}}},
+    Named{[114, 101, 115, 105, 122, 101], Prim.flt{Flt.sd_resize{}}},
+    Named{[109, 115, 98, 46, 103, 111], Prim.flt{Flt.sd_msb_go{}}},
+    Named{[109, 115, 98], Prim.flt{Flt.sd_msb{}}},
+    Named{[112, 117, 115, 104], Prim.flt{Flt.sd_push{}}},
+    Named{[116, 111, 112], Prim.flt{Flt.sd_top{}}},
+    Named{[105, 115, 95, 95, 111, 110, 101, 115], Prim.flt{Flt.sd_is_ones{}}},
+    Named{[100, 105, 118, 109, 111, 100, 46, 102, 105, 110], Prim.flt{Flt.sd_divmod_fin{}}},
+    Named{[100, 105, 118, 109, 111, 100, 46, 115, 104, 108], Prim.flt{Flt.sd_divmod_shl{}}},
+    Named{[100, 105, 118, 109, 111, 100, 46, 114, 101, 99], Prim.flt{Flt.sd_divmod_rec{}}},
+    Named{[100, 105, 118, 109, 111, 100], Prim.flt{Flt.sd_divmod{}}}]
 
 def Maybe.if(c: Bool, a: Unit -> Maybe<&2, Prim>, b: Unit -> Maybe<&2, Prim>) -> Maybe<&2, Prim>:
   match c:
@@ -843,14 +1305,22 @@ def Names.after(cs: List<&2, U32>, k: List<&2, Word(8n)>, ps: Unit -> List<&2, N
     case _ Nil{}:
       None{}
 
+def Guess.or(a: Maybe<&2, Prim>, b: Unit -> Maybe<&2, Prim>) -> Maybe<&2, Prim>:
+  match a:
+    case Some{p}:
+      Some{p}
+    case None{}:
+      b(Unit{})
+
 # the function of Base whose name is the letter c, and then k. Only the names of
 # one type are built, and none for a def that is not one of Base
 def Names.at_letter(+c: U32, +k: List<&2, Word(8n)>) -> Maybe<&2, Prim>:
   Maybe.if(U32.is_eq(c, 78), u => Names.after([97, 116, 46], k, u => Names.nat()), u =>
     Maybe.if(U32.is_eq(c, 85), u => Names.after([51, 50, 46], k, u => Names.u32()), u =>
-      Maybe.if(U32.is_eq(c, 87), u => Names.after([111, 114, 100, 46], k, u => Names.word()), u =>
+      Maybe.if(U32.is_eq(c, 87), u => Guess.or(Names.after([111, 114, 100, 46], k, u => Names.word()), u => Names.after([97, 115, 109, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 50, 102, 95, 110, 117, 109, 95, 50, 102, 95, 102, 108, 111, 97, 116, 95, 51, 97, 95, 70, 108, 111, 97, 116, 46], k, u => Names.float())), u =>
         Maybe.if(U32.is_eq(c, 66), u => Names.after([111, 111, 108, 46], k, u => Names.bool()), u =>
-          Maybe.if(U32.is_eq(c, 67), u => Names.after([109, 112, 46], k, u => Names.cmp()), u => None{})))))
+          Maybe.if(U32.is_eq(c, 67), u => Names.after([109, 112, 46], k, u => Names.cmp()), u =>
+            Maybe.if(U32.is_eq(c, 83), u => Guess.or(Names.after([104, 97, 114, 101, 100, 95, 50, 102, 95, 102, 51, 50, 95, 51, 97, 95, 70, 108, 111, 97, 116, 51, 50, 46], k, u => Names.float32()), u => Names.after([104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 51, 97, 95, 87, 111, 114, 100, 46], k, u => Names.shared())), u => None{}))))))
 
 def Prim.named(k: List<&2, Word(8n)>) -> Maybe<&2, Prim>:
   match k:
@@ -888,6 +1358,205 @@ def Prim.guess(p: Maybe<&2, Prim>, b: Bk.Term) -> Maybe<&2, Prim>:
 
 # How a def is recognized
 # -----------------------
+
+def Flt.id(f: Flt) -> Nat:
+  match f:
+    case Flt.f32_bits{}:
+      0n
+    case Flt.lit_2143289344{}:
+      1n
+    case Flt.f32_nan{}:
+      2n
+    case Flt.f32_canon_if{}:
+      3n
+    case Flt.lit_2147483647{}:
+      4n
+    case Flt.lit_2139095041{}:
+      5n
+    case Flt.f32_canon{}:
+      6n
+    case Flt.f32_out{}:
+      7n
+    case Flt.sd_cat{}:
+      8n
+    case Flt.pack_of{}:
+      9n
+    case Flt.sd_high{}:
+      10n
+    case Flt.sd_split{}:
+      11n
+    case Flt.pack{}:
+      12n
+    case Flt.inf{}:
+      13n
+    case Flt.zero{}:
+      14n
+    case Flt.round_if{}:
+      15n
+    case Flt.sd_is_zero{}:
+      16n
+    case Flt.lit_2{}:
+      17n
+    case Flt.lit_65536{}:
+      18n
+    case Flt.offset{}:
+      19n
+    case Flt.bias{}:
+      20n
+    case Flt.emin{}:
+      21n
+    case Flt.sd_resize{}:
+      22n
+    case Flt.dir_is_up{}:
+      23n
+    case Flt.round_field{}:
+      24n
+    case Flt.inf_field{}:
+      25n
+    case Flt.round_bits{}:
+      26n
+    case Flt.round_up{}:
+      27n
+    case Flt.jam{}:
+      28n
+    case Flt.shr_jam_step{}:
+      29n
+    case Flt.shr_jam{}:
+      30n
+    case Flt.lit_3{}:
+      31n
+    case Flt.round_final{}:
+      32n
+    case Flt.round_wide{}:
+      33n
+    case Flt.normalize_if{}:
+      34n
+    case Flt.sd_msb_go{}:
+      35n
+    case Flt.sd_msb{}:
+      36n
+    case Flt.normalize{}:
+      37n
+    case Flt.round{}:
+      38n
+    case Flt.class_round{}:
+      39n
+    case Flt.real_resize{}:
+      40n
+    case Flt.sum_diff{}:
+      41n
+    case Flt.sum_signed{}:
+      42n
+    case Flt.sum_align{}:
+      43n
+    case Flt.sum_of{}:
+      44n
+    case Flt.sum{}:
+      45n
+    case Flt.add_class{}:
+      46n
+    case Flt.sd_push{}:
+      47n
+    case Flt.sd_top{}:
+      48n
+    case Flt.classify_of{}:
+      49n
+    case Flt.sd_is_ones{}:
+      50n
+    case Flt.classify_mag{}:
+      51n
+    case Flt.classify_sign{}:
+      52n
+    case Flt.unpack_sign{}:
+      53n
+    case Flt.unpack_of{}:
+      54n
+    case Flt.unpack{}:
+      55n
+    case Flt.classify{}:
+      56n
+    case Flt.add{}:
+      57n
+    case Flt.f32_add{}:
+      58n
+    case Flt.with_sign{}:
+      59n
+    case Flt.width{}:
+      60n
+    case Flt.neg{}:
+      61n
+    case Flt.sub{}:
+      62n
+    case Flt.f32_sub{}:
+      63n
+    case Flt.real_mul{}:
+      64n
+    case Flt.mul_of{}:
+      65n
+    case Flt.class_sign{}:
+      66n
+    case Flt.mul_class{}:
+      67n
+    case Flt.mul{}:
+      68n
+    case Flt.f32_mul{}:
+      69n
+    case Flt.real_div_of{}:
+      70n
+    case Flt.sd_divmod_fin{}:
+      71n
+    case Flt.sd_divmod_shl{}:
+      72n
+    case Flt.sd_divmod_rec{}:
+      73n
+    case Flt.sd_divmod{}:
+      74n
+    case Flt.real_div{}:
+      75n
+    case Flt.div_of{}:
+      76n
+    case Flt.div_class{}:
+      77n
+    case Flt.div{}:
+      78n
+    case Flt.f32_div{}:
+      79n
+    case Flt.real_sqrt_of{}:
+      80n
+    case Flt.isqrt_step{}:
+      81n
+    case Flt.isqrt{}:
+      82n
+    case Flt.real_sqrt{}:
+      83n
+    case Flt.sqrt_num{}:
+      84n
+    case Flt.sqrt_class{}:
+      85n
+    case Flt.sqrt{}:
+      86n
+    case Flt.f32_sqrt{}:
+      87n
+    case Flt.lsb{}:
+      88n
+    case Flt.real_integral_of{}:
+      89n
+    case Flt.real_integral{}:
+      90n
+    case Flt.integral_class{}:
+      91n
+    case Flt.integral{}:
+      92n
+    case Flt.f32_floor{}:
+      93n
+    case Flt.f32_ceil{}:
+      94n
+    case Flt.f32_trunc{}:
+      95n
+    case Flt.convert_u{}:
+      96n
+    case Flt.f32_convert{}:
+      97n
 
 def Prim.id(p: Prim) -> Nat:
   match p:
@@ -1085,6 +1754,8 @@ def Prim.id(p: Prim) -> Nat:
       95n
     case Prim.u32_log2{}:
       96n
+    case Prim.flt{f}:
+      Nat.add(97n, Flt.id(f))
 
 def Quan.is_eq(p: Bk.Quan, q: Bk.Quan) -> Bool:
   match p q:
@@ -1241,7 +1912,7 @@ def Fit.prim(f: Maybe<&2, Fit>, go: List<&2, Prim> -> List<&2, List<&2, Word(8n)
 # no primitive goes deeper than this: U32.div calls a def that calls a def, and so
 # on, 12 with itself
 def Prims.depth() -> Nat:
-  12n
+  18n
 
 # what the def d of the name k is in the book t
 def Def.prim(d: Maybe<&2, Bk.Def>, k: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>) -> Maybe<&2, Prim>:

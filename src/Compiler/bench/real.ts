@@ -4,13 +4,14 @@
 // language.
 //
 // Most are of the untrusted compiler (bend/bench/runtime), each at the small size that its file
-// gives with the checksum. The others are ours. Of that folder, nbody and raytrace are missing,
-// because the arithmetic of F32 is opaque in a book and gives 0, and histogram, because its arrays
-// are unsafe.
+// gives with the checksum. The others are ours. Of that folder, histogram is missing, because its
+// arrays are unsafe.
 
 // imports
 
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { REPO } from "../../Shared/shared.ts";
 import { getRandom, getWork } from "./programs.ts";
 
 // types
@@ -28,6 +29,11 @@ export type Real = {
 
 // functions
 
+// how call's checksum becomes the output of a program
+const getMain = (call: string): string => `def main(i: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  S.u32_bytes(${call})
+`;
+
 // a program of the untrusted compiler: call gives its checksum, where M is its main.bend
 const getTheirs = (name: string, call: string, checksum: number, from = "bench/runtime"): Real => ({
   name,
@@ -36,11 +42,25 @@ const getTheirs = (name: string, call: string, checksum: number, from = "bench/r
 import ../../src/Compiler/bench/shared.bend as S
 import ../../bend/${from}/${name}/main.bend as M
 
-def main(i: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  S.u32_bytes(${call})
-`,
+${getMain(call)}`,
   input: new Uint8Array(0),
   expect: new Uint8Array(Uint32Array.of(checksum).buffer),
+});
+
+// the same for one with floats, where call is a call in its main.bend. The operations of F32 are
+// opaque in a book of `bend -o`, so it calls the defs that a module has in their place
+const getFloats = (name: string, call: string, checksum: number): Real => ({
+  ...getTheirs(name, call, checksum),
+  text: readFileSync(join(REPO, "bend/bench/runtime", name, "main.bend"), "utf8")
+    .replace(/^def main[^]*$/m, getMain(call))
+    .replace(/\b(?:F32\.\w+|U32\.to_f32)(?=\()/g, "Fl.Host.$&")
+    .replace(
+      "import Base\n",
+      `import Base
+import ../../src/Compiler/bench/shared.bend as S
+import ../../src/Front/Host/float.bend as Fl
+`,
+    ),
 });
 
 // a program of progs/, on this many bytes
@@ -61,7 +81,9 @@ export const getOpen = (): readonly Real[] => [
     "M.mrk(M.audit(M.build(4n, 0)), M.pverify(M.pgen(4n, 13, 0), M.leafh(13)))",
     524568222,
   ),
+  getFloats("nbody", "run(7n, st())", 2215450620),
   getTheirs("queens", "M.run(10n, 5, 625)", 774553824),
+  getFloats("raytrace", "rowf(6n, 0, 63, 80, U32.to_f32(40), U32.to_f32(32))", 402971),
   getTheirs("symreg", "M.run(6n, 42, 32n, 16n)", 2490246820),
   getTheirs("tree-bitonic", "M.stat_out(M.scan(M.bsort(8n, False{}, 0)))", 971629740),
   getTheirs("tree-radix", "M.chk_out(M.chk(M.sort(M.gen(8n, 0))))", 366571299),

@@ -13,6 +13,9 @@ import ../../../Wasm/shared/decode.bend as Dc
 import ./kit.bend as K
 import ./num.bend as N
 import ./leb.bend as L
+import ../../../Shared/f32.bend as F32
+import ../flo.bend as Fo
+import ./blind.bend as Bl
 import ./code.bend as C
 import ./read.bend as R
 import ./func.bend as F
@@ -108,6 +111,56 @@ def op.no_data(o: C.Op, -k: List<&2, Sx.Wasm.Instr>) -> {Dc.Wasm.instrs.has_data
     case C.Op.extend{_}:
       {==}
 
+def flo.op(o: F32.Flo, -k: List<&2, Sx.Wasm.Instr>) -> {Dc.Wasm.instrs.has_data(Con{Bl.Flo.instr(o), k}) == Dc.Wasm.instrs.has_data(k) : Bool}:
+  match o:
+    case F32.Flo.add{}:
+      {==}
+    case F32.Flo.sub{}:
+      {==}
+    case F32.Flo.mul{}:
+      {==}
+    case F32.Flo.div{}:
+      {==}
+    case F32.Flo.sqrt{}:
+      {==}
+    case F32.Flo.floor{}:
+      {==}
+    case F32.Flo.ceil{}:
+      {==}
+    case F32.Flo.trunc{}:
+      {==}
+    case F32.Flo.convert{}:
+      {==}
+
+def flo.no_data(js: List<&2, Fo.Is>, +t: U32, +k: List<&2, Sx.Wasm.Instr>, h: {Dc.Wasm.instrs.has_data(k) == False{} : Bool}) -> {Dc.Wasm.instrs.has_data(Bl.Is.code(js, t, k)) == False{} : Bool}:
+  match js:
+    case Nil{}:
+      h
+    case Con{Fo.Is.op{+o}, +rest}:
+      Equal.trans(Bool, Dc.Wasm.instrs.has_data(Con{Bl.Flo.instr(o), Bl.Is.code(rest, t, k)}), Dc.Wasm.instrs.has_data(Bl.Is.code(rest, t, k)), False{}, flo.op(o, Bl.Is.code(rest, t, k)), flo.no_data(rest, t, k, h))
+    case Con{Fo.Is.wrap{}, rest}:
+      flo.no_data(rest, t, k, h)
+    case Con{Fo.Is.from{}, rest}:
+      flo.no_data(rest, t, k, h)
+    case Con{Fo.Is.bits{}, rest}:
+      flo.no_data(rest, t, k, h)
+    case Con{Fo.Is.wide{}, rest}:
+      flo.no_data(rest, t, k, h)
+    case Con{Fo.Is.set{}, rest}:
+      flo.no_data(rest, t, k, h)
+    case Con{Fo.Is.tee{}, rest}:
+      flo.no_data(rest, t, k, h)
+    case Con{Fo.Is.get{}, rest}:
+      flo.no_data(rest, t, k, h)
+    case Con{Fo.Is.num{_, _}, rest}:
+      flo.no_data(rest, t, k, h)
+    case Con{Fo.Is.and{}, rest}:
+      flo.no_data(rest, t, k, h)
+    case Con{Fo.Is.less{}, rest}:
+      flo.no_data(rest, t, k, h)
+    case Con{Fo.Is.pick{}, rest}:
+      flo.no_data(rest, t, k, h)
+
 def code.no_data(xs: List<&2, C.As>) -> {Dc.Wasm.instrs.has_data(C.As.code(xs, Nil{})) == False{} : Bool}:
   match xs:
     case Nil{}:
@@ -158,6 +211,8 @@ def code.no_data(xs: List<&2, C.As>) -> {Dc.Wasm.instrs.has_data(C.As.code(xs, N
       code.no_data(rest)
     case Con{C.As.goto{_}, rest}:
       code.no_data(rest)
+    case Con{C.As.flo{+o, +t}, rest}:
+      flo.no_data(Fo.Flo.code(o), t, C.As.code(rest, Nil{}), code.no_data(rest))
     case Con{C.As.if{+a, +b}, +rest}:
       %Equal.sym(Bool, Dc.Wasm.instrs.has_data(C.As.code(a, Nil{})), False{}, code.no_data(a)) :
         {Bool.or(Bool.or(_, Dc.Wasm.instrs.has_data(C.As.code(b, Nil{}))), Dc.Wasm.instrs.has_data(C.As.code(rest, Nil{}))) == False{} : Bool}
