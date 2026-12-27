@@ -682,7 +682,7 @@ def ends(h: V.Heard, +j: V.Job, t: V.Tried, +s: Nat, +ks: Names(), +open: Names(
       After.more{ends_more(j, Con{y, ys}, sure, fs, s, ks, V.Names.part(ks, x), open, hs, le)}
 
 # what the shown defs tell keeps each name known
-def is_kept_read(o: Maybe<&2, On.One>, -shown: Names()) -> {On.One.is_kept(Some{On.One.read(o, shown)}) == On.One.is_kept(o) : Bool}:
+def is_kept_read(o: Maybe<&2, On.One>, -shown: Names()) -> {On.One.stands(Some{On.One.read(o, shown)}) == On.One.stands(o) : Bool}:
   match o:
     case Some{On.One{_, _, _}}:
       {==}
@@ -691,18 +691,18 @@ def is_kept_read(o: Maybe<&2, On.One>, -shown: Names()) -> {On.One.is_kept(Some{
     case None{}:
       {==}
 
-# a read of the bodies of k keeps each 1 of the core that stays
+# a read of the bodies of k keeps each 1 that stands
 def kept_read_if(b: Bool, +ones: Nm.Trie<On.One>, +k: List<&2, Word(8n)>, +shown: Names(), +j: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}) ->
-  {On.Ones.kept(On.Ones.read(ones, k, shown), j) == On.Ones.kept(ones, j) : Bool}:
+  {On.Ones.has(On.Ones.read(ones, k, shown), j) == On.Ones.has(ones, j) : Bool}:
   match b:
     case True{}:
-      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : {On.Ones.kept(On.Ones.read(ones, k, shown), _) == On.Ones.kept(ones, _) : Bool}
+      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : {On.Ones.has(On.Ones.read(ones, k, shown), _) == On.Ones.has(ones, _) : Bool}
       +o = Nm.Trie.get(On.One, k, ones)
-      Equal.trans(Bool, On.Ones.kept(On.Ones.read(ones, k, shown), k), On.One.is_kept(Some{On.One.read(o, shown)}), On.One.is_kept(o),
-        Equal.cong(Maybe<&2, On.One>, Bool, m => On.One.is_kept(m), Nm.Trie.get(On.One, k, On.Ones.read(ones, k, shown)), Some{On.One.read(o, shown)}, Np.get.same(On.One, k, Some{On.One.read(o, shown)}, ones)),
+      Equal.trans(Bool, On.Ones.has(On.Ones.read(ones, k, shown), k), On.One.stands(Some{On.One.read(o, shown)}), On.One.stands(o),
+        Equal.cong(Maybe<&2, On.One>, Bool, m => On.One.stands(m), Nm.Trie.get(On.One, k, On.Ones.read(ones, k, shown)), Some{On.One.read(o, shown)}, Np.get.same(On.One, k, Some{On.One.read(o, shown)}, ones)),
         is_kept_read(o, shown))
     case False{}:
-      Equal.cong(Maybe<&2, On.One>, Bool, m => On.One.is_kept(m), Nm.Trie.get(On.One, j, On.Ones.read(ones, k, shown)), Nm.Trie.get(On.One, j, ones),
+      Equal.cong(Maybe<&2, On.One>, Bool, m => On.One.stands(m), Nm.Trie.get(On.One, j, On.Ones.read(ones, k, shown)), Nm.Trie.get(On.One, j, ones),
         Np.get.other(On.One, j, k, Some{On.One.read(Nm.Trie.get(On.One, k, ones), shown)}, ones, e))
 
 def known_read_one(ks: Names(), +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +k: List<&2, Word(8n)>, +shown: Names()) -> {V.Known.all(ks, ps, On.Ones.read(ones, k, shown)) == V.Known.all(ks, ps, ones) : Bool}:
@@ -710,8 +710,8 @@ def known_read_one(ks: Names(), +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      %Equal.sym(Bool, On.Ones.kept(On.Ones.read(ones, k, shown), j), On.Ones.kept(ones, j), kept_read_if(Sd.Name.is_eq(j, k), ones, k, shown, j, {==})) : {Bool.and(Bool.or(V.Parts.has(ps, j), _), V.Known.all(rest, ps, On.Ones.read(ones, k, shown))) == V.Known.all(Con{j, rest}, ps, ones) : Bool}
-      %Equal.sym(Bool, V.Known.all(rest, ps, On.Ones.read(ones, k, shown)), V.Known.all(rest, ps, ones), known_read_one(rest, ps, ones, k, shown)) : {Bool.and(Bool.or(V.Parts.has(ps, j), On.Ones.kept(ones, j)), _) == V.Known.all(Con{j, rest}, ps, ones) : Bool}
+      %Equal.sym(Bool, On.Ones.has(On.Ones.read(ones, k, shown), j), On.Ones.has(ones, j), kept_read_if(Sd.Name.is_eq(j, k), ones, k, shown, j, {==})) : {Bool.and(Bool.or(V.Parts.has(ps, j), _), V.Known.all(rest, ps, On.Ones.read(ones, k, shown))) == V.Known.all(Con{j, rest}, ps, ones) : Bool}
+      %Equal.sym(Bool, V.Known.all(rest, ps, On.Ones.read(ones, k, shown)), V.Known.all(rest, ps, ones), known_read_one(rest, ps, ones, k, shown)) : {Bool.and(Bool.or(V.Parts.has(ps, j), On.Ones.has(ones, j)), _) == V.Known.all(Con{j, rest}, ps, ones) : Bool}
       {==}
 
 # what is known stays known after a read of the bodies that the checks read

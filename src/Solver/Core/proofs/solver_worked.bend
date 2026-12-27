@@ -51,37 +51,6 @@ def shelf_book(t: V.Tried, +i: D.Instance, h: Sp.Tried.Ok(i, t), ew: World.Is(i,
     case V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances} Sp.Tried.Of{_, ex, _, _, _, _, _}:
       Equal.trans(List<&2, Bk.Def>, Sh.Shelf.defs(x), D.Instance.fill(i, world), Sp.Stay.book(i), Sf.defs(x, D.Instance.fill(i, world), ex), St.fill_given(i, V.Tried{world, x, parts, ones, fails, runs, glances}, ew))
 
-# A 1 of the core that stays stays when the run adds more of them
-def put_kept(one: Bool, +k: List<&2, Word(8n)>, +ones: Nm.Trie<O.One>, +j: List<&2, Word(8n)>, h: G.Is(O.Ones.kept(ones, j))) -> G.Is(O.Ones.kept(V.One.kept.put(one, k, ones), j)):
-  match one:
-    case True{}:
-      Ok2.set_kept(ones, k, j, Some{O.One.kept{}}, u => {==}, h)
-    case False{}:
-      h
-
-def kept_kept(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +ones: Nm.Trie<O.One>, +j: List<&2, Word(8n)>, h: G.Is(O.Ones.kept(ones, j))) -> G.Is(O.Ones.kept(V.Ones.kept(ds, bs, old, ones), j)):
-  match ds bs:
-    case Con{+d, rest} Con{+b, more}:
-      +k = L.Def.name(d)
-      +one = Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(k, old)))
-      kept_kept(rest, more, old, V.One.kept.put(one, k, ones), j, put_kept(one, k, ones, j, h))
-    case Nil{} _:
-      h
-    case Con{_, _} Nil{}:
-      h
-
-# what is known of the names ks stays known when the run adds 1s
-def known_kept(ks: List<&2, List<&2, Word(8n)>>, +ps: List<&2, V.Part>, +ds: List<&2, Bk.Def>, +bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +ones: Nm.Trie<O.One>, +h: G.Is(V.Known.all(ks, ps, ones))) ->
-  G.Is(V.Known.all(ks, ps, V.Ones.kept(ds, bs, old, ones))):
-  match ks:
-    case Nil{}:
-      {==}
-    case Con{+k, +rest}:
-      +a = Bool.or(V.Parts.has(ps, k), O.Ones.kept(ones, k))
-      K.and.i(Bool.or(V.Parts.has(ps, k), O.Ones.kept(V.Ones.kept(ds, bs, old, ones), k)), V.Known.all(rest, ps, V.Ones.kept(ds, bs, old, ones)),
-        Ok2.or_kept(V.Parts.has(ps, k), O.Ones.kept(ones, k), O.Ones.kept(V.Ones.kept(ds, bs, old, ones), k), y => kept_kept(ds, bs, old, ones, k, y), K.and.l(a, V.Known.all(rest, ps, ones), h)),
-        known_kept(rest, ps, ds, bs, old, ones, K.and.r(a, V.Known.all(rest, ps, ones), h)))
-
 # A run in the core that stays, or in a new one
 # the failure that the core that stays heard is one more
 def heard_grows(y: V.Heard, +j: V.Job, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -parts: List<&2, V.Part>, -ones: Nm.Trie<O.One>, -ones2: Nm.Trie<O.One>, +fails: List<&2, V.Failed>, -runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>,
@@ -98,7 +67,7 @@ def kept_grows(+book: List<&2, Bk.Def>, +bs: List<&2, Word(8n)>, +j: V.Job, t: V
     case V.Tried{world, x, +parts, +ones, +fails, runs, glances}:
       +old = V.Part.s(V.Job.old(j))
       heard_grows(V.Heard.of(book, bs, 0n, Nil{}, True{}), j, world, x, parts, ones, V.Ones.kept(book, bs, old, ones), fails, runs, glances,
-        ks => h => known_kept(ks, parts, book, bs, old, ones, h))
+        ks => h => Ok2.known_kept(ks, parts, book, bs, old, ones, h))
 
 # the asked defs of a run of the core that stays are defs of its book
 def kept_book_in(+asked: List<&2, List<&2, Word(8n)>>, t: V.Tried, +i: D.Instance, h: Sp.Tried.Ok(i, t), ew: World.Is(i, t)) ->
