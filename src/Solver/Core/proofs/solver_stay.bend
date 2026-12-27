@@ -362,39 +362,42 @@ def bool_of(m: Maybe<&2, Bool>) -> Bool:
 def false_true(h: {Some{False{}} == Some{True{}} : Maybe<&2, Bool>}) -> Empty:
   K.ff(Empty, Equal.cong(Maybe<&2, Bool>, Bool, m => bool_of(m), Some{False{}}, Some{True{}}, h))
 
-def once_node(has: Bool, zero: Bool, -v: Maybe<&2, Bool>, nv: {v == Some{True{}} : Maybe<&2, Bool>} -> Empty, -a: Maybe<&2, Bool>, -c: Maybe<&2, Bool>,
-  la: {a == Some{True{}} : Maybe<&2, Bool>} -> Empty, lc: {c == Some{True{}} : Maybe<&2, Bool>} -> Empty, e: {Nm.Find.if(Bool, has, zero, v, u => a, u => c) == Some{True{}} : Maybe<&2, Bool>}) -> Empty:
-  match has zero:
-    case True{} _:
-      nv(e)
-    case False{} True{}:
-      la(e)
-    case False{} False{}:
-      lc(e)
-
-# a trie in which no name is there twice has no name with a True
-def once_find(t: Nm.Trie<Bool>, +b: U32, +h: U32, +k: Bytes(), +ho: Is(V.Names.once(t)), e: {Nm.Trie.find(Bool, t, b, h, k) == Some{True{}} : Maybe<&2, Bool>}) -> Empty:
-  match t:
-    case Nm.Trie.empty{}:
-      none_true(e)
-    case Nm.Trie.node{+i, +j, None{}, +lo, +hi}:
-      once_node(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), None{}, x => none_true(x), Nm.Trie.find(Bool, lo, U32.shr(b), h, k), Nm.Trie.find(Bool, hi, U32.shr(b), h, k),
-        x => once_find(lo, U32.shr(b), h, k, K.and.l(V.Names.once(lo), V.Names.once(hi), ho), x), x => once_find(hi, U32.shr(b), h, k, K.and.r(V.Names.once(lo), V.Names.once(hi), ho), x), e)
-    case Nm.Trie.node{+i, +j, Some{False{}}, +lo, +hi}:
-      once_node(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), Some{False{}}, x => false_true(x), Nm.Trie.find(Bool, lo, U32.shr(b), h, k), Nm.Trie.find(Bool, hi, U32.shr(b), h, k),
-        x => once_find(lo, U32.shr(b), h, k, K.and.l(V.Names.once(lo), V.Names.once(hi), ho), x), x => once_find(hi, U32.shr(b), h, k, K.and.r(V.Names.once(lo), V.Names.once(hi), ho), x), e)
-    case Nm.Trie.node{_, _, Some{True{}}, _, _}:
-      K.ff(Empty, ho)
-
-def once_get(+t: Nm.Trie<Bool>, +k: Bytes(), ho: Is(V.Names.once(t)), e: {Nm.Trie.get(Bool, k, t) == Some{True{}} : Maybe<&2, Bool>}) -> Empty:
-  once_find(t, Nm.Name.hash(k), Nm.Name.hash(k), k, ho, (%Np.get.find(Bool, k, t) : {_ == Some{True{}} : Maybe<&2, Bool>}; e))
-
 # no name of the book ds is there twice
 def Twice(ds: Defs()) -> Type:
-  @k: Bytes() -> {Nm.Trie.get(Bool, k, V.Names.of(Sl.Defs.names(ds))) == Some{True{}} : Maybe<&2, Bool>} -> Empty
+  @k: Bytes() -> {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool} -> {Nm.Trie.get(Bool, k, V.Names.of(Sl.Defs.names(ds))) == Some{True{}} : Maybe<&2, Bool>} -> Empty
 
-def Once(ds: Defs()) -> Data:
-  Is(V.Names.once(V.Names.of(Sl.Defs.names(ds))))
+def Once(+ds: Defs()) -> Data:
+  Is(V.Names.are_once(Sl.Defs.names(ds), V.Names.of(Sl.Defs.names(ds))))
+
+def once_has(b: Bool, +j: Bytes(), -rest: Names(), +t: Nm.Trie<Bool>, +k: Bytes(), -m: Maybe<&2, Bool>, eb: {Sd.Name.is_eq(j, k) == b : Bool}, em: {Nm.Trie.get(Bool, j, t) == m : Maybe<&2, Bool>},
+  nm: {m == Some{True{}} : Maybe<&2, Bool>} -> Empty, hk: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool}, e: {Nm.Trie.get(Bool, k, t) == Some{True{}} : Maybe<&2, Bool>},
+  go: {Th.Names.has(rest, k) == True{} : Bool} -> Empty) -> Empty:
+  match b:
+    case True{}:
+      +ej = Np.name.eq(j, k, eb)
+      nm(Equal.trans(Maybe<&2, Bool>, m, Nm.Trie.get(Bool, j, t), Some{True{}}, Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, j, t), m, em),
+        (%Equal.sym(Bytes(), j, k, ej) : {Nm.Trie.get(Bool, _, t) == Some{True{}} : Maybe<&2, Bool>}; e)))
+    case False{}:
+      go(hk)
+
+def once_name(m: Maybe<&2, Bool>, +j: Bytes(), +rest: Names(), +t: Nm.Trie<Bool>, +k: Bytes(), em: {Nm.Trie.get(Bool, j, t) == m : Maybe<&2, Bool>}, ho: Is(Bool.not(Maybe.is_some(&2, V.Misnamed, V.Name.twice(m, j, V.Names.twice(rest, t))))),
+  hk: {Bool.or(Sd.Name.is_eq(j, k), Th.Names.has(rest, k)) == True{} : Bool}, e: {Nm.Trie.get(Bool, k, t) == Some{True{}} : Maybe<&2, Bool>},
+  go: Is(V.Names.are_once(rest, t)) -> {Th.Names.has(rest, k) == True{} : Bool} -> Empty) -> Empty:
+  match m:
+    case Some{True{}}:
+      K.ff(Empty, ho)
+    case Some{False{}}:
+      once_has(Sd.Name.is_eq(j, k), j, rest, t, k, Some{False{}}, {==}, em, x => false_true(x), hk, e, h => go(ho, h))
+    case None{}:
+      once_has(Sd.Name.is_eq(j, k), j, rest, t, k, None{}, {==}, em, x => none_true(x), hk, e, h => go(ho, h))
+
+# a name of ks that is there once is no name with a True
+def once_get(ks: Names(), +t: Nm.Trie<Bool>, +k: Bytes(), ho: Is(V.Names.are_once(ks, t)), hk: {Th.Names.has(ks, k) == True{} : Bool}, +e: {Nm.Trie.get(Bool, k, t) == Some{True{}} : Maybe<&2, Bool>}) -> Empty:
+  match ks:
+    case Nil{}:
+      K.ff(Empty, hk)
+    case Con{+j, +rest}:
+      once_name(Nm.Trie.get(Bool, j, t), j, rest, t, k, {==}, ho, hk, e, h2 => hk2 => once_get(rest, t, k, h2, hk2, e))
 
 def twice_here(+k: Bytes(), +rest: Names(), h: {Th.Names.has(rest, k) == True{} : Bool}) -> {Nm.Trie.get(Bool, k, V.Names.of(Con{k, rest})) == Some{True{}} : Maybe<&2, Bool>}:
   +s = V.Names.of(rest)
@@ -416,9 +419,9 @@ def twice_if(b: Bool, +n: Bytes(), +rest: Names(), +k: Bytes(), eb: {Sd.Name.is_
       +s = V.Names.of(rest)
       Equal.trans(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, n, Some{Y.Marks.has(n, s)}, s)), Nm.Trie.get(Bool, k, s), Some{True{}}, Np.get.other(Bool, k, n, Some{Y.Marks.has(n, s)}, s, eb), h)
 
-def once_rest(+n: Bytes(), +rest: Names(), no: @k: Bytes() -> {Nm.Trie.get(Bool, k, V.Names.of(Con{n, rest})) == Some{True{}} : Maybe<&2, Bool>} -> Empty) ->
-  @k: Bytes() -> {Nm.Trie.get(Bool, k, V.Names.of(rest)) == Some{True{}} : Maybe<&2, Bool>} -> Empty:
-  +k => h => no(k, twice_if(Sd.Name.is_eq(k, n), n, rest, k, {==}, h))
+def once_rest(+n: Bytes(), +rest: Names(), no: @k: Bytes() -> {Th.Names.has(Con{n, rest}, k) == True{} : Bool} -> {Nm.Trie.get(Bool, k, V.Names.of(Con{n, rest})) == Some{True{}} : Maybe<&2, Bool>} -> Empty) ->
+  @k: Bytes() -> {Th.Names.has(rest, k) == True{} : Bool} -> {Nm.Trie.get(Bool, k, V.Names.of(rest)) == Some{True{}} : Maybe<&2, Bool>} -> Empty:
+  +k => hk => h => no(k, Ns.or.r(Sd.Name.is_eq(n, k), Th.Names.has(rest, k), hk), twice_if(Sd.Name.is_eq(k, n), n, rest, k, {==}, h))
 
 def has_at(r: Defs(), +b: Nat, +d: Bk.Def, g: {List.get(&2, Bk.Def, r, b) == Some{d} : Maybe<&2, Bk.Def>}) -> {Th.Names.has(Sl.Defs.names(r), L.Def.name(d)) == True{} : Bool}:
   match r b:
@@ -443,22 +446,22 @@ def uniq(ds: Defs(), +a: Nat, +b: Nat, -k: Bytes(), ga: Sp.Def.At<ds, a, k>, gb:
       +n = L.Def.name(x)
       +hx : {L.Def.name(x) == k : Bytes()} = Equal.trans(Bytes(), L.Def.name(x), L.Def.name(d), k, Equal.sym(Bytes(), L.Def.name(d), L.Def.name(x), Rc.name_eq(x, d, g)), na)
       +hr : {Th.Names.has(Sl.Defs.names(r), n) == True{} : Bool} = (%Equal.sym(Bytes(), L.Def.name(x), k, hx) : {Th.Names.has(Sl.Defs.names(r), _) == True{} : Bool}; (%nb : {Th.Names.has(Sl.Defs.names(r), _) == True{} : Bool}; has_at(r, b, d2, g2)))
-      Empty.absurd({0n == 1n+b : Nat}, no(n, twice_here(n, Sl.Defs.names(r), hr)))
+      Empty.absurd({0n == 1n+b : Nat}, no(n, (%Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), n)) == True{} : Bool}; {==}), twice_here(n, Sl.Defs.names(r), hr)))
     case Con{+x, +r} 1n+a 0n Sp.Def.At{d2, g2, nb} Sp.Def.At{d, g, na}:
       +n = L.Def.name(x)
       +hx : {L.Def.name(x) == k : Bytes()} = Equal.trans(Bytes(), L.Def.name(x), L.Def.name(d), k, Equal.sym(Bytes(), L.Def.name(d), L.Def.name(x), Rc.name_eq(x, d, g)), na)
       +hr : {Th.Names.has(Sl.Defs.names(r), n) == True{} : Bool} = (%Equal.sym(Bytes(), L.Def.name(x), k, hx) : {Th.Names.has(Sl.Defs.names(r), _) == True{} : Bool}; (%nb : {Th.Names.has(Sl.Defs.names(r), _) == True{} : Bool}; has_at(r, a, d2, g2)))
-      Empty.absurd({1n+a == 0n : Nat}, no(n, twice_here(n, Sl.Defs.names(r), hr)))
+      Empty.absurd({1n+a == 0n : Nat}, no(n, (%Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), n)) == True{} : Bool}; {==}), twice_here(n, Sl.Defs.names(r), hr)))
     case Con{+x, +r} 1n+a 1n+b Sp.Def.At{d, g, na} Sp.Def.At{d2, g2, nb}:
       Equal.cong(Nat, Nat, m => 1n+m, a, b, uniq(r, a, b, k, Sp.Def.At{d, g, na}, Sp.Def.At{d2, g2, nb}, once_rest(L.Def.name(x), Sl.Defs.names(r), no)))
 
-def fits_once(i: D.Instance, hf: Sp.Fits(i)) -> Is(V.Names.once(Sp.Names.marked(i))):
+def fits_once(i: D.Instance, hf: Sp.Fits(i)) -> Is(V.Names.are_once(Sl.Defs.names(Sl.Instance.book(i)), Sp.Names.marked(i))):
   match i:
     case D.Instance{+ds, +open}:
       +names = Sp.Names.marked(D.Instance{ds, open})
       +bad = V.Hints.bad(ds, names)
       +l = List.length(&2, Bk.Def, ds)
-      K.and.l(V.Names.once(names), V.Index.fits(l), K.and.r(Bool.and(V.Hints.none(bad), V.Names.none(open)), Bool.and(V.Names.once(names), V.Index.fits(l)), hf))
+      K.and.l(V.Names.are_once(Sl.Defs.names(ds), names), V.Index.fits(l), K.and.r(Bool.and(V.Hints.none(bad), V.Names.none(open)), Bool.and(V.Names.are_once(Sl.Defs.names(ds), names), V.Index.fits(l)), hf))
 
 def names_fill(ds: Defs(), +open: Names(), +world: List<&2, Bk.Term>) -> {Sl.Defs.names(D.Defs.fill(ds, open, world)) == Sl.Defs.names(ds) : Names()}:
   match ds:
@@ -471,7 +474,7 @@ def names_fill(ds: Defs(), +open: Names(), +world: List<&2, Bk.Term>) -> {Sl.Def
 def fill_once(i: D.Instance, +world: List<&2, Bk.Term>, hf: Sp.Fits(i)) -> Once(D.Instance.fill(i, world)):
   match i:
     case D.Instance{+ds, +open}:
-      %Equal.sym(Names(), Sl.Defs.names(D.Defs.fill(ds, open, world)), Sl.Defs.names(ds), names_fill(ds, open, world)) : Is(V.Names.once(V.Names.of(_)))
+      %Equal.sym(Names(), Sl.Defs.names(D.Defs.fill(ds, open, world)), Sl.Defs.names(ds), names_fill(ds, open, world)) : Is(V.Names.are_once(_, V.Names.of(_)))
       fits_once(D.Instance{ds, open}, hf)
 
 # What the letters say
@@ -601,7 +604,7 @@ def kfact(known: Bool, +ds: Defs(), +old: Names(), +i: Nat, +k: Bytes(), +T: Bk.
     case True{} _:
       KFact.old{Rc.known_true(Th.Names.has(old, k), ds, i, (%Ck.marks(old, k) : {_ == True{} : Bool}; ek), xk)}
     case False{} Sp.Said.At{+j, a2, told}:
-      KFact.one{(%uniq(ds, j, i, k, a2, Sp.Def.At{Bk.Def{k, T, v, o}, at, {==}}, +n => e => once_get(V.Names.of(Sl.Defs.names(ds)), n, no, e)) : L.Found<ds, _>; Ru.found_of(ds, j, b, one, told))}
+      KFact.one{(%uniq(ds, j, i, k, a2, Sp.Def.At{Bk.Def{k, T, v, o}, at, {==}}, +n => hn => e => once_get(Sl.Defs.names(ds), V.Names.of(Sl.Defs.names(ds)), n, no, hn, e)) : L.Found<ds, _>; Ru.found_of(ds, j, b, one, told))}
 
 def no_part(-G: Data, +cs: Names(), +ps: Names(), +k: Bytes(), +hp: {Th.Names.within(cs, ps) == True{} : Bool}, ec: {Th.Names.has(cs, k) == True{} : Bool}, ep: {Th.Names.has(ps, k) == False{} : Bool}) -> G:
   K.ft(G, Equal.trans(Bool, True{}, Th.Names.has(ps, k), False{}, Equal.sym(Bool, Th.Names.has(ps, k), True{}, Pk.within_has(cs, ps, k, hp, ec)), ep))
