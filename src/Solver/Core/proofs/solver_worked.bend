@@ -1,4 +1,5 @@
 import Base
+import ./ones_kept.bend as Ok2
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Book/impl.bend as Bk
 import ../../spec.bend as D
@@ -47,18 +48,20 @@ def shelf_book(t: V.Tried, +i: D.Instance, h: Sp.Tried.Ok(i, t), ew: World.Is(i,
 
 # A run in the core that stays, or in a new one
 # the failure that the core that stays heard is one more
-def heard_grows(y: V.Heard, +j: V.Job, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -parts: List<&2, V.Part>, -ones: Nm.Trie<O.One>, -ones2: Nm.Trie<O.One>, +fails: List<&2, V.Failed>, -runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>) ->
+def heard_grows(y: V.Heard, +j: V.Job, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -parts: List<&2, V.Part>, -ones: Nm.Trie<O.One>, -ones2: Nm.Trie<O.One>, +fails: List<&2, V.Failed>, -runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>,
+  kn: @ks: List<&2, List<&2, Word(8n)>> -> {V.Known.all(ks, parts, ones) == True{} : Bool} -> {V.Known.all(ks, parts, ones2) == True{} : Bool}) ->
   G.Grows<V.Tried{world, x, parts, ones, fails, runs, glances}, V.Tried.kept.heard(y, j, V.Tried{world, x, parts, ones2, fails, runs, glances})>:
   match y:
     case V.Heard{Nil{}, _}:
-      G.Grows{{==}, {==}, ks => h => h, ks => c => h => h, ks => c => open => h => h}
+      G.Grows{{==}, {==}, ks => h => h, ks => c => h => h, ks => c => open => h => h, kn}
     case V.Heard{Con{+w, +ws}, _}:
-      G.Grows{{==}, {==}, ks => h => h, ks => c => h => G.clear_more(fails, V.Failed{j, Con{w, ws}, False{}}, ks, c, h), ks => c => open => h => G.hints_more(fails, V.Failed{j, Con{w, ws}, False{}}, ks, c, open, h)}
+      G.Grows{{==}, {==}, ks => h => h, ks => c => h => G.clear_more(fails, V.Failed{j, Con{w, ws}, False{}}, ks, c, h), ks => c => open => h => G.hints_more(fails, V.Failed{j, Con{w, ws}, False{}}, ks, c, open, h), kn}
 
 def kept_grows(+book: List<&2, Bk.Def>, +bs: List<&2, Word(8n)>, +j: V.Job, t: V.Tried) -> G.Grows<t, V.Tried.kept.of(book, bs, j, t)>:
   match t:
-    case V.Tried{world, x, parts, +ones, +fails, runs, glances}:
-      heard_grows(V.Heard.of(book, bs, 0n, Nil{}, True{}), j, world, x, parts, ones, V.Ones.kept(book, bs, V.Part.s(V.Job.old(j)), ones), fails, runs, glances)
+    case V.Tried{world, x, +parts, +ones, +fails, runs, glances}:
+      heard_grows(V.Heard.of(book, bs, 0n, Nil{}, True{}), j, world, x, parts, ones, V.Ones.kept(book, bs, V.Part.s(V.Job.old(j)), ones), fails, runs, glances,
+        +ks => h => Ok2.known_kept(ks, parts, book, bs, V.Part.s(V.Job.old(j)), ones, h))
 
 # A run in the core that stays, or in a new one
 def kept_by(-r: List<&2, Word(8n)> & C.Core, +j: V.Job, +t: V.Tried, +i: D.Instance, +at: Nm.Trie<U32>, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), +h: Sp.Tried.Ok(i, t), +sf: Sp.Fits(i),
