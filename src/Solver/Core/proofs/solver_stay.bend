@@ -3,6 +3,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
+import ../../../Theory/impl.bend as Th
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/num.bend as Nu
 import ../../spec.bend as D
@@ -301,35 +302,78 @@ def kept_job(j: V.Job, +i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, 
     case V.Job{+asked, +p, +old, +step, +choices, +fit2}:
       heard_if(Y.Names.in(V.Part.ks(p), V.Part.s(old)), asked, p, old, step, choices, fit2, i, world, x, ds, c, at, ka, ed, hf, hst, fit, {==})
 
-def job_heard(-r: V.Heard & C.Core, -i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -ds: Defs(), h: Job.Is<i, world, x, j, ds, r>) -> Sp.Heard.Of<i, world, x, j, Pair.fst(V.Heard, C.Core, r)>:
-  match h:
-    case Job.Is{y, c, e, heard, _}:
-      %Equal.sym(V.Heard & C.Core, r, (y, c), e) : Sp.Heard.Of<i, world, x, j, Pair.fst(V.Heard, C.Core, _)>
-      heard
+# what the core that stays heard, and that it still has the book after
+def Went.Ok(-i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -ds: Defs(), -at: Nm.Trie<U32>, r: V.Heard & C.Core) -> Type:
+  Sigma<Sp.Heard.Of<i, world, x, j, Pair.fst(V.Heard, C.Core, r)>, _ => Sp.Stay.Ok(V.Stay.kept{Pair.snd(V.Heard, C.Core, r), at}, ds)>
 
-def job_stays(-r: V.Heard & C.Core, -i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -ds: Defs(), -at: Nm.Trie<U32>, ea: {at == V.At.of(ds, 0) : Nm.Trie<U32>}, h: Job.Is<i, world, x, j, ds, r>) ->
-  Sp.Stay.Ok(V.Stay.kept{Pair.snd(V.Heard, C.Core, r), at}, ds):
+def job_went(-r: V.Heard & C.Core, -i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -ds: Defs(), -at: Nm.Trie<U32>, ea: {at == V.At.of(ds, 0) : Nm.Trie<U32>}, h: Job.Is<i, world, x, j, ds, r>) ->
+  Went.Ok(i, world, x, j, ds, at, r):
   match h:
-    case Job.Is{y, c, e, _, a}:
-      %Equal.sym(V.Heard & C.Core, r, (y, c), e) : Sp.Stay.Ok(V.Stay.kept{Pair.snd(V.Heard, C.Core, _), at}, ds)
-      after_stay(c, at, ds, a, ea)
+    case Job.Is{y, c, e, heard, a}:
+      %Equal.sym(V.Heard & C.Core, r, (y, c), e) : Went.Ok(i, world, x, j, ds, at, _)
+      Tuple{heard, after_stay(c, at, ds, a, ea)}
 
 def fill_given(+i: D.Instance, +t: V.Tried, ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}) -> {D.Instance.fill(i, V.Tried.world(t)) == Sp.Stay.book(i) : Defs()}:
   Equal.cong(List<&2, Bk.Term>, Defs(), w => D.Instance.fill(i, w), V.Tried.world(t), V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)), ew)
 
-# what the core that stays heard for a job of the world that the book gives
-def kept_heard(+j: V.Job, +i: D.Instance, +t: V.Tried, c: C.Core, +at: Nm.Trie<U32>, hs: Sp.Stay.Ok(V.Stay.kept{c, at}, Sp.Stay.book(i)),
+# what the core that stays heard for a job of the world that the book gives, and that it still has the book after
+def kept_job_ok(+j: V.Job, +i: D.Instance, +t: V.Tried, c: C.Core, +at: Nm.Trie<U32>, hs: Sp.Stay.Ok(V.Stay.kept{c, at}, Sp.Stay.book(i)),
   ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +hf: Sp.Fits(i), +hst: {V.Job.stays(j) == True{} : Bool}) ->
-  Sp.Heard.Of<i, V.Tried.world(t), V.Tried.x(t), j, Pair.fst(V.Heard, C.Core, V.Kept.job(j, V.Tried.x(t), at, c))>:
-  +ds = Sp.Stay.book(i)
-  job_heard(V.Kept.job(j, V.Tried.x(t), at, c), i, V.Tried.world(t), V.Tried.x(t), j, ds,
-    kept_job(j, i, V.Tried.world(t), V.Tried.x(t), ds, c, at, stay_kept(c, at, ds, hs), fill_given(i, t, ew), hf, hst, fits_fit(i, hf)))
-
-# the core that stays still has the book after a job
-def kept_stays(+j: V.Job, +i: D.Instance, +t: V.Tried, c: C.Core, +at: Nm.Trie<U32>, hs: Sp.Stay.Ok(V.Stay.kept{c, at}, Sp.Stay.book(i)),
-  ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +hf: Sp.Fits(i), +hst: {V.Job.stays(j) == True{} : Bool}) ->
-  Sp.Stay.Ok(V.Stay.kept{Pair.snd(V.Heard, C.Core, V.Kept.job(j, V.Tried.x(t), at, c)), at}, Sp.Stay.book(i)):
+  Sigma<Sp.Heard.Of<i, V.Tried.world(t), V.Tried.x(t), j, Pair.fst(V.Heard, C.Core, V.Kept.job(j, V.Tried.x(t), at, c))>, _ => Sp.Stay.Ok(V.Stay.kept{Pair.snd(V.Heard, C.Core, V.Kept.job(j, V.Tried.x(t), at, c)), at}, Sp.Stay.book(i))>:
   +ds = Sp.Stay.book(i)
   +ka = stay_kept(c, at, ds, hs)
-  job_stays(V.Kept.job(j, V.Tried.x(t), at, c), i, V.Tried.world(t), V.Tried.x(t), j, ds, at, Kept.Is.ea(ds, c, at, ka),
+  job_went(V.Kept.job(j, V.Tried.x(t), at, c), i, V.Tried.world(t), V.Tried.x(t), j, ds, at, Kept.Is.ea(ds, c, at, ka),
     kept_job(j, i, V.Tried.world(t), V.Tried.x(t), ds, c, at, ka, fill_given(i, t, ew), hf, hst, fits_fit(i, hf)))
+
+# What the core that stays proves of a part
+# -----------------------------------------
+
+def Names() -> Data:
+  List<&2, Bytes()>
+
+# all letters are 1: the part is one that the solver can keep
+def kept_all(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, +ex: Sp.Shelf.For<x, D.Instance.fill(i, world)>, +j: V.Job, +hj: Sp.Job.Ok(i, world, x, j), +bs: Bytes(), +hf: Sp.Fits(i),
+  e: {V.Heard.of(V.Part.book(V.Job.p(j), x), bs, 0n, Nil{}, True{}) == V.Heard{Nil{}, True{}} : V.Heard},
+  said: Sp.Said.all(D.Instance.fill(i, world), V.Part.book(V.Job.p(j), x), V.Part.s(V.Job.old(j)), bs)) -> Sp.Part.Ok(i, world, V.Job.p(j)):
+  ?TODO
+
+# the parts of the defs ks that rest on no refused def are ones that the solver can keep
+def kept_fine(ks: Names(), +sure: Bool, +why: List<&2, V.Why>, +x: Sh.Shelf, +parts: List<&2, V.Part>, +i: D.Instance, +world: List<&2, Bk.Term>, +ex: Sp.Shelf.For<x, D.Instance.fill(i, world)>, +j: V.Job,
+  hp: {Th.Names.within(ks, Sp.Part.ks(V.Job.p(j))) == True{} : Bool}, +hj: Sp.Job.Ok(i, world, x, j), +bs: Bytes(), +hf: Sp.Fits(i),
+  e: {V.Heard.of(V.Part.book(V.Job.p(j), x), bs, 0n, Nil{}, True{}) == V.Heard{why, sure} : V.Heard},
+  said: Sp.Said.all(D.Instance.fill(i, world), V.Part.book(V.Job.p(j), x), V.Part.s(V.Job.old(j)), bs),
+  h: Sp.Every(V.Part, parts, p => Sp.Part.Ok(i, world, p))) -> Sp.Every(V.Part, V.Parts.fine(ks, sure, why, x, parts), p => Sp.Part.Ok(i, world, p)):
+  ?TODO
+
+# The core that stays is there only when the instance fits
+# --------------------------------------------------------
+
+def Stay.Fits(+i: D.Instance, st: V.Stay) -> Data:
+  match st:
+    case V.Stay.none{}:
+      Unit
+    case V.Stay.kept{_, _}:
+      Sp.Fits(i)
+
+def or_fits(fits: Bool, st: V.Stay, -x: Sh.Shelf, +i: D.Instance, hf: {fits == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}) -> Stay.Fits(i, V.Stay.or(fits, st, x)):
+  match fits st:
+    case True{} V.Stay.none{}:
+      Equal.sym(Bool, True{}, V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), hf)
+    case True{} V.Stay.kept{_, _}:
+      Equal.sym(Bool, True{}, V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), hf)
+    case False{} _:
+      Unit{}
+
+# r: the core that stays or a new one, st, which has the book ds and is there only when the instance fits
+type Or.Is<-i: D.Instance, -ds: Defs(), -r: V.Stay> is Type:
+  Or.Is{st: V.Stay, e: {r == st : V.Stay}, hs: Sp.Stay.Ok(st, ds), sf: Stay.Fits(i, st)}
+
+def or_is(fits: Bool, st: V.Stay, +x: Sh.Shelf, +ds: Defs(), +i: D.Instance, hx: Is(fits) -> {Sh.Shelf.defs(x) == ds : Defs()}, h: Sp.Stay.Ok(st, ds),
+  +hf: {fits == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}) -> Or.Is<i, ds, V.Stay.or(fits, st, x)>:
+  match fits st:
+    case True{} V.Stay.none{}:
+      Or.Is{V.Stay.or(True{}, V.Stay.none{}, x), {==}, stay_or(True{}, V.Stay.none{}, x, ds, hx, h), or_fits(True{}, V.Stay.none{}, x, i, hf)}
+    case True{} V.Stay.kept{c, +at}:
+      Or.Is{V.Stay.kept{c, at}, {==}, h, Equal.sym(Bool, True{}, V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), hf)}
+    case False{} _:
+      Or.Is{V.Stay.none{}, {==}, Unit{}, Unit{}}
