@@ -131,18 +131,19 @@ def all_with(~U: D.Instance -> Marks() -> Marks() -> Qs() -> V.Work -> Data, ~F:
 type Ran.Is<-ds: List<&2, Bk.Def>, -j: V.Job, -t: V.Tried, -u: V.Tried> is Data:
   Ran.fresh{e: {u == V.Tried.run(j, t) : V.Tried}}
   Ran.kept{bs: List<&2, Word(8n)>, said: Sp.Said.all(ds, V.Kept.book(V.Job.asked(j), V.Tried.x(t)), V.Part.s(V.Job.old(j)), bs),
+    el: {List.length(&2, Word(8n), bs) == List.length(&2, Bk.Def, V.Kept.book(V.Job.asked(j), V.Tried.x(t))) : Nat},
     e: {u == V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t) : V.Tried}}
 
 def kept_is(-r: List<&2, Word(8n)> & C.Core, +j: V.Job, +t: V.Tried, +i: D.Instance, +at: Nm.Trie<U32>, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), +h: Sp.Tried.Ok(i, t), +sf: Sp.Fits(i),
   +hst: {V.Job.stays(j) == True{} : Bool}, +ew: Wd.World.Is(i, t), ea: {at == V.At.of(Sp.Stay.book(i), 0) : Nm.Trie<U32>},
-  x: St.Each.Is<Sp.Stay.book(i), V.Kept.book(V.Job.asked(j), V.Tried.x(t)), V.Part.s(V.Job.old(j)), r>, -G: V.Tried & V.Stay -> Type,
+  x: St.Each.Full<Sp.Stay.book(i), V.Kept.book(V.Job.asked(j), V.Tried.x(t)), V.Part.s(V.Job.old(j)), r>, -G: V.Tried & V.Stay -> Type,
   k: @y: V.Tried & V.Stay -> Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)) -> G.Grows<t, Pair.fst(V.Tried, V.Stay, y)> -> Sp.Stay.Ok(Pair.snd(V.Tried, V.Stay, y), Sp.Stay.book(i)) -> St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)) -> Ran.Is<Sp.Stay.book(i), j, t, Pair.fst(V.Tried, V.Stay, y)> -> G(y)) ->
   G(V.Tried.kept(r, j, t, at)):
   match x:
-    case St.Each.Is{+bs, c, e, +said, a}:
+    case St.Each.Full{+bs, c, e, +said, +el, a}:
       +book = V.Kept.book(V.Job.asked(j), V.Tried.x(t))
       %Equal.sym(List<&2, Word(8n)> & C.Core, r, (bs, c), e) : G(V.Tried.kept(_, j, t, at))
-      k((V.Tried.kept.of(book, bs, j, t), V.Stay.kept{c, at}), St.kept_of_ok(bs, j, t, i, hj, h, sf, hst, ew, said), Wd.kept_grows(book, bs, j, t), St.after_stay(c, at, Sp.Stay.book(i), a, ea), sf, Ran.kept{bs, said, {==}})
+      k((V.Tried.kept.of(book, bs, j, t), V.Stay.kept{c, at}), St.kept_of_ok(bs, j, t, i, hj, h, sf, hst, ew, said), Wd.kept_grows(book, bs, j, t), St.after_stay(c, at, Sp.Stay.book(i), a, ea), sf, Ran.kept{bs, said, el, {==}})
 
 def ran_is(stays: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, st: V.Stay, +es: {V.Job.stays(j) == stays : Bool}, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), +h: Sp.Tried.Ok(i, t),
   hs: Sp.Stay.Ok(st, Sp.Stay.book(i)), +sf: St.Stay.Fits(i, st), +ew: Wd.World.Is(i, t), -G: V.Tried & V.Stay -> Type,
@@ -152,7 +153,7 @@ def ran_is(stays: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, st: V.Stay, +es:
     case True{} V.Stay.kept{c, +at}:
       +ds = Sp.Stay.book(i)
       +ka = St.stay_kept(c, at, ds, hs)
-      kept_is(V.Kept.job(j, V.Tried.x(t), at, c), j, t, i, at, hj, h, sf, es, ew, St.Kept.Is.ea(ds, c, at, ka), St.kept_job(j, V.Tried.x(t), ds, c, at, ka, St.fits_fit(i, sf)), G, k)
+      kept_is(V.Kept.job(j, V.Tried.x(t), at, c), j, t, i, at, hj, h, sf, es, ew, St.Kept.Is.ea(ds, c, at, ka), St.kept_job_full(j, V.Tried.x(t), ds, c, at, ka, St.fits_fit(i, sf), Wd.kept_book_in(V.Job.asked(j), t, i, h, ew)), G, k)
     case True{} V.Stay.none{}:
       k((V.Tried.run(j, t), V.Stay.none{}), W.run_ok(j, i, t, hj, h), G.run(j, t, G.Tried.marked(i, t, h)), hs, sf, Ran.fresh{{==}})
     case False{} V.Stay.kept{c, at}:
