@@ -395,6 +395,8 @@ def ends(e: Fl.State, +x: R.Cx, -n: Nat, -q: Nat, r: N.End.right(e, x, n, q)) ->
           Rk.ever.zero(x)
         case Fl.Code.op{Fl.Op.pick{_, _, _, _, _}, _}:
           Rk.ever.zero(x)
+        case Fl.Code.op{Fl.Op.whole{_}, _}:
+          Rk.ever.zero(x)
         case Fl.Code.push{_, _, _}:
           Rk.ever.zero(x)
         case Fl.Code.open{_, _}:

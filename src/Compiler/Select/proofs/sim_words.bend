@@ -596,3 +596,5 @@ def tail(s: Fl.State, +d: Ss.Call, +e: {Ss.Tail.call(s) == Some{d} : Maybe<&2, S
       K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.op{Fl.Op.prim{x0, x1, x2}, c1}, e0, fs})), d, e)
     case Fl.State{Fl.Code.op{Fl.Op.pick{+x0, +x1, +x2, +x3, +x4}, +c1}, +e0, +fs}:
       K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.op{Fl.Op.pick{x0, x1, x2, x3, x4}, c1}, e0, fs})), d, e)
+    case Fl.State{Fl.Code.op{Fl.Op.whole{+x0}, +c1}, +e0, +fs}:
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.op{Fl.Op.whole{x0}, c1}, e0, fs})), d, e)

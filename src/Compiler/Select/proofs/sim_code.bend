@@ -28,6 +28,7 @@ import ./sim_prim.bend as Su
 import ./sim_tail.bend as Tl
 import ./sim_min.bend as Mn
 import ./sim_tree.bend as Tr
+import ./sim_whole.bend as Wh
 
 # Room
 # ----
@@ -87,6 +88,8 @@ def code.sim(c: Fl.Code, +left: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat,
   match c:
     case Fl.Code.op{Fl.Op.tup{+q1, +a, +b}, +d}:
       So.sim.tup(x, fine, n, q1, a, b, d, Fl.Code.room(d), p, at, and.l(Fl.Op.fits(Fl.Op.tup{q1, a, b}), Nat.is_le(Fl.Op.room(Fl.Op.tup{q1, a, b}), left), and.l(Fl.Op.fits(Fl.Op.tup{q1, a, b}) && Nat.is_le(Fl.Op.room(Fl.Op.tup{q1, a, b}), left), Fl.Code.fits(d, Nat.sub(left, Fl.Op.room(Fl.Op.tup{q1, a, b}))), fits)), +q => +at2 => code.sim(d, Nat.sub(left, Fl.Op.room(Fl.Op.tup{q1, a, b})), x, fine, n, and.r(Fl.Op.fits(Fl.Op.tup{q1, a, b}) && Nat.is_le(Fl.Op.room(Fl.Op.tup{q1, a, b}), left), Fl.Code.fits(d, Nat.sub(left, Fl.Op.room(Fl.Op.tup{q1, a, b}))), fits), q, at2))
+    case Fl.Code.op{Fl.Op.whole{+a}, +d}:
+      Wh.sim.whole(x, fine, n, a, d, Fl.Code.room(d), p, at, and.l(Fl.Op.fits(Fl.Op.whole{a}), Nat.is_le(Fl.Op.room(Fl.Op.whole{a}), left), and.l(Fl.Op.fits(Fl.Op.whole{a}) && Nat.is_le(Fl.Op.room(Fl.Op.whole{a}), left), Fl.Code.fits(d, Nat.sub(left, Fl.Op.room(Fl.Op.whole{a}))), fits)), +q => +at2 => code.sim(d, Nat.sub(left, Fl.Op.room(Fl.Op.whole{a})), x, fine, n, and.r(Fl.Op.fits(Fl.Op.whole{a}) && Nat.is_le(Fl.Op.room(Fl.Op.whole{a}), left), Fl.Code.fits(d, Nat.sub(left, Fl.Op.room(Fl.Op.whole{a}))), fits), q, at2))
     case Fl.Code.op{Fl.Op.con{+a, +b}, +d}:
       Sc.sim.con(x, fine, n, a, b, d, Fl.Code.room(d), p, at, and.l(Fl.Op.fits(Fl.Op.con{a, b}), Nat.is_le(Fl.Op.room(Fl.Op.con{a, b}), left), and.l(Fl.Op.fits(Fl.Op.con{a, b}) && Nat.is_le(Fl.Op.room(Fl.Op.con{a, b}), left), Fl.Code.fits(d, Nat.sub(left, Fl.Op.room(Fl.Op.con{a, b}))), fits)), +q => +at2 => code.sim(d, Nat.sub(left, Fl.Op.room(Fl.Op.con{a, b})), x, fine, n, and.r(Fl.Op.fits(Fl.Op.con{a, b}) && Nat.is_le(Fl.Op.room(Fl.Op.con{a, b}), left), Fl.Code.fits(d, Nat.sub(left, Fl.Op.room(Fl.Op.con{a, b}))), fits), q, at2))
     case Fl.Code.op{Fl.Op.ctor{+k0, +as}, +d}:

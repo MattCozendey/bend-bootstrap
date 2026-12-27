@@ -138,6 +138,8 @@ def bind.words(b: Dr.Bind, -c: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>) -
       {==}
     case Dr.Bind.op{Fl.Op.con{_, _}}:
       {==}
+    case Dr.Bind.op{Fl.Op.whole{_}}:
+      {==}
     case Dr.Bind.op{Fl.Op.ctor{_, _}}:
       {==}
     case Dr.Bind.op{Fl.Op.fun{_, _}}:

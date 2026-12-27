@@ -69,6 +69,9 @@ def Op.is_bare(o: Fl.Op) -> Bool:
       Bool.and(Atom.is_bare(a), Atom.is_bare(b))
     case Fl.Op.pick{_, a, b, x, y}:
       Bool.and(Bool.and(Atom.is_bare(a), Atom.is_bare(b)), Bool.and(Atom.is_bare(x), Atom.is_bare(y)))
+    case Fl.Op.whole{x}:
+      Atom.is_bare(x)
+
 
 def Code.is_bare(c: Fl.Code) -> Bool:
   match c:
@@ -214,6 +217,8 @@ def op.fits(o: Fl.Op, +h: H.True(Fl.Op.fits(o))) -> H.True(Op.is_bare(o)):
       +t = Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b))
       +g = {K.and.l(Bool.and(t, Fl.Atom.fits(x)), Fl.Atom.fits(y), h) : H.True(Bool.and(t, Fl.Atom.fits(x)))}
       H.and.i(Bool.and(Atom.is_bare(a), Atom.is_bare(b)), Bool.and(Atom.is_bare(x), Atom.is_bare(y)), two.fits(a, b, K.and.l(t, Fl.Atom.fits(x), g)), H.and.i(Atom.is_bare(x), Atom.is_bare(y), atom.fits(x, K.and.r(t, Fl.Atom.fits(x), g)), atom.fits(y, K.and.r(Bool.and(t, Fl.Atom.fits(x)), Fl.Atom.fits(y), h))))
+    case Fl.Op.whole{+x}:
+      atom.fits(x, h)
 
 
 # the code c, whose cells take at most left words

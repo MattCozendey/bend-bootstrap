@@ -428,6 +428,15 @@ def two.hold(a: Maybe<&2, Fl.Val>, b: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val ->
     case None{} +c:
       E.none.at({Fl.Atom.val2(g, b0, b1, f) == Some{v} : E.Mv()}, v, r)
 
+def one.hold(a: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val, +g: Fl.Val, +b0: Fl.Atom, +v: Fl.Val, h0: E.Hold(a, g, b0), r: {Maybe.map(&2, Fl.Val, Fl.Val, f, a) == Some{v} : E.Mv()}) ->
+  {Maybe.map(&2, Fl.Val, Fl.Val, f, Fl.Atom.val(g, b0)) == Some{v} : E.Mv()}:
+  match a:
+    case Some{+x}:
+      %Equal.sym(E.Mv(), Fl.Atom.val(g, b0), Some{x}, h0) : {Maybe.map(&2, Fl.Val, Fl.Val, f, _) == Some{v} : E.Mv()}
+      r
+    case None{}:
+      E.none.at({Maybe.map(&2, Fl.Val, Fl.Val, f, Fl.Atom.val(g, b0)) == Some{v} : E.Mv()}, v, r)
+
 def map.hold(-f: Fl.Val -> Fl.Val, +as: List<&2, Fl.Atom>, +e: Fl.Val, +bs: List<&2, Fl.Atom>, +g: Fl.Val, +v: Fl.Val, h: E.Vals(as, e, bs, g), +r: {Maybe.map(&2, Fl.Val, Fl.Val, f, Fl.Atom.vals(e, as)) == Some{v} : E.Mv()}) ->
   {Maybe.map(&2, Fl.Val, Fl.Val, f, Fl.Atom.vals(g, bs)) == Some{v} : E.Mv()}:
   E.opt(Fl.Val, Fl.Atom.vals(e, as), {Maybe.map(&2, Fl.Val, Fl.Val, f, Fl.Atom.vals(g, bs)) == Some{v} : E.Mv()},
@@ -475,12 +484,16 @@ def op.hold(o: Fl.Op, +e: Fl.Val, +bs: List<&2, Fl.Atom>, +g: Fl.Val, +v: Fl.Val
       two.hold(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Fl.Prim.run(p, x, y), g, Sl.Atoms.nth(bs, 0n), Sl.Atoms.nth(bs, 1n), v, nth([a, b], e, bs, g, 0n, h), nth([a, b], e, bs, g, 1n, h), r)
     case Fl.Op.pick{+r0, +a, +b, +x, +y}:
       pick.hold(r0, Fl.Atom.val(e, a), Fl.Atom.val(e, b), e, g, Sl.Atoms.nth(bs, 0n), Sl.Atoms.nth(bs, 1n), x, y, Sl.Atoms.nth(bs, 2n), Sl.Atoms.nth(bs, 3n), v, nth([a, b, x, y], e, bs, g, 0n, h), nth([a, b, x, y], e, bs, g, 1n, h), nth([a, b, x, y], e, bs, g, 2n, h), nth([a, b, x, y], e, bs, g, 3n, h), r)
+    case Fl.Op.whole{+x}:
+      one.hold(Fl.Atom.val(e, x), w => Fl.Val.whole(w), g, Sl.Atoms.nth(bs, 0n), v, nth([x], e, bs, g, 0n, h), r)
 
 def on.self(o: Fl.Op) -> {Sl.Op.on(o, Sl.Op.atoms(o)) == o : Fl.Op}:
   match o:
     case Fl.Op.tup{_, _, _}:
       {==}
     case Fl.Op.con{_, _}:
+      {==}
+    case Fl.Op.whole{_}:
       {==}
     case Fl.Op.ctor{_, _}:
       {==}
@@ -529,6 +542,8 @@ def op.fine(o: Fl.Op, +e: Fl.Val, +bs: List<&2, Fl.Atom>, +g: Fl.Val, +h: E.Vals
       second.hold(Nt.Prim.is_two(p), e, b, g, Sl.Atoms.nth(bs, 1n), nth([a, b], e, bs, g, 1n, h), t)
     case Fl.Op.pick{+r0, +a, +b, +x, +y}:
       second.hold(Nt.Rel.is_two(r0), e, b, g, Sl.Atoms.nth(bs, 1n), nth([a, b, x, y], e, bs, g, 1n, h), t)
+    case Fl.Op.whole{+x}:
+      E.term.hold(e, x, g, Sl.Atoms.nth(bs, 0n), nth([x], e, bs, g, 0n, h), t)
 
 # Facts
 # -----

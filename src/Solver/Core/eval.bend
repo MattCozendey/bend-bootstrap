@@ -818,23 +818,63 @@ def Fast.less.a(r: S.St & U32, t0: U32, h: U32, m: U32, y: U32, rest: Args) -> J
   Fast.less.b(S.Mk.suc(s, m, y), t0, h, x, rest)
 
 # m successors of y, the weak head w, are the second argument of a product
-def Fast.mul(fits: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, k: U32, +x: U32, m: U32, w: U32) -> Job:
-  match fits:
-    case True{}:
-      Fast.mul.of(U32.is_eq(x, S.ZERO()), s, t0, h, U32.mul(k, m), x, w, rest)
-    case False{}:
-      Fast.none(s, t0, h, Args.arg{q, z, Args.arg{q2, y0, rest}}, body)
-
 # k * m is less than 2^30, by the sizes of both
 def Fast.fits(+k: U32, +m: U32) -> Bool:
   Bool.or(
     Bool.and(U32.is_lt(k, 32768), U32.is_lt(m, 32768)),
     Bool.or(Bool.and(U32.is_lt(k, 1024), U32.is_lt(m, 1048576)), Bool.and(U32.is_lt(k, 1048576), U32.is_lt(m, 1024))))
 
+def Prod.suc(r: S.St & U32, +n: U32) -> S.St & U32:
+  (s, x) = r
+  S.Mk.suc(s, n, x)
+
+# k * m successors of the term of r, in runs that each fit: n halves of k are left, and k is below 2^n. A run of
+# k * m is k / 2 * m, k / 2 * m and m when k is odd
+def Prod.of(n: Nat, fits: Bool, r: S.St & U32, +k: U32, +m: U32) -> S.St & U32:
+  match n fits:
+    case _ True{}:
+      Prod.suc(r, U32.mul(k, m))
+    case 0n False{}:
+      Prod.suc(r, U32.mul(k, m))
+    case 1n++p False{}:
+      +h = U32.shr(k)
+      +b = Fast.fits(h, m)
+      Prod.of(p, b, Prod.of(p, b, Prod.suc(r, Bool.pick(U32, U32.is_eq(U32.and(k, 1), 1), m, 0)), h, m), h, m)
+
+def Fast.mul.runs(zero: Bool, s: S.St, t0: U32, h: U32, +k: U32, x: U32, +m: U32, w: U32, rest: Args) -> Job:
+  match zero:
+    case True{}:
+      At.let.of(Prod.of(20n, False{}, (s, S.ZERO()), k, m), t0, rest)
+    case False{}:
+      At.let.of(Prod.of(20n, False{}, Fast.call2(S.Mk.app(s, 1, h, x), 2, w), k, m), t0, rest)
+
+# k * m does not fit: in runs, when both are below 2^20
+def Fast.mul.big(small: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, +k: U32, +x: U32, +m: U32, w: U32) -> Job:
+  match small:
+    case True{}:
+      Fast.mul.runs(U32.is_eq(x, S.ZERO()), s, t0, h, k, x, m, w, rest)
+    case False{}:
+      Fast.none(s, t0, h, Args.arg{q, z, Args.arg{q2, y0, rest}}, body)
+
+def Fast.mul(fits: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, +k: U32, +x: U32, +m: U32, w: U32) -> Job:
+  match fits:
+    case True{}:
+      Fast.mul.of(U32.is_eq(x, S.ZERO()), s, t0, h, U32.mul(k, m), x, w, rest)
+    case False{}:
+      Fast.mul.big(Bool.and(U32.is_lt(k, 1048576), U32.is_lt(m, 1048576)), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w)
+
+# the second argument of a product is m successors of y: a literal when y is zero
+def Fast.mul.lit(lit: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, +k: U32, +x: U32, +m: U32, w: U32) -> Job:
+  match lit:
+    case True{}:
+      Fast.mul(Fast.fits(k, m), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w)
+    case False{}:
+      Fast.none(s, t0, h, Args.arg{q, z, Args.arg{q2, y0, rest}}, body)
+
 def Fast.two.suc(f: Nat, s: S.St, t0: U32, h: U32, xs: Args, body: U32, +k: U32, x: U32, +m: U32, +y: U32, w: U32) -> Job:
   match f xs:
     case 5n Args.arg{q, z, Args.arg{q2, y0, rest}}:
-      Fast.mul(Bool.and(U32.is_eq(y, S.ZERO()), Fast.fits(k, m)), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w)
+      Fast.mul.lit(U32.is_eq(y, S.ZERO()), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w)
     case _ Args.arg{_, _, Args.arg{_, _, rest}}:
       +c = U32.min(k, m)
       Fast.less.a(S.Mk.suc(s, U32.sub(k, c), x), t0, h, U32.sub(m, c), y, rest)

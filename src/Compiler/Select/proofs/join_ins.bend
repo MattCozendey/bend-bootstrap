@@ -102,6 +102,8 @@ def op.words(o: Fl.Op, +c: Fl.Code, +c2: Fl.Code, +e: Fl.Val, +g: Fl.Val, +F: Y.
       {==}
     case Fl.Op.con{_, _}:
       {==}
+    case Fl.Op.whole{_}:
+      {==}
     case Fl.Op.ctor{_, _}:
       {==}
     case Fl.Op.fun{_, _}:
