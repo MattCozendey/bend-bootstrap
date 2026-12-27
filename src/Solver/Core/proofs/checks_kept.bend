@@ -155,13 +155,54 @@ def kept_mark(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>,
     case Con{Bk.Def{+j, +T, +v, +o}, +rest} Con{+b, +more} Sp.And{+h1, ha}:
       kept_go(rest, Sd.Name.is_eq(j, k), j, b, more, old, ones, k, {==}, len_tail(Bk.Def{j, T, v, o}, rest, b, more, hl), ha, h1, hk, hn)
 
+# a kept 1 stands
+def kept_stands(m: Maybe<&2, O.One>, h: Is(O.One.is_kept(m))) -> Is(O.One.stands(m)):
+  match m:
+    case Some{O.One.kept{}}:
+      {==}
+    case Some{O.One{s, shown, stands}}:
+      K.ff(Is(O.One.stands(Some{O.One{s, shown, stands}})), h)
+    case None{}:
+      K.ff(Is(False{}), h)
+
+def has_set_if(b: Bool, +ones: Ones(), +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +eb: {Sd.Name.is_eq(k, j) == b : Bool}, h: Is(O.Ones.has(ones, k))) ->
+  Is(O.Ones.has(Nm.Trie.set(O.One, j, Some{O.One.kept{}}, ones), k)):
+  match b:
+    case True{}:
+      +e : {k == j : List<&2, Word(8n)>} = Np.name.eq(k, j, eb)
+      %Equal.sym(List<&2, Word(8n)>, k, j, e) : Is(O.One.stands(Nm.Trie.get(O.One, _, Nm.Trie.set(O.One, j, Some{O.One.kept{}}, ones))))
+      %Equal.sym(Maybe<&2, O.One>, Nm.Trie.get(O.One, j, Nm.Trie.set(O.One, j, Some{O.One.kept{}}, ones)), Some{O.One.kept{}}, Np.get.same(O.One, j, Some{O.One.kept{}}, ones)) : Is(O.One.stands(_))
+      {==}
+    case False{}:
+      %Equal.sym(Maybe<&2, O.One>, Nm.Trie.get(O.One, k, Nm.Trie.set(O.One, j, Some{O.One.kept{}}, ones)), Nm.Trie.get(O.One, k, ones), Np.get.other(O.One, k, j, Some{O.One.kept{}}, ones, eb)) : Is(O.One.stands(_))
+      h
+
+def has_put(one: Bool, +j: List<&2, Word(8n)>, +ones: Ones(), +k: List<&2, Word(8n)>, h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.One.kept.put(one, j, ones), k)):
+  match one:
+    case True{}:
+      has_set_if(Sd.Name.is_eq(k, j), ones, j, k, {==}, h)
+    case False{}:
+      h
+
+# the 1s of the core that stays keep each 1 that stands
+def has_kept(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +ones: Ones(), +k: List<&2, Word(8n)>, h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.Ones.kept(ds, bs, old, ones), k)):
+  match ds bs:
+    case Con{d, rest} Con{b, more}:
+      +j = L.Def.name(d)
+      +one = Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old)))
+      has_kept(rest, more, old, V.One.kept.put(one, j, ones), k, has_put(one, j, ones, k, h))
+    case Nil{} _:
+      h
+    case Con{_, _} Nil{}:
+      h
+
 # each name of ks is a def of ds that was not accepted before, or it is known already
 def Cover(ks: Names(), ds: List<&2, Bk.Def>, old: Nm.Trie<Bool>, ps: List<&2, V.Part>, os: Ones()) -> Data:
   match ks:
     case Nil{}:
       Unit
     case Con{k, rest}:
-      Sp.And<Either<&2, &2, Sp.And<Is(Th.Names.has(Sl.Defs.names(ds), k)), {Y.Marks.has(k, old) == False{} : Bool}>, Is(Bool.or(V.Parts.has(ps, k), O.Ones.kept(os, k)))>, Cover(rest, ds, old, ps, os)>
+      Sp.And<Either<&2, &2, Sp.And<Is(Th.Names.has(Sl.Defs.names(ds), k)), {Y.Marks.has(k, old) == False{} : Bool}>, Is(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k)))>, Cover(rest, ds, old, ps, os)>
 
 def known_cover(ks: Names(), +ps: List<&2, V.Part>, +ds: List<&2, Bk.Def>, +bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +os: Ones(), +hl: Len(ds, bs), +ha: Ones.All(ds, bs), hc: Cover(ks, ds, old, ps, os)) ->
   Is(V.Known.all(ks, ps, V.Ones.kept(ds, bs, old, os))):
@@ -170,11 +211,11 @@ def known_cover(ks: Names(), +ps: List<&2, V.Part>, +ds: List<&2, Bk.Def>, +bs: 
       {==}
     case Con{+k, +rest} Sp.And{Inl{Sp.And{hk, hn}}, hc}:
       +n = V.Ones.kept(ds, bs, old, os)
-      K.and.i(Bool.or(V.Parts.has(ps, k), O.Ones.kept(n, k)), V.Known.all(rest, ps, n), Ok.or_right2(V.Parts.has(ps, k), O.Ones.kept(n, k), kept_mark(ds, bs, old, os, k, hl, ha, hk, hn)),
+      K.and.i(Bool.or(V.Parts.has(ps, k), O.Ones.has(n, k)), V.Known.all(rest, ps, n), Ok.or_right2(V.Parts.has(ps, k), O.Ones.has(n, k), kept_stands(Nm.Trie.get(O.One, k, n), kept_mark(ds, bs, old, os, k, hl, ha, hk, hn))),
         known_cover(rest, ps, ds, bs, old, os, hl, ha, hc))
     case Con{+k, +rest} Sp.And{Inr{h}, hc}:
       +n = V.Ones.kept(ds, bs, old, os)
-      K.and.i(Bool.or(V.Parts.has(ps, k), O.Ones.kept(n, k)), V.Known.all(rest, ps, n), Ok.or_kept(V.Parts.has(ps, k), O.Ones.kept(os, k), O.Ones.kept(n, k), e => Ok.kept_kept(ds, bs, old, os, k, e), h),
+      K.and.i(Bool.or(V.Parts.has(ps, k), O.Ones.has(n, k)), V.Known.all(rest, ps, n), Ok.or_kept(V.Parts.has(ps, k), O.Ones.has(os, k), O.Ones.has(n, k), e => has_kept(ds, bs, old, os, k, e), h),
         known_cover(rest, ps, ds, bs, old, os, hl, ha, hc))
 
 # the core that stays refused none of the defs ds of a run: each name of ks is known after it
