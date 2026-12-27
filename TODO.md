@@ -60,13 +60,13 @@ An item with no number in its title enters the queue when the owner says so. A c
 ### Item 2: our own tools beside the trusted ones
 
 - [ ] The run of the interpreter that shows where `bin/seed.wasm` comes from. The last one is of 2026-12-21, for an older binary. A new one is not practical today: it had not come through its first step after 10 minutes, and the cause is not known.
+- [ ] **The same copies of templates as `bend -o`.** Our parser writes the book of `src/main.bend` (`tools/verdict.ts`), and the kernel accepts it, but the two tools make other copies: 2,216 against 2,178, and 128 of 489 templates have another count. So names such as `Wasm.decode.list.qvv_18` have other numbers, and `src/Joining/scripts/Trusted.lean`, which compares by exact text, refuses 2 of its 510 defs: `Codes.section` and `Names.section.if` of `src/Compiler/Build/spec.bend`. Until this is done, an accepted book comes only from `BEND=1`.
 - [ ] A table of times against the kernel on a quiet machine, with equal threads. Before the last changes: 60 to 62 s against 61 to 73 s on 4 threads, 127 against 202 s on 1.
 - [ ] A command that the solver's program cannot read gets an empty reply, the same as one that it took. A reply of one byte, taken or ignored, changes `Law.Program`.
 
 ### Item 3: the front end
 
 - [ ] **An edit of one def works on that def alone.**
-- [ ] **The memory of a large source.** `src/main.bend` (38.9 MB of source, a book of about 300 MB) asked for as a book ends with "out of memory" at 4 GB, after 314 s. The cause: a book has the full name of a def at each use, as one list of bytes. In a prototype that writes each name once, the book has 45 MB and is made in 158 s with no check, but it still fills the 4 GB. Parsing takes 2.4 GB of them, so that must shrink too.
 - [ ] **A comparison for a literal pattern.** A match on `32n` is one test for each unit, and its cost grows with the square of the literal.
 - [ ] **The place of each def and term in the source,** kept for traces and messages.
 - [ ] **Two syntaxes over one tree** (section 5).
