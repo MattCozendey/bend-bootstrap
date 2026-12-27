@@ -3543,7 +3543,7 @@ def St.part.call(s: St, k: List<&2, Word(8n)>, +d: Bool, p: Sym, x: Sym) -> St:
 # arithmetic meets the arithmetic around it, and elsewhere it is only copied.
 
 def Body.short() -> Nat:
-  U32.to_nat(240)
+  U32.to_nat(100)
 
 def Ent.is_num(e: Ent) -> Bool:
   match e:

@@ -577,8 +577,8 @@ def At.tick(s: S.St, t0: U32, h: U32, xs: Args) -> Job:
 # Numbers
 # -------
 #
-# A run of successors is one term, and seven defs take a whole run in one step: Nat.add,
-# Nat.double, Nat.cmp, Nat.sub, Nat.mul, U32.from_nat and Word.from_nat of Shared, with the numbers 1 to 7.
+# A run of successors is one term, and eight defs take a whole run in one step: Nat.add,
+# Nat.double, Nat.cmp, Nat.sub, Nat.mul, U32.from_nat, Word.from_nat of Shared and Nat.divmod, with the numbers 1 to 8.
 
 def Fast.sum.of(r: S.St & U32, t0: U32, k: U32, rest: Args) -> Job:
   (s, x) = r
@@ -864,10 +864,56 @@ def Fast.mul.lit(lit: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y
     case False{}:
       Fast.none(s, t0, h, Args.arg{q, z, Args.arg{q2, y0, rest}}, body)
 
+# The pair of the quotient and the remainder of two literals: (.Tuple, a, b, ())
+
+def Dm.end(r: S.St & U32) -> S.St & U32:
+  (s, x) = r
+  S.Mk.tup(s, 1, S.Lab.tuple(), x)
+
+def Dm.a(r: S.St & U32, t: U32) -> S.St & U32:
+  (s, x) = r
+  Dm.end(S.Mk.tup(s, 1, x, t))
+
+def Dm.b(r: S.St & U32, a: U32) -> S.St & U32:
+  (s, t) = r
+  Dm.a(Prod.suc((s, S.ZERO()), a), t)
+
+def Dm.r(r: S.St & U32, a: U32) -> S.St & U32:
+  (s, y) = r
+  Dm.b(S.Mk.tup(s, 1, y, S.Lab.unit()), a)
+
+def Dm.of(s: S.St, a: U32, b: U32) -> S.St & U32:
+  Dm.r(Prod.suc((s, S.ZERO()), b), a)
+
+# Nat.divmod rests on the body of Nat.divmod.go
+def Asked.dm(s: S.St) -> S.St & Bool:
+  Asked.of(Def.body(s, 24), True{})
+
+def Fast.dm.of(ok: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, +k: U32, +m: U32) -> Job:
+  match ok xs:
+    case True{} Args.arg{_, _, Args.arg{_, _, rest}}:
+      At.let.of(Dm.of(s, U32.div(k, m), U32.mod(k, m)), t0, rest)
+    case _ ys:
+      Fast.none(s, t0, h, ys, body)
+
+def Fast.dm.end(r: S.St & Bool, t0: U32, h: U32, xs: Args, body: U32, k: U32, m: U32) -> Job:
+  (s, ok) = r
+  Fast.dm.of(ok, s, t0, h, xs, body, k, m)
+
+# Nat.divmod of k and m successors of x and y: both are literals when x and y are zero
+def Fast.dm(lit: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, k: U32, m: U32) -> Job:
+  match lit:
+    case True{}:
+      Fast.dm.end(Asked.dm(s), t0, h, xs, body, k, m)
+    case False{}:
+      Fast.none(s, t0, h, xs, body)
+
 def Fast.two.suc(f: Nat, s: S.St, t0: U32, h: U32, xs: Args, body: U32, +k: U32, x: U32, +m: U32, +y: U32, w: U32) -> Job:
   match f xs:
     case 5n Args.arg{q, z, Args.arg{q2, y0, rest}}:
       Fast.mul.lit(U32.is_eq(y, S.ZERO()), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w)
+    case 8n ys:
+      Fast.dm(Bool.and(U32.is_eq(x, S.ZERO()), U32.is_eq(y, S.ZERO())), s, t0, h, ys, body, k, m)
     case _ Args.arg{_, _, Args.arg{_, _, rest}}:
       +c = U32.min(k, m)
       Fast.less.a(S.Mk.suc(s, U32.sub(k, c), x), t0, h, U32.sub(m, c), y, rest)
