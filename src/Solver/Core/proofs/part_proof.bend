@@ -23,6 +23,7 @@ import ./part_cut.bend as Pc
 import ./part_run.bend as Rc
 import ./part_told.bend as Pd
 import ./part_law.bend as Pw
+import ./part_ran.bend as Pr
 
 # The proof of Law.Part
 # =====================
@@ -61,11 +62,6 @@ def two_of(-ds: List<&2, Bk.Def>, -i: Nat, -k: Pb.Name(), +T: Bk.Term, +v: Bk.Te
 
 type Held<-c: St.Ctx> is Data:
   Held{x: St.Ctx, e: {x == c : St.Ctx}}
-
-def held(-c: St.Ctx, -self: U32, q: I.Run<c, self>) -> Held<c>:
-  match q:
-    case I.Run{x, ex, w, m, us, k, steps, m2, us2, b, ok, fx, fu, hl, _, e, al, h1}:
-      Held{x, ex}
 
 def ds_cut(x: St.Ctx, -ks: Pc.Ks()) -> {St.Ctx.ds(Pd.Cut(x, ks)) == Pf.filled(St.Ctx.ds(x), ks) : List<&2, Bk.Def>}:
   match x:
@@ -131,15 +127,15 @@ def two_first(+ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +i: U32, +hn: {N.fits(32n, Li
 def mine_ran(+ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), -n: Nat, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +hk: {Th.Names.has(ks, k) == True{} : Bool}, +at: {List.get(&2, Bk.Def, ds, n) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>},
   q: Lp.Ran<ds, n>, g: I.Good<ds, n>) -> Mine<ds, ks, n, T, v>:
   match q:
-    case Lp.Ran{+i, +en, x, +ex, nb, t}:
+    case Lp.Ran{+i, +en, +x, +ex, nb, t}:
       +self = Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)
-      +t2 : I.Run<x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> = (%ex : I.Run<x, Co.Self(U.U(List.length(&2, Bk.Def, _)), i)>; t)
+      +t2 : Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> = (%ex : Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, _)), i)>; t)
       +xe = Equal.sym(List<&2, Bk.Def>, St.Ctx.ds(x), ds, ex)
       mine(ds, ks, n, T, v,
         two_part(ds, ks, T, v,
-          two_first(ds, ks, i, (%ex : {N.fits(32n, List.length(&2, Bk.Def, _)) == True{} : Bool}; nb), x, ex, ds_cuts(x, ds, ks, ex, held(x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), t2)), k, T, v, o, hk,
-            (%en : {List.get(&2, Bk.Def, ds, _) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}; at), I.told_of(x, self, t2),
-            a => Pd.told_cut(x, ks, (%xe : Rc.Closed.in(_, ks); hw), self, (%xe : Rc.Asked<_, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>; a), t2))),
+          two_first(ds, ks, i, (%ex : {N.fits(32n, List.length(&2, Bk.Def, _)) == True{} : Bool}; nb), x, ex, ds_cuts(x, ds, ks, ex, Held{x, {==}}), k, T, v, o, hk,
+            (%en : {List.get(&2, Bk.Def, ds, _) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}; at), Co.told_ran(x, self, t2),
+            a => Pr.told_cut_ran(x, ks, (%xe : Rc.Closed.in(_, ks); hw), self, (%xe : Rc.Asked<_, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>; a), t2))),
         live_of(ds, n, k, T, v, o, at, g))
 
 # a def of the part is typed in the part
