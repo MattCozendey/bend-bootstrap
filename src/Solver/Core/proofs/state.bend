@@ -309,6 +309,10 @@ type FactW<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Weak> is Data
     s: U32, t: U32, r: U32, e: {x == S.Weak{s, t, r} : S.Weak}, nz: {U32.is_zero(s) == False{} : Bool}, T: Bk.Term, R: Bk.Term,
     pt: Mg.Is<N, w, t, T>, pr: Mg.Is<N, w, r, R>, q: MF.Run<Se.Sealed(ds), T, R>, q2: MF.Run<ds, T, R>, tr: {Mg.Term.loose(R) == 0n : Nat},
     nn: {Mg.Ref.is_new(U32.or(t, r)) == False{} : Bool}}
+  # a fact of another book, on a term that has no meaning in this one (a part of the book, part_cut.bend)
+  FactW.lost{
+    s: U32, t: U32, r: U32, e: {x == S.Weak{s, t, r} : S.Weak}, nz: {U32.is_zero(s) == False{} : Bool}, u: Mg.Unmeant<N, w, t>,
+    nn: {Mg.Ref.is_new(U32.or(t, r)) == False{} : Bool}}
 
 # the entry that no fact wrote, or: a and b convert
 type FactS<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Same> is Data:
@@ -316,6 +320,12 @@ type FactS<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Same> is Data
   FactS.is{
     s: U32, a: U32, b: U32, r: U32, e: {x == S.Same{s, a, b, r} : S.Same}, nz: {U32.is_zero(s) == False{} : Bool}, A: Bk.Term, B: Bk.Term,
     pa: Mg.Is<N, w, a, A>, pb: Mg.Is<N, w, b, B>, q: TD.ConvD<Se.Sealed(ds), A, B>, q2: TD.ConvD<ds, A, B>,
+    nn: {Mg.Ref.is_new(U32.or(a, b)) == False{} : Bool}}
+  FactS.lost{
+    s: U32, a: U32, b: U32, r: U32, e: {x == S.Same{s, a, b, r} : S.Same}, nz: {U32.is_zero(s) == False{} : Bool}, u: Mg.Unmeant<N, w, a>,
+    nn: {Mg.Ref.is_new(U32.or(a, b)) == False{} : Bool}}
+  FactS.lost_b{
+    s: U32, a: U32, b: U32, r: U32, e: {x == S.Same{s, a, b, r} : S.Same}, nz: {U32.is_zero(s) == False{} : Bool}, u: Mg.Unmeant<N, w, b>,
     nn: {Mg.Ref.is_new(U32.or(a, b)) == False{} : Bool}}
 
 # a check that keeps facts is one in the book with heads

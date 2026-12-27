@@ -38,6 +38,8 @@ def factw_base(-k: Bool, +M: Nat, -N: Mg.Names, -ds: List<&2, Bk.Def>, +w: Mg.Ro
     case St.FactW.is{s, +t, +r, e, nz, +T, +R, pt, pr, q, q2, tr, +nn}:
       +o = old2(t, r, nn)
       St.FactW.is{s, t, r, e, nz, T, R, Rs.is_base(k, M, N, w, rows, ok, t, T, pt, Old2.na(t, r, o)), Rs.is_base(k, M, N, w, rows, ok, r, R, pr, Old2.nb(t, r, o)), q, q2, tr, nn}
+    case St.FactW.lost{s, +t, +r, e, nz, u, +nn}:
+      St.FactW.lost{s, t, r, e, nz, Rs.unmeant_base(k, M, N, w, rows, ok, t, u, Old2.na(t, r, old2(t, r, nn))), nn}
 
 def facts_base(-k: Bool, +M: Nat, -N: Mg.Names, -ds: List<&2, Bk.Def>, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -x: S.Same, p: St.FactS<N, ds, w, x>) -> St.FactS<N, ds, St.Base(w), x>:
   match p:
@@ -46,6 +48,10 @@ def facts_base(-k: Bool, +M: Nat, -N: Mg.Names, -ds: List<&2, Bk.Def>, +w: Mg.Ro
     case St.FactS.is{s, +a, +b, r, e, nz, +A, +B, pa, pb, q, q2, +nn}:
       +o = old2(a, b, nn)
       St.FactS.is{s, a, b, r, e, nz, A, B, Rs.is_base(k, M, N, w, rows, ok, a, A, pa, Old2.na(a, b, o)), Rs.is_base(k, M, N, w, rows, ok, b, B, pb, Old2.nb(a, b, o)), q, q2, nn}
+    case St.FactS.lost{s, +a, +b, r, e, nz, u, +nn}:
+      St.FactS.lost{s, a, b, r, e, nz, Rs.unmeant_base(k, M, N, w, rows, ok, a, u, Old2.na(a, b, old2(a, b, nn))), nn}
+    case St.FactS.lost_b{s, +a, +b, r, e, nz, u, +nn}:
+      St.FactS.lost_b{s, a, b, r, e, nz, Rs.unmeant_base(k, M, N, w, rows, ok, b, u, Old2.nb(a, b, old2(a, b, nn))), nn}
 
 def factws_base(-k: Bool, +M: Nat, -N: Mg.Names, -ds: List<&2, Bk.Def>, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -a: Ar.Tree<S.Weak>, p: Ar.All<S.Weak, h => St.FactW<N, ds, w, h>, a>) -> Ar.All<S.Weak, h => St.FactW<N, ds, St.Base(w), h>, a>:
   match p:

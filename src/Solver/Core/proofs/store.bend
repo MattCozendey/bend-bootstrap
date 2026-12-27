@@ -48,6 +48,10 @@ def is_old(-c: St.Ctx, -w: Mg.Rows, no: St.NamesOk<St.Ctx.N(c)>, +t: U32, -T: Bk
 def is_one(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, -t: U32, -T: Bk.Term, -T2: Bk.Term, p: St.Is(c, w, t, T), p2: St.Is(c, w, t, T2)) -> {T == T2 : Bk.Term}:
   Si.one(St.Ctx.N(c), St.Ctx.checks(c), w, St.M.rows(m), St.Mark(m), St.ok_rows(c, w, m, ok), t, T, T2, p, p2)
 
+# a number of a cut name means nothing
+def unmeant_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, -t: U32, -T: Bk.Term, u: Mg.Unmeant<St.Ctx.N(c), w, t>, p: St.Is(c, w, t, T)) -> Empty:
+  Si.unmeant(St.Ctx.N(c), St.Ctx.checks(c), w, St.M.rows(m), St.Mark(m), St.ok_rows(c, w, m, ok), t, T, u, p)
+
 def is_rfl(-c: St.Ctx, -w: Mg.Rows) -> St.Is(c, w, S.RFL(), Bk.Term.Rfl{}):
   Mg.Is.leaf{{==}, {==}, {==}, {==}}
 

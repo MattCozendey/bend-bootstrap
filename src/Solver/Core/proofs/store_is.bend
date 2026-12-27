@@ -748,3 +748,105 @@ def one(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok
       one_abc(N, k, w, rows, M, ok, t, Mg.Knd(t), T, T2, m, a, b, c, X, Y, Z, r, eq, X2 => q => one(N, k, w, rows, M, ok, a, X, X2, px, q), X2 => q => one(N, k, w, rows, M, ok, b, Y, X2, py, q), X2 => q => one(N, k, w, rows, M, ok, c, Z, X2, pz, q), (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
     case Mg.Is.labs{+ks, f, lo, p, eq}:
       one_labs(N, k, w, rows, M, ok, t, T, T2, ks, p, eq, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
+
+# Nothing is meant where a cut name is
+# -----------------------------------
+
+def Same4.ea(-m: U32, -a: U32, -b: U32, -c: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, s: Same4<m, a, b, c, m2, a2, b2, c2>) -> {a2 == a : U32}:
+  match s:
+    case Same4{em, ea, eb, ec}:
+      Equal.sym(U32, a, a2, ea)
+
+def Same4.eb(-m: U32, -a: U32, -b: U32, -c: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, s: Same4<m, a, b, c, m2, a2, b2, c2>) -> {b2 == b : U32}:
+  match s:
+    case Same4{em, ea, eb, ec}:
+      Equal.sym(U32, b, b2, eb)
+
+def Same4.ec(-m: U32, -a: U32, -b: U32, -c: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, s: Same4<m, a, b, c, m2, a2, b2, c2>) -> {c2 == c : U32}:
+  match s:
+    case Same4{em, ea, eb, ec}:
+      Equal.sym(U32, c, c2, ec)
+
+def unmeant_leaf(-N: Mg.Names, -t: U32, -T: Bk.Term, k3: {Mg.Knd(t) == 3n : Nat}, cu: {Mg.Names.cut(N, S.Ref.at(t)) == True{} : Bool}, v: Mg.View0<N, t, Mg.Knd(t), T>) -> Empty:
+  match v:
+    case Mg.View0{ok, eq, cu2}:
+      +c2 : {Mg.Names.cut(N, S.Ref.at(t)) == False{} : Bool} = (%k3 : {Mg.Leaf.cut(N, _, t) == False{} : Bool}; cu2)
+      Ar.no(Empty, Equal.trans(Bool, False{}, Mg.Names.cut(N, S.Ref.at(t)), True{}, Equal.sym(Bool, Mg.Names.cut(N, S.Ref.at(t)), False{}, c2), cu))
+
+def unm_1(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, -m: U32, -a: U32, -b: U32, -c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, v: Mg.View1<N, w, t, Mg.Knd(t), T>, g: @-X: Bk.Term -> Mg.Is<N, w, a, X> -> Empty) -> Empty:
+  match v:
+    case Mg.View1{+m2, +a2, +b2, +c2, X, r, px, eq}:
+      +s = same_row(k, w, rows, M, ok, Mg.Idx(t), m, a, b, c, m2, a2, b2, c2, i, Mg.Rowed.in(w, t, m2, a2, b2, c2, T, r))
+      g(X, (%Same4.ea(m, a, b, c, m2, a2, b2, c2, s) : Mg.Is<N, w, _, X>; px))
+
+def unm_1b(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, -m: U32, -a: U32, -b: U32, -c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, v: Mg.View1b<N, w, t, Mg.Knd(t), T>, g: @-X: Bk.Term -> Mg.Is<N, w, b, X> -> Empty) -> Empty:
+  match v:
+    case Mg.View1b{+m2, +a2, +b2, +c2, X, r, px, ko, eq}:
+      +s = same_row(k, w, rows, M, ok, Mg.Idx(t), m, a, b, c, m2, a2, b2, c2, i, Mg.Rowed.in(w, t, m2, a2, b2, c2, T, r))
+      g(X, (%Same4.eb(m, a, b, c, m2, a2, b2, c2, s) : Mg.Is<N, w, _, X>; px))
+
+def unm_2a(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, -m: U32, -a: U32, -b: U32, -c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, v: Mg.View2<N, w, t, Mg.Knd(t), T>, g: @-X: Bk.Term -> Mg.Is<N, w, a, X> -> Empty) -> Empty:
+  match v:
+    case Mg.View2{+m2, +a2, +b2, +c2, X, Y, r, px, py, ko, eq}:
+      +s = same_row(k, w, rows, M, ok, Mg.Idx(t), m, a, b, c, m2, a2, b2, c2, i, Mg.Rowed.in(w, t, m2, a2, b2, c2, T, r))
+      g(X, (%Same4.ea(m, a, b, c, m2, a2, b2, c2, s) : Mg.Is<N, w, _, X>; px))
+
+def unm_2b(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, -m: U32, -a: U32, -b: U32, -c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, v: Mg.View2<N, w, t, Mg.Knd(t), T>, g: @-X: Bk.Term -> Mg.Is<N, w, b, X> -> Empty) -> Empty:
+  match v:
+    case Mg.View2{+m2, +a2, +b2, +c2, X, Y, r, px, py, ko, eq}:
+      +s = same_row(k, w, rows, M, ok, Mg.Idx(t), m, a, b, c, m2, a2, b2, c2, i, Mg.Rowed.in(w, t, m2, a2, b2, c2, T, r))
+      g(Y, (%Same4.eb(m, a, b, c, m2, a2, b2, c2, s) : Mg.Is<N, w, _, Y>; py))
+
+def unm_2b_b(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, -m: U32, -a: U32, -b: U32, -c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, v: Mg.View2b<N, w, t, Mg.Knd(t), T>, g: @-X: Bk.Term -> Mg.Is<N, w, b, X> -> Empty) -> Empty:
+  match v:
+    case Mg.View2b{+m2, +a2, +b2, +c2, X, Y, r, px, py, ko, eq}:
+      +s = same_row(k, w, rows, M, ok, Mg.Idx(t), m, a, b, c, m2, a2, b2, c2, i, Mg.Rowed.in(w, t, m2, a2, b2, c2, T, r))
+      g(X, (%Same4.eb(m, a, b, c, m2, a2, b2, c2, s) : Mg.Is<N, w, _, X>; px))
+
+def unm_2b_c(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, -m: U32, -a: U32, -b: U32, -c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, v: Mg.View2b<N, w, t, Mg.Knd(t), T>, g: @-X: Bk.Term -> Mg.Is<N, w, c, X> -> Empty) -> Empty:
+  match v:
+    case Mg.View2b{+m2, +a2, +b2, +c2, X, Y, r, px, py, ko, eq}:
+      +s = same_row(k, w, rows, M, ok, Mg.Idx(t), m, a, b, c, m2, a2, b2, c2, i, Mg.Rowed.in(w, t, m2, a2, b2, c2, T, r))
+      g(Y, (%Same4.ec(m, a, b, c, m2, a2, b2, c2, s) : Mg.Is<N, w, _, Y>; py))
+
+def unm_3a(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, -m: U32, -a: U32, -b: U32, -c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, v: Mg.View3<N, w, t, Mg.Knd(t), T>, g: @-X: Bk.Term -> Mg.Is<N, w, a, X> -> Empty) -> Empty:
+  match v:
+    case Mg.View3{+m2, +a2, +b2, +c2, X, Y, Z, r, px, py, pz, eq}:
+      +s = same_row(k, w, rows, M, ok, Mg.Idx(t), m, a, b, c, m2, a2, b2, c2, i, Mg.Rowed.in(w, t, m2, a2, b2, c2, T, r))
+      g(X, (%Same4.ea(m, a, b, c, m2, a2, b2, c2, s) : Mg.Is<N, w, _, X>; px))
+
+def unm_3b(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, -m: U32, -a: U32, -b: U32, -c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, v: Mg.View3<N, w, t, Mg.Knd(t), T>, g: @-X: Bk.Term -> Mg.Is<N, w, b, X> -> Empty) -> Empty:
+  match v:
+    case Mg.View3{+m2, +a2, +b2, +c2, X, Y, Z, r, px, py, pz, eq}:
+      +s = same_row(k, w, rows, M, ok, Mg.Idx(t), m, a, b, c, m2, a2, b2, c2, i, Mg.Rowed.in(w, t, m2, a2, b2, c2, T, r))
+      g(Y, (%Same4.eb(m, a, b, c, m2, a2, b2, c2, s) : Mg.Is<N, w, _, Y>; py))
+
+def unm_3c(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, -m: U32, -a: U32, -b: U32, -c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, v: Mg.View3<N, w, t, Mg.Knd(t), T>, g: @-X: Bk.Term -> Mg.Is<N, w, c, X> -> Empty) -> Empty:
+  match v:
+    case Mg.View3{+m2, +a2, +b2, +c2, X, Y, Z, r, px, py, pz, eq}:
+      +s = same_row(k, w, rows, M, ok, Mg.Idx(t), m, a, b, c, m2, a2, b2, c2, i, Mg.Rowed.in(w, t, m2, a2, b2, c2, T, r))
+      g(Z, (%Same4.ec(m, a, b, c, m2, a2, b2, c2, s) : Mg.Is<N, w, _, Z>; pz))
+
+# t has no meaning in N where it has a leaf of a cut name
+def unmeant(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, u: Mg.Unmeant<N, w, t>, p: Mg.Is<N, w, t, T>) -> Empty:
+  match u:
+    case Mg.Unmeant.leaf{f, k3, hk, cu}:
+      unmeant_leaf(N, t, T, k3, cu, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T); Mg.Is.view.at(N, w, t, T, p)))
+    case Mg.Unmeant.a{m, a, b, c, f, i, u}:
+      unm_1(N, k, w, rows, M, ok, t, T, m, a, b, c, i, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T); Mg.Is.view.at(N, w, t, T, p)), X => q => unmeant(N, k, w, rows, M, ok, a, X, u, q))
+    case Mg.Unmeant.b{m, a, b, c, f, i, u}:
+      unm_1b(N, k, w, rows, M, ok, t, T, m, a, b, c, i, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T); Mg.Is.view.at(N, w, t, T, p)), X => q => unmeant(N, k, w, rows, M, ok, b, X, u, q))
+    case Mg.Unmeant.ab_a{m, a, b, c, f, i, u}:
+      unm_2a(N, k, w, rows, M, ok, t, T, m, a, b, c, i, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T); Mg.Is.view.at(N, w, t, T, p)), X => q => unmeant(N, k, w, rows, M, ok, a, X, u, q))
+    case Mg.Unmeant.ab_b{m, a, b, c, f, i, u}:
+      unm_2b(N, k, w, rows, M, ok, t, T, m, a, b, c, i, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T); Mg.Is.view.at(N, w, t, T, p)), X => q => unmeant(N, k, w, rows, M, ok, b, X, u, q))
+    case Mg.Unmeant.bc_b{m, a, b, c, f, i, u}:
+      unm_2b_b(N, k, w, rows, M, ok, t, T, m, a, b, c, i, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T); Mg.Is.view.at(N, w, t, T, p)), X => q => unmeant(N, k, w, rows, M, ok, b, X, u, q))
+    case Mg.Unmeant.bc_c{m, a, b, c, f, i, u}:
+      unm_2b_c(N, k, w, rows, M, ok, t, T, m, a, b, c, i, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T); Mg.Is.view.at(N, w, t, T, p)), X => q => unmeant(N, k, w, rows, M, ok, c, X, u, q))
+    case Mg.Unmeant.abc_a{m, a, b, c, f, i, u}:
+      unm_3a(N, k, w, rows, M, ok, t, T, m, a, b, c, i, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T); Mg.Is.view.at(N, w, t, T, p)), X => q => unmeant(N, k, w, rows, M, ok, a, X, u, q))
+    case Mg.Unmeant.abc_b{m, a, b, c, f, i, u}:
+      unm_3b(N, k, w, rows, M, ok, t, T, m, a, b, c, i, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T); Mg.Is.view.at(N, w, t, T, p)), X => q => unmeant(N, k, w, rows, M, ok, b, X, u, q))
+    case Mg.Unmeant.abc_c{m, a, b, c, f, i, u}:
+      unm_3c(N, k, w, rows, M, ok, t, T, m, a, b, c, i, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T); Mg.Is.view.at(N, w, t, T, p)), X => q => unmeant(N, k, w, rows, M, ok, c, X, u, q))

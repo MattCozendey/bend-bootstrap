@@ -273,6 +273,16 @@ def known_fact(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T: Bk.Term, +t: U32, +t2: U32
       Known.some{R, pr, tr,
         St.May.yes{(%Sl.is_one(c, w, m, ok, t, T2, T, (%Equal.sym(U32, t, t2, et) : St.Is(c, w, _, T2); pt2), pt) : MF.Run<St.Ctx.ds(c), _, R>; q)}}
 
+# a fact on a number without meaning is of no number that the check has
+def lost_hit(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T: Bk.Term, +t: U32, +t2: U32, +stamp: U32, +s: U32, -r: U32, b: Bool, e: {U32.is_zero(U32.or(U32.xor(stamp, s), U32.xor(t, t2))) == b : Bool},
+  ok: St.Ok<c, w, m>, pt: St.Is(c, w, t, T), u: Mg.Unmeant<St.Ctx.N(c), w, t2>) -> Known<c, w, m, T, Bool.pick(U32, b, r, 0)>:
+  match b:
+    case False{}:
+      Known.none{{==}}
+    case True{}:
+      +et = right_of({stamp == s : U32}, {t == t2 : U32}, zero_word(stamp, s, t, t2, e))
+      Empty.absurd(Known<c, w, m, T, r>, Sl.unmeant_ok(c, w, m, ok, t, T, (%Equal.sym(U32, t, t2, et) : Mg.Unmeant<St.Ctx.N(c), w, _>; u), pt))
+
 def far_hit(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T: Bk.Term, -x: S.Weak, +stamp: U32, +t: U32, ok: St.Ok<c, w, m>, pt: St.Is(c, w, t, T), p: St.FactW<St.Ctx.N(c), St.Ctx.ds(c), w, x>) -> Known<c, w, m, T, E.Weak.hit(x, stamp, t)>:
   match p:
     case St.FactW.none{ex}:
@@ -281,6 +291,9 @@ def far_hit(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T: Bk.Term, -x: S.Weak, +stamp: 
     case St.FactW.is{+s, +t2, +r, ex, nz, +T2, +R, pt2, pr, q0, q, tr, _}:
       %Equal.sym(S.Weak, x, S.Weak{s, t2, r}, ex) : Known<c, w, m, T, E.Weak.hit(_, stamp, t)>
       known_fact(c, w, m, T, t, t2, T2, stamp, s, R, r, U32.is_zero(U32.or(U32.xor(stamp, s), U32.xor(t, t2))), {==}, ok, pt, pt2, pr, tr, q)
+    case St.FactW.lost{+s, +t2, +r, ex, nz, u, _}:
+      %Equal.sym(S.Weak, x, S.Weak{s, t2, r}, ex) : Known<c, w, m, T, E.Weak.hit(_, stamp, t)>
+      lost_hit(c, w, m, T, t, t2, stamp, s, r, U32.is_zero(U32.or(U32.xor(stamp, s), U32.xor(t, t2))), {==}, ok, pt, u)
 
 def weak_got_far(
   -c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +x: St.World,

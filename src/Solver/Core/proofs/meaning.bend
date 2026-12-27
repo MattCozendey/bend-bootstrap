@@ -623,3 +623,47 @@ def Is.view.at(-N: Names, -w: Rows, -t: U32, -T: Bk.Term, p: Is<N, w, t, T>) -> 
 def Is.view(-N: Names, -w: Rows, -t: U32, -T: Bk.Term, p: Is<N, w, t, T>, -k: Nat, ek: {Knd(t) == k : Nat}) -> Viewed(N, w, t, Form(k), k, T):
   %ek : Viewed(N, w, t, Form(_), _, T)
   Is.view.at(N, w, t, T, p)
+
+# No meaning
+# ----------
+
+# t has no meaning in N: under it is a leaf of a cut name (part_cut.bend)
+type Unmeant<-N: Names, -w: Rows, -t: U32> is Data:
+  Unmeant.leaf{f: {Form(Knd(t)) == 0n : Nat}, k3: {Knd(t) == 3n : Nat}, hk: {Names.has(N, S.Ref.at(t)) == True{} : Bool}, cu: {Names.cut(N, S.Ref.at(t)) == True{} : Bool}}
+  Unmeant.a{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 1n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, a>}
+  Unmeant.b{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 2n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, b>}
+  Unmeant.ab_a{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 3n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, a>}
+  Unmeant.ab_b{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 3n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, b>}
+  Unmeant.bc_b{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 4n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, b>}
+  Unmeant.bc_c{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 4n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, c>}
+  Unmeant.abc_a{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 5n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, a>}
+  Unmeant.abc_b{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 5n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, b>}
+  Unmeant.abc_c{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 5n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, c>}
+
+def Rowed.in(-w: Rows, -t: U32, -m: U32, -a: U32, -b: U32, -c: U32, -T: Bk.Term, r: Rowed<w, t, m, a, b, c, T>) -> In<w, Ent{Idx(t), m, a, b, c}>:
+  match r:
+    case Rowed{i, _, _, _, _}:
+      i
+
+def Unmeant.up(-N: Names, -w: Rows, -w2: Rows, +x: Ext<w, w2>, -t: U32, u: Unmeant<N, w, t>) -> Unmeant<N, w2, t>:
+  match u:
+    case Unmeant.leaf{f, k3, hk, cu}:
+      Unmeant.leaf{f, k3, hk, cu}
+    case Unmeant.a{m, a, b, c, f, i, u}:
+      Unmeant.a{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, a, u)}
+    case Unmeant.b{m, a, b, c, f, i, u}:
+      Unmeant.b{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, b, u)}
+    case Unmeant.ab_a{m, a, b, c, f, i, u}:
+      Unmeant.ab_a{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, a, u)}
+    case Unmeant.ab_b{m, a, b, c, f, i, u}:
+      Unmeant.ab_b{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, b, u)}
+    case Unmeant.bc_b{m, a, b, c, f, i, u}:
+      Unmeant.bc_b{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, b, u)}
+    case Unmeant.bc_c{m, a, b, c, f, i, u}:
+      Unmeant.bc_c{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, c, u)}
+    case Unmeant.abc_a{m, a, b, c, f, i, u}:
+      Unmeant.abc_a{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, a, u)}
+    case Unmeant.abc_b{m, a, b, c, f, i, u}:
+      Unmeant.abc_b{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, b, u)}
+    case Unmeant.abc_c{m, a, b, c, f, i, u}:
+      Unmeant.abc_c{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, c, u)}

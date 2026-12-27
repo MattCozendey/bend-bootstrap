@@ -232,6 +232,15 @@ def old_no(+m: St.M, +g2: U32, +x: U32, -P: Data, lt: {St.Lt(g2, St.M.g(m)) == T
 # Facts of all defs
 # -----------------
 
+# the number a2 or b2 means nothing, and the entry is not one of a and b
+def lost_no(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, +a2: U32, +b2: U32,
+  y: Bool, u: Mg.Unmeant<St.Ctx.N(c), w, Bool.pick(U32, y, a2, b2)>, +h: {U32.is_zero(U32.or(U32.xor(a, a2), U32.xor(b, b2))) == True{} : Bool}) -> Empty:
+  match y:
+    case True{}:
+      Sl.unmeant_ok(c, w, m, ok, a, A, (%Equal.sym(U32, a, a2, Ct.u_xor(a, a2, Ct.u_or_l(U32.xor(a, a2), U32.xor(b, b2), h))) : Mg.Unmeant<St.Ctx.N(c), w, _>; u), one_p(c, w, m, l, a, A, oa))
+    case False{}:
+      Sl.unmeant_ok(c, w, m, ok, b, B, (%Equal.sym(U32, b, b2, Ct.u_xor(b, b2, Ct.u_or_r(U32.xor(a, a2), U32.xor(b, b2), h))) : Mg.Unmeant<St.Ctx.N(c), w, _>; u), one_p(c, w, m, l, b, B, ob))
+
 def fact_val.go(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
   -v: U32, z: Bool, ez: {U32.is_zero(v) == z : Bool}, y: {U32.is_zero(v) == False{} : Bool} -> St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>
@@ -260,6 +269,18 @@ def fact_hit(
       fact_val(c, w, m, ok, l, a, b, A, B, oa, ob, Q, i, r,
         _ => kept(c, w, m, ok, l, a, b, A, B, oa, ob, a2, b2, A2, B2, pa, pb, St.May.yes{q}, Ct.u_or_r(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)), eh)))
 
+def fact_lost(
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
+  +stamp: U32, +s2: U32, +a2: U32, +b2: U32, +r: U32, y: Bool, u: Mg.Unmeant<St.Ctx.N(c), w, Bool.pick(U32, y, a2, b2)>, h: Bool,
+  eh: {U32.is_zero(U32.or(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)))) == h : Bool}
+) -> Asked<c, w, m, Cv.Ask.known(Cv.Known{St.st(m), Bool.pick(Nat, U32.is_zero(Bool.pick(U32, h, r, 0)), 0n, 2n)}, l, a, b), Q>:
+  match h:
+    case False{}:
+      fact_val(c, w, m, ok, l, a, b, A, B, oa, ob, Q, i, 0, z => Ar.no(St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>, Equal.sym(Bool, True{}, False{}, z)))
+    case True{}:
+      fact_val(c, w, m, ok, l, a, b, A, B, oa, ob, Q, i, r,
+        _ => Empty.absurd(St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>, lost_no(c, w, m, ok, l, a, b, A, B, oa, ob, a2, b2, y, u, Ct.u_or_r(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)), eh))))
+
 def fact_at(
   +c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open: Bool,
   +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, l, a, A>, +ob: One<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, l, b, B>, -Q: Data, i: Mays<St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
@@ -274,6 +295,12 @@ def fact_at(
     case St.FactS.is{+s2, +a2, +b2, +r, e, nz, +A2, +B2, +pa, +pb, q0, +q, _}:
       %Equal.sym(S.Same, x, S.Same{s2, a2, b2, r}, e) : Asked<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, Cv.Ask.known(Cv.Same.all(E.Fact.seen(E.Fact.got((Ar.arr(S.Same, same), _), stamp, a, b, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open), Ar.arr(S.Row, rows), left, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new)), l, a, b), Q>
       fact_hit(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok, l, a, b, A, B, oa, ob, Q, i, stamp, s2, a2, b2, r, A2, B2, pa, pb, q, U32.is_zero(U32.or(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)))), {==})
+    case St.FactS.lost{+s2, +a2, +b2, +r, e, nz, u, _}:
+      %Equal.sym(S.Same, x, S.Same{s2, a2, b2, r}, e) : Asked<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, Cv.Ask.known(Cv.Same.all(E.Fact.seen(E.Fact.got((Ar.arr(S.Same, same), _), stamp, a, b, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open), Ar.arr(S.Row, rows), left, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new)), l, a, b), Q>
+      fact_lost(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok, l, a, b, A, B, oa, ob, Q, i, stamp, s2, a2, b2, r, True{}, u, U32.is_zero(U32.or(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)))), {==})
+    case St.FactS.lost_b{+s2, +a2, +b2, +r, e, nz, u, _}:
+      %Equal.sym(S.Same, x, S.Same{s2, a2, b2, r}, e) : Asked<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, Cv.Ask.known(Cv.Same.all(E.Fact.seen(E.Fact.got((Ar.arr(S.Same, same), _), stamp, a, b, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open), Ar.arr(S.Row, rows), left, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new)), l, a, b), Q>
+      fact_lost(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok, l, a, b, A, B, oa, ob, Q, i, stamp, s2, a2, b2, r, False{}, u, U32.is_zero(U32.or(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)))), {==})
 
 def fact_world(
   +c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +x: St.World,

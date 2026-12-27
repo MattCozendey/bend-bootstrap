@@ -210,6 +210,8 @@ def factw_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x:
       St.FactW.none{e}
     case St.FactW.is{s, +t, +r, e, nz, +T, +R, pt, pr, q, q2, tr, nn}:
       St.FactW.is{s, t, r, e, nz, T, R, Mg.Is.up(N, w, w2, x, t, T, pt), Mg.Is.up(N, w, w2, x, r, R, pr), q, q2, tr, nn}
+    case St.FactW.lost{s, t, r, e, nz, u, nn}:
+      St.FactW.lost{s, t, r, e, nz, Mg.Unmeant.up(N, w, w2, x, t, u), nn}
 
 def factws_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, -a: Ar.Tree<S.Weak>, p: Ar.All<S.Weak, h => St.FactW<N, ds, w, h>, a>) -> Ar.All<S.Weak, h => St.FactW<N, ds, w2, h>, a>:
   match p:
@@ -224,6 +226,10 @@ def facts_one_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows,
       St.FactS.none{e}
     case St.FactS.is{s, +a, +b, r, e, nz, +A, +B, pa, pb, q, q2, nn}:
       St.FactS.is{s, a, b, r, e, nz, A, B, Mg.Is.up(N, w, w2, x, a, A, pa), Mg.Is.up(N, w, w2, x, b, B, pb), q, q2, nn}
+    case St.FactS.lost{s, a, b, r, e, nz, u, nn}:
+      St.FactS.lost{s, a, b, r, e, nz, Mg.Unmeant.up(N, w, w2, x, a, u), nn}
+    case St.FactS.lost_b{s, a, b, r, e, nz, u, nn}:
+      St.FactS.lost_b{s, a, b, r, e, nz, Mg.Unmeant.up(N, w, w2, x, b, u), nn}
 
 def facts_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, -a: Ar.Tree<S.Same>, p: Ar.All<S.Same, h => St.FactS<N, ds, w, h>, a>) -> Ar.All<S.Same, h => St.FactS<N, ds, w2, h>, a>:
   match p:

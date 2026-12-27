@@ -332,3 +332,53 @@ def rows_mark(-k: Bool, +M: Nat, +M2: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.
       Unit{}
     case Con{+h, +t}:
       row_mark(k, M, M2, h, t, all, rows, ok, nc, g => rows_mark(k, M, M2, t, all, rows, g, St.row_rest(k, M, h, t, all, rows, ok)))
+
+# a term without meaning has none in the rows that stay
+def in_old(-k: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), +t: U32, +m: U32, +a: U32, +b: U32, +c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Old<a, b, c, 0>:
+  rowed_whole(k, w, rows, t, m, a, b, c, R.whole(k, M, w, w, rows, Mg.Idx(t), m, a, b, c, i, ok), nt)
+
+def in_old_l(-k: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, lt: Live<t>, +m: U32, +a: U32, +b: U32, +c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Old<a, b, c, 0>:
+  match lt:
+    case Live{+x, +e}:
+      in_old(k, M, w, rows, ok, x, m, a, b, c, (%Equal.sym(U32, x, t, e) : Mg.In<w, Mg.Ent{Mg.Idx(_), m, a, b, c}>; i), (%Equal.sym(U32, x, t, e) : {Mg.Ref.is_new(_) == False{} : Bool}; nt))
+
+def in_base_l(-w: Mg.Rows, -t: U32, lt: Live<t>, +m: U32, +a: U32, +b: U32, +c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Mg.In<St.Base(w), Mg.Ent{Mg.Idx(t), m, a, b, c}>:
+  match lt:
+    case Live{+x, +e}:
+      %e : Mg.In<St.Base(w), Mg.Ent{Mg.Idx(_), m, a, b, c}>
+      in_base(w, Mg.Idx(x), m, a, b, c, (%Equal.sym(U32, x, t, e) : Mg.In<w, Mg.Ent{Mg.Idx(_), m, a, b, c}>; i), idx_old(x, (%Equal.sym(U32, x, t, e) : {Mg.Ref.is_new(_) == False{} : Bool}; nt)))
+
+def unmeant_base.go(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, u: Mg.Unmeant<N, w, t>, +lt: Live<t>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Mg.Unmeant<N, St.Base(w), t>:
+  match u:
+    case Mg.Unmeant.leaf{f, k3, hk, cu}:
+      Mg.Unmeant.leaf{f, k3, hk, cu}
+    case Mg.Unmeant.a{+m, +a, +b, +c, f, +i, u}:
+      +o = in_old_l(k, M, w, rows, ok, t, lt, m, a, b, c, i, nt)
+      Mg.Unmeant.a{m, a, b, c, f, in_base_l(w, t, lt, m, a, b, c, i, nt), unmeant_base.go(k, M, N, w, rows, ok, a, u, Live{a, {==}}, Old.na(a, b, c, 0, o))}
+    case Mg.Unmeant.b{+m, +a, +b, +c, f, +i, u}:
+      +o = in_old_l(k, M, w, rows, ok, t, lt, m, a, b, c, i, nt)
+      Mg.Unmeant.b{m, a, b, c, f, in_base_l(w, t, lt, m, a, b, c, i, nt), unmeant_base.go(k, M, N, w, rows, ok, b, u, Live{b, {==}}, Old.nb(a, b, c, 0, o))}
+    case Mg.Unmeant.ab_a{+m, +a, +b, +c, f, +i, u}:
+      +o = in_old_l(k, M, w, rows, ok, t, lt, m, a, b, c, i, nt)
+      Mg.Unmeant.ab_a{m, a, b, c, f, in_base_l(w, t, lt, m, a, b, c, i, nt), unmeant_base.go(k, M, N, w, rows, ok, a, u, Live{a, {==}}, Old.na(a, b, c, 0, o))}
+    case Mg.Unmeant.ab_b{+m, +a, +b, +c, f, +i, u}:
+      +o = in_old_l(k, M, w, rows, ok, t, lt, m, a, b, c, i, nt)
+      Mg.Unmeant.ab_b{m, a, b, c, f, in_base_l(w, t, lt, m, a, b, c, i, nt), unmeant_base.go(k, M, N, w, rows, ok, b, u, Live{b, {==}}, Old.nb(a, b, c, 0, o))}
+    case Mg.Unmeant.bc_b{+m, +a, +b, +c, f, +i, u}:
+      +o = in_old_l(k, M, w, rows, ok, t, lt, m, a, b, c, i, nt)
+      Mg.Unmeant.bc_b{m, a, b, c, f, in_base_l(w, t, lt, m, a, b, c, i, nt), unmeant_base.go(k, M, N, w, rows, ok, b, u, Live{b, {==}}, Old.nb(a, b, c, 0, o))}
+    case Mg.Unmeant.bc_c{+m, +a, +b, +c, f, +i, u}:
+      +o = in_old_l(k, M, w, rows, ok, t, lt, m, a, b, c, i, nt)
+      Mg.Unmeant.bc_c{m, a, b, c, f, in_base_l(w, t, lt, m, a, b, c, i, nt), unmeant_base.go(k, M, N, w, rows, ok, c, u, Live{c, {==}}, Old.nc(a, b, c, 0, o))}
+    case Mg.Unmeant.abc_a{+m, +a, +b, +c, f, +i, u}:
+      +o = in_old_l(k, M, w, rows, ok, t, lt, m, a, b, c, i, nt)
+      Mg.Unmeant.abc_a{m, a, b, c, f, in_base_l(w, t, lt, m, a, b, c, i, nt), unmeant_base.go(k, M, N, w, rows, ok, a, u, Live{a, {==}}, Old.na(a, b, c, 0, o))}
+    case Mg.Unmeant.abc_b{+m, +a, +b, +c, f, +i, u}:
+      +o = in_old_l(k, M, w, rows, ok, t, lt, m, a, b, c, i, nt)
+      Mg.Unmeant.abc_b{m, a, b, c, f, in_base_l(w, t, lt, m, a, b, c, i, nt), unmeant_base.go(k, M, N, w, rows, ok, b, u, Live{b, {==}}, Old.nb(a, b, c, 0, o))}
+    case Mg.Unmeant.abc_c{+m, +a, +b, +c, f, +i, u}:
+      +o = in_old_l(k, M, w, rows, ok, t, lt, m, a, b, c, i, nt)
+      Mg.Unmeant.abc_c{m, a, b, c, f, in_base_l(w, t, lt, m, a, b, c, i, nt), unmeant_base.go(k, M, N, w, rows, ok, c, u, Live{c, {==}}, Old.nc(a, b, c, 0, o))}
+
+def unmeant_base(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), +t: U32, u: Mg.Unmeant<N, w, t>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Mg.Unmeant<N, St.Base(w), t>:
+  unmeant_base.go(k, M, N, w, rows, ok, t, u, Live{t, {==}}, nt)
