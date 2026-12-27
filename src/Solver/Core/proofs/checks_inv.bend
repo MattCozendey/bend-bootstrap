@@ -9,6 +9,9 @@ import ../solver.bend as V
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
 import ./checks_go.bend as Go
+import ./checks_first.bend as Fi
+import ../ones.bend as On
+import ../rest.bend as Y
 import ./solver_inv.bend as Inv
 import ./checks_kept.bend as Kk
 import ../../../Theory/proofs/run_type_fits.bend as Rf
@@ -153,3 +156,109 @@ def pay_out(c: Ctx, +i: D.Instance, -names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>,
     case Ctx{+ks, _, +s} V.Run{+j, +l} Sp.And{_, Inr{h}}:
       Go.After.more{Go.wait_keep(t, V.Run{j, l}, 1n+s, ks, Sl.Instance.open(i), h)}
 
+
+# The stage of a question
+# -----------------------
+
+def U(+ks: Names(), +q: D.Question, +s: Nat, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, n: Nat, w: V.Work) -> Data:
+  Pay.U(Ctx{ks, q, s}, i, names, over, [q], n, w)
+
+# the work from t begins as begins says: settled, or the run that serves the question comes next, with fuel for it
+def began_u(+m: Nat, w: V.Work, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), +hb: Kk.Is(Th.Names.within(ks, Sl.Defs.names(Sp.Stay.book(i)))),
+  +s: Nat, +s0: Nat, l0: Go.Le(s, s0), hn: Go.Le(1n, 1n+m), big: Go.Big(1n+m, V.Names.part(ks, V.Tried.x(t))), +hk: Go.Part.held(ks, V.Tried.x(t)),
+  -out: Data, fin: out -> Go.Settled(ks, Sl.Instance.open(i), over, t), b: Go.Began<w, t, ks, Sl.Instance.open(i), s0, out>) -> U(ks, q, s, i, names, over, 1n+m, w):
+  match b:
+    case Go.Began.idle{e, done}:
+      %Equal.sym(V.Work, w, V.Work.idle{t}, e) : U(ks, q, s, i, names, over, 1n+m, _)
+      Sp.And{Sp.And{Sp.And{{==}, ea}, hb}, Inr{Go.After.done{fin(done)}}}
+    case Go.Began.run{+step, +runs, V.Run{+j, +left}, e, +le, Sp.And{Sp.And{Sp.And{+ep, small}, cost}, +sv}}:
+      +x = V.Tried.x(t)
+      +open = Sl.Instance.open(i)
+      +c = V.Names.part(ks, x)
+      +two = Go.serves_job(j, left, step, ks, c, open, sv)
+      +hl = E.And.l(Go.Le(step, Go.Job.step(j)), {V.Job.serves(j, ks, c, open) == True{} : Bool}, two)
+      +hs = E.And.r(Go.Le(step, Go.Job.step(j)), {V.Job.serves(j, ks, c, open) == True{} : Bool}, two)
+      +ex = Equal.sym(Sh.Shelf, V.Tried.x(Go.Runs(t, runs)), x, Go.runs_x(t, runs))
+      %Equal.sym(V.Work, w, V.Work.run{Go.Runs(t, runs), V.Run{j, left}}, e) : U(ks, q, s, i, names, over, 1n+m, _)
+      Sp.And{Sp.And{Sp.And{{==}, ea}, hb}, Inl{Sp.And{Sp.And{hn, big(left, small, cost)},
+        Go.Starts{
+          (%ex : {V.Job.serves(j, ks, V.Names.part(ks, _), open) == True{} : Bool}; hs),
+          K.le.trans(s, step, Go.Job.step(j), K.le.trans(s, s0, step, l0, le), hl),
+          (%ex : {Go.Job.part(j) == V.Names.part(Go.Job.asked(j), _) : V.Part}; ep),
+          (%ex : {Y.Names.in(ks, V.Part.s(V.Names.part(ks, _))) == True{} : Bool}; hk),
+          Go.serves_stays(j, left, step, ks, c, open, sv)}}}}
+
+# the stage after the work: k gets the work with the stage that it comes to. The core that stays is looked at once
+def stage_inv(+n: Nat, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, n), big: Go.Big(n, V.Names.part(ks, V.Tried.x(t))),
+  +hk: Go.Part.held(ks, V.Tried.x(t)), hs: Go.Rests(t), +s: Nat, +fits: Bool, st: V.Stay, +h: Sp.Tried.Ok(i, t), hss: Sp.Stay.Ok(st, Sp.Stay.book(i)),
+  +hf: {fits == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
+  +ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +hb: Kk.Is(Th.Names.within(ks, Sl.Defs.names(Sp.Stay.book(i)))),
+  g: Go.Stage<ks, Sl.Instance.open(i), over, s, t>) -> Go.By(x => Go.Stage<ks, Sl.Instance.open(i), over, 1n+s, x>, V.Work.all(n, t, i, names, over, [q], True{}, fits, st)):
+  match n g:
+    case 0n Go.Stage.done{+h0}:
+      R => k => k((V.Worked{0n, t}, st), Go.Stage.done{h0})
+    case 1n++m Go.Stage.done{+h0}:
+      R => k => (%Equal.sym(V.Work, Go.Wo(t, i, names, over, q, True{}), V.Work.idle{t}, Go.settled_idle(t, i, names, over, q, True{}, ks, ea, h0)) : R(V.Work.go(1n+m, _, i, names, over, [q], True{}, V.Stay.or(fits, st, V.Tried.x(t))))
+        k((V.Worked{1n+m, t}, V.Stay.or(fits, st, V.Tried.x(t))), Go.Stage.done{h0}))
+    case 0n Go.Stage.at{_}:
+      K.ff(Go.By(x => Go.Stage<ks, Sl.Instance.open(i), over, 1n+s, x>, V.Work.all(0n, t, i, names, over, [q], True{}, fits, st)), hn)
+    case 1n++m Go.Stage.at{l0}:
+      +open = Sl.Instance.open(i)
+      R => k => Inv.all_on(~Ctx, ~c => j => ns => ov => qs => n => w => Pay.U(c, j, ns, ov, qs, n, w), ~c => j => ns => ov => qs => y => Pay.F(c, j, ns, ov, qs, y),
+        ~c => j => ns => ov => qs => ag => m => t => r => l => u => hu => ri => pay_step(c, j, ns, ov, qs, ag, m, t, r, l, u, hu, ri),
+        ~c => j => ns => ov => qs => m => t => r => l => hu => pay_wait(c, j, ns, ov, qs, m, t, r, l, hu),
+        ~c => j => ns => ov => qs => n => t => hu => pay_idle(c, j, ns, ov, qs, n, t, hu),
+        ~c => j => ns => ov => qs => t => r => hu => pay_out(c, j, ns, ov, qs, t, r, hu),
+        Ctx{ks, q, s}, 1n+m, t, i, names, over, [q], True{}, fits, st, h, hss, hf, ew,
+        began_u(m, Go.Wo(t, i, names, over, q, True{}), t, i, names, over, q, ks, ea, hb, s, Go.Step(ks, open, t), l0, hn, big, hk, Go.Settled(ks, open, over, t), d => d, Go.begins(t, i, names, over, q, ks, ea, hs)), R,
+        y => ok => gr => hs2 => f => k(y, Go.stage_of(ks, open, over, s, Go.Worked.t(Pair.fst(V.Worked, V.Stay, y)), f)))
+
+def Then(+i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +ws: List<&2, V.Want>) -> V.Work:
+  V.Work.then(Bool.or(V.Wants.any(ws), True{}), ws, u => V.Wants.of([q], names, True{}, x, ps, os, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g)
+
+# the first page, from what the first look at the question wants: k gets the work with the stage that it comes to
+def first_start(+m: Nat, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, 1n+m),
+  +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, big: Go.Big(1n+m, V.Names.part(ks, x)), +hk: Go.Part.held(ks, x), hs: Go.Rests(V.Tried{w, x, ps, os, fs, rs, g}),
+  +a: List<&2, V.Want>, +ea2: {V.Wants.of([q], names, False{}, x, ps, os, fs, Sl.Instance.open(i), over) == a : List<&2, V.Want>}, +fits: Bool, st: V.Stay, +h: Sp.Tried.Ok(i, V.Tried{w, x, ps, os, fs, rs, g}), hss: Sp.Stay.Ok(st, Sp.Stay.book(i)),
+  +hf: {fits == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
+  +ew: {w == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +hb: Kk.Is(Th.Names.within(ks, Sl.Defs.names(Sp.Stay.book(i)))),
+  b: Fi.Start<a, ks, Fi.Out<x, ps, os, fs, ks, Sl.Instance.open(i), over>>) ->
+  Go.By(y => Go.Stage<ks, Sl.Instance.open(i), over, 1n, y>, V.Work.all(1n+m, V.Tried{w, x, ps, os, fs, rs, g}, i, names, over, [q], False{}, fits, st)):
+  match b:
+    case Fi.Start.none{+e, o}:
+      +open = Sl.Instance.open(i)
+      +t = {V.Tried{w, x, ps, os, fs, rs, g} : V.Tried}
+      +ws = V.Wants.of([q], names, False{}, x, ps, os, fs, open, over)
+      R => k => (%Equal.sym(List<&2, V.Want>, ws, Nil{}, Equal.trans(List<&2, V.Want>, ws, a, Nil{}, ea2, e)) :
+          R(V.Work.go(1n+m, Then(i, names, over, q, w, x, ps, os, fs, rs, g, _), i, names, over, [q], False{}, V.Stay.or(fits, st, x)))
+        k((V.Worked{1n+m, t}, V.Stay.or(fits, st, x)), Fi.out_stage(w, x, ps, os, fs, rs, g, ks, open, over, (%Go.wanted_is(False{}, i, names, over, q, False{}, x, ps, os, fs, ks, ea) : {_ == Nil{} : List<&2, V.Want>}; Equal.trans(List<&2, V.Want>, ws, a, Nil{}, ea2, e)), o)))
+    case Fi.Start.one{+step, +e}:
+      +open = Sl.Instance.open(i)
+      +t = {V.Tried{w, x, ps, os, fs, rs, g} : V.Tried}
+      +ws = V.Wants.of([q], names, False{}, x, ps, os, fs, open, over)
+      +work = V.Work.want([V.Want{ks, step}], i, over, w, x, ps, os, fs, rs, g)
+      +ew2 = Equal.trans(List<&2, V.Want>, ws, a, [V.Want{ks, step}], ea2, e)
+      R => k => Inv.all_on(~Ctx, ~c => j => ns => ov => qs => n => w => Pay.U(c, j, ns, ov, qs, n, w), ~c => j => ns => ov => qs => y => Pay.F(c, j, ns, ov, qs, y),
+        ~c => j => ns => ov => qs => ag => m => t => r => l => u => hu => ri => pay_step(c, j, ns, ov, qs, ag, m, t, r, l, u, hu, ri),
+        ~c => j => ns => ov => qs => m => t => r => l => hu => pay_wait(c, j, ns, ov, qs, m, t, r, l, hu),
+        ~c => j => ns => ov => qs => n => t => hu => pay_idle(c, j, ns, ov, qs, n, t, hu),
+        ~c => j => ns => ov => qs => t => r => hu => pay_out(c, j, ns, ov, qs, t, r, hu),
+        Ctx{ks, q, 0n}, 1n+m, t, i, names, over, [q], False{}, fits, st, h, hss, hf, ew,
+        (%Equal.sym(List<&2, V.Want>, ws, [V.Want{ks, step}], ew2) : U(ks, q, 0n, i, names, over, 1n+m, Then(i, names, over, q, w, x, ps, os, fs, rs, g, _));
+          began_u(m, work, t, i, names, over, q, ks, ea, hb, 0n, 0n, {==}, hn, big, hk, Empty, no => Empty.absurd(Go.Settled(ks, open, over, t), no),
+            Go.want_one(0n, step, i, over, w, x, ps, os, fs, rs, g, ks, Empty, K.le.of_zero(step), hs))), R,
+        y => ok => gr => hs2 => f => k(y, Go.stage_of(ks, open, over, 0n, Go.Worked.t(Pair.fst(V.Worked, V.Stay, y)), f)))
+
+# the first page: k gets the work with the stage that it comes to. The core that stays is looked at once
+def first_inv(n: Nat, t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, n), big: Go.Big(n, V.Names.part(ks, V.Tried.x(t))), +hk: Go.Part.held(ks, V.Tried.x(t)), hs: Go.Rests(t),
+  +hm: {Y.Names.meet(ks, over) == False{} : Bool}, +fits: Bool, st: V.Stay, +h: Sp.Tried.Ok(i, t), hss: Sp.Stay.Ok(st, Sp.Stay.book(i)),
+  +hf: {fits == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
+  +ew: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +hb: Kk.Is(Th.Names.within(ks, Sl.Defs.names(Sp.Stay.book(i))))) ->
+  Go.By(y => Go.Stage<ks, Sl.Instance.open(i), over, 1n, y>, V.Work.all(n, t, i, names, over, [q], False{}, fits, st)):
+  match n t:
+    case 0n _:
+      K.ff(Go.By(y => Go.Stage<ks, Sl.Instance.open(i), over, 1n, y>, V.Work.all(0n, t, i, names, over, [q], False{}, fits, st)), hn)
+    case 1n++m V.Tried{+w, +x, +ps, +os, +fs, +rs, +g}:
+      +open = Sl.Instance.open(i)
+      +a = Go.Wanted(False{}, x, ps, os, fs, ks, open, over)
+      first_start(m, i, names, over, q, ks, ea, hn, w, x, ps, os, fs, rs, g, big, hk, hs, a, Go.wanted_is(False{}, i, names, over, q, False{}, x, ps, os, fs, ks, ea), fits, st, h, hss, hf, ew, hb, Fi.start(x, ps, os, fs, ks, open, over, hm))
