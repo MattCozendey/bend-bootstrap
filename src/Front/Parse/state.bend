@@ -234,9 +234,16 @@ def World.over(w: World) -> Bool:
 def Text.host() -> String:
   "Host."
 
+def World.bare.if(c: Bool, +k: X.Bytes) -> X.Bytes:
+  match c:
+    case True{}:
+      Bool.pick(X.Bytes, X.Bytes.starts(Text.host, k), List.drop(&2, Word(8n), k, X.Text.len(Text.host)), k)
+    case False{}:
+      k
+
 # the name that k stands for
 def World.bare(w: World, +k: X.Bytes) -> X.Bytes:
-  Bool.pick(X.Bytes, Bool.and(World.over(w), X.Bytes.starts(Text.host, k)), List.drop(&2, Word(8n), k, X.Text.len(Text.host)), k)
+  World.bare.if(World.over(w), k)
 
 # the number of the name k
 def P.name_id(k: X.Bytes) -> P(U32):

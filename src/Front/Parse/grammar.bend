@@ -81,12 +81,23 @@ def P.sub(+t: String, why: String) -> S.P(Unit):
     hit : Bool <- S.P.take(t)
     S.P.need(hit, why)
 
-def Keyword.any(ks: +List<String>, +k: X.Bytes) -> Bool:
+def Keyword.if(hit: Bool, rest: Unit -> Bool) -> Bool:
+  match hit:
+    case True{}:
+      True{}
+    case False{}:
+      rest(Unit{})
+
+# whether k is one of ks, whose size is n
+def Keyword.go(ks: +List<String>, +k: X.Bytes, +n: Nat) -> Bool:
   match ks:
     case Nil{}:
       False{}
     case Con{+s, r}:
-      Bool.or(Bool.and(X.Bytes.starts(s, k), Nat.is_eq(X.Text.len(s), List.length(&2, Word(8n), k))), Keyword.any(r, k))
+      Keyword.if(Bool.and(Nat.is_eq(X.Text.len(s), n), X.Bytes.starts(s, k)), u => Keyword.go(r, k, n))
+
+def Keyword.any(ks: +List<String>, +k: X.Bytes) -> Bool:
+  Keyword.go(ks, k, List.length(&2, Word(8n), k))
 
 def Keyword.is(k: X.Bytes) -> Bool:
   Keyword.any(["def", "type", "law", "match", "case", "do", "return", "for", "exs", "where", "is", X.Text.import(),
