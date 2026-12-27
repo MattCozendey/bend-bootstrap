@@ -261,6 +261,10 @@ type RuleOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, -v: Bk.Term, -f: U
     ef: {f == 6 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 11n) : Mg.Name}, ev: {v == K.Kt.nat() : Bk.Term},
     e1: Dep<N, ds, Mg.Names.go(K.Kt.names(), 12n), K.Kt.inc()>, e2: Dep<N, ds, Mg.Names.go(K.Kt.names(), 13n), K.Kt.step()>,
     e3: Dep<N, ds, Mg.Names.go(K.Kt.names(), 14n), K.Kt.u32(0n)>}
+  # Word.from_nat of Shared calls Word.zero and Word.inc
+  RuleOk.wnat{
+    ef: {f == 7 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 21n) : Mg.Name}, ev: {v == K.Kt.wnat() : Bk.Term},
+    e1: Dep<N, ds, Mg.Names.go(K.Kt.names(), 13n), K.Kt.step()>, e2: Dep<N, ds, Mg.Names.go(K.Kt.names(), 20n), K.Kt.wzero()>}
 
 # a term that a def may have: no index and no free variable
 def Closed(+T: Bk.Term) -> Bool:

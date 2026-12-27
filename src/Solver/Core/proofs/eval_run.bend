@@ -80,6 +80,9 @@ def halt(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c
     case J.Jobs.count{t0, h, body, k, r, H, q, z, ys, Z, X, YS, e, he, fa, eH, bs, ps, pr, tr, rz}:
       %Equal.sym(E.Job, j, E.Job.count{St.st(m), t0, h, E.Args.arg{q, z, ys}, body, k, r}, e) : J.Got(c, w, m, T0, E.Job.halt(_))
       halted(c, w, m, ok, hc, T0)
+    case J.Jobs.wcount{t0, h, body, wd, k, r, H, q, z, q2, y, ys, Z, Y, X, YS, e, he, fa, eH, bs, ps, pr, tr, rz, ry}:
+      %Equal.sym(E.Job, j, E.Job.wcount{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, body, wd, k, r}, e) : J.Got(c, w, m, T0, E.Job.halt(_))
+      halted(c, w, m, ok, hc, T0)
 
 def tight_rwt(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -h: U32, -xs: E.Args, +A: Bk.Term, +B: Bk.Term, +D: Bk.Term, -XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, Bk.Term.Rwt{A, B, D}, XS>) -> Sl.Tight(A):
   match he:
@@ -164,6 +167,11 @@ def run(
       %Equal.sym(E.Job, j, E.Job.count{St.st(m2), t0, h, E.Args.arg{q, z, ys}, body, k, r}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.count{St.st(m2), t0, h, E.Args.arg{q, z, ys}, body, k, r}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.count(E.Eval.run(p, E.Want.of(St.st(m2), r)), t0, h, E.Args.arg{q, z, ys}, body, k),
         Co.after_count(c, w2, m2, hc, ba, T0, t0, h, q, z, ys, H, Z, YS, he, body, fa, eH, bs, ps, k, r, X, rz, E.Eval.run(p, E.Want.of(St.st(m2), r)), run(p, c, w2, m2, hc, ba, X, E.Want.of(St.st(m2), r), A.want(c, w2, m2, ok, r, X, pr, tr)))))
+    case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.wcount{+t0, +h, +body, +wd, +k, +r, +H, +q, +z, +q2, +y, +ys, +Z, +Y, +X, +YS, e, +he, +fa, +eH, +bs, +ps, +pr, +tr, +rz, +ry}}:
+      +xs = {E.Args.arg{q, z, E.Args.arg{q2, y, ys}} : E.Args}
+      %Equal.sym(E.Job, j, E.Job.wcount{St.st(m2), t0, h, xs, body, wd, k, r}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
+      J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.wcount{St.st(m2), t0, h, xs, body, wd, k, r}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.wcount(E.Eval.run(p, E.Want.of(St.st(m2), r)), t0, h, xs, body, wd, k),
+        Co.after_wcount(c, w2, m2, hc, ba, T0, t0, h, q, z, q2, y, ys, H, Z, Y, YS, he, body, fa, eH, bs, ps, wd, k, r, X, rz, ry, E.Eval.run(p, E.Want.of(St.st(m2), r)), run(p, c, w2, m2, hc, ba, X, E.Want.of(St.st(m2), r), A.want(c, w2, m2, ok, r, X, pr, tr)))))
 
 def weak(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +T: Bk.Term, pt: St.Is(c, w, t, T), tt: Sl.Tight(T)

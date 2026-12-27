@@ -54,6 +54,8 @@ type Job is Type:
   Job.fast2{s: S.St, t0: U32, h: U32, xs: Args, f: Nat, body: U32, k: U32, r: U32}
   # the rule of U32.from_nat: its argument is k successors of r, and r has to be a number too
   Job.count{s: S.St, t0: U32, h: U32, xs: Args, body: U32, k: U32, r: U32}
+  # the rule of Word.from_nat of Shared: the width is w, and the number k successors of r
+  Job.wcount{s: S.St, t0: U32, h: U32, xs: Args, body: U32, w: U32, k: U32, r: U32}
 
 # Maps
 # ----
@@ -575,8 +577,8 @@ def At.tick(s: S.St, t0: U32, h: U32, xs: Args) -> Job:
 # Numbers
 # -------
 #
-# A run of successors is one term, and six defs of Base take a whole run in one step: Nat.add,
-# Nat.double, Nat.cmp, Nat.sub, Nat.mul and U32.from_nat, with the numbers 1 to 6.
+# A run of successors is one term, and seven defs take a whole run in one step: Nat.add,
+# Nat.double, Nat.cmp, Nat.sub, Nat.mul, U32.from_nat and Word.from_nat of Shared, with the numbers 1 to 7.
 
 def Fast.sum.of(r: S.St & U32, t0: U32, k: U32, rest: Args) -> Job:
   (s, x) = r
@@ -688,6 +690,64 @@ def Fast.word(r: S.St & Bool, t0: U32, h: U32, xs: Args, body: U32, k: U32) -> J
   (s, ok) = r
   Fast.word.of(ok, s, t0, h, xs, body, k)
 
+# The rule of Word.from_nat: the word of w bits of k, the lowest bit first, as Bits.of gives it
+
+def Wd.true(r: S.St & U32, w: Nat, k: U32, f: U32) -> S.St & U32:
+  (s, t) = r
+  Bits.of(w, s, k, f, t)
+
+def Wd.false(r: S.St & U32, w: Nat, k: U32) -> S.St & U32:
+  (s, f) = r
+  Wd.true(S.Mk.tup(s, 1, S.Lab.true(), S.Lab.unit()), w, k, f)
+
+def Wd.of(s: S.St, w: Nat, k: U32) -> S.St & U32:
+  Wd.false(S.Mk.tup(s, 1, S.Lab.false(), S.Lab.unit()), w, k)
+
+# Word.inc and Word.zero
+def Asked.wnat(s: S.St) -> S.St & Bool:
+  Asked.next(Asked.of(Def.body(s, 14), True{}), 21)
+
+def Wd.end.of(ok: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, w: U32, k: U32) -> Job:
+  match ok xs:
+    case True{} Args.arg{_, _, Args.arg{_, _, rest}}:
+      At.let.of(Wd.of(s, U32.to_nat(w), k), t0, rest)
+    case _ ys:
+      Fast.none(s, t0, h, ys, body)
+
+def Wd.end(r: S.St & Bool, t0: U32, h: U32, xs: Args, body: U32, w: U32, k: U32) -> Job:
+  (s, ok) = r
+  Wd.end.of(ok, s, t0, h, xs, body, w, k)
+
+def Wd.more(fits: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, w: U32, k: U32, r: U32) -> Job:
+  match fits:
+    case True{}:
+      Job.wcount{s, t0, h, xs, body, w, k, r}
+    case False{}:
+      Fast.none(s, t0, h, xs, body)
+
+def Wd.suc(v: S.View, t0: U32, h: U32, xs: Args, body: U32, w: U32, +k: U32) -> Job:
+  match v:
+    case S.View{s, _, +m, y, _}:
+      Wd.more(U32.is_lt(U32.or(k, m), 536870912), s, t0, h, xs, body, w, U32.add(k, m), y)
+
+# x: the weak head of the rest of the number. way: 0 it is zero, 1 more successors, 2 something else
+def Wd.count(way: Nat, s: S.St, x: U32, t0: U32, h: U32, xs: Args, body: U32, w: U32, k: U32) -> Job:
+  match way:
+    case 0n:
+      Wd.end(Asked.wnat(s), t0, h, xs, body, w, k)
+    case 1n:
+      Wd.suc(S.Row.view(s, x), t0, h, xs, body, w, k)
+    case _:
+      Fast.none(s, t0, h, xs, body)
+
+# the width w is a literal, and not too wide; y the number
+def Fast.wnat(ok: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, w: U32, y: U32) -> Job:
+  match ok:
+    case True{}:
+      Job.wcount{s, t0, h, xs, body, w, 0, y}
+    case False{}:
+      Fast.none(s, t0, h, xs, body)
+
 def Fast.count.more(fits: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, k: U32, r: U32) -> Job:
   match fits:
     case True{}:
@@ -722,11 +782,15 @@ def Fast.one.suc(f: Nat, s: S.St, t0: U32, +h: U32, xs: Args, body: U32, +k: U32
       Fast.double(U32.is_lt(k, 536870912), s, t0, h, k, x, rest)
     case 6n Args.arg{q, z, rest}:
       Job.count{s, t0, h, Args.arg{q, z, rest}, body, k, x}
+    case 7n Args.arg{q, z, Args.arg{q2, +y, rest}}:
+      Fast.wnat(Bool.and(U32.is_eq(x, S.ZERO()), U32.is_lt(k, 1025)), s, t0, h, Args.arg{q, z, Args.arg{q2, y, rest}}, body, k, y)
     case 1n ys:
       Fast.none(s, t0, h, ys, body)
     case 2n ys:
       Fast.none(s, t0, h, ys, body)
     case 6n ys:
+      Fast.none(s, t0, h, ys, body)
+    case 7n ys:
       Fast.none(s, t0, h, ys, body)
     case g Args.arg{q, z, Args.arg{q2, y, rest}}:
       Job.fast2{s, t0, h, Args.arg{q, z, Args.arg{q2, y, rest}}, g, body, k, x}
@@ -990,6 +1054,10 @@ def After.fast2(r: S.St & U32, t0: U32, h: U32, xs: Args, f: Nat, body: U32, k: 
   (s, +w) = r
   Fast.two(S.Ref.is(w, S.K.SUC()), s, w, f, t0, h, xs, body, k, x)
 
+def After.wcount(r: S.St & U32, t0: U32, h: U32, xs: Args, body: U32, w: U32, k: U32) -> Job:
+  (s, +x) = r
+  Wd.count(Fast.count.way(x), s, x, t0, h, xs, body, w, k)
+
 def After.count(r: S.St & U32, t0: U32, h: U32, xs: Args, body: U32, k: U32) -> Job:
   (s, +x) = r
   Fast.count(Fast.count.way(x), s, x, t0, h, xs, body, k)
@@ -1084,6 +1152,8 @@ def Job.halt(j: Job) -> S.St & U32:
       (S.St.halt(s), S.RFL())
     case Job.count{s, _, _, _, _, _, _}:
       (S.St.halt(s), S.RFL())
+    case Job.wcount{s, _, _, _, _, _, _, _}:
+      (S.St.halt(s), S.RFL())
 
 # what the job gives, in at most n steps
 def Eval.run(n: Nat, j: Job) -> S.St & U32:
@@ -1110,6 +1180,8 @@ def Eval.run(n: Nat, j: Job) -> S.St & U32:
       Eval.run(p, After.fast2(Eval.run(p, Want.of(s, Args.second(xs))), t0, h, xs, f, body, k, r))
     case 1n++p Job.count{s, t0, h, xs, body, k, r}:
       Eval.run(p, After.count(Eval.run(p, Want.of(s, r)), t0, h, xs, body, k))
+    case 1n++p Job.wcount{s, t0, h, xs, body, w, k, r}:
+      Eval.run(p, After.wcount(Eval.run(p, Want.of(s, r)), t0, h, xs, body, w, k))
 
 # the weak head of t, which needs no index
 def Weak.of(s: S.St, +t: U32) -> S.St & U32:
