@@ -590,6 +590,22 @@ def Fast.call2(r: S.St & U32, q: U32, y: U32) -> S.St & U32:
 def Fast.sum(s: S.St, t0: U32, h: U32, n: U32, x: U32, q: U32, y: U32, rest: Args) -> Job:
   Fast.sum.of(Fast.call2(S.Mk.app(s, 1, h, x), q, y), t0, n, rest)
 
+# Nat.add on k successors of x: k successors of y when x is zero, for Nat.add(0n, y) is y
+def Fast.add(zero: Bool, s: S.St, t0: U32, h: U32, k: U32, x: U32, y: U32, rest: Args) -> Job:
+  match zero:
+    case True{}:
+      Fast.sum.of((s, y), t0, k, rest)
+    case False{}:
+      Fast.sum(s, t0, h, k, x, 1, y, rest)
+
+# n successors of a product, of zero when x is zero, for Nat.mul(0n, w) is 0n: a number stays a literal
+def Fast.mul.of(zero: Bool, s: S.St, t0: U32, h: U32, n: U32, x: U32, w: U32, rest: Args) -> Job:
+  match zero:
+    case True{}:
+      Fast.sum.of((s, S.ZERO()), t0, n, rest)
+    case False{}:
+      Fast.sum(s, t0, h, n, x, 2, w, rest)
+
 def Fast.double.big(r: S.St & U32, t0: U32, h: U32, rest: Args) -> Job:
   (s, x) = r
   Fast.sum.of(S.Mk.app(s, 1, h, x), t0, 2, rest)
@@ -698,10 +714,10 @@ def Fast.count.way(+x: U32) -> Nat:
   Bool.pick(Nat, U32.is_eq(x, S.ZERO()), 0n, Bool.pick(Nat, S.Ref.is(x, S.K.SUC()), 1n, 2n))
 
 # the first argument is k successors of x
-def Fast.one.suc(f: Nat, s: S.St, t0: U32, +h: U32, xs: Args, body: U32, +k: U32, x: U32) -> Job:
+def Fast.one.suc(f: Nat, s: S.St, t0: U32, +h: U32, xs: Args, body: U32, +k: U32, +x: U32) -> Job:
   match f xs:
     case 1n Args.arg{_, _, Args.arg{_, y, rest}}:
-      Fast.sum(s, t0, h, k, x, 1, y, rest)
+      Fast.add(U32.is_eq(x, S.ZERO()), s, t0, h, k, x, y, rest)
     case 2n Args.arg{_, _, rest}:
       Fast.double(U32.is_lt(k, 536870912), s, t0, h, k, x, rest)
     case 6n Args.arg{q, z, rest}:
@@ -738,10 +754,10 @@ def Fast.less.a(r: S.St & U32, t0: U32, h: U32, m: U32, y: U32, rest: Args) -> J
   Fast.less.b(S.Mk.suc(s, m, y), t0, h, x, rest)
 
 # m successors of y, the weak head w, are the second argument of a product
-def Fast.mul(fits: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, k: U32, x: U32, m: U32, w: U32) -> Job:
+def Fast.mul(fits: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, k: U32, +x: U32, m: U32, w: U32) -> Job:
   match fits:
     case True{}:
-      Fast.sum(s, t0, h, U32.mul(k, m), x, 2, w, rest)
+      Fast.mul.of(U32.is_eq(x, S.ZERO()), s, t0, h, U32.mul(k, m), x, w, rest)
     case False{}:
       Fast.none(s, t0, h, Args.arg{q, z, Args.arg{q2, y0, rest}}, body)
 
