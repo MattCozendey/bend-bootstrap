@@ -86,12 +86,14 @@ def Maybe.arms(a: Maybe<&2, U32>, b: Maybe<&2, U32>) -> Maybe<&2, U32>:
 
 # the counts us more. live: else they count as none
 def Uses.join(us: T.Tab<U32>, +live: Bool, vs: T.Tab<U32>) -> T.Tab<U32>:
-  match us vs:
-    case T.Tip{} vs:
+  match us live vs:
+    case T.Tip{} _ vs:
       vs
-    case T.Bin{x, l, r} T.Tip{}:
-      T.Bin{Maybe.sum(live, x, None{}), Uses.join(l, live, T.Tip{}), Uses.join(r, live, T.Tip{})}
-    case T.Bin{x, l, r} T.Bin{y, m, s}:
+    case T.Bin{x, l, r} True{} T.Tip{}:
+      T.Bin{x, l, r}
+    case T.Bin{x, l, r} False{} T.Tip{}:
+      T.Bin{Maybe.sum(False{}, x, None{}), Uses.join(l, False{}, T.Tip{}), Uses.join(r, False{}, T.Tip{})}
+    case T.Bin{x, l, r} live T.Bin{y, m, s}:
       T.Bin{Maybe.sum(live, x, y), Uses.join(l, live, m), Uses.join(r, live, s)}
 
 def Uses.arms(us: T.Tab<U32>, vs: T.Tab<U32>) -> T.Tab<U32>:

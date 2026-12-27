@@ -166,14 +166,10 @@ def Cur.skip.go(bs: Bytes, +at: U32, +col: U32, +nl: Bool, +sp: Bool, +com: Bool
       Cur.skip.if(Bool.not(Bool.or(s, inn)), Cur{Con{b, r}, at, col, nl, sp},
         u => Cur.skip.go(r, U32.add(at, 1), Col.next(x, col), Bool.or(end, Bool.and(nl, s)), s, inn))
 
-def Cur.skip.at(c: Cur) -> Cur:
+def Cur.skip(c: Cur) -> Cur:
   match c:
     case Cur{bs, at, col, nl, sp}:
       Cur.skip.go(bs, at, col, nl, sp, False{})
-
-# c itself when it is at a character past each space and #, the last of them
-def Cur.skip(+c: Cur) -> Cur:
-  Cur.skip.if(U32.is_gt(Cur.peek(c), 35), c, u => Cur.skip.at(c))
 
 def Bytes.starts.if(same: Bool, rest: Unit -> Bool) -> Bool:
   match same:

@@ -16,6 +16,8 @@ import ./eval_store.bend as Es
 import ./eval_num.bend as Nu
 import ./known_terms.bend as K
 import ./eval_nat.bend as Cn
+import ./eval_div.bend as Dv
+import ../../../Compiler/shared/wasm/num.bend as N
 
 # What a job of the evaluator means
 # =================================
@@ -118,6 +120,15 @@ type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
     e: {j == E.Job.wcount{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, body, wd, k, r} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, H, Con1(q, Z, Con1(q2, Y, YS))>,
     fa: Fast<c, w, h, 7n, body, H>, eH: {H == Bk.Term.Ref{Cn.Wf()} : Bk.Term}, bs: WNats<c>, ps: Sp.Args.Is(c, w, ys, YS),
     pr: St.Is(c, w, r, X), tr: Sl.Tight(X), rz: St.May<m, Runs(c, Z, Nu.Sucs(U32.to_nat(wd), Nu.Zero()))>, ry: St.May<m, Runs(c, Y, Sl.Suced(c, k, X))>}
+  # Nat.divmod by mm = 1 + dj of the rows before x: they are n = qn (1 + dj) + rn, a is qn and r is rn
+  Jobs.dmc{
+    t0: U32, h: U32, body: U32, mm: U32, a: U32, r: U32, x: U32, H: Bk.Term, q: U32, z: U32, q2: U32, y: U32, ys: E.Args, Z: Bk.Term, Y: Bk.Term, X: Bk.Term, A: Bk.Term, YS: List<&2, Sp.Call>,
+    e: {j == E.Job.dmc{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, body, mm, a, r, x} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, H, Con1(q, Z, Con1(q2, Y, YS))>,
+    fa: Fast<c, w, h, 8n, body, H>, eH: {H == Bk.Term.Ref{Dv.Vn()} : Bk.Term}, hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>, e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>,
+    ps: Sp.Args.Is(c, w, ys, YS), px: St.Is(c, w, x, X), tx: Sl.Tight(X), pa: St.Is(c, w, a, A), ta: Sl.Tight(A),
+    dj: Nat, em: {mm == U32.from_nat(1n+dj) : U32}, fm: {N.fits(31n, 1n+dj) == True{} : Bool},
+    n: Nat, qn: Nat, rn: Nat, er: {r == U32.from_nat(rn) : U32}, lr: {Nat.is_le(rn, dj) == True{} : Bool}, eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat},
+    qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, rz: St.May<m, Runs(c, Z, Nu.Sucs(n, X))>, ry: St.May<m, Runs(c, Y, Dv.Num(1n+dj))>}
 
 # what a step of the machine gives
 type Stepped<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:

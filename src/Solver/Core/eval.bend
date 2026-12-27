@@ -56,6 +56,8 @@ type Job is Type:
   Job.count{s: S.St, t0: U32, h: U32, xs: Args, body: U32, k: U32, r: U32}
   # the rule of Word.from_nat of Shared: the width is w, and the number k successors of r
   Job.wcount{s: S.St, t0: U32, h: U32, xs: Args, body: U32, w: U32, k: U32, r: U32}
+  # the rule of Nat.divmod by m on a number in rows: the quotient so far is a, the remainder r, and the rest x
+  Job.dmc{s: S.St, t0: U32, h: U32, xs: Args, body: U32, m: U32, a: U32, r: U32, x: U32}
 
 # Maps
 # ----
@@ -874,37 +876,68 @@ def Dm.a(r: S.St & U32, t: U32) -> S.St & U32:
   (s, x) = r
   Dm.end(S.Mk.tup(s, 1, x, t))
 
-def Dm.b(r: S.St & U32, a: U32) -> S.St & U32:
+# the pair of the quotient a and the remainder that r gives
+def Dm.q(r: S.St & U32, a: U32) -> S.St & U32:
   (s, t) = r
-  Dm.a(Prod.suc((s, S.ZERO()), a), t)
+  Dm.a((s, a), t)
 
 def Dm.r(r: S.St & U32, a: U32) -> S.St & U32:
   (s, y) = r
-  Dm.b(S.Mk.tup(s, 1, y, S.Lab.unit()), a)
-
-def Dm.of(s: S.St, a: U32, b: U32) -> S.St & U32:
-  Dm.r(Prod.suc((s, S.ZERO()), b), a)
+  Dm.q(S.Mk.tup(s, 1, y, S.Lab.unit()), a)
 
 # Nat.divmod rests on the body of Nat.divmod.go
 def Asked.dm(s: S.St) -> S.St & Bool:
   Asked.of(Def.body(s, 24), True{})
 
-def Fast.dm.of(ok: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, +k: U32, +m: U32) -> Job:
+def Fast.dm.of(ok: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, a: U32, r: U32) -> Job:
   match ok xs:
     case True{} Args.arg{_, _, Args.arg{_, _, rest}}:
-      At.let.of(Dm.of(s, U32.div(k, m), U32.mod(k, m)), t0, rest)
+      At.let.of(Dm.r(Prod.suc((s, S.ZERO()), r), a), t0, rest)
     case _ ys:
       Fast.none(s, t0, h, ys, body)
 
-def Fast.dm.end(r: S.St & Bool, t0: U32, h: U32, xs: Args, body: U32, k: U32, m: U32) -> Job:
+def Fast.dm.end(r: S.St & Bool, t0: U32, h: U32, xs: Args, body: U32, a: U32, rr: U32) -> Job:
   (s, ok) = r
-  Fast.dm.of(ok, s, t0, h, xs, body, k, m)
+  Fast.dm.of(ok, s, t0, h, xs, body, a, rr)
 
-# Nat.divmod of k and m successors of x and y: both are literals when x and y are zero
-def Fast.dm(lit: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, k: U32, m: U32) -> Job:
+# r: the state and the quotient so far
+def Dmc.next(r: S.St & U32, t0: U32, h: U32, xs: Args, body: U32, m: U32, rr: U32, y: U32) -> Job:
+  (s, a) = r
+  Job.dmc{s, t0, h, xs, body, m, a, rr, y}
+
+# t is the remainder so far and the next row, before the rest y: a run of t / m more for the quotient, while it fits
+def Dmc.row(fits: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, +m: U32, a: U32, +t: U32, y: U32) -> Job:
+  match fits:
+    case True{}:
+      Dmc.next(Prod.suc((s, a), U32.div(t, m)), t0, h, xs, body, m, U32.mod(t, m), y)
+    case False{}:
+      Fast.none(s, t0, h, xs, body)
+
+# the next row is n successors of y: t = r + n has no carry
+def Dmc.step(s: S.St, t0: U32, h: U32, xs: Args, body: U32, +m: U32, a: U32, r: U32, +n: U32, y: U32) -> Job:
+  +t = U32.add(r, n)
+  Dmc.row(Bool.and(U32.is_ge(t, n), U32.is_lt(U32.div(t, m), 2147483648)), s, t0, h, xs, body, m, a, t, y)
+
+def Dmc.view(v: S.View, t0: U32, h: U32, xs: Args, body: U32, m: U32, a: U32, r: U32) -> Job:
+  match v:
+    case S.View{s, _, n, y, _}:
+      Dmc.step(s, t0, h, xs, body, m, a, r, n, y)
+
+# x is the weak head of the rest. way: 0 it is zero, 1 more successors, 2 something else
+def Dmc.of(way: Nat, s: S.St, x: U32, t0: U32, h: U32, xs: Args, body: U32, m: U32, a: U32, r: U32) -> Job:
+  match way:
+    case 0n:
+      Fast.dm.end(Asked.dm(s), t0, h, xs, body, a, r)
+    case 1n:
+      Dmc.view(S.Row.view(s, x), t0, h, xs, body, m, a, r)
+    case _:
+      Fast.none(s, t0, h, xs, body)
+
+# Nat.divmod of k successors of x by m successors of y: m is a literal when y is zero, and the first row is k
+def Fast.dm(lit: Bool, s: S.St, t0: U32, h: U32, xs: Args, body: U32, k: U32, x: U32, m: U32) -> Job:
   match lit:
     case True{}:
-      Fast.dm.end(Asked.dm(s), t0, h, xs, body, k, m)
+      Dmc.step(s, t0, h, xs, body, m, S.ZERO(), 0, k, x)
     case False{}:
       Fast.none(s, t0, h, xs, body)
 
@@ -913,7 +946,7 @@ def Fast.two.suc(f: Nat, s: S.St, t0: U32, h: U32, xs: Args, body: U32, +k: U32,
     case 5n Args.arg{q, z, Args.arg{q2, y0, rest}}:
       Fast.mul.lit(U32.is_eq(y, S.ZERO()), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w)
     case 8n ys:
-      Fast.dm(Bool.and(U32.is_eq(x, S.ZERO()), U32.is_eq(y, S.ZERO())), s, t0, h, ys, body, k, m)
+      Fast.dm(U32.is_eq(y, S.ZERO()), s, t0, h, ys, body, k, x, m)
     case _ Args.arg{_, _, Args.arg{_, _, rest}}:
       +c = U32.min(k, m)
       Fast.less.a(S.Mk.suc(s, U32.sub(k, c), x), t0, h, U32.sub(m, c), y, rest)
@@ -1137,6 +1170,10 @@ def After.wcount(r: S.St & U32, t0: U32, h: U32, xs: Args, body: U32, w: U32, k:
   (s, +x) = r
   Wd.count(Fast.count.way(x), s, x, t0, h, xs, body, w, k)
 
+def After.dmc(r: S.St & U32, t0: U32, h: U32, xs: Args, body: U32, m: U32, a: U32, rr: U32) -> Job:
+  (s, +x) = r
+  Dmc.of(Fast.count.way(x), s, x, t0, h, xs, body, m, a, rr)
+
 def After.count(r: S.St & U32, t0: U32, h: U32, xs: Args, body: U32, k: U32) -> Job:
   (s, +x) = r
   Fast.count(Fast.count.way(x), s, x, t0, h, xs, body, k)
@@ -1233,6 +1270,8 @@ def Job.halt(j: Job) -> S.St & U32:
       (S.St.halt(s), S.RFL())
     case Job.wcount{s, _, _, _, _, _, _, _}:
       (S.St.halt(s), S.RFL())
+    case Job.dmc{s, _, _, _, _, _, _, _, _}:
+      (S.St.halt(s), S.RFL())
 
 # what the job gives, in at most n steps
 def Eval.run(n: Nat, j: Job) -> S.St & U32:
@@ -1261,6 +1300,8 @@ def Eval.run(n: Nat, j: Job) -> S.St & U32:
       Eval.run(p, After.count(Eval.run(p, Want.of(s, r)), t0, h, xs, body, k))
     case 1n++p Job.wcount{s, t0, h, xs, body, w, k, r}:
       Eval.run(p, After.wcount(Eval.run(p, Want.of(s, r)), t0, h, xs, body, w, k))
+    case 1n++p Job.dmc{s, t0, h, xs, body, m, a, r, x}:
+      Eval.run(p, After.dmc(Eval.run(p, Want.of(s, x)), t0, h, xs, body, m, a, r))
 
 # the weak head of t, which needs no index
 def Weak.of(s: S.St, +t: U32) -> S.St & U32:
