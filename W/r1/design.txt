@@ -1,0 +1,130 @@
+R1: arrays written in place, by uniqueness per word
+====================================================
+
+Status: design and an unproven upper-bound prototype. Nothing is built or proven. No law changes:
+no_wrong_result, no_other_failure and enough_memory keep their statements; their proofs change
+inside Select, Runtime and Native.
+
+1. What the prototype measured
+------------------------------
+
+Exact instruction counts (bench-vs/progs.ts small, bench-vs/prof.ts), core-stays a8c6507, the
+modules compiled by a front built from source. The prototype (worktree work/r1, not pushed) drops
+the newest-version check of Tree.read and the log entry of Tree.write for EVERY flat array. That is
+wrong in general, so it is an upper bound. On these four programs each checksum stays right.
+
+  program   base      no log, no check   change
+  editdist  245.0M    197.0M             -19.6%
+  terrain   577.0M    493.1M             -14.5%
+  bfs        79.8M     73.9M              -7.4%
+  hashmap    27.7M     27.6M              -0.4%   (its arrays hold lists: they are trees of cells)
+
+Per call: Rt.near.put 269 -> 123 instructions; Rt.near.at 93 -> 85 (the newest check is only 8).
+The real gain is at most this, minus the cost of the share operations of section 3.
+
+2. Why a check of locals is not enough
+--------------------------------------
+
+Each array of these programs lives in a record cell (Dp{a, b, prev, cur}) and crosses calls. A
+static check of the locals of one block cannot see that an array read from a field, or a
+parameter, has one owner. The bit below carries ownership through cells and calls at run time.
+The static part stays local to one block.
+
+3. The design
+-------------
+
+3.1 The bit. A word that points to memory gets a bit u:
+  - Nt.Wd.arr{a, s, k} becomes Nt.Wd.arr{a, s, k, u};
+  - Nt.Wd.ptr{t, d, a} becomes Nt.Wd.ptr{t, d, a, u}.
+  u = True means: no other live word points to the same flat block (arr) or cell (ptr).
+  Encoding: a free flag bit of the high half (Hi(kind, flags), flags < 64, used: data 16, ptr 32).
+  Every other word has the bit 0. So clearing the bit is one AND, with no test.
+
+3.2 Where words get u = True:
+  - Rt.array.new;
+  - the new version that a persistent set makes;
+  - the result of an in-place set;
+  - each new cell (Nt.Ins.cell).
+  Nothing else sets the bit.
+
+3.3 Share points (where Select clears the bit). A use analysis runs over each block of Flow:
+  - A BORROW use of a level reads it and keeps nothing of it: Code.at, Code.len, the tests
+    (num, test, more, data, rfl, mat), the label part of arm.
+  - A CONSUME use keeps it or passes it on: Op.* fields, push args, jump args, app/apply, ret,
+    eval, put's array argument, open/split/unpair/pair/norm.
+  - A consume use passes the word unchanged only when it is the last use of that level on every
+    path through the rest of the block. Every other consume use passes share(w) = w with the bit
+    cleared.
+  - Field loads (open, split, unpair, pair, norm, arm, and the loads of frames and closures): the
+    loaded field keeps its bit only when the parent word has u = True AND the parent's level is
+    dead after the read. Otherwise the field is shared: the load, then the AND.
+  - Tree arrays: Code.at on a tree array returns an element that the tree still holds, so its result
+    is always shared.
+
+3.4 The runtime.
+  - Rt.near.put and Rt.tree.put test u(a). When u(a) is True, a flat whole block of scalars is
+    written in place (no log entry, no new version), and the word a with u = True is the result.
+    Otherwise the code is today's persistent path.
+  - Rt.near.at and Rt.tree.at skip the newest check when u(a) is True. A unique word always points
+    to the newest version: versions come only from persistent sets, whose result is unique and
+    newest, and a shared word never becomes unique again.
+  - The collector moves words with their bits. Moving a cell or a block is one to one, so u stays
+    true.
+  - Arrays that hold pointers stay trees of cells, written by today's persistent code. A cell is
+    never written in place. That keeps the collector's rule that an old cell never changes.
+
+4. The invariant (the core statement)
+-------------------------------------
+
+Let a state of the Select simulation have the levels env (with the codegen's live marks), the
+frame stack, the registers and the heap, and the flat memory with its directory ds.
+  Live(st): the words in the live levels, in the frames, and in every cell that those reach.
+    Live(st) is a multiset.
+  Uniq(st): for each word w in Live(st) with u(w) = True, w is the only word of Live(st) that
+    points to its cell or block.
+
+The relation, which replaces the one of Select/proofs/rel.bend:
+  R'(flow state, native state) =
+    for each level i that is LIVE at this point of the code, Ss.Here.holds(env_i)
+    (today: for each level i)
+    and the frames hold as today
+    and Uniq(st).
+  A level is live when the rest of the block still uses it, as the analysis of 3.3 says.
+
+The step lemma that gains:
+  in-place put on a with u(a) = True:
+    Uniq gives that no other live word reaches the block of a;
+    so every other live holds fact reads none of the words written, and stays;
+    a is dead after its last use, so its obligation drops;
+    the result word holds Val.write(tree, i, x).
+  This replaces "arrays that were there stay" (A.Dir.after) by "the LIVE arrays stay".
+
+Every other step keeps R'. Each consume either moves a word (the old level is dead), or puts
+share(w) in both places (no u = True word is copied). Loads follow 3.3.
+
+5. The proof files that change
+------------------------------
+
+  P1 Native/impl Nt.Wd (+u), Emit (encoding, share), and every proof that matches on
+     Nt.Wd.arr/ptr: mechanical, many files.
+  P2 Runtime impl: the unique paths of near/tree at/put. Runtime/proofs arr_* get a memory lemma for
+     the in-place write: the block of a holds the new row, the other blocks stay, and the old
+     version is not kept.
+  P3 Runtime/proofs gc_*: the collector keeps Uniq (relocation is a bijection of words) and keeps
+     the bits.
+  P4 Select/proofs rel, sim_*, walk_*, tree_*: R' with live levels and Uniq through each step of
+     Code.gen. This is the large part: every step lemma takes the live marks.
+  P5 Select impl: the use analysis and its soundness: a dead level is never read again.
+  Untouched: Flow (semantics and spec), Eval, frozen/, the four laws' statements.
+
+  For parallel provers: P1 and P2 are independent; P3 needs P1; P4 needs P1, P2, P5; P5 is alone.
+
+6. Open questions
+-----------------
+
+  Q-a A bit (no decrement, uniqueness never comes back) or a reference count (one word per cell,
+      uniqueness comes back after a drop). The bit is cheaper and enough for the four programs.
+  Q-b The cost of share and of the shared loads on programs without arrays (rev, queens): it must
+      be measured in prototype 2 (the bit and the analysis, still unproven) before P1..P5.
+  Q-c Reusing cells in place (hashmap, "a cell is used again in place"): left out. It needs a
+      remembered set for the collector.
