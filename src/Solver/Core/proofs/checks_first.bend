@@ -147,9 +147,6 @@ def out_stage(+w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: N
     case Out.some{h}:
       Go.Stage.at{h}
 
-# The first page, for any use of the work
-# ---------------------------------------
-
 def run_stage_by(+n: Nat, +w: V.Work, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, 1n+n), big: Go.Big(1n+n, V.Names.part(ks, V.Tried.x(t))), +hk: Go.Part.held(ks, V.Tried.x(t)), st: V.Stay,
   b: Go.Began<w, t, ks, Sl.Instance.open(i), 0n, Empty>) -> Go.By(x => Go.Stage<ks, Sl.Instance.open(i), over, 1n, x>, V.Work.go(1n+n, w, i, names, over, [q], False{}, st)):
   match b:
