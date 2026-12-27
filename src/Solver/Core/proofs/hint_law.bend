@@ -27,7 +27,6 @@ import ./solver_part.bend as Pt
 import ./solver_rows.bend as Rw
 import ./solver_say.bend as Y
 import ./solver_told.bend as To
-import ./ones_known.bend as Ok
 
 # Law.Hints
 # =========
@@ -73,23 +72,23 @@ def one_of(+qs: Qs(), +at: Nat, +i: D.Instance, +t: V.Tried, -q: D.Question, -le
       One.quiet{quiet_at(qs, at, i, t, q, e, h)}
 
 # a run is told, or no fuel is left
-def no_fuel(-x: Sh.Shelf, -ps: List<&2, V.Part>, -fs: List<&2, V.Failed>, -ks: Names(), -open: Names(), -left: U32, k: Wa.Known<x, ps, fs, ks, open>, ea: {V.Parts.all(ks, ps) == False{} : Bool}, ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == False{} : Bool}, et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == False{} : Bool}) ->
+def no_fuel(-x: Sh.Shelf, -ps: List<&2, V.Part>, -os: Nm.Trie<On.One>, -fs: List<&2, V.Failed>, -ks: Names(), -open: Names(), -left: U32, k: Wa.Known<x, ps, os, fs, ks, open>, ea: {V.Known.all(ks, ps, os) == False{} : Bool}, ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == False{} : Bool}, et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == False{} : Bool}) ->
   {U32.is_zero(left) == True{} : Bool}:
   match k:
     case Wa.Known.all{e}:
-      H.true_not({U32.is_zero(left) == True{} : Bool}, V.Parts.all(ks, ps), e, ea)
+      H.true_not({U32.is_zero(left) == True{} : Bool}, V.Known.all(ks, ps, os), e, ea)
     case Wa.Known.clear{e}:
       H.true_not({U32.is_zero(left) == True{} : Bool}, V.Fails.clear(fs, ks, V.Names.part(ks, x)), e, ec)
     case Wa.Known.told{e}:
       H.true_not({U32.is_zero(left) == True{} : Bool}, V.Fails.told(fs, ks, V.Names.part(ks, x), open), e, et)
 
 def zero(-world: List<&2, Bk.Term>, -x: Sh.Shelf, -ps: List<&2, V.Part>, -ones: Nm.Trie<On.One>, -fs: List<&2, V.Failed>, -rs: List<&2, V.Run>, -g: Nm.Trie<V.Glance>, -ks: Names(), -open: Names(), -left: U32, o: One<V.Ask.goals{ks}, open, V.Tried{world, x, ps, ones, fs, rs, g}, left>,
-  ea: {V.Parts.all(ks, ps) == False{} : Bool}, ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == False{} : Bool}, et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == False{} : Bool}) -> {U32.is_zero(left) == True{} : Bool}:
+  ea: {V.Known.all(ks, ps, ones) == False{} : Bool}, ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == False{} : Bool}, et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == False{} : Bool}) -> {U32.is_zero(left) == True{} : Bool}:
   match o:
     case One.paid{z}:
       z
     case One.quiet{h}:
-      no_fuel(x, ps, fs, ks, open, left, h, ea, ec, et)
+      no_fuel(x, ps, ones, fs, ks, open, left, h, ea, ec, et)
 
 # What is said of it
 # ------------------
@@ -112,7 +111,7 @@ def goals_fine(+book: List<&2, Bk.Def>, +open: Names(), +whole: Bool, +world: Li
       Sy.fine_if(V.Known.all(ks, ps, ones), i, q, left, room, world, u => V.Goals.say(Cy.Seen(i, t, ks), i, Sp.Names.marked(i), whole, world, more, turns, room, ks),
         +e => Sy.goals_fine(Cy.Seen(i, t, ks), i, whole, world, more, turns, room, q, ks, left, ea, ew, us,
           Sy.saw_shows(Cy.Seen(i, t, ks), book, open, world, x, (%eg : Sp.Shelf.For<x, D.Instance.fill(i, _)>; sf), ps, ones, fs, rs, g, ks, left, (%eg : Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, _, x, f)); hf), some_names(ks, ps, ones, e), Ak.book_in(q, i, ks, ea),
-            c => n => zero(world, x, ps, ones, fs, rs, Nm.Trie.empty{}, ks, open, left, o, Ok.known_parts(ks, ps, ones, e), c, n), Cy.saw(t, i, ks, tt))))
+            c => n => zero(world, x, ps, ones, fs, rs, Nm.Trie.empty{}, ks, open, left, o, e, c, n), Cy.saw(t, i, ks, tt))))
 
 def ask_fine(a: V.Ask, +book: List<&2, Bk.Def>, +open: Names(), +whole: Bool, +world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +q: D.Question, +left: U32,
   +ea: {V.Question.ask(q, Sp.Names.marked(D.Instance{book, open})) == a : V.Ask}, +eg: {world == V.World.given(open, book) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(D.Instance{book, open}, V.Tried{world, x, ps, ones, fs, rs, g}),
