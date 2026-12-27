@@ -3,7 +3,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Compiler/impl.bend as C
 import ../../Compiler/Build/impl.bend as Bd
-import ../../Solver/Core/write.bend as Wr
+import ../Short/impl.bend as Sh
 import ../Text/impl.bend as X
 import ./ask.bend as A
 import ./part.bend as P
@@ -37,7 +37,7 @@ def Module.if(left: A.Names(), module: Bool, +ds: List<&2, Bk.Def>) -> X.Bytes:
     case Nil{} True{}:
       Module.build(P.Book.part(ds))
     case Nil{} False{}:
-      Wr.Write.book(ds)
+      Sh.Short.book(ds)
     case Con{k, _} _:
       Error.of(X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds")))
 
@@ -51,7 +51,7 @@ def Module.of(w: Written, module: Bool) -> X.Bytes:
 # the program with the front end write. p: the command, one byte, and then the source files
 #
 #   M   the WASM module of the program
-#   any other byte   the bytes of its book
+#   any other byte   its book, with each name once (../Short/impl.bend)
 def Gate.main(write: List<&2, Word(8n)> -> Written, p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match p:
     case Nil{}:

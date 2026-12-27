@@ -4,7 +4,7 @@
 # main takes the source files of a program (Front/Load/impl.bend says how) after one byte, the command:
 #
 #   M   the WASM module of the program: our solver finds each def of its book, and our compiler compiles that book
-#   B   the bytes of the same book, as the Lean writer writes them (README 2.3), after the same answer of the solver
+#   B   the same book, with each name once (Front/Short/impl.bend), after the same answer of the solver
 #
 # A foreign def has no body in Bend, and neither have Base's operations of F32 and of Array.atomic. In a book for B such a def
 # goes out as a term of its type that does nothing. For M, some of Base's have a body: an effect asks the host
