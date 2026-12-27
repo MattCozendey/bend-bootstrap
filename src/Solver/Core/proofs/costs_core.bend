@@ -376,34 +376,35 @@ def after_u(+u: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<B
     case Go.After.more{h}:
       Inr{works_b(Go.Wo(u, i, names, over, q, again), ks, Sl.Instance.open(i), over, Go.of_keep(u, i, names, over, q, again, 1n, ks, Sl.Instance.open(i), h))}
 
-def ran_a(+j: V.Job, +t: V.Tried, +u: V.Tried, +over: Nm.Trie<Bool>, +ks: Names(), +open: Names(), ri: Inv.Ran.Is<j, t, u>, h: Go.Starts<j, t, 0n, ks, open>) -> Go.After<ks, open, over, 0n, u>:
+def ran_a(-ds: List<&2, Bk.Def>, +j: V.Job, +t: V.Tried, +u: V.Tried, +over: Nm.Trie<Bool>, +ks: Names(), +open: Names(), ri: Inv.Ran.Is<ds, j, t, u>, h: Go.Starts<j, t, 0n, ks, open>) -> Go.After<ks, open, over, 0n, u>:
   match ri h:
     case Inv.Ran.fresh{e} h:
       %Equal.sym(V.Tried, u, V.Tried.run(j, t), e) : Go.After<ks, open, over, 0n, _>
       Go.job_ends(j, t, 0n, ks, open, over, h)
-    case Inv.Ran.kept{+y, e} Go.Starts{+hs, +le, +ep, +hk}:
-      %Equal.sym(V.Tried, u, V.Tried.heard(y, j, t), e) : Go.After<ks, open, over, 0n, _>
-      Go.ends(y, j, t, 0n, ks, open, over, hs, le, ep, hk)
+    case Inv.Ran.kept{+bs, _, e} h:
+      %Equal.sym(V.Tried, u, V.Tried.kept.of(V.Kept.book(V.Job.asked(j), V.Tried.x(t)), bs, j, t), e) : Go.After<ks, open, over, 0n, _>
+      Go.kept_ends(bs, j, t, 0n, ks, open, over, h)
 
-def ran_b(+j: V.Job, +t: V.Tried, +u: V.Tried, +ks: Names(), +open: Names(), h: Go.Kept(1n, ks, open, t), ri: Inv.Ran.Is<j, t, u>) -> Go.Kept(1n, ks, open, u):
+def ran_b(-ds: List<&2, Bk.Def>, +j: V.Job, +t: V.Tried, +u: V.Tried, +ks: Names(), +open: Names(), h: Go.Kept(1n, ks, open, t), ri: Inv.Ran.Is<ds, j, t, u>) -> Go.Kept(1n, ks, open, u):
   match ri:
     case Inv.Ran.fresh{e}:
       %Equal.sym(V.Tried, u, V.Tried.run(j, t), e) : Go.Kept(1n, ks, open, _)
       Go.run_keep(j, t, 1n, ks, open, h)
-    case Inv.Ran.kept{+y, e}:
-      %Equal.sym(V.Tried, u, V.Tried.heard(y, j, t), e) : Go.Kept(1n, ks, open, _)
-      Go.heard_keep(y, j, t, 1n, ks, open, h)
+    case Inv.Ran.kept{+bs, _, e}:
+      +ds2 = V.Kept.book(V.Job.asked(j), V.Tried.x(t))
+      %Equal.sym(V.Tried, u, V.Tried.kept.of(ds2, bs, j, t), e) : Go.Kept(1n, ks, open, _)
+      Go.kept_of_keep(ds2, bs, j, t, 1n, ks, open, h)
 
 def pay_ran(+u: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +again: Bool, +ks: Names(), +ea: Go.Asks(q, names, ks), +m: Nat, +t: V.Tried, +j: V.Job, +l: Nat,
-  x: Both(ks, Sl.Instance.open(i), over, 1n+m, V.Work.run{t, V.Run{j, l}}), ri: Inv.Ran.Is<j, t, u>) -> Both(ks, Sl.Instance.open(i), over, m, Go.Wo(u, i, names, over, q, again)):
+  x: Both(ks, Sl.Instance.open(i), over, 1n+m, V.Work.run{t, V.Run{j, l}}), ri: Inv.Ran.Is<Sp.Stay.book(i), j, t, u>) -> Both(ks, Sl.Instance.open(i), over, m, Go.Wo(u, i, names, over, q, again)):
   match x:
     case Inl{Sp.And{_, h}}:
-      after_u(u, i, names, over, q, again, ks, ea, m, ran_a(j, t, u, over, ks, Sl.Instance.open(i), ri, h))
+      after_u(u, i, names, over, q, again, ks, ea, m, ran_a(Sp.Stay.book(i), j, t, u, over, ks, Sl.Instance.open(i), ri, h))
     case Inr{h}:
-      Inr{works_b(Go.Wo(u, i, names, over, q, again), ks, Sl.Instance.open(i), over, Go.of_keep(u, i, names, over, q, again, 1n, ks, Sl.Instance.open(i), ran_b(j, t, u, ks, Sl.Instance.open(i), h, ri)))}
+      Inr{works_b(Go.Wo(u, i, names, over, q, again), ks, Sl.Instance.open(i), over, Go.of_keep(u, i, names, over, q, again, 1n, ks, Sl.Instance.open(i), ran_b(Sp.Stay.book(i), j, t, u, ks, Sl.Instance.open(i), h, ri)))}
 
 def pay_step(c: Ctx, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, +m: Nat, +t: V.Tried, +j: V.Job, +l: Nat, +u: V.Tried,
-  hu: Pay.U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}), ri: Inv.Ran.Is<j, t, u>) -> Pay.U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)):
+  hu: Pay.U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, l}}), ri: Inv.Ran.Is<Sp.Stay.book(i), j, t, u>) -> Pay.U(c, i, names, over, qs, m, V.Work.of(u, i, names, over, qs, again)):
   match c hu:
     case Ctx{+ks, +q} Sp.And{Sp.And{+eq, +ea}, x}:
       Sp.And{Sp.And{eq, ea}, (%Equal.sym(List<&2, D.Question>, qs, [q], eq) : Both(ks, Sl.Instance.open(i), over, m, V.Work.of(u, i, names, over, _, again)); pay_ran(u, i, names, over, q, again, ks, ea, m, t, j, l, x, ri))}
