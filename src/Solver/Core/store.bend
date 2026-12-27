@@ -181,6 +181,19 @@ def Ref.leaf(k: U32, x: U32) -> U32:
 def Ref.of(k: U32, i: U32, loose: U32, new: U32) -> U32:
   U32.or(U32.or(U32.shln(k, 24n), i), U32.or(U32.shln(U32.min(loose, 3), 29n), new))
 
+# the nibble of the kind k in a table of the kinds 0 to 23: lo has those from 0, mid from 8, hi from 16;
+# other past them. A match on it tests one unit for each number below it, and one on the kind as many as
+# the kind is
+def Kind.way.at(known: Bool, w: U32, k: U32, other: Nat) -> Nat:
+  match known:
+    case True{}:
+      U32.to_nat(U32.and(U32.shrn(w, U32.to_nat(U32.shln(U32.and(k, 7), 2n))), 15))
+    case False{}:
+      other
+
+def Kind.way(+k: U32, lo: U32, mid: U32, hi: U32, other: Nat) -> Nat:
+  Kind.way.at(U32.is_lt(k, 24), Bool.pick(U32, U32.is_lt(k, 8), lo, Bool.pick(U32, U32.is_lt(k, 16), mid, hi)), k, other)
+
 def Ref.can_step(t: U32) -> Bool:
   U32.is_lt(U32.sub(Ref.kind(t), 1), 8)
 

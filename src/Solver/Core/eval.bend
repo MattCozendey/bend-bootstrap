@@ -58,61 +58,14 @@ type Job is Type:
 # Maps
 # ----
 
-def Shape.of(k: Nat) -> Nat:
-  match k:
-    case 0n:
-      0n
-    # APP, APL
-    case 1n:
-      2n
-    case 2n:
-      2n
-    case 3n:
-      0n
-    case 4n:
-      0n
-    case 5n:
-      2n
-    case 6n:
-      3n
-    case 7n:
-      9n
-    case 8n:
-      2n
-    case 9n:
-      4n
-    case 10n:
-      5n
-    case 11n:
-      7n
-    case 12n:
-      0n
-    case 13n:
-      2n
-    case 14n:
-      6n
-    case 15n:
-      0n
-    case 16n:
-      0n
-    case 17n:
-      3n
-    case 18n:
-      3n
-    case 19n:
-      5n
-    case 20n:
-      0n
-    case 21n:
-      8n
-    case _:
-      0n
+def Shape.of(+k: U32) -> Nat:
+  S.Kind.way(k, 2468348448, 102790466, 8409904, 0n)
 
 def Peek.stay(s: S.St, t: U32) -> Peek:
   Peek{0n, 0, S.View{s, 0, t, 0, 0}}
 
 def Peek.row(+k: U32, v: S.View) -> Peek:
-  Peek{Shape.of(U32.to_nat(k)), k, v}
+  Peek{Shape.of(k), k, v}
 
 # the index is below d: t stays. loose: how many indexes t needs
 def Peek.env.if(stays: Bool, s: S.St, +t: U32, d: U32) -> Peek:
@@ -578,32 +531,32 @@ def At.tree(none: Bool, s: S.St, t0: U32, +h: U32, +xs: Args) -> Job:
       Job.tree{s, t0, h, xs, h, Nil{}, xs}
 
 # the head h of the kind k on xs
-def At.kind(k: Nat, s: S.St, t0: U32, +h: U32, +xs: Args) -> Job:
-  match k:
-    case 3n:
+# way: the kind of h, the most frequent first
+def At.way(+k: U32) -> Nat:
+  S.Kind.way(k, 1412564855, 2004291862, 2004318071, 7n)
+
+def At.kind(way: Nat, s: S.St, t0: U32, +h: U32, +xs: Args) -> Job:
+  match way:
+    case 0n:
       Unfold.of(Def.body(s, S.Ref.at(h)), t0, h, xs)
-    case 4n:
+    case 1n:
+      At.tree(Args.are_none(xs), s, t0, h, xs)
+    case 2n:
       At.flt(S.Row.view(s, h), t0, xs)
-    case 5n:
+    case 3n:
       At.ann(S.Row.view(s, h), t0, xs)
-    case 6n:
+    case 4n:
       At.let(S.Row.view(s, h), t0, xs)
-    case 7n:
+    case 5n:
       At.rwt(S.Row.view(s, h), t0, h, xs)
-    case 8n:
+    case 6n:
       At.min(S.Row.view(s, h), t0, h, xs)
-    case 9n:
-      At.tree(Args.are_none(xs), s, t0, h, xs)
-    case 10n:
-      At.tree(Args.are_none(xs), s, t0, h, xs)
-    case 11n:
-      At.tree(Args.are_none(xs), s, t0, h, xs)
     case _:
       End.of(Spine.close(xs, (s, h)), t0)
 
 def At.spine(sp: Spine, t0: U32) -> Job:
   Spine{s, +h, xs, _} = sp
-  At.kind(U32.to_nat(S.Ref.kind(h)), s, t0, h, xs)
+  At.kind(At.way(S.Ref.kind(h)), s, t0, h, xs)
 
 def At.if(over: Bool, s: S.St, t0: U32, +h: U32, xs: Args) -> Job:
   match over:
@@ -887,18 +840,21 @@ def Tree.apl(v: S.View, t0: U32, h: U32, xs: Args, +t: U32, e: List<&2, U32>, ys
     case S.View{s, m, f, +x, _}:
       Tree.node(S.Ref.is_node(t, x), s, m, f, x, t0, h, xs, t, e, ys)
 
-# the tree is at t, of the kind k
-def Tree.kind(k: Nat, s: S.St, t0: U32, h: U32, xs: Args, +t: U32, e: List<&2, U32>, ys: Args) -> Job:
-  match k:
-    case 2n:
-      Tree.apl(S.Row.view(s, t), t0, h, xs, t, e, ys)
-    case 9n:
-      Tree.lam(S.Row.view(s, t), t0, h, xs, t, e, ys)
-    case 10n:
-      Tree.prj(S.Row.view(s, t), t0, h, xs, t, e, ys)
-    case 11n:
+# way: the kind of the tree at t, the most frequent first
+def Tree.way(+k: U32) -> Nat:
+  S.Kind.way(k, 1431654741, 1431569189, 1431655765, 5n)
+
+def Tree.kind(way: Nat, s: S.St, t0: U32, h: U32, xs: Args, +t: U32, e: List<&2, U32>, ys: Args) -> Job:
+  match way:
+    case 0n:
       Tree.mat(S.Row.view(s, t), t0, h, xs, t, e, ys)
-    case 12n:
+    case 1n:
+      Tree.apl(S.Row.view(s, t), t0, h, xs, t, e, ys)
+    case 2n:
+      Tree.lam(S.Row.view(s, t), t0, h, xs, t, e, ys)
+    case 3n:
+      Tree.prj(S.Row.view(s, t), t0, h, xs, t, e, ys)
+    case 4n:
       Stuck.of(s, t0, h, xs, t, e, ys)
     case _:
       Leaf.of(s, t, e, t0, ys)
@@ -1112,7 +1068,7 @@ def Eval.run(n: Nat, j: Job) -> S.St & U32:
     case 1n+p Job.at{s, t0, h, xs}:
       Eval.run(p, At.tick(S.St.tick(s), t0, h, xs))
     case 1n+p Job.tree{s, t0, h, xs, +t, e, ys}:
-      Eval.run(p, Tree.kind(U32.to_nat(S.Ref.kind(t)), s, t0, h, xs, t, e, ys))
+      Eval.run(p, Tree.kind(Tree.way(S.Ref.kind(t)), s, t0, h, xs, t, e, ys))
     case 1n++p Job.need{s, t0, h, xs, lab, a, b, e, q, +y, ys, t}:
       Eval.run(p, After.need(Eval.run(p, Want.of(s, y)), t0, h, xs, lab, a, b, e, q, y, ys, t))
     case 1n++p Job.rwt{s, t0, h, xs, +e, pm, f}:
