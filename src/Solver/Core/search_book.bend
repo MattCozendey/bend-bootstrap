@@ -238,7 +238,7 @@ def Kept.core(c: C.Core, +names: Nat) -> Kept:
   match c:
     case C.Core{R.Reader{s, ns, _, order, count, _}, uses, room, _, whole, _, _, _}:
       Kept.order(
-        Order.index(U32.to_nat(count), Order{K.Q.set(K.Limits(K.Q{C.St.begin(s, False{}, INDEX()), Array.new(U32, 20n, 0)}), K.Reg.free(), U32.sub(U32.shln(1, names), 512)), order}), uses, ns, names, room, whole)
+        Order.index(U32.to_nat(count), Order{K.Q.set(K.Limits(K.Q{C.St.begin(s, False{}, INDEX()), Array.new(U32, 21n, 0)}), K.Reg.free(), U32.sub(U32.shln(1, names), 512)), order}), uses, ns, names, room, whole)
 
 # the terms of the book, of a search, and of some changes; and the names that the rules know
 def Kept.sized(z: Size, ds: List<&2, Bk.Def>) -> Kept:
