@@ -145,32 +145,12 @@ def Tld.n(t: Maybe<&2, T.Tld>) -> Nat:
     case _:
       0n
 
-# x as q * 8 + r down to parts of at most 64, by Base's Nat.mul and Nat.add, in n steps at most
-def Nat.short(n: Nat, +x: U32) -> T.Term:
-  match n:
-    case 0n:
-      T.Num{x}
-    case 1n+p:
-      Bool.pick(T.Term, U32.is_gt(x, 64),
-        T.Term.apps(T.Term.args2(T.Term.apps(T.Term.args2(Nat.short(p, U32.div(x, 8)), T.Num{8}), T.Ref{X.K.nat_mul}), T.Num{U32.mod(x, 8)}), T.Ref{X.K.nat_add}),
-        T.Num{x})
-
-# a part of a literal above 4096: one that is itself above 4096 is a literal again, and the others are short where free
-def Nat.part(+free: Bool, +x: U32) -> T.Term:
-  Bool.pick(T.Term, Bool.and(free, U32.is_le(x, 4096)), Nat.short(12n, x), T.Num{x})
-
-# a Nat above 4096 as q * 4096 + r, by Base's Nat.mul and Nat.add, as bend -o writes it (bend/bend2/safe.ts, NAT_MAX); one
-# up to 4096 has its successors, which a proof or a match may need. Where free, code that runs has the parts of the former in
-# base 8: the same number, with no unary 4096 in it
-def Nat.split(+free: Bool, +v: U32) -> T.Term:
-  Bool.pick(T.Term, U32.is_gt(v, 4096),
-    T.Term.apps(T.Term.args2(T.Term.apps(T.Term.args2(Nat.part(free, U32.div(v, 4096)), Nat.part(free, 4096)), T.Ref{X.K.nat_mul}), Nat.part(free, U32.mod(v, 4096))), T.Ref{X.K.nat_add}),
-    L.Lit.step(T.Num{v}))
-
-def Nat.big(t: T.Term, d: Maybe<&2, T.Tld>, free: Bool) -> T.Term:
+def Nat.big(t: T.Term, d: Maybe<&2, T.Tld>) -> T.Term:
   match t d:
-    case T.Num{v} Some{T.Dat{_, _, _, _, True{}, _}}:
-      Nat.split(free, v)
+    case T.Num{+v} Some{T.Dat{_, _, _, _, True{}, _}}:
+      Bool.pick(T.Term, U32.is_gt(v, 4096),
+        T.Term.apps(T.Term.args2(T.Term.apps(T.Term.args2(T.Num{U32.div(v, 4096)}, T.Num{4096}), T.Ref{X.K.nat_mul}), T.Num{U32.mod(v, 4096)}), T.Ref{X.K.nat_add}),
+        L.Lit.step(T.Num{v}))
     case t _:
       L.Lit.step(t)
 
@@ -368,11 +348,8 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
       Emit.go(p, Job.term{T.Ann{x, X}, live}, s)
     case 1n+p Job.term_at{T.Ctr{k, xs}, A, _, live}:
       Emit.go(p, Job.ctr{k, xs, A, live}, s)
-    case 1n++p Job.term_at{T.Num{+v}, _, _, +live}:
-      do S.C<P.Res>:
-        d : Maybe<&2, T.Tld> <- S.C.tld(X.K.Nat)
-        free : Bool <- Ty.Lits.free(Bool.and(live, U32.is_gt(v, 4096)), Sc.Scope.self(s))
-        Emit.go(p, Job.term{Nat.big(T.Num{v}, d, free), live}, s)
+    case 1n++p Job.term_at{T.Num{+v}, _, _, live}:
+      S.C.bind(Maybe<&2, T.Tld>, P.Res, S.C.tld(X.K.Nat), d => Emit.go(p, Job.term{Nat.big(T.Num{v}, d), live}, s))
     case 1n+p Job.term_at{T.Str{cs}, _, _, live}:
       Emit.go(p, Job.term{L.Lit.step(T.Str{cs}), live}, s)
     case 1n+p Job.term_at{T.Wrd{+k, +v}, _, _, live}:
