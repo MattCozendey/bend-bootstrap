@@ -494,6 +494,12 @@ def goals_say(+t: V.Tried, +u: V.Tried, +i: D.Instance, +whole: Bool, +more: Lis
       y => goals_more(ok, i, V.Turns.hints(turns, ks, Glance.hints(g)), V.Turns.hints(turns, ks, Glance.hints(g2)),
         z => turns_more(turns, ks, Glance.hints(g), Glance.hints(g2), z => look_more(g, g2, Of(V.Tried.fails(t), V.Tried.x(t), ks), Of(V.Tried.fails(u), V.Tried.x(t), ks), Told(V.Tried.fails(t), V.Tried.x(t), i, ks), Told(V.Tried.fails(u), V.Tried.x(t), i, ks), vt, vu, e, hs, z), z), y)}))
 
+# LEMMA (law change 1, open): a name known in t is known in u, when u grew from t. ps: the parts grew. If Grows must
+# keep the ones too, add the field to Grows and take it here
+def known_more(-t: V.Tried, -u: V.Tried, +i: D.Instance, +ks: Names(), -ht: Sp.Tried.Ok(i, t), -hu: Sp.Tried.Ok(i, u), ps: @ks: Names() -> Is(V.Parts.all(ks, V.Tried.parts(t))) -> Is(V.Parts.all(ks, V.Tried.parts(u))),
+  h: Is(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)))) -> Is(V.Known.all(ks, V.Tried.parts(u), V.Tried.ones(u))):
+  ?TODO
+
 # what is said of a question when one world grew
 def ask_more(a: V.Ask, +t: V.Tried, +u: V.Tried, +i: D.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +room2: Bool, ht: Sp.Tried.Ok(i, t), hu: Sp.Tried.Ok(i, u), g: Grows<t, u>) ->
   Sa.More<V.Ask.say(a, i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i)), whole, t, more, turns, room), V.Ask.say(a, i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i)), whole, u, more, turns, room2)>:
@@ -504,7 +510,7 @@ def ask_more(a: V.Ask, +t: V.Tried, +u: V.Tried, +i: D.Instance, +whole: Bool, +
       Sa.More{h => h, h => h}
     case V.Ask.goals{+ks} Grows{_, ex, ps, cl, hs}:
       +c = V.Names.part(ks, V.Tried.x(t))
-      if_more(V.Parts.all(ks, V.Tried.parts(t)), V.Parts.all(ks, V.Tried.parts(u)), room, room2, V.Tried.world(t), V.Tried.world(u), v => V.Goals.say(Got(t, i, ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks), v => V.Goals.say(Got(u, i, ks), i, Sp.Names.marked(i), whole, V.Tried.world(u), more, turns, room2, ks),
-        y => ps(ks, y), e => goals_say(t, u, i, whole, more, turns, room, room2, ks, view_get(t, i, ks, ht),
+      if_more(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Known.all(ks, V.Tried.parts(u), V.Tried.ones(u)), room, room2, V.Tried.world(t), V.Tried.world(u), v => V.Goals.say(Got(t, i, ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks), v => V.Goals.say(Got(u, i, ks), i, Sp.Names.marked(i), whole, V.Tried.world(u), more, turns, room2, ks),
+        y => known_more(t, u, i, ks, ht, hu, ps, y), e => goals_say(t, u, i, whole, more, turns, room, room2, ks, view_get(t, i, ks, ht),
           (%ex : View<Got(u, i, ks), Of(V.Tried.fails(u), _, ks), Told(V.Tried.fails(u), _, i, ks)>; view_get(u, i, ks, hu)),
           y => cl(ks, c, y), y => told_more(V.Tried.fails(t), V.Tried.fails(u), V.Tried.x(t), i, ks, z => hs(ks, c, Sl.Instance.open(i), z), y)))
