@@ -31,6 +31,7 @@ import ./solver_every.bend as Se
 import ../shelf.bend as Sh
 import ../ones.bend as O
 import ./ones_kept.bend as Oq
+import ./users_some.bend as Us
 import ../../../Eval/impl.bend as Ev
 import ./part_known.bend as Pk
 import ./solver_names.bend as Ns
@@ -181,9 +182,14 @@ def Is(b: Bool) -> Data:
 type GoneSome<-x0: Sh.Shelf, -n: R.Name()> is Data:
   GoneSome{g: Nm.Trie<Bool>, e: {Sh.Shelf.gone(Sh.Shelf.users(x0), n) == Some{g} : Maybe<&2, Nm.Trie<Bool>>}}
 
-# PENDING (asked of the coordinator): the walk has enough looks (users.bend: "it is never none when the index by is there")
+def gone_of(-x0: Sh.Shelf, -n: R.Name(), h: Us.Is.Some<Sh.Shelf.gone(Sh.Shelf.users(x0), n)>) -> GoneSome<x0, n>:
+  match h:
+    case Us.Is.Some{g, e}:
+      GoneSome{g, e}
+
+# the walk of the users ends (users_some.bend)
 def gone_some(+i: D.Instance, +w: World(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +n: R.Name()) -> GoneSome<x0, n>:
-  ?TODO
+  gone_of(x0, n, Us.gone_some(x0, n))
 
 def small_stands(same: Bool, -s: Nm.Trie<Bool>, -shown: R.Names(), -gone: Maybe<&2, Nm.Trie<Bool>>) -> Is(O.One.stands(O.One.small(same, True{}, s, shown, True{}, gone))):
   match same:
