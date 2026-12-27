@@ -11,8 +11,9 @@ import ../Core/impl.bend as C
 #
 #   253          a part begins
 #   254          the part that began last ends, and gets the next number, from 0 on
-#   255 n        the bytes of the part n, a number of four bytes, the highest first
-#   tag b        a token of Bk.Book.read, with any other tag
+#   255 n        the bytes of the part n, a number of three bytes, the highest first
+#   6 b          a token of Bk.Book.read with the tag 6 (a name's byte b)
+#   tag          a token of Bk.Book.read with any other tag, and the argument 0
 #
 # The bytes of a part are those between its 253 and its 254, with the bytes of each part that it names. They are in the
 # book where the part is, too. Refused: a part that Bk.Book.read does not read as one item from an empty stack, a part
@@ -120,26 +121,29 @@ def Unpack.end(opens: List<&2, Bytes()>, out: Bytes(), +parts: List<&2, Bytes()>
     case Nil{}:
       None{}
 
-# b, e, r: whether x is 253, 254 or 255
-def Unpack.idle(b: Bool, e: Bool, r: Bool, x: Word(8n), out: Bytes(), parts: List<&2, Bytes()>, opens: List<&2, Bytes()>) -> Maybe<&2, Unpack>:
-  match b e r:
-    case True{} _ _:
+# b, e, r, l: whether x is 253, 254, 255 or 6
+def Unpack.idle(b: Bool, e: Bool, r: Bool, l: Bool, +x: Word(8n), out: Bytes(), parts: List<&2, Bytes()>, opens: List<&2, Bytes()>) -> Maybe<&2, Unpack>:
+  match b e r l:
+    case True{} _ _ _:
       Some{Unpack{out, parts, Con{Nil{}, opens}, Mode.idle{}}}
-    case False{} True{} _:
+    case False{} True{} _ _:
       Unpack.end(opens, out, parts)
-    case False{} False{} True{}:
+    case False{} False{} True{} _:
       Some{Unpack{out, parts, opens, Mode.ref{Nil{}}}}
-    case False{} False{} False{}:
+    case False{} False{} False{} True{}:
       Some{Unpack{out, parts, opens, Mode.tag{x}}}
+    case False{} False{} False{} False{}:
+      Some{Unpack{List.append(&2, Word(8n), out, [x, Word.zero(8n)]), parts, Unpack.add(opens, [x, Word.zero(8n)]), Mode.idle{}}}
 
 def Unpack.next(u: Unpack, +x: Word(8n)) -> Maybe<&2, Unpack>:
   match u:
     case Unpack{out, parts, opens, Mode.idle{}}:
-      Unpack.idle(U32.is_eq(Sd.Byte.to_u32(x), 253), U32.is_eq(Sd.Byte.to_u32(x), 254), U32.is_eq(Sd.Byte.to_u32(x), 255), x, out, parts, opens)
+      +v = Sd.Byte.to_u32(x)
+      Unpack.idle(U32.is_eq(v, 253), U32.is_eq(v, 254), U32.is_eq(v, 255), U32.is_eq(v, 6), x, out, parts, opens)
     case Unpack{out, parts, opens, Mode.tag{+t}}:
       Some{Unpack{List.append(&2, Word(8n), out, [t, x]), parts, Unpack.add(opens, [t, x]), Mode.idle{}}}
-    case Unpack{out, +parts, opens, Mode.ref{Con{a, Con{b, Con{c, Nil{}}}}}}:
-      Unpack.copy(Unpack.part(U32.to_nat(Unpack.index(C.Num.next([a, b, c, x]))), parts), out, parts, opens)
+    case Unpack{out, +parts, opens, Mode.ref{Con{a, Con{b, Nil{}}}}}:
+      Unpack.copy(Unpack.part(U32.to_nat(Unpack.index(C.Num.next([Word.zero(8n), a, b, x]))), parts), out, parts, opens)
     case Unpack{out, parts, opens, Mode.ref{bs}}:
       Some{Unpack{out, parts, opens, Mode.ref{List.append(&2, Word(8n), bs, [x])}}}
 
