@@ -1,7 +1,7 @@
 // bench.ts: the speed of compilers of books (README 2.5), and of the modules that they make. For
 // each program, it prints the time of each compiler on the program's book (compile), and of the
 // modules that they made of it on random bytes (run): the median of several runs after a warmup,
-// with the least and the greatest. The speedup is against the first compiler, src/main.wasm, and
+// with the least and the greatest. The speedup is against the first compiler, src/seed.wasm, and
 // has a ~ when the two ranges of times overlap. The modules of a program must all give the same
 // output, and so must js, a reference: the JS that `bend -o` writes for the program. What does not
 // is a FAIL, which leaves its compiler no speedup on that program, and the script exits with 1.
@@ -10,9 +10,9 @@
 //     [--no-js] [[LABEL=]COMPILER.wasm ...]
 //
 // --programs takes the names of programs.ts; the module of compile runs on the book of rev. The
-// default is all but compile and defs_10000, on which one run of src/main.wasm takes 10 to 20 s,
+// default is all but compile and defs_10000, on which one run of src/seed.wasm takes 10 to 20 s,
 // and 1 to 2 minutes. Without --runs, there are 5 runs, or less of a slow program, but at least 3.
-// A copy, as in copy=src/main.wasm, shows how far the noise of the machine goes. The script leaves
+// A copy, as in copy=src/seed.wasm, shows how far the noise of the machine goes. The script leaves
 // the books and the inputs in .cache/bench.
 
 // imports
@@ -54,9 +54,9 @@ type Row = {
 
 // constants
 
-const BASELINE = join(import.meta.dirname, "../../main.wasm");
+const BASELINE = join(import.meta.dirname, "../../seed.wasm");
 
-// the programs of a default run, with the sizes of their inputs: a run of src/main.wasm's module
+// the programs of a default run, with the sizes of their inputs: a run of src/seed.wasm's module
 // takes about 10 ms on the first, and 100 ms on the second
 const SIZES: Record<string, readonly number[]> = {
   rev: [100_000, 1_000_000],

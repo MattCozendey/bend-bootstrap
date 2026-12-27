@@ -3,7 +3,7 @@
 // proven. Each program of progs/ is compiled, and its module runs on each input in a real engine,
 // bun's JavaScriptCore, as the host of Wasm.run does. It must give the result that the Lean
 // interpreter gives (src/Interpreter/scripts/Run.lean, which gives what Eval gives), or no result
-// when it gives none. The compiler is src/main.wasm, in the same engine. bun is pinned: the script
+// when it gives none. The compiler is src/seed.wasm, in the same engine. bun is pinned: the script
 // refuses any other. WORK is a folder for what the tests write.
 //
 // The interpreter runs all its jobs in one process. Its answers are cached in .cache/interp/, by
@@ -25,7 +25,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { getArgs, getLake, getOutcome, MAIN, REPO, runModule } from "../../Shared/shared.ts";
+import { getArgs, getLake, getOutcome, REPO, runModule, SEED } from "../../Shared/shared.ts";
 import { writeBooks } from "../bench/books.ts";
 
 // types
@@ -116,7 +116,7 @@ writeBooks(
   progs.map((n) => join(HERE, "progs", `${n}.bend`)),
   work,
 );
-progs.forEach((n) => runModule(MAIN, at(`${n}.book`), at(`${n}.wasm`)));
+progs.forEach((n) => runModule(SEED, at(`${n}.book`), at(`${n}.wasm`)));
 
 // each program on each of its inputs, and where the interpreter's answer goes and is cached
 const fuel = process.env.FUEL ?? "";

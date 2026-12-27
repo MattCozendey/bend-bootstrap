@@ -6,7 +6,7 @@
 //
 //   bun cliffs.ts [--axes arguments,fields] [--no-baseline] [[LABEL=]COMPILER.wasm ...]
 //
-// The first compiler is src/main.wasm. For each axis and compiler, it prints the instructions of a
+// The first compiler is src/seed.wasm. For each axis and compiler, it prints the instructions of a
 // round at each size. A cliff is a step that is dearer than the median step of its axis by more
 // than CLIFF of what the size before it costs. Its line has the cause (causes.ts) that grew most.
 // The script leaves the books in .cache/bench.
@@ -15,7 +15,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { MAIN } from "../../Shared/shared.ts";
+import { SEED } from "../../Shared/shared.ts";
 import { type Axis, getAxes, getAxisText, ROUNDS } from "./axes.ts";
 import { writeNewBooks } from "./books.ts";
 import { type Def, getCompilers, getWorker, type Work } from "./causes.ts";
@@ -113,7 +113,7 @@ const { values, positionals } = parseArgs({
 const axes = values.axes
   .split(",")
   .map((name) => getAxes().find((axis) => axis.name === name) ?? stop(`no axis ${name}`));
-const compilers = getCompilers([...(values["no-baseline"] ? [] : [MAIN]), ...positionals]);
+const compilers = getCompilers([...(values["no-baseline"] ? [] : [SEED]), ...positionals]);
 axes.forEach((axis) =>
   writeFileSync(
     getWork(`${getFile(axis)}.bend`),

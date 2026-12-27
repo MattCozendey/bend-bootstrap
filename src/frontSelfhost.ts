@@ -1,4 +1,4 @@
-// frontSelfhost.ts WORK: makes src/front.wasm. `bend -o` writes the book of src/front.bend, and src/main.wasm compiles that book
+// frontSelfhost.ts WORK: makes src/front.wasm. `bend -o` writes the book of src/front.bend, and src/seed.wasm compiles that book
 // without the defs that never run. This is the module that trusted_front (src/Solver/Front.lean) is about.
 //
 // Then it compiles its own source (src/front.bend, all of its imports, and Base), and what this gives compiles the same source
@@ -15,7 +15,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { FRONT } from "./Front/host.ts";
 import { getSources } from "./Front/sources.ts";
-import { getArgs, getBend, getFileHash, getLake, HOST, MAIN, REPO, run } from "./Shared/shared.ts";
+import { getArgs, getBend, getFileHash, getLake, HOST, REPO, run, SEED } from "./Shared/shared.ts";
 
 // constants
 
@@ -59,7 +59,7 @@ const getBinary = (module: string, input: string, name: string): string => {
   return output;
 };
 
-const front = getBinary(MAIN, at("front.book"), "front");
+const front = getBinary(SEED, at("front.book"), "front");
 const first = getBinary(front, at("front.sources"), "first");
 const second = getBinary(first, at("front.sources"), "second");
 if (getFileHash(first) !== getFileHash(second)) stop("the compiler does not write itself again");

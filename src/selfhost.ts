@@ -1,12 +1,12 @@
 // selfhost.ts WORK: README 2.5, from the proofs to the binary, in one run. src/verdict.ts checks
 // the proofs of src/main.bend, and leaves its book in WORK; nothing checks them a second time. On
 // that book, src/Joining/scripts/Trusted.lean checks that it holds what the theorems are about,
-// also of the programs of src/server.bend and src/front.bend, and src/Book/scripts/Write.lean writes its pruned book. Then src/main.wasm, the last trusted
+// also of the programs of src/server.bend and src/front.bend, and src/Book/scripts/Write.lean writes its pruned book. Then src/seed.wasm, the last trusted
 // binary, compiles that, and the result compiles it again, so that our compiler's own
 // optimizations apply to it. By next_binary (src/Joining/SelfHost.lean), this gives the binary
 // that the interpreter would write. Each of the two compiles runs in two engines, bun's
 // JavaScriptCore and node's V8, which must write the same bytes. On success, they become
-// src/main.wasm.
+// src/seed.wasm.
 //
 //   [FRESH=1] bun src/selfhost.ts WORK
 //
@@ -17,7 +17,7 @@
 
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getArgs, getBend, getFileHash, getLake, HOST, MAIN, REPO, run } from "./Shared/shared.ts";
+import { getArgs, getBend, getFileHash, getLake, HOST, REPO, run, SEED } from "./Shared/shared.ts";
 
 // constants
 
@@ -76,10 +76,10 @@ const getBinary = async (module: string, name: string): Promise<string> => {
   console.log(`${name}: the same bytes in each engine, ${Math.round(performance.now() - start)} ms`);
   return outputs[0] ?? stop("no engine");
 };
-const next = await getBinary(await getBinary(MAIN, "first"), "second");
+const next = await getBinary(await getBinary(SEED, "first"), "second");
 if (getFileHash(at("main.bendtt")) !== hash) stop("the book changed during the run");
-const kept = getFileHash(next) === getFileHash(MAIN);
-copyFileSync(next, MAIN);
+const kept = getFileHash(next) === getFileHash(SEED);
+copyFileSync(next, SEED);
 console.log(
-  `src/main.wasm: ${readFileSync(MAIN).length} bytes${kept ? ", as before" : ""}, from the book ${hash}`,
+  `src/seed.wasm: ${readFileSync(SEED).length} bytes${kept ? ", as before" : ""}, from the book ${hash}`,
 );

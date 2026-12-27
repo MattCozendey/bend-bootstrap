@@ -5,7 +5,7 @@
 //
 //   bun census.ts [--closed] [--rows N] [--no-baseline] [[LABEL=]COMPILER.wasm ...]
 //
-// The first compiler is src/main.wasm. The first table has the instructions of each program, and
+// The first compiler is src/seed.wasm. The first table has the instructions of each program, and
 // how many times fewer the module of each other compiler runs, with the geometric mean and the
 // worst. The second has the causes (causes.ts), the largest first: its share of the instructions
 // of a program, in the mean over all programs, for each compiler, and in how many programs it has
@@ -19,7 +19,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
-import { MAIN, REPO } from "../../Shared/shared.ts";
+import { REPO, SEED } from "../../Shared/shared.ts";
 import { writeNewBooks } from "./books.ts";
 import { type Def, getCompilers, getWorker, type Work } from "./causes.ts";
 import { getCount, getWork, stop } from "./programs.ts";
@@ -88,7 +88,7 @@ const { values, positionals } = parseArgs({
     "no-baseline": { type: "boolean", default: false },
   },
 });
-const compilers = getCompilers([...(values["no-baseline"] ? [] : [MAIN]), ...positionals]);
+const compilers = getCompilers([...(values["no-baseline"] ? [] : [SEED]), ...positionals]);
 if (compilers.length === 0) stop("no compiler");
 const programs = values.closed ? getClosed() : getOpen();
 programs.forEach(({ file, text }) => {

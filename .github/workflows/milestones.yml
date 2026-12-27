@@ -107,8 +107,8 @@ jobs:
           key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
 
   # the kernel's verdict on main.bend's book, with no cache of it; and the two binaries, which must be the committed ones.
-  # src/main.wasm is made from the base's, not from the new one: a binary that only writes itself again says nothing of
-  # where it comes from. src/front.wasm is made from `bend -o`'s book by src/main.wasm, so its old bytes have no part
+  # src/seed.wasm is made from the base's, not from the new one: a binary that only writes itself again says nothing of
+  # where it comes from. src/front.wasm is made from `bend -o`'s book by src/seed.wasm, so its old bytes have no part
   verdict:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
@@ -140,16 +140,17 @@ jobs:
           key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-
 
-      - name: The verdict, and src/main.wasm
+      - name: The verdict, and src/seed.wasm
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           FRESH: "1"
         run: |
           bun install --frozen-lockfile
-          cp src/main.wasm "$RUNNER_TEMP/main.wasm"
-          git show "$BASE:src/main.wasm" > src/main.wasm
+          cp src/seed.wasm "$RUNNER_TEMP/seed.wasm"
+          # a base from before the rename has it as src/main.wasm
+          { git show "$BASE:src/seed.wasm" 2>/dev/null || git show "$BASE:src/main.wasm"; } > src/seed.wasm
           bun src/selfhost.ts "$RUNNER_TEMP/verdict"
-          cmp src/main.wasm "$RUNNER_TEMP/main.wasm"
+          cmp src/seed.wasm "$RUNNER_TEMP/seed.wasm"
 
       - name: src/front.wasm
         run: |

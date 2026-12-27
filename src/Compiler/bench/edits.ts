@@ -18,7 +18,7 @@
 //   bun|node edits.ts [--programs defs_1000,compile,defs_10000] [--edits N] [COMPILER.wasm]
 //
 // --programs takes the names of programs.ts, and --edits an even number. COMPILER.wasm is
-// src/main.wasm by default. It compiles the server and the compiler of the fresh compiles
+// src/seed.wasm by default. It compiles the server and the compiler of the fresh compiles
 // (src/Compiler/tests/compile.bend): so both of them are those of this tree.
 
 // imports
@@ -69,7 +69,7 @@ type State = { readonly pieces: Pieces; readonly runs: readonly Run[] };
 // constants
 
 const HERE = import.meta.dirname;
-const BASELINE = join(HERE, "../../main.wasm");
+const BASELINE = join(HERE, "../../seed.wasm");
 const SERVER = join(HERE, "../../server.bend");
 
 // A book is a list of tokens of two bytes, a tag and an argument (src/Book/impl.bend, Reader). A

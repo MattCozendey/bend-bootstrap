@@ -17,8 +17,8 @@
 //
 // What is trusted here:
 // - The first compiler. Chain.first asks that the interpreter would write main.wasm for the kernel's book (README
-//   2.5), and nothing tests that: src/main.wasm compiles that book, and the result compiles it again, which gives
-//   that binary when src/main.wasm is right for the book that it came from. So src/main.wasm is trusted at the
+//   2.5), and nothing tests that: src/seed.wasm compiles that book, and the result compiles it again, which gives
+//   that binary when src/seed.wasm is right for the book that it came from. So src/seed.wasm is trusted at the
 //   start, as it is by src/selfhost.ts: the interpreter ran for an older book, and each binary since then comes from
 //   the one before it.
 // - The folder. A hash finds a file that changed, but who can write to the folder can write a false record with
@@ -158,7 +158,7 @@ const compile = (compiler: string, book: string, module: string): void => {
 
 // makes the folder of a book of src/main.bend that was judged just now, by the solver of judge or else by the
 // kernel. book: the file that was judged, getOwnBook of judge.ts; hash: what it was then. compiler: the binary that
-// begins, src/main.wasm for the kernel's book. Gives why the book did not join, for example a law of its solver that it
+// begins, src/seed.wasm for the kernel's book. Gives why the book did not join, for example a law of its solver that it
 // lacks; undefined, when it did
 export const tryAcceptBook = (book: string, hash: string, compiler: string, judge?: Accepted): string | undefined => {
   // another run may do the same: the folder comes to its place when it is whole

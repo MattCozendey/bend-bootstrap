@@ -22,7 +22,7 @@
 // The exit code is 0 when the last step is an ask that found each of its defs, and else 1.
 //
 // FUEL: that of a page of answers (default 20000); more of it searches longer for a body. PASSES: how many pages a question
-// gets at most (default 16). PROGRAM: the compiled program; without it, src/main.wasm makes it of the source of today, once
+// gets at most (default 16). PROGRAM: the compiled program; without it, src/seed.wasm makes it of the source of today, once
 // for each state of the two, which takes a minute. The kernel is the authority: a found is no verdict of it.
 
 // imports
@@ -30,7 +30,7 @@
 import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { getSession, getTurn } from "../../Session/host.ts";
-import { getBend, getFileHash, getInputsHash, MAIN, REPO, run, runModule } from "../../Shared/shared.ts";
+import { getBend, getFileHash, getInputsHash, REPO, run, runModule, SEED } from "../../Shared/shared.ts";
 import { type Effort, getAnswers, getReaches, MOST_FUEL, sendBook, type Turn } from "./ask.ts";
 import { getBook, getDefs } from "./bytes.ts";
 import { type Change, type Def, getChanged, getEdit, getRefs, getRefusal, type Hint, type Instance, isRefusal, type Name, type Reaches, readBook, readRefs, type Row, type Term } from "./protocol.ts";
@@ -69,9 +69,9 @@ const getNumber = (name: string, otherwise: number): number => {
   return Number(text);
 };
 
-// the program that src/main.wasm makes of the source of today
+// the program that src/seed.wasm makes of the source of today
 const getProgram = (): string => {
-  const getKey = (): string => [getInputsHash(), getFileHash(MAIN)].map((hash) => hash.slice(0, 32)).join("-");
+  const getKey = (): string => [getInputsHash(), getFileHash(SEED)].map((hash) => hash.slice(0, 32)).join("-");
   const key = getKey();
   const program = join(FOLDER, `${key}.wasm`);
   if (existsSync(program)) {
@@ -86,7 +86,7 @@ const getProgram = (): string => {
   const at = (file: string): string => join(folder, file);
   run(getBend(join(REPO, "src/Solver/Program/main.bend"), at("main.bendtt")));
   writeFileSync(at("main.book"), getBook(getDefs(readFileSync(at("main.bendtt")))));
-  runModule(MAIN, at("main.book"), at("main.wasm"));
+  runModule(SEED, at("main.book"), at("main.wasm"));
   if (getKey() !== key) fail("the source changed while the solver's program was made of it: start again");
   renameSync(at("main.wasm"), program);
   globSync(join(FOLDER, "*.wasm"))

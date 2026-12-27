@@ -45,9 +45,9 @@ import {
   getLake,
   getStamp,
   isKept,
-  MAIN,
   REPO,
   run,
+  SEED,
 } from "./Shared/shared.ts";
 import { getJudge, getWatch, tryAcceptBook } from "./Solver/scripts/accepted.ts";
 import { getOwnBook, judgeBook } from "./Solver/scripts/judge.ts";
@@ -268,6 +268,6 @@ if (found) console.log(found.lines);
 if (SOLVER) console.log(FRESH ? "SOLVER: ALL DEFS ARE FOUND. No verdict of the kernel" : "SOLVER FORECAST: all defs are found");
 else console.log(FRESH ? "VERDICT: ALL PROOFS CHECK" : "FORECAST: all defs check (some by the cache)");
 if (FRESH && (judge === undefined || process.env.STRICT === "1")) {
-  const why = tryAcceptBook(own, judged, judge ? join(judge.folder, "main.wasm") : MAIN, judge);
+  const why = tryAcceptBook(own, judged, judge ? join(judge.folder, "main.wasm") : SEED, judge);
   console.log(why === undefined ? "Its solver can judge the next book now (src/Solver/scripts/accepted.ts)" : `Its solver can not judge the next book: ${why}`);
 }

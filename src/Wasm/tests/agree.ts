@@ -3,7 +3,7 @@
 // (src/Wasm/scripts/Host.lean), and a real host, src/Compiler/tests/host.ts in bun's engine, give
 // the same outcome. A law cannot state it: the real host is not Bend. The cases are the paths of
 // host/cases.wasm and the modules host/init.wasm and host/nomemory.wasm, whose outcomes are also
-// fixed here, and a few programs that src/main.wasm compiles, all on an engine that grants each
+// fixed here, and a few programs that src/seed.wasm compiles, all on an engine that grants each
 // grow within 2^16 pages and each call, and accepts each module, as bun does on these. Bun never
 // refuses a grow, so on engines that refuse some (fewer pages, answers that refuse a grow or a
 // call, or a refused module: README 1.6), the model alone runs paths of host/cases.wasm and a
@@ -22,10 +22,10 @@ import {
   getBend,
   getLake,
   getOutcome,
-  MAIN,
   REPO,
   run,
   runModule,
+  SEED,
 } from "../../Shared/shared.ts";
 
 // types
@@ -190,7 +190,7 @@ writeBooks(
   programs.map((p) => join(REPO, "src/Compiler/tests/progs", `${p}.bend`)),
   work,
 );
-programs.forEach((p) => runModule(MAIN, at(`${p}.book`), at(`${p}.wasm`)));
+programs.forEach((p) => runModule(SEED, at(`${p}.book`), at(`${p}.wasm`)));
 const getWasm = ({ module }: Case) =>
   "wasm" in module ? module.wasm : at(`${module.program}.wasm`);
 
