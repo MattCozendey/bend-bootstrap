@@ -6,6 +6,7 @@
 
 import Base
 import ../../Emit/impl.bend as Em
+import ../../shared/flo.bend as Fo
 import ../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md
@@ -63,6 +64,51 @@ def mask(m: Em.Mask, -ts: List<&2, Tk.Tok>, -u: Tb.Tab(), h: Lo.Toks.in(Tk.toks.
       (_, e) = d
       (_, r) = e
       r
+
+def flo(js: List<&2, Fo.Is>, -t: U32, -ts: List<&2, Tk.Tok>, -u: Tb.Tab(), h: Lo.Toks.in(Tk.toks.flo(js, t, ts), u)) -> Lo.Toks.in(ts, u):
+  match js:
+    case Nil{}:
+      h
+    case Con{Fo.Is.op{_}, rest}:
+      (_, r) = h
+      flo(rest, t, ts, u, r)
+    case Con{Fo.Is.wrap{}, rest}:
+      (_, r) = h
+      flo(rest, t, ts, u, r)
+    case Con{Fo.Is.from{}, rest}:
+      (_, r) = h
+      flo(rest, t, ts, u, r)
+    case Con{Fo.Is.bits{}, rest}:
+      (_, r) = h
+      flo(rest, t, ts, u, r)
+    case Con{Fo.Is.wide{}, rest}:
+      (_, r) = h
+      flo(rest, t, ts, u, r)
+    case Con{Fo.Is.and{}, rest}:
+      (_, r) = h
+      flo(rest, t, ts, u, r)
+    case Con{Fo.Is.less{}, rest}:
+      (_, r) = h
+      flo(rest, t, ts, u, r)
+    case Con{Fo.Is.pick{}, rest}:
+      (_, r) = h
+      flo(rest, t, ts, u, r)
+    case Con{Fo.Is.set{}, rest}:
+      (_, a) = h
+      (_, r) = a
+      flo(rest, t, ts, u, r)
+    case Con{Fo.Is.tee{}, rest}:
+      (_, a) = h
+      (_, r) = a
+      flo(rest, t, ts, u, r)
+    case Con{Fo.Is.get{}, rest}:
+      (_, a) = h
+      (_, r) = a
+      flo(rest, t, ts, u, r)
+    case Con{Fo.Is.num{_, _}, rest}:
+      (_, a) = h
+      (_, r) = a
+      flo(rest, t, ts, u, r)
 
 def fn(f: Nt.Fn, -ts: List<&2, Tk.Tok>, -u: Tb.Tab(), h: Lo.Toks.in(Tk.toks.fn(f, ts), u)) -> Lo.Toks.in(ts, u):
   match f:
@@ -186,6 +232,8 @@ def later(xs: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +u: Tb.Tab(), h: Lo.Tok
       (_, h1) = h
       (_, h2) = h1
       later(rest, ts, u, tail(Tk.Tok.byte{11}, Tk.toks(rest, ts), u, later(a, Tk.B(11, Tk.toks(rest, ts)), u, h2)))
+    case Con{Em.Instr.flo{+o, +t}, +rest}:
+      later(rest, ts, u, flo(Fo.Flo.code(o), t, Tk.toks(rest, ts), u, h))
     case Con{Em.Instr.flat_grow{}, +rest}:
       (_, a) = h
       (_, r) = a
@@ -317,6 +365,8 @@ def names(xs: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +u: Tb.Tab(), +h: Lo.To
       +t3 = Tk.toks(a, t1)
       +h2 = {tail(Tk.Tok.byte{126}, t3, u, tail(Tk.Tok.byte{3}, Tk.B(126, t3), u, h)) : Lo.Toks.in(t3, u)}
       (names(a, t1, u, h2), names(rest, ts, u, tail(Tk.Tok.byte{11}, Tk.toks(rest, ts), u, later(a, t1, u, h2))))
+    case Con{Em.Instr.flo{+o, +t}, +rest}:
+      names(rest, ts, u, flo(Fo.Flo.code(o), t, Tk.toks(rest, ts), u, h))
     case Con{Em.Instr.flat_grow{}, +rest}:
       (_, a) = h
       (_, r) = a

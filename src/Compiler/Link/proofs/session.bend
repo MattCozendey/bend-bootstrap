@@ -201,8 +201,14 @@ def asked(+req: Bs(), +s: Nt.State, +g: Nat, +b: Nat, -fx: Ex.Wasm.Fixed, -o: Ms
   (+mem, h2) = h1
   (+ds, h3) = h2
   (+left, h4) = h3
-  (e, _) = h4
-  Equal.cong(Wm.Wasm.Turn, Out(), y => Wm.Wasm.run_session.turn(Nil{}, y), u, Wm.Wasm.Turn.effect{req, Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), ds}, left}, e)
+  (+q, h5) = h4
+  (e, _) = h5
+  Equal.cong(Wm.Wasm.Turn, Out(), y => Wm.Wasm.run_session.turn(Nil{}, y), u, Wm.Wasm.Turn.effect{req, Wm.Wasm.Instance{fx, Do.Store(q, gl, mem, s), ds}, left}, e)
+
+def turn.of(+k: Nat, +g: Nat, +i: Bs(), +ps: List<&2, Nt.Part>, +r0: Sa.Wds(), +pages: Nat, +s: Nt.State, +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +bs: List<&2, Nat>, +w: Wl.World(Nt.Parts.funs(ps), fx, o, n, Nt.Parts.funs(ps), bs), +gl: Pc.Values(), +mem: Ms.Two, +cs: Do.Asks(), +hg: Do.Glob(fx, n, gl, mem, s), +md: Nu.Made(n)) ->
+  Tu.Turned(Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), cs}, i)):
+  Tu.turn(k, g, i, ps, r0, pages, s, fx, a, r, h, o, n, bs, w, gl, mem, cs, hg, Cs.calls(k, fx, o, n, Nt.Parts.funs(ps), bs, w, md),
+    q => e => Cs.calls(k, fx, q, n, Nt.Parts.funs(ps), bs, Wl.world.same(Nt.Parts.funs(ps), fx, o, q, n, Nt.Parts.funs(ps), bs, e, w), md))
 
 # a request with the answer i. ih: the turns after it
 def next(+i: Bs(), +rest: List<&2, Bs()>, +req: Bs(), +s: Nt.State, +k: Nat, +g: Nat, +ps: List<&2, Nt.Part>, +r0: Sa.Wds(), +pages: Nat, +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +bs: List<&2, Nat>, +w: Wl.World(Nt.Parts.funs(ps), fx, o, n, Nt.Parts.funs(ps), bs), +cs: Do.Asks(), -u: Wm.Wasm.Turn,
@@ -214,17 +220,20 @@ def next(+i: Bs(), +rest: List<&2, Bs()>, +req: Bs(), +s: Nt.State, +k: Nat, +g:
   (+mem, z2) = z1
   (+ds, z3) = z2
   (+l, z4) = z3
-  (e, z5) = z4
-  (hg, z6) = z5
-  (hk, z7) = z6
-  (l1, l2) = z7
+  (+o2, z5) = z4
+  (e, z6) = z5
+  (hg, z7) = z6
+  (hk, z8) = z7
+  (+ho, z9) = z8
+  (l1, l2) = z9
   +b = Tu.Cost(k, Nt.Parts.funs(ps), n)
   +q = {Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages} : Nt.Program}
   +t = {Nt.Program.turn(k, q, i, s) : Nt.Turn}
-  +inst = {Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), ds} : Wm.Wasm.Instance}
+  +inst = {Wm.Wasm.Instance{fx, Do.Store(o2, gl, mem, s), ds} : Wm.Wasm.Instance}
+  +w2 = {Wl.world.same(Nt.Parts.funs(ps), fx, o, o2, n, Nt.Parts.funs(ps), bs, ho, w) : Wl.World(Nt.Parts.funs(ps), fx, o2, n, Nt.Parts.funs(ps), bs)}
   %Equal.sym(Wm.Wasm.Turn, u, Wm.Wasm.Turn.effect{req, inst, l}, e) : Ended(Nt.End.after(req, Nt.Program.turns(rest, t, k, q)), k, g, Total(Con{i, rest}, b), cs, Wm.Wasm.run_session.turn(Con{i, rest}, _))
   after(Nt.Program.turns(rest, t, k, q), req, k, g, l, b, Total(rest, b), cs, ds, Wm.Wasm.run_session.turn(rest, Wm.Wasm.turn(l, inst, i)), hk, l1, l2,
-    ih(l, ds, Wm.Wasm.turn(l, inst, i), Tu.turn(k, l, i, ps, r0, pages, s, fx, a, r, h, o, n, bs, w, gl, mem, ds, hg, Cs.calls(k, fx, o, n, Nt.Parts.funs(ps), bs, w, md), Cs.calls(k, fx, o, n, Nt.Parts.funs(ps), bs, w, md))))
+    ih(l, ds, Wm.Wasm.turn(l, inst, i), Tu.same(t, k, l, b, fx, o, o2, n, ds, Wm.Wasm.turn(l, inst, i), ho, turn.of(k, l, i, ps, r0, pages, s, fx, a, r, h, o2, n, bs, w2, gl, mem, ds, hg, md))))
 
 def turns(rs: List<&2, Bs()>, t: Nt.Turn, +k: Nat, +g: Nat, +ps: List<&2, Nt.Part>, +r0: Sa.Wds(), +pages: Nat, +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +bs: List<&2, Nat>, +w: Wl.World(Nt.Parts.funs(ps), fx, o, n, Nt.Parts.funs(ps), bs), +cs: Do.Asks(), -u: Wm.Wasm.Turn,
   +md: Nu.Made(n), x: Tu.Turned(t, k, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u)) -> Ended(Nt.Program.turns(rs, t, k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}), k, g, Total(rs, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(rs, u)):
@@ -270,4 +279,4 @@ def session(+k: Nat, +g: Nat, +i: Bs(), +rs: List<&2, Bs()>, +ps: List<&2, Nt.Pa
   +gl: Pc.Values(), +mem: Ms.Two, +cs: Do.Asks(), +hg: Do.Glob(fx, n, gl, mem, s), +md: Nu.Made(n)) ->
   Ended(Nt.Program.turns(rs, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}), k, g, Total(rs, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(rs, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), cs}, i))):
   turns(rs, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, g, ps, r0, pages, fx, a, r, h, o, n, bs, w, cs, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), cs}, i), md,
-    Tu.turn(k, g, i, ps, r0, pages, s, fx, a, r, h, o, n, bs, w, gl, mem, cs, hg, Cs.calls(k, fx, o, n, Nt.Parts.funs(ps), bs, w, md), Cs.calls(k, fx, o, n, Nt.Parts.funs(ps), bs, w, md)))
+    turn.of(k, g, i, ps, r0, pages, s, fx, a, r, h, o, n, bs, w, gl, mem, cs, hg, md))

@@ -62,6 +62,205 @@ def ranks.up(ps: List<&2, Pm.Prim>, +a: Nat, +b: Nat, +h: {ranks(ps, a) == True{
       %Equal.sym(Bool, le(I.depth(p), y), True{}, le.trans(I.depth(p), x, y, h1, g)) : {Pm.Bool.all(_, u => ranks(rest, 1n+y)) == True{} : Bool}
       ranks.up(rest, 1n+x, 1n+y, h2, g)
 
+def us.flt(f: Pm.Flt) -> {ranks(G.us(Pm.Prim.flt{f}), I.flt.depth(f)) == True{} : Bool}:
+  match f:
+    case Pm.Flt.f32_bits{}:
+      {==}
+    case Pm.Flt.lit_2143289344{}:
+      {==}
+    case Pm.Flt.f32_nan{}:
+      {==}
+    case Pm.Flt.f32_canon_if{}:
+      {==}
+    case Pm.Flt.lit_2147483647{}:
+      {==}
+    case Pm.Flt.lit_2139095041{}:
+      {==}
+    case Pm.Flt.f32_canon{}:
+      {==}
+    case Pm.Flt.f32_out{}:
+      {==}
+    case Pm.Flt.sd_cat{}:
+      {==}
+    case Pm.Flt.pack_of{}:
+      {==}
+    case Pm.Flt.sd_high{}:
+      {==}
+    case Pm.Flt.sd_split{}:
+      {==}
+    case Pm.Flt.pack{}:
+      {==}
+    case Pm.Flt.inf{}:
+      {==}
+    case Pm.Flt.zero{}:
+      {==}
+    case Pm.Flt.round_if{}:
+      {==}
+    case Pm.Flt.sd_is_zero{}:
+      {==}
+    case Pm.Flt.lit_2{}:
+      {==}
+    case Pm.Flt.lit_65536{}:
+      {==}
+    case Pm.Flt.offset{}:
+      {==}
+    case Pm.Flt.bias{}:
+      {==}
+    case Pm.Flt.emin{}:
+      {==}
+    case Pm.Flt.sd_resize{}:
+      {==}
+    case Pm.Flt.dir_is_up{}:
+      {==}
+    case Pm.Flt.round_field{}:
+      {==}
+    case Pm.Flt.inf_field{}:
+      {==}
+    case Pm.Flt.round_bits{}:
+      {==}
+    case Pm.Flt.round_up{}:
+      {==}
+    case Pm.Flt.jam{}:
+      {==}
+    case Pm.Flt.shr_jam_step{}:
+      {==}
+    case Pm.Flt.shr_jam{}:
+      {==}
+    case Pm.Flt.lit_3{}:
+      {==}
+    case Pm.Flt.round_final{}:
+      {==}
+    case Pm.Flt.round_wide{}:
+      {==}
+    case Pm.Flt.normalize_if{}:
+      {==}
+    case Pm.Flt.sd_msb_go{}:
+      {==}
+    case Pm.Flt.sd_msb{}:
+      {==}
+    case Pm.Flt.normalize{}:
+      {==}
+    case Pm.Flt.round{}:
+      {==}
+    case Pm.Flt.class_round{}:
+      {==}
+    case Pm.Flt.real_resize{}:
+      {==}
+    case Pm.Flt.sum_diff{}:
+      {==}
+    case Pm.Flt.sum_signed{}:
+      {==}
+    case Pm.Flt.sum_align{}:
+      {==}
+    case Pm.Flt.sum_of{}:
+      {==}
+    case Pm.Flt.sum{}:
+      {==}
+    case Pm.Flt.add_class{}:
+      {==}
+    case Pm.Flt.sd_push{}:
+      {==}
+    case Pm.Flt.sd_top{}:
+      {==}
+    case Pm.Flt.classify_of{}:
+      {==}
+    case Pm.Flt.sd_is_ones{}:
+      {==}
+    case Pm.Flt.classify_mag{}:
+      {==}
+    case Pm.Flt.classify_sign{}:
+      {==}
+    case Pm.Flt.unpack_sign{}:
+      {==}
+    case Pm.Flt.unpack_of{}:
+      {==}
+    case Pm.Flt.unpack{}:
+      {==}
+    case Pm.Flt.classify{}:
+      {==}
+    case Pm.Flt.add{}:
+      {==}
+    case Pm.Flt.f32_add{}:
+      {==}
+    case Pm.Flt.with_sign{}:
+      {==}
+    case Pm.Flt.width{}:
+      {==}
+    case Pm.Flt.neg{}:
+      {==}
+    case Pm.Flt.sub{}:
+      {==}
+    case Pm.Flt.f32_sub{}:
+      {==}
+    case Pm.Flt.real_mul{}:
+      {==}
+    case Pm.Flt.mul_of{}:
+      {==}
+    case Pm.Flt.class_sign{}:
+      {==}
+    case Pm.Flt.mul_class{}:
+      {==}
+    case Pm.Flt.mul{}:
+      {==}
+    case Pm.Flt.f32_mul{}:
+      {==}
+    case Pm.Flt.real_div_of{}:
+      {==}
+    case Pm.Flt.sd_divmod_fin{}:
+      {==}
+    case Pm.Flt.sd_divmod_shl{}:
+      {==}
+    case Pm.Flt.sd_divmod_rec{}:
+      {==}
+    case Pm.Flt.sd_divmod{}:
+      {==}
+    case Pm.Flt.real_div{}:
+      {==}
+    case Pm.Flt.div_of{}:
+      {==}
+    case Pm.Flt.div_class{}:
+      {==}
+    case Pm.Flt.div{}:
+      {==}
+    case Pm.Flt.f32_div{}:
+      {==}
+    case Pm.Flt.real_sqrt_of{}:
+      {==}
+    case Pm.Flt.isqrt_step{}:
+      {==}
+    case Pm.Flt.isqrt{}:
+      {==}
+    case Pm.Flt.real_sqrt{}:
+      {==}
+    case Pm.Flt.sqrt_num{}:
+      {==}
+    case Pm.Flt.sqrt_class{}:
+      {==}
+    case Pm.Flt.sqrt{}:
+      {==}
+    case Pm.Flt.f32_sqrt{}:
+      {==}
+    case Pm.Flt.lsb{}:
+      {==}
+    case Pm.Flt.real_integral_of{}:
+      {==}
+    case Pm.Flt.real_integral{}:
+      {==}
+    case Pm.Flt.integral_class{}:
+      {==}
+    case Pm.Flt.integral{}:
+      {==}
+    case Pm.Flt.f32_floor{}:
+      {==}
+    case Pm.Flt.f32_ceil{}:
+      {==}
+    case Pm.Flt.f32_trunc{}:
+      {==}
+    case Pm.Flt.convert_u{}:
+      {==}
+    case Pm.Flt.f32_convert{}:
+      {==}
+
 # the defs that p calls have smaller ranks
 def us.depth(p: Pm.Prim) -> {ranks(G.us(p), I.depth(p)) == True{} : Bool}:
   match p:
@@ -258,6 +457,207 @@ def us.depth(p: Pm.Prim) -> {ranks(G.us(p), I.depth(p)) == True{} : Bool}:
     case Pm.Prim.u32_ctz{}:
       {==}
     case Pm.Prim.u32_log2{}:
+      {==}
+    case Pm.Prim.flt{f}:
+      us.flt(f)
+
+def top.flt(f: Pm.Flt) -> {le(I.flt.depth(f), Pm.Prims.depth()) == True{} : Bool}:
+  match f:
+    case Pm.Flt.f32_bits{}:
+      {==}
+    case Pm.Flt.lit_2143289344{}:
+      {==}
+    case Pm.Flt.f32_nan{}:
+      {==}
+    case Pm.Flt.f32_canon_if{}:
+      {==}
+    case Pm.Flt.lit_2147483647{}:
+      {==}
+    case Pm.Flt.lit_2139095041{}:
+      {==}
+    case Pm.Flt.f32_canon{}:
+      {==}
+    case Pm.Flt.f32_out{}:
+      {==}
+    case Pm.Flt.sd_cat{}:
+      {==}
+    case Pm.Flt.pack_of{}:
+      {==}
+    case Pm.Flt.sd_high{}:
+      {==}
+    case Pm.Flt.sd_split{}:
+      {==}
+    case Pm.Flt.pack{}:
+      {==}
+    case Pm.Flt.inf{}:
+      {==}
+    case Pm.Flt.zero{}:
+      {==}
+    case Pm.Flt.round_if{}:
+      {==}
+    case Pm.Flt.sd_is_zero{}:
+      {==}
+    case Pm.Flt.lit_2{}:
+      {==}
+    case Pm.Flt.lit_65536{}:
+      {==}
+    case Pm.Flt.offset{}:
+      {==}
+    case Pm.Flt.bias{}:
+      {==}
+    case Pm.Flt.emin{}:
+      {==}
+    case Pm.Flt.sd_resize{}:
+      {==}
+    case Pm.Flt.dir_is_up{}:
+      {==}
+    case Pm.Flt.round_field{}:
+      {==}
+    case Pm.Flt.inf_field{}:
+      {==}
+    case Pm.Flt.round_bits{}:
+      {==}
+    case Pm.Flt.round_up{}:
+      {==}
+    case Pm.Flt.jam{}:
+      {==}
+    case Pm.Flt.shr_jam_step{}:
+      {==}
+    case Pm.Flt.shr_jam{}:
+      {==}
+    case Pm.Flt.lit_3{}:
+      {==}
+    case Pm.Flt.round_final{}:
+      {==}
+    case Pm.Flt.round_wide{}:
+      {==}
+    case Pm.Flt.normalize_if{}:
+      {==}
+    case Pm.Flt.sd_msb_go{}:
+      {==}
+    case Pm.Flt.sd_msb{}:
+      {==}
+    case Pm.Flt.normalize{}:
+      {==}
+    case Pm.Flt.round{}:
+      {==}
+    case Pm.Flt.class_round{}:
+      {==}
+    case Pm.Flt.real_resize{}:
+      {==}
+    case Pm.Flt.sum_diff{}:
+      {==}
+    case Pm.Flt.sum_signed{}:
+      {==}
+    case Pm.Flt.sum_align{}:
+      {==}
+    case Pm.Flt.sum_of{}:
+      {==}
+    case Pm.Flt.sum{}:
+      {==}
+    case Pm.Flt.add_class{}:
+      {==}
+    case Pm.Flt.sd_push{}:
+      {==}
+    case Pm.Flt.sd_top{}:
+      {==}
+    case Pm.Flt.classify_of{}:
+      {==}
+    case Pm.Flt.sd_is_ones{}:
+      {==}
+    case Pm.Flt.classify_mag{}:
+      {==}
+    case Pm.Flt.classify_sign{}:
+      {==}
+    case Pm.Flt.unpack_sign{}:
+      {==}
+    case Pm.Flt.unpack_of{}:
+      {==}
+    case Pm.Flt.unpack{}:
+      {==}
+    case Pm.Flt.classify{}:
+      {==}
+    case Pm.Flt.add{}:
+      {==}
+    case Pm.Flt.f32_add{}:
+      {==}
+    case Pm.Flt.with_sign{}:
+      {==}
+    case Pm.Flt.width{}:
+      {==}
+    case Pm.Flt.neg{}:
+      {==}
+    case Pm.Flt.sub{}:
+      {==}
+    case Pm.Flt.f32_sub{}:
+      {==}
+    case Pm.Flt.real_mul{}:
+      {==}
+    case Pm.Flt.mul_of{}:
+      {==}
+    case Pm.Flt.class_sign{}:
+      {==}
+    case Pm.Flt.mul_class{}:
+      {==}
+    case Pm.Flt.mul{}:
+      {==}
+    case Pm.Flt.f32_mul{}:
+      {==}
+    case Pm.Flt.real_div_of{}:
+      {==}
+    case Pm.Flt.sd_divmod_fin{}:
+      {==}
+    case Pm.Flt.sd_divmod_shl{}:
+      {==}
+    case Pm.Flt.sd_divmod_rec{}:
+      {==}
+    case Pm.Flt.sd_divmod{}:
+      {==}
+    case Pm.Flt.real_div{}:
+      {==}
+    case Pm.Flt.div_of{}:
+      {==}
+    case Pm.Flt.div_class{}:
+      {==}
+    case Pm.Flt.div{}:
+      {==}
+    case Pm.Flt.f32_div{}:
+      {==}
+    case Pm.Flt.real_sqrt_of{}:
+      {==}
+    case Pm.Flt.isqrt_step{}:
+      {==}
+    case Pm.Flt.isqrt{}:
+      {==}
+    case Pm.Flt.real_sqrt{}:
+      {==}
+    case Pm.Flt.sqrt_num{}:
+      {==}
+    case Pm.Flt.sqrt_class{}:
+      {==}
+    case Pm.Flt.sqrt{}:
+      {==}
+    case Pm.Flt.f32_sqrt{}:
+      {==}
+    case Pm.Flt.lsb{}:
+      {==}
+    case Pm.Flt.real_integral_of{}:
+      {==}
+    case Pm.Flt.real_integral{}:
+      {==}
+    case Pm.Flt.integral_class{}:
+      {==}
+    case Pm.Flt.integral{}:
+      {==}
+    case Pm.Flt.f32_floor{}:
+      {==}
+    case Pm.Flt.f32_ceil{}:
+      {==}
+    case Pm.Flt.f32_trunc{}:
+      {==}
+    case Pm.Flt.convert_u{}:
+      {==}
+    case Pm.Flt.f32_convert{}:
       {==}
 
 def depth.top(p: Pm.Prim) -> {le(I.depth(p), Pm.Prims.depth()) == True{} : Bool}:
@@ -456,6 +856,8 @@ def depth.top(p: Pm.Prim) -> {le(I.depth(p), Pm.Prims.depth()) == True{} : Bool}
       {==}
     case Pm.Prim.u32_log2{}:
       {==}
+    case Pm.Prim.flt{f}:
+      top.flt(f)
 
 def us.ranks(+p: Pm.Prim, +n: Nat, h: {le(I.depth(p), n) == True{} : Bool}) -> {ranks(G.us(p), n) == True{} : Bool}:
   ranks.up(G.us(p), I.depth(p), n, us.depth(p), h)

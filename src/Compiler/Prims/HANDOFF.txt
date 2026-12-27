@@ -45,7 +45,7 @@ DIVISION
   can compare it. Nat.divmod gives the pair of the quotient and the remainder, so Nat.div and Nat.mod need no row.
 - By 0: U32.div gives 0, U32.mod and Nat.divmod's remainder give the number itself. The laws say so for every b.
 - U32.divmod.go.shl has a let: Pat.let, Cx.let (ctx) and X.let (expr) are there for it.
-- U32.div is 12 defs deep: Prims.depth().
+- U32.div is 12 defs deep.
 
 WORDS OF UP TO 32 BITS, AND LOOPS IN TEMPLATES
 - Word.and, or, xor, not, inc, shl, shr, add, sub and mul have laws for every size. The optimizer uses them when the size
@@ -63,3 +63,15 @@ COUNTS OF BITS
   stuck for a variable.
 - The literals in their code (lit1, lit1431655765, ..) have rows, so that Prims.are compares them as names.
 - proofs/count.bend has the facts; the maths of the bits is in shared/wasm/bits.bend and counts.bend.
+
+FLOATS
+- Pm.Prim.flt{f} is a def that belongs to the arithmetic of F32 on bits (src/Shared/f32.bend and num/float.bend of the
+  WASM model). A program has them because our front end puts them in the place of Base's (src/Front/Host/float.bend).
+  Prim.shaped finds them by the first nodes of the body, so their names do not matter.
+- Nine of the 98 are an operation: f32_add, sub, mul, div, sqrt, floor, ceil, trunc and convert. Face's Flt.flo names
+  them. The others are only there so that Prims.are can compare what these nine call. They are 18 defs deep, the most of
+  all: Prims.depth().
+- proofs: fl_enc (the numbers of the rows), fl_if, fl_base, fl_lib (one lemma for each def), fl_ops (the nine facts,
+  in the form of the laws of spec.bend; they are not laws). Drive/proofs/call_flo.bend uses them.
+- From there on there is one operation, Nt.Prim.f32{o}, and one instruction, Em.Instr.flo{o, t}, of which the code is a
+  list of WASM instructions (Compiler/shared/flo.bend). A new operation is a constructor of F32.Flo with its opcode.

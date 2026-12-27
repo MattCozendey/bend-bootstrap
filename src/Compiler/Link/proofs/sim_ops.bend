@@ -4,6 +4,8 @@
 # mid and fin: the two parts of the code of any operation, when Native gives a result.
 
 import Base
+import ../../../Shared/f32.bend as F32
+import ./ops_flo.bend as Of
 import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
@@ -392,6 +394,8 @@ def prim.mid(q: Nt.Prim, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.El
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Prim.word_u32{_}:
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Prim.f32{_}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Prim.u32_word{}:
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Prim.word_nat{_}:
@@ -520,6 +524,8 @@ def prim.fin(q: Nt.Prim, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32
       Ou.u32_fit(x, y, j, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
     case Nt.Prim.word_u32{+j}:
       Ou.word_u32(x, y, j, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
+    case Nt.Prim.f32{+o}:
+      Of.fin(F32.Flo.is_two(o), o, x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, rx, {==}, ry, Of.reads(o, x, y, w, e))
     case Nt.Prim.u32_word{}:
       Ou.u32_word(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
     case Nt.Prim.word_nat{+j}:

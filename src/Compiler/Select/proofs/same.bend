@@ -316,6 +316,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.nat_pred{} == Nt.Prim.u32_word{} : Nt.Prim}, h)
     case Nt.Prim.nat_pred{} Nt.Prim.word_tail{+n2}:
       K.ff({Nt.Prim.nat_pred{} == Nt.Prim.word_tail{n2} : Nt.Prim}, h)
+    case Nt.Prim.nat_pred{} Nt.Prim.f32{+n2}:
+      K.ff({Nt.Prim.nat_pred{} == Nt.Prim.f32{n2} : Nt.Prim}, h)
     case Nt.Prim.nat_div{} +q:
       K.ff({Nt.Prim.nat_div{} == q : Nt.Prim}, h)
     case Nt.Prim.nat_mod{} +q:
@@ -380,6 +382,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.u32_sub{} == Nt.Prim.u32_word{} : Nt.Prim}, h)
     case Nt.Prim.u32_sub{} Nt.Prim.word_tail{+n2}:
       K.ff({Nt.Prim.u32_sub{} == Nt.Prim.word_tail{n2} : Nt.Prim}, h)
+    case Nt.Prim.u32_sub{} Nt.Prim.f32{+n2}:
+      K.ff({Nt.Prim.u32_sub{} == Nt.Prim.f32{n2} : Nt.Prim}, h)
     case Nt.Prim.u32_mul{} +q:
       K.ff({Nt.Prim.u32_mul{} == q : Nt.Prim}, h)
     case Nt.Prim.u32_div{} +q:
@@ -454,6 +458,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.u32_shl{} == Nt.Prim.u32_word{} : Nt.Prim}, h)
     case Nt.Prim.u32_shl{} Nt.Prim.word_tail{+n2}:
       K.ff({Nt.Prim.u32_shl{} == Nt.Prim.word_tail{n2} : Nt.Prim}, h)
+    case Nt.Prim.u32_shl{} Nt.Prim.f32{+n2}:
+      K.ff({Nt.Prim.u32_shl{} == Nt.Prim.f32{n2} : Nt.Prim}, h)
     case Nt.Prim.u32_shr{} Nt.Prim.nat_add{}:
       K.ff({Nt.Prim.u32_shr{} == Nt.Prim.nat_add{} : Nt.Prim}, h)
     case Nt.Prim.u32_shr{} Nt.Prim.nat_sub{}:
@@ -512,6 +518,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.u32_shr{} == Nt.Prim.u32_word{} : Nt.Prim}, h)
     case Nt.Prim.u32_shr{} Nt.Prim.word_tail{+n2}:
       K.ff({Nt.Prim.u32_shr{} == Nt.Prim.word_tail{n2} : Nt.Prim}, h)
+    case Nt.Prim.u32_shr{} Nt.Prim.f32{+n2}:
+      K.ff({Nt.Prim.u32_shr{} == Nt.Prim.f32{n2} : Nt.Prim}, h)
     case Nt.Prim.u32_shln{} +q:
       K.ff({Nt.Prim.u32_shln{} == q : Nt.Prim}, h)
     case Nt.Prim.u32_shrn{} +q:
@@ -532,6 +540,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.u32_word{} == q : Nt.Prim}, h)
     case Nt.Prim.word_tail{+n1} +q:
       K.ff({Nt.Prim.word_tail{n1} == q : Nt.Prim}, h)
+    case Nt.Prim.f32{+n1} +q:
+      K.ff({Nt.Prim.f32{n1} == q : Nt.Prim}, h)
 
 def op(a: Fl.Op, b: Fl.Op, +h: {Sl.Op.same(a, b) == True{} : Bool}) -> {a == b : Fl.Op}:
   match a b:

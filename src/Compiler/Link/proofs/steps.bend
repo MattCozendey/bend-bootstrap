@@ -23,6 +23,7 @@ import ../../shared/wasm/run.bend as R
 import ../../shared/wasm/cost.bend as Co
 import ../../shared/wasm/memstep.bend as Ms
 import ../../shared/wasm/frag.bend as Fg
+import ../../shared/wasm/locals.bend as Lc
 import ./nums.bend as Nu
 import ./low.bend as Lo
 import ./place.bend as Pc
@@ -53,7 +54,7 @@ def Value(hi: U32, lo: U32) -> Sx.Wasm.Value:
 def local(+ls: Pc.Values(), +t: U32, +i: Nat, +v: Sx.Wasm.Value, +x: Sx.Wasm.Value, +fi: {N.fits(32n, i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}, e: {List.get(&2, Sx.Wasm.Value, ls, i) == Some{x} : Maybe<&2, Sx.Wasm.Value>}) ->
   {Ex.Wasm.at(Sx.Wasm.Value, Fg.put(ls, t, v), U32.from_nat(i)) == Some{x} : Maybe<&2, Sx.Wasm.Value>}:
   +us = List.set(&2, Sx.Wasm.Value, ls, U32.to_nat(t), v)
-  %Equal.sym(Pc.Values(), Fg.put(ls, t, v), us, Fg.put.set(ls, t, v)) : {Ex.Wasm.at(Sx.Wasm.Value, _, U32.from_nat(i)) == Some{x} : Maybe<&2, Sx.Wasm.Value>}
+  %Equal.sym(Pc.Values(), Fg.put(ls, t, v), us, Lc.put.set(ls, t, v)) : {Ex.Wasm.at(Sx.Wasm.Value, _, U32.from_nat(i)) == Some{x} : Maybe<&2, Sx.Wasm.Value>}
   Equal.trans(Maybe<&2, Sx.Wasm.Value>, Ex.Wasm.at(Sx.Wasm.Value, us, U32.from_nat(i)), List.get(&2, Sx.Wasm.Value, us, i), Some{x}, I.at(Sx.Wasm.Value, us, i, fi),
     Equal.trans(Maybe<&2, Sx.Wasm.Value>, List.get(&2, Sx.Wasm.Value, us, i), List.get(&2, Sx.Wasm.Value, ls, i), Some{x}, I.get.other(Sx.Wasm.Value, ls, U32.to_nat(t), i, v, ne), e))
 

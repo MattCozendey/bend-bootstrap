@@ -17,6 +17,7 @@ import ../../shared/wasm/code.bend as C
 import ../../shared/wasm/func.bend as F
 import ../../shared/wasm/items.bend as It
 import ../../shared/wasm/run.bend as R
+import ../../shared/wasm/model.bend as Ml
 import ../../shared/wasm/calls.bend as Ca
 import ../../shared/wasm/inst.bend as In
 import ../../shared/wasm/funs.bend as Fu
@@ -136,7 +137,7 @@ def is_host(+fx: Ex.Wasm.Fixed, +a: U32, +r: U32, h: Host(fx, a, r), -s: Ex.Wasm
 
 # the call of the code xs with the arguments vs
 def Called(fuel: Nat, +fx: Ex.Wasm.Fixed, xs: List<&2, C.As>, vs: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, +cs: List<&2, Nat>) -> Wm.Wasm.Invoked:
-  Wm.Wasm.invoked(R.resume(fuel, 0n, fx, Fu.Begin(Ca.Callee(C.As.code(xs, Nil{}), Ca.Locals(vs, Nil{})), s, cs)), fx)
+  Wm.Wasm.invoked(Ml.resume(fuel, 0n, fx, Fu.Begin(Ca.Callee(C.As.code(xs, Nil{}), Ca.Locals(vs, Nil{})), s, cs)), fx)
 
 def alloc(-fuel: Nat, +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, h: Host(fx, a, r), -s: Ex.Wasm.Store, +cs: List<&2, Nat>, +k: U32) ->
   {Wm.Wasm.invoke(fuel, Wm.Wasm.Instance{fx, s, cs}, Wm.Wasm.name.alloc(), [Sx.Wasm.Value.i32{k}]) == Called(fuel, fx, Alloc.xs(), [Sx.Wasm.Value.i32{k}], s, cs) : Wm.Wasm.Invoked}:

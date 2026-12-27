@@ -87,6 +87,8 @@ def knows(xs: List<&2, Em.Instr>, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Li
       knows(rest, rt, ps, l, h, o, there, g)
     case Con{Em.Instr.goto{_}, +rest}:
       knows(rest, rt, ps, l, h, o, there, g)
+    case Con{Em.Instr.flo{_, _}, +rest}:
+      knows(rest, rt, ps, l, h, o, there, g)
     case Con{Em.Instr.flat_grow{}, +rest}:
       knows(rest, rt, ps, l, h, o, there, g)
     case Con{Em.Instr.flat_store{}, +rest}:

@@ -1,4 +1,5 @@
 import Base
+import ../../Shared/f32.bend as F32
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
@@ -208,6 +209,44 @@ def Arith.rel(+t: Nt.Num, r: Nt.Rel, flip: Bool, neg: Bool) -> Maybe<&2, Arith>:
 def Arith.pair(+t: Nt.Num, d: Does) -> Maybe<&2, Arith>:
   Some{Arith{[t, t], d}}
 
+# the operation of a def on floats
+def Flt.flo(f: Pm.Flt) -> Maybe<&2, F32.Flo>:
+  match f:
+    case Pm.Flt.f32_add{}:
+      Some{F32.Flo.add{}}
+    case Pm.Flt.f32_sub{}:
+      Some{F32.Flo.sub{}}
+    case Pm.Flt.f32_mul{}:
+      Some{F32.Flo.mul{}}
+    case Pm.Flt.f32_div{}:
+      Some{F32.Flo.div{}}
+    case Pm.Flt.f32_sqrt{}:
+      Some{F32.Flo.sqrt{}}
+    case Pm.Flt.f32_floor{}:
+      Some{F32.Flo.floor{}}
+    case Pm.Flt.f32_ceil{}:
+      Some{F32.Flo.ceil{}}
+    case Pm.Flt.f32_trunc{}:
+      Some{F32.Flo.trunc{}}
+    case Pm.Flt.f32_convert{}:
+      Some{F32.Flo.convert{}}
+    case _:
+      None{}
+
+def Arith.flo.of(two: Bool, o: F32.Flo) -> Maybe<&2, Arith>:
+  match two:
+    case True{}:
+      Arith.two(Nt.Num.word{32n}, Nt.Prim.f32{o})
+    case False{}:
+      Arith.one(Nt.Num.word{32n}, Nt.Prim.f32{o})
+
+def Arith.flo(o: Maybe<&2, F32.Flo>) -> Maybe<&2, Arith>:
+  match o:
+    case Some{+o0}:
+      Arith.flo.of(F32.Flo.is_two(o0), o0)
+    case None{}:
+      None{}
+
 # what a primitive does with numbers
 def Arith.of(p: Pm.Prim) -> Maybe<&2, Arith>:
   match p:
@@ -339,6 +378,8 @@ def Arith.of(p: Pm.Prim) -> Maybe<&2, Arith>:
       Arith.one(Nt.Num.u32{}, Nt.Prim.u32_fit{8n})
     case Pm.Prim.byte_to_u32{}:
       Arith.one(Nt.Num.word{8n}, Nt.Prim.word_u32{8n})
+    case Pm.Prim.flt{f}:
+      Arith.flo(Flt.flo(f))
     case _:
       None{}
 

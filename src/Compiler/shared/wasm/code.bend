@@ -8,6 +8,9 @@
 
 import Base
 import ../../../Wasm/shared/shared/syntax.bend as Sx
+import ../../../Shared/f32.bend as F32
+import ../flo.bend as Fo
+import ./blind.bend as Bl
 import ./half.bend as H
 import ./leb.bend as L
 import ./fixed.bend as Fx
@@ -298,6 +301,8 @@ type As is Data:
   # a loop, of no words and one result of 64 bits; go on from its start, out of d blocks
   As.loop{a: List<&2, As>}
   As.br{d: U32}
+  # the operation o on floats, with the local t (blind.bend)
+  As.flo{o: F32.Flo, t: U32}
 
 def Op.put(b: Maybe<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match b:
@@ -320,6 +325,36 @@ def Num.fits(long: Bool, f: U32) -> Bool:
       Fx.small(f)
     case False{}:
       True{}
+
+# the bytes of the code js with the local t, then r
+def Is.bytes(js: List<&2, Fo.Is>, +t: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match js:
+    case Nil{}:
+      r
+    case Con{Fo.Is.op{o}, rest}:
+      L.Put(Fo.Flo.byte(o), Is.bytes(rest, t, r))
+    case Con{Fo.Is.wrap{}, rest}:
+      L.Put(167, Is.bytes(rest, t, r))
+    case Con{Fo.Is.from{}, rest}:
+      L.Put(190, Is.bytes(rest, t, r))
+    case Con{Fo.Is.bits{}, rest}:
+      L.Put(188, Is.bytes(rest, t, r))
+    case Con{Fo.Is.wide{}, rest}:
+      L.Put(173, Is.bytes(rest, t, r))
+    case Con{Fo.Is.set{}, rest}:
+      L.Put(33, L.Uleb(t, Is.bytes(rest, t, r)))
+    case Con{Fo.Is.tee{}, rest}:
+      L.Put(34, L.Uleb(t, Is.bytes(rest, t, r)))
+    case Con{Fo.Is.get{}, rest}:
+      L.Put(32, L.Uleb(t, Is.bytes(rest, t, r)))
+    case Con{Fo.Is.num{hi, lo}, rest}:
+      L.Put(66, L.Sleb(hi, lo, Is.bytes(rest, t, r)))
+    case Con{Fo.Is.and{}, rest}:
+      L.Put(131, Is.bytes(rest, t, r))
+    case Con{Fo.Is.less{}, rest}:
+      L.Put(84, Is.bytes(rest, t, r))
+    case Con{Fo.Is.pick{}, rest}:
+      L.Put(27, Is.bytes(rest, t, r))
 
 # the bytes of the code xs, then r
 def As.bytes(xs: List<&2, As>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
@@ -380,6 +415,8 @@ def As.bytes(xs: List<&2, As>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
       L.Put(3, L.Put(126, As.bytes(a, L.Put(11, As.bytes(rest, r)))))
     case Con{As.br{d}, rest}:
       L.Put(12, L.Uleb(d, As.bytes(rest, r)))
+    case Con{As.flo{o, t}, rest}:
+      Is.bytes(Fo.Flo.code(o), t, As.bytes(rest, r))
 
 def i64() -> Sx.Wasm.Valtype:
   Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}
@@ -454,6 +491,8 @@ def As.code(xs: List<&2, As>, k: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.In
       Con{Sx.Wasm.Instr.loop{Sx.Wasm.Blocktype.value{i64()}, As.code(a, Nil{})}, As.code(rest, k)}
     case Con{As.br{d}, rest}:
       Con{Sx.Wasm.Instr.br{d}, As.code(rest, k)}
+    case Con{As.flo{o, t}, rest}:
+      Bl.Is.code(Fo.Flo.code(o), t, As.code(rest, k))
 
 # whether the numbers of an instruction fit its form
 def As.fits(x: As) -> Bool:

@@ -6,7 +6,7 @@
 
 // imports
 
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { basename, join } from "node:path";
 import { getBend, getFileHash, getLake, getStamp, isKept, REPO, run } from "../../Shared/shared.ts";
@@ -14,6 +14,13 @@ import { getBend, getFileHash, getLake, getStamp, isKept, REPO, run } from "../.
 // constants
 
 const WRITER = "src/Book/scripts/Write.lean";
+// what a program with floats imports
+const FLOATS = "src/Front/Host/float.bend";
+// the bytes, in a book, of what is before the name of a def of src/ in a program of .cache/bench: its letters from the
+// last to the first, each after the byte 6
+const FROM_BENCH = Array.from("_2e_._2f_.._2f_src_2f_", (letter) => `\x06${letter}`)
+  .toReversed()
+  .join("");
 
 // functions
 
@@ -29,6 +36,14 @@ export const writeBooks = (files: readonly string[], work: string): void => {
     ...getLake(["lean", WRITER], { JOBS: join(work, "write.jobs") }),
     stdout: "ignore",
   });
+};
+
+// the book of a program with floats, from our front end: Prims finds the operations of F32 by the names and the bodies
+// that they have in a module, and `bend -o` writes some of these bodies in another way
+const writeFloats = (file: string, book: string): void => {
+  run({ cmd: ["bun", join(REPO, "src/front.ts"), file, book], env: process.env });
+  const bytes = readFileSync(book, "latin1").replaceAll(FROM_BENCH, "");
+  writeFileSync(book, Buffer.from(bytes, "latin1"));
 };
 
 // the same, some at once, and without those that it wrote before from the same .bendtt
@@ -47,8 +62,13 @@ export const writeNewBooks = async (files: readonly string[], work: string): Pro
     if (codes.some((code) => code !== 0)) throw Error("a book was not written");
     if (later.length > 0) await runAll(later);
   };
-  const books = files.map((file) => join(work, basename(file, ".bend")));
-  await runAll(files.map((file, k) => getBend(file, `${books[k]}.bendtt`)));
+  const hasFloats = (file: string): boolean => readFileSync(file, "utf8").includes(FLOATS);
+  files
+    .filter(hasFloats)
+    .forEach((file) => writeFloats(file, join(work, `${basename(file, ".bend")}.book`)));
+  const others = files.filter((file) => !hasFloats(file));
+  const books = others.map((file) => join(work, basename(file, ".bend")));
+  await runAll(others.map((file, k) => getBend(file, `${books[k]}.bendtt`)));
   const writer = ["src/Shared/DataForm.lean", WRITER].map((file) => getFileHash(join(REPO, file)));
   const jobs = books.flatMap((at) => {
     const hash = [getFileHash(`${at}.bendtt`), ...writer].join(" ");

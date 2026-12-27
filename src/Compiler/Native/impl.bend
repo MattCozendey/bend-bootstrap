@@ -4,6 +4,7 @@ import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
 import ../Names/impl.bend as Nm
+import ../../Shared/f32.bend as F
 
 # Native
 # ======
@@ -76,6 +77,8 @@ type Prim is Data:
   Prim.word_nat{n: Nat}
   Prim.u32_word{}
   Prim.word_tail{n: Nat}
+  # on the 32 bits of floats
+  Prim.f32{o: F.Flo}
 
 # what a test asks of two numbers of one kind; or of the first bit of the first
 # number, which is a Word
@@ -715,6 +718,8 @@ def Prim.num(p: Prim) -> Num:
       Num.word{32n}
     case Prim.word_tail{n}:
       Num.word{n}
+    case Prim.f32{_}:
+      Num.word{32n}
     case _:
       Num.u32{}
 
@@ -744,6 +749,31 @@ def Count.get(c: Count, a: U32) -> Nat:
       U32.ctz(a)
     case Count.log{}:
       U32.log2(a)
+
+def Float.if(ok: Bool, w: Word(32n)) -> Maybe<&2, Word(32n)>:
+  match ok:
+    case True{}:
+      Some{w}
+    case False{}:
+      None{}
+
+# the bits of the float x
+def Number.float(x: Number) -> Maybe<&2, Word(32n)>:
+  match x:
+    case Number.word{+n, w}:
+      Float.if(Nat.is_eq(n, 32n), Sd.Word.resize(n, 32n, w))
+    case _:
+      None{}
+
+# the operation o on x and y; one that takes a single float does not read y
+def Flo.number(two: Bool, o: F.Flo, x: Maybe<&2, Word(32n)>, y: Maybe<&2, Word(32n)>) -> Maybe<&2, Number>:
+  match two x y:
+    case True{} Some{a} Some{b}:
+      Some{Number.word{32n, F.Flo.run(o, a, b)}}
+    case False{} Some{+a} _:
+      Some{Number.word{32n, F.Flo.run(o, a, a)}}
+    case _ _ _:
+      None{}
 
 def Prim.run(p: Prim, x: Number, y: Number) -> Maybe<&2, Number>:
   match p x y:
@@ -805,6 +835,8 @@ def Prim.run(p: Prim, x: Number, y: Number) -> Maybe<&2, Number>:
       Some{Number.word{32n, w}}
     case Prim.word_tail{m} Number.word{1n+(+n), WCon{_, w}} _:
       Number.if(Nat.is_eq(m, n), Number.word{n, w})
+    case Prim.f32{+o} x y:
+      Flo.number(F.Flo.is_two(o), o, Number.float(x), Number.float(y))
     case _ _ _:
       None{}
 
@@ -923,6 +955,8 @@ def Prim.is_two(p: Prim) -> Bool:
       True{}
     case Prim.u32_shrn{}:
       True{}
+    case Prim.f32{o}:
+      F.Flo.is_two(o)
     case _:
       False{}
 

@@ -1,4 +1,5 @@
 import Base
+import ../../Shared/f32.bend as F32
 import ../../Shared/shared.bend as Sd
 import ../Names/impl.bend as Nm
 import ../Native/impl.bend as Nt
@@ -147,6 +148,27 @@ def Count.tag(c: Nt.Count) -> Nat:
     case Nt.Count.log{}:
       2n
 
+def Flo.tag(o: F32.Flo) -> Nat:
+  match o:
+    case F32.Flo.add{}:
+      0n
+    case F32.Flo.sub{}:
+      1n
+    case F32.Flo.mul{}:
+      2n
+    case F32.Flo.div{}:
+      3n
+    case F32.Flo.sqrt{}:
+      4n
+    case F32.Flo.floor{}:
+      5n
+    case F32.Flo.ceil{}:
+      6n
+    case F32.Flo.trunc{}:
+      7n
+    case F32.Flo.convert{}:
+      8n
+
 def Prim.tag(p: Nt.Prim) -> Nat:
   match p:
     case Nt.Prim.nat_add{}:
@@ -207,6 +229,8 @@ def Prim.tag(p: Nt.Prim) -> Nat:
       27n
     case Nt.Prim.word_tail{_}:
       28n
+    case Nt.Prim.f32{_}:
+      29n
 
 def Prim.arg(p: Nt.Prim) -> Nat:
   match p:
@@ -220,6 +244,8 @@ def Prim.arg(p: Nt.Prim) -> Nat:
       n
     case Nt.Prim.word_tail{n}:
       n
+    case Nt.Prim.f32{o}:
+      Flo.tag(o)
     case _:
       0n
 

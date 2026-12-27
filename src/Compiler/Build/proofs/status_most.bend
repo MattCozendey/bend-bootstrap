@@ -9,6 +9,7 @@ import ../../shared/leb.bend as Lb
 import ../../shared/wasm/kit.bend as Kt
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
+import ../../shared/flo.bend as Fo
 import ../../Link/impl.bend as Lk
 import ./status_code.bend as Sc
 
@@ -60,6 +61,65 @@ def mask.le(m: Em.Mask) -> {Nat.is_le(Sc.Mask.size(m), 6n) == True{} : Bool}:
 
 # Codes
 # -----
+
+# an operation on floats
+def Flo.most(js: List<&2, Fo.Is>) -> Nat:
+  match js:
+    case Nil{}:
+      0n
+    case Con{Fo.Is.op{_}, rest}:
+      1n+Flo.most(rest)
+    case Con{Fo.Is.wrap{}, rest}:
+      1n+Flo.most(rest)
+    case Con{Fo.Is.from{}, rest}:
+      1n+Flo.most(rest)
+    case Con{Fo.Is.bits{}, rest}:
+      1n+Flo.most(rest)
+    case Con{Fo.Is.wide{}, rest}:
+      1n+Flo.most(rest)
+    case Con{Fo.Is.and{}, rest}:
+      1n+Flo.most(rest)
+    case Con{Fo.Is.less{}, rest}:
+      1n+Flo.most(rest)
+    case Con{Fo.Is.pick{}, rest}:
+      1n+Flo.most(rest)
+    case Con{Fo.Is.set{}, rest}:
+      6n+Flo.most(rest)
+    case Con{Fo.Is.tee{}, rest}:
+      6n+Flo.most(rest)
+    case Con{Fo.Is.get{}, rest}:
+      6n+Flo.most(rest)
+    case Con{Fo.Is.num{_, _}, rest}:
+      11n+Flo.most(rest)
+
+def flo.le(js: List<&2, Fo.Is>, +t: U32) -> {Nat.is_le(Sc.Flo.size(js, t), Flo.most(js)) == True{} : Bool}:
+  match js:
+    case Nil{}:
+      {==}
+    case Con{Fo.Is.op{_}, +rest}:
+      flo.le(rest, t)
+    case Con{Fo.Is.wrap{}, +rest}:
+      flo.le(rest, t)
+    case Con{Fo.Is.from{}, +rest}:
+      flo.le(rest, t)
+    case Con{Fo.Is.bits{}, +rest}:
+      flo.le(rest, t)
+    case Con{Fo.Is.wide{}, +rest}:
+      flo.le(rest, t)
+    case Con{Fo.Is.and{}, +rest}:
+      flo.le(rest, t)
+    case Con{Fo.Is.less{}, +rest}:
+      flo.le(rest, t)
+    case Con{Fo.Is.pick{}, +rest}:
+      flo.le(rest, t)
+    case Con{Fo.Is.set{}, +rest}:
+      le.two(Lk.Uleb.room(t), 5n, Sc.Flo.size(rest, t), Flo.most(rest), room.le(5n, t), flo.le(rest, t))
+    case Con{Fo.Is.tee{}, +rest}:
+      le.two(Lk.Uleb.room(t), 5n, Sc.Flo.size(rest, t), Flo.most(rest), room.le(5n, t), flo.le(rest, t))
+    case Con{Fo.Is.get{}, +rest}:
+      le.two(Lk.Uleb.room(t), 5n, Sc.Flo.size(rest, t), Flo.most(rest), room.le(5n, t), flo.le(rest, t))
+    case Con{Fo.Is.num{+hi, +lo}, +rest}:
+      le.two(Sc.Sleb.room(10n, hi, lo), 10n, Sc.Flo.size(rest, t), Flo.most(rest), sleb.le(10n, hi, lo), flo.le(rest, t))
 
 # at most how many bytes the code xs is
 def Code.most(xs: List<&2, Em.Instr>) -> Nat:
@@ -120,6 +180,8 @@ def Code.most(xs: List<&2, Em.Instr>) -> Nat:
       4n+Code.most(rest)
     case Con{Em.Instr.flat_store{}, rest}:
       4n+Code.most(rest)
+    case Con{Em.Instr.flo{o, _}, rest}:
+      Nat.add(Flo.most(Fo.Flo.code(o)), Code.most(rest))
     case Con{Em.Instr.flat_grow{}, rest}:
       2n+Code.most(rest)
 
@@ -182,6 +244,8 @@ def code.le(xs: List<&2, Em.Instr>) -> {Nat.is_le(Sc.Code.size(xs), Code.most(xs
       code.le(rest)
     case Con{Em.Instr.flat_store{}, +rest}:
       code.le(rest)
+    case Con{Em.Instr.flo{+o, +t}, +rest}:
+      le.two(Sc.Flo.size(Fo.Flo.code(o), t), Flo.most(Fo.Flo.code(o)), Sc.Code.size(rest), Code.most(rest), flo.le(Fo.Flo.code(o), t), code.le(rest))
     case Con{Em.Instr.flat_grow{}, +rest}:
       code.le(rest)
 
