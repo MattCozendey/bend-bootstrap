@@ -33,9 +33,6 @@ def Proposals() -> Data:
   List<&2, Pr.Proposal>
 
 # the work of the core (./solver_core.bend)
-def core_ok(+i: D.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +qs: List<&2, D.Question>, +again: Bool) -> Rw.Went<i, c, fuel, P.Paid.c(V.Compiled.work(c, fuel, qs, again)), P.Paid.fuel(V.Compiled.work(c, fuel, qs, again))>:
-  Co.core_ok(i, c, r, fuel, qs, again)
-
 def give_ok(+i: D.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +ks: List<&2, List<&2, Word(8n)>>, +ps: Proposals()) -> Rw.Went<i, c, fuel, T.Compiled.give(c, ks, ps), fuel>:
   Tu.give_ok(i, c, r, fuel, ks, ps)
 
@@ -169,10 +166,6 @@ def work(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
     case V.Paid{+c, +fuel}:
       steps_all(~X, ~make, ~edit, ~propose, ~steps, again, U32.to_nat(fuel), i, c0, fuel0, c, fuel, held, qs, w, R, k)
 
-# the work of a page
-def went(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +c: V.Compiled, +fuel: U32, +qs: List<&2, D.Question>, held: P.Held(X), +again: Bool, r: Sp.Represents(c, i)) -> Rw.Works(X, i, c, fuel, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, qs, again), held, qs, again)):
-  R => k => work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, qs, again), again, i, c, fuel, held, qs, core_ok(i, c, r, fuel, qs, again), R, k)
-
 # with the looks at the questions of a page
 def look(+i: D.Instance, -c: V.Compiled, +fuel: U32, +limits: Contract.Limits, +left: List<&2, D.Question>, +c2: V.Compiled, +fuel2: U32, w: Rw.Went<i, c, fuel, c2, fuel2>) -> Rw.Went<i, c, fuel, P.Seen(c2, left, limits), fuel2>:
   match w:
@@ -181,7 +174,8 @@ def look(+i: D.Instance, -c: V.Compiled, +fuel: U32, +limits: Contract.Limits, +
 
 # R holds of each page of a session of the instance, when it holds whatever the work comes to
 def page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits, -R: P.Solved(X) -> Type,
-  go: @c: V.Compiled -> @again: Bool -> @next: Nat -> Sp.Represents(c, i) -> Rw.Next(X, batch, c, s) -> @c2: V.Compiled -> @fuel2: U32 -> Rw.Went<i, c, fuel, c2, fuel2> -> @s2: F.Session<X> -> @done: Bool -> Rw.Next(X, batch, c2, s2) ->
+  go: @c: V.Compiled -> @again: Bool -> @next: Nat -> Sp.Represents(c, i) -> Rw.Next(X, batch, c, s) -> @c2: V.Compiled -> @fuel2: U32 -> Rw.Went<i, c, fuel, c2, fuel2> -> @s2: F.Session<X> -> @done: Bool -> Rw.Next(X, batch, c2, s2) -> Rw.Stays(X, i, s2) ->
     R(Contract.Solved{P.The(c2, D.Questions.drop(next, batch), next, limits), s2, fuel2, done})) -> R(F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits)):
-  Rw.page_is(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, R, +c => held => +again => r => went(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, batch, held, again, r),
+  Rw.page_is(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, R, +c => +again => st => r => hs => G => k => Co.core_by(i, c, r, fuel, batch, again, st, hs, G, k),
+    c => p => held => +again => w => R => k => work(~X, ~make, ~edit, ~propose, ~steps, p, again, i, c, fuel, held, batch, w, R, k),
     c => +left => +c2 => +fuel2 => w => look(i, c, fuel, limits, left, c2, fuel2, w), go)
