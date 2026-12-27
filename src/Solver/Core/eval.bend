@@ -154,12 +154,10 @@ def Peek.if(over: Bool, sub: Sub, s: S.St, t: U32, d: U32) -> Peek:
     case False{}:
       Peek.sub(sub, s, t, d)
 
-def Peek.left(r: S.St & U32, sub: Sub, t: U32, d: U32) -> Peek:
-  (s, left) = r
-  Peek.if(U32.is_zero(left), sub, s, t, d)
-
 def Peek.of(sub: Sub, s: S.St, t: U32, d: U32) -> Peek:
-  Peek.left(S.St.left(s), sub, t, d)
+  match s:
+    case S.St{rows, +left, o}:
+      Peek.if(U32.is_zero(left), sub, S.St{rows, left, o}, t, d)
 
 def Env.get.go(e: List<&2, U32>, z: Bool, +i: U32) -> U32:
   match e z:
@@ -567,9 +565,12 @@ def At.if(over: Bool, s: S.St, t0: U32, +h: U32, xs: Args) -> Job:
     case False{}:
       At.spine(Spine.open(S.Steps.of(h), Spine.of(s, h, xs)), t0)
 
-def At.tick(r: S.St & Bool, t0: U32, h: U32, xs: Args) -> Job:
-  (s, over) = r
-  At.if(over, s, t0, h, xs)
+# one step less
+def At.tick(s: S.St, t0: U32, h: U32, xs: Args) -> Job:
+  match s:
+    case S.St{rows, +left, o}:
+      +l = Bool.pick(U32, U32.is_zero(left), 0, U32.sub(left, 1))
+      At.if(U32.is_zero(l), S.St{rows, l, o}, t0, h, xs)
 
 # Numbers
 # -------
@@ -1068,7 +1069,7 @@ def Eval.run(n: Nat, j: Job) -> S.St & U32:
     case 1n+_ Job.done{s, t}:
       (s, t)
     case 1n+p Job.at{s, t0, h, xs}:
-      Eval.run(p, At.tick(S.St.tick(s), t0, h, xs))
+      Eval.run(p, At.tick(s, t0, h, xs))
     case 1n+p Job.tree{s, t0, h, xs, +t, e, ys}:
       Eval.run(p, Tree.kind(Tree.way(S.Ref.kind(t)), s, t0, h, xs, t, e, ys))
     case 1n++p Job.need{s, t0, h, xs, lab, a, b, e, q, +y, ys, t}:

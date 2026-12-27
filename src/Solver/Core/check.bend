@@ -382,9 +382,12 @@ def Infer.if(over: Bool, s: S.St, c: Cx, +t: U32) -> Job:
 def Cx.is_deep(c: Cx) -> Bool:
   Bool.not(U32.is_lt(Cx.l(c), S.LEVELS()))
 
-def Infer.of(r: S.St & Bool, +c: Cx, t: U32) -> Job:
-  (s, over) = r
-  Infer.if(Bool.or(over, Cx.is_deep(c)), s, c, t)
+# one step less
+def Infer.of(s: S.St, +c: Cx, t: U32) -> Job:
+  match s:
+    case S.St{rows, +left, o}:
+      +l = Bool.pick(U32, U32.is_zero(left), 0, U32.sub(left, 1))
+      Infer.if(Bool.or(U32.is_zero(l), Cx.is_deep(c)), S.St{rows, l, o}, c, t)
 
 # Whether a term has a type
 # -------------------------
@@ -835,9 +838,12 @@ def Check.if(over: Bool, s: S.St, c: Cx, +t: U32, y: Ex) -> Job:
     case False{}:
       Check.go(Check.way(S.Ref.kind(t)), s, t, c, y)
 
-def Check.of(r: S.St & Bool, +c: Cx, t: U32, y: Ex) -> Job:
-  (s, over) = r
-  Check.if(Bool.or(over, Cx.is_deep(c)), s, c, t, y)
+# one step less
+def Check.of(s: S.St, +c: Cx, t: U32, y: Ex) -> Job:
+  match s:
+    case S.St{rows, +left, o}:
+      +l = Bool.pick(U32, U32.is_zero(left), 0, U32.sub(left, 1))
+      Check.if(Bool.or(U32.is_zero(l), Cx.is_deep(c)), S.St{rows, l, o}, c, t, y)
 
 # What follows a result. t is 0 when it is none
 # ---------------------------------------------
@@ -1037,9 +1043,9 @@ def Job.run(n: Nat, j: Job) -> Got:
     case 1n+_ Job.done{s, t, e}:
       Got{s, t, e}
     case 1n+p Job.infer{s, c, t}:
-      Job.run(p, Infer.of(S.St.tick(s), c, t))
+      Job.run(p, Infer.of(s, c, t))
     case 1n+p Job.check{s, c, t, y}:
-      Job.run(p, Check.of(S.St.tick(s), c, t, y))
+      Job.run(p, Check.of(s, c, t, y))
     case 1n+p Job.any{s, +c, t, y}:
       Any.next(Job.run(p, Job.infer{s, c, t}), Cx.l(c), y)
     case 1n++p Job.both{s, c, t, y, c2, t2, y2}:
