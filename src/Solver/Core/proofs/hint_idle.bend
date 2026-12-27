@@ -218,11 +218,11 @@ def paid(y: V.Worked & V.Stay, +i: D.Instance, +t: V.Tried, +more: List<&2, V.Tr
   k: Sm.Goes(i, qs, Co.At(i, t, more, turns), fuel, R)) ->
   R(V.Paid.of(y, i, Sp.Names.marked(i), Co.Bad(i), Co.Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), more, turns, fuel)):
   match y ok g hr:
-    case (V.Worked{+n, +u}, st) +ok G.Grows{+ew, +ex, ps, cl, gh} hr:
+    case (V.Worked{+n, +u}, st) +ok G.Grows{+ew, +ex, ps, cl, gh, kn} hr:
       +open = Sl.Instance.open(i)
       +over = V.Open.over(open, V.Tried.x(t))
       +eo = Equal.cong(Sh.Shelf, Nm.Trie<Bool>, x => V.Open.over(open, x), V.Tried.x(t), V.Tried.x(u), Equal.sym(Sh.Shelf, V.Tried.x(u), V.Tried.x(t), ex))
-      (Co.paid((V.Worked{n, u}, st), i, t, more, turns, fuel, eg, tt, ts, us, ok, G.Grows{ew, ex, ps, cl, gh}, hs,
+      (Co.paid((V.Worked{n, u}, st), i, t, more, turns, fuel, eg, tt, ts, us, ok, G.Grows{ew, ex, ps, cl, gh, kn}, hs,
         y2 => Sm.Ended<i, qs, Sm.Core(P.Paid.c(Pair.fst(V.Paid, V.Stay, y2))), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y2))> -> R(y2),
         y2 => w => s2 => e => k(y2, w, s2, e)))(rest_ends(n, u, i, fuel, qs, Sp.Names.marked(i), over, {==}, eo, ok, hr))
 

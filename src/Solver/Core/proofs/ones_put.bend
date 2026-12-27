@@ -66,11 +66,11 @@ def more_ok(+ones: Nm.Trie<O.One>, -ds: Defs(), +k: Name(), +ks: List<&2, Name()
   more_if(Nm.Trie.get(O.One, k, ones), ds, k, ks, ones, Ok.get_ok(ones, ds, k, ok), ok)
 
 # a 1 in the small book s
-def stand_ok(o: Maybe<&2, O.One>, -ds: Defs(), -k: Name(), +s: Nm.Trie<Bool>, x: Sp.Stood<ds, k, s>) -> Sp.One.Ok(ds, k, Some{O.One.stand(o, s)}):
+def stand_ok(o: Maybe<&2, O.One>, -ds: Defs(), -k: Name(), +s: Nm.Trie<Bool>, y: Sp.One.Ok(ds, k, o), x: Sp.Stood<ds, k, s>) -> Sp.One.Ok(ds, k, Some{O.One.stand(o, s)}):
   match o:
     case None{}:
       x
     case Some{O.One{_, shown, _}}:
       x
     case Some{O.One.kept{}}:
-      x
+      y
