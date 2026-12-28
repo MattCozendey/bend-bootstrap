@@ -80,12 +80,15 @@ type Cmd is Data:
   Cmd.bad{}
 
 # Copyable (Data) portion of the integrated server state
+type KernelIndex is Data:
+  KernelIndex{defs: Nm.Trie<Bk.Def>, copies: Nm.Trie<List<&2, X.Bytes>>}
+
 type Meta is Data:
   Meta{
     program: L.Kept,
     kept: L.Kept,
     solver_defs: List<&2, Bk.Def>,
-    solver_trie: Nm.Trie<Bk.Def>,
+    solver_trie: KernelIndex,
     solver_open: List<&2, X.Bytes>,
     solver_rev: U32,
     solver_hints: Nm.Trie<List<&2, Sl.Hint>>,
@@ -157,7 +160,7 @@ def Meta.with_engine_sv(m: Meta, en: Sv.Server) -> Meta:
     case Meta{program, k, sd, st, so, sr, sh, cs, cn, _, ed, et, el, rev}:
       Meta{program, k, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}
 
-def Meta.with_solver(m: Meta, sd: List<&2, Bk.Def>, st: Nm.Trie<Bk.Def>, so: List<&2, X.Bytes>, sr: U32) -> Meta:
+def Meta.with_solver(m: Meta, sd: List<&2, Bk.Def>, st: KernelIndex, so: List<&2, X.Bytes>, sr: U32) -> Meta:
   match m:
     case Meta{program, k, _, _, _, _, sh, cs, cn, en, ed, et, el, rev}:
       Meta{program, k, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}
@@ -182,7 +185,7 @@ def Turn.meta(t: Turn) -> Meta:
 def Meta.open() -> Meta:
   Meta{
     L.Kept.first(Nil{}), L.Kept.first(Nil{}),
-    Nil{}, Nm.Trie.empty{}, Nil{}, 0, Nm.Trie.empty{},
+    Nil{}, KernelIndex{Nm.Trie.empty{}, Nm.Trie.empty{}}, Nil{}, 0, Nm.Trie.empty{},
     Nm.Trie.empty{}, Nil{},
     Sv.Server.open(Bd.Own{}, C.Compiler.fuel()), Nil{}, Nm.Trie.empty{}, False{},
     0}
@@ -388,13 +391,38 @@ def Cmd.read(p: X.Bytes) -> Cmd:
 # ----------------------
 
 type Emitted is Data:
-  Emitted.ok{ds: List<&2, Bk.Def>}
+  Emitted.ok{ds: List<&2, Bk.Def>, copies: Nm.Trie<List<&2, X.Bytes>>}
   Emitted.err{why: X.Bytes}
 
-def Emitted.of(r: Es.Out<List<&2, Kr.Def>>) -> Emitted:
+# A template can have many kernel names and no unspecialized body.
+# Collect only emitted items, using the emitter's owner for each copy.
+def Copies.add(o: Maybe<&2, Q.Own>, n: U32, +ns: X.Names, +index: Nm.Trie<List<&2, X.Bytes>>) -> Nm.Trie<List<&2, X.Bytes>>:
+  match o:
+    case Some{Q.Own.item{k, False{}, T.Arg{_, _}}}:
+      +src = X.Names.text(ns, k)
+      +prev = Maybe.default(&2, List<&2, X.Bytes>, Nm.Trie.get(List<&2, X.Bytes>, src, index), Nil{})
+      Nm.Trie.set(List<&2, X.Bytes>, src, Some{Con{X.Names.text(ns, n), prev}}, index)
+    case _:
+      index
+
+def Copies.of(ds: List<&2, Kr.Def>, +ns: X.Names, +owners: T.Tab<Q.Own>, acc: Nm.Trie<List<&2, X.Bytes>>) -> Nm.Trie<List<&2, X.Bytes>>:
+  match ds:
+    case Nil{}:
+      acc
+    case Con{Kr.Def{+n, _, _, _}, rest}:
+      Copies.of(rest, ns, owners, Copies.add(T.Tab.get(Q.Own, owners, n), n, ns, acc))
+
+def Copies.for(check: Bool, ds: List<&2, Kr.Def>, ns: X.Names, owners: T.Tab<Q.Own>) -> Nm.Trie<List<&2, X.Bytes>>:
+  match check:
+    case False{}:
+      Nm.Trie.empty{}
+    case True{}:
+      Copies.of(ds, ns, owners, Nm.Trie.empty{})
+
+def Emitted.of(check: Bool, r: Es.Out<List<&2, Kr.Def>>) -> Emitted:
   match r:
-    case Es.Got{Es.Run{s, _}, ds}:
-      Emitted.ok{Kr.Defs.book(ds, Es.St.names(s), Nil{})}
+    case Es.Got{Es.Run{+s, Q.Ses{_, owners, _}}, +ds}:
+      Emitted.ok{Kr.Defs.book(ds, Es.St.names(s), Nil{}), Copies.for(check, ds, Es.St.names(s), owners)}
     case Es.Exc{Es.Run{s, _}, Es.Exn.bad{k, why}}:
       Emitted.err{X.Bytes.cat(X.Names.text(Es.St.names(s), k), X.Bytes.cat(X.Bytes.of(": expected "), X.Bytes.of(why)))}
     case Es.Exc{_, Es.Exn.out{_, why}}:
@@ -434,7 +462,7 @@ def Load.emit(r: L.Res, +module: Bool, +check_laws: Bool, stub: Maybe<&2, X.Byte
       Emitted.err{X.Bytes.cat(path, X.Bytes.cat(X.Bytes.of(":"), X.Bytes.cat(X.Bytes.num(at), X.Bytes.cat(X.Bytes.of(": expected "), why))))}
     case L.Res.ok{l}:
       +w = World.stub_law(L.Load.program(l), stub)
-      Emitted.of(Es.C.bind(Unit, List<&2, Kr.Def>,
+      Emitted.of(Bool.and(check_laws, Bool.not(module)), Es.C.bind(Unit, List<&2, Kr.Def>,
         Es.C.if(Unit, check_laws, u => La.Book.laws(), u => Es.C.pure(Unit, Unit{})),
         u => do Es.C<List<&2, Kr.Def>>:
           +ds : List<&2, Kr.Def> <- E.Book.emit()
@@ -900,6 +928,20 @@ def Kernel.names(ks: List<&2, X.Bytes>, +t: Nm.Trie<Bk.Def>) -> List<&2, X.Bytes
     case Con{k, rest}:
       Con{Kernel.name(k, t), Kernel.names(rest, t)}
 
+def Kernel.expand(found: Maybe<&2, List<&2, X.Bytes>>, k: X.Bytes, t: Nm.Trie<Bk.Def>, rest: List<&2, X.Bytes>) -> List<&2, X.Bytes>:
+  match found:
+    case Some{copies}:
+      List.append(&2, X.Bytes, copies, rest)
+    case None{}:
+      Con{Kernel.name(k, t), rest}
+
+def Kernel.targets(ks: List<&2, X.Bytes>, +t: Nm.Trie<Bk.Def>, +copies: Nm.Trie<List<&2, X.Bytes>>) -> List<&2, X.Bytes>:
+  match ks:
+    case Nil{}:
+      Nil{}
+    case Con{+k, rest}:
+      Kernel.expand(Nm.Trie.get(List<&2, X.Bytes>, k, copies), k, t, Kernel.targets(rest, t, copies))
+
 def Check.with_emitted(
   em: Emitted,
   meta: Meta,
@@ -913,15 +955,15 @@ def Check.with_emitted(
   match em meta:
     case Emitted.err{why} m0:
       Turn.do{Put.err(why), Demand{m0, sk_opt, Cursor.none{}}}
-    case Emitted.ok{+ds} Meta{program, k, +old_ds, +old_t, +old_open, _, sh, cs, cn, en, ed, et, el, +rev}:
+    case Emitted.ok{+ds, +copies} Meta{program, k, +old_ds, KernelIndex{old_t, _}, +old_open, _, sh, cs, cn, en, ed, et, el, +rev}:
       +new_t = Defs.trie(ds, Nm.Trie.empty{})
-      +knames = Kernel.names(names, new_t)
+      +knames = Kernel.targets(names, new_t, copies)
       +kopen = Kernel.names(open, new_t)
       +same_open = Bool.and(Bool.not(is_synth), List.is_empty(&2, X.Bytes, old_open))
       +changes = Solver.diff(old_ds, old_t, ds, new_t)
       +can_edit = same_open && Solver.same_order(old_ds, ds) && Nat.is_le(List.length(&2, Sl.Change, changes), 64n)
       sk1 = Solver.sync(can_edit, changes, sk_opt, ds, kopen, fuel)
-      +meta1 : Meta = Meta{program, k, ds, new_t, kopen, rev, sh, cs, cn, en, ed, et, el, rev}
+      +meta1 : Meta = Meta{program, k, ds, KernelIndex{new_t, copies}, kopen, rev, sh, cs, cn, en, ed, et, el, rev}
       Check.run_on(sk1, meta1, knames, target, is_synth, fuel)
 
 def Check.after_ask(
@@ -960,10 +1002,10 @@ def Check.resolved(res: Resolved, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>,
   match res meta:
     case Resolved{_, _, Nil{}} m:
       Turn.do{Put.err(X.Bytes.cat(X.Bytes.of("no declarations for "), target)), Demand{m, sk_opt, Cursor.none{}}}
-    case Resolved{k1, roots, +names} Meta{program, _, sd, +st, +so, +sr, sh, cs, cn, en, ed, et, el, +rev}:
-      +knames = Kernel.names(names, st)
+    case Resolved{k1, roots, +names} Meta{program, _, sd, KernelIndex{+st, +copies}, +so, +sr, sh, cs, cn, en, ed, et, el, +rev}:
+      +knames = Kernel.targets(names, st, copies)
       +fast = Bool.and(U32.is_eq(sr, rev), Bool.and(List.is_empty(&2, X.Bytes, so), Defs.all_in(knames, st)))
-      Check.dispatch(fast, Meta{program, k1, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}, sk_opt, roots, Bool.pick(List<&2, X.Bytes>, fast, knames, names), target, False{}, Nil{}, fuel)
+      Check.dispatch(fast, Meta{program, k1, sd, KernelIndex{st, copies}, so, sr, sh, cs, cn, en, ed, et, el, rev}, sk_opt, roots, Bool.pick(List<&2, X.Bytes>, fast, knames, names), target, False{}, Nil{}, fuel)
 
 def Handle.whole(+meta: Meta, sk: Maybe<&1, F.Kept<B.Kept>>, fuel: Nat) -> Turn:
   match fuel:
@@ -1105,7 +1147,7 @@ def Compile.emitted(em: Emitted, is_main: Bool, meta: Meta, sk_opt: Maybe<&1, F.
   match em:
     case Emitted.err{why}:
       Turn.do{Put.err(why), Demand{meta, sk_opt, Cursor.none{}}}
-    case Emitted.ok{+ds}:
+    case Emitted.ok{+ds, _}:
       +part = Bool.pick(List<&2, Bk.Def>, is_main, Gp.Book.part(ds), ds)
       Compile.gated(Ga.Book.left(part), part, meta, sk_opt)
 
@@ -1393,7 +1435,7 @@ def Suggest.emitted(em: Emitted, root: X.Bytes, fuel: U32, meta: Meta, sk_opt: M
   match em:
     case Emitted.err{why}:
       Turn.do{Put.err(why), Demand{meta, sk_opt, Cursor.none{}}}
-    case Emitted.ok{+ds}:
+    case Emitted.ok{+ds, _}:
       +kroot = Kernel.name(root, Defs.trie(ds, Nm.Trie.empty{}))
       Suggest.step(Sg.Search.start(ds, Fx.Defs.of(ds), kroot), fuel, meta, sk_opt)
 
@@ -1441,7 +1483,7 @@ def Handle.load(meta: Meta, bundle: X.Bytes) -> Turn:
       +program = L.Kept.first(bundle)
       +m1 : Meta = Meta{
         program, Checking.view(program),
-        Nil{}, Nm.Trie.empty{}, Nil{}, 0, Nm.Trie.empty{},
+        Nil{}, KernelIndex{Nm.Trie.empty{}, Nm.Trie.empty{}}, Nil{}, 0, Nm.Trie.empty{},
         Nm.Trie.empty{}, Nil{},
         Sv.Server.open(Bd.Own{}, C.Compiler.fuel()), Nil{}, Nm.Trie.empty{}, False{},
         rev1}

@@ -474,3 +474,35 @@ took zero solver steps. The preceding 1,998-file parser comparison
 had zero differences, with 595 refusals by both and 1,403 equal books.
 The two changed files are imported only through main among those roots.
 I started a new CI-order build from #41's seed on this integration.
+
+07:32 UTC | a third server bug found while using our own proof
+
+On a4e4189b, start a fresh server with src/swarm.bend and run
+  bun tools/server.ts load src/Demand/impl.bend
+  bun tools/server.ts check --scope cone Solver.sync
+  bun tools/server.ts load src/Demand/proof.bend
+  bun tools/server.ts check --scope cone sync_fresh
+  bun tools/server.ts stop
+
+Both roots were FOUND but the command returned failure for four and
+five missing source names respectively. Those templates had only
+specialized bodies. The solver was asked for a name it never received.
+A repeat of the proof cone spent zero solver steps but took 6.98 s
+because the same mismatch sent it back through emission.
+
+Use Q.Own.item from the emitter, restricted to actual emitted defs.
+For each specialized source item ask the solver about every emitted
+copy. The name mapping stays with its solver in Bend, including across
+cursor switches. A truly absent name still goes through the missing
+name path. Compilation never collects this mapping.
+
+On the fixed server all 1,046 and 9,226 questions were FOUND.
+The repeat checks spent zero solver steps in 53.1 and 483.6 ms.
+These are observations from the same run, not isolated medians.
+The missing cone returned failure. Both remaining requests found zero
+holes. chk.sh passed impl 209/209, spec 6/6, proof 36/36, swarm 2/2
+and main 1/1. The fresh kernel accepted 63,454/63,454 definitions on
+the preceding a4e4189b. Repeat the release gate with the mapping.
+
+M on src/main.bend now costs 94.044442282 G. This is below both
+9d79f9fc and #41. The 178.046898106 G solver program is unchanged.
