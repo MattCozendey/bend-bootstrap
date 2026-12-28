@@ -923,6 +923,17 @@ def emit_matches_fresh(
         sk1 => Sp.Solver.MatchesFresh(sk1, ds, fuel),
         sk1 => r1 => matches_fresh_of_rep(sk1, ds, fuel, r1))
 
+def emitted_same_refl(em: Dm.Emitted) -> Sp.Emitted.Same(em, em):
+  match em:
+    case Dm.Emitted.ok{_}:
+      +k => {==}
+    case Dm.Emitted.err{_}:
+      Unit{}
+
+def emits_same_of_eq(+a: L.Res, +b: L.Res, e: {a == b : L.Res}) -> Sp.Load.EmitsSame(a, b):
+  %e : Sp.Load.EmitsSame(a, _)
+  +module => +check_laws => +stub => emitted_same_refl(Dm.Load.emit(a, module, check_laws, stub))
+
 def finish_matches_fresh(
   st: Dm.KeptState,
   +fresh_files: L.Files,
@@ -932,9 +943,12 @@ def finish_matches_fresh(
 ) -> Sp.AfterEdits.MatchesFresh(st, fresh_files, final_roots, fuel):
   match st hst:
     case Dm.KeptState{+k_end, +ds_end, +open_end, sk_end} Tuple{gk, Tuple{ef, hsk}}:
-      Tuple{(%ef : Fs.Res.Equiv(L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(_, final_roots));
-        Pair.fst(Fs.Res.Equiv(L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(L.Kept.f(k_end), final_roots)), Fs.Kept.Good(L.Asked.k(L.Front.ask(k_end, final_roots))), Fs.kept_asks_as_fresh(k_end, final_roots, gk))),
-        emit_matches_fresh(Dm.Load.emit(L.Asked.r(L.Front.ask(k_end, final_roots)), False{}, True{}, None{}), ds_end, open_end, sk_end, fuel, hsk)}
+      +er0 = Pair.fst({L.Asked.r(L.Front.ask(k_end, final_roots)) == L.Fresh(L.Kept.f(k_end), final_roots) : L.Res}, Fs.Kept.Good(L.Asked.k(L.Front.ask(k_end, final_roots))), Lp.kept_asks_exactly(k_end, final_roots, gk))
+      +er = Equal.trans(L.Res, L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(L.Kept.f(k_end), final_roots), L.Fresh(fresh_files, final_roots),
+        er0, Equal.cong(L.Files, L.Res, x => L.Fresh(x, final_roots), L.Kept.f(k_end), fresh_files, ef))
+      Tuple{Lp.res_equiv_of_eq(L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(fresh_files, final_roots), er), Tuple{
+        emits_same_of_eq(L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(fresh_files, final_roots), er),
+        emit_matches_fresh(Dm.Load.emit(L.Asked.r(L.Front.ask(k_end, final_roots)), False{}, True{}, None{}), ds_end, open_end, sk_end, fuel, hsk)}}
 
 def Sp.kept_check_equals_fresh_after_edits(bundle, es, final_roots, fuel):
   +k0 = Dm.Kept.no_host(L.Kept.first(bundle))

@@ -460,13 +460,18 @@ def S.an_edit_is_good(k, g, path, bs):
       edit.same(Bool.and(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x)),
         fi, al, fx, ss, me, path, bs, x, {==}, hscans, hm)
 
-def S.kept_asks_as_fresh(k, roots, g):
+# this front gives even the same result, with the same numbers and the same order
+def kept_asks_exactly(k: L.Kept, +roots: List<&2, X.Bytes>, g: S.Kept.Good(k)) ->
+  {L.Asked.r(L.Front.ask(k, roots)) == L.Fresh(L.Kept.f(k), roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Front.ask(k, roots))):
   match k:
-    case L.Kept{+f, None{}, +me}:
-      wrap_asked(L.Asked.r(L.Ask.with(L.Files.scans(f), None{}, f, roots)), L.Fresh(f, roots), S.Kept.Good(L.Asked.k(L.Ask.with(L.Files.scans(f), None{}, f, roots))),
-        Mw.unit.then({L.Asked.r(L.Ask.with(L.Files.scans(f), None{}, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(L.Files.scans(f), None{}, f, roots))),
-          g, ask.none(L.Files.scans(f), f, roots, {==})))
-    case L.Kept{+f, Some{+ss}, +me}:
+    case L.Kept{+f, None{}, _}:
+      Mw.unit.then({L.Asked.r(L.Ask.with(L.Files.scans(f), None{}, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(L.Files.scans(f), None{}, f, roots))),
+        g, ask.none(L.Files.scans(f), f, roots, {==}))
+    case L.Kept{+f, Some{+ss}, me}:
       (+hscans, hm) = g
-      wrap_asked(L.Asked.r(L.Ask.with(Some{ss}, me, f, roots)), L.Fresh(f, roots), S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, me, f, roots))),
-        ask.some(me, f, ss, roots, hscans, hm))
+      ask.some(me, f, ss, roots, hscans, hm)
+
+def S.kept_asks_as_fresh(k, roots, g):
+  +k = k
+  wrap_asked(L.Asked.r(L.Front.ask(k, roots)), L.Fresh(L.Kept.f(k), roots), S.Kept.Good(L.Asked.k(L.Front.ask(k, roots))),
+    kept_asks_exactly(k, roots, g))

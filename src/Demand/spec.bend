@@ -70,11 +70,15 @@ def Kept.Compiled(sk: F.Kept<B.Kept>) -> V.Compiled:
     case F.Kept{c, _, _}:
       c
 
+# Two books give the same def for each name, regardless of list order
+def Defs.Same(ds1: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>) -> Type:
+  @+k: List<&2, Word(8n)> -> {El.Book.get(ds1, k) == El.Book.get(ds2, k) : Maybe<Bk.Def>}
+
 # Two solver instances hold the same defs (by lookup) and the same open names, regardless of list order
 def Instance.Same(a: D.Instance, b: D.Instance) -> Type:
   match a b:
     case D.Instance{ds1, open1} D.Instance{ds2, open2}:
-      (@+k: List<&2, Word(8n)> -> {El.Book.get(ds1, k) == El.Book.get(ds2, k) : Maybe<Bk.Def>}) &
+      Defs.Same(ds1, ds2) &
         (@+k: List<&2, Word(8n)> -> {Th.Names.has(open1, k) == Th.Names.has(open2, k) : Bool})
 
 def Solver.MatchesFresh(sk: F.Kept<B.Kept>, +ds: List<&2, Bk.Def>, +fuel: U32) -> Type:
@@ -90,10 +94,27 @@ def Emit.MatchesFresh(em: Dm.Emitted, old_ds: List<&2, Bk.Def>, old_open: List<&
     case Dm.Emitted.ok{+ds}:
       Solver.MatchesFresh(Dm.Solver.sync_book(old_ds, old_open, sk_end, ds, Nil{}, fuel), ds, fuel)
 
+# Two emits give the same defs, or both fail. The text of the failure is free: with more than one mistake in a program,
+# the order of the declarations decides which one comes first
+def Emitted.Same(a: Dm.Emitted, b: Dm.Emitted) -> Type:
+  match a b:
+    case Dm.Emitted.ok{ds1} Dm.Emitted.ok{ds2}:
+      Defs.Same(ds1, ds2)
+    case Dm.Emitted.err{_} Dm.Emitted.err{_}:
+      Unit
+    case _ _:
+      Empty
+
+# Two loads emit the same, for each way in which the server emits a load (check, synth, compile)
+def Load.EmitsSame(+a: L.Res, +b: L.Res) -> Type:
+  @+module: Bool -> @+check_laws: Bool -> @+stub: Maybe<&2, X.Bytes> ->
+    Emitted.Same(Dm.Load.emit(a, module, check_laws, stub), Dm.Load.emit(b, module, check_laws, stub))
+
 def AfterEdits.MatchesFresh(st: Dm.KeptState, fresh_files: L.Files, +final_roots: List<&2, X.Bytes>, +fuel: U32) -> Type:
   match st:
     case Dm.KeptState{+k_end, ds_end, open_end, sk_end}:
       Fs.Res.Equiv(L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(fresh_files, final_roots)) &
+        Load.EmitsSame(L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(fresh_files, final_roots)) &
         Emit.MatchesFresh(Dm.Load.emit(L.Asked.r(L.Front.ask(k_end, final_roots)), False{}, True{}, None{}), ds_end, open_end, sk_end, fuel)
 
 # Laws
@@ -151,8 +172,9 @@ law check_hints_sound:
 
 # LAW: after ANY sequence of (path, bytes) edits, the kept front gives the parse/reach result of a
 # fresh load of the resulting files, up to the numbers of the names and the order of the declarations
-# (Fs.Res.Equiv). The kept solver represents the book of that result, and holds the same defs and
-# open names (Instance.Same) as a fresh solver of this book.
+# (Fs.Res.Equiv), and both results emit the same defs, or both fail (Load.EmitsSame). The kept solver
+# represents the book of the kept result, and holds the same defs and open names (Instance.Same) as a
+# fresh solver of this book.
 law kept_check_equals_fresh_after_edits:
   for +bundle: X.Bytes
   for +es: List<&2, Dm.EditStep>
