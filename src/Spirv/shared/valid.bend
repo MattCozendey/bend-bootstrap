@@ -158,6 +158,25 @@ def Members.are_data(ms: List<&2, Sx.Member>, is_struct: Bool) -> Bool:
     case Con{Sx.Member{t, _}, rest} +b:
       Ty.is_data(t) && Members.are_data(rest, b)
 
+def Storage.is_buffer(s: Sx.Storage) -> Bool:
+  match s:
+    case Sx.Storage.buffer{}:
+      True{}
+    case _:
+      False{}
+
+# whether no part has a place that a decoration gives, and none is a runtime array: so it may be in a variable of a lane
+def Layout.is_plain(ms: List<&2, Sx.Member>) -> Bool:
+  match ms:
+    case Nil{}:
+      True{}
+    case Con{Sx.Member{Sx.Ty{_, k}, o}, rest}:
+      match k:
+        case Sx.Shape.group{g, of}:
+          Maybe.is_none(&2, U32, o) && Group.is_plain(g) && Layout.is_plain(of) && Layout.is_plain(rest)
+        case k:
+          Maybe.is_none(&2, U32, o) && U32.is_lt(Shape.scalar(k), 4) && Layout.is_plain(rest)
+
 # whether the type is well formed, given that those it names are. A struct that ends with a runtime array is a member of nothing:
 # only a pointer names it, which Layout.is_plain and Layout.is_buffer see to
 def Ty.is_formed(t: Sx.Ty) -> Bool:
@@ -176,25 +195,13 @@ def Ty.is_formed(t: Sx.Ty) -> Bool:
               Bool.not(List.is_empty(&2, Sx.Member, ms)) && Members.are_data(ms, True{})
         case Sx.Shape.function{out, ins}:
           Ty.is_result(out) && Tys.are_data(ins)
-        case Sx.Shape.pointer{_, of}:
-          Bool.not(Shape.is_pointer(Sx.Ty.shape(of)))
+        case Sx.Shape.pointer{s, +of}:
+          Bool.not(Shape.is_pointer(Sx.Ty.shape(of))) && (Storage.is_buffer(s) || Layout.is_plain([Sx.Member{of, None{}}]))
         case _:
           True{}
 
 # Layout
 # ------
-
-# whether no part has a place that a decoration gives, and none is a runtime array: so it may be in a variable of a lane
-def Layout.is_plain(ms: List<&2, Sx.Member>) -> Bool:
-  match ms:
-    case Nil{}:
-      True{}
-    case Con{Sx.Member{Sx.Ty{_, k}, o}, rest}:
-      match k:
-        case Sx.Shape.group{g, of}:
-          Maybe.is_none(&2, U32, o) && Group.is_plain(g) && Layout.is_plain(of) && Layout.is_plain(rest)
-        case k:
-          Maybe.is_none(&2, U32, o) && U32.is_lt(Shape.scalar(k), 4) && Layout.is_plain(rest)
 
 # how a type lies in a buffer: how many bytes it has, by which number its place must divide, and whether its parts keep the
 # rules of storage buffers (Vulkan, Offset and Stride Assignment)
@@ -1535,8 +1542,6 @@ def Raw.is_valid(o: Sx.Opc, xs: List<&2, U32>, +w: Whole) -> Bool:
       U32.is_lt(m, 16384) && Whole.type_is(w, x, t => Nat.is_lt(U32.to_nat(m), Ty.members(t)))
     case Sx.Opc.TypeInt{} Con{_, Con{_, Con{s, Nil{}}}}:
       U32.is_lt(s, 2)
-    case Sx.Opc.TypeVector{} _:
-      True{}
     case Sx.Opc.TypeArray{} Con{_, Con{t, _}}:
       Whole.are_inner([t], w)
     case Sx.Opc.TypeRuntimeArray{} Con{_, Con{t, _}}:
@@ -1545,8 +1550,8 @@ def Raw.is_valid(o: Sx.Opc, xs: List<&2, U32>, +w: Whole) -> Bool:
       Whole.are_inner(ts, w)
     case Sx.Opc.TypeFunction{} Con{_, ts}:
       Whole.are_inner(ts, w)
-    case Sx.Opc.TypePointer{} Con{_, Con{s, _}}:
-      Whole.is_class(w, s)
+    case Sx.Opc.TypePointer{} Con{_, Con{+s, Con{t, Nil{}}}}:
+      Whole.is_class(w, s) && (U32.is_eq(s, 2) || U32.is_eq(s, 12) || Whole.are_inner([t], w))
     case Sx.Opc.ConstantTrue{} Con{t, _}:
       Whole.type_is(w, t, x => U32.is_eq(Shape.scalar(Sx.Ty.shape(x)), 0))
     case Sx.Opc.ConstantFalse{} Con{t, _}:
@@ -1573,6 +1578,54 @@ def Raw.is_valid(o: Sx.Opc, xs: List<&2, U32>, +w: Whole) -> Bool:
       Numbers.are_zero(c)
     case Sx.Opc.BranchConditional{} Con{_, Con{_, Con{_, more}}}:
       List.is_empty(&2, U32, more)
+    case Sx.Opc.Capability{} _:
+      False{}
+    case Sx.Opc.EntryPoint{} _:
+      False{}
+    case Sx.Opc.ExecutionMode{} _:
+      False{}
+    case Sx.Opc.Decorate{} _:
+      False{}
+    case Sx.Opc.MemberDecorate{} _:
+      False{}
+    case Sx.Opc.TypeInt{} _:
+      False{}
+    case Sx.Opc.TypeArray{} _:
+      False{}
+    case Sx.Opc.TypeRuntimeArray{} _:
+      False{}
+    case Sx.Opc.TypeStruct{} _:
+      False{}
+    case Sx.Opc.TypeFunction{} _:
+      False{}
+    case Sx.Opc.TypePointer{} _:
+      False{}
+    case Sx.Opc.ConstantTrue{} _:
+      False{}
+    case Sx.Opc.ConstantFalse{} _:
+      False{}
+    case Sx.Opc.ConstantNull{} _:
+      False{}
+    case Sx.Opc.Undef{} _:
+      False{}
+    case Sx.Opc.ConstantComposite{} _:
+      False{}
+    case Sx.Opc.Variable{} _:
+      False{}
+    case Sx.Opc.Function{} _:
+      False{}
+    case Sx.Opc.Load{} _:
+      False{}
+    case Sx.Opc.Store{} _:
+      False{}
+    case Sx.Opc.CopyMemory{} _:
+      False{}
+    case Sx.Opc.SelectionMerge{} _:
+      False{}
+    case Sx.Opc.LoopMerge{} _:
+      False{}
+    case Sx.Opc.BranchConditional{} _:
+      False{}
     case _ _:
       True{}
 

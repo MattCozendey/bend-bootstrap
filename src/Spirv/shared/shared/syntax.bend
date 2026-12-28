@@ -457,3 +457,8 @@ def Member.offset(m: Member) -> Maybe<&2, U32>:
   match m:
     case Member{_, o}:
       o
+
+def Module.words(m: Module) -> Nat:
+  match m:
+    case Module{n, _, _, _, _, _, _}:
+      n
