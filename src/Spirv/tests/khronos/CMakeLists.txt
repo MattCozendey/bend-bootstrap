@@ -6,6 +6,10 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_FLAGS_RELEASE -O1)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+if(WIN32)
+  # GitHub's windows-latest pairs MSVC 14.52 headers (which expect Clang 22+) with Clang 20
+  add_compile_definitions(_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH)
+endif()
 include_directories(${WORK}/headers/include)
 
 set(SPIRV-Headers_SOURCE_DIR ${WORK}/headers)
