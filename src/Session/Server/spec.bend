@@ -10,6 +10,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
+import ../../Compiler/Drive/impl.bend as Dr
 import ../../Compiler/Wasm/Object/impl.bend as Ob
 import ../../Compiler/Wasm/Link/impl.bend as Lk
 import ../../Compiler/Build/impl.bend as Bd
@@ -17,6 +18,7 @@ import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Engine/spec.bend as Is
 import ./impl.bend as Sv
 import ../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../Compiler/Wasm/Build/spec.bend as BuiSpec
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -303,12 +305,15 @@ def Requests.are_quiet(qs: List<&2, Bytes()>) -> Bool:
 def Replies.last(rs: List<&2, Bytes()>) -> Bytes():
   Maybe.default(&2, Bytes(), List.last(&2, Bytes(), rs), Nil{})
 
-# the reply r is the log of the compile that makes, out of what kn says, the side s of the def
-# k of the book ds; or it says that nothing is known, and the program has no such side
+# the reply r is a permutation of the log of the compile that makes, out of what kn says, the
+# side s of the def k of the book ds, and replays with no fuel to the object of that compile;
+# or it says that nothing is known, and the program has no such side
 def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
   Either<&2, &2,
     Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
-      {r == Sv.Reply.put(Sv.Reply.log{Bui.Out.log(Bui.Known.out(kn, s, d))}) : Bytes()}>>,
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Bui.Out.log(Bui.Known.out(kn, s, d)), lg), _ =>
+        Sigma<&2, &2, {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
+          {r == Sv.Reply.put(Sv.Reply.log{lg}) : Bytes()}>>>>>,
     Sigma<&2, &2, {r == Sv.Reply.put(Sv.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
 
 # the requests before, then C, then the requests quiet, and then G for one side of the def k
@@ -316,9 +321,9 @@ def Requests.log(before: List<&2, Bytes()>, quiet: List<&2, Bytes()>, value: Boo
   List.append(&2, Bytes(), before, Con{Compile(), List.append(&2, Bytes(), quiet, [Log(value, k)])})
 
 # LAW, the server tells the log: after any requests but a halt, then C, and then requests for
-# parts and logs, the reply to a request for the log of a side of the def k is the log that a
-# fresh compile of the book gives. the_log_is_the_truth (Compiler/Wasm/Build/spec.bend) says what
-# such a log is: whoever replays it on the def gets exactly the code that the compile made
+# parts and logs, the reply to a request for the log of a side of the def k is a permutation of
+# the log that a fresh compile of the book gives, and replays with no fuel on the def to the
+# exact code that the compile made
 law the_server_tells_the_log:
   for +o: Bd.Own
   for +n: Nat

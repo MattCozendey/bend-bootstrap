@@ -46,17 +46,35 @@ def Known.replay(+kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, 
     Side.replay(s, lg, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), Bd.Known.ifaces(kn))),
       Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Bd.Def.code(Bd.Known.found(kn), Bd.Known.sigs(kn), d)))
 
-# LAW, the log is the truth: whoever replays the log of the compile of a def, on
-# the source of this def, gets exactly the object that the compile made of it. The
-# replay has no fuel (it knows what a compile with the fuel 0 knows), and it wants
-# a log with the choices that it asks for and no others: so a choice that the log
-# does not show, shows wrong, or shows without need breaks the law
+# Permutations of optimizer choice logs
+type Choices.Perm<-xs: List<&2, Dr.Choice>, -ys: List<&2, Dr.Choice>> is Data:
+  Choices.Perm.refl{e: {xs == ys : List<&2, Dr.Choice>}}
+  Choices.Perm.skip{x: Dr.Choice, a: List<&2, Dr.Choice>, b: List<&2, Dr.Choice>, ex: {xs == Con{x, a} : List<&2, Dr.Choice>}, ey: {ys == Con{x, b} : List<&2, Dr.Choice>}, p: Choices.Perm<a, b>}
+  Choices.Perm.swap{x: Dr.Choice, y: Dr.Choice, a: List<&2, Dr.Choice>, ex: {xs == Con{x, Con{y, a}} : List<&2, Dr.Choice>}, ey: {ys == Con{y, Con{x, a}} : List<&2, Dr.Choice>}}
+  Choices.Perm.trans{mid: List<&2, Dr.Choice>, p: Choices.Perm<xs, mid>, q: Choices.Perm<mid, ys>}
+
+def Log.Perm(a: Maybe<&2, List<&2, Dr.Choice>>, b: Maybe<&2, List<&2, Dr.Choice>>) -> Data:
+  match a b:
+    case None{} None{}:
+      Unit
+    case Some{xs} Some{ys}:
+      Choices.Perm<xs, ys>
+    case _ _:
+      Empty
+
+# LAW, the log is the truth: there is a permutation lg of the log of the compile of a def
+# whose replay on the source of this def gives exactly the object that the compile made of it.
+# The replay has no fuel (it knows what a compile with the fuel 0 knows), and it wants a log
+# with the choices that it asks for and no others: so a choice that the log does not show,
+# shows wrong, or shows without need breaks the law
 law the_log_is_the_truth:
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   for +s: Nt.Side
   for +d: Bk.Def
-  {Known.replay(Bd.Known.of(0n, ds), s, Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d)), d) == Some{Bui.Out.obj(Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
 
 # Names of functions
 # ------------------

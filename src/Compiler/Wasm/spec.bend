@@ -10,9 +10,14 @@
 # call stack may hold.
 
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Wasm/impl.bend as Wa
 import ../../Program/impl.bend as Pg
 import ../../Session/spec.bend as Sp
+import ../../Incremental/Engine/impl.bend as En
+import ../../Incremental/Engine/spec.bend as Is
+import ../../Session/Server/spec.bend as Sv
+import ../Build/impl.bend as Bd
 import ./impl.bend as C
 import ./Build/impl.bend as Bui
 
@@ -101,3 +106,44 @@ law enough_memory_in_sessions:
 law in_subset_in_sessions:
   for +n: Nat
   Sp.Session.InSubset(p => Bui.Bytes.build(n, p))
+
+# Behavioral incremental and server laws
+# --------------------------------------
+#
+# Alongside incremental_equals_fresh and a_client_has_the_fresh_module (which pin down
+# deterministic byte identity), these laws state the four session laws (README 2.5) directly
+# for the module produced by the incremental engine and the compile server.
+
+# LAW, incremental is right: after any steps xs and a compile, the module that the host puts
+# together satisfies all four session laws (README 2.5) for any small book bytes p whose book ds
+# has the same defs as the final one, in whatever order
+law incremental_is_right:
+  for +o: Bd.Own
+  for +n: Nat
+  for +xs: List<&2, Is.Step>
+  for +p: List<&2, Word(8n)>
+  for +ds: List<&2, Bk.Def>
+  for +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}
+  for +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}
+  for +same: Is.Books.same(ds, Is.Book.steps(xs, Nil{}))
+  Sp.Module.Right(Is.Session.module(Is.Session.steps(xs, Is.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})), p)
+
+# LAW, a client has a right module: a client that has sent any requests, then C, and then any
+# others but C, gets a module once a reply is a last part that satisfies all four session laws
+# (README 2.5) for any small book bytes p whose book ds has the same defs as the book at C,
+# in whatever order; edits after C do not show in it
+law a_client_has_a_right_module:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Sv.Bytes()>
+  for +after: List<&2, Sv.Bytes()>
+  for +p: Sv.Bytes()
+  for +ds: Sv.Book()
+  for once: {Sv.Requests.have_compile(after) == False{} : Bool}
+  for done: {Sv.Replies.are_done(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))) == True{} : Bool}
+  for small: {Sv.Replies.are_small(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))) == True{} : Bool}
+  for +read: {Bk.Book.read(p) == Some{ds} : Maybe<Sv.Book()>}
+  for +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}
+  for +same: Is.Books.same(ds, Sv.Requests.book(before, Nil{}))
+  Sp.Module.Right(Sv.Client.module(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))), p)

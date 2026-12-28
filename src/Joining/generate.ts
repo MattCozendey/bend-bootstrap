@@ -60,6 +60,8 @@ const VERSIONS: readonly Version[] = [
         "no_other_failure_in_sessions",
         "enough_memory_in_sessions",
         "in_subset_in_sessions",
+        "incremental_is_right",
+        "a_client_has_a_right_module",
       ],
     },
   },

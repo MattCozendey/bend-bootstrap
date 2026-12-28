@@ -16,16 +16,48 @@ import ../../Core/proofs/ones_edit.bend as Oe
 # Law.Found from Law.Program and Law.Reads
 # ========================================
 
-def of_answer(-reply: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, rd: W.Law.Reads(), +at: Nat, +w: List<&2, Bk.Term>, +k: List<&2, Word(8n)>, x: H.Answer(i, batch, page => {reply == R.Reply.write(i, page) : P.Bytes()}),
+def row_found(-at: Nat, +w: List<&2, Bk.Term>, r: Sl.Row, s: Sl.Row, eq: W.Row.Same(r, s),
+  g: Sigma<Sl.Row.gives(r, at, Contract.Verdict.Found{}), _ => Sl.Row.world(r, at, w)>) ->
+  Sigma<Sl.Row.gives(s, at, Contract.Verdict.Found{}), _ => Sl.Row.world(s, at, w)>:
+  match r s eq g:
+    case Sl.Row{at1, v1, ws1, hs1} Sl.Row{at2, v2, ws2, hs2} Tuple{+ea, Tuple{ev, Tuple{Tuple{ws_sub, _}, _}}} Tuple{Tuple{e1, ev1}, Tuple{e2, lw}}:
+      Tuple{
+        Tuple{Equal.trans(Nat, at2, at1, at, Equal.sym(Nat, at1, at2, ea), e1), Equal.trans(Contract.Verdict, v2, v1, Contract.Verdict.Found{}, Equal.sym(Contract.Verdict, v1, v2, ev), ev1)},
+        Tuple{Equal.trans(Nat, at2, at1, at, Equal.sym(Nat, at1, at2, ea), e2), ws_sub(w, lw)}}
+
+def rows_found_hit(-at: Nat, +w: List<&2, Bk.Term>, -rs: List<&2, Sl.Row>, r: Sl.Row,
+  hit: Sigma<Sl.Row, s => Sigma<Sl.Lists(Sl.Row, rs, s), _ => W.Row.Same(r, s)>>,
+  g: Sigma<Sl.Row.gives(r, at, Contract.Verdict.Found{}), _ => Sl.Row.world(r, at, w)>) ->
+  Sl.Rows.Say(rs, s => Sigma<Sl.Row.gives(s, at, Contract.Verdict.Found{}), _ => Sl.Row.world(s, at, w)>):
+  match hit:
+    case Tuple{+s, Tuple{hs, eq}}:
+      Tuple{s, Tuple{hs, row_found(at, w, r, s, eq, g)}}
+
+def rows_found(-at: Nat, +w: List<&2, Bk.Term>, -rs2: List<&2, Sl.Row>, -rs: List<&2, Sl.Row>, sub: W.Rows.Sub(rs2, rs),
+  f: Sl.Rows.Say(rs2, r => Sigma<Sl.Row.gives(r, at, Contract.Verdict.Found{}), _ => Sl.Row.world(r, at, w)>)) ->
+  Sl.Rows.Say(rs, r => Sigma<Sl.Row.gives(r, at, Contract.Verdict.Found{}), _ => Sl.Row.world(r, at, w)>):
+  match f:
+    case Tuple{+r, Tuple{hr, g}}:
+      rows_found_hit(at, w, rs, r, sub(r, hr), g)
+
+def match_found(-i: D.Instance, -reply: P.Bytes(), page: Maybe<&2, P.Reply>, +at: Nat, +w: List<&2, Bk.Term>, m: W.Reply.Matches(i, reply, page), f: W.Page.Found(R.Reply.read(i, reply), at, w)) -> W.Page.Found(page, at, w):
+  match page m:
+    case None{} e:
+      %e : W.Page.Found(R.Reply.read(i, _), at, w)
+      f
+    case Some{P.Reply{rs, left, done}} Tuple{rs2, Tuple{left2, Tuple{done2, Tuple{er, Tuple{_, Tuple{_, Tuple{sub, _}}}}}}}:
+      rows_found(at, w, rs2, rs, sub, (%er : W.Page.Found(_, at, w); f))
+
+def of_answer(-reply: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, rd: W.Law.Reads(), +at: Nat, +w: List<&2, Bk.Term>, +k: List<&2, Word(8n)>, x: H.Answer(i, batch, page => W.Reply.Matches(i, reply, page)),
   f: W.Page.Found(R.Reply.read(i, reply), at, w), a: W.Asks(D.Instance.fill(i, w), batch, at, k)) -> O.Proven<D.Instance.fill(i, w), k>:
   match x:
-    case Tuple{+page, Tuple{e, Tuple{t, hs}}}:
-      t(at, w, (%rd(i, batch, page, hs) : W.Page.Found(_, at, w); %e : W.Page.Found(R.Reply.read(i, _), at, w); f), k, a)
+    case Tuple{+page, Tuple{m, Tuple{t, _}}}:
+      t(at, w, match_found(i, reply, page, at, w, m, f), k, a)
 
 # the instance of the reply is the one that was asked about
-def asked_of(-reply: P.Bytes(), -i: D.Instance, -batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, -z: P.Sent, ey: {z == P.Sent.asked{i, batch, implied} : P.Sent}, x: H.Answer(i, batch, page => {reply == R.Reply.write(P.Sent.instance(z), page) : P.Bytes()})) ->
-  H.Answer(i, batch, page => {reply == R.Reply.write(i, page) : P.Bytes()}):
-  %ey : H.Answer(i, batch, page => {reply == R.Reply.write(P.Sent.instance(_), page) : P.Bytes()})
+def asked_of(-reply: P.Bytes(), -i: D.Instance, -batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, -z: P.Sent, ey: {z == P.Sent.asked{i, batch, implied} : P.Sent}, x: H.Answer(i, batch, page => W.Reply.Matches(P.Sent.instance(z), reply, page))) ->
+  H.Answer(i, batch, page => W.Reply.Matches(i, reply, page)):
+  %ey : H.Answer(i, batch, page => W.Reply.Matches(P.Sent.instance(_), reply, page))
   x
 
 def Name() -> Data:
@@ -40,9 +72,9 @@ def Late(reply: Reply()) -> Type:
 
 # the page behind the reply, when the session still takes commands
 def page_of(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~sr: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), ~hi: Sl.Law.Hints(s, rows), -reply: Reply(), pr: W.Law.Program(s, edit, rows, reply), +n: Nat, +cs: List<&2, P.Bytes()>, +a: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict,
-  lt: {Nat.is_lt(List.length(&2, P.Bytes(), cs), n) == True{} : Bool}, +ey: {P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}}) == P.Sent.asked{i, batch, implied} : P.Sent}) -> H.Answer(i, batch, page => {reply(n, cs, a) == R.Reply.write(i, page) : P.Bytes()}):
+  lt: {Nat.is_lt(List.length(&2, P.Bytes(), cs), n) == True{} : Bool}, +ey: {P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}}) == P.Sent.asked{i, batch, implied} : P.Sent}) -> H.Answer(i, batch, page => W.Reply.Matches(i, reply(n, cs, a), page)):
   asked_of(reply(n, cs, a), i, batch, implied, P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}}), ey,
-    H.answer(~s, ~edit, ~rows, ~me, ~ed, ~sr, ~on, ~hi, P.Cmds.read(cs), P.Cmd.read(a), i, batch, implied, ey, page => {reply(n, cs, a) == R.Reply.write(P.Sent.instance(P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}})), page) : P.Bytes()}, pr(n, cs, a, lt)))
+    H.answer(~s, ~edit, ~rows, ~me, ~ed, ~sr, ~on, ~hi, P.Cmds.read(cs), P.Cmd.read(a), i, batch, implied, ey, page => W.Reply.Matches(P.Sent.instance(P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}})), reply(n, cs, a), page), pr(n, cs, a, lt)))
 
 # b: the session still takes commands
 def found_if(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~sr: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), ~hi: Sl.Law.Hints(s, rows), -reply: Reply(), pr: W.Law.Program(s, edit, rows, reply), late: Late(reply), rd: W.Law.Reads(), b: Bool, +n: Nat, +cs: List<&2, P.Bytes()>, +a: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict, +lt: {Nat.is_lt(List.length(&2, P.Bytes(), cs), n) == b : Bool}, +ey: {P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}}) == P.Sent.asked{i, batch, implied} : P.Sent},
@@ -67,17 +99,17 @@ def law_seals(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.M
 def Readable(-i: D.Instance, -bytes: P.Bytes()) -> Type:
   Either<{bytes == Nil{} : P.Bytes()}, Sigma<P.Reply, r => {R.Reply.read(i, bytes) == Some{r} : Maybe<&2, P.Reply>}>>
 
-def readable_page(-bytes: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, rd: W.Law.Reads(), page: Maybe<&2, P.Reply>, e: {bytes == R.Reply.write(i, page) : P.Bytes()}, hs: W.Page.True(i, batch, page)) -> Readable(i, bytes):
-  match page e hs:
-    case None{} e _:
+def readable_page(-bytes: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, rd: W.Law.Reads(), page: Maybe<&2, P.Reply>, m: W.Reply.Matches(i, bytes, page), hs: W.Page.True(i, batch, page)) -> Readable(i, bytes):
+  match page m:
+    case None{} e:
       Inl{e}
-    case Some{+r} e hs:
-      Inr{Tuple{r, (%Equal.sym(P.Bytes(), bytes, R.Reply.write(i, Some{r}), e) : {R.Reply.read(i, _) == Some{r} : Maybe<&2, P.Reply>}; rd(i, batch, Some{r}, hs))}}
+    case Some{P.Reply{_, _, _}} Tuple{rs2, Tuple{left2, Tuple{done2, Tuple{er, _}}}}:
+      Inr{Tuple{P.Reply{rs2, left2, done2}, er}}
 
-def readable_of(-bytes: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, rd: W.Law.Reads(), x: H.Answer(i, batch, page => {bytes == R.Reply.write(i, page) : P.Bytes()})) -> Readable(i, bytes):
+def readable_of(-bytes: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, rd: W.Law.Reads(), x: H.Answer(i, batch, page => W.Reply.Matches(i, bytes, page))) -> Readable(i, bytes):
   match x:
-    case Tuple{page, Tuple{e, Tuple{_, hs}}}:
-      readable_page(bytes, i, batch, rd, page, e, hs)
+    case Tuple{page, Tuple{m, Tuple{_, hs}}}:
+      readable_page(bytes, i, batch, rd, page, m, hs)
 
 def readable_if(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~sr: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), ~hi: Sl.Law.Hints(s, rows), -reply: Reply(), pr: W.Law.Program(s, edit, rows, reply), late: Late(reply), rd: W.Law.Reads(), b: Bool, +n: Nat, +cs: List<&2, P.Bytes()>, +a: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict, +lt: {Nat.is_lt(List.length(&2, P.Bytes(), cs), n) == b : Bool}, +ey: {P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}}) == P.Sent.asked{i, batch, implied} : P.Sent}) -> Readable(i, reply(n, cs, a)):
   match b:

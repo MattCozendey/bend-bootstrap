@@ -1,6 +1,7 @@
 import Base
 import ../../../solver_contract/spec.bend as Contract
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/nat.bend as Sn
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Book/impl.bend as Bk
 import ../../spec.bend as D
@@ -168,5 +169,26 @@ def takes(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<
       %eb : Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, asked, left, next, again}, held, st}, a, l0), s => Then(~X, ~make, ~edit, ~propose, ~steps, s, _, implied, b, l1, l2, l3, q, n))
       takes_kept(~X, ~make, ~edit, ~propose, ~steps, i, c, r, held, asked, left, next, again, st, Ad.copy_of(st, i, hst), a, b, l0, l1, l2, l3, implied, q, n, k)
 
+def u32_eq_of_zero(+b2: U32, +b: U32, eb: {U32.to_nat(b2) == Nat.add(U32.to_nat(b), U32.to_nat(0)) : Nat}) -> {b2 == b : U32}:
+  +e1 = Equal.trans(Nat, U32.to_nat(b2), Nat.add(U32.to_nat(b), 0n), U32.to_nat(b), eb, K.add.zero(U32.to_nat(b)))
+  Equal.trans(U32, b2, U32.from_nat(U32.to_nat(b2)), b,
+    Equal.sym(U32, U32.from_nat(U32.to_nat(b2)), b2, Sn.from.to(b2)),
+    Equal.trans(U32, U32.from_nat(U32.to_nat(b2)), U32.from_nat(U32.to_nat(b)), b,
+      Equal.cong(Nat, U32, x => U32.from_nat(x), U32.to_nat(b2), U32.to_nat(b), e1), Sn.from.to(b)))
+
+def takes_at_b2(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, hs: Sp.Session.Serves(X, s, i, batch, implied), +a: U32, +b: U32, +b2: U32, eb: {b2 == b : U32}, l0: Contract.Limits, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n)) ->
+  Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, a, l0), next =>
+    Sl.Has.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, next, b, l1), q, n) ->
+      @c: F.Kept<X> -> @left: List<&2, D.Question> -> {F.Solver.end(~X, next) == (c, left) : F.Kept<X> & List<&2, D.Question>} ->
+        Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Solver.start(~X, c, batch, implied), 0, l2),
+          next2 => Sl.Has.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, next2, b2, l3), q, n))):
+  %Equal.sym(U32, b2, b, eb) : Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, a, l0), next =>
+    Sl.Has.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, next, b, l1), q, n) ->
+      @c: F.Kept<X> -> @left: List<&2, D.Question> -> {F.Solver.end(~X, next) == (c, left) : F.Kept<X> & List<&2, D.Question>} ->
+        Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Solver.start(~X, c, batch, implied), 0, l2),
+          next2 => Sl.Has.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, next2, _, l3), q, n)))
+  takes(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, hs, a, b, l0, l1, l2, l3, q, n, k)
+
 def law_takes(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Takes(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows):
-  +i => +batch => implied => +q => +n => k => s => hs => +a => +b => l0 => +l1 => +l2 => +l3 => takes(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, hs, a, b, l0, l1, l2, l3, q, n, k)
+  +i => +batch => implied => +q => +n => k => s => hs => +a => +b => +b2 => eb => l0 => +l1 => l2 => +l3 =>
+    takes_at_b2(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, hs, a, b, b2, u32_eq_of_zero(b2, b, eb), l0, l1, l2, l3, q, n, k)
