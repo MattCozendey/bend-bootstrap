@@ -40,7 +40,7 @@ def low.is(-n: Nu.Nums, -x: Nt.Wd, -hx: U32, -lx: U32, -a: Nat, w: Re.Whole(n, x
 def load(x: Nt.Wd, +p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hx: U32, +lx: U32, +r: Pc.Ready(p), +w: Nt.Wd, +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Mem.load(m, pages, x, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
   match x:
     case Nt.Wd.ptr{+t, +d, +a, +uw1669}:
-      Sr.load.adr(p, a, i, ps, st, h, l, hx, lx, r, w, hp, ws, m, gs, pages, few, s, low.is(Pc.Pl.n(p), Nt.Wd.ptr{t, d, a, uw1669}, hx, lx, a, rx, Ot.cell.lo(t, d, a, Pc.Pl.n(p))), e)
+      Sr.load.adr(p, a, i, ps, st, h, l, hx, lx, r, w, hp, ws, m, gs, pages, few, s, low.is(Pc.Pl.n(p), Nt.Wd.ptr{t, d, a, uw1669}, hx, lx, a, rx, Ot.cell.lo(t, d, a, uw1669, Pc.Pl.n(p))), e)
     case Nt.Wd.ctor{_}:
       K.none.some(Nt.Wd, Sr.Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w), w, e)
     case Nt.Wd.odd{_}:

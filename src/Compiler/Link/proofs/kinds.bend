@@ -1158,6 +1158,71 @@ def data(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, o: Re.Ok(n, w), e: {Nt.Test
     case Nt.Wd.arr{+a, +s, +k, True{}}:
       K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.arr{a, s, k, True{}}), 4n)), b, e)
 
+
+def unique(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, o: Re.Ok(n, w), e: {Nt.Test.run(Nt.Test.unique{}, w, y) == Some{b} : Maybe<&2, Bool>}) -> {Fg.Bit(U32.shrn(Lk.Wd.flags(w), 6n)) == b : Bool}:
+  match w:
+    case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw783}:
+      (_, h) = o
+      (_, h2) = h
+      (_, h3) = h2
+      Equal.trans(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw783}), 6n)), uw783, b, Tg.owned.unique(uw783, d, c, h3), K.some.inj(Bool, uw783, b, e))
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw784}:
+      Equal.trans(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw784}), 6n)), uw784, b, Tg.owned.unique(uw784, d, 2n, {==}), K.some.inj(Bool, uw784, b, e))
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, +uw785}:
+      Equal.trans(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw785}), 6n)), uw785, b, Tg.owned.unique(uw785, d, 2n, {==}), K.some.inj(Bool, uw785, b, e))
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, +d, +a, +uw786}:
+      Equal.trans(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw786}), 6n)), uw786, b, Tg.owned.unique(uw786, d, 2n, {==}), K.some.inj(Bool, uw786, b, e))
+    case Nt.Wd.ptr{Nt.Cell.con{}, +d, +a, +uw787}:
+      Equal.trans(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw787}), 6n)), uw787, b, Tg.owned.unique(uw787, d, 2n, {==}), K.some.inj(Bool, uw787, b, e))
+    case Nt.Wd.ptr{Nt.Cell.fun{}, +d, +a, +uw788}:
+      Equal.trans(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw788}), 6n)), uw788, b, Tg.owned.unique(uw788, d, 0n, {==}), K.some.inj(Bool, uw788, b, e))
+    case Nt.Wd.ptr{Nt.Cell.exp{}, +d, +a, +uw789}:
+      Equal.trans(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw789}), 6n)), uw789, b, Tg.owned.unique(uw789, d, 0n, {==}), K.some.inj(Bool, uw789, b, e))
+    case Nt.Wd.ptr{Nt.Cell.frame{}, +d, +a, +uw790}:
+      Equal.trans(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw790}), 6n)), uw790, b, Tg.owned.unique(uw790, d, 0n, {==}), K.some.inj(Bool, uw790, b, e))
+    case Nt.Wd.ctor{+k}:
+      K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.ctor{k}), 6n)), b, e)
+    case Nt.Wd.odd{+k}:
+      K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.odd{k}), 6n)), b, e)
+    case Nt.Wd.lab{+k}:
+      K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.lab{k}), 6n)), b, e)
+    case Nt.Wd.rfl{}:
+      K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.rfl{}), 6n)), b, e)
+    case Nt.Wd.opq{}:
+      K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.opq{}), 6n)), b, e)
+    case Nt.Wd.nil{}:
+      K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.nil{}), 6n)), b, e)
+    case Nt.Wd.nat{+c}:
+      K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.nat{c}), 6n)), b, e)
+    case Nt.Wd.word{+c, +x0}:
+      K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.word{c, x0}), 6n)), b, e)
+    case Nt.Wd.u32{+x0}:
+      K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.u32{x0}), 6n)), b, e)
+    case Nt.Wd.fun{+f}:
+      K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.fun{f}), 6n)), b, e)
+    case Nt.Wd.exp{+f}:
+      K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.exp{f}), 6n)), b, e)
+    case Nt.Wd.none{}:
+      K.none.some(Bool, {Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.none{}), 6n)) == b : Bool}, b, e)
+    case Nt.Wd.hdr{+c, +f}:
+      K.none.some(Bool, {Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.hdr{c, f}), 6n)) == b : Bool}, b, e)
+    case Nt.Wd.fwd{+a}:
+      K.none.some(Bool, {Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.fwd{a}), 6n)) == b : Bool}, b, e)
+    case Nt.Wd.adr{+a}:
+      K.none.some(Bool, {Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.adr{a}), 6n)) == b : Bool}, b, e)
+    case Nt.Wd.num{+c}:
+      K.none.some(Bool, {Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.num{c}), 6n)) == b : Bool}, b, e)
+    case Nt.Wd.slot{+a, +c}:
+      K.none.some(Bool, {Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.slot{a, c}), 6n)) == b : Bool}, b, e)
+    case Nt.Wd.raw{+bs}:
+      K.none.some(Bool, {Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.raw{bs}), 6n)) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.flat{ws, pg}), 6n)) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k, False{}}:
+      K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.arr{a, s, k, False{}}), 6n)), b, e)
+    case Nt.Wd.arr{+a, +s, +k, True{}}:
+      K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.arr{a, s, k, True{}}), 6n)), b, e)
+
 def ptr(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, o: Re.Ok(n, w), e: {Nt.Test.run(Nt.Test.ptr{}, w, y) == Some{b} : Maybe<&2, Bool>}) -> {Fg.Bit(U32.shrn(Lk.Wd.flags(w), 5n)) == b : Bool}:
   match w:
     case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw792}:

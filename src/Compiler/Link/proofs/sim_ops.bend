@@ -336,7 +336,7 @@ def Mid(o: Nt.Op, x: Nt.Wd, hx: U32, lx: U32) -> Fg.El:
     case Nt.Op.move{}:
       Fg.El.w{hx, 0}
     case Nt.Op.size{}:
-      Fg.El.w{0, U32.shrn(hx, 14n)}
+      Fg.El.w{0, U32.shrn(hx, 13n)}
     case _:
       Fg.El.w{hx, lx}
 

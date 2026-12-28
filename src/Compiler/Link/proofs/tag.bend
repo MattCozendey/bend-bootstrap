@@ -130,6 +130,16 @@ def ptr(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {Fg.Bit(U32.shrn(Em.Hi(k,
   both(k, f, x => y => {Fg.Bit(U32.shrn(Em.Hi(x, y), 5n)) == Fg.Bit(U32.shrn(y, 5n)) : Bool}, hk, hf, a => g =>
     (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {Fg.Bit(U32.shrn(_, 5n)) == Fg.Bit(U32.shrn(Fl(g), 5n)) : Bool}; tag.ptr(a, g) : {Fg.Bit(U32.shrn(Em.Hi(Kd(a), Fl(g)), 5n)) == Fg.Bit(U32.shrn(Fl(g), 5n)) : Bool}))
 
+def tag.unique(a: Word(25n), f: Word(7n)) -> {Fg.Bit(U32.shrn(Tag(a, f), 6n)) == Fg.Bit(U32.shrn(Fl(f), 6n)) : Bool}:
+  match a f:
+    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}} WCon{+f0, WCon{+f1, WCon{+f2, WCon{+f3, WCon{+f4, WCon{+f5, WCon{+f6, WNil{}}}}}}}}:
+      {==}
+
+
+def unique(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {Fg.Bit(U32.shrn(Em.Hi(k, f), 6n)) == Fg.Bit(U32.shrn(f, 6n)) : Bool}:
+  both(k, f, x => y => {Fg.Bit(U32.shrn(Em.Hi(x, y), 6n)) == Fg.Bit(U32.shrn(y, 6n)) : Bool}, hk, hf, a => g =>
+    (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {Fg.Bit(U32.shrn(_, 6n)) == Fg.Bit(U32.shrn(Fl(g), 6n)) : Bool}; tag.unique(a, g) : {Fg.Bit(U32.shrn(Em.Hi(Kd(a), Fl(g)), 6n)) == Fg.Bit(U32.shrn(Fl(g), 6n)) : Bool}))
+
 # a mask of flags
 def tag.mask(+a: Word(25n), +f: Word(7n), +m: Word(7n)) -> {U32.and(Tag(a, f), Fl(m)) == U32.and(Fl(f), Fl(m)) : U32}:
   %Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, f, a), W.cat(7n, 25n, m, Word.zero(25n))), W.cat(7n, 25n, Word.and(7n, f, m), Word.and(25n, a, Word.zero(25n))), W.and.cat(7n, 25n, f, m, a, Word.zero(25n))) : {U32{_} == U32.and(Fl(f), Fl(m)) : U32}
@@ -1630,6 +1640,139 @@ def owned.more(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}
       {==}
     case +u0 +d0 16n++q:
       K.lt.zero({U32.or(Owned(u0, Em.Wd.ptr.flags(d0, 16n+q)), 16) == Owned(u0, Em.Wd.ptr.flags(True{}, 16n+q)) : U32}, q, h)
+
+def owned.unique(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {Fg.Bit(U32.shrn(Owned(u, Em.Wd.ptr.flags(d, m)), 6n)) == u : Bool}:
+  match u d m:
+    case True{} True{} 0n:
+      {==}
+    case True{} True{} 1n:
+      {==}
+    case True{} True{} 2n:
+      {==}
+    case True{} True{} 3n:
+      {==}
+    case True{} True{} 4n:
+      {==}
+    case True{} True{} 5n:
+      {==}
+    case True{} True{} 6n:
+      {==}
+    case True{} True{} 7n:
+      {==}
+    case True{} True{} 8n:
+      {==}
+    case True{} True{} 9n:
+      {==}
+    case True{} True{} 10n:
+      {==}
+    case True{} True{} 11n:
+      {==}
+    case True{} True{} 12n:
+      {==}
+    case True{} True{} 13n:
+      {==}
+    case True{} True{} 14n:
+      {==}
+    case True{} True{} 15n:
+      {==}
+    case True{} False{} 0n:
+      {==}
+    case True{} False{} 1n:
+      {==}
+    case True{} False{} 2n:
+      {==}
+    case True{} False{} 3n:
+      {==}
+    case True{} False{} 4n:
+      {==}
+    case True{} False{} 5n:
+      {==}
+    case True{} False{} 6n:
+      {==}
+    case True{} False{} 7n:
+      {==}
+    case True{} False{} 8n:
+      {==}
+    case True{} False{} 9n:
+      {==}
+    case True{} False{} 10n:
+      {==}
+    case True{} False{} 11n:
+      {==}
+    case True{} False{} 12n:
+      {==}
+    case True{} False{} 13n:
+      {==}
+    case True{} False{} 14n:
+      {==}
+    case True{} False{} 15n:
+      {==}
+    case False{} True{} 0n:
+      {==}
+    case False{} True{} 1n:
+      {==}
+    case False{} True{} 2n:
+      {==}
+    case False{} True{} 3n:
+      {==}
+    case False{} True{} 4n:
+      {==}
+    case False{} True{} 5n:
+      {==}
+    case False{} True{} 6n:
+      {==}
+    case False{} True{} 7n:
+      {==}
+    case False{} True{} 8n:
+      {==}
+    case False{} True{} 9n:
+      {==}
+    case False{} True{} 10n:
+      {==}
+    case False{} True{} 11n:
+      {==}
+    case False{} True{} 12n:
+      {==}
+    case False{} True{} 13n:
+      {==}
+    case False{} True{} 14n:
+      {==}
+    case False{} True{} 15n:
+      {==}
+    case False{} False{} 0n:
+      {==}
+    case False{} False{} 1n:
+      {==}
+    case False{} False{} 2n:
+      {==}
+    case False{} False{} 3n:
+      {==}
+    case False{} False{} 4n:
+      {==}
+    case False{} False{} 5n:
+      {==}
+    case False{} False{} 6n:
+      {==}
+    case False{} False{} 7n:
+      {==}
+    case False{} False{} 8n:
+      {==}
+    case False{} False{} 9n:
+      {==}
+    case False{} False{} 10n:
+      {==}
+    case False{} False{} 11n:
+      {==}
+    case False{} False{} 12n:
+      {==}
+    case False{} False{} 13n:
+      {==}
+    case False{} False{} 14n:
+      {==}
+    case False{} False{} 15n:
+      {==}
+    case +u0 +d0 16n++q:
+      K.lt.zero({Fg.Bit(U32.shrn(Owned(u0, Em.Wd.ptr.flags(d0, 16n+q)), 6n)) == u0 : Bool}, q, h)
 
 # The mask without the bit of Data
 # --------------------------------

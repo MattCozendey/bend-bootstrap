@@ -155,6 +155,18 @@ def ptr(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: 
     Sh.Fin(p, Em.Test.fin(Nt.Test.ptr{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
   Sh.ptr(p, ps, hx, lx, st, h, l, r)
 
+def unique(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.unique{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> Sh.Fin(p, Em.Test.fin(Nt.Test.unique{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st):
+  +n = Pc.Pl.n(p)
+  +w = Se.whole(x, Nt.Test.unique{}, y, n, hx, lx, b, rx, e)
+  +t = Se.tagged(x, Nt.Test.unique{}, y, b, {==}, e)
+  +k = Se.Whole.ok(n, x, hx, lx, w)
+  +a = Fg.Bit(U32.shrn(hx, 6n))
+  +c = Fg.Bit(U32.shrn(Lk.Wd.flags(x), 6n))
+  %Equal.trans(Bool, a, c, b, (%Equal.sym(U32, hx, Em.Hi(Lk.Wd.kind(n, x), Lk.Wd.flags(x)), Se.high(n, x, hx, lx, w, t)) : {Fg.Bit(U32.shrn(_, 6n)) == c : Bool};
+      Tg.unique(Lk.Wd.kind(n, x), Lk.Wd.flags(x), Lk.few(x, n, m, k), Lk.seven(x, n, k)) : {a == c : Bool}), Kd.unique(x, n, y, b, k, e)) :
+    Sh.Fin(p, Em.Test.fin(Nt.Test.unique{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
+  Sh.unique(p, ps, hx, lx, st, h, l, r)
+
 # Constructors
 # ------------
 
