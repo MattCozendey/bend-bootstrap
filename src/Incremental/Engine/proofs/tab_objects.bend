@@ -64,12 +64,12 @@ def sigs.agree(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +m: 
 # Interfaces
 # ----------
 
-def iface.local(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +nm: Hi.Named(d, k), +f: Nm.Trie<Nv.Sig>, +g: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +u: Nm.Trie<Bk.Def>, h: K.Same(Nv.Sig, Eg.Def.names(d), f, g), p: {Pm.Prims.at(t, k) == Pm.Prims.at(u, k) : Maybe<&2, Pm.Prim>}) ->
-  {Eg.Iface.of(d, f, t) == Eg.Iface.of(d, g, u) : Maybe<&2, Bd.Iface>}:
+def iface.local(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +nm: Hi.Named(d, k), +fd: Bool, +f: Nm.Trie<Nv.Sig>, +g: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +u: Nm.Trie<Bk.Def>, h: K.Same(Nv.Sig, Eg.Def.names(d), f, g), p: {Pm.Prims.at(t, k) == Pm.Prims.at(u, k) : Maybe<&2, Pm.Prim>}) ->
+  {Eg.Iface.of(d, fd, f, t) == Eg.Iface.of(d, fd, g, u) : Maybe<&2, Bd.Iface>}:
   match d:
     case Some{+d0}:
-      Equal.cong(Bd.Iface, Maybe<&2, Bd.Iface>, x => Some{x}, Bd.Def.iface(f, t, d0), Bd.Def.iface(g, u, d0),
-        Kn.iface.same(d0, f, g, t, u, h, (%Equal.sym(List<&2, Word(8n)>, Bd.Def.name(d0), k, nm) : {Pm.Prims.at(t, _) == Pm.Prims.at(u, _) : Maybe<&2, Pm.Prim>}; p : {Pm.Prims.at(t, Bd.Def.name(d0)) == Pm.Prims.at(u, Bd.Def.name(d0)) : Maybe<&2, Pm.Prim>})))
+      Equal.cong(Bd.Iface, Maybe<&2, Bd.Iface>, x => Some{x}, Bd.Def.iface(fd, f, t, d0), Bd.Def.iface(fd, g, u, d0),
+        Kn.iface.same(fd, d0, f, g, t, u, h, (%Equal.sym(List<&2, Word(8n)>, Bd.Def.name(d0), k, nm) : {Pm.Prims.at(t, _) == Pm.Prims.at(u, _) : Maybe<&2, Pm.Prim>}; p : {Pm.Prims.at(t, Bd.Def.name(d0)) == Pm.Prims.at(u, Bd.Def.name(d0)) : Maybe<&2, Pm.Prim>})))
     case None{}:
       {==}
 
@@ -77,23 +77,24 @@ def iface.local(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +nm: Hi.Named(d, k
 def Iface.right(st: Eg.Engine, k: List<&2, Word(8n)>) -> Data:
   +s = st
   +j = k
-  {Nm.Trie.get(Bd.Iface, j, Ag.Ifs(s)) == Eg.Iface.of(Ag.Def.at(s, j), Ag.Sigs(s), Eg.Engine.defs(s)) : Maybe<&2, Bd.Iface>}
+  {Nm.Trie.get(Bd.Iface, j, Ag.Ifs(s)) == Eg.Iface.of(Ag.Def.at(s, j), Bd.Known.found(Eg.Engine.known(s)), Ag.Sigs(s), Eg.Engine.defs(s)) : Maybe<&2, Bd.Iface>}
 
 def ifs.move(b: Bool, +h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +k: List<&2, Word(8n)>, +e: {Eg.Names.has(Ag.Again(m, Op.run(h, n)), k) == b : Bool}, +ih: Iface.right(Op.run(h, n), k)) -> Iface.right(Mv.Move.run(m, Op.run(h, n)), k):
   match b:
     case True{}:
-      If.redo.in(Ag.Again(m, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Eg.Diff.sigs(Ag.Found(m, Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Ifaces{Ag.Ifs(Op.run(h, n)), Nil{}}, k,
+      If.redo.in(Ag.Again(m, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)), Ag.Fd(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Eg.Diff.sigs(Ag.Found(m, Op.run(h, n))), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Ifaces{Ag.Ifs(Op.run(h, n)), Nil{}}, k,
         e, Ag.again.once(m, Op.run(h, n)), ih, u => local.sigs(Eg.Def.names(Nm.Trie.get(Bk.Def, k, Mv.Move.defs(m, Op.run(h, n)))), h, n, m, u))
     case False{}:
       %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Mv.Move.run(m, Op.run(h, n)))), Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))),
-        If.redo.out(Ag.Again(m, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Eg.Diff.sigs(Ag.Found(m, Op.run(h, n))), Eg.Ifaces{Ag.Ifs(Op.run(h, n)), Nil{}}, k, e)) :
-        {_ == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, Mv.Move.defs(m, Op.run(h, n))), Mv.Move.sigs(m, Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))) : Maybe<&2, Bd.Iface>}
+        If.redo.out(Ag.Again(m, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)), Ag.Fd(m, Op.run(h, n)), Ag.Same(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Eg.Diff.sigs(Ag.Found(m, Op.run(h, n))), Eg.Ifaces{Ag.Ifs(Op.run(h, n)), Nil{}}, k, e)) :
+        {_ == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, Mv.Move.defs(m, Op.run(h, n))), Ag.Fd(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))) : Maybe<&2, Bd.Iface>}
       %Ag.def.stays(m, Op.run(h, n), k, Ag.not.in(Eg.Names.has(Df.Ds(Ag.Found(m, Op.run(h, n))), k), Eg.Names.has(Ag.Again(m, Op.run(h, n)), k), x => Ag.again.def(m, Op.run(h, n), k, x), e)) :
-        {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == Eg.Iface.of(_, Mv.Move.sigs(m, Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))) : Maybe<&2, Bd.Iface>}
-      Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Mv.Move.sigs(m, Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))), ih,
-        iface.local(Ag.Def.at(Op.run(h, n), k), k, Hi.named.ok(h, n, k), Ag.Sigs(Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)),
+        {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == Eg.Iface.of(_, Ag.Fd(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))) : Maybe<&2, Bd.Iface>}
+      Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Ag.Fd(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))), ih,
+       Equal.trans(Maybe<&2, Bd.Iface>, Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Ag.Fd(m, Op.run(h, n)), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Ag.Fd(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))), Ag.fd.stays(m, Op.run(h, n), k, Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), e),
+        iface.local(Ag.Def.at(Op.run(h, n), k), k, Hi.named.ok(h, n, k), Ag.Fd(m, Op.run(h, n)), Ag.Sigs(Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)),
           sigs.agree(Eg.Def.names(Ag.Def.at(Op.run(h, n), k)), h, n, m, k, e, St.sub.refl(Eg.Def.names(Ag.Def.at(Op.run(h, n), k)))),
-          Pr.at.same(Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)), k, Na.looked.stay(Eg.Prims.names(Eg.Engine.defs(Op.run(h, n)), k), m, Op.run(h, n), k, e, St.sub.refl(Eg.Prims.names(Eg.Engine.defs(Op.run(h, n)), k)), Na.looks.ok(h, n, k)))))
+          Pr.at.same(Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)), k, Na.looked.stay(Eg.Prims.names(Eg.Engine.defs(Op.run(h, n)), k), m, Op.run(h, n), k, e, St.sub.refl(Eg.Prims.names(Eg.Engine.defs(Op.run(h, n)), k)), Na.looks.ok(h, n, k))))))
 
 # FACT: each Iface is the one of its def
 def ifs.ok(h: Op.Ops(), +n: Op.Seed, +k: List<&2, Word(8n)>) -> Iface.right(Op.run(h, n), k):
@@ -104,9 +105,9 @@ def ifs.ok(h: Op.Ops(), +n: Op.Seed, +k: List<&2, Word(8n)>) -> Iface.right(Op.r
       ifs.move(Eg.Names.has(Ag.Again(m, Op.run(rest, n)), k), rest, n, m, k, {==}, ifs.ok(rest, n, k))
     case Con{Op.Op.made{+s, +j}, +rest}:
       +ih = ifs.ok(rest, n, k)
-      Hi.made.rest(rt => ds => kn => ws => {Nm.Trie.get(Bd.Iface, k, Bd.Known.ifaces(kn)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), Bd.Known.sigs(kn), ds) : Maybe<&2, Bd.Iface>}, s, j, Op.run(rest, n), ih)
+      Hi.made.rest(rt => ds => kn => ws => {Nm.Trie.get(Bd.Iface, k, Bd.Known.ifaces(kn)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), Bd.Known.found(kn), Bd.Known.sigs(kn), ds) : Maybe<&2, Bd.Iface>}, s, j, Op.run(rest, n), ih)
     case Con{Op.Op.last{+pl, +la}, +rest}:
-      Hi.last.case(rt => ds => kn => es => us => ws => {Nm.Trie.get(Bd.Iface, k, Bd.Known.ifaces(kn)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), Bd.Known.sigs(kn), ds) : Maybe<&2, Bd.Iface>}, Op.run(rest, n), pl, la, ifs.ok(rest, n, k))
+      Hi.last.case(rt => ds => kn => es => us => ws => {Nm.Trie.get(Bd.Iface, k, Bd.Known.ifaces(kn)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), Bd.Known.found(kn), Bd.Known.sigs(kn), ds) : Maybe<&2, Bd.Iface>}, Op.run(rest, n), pl, la, ifs.ok(rest, n, k))
 
 # Objects
 # -------
@@ -180,7 +181,7 @@ def ifs.agree(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +m: M
       +st = Op.run(h, n)
       +r = Hi.users.ok(h, n, k, j, K.p2.fst(St.In(Eg.Entry.names(Ag.Entry.at(st, k)), j), St.Sub(rest, Eg.Entry.names(Ag.Entry.at(st, k))), q))
       Tuple{Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Ag.Redone(m, st))), Nm.Trie.get(Bd.Iface, j, Ag.Ifs(st)),
-          If.redo.changed(Ag.Again(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st), Mv.Move.sigs(m, st), Eg.Diff.sigs(Ag.Found(m, st)), Eg.Ifaces{Ag.Ifs(st), Nil{}}, j,
+          If.redo.changed(Ag.Again(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st), Ag.Fd(m, st), Ag.Same(m, st), Mv.Move.sigs(m, st), Eg.Diff.sigs(Ag.Found(m, st)), Eg.Ifaces{Ag.Ifs(st), Nil{}}, j,
             iface.stays(Eg.Engine.is_wide(st), st, Ag.Marked(m, st), Eg.Ifaces.changed(Ag.Redone(m, st)), k, s, o, j, eo, K.p2.fst(St.In(Bd.Out.names(o), j), St.Sub(rest, Bd.Out.names(o)), u), c,
               x => Us.all.here(Eg.Ifaces.changed(Ag.Redone(m, st)), Eg.Engine.users(st), Eg.Picked.empty(), j, k, St.good.empty(), x, r)))),
         ifs.agree(rest, h, n, m, k, s, o, eo, c, K.p2.snd(St.In(Bd.Out.names(o), j), St.Sub(rest, Bd.Out.names(o)), u), K.p2.snd(St.In(Eg.Entry.names(Ag.Entry.at(st, k)), j), St.Sub(rest, Eg.Entry.names(Ag.Entry.at(st, k))), q))}
@@ -192,28 +193,36 @@ def known.eta(kn: Bd.Known) -> {kn == Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(
 
 # what is made of the def k is the same, when what it comes from is
 def made.local(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +nm: Hi.Named(d, k), +kn: Bd.Known, +g: Nm.Trie<Nv.Sig>, +b: Nm.Trie<Bd.Iface>, +gd: Bool, +s: Nt.Side, +o: Bd.Out, +e: {Some{o} == Bd.Known.made(d, kn, s) : Maybe<&2, Bd.Out>}, h: K.Same(Nv.Sig, Eg.Def.names(d), Bd.Known.sigs(kn), g),
-  i: K.Same(Bd.Iface, Bd.Out.names(o), Bd.Known.ifaces(kn), b), r: {Nm.Trie.get(Bd.Iface, k, Bd.Known.ifaces(kn)) == Nm.Trie.get(Bd.Iface, k, b) : Maybe<&2, Bd.Iface>}) ->
+  i: K.Same(Bd.Iface, Bd.Out.names(o), Bd.Known.ifaces(kn), b), r: {Nm.Trie.get(Bd.Iface, k, Bd.Known.ifaces(kn)) == Nm.Trie.get(Bd.Iface, k, b) : Maybe<&2, Bd.Iface>}, fq: {Bd.Known.found(kn) == gd : Bool}) ->
   {Bd.Known.made(d, kn, s) == Bd.Known.made(d, Bd.Known{Bd.Known.fuel(kn), g, b, gd}, s) : Maybe<&2, Bd.Out>}:
   match d:
     case Some{+d0}:
-      %Equal.sym(Bd.Known, kn, Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)}, known.eta(kn)) : {Some{Bd.Known.out(_, s, d0)} == Some{Bd.Known.out(Bd.Known{Bd.Known.fuel(kn), g, b, gd}, s, d0)} : Maybe<&2, Bd.Out>}
-      Equal.cong(Bd.Out, Maybe<&2, Bd.Out>, x => Some{x}, Bd.Known.out(Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)}, s, d0), Bd.Known.out(Bd.Known{Bd.Known.fuel(kn), g, b, gd}, s, d0),
-        Kn.out.same(s, Bd.Known.fuel(kn), d0, Bd.Known.sigs(kn), g, Bd.Known.ifaces(kn), b, Bd.Known.found(kn), gd, h,
+      %fq : {Bd.Known.made(Some{d0}, kn, s) == Bd.Known.made(Some{d0}, Bd.Known{Bd.Known.fuel(kn), g, b, _}, s) : Maybe<&2, Bd.Out>}
+      %Equal.sym(Bd.Known, kn, Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)}, known.eta(kn)) : {Some{Bd.Known.out(_, s, d0)} == Some{Bd.Known.out(Bd.Known{Bd.Known.fuel(kn), g, b, Bd.Known.found(kn)}, s, d0)} : Maybe<&2, Bd.Out>}
+      Equal.cong(Bd.Out, Maybe<&2, Bd.Out>, x => Some{x}, Bd.Known.out(Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)}, s, d0), Bd.Known.out(Bd.Known{Bd.Known.fuel(kn), g, b, Bd.Known.found(kn)}, s, d0),
+        Kn.out.same(s, Bd.Known.fuel(kn), d0, Bd.Known.sigs(kn), g, Bd.Known.ifaces(kn), b, Bd.Known.found(kn), h,
           (%Na.made.names(d0, kn, s, o, Equal.sym(Maybe<&2, Bd.Out>, Some{o}, Bd.Known.made(Some{d0}, kn, s), e)) : K.Same(Bd.Iface, _, Bd.Known.ifaces(kn), b); i : K.Same(Bd.Iface, Na.Scoped(d0, kn), Bd.Known.ifaces(kn), b)),
           (%Equal.sym(List<&2, Word(8n)>, Bd.Def.name(d0), k, nm) : {Nm.Trie.get(Bd.Iface, _, Bd.Known.ifaces(kn)) == Nm.Trie.get(Bd.Iface, _, b) : Maybe<&2, Bd.Iface>}; r : {Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), Bd.Known.ifaces(kn)) == Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), b) : Maybe<&2, Bd.Iface>})))
     case None{}:
       {==}
+
+def made.none(d: Maybe<&2, Bk.Def>, -kn: Bd.Known, -kj: Bd.Known, -s: Nt.Side, e: {d == None{} : Maybe<&2, Bk.Def>}) -> {Bd.Known.made(d, kn, s) == Bd.Known.made(d, kj, s) : Maybe<&2, Bd.Out>}:
+  %Equal.sym(Maybe<&2, Bk.Def>, d, None{}, e) : {Bd.Known.made(_, kn, s) == Bd.Known.made(_, kj, s) : Maybe<&2, Bd.Out>}
+  {==}
 
 # a def that is neither done again nor dropped gives the same object as before
 def made.stays(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +k: List<&2, Word(8n)>, +s: Nt.Side, +a: St.Out(Ag.Again(m, Op.run(h, n)), k), +c: St.Out(Ag.Dropped(m, Op.run(h, n)), k), +o: Bd.Out, +eo: {Eg.Entry.out(Ag.Entry.at(Op.run(h, n), k), s) == Some{o} : Maybe<&2, Bd.Out>}, +e: {Some{o} == Hi.Made(Op.run(h, n), s, k) : Maybe<&2, Bd.Out>}, +sub: St.Sub(Bd.Out.names(o), Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k)))) ->
   {Hi.Made(Op.run(h, n), s, k) == Hi.Made(Mv.Move.run(m, Op.run(h, n)), s, k) : Maybe<&2, Bd.Out>}:
   %Ag.def.stays(m, Op.run(h, n), k, Ag.not.in(Eg.Names.has(Df.Ds(Ag.Found(m, Op.run(h, n))), k), Eg.Names.has(Ag.Again(m, Op.run(h, n)), k), x => Ag.again.def(m, Op.run(h, n), k, x), a)) :
     {Hi.Made(Op.run(h, n), s, k) == Bd.Known.made(_, Eg.Engine.known(Mv.Move.run(m, Op.run(h, n))), s) : Maybe<&2, Bd.Out>}
-  made.local(Ag.Def.at(Op.run(h, n), k), k, Hi.named.ok(h, n, k), Eg.Engine.known(Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Eg.Ifaces.trie(Ag.Redone(m, Op.run(h, n))), Bd.Known.found(Eg.Engine.known(Mv.Move.run(m, Op.run(h, n)))), s, o, e,
-    sigs.agree(Eg.Def.names(Ag.Def.at(Op.run(h, n), k)), h, n, m, k, a, St.sub.refl(Eg.Def.names(Ag.Def.at(Op.run(h, n), k)))),
-    ifs.agree(Bd.Out.names(o), h, n, m, k, s, o, eo, c, St.sub.refl(Bd.Out.names(o)), sub),
-    Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(Ag.Redone(m, Op.run(h, n)))), Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))),
-      If.redo.out(Ag.Again(m, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Eg.Diff.sigs(Ag.Found(m, Op.run(h, n))), Eg.Ifaces{Ag.Ifs(Op.run(h, n)), Nil{}}, k, a)))
+  Ag.fd.or.none(m, Op.run(h, n), k, {Hi.Made(Op.run(h, n), s, k) == Bd.Known.made(Ag.Def.at(Op.run(h, n), k), Eg.Engine.known(Mv.Move.run(m, Op.run(h, n))), s) : Maybe<&2, Bd.Out>}, a,
+    +fq =>
+    made.local(Ag.Def.at(Op.run(h, n), k), k, Hi.named.ok(h, n, k), Eg.Engine.known(Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Eg.Ifaces.trie(Ag.Redone(m, Op.run(h, n))), Bd.Known.found(Eg.Engine.known(Mv.Move.run(m, Op.run(h, n)))), s, o, e,
+      sigs.agree(Eg.Def.names(Ag.Def.at(Op.run(h, n), k)), h, n, m, k, a, St.sub.refl(Eg.Def.names(Ag.Def.at(Op.run(h, n), k)))),
+      ifs.agree(Bd.Out.names(o), h, n, m, k, s, o, eo, c, St.sub.refl(Bd.Out.names(o)), sub),
+      Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(Ag.Redone(m, Op.run(h, n)))), Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))),
+        If.redo.out(Ag.Again(m, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)), Ag.Fd(m, Op.run(h, n)), Ag.Same(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Eg.Diff.sigs(Ag.Found(m, Op.run(h, n))), Eg.Ifaces{Ag.Ifs(Op.run(h, n)), Nil{}}, k, a)), fq),
+    nz => made.none(Ag.Def.at(Op.run(h, n), k), Eg.Engine.known(Op.run(h, n)), Eg.Engine.known(Mv.Move.run(m, Op.run(h, n))), s, nz))
 
 def object.drop(c: Bool, +h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +k: List<&2, Word(8n)>, +s: Nt.Side, +a: St.Out(Ag.Again(m, Op.run(h, n)), k), +e: {Eg.Names.has(Ag.Dropped(m, Op.run(h, n)), k) == c : Bool}, ih: Object.right(Op.run(h, n), k, s)) ->
   Right(Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(Ag.Dropped(m, Op.run(h, n)), Eg.Engine.entries(Op.run(h, n)))), s), Hi.Made(Mv.Move.run(m, Op.run(h, n)), s, k), Eg.Entry.names(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(Ag.Dropped(m, Op.run(h, n)), Eg.Engine.entries(Op.run(h, n)))))):
