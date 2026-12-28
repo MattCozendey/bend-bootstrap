@@ -182,3 +182,39 @@ jobs:
           git show "$BASE:bin/seed.wasm" > bin/seed.wasm
           bun tools/selfhost.ts "$RUNNER_TEMP/bend"
           cmp bin/seed.wasm "$RUNNER_TEMP/seed.wasm"
+
+  # the model of SPIR-V against Khronos' official tests, validator and optimizer (src/Spirv/tests). A merge also runs the slow tests
+  spirv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CC: gcc-13
+      CXX: g++-13
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Restore Khronos' code and its build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/spirv/cts
+            ${{ runner.temp }}/spirv/headers
+            ${{ runner.temp }}/spirv/tools
+            ${{ runner.temp }}/spirv/googletest
+            ${{ runner.temp }}/spirv/build
+          key: spirv-${{ hashFiles('src/Spirv/tests/spec.ts', 'src/Spirv/tests/khronos/**') }}
+
+      - name: The tests of SPIR-V
+        env:
+          SLOW: ${{ github.event_name == 'push' && '1' || '' }}
+        run: |
+          bun install --frozen-lockfile
+          for test in program random official validator; do
+            bun src/Spirv/tests/$test.ts "$RUNNER_TEMP/spirv"
+          done
