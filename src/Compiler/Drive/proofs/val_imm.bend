@@ -9,6 +9,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./val_spec.bend as S
@@ -78,7 +79,7 @@ def thunk.den(u: Nat, -ds: List<&2, Bk.Def>, -ts: List<&2, D.Spec>, -x: Cd.Val, 
 def S.val.imm(E, v, x, h):
   match E v:
     case D.Env{+ds, +ts} Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, +k, 0n}, Fl.Val.nil{}}:
-      glo.use(Cd.Def.find(Nv.Book.code(ds), k), z => S.Is(D.Env{ds, ts}, Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, k, 0n}, Fl.Val.nil{}}, z), x, h, +j => +d => +c => e => glo.den(ds, ts, k, j, d, Df.fun.flags(ds, k, j, d, c, e)))
+      glo.use(Cd.Def.find(Bw.Book.made(ds), k), z => S.Is(D.Env{ds, ts}, Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, k, 0n}, Fl.Val.nil{}}, z), x, h, +j => +d => +c => e => glo.den(ds, ts, k, j, d, Df.fun.flags(ds, k, j, d, c, e)))
     case D.Env{+ds, +ts} Fl.Val.exp{Nt.Fn.rt{+u}, Fl.Val.nil{}}:
       thunk.den(u, ds, ts, x, h)
     case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.nil{}}:

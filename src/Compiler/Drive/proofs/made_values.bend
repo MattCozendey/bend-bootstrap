@@ -16,6 +16,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Flat/impl.bend as Fa
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./run_spec.bend as W
@@ -276,7 +277,7 @@ def values.known(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d0: Bk.Def, kn:
     vals.run(all(ds, d0), 0n, Mc.name(ds, d0), all(ds, d0), ctx(ds, d0), Nil{}, Dr.Def.world(List.length(&2, Bool, all(ds, d0)), z), Dr.Chooser{o, Nil{}}, List.length(&2, Bool, all(ds, d0)), Dr.Def.part(Mc.name(ds, d0), False{}, 0n, all(ds, d0)), drop.none(all(ds, d0)), (Vn.nat.same(List.length(&2, Bool, all(ds, d0))), (Unit{}, Unit{})), Unit{}), bs, w, h, e, E,
     (k, (d0, (Nt.Side.value{}, (Mc.own.loop(D.Env.book(E), d0), ((%sb : W.Def.at(_, k, d0); at), Equal.cong(List<&2, Bk.Def>, Dr.Ctx, y => W.Def.ctx(y, Nt.Side.value{}, d0), ds, D.Env.book(E), sb)))))), own,
     (%n : {D.Info.of(D.Env.book(E), _) == Some{W.Def.info(ds, d0)} : Maybe<&2, Fc.Info>}; (%sb : {D.Info.of(_, k) == Some{W.Def.info(ds, d0)} : Maybe<&2, Fc.Info>}; hi)),
-    (%n : {Cd.Def.find(D.Env.defs(E), _) == Some{W.Def.code(ds, d0)} : Maybe<&2, Cd.Def>}; (%sb : {Cd.Def.find(Nv.Book.code(_), k) == Some{W.Def.code(ds, d0)} : Maybe<&2, Cd.Def>}; hd)),
+    (%n : {Cd.Def.find(D.Env.defs(E), _) == Some{W.Def.code(ds, d0)} : Maybe<&2, Cd.Def>}; (%sb : {Cd.Def.find(Bw.Book.made(_), k) == Some{W.Def.code(ds, d0)} : Maybe<&2, Cd.Def>}; hd)),
     (%n : W.Values.own(ds, _, d0, E); first), calls, p, u, b, has)
 
 def W.values.ok(ds, k, d, at, o, z, bs, w, h, e, E, book, own, first, calls, p, u, b, has):

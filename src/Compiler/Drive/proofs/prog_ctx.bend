@@ -19,6 +19,7 @@ import ../../Face/impl.bend as Fc
 import ../../Build/impl.bend as Bd
 import ../../Build/proofs/scope_run.bend as Srn
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./run_spec.bend as S
@@ -134,8 +135,8 @@ def info.at(i: Maybe<&2, Bd.Iface>, -j: Maybe<&2, Fc.Info>, -x: Fc.Info, t: Told
       K.none.some(Fc.Info, {j == Some{Fc.Info{Nil{}, 0n, None{}, None{}, False{}}} : Maybe<&2, Fc.Info>}, x, Equal.trans(Maybe<&2, Fc.Info>, None{}, j, Some{x}, Equal.sym(Maybe<&2, Fc.Info>, j, None{}, t), g))
 
 # the def k of the body v is the one that K finds
-def own.ok(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}) -> {Cd.Def.find(Nv.Book.code(ds), k) == Some{Cf.code(ds, k, v)} : Maybe<&2, Cd.Def>}:
-  %e : {Cd.Def.find(Nv.Book.code(ds), k) == Sg.dfm(_, Nv.Sigs.of(ds), k) : Maybe<&2, Cd.Def>}
+def own.ok(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}) -> {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cf.code(ds, k, v)} : Maybe<&2, Cd.Def>}:
+  %e : {Cd.Def.find(Bw.Book.made(ds), k) == Sg.dfm(_, Nv.Sigs.of(ds), k) : Maybe<&2, Cd.Def>}
   Sg.find.code(ds, Nv.Sigs.of(ds), k)
 
 # Build knows of it what D.Info.of says

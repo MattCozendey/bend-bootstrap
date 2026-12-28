@@ -23,6 +23,7 @@ import ../../Runtime/impl.bend as Rt
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./run.bend as N
@@ -127,7 +128,7 @@ def Start.specs(+ds: List<&2, Bk.Def>) -> List<&2, D.Spec>:
 
 # the templates of the program Bp.Book.prog(n, ds, hs)
 def Book.env(n: Nat, +ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>) -> D.Env:
-  D.Env{ds, List.append(&2, D.Spec, Entries.specs(Nv.Book.code(ds), ds), List.append(&2, D.Spec, Start.specs(ds), Homes.specs(hs, n, ds)))}
+  D.Env{ds, List.append(&2, D.Spec, Entries.specs(Bw.Book.made(ds), ds), List.append(&2, D.Spec, Start.specs(ds), Homes.specs(hs, n, ds)))}
 
 # LAW: a call of each def has its block
 law book.entries:

@@ -11,6 +11,7 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
@@ -136,7 +137,7 @@ def def.find(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +s: Nt.Side
   +a = List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds))
   homes.find(hs, n, ds, Nt.Home.def{s, k}, u, t,
     (%find.skip(B.Start.specs(ds), B.Homes.specs(hs, n, ds), f, lacks.home(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), Nt.Home.def{s, k}, u, {==}, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), H.start.fine(ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>};
-      (%find.skip(B.Entries.specs(Nv.Book.code(ds), ds), a, f, entries.lacks(Nv.Book.code(ds), ds, s, k, u, l)) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e)))
+      (%find.skip(B.Entries.specs(Bw.Book.made(ds), ds), a, f, entries.lacks(Bw.Book.made(ds), ds, s, k, u, l)) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e)))
 
 # one for a block of the runtime comes from the start
 def rt.find(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat, +t: Dr.Tpl, e: Found(H.Tpls(n, ds, hs), Nt.Fn.rt{u}, t)) -> Found(B.Start.specs(ds), Nt.Fn.rt{u}, t):
@@ -144,5 +145,5 @@ def rt.find(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat, +t:
   +a = List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds))
   or.first(D.Spec.find(B.Start.specs(ds), f), D.Spec.find(B.Homes.specs(hs, n, ds), f), t, Found(B.Start.specs(ds), f, t),
     (%find.append(B.Start.specs(ds), B.Homes.specs(hs, n, ds), f) : {_ == Some{t} : Maybe<&2, Dr.Tpl>};
-      (%find.skip(B.Entries.specs(Nv.Book.code(ds), ds), a, f, entries.rt(Nv.Book.code(ds), ds, u)) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e)),
+      (%find.skip(B.Entries.specs(Bw.Book.made(ds), ds), a, f, entries.rt(Bw.Book.made(ds), ds, u)) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e)),
     b => b, b => K.none.some(Dr.Tpl, Found(B.Start.specs(ds), f, t), t, homes.find(hs, n, ds, Nt.Home.rt{}, u, t, b)))
