@@ -125,8 +125,8 @@ def shr(+h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +n: Nat, +f: W.Fits(n), +
 def sub(+h: Ss.Here, +e: Nt.Exp, +f: Nt.Exp, +ls: List<&2, Nt.Wd>, +i: Nat, +j: Nat, le: W.T(Nat.is_le(j, i)), g1: Exp.is(h, e, ls, Tn.Wn(i)), g2: Exp.is(h, f, ls, Tn.Wn(j))) -> Exp.is(h, Rt.Op.u32(Nt.Prim.u32_sub{}, e, f), ls, Tn.Wn(Nat.sub(i, j))):
   Rk.exp.op(h, Nt.Op.prim{Nt.Prim.u32_sub{}}, e, f, ls, Tn.Wn(i), Tn.Wn(j), Some{Tn.Wn(Nat.sub(i, j))}, g1, g2, Tn.op.sub(i, j, le))
 
-def count(+h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +p: Nat, +s: Nat, +k: Nat, g: Exp.is(h, e, ls, Nt.Wd.arr{p, s, k, False{}})) -> Exp.is(h, Sl.Exp.count(e), ls, Tn.Wn(W.Size(k))):
-  Rk.exp.op(h, Nt.Op.count{}, e, Sl.Exp.any(), ls, Nt.Wd.arr{p, s, k, False{}}, Nt.Wd.none{}, Some{Tn.Wn(W.Size(k))}, g, imm(h, Nt.Wd.none{}, ls), Tv.count(p, s, k, Nt.Wd.none{}))
+def count(+h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +p: Nat, +s: Nat, +k: Nat, +u: Bool, g: Exp.is(h, e, ls, Nt.Wd.arr{p, s, k, u})) -> Exp.is(h, Sl.Exp.count(e), ls, Tn.Wn(W.Size(k))):
+  Rk.exp.op(h, Nt.Op.count{}, e, Sl.Exp.any(), ls, Nt.Wd.arr{p, s, k, u}, Nt.Wd.none{}, Some{Tn.Wn(W.Size(k))}, g, imm(h, Nt.Wd.none{}, ls), Tv.count(p, s, k, u, Nt.Wd.none{}))
 
 # Cells
 # -----

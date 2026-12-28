@@ -67,7 +67,7 @@ def word.fit(u: U32) -> {Maybe.bind(&2, Nt.Wd, Nt.Wd, Some{Nt.Number.wd(Nt.Numbe
       {==}
 
 # the runtime's count of a flat array
-def count(+p: Nat, +s: Nat, +k: Nat, +y: Nt.Wd) -> {Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{p, s, k, False{}}, y) == Some{Tn.Wn(W.Size(k))} : Maybe<&2, Nt.Wd>}:
+def count(+p: Nat, +s: Nat, +k: Nat, +u: Bool, +y: Nt.Wd) -> {Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{p, s, k, u}, y) == Some{Tn.Wn(W.Size(k))} : Maybe<&2, Nt.Wd>}:
   word.fit(U.U(W.Size(k)))
 
 def depth(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t))) -> {Fl.Val.depth(W.Tr.val(t)) == Some{k} : Maybe<&2, Nat>}:
