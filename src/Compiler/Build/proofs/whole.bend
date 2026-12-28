@@ -11,6 +11,10 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Naive/spec.bend as Sp
 import ../../Code/proofs/whole.bend as W
+import ../../Code/proofs/kinds.bend as K
+import ../../Code/proofs/fine.bend as F
+import ../../Code/proofs/run.bend as R
+import ../../Code/proofs/book.bend as Bo
 import ../impl.bend as Bd
 
 # the code that Build compiles for the defs ds, when fd says whether our solver found them
@@ -21,11 +25,27 @@ def Book.code(fd: Bool, +ds: List<&2, Bk.Def>) -> List<&2, Cd.Def>:
     case False{}:
       Nv.Book.code(ds)
 
-# O4b: the run of the whole book is the whole of the run (W.step.whole, W.begin.whole,
-# Code/spec.bend's code.fine)
+# the same from each step s of a program kd whose kinds hold, so that each of its states is fine
+def run.go(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step, +p: K.Dfs(kd, kd), +w: K.Wp(s, kd)) ->
+  {Cd.State.run(n, W.Defs.whole(kd), W.Step.whole(s)) == W.Step.whole(Cd.State.run(n, kd, s)) : Cd.Step}:
+  match n s:
+    case 0n _:
+      {==}
+    case 1n+m Cd.Step.next{+t}:
+      %Equal.sym(Cd.Step, Cd.State.step(W.Defs.whole(kd), W.State.whole(t)), W.Step.whole(Cd.State.step(kd, t)), W.step.whole(kd, t, F.ws.fine(kd, t, w))) : {Cd.State.run(m, W.Defs.whole(kd), _) == W.Step.whole(Cd.State.run(m, kd, Cd.State.step(kd, t))) : Cd.Step}
+      run.go(m, kd, Cd.State.step(kd, t), p, R.step.wp(kd, t, p, w))
+    case 1n+_ Cd.Step.done{_}:
+      {==}
+    case 1n+_ Cd.Step.stuck{}:
+      {==}
+    case 1n+_ Cd.Step.wrong{}:
+      {==}
+
+# O4b: the run of the whole book is the whole of the run (W.step.whole, W.begin.whole)
 def run.whole(+n: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) ->
   {Cd.State.run(n, W.Defs.whole(Nv.Book.code(ds)), Sp.Book.begin(ds, i)) == W.Step.whole(Sp.Book.run(n, ds, i)) : Cd.Step}:
-  ?TODO
+  %W.begin.whole(ds, i) : {Cd.State.run(n, W.Defs.whole(Nv.Book.code(ds)), _) == W.Step.whole(Sp.Book.run(n, ds, i)) : Cd.Step}
+  run.go(n, Nv.Book.code(ds), Sp.Book.begin(ds, i), Bo.book.k(ds), Bo.begin.wp(ds, i))
 
 # O3b (facts): when our solver finds the book, the value v at the end of its run gives the
 # bytes o just when its whole does. With W.bytes.whole, the whole run gives the same result
