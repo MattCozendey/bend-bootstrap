@@ -26,8 +26,9 @@ def Memo.Good(me: Maybe<&2, R.Memo>, ss: List<&2, L.Step>, texts: Nm.Trie<X.Pack
     case None{}:
       Unit
     case Some{R.Memo{b, files, fs, edges}}:
-      {R.Memo{b, files, fs, T.Tip{}} == R.Memo.of(L.Steps.scans(ss)) : R.Memo} &
-        (@+i: U32 -> Edge.Good(T.Tab.get(List<&2, U32>, edges, i), R.Edges.of(R.Memo.of(L.Steps.scans(ss)), texts, i)))
+      {R.Memo.ok(R.Memo{b, files, fs, T.Tip{}}) == True{} : Bool} &
+        ({R.Memo{b, files, fs, T.Tip{}} == R.Memo.of(L.Steps.scans(ss)) : R.Memo} &
+          (@+i: U32 -> Edge.Good(T.Tab.get(List<&2, U32>, edges, i), R.Edges.of(R.Memo.of(L.Steps.scans(ss)), texts, i))))
 
 def Kept.Good(k: L.Kept) -> Type:
   match k:

@@ -107,9 +107,9 @@ def Decl.list(ds: List<&2, I.Decl>, +ns: X.Bytes, +al: List<&2, S.Alias>) -> Lis
 # All the items
 # -------------
 
-# the table of declarations, the items by their numbers, and how many there are
+# the table of declarations, the items by their numbers, how many there are, and whether neither items nor files overflowed U32
 type Known is Data:
-  Known{decls: Decls(), refs: T.Tab<Ref>, n: U32}
+  Known{decls: Decls(), refs: T.Tab<Ref>, n: U32, ok: Bool}
 
 def Items.next(xs: List<&2, I.Item>, +end: U32) -> U32:
   match xs:
@@ -123,8 +123,8 @@ def Known.add(+f: U32, +first: U32, +ns: X.Bytes, +al: List<&2, S.Alias>, xs: Li
   match xs b:
     case Nil{} b:
       b
-    case Con{I.Item{+at, ds}, +r} Known{decls, refs, +n}:
-      Known.add(f, first, ns, al, r, end, Known{Decls.all(Decl.list(ds, ns, al), n, decls), T.Tab.put(Ref, refs, n, Ref{f, at, Items.next(r, end), first}), U32.add(n, 1)})
+    case Con{I.Item{+at, ds}, +r} Known{decls, refs, +n, ok}:
+      Known.add(f, first, ns, al, r, end, Known{Decls.all(Decl.list(ds, ns, al), n, decls), T.Tab.put(Ref, refs, n, Ref{f, at, Items.next(r, end), first}), U32.add(n, 1), Bool.and(ok, U32.is_lt(n, 4294967295))})
 
 # Tokens
 # ------
@@ -175,24 +175,34 @@ def Tokens.go(n: Nat, +bs: X.Bytes, ks: List<&2, X.Bytes>) -> List<&2, X.Bytes>:
 
 def Known.n(b: Known) -> U32:
   match b:
-    case Known{_, _, n}:
+    case Known{_, _, n, _}:
       n
+
+def Known.ok(b: Known) -> Bool:
+  match b:
+    case Known{_, _, _, ok}:
+      ok
+
+def Known.and(b: Known, c: Bool) -> Known:
+  match b:
+    case Known{decls, refs, n, ok}:
+      Known{decls, refs, n, Bool.and(ok, c)}
 
 def Known.files(fs: List<&2, Scan>, +i: U32, +b: Known) -> Known:
   match fs:
     case Nil{}:
       b
     case Con{Scan{_, +ns, +al, xs, +end}, r}:
-      Known.files(r, U32.add(i, 1), Known.add(i, Known.n(b), ns, al, xs, end, b))
+      Known.files(r, U32.add(i, 1), Known.add(i, Known.n(b), ns, al, xs, end, Known.and(b, U32.is_lt(i, 4294967295))))
 
 def Known.decls(b: Known) -> Decls():
   match b:
-    case Known{decls, _, _}:
+    case Known{decls, _, _, _}:
       decls
 
 def Known.ref(b: Known, +i: U32) -> Maybe<&2, Ref>:
   match b:
-    case Known{_, refs, _}:
+    case Known{_, refs, _, _}:
       T.Tab.get(Ref, refs, i)
 
 def Files.tab(fs: List<&2, Scan>, +i: U32, t: T.Tab<Scan>) -> T.Tab<Scan>:
@@ -341,7 +351,12 @@ type Memo is Data:
 
 # the memo of the files fs (Base first), with no edges yet
 def Memo.of(+fs: List<&2, Scan>) -> Memo:
-  Memo{Known.files(fs, 0, Known{Nm.Trie.empty{}, T.Tip{}, 0}), Files.tab(fs, 0, T.Tip{}), fs, T.Tip{}}
+  Memo{Known.files(fs, 0, Known{Nm.Trie.empty{}, T.Tip{}, 0, True{}}), Files.tab(fs, 0, T.Tip{}), fs, T.Tip{}}
+
+def Memo.ok(m: Memo) -> Bool:
+  match m:
+    case Memo{b, _, _, _}:
+      Known.ok(b)
 
 # where the items that a request reaches begin, by file, and the memo after it
 type Reached is Data:
@@ -466,8 +481,8 @@ def Edges.drop(n: Nat, +i: U32, t: T.Tab<List<&2, U32>>) -> T.Tab<List<&2, U32>>
 
 def Memo.at(m: Maybe<&2, Found>, +path: X.Bytes, +xs: List<&2, I.Item>, b: Known, files: T.Tab<Scan>, fs: List<&2, Scan>, edges: T.Tab<List<&2, U32>>) -> Maybe<&2, Memo>:
   match m b:
-    case Some{Found{+f, +i, Scan{_, ns, al, ys, +end}}} Known{decls, refs, n}:
-      Memo.if(Items.same(ys, xs), u => Memo{Known{decls, Refs.set(xs, f, i, i, end, refs), n}, T.Tab.put(Scan, files, f, Scan{path, ns, al, xs, end}),
+    case Some{Found{+f, +i, Scan{_, ns, al, ys, +end}}} Known{decls, refs, n, ok}:
+      Memo.if(Bool.and(ok, Items.same(ys, xs)), u => Memo{Known{decls, Refs.set(xs, f, i, i, end, refs), n, True{}}, T.Tab.put(Scan, files, f, Scan{path, ns, al, xs, end}),
         Scans.with(fs, path, xs), Edges.drop(List.length(&2, I.Item, xs), i, edges)})
     case _ _:
       None{}
