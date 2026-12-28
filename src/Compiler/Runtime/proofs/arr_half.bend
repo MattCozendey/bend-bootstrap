@@ -215,8 +215,8 @@ def Half.op(first: Bool) -> Nt.Op:
     case False{}:
       Nt.Op.right{}
 
-def half.op(first: Bool, +a: Nat, +s: Nat, +k: Nat, h: {Nt.Wd.fit(Nt.Wd.arr{a, Half(k, s, first), k, False{}}) == Some{Nt.Wd.arr{a, Half(k, s, first), k, False{}}} : Maybe<&2, Nt.Wd>}) ->
-  {Nt.Op.run(Half.op(first), Nt.Wd.arr{a, s, 1n+k, False{}}, Nt.Wd.none{}) == Some{Nt.Wd.arr{a, Half(k, s, first), k, False{}}} : Maybe<&2, Nt.Wd>}:
+def half.op(first: Bool, +a: Nat, +s: Nat, +k: Nat, +u: Bool, h: {Nt.Wd.fit(Nt.Wd.arr{a, Half(k, s, first), k, False{}}) == Some{Nt.Wd.arr{a, Half(k, s, first), k, False{}}} : Maybe<&2, Nt.Wd>}) ->
+  {Nt.Op.run(Half.op(first), Nt.Wd.arr{a, s, 1n+k, u}, Nt.Wd.none{}) == Some{Nt.Wd.arr{a, Half(k, s, first), k, False{}}} : Maybe<&2, Nt.Wd>}:
   match first:
     case True{}:
       h
