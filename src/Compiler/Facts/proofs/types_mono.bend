@@ -68,29 +68,29 @@ def pick.any(c: Bool, +a: F.Arg, +x: F.Arg, +p: Bool, +q: Bool, h: {O.Hold.le(F.
 # Terms
 # -----
 
-def mono.mat(+a: F.Arg, +b: F.Arg, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +r: List<&2, F.Arg>, +q: List<&2, F.Arg>, +e: List<&2, F.Arg>, +d: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(Con{a, r}, Con{b, q}) == True{} : Bool}, rh: @+r1: List<&2, F.Arg> -> @+q1: List<&2, F.Arg> -> {O.Args.le(r1, q1) == True{} : Bool} -> {O.Arg.le(F.Arg.of(h, r1, e, tab), F.Arg.of(h, q1, d, tab)) == True{} : Bool}, rm: @+r1: List<&2, F.Arg> -> @+q1: List<&2, F.Arg> -> {O.Args.le(r1, q1) == True{} : Bool} -> {O.Arg.le(F.Arg.of(m, r1, e, tab), F.Arg.of(m, q1, d, tab)) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h, m}, Con{a, r}, e, tab), F.Arg.of(Bk.Term.Mat{k, h, m}, Con{b, q}, d, tab)) == True{} : Bool}:
+def cong.mat(+a: F.Arg, +b: F.Arg, +k: List<&2, Word(8n)>, +h1: Bk.Term, +m1: Bk.Term, +h2: Bk.Term, +m2: Bk.Term, +r: List<&2, F.Arg>, +q: List<&2, F.Arg>, +e: List<&2, F.Arg>, +d: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(Con{a, r}, Con{b, q}) == True{} : Bool}, rh: @+r1: List<&2, F.Arg> -> @+q1: List<&2, F.Arg> -> {O.Args.le(r1, q1) == True{} : Bool} -> {O.Arg.le(F.Arg.of(h1, r1, e, tab), F.Arg.of(h2, q1, d, tab)) == True{} : Bool}, rm: @+r1: List<&2, F.Arg> -> @+q1: List<&2, F.Arg> -> {O.Args.le(r1, q1) == True{} : Bool} -> {O.Arg.le(F.Arg.of(m1, r1, e, tab), F.Arg.of(m2, q1, d, tab)) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h1, m1}, Con{a, r}, e, tab), F.Arg.of(Bk.Term.Mat{k, h2, m2}, Con{b, q}, d, tab)) == True{} : Bool}:
   match a b:
     case F.Arg.lab{+j} F.Arg.lab{+j2}:
-      %Np.name.eq(j, j2, K.and.l(O.Arg.le(F.Arg.lab{j}, F.Arg.lab{j2}), O.Args.le(r, q), hx)) : {O.Arg.le(Bool.pick(F.Arg, Sd.Name.is_eq(j, k), F.Arg.of(h, r, e, tab), F.Arg.of(m, Con{F.Arg.lab{j}, r}, e, tab)), Bool.pick(F.Arg, Sd.Name.is_eq(_, k), F.Arg.of(h, q, d, tab), F.Arg.of(m, Con{F.Arg.lab{_}, q}, d, tab))) == True{} : Bool}
-      pick.le(Sd.Name.is_eq(j, k), F.Arg.of(h, r, e, tab), F.Arg.of(h, q, d, tab), F.Arg.of(m, Con{F.Arg.lab{j}, r}, e, tab), F.Arg.of(m, Con{F.Arg.lab{j}, q}, d, tab), rh(r, q, K.and.r(O.Arg.le(F.Arg.lab{j}, F.Arg.lab{j2}), O.Args.le(r, q), hx)), rm(Con{F.Arg.lab{j}, r}, Con{F.Arg.lab{j}, q}, O.args.con(F.Arg.lab{j}, F.Arg.lab{j}, r, q, Np.name.refl(j), K.and.r(O.Arg.le(F.Arg.lab{j}, F.Arg.lab{j2}), O.Args.le(r, q), hx))))
+      %Np.name.eq(j, j2, K.and.l(O.Arg.le(F.Arg.lab{j}, F.Arg.lab{j2}), O.Args.le(r, q), hx)) : {O.Arg.le(Bool.pick(F.Arg, Sd.Name.is_eq(j, k), F.Arg.of(h1, r, e, tab), F.Arg.of(m1, Con{F.Arg.lab{j}, r}, e, tab)), Bool.pick(F.Arg, Sd.Name.is_eq(_, k), F.Arg.of(h2, q, d, tab), F.Arg.of(m2, Con{F.Arg.lab{_}, q}, d, tab))) == True{} : Bool}
+      pick.le(Sd.Name.is_eq(j, k), F.Arg.of(h1, r, e, tab), F.Arg.of(h2, q, d, tab), F.Arg.of(m1, Con{F.Arg.lab{j}, r}, e, tab), F.Arg.of(m2, Con{F.Arg.lab{j}, q}, d, tab), rh(r, q, K.and.r(O.Arg.le(F.Arg.lab{j}, F.Arg.lab{j2}), O.Args.le(r, q), hx)), rm(Con{F.Arg.lab{j}, r}, Con{F.Arg.lab{j}, q}, O.args.con(F.Arg.lab{j}, F.Arg.lab{j}, r, q, Np.name.refl(j), K.and.r(O.Arg.le(F.Arg.lab{j}, F.Arg.lab{j2}), O.Args.le(r, q), hx))))
     case F.Arg.lab{+j} F.Arg.any{+hb}:
-      pick.any(Sd.Name.is_eq(j, k), F.Arg.of(h, r, e, tab), F.Arg.of(m, Con{F.Arg.lab{j}, r}, e, tab), F.Arg.hold(F.Arg.of(h, q, d, tab)), F.Arg.hold(F.Arg.of(m, Con{F.Arg.any{hb}, q}, d, tab)), O.le.hold(F.Arg.of(h, r, e, tab), F.Arg.of(h, q, d, tab), rh(r, q, K.and.r(O.Arg.le(F.Arg.lab{j}, F.Arg.any{hb}), O.Args.le(r, q), hx))), O.le.hold(F.Arg.of(m, Con{F.Arg.lab{j}, r}, e, tab), F.Arg.of(m, Con{F.Arg.any{hb}, q}, d, tab), rm(Con{F.Arg.lab{j}, r}, Con{F.Arg.any{hb}, q}, hx)))
+      pick.any(Sd.Name.is_eq(j, k), F.Arg.of(h1, r, e, tab), F.Arg.of(m1, Con{F.Arg.lab{j}, r}, e, tab), F.Arg.hold(F.Arg.of(h2, q, d, tab)), F.Arg.hold(F.Arg.of(m2, Con{F.Arg.any{hb}, q}, d, tab)), O.le.hold(F.Arg.of(h1, r, e, tab), F.Arg.of(h2, q, d, tab), rh(r, q, K.and.r(O.Arg.le(F.Arg.lab{j}, F.Arg.any{hb}), O.Args.le(r, q), hx))), O.le.hold(F.Arg.of(m1, Con{F.Arg.lab{j}, r}, e, tab), F.Arg.of(m2, Con{F.Arg.any{hb}, q}, d, tab), rm(Con{F.Arg.lab{j}, r}, Con{F.Arg.any{hb}, q}, hx)))
     case F.Arg.any{+ha} F.Arg.any{+hb}:
-      O.hle.or(F.Arg.hold(F.Arg.of(h, r, e, tab)), F.Arg.hold(F.Arg.of(m, Con{F.Arg.any{ha}, r}, e, tab)), F.Arg.hold(F.Arg.of(h, q, d, tab)), F.Arg.hold(F.Arg.of(m, Con{F.Arg.any{hb}, q}, d, tab)), O.le.hold(F.Arg.of(h, r, e, tab), F.Arg.of(h, q, d, tab), rh(r, q, K.and.r(O.Arg.le(F.Arg.any{ha}, F.Arg.any{hb}), O.Args.le(r, q), hx))), O.le.hold(F.Arg.of(m, Con{F.Arg.any{ha}, r}, e, tab), F.Arg.of(m, Con{F.Arg.any{hb}, q}, d, tab), rm(Con{F.Arg.any{ha}, r}, Con{F.Arg.any{hb}, q}, hx)))
+      O.hle.or(F.Arg.hold(F.Arg.of(h1, r, e, tab)), F.Arg.hold(F.Arg.of(m1, Con{F.Arg.any{ha}, r}, e, tab)), F.Arg.hold(F.Arg.of(h2, q, d, tab)), F.Arg.hold(F.Arg.of(m2, Con{F.Arg.any{hb}, q}, d, tab)), O.le.hold(F.Arg.of(h1, r, e, tab), F.Arg.of(h2, q, d, tab), rh(r, q, K.and.r(O.Arg.le(F.Arg.any{ha}, F.Arg.any{hb}), O.Args.le(r, q), hx))), O.le.hold(F.Arg.of(m1, Con{F.Arg.any{ha}, r}, e, tab), F.Arg.of(m2, Con{F.Arg.any{hb}, q}, d, tab), rm(Con{F.Arg.any{ha}, r}, Con{F.Arg.any{hb}, q}, hx)))
     case F.Arg.tup{+a1, +a2} F.Arg.any{+hb}:
-      O.hle.or(F.Arg.hold(F.Arg.of(h, r, e, tab)), F.Arg.hold(F.Arg.of(m, Con{F.Arg.tup{a1, a2}, r}, e, tab)), F.Arg.hold(F.Arg.of(h, q, d, tab)), F.Arg.hold(F.Arg.of(m, Con{F.Arg.any{hb}, q}, d, tab)), O.le.hold(F.Arg.of(h, r, e, tab), F.Arg.of(h, q, d, tab), rh(r, q, K.and.r(O.Arg.le(F.Arg.tup{a1, a2}, F.Arg.any{hb}), O.Args.le(r, q), hx))), O.le.hold(F.Arg.of(m, Con{F.Arg.tup{a1, a2}, r}, e, tab), F.Arg.of(m, Con{F.Arg.any{hb}, q}, d, tab), rm(Con{F.Arg.tup{a1, a2}, r}, Con{F.Arg.any{hb}, q}, hx)))
+      O.hle.or(F.Arg.hold(F.Arg.of(h1, r, e, tab)), F.Arg.hold(F.Arg.of(m1, Con{F.Arg.tup{a1, a2}, r}, e, tab)), F.Arg.hold(F.Arg.of(h2, q, d, tab)), F.Arg.hold(F.Arg.of(m2, Con{F.Arg.any{hb}, q}, d, tab)), O.le.hold(F.Arg.of(h1, r, e, tab), F.Arg.of(h2, q, d, tab), rh(r, q, K.and.r(O.Arg.le(F.Arg.tup{a1, a2}, F.Arg.any{hb}), O.Args.le(r, q), hx))), O.le.hold(F.Arg.of(m1, Con{F.Arg.tup{a1, a2}, r}, e, tab), F.Arg.of(m2, Con{F.Arg.any{hb}, q}, d, tab), rm(Con{F.Arg.tup{a1, a2}, r}, Con{F.Arg.any{hb}, q}, hx)))
     case F.Arg.tup{+a1, +a2} F.Arg.tup{+b1, +b2}:
-      O.hle.or(F.Arg.hold(F.Arg.of(h, r, e, tab)), F.Arg.hold(F.Arg.of(m, Con{F.Arg.tup{a1, a2}, r}, e, tab)), F.Arg.hold(F.Arg.of(h, q, d, tab)), F.Arg.hold(F.Arg.of(m, Con{F.Arg.tup{b1, b2}, q}, d, tab)), O.le.hold(F.Arg.of(h, r, e, tab), F.Arg.of(h, q, d, tab), rh(r, q, K.and.r(O.Arg.le(F.Arg.tup{a1, a2}, F.Arg.tup{b1, b2}), O.Args.le(r, q), hx))), O.le.hold(F.Arg.of(m, Con{F.Arg.tup{a1, a2}, r}, e, tab), F.Arg.of(m, Con{F.Arg.tup{b1, b2}, q}, d, tab), rm(Con{F.Arg.tup{a1, a2}, r}, Con{F.Arg.tup{b1, b2}, q}, hx)))
+      O.hle.or(F.Arg.hold(F.Arg.of(h1, r, e, tab)), F.Arg.hold(F.Arg.of(m1, Con{F.Arg.tup{a1, a2}, r}, e, tab)), F.Arg.hold(F.Arg.of(h2, q, d, tab)), F.Arg.hold(F.Arg.of(m2, Con{F.Arg.tup{b1, b2}, q}, d, tab)), O.le.hold(F.Arg.of(h1, r, e, tab), F.Arg.of(h2, q, d, tab), rh(r, q, K.and.r(O.Arg.le(F.Arg.tup{a1, a2}, F.Arg.tup{b1, b2}), O.Args.le(r, q), hx))), O.le.hold(F.Arg.of(m1, Con{F.Arg.tup{a1, a2}, r}, e, tab), F.Arg.of(m2, Con{F.Arg.tup{b1, b2}, q}, d, tab), rm(Con{F.Arg.tup{a1, a2}, r}, Con{F.Arg.tup{b1, b2}, q}, hx)))
     case F.Arg.lab{+j} F.Arg.tup{+b1, +b2}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h, m}, Con{F.Arg.lab{j}, r}, e, tab), F.Arg.of(Bk.Term.Mat{k, h, m}, Con{F.Arg.tup{b1, b2}, q}, d, tab)) == True{} : Bool}, hx)
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h1, m1}, Con{F.Arg.lab{j}, r}, e, tab), F.Arg.of(Bk.Term.Mat{k, h2, m2}, Con{F.Arg.tup{b1, b2}, q}, d, tab)) == True{} : Bool}, hx)
     case F.Arg.any{+ha} F.Arg.lab{+j}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h, m}, Con{F.Arg.any{ha}, r}, e, tab), F.Arg.of(Bk.Term.Mat{k, h, m}, Con{F.Arg.lab{j}, q}, d, tab)) == True{} : Bool}, hx)
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h1, m1}, Con{F.Arg.any{ha}, r}, e, tab), F.Arg.of(Bk.Term.Mat{k, h2, m2}, Con{F.Arg.lab{j}, q}, d, tab)) == True{} : Bool}, hx)
     case F.Arg.any{+ha} F.Arg.tup{+b1, +b2}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h, m}, Con{F.Arg.any{ha}, r}, e, tab), F.Arg.of(Bk.Term.Mat{k, h, m}, Con{F.Arg.tup{b1, b2}, q}, d, tab)) == True{} : Bool}, hx)
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h1, m1}, Con{F.Arg.any{ha}, r}, e, tab), F.Arg.of(Bk.Term.Mat{k, h2, m2}, Con{F.Arg.tup{b1, b2}, q}, d, tab)) == True{} : Bool}, hx)
     case F.Arg.tup{+a1, +a2} F.Arg.lab{+j}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h, m}, Con{F.Arg.tup{a1, a2}, r}, e, tab), F.Arg.of(Bk.Term.Mat{k, h, m}, Con{F.Arg.lab{j}, q}, d, tab)) == True{} : Bool}, hx)
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h1, m1}, Con{F.Arg.tup{a1, a2}, r}, e, tab), F.Arg.of(Bk.Term.Mat{k, h2, m2}, Con{F.Arg.lab{j}, q}, d, tab)) == True{} : Bool}, hx)
 
-def mono.prj(+a: F.Arg, +b: F.Arg, +h: Bk.Term, +r: List<&2, F.Arg>, +q: List<&2, F.Arg>, +e: List<&2, F.Arg>, +d: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(Con{a, r}, Con{b, q}) == True{} : Bool}, rh: @+r1: List<&2, F.Arg> -> @+q1: List<&2, F.Arg> -> {O.Args.le(r1, q1) == True{} : Bool} -> {O.Arg.le(F.Arg.of(h, r1, e, tab), F.Arg.of(h, q1, d, tab)) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(Bk.Term.Prj{h}, Con{a, r}, e, tab), F.Arg.of(Bk.Term.Prj{h}, Con{b, q}, d, tab)) == True{} : Bool}:
+def cong.prj(+a: F.Arg, +b: F.Arg, +h1: Bk.Term, +h2: Bk.Term, +r: List<&2, F.Arg>, +q: List<&2, F.Arg>, +e: List<&2, F.Arg>, +d: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(Con{a, r}, Con{b, q}) == True{} : Bool}, rh: @+r1: List<&2, F.Arg> -> @+q1: List<&2, F.Arg> -> {O.Args.le(r1, q1) == True{} : Bool} -> {O.Arg.le(F.Arg.of(h1, r1, e, tab), F.Arg.of(h2, q1, d, tab)) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(Bk.Term.Prj{h1}, Con{a, r}, e, tab), F.Arg.of(Bk.Term.Prj{h2}, Con{b, q}, d, tab)) == True{} : Bool}:
   match a b:
     case F.Arg.tup{+a1, +a2} F.Arg.tup{+b1, +b2}:
       rh(Con{a1, Con{a2, r}}, Con{b1, Con{b2, q}}, O.args.con(a1, b1, Con{a2, r}, Con{b2, q}, K.and.l(O.Arg.le(a1, b1), O.Arg.le(a2, b2), K.and.l(O.Arg.le(F.Arg.tup{a1, a2}, F.Arg.tup{b1, b2}), O.Args.le(r, q), hx)), O.args.con(a2, b2, r, q, K.and.r(O.Arg.le(a1, b1), O.Arg.le(a2, b2), K.and.l(O.Arg.le(F.Arg.tup{a1, a2}, F.Arg.tup{b1, b2}), O.Args.le(r, q), hx)), K.and.r(O.Arg.le(F.Arg.tup{a1, a2}, F.Arg.tup{b1, b2}), O.Args.le(r, q), hx))))
@@ -103,13 +103,13 @@ def mono.prj(+a: F.Arg, +b: F.Arg, +h: Bk.Term, +r: List<&2, F.Arg>, +q: List<&2
     case F.Arg.lab{+j} F.Arg.lab{+j2}:
       rh(Con{F.Arg.top(), Con{F.Arg.top(), r}}, Con{F.Arg.top(), Con{F.Arg.top(), q}}, O.args.con(F.Arg.top(), F.Arg.top(), Con{F.Arg.top(), r}, Con{F.Arg.top(), q}, {==}, O.args.con(F.Arg.top(), F.Arg.top(), r, q, {==}, K.and.r(O.Arg.le(F.Arg.lab{j}, F.Arg.lab{j2}), O.Args.le(r, q), hx))))
     case F.Arg.tup{+a1, +a2} F.Arg.lab{+j}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h}, Con{F.Arg.tup{a1, a2}, r}, e, tab), F.Arg.of(Bk.Term.Prj{h}, Con{F.Arg.lab{j}, q}, d, tab)) == True{} : Bool}, hx)
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h1}, Con{F.Arg.tup{a1, a2}, r}, e, tab), F.Arg.of(Bk.Term.Prj{h2}, Con{F.Arg.lab{j}, q}, d, tab)) == True{} : Bool}, hx)
     case F.Arg.any{+ha} F.Arg.lab{+j}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h}, Con{F.Arg.any{ha}, r}, e, tab), F.Arg.of(Bk.Term.Prj{h}, Con{F.Arg.lab{j}, q}, d, tab)) == True{} : Bool}, hx)
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h1}, Con{F.Arg.any{ha}, r}, e, tab), F.Arg.of(Bk.Term.Prj{h2}, Con{F.Arg.lab{j}, q}, d, tab)) == True{} : Bool}, hx)
     case F.Arg.any{+ha} F.Arg.tup{+b1, +b2}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h}, Con{F.Arg.any{ha}, r}, e, tab), F.Arg.of(Bk.Term.Prj{h}, Con{F.Arg.tup{b1, b2}, q}, d, tab)) == True{} : Bool}, hx)
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h1}, Con{F.Arg.any{ha}, r}, e, tab), F.Arg.of(Bk.Term.Prj{h2}, Con{F.Arg.tup{b1, b2}, q}, d, tab)) == True{} : Bool}, hx)
     case F.Arg.lab{+j} F.Arg.tup{+b1, +b2}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h}, Con{F.Arg.lab{j}, r}, e, tab), F.Arg.of(Bk.Term.Prj{h}, Con{F.Arg.tup{b1, b2}, q}, d, tab)) == True{} : Bool}, hx)
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h1}, Con{F.Arg.lab{j}, r}, e, tab), F.Arg.of(Bk.Term.Prj{h2}, Con{F.Arg.tup{b1, b2}, q}, d, tab)) == True{} : Bool}, hx)
 
 
 def mono(t: Bk.Term, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +e: List<&2, F.Arg>, +d: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(xs, ys) == True{} : Bool}, +he: {O.Env.le(e, d) == True{} : Bool}) ->
@@ -128,9 +128,9 @@ def mono(t: Bk.Term, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +e: List<&2, F.
     case Bk.Term.Lam{_, +f} Con{+a, +r} Con{+b, +q}:
       mono(f, r, q, Con{a, e}, Con{b, d}, tab, K.and.r(O.Arg.le(a, b), O.Args.le(r, q), hx), O.env.con(a, b, e, d, K.and.l(O.Arg.le(a, b), O.Args.le(r, q), hx), he))
     case Bk.Term.Mat{+k, +h, +m} Con{+a, +r} Con{+b, +q}:
-      mono.mat(a, b, k, h, m, r, q, e, d, tab, hx, +r1 => +q1 => hr => mono(h, r1, q1, e, d, tab, hr, he), +r1 => +q1 => hr => mono(m, r1, q1, e, d, tab, hr, he))
+      cong.mat(a, b, k, h, m, h, m, r, q, e, d, tab, hx, +r1 => +q1 => hr => mono(h, r1, q1, e, d, tab, hr, he), +r1 => +q1 => hr => mono(m, r1, q1, e, d, tab, hr, he))
     case Bk.Term.Prj{+h} Con{+a, +r} Con{+b, +q}:
-      mono.prj(a, b, h, r, q, e, d, tab, hx, +r1 => +q1 => hr => mono(h, r1, q1, e, d, tab, hr, he))
+      cong.prj(a, b, h, h, r, q, e, d, tab, hx, +r1 => +q1 => hr => mono(h, r1, q1, e, d, tab, hr, he))
     case Bk.Term.Ref{+k} +xs0 +ys0:
       look.mono(Nm.Trie.get(F.Fam, k, tab), xs0, ys0, hx)
     case Bk.Term.Sig{_, +A, +B} Nil{} Nil{}:
