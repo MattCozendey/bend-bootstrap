@@ -410,9 +410,9 @@ def op.fin(o: Nt.Op, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, c), 
     case Nt.Op.arr{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.count{}:
-      ({==}, (Te.t4(t, c, Ad.Seen(ps, c), h), ({==}, (1n, {==}))))
+      ({==}, (Te.t3(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
     case Nt.Op.from{}:
-      ({==}, (Te.t3(t, c, Ad.Seen(ps, c), h), ({==}, (1n, {==}))))
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
     case Nt.Op.right{}:
       ({==}, (Te.t4(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
     case Nt.Op.left{}:

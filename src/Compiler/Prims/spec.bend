@@ -413,17 +413,19 @@ def Def.names(d: Maybe<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
     case None{}:
       Nil{}
 
-# for each name of ks: the defs t and u say the same of what it is; or they have
-# the same def for it, and all this holds for the names in this def. n: how deep
-def Same(n: Nat, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>, ks: List<&2, List<&2, Word(8n)>>) -> Data:
+# for each name of ks: the defs t and u say the same of what it is through the
+# Ren of px; or they have the same def for it, and all this holds for the names in
+# this def. n: how deep
+def Same(n: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>, ks: List<&2, List<&2, Word(8n)>>) -> Data:
   match n ks:
     case 1n++m Con{k, rest}:
       Sigma<&2, &2,
-        Either<&2, &2, {Pm.Prims.at(t, k) == Pm.Prims.at(u, k) : Maybe<&2, Pm.Prim>},
-          Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, t) == Nm.Trie.get(Bk.Def, k, u) : Maybe<&2, Bk.Def>}, _ => Same(m, t, u, Def.names(Nm.Trie.get(Bk.Def, k, t)))>>,
-        _ => Same(1n+m, t, u, rest)>
+        Either<&2, &2, {Pm.Prims.at.px(px, t, k) == Pm.Prims.at.px(px, u, k) : Maybe<&2, Pm.Prim>},
+          Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, t) == Nm.Trie.get(Bk.Def, k, u) : Maybe<&2, Bk.Def>}, _ => Same(m, px, t, u, Def.names(Nm.Trie.get(Bk.Def, k, t)))>>,
+        _ => Same(1n+m, px, t, u, rest)>
     case _ _:
       Unit
 
+# the def k is read through the Ren of the prefix of its name
 law at_same:
-  @+t: Nm.Trie<Bk.Def> -> @+u: Nm.Trie<Bk.Def> -> @+k: List<&2, Word(8n)> -> @+h: Same(1n+Pm.Prims.depth(), t, u, [k]) -> {Pm.Prims.at(t, k) == Pm.Prims.at(u, k) : Maybe<&2, Pm.Prim>}
+  @+t: Nm.Trie<Bk.Def> -> @+u: Nm.Trie<Bk.Def> -> @+k: List<&2, Word(8n)> -> @+h: Same(1n+Pm.Prims.depth(), Pm.Px.of(k), t, u, [k]) -> {Pm.Prims.at(t, k) == Pm.Prims.at(u, k) : Maybe<&2, Pm.Prim>}

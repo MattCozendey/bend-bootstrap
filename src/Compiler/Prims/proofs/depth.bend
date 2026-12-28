@@ -877,14 +877,13 @@ def is.same.if(b: Bool, +q: Pm.Prim, +p: Pm.Prim, -us: List<&2, Pm.Prim>, -es: L
 # the answer whether f is p is the same with ga and with gb, when they say the
 # same of the defs that f calls. R: what is known of the names of these defs
 def is.same(f: Maybe<&2, Pm.Fit>, +p: Pm.Prim, -ga: List<&2, Pm.Prim> -> List<&2, List<&2, Word(8n)>> -> Bool, -gb: List<&2, Pm.Prim> -> List<&2, List<&2, Word(8n)>> -> Bool, -c: List<&2, Word(8n)>, -o: Maybe<Bk.Term>, -R: List<&2, List<&2, Word(8n)>> -> Data,
-  hf: F.Ok(o, c, f), hr: R(So.calls(f)), ih: @+us: List<&2, Pm.Prim> -> @+es: List<&2, List<&2, Word(8n)>> -> R(es) -> @+e: {us == G.us(p) : List<&2, Pm.Prim>} -> {ga(us, es) == gb(us, es) : Bool}) ->
+  hf: F.Us(f), hr: R(So.calls(f)), ih: @+us: List<&2, Pm.Prim> -> @+es: List<&2, List<&2, Word(8n)>> -> R(es) -> @+e: {us == G.us(p) : List<&2, Pm.Prim>} -> {ga(us, es) == gb(us, es) : Bool}) ->
   {Pm.Fit.is(f, p, ga) == Pm.Fit.is(f, p, gb) : Bool}:
   match f:
     case None{}:
       {==}
     case Some{Pm.Fit{+q, +us, +es}}:
-      (hu, _) = hf
-      is.same.if(Nat.is_eq(Pm.Prim.id(q), Pm.Prim.id(p)), q, p, us, es, ga, gb, {==}, hu, e => ih(us, es, hr, e))
+      is.same.if(Nat.is_eq(Pm.Prim.id(q), Pm.Prim.id(p)), q, p, us, es, ga, gb, {==}, hf, e => ih(us, es, hr, e))
 
 def all.same(-a: Bool, -b: Bool, -c: Bool, -d: Bool, h: {a == b : Bool}, g: {c == d : Bool}) -> {Pm.Bool.all(a, u => c) == Pm.Bool.all(b, u => d) : Bool}:
   %h : {Pm.Bool.all(a, u => c) == Pm.Bool.all(_, u => d) : Bool}
@@ -896,8 +895,8 @@ def ranks.of(-us: List<&2, Pm.Prim>, -p: Pm.Prim, -n: Nat, h: {ranks(G.us(p), n)
   h
 
 # two depths that are enough give the same answer
-def fuel(n: Nat, m: Nat, +t: Nm.Trie<Bk.Def>, ps: List<&2, Pm.Prim>, cs: List<&2, List<&2, Word(8n)>>, +hn: {ranks(ps, n) == True{} : Bool}, +hm: {ranks(ps, m) == True{} : Bool}) ->
-  {Pm.Prims.are(n, t, ps, cs) == Pm.Prims.are(m, t, ps, cs) : Bool}:
+def fuel(+px: List<&2, Word(8n)>, n: Nat, m: Nat, +t: Nm.Trie<Bk.Def>, ps: List<&2, Pm.Prim>, cs: List<&2, List<&2, Word(8n)>>, +hn: {ranks(ps, n) == True{} : Bool}, +hm: {ranks(ps, m) == True{} : Bool}) ->
+  {Pm.Prims.are(px, n, t, ps, cs) == Pm.Prims.are(px, m, t, ps, cs) : Bool}:
   match n m ps cs:
     case 0n 0n +ps0 +cs0:
       {==}
@@ -906,13 +905,13 @@ def fuel(n: Nat, m: Nat, +t: Nm.Trie<Bk.Def>, ps: List<&2, Pm.Prim>, cs: List<&2
     case 0n 1n++y Nil{} Con{+c, +cs2}:
       {==}
     case 0n 1n++y Con{+p, +ps2} +cs0:
-      K.ff({Pm.Prims.are(0n, t, Con{p, ps2}, cs0) == Pm.Prims.are(1n+y, t, Con{p, ps2}, cs0) : Bool}, hn)
+      K.ff({Pm.Prims.are(px, 0n, t, Con{p, ps2}, cs0) == Pm.Prims.are(px, 1n+y, t, Con{p, ps2}, cs0) : Bool}, hn)
     case 1n++x 0n Nil{} Nil{}:
       {==}
     case 1n++x 0n Nil{} Con{+c, +cs2}:
       {==}
     case 1n++x 0n Con{+p, +ps2} +cs0:
-      K.ff({Pm.Prims.are(1n+x, t, Con{p, ps2}, cs0) == Pm.Prims.are(0n, t, Con{p, ps2}, cs0) : Bool}, hm)
+      K.ff({Pm.Prims.are(px, 1n+x, t, Con{p, ps2}, cs0) == Pm.Prims.are(px, 0n, t, Con{p, ps2}, cs0) : Bool}, hm)
     case 1n++x 1n++y Nil{} Nil{}:
       {==}
     case 1n++x 1n++y Nil{} Con{+c, +cs2}:
@@ -924,7 +923,7 @@ def fuel(n: Nat, m: Nat, +t: Nm.Trie<Bk.Def>, ps: List<&2, Pm.Prim>, cs: List<&2
       +dy = le(I.depth(p), y)
       +rx = us.ranks(p, x, S.all.l(dx, u => ranks(ps2, 1n+x), hn))
       +ry = us.ranks(p, y, S.all.l(dy, u => ranks(ps2, 1n+y), hm))
-      all.same(Pm.Fit.is(So.fit(t, c), p, vs => es => Pm.Prims.are(x, t, vs, es)), Pm.Fit.is(So.fit(t, c), p, vs => es => Pm.Prims.are(y, t, vs, es)), Pm.Prims.are(1n+x, t, ps2, cs2), Pm.Prims.are(1n+y, t, ps2, cs2),
-        is.same(So.fit(t, c), p, vs => es => Pm.Prims.are(x, t, vs, es), vs => es => Pm.Prims.are(y, t, vs, es), c, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, c, t))), es => Unit, F.fit.ok(Nm.Trie.get(Bk.Def, c, t), c), Unit{},
-          vs => es => r => e => fuel(x, y, t, vs, es, ranks.of(vs, p, x, rx, e), ranks.of(vs, p, y, ry, e))),
-        fuel(1n+x, 1n+y, t, ps2, cs2, S.all.r(dx, u => ranks(ps2, 1n+x), hn), S.all.r(dy, u => ranks(ps2, 1n+y), hm)))
+      all.same(Pm.Fit.is(So.fit(px, t, c), p, vs => es => Pm.Prims.are(px, x, t, vs, es)), Pm.Fit.is(So.fit(px, t, c), p, vs => es => Pm.Prims.are(px, y, t, vs, es)), Pm.Prims.are(px, 1n+x, t, ps2, cs2), Pm.Prims.are(px, 1n+y, t, ps2, cs2),
+        is.same(So.fit(px, t, c), p, vs => es => Pm.Prims.are(px, x, t, vs, es), vs => es => Pm.Prims.are(px, y, t, vs, es), c, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, c, t))), es => Unit, F.fit.us(px, Nm.Trie.get(Bk.Def, c, t), c), Unit{},
+          vs => es => r => e => fuel(px, x, y, t, vs, es, ranks.of(vs, p, x, rx, e), ranks.of(vs, p, y, ry, e))),
+        fuel(px, 1n+x, 1n+y, t, ps2, cs2, S.all.r(dx, u => ranks(ps2, 1n+x), hn), S.all.r(dy, u => ranks(ps2, 1n+y), hm)))

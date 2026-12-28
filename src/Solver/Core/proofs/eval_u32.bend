@@ -119,11 +119,13 @@ def one_fits(+j: Nat, +i: Nat, +a: Nat, +b: Nat, +j2: U32, +i2: U32, ej: {j2 == 
   U.fits.mul(j, i, a, b, small(j, a, j2, ej, ha, Kt.and.l(U32.is_lt(U.U(a), j2), U32.is_lt(U.U(b), i2), h)), small(i, b, i2, ei, hb, Kt.and.r(U32.is_lt(U.U(a), j2), U32.is_lt(U.U(b), i2), h)))
 
 def mul_fits(+a: Nat, +b: Nat, +ha: {N.fits(32n, a) == True{} : Bool}, +hb: {N.fits(32n, b) == True{} : Bool}, h: {E.Fast.fits(U.U(a), U.U(b)) == True{} : Bool}) -> {N.fits(30n, Nat.mul(a, b)) == True{} : Bool}:
-  or_of(Bool.and(U32.is_lt(U.U(a), 32768), U32.is_lt(U.U(b), 32768)), Bool.or(Bool.and(U32.is_lt(U.U(a), 1024), U32.is_lt(U.U(b), 1048576)), Bool.and(U32.is_lt(U.U(a), 1048576), U32.is_lt(U.U(b), 1024))), {N.fits(30n, Nat.mul(a, b)) == True{} : Bool}, h,
+  or_of(Bool.and(U32.is_lt(U.U(a), 32768), U32.is_lt(U.U(b), 32768)), Bool.or(Bool.and(U32.is_lt(U.U(a), 1024), U32.is_lt(U.U(b), 1048576)), Bool.or(Bool.and(U32.is_lt(U.U(a), 1048576), U32.is_lt(U.U(b), 1024)), Bool.and(U32.is_lt(U.U(a), 512), U32.is_lt(U.U(b), 2097152)))), {N.fits(30n, Nat.mul(a, b)) == True{} : Bool}, h,
     x => one_fits(15n, 15n, a, b, 32768, 32768, {==}, {==}, ha, hb, x),
-    y => or_of(Bool.and(U32.is_lt(U.U(a), 1024), U32.is_lt(U.U(b), 1048576)), Bool.and(U32.is_lt(U.U(a), 1048576), U32.is_lt(U.U(b), 1024)), {N.fits(30n, Nat.mul(a, b)) == True{} : Bool}, y,
+    y => or_of(Bool.and(U32.is_lt(U.U(a), 1024), U32.is_lt(U.U(b), 1048576)), Bool.or(Bool.and(U32.is_lt(U.U(a), 1048576), U32.is_lt(U.U(b), 1024)), Bool.and(U32.is_lt(U.U(a), 512), U32.is_lt(U.U(b), 2097152))), {N.fits(30n, Nat.mul(a, b)) == True{} : Bool}, y,
       x => one_fits(10n, 20n, a, b, 1024, 1048576, {==}, {==}, ha, hb, x),
-      x => one_fits(20n, 10n, a, b, 1048576, 1024, {==}, {==}, ha, hb, x)))
+      y2 => or_of(Bool.and(U32.is_lt(U.U(a), 1048576), U32.is_lt(U.U(b), 1024)), Bool.and(U32.is_lt(U.U(a), 512), U32.is_lt(U.U(b), 2097152)), {N.fits(30n, Nat.mul(a, b)) == True{} : Bool}, y2,
+        x => one_fits(20n, 10n, a, b, 1048576, 1024, {==}, {==}, ha, hb, x),
+        x => one_fits(9n, 21n, a, b, 512, 2097152, {==}, {==}, ha, hb, x))))
 
 # The smaller one
 # ---------------

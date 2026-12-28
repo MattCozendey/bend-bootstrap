@@ -1848,6 +1848,215 @@ def Names.join(ns: List<&2, List<&2, Word(8n)>>, ms: List<&2, List<&2, Word(8n)>
     case Con{n, rest}:
       Names.join(rest, Names.add(ms, n))
 
+# Names up to where the root sits
+# -------------------------------
+#
+# `bend -o` names each def and label by its path from the root file. From a root
+# outside src/, a name of src/Wasm/shared/shared/num/float.bend has a prefix px
+# before the name that the rows know. Prims reads the book through the Ren of px,
+# which swaps the two. A book read through a Ren evaluates as the book does
+# (proofs/rn_eval.bend), so the rows can stay as they are.
+
+# a swap of each name of a with the name of b at its place
+type Ren is Data:
+  Ren{a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>}
+
+def Ren.at(is_x: Bool, is_y: Bool, x: List<&2, Word(8n)>, y: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match is_x is_y:
+    case True{} _:
+      y
+    case False{} True{}:
+      x
+    case False{} False{}:
+      k
+
+def Ren.go(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match a b:
+    case Con{+x, as} Con{+y, bs}:
+      Ren.at(Sd.Name.is_eq(k, x), Sd.Name.is_eq(k, y), x, y, Ren.go(as, bs, k))
+    case _ _:
+      k
+
+def Ren.name(r: Ren, +k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match r:
+    case Ren{a, b}:
+      Ren.go(a, b, k)
+
+def Ren.names(+r: Ren, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match ks:
+    case Nil{}:
+      Nil{}
+    case Con{k, rest}:
+      Con{Ren.name(r, k), Ren.names(r, rest)}
+
+# t with each name in it swapped by r
+def Term.ren(+r: Ren, t: Bk.Term) -> Bk.Term:
+  match t:
+    case Bk.Term.Var{i}:
+      Bk.Term.Var{i}
+    case Bk.Term.Ref{k}:
+      Bk.Term.Ref{Ren.name(r, k)}
+    case Bk.Term.Ann{x, T}:
+      Bk.Term.Ann{Term.ren(r, x), Term.ren(r, T)}
+    case Bk.Term.Let{q, v, f}:
+      Bk.Term.Let{q, Term.ren(r, v), Term.ren(r, f)}
+    case Bk.Term.Typ{q}:
+      Bk.Term.Typ{Term.ren(r, q)}
+    case Bk.Term.Min{a, b}:
+      Bk.Term.Min{Term.ren(r, a), Term.ren(r, b)}
+    case Bk.Term.All{q, A, B}:
+      Bk.Term.All{q, Term.ren(r, A), Term.ren(r, B)}
+    case Bk.Term.Lam{q, f}:
+      Bk.Term.Lam{q, Term.ren(r, f)}
+    case Bk.Term.App{q, f, x}:
+      Bk.Term.App{q, Term.ren(r, f), Term.ren(r, x)}
+    case Bk.Term.Sig{q, A, B}:
+      Bk.Term.Sig{q, Term.ren(r, A), Term.ren(r, B)}
+    case Bk.Term.Tup{q, a, b}:
+      Bk.Term.Tup{q, Term.ren(r, a), Term.ren(r, b)}
+    case Bk.Term.Prj{h}:
+      Bk.Term.Prj{Term.ren(r, h)}
+    case Bk.Term.Enu{ks}:
+      Bk.Term.Enu{Ren.names(r, ks)}
+    case Bk.Term.Lab{k}:
+      Bk.Term.Lab{Ren.name(r, k)}
+    case Bk.Term.Mat{k, h, m}:
+      Bk.Term.Mat{Ren.name(r, k), Term.ren(r, h), Term.ren(r, m)}
+    case Bk.Term.Efq{}:
+      Bk.Term.Efq{}
+    case Bk.Term.Eql{a, b, T}:
+      Bk.Term.Eql{Term.ren(r, a), Term.ren(r, b), Term.ren(r, T)}
+    case Bk.Term.Rfl{}:
+      Bk.Term.Rfl{}
+    case Bk.Term.Rwt{e, P, f}:
+      Bk.Term.Rwt{Term.ren(r, e), Term.ren(r, P), Term.ren(r, f)}
+
+def Names.has(ns: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> Bool:
+  match ns:
+    case Nil{}:
+      False{}
+    case Con{n, rest}:
+      Bool.or(Sd.Name.is_eq(n, k), Names.has(rest, k))
+
+# the labels that the terms of numbers and quantities are made of
+def Ren.kept() -> List<&2, List<&2, Word(8n)>>:
+  [Name.of([81, 48]), Name.of([81, 49]), Name.of([81, 50]), Pg.Program.name.unit(), Pg.Program.name.true(), Pg.Program.name.false(),
+    Pg.Program.name.wnil(), Pg.Program.name.wcon(), Name.zero(), Name.succ(), Name.u32(), Name.tuple(), Name.lt(), Name.eq(), Name.gt(), Name.adc()]
+
+# z is none of the names as and bs
+def Ren.fresh(+z: List<&2, Word(8n)>, as: List<&2, List<&2, Word(8n)>>, bs: List<&2, List<&2, Word(8n)>>) -> Bool:
+  Bool.not(Bool.or(Names.has(as, z), Names.has(bs, z)))
+
+# a and b are as long, and no name of them comes twice or is one of Ren.kept
+def Ren.ok.go(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match a b:
+    case Nil{} Nil{}:
+      True{}
+    case Con{+x, +as} Con{+y, +bs}:
+      Bool.all(Bool.and(Bool.not(Sd.Name.is_eq(x, y)), Bool.and(Ren.fresh(x, as, bs), Bool.and(Ren.fresh(y, as, bs), Bool.and(Bool.not(Names.has(Ren.kept(), x)), Bool.not(Names.has(Ren.kept(), y)))))), u => Ren.ok.go(as, bs))
+    case _ _:
+      False{}
+
+# r is a swap, which keeps the labels of Ren.kept
+def Ren.ok(r: Ren) -> Bool:
+  match r:
+    case Ren{a, b}:
+      Ren.ok.go(a, b)
+
+# the names that the rows know, of src/Wasm/shared/shared/num/float.bend
+def Px.names() -> List<&2, List<&2, Word(8n)>>:
+  [Name.fl_out_val(), Name.fl_out_nan(), Name.fl_dir_nearest(), Name.fl_dir_trunc(), Name.fl_dir_ceil(), Name.fl_dir_floor(),
+    Name.fl_real(), Name.fl_class(), Name.fl_class_nan(), Name.fl_class_inf(), Name.fl_class_zero(), Name.fl_class_num()]
+
+def Px.put(+px: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match ks:
+    case Nil{}:
+      Nil{}
+    case Con{k, rest}:
+      Con{List.append(&2, Word(8n), px, k), Px.put(px, rest)}
+
+# the swap of the names that the rows know with these names after px
+def Px.ren(px: List<&2, Word(8n)>) -> Ren:
+  match px:
+    case Nil{}:
+      Ren{Nil{}, Nil{}}
+    case Con{+c, +rest}:
+      Ren{Px.names(), Px.put(Con{c, rest}, Px.names())}
+
+def Name.starts(k: List<&2, Word(8n)>, cs: List<&2, U32>) -> Bool:
+  match k cs:
+    case _ Nil{}:
+      True{}
+    case Con{b, k2} Con{c, cs2}:
+      Bool.all(U32.is_eq(Sd.Byte.to_u32(b), c), u => Name.starts(k2, cs2))
+    case Nil{} _:
+      False{}
+
+def Px.cons(+b: Word(8n), m: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match m:
+    case Some{p}:
+      Some{Con{b, p}}
+    case None{}:
+      None{}
+
+def Px.if(here: Bool, +b: Word(8n), more: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match here:
+    case True{}:
+      Some{Nil{}}
+    case False{}:
+      Px.cons(b, more)
+
+def Px.here(+k: List<&2, Word(8n)>) -> Bool:
+  Bool.or(Name.starts(k, [83, 104, 97, 114, 101, 100, 95, 50, 102, 95]), Name.starts(k, [87, 97, 115, 109, 95, 50, 102, 95]))
+
+# the part of k before Shared/ or Wasm/
+def Px.find(k: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match k:
+    case Nil{}:
+      None{}
+    case Con{+b, +rest}:
+      Px.if(Px.here(Con{b, rest}), b, Px.find(rest))
+
+def Px.or(m: Maybe<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
+  match m:
+    case Some{px}:
+      px
+    case None{}:
+      Nil{}
+
+# the prefix of the names of a book whose def k is: a guess, which only decides
+# whether a row may fit
+def Px.of(k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Px.or(Px.find(k))
+
+def Px.when(same: Bool, m: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match same:
+    case True{}:
+      m
+    case False{}:
+      None{}
+
+# k after the prefix px, when it has it
+def Px.rest(px: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match px k:
+    case Nil{} _:
+      Some{k}
+    case Con{+a, px2} Con{+b, k2}:
+      Px.when(Sd.Byte.is_eq(a, b), Px.rest(px2, k2))
+    case Con{_, _} Nil{}:
+      None{}
+
+def Px.else(m: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match m:
+    case Some{j}:
+      j
+    case None{}:
+      k
+
+# k without the prefix px, when it has it
+def Px.strip(px: List<&2, Word(8n)>, +k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Px.else(Px.rest(px, k), k)
+
 def Fit.if(ok: Bool, p: Prim, us: List<&2, Prim>, ns: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, Fit>:
   match ok ns:
     case True{} Con{_, cs}:
@@ -1862,18 +2071,37 @@ def Row.fit(r: Row, p: Prim, +ns: List<&2, List<&2, Word(8n)>>, b: Bk.Term) -> M
     case Row{us, v}:
       Fit.if(Term.is_eq(b, Pat.term(v, ns, Pg.Program.name.unit())), p, us, ns)
 
-def Guess.fit(g: Maybe<&2, Prim>, k: List<&2, Word(8n)>, +b: Bk.Term) -> Maybe<&2, Fit>:
-  match g:
-    case Some{+p}:
-      Row.fit(Prim.row(p), p, Names.join(Term.names(b, Nil{}), [k]), b)
+def Fit.when(ok: Bool, f: Fit) -> Maybe<&2, Fit>:
+  match ok:
+    case True{}:
+      Some{f}
+    case False{}:
+      None{}
+
+# m, with the names of the book for those that it calls, when r is a swap
+def Fit.back(+r: Ren, m: Maybe<&2, Fit>) -> Maybe<&2, Fit>:
+  match m:
+    case Some{Fit{p, us, cs}}:
+      Fit.when(Ren.ok(r), Fit{p, us, Ren.names(r, cs)})
     case None{}:
       None{}
 
-# what the body of the def d of the name k says
-def Def.fit(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Fit>:
+# the def k with the body b as g, through the Ren of px: there the def has the
+# name Ren.name(r, k) and the body Term.ren(r, b)
+def Guess.fit(+px: List<&2, Word(8n)>, g: Maybe<&2, Prim>, +k: List<&2, Word(8n)>, b: Bk.Term) -> Maybe<&2, Fit>:
+  match g:
+    case Some{+p}:
+      +r = Px.ren(px)
+      +v = Term.ren(r, b)
+      Fit.back(r, Row.fit(Prim.row(p), p, Names.join(Term.names(v, Nil{}), [Ren.name(r, k)]), v))
+    case None{}:
+      None{}
+
+# what the body of the def d of the name k says, through the Ren of px
+def Def.fit(+px: List<&2, Word(8n)>, d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Fit>:
   match d:
     case Some{Bk.Def{_, _, +b, _}}:
-      Guess.fit(Prim.guess(Prim.named(k), b), k, b)
+      Guess.fit(px, Prim.guess(Prim.named(Px.strip(px, k)), b), k, b)
     case None{}:
       None{}
 
@@ -1885,13 +2113,14 @@ def Fit.is(f: Maybe<&2, Fit>, p: Prim, go: List<&2, Prim> -> List<&2, List<&2, W
     case None{}:
       False{}
 
-# whether the defs cs of t are the primitives us. n: how deep their calls go
-def Prims.are(n: Nat, +t: Nm.Trie<Bk.Def>, us: List<&2, Prim>, cs: List<&2, List<&2, Word(8n)>>) -> Bool:
+# whether the defs cs of t are the primitives us, through the Ren of px. n: how
+# deep their calls go
+def Prims.are(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, us: List<&2, Prim>, cs: List<&2, List<&2, Word(8n)>>) -> Bool:
   match n us cs:
     case _ Nil{} Nil{}:
       True{}
     case 1n++m Con{p, us2} Con{+c, cs2}:
-      Bool.all(Fit.is(Def.fit(Nm.Trie.get(Bk.Def, c, t), c), p, vs => ds => Prims.are(m, t, vs, ds)), u => Prims.are(1n+m, t, us2, cs2))
+      Bool.all(Fit.is(Def.fit(px, Nm.Trie.get(Bk.Def, c, t), c), p, vs => ds => Prims.are(px, m, t, vs, ds)), u => Prims.are(px, 1n+m, t, us2, cs2))
     case _ _ _:
       False{}
 
@@ -1914,10 +2143,22 @@ def Fit.prim(f: Maybe<&2, Fit>, go: List<&2, Prim> -> List<&2, List<&2, Word(8n)
 def Prims.depth() -> Nat:
   18n
 
-# what the def d of the name k is in the book t
-def Def.prim(d: Maybe<&2, Bk.Def>, k: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>) -> Maybe<&2, Prim>:
-  Fit.prim(Def.fit(d, k), us => cs => Prims.are(Prims.depth(), t, us, cs))
+# what the def d of the name k is in the book t, through the Ren of px
+def Def.prim(+px: List<&2, Word(8n)>, d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>) -> Maybe<&2, Prim>:
+  Fit.prim(Def.fit(px, d, k), us => cs => Prims.are(px, Prims.depth(), t, us, cs))
+
+# m, when the Ren of px is a swap
+def Px.check(+px: List<&2, Word(8n)>, m: Maybe<&2, Prim>) -> Maybe<&2, Prim>:
+  match m:
+    case Some{p}:
+      Prim.if(Ren.ok(Px.ren(px)), p)
+    case None{}:
+      None{}
+
+# what the def k of the book t is, through the Ren of px
+def Prims.at.px(+px: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Prim>:
+  Px.check(px, Def.prim(px, Nm.Trie.get(Bk.Def, k, t), k, t))
 
 # what the def k of the book t is
 def Prims.at(+t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Prim>:
-  Def.prim(Nm.Trie.get(Bk.Def, k, t), k, t)
+  Prims.at.px(Px.of(k), t, k)
