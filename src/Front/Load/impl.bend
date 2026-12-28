@@ -1020,8 +1020,8 @@ def Memo.or(me: Maybe<&2, R.Memo>, +ss: List<&2, Step>) -> R.Memo:
 
 def Ask.at(+f: Files, +ss: List<&2, Step>, x: R.Reached) -> Asked:
   match x:
-    case R.Reached{k, m}:
-      Asked{Kept{f, Some{ss}, Some{m}}, Load.kept(f, ss, k)}
+    case R.Reached{k, +m}:
+      Asked{Kept{f, Some{ss}, Bool.pick(Maybe<&2, R.Memo>, R.Memo.ok(m), Some{m}, None{})}, Load.kept(f, ss, k)}
 
 def Ask.with(m: Maybe<&2, List<&2, Step>>, me: Maybe<&2, R.Memo>, +f: Files, +roots: List<&2, X.Bytes>) -> Asked:
   match m:
