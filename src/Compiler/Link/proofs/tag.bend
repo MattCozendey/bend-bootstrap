@@ -209,7 +209,7 @@ def lt(+k: U32, +f: U32, +j: U32, hk: Few(k), hf: Seven(f), hj: Few(j)) -> {U32.
 #
 # A cell has fewer than 16 words, or its flags say 0.
 
-def flags.six(d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.is_lt(Em.Wd.ptr.flags(d, m), 128) == True{} : Bool}:
+def flags.six(d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.is_lt(Em.Wd.ptr.flags(d, m), 64) == True{} : Bool}:
   match d m:
     case True{} 0n:
       {==}
@@ -276,7 +276,148 @@ def flags.six(d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.
     case False{} 15n:
       {==}
     case +d0 16n++q:
-      K.lt.zero({U32.is_lt(Em.Wd.ptr.flags(d0, 16n+q), 128) == True{} : Bool}, q, h)
+      K.lt.zero({U32.is_lt(Em.Wd.ptr.flags(d0, 16n+q), 64) == True{} : Bool}, q, h)
+
+# the flags f, with the bit of one owner when u
+def Owned(u: Bool, f: U32) -> U32:
+  match u:
+    case False{}:
+      f
+    case True{}:
+      U32.or(64, f)
+
+def owned.seven(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> Seven(Owned(u, Em.Wd.ptr.flags(d, m))):
+  match u d m:
+    case True{} True{} 0n:
+      {==}
+    case True{} True{} 1n:
+      {==}
+    case True{} True{} 2n:
+      {==}
+    case True{} True{} 3n:
+      {==}
+    case True{} True{} 4n:
+      {==}
+    case True{} True{} 5n:
+      {==}
+    case True{} True{} 6n:
+      {==}
+    case True{} True{} 7n:
+      {==}
+    case True{} True{} 8n:
+      {==}
+    case True{} True{} 9n:
+      {==}
+    case True{} True{} 10n:
+      {==}
+    case True{} True{} 11n:
+      {==}
+    case True{} True{} 12n:
+      {==}
+    case True{} True{} 13n:
+      {==}
+    case True{} True{} 14n:
+      {==}
+    case True{} True{} 15n:
+      {==}
+    case True{} False{} 0n:
+      {==}
+    case True{} False{} 1n:
+      {==}
+    case True{} False{} 2n:
+      {==}
+    case True{} False{} 3n:
+      {==}
+    case True{} False{} 4n:
+      {==}
+    case True{} False{} 5n:
+      {==}
+    case True{} False{} 6n:
+      {==}
+    case True{} False{} 7n:
+      {==}
+    case True{} False{} 8n:
+      {==}
+    case True{} False{} 9n:
+      {==}
+    case True{} False{} 10n:
+      {==}
+    case True{} False{} 11n:
+      {==}
+    case True{} False{} 12n:
+      {==}
+    case True{} False{} 13n:
+      {==}
+    case True{} False{} 14n:
+      {==}
+    case True{} False{} 15n:
+      {==}
+    case False{} True{} 0n:
+      {==}
+    case False{} True{} 1n:
+      {==}
+    case False{} True{} 2n:
+      {==}
+    case False{} True{} 3n:
+      {==}
+    case False{} True{} 4n:
+      {==}
+    case False{} True{} 5n:
+      {==}
+    case False{} True{} 6n:
+      {==}
+    case False{} True{} 7n:
+      {==}
+    case False{} True{} 8n:
+      {==}
+    case False{} True{} 9n:
+      {==}
+    case False{} True{} 10n:
+      {==}
+    case False{} True{} 11n:
+      {==}
+    case False{} True{} 12n:
+      {==}
+    case False{} True{} 13n:
+      {==}
+    case False{} True{} 14n:
+      {==}
+    case False{} True{} 15n:
+      {==}
+    case False{} False{} 0n:
+      {==}
+    case False{} False{} 1n:
+      {==}
+    case False{} False{} 2n:
+      {==}
+    case False{} False{} 3n:
+      {==}
+    case False{} False{} 4n:
+      {==}
+    case False{} False{} 5n:
+      {==}
+    case False{} False{} 6n:
+      {==}
+    case False{} False{} 7n:
+      {==}
+    case False{} False{} 8n:
+      {==}
+    case False{} False{} 9n:
+      {==}
+    case False{} False{} 10n:
+      {==}
+    case False{} False{} 11n:
+      {==}
+    case False{} False{} 12n:
+      {==}
+    case False{} False{} 13n:
+      {==}
+    case False{} False{} 14n:
+      {==}
+    case False{} False{} 15n:
+      {==}
+    case +u0 +d0 16n++q:
+      K.lt.zero(Seven(Owned(u0, Em.Wd.ptr.flags(d0, 16n+q))), q, h)
 
 def flags.ptr(d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {Fg.Bit(U32.shrn(Em.Wd.ptr.flags(d, m), 5n)) == True{} : Bool}:
   match d m:
@@ -691,6 +832,804 @@ def flags.more(d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32
       {==}
     case +d0 16n++q:
       K.lt.zero({U32.or(Em.Wd.ptr.flags(d0, 16n+q), 16) == Em.Wd.ptr.flags(True{}, 16n+q) : U32}, q, h)
+
+def owned.data(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {Fg.Bit(U32.shrn(Owned(u, Em.Wd.ptr.flags(d, m)), 4n)) == d : Bool}:
+  match u d m:
+    case True{} True{} 0n:
+      {==}
+    case True{} True{} 1n:
+      {==}
+    case True{} True{} 2n:
+      {==}
+    case True{} True{} 3n:
+      {==}
+    case True{} True{} 4n:
+      {==}
+    case True{} True{} 5n:
+      {==}
+    case True{} True{} 6n:
+      {==}
+    case True{} True{} 7n:
+      {==}
+    case True{} True{} 8n:
+      {==}
+    case True{} True{} 9n:
+      {==}
+    case True{} True{} 10n:
+      {==}
+    case True{} True{} 11n:
+      {==}
+    case True{} True{} 12n:
+      {==}
+    case True{} True{} 13n:
+      {==}
+    case True{} True{} 14n:
+      {==}
+    case True{} True{} 15n:
+      {==}
+    case True{} False{} 0n:
+      {==}
+    case True{} False{} 1n:
+      {==}
+    case True{} False{} 2n:
+      {==}
+    case True{} False{} 3n:
+      {==}
+    case True{} False{} 4n:
+      {==}
+    case True{} False{} 5n:
+      {==}
+    case True{} False{} 6n:
+      {==}
+    case True{} False{} 7n:
+      {==}
+    case True{} False{} 8n:
+      {==}
+    case True{} False{} 9n:
+      {==}
+    case True{} False{} 10n:
+      {==}
+    case True{} False{} 11n:
+      {==}
+    case True{} False{} 12n:
+      {==}
+    case True{} False{} 13n:
+      {==}
+    case True{} False{} 14n:
+      {==}
+    case True{} False{} 15n:
+      {==}
+    case False{} True{} 0n:
+      {==}
+    case False{} True{} 1n:
+      {==}
+    case False{} True{} 2n:
+      {==}
+    case False{} True{} 3n:
+      {==}
+    case False{} True{} 4n:
+      {==}
+    case False{} True{} 5n:
+      {==}
+    case False{} True{} 6n:
+      {==}
+    case False{} True{} 7n:
+      {==}
+    case False{} True{} 8n:
+      {==}
+    case False{} True{} 9n:
+      {==}
+    case False{} True{} 10n:
+      {==}
+    case False{} True{} 11n:
+      {==}
+    case False{} True{} 12n:
+      {==}
+    case False{} True{} 13n:
+      {==}
+    case False{} True{} 14n:
+      {==}
+    case False{} True{} 15n:
+      {==}
+    case False{} False{} 0n:
+      {==}
+    case False{} False{} 1n:
+      {==}
+    case False{} False{} 2n:
+      {==}
+    case False{} False{} 3n:
+      {==}
+    case False{} False{} 4n:
+      {==}
+    case False{} False{} 5n:
+      {==}
+    case False{} False{} 6n:
+      {==}
+    case False{} False{} 7n:
+      {==}
+    case False{} False{} 8n:
+      {==}
+    case False{} False{} 9n:
+      {==}
+    case False{} False{} 10n:
+      {==}
+    case False{} False{} 11n:
+      {==}
+    case False{} False{} 12n:
+      {==}
+    case False{} False{} 13n:
+      {==}
+    case False{} False{} 14n:
+      {==}
+    case False{} False{} 15n:
+      {==}
+    case +u0 +d0 16n++q:
+      K.lt.zero({Fg.Bit(U32.shrn(Owned(u0, Em.Wd.ptr.flags(d0, 16n+q)), 4n)) == d0 : Bool}, q, h)
+
+def owned.ptr(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {Fg.Bit(U32.shrn(Owned(u, Em.Wd.ptr.flags(d, m)), 5n)) == True{} : Bool}:
+  match u d m:
+    case True{} True{} 0n:
+      {==}
+    case True{} True{} 1n:
+      {==}
+    case True{} True{} 2n:
+      {==}
+    case True{} True{} 3n:
+      {==}
+    case True{} True{} 4n:
+      {==}
+    case True{} True{} 5n:
+      {==}
+    case True{} True{} 6n:
+      {==}
+    case True{} True{} 7n:
+      {==}
+    case True{} True{} 8n:
+      {==}
+    case True{} True{} 9n:
+      {==}
+    case True{} True{} 10n:
+      {==}
+    case True{} True{} 11n:
+      {==}
+    case True{} True{} 12n:
+      {==}
+    case True{} True{} 13n:
+      {==}
+    case True{} True{} 14n:
+      {==}
+    case True{} True{} 15n:
+      {==}
+    case True{} False{} 0n:
+      {==}
+    case True{} False{} 1n:
+      {==}
+    case True{} False{} 2n:
+      {==}
+    case True{} False{} 3n:
+      {==}
+    case True{} False{} 4n:
+      {==}
+    case True{} False{} 5n:
+      {==}
+    case True{} False{} 6n:
+      {==}
+    case True{} False{} 7n:
+      {==}
+    case True{} False{} 8n:
+      {==}
+    case True{} False{} 9n:
+      {==}
+    case True{} False{} 10n:
+      {==}
+    case True{} False{} 11n:
+      {==}
+    case True{} False{} 12n:
+      {==}
+    case True{} False{} 13n:
+      {==}
+    case True{} False{} 14n:
+      {==}
+    case True{} False{} 15n:
+      {==}
+    case False{} True{} 0n:
+      {==}
+    case False{} True{} 1n:
+      {==}
+    case False{} True{} 2n:
+      {==}
+    case False{} True{} 3n:
+      {==}
+    case False{} True{} 4n:
+      {==}
+    case False{} True{} 5n:
+      {==}
+    case False{} True{} 6n:
+      {==}
+    case False{} True{} 7n:
+      {==}
+    case False{} True{} 8n:
+      {==}
+    case False{} True{} 9n:
+      {==}
+    case False{} True{} 10n:
+      {==}
+    case False{} True{} 11n:
+      {==}
+    case False{} True{} 12n:
+      {==}
+    case False{} True{} 13n:
+      {==}
+    case False{} True{} 14n:
+      {==}
+    case False{} True{} 15n:
+      {==}
+    case False{} False{} 0n:
+      {==}
+    case False{} False{} 1n:
+      {==}
+    case False{} False{} 2n:
+      {==}
+    case False{} False{} 3n:
+      {==}
+    case False{} False{} 4n:
+      {==}
+    case False{} False{} 5n:
+      {==}
+    case False{} False{} 6n:
+      {==}
+    case False{} False{} 7n:
+      {==}
+    case False{} False{} 8n:
+      {==}
+    case False{} False{} 9n:
+      {==}
+    case False{} False{} 10n:
+      {==}
+    case False{} False{} 11n:
+      {==}
+    case False{} False{} 12n:
+      {==}
+    case False{} False{} 13n:
+      {==}
+    case False{} False{} 14n:
+      {==}
+    case False{} False{} 15n:
+      {==}
+    case +u0 +d0 16n++q:
+      K.lt.zero({Fg.Bit(U32.shrn(Owned(u0, Em.Wd.ptr.flags(d0, 16n+q)), 5n)) == True{} : Bool}, q, h)
+
+def owned.count(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.and(Owned(u, Em.Wd.ptr.flags(d, m)), 47) == U32.or(Em.Flag.ptr(), U32.from_nat(m)) : U32}:
+  match u d m:
+    case True{} True{} 0n:
+      {==}
+    case True{} True{} 1n:
+      {==}
+    case True{} True{} 2n:
+      {==}
+    case True{} True{} 3n:
+      {==}
+    case True{} True{} 4n:
+      {==}
+    case True{} True{} 5n:
+      {==}
+    case True{} True{} 6n:
+      {==}
+    case True{} True{} 7n:
+      {==}
+    case True{} True{} 8n:
+      {==}
+    case True{} True{} 9n:
+      {==}
+    case True{} True{} 10n:
+      {==}
+    case True{} True{} 11n:
+      {==}
+    case True{} True{} 12n:
+      {==}
+    case True{} True{} 13n:
+      {==}
+    case True{} True{} 14n:
+      {==}
+    case True{} True{} 15n:
+      {==}
+    case True{} False{} 0n:
+      {==}
+    case True{} False{} 1n:
+      {==}
+    case True{} False{} 2n:
+      {==}
+    case True{} False{} 3n:
+      {==}
+    case True{} False{} 4n:
+      {==}
+    case True{} False{} 5n:
+      {==}
+    case True{} False{} 6n:
+      {==}
+    case True{} False{} 7n:
+      {==}
+    case True{} False{} 8n:
+      {==}
+    case True{} False{} 9n:
+      {==}
+    case True{} False{} 10n:
+      {==}
+    case True{} False{} 11n:
+      {==}
+    case True{} False{} 12n:
+      {==}
+    case True{} False{} 13n:
+      {==}
+    case True{} False{} 14n:
+      {==}
+    case True{} False{} 15n:
+      {==}
+    case False{} True{} 0n:
+      {==}
+    case False{} True{} 1n:
+      {==}
+    case False{} True{} 2n:
+      {==}
+    case False{} True{} 3n:
+      {==}
+    case False{} True{} 4n:
+      {==}
+    case False{} True{} 5n:
+      {==}
+    case False{} True{} 6n:
+      {==}
+    case False{} True{} 7n:
+      {==}
+    case False{} True{} 8n:
+      {==}
+    case False{} True{} 9n:
+      {==}
+    case False{} True{} 10n:
+      {==}
+    case False{} True{} 11n:
+      {==}
+    case False{} True{} 12n:
+      {==}
+    case False{} True{} 13n:
+      {==}
+    case False{} True{} 14n:
+      {==}
+    case False{} True{} 15n:
+      {==}
+    case False{} False{} 0n:
+      {==}
+    case False{} False{} 1n:
+      {==}
+    case False{} False{} 2n:
+      {==}
+    case False{} False{} 3n:
+      {==}
+    case False{} False{} 4n:
+      {==}
+    case False{} False{} 5n:
+      {==}
+    case False{} False{} 6n:
+      {==}
+    case False{} False{} 7n:
+      {==}
+    case False{} False{} 8n:
+      {==}
+    case False{} False{} 9n:
+      {==}
+    case False{} False{} 10n:
+      {==}
+    case False{} False{} 11n:
+      {==}
+    case False{} False{} 12n:
+      {==}
+    case False{} False{} 13n:
+      {==}
+    case False{} False{} 14n:
+      {==}
+    case False{} False{} 15n:
+      {==}
+    case +u0 +d0 16n++q:
+      K.lt.zero({U32.and(Owned(u0, Em.Wd.ptr.flags(d0, 16n+q)), 47) == U32.or(Em.Flag.ptr(), U32.from_nat(16n+q)) : U32}, q, h)
+
+def owned.words(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.and(Owned(u, Em.Wd.ptr.flags(d, m)), 15) == U32.from_nat(m) : U32}:
+  match u d m:
+    case True{} True{} 0n:
+      {==}
+    case True{} True{} 1n:
+      {==}
+    case True{} True{} 2n:
+      {==}
+    case True{} True{} 3n:
+      {==}
+    case True{} True{} 4n:
+      {==}
+    case True{} True{} 5n:
+      {==}
+    case True{} True{} 6n:
+      {==}
+    case True{} True{} 7n:
+      {==}
+    case True{} True{} 8n:
+      {==}
+    case True{} True{} 9n:
+      {==}
+    case True{} True{} 10n:
+      {==}
+    case True{} True{} 11n:
+      {==}
+    case True{} True{} 12n:
+      {==}
+    case True{} True{} 13n:
+      {==}
+    case True{} True{} 14n:
+      {==}
+    case True{} True{} 15n:
+      {==}
+    case True{} False{} 0n:
+      {==}
+    case True{} False{} 1n:
+      {==}
+    case True{} False{} 2n:
+      {==}
+    case True{} False{} 3n:
+      {==}
+    case True{} False{} 4n:
+      {==}
+    case True{} False{} 5n:
+      {==}
+    case True{} False{} 6n:
+      {==}
+    case True{} False{} 7n:
+      {==}
+    case True{} False{} 8n:
+      {==}
+    case True{} False{} 9n:
+      {==}
+    case True{} False{} 10n:
+      {==}
+    case True{} False{} 11n:
+      {==}
+    case True{} False{} 12n:
+      {==}
+    case True{} False{} 13n:
+      {==}
+    case True{} False{} 14n:
+      {==}
+    case True{} False{} 15n:
+      {==}
+    case False{} True{} 0n:
+      {==}
+    case False{} True{} 1n:
+      {==}
+    case False{} True{} 2n:
+      {==}
+    case False{} True{} 3n:
+      {==}
+    case False{} True{} 4n:
+      {==}
+    case False{} True{} 5n:
+      {==}
+    case False{} True{} 6n:
+      {==}
+    case False{} True{} 7n:
+      {==}
+    case False{} True{} 8n:
+      {==}
+    case False{} True{} 9n:
+      {==}
+    case False{} True{} 10n:
+      {==}
+    case False{} True{} 11n:
+      {==}
+    case False{} True{} 12n:
+      {==}
+    case False{} True{} 13n:
+      {==}
+    case False{} True{} 14n:
+      {==}
+    case False{} True{} 15n:
+      {==}
+    case False{} False{} 0n:
+      {==}
+    case False{} False{} 1n:
+      {==}
+    case False{} False{} 2n:
+      {==}
+    case False{} False{} 3n:
+      {==}
+    case False{} False{} 4n:
+      {==}
+    case False{} False{} 5n:
+      {==}
+    case False{} False{} 6n:
+      {==}
+    case False{} False{} 7n:
+      {==}
+    case False{} False{} 8n:
+      {==}
+    case False{} False{} 9n:
+      {==}
+    case False{} False{} 10n:
+      {==}
+    case False{} False{} 11n:
+      {==}
+    case False{} False{} 12n:
+      {==}
+    case False{} False{} 13n:
+      {==}
+    case False{} False{} 14n:
+      {==}
+    case False{} False{} 15n:
+      {==}
+    case +u0 +d0 16n++q:
+      K.lt.zero({U32.and(Owned(u0, Em.Wd.ptr.flags(d0, 16n+q)), 15) == U32.from_nat(16n+q) : U32}, q, h)
+
+def owned.no_cell(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.is_eq(U32.and(Owned(u, Em.Wd.ptr.flags(d, m)), 63), 16) == False{} : Bool}:
+  match u d m:
+    case True{} True{} 0n:
+      {==}
+    case True{} True{} 1n:
+      {==}
+    case True{} True{} 2n:
+      {==}
+    case True{} True{} 3n:
+      {==}
+    case True{} True{} 4n:
+      {==}
+    case True{} True{} 5n:
+      {==}
+    case True{} True{} 6n:
+      {==}
+    case True{} True{} 7n:
+      {==}
+    case True{} True{} 8n:
+      {==}
+    case True{} True{} 9n:
+      {==}
+    case True{} True{} 10n:
+      {==}
+    case True{} True{} 11n:
+      {==}
+    case True{} True{} 12n:
+      {==}
+    case True{} True{} 13n:
+      {==}
+    case True{} True{} 14n:
+      {==}
+    case True{} True{} 15n:
+      {==}
+    case True{} False{} 0n:
+      {==}
+    case True{} False{} 1n:
+      {==}
+    case True{} False{} 2n:
+      {==}
+    case True{} False{} 3n:
+      {==}
+    case True{} False{} 4n:
+      {==}
+    case True{} False{} 5n:
+      {==}
+    case True{} False{} 6n:
+      {==}
+    case True{} False{} 7n:
+      {==}
+    case True{} False{} 8n:
+      {==}
+    case True{} False{} 9n:
+      {==}
+    case True{} False{} 10n:
+      {==}
+    case True{} False{} 11n:
+      {==}
+    case True{} False{} 12n:
+      {==}
+    case True{} False{} 13n:
+      {==}
+    case True{} False{} 14n:
+      {==}
+    case True{} False{} 15n:
+      {==}
+    case False{} True{} 0n:
+      {==}
+    case False{} True{} 1n:
+      {==}
+    case False{} True{} 2n:
+      {==}
+    case False{} True{} 3n:
+      {==}
+    case False{} True{} 4n:
+      {==}
+    case False{} True{} 5n:
+      {==}
+    case False{} True{} 6n:
+      {==}
+    case False{} True{} 7n:
+      {==}
+    case False{} True{} 8n:
+      {==}
+    case False{} True{} 9n:
+      {==}
+    case False{} True{} 10n:
+      {==}
+    case False{} True{} 11n:
+      {==}
+    case False{} True{} 12n:
+      {==}
+    case False{} True{} 13n:
+      {==}
+    case False{} True{} 14n:
+      {==}
+    case False{} True{} 15n:
+      {==}
+    case False{} False{} 0n:
+      {==}
+    case False{} False{} 1n:
+      {==}
+    case False{} False{} 2n:
+      {==}
+    case False{} False{} 3n:
+      {==}
+    case False{} False{} 4n:
+      {==}
+    case False{} False{} 5n:
+      {==}
+    case False{} False{} 6n:
+      {==}
+    case False{} False{} 7n:
+      {==}
+    case False{} False{} 8n:
+      {==}
+    case False{} False{} 9n:
+      {==}
+    case False{} False{} 10n:
+      {==}
+    case False{} False{} 11n:
+      {==}
+    case False{} False{} 12n:
+      {==}
+    case False{} False{} 13n:
+      {==}
+    case False{} False{} 14n:
+      {==}
+    case False{} False{} 15n:
+      {==}
+    case +u0 +d0 16n++q:
+      K.lt.zero({U32.is_eq(U32.and(Owned(u0, Em.Wd.ptr.flags(d0, 16n+q)), 63), 16) == False{} : Bool}, q, h)
+
+def owned.more(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.or(Owned(u, Em.Wd.ptr.flags(d, m)), 16) == Owned(u, Em.Wd.ptr.flags(True{}, m)) : U32}:
+  match u d m:
+    case True{} True{} 0n:
+      {==}
+    case True{} True{} 1n:
+      {==}
+    case True{} True{} 2n:
+      {==}
+    case True{} True{} 3n:
+      {==}
+    case True{} True{} 4n:
+      {==}
+    case True{} True{} 5n:
+      {==}
+    case True{} True{} 6n:
+      {==}
+    case True{} True{} 7n:
+      {==}
+    case True{} True{} 8n:
+      {==}
+    case True{} True{} 9n:
+      {==}
+    case True{} True{} 10n:
+      {==}
+    case True{} True{} 11n:
+      {==}
+    case True{} True{} 12n:
+      {==}
+    case True{} True{} 13n:
+      {==}
+    case True{} True{} 14n:
+      {==}
+    case True{} True{} 15n:
+      {==}
+    case True{} False{} 0n:
+      {==}
+    case True{} False{} 1n:
+      {==}
+    case True{} False{} 2n:
+      {==}
+    case True{} False{} 3n:
+      {==}
+    case True{} False{} 4n:
+      {==}
+    case True{} False{} 5n:
+      {==}
+    case True{} False{} 6n:
+      {==}
+    case True{} False{} 7n:
+      {==}
+    case True{} False{} 8n:
+      {==}
+    case True{} False{} 9n:
+      {==}
+    case True{} False{} 10n:
+      {==}
+    case True{} False{} 11n:
+      {==}
+    case True{} False{} 12n:
+      {==}
+    case True{} False{} 13n:
+      {==}
+    case True{} False{} 14n:
+      {==}
+    case True{} False{} 15n:
+      {==}
+    case False{} True{} 0n:
+      {==}
+    case False{} True{} 1n:
+      {==}
+    case False{} True{} 2n:
+      {==}
+    case False{} True{} 3n:
+      {==}
+    case False{} True{} 4n:
+      {==}
+    case False{} True{} 5n:
+      {==}
+    case False{} True{} 6n:
+      {==}
+    case False{} True{} 7n:
+      {==}
+    case False{} True{} 8n:
+      {==}
+    case False{} True{} 9n:
+      {==}
+    case False{} True{} 10n:
+      {==}
+    case False{} True{} 11n:
+      {==}
+    case False{} True{} 12n:
+      {==}
+    case False{} True{} 13n:
+      {==}
+    case False{} True{} 14n:
+      {==}
+    case False{} True{} 15n:
+      {==}
+    case False{} False{} 0n:
+      {==}
+    case False{} False{} 1n:
+      {==}
+    case False{} False{} 2n:
+      {==}
+    case False{} False{} 3n:
+      {==}
+    case False{} False{} 4n:
+      {==}
+    case False{} False{} 5n:
+      {==}
+    case False{} False{} 6n:
+      {==}
+    case False{} False{} 7n:
+      {==}
+    case False{} False{} 8n:
+      {==}
+    case False{} False{} 9n:
+      {==}
+    case False{} False{} 10n:
+      {==}
+    case False{} False{} 11n:
+      {==}
+    case False{} False{} 12n:
+      {==}
+    case False{} False{} 13n:
+      {==}
+    case False{} False{} 14n:
+      {==}
+    case False{} False{} 15n:
+      {==}
+    case +u0 +d0 16n++q:
+      K.lt.zero({U32.or(Owned(u0, Em.Wd.ptr.flags(d0, 16n+q)), 16) == Owned(u0, Em.Wd.ptr.flags(True{}, 16n+q)) : U32}, q, h)
 
 # The mask without the bit of Data
 # --------------------------------

@@ -157,7 +157,7 @@ def ref(f: Nt.Fn, +hi: U32, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l:
 def const(w: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Pc.Runs(p, Em.Wd.put(w, ps), st, h, l, ps, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), w), Re.Lw(Pc.Pl.n(p), w)}, st}):
   match w:
     case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw829}:
-      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}}, ps), ps, [Fg.Fr.as{C.As.ten{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}})}, st}, h, l, r, {==}, {==})
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw829}, ps), ps, [Fg.Fr.as{C.As.ten{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw829}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw829})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw829}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw829})}, st}, h, l, r, {==}, {==})
     case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw830}:
       Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw830}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw830}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw830})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw830}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw830})}, st}, h, l, r, {==}, {==})
     case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, +uw831}:

@@ -94,37 +94,67 @@ def ref(+hi: U32, f: Nt.Fn, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, +h: {Fx.High(
 def lab(+k: List<&2, Word(8n)>, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx) -> Ad.Adds(Con{Em.Instr.lab{k}, ps}, ps, vs, Con{True{}, vs}, c):
   ({==}, ({==}, (Ad.and(Fx.is_cut(Fx.Cut(Nu.Lab(Ad.Cx.n(c), k))), Ad.Fits(ps, c), Ad.Fits(ps, c), Fx.cut.is_cut(Nu.Lab(Ad.Cx.n(c), k)), {==}), (0n, {==}))))
 
-def ptr(t: Nt.Cell, d: Bool, -a: U32, -ps: Ad.Is(), -vs: Ad.Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Ptr.put(t, d, a, ps), ps, vs, Con{True{}, vs}, c):
-  match t d:
-    case Nt.Cell.ctor{_, _} _:
+def ptr(t: Nt.Cell, d: Bool, u: Bool, -a: U32, -ps: Ad.Is(), -vs: Ad.Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Ptr.put(t, d, u, a, ps), ps, vs, Con{True{}, vs}, c):
+  match t d u:
+    case Nt.Cell.ctor{_, _} _ False{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.pair{Bk.Quan.Q0{}} True{}:
+    case Nt.Cell.ctor{_, _} _ True{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.pair{Bk.Quan.Q0{}} False{}:
+    case Nt.Cell.pair{Bk.Quan.Q0{}} True{} False{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.pair{Bk.Quan.Q1{}} True{}:
+    case Nt.Cell.pair{Bk.Quan.Q0{}} True{} True{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.pair{Bk.Quan.Q1{}} False{}:
+    case Nt.Cell.pair{Bk.Quan.Q0{}} False{} False{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.pair{Bk.Quan.Q2{}} True{}:
+    case Nt.Cell.pair{Bk.Quan.Q0{}} False{} True{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.pair{Bk.Quan.Q2{}} False{}:
+    case Nt.Cell.pair{Bk.Quan.Q1{}} True{} False{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.con{} True{}:
+    case Nt.Cell.pair{Bk.Quan.Q1{}} True{} True{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.con{} False{}:
+    case Nt.Cell.pair{Bk.Quan.Q1{}} False{} False{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.fun{} True{}:
+    case Nt.Cell.pair{Bk.Quan.Q1{}} False{} True{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.fun{} False{}:
+    case Nt.Cell.pair{Bk.Quan.Q2{}} True{} False{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.exp{} True{}:
+    case Nt.Cell.pair{Bk.Quan.Q2{}} True{} True{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.exp{} False{}:
+    case Nt.Cell.pair{Bk.Quan.Q2{}} False{} False{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.frame{} True{}:
+    case Nt.Cell.pair{Bk.Quan.Q2{}} False{} True{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Cell.frame{} False{}:
+    case Nt.Cell.con{} True{} False{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.con{} True{} True{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.con{} False{} False{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.con{} False{} True{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.fun{} True{} False{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.fun{} True{} True{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.fun{} False{} False{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.fun{} False{} True{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.exp{} True{} False{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.exp{} True{} True{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.exp{} False{} False{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.exp{} False{} True{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.frame{} True{} False{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.frame{} True{} True{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.frame{} False{} False{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Cell.frame{} False{} True{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
 
 # the word of n <= 32 bits
@@ -150,8 +180,8 @@ def fit.word(ok: Bool, -w: Nt.Wd, h: {Maybe.is_some(&2, Nt.Wd, Nt.Op.fit(ok, w))
 # a word that a code may have
 def put(w: Nt.Wd, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, h: {Nt.Wd.is_const(w) == True{} : Bool}) -> Ad.Adds(Em.Wd.put(w, ps), ps, vs, Con{True{}, vs}, c):
   match w:
-    case Nt.Wd.ptr{+t, +d, +a, +uw1694}:
-      ptr(t, d, Em.Eight(a), ps, vs, c)
+    case Nt.Wd.ptr{+t, +d, +a, +u}:
+      ptr(t, d, u, Em.Eight(a), ps, vs, c)
     case Nt.Wd.ctor{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Wd.odd{_}:

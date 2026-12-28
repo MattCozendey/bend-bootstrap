@@ -133,7 +133,7 @@ def plain(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Who
   +f = Lk.Wd.flags(x)
   +o = Se.Whole.ok(n, x, hx, lx, w)
   %Equal.sym(U32, hx, Em.Hi(a, f), Se.high(n, x, hx, lx, w, seen.tagged(x, Ct.seen(x, v)))) : {U32.is_eq(U32.and(_, 63), 16) == Ct.Plain(x) : Bool}
-  %Equal.sym(U32, U32.and(Em.Hi(a, f), 63), U32.and(f, 63), Tg.mask(a, f, 63, Lk.few(x, n, m, o), Lk.six(x, n, o), {==})) : {U32.is_eq(_, 16) == Ct.Plain(x) : Bool}
+  %Equal.sym(U32, U32.and(Em.Hi(a, f), 63), U32.and(f, 63), Tg.mask(a, f, 63, Lk.few(x, n, m, o), Lk.seven(x, n, o), {==})) : {U32.is_eq(_, 16) == Ct.Plain(x) : Bool}
   Ct.plain(x, n, m, o, v)
 
 def counts(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +v: {Ct.is_value(x) == True{} : Bool}, +i: Nat, +hi: {Nat.is_lt(i, 16n) == True{} : Bool}) -> {U32.is_eq(U32.and(hx, 47), Tg.Count(i)) == Ct.Counts(x, i) : Bool}:
@@ -141,7 +141,7 @@ def counts(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Wh
   +f = Lk.Wd.flags(x)
   +o = Se.Whole.ok(n, x, hx, lx, w)
   %Equal.sym(U32, hx, Em.Hi(a, f), Se.high(n, x, hx, lx, w, seen.tagged(x, Ct.seen(x, v)))) : {U32.is_eq(U32.and(_, 47), Tg.Count(i)) == Ct.Counts(x, i) : Bool}
-  %Equal.sym(U32, U32.and(Em.Hi(a, f), 47), U32.and(f, 47), Tg.mask(a, f, 47, Lk.few(x, n, m, o), Lk.six(x, n, o), {==})) : {U32.is_eq(_, Tg.Count(i)) == Ct.Counts(x, i) : Bool}
+  %Equal.sym(U32, U32.and(Em.Hi(a, f), 47), U32.and(f, 47), Tg.mask(a, f, 47, Lk.few(x, n, m, o), Lk.seven(x, n, o), {==})) : {U32.is_eq(_, Tg.Count(i)) == Ct.Counts(x, i) : Bool}
   Ct.counts(x, n, m, o, v, i, hi)
 
 # nothing is below 0

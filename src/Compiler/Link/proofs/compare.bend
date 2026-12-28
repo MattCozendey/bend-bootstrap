@@ -52,7 +52,7 @@ def small(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(
     case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw488}:
       (_, h) = o
       (u, _) = h
-      Equal.trans(Bool, Bool.and(U32.is_eq(U32.sub(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}}), 1040), 0), U32.is_lt(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}}), 4294967295)), False{}, b, small.no(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}}, n, m, o, {==}, U32.is_lt(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}}), 4294967295), Re.lab.ne(n, k, 16, m, u, {==})), K.some.inj(Bool, False{}, b, e))
+      Equal.trans(Bool, Bool.and(U32.is_eq(U32.sub(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw488}), 1040), 0), U32.is_lt(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw488}), 4294967295)), False{}, b, small.no(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw488}, n, m, o, {==}, U32.is_lt(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw488}), 4294967295), Re.lab.ne(n, k, 16, m, u, {==})), K.some.inj(Bool, False{}, b, e))
     case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw489}:
       Equal.trans(Bool, Bool.and(U32.is_eq(U32.sub(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw489}), 1040), 0), U32.is_lt(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw489}), 4294967295)), False{}, b, small.no(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw489}, n, m, o, {==}, U32.is_lt(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw489}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
     case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, +uw490}:
@@ -109,7 +109,7 @@ def small(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(
     case Nt.Wd.flat{+ws, +pg}:
       K.none.some(Bool, {Bool.and(U32.is_eq(U32.sub(Re.Hi(n, Nt.Wd.flat{ws, pg}), 1040), 0), U32.is_lt(Re.Lw(n, Nt.Wd.flat{ws, pg}), 4294967295)) == b : Bool}, b, e)
     case Nt.Wd.arr{+a, +s, +k, +uw496}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(U32.sub(Re.Hi(n, Nt.Wd.arr{a, s, k, uw496}), 1040), 0), U32.is_lt(Re.Lw(n, Nt.Wd.arr{a, s, k, uw496}), 4294967295)), False{}, b, small.no(Nt.Wd.arr{a, s, k, uw496}, n, m, o, {==}, U32.is_lt(Re.Lw(n, Nt.Wd.arr{a, s, k, uw496}), 4294967295), Re.arr.ne(n, a, s, k, 16, o, {==})), K.some.inj(Bool, False{}, b, e))
+      Equal.trans(Bool, Bool.and(U32.is_eq(U32.sub(Re.Hi(n, Nt.Wd.arr{a, s, k, uw496}), 1040), 0), U32.is_lt(Re.Lw(n, Nt.Wd.arr{a, s, k, uw496}), 4294967295)), False{}, b, small.no(Nt.Wd.arr{a, s, k, uw496}, n, m, o, {==}, U32.is_lt(Re.Lw(n, Nt.Wd.arr{a, s, k, uw496}), 4294967295), Re.arr.ne(n, a, s, k, uw496, 16, o, {==})), K.some.inj(Bool, False{}, b, e))
 
 # Two words
 # ---------

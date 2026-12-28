@@ -51,7 +51,7 @@ def cons.of(u: Maybe<&2, Bool>, +c: Nat, +x0: Word(c), +p: Pc.Pl, +ps: Pc.Is(), 
 def cons(y: Nt.Wd, +x: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.cons{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.cons{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, Bool.to_u32(Bit(x))}, st}}, h, l, ps, w, st):
   match y:
     case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw1541}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.cons{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, Bool.to_u32(Bit(x))}, st}}, h, l, ps, w, st), w, (%No.cons.no(x, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.cons{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, Bool.to_u32(Bit(x))}, st}}, h, l, ps, w, st), w, (%No.cons.no(x, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw1541}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
     case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw1542}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.cons{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, Bool.to_u32(Bit(x))}, st}}, h, l, ps, w, st), w, (%No.cons.no(x, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw1542}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
     case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, +uw1543}:
@@ -125,7 +125,7 @@ def snoc.of(u: Maybe<&2, Bool>, +c: Nat, +x0: Word(c), +p: Pc.Pl, +ps: Pc.Is(), 
 def snoc(y: Nt.Wd, +x: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.snoc{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.snoc{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, Bool.to_u32(Bit(x))}, st}}, h, l, ps, w, st):
   match y:
     case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw1550}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.snoc{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, Bool.to_u32(Bit(x))}, st}}, h, l, ps, w, st), w, (%No.snoc.no(x, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.snoc{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, Bool.to_u32(Bit(x))}, st}}, h, l, ps, w, st), w, (%No.snoc.no(x, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw1550}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
     case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw1551}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.snoc{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, Bool.to_u32(Bit(x))}, st}}, h, l, ps, w, st), w, (%No.snoc.no(x, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw1551}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
     case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, +uw1552}:

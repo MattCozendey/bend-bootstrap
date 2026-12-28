@@ -112,7 +112,9 @@ def toks.mask(m: Em.Mask, ts: List<&2, Tok>) -> List<&2, Tok>:
     case Em.Mask.high{}:
       B(128, B(128, B(128, B(128, B(112, ts)))))
     case Em.Mask.no_data{}:
-      B(128, B(128, B(128, B(128, B(240, B(125, ts))))))
+      B(128, B(128, B(128, B(128, B(240, B(117, ts))))))
+    case Em.Mask.no_u{}:
+      B(255, B(255, B(255, B(255, B(255, B(119, ts))))))
 
 def toks.fn(f: Nt.Fn, ts: List<&2, Tok>) -> List<&2, Tok>:
   match f:
@@ -225,6 +227,8 @@ def out.mask(m: Em.Mask, -ts: List<&2, Tok>, -o: Ob.Out) -> {Toks.out(toks.mask(
     case Em.Mask.high{}:
       {==}
     case Em.Mask.no_data{}:
+      {==}
+    case Em.Mask.no_u{}:
       {==}
 
 def out.fn(f: Nt.Fn, -ts: List<&2, Tok>, -o: Ob.Out) -> {Toks.out(toks.fn(f, ts), o) == Toks.out(ts, Ob.Out.fn(f, o)) : Ob.Out}:
@@ -405,6 +409,8 @@ def bytes.mask(m: Em.Mask, -n: Nu.Nums, -ts: List<&2, Tok>, -r: Bs()) -> {C.Mask
     case Em.Mask.high{}:
       {==}
     case Em.Mask.no_data{}:
+      {==}
+    case Em.Mask.no_u{}:
       {==}
 
 def bytes.fn(f: Nt.Fn, -rest: List<&2, C.As>, -n: Nu.Nums, -ts: List<&2, Tok>, -r: Bs(), -s: Bs(), h: {C.As.bytes(rest, s) == Toks.bytes(ts, n, r) : Bs()}) -> {C.As.bytes(Con{Lo.Low.jump(f, n), rest}, s) == Toks.bytes(B(18, toks.fn(f, ts)), n, r) : Bs()}:
