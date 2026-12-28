@@ -26,8 +26,8 @@ def No(b: Bool) -> Data:
   {b == False{} : Bool}
 
 # not proven, not clear, and no run told of it
-type Blank<-x: Sh.Shelf, -ps: List<&2, V.Part>, -fs: Fs(), -ks: Names(), -open: Names()> is Data:
-  Blank{ea: No(V.Parts.all(ks, ps)), ec: No(V.Fails.clear(fs, ks, V.Names.part(ks, x))), et: No(V.Fails.told(fs, ks, V.Names.part(ks, x), open))}
+type Blank<-x: Sh.Shelf, -ps: List<&2, V.Part>, -os: Nm.Trie<On.One>, -fs: Fs(), -ks: Names(), -open: Names()> is Data:
+  Blank{ea: No(V.Known.all(ks, ps, os)), ec: No(V.Fails.clear(fs, ks, V.Names.part(ks, x))), et: No(V.Fails.told(fs, ks, V.Names.part(ks, x), open))}
 
 # a question that rests on a hole by the marks has one in its part
 def Marked(+ks: Names(), x: Sh.Shelf, open: Names(), over: Nm.Trie<Bool>) -> Data:
@@ -114,27 +114,27 @@ def wanted_if(near: Bool, +x: Sh.Shelf, +fs: Fs(), +ks: Names(), +open: Names(),
       {==}
 
 # the first run is wanted
-def wanted(+x: Sh.Shelf, +ps: List<&2, V.Part>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: Marked(ks, x, open, over), b: Blank<x, ps, fs, ks, open>) -> {Go.Wanted(False{}, x, ps, fs, ks, open, over) == [V.Want{ks, 0n}] : List<&2, V.Want>}:
+def wanted(+x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: Marked(ks, x, open, over), b: Blank<x, ps, os, fs, ks, open>) -> {Go.Wanted(False{}, x, ps, os, fs, ks, open, over) == [V.Want{ks, 0n}] : List<&2, V.Want>}:
   match b:
     case Blank{ea, ec, +et}:
-      %Equal.sym(Bool, V.Parts.all(ks, ps), False{}, ea) : {V.Want.look(_, False{}, x, fs, ks, open, over, Nil{}) == [V.Want{ks, 0n}] : List<&2, V.Want>}
+      %Equal.sym(Bool, V.Known.all(ks, ps, os), False{}, ea) : {V.Want.look(_, False{}, x, fs, ks, open, over, Nil{}) == [V.Want{ks, 0n}] : List<&2, V.Want>}
       %Equal.sym(Bool, V.Fails.enough(False{}, fs, ks, Y.Names.meet(ks, over)), False{}, short(fs, ks, V.Names.part(ks, x), open, Y.Names.meet(ks, over), hm, et)) : {V.Want.read(_, V.Fails.near(fs, ks), False{}, x, fs, ks, open, Nil{}) == [V.Want{ks, 0n}] : List<&2, V.Want>}
       wanted_if(V.Fails.near(fs, ks), x, fs, ks, open, ec, et)
 
 # Something is known
 # ------------------
 
-type Known<-x: Sh.Shelf, -ps: List<&2, V.Part>, -fs: Fs(), -ks: Names(), -open: Names()> is Data:
-  Known.all{e: Is(V.Parts.all(ks, ps))}
+type Known<-x: Sh.Shelf, -ps: List<&2, V.Part>, -os: Nm.Trie<On.One>, -fs: Fs(), -ks: Names(), -open: Names()> is Data:
+  Known.all{e: Is(V.Known.all(ks, ps, os))}
   Known.clear{e: Is(V.Fails.clear(fs, ks, V.Names.part(ks, x)))}
   Known.told{e: Is(V.Fails.told(fs, ks, V.Names.part(ks, x), open))}
 
-type Which<-x: Sh.Shelf, -ps: List<&2, V.Part>, -fs: Fs(), -ks: Names(), -open: Names()> is Data:
-  Which.known{h: Known<x, ps, fs, ks, open>}
-  Which.blank{h: Blank<x, ps, fs, ks, open>}
+type Which<-x: Sh.Shelf, -ps: List<&2, V.Part>, -os: Nm.Trie<On.One>, -fs: Fs(), -ks: Names(), -open: Names()> is Data:
+  Which.known{h: Known<x, ps, os, fs, ks, open>}
+  Which.blank{h: Blank<x, ps, os, fs, ks, open>}
 
-def which_if(a: Bool, c: Bool, t: Bool, -x: Sh.Shelf, -ps: List<&2, V.Part>, -fs: Fs(), -ks: Names(), -open: Names(), ea: {V.Parts.all(ks, ps) == a : Bool}, ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == c : Bool}, et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == t : Bool}) ->
-  Which<x, ps, fs, ks, open>:
+def which_if(a: Bool, c: Bool, t: Bool, -x: Sh.Shelf, -ps: List<&2, V.Part>, -os: Nm.Trie<On.One>, -fs: Fs(), -ks: Names(), -open: Names(), ea: {V.Known.all(ks, ps, os) == a : Bool}, ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == c : Bool}, et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == t : Bool}) ->
+  Which<x, ps, os, fs, ks, open>:
   match a c t:
     case True{} _ _:
       Which.known{Known.all{ea}}
@@ -145,8 +145,8 @@ def which_if(a: Bool, c: Bool, t: Bool, -x: Sh.Shelf, -ps: List<&2, V.Part>, -fs
     case False{} False{} False{}:
       Which.blank{Blank{ea, ec, et}}
 
-def which(+x: Sh.Shelf, +ps: List<&2, V.Part>, +fs: Fs(), +ks: Names(), +open: Names()) -> Which<x, ps, fs, ks, open>:
-  which_if(V.Parts.all(ks, ps), V.Fails.clear(fs, ks, V.Names.part(ks, x)), V.Fails.told(fs, ks, V.Names.part(ks, x), open), x, ps, fs, ks, open, {==}, {==}, {==})
+def which(+x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Names(), +open: Names()) -> Which<x, ps, os, fs, ks, open>:
+  which_if(V.Known.all(ks, ps, os), V.Fails.clear(fs, ks, V.Names.part(ks, x)), V.Fails.told(fs, ks, V.Names.part(ks, x), open), x, ps, os, fs, ks, open, {==}, {==}, {==})
 
 def Wants.any(ws: List<&2, V.Want>) -> Bool:
   match ws:
@@ -159,29 +159,29 @@ def no_want(-A: Type, -w: V.Want, h: {[w] == Nil{} : List<&2, V.Want>}) -> A:
   K.ft(A, Equal.cong(List<&2, V.Want>, Bool, ws => Wants.any(ws), [w], Nil{}, h))
 
 # when no run is wanted, something is known
-def settled(+x: Sh.Shelf, +ps: List<&2, V.Part>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: Marked(ks, x, open, over), w: Which<x, ps, fs, ks, open>, e: {Go.Wanted(False{}, x, ps, fs, ks, open, over) == Nil{} : List<&2, V.Want>}) -> Known<x, ps, fs, ks, open>:
+def settled(+x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: Marked(ks, x, open, over), w: Which<x, ps, os, fs, ks, open>, e: {Go.Wanted(False{}, x, ps, os, fs, ks, open, over) == Nil{} : List<&2, V.Want>}) -> Known<x, ps, os, fs, ks, open>:
   match w:
     case Which.known{h}:
       h
     case Which.blank{h}:
-      no_want(Known<x, ps, fs, ks, open>, V.Want{ks, 0n}, (%wanted(x, ps, fs, ks, open, over, hm, h) : {_ == Nil{} : List<&2, V.Want>}; e))
+      no_want(Known<x, ps, os, fs, ks, open>, V.Want{ks, 0n}, (%wanted(x, ps, os, fs, ks, open, over, hm, h) : {_ == Nil{} : List<&2, V.Want>}; e))
 
-def step_told(told: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +fs: Fs(), +ks: Names(), +open: Names(), et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == told : Bool}, h: Go.Le(1n, V.Fails.step(fs, ks, V.Names.part(ks, x), open))) -> Known<x, ps, fs, ks, open>:
+def step_told(told: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Names(), +open: Names(), et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == told : Bool}, h: Go.Le(1n, V.Fails.step(fs, ks, V.Names.part(ks, x), open))) -> Known<x, ps, os, fs, ks, open>:
   match told:
     case True{}:
       Known.told{et}
     case False{}:
-      K.ff(Known<x, ps, fs, ks, open>, (%none_step(fs, ks, V.Names.part(ks, x), open, et) : Go.Le(1n, _); h))
+      K.ff(Known<x, ps, os, fs, ks, open>, (%none_step(fs, ks, V.Names.part(ks, x), open, et) : Go.Le(1n, _); h))
 
 def Of(-ks: Names(), -open: Names(), t: V.Tried) -> Data:
   match t:
-    case V.Tried{_, x, ps, _, fs, _, _}:
-      Known<x, ps, fs, ks, open>
+    case V.Tried{_, x, ps, os, fs, _, _}:
+      Known<x, ps, os, fs, ks, open>
 
 # so it is after a run that served the question
 def after(t: V.Tried, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: Marked(ks, V.Tried.x(t), open, over), a: Go.After<ks, open, over, 0n, t>) -> Of(ks, open, t):
   match t a:
-    case V.Tried{_, +x, +ps, _, +fs, _, _} Go.After.done{Sp.And{e, _}}:
-      settled(x, ps, fs, ks, open, over, hm, which(x, ps, fs, ks, open), e)
-    case V.Tried{_, +x, +ps, _, +fs, _, _} Go.After.more{h}:
-      step_told(V.Fails.told(fs, ks, V.Names.part(ks, x), open), x, ps, fs, ks, open, {==}, h)
+    case V.Tried{_, +x, +ps, +os, +fs, _, _} Go.After.done{Sp.And{e, _}}:
+      settled(x, ps, os, fs, ks, open, over, hm, which(x, ps, os, fs, ks, open), e)
+    case V.Tried{_, +x, +ps, +os, +fs, _, _} Go.After.more{h}:
+      step_told(V.Fails.told(fs, ks, V.Names.part(ks, x), open), x, ps, os, fs, ks, open, {==}, h)

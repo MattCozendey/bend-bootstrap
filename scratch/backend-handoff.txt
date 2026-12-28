@@ -1,0 +1,46 @@
+Backend lane handoff (Drive, Naive, Select, Recode, Flat), branch claude/hunt-backend-step at 16fe9ad
+=====================================================================================================
+
+Tools (scratchpad of the old session, copy if needed): t/front.ts FRONT.wasm FILE U|M (exact census;
+KIND=closure|frame|pair BLK=def ranks blocks by cells), t/runw.ts MODULE.wasm N, t/count.ts SOLVER BOOK.
+Measure two-step fronts: bun tools/compile.ts src/front.bend A.wasm; FRONT=A.wasm ... -> A2.wasm.
+Output identity check: FRONT=X2.wasm bun tools/compile.ts src/Solver/Program/main.bend s.wasm; cmp.
+
+1. HALF-DONE: Drive name table as a trie (WIP commits ac39cba, 7057d18, 16fe9ad; do not merge yet)
+   - impl: Tab{es: Ix, m, n}; Ix = trie by name number (0 at root; 1+p -> p/2 left if p even, else
+     right); entries Maybe<Ent>. Ix.side by match (Nat.sub does not reduce in proofs). Tab.at =
+     Ix.at(i < m, ..) (get i, else get m-1, None if m = 0). Tab.set = Ix.put. Tab.add/new = Ix.set(es, m, e).
+     Ents.plain/first rewritten by recursion on m; Ents.is_eq structural (shape = keys present).
+   - Result: M on Solver/Program/main.bend 582.3 G -> 476.6 G (-18%); compiled solver byte-identical.
+   - Proven: Drive/proofs/tab_ix.bend (20 defs): set.at (get(set(t,i,e),i) = Some e), set.other
+     (get(set(t,i,e),j) = get(t,j) when Nat.is_eq(i,j) = False), nat.eq, half.same, kids.ne.
+   - Open: ~100 defs in 32 Drive proof files. Plan: list view Ix.list(es, m) = [e(m-1), ..., e(0)],
+     e(i) = default(get(es,i), Ent.none); TabOk/EntsOk/D.Ents.* on the view; bridge lemmas
+     (a) push: Ix.list(Ix.set(es,m,e),1+m) = Con{e, Ix.list(es,m)}  (b) same below m  (c) Tab.at = old
+     List.get form for i < m  (d) Tab.set = List.set form for i < m. Group B has tab_*; a local
+     prover has the rest (coordinator).
+   - Left in profile: Ix.get.in 40.1 G, Ix.set.in 20.8 G (a Nat div/mod per level).
+
+2. NEXT: Drive frame re-abstraction (M on Solver/Program/main.bend, after 1):
+   Abs.syms 49.8 G, Visit.then 31.2, Frs.count 20.0, Seen.find 16.1, Sym.weight 15.0, Abs.frs 13.4,
+   Abs.capture 12.3, Tab.new 10.6. Abs.frs runs ~46 M times: the same frames are re-abstracted per
+   step/memo check (Frs.made, Go.made). Ideas: cache the abstraction (and Syms.weight) per Fr when it
+   is pushed; Seen.find (linear list of seen names) onto an Ix keyed by name; Sym.weight walks Sym.con
+   chains, so store the weight in Fr.
+
+3. Emit.go closures (state monad S.C, Front/Emit/state.bend). Arity raising does NOT help: the front
+   already eta-expands (Emit.go and C.bind take w). Found in front.wasm: closures are paps of templates
+   of P.Opt.of (e.g. Opt.of=3) built and applied at once with return_call_indirect: those calls of
+   Opt.of are not inlined (stay; St.call.pap with Mode.calls). A micro-program with the same shape
+   makes 0 closures. Raising the inline budget (Growth 8z -> 64z) makes things worse. Next: find why the
+   call stays at those points, or enter a known pap's code directly as for Node.fun (St.call.of).
+
+4. kmeans (now the codegen lane's): chunk has 34 values; Plain.fits allows a plain version only up to
+   Jump.limit = 22 values, so St.arith cannot guard unknown-kind args (Fit.ask needs Mode.has_plain) and
+   every U32 op stays a call (356 blocks, ~7300 instructions/iteration, 1234 M total small). Raising
+   only the plain limit to 64 makes chunk one block but 32.4 G: a guard fails and the loop runs in the
+   plain version (Rt.head/tail/cons over a 34-value environment). Find which guard fails.
+
+5. Done and merged: 108cdc3 (Op.whole, default case reuses the pair; parser -22%), Body.short 100
+   (5859ada). Pulse B: Body.short 100 costs the solver +0.4% (Reader.token, Mk.go no longer inlined);
+   an "inline a body with exactly one call site" rule may recover it.
