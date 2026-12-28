@@ -109,13 +109,13 @@ def rel.eq(x: U32, y: U32) -> {Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, C(x), C
     case U32{_} U32{_}:
       {==}
 
-def rel.lt(x: U32) -> {Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, C(x), Some{Sl.Wd.of(Fl.Val.u32{16777216})}) == Some{U32.is_lt(x, 16777216)} : Maybe<&2, Bool>}:
+def rel.lt(x: U32) -> {Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, C(x), Some{Sl.Wd.of(Fl.Val.u32{8388608})}) == Some{U32.is_lt(x, 8388608)} : Maybe<&2, Bool>}:
   match x:
     case U32{_}:
       {==}
 
 def Low(+x: Nt.Exp) -> Nt.Exp:
-  Sl.Exp.when(Sl.Test.less(), Sl.Exp.count(x), Sl.Exp.u32(16777216), x)
+  Sl.Exp.when(Sl.Test.less(), Sl.Exp.count(x), Sl.Exp.u32(8388608), x)
 
 def Eqs(+x: Nt.Exp, +y: Nt.Exp) -> Nt.Exp:
   Sl.Exp.when(Nt.Test.rel{Nt.Rel.eq{}}, Sl.Exp.count(x), Sl.Exp.count(y), Low(x))
@@ -151,7 +151,7 @@ def last(b: Bool, c: Bool, +a: Nat, +o: Nat, +k: Nat) -> {Nt.Exp.test.run(Nt.Tes
     case False{} False{}:
       {==}
 
-def test.both(s: Nt.State, +a: Nat, +o: Nat, +k: Nat, +a2: Nat, +o2: Nat, +k2: Nat, +b: Bool, +c: Bool, +e: {U32.is_eq(U32.from_nat(Nt.Flat.size(k)), U32.from_nat(Nt.Flat.size(k2))) == b : Bool}, +g: {U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 16777216) == c : Bool}) ->
+def test.both(s: Nt.State, +a: Nat, +o: Nat, +k: Nat, +a2: Nat, +o2: Nat, +k2: Nat, +b: Bool, +c: Bool, +e: {U32.is_eq(U32.from_nat(Nt.Flat.size(k)), U32.from_nat(Nt.Flat.size(k2))) == b : Bool}, +g: {U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 8388608) == c : Bool}) ->
   T(s, Nt.Wd.arr{a, o, k, False{}}, Nt.Wd.arr{a2, o2, k2, False{}}, b && c):
   match s:
     case Nt.State{+m, +gs, +pages, _, _}:
@@ -160,13 +160,13 @@ def test.both(s: Nt.State, +a: Nat, +o: Nat, +k: Nat, +a2: Nat, +o2: Nat, +k2: N
       +w = {Nt.Wd.arr{a, o, k, False{}} : Nt.Wd}
       +n = {Some{Nt.Wd.none{}} : Maybe<&2, Nt.Wd>}
       +l = {Some{Nt.Wd.nil{}} : Maybe<&2, Nt.Wd>}
-      %e : {Nt.Exp.test.run(Nt.Test.arr{}, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, C(x), C(y)), Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, C(x), Some{Sl.Wd.of(Fl.Val.u32{16777216})}), Some{w}, l), l), n) == Some{_ && c} : Maybe<&2, Bool>}
-      %g : {Nt.Exp.test.run(Nt.Test.arr{}, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, C(x), C(y)), Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, C(x), Some{Sl.Wd.of(Fl.Val.u32{16777216})}), Some{w}, l), l), n) == Some{U32.is_eq(x, y) && _} : Maybe<&2, Bool>}
+      %e : {Nt.Exp.test.run(Nt.Test.arr{}, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, C(x), C(y)), Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, C(x), Some{Sl.Wd.of(Fl.Val.u32{8388608})}), Some{w}, l), l), n) == Some{_ && c} : Maybe<&2, Bool>}
+      %g : {Nt.Exp.test.run(Nt.Test.arr{}, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, C(x), C(y)), Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, C(x), Some{Sl.Wd.of(Fl.Val.u32{8388608})}), Some{w}, l), l), n) == Some{U32.is_eq(x, y) && _} : Maybe<&2, Bool>}
       %Equal.sym(Maybe<&2, Bool>, Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, C(x), C(y)), Some{U32.is_eq(x, y)}, rel.eq(x, y)) :
-        {Nt.Exp.test.run(Nt.Test.arr{}, Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, C(x), Some{Sl.Wd.of(Fl.Val.u32{16777216})}), Some{w}, l), l), n) == Some{U32.is_eq(x, y) && U32.is_lt(x, 16777216)} : Maybe<&2, Bool>}
-      %Equal.sym(Maybe<&2, Bool>, Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, C(x), Some{Sl.Wd.of(Fl.Val.u32{16777216})}), Some{U32.is_lt(x, 16777216)}, rel.lt(x)) :
-        {Nt.Exp.test.run(Nt.Test.arr{}, Nt.Exp.if.run(Some{U32.is_eq(x, y)}, Nt.Exp.if.run(_, Some{w}, l), l), n) == Some{U32.is_eq(x, y) && U32.is_lt(x, 16777216)} : Maybe<&2, Bool>}
-      last(U32.is_eq(x, y), U32.is_lt(x, 16777216), a, o, k)
+        {Nt.Exp.test.run(Nt.Test.arr{}, Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, C(x), Some{Sl.Wd.of(Fl.Val.u32{8388608})}), Some{w}, l), l), n) == Some{U32.is_eq(x, y) && U32.is_lt(x, 8388608)} : Maybe<&2, Bool>}
+      %Equal.sym(Maybe<&2, Bool>, Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, C(x), Some{Sl.Wd.of(Fl.Val.u32{8388608})}), Some{U32.is_lt(x, 8388608)}, rel.lt(x)) :
+        {Nt.Exp.test.run(Nt.Test.arr{}, Nt.Exp.if.run(Some{U32.is_eq(x, y)}, Nt.Exp.if.run(_, Some{w}, l), l), n) == Some{U32.is_eq(x, y) && U32.is_lt(x, 8388608)} : Maybe<&2, Bool>}
+      last(U32.is_eq(x, y), U32.is_lt(x, 8388608), a, o, k)
 
 # LAW: Rt.node
 # ------------
@@ -243,20 +243,20 @@ def same.run(+q: Nat, +a1: Nat, +s1: Nat, +k: Nat, +t1: A.Sh, +ea1: List<&2, A.R
   %e : Nodes(ds, max, s, Node.run(3n+q, x, Nt.Wd.arr{a2, s2, _, False{}}, s, fs), x, Nt.Wd.arr{a2, s2, _, False{}}, A.Node.tree(A.Els.tree(t1, k, s1, ea1), A.Els.tree(t2, _, s2, ea2)))
   same.go(q, a1, s1, k, t1, ea1, a2, s2, t2, ea2, ds, max, s, fs, env, (%g : Aj.Space(s, Aj.Node(), [x, Nt.Wd.arr{a2, s2, _, False{}}]); sp), deep, sees1, l1, sees2, (%g : Sp.Le(Nat.add(Nt.Flat.size(_), s2), A.Els.len(ea2)); l2), (%g : T(s, x, Nt.Wd.arr{a2, s2, _, False{}}, True{}); t))
 
-def four() -> {An.Pow(24n) == 16777216 : U32}:
+def four() -> {An.Pow(23n) == 8388608 : U32}:
   {==}
 
 def most.of(+d: Nat, +x: U32, e: {An.Pow(d) == x : U32}, le: Sp.Le(d, Nt.Flat.depth())) -> {U32.to_nat(x) == Nt.Flat.size(d) : Nat}:
   %e : {U32.to_nat(_) == Nt.Flat.size(d) : Nat}
   An.pow.nat(d, le)
 
-def lt.most(+k: Nat, +dk: Sp.Le(k, Nt.Flat.depth()), g: {U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 16777216) == True{} : Bool}) -> Sp.Le(1n+k, 24n):
-  lt.of(k, 24n, 16777216, most.of(24n, 16777216, four(), {==}), dk, g)
+def lt.most(+k: Nat, +dk: Sp.Le(k, Nt.Flat.depth()), g: {U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 8388608) == True{} : Bool}) -> Sp.Le(1n+k, 23n):
+  lt.of(k, 23n, 8388608, most.of(23n, 8388608, four(), {==}), dk, g)
 
 # two arrays
 def both.run(+q: Nat, +a1: Nat, +s1: Nat, +k: Nat, +t1: A.Sh, +ea1: List<&2, A.Row()>, +a2: Nat, +s2: Nat, +j: Nat, +t2: A.Sh, +ea2: List<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +env: Env(q, ds, max, s, fs), +sp: Aj.Space(s, Aj.Node(), [Nt.Wd.arr{a1, s1, k, False{}}, Nt.Wd.arr{a2, s2, j, False{}}]),
   +dk: Sp.Le(k, Nt.Flat.depth()), +dj: Sp.Le(j, Nt.Flat.depth()), +sees1: A.Dir.sees(ds, a1, t1, ea1), +l1: Sp.Le(Nat.add(Nt.Flat.size(k), s1), A.Els.len(ea1)), +sees2: A.Dir.sees(ds, a2, t2, ea2), +l2: Sp.Le(Nat.add(Nt.Flat.size(j), s2), A.Els.len(ea2)),
-  b: Ae.Known(U32.is_eq(U32.from_nat(Nt.Flat.size(k)), U32.from_nat(Nt.Flat.size(j)))), c: Ae.Known(U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 16777216))) ->
+  b: Ae.Known(U32.is_eq(U32.from_nat(Nt.Flat.size(k)), U32.from_nat(Nt.Flat.size(j)))), c: Ae.Known(U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 8388608))) ->
   Nodes(ds, max, s, Node.run(3n+q, Nt.Wd.arr{a1, s1, k, False{}}, Nt.Wd.arr{a2, s2, j, False{}}, s, fs), Nt.Wd.arr{a1, s1, k, False{}}, Nt.Wd.arr{a2, s2, j, False{}}, A.Node.tree(A.Els.tree(t1, k, s1, ea1), A.Els.tree(t2, j, s2, ea2))):
   match b c:
     case Inr{+e} Inl{+g}:
@@ -289,7 +289,7 @@ def both.ea(+q: Nat, +a1: Nat, +s1: Nat, +k: Nat, +z1: Sp.Tree, +a2: Nat, +s2: N
   %Equal.sym(Sp.Tree, z1, A.Els.tree(t1, k, s1, ea1), e1) : Nodes(ds, max, s, Node.run(3n+q, x, y, s, fs), x, y, A.Node.tree(_, z2))
   %Equal.sym(Sp.Tree, z2, A.Els.tree(t2, j, s2, ea2), e2) : Nodes(ds, max, s, Node.run(3n+q, x, y, s, fs), x, y, A.Node.tree(A.Els.tree(t1, k, s1, ea1), _))
   both.run(q, a1, s1, k, t1, ea1, a2, s2, j, t2, ea2, ds, max, s, fs, env, sp, deep.sees(Nt.State.flat(s), ds, max, a1, t1, ea1, k, s1, fl, m1, c1), deep.sees(Nt.State.flat(s), ds, max, a2, t2, ea2, j, s2, fl, m2, c2), c1, m1, c2, m2,
-    Ae.known(U32.is_eq(U32.from_nat(Nt.Flat.size(k)), U32.from_nat(Nt.Flat.size(j)))), Ae.known(U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 16777216)))
+    Ae.known(U32.is_eq(U32.from_nat(Nt.Flat.size(k)), U32.from_nat(Nt.Flat.size(j)))), Ae.known(U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 8388608)))
 
 # LAW: the array of two halves is a cell of both, or a flat array
 def node.run(+q: Nat, +x: Nt.Wd, +y: Nt.Wd, +z1: Sp.Tree, +z2: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +env: Env(q, ds, max, s, fs), +sp: Aj.Space(s, Aj.Node(), [x, y]), h: Shape(ds, x, z1), g: Shape(ds, y, z2)) ->
