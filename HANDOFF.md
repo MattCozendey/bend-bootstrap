@@ -12,6 +12,40 @@ them. Read them for proven work that serves §0, and take it by copying or cherr
 your own merge gate (§5). Prefer whichever version is proven and faster, and do not duplicate a lane
 that another orchestrator is already driving.
 
+## Integration update • 2026-12-28 • claude/orchestrator-2
+
+This update supersedes the progress and next-merge lists below where they overlap. The standing permissions and release conditions still apply. [Draft PR #42](https://github.com/MattCozendey/bend-bootstrap/pull/42) is stacked on #41. Keep #41 and other orchestrators' branches untouched.
+
+- `460d098e` integrated the kept solver store and repaired freezing a growing book. `d328e8c3` integrated the proven batch in §4, the types and free-variable proofs, and the three kept parser laws. The parser reuses an import walk only when the imports still match. It invalidates the last reply on every edit. See the PR for the exact list, the one moved seal in frozen/laws.txt and the measurements.
+- `47a695bd` adds a Bend session, joins its proofs to src/main.bend and fixes missing host overrides in reach-only compiles. Main takes 94.491 G instructions in M, down from #41's 103.147 G. The solver program compile takes 178.107 G, up from 174.835 G. The kernel accepted 62,651/62,651, the core run found 3,740/3,740 and the six BendLaws fingerprints match. [32-revision chart](https://github.com/MattCozendey/bend-bootstrap/blob/341c8bb39dc0f85cae157232fa4f39ecaedfd70d/e2e_counts.png). The four markers that remaining.sh prints are literals used to recognize and report refused tokens. No unfilled laws or holes in the emitted book.
+- The binary transport is on `claude/orch2-build`. Use the bundle and exact hashes for this source revision in PR #42. The GitHub connector could not send the two uncompressed blobs. Never merge the transport branch itself.
+- `claude/orch2-names` at `380d2ca5` has the dense lookup proof complete (76/76 proofs, 27/27 implementation). Parked until the compact reader and retained core agree on the ID table. The older branch map below records the independent whole, P1, retry, collector, F32, F1/F2, Sig.limit and Parts work. Those changes are still outside this integration. Check the latest refs and preserve their owners' work.
+- A final resync found `claude/orchestrator-3` at `bc68fb14` with a single-pass line scan in Front/Load/index.bend. It reports 94.691 G to 93.570 G on its own tree. Recheck this isolated change against the combined host and session sources before taking it. Leave their branch alone.
+
+### Reproduce a session
+
+Use a rebuilt front. The header of tools/demand.ts documents the Unix client and stdio protocol.
+
+```sh
+mkdir -p .cache
+bun tools/compile.ts src/demand.bend .cache/demand.wasm
+printf '%s\n' '["check","twice"]' '["why","twice"]' '["hub","twice"]' '["remaining"]' '["check","all"]' | bun tools/demand.ts measure/fastdefs/sum.bend stdio
+printf '%s\n' '["suggest","main","1"]' '["resume","255"]' | bun tools/demand.ts measure/specswap/demo.bend stdio
+```
+
+Check, compile and edit use the loader and the same gates as a fresh front. `check all` here means a whole entry and its imports. CI still requires the full judge on src/main.bend. The proof file covers the fresh replies of the check and compile operations, preservation of the two loader states on edit, and addition of suggestion budgets. It does not yet cover the entire request loop. Hole inspection can recover 64 refused tokens on private copies only. No recovered input goes to the gate. Hubs are queried one name at a time. The Unix client got EPERM in the build environment. Stdio worked.
+
+### Next work
+
+1. Verify shared auto-connect and concurrent edits in an environment with Unix sockets. Today clients of one entry share a session. The next step is one session per tree with independent client cursors and a proof relating reply reuse to the request loop.
+2. Connect solver read logs and incremental compiler state to this source session. It currently saves the previous exact reply and the loader state. After edits the solver still checks a requested reach again. Preserve the verdict implication and full-book check.
+3. Finish gated synthesis with partial fills, hints and ranked holes. Add request budgets beyond suggestion search. Complete cost accounting, top hubs, why hints and the profile observer rule. Gains are input-dependent. Run `bash measure/suggest/demo.sh` before drawing conclusions about sort and set.
+4. Preserve the host reach repair. Switching from the integer sum to float_compare, float_roundtrip or generic_flat_instance gave the same module as a fresh compile. F32.show still has no host body, so f32_literal_word is refused.
+
+---
+
+## Earlier handoff
+
 Written 2026-12-28 ~02:55 UTC by the previous orchestrator (session_01JykXMNDuttkmkoHe5iTvGS), for
 the next orchestrator agent.
 

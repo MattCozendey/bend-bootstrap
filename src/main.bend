@@ -24,6 +24,7 @@ import ./Compiler/Build/proof.bend as BuildProof
 import ./Compiler/Build/proofs/walk_orig.bend as OriginProof
 import ./Incremental/Engine/proof.bend as IncrementalProof
 import ./Session/proof.bend as SessionProof
+import ./Session/Demand/proof.bend as DemandProof
 import ./Session/Server/proof.bend as ServerProof
 import ./Session/Server/impl.bend as Server
 import ./Solver/Program/proofs/main.bend as SolverProgram
