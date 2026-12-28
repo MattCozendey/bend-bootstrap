@@ -18,7 +18,7 @@
 // imports
 
 import { createHash } from "node:crypto";
-import { lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { connect, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -43,9 +43,12 @@ const STOP = Buffer.from("stop");
 const getOpen = () => {
   const session = getSession(new WebAssembly.Module(readFileSync(WASM)));
   getTurn(session, getSources("B", FILE).subarray(1));
-  getTurn(session, getSources("M", FILE).subarray(1));
+  getTurn(session, getSources("M", FILE, true).subarray(1));
   return session;
 };
+
+// An edit may name a source that has never existed on disk.
+const getPath = (path: string) => existsSync(path) ? realpathSync(path) : resolve(path);
 
 const getRequest = (action: string, arg: string, text?: string): Buffer => {
   if (action === "stop") return STOP;
@@ -61,10 +64,10 @@ const getRequest = (action: string, arg: string, text?: string): Buffer => {
   if (action === "check" || action === "cone") return Buffer.from("C" + arg);
   if (action === "why") return Buffer.from("W" + arg);
   if (action === "hub") return Buffer.from("U" + arg);
-  if (action === "file") return Buffer.from("F" + realpathSync(arg));
+  if (action === "file") return Buffer.from("F" + getPath(arg));
   if (action === "compile") return Buffer.from("M");
   if (action === "edit") {
-    const file = text === undefined ? realpathSync(arg) : resolve(arg);
+    const file = getPath(arg);
     return Buffer.concat([Buffer.from("E" + file + "\0"), text === undefined ? readFileSync(file) : Buffer.from(text)]);
   }
   throw Error("unknown request");

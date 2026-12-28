@@ -53,9 +53,11 @@ const addSource = (found: Sources, path: string): Sources => {
 };
 
 // what a module of the program has besides them: the host files and what they import, by their paths from src/
-const getHostSources = (program: Sources): Sources => {
+// A live entry may introduce its first float or atomic operation on an
+// edit. Keep every host source available to its on-demand loader.
+const getHostSources = (program: Sources, live: boolean): Sources => {
   const texts = [...program].filter(([name]) => name !== BASE_NAME).map(([, text]) => text.toString());
-  const found = HOSTS.filter(([, use]) => texts.some((text) => use.test(text)))
+  const found = HOSTS.filter(([, use]) => live || texts.some((text) => use.test(text)))
     .map(([path]) => path)
     .reduce(addSource, new Map<string, Buffer>());
   return new Map([...found].filter(([name]) => name !== BASE_NAME).map(([name, text]) => [relative(SRC, name), text]));
@@ -68,12 +70,12 @@ const getPart = (bytes: Buffer): Buffer => {
 };
 
 // the bytes of the program whose entry is the file, after the command of src/front.bend
-export const getSources = (command: Command, file: string): Buffer => {
+export const getSources = (command: Command, file: string, live = false): Buffer => {
   const entry = realpathSync(file);
   const sources = addSource(new Map(), entry);
   const laws = join(dirname(entry), "LAWS.bend");
   // the rule of bend for a proof beside its laws
   if (basename(entry) === "PROOF.bend" && existsSync(laws) && !sources.has(laws)) throw Error("PROOF.bend must import ./LAWS.bend");
-  const files = command === "M" ? [...sources, ...getHostSources(sources)] : [...sources];
+  const files = command === "M" ? [...sources, ...getHostSources(sources, live)] : [...sources];
   return Buffer.concat([Buffer.from(command), ...files.flatMap(([name, text]) => [getPart(Buffer.from(name)), getPart(text)])]);
 };

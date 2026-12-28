@@ -12,7 +12,7 @@ import ./index.bend as I
 # The items of the files that the names of a request need: those that declare one of them, and then those that declare a
 # name that a reached item writes, as the parser would read it (S.P.reso): in the namespace of its file, as it is, or in the
 # namespace of the alias that heads it. Every one of these that some item declares is reached, so the parse of the items
-# that are reached never asks for one that is not. Base is reached whole.
+# that are reached never asks for one that is not. Base and the host overrides are reached whole.
 
 # a file as the index saw it: its namespace, its aliases, and its items, where each begins in the file
 # end: how many bytes the file has
@@ -288,6 +288,25 @@ def Range(n: Nat, +i: U32, more: List<&2, U32>) -> List<&2, U32>:
     case 1n+p:
       Range(p, U32.add(i, 1), Con{i, more})
 
+# A host definition named Host.k fills k in Base. No source token need
+# mention Host.k or the Live hooks that wrap an IO main. Start the walk
+# from these host files as well, so their own imports are followed too.
+# Paths inside the host bundle are relative to src. User paths are absolute.
+def Scan.host(keep: Bool, n: Nat, i: U32, rest: List<&2, U32>) -> List<&2, U32>:
+  match keep:
+    case True{}:
+      Range(n, i, rest)
+    case False{}:
+      rest
+
+def Scan.hosts(fs: List<&2, Scan>, +i: U32) -> List<&2, U32>:
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{Scan{path, _, _, xs, _}, r}:
+      +n = List.length(&2, I.Item, xs)
+      Scan.host(X.Bytes.starts("Front/Host/", path), n, i, Scan.hosts(r, U32.add(i, U32.from_nat(n))))
+
 # The result
 # ----------
 
@@ -325,6 +344,6 @@ def Keep.of(fs: List<&2, Scan>, +i: U32, +seen: T.Tab<Bool>, t: Nm.Trie<List<&2,
 # the items of the files fs (Base first) that the names roots of the file of the namespace of the first one need
 def Reach.of(+fs: List<&2, Scan>, +texts: Nm.Trie<X.Pack>, +roots: List<&2, X.Bytes>) -> Nm.Trie<List<&2, U32>>:
   +b = Known.files(fs, 0, Known{Nm.Trie.empty{}, T.Tip{}, 0})
-  +base = Range(U32.to_nat(Scan.size(fs)), 0, Nil{})
+  +base = Range(U32.to_nat(Scan.size(fs)), 0, Scan.hosts(fs, 0))
   +seen = Walk.go(1000000000n, Walk{T.Tip{}, T.Tip{}, Ids.of(roots, Known.decls(b), base)}, b, Files.tab(fs, 0, T.Tip{}), texts)
   Keep.of(fs, 0, seen, Nm.Trie.empty{})
