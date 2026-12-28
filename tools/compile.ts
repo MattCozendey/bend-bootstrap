@@ -6,6 +6,8 @@
 //
 // UNCHECKED=1: the book goes out with no answer of our solver, for a judge that checks each def (tools/verdict.ts), and without
 // the types that the source wrote and the kernel does not need, as in a book of `bend -o`. A module always waits for the solver.
+//
+// REACH=1: the book of only the defs that main needs (command R of src/front.bend), with no answer of our solver, as for UNCHECKED=1.
 
 // imports
 
@@ -19,7 +21,7 @@ import { getDefText } from "../src/Solver/scripts/show.ts";
 
 const [file, out] = getArgs("FILE.bend", "OUT");
 const [isBytes, isText, isCompact] = [out.endsWith(".book"), out.endsWith(".bendtt"), out.endsWith(".compact")];
-const command = isCompact ? "C" : isBytes || isText ? (process.env.UNCHECKED === "1" ? "U" : "B") : "M";
+const command = process.env.REACH === "1" && (isBytes || isText) ? "R" : isCompact ? "C" : isBytes || isText ? (process.env.UNCHECKED === "1" ? "U" : "B") : "M";
 const outcome = tryOutcome(new WebAssembly.Module(readFileSync(FRONT)), command, file);
 if ("refused" in outcome) {
   console.error(`Error: ${outcome.refused}`);
