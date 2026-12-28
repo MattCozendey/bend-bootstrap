@@ -10,13 +10,17 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
+import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
+import ../../Code/proofs/whole.bend as W
+import ../../Naive/impl.bend as Nv
 import ../../Naive/spec.bend as Sp
 import ../../Naive/turns.bend as Nu
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
+import ../../Build/proofs/whole.bend as Bw
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
@@ -24,10 +28,34 @@ import ./rel.bend as R
 def Alt(-A: Data, -B: Data) -> Data:
   Sigma<&2, &2, Bool, b => R.Data.if(b, A, B)>
 
+def Val.with(fd: Bool, u: Cd.Val) -> Cd.Val:
+  match fd:
+    case True{}:
+      W.Val.all(u)
+    case False{}:
+      u
+
+def May.with(+fd: Bool, k: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
+  match k:
+    case Some{f}:
+      Some{Val.with(fd, f)}
+    case None{}:
+      None{}
+
+def Turn.start.if(+fd: Bool, k: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>, i: List<&2, Word(8n)>) -> Cd.Step:
+  match k:
+    case None{}:
+      Sp.Book.begin(ds, i)
+    case Some{f}:
+      Cd.Step.app(Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), False{}, Val.with(fd, f), Sp.Val.of(Pg.Program.bytes(i)), Nil{})
+
+def Turn.start(k: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>, i: List<&2, Word(8n)>) -> Cd.Step:
+  Turn.start.if(Bw.Book.found(ds), k, ds, i)
+
 # the run of x is a turn of a session with its book
 def Real(+x: R.Cx) -> Data:
   Sigma<&2, &2, List<&2, List<&2, Word(8n)>>, js => Sigma<&2, &2, Maybe<&2, Cd.Val>, k => Sigma<&2, &2, List<&2, Word(8n)>, i =>
-    R.P3(Nu.Waits(js, k, D.Env.book(R.Cx.env(x))), {R.Cx.at(x, 0n) == Nu.Turn.start(k, D.Env.book(R.Cx.env(x)), i) : Cd.Step},
+    R.P3(Nu.Waits(js, k, D.Env.book(R.Cx.env(x))), {R.Cx.at(x, 0n) == Turn.start(k, D.Env.book(R.Cx.env(x)), i) : Cd.Step},
       {R.Cx.words(x) == Nu.Start.words(k, i) : Nat})>>>
 
 # Lists

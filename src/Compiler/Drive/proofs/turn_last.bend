@@ -384,8 +384,8 @@ def no.last(z: Cd.Val, -j: List<&2, Word(8n)>, -y: Cd.Val, -y3: Cd.Val, -k: Kd.F
     case Cd.Val.con{_, _}:
       {==}
 
-def none.same(-t: Nu.Turn, -E: D.Env, -p: Fs.Prog, e: None.is(t)) -> B.Turn.same(Fs.Turn.none{}, t, E, p):
-  %Equal.sym(Nu.Turn, t, Nu.Turn.none{}, e) : B.Turn.same(Fs.Turn.none{}, _, E, p)
+def none.same(-t: Nu.Turn, -E: D.Env, -p: Fs.Prog, e: None.is(t)) -> B.Turn.same.raw(Fs.Turn.none{}, t, E, p):
+  %Equal.sym(Nu.Turn, t, Nu.Turn.none{}, e) : B.Turn.same.raw(Fs.Turn.none{}, _, E, p)
   Unit{}
 
 # Requests
@@ -394,7 +394,7 @@ def none.same(-t: Nu.Turn, -E: D.Env, -p: Fs.Prog, e: None.is(t)) -> B.Turn.same
 # Do{req, k} is a pair of its label and its fields, which are two more pairs and a label.
 
 # m: the bytes of the request; k: the function that waits, which is y in K
-def ask.if(ok: Bool, m: Maybe<&2, List<&2, Word(8n)>>, -E: D.Env, -p: Fs.Prog, -k: Fl.Val, -y: Cd.Val, w: B.Waiting(Some{k}, Some{y}, E, p)) -> B.Turn.same(Fs.Ask.if(ok, m, k), Nu.Ask.if(ok, m, y), E, p):
+def ask.if(ok: Bool, m: Maybe<&2, List<&2, Word(8n)>>, -E: D.Env, -p: Fs.Prog, -k: Fl.Val, -y: Cd.Val, w: B.Waiting.raw(Some{k}, Some{y}, E, p)) -> B.Turn.same.raw(Fs.Ask.if(ok, m, k), Nu.Ask.if(ok, m, y), E, p):
   match ok m:
     case True{} Some{_}:
       ({==}, w)
@@ -403,21 +403,21 @@ def ask.if(ok: Bool, m: Maybe<&2, List<&2, Word(8n)>>, -E: D.Env, -p: Fs.Prog, -
     case False{} _:
       Unit{}
 
-def waiting(+k: Fl.Val, +E: D.Env, +p: Fs.Prog, +y: Cd.Val, d: R.Is(D.Val.den(E, k), y), c: R.True(Ks.Val.is_clean(y)), ok: Pv.Ok(k, S.Env.names(E), S.Prog.parts(p))) -> B.Waiting(Some{k}, Some{y}, E, p):
+def waiting(+k: Fl.Val, +E: D.Env, +p: Fs.Prog, +y: Cd.Val, d: R.Is(D.Val.den(E, k), y), c: R.True(Ks.Val.is_clean(y)), ok: Pv.Ok(k, S.Env.names(E), S.Prog.parts(p))) -> B.Waiting.raw(Some{k}, Some{y}, E, p):
   (d, (N.clean.term(y, c), (%Equal.sym(Bool, Bp.Homes.within(Bp.Val.homes(k, Nil{}), S.Env.names(E), S.Prog.parts(p)), Bool.and(H.Val.in(k, S.Env.names(E), S.Prog.parts(p)), True{}), H.val.in(k, Nil{}, S.Env.names(E), S.Prog.parts(p))) : R.True(_);
     K.and.i(H.Val.in(k, S.Env.names(E), S.Prog.parts(p)), True{}, ok, {==}))))
 
 # m: what follows the bytes req, which are y in K
 def end.same(m: Maybe<&2, Fs.Live>, +j: List<&2, Word(8n)>, +req: Fl.Val, +y: Cd.Val, +E: D.Env, +p: Fs.Prog, +z: Cd.Val, d: R.Is(D.Val.den(E, req), y), h: LiveIs(m, E, p, z)) ->
-  B.Turn.same(Fs.Ask.end(Sd.Name.is_eq(j, Sn.Session.name.do()), req, m), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, y, z}}), E, p):
+  B.Turn.same.raw(Fs.Ask.end(Sd.Name.is_eq(j, Sn.Session.name.do()), req, m), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, y, z}}), E, p):
   match m:
     case Some{Fs.Live{+k, Fl.Val.lab{+w}}}:
       (+y3, (+z3, (e, (dk, (dw, (c, (ok, _))))))) = h
       +i = {c : R.True(Bool.and(Ks.Val.is_clean(y3), Ks.Val.is_clean(z3)))}
       +ok2 = Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(w, Pg.Program.name.unit()))
-      %Equal.sym(Cd.Val, z, Cd.Val.tup{Bk.Quan.Q1{}, y3, z3}, e) : B.Turn.same(Fs.Ask.if(ok2, Fs.Val.bytes(req), k), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, y, _}}), E, p)
-      %K.some.inj(Cd.Val, Cd.Val.lab{w}, z3, dw) : B.Turn.same(Fs.Ask.if(ok2, Fs.Val.bytes(req), k), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, y, Cd.Val.tup{Bk.Quan.Q1{}, y3, _}}}), E, p)
-      %bytes.same(req, E, y, d) : B.Turn.same(Fs.Ask.if(ok2, Fs.Val.bytes(req), k), Nu.Ask.if(ok2, _, y3), E, p)
+      %Equal.sym(Cd.Val, z, Cd.Val.tup{Bk.Quan.Q1{}, y3, z3}, e) : B.Turn.same.raw(Fs.Ask.if(ok2, Fs.Val.bytes(req), k), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, y, _}}), E, p)
+      %K.some.inj(Cd.Val, Cd.Val.lab{w}, z3, dw) : B.Turn.same.raw(Fs.Ask.if(ok2, Fs.Val.bytes(req), k), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, y, Cd.Val.tup{Bk.Quan.Q1{}, y3, _}}}), E, p)
+      %bytes.same(req, E, y, d) : B.Turn.same.raw(Fs.Ask.if(ok2, Fs.Val.bytes(req), k), Nu.Ask.if(ok2, _, y3), E, p)
       ask.if(ok2, Fs.Val.bytes(req), E, p, k, y3, waiting(k, E, p, y3, dk, K.and.l(Ks.Val.is_clean(y3), Ks.Val.is_clean(z3), i), ok))
     case None{}:
       none.same(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, y, z}}), E, p, no.third(z, j, y, h))
@@ -471,24 +471,24 @@ def end.same(m: Maybe<&2, Fs.Live>, +j: List<&2, Word(8n)>, +req: Fl.Val, +y: Cd
         no.last(z3, j, y, y3, Kd.flow.form(Fl.Val.con{c1, c2}), Kd.kind(Fl.Val.con{c1, c2}, E, z3, dw), {==})))
 
 # m: the fields after the label j
-def fields.same(m: Maybe<&2, Fs.Live>, +j: List<&2, Word(8n)>, +E: D.Env, +p: Fs.Prog, +z: Cd.Val, h: LiveIs(m, E, p, z)) -> B.Turn.same(Fs.Ask.fields(Sd.Name.is_eq(j, Sn.Session.name.do()), m), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, z}), E, p):
+def fields.same(m: Maybe<&2, Fs.Live>, +j: List<&2, Word(8n)>, +E: D.Env, +p: Fs.Prog, +z: Cd.Val, h: LiveIs(m, E, p, z)) -> B.Turn.same.raw(Fs.Ask.fields(Sd.Name.is_eq(j, Sn.Session.name.do()), m), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, z}), E, p):
   match m:
     case Some{Fs.Live{+req, +b}}:
       (+y, (+z2, (e, (d, (db, (c, (_, ok))))))) = h
       +i = {c : R.True(Bool.and(Ks.Val.is_clean(y), Ks.Val.is_clean(z2)))}
-      %Equal.sym(Cd.Val, z, Cd.Val.tup{Bk.Quan.Q1{}, y, z2}, e) : B.Turn.same(Fs.Ask.end(Sd.Name.is_eq(j, Sn.Session.name.do()), req, Fs.Val.live(b)), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, _}), E, p)
+      %Equal.sym(Cd.Val, z, Cd.Val.tup{Bk.Quan.Q1{}, y, z2}, e) : B.Turn.same.raw(Fs.Ask.end(Sd.Name.is_eq(j, Sn.Session.name.do()), req, Fs.Val.live(b)), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, _}), E, p)
       end.same(Fs.Val.live(b), j, req, y, E, p, z2, d, live.of(b, E, p, z2, db, K.and.r(Ks.Val.is_clean(y), Ks.Val.is_clean(z2), i), ok))
     case None{}:
       none.same(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, z}), E, p, no.second(z, j, h))
 
 # m: the pair that the last value is, which is u in K
-def ask.same(m: Maybe<&2, Fs.Live>, +E: D.Env, +p: Fs.Prog, +u: Cd.Val, h: LiveIs(m, E, p, u)) -> B.Turn.same(Fs.Val.ask(m), Nu.Val.ask(u), E, p):
+def ask.same(m: Maybe<&2, Fs.Live>, +E: D.Env, +p: Fs.Prog, +u: Cd.Val, h: LiveIs(m, E, p, u)) -> B.Turn.same.raw(Fs.Val.ask(m), Nu.Val.ask(u), E, p):
   match m:
     case Some{Fs.Live{Fl.Val.lab{+j}, +b}}:
       (+y, (+z, (e, (dj, (db, (c, (_, ok))))))) = h
       +i = {c : R.True(Bool.and(Ks.Val.is_clean(y), Ks.Val.is_clean(z)))}
-      %Equal.sym(Cd.Val, u, Cd.Val.tup{Bk.Quan.Q1{}, y, z}, e) : B.Turn.same(Fs.Ask.fields(Sd.Name.is_eq(j, Sn.Session.name.do()), Fs.Val.live(b)), Nu.Val.ask(_), E, p)
-      %K.some.inj(Cd.Val, Cd.Val.lab{j}, y, dj) : B.Turn.same(Fs.Ask.fields(Sd.Name.is_eq(j, Sn.Session.name.do()), Fs.Val.live(b)), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, _, z}), E, p)
+      %Equal.sym(Cd.Val, u, Cd.Val.tup{Bk.Quan.Q1{}, y, z}, e) : B.Turn.same.raw(Fs.Ask.fields(Sd.Name.is_eq(j, Sn.Session.name.do()), Fs.Val.live(b)), Nu.Val.ask(_), E, p)
+      %K.some.inj(Cd.Val, Cd.Val.lab{j}, y, dj) : B.Turn.same.raw(Fs.Ask.fields(Sd.Name.is_eq(j, Sn.Session.name.do()), Fs.Val.live(b)), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, _, z}), E, p)
       fields.same(Fs.Val.live(b), j, E, p, z, live.of(b, E, p, z, db, K.and.r(Ks.Val.is_clean(y), Ks.Val.is_clean(z), i), ok))
     case None{}:
       none.same(Nu.Val.ask(u), E, p, no.pair(u, h))
@@ -533,7 +533,7 @@ def ask.same(m: Maybe<&2, Fs.Live>, +E: D.Env, +p: Fs.Prog, +u: Cd.Val, h: LiveI
 # -------
 
 # m: the bytes that both values are
-def turn.of(m: Maybe<&2, List<&2, Word(8n)>>, +E: D.Env, +p: Fs.Prog, +v: Fl.Val, +u: Cd.Val, h: LiveIs(Fs.Val.live(v), E, p, u)) -> B.Turn.same(Fs.Val.turn.of(m, v), Nu.Val.turn.of(m, u), E, p):
+def turn.of(m: Maybe<&2, List<&2, Word(8n)>>, +E: D.Env, +p: Fs.Prog, +v: Fl.Val, +u: Cd.Val, h: LiveIs(Fs.Val.live(v), E, p, u)) -> B.Turn.same.raw(Fs.Val.turn.of(m, v), Nu.Val.turn.of(m, u), E, p):
   match m:
     case Some{_}:
       {==}
@@ -543,8 +543,8 @@ def turn.of(m: Maybe<&2, List<&2, Word(8n)>>, +E: D.Env, +p: Fs.Prog, +v: Fl.Val
 def within.ok(+v: Fl.Val, +E: D.Env, +p: Fs.Prog, h: R.True(Bp.Homes.within(Bp.Val.homes(v, Nil{}), S.Env.names(E), S.Prog.parts(p)))) -> Pv.Ok(v, S.Env.names(E), S.Prog.parts(p)):
   K.and.l(H.Val.in(v, S.Env.names(E), S.Prog.parts(p)), True{}, (%H.val.in(v, Nil{}, S.Env.names(E), S.Prog.parts(p)) : R.True(_); h))
 
-def last(+E: D.Env, +p: Fs.Prog, +v: Fl.Val, +u: Cd.Val, +d: R.Is(D.Val.den(E, v), u), t: R.True(Ks.Val.is_term(u)), h: R.True(Bp.Homes.within(Bp.Val.homes(v, Nil{}), S.Env.names(E), S.Prog.parts(p)))) -> B.Turn.same(Fs.Val.turn(v), Nu.Val.turn(u), E, p):
-  %bytes.same(v, E, u, d) : B.Turn.same(Fs.Val.turn(v), Nu.Val.turn.of(_, u), E, p)
+def last(+E: D.Env, +p: Fs.Prog, +v: Fl.Val, +u: Cd.Val, +d: R.Is(D.Val.den(E, v), u), t: R.True(Ks.Val.is_term(u)), h: R.True(Bp.Homes.within(Bp.Val.homes(v, Nil{}), S.Env.names(E), S.Prog.parts(p)))) -> B.Turn.same.raw(Fs.Val.turn(v), Nu.Val.turn(u), E, p):
+  %bytes.same(v, E, u, d) : B.Turn.same.raw(Fs.Val.turn(v), Nu.Val.turn.of(_, u), E, p)
   turn.of(Fs.Val.bytes(v), E, p, v, u, live.of(v, E, p, u, d, V.val.clean(E, v, u, d, t), within.ok(v, E, p, h)))
 
 def B.last.same(E, p, v, u, den, term, homes):

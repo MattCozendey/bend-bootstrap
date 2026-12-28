@@ -19,10 +19,12 @@ import ../../Face/impl.bend as Fc
 import ../../Select/impl.bend as Sl
 import ../../Object/impl.bend as Ob
 import ../../Flat/proofs/plain.bend as Pl
+import ../../Flat/proofs/whole_plain.bend as Wp
 import ../../Drive/proofs/call_defs.bend as Cf
 import ../../Drive/proofs/prog_land.bend as A
 import ../../Drive/proofs/prog_part.bend as T
 import ../impl.bend as Bd
+import ./whole.bend as Bw
 import ./walk_homes.bend as H
 import ./walk_ends.bend as E
 
@@ -49,7 +51,7 @@ def Tab(s: Nt.Side, +all: List<&2, Bk.Def>, +k: Key(), +v: Bk.Term) -> Nm.Trie<F
 def Blocks(+all: List<&2, Bk.Def>, +s: Nt.Side, d: Bk.Def) -> List<&2, Fl.Block>:
   match d:
     case Bk.Def{+k, _, +v, _}:
-      Pl.Plain.blocks(s, Nv.Sigs.of(all), Tab(s, all, k, v), Cf.core(k, v))
+      Wp.Blocks(Bw.Book.found(all), s, Nv.Sigs.of(all), Tab(s, all, k, v), Cf.core(k, v))
 
 def Obj(+all: List<&2, Bk.Def>, +s: Nt.Side, d: Bk.Def) -> Ob.Obj:
   Ob.Obj.of(Sl.Home.funs(Blocks(all, s, d)))

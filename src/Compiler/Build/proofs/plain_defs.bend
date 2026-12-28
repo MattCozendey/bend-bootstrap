@@ -25,10 +25,12 @@ import ../../Flat/proofs/few_sums.bend as Fs
 import ../../Flat/proofs/few_object.bend as Fo
 import ../../Flat/proofs/weight_term.bend as Te
 import ../../Flat/proofs/weight_def.bend as Wd
+import ../../Flat/proofs/whole_plain.bend as Wp
 import ../../Drive/proofs/call_defs.bend as Cf
 import ../../Link/impl.bend as Lk
 import ../../Link/proofs/object.bend as Oj
 import ../impl.bend as Bd
+import ./whole.bend as Bw
 import ./status_code.bend as Sc
 import ./status_objs.bend as So
 import ./plain_walk.bend as Wa
@@ -63,9 +65,12 @@ def Len(+k: Wa.Key()) -> Nat:
   List.length(&2, Word(8n), k)
 
 def load(+all: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term) -> {Nat.is_le(Wa.Three(~Load, all, Cf.core(k, v)), Nat.mul(64n, Least(Len(k), v))) == True{} : Bool}:
-  Wd.funs.load(Pl.Plain.blocks(Nt.Side.call{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Cf.core(k, v)), Pl.Plain.blocks(Nt.Side.value{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.value{}, all, k, v), Cf.core(k, v)), Pl.Plain.blocks(Nt.Side.tree{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.tree{}, all, k, v), Cf.core(k, v)), Nat.mul(64n, Least(Len(k), v)),
-    Pe.plain(Nt.Side.call{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Cf.core(k, v)), Pe.plain(Nt.Side.value{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.value{}, all, k, v), Cf.core(k, v)), Pe.plain(Nt.Side.tree{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.tree{}, all, k, v), Cf.core(k, v)),
-    Wd.total.le(Nv.Term.is_fun(v), Nv.Term.arity(v), Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Wa.Tab(Nt.Side.tree{}, all, k, v), k, Bk.Term.Efq{}, v))
+  +fd = Bw.Book.found(all)
+  +cd = Wp.Def.with(fd, Nv.Def.code(Nv.Sigs.of(all), Cf.core(k, v)))
+  +args = Pl.Def.args(Cf.core(k, v))
+  Wd.funs.load(Wp.Blocks(fd, Nt.Side.call{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Cf.core(k, v)), Wp.Blocks(fd, Nt.Side.value{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.value{}, all, k, v), Cf.core(k, v)), Wp.Blocks(fd, Nt.Side.tree{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.tree{}, all, k, v), Cf.core(k, v)), Nat.mul(64n, Least(Len(k), v)),
+    Pe.side(Nt.Side.call{}, Wa.Tab(Nt.Side.call{}, all, k, v), args, cd), Pe.side(Nt.Side.value{}, Wa.Tab(Nt.Side.value{}, all, k, v), args, cd), Pe.side(Nt.Side.tree{}, Wa.Tab(Nt.Side.tree{}, all, k, v), args, cd),
+    Wp.total.le(fd, Nv.Term.is_fun(v), Nv.Term.arity(v), Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Wa.Tab(Nt.Side.tree{}, all, k, v), k, Bk.Term.Efq{}, v))
 
 def table.same(t: Nm.Trie<Ob.Place>) -> {Sc.Trie.count(Ob.Place, t) == Pl.Table.size(t) : Nat}:
   match t:
@@ -120,10 +125,13 @@ def Both(+all: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term) -> Data:
     {Nat.is_le(Nat.mul(4n, Nat.add(Fo.Weight.labs(Weigh(all, Nt.Side.call{}, k, v)), Nat.add(Fo.Weight.labs(Weigh(all, Nt.Side.value{}, k, v)), Fo.Weight.labs(Weigh(all, Nt.Side.tree{}, k, v))))), Least(Len(k), v)) == True{} : Bool})
 
 def both(+all: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term) -> Both(all, k, v):
+  +fd = Bw.Book.found(all)
+  +cd = Wp.Def.with(fd, Nv.Def.code(Nv.Sigs.of(all), Cf.core(k, v)))
+  +args = Pl.Def.args(Cf.core(k, v))
   few.to(Weigh(all, Nt.Side.call{}, k, v), Weigh(all, Nt.Side.value{}, k, v), Weigh(all, Nt.Side.tree{}, k, v), Least(Len(k), v),
-    Fe.funs.few(Pl.Plain.blocks(Nt.Side.call{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Cf.core(k, v)), Pl.Plain.blocks(Nt.Side.value{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.value{}, all, k, v), Cf.core(k, v)), Pl.Plain.blocks(Nt.Side.tree{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.tree{}, all, k, v), Cf.core(k, v)), Least(Len(k), v),
-      Pe.plain(Nt.Side.call{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Cf.core(k, v)), Pe.plain(Nt.Side.value{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.value{}, all, k, v), Cf.core(k, v)), Pe.plain(Nt.Side.tree{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.tree{}, all, k, v), Cf.core(k, v)),
-      Fe.any(Nv.Term.is_fun(v), Nv.Term.arity(v), Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Wa.Tab(Nt.Side.tree{}, all, k, v), k, v, Least(Len(k), v), Li.lin([Pg.Form.size.term(v), Len(k)], Nil{}, Li.Ex.add{Li.Ex.k{21n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, Li.Ex.k{3n}}}, {==}, {==}))))
+    Fe.funs.few(Wp.Blocks(fd, Nt.Side.call{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Cf.core(k, v)), Wp.Blocks(fd, Nt.Side.value{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.value{}, all, k, v), Cf.core(k, v)), Wp.Blocks(fd, Nt.Side.tree{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.tree{}, all, k, v), Cf.core(k, v)), Least(Len(k), v),
+      Pe.side(Nt.Side.call{}, Wa.Tab(Nt.Side.call{}, all, k, v), args, cd), Pe.side(Nt.Side.value{}, Wa.Tab(Nt.Side.value{}, all, k, v), args, cd), Pe.side(Nt.Side.tree{}, Wa.Tab(Nt.Side.tree{}, all, k, v), args, cd),
+      Wp.few.any(fd, Nv.Term.is_fun(v), Nv.Term.arity(v), Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Wa.Tab(Nt.Side.tree{}, all, k, v), k, v, Least(Len(k), v), Li.lin([Pg.Form.size.term(v), Len(k)], Nil{}, Li.Ex.add{Li.Ex.k{21n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, Li.Ex.k{3n}}}, {==}, {==}))))
 
 def funs(+all: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term) -> {Nat.is_le(Nat.mul(2n, Wa.Three(~Funs, all, Cf.core(k, v))), Least(Len(k), v)) == True{} : Bool}:
   Li.lin([Fo.Weight.funs(Weigh(all, Nt.Side.call{}, k, v)), Fo.Weight.funs(Weigh(all, Nt.Side.value{}, k, v)), Fo.Weight.funs(Weigh(all, Nt.Side.tree{}, k, v)), Least(Len(k), v), Funs(Cf.core(k, v), Wa.Obj(all, Nt.Side.call{}, Cf.core(k, v))), Funs(Cf.core(k, v), Wa.Obj(all, Nt.Side.value{}, Cf.core(k, v))), Funs(Cf.core(k, v), Wa.Obj(all, Nt.Side.tree{}, Cf.core(k, v)))], [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, Li.Hy{2n, Li.Ex.v{4n}, Li.Ex.v{0n}}, Li.Hy{2n, Li.Ex.v{5n}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{6n}, Li.Ex.v{2n}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}, Li.Ex.v{3n}, {==}, (K.p2.fst({Nat.is_le(Nat.mul(2n, Nat.add(Fo.Weight.funs(Weigh(all, Nt.Side.call{}, k, v)), Nat.add(Fo.Weight.funs(Weigh(all, Nt.Side.value{}, k, v)), Fo.Weight.funs(Weigh(all, Nt.Side.tree{}, k, v))))), Least(Len(k), v)) == True{} : Bool}, {Nat.is_le(Nat.mul(4n, Nat.add(Fo.Weight.labs(Weigh(all, Nt.Side.call{}, k, v)), Nat.add(Fo.Weight.labs(Weigh(all, Nt.Side.value{}, k, v)), Fo.Weight.labs(Weigh(all, Nt.Side.tree{}, k, v))))), Least(Len(k), v)) == True{} : Bool}, both(all, k, v)), (le.eq(Funs(Cf.core(k, v), Wa.Obj(all, Nt.Side.call{}, Cf.core(k, v))), Fo.Weight.funs(Weigh(all, Nt.Side.call{}, k, v)), count.is(Sl.Home.funs(Wa.Blocks(all, Nt.Side.call{}, Cf.core(k, v))))), (le.eq(Funs(Cf.core(k, v), Wa.Obj(all, Nt.Side.value{}, Cf.core(k, v))), Fo.Weight.funs(Weigh(all, Nt.Side.value{}, k, v)), count.is(Sl.Home.funs(Wa.Blocks(all, Nt.Side.value{}, Cf.core(k, v))))), (le.eq(Funs(Cf.core(k, v), Wa.Obj(all, Nt.Side.tree{}, Cf.core(k, v))), Fo.Weight.funs(Weigh(all, Nt.Side.tree{}, k, v)), count.is(Sl.Home.funs(Wa.Blocks(all, Nt.Side.tree{}, Cf.core(k, v))))), {==})))))

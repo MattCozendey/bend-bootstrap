@@ -20,9 +20,11 @@ import ../../Flat/impl.bend as Fa
 import ../../Flat/proofs/plain.bend as Pl
 import ../../Flat/proofs/good.bend as Gd
 import ../../Flat/proofs/sides.bend as Si
+import ../../Flat/proofs/whole_plain.bend as Wp
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../../Build/proofs/walk_bare.bend as B
+import ../../Build/proofs/whole.bend as Bw
 import ../impl.bend as Dr
 import ./rel.bend as R
 import ./val_kit.bend as K
@@ -71,18 +73,25 @@ def value.bare(n: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.Def, k: Bare(Fa.Def.va
 def plain.bare(+s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) -> Bare(Pl.Plain.blocks(s, sg, ns, d)):
   B.goods(Pl.Plain.blocks(s, sg, ns, d), Gd.Sigs{True{}, sg}, ns, Si.plain.goods(s, sg, ns, d))
 
+def plain.bare.with(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) -> Bare(Wp.Blocks(fd, s, sg, ns, d)):
+  B.goods(Wp.Blocks(fd, s, sg, ns, d), Gd.Sigs{True{}, sg}, ns, Wp.goods(fd, s, sg, ns, d))
+
 def side.bare(s: Nt.Side, +n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +g: T.Body.at(ds, k, v)) -> Bare(Bp.Def.blocks(Bd.Known.of(n, ds), s, Cf.core(k, v))):
   match s:
     case Nt.Side.call{}:
       call.bare(n, T.Infos.at(ds, k, v), T.Info.at(ds, k, v), Cf.code(ds, k, v),
         (%Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : Bare(Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), _, Cf.code(ds, k, v)));
-          plain.bare(Nt.Side.call{}, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v))))
+          (%Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : Bare(Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Pl.Def.args(Cf.core(k, v)), _));
+            plain.bare.with(Bw.Book.found(ds), Nt.Side.call{}, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v)))))
     case Nt.Side.value{}:
       value.bare(n, T.Infos.at(ds, k, v), T.Info.at(ds, k, v), Cf.code(ds, k, v),
         (%Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : Bare(Fa.Def.value(_, Cf.code(ds, k, v)));
-          plain.bare(Nt.Side.value{}, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v))))
+          (%Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : Bare(Fa.Def.value(Pl.Def.args(Cf.core(k, v)), _));
+            plain.bare.with(Bw.Book.found(ds), Nt.Side.value{}, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v)))))
     case Nt.Side.tree{}:
-      plain.bare(Nt.Side.tree{}, Nv.Sigs.of(ds), A.Known.infos(None{}, T.Names.at(k, v), ds), Cf.core(k, v))
+      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) :
+        Bare(Fa.Def.tree(A.Known.infos(None{}, T.Names.at(k, v), ds), _))
+      plain.bare.with(Bw.Book.found(ds), Nt.Side.tree{}, Nv.Sigs.of(ds), A.Known.infos(None{}, T.Names.at(k, v), ds), Cf.core(k, v))
 
 # The objects of a book, and its start
 # ------------------------------------

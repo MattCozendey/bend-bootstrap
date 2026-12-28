@@ -19,7 +19,9 @@ import ../../Naive/proofs/kit.bend as Nk
 import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
 import ../../Facts/impl.bend as Fx
+import ../../shared/wasm/kit.bend as Wk
 import ../impl.bend as Bd
+import ./whole_found.bend as Wf
 
 # the code that Build compiles for the defs ds, when fd says whether our solver found them
 def Book.code(fd: Bool, +ds: List<&2, Bk.Def>) -> List<&2, Cd.Def>:
@@ -47,7 +49,10 @@ def run.go(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step, +p: K.Dfs(kd, kd), +w: K.W
 
 # what our solver finds of the book ds: Bd.Known.found(Bd.Known.of(n, ds)), for each n
 def Book.found(+ds: List<&2, Bk.Def>) -> Bool:
-  Fx.Book.is_found(Fx.Trie.steps(Bd.Defs.of(ds)), ds)
+  Bool.and(Fx.Book.is_found(Bd.Known.work(Bd.Defs.of(ds)), ds), Fx.Book.is_whole(ds))
+
+def found.whole(+ds: List<&2, Bk.Def>, fd: {Book.found(ds) == True{} : Bool}) -> {Fx.Book.is_whole(ds) == True{} : Bool}:
+  Wk.and.r(Fx.Book.is_found(Bd.Known.work(Bd.Defs.of(ds)), ds), Fx.Book.is_whole(ds), fd)
 
 # the code of each of the defs ds, as Build compiles it (Bd.Def.code)
 def Defs.code(ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>) -> List<&2, Cd.Def>:
@@ -225,8 +230,8 @@ def run.whole(+n: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) ->
 # O3b (facts): when our solver finds the book, the value v at the end of its run gives the
 # bytes o just when its whole does. With W.bytes.whole, the whole run gives the same result
 def bytes.found(+m: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +n: Nat, +v: Cd.Val, +o: List<&2, Word(8n)>,
-  fd: {Bd.Known.found(Bd.Known.of(m, ds)) == True{} : Bool},
+  +fd: {Bd.Known.found(Bd.Known.of(m, ds)) == True{} : Bool},
   h: {Sp.Book.run(n, ds, i) == Cd.Step.done{v} : Cd.Step},
   b: {Sp.Val.bytes(W.Val.all(v)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) ->
   {Sp.Val.bytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
-  ?TODO
+  Wf.found.bytes(m, ds, i, n, v, o, fd, found.whole(ds, fd), h, b)

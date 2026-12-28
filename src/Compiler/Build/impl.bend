@@ -249,11 +249,23 @@ def Scope.of(+js: List<&2, List<&2, Word(8n)>>, ifs: Nm.Trie<Iface>) -> Scope:
 type Known is Data:
   Known{n: Nat, sg: Nm.Trie<Nv.Sig>, ifs: Nm.Trie<Iface>, fd: Bool}
 
+# the work k of %steps, or else a store of up to 2^24 terms, the most that the gate's own solver takes (Store.most of
+# src/Front/Gate/ask.bend). So a found program is found, and the code that rests on it is made, also with no %steps def
+def Work.or(k: Nat) -> Nat:
+  match k:
+    case 0n:
+      24n
+    case 1n+p:
+      1n+p
+
+def Known.work(t: Nm.Trie<Bk.Def>) -> Nat:
+  Work.or(Fx.Trie.steps(t))
+
 # what is known of the book ds
 def Known.of(n: Nat, +ds: List<&2, Bk.Def>) -> Known:
   +sg = Nv.Sigs.of(ds)
   +t = Defs.of(ds)
-  +fd = Fx.Book.is_found(Fx.Trie.steps(t), ds)
+  +fd = Bool.and(Fx.Book.is_found(Known.work(t), ds), Fx.Book.is_whole(ds))
   Known{n, sg, Defs.ifaces(ds, fd, sg, t), fd}
 
 def Known.sigs(kn: Known) -> Nm.Trie<Nv.Sig>:
