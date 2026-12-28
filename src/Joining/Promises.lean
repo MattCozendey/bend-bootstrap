@@ -205,6 +205,11 @@ def outLogOf (kn s d : Term) : Term :=
   App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Out.log")
     (App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)
 
+-- Out.obj(Known.out(kn, s, d)): the functions made for the side s of the def d
+def outObjOf (kn s d : Term) : Term :=
+  App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Out.obj")
+    (App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)
+
 -- Log.Perm(a, b): log b is a permutation of log a
 def logPermOf (a b : Term) : Term :=
   App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Log.Perm") a) b
@@ -778,6 +783,8 @@ theorem tells_law {t n : Term} {value : Bool} (hc : Book.Sound B) (h : tellsLaw.
     ((∃ (d lg : Term) (w : List UInt8), Runs B (defOf k (bookAfter before)) (Form.some d) ∧
       (Value B lg ∧ Has B lg logType) ∧
       (∃ q, Has B q (logPermOf (outLogOf (usedOf n (bookAfter before)) (sideOf value) d) lg)) ∧
+      (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+        Runs B (Form.some (outObjOf (usedOf n (bookAfter before)) (sideOf value) d)) v)) ∧
       Runs B X (bytes w) ∧ Runs B (tellLogOf lg) (bytes w)) ∨
     ∃ w : List UInt8, Runs B X (bytes w) ∧ Runs B unknownOf (bytes w) ∧
       Runs B (hasOf (sideOf value) k (usedOf n (bookAfter before)) (bookAfter before)) (Form.bool false)) := by
@@ -808,16 +815,27 @@ theorem tells_law {t n : Term} {value : Bool} (hc : Book.Sound B) (h : tellsLaw.
     obtain ⟨-, _, -, -, q1⟩ := (f d hd (csym c)).sigma hc hE
     obtain ⟨-, lg, vlg, hlg, f2⟩ := q1.sigma_at hc hE
     obtain ⟨-, qp, -, hqp, q2⟩ := (f2 lg hlg crefl).sigma hc hE
+    have hts : ∀ s, sub s t = t := ht.closed
+    have hns : ∀ s, sub s n = n := hn.closed
+    have hds : ∀ s, sub s d = d := hd.closed
+    have hlgs : ∀ s, sub s lg = lg := hlg.closed
     have hperm : Has B qp (logPermOf (outLogOf (usedOf n (bookAfter before)) (sideOf value) d) lg) := by
-      have hts : ∀ s, sub s t = t := ht.closed
-      have hns : ∀ s, sub s n = n := hn.closed
-      have hds : ∀ s, sub s d = d := hd.closed
-      have hlgs : ∀ s, sub s lg = lg := hlg.closed
       simpa only [logPermOf, outLogOf, usedOf, bookAfter, sideOf, runtimeOf, own, Term.sub, Env.sub, ctor, list, List.foldr,
         plain_texts.sub, plain_bool.sub, plain_bytes.sub, hts, hns, hds, hlgs] using hqp
-    obtain ⟨hX, w, r1, r2⟩ := same_bytes hc hT hS q2 (X := lastOf (servesOf t n (logAfter before quiet value k)))
+    have q2_env := q2.1
+    obtain ⟨tR, er, -, her, q3⟩ := q2.sigma hc hE
+    have eqr : Proved B _ (Eql _ _ _) := ⟨q2_env, ⟨er, her⟩, tR⟩
+    have hreplay : ∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+        Runs B (Form.some (outObjOf (usedOf n (bookAfter before)) (sideOf value) d)) v) := by
+      intro v hv
+      exact eqr.eq hc hv
+        (hX := by simp only [replayLogOf, knownOf, bookAfter, sideOf, Term.sub, Env.sub, ctor, list, List.foldr,
+          Form.nat, plain_texts.sub, plain_bool.sub, plain_bytes.sub, hts, hns, hds, hlgs])
+        (hZ := by simp only [Form.some, outObjOf, usedOf, bookAfter, sideOf, runtimeOf, own, Term.sub, Env.sub, ctor,
+          list, List.foldr, plain_texts.sub, plain_bool.sub, plain_bytes.sub, hts, hns, hds, hlgs])
+    obtain ⟨hX, w, r1, r2⟩ := same_bytes hc hT hS q3 (X := lastOf (servesOf t n (logAfter before quiet value k)))
       (Z := tellLogOf lg)
-    exact ⟨hX, .inl ⟨d, lg, w, r, ⟨vlg, hlg⟩, ⟨qp, hperm⟩, r1, r2⟩⟩
+    exact ⟨hX, .inl ⟨d, lg, w, r, ⟨vlg, hlg⟩, ⟨qp, hperm⟩, hreplay, r1, r2⟩⟩
   · have p1 := p.1
     obtain ⟨tE, e0, -, he0, q⟩ := p.sigma hc hE
     have e1 : Proved B _ (Eql _ _ _) := ⟨p1, ⟨e0, he0⟩, tE⟩
@@ -827,13 +845,16 @@ theorem tells_law {t n : Term} {value : Bool} (hc : Book.Sound B) (h : tellsLaw.
 -- the server tells the log: a host that has sent the requests before, of which none is a halt, then C, then requests quiet
 -- that only ask for parts and logs, and then asks for the log of a side of the def k, gets bytes w as the last reply. Either
 -- the book that before makes has a def d with the name k, and w is a permutation of the log of that side of d in a compile
--- of this book; or w says that nothing is known, and the program of the book has no functions of that side of k
+-- of this book that replays with no fuel on the source of d to the object that the compile made; or w says that nothing is
+-- known, and the program of the book has no functions of that side of k
 sound theorem the_server_tells_the_log {t n : Nat} {value : Bool} (hc : Book.check B = .ok ()) (h : tellsLaw.missing B = [])
     (on : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Form.texts before)) (Form.bool false))
     (only : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.are__quiet") (Form.texts quiet)) (Form.bool true)) :
     (∃ (d lg : Term) (w : List UInt8), Runs B (defOf k (bookAfter before)) (Form.some d) ∧
       (Value B lg ∧ Has B lg logType) ∧
       (∃ q, Has B q (logPermOf (outLogOf (usedOf (Form.nat n) (bookAfter before)) (sideOf value) d) lg)) ∧
+      (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+        Runs B (Form.some (outObjOf (usedOf (Form.nat n) (bookAfter before)) (sideOf value) d)) v)) ∧
       Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (logAfter before quiet value k))) (bytes w) ∧
       Runs B (tellLogOf lg) (bytes w)) ∨
     ∃ w : List UInt8, Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (logAfter before quiet value k))) (bytes w) ∧ Runs B unknownOf (bytes w) ∧

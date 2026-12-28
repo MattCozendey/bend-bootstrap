@@ -266,8 +266,8 @@ type Res.OkEquiv<-ns1: X.Names, -bk1: T.Book, -ns2: X.Names, -bk2: T.Book> is Ty
     own: @+x: U32 -> {Maybe.map(&2, T.Own, T.Own, c => Own.map_names(f, c), T.Book.own(bk1, x)) == T.Book.own(bk2, Rename.at(f, x)) : Maybe<&2, T.Own>},
     order_count: @+x: U32 -> {Count.u32(Book.order(bk1), x) == Count.u32(Book.order(bk2), Rename.at(f, x)) : Nat},
     order_n: {Book.count(bk1) == Book.count(bk2) : U32},
-    order_place: @+x: U32 -> {Tld.at_ok(bk1, x) == True{} : Bool} -> {Tld.at_ok(bk2, Rename.at(f, x)) == True{} : Bool},
-    order_deps: @+x: U32 -> @+y: U32 -> {Tld.uses(bk1, x, y) == True{} : Bool} -> {Before.u32(T.Book.names(bk1), y, x) == True{} : Bool} -> {Before.u32(T.Book.names(bk2), Rename.at(f, y), Rename.at(f, x)) == True{} : Bool}
+    order_place: @+x: U32 -> {Tld.at_ok(bk1, x) == Tld.at_ok(bk2, Rename.at(f, x)) : Bool},
+    order_deps: @+x: U32 -> @+y: U32 -> {Tld.uses(bk2, Rename.at(f, x), Rename.at(f, y)) == True{} : Bool} -> {Before.u32(T.Book.names(bk1), y, x) == Before.u32(T.Book.names(bk2), Rename.at(f, y), Rename.at(f, x)) : Bool}
   }
 
 def Res.Equiv(a: L.Res, b: L.Res) -> Type:

@@ -414,8 +414,8 @@ def res_equiv_refl(r: L.Res) -> S.Res.Equiv(r, r):
         +x => maybe_own_map_id(T.Book.own(bk, x)),
         +x => {==},
         {==},
-        +x => h => h,
-        +x => +y => _ => h => h}
+        +x => {==},
+        +x => +y => _ => {==}}
 
 def res_equiv_of_eq(+a: L.Res, -b: L.Res, e: {a == b : L.Res}) -> S.Res.Equiv(a, b):
   %e : S.Res.Equiv(a, _)

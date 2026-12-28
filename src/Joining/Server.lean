@@ -477,7 +477,8 @@ def moduleOf (rs : List (List UInt8)) : Term := App Q1 (Ref "Session_2f_Server_2
 -- 2. The module comes: for any requests before but H there is an n such that a host that sends them, then C, and then N
 --    n times has a last reply that starts with M. (The server takes 2^32 - 1 requests in all.)
 -- 3. The log is told: the host has sent any requests before but H, then C, then any N and G, and then G for one side of the
---    def k. The last reply r is a permutation of the log of that side in a compile of the book that before makes; or it says
+--    def k. The last reply r is a permutation of the log of that side in a compile of the book that before makes, and
+--    replaying that same log with no fuel on the source of the def gives the object that the compile made; or it says
 --    that nothing is known, and then the program of this book has no functions of that side of k.
 -- 4. The work is not done again: ks are names of a group of defs that, in the book that before makes, use no other names.
 --    The host has sent any requests before but H, then C, then any edits but H, then C again, and then W; and while it sent
@@ -501,6 +502,8 @@ sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Tru
         (∃ d lg, Runs B (defOf k (bookAfter before)) (Form.some d) ∧
           (Value B lg ∧ Has B lg logType) ∧
           (∃ q, Has B q (logPermOf (outLogOf (usedBy (bookAfter before)) (sideOf value) d) lg)) ∧
+          (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+            Runs B (Form.some (outObjOf (usedBy (bookAfter before)) (sideOf value) d)) v)) ∧
           Runs B (tellLogOf lg) (bytes r)) ∨
         (Runs B unknownOf (bytes r) ∧ Runs B (hasOf (sideOf value) k (usedBy (bookAfter before)) (bookAfter before)) (Form.bool false))) ∧
     (∀ before edits ks rs, before.length + edits.length + 3 < 2 ^ 32 → (∀ q ∈ before ++ edits, q.head? ≠ some (letter 'H')) →
@@ -592,9 +595,9 @@ sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Tru
         [letter 'G' :: letter (if value then 'v' else 'c') :: k])).length)) serverFuel (logAfter before quiet value k))) (bytes w)) : w = r :=
       bytes_inj (plain_conv (conv_trans (csym ⟨_, h.pars cl, .refl⟩) ⟨_, pr, .refl⟩) plain_bytes plain_bytes)
     refine ⟨r, hr, ?_⟩
-    rcases hor with ⟨d, lg, w, r1, hlg, hperm, r2, r3⟩ | ⟨w, r1, r2, r3⟩
+    rcases hor with ⟨d, lg, w, r1, hlg, hperm, hreplay, r2, r3⟩ | ⟨w, r1, r2, r3⟩
     · obtain rfl := same r2
-      exact .inl ⟨d, lg, r1, hlg, hperm, r3⟩
+      exact .inl ⟨d, lg, r1, hlg, hperm, hreplay, r3⟩
     · obtain rfl := same r1
       exact .inr ⟨r2, r3⟩
   · have p := more h (by simp only [List.length_append, List.length_cons, List.length_nil]; omega)
