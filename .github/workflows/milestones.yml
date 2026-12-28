@@ -183,13 +183,57 @@ jobs:
           bun tools/selfhost.ts "$RUNNER_TEMP/bend"
           cmp bin/seed.wasm "$RUNNER_TEMP/seed.wasm"
 
-  # the model of SPIR-V against Khronos' official tests, validator and optimizer (src/Spirv/tests). A merge also runs the slow tests
+  # what a user does: tools/compile.ts makes a module, and tools/run.ts runs it (src/Front/tests/io.ts); and what the modules cost,
+  # against those of the base's compiler (src/Compiler/bench/cost.ts)
+  modules:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Programs with IO
+        run: |
+          bun install --frozen-lockfile
+          bun src/Front/tests/io.ts "$RUNNER_TEMP/io"
+
+      - name: The cost of the modules
+        if: ${{ !cancelled() }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bun src/Compiler/bench/cost.ts "$RUNNER_TEMP/cost" "$BASE"
+
+  # the model of SPIR-V against Khronos' official tests, validator and optimizer (src/Spirv/tests). A merge also runs the slow
+  # tests, on Linux
   spirv:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, cc: clang-18, cxx: clang++-18 }
+          # its clang is the one of the image
+          - { os: windows-latest, cc: clang, cxx: clang++ }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
     env:
-      CC: gcc-13
-      CXX: g++-13
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -198,6 +242,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.0
+
+      # a compiler of another version needs another build
+      - name: The version of the compiler
+        run: echo "COMPILER=$("$CXX" --version | head -n 1 | tr -c 'A-Za-z0-9.\n' '-')" >> "$GITHUB_ENV"
 
       - name: Restore Khronos' code and its build
         uses: actions/cache@v4
@@ -208,11 +256,11 @@ jobs:
             ${{ runner.temp }}/spirv/tools
             ${{ runner.temp }}/spirv/googletest
             ${{ runner.temp }}/spirv/build
-          key: spirv-${{ hashFiles('src/Spirv/tests/spec.ts', 'src/Spirv/tests/khronos/**') }}
+          key: spirv-${{ matrix.os }}-${{ env.COMPILER }}-${{ hashFiles('src/Spirv/tests/spec.ts', 'src/Spirv/tests/khronos/**') }}
 
       - name: The tests of SPIR-V
         env:
-          SLOW: ${{ github.event_name == 'push' && '1' || '' }}
+          SLOW: ${{ github.event_name == 'push' && runner.os == 'Linux' && '1' || '' }}
         run: |
           bun install --frozen-lockfile
           for test in program random official validator; do

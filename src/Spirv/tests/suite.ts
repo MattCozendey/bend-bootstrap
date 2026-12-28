@@ -6,8 +6,8 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { getFileHash, getStamp, isKept } from "../../Shared/shared.ts";
-import { runCases } from "./cases.ts";
-import { getPrograms } from "./spec.ts";
+import { readFolder, runCases } from "./cases.ts";
+import { EXE, getPrograms } from "./spec.ts";
 
 // types
 
@@ -24,7 +24,7 @@ const NOT_DECODED = 2;
 // writes the tests that this compiled runner decodes, unless an earlier run wrote them with the same
 // programs. The others use instructions or types that the model does not have
 export const getOfficial = async (work: string, runner: string): Promise<Official> => {
-  const program = join(getPrograms(work, "official"), "official");
+  const program = join(getPrograms(work, "official"), `official${EXE}`);
   const folder = join(work, "official");
   const made = [program, runner].map(getFileHash).join(" ");
   if (!isKept(folder, made)) {
@@ -33,9 +33,9 @@ export const getOfficial = async (work: string, runner: string): Promise<Officia
     const written = Bun.spawnSync([program, "write", folder], { stderr: "inherit" });
     if (!written.success) throw Error(`${program} write: exit ${written.exitCode}`);
     writeFileSync(join(folder, "left.txt"), written.stdout);
-    const said = await runCases(runner, join(folder, "fast"));
+    const said = await runCases(runner, readFolder(join(folder, "fast")));
     const others = said.filter(({ out }) => out?.[0] === NOT_DECODED);
-    others.forEach(({ path }) => ["in", "spv"].forEach((end) => rmSync(`${path}.${end}`)));
+    others.forEach(({ name }) => ["in", "spv"].forEach((end) => rmSync(join(folder, "fast", `${name}.${end}`))));
     console.log(`${said.length - others.length} of ${said.length} official tests decode`);
     writeFileSync(getStamp(folder), made);
   }

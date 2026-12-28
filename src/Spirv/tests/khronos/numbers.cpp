@@ -1,5 +1,5 @@
-// numbers DIR SEED COUNT: COUNT shaders that do each operation on integers that our compiler uses, on random numbers and those
-// at the edges, as cases in the folder DIR. Khronos' optimizer and its test framework give the results that the model must give.
+// numbers FILE SEED COUNT: COUNT shaders that do each operation on integers that our compiler uses, on random numbers and those
+// at the edges, as cases in FILE. Khronos' optimizer and its test framework give the results that the model must give.
 #include <random>
 #include <sstream>
 #include "cases.hpp"
@@ -97,6 +97,7 @@ OpDecorate %memory Binding 0
     const auto *scalar = constants->GetConstantFromInst(folded)->AsScalarConstant();
     return scalar ? scalar->words()[0] : 0;
   };
+  std::ofstream cases(argv[1], std::ios::binary);
   for (size_t n = std::stoul(argv[3]); n > 0; n--) {
     Words before, after{0};
     for (uint32_t k = 0; k < results; k++) {
@@ -107,8 +108,7 @@ OpDecorate %memory Binding 0
       before.insert(before.end(), {x, y, 0});
       after.insert(after.end(), {x, y, z});
     }
-    const std::string path = std::string(argv[1]) + "/" + std::to_string(n);
-    writeCase(path, {{1, 1, 1}, 0, "main", {before}}, module);
-    write(path + ".want", toBytes(after));
+    addPart(cases, std::to_string(n) + ".in", getInput({{1, 1, 1}, 0, "main", {before}}, module));
+    addPart(cases, std::to_string(n) + ".want", toBytes(after));
   }
 }

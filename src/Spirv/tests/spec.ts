@@ -1,16 +1,19 @@
 // What the tests of the SPIR-V model take from Khronos, each at one commit: the official tests of
 // Vulkan, and the headers, the tools and googletest at the commits that the official tests and the
-// tools name (external/fetch_sources.py, DEPS). khronos/ builds our programs on them. The scripts run
-// on Linux (on Windows, in WSL), with git, cmake 3.22 or later, make, python3 and a C++ compiler:
+// tools name (external/fetch_sources.py, DEPS). khronos/ builds our programs on them. The scripts need
+// git, cmake 3.22 or later, Python 3 and a C++ compiler: the one that CC and CXX name, or else clang,
+// or else cmake's choice. On Linux they also need make. On Windows they need ninja, and the C++
+// libraries and the SDK of Visual Studio, where clang finds them, but no shell of Visual Studio. A tool
+// that is not on PATH there is taken from where the installers of LLVM and Visual Studio put it.
 //
 //   bun <the script> WORK
 
 // imports
 
-import { mkdirSync } from "node:fs";
+import { globSync, mkdirSync, openSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { join } from "node:path";
-import { REPO, run } from "../../Shared/shared.ts";
+import { delimiter, join } from "node:path";
+import { getPosixPath, REPO, run } from "../../Shared/shared.ts";
 
 // types
 
@@ -47,10 +50,35 @@ const PINS: Record<string, Pin> = {
   },
 };
 const HERE = import.meta.dir;
+const IS_WINDOWS = process.platform === "win32";
+// the end of the name of a program's file
+export const EXE = IS_WINDOWS ? ".exe" : "";
+// the folders where a tool can be: those of PATH first
+const FOLDERS = [
+  process.env.PATH,
+  ...(IS_WINDOWS
+    ? [
+        "C:/Program Files/LLVM/bin",
+        ...globSync("C:/Program Files/Microsoft Visual Studio/*/*/Common7/IDE/CommonExtensions/Microsoft/CMake/{CMake/bin,Ninja}"),
+      ]
+    : []),
+].join(delimiter);
+// clang, by the variables that name another to cmake
+const COMPILERS = Object.fromEntries(
+  Object.entries({ CC: "clang", CXX: "clang++", RC: "llvm-rc" }).map(([name, tool]) => [name, Bun.which(tool, { PATH: FOLDERS }) ?? undefined]),
+);
 // the most processes at a time, of a build and of the model
 export const JOBS = Math.min(6, availableParallelism());
 
 // functions
+
+// the path of a tool that the scripts cannot do without
+const getTool = (name: string): string => {
+  const path = Bun.which(name, { PATH: FOLDERS });
+  if (path !== null) return path;
+  console.error(`the tests of SPIR-V need ${name}, which is not on PATH: src/Spirv/tests/spec.ts says what they need`);
+  process.exit(1);
+};
 
 // clones the pin in the folder work; it is fetched only when the clone is not at the pinned commit
 const fetchPin = (work: string, name: string, { url, commit, paths }: Pin): void => {
@@ -62,7 +90,8 @@ const fetchPin = (work: string, name: string, { url, commit, paths }: Pin): void
   run({ cmd: ["git", "init", "-q", folder] });
   if (paths.length > 0) run({ cmd: git("sparse-checkout", "set", ...paths) });
   run({ cmd: git("fetch", "-q", "--depth", "1", ...filter, url, commit) });
-  run({ cmd: git("checkout", "-q", "--detach", "FETCH_HEAD") });
+  // the same bytes on each system: LF line endings
+  run({ cmd: git("-c", "core.autocrlf=input", "checkout", "-q", "--detach", "FETCH_HEAD") });
   if (getHead() !== commit) {
     console.error(`${folder} is not at ${commit} of ${url}`);
     process.exit(1);
@@ -75,15 +104,29 @@ export const getPrograms = (work: string, ...programs: readonly string[]): strin
   mkdirSync(work, { recursive: true });
   Object.entries(PINS).forEach(([name, pin]) => fetchPin(work, name, pin));
   const build = join(work, "build");
+  const cmake = getTool("cmake");
   run({
-    cmd: ["cmake", "-S", join(HERE, "khronos"), "-B", build, `-DWORK=${work}`, "-DCMAKE_BUILD_TYPE=Release"],
+    cmd: [
+      ...[cmake, "-S", join(HERE, "khronos"), "-B", build],
+      ...[`-DWORK=${getPosixPath(work)}`, "-DCMAKE_BUILD_TYPE=Release"],
+      ...(IS_WINDOWS ? ["-G", "Ninja", `-DCMAKE_MAKE_PROGRAM=${getTool("ninja")}`] : []),
+    ],
+    env: { ...COMPILERS, ...process.env },
     stdout: "ignore",
   });
   run({
-    cmd: ["cmake", "--build", build, "-j", String(JOBS), "--target", ...programs],
-    stdout: Bun.file(join(work, "build.log")),
+    cmd: [cmake, "--build", build, "-j", String(JOBS), "--target", ...programs],
+    stdout: openSync(join(work, "build.log"), "w"),
   });
   return join(build, "bin");
+};
+
+// runs these commands at the same time, without their output. Each must succeed, or else the script stops
+export const runAll = async (commands: readonly { readonly cmd: string[]; readonly env?: NodeJS.ProcessEnv }[]): Promise<void> => {
+  const codes = await Promise.all(commands.map((command) => Bun.spawn({ stdout: "ignore", stderr: "ignore", ...command }).exited));
+  const failed = commands.filter((_, k) => codes[k] !== 0);
+  failed.forEach(({ cmd }) => console.error(`${cmd[0]} failed`));
+  if (failed.length > 0) process.exit(1);
 };
 
 // compiles a runner of the model, name.bend next to this script, to a module in the folder work

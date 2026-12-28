@@ -1,5 +1,5 @@
-// mutate FROM TO SEED COUNT: the modules FROM/*.spv of the official tests, and COUNT copies with one or two random faults, as cases
-// for the validator in the folder TO, each with the verdict of spirv-val. The modules are without their notes, and in the narrow
+// mutate FROM FILE SEED COUNT: the modules FROM/*.spv of the official tests, and COUNT copies with one or two random faults, as cases
+// for the validator in FILE, each with the verdict of spirv-val. The modules are without their notes, and in the narrow
 // form that the model's validator asks for where that is easy, as it refuses a fault in another module for that form alone.
 #include <filesystem>
 #include <algorithm>
@@ -66,23 +66,24 @@ static void addFault(Module &module, uint32_t bound) {
 }
 
 int main(int, char **argv) {
-  const std::string from = argv[1], to = argv[2];
+  const std::string from = argv[1];
+  std::ofstream cases(argv[2], std::ios::binary);
   g_random.seed(std::stoul(argv[3]));
   std::set<std::string> paths;
   for (const auto &file : std::filesystem::directory_iterator(from))
-    if (file.path().extension() == ".spv" && file.file_size() < MAX_BYTES) paths.insert(file.path().stem());
+    if (file.path().extension() == ".spv" && file.file_size() < MAX_BYTES) paths.insert(file.path().stem().string());
   const std::vector<std::string> names(paths.begin(), paths.end());
-  const auto writeModule = [&to](const std::string &name, const Words &words) { writeCase(to + "/" + name, words, getFault(words)); };
+  const auto addModule = [&cases](const std::string &name, const Words &words) { addCase(cases, name, words, getFault(words)); };
   const auto readHead = [](const Words &words) { return Words(words.begin(), words.begin() + HEAD); };
   for (const std::string &name : names) {
     const Words words = toWords(read(from + "/" + name + ".spv"));
-    writeModule(name, getWords(readHead(words), getModule(words)));
+    addModule(name, getWords(readHead(words), getModule(words)));
   }
   for (size_t n = std::stoul(argv[4]); n > 0; n--) {
     const std::string name = pickFrom(names);
     const Words words = toWords(read(from + "/" + name + ".spv")), head = readHead(words);
     Module module = getModule(words);
     for (size_t faults = pick(4) ? 1 : 2; faults > 0; faults--) addFault(module, head[3]);
-    writeModule(name + "#" + std::to_string(n), getWords(head, module));
+    addModule(name + "#" + std::to_string(n), getWords(head, module));
   }
 }

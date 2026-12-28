@@ -11,7 +11,7 @@
 import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { getArgs } from "../../Shared/shared.ts";
-import { AS_ASKED, EXACT, MODE, runCases, SEED } from "./cases.ts";
+import { AS_ASKED, EXACT, MODE, readFolder, runCases, SEED } from "./cases.ts";
 import { getModel } from "./spec.ts";
 import { getOfficial, type Official } from "./suite.ts";
 
@@ -39,13 +39,13 @@ const getVerdicts = async (
   part: string,
   words: Readonly<Record<number, number>>,
 ): Promise<Verdicts> => {
-  const said = await runCases(runner, join(folder, part), words);
-  said.forEach(({ path, out }) => writeFileSync(`${path}.out`, out ?? ""));
+  const said = await runCases(runner, readFolder(join(folder, part)), words);
+  said.forEach(({ name, out }) => writeFileSync(join(folder, part, `${name}.out`), out ?? ""));
   const judged = Bun.spawnSync([program, "judge", folder], { stderr: "inherit" });
   return new Map(
     judged.stdout
       .toString()
-      .split("\n")
+      .split(/\r?\n/)
       .filter((line) => line.startsWith(`${part}/`))
       .map((line) => line.split("\t") as [string, string]),
   );

@@ -1,5 +1,6 @@
-// What our programs share. A case is a file X.in, the input of ../runner.bend. Next to it, X.bad says why spirv-val rejects
-// its module, and X.want is the output that the model must give.
+// What our programs share. A case X is some parts: X.in is the input of ../runner.bend, X.bad says why spirv-val rejects its
+// module, and X.want is the output that the model must give. Thousands of cases are in one file, as Windows can take
+// milliseconds to make a file: for each part a line with its name, a line with its size, and its bytes.
 #pragma once
 #include <cstdint>
 #include <fstream>
@@ -16,6 +17,9 @@ inline std::string read(const std::string &path) {
   std::ifstream file(path, std::ios::binary);
   return {std::istreambuf_iterator<char>(file), {}};
 }
+inline void addPart(std::ostream &cases, const std::string &name, const std::string &bytes) {
+  cases << name << "\n" << bytes.size() << "\n" << bytes;
+}
 inline std::string toBytes(const Words &words) { return {(const char *)words.data(), 4 * words.size()}; }
 // the last word is filled with zeros
 inline Words toWords(const std::string &bytes) {
@@ -30,7 +34,7 @@ struct Dispatch {
   std::string entry;
   std::vector<Words> buffers;  // at the bindings from 0 on
 };
-inline void writeCase(const std::string &path, const Dispatch &d, const Words &module) {
+inline std::string getInput(const Dispatch &d, const Words &module) {
   Words in = d.groups;
   const auto add = [&in](const Words &words) { in.insert(in.end(), words.begin(), words.end()); };
   const Words name = toWords(d.entry + '\0');
@@ -42,7 +46,7 @@ inline void writeCase(const std::string &path, const Dispatch &d, const Words &m
     add(d.buffers[k]);
   }
   add(module);
-  write(path + ".in", toBytes(in));
+  return toBytes(in);
 }
 
 // the name of the module's first entry point for compute shaders, or nothing
@@ -53,9 +57,9 @@ inline std::string getEntry(const Words &module) {
   return "";
 }
 // a case for the validator alone: its module, and why spirv-val rejects it (empty when it does not)
-inline void writeCase(const std::string &path, const Words &module, const std::string &fault) {
-  writeCase(path, {{0, 0, 0}, 0, getEntry(module), {}}, module);
-  if (!fault.empty()) write(path + ".bad", fault);
+inline void addCase(std::ostream &cases, const std::string &name, const Words &module, const std::string &fault) {
+  addPart(cases, name + ".in", getInput({{0, 0, 0}, 0, getEntry(module), {}}, module));
+  if (!fault.empty()) addPart(cases, name + ".bad", fault);
 }
 
 // why spirv-val rejects the module in the oldest Vulkan that takes its version, or nothing

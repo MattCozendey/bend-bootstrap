@@ -21,20 +21,27 @@ add_executable(numbers numbers.cpp)
 target_include_directories(numbers PRIVATE ${WORK}/tools ${CMAKE_BINARY_DIR}/tools ${WORK}/cts/framework/delibs/debase)
 target_link_libraries(numbers SPIRV-Tools-opt SPIRV-Tools-static)
 
-# the tests of the validator, whose calls of it go through ours (validator.cpp)
-set(KEEP_STATE "_ZN8spvtools3val36ValidateBinaryAndKeepValidationStateEPK13spv_context_tPK23spv_validator_options_tPKjmPP16spv_diagnostic_tPSt10unique_ptrINS0_17ValidationState_tESt14default_deleteISD_EE")
+# the tests of the validator, which call ours in its place (validator.cpp)
 foreach(part abcde capability limits fghijklmnop rstuvw)
   target_sources(test_val_${part} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/validator.cpp)
-  target_link_options(test_val_${part} PRIVATE -Wl,--wrap=spvValidate,--wrap=spvValidateWithOptions,--wrap=${KEEP_STATE})
+  target_compile_definitions(test_val_${part} PRIVATE spvValidate=caseValidate spvValidateWithOptions=caseValidateWithOptions
+    ValidateBinaryAndKeepValidationState=caseValidateAndKeepState)
 endforeach()
 
 # the official tests: only what makes and checks them, not what needs a device. So parts that nothing calls stay unresolved
+if(WIN32)
+  set(THREADS win32)
+  set(LINK_USED -Wl,/opt:ref -Wl,/force:unresolved)
+else()
+  set(THREADS unix)
+  set(LINK_USED -no-pie -Wl,--gc-sections -Wl,--unresolved-symbols=ignore-all)
+endif()
 set(CTS ${WORK}/cts)
 set(VULKAN ${CTS}/external/vulkancts)
 file(GLOB CTS_SOURCES
   ${CTS}/framework/common/*.cpp ${CTS}/framework/qphelper/*.c ${CTS}/framework/xexml/*.cpp
   ${CTS}/framework/delibs/decpp/*.cpp ${CTS}/framework/delibs/debase/*.c ${CTS}/framework/delibs/deutil/*.c
-  ${CTS}/framework/delibs/depool/*.c ${CTS}/framework/delibs/deimage/*.c ${CTS}/framework/delibs/dethread/unix/*.c
+  ${CTS}/framework/delibs/depool/*.c ${CTS}/framework/delibs/deimage/*.c ${CTS}/framework/delibs/dethread/${THREADS}/*.c
   ${VULKAN}/modules/vulkan/spirv_assembly/*.cpp ${VULKAN}/modules/vulkan/util/*.cpp
   ${VULKAN}/modules/vulkan/vktTestCase*.cpp ${VULKAN}/modules/vulkan/vktTestGroupUtil.cpp
   ${VULKAN}/framework/vulkan/vk*.cpp)
@@ -51,5 +58,5 @@ target_include_directories(official PRIVATE
   ${VULKAN}/modules/vulkan/compute ${VULKAN}/modules/vulkan/pipeline)
 target_compile_definitions(official PRIVATE DE_DEBUG=0 _GNU_SOURCE DEQP_TARGET_NAME="official")
 target_compile_options(official PRIVATE -O0 -w -ffunction-sections)
-target_link_options(official PRIVATE -no-pie -Wl,--gc-sections -Wl,--unresolved-symbols=ignore-all)
+target_link_options(official PRIVATE ${LINK_USED})
 target_link_libraries(official SPIRV-Tools-opt SPIRV-Tools-static)

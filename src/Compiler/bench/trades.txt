@@ -1,0 +1,2 @@
+# The costs that a pull request takes on purpose (cost.ts). Each line is a program, by how many percent more than on the
+# base it may take, and why. A line counts only in the pull request that adds it.

@@ -11,10 +11,10 @@
 
 // imports
 
-import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import { rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { getArgs, run } from "../../Shared/shared.ts";
-import { runCases } from "./cases.ts";
+import { readCases, runCases, writeCase } from "./cases.ts";
 import { getModel, getPrograms } from "./spec.ts";
 
 // constants
@@ -32,18 +32,18 @@ const programs = getPrograms(work, ...SETS.map(({ name }) => name));
 const runner = getModel(work, "runner");
 
 const failures = await Array.fromAsync(SETS, async ({ name, count }) => {
+  const cases = join(work, `${name}.cases`);
   const folder = join(work, name);
   rmSync(folder, { recursive: true, force: true });
-  mkdirSync(folder);
-  run({ cmd: [join(programs, name), folder, process.env.SEED ?? "1", process.env.COUNT ?? count] });
-  const said = await runCases(runner, folder);
-  const wrong = said.filter(({ path, out }) => !out || !readFileSync(`${path}.want`).equals(out));
+  run({ cmd: [join(programs, name), cases, process.env.SEED ?? "1", process.env.COUNT ?? count] });
+  const said = await runCases(runner, readCases(cases));
+  const wrong = said.filter(({ parts, out }) => !out || !parts.want?.equals(out));
   // the first byte that the model gives is not 0 when it does not cover the shader, as for a race
-  const refused = said.filter(({ path }) => readFileSync(`${path}.want`)[0] !== 0);
+  const refused = said.filter(({ parts }) => parts.want?.[0] !== 0);
   console.log(`${name}: ${said.length} shaders, ${refused.length} with a race; ${wrong.length} mismatches`);
   return [
     ...(said.length > 0 ? [] : [`${name}: no shaders`]),
-    ...wrong.map(({ path, out }) => `${path}: the model gives ${out?.toHex() ?? "nothing"}`),
+    ...wrong.map((one) => `${writeCase(folder, one)}: the model gives ${one.out?.toHex() ?? "nothing"}`),
   ];
 });
 failures.flat().forEach((failure) => console.log(`FAILED ${failure}`));

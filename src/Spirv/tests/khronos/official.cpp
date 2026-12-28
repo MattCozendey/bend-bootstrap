@@ -15,6 +15,12 @@
 static std::string g_mode, g_dir, g_path;
 // only the tests of OpFmaKHR on 65,535 groups have more, up to 19 MB each
 static const size_t MAX_WORDS = 1 << 18;
+// the file of Khronos' log, which nobody reads
+#ifdef _WIN32
+static const char *const NOWHERE = "NUL";
+#else
+static const char *const NOWHERE = "/dev/null";
+#endif
 
 struct HostMemory : vk::Allocation {
   HostMemory(void *bytes) : vk::Allocation(vk::VkDeviceMemory(), 0, bytes) {}
@@ -57,7 +63,7 @@ static std::string writeTest(const ComputeShaderSpec &spec, const std::string &p
     if (!optimizer.Run(module.data(), module.size(), &module)) throw std::runtime_error("no spec constants: " + path);
   }
   const auto &groups = spec.numWorkGroups;
-  writeCase(path, {{groups[0], groups[1], groups[2]}, 0, spec.entryPoint, buffers}, module);
+  write(path + ".in", getInput({{(uint32_t)groups[0], (uint32_t)groups[1], (uint32_t)groups[2]}, 0, spec.entryPoint, buffers}, module));
   write(path + ".spv", toBytes(module));
   return "";
 }
@@ -82,7 +88,7 @@ static const char *getVerdict(const ComputeShaderSpec &spec, const std::string &
   }
   std::vector<AllocationSp> memories;
   for (std::string &output : outputs) memories.push_back(AllocationSp(new HostMemory(output.data())));
-  static tcu::TestLog log("/dev/null");
+  static tcu::TestLog log(NOWHERE);
   return spec.verifyIO(spec.inputs, memories, spec.outputs, log) ? "pass by its own check" : "WRONG by its own check";
 }
 
@@ -147,7 +153,7 @@ int main(int, char **argv) {
   const char *const words[] = {"official"};
   command.parse(1, words);
   tcu::DirArchive archive(".");
-  tcu::TestLog log("/dev/null");
+  tcu::TestLog log(NOWHERE);
   tcu::TestContext context(*(tcu::Platform *)nullptr, archive, log, command, nullptr);
   auto *tests = new tcu::TestCaseGroup(context, "compute");
   vkt::SpirVAssembly::createComputeChildren(tests);

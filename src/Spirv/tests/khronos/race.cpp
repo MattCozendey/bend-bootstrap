@@ -1,5 +1,5 @@
-// race DIR SEED COUNT: COUNT random small shaders, of 2 to 4 lanes that load, store and add to 1 to 3 words, as cases in the
-// folder DIR. Each has the output that the model must give, by the definition of a race: that the model does not cover the
+// race FILE SEED COUNT: COUNT random small shaders, of 2 to 4 lanes that load, store and add to 1 to 3 words, as cases in
+// FILE. Each has the output that the model must give, by the definition of a race: that the model does not cover the
 // dispatch when it has one, or else the words at the end.
 #include <numeric>
 #include <random>
@@ -123,20 +123,21 @@ static Words getOutput(const Program &program, uint32_t words, uint32_t seed) {
 
 int main(int, char **argv) {
   g_random.seed(std::stoul(argv[2]));
+  std::ofstream cases(argv[1], std::ios::binary);
   for (size_t n = std::stoul(argv[3]); n > 0; n--) {
     const uint32_t words = 1 + (pick(4) + 1) / 2, seed = pick(10) ? 1 + pick(60000) : 0;
     const std::string &mix = MIXES[pick(std::size(MIXES))];
     Program program(1 + std::max<size_t>(pick(4), 1));
     for (auto &lane : program)
       for (size_t k = 1 + pick(5); k > 0; k--) lane.push_back({mix[pick(mix.size())], (uint32_t)pick(words)});
-    const std::string path = std::string(argv[1]) + "/" + std::to_string(n), assembly = getAssembly(program, words);
+    const std::string name = std::to_string(n), assembly = getAssembly(program, words);
     Words module;
     if (!spvtools::SpirvTools(SPV_ENV_UNIVERSAL_1_5).Assemble(assembly, &module) || !getFault(module).empty()) {
       fprintf(stderr, "not a valid shader:\n%s", assembly.c_str());
       return 1;
     }
-    writeCase(path, {{1, 1, 1}, seed, "main", {Words(words)}}, module);
-    write(path + ".want", toBytes(getOutput(program, words, seed)));
-    write(path + ".spvasm", assembly);
+    addPart(cases, name + ".in", getInput({{1, 1, 1}, seed, "main", {Words(words)}}, module));
+    addPart(cases, name + ".want", toBytes(getOutput(program, words, seed)));
+    addPart(cases, name + ".spvasm", assembly);
   }
 }
