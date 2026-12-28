@@ -33,7 +33,6 @@ import ./impl.bend as I
 import ../laws.bend as La
 import ../../spec.bend as D
 
-import ./top_core.bend as Co
 import ./top_data.bend as Da
 import ./top_over.bend as Ov
 
@@ -425,7 +424,7 @@ def labs_named(-N: Mg.Names, +n: Tw.Names<N>, -k: Mg.Name, -w: Mg.Rows, -t: U32,
     case Mg.Labs.none{ex, eq}:
       Mg.Labs.none{ex, eq}
     case Mg.Labs.more{m, +a, +b, c, +js, in, km, +na, ne, p, eq}:
-      Mg.Labs.more{m, a, b, c, js, in, km, has_named(N, n, k, a, na), ne, labs_named(N, n, k, w, S.Ref.at(b), js, p),
+      Mg.Labs.more{m, a, b, c, js, in, km, has_named(N, n, k, a, na), ne, labs_named(N, n, k, w, Mg.Idx(b), js, p),
         (%Equal.sym(Mg.Name, Mg.Names.get(Named(N, k), a), Mg.Names.get(N, a), get_named(N, n, k, a, na)) : {ks == Con{_, js} : List<&2, Mg.Name>}; eq)}
 
 type Live<-t: U32> is Data:
@@ -455,7 +454,7 @@ def is_named_go(-N: Mg.Names, +no: St.NamesOk<N>, +n: Tw.Names<N>, -k: Mg.Name, 
       Mg.Is.abc{m, a, b, c, X, Y, Z, f, r, is_named_go(N, no, n, k, w, a, X, px, Live{a, {==}}), is_named_go(N, no, n, k, w, b, Y, py, Live{b, {==}}), is_named_go(N, no, n, k, w, c, Z, pz, Live{c, {==}}),
         eq}
     case Mg.Is.labs{+ks, f, ok, p, eq} _:
-      Mg.Is.labs{ks, f, ok, labs_named(N, n, k, w, S.Ref.at(t), ks, p), eq}
+      Mg.Is.labs{ks, f, ok, labs_named(N, n, k, w, Mg.Idx(t), ks, p), eq}
 
 def is_named(-N: Mg.Names, +no: St.NamesOk<N>, -k: Mg.Name, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>) -> Mg.Is<Named(N, k), w, t, T>:
   is_named_go(N, no, names_of(N, no), k, w, t, T, p, Live{t, {==}})
@@ -619,10 +618,10 @@ def ok_named.go(
   tb: Fz.Table<N, ds, w, St.World.defs(St.M.w(m))>
 ) -> St.Ok<Rr.Cx(Named(N, k), ds, d), w, m>:
   match m tb:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}} Fz.Table{+dn1, +fd1, +fn1, ln1, de1}:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}} Fz.Table{+dn1, +fd1, +fn1, ln1, de1}:
       +ed = full_one(S.Def, dn, dn1, defs, fd, fd1)
-      Fz.reads(N, ds, Named(N, k), ds, w, d, rows, heads, mask, weak, n, g, new, left, left, book, bm, defs, defs, same, seen, log, logged, turn, mark, open, ok, u => uncut_named(N, no, k, u),
-        names_named(N, no, k, nk, so), Fz.room_of(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok),
+      Fz.reads(N, ds, Named(N, k), ds, w, d, rows, heads, mask, weak, n, g, new, left, left, book, bm, defs, defs, same, seen, log, logged, turn, mark, wtop, wera, open, ok, u => uncut_named(N, no, k, u),
+        names_named(N, no, k, nk, so), Fz.room_of(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok),
         dn1, fd1, fn1, (%Equal.sym(Nat, List.length(&2, Mg.Name, Named(N, k)), 1n+List.length(&2, Mg.Name, N), len_named(N, k)) : {Nat.is_le(_, P.Pow(dn1)) == True{} : Bool}; (%ed : {Nat.is_le(1n+List.length(&2, Mg.Name, N), P.Pow(_)) == True{} : Bool}; K.lt.le(List.length(&2, Mg.Name, N), P.Pow(dn), ln))),
         defs_named(P.Pow(dn1), N, no, ds, w, k, defs, de1))
 

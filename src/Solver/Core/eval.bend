@@ -339,25 +339,138 @@ def Spine.close(xs: Args, r: S.St & U32) -> S.St & U32:
       (s, h) = r
       Spine.close(rest, S.Mk.app(s, q, h, x))
 
+# Facts of all defs
+# -----------------
+#
+# What holds for terms of the book or of its arena (store.bend), whatever def is checked: their weak heads, in the
+# upper half of the table of weak heads, and the facts of the kinds below, in the upper half of the table of
+# comparisons. A fact is kept only when no step was missing and no opaque def unfolded, and its stamp names its kind
+# and the era of the World: a check of one def alone (impl.bend) starts a new era, so what it read is in its log
+
+def FACT.weak() -> U32:
+  3
+
+# a and b convert
+def FACT.same() -> U32:
+  1
+
+# a has the type b
+def FACT.type() -> U32:
+  2
+
+# no index around it, and of the book or of its arena
+def Fact.is_far(+t: U32) -> Bool:
+  U32.is_zero(U32.and(t, 3758096384))
+
+# the stamp of the facts of the kind k that this check may read and keep, or 0 when it unfolds opaque defs or the era
+# is 0: the book of the search and of the parser can change, and there no fact is kept
+def World.stamp(w: S.World, +k: U32) -> S.World & U32:
+  match w:
+    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, +era, +open}:
+      (S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, Bool.pick(U32, Bool.or(open, U32.is_zero(era)), 0, U32.add(U32.shln(era, 2n), k)))
+
+def Fact.slot(+k: U32, a: U32, b: U32) -> U32:
+  U32.or(U32.and(S.Hash.of(U32.add(9, k), a, b, 0), 524286), 524288)
+
+def Fact.got(r: Array<S.Same> & S.Same, +stamp: U32, +a: U32, +b: U32, book: Array<S.Head>, bm: U32, defs: Array<S.Def>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, top: U32, era: U32, open: Bool) -> S.World & U32:
+  (same, x) = r
+  S.Same{g2, a2, b2, v} = x
+  (S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open},
+   Bool.pick(U32, U32.is_zero(U32.or(U32.xor(g2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)))), v, 0))
+
+def Fact.world(r: S.World & U32, +k: U32, +a: U32, +b: U32) -> S.World & U32:
+  (w, +stamp) = r
+  S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open} = w
+  Fact.got(Array.get(S.Same, same, Fact.slot(k, a, b)), stamp, a, b, book, bm, defs, seen, log, logged, turn, mark, top, era, open)
+
+def Fact.seen(r: S.World & U32, rows: Array<S.Row>, left: U32, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32) -> S.St & U32:
+  (w, v) = r
+  (S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, v)
+
+# the value of the fact of the kind k on a and b, 0 when none is known
+def Fact.get(s: S.St, +k: U32, a: U32, b: U32) -> S.St & U32:
+  match s:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
+      Fact.seen(Fact.world(World.stamp(w, k), k, a, b), rows, left, heads, mask, weak, n, g, new)
+
+def Fact.put.if(ok: Bool, same: Array<S.Same>, +k: U32, +stamp: U32, +a: U32, +b: U32, r: U32) -> Array<S.Same>:
+  match ok:
+    case True{}:
+      Array.set(S.Same, same, Fact.slot(k, a, b), S.Same{stamp, a, b, r})
+    case False{}:
+      same
+
+def Fact.kept(r: S.World & U32, +left: U32, +k: U32, +a: U32, +b: U32, v: U32) -> S.World:
+  (w, +stamp) = r
+  S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open} = w
+  S.World{
+    book, bm, defs, Fact.put.if(Bool.not(U32.is_zero(U32.mul(stamp, left))), same, k, stamp, a, b, v), seen, log, logged, turn,
+    mark, top, era, open}
+
+# the fact of the kind k on a and b has the value v, which is not 0
+def Fact.put(s: S.St, +k: U32, a: U32, b: U32, v: U32) -> S.St:
+  match s:
+    case S.St{rows, +left, S.Stay{heads, mask, weak, n, g, new, w}}:
+      S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, Fact.kept(World.stamp(w, k), left, k, a, b, v)}}
+
 # Weak heads that are known
 # -------------------------
 
 def Weak.slot(t: U32) -> U32:
   U32.and(t, 1048575)
 
-def Weak.keep(s: S.St, +t: U32, r: U32) -> S.St:
+def Weak.far(+t: U32) -> U32:
+  U32.or(Weak.slot(t), 1048576)
+
+def Weak.keep.if(ok: Bool, weak: Array<S.Weak>, +stamp: U32, +t: U32, r: U32) -> Array<S.Weak>:
+  match ok:
+    case True{}:
+      Array.set(S.Weak, weak, Weak.far(t), S.Weak{stamp, t, r})
+    case False{}:
+      weak
+
+def Weak.keep.at(r: S.World & U32, rows: Array<S.Row>, +left: U32, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, +g: U32, new: U32, +t: U32, +x: U32) -> S.St:
+  (w, +stamp) = r
+  S.St{
+    rows, left,
+    S.Stay{
+      heads, mask,
+      Weak.keep.if(
+        Bool.and(Bool.not(U32.is_zero(U32.mul(stamp, left))), Fact.is_far(U32.or(t, x))),
+        Array.set(S.Weak, weak, Weak.slot(t), S.Weak{g, t, x}), stamp, t, x),
+      n, g, new, w}}
+
+# the weak head r of t, for this def, and for all defs when both are of the book or its arena
+def Weak.keep(s: S.St, +t: U32, +r: U32) -> S.St:
   match s:
-    case S.St{rows, left, S.Stay{heads, mask, weak, n, +g, new, w}}:
-      S.St{rows, left, S.Stay{heads, mask, Array.set(S.Weak, weak, Weak.slot(t), S.Weak{g, t, r}), n, g, new, w}}
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
+      Weak.keep.at(World.stamp(w, FACT.weak()), rows, left, heads, mask, weak, n, g, new, t, r)
 
 def Weak.hit(x: S.Weak, g: U32, t: U32) -> U32:
   match x:
     case S.Weak{g2, t2, r}:
       Bool.pick(U32, U32.is_zero(U32.or(U32.xor(g, g2), U32.xor(t, t2))), r, 0)
 
-def Weak.got(r: Array<S.Weak> & S.Weak, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, n: U32, +g: U32, new: U32, left: U32, w: S.World, t: U32) -> S.St & U32:
+def Weak.all(r: Array<S.Weak> & S.Weak, stamp: U32, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, n: U32, g: U32, new: U32, left: U32, w: S.World, t: U32) -> S.St & U32:
   (weak, x) = r
-  (S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, Weak.hit(x, g, t))
+  (S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, Weak.hit(x, stamp, t))
+
+def Weak.of.all(r: S.World & U32, weak: Array<S.Weak>, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, n: U32, g: U32, new: U32, left: U32, +t: U32) -> S.St & U32:
+  (w, stamp) = r
+  Weak.all(Array.get(S.Weak, weak, Weak.far(t)), stamp, rows, heads, mask, n, g, new, left, w, t)
+
+# none: this def does not know it
+def Weak.near(none: Bool, hit: U32, weak: Array<S.Weak>, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, n: U32, g: U32, new: U32, left: U32, w: S.World, +t: U32) -> S.St & U32:
+  match none:
+    case True{}:
+      Weak.of.all(World.stamp(w, FACT.weak()), weak, rows, heads, mask, n, g, new, left, t)
+    case False{}:
+      (S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, hit)
+
+def Weak.got(r: Array<S.Weak> & S.Weak, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, n: U32, +g: U32, new: U32, left: U32, w: S.World, +t: U32) -> S.St & U32:
+  (weak, x) = r
+  +hit = Weak.hit(x, g, t)
+  Weak.near(Bool.and(U32.is_zero(hit), Fact.is_far(t)), hit, weak, rows, heads, mask, n, g, new, left, w, t)
 
 # the weak head of t, or 0 when it is not known
 def Weak.get(s: S.St, +t: U32) -> S.St & U32:
@@ -374,21 +487,21 @@ type Got is Type:
 
 def Log.if(
   old: Bool, seen: Array<U32>, log: Array<U32>, +logged: U32, +k: U32, +turn: U32,
-  book: Array<S.Head>, bm: U32, defs: Array<S.Def>, same: Array<S.Same>, mark: U32, open: Bool
+  book: Array<S.Head>, bm: U32, defs: Array<S.Def>, same: Array<S.Same>, mark: U32, wtop: U32, wera: U32, open: Bool
 ) -> S.World:
   match old:
     case True{}:
-      S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}
+      S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}
     case False{}:
       S.World{
-        book, bm, defs, same, Array.set(U32, seen, k, turn), Array.set(U32, log, logged, k), U32.inc(logged), turn, mark, open}
+        book, bm, defs, same, Array.set(U32, seen, k, turn), Array.set(U32, log, logged, k), U32.inc(logged), turn, mark, wtop, wera, open}
 
 def Log.at(
   r: Array<U32> & U32, log: Array<U32>, logged: U32, k: U32, +turn: U32,
-  book: Array<S.Head>, bm: U32, defs: Array<S.Def>, same: Array<S.Same>, mark: U32, open: Bool
+  book: Array<S.Head>, bm: U32, defs: Array<S.Def>, same: Array<S.Same>, mark: U32, wtop: U32, wera: U32, open: Bool
 ) -> S.World:
   (seen, x) = r
-  Log.if(U32.is_eq(x, turn), seen, log, logged, k, turn, book, bm, defs, same, mark, open)
+  Log.if(U32.is_eq(x, turn), seen, log, logged, k, turn, book, bm, defs, same, mark, wtop, wera, open)
 
 # the def under the name k, and in the log that its type (part 0) or its body (part 1) was read
 # what the book has for a part of a def, and the book after the read
@@ -397,20 +510,20 @@ type Seen is Type:
 
 def Def.view(
   r: Array<S.Def> & S.Def, k: U32, part: U32, body: Bool,
-  book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, +open: Bool
+  book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, wtop: U32, wera: U32, +open: Bool
 ) -> Seen:
   (defs, x) = r
   S.Def{_, ty, v, +f} = x
   +key = U32.add(U32.shl(k), part)
   Seen{
-    Log.at(Array.get(U32, seen, key), log, logged, key, turn, book, bm, defs, same, mark, open),
+    Log.at(Array.get(U32, seen, key), log, logged, key, turn, book, bm, defs, same, mark, wtop, wera, open),
     Bool.pick(U32, body, Bool.pick(U32, Bool.and(Bool.not(open), U32.is_eq(U32.and(f, 1), 1)), 0, v), ty),
     U32.shr(f)}
 
 def Def.world(w: S.World, +k: U32, part: U32, body: Bool) -> Seen:
   match w:
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
-      Def.view(Array.get(S.Def, defs, k), k, part, body, book, bm, same, seen, log, logged, turn, mark, open)
+    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
+      Def.view(Array.get(S.Def, defs, k), k, part, body, book, bm, same, seen, log, logged, turn, mark, wtop, wera, open)
 
 def Def.seen(
   sn: Seen, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32

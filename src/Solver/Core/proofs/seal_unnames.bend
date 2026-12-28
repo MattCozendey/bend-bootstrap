@@ -31,7 +31,6 @@ import ./store_keep.bend as Sk
 import ./impl.bend as I
 import ../laws.bend as La
 import ../../spec.bend as D
-import ./top_core.bend as Co
 import ./top_data.bend as Da
 import ./top_over.bend as Ov
 import ./known_terms.bend as Kt
@@ -143,7 +142,7 @@ def labs_unshut(-N: Mg.Names, +n: Pc.Split<N>, -w: Mg.Rows, -t: U32, -ls: List<&
       Mg.Labs.none{ex, eq}
     case Mg.Labs.more{m, +a, +b, c, +js, in, km, +na, ne, p, eq}:
       +hn = has_unshut(N, n, a, na)
-      Mg.Labs.more{m, a, b, c, js, in, km, hn, ne, labs_unshut(N, n, w, S.Ref.at(b), js, p),
+      Mg.Labs.more{m, a, b, c, js, in, km, hn, ne, labs_unshut(N, n, w, Mg.Idx(b), js, p),
         (%Sn.get_shut(N, n, a, hn) : {ls == Con{_, js} : List<&2, Mg.Name>}; eq)}
 
 def made1(k: Nat, -N: Mg.Names, +no: St.NamesOk<N>, +n: Pc.Split<N>, -m: U32, -a: U32, -X: Bk.Term) -> {Mg.Made1(Sn.Shuts(N), k, m, a, X) == Mg.Made1(N, k, m, a, X) : Bk.Term}:
@@ -174,7 +173,7 @@ def is_unshut_go(-N: Mg.Names, +no: St.NamesOk<N>, +n: Pc.Split<N>, -w: Mg.Rows,
       Mg.Is.abc{m, a, b, c, X, Y, Z, f, r, is_unshut_go(N, no, n, w, a, X, px, Pc.Live{a, {==}}), is_unshut_go(N, no, n, w, b, Y, py, Pc.Live{b, {==}}), is_unshut_go(N, no, n, w, c, Z, pz, Pc.Live{c, {==}}),
         eq}
     case Mg.Is.labs{+ls, f, ok, p, eq} _:
-      Mg.Is.labs{ls, f, ok, labs_unshut(N, n, w, S.Ref.at(t), ls, p), eq}
+      Mg.Is.labs{ls, f, ok, labs_unshut(N, n, w, Mg.Idx(t), ls, p), eq}
 
 # what a term means under the names with the mark, it means under the names
 def is_unshut(-N: Mg.Names, +no: St.NamesOk<N>, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Mg.Is<Sn.Shuts(N), w, t, T>) -> Mg.Is<N, w, t, T>:

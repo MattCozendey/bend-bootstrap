@@ -64,8 +64,8 @@ def long_end(-bs: Bytes(), -r: C.Reply, -m: Nat, a: Long<bs, r, m>) -> {List.len
       el
 
 # the reply to the question for n defs from the index from on
-def Said(from: U32, n: U32, c: C.Core) -> C.Reply:
-  C.Reply.end(C.Core.check(U32.to_nat(n), from, C.Reply{Nil{}, C.Core.freeze(c)}))
+def Said(from: U32, +n: U32, c: C.Core) -> C.Reply:
+  C.Reply.end(C.Core.check(U32.to_nat(n), from, C.Reply{Nil{}, C.Core.era(U32.is_eq(n, 1), C.Core.freeze(c))}))
 
 def ask_is(+from: U32, +n: U32, -c: C.Core) -> {C.Core.run(La.Command.ask(from, n), c) == Said(from, n, c) : C.Reply}:
   %Equal.sym(C.Num, C.Num.next(C.Bytes.four(from, C.Bytes.four(n, Nil{}))), C.Num{from, C.Bytes.four(n, Nil{})}, Fo.next_four(from, C.Bytes.four(n, Nil{}))) : {C.Core.ask(c, _) == Said(from, n, c) : C.Reply}
@@ -77,9 +77,10 @@ def ask_letters(+cs: List<&2, Bytes()>, +n: U32) -> {List.length(&2, Word(8n), V
   %Equal.sym(C.Reply, C.Core.run(La.Command.ask(0, n), La.Core.after(cs, C.Core.first())), Said(0, n, La.Core.after(cs, C.Core.first())), ask_is(0, n, La.Core.after(cs, C.Core.first()))) :
     {List.length(&2, Word(8n), V.Bytes.drop(12n, La.Reply.bytes(_))) == U32.to_nat(n) : Nat}
   %K.add.zero(U32.to_nat(n)) : {List.length(&2, Word(8n), V.Bytes.drop(12n, La.Reply.bytes(Said(0, n, La.Core.after(cs, C.Core.first()))))) == _ : Nat}
-  long_end(La.Commands.book(cs, Nil{}), C.Core.check(U32.to_nat(n), 0, C.Reply{Nil{}, C.Core.freeze(La.Core.after(cs, C.Core.first()))}), Nat.add(U32.to_nat(n), 0n),
-    long_all(U32.to_nat(n), La.Commands.book(cs, Nil{}), 0, Nil{}, C.Core.freeze(La.Core.after(cs, C.Core.first())),
-      Tl.freeze(La.Commands.book(cs, Nil{}), La.Core.after(cs, C.Core.first()), Tl.after(cs, Nil{}, C.Core.first(), Tl.first()))))
+  long_end(La.Commands.book(cs, Nil{}), C.Core.check(U32.to_nat(n), 0, C.Reply{Nil{}, C.Core.era(U32.is_eq(n, 1), C.Core.freeze(La.Core.after(cs, C.Core.first())))}), Nat.add(U32.to_nat(n), 0n),
+    long_all(U32.to_nat(n), La.Commands.book(cs, Nil{}), 0, Nil{}, C.Core.era(U32.is_eq(n, 1), C.Core.freeze(La.Core.after(cs, C.Core.first()))),
+      Tl.ask_era(La.Commands.book(cs, Nil{}), U32.is_eq(n, 1), C.Core.freeze(La.Core.after(cs, C.Core.first())),
+        Tl.freeze(La.Commands.book(cs, Nil{}), La.Core.after(cs, C.Core.first()), Tl.after(cs, Nil{}, C.Core.first(), Tl.first())))))
 
 # A letter 1
 # ----------

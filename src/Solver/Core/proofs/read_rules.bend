@@ -179,7 +179,7 @@ type RuledIs<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: U32, -x: S.De
   RuledIs{d: St.DefOk<N, ds, w, k, x>, b: When<g, BodyIs<ds, Mg.Names.get(N, k), KT, F>>}
 
 def ruled(
-  +N: Mg.Names, +uc: St.Uncut(N), -ds: List<&2, Bk.Def>, -w: Mg.Rows, -q: Bool, -rows: Ar.Tree<S.Row>, rk: St.Rows.Ok(q, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term, +F: U32, +fg: Flags<F>,
+  +N: Mg.Names, +uc: St.Uncut(N), -ds: List<&2, Bk.Def>, -w: Mg.Rows, -q: Bool, -rows: Ar.Tree<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term, +F: U32, +fg: Flags<F>,
   pb: Mg.Is<N, w, body, KT>, ru: St.RuleOk<N, ds, Mg.Names.get(N, k), KT, F>, pl: {Rr.Def.rule(x) == 0 : U32}, +h: {Kn.Def.has(x, body) == True{} : Bool}, o: St.DefOk<N, ds, w, k, x>
 ) -> RuledIs<N, ds, w, k, Ruled(x, F), KT, F, Goes(True{}, x, F)>:
   match o:
@@ -192,7 +192,7 @@ def ruled(
     case St.DefOk.some{+i, +t, +b, +f, +e, j, +T, +v, +o, hk, nz, pl2, gi, +gb, gj, pt, +p, ct, cv, nt, nb, +op, ru2}:
       +h2 : {Bool.and(Bool.not(U32.is_zero(i)), U32.is_eq(b, body)) == True{} : Bool} = (%e : {Kn.Def.has(_, body) == True{} : Bool}; h)
       +eb = Q.eq.of(b, body, Mk.and_r(Bool.not(U32.is_zero(i)), U32.is_eq(b, body), h2))
-      +ev = Si.one(N, q, w, rows, rk, body, v, KT, (%eb : Mg.Is<N, w, _, v>; p), pb)
+      +ev = Si.one(N, q, w, rows, M, rk, body, v, KT, (%eb : Mg.Is<N, w, _, v>; p), pb)
       +lo : Low<f> = low(f, (%e : {Rr.Def.rule(_) == 0 : U32}; pl))
       RuledIs{
         St.DefOk.some{i, t, b, With.rule(F, f), Equal.cong(S.Def, S.Def, z => Ruled(z, F), x, S.Def{i, t, b, f}, e), j, T, v, o, hk, nz, pl2, gi, gb, gj, pt, p, ct, cv, nt, nb,
@@ -205,7 +205,7 @@ def ruled(
 
 # the def has the body that a rule looks at, and keeps its own rule
 def body_is(
-  +N: Mg.Names, +uc: St.Uncut(N), -ds: List<&2, Bk.Def>, -w: Mg.Rows, -q: Bool, -rows: Ar.Tree<S.Row>, rk: St.Rows.Ok(q, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term,
+  +N: Mg.Names, +uc: St.Uncut(N), -ds: List<&2, Bk.Def>, -w: Mg.Rows, -q: Bool, -rows: Ar.Tree<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term,
   pb: Mg.Is<N, w, body, KT>, +h: {Kn.Def.has(x, body) == True{} : Bool}, o: St.DefOk<N, ds, w, k, x>
 ) -> BodyIs<ds, Mg.Names.get(N, k), KT, 0>:
   match o:
@@ -218,7 +218,7 @@ def body_is(
     case St.DefOk.some{+i, +t, +b, +f, +e, j, +T, +v, +o, hk, nz, pl2, gi, +gb, gj, pt, +p, ct, cv, nt, nb, +op, ru2}:
       +h2 : {Bool.and(Bool.not(U32.is_zero(i)), U32.is_eq(b, body)) == True{} : Bool} = (%e : {Kn.Def.has(_, body) == True{} : Bool}; h)
       +eb = Q.eq.of(b, body, Mk.and_r(Bool.not(U32.is_zero(i)), U32.is_eq(b, body), h2))
-      +ev = Si.one(N, q, w, rows, rk, body, v, KT, (%eb : Mg.Is<N, w, _, v>; p), pb)
+      +ev = Si.one(N, q, w, rows, M, rk, body, v, KT, (%eb : Mg.Is<N, w, _, v>; p), pb)
       BodyIs{Mg.Names.get(N, k), T, o, {==}, (%ev : {Ev.Book.get(ds, Mg.Names.get(N, k)) == Some{Bk.Def{Mg.Names.get(N, k), T, _, o}} : Maybe<Bk.Def>}; gb)}
 
 # One after the other
@@ -263,7 +263,7 @@ type Stage<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat, -js: List
 
 # what all steps know
 type Facts<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat> is Data:
-  Facts{q: Bool, -rows: Ar.Tree<S.Row>, rk: St.Rows.Ok(q, w, w, rows), hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, h26: {Nat.is_le(26n, P.Pow(dn)) == True{} : Bool}, uc: St.Uncut(N)}
+  Facts{q: Bool, -rows: Ar.Tree<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, h26: {Nat.is_le(26n, P.Pow(dn)) == True{} : Bool}, uc: St.Uncut(N)}
 
 def with_z(-g: Bool, -Z: Data, -B: Data, z: Z, b: When<g, B>) -> When<g, Ar.Both<Z, B>>:
   match b:
@@ -298,12 +298,12 @@ def staged(
   match c fa:
     case False{} _:
       Stage{t, False{}, {==}, fd, de, pe, When.no{{==}}}
-    case True{} Facts{+q, rows, +rk, +hf, +h26, uc}:
+    case True{} Facts{+q, rows, M, +rk, +hf, +h26, uc}:
       +kp = K.lt.le.lt(k, 26n, P.Pow(dn), hk, h26)
       +hh = Mk.and_r(ok, Kn.Def.has(P.At(S.Def, t, U.U(k)), body), ec)
       +y = is_yes(ok, Z, z0, Mk.and_l(ok, Kn.Def.has(P.At(S.Def, t, U.U(k)), body), ec))
       staged.yes(N, ds, w, dn, hf, h26, js, t, fd, de, k, kp, cl, pe, KT, F, Goes(True{}, P.At(S.Def, t, U.U(k)), F),
-        ruled(N, uc, ds, w, q, rows, rk, U.U(k), P.At(S.Def, t, U.U(k)), body, KT, F, fg, pb, ru(y), pl, hh, Tp.defs_at(N, ds, w, t, P.Pow(dn), k, kp, de)), Z, y)
+        ruled(N, uc, ds, w, q, rows, M, rk, U.U(k), P.At(S.Def, t, U.U(k)), body, KT, F, fg, pb, ru(y), pl, hh, Tp.defs_at(N, ds, w, t, P.Pow(dn), k, kp, de)), Z, y)
 
 def step(
   +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Ar.Tree<S.Def>, +ok: Bool, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
@@ -343,9 +343,9 @@ def looked(
   match c fa:
     case False{} _:
       Stage{t, False{}, {==}, fd, de, pe, When.no{{==}}}
-    case True{} Facts{+q, rows, +rk, +hf, +h26, uc}:
+    case True{} Facts{+q, rows, M, +rk, +hf, +h26, uc}:
       +kp = K.lt.le.lt(k, 26n, P.Pow(dn), hk, h26)
-      Stage{t, True{}, {==}, fd, de, pe, When.yes{Ar.Both{Unit{}, body_is(N, uc, ds, w, q, rows, rk, U.U(k), P.At(S.Def, t, U.U(k)), body, KT, pb, ec, Tp.defs_at(N, ds, w, t, P.Pow(dn), k, kp, de))}}}
+      Stage{t, True{}, {==}, fd, de, pe, When.yes{Ar.Both{Unit{}, body_is(N, uc, ds, w, q, rows, M, rk, U.U(k), P.At(S.Def, t, U.U(k)), body, KT, pb, ec, Tp.defs_at(N, ds, w, t, P.Pow(dn), k, kp, de))}}}
 
 # a rule rests on the def k, whose body it looks at: the def keeps its own rule
 def look(

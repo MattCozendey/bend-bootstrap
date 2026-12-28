@@ -46,7 +46,11 @@ def is_old(-c: St.Ctx, -w: Mg.Rows, no: St.NamesOk<St.Ctx.N(c)>, +t: U32, -T: Bk
 
 # a number stands for one term
 def is_one(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, -t: U32, -T: Bk.Term, -T2: Bk.Term, p: St.Is(c, w, t, T), p2: St.Is(c, w, t, T2)) -> {T == T2 : Bk.Term}:
-  Si.one(St.Ctx.N(c), St.Ctx.checks(c), w, St.M.rows(m), St.ok_rows(c, w, m, ok), t, T, T2, p, p2)
+  Si.one(St.Ctx.N(c), St.Ctx.checks(c), w, St.M.rows(m), St.Mark(m), St.ok_rows(c, w, m, ok), t, T, T2, p, p2)
+
+# a number of a cut name means nothing
+def unmeant_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, -t: U32, -T: Bk.Term, u: Mg.Unmeant<St.Ctx.N(c), w, t>, p: St.Is(c, w, t, T)) -> Empty:
+  Si.unmeant(St.Ctx.N(c), St.Ctx.checks(c), w, St.M.rows(m), St.Mark(m), St.ok_rows(c, w, m, ok), t, T, u, p)
 
 def is_rfl(-c: St.Ctx, -w: Mg.Rows) -> St.Is(c, w, S.RFL(), Bk.Term.Rfl{}):
   Mg.Is.leaf{{==}, {==}, {==}, {==}}
@@ -352,7 +356,7 @@ def parts_suc(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, -
         (%Equal.sym(Mg.Name, s, Mg.Names.get(St.Ctx.N(c), 5), es) : made(c, w, m, S.Mk.suc(St.st(m), U32.sub(a, 1), b), Mg.Sucs(U32.to_nat(U32.sub(a, 1)), _, u, A));
          %Equal.sym(Mg.Name, u, Mg.Names.get(St.Ctx.N(c), 4), eu) : made(c, w, m, S.Mk.suc(St.st(m), U32.sub(a, 1), b), Mg.Sucs(U32.to_nat(U32.sub(a, 1)), Mg.Names.get(St.Ctx.N(c), 5), _, A));
          mk_suc(c, w, m, ok, U32.sub(a, 1), b, A, Pr.less_lt(a, 2147483648, nz, K2.and.r(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ko)), pb,
-           Pr.older_b(c, Mk.knows(c, w, m, ok), a, b, cc, Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, 27n), 24)), S.Ref.is_closed(b)), La.part_ok(St.Ctx.checks(c), w, w, St.M.rows(m), Mg.Ent{S.Ref.at(x), mm, a, b, cc}, in, St.ok_rows(c, w, m, ok))))))
+           Pr.older_b(c, Mk.knows(c, w, m, ok), a, b, cc, Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, 27n), 24)), S.Ref.is_closed(b)), La.part_ok(St.Ctx.checks(c), w, w, St.M.rows(m), Mg.Ent{Mg.Idx(x), mm, a, b, cc}, in, St.Mark(m), St.ok_rows(c, w, m, ok))))))
 
 # by the kind of x
 def parts_if(b: Bool, d: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, -X: Bk.Term, px: St.Is(c, w, x, X), eb: {S.Ref.is(x, S.K.TUP()) == b : Bool}, ed: {S.Ref.is(x, S.K.SUC()) == d : Bool}) -> Parted<c, w, m, S.Parts.go(Bool.pick(Nat, b, 0n, Bool.pick(Nat, d, 1n, 2n)), St.st(m), x), X>:
@@ -388,7 +392,7 @@ def labels_erase(
 
 # k is the first label of a new list
 def mk_label(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, +x: U32, +ks: List<&2, Mg.Name>, px: Mg.Labs<St.Ctx.N(c), w, S.Ref.at(x), ks>,
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, +x: U32, +ks: List<&2, Mg.Name>, px: Mg.Labs<St.Ctx.N(c), w, Mg.Idx(x), ks>,
   tx: {S.Ref.is_closed(x) == True{} : Bool}, +hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, ox: St.Older(c, x)
 ) -> La.Listed<c, w, m, S.Mk(St.st(m), 24, 0, k, x, 0, 0), Con{Mg.Names.get(St.Ctx.N(c), k), ks}>:
   La.label(c, w, m, ok, k, x, ks, px, tx, hk, ox)

@@ -171,8 +171,8 @@ def DEFS() -> U32:
 
 def Def.put(w: S.World, +k: U32, x: S.Def) -> S.World:
   match w:
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
-      S.World{book, bm, Array.set(S.Def, defs, k, x), same, seen, log, logged, turn, mark, open}
+    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
+      S.World{book, bm, Array.set(S.Def, defs, k, x), same, seen, log, logged, turn, mark, wtop, wera, open}
 
 def Def.store(s: S.St, k: U32, x: S.Def) -> S.St:
   match s:
