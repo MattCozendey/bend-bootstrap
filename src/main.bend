@@ -32,6 +32,7 @@ import ./Theory/proofs/part_whole.bend as TheoryProof
 import ./Theory/proofs/specs.bend as SpecsProof
 import ./Front/Gate/proof.bend as GateProof
 import ./Front/Emit/proofs/uses.bend as EmitUses
+import ./Front/Load/proofs.bend as LoadProof
 import ./front.bend as Front
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
