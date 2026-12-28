@@ -4,7 +4,7 @@
 # The law begins (turn_spec.bend): Rt.run writes the bottom frame, and calls Rt.input.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Program/impl.bend as Pg
 import ../../Native/impl.bend as Nt
 import ../impl.bend as Sl

@@ -4,10 +4,9 @@ import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/num.bend as Nu
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/num.bend as Nu
 import ../../../solver_contract/spec.bend as Contract
 import ../../spec.bend as D
 import ../impl.bend as C
@@ -29,6 +28,7 @@ import ./solver_reach.bend as Re
 import ./solver_rest.bend as R
 import ./solver_told.bend as To
 import ./read_letter.bend as Rl
+import ../../../Shared/proofs/u32.bend as U321
 
 # What a run tells of a question that rests on no hole
 # ====================================================
@@ -610,7 +610,7 @@ def calm_to(m: Nat, +n: Sl.Sizes, +ds: Defs(), +ks: Names(), +le: {Nat.is_le(m, 
 def some_fits(+m: Nat, +hf: {Nu.fits(32n, 1n+m) == True{} : Bool}, b: Bool, +e: {U32.is_zero(U32.from_nat(1n+m)) == b : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Equal.cong(Nat, Bool, z => To.is_none(z), 0n, 1n+m, Equal.trans(Nat, 0n, U32.to_nat(U32.from_nat(1n+m)), 1n+m, (%Equal.sym(U32, U32.from_nat(1n+m), 0, Q.eq.of(U32.from_nat(1n+m), 0, e)) : {0n == U32.to_nat(_) : Nat}; {==}), Ix.to.from(1n+m, hf)))
+      Equal.cong(Nat, Bool, z => To.is_none(z), 0n, 1n+m, Equal.trans(Nat, 0n, U32.to_nat(U32.from_nat(1n+m)), 1n+m, (%Equal.sym(U32, U32.from_nat(1n+m), 0, Q.eq.of(U32.from_nat(1n+m), 0, e)) : {0n == U32.to_nat(_) : Nat}; {==}), U321.to.from(1n+m, hf)))
     case False{}:
       {==}
 

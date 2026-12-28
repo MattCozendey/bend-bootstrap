@@ -8,7 +8,7 @@ import Program.Generated.Need
 -- =======
 --
 -- The book of src/main.bend, whose main is our
--- own compiler, and which holds the laws of Compiler/spec.bend with their proofs: what
+-- own compiler, and which holds the laws of Compiler/Wasm/spec.bend with their proofs: what
 -- the theorems of Compiler.lean ask of a book B that the interpreter runs.
 -- B holds the Lean versions of our code's defs that the theorems need, under
 -- the names that main.bend's book gives them (Impl.lean), its main,
@@ -27,11 +27,11 @@ def trustedDefs : List Def := (evalVersion ++ reader ++ programVersion ++ needVe
 -- our compiler, by name and type only: so no theorem depends on how it is made (README 4.1)
 def compiler : String × Term := (impl "Compiler.compile", «trustedVersion.Compiler.compile».2)
 
--- it and the laws of Compiler/spec.bend, by name and type (with our code's names as in
+-- it and the laws of Compiler/Wasm/spec.bend, by name and type (with our code's names as in
 -- Generated/)
 def laws : List (String × Term) :=
-  [compiler, «trustedVersion.Compiler_2f_spec_3a_no__wrong__result», «trustedVersion.Compiler_2f_spec_3a_no__other__failure»,
-    «trustedVersion.Compiler_2f_spec_3a_enough__memory», «trustedVersion.Compiler_2f_spec_3a_in__subset»]
+  [compiler, «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_no__wrong__result», «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_no__other__failure»,
+    «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_enough__memory», «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_in__subset»]
 
 -- B has a def named l.1, of the type l.2 under the names of main.bend's book
 def Declares (B : Book) (l : String × Term) : Prop :=

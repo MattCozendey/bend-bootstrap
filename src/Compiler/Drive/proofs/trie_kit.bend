@@ -2,7 +2,7 @@
 # ================================================
 
 import Base
-import ../../shared/wasm/kit.bend as Wk
+import ../../../Shared/proofs/kit.bend as Wk
 import ../impl.bend as Dr
 import ./tab_ix.bend as Ix
 import ./tab_view.bend as V

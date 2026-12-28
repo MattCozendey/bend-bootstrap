@@ -11,11 +11,11 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_reg.bend as G
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Incremental/impl.bend as Inc
 import ../../../Incremental/Engine/impl.bend as En
 import ../../../Incremental/Engine/proofs/sets.bend as St
@@ -41,6 +41,7 @@ import ./after.bend as A
 import ./last.bend as Z
 import ./logs.bend as Lg
 import ./asked.bend as Q
+import ../../../Compiler/Wasm/Build/impl.bend as Bui
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -319,7 +320,7 @@ def still(+qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: 
 
 # so it is not made. st2: the engine then; as: what it was asked for since
 def new.side(b: Bool, +qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), +g: Q.Goes(Q.Server.engine(sv), n, ds), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(ds)), +kp: Sp.Requests.keep(qs, ks, ds), +had: La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Q.Server.engine(sv)),
-  +h: Op.Ops(), +e2: {Q.Server.engine(Z.Run(qs, sv)) == Op.run(h, n) : En.Engine}, +as: List<&2, Nt.Home>, +s: Nt.Side, +k: List<&2, Word(8n)>, +z: {En.Entry.out(Ag.Entry.at(Op.run(Op.asks(as, h), n), k), s) == None{} : Maybe<&2, Bd.Out>}, e: {Had(ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k) == b : Bool}) -> F(b):
+  +h: Op.Ops(), +e2: {Q.Server.engine(Z.Run(qs, sv)) == Op.run(h, n) : En.Engine}, +as: List<&2, Nt.Home>, +s: Nt.Side, +k: List<&2, Word(8n)>, +z: {En.Entry.out(Ag.Entry.at(Op.run(Op.asks(as, h), n), k), s) == None{} : Maybe<&2, Bui.Out>}, e: {Had(ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k) == b : Bool}) -> F(b):
   match b:
     case False{}:
       {==}
@@ -428,10 +429,10 @@ def keep.on(qs: A.List.of(), +ks: Sp.Names(), +ds: Sp.Book(), b: Sp.Requests.kee
 # The report
 # ----------
 
-def made.of(o: Maybe<&2, Bd.Out>, +s: Nt.Side, +k: List<&2, Word(8n)>, +r: List<&2, Sv.Made>, +ks: Sp.Names(), +rt: Ob.Obj, +kn: Bd.Known, +ds: Sp.Book()) ->
+def made.of(o: Maybe<&2, Bui.Out>, +s: Nt.Side, +k: List<&2, Word(8n)>, +r: List<&2, Sv.Made>, +ks: Sp.Names(), +rt: Ob.Obj, +kn: Bd.Known, +ds: Sp.Book()) ->
   {Sp.Work.is_new(Con{Sv.Made.of(s, k, o), r}, ks, rt, kn, ds) == Bool.and(Bool.not(Had(ks, rt, kn, ds, s, k)), Sp.Work.is_new(r, ks, rt, kn, ds)) : Bool}:
   match o:
-    case Some{Bd.Out{Ob.Obj{_, _, _, _}, _, _}}:
+    case Some{Bui.Out{Ob.Obj{_, _, _, _}, _, _}}:
       {==}
     case None{}:
       {==}

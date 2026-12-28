@@ -2,11 +2,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Shared/shared.bend as Sd
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/sums.bend as U
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../../../Compiler/Prims/proofs/kit.bend as Nr
 import ../store.bend as S
 import ./array.bend as Ar

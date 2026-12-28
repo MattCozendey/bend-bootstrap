@@ -4,7 +4,7 @@ import ../../Eval/impl.bend as Ev
 import ../../Shared/shared.bend as Sd
 import ../../Solver/spec.bend as D
 import ../../Solver/Core/solver_laws.bend as Sl
-import ../../Compiler/shared/wasm/kit.bend as K
+import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
 import ../live.bend as Lv
 import ../../Compiler/Prims/proofs/kit.bend as Nr

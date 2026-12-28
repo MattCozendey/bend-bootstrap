@@ -7,15 +7,15 @@
 # they are written alike.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ./raw_spec.bend as Raw
 import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
-import ../../Link/spec.bend as Ls
 import ./spec.bend as Sp
+import ../../Runtime/program.bend as Rup
 
 # the lists have the same functions
 def Same(as: List<&2, Nt.Fun>, bs: List<&2, Nt.Fun>) -> Data:
@@ -53,23 +53,23 @@ def runtime.eq() -> {Rt.Runtime.funs() == Rt.Runtime.funs.of(Rt.Layout.main()) :
   same.eq(Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), runtime.same())
 
 # what Select and Runtime make of a program, with the layout y
-def Source.of(+y: Rt.Layout, st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>) -> Ls.Source:
-  Ls.Source{Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps)}
+def Source.of(+y: Rt.Layout, st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>) -> Rup.Source:
+  Rup.Source{Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps)}
 
 # the sources c and d have the same parts
-def Source.same(c: Ls.Source, d: Ls.Source) -> Data:
+def Source.same(c: Rup.Source, d: Rup.Source) -> Data:
   match c d:
-    case Ls.Source{+a, +b, +e} Ls.Source{+x, +y, +z}:
+    case Rup.Source{+a, +b, +e} Rup.Source{+x, +y, +z}:
       K.P2({a == x : List<&2, Nt.Fun>}, K.P2({b == y : List<&2, Nt.Fun>}, {e == z : List<&2, Nt.Part>}))
 
-def source.same(c: Ls.Source, d: Ls.Source, h: Source.same(c, d)) -> {c == d : Ls.Source}:
+def source.same(c: Rup.Source, d: Rup.Source, h: Source.same(c, d)) -> {c == d : Rup.Source}:
   match c d:
-    case Ls.Source{+a, +b, +e} Ls.Source{+x, +y, +z}:
+    case Rup.Source{+a, +b, +e} Rup.Source{+x, +y, +z}:
       (f, (g, i)) = h
-      %f : {Ls.Source{a, b, e} == Ls.Source{_, y, z} : Ls.Source}
-      %g : {Ls.Source{a, b, e} == Ls.Source{a, _, z} : Ls.Source}
-      %i : {Ls.Source{a, b, e} == Ls.Source{a, b, _} : Ls.Source}
+      %f : {Rup.Source{a, b, e} == Rup.Source{_, y, z} : Rup.Source}
+      %g : {Rup.Source{a, b, e} == Rup.Source{a, _, z} : Rup.Source}
+      %i : {Rup.Source{a, b, e} == Rup.Source{a, b, _} : Rup.Source}
       {==}
 
-def source.eq(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Raw.Prog.sel(Fs.Prog{st, ps}) == Source.of(Rt.Layout.main(), st, ps) : Ls.Source}:
+def source.eq(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Raw.Prog.sel(Fs.Prog{st, ps}) == Source.of(Rt.Layout.main(), st, ps) : Rup.Source}:
   source.same(Raw.Prog.sel(Fs.Prog{st, ps}), Source.of(Rt.Layout.main(), st, ps), (runtime.eq(), ({==}, {==})))

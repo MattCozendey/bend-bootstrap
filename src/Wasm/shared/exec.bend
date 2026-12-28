@@ -2,8 +2,8 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ./shared/syntax.bend as Sx
 import ./shared/memory.bend as Mm
-import ./shared/num/int.bend as In
-import ./shared/num/float.bend as Fl
+import ../../Shared/num/int.bend as In
+import ../../Shared/num/float.bend as Fl
 import ./shared/num/simd.bend as Sm
 
 # Execution

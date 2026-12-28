@@ -7,11 +7,11 @@
 import Base
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_order.bend as O
-import ../../../Compiler/Link/proofs/num_labels.bend as L
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/proofs/num_order.bend as O
+import ../../../Compiler/Wasm/Link/proofs/num_labels.bend as L
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
 import ./sets.bend as St
 import ./one_tries.bend as Tr

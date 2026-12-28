@@ -9,7 +9,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as F
 import ./types_order.bend as O
 
@@ -110,7 +110,6 @@ def cong.prj(+a: F.Arg, +b: F.Arg, +h1: Bk.Term, +h2: Bk.Term, +r: List<&2, F.Ar
       K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h1}, Con{F.Arg.any{ha}, r}, e, tab), F.Arg.of(Bk.Term.Prj{h2}, Con{F.Arg.tup{b1, b2}, q}, d, tab)) == True{} : Bool}, hx)
     case F.Arg.lab{+j} F.Arg.tup{+b1, +b2}:
       K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h1}, Con{F.Arg.lab{j}, r}, e, tab), F.Arg.of(Bk.Term.Prj{h2}, Con{F.Arg.tup{b1, b2}, q}, d, tab)) == True{} : Bool}, hx)
-
 
 def mono(t: Bk.Term, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +e: List<&2, F.Arg>, +d: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(xs, ys) == True{} : Bool}, +he: {O.Env.le(e, d) == True{} : Bool}) ->
   {O.Arg.le(F.Arg.of(t, xs, e, tab), F.Arg.of(t, ys, d, tab)) == True{} : Bool}:

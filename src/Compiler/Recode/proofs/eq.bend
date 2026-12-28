@@ -3,15 +3,15 @@
 
 import Base
 import ../../../Shared/f32.bend as F32
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/frag.bend as Fr
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Link/proofs/fits.bend as Fi
 import ../impl.bend as Rc
+import ../../../Shared/proofs/u32.bend as U321
+import ../../Native/proofs/same.bend as Sam
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -161,8 +161,8 @@ def token.eq(a: Rc.Token, b: Rc.Token, h: T(Rc.Token.same(Some{a}, Some{b}))) ->
       %K.eq.nat(t, u, K.and.l(Nat.is_eq(t, u), Nm.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))), h1)) : {Rc.Token{t, k, n, x, f} == Rc.Token{_, j, m, y, g} : Rc.Token}
       %Np.same.eq(k, j, K.and.l(Nm.Name.same(k, j), Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)), r1)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, _, m, y, g} : Rc.Token}
       %K.eq.nat(n, m, K.and.l(Nat.is_eq(n, m), U32.is_eq(x, y) && Nt.Fn.is_eq(f, g), r2)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, k, _, y, g} : Rc.Token}
-      %Fr.u32.eq(x, y, K.and.l(U32.is_eq(x, y), Nt.Fn.is_eq(f, g), r3)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, k, n, _, g} : Rc.Token}
-      %Fi.fn.eq(f, g, K.and.r(U32.is_eq(x, y), Nt.Fn.is_eq(f, g), r3)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, k, n, x, _} : Rc.Token}
+      %U321.u32.eq(x, y, K.and.l(U32.is_eq(x, y), Nt.Fn.is_eq(f, g), r3)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, k, n, _, g} : Rc.Token}
+      %Sam.fn.eq(f, g, K.and.r(U32.is_eq(x, y), Nt.Fn.is_eq(f, g), r3)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, k, n, x, _} : Rc.Token}
       {==}
 
 def val.go(a: Maybe<&2, Rc.Token>, b: Maybe<&2, Rc.Token>, +v: Fl.Val, +w: Fl.Val, p: Got(a, v), q: Got(b, w), h: T(Rc.Token.same(a, b))) -> {v == w : Fl.Val}:

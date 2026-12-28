@@ -5,10 +5,10 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../impl.bend as C
 import ./array.bend as Ar
@@ -104,7 +104,6 @@ def link_s(-N: Mg.Names, +ds: List<&2, Bk.Def>, -N2: Mg.Names, +ds2: List<&2, Bk
       Ar.All.leaf{x, Link.fs(N, ds, N2, ds2, l, w, x, px), e}
     case Ar.All.node{+xs, +ys, l1, l2, e}:
       Ar.All.node{xs, ys, link_s(N, ds, N2, ds2, l, w, xs, l1), link_s(N, ds, N2, ds2, l, w, ys, l2), e}
-
 
 # the books may also be a book and its part (part_lost.bend), one after the other
 type Far<-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>> is Data:

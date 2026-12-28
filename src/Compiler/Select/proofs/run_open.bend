@@ -5,7 +5,7 @@
 # turn, the function that the program left. This is what Flow's first step does.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Program/impl.bend as Pg
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl

@@ -4,17 +4,17 @@
 # A code that Same.code takes has the jumps of the old one, or fewer.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
-import ../../Link/proofs/fits.bend as Fi
 import ../../Select/proofs/join_sym.bend as Y
 import ../impl.bend as Rc
 import ./eq.bend as Q
 import ./is.bend as Is
 import ./shape.bend as Sh
+import ../../Native/proofs/same.bend as Sam
 
 def Bls() -> Data:
   List<&2, Fl.Block>
@@ -109,7 +109,7 @@ def u.op(d0: Fl.Code, +B: Bls(), +ls: Rc.Levels(), +o: Fl.Op, h: Q.T(Rc.Is.op(ls
 
 def u.jump(d0: Fl.Code, +B: Bls(), +ls: Rc.Levels(), +f: Nt.Fn, +l: Y.Atms(), h: Q.T(Rc.Is.jump(ls, f, l, d0)), w: Q.T(Fs.Code.jumps(Fl.Code.jump{f, l}, B))) -> Q.T(Fs.Code.jumps(d0, B)):
   Is.jump(d0, ls, f, l, D => (@w: Q.T(Fs.Code.jumps(Fl.Code.jump{f, l}, B)) -> Q.T(Fs.Code.jumps(D, B))), h, +f1 => +l1 => +t0 => w =>
-    (%Fi.fn.eq(f, f1, K.and.l(Nt.Fn.is_eq(f, f1), Rc.Atoms.are(ls, l, l1), t0)) : Q.T(Fs.Block.takes(Fl.Block.find(B, _), List.length(&2, Fl.Atom, l1)));
+    (%Sam.fn.eq(f, f1, K.and.l(Nt.Fn.is_eq(f, f1), Rc.Atoms.are(ls, l, l1), t0)) : Q.T(Fs.Block.takes(Fl.Block.find(B, _), List.length(&2, Fl.Atom, l1)));
      %lens(ls, l, l1, K.and.r(Nt.Fn.is_eq(f, f1), Rc.Atoms.are(ls, l, l1), t0)) : Q.T(Fs.Block.takes(Fl.Block.find(B, f), _));
      w))(w)
 

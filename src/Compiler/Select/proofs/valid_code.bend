@@ -4,7 +4,7 @@
 # By the structure of the block's code, for any environment whose words are valid.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -312,5 +312,4 @@ def op.ok(o: Fl.Op, +env: Sl.Env, +c: Nt.Ins, +n: Nat, +y: Rt.Layout, +st: List<
           (E.atom.ok(x, env, n, K.and.r(t1, Fl.Atom.fits(x), g2), he), E.atom.ok(z, env, n, K.and.r(t2, Fl.Atom.fits(z), h), he))))), hc)
     case Fl.Op.whole{+x}:
       whole.ok(x, env, c, n, fs, h, he, E.ins.more(c, 1n+n, 2n+n, E.le.up(1n, 1n+n), fs, hc))
-
 

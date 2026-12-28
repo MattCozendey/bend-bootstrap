@@ -6,12 +6,12 @@
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_order.bend as O
-import ../../../Compiler/Link/proofs/num_edit.bend as E
-import ../../../Compiler/Link/proofs/num_whole.bend as W
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/proofs/num_order.bend as O
+import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
+import ../../../Compiler/Wasm/Link/proofs/num_whole.bend as W
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
 import ../spec.bend as Sp
 import ./host_at.bend as A

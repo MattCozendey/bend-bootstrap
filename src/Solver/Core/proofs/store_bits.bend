@@ -1,11 +1,11 @@
 import Base
 import ../store.bend as S
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/access.bend as A
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
 import ./meaning.bend as Mg
 import ./places.bend as P
+import ../../../Shared/proofs/double.bend as Dou
 
 # The bits of the numbers of terms and of the masks of rows
 # =========================================================
@@ -266,7 +266,7 @@ def lt_low(d: Nat, w: Nat, x: Word(w), h: {Nat.is_lt(Word.to_nat(w, x), P.Pow(d)
     case 1n+_ 0n WNil{}:
       {==}
     case 1n++e 1n++p WCon{+b, +t}:
-      lt_low(e, p, t, A.lt.unbit(b, Word.to_nat(p, t), P.Pow(e), (%Q.to.bit(p, b, t) : {Nat.is_lt(_, P.Pow(1n+e)) == True{} : Bool}; h)))
+      lt_low(e, p, t, Dou.lt.unbit(b, Word.to_nat(p, t), P.Pow(e), (%Q.to.bit(p, b, t) : {Nat.is_lt(_, P.Pow(1n+e)) == True{} : Bool}; h)))
 
 def bit_lt(b: Bool, n: Nat, k: Nat, h: {Nat.is_lt(n, k) == True{} : Bool}) -> {Nat.is_lt(Q.bit(b, n), Nat.double(k)) == True{} : Bool}:
   match b n k:

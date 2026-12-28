@@ -5,7 +5,7 @@
 # (join_env.bend: e and g).
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl

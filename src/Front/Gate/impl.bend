@@ -1,7 +1,7 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
-import ../../Compiler/impl.bend as C
+import ../../Compiler/Wasm/impl.bend as C
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Compiler/Names/impl.bend as Nm
 import ../Short/impl.bend as Sh
@@ -10,6 +10,7 @@ import ./ask.bend as A
 import ./fast.bend as Fa
 import ./part.bend as P
 import ./size.bend as Z
+import ../../Compiler/Wasm/Build/impl.bend as Bui
 
 # Gate
 # ====
@@ -35,11 +36,11 @@ def Error.of(r: X.Bytes) -> X.Bytes:
 
 # what C.Compiler.compile gives for the bytes of the book ds, which nobody writes
 def Module.build(+ds: List<&2, Bk.Def>) -> X.Bytes:
-  Bd.Bytes.build.of(Bd.Own{}, Z.Size.is_under(ds, 67108864), C.Compiler.fuel(), Some{ds})
+  Bui.Bytes.build.of(Bd.Own{}, Z.Size.is_under(ds, 67108864), C.Compiler.fuel(), Some{ds})
 
 # the same, given core trie t = Bd.Defs.of(ds) and proven found flag fd
 def Module.build.in(+ds: List<&2, Bk.Def>, t: Nm.Trie<Bk.Def>, fd: Bool) -> X.Bytes:
-  Bd.Bytes.build.in(Bd.Own{}, Z.Size.is_under(ds, 67108864), C.Compiler.fuel(), ds, t, fd)
+  Bui.Bytes.build.in(Bd.Own{}, Z.Size.is_under(ds, 67108864), C.Compiler.fuel(), ds, t, fd)
 
 # left: the names that the solver does not find
 def Module.if(left: A.Names(), module: Bool, +part: List<&2, Bk.Def>) -> X.Bytes:

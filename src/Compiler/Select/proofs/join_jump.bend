@@ -2,7 +2,7 @@
 # =====================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
@@ -28,7 +28,7 @@ import ./join_facts.bend as Fa
 import ./join_after.bend as Af
 import ./join_next.bend as Ne
 import ../../Runtime/proofs/gc_num.bend as Gn
-import ../../shared/wasm/sums.bend as U
+import ../../../Shared/proofs/sums.bend as U
 
 def same(+a: Fl.Val, +b: Fl.Val, +m: E.Mv(), +p: {m == Some{a} : E.Mv()}, +q: {m == Some{b} : E.Mv()}) -> {a == b : Fl.Val}:
   K.some.inj(Fl.Val, a, b, (%p : {_ == Some{b} : E.Mv()}; q))

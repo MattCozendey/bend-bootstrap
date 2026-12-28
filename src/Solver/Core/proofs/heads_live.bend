@@ -3,7 +3,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ./heads_typed.bend as Hd
 
 # The live check in a book with heads

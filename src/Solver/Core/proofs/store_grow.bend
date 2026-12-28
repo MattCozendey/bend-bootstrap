@@ -2,12 +2,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ./array.bend as Ar
 import ./places.bend as P
@@ -19,6 +17,7 @@ import ./store_rows.bend as R
 import ./store_chain.bend as Ch
 
 import ./store_fill.bend as Fi
+import ../../../Shared/proofs/u32.bend as U321
 
 # A state with fewer steps, and a finder that grows
 # =================================================
@@ -50,7 +49,7 @@ def inc_lt(+g: U32, h: {St.Lt(g, 4294967290) == True{} : Bool}) -> {St.Lt(g, U32
   +f = Equal.trans(Bool, N.fits(32n, 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), N.fits(32n, 1n+q), Q.below.top(q, nat_ok(g))),
     (%Equal.sym(U32, U.U(q), g, back(g)) : {U32.is_lt(_, 4294967295) == True{} : Bool}; Q.lt.trans(g, 4294967290, 4294967295, lt_u32(g, 4294967290, h), {==})))
   %back(g) : {Nat.is_lt(q, U32.to_nat(U32.inc(_))) == True{} : Bool}
-  %Equal.sym(Nat, U32.to_nat(U.U(1n+q)), 1n+q, Ix.to.from(1n+q, f)) : {Nat.is_lt(q, _) == True{} : Bool}
+  %Equal.sym(Nat, U32.to_nat(U.U(1n+q)), 1n+q, U321.to.from(1n+q, f)) : {Nat.is_lt(q, _) == True{} : Bool}
   K.le.lt(q, 1n+q, K.le.refl(1n+q))
 
 def pred_go(n: Nat, -l: U32, +e: {U.U(n) == l : U32}, f: {N.fits(32n, n) == True{} : Bool}, nz: {U32.is_zero(l) == False{} : Bool}) -> {n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}:
@@ -59,8 +58,8 @@ def pred_go(n: Nat, -l: U32, +e: {U.U(n) == l : U32}, f: {N.fits(32n, n) == True
       Ar.no({0n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}, Equal.sym(Bool, True{}, False{}, (%Equal.sym(U32, 0, l, e) : {U32.is_zero(_) == False{} : Bool}; nz)))
     case 1n++p:
       %e : {1n+p == 1n+U32.to_nat(U32.sub(_, 1)) : Nat}
-      %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), Ix.succ.pred(p)) : {1n+p == 1n+U32.to_nat(_) : Nat}
-      %Equal.sym(Nat, U32.to_nat(U.U(p)), p, Ix.to.from(p, N.fits.part(1n, 32n, p, f))) : {1n+p == 1n+_ : Nat}
+      %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), U321.succ.pred(p)) : {1n+p == 1n+U32.to_nat(_) : Nat}
+      %Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, N.fits.part(1n, 32n, p, f))) : {1n+p == 1n+_ : Nat}
       {==}
 
 # one step less

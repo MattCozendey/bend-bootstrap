@@ -3,7 +3,7 @@
 #
 # The laws of the stages, one after the other: what a run of the program says that
 # Select and Runtime make of a book, Eval says (sound); what Eval says, that run says, or
-# it ends for want of memory (complete). A module's run follows with Link/spec.bend.
+# it ends for want of memory (complete). A module's run follows with Wasm/Link/spec.bend.
 #
 # A program p is a variable wherever its functions are named: Bend would evaluate the
 # functions of the runtime to compare two of them, and count up to the largest input.
@@ -16,10 +16,10 @@ import ../Naive/proofs/kit.bend as K
 import ../Native/impl.bend as Nt
 import ../Flow/spec.bend as Fs
 import ../Select/proofs/spec.bend as Ss
-import ../Link/spec.bend as Ls
 import ../Build/program.bend as Pr
 import ../Drive/proofs/run_prog.bend as Rp
 import ../Select/proofs/join_laws.bend as RunsFill
+import ../Runtime/program.bend as Rup
 
 # Engines
 # -------
@@ -66,7 +66,7 @@ def said.same(tr: Sn.Session.Trace) -> {Ss.End.said(Nu.Trace.end(tr)) == Nu.Trac
 
 # the program p, in at most f steps, on an engine of m pages with the answers gs to grows
 def Low(f: Nat, p: Fs.Prog, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, m: Word(64n), gs: List<&2, Bool>) -> Nt.End:
-  Ls.Source.run(f, Ss.Prog.source(p), i, rs, m, gs)
+  Rup.Source.run(f, Ss.Prog.source(p), i, rs, m, gs)
 
 # Sound
 # -----
@@ -162,7 +162,7 @@ def says.of(+e: Nt.End, +tr: Sn.Session.Trace, h: {Ss.End.said(e) == Nu.Trace.en
 # what flow_says_what_a_run_says gives, for a run that ends with F
 def Each(+p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, -F: Nt.End) -> Type:
   &n: Nat -> @+max: Nat -> @few: Ss.Pages.fit(max) -> @+oks: List<&2, Bool> ->
-    {Ss.End.said(Nt.Program.run(n, Ls.Source.program(Ss.Prog.source(p)), i, rs, max, oks)) == F : Nt.End} | {Nt.Program.run(n, Ls.Source.program(Ss.Prog.source(p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+    {Ss.End.said(Nt.Program.run(n, Rup.Source.program(Ss.Prog.source(p)), i, rs, max, oks)) == F : Nt.End} | {Nt.Program.run(n, Rup.Source.program(Ss.Prog.source(p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
 
 def Lows(+p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +tr: Sn.Session.Trace) -> Type:
   &f: Nat -> @+m: Word(64n) -> @+gs: List<&2, Bool> -> Says(Low(f, p, i, rs, m, gs), tr)

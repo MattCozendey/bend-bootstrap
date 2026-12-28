@@ -4,7 +4,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/part.bend as Pa
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Compiler/Names/proof.bend as Np
 import ../../spec.bend as D
 import ../../Core/laws.bend as L

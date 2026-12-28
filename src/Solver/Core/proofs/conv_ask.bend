@@ -8,8 +8,8 @@ import ../../../Theory/proofs/meta_fits.bend as MF
 import ../../../Theory/proofs/meta_diamond.bend as MD
 import ../../../Theory/proofs/meta_conv.bend as MC
 import ../../../Theory/proofs/free.bend as Fr
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/numop.bend as Nq
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as Nq
 import ../store.bend as S
 import ../eval.bend as E
 import ../conv.bend as Cv

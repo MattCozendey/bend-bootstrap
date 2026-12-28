@@ -15,7 +15,7 @@ import ./known_terms.bend as K
 import ./array.bend as Ar
 import ./state.bend as St
 import ./store.bend as Sl
-import ../../../Compiler/shared/wasm/kit.bend as Kt
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Theory/proofs/subst.bend as TS
 import ./subst_terms.bend as Tm
 import ./subst_parts.bend as Pa

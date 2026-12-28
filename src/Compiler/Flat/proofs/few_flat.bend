@@ -8,7 +8,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Levels/impl.bend as Lv
 import ../../Levels/proofs/all.bend as La
 import ../../Names/impl.bend as Nm

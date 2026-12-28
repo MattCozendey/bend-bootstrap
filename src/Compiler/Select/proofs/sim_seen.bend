@@ -6,10 +6,9 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as Nu
-import ../../shared/wasm/numop.bend as Q
-import ../../shared/wasm/frag.bend as Fr
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as Nu
+import ../../../Shared/proofs/numop.bend as Q
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
@@ -22,6 +21,7 @@ import ./sim_spec.bend as Ss
 import ./sim_val.bend as Sv
 import ./sim_node.bend as Nd
 import ./sim_make.bend as Mk
+import ../../../Shared/proofs/u32.bend as U321
 
 # Numbers
 # -------
@@ -40,7 +40,7 @@ def not.one(b: Bool, +u: U32, low: {U32.low(u) == False{} : Bool}, e: {U32.is_eq
   match b:
     case True{}:
       %low : {True{} == _ : Bool}
-      %Equal.sym(U32, u, 1, Fr.u32.eq(u, 1, e)) : {True{} == U32.low(_) : Bool}
+      %Equal.sym(U32, u, 1, U321.u32.eq(u, 1, e)) : {True{} == U32.low(_) : Bool}
       {==}
     case False{}:
       {==}

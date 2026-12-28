@@ -4,7 +4,7 @@
 # Rt.tidy.clear makes them 0, and Rt.tidy.scan makes the ones of the arrays that a cell has 1.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt

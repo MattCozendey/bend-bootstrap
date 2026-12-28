@@ -6,7 +6,7 @@
 # is that of the steps before (94 + 14 r and so on), and what the two claims say.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt

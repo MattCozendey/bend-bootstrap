@@ -5,12 +5,9 @@
 # term.
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/host.bend as Ho
-import ../../shared/wasm/access.bend as Ac
-import ../../shared/wasm/valid.bend as V
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/sums.bend as U
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
@@ -23,6 +20,8 @@ import ./walk_val.bend as W
 import ./walk_flow.bend as Wf
 import ./walk_wrong.bend as Wr
 import ./walk_test.bend as Wx
+import ../../../Shared/proofs/double.bend as Dou
+import ../../../Shared/proofs/u32.bend as U321
 
 # Numbers
 # -------
@@ -32,10 +31,10 @@ def Place(+j: U32) -> Data:
   Hp.Ex(Nat, i => K.P2(W.Fits(i), K.P2({j == U.U(i) : U32}, {U32.to_nat(j) == i : Nat})))
 
 def place(+j: U32) -> Place(j):
-  (U32.to_nat(j), (Ac.fits.u32(j), (Equal.sym(U32, U.U(U32.to_nat(j)), j, V.back(j)), {==})))
+  (U32.to_nat(j), (Dou.fits.u32(j), (Equal.sym(U32, U.U(U32.to_nat(j)), j, U321.back(j)), {==})))
 
 def lt.of(+i: Nat, +n: Nat, +fi: W.Fits(i), +fnn: W.Fits(n), h: {U32.is_lt(U.U(i), U.U(n)) == True{} : Bool}) -> Wf.Lt(i, n):
-  K.lt.le(i, n, (%Ho.lt.nat(i, n, fi, fnn) : {_ == True{} : Bool}; h))
+  K.lt.le(i, n, (%U321.lt.nat(i, n, fi, fnn) : {_ == True{} : Bool}; h))
 
 # Flow finds a value of no term, or it gets to the end with v
 def Goes(+bs: List<&2, Fl.Block>, +t: Fl.Step, +v: Fl.Val, +fs: List<&2, Fl.Frame>) -> Data:

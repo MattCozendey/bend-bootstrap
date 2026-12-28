@@ -2,14 +2,14 @@
 # ======================================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_lin.bend as L
-import ./gc_mem.bend as M
+import ./gc_mem.bend as Mm
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
@@ -25,7 +25,6 @@ import ./arr_dir.bend as Ad
 import ./arr_one.bend as An1
 import ./arr_half.bend as Afh
 import ./gc_new.bend as Gnw
-import ./gc_mem.bend as Mm
 import ./gc_cells.bend as Gce
 import ./gc_write.bend as Gwr
 import ./gc_enter.bend as Gen

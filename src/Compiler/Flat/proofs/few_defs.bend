@@ -6,7 +6,7 @@
 # Q1 only.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt

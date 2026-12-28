@@ -4,7 +4,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/free.bend as Fr
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./seal_names.bend as Sn

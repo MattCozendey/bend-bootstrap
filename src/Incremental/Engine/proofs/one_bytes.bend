@@ -8,11 +8,11 @@
 import Base
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Emit/impl.bend as Em
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_rows.bend as Ro
-import ../../../Compiler/shared/bytes.bend as By
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Emit/impl.bend as Em
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/proofs/num_rows.bend as Ro
+import ../../../Compiler/Wasm/shared/bytes.bend as By
 import ./one_facts.bend as Fa
 
 def Bs() -> Data:
@@ -89,7 +89,6 @@ def fn.is(+o: Ob.Obj, +s: Nt.Side, +p: Ob.Place, +u: Nat, +l: Lk.Linked, +m: Lk.
 def kind.is(+o: Ob.Obj, +p: Ob.Place, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Rows.kind(p, Lk.Linked.rows(o, l)) == Ob.Rows.kind(p, Lk.Linked.rows(o, m)) : U32}:
   Equal.trans(U32, Ob.Rows.kind(p, Lk.Linked.rows(o, l)), Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(l)), 0), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), rows.kind(o, l, p),
     Equal.trans(U32, Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(l)), 0), Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(m)), 0), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), kind.row(Lk.Obj.labels(o), p, l, m, q), Equal.sym(U32, Ob.Rows.kind(p, Lk.Linked.rows(o, m)), Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(m)), 0), rows.kind(o, m, p))))
-
 
 # Code
 # ----
@@ -188,7 +187,6 @@ def codes.is(ps: List<&2, Lk.Part>, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l
     case Con{Lk.Part{_, _, +ss}, +rest}:
       %codes.is(rest, l, m, q, er, r) : {Lk.Slots.code(ss, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), Lk.Parts.code(rest, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), r)) == Lk.Slots.code(ss, Lk.Homes.rows(Lk.Linked.members(m), m), Lk.Linked.rows(Lk.Linked.runtime(m), m), _) : Bs()}
       code.is(ss, l, m, q, er, Lk.Parts.code(rest, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), r))
-
 
 # Names
 # -----

@@ -7,7 +7,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Program/impl.bend as Pg
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Prims/proofs/kit.bend as Nm
 import ../../Native/impl.bend as Nt
 import ../../Native/proofs/special.bend as Sn

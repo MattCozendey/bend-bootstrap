@@ -1,7 +1,7 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
-import ../../Compiler/shared/wasm/kit.bend as K
+import ../../Shared/proofs/kit.bend as K
 import ../../Solver/spec.bend as D
 import ../../Solver/Core/solver_laws.bend as Sl
 import ../../Solver/Core/proofs/heads_live.bend as Hl

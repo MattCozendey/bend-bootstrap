@@ -9,13 +9,12 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/numbers.bend as Nb
-import ../../../Compiler/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Link/proofs/num_order.bend as O
-import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/numbers.bend as Nb
+import ../../../Compiler/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Compiler/Wasm/Link/proofs/num_order.bend as O
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
 import ./sets.bend as St
 import ./moves.bend as Mv
@@ -28,6 +27,7 @@ import ./group.bend as Gr
 import ./group_move.bend as Gm
 import ./session.bend as Se
 import ./law_compile.bend as Lc
+import ../../../Compiler/Wasm/Build/impl.bend as Bui
 
 # Sides that are there
 # --------------------
@@ -50,17 +50,17 @@ def present.asks(as: List<&2, Nt.Home>, +h: Op.Ops(), +n: Op.Seed, +s: Nt.Side, 
     case Con{Nt.Home.def{+r, +j}, +rest}:
       present.made(rest, h, n, r, j, s, k, present.asks(rest, h, n, s, k, p))
 
-def map.some(x: Maybe<&2, Bd.Out>, -y: Maybe<&2, Bd.Out>, +ob: Ob.Obj, ex: {y == x : Maybe<&2, Bd.Out>}, e: {Maybe.map(&2, Bd.Out, Ob.Obj, o => Bd.Out.obj(o), x) == Some{ob} : G.Obj()}) -> Sigma<&2, &2, Bd.Out, o => {y == Some{o} : Maybe<&2, Bd.Out>}>:
+def map.some(x: Maybe<&2, Bui.Out>, -y: Maybe<&2, Bui.Out>, +ob: Ob.Obj, ex: {y == x : Maybe<&2, Bui.Out>}, e: {Maybe.map(&2, Bui.Out, Ob.Obj, o => Bui.Out.obj(o), x) == Some{ob} : G.Obj()}) -> Sigma<&2, &2, Bui.Out, o => {y == Some{o} : Maybe<&2, Bui.Out>}>:
   match x:
     case Some{+o}:
       (o, ex)
     case None{}:
-      K.none.some(Ob.Obj, Sigma<&2, &2, Bd.Out, o => {y == Some{o} : Maybe<&2, Bd.Out>}>, ob, e)
+      K.none.some(Ob.Obj, Sigma<&2, &2, Bui.Out, o => {y == Some{o} : Maybe<&2, Bui.Out>}>, ob, e)
 
 def move.with(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +ks: List<&2, List<&2, Word(8n)>>, +cl: Gr.Closed(ks, ks, En.Engine.defs(Op.run(h, n))), +u: Gm.Stay(ks, En.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))), +sq: {Ag.Same(m, Op.run(h, n)) == True{} : Bool}, +k: List<&2, Word(8n)>, +i: St.In(ks, k), +s: Nt.Side, +ob: Ob.Obj,
-  +e: {En.Engine.object(Nt.Home.def{s, k}, Op.run(h, n)) == Some{ob} : G.Obj()}, q: Sigma<&2, &2, Bd.Out, o => {En.Entry.out(Ag.Entry.at(Op.run(h, n), k), s) == Some{o} : Maybe<&2, Bd.Out>}>) -> Present(Mv.Move.run(m, Op.run(h, n)), s, k):
+  +e: {En.Engine.object(Nt.Home.def{s, k}, Op.run(h, n)) == Some{ob} : G.Obj()}, q: Sigma<&2, &2, Bui.Out, o => {En.Entry.out(Ag.Entry.at(Op.run(h, n), k), s) == Some{o} : Maybe<&2, Bui.Out>}>) -> Present(Mv.Move.run(m, Op.run(h, n)), s, k):
   (+o, +eo) = q
-  (ob, (%Equal.sym(Maybe<&2, En.Entry>, Ag.Entry.at(Mv.Move.run(m, Op.run(h, n)), k), Ag.Entry.at(Op.run(h, n), k), Gm.entry.stays(h, n, m, ks, cl, u, sq, k, i, s, o, eo)) : {Maybe.map(&2, Bd.Out, Ob.Obj, x => Bd.Out.obj(x), En.Entry.out(_, s)) == Some{ob} : G.Obj()}; e))
+  (ob, (%Equal.sym(Maybe<&2, En.Entry>, Ag.Entry.at(Mv.Move.run(m, Op.run(h, n)), k), Ag.Entry.at(Op.run(h, n), k), Gm.entry.stays(h, n, m, ks, cl, u, sq, k, i, s, o, eo)) : {Maybe.map(&2, Bui.Out, Ob.Obj, x => Bui.Out.obj(x), En.Entry.out(_, s)) == Some{ob} : G.Obj()}; e))
 
 # FACT: and so does a move that leaves its group as it is, and what our solver says
 def present.move(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +ks: List<&2, List<&2, Word(8n)>>, +cl: Gr.Closed(ks, ks, En.Engine.defs(Op.run(h, n))), +u: Gm.Stay(ks, En.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))), +sq: {Ag.Same(m, Op.run(h, n)) == True{} : Bool}, +k: List<&2, Word(8n)>, +i: St.In(ks, k), +s: Nt.Side, p: Present(Op.run(h, n), s, k)) ->
@@ -69,9 +69,9 @@ def present.move(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +ks: List<&2, List<&2, 
   move.with(h, n, m, ks, cl, u, sq, k, i, s, ob, e, map.some(En.Entry.out(Ag.Entry.at(Op.run(h, n), k), s), En.Entry.out(Ag.Entry.at(Op.run(h, n), k), s), ob, {==}, e))
 
 # a side without an entry is not there
-def absent(-G: Type, +st: En.Engine, +s: Nt.Side, +k: List<&2, Word(8n)>, e: {En.Entry.out(Ag.Entry.at(st, k), s) == None{} : Maybe<&2, Bd.Out>}, p: Present(st, s, k)) -> G:
+def absent(-G: Type, +st: En.Engine, +s: Nt.Side, +k: List<&2, Word(8n)>, e: {En.Entry.out(Ag.Entry.at(st, k), s) == None{} : Maybe<&2, Bui.Out>}, p: Present(st, s, k)) -> G:
   (+o, f) = p
-  K.none.some(Ob.Obj, G, o, (%e : {Maybe.map(&2, Bd.Out, Ob.Obj, x => Bd.Out.obj(x), _) == Some{o} : G.Obj()}; f))
+  K.none.some(Ob.Obj, G, o, (%e : {Maybe.map(&2, Bui.Out, Ob.Obj, x => Bui.Out.obj(x), _) == Some{o} : G.Obj()}; f))
 
 # The end of a compile
 # --------------------
@@ -216,9 +216,9 @@ def notes.made(nt: En.Notes, +w: Bool, +h: Nt.Home) -> {Notes.now(En.Notes.made(
       {==}
 
 # a side that is made comes into the list
-def now.of(+new: En.Picked, +w: Bool, +o: Bd.Out, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: En.Engine) -> {Now(En.Engine.keep.of(new, w, o, s, j, st)) == Con{Nt.Home.def{s, j}, Now(st)} : List<&2, Nt.Home>}:
+def now.of(+new: En.Picked, +w: Bool, +o: Bui.Out, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: En.Engine) -> {Now(En.Engine.keep.of(new, w, o, s, j, st)) == Con{Nt.Home.def{s, j}, Now(st)} : List<&2, Nt.Home>}:
   notes.made(En.Engine.notes(st), w, Nt.Home.def{s, j})
 
-def now.keep(+o: Bd.Out, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: En.Engine) -> {Now(En.Engine.keep(o, s, j, st)) == Con{Nt.Home.def{s, j}, Now(st)} : List<&2, Nt.Home>}:
+def now.keep(+o: Bui.Out, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: En.Engine) -> {Now(En.Engine.keep(o, s, j, st)) == Con{Nt.Home.def{s, j}, Now(st)} : List<&2, Nt.Home>}:
   %Equal.sym(En.Engine, En.Engine.keep(o, s, j, st), En.Engine.keep.of(Hi.New(o, j, st), Hi.Wide(Hi.Fits(o, j, st)), o, s, j, st), Hi.keep.is(o, s, j, st)) : {Now(_) == Con{Nt.Home.def{s, j}, Now(st)} : List<&2, Nt.Home>}
   now.of(Hi.New(o, j, st), Hi.Wide(Hi.Fits(o, j, st)), o, s, j, st)

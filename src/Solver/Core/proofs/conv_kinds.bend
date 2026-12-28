@@ -8,11 +8,10 @@ import ../../../Theory/proofs/par.bend as Pr
 import ../../../Theory/proofs/meta_par.bend as MP
 import ../../../Theory/proofs/meta_fits.bend as MF
 import ../../../Theory/proofs/meta_conv.bend as MC
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/numop.bend as Nq
-import ../../../Compiler/shared/wasm/sums.bend as Us
-import ../../../Compiler/Link/proofs/num_nat.bend as Nn
-import ../../../Compiler/Link/proofs/num_long.bend as Nl
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as Nq
+import ../../../Shared/proofs/sums.bend as Us
+import ../../../Shared/proofs/nat.bend as Nn
 import ../store.bend as S
 import ../eval.bend as E
 import ../conv.bend as Cv

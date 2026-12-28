@@ -8,8 +8,8 @@ import Base
 import ../Build/impl.bend as Bd
 import ../Naive/proofs/kit.bend as K
 import ../Naive/proofs/lin.bend as Li
-import ../shared/wasm/num.bend as N
-import ../shared/wasm/half.bend as Hf
+import ../../Shared/proofs/num.bend as N
+import ../../Shared/proofs/half.bend as Hf
 import ../Runtime/proofs/gc_num.bend as Nm
 import ./reader_spec.bend as Rd
 

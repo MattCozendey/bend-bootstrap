@@ -4,7 +4,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../ones.bend as O
 import ../solver.bend as V
 import ../../spec.bend as D
@@ -17,7 +17,7 @@ import ./solver_every.bend as E
 import ./solver_stay.bend as St
 import ./solver_check.bend as Ck
 import ./solver_letters.bend as Lt
-import ../../../Compiler/shared/wasm/num.bend as Nu
+import ../../../Shared/proofs/num.bend as Nu
 
 # What a run of the core that stays makes known
 # =============================================

@@ -4,10 +4,10 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/free.bend as Fr
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/numop.bend as Nq
-import ../../../Compiler/shared/wasm/sums.bend as Us
-import ../../../Compiler/Link/proofs/num_nat.bend as Nn
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as Nq
+import ../../../Shared/proofs/sums.bend as Us
+import ../../../Shared/proofs/nat.bend as Nn
 import ../store.bend as S
 import ../eval.bend as E
 import ../conv.bend as Cv

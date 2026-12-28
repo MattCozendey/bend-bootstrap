@@ -4,7 +4,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
@@ -25,7 +25,6 @@ import ./sim_atoms.bend as Sa
 import ./sim_tail.bend as Tl
 import ./rt_help.bend as Rh
 import ./sim_meet.bend as Mt
-
 
 # The code
 # --------

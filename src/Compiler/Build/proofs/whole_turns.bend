@@ -41,7 +41,7 @@ import ../../Names/proof.bend as Np
 import ../../Facts/impl.bend as F
 import ../../Facts/proofs/used_run.bend as R
 import ../../Facts/proofs/used_names.bend as Nn
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ./whole_bytes.bend as B
 import ./whole_naive.bend as Wn
 import ./whole_facts.bend as Wa

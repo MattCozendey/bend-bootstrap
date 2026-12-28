@@ -27,7 +27,6 @@ import ../../../Theory/proofs/run_type.bend as RT
 import ../../Code/impl.bend as Cd
 import ../../Prims/proofs/kit.bend as Pk
 
-
 # Typing, read back
 # -----------------
 
@@ -133,7 +132,6 @@ def var_fits(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.T
       not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Rfl{}, i, hv, et, {==})
     case TD.TypedD.rwt{+e, +P, +f, +a, +b, +A0, +pe, +pP, +pt, +pf, +et}:
       not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Rwt{e, P, f}, i, hv, et, {==})
-
 
 # A type converts with a pair type of quantity 1
 type SigOf<-ds: List<&2, Bk.Def>, -T: Bk.Term> is Data:
@@ -1153,7 +1151,6 @@ def word(+es: List<&2, Bk.Def>, +fa: Facts<es>, p: Nat, w: Bk.Term, +pw: TD.Type
         case Bk.Term.Rwt{w_e, w_P, w_f}:
           none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(Bk.Term.Rwt{w_e, w_P, w_f})) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
 
-
 # Lists of bytes
 # --------------
 
@@ -1555,7 +1552,6 @@ def go(+es: List<&2, Bk.Def>, +fa: Facts<es>, u: Bk.Term, +pu: TD.TypedD<es, Nil
       none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(Bk.Term.Rfl{})) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
     case Bk.Term.Rwt{u_e, u_P, u_f}:
       none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(Bk.Term.Rwt{u_e, u_P, u_f})) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
-
 
 def bytes.q1(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +st: B.Starts<es>, +u: Bk.Term,
   +pu: TD.TypedD<es, Nil{}, u, F.Type.bytes()>, +o: List<&2, Word(8n)>, h: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) ->

@@ -5,7 +5,7 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl

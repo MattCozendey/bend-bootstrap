@@ -5,7 +5,7 @@
 # for its parts.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 
 def T(b: Bool) -> Data:

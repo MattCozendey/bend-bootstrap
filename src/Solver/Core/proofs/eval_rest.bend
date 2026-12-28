@@ -4,8 +4,8 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Prims/proofs/kit.bend as Pk
-import ../../../Compiler/shared/wasm/kit.bend as Kt
-import ../../../Compiler/shared/wasm/numop.bend as Q
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/numop.bend as Q
 import ../store.bend as S
 import ../eval.bend as E
 import ./meaning.bend as Mg

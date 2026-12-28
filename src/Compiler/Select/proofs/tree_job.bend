@@ -5,7 +5,7 @@
 # Rt.tree.up goes back with the path (tree_up.bend). The proof is in tree_down.bend.
 
 import Base
-import ../../shared/wasm/num.bend as N
+import ../../../Shared/proofs/num.bend as N
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt

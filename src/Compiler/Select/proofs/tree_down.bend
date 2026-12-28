@@ -5,9 +5,9 @@
 # (tree_up.bend). A flat array on the way gets one version more; when it can not, it splits.
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/sums.bend as U
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/sums.bend as U
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt

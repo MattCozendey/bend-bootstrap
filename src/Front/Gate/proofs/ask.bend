@@ -8,8 +8,8 @@ import ../../../Compiler/Facts/impl.bend as F
 import ../../../Compiler/Facts/proofs/ask.bend as As
 import ../../../Compiler/Facts/proofs/feed.bend as Fe
 import ../../../Compiler/Facts/proofs/groups.bend as Gr
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
 import ../../../Solver/Core/impl.bend as C
 import ../../../Solver/Core/laws.bend as La
 import ../../../Solver/Core/write.bend as Wr

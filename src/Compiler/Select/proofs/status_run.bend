@@ -7,11 +7,10 @@
 # the numbers in the code of the runtime.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
-import ../../Link/spec.bend as Ls
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_mem.bend as M
 import ../../Runtime/proofs/gc_heap.bend as Hp
@@ -32,6 +31,7 @@ import ./sim_heap.bend as Sh
 import ./status_valid.bend as Sv
 import ./start.bend as St
 import ./run_start.bend as Rst
+import ../../Runtime/program.bend as Rup
 
 # The functions
 # -------------
@@ -69,7 +69,7 @@ def start.found(+y: Rt.Layout, +none: Bool) -> {Nt.Fun.find(Sv.Status.funs(y, no
 
 # the program with the parts ps
 def Prog(+ps: List<&2, Nt.Part>) -> Nt.Program:
-  Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()}
+  Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()}
 
 # how a turn ends that says the status
 def Turn.last(none: Bool) -> Nt.Turn:
@@ -346,7 +346,7 @@ def turn.gen(-ps: List<&2, Nt.Part>, -al: Nat, -ru: Nat, -gs: List<&2, Nt.Wd>, -
 
 def turn.prog(+n: Nat, +y: Rt.Layout, +none: Bool, +ps: List<&2, Nt.Part>, +i: List<&2, Word(8n)>, +s: Nt.State) ->
   {Nt.Program.turn(n, Prog(ps), i, s) == Nt.Turn.sized(Nt.Nat.fits(Bytes.len(i)), u => Nt.Turn.then(Alloc.run(n, i, s, Nt.Parts.funs(ps)), w => t => Given(n, y, none, Nt.Parts.funs(ps), i, w, t))) : Nt.Turn}:
-  turn.gen(ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages(), n, i, s)
+  turn.gen(ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages(), n, i, s)
 
 def run.gen(+p: Nt.Program, +n: Nat, +rs: List<&2, List<&2, Word(8n)>>, +t: Nt.Turn, +none: Bool, +b: Nat, h: Says(none, t, n, b)) -> Ended(none, Nt.Program.run.if(True{}, u => Nt.Program.turns(rs, t, n, p)), n, b):
   turns.says(rs, t, none, n, p, b, h)
@@ -379,15 +379,15 @@ def prog.gen(+p: Nt.Program, -ps: List<&2, Nt.Part>, -al: Nat, -ru: Nat, +gs: Li
 
 def prog.run(+n: Nat, +y: Rt.Layout, +none: Bool, +ps: List<&2, Nt.Part>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>) ->
   {Nt.Program.run(n, Prog(ps), i, rs, max, oks) ==
-    Nt.Program.run.if(Nat.is_le(Rt.Start.pages(), max), u => Nt.Program.turns(rs, Nt.Program.turn(n, Prog(ps), i, Nt.State{Nil{}, Ls.Start.regs(), Rt.Start.pages(), max, oks}), n, Prog(ps))) : Nt.End}:
-  prog.gen(Prog(ps), ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages(), n, i, rs, max, oks, {==})
+    Nt.Program.run.if(Nat.is_le(Rt.Start.pages(), max), u => Nt.Program.turns(rs, Nt.Program.turn(n, Prog(ps), i, Nt.State{Nil{}, Rup.Start.regs(), Rt.Start.pages(), max, oks}), n, Prog(ps))) : Nt.End}:
+  prog.gen(Prog(ps), ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages(), n, i, rs, max, oks, {==})
 
 # LAW: how the program with the layout y ends
-def ends.of(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none: Bool, +ps: List<&2, Nt.Part>, +found: Found(none, Nt.Parts.funs(ps)), +lk: Gc.Funs.in(Rt.Runtime.funs.of(y), Nt.Parts.funs(ps)), +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>, +eg: {Ls.Start.regs() == Gc.Regs.words(Gc.Start.regs(y)) : List<&2, Nt.Wd>}, +ep: {Rt.Start.pages() == Rt.Layout.pages(y) : Nat},
+def ends.of(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none: Bool, +ps: List<&2, Nt.Part>, +found: Found(none, Nt.Parts.funs(ps)), +lk: Gc.Funs.in(Rt.Runtime.funs.of(y), Nt.Parts.funs(ps)), +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>, +eg: {Rup.Start.regs() == Gc.Regs.words(Gc.Start.regs(y)) : List<&2, Nt.Wd>}, +ep: {Rt.Start.pages() == Rt.Layout.pages(y) : Nat},
   +most: Gc.Le(max, U32.to_nat(Gc.Pages.most()))) -> Ended(none, Nt.Program.run(n, Prog(ps), i, rs, max, oks), n, Bound(max, Bytes.len(i))):
   ended.eq(none, Nt.Program.run(n, Prog(ps), i, rs, max, oks),
-    Nt.Program.run.if(Nat.is_le(Rt.Start.pages(), max), u => Nt.Program.turns(rs, Nt.Program.turn(n, Prog(ps), i, Nt.State{Nil{}, Ls.Start.regs(), Rt.Start.pages(), max, oks}), n, Prog(ps))), n, Bound(max, Bytes.len(i)),
-    prog.run(n, y, none, ps, i, rs, max, oks), run.says(Nat.is_le(Rt.Start.pages(), max), n, y, fine, none, ps, found, lk, i, rs, max, oks, Ls.Start.regs(), Rt.Start.pages(), eg, ep, {==}, most))
+    Nt.Program.run.if(Nat.is_le(Rt.Start.pages(), max), u => Nt.Program.turns(rs, Nt.Program.turn(n, Prog(ps), i, Nt.State{Nil{}, Rup.Start.regs(), Rt.Start.pages(), max, oks}), n, Prog(ps))), n, Bound(max, Bytes.len(i)),
+    prog.run(n, y, none, ps, i, rs, max, oks), run.says(Nat.is_le(Rt.Start.pages(), max), n, y, fine, none, ps, found, lk, i, rs, max, oks, Rup.Start.regs(), Rt.Start.pages(), eg, ep, {==}, most))
 
 # the parts of the program
 def Parts(+y: Rt.Layout, +none: Bool) -> List<&2, Nt.Part>:
@@ -409,24 +409,24 @@ def parts.linked(+y: Rt.Layout, +none: Bool) -> Gc.Funs.in(Rt.Runtime.funs.of(y)
   %Equal.sym(List<&2, Nt.Fun>, Nt.Parts.funs(Parts(y, none)), Sv.Status.funs(y, none), parts.eq(y, none)) : Gc.Funs.in(Rt.Runtime.funs.of(y), _)
   linked(y, none)
 
-def source.is(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>) -> {Ls.Source.program(Ls.Source{rs, ss, Nil{}}) == Prog([Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}]) : Nt.Program}:
+def source.is(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>) -> {Rup.Source.program(Rup.Source{rs, ss, Nil{}}) == Prog([Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}]) : Nt.Program}:
   {==}
 
 # the same, with the program as it is written: so Bend does not unfold it for the layout of a
 # module
-def ends.text(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>, +eg: {Ls.Start.regs() == Gc.Regs.words(Gc.Start.regs(y)) : List<&2, Nt.Wd>}, +ep: {Rt.Start.pages() == Rt.Layout.pages(y) : Nat},
-  +most: Gc.Le(max, U32.to_nat(Gc.Pages.most()))) -> Ended(none, Nt.Program.run(n, Ls.Source.program(Ls.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}), i, rs, max, oks), n, Bound(max, Bytes.len(i))):
-  ended.eq(none, Nt.Program.run(n, Ls.Source.program(Ls.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}), i, rs, max, oks), Nt.Program.run(n, Prog(Parts(y, none)), i, rs, max, oks), n, Bound(max, Bytes.len(i)),
-    Equal.cong(Nt.Program, Nt.End, p => Nt.Program.run(n, p, i, rs, max, oks), Ls.Source.program(Ls.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}), Prog(Parts(y, none)),
-      (%K.heads.eq(Nt.Part, [Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)])}], Parts(y, none), {==}) : {Ls.Source.program(Ls.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}) == Prog(_) : Nt.Program}; source.is(Rt.Runtime.funs.of(y), [Sv.Status.fun(none)]))), ends.of(n, y, fine, none, Parts(y, none), parts.found(y, none), parts.linked(y, none), i, rs, max, oks, eg, ep, most))
+def ends.text(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>, +eg: {Rup.Start.regs() == Gc.Regs.words(Gc.Start.regs(y)) : List<&2, Nt.Wd>}, +ep: {Rt.Start.pages() == Rt.Layout.pages(y) : Nat},
+  +most: Gc.Le(max, U32.to_nat(Gc.Pages.most()))) -> Ended(none, Nt.Program.run(n, Rup.Source.program(Rup.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}), i, rs, max, oks), n, Bound(max, Bytes.len(i))):
+  ended.eq(none, Nt.Program.run(n, Rup.Source.program(Rup.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}), i, rs, max, oks), Nt.Program.run(n, Prog(Parts(y, none)), i, rs, max, oks), n, Bound(max, Bytes.len(i)),
+    Equal.cong(Nt.Program, Nt.End, p => Nt.Program.run(n, p, i, rs, max, oks), Rup.Source.program(Rup.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}), Prog(Parts(y, none)),
+      (%K.heads.eq(Nt.Part, [Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)])}], Parts(y, none), {==}) : {Rup.Source.program(Rup.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}) == Prog(_) : Nt.Program}; source.is(Rt.Runtime.funs.of(y), [Sv.Status.fun(none)]))), ends.of(n, y, fine, none, Parts(y, none), parts.found(y, none), parts.linked(y, none), i, rs, max, oks, eg, ep, most))
 
 # The laws
 # --------
 
 def ends.main(+n: Nat, +none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>, +few: Sp.Pages.fit(max)) ->
-  Ended(none, Nt.Program.run(n, Ls.Source.program(Sp.Status.source(none)), i, rs, max, oks), n, Bound(max, Bytes.len(i))):
+  Ended(none, Nt.Program.run(n, Rup.Source.program(Sp.Status.source(none)), i, rs, max, oks), n, Bound(max, Bytes.len(i))):
   +y = Rt.Layout.main()
-  %Equal.sym(Ls.Source, Sp.Status.source(none), Ls.Source{Rt.Runtime.funs.of(Rt.Layout.main()), [Sv.Status.fun(none)], Nil{}}, Sv.status.eq(none)) : Ended(none, Nt.Program.run(n, Ls.Source.program(_), i, rs, max, oks), n, Bound(max, Bytes.len(i)))
+  %Equal.sym(Rup.Source, Sp.Status.source(none), Rup.Source{Rt.Runtime.funs.of(Rt.Layout.main()), [Sv.Status.fun(none)], Nil{}}, Sv.status.eq(none)) : Ended(none, Nt.Program.run(n, Rup.Source.program(_), i, rs, max, oks), n, Bound(max, Bytes.len(i)))
   ends.text(n, Rt.Layout.main(), L.fst(Gc.Layout.fine(Rt.Layout.main()), Gc.Le(Gc.Need.fixed(Rt.Layout.main()), U32.to_nat(1050000)), Gc.layout()), none, i, rs, max, oks, St.regs.main(), {==},
     (%Equal.sym(Nat, U32.to_nat(Gc.Pages.most()), 65536n, St.pages.most()) : Gc.Le(max, _); few : Gc.Le(max, U32.to_nat(Gc.Pages.most()))))
 
@@ -440,7 +440,7 @@ def only.of(-none: Bool, -e: Nt.End, -n: Nat, -b: Nat, h: Ended(none, e, n, b)) 
       Inr{Inr{q}}
 
 def Sp.a_status_ends_only_so(none, i, rs, n, max, few, oks):
-  only.of(none, Nt.Program.run(n, Ls.Source.program(Sp.Status.source(none)), i, rs, max, oks), n, Bound(max, Bytes.len(i)), ends.main(n, none, i, rs, max, oks, few))
+  only.of(none, Nt.Program.run(n, Rup.Source.program(Sp.Status.source(none)), i, rs, max, oks), n, Bound(max, Bytes.len(i)), ends.main(n, none, i, rs, max, oks, few))
 
 # with enough steps it does not take more
 def not.below(-G: Data, +n: Nat, lt: Gc.Lt(n, n)) -> G:
@@ -462,10 +462,10 @@ def bound.le(+a: Nat, +c: Nat, +k: Nat, le: Gc.Le(a, c)) -> Gc.Le(Bound(a, k), B
   K.le.mono(Run.steps(k), 1n+Gc.Steps(a), 1n+Gc.Steps(c), K.le.mono(65n, Nat.double(Nat.double(x)), Nat.double(Nat.double(z)), Ft.le.double(Nat.double(x), Nat.double(z), Ft.le.double(x, z, L.le.mul(a, c, Nt.Page.words(), le)))))
 
 def done.pages(+none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +few: Sp.Pages.fit(max), +oks: List<&2, Bool>) ->
-  {Nt.Program.run(Bound(U32.to_nat(Gc.Pages.most()), Bytes.len(i)), Ls.Source.program(Sp.Status.source(none)), i, rs, max, oks) == Sp.Status.end(none) : Nt.End} |
-    {Nt.Program.run(Bound(U32.to_nat(Gc.Pages.most()), Bytes.len(i)), Ls.Source.program(Sp.Status.source(none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}:
+  {Nt.Program.run(Bound(U32.to_nat(Gc.Pages.most()), Bytes.len(i)), Rup.Source.program(Sp.Status.source(none)), i, rs, max, oks) == Sp.Status.end(none) : Nt.End} |
+    {Nt.Program.run(Bound(U32.to_nat(Gc.Pages.most()), Bytes.len(i)), Rup.Source.program(Sp.Status.source(none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}:
   +n = Bound(U32.to_nat(Gc.Pages.most()), Bytes.len(i))
-  done.of(none, Nt.Program.run(n, Ls.Source.program(Sp.Status.source(none)), i, rs, max, oks), n, Bound(max, Bytes.len(i)), ends.main(n, none, i, rs, max, oks, few),
+  done.of(none, Nt.Program.run(n, Rup.Source.program(Sp.Status.source(none)), i, rs, max, oks), n, Bound(max, Bytes.len(i)), ends.main(n, none, i, rs, max, oks, few),
     bound.le(max, U32.to_nat(Gc.Pages.most()), Bytes.len(i), (%Equal.sym(Nat, U32.to_nat(Gc.Pages.most()), 65536n, St.pages.most()) : Gc.Le(max, _); few : Gc.Le(max, U32.to_nat(Gc.Pages.most())))))
 
 def Sp.a_status_ends(none, i, rs):

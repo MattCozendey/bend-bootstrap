@@ -29,7 +29,6 @@ def conv_shift(+ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, c: Th.Conv<ds, a
 #
 # The parts of a form convert: the forms convert.
 
-
 def conv_ann(-ds: List<&2, Bk.Def>, +x1: Bk.Term, +T1: Bk.Term, +x2: Bk.Term, +T2: Bk.Term, cx: Th.Conv<ds, x1, x2>, cT: Th.Conv<ds, T1, T2>) -> Th.Conv<ds, Bk.Term.Ann{x1, T1}, Bk.Term.Ann{x2, T2}>:
   match cx cT:
     case Th.Conv{+mx, lx, rx} Th.Conv{+mT, lT, rT}:

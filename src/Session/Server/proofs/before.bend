@@ -9,10 +9,9 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Incremental/impl.bend as Inc
 import ../../../Incremental/Engine/spec.bend as Is
 import ../../../Incremental/Engine/impl.bend as En
@@ -31,6 +30,7 @@ import ./parts.bend as P
 import ./client.bend as C
 import ./after.bend as A
 import ./engine.bend as Eg
+import ../../../Compiler/Wasm/Build/impl.bend as Bui
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -135,12 +135,12 @@ def as.bytes(-a: Sp.Bytes(), -b: Sp.Bytes(), h: {a == b : Se.Bytes()}) -> {a == 
   h
 
 # the patches of the compile make the module of a fresh compile
-def good.module(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +w: P.Pieces(), good: Lc.Good(c, n, h, Op.book(h), w)) -> {Is.Host.join(Is.Host.patches(Eg.Patches.of(c), w)) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}:
+def good.module(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +w: P.Pieces(), good: Lc.Good(c, n, h, Op.book(h), w)) -> {Is.Host.join(Is.Host.patches(Eg.Patches.of(c), w)) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}:
   match c:
     case En.Compiled{+qs, +st, +ok}:
       (a, _) = good
-      %{{==} : {qs == Eg.Patches.of(En.Compiled{qs, st, ok}) : P.Patches()}} : {Is.Host.join(Is.Host.patches(_, w)) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}
-      as.bytes(Is.Host.join(Is.Host.patches(qs, w)), Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)), a)
+      %{{==} : {qs == Eg.Patches.of(En.Compiled{qs, st, ok}) : P.Patches()}} : {Is.Host.join(Is.Host.patches(_, w)) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}
+      as.bytes(Is.Host.join(Is.Host.patches(qs, w)), Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)), a)
 
 # and with those that wait too. p: that module, which Bend must not evaluate
 def behind.module(+c: En.Compiled, +ps: P.Patches(), +cl: P.Pieces(), +w: P.Pieces(), +p: Sp.Bytes(), +e: {Is.Host.patches(ps, cl) == w : P.Pieces()}, a: {Is.Host.join(Is.Host.patches(Eg.Patches.of(c), w)) == p : Sp.Bytes()}) -> {Is.Host.join(Is.Host.patches(Behind(ps, c), cl)) == p : Sp.Bytes()}:
@@ -288,7 +288,7 @@ def late.of(-G: Data, +q: Sp.Bytes(), +rest: A.List.of(), +as: A.List.of(), +sv:
 # C, when the engine has had the operations h
 def compile.good(+after: A.List.of(), +m: Nat, +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Patches(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
   +done: Yes(Sp.Replies.are_done(A.Answers(Con{Sp.Compile(), after}, 1n+m, Sv.Server{Op.run(h, n), rev, ps}))), +small: Yes(Sp.Replies.are_small(A.Answers(Con{Sp.Compile(), after}, 1n+m, Sv.Server{Op.run(h, n), rev, ps})))) ->
-  {Module(A.Answers(Con{Sp.Compile(), after}, 1n+m, Sv.Server{Op.run(h, n), rev, ps}), c) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}:
+  {Module(A.Answers(Con{Sp.Compile(), after}, 1n+m, Sv.Server{Op.run(h, n), rev, ps}), c) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}:
   +st = Op.run(h, n)
   +ce = En.Engine.compile(st)
   +tn = Sv.Server.compiled(ce, ps, rev)
@@ -300,8 +300,8 @@ def compile.good(+after: A.List.of(), +m: Nat, +n: Op.Seed, +rs: List<&2, Nt.Fun
   +g = {compile.goes(n, rs, h, us, bs, rev, ps, c, b, w, K.and.l(f, r, s)) : C.Goes(tn, Behind(ps, ce), c)}
   +kept = {K.p2.fst(La.Kept(n, h, us), K.P2({Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(ps)), w) : La.Kept(n, h, us)}
   +e = {K.p2.fst({Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(ps), K.p2.snd(La.Kept(n, h, us), K.P2({Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(ps)), w)) : {Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}}
-  %Equal.sym(A.List.of(), A.Answers(Con{Sp.Compile(), after}, 1n+m, Sv.Server{st, rev, ps}), Con{C.Turn.bytes(tn), A.Turn.rest(tn, after, m)}, a) : {Module(_, c) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}
-  +p = Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h))
+  %Equal.sym(A.List.of(), A.Answers(Con{Sp.Compile(), after}, 1n+m, Sv.Server{st, rev, ps}), Con{C.Turn.bytes(tn), A.Turn.rest(tn, after, m)}, a) : {Module(_, c) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}
+  +p = Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h))
   as.module(Con{C.Turn.bytes(tn), A.Turn.rest(tn, after, m)}, c, p, A.turn.good(tn, after, m, Behind(ps, ce), c, p, behind.module(ce, ps, c, Tn.Turns.pieces(us, bs), p, e, good.module(ce, n, h, Tn.Turns.pieces(us, bs), good.of(n, rs, h, us, bs, b, kept))), g, d, K.and.r(f, r, s),
     st2 => rev2 => qs2 => c2 => l2 => e2 => h2 => z2 => d2 => s2 => A.after.good(after, m, st2, rev2, qs2, c2, l2, p, e2, h2, z2, once, d2, s2)))
 
@@ -317,17 +317,17 @@ def small.rest(+tn: Sv.Turn, +qs: A.List.of(), +m: Nat, s: Yes(Sp.Replies.are_sm
 # module on both sides, to compare the claim for Con{q, rest} with that of the step
 def before.of(xs: A.List.of(), t: Nat, +as: A.List.of(), +bk: Sp.Book(), +after: A.List.of(), +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Patches(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
   +ea: {as == Asks(xs, after) : A.List.of()}, +eb: {Sp.Requests.book(xs, Op.book(h)) == bk : Sp.Book()}, +done: Yes(Sp.Replies.are_done(A.Answers(as, t, Sv.Server{Op.run(h, n), rev, ps}))), +small: Yes(Sp.Replies.are_small(A.Answers(as, t, Sv.Server{Op.run(h, n), rev, ps})))) ->
-  {Module(A.Answers(as, t, Sv.Server{Op.run(h, n), rev, ps}), c) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), bk) : Sp.Bytes()}:
+  {Module(A.Answers(as, t, Sv.Server{Op.run(h, n), rev, ps}), c) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), bk) : Sp.Bytes()}:
   match xs t:
     case Nil{} 0n:
-      late.of({Module(A.Answers(as, 0n, Sv.Server{Op.run(h, n), rev, ps}), c) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), bk) : Sp.Bytes()}, Sp.Compile(), after, as, Sv.Server{Op.run(h, n), rev, ps}, ea, done)
+      late.of({Module(A.Answers(as, 0n, Sv.Server{Op.run(h, n), rev, ps}), c) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), bk) : Sp.Bytes()}, Sp.Compile(), after, as, Sv.Server{Op.run(h, n), rev, ps}, ea, done)
     case Nil{} 1n++m:
       +a = {ea : {as == Con{Sp.Compile(), after} : A.List.of()}}
-      %{eb : {Op.book(h) == bk : Sp.Book()}} : {Module(A.Answers(as, 1n+m, Sv.Server{Op.run(h, n), rev, ps}), c) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), _) : Sp.Bytes()}
-      %Equal.sym(A.List.of(), as, Con{Sp.Compile(), after}, a) : {Module(A.Answers(_, 1n+m, Sv.Server{Op.run(h, n), rev, ps}), c) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}
+      %{eb : {Op.book(h) == bk : Sp.Book()}} : {Module(A.Answers(as, 1n+m, Sv.Server{Op.run(h, n), rev, ps}), c) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), _) : Sp.Bytes()}
+      %Equal.sym(A.List.of(), as, Con{Sp.Compile(), after}, a) : {Module(A.Answers(_, 1n+m, Sv.Server{Op.run(h, n), rev, ps}), c) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}
       compile.good(after, m, n, rs, h, us, bs, rev, ps, c, b, w, once, (%a : Yes(Sp.Replies.are_done(A.Answers(_, 1n+m, Sv.Server{Op.run(h, n), rev, ps}))); done), (%a : Yes(Sp.Replies.are_small(A.Answers(_, 1n+m, Sv.Server{Op.run(h, n), rev, ps}))); small))
     case Con{+q, +rest} 0n:
-      late.of({Module(A.Answers(as, 0n, Sv.Server{Op.run(h, n), rev, ps}), c) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), bk) : Sp.Bytes()}, q, Asks(rest, after), as, Sv.Server{Op.run(h, n), rev, ps}, ea, done)
+      late.of({Module(A.Answers(as, 0n, Sv.Server{Op.run(h, n), rev, ps}), c) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), bk) : Sp.Bytes()}, q, Asks(rest, after), as, Sv.Server{Op.run(h, n), rev, ps}, ea, done)
     case Con{+q, +rest} 1n++m:
       +k = Sv.Cmd.read(q)
       +tn = Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, k)
@@ -337,7 +337,7 @@ def before.of(xs: A.List.of(), t: Nat, +as: A.List.of(), +bk: Sp.Book(), +after:
       +d = {(%a : Yes(Sp.Replies.are_done(_)); done) : Yes(Sp.Replies.are_done(Con{C.Turn.bytes(tn), A.Turn.rest(tn, qs, m)}))}
       +s = {(%a : Yes(Sp.Replies.are_small(_)); small) : Yes(Sp.Replies.are_small(Con{C.Turn.bytes(tn), A.Turn.rest(tn, qs, m)}))}
       +ds = Sp.Cmd.book(k, Op.book(h))
-      +p = Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), bk)
+      +p = Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), bk)
       %Equal.sym(A.List.of(), A.Answers(as, 1n+m, Sv.Server{Op.run(h, n), rev, ps}), Con{C.Turn.bytes(tn), A.Turn.rest(tn, qs, m)}, a) : {Module(_, c) == p : Sp.Bytes()}
       turn.good(tn, qs, m, c, n, ds, p, step.moved(k, n, rs, h, us, bs, rev, ps, c, b, w, small.turn(tn, qs, m, s)), d, small.rest(tn, qs, m, s), asks.some(rest, after),
         g => us2 => bs2 => rev2 => ps2 => c2 => w2 => eg => d2 => s2 =>
@@ -346,5 +346,5 @@ def before.of(xs: A.List.of(), t: Nat, +as: A.List.of(), +bk: Sp.Book(), +after:
 # FACT: any requests, then C, then any others but C
 def before.good(+xs: A.List.of(), +t: Nat, +after: A.List.of(), +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Patches(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
   +done: Yes(Sp.Replies.are_done(A.Answers(Asks(xs, after), t, Sv.Server{Op.run(h, n), rev, ps}))), +small: Yes(Sp.Replies.are_small(A.Answers(Asks(xs, after), t, Sv.Server{Op.run(h, n), rev, ps})))) ->
-  {Module(A.Answers(Asks(xs, after), t, Sv.Server{Op.run(h, n), rev, ps}), c) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Sp.Requests.book(xs, Op.book(h))) : Sp.Bytes()}:
+  {Module(A.Answers(Asks(xs, after), t, Sv.Server{Op.run(h, n), rev, ps}), c) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Sp.Requests.book(xs, Op.book(h))) : Sp.Bytes()}:
   before.of(xs, t, Asks(xs, after), Sp.Requests.book(xs, Op.book(h)), after, n, rs, h, us, bs, rev, ps, c, b, w, once, {==}, {==}, done, small)

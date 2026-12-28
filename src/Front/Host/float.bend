@@ -1,7 +1,7 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Shared/f32.bend as F
-import ../../Wasm/shared/shared/num/float.bend as Fl
+import ../../Shared/num/float.bend as Fl
 
 # F32 in Bend
 # ===========

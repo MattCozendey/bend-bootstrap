@@ -4,7 +4,7 @@
 # A scalar is its own word. The fields of a row get a new cell.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Runtime/impl.bend as Rt
 import ../impl.bend as Sl

@@ -7,16 +7,16 @@
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/numbers.bend as Nb
-import ../../../Compiler/Link/proofs/num_sorted.bend as S
-import ../../../Compiler/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Link/proofs/num_edit.bend as E
-import ../../../Compiler/Link/proofs/num_count.bend as Co
-import ../../../Compiler/Link/proofs/num_labels.bend as La
-import ../../../Compiler/Link/proofs/num_first.bend as Fi
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/numbers.bend as Nb
+import ../../../Compiler/Wasm/Link/proofs/num_sorted.bend as S
+import ../../../Compiler/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
+import ../../../Compiler/Wasm/Link/proofs/num_count.bend as Co
+import ../../../Compiler/Wasm/Link/proofs/num_labels.bend as La
+import ../../../Compiler/Wasm/Link/proofs/num_first.bend as Fi
+import ../../../Shared/proofs/kit.bend as K
 import ./all_on.bend as On
 
 # How many objects use a name

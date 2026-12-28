@@ -2,8 +2,8 @@
 # ======================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/numop.bend as No
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as No
 import ../../Native/impl.bend as Nt
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt

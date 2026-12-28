@@ -2,7 +2,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
-import ../../../Compiler/shared/wasm/numop.bend as Q
+import ../../../Shared/proofs/numop.bend as Q
 import ./meaning.bend as Mg
 import ./known_terms.bend as K
 import ./eval_runs.bend as R

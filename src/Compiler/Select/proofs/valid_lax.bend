@@ -6,7 +6,7 @@
 # any layout of the memory; the numbers of the layout are too large to count up to.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./valid.bend as V
 

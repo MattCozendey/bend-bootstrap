@@ -26,7 +26,7 @@ import ./test_ent.bend as En
 import ./code_act.bend as Ac
 import ./val_kit.bend as Vk
 import ./val_norm.bend as No
-import ../../shared/wasm/kit.bend as Q
+import ../../../Shared/proofs/kit.bend as Q
 
 # Lists
 # -----

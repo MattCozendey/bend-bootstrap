@@ -3,7 +3,7 @@ import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Solver/spec.bend as D
 import ../../Solver/Core/solver_laws.bend as Sl
-import ../../Compiler/shared/wasm/kit.bend as K
+import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
 import ../../Shared/shared.bend as Sd
 import ./part_book.bend as Pb

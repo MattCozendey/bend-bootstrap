@@ -13,7 +13,7 @@ import ./solver_worked.bend as Wd
 import ./solver_core.bend as Co
 import ./checks_kept.bend as Kk
 import ./solver_shelf.bend as Sf
-import ../../../Compiler/shared/wasm/num.bend as N
+import ../../../Shared/proofs/num.bend as N
 
 # The work with the core that stays, and one more fact of it
 # ==========================================================
@@ -121,7 +121,6 @@ def all_with(~U: D.Instance -> Marks() -> Marks() -> Qs() -> V.Work -> Data, ~F:
     case 1n+m:
       Co.with_fits(st, i, hs, G(V.Work.all(1n+m, t, i, names, over, qs, again, fits, st)), hs2 => sf => all_go(~U, ~F, ~uof, ~urun, ~f0, ~fidle, 1n+m, t, i, names, over, qs, again, h, ew, V.Stay.or(fits, st, V.Tried.x(t), z => V.Asks.names(qs, names)),
           St.or_is(fits, st, V.Tried.x(t), z => V.Asks.names(qs, names), i, u => St.fresh_part(V.Tried.x(t), V.Asks.names(qs, names), i, Wd.shelf_for(t, i, h, ew), Equal.trans(Bool, V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), fits(Unit{}), True{}, Equal.sym(Bool, fits(Unit{}), V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), hf), u)), hs2, hf, sf), G, k))
-
 
 # The work, with a fact that holds of each state that it comes to
 # ---------------------------------------------------------------

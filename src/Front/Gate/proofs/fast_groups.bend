@@ -16,7 +16,7 @@ import ../../../Compiler/Facts/proofs/used_names.bend as N
 import ../../../Compiler/Facts/proofs/used_run.bend as R
 import ../../../Compiler/Facts/proofs/used_walk.bend as Wk
 import ../../../Compiler/Prims/proofs/kit.bend as Nr
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Solver/spec.bend as D
 import ../../../Solver/Core/laws.bend as La
 import ../../../Solver/Core/rest.bend as Y

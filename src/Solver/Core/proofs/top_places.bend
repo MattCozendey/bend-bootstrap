@@ -1,10 +1,9 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ./array.bend as Ar
 import ./places.bend as P
@@ -12,6 +11,7 @@ import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store_bits.bend as B
 import ./top_nums.bend as T
+import ../../../Shared/proofs/u32.bend as U321
 
 # A place of any number
 # =====================
@@ -40,7 +40,7 @@ def and_low(d: Nat, w: Nat, x: Word(w)) -> {Nat.is_lt(Word.to_nat(w, Word.and(w,
 
 def wrap_is(+d: Nat, x: U32) -> {P.Wrap(U.U(P.Pow(d)), x) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}:
   %Equal.sym(Nat, P.Pow(d), 1n+P.Ones(d), P.pow_ones(d)) : {P.Wrap(U.U(_), x) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}
-  %Equal.sym(U32, U32.sub(U.U(1n+P.Ones(d)), 1), U.U(P.Ones(d)), Ix.succ.pred(P.Ones(d))) : {U32.and(x, _) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}
+  %Equal.sym(U32, U32.sub(U.U(1n+P.Ones(d)), 1), U.U(P.Ones(d)), U321.succ.pred(P.Ones(d))) : {U32.and(x, _) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}
   %Equal.sym(U32, U.U(P.Ones(d)), U32{N.from(32n, P.Ones(d))}, N.u32.from(P.Ones(d))) : {U32.and(x, _) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}
   {==}
 

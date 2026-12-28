@@ -1,15 +1,15 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../../Core/proofs/array.bend as Ar
 import ../../Core/proofs/places.bend as P
 import ../../Core/proofs/top_nums.bend as Tn
 import ../../Core/proofs/eval_store.bend as Es
 import ../reader.bend as J
+import ../../../Shared/proofs/u32.bend as U321
 
 # The table of ../reader.bend
 # ===========================
@@ -374,9 +374,9 @@ def get_other(n: Nat, +i: U32, +j: U32, +x: Bk.Item, +t: J.Table, s: {Same(n, i,
 
 def far(+d: Nat, +u: U32, h: {Nat.is_lt(U32.to_nat(u), P.Pow(d)) == True{} : Bool}, +f: {N.fits(32n, U32.to_nat(u)) == True{} : Bool}) -> {U32.shrn(u, 1n+d) == 0 : U32}:
   +n = U32.to_nat(u)
-  +z = K.lt.one(Q.halved(d, n), Ho.halved.lt(d, n, 1n, (%Tn.pow_times(d) : {Nat.is_lt(n, _) == True{} : Bool}; h : {Nat.is_lt(n, Q.times2(d, 1n)) == True{} : Bool})))
+  +z = K.lt.one(Q.halved(d, n), U321.halved.lt(d, n, 1n, (%Tn.pow_times(d) : {Nat.is_lt(n, _) == True{} : Bool}; h : {Nat.is_lt(n, Q.times2(d, 1n)) == True{} : Bool})))
   Equal.cong(U32, U32, x => U32.shr(x), U32.shrn(u, d), 0,
     (%Es.from_to(u) : {U32.shrn(_, d) == 0 : U32};
-     %Equal.sym(U32, U32.shrn(U.U(n), d), U.U(Q.halved(d, n)), Ho.shrn(d, n, f)) : {_ == 0 : U32};
+     %Equal.sym(U32, U32.shrn(U.U(n), d), U.U(Q.halved(d, n)), U321.shrn(d, n, f)) : {_ == 0 : U32};
      %Equal.sym(Nat, Q.halved(d, n), 0n, z) : {U.U(_) == 0 : U32};
      {==} : {U32.shrn(u, d) == 0 : U32}))

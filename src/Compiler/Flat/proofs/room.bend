@@ -7,7 +7,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
@@ -17,7 +17,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Face/impl.bend as Fc
 import ../../Runtime/proofs/gc_num.bend as N
-import ../../shared/wasm/half.bend as H
+import ../../../Shared/proofs/half.bend as H
 import ../impl.bend as Fa
 import ./plain.bend as Pl
 import ./spec.bend as Sp

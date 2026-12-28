@@ -26,7 +26,7 @@ import ../../Code/proofs/whole.bend as W
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/bytes.bend as By
 import ../../Facts/impl.bend as F
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Bd
 import ./whole_bytes.bend as B
 import ./whole_naive.bend as Wn
@@ -143,7 +143,6 @@ def main.ran(+es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es), +live: {Cl.Bo
       main.typed(es, q, i, u, u2, o, X, nf.same(u2, u, en), hb, k,
         RW.ran(m1, es, typed, live, Sw.Main.at(q, i), u2, Ev.Term.inst(X, Pg.Program.bytes(i)), Ws.start.typed(es, typed, live, st, q, X, hm, i),
           SP.start_live(q, i, es, Ws.main.live(es, typed, q, X, hm), SM.start_live(es, i, has)), e2))
-
 
 def found.main(+es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +st: B.Starts<es>, +has: {Al.Book.has(es, Pg.Program.name.main()) == True{} : Bool},
   +i: List<&2, Word(8n)>, +m1: Nat, +u: Bk.Term, +e: {Ev.Eval.steps(m1, es, Pg.Program.start(i)) == Some{u} : Maybe<Bk.Term>}, +o: List<&2, Word(8n)>,

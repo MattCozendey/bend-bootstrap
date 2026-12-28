@@ -5,7 +5,7 @@
 # written alike. So a proof that uses these facts must write their types as they are here.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Native/proofs/head.bend as Nh
 import ../../Flow/impl.bend as Fl

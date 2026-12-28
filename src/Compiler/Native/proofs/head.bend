@@ -2,8 +2,8 @@
 # ====================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as N
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
 import ../impl.bend as Nt
 
 # a code may have the first word of a cell of n words when n is at most the limit, which Bend

@@ -2,18 +2,17 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ./array.bend as Ar
 import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store_bits.bend as B
+import ../../../Shared/proofs/u32.bend as U321
 
 # What a good state keeps
 # =======================
@@ -58,7 +57,7 @@ def pow_le(d: Nat, e: Nat, h: {Nat.is_le(d, e) == True{} : Bool}) -> {Nat.is_le(
 # a place of the store has 24 bits
 def place_fits(+d: Nat, +hd: {Nat.is_le(d, 24n) == True{} : Bool}, +p: Nat, +hp: {Nat.is_lt(p, P.Pow(d)) == True{} : Bool}) -> {B.Fits(24n, U.U(p)) == True{} : Bool}:
   B.fits_nat(24n, U.U(p),
-    (%Equal.sym(Nat, U32.to_nat(U.U(p)), p, Ix.to.from(p, P.fits_below(p, P.Pow(d), hp, pow_fits(d, hd)))) : {Nat.is_lt(_, P.Pow(24n)) == True{} : Bool};
+    (%Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, P.fits_below(p, P.Pow(d), hp, pow_fits(d, hd)))) : {Nat.is_lt(_, P.Pow(24n)) == True{} : Bool};
      K.lt.le.lt(p, P.Pow(d), P.Pow(24n), hp, pow_le(d, 24n, hd))))
 
 def le_ne_lt(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_eq(a, b) == False{} : Bool}) -> {Nat.is_lt(a, b) == True{} : Bool}:

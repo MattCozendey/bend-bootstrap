@@ -1,6 +1,6 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 
 # Tokens and the stack
 # ====================

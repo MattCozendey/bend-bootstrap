@@ -5,10 +5,10 @@
 # large, there is a small one with the same key, or the key is 0 and there is nothing (key).
 
 import Base
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/Link/proofs/num_nat.bend as T
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/nat.bend as T
 
 def Key(u: Nat) -> U32:
   U32.inc(U32.from_nat(u))

@@ -14,7 +14,7 @@ import ../../../Theory/proofs/typed_data.bend as TD
 import ../../Facts/impl.bend as F
 import ../../Naive/proofs/bytes.bend as By
 import ./whole_bytes.bend as B
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/subst.bend as Sb
 import ../../../Theory/proofs/run_type.bend as RT
@@ -255,7 +255,6 @@ def var_at(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Ter
       K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Rwt{z_e, z_P, z_f}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Rwt{z_e, z_P, z_f}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Rwt{z_e, z_P, z_f}, z_et), e0)))
     case TD.TypedD.conv{+U, +p1, +c1}:
       var_at.fits(ds, G, j, U, T, var_at(ds, G, t, U, p1, j, e0), c1)
-
 
 # Fitting a ∀ or a pair type
 # --------------------------

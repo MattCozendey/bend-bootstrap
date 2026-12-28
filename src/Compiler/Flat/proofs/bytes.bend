@@ -9,7 +9,7 @@
 # on how many locals the function has, so each block is counted for three sizes (Fun.cost).
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Select/impl.bend as Sl
@@ -275,7 +275,6 @@ def Tree.cost(t: Sl.Tree) -> Nat:
 
 # Codes
 # -----
-
 
 # the bytes of the code c in the environment env, with those of the blocks that it makes. k: the
 # bytes that push the frame below; late: there are new cells

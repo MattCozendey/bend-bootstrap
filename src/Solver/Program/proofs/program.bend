@@ -10,7 +10,7 @@ import ../../Core/propose.bend as Pr
 import ../../Core/solver_spec.bend as Sp
 import ../../Core/proofs/solver_meets.bend as Me
 import ../../Core/proofs/solver_edit.bend as Ed
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../protocol.bend as P
 import ../spec.bend as W
 import ./machine.bend as M

@@ -2,12 +2,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ./array.bend as Ar
 import ./places.bend as P
@@ -27,6 +25,7 @@ import ./store_mk.bend as Mk
 import ./known_terms.bend as KT
 import ./store_raw.bend as Rw
 import ./store_loose.bend as Lo
+import ../../../Shared/proofs/u32.bend as U321
 
 # Terms are made
 # ==============
@@ -672,7 +671,7 @@ def build(
   match kp:
     case KindOk{fi, +f5, no}:
       +hq2 = hq
-      built(c, w, m, S.Mk(St.st(m), U.U(k), q, a, b, c3, l), q, k, U.U(k), Ix.to.from(k, fi), a, b, c3, l, X, nl, bl,
+      built(c, w, m, S.Mk(St.st(m), U.U(k), q, a, b, c3, l), q, k, U.U(k), U321.to.from(k, fi), a, b, c3, l, X, nl, bl,
         B.mask_is(q, l, U.U(k), hq2, B.shape24(l, fl, B.bits(l)), B.shape5(U.U(k), f5, B.bits(U.U(k)))),
         Rw.raw(c, w, m, ok, q, a, b, c3, U.U(k), l, hq2, f5, fl, hn, (%Equal.sym(Bool, U32.is_eq(U.U(k), 24), False{}, no) : {Bool.or(Bool.not(_), S.Ref.is_closed(b)) == True{} : Bool}; {==})))
 

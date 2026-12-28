@@ -2,11 +2,10 @@
 # ==========================================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/numop.bend as Q
-import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../../Shared/shared.bend as Sd

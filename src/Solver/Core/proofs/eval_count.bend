@@ -1,13 +1,10 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as Kt
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as Ac
-import ../../../Compiler/shared/wasm/frag.bend as Fg
-import ../../../Compiler/shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../../../Eval/impl.bend as Ev
 import ../store.bend as S
 import ../eval.bend as E
@@ -29,6 +26,7 @@ import ./eval_rest.bend as Re
 import ./eval_fast.bend as Fa
 import ./eval_ask.bend as As
 import ./eval_pair.bend as Pr
+import ../../../Shared/proofs/u32.bend as U321
 
 # The rule of U32.from_nat
 # ========================
@@ -106,14 +104,14 @@ def one_eq(b: Bool) -> {U32.is_eq(Bool.to_u32(b), 1) == b : Bool}:
     case False{}:
       {==}
 
-def low_bit(+n: Nat) -> {Fg.Bit(U.U(n)) == Q.odd(n) : Bool}:
-  %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {Fg.Bit(_) == Q.odd(n) : Bool}
-  %Equal.sym(Word(32n), N.from(32n, n), WCon{Q.odd(n), N.from(31n, Q.half(n))}, Q.from.half(n, 31n)) : {Fg.Bit(U32{_}) == Q.odd(n) : Bool}
+def low_bit(+n: Nat) -> {U321.Bit(U.U(n)) == Q.odd(n) : Bool}:
+  %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U321.Bit(_) == Q.odd(n) : Bool}
+  %Equal.sym(Word(32n), N.from(32n, n), WCon{Q.odd(n), N.from(31n, Q.half(n))}, Q.from.half(n, 31n)) : {U321.Bit(U32{_}) == Q.odd(n) : Bool}
   {==}
 
 def odd_bit(+n: Nat) -> {U32.is_eq(U32.and(U.U(n), 1), 1) == Q.odd(n) : Bool}:
-  %Equal.sym(U32, U32.and(U.U(n), 1), Bool.to_u32(Fg.Bit(U.U(n))), Fg.and.one(U.U(n))) : {U32.is_eq(_, 1) == Q.odd(n) : Bool}
-  %Equal.sym(Bool, Fg.Bit(U.U(n)), Q.odd(n), low_bit(n)) : {U32.is_eq(Bool.to_u32(_), 1) == Q.odd(n) : Bool}
+  %Equal.sym(U32, U32.and(U.U(n), 1), Bool.to_u32(U321.Bit(U.U(n))), U321.and.one(U.U(n))) : {U32.is_eq(_, 1) == Q.odd(n) : Bool}
+  %Equal.sym(Bool, U321.Bit(U.U(n)), Q.odd(n), low_bit(n)) : {U32.is_eq(Bool.to_u32(_), 1) == Q.odd(n) : Bool}
   one_eq(Q.odd(n))
 
 def wnil_is(-c: St.Ctx, -w: Mg.Rows, l: Labs<St.Ctx.N(c)>) -> St.Is(c, w, S.Lab.wnil(), Bk.Term.Lab{K.Nm([87, 78, 105, 108])}):
@@ -153,7 +151,7 @@ def bits_of(
          %Equal.sym(Bool, U32.is_eq(U32.and(U.U(j), 1), 1), Q.odd(j), odd_bit(j)) : Bit<c, w, m, Bool.pick(U32, _, t, f), K.Kt.bit(Q.odd(j))>;
          bit_pick(Q.odd(j), c, w, m, f, t, bf, bt)),
         K.Kt.word(p, Q.half(j)), E.Bits.of(p, St.st(m), U32.shr(k), f, t),
-        bits_of(c, w, p, m, ok, hc, l, U32.shr(k), Q.half(j), (%Equal.sym(U32, k, U.U(j), ek) : {U32.shr(_) == U.U(Q.half(j)) : U32}; Ho.shr.half(j, hj)), Q.half.fits(j, 31n, hj), f, t, bf, bt))
+        bits_of(c, w, p, m, ok, hc, l, U32.shr(k), Q.half(j), (%Equal.sym(U32, k, U.U(j), ek) : {U32.shr(_) == U.U(Q.half(j)) : U32}; U321.shr.half(j, hj)), Q.half.fits(j, 31n, hj), f, t, bf, bt))
 
 def bit_of(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, +T: Bk.Term, -X: Bk.Term, pt: St.Is(c, w, t, T), tt: Sl.Tight(T), qt: St.May<m, {T == X : Bk.Term}>) -> Bit<c, w, m, t, X>:
   Bit{T, pt, tt, qt}

@@ -1,5 +1,5 @@
 import Base
-import ../../Compiler/shared/wasm/kit.bend as K
+import ../../Shared/proofs/kit.bend as K
 import ./run_ends_size.bend as Z
 
 # The order on many labels

@@ -1,12 +1,11 @@
 import Base
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/host.bend as Ho
-import ../../../Compiler/shared/wasm/access.bend as A
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ./array.bend as Ar
+import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/double.bend as Dou
 
 # Places of an array
 # ==================
@@ -58,7 +57,7 @@ def fits_below(+i: Nat, +n: Nat, h: {Nat.is_lt(i, n) == True{} : Bool}, hn: {N.f
 # the half of 2^(1+p)
 def shr_pow(+p: Nat, h: {N.fits(32n, Nat.double(Pow(p))) == True{} : Bool}) -> {U32.shr(U.U(Nat.double(Pow(p)))) == U.U(Pow(p)) : U32}:
   %half_double(Pow(p)) : {U32.shr(U.U(Nat.double(Pow(p)))) == U.U(_) : U32}
-  Ho.shr.half(Nat.double(Pow(p)), h)
+  U321.shr.half(Nat.double(Pow(p)), h)
 
 def lt_u(+a: Nat, +b: Nat, ha: {N.fits(32n, a) == True{} : Bool}, hb: {N.fits(32n, b) == True{} : Bool}) -> {U32.is_lt(U.U(a), U.U(b)) == Nat.is_lt(a, b) : Bool}:
   Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), U32.cmp(U.U(a), U.U(b)), Nat.cmp(a, b), U.cmp(a, b, ha, hb))
@@ -298,13 +297,13 @@ def and_ones(d: Nat, +w: Nat, +i: Nat, +h: {Nat.is_lt(i, Pow(d)) == True{} : Boo
     case 1n++p 1n++w:
       %Equal.sym(Word(1n+w), N.from(1n+w, i), WCon{Q.odd(i), N.from(w, Q.half(i))}, Q.from.half(i, w)) : {Word.and(1n+w, _, N.from(1n+w, Ones(1n+p))) == _ : Word(1n+w)}
       %Equal.sym(Word(1n+w), N.from(1n+w, Ones(1n+p)), WCon{True{}, N.from(w, Ones(p))}, Q.from.bit(True{}, Ones(p), w)) : {Word.and(1n+w, WCon{Q.odd(i), N.from(w, Q.half(i))}, _) == WCon{Q.odd(i), N.from(w, Q.half(i))} : Word(1n+w)}
-      %Equal.sym(Word(w), Word.and(w, N.from(w, Q.half(i)), N.from(w, Ones(p))), N.from(w, Q.half(i)), and_ones(p, w, Q.half(i), A.lt.unbit(Q.odd(i), Q.half(i), Pow(p), (%Equal.sym(Nat, Q.bit(Q.odd(i), Q.half(i)), i, Q.halves(i)) : {Nat.is_lt(_, Pow(1n+p)) == True{} : Bool}; h : {Nat.is_lt(Q.bit(Q.odd(i), Q.half(i)), Pow(1n+p)) == True{} : Bool})))) : {WCon{Bool.and(Q.odd(i), True{}), _} == WCon{Q.odd(i), N.from(w, Q.half(i))} : Word(1n+w)}
+      %Equal.sym(Word(w), Word.and(w, N.from(w, Q.half(i)), N.from(w, Ones(p))), N.from(w, Q.half(i)), and_ones(p, w, Q.half(i), Dou.lt.unbit(Q.odd(i), Q.half(i), Pow(p), (%Equal.sym(Nat, Q.bit(Q.odd(i), Q.half(i)), i, Q.halves(i)) : {Nat.is_lt(_, Pow(1n+p)) == True{} : Bool}; h : {Nat.is_lt(Q.bit(Q.odd(i), Q.half(i)), Pow(1n+p)) == True{} : Bool})))) : {WCon{Bool.and(Q.odd(i), True{}), _} == WCon{Q.odd(i), N.from(w, Q.half(i))} : Word(1n+w)}
       Equal.cong(Bool, Word(1n+w), b => WCon{b, N.from(w, Q.half(i))}, Bool.and(Q.odd(i), True{}), Q.odd(i), and_true(Q.odd(i)))
 
 # a place below the size is its own
 def wrap_u(+d: Nat, +i: Nat, h: {Nat.is_lt(i, Pow(d)) == True{} : Bool}) -> {Wrap(U.U(Pow(d)), U.U(i)) == U.U(i) : U32}:
   %Equal.sym(Nat, Pow(d), 1n+Ones(d), pow_ones(d)) : {Wrap(U.U(_), U.U(i)) == U.U(i) : U32}
-  %Equal.sym(U32, U32.sub(U.U(1n+Ones(d)), 1), U.U(Ones(d)), Ix.succ.pred(Ones(d))) : {U32.and(U.U(i), _) == U.U(i) : U32}
+  %Equal.sym(U32, U32.sub(U.U(1n+Ones(d)), 1), U.U(Ones(d)), U321.succ.pred(Ones(d))) : {U32.and(U.U(i), _) == U.U(i) : U32}
   %Equal.sym(U32, U.U(Ones(d)), U32{N.from(32n, Ones(d))}, N.u32.from(Ones(d))) : {U32.and(U.U(i), _) == U.U(i) : U32}
   %Equal.sym(U32, U.U(i), U32{N.from(32n, i)}, N.u32.from(i)) : {U32.and(_, U32{N.from(32n, Ones(d))}) == _ : U32}
   Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, N.from(32n, i), N.from(32n, Ones(d))), N.from(32n, i), and_ones(d, 32n, i, h))

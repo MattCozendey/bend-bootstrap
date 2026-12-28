@@ -5,9 +5,9 @@
 # in it. The array of a tree of elements has each of them.
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/numop.bend as Q
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/sums.bend as U
+import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/shared.bend as Sd
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt

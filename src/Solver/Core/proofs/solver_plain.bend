@@ -5,7 +5,7 @@ import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/part.bend as Pa
 import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
 import ../solver_laws.bend as Sl
 import ../solver.bend as V

@@ -24,7 +24,7 @@ import ../../../Theory/proofs/run_type_fits.bend as RF
 import ../../../Theory/proofs/run_type_gen.bend as RG
 import ../../../Theory/proofs/run_rewrite.bend as RW
 import ../../../Theory/proofs/swap_main.bend as SM
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ./whole_halt.bend as H
 
 # A pair
@@ -167,7 +167,6 @@ def efq_tup(+es: List<&2, Bk.Def>, -i: List<&2, Word(8n)>, +q: Bk.Quan, -a: Bk.T
   match x:
     case RW.TupAt{+A, +B, pa, pb, c}:
       efq_sig(es, q, A, B, c)
-
 
 # Session halt
 # ------------

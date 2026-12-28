@@ -5,7 +5,7 @@
 # change by new cells only, which lie past the bytes.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Program/impl.bend as Pg
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -23,7 +23,6 @@ import ../../Runtime/proofs/gc_ensure.bend as En
 import ../../Runtime/proofs/gc_grow.bend as Gr
 import ../../Runtime/proofs/gc_funs.bend as Fu
 import ../../Runtime/proofs/gc_input.bend as In
-import ../../Runtime/proofs/gc_mem.bend as Mm
 import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
@@ -177,7 +176,7 @@ def round.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +bs:
   +old2 = Hp.Old.add(small, Gc.Spot{hp, n}, old)
   +wb = Nt.Byte.words(By.len(bs))
   +le = {low : Gc.Le(Nat.add(wb, a), hp)}
-  ((live2, Equal.trans(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, Mm.get.low(ws, m, hp, Nt.Flat.at(), K.le.trans(2n, 4n, hp, {==}, four)), fe)), ((%Equal.sym(Nt.Wd, Gc.Regs.next(r2), Gc.Regs.next(r), In.next.at(r, Nat.add(n, hp))) : Ah.Holds(z, m2, new2, old2, _); Ah.keep(z, m, new, old, m2, new2, old2, keeps, Gc.Regs.next(r), hz) : Ah.Holds(z, m2, new2, old2, Gc.Regs.next(r2))),
+  ((live2, Equal.trans(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, M.get.low(ws, m, hp, Nt.Flat.at(), K.le.trans(2n, 4n, hp, {==}, four)), fe)), ((%Equal.sym(Nt.Wd, Gc.Regs.next(r2), Gc.Regs.next(r), In.next.at(r, Nat.add(n, hp))) : Ah.Holds(z, m2, new2, old2, _); Ah.keep(z, m, new, old, m2, new2, old2, keeps, Gc.Regs.next(r), hz) : Ah.Holds(z, m2, new2, old2, Gc.Regs.next(r2))),
     (Ah.keep(Re.Frames.tree(Nil{}), m, new, old, m2, new2, old2, keeps, Ts.Turn.frame(), hk),
       ((%tree.con(x, xs, w, dw) : Ah.Holds(_, m2, new2, old2, Byte.word(x, w, r)); holds : Ah.Holds(Re.Tree.of(Fs.Bytes.val(Con{x, xs})), m2, new2, old2, Byte.word(x, w, r))),
         (data.word(x, w, dw), (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(wb, m2, a), Hp.Mem.words(wb, m, a), Nt.Bytes.words(bs), M.put.low(ws, wb, m, hp, a, le), words),

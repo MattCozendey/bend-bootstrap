@@ -5,7 +5,7 @@ import ../../Theory/impl.bend as Th
 import ../../Theory/proofs/part_book.bend as Pb
 import ../../Compiler/Names/impl.bend as Nm
 import ../../solver_contract/spec.bend as Contract
-import ../../Compiler/shared/wasm/num.bend as N
+import ../../Shared/proofs/num.bend as N
 import ../spec.bend as D
 import ./impl.bend as C
 import ./laws.bend as L

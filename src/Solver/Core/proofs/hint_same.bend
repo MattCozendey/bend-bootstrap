@@ -1,6 +1,6 @@
 import Base
 import ../../../solver_contract/spec.bend as Contract
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../spec.bend as D

@@ -2,8 +2,8 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
-import ../../../Compiler/shared/wasm/kit.bend as Kt
-import ../../../Compiler/shared/wasm/numop.bend as Q
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/numop.bend as Q
 import ../store.bend as S
 import ../eval.bend as E
 import ./meaning.bend as Mg
@@ -17,7 +17,7 @@ import ./eval_num.bend as Nu
 import ./known_terms.bend as K
 import ./eval_nat.bend as Cn
 import ./eval_div.bend as Dv
-import ../../../Compiler/shared/wasm/num.bend as N
+import ../../../Shared/proofs/num.bend as N
 
 # What a job of the evaluator means
 # =================================

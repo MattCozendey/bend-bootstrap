@@ -4,7 +4,7 @@
 # A sweep leaves each block with the newest elements as its first version, and no entry of the log.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_lin.bend as L

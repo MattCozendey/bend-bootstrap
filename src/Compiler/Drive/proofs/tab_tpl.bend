@@ -18,7 +18,7 @@ import ./tab_less.bend as L
 import ./tab_names.bend as N
 import ./tab_view.bend as Tv
 import ./tab_ix.bend as Ti
-import ../../shared/wasm/kit.bend as Wk
+import ../../../Shared/proofs/kit.bend as Wk
 
 # What a block gets
 # -----------------

@@ -3,13 +3,10 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
-import ../../../Compiler/shared/wasm/kit.bend as Kt
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as Ac
-import ../../../Compiler/shared/wasm/frag.bend as Fg
-import ../../../Compiler/shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../eval.bend as E
 import ./meaning.bend as Mg
@@ -36,6 +33,8 @@ import ./eval_ask.bend as As
 import ./eval_pair.bend as Pr
 import ./eval_div.bend as Dv
 import ./lin_nat.bend as Li
+import ../../../Shared/proofs/double.bend as Dou
+import ../../../Shared/proofs/u32.bend as U321
 
 # The defs of numbers
 # ===================
@@ -318,7 +317,7 @@ def u_at(+k: U32, +n: Nat, e: {U32.to_nat(k) == n : Nat}) -> {k == U.U(n) : U32}
 
 def fits_at(+k: U32, +n: Nat, e: {U32.to_nat(k) == n : Nat}) -> {N.fits(32n, n) == True{} : Bool}:
   %e : {N.fits(32n, _) == True{} : Bool}
-  Ac.fits.u32(k)
+  Dou.fits.u32(k)
 
 def big(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +f: Ne.Five<St.Ctx.N(c)>, +T0: Bk.Term, +t0: U32, +h: U32, ph: St.Is(c, w, h, Bk.Term.Ref{Nu.Dn()}), +rest: E.Args, +RS: List<&2, Sp.Call>, p0: St.Is(c, w, t0, T0), ps: Sp.Args.Is(c, w, rest, RS),
@@ -419,7 +418,6 @@ def count_step(
       +f = Ne.five(St.Ctx.N(c), Es.ok_names(c, w, m, ok))
       J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.count{t0, h, body, k, rr, H, q, z, ys, Z, R, YS, {==}, he, fa, eH, bs, ps, pr, tr, U32.to_nat(k), u_at(k, U32.to_nat(k), {==}),
         (%Ne.suced(c, f, k, R) : St.May<m, J.Runs(c, Z, _)>; to_suced(c, f, m, Z, X, k, R, p, ek, eX, qx))}}
-
 
 # the width is k successors of rr: rr is zero, and k not too wide
 def wnat_go(
@@ -725,14 +723,14 @@ def bit_one(b: Bool) -> {U32.is_eq(Bool.to_u32(b), 1) == b : Bool}:
     case False{}:
       {==}
 
-def low_odd(+n: Nat) -> {Fg.Bit(U.U(n)) == Q.odd(n) : Bool}:
-  %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {Fg.Bit(_) == Q.odd(n) : Bool}
-  %Equal.sym(Word(32n), N.from(32n, n), WCon{Q.odd(n), N.from(31n, Q.half(n))}, Q.from.half(n, 31n)) : {Fg.Bit(U32{_}) == Q.odd(n) : Bool}
+def low_odd(+n: Nat) -> {U321.Bit(U.U(n)) == Q.odd(n) : Bool}:
+  %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U321.Bit(_) == Q.odd(n) : Bool}
+  %Equal.sym(Word(32n), N.from(32n, n), WCon{Q.odd(n), N.from(31n, Q.half(n))}, Q.from.half(n, 31n)) : {U321.Bit(U32{_}) == Q.odd(n) : Bool}
   {==}
 
 def and_odd(+n: Nat) -> {U32.is_eq(U32.and(U.U(n), 1), 1) == Q.odd(n) : Bool}:
-  %Equal.sym(U32, U32.and(U.U(n), 1), Bool.to_u32(Fg.Bit(U.U(n))), Fg.and.one(U.U(n))) : {U32.is_eq(_, 1) == Q.odd(n) : Bool}
-  %Equal.sym(Bool, Fg.Bit(U.U(n)), Q.odd(n), low_odd(n)) : {U32.is_eq(Bool.to_u32(_), 1) == Q.odd(n) : Bool}
+  %Equal.sym(U32, U32.and(U.U(n), 1), Bool.to_u32(U321.Bit(U.U(n))), U321.and.one(U.U(n))) : {U32.is_eq(_, 1) == Q.odd(n) : Bool}
+  %Equal.sym(Bool, U321.Bit(U.U(n)), Q.odd(n), low_odd(n)) : {U32.is_eq(Bool.to_u32(_), 1) == Q.odd(n) : Bool}
   bit_one(Q.odd(n))
 
 # the successors of the odd part of a run
@@ -809,7 +807,7 @@ def prod_gives(
       +nn = Nat.mul(kn, mn)
       +em2 = mul_at(k, mm, kn, mn, ek, em, hk32)
       +f31 : {N.fits(31n, nn) == True{} : Bool} = W.or_of(U32.is_lt(k, 2), E.Fast.fits(k, mm), {N.fits(31n, nn) == True{} : Bool}, eb,
-        e1 => one_or_zero(kn, mn, Equal.trans(Bool, Nat.is_lt(kn, 2n), U32.is_lt(U.U(kn), U.U(2n)), True{}, Equal.sym(Bool, U32.is_lt(U.U(kn), U.U(2n)), Nat.is_lt(kn, 2n), Ho.lt.nat(kn, 2n, hk32, {==})),
+        e1 => one_or_zero(kn, mn, Equal.trans(Bool, Nat.is_lt(kn, 2n), U32.is_lt(U.U(kn), U.U(2n)), True{}, Equal.sym(Bool, U32.is_lt(U.U(kn), U.U(2n)), Nat.is_lt(kn, 2n), U321.lt.nat(kn, 2n, hk32, {==})),
           (%ek : {U32.is_lt(_, 2) == True{} : Bool}; e1)), hm),
         e2 => N.fits.more(30n, 1n, nn, W.mul_fits(kn, mn, hk32, hm32, (%ek : {E.Fast.fits(_, U.U(mn)) == True{} : Bool}; (%em : {E.Fast.fits(k, _) == True{} : Bool}; e2)))))
       gives_sucs(c, w, m, hc, f, U32.mul(k, mm), nn, (%Equal.sym(U32, U32.mul(k, mm), U.U(nn), em2) : {U32.to_nat(_) == nn : Nat}; Bi.nat_u(nn, N.fits.more(31n, 1n, nn, f31))),
@@ -824,7 +822,7 @@ def prod_gives(
       +hn = Q.half(kn)
       +o = Q.odd(kn)
       +h = U32.shr(k)
-      +eh: {h == U.U(hn) : U32} = (%Equal.sym(U32, k, U.U(kn), ek) : {U32.shr(_) == U.U(hn) : U32}; Ho.shr.half(kn, hk32))
+      +eh: {h == U.U(hn) : U32} = (%Equal.sym(U32, k, U.U(kn), ek) : {U32.shr(_) == U.U(hn) : U32}; U321.shr.half(kn, hk32))
       +hp = Q.fits.half(kn, p, hk)
       +hh32 = Q.half.fits(kn, 31n, hk32)
       +od = Bool.pick(U32, U32.is_eq(U32.and(k, 1), 1), mm, 0)

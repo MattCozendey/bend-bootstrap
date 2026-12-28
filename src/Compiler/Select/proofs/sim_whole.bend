@@ -4,7 +4,7 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
@@ -99,7 +99,6 @@ def same.go(+x: Ss.Fix, +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +env: Sl.
   +w = Sv.Val.word(u, l)
   whole.end(x, n, y, d, room, env, k, m, ls, h, e, fs, at, u, wc, i, live, after, w,
         if.run(False{}, i, Nt.Test.pair{Bk.Quan.Q2{}}, y, Sl.Exp.any(), Nt.Exp.loc{m}, y, Nt.Wds.snoc(ls, wc), w, test.q2(i, y, Nt.Wds.snoc(ls, wc), w, False{}, g, tq(l)), g), holds, good, ih)
-
 
 def same.end(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(2n, room)),
   +u: Fl.Val, tq: @+j: Sv.Ad -> {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q2{}}, Sv.Val.word(u, j), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, +wc: Nt.Wd, +i: Ss.Here, +live: Ss.Here.live(x, i), +after: Ss.Here.after(2n, h, i),

@@ -5,17 +5,17 @@
 # gets to a return of the value that this function gives.
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/numop.bend as Q
-import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_lin.bend as L
 import ../../Runtime/proofs/arr_tree.bend as At
 import ./walk_val.bend as W
+import ../../../Shared/proofs/u32.bend as U321
 
 # Steps
 # -----
@@ -212,8 +212,8 @@ def is.low(+i: Nat, +k: Nat) -> Bool:
   Nat.is_lt(i, Half(W.Size(k)))
 
 def low.lt(+i: Nat, +p: Nat, +fi: W.Fits(i), +f: W.Fits(W.Size(p))) -> {U32.is_lt(U.U(i), U32.shr(U.U(W.Size(p)))) == is.low(i, p) : Bool}:
-  %Equal.sym(U32, U32.shr(U.U(W.Size(p))), U.U(Half(W.Size(p))), Ho.shr.half(W.Size(p), f)) : {U32.is_lt(U.U(i), _) == is.low(i, p) : Bool}
-  Ho.lt.nat(i, Half(W.Size(p)), fi, N.fits.le(32n, Half(W.Size(p)), W.Size(p), Q.half.le(W.Size(p)), f))
+  %Equal.sym(U32, U32.shr(U.U(W.Size(p))), U.U(Half(W.Size(p))), U321.shr.half(W.Size(p), f)) : {U32.is_lt(U.U(i), _) == is.low(i, p) : Bool}
+  U321.lt.nat(i, Half(W.Size(p)), fi, N.fits.le(32n, Half(W.Size(p)), W.Size(p), Q.half.le(W.Size(p)), f))
 
 def get.low.n(+bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +x: Fl.Val, +y: Fl.Val, +ty: Fl.Val, +p: Nat, +i: Nat, +fs: List<&2, Fl.Frame>, +find: Is.at(bs, h, Fl.Way.run{}, 5n, Sl.Code.get(h, l, r)), +f: W.Fits(W.Size(1n+p)), +fp: W.Fits(W.Size(p)), +fi: W.Fits(i)) ->
   {Fl.State.run(10n, bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(Fl.Val.bool(True{}), Fl.Val.nil{}))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(x, E1(Fl.Val.u32{U.U(W.Size(p))}, E1(Fl.Val.u32{U.U(i)}, E1(Fl.Val.bool(is.low(i, p)), Fl.Val.nil{}))))), Con{Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}:

@@ -2,7 +2,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as S
 import ../solver_laws.bend as Sl
 import ../proposal.bend as Pr
@@ -170,7 +170,6 @@ def judged_paid(j: T.Judged, c: V.Compiled, t: V.Turn, -f: U32, -cs: List<&2, Sl
       with_with(c, ks, V.Turn{ks, filled, n, m, left, hints, U32.add(paid, f), stay, split}, V.Turn{ks, filled, n, m, Con{V.Try{cs, goals, 1n+step}, rest}, hints, 0, stay, split}, {==}, {==})
     case T.Judged.refused{new} V.Turn{+ks, filled, n, m, left, hints, paid, stay, split}:
       with_with(c, ks, V.Turn{ks, filled, n, m, left, hints, U32.add(paid, f), stay, split}, V.Turn{ks, filled, n, m, rest, List.append(&2, Sl.Hint, hints, new), 0, stay, split}, {==}, {==})
-
 
 def tried_paid(+x: T.Trial, +c: V.Compiled, t: V.Turn, -f: U32, -cs: List<&2, Sl.Choice>, -goals: List<&2, Bk.Def>, -step: Nat, -rest: List<&2, V.Try>, +i: S.Instance) ->
   {T.Compiled.tried(x, T.Compiled.with(c, T.Turn.pay(t, f)), T.Turn.pay(t, f), cs, goals, step, rest, i) == T.Compiled.tried(x, c, t, cs, goals, step, rest, i) : V.Compiled}:

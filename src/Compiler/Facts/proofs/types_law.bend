@@ -24,7 +24,7 @@ import ../../../Theory/proofs/run_rewrite.bend as RW
 import ../../Flow/impl.bend as Fw
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as F
 import ./types_order.bend as O
 import ./types_mono.bend as M

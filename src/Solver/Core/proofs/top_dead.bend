@@ -1,6 +1,6 @@
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../store.bend as S
 import ../read.bend as R
 import ./array.bend as Ar

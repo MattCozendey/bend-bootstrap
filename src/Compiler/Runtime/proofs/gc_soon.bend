@@ -5,7 +5,7 @@
 # of the words that wait, in the order of their trees q, whether this has happened.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
@@ -383,7 +383,6 @@ def holds.at(q: Sp.Tree, c: Nat, -h: List<&2, Nt.Wd>, -new: List<&2, Sp.Spot>, -
       match g0:
     case Sp.Tree.cell{_, _, _} _ g0:
       match g0:
-
 
 # a list that comes after another one
 def due.app(q: Sp.Tree, +ks: Sp.Tree, es: List<&2, Bool>, +gs: List<&2, Bool>, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +i: Nat, s: Soon(q, es, lo, hi, f, h, m, i)) -> Sp.Le(Due(Li.Tree.app(q, ks), Flags.app(es, gs)), Nat.add(Due(q, es), Due(ks, gs))):

@@ -7,9 +7,9 @@
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_whole.bend as W
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/proofs/num_whole.bend as W
+import ../../../Shared/proofs/kit.bend as K
 import ../spec.bend as Sp
 import ./host_at.bend as A
 import ./host_looks.bend as L

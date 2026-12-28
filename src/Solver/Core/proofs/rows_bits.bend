@@ -2,7 +2,7 @@ import Base
 import ../store.bend as S
 import ./meaning.bend as Mg
 import ./store_bits.bend as B
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 
 # The places of rows, bit by bit
 # ==============================

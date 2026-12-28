@@ -4,12 +4,13 @@ import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
 import ../../Compiler/Drive/impl.bend as Dr
-import ../../Compiler/Object/impl.bend as Ob
-import ../../Compiler/Link/impl.bend as Lk
+import ../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../Compiler/Wasm/Link/impl.bend as Lk
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Engine/impl.bend as En
 import ./share.bend as Sh
+import ../../Compiler/Wasm/Build/impl.bend as Bui
 
 # Compile server
 # ==============
@@ -102,7 +103,7 @@ type Turn is Data:
 # a server without a book. o: the runtime that it puts into modules; n: how many defs the
 # optimizer may put in place of calls, in each object
 def Server.open(o: Bd.Own, n: Nat) -> Server:
-  Server{En.Engine.open(Bd.Own.runtime(o), n), 0, Nil{}}
+  Server{En.Engine.open(Bui.Own.runtime(o), n), 0, Nil{}}
 
 # Turns
 # -----
@@ -150,9 +151,9 @@ def Reply.of(lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>) -> Reply:
     case None{}:
       Reply.unknown{}
 
-def Made.of(s: Nt.Side, k: List<&2, Word(8n)>, o: Maybe<&2, Bd.Out>) -> Made:
+def Made.of(s: Nt.Side, k: List<&2, Word(8n)>, o: Maybe<&2, Bui.Out>) -> Made:
   match o:
-    case Some{Bd.Out{Ob.Obj{n, size, _, _}, lg, _}}:
+    case Some{Bui.Out{Ob.Obj{n, size, _, _}, lg, _}}:
       Made{s, k, n, size, List.length(&2, Dr.Choice, Maybe.default(&2, List<&2, Dr.Choice>, lg, Nil{}))}
     case None{}:
       Made{s, k, 0n, 0n, 0n}

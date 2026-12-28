@@ -1,7 +1,6 @@
 import Base
 import ../../../solver_contract/spec.bend as Contract
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/valid.bend as Va
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Book/impl.bend as Bk
 import ../../spec.bend as D
 import ../solver_laws.bend as Sl
@@ -10,6 +9,7 @@ import ../solver.bend as V
 import ../search.bend as F
 import ../solver_spec.bend as Sp
 import ./solver_page.bend as P
+import ../../../Shared/proofs/u32.bend as U321
 
 # Law.Answers
 # ===========
@@ -78,7 +78,7 @@ type Pred<-m: Nat> is Data:
 def pred(m: Nat, +a: U32, e: {U32.to_nat(a) == m : Nat}, h: {U32.is_zero(a) == False{} : Bool}) -> Pred<m>:
   match m:
     case 0n:
-      K.ft(Pred<0n>, (%Equal.trans(U32, a, U32.from_nat(U32.to_nat(a)), 0, Equal.sym(U32, U32.from_nat(U32.to_nat(a)), a, Va.back(a)), Equal.cong(Nat, U32, n => U32.from_nat(n), U32.to_nat(a), 0n, e)) :
+      K.ft(Pred<0n>, (%Equal.trans(U32, a, U32.from_nat(U32.to_nat(a)), 0, Equal.sym(U32, U32.from_nat(U32.to_nat(a)), a, U321.back(a)), Equal.cong(Nat, U32, n => U32.from_nat(n), U32.to_nat(a), 0n, e)) :
         {U32.is_zero(_) == False{} : Bool}
       h))
     case 1n+m:

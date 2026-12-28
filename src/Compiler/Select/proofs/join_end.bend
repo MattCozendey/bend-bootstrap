@@ -2,7 +2,7 @@
 # ==================================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../../Shared/shared.bend as Sd
@@ -10,7 +10,6 @@ import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
-import ../../Link/proofs/fits.bend as Fi
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ./join_spec.bend as Js
@@ -20,6 +19,7 @@ import ./join_env.bend as E
 import ./join_sym.bend as Y
 import ./join_got.bend as G
 import ./join_run.bend as Rn
+import ../../Native/proofs/same.bend as Sam
 
 def Mb() -> Data:
   Maybe<&2, Fl.Block>
@@ -47,7 +47,7 @@ def name.of(bs: Rn.Bs(), +f: Nt.Fn, +x: Fl.Block, h: {Fl.Block.find(bs, f) == So
       name.if(Fl.Block.is_at(b, f), b, f, Fl.Block.find(rest, f), x, {==}, h, h1 => name.of(rest, f, x, h1))
 
 def its.name(+bs: Rn.Bs(), +f: Nt.Fn, +g: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +h: {Fl.Block.find(bs, f) == Some{Fl.Block{g, w, n, c}} : Mb()}) -> {Fl.Block.find(bs, g) == Some{Fl.Block{g, w, n, c}} : Mb()}:
-  %Equal.sym(Nt.Fn, g, f, Fi.fn.eq(g, f, name.of(bs, f, Fl.Block{g, w, n, c}, h))) : {Fl.Block.find(bs, _) == Some{Fl.Block{g, w, n, c}} : Mb()}
+  %Equal.sym(Nt.Fn, g, f, Sam.fn.eq(g, f, name.of(bs, f, Fl.Block{g, w, n, c}, h))) : {Fl.Block.find(bs, _) == Some{Fl.Block{g, w, n, c}} : Mb()}
   h
 
 def start(z: Bool, z2: Bool, +p: Fs.Prog, +h: Nt.Home, +all: Rn.Bs(), +g: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +vs: Fl.Val, +F: Y.Frs(), e: {Nat.is_eq(n, Fl.Val.length(vs)) == z2 : Bool}, i: Js.In(p, h, all),

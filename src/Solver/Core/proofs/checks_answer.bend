@@ -2,7 +2,7 @@ import Base
 import ../../../solver_contract/spec.bend as Contract
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as S
 import ../rest.bend as Y
 import ../shelf.bend as Sh

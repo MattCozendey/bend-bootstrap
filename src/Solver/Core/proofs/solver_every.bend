@@ -1,7 +1,7 @@
 import Base
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../solver_spec.bend as Sp
 
 # Every value of a trie

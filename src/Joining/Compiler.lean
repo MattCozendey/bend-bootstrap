@@ -8,7 +8,7 @@ import Joining.NeedRun
 -- README 2.5: when the interpreter (Interpreter/Program.lean) runs our own
 -- compiler, the main of main.bend, on the bytes that the Lean writer
 -- writes for a book bk, the bytes w that it gives follow the laws of 2.5
--- (Compiler/spec.bend), in each book B that --verdict accepts for main.bend
+-- (Compiler/Wasm/spec.bend), in each book B that --verdict accepts for main.bend
 -- (Book.check B = .ok ()) and that holds main.bend's defs (Trusted B):
 -- the Bend version of WASM, run on w on any engine (Wasm.Engine), gives only
 -- what bk gives (no wrong result), and when bk gives something, it gives it,

@@ -6,10 +6,10 @@
 # is 0 in a U32 (and so none) when m + k is 32 or more.
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/numop.bend as Q
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/sums.bend as U
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/sums.bend as U
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt

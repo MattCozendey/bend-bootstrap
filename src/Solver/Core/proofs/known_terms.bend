@@ -1,7 +1,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/numop.bend as Q
+import ../../../Shared/proofs/numop.bend as Q
 import ./meaning.bend as Mg
 
 # The bodies with a fast rule

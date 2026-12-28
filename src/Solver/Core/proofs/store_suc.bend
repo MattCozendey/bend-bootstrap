@@ -1,11 +1,10 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/Link/proofs/num_nat.bend as Nn
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
+import ../../../Shared/proofs/nat.bend as Nn
 import ../store.bend as S
 import ./array.bend as Ar
 import ./places.bend as P
@@ -20,6 +19,7 @@ import ./store_two.bend as Tw
 import ./store_is.bend as Si
 import ./store_ops.bend as Op
 import ./store_mat.bend as Ma
+import ../../../Shared/proofs/u32.bend as U321
 
 # Successors, and the pair that is one
 # ====================================
@@ -89,7 +89,7 @@ def sum_go(+n: U32, +k: U32, +d: Nat, hd: {Nat.is_le(2n+d, 32n) == True{} : Bool
     (%Nn.from.to(n) : {U32.to_nat(U32.add(_, k)) == Nat.add(a, b) : Nat};
      %Nn.from.to(k) : {U32.to_nat(U32.add(U.U(a), _)) == Nat.add(a, b) : Nat};
      %Equal.sym(U32, U32.add(U.U(a), U.U(b)), U.U(Nat.add(a, b)), U.add(a, b)) : {U32.to_nat(_) == Nat.add(a, b) : Nat};
-     Ix.to.from(Nat.add(a, b), P.fits_below(Nat.add(a, b), P.Pow(1n+d), l, pow_fits(1n+d, hd))))
+     U321.to.from(Nat.add(a, b), P.fits_below(Nat.add(a, b), P.Pow(1n+d), l, pow_fits(1n+d, hd))))
   Sum{e, (%Equal.sym(Nat, U32.to_nat(U32.add(n, k)), Nat.add(a, b), e) : {Nat.is_lt(_, P.Pow(1n+d)) == True{} : Bool}; l)}
 
 def sum(+n: U32, +k: U32, +d: Nat, hd: {Nat.is_le(2n+d, 32n) == True{} : Bool}, hn: {B.Fits(d, n) == True{} : Bool}, hk: {B.Fits(d, k) == True{} : Bool}) -> Sum<n, k, d>:

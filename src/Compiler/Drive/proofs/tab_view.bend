@@ -5,7 +5,7 @@
 # or a new entry for one of its names, gives the list that the table of a list gave.
 
 import Base
-import ../../shared/wasm/kit.bend as Wk
+import ../../../Shared/proofs/kit.bend as Wk
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./tab_ix.bend as Ix

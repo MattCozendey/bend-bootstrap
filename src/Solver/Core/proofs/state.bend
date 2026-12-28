@@ -5,7 +5,7 @@ import ../../../Theory/live.bend as Lv
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
-import ../../../Compiler/shared/wasm/sums.bend as U
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ./array.bend as Ar
 import ./places.bend as P

@@ -6,22 +6,22 @@
 # (homes.sent), and the patches say nothing but the bytes of these functions (homes.gives).
 
 import Base
-import ../../../Compiler/shared/bytes.bend as By
+import ../../../Compiler/Wasm/shared/bytes.bend as By
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Emit/impl.bend as Em
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_order.bend as O
-import ../../../Compiler/Link/proofs/num_edit.bend as E
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/Wasm/Emit/impl.bend as Em
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
+import ../../../Shared/proofs/kit.bend as K
 import ./host_at.bend as A
 import ./host_sent.bend as S
+import ../../../Shared/proofs/order.bend as Ord
 
 def Bodies() -> Data:
   List<&2, Ob.Body>
 
 def u32.is(+a: U32, +b: U32, h: {U32.is_eq(a, b) == True{} : Bool}) -> {a == b : U32}:
-  O.u32.eq(a, b, E.is.eq(U32.cmp(a, b), h))
+  Ord.u32.eq(a, b, E.is.eq(U32.cmp(a, b), h))
 
 # The same bytes
 # --------------

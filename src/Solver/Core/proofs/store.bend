@@ -3,8 +3,8 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/free.bend as Fr
-import ../../../Compiler/shared/wasm/kit.bend as K2
-import ../../../Compiler/shared/wasm/numop.bend as Q
+import ../../../Shared/proofs/kit.bend as K2
+import ../../../Shared/proofs/numop.bend as Q
 import ../store.bend as S
 import ./meaning.bend as Mg
 import ./known_terms.bend as K

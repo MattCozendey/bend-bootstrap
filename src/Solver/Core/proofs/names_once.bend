@@ -4,7 +4,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Theory/impl.bend as Th
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
 import ../laws.bend as L
 import ../solver_laws.bend as Sl
@@ -169,7 +169,6 @@ def fill_once(i: D.Instance, +world: List<&2, Bk.Term>, hf: Sp.Fits(i)) -> Once(
     case D.Instance{+ds, +open}:
       %Equal.sym(Names(), Sl.Defs.names(D.Defs.fill(ds, open, world)), Sl.Defs.names(ds), names_fill(ds, open, world)) : Is(V.Names.are_once(_, V.Names.of(_)))
       fits_once(D.Instance{ds, open}, hf)
-
 
 # A name of the book
 # ------------------

@@ -1,8 +1,7 @@
 import Base
 import ../../../solver_contract/spec.bend as Contract
 import ../../../solver_contract/proofs/nums.bend as Nums
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/Link/proofs/num_hash.bend as Nh
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../spec.bend as D
@@ -19,6 +18,7 @@ import ./solver_turns.bend as Tu
 import ./solver_page.bend as P
 import ./solver_say.bend as Y
 import ./solver_rows.bend as Rw
+import ../../../Shared/proofs/order.bend as Ord
 
 # The work of a page
 # ==================
@@ -49,7 +49,7 @@ def look_ok(+i: D.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, 
 def then(-i: D.Instance, -c: V.Compiled, +fuel: U32, -c2: V.Compiled, +fuel2: U32, -c3: V.Compiled, +fuel3: U32, a: Rw.Went<i, c, fuel, c2, fuel2>, b: Rw.Went<i, c2, fuel2, c3, fuel3>) -> Rw.Went<i, c, fuel, c3, fuel3>:
   match a b:
     case Rw.Went{_, le, f} Rw.Went{r, le2, g}:
-      Rw.Went{r, Nh.le.trans(fuel3, fuel2, fuel, le2, le), +q => +room => +room2 => Y.more_then(V.Say.of(c, q, room), V.Say.of(c2, q, room), V.Say.of(c3, q, room2), f(q, room, room), g(q, room, room2))}
+      Rw.Went{r, Ord.le.trans(fuel3, fuel2, fuel, le2, le), +q => +room => +room2 => Y.more_then(V.Say.of(c, q, room), V.Say.of(c2, q, room), V.Say.of(c3, q, room2), f(q, room, room), g(q, room, room2))}
 
 # R holds of a step, when it holds of each one that c comes to
 def To(-X: Type, i: D.Instance, c: V.Compiled, fuel: U32, R: F.Step<X> -> Type) -> Type:

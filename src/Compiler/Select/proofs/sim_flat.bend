@@ -5,7 +5,7 @@
 # the engine that are left. So the heap is live after it, and each word holds its tree.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Runtime/impl.bend as Rt
 import ../../Flow/impl.bend as Fl

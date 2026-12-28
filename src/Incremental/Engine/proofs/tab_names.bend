@@ -8,7 +8,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
-import ../../../Compiler/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../impl.bend as Eg
@@ -21,6 +21,7 @@ import ./prims.bend as Pr
 import ./again.bend as Ag
 import ./ops.bend as Op
 import ./tab_history.bend as Hi
+import ../../../Compiler/Wasm/Build/impl.bend as Bui
 
 # The names of an entry with a new object
 # ----------------------------------------
@@ -34,7 +35,7 @@ def homes.keep(hs: List<&2, Nt.Home>, +r: Eg.Picked, +i: List<&2, Word(8n)>, h: 
     case Con{Nt.Home.rt{}, +rest}:
       homes.keep(rest, r, i, h)
 
-def new.keep(f: Eg.Fit, +o: Bd.Out, +j: List<&2, Word(8n)>, +st: Eg.Engine, +i: List<&2, Word(8n)>, h: St.In(Eg.Picked.names(Hi.From(o, j, st)), i)) -> St.In(Eg.Picked.names(Hi.New.if(f, o, j, st)), i):
+def new.keep(f: Eg.Fit, +o: Bui.Out, +j: List<&2, Word(8n)>, +st: Eg.Engine, +i: List<&2, Word(8n)>, h: St.In(Eg.Picked.names(Hi.From(o, j, st)), i)) -> St.In(Eg.Picked.names(Hi.New.if(f, o, j, st)), i):
   match f:
     case Eg.Fit.all{}:
       h
@@ -44,14 +45,14 @@ def new.keep(f: Eg.Fit, +o: Bd.Out, +j: List<&2, Word(8n)>, +st: Eg.Engine, +i: 
       homes.keep(Hi.Homes(o), Hi.From(o, j, st), i, h)
 
 # those that the object o comes from
-def new.out(+o: Bd.Out, +j: List<&2, Word(8n)>, +st: Eg.Engine, +i: List<&2, Word(8n)>, h: St.In(Bd.Out.names(o), i)) -> St.In(Eg.Picked.names(Hi.New(o, j, st)), i):
+def new.out(+o: Bui.Out, +j: List<&2, Word(8n)>, +st: Eg.Engine, +i: List<&2, Word(8n)>, h: St.In(Bui.Out.names(o), i)) -> St.In(Eg.Picked.names(Hi.New(o, j, st)), i):
   new.keep(Hi.Fits(o, j, st), o, j, st, i,
-    St.adds.here(Bd.Out.names(o), Eg.Picked.of(Eg.Entry.used(Ag.Entry.at(st, j))), i, St.of.good(Eg.Entry.used(Ag.Entry.at(st, j))), h))
+    St.adds.here(Bui.Out.names(o), Eg.Picked.of(Eg.Entry.used(Ag.Entry.at(st, j))), i, St.of.good(Eg.Entry.used(Ag.Entry.at(st, j))), h))
 
 # and the old ones, when j has an object
-def new.used(+o: Bd.Out, +j: List<&2, Word(8n)>, +st: Eg.Engine, +i: List<&2, Word(8n)>, h: St.In(Eg.Entry.used(Ag.Entry.at(st, j)), i)) -> St.In(Eg.Picked.names(Hi.New(o, j, st)), i):
+def new.used(+o: Bui.Out, +j: List<&2, Word(8n)>, +st: Eg.Engine, +i: List<&2, Word(8n)>, h: St.In(Eg.Entry.used(Ag.Entry.at(st, j)), i)) -> St.In(Eg.Picked.names(Hi.New(o, j, st)), i):
   new.keep(Hi.Fits(o, j, st), o, j, st, i,
-    St.adds.keep(Bd.Out.names(o), Eg.Picked.of(Eg.Entry.used(Ag.Entry.at(st, j))), i, St.of.here(Eg.Entry.used(Ag.Entry.at(st, j)), i, h)))
+    St.adds.keep(Bui.Out.names(o), Eg.Picked.of(Eg.Entry.used(Ag.Entry.at(st, j))), i, St.of.here(Eg.Entry.used(Ag.Entry.at(st, j)), i, h)))
 
 # Names in the term
 # -----------------
@@ -63,7 +64,7 @@ def renewed.in(d: Maybe<&2, Bk.Def>, +old: List<&2, List<&2, Word(8n)>>, +i: Lis
     case None{}:
       K.ff(St.In(Nil{}, i), u)
 
-def out.names(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>) -> {Bd.Out.names(Bd.Out.of(o, ks)) == ks : List<&2, List<&2, Word(8n)>>}:
+def out.names(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>) -> {Bui.Out.names(Bui.Out.of(o, ks)) == ks : List<&2, List<&2, Word(8n)>>}:
   match o:
     case Dr.Opt{_, _}:
       {==}
@@ -72,7 +73,7 @@ def out.names(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>) -> {Bd.Out.names(Bd.
 def Scoped(d: Bk.Def, kn: Bd.Known) -> List<&2, List<&2, Word(8n)>>:
   Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), Bd.Known.ifaces(kn)))
 
-def known.names(+d: Bk.Def, kn: Bd.Known, +s: Nt.Side) -> {Bd.Out.names(Bd.Known.out(kn, s, d)) == Scoped(d, kn) : List<&2, List<&2, Word(8n)>>}:
+def known.names(+d: Bk.Def, kn: Bd.Known, +s: Nt.Side) -> {Bui.Out.names(Bui.Known.out(kn, s, d)) == Scoped(d, kn) : List<&2, List<&2, Word(8n)>>}:
   match kn:
     case Bd.Known{+n, +sg, +ifs, +fd}:
       out.names(Bd.Def.opt(s, n, fd, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), ifs)))
@@ -81,17 +82,17 @@ def some.eq(-A: Data, +x: A, +y: A, e: {Some{x} == Some{y} : Maybe<&2, A>}) -> {
   Equal.cong(Maybe<&2, A>, A, m => Maybe.default(&2, A, m, x), Some{x}, Some{y}, e)
 
 # an object that is made of d has these names
-def made.names(+d: Bk.Def, +kn: Bd.Known, +s: Nt.Side, +o: Bd.Out, f: {Bd.Known.made(Some{d}, kn, s) == Some{o} : Maybe<&2, Bd.Out>}) -> {Bd.Out.names(o) == Scoped(d, kn) : List<&2, List<&2, Word(8n)>>}:
-  %some.eq(Bd.Out, Bd.Known.out(kn, s, d), o, f) : {Bd.Out.names(_) == Scoped(d, kn) : List<&2, List<&2, Word(8n)>>}
+def made.names(+d: Bk.Def, +kn: Bd.Known, +s: Nt.Side, +o: Bui.Out, f: {Bui.Known.made(Some{d}, kn, s) == Some{o} : Maybe<&2, Bui.Out>}) -> {Bui.Out.names(o) == Scoped(d, kn) : List<&2, List<&2, Word(8n)>>}:
+  %some.eq(Bui.Out, Bui.Known.out(kn, s, d), o, f) : {Bui.Out.names(_) == Scoped(d, kn) : List<&2, List<&2, Word(8n)>>}
   known.names(d, kn, s)
 
-def term.made(d: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +o: Bd.Out, +i: List<&2, Word(8n)>, u: St.In(Eg.Def.names(d), i), f: {Bd.Known.made(d, kn, s) == Some{o} : Maybe<&2, Bd.Out>}) -> St.In(Bd.Out.names(o), i):
+def term.made(d: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +o: Bui.Out, +i: List<&2, Word(8n)>, u: St.In(Eg.Def.names(d), i), f: {Bui.Known.made(d, kn, s) == Some{o} : Maybe<&2, Bui.Out>}) -> St.In(Bui.Out.names(o), i):
   match d:
     case Some{+d0}:
-      %Equal.sym(List<&2, List<&2, Word(8n)>>, Bd.Out.names(o), Scoped(d0, kn), made.names(d0, kn, s, o, f)) : St.In(_, i)
+      %Equal.sym(List<&2, List<&2, Word(8n)>>, Bui.Out.names(o), Scoped(d0, kn), made.names(d0, kn, s, o, f)) : St.In(_, i)
       Di.direct(Bd.Def.names(d0), Bd.Known.ifaces(kn), i, u)
     case None{}:
-      K.ff(St.In(Bd.Out.names(o), i), u)
+      K.ff(St.In(Bui.Out.names(o), i), u)
 
 def term.move(b: Bool, +m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +e: {Eg.Names.has(Ag.Again(m, st), k) == b : Bool}, u: St.In(Eg.Def.names(Nm.Trie.get(Bk.Def, k, Mv.Move.defs(m, st))), i),
   ih: St.In(Eg.Def.names(Ag.Def.at(st, k)), i) -> St.In(Eg.Entry.names(Ag.Entry.at(st, k)), i)) -> St.In(Eg.Entry.names(Ag.Entry.at(Mv.Move.run(m, st), k)), i):
@@ -104,7 +105,7 @@ def term.move(b: Bool, +m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +i: 
       ih((%Equal.sym(Maybe<&2, Bk.Def>, Ag.Def.at(st, k), Nm.Trie.get(Bk.Def, k, Mv.Move.defs(m, st)), Ag.def.stays(m, st, k, Ag.not.in(Eg.Names.has(Df.Ds(Ag.Found(m, st)), k), Eg.Names.has(Ag.Again(m, st), k), x => Ag.again.def(m, st, k, x), e))) : St.In(Eg.Def.names(_), i);
         u : St.In(Eg.Def.names(Ag.Def.at(st, k)), i)))
 
-def term.keep(b: Bool, +o: Bd.Out, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.Engine, +k: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}, f: {Hi.Made(st, s, j) == Some{o} : Maybe<&2, Bd.Out>}, u: St.In(Eg.Def.names(Ag.Def.at(st, k)), i),
+def term.keep(b: Bool, +o: Bui.Out, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.Engine, +k: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}, f: {Hi.Made(st, s, j) == Some{o} : Maybe<&2, Bui.Out>}, u: St.In(Eg.Def.names(Ag.Def.at(st, k)), i),
   ih: St.In(Eg.Def.names(Ag.Def.at(st, k)), i) -> St.In(Eg.Entry.names(Ag.Entry.at(st, k)), i)) -> St.In(Eg.Entry.names(Ag.Entry.at(Eg.Engine.keep(o, s, j, st), k)), i):
   match b:
     case True{}:

@@ -6,10 +6,10 @@
 # is one of them, or it is a part of the old one (tree.from).
 
 import Base
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_tree.bend as R
-import ../../../Compiler/Link/proofs/num_parts.bend as P
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/proofs/num_tree.bend as R
+import ../../../Compiler/Wasm/Link/proofs/num_parts.bend as P
+import ../../../Shared/proofs/kit.bend as K
 import ./host_at.bend as A
 
 def Parts() -> Data:

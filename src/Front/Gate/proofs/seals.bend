@@ -7,7 +7,7 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Facts/impl.bend as F
 import ../../../Compiler/Facts/proofs/groups.bend as Gr
 import ../../../Compiler/Facts/proofs/seals.bend as Fs
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Solver/spec.bend as D
 import ../../../Solver/Core/laws.bend as La
 import ../../../Solver/Core/rest.bend as Y

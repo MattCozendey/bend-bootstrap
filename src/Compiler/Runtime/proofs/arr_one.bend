@@ -2,7 +2,7 @@
 # =================================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
@@ -26,7 +26,7 @@ import ./arr_state.bend as As
 import ./arr_fill.bend as Af
 
 import ./gc_num.bend as Gn
-import ../../shared/wasm/half.bend as H
+import ../../../Shared/proofs/half.bend as H
 import ./arr_tree.bend as At
 import ./arr_ver.bend as Av
 import ./arr_set.bend as As2

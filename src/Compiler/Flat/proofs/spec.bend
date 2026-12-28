@@ -6,16 +6,11 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
 import ../../Flow/spec.bend as Fs
 import ../../Face/impl.bend as Fc
-import ../../Runtime/impl.bend as Rt
-import ../../Select/impl.bend as Sl
-import ../../Object/impl.bend as Ob
-import ../impl.bend as Fa
 import ./plain.bend as Pl
 
 def Def.name(d: Bk.Def) -> List<&2, Word(8n)>:
@@ -60,26 +55,3 @@ law jumps:
   for own: {Nm.Trie.get(Nv.Sig, Def.name(d), sg) == Nm.Trie.get(Nv.Sig, Def.name(d), Nv.Sigs.of([d])) : Maybe<&2, Nv.Sig>}
   for args: {Pl.Own.takes(s, Nm.Trie.get(Fc.Info, Def.name(d), ns), List.length(&2, Bool, Pl.Def.args(d))) == True{} : Bool}
   {Pl.Jumps.are_known(Pl.Blocks.jumps(Pl.Plain.blocks(s, sg, ns, d)), Pl.Plain.blocks(s, sg, ns, d), sg, ns) == True{} : Bool}
-
-# LAW: the three objects of a def take at most 64 bytes for each node of the def in the data
-# form of its book: the bytes of each function, and 7 more
-law weight:
-  for +sg: Nm.Trie<Nv.Sig>
-  for +ns: Nm.Trie<Fc.Info>
-  for +d: Bk.Def
-  {Nat.is_le(Pl.Def.load(sg, ns, d), Nat.mul(64n, Pl.Def.nodes(d))) == True{} : Bool}
-
-# LAW: the three objects of a def have at most one function for two nodes of the def in the
-# data form of its book, and at most one label for four
-law few:
-  for +sg: Nm.Trie<Nv.Sig>
-  for +ns: Nm.Trie<Fc.Info>
-  for +d: Bk.Def
-  {Pl.Weight.is_few(Pl.Def.weight(sg, ns, d), Pl.Def.nodes(d)) == True{} : Bool}
-
-# LAW: the functions that start a program, with a main of any kind, are no more than those of
-# 8 nodes
-law start:
-  for +sg: Nm.Trie<Nv.Sig>
-  for +ns: Nm.Trie<Fc.Info>
-  {Pl.Start.is_light(Ob.Obj.of(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(sg, Pg.Program.name.main()))))) == True{} : Bool}

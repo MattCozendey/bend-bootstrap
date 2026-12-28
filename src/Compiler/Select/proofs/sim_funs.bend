@@ -8,7 +8,7 @@ import Base
 import ../../Flow/impl.bend as Fl
 import ../../Native/impl.bend as Nt
 import ../../Runtime/impl.bend as Rt
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Sl
 import ../../Flow/spec.bend as Fs
 import ../../Runtime/proofs/arr_node.bend as An

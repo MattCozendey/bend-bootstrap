@@ -2,12 +2,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/proofs/subst.bend as TS
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../eval.bend as E
 import ./places.bend as Pl
@@ -19,6 +17,8 @@ import ./subst_parts.bend as Pa
 import ./subst_bits.bend as Bi
 import ./subst_look.bend as Lk
 import ./kind_way.bend as KW
+import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/double.bend as Dou
 
 # A look of a map at a term
 # =========================
@@ -89,7 +89,7 @@ def env_get(-c: St.Ctx, -w: Mg.Rows, e: List<&2, U32>, es: List<&2, Bk.Term>, j:
     case Con{+t, +rest} Con{+T, +more} 1n++j:
       (_, r) = p
       %Equal.sym(Bool, U32.is_zero(U.U(1n+j)), False{}, Bi.zero_u(j, fj)) : Value<c, w, E.Env.get.go(Con{t, rest}, _, U.U(1n+j)), Con{T, more}, 1n+j>
-      %Equal.sym(U32, U32.sub(U.U(1n+j), 1), U.U(j), Ix.succ.pred(j)) : Value<c, w, E.Env.get.go(rest, U32.is_zero(_), _), Con{T, more}, 1n+j>
+      %Equal.sym(U32, U32.sub(U.U(1n+j), 1), U.U(j), U321.succ.pred(j)) : Value<c, w, E.Env.get.go(rest, U32.is_zero(_), _), Con{T, more}, 1n+j>
       value_next(c, w, E.Env.get(rest, U.U(j)), T, more, j, env_get(c, w, rest, more, j, N.fits.pred(32n, j, fj), h, r))
 
 # The look
@@ -336,7 +336,6 @@ def rowy_stays(k: Nat, rk: {Lk.Rowy(k) == True{} : Bool}) -> {E.Kind.stays(U.U(k
     case 24n+j:
       Tm.no({E.Kind.stays(U.U(24n+j)) == False{} : Bool}, rk)
 
-
 # The look of the map of the values
 # ---------------------------------
 
@@ -378,14 +377,14 @@ def add_lt(d: Nat, -j: Nat, -n: Nat, h: {Nat.is_lt(Nat.add(d, j), Nat.add(d, n))
 
 def lt_nat_u(+x: U32, +d: Nat, fd: Fits(d)) -> {U32.is_lt(x, U.U(d)) == Nat.is_lt(U32.to_nat(x), d) : Bool}:
   %Bi.u_of(x) : {U32.is_lt(_, U.U(d)) == Nat.is_lt(U32.to_nat(x), d) : Bool}
-  Pl.lt_u(U32.to_nat(x), d, A.fits.u32(x), fd)
+  Pl.lt_u(U32.to_nat(x), d, Dou.fits.u32(x), fd)
 
 def at_less(+x: U32, +d: Nat, h: {Nat.is_le(d, U32.to_nat(x)) == True{} : Bool}) -> {U32.sub(x, U.U(d)) == U.U(Nat.sub(U32.to_nat(x), d)) : U32}:
   %Bi.u_of(x) : {U32.sub(_, U.U(d)) == U.U(Nat.sub(U32.to_nat(x), d)) : U32}
   U.sub(U32.to_nat(x), d, h)
 
 def rest_fits(+x: U32, +d: Nat, h: {Nat.is_le(d, U32.to_nat(x)) == True{} : Bool}) -> Fits(Nat.sub(U32.to_nat(x), d)):
-  N.fits.part(d, 32n, Nat.sub(U32.to_nat(x), d), (%Equal.sym(Nat, Nat.add(d, Nat.sub(U32.to_nat(x), d)), U32.to_nat(x), K.le.sub(d, U32.to_nat(x), h)) : {N.fits(32n, _) == True{} : Bool}; A.fits.u32(x)))
+  N.fits.part(d, 32n, Nat.sub(U32.to_nat(x), d), (%Equal.sym(Nat, Nat.add(d, Nat.sub(U32.to_nat(x), d)), U32.to_nat(x), K.le.sub(d, U32.to_nat(x), h)) : {N.fits(32n, _) == True{} : Bool}; Dou.fits.u32(x)))
 
 def rest_lt(+i: Nat, +d: Nat, +n: Nat, h: {Nat.is_le(d, i) == True{} : Bool}, g: {Nat.is_le(1n+i, Nat.add(d, n)) == True{} : Bool}) -> {Nat.is_lt(Nat.sub(i, d), n) == True{} : Bool}:
   add_lt(d, Nat.sub(i, d), n, (%Equal.sym(Nat, Nat.add(d, Nat.sub(i, d)), i, K.le.sub(d, i, h)) : {Nat.is_lt(_, Nat.add(d, n)) == True{} : Bool}; K.le.lt(i, Nat.add(d, n), g)))

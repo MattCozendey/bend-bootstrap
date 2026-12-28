@@ -1,14 +1,14 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/numop.bend as Q
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as Q
 import ../store.bend as S
 import ../eval.bend as E
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
-import ../../../Compiler/shared/wasm/sums.bend as U
+import ../../../Shared/proofs/sums.bend as U
 import ./subst_terms.bend as Tm
 import ./subst_bits.bend as Bi
 import ./subst_peek.bend as Pe

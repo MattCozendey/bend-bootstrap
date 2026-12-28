@@ -1,13 +1,10 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/access.bend as A
-import ../../../Compiler/shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../../Core/impl.bend as C
 import ../../Core/proofs/array.bend as Ar
 import ../../Core/proofs/places.bend as P
@@ -18,6 +15,8 @@ import ./turns.bend as L
 import ./tokens.bend as Nu
 import ../reader.bend as J
 import ./table.bend as T
+import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/double.bend as Dou
 
 # ../reader.bend reads the compact bytes
 # ======================================
@@ -193,14 +192,14 @@ def room_u(+d: Nat, +ed: {23n == d : Nat}) -> {Cp.Unpack.ROOM() == U.U(P.Pow(d))
 
 def room(+d: Nat, +ed: {23n == d : Nat}) -> {U32.to_nat(Cp.Unpack.ROOM()) == P.Pow(d) : Nat}:
   Equal.trans(Nat, U32.to_nat(Cp.Unpack.ROOM()), U32.to_nat(U.U(P.Pow(d))), P.Pow(d),
-    Equal.cong(U32, Nat, u => U32.to_nat(u), Cp.Unpack.ROOM(), U.U(P.Pow(d)), room_u(d, ed)), Ix.to.from(P.Pow(d), pow_fits(d, ed)))
+    Equal.cong(U32, Nat, u => U32.to_nat(u), Cp.Unpack.ROOM(), U.U(P.Pow(d)), room_u(d, ed)), U321.to.from(P.Pow(d), pow_fits(d, ed)))
 
 def fits(+d: Nat, +ed: {23n == d : Nat}, +n: Nat, h: {Nat.is_le(n, P.Pow(d)) == True{} : Bool}) -> {N.fits(32n, n) == True{} : Bool}:
   N.fits.le(32n, n, P.Pow(d), h, pow_fits(d, ed))
 
 # the U32 of a small n counts to n
 def nat_is(+d: Nat, +ed: {23n == d : Nat}, +n: Nat, h: Fits(d, n)) -> {U32.to_nat(U.U(n)) == n : Nat}:
-  Ix.to.from(n, fits(d, ed, n, K.lt.weak(n, P.Pow(d), h)))
+  U321.to.from(n, fits(d, ed, n, K.lt.weak(n, P.Pow(d), h)))
 
 def Put(N: Nat, x: Bk.Item, t: J.Table) -> J.Table:
   J.Table.put(12n, U.U(N), x, t)
@@ -220,8 +219,8 @@ def apart_if(+d: Nat, +ed: {23n == d : Nat}, b: Bool, +N: Nat, +j: U32, h: Fits(
       +ei = nat_is(d, ed, N, hn)
       +same = T.same(12n, i, j,
         Equal.trans(U32, U32.shrn(i, 24n), 0, U32.shrn(j, 24n),
-          far(d, ed, i, (%Equal.sym(Nat, U32.to_nat(i), N, ei) : Fits(d, _); hn : Old(P.Pow(d), i)), A.fits.u32(i)),
-          Equal.sym(U32, U32.shrn(j, 24n), 0, far(d, ed, j, hj, A.fits.u32(j)))), e)
+          far(d, ed, i, (%Equal.sym(Nat, U32.to_nat(i), N, ei) : Fits(d, _); hn : Old(P.Pow(d), i)), Dou.fits.u32(i)),
+          Equal.sym(U32, U32.shrn(j, 24n), 0, far(d, ed, j, hj, Dou.fits.u32(j)))), e)
       Ar.no({True{} == False{} : Bool},
         Equal.trans(Bool, False{}, Nat.is_eq(N, N), True{},
           Equal.sym(Bool, Nat.is_eq(N, N), False{}, K.lt.ne(N, N, (%ei : {Nat.is_lt(_, N) == True{} : Bool}; %Equal.sym(U32, i, j, same) : {Nat.is_lt(U32.to_nat(_), N) == True{} : Bool}; o : {Nat.is_lt(N, N) == True{} : Bool}))),
@@ -317,7 +316,7 @@ def part_none(ps: Opens(), +i: Nat, lt: {Nat.is_lt(i, Len(ps)) == False{} : Bool
     case Con{p, +rest} False{} eb:
       +n = Len(rest)
       %Equal.sym(Bool, Nat.is_eq(i, n), False{}, eb) : {Cp.Unpack.at(_, p, Cp.Unpack.part(i, rest)) == None{} : Maybe<&2, Bytes()>}
-      part_none(rest, i, Ho.lt.no(i, n, K.le.trans(n, 1n+n, i, K.le.succ(n, n, K.le.refl(n)), K.lt.not(i, 1n+n, lt))), Here(rest, i), {==})
+      part_none(rest, i, U321.lt.no(i, n, K.le.trans(n, 1n+n, i, K.le.succ(n, n, K.le.refl(n)), K.lt.not(i, 1n+n, lt))), Here(rest, i), {==})
 
 # Doomed
 # ------
@@ -560,7 +559,7 @@ def ref_means(+i: U32, +t: J.Table, +n: U32, +st: Items(), +outer: List<&2, Item
     case Tuple{+en, Tuple{+d, Tuple{+ed, Tuple{+le, rest}}}}:
       +lt = {(%Equal.sym(U32, n, U.U(Len(parts)), en) : {U32.is_lt(i, _) == Nat.is_lt(U32.to_nat(i), Len(parts)) : Bool};
         %Tn.u_nat(i) : {U32.is_lt(_, U.U(Len(parts))) == Nat.is_lt(U32.to_nat(i), Len(parts)) : Bool};
-        Ho.lt.nat(U32.to_nat(i), Len(parts), A.fits.u32(i), fits(d, ed, Len(parts), le))) : {U32.is_lt(i, n) == Nat.is_lt(U32.to_nat(i), Len(parts)) : Bool}}
+        U321.lt.nat(U32.to_nat(i), Len(parts), Dou.fits.u32(i), fits(d, ed, Len(parts), le))) : {U32.is_lt(i, n) == Nat.is_lt(U32.to_nat(i), Len(parts)) : Bool}}
       %Equal.sym(Bool, U32.is_lt(i, n), Nat.is_lt(U32.to_nat(i), Len(parts)), lt) : Means(J.Reader.got(_, i, t, n, st, outer), Cp.Unpack.copy(Cp.Unpack.part(U32.to_nat(i), parts), out, parts, opens))
       ref_got(Nat.is_lt(U32.to_nat(i), Len(parts)), U32.to_nat(i), i, t, n, st, outer, out, parts, opens, {==}, Tn.u_nat(i), Tuple{en, Tuple{d, Tuple{ed, Tuple{le, rest}}}})
 
@@ -572,7 +571,7 @@ def room_means(c: Bool, +x: Bk.Item, +o: Bytes(), +f: Items(), +more: List<&2, I
       +lp = Len(parts)
       +ec2 = {(%room_u(d, ed) : {U32.is_lt(U.U(lp), _) == True{} : Bool}; ec) : {U32.is_lt(U.U(lp), U.U(P.Pow(d))) == True{} : Bool}}
       +fn = {Equal.trans(Bool, Nat.is_lt(lp, P.Pow(d)), U32.is_lt(U.U(lp), U.U(P.Pow(d))), True{},
-        Equal.sym(Bool, U32.is_lt(U.U(lp), U.U(P.Pow(d))), Nat.is_lt(lp, P.Pow(d)), Ho.lt.nat(lp, P.Pow(d), fits(d, ed, lp, le), pow_fits(d, ed))), ec2) : Fits(d, lp)}
+        Equal.sym(Bool, U32.is_lt(U.U(lp), U.U(P.Pow(d))), Nat.is_lt(lp, P.Pow(d)), U321.lt.nat(lp, P.Pow(d), fits(d, ed, lp, le), pow_fits(d, ed))), ec2) : Fits(d, lp)}
       Tuple{{==}, Tuple{Equal.cong(U32, U32, u => U32.inc(u), n, U.U(lp), en), Tuple{d, Tuple{ed, Tuple{K.lt.le(lp, P.Pow(d), fn), Tuple{
         (%Equal.sym(U32, n, U.U(lp), en) : Parts(J.Table.put(12n, _, x, t), Con{o, parts}); parts_add(d, ed, parts, o, x, t, ph, fn, eo)), fr}}}}}}
     case False{}:

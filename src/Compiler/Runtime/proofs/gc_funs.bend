@@ -2,7 +2,7 @@
 # =============================================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Select/impl.bend as Sl
@@ -118,7 +118,6 @@ def collect.at(+b: Bool, +y: Rt.Layout, +z: Nat, +fs: List<&2, Nt.Fun>, linked: 
 def collect.of(+y: Rt.Layout, +z: Nat, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs), +n: Nat, few: Sp.Le(n, 40n)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(n)}) == Some{Rt.Fun.collect(n)} : Maybe<&2, Nt.Fun>}:
   collect.at(Nat.is_lt(n, 25n), y, z, fs, linked, n, {==}, few)
 
-
 # the functions of a sweep
 def high(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.high()}) == Some{Rt.Fun.array.high()} : Maybe<&2, Nt.Fun>}:
   find(Rt.Runtime.funs.of(y), 90n, Rt.Fun.array.high(), fs, linked, {==})
@@ -126,10 +125,8 @@ def high(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.fun
 def tidy.of(+y: Rt.Layout, +z: Nat, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy()}) == Some{Rt.Fun.tidy(y, z)} : Maybe<&2, Nt.Fun>}:
   find(Rt.Runtime.funs.with(y, z), 92n, Rt.Fun.tidy(y, z), fs, linked, {==})
 
-
 def tidy.sweep.of(+y: Rt.Layout, +z: Nat, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.sweep()}) == Some{Rt.Fun.tidy.sweep(y, z)} : Maybe<&2, Nt.Fun>}:
   find(Rt.Runtime.funs.with(y, z), 93n, Rt.Fun.tidy.sweep(y, z), fs, linked, {==})
-
 
 def tidy.clear(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.clear()}) == Some{Rt.Fun.tidy.clear()} : Maybe<&2, Nt.Fun>}:
   find(Rt.Runtime.funs.of(y), 94n, Rt.Fun.tidy.clear(), fs, linked, {==})

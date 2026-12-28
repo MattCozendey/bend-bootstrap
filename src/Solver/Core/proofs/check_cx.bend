@@ -1,13 +1,11 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/access.bend as A
-import ../../../Compiler/Link/proofs/num_nat.bend as Nn
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
+import ../../../Shared/proofs/nat.bend as Nn
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
 import ../store.bend as S
@@ -18,6 +16,8 @@ import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
 import ./check_base.bend as B
+import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/double.bend as Dou
 
 # Contexts
 # ========
@@ -31,13 +31,13 @@ def pred_go(n: Nat, -l: U32, +e: {U.U(n) == l : U32}, f: {N.fits(32n, n) == True
       K.ft({0n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}, (%Equal.sym(U32, 0, l, e) : {U32.is_zero(_) == False{} : Bool}; nz))
     case 1n++p:
       %e : {1n+p == 1n+U32.to_nat(U32.sub(_, 1)) : Nat}
-      %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), Ix.succ.pred(p)) : {1n+p == 1n+U32.to_nat(_) : Nat}
-      %Equal.sym(Nat, U32.to_nat(U.U(p)), p, Ix.to.from(p, N.fits.part(1n, 32n, p, f))) : {1n+p == 1n+_ : Nat}
+      %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), U321.succ.pred(p)) : {1n+p == 1n+U32.to_nat(_) : Nat}
+      %Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, N.fits.part(1n, 32n, p, f))) : {1n+p == 1n+_ : Nat}
       {==}
 
 # one less
 def pred(+l: U32, nz: {U32.is_zero(l) == False{} : Bool}) -> {U32.to_nat(l) == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}:
-  pred_go(U32.to_nat(l), l, Nn.from.to(l), A.fits.u32(l), nz)
+  pred_go(U32.to_nat(l), l, Nn.from.to(l), Dou.fits.u32(l), nz)
 
 # The parts of a context
 # ----------------------

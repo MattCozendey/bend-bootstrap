@@ -13,7 +13,7 @@ import ../../../Theory/proofs/meta_par.bend as MP
 import ../../../Theory/proofs/meta_fits.bend as MF
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as F
 import ./types_order.bend as O
 import ./types_mono.bend as M

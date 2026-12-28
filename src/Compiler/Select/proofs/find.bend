@@ -4,7 +4,7 @@
 # The function of each block is in the program, under the name of the block.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Prims/proofs/kit.bend as Nm
 import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
@@ -270,7 +270,6 @@ def rt.none(f: Nt.Fn, +y: Rt.Layout, h: T(Fn.is_own(f))) -> {Nt.Fun.find(Rt.Runt
     case Nt.Fn.rt{+u}:
       %K.le.sub(127n, u, h) : {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{_}) == None{} : Maybe<&2, Nt.Fun>}
       rt.none.of(Nat.sub(u, 127n), y)
-
 
 # a jump to a block of the program finds a function that takes its words
 def fun.takes(b: Bool, c: Nt.Ins, h: T(b)) -> T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code.if(b, c))):

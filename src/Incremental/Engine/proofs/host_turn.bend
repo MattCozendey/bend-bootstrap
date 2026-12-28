@@ -6,10 +6,10 @@
 # pages of the new program are the old ones after some changes (changed.of).
 
 import Base
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_made.bend as Mk
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/proofs/num_made.bend as Mk
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
 import ./turns.bend as Tn
 import ./host_at.bend as A

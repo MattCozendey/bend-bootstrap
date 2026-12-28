@@ -3,7 +3,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as S
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
@@ -15,7 +15,7 @@ import ../rest.bend as Y
 import ./solver_fuel.bend as Fu
 import ./solver_grow.bend as G
 import ./solver_work.bend as W
-import ../../../Compiler/shared/wasm/num.bend as N
+import ../../../Shared/proofs/num.bend as N
 import ./solver_stay.bend as St
 import ./solver_worked.bend as Wd
 import ./solver_core.bend as Co

@@ -1,8 +1,8 @@
 import Base
 import ../../../solver_contract/spec.bend as Contract
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/sums.bend as Us
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/sums.bend as Us
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Book/impl.bend as Bk
 import ../../spec.bend as D
@@ -444,7 +444,6 @@ def whole(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<
     (%Equal.sym(Nat, U32.to_nat(fuel), Nat.add(U32.to_nat(a), U32.to_nat(b)), ek) : Br.Cut<i, Sp.Names.marked(i), over, batch, True{}, Co.Fits(i), U32.to_nat(b), All(U32.to_nat(a), t, i, over, batch, True{}, S0(m, pk, i)), V.Work.all(_, t, i, Sp.Names.marked(i), over, batch, True{}, Co.Fits(i), S0(m, pk, i))>;
      Br.all_cut(U32.to_nat(a), U32.to_nat(b), t, i, Sp.Names.marked(i), over, batch, True{}, Co.Fits(i), S0(m, pk, i))))
 
-
 # a session that has answered all goes on
 def later(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, c: V.Compiled, r: Sp.Represents(c, i), held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +a: U32, +b: U32, +fuel: U32, +l0: Contract.Limits, +l1: Contract.Limits, +l2: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n), +ek: Fu.Sum(fuel, a, b), +m: Maybe<&2, Lst.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, +closed: Closed(i, pk), +read: Lst.Reads(m, Part(i, pk)), +fi: Sp.Stay.Fits(i, S0(m, pk, i))) ->
   Goes(~X, ~make, ~edit, ~propose, ~steps, P.Work(~X, ~make, ~edit, ~propose, ~steps, P.Ran(c, fuel, batch, True{}, S0(m, pk, i)), held, batch, True{}), P.Work(~X, ~make, ~edit, ~propose, ~steps, P.Ran(c, a, batch, True{}, S0(m, pk, i)), held, batch, True{}), P.Stays(c, fuel, batch, True{}, S0(m, pk, i)), P.Stays(c, a, batch, True{}, S0(m, pk, i)), batch, left, next, b, l0, l1, l2, q, n):
@@ -533,7 +532,6 @@ def none_work(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> L
   match p:
     case V.Paid{_, _}:
       {==}
-
 
 def first_end(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +cw: V.Compiled, -fuel: U32, +c2: V.Compiled, -fuel2: U32, w: Rw.Went<i, cw, fuel, c2, fuel2>, held: Held(X), -more: Bool, +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +l0: Contract.Limits, +left2: List<&2, D.Question>, +next2: Nat, +again: Bool, +l2: Contract.Limits, st2: V.Stay,
   +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n), +fw: Al.Fit<i, cw>, t: Y.Told(n, V.Say.of(P.Seen(cw, left, l0), q, True{}))) -> HasNext(~X, ~make, ~edit, ~propose, ~steps, P.After(X, F.Step{c2, held, fuel2, more}, batch, left2, next2, again, l2, st2), q, n):

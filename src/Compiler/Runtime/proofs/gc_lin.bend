@@ -6,7 +6,7 @@
 # a proof names the facts, and Bend compares the numbers of summands.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ./gc_spec.bend as Sp
 
 def fst(-A: Data, -B: Data, p: Sp.And(A, B)) -> A:

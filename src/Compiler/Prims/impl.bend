@@ -1852,7 +1852,7 @@ def Names.join(ns: List<&2, List<&2, Word(8n)>>, ms: List<&2, List<&2, Word(8n)>
 # -------------------------------
 #
 # `bend -o` names each def and label by its path from the root file. From a root
-# outside src/, a name of src/Wasm/shared/shared/num/float.bend has a prefix px
+# outside src/, a name of src/Shared/num/float.bend has a prefix px
 # before the name that the rows know. Prims reads the book through the Ren of px,
 # which swaps the two. A book read through a Ren evaluates as the book does
 # (proofs/rn_eval.bend), so the rows can stay as they are.
@@ -1963,7 +1963,7 @@ def Ren.ok(r: Ren) -> Bool:
     case Ren{a, b}:
       Ren.ok.go(a, b)
 
-# the names that the rows know, of src/Wasm/shared/shared/num/float.bend
+# the names that the rows know, of src/Shared/num/float.bend
 def Px.names() -> List<&2, List<&2, Word(8n)>>:
   [Name.fl_out_val(), Name.fl_out_nan(), Name.fl_dir_nearest(), Name.fl_dir_trunc(), Name.fl_dir_ceil(), Name.fl_dir_floor(),
     Name.fl_real(), Name.fl_class(), Name.fl_class_nan(), Name.fl_class_inf(), Name.fl_class_zero(), Name.fl_class_num()]

@@ -13,7 +13,7 @@ import ./solver_say.bend as Y
 import ./solver_work.bend as W
 import ./solver_worked.bend as Wd
 import ./top_nums.bend as Tn
-import ../../../Compiler/Link/proofs/num_nat.bend as Nn
+import ../../../Shared/proofs/nat.bend as Nn
 
 # The runs of the core for the questions of a page
 # ================================================

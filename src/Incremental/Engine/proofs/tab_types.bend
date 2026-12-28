@@ -28,6 +28,7 @@ import ./tab_history.bend as Hi
 import ./tab_books.bend as Bo
 import ./found_gets.bend as Fg
 import ./kept.bend as Ke
+import ../../../Compiler/Wasm/Build/impl.bend as Bui
 
 # Edits
 # -----
@@ -153,7 +154,7 @@ def edits.same(es: List<&2, Inc.DefDelta>, +t: Nm.Trie<Bk.Def>, +ds: List<&2, Bk
 # The book of a history
 # ---------------------
 
-def keep.facts(+o: Bd.Out, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.Engine) -> {Eg.Engine.facts(Eg.Engine.keep(o, s, j, st)) == Eg.Engine.facts(st) : Eg.Facts}:
+def keep.facts(+o: Bui.Out, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.Engine) -> {Eg.Engine.facts(Eg.Engine.keep(o, s, j, st)) == Eg.Engine.facts(st) : Eg.Facts}:
   %Equal.sym(Eg.Engine, Eg.Engine.keep(o, s, j, st), Eg.Engine.keep.of(Hi.New(o, j, st), Hi.Wide(Hi.Fits(o, j, st)), o, s, j, st), Hi.keep.is(o, s, j, st)) : {Eg.Engine.facts(_) == Eg.Engine.facts(st) : Eg.Facts}
   {==}
 
@@ -234,7 +235,6 @@ def same.if(b: Bool, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +k: List<&2, 
 
 def same.get(+ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, a: Sp.Books.same(ds, es)) -> {Nm.Trie.get(Bk.Def, k, Fx.Defs.of(ds)) == Nm.Trie.get(Bk.Def, k, Fx.Defs.of(es)) : Maybe<&2, Bk.Def>}:
   same.if(Eg.Names.has(Sp.Book.names(ds, Sp.Book.names(es, Nil{})), k), ds, es, k, {==}, a)
-
 
 # What our solver says
 # --------------------

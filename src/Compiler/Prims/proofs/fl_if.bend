@@ -5,7 +5,7 @@
 # argument of a call is a plain term in the other proofs. Their calls are here.
 
 import Base
-import ../../../Wasm/shared/shared/num/float.bend as Fl
+import ../../../Shared/num/float.bend as Fl
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg

@@ -7,29 +7,29 @@
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/numbers.bend as Nb
-import ../../../Compiler/Link/proofs/num_nat.bend as T
-import ../../../Compiler/Link/proofs/num_func.bend as F
-import ../../../Compiler/Link/proofs/num_edit.bend as E
-import ../../../Compiler/Link/proofs/num_state.bend as St
-import ../../../Compiler/Link/proofs/num_cells.bend as C
-import ../../../Compiler/Link/proofs/num_slots.bend as N
-import ../../../Compiler/Link/proofs/num_parts.bend as P
-import ../../../Compiler/Link/proofs/num_at.bend as Pl
-import ../../../Compiler/Link/proofs/num_rel.bend as Re
-import ../../../Compiler/Link/proofs/num_sorted.bend as So
-import ../../../Compiler/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Link/proofs/num_tree.bend as R
-import ../../../Compiler/Link/proofs/num_known.bend as Kn
-import ../../../Compiler/Link/proofs/num_whole.bend as W
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as Nu
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/numbers.bend as Nb
+import ../../../Shared/proofs/nat.bend as T
+import ../../../Compiler/Wasm/Link/proofs/num_func.bend as F
+import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
+import ../../../Compiler/Wasm/Link/proofs/num_state.bend as St
+import ../../../Compiler/Wasm/Link/proofs/num_cells.bend as C
+import ../../../Compiler/Wasm/Link/proofs/num_slots.bend as N
+import ../../../Compiler/Wasm/Link/proofs/num_parts.bend as P
+import ../../../Compiler/Wasm/Link/proofs/num_at.bend as Pl
+import ../../../Compiler/Wasm/Link/proofs/num_rel.bend as Re
+import ../../../Compiler/Wasm/Link/proofs/num_sorted.bend as So
+import ../../../Compiler/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Compiler/Wasm/Link/proofs/num_tree.bend as R
+import ../../../Compiler/Wasm/Link/proofs/num_known.bend as Kn
+import ../../../Compiler/Wasm/Link/proofs/num_whole.bend as W
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as Nu
 import ./host_looks.bend as L
 import ./host_sent.bend as S
 import ./host_fns.bend as Fn
+import ../../../Shared/proofs/u32.bend as U321
 
 def Ns() -> Data:
   List<&2, Nb.Slot>
@@ -93,7 +93,7 @@ def spot.at(+x: U32, +t: Nat, +ns: Ns(), +s: Nb.Slot, +fits: {Nu.fits(32n, t) ==
   match h:
     case Tuple{+k, Tuple{e, Tuple{lt, g}}}:
       %Equal.sym(U32, x, N.U(k), e) : {At(ns, U32.to_nat(_)) == Some{s} : Maybe<&2, Nb.Slot>}
-      %Equal.sym(Nat, U32.to_nat(U32.from_nat(k)), k, Ix.to.from(k, Nu.fits.le(32n, k, t, K.lt.weak(k, t, lt), fits))) : {At(ns, _) == Some{s} : Maybe<&2, Nb.Slot>}
+      %Equal.sym(Nat, U32.to_nat(U32.from_nat(k)), k, U321.to.from(k, Nu.fits.le(32n, k, t, K.lt.weak(k, t, lt), fits))) : {At(ns, _) == Some{s} : Maybe<&2, Nb.Slot>}
       g
 
 # FACT: the slot of a free number

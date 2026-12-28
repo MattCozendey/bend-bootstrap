@@ -4,7 +4,7 @@
 # The constructor ANode of two values comes from Rt.node: a cell, or a flat array.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Names/impl.bend as Nm

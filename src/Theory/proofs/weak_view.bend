@@ -4,7 +4,7 @@ import ../../Eval/impl.bend as Ev
 import ../../Solver/spec.bend as D
 import ../../Solver/Core/solver_laws.bend as Sl
 import ../../Shared/shared.bend as Sd
-import ../../Compiler/shared/wasm/kit.bend as K
+import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
 import ./meta_par.bend as MP
 import ./part_book.bend as Pb

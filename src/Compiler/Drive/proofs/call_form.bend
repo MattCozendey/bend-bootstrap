@@ -17,8 +17,8 @@ import ../../Prims/spec.bend as Ps
 import ../../Build/impl.bend as Bd
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
-import ../../shared/wasm/word.bend as W
-import ../../shared/wasm/sized.bend as Z
+import ../../../Shared/proofs/word.bend as W
+import ../../../Shared/proofs/sized.bend as Z
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R

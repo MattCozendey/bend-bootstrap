@@ -1,7 +1,7 @@
 import Base
-import ../../Compiler/shared/wasm/kit.bend as K
-import ../../Compiler/Link/proofs/num_order.bend as O
+import ../../Shared/proofs/kit.bend as K
 import ../specs.bend as S
+import ../../Shared/proofs/order.bend as Ord
 
 # Specifications: the proofs of their laws
 # ========================================
@@ -27,7 +27,7 @@ def eq.cmp(c: Cmp, h: B(Cmp.is_eq(c))) -> {c == EQ{} : Cmp}:
     case GT{}:
       K.ff({GT{} == EQ{} : Cmp}, h)
 
-def anti.cmp(c: Cmp, h: B(Cmp.is_le(c)), g: B(Cmp.is_le(O.flip(c)))) -> {c == EQ{} : Cmp}:
+def anti.cmp(c: Cmp, h: B(Cmp.is_le(c)), g: B(Cmp.is_le(Ord.flip(c)))) -> {c == EQ{} : Cmp}:
   match c:
     case EQ{}:
       {==}
@@ -37,27 +37,27 @@ def anti.cmp(c: Cmp, h: B(Cmp.is_le(c)), g: B(Cmp.is_le(O.flip(c)))) -> {c == EQ
       K.ff({GT{} == EQ{} : Cmp}, h)
 
 def eq.of(+x: U32, +y: U32, h: B(U32.is_eq(x, y))) -> {x == y : U32}:
-  O.u32.eq(x, y, eq.cmp(U32.cmp(x, y), h))
+  Ord.u32.eq(x, y, eq.cmp(U32.cmp(x, y), h))
 
 def le.refl(+x: U32) -> B(U32.is_le(x, x)):
-  %Equal.sym(Cmp, U32.cmp(x, x), EQ{}, O.u32.refl(x)) :
+  %Equal.sym(Cmp, U32.cmp(x, x), EQ{}, Ord.u32.refl(x)) :
     {Cmp.is_le(_) == True{} : Bool}
   {==}
 
 def le.anti(+x: U32, +y: U32, h: B(U32.is_le(x, y)), g: B(U32.is_le(y, x))) -> {x == y : U32}:
-  O.u32.eq(x, y, anti.cmp(U32.cmp(x, y), h, (%O.u32.flip(x, y) : B(Cmp.is_le(_)); g)))
+  Ord.u32.eq(x, y, anti.cmp(U32.cmp(x, y), h, (%Ord.u32.flip(x, y) : B(Cmp.is_le(_)); g)))
 
 # with c the order of x and y, and d that of y and z
 def trans.go(+x: U32, +y: U32, +z: U32, c: Cmp, d: Cmp, ec: {U32.cmp(x, y) == c : Cmp}, ed: {U32.cmp(y, z) == d : Cmp}, h: B(Cmp.is_le(c)), g: B(Cmp.is_le(d)), +hy: B(U32.is_le(x, y)), +gy: B(U32.is_le(y, z))) -> B(U32.is_le(x, z)):
   match c d:
     case EQ{} _:
-      %Equal.sym(U32, x, y, O.u32.eq(x, y, ec)) : B(U32.is_le(_, z))
+      %Equal.sym(U32, x, y, Ord.u32.eq(x, y, ec)) : B(U32.is_le(_, z))
       gy
     case LT{} EQ{}:
-      %O.u32.eq(y, z, ed) : B(U32.is_le(x, _))
+      %Ord.u32.eq(y, z, ed) : B(U32.is_le(x, _))
       hy
     case LT{} LT{}:
-      %Equal.sym(Cmp, U32.cmp(x, z), LT{}, O.u32.trans(x, y, z, ec, ed)) : B(Cmp.is_le(_))
+      %Equal.sym(Cmp, U32.cmp(x, z), LT{}, Ord.u32.trans(x, y, z, ec, ed)) : B(Cmp.is_le(_))
       {==}
     case LT{} GT{}:
       K.ff(B(U32.is_le(x, z)), g)
@@ -108,7 +108,7 @@ def sorted.head(r: Us(), +x: U32, +z: U32, +h: B(S.U32s.is_sorted(Con{x, r})), m
       head.go(U32.is_eq(z, x), x, Con{y, t}, z, {==}, m, n => le.trans(x, y, z, l, sorted.head(t, y, z, st, n)))
 
 def eq.refl(+x: U32) -> B(U32.is_eq(x, x)):
-  %Equal.sym(Cmp, U32.cmp(x, x), EQ{}, O.u32.refl(x)) :
+  %Equal.sym(Cmp, U32.cmp(x, x), EQ{}, Ord.u32.refl(x)) :
     {Cmp.is_eq(_) == True{} : Bool}
   {==}
 
@@ -142,7 +142,7 @@ def in.head(+y: U32, t: Us()) -> In(y, Con{y, t}):
 def not.of(b: Bool, h: {b == False{} : Bool}) -> B(Bool.not(b)):
   (%Equal.sym(Bool, b, False{}, h) : B(Bool.not(_)); {==})
 
-def eq.flip.cmp(c: Cmp) -> {Cmp.is_eq(O.flip(c)) == Cmp.is_eq(c) : Bool}:
+def eq.flip.cmp(c: Cmp) -> {Cmp.is_eq(Ord.flip(c)) == Cmp.is_eq(c) : Bool}:
   match c:
     case LT{}:
       {==}
@@ -152,7 +152,7 @@ def eq.flip.cmp(c: Cmp) -> {Cmp.is_eq(O.flip(c)) == Cmp.is_eq(c) : Bool}:
       {==}
 
 def eq.flip(+x: U32, +y: U32) -> {U32.is_eq(y, x) == U32.is_eq(x, y) : Bool}:
-  %Equal.sym(Cmp, U32.cmp(y, x), O.flip(U32.cmp(x, y)), O.u32.flip(x, y)) : {Cmp.is_eq(_) == U32.is_eq(x, y) : Bool}
+  %Equal.sym(Cmp, U32.cmp(y, x), Ord.flip(U32.cmp(x, y)), Ord.u32.flip(x, y)) : {Cmp.is_eq(_) == U32.is_eq(x, y) : Bool}
   eq.flip.cmp(U32.cmp(x, y))
 
 # Removal
@@ -193,7 +193,6 @@ def back.at(b: Bool, +y: U32, t: Us(), w: Us(), +z: U32, eb: {U32.is_eq(z, y) ==
       {==}
     case False{}:
       then.back(y, S.U32s.remove(z, t), k(then.of(y, S.U32s.remove(z, w), i)))
-
 
 def back.miss(m: Maybe<&2, Us()>, +y: U32, t: Us(), +z: U32, -zs: Us(), e: {S.U32s.remove.then(y, m) == Some{zs} : Maybe<&2, Us()>}, i: In(z, zs),
   k: @+w: Us() -> @ew: {m == Some{w} : Maybe<&2, Us()>} -> @iw: In(z, w) -> In(z, t)) -> In(z, Con{y, t}):
@@ -529,7 +528,6 @@ def rem.got(+x: U32, +w: U32, +rest2: Us(), -zs2: Us(), -zs1: Us(), c: Comm(x, w
   (r1, r2) = rs
   (%Equal.sym(Maybe<&2, Us()>, S.U32s.remove(w, zs2), Some{z3}, r2) : B(S.U32s.is_perm.of(_, q => S.U32s.is_perm(rest2, q))); k(z3, r1))
 
-
 def rem.ff(m: Maybe<&2, Us()>, m1: Maybe<&2, Us()>, +x: U32, +w: U32, +rest: Us(), +zs: Us(), -ys2: Us(), -zs2: Us(), +ne: {U32.is_eq(x, w) == False{} : Bool},
   em: {S.U32s.remove(x, rest) == m : Maybe<&2, Us()>}, em1: {S.U32s.remove(w, zs) == m1 : Maybe<&2, Us()>}, e1: {S.U32s.remove.then(w, m) == Some{ys2} : Maybe<&2, Us()>}, e2: {S.U32s.remove(x, zs) == Some{zs2} : Maybe<&2, Us()>},
   p: B(S.U32s.is_perm.of(m1, q => S.U32s.is_perm(rest, q))),
@@ -642,18 +640,18 @@ def sorted.low(+x: U32, a: Us(), s: Sorted(Con{x, a})) -> B(Low(x, a)):
     case Con{+h, +t}:
       K.and.l(U32.is_le(x, h), S.U32s.is_sorted(Con{h, t}), s)
 
-def total.cmp(c: Cmp, h: {Cmp.is_le(c) == False{} : Bool}) -> B(Cmp.is_le(O.flip(c))):
+def total.cmp(c: Cmp, h: {Cmp.is_le(c) == False{} : Bool}) -> B(Cmp.is_le(Ord.flip(c))):
   match c:
     case LT{}:
-      K.ft(B(Cmp.is_le(O.flip(LT{}))), h)
+      K.ft(B(Cmp.is_le(Ord.flip(LT{}))), h)
     case EQ{}:
-      K.ft(B(Cmp.is_le(O.flip(EQ{}))), h)
+      K.ft(B(Cmp.is_le(Ord.flip(EQ{}))), h)
     case GT{}:
       {==}
 
 # when x is not at most y, y is at most x
 def le.total(+x: U32, +y: U32, h: {U32.is_le(x, y) == False{} : Bool}) -> B(U32.is_le(y, x)):
-  (%Equal.sym(Cmp, U32.cmp(y, x), O.flip(U32.cmp(x, y)), O.u32.flip(x, y)) : B(Cmp.is_le(_)); total.cmp(U32.cmp(x, y), h))
+  (%Equal.sym(Cmp, U32.cmp(y, x), Ord.flip(U32.cmp(x, y)), Ord.u32.flip(x, y)) : B(Cmp.is_le(_)); total.cmp(U32.cmp(x, y), h))
 
 def low.hit(c: Bool, +x: U32, +a: Us(), +y: U32, +b: Us(), +p: Nat, +z: U32, lx: B(U32.is_le(z, x)), ly: B(U32.is_le(z, y))) ->
   B(Low(z, S.Sort.merge.if(c, x, y, u => S.Sort.merge.go(p, a, Con{y, b}), u => S.Sort.merge.go(p, Con{x, a}, b)))):
@@ -882,10 +880,10 @@ def lt.cmp(c: Cmp, h: B(Cmp.is_lt(c))) -> {c == LT{} : Cmp}:
       K.ff({GT{} == LT{} : Cmp}, h)
 
 def lt.trans(+x: U32, +y: U32, +z: U32, h: B(U32.is_lt(x, y)), g: B(U32.is_lt(y, z))) -> B(U32.is_lt(x, z)):
-  (%Equal.sym(Cmp, U32.cmp(x, z), LT{}, O.u32.trans(x, y, z, lt.cmp(U32.cmp(x, y), h), lt.cmp(U32.cmp(y, z), g))) : B(Cmp.is_lt(_)); {==})
+  (%Equal.sym(Cmp, U32.cmp(x, z), LT{}, Ord.u32.trans(x, y, z, lt.cmp(U32.cmp(x, y), h), lt.cmp(U32.cmp(y, z), g))) : B(Cmp.is_lt(_)); {==})
 
 def lt.irr(-G: Type, +x: U32, h: B(U32.is_lt(x, x))) -> G:
-  K.ff(G, (%O.u32.refl(x) : B(Cmp.is_lt(_)); h))
+  K.ff(G, (%Ord.u32.refl(x) : B(Cmp.is_lt(_)); h))
 
 def or.r(a: Bool, -b: Bool, ea: {a == False{} : Bool}, h: B(Bool.or(a, b))) -> B(b):
   match a:
@@ -941,8 +939,8 @@ def within.trans(l1: Us(), +l2: Us(), +l3: Us(), w12: B(S.U32s.within(l1, l2)), 
         within.trans(r, l2, l3, K.and.r(S.U32s.has(z, l2), S.U32s.within(r, l2), w12), w23))
 
 def lt.ne(+x: U32, +z: U32, h: B(U32.is_lt(x, z))) -> {U32.is_eq(z, x) == False{} : Bool}:
-  %Equal.sym(Cmp, U32.cmp(z, x), O.flip(U32.cmp(x, z)), O.u32.flip(x, z)) : {Cmp.is_eq(_) == False{} : Bool}
-  %Equal.sym(Cmp, U32.cmp(x, z), LT{}, lt.cmp(U32.cmp(x, z), h)) : {Cmp.is_eq(O.flip(_)) == False{} : Bool}
+  %Equal.sym(Cmp, U32.cmp(z, x), Ord.flip(U32.cmp(x, z)), Ord.u32.flip(x, z)) : {Cmp.is_eq(_) == False{} : Bool}
+  %Equal.sym(Cmp, U32.cmp(x, z), LT{}, lt.cmp(U32.cmp(x, z), h)) : {Cmp.is_eq(Ord.flip(_)) == False{} : Bool}
   {==}
 
 def strict.skip(+x: U32, +z: U32, t: Us(), +lxz: B(U32.is_lt(x, z)), s: B(S.U32s.is_strict(Con{z, t}))) -> B(S.U32s.is_strict(Con{x, t})):

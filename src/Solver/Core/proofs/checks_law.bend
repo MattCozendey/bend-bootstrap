@@ -4,9 +4,8 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_nat.bend as Nn
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/nat.bend as Nn
+import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
 import ../proposal.bend as Pr
 import ../rest.bend as Y

@@ -11,14 +11,14 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
 import ../../../Compiler/Select/impl.bend as Sl
 import ../../../Compiler/Runtime/impl.bend as Rt
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/numbers.bend as Nb
-import ../../../Compiler/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Link/proofs/num_edit.bend as E
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/numbers.bend as Nb
+import ../../../Compiler/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/Build/proofs/walk_sound.bend as Wl
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/Wasm/Build/proofs/walk_sound.bend as Wl
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Incremental/Engine/impl.bend as En
 import ../../../Incremental/Engine/proofs/ops.bend as Op
 import ../../../Incremental/Engine/proofs/turns.bend as Tn
@@ -28,23 +28,24 @@ import ../../../Incremental/Engine/proofs/law_compile.bend as Lc
 import ../../../Incremental/Engine/proofs/law_steps.bend as Ls
 import ./parts.bend as P
 import ./sized.bend as Sz
+import ../../../Compiler/Wasm/Build/impl.bend as Bui
 
 # Objects
 # -------
 
-def Out.sized(m: Maybe<&2, Bd.Out>) -> Data:
+def Out.sized(m: Maybe<&2, Bui.Out>) -> Data:
   match m:
-    case Some{Bd.Out{ob, _, _}}:
+    case Some{Bui.Out{ob, _, _}}:
       Sz.Obj.sized(ob)
     case None{}:
       Unit
 
-def opt.sized(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>) -> Out.sized(Some{Bd.Out.of(o, ks)}):
+def opt.sized(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>) -> Out.sized(Some{Bui.Out.of(o, ks)}):
   match o:
     case Dr.Opt{+bs, +lg}:
       Wl.bodies.sized(Ob.Obj.of(Sl.Home.funs(bs)), Wl.of.sized(Sl.Home.funs(bs)))
 
-def known.sized(d: Maybe<&2, Bk.Def>, kn: Bd.Known, +s: Nt.Side) -> Out.sized(Bd.Known.made(d, kn, s)):
+def known.sized(d: Maybe<&2, Bk.Def>, kn: Bd.Known, +s: Nt.Side) -> Out.sized(Bui.Known.made(d, kn, s)):
   match d kn:
     case Some{+d0} Bd.Known{+n, +sg, +ifs, +fd}:
       +r = Bd.Scope.of(Bd.Def.names(d0), ifs)
@@ -52,9 +53,9 @@ def known.sized(d: Maybe<&2, Bk.Def>, kn: Bd.Known, +s: Nt.Side) -> Out.sized(Bd
     case None{} Bd.Known{_, _, _, _}:
       Unit{}
 
-def got.sized(m: Maybe<&2, Bd.Out>, +b: Bd.Book, +o: Ob.Obj, z: Out.sized(m), e: {La.Got.obj(Bd.Book, Bd.Got{m, b}) == Some{o} : G.Obj()}) -> Sz.Obj.sized(o):
+def got.sized(m: Maybe<&2, Bui.Out>, +b: Bd.Book, +o: Ob.Obj, z: Out.sized(m), e: {La.Got.obj(Bd.Book, Bui.Got{m, b}) == Some{o} : G.Obj()}) -> Sz.Obj.sized(o):
   match m:
-    case Some{Bd.Out{+ob, _, _}}:
+    case Some{Bui.Out{+ob, _, _}}:
       %K.some.inj(Ob.Obj, ob, o, e) : Sz.Obj.sized(_)
       z
     case None{}:
@@ -64,11 +65,11 @@ def got.sized(m: Maybe<&2, Bd.Out>, +b: Bd.Book, +o: Ob.Obj, z: Out.sized(m), e:
 def object.sized(+f: Nat, +ds: List<&2, Bk.Def>, h: Nt.Home, +o: Ob.Obj, e: {La.Object(f, ds, h) == Some{o} : G.Obj()}) -> Sz.Obj.sized(o):
   match h:
     case Nt.Home.def{+s, +k}:
-      got.sized(Bd.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(f, ds), s), Op.Fresh.book(f, ds), o, known.sized(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(f, ds), s), e)
+      got.sized(Bui.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(f, ds), s), Op.Fresh.book(f, ds), o, known.sized(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(f, ds), s), e)
     case Nt.Home.rt{}:
       K.none.some(Ob.Obj, Sz.Obj.sized(o), o, e)
 
-def reached.sized(gs: G.Reg(), +g: G.Reg(), +t: Lk.Homes<Bd.Seen>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Reached(gs, g, t, ss, f, ds)) -> Sz.Reg.sized(gs):
+def reached.sized(gs: G.Reg(), +g: G.Reg(), +t: Lk.Homes<Bui.Seen>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Reached(gs, g, t, ss, f, ds)) -> Sz.Reg.sized(gs):
   match gs:
     case Nil{}:
       Unit{}
@@ -79,7 +80,7 @@ def reached.sized(gs: G.Reg(), +g: G.Reg(), +t: Lk.Homes<Bd.Seen>, +ss: List<&2,
       (_, r) = y
       (object.sized(f, ds, i, o, a), reached.sized(rest, g, t, ss, f, ds, r))
 
-def program.sized(+g: G.Reg(), +t: Lk.Homes<Bd.Seen>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Program(g, t, ss, f, ds)) -> Sz.Reg.sized(g):
+def program.sized(+g: G.Reg(), +t: Lk.Homes<Bui.Seen>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Program(g, t, ss, f, ds)) -> Sz.Reg.sized(g):
   (_, x) = h
   (_, y) = x
   (_, r) = y
@@ -111,9 +112,9 @@ def whole.sized(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, f: E.Fair(es, Nil{}), a: Sz
   %Equal.sym(List<&2, Lk.Patch>, En.Step.whole(Lk.Linked.step(Lk.Linked.empty(), rt, es)), Tn.Turn.patches(Se.First(rt, es), Nil{}), Se.whole.first(rt, es)) : P.All.sized(_)
   turn.one(Se.First(rt, es), f, a, b)
 
-def status.sized(+rt: Ob.Obj, +rs: List<&2, Nt.Fun>, +w: Nt.Wd, e: {rt == Ob.Obj.of(rs) : Ob.Obj}) -> P.All.sized(En.Step.whole(Bd.Status.step(rt, w))):
-  %Equal.sym(Lk.Step, Bd.Status.step(rt, w), Lk.Linked.step(Lk.Linked.empty(), Bd.Status.runtime(rt, w), Nil{}), Lc.status.step(rt, w)) : P.All.sized(En.Step.whole(_))
-  whole.sized(Bd.Status.runtime(rt, w), Nil{}, Unit{}, with.sized(rt, rs, [Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{w}}}], e), Unit{})
+def status.sized(+rt: Ob.Obj, +rs: List<&2, Nt.Fun>, +w: Nt.Wd, e: {rt == Ob.Obj.of(rs) : Ob.Obj}) -> P.All.sized(En.Step.whole(Bui.Status.step(rt, w))):
+  %Equal.sym(Lk.Step, Bui.Status.step(rt, w), Lk.Linked.step(Lk.Linked.empty(), Bui.Status.runtime(rt, w), Nil{}), Lc.status.step(rt, w)) : P.All.sized(En.Step.whole(_))
+  whole.sized(Bui.Status.runtime(rt, w), Nil{}, Unit{}, with.sized(rt, rs, [Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{w}}}], e), Unit{})
 
 # the program without the optimizer, s, or the one that says that it is too large
 def plain.sized(b: Bool, +s: Lk.Step, +st: En.Engine, +rs: List<&2, Nt.Fun>, h: P.All.sized(En.Step.whole(s)), e: {En.Engine.runtime(st) == Ob.Obj.of(rs) : Ob.Obj}) -> P.All.sized(Patches.of(En.Compiled.plain(b, s, st))):

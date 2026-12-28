@@ -10,7 +10,7 @@ import ../../Naive/spec.bend as Sp
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
-import ../../shared/wasm/kit.bend as Q
+import ../../../Shared/proofs/kit.bend as Q
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R

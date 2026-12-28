@@ -5,8 +5,8 @@
 # Bend evaluates for Layout.main(): so no large number is ever counted.
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/half.bend as H
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/half.bend as H
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Rt

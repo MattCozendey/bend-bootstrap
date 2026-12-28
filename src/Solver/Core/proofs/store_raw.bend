@@ -2,12 +2,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ./array.bend as Ar
 import ./places.bend as P
@@ -26,6 +24,7 @@ import ./store_mk.bend as Mk
 import ./store_is.bend as Si
 import ./rows_bits.bend as Rb
 import ./rows_base.bend as Rs
+import ../../../Shared/proofs/u32.bend as U321
 
 # A number that is made
 # =====================
@@ -400,7 +399,7 @@ def arena_ok(
       +fq = P.fits_below(q, P.Pow(d), hq, Kp.pow_fits(d, hd))
       +sh = B.shape24(U.U(q), Kp.place_fits(d, hd, q, hq), B.bits(U.U(q)))
       +etq : {top == U.U(q) : U32} = et
-      +ltq : {Nat.is_lt(q, M0) == True{} : Bool} = (%Ix.to.from(q, fq) : {Nat.is_lt(_, M0) == True{} : Bool}; lt_nat(U.U(q), mark, (%etq : {U32.is_lt(_, mark) == True{} : Bool}; lt)))
+      +ltq : {Nat.is_lt(q, M0) == True{} : Bool} = (%U321.to.from(q, fq) : {Nat.is_lt(_, M0) == True{} : Bool}; lt_nat(U.U(q), mark, (%etq : {U32.is_lt(_, mark) == True{} : Bool}; lt)))
       %Equal.sym(U32, top, U.U(q), etq) : ArenaOut<c, w, rows, heads, mask, weak, n, g, left, book, bm, defs, same, seen, log, logged, turn, mark, _, era, open, h, S.Ref.of(k, _, l, 0), m, a, b, c3, S.Head.ref(P.At(S.Head, book, h), 1)>
       +nt0 = Rb.new_b(U.U(q), sh)
       +at0 = Rb.at_b(U.U(q), sh)
@@ -429,7 +428,7 @@ def arena_ok(
           St.Rows.Held{w2, {==}, St.Row.Ok{U.U(q), m, a, b, c3, first, {==},
             (%Equal.sym(Bool, Mg.Ref.is_new(U.U(q)), False{}, nt0) : {U.U(q) == St.Place(M0, _, w) : U32}; {==}),
             (%Equal.sym(Bool, Mg.Ref.is_new(U.U(q)), False{}, nt0) : {S.Ref.at(U.U(q)) == U.U(St.PlaceN(M0, _, w)) : U32}; at0),
-            (%Equal.sym(U32, S.Ref.at(U.U(q)), U.U(q), at0) : {U32.is_zero(_) == False{} : Bool}; Ix.succ.zero(St.Nb(w), fq)),
+            (%Equal.sym(U32, S.Ref.at(U.U(q)), U.U(q), at0) : {U32.is_zero(_) == False{} : Bool}; U321.succ.zero(St.Nb(w), fq)),
             (%Equal.sym(Bool, Mg.Ref.is_new(U.U(q)), False{}, nt0) : {P.At(S.Row, P.With(S.Row, rows, U.U(q), y), U.U(St.PlaceN(M0, _, w))) == y : S.Row}; P.with_same(S.Row, rows, U.U(q), y)),
             op,
             (%Equal.sym(Bool, Mg.Ref.is_new(U.U(q)), False{}, nt0) : {Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c3, first)))))) == True{} : Bool};
@@ -553,7 +552,7 @@ def top_nz(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, hc: {St.Ctx.ch
       +tmu : {Nat.is_le(1n+St.Nb(u), M0) == True{} : Bool} = (%Equal.sym(Mg.Rows, u, w, eu) : {Nat.is_le(1n+St.Nb(_), M0) == True{} : Bool}; tm)
       +hq = Fi.le_lt(1n+St.Nb(u), M0, P.Pow(d), tmu, Fi.le_lt(M0, Nat.add(St.Nc(u), M0), P.Pow(d), R.le_add(St.Nc(u), M0), Mk.room_lt(Nat.add(St.Nc(u), M0), St.M.left(m), P.Pow(d), nz, roT)))
       %Equal.sym(U32, St.World.top(St.M.w(m)), U.U(1n+St.Nb(u)), (%Equal.sym(Mg.Rows, u, w, eu) : {St.World.top(St.M.w(m)) == U.U(1n+St.Nb(_)) : U32}; et)) : {U32.is_zero(_) == False{} : Bool}
-      Ix.succ.zero(St.Nb(u), P.fits_below(1n+St.Nb(u), P.Pow(d), hq, Kp.pow_fits(d, hd)))
+      U321.succ.zero(St.Nb(u), P.fits_below(1n+St.Nb(u), P.Pow(d), hq, Kp.pow_fits(d, hd)))
 
 def arena_lt(
   z: Bool, -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,

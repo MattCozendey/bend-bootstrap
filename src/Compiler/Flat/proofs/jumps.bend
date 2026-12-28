@@ -3,7 +3,7 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Naive/impl.bend as Nv

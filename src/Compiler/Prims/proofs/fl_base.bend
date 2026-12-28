@@ -4,7 +4,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/f32.bend as F32
-import ../../../Wasm/shared/shared/num/float.bend as Fl
+import ../../../Shared/num/float.bend as Fl
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg

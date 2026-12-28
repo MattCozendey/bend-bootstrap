@@ -5,9 +5,9 @@
 # words that a function may ask for has 32 bits.
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/half.bend as H
-import ../../shared/wasm/num.bend as N
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/half.bend as H
+import ../../../Shared/proofs/num.bend as N
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_num.bend as M

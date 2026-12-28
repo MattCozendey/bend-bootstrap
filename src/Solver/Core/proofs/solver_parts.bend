@@ -4,9 +4,8 @@ import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as Nu
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as Nu
 import ../../spec.bend as D
 import ../laws.bend as La
 import ../solver_laws.bend as Sl
@@ -22,6 +21,7 @@ import ./solver_names.bend as N
 import ./solver_out.bend as O
 import ./solver_rest.bend as R
 import ./solver_told.bend as To
+import ../../../Shared/proofs/u32.bend as U321
 
 # The part of a question in the part of a run
 # ===========================================
@@ -132,7 +132,7 @@ def cover_sub(xs: Names(), +r: Names(), +ns: Names(), +h: O.In(xs, r)) -> {R.Cov
 # a letter for each def, when their number fits
 def letters_all(+n: Sl.Sizes, +d: Bk.Def, +rest: Defs(), +h: {Nu.fits(32n, List.length(&2, Bk.Def, Con{d, rest})) == True{} : Bool}) -> {List.length(&2, Word(8n), V.Core.letters(n, Con{d, rest})) == List.length(&2, Bk.Def, Con{d, rest}) : Nat}:
   Equal.trans(Nat, List.length(&2, Word(8n), V.Core.letters(n, Con{d, rest})), U32.to_nat(V.Defs.count(Con{d, rest})), List.length(&2, Bk.Def, Con{d, rest}), To.letters_len(n, Con{d, rest}),
-    To.some_if(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, Con{d, rest}))), U32.from_nat(List.length(&2, Bk.Def, Con{d, rest})), List.length(&2, Bk.Def, rest), {==}, Ix.to.from(List.length(&2, Bk.Def, Con{d, rest}), h)))
+    To.some_if(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, Con{d, rest}))), U32.from_nat(List.length(&2, Bk.Def, Con{d, rest})), List.length(&2, Bk.Def, rest), {==}, U321.to.from(List.length(&2, Bk.Def, Con{d, rest}), h)))
 
 # A part with no bad name has all names of its defs
 # --------------------------------------------------

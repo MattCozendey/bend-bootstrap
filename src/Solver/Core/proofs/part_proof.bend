@@ -7,9 +7,9 @@ import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Theory/proofs/part_fill.bend as Pf
 import ../../../Theory/proofs/part_typed.bend as Pt
 import ../../../Theory/proofs/part.bend as Pa
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/sums.bend as U
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/sums.bend as U
 import ../../spec.bend as D
 import ../laws.bend as La
 import ../solver_laws.bend as Sl

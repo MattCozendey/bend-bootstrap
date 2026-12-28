@@ -1,14 +1,13 @@
 import Base
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ./meaning.bend as Mg
 import ./store_parts.bend as Pr
 import ./subst_terms.bend as Tm
+import ../../../Shared/proofs/double.bend as Dou
 
 # The bits of a number and of a row
 # =================================
@@ -39,7 +38,7 @@ def u_of(x: U32) -> {U.U(U32.to_nat(x)) == x : U32}:
 
 def nat_u(+n: Nat, h: {N.fits(32n, n) == True{} : Bool}) -> {U32.to_nat(U.U(n)) == n : Nat}:
   %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.to_nat(_) == n : Nat}
-  A.u32.number(n, h)
+  Dou.u32.number(n, h)
 
 # a kind as a number
 def kind_u(+t: U32) -> {S.Ref.kind(t) == U.U(Mg.Knd(t)) : U32}:

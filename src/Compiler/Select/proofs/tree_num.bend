@@ -5,17 +5,17 @@
 # with a Nat.
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/numop.bend as Q
-import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ./walk_val.bend as W
 import ./tree_spec.bend as Ts
+import ../../../Shared/proofs/u32.bend as U321
 
 # the word of the number n
 def Wn(+n: Nat) -> Nt.Wd:
@@ -56,7 +56,7 @@ def test.eq(+a: Nat, +b: Nat, +fa: W.Fits(a), +fb: W.Fits(b)) -> {Nt.Test.run(Nt
   word.eq(U.U(a), U.U(b))
 
 def test.lt(+a: Nat, +b: Nat, +fa: W.Fits(a), +fb: W.Fits(b)) -> {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, Wn(a), Wn(b)) == Some{Nat.is_lt(a, b)} : Maybe<&2, Bool>}:
-  %Ho.lt.nat(a, b, fa, fb) : {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, Wn(a), Wn(b)) == Some{_} : Maybe<&2, Bool>}
+  %U321.lt.nat(a, b, fa, fb) : {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, Wn(a), Wn(b)) == Some{_} : Maybe<&2, Bool>}
   word.lt(U.U(a), U.U(b))
 
 # Operations
@@ -88,7 +88,7 @@ def half.same(n: Nat) -> {Q.half(n) == Nt.Nat.half(n) : Nat}:
 
 def op.shr(+n: Nat, +f: W.Fits(n)) -> {Nt.Op.run(Nt.Op.prim{Nt.Prim.u32_shr{}}, Wn(n), Wn(n)) == Some{Wn(Nt.Nat.half(n))} : Maybe<&2, Nt.Wd>}:
   %half.same(n) : {Nt.Op.run(Nt.Op.prim{Nt.Prim.u32_shr{}}, Wn(n), Wn(n)) == Some{Wn(_)} : Maybe<&2, Nt.Wd>}
-  %Ho.shr.half(n, f) : {Nt.Op.run(Nt.Op.prim{Nt.Prim.u32_shr{}}, Wn(n), Wn(n)) == Some{Ts.Wu(_)} : Maybe<&2, Nt.Wd>}
+  %U321.shr.half(n, f) : {Nt.Op.run(Nt.Op.prim{Nt.Prim.u32_shr{}}, Wn(n), Wn(n)) == Some{Ts.Wu(_)} : Maybe<&2, Nt.Wd>}
   word.shr(U.U(n), U.U(n))
 
 def u.shl(+h: Nat) -> {U32.shl(U.U(h)) == U.U(Nat.double(h)) : U32}:

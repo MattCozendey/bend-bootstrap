@@ -19,7 +19,7 @@ import ../../../Theory/proofs/swap_main.bend as SM
 import ../../../Solver/Core/laws.bend as La
 import ../../Names/impl.bend as Nm
 import ../../Facts/proofs/both.bend as Fb
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ./kit.bend as Kb
 import ../../Facts/impl.bend as F
 import ../../Facts/proofs/links.bend as Li
@@ -258,7 +258,6 @@ def main.get.at(+ds: List<&2, Bk.Def>, +out: List<&2, Bk.Def>, +T: Bk.Term, +j: 
       Equal.trans(Maybe<Bk.Def>, Ev.Book.get(ds, Pg.Program.name.main()), Wk.first(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds))), Some{Bk.Def{j, T, v, o}},
         Equal.sym(Maybe<Bk.Def>, Wk.first(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds))), Ev.Book.get(ds, Pg.Program.name.main()), Wk.gets(ds, Pg.Program.name.main())),
         Equal.cong(Maybe<&2, Bk.Def>, Maybe<Bk.Def>, x => Wk.first(x), Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds)), Some{Bk.Def{j, T, v, o}}, em))))
-
 
 # main of es is main of ds, as the walk put it down
 def main.get(+ds: List<&2, Bk.Def>, -seen: Nm.Trie<Unit>, +out: List<&2, Bk.Def>, -more: List<&2, List<&2, Word(8n)>>, +T: Bk.Term, +j: List<&2, Word(8n)>, +v: Bk.Term, +o: Bool,

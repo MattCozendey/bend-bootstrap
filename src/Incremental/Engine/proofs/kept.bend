@@ -10,7 +10,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Facts/impl.bend as Fx
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../../../Compiler/shared/wasm/numop.bend as Q
+import ../../../Shared/proofs/numop.bend as Q
 import ../../../Solver/Core/shelf.bend as Sh
 import ../../../Solver/Core/small.bend as Sb
 import ../impl.bend as Eg

@@ -7,7 +7,7 @@
 # words of the later versions are in the chunks of the log, which are blocks too.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Select/impl.bend as Sl
 import ./gc_spec.bend as Sp

@@ -4,9 +4,9 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/numop.bend as Q
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/sums.bend as U
+import ../../../Shared/proofs/numop.bend as Q
 import ../store.bend as S
 import ../impl.bend as C
 import ./array.bend as Ar
@@ -40,7 +40,7 @@ import ./heads_typed.bend as Hd
 import ./heads_live.bend as Hl
 import ../../../Theory/proofs/part_fill.bend as Pf
 import ../../../Theory/proofs/part_book.bend as Pb
-import ../../../Compiler/shared/wasm/num.bend as N
+import ../../../Shared/proofs/num.bend as N
 
 # The answer of a check, in a part with a head for each opaque def
 # ================================================================

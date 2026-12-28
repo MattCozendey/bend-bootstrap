@@ -1618,7 +1618,6 @@ def Kept.job(j: Job, x: Sh.Shelf, +at: Nm.Trie<U32>, c: C.Core) -> List<&2, Word
       +n = List.length(&2, Bk.Def, ds)
       Kept.ask(Bool.and(Part.is_empty(old), Bool.and(Nat.is_lt(0n, m), Nat.is_le(m, Nat.add(n, n)))), m, ds, Part.s(old), at, c)
 
-
 # Defs that can not be proven
 # ---------------------------
 

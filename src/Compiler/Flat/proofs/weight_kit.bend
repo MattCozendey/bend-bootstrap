@@ -2,7 +2,7 @@
 # ==================================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Naive/proofs/lin.bend as Li
 import ./asks.bend as A
 import ./bytes.bend as By

@@ -6,7 +6,7 @@ import ../../../Program/impl.bend as Pg
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Compiler/impl.bend as C
+import ../../../Compiler/Wasm/impl.bend as C
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Build/impl.bend as Bd
@@ -16,7 +16,7 @@ import ../../../Compiler/Facts/proofs/links.bend as Lk
 import ../../../Compiler/Facts/proofs/used_names.bend as N
 import ../../../Compiler/Facts/proofs/used_walk.bend as Wk
 import ../../../Compiler/Prims/proofs/kit.bend as Nr
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Solver/spec.bend as D
 import ../../../Solver/Core/laws.bend as La
 import ../../../Solver/Core/rest.bend as Y
@@ -32,6 +32,7 @@ import ./fast_groups.bend as Fg
 import ./fast_live.bend as Fl
 import ./fast_typed.bend as Ft
 import ./seals.bend as Se
+import ../../../Compiler/Wasm/Build/impl.bend as Bui
 
 # Fast single-pass gate proof
 # ===========================
@@ -75,14 +76,14 @@ def fast_found_whole(k: Nat, +ds: Defs(), h: {Fa.Book.fast(k, ds) == True{} : Bo
 
 def build_in_eq(+o: Bd.Own, few: Bool, +n: Nat, +ds: Defs(), +t: Nm.Trie<Bk.Def>, +et: {t == Bd.Defs.of(ds) : Nm.Trie<Bk.Def>},
   hf: {F.Book.is_found_whole(Bd.Known.work(t), ds) == True{} : Bool}) ->
-  {Bd.Bytes.build.in(o, few, n, ds, t, True{}) == Bd.Bytes.build.of(o, few, n, Some{ds}) : Bs()}:
+  {Bui.Bytes.build.in(o, few, n, ds, t, True{}) == Bui.Bytes.build.of(o, few, n, Some{ds}) : Bs()}:
   match few:
     case False{}:
       {==}
     case True{}:
       +hf2 = {(%et : {F.Book.is_found_whole(Bd.Known.work(_), ds) == True{} : Bool}; hf) : {F.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds) == True{} : Bool}}
-      %Equal.sym(Nm.Trie<Bk.Def>, t, Bd.Defs.of(ds), et) : {Bd.Book.build.in(Bd.Own.runtime(o), n, ds, _, True{}) == Bd.Book.build(Bd.Own.runtime(o), n, ds) : Bs()}
-      %hf2 : {Bd.Book.build.in(Bd.Own.runtime(o), n, ds, Bd.Defs.of(ds), _) == Bd.Book.build(Bd.Own.runtime(o), n, ds) : Bs()}
+      %Equal.sym(Nm.Trie<Bk.Def>, t, Bd.Defs.of(ds), et) : {Bui.Book.build.in(Bui.Own.runtime(o), n, ds, _, True{}) == Bui.Book.build(Bui.Own.runtime(o), n, ds) : Bs()}
+      %hf2 : {Bui.Book.build.in(Bui.Own.runtime(o), n, ds, Bd.Defs.of(ds), _) == Bui.Book.build(Bui.Own.runtime(o), n, ds) : Bs()}
       {==}
 
 def fast_build(+ds: Defs(), +t: Nm.Trie<Bk.Def>, et: {t == Bd.Defs.of(ds) : Nm.Trie<Bk.Def>}, h: {Fa.Book.fast(Bd.Known.work(t), ds) == True{} : Bool}) ->

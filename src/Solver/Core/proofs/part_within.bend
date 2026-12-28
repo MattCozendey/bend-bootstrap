@@ -10,7 +10,7 @@ import ../../spec.bend as D
 import ../solver_laws.bend as Lw
 import ./sealed.bend as Se
 import ./seal_fill.bend as Sq
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Theory/proofs/weak_view.bend as Wv
 import ../../../Theory/proofs/part_book.bend as Pb
 
@@ -359,7 +359,6 @@ def filled_step(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +hw: C
     case MP.Step.meet{+a, +a2, +b, +b2, +pa, +pb, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.Min{a, b}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       MP.Step.meet{a, a2, b, b2, filled_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), filled_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), et, eu}
-
 
 def step_within(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>, ht: In(t, ks)) -> In(u, ks):
   within_step(ds, ks, hw, t, u, p, ht)

@@ -6,18 +6,18 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../../Compiler/shared/bytes.bend as By
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/func.bend as F
-import ../../../Compiler/shared/wasm/parts.bend as Pt
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Build/proofs/walk_codes.bend as Cd
+import ../../../Compiler/Wasm/shared/bytes.bend as By
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Compiler/Wasm/shared/proofs/func.bend as F
+import ../../../Compiler/Wasm/shared/proofs/parts.bend as Pt
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Build/proofs/walk_codes.bend as Cd
 import ../../../Incremental/Engine/spec.bend as Is
 import ../impl.bend as Sv
 import ../spec.bend as Sp
+import ../../../Shared/proofs/u32.bend as U321
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -190,7 +190,7 @@ def piece.read(p: Lk.Piece, +m: Nat, +r: Sp.Bytes(), h: Short(p)) -> {Sp.Pieces.
       Equal.trans(Pieces(), Sp.Pieces.read(1n+m, Lk.Piece.put(Lk.Piece{k, i, bs}, r)), Read(m, Sd.Byte.to_u32(Sd.Byte.from_u32(k)), i, U32.from_nat(n), rest), Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)},
         read.now(m, Sd.Byte.from_u32(k), i, U32.from_nat(n), rest),
         (%Equal.sym(U32, Sd.Byte.to_u32(Sd.Byte.from_u32(k)), k, ek) : {Read(m, _, i, U32.from_nat(n), rest) == Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
-         %Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, Ix.to.from(n, f)) : {Con{Lk.Piece{k, i, List.take(&2, Word(8n), rest, _)}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, _))} == Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
+         %Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, U321.to.from(n, f)) : {Con{Lk.Piece{k, i, List.take(&2, Word(8n), rest, _)}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, _))} == Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
          %Equal.sym(Sp.Bytes(), List.take(&2, Word(8n), rest, n), bs, take.app(bs, r)) : {Con{Lk.Piece{k, i, _}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, n))} == Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
          %Equal.sym(Sp.Bytes(), List.drop(&2, Word(8n), rest, n), r, drop.app(bs, r)) : {Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, _)} == Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
          {==}))

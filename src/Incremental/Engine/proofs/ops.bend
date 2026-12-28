@@ -10,12 +10,13 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Naive/impl.bend as Nv
-import ../../../Compiler/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../impl.bend as Inc
 import ../impl.bend as En
 import ../spec.bend as Sp
 import ./moves.bend as Mv
+import ../../../Compiler/Wasm/Build/impl.bend as Bui
 
 type Op is Data:
   Op.move{m: Mv.Move}
@@ -41,9 +42,9 @@ def Seed.runtime(n: Seed) -> Ob.Obj:
     case Seed{_, rt}:
       rt
 
-def Got.state(g: Bd.Got<En.Engine>) -> En.Engine:
+def Got.state(g: Bui.Got<En.Engine>) -> En.Engine:
   match g:
-    case Bd.Got{_, st}:
+    case Bui.Got{_, st}:
       st
 
 # the engine after the operations h, the last one first
