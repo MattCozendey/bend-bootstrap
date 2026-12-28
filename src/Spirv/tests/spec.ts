@@ -10,7 +10,7 @@
 
 // imports
 
-import { globSync, mkdirSync, openSync } from "node:fs";
+import { globSync, mkdirSync, openSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { delimiter, join } from "node:path";
 import { getPosixPath, REPO, run } from "../../Shared/shared.ts";
@@ -114,10 +114,15 @@ export const getPrograms = (work: string, ...programs: readonly string[]): strin
     env: { ...COMPILERS, ...process.env },
     stdout: "ignore",
   });
-  run({
-    cmd: [cmake, "--build", build, "-j", String(JOBS), "--target", ...programs],
-    stdout: openSync(join(work, "build.log"), "w"),
+  const log = join(work, "build.log");
+  const { success, exitCode } = Bun.spawnSync([cmake, "--build", build, "-j", String(JOBS), "--target", ...programs], {
+    stdout: openSync(log, "w"),
+    stderr: "inherit",
   });
+  if (!success) {
+    console.error(readFileSync(log, "utf8"));
+    process.exit(exitCode || 1);
+  }
   return join(build, "bin");
 };
 
