@@ -477,18 +477,19 @@ def Iface.of(d: Maybe<&2, Bk.Def>, fd: Bool, sg: Nm.Trie<Nv.Sig>, ds: Nm.Trie<Bk
     case None{}:
       None{}
 
-def Ifaces.step(+k: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, +d: Maybe<&2, Bk.Def>, +e: Maybe<&2, Bk.Def>, +ss: Picked, +r: Ifaces) -> Ifaces:
-  Ifaces.if(Iface.same(Nm.Trie.get(Bd.Iface, k, Ifaces.trie(r)), i, u => Small.same(d, e, ss)), k, i, r)
+# same: whether our solver's answer is what it was, since the body of a small def depends on it
+def Ifaces.step(+k: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, +d: Maybe<&2, Bk.Def>, +e: Maybe<&2, Bk.Def>, +ss: Picked, same: Bool, +r: Ifaces) -> Ifaces:
+  Ifaces.if(Iface.same(Nm.Trie.get(Bd.Iface, k, Ifaces.trie(r)), i, u => Bool.and(same, Small.same(d, e, ss))), k, i, r)
 
 # r with those of the names js done again. es: the defs before; ds, sg: the defs
-# now, and their signatures; fd: whether our solver found them
-def Ifaces.redo(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Picked, r: Ifaces) -> Ifaces:
+# now, and their signatures; fd: whether our solver found them; same: whether it said so before
+def Ifaces.redo(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +same: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Picked, r: Ifaces) -> Ifaces:
   match js:
     case Nil{}:
       r
     case Con{+k, rest}:
       +d = Nm.Trie.get(Bk.Def, k, ds)
-      Ifaces.redo(rest, es, ds, fd, sg, ss, Ifaces.step(k, Iface.of(d, fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), d, ss, r))
+      Ifaces.redo(rest, es, ds, fd, same, sg, ss, Ifaces.step(k, Iface.of(d, fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), d, ss, same, r))
 
 # es without the objects of the defs js
 def Entries.drop(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Entry>) -> Nm.Trie<Entry>:
@@ -873,7 +874,7 @@ def Engine.redo(same: Bool, js: List<&2, List<&2, Word(8n)>>, +st: Engine, ds: N
       Picked.names(Picked.adds(Trie.names(Bk.Def, ds, Trie.names(Bk.Def, Engine.defs(st), Nil{})), Picked.of(js)))
 
 def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Picked, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, fs: Facts, +fd: Bool) -> Engine:
-  Engine.renew(js, Ifaces.redo(js, Engine.defs(st), ds, fd, sg, ss, Ifaces{Bd.Known.ifaces(Engine.known(st)), Nil{}}), st, ds, sg, fs, fd)
+  Engine.renew(js, Ifaces.redo(js, Engine.defs(st), ds, fd, Nt.Bool.is_eq(fd, Bd.Known.found(Engine.known(st))), sg, ss, Ifaces{Bd.Known.ifaces(Engine.known(st)), Nil{}}), st, ds, sg, fs, fd)
 
 # st with the defs ds, whose signatures are sg; ts: these defs with their types. js: the names
 # that may have another def than before, all of them
