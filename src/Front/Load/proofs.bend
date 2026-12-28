@@ -385,12 +385,12 @@ def tld_map_id(t: T.Tld) -> {S.Tld.map_names(T.Tip{}, t) == t : T.Tld}:
       %Equal.sym(Maybe<&2, T.Term>, Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), m), m, maybe_term_map_id(m)) : {T.Def{n, x, ks, Ty, v, u, fr, b, at, _} == T.Def{n, x, ks, Ty, v, u, fr, b, at, m} : T.Tld}
       {==}
 
-def maybe_tld_map_id(m: Maybe<&2, T.Tld>) -> {Maybe.map(&2, T.Tld, T.Tld, t => S.Tld.map_names(T.Tip{}, t), m) == m : Maybe<&2, T.Tld>}:
+def maybe_tld_map_id_clear(m: Maybe<&2, T.Tld>) -> {Maybe.map(&2, T.Tld, T.Tld, t => S.Tld.clear_place(S.Tld.map_names(T.Tip{}, t)), m) == Maybe.map(&2, T.Tld, T.Tld, t => S.Tld.clear_place(t), m) : Maybe<&2, T.Tld>}:
   match m:
     case None{}:
       {==}
     case Some{+t}:
-      Equal.cong(T.Tld, Maybe<&2, T.Tld>, z => Some{z}, S.Tld.map_names(T.Tip{}, t), t, tld_map_id(t))
+      Equal.cong(T.Tld, Maybe<&2, T.Tld>, z => Some{S.Tld.clear_place(z)}, S.Tld.map_names(T.Tip{}, t), t, tld_map_id(t))
 
 def own_map_id(c: T.Own) -> {S.Own.map_names(T.Tip{}, c) == c : T.Own}:
   match c:
@@ -407,12 +407,15 @@ def maybe_own_map_id(m: Maybe<&2, T.Own>) -> {Maybe.map(&2, T.Own, T.Own, c => S
 def res_equiv_refl(r: L.Res) -> S.Res.Equiv(r, r):
   match r:
     case L.Res.bad{_, _, _}:
-      Unit{}
+      ({==}, ({==}, {==}))
     case L.Res.ok{L.Load{Ps.World{ns, +bk, _, _, _, _}, _, _, _, _, _}}:
       S.Res.OkEquiv{T.Tip{}, T.Tip{}, +x => {==}, +y => {==}, +x => {==},
-        +x => maybe_tld_map_id(T.Book.tld(bk, x)),
+        +x => maybe_tld_map_id_clear(T.Book.tld(bk, x)),
         +x => maybe_own_map_id(T.Book.own(bk, x)),
-        +x => {==}}
+        +x => {==},
+        {==},
+        +x => h => h,
+        +x => +y => _ => h => h}
 
 def res_equiv_of_eq(+a: L.Res, -b: L.Res, e: {a == b : L.Res}) -> S.Res.Equiv(a, b):
   %e : S.Res.Equiv(a, _)

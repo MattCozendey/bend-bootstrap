@@ -689,8 +689,8 @@ def adds_zero(+a: U32, +b: U32, +fuel: U32, ek: {Nat.add(U32.to_nat(fuel), U32.t
 
 # Law.Adds, whole
 def law_adds(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Adds(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows):
-  Tuple{0, +i => +batch => implied => +q => +n => Tuple{
+  +i => +batch => implied => +q => +n => Tuple{
     +a => +b => +fuel => +ek => +l0 => +l1 => +l2 => Tuple{
       s => hs => k => h => adds_next(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, hs, a, b, fuel, l0, l1, l2, q, n, k, adds_zero(a, b, fuel, ek), h),
       c => r => k => h => adds_new(~X, ~make, ~edit, ~propose, ~steps, c, i, r, batch, implied, a, b, fuel, l0, l1, l2, q, n, k, adds_zero(a, b, fuel, ek), h)},
-    s => hs => k => +fuel => +limits => tells(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, hs, fuel, limits, q, n, k)}}
+    s => hs => k => +fuel => +limits => tells(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, hs, fuel, limits, q, n, k)}

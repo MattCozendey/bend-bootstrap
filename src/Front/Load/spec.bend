@@ -112,6 +112,20 @@ def Tld.map_names(+f: T.Tab<U32>, t: T.Tld) -> T.Tld:
     case T.Def{n, x, ks, Ty, v, u, fr, b, at, m}:
       T.Def{n, x, U32s.map(f, ks), Term.map_names(f, Ty), Maybe.map(&2, T.Term, T.Term, z => Term.map_names(f, z), v), u, fr, b, at, Maybe.map(&2, T.Term, T.Term, z => Term.map_names(f, z), m)}
 
+def Tld.clear_place(t: T.Tld) -> T.Tld:
+  match t:
+    case T.Dat{n, g, Ty, cs, b, _}:
+      T.Dat{n, g, Ty, cs, b, 0}
+    case T.Def{n, x, ks, Ty, v, u, fr, b, _, m}:
+      T.Def{n, x, ks, Ty, v, u, fr, b, 0, m}
+
+def Tld.place(t: T.Tld) -> U32:
+  match t:
+    case T.Dat{_, _, _, _, _, at}:
+      at
+    case T.Def{_, _, _, _, _, _, _, _, at, _}:
+      at
+
 def Own.map_names(+f: T.Tab<U32>, c: T.Own) -> T.Own:
   match c:
     case T.Own{n, d}:
@@ -124,10 +138,122 @@ def Has.u32(xs: List<&2, U32>, +x: U32) -> Bool:
     case Con{y, r}:
       Bool.or(U32.is_eq(y, x), Has.u32(r, x))
 
+def Count.u32(xs: List<&2, U32>, +x: U32) -> Nat:
+  match xs:
+    case Nil{}:
+      0n
+    case Con{y, r}:
+      Nat.add(Bool.pick(Nat, U32.is_eq(y, x), 1n, 0n), Count.u32(r, x))
+
 def Book.order(b: T.Book) -> List<&2, U32>:
   match b:
     case T.Book{_, _, o, _}:
       o
+
+def Book.count(b: T.Book) -> U32:
+  match b:
+    case T.Book{_, _, _, n}:
+      n
+
+# 0-based index of the last occurrence of x in ns (T.Book.names order)
+def Last.pos.go(ns: List<&2, U32>, +x: U32, +i: U32, acc: Maybe<&2, U32>) -> Maybe<&2, U32>:
+  match ns:
+    case Nil{}:
+      acc
+    case Con{k, r}:
+      Last.pos.go(r, x, U32.add(i, 1), Bool.pick(Maybe<&2, U32>, U32.is_eq(k, x), Some{i}, acc))
+
+def Last.pos(ns: List<&2, U32>, x: U32) -> Maybe<&2, U32>:
+  Last.pos.go(ns, x, 0, None{})
+
+def Tld.at_ok.of(t: Maybe<&2, T.Tld>, p: Maybe<&2, U32>) -> Bool:
+  match t p:
+    case Some{t} Some{i}:
+      U32.is_eq(Tld.place(t), i)
+    case None{} None{}:
+      True{}
+    case _ _:
+      False{}
+
+# whether the Tld for x records its last index in T.Book.names(bk) (required by Emit)
+def Tld.at_ok(+bk: T.Book, +x: U32) -> Bool:
+  Tld.at_ok.of(T.Book.tld(bk, x), Last.pos(T.Book.names(bk), x))
+
+def Before.u32.of(py: Maybe<&2, U32>, px: Maybe<&2, U32>) -> Bool:
+  match py px:
+    case Some{a} Some{b}:
+      U32.is_le(a, b)
+    case _ _:
+      False{}
+
+# whether y's last declaration comes at or before x's last declaration in ns
+def Before.u32(+ns: List<&2, U32>, y: U32, x: U32) -> Bool:
+  Before.u32.of(Last.pos(ns, y), Last.pos(ns, x))
+
+def Own.is_data(c: Maybe<&2, T.Own>, +y: U32) -> Bool:
+  match c:
+    case Some{T.Own{_, d}}:
+      U32.is_eq(d, y)
+    case None{}:
+      False{}
+
+# whether term t references declaration y (directly or via a constructor of datatype y)
+def Term.uses(+bk: T.Book, t: T.Term, +y: U32) -> Bool:
+  match t:
+    case T.Ref{k}: U32.is_eq(k, y)
+    case T.Let{bs, e, b}: Bool.or(Term.uses(bk, bs, y), Bool.or(Term.uses(bk, e, y), Term.uses(bk, b, y)))
+    case T.Typ{g}: Term.uses(bk, g, y)
+    case T.Min{a, b}: Bool.or(Term.uses(bk, a, y), Term.uses(bk, b, y))
+    case T.All{_, _, A, e, B}: Bool.or(Term.uses(bk, A, y), Bool.or(Term.uses(bk, e, y), Term.uses(bk, B, y)))
+    case T.Lam{_, _, e, b}: Bool.or(Term.uses(bk, e, y), Term.uses(bk, b, y))
+    case T.Ap{fn, x}: Bool.or(Term.uses(bk, fn, y), Term.uses(bk, x, y))
+    case T.Adt{k, xs, r}: Bool.or(U32.is_eq(k, y), Bool.or(Term.uses(bk, xs, y), Has.u32(r, y)))
+    case T.Ctr{+k, xs}: Bool.or(U32.is_eq(k, y), Bool.or(Own.is_data(T.Book.own(bk, k), y), Term.uses(bk, xs, y)))
+    case T.Mat{k, h, m}: Bool.or(U32.is_eq(k, y), Bool.or(Term.uses(bk, h, y), Term.uses(bk, m, y)))
+    case T.Eql{a, b, Ty}: Bool.or(Term.uses(bk, a, y), Bool.or(Term.uses(bk, b, y), Term.uses(bk, Ty, y)))
+    case T.Rwt{e, p, b}: Bool.or(Term.uses(bk, e, y), Bool.or(Term.uses(bk, p, y), Term.uses(bk, b, y)))
+    case T.Ann{x, Ty}: Bool.or(Term.uses(bk, x, y), Term.uses(bk, Ty, y))
+    case T.At{x, Ty}: Bool.or(Term.uses(bk, x, y), Term.uses(bk, Ty, y))
+    case T.Sus{e, u}: Bool.or(Term.uses(bk, e, y), Term.uses(bk, u, y))
+    case T.Lvr{_, v}: Term.uses(bk, v, y)
+    case T.Arg{x, xs}: Bool.or(Term.uses(bk, x, y), Term.uses(bk, xs, y))
+    case T.Bnd{_, v, e}: Bool.or(Term.uses(bk, v, y), Term.uses(bk, e, y))
+    case T.Cmp{e, d}: Bool.or(Term.uses(bk, e, y), Term.uses(bk, d, y))
+    case T.Bind{_, _, v, bs}: Bool.or(Term.uses(bk, v, y), Term.uses(bk, bs, y))
+    case T.Nam{k, i, r, _, _}: Bool.or(U32.is_eq(k, y), Bool.pick(Bool, r, False{}, U32.is_eq(i, y)))
+    case T.Mtc{es, rs}: Bool.or(Term.uses(bk, es, y), Term.uses(bk, rs, y))
+    case T.Row{ps, b, rs}: Bool.or(Term.uses(bk, ps, y), Bool.or(Term.uses(bk, b, y), Term.uses(bk, rs, y)))
+    case T.Loc{ks, _, vs, b}: Bool.or(Term.uses(bk, ks, y), Bool.or(Term.uses(bk, vs, y), Term.uses(bk, b, y)))
+    case T.Sub{_, v, b}: Bool.or(Term.uses(bk, v, y), Term.uses(bk, b, y))
+    case T.Tel{_, _, k, Ty, _, _, r}: Bool.or(U32.is_eq(k, y), Bool.or(Term.uses(bk, Ty, y), Term.uses(bk, r, y)))
+    case _: False{}
+
+def Cons.uses(+bk: T.Book, cs: List<&2, T.Con>, +y: U32) -> Bool:
+  match cs:
+    case Nil{}:
+      False{}
+    case Con{T.Cst{_, _, Ty}, r}:
+      Bool.or(Term.uses(bk, Ty, y), Cons.uses(bk, r, y))
+
+def Maybe.term_uses(+bk: T.Book, m: Maybe<&2, T.Term>, +y: U32) -> Bool:
+  match m:
+    case None{}:
+      False{}
+    case Some{t}:
+      Term.uses(bk, t, y)
+
+def Tld.uses.of(+bk: T.Book, t: Maybe<&2, T.Tld>, +y: U32) -> Bool:
+  match t:
+    case None{}:
+      False{}
+    case Some{T.Dat{_, _, Ty, cs, _, _}}:
+      Bool.or(Term.uses(bk, Ty, y), Cons.uses(bk, cs, y))
+    case Some{T.Def{_, _, _, Ty, v, _, _, _, _, m}}:
+      Bool.or(Term.uses(bk, Ty, y), Bool.or(Maybe.term_uses(bk, v, y), Maybe.term_uses(bk, m, y)))
+
+# whether declaration x in bk references declaration y
+def Tld.uses(+bk: T.Book, x: U32, +y: U32) -> Bool:
+  Tld.uses.of(bk, T.Book.tld(bk, x), y)
 
 type Res.OkEquiv<-ns1: X.Names, -bk1: T.Book, -ns2: X.Names, -bk2: T.Book> is Type:
   Res.OkEquiv{
@@ -136,15 +262,18 @@ type Res.OkEquiv<-ns1: X.Names, -bk1: T.Book, -ns2: X.Names, -bk2: T.Book> is Ty
     gf: @+x: U32 -> {Rename.at(g, Rename.at(f, x)) == x : U32},
     fg: @+y: U32 -> {Rename.at(f, Rename.at(g, y)) == y : U32},
     text: @+x: U32 -> {X.Names.text(ns1, x) == X.Names.text(ns2, Rename.at(f, x)) : X.Bytes},
-    tld: @+x: U32 -> {Maybe.map(&2, T.Tld, T.Tld, t => Tld.map_names(f, t), T.Book.tld(bk1, x)) == T.Book.tld(bk2, Rename.at(f, x)) : Maybe<&2, T.Tld>},
+    tld: @+x: U32 -> {Maybe.map(&2, T.Tld, T.Tld, t => Tld.clear_place(Tld.map_names(f, t)), T.Book.tld(bk1, x)) == Maybe.map(&2, T.Tld, T.Tld, t => Tld.clear_place(t), T.Book.tld(bk2, Rename.at(f, x))) : Maybe<&2, T.Tld>},
     own: @+x: U32 -> {Maybe.map(&2, T.Own, T.Own, c => Own.map_names(f, c), T.Book.own(bk1, x)) == T.Book.own(bk2, Rename.at(f, x)) : Maybe<&2, T.Own>},
-    order: @+x: U32 -> {Has.u32(Book.order(bk1), x) == Has.u32(Book.order(bk2), Rename.at(f, x)) : Bool}
+    order_count: @+x: U32 -> {Count.u32(Book.order(bk1), x) == Count.u32(Book.order(bk2), Rename.at(f, x)) : Nat},
+    order_n: {Book.count(bk1) == Book.count(bk2) : U32},
+    order_place: @+x: U32 -> {Tld.at_ok(bk1, x) == True{} : Bool} -> {Tld.at_ok(bk2, Rename.at(f, x)) == True{} : Bool},
+    order_deps: @+x: U32 -> @+y: U32 -> {Tld.uses(bk1, x, y) == True{} : Bool} -> {Before.u32(T.Book.names(bk1), y, x) == True{} : Bool} -> {Before.u32(T.Book.names(bk2), Rename.at(f, y), Rename.at(f, x)) == True{} : Bool}
   }
 
 def Res.Equiv(a: L.Res, b: L.Res) -> Type:
   match a b:
-    case L.Res.bad{_, _, _} L.Res.bad{_, _, _}:
-      Unit
+    case L.Res.bad{p1, a1, w1} L.Res.bad{p2, a2, w2}:
+      {p1 == p2 : X.Bytes} & {a1 == a2 : U32} & {w1 == w2 : X.Bytes}
     case L.Res.ok{L.Load{Ps.World{ns1, bk1, _, _, _, _}, _, _, _, _, _}} L.Res.ok{L.Load{Ps.World{ns2, bk2, _, _, _, _}, _, _, _, _, _}}:
       Res.OkEquiv<ns1, bk1, ns2, bk2>
     case _ _:

@@ -289,51 +289,15 @@ def right(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, known: Numbers(
   %build.same(Ob.Obj.of(rs), n, ds) : Any(Ob.Obj.of(rs), n, ds, _)
   cases(rs, n, ds, Bui.Book.module(Ob.Obj.of(rs), Bd.Defs.of(ds), Bd.Known.of(n, ds)), Bui.Book.module(Ob.Obj.of(rs), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Bui.Status.module(Ob.Obj.of(rs), Nt.Status.memory()), known, {==}, {==}, fits)
 
-def placed_of(ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked) -> List<&2, Sp.Placed>:
-  match ss:
-    case Nil{}:
-      Nil{}
-    case Con{+s, rest}:
-      Con{Sp.Placed{s, Nu.Slot.rows(s, rt, ps, l)}, placed_of(rest, rt, ps, l)}
-
-def placed_slots(ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked) -> {Sp.Placed.slots(placed_of(ss, rt, ps, l)) == ss : List<&2, Nu.Slot>}:
-  match ss:
-    case Nil{}:
-      {==}
-    case Con{+s, +rest}:
-      Equal.cong(List<&2, Nu.Slot>, List<&2, Nu.Slot>, t => Con{s, t}, Sp.Placed.slots(placed_of(rest, rt, ps, l)), rest, placed_slots(rest, rt, ps, l))
-
-def placed_functions(ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked) -> {Sp.Placed.functions(placed_of(ss, rt, ps, l)) == Sp.Slots.functions(ss, rt, ps, l) : List<&2, Sp.Function>}:
-  match ss:
-    case Nil{}:
-      {==}
-    case Con{+s, +rest}:
-      Equal.cong(List<&2, Sp.Function>, List<&2, Sp.Function>, t => Con{Sp.Slot.function(s, Nu.Slot.rows(s, rt, ps, l)), t}, Sp.Placed.functions(placed_of(rest, rt, ps, l)), Sp.Slots.functions(rest, rt, ps, l), placed_functions(rest, rt, ps, l))
-
-def placed.wrap(-A: Data, -B: Data, +own: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +w: List<&2, Word(8n)>,
-  a: A, b: B,
-  d: Sp.Slots.are_of(Nu.Linked.slots(l), Con{Nu.Part{Nt.Home.rt{}, own}, ps}),
-  e: {Sp.Module.functions(w) == Some{Sp.Linked.functions(l, own, ps)} : Maybe<&2, List<&2, Sp.Function>>}) ->
-  & qs: List<&2, Sp.Placed> ->
-    A & B &
-    Sp.Slots.are_of(Sp.Placed.slots(qs), Con{Nu.Part{Nt.Home.rt{}, own}, ps}) &
-    {Sp.Module.functions(w) == Some{Sp.Placed.functions(qs)} : Maybe<&2, List<&2, Sp.Function>>}:
-  +ss = Nu.Linked.slots(l)
-  +qs = placed_of(ss, own, ps, l)
-  (qs, (a, (b, (
-    (%Equal.sym(List<&2, Nu.Slot>, Sp.Placed.slots(qs), ss, placed_slots(ss, own, ps, l)) : Sp.Slots.are_of(_, Con{Nu.Part{Nt.Home.rt{}, own}, ps}); d),
-    (%Equal.sym(List<&2, Sp.Function>, Sp.Placed.functions(qs), Sp.Slots.functions(ss, own, ps, l), placed_functions(ss, own, ps, l)) : {Sp.Module.functions(w) == Some{_} : Maybe<&2, List<&2, Sp.Function>>};
-      (%Equal.sym(List<&2, Sp.Function>, Sp.Slots.functions(ss, own, ps, l), Sp.Linked.functions(l, own, ps), functions.of(l, own, ps)) : {Sp.Module.functions(w) == Some{_} : Maybe<&2, List<&2, Sp.Function>>}; e))))))
-
 # the same in the words of the law
-def right.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h: Any(Ob.Obj.of(rs), n, ds, Bui.Book.build(Ob.Obj.of(rs), n, ds))) -> & c: Sp.Tried -> & ps: List<&2, Nu.Part> -> & qs: List<&2, Sp.Placed> ->
+def right.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h: Any(Ob.Obj.of(rs), n, ds, Bui.Book.build(Ob.Obj.of(rs), n, ds))) -> & c: Sp.Tried -> & ps: List<&2, Nu.Part> ->
   Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds)) &
     {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}]) == True{} : Bool} &
-    Sp.Slots.are_of(Sp.Placed.slots(qs), Con{Nu.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps}) &
-    {Sp.Module.functions(Bui.Book.build(Ob.Obj.of(rs), n, ds)) == Some{Sp.Placed.functions(qs)} : Maybe<&2, List<&2, Sp.Function>>}:
-  (+c, (+ps, (a, (b, (d, e))))) = h
-  +own = Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))
-  (c, (ps, placed.wrap(Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds)), {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, own}]) == True{} : Bool}, own, ps, Nu.Parts.linked(own, ps), Bui.Book.build(Ob.Obj.of(rs), n, ds), a, b, d, e)))
+    Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)), Con{Nu.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps}) &
+    {Sp.Module.functions(Bui.Book.build(Ob.Obj.of(rs), n, ds)) ==
+      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}:
+  (c, (ps, (a, (b, (d, e))))) = h
+  (c, (ps, (a, (b, (d, e)))))
 
 # the runtime of a compile has such a module
 def status.word() -> {Ss.Status.word(False{}) == Nt.Status.memory() : Nt.Wd}:

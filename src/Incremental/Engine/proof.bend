@@ -15,10 +15,7 @@
 
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Compiler/Build/impl.bend as Bd
 import ../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../Compiler/Wasm/proofs/build.bend as Wb
-import ../../Compiler/Wasm/proofs/laws.bend as Wl
 import ./impl.bend as En
 import ./spec.bend as Sp
 import ./proofs/ops.bend as Op
@@ -69,44 +66,6 @@ def fresh.good(+rt: Ob.Obj, +n: Nat, +xs: Ls.Steps(), +ds: List<&2, Bk.Def>, +sa
   %seed.fuel(n, rt) : {Ls.Module(xs, Op.run(Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Bui.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), _, ds) : Se.Bytes()}
   Ls.steps.good(xs, Op.Seed{n, rt}, Nil{}, ds, Nil{}, Nil{}, room, same, {==})
 
-# Behavioral laws from equality with Book.build
-# ---------------------------------------------
-
-def build_of_read(+o: Bd.Own, +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
-  +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
-  +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}) ->
-  {Bui.Book.build(Bui.Own.runtime(o), n, ds) == Bui.Bytes.build.of(o, Bd.Bytes.are_few(p, 0), n, Bk.Book.read(p)) : List<&2, Word(8n)>}:
-  %Equal.sym(Bool, Bd.Bytes.are_few(p, 0), True{}, few) : {Bui.Book.build(Bui.Own.runtime(o), n, ds) == Bui.Bytes.build.of(o, _, n, Bk.Book.read(p)) : List<&2, Word(8n)>}
-  %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds}, read) : {Bui.Book.build(Bui.Own.runtime(o), n, ds) == Bui.Bytes.build.of(o, True{}, n, _) : List<&2, Word(8n)>}
-  {==}
-
-def bytes_build_is(o: Bd.Own, +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
-  +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
-  +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}) ->
-  {Bui.Book.build(Bui.Own.runtime(o), n, ds) == Bui.Bytes.build(n, p) : List<&2, Word(8n)>}:
-  match o:
-    case Bd.Own{}:
-      Equal.trans(List<&2, Word(8n)>, Bui.Book.build(Bui.Own.runtime(Bd.Own{}), n, ds), Bui.Bytes.build.of(Bd.Own{}, Bd.Bytes.are_few(p, 0), n, Bk.Book.read(p)), Bui.Bytes.build(n, p),
-        build_of_read(Bd.Own{}, n, p, ds, read, few), Wb.form.build(n, p))
-
-def bytes_module_right(+n: Nat, +p: List<&2, Word(8n)>) -> Sp.Module.Right(Bui.Bytes.build(n, p), p):
-  (+f => +i => +rs => +eng => +tr => h => Wl.no_wrong_trace(n, f, p, i, rs, eng, tr, h),
-    (Wl.no_other_failure(n, p),
-      (Wl.enough_memory(n, p),
-        +f => +i => +rs => +eng => Wl.in_subset(n, f, p, i, rs, eng))))
-
-def module_right_of_book_build(+o: Bd.Own, +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
-  +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
-  +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool},
-  +w: List<&2, Word(8n)>,
-  eq: {w == Bui.Book.build(Bui.Own.runtime(o), n, ds) : List<&2, Word(8n)>}) ->
-  Sigma<List<&2, Word(8n)>, m => {w == m : List<&2, Word(8n)>} & Sp.Module.Right(m, p)>:
-  (Bui.Bytes.build(n, p),
-    (Equal.trans(List<&2, Word(8n)>, w, Bui.Book.build(Bui.Own.runtime(o), n, ds), Bui.Bytes.build(n, p), eq, bytes_build_is(o, n, p, ds, read, few)),
-      bytes_module_right(n, p)))
-
 # LAW
-def Sp.incremental_equals_fresh(o, n, xs, p, ds, read, few, same):
-  module_right_of_book_build(o, n, p, ds, read, few,
-    Sp.Session.module(Sp.Session.steps(xs, Sp.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})),
-    as.list(Sp.Session.module(Sp.Session.steps(xs, Sp.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})), Bui.Book.build(Bui.Own.runtime(o), n, ds), fresh.good(Bui.Own.runtime(o), n, xs, ds, same, Ro.room(o))))
+def Sp.incremental_equals_fresh(o, n, xs, ds, same):
+  as.list(Sp.Session.module(Sp.Session.steps(xs, Sp.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})), Bui.Book.build(Bui.Own.runtime(o), n, ds), fresh.good(Bui.Own.runtime(o), n, xs, ds, same, Ro.room(o)))

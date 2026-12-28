@@ -351,36 +351,17 @@ def Tried.made(c: Tried, n: Nat, ds: List<&2, Bk.Def>) -> Made:
     case Tried.none{}:
       Made.none{}
 
-# a placed function slot together with the resolved relocation rows for its body
-type Placed is Data:
-  Placed{s: Nu.Slot, t: Ob.Rows}
-
-def Placed.slots(qs: List<&2, Placed>) -> List<&2, Nu.Slot>:
-  match qs:
-    case Nil{}:
-      Nil{}
-    case Con{Placed{s, _}, rest}:
-      Con{s, Placed.slots(rest)}
-
-def Placed.functions(qs: List<&2, Placed>) -> List<&2, Function>:
-  match qs:
-    case Nil{}:
-      Nil{}
-    case Con{Placed{s, t}, rest}:
-      Con{Slot.function(s, t), Placed.functions(rest)}
-
 # LAW, every function has the right origin: read back from the bytes of a program with its
 # name, each function is one that the compiler makes of the def that this name says, or one
 # of the compiler's own, which are marked as such. A number that no function has is that of
-# one that does nothing, which counts as the compiler's own. ps: the homes in the program;
-# qs: the placed function slots and relocation rows in any layout order
+# one that does nothing, which counts as the compiler's own. ps: the homes in the program
 law every_function_has_the_right_origin:
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   exs c: Tried
   exs ps: List<&2, Nu.Part>
-  exs qs: List<&2, Placed>
   Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
     {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}]) == True{} : Bool} &
-    Slots.are_of(Placed.slots(qs), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}, ps}) &
-    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) == Some{Placed.functions(qs)} : Maybe<&2, List<&2, Function>>}
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)} : Maybe<&2, List<&2, Function>>}

@@ -190,5 +190,5 @@ def takes_at_b2(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change ->
   takes(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, hs, a, b, l0, l1, l2, l3, q, n, k)
 
 def law_takes(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Takes(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows):
-  Tuple{0, +i => +batch => implied => +q => +n => k => s => hs => +a => +b => +b2 => eb => l0 => +l1 => l2 => +l3 =>
-    takes_at_b2(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, hs, a, b, b2, u32_eq_of_zero(b2, b, eb), l0, l1, l2, l3, q, n, k)}
+  +i => +batch => implied => +q => +n => k => s => hs => +a => +b => +b2 => eb => l0 => +l1 => l2 => +l3 =>
+    takes_at_b2(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, hs, a, b, b2, u32_eq_of_zero(b2, b, eb), l0, l1, l2, l3, q, n, k)

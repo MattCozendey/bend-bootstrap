@@ -1117,16 +1117,19 @@ def Adds.Told(
       Has(s, rows, next, q, n) -> @at: Nat -> {D.question_at(batch, at) == Some{q} : Maybe<&1, D.Question>} ->
         @v: Contract.Verdict -> Contract.Solver.Gives(D.domain(), s, page, at, v) -> Tells(s, rows, n, page, at)
 
-# Fuel that was spent is not spent again: for a fixed per-solver split overhead, the news that one page with the fuel
-# leaves, a page with the fuel a and then one with the fuel b leave too whenever a + b == fuel + overhead. So it is when
-# the session goes on, and when somebody begins a new session with what the session gave back.
+# Fuel overhead allowed when splitting a search across two pages. Change explicitly if a parallel solver needs more.
+def Split.overhead() -> U32:
+  0
+
+# Fuel that was spent is not spent again: the news that one page with the fuel leaves, a page with the fuel a and then
+# one with the fuel b leave too whenever a + b == fuel + Split.overhead(). So it is when the session goes on, and when
+# somebody begins a new session with what the session gave back.
 #
 # This does not say that the state is the same: looks that are kept, and what is still to be paid, can differ. A new
 # session is compared for its first page only. Law.Takes is for the pages after it.
 def Law.Adds(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
-  Sigma<U32, overhead =>
-    @i: D.Instance -> @batch: List<&2, D.Question> -> @implied: Contract.ImpliedVerdict -> @q: D.Question -> @n: News -> Sigma<
-      @a: U32 -> @b: U32 -> @fuel: U32 -> {Nat.add(U32.to_nat(fuel), U32.to_nat(overhead)) == Nat.add(U32.to_nat(a), U32.to_nat(b)) : Nat} ->
+  @i: D.Instance -> @batch: List<&2, D.Question> -> @implied: Contract.ImpliedVerdict -> @q: D.Question -> @n: News -> Sigma<
+    @a: U32 -> @b: U32 -> @fuel: U32 -> {Nat.add(U32.to_nat(fuel), U32.to_nat(Split.overhead())) == Nat.add(U32.to_nat(a), U32.to_nat(b)) : Nat} ->
         @l0: Contract.Limits -> @l1: Contract.Limits -> @l2: Contract.Limits -> Sigma<
           @session: Contract.Solver.Session(D.domain(), s) ->
             Contract.Solver.Serves(D.domain(), s, session, i, batch, implied) -> News.Counts(n) ->
@@ -1206,7 +1209,7 @@ def Law.Adds(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, 
               batch,
               q,
               n
-            )>>
+            )>
 
 # P holds of the session after a page, when the page says that each question has its answer
 def Takes.Next(
@@ -1218,9 +1221,13 @@ def Takes.Next(
     case Contract.Solved{_, next, _, done}:
       {done == True{} : Bool} -> P(next)
 
-# A new session takes over what the last one paid of the search. The last session has answered each question, and for a
-# fixed per-solver handoff overhead, the news that its next page with the fuel b would leave, the new one leaves with
-# the fuel b2 == b + overhead, after a first page with no fuel that answers each question.
+# Fuel overhead allowed when handing off a search to a new session. Change explicitly if a parallel solver needs more.
+def Handoff.overhead() -> U32:
+  0
+
+# A new session takes over what the last one paid of the search. The last session has answered each question, and the news
+# that its next page with the fuel b would leave, the new one leaves with the fuel b2 == b + Handoff.overhead(), after a
+# first page with no fuel that answers each question.
 #
 # The law does not cover:
 #   - a change of the book between the two sessions
@@ -1228,48 +1235,47 @@ def Takes.Next(
 #   - a first page with limits that are too small to answer each question
 #   - two sessions at the same time from one compiled instance
 def Law.Takes(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
-  Sigma<U32, overhead =>
-    @i: D.Instance -> @batch: List<&2, D.Question> -> @implied: Contract.ImpliedVerdict -> @q: D.Question -> @n: News -> News.Counts(n) ->
-      @session: Contract.Solver.Session(D.domain(), s) -> Contract.Solver.Serves(D.domain(), s, session, i, batch, implied) ->
-        @a: U32 -> @b: U32 -> @b2: U32 -> {U32.to_nat(b2) == Nat.add(U32.to_nat(b), U32.to_nat(overhead)) : Nat} ->
-          @l0: Contract.Limits -> @l1: Contract.Limits -> @l2: Contract.Limits -> @l3: Contract.Limits ->
-            Takes.Next(
-              s,
-              Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(
-                D.domain(), s, session, a, l0
-              ),
-              next =>
-                Has.Next(
-                  s,
-                  rows,
-                  Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(
-                    D.domain(), s, next, b, l1
-                  ),
-                  q,
-                  n
-                ) ->
-                  @c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, D.Question> ->
-                    {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, next) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, D.Question>} ->
-                      Takes.Next(
-                        s,
-                        Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(
-                          D.domain(), s,
-                          Contract.Solver.get_session_from_compiled_instance_and_question_batch_and_implied_verdict(
-                            D.domain(), s, c, batch, implied
-                          ),
-                          0, l2
+  @i: D.Instance -> @batch: List<&2, D.Question> -> @implied: Contract.ImpliedVerdict -> @q: D.Question -> @n: News -> News.Counts(n) ->
+    @session: Contract.Solver.Session(D.domain(), s) -> Contract.Solver.Serves(D.domain(), s, session, i, batch, implied) ->
+      @a: U32 -> @b: U32 -> @b2: U32 -> {U32.to_nat(b2) == Nat.add(U32.to_nat(b), U32.to_nat(Handoff.overhead())) : Nat} ->
+        @l0: Contract.Limits -> @l1: Contract.Limits -> @l2: Contract.Limits -> @l3: Contract.Limits ->
+          Takes.Next(
+            s,
+            Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(
+              D.domain(), s, session, a, l0
+            ),
+            next =>
+              Has.Next(
+                s,
+                rows,
+                Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(
+                  D.domain(), s, next, b, l1
+                ),
+                q,
+                n
+              ) ->
+                @c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, D.Question> ->
+                  {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, next) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, D.Question>} ->
+                    Takes.Next(
+                      s,
+                      Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(
+                        D.domain(), s,
+                        Contract.Solver.get_session_from_compiled_instance_and_question_batch_and_implied_verdict(
+                          D.domain(), s, c, batch, implied
                         ),
-                        next2 => Has.Next(
-                          s,
-                          rows,
-                          Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(
-                            D.domain(), s, next2, b2, l3
-                          ),
-                          q,
-                          n
-                        )
+                        0, l2
+                      ),
+                      next2 => Has.Next(
+                        s,
+                        rows,
+                        Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(
+                          D.domain(), s, next2, b2, l3
+                        ),
+                        q,
+                        n
                       )
-            )>
+                    )
+          )
 
 # no change is of a def of the names ks
 def Changes.apart(cs: List<&2, Change>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
