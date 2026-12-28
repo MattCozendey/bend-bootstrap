@@ -88,14 +88,43 @@ def Decls.all(ks: List<&2, X.Bytes>, +i: U32, t: Decls()) -> Decls():
     case Con{+k, r}:
       Decls.all(r, i, Decls.add(k, i, t))
 
+def Host.is_io_hook(+k: X.Bytes) -> Bool:
+  Bool.or(Sd.Name.is_eq(k, X.Bytes.of("Live.done")),
+    Bool.or(Sd.Name.is_eq(k, X.Bytes.of("Live.Main")),
+      Bool.or(Sd.Name.is_eq(k, X.Bytes.of("Live.Next")),
+        Bool.or(Sd.Name.is_eq(k, X.Bytes.of("Host.IO.pure")),
+          Sd.Name.is_eq(k, X.Bytes.of("Host.IO.bind"))))))
+
+def Host.bare(has: Bool, +k: X.Bytes, rest: List<&2, X.Bytes>) -> List<&2, X.Bytes>:
+  match has:
+    case True{}:
+      Con{List.drop(&2, Word(8n), k, X.Text.len("Host.")), rest}
+    case False{}:
+      rest
+
+def Host.hook(is_hook: Bool, rest: List<&2, X.Bytes>) -> List<&2, X.Bytes>:
+  match is_hook:
+    case True{}:
+      Con{X.Bytes.of("IO"), rest}
+    case False{}:
+      rest
+
+# extra names under which a top-level host declaration is reached: Host.x under x, and the IO hooks under IO
+def Host.names(ns: X.Bytes, +k: X.Bytes, rest: List<&2, X.Bytes>) -> List<&2, X.Bytes>:
+  match ns:
+    case Nil{}:
+      Host.bare(X.Bytes.starts("Host.", k), k, Host.hook(Host.is_io_hook(k), rest))
+    case _:
+      rest
+
 # the names that the declaration d of a file declares: a def or a law also where an alias names it, since it may fill
-# the law of another file there
+# the law of another file there. A host declaration Host.x is also reached under x, and the IO hooks under IO
 def Decl.names(d: I.Decl, +ns: X.Bytes, +al: List<&2, S.Alias>) -> List<&2, X.Bytes>:
   match d:
     case I.Decl{+k, True{}}:
-      [Qual(ns, k)]
+      Host.names(ns, k, [Qual(ns, k)])
     case I.Decl{+k, False{}}:
-      Names.with(Aliased(al, k), [Qual(ns, k)])
+      Host.names(ns, k, Names.with(Aliased(al, k), [Qual(ns, k)]))
 
 def Decl.list(ds: List<&2, I.Decl>, +ns: X.Bytes, +al: List<&2, S.Alias>) -> List<&2, X.Bytes>:
   match ds:
@@ -293,14 +322,6 @@ def Walk.go(n: Nat, w: Walk, +b: Known, +files: T.Tab<Scan>, +fs: Nm.Trie<X.Pack
     case _ w:
       w
 
-# the number of items of Base, the first file of fs
-def Scan.size(fs: List<&2, Scan>) -> U32:
-  match fs:
-    case Con{Scan{_, _, _, xs, _}, _}:
-      U32.from_nat(List.length(&2, I.Item, xs))
-    case Nil{}:
-      0
-
 def Range(n: Nat, +i: U32, more: List<&2, U32>) -> List<&2, U32>:
   match n:
     case 0n:
@@ -326,6 +347,20 @@ def Only.of(xs: List<&2, I.Item>, +i: U32, +seen: T.Tab<Bool>) -> List<&2, U32>:
     case Con{I.Item{+at, _}, r}:
       Only.if(Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, i)), at, Only.of(r, U32.add(i, 1), seen))
 
+def Only.all(xs: List<&2, I.Item>) -> List<&2, U32>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{I.Item{at, _}, r}:
+      Con{at, Only.all(r)}
+
+def Keep.items(is_base: Bool, xs: List<&2, I.Item>, +i: U32, +seen: T.Tab<Bool>) -> List<&2, U32>:
+  match is_base:
+    case True{}:
+      Only.all(xs)
+    case False{}:
+      Only.of(xs, i, seen)
+
 def Keep.set(+path: X.Bytes, ats: List<&2, U32>, t: Nm.Trie<List<&2, U32>>) -> Nm.Trie<List<&2, U32>>:
   match ats:
     case Nil{}:
@@ -333,14 +368,14 @@ def Keep.set(+path: X.Bytes, ats: List<&2, U32>, t: Nm.Trie<List<&2, U32>>) -> N
     case _:
       Nm.Trie.set(List<&2, U32>, path, Some{ats}, t)
 
-# where the items of each file that are reached begin, for the files with one; i: the number of the first item of the
-# files fs
+# where the items of each file that are reached begin, for the files with one; Base is kept whole. i: the number of the
+# first item of the files fs
 def Keep.of(fs: List<&2, Scan>, +i: U32, +seen: T.Tab<Bool>, t: Nm.Trie<List<&2, U32>>) -> Nm.Trie<List<&2, U32>>:
   match fs:
     case Nil{}:
       t
     case Con{Scan{+path, _, _, +xs, _}, r}:
-      Keep.of(r, U32.add(i, U32.from_nat(List.length(&2, I.Item, xs))), seen, Keep.set(path, Only.of(xs, i, seen), t))
+      Keep.of(r, U32.add(i, U32.from_nat(List.length(&2, I.Item, xs))), seen, Keep.set(path, Keep.items(Sd.Name.is_eq(path, X.Bytes.of("Base")), xs, i, seen), t))
 
 # What a reach keeps
 # ------------------
@@ -371,8 +406,7 @@ def Reached.of(w: Walk, +b: Known, +files: T.Tab<Scan>, +fs: List<&2, Scan>) -> 
 def Reach.with(m: Memo, +texts: Nm.Trie<X.Pack>, +roots: List<&2, X.Bytes>) -> Reached:
   match m:
     case Memo{+b, +files, +fs, edges}:
-      +base = Range(U32.to_nat(Scan.size(fs)), 0, Nil{})
-      Reached.of(Walk.go(1000000000n, Walk{T.Tip{}, T.Tip{}, Ids.of(roots, Known.decls(b), base), edges}, b, files, texts), b, files, fs)
+      Reached.of(Walk.go(1000000000n, Walk{T.Tip{}, T.Tip{}, Ids.of(roots, Known.decls(b), Nil{}), edges}, b, files, texts), b, files, fs)
 
 def Reached.keep(r: Reached) -> Nm.Trie<List<&2, U32>>:
   match r:

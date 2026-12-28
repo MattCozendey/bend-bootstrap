@@ -930,9 +930,9 @@ def reached.memo.good.go(w: R.Walk, +ss: List<&2, L.Step>, +all: Nm.Trie<X.Pack>
 
 def reach.good.of.fin(+ss: List<&2, L.Step>, +all: Nm.Trie<X.Pack>, +roots: List<&2, X.Bytes>, +edges: T.Tab<List<&2, U32>>,
   +hmok: {R.Memo.ok(R.Memo.of(L.Steps.scans(ss))) == True{} : Bool},
-  sim: Ta.Both<{Walk.seen(R.Walk.go(1000000000n, R.Walk{T.Tip{}, T.Tip{}, R.Ids.of(roots, R.Known.decls(Memo.b(R.Memo.of(L.Steps.scans(ss)))), R.Range(U32.to_nat(R.Scan.size(L.Steps.scans(ss))), 0, Nil{})), edges}, Memo.b(R.Memo.of(L.Steps.scans(ss))), Memo.files(R.Memo.of(L.Steps.scans(ss))), all)) ==
-                Walk.seen(R.Walk.go(1000000000n, R.Walk{T.Tip{}, T.Tip{}, R.Ids.of(roots, R.Known.decls(Memo.b(R.Memo.of(L.Steps.scans(ss)))), R.Range(U32.to_nat(R.Scan.size(L.Steps.scans(ss))), 0, Nil{})), T.Tip{}}, Memo.b(R.Memo.of(L.Steps.scans(ss))), Memo.files(R.Memo.of(L.Steps.scans(ss))), all)) : T.Tab<Bool>},
-        {Edges.ok(R.Memo.of(L.Steps.scans(ss)), all, Walk.edges_tab(R.Walk.go(1000000000n, R.Walk{T.Tip{}, T.Tip{}, R.Ids.of(roots, R.Known.decls(Memo.b(R.Memo.of(L.Steps.scans(ss)))), R.Range(U32.to_nat(R.Scan.size(L.Steps.scans(ss))), 0, Nil{})), edges}, Memo.b(R.Memo.of(L.Steps.scans(ss))), Memo.files(R.Memo.of(L.Steps.scans(ss))), all))) == True{} : Bool}>)
+  sim: Ta.Both<{Walk.seen(R.Walk.go(1000000000n, R.Walk{T.Tip{}, T.Tip{}, R.Ids.of(roots, R.Known.decls(Memo.b(R.Memo.of(L.Steps.scans(ss)))), Nil{}), edges}, Memo.b(R.Memo.of(L.Steps.scans(ss))), Memo.files(R.Memo.of(L.Steps.scans(ss))), all)) ==
+                Walk.seen(R.Walk.go(1000000000n, R.Walk{T.Tip{}, T.Tip{}, R.Ids.of(roots, R.Known.decls(Memo.b(R.Memo.of(L.Steps.scans(ss)))), Nil{}), T.Tip{}}, Memo.b(R.Memo.of(L.Steps.scans(ss))), Memo.files(R.Memo.of(L.Steps.scans(ss))), all)) : T.Tab<Bool>},
+        {Edges.ok(R.Memo.of(L.Steps.scans(ss)), all, Walk.edges_tab(R.Walk.go(1000000000n, R.Walk{T.Tip{}, T.Tip{}, R.Ids.of(roots, R.Known.decls(Memo.b(R.Memo.of(L.Steps.scans(ss)))), Nil{}), edges}, Memo.b(R.Memo.of(L.Steps.scans(ss))), Memo.files(R.Memo.of(L.Steps.scans(ss))), all))) == True{} : Bool}>)
   -> {R.Reached.keep(R.Reach.with(R.Memo{Memo.b(R.Memo.of(L.Steps.scans(ss))), Memo.files(R.Memo.of(L.Steps.scans(ss))), L.Steps.scans(ss), edges}, all, roots)) ==
       R.Reached.keep(R.Reach.with(R.Memo.of(L.Steps.scans(ss)), all, roots)) : Nm.Trie<List<&2, U32>>} &
      ({R.Memo.ok(R.Reached.m(R.Reach.with(R.Memo{Memo.b(R.Memo.of(L.Steps.scans(ss))), Memo.files(R.Memo.of(L.Steps.scans(ss))), L.Steps.scans(ss), edges}, all, roots))) == True{} : Bool} &
@@ -941,8 +941,7 @@ def reach.good.of.fin(+ss: List<&2, L.Step>, +all: Nm.Trie<X.Pack>, +roots: List
   +fs = L.Steps.scans(ss)
   +b = Memo.b(R.Memo.of(fs))
   +files = Memo.files(R.Memo.of(fs))
-  +base = R.Range(U32.to_nat(R.Scan.size(fs)), 0, Nil{})
-  +todo0 = R.Ids.of(roots, R.Known.decls(b), base)
+  +todo0 = R.Ids.of(roots, R.Known.decls(b), Nil{})
   +w1 : R.Walk = R.Walk{T.Tip{}, T.Tip{}, todo0, edges}
   +w2 : R.Walk = R.Walk{T.Tip{}, T.Tip{}, todo0, T.Tip{}}
   (reached.keep.eq(R.Walk.go(1000000000n, w1, b, files, all), R.Walk.go(1000000000n, w2, b, files, all), b, files, fs, hseen),
@@ -957,8 +956,7 @@ def reach.good.of(+ss: List<&2, L.Step>, +all: Nm.Trie<X.Pack>, +roots: List<&2,
        S.Memo.Good(Some{R.Reached.m(R.Reach.with(R.Memo{Memo.b(R.Memo.of(L.Steps.scans(ss))), Memo.files(R.Memo.of(L.Steps.scans(ss))), L.Steps.scans(ss), edges}, all, roots))}, ss, all)):
   +fs = L.Steps.scans(ss)
   +b = Memo.b(R.Memo.of(fs))
-  +base = R.Range(U32.to_nat(R.Scan.size(fs)), 0, Nil{})
-  +todo0 = R.Ids.of(roots, R.Known.decls(b), base)
+  +todo0 = R.Ids.of(roots, R.Known.decls(b), Nil{})
   +w1 : R.Walk = R.Walk{T.Tip{}, T.Tip{}, todo0, edges}
   +w2 : R.Walk = R.Walk{T.Tip{}, T.Tip{}, todo0, T.Tip{}}
   +hok = Mb.memo.ok.files(fs, hmok)
@@ -1011,8 +1009,7 @@ def reach.fresh.good(+ss: List<&2, L.Step>, +all: Nm.Trie<X.Pack>, +roots: List<
   +fs = L.Steps.scans(ss)
   +b = Memo.b(R.Memo.of(fs))
   +files = Memo.files(R.Memo.of(fs))
-  +base = R.Range(U32.to_nat(R.Scan.size(fs)), 0, Nil{})
-  +todo0 = R.Ids.of(roots, R.Known.decls(b), base)
+  +todo0 = R.Ids.of(roots, R.Known.decls(b), Nil{})
   +w0 = R.Walk.go(1000000000n, R.Walk{T.Tip{}, T.Tip{}, todo0, T.Tip{}}, b, files, all)
   +hmok0 = Equal.trans(Bool, R.Known.ok(b), R.Memo.ok(R.Reached.m(R.Reached.of(w0, b, files, fs))), True{},
     Equal.sym(Bool, R.Memo.ok(R.Reached.m(R.Reached.of(w0, b, files, fs))), R.Known.ok(b), reached.of.ok(w0, b, files, fs)), hmok)
