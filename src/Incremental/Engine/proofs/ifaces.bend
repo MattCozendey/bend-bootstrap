@@ -14,7 +14,6 @@ import ../../../Compiler/Face/impl.bend as Fc
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../../Compiler/Build/proofs/code.bend as Co
-import ../../../Compiler/Build/proofs/known.bend as Kn
 import ../impl.bend as Eg
 import ./sets.bend as St
 import ./same.bend as Sm
@@ -267,7 +266,7 @@ def small.eq(d: Maybe<&2, Bk.Def>, +fd: Bool, +fg: Nm.Trie<Nv.Sig>, +sg: Nm.Trie
     case None{}:
       {==}
     case Some{+d0}:
-      +c = Kn.code.fd(fd, d0, fg, sg, h)
+      +c = Co.whole.same(fd, d0, fg, sg, h)
       %c : {Some{Bd.Def.iface(fd, fg, es, d0)} == Some{Bd.Iface.of(Fc.Def.info(d0, u => _, Pm.Prims.at(ds, Bd.Def.name(d0))), d0)} : Maybe<&2, Bd.Iface>}
       +i = Equal.trans(Maybe<&2, Fc.Arith>, Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(es, Bd.Def.name(d0)))), None{}, Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(ds, Bd.Def.name(d0)))),
         Equal.trans(Maybe<&2, Fc.Arith>, Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(es, Bd.Def.name(d0)))), Iface.arith(Some{Bd.Def.iface(fd, fg, es, d0)}), None{},
