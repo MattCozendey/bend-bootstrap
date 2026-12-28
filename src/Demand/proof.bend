@@ -2087,15 +2087,17 @@ def Inv(+files: L.Files, d: Dm.Demand) -> Type:
       Sigma<Core(files, meta), _ => Sk(cur, sk, meta)>
 
 # the claim of a check reply
-def Claim(sc: Dm.Scope, is_synth: Bool, +files: L.Files, +said: X.Bytes) -> Type:
+def Claim(sc: Dm.Scope, is_synth: Bool, +target: X.Bytes, +files: L.Files, +said: X.Bytes) -> Type:
   match sc is_synth:
     case Dm.Scope.all{} False{}:
       Sp.Spec.Answers.all(said, files)
+    case Dm.Scope.cone{} False{}:
+      Sp.Spec.Answers.cone(said, files, target)
     case _ _:
       Unit
 
-def Post(sc: Dm.Scope, is_synth: Bool, +files: L.Files, -t: Dm.Turn) -> Type:
-  Sigma<Inv(files, Sp.Spec.next(t)), _ => Claim(sc, is_synth, files, Sp.Spec.said(t))>
+def Post(sc: Dm.Scope, is_synth: Bool, +target: X.Bytes, +files: L.Files, -t: Dm.Turn) -> Type:
+  Sigma<Inv(files, Sp.Spec.next(t)), _ => Claim(sc, is_synth, target, files, Sp.Spec.said(t))>
 
 def first_is_rows(xs: X.Bytes) -> Bool:
   match xs:
@@ -2109,7 +2111,7 @@ def not_rows(-A: Type, +why: X.Bytes, -tail: X.Bytes, e: {Dm.Put.err(why) == Con
   +h : {False{} == True{} : Bool} = Equal.cong(X.Bytes, Bool, z => first_is_rows(z), Dm.Put.err(why), Con{Sd.Byte.from_u32(82), tail}, e)
   Empty.absurd(A, (%Equal.sym(Bool, False{}, True{}, h) : is_true(_); Unit{} : Empty))
 
-def claim_err(sc: Dm.Scope, is_synth: Bool, +files: L.Files, +why: X.Bytes) -> Claim(sc, is_synth, files, Dm.Put.err(why)):
+def claim_err(sc: Dm.Scope, is_synth: Bool, +target: X.Bytes, +files: L.Files, +why: X.Bytes) -> Claim(sc, is_synth, target, files, Dm.Put.err(why)):
   match sc is_synth:
     case Dm.Scope.all{} False{}:
       tail => e => not_rows(Sigma<List<&2, Bk.Def>, ds => Sigma<{Sp.Spec.book(files, Sp.Spec.roots(files)) == Dm.Emitted.ok{ds} : Dm.Emitted}, _ => Sp.Spec.Told(Dm.Put.err(why), Sl.Defs.names(ds), Sp.Spec.Good(ds))>>, why, tail, e)
@@ -2119,8 +2121,11 @@ def claim_err(sc: Dm.Scope, is_synth: Bool, +files: L.Files, +why: X.Bytes) -> C
       Unit{}
     case Dm.Scope.file{} _:
       Unit{}
-    case Dm.Scope.cone{} _:
+    case Dm.Scope.cone{} True{}:
       Unit{}
+    case Dm.Scope.cone{} False{}:
+      tail => e => not_rows(Sigma<List<&2, Bk.Def>, ds => Sigma<List<&2, X.Bytes>, roots => Sigma<{Sp.Spec.book(files, roots) == Dm.Emitted.ok{ds} : Dm.Emitted}, _ =>
+        Sigma<List<&2, X.Bytes>, ks => Sp.Spec.Told(Dm.Put.err(why), ks, Sp.Spec.Part(ds, ks, Dm.Kernel.name(target, Dm.Defs.trie(ds, Nm.Trie.empty{}))))>>>>, why, tail, e)
 
 # Sessions and kept engines
 # -------------------------
@@ -2149,16 +2154,209 @@ def next_serves(sess: F.Session<B.Kept>, +i: D.Instance, +batch: List<&2, D.Ques
     case Contract.Solved{page, s1, left, done} Tuple{_, Tuple{serves, _}}:
       k(page, s1, left, done, serves)
 
+# The part of a book that the target reaches
+# -----------------------------------------
+
+# ks has k, k is a def of ds, and the part of ds with the names ks names nothing outside of it
+def Closed(+ds: List<&2, Bk.Def>, +ks: List<&2, X.Bytes>, +k: X.Bytes) -> Data:
+  Sigma<&2, &2, {Th.Names.has(ks, k) == True{} : Bool}, _ => Sigma<&2, &2, {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool}, _ =>
+    {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}>>
+
+def Holds(asked: Maybe<&2, List<&2, X.Bytes>>, +ds: List<&2, Bk.Def>, +k: X.Bytes) -> Data:
+  match asked:
+    case None{}:
+      Unit
+    case Some{ks}:
+      Closed(ds, ks, k)
+
+def Cone.Facts(+files: L.Files, asked: Maybe<&2, List<&2, X.Bytes>>, +sd: List<&2, Bk.Def>, +so: List<&2, X.Bytes>, +k: X.Bytes) -> Data:
+  Sigma<&2, &2, {so == Nil{} : List<&2, X.Bytes>}, _ => Sigma<&2, &2, List<&2, X.Bytes>, roots =>
+    Sigma<&2, &2, {Sp.Spec.book(files, roots) == Dm.Emitted.ok{sd} : Dm.Emitted}, _ => Holds(asked, sd, k)>>>
+
+def and2(+a: Bool, +b: Bool, +c: Bool, +d: Bool, +ab: {a == c : Bool}, +cd: {b == d : Bool}) -> {Bool.and(a, b) == Bool.and(c, d) : Bool}:
+  Equal.trans(Bool, Bool.and(a, b), Bool.and(c, b), Bool.and(c, d), Equal.cong(Bool, Bool, z => Bool.and(z, b), a, c, ab), Equal.cong(Bool, Bool, z => Bool.and(c, z), b, d, cd))
+
+def and_assoc(a: Bool, +b: Bool, +c: Bool) -> {Bool.and(a, Bool.and(b, c)) == Bool.and(Bool.and(a, b), c) : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# a && b && c is read from the left
+def and3(+a: Bool, +b: Bool, +c: Bool, +d: Bool, +e: Bool, +f: Bool, +ad: {a == d : Bool}, +be: {b == e : Bool}, +cf: {c == f : Bool})
+  -> {Bool.and(a, Bool.and(b, c)) == Bool.and(Bool.and(d, e), f) : Bool}:
+  Equal.trans(Bool, Bool.and(a, Bool.and(b, c)), Bool.and(d, Bool.and(e, f)), Bool.and(Bool.and(d, e), f), and2(a, Bool.and(b, c), d, Bool.and(e, f), ad, and2(b, c, e, f, be, cf)), and_assoc(d, e, f))
+
+def inside(t: Bk.Term, +ks: List<&2, X.Bytes>) -> {Dm.Term.inside(t, V.Marks.of(ks)) == Sl.Term.within(t, ks) : Bool}:
+  match t:
+    case Bk.Term.Ref{k}:
+      Ck.marks(ks, k)
+    case Bk.Term.Ann{+x, +T}:
+      and2(Dm.Term.inside(x, V.Marks.of(ks)), Dm.Term.inside(T, V.Marks.of(ks)), Sl.Term.within(x, ks), Sl.Term.within(T, ks), inside(x, ks), inside(T, ks))
+    case Bk.Term.Let{_, +v, +f}:
+      and2(Dm.Term.inside(v, V.Marks.of(ks)), Dm.Term.inside(f, V.Marks.of(ks)), Sl.Term.within(v, ks), Sl.Term.within(f, ks), inside(v, ks), inside(f, ks))
+    case Bk.Term.Typ{q}:
+      inside(q, ks)
+    case Bk.Term.Min{+a, +b}:
+      and2(Dm.Term.inside(a, V.Marks.of(ks)), Dm.Term.inside(b, V.Marks.of(ks)), Sl.Term.within(a, ks), Sl.Term.within(b, ks), inside(a, ks), inside(b, ks))
+    case Bk.Term.All{_, +A, +B}:
+      and2(Dm.Term.inside(A, V.Marks.of(ks)), Dm.Term.inside(B, V.Marks.of(ks)), Sl.Term.within(A, ks), Sl.Term.within(B, ks), inside(A, ks), inside(B, ks))
+    case Bk.Term.Lam{_, f}:
+      inside(f, ks)
+    case Bk.Term.App{_, +f, +x}:
+      and2(Dm.Term.inside(f, V.Marks.of(ks)), Dm.Term.inside(x, V.Marks.of(ks)), Sl.Term.within(f, ks), Sl.Term.within(x, ks), inside(f, ks), inside(x, ks))
+    case Bk.Term.Sig{_, +A, +B}:
+      and2(Dm.Term.inside(A, V.Marks.of(ks)), Dm.Term.inside(B, V.Marks.of(ks)), Sl.Term.within(A, ks), Sl.Term.within(B, ks), inside(A, ks), inside(B, ks))
+    case Bk.Term.Tup{_, +a, +b}:
+      and2(Dm.Term.inside(a, V.Marks.of(ks)), Dm.Term.inside(b, V.Marks.of(ks)), Sl.Term.within(a, ks), Sl.Term.within(b, ks), inside(a, ks), inside(b, ks))
+    case Bk.Term.Prj{h}:
+      inside(h, ks)
+    case Bk.Term.Mat{_, +h, +m}:
+      and2(Dm.Term.inside(h, V.Marks.of(ks)), Dm.Term.inside(m, V.Marks.of(ks)), Sl.Term.within(h, ks), Sl.Term.within(m, ks), inside(h, ks), inside(m, ks))
+    case Bk.Term.Eql{+a, +b, +T}:
+      and3(Dm.Term.inside(a, V.Marks.of(ks)), Dm.Term.inside(b, V.Marks.of(ks)), Dm.Term.inside(T, V.Marks.of(ks)), Sl.Term.within(a, ks), Sl.Term.within(b, ks), Sl.Term.within(T, ks),
+        inside(a, ks), inside(b, ks), inside(T, ks))
+    case Bk.Term.Rwt{+e, +P, +f}:
+      and3(Dm.Term.inside(e, V.Marks.of(ks)), Dm.Term.inside(P, V.Marks.of(ks)), Dm.Term.inside(f, V.Marks.of(ks)), Sl.Term.within(e, ks), Sl.Term.within(P, ks), Sl.Term.within(f, ks),
+        inside(e, ks), inside(P, ks), inside(f, ks))
+    case Bk.Term.Var{_}:
+      {==}
+    case Bk.Term.Enu{_}:
+      {==}
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+
+def within_if(b: Bool, +k: X.Bytes, +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: List<&2, Bk.Def>, +ks: List<&2, X.Bytes>, +marked: Bool, +em: {marked == b : Bool},
+  +ht: {Bool.or(Bool.not(marked), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks))) == True{} : Bool}, +more: {Sl.Defs.within(rest, ks) == True{} : Bool})
+  -> {Sl.Defs.within(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, rest), ks) == True{} : Bool}:
+  match b:
+    case False{}:
+      more
+    case True{}:
+      +both : {Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)) == True{} : Bool} = (%em : {Bool.or(Bool.not(_), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks))) == True{} : Bool}; ht)
+      +a = bool_and_l(Sl.Term.within(T, ks), Sl.Term.within(v, ks), both)
+      +c = bool_and_r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), both)
+      bool_and_mk(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(rest, ks), bool_and_mk(Sl.Term.within(T, ks), Sl.Term.within(v, ks), a, c), more)
+
+# closed by the marks of ks is closed by ks
+def closed_within(ds: List<&2, Bk.Def>, +ks: List<&2, X.Bytes>, +h: {Dm.Defs.closed(ds, V.Marks.of(ks)) == True{} : Bool}) -> {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      +s = V.Marks.of(ks)
+      +here = Bool.or(Bool.not(Y.Marks.has(k, s)), Bool.and(Dm.Term.inside(T, s), Dm.Term.inside(v, s)))
+      +h1 = bool_and_l(here, Dm.Defs.closed(rest, s), h)
+      +h2 = bool_and_r(here, Dm.Defs.closed(rest, s), h)
+      +ht : {Bool.or(Bool.not(Y.Marks.has(k, s)), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks))) == True{} : Bool} =
+        (%and2(Dm.Term.inside(T, s), Dm.Term.inside(v, s), Sl.Term.within(T, ks), Sl.Term.within(v, ks), inside(T, ks), inside(v, ks)) : {Bool.or(Bool.not(Y.Marks.has(k, s)), _) == True{} : Bool}; h1)
+      within_if(Th.Names.has(ks, k), k, T, v, o, D.Defs.keep(rest, ks), ks, Y.Marks.has(k, s), Ck.marks(ks, k), ht, closed_within(rest, ks, h2))
+
+def or_right(a: Bool, +b: Bool, +h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def or_map(a: Bool, +b: Bool, +c: Bool, h: {Bool.or(a, b) == True{} : Bool}, f: @p: {b == True{} : Bool} -> {c == True{} : Bool}) -> {Bool.or(a, c) == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      f(h)
+
+def out_has_if(b: Bool, +k: X.Bytes, +T: Bk.Term, +v: Bk.Term, +o: Bool, +out: List<&2, Bk.Def>, +j: X.Bytes, +tail: Bool,
+  h: {Th.Names.has(Sl.Defs.names(Bool.pick(List<&2, Bk.Def> -> List<&2, Bk.Def>, b, r => r, r => Con{Bk.Def{k, T, v, o}, r})(out)), j) == True{} : Bool},
+  ih: @p: {Th.Names.has(Sl.Defs.names(out), j) == True{} : Bool} -> {tail == True{} : Bool})
+  -> {Bool.or(Sd.Name.is_eq(k, j), tail) == True{} : Bool}:
+  match b:
+    case True{}:
+      or_right(Sd.Name.is_eq(k, j), tail, ih(h))
+    case False{}:
+      or_map(Sd.Name.is_eq(k, j), Th.Names.has(Sl.Defs.names(out), j), tail, h, ih)
+
+# a name of a def that was left in is a name of a def
+def out_has(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>, +j: X.Bytes, h: {Th.Names.has(Sl.Defs.names(Gp.Defs.out(ds, s)), j) == True{} : Bool}) -> {Th.Names.has(Sl.Defs.names(ds), j) == True{} : Bool}:
+  match ds:
+    case Nil{}:
+      h
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      out_has_if(Y.Marks.has(k, s), k, T, v, o, Gp.Defs.out(rest, s), j, Th.Names.has(Sl.Defs.names(rest), j), h, p => out_has(rest, s, j, p))
+
+def cone_check(b: Bool, +ks: List<&2, X.Bytes>, +ds: List<&2, Bk.Def>, +k: X.Bytes, +eb: {b == Bool.and(Y.Marks.has(k, V.Marks.of(ks)), Dm.Defs.closed(ds, V.Marks.of(ks))) : Bool},
+  named: @p: {Th.Names.has(ks, k) == True{} : Bool} -> {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool})
+  -> Holds(Bool.pick(Maybe<&2, List<&2, X.Bytes>>, b, Some{ks}, None{}), ds, k):
+  match b:
+    case False{}:
+      Unit{}
+    case True{}:
+      +e : {Bool.and(Y.Marks.has(k, V.Marks.of(ks)), Dm.Defs.closed(ds, V.Marks.of(ks))) == True{} : Bool} = Equal.sym(Bool, True{}, Bool.and(Y.Marks.has(k, V.Marks.of(ks)), Dm.Defs.closed(ds, V.Marks.of(ks))), eb)
+      +hm = bool_and_l(Y.Marks.has(k, V.Marks.of(ks)), Dm.Defs.closed(ds, V.Marks.of(ks)), e)
+      +hc = bool_and_r(Y.Marks.has(k, V.Marks.of(ks)), Dm.Defs.closed(ds, V.Marks.of(ks)), e)
+      +hk : {Th.Names.has(ks, k) == True{} : Bool} = Equal.trans(Bool, Th.Names.has(ks, k), Y.Marks.has(k, V.Marks.of(ks)), True{}, Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(ks)), Th.Names.has(ks, k), Ck.marks(ks, k)), hm)
+      Tuple{hk, Tuple{named(hk), closed_within(ds, ks, hc)}}
+
+# the names that the server asks for check cone are a closed part with the target
+def cone_holds(+k: X.Bytes, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>) -> Holds(Dm.Cone.names(k, ds, t), ds, k):
+  +s = V.Marks.of(Gp.Book.spare.from(k, ds, t))
+  +ks = Sl.Defs.names(Gp.Defs.out(ds, s))
+  cone_check(Bool.and(Y.Marks.has(k, V.Marks.of(ks)), Dm.Defs.closed(ds, V.Marks.of(ks))), ks, ds, k, {==}, p => out_has(ds, s, k, p))
+
+def said_at(e: Bool, +x: X.Bytes, +rest: List<&2, X.Bytes>, +j: X.Bytes, +c: V.Compiled, +room: Bool, +ee: {Sd.Name.is_eq(x, j) == e : Bool},
+  +hj: {Bool.or(e, Th.Names.has(rest, j)) == True{} : Bool},
+  +here: Sigma<&2, &2, Maybe<&2, List<&2, Bk.Term>>, told => {V.Say.of(c, Dm.Check.question(x), room) == V.Say.found{told} : V.Say}>,
+  later: @p: {Th.Names.has(rest, j) == True{} : Bool} -> Sigma<&2, &2, Maybe<&2, List<&2, Bk.Term>>, told => {V.Say.of(c, Dm.Check.question(j), room) == V.Say.found{told} : V.Say}>)
+  -> Sigma<&2, &2, Maybe<&2, List<&2, Bk.Term>>, told => {V.Say.of(c, Dm.Check.question(j), room) == V.Say.found{told} : V.Say}>:
+  match e:
+    case True{}:
+      +exj : {x == j : X.Bytes} = Np.name.eq(x, j, ee)
+      %exj : Sigma<&2, &2, Maybe<&2, List<&2, Bk.Term>>, told => {V.Say.of(c, Dm.Check.question(_), room) == V.Say.found{told} : V.Say}>
+      here
+    case False{}:
+      later(hj)
+
+def said_of(ks: List<&2, X.Bytes>, +j: X.Bytes, +c: V.Compiled, +room: Bool, +hj: {Th.Names.has(ks, j) == True{} : Bool}, +h: AllSay(ks, c, room))
+  -> Sigma<&2, &2, Maybe<&2, List<&2, Bk.Term>>, told => {V.Say.of(c, Dm.Check.question(j), room) == V.Say.found{told} : V.Say}>:
+  match ks:
+    case Nil{}:
+      false_eq_true(Sigma<&2, &2, Maybe<&2, List<&2, Bk.Term>>, told => {V.Say.of(c, Dm.Check.question(j), room) == V.Say.found{told} : V.Say}>, hj)
+    case Con{+x, +rest}:
+      said_at(Sd.Name.is_eq(x, j), x, rest, j, c, room, {==}, hj, say_head(x, rest, c, room, h), p => said_of(rest, j, c, room, p, say_tail(x, rest, c, room, h)))
+
+# each def of the part is found: it was asked, so its answer is there
+def founds_part(js: List<&2, X.Bytes>, +ds: List<&2, Bk.Def>, +ks: List<&2, X.Bytes>, +c: V.Compiled, +room: Bool, +r: Ssp.Represents(c, D.Instance{ds, Nil{}}), +h: AllSay(ks, c, room),
+  +sub: {Th.Names.within(js, ks) == True{} : Bool}, +closed: {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}) -> W.Defs.Found(D.Defs.keep(ds, ks), js):
+  match js:
+    case Nil{}:
+      Unit{}
+    case Con{+j, +rest}:
+      +hj = bool_and_l(Th.Names.has(ks, j), Th.Names.within(rest, ks), sub)
+      found = part_def(ds, j, ks, hj, closed, one_from(ds, j, c, room, r, said_of(ks, j, c, room, hj, h)))
+      founds_cons(D.Defs.keep(ds, ks), j, rest, found, founds_part(rest, ds, ks, c, room, r, h, bool_and_r(Th.Names.has(ks, j), Th.Names.within(rest, ks), sub), closed))
+
+def part_of(+ds: List<&2, Bk.Def>, +ks: List<&2, X.Bytes>, +k: X.Bytes, +holds: Closed(ds, ks, k), +c: V.Compiled, +room: Bool, +r: Ssp.Represents(c, D.Instance{ds, Nil{}}), +h: AllSay(ks, c, room))
+  -> Sp.Spec.Part(ds, ks, k):
+  (+hk, (+hn, +closed)) = holds
+  Tuple{hk, Tuple{hn, Tuple{closed, Wh.whole()(D.Defs.keep(ds, ks), founds_part(Sl.Defs.names(D.Defs.keep(ds, ks)), ds, ks, c, room, r, h, Oe.names_keep(ds, ks), closed))}}}
+
 # The reply of a check
 # --------------------
 
 # what the finish of a check needs to know for the claim of its reply
-def Wit(sc: Dm.Scope, is_synth: Bool, +files: L.Files, +names: List<&2, X.Bytes>, +sd: List<&2, Bk.Def>, +so: List<&2, X.Bytes>, +done: Bool, +m: Nat, +room: Bool, page: V.Page) -> Data:
+def Wit(sc: Dm.Scope, is_synth: Bool, +target: X.Bytes, +files: L.Files, +names: List<&2, X.Bytes>, +sd: List<&2, Bk.Def>, +so: List<&2, X.Bytes>, +done: Bool, +m: Nat, +room: Bool, page: V.Page) -> Data:
   match sc is_synth:
     case Dm.Scope.all{} False{}:
       Sigma<&2, &2, {names == Sl.Defs.names(sd) : List<&2, X.Bytes>}, _ =>
         Sigma<&2, &2, {Sp.Spec.book(files, Sp.Spec.roots(files)) == Dm.Emitted.ok{sd} : Dm.Emitted}, _ =>
           Sigma<&2, &2, {so == Nil{} : List<&2, X.Bytes>}, _ => Full.at(done, D.Instance{sd, so}, Dm.Check.batch(names), m, room, page)>>>
+    case Dm.Scope.cone{} False{}:
+      Sigma<&2, &2, Cone.Facts(files, Some{names}, sd, so, Dm.Kernel.name(target, Dm.Defs.trie(sd, Nm.Trie.empty{}))), _ => Full.at(done, D.Instance{sd, so}, Dm.Check.batch(names), m, room, page)>
     case _ _:
       Unit
 
@@ -2170,32 +2368,38 @@ def reply_is(+done: Bool, +left: U32, +spent: U32, +rows: List<&2, Sl.Row>, +key
   %rows_bytes(rows, keys) : {reply_of(done, left, spent, rows, keys) == Con{Sd.Byte.from_u32(82), Con{Sd.Byte.from_u32(Bool.pick(U32, done, 1, 0)), Sp.Spec.u32(left, Sp.Spec.u32(spent, Sp.Spec.u32(U32.from_nat(List.length(&2, Sl.Row, rows)), _)))}} : X.Bytes}
   {==}
 
-# the names and the verdicts of the rows of a done page of the defs of sd
-def done_rows(+sd: List<&2, Bk.Def>, +m: Nat, +room: Bool, page: V.Page, full: Full(D.Instance{sd, Nil{}}, Dm.Check.batch(Sl.Defs.names(sd)), m, room, page))
-  -> Sigma<{Sp.Spec.names(of_rows(V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), Sl.Defs.names(sd), 0n, Sl.Defs.names(sd)))) == Sl.Defs.names(sd) : List<&2, X.Bytes>}, _ =>
-       Sp.Spec.all_found(of_rows(V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), Sl.Defs.names(sd), 0n, Sl.Defs.names(sd)))) -> Sp.Spec.Good(sd)>:
+# the rows of a done page name the names asked, and when each is found, what follows from the answers holds
+def Rowed(+page: V.Page, +ks: List<&2, X.Bytes>, G: Type) -> Type:
+  Sigma<{Sp.Spec.names(of_rows(V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), ks, 0n, ks))) == ks : List<&2, X.Bytes>}, _ =>
+    Sp.Spec.all_found(of_rows(V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), ks, 0n, ks))) -> G>
+
+def From.answers(+sd: List<&2, Bk.Def>, +ks: List<&2, X.Bytes>, +room: Bool, -G: Type) -> Type:
+  @+c: V.Compiled -> @r: Ssp.Represents(c, D.Instance{sd, Nil{}}) -> @h: AllSay(ks, c, room) -> G
+
+def done_rows(+sd: List<&2, Bk.Def>, +ks: List<&2, X.Bytes>, +m: Nat, +room: Bool, page: V.Page, full: Full(D.Instance{sd, Nil{}}, Dm.Check.batch(ks), m, room, page),
+  -G: Type, good: From.answers(sd, ks, room, G)) -> Rowed(page, ks, G):
   (+c, (r, (ep, +ed))) = full
-  +ks = Sl.Defs.names(sd)
   +rows = V.Says.rows(V.Says.of(m, Dm.Check.batch(ks), c, room), 0n)
-  %Equal.sym(V.Page, page, V.Page{0n, V.Says.of(m, Dm.Check.batch(ks), c, room)}, ep) : Sigma<{Sp.Spec.names(of_rows(V.Page.rows(_), Dm.Rows.names(V.Page.rows(_), ks, 0n, ks))) == ks : List<&2, X.Bytes>}, _ => Sp.Spec.all_found(of_rows(V.Page.rows(_), Dm.Rows.names(V.Page.rows(_), ks, 0n, ks))) -> Sp.Spec.Good(sd)>
-  %Equal.sym(List<&2, X.Bytes>, Dm.Rows.names(rows, ks, 0n, ks), ks, keys_all(ks, m, c, room, ed)) : Sigma<{Sp.Spec.names(of_rows(rows, _)) == ks : List<&2, X.Bytes>}, _ => Sp.Spec.all_found(of_rows(rows, _)) -> Sp.Spec.Good(sd)>
-  Tuple{names_of(ks, m, c, room, 0n, ed), f => good_all(sd, c, room, r, found_all(ks, m, c, room, 0n, ed, f))}
+  %Equal.sym(V.Page, page, V.Page{0n, V.Says.of(m, Dm.Check.batch(ks), c, room)}, ep) : Rowed(_, ks, G)
+  %Equal.sym(List<&2, X.Bytes>, Dm.Rows.names(rows, ks, 0n, ks), ks, keys_all(ks, m, c, room, ed)) : Sigma<{Sp.Spec.names(of_rows(rows, _)) == ks : List<&2, X.Bytes>}, _ => Sp.Spec.all_found(of_rows(rows, _)) -> G>
+  Tuple{names_of(ks, m, c, room, 0n, ed), f => good(c, r, found_all(ks, m, c, room, 0n, ed, f))}
 
-# when the check is done, the rows name each def of the book, and when each is found the book is good
-def told_done(+sd: List<&2, Bk.Def>, +m: Nat, +room: Bool, +page: V.Page, +names: List<&2, X.Bytes>, +so: List<&2, X.Bytes>, done: Bool,
-  +en: {names == Sl.Defs.names(sd) : List<&2, X.Bytes>}, +eo: {so == Nil{} : List<&2, X.Bytes>}, hd: {done == True{} : Bool}, full: Full.at(done, D.Instance{sd, so}, Dm.Check.batch(names), m, room, page))
-  -> Sigma<{Sp.Spec.names(of_rows(V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), names, 0n, names))) == Sl.Defs.names(sd) : List<&2, X.Bytes>}, _ =>
-       Sp.Spec.all_found(of_rows(V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), names, 0n, names))) -> Sp.Spec.Good(sd)>:
+# when the check is done, the rows name each name asked
+def told_done(+sd: List<&2, Bk.Def>, +m: Nat, +room: Bool, +page: V.Page, +names: List<&2, X.Bytes>, +ks: List<&2, X.Bytes>, +so: List<&2, X.Bytes>, done: Bool,
+  +en: {names == ks : List<&2, X.Bytes>}, +eo: {so == Nil{} : List<&2, X.Bytes>}, hd: {done == True{} : Bool}, full: Full.at(done, D.Instance{sd, so}, Dm.Check.batch(names), m, room, page),
+  -G: Type, good: From.answers(sd, ks, room, G))
+  -> Sigma<{Sp.Spec.names(of_rows(V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), names, 0n, names))) == ks : List<&2, X.Bytes>}, _ =>
+       Sp.Spec.all_found(of_rows(V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), names, 0n, names))) -> G>:
   +f = full_done(done, D.Instance{sd, so}, Dm.Check.batch(names), m, room, page, hd, full)
-  %Equal.sym(List<&2, X.Bytes>, names, Sl.Defs.names(sd), en) : Sigma<{Sp.Spec.names(of_rows(V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), _, 0n, _))) == Sl.Defs.names(sd) : List<&2, X.Bytes>}, _ => Sp.Spec.all_found(of_rows(V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), _, 0n, _))) -> Sp.Spec.Good(sd)>
-  done_rows(sd, m, room, page,
-    (%eo : Full(D.Instance{sd, _}, Dm.Check.batch(Sl.Defs.names(sd)), m, room, page)
+  %Equal.sym(List<&2, X.Bytes>, names, ks, en) : Sigma<{Sp.Spec.names(of_rows(V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), _, 0n, _))) == ks : List<&2, X.Bytes>}, _ => Sp.Spec.all_found(of_rows(V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), _, 0n, _))) -> G>
+  done_rows(sd, ks, m, room, page,
+    (%eo : Full(D.Instance{sd, _}, Dm.Check.batch(ks), m, room, page)
      %en : Full(D.Instance{sd, so}, Dm.Check.batch(_), m, room, page)
-     f))
+     f), G, good)
 
-def claim_rows(sc: Dm.Scope, is_synth: Bool, +files: L.Files, +names: List<&2, X.Bytes>, +sd: List<&2, Bk.Def>, +so: List<&2, X.Bytes>, +done: Bool, +m: Nat, +room: Bool, +page: V.Page, +left: U32, +spent: U32, +said: X.Bytes,
-  es: {said == reply_of(done, left, spent, V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), names, 0n, names)) : X.Bytes}, w: Wit(sc, is_synth, files, names, sd, so, done, m, room, page))
-  -> Claim(sc, is_synth, files, said):
+def claim_rows(sc: Dm.Scope, is_synth: Bool, +target: X.Bytes, +files: L.Files, +names: List<&2, X.Bytes>, +sd: List<&2, Bk.Def>, +so: List<&2, X.Bytes>, +done: Bool, +m: Nat, +room: Bool, +page: V.Page, +left: U32, +spent: U32, +said: X.Bytes,
+  es: {said == reply_of(done, left, spent, V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), names, 0n, names)) : X.Bytes}, w: Wit(sc, is_synth, target, files, names, sd, so, done, m, room, page))
+  -> Claim(sc, is_synth, target, files, said):
   match sc is_synth:
     case Dm.Scope.all{} False{}:
       (+en, (+eb, (+eo, full))) = w
@@ -2203,20 +2407,29 @@ def claim_rows(sc: Dm.Scope, is_synth: Bool, +files: L.Files, +names: List<&2, X
       +keys = Dm.Rows.names(rows, names, 0n, names)
       tail => _ => Tuple{sd, Tuple{eb, Tuple{done, Tuple{left, Tuple{spent, Tuple{of_rows(rows, keys), Tuple{
         Equal.trans(X.Bytes, said, reply_of(done, left, spent, rows, keys), Sp.Spec.reply(done, left, spent, of_rows(rows, keys)), es, reply_is(done, left, spent, rows, keys)),
-        hd => told_done(sd, m, room, page, names, so, done, en, eo, hd, full)}}}}}}}
+        hd => told_done(sd, m, room, page, names, Sl.Defs.names(sd), so, done, en, eo, hd, full, Sp.Spec.Good(sd), c => r => h => good_all(sd, c, room, r, h))}}}}}}}
     case Dm.Scope.all{} True{}:
       Unit{}
     case Dm.Scope.def{} _:
       Unit{}
     case Dm.Scope.file{} _:
       Unit{}
-    case Dm.Scope.cone{} _:
+    case Dm.Scope.cone{} True{}:
       Unit{}
+    case Dm.Scope.cone{} False{}:
+      (facts, full) = w
+      (+eo, (+roots, (+eb, holds))) = facts
+      +rows = V.Page.rows(page)
+      +keys = Dm.Rows.names(rows, names, 0n, names)
+      +k = Dm.Kernel.name(target, Dm.Defs.trie(sd, Nm.Trie.empty{}))
+      tail => _ => Tuple{sd, Tuple{roots, Tuple{eb, Tuple{names, Tuple{done, Tuple{left, Tuple{spent, Tuple{of_rows(rows, keys), Tuple{
+        Equal.trans(X.Bytes, said, reply_of(done, left, spent, rows, keys), Sp.Spec.reply(done, left, spent, of_rows(rows, keys)), es, reply_is(done, left, spent, rows, keys)),
+        hd => told_done(sd, m, room, page, names, names, so, done, {==}, eo, hd, full, Sp.Spec.Part(sd, names, k), c => r => h => part_of(sd, names, k, holds, c, room, r, h))}}}}}}}}}
 
 # The finish of a check
 # ---------------------
 
-def claim_synth(sc: Dm.Scope, +files: L.Files, -said: X.Bytes) -> Claim(sc, True{}, files, said):
+def claim_synth(sc: Dm.Scope, +target: X.Bytes, +files: L.Files, -said: X.Bytes) -> Claim(sc, True{}, target, files, said):
   match sc:
     case Dm.Scope.all{}:
       Unit{}
@@ -2228,14 +2441,14 @@ def claim_synth(sc: Dm.Scope, +files: L.Files, -said: X.Bytes) -> Claim(sc, True
       Unit{}
 
 def claim_reply(is_synth: Bool, sc: Dm.Scope, +files: L.Files, +names: List<&2, X.Bytes>, +target: X.Bytes, +sd: List<&2, Bk.Def>, +so: List<&2, X.Bytes>, +done: Bool, +m: Nat, +room: Bool, +page: V.Page, +left: U32, +spent: U32,
-  w: Wit(sc, is_synth, files, names, sd, so, done, m, room, page))
-  -> Claim(sc, is_synth, files, Bool.pick(X.Bytes, is_synth, Dm.Put.synth.row(V.Page.rows(page), target, done, left, spent),
+  w: Wit(sc, is_synth, target, files, names, sd, so, done, m, room, page))
+  -> Claim(sc, is_synth, target, files, Bool.pick(X.Bytes, is_synth, Dm.Put.synth.row(V.Page.rows(page), target, done, left, spent),
        reply_of(done, left, spent, V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), names, 0n, names)))):
   match is_synth:
     case True{}:
-      claim_synth(sc, files, Dm.Put.synth.row(V.Page.rows(page), target, done, left, spent))
+      claim_synth(sc, target, files, Dm.Put.synth.row(V.Page.rows(page), target, done, left, spent))
     case False{}:
-      claim_rows(sc, False{}, files, names, sd, so, done, m, room, page, left, spent, reply_of(done, left, spent, V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), names, 0n, names)), {==}, w)
+      claim_rows(sc, False{}, target, files, names, sd, so, done, m, room, page, left, spent, reply_of(done, left, spent, V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), names, 0n, names)), {==}, w)
 
 def Serves.of(sess: F.Session<B.Kept>, meta: Dm.Meta, +batch: List<&2, D.Question>) -> Type:
   match meta:
@@ -2243,22 +2456,22 @@ def Serves.of(sess: F.Session<B.Kept>, meta: Dm.Meta, +batch: List<&2, D.Questio
       Serves(sess, D.Instance{sd, so}, batch)
 
 def done_ok(done: Bool, +reply: X.Bytes, meta: Dm.Meta, sess: F.Session<B.Kept>, +names: List<&2, X.Bytes>, +target: X.Bytes, +is_synth: Bool, +given: U32, +sc: Dm.Scope, +files: L.Files,
-  +batch: List<&2, D.Question>, +core: Core(files, meta), serves: Serves.of(sess, meta, batch), claim: Claim(sc, is_synth, files, reply))
-  -> Post(sc, is_synth, files, Dm.Check.finish_done(done, reply, meta, sess, names, target, is_synth, given)):
+  +batch: List<&2, D.Question>, +core: Core(files, meta), serves: Serves.of(sess, meta, batch), claim: Claim(sc, is_synth, target, files, reply))
+  -> Post(sc, is_synth, target, files, Dm.Check.finish_done(done, reply, meta, sess, names, target, is_synth, given)):
   match done meta:
     case True{} Dm.Meta{_, _, +sd, _, +so, _, _, _, _, _, _, _, _, _}:
       Tuple{Tuple{core, end_rep(sess, D.Instance{sd, so}, batch, serves)}, claim}
     case False{} Dm.Meta{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       Tuple{Tuple{core, Tuple{batch, serves}}, claim}
 
-def Wit.of(sc: Dm.Scope, is_synth: Bool, +files: L.Files, +names: List<&2, X.Bytes>, meta: Dm.Meta, +done: Bool, +m: Nat, +room: Bool, +page: V.Page) -> Data:
+def Wit.of(sc: Dm.Scope, is_synth: Bool, +target: X.Bytes, +files: L.Files, +names: List<&2, X.Bytes>, meta: Dm.Meta, +done: Bool, +m: Nat, +room: Bool, +page: V.Page) -> Data:
   match meta:
     case Dm.Meta{_, _, +sd, _, +so, _, _, _, _, _, _, _, _, _}:
-      Wit(sc, is_synth, files, names, sd, so, done, m, room, page)
+      Wit(sc, is_synth, target, files, names, sd, so, done, m, room, page)
 
 def cost_ok(cp: Dm.CostPair, meta: Dm.Meta, sh1: Nm.Trie<List<&2, Sl.Hint>>, sess: F.Session<B.Kept>, +page: V.Page, +names: List<&2, X.Bytes>, +target: X.Bytes, +is_synth: Bool, +given: U32, +left: U32, +spent: U32, +done: Bool,
-  +sc: Dm.Scope, +files: L.Files, +batch: List<&2, D.Question>, +m: Nat, +room: Bool, +core: Core(files, meta), serves: Serves.of(sess, meta, batch), w: Wit.of(sc, is_synth, files, names, meta, done, m, room, page))
-  -> Post(sc, is_synth, files, Dm.Check.finish_cost(cp, meta, sh1, sess, V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), names, 0n, names), names, target, is_synth, given, left, spent, done)):
+  +sc: Dm.Scope, +files: L.Files, +batch: List<&2, D.Question>, +m: Nat, +room: Bool, +core: Core(files, meta), serves: Serves.of(sess, meta, batch), w: Wit.of(sc, is_synth, target, files, names, meta, done, m, room, page))
+  -> Post(sc, is_synth, target, files, Dm.Check.finish_cost(cp, meta, sh1, sess, V.Page.rows(page), Dm.Rows.names(V.Page.rows(page), names, 0n, names), names, target, is_synth, given, left, spent, done)):
   match cp meta:
     case Dm.CostPair{+cs1, +cn1} Dm.Meta{+k, +kp, +sd, +st, +so, +sr, _, _, _, +en, +ed, +et, +el, +rev}:
       +rows = V.Page.rows(page)
@@ -2268,8 +2481,8 @@ def cost_ok(cp: Dm.CostPair, meta: Dm.Meta, sh1: Nm.Trie<List<&2, Sl.Hint>>, ses
         claim_reply(is_synth, sc, files, names, target, sd, so, done, m, room, page, left, spent, w))
 
 def finish_ok(+page: V.Page, sess: F.Session<B.Kept>, +left: U32, +done: Bool, meta: Dm.Meta, +names: List<&2, X.Bytes>, +target: X.Bytes, +is_synth: Bool, +given: U32,
-  +sc: Dm.Scope, +files: L.Files, +batch: List<&2, D.Question>, +m: Nat, +room: Bool, +core: Core(files, meta), serves: Serves.of(sess, meta, batch), w: Wit.of(sc, is_synth, files, names, meta, done, m, room, page))
-  -> Post(sc, is_synth, files, Dm.Check.finish(Contract.Solved{page, sess, left, done}, meta, names, target, is_synth, given)):
+  +sc: Dm.Scope, +files: L.Files, +batch: List<&2, D.Question>, +m: Nat, +room: Bool, +core: Core(files, meta), serves: Serves.of(sess, meta, batch), w: Wit.of(sc, is_synth, target, files, names, meta, done, m, room, page))
+  -> Post(sc, is_synth, target, files, Dm.Check.finish(Contract.Solved{page, sess, left, done}, meta, names, target, is_synth, given)):
   match meta:
     case Dm.Meta{+k, +kp, +sd, +st, +so, +sr, sh, +cs, +cn, +en, +ed, +et, +el, +rev}:
       +rows = V.Page.rows(page)
@@ -2283,27 +2496,29 @@ def finish_ok(+page: V.Page, sess: F.Session<B.Kept>, +left: U32, +done: Bool, m
 # ------------------------------
 
 # what the names asked must be for the claim of the reply
-def Facts(sc: Dm.Scope, is_synth: Bool, +files: L.Files, asked: Maybe<&2, List<&2, X.Bytes>>, +sd: List<&2, Bk.Def>, +so: List<&2, X.Bytes>) -> Data:
+def Facts(sc: Dm.Scope, is_synth: Bool, +target: X.Bytes, +files: L.Files, asked: Maybe<&2, List<&2, X.Bytes>>, +sd: List<&2, Bk.Def>, +so: List<&2, X.Bytes>) -> Data:
   match sc is_synth:
     case Dm.Scope.all{} False{}:
       Sigma<&2, &2, {asked == Some{Sl.Defs.names(sd)} : Maybe<&2, List<&2, X.Bytes>>}, _ =>
         Sigma<&2, &2, {Sp.Spec.book(files, Sp.Spec.roots(files)) == Dm.Emitted.ok{sd} : Dm.Emitted}, _ => {so == Nil{} : List<&2, X.Bytes>}>>
+    case Dm.Scope.cone{} False{}:
+      Cone.Facts(files, asked, sd, so, Dm.Kernel.name(target, Dm.Defs.trie(sd, Nm.Trie.empty{})))
     case _ _:
       Unit
 
-def Facts.of(sc: Dm.Scope, is_synth: Bool, +files: L.Files, asked: Maybe<&2, List<&2, X.Bytes>>, meta: Dm.Meta) -> Data:
+def Facts.of(sc: Dm.Scope, is_synth: Bool, +target: X.Bytes, +files: L.Files, asked: Maybe<&2, List<&2, X.Bytes>>, meta: Dm.Meta) -> Data:
   match meta:
     case Dm.Meta{_, _, +sd, _, +so, _, _, _, _, _, _, _, _, _}:
-      Facts(sc, is_synth, files, asked, sd, so)
+      Facts(sc, is_synth, target, files, asked, sd, so)
 
 def Rep.of(sk: F.Kept<B.Kept>, meta: Dm.Meta) -> Type:
   match meta:
     case Dm.Meta{_, _, +sd, _, +so, _, _, _, _, _, _, _, _, _}:
       Ssp.Kept.Represents(B.Kept, sk, D.Instance{sd, so})
 
-def wit_ok(sc: Dm.Scope, is_synth: Bool, +files: L.Files, +names: List<&2, X.Bytes>, +sd: List<&2, Bk.Def>, +so: List<&2, X.Bytes>, +done: Bool, +m: Nat, +room: Bool, +page: V.Page,
-  facts: Facts(sc, is_synth, files, Some{names}, sd, so), full: Full.at(done, D.Instance{sd, so}, Dm.Check.batch(names), m, room, page))
-  -> Wit(sc, is_synth, files, names, sd, so, done, m, room, page):
+def wit_ok(sc: Dm.Scope, is_synth: Bool, +target: X.Bytes, +files: L.Files, +names: List<&2, X.Bytes>, +sd: List<&2, Bk.Def>, +so: List<&2, X.Bytes>, +done: Bool, +m: Nat, +room: Bool, +page: V.Page,
+  facts: Facts(sc, is_synth, target, files, Some{names}, sd, so), full: Full.at(done, D.Instance{sd, so}, Dm.Check.batch(names), m, room, page))
+  -> Wit(sc, is_synth, target, files, names, sd, so, done, m, room, page):
   match sc is_synth:
     case Dm.Scope.all{} False{}:
       (en, (eb, eo)) = facts
@@ -2314,8 +2529,10 @@ def wit_ok(sc: Dm.Scope, is_synth: Bool, +files: L.Files, +names: List<&2, X.Byt
       Unit{}
     case Dm.Scope.file{} _:
       Unit{}
-    case Dm.Scope.cone{} _:
+    case Dm.Scope.cone{} True{}:
       Unit{}
+    case Dm.Scope.cone{} False{}:
+      Tuple{facts, full}
 
 def Paged.of(meta: Dm.Meta, +names: List<&2, X.Bytes>, +m: Nat, +room: Bool, page: V.Page, sess: F.Session<B.Kept>, +done: Bool) -> Type:
   match meta:
@@ -2323,17 +2540,17 @@ def Paged.of(meta: Dm.Meta, +names: List<&2, X.Bytes>, +m: Nat, +room: Bool, pag
       Paged(D.Instance{sd, so}, Dm.Check.batch(names), m, room, page, sess, done)
 
 def paged_ok(+page: V.Page, sess: F.Session<B.Kept>, +left: U32, +done: Bool, meta: Dm.Meta, +names: List<&2, X.Bytes>, +target: X.Bytes, +is_synth: Bool, +given: U32,
-  +sc: Dm.Scope, +files: L.Files, +m: Nat, +room: Bool, +core: Core(files, meta), facts: Facts.of(sc, is_synth, files, Some{names}, meta), h: Paged.of(meta, names, m, room, page, sess, done))
-  -> Post(sc, is_synth, files, Dm.Check.finish(Contract.Solved{page, sess, left, done}, meta, names, target, is_synth, given)):
+  +sc: Dm.Scope, +files: L.Files, +m: Nat, +room: Bool, +core: Core(files, meta), facts: Facts.of(sc, is_synth, target, files, Some{names}, meta), h: Paged.of(meta, names, m, room, page, sess, done))
+  -> Post(sc, is_synth, target, files, Dm.Check.finish(Contract.Solved{page, sess, left, done}, meta, names, target, is_synth, given)):
   match meta:
     case Dm.Meta{+k, +kp, +sd, +st, +so, +sr, sh, +cs, +cn, +en, +ed, +et, +el, +rev}:
       (serves, (full, _)) = h
       finish_ok(page, sess, left, done, Dm.Meta{k, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}, names, target, is_synth, given, sc, files, Dm.Check.batch(names), m, room, core, serves,
-        wit_ok(sc, is_synth, files, names, sd, so, done, m, room, page, facts, full))
+        wit_ok(sc, is_synth, target, files, names, sd, so, done, m, room, page, facts, full))
 
 def run_ok(sk: F.Kept<B.Kept>, meta: Dm.Meta, +names: List<&2, X.Bytes>, +target: X.Bytes, +is_synth: Bool, +fuel: U32, +sc: Dm.Scope, +files: L.Files,
-  +core: Core(files, meta), facts: Facts.of(sc, is_synth, files, Some{names}, meta), rep: Rep.of(sk, meta))
-  -> Post(sc, is_synth, files, Dm.Check.run_on(sk, meta, names, target, is_synth, fuel)):
+  +core: Core(files, meta), facts: Facts.of(sc, is_synth, target, files, Some{names}, meta), rep: Rep.of(sk, meta))
+  -> Post(sc, is_synth, target, files, Dm.Check.run_on(sk, meta, names, target, is_synth, fuel)):
   match sk meta:
     case F.Kept{c, held, st} Dm.Meta{+k, +kp, +sd, +st0, +so, +sr, sh, +cs, +cn, +en, +ed, +et, +el, +rev}:
       (+r, hs) = rep
@@ -2346,25 +2563,25 @@ def run_ok(sk: F.Kept<B.Kept>, meta: Dm.Meta, +names: List<&2, X.Bytes>, +target
       +m = U32.to_nat(a)
       +room = Bool.not(U32.is_zero(w))
       page_full(c, held, batch, False{}, st, i, r, hs, fuel, a, w, 0, 0, {==},
-        s => Post(sc, is_synth, files, Dm.Check.finish(Dm.Check.more_pages(2n, is_synth, s, limits), meta, names, target, is_synth, fuel)),
+        s => Post(sc, is_synth, target, files, Dm.Check.finish(Dm.Check.more_pages(2n, is_synth, s, limits), meta, names, target, is_synth, fuel)),
         page => sess => left => done => h => more_full(2n, is_synth, page, sess, left, done, batch, i, a, w, h,
-          s => Post(sc, is_synth, files, Dm.Check.finish(s, meta, names, target, is_synth, fuel)),
+          s => Post(sc, is_synth, target, files, Dm.Check.finish(s, meta, names, target, is_synth, fuel)),
           page2 => sess2 => left2 => done2 => h2 => paged_ok(page2, sess2, left2, done2, meta, names, target, is_synth, fuel, sc, files, m, room, core, facts, h2)))
 
-def refused_ok(meta: Dm.Meta, sk: F.Kept<B.Kept>, +sc: Dm.Scope, +is_synth: Bool, +files: L.Files, +why: X.Bytes, +core: Core(files, meta), rep: Rep.of(sk, meta))
-  -> Post(sc, is_synth, files, Dm.Turn.do{Dm.Put.err(why), Dm.Demand{meta, Some{sk}, Dm.Cursor.none{}}}):
+def refused_ok(meta: Dm.Meta, sk: F.Kept<B.Kept>, +sc: Dm.Scope, +is_synth: Bool, +target: X.Bytes, +files: L.Files, +why: X.Bytes, +core: Core(files, meta), rep: Rep.of(sk, meta))
+  -> Post(sc, is_synth, target, files, Dm.Turn.do{Dm.Put.err(why), Dm.Demand{meta, Some{sk}, Dm.Cursor.none{}}}):
   match meta:
     case Dm.Meta{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      Tuple{Tuple{core, rep}, claim_err(sc, is_synth, files, why)}
+      Tuple{Tuple{core, rep}, claim_err(sc, is_synth, target, files, why)}
 
 def ask_ok(asked: Maybe<&2, List<&2, X.Bytes>>, sk: F.Kept<B.Kept>, meta: Dm.Meta, +target: X.Bytes, +is_synth: Bool, +fuel: U32, +sc: Dm.Scope, +files: L.Files,
-  +core: Core(files, meta), facts: Facts.of(sc, is_synth, files, asked, meta), rep: Rep.of(sk, meta))
-  -> Post(sc, is_synth, files, Dm.Check.ask(asked, sk, meta, target, is_synth, fuel)):
+  +core: Core(files, meta), facts: Facts.of(sc, is_synth, target, files, asked, meta), rep: Rep.of(sk, meta))
+  -> Post(sc, is_synth, target, files, Dm.Check.ask(asked, sk, meta, target, is_synth, fuel)):
   match asked:
     case Some{names}:
       run_ok(sk, meta, names, target, is_synth, fuel, sc, files, core, facts, rep)
     case None{}:
-      refused_ok(meta, sk, sc, is_synth, files, X.Bytes.cat(target, X.Bytes.of(": expected a def of the book, and each def that it names")), core, rep)
+      refused_ok(meta, sk, sc, is_synth, target, files, X.Bytes.cat(target, X.Bytes.of(": expected a def of the book, and each def that it names")), core, rep)
 
 # The check that asks the front again
 # -----------------------------------
@@ -2410,7 +2627,7 @@ def from_good(sc: Dm.Scope, is_synth: Bool, +files: L.Files, +roots: List<&2, X.
 
 def facts_fresh(sc: Dm.Scope, is_synth: Bool, +files: L.Files, +roots: List<&2, X.Bytes>, +target: X.Bytes, +ds: List<&2, Bk.Def>, +open: List<&2, X.Bytes>,
   asks: Asks(sc, is_synth, files, roots, open), eb: {book_is(files, roots, is_synth, target) == Dm.Emitted.ok{ds} : Dm.Emitted})
-  -> Facts(sc, is_synth, files, Dm.Check.names(sc, roots, ds, Dm.Defs.trie(ds, Nm.Trie.empty{}), target), ds, Dm.Kernel.names(open, Dm.Defs.trie(ds, Nm.Trie.empty{}))):
+  -> Facts(sc, is_synth, target, files, Dm.Check.names(sc, roots, ds, Dm.Defs.trie(ds, Nm.Trie.empty{}), target), ds, Dm.Kernel.names(open, Dm.Defs.trie(ds, Nm.Trie.empty{}))):
   match sc is_synth:
     case Dm.Scope.all{} True{}:
       Unit{}
@@ -2418,8 +2635,11 @@ def facts_fresh(sc: Dm.Scope, is_synth: Bool, +files: L.Files, +roots: List<&2, 
       Unit{}
     case Dm.Scope.file{} _:
       Unit{}
-    case Dm.Scope.cone{} _:
+    case Dm.Scope.cone{} True{}:
       Unit{}
+    case Dm.Scope.cone{} False{}:
+      %Equal.sym(List<&2, X.Bytes>, open, Nil{}, asks) : Cone.Facts(files, Dm.Check.names(Dm.Scope.cone{}, roots, ds, Dm.Defs.trie(ds, Nm.Trie.empty{}), target), ds, Dm.Kernel.names(_, Dm.Defs.trie(ds, Nm.Trie.empty{})), Dm.Kernel.name(target, Dm.Defs.trie(ds, Nm.Trie.empty{})))
+      Tuple{{==}, Tuple{roots, Tuple{eb, cone_holds(Dm.Kernel.name(target, Dm.Defs.trie(ds, Nm.Trie.empty{})), ds, Dm.Defs.trie(ds, Nm.Trie.empty{}))}}}
     case Dm.Scope.all{} False{}:
       (+er, +eo) = asks
       %Equal.sym(List<&2, X.Bytes>, open, Nil{}, eo) : Sigma<&2, &2, {Some{Sl.Defs.names(ds)} == Some{Sl.Defs.names(ds)} : Maybe<&2, List<&2, X.Bytes>>}, _ => Sigma<&2, &2, {Sp.Spec.book(files, Sp.Spec.roots(files)) == Dm.Emitted.ok{ds} : Dm.Emitted}, _ => {Dm.Kernel.names(_, Dm.Defs.trie(ds, Nm.Trie.empty{})) == Nil{} : List<&2, X.Bytes>}>>
@@ -2427,17 +2647,17 @@ def facts_fresh(sc: Dm.Scope, is_synth: Bool, +files: L.Files, +roots: List<&2, 
 
 def emitted_ok(em: Dm.Emitted, meta: Dm.Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +roots: List<&2, X.Bytes>, +target: X.Bytes, +is_synth: Bool, +sc: Dm.Scope, +open: List<&2, X.Bytes>, +fuel: U32, +files: L.Files,
   +core: Core(files, meta), hsk: Sk(Dm.Cursor.none{}, sk_opt, meta), +asks: Asks(sc, is_synth, files, roots, open), +eb: {book_is(files, roots, is_synth, target) == em : Dm.Emitted})
-  -> Post(sc, is_synth, files, Dm.Check.with_emitted(em, meta, sk_opt, roots, target, is_synth, sc, open, fuel)):
+  -> Post(sc, is_synth, target, files, Dm.Check.with_emitted(em, meta, sk_opt, roots, target, is_synth, sc, open, fuel)):
   match em meta:
     case Dm.Emitted.err{+why} Dm.Meta{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      Tuple{Tuple{core, hsk}, claim_err(sc, is_synth, files, why)}
+      Tuple{Tuple{core, hsk}, claim_err(sc, is_synth, target, files, why)}
     case Dm.Emitted.ok{+ds} Dm.Meta{+k, +kp, +old_ds, _, +old_open, _, +sh, +cs, +cn, +en, +ed, +et, +el, +rev}:
       (+kg, (+ef, _)) = core
       +new_t = Dm.Defs.trie(ds, Nm.Trie.empty{})
       +kopen = Dm.Kernel.names(open, new_t)
       +meta1 : Dm.Meta = Dm.Meta{k, kp, ds, new_t, kopen, Dm.From.of(sc, is_synth), sh, cs, cn, en, ed, et, el, rev}
       with_sync_book(old_ds, old_open, sk_opt, ds, kopen, fuel, hsk,
-        sk1 => Post(sc, is_synth, files, Dm.Check.ask(Dm.Check.names(sc, roots, ds, new_t, target), sk1, meta1, target, is_synth, fuel)),
+        sk1 => Post(sc, is_synth, target, files, Dm.Check.ask(Dm.Check.names(sc, roots, ds, new_t, target), sk1, meta1, target, is_synth, fuel)),
         sk1 => rep => ask_ok(Dm.Check.names(sc, roots, ds, new_t, target), sk1, meta1, target, is_synth, fuel, sc, files,
           Tuple{kg, Tuple{ef, from_good(sc, is_synth, files, roots, target, ds, open, asks, eb)}},
           facts_fresh(sc, is_synth, files, roots, target, ds, open, asks, eb), rep))
@@ -2445,7 +2665,7 @@ def emitted_ok(em: Dm.Emitted, meta: Dm.Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>,
 def asked_ok(a: L.Asked, meta: Dm.Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +roots: List<&2, X.Bytes>, +target: X.Bytes, +is_synth: Bool, +sc: Dm.Scope, +open: List<&2, X.Bytes>, +fuel: U32, +files: L.Files,
   +core: Core(files, meta), hsk: Sk(Dm.Cursor.none{}, sk_opt, meta), asks: Asks(sc, is_synth, files, roots, open),
   er: {L.Asked.r(a) == L.Fresh(files, roots) : L.Res}, kg: KG(L.Asked.k(a)), ef: {L.Kept.f(L.Asked.k(a)) == files : L.Files})
-  -> Post(sc, is_synth, files, Dm.Check.after_ask(a, meta, sk_opt, roots, target, is_synth, sc, open, fuel)):
+  -> Post(sc, is_synth, target, files, Dm.Check.after_ask(a, meta, sk_opt, roots, target, is_synth, sc, open, fuel)):
   match a meta:
     case L.Asked{+kp1, +r} Dm.Meta{+k, _, +sd, +st, +so, +sr, +sh, +cs, +cn, +en, +ed, +et, +el, +rev}:
       (_, (_, fg)) = core
@@ -2455,32 +2675,48 @@ def asked_ok(a: L.Asked, meta: Dm.Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +root
 
 def front_ok(+kp: L.Kept, meta: Dm.Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +roots: List<&2, X.Bytes>, +target: X.Bytes, +is_synth: Bool, +sc: Dm.Scope, +open: List<&2, X.Bytes>, +fuel: U32, +files: L.Files,
   +core: Core(files, meta), hsk: Sk(Dm.Cursor.none{}, sk_opt, meta), asks: Asks(sc, is_synth, files, roots, open), p: Asked.Good(L.Front.ask(kp, roots), L.Kept.f(kp), roots), +ef: {L.Kept.f(kp) == files : L.Files})
-  -> Post(sc, is_synth, files, Dm.Check.after_ask(L.Front.ask(kp, roots), meta, sk_opt, roots, target, is_synth, sc, open, fuel)):
+  -> Post(sc, is_synth, target, files, Dm.Check.after_ask(L.Front.ask(kp, roots), meta, sk_opt, roots, target, is_synth, sc, open, fuel)):
   (er, kg1) = p
   asked_ok(L.Front.ask(kp, roots), meta, sk_opt, roots, target, is_synth, sc, open, fuel, files, core, hsk, asks,
     Equal.trans(L.Res, L.Asked.r(L.Front.ask(kp, roots)), L.Fresh(L.Kept.f(kp), roots), L.Fresh(files, roots), er, Equal.cong(L.Files, L.Res, z => L.Fresh(z, roots), L.Kept.f(kp), files, ef)),
     kg1,
     Equal.trans(L.Files, L.Kept.f(L.Asked.k(L.Front.ask(kp, roots))), L.Kept.f(kp), files, ask_preserves_f(kp, roots), ef))
 
+def cone_kept(+files: L.Files, +rs: List<&2, X.Bytes>, +target: X.Bytes, +sd: List<&2, Bk.Def>, +st: Nm.Trie<Bk.Def>, +so: List<&2, X.Bytes>,
+  +eb: {Sp.Spec.book(files, rs) == Dm.Emitted.ok{sd} : Dm.Emitted}, +es: {st == Dm.Defs.trie(sd, Nm.Trie.empty{}) : Nm.Trie<Bk.Def>}, +eo: {so == Nil{} : List<&2, X.Bytes>})
+  -> Cone.Facts(files, Dm.Cone.names(Dm.Kernel.name(target, st), sd, st), sd, so, Dm.Kernel.name(target, Dm.Defs.trie(sd, Nm.Trie.empty{}))):
+  %Equal.sym(Nm.Trie<Bk.Def>, st, Dm.Defs.trie(sd, Nm.Trie.empty{}), es) : Cone.Facts(files, Dm.Cone.names(Dm.Kernel.name(target, _), sd, _), sd, so, Dm.Kernel.name(target, Dm.Defs.trie(sd, Nm.Trie.empty{})))
+  Tuple{eo, Tuple{rs, Tuple{eb, cone_holds(Dm.Kernel.name(target, Dm.Defs.trie(sd, Nm.Trie.empty{})), sd, Dm.Defs.trie(sd, Nm.Trie.empty{}))}}}
+
+# a kept book that serves a check gives the facts of its claim
 def serves_all(sr: Dm.From, sc: Dm.Scope, +target: X.Bytes, +roots: List<&2, X.Bytes>, +files: L.Files, +sd: List<&2, Bk.Def>, +st: Nm.Trie<Bk.Def>, +so: List<&2, X.Bytes>,
   is_synth: Bool, fg: From.Good(sr, files, sd, st, so), e: {True{} == Dm.From.serves(sr, sc, target, roots, st) : Bool})
-  -> Facts(sc, is_synth, files, Dm.Check.names(sc, roots, sd, st, target), sd, so):
+  -> Facts(sc, is_synth, target, files, Dm.Check.names(sc, roots, sd, st, target), sd, so):
   match sr sc is_synth:
     case Dm.From.all{} Dm.Scope.all{} False{}:
       (+eb, (+es, +eo)) = fg
       Tuple{{==}, Tuple{eb, eo}}
     case Dm.From.stale{} Dm.Scope.all{} False{}:
-      false_eq_true(Facts(Dm.Scope.all{}, False{}, files, Some{Sl.Defs.names(sd)}, sd, so), Equal.sym(Bool, True{}, False{}, e))
+      false_eq_true(Facts(Dm.Scope.all{}, False{}, target, files, Some{Sl.Defs.names(sd)}, sd, so), Equal.sym(Bool, True{}, False{}, e))
     case Dm.From.roots{} Dm.Scope.all{} False{}:
-      false_eq_true(Facts(Dm.Scope.all{}, False{}, files, Some{Sl.Defs.names(sd)}, sd, so), Equal.sym(Bool, True{}, False{}, e))
+      false_eq_true(Facts(Dm.Scope.all{}, False{}, target, files, Some{Sl.Defs.names(sd)}, sd, so), Equal.sym(Bool, True{}, False{}, e))
+    case Dm.From.stale{} Dm.Scope.cone{} False{}:
+      false_eq_true(Facts(Dm.Scope.cone{}, False{}, target, files, Dm.Check.names(Dm.Scope.cone{}, roots, sd, st, target), sd, so), Equal.sym(Bool, True{}, False{}, e))
+    case Dm.From.roots{} Dm.Scope.cone{} False{}:
+      (+rs, (+eb, (+es, +eo))) = fg
+      cone_kept(files, rs, target, sd, st, so, eb, es, eo)
+    case Dm.From.all{} Dm.Scope.cone{} False{}:
+      (+eb, (+es, +eo)) = fg
+      cone_kept(files, Sp.Spec.roots(files), target, sd, st, so, eb, es, eo)
     case _ Dm.Scope.all{} True{}:
       Unit{}
     case _ Dm.Scope.def{} _:
       Unit{}
     case _ Dm.Scope.file{} _:
       Unit{}
-    case _ Dm.Scope.cone{} _:
+    case _ Dm.Scope.cone{} True{}:
       Unit{}
+
 
 def Serving(sc: Dm.Scope, +target: X.Bytes, +roots: List<&2, X.Bytes>, meta: Dm.Meta) -> Bool:
   match meta:
@@ -2504,7 +2740,7 @@ def fast_of(fast: Bool, sc: Dm.Scope, +target: X.Bytes, +roots: List<&2, X.Bytes
 
 def dispatch_ok(fast: Bool, meta: Dm.Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +roots: List<&2, X.Bytes>, +target: X.Bytes, +is_synth: Bool, +sc: Dm.Scope, +open: List<&2, X.Bytes>, +fuel: U32, +files: L.Files,
   +core: Core(files, meta), hsk: Sk(Dm.Cursor.none{}, sk_opt, meta), asks: Asks(sc, is_synth, files, roots, open), ef: Fast(fast, sc, target, roots, meta))
-  -> Post(sc, is_synth, files, Dm.Check.dispatch(fast, meta, sk_opt, roots, target, is_synth, sc, open, fuel)):
+  -> Post(sc, is_synth, target, files, Dm.Check.dispatch(fast, meta, sk_opt, roots, target, is_synth, sc, open, fuel)):
   match fast meta sk_opt:
     case True{} Dm.Meta{+k, +kp, +sd, +st, +so, +sr, sh, +cs, +cn, +en, +ed, +et, +el, +rev} Some{sk}:
       (+kg, (+efl, +fg)) = core
@@ -2539,10 +2775,10 @@ def asks_of(sc: Dm.Scope, +files: L.Files, +k: X.Bytes, +rest: List<&2, X.Bytes>
 
 def resolved_ok(roots: List<&2, X.Bytes>, meta: Dm.Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +sc: Dm.Scope, +target: X.Bytes, +fuel: U32, +files: L.Files,
   +core: Core(files, meta), hsk: Sk(Dm.Cursor.none{}, sk_opt, meta), rooted: Rooted(sc, roots, files))
-  -> Post(sc, False{}, files, Dm.Check.resolved(roots, meta, sk_opt, sc, target, fuel)):
+  -> Post(sc, False{}, target, files, Dm.Check.resolved(roots, meta, sk_opt, sc, target, fuel)):
   match roots meta:
     case Nil{} Dm.Meta{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      Tuple{Tuple{core, hsk}, claim_err(sc, False{}, files, Dm.Scope.missing_msg(sc, target))}
+      Tuple{Tuple{core, hsk}, claim_err(sc, False{}, target, files, Dm.Scope.missing_msg(sc, target))}
     case Con{+n0, +ns} Dm.Meta{+k, +kp, +sd, +st, +so, +sr, +sh, +cs, +cn, +en, +ed, +et, +el, +rev}:
       +all : List<&2, X.Bytes> = Con{n0, ns}
       +meta : Dm.Meta = Dm.Meta{k, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}
@@ -2561,7 +2797,7 @@ def rooted_of(sc: Dm.Scope, +kp: L.Kept, +target: X.Bytes, +files: L.Files, +kg:
       Unit{}
 
 def check_ok(meta: Dm.Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +sc: Dm.Scope, +target: X.Bytes, +fuel: U32, +files: L.Files, +core: Core(files, meta), hsk: Sk(Dm.Cursor.none{}, sk_opt, meta))
-  -> Post(sc, False{}, files, Dm.Handle.check(meta, sk_opt, sc, target, fuel)):
+  -> Post(sc, False{}, target, files, Dm.Handle.check(meta, sk_opt, sc, target, fuel)):
   match meta:
     case Dm.Meta{+k, +kp, +sd, +st, +so, +sr, +sh, +cs, +cn, +en, +ed, +et, +el, +rev}:
       (+kg, (+ef, +fg)) = core
@@ -2904,7 +3140,7 @@ def status_ok(meta: Dm.Meta, sk: Maybe<&1, F.Kept<B.Kept>>, cur: Dm.Cursor, +fil
     case Dm.Meta{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       Tuple{core, hsk}
 
-def post_inv(+sc: Dm.Scope, +is_synth: Bool, +files: L.Files, -t: Dm.Turn, p: Post(sc, is_synth, files, t)) -> Inv.turn(files, t):
+def post_inv(+sc: Dm.Scope, +is_synth: Bool, +target: X.Bytes, +files: L.Files, -t: Dm.Turn, p: Post(sc, is_synth, target, files, t)) -> Inv.turn(files, t):
   (inv, _) = p
   inv
 
@@ -2919,7 +3155,7 @@ def next_page_ok(sess: F.Session<B.Kept>, meta: Dm.Meta, +names: List<&2, X.Byte
       +w = Bool.pick(U32, is_synth, 1, 0)
       later_ok(sess, i, batch, serves, fuel, a, w, 0, 0,
         s => Inv.turn(files, Dm.Check.finish(s, meta, names, target, is_synth, fuel)),
-        page => sess2 => left => done => serves2 => post_inv(Dm.Scope.def{}, is_synth, files, Dm.Check.finish(Contract.Solved{page, sess2, left, done}, meta, names, target, is_synth, fuel),
+        page => sess2 => left => done => serves2 => post_inv(Dm.Scope.def{}, is_synth, target, files, Dm.Check.finish(Contract.Solved{page, sess2, left, done}, meta, names, target, is_synth, fuel),
           finish_ok(page, sess2, left, done, meta, names, target, is_synth, fuel, Dm.Scope.def{}, files, batch, 0n, False{}, core, serves2, Unit{})))
 
 def next_ok(meta: Dm.Meta, sk: Maybe<&1, F.Kept<B.Kept>>, cur: Dm.Cursor, +fuel_opt: Maybe<&2, U32>, +files: L.Files, +core: Core(files, meta), hsk: Sk(cur, sk, meta))
@@ -2939,8 +3175,8 @@ def next_ok(meta: Dm.Meta, sk: Maybe<&1, F.Kept<B.Kept>>, cur: Dm.Cursor, +fuel_
 
 def Claim.cmd(c: Dm.Cmd, +files: L.Files, +said: X.Bytes) -> Type:
   match c:
-    case Dm.Cmd.check{sc, _, _}:
-      Claim(sc, False{}, files, said)
+    case Dm.Cmd.check{sc, target, _}:
+      Claim(sc, False{}, target, files, said)
     case _:
       Unit
 
@@ -2965,13 +3201,13 @@ def step_ok(d: Dm.Demand, +c: Dm.Cmd, +files: L.Files, inv: Inv(files, d)) -> St
     case Dm.Demand{+meta, sk, cur} Dm.Cmd.check{+sc, +target, +fuel}:
       (+core, hsk) = inv
       reclaimed(cur, sk, meta, hsk,
-        s => Post(sc, False{}, files, Dm.Handle.check(meta, s, sc, target, fuel)),
+        s => Post(sc, False{}, target, files, Dm.Handle.check(meta, s, sc, target, fuel)),
         s => h => check_ok(meta, s, sc, target, fuel, files, core, h))
     case Dm.Demand{+meta, sk, cur} Dm.Cmd.synth{+target, +fuel}:
       (+core, hsk) = inv
       reclaimed(cur, sk, meta, hsk,
         s => Sigma<Inv.turn(files, Dm.Handle.synth(meta, s, target, fuel)), _ => Unit>,
-        s => h => Tuple{post_inv(Dm.Scope.def{}, True{}, files, Dm.Handle.synth(meta, s, target, fuel),
+        s => h => Tuple{post_inv(Dm.Scope.def{}, True{}, target, files, Dm.Handle.synth(meta, s, target, fuel),
           dispatch_ok(False{}, meta, s, [target], target, True{}, Dm.Scope.def{}, [target], fuel, files, core, h, Unit{}, Unit{})), Unit{}})
     case Dm.Demand{+meta, sk, cur} Dm.Cmd.compile{+entry, _}:
       (+core, hsk) = inv
@@ -3060,10 +3296,10 @@ def claim_snd(+files: L.Files, +c: Dm.Cmd, -d: Dm.Demand, s: Step(files, c, d)) 
   (_, claim) = s
   claim
 
-# the law of check all, from a first state that holds
-def check_all_at(+u: Unit, +cs: List<&2, Dm.Cmd>, +target: X.Bytes, +fuel: U32, inv: Inv(L.Kept.f(Dm.Meta.kept_plain(Dm.Meta.open())), Sp.Spec.open(u)))
-  -> Sp.Spec.Answers.all(Sp.Spec.said(Dm.Server.step(Sp.Spec.run(cs, Sp.Spec.open(u)), Dm.Cmd.check{Dm.Scope.all{}, target, fuel})), Sp.Spec.files(cs)):
-  +c : Dm.Cmd = Dm.Cmd.check{Dm.Scope.all{}, target, fuel}
+# the claim of a check, from a first state that holds
+def check_at(+u: Unit, +cs: List<&2, Dm.Cmd>, +sc: Dm.Scope, +target: X.Bytes, +fuel: U32, inv: Inv(L.Kept.f(Dm.Meta.kept_plain(Dm.Meta.open())), Sp.Spec.open(u)))
+  -> Claim(sc, False{}, target, Sp.Spec.files(cs), Sp.Spec.said(Dm.Server.step(Sp.Spec.run(cs, Sp.Spec.open(u)), Dm.Cmd.check{sc, target, fuel}))):
+  +c : Dm.Cmd = Dm.Cmd.check{sc, target, fuel}
   claim_snd(Sp.Spec.files(cs), c, Sp.Spec.run(cs, Sp.Spec.open(u)), step_ok(Sp.Spec.run(cs, Sp.Spec.open(u)), c, Sp.Spec.files(cs), reach_ok(u, L.Kept.f(Dm.Meta.kept_plain(Dm.Meta.open())), cs, Nil{}, inv)))
 
 def open_ok(u: Unit) -> Inv(L.Kept.f(Dm.Meta.kept_plain(Dm.Meta.open())), Sp.Spec.open(u)):
@@ -3072,4 +3308,7 @@ def open_ok(u: Unit) -> Inv(L.Kept.f(Dm.Meta.kept_plain(Dm.Meta.open())), Sp.Spe
       Tuple{Tuple{kg_no_host(L.Kept.first(Nil{})), Tuple{{==}, Unit{}}}, Unit{}}
 
 def Sp.check_all_found_is_good(u, cs, target, fuel):
-  check_all_at(u, cs, target, fuel, open_ok(u))
+  check_at(u, cs, Dm.Scope.all{}, target, fuel, open_ok(u))
+
+def Sp.check_cone_found_is_good(u, cs, target, fuel):
+  check_at(u, cs, Dm.Scope.cone{}, target, fuel, open_ok(u))

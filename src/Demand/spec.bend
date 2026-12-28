@@ -254,6 +254,17 @@ def Spec.Answers.all(+reply: X.Bytes, +f: L.Files) -> Type:
 # Laws
 # ----
 
+# the part of ds with the names ks: it has the def k, it names no def outside of itself, and it is a good book of its own
+def Spec.Part(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +k: X.Bytes) -> Type:
+  Sigma<{Th.Names.has(ks, k) == True{} : Bool}, _ => Sigma<{Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool}, _ =>
+    Sigma<{Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}, _ => Spec.Good(D.Defs.keep(ds, ks))>>>
+
+# a reply with rows to check cone of target, for a server with the files f
+def Spec.Answers.cone(+reply: X.Bytes, +f: L.Files, +target: X.Bytes) -> Type:
+  @tail: X.Bytes -> {reply == Con{Sd.Byte.from_u32(82), tail} : X.Bytes} ->
+    Sigma<List<&2, Bk.Def>, ds => Sigma<List<&2, X.Bytes>, roots => Sigma<{Spec.book(f, roots) == Dm.Emitted.ok{ds} : Dm.Emitted}, _ =>
+      Sigma<List<&2, X.Bytes>, ks => Spec.Told(reply, ks, Spec.Part(ds, ks, Dm.Kernel.name(target, Dm.Defs.trie(ds, Nm.Trie.empty{}))))>>>>
+
 # the state that a server opens in. It takes a value: with a name in its place, no check has to build the server
 def Spec.open(u: Unit) -> Dm.Demand:
   match u:
@@ -262,6 +273,7 @@ def Spec.open(u: Unit) -> Dm.Demand:
 
 # LAW: from any state of the server, a check all that replies with rows has one row for each def of the book of the current
 # source, and when it is done and each row is found, that book is good
+
 law check_all_found_is_good:
   for +u: Unit
   for +cs: List<&2, Dm.Cmd>
@@ -332,3 +344,10 @@ law kept_check_equals_fresh_after_edits:
     Dm.Files.apply_edits(es, L.Kept.f(Dm.Kept.no_host(L.Kept.first(bundle)))),
     final_roots,
     fuel)
+
+law check_cone_found_is_good:
+  for +u: Unit
+  for +cs: List<&2, Dm.Cmd>
+  for +target: X.Bytes
+  for +fuel: U32
+  Spec.Answers.cone(Spec.said(Dm.Server.step(Spec.run(cs, Spec.open(u)), Dm.Cmd.check{Dm.Scope.cone{}, target, fuel})), Spec.files(cs), target)
