@@ -146,11 +146,11 @@ def put_ok(
   +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +fr: P.Full(S.Row, d, rows), rk: St.Rows.Ok(True{}, M, w, w, rows),
   +hs: Ar.All<S.Head, h => St.HeadOk<True{}, w, g, h>, heads>, +j: Nat, +hj: {Nat.is_lt(j, St.Nc(w)) == True{} : Bool},
   +m: U32, +a: U32, +b: U32, +c: U32, +n0: U32, in: Mg.In<w, Mg.Ent{U32.or(U.U(Nat.add(j, M)), 2147483648), m, a, b, c}>, +eo: {P.At(S.Row, rows, U.U(Nat.add(j, M))) == S.Row{m, a, b, c, n0} : S.Row}
-) -> Filled<M, w, d, g, S.Finder.put_row((Ar.arr(S.Row, rows), P.At(S.Row, rows, U.U(Nat.add(j, M)))), Ar.arr(S.Head, heads), U.U(Nat.add(j, M)), g)>:
+) -> Filled<M, w, d, g, S.Finder.put_row((Ar.arr(S.Row, rows), P.At(S.Row, rows, U.U(Nat.add(j, M)))), Ar.arr(S.Head, heads), U.U(Nat.add(j, M)), g, 2147483648)>:
   match bd:
     case Bounds{+hb, +hc, +tm}:
       +p = Nat.add(j, M)
-      %Equal.sym(S.Row, P.At(S.Row, rows, U.U(p)), S.Row{m, a, b, c, n0}, eo) : Filled<M, w, d, g, S.Finder.put_row((Ar.arr(S.Row, rows), _), Ar.arr(S.Head, heads), U.U(p), g)>
+      %Equal.sym(S.Row, P.At(S.Row, rows, U.U(p)), S.Row{m, a, b, c, n0}, eo) : Filled<M, w, d, g, S.Finder.put_row((Ar.arr(S.Row, rows), _), Ar.arr(S.Head, heads), U.U(p), g, 2147483648)>
       +i = U.U(p)
       +h = U32.and(S.Hash.of(U32.or(U32.shrn(m, 27n), U32.shln(S.Mask.keep(m), 5n)), a, b, c), S.Mask.large())
       +n1 = S.Head.ref(P.At(S.Head, heads, h), g)
@@ -160,7 +160,7 @@ def put_ok(
       +hq = R.lt_le_lt(p, Nat.add(St.Nc(w), M), P.Pow(d), add_lt(j, St.Nc(w), M, hj), hc)
       +hf = Kp.pow_fits(d, hd)
       +nx = Ch.head_num(True{}, w, g, P.At(S.Head, heads, h), P.at_all(S.Head, y => St.HeadOk<True{}, w, g, y>, heads, h, hs))
-      %Equal.sym(Array<S.Head> & S.Head, Array.get(S.Head, Ar.arr(S.Head, heads), h), (Ar.arr(S.Head, heads), P.At(S.Head, heads, h)), P.get_is(S.Head, heads, h)) : Filled<M, w, d, g, S.Finder.put(_, Ar.arr(S.Row, rows), i, g, h, m, a, b, c)>
+      %Equal.sym(Array<S.Head> & S.Head, Array.get(S.Head, Ar.arr(S.Head, heads), h), (Ar.arr(S.Head, heads), P.At(S.Head, heads, h)), P.get_is(S.Head, heads, h)) : Filled<M, w, d, g, S.Finder.put(_, Ar.arr(S.Row, rows), i, g, h, m, a, b, c, 2147483648)>
       %Equal.sym(Array<S.Row>, Array.set(S.Row, Ar.arr(S.Row, rows), i, v), Ar.arr(S.Row, P.With(S.Row, rows, i, v)), P.set_is(S.Row, rows, i, v)) : Filled<M, w, d, g, (_, Array.set(S.Head, Ar.arr(S.Head, heads), h, x))>
       %Equal.sym(Array<S.Head>, Array.set(S.Head, Ar.arr(S.Head, heads), h, x), Ar.arr(S.Head, P.With(S.Head, heads, h, x)), P.set_is(S.Head, heads, h, x)) : Filled<M, w, d, g, (Ar.arr(S.Row, P.With(S.Row, rows, i, v)), _)>
       Filled{
@@ -175,10 +175,10 @@ def step_ok(
   +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +fr: P.Full(S.Row, d, rows), +rk: St.Rows.Ok(True{}, M, w, w, rows),
   +hs: Ar.All<S.Head, h => St.HeadOk<True{}, w, g, h>, heads>, +j: Nat, +hj: {Nat.is_lt(j, St.Nc(w)) == True{} : Bool},
   e: R.Entry<True{}, w, w, rows, Nat.add(j, M)>
-) -> Filled<M, w, d, g, S.Finder.put_row(Array.get(S.Row, Ar.arr(S.Row, rows), U.U(Nat.add(j, M))), Ar.arr(S.Head, heads), U.U(Nat.add(j, M)), g)>:
+) -> Filled<M, w, d, g, S.Finder.put_row(Array.get(S.Row, Ar.arr(S.Row, rows), U.U(Nat.add(j, M))), Ar.arr(S.Head, heads), U.U(Nat.add(j, M)), g, 2147483648)>:
   match e:
     case R.Entry{+m, +a, +b, +c, +n0, in, eo, op, nx}:
-      %Equal.sym(Array<S.Row> & S.Row, Array.get(S.Row, Ar.arr(S.Row, rows), U.U(Nat.add(j, M))), (Ar.arr(S.Row, rows), P.At(S.Row, rows, U.U(Nat.add(j, M)))), P.get_is(S.Row, rows, U.U(Nat.add(j, M)))) : Filled<M, w, d, g, S.Finder.put_row(_, Ar.arr(S.Head, heads), U.U(Nat.add(j, M)), g)>
+      %Equal.sym(Array<S.Row> & S.Row, Array.get(S.Row, Ar.arr(S.Row, rows), U.U(Nat.add(j, M))), (Ar.arr(S.Row, rows), P.At(S.Row, rows, U.U(Nat.add(j, M)))), P.get_is(S.Row, rows, U.U(Nat.add(j, M)))) : Filled<M, w, d, g, S.Finder.put_row(_, Ar.arr(S.Head, heads), U.U(Nat.add(j, M)), g, 2147483648)>
       put_ok(M, w, d, hd, bd, g, rows, heads, fr, rk, hs, j, hj, m, a, b, c, n0, in, eo)
 
 # All rows
@@ -202,16 +202,16 @@ def end_ok(+p: Nat, +l: Nat, +M: Nat, h: {Nat.is_le(p, l) == True{} : Bool}) -> 
 def fill_ok(
   k: Nat, end: Bool, +M: Nat, +w: Mg.Rows, +d: Nat, +hd: {Nat.is_le(d, 24n) == True{} : Bool}, +bd: Bounds<M, w, d>, +g: U32,
   -r: Array<S.Row> & Array<S.Head>, f: Filled<M, w, d, g, r>, +j: Nat, he: {Bool.or(end, Nat.is_lt(j, St.Nc(w))) == True{} : Bool}
-) -> Filled<M, w, d, g, S.Finder.fill(k, end, r, U.U(Nat.add(j, M)), U.U(Nat.add(St.Nc(w), M)), g)>:
+) -> Filled<M, w, d, g, S.Finder.fill(k, end, r, U.U(Nat.add(j, M)), U.U(Nat.add(St.Nc(w), M)), g, 2147483648)>:
   match k end f:
     case 0n _ f:
       f
     case 1n+k True{} f:
       f
     case 1n++k False{} Filled{+rows, +heads, e, +fr, +rk, +hs}:
-      %Equal.sym(Array<S.Row> & Array<S.Head>, r, (Ar.arr(S.Row, rows), Ar.arr(S.Head, heads)), e) : Filled<M, w, d, g, S.Finder.fill(1n+k, False{}, _, U.U(Nat.add(j, M)), U.U(Nat.add(St.Nc(w), M)), g)>
+      %Equal.sym(Array<S.Row> & Array<S.Head>, r, (Ar.arr(S.Row, rows), Ar.arr(S.Head, heads)), e) : Filled<M, w, d, g, S.Finder.fill(1n+k, False{}, _, U.U(Nat.add(j, M)), U.U(Nat.add(St.Nc(w), M)), g, 2147483648)>
       +hj = he
       fill_ok(k, U32.is_eq(U.U(Nat.add(1n+j, M)), U.U(Nat.add(St.Nc(w), M))), M, w, d, hd, bd, g,
-        S.Finder.put_row(Array.get(S.Row, Ar.arr(S.Row, rows), U.U(Nat.add(j, M))), Ar.arr(S.Head, heads), U.U(Nat.add(j, M)), g),
+        S.Finder.put_row(Array.get(S.Row, Ar.arr(S.Row, rows), U.U(Nat.add(j, M))), Ar.arr(S.Head, heads), U.U(Nat.add(j, M)), g, 2147483648),
         step_ok(M, w, d, hd, bd, g, rows, heads, fr, rk, hs, j, hj, R.entry(True{}, M, w, w, rows, j, hj, rk)),
         1n+j, end_ok(1n+j, St.Nc(w), M, K.lt.le(j, St.Nc(w), hj)))

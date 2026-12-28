@@ -408,19 +408,19 @@ def Mask.small() -> U32:
 def Mask.large() -> U32:
   1048575
 
-def Finder.put(r: Array<Head> & Head, rows: Array<Row>, +i: U32, +g: U32, +h: U32, +m: U32, a: U32, b: U32, c: U32) -> Array<Row> & Array<Head>:
+def Finder.put(r: Array<Head> & Head, rows: Array<Row>, +i: U32, +g: U32, +h: U32, +m: U32, a: U32, b: U32, c: U32, new: U32) -> Array<Row> & Array<Head>:
   (heads, x) = r
   (Array.set(Row, rows, i, Row{m, a, b, c, Head.ref(x, g)}),
-   Array.set(Head, heads, h, Head{g, Ref.of(U32.shrn(m, 27n), i, Mask.loose(m), 2147483648)}))
+   Array.set(Head, heads, h, Head{g, Ref.of(U32.shrn(m, 27n), i, Mask.loose(m), new)}))
 
-def Finder.put_row(r: Array<Row> & Row, heads: Array<Head>, i: U32, g: U32) -> Array<Row> & Array<Head>:
+def Finder.put_row(r: Array<Row> & Row, heads: Array<Head>, i: U32, g: U32, new: U32) -> Array<Row> & Array<Head>:
   (rows, x) = r
   Row{+m, +a, +b, +c, _} = x
   +h = U32.and(Hash.of(U32.or(U32.shrn(m, 27n), U32.shln(Mask.keep(m), 5n)), a, b, c), Mask.large())
-  Finder.put(Array.get(Head, heads, h), rows, i, g, h, m, a, b, c)
+  Finder.put(Array.get(Head, heads, h), rows, i, g, h, m, a, b, c, new)
 
-# puts the terms from i to n in a finder with a new stamp and the large mask
-def Finder.fill(k: Nat, end: Bool, r: Array<Row> & Array<Head>, +i: U32, +n: U32, +g: U32) -> Array<Row> & Array<Head>:
+# puts the terms from i to n in a finder with a new stamp and the large mask; new: bit 31 when they are of a check
+def Finder.fill(k: Nat, end: Bool, r: Array<Row> & Array<Head>, +i: U32, +n: U32, +g: U32, +new: U32) -> Array<Row> & Array<Head>:
   match k end r:
     case 0n _ r:
       r
@@ -429,7 +429,7 @@ def Finder.fill(k: Nat, end: Bool, r: Array<Row> & Array<Head>, +i: U32, +n: U32
     case 1n+p False{} r:
       (rows, heads) = r
       +j = U32.inc(i)
-      Finder.fill(p, U32.is_eq(j, n), Finder.put_row(Array.get(Row, rows, i), heads, i, g), j, n, g)
+      Finder.fill(p, U32.is_eq(j, n), Finder.put_row(Array.get(Row, rows, i), heads, i, g, new), j, n, g, new)
 
 def Finder.grown(r: Array<Row> & Array<Head>, weak: Array<Weak>, n: U32, g: U32, new: U32, left: U32, w: World, t: U32) -> St & U32:
   (rows, heads) = r
@@ -442,10 +442,10 @@ def World.mark(w: World) -> World & U32:
 
 # the stamp of a def is even: with the large finder it is the odd one after it. The weak heads and the
 # comparisons that were kept are forgotten then, once for a def
-def Finder.grow.at(mw: World & U32, rows: Array<Row>, heads: Array<Head>, weak: Array<Weak>, +n: U32, g: U32, new: U32, left: U32, t: U32) -> St & U32:
+def Finder.grow.at(mw: World & U32, rows: Array<Row>, heads: Array<Head>, weak: Array<Weak>, +n: U32, g: U32, +new: U32, left: U32, t: U32) -> St & U32:
   (w, mark) = mw
   +g2 = U32.inc(g)
-  Finder.grown(Finder.fill(Steps.of(n), False{}, (rows, heads), mark, n, g2), weak, n, g2, new, left, w, t)
+  Finder.grown(Finder.fill(Steps.of(n), False{}, (rows, heads), mark, n, g2, new), weak, n, g2, new, left, w, t)
 
 # t: the term that was just made
 def Finder.grow(full: Bool, rows: Array<Row>, heads: Array<Head>, mask: U32, weak: Array<Weak>, n: U32, g: U32, new: U32, left: U32, w: World, t: U32) -> St & U32:
