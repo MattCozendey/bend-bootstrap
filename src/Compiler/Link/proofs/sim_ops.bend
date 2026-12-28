@@ -26,6 +26,7 @@ import ./ops_tag.bend as Ot
 import ./ops_nat.bend as On
 import ./ops_u32.bend as Ou
 import ./ops_div.bend as Od
+import ./ops_u.bend as Ow
 import ./ctors.bend as Ct
 import ./finds.bend as Fi
 import ./uses.bend as Us
@@ -460,6 +461,14 @@ def mid(o: Nt.Op, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: 
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Op.arr{}:
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Op.share{}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Op.keep{}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Op.own{}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Op.fresh{}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Op.count{}:
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Op.from{}:
@@ -588,6 +597,14 @@ def fin(o: Nt.Op, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: 
       Oy.num(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
     case Nt.Op.arr{}:
       Oy.arr(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
+    case Nt.Op.share{}:
+      Ow.share(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
+    case Nt.Op.fresh{}:
+      Ow.fresh(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
+    case Nt.Op.keep{}:
+      Ow.keep(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
+    case Nt.Op.own{}:
+      Ow.own(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
     case Nt.Op.count{}:
       Oy.count(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
     case Nt.Op.from{}:

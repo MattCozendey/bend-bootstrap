@@ -140,6 +140,24 @@ def unique(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {Fg.Bit(U32.shrn(Em.Hi
   both(k, f, x => y => {Fg.Bit(U32.shrn(Em.Hi(x, y), 6n)) == Fg.Bit(U32.shrn(y, 6n)) : Bool}, hk, hf, a => g =>
     (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {Fg.Bit(U32.shrn(_, 6n)) == Fg.Bit(U32.shrn(Fl(g), 6n)) : Bool}; tag.unique(a, g) : {Fg.Bit(U32.shrn(Em.Hi(Kd(a), Fl(g)), 6n)) == Fg.Bit(U32.shrn(Fl(g), 6n)) : Bool}))
 
+def ones.or(n: Nat, a: Word(n)) -> {Word.or(n, a, W.ones(n)) == W.ones(n) : Word(n)}:
+  match n a:
+    case 0n WNil{}:
+      {==}
+    case 1n++p WCon{+x, +t}:
+      W.con2.eq(p, Bool.or(x, True{}), True{}, Word.or(p, t, W.ones(p)), W.ones(p), K.or.t(x), ones.or(p, t))
+
+def tag.orm(+a: Word(25n), +f: Word(7n)) -> {U32.or(Tag(a, f), 4294967231) == U32.or(Fl(f), 4294967231) : U32}:
+  +m = {Sd.Word.low(7n, 25n, H.bits(4294967231)) : Word(7n)}
+  %Equal.sym(Word(32n), Word.or(32n, W.cat(7n, 25n, f, a), W.cat(7n, 25n, m, W.ones(25n))), W.cat(7n, 25n, Word.or(7n, f, m), Word.or(25n, a, W.ones(25n))), W.or.cat(7n, 25n, f, m, a, W.ones(25n))) : {U32{_} == U32.or(Fl(f), 4294967231) : U32}
+  %Equal.sym(Word(25n), Word.or(25n, a, W.ones(25n)), W.ones(25n), ones.or(25n, a)) : {U32{W.cat(7n, 25n, Word.or(7n, f, m), _)} == U32.or(Fl(f), 4294967231) : U32}
+  %Equal.sym(Word(32n), Word.or(32n, W.cat(7n, 25n, f, Word.zero(25n)), W.cat(7n, 25n, m, W.ones(25n))), W.cat(7n, 25n, Word.or(7n, f, m), Word.or(25n, Word.zero(25n), W.ones(25n))), W.or.cat(7n, 25n, f, m, Word.zero(25n), W.ones(25n))) : {U32{W.cat(7n, 25n, Word.or(7n, f, m), W.ones(25n))} == U32{_} : U32}
+  {==}
+
+def orm(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {U32.or(Em.Hi(k, f), 4294967231) == U32.or(f, 4294967231) : U32}:
+  both(k, f, x => y => {U32.or(Em.Hi(x, y), 4294967231) == U32.or(y, 4294967231) : U32}, hk, hf, a => g =>
+    (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {U32.or(_, 4294967231) == U32.or(Fl(g), 4294967231) : U32}; tag.orm(a, g) : {U32.or(Em.Hi(Kd(a), Fl(g)), 4294967231) == U32.or(Fl(g), 4294967231) : U32}))
+
 # a mask of flags
 def tag.mask(+a: Word(25n), +f: Word(7n), +m: Word(7n)) -> {U32.and(Tag(a, f), Fl(m)) == U32.and(Fl(f), Fl(m)) : U32}:
   %Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, f, a), W.cat(7n, 25n, m, Word.zero(25n))), W.cat(7n, 25n, Word.and(7n, f, m), Word.and(25n, a, Word.zero(25n))), W.and.cat(7n, 25n, f, m, a, Word.zero(25n))) : {U32{_} == U32.and(Fl(f), Fl(m)) : U32}
