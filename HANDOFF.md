@@ -61,10 +61,10 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 | L1-L4 | A lone lane does what the shader's meaning says (`Machine/proofs/turn.bend`, `lone`) | proven |
 | L5 | Other lanes change nothing, any number, any order (`Machine/proofs/dispatch.bend`, `dispatch`; `Spirv/shared/proofs/order.bend`) | proven |
 | L6 | What each operation of the machine does (`Machine/proofs/{does,results,changes,tests}.bend`) | proven, but for floats |
-| L6 floats | The 9 operations on floats (`Machine/proofs/floats/law.bend`) | 6/9 proven (`convert`, `floor`, `ceil`, `trunc`, `mul`, `sqrt`); 3 left (`add`, `sub`, `div`) |
+| L6 floats | The 9 operations on floats (`Machine/proofs/floats/law.bend`) | 7/9 proven (`convert`, `floor`, `ceil`, `trunc`, `mul`, `sqrt`, `div`); 2 left (`add`, `sub`) |
 | L7 lower | The host's run is that of a small model (`Machine/proofs/host/law.bend`: `ends`, `early`, `goes_on`) | proven (`Machine/proofs/host/proof.bend`, 39 defs ok, 1.5 s) |
 | L7 upper | A program does not see where a dispatch ends (`Machine/proofs/host/awake.bend`: `wake`, `going`, `ending`) | proven |
-| L8 | Native's run is the machine's run | started (`Link/proofs/{rel,state}.bend`), design below |
+| L8 | Native's run is the machine's run | in progress (`Link/proofs/{rel,decode,state}.bend` proven) |
 | L9 | Start code, turn code, the host's answers => the four laws | open |
 
 **The meeting point** is `Machine/proofs/host/model.bend`: one step is one turn of the machine, or what the host does between two dispatches. L7 lower goes from the real host to it. L8 and L9 go from Native to it.
@@ -73,15 +73,15 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 
 **L7 lower: DONE.** `Machine/proofs/host/proof.bend` fills `Lw.ends`, `Lw.early`, and `Lw.goes_on` (39 defs, `ok=39 fail=0` in 1.5 s via `chk.sh`). Abstracting `Lw.Host(...)` in `run.is` and `early.run` avoided expanding the fixed shader tree during conversion checks.
 
-**L6 floats, what is left.** Proven parts, in `Machine/proofs/floats/`, in the order of imports: `linear`, `group` (solvers for Nat and for sums of U32), `digits`, `nearest`, `numbers`, `finish`, `length`, `half`, `round`, `put`, `rounded`, `meet` (the machine's rounding is the one of `src/Shared/f32.bend`), `class`, `view` (what the machine reads in a word), `state`, `rround`, `floats` (plumbing from `St.Ends` on `Body(f)` to `Lw.Law(f)` for all 9 ops, `ok=5 fail=0`), `convert` (`Lw.Law(F32.Flo.convert{})`, `ok=12 fail=0` in 1.5 s), `whole` (`floor`, `ceil`, `trunc`, `ok=100 fail=0` in 1.7 s), `mul` (`Lw.Law(F32.Flo.mul{})`, `ok=103 fail=0` in 11.5 s), `root` (`Lw.Law(F32.Flo.sqrt{})`, `ok=127 fail=0` in 12.6 s). What is left: `add`, `sub`, `div`. No counterexample is known.
+**L6 floats, what is left.** Proven parts, in `Machine/proofs/floats/`, in the order of imports: `linear`, `group` (solvers for Nat and for sums of U32), `digits`, `nearest`, `numbers`, `finish`, `length`, `half`, `round`, `put`, `rounded`, `meet` (the machine's rounding is the one of `src/Shared/f32.bend`), `class`, `view` (what the machine reads in a word), `state`, `rround`, `floats` (plumbing from `St.Ends` on `Body(f)` to `Lw.Law(f)` for all 9 ops, `ok=5 fail=0`), `convert` (`Lw.Law(F32.Flo.convert{})`, `ok=12 fail=0` in 1.5 s), `whole` (`floor`, `ceil`, `trunc`, `ok=100 fail=0` in 1.7 s), `mul` (`Lw.Law(F32.Flo.mul{})`, `ok=103 fail=0` in 11.5 s), `root` (`Lw.Law(F32.Flo.sqrt{})`, `ok=127 fail=0` in 12.6 s), `div` (`Lw.Law(F32.Flo.div{})`, `ok=138 fail=0` in 18.0 s). What is left: `add`, `sub`. No counterexample is known.
 - `half.bend` and `rround.bend` are generated text. Helper scripts (`mac.py`, `runlib.py`, etc.) were copied to the conversation scratch folder.
 
 **Lean kernel fuel finding (tested early).** Running `Verdict.lean` directly on `Machine/proofs/{module,tree,checks}.bend` showed that the 4 closed-computation `{==}` proofs over the full `Machine.shader()` (`module.bend: valid`, `tree.bend: tree`, `checks.bend: ok`, `checks.bend: fresh`) hit `out of fuel` in `bendtt.lean` (all ~2419 other defs pass). Replace those 4 proofs with structural/chunked proofs before wiring into `src/main.bend`.
 
 **L8, what to write, in this order**
 1. DONE, `Link/proofs/rel.bend`. Relation of words `Is(n, w, lo, hi)`: the two halves are the numbers that `Code.Wd.ref` with `Link.Word32.number` gives for `w`. Of `raw` bytes only the first ones are known. The WASM twin to read, not to import: `src/Compiler/Wasm/Link/proofs/rel.bend`.
-2. PARTLY DONE, `Link/proofs/state.bend`. Relation of states: registers, cells, arrays and counts of pages. `words.low` proves that cells and arrays do not change under `Lows`. Still open: the same for the registers and the counts, which are in control from the word 16 on (32 bits), so above the 12 low words; the frames and the calls that have not returned; `Word32.number` for a label and a place (WASM's twins are in its `rel.bend`).
-3. A lemma that the words of `Code.Modes.instr` decode to `Step.Ins`.
+2. MOSTLY DONE, `Link/proofs/state.bend` (`ok=47 fail=0` in 0.1 s). Relation of states: registers, cells, arrays and counts of pages; `At` slot arithmetic, `Lows` preservation (`is.low`, `code.low`, `counts.low`, `words.low.ctl`), and 64-bit `T.Puts` preservation/update (`words.put.snoc`, `is.put.ctl`, `code.put.ctl`, `calm.put.ctl`). Still open: frames and pending calls; `Word32.number` for labels and places.
+3. DONE, `Link/proofs/decode.bend` (`ok=40 fail=0` in 0.1 s). `instr` proves that the four words of `Code.Modes.instr` decode to `Step.Ins`.
 4. One operation from end to end, for example `move`. Only then split the rest: operations and tests; blocks, calls and jumps; numbers of names and places; start, turn and the host's statuses.
 - Shape of the theorem: when `Ins.run(n, ...)` gives r, there are at most bound(n) steps of the model that lead to the state of r (`ret`), to the status 6 (`trap`), or that still go on (`more`). Nothing for `wrong`.
 - Shared theorems that rule out `wrong` and invalid programs: `src/Compiler/Select/proofs/spec.bend` (`a_run_is_never_wrong`, `a_program_is_valid`, `a_run_has_enough_memory`), `src/Compiler/proofs/core.bend` (`sound`, `complete`), `src/Compiler/proofs/memory.bend` (`enough`).
