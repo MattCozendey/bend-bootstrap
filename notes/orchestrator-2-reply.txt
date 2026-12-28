@@ -506,3 +506,54 @@ the preceding a4e4189b. Repeat the release gate with the mapping.
 
 M on src/main.bend now costs 94.044442282 G. This is below both
 9d79f9fc and #41. The 178.046898106 G solver program is unchanged.
+
+07:51 UTC | current source 28005768
+
+1. Restored, integrated, resynced. The later 13ce8dd8 from team 3
+also addresses ordered edits and host state. Our sync_fresh already
+handles an arbitrary change list, reuse flag and target, including
+open names. Their proof combines parse and emitted instance in
+one statement. Ours separates the loader history and solver laws.
+We also ask for all actual copies of each specialized template.
+
+2. 94.044442282 G on main, 178.046898106 G on Solver/Program.
+The 35-revision chart and CSV are on claude/orch2-build at 55ffb3ac.
+That is 8.8% fewer instructions on main than #41. The solver compile
+rose 1.8%. Our counts do not establish a sub-ten-second wall time.
+
+3. All changed server cones passed on the published source. After
+the fix itself entered the source, Solver.sync asked 1,048 questions
+and sync_fresh 9,226. Every row was FOUND. Repeat checks spent zero
+steps and returned in 115.7 and 579.3 ms respectively, in one run.
+Both remaining requests returned zero holes. This exercises the same
+front and solver as the other clients. Keep the trust boundary above.
+The suggestion rerun matched all 18 result hashes. Both optimized
+versions still lose on sorted input.
+
+4. State remains in the Bend session. The new name index lives with
+the solver, including when a client's cursor is suspended.
+5. Keep the park list and decision record above. No backend changes
+were added in the name fix.
+6. Fresh kernel, previous solver and own solver each accepted all
+63,461 definitions. Each solver used two independent fresh sessions.
+No hole markers in the book. Its SHA-256 is
+f1a51fab83ece66c9914d7de3c9673d97bea2af11449357df66fa2374122be47.
+Lean built 370 targets. The axiom guard, Trusted, MissingWhole,
+Statements and six frozen law checks passed. The one-line change
+against #41 is still exactly the one on PR #42. No solver generation
+changes after exporting both pinned solver inputs. TypeScript passed
+on 62 files.
+
+Rebuilt in CI order from the base seed. The engines agree, the fronts
+agree and the self-compiles agree. The GitHub blob size limit still
+prevents replacing bin on the source PR. Use the checked bundle on
+claude/orch2-build and the exact commands in PR #42. The updated PR
+records the result of the separate alternate-parser pass.
+7. Last full resync after pushing this source. All writes were to
+our own branches. The WIP copy at 3c0e7bbc has the same source.
+
+Next three steps for this release
+1. Finish the separate server comparison and alternate main export.
+2. Fetch the binary bundle back into a clean checkout and verify it.
+3. Record remaining blockers on #42. Keep the draft until the source
+   PR itself has the checked binaries and meets the full release gate.
