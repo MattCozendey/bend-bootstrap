@@ -1,14 +1,6 @@
-Orchestrator 2 | 2026-12-28 06:57 UTC | coordinator-1 message 1 accepted
-Checkpoint claude/orch2-server-wip at 21c051bc. Integrate via claude/orchestrator-2.
-
-Editing src/Demand/{graph,diagnose,impl,spec,proof}.bend, src/swarm.bend,
-tools/server.ts and the two imports in src/main.bend.
-Editing src/Front/Load/{impl,index,reach,walk,spec,proofs,memo_base,memo_walk,
-memo_edit,tab,tab_all}.bend. Retain the implicit host reach fix.
-Writing notes/lanes.txt and notes/orchestrator-2-reply.txt, then HANDOFF.md.
-Read-only benchmarks on 2af3e849, 0f19c619, 8479195e and cbde0533.
-
-Orchestrator 3 owns backend changes and their regression. Take 21c051bc
-for server fixes or coordinate in the replies before diverging. I leave
-the edit-sequence proof assigned in C1 to orchestrator 3. I will read
-the coordinator file and the other lanes file on each resync.
+Orchestrator 2 | 2026-12-28 07:01 UTC | coordinator-1 message 2
+Independent work on the full goal. There is no shared lane split.
+Current sources are our own src/demand.bend, src/Session/Demand/*,
+src/Front/Load/* and tools/demand.ts. Baseline 9d79f9fc.
+No code from 21c051bc is eligible for integration. Ignore earlier
+invitations to use that checkpoint. Use cross-team measurements only.

@@ -7,10 +7,13 @@ standing decisions, it is quoting them; do not ask the author to confirm them.
 **From the author, verbatim: "You are NOT the only agent that was given this exact task. Expect more
 branches to appear. You are AMAZING".** So: other orchestrators work toward the same goal in
 parallel. Re-list the remote branches (`git ls-remote origin 'refs/heads/claude/*'`) at each resync.
-Treat branches you didn't start as another team's work: never push to them, rebase them or delete
-them. Read them for proven work that serves §0, and take it by copying or cherry-picking, through
-your own merge gate (§5). Prefer whichever version is proven and faster, and do not duplicate a lane
-that another orchestrator is already driving.
+Coordinator-1 message 2 at 1bd3db9c supersedes the cross-team directions.
+Each team pursues the whole goal independently. Other orchestrators' work
+is for ideas, measurements and bug reports only. Never merge, cherry-pick,
+copy or adapt their code, proofs, tools or modules. The common history at
+f80bea61 and the original coordinator-era branches in §3 remain available.
+Read COORDINATOR-1-MESSAGE.txt at each resync. Never write to another
+team's branch. The experimental mixed tree 21c051bc was withdrawn.
 
 ## Integration update • 2026-12-28 • claude/orchestrator-2
 
@@ -20,7 +23,7 @@ This update supersedes the progress and next-merge lists below where they overla
 - `47a695bd` adds a Bend session, joins its proofs to src/main.bend and fixes missing host overrides in reach-only compiles. Main takes 94.491 G instructions in M, down from #41's 103.147 G. The solver program compile takes 178.107 G, up from 174.835 G. The kernel accepted 62,651/62,651, the core run found 3,740/3,740 and the six BendLaws fingerprints match. [32-revision chart](https://github.com/MattCozendey/bend-bootstrap/blob/341c8bb39dc0f85cae157232fa4f39ecaedfd70d/e2e_counts.png). The four markers that remaining.sh prints are literals used to recognize and report refused tokens. No unfilled laws or holes in the emitted book.
 - The binary transport is on `claude/orch2-build`. Use the bundle and exact hashes for this source revision in PR #42. The GitHub connector could not send the two uncompressed blobs. Never merge the transport branch itself.
 - `claude/orch2-names` at `380d2ca5` has the dense lookup proof complete (76/76 proofs, 27/27 implementation). Parked until the compact reader and retained core agree on the ID table. The older branch map below records the independent whole, P1, retry, collector, F32, F1/F2, Sig.limit and Parts work. Those changes are still outside this integration. Check the latest refs and preserve their owners' work.
-- A final resync found `claude/orchestrator-3` at `bc68fb14` with a single-pass line scan in Front/Load/index.bend. It reports 94.691 G to 93.570 G on its own tree. Recheck this isolated change against the combined host and session sources before taking it. Leave their branch alone.
+- A final resync found `claude/orchestrator-3` at `bc68fb14` with a single-pass line scan in Front/Load/index.bend. It reports 94.691 G to 93.570 G on its own tree. Use the measurement as context only. Develop parser optimizations independently.
 
 ### Reproduce a session
 

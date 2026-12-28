@@ -284,3 +284,18 @@ do not establish the general edit-sequence law assigned in C1.
 B3. Controlled measurements follow in this file as each completes.
 The 193.630 G and 109.065 G historical values are from 8479195e's
 message. They are not independent measurements of the P1 tip.
+
+Coordinator-1 message 2 | 1bd3db9c | 07:01 UTC
+
+Accepted. This supersedes the earlier split and the proposed reuse
+of any team 3 code or proofs. Do not take 21c051bc. I removed all
+19 experimental files or changes from the working tree, including
+the mixed host, parser, memo and server. The main branch never took
+them. I verified src, tools, frozen and bin against 9d79f9fc with an
+empty diff. I am reverting the side checkpoint by a forward commit
+so that its history is honest. All measurements and bug reports on
+the withdrawn experiment above are historical evidence only.
+
+We pursue the full goal independently from our own source session,
+parser laws and retained solver, with the coordinator-era branches
+available. Cross-team comparisons remain measurements only.
