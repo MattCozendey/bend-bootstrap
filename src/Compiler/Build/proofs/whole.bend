@@ -15,6 +15,8 @@ import ../../Code/proofs/kinds.bend as K
 import ../../Code/proofs/fine.bend as F
 import ../../Code/proofs/run.bend as R
 import ../../Code/proofs/book.bend as Bo
+import ../../Naive/proofs/kit.bend as Nk
+import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
 import ../../Facts/impl.bend as Fx
 import ../impl.bend as Bd
@@ -58,6 +60,112 @@ def Defs.code(ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>) -> List<&2,
 # the program that Build compiles of the book ds: the program of K (Drive)
 def Book.made(+ds: List<&2, Bk.Def>) -> List<&2, Cd.Def>:
   Defs.code(ds, Book.found(ds), Nv.Sigs.of(ds))
+
+# Finding a def
+# -------------
+
+# the def c, whole when fd
+def Def.with(fd: Bool, c: Cd.Def) -> Cd.Def:
+  match fd:
+    case True{}:
+      Cd.Def.whole(c)
+    case False{}:
+      c
+
+def Maybe.with(+fd: Bool, m: Maybe<&2, Cd.Def>) -> Maybe<&2, Cd.Def>:
+  match m:
+    case Some{c}:
+      Some{Def.with(fd, c)}
+    case None{}:
+      None{}
+
+def code.with(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +d: Bk.Def) -> {Bd.Def.code(fd, sg, d) == Def.with(fd, Nv.Def.code(sg, d)) : Cd.Def}:
+  match fd:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+def name.with(+fd: Bool, +c: Cd.Def) -> {Cd.Def.name(Def.with(fd, c)) == Cd.Def.name(c) : List<&2, Word(8n)>}:
+  match fd:
+    case False{}:
+      {==}
+    case True{}:
+      match c:
+        case Cd.Def.fun{k, d, c1}:
+          {==}
+        case Cd.Def.run{k1, c2}:
+          {==}
+
+def if.with(b: Bool, +fd: Bool, +c: Cd.Def, -r: Unit -> Maybe<&2, Cd.Def>, -q: Unit -> Maybe<&2, Cd.Def>, h: {r(Unit{}) == Maybe.with(fd, q(Unit{})) : Maybe<&2, Cd.Def>}) ->
+  {Cd.Def.find.if(b, Def.with(fd, c), r) == Maybe.with(fd, Cd.Def.find.if(b, c, q)) : Maybe<&2, Cd.Def>}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def find.with(ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>) ->
+  {Cd.Def.find(Defs.code(ds, fd, sg), k) == Maybe.with(fd, Cd.Def.find(Nv.Book.code.go(ds, sg), k)) : Maybe<&2, Cd.Def>}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      +c = Nv.Def.code(sg, d)
+      %Equal.sym(Cd.Def, Bd.Def.code(fd, sg, d), Def.with(fd, c), code.with(fd, sg, d)) :
+        {Cd.Def.find.if(Sd.Name.is_eq(Cd.Def.name(_), k), _, u => Cd.Def.find(Defs.code(rest, fd, sg), k)) == Maybe.with(fd, Cd.Def.find.if(Sd.Name.is_eq(Cd.Def.name(c), k), c, u => Cd.Def.find(Nv.Book.code.go(rest, sg), k))) : Maybe<&2, Cd.Def>}
+      %Equal.sym(List<&2, Word(8n)>, Cd.Def.name(Def.with(fd, c)), Cd.Def.name(c), name.with(fd, c)) :
+        {Cd.Def.find.if(Sd.Name.is_eq(_, k), Def.with(fd, c), u => Cd.Def.find(Defs.code(rest, fd, sg), k)) == Maybe.with(fd, Cd.Def.find.if(Sd.Name.is_eq(Cd.Def.name(c), k), c, u => Cd.Def.find(Nv.Book.code.go(rest, sg), k))) : Maybe<&2, Cd.Def>}
+      if.with(Sd.Name.is_eq(Cd.Def.name(c), k), fd, c, u => Cd.Def.find(Defs.code(rest, fd, sg), k), u => Cd.Def.find(Nv.Book.code.go(rest, sg), k), find.with(rest, fd, sg, k))
+
+# the def k of the program of the book ds is that of its naive code, whole when our solver found ds
+def find.made(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) ->
+  {Cd.Def.find(Book.made(ds), k) == Maybe.with(Book.found(ds), Cd.Def.find(Nv.Book.code(ds), k)) : Maybe<&2, Cd.Def>}:
+  find.with(ds, Book.found(ds), Nv.Sigs.of(ds), k)
+
+def Def.is_fun(c: Cd.Def) -> Bool:
+  match c:
+    case Cd.Def.fun{_, _, _}:
+      True{}
+    case Cd.Def.run{_, _}:
+      False{}
+
+def Def.dead(c: Cd.Def) -> Bool:
+  match c:
+    case Cd.Def.fun{_, x, _}:
+      x
+    case Cd.Def.run{_, _}:
+      False{}
+
+# a function stays one, with its name and its dead flag
+def with.fun(+fd: Bool, +c: Cd.Def, +j: List<&2, Word(8n)>, +d: Bool, +f: Cd.Code, +h: {Def.with(fd, c) == Cd.Def.fun{j, d, f} : Cd.Def}) ->
+  Sigma<&2, &2, Cd.Code, f0 => {c == Cd.Def.fun{j, d, f0} : Cd.Def}>:
+  match fd:
+    case False{}:
+      (f, h)
+    case True{}:
+      match c:
+        case Cd.Def.fun{+j0, +d0, +f0}:
+          +ej = {Equal.cong(Cd.Def, List<&2, Word(8n)>, z => Cd.Def.name(z), Cd.Def.fun{j0, d0, Cd.Code.whole(f0)}, Cd.Def.fun{j, d, f}, h) : {j0 == j : List<&2, Word(8n)>}}
+          +ed = {Equal.cong(Cd.Def, Bool, z => Def.dead(z), Cd.Def.fun{j0, d0, Cd.Code.whole(f0)}, Cd.Def.fun{j, d, f}, h) : {d0 == d : Bool}}
+          (f0, (%ej : {Cd.Def.fun{j0, d0, f0} == Cd.Def.fun{_, d, f0} : Cd.Def}; (%ed : {Cd.Def.fun{j0, d0, f0} == Cd.Def.fun{j0, _, f0} : Cd.Def}; {==})))
+        case Cd.Def.run{+j0, +f0}:
+          Nk.ff(Sigma<&2, &2, Cd.Code, f1 => {Cd.Def.run{j0, f0} == Cd.Def.fun{j, d, f1} : Cd.Def}>,
+            Equal.cong(Cd.Def, Bool, z => Def.is_fun(z), Cd.Def.run{j0, Cd.Code.whole(f0)}, Cd.Def.fun{j, d, f}, h))
+
+def with.run(+fd: Bool, +c: Cd.Def, +j: List<&2, Word(8n)>, +f: Cd.Code, h: {Def.with(fd, c) == Cd.Def.run{j, f} : Cd.Def}) ->
+  Sigma<&2, &2, Cd.Code, f0 => {c == Cd.Def.run{j, f0} : Cd.Def}>:
+  match fd:
+    case False{}:
+      (f, h)
+    case True{}:
+      match c:
+        case Cd.Def.run{+j0, +f0}:
+          +ej = {Equal.cong(Cd.Def, List<&2, Word(8n)>, z => Cd.Def.name(z), Cd.Def.run{j0, Cd.Code.whole(f0)}, Cd.Def.run{j, f}, h) : {j0 == j : List<&2, Word(8n)>}}
+          (f0, (%ej : {Cd.Def.run{j0, f0} == Cd.Def.run{_, f0} : Cd.Def}; {==}))
+        case Cd.Def.fun{+j0, +d0, +f0}:
+          Nk.ft(Sigma<&2, &2, Cd.Code, f1 => {Cd.Def.fun{j0, d0, f0} == Cd.Def.run{j, f1} : Cd.Def}>,
+            Equal.cong(Cd.Def, Bool, z => Def.is_fun(z), Cd.Def.fun{j0, d0, Cd.Code.whole(f0)}, Cd.Def.run{j, f}, h))
 
 # O4b: the run of the whole book is the whole of the run (W.step.whole, W.begin.whole)
 def run.whole(+n: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) ->
