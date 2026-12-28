@@ -318,3 +318,57 @@ moved `736482d146f2f1da -> 9767b886895f295d`, 0 frozen `/spec.bend` or `.lean` c
 Next step: check Retry provers (go/no-go), then execute the full release pass (`notes/judge/HOW.txt`:
 rebuild `bin/seed.wasm` + `bin/front.wasm` in CI order, `BEND=1` check, `verdict.ts` + `KERNEL=1`,
 `run.ts`, `step2.ts` both front ends, `bend -o` / `Solver/generate.ts`), update PR #43, and mark ready.
+
+========================================================================
+RELEASE PASS COMPLETE — 2026-12-28 09:40 UTC (ALL GATES GREEN)
+========================================================================
+Full `notes/judge/HOW.txt` release pass completed on `claude/orchestrator-3`:
+
+1. Static & Lean gates:
+   - `bun run typecheck`: 0 errors in 59 files.
+   - `lake build`: Build completed successfully (370 jobs); `#guard_axioms: 12961 declarations of
+     Bootstrap use only [propext, Classical.choice, Quot.sound]`.
+   - `lake lean src/Joining/scripts/Statements.lean`: PASS (all 31 match; 7 approved moves from `whole`).
+   - `remaining.sh`: 0 real `?TODO`s (0 on critical path, 0 unfilled laws, 0 cycles, 0 bad law uses).
+   - `solver_gen` (`bend -o` on `Solver/Program/spec.bend` + `proofs/main.bend`, `Solver/generate.ts`):
+     0 TODOs in `bend -o` outputs; `src/Solver/Generated/{Version,Whole,Turns}.lean` UNCHANGED.
+
+2. CI-order binary rebuild (JSC + V8 + `bend -o` verified):
+   - `FRESH=1 bun tools/selfhost.ts`: `bin/seed.wasm` = `15,983,515` bytes
+     (`3124a13d21fcb2bd1149760ea926a34c5368dc8f52adbde095ab4fc1546d813f`), identical in Bun (JSC) and Node (V8).
+   - `bun tools/frontSelfhost.ts`: `bin/front.wasm` = `24,135,736` bytes
+     (`cf8109615d0f894430a6701801fdaa5db38498cce4bb79f9a3a5c56381dd3ade`), fixpoint-verified in JSC and V8.
+   - `BEND=1 bun tools/frontSelfhost.ts`: matched `bin/front.wasm` BYTE-FOR-BYTE (`cmp` exit 0).
+
+3. Full verdicts on all 64,585 defs of `src/main.bend` (book `8488f0e89acd03a2...`):
+   - `KERNEL=1 FRESH=1 bun tools/verdict.ts`: `64585/64585 defs done, 0 failed` (`VERDICT: ALL PROOFS CHECK`, 3m 30s).
+   - `FRESH=1 bun tools/verdict.ts` (our own proven solver): `ALL 64585 DEFS ARE FOUND` (104 s across 4 threads;
+     rebuilt `bin/front.wasm` parsed `src/main.bend` in 2m 43s vs 4m 10s prior).
+
+4. Step 2 on rebuilt `bin/front.wasm`:
+   - `STEP Trusted ok` (514 defs, 19 laws; server 4,512 defs; front 6,010 defs; missing: `[]`).
+   - `STEP MissingWhole ok` (program 2,905 defs; laws 709 defs; missing: 0).
+   - `STEP BendLaws ok` (all 6 hashes match; `Law.Module.Seals` = `9767b886895f295d`, all 5 core laws unchanged).
+
+5. Front comparison suite (`src/Front/tests/run.ts` against `bend -o`, rebuilt `bin/front.wasm`):
+   - Chunk A (`Base` + `bend/demos`): 57 files, 0 different, 21 refused by both (87 s).
+   - Chunk B (`bend/tests/{base..eval}`): 591 files, 0 different, 214 refused by both (212 s).
+   - Chunk C (`bend/tests/{flatten..io}`): 657 files, 0 different, 168 refused by both (303 s).
+   - Chunk D (`bend/tests/{page..stuck}`): 655 files, 0 different, 191 refused by both (252 s).
+   - Chunk E (`src/` roots: `same.bend`, `server.bend`, `front.bend`, `demand.bend`, `Solver/Program/main.bend`):
+     5 files, 0 different, 0 refused by both (282 s).
+   - TOTAL: **1,965 / 1,965 files — 0 different**.
+
+6. Final pulse & real benchmarks (rebuilt `bin/front.wasm`):
+   - `src/main.bend` M: **97.006 G** (42.5x faster than old main 4,120.5 G; 64,585 defs; `Token.of` halved to 1,584 M).
+   - `src/Solver/Program/main.bend` M: **177.470 G**.
+   - 19/19 real benchmarks bit-exact (`bfs`: **1.91x fewer instructions**, **2.42x fewer allocated words**; 0 regressions).
+
+7. Parked lanes (not merged — 0 holes invariant upheld):
+   - Retry (`work/retry-r8` `55b85603` 49/0; `work/retry-r4a` `b70925e5` 2 `?TODO`s left in `sound.bend`;
+     `work/retry-r6` `8d101aee` 2 `?TODO`s left in `complete.bend`) — parked in local worktrees until all 4 claims close.
+   - `work/stays-b` (`afbd839c`, `names_table.bend` 78/0) — proved and ready for compact/stays follow-up.
+   - Collector bitmap, F32 unboxing, F1/F2, Sig.limit, Parts r3 — parked for follow-up.
+
+8. Hygiene: 0 `.md` files changed, 0 `bend/` submodule changes, 0 code copied from `claude/orchestrator-2`
+   or `claude/orch2-*` after fork `f80bea61`. PR #43 marked ready for review.
