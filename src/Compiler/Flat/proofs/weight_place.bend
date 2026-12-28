@@ -239,7 +239,7 @@ def Pot(ds: List<&2, Nv.Pend>, me: Me(), path: Bool, s: List<&2, Bool>, +z: Size
     case Con{Nv.Pend.arg{_}, _} _ True{}:
       Size.pick(z, 494n, 528n, 419n)
     case Con{Nv.Pend.two{_}, _} _ False{}:
-      Bare(s, Size.pick(z, 401n, 442n, 572n), Size.pick(z, 269n, 354n, 576n))
+      Bare(s, Size.pick(z, 401n, 442n, 572n), Size.pick(z, 266n, 354n, 576n))
     case Con{Nv.Pend.two{_}, _} _ True{}:
       Bare(s, Size.pick(z, 562n, 629n, 578n), Size.pick(z, 432n, 541n, 580n))
     case Con{_, _} _ False{}:

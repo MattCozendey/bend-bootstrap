@@ -206,7 +206,7 @@ def Big(path: Bool, z: Pc.Size) -> Nat:
 def Two(path: Bool, z: Pc.Size) -> Nat:
   match path:
     case False{}:
-      Pc.Size.pick(z, 269n, 346n, 572n)
+      Pc.Size.pick(z, 266n, 346n, 572n)
     case True{}:
       Pc.Size.pick(z, 432n, 541n, 578n)
 
