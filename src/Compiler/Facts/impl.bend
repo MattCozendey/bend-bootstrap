@@ -1198,20 +1198,14 @@ def Labels.hold(ks: List<&2, List<&2, Word(8n)>>) -> Bool:
     case Con{+k, rest}:
       Bool.or(Bool.or(Sd.Name.is_eq(k, Fw.Name.leaf()), Sd.Name.is_eq(k, Fw.Name.node())), Labels.hold(rest))
 
-def Tree.pick(b: Bool, no: Tree, yes: Tree) -> Tree:
-  match b:
-    case True{}:
-      yes
-    case False{}:
-      no
-
-# what the tree t gives on the arguments args
+# what the tree t gives on the arguments args. An argument that may hold an array takes both answers, so that more known
+# of the arguments never gives more
 def Tree.look(ts: List<&2, Bool>, t: Tree, args: List<&2, Arg>) -> Bool:
   match ts t args:
     case Nil{} Tree.leaf{h} Nil{}:
       h
-    case Con{True{}, rest} Tree.node{no, yes} Con{a, more}:
-      Tree.look(rest, Tree.pick(Arg.hold(a), no, yes), more)
+    case Con{True{}, +rest} Tree.node{no, yes} Con{a, +more}:
+      Bool.or(Tree.look(rest, no, more), Bool.and(Arg.hold(a), Tree.look(rest, yes, more)))
     case Con{False{}, rest} t0 Con{_, more}:
       Tree.look(rest, t0, more)
     case _ _ _:
