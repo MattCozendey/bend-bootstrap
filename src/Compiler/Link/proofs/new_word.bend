@@ -42,7 +42,7 @@ import ./new_ptr.bend as Np
 def or.flag(+t: Nt.Cell, b: Bool, +h: Nat, +n: Nu.Nums, +md: Nu.Made(n), +held: Re.Held(n, t)) -> {U32.or(Re.Hi(n, Nt.Wd.ptr{t, False{}, h, False{}}), Nl.Flag(b)) == Re.Hi(n, Nt.Wd.ptr{t, b, h, False{}}) : U32}:
   match b:
     case True{}:
-      Ot.cell.data(t, False{}, h, n, md, held)
+      Ot.cell.data(t, False{}, h, True{}, n, md, held)
     case False{}:
       H.u32.or.zero(Re.Hi(n, Nt.Wd.ptr{t, False{}, h, False{}}))
 
