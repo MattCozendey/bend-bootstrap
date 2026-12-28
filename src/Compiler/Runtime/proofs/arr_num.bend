@@ -19,7 +19,7 @@ def Pow(+k: Nat) -> U32:
   M.Twice(k, 1)
 
 def Good(+k: Nat) -> Bool:
-  M.Twice.fits(k, 1) && U32.is_lt(Pow(k), 33554432)
+  M.Twice.fits(k, 1) && U32.is_lt(Pow(k), 16777216)
 
 def Goods(n: Nat) -> Bool:
   match n:
@@ -40,11 +40,11 @@ def goods.at(n: Nat, +k: Nat, h: {Goods(n) == True{} : Bool}, le: Sp.Alt(Sp.Le(n
       goods.at(p, k, K.and.r(Good(1n+p), Goods(p), h), Gm.le.or(p, k), l)
 
 # with no parameter: the kernel has values only for a closed term
-def goods.all() -> {Goods(24n) == True{} : Bool}:
+def goods.all() -> {Goods(23n) == True{} : Bool}:
   {==}
 
 def good(+k: Nat, +le: Sp.Le(k, Nt.Flat.depth())) -> {Good(k) == True{} : Bool}:
-  goods.at(24n, k, goods.all(), Gm.le.or(24n, k), le)
+  goods.at(23n, k, goods.all(), Gm.le.or(23n, k), le)
 
 def twice.size(k: Nat, +j: Nat) -> {M.Nat.twice(k, Nt.Flat.size(j)) == Nt.Flat.size(Nat.add(k, j)) : Nat}:
   match k:
@@ -55,7 +55,7 @@ def twice.size(k: Nat, +j: Nat) -> {M.Nat.twice(k, Nt.Flat.size(j)) == Nt.Flat.s
       twice.size(p, 1n+j)
 
 def pow.nat(+k: Nat, +le: Sp.Le(k, Nt.Flat.depth())) -> {U32.to_nat(Pow(k)) == Nt.Flat.size(k) : Nat}:
-  Equal.trans(Nat, U32.to_nat(Pow(k)), M.Nat.twice(k, 1n), Nt.Flat.size(k), M.lit.twice(k, 1, K.and.l(M.Twice.fits(k, 1), U32.is_lt(Pow(k), 33554432), good(k, le))),
+  Equal.trans(Nat, U32.to_nat(Pow(k)), M.Nat.twice(k, 1n), Nt.Flat.size(k), M.lit.twice(k, 1, K.and.l(M.Twice.fits(k, 1), U32.is_lt(Pow(k), 16777216), good(k, le))),
     (%K.add.zero(k) : {M.Nat.twice(k, Nt.Flat.size(0n)) == Nt.Flat.size(_) : Nat}; twice.size(k, 0n)))
 
 # the number of elements as a literal
@@ -83,11 +83,11 @@ def code.zero(+k: Nat) -> {Nt.Flat.code(0n, k) == Nt.Flat.size(k) : Nat}:
 
 # 2^k elements from the first one on
 def fits.zero(+k: Nat, +le: Sp.Le(k, Nt.Flat.depth())) -> {Nt.Flat.fits(0n, k) == True{} : Bool}:
-  %Equal.sym(Nat, Nt.Flat.code(0n, k), Nt.Flat.size(k), code.zero(k)) : {(Nat.is_le(k, Nt.Flat.depth()) && Nt.Flat.is_at(k, 0n) && U32.is_lt(U32.from_nat(_), 33554432) && Nt.Nat.fits(_)) == True{} : Bool}
-  %Equal.sym(U32, U32.from_nat(Nt.Flat.size(k)), Pow(k), size.lit(k, le)) : {(Nat.is_le(k, Nt.Flat.depth()) && Nt.Flat.is_at(k, 0n) && U32.is_lt(_, 33554432) && Nt.Nat.fits(Nt.Flat.size(k))) == True{} : Bool}
+  %Equal.sym(Nat, Nt.Flat.code(0n, k), Nt.Flat.size(k), code.zero(k)) : {(Nat.is_le(k, Nt.Flat.depth()) && Nt.Flat.is_at(k, 0n) && U32.is_lt(U32.from_nat(_), 16777216) && Nt.Nat.fits(_)) == True{} : Bool}
+  %Equal.sym(U32, U32.from_nat(Nt.Flat.size(k)), Pow(k), size.lit(k, le)) : {(Nat.is_le(k, Nt.Flat.depth()) && Nt.Flat.is_at(k, 0n) && U32.is_lt(_, 16777216) && Nt.Nat.fits(Nt.Flat.size(k))) == True{} : Bool}
   +a = Nat.is_le(k, Nt.Flat.depth())
   +b = Nt.Flat.is_at(k, 0n)
-  +c = U32.is_lt(Pow(k), 33554432)
+  +c = U32.is_lt(Pow(k), 16777216)
   +d = Nt.Nat.fits(Nt.Flat.size(k))
   K.and.i((a && b) && c, d, K.and.i(a && b, c, K.and.i(a, b, le, at.zero(k)), K.and.r(M.Twice.fits(k, 1), c, good(k, le))), size.fits(k, le))
 
@@ -121,10 +121,10 @@ def log.size(m: Nat, k: Nat, +le: Sp.Le(1n+k, m)) -> {Nt.Flat.log(m, Nt.Flat.siz
       {==}
 
 # the array of a new block
-def whole(+a: Nat, +k: Nat, +le: Sp.Le(k, Nt.Flat.depth()), +fits: {Nt.Nat.fits8(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.arr{}, Nt.Wd.adr{a}, Nt.Wd.num{Nt.Flat.size(k)}) == Some{Nt.Wd.arr{a, 0n, k}} : Maybe<&2, Nt.Wd>}:
-  +w = {Nt.Wd.arr{a, 0n, k} : Nt.Wd}
-  %Equal.sym(Maybe<&2, Nat>, Nt.Flat.log(25n, Nt.Flat.size(k)), Some{k}, log.size(25n, k, le)) :
-    {Maybe.bind(&2, Nt.Wd, Nt.Wd, Maybe.map(&2, Nat, Nt.Wd, j => Nt.Wd.arr{a, 0n, j}, _), x => Nt.Wd.fit(x)) == Some{w} : Maybe<&2, Nt.Wd>}
+def whole(+a: Nat, +k: Nat, +le: Sp.Le(k, Nt.Flat.depth()), +fits: {Nt.Nat.fits8(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.arr{}, Nt.Wd.adr{a}, Nt.Wd.num{Nt.Flat.size(k)}) == Some{Nt.Wd.arr{a, 0n, k, True{}}} : Maybe<&2, Nt.Wd>}:
+  +w = {Nt.Wd.arr{a, 0n, k, True{}} : Nt.Wd}
+  %Equal.sym(Maybe<&2, Nat>, Nt.Flat.log(24n, Nt.Flat.size(k)), Some{k}, log.size(24n, k, le)) :
+    {Maybe.bind(&2, Nt.Wd, Nt.Wd, Maybe.map(&2, Nat, Nt.Wd, j => Nt.Wd.arr{a, 0n, j, True{}}, _), x => Nt.Wd.fit(x)) == Some{w} : Maybe<&2, Nt.Wd>}
   %Equal.sym(Bool, Nt.Nat.fits8(a), True{}, fits) : {Nt.Op.fit(_ && Nt.Flat.fits(0n, k), w) == Some{w} : Maybe<&2, Nt.Wd>}
   %Equal.sym(Bool, Nt.Flat.fits(0n, k), True{}, fits.zero(k, le)) : {Nt.Op.fit(_, w) == Some{w} : Maybe<&2, Nt.Wd>}
   {==}
@@ -137,6 +137,6 @@ def count.of(x: U32, +n: Nat, +z: Nt.Wd, +e: {U32.to_nat(x) == n : Nat}, h: {Nt.
       O.fit.yes(Nt.Wd.num{U32.to_nat(U32{w})}, Nt.Nat.fits(U32.to_nat(U32{w})), (%Equal.sym(Nat, U32.to_nat(U32{w}), n, e) : {Nt.Nat.fits(_) == True{} : Bool}; h))
 
 # the number of elements of an array
-def count(+a: Nat, +s: Nat, +k: Nat, +y: Nt.Wd, +z: Nt.Wd, +le: Sp.Le(k, Nt.Flat.depth())) ->
-  {Nt.Exp.op.run(Nt.Op.num{}, Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{a, s, k}, y), Some{z}) == Some{Nt.Wd.num{Nt.Flat.size(k)}} : Maybe<&2, Nt.Wd>}:
+def count(+a: Nat, +s: Nat, +k: Nat, +u: Bool, +y: Nt.Wd, +z: Nt.Wd, +le: Sp.Le(k, Nt.Flat.depth())) ->
+  {Nt.Exp.op.run(Nt.Op.num{}, Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{a, s, k, u}, y), Some{z}) == Some{Nt.Wd.num{Nt.Flat.size(k)}} : Maybe<&2, Nt.Wd>}:
   count.of(U32.from_nat(Nt.Flat.size(k)), Nt.Flat.size(k), z, size.back(k, le), size.fits(k, le))

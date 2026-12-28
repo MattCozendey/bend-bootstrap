@@ -96,6 +96,8 @@ def Low.mask(m: Em.Mask) -> C.Mask:
       C.Mask.high{}
     case Em.Mask.no_data{}:
       C.Mask.no_data{}
+    case Em.Mask.no_u{}:
+      C.Mask.no_u{}
 
 # go on with the function f
 def Low.jump(f: Nt.Fn, +n: Nu.Nums) -> C.As:

@@ -1,7 +1,7 @@
 # Link: the number of the kind of a flat array
 # ============================================
 #
-# The kind is t + 2^k + 2 s, with t = 3 * 2^24. s is a multiple of 2^k, so 2^k is the lowest set bit.
+# The kind is t + 2^k + 2 s, with t = 2^24. s is a multiple of 2^k, so 2^k is the lowest set bit.
 
 import Base
 import ../../../Shared/shared.bend as Sd
@@ -106,12 +106,12 @@ def part(k: Nat, +s: Nat, +h: {Nt.Flat.is_at(k, s) == True{} : Bool}) -> {Q.time
 # The top
 # -------
 
-# t is 2^25, by its bits, and u is its half; z is 1, and no check may unfold these numbers
+# t is 2^24, by its bits, and u is its half; z is 1, and no check may unfold these numbers
 def Top(+t: Nat, +u: Nat, +z: Nat) -> Data:
-  K.P2(K.P2({t == Nat.double(u) : Nat}, {u == Q.times2(24n, z) : Nat}), K.P2({U32.from_nat(t) == 33554432 : U32}, K.P2({N.fits(6n, z) == True{} : Bool}, {U32.from_nat(Q.times2(24n, z)) == 16777216 : U32})))
+  K.P2(K.P2({t == Nat.double(u) : Nat}, {u == Q.times2(23n, z) : Nat}), K.P2({U32.from_nat(t) == 16777216 : U32}, K.P2({N.fits(7n, z) == True{} : Bool}, {U32.from_nat(Q.times2(23n, z)) == 8388608 : U32})))
 
-def top(+z: Nat, +f: {N.fits(6n, z) == True{} : Bool}, h: {U32.shln(U32.from_nat(z), 25n) == 33554432 : U32}, g: {U32.shln(U32.from_nat(z), 24n) == 16777216 : U32}) -> Top(Nat.double(Q.times2(24n, z)), Q.times2(24n, z), z):
-  (({==}, {==}), ((%Equal.sym(Nat, Nat.double(Q.times2(24n, z)), Q.times2(25n, z), Q.times2.out(24n, z)) : {U32.from_nat(_) == 33554432 : U32}; %Q.u32.shl(25n, z) : {_ == 33554432 : U32}; h), (f, (%Q.u32.shl(24n, z) : {_ == 16777216 : U32}; g))))
+def top(+z: Nat, +f: {N.fits(7n, z) == True{} : Bool}, h: {U32.shln(U32.from_nat(z), 24n) == 16777216 : U32}, g: {U32.shln(U32.from_nat(z), 23n) == 8388608 : U32}) -> Top(Nat.double(Q.times2(23n, z)), Q.times2(23n, z), z):
+  (({==}, {==}), ((%Equal.sym(Nat, Nat.double(Q.times2(23n, z)), Q.times2(24n, z), Q.times2.out(23n, z)) : {U32.from_nat(_) == 16777216 : U32}; %Q.u32.shl(24n, z) : {_ == 16777216 : U32}; h), (f, (%Q.u32.shl(23n, z) : {_ == 8388608 : U32}; g))))
 
 def fits.times2(k: Nat, +w: Nat, +n: Nat, +h: {N.fits(w, n) == True{} : Bool}) -> {N.fits(Nat.add(k, w), Q.times2(k, n)) == True{} : Bool}:
   match k:
@@ -174,69 +174,96 @@ def clear.of(+t: Nat, +u: Nat, +s: Nat, +k: Nat, +w: Nat, +b: Nat, et: {t == Nat
 def fits.word(+w: Nat, +a: Word(w)) -> {N.fits(w, N.to(w, a)) == True{} : Bool}:
   N.eq.fits(w, N.to(w, a), Equal.cong(Word(w), Nat, x => N.to(w, x), N.from(w, N.to(w, a)), a, Q.inc.to(w, a)))
 
-def code.fits.of(+c: Nat, +f: {N.fits(32n, c) == True{} : Bool}, p: Sigma<&2, &2, Word(25n), a => {U32.from_nat(c) == Ft.Of(a) : U32}>) -> {N.fits(25n, c) == True{} : Bool}:
+def code.fits.of(+c: Nat, +f: {N.fits(32n, c) == True{} : Bool}, p: Sigma<&2, &2, Word(24n), a => {U32.from_nat(c) == Ft.Of(a) : U32}>) -> {N.fits(24n, c) == True{} : Bool}:
   (+a, +e) = p
-  +g = {Equal.trans(Nat, N.to(25n, a), N.to(32n, Sd.Word.pad(25n, 7n, a)), c, Equal.sym(Nat, N.to(32n, Sd.Word.pad(25n, 7n, a)), N.to(25n, a), N.to.pad(25n, 7n, a)),
-    (%Equal.sym(Word(32n), Sd.Word.pad(25n, 7n, a), W.cat(25n, 7n, a, Word.zero(7n)), W.pad.cat(25n, 7n, a)) : {N.to(32n, _) == c : Nat};
-    Equal.trans(Nat, U32.to_nat(Ft.Of(a)), U32.to_nat(U32.from_nat(c)), c, Equal.cong(U32, Nat, x => U32.to_nat(x), Ft.Of(a), U32.from_nat(c), Equal.sym(U32, U32.from_nat(c), Ft.Of(a), e)), I.to.from(c, f)))) : {N.to(25n, a) == c : Nat}}
-  %g : {N.fits(25n, _) == True{} : Bool}
-  fits.word(25n, a)
+  +g = {Equal.trans(Nat, N.to(24n, a), N.to(32n, Sd.Word.pad(24n, 8n, a)), c, Equal.sym(Nat, N.to(32n, Sd.Word.pad(24n, 8n, a)), N.to(24n, a), N.to.pad(24n, 8n, a)),
+    (%Equal.sym(Word(32n), Sd.Word.pad(24n, 8n, a), W.cat(24n, 8n, a, Word.zero(8n)), W.pad.cat(24n, 8n, a)) : {N.to(32n, _) == c : Nat};
+    Equal.trans(Nat, U32.to_nat(Ft.Of(a)), U32.to_nat(U32.from_nat(c)), c, Equal.cong(U32, Nat, x => U32.to_nat(x), Ft.Of(a), U32.from_nat(c), Equal.sym(U32, U32.from_nat(c), Ft.Of(a), e)), I.to.from(c, f)))) : {N.to(24n, a) == c : Nat}}
+  %g : {N.fits(24n, _) == True{} : Bool}
+  fits.word(24n, a)
 
-def code.fits(+s: Nat, +k: Nat, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {N.fits(25n, Nt.Flat.code(s, k)) == True{} : Bool}:
-  code.fits.of(Nt.Flat.code(s, k), Lm.fits(Nt.Flat.code(s, k), K.and.r((Nat.is_le(k, Nt.Flat.depth()) && Nt.Flat.is_at(k, s)) && U32.is_lt(U32.from_nat(Nt.Flat.code(s, k)), 33554432), Nt.Nat.fits(Nt.Flat.code(s, k)), h)), Ft.of(U32.from_nat(Nt.Flat.code(s, k)), Ft.fits(s, k, h)))
+def code.fits(+s: Nat, +k: Nat, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {N.fits(24n, Nt.Flat.code(s, k)) == True{} : Bool}:
+  code.fits.of(Nt.Flat.code(s, k), Lm.fits(Nt.Flat.code(s, k), K.and.r((Nat.is_le(k, Nt.Flat.depth()) && Nt.Flat.is_at(k, s)) && U32.is_lt(U32.from_nat(Nt.Flat.code(s, k)), 16777216), Nt.Nat.fits(Nt.Flat.code(s, k)), h)), Ft.of(U32.from_nat(Nt.Flat.code(s, k)), Ft.fits(s, k, h)))
 
-def top.fits(+t: Nat, +u: Nat, et: {t == Nat.double(u) : Nat}, +z: Nat, eu: {u == Q.times2(24n, z) : Nat}, +fz: {N.fits(6n, z) == True{} : Bool}) -> {N.fits(31n, t) == True{} : Bool}:
+def top.fits(+t: Nat, +u: Nat, et: {t == Nat.double(u) : Nat}, +z: Nat, eu: {u == Q.times2(23n, z) : Nat}, +fz: {N.fits(7n, z) == True{} : Bool}) -> {N.fits(31n, t) == True{} : Bool}:
   %Equal.sym(Nat, t, Nat.double(u), et) : {N.fits(31n, _) == True{} : Bool}
-  Q.fits.double(u, 30n, (%Equal.sym(Nat, u, Q.times2(24n, z), eu) : {N.fits(30n, _) == True{} : Bool}; fits.times2(24n, 6n, z, fz)))
+  Q.fits.double(u, 30n, (%Equal.sym(Nat, u, Q.times2(23n, z), eu) : {N.fits(30n, _) == True{} : Bool}; fits.times2(23n, 7n, z, fz)))
 
-def num.fits(+t: Nat, +u: Nat, +s: Nat, +k: Nat, et: {t == Nat.double(u) : Nat}, +z: Nat, eu: {u == Q.times2(24n, z) : Nat}, +fz: {N.fits(6n, z) == True{} : Bool}, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {N.fits(32n, Num(t, s, k)) == True{} : Bool}:
-  U.fits.sum(Nt.Flat.code(s, k), t, 31n, N.fits.more(25n, 6n, Nt.Flat.code(s, k), code.fits(s, k, h)), top.fits(t, u, et, z, eu, fz))
+def num.fits(+t: Nat, +u: Nat, +s: Nat, +k: Nat, et: {t == Nat.double(u) : Nat}, +z: Nat, eu: {u == Q.times2(23n, z) : Nat}, +fz: {N.fits(7n, z) == True{} : Bool}, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {N.fits(32n, Num(t, s, k)) == True{} : Bool}:
+  U.fits.sum(Nt.Flat.code(s, k), t, 31n, N.fits.more(24n, 7n, Nt.Flat.code(s, k), code.fits(s, k, h)), top.fits(t, u, et, z, eu, fz))
 
 # the kind is the number
-def kind.sum(+a: Word(25n)) -> {U32.or(33554432, Ft.Of(a)) == U32.add(Ft.Of(a), 33554432) : U32}:
-  %Equal.sym(U32, U32.or(33554432, Ft.Of(a)), Ft.High(a), Ft.bits(a)) : {_ == U32.add(Ft.Of(a), 33554432) : U32}
-  Equal.cong(Word(32n), U32, x => U32{x}, W.cat(25n, 7n, a, Ft.Top()), Word.adc(32n, W.cat(25n, 7n, a, Word.zero(7n)), W.cat(25n, 7n, Word.zero(25n), Ft.Top()), False{}, False{}),
-    (%Equal.sym(Word(32n), Word.adc(32n, W.cat(25n, 7n, a, Word.zero(7n)), W.cat(25n, 7n, Word.zero(25n), Ft.Top()), False{}, False{}),
-        W.cat(25n, 7n, Word.adc(25n, a, Word.zero(25n), False{}, False{}), Word.adc(7n, Word.zero(7n), Ft.Top(), False{}, W.out(25n, a, Word.zero(25n), False{}, False{}))),
-        W.adc.cat(25n, 7n, a, Word.zero(25n), Word.zero(7n), Ft.Top(), False{}, False{})) : {W.cat(25n, 7n, a, Ft.Top()) == _ : Word(32n)};
-      %Equal.sym(Word(25n), Word.adc(25n, a, Word.zero(25n), False{}, False{}), a, W.adc.zero(25n, a)) : {W.cat(25n, 7n, a, Ft.Top()) == W.cat(25n, 7n, _, Word.adc(7n, Word.zero(7n), Ft.Top(), False{}, W.out(25n, a, Word.zero(25n), False{}, False{}))) : Word(32n)};
-      %Equal.sym(Bool, W.out(25n, a, Word.zero(25n), False{}, False{}), False{}, W.out.zero(25n, a)) : {W.cat(25n, 7n, a, Ft.Top()) == W.cat(25n, 7n, a, Word.adc(7n, Word.zero(7n), Ft.Top(), False{}, _)) : Word(32n)};
+def kind.sum(+a: Word(24n)) -> {U32.or(16777216, Ft.Of(a)) == U32.add(Ft.Of(a), 16777216) : U32}:
+  %Equal.sym(U32, U32.or(16777216, Ft.Of(a)), Ft.High(a), Ft.bits(a)) : {_ == U32.add(Ft.Of(a), 16777216) : U32}
+  Equal.cong(Word(32n), U32, x => U32{x}, W.cat(24n, 8n, a, Ft.Top()), Word.adc(32n, W.cat(24n, 8n, a, Word.zero(8n)), W.cat(24n, 8n, Word.zero(24n), Ft.Top()), False{}, False{}),
+    (%Equal.sym(Word(32n), Word.adc(32n, W.cat(24n, 8n, a, Word.zero(8n)), W.cat(24n, 8n, Word.zero(24n), Ft.Top()), False{}, False{}),
+        W.cat(24n, 8n, Word.adc(24n, a, Word.zero(24n), False{}, False{}), Word.adc(8n, Word.zero(8n), Ft.Top(), False{}, W.out(24n, a, Word.zero(24n), False{}, False{}))),
+        W.adc.cat(24n, 8n, a, Word.zero(24n), Word.zero(8n), Ft.Top(), False{}, False{})) : {W.cat(24n, 8n, a, Ft.Top()) == _ : Word(32n)};
+      %Equal.sym(Word(24n), Word.adc(24n, a, Word.zero(24n), False{}, False{}), a, W.adc.zero(24n, a)) : {W.cat(24n, 8n, a, Ft.Top()) == W.cat(24n, 8n, _, Word.adc(8n, Word.zero(8n), Ft.Top(), False{}, W.out(24n, a, Word.zero(24n), False{}, False{}))) : Word(32n)};
+      %Equal.sym(Bool, W.out(24n, a, Word.zero(24n), False{}, False{}), False{}, W.out.zero(24n, a)) : {W.cat(24n, 8n, a, Ft.Top()) == W.cat(24n, 8n, a, Word.adc(8n, Word.zero(8n), Ft.Top(), False{}, _)) : Word(32n)};
       {==}))
 
-def kind.of(+x: U32, p: Sigma<&2, &2, Word(25n), a => {x == Ft.Of(a) : U32}>) -> {U32.or(33554432, x) == U32.add(x, 33554432) : U32}:
+def kind.of(+x: U32, p: Sigma<&2, &2, Word(24n), a => {x == Ft.Of(a) : U32}>) -> {U32.or(16777216, x) == U32.add(x, 16777216) : U32}:
   (+a, +e) = p
-  %Equal.sym(U32, x, Ft.Of(a), e) : {U32.or(33554432, _) == U32.add(_, 33554432) : U32}
+  %Equal.sym(U32, x, Ft.Of(a), e) : {U32.or(16777216, _) == U32.add(_, 16777216) : U32}
   kind.sum(a)
 
-def kind(+t: Nat, +s: Nat, +k: Nat, e: {U32.from_nat(t) == 33554432 : U32}, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {Em.Flat.kind(s, k) == U.U(Num(t, s, k)) : U32}:
+def kind(+t: Nat, +s: Nat, +k: Nat, e: {U32.from_nat(t) == 16777216 : U32}, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {Em.Flat.kind(s, k) == U.U(Num(t, s, k)) : U32}:
   +c = Nt.Flat.code(s, k)
-  %Equal.sym(U32, U32.or(33554432, U32.from_nat(c)), U32.add(U32.from_nat(c), 33554432), kind.of(U32.from_nat(c), Ft.of(U32.from_nat(c), Ft.fits(s, k, h)))) : {_ == U.U(Num(t, s, k)) : U32}
+  %Equal.sym(U32, U32.or(16777216, U32.from_nat(c)), U32.add(U32.from_nat(c), 16777216), kind.of(U32.from_nat(c), Ft.of(U32.from_nat(c), Ft.fits(s, k, h)))) : {_ == U.U(Num(t, s, k)) : U32}
   %e : {U32.add(U32.from_nat(c), _) == U.U(Num(t, s, k)) : U32}
   U.add(c, t)
 
 # the high half of a word of that kind, that holds no pointer
-def Four() -> Word(6n):
-  Sd.Word.low(6n, 26n, H.bits(16))
+def Four() -> Word(7n):
+  Sd.Word.low(7n, 25n, H.bits(16))
 
-def hi.sum.of(+a: Word(26n)) -> {Em.Hi(Tg.Kd(a), 16) == U32.add(U32.shln(Tg.Kd(a), 6n), 16) : U32}:
-  %Equal.sym(U32, U32.shln(Tg.Kd(a), 6n), Tg.Tag(a, Word.zero(6n)), Tg.kd.shl(a)) : {U32.or(_, 16) == U32.add(_, 16) : U32}
-  %Equal.sym(U32, U32.or(Tg.Tag(a, Word.zero(6n)), Tg.Fl(Four())), Tg.Tag(a, Four()), Tg.tag.or(a, Word.zero(6n), Four())) : {_ == U32.add(Tg.Tag(a, Word.zero(6n)), 16) : U32}
-  Equal.cong(Word(32n), U32, x => U32{x}, W.cat(6n, 26n, Four(), a), Word.adc(32n, W.cat(6n, 26n, Word.zero(6n), a), W.cat(6n, 26n, Four(), Word.zero(26n)), False{}, False{}),
-    (%Equal.sym(Word(32n), Word.adc(32n, W.cat(6n, 26n, Word.zero(6n), a), W.cat(6n, 26n, Four(), Word.zero(26n)), False{}, False{}), W.cat(6n, 26n, Four(), Word.adc(26n, a, Word.zero(26n), False{}, False{})),
-        W.adc.cat(6n, 26n, Word.zero(6n), Four(), a, Word.zero(26n), False{}, False{})) : {W.cat(6n, 26n, Four(), a) == _ : Word(32n)};
-      %Equal.sym(Word(26n), Word.adc(26n, a, Word.zero(26n), False{}, False{}), a, W.adc.zero(26n, a)) : {W.cat(6n, 26n, Four(), a) == W.cat(6n, 26n, Four(), _) : Word(32n)};
+def hi.sum.of(+a: Word(25n)) -> {Em.Hi(Tg.Kd(a), 16) == U32.add(U32.shln(Tg.Kd(a), 7n), 16) : U32}:
+  %Equal.sym(U32, U32.shln(Tg.Kd(a), 7n), Tg.Tag(a, Word.zero(7n)), Tg.kd.shl(a)) : {U32.or(_, 16) == U32.add(_, 16) : U32}
+  %Equal.sym(U32, U32.or(Tg.Tag(a, Word.zero(7n)), Tg.Fl(Four())), Tg.Tag(a, Four()), Tg.tag.or(a, Word.zero(7n), Four())) : {_ == U32.add(Tg.Tag(a, Word.zero(7n)), 16) : U32}
+  Equal.cong(Word(32n), U32, x => U32{x}, W.cat(7n, 25n, Four(), a), Word.adc(32n, W.cat(7n, 25n, Word.zero(7n), a), W.cat(7n, 25n, Four(), Word.zero(25n)), False{}, False{}),
+    (%Equal.sym(Word(32n), Word.adc(32n, W.cat(7n, 25n, Word.zero(7n), a), W.cat(7n, 25n, Four(), Word.zero(25n)), False{}, False{}), W.cat(7n, 25n, Four(), Word.adc(25n, a, Word.zero(25n), False{}, False{})),
+        W.adc.cat(7n, 25n, Word.zero(7n), Four(), a, Word.zero(25n), False{}, False{})) : {W.cat(7n, 25n, Four(), a) == _ : Word(32n)};
+      %Equal.sym(Word(25n), Word.adc(25n, a, Word.zero(25n), False{}, False{}), a, W.adc.zero(25n, a)) : {W.cat(7n, 25n, Four(), a) == W.cat(7n, 25n, Four(), _) : Word(32n)};
       {==}))
 
-def hi.sum(+x: U32, p: Sigma<&2, &2, Word(26n), a => {x == Tg.Kd(a) : U32}>) -> {Em.Hi(x, 16) == U32.add(U32.shln(x, 6n), 16) : U32}:
+def hi.sum(+x: U32, p: Sigma<&2, &2, Word(25n), a => {x == Tg.Kd(a) : U32}>) -> {Em.Hi(x, 16) == U32.add(U32.shln(x, 7n), 16) : U32}:
   (+a, +e) = p
-  %Equal.sym(U32, x, Tg.Kd(a), e) : {Em.Hi(_, 16) == U32.add(U32.shln(_, 6n), 16) : U32}
+  %Equal.sym(U32, x, Tg.Kd(a), e) : {Em.Hi(_, 16) == U32.add(U32.shln(_, 7n), 16) : U32}
   hi.sum.of(a)
 
 def Up(+n: Nat) -> Nat:
-  Nat.add(Q.times2(6n, n), 16n)
+  Nat.add(Q.times2(7n, n), 16n)
 
-def hi(+t: Nat, +s: Nat, +k: Nat, +e: {U32.from_nat(t) == 33554432 : U32}, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {Em.Hi(Em.Flat.kind(s, k), 16) == U.U(Up(Num(t, s, k))) : U32}:
-  %Equal.sym(U32, Em.Hi(Em.Flat.kind(s, k), 16), U32.add(U32.shln(Em.Flat.kind(s, k), 6n), 16), hi.sum(Em.Flat.kind(s, k), Tg.kd.of(Em.Flat.kind(s, k), Ft.few(s, k, h)))) : {_ == U.U(Up(Num(t, s, k))) : U32}
-  %Equal.sym(U32, Em.Flat.kind(s, k), U.U(Num(t, s, k)), kind(t, s, k, e, h)) : {U32.add(U32.shln(_, 6n), 16) == U.U(Up(Num(t, s, k))) : U32}
-  %Equal.sym(U32, U32.shln(U.U(Num(t, s, k)), 6n), U.U(Q.times2(6n, Num(t, s, k))), Q.u32.shl(6n, Num(t, s, k))) : {U32.add(_, 16) == U.U(Up(Num(t, s, k))) : U32}
-  U.add(Q.times2(6n, Num(t, s, k)), 16n)
+def hi(+t: Nat, +s: Nat, +k: Nat, +e: {U32.from_nat(t) == 16777216 : U32}, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {Em.Hi(Em.Flat.kind(s, k), 16) == U.U(Up(Num(t, s, k))) : U32}:
+  %Equal.sym(U32, Em.Hi(Em.Flat.kind(s, k), 16), U32.add(U32.shln(Em.Flat.kind(s, k), 7n), 16), hi.sum(Em.Flat.kind(s, k), Tg.kd.of(Em.Flat.kind(s, k), Ft.few(s, k, h)))) : {_ == U.U(Up(Num(t, s, k))) : U32}
+  %Equal.sym(U32, Em.Flat.kind(s, k), U.U(Num(t, s, k)), kind(t, s, k, e, h)) : {U32.add(U32.shln(_, 7n), 16) == U.U(Up(Num(t, s, k))) : U32}
+  %Equal.sym(U32, U32.shln(U.U(Num(t, s, k)), 7n), U.U(Q.times2(7n, Num(t, s, k))), Q.u32.shl(7n, Num(t, s, k))) : {U32.add(_, 16) == U.U(Up(Num(t, s, k))) : U32}
+  U.add(Q.times2(7n, Num(t, s, k)), 16n)
+
+# the same for an array with the bit of one owner (flags 80)
+def Eighty() -> Word(7n):
+  Sd.Word.low(7n, 25n, H.bits(80))
+
+def hi80.sum.of(+a: Word(25n)) -> {Em.Hi(Tg.Kd(a), 80) == U32.add(U32.shln(Tg.Kd(a), 7n), 80) : U32}:
+  %Equal.sym(U32, U32.shln(Tg.Kd(a), 7n), Tg.Tag(a, Word.zero(7n)), Tg.kd.shl(a)) : {U32.or(_, 80) == U32.add(_, 80) : U32}
+  %Equal.sym(U32, U32.or(Tg.Tag(a, Word.zero(7n)), Tg.Fl(Eighty())), Tg.Tag(a, Eighty()), Tg.tag.or(a, Word.zero(7n), Eighty())) : {_ == U32.add(Tg.Tag(a, Word.zero(7n)), 80) : U32}
+  Equal.cong(Word(32n), U32, x => U32{x}, W.cat(7n, 25n, Eighty(), a), Word.adc(32n, W.cat(7n, 25n, Word.zero(7n), a), W.cat(7n, 25n, Eighty(), Word.zero(25n)), False{}, False{}),
+    (%Equal.sym(Word(32n), Word.adc(32n, W.cat(7n, 25n, Word.zero(7n), a), W.cat(7n, 25n, Eighty(), Word.zero(25n)), False{}, False{}), W.cat(7n, 25n, Eighty(), Word.adc(25n, a, Word.zero(25n), False{}, False{})),
+        W.adc.cat(7n, 25n, Word.zero(7n), Eighty(), a, Word.zero(25n), False{}, False{})) : {W.cat(7n, 25n, Eighty(), a) == _ : Word(32n)};
+      %Equal.sym(Word(25n), Word.adc(25n, a, Word.zero(25n), False{}, False{}), a, W.adc.zero(25n, a)) : {W.cat(7n, 25n, Eighty(), a) == W.cat(7n, 25n, Eighty(), _) : Word(32n)};
+      {==}))
+
+def hi80.sum(+x: U32, p: Sigma<&2, &2, Word(25n), a => {x == Tg.Kd(a) : U32}>) -> {Em.Hi(x, 80) == U32.add(U32.shln(x, 7n), 80) : U32}:
+  (+a, +e) = p
+  %Equal.sym(U32, x, Tg.Kd(a), e) : {Em.Hi(_, 80) == U32.add(U32.shln(_, 7n), 80) : U32}
+  hi80.sum.of(a)
+
+def Up80(+n: Nat) -> Nat:
+  Nat.add(Q.times2(7n, n), 80n)
+
+def hi80(+t: Nat, +s: Nat, +k: Nat, +e: {U32.from_nat(t) == 16777216 : U32}, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {Em.Hi(Em.Flat.kind(s, k), 80) == U.U(Up80(Num(t, s, k))) : U32}:
+  %Equal.sym(U32, Em.Hi(Em.Flat.kind(s, k), 80), U32.add(U32.shln(Em.Flat.kind(s, k), 7n), 80), hi80.sum(Em.Flat.kind(s, k), Tg.kd.of(Em.Flat.kind(s, k), Ft.few(s, k, h)))) : {_ == U.U(Up80(Num(t, s, k))) : U32}
+  %Equal.sym(U32, Em.Flat.kind(s, k), U.U(Num(t, s, k)), kind(t, s, k, e, h)) : {U32.add(U32.shln(_, 7n), 80) == U.U(Up80(Num(t, s, k))) : U32}
+  %Equal.sym(U32, U32.shln(U.U(Num(t, s, k)), 7n), U.U(Q.times2(7n, Num(t, s, k))), Q.u32.shl(7n, Num(t, s, k))) : {U32.add(_, 80) == U.U(Up80(Num(t, s, k))) : U32}
+  U.add(Q.times2(7n, Num(t, s, k)), 80n)

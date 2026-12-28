@@ -156,22 +156,22 @@ def flags.of(t: Nt.Cell, es: List<&2, Nt.Exp>, +j: U32, +i: U32, +ps: Is(), +us:
       flags(es0, j, i, ps, us, c, n, hj, hl, v)
 
 # the pointer to a new cell, but for the flag that the words know
-def pointer(+j: U32, +t: Nt.Cell, +d: Bool, +i: U32, +ps: Is(), -us: Vs(), +c: Ad.Cx, e: Ad.Has(j, c)) -> Ad.Adds(Em.Put.get(j, Em.Ptr.put(t, d, i, Em.Put.add(ps))), ps, us, Con{True{}, us}, c):
+def pointer(+j: U32, +t: Nt.Cell, +d: Bool, +u: Bool, +i: U32, +ps: Is(), -us: Vs(), +c: Ad.Cx, e: Ad.Has(j, c)) -> Ad.Adds(Em.Put.get(j, Em.Ptr.put(t, d, u, i, Em.Put.add(ps))), ps, us, Con{True{}, us}, c):
   +q = Em.Put.add(ps)
-  Ad.then(Em.Put.get(j, Em.Ptr.put(t, d, i, q)), Em.Ptr.put(t, d, i, q), ps, us, Con{True{}, us}, Con{True{}, us}, c, Ex.get(j, Em.Ptr.put(t, d, i, q), us, c, e),
-    Ad.then(Em.Ptr.put(t, d, i, q), q, ps, Con{True{}, us}, Con{True{}, Con{True{}, us}}, Con{True{}, us}, c, Wo.ptr(t, d, i, q, Con{True{}, us}, c), ({==}, ({==}, ({==}, (0n, {==}))))))
+  Ad.then(Em.Put.get(j, Em.Ptr.put(t, d, u, i, q)), Em.Ptr.put(t, d, u, i, q), ps, us, Con{True{}, us}, Con{True{}, us}, c, Ex.get(j, Em.Ptr.put(t, d, u, i, q), us, c, e),
+    Ad.then(Em.Ptr.put(t, d, u, i, q), q, ps, Con{True{}, us}, Con{True{}, Con{True{}, us}}, Con{True{}, us}, c, Wo.ptr(t, d, u, i, q, Con{True{}, us}, c), ({==}, ({==}, ({==}, (0n, {==}))))))
 
 def new(k: Em.Known, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +j: U32, +i: U32, +ps: Is(), +us: Vs(), +c: Ad.Cx, +n: Nat, +hj: Ad.Has(j, c), +hl: Ex.Locals(n, Ad.Cx.l(c)), +v: {Nt.Exp.all_valid(es, n) == True{} : Bool}) ->
   Ad.Adds(Em.New.put(k, t, es, j, i, ps), ps, us, Con{True{}, us}, c):
   match k:
     case Em.Known.no{}:
-      pointer(j, t, False{}, i, ps, us, c, hj)
+      pointer(j, t, False{}, True{}, i, ps, us, c, hj)
     case Em.Known.yes{}:
-      pointer(j, t, True{}, i, ps, us, c, hj)
+      pointer(j, t, True{}, True{}, i, ps, us, c, hj)
     case Em.Known.part{}:
       +q = Em.Flags.of(t, es, j, i, Em.Put.or(ps))
       +p = Em.I64(Em.Flag.data(), 0, q)
-      Ad.then(Em.Put.get(j, Em.Ptr.put(t, False{}, i, Em.Put.add(p))), p, ps, us, Con{True{}, us}, Con{True{}, us}, c, pointer(j, t, False{}, i, p, us, c, hj),
+      Ad.then(Em.Put.get(j, Em.Ptr.put(t, False{}, True{}, i, Em.Put.add(p))), p, ps, us, Con{True{}, us}, Con{True{}, us}, c, pointer(j, t, False{}, True{}, i, p, us, c, hj),
         Ad.then(p, q, ps, Con{True{}, us}, Con{True{}, Con{True{}, us}}, Con{True{}, us}, c, ({==}, ({==}, ({==}, (0n, {==})))),
           Ad.then(q, Em.Put.or(ps), ps, Con{True{}, Con{True{}, us}}, Con{True{}, Con{True{}, us}}, Con{True{}, us}, c, flags.of(t, es, j, i, Em.Put.or(ps), Con{True{}, us}, c, n, hj, hl, v), ({==}, ({==}, ({==}, (0n, {==})))))))
 

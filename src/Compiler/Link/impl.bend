@@ -1102,10 +1102,10 @@ def Members.zero(fs: List<&2, Func>, ms: Homes<Member>) -> Homes<Member>:
 # Labels
 # ------
 #
-# A label gets its number from the lowest 24 bits of its hash. Of the labels that have
+# A label gets its number from the lowest 22 bits of its hash. Of the labels that have
 # these bits in common, only the least one does: the others get small numbers, in the
 # order of their names. There is seldom one. The first 64 numbers are the runtime's, and
-# 2^26 - 1 is none.
+# 2^25 - 1 is none.
 
 # a label, and how many objects use it
 type Use is Data:
@@ -1130,7 +1130,7 @@ def Labels.others(ls: Labels) -> List<&2, List<&2, Word(8n)>>:
       os
 
 def Label.cell(h: U32) -> U32:
-  U32.and(h, 8388607)
+  U32.and(h, 4194303)
 
 # the labels with the bits c
 def Labels.at(ls: Labels, +c: U32) -> List<&2, Use>:
@@ -1226,14 +1226,14 @@ def Label.index.if(here: Bool, i: U32, more: Unit -> U32) -> U32:
     case False{}:
       more(Unit{})
 
-# the number of k: 2^24 and its place in ks, when the place of the first one is i; 0 when it is none
+# the number of k: 2^23 and its place in ks, when the place of the first one is i; 0 when it is none
 # of them
 def Label.index(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +i: U32) -> U32:
   match ks:
     case Nil{}:
       0
     case Con{j, rest}:
-      Label.index.if(Sd.Name.is_eq(j, k), U32.or(16777216, i), u => Label.index(rest, k, U32.inc(i)))
+      Label.index.if(Sd.Name.is_eq(j, k), U32.or(8388608, i), u => Label.index(rest, k, U32.inc(i)))
 
 def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
   match us:
@@ -1245,7 +1245,7 @@ def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
 # the number of the label k, whose hash is h
 def Label.number(h: U32, +k: List<&2, Word(8n)>, +ls: Labels) -> U32:
   +c = Label.cell(h)
-  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(8388608, c), u => Label.index(Labels.others(ls), k, 0))
+  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(4194304, c), u => Label.index(Labels.others(ls), k, 0))
 
 def Obj.labels(o: Ob.Obj) -> Nm.Trie<Ob.Place>:
   match o:
@@ -2354,7 +2354,7 @@ def Linked.fits(+l: Linked) -> Bool:
   Bool.and(Nt.Nat.fits(Nat.twice(5n, Linked.count(l))),
     Bool.and(Nt.Nat.fits(Nat.twice(5n, Linked.size(l))),
       Bool.and(Nt.Nat.fits(Nat.twice(11n, U32.to_nat(Linked.width(l)))),
-        Bool.and(Nt.Nat.fits(Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, Labels.others(Linked.labels(l))))), Total.fits(Linked.total(l))))))
+        Bool.and(Nt.Nat.fits(Nat.twice(9n, List.length(&2, List<&2, Word(8n)>, Labels.others(Linked.labels(l))))), Total.fits(Linked.total(l))))))
 
 # the numbers that the names of each home are, once for all of its functions
 def Trie.rows(t: Nm.Trie<Member>, +l: Linked) -> Nm.Trie<Ob.Rows>:

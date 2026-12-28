@@ -64,6 +64,14 @@ def mask(m: Em.Mask, -ts: List<&2, Tk.Tok>, -u: Tb.Tab(), h: Lo.Toks.in(Tk.toks.
       (_, e) = d
       (_, r) = e
       r
+    case Em.Mask.no_u{}:
+      (_, a) = h
+      (_, b) = a
+      (_, c) = b
+      (_, d) = c
+      (_, e) = d
+      (_, r) = e
+      r
 
 def flo(js: List<&2, Fo.Is>, -t: U32, -ts: List<&2, Tk.Tok>, -u: Tb.Tab(), h: Lo.Toks.in(Tk.toks.flo(js, t, ts), u)) -> Lo.Toks.in(ts, u):
   match js:

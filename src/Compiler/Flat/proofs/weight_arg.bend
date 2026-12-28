@@ -80,7 +80,7 @@ def Sx.con(+a: Cd.Atom, +b: Cd.Atom, +z: Pc.Size, s: Sx) -> Sx:
       Sx{Con{Nv.Op.con{a, b}, ops}, 1n+n, Nat.add(x, Nat.add(Nat.add(6n, Nat.mul(2n, Tr.R(z))), Nat.add(Tr.Late(l, z), Nat.add(By.Atom.price(a, env, Tr.R(z)), By.Atom.price(b, env, Tr.R(z)))))), Os.with(env, new), False{}, Os.with(more, new)}
 
 def Made(+a: Cd.Atom, +b: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, +s: Sx) -> Data:
-  K.P2(Run(z, env0, late, Sx.con(a, b, z, s)), K.P2(Listed(Cd.Atom.loc{Sx.n(s)}, Sx.env(Sx.con(a, b, z, s)), z), {Nat.is_le(Spent(z, Sx.con(a, b, z, s)), Nat.add(Spent(z, s), Nat.add(23n, Nat.mul(2n, Tr.R(z))))) == True{} : Bool}))
+  K.P2(Run(z, env0, late, Sx.con(a, b, z, s)), K.P2(Listed(Cd.Atom.loc{Sx.n(s)}, Sx.env(Sx.con(a, b, z, s)), z), {Nat.is_le(Spent(z, Sx.con(a, b, z, s)), Nat.add(Spent(z, s), Nat.add(24n, Nat.mul(2n, Tr.R(z))))) == True{} : Bool}))
 
 def con(+a: Cd.Atom, +b: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx, h: Run(z, env0, late, s), ea: Entry(a, Sx.env(s), z), lb: Listed(b, Sx.env(s), z)) -> Made(a, b, z, env0, late, s):
   match s:
@@ -94,7 +94,7 @@ def con(+a: Cd.Atom, +b: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, s: 
       +sz = Tr.at.size(z, env0, late, ops, n, x, env, l, more, h0)
       (Tr.at.step(z, env0, late, ops, n, x, env, l, more, Nv.Op.con{a, b}, Nat.add(x, Nat.add(Nat.add(6n, Nat.mul(2n, Tr.R(z))), Nat.add(Tr.Late(l, z), Nat.add(py, pb)))), [u], False{}, h0, {==}, {==}),
         ((Tr.new.old(env, u, Nil{}, n, sz), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{n}, Os.with(env, [u])), u, Os.know.here(env, u, Nil{}, n, sz)) : Pc.Is.list(_, z); (pa, ib))),
-          Li.lin([py, Tr.Most(z), pb, x, Tr.R(z), Tr.Late(l, z)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{10n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{7n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{6n}, Li.Ex.mul{2n, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.k{23n}, Li.Ex.mul{2n, Li.Ex.v{4n}}}}, {==}, (pa, (Tr.most.small(z), (Tr.list.seven(By.Atom.know(b, env), z, ib), {==}))))))
+          Li.lin([py, Tr.Most(z), pb, x, Tr.R(z), Tr.Late(l, z)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{10n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{8n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{6n}, Li.Ex.mul{2n, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.k{24n}, Li.Ex.mul{2n, Li.Ex.v{4n}}}}, {==}, (pa, (Tr.most.small(z), (Tr.list.seven(By.Atom.know(b, env), z, ib), {==}))))))
 
 def con.entry(+a: Cd.Atom, +b: Cd.Atom, +z: Pc.Size, +c: Cd.Atom, s: Sx, h: Entry(c, Sx.env(s), z)) -> Entry(c, Sx.env(Sx.con(a, b, z, s)), z):
   match s:
@@ -109,7 +109,7 @@ def Sx.open(+e: Cd.Atom, +u: By.Know, +v: By.Know, +x2: Nat, +l2: Bool, s: Sx) -
 
 def Open(-P: Type, +e: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, +s: Sx) -> Type:
   @+u: By.Know -> @+v: By.Know -> @+x2: Nat -> @+l2: Bool -> @+h: Run(z, env0, late, Sx.open(e, u, v, x2, l2, s)) -> @+ea: Entry(Cd.Atom.loc{Sx.n(s)}, Sx.env(Sx.open(e, u, v, x2, l2, s)), z) -> @+lb: Listed(Cd.Atom.loc{1n+Sx.n(s)}, Sx.env(Sx.open(e, u, v, x2, l2, s)), z) ->
-    @+t: {Nat.is_le(Spent(z, Sx.open(e, u, v, x2, l2, s)), Nat.add(Spent(z, s), Nat.add(27n, Nat.mul(5n, Tr.R(z))))) == True{} : Bool} -> P
+    @+t: {Nat.is_le(Spent(z, Sx.open(e, u, v, x2, l2, s)), Nat.add(Spent(z, s), Nat.add(29n, Nat.mul(5n, Tr.R(z))))) == True{} : Bool} -> P
 
 def next.old(+env: Os.Env(), +u: By.Know, +v: By.Know, +n: Nat, e: {Os.size(env) == n : Nat}) -> Pc.Ok(Ws.Atom.is_old(Cd.Atom.loc{1n+n}, Os.size(Os.with(env, [u, v])))):
   %e : {Nat.is_lt(1n+_, Os.size(Os.with(env, [u, v]))) == True{} : Bool}
@@ -126,23 +126,23 @@ def open(-P: Type, +e: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx
         +u => +v => +x2 => +l2 => +eq => +pu => +iv => +i => +g => next(u, v, x2, l2, Tr.at.step(z, env0, late, ops, n, x, env, l, more, Nv.Op.open{e}, x2, [u, v], l2, h0, eq, i),
           (Tr.new.old(env, u, [v], n, sz), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{n}, Os.with(env, [u, v])), u, Os.know.here(env, u, [v], n, sz)) : {Nat.is_le(By.Price(_, Tr.R(z)), Tr.Most(z)) == True{} : Bool}; pu)),
           (next.old(env, u, v, n, sz), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{1n+n}, Os.with(env, [u, v])), v, Os.know.next(env, u, v, Nil{}, n, sz)) : Pc.Is.list(_, z); iv)),
-          Li.lin([x2, Tr.Late(l2, z), By.Price(u, Tr.R(z)), x, Tr.Late(l, z), Tr.R(z)], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{Nu.n27()}, Li.Ex.mul{5n, Li.Ex.v{5n}}}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{Nu.n27()}, Li.Ex.mul{5n, Li.Ex.v{5n}}}}, {==}, (g, {==}))))
+          Li.lin([x2, Tr.Late(l2, z), By.Price(u, Tr.R(z)), x, Tr.Late(l, z), Tr.R(z)], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{29n}, Li.Ex.mul{5n, Li.Ex.v{5n}}}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{29n}, Li.Ex.mul{5n, Li.Ex.v{5n}}}}, {==}, (g, {==}))))
 
 # The variable
 # ------------
 
 # the entry q of the list e
-def entry(-P: Nv.Ops -> Type, q: Nat, +e: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx, +top: Nat, +h: Run(z, env0, late, s), +ie: Pc.Is.list(By.Atom.know(e, Sx.env(s)), z), +t: {Nat.is_le(Nat.add(Spent(z, s), Nat.mul(52n, 1n+q)), top) == True{} : Bool},
+def entry(-P: Nv.Ops -> Type, q: Nat, +e: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx, +top: Nat, +h: Run(z, env0, late, s), +ie: Pc.Is.list(By.Atom.know(e, Sx.env(s)), z), +t: {Nat.is_le(Nat.add(Spent(z, s), Nat.mul(54n, 1n+q)), top) == True{} : Bool},
   next: @+a: Cd.Atom -> @+s2: Sx -> @+h2: Run(z, env0, late, s2) -> @+ea: Entry(a, Sx.env(s2), z) -> @+t2: {Nat.is_le(Spent(z, s2), top) == True{} : Bool} -> P(Nv.Ops{Sx.ops(s2), a, Sx.n(s2)})) -> P(Nv.Ops.entry(q, e, Sx.n(s), Sx.ops(s))):
   match q s:
     case 0n Sx{+ops, +n, +x, +env, +l, +more}:
       +s0 = {Sx{ops, n, x, env, l, more} : Sx}
       open(P(Nv.Ops{Con{Nv.Op.open{e}, ops}, Cd.Atom.loc{n}, 2n+n}), e, z, env0, late, s0, h, ie, +u => +v => +x2 => +l2 => +h2 => +ea => +lb => +g => next(Cd.Atom.loc{n}, Sx.open(e, u, v, x2, l2, s0), h2, ea,
-        Li.lin([x2, Tr.Late(l2, z), x, Tr.Late(l, z), Tr.R(z), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{Nu.n27()}, Li.Ex.mul{5n, Li.Ex.v{4n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.mul{Nu.n52(), Li.Ex.k{1n}}}, Li.Ex.v{5n}}, Li.Hy{5n, Li.Ex.v{4n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{5n}, {==}, (g, (t, (Tr.r.small(z), {==}))))))
+        Li.lin([x2, Tr.Late(l2, z), x, Tr.Late(l, z), Tr.R(z), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{29n}, Li.Ex.mul{5n, Li.Ex.v{4n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.mul{54n, Li.Ex.k{1n}}}, Li.Ex.v{5n}}, Li.Hy{5n, Li.Ex.v{4n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{5n}, {==}, (g, (t, (Tr.r.small(z), {==}))))))
     case 1n+(+q2) Sx{+ops, +n, +x, +env, +l, +more}:
       +s0 = {Sx{ops, n, x, env, l, more} : Sx}
       open(P(Nv.Ops.entry(q2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops})), e, z, env0, late, s0, h, ie, +u => +v => +x2 => +l2 => +h2 => +ea => +lb => +g => entry(P, q2, Cd.Atom.loc{1n+n}, z, env0, late, Sx.open(e, u, v, x2, l2, s0), top, h2, K.p2.snd(Pc.Ok(Ws.Atom.is_old(Cd.Atom.loc{1n+n}, Os.size(Os.with(env, [u, v])))), Pc.Is.list(By.Atom.know(Cd.Atom.loc{1n+n}, Os.with(env, [u, v])), z), lb),
-        Li.lin([x2, Tr.Late(l2, z), x, Tr.Late(l, z), Tr.R(z), q2, top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{Nu.n27()}, Li.Ex.mul{5n, Li.Ex.v{4n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.mul{Nu.n52(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{5n}}}}}, Li.Ex.v{6n}}, Li.Hy{5n, Li.Ex.v{4n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.mul{Nu.n52(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{5n}}}}, Li.Ex.v{6n}, {==}, (g, (t, (Tr.r.small(z), {==})))), next))
+        Li.lin([x2, Tr.Late(l2, z), x, Tr.Late(l, z), Tr.R(z), q2, top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{29n}, Li.Ex.mul{5n, Li.Ex.v{4n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.mul{54n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{5n}}}}}, Li.Ex.v{6n}}, Li.Hy{5n, Li.Ex.v{4n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.mul{54n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{5n}}}}, Li.Ex.v{6n}, {==}, (g, (t, (Tr.r.small(z), {==})))), next))
 
 # The arguments that wait
 # -----------------------
@@ -152,7 +152,7 @@ def Sx.unpair(+a: Cd.Atom, +z: Pc.Size, s: Sx) -> Sx:
   match s:
     case Sx{ops, n, x, +env, _, more}:
       +new = {[By.Know.loc(Tr.R(z)), By.Know.load(Tr.R(z)), By.Know.load(Tr.R(z))] : Os.Env()}
-      Sx{Con{Nv.Op.unpair{a}, ops}, 3n+n, Nat.add(x, Nat.add(Nat.add(56n, Nat.mul(6n, Tr.R(z))), Nat.mul(3n, By.Atom.price(a, env, Tr.R(z))))), Os.with(env, new), False{}, Os.with(more, new)}
+      Sx{Con{Nv.Op.unpair{a}, ops}, 3n+n, Nat.add(x, Nat.add(Nat.add(58n, Nat.mul(6n, Tr.R(z))), Nat.mul(3n, By.Atom.price(a, env, Tr.R(z))))), Os.with(env, new), False{}, Os.with(more, new)}
 
 def lt.off(n: Nat, +j: Nat, +m: Nat, h: {Nat.is_lt(j, m) == True{} : Bool}) -> {Nat.is_lt(Nat.add(j, n), Nat.add(n, m)) == True{} : Bool}:
   match n:
@@ -171,7 +171,7 @@ def at.old(+env: Os.Env(), +xs: Os.Env(), +j: Nat, +n: Nat, e: {Os.size(env) == 
 
 def Three(+z: Pc.Size, +env0: Os.Env(), +late: Bool, +a: Cd.Atom, +s: Sx) -> Data:
   +t = Sx.unpair(a, z, s)
-  K.P2(Run(z, env0, late, t), K.P2(K.P2(Entry(Cd.Atom.loc{Sx.n(s)}, Sx.env(t), z), K.P2(Entry(Cd.Atom.loc{1n+Sx.n(s)}, Sx.env(t), z), Entry(Cd.Atom.loc{2n+Sx.n(s)}, Sx.env(t), z))), {Nat.is_le(Spent(z, t), Nat.add(Spent(z, s), Nat.add(86n, Nat.mul(6n, Tr.R(z))))) == True{} : Bool}))
+  K.P2(Run(z, env0, late, t), K.P2(K.P2(Entry(Cd.Atom.loc{Sx.n(s)}, Sx.env(t), z), K.P2(Entry(Cd.Atom.loc{1n+Sx.n(s)}, Sx.env(t), z), Entry(Cd.Atom.loc{2n+Sx.n(s)}, Sx.env(t), z))), {Nat.is_le(Spent(z, t), Nat.add(Spent(z, s), Nat.add(88n, Nat.mul(6n, Tr.R(z))))) == True{} : Bool}))
 
 def unpair(+a: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx, h: Run(z, env0, late, s), ea: Entry(a, Sx.env(s), z)) -> Three(z, env0, late, a, s):
   match s:
@@ -180,11 +180,11 @@ def unpair(+a: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx, h: Run
       +h0 = {h : Tr.At(z, env0, late, ops, n, x, env, l, more)}
       +new = {[By.Know.loc(Tr.R(z)), By.Know.load(Tr.R(z)), By.Know.load(Tr.R(z))] : Os.Env()}
       +sz = Tr.at.size(z, env0, late, ops, n, x, env, l, more, h0)
-      (Tr.at.step(z, env0, late, ops, n, x, env, l, more, Nv.Op.unpair{a}, Nat.add(x, Nat.add(Nat.add(56n, Nat.mul(6n, Tr.R(z))), Nat.mul(3n, By.Atom.price(a, env, Tr.R(z))))), new, False{}, h0, {==}, {==}),
+      (Tr.at.step(z, env0, late, ops, n, x, env, l, more, Nv.Op.unpair{a}, Nat.add(x, Nat.add(Nat.add(58n, Nat.mul(6n, Tr.R(z))), Nat.mul(3n, By.Atom.price(a, env, Tr.R(z))))), new, False{}, h0, {==}, {==}),
         (((at.old(env, new, 0n, n, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(0n, n)}, Os.with(env, new)), By.Know.loc(Tr.R(z)), Os.know.at(env, new, 0n, n, sz)) : {Nat.is_le(By.Price(_, Tr.R(z)), Tr.Most(z)) == True{} : Bool}; Tr.loc.most(z))),
            ((at.old(env, new, 1n, n, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(1n, n)}, Os.with(env, new)), By.Know.load(Tr.R(z)), Os.know.at(env, new, 1n, n, sz)) : {Nat.is_le(By.Price(_, Tr.R(z)), Tr.Most(z)) == True{} : Bool}; Tr.load.most(z))),
             (at.old(env, new, 2n, n, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(2n, n)}, Os.with(env, new)), By.Know.load(Tr.R(z)), Os.know.at(env, new, 2n, n, sz)) : {Nat.is_le(By.Price(_, Tr.R(z)), Tr.Most(z)) == True{} : Bool}; Tr.load.most(z))))),
-          Li.lin([By.Atom.price(a, env, Tr.R(z)), Tr.Most(z), x, Tr.R(z), Tr.Late(l, z)], [Li.Hy{3n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{3n, Li.Ex.v{1n}, Li.Ex.k{10n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n56()}, Li.Ex.mul{6n, Li.Ex.v{3n}}}, Li.Ex.mul{3n, Li.Ex.v{0n}}}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{Nu.n86()}, Li.Ex.mul{6n, Li.Ex.v{3n}}}}, {==}, (pa, (Tr.most.small(z), {==})))))
+          Li.lin([By.Atom.price(a, env, Tr.R(z)), Tr.Most(z), x, Tr.R(z), Tr.Late(l, z)], [Li.Hy{3n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{3n, Li.Ex.v{1n}, Li.Ex.k{10n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{58n}, Li.Ex.mul{6n, Li.Ex.v{3n}}}, Li.Ex.mul{3n, Li.Ex.v{0n}}}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{88n}, Li.Ex.mul{6n, Li.Ex.v{3n}}}}, {==}, (pa, (Tr.most.small(z), {==})))))
 
 def unpair.entry(+a: Cd.Atom, +z: Pc.Size, +c: Cd.Atom, s: Sx, h: Entry(c, Sx.env(s), z)) -> Entry(c, Sx.env(Sx.unpair(a, z, s)), z):
   match s:
@@ -205,7 +205,7 @@ def made.listed(-a: Cd.Atom, -b: Cd.Atom, -z: Pc.Size, -env0: Os.Env(), -late: B
   (y, _) = x
   y
 
-def made.spent(-a: Cd.Atom, -b: Cd.Atom, -z: Pc.Size, -env0: Os.Env(), -late: Bool, -s: Sx, m: Made(a, b, z, env0, late, s)) -> {Nat.is_le(Spent(z, Sx.con(a, b, z, s)), Nat.add(Spent(z, s), Nat.add(23n, Nat.mul(2n, Tr.R(z))))) == True{} : Bool}:
+def made.spent(-a: Cd.Atom, -b: Cd.Atom, -z: Pc.Size, -env0: Os.Env(), -late: Bool, -s: Sx, m: Made(a, b, z, env0, late, s)) -> {Nat.is_le(Spent(z, Sx.con(a, b, z, s)), Nat.add(Spent(z, s), Nat.add(24n, Nat.mul(2n, Tr.R(z))))) == True{} : Bool}:
   (_, x) = m
   (_, y) = x
   y
@@ -215,7 +215,7 @@ def Then(-P: Nv.Ops -> Type, +z: Pc.Size, +env0: Os.Env(), +late: Bool, +a: Cd.A
   @+b: Cd.Atom -> @+s2: Sx -> @+h2: Run(z, env0, late, s2) -> @+lb: Listed(b, Sx.env(s2), z) -> @+ea: Entry(a, Sx.env(s2), z) -> @+t2: {Nat.is_le(Spent(z, s2), top) == True{} : Bool} -> P(Nv.Ops{Sx.ops(s2), b, Sx.n(s2)})
 
 # the four lists that a pair becomes. m: its entry; the arguments after it are m + 1
-def pair.lists(-P: Nv.Ops -> Type, +z: Pc.Size, +env0: Os.Env(), +late: Bool, +a: Cd.Atom, +m: Nat, s1: Sx, +top: Nat, u: Three(z, env0, late, Cd.Atom.loc{m}, s1), +lb: Listed(Cd.Atom.loc{1n+m}, Sx.env(s1), z), +ea: Entry(a, Sx.env(s1), z), +t: {Nat.is_le(Nat.add(Spent(z, s1), 248n), top) == True{} : Bool}, next: Then(P, z, env0, late, a, top)) ->
+def pair.lists(-P: Nv.Ops -> Type, +z: Pc.Size, +env0: Os.Env(), +late: Bool, +a: Cd.Atom, +m: Nat, s1: Sx, +top: Nat, u: Three(z, env0, late, Cd.Atom.loc{m}, s1), +lb: Listed(Cd.Atom.loc{1n+m}, Sx.env(s1), z), +ea: Entry(a, Sx.env(s1), z), +t: {Nat.is_le(Nat.add(Spent(z, s1), 254n), top) == True{} : Bool}, next: Then(P, z, env0, late, a, top)) ->
   P(Nv.Ops{Con{Nv.Op.con{Cd.Atom.loc{Sx.n(s1)}, Cd.Atom.loc{5n+Sx.n(s1)}}, Con{Nv.Op.con{Cd.Atom.loc{1n+Sx.n(s1)}, Cd.Atom.loc{4n+Sx.n(s1)}}, Con{Nv.Op.con{Nv.Atom.flag(False{}), Cd.Atom.loc{3n+Sx.n(s1)}}, Con{Nv.Op.con{Cd.Atom.loc{2n+Sx.n(s1)}, Cd.Atom.loc{1n+m}}, Con{Nv.Op.unpair{Cd.Atom.loc{m}}, Sx.ops(s1)}}}}}, Cd.Atom.loc{6n+Sx.n(s1)}, 7n+Sx.n(s1)}):
   match s1:
     case Sx{+ops, +n, +x, +env, +l, +more}:
@@ -232,7 +232,7 @@ def pair.lists(-P: Nv.Ops -> Type, +z: Pc.Size, +env0: Os.Env(), +late: Bool, +a
       +e13 = con.entry(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, Cd.Atom.loc{1n+n}, s2, e1)
       +e03 = con.entry(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, Cd.Atom.loc{n}, s2, e0)
       +a3 = con.entry(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, a, s2, a2)
-      +m4 = con(Nv.Atom.flag(False{}), Cd.Atom.loc{3n+n}, z, env0, late, s3, made.run(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, env0, late, s2, m3), ({==}, Tr.seven.most(z)), made.listed(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, env0, late, s2, m3))
+      +m4 = con(Nv.Atom.flag(False{}), Cd.Atom.loc{3n+n}, z, env0, late, s3, made.run(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, env0, late, s2, m3), ({==}, Tr.eight.most(z)), made.listed(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, env0, late, s2, m3))
       +s4 = Sx.con(Nv.Atom.flag(False{}), Cd.Atom.loc{3n+n}, z, s3)
       +e14 = con.entry(Nv.Atom.flag(False{}), Cd.Atom.loc{3n+n}, z, Cd.Atom.loc{1n+n}, s3, e13)
       +e04 = con.entry(Nv.Atom.flag(False{}), Cd.Atom.loc{3n+n}, z, Cd.Atom.loc{n}, s3, e03)
@@ -244,21 +244,21 @@ def pair.lists(-P: Nv.Ops -> Type, +z: Pc.Size, +env0: Os.Env(), +late: Bool, +a
       +m6 = con(Cd.Atom.loc{n}, Cd.Atom.loc{5n+n}, z, env0, late, s5, made.run(Cd.Atom.loc{1n+n}, Cd.Atom.loc{4n+n}, z, env0, late, s4, m5), e05, made.listed(Cd.Atom.loc{1n+n}, Cd.Atom.loc{4n+n}, z, env0, late, s4, m5))
       +s6 = Sx.con(Cd.Atom.loc{n}, Cd.Atom.loc{5n+n}, z, s5)
       next(Cd.Atom.loc{Sx.n(s5)}, s6, made.run(Cd.Atom.loc{n}, Cd.Atom.loc{5n+n}, z, env0, late, s5, m6), made.listed(Cd.Atom.loc{n}, Cd.Atom.loc{5n+n}, z, env0, late, s5, m6), con.entry(Cd.Atom.loc{n}, Cd.Atom.loc{5n+n}, z, a, s5, a5),
-        Li.lin([Spent(z, s6), Spent(z, s5), Tr.R(z), Spent(z, s4), Spent(z, s3), Spent(z, s2), Spent(z, s0), top], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{23n}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{23n}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.k{23n}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.k{23n}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.add{Li.Ex.k{Nu.n86()}, Li.Ex.mul{6n, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.k{Nu.n248()}}, Li.Ex.v{7n}}, Li.Hy{14n, Li.Ex.v{2n}, Li.Ex.k{5n}}], Li.Ex.v{0n}, Li.Ex.v{7n}, {==}, (made.spent(Cd.Atom.loc{n}, Cd.Atom.loc{5n+n}, z, env0, late, s5, m6), (made.spent(Cd.Atom.loc{1n+n}, Cd.Atom.loc{4n+n}, z, env0, late, s4, m5), (made.spent(Nv.Atom.flag(False{}), Cd.Atom.loc{3n+n}, z, env0, late, s3, m4), (made.spent(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, env0, late, s2, m3), (t2, (t, (Tr.r.small(z), {==})))))))))
+        Li.lin([Spent(z, s6), Spent(z, s5), Tr.R(z), Spent(z, s4), Spent(z, s3), Spent(z, s2), Spent(z, s0), top], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{24n}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{24n}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.k{24n}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.k{24n}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.add{Li.Ex.k{88n}, Li.Ex.mul{6n, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.k{254n}}, Li.Ex.v{7n}}, Li.Hy{14n, Li.Ex.v{2n}, Li.Ex.k{5n}}], Li.Ex.v{0n}, Li.Ex.v{7n}, {==}, (made.spent(Cd.Atom.loc{n}, Cd.Atom.loc{5n+n}, z, env0, late, s5, m6), (made.spent(Cd.Atom.loc{1n+n}, Cd.Atom.loc{4n+n}, z, env0, late, s4, m5), (made.spent(Nv.Atom.flag(False{}), Cd.Atom.loc{3n+n}, z, env0, late, s3, m4), (made.spent(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, env0, late, s2, m3), (t2, (t, (Tr.r.small(z), {==})))))))))
 
 # FACT: the list of the arguments ds, with no pair in one entry
-def args(-P: Nv.Ops -> Type, ds: List<&2, Nv.Pend>, +p: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx, +a: Cd.Atom, +top: Nat, +ok: Pc.Ok(Pc.Pends.ok(ds)), +h: Run(z, env0, late, s), +lp: Listed(p, Sx.env(s), z), +ea: Entry(a, Sx.env(s), z), +t: {Nat.is_le(Nat.add(Spent(z, s), 300n), top) == True{} : Bool},
+def args(-P: Nv.Ops -> Type, ds: List<&2, Nv.Pend>, +p: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx, +a: Cd.Atom, +top: Nat, +ok: Pc.Ok(Pc.Pends.ok(ds)), +h: Run(z, env0, late, s), +lp: Listed(p, Sx.env(s), z), +ea: Entry(a, Sx.env(s), z), +t: {Nat.is_le(Nat.add(Spent(z, s), 308n), top) == True{} : Bool},
   next: Then(P, z, env0, late, a, top)) -> P(Nv.Pend.args.ops(ds, p, Sx.n(s), Sx.ops(s))):
   match ds s:
     case Nil{} +s0:
-      next(p, s0, h, lp, ea, Li.lin([Spent(z, s0), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nu.n300()}}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (t, {==})))
+      next(p, s0, h, lp, ea, Li.lin([Spent(z, s0), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{308n}}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (t, {==})))
     case Con{Nv.Pend.arg{_}, _} +s0:
-      next(p, s0, h, lp, ea, Li.lin([Spent(z, s0), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nu.n300()}}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (t, {==})))
+      next(p, s0, h, lp, ea, Li.lin([Spent(z, s0), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{308n}}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (t, {==})))
     case Con{Nv.Pend.two{+q}, +rest} Sx{+ops, +n, +x, +env, +l, +more}:
       +s0 = {Sx{ops, n, x, env, l, more} : Sx}
       open(P(Nv.Pend.args.ops(Con{Nv.Pend.two{q}, rest}, p, n, ops)), p, z, env0, late, s0, h, K.p2.snd(Pc.Ok(Ws.Atom.is_old(p, Os.size(env))), Pc.Is.list(By.Atom.know(p, env), z), lp),
         +u => +v => +x2 => +l2 => +h1 => +e1 => +l1 => +g => pair.lists(P, z, env0, late, a, n, Sx.open(p, u, v, x2, l2, s0), top, unpair(Cd.Atom.loc{n}, z, env0, late, Sx.open(p, u, v, x2, l2, s0), h1, e1), l1, entry.with(a, env, [u, v], z, ea),
-          Li.lin([Spent(z, Sx.open(p, u, v, x2, l2, s0)), Spent(z, s0), Tr.R(z), top], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nu.n27()}, Li.Ex.mul{5n, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n300()}}, Li.Ex.v{3n}}, Li.Hy{5n, Li.Ex.v{2n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nu.n248()}}, Li.Ex.v{3n}, {==}, (g, (t, (Tr.r.small(z), {==})))), next))
+          Li.lin([Spent(z, Sx.open(p, u, v, x2, l2, s0)), Spent(z, s0), Tr.R(z), top], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{29n}, Li.Ex.mul{5n, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{308n}}, Li.Ex.v{3n}}, Li.Hy{5n, Li.Ex.v{2n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{254n}}, Li.Ex.v{3n}, {==}, (g, (t, (Tr.r.small(z), {==})))), next))
     case Con{Nv.Pend.field{+q}, +rest} +s0:
       K.ff(P(Nv.Pend.args.ops(Con{Nv.Pend.field{q}, rest}, p, Sx.n(s0), Sx.ops(s0))), ok)
     case Con{Nv.Pend.fields{+j, +q}, +rest} +s0:
@@ -326,7 +326,7 @@ def own.at(l: Bool, +q: Nat, +z: Pc.Size, +me: Pc.Me(), +t: Bool, +rest: List<&2
 
 # FACT: the variable x before the list b, and then the function with its part of the environment list
 def put(+q: Nat, +z: Pc.Size, +me: Pc.Me(), +t: Bool, +rest: List<&2, Nv.Pend>, +dead: Bool, +sm: Pc.Mask(), +v: Pc.Mask(), +c: Cd.Code, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, +late: Bool, +most: Nat, +top: Nat, s: Sx, +b: Cd.Atom, +xv: Cd.Atom,
-  +h: Run(z, [e, p, a], late, s), +lb: Listed(b, Sx.env(s), z), +ex: Entry(xv, Sx.env(s), z), +ts: {Nat.is_le(Nat.add(Spent(z, s), 66n), top) == True{} : Bool}, +list: Pc.Is.env(Nv.Mask.or(sm, v), e, z), own: Own(q, z, sm, c, a, k, most)) ->
+  +h: Run(z, [e, p, a], late, s), +lb: Listed(b, Sx.env(s), z), +ex: Entry(xv, Sx.env(s), z), +ts: {Nat.is_le(Nat.add(Spent(z, s), 68n), top) == True{} : Bool}, +list: Pc.Is.env(Nv.Mask.or(sm, v), e, z), own: Own(q, z, sm, c, a, k, most)) ->
   {Nat.is_le(Nat.add(q, Pc.Cost(Nv.Call.arg.enter(me, Nv.Ops{Sx.ops(s), b, Sx.n(s)}, dead, sm, v, xv, Con{Nv.Pend.arg{t}, rest}, c), z, [e, p, a], k, late)), Nat.add(top, Nat.add(Pc.Cut(z, sm, v), most))) == True{} : Bool}:
   match s:
     case Sx{+ops, +n, +x, +env, +l, +more}:
@@ -334,14 +334,14 @@ def put(+q: Nat, +z: Pc.Size, +me: Pc.Me(), +t: Bool, +rest: List<&2, Nv.Pend>, 
       +fl = Nv.Atom.flag(dead)
       +m4 = con(xv, b, z, [e, p, a], late, s0, h, ex, lb)
       +s4 = Sx.con(xv, b, z, s0)
-      +m5 = con(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, made.run(xv, b, z, [e, p, a], late, s0, m4), ({==}, Tr.seven.most(z)), made.listed(xv, b, z, [e, p, a], late, s0, m4))
+      +m5 = con(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, made.run(xv, b, z, [e, p, a], late, s0, m4), ({==}, Tr.eight.most(z)), made.listed(xv, b, z, [e, p, a], late, s0, m4))
       +s5 = Sx.con(fl, Cd.Atom.loc{n}, z, s4)
       +h5 = made.run(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, m5)
       +tr = Nv.Code.trim(me, sm, v, Cd.Atom.loc{0n}, 2n+n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{1n+n}, c)
       +es = run.env(z, [e, p, a], late, s5, h5)
       +sz = {run.size(z, [e, p, a], late, s5, h5) : {Os.size(Sx.env(s5)) == 2n+n : Nat}}
       %Equal.sym(Nat, Pc.Cost(Nv.Ops.code(Sx.ops(s5), tr), z, [e, p, a], k, late), Nat.add(Sx.x(s5), Pc.Cost(tr, z, Sx.env(s5), k, False{})), run.cost(z, [e, p, a], late, s5, h5, tr, k)) : {Nat.is_le(Nat.add(q, _), Nat.add(top, Nat.add(Pc.Cut(z, sm, v), most))) == True{} : Bool}
-      Li.lin([q, Pc.Cost(tr, z, Sx.env(s5), k, False{}), Pc.Cut(z, sm, v), most, Sx.x(s5), Spent(z, s4), Tr.R(z), Spent(z, s0), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.k{23n}, Li.Ex.mul{2n, Li.Ex.v{6n}}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.add{Li.Ex.k{23n}, Li.Ex.mul{2n, Li.Ex.v{6n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.k{Nu.n66()}}, Li.Ex.v{8n}}, Li.Hy{4n, Li.Ex.v{6n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (Tr.trim.sum(q, z, me, sm, v, Cd.Atom.loc{0n}, 2n+n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{1n+n}, c, Sx.env(s5), k, False{}, most, sz,
+      Li.lin([q, Pc.Cost(tr, z, Sx.env(s5), k, False{}), Pc.Cut(z, sm, v), most, Sx.x(s5), Spent(z, s4), Tr.R(z), Spent(z, s0), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.k{24n}, Li.Ex.mul{2n, Li.Ex.v{6n}}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.add{Li.Ex.k{24n}, Li.Ex.mul{2n, Li.Ex.v{6n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.k{68n}}, Li.Ex.v{8n}}, Li.Hy{4n, Li.Ex.v{6n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (Tr.trim.sum(q, z, me, sm, v, Cd.Atom.loc{0n}, 2n+n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{1n+n}, c, Sx.env(s5), k, False{}, most, sz,
             K.and.i(Nat.is_lt(1n+n, 2n+n), Nat.is_lt(2n, 2n+n), lt.self(n), first.lt(2n, e, p, a, Sx.env(s5), Sx.more(s5), 2n+n, sz, es, {==})),
             (%Equal.sym(Os.Env(), Sx.env(s5), Os.with([e, p, a], Sx.more(s5)), es) : Pc.Is.env(Nv.Mask.or(sm, v), By.Atom.know(Cd.Atom.loc{0n}, _), z); list),
             y => l5 => iy => i => own.at(l5, q, z, me, t, rest, sm, c, e, p, a, k, most, Sx.env(s5), Sx.more(s5), Cd.Atom.loc{1n+n}, y, es, i, iy, K.p2.snd(Pc.Ok(Ws.Atom.is_old(Cd.Atom.loc{1n+n}, Os.size(Sx.env(s5)))), Pc.Is.list(By.Atom.know(Cd.Atom.loc{1n+n}, Sx.env(s5)), z), made.listed(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, m5)), own)), (made.spent(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, m5), (made.spent(xv, b, z, [e, p, a], late, s0, m4), (ts, (Tr.r.small(z), {==}))))))
@@ -373,7 +373,7 @@ def one.len(i: Nat) -> {Pc.Len(Nv.Mask.one(i)) == 1n+i : Nat}:
       Equal.cong(Nat, Nat, n => 1n+n, Pc.Len(Nv.Mask.one(p)), 1n+p, one.len(p))
 
 # the entries to open, those to cut, and the new variables
-def masks(s: Pc.Mask(), i: Nat) -> {Nat.is_le(Nat.add(Nat.add(Nat.mul(52n, Nv.Mask.rank(s, i)), Nat.mul(128n, Nat.min(Pc.Len(s), Pc.Len(Nv.Mask.one(i))))), Nat.mul(256n, Pc.Len(Nv.Mask.or(s, Nv.Mask.one(i))))), Nat.add(Nat.mul(256n, Pc.Len(s)), Nat.add(256n, Nat.mul(256n, i)))) == True{} : Bool}:
+def masks(s: Pc.Mask(), i: Nat) -> {Nat.is_le(Nat.add(Nat.add(Nat.mul(54n, Nv.Mask.rank(s, i)), Nat.mul(128n, Nat.min(Pc.Len(s), Pc.Len(Nv.Mask.one(i))))), Nat.mul(256n, Pc.Len(Nv.Mask.or(s, Nv.Mask.one(i))))), Nat.add(Nat.mul(256n, Pc.Len(s)), Nat.add(256n, Nat.mul(256n, i)))) == True{} : Bool}:
   match s i:
     case Nil{} +i0:
       %Equal.sym(Nat, Pc.Len(Nv.Mask.one(i0)), 1n+i0, one.len(i0)) : {Nat.is_le(Nat.add(0n, Nat.mul(256n, _)), Nat.add(0n, Nat.add(256n, Nat.mul(256n, i0)))) == True{} : Bool}
@@ -383,13 +383,13 @@ def masks(s: Pc.Mask(), i: Nat) -> {Nat.is_le(Nat.add(Nat.add(Nat.mul(52n, Nv.Ma
       Li.lin([Nat.min(Pc.Len(xs), 0n), Pc.Len(xs)], [Li.Hy{Nu.n128(), Li.Ex.v{0n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.mul{Nu.n128(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.k{0n}}}, {==}, (min.right(Pc.Len(xs), 0n), {==}))
     case Con{True{}, +xs} 1n+(+p):
       +one = Nv.Mask.one(p)
-      Li.lin([Nv.Mask.rank(xs, p), Nat.min(Pc.Len(xs), Pc.Len(one)), Pc.Len(Nv.Mask.or(xs, one)), Pc.Len(xs), p], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nu.n52(), Li.Ex.v{0n}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{4n}}}}}], Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nu.n52(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n128(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}}}}, {==}, (masks(xs, p), {==}))
+      Li.lin([Nv.Mask.rank(xs, p), Nat.min(Pc.Len(xs), Pc.Len(one)), Pc.Len(Nv.Mask.or(xs, one)), Pc.Len(xs), p], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.mul{54n, Li.Ex.v{0n}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{4n}}}}}], Li.Ex.add{Li.Ex.add{Li.Ex.mul{54n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n128(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}}}}, {==}, (masks(xs, p), {==}))
     case Con{False{}, +xs} 0n:
       %Equal.sym(Pc.Mask(), Nv.Mask.or(xs, Nil{}), xs, or.nil(xs)) : {Nat.is_le(Nat.add(Nat.add(0n, Nat.mul(128n, 1n+Nat.min(Pc.Len(xs), 0n))), Nat.mul(256n, 1n+Pc.Len(_))), Nat.add(Nat.mul(256n, 1n+Pc.Len(xs)), Nat.add(256n, 0n))) == True{} : Bool}
       Li.lin([Nat.min(Pc.Len(xs), 0n), Pc.Len(xs)], [Li.Hy{Nu.n128(), Li.Ex.v{0n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.mul{Nu.n128(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.k{0n}}}, {==}, (min.right(Pc.Len(xs), 0n), {==}))
     case Con{False{}, +xs} 1n+(+p):
       +one = Nv.Mask.one(p)
-      Li.lin([Nv.Mask.rank(xs, p), Nat.min(Pc.Len(xs), Pc.Len(one)), Pc.Len(Nv.Mask.or(xs, one)), Pc.Len(xs), p], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nu.n52(), Li.Ex.v{0n}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{4n}}}}}], Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nu.n52(), Li.Ex.v{0n}}, Li.Ex.mul{Nu.n128(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}}}}, {==}, (masks(xs, p), {==}))
+      Li.lin([Nv.Mask.rank(xs, p), Nat.min(Pc.Len(xs), Pc.Len(one)), Pc.Len(Nv.Mask.or(xs, one)), Pc.Len(xs), p], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.mul{54n, Li.Ex.v{0n}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{4n}}}}}], Li.Ex.add{Li.Ex.add{Li.Ex.mul{54n, Li.Ex.v{0n}}, Li.Ex.mul{Nu.n128(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}}}}, {==}, (masks(xs, p), {==}))
 
 def charge.up(s: Pc.Mask()) -> {Nat.is_le(Nat.mul(256n, Pc.Len(s)), Nat.add(256n, Pc.Charge(s))) == True{} : Bool}:
   match s:
@@ -409,7 +409,7 @@ def charge.of(s: Pc.Mask(), i: Nat) -> {Nat.is_le(Nat.add(256n, Pc.Charge(Nv.Mas
     case Con{+x, +xs} 1n+(+p):
       Li.lin([Pc.Len(Nv.Mask.or(xs, Nv.Mask.one(p)))], Nil{}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
 
-def first.small(z: Pc.Size) -> {Nat.is_le(Pc.Size.pick(z, 55n, 64n, 90n), 90n) == True{} : Bool}:
+def first.small(z: Pc.Size) -> {Nat.is_le(Pc.Size.pick(z, 58n, 67n, 93n), 93n) == True{} : Bool}:
   match z:
     case Pc.Size.small{}:
       {==}
@@ -423,7 +423,7 @@ def cut.small(m: Nat, +z: Pc.Size) -> {Nat.is_le(Pc.Cut.of(z, m), Nat.mul(128n, 
     case 0n:
       {==}
     case 1n+(+p):
-      Li.lin([Pc.Size.pick(z, 55n, 64n, 90n), p], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{Nu.n90()}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{Nu.n128(), Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n128(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, {==}, (first.small(z), {==}))
+      Li.lin([Pc.Size.pick(z, 58n, 67n, 93n), p], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{93n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{Nu.n128(), Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n128(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, {==}, (first.small(z), {==}))
 
 def cut.none(a: Pc.Mask(), +z: Pc.Size) -> {Nat.is_le(Pc.Cut(z, a, Nil{}), 0n) == True{} : Bool}:
   match a:
@@ -443,17 +443,17 @@ def Var.index(v: Maybe<&2, Nat>) -> Nat:
 def Over(v: Maybe<&2, Nat>, +sm: Pc.Mask(), +z: Pc.Size) -> Nat:
   match v:
     case Some{+i}:
-      Nat.add(433n, Nat.add(Nat.mul(52n, Nv.Mask.rank(sm, i)), Pc.Cut(z, sm, Nv.Mask.one(i))))
+      Nat.add(445n, Nat.add(Nat.mul(54n, Nv.Mask.rank(sm, i)), Pc.Cut(z, sm, Nv.Mask.one(i))))
     case None{}:
-      381n
+      391n
 
-def over(v: Maybe<&2, Nat>, +sm: Pc.Mask(), +z: Pc.Size) -> {Nat.is_le(Nat.add(Over(v, sm, z), Pc.Charge(Nv.Call.arg.needs(v, sm))), Nat.add(Pc.Charge(sm), Nat.add(689n, Nat.mul(256n, Var.index(v))))) == True{} : Bool}:
+def over(v: Maybe<&2, Nat>, +sm: Pc.Mask(), +z: Pc.Size) -> {Nat.is_le(Nat.add(Over(v, sm, z), Pc.Charge(Nv.Call.arg.needs(v, sm))), Nat.add(Pc.Charge(sm), Nat.add(701n, Nat.mul(256n, Var.index(v))))) == True{} : Bool}:
   match v:
     case Some{+i}:
       +m = Nat.min(Pc.Len(sm), Pc.Len(Nv.Mask.one(i)))
-      Li.lin([Nv.Mask.rank(sm, i), m, Pc.Len(Nv.Mask.or(sm, Nv.Mask.one(i))), Pc.Len(sm), i, Pc.Cut(z, sm, Nv.Mask.one(i)), Pc.Charge(sm), Pc.Charge(Nv.Mask.or(sm, Nv.Mask.one(i)))], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nu.n52(), Li.Ex.v{0n}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{4n}}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.mul{Nu.n128(), Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.mul{Nu.n256(), Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.v{6n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.v{7n}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n433()}, Li.Ex.add{Li.Ex.mul{Nu.n52(), Li.Ex.v{0n}}, Li.Ex.v{5n}}}, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.add{Li.Ex.k{Nu.n689()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{4n}}}}, {==}, (masks(sm, i), (cut.small(m, z), (charge.up(sm), (charge.of(sm, i), {==})))))
+      Li.lin([Nv.Mask.rank(sm, i), m, Pc.Len(Nv.Mask.or(sm, Nv.Mask.one(i))), Pc.Len(sm), i, Pc.Cut(z, sm, Nv.Mask.one(i)), Pc.Charge(sm), Pc.Charge(Nv.Mask.or(sm, Nv.Mask.one(i)))], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.mul{54n, Li.Ex.v{0n}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{4n}}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.mul{Nu.n128(), Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.mul{Nu.n256(), Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.v{6n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.v{7n}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{445n}, Li.Ex.add{Li.Ex.mul{54n, Li.Ex.v{0n}}, Li.Ex.v{5n}}}, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.add{Li.Ex.k{701n}, Li.Ex.mul{Nu.n256(), Li.Ex.v{4n}}}}, {==}, (masks(sm, i), (cut.small(m, z), (charge.up(sm), (charge.of(sm, i), {==})))))
     case None{}:
-      Li.lin([Pc.Charge(sm)], Nil{}, Li.Ex.add{Li.Ex.k{Nu.n381()}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nu.n689()}, Li.Ex.k{0n}}}, {==}, {==})
+      Li.lin([Pc.Charge(sm)], Nil{}, Li.Ex.add{Li.Ex.k{391n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{701n}, Li.Ex.k{0n}}}, {==}, {==})
 
 # The code of the call
 # --------------------
@@ -495,10 +495,10 @@ def pending(+z: Pc.Size, +e: By.Know, +p: By.Know, +a: By.Know, +late: Bool, s: 
 
 # from the variable xv on: the arguments, and the function
 def found(+q: Nat, +z: Pc.Size, +me: Pc.Me(), +ds: List<&2, Nv.Pend>, +t: Bool, +dead: Bool, +sm: Pc.Mask(), +v: Pc.Mask(), +c: Cd.Code, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, +late: Bool, +most: Nat, +top: Nat, +ok: Pc.Ok(Pc.Pends.ok(ds)), +s: Sx, +xv: Cd.Atom,
-  +h: Run(z, [e, p, a], late, s), +ex: Entry(xv, Sx.env(s), z), +ts: {Nat.is_le(Nat.add(Spent(z, s), 366n), top) == True{} : Bool}, +list: Pc.Is.env(Nv.Mask.or(sm, v), e, z), +ip: Pc.Is.list(p, z), own: Own(q, z, sm, c, a, k, most)) ->
+  +h: Run(z, [e, p, a], late, s), +ex: Entry(xv, Sx.env(s), z), +ts: {Nat.is_le(Nat.add(Spent(z, s), 376n), top) == True{} : Bool}, +list: Pc.Is.env(Nv.Mask.or(sm, v), e, z), +ip: Pc.Is.list(p, z), own: Own(q, z, sm, c, a, k, most)) ->
   {Nat.is_le(Nat.add(q, Pc.Cost(Nv.Call.arg.found(me, Nv.Ops{Sx.ops(s), xv, Sx.n(s)}, dead, sm, v, t, ds, c), z, [e, p, a], k, late)), Nat.add(top, Nat.add(Pc.Cut(z, sm, v), most))) == True{} : Bool}:
-  args(o => {Nat.is_le(Nat.add(q, Pc.Cost(Nv.Call.arg.enter(me, o, dead, sm, v, xv, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, c), z, [e, p, a], k, late)), Nat.add(top, Nat.add(Pc.Cut(z, sm, v), most))) == True{} : Bool}, ds, Cd.Atom.loc{1n}, z, [e, p, a], late, s, xv, Nat.add(Spent(z, s), 300n), ok, h, pending(z, e, p, a, late, s, h, ip), ex, K.le.refl(Nat.add(Spent(z, s), 300n)),
-    +b => +s2 => +h2 => +lb => +e2 => +t2 => put(q, z, me, t, Nv.Pend.args(ds), dead, sm, v, c, e, p, a, k, late, most, top, s2, b, xv, h2, lb, e2, Li.lin([Spent(z, s2), Spent(z, s), top], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n300()}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n366()}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nu.n66()}}, Li.Ex.v{2n}, {==}, (t2, (ts, {==}))), list, own))
+  args(o => {Nat.is_le(Nat.add(q, Pc.Cost(Nv.Call.arg.enter(me, o, dead, sm, v, xv, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, c), z, [e, p, a], k, late)), Nat.add(top, Nat.add(Pc.Cut(z, sm, v), most))) == True{} : Bool}, ds, Cd.Atom.loc{1n}, z, [e, p, a], late, s, xv, Nat.add(Spent(z, s), 308n), ok, h, pending(z, e, p, a, late, s, h, ip), ex, K.le.refl(Nat.add(Spent(z, s), 308n)),
+    +b => +s2 => +h2 => +lb => +e2 => +t2 => put(q, z, me, t, Nv.Pend.args(ds), dead, sm, v, c, e, p, a, k, late, most, top, s2, b, xv, h2, lb, e2, Li.lin([Spent(z, s2), Spent(z, s), top], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{308n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{376n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{68n}}, Li.Ex.v{2n}, {==}, (t2, (ts, {==}))), list, own))
 
 def Start(+e: By.Know, +p: By.Know, +a: By.Know, late: Bool) -> Sx:
   Sx{Nil{}, 3n, 0n, [e, p, a], late, Nil{}}
@@ -511,18 +511,18 @@ def core(+q: Nat, +z: Pc.Size, +me: Pc.Me(), +ds: List<&2, Nv.Pend>, +t: Bool, +
       +li = {list : Pc.Is.env(Nv.Mask.or(sm, Nv.Mask.one(i)), e, z)}
       +one = Nv.Mask.one(i)
       +s0 = Start(e, p, a, late)
-      +top = Nat.add(15n, Nat.mul(52n, 1n+Nv.Mask.rank(sm, i)))
-      entry(o => {Nat.is_le(Nat.add(q, Pc.Cost(Nv.Call.arg.found(me, o, dead, sm, one, t, ds, c), z, [e, p, a], k, late)), Nat.add(Nat.add(433n, Nat.add(Nat.mul(52n, Nv.Mask.rank(sm, i)), Pc.Cut(z, sm, one))), most)) == True{} : Bool}, Nv.Mask.rank(sm, i), Cd.Atom.loc{0n}, z, [e, p, a], late, s0, top, Tr.at.first(z, [e, p, a], late, 3n, {==}), some.list(sm, i, e, z, li),
-        Li.lin([Tr.Late(late, z), Nv.Mask.rank(sm, i)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{15n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}, Li.Ex.mul{Nu.n52(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.mul{Nu.n52(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, {==}, (late.small(z, late), {==})),
-        +xv => +s2 => +h2 => +ex => +t2 => K.le.trans(Nat.add(q, Pc.Cost(Nv.Call.arg.found(me, Nv.Ops{Sx.ops(s2), xv, Sx.n(s2)}, dead, sm, one, t, ds, c), z, [e, p, a], k, late)), Nat.add(Nat.add(top, 366n), Nat.add(Pc.Cut(z, sm, one), most)), Nat.add(Nat.add(433n, Nat.add(Nat.mul(52n, Nv.Mask.rank(sm, i)), Pc.Cut(z, sm, one))), most),
-          found(q, z, me, ds, t, dead, sm, one, c, e, p, a, k, late, most, Nat.add(top, 366n), ok, s2, xv, h2, ex, Li.lin([Spent(z, s2), top], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nu.n366()}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n366()}}, {==}, (t2, {==})), li, ip, own),
-          Li.lin([Nv.Mask.rank(sm, i), Pc.Cut(z, sm, one), most], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{15n}, Li.Ex.mul{Nu.n52(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, Li.Ex.k{Nu.n366()}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n433()}, Li.Ex.add{Li.Ex.mul{Nu.n52(), Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, {==}, {==})))
+      +top = Nat.add(15n, Nat.mul(54n, 1n+Nv.Mask.rank(sm, i)))
+      entry(o => {Nat.is_le(Nat.add(q, Pc.Cost(Nv.Call.arg.found(me, o, dead, sm, one, t, ds, c), z, [e, p, a], k, late)), Nat.add(Nat.add(445n, Nat.add(Nat.mul(54n, Nv.Mask.rank(sm, i)), Pc.Cut(z, sm, one))), most)) == True{} : Bool}, Nv.Mask.rank(sm, i), Cd.Atom.loc{0n}, z, [e, p, a], late, s0, top, Tr.at.first(z, [e, p, a], late, 3n, {==}), some.list(sm, i, e, z, li),
+        Li.lin([Tr.Late(late, z), Nv.Mask.rank(sm, i)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{15n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}, Li.Ex.mul{54n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.mul{54n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, {==}, (late.small(z, late), {==})),
+        +xv => +s2 => +h2 => +ex => +t2 => K.le.trans(Nat.add(q, Pc.Cost(Nv.Call.arg.found(me, Nv.Ops{Sx.ops(s2), xv, Sx.n(s2)}, dead, sm, one, t, ds, c), z, [e, p, a], k, late)), Nat.add(Nat.add(top, 376n), Nat.add(Pc.Cut(z, sm, one), most)), Nat.add(Nat.add(445n, Nat.add(Nat.mul(54n, Nv.Mask.rank(sm, i)), Pc.Cut(z, sm, one))), most),
+          found(q, z, me, ds, t, dead, sm, one, c, e, p, a, k, late, most, Nat.add(top, 376n), ok, s2, xv, h2, ex, Li.lin([Spent(z, s2), top], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{376n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{376n}}, {==}, (t2, {==})), li, ip, own),
+          Li.lin([Nv.Mask.rank(sm, i), Pc.Cut(z, sm, one), most], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{15n}, Li.Ex.mul{54n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, Li.Ex.k{376n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{445n}, Li.Ex.add{Li.Ex.mul{54n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, {==}, {==})))
     case None{}:
       +s0 = Start(e, p, a, late)
-      K.le.trans(Nat.add(q, Pc.Cost(Nv.Call.arg.found(me, Nv.Ops{Nil{}, Cd.Atom.bad{}, 3n}, dead, sm, Nil{}, t, ds, c), z, [e, p, a], k, late)), Nat.add(381n, Nat.add(Pc.Cut(z, sm, Nil{}), most)), Nat.add(381n, most),
-        found(q, z, me, ds, t, dead, sm, Nil{}, c, e, p, a, k, late, most, 381n, ok, s0, Cd.Atom.bad{}, Tr.at.first(z, [e, p, a], late, 3n, {==}), ({==}, Tr.eight.most(z)), Li.lin([Tr.Late(late, z)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{15n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}, Li.Ex.k{Nu.n366()}}, Li.Ex.k{Nu.n381()}, {==}, (late.small(z, late), {==})),
+      K.le.trans(Nat.add(q, Pc.Cost(Nv.Call.arg.found(me, Nv.Ops{Nil{}, Cd.Atom.bad{}, 3n}, dead, sm, Nil{}, t, ds, c), z, [e, p, a], k, late)), Nat.add(391n, Nat.add(Pc.Cut(z, sm, Nil{}), most)), Nat.add(391n, most),
+        found(q, z, me, ds, t, dead, sm, Nil{}, c, e, p, a, k, late, most, 391n, ok, s0, Cd.Atom.bad{}, Tr.at.first(z, [e, p, a], late, 3n, {==}), ({==}, Tr.eight.most(z)), Li.lin([Tr.Late(late, z)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{15n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}, Li.Ex.k{376n}}, Li.Ex.k{391n}, {==}, (late.small(z, late), {==})),
           (%Equal.sym(Pc.Mask(), Nv.Mask.or(sm, Nil{}), sm, or.nil(sm)) : Pc.Is.env(_, e, z); list), ip, own),
-        Li.lin([Pc.Cut(z, sm, Nil{}), most], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.k{Nu.n381()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{Nu.n381()}, Li.Ex.v{1n}}, {==}, (cut.none(sm, z), {==})))
+        Li.lin([Pc.Cut(z, sm, Nil{}), most], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.k{391n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{391n}, Li.Ex.v{1n}}, {==}, (cut.none(sm, z), {==})))
 
 # The claim
 # ---------
@@ -531,12 +531,12 @@ def Code(+ds: List<&2, Nv.Pend>, +me: Pc.Me(), +v: Maybe<&2, Nat>, +t: Bool, +de
   Nv.Call.arg.code(me, v, dead, sm, t, ds, c)
 
 # FACT: with the claim for the function f, in any environment
-def claim(+z: Pc.Size, +ds: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +n: Nat, +v: Maybe<&2, Nat>, +i: Nat, +t: Bool, +dead: Bool, +sm: Pc.Mask(), +c: Cd.Code, +w: Nat, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, +late: Bool, +ok: Pc.Ok(Pc.Pends.ok(ds)), +le: {Nat.is_le(Var.index(v), i) == True{} : Bool}, +list: Pc.Is.env(Nv.Call.arg.needs(v, sm), e, z), +ip: Pc.Is.list(p, z), +ha: {Nat.is_le(By.Price(a, Tr.R(z)), 7n) == True{} : Bool}, +hk: {Nat.is_le(k, 6n) == True{} : Bool},
+def claim(+z: Pc.Size, +ds: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +n: Nat, +v: Maybe<&2, Nat>, +i: Nat, +t: Bool, +dead: Bool, +sm: Pc.Mask(), +c: Cd.Code, +w: Nat, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, +late: Bool, +ok: Pc.Ok(Pc.Pends.ok(ds)), +le: {Nat.is_le(Var.index(v), i) == True{} : Bool}, +list: Pc.Is.env(Nv.Call.arg.needs(v, sm), e, z), +ip: Pc.Is.list(p, z), +ha: {Nat.is_le(By.Price(a, Tr.R(z)), Pc.A.most(path)) == True{} : Bool}, +hk: {Nat.is_le(k, 6n) == True{} : Bool},
   fun: Pc.Claim(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, n, sm, c, w, z)) ->
-  {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), 0n), Nat.add(Pc.Cost(Code(ds, me, v, t, dead, sm, c), z, [e, p, a], k, late), Pc.Charge(Nv.Call.arg.needs(v, sm))))), Nat.add(Nat.add(Nat.add(689n, Nat.mul(256n, i)), w), Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z))) == True{} : Bool}:
+  {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), 0n), Nat.add(Pc.Cost(Code(ds, me, v, t, dead, sm, c), z, [e, p, a], k, late), Pc.Charge(Nv.Call.arg.needs(v, sm))))), Nat.add(Nat.add(Nat.add(701n, Nat.mul(256n, i)), w), Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z))) == True{} : Bool}:
   +q = Nat.add(320n, Nat.add(Pc.Path.pay(path, n, z), Pc.Charge(sm)))
   +most = Nat.add(w, Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z))
-  Li.lin([Pc.Path.pay(path, n, z), Pc.Charge(sm), Pc.Cost(Code(ds, me, v, t, dead, sm, c), z, [e, p, a], k, late), Over(v, sm, z), w, Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z), Pc.Charge(Nv.Call.arg.needs(v, sm)), Var.index(v), i], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nu.n689()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{7n}}}}}, Li.Hy{Nu.n256(), Li.Ex.v{7n}, Li.Ex.v{8n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{6n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n689()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{8n}}}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, {==}, (core(q, z, me, ds, t, dead, sm, v, c, e, p, a, k, late, most, ok, list, ip,
+  Li.lin([Pc.Path.pay(path, n, z), Pc.Charge(sm), Pc.Cost(Code(ds, me, v, t, dead, sm, c), z, [e, p, a], k, late), Over(v, sm, z), w, Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z), Pc.Charge(Nv.Call.arg.needs(v, sm)), Var.index(v), i], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{701n}, Li.Ex.mul{Nu.n256(), Li.Ex.v{7n}}}}}, Li.Hy{Nu.n256(), Li.Ex.v{7n}, Li.Ex.v{8n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{6n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{701n}, Li.Ex.mul{Nu.n256(), Li.Ex.v{8n}}}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, {==}, (core(q, z, me, ds, t, dead, sm, v, c, e, p, a, k, late, most, ok, list, ip,
         y => g => iy => ig => Li.lin([Pc.Path.pay(path, n, z), Pc.Cost(c, z, [y, g, a], k, False{}), Pc.Charge(sm), w, Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, {==}, (fun(y, g, a, k, False{}, ((iy, ig), ((ha, hk), {==}))), {==}))), (over(v, sm, z), (le, {==}))))
 
 def var.le(v: Maybe<&2, Nat>, +i: Nat, h: Pc.Ok(Ws.Var.is(v, i))) -> {Nat.is_le(Var.index(v), i) == True{} : Bool}:
@@ -551,17 +551,17 @@ def var.le(v: Maybe<&2, Nat>, +i: Nat, h: Pc.Ok(Ws.Var.is(v, i))) -> {Nat.is_le(
 # ------------------------
 
 # the claim is with 1,024 for the node: pay is what is left of them
-def waits(+z: Pc.Size, +ds: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +n: Nat, +v: Maybe<&2, Nat>, +i: Nat, +t: Bool, +dead: Bool, +sm: Pc.Mask(), +c: Cd.Code, +w: Nat, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, late: Bool, +own: Nat, +ok: Pc.Ok(Pc.Pends.ok(ds)), +le: {Nat.is_le(Var.index(v), i) == True{} : Bool}, pl: K.P2(K.P2(Pc.Is.env(Nv.Call.arg.needs(v, sm), e, z), Pc.Is.list(p, z)), K.P2(K.P2({Nat.is_le(By.Price(a, Tr.R(z)), 7n) == True{} : Bool}, {Nat.is_le(k, 6n) == True{} : Bool}), {late == False{} : Bool})),
-  pay: {Nat.is_le(Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z), Nat.add(335n, own)) == True{} : Bool}, fun: Pc.Claim(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, n, sm, c, w, z)) ->
+def waits(+z: Pc.Size, +ds: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +n: Nat, +v: Maybe<&2, Nat>, +i: Nat, +t: Bool, +dead: Bool, +sm: Pc.Mask(), +c: Cd.Code, +w: Nat, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, late: Bool, +own: Nat, +ok: Pc.Ok(Pc.Pends.ok(ds)), +le: {Nat.is_le(Var.index(v), i) == True{} : Bool}, pl: K.P2(K.P2(Pc.Is.env(Nv.Call.arg.needs(v, sm), e, z), Pc.Is.list(p, z)), K.P2(K.P2({Nat.is_le(By.Price(a, Tr.R(z)), Pc.A.most(path)) == True{} : Bool}, {Nat.is_le(k, 6n) == True{} : Bool}), {late == False{} : Bool})),
+  pay: {Nat.is_le(Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z), Nat.add(323n, own)) == True{} : Bool}, fun: Pc.Claim(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, n, sm, c, w, z)) ->
   {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), 0n), Nat.add(Pc.Cost(Code(ds, me, v, t, dead, sm, c), z, [e, p, a], k, late), Pc.Charge(Nv.Call.arg.needs(v, sm))))), Nat.add(Nat.add(Nat.add(1024n, Nat.mul(256n, i)), w), own)) == True{} : Bool}:
   (x, y) = pl
   (li, ip) = x
   (u, _) = y
   (ha, hk) = u
   +lt = late
-  Li.lin([Pc.Path.pay(path, n, z), Pc.Cost(Code(ds, me, v, t, dead, sm, c), z, [e, p, a], k, lt), Pc.Charge(Nv.Call.arg.needs(v, sm)), i, w, Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z), own], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n689()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{3n}}}, Li.Ex.v{4n}}, Li.Ex.v{5n}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.k{Nu.n335()}, Li.Ex.v{6n}}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n1024()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{3n}}}, Li.Ex.v{4n}}, Li.Ex.v{6n}}, {==}, (claim(z, ds, me, path, n, v, i, t, dead, sm, c, w, e, p, a, k, lt, ok, le, li, ip, ha, hk, fun), (pay, {==})))
+  Li.lin([Pc.Path.pay(path, n, z), Pc.Cost(Code(ds, me, v, t, dead, sm, c), z, [e, p, a], k, lt), Pc.Charge(Nv.Call.arg.needs(v, sm)), i, w, Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z), own], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{701n}, Li.Ex.mul{Nu.n256(), Li.Ex.v{3n}}}, Li.Ex.v{4n}}, Li.Ex.v{5n}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.k{323n}, Li.Ex.v{6n}}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n1024()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{3n}}}, Li.Ex.v{4n}}, Li.Ex.v{6n}}, {==}, (claim(z, ds, me, path, n, v, i, t, dead, sm, c, w, e, p, a, k, lt, ok, le, li, ip, ha, hk, fun), (pay, {==})))
 
-def pot.tree(z: Pc.Size, path: Bool, +t: Bool, +sm: Pc.Mask(), +k0: List<&2, Word(8n)>, +s: Pc.Mask()) -> {Nat.is_le(Pc.Pot([Nv.Pend.arg{t}], Some{k0}, path, sm, z), Nat.add(335n, Pc.Pot(Nil{}, Some{k0}, path, s, z))) == True{} : Bool}:
+def pot.tree(z: Pc.Size, path: Bool, +t: Bool, +sm: Pc.Mask(), +k0: List<&2, Word(8n)>, +s: Pc.Mask()) -> {Nat.is_le(Pc.Pot([Nv.Pend.arg{t}], Some{k0}, path, sm, z), Nat.add(323n, Pc.Pot(Nil{}, Some{k0}, path, s, z))) == True{} : Bool}:
   match z path:
     case Pc.Size.small{} True{}:
       {==}
@@ -576,7 +576,7 @@ def pot.tree(z: Pc.Size, path: Bool, +t: Bool, +sm: Pc.Mask(), +k0: List<&2, Wor
     case Pc.Size.large{} False{}:
       {==}
 
-def pot.arg(z: Pc.Size, path: Bool, +t: Bool, +j: Bool, +rest: List<&2, Nv.Pend>, +me: Pc.Me(), +sm: Pc.Mask(), +s: Pc.Mask()) -> {Nat.is_le(Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{j}, rest}}, me, path, sm, z), Nat.add(335n, Pc.Pot(Con{Nv.Pend.arg{j}, rest}, me, path, s, z))) == True{} : Bool}:
+def pot.arg(z: Pc.Size, path: Bool, +t: Bool, +j: Bool, +rest: List<&2, Nv.Pend>, +me: Pc.Me(), +sm: Pc.Mask(), +s: Pc.Mask()) -> {Nat.is_le(Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{j}, rest}}, me, path, sm, z), Nat.add(323n, Pc.Pot(Con{Nv.Pend.arg{j}, rest}, me, path, s, z))) == True{} : Bool}:
   match z path:
     case Pc.Size.small{} True{}:
       {==}
@@ -591,7 +591,7 @@ def pot.arg(z: Pc.Size, path: Bool, +t: Bool, +j: Bool, +rest: List<&2, Nv.Pend>
     case Pc.Size.large{} False{}:
       {==}
 
-def pot.two(z: Pc.Size, path: Bool, s: Pc.Mask(), +t: Bool, +j: Bool, +rest: List<&2, Nv.Pend>, +me: Pc.Me(), +sm: Pc.Mask()) -> {Nat.is_le(Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{j}, Con{Nv.Pend.arg{j}, rest}}}, me, path, sm, z), Nat.add(335n, Pc.Pot(Con{Nv.Pend.two{j}, rest}, me, path, s, z))) == True{} : Bool}:
+def pot.two(z: Pc.Size, path: Bool, s: Pc.Mask(), +t: Bool, +j: Bool, +rest: List<&2, Nv.Pend>, +me: Pc.Me(), +sm: Pc.Mask()) -> {Nat.is_le(Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{j}, Con{Nv.Pend.arg{j}, rest}}}, me, path, sm, z), Nat.add(323n, Pc.Pot(Con{Nv.Pend.two{j}, rest}, me, path, s, z))) == True{} : Bool}:
   match z path s:
     case Pc.Size.small{} True{} Nil{}:
       {==}
@@ -618,7 +618,7 @@ def pot.two(z: Pc.Size, path: Bool, s: Pc.Mask(), +t: Bool, +j: Bool, +rest: Lis
     case Pc.Size.large{} False{} Con{_, _}:
       {==}
 
-def pot.value(z: Pc.Size, s: Pc.Mask(), +t: Bool, +sm: Pc.Mask()) -> {Nat.is_le(Pc.Pot([Nv.Pend.arg{t}], None{}, False{}, sm, z), Nat.add(335n, Pc.Pot(Nil{}, None{}, False{}, s, z))) == True{} : Bool}:
+def pot.value(z: Pc.Size, s: Pc.Mask(), +t: Bool, +sm: Pc.Mask()) -> {Nat.is_le(Pc.Pot([Nv.Pend.arg{t}], None{}, False{}, sm, z), Nat.add(323n, Pc.Pot(Nil{}, None{}, False{}, s, z))) == True{} : Bool}:
   match z s:
     case Pc.Size.small{} Nil{}:
       {==}
@@ -733,10 +733,10 @@ def thunk.of(+h: By.Know, +hold: Nat, +rt: Nat, +z: Pc.Size, +n: Nat, +v: Maybe<
   f1: Pc.Claim([Nv.Pend.arg{t}], None{}, False{}, n, sm, c, w, Pc.Size.small{}), f2: Pc.Claim([Nv.Pend.arg{t}], None{}, False{}, n, sm, c, w, Pc.Size.mid{}), f3: Pc.Claim([Nv.Pend.arg{t}], None{}, False{}, n, sm, c, w, Pc.Size.large{})) ->
   {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), Nat.add(Nat.add(hold, Nat.add(By.Fun.cost(2n, Pc.Cost(Code(Nil{}, None{}, v, t, dead, sm, c), Pc.Size.small{}, [h, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Cost(Code(Nil{}, None{}, v, t, dead, sm, c), Pc.Size.mid{}, [h, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Cost(Code(Nil{}, None{}, v, t, dead, sm, c), Pc.Size.large{}, [h, By.Know.nil{}, By.Know.nil{}], 2n, False{})), rt)), Pc.Charge(Nv.Call.arg.needs(v, sm))))), Nat.add(Nat.add(Nat.add(1024n, Nat.mul(256n, i)), w), Pc.Pot(Nil{}, None{}, False{}, Nv.Call.arg.needs(v, sm), z))) == True{} : Bool}:
   thunk.sum(Nat.add(Nat.add(689n, Nat.mul(256n, i)), w), hold, rt, Pc.Cost(Code(Nil{}, None{}, v, t, dead, sm, c), Pc.Size.small{}, [h, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Cost(Code(Nil{}, None{}, v, t, dead, sm, c), Pc.Size.mid{}, [h, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Cost(Code(Nil{}, None{}, v, t, dead, sm, c), Pc.Size.large{}, [h, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Charge(Nv.Call.arg.needs(v, sm)), Nat.add(Nat.add(Nat.add(1024n, Nat.mul(256n, i)), w), Pc.Pot(Nil{}, None{}, False{}, Nv.Call.arg.needs(v, sm), z)), sum,
-    Li.lin([Pc.Cost(Code(Nil{}, None{}, v, t, dead, sm, c), Pc.Size.small{}, [h, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Charge(Nv.Call.arg.needs(v, sm)), i, w, Pc.Pot([Nv.Pend.arg{t}], None{}, False{}, sm, Pc.Size.small{})], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n689()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{Nu.n300()}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n689()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.k{Nu.n300()}}, {==}, (claim(Pc.Size.small{}, Nil{}, None{}, False{}, n, v, i, t, dead, sm, c, w, h, By.Know.nil{}, By.Know.nil{}, 2n, False{}, {==}, le, l1, {==}, {==}, {==}, f1), ({==}, {==}))),
-    Li.lin([Pc.Cost(Code(Nil{}, None{}, v, t, dead, sm, c), Pc.Size.mid{}, [h, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Charge(Nv.Call.arg.needs(v, sm)), i, w, Pc.Pot([Nv.Pend.arg{t}], None{}, False{}, sm, Pc.Size.mid{})], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n689()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{Nu.n300()}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n689()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.k{Nu.n300()}}, {==}, (claim(Pc.Size.mid{}, Nil{}, None{}, False{}, n, v, i, t, dead, sm, c, w, h, By.Know.nil{}, By.Know.nil{}, 2n, False{}, {==}, le, l2, {==}, {==}, {==}, f2), ({==}, {==}))),
-    Li.lin([Pc.Cost(Code(Nil{}, None{}, v, t, dead, sm, c), Pc.Size.large{}, [h, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Charge(Nv.Call.arg.needs(v, sm)), i, w, Pc.Pot([Nv.Pend.arg{t}], None{}, False{}, sm, Pc.Size.large{})], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n689()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{Nu.n500()}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n689()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.k{Nu.n500()}}, {==}, (claim(Pc.Size.large{}, Nil{}, None{}, False{}, n, v, i, t, dead, sm, c, w, h, By.Know.nil{}, By.Know.nil{}, 2n, False{}, {==}, le, l3, {==}, {==}, {==}, f3), ({==}, {==}))),
-    Li.lin([Pc.Pot(Nil{}, None{}, False{}, Nv.Call.arg.needs(v, sm), z), i, w], [Li.Hy{1n, Li.Ex.k{Nu.n118()}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n689()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.k{Nu.n453()}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n1024()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.v{0n}}, {==}, (value.most(z, Nv.Call.arg.needs(v, sm)), {==})))
+    Li.lin([Pc.Cost(Code(Nil{}, None{}, v, t, dead, sm, c), Pc.Size.small{}, [h, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Charge(Nv.Call.arg.needs(v, sm)), i, w, Pc.Pot([Nv.Pend.arg{t}], None{}, False{}, sm, Pc.Size.small{})], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{701n}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{288n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{689n}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.k{Nu.n300()}}, {==}, (claim(Pc.Size.small{}, Nil{}, None{}, False{}, n, v, i, t, dead, sm, c, w, h, By.Know.nil{}, By.Know.nil{}, 2n, False{}, {==}, le, l1, {==}, {==}, {==}, f1), ({==}, {==}))),
+    Li.lin([Pc.Cost(Code(Nil{}, None{}, v, t, dead, sm, c), Pc.Size.mid{}, [h, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Charge(Nv.Call.arg.needs(v, sm)), i, w, Pc.Pot([Nv.Pend.arg{t}], None{}, False{}, sm, Pc.Size.mid{})], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{701n}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{288n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{689n}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.k{Nu.n300()}}, {==}, (claim(Pc.Size.mid{}, Nil{}, None{}, False{}, n, v, i, t, dead, sm, c, w, h, By.Know.nil{}, By.Know.nil{}, 2n, False{}, {==}, le, l2, {==}, {==}, {==}, f2), ({==}, {==}))),
+    Li.lin([Pc.Cost(Code(Nil{}, None{}, v, t, dead, sm, c), Pc.Size.large{}, [h, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Charge(Nv.Call.arg.needs(v, sm)), i, w, Pc.Pot([Nv.Pend.arg{t}], None{}, False{}, sm, Pc.Size.large{})], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{701n}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{488n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{689n}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.k{Nu.n500()}}, {==}, (claim(Pc.Size.large{}, Nil{}, None{}, False{}, n, v, i, t, dead, sm, c, w, h, By.Know.nil{}, By.Know.nil{}, 2n, False{}, {==}, le, l3, {==}, {==}, {==}, f3), ({==}, {==}))),
+    Li.lin([Pc.Pot(Nil{}, None{}, False{}, Nv.Call.arg.needs(v, sm), z), i, w], [Li.Hy{1n, Li.Ex.k{Nu.n118()}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{689n}, Li.Ex.mul{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.k{Nu.n453()}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n1024()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.v{0n}}, {==}, (value.most(z, Nv.Call.arg.needs(v, sm)), {==})))
 
 # FACT: the thunk of a call
 def thunk(e: By.Know, +z: Pc.Size, +n: Nat, +v: Maybe<&2, Nat>, +i: Nat, +t: Bool, +dead: Bool, +sm: Pc.Mask(), +c: Cd.Code, +w: Nat, +k: Nat, +late: Bool, +le: {Nat.is_le(Var.index(v), i) == True{} : Bool}, +list: Pc.Is.env(Nv.Call.arg.needs(v, sm), e, z), +hk: {Nat.is_le(k, 6n) == True{} : Bool},
@@ -758,7 +758,7 @@ def thunk(e: By.Know, +z: Pc.Size, +n: Nat, +v: Maybe<&2, Nat>, +i: Nat, +t: Boo
 def direct(+z: Pc.Size, +n: Nat, +v: Maybe<&2, Nat>, +i: Nat, +t: Bool, +dead: Bool, +sm: Pc.Mask(), +c: Cd.Code, +w: Nat, +e: By.Know, +k: Nat, +late: Bool, +le: {Nat.is_le(Var.index(v), i) == True{} : Bool}, +list: Pc.Is.env(Nv.Call.arg.needs(v, sm), e, z), +hk: {Nat.is_le(k, 6n) == True{} : Bool}, fun: Pc.Claim([Nv.Pend.arg{t}], None{}, False{}, n, sm, c, w, z)) ->
   {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), Nat.add(Pc.Cost(Cut3(Code(Nil{}, None{}, v, t, dead, sm, c)), z, [e], k, late), Pc.Charge(Nv.Call.arg.needs(v, sm))))), Nat.add(Nat.add(Nat.add(1024n, Nat.mul(256n, i)), w), Pc.Pot(Nil{}, None{}, False{}, Nv.Call.arg.needs(v, sm), z))) == True{} : Bool}:
   +x = Pc.Cost(Code(Nil{}, None{}, v, t, dead, sm, c), z, [e, By.Know.nil{}, By.Know.nil{}], k, late)
-  Li.lin([x, Pc.Charge(Nv.Call.arg.needs(v, sm)), i, w, Pc.Pot([Nv.Pend.arg{t}], None{}, False{}, sm, z), Pc.Pot(Nil{}, None{}, False{}, Nv.Call.arg.needs(v, sm), z)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n689()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.k{Nu.n335()}, Li.Ex.v{5n}}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n1024()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.v{5n}}, {==}, (claim(z, Nil{}, None{}, False{}, n, v, i, t, dead, sm, c, w, e, By.Know.nil{}, By.Know.nil{}, k, late, {==}, le, list, {==}, {==}, hk, fun), (pot.value(z, Nv.Call.arg.needs(v, sm), t, sm), {==})))
+  Li.lin([x, Pc.Charge(Nv.Call.arg.needs(v, sm)), i, w, Pc.Pot([Nv.Pend.arg{t}], None{}, False{}, sm, z), Pc.Pot(Nil{}, None{}, False{}, Nv.Call.arg.needs(v, sm), z)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{701n}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.k{323n}, Li.Ex.v{5n}}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n1024()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.v{5n}}, {==}, (claim(z, Nil{}, None{}, False{}, n, v, i, t, dead, sm, c, w, e, By.Know.nil{}, By.Know.nil{}, k, late, {==}, le, list, {==}, {==}, hk, fun), (pot.value(z, Nv.Call.arg.needs(v, sm), t, sm), {==})))
 
 # The law
 # -------

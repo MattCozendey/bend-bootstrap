@@ -118,12 +118,12 @@ def Alone(+rt: Ob.Obj) -> Lk.Total:
 # what Linked.fits says when there is only the runtime
 def Tests(+rt: Ob.Obj) -> Bool:
   Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, 0n)), Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, Nat.add(Lk.Runtime.end(rt), 0n))), Bool.and(Nt.Nat.fits(Lk.Nat.twice(11n, 0n)),
-    Bool.and(Nt.Nat.fits(Lk.Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Labels.more(Lk.Obj.labels(rt), Lk.Labels.none()))))), Lk.Total.fits(Alone(rt))))))
+    Bool.and(Nt.Nat.fits(Lk.Nat.twice(9n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Labels.more(Lk.Obj.labels(rt), Lk.Labels.none()))))), Lk.Total.fits(Alone(rt))))))
 
 # The five tests, for any program. The kernel would evaluate the program to compare all of them at once
 def Five(+a: Nat, +b: Nat, +c: Nat, +d: Lk.Labels, +e: Lk.Total) -> Bool:
   Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, a)), Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, b)), Bool.and(Nt.Nat.fits(Lk.Nat.twice(11n, c)),
-    Bool.and(Nt.Nat.fits(Lk.Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(d)))), Lk.Total.fits(e)))))
+    Bool.and(Nt.Nat.fits(Lk.Nat.twice(9n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(d)))), Lk.Total.fits(e)))))
 
 def fits.five(+l: Lk.Linked) -> {Lk.Linked.fits(l) == Five(Lk.Linked.count(l), Lk.Linked.size(l), U32.to_nat(Lk.Linked.width(l)), Lk.Linked.labels(l), Lk.Linked.total(l)) : Bool}:
   {==}
@@ -164,9 +164,9 @@ def labels.is(rt: Ob.Obj) -> {Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)) == Sc.T
     case Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}}:
       {==}
 
-def labels.fits(+rt: Ob.Obj, h: {Nat.is_le(Sc.Tabs.labs(Oj.Obj.tabs(rt)), 127n) == True{} : Bool}) -> {Nt.Nat.fits(Lk.Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Labels.more(Lk.Obj.labels(rt), Lk.Labels.none()))))) == True{} : Bool}:
+def labels.fits(+rt: Ob.Obj, h: {Nat.is_le(Sc.Tabs.labs(Oj.Obj.tabs(rt)), 127n) == True{} : Bool}) -> {Nt.Nat.fits(Lk.Nat.twice(9n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Labels.more(Lk.Obj.labels(rt), Lk.Labels.none()))))) == True{} : Bool}:
   +n = List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Labels.more(Lk.Obj.labels(rt), Lk.Labels.none())))
-  Li.fits.back(Lk.Nat.twice(8n, n), twice.bits(8n, 24n, n, Nw.fits.le(24n, n, Sl.Tri(127n), Sl.table.others(Lk.Obj.labels(rt), 127n, (%Equal.sym(Nat, Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), Sc.Tabs.labs(Oj.Obj.tabs(rt)), labels.is(rt)) : {Nat.is_le(_, 127n) == True{} : Bool}; h)), {==})))
+  Li.fits.back(Lk.Nat.twice(9n, n), twice.bits(9n, 23n, n, Nw.fits.le(23n, n, Sl.Tri(127n), Sl.table.others(Lk.Obj.labels(rt), 127n, (%Equal.sym(Nat, Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), Sc.Tabs.labs(Oj.Obj.tabs(rt)), labels.is(rt)) : {Nat.is_le(_, 127n) == True{} : Bool}; h)), {==})))
 
 def sum.is(+rt: Ob.Obj) -> {Lk.Total.fits(Alone(rt)) ==
   Bool.and(U32.is_lt(U32.max(Lk.Slots.top(Lk.Runtime.slots(rt)), 0), 32768), Bool.and(Nt.Nat.fits(5n+Nat.add(Lk.Slots.size(Lk.Runtime.slots(rt)), 0n)), Nt.Nat.fits(32n+Nat.add(Lk.Slots.short.size(Lk.Runtime.slots(rt), 0, Lk.Homes.none(Lk.Member)), 0n)))) : Bool}:
@@ -199,7 +199,7 @@ def sum.fits(+rt: Ob.Obj, +c: {Nat.is_le(Lk.Obj.count(rt), 255n) == True{} : Boo
 # 2^15, at most 127 labels, and nearly 2^32 bytes
 def none.fits(+rt: Ob.Obj, +c: {Nat.is_le(Lk.Obj.count(rt), 255n) == True{} : Bool}, +t: {So.Bodies.low(Oj.Obj.bs(rt), 32768) == True{} : Bool}, +l: {Nat.is_le(Sc.Tabs.labs(Oj.Obj.tabs(rt)), 127n) == True{} : Bool},
   +b: {Nt.Nat.fits(65n+So.Bodies.room(Oj.Obj.bs(rt))) == True{} : Bool}) -> {Lk.Linked.fits(Nu.Parts.linked(rt, Nil{})) == True{} : Bool}:
-  +a4 = Nt.Nat.fits(Lk.Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Labels.more(Lk.Obj.labels(rt), Lk.Labels.none())))))
+  +a4 = Nt.Nat.fits(Lk.Nat.twice(9n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Labels.more(Lk.Obj.labels(rt), Lk.Labels.none())))))
   +a5 = Lk.Total.fits(Alone(rt))
   %Equal.sym(Bool, Lk.Linked.fits(Nu.Parts.linked(rt, Nil{})), Tests(rt), tests.is(rt)) : {_ == True{} : Bool}
   Kt.and.i(Nt.Nat.fits(Lk.Nat.twice(5n, Nat.add(Lk.Runtime.end(rt), 0n))), Bool.and(a4, a5), end.fits(rt, c), Kt.and.i(a4, a5, labels.fits(rt, l), sum.fits(rt, c, t, b)))

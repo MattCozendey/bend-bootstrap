@@ -320,20 +320,44 @@ def ref.put(+hi: U32, f: Nt.Fn, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Ref.put(hi
 def const.put(+hi: U32, +lo: U32, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.I64(hi, lo, Nil{})), n) == True{} : Bool}) -> {Nat.is_le(Z(Em.I64(hi, lo, x)), Nat.add(n, Z(x))) == True{} : Bool}:
   tail(1n+Sc.Sleb.room(10n, hi, lo), n, Z(x), h)
 
-def ptr.put(c: Nt.Cell, +d: Bool, +a: U32, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Ptr.put(c, d, a, Nil{})), n) == True{} : Bool}) -> {Nat.is_le(Z(Em.Ptr.put(c, d, a, x)), Nat.add(n, Z(x))) == True{} : Bool}:
+def ptr.put(c: Nt.Cell, +d: Bool, u: Bool, +a: U32, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Ptr.put(c, d, u, a, Nil{})), n) == True{} : Bool}) -> {Nat.is_le(Z(Em.Ptr.put(c, d, u, a, x)), Nat.add(n, Z(x))) == True{} : Bool}:
   match c:
     case Nt.Cell.ctor{_, _}:
-      tail(11n, n, Z(x), h)
+      match u:
+        case False{}:
+          tail(11n, n, Z(x), h)
+        case True{}:
+          tail(11n, n, Z(x), h)
     case Nt.Cell.pair{+q}:
-      const.put(Em.Hi(Em.Kind.pair(q), Em.Wd.ptr.flags(d, 2n)), a, x, n, h)
+      match u:
+        case False{}:
+          const.put(Em.Hi(Em.Kind.pair(q), Em.Wd.ptr.flags(d, 2n)), a, x, n, h)
+        case True{}:
+          const.put(Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(d, 2n))), a, x, n, h)
     case Nt.Cell.con{}:
-      const.put(Em.Hi(Em.Kind.con(), Em.Wd.ptr.flags(d, 2n)), a, x, n, h)
+      match u:
+        case False{}:
+          const.put(Em.Hi(Em.Kind.con(), Em.Wd.ptr.flags(d, 2n)), a, x, n, h)
+        case True{}:
+          const.put(Em.Hi(Em.Kind.con(), U32.or(64, Em.Wd.ptr.flags(d, 2n))), a, x, n, h)
     case Nt.Cell.fun{}:
-      const.put(Em.Hi(Em.Kind.fun(), Em.Wd.ptr.flags(d, 0n)), a, x, n, h)
+      match u:
+        case False{}:
+          const.put(Em.Hi(Em.Kind.fun(), Em.Wd.ptr.flags(d, 0n)), a, x, n, h)
+        case True{}:
+          const.put(Em.Hi(Em.Kind.fun(), U32.or(64, Em.Wd.ptr.flags(d, 0n))), a, x, n, h)
     case Nt.Cell.exp{}:
-      const.put(Em.Hi(Em.Kind.exp(), Em.Wd.ptr.flags(d, 0n)), a, x, n, h)
+      match u:
+        case False{}:
+          const.put(Em.Hi(Em.Kind.exp(), Em.Wd.ptr.flags(d, 0n)), a, x, n, h)
+        case True{}:
+          const.put(Em.Hi(Em.Kind.exp(), U32.or(64, Em.Wd.ptr.flags(d, 0n))), a, x, n, h)
     case Nt.Cell.frame{}:
-      const.put(Em.Hi(Em.Kind.frame(), Em.Wd.ptr.flags(d, 0n)), a, x, n, h)
+      match u:
+        case False{}:
+          const.put(Em.Hi(Em.Kind.frame(), Em.Wd.ptr.flags(d, 0n)), a, x, n, h)
+        case True{}:
+          const.put(Em.Hi(Em.Kind.frame(), U32.or(64, Em.Wd.ptr.flags(d, 0n))), a, x, n, h)
 
 # The bytes of the constants that are long: each is counted here only
 
@@ -355,7 +379,7 @@ def big.one() -> {Nat.is_le(Sc.Sleb.room(10n, Em.Hi(1, 0), 0), 6n) == True{} : B
 def big.low() -> {Nat.is_le(Sc.Sleb.room(10n, 0, 4294967295), 5n) == True{} : Bool}:
   {==}
 
-def wd.nil() -> {Nat.is_le(Z(Em.Wd.put(Nt.Wd.nil{}, Nil{})), 7n) == True{} : Bool}:
+def wd.nil() -> {Nat.is_le(Z(Em.Wd.put(Nt.Wd.nil{}, Nil{})), 8n) == True{} : Bool}:
   {==}
 
 def wd.rfl() -> {Nat.is_le(Z(Em.Wd.put(Nt.Wd.rfl{}, Nil{})), 7n) == True{} : Bool}:
@@ -375,8 +399,8 @@ def wd.const(-u: Is(), -v: Is(), +hi: U32, +lo: U32, +x: Is(), +n: Nat, eu: {Em.
 # a word that has n bytes before nothing
 def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n) == True{} : Bool}) -> {Nat.is_le(Z(Em.Wd.put(v, x)), Nat.add(n, Z(x))) == True{} : Bool}:
   match v:
-    case Nt.Wd.ptr{+c, +d, +a}:
-      ptr.put(c, d, Em.Eight(a), x, n, h)
+    case Nt.Wd.ptr{+c, +d, +a, +uw15}:
+      ptr.put(c, d, uw15, Em.Eight(a), x, n, h)
     case Nt.Wd.ctor{_}:
       tail(11n, n, Z(x), h)
     case Nt.Wd.odd{_}:
@@ -415,8 +439,12 @@ def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n)
       wd.const(Em.Wd.put(Nt.Wd.raw{z}, Nil{}), Em.Wd.put(Nt.Wd.raw{z}, x), 0, 0, x, n, K.heads.eq(Em.Instr, Em.I64(0, 0, Nil{}), Em.Wd.put(Nt.Wd.raw{z}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(0, 0, x), Em.Wd.put(Nt.Wd.raw{z}, x), {==}), h)
     case Nt.Wd.flat{+y, +z}:
       wd.const(Em.Wd.put(Nt.Wd.flat{y, z}, Nil{}), Em.Wd.put(Nt.Wd.flat{y, z}, x), 0, 0, x, n, K.heads.eq(Em.Instr, Em.I64(0, 0, Nil{}), Em.Wd.put(Nt.Wd.flat{y, z}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(0, 0, x), Em.Wd.put(Nt.Wd.flat{y, z}, x), {==}), h)
-    case Nt.Wd.arr{+ax, +sx, +kx}:
-      wd.const(Em.Wd.put(Nt.Wd.arr{ax, sx, kx}, Nil{}), Em.Wd.put(Nt.Wd.arr{ax, sx, kx}, x), Em.Hi(Em.Flat.kind(sx, kx), Em.Flag.data()), Em.Eight(ax), x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), Em.Flag.data()), Em.Eight(ax), Nil{}), Em.Wd.put(Nt.Wd.arr{ax, sx, kx}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), Em.Flag.data()), Em.Eight(ax), x), Em.Wd.put(Nt.Wd.arr{ax, sx, kx}, x), {==}), h)
+    case Nt.Wd.arr{+ax, +sx, +kx, uw16}:
+      match uw16:
+        case False{}:
+          wd.const(Em.Wd.put(Nt.Wd.arr{ax, sx, kx, False{}}, Nil{}), Em.Wd.put(Nt.Wd.arr{ax, sx, kx, False{}}, x), Em.Hi(Em.Flat.kind(sx, kx), Em.Flag.data()), Em.Eight(ax), x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), Em.Flag.data()), Em.Eight(ax), Nil{}), Em.Wd.put(Nt.Wd.arr{ax, sx, kx, False{}}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), Em.Flag.data()), Em.Eight(ax), x), Em.Wd.put(Nt.Wd.arr{ax, sx, kx, False{}}, x), {==}), h)
+        case True{}:
+          wd.const(Em.Wd.put(Nt.Wd.arr{ax, sx, kx, True{}}, Nil{}), Em.Wd.put(Nt.Wd.arr{ax, sx, kx, True{}}, x), Em.Hi(Em.Flat.kind(sx, kx), U32.or(64, Em.Flag.data())), Em.Eight(ax), x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), U32.or(64, Em.Flag.data())), Em.Eight(ax), Nil{}), Em.Wd.put(Nt.Wd.arr{ax, sx, kx, True{}}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), U32.or(64, Em.Flag.data())), Em.Eight(ax), x), Em.Wd.put(Nt.Wd.arr{ax, sx, kx, True{}}, x), {==}), h)
 
 def no.less(-G: Type, j: Nat, h: {Nat.is_lt(j, 0n) == True{} : Bool}) -> G:
   match j:

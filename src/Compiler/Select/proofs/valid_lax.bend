@@ -124,8 +124,8 @@ def wd.num(w: Nt.Wd, e: V.T(Wd.is_num(w)), g: Nums.fit(Wd.nums(w))) -> V.T(Nt.Wd
     case Nt.Wd.adr{+a}:
       (h, _) = g
       fit.some(Nt.Nat.fits(a), Nt.Wd.adr{a}, h)
-    case Nt.Wd.ptr{+t, +d, +a}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.ptr{t, d, a})), e)
+    case Nt.Wd.ptr{+t, +d, +a, +uw1781}:
+      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.ptr{t, d, a, uw1781})), e)
     case Nt.Wd.ctor{+k}:
       K.ff(V.T(Nt.Wd.is_const(Nt.Wd.ctor{k})), e)
     case Nt.Wd.odd{+k}:
@@ -138,8 +138,8 @@ def wd.num(w: Nt.Wd, e: V.T(Wd.is_num(w)), g: Nums.fit(Wd.nums(w))) -> V.T(Nt.Wd
       K.ff(V.T(Nt.Wd.is_const(Nt.Wd.opq{})), e)
     case Nt.Wd.nil{}:
       K.ff(V.T(Nt.Wd.is_const(Nt.Wd.nil{})), e)
-    case Nt.Wd.arr{+a, +s, +k}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.arr{a, s, k})), e)
+    case Nt.Wd.arr{+a, +s, +k, +uw1782}:
+      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.arr{a, s, k, uw1782})), e)
     case Nt.Wd.flat{+ws, +pages}:
       K.ff(V.T(Nt.Wd.is_const(Nt.Wd.flat{ws, pages})), e)
     case Nt.Wd.nat{+n}:

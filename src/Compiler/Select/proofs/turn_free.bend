@@ -138,20 +138,20 @@ def cell.free(t: Nt.Cell, -d: Bool, -xs: Gc.Tree, h: Free(Gc.Tree.cell{t, d, xs}
       K.ff(Free(xs), h)
 
 def cell.stays(+t: Nt.Cell, +d: Bool, +xs: Gc.Tree, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, stay: Stay(new, old, m, n), +w: Nt.Wd, no: Free(Gc.Tree.cell{t, d, xs}),
-  c: Hp.Ex(Nat, a => Gc.And({w == Nt.Wd.ptr{t, d, a} : Nt.Wd}, Hk.Cell.in(t, xs, m, new, old, a))), ih: Kept(xs, m, n)) -> Gc.Holds(Gc.Tree.cell{t, d, xs}, n, new, old, w):
+  c: Hp.Ex(Nat, a => Hp.Ex(Bool, o => Gc.And({w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Hk.Cell.in(t, xs, m, new, old, a)))), ih: Kept(xs, m, n)) -> Gc.Holds(Gc.Tree.cell{t, d, xs}, n, new, old, w):
   (+sn, +so) = stay
-  (+a, (e, (+size, (+some, wh)))) = c
+  (+a, (+o, (e, (+size, (+some, wh))))) = c
   match wh:
     case Inl{(+has, kids)}:
       +k = Gc.Tree.count(xs)
       +same = Hk.same.at(new, m, n, a, k, sn, has)
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a}, e) : Gc.Holds(Gc.Tree.cell{t, d, xs}, n, new, old, _)
-      Hk.cell.out(t, d, xs, n, new, old, a, (Hk.size.keep(t, k, m, n, a, some, same, size), (some, Inl{(has, ih(new, old, (sn, so), a, same, kids))})))
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Gc.Holds(Gc.Tree.cell{t, d, xs}, n, new, old, _)
+      Hk.cell.out(t, d, xs, n, new, old, a, o, (Hk.size.keep(t, k, m, n, a, some, same, size), (some, Inl{(has, ih(new, old, (sn, so), a, same, kids))})))
     case Inr{Inl{(+has, kids)}}:
       +k = Gc.Tree.count(xs)
       +same = Hk.same.at(old, m, n, a, k, so, has)
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a}, e) : Gc.Holds(Gc.Tree.cell{t, d, xs}, n, new, old, _)
-      Hk.cell.out(t, d, xs, n, new, old, a, (Hk.size.keep(t, k, m, n, a, some, same, size), (some, Inr{Inl{(has, ih(Nil{}, Gc.Spots.gen(old, a), (Unit{}, Hk.same.gen(old, a, m, n, so)), a, same, kids))}})))
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Gc.Holds(Gc.Tree.cell{t, d, xs}, n, new, old, _)
+      Hk.cell.out(t, d, xs, n, new, old, a, o, (Hk.size.keep(t, k, m, n, a, some, same, size), (some, Inr{Inl{(has, ih(Nil{}, Gc.Spots.gen(old, a), (Unit{}, Hk.same.gen(old, a, m, n, so)), a, same, kids))}})))
     case Inr{Inr{(f, _)}}:
       K.ff(Gc.Holds(Gc.Tree.cell{t, d, xs}, n, new, old, w), (%f : Free(Gc.Tree.cell{_, d, xs}); no : Free(Gc.Tree.cell{Nt.Cell.frame{}, d, xs})))
 

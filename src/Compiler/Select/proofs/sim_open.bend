@@ -255,14 +255,14 @@ def node.at(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +c: Fl.Code, +room: Nat,
 # The case of ALeaf
 # -----------------
 
-def ptr.is(+t: Nt.Cell, +d: Bool, +w: Nt.Wd, h: Hp.Ex(Nat, a => {w == Nt.Wd.ptr{t, d, a} : Nt.Wd})) -> {Nt.Test.run(Nt.Test.ptr{}, w, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}:
-  (+a, e) = h
-  %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a}, e) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}
+def ptr.is(+t: Nt.Cell, +d: Bool, +w: Nt.Wd, h: Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{t, d, a, u} : Nt.Wd}))) -> {Nt.Test.run(Nt.Test.ptr{}, w, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}:
+  (+a, (+u, e)) = h
+  %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, u}, e) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}
   {==}
 
 def ptr.not(-z: Gc.Tree, -m: List<&2, Nt.Wd>, +w: Nt.Wd, h: Ah.Flat(z, m, w)) -> {Nt.Test.run(Nt.Test.ptr{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}:
-  (_, (+a, (+s, (+k, (e, _))))) = h
-  %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a, s, k}, e) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}
+  (_, (+a, (+s, (+k, (+u, (e, _)))))) = h
+  %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a, s, k, u}, e) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}
   {==}
 
 # the element w is in a new local

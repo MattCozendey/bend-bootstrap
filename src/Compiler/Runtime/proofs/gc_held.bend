@@ -12,7 +12,7 @@ import ./gc_keep.bend as Kp
 # the word w does not point to a word between lo and hi
 def Still(+lo: Nat, +hi: Nat, w: Nt.Wd) -> Data:
   match w:
-    case Nt.Wd.ptr{_, _, +a}:
+    case Nt.Wd.ptr{_, _, +a, +uw1731}:
       Sp.Alt(Sp.Le(1n+a, lo), Sp.Le(hi, a))
     case _:
       Unit
@@ -62,8 +62,8 @@ def plain.quiet(w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Quiet(w):
       ({==}, {==})
     case Nt.Wd.hdr{+x, +z}:
       ({==}, {==})
-    case Nt.Wd.ptr{+x, +z, +u}:
-      K.ff(Quiet(Nt.Wd.ptr{x, z, u}), h)
+    case Nt.Wd.ptr{+x, +z, +u, +uw1732}:
+      K.ff(Quiet(Nt.Wd.ptr{x, z, u, uw1732}), h)
     case Nt.Wd.none{}:
       K.ff(Quiet(Nt.Wd.none{}), h)
     case Nt.Wd.fwd{+x}:
@@ -78,7 +78,7 @@ def plain.quiet(w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Quiet(w):
       K.ff(Quiet(Nt.Wd.raw{x}), h)
     case Nt.Wd.flat{+ws, +pg}:
       K.ff(Quiet(Nt.Wd.flat{ws, pg}), h)
-    case Nt.Wd.arr{+ax, +sx, +kx}:
+    case Nt.Wd.arr{+ax, +sx, +kx, +uw1733}:
       ({==}, {==})
 
 def plain.still(+lo: Nat, +hi: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Plain(lo, hi, w):
@@ -107,8 +107,8 @@ def plain.still(+lo: Nat, +hi: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : 
       ({==}, Unit{})
     case Nt.Wd.hdr{+x, +z}:
       ({==}, Unit{})
-    case Nt.Wd.ptr{+x, +z, +u}:
-      K.ff(Plain(lo, hi, Nt.Wd.ptr{x, z, u}), h)
+    case Nt.Wd.ptr{+x, +z, +u, +uw1734}:
+      K.ff(Plain(lo, hi, Nt.Wd.ptr{x, z, u, uw1734}), h)
     case Nt.Wd.none{}:
       K.ff(Plain(lo, hi, Nt.Wd.none{}), h)
     case Nt.Wd.fwd{+x}:
@@ -123,12 +123,12 @@ def plain.still(+lo: Nat, +hi: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : 
       K.ff(Plain(lo, hi, Nt.Wd.raw{x}), h)
     case Nt.Wd.flat{+ws, +pg}:
       K.ff(Plain(lo, hi, Nt.Wd.flat{ws, pg}), h)
-    case Nt.Wd.arr{+ax, +sx, +kx}:
+    case Nt.Wd.arr{+ax, +sx, +kx, +uw1735}:
       ({==}, Unit{})
 
-def ptr.quiet(-t: Nt.Cell, -d: Bool, -w: Nt.Wd, h: Sigma<Nat, a => {w == Nt.Wd.ptr{t, d, a} : Nt.Wd}>) -> Quiet(w):
-  (a, e) = h
-  %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a}, e) : Quiet(_)
+def ptr.quiet(-t: Nt.Cell, -d: Bool, -w: Nt.Wd, h: Sigma<Nat, a => Sigma<Bool, o => {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}>>) -> Quiet(w):
+  (a, (o, e)) = h
+  %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Quiet(_)
   ({==}, {==})
 
 # a word that holds a tree is no mark

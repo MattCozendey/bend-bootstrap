@@ -37,7 +37,7 @@ def Cell.kind(+n: Nu.Nums, t: Nt.Cell) -> U32:
 
 def Wd.kind(+n: Nu.Nums, w: Nt.Wd) -> U32:
   match w:
-    case Nt.Wd.ptr{t, _, _}:
+    case Nt.Wd.ptr{t, _, _, uw838}:
       Cell.kind(n, t)
     case Nt.Wd.ctor{+k}:
       Nu.Lab(n, k)
@@ -65,10 +65,10 @@ def Wd.kind(+n: Nu.Nums, w: Nt.Wd) -> U32:
       Em.Kind.hdr(m)
     case Nt.Wd.fwd{_}:
       13
-    case Nt.Wd.arr{_, s, k}:
+    case Nt.Wd.arr{_, s, k, uw839}:
       Em.Flat.kind(s, k)
     case _:
-      67108863
+      33554431
 
 # how many words the flags of a pointer say
 def Cell.count(t: Nt.Cell) -> Nat:
@@ -84,8 +84,8 @@ def Cell.count(t: Nt.Cell) -> Nat:
 
 def Wd.flags(w: Nt.Wd) -> U32:
   match w:
-    case Nt.Wd.ptr{t, d, _}:
-      Em.Wd.ptr.flags(d, Cell.count(t))
+    case Nt.Wd.ptr{t, d, _, u}:
+      Tg.Owned(u, Em.Wd.ptr.flags(d, Cell.count(t)))
     case Nt.Wd.ctor{_}:
       16
     case Nt.Wd.lab{_}:
@@ -99,9 +99,9 @@ def Wd.flags(w: Nt.Wd) -> U32:
     case Nt.Wd.u32{_}:
       16
     case Nt.Wd.none{}:
-      63
-    case Nt.Wd.arr{_, _, _}:
-      16
+      127
+    case Nt.Wd.arr{_, _, _, u}:
+      Tg.Owned(u, 16)
     case _:
       0
 
@@ -121,23 +121,39 @@ def Wd.is_tagged(w: Nt.Wd) -> Bool:
     case _:
       True{}
 
-def cell.hi(t: Nt.Cell, +d: Bool, +a: Nat, +n: Nu.Nums) -> {Re.Hi(n, Nt.Wd.ptr{t, d, a}) == Em.Hi(Cell.kind(n, t), Em.Wd.ptr.flags(d, Cell.count(t))) : U32}:
-  match t:
-    case Nt.Cell.ctor{+k, +m}:
+def cell.hi(t: Nt.Cell, +d: Bool, +a: Nat, u: Bool, +n: Nu.Nums) -> {Re.Hi(n, Nt.Wd.ptr{t, d, a, u}) == Em.Hi(Cell.kind(n, t), Tg.Owned(u, Em.Wd.ptr.flags(d, Cell.count(t)))) : U32}:
+  match t u:
+    case Nt.Cell.ctor{+k, +m} False{}:
       {==}
-    case Nt.Cell.pair{Bk.Quan.Q0{}}:
+    case Nt.Cell.ctor{+k, +m} True{}:
       {==}
-    case Nt.Cell.pair{Bk.Quan.Q1{}}:
+    case Nt.Cell.pair{Bk.Quan.Q0{}} False{}:
       {==}
-    case Nt.Cell.pair{Bk.Quan.Q2{}}:
+    case Nt.Cell.pair{Bk.Quan.Q0{}} True{}:
       {==}
-    case Nt.Cell.con{}:
+    case Nt.Cell.pair{Bk.Quan.Q1{}} False{}:
       {==}
-    case Nt.Cell.fun{}:
+    case Nt.Cell.pair{Bk.Quan.Q1{}} True{}:
       {==}
-    case Nt.Cell.exp{}:
+    case Nt.Cell.pair{Bk.Quan.Q2{}} False{}:
       {==}
-    case Nt.Cell.frame{}:
+    case Nt.Cell.pair{Bk.Quan.Q2{}} True{}:
+      {==}
+    case Nt.Cell.con{} False{}:
+      {==}
+    case Nt.Cell.con{} True{}:
+      {==}
+    case Nt.Cell.fun{} False{}:
+      {==}
+    case Nt.Cell.fun{} True{}:
+      {==}
+    case Nt.Cell.exp{} False{}:
+      {==}
+    case Nt.Cell.exp{} True{}:
+      {==}
+    case Nt.Cell.frame{} False{}:
+      {==}
+    case Nt.Cell.frame{} True{}:
       {==}
 
 def ref.hi(f: Nt.Fn, +hi: U32, +n: Nu.Nums) -> {Re.As.hi(Lo.Low.code(Em.Ref.put(hi, f, Nil{}), n)) == hi : U32}:
@@ -150,8 +166,8 @@ def ref.hi(f: Nt.Fn, +hi: U32, +n: Nu.Nums) -> {Re.As.hi(Lo.Low.code(Em.Ref.put(
 # the high half of a word that has a kind
 def hi(w: Nt.Wd, +n: Nu.Nums, h: {Wd.is_tagged(w) == True{} : Bool}) -> {Re.Hi(n, w) == Em.Hi(Wd.kind(n, w), Wd.flags(w)) : U32}:
   match w:
-    case Nt.Wd.ptr{+t, +d, +a}:
-      cell.hi(t, d, a, n)
+    case Nt.Wd.ptr{+t, +d, +a, +u}:
+      cell.hi(t, d, a, u, n)
     case Nt.Wd.ctor{+k}:
       {==}
     case Nt.Wd.odd{+k}:
@@ -190,7 +206,9 @@ def hi(w: Nt.Wd, +n: Nu.Nums, h: {Wd.is_tagged(w) == True{} : Bool}) -> {Re.Hi(n
       K.ff({Re.Hi(n, Nt.Wd.raw{bs}) == Em.Hi(Wd.kind(n, Nt.Wd.raw{bs}), Wd.flags(Nt.Wd.raw{bs})) : U32}, h)
     case Nt.Wd.flat{+ws, +pg}:
       K.ff({Re.Hi(n, Nt.Wd.flat{ws, pg}) == Em.Hi(Wd.kind(n, Nt.Wd.flat{ws, pg}), Wd.flags(Nt.Wd.flat{ws, pg})) : U32}, h)
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, False{}}:
+      {==}
+    case Nt.Wd.arr{_, _, _, True{}}:
       {==}
 
 # Kinds are small
@@ -267,15 +285,15 @@ def word.few(m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> Tg.Few(Em.Kind.
     case 33n++q:
       K.ff(Tg.Few(Em.Kind.word(33n+q)), h)
 
-def hdr.bits(a: Word(18n)) -> Tg.Few(U32.or(15, U32.shln(U32{W.cat(18n, 14n, a, Word.zero(14n))}, 7n))):
+def hdr.bits(a: Word(18n)) -> Tg.Few(U32.or(15, U32.shln(U32{W.cat(18n, 14n, a, Word.zero(14n))}, 6n))):
   match a:
     case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WNil{}}}}}}}}}}}}}}}}}}}:
       {==}
 
 def hdr.few(+m: Nat, h: {N.fits(18n, m) == True{} : Bool}) -> Tg.Few(Em.Kind.hdr(m)):
-  %Equal.sym(U32, U32.from_nat(m), U32{N.from(32n, m)}, N.u32.from(m)) : Tg.Few(U32.or(15, U32.shln(_, 7n)))
-  %N.pad(m, 18n, 14n, h) : Tg.Few(U32.or(15, U32.shln(U32{_}, 7n)))
-  %Equal.sym(Word(32n), Sd.Word.pad(18n, 14n, N.from(18n, m)), W.cat(18n, 14n, N.from(18n, m), Word.zero(14n)), W.pad.cat(18n, 14n, N.from(18n, m))) : Tg.Few(U32.or(15, U32.shln(U32{_}, 7n)))
+  %Equal.sym(U32, U32.from_nat(m), U32{N.from(32n, m)}, N.u32.from(m)) : Tg.Few(U32.or(15, U32.shln(_, 6n)))
+  %N.pad(m, 18n, 14n, h) : Tg.Few(U32.or(15, U32.shln(U32{_}, 6n)))
+  %Equal.sym(Word(32n), Sd.Word.pad(18n, 14n, N.from(18n, m)), W.cat(18n, 14n, N.from(18n, m), Word.zero(14n)), W.pad.cat(18n, 14n, N.from(18n, m))) : Tg.Few(U32.or(15, U32.shln(U32{_}, 6n)))
   hdr.bits(N.from(18n, m))
 
 def cell.few(t: Nt.Cell, +n: Nu.Nums, m: Nu.Made(n)) -> Tg.Few(Cell.kind(n, t)):
@@ -297,29 +315,29 @@ def cell.few(t: Nt.Cell, +n: Nu.Nums, m: Nu.Made(n)) -> Tg.Few(Cell.kind(n, t)):
     case Nt.Cell.frame{}:
       {==}
 
-def cell.six(t: Nt.Cell, +d: Bool, +n: Nu.Nums, h: Re.Held(n, t)) -> Tg.Six(Em.Wd.ptr.flags(d, Cell.count(t))):
+def cell.seven(t: Nt.Cell, +d: Bool, +u: Bool, +n: Nu.Nums, h: Re.Held(n, t)) -> Tg.Seven(Tg.Owned(u, Em.Wd.ptr.flags(d, Cell.count(t)))):
   match t:
     case Nt.Cell.ctor{_, +c}:
       (_, h2) = h
       (_, h3) = h2
-      Tg.flags.six(d, c, h3)
+      Tg.owned.seven(u, d, c, h3)
     case Nt.Cell.pair{_}:
-      Tg.flags.six(d, 2n, {==})
+      Tg.owned.seven(u, d, 2n, {==})
     case Nt.Cell.con{}:
-      Tg.flags.six(d, 2n, {==})
+      Tg.owned.seven(u, d, 2n, {==})
     case Nt.Cell.fun{}:
-      Tg.flags.six(d, 0n, {==})
+      Tg.owned.seven(u, d, 0n, {==})
     case Nt.Cell.exp{}:
-      Tg.flags.six(d, 0n, {==})
+      Tg.owned.seven(u, d, 0n, {==})
     case Nt.Cell.frame{}:
-      Tg.flags.six(d, 0n, {==})
+      Tg.owned.seven(u, d, 0n, {==})
 
 def word.fits(+m: Nat, -w0: Word(m), -v: Nt.Wd, h: {Nt.Wd.fit(Nt.Wd.word{m, w0}) == Some{v} : Maybe<&2, Nt.Wd>}) -> {Nat.is_le(m, 32n) == True{} : Bool}:
   Re.fit.if(Nat.is_le(m, 32n), Nt.Wd.word{m, w0}, v, h)
 
 def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(n, w)):
   match w:
-    case Nt.Wd.ptr{+t, _, _}:
+    case Nt.Wd.ptr{+t, _, _, +uw842}:
       cell.few(t, n, m)
     case Nt.Wd.ctor{+k}:
       Re.few(n, k, m)
@@ -331,8 +349,8 @@ def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(
     case Nt.Wd.hdr{+j, _}:
       (_, h) = o
       hdr.few(j, h)
-    case Nt.Wd.arr{+a, +s, +k}:
-      Re.arr.few(n, a, s, k, o)
+    case Nt.Wd.arr{+a, +s, +k, +uw843}:
+      Re.arr.few(n, a, s, k, uw843, o)
     case Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.rfl{}:
@@ -364,11 +382,11 @@ def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(
     case Nt.Wd.flat{_, _}:
       {==}
 
-def six(w: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, w)) -> Tg.Six(Wd.flags(w)):
+def seven(w: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, w)) -> Tg.Seven(Wd.flags(w)):
   match w:
-    case Nt.Wd.ptr{+t, +d, _}:
+    case Nt.Wd.ptr{+t, +d, _, +u}:
       (_, h) = o
-      cell.six(t, d, n, h)
+      cell.seven(t, d, u, n, h)
     case Nt.Wd.ctor{_}:
       {==}
     case Nt.Wd.odd{_}:
@@ -407,5 +425,7 @@ def six(w: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, w)) -> Tg.Six(Wd.flags(w)):
       {==}
     case Nt.Wd.flat{_, _}:
       {==}
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, False{}}:
+      {==}
+    case Nt.Wd.arr{_, _, _, True{}}:
       {==}

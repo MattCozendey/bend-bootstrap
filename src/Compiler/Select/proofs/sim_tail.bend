@@ -193,8 +193,8 @@ def fun.code(l: Nat, +f: Nt.Fn, +xs: Gc.Tree, +x: Ss.Fix, +fine: Ss.Fix.fine(x),
     case 0n:
       if.pick(False{}, h, Nt.Test.ptr{}, ea, Nt.Exp.load{ea, 0n}, ea, ls, Nt.Wd.fun{f}, Sn.test.one(h, Nt.Test.ptr{}, ea, ls, Nt.Wd.fun{f}, False{}, g, {==}), g)
     case 1n+(+p):
-      if.pick(True{}, h, Nt.Test.ptr{}, ea, Nt.Exp.load{ea, 0n}, ea, ls, Nt.Wd.hdr{2n+p, f}, Sn.test.one(h, Nt.Test.ptr{}, ea, ls, Nt.Wd.ptr{Nt.Cell.fun{}, False{}, Sv.Ad.a(i)}, True{}, g, {==}),
-        head.of(h, Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{ea, 0n}, ls), Nt.Wd.hdr{2n+p, f}, Sh.load(x, fine, h, Sh.tight.live(x, h, live), Nt.Cell.fun{}, {==}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+p, f}}, xs}, Nt.Wd.ptr{Nt.Cell.fun{}, False{}, Sv.Ad.a(i)}, holds, 0n, Gc.Tree.leaf{Nt.Wd.hdr{2n+p, f}}, {==}, {==}, ea, ls, g)))
+      if.pick(True{}, h, Nt.Test.ptr{}, ea, Nt.Exp.load{ea, 0n}, ea, ls, Nt.Wd.hdr{2n+p, f}, Sn.test.one(h, Nt.Test.ptr{}, ea, ls, Nt.Wd.ptr{Nt.Cell.fun{}, False{}, Sv.Ad.a(i), Sv.Ad.u(i)}, True{}, g, {==}),
+        head.of(h, Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{ea, 0n}, ls), Nt.Wd.hdr{2n+p, f}, Sh.load(x, fine, h, Sh.tight.live(x, h, live), Nt.Cell.fun{}, {==}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+p, f}}, xs}, Nt.Wd.ptr{Nt.Cell.fun{}, False{}, Sv.Ad.a(i), Sv.Ad.u(i)}, holds, 0n, Gc.Tree.leaf{Nt.Wd.hdr{2n+p, f}}, {==}, {==}, ea, ls, g)))
 
 def exp.fn(n: Nat, +f: Nt.Fn) -> {Nt.Wd.fn(Held.head(n, Nt.Wd.exp{f}, f)) == Some{f} : Maybe<&2, Nt.Fn>}:
   match n:
@@ -209,8 +209,8 @@ def exp.code(l: Nat, +f: Nt.Fn, +xs: Gc.Tree, +x: Ss.Fix, +fine: Ss.Fix.fine(x),
     case 0n:
       if.pick(False{}, h, Nt.Test.ptr{}, ea, Nt.Exp.load{ea, 0n}, ea, ls, Nt.Wd.exp{f}, Sn.test.one(h, Nt.Test.ptr{}, ea, ls, Nt.Wd.exp{f}, False{}, g, {==}), g)
     case 1n+(+p):
-      if.pick(True{}, h, Nt.Test.ptr{}, ea, Nt.Exp.load{ea, 0n}, ea, ls, Nt.Wd.hdr{2n+p, f}, Sn.test.one(h, Nt.Test.ptr{}, ea, ls, Nt.Wd.ptr{Nt.Cell.exp{}, False{}, Sv.Ad.a(i)}, True{}, g, {==}),
-        head.of(h, Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{ea, 0n}, ls), Nt.Wd.hdr{2n+p, f}, Sh.load(x, fine, h, Sh.tight.live(x, h, live), Nt.Cell.exp{}, {==}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+p, f}}, xs}, Nt.Wd.ptr{Nt.Cell.exp{}, False{}, Sv.Ad.a(i)}, holds, 0n, Gc.Tree.leaf{Nt.Wd.hdr{2n+p, f}}, {==}, {==}, ea, ls, g)))
+      if.pick(True{}, h, Nt.Test.ptr{}, ea, Nt.Exp.load{ea, 0n}, ea, ls, Nt.Wd.hdr{2n+p, f}, Sn.test.one(h, Nt.Test.ptr{}, ea, ls, Nt.Wd.ptr{Nt.Cell.exp{}, False{}, Sv.Ad.a(i), Sv.Ad.u(i)}, True{}, g, {==}),
+        head.of(h, Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{ea, 0n}, ls), Nt.Wd.hdr{2n+p, f}, Sh.load(x, fine, h, Sh.tight.live(x, h, live), Nt.Cell.exp{}, {==}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+p, f}}, xs}, Nt.Wd.ptr{Nt.Cell.exp{}, False{}, Sv.Ad.a(i), Sv.Ad.u(i)}, holds, 0n, Gc.Tree.leaf{Nt.Wd.hdr{2n+p, f}}, {==}, {==}, ea, ls, g)))
 
 # Evaluate
 # --------
@@ -344,7 +344,7 @@ def fun.named(l: Nat, +f1: Nt.Fn, +xs: Gc.Tree, +i: Sv.Ad, +g0: Nt.Fn, e: {Nt.Wd
     case 0n:
       Equal.cong(Nt.Wd, Maybe<&2, Nt.Fn>, w => Nt.Wd.fn(w), Nt.Wd.fun{g0}, Nt.Wd.fun{f1}, e)
     case 1n+_:
-      K.none.some(Nt.Fn, {Nt.Wd.fn(Nt.Wd.fun{g0}) == Some{f1} : Maybe<&2, Nt.Fn>}, g0, Equal.sym(Maybe<&2, Nt.Fn>, Some{g0}, None{}, Equal.cong(Nt.Wd, Maybe<&2, Nt.Fn>, w => Nt.Wd.fn(w), Nt.Wd.fun{g0}, Nt.Wd.ptr{Nt.Cell.fun{}, False{}, Sv.Ad.a(i)}, e)))
+      K.none.some(Nt.Fn, {Nt.Wd.fn(Nt.Wd.fun{g0}) == Some{f1} : Maybe<&2, Nt.Fn>}, g0, Equal.sym(Maybe<&2, Nt.Fn>, Some{g0}, None{}, Equal.cong(Nt.Wd, Maybe<&2, Nt.Fn>, w => Nt.Wd.fn(w), Nt.Wd.fun{g0}, Nt.Wd.ptr{Nt.Cell.fun{}, False{}, Sv.Ad.a(i), Sv.Ad.u(i)}, e)))
 
 def imm.word(h: Ss.Here, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +y: Nt.Wd, g: {Nt.State.exp(Ss.Here.state(h), Nt.Exp.imm{w}, ls) == Some{y} : Maybe<&2, Nt.Wd>}) -> {w == y : Nt.Wd}:
   match h:

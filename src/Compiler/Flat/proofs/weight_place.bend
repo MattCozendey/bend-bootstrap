@@ -75,7 +75,7 @@ def Cut.of(+z: Size, m: Nat) -> Nat:
     case 0n:
       0n
     case 1n+p:
-      Nat.add(Size.pick(z, 55n, 64n, 90n), Nat.mul(128n, p))
+      Nat.add(Size.pick(z, 58n, 67n, 93n), Nat.mul(128n, p))
 
 def Cut(z: Size, a: List<&2, Bool>, b: List<&2, Bool>) -> Nat:
   Cut.of(z, Nat.min(Len(a), Len(b)))
@@ -158,12 +158,60 @@ def State(k: Nat, late: Bool, z: Size) -> Data:
     case True{}:
       {Nat.is_le(k, 1n+Size.r(z)) == True{} : Bool}
 
-def Place(ds: List<&2, Nv.Pend>, me: Me(), s: List<&2, Bool>, e: By.Know, p: By.Know, a: By.Know, k: Nat, late: Bool, +z: Size) -> Data:
+# the most that the list a of the arguments of a def may cost: on the path it is the def's own
+def A.most(path: Bool) -> Nat:
+  match path:
+    case True{}:
+      2n
+    case False{}:
+      8n
+
+def a.le(path: Bool, +a: By.Know, +z: Size, h: {Nat.is_le(By.Price(a, Size.r(z)), A.most(path)) == True{} : Bool}) -> {Nat.is_le(By.Price(a, Size.r(z)), 8n) == True{} : Bool}:
+  match path:
+    case True{}:
+      K.le.trans(By.Price(a, Size.r(z)), 2n, 8n, h, {==})
+    case False{}:
+      h
+
+# the same for a part that is on the path only when its term is
+def a.to(path: Bool, on: Bool, +a: By.Know, +z: Size, h: {Nat.is_le(By.Price(a, Size.r(z)), A.most(path)) == True{} : Bool}, ok: Ok(Bool.or(Bool.not(on), path))) -> {Nat.is_le(By.Price(a, Size.r(z)), A.most(on)) == True{} : Bool}:
+  match path on:
+    case True{} True{}:
+      h
+    case True{} False{}:
+      K.le.trans(By.Price(a, Size.r(z)), 2n, 8n, h, {==})
+    case False{} False{}:
+      h
+    case False{} True{}:
+      K.ff({Nat.is_le(By.Price(a, Size.r(z)), 2n) == True{} : Bool}, ok)
+
+def Place(ds: List<&2, Nv.Pend>, me: Me(), path: Bool, s: List<&2, Bool>, e: By.Know, p: By.Know, a: By.Know, k: Nat, late: Bool, +z: Size) -> Data:
   match ds me:
     case Nil{} None{}:
       K.P2(Is.env(s, e, z), State(k, late, z))
     case _ _:
-      K.P2(K.P2(Is.env(s, e, z), Is.list(p, z)), K.P2(K.P2({Nat.is_le(By.Price(a, Size.r(z)), 7n) == True{} : Bool}, {Nat.is_le(k, 6n) == True{} : Bool}), {late == False{} : Bool}))
+      K.P2(K.P2(Is.env(s, e, z), Is.list(p, z)), K.P2(K.P2({Nat.is_le(By.Price(a, Size.r(z)), A.most(path)) == True{} : Bool}, {Nat.is_le(k, 6n) == True{} : Bool}), {late == False{} : Bool}))
+
+# a place on the path is one off it too
+def place.off(ds: List<&2, Nv.Pend>, me: Me(), path: Bool, +s: List<&2, Bool>, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, +late: Bool, +z: Size, h: Place(ds, me, path, s, e, p, a, k, late, z)) -> Place(ds, me, False{}, s, e, p, a, k, late, z):
+  match ds me:
+    case Nil{} None{}:
+      h
+    case Nil{} Some{_}:
+      (x, y) = h
+      (u, l) = y
+      (ha, hk) = u
+      (x, ((a.le(path, a, z, ha), hk), l))
+    case Con{_, _} None{}:
+      (x, y) = h
+      (u, l) = y
+      (ha, hk) = u
+      (x, ((a.le(path, a, z, ha), hk), l))
+    case Con{_, _} Some{_}:
+      (x, y) = h
+      (u, l) = y
+      (ha, hk) = u
+      (x, ((a.le(path, a, z, ha), hk), l))
 
 # Claims
 # ------
@@ -185,15 +233,15 @@ def Pot(ds: List<&2, Nv.Pend>, me: Me(), path: Bool, s: List<&2, Bool>, +z: Size
     case Nil{} Some{_} False{}:
       Size.pick(z, 396n, 406n, 534n)
     case Nil{} Some{_} True{}:
-      Size.pick(z, 588n, 632n, 538n)
+      Size.pick(z, 588n, 630n, 539n)
     case Con{Nv.Pend.arg{_}, _} _ False{}:
-      Size.pick(z, 246n, 264n, 406n)
+      Size.pick(z, 246n, 261n, 407n)
     case Con{Nv.Pend.arg{_}, _} _ True{}:
-      Size.pick(z, 494n, 528n, 410n)
+      Size.pick(z, 494n, 528n, 419n)
     case Con{Nv.Pend.two{_}, _} _ False{}:
-      Bare(s, Size.pick(z, 400n, 442n, 574n), Size.pick(z, 262n, 346n, 574n))
+      Bare(s, Size.pick(z, 401n, 442n, 572n), Size.pick(z, 266n, 354n, 576n))
     case Con{Nv.Pend.two{_}, _} _ True{}:
-      Bare(s, Size.pick(z, 558n, 622n, 578n), Size.pick(z, 420n, 526n, 578n))
+      Bare(s, Size.pick(z, 562n, 629n, 578n), Size.pick(z, 432n, 541n, 580n))
     case Con{_, _} _ False{}:
       Size.pick(z, 320n, 320n, 316n)
     case Con{_, _} _ True{}:
@@ -212,19 +260,19 @@ def Fields.pay(ds: List<&2, Nv.Pend>, z: Size) -> Nat:
     case _:
       0n
 
-# on the path, each of the n arguments that the term takes pays 273 for the two small sides of
-# the def. In a large function the function itself pays them
+# on the path, each of the n arguments that the term takes pays for the two small sides of the
+# def. In a large function the function itself pays most of them
 def Path.pay(path: Bool, n: Nat, z: Size) -> Nat:
   match path:
     case False{}:
       0n
     case True{}:
-      Nat.mul(Size.pick(z, 273n, 273n, 0n), n)
+      Nat.mul(Size.pick(z, 278n, 273n, 12n), n)
 
 # the code c of a term with the variables s, and with w bytes for its nodes, costs no more than
 # it may, wherever it stands with the arguments ds
 def Claim(+ds: List<&2, Nv.Pend>, +me: Me(), +path: Bool, +n: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Size) -> Type:
-  @+e: By.Know -> @+p: By.Know -> @+a: By.Know -> @+k: Nat -> @+late: Bool -> Place(ds, me, s, e, p, a, k, late, z) ->
+  @+e: By.Know -> @+p: By.Know -> @+a: By.Know -> @+k: Nat -> @+late: Bool -> Place(ds, me, path, s, e, p, a, k, late, z) ->
     {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Path.pay(path, n, z), Fields.pay(ds, z)), Nat.add(Cost(c, z, Env.of(ds, me, e, p, a), k, late), Charge(s)))), Nat.add(w, Pot(ds, me, path, s, z))) == True{} : Bool}
 
 # the same in a function of any size
@@ -236,7 +284,7 @@ def Claims(+ds: List<&2, Nv.Pend>, +me: Me(), +path: Bool, +n: Nat, +s: List<&2,
 def Low.pot(raw: Bool, s: List<&2, Bool>, +z: Size) -> Nat:
   match raw:
     case False{}:
-      Bare(s, Size.pick(z, 160n, 164n, 176n), Size.pick(z, 22n, 70n, 188n))
+      Bare(s, Size.pick(z, 160n, 164n, 176n), Size.pick(z, 25n, 76n, 190n))
     case True{}:
       Bare(s, Size.pick(z, 264n, 320n, 280n), Size.pick(z, 170n, 192n, 238n))
 

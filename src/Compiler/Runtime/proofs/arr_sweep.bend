@@ -125,9 +125,9 @@ def keep.marked(+es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +e: Nat, +b: Nat, +x
 
 def Wd.at(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.ptr{_, _, a}:
+    case Nt.Wd.ptr{_, _, a, uw1724}:
       a
-    case Nt.Wd.arr{a, _, _}:
+    case Nt.Wd.arr{a, _, _, uw1725}:
       a
     case Nt.Wd.num{n}:
       n
@@ -136,14 +136,14 @@ def Wd.at(w: Nt.Wd) -> Nat:
 
 def Wd.s(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.arr{_, s, _}:
+    case Nt.Wd.arr{_, s, _, uw1726}:
       s
     case _:
       0n
 
 def Wd.k(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.arr{_, _, k}:
+    case Nt.Wd.arr{_, _, k, uw1727}:
       k
     case _:
       0n
@@ -175,8 +175,8 @@ def top.ok(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +f: Nt.Wd, +max: Nat, +hm
   match h:
     case Inl{Tuple{no, e}}:
       Inl{(%Equal.sym(Nt.Wd, w, v, e) : Mk.No.arr(_); no)}
-    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+z, Tuple{_, Tuple{ew, Tuple{_, Tuple{+b, Tuple{+t, Tuple{+m, Tuple{+eb, Tuple{+us, Tuple{+ec, Tuple{+has, Tuple{+le, Tuple{+at, _}}}}}}}}}}}}}}}}}}}:
-      Inr{(c, (j, (k, (t, (b, (ew, (Afh.fits.of(f, ds, max, c, t, eb, j, k, flat, (b, (A.Blk{t, m, eb, us}, (has, ({==}, (%Equal.sym(Nat, c, A.Olds.top(us, 2n+b), ec) : {A.Vers.at(us, eb, 2n+b, _) == Some{eb} : Maybe<&2, List<&2, A.Row()>>}; Ag.at.top(us, eb, 2n+b)))))), le, at), newest.named(ds, f, ws, rd, in, c, b, t, m, eb, us, ec, has))))))))}
+    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+u, Tuple{+u2, Tuple{+z, Tuple{_, Tuple{ew, Tuple{_, Tuple{+b, Tuple{+t, Tuple{+m, Tuple{+eb, Tuple{+us, Tuple{+ec, Tuple{+has, Tuple{+le, Tuple{+at, _}}}}}}}}}}}}}}}}}}}}}:
+      Inr{(c, (j, (k, (t, (b, (u2, (ew, (Afh.fits.of(f, ds, max, c, t, eb, j, k, flat, (b, (A.Blk{t, m, eb, us}, (has, ({==}, (%Equal.sym(Nat, c, A.Olds.top(us, 2n+b), ec) : {A.Vers.at(us, eb, 2n+b, _) == Some{eb} : Maybe<&2, List<&2, A.Row()>>}; Ag.at.top(us, eb, 2n+b)))))), le, at), newest.named(ds, f, ws, rd, in, c, b, t, m, eb, us, ec, has)))))))))}
 
 def tops.ok(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +f: Nt.Wd, +max: Nat, +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +flat: A.Flat.is(f, ds, max), +ws: List<&2, Nt.Wd>, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, ws), vs: List<&2, Nt.Wd>, ns: List<&2, Nt.Wd>, h: He.Tops(d0, ds, vs, ns)) -> Mk.Words.ok(ns, ws, A.Dir.end(ds)):
   match vs ns h:
@@ -210,24 +210,24 @@ def saved.arr(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, 
   %bb : A.Arr(es, 2n+_, j, k, z)
   He.newest.arr(es, 2n+b, j, k, z, (b, (t, (m, (eb, (Nil{}, ({==}, (keep.marked(es, ws, A.Dir.end(ds), b, y, one2, keep.has(ds, es, ws, A.Dir.end(ds), b, y, keep, has)), more))))))))
 
-def arr.no(+a: Nat, +i: Nat, +k: Nat, h: Mk.No.arr(Nt.Wd.arr{a, i, k})) -> Empty:
+def arr.no(+a: Nat, +i: Nat, +k: Nat, +u: Bool, h: Mk.No.arr(Nt.Wd.arr{a, i, k, u})) -> Empty:
   K.ft(Empty, K.some.inj(Bool, True{}, False{}, h))
 
 def saved.of(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +f: Nt.Wd, +ws: List<&2, Nt.Wd>, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, ws), +keep: Wa.Keep(ds, es, ws, A.Dir.end(ds)), +v: Nt.Wd, +w: Nt.Wd, +n: Nt.Wd, h: He.Top(d0, ds, v, w), g: Mk.Word.noted(w, n, ws, A.Dir.end(ds))) -> He.Same(d0, es, v, n):
   match h g:
     case Inl{Tuple{no, e}} Inl{Tuple{_, e2}}:
       Inl{(no, Equal.trans(Nt.Wd, n, w, v, e2, e))}
-    case Inl{Tuple{no, e}} Inr{Tuple{+a, Tuple{+i, Tuple{+k, Tuple{+t, Tuple{+b, Tuple{ew, _}}}}}}}:
-      Empty.absurd(He.Same(d0, es, v, n), arr.no(a, i, k, (%ew : Mk.No.arr(_); %Equal.sym(Nt.Wd, w, v, e) : Mk.No.arr(_); no)))
-    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+z, Tuple{_, Tuple{ew, _}}}}}}}}} Inl{Tuple{no, _}}:
-      Empty.absurd(He.Same(d0, es, v, n), arr.no(c, j, k, (%ew : Mk.No.arr(_); no)))
-    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+z, Tuple{+ev, Tuple{+ew, Tuple{+arr, new}}}}}}}}}} Inr{Tuple{+c2, Tuple{+i, Tuple{+k2, Tuple{+t, Tuple{+b, Tuple{+ew2, Tuple{+en, Tuple{Tuple{+at, _}, one}}}}}}}}}:
-      +ee = {Equal.trans(Nt.Wd, Nt.Wd.arr{c, j, k}, w, Nt.Wd.arr{c2, i, k2}, Equal.sym(Nt.Wd, w, Nt.Wd.arr{c, j, k}, ew), ew2) : {Nt.Wd.arr{c, j, k} == Nt.Wd.arr{c2, i, k2} : Nt.Wd}}
-      +e1 = {Equal.cong(Nt.Wd, Nat, x => Wd.at(x), Nt.Wd.arr{c, j, k}, Nt.Wd.arr{c2, i, k2}, ee) : {c == c2 : Nat}}
-      +e2 = {Equal.cong(Nt.Wd, Nat, x => Wd.s(x), Nt.Wd.arr{c, j, k}, Nt.Wd.arr{c2, i, k2}, ee) : {j == i : Nat}}
-      +e3 = {Equal.cong(Nt.Wd, Nat, x => Wd.k(x), Nt.Wd.arr{c, j, k}, Nt.Wd.arr{c2, i, k2}, ee) : {k == k2 : Nat}}
-      Inr{(a, (s, (k, (2n+b, (j, (z, (ev, ((%Equal.sym(Nat, j, i, e2) : {n == Nt.Wd.arr{2n+b, _, k} : Nt.Wd}; %Equal.sym(Nat, k, k2, e3) : {n == Nt.Wd.arr{2n+b, i, _} : Nt.Wd}; en), (arr,
-        saved.arr(d0, ds, es, f, ws, rd, in, keep, c, j, k, z, t, b, (%Equal.sym(Nat, c, c2, e1) : A.Is(ws, _, A.Sh.wd(t, b)); at), one, new))))))))))}
+    case Inl{Tuple{no, e}} Inr{Tuple{+a, Tuple{+i, Tuple{+k, Tuple{+t, Tuple{+b, Tuple{+ua, Tuple{ew, _}}}}}}}}:
+      Empty.absurd(He.Same(d0, es, v, n), arr.no(a, i, k, ua, (%ew : Mk.No.arr(_); %Equal.sym(Nt.Wd, w, v, e) : Mk.No.arr(_); no)))
+    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+u, Tuple{+u2, Tuple{+z, Tuple{_, Tuple{ew, _}}}}}}}}}}} Inl{Tuple{no, _}}:
+      Empty.absurd(He.Same(d0, es, v, n), arr.no(c, j, k, u2, (%ew : Mk.No.arr(_); no)))
+    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+u, Tuple{+u2, Tuple{+z, Tuple{+ev, Tuple{+ew, Tuple{+arr, new}}}}}}}}}}}} Inr{Tuple{+c2, Tuple{+i, Tuple{+k2, Tuple{+t, Tuple{+b, Tuple{+ua, Tuple{+ew2, Tuple{+en, Tuple{Tuple{+at, _}, one}}}}}}}}}}:
+      +ee = {Equal.trans(Nt.Wd, Nt.Wd.arr{c, j, k, u2}, w, Nt.Wd.arr{c2, i, k2, ua}, Equal.sym(Nt.Wd, w, Nt.Wd.arr{c, j, k, u2}, ew), ew2) : {Nt.Wd.arr{c, j, k, u2} == Nt.Wd.arr{c2, i, k2, ua} : Nt.Wd}}
+      +e1 = {Equal.cong(Nt.Wd, Nat, x => Wd.at(x), Nt.Wd.arr{c, j, k, u2}, Nt.Wd.arr{c2, i, k2, ua}, ee) : {c == c2 : Nat}}
+      +e2 = {Equal.cong(Nt.Wd, Nat, x => Wd.s(x), Nt.Wd.arr{c, j, k, u2}, Nt.Wd.arr{c2, i, k2, ua}, ee) : {j == i : Nat}}
+      +e3 = {Equal.cong(Nt.Wd, Nat, x => Wd.k(x), Nt.Wd.arr{c, j, k, u2}, Nt.Wd.arr{c2, i, k2, ua}, ee) : {k == k2 : Nat}}
+      Inr{(a, (s, (k, (2n+b, (j, (u, (ua, (z, (ev, ((%Equal.sym(Nat, j, i, e2) : {n == Nt.Wd.arr{2n+b, _, k, ua} : Nt.Wd}; %Equal.sym(Nat, k, k2, e3) : {n == Nt.Wd.arr{2n+b, i, _, ua} : Nt.Wd}; en), (arr,
+        saved.arr(d0, ds, es, f, ws, rd, in, keep, c, j, k, z, t, b, (%Equal.sym(Nat, c, c2, e1) : A.Is(ws, _, A.Sh.wd(t, b)); at), one, new))))))))))))}
 
 def saved.all(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +f: Nt.Wd, +ws: List<&2, Nt.Wd>, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, ws), +keep: Wa.Keep(ds, es, ws, A.Dir.end(ds)), vs: List<&2, Nt.Wd>, us: List<&2, Nt.Wd>, ns: List<&2, Nt.Wd>, h: He.Tops(d0, ds, vs, us), g: Mk.Words.noted(us, ns, ws, A.Dir.end(ds))) -> He.Sames(d0, es, vs, ns):
   match vs us ns h g:

@@ -39,7 +39,7 @@ def Cell.labs(+n: Nu.Nums, t: Nt.Cell) -> Data:
 
 def Wd.labs(+n: Nu.Nums, w: Nt.Wd) -> Data:
   match w:
-    case Nt.Wd.ptr{t, _, _}:
+    case Nt.Wd.ptr{t, _, _, uw819}:
       Cell.labs(n, t)
     case Nt.Wd.ctor{+k}:
       Nu.Used(n, k)
@@ -79,30 +79,30 @@ def some.fit(m: Maybe<&2, Nt.Wd>, +w: Nt.Wd, e: {Nt.Wd.fit(w) == m : Maybe<&2, N
     case None{}:
       K.ff({Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, h)
 
-def ptr.fit(-t: Nt.Cell, -d: Bool, +a: Nat, h: {Nt.Nat.fits8(a) == True{} : Bool}) -> {Nt.Wd.fit(Nt.Wd.ptr{t, d, a}) == Some{Nt.Wd.ptr{t, d, a}} : Maybe<&2, Nt.Wd>}:
-  %Equal.sym(Bool, Nt.Nat.fits8(a), True{}, h) : {Nt.Op.fit(_, Nt.Wd.ptr{t, d, a}) == Some{Nt.Wd.ptr{t, d, a}} : Maybe<&2, Nt.Wd>}
+def ptr.fit(-t: Nt.Cell, -d: Bool, -u: Bool, +a: Nat, h: {Nt.Nat.fits8(a) == True{} : Bool}) -> {Nt.Wd.fit(Nt.Wd.ptr{t, d, a, u}) == Some{Nt.Wd.ptr{t, d, a, u}} : Maybe<&2, Nt.Wd>}:
+  %Equal.sym(Bool, Nt.Nat.fits8(a), True{}, h) : {Nt.Op.fit(_, Nt.Wd.ptr{t, d, a, u}) == Some{Nt.Wd.ptr{t, d, a, u}} : Maybe<&2, Nt.Wd>}
   {==}
 
 # a word that a code may have
 def const.ok(w: Nt.Wd, +n: Nu.Nums, h: {Nt.Wd.is_const(w) == True{} : Bool}, g: Wd.labs(n, w)) -> Re.Ok(n, w):
   match w:
-    case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a}:
+    case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw820}:
       +hh = {h : {Nat.is_lt(0n, c) && Nat.is_lt(c, 16n) && Nt.Nat.fits8(a) == True{} : Bool}}
-      (ptr.fit(Nt.Cell.ctor{k, c}, d, a, K.and.r(Nat.is_lt(0n, c) && Nat.is_lt(c, 16n), Nt.Nat.fits8(a), hh)), (g, (K.and.l(Nat.is_lt(0n, c), Nat.is_lt(c, 16n), K.and.l(Nat.is_lt(0n, c) && Nat.is_lt(c, 16n), Nt.Nat.fits8(a), hh)), K.and.r(Nat.is_lt(0n, c), Nat.is_lt(c, 16n), K.and.l(Nat.is_lt(0n, c) && Nat.is_lt(c, 16n), Nt.Nat.fits8(a), hh)))))
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a}:
-      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a}), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a}, {==}, h), Unit{})
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a}:
-      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a}), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a}, {==}, h), Unit{})
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, +d, +a}:
-      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a}), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a}, {==}, h), Unit{})
-    case Nt.Wd.ptr{Nt.Cell.con{}, +d, +a}:
-      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.con{}, d, a}), Nt.Wd.ptr{Nt.Cell.con{}, d, a}, {==}, h), Unit{})
-    case Nt.Wd.ptr{Nt.Cell.fun{}, +d, +a}:
-      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.fun{}, d, a}), Nt.Wd.ptr{Nt.Cell.fun{}, d, a}, {==}, h), Unit{})
-    case Nt.Wd.ptr{Nt.Cell.exp{}, +d, +a}:
-      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.exp{}, d, a}), Nt.Wd.ptr{Nt.Cell.exp{}, d, a}, {==}, h), Unit{})
-    case Nt.Wd.ptr{Nt.Cell.frame{}, +d, +a}:
-      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.frame{}, d, a}), Nt.Wd.ptr{Nt.Cell.frame{}, d, a}, {==}, h), Unit{})
+      (ptr.fit(Nt.Cell.ctor{k, c}, d, uw820, a, K.and.r(Nat.is_lt(0n, c) && Nat.is_lt(c, 16n), Nt.Nat.fits8(a), hh)), (g, (K.and.l(Nat.is_lt(0n, c), Nat.is_lt(c, 16n), K.and.l(Nat.is_lt(0n, c) && Nat.is_lt(c, 16n), Nt.Nat.fits8(a), hh)), K.and.r(Nat.is_lt(0n, c), Nat.is_lt(c, 16n), K.and.l(Nat.is_lt(0n, c) && Nat.is_lt(c, 16n), Nt.Nat.fits8(a), hh)))))
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw821}:
+      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw821}), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw821}, {==}, h), Unit{})
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, +uw822}:
+      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw822}), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw822}, {==}, h), Unit{})
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, +d, +a, +uw823}:
+      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw823}), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw823}, {==}, h), Unit{})
+    case Nt.Wd.ptr{Nt.Cell.con{}, +d, +a, +uw824}:
+      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw824}), Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw824}, {==}, h), Unit{})
+    case Nt.Wd.ptr{Nt.Cell.fun{}, +d, +a, +uw825}:
+      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw825}), Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw825}, {==}, h), Unit{})
+    case Nt.Wd.ptr{Nt.Cell.exp{}, +d, +a, +uw826}:
+      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw826}), Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw826}, {==}, h), Unit{})
+    case Nt.Wd.ptr{Nt.Cell.frame{}, +d, +a, +uw827}:
+      (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw827}), Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw827}, {==}, h), Unit{})
     case Nt.Wd.ctor{+k}:
       ({==}, g)
     case Nt.Wd.odd{+k}:
@@ -141,8 +141,8 @@ def const.ok(w: Nt.Wd, +n: Nu.Nums, h: {Nt.Wd.is_const(w) == True{} : Bool}, g: 
       K.ff(Re.Ok(n, Nt.Wd.raw{bs}), h)
     case Nt.Wd.flat{+ws, +pg}:
       K.ff(Re.Ok(n, Nt.Wd.flat{ws, pg}), h)
-    case Nt.Wd.arr{+ax, +sx, +kx}:
-      K.ff(Re.Ok(n, Nt.Wd.arr{ax, sx, kx}), h)
+    case Nt.Wd.arr{+ax, +sx, +kx, +uw828}:
+      K.ff(Re.Ok(n, Nt.Wd.arr{ax, sx, kx, uw828}), h)
 
 # the code of the function f, in a word of the high half hi
 def ref(f: Nt.Fn, +hi: U32, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
@@ -156,22 +156,38 @@ def ref(f: Nt.Fn, +hi: U32, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l:
 # the code of a constant pushes its halves
 def const(w: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Pc.Runs(p, Em.Wd.put(w, ps), st, h, l, ps, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), w), Re.Lw(Pc.Pl.n(p), w)}, st}):
   match w:
-    case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a}:
-      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a}, ps), ps, [Fg.Fr.as{C.As.ten{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a})}, st}, h, l, r, {==}, {==})
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a}:
-      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a})}, st}, h, l, r, {==}, {==})
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a}:
-      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a})}, st}, h, l, r, {==}, {==})
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, +d, +a}:
-      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a})}, st}, h, l, r, {==}, {==})
-    case Nt.Wd.ptr{Nt.Cell.con{}, +d, +a}:
-      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.con{}, d, a}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.con{}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.con{}, d, a})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.con{}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.con{}, d, a})}, st}, h, l, r, {==}, {==})
-    case Nt.Wd.ptr{Nt.Cell.fun{}, +d, +a}:
-      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.fun{}, d, a}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.fun{}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.fun{}, d, a})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.fun{}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.fun{}, d, a})}, st}, h, l, r, {==}, {==})
-    case Nt.Wd.ptr{Nt.Cell.exp{}, +d, +a}:
-      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.exp{}, d, a}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a})}, st}, h, l, r, {==}, {==})
-    case Nt.Wd.ptr{Nt.Cell.frame{}, +d, +a}:
-      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.frame{}, d, a}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, False{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}}, ps), ps, [Fg.Fr.as{C.As.ten{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, False{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, True{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, True{}}, ps), ps, [Fg.Fr.as{C.As.ten{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, True{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, True{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, False{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, False{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, False{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, False{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, True{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, True{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, True{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, True{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, False{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, False{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, False{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, False{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, True{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, True{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, True{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, True{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, +d, +a, False{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, False{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, False{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, False{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, +d, +a, True{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, True{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, True{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, True{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.con{}, +d, +a, False{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.con{}, d, a, False{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.con{}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.con{}, d, a, False{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.con{}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.con{}, d, a, False{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.con{}, +d, +a, True{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.con{}, d, a, True{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.con{}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.con{}, d, a, True{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.con{}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.con{}, d, a, True{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.fun{}, +d, +a, False{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.fun{}, d, a, False{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.fun{}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.fun{}, d, a, False{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.fun{}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.fun{}, d, a, False{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.fun{}, +d, +a, True{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.fun{}, d, a, True{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.fun{}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.fun{}, d, a, True{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.fun{}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.fun{}, d, a, True{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.exp{}, +d, +a, False{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.exp{}, d, a, False{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a, False{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a, False{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.exp{}, +d, +a, True{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.exp{}, d, a, True{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a, True{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a, True{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.frame{}, +d, +a, False{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.frame{}, d, a, False{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a, False{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a, False{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.ptr{Nt.Cell.frame{}, +d, +a, True{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.ptr{Nt.Cell.frame{}, d, a, True{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a, True{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a, True{}})}, st}, h, l, r, {==}, {==})
     case Nt.Wd.ctor{+k}:
       Pc.frag(p, Em.Wd.put(Nt.Wd.ctor{k}, ps), ps, [Fg.Fr.as{C.As.ten{Re.Hi(Pc.Pl.n(p), Nt.Wd.ctor{k}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ctor{k})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ctor{k}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ctor{k})}, st}, h, l, r, {==}, {==})
     case Nt.Wd.odd{+k}:
@@ -210,5 +226,7 @@ def const(w: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r
       Pc.frag(p, Em.Wd.put(Nt.Wd.raw{bs}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.raw{bs}), Re.Lw(Pc.Pl.n(p), Nt.Wd.raw{bs})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.raw{bs}), Re.Lw(Pc.Pl.n(p), Nt.Wd.raw{bs})}, st}, h, l, r, {==}, {==})
     case Nt.Wd.flat{+ws, +pg}:
       Pc.frag(p, Em.Wd.put(Nt.Wd.flat{ws, pg}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.flat{ws, pg}), Re.Lw(Pc.Pl.n(p), Nt.Wd.flat{ws, pg})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.flat{ws, pg}), Re.Lw(Pc.Pl.n(p), Nt.Wd.flat{ws, pg})}, st}, h, l, r, {==}, {==})
-    case Nt.Wd.arr{+ax, +sx, +kx}:
-      Pc.frag(p, Em.Wd.put(Nt.Wd.arr{ax, sx, kx}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx}), Re.Lw(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx}), Re.Lw(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.arr{+ax, +sx, +kx, False{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.arr{ax, sx, kx, False{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx, False{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx, False{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx, False{}})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.arr{+ax, +sx, +kx, True{}}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.arr{ax, sx, kx, True{}}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx, True{}})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx, True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx, True{}})}, st}, h, l, r, {==}, {==})

@@ -36,7 +36,7 @@ import ./arr_seal.bend as Ase
 
 # the run r gives a new array of 2^k elements, which stands for z
 def Gives(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:
-  Hp.Ex(Nat, a => Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, t} : Nt.Res},
+  Hp.Ex(Nat, a => Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{a, 0n, k, True{}}, t} : Nt.Res},
     Sp.And(As.Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), xs, max), Sp.And(A.Dir.after(ds, xs), A.Arr(xs, a, 0n, k, z))))))))
 
 # there is no array
@@ -52,7 +52,7 @@ def tries.of(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +t: Nt.State, +r: Nt
     case Inl{Tuple{+v, Tuple{e, Tuple{m2, is2}}}}:
       Inl{(v, (g(Nt.Res.ret{Nt.Wd.none{}, v}, e), (As.moves.trans(s, t, v, mv, m2), is2)))}
     case Inr{Tuple{+a, Tuple{+v, Tuple{+xs, Tuple{e, Tuple{m2, rest}}}}}}:
-      Inr{(a, (v, (xs, (g(Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, v}, e), (As.moves.trans(s, t, v, mv, m2), rest)))))}
+      Inr{(a, (v, (xs, (g(Nt.Res.ret{Nt.Wd.arr{a, 0n, k, True{}}, v}, e), (As.moves.trans(s, t, v, mv, m2), rest)))))}
 
 def sees.new(+t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +b: Nat, +xs: List<&2, A.Blk>, has: A.Dir.has(xs, b, Ase.New(t, k, es))) -> A.Dir.sees(xs, 2n+b, t, es):
   +p = {2n+b : Nat}
@@ -71,7 +71,7 @@ def Whole(+xs: List<&2, A.Blk>, +a: Nat, +k: Nat, +z: Sp.Tree) -> Data:
 
 # as Gives, for an array that has a block of its own
 def Born(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:
-  Hp.Ex(Nat, a => Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, t} : Nt.Res},
+  Hp.Ex(Nat, a => Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{a, 0n, k, True{}}, t} : Nt.Res},
     Sp.And(As.Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), xs, max), Sp.And(Ad.Stay(ds, xs), Whole(xs, a, k, z))))))))
 
 def Bears(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:
@@ -99,16 +99,16 @@ def seal.born.of(+t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: Li
   (+u, (e, (mv, (+xs, (is0, (has, af)))))) = h
   (2n+b, (u, (xs, (e, (mv, (is0, (af, (b, (t, (es, ({==}, (has, (fresh, ez)))))))))))))
 
-def seal.born(+q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, +found: Ase.Seal.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
+def seal.born(+q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, +found: Ase.Seal.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
   +flat: A.Flat.is(f, ds, max), +place: Af.Place(ds, Nt.Flat.ws(f), Ase.Size(t, Nt.Flat.size(k)), b), +fresh: Ase.Fresh(t, k, es), els: A.Els.in(A.Sh.r(t), es, Nt.Flat.ws(f), 3n+b), +hi: Sp.Le(Nat.add(Ase.Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)), ez: {z == A.Els.tree(t, k, 0n, es) : Sp.Tree}) ->
-  Born(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, s, fs), k, z):
-  seal.born.of(t, k, es, z, ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, s, fs), b, fresh, ez, Ase.seal.is(q, t, b0, k, es, ds, max, s, f, b, fs, found, hf, c, flat, place, fresh, els, hi))
+  Born(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, z):
+  seal.born.of(t, k, es, z, ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), b, fresh, ez, Ase.seal.is(q, t, b0, o, k, es, ds, max, s, f, b, fs, found, hf, c, flat, place, fresh, els, hi))
 
 # LAW: Rt.array.seal gives the array of the elements that the loops put in a free place
-def seal.run(+q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, +found: Ase.Seal.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
+def seal.run(+q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, +found: Ase.Seal.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
   +flat: A.Flat.is(f, ds, max), +place: Af.Place(ds, Nt.Flat.ws(f), Ase.Size(t, Nt.Flat.size(k)), b), +fresh: Ase.Fresh(t, k, es), els: A.Els.in(A.Sh.r(t), es, Nt.Flat.ws(f), 3n+b), +hi: Sp.Le(Nat.add(Ase.Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)), ez: {z == A.Els.tree(t, k, 0n, es) : Sp.Tree}) ->
-  Gives(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, s, fs), k, z):
-  born.gives(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, s, fs), k, z, seal.born(q, t, b0, k, es, z, ds, max, s, f, b, fs, found, hf, c, flat, place, fresh, els, hi, ez))
+  Gives(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, z):
+  born.gives(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, z, seal.born(q, t, b0, o, k, es, z, ds, max, s, f, b, fs, found, hf, c, flat, place, fresh, els, hi, ez))
 
 # Elements
 # --------
@@ -191,23 +191,23 @@ def ask.of(+r: Nat, +n: Nat, +a: U32, +b: U32, +few: Sp.Le(r, 8n), +f: {Gn.Twice
   +x = U32.to_nat(a)
   K.le.trans(A.Block.size(r, n), Gn.Nat.twice(5n, x), U32.to_nat(b), ask.le(r, n, x, few, h), (%Gn.lit.twice(5n, a, f) : Sp.Le(_, U32.to_nat(b)); Gn.lit.le(Gn.Twice(5n, a), b, t)))
 
-def four() -> {An.Pow(24n) == 16777216 : U32}:
+def four() -> {An.Pow(23n) == 8388608 : U32}:
   {==}
 
-def four.nat() -> {U32.to_nat(16777216) == Nt.Flat.size(24n) : Nat}:
-  %four() : {U32.to_nat(_) == Nt.Flat.size(24n) : Nat}
-  An.pow.nat(24n, {==})
+def four.nat() -> {U32.to_nat(8388608) == Nt.Flat.size(23n) : Nat}:
+  %four() : {U32.to_nat(_) == Nt.Flat.size(23n) : Nat}
+  An.pow.nat(23n, {==})
 
-def five.carry() -> {H.carry(1, 16777216) == False{} : Bool}:
+def five.carry() -> {H.carry(1, 8388608) == False{} : Bool}:
   {==}
 
-def five() -> {U32.add(1, 16777216) == 16777217 : U32}:
+def five() -> {U32.add(1, 8388608) == 8388609 : U32}:
   {==}
 
-def ask.fits() -> {Gn.Twice.fits(5n, 16777217) == True{} : Bool}:
+def ask.fits() -> {Gn.Twice.fits(5n, 8388609) == True{} : Bool}:
   {==}
 
-def ask.most() -> {U32.is_le(Gn.Twice(5n, 16777217), Sp.Ask.most()) == True{} : Bool}:
+def ask.most() -> {U32.is_le(Gn.Twice(5n, 8388609), Sp.Ask.most()) == True{} : Bool}:
   {==}
 
 # a shape has some fields, and not many
@@ -220,4 +220,4 @@ def sh.most(+t: A.Sh, h: A.Sh.fine(t)) -> Sp.And(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.S
       x
 
 def ask(+t: A.Sh, +k: Nat, +sh: A.Sh.fine(t), +deep: Sp.Le(k, Nt.Flat.depth())) -> Sp.Le(A.Block.size(A.Sh.r(t), Nt.Flat.size(k)), U32.to_nat(Sp.Ask.most())):
-  ask.of(A.Sh.r(t), Nt.Flat.size(k), 16777217, Sp.Ask.most(), L.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), sh.most(t, sh)), ask.fits(), ask.most(), small(k, 24n, 16777216, 16777217, deep, four.nat(), five.carry(), five()))
+  ask.of(A.Sh.r(t), Nt.Flat.size(k), 8388609, Sp.Ask.most(), L.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), sh.most(t, sh)), ask.fits(), ask.most(), small(k, 23n, 8388608, 8388609, deep, four.nat(), five.carry(), five()))

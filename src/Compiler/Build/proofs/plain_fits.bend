@@ -86,10 +86,11 @@ def size.fits(+z: Nat, +c: Nat, +e: Nat, +o: Nat, +v: Nat, +s: Nat, +q: Nat, +hz
   fits.up(1n, 26n, z, y, K.le.trans(z, Nat.add(y, y), Nat.double(y), many.if(Nat.is_lt(Nat.add(y, y), z), z, Nat.add(y, y), {==},
     Li.lin([z, e, c, o, s, q, v], [Li.Hy{2n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.mul{19n, Li.Ex.v{2n}}, Li.Ex.k{2047n}}, Li.Ex.v{6n}}, Li.Ex.mul{16n, Li.Ex.v{3n}}}}}, Li.Hy{2n, Li.Ex.v{6n}, Li.Ex.mul{9n, Li.Ex.v{2n}}}, Li.Hy{32n, Li.Ex.v{1n}, Li.Ex.k{270n}}, Li.Hy{32n, Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Hy{44n, Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{4n}}, Li.Hy{3n, Li.Ex.k{5000n}, Li.Ex.v{5n}}], Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.mul{32n, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, {==}, (hz, (hv, (he, (ho, (hc, (hq, {==})))))))), Pf.two.up(y)), hy)
 
-def labels.fits(+x: Nat, +a: Nat, +b: Nat, +s: Nat, +q: Nat, h: {Nat.is_le(x, Nat.add(a, b)) == True{} : Bool}, ha: {Nat.is_le(a, 127n) == True{} : Bool}, hb: {Nat.is_le(Nat.mul(4n, b), s) == True{} : Bool}, hq: {Nat.is_le(5000n, q) == True{} : Bool}, +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool}) -> {N.fits(24n, x) == True{} : Bool}:
+def labels.fits(+x: Nat, +a: Nat, +s: Nat, +q: Nat, h: {Nat.is_le(Nat.mul(8n, x), Nat.add(Nat.mul(8n, a), Nat.add(56n, s))) == True{} : Bool}, ha: {Nat.is_le(a, 127n) == True{} : Bool}, hq: {Nat.is_le(5000n, q) == True{} : Bool}, +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool}) -> {N.fits(23n, x) == True{} : Bool}:
   +y = Nat.add(s, q)
   +x2 = Nat.double(x)
-  Fi.fits.less(2n, 24n, x, N.fits.le(26n, Q.times2(2n, x), y, Li.lin([Nat.double(x2), x2, x, a, b, s, q], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}}, Li.Hy{2n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Hy{4n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Hy{4n, Li.Ex.v{3n}, Li.Ex.k{127n}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.k{5000n}, Li.Ex.v{6n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}, {==}, (Pf.two.down(x2), (Pf.two.down(x), (h, (ha, (hb, (hq, {==}))))))), hy))
+  +x4 = Nat.double(x2)
+  Fi.fits.less(3n, 23n, x, N.fits.le(26n, Q.times2(3n, x), y, Li.lin([Nat.double(x4), x4, x2, x, a, s, q], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}}, Li.Hy{2n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Hy{4n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.mul{8n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{56n}, Li.Ex.v{5n}}}}, Li.Hy{8n, Li.Ex.v{4n}, Li.Ex.k{127n}}, Li.Hy{1n, Li.Ex.k{5000n}, Li.Ex.v{6n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}, {==}, (Pf.two.down(x4), (Pf.two.down(x2), (Pf.two.down(x), (h, (ha, (hq, {==}))))))), hy))
 
 # Bytes
 # -----
@@ -296,16 +297,16 @@ def bytes(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Na
 # The five tests
 # --------------
 
-def five(+l: Lk.Linked, a: {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}, b: {N.fits(27n, Lk.Linked.size(l)) == True{} : Bool}, c: {N.fits(21n, U32.to_nat(Lk.Linked.width(l))) == True{} : Bool}, d: {N.fits(24n, Lb.Len(Lk.Labels.others(Lk.Linked.labels(l)))) == True{} : Bool}, e: {Lk.Total.fits(Lk.Linked.total(l)) == True{} : Bool}) ->
+def five(+l: Lk.Linked, a: {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}, b: {N.fits(27n, Lk.Linked.size(l)) == True{} : Bool}, c: {N.fits(21n, U32.to_nat(Lk.Linked.width(l))) == True{} : Bool}, d: {N.fits(23n, Lb.Len(Lk.Labels.others(Lk.Linked.labels(l)))) == True{} : Bool}, e: {Lk.Total.fits(Lk.Linked.total(l)) == True{} : Bool}) ->
   {Lk.Linked.fits(l) == True{} : Bool}:
   +n1 = Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.count(l)))
   +n2 = Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.size(l)))
   +n3 = Nt.Nat.fits(Lk.Nat.twice(11n, U32.to_nat(Lk.Linked.width(l))))
-  +n4 = Nt.Nat.fits(Lk.Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Linked.labels(l)))))
+  +n4 = Nt.Nat.fits(Lk.Nat.twice(9n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Linked.labels(l)))))
   +n5 = Lk.Total.fits(Lk.Linked.total(l))
   %Equal.sym(Bool, Lk.Linked.fits(l), Sf.Five(Lk.Linked.count(l), Lk.Linked.size(l), U32.to_nat(Lk.Linked.width(l)), Lk.Linked.labels(l), Lk.Linked.total(l)), Sf.fits.five(l)) : {_ == True{} : Bool}
   K.and.i(n1, Bool.and(n2, Bool.and(n3, Bool.and(n4, n5))), twice(5n, 27n, Lk.Linked.count(l), {==}, a), K.and.i(n2, Bool.and(n3, Bool.and(n4, n5)), twice(5n, 27n, Lk.Linked.size(l), {==}, b),
-    K.and.i(n3, Bool.and(n4, n5), twice(11n, 21n, U32.to_nat(Lk.Linked.width(l)), {==}, c), K.and.i(n4, n5, twice(8n, 24n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Linked.labels(l))), {==}, d), e))))
+    K.and.i(n3, Bool.and(n4, n5), twice(11n, 21n, U32.to_nat(Lk.Linked.width(l)), {==}, c), K.and.i(n4, n5, twice(9n, 23n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Linked.labels(l))), {==}, d), e))))
 
 # the bytes that all names of the runtime take at most, with the head of their section
 def Heads() -> Nat:
@@ -314,8 +315,8 @@ def Heads() -> Nat:
 # the program l of rt and ps, with pages of the depth deep. The facts on ps are those of
 # plain_items.bend, and the ones on rt those of plain_rt.bend
 def tests(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Nat, +q: Nat, +w: Nat, +dp: Hs.Deep(deep), +ed: {21n == deep : Nat}, +tl: {Lk.Linked.tail(l) == W.Tail(deep, l) : P.Ps()}, +run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, +ec: {Lk.Linked.count(l) == Sz.Count(ps) : Nat},
-  +lab: {Nat.is_le(Lb.Len(Lk.Labels.others(Lk.Linked.labels(l))), Nat.add(Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), Lb.Labs(ps))) == True{} : Bool}, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +p: St.Paged(deep, St.Homes.of(ps), l),
-  +f1: {Nat.is_le(Sz.Load(ps), Nat.mul(64n, s)) == True{} : Bool}, +f2: {Nat.is_le(Nat.mul(2n, Sz.Count(ps)), s) == True{} : Bool}, +f3: {Nat.is_le(Nat.mul(4n, Lb.Labs(ps)), s) == True{} : Bool}, +f4: {Nat.is_le(Na.Names(ps), Nat.mul(2n, s)) == True{} : Bool}, +f5: It.Lows(ps), +f6: Na.Defs(ps), +fk: {Nat.is_le(Sz.Large(Sz.Load(ps)), Nat.add(q, q)) == True{} : Bool},
+  +lab: {Nat.is_le(Nat.mul(8n, Lb.Len(Lk.Labels.others(Lk.Linked.labels(l)))), Nat.add(Nat.mul(8n, Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt))), Nat.add(56n, s))) == True{} : Bool}, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +p: St.Paged(deep, St.Homes.of(ps), l),
+  +f1: {Nat.is_le(Sz.Load(ps), Nat.mul(64n, s)) == True{} : Bool}, +f2: {Nat.is_le(Nat.mul(2n, Sz.Count(ps)), s) == True{} : Bool}, +f4: {Nat.is_le(Na.Names(ps), Nat.mul(2n, s)) == True{} : Bool}, +f5: It.Lows(ps), +f6: Na.Defs(ps), +fk: {Nat.is_le(Sz.Large(Sz.Load(ps)), Nat.add(q, q)) == True{} : Bool},
   +r1: {Nat.is_le(Lk.Obj.count(rt), 255n) == True{} : Bool}, +r2: {Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), 127n) == True{} : Bool}, +r3: Lows(rt), +fr: {Nat.is_le(So.Bodies.room(Oj.Obj.bs(rt)), q) == True{} : Bool}, +ew: {w == Heads() : Nat}, +hw: {N.fits(16n, w) == True{} : Bool}, +wq: {Nat.is_le(w, q) == True{} : Bool}, +hq: {Nat.is_le(5000n, q) == True{} : Bool}, +hv: {Nat.is_le(Pf.Extra(l), Nat.mul(144n, q)) == True{} : Bool}, +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool},
   fa: W.Facts(deep, St.Homes.of(ps), l)) -> {Lk.Linked.fits(l) == True{} : Bool}:
   (_, fa1) = fa
@@ -335,7 +336,7 @@ def tests(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Na
     size.fits(Lk.Linked.size(l), c, W.End(l), L.Len(W.Over(l)), Pf.Extra(l), s, q, (%ec : {Nat.is_le(Nat.mul(16n, Lk.Linked.size(l)), Nat.add(Nat.mul(16n, W.End(l)), Nat.add(Nat.add(Nat.add(Nat.mul(19n, _), 2047n), Pf.Extra(l)), Nat.mul(16n, L.Len(W.Over(l)))))) == True{} : Bool}; Pf.size(l, h27)),
       (%ec : {Nat.is_le(Pf.Extra(l), Nat.mul(9n, _)) == True{} : Bool}; Pf.more.le(Fo.Few(n), n)), ov, en, f2, hq, hy),
     Pf.wide(l, h27),
-    labels.fits(Lb.Len(Lk.Labels.others(Lk.Linked.labels(l))), Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), Lb.Labs(ps), s, q, lab, r2, f3, hq, hy),
+    labels.fits(Lb.Len(Lk.Labels.others(Lk.Linked.labels(l))), Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), s, q, lab, r2, hq, hy),
     total.of(Lk.Linked.total(l),
       (%Equal.sym(Lk.Sum, P.Core(Lk.Total.sum(Lk.Linked.total(l))), P.Sizes(W.Ns(deep, l), P.Total(W.All(deep, l)), 0n), hs) : Low(M.Top(_));
         top.low(W.Ns(deep, l), Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, 0, Kn.linked.known(deep, l, rt, ps, new, run, p), (r3, f5), {==})),
