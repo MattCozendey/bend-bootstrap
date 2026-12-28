@@ -350,7 +350,7 @@ def Lows(+s: Mask(), +c: Cd.Code, +w: Nat) -> Type:
 
 # how much less than w the block of such a term costs
 def Gain(s: Mask()) -> Nat:
-  Pc.Bare(s, 114n, 246n)
+  Pc.Bare(s, 114n, 249n)
 
 # the block of the code c that has captured the list e
 def thunk.block(s: Mask(), +c: Cd.Code, +w: Nat, +e: By.Know, -z: Pc.Size, lows: Lows(s, c, w), +he: Pc.Is.env(s, e, z)) -> {Nat.is_le(Nat.add(Nat.add(Gain(s), Pc.Charge(s)), Block(c, [Kept(e)], 2n, 2n)), w) == True{} : Bool}:
@@ -366,9 +366,9 @@ def thunk.block(s: Mask(), +c: Cd.Code, +w: Nat, +e: By.Know, -z: Pc.Size, lows:
       (g1, g2) = lows
       (g3, g4) = g2
       +y = Kept(e)
-      block.near(Nat.add(246n, Pc.Charge(Con{b, rest})), c, [y], 2n, 2n, w, Li.lin([Pc.Cost(c, Pc.Size.small{}, [y], 2n, False{}), Pc.Len(rest), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{28n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{246n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}}, Li.Ex.v{2n}, {==}, (g1(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.small{}, he), {==}), {==})),
-        Li.lin([Pc.Cost(c, Pc.Size.mid{}, [y], 2n, False{}), Pc.Len(rest), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{76n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{246n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{Nu.n47()}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{Nu.n123()}, Li.Ex.v{2n}}, {==}, (g3(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.mid{}, he), {==}), {==})),
-        Li.lin([Pc.Cost(c, Pc.Size.large{}, [y], 2n, False{}), Pc.Len(rest), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{190n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{246n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{Nu.n61()}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{Nu.n300()}, Li.Ex.v{2n}}, {==}, (g4(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.large{}, he), {==}), {==})))
+      block.near(Nat.add(249n, Pc.Charge(Con{b, rest})), c, [y], 2n, 2n, w, Li.lin([Pc.Cost(c, Pc.Size.small{}, [y], 2n, False{}), Pc.Len(rest), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{25n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}}, Li.Ex.v{2n}, {==}, (g1(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.small{}, he), {==}), {==})),
+        Li.lin([Pc.Cost(c, Pc.Size.mid{}, [y], 2n, False{}), Pc.Len(rest), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{76n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{Nu.n47()}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{Nu.n123()}, Li.Ex.v{2n}}, {==}, (g3(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.mid{}, he), {==}), {==})),
+        Li.lin([Pc.Cost(c, Pc.Size.large{}, [y], 2n, False{}), Pc.Len(rest), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{190n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{Nu.n61()}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{Nu.n300()}, Li.Ex.v{2n}}, {==}, (g4(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.large{}, he), {==}), {==})))
 
 def Exp(c: Cd.Code) -> Cd.Code:
   Cd.Code.exp{c, [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}
@@ -479,7 +479,7 @@ def claim.le(s: Mask(), z: Pc.Size, +x: Nat, +w: Nat, +j: Nat, h: {Nat.is_le(Nat
     case Nil{} Pc.Size.large{}:
       Li.lin([x, w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n280()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, Li.Ex.k{Nu.n176()}}, {==}, (h, (g, {==})))
     case Con{+b, +rest} Pc.Size.small{}:
-      Li.lin([x, Pc.Len(rest), w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Ex.k{28n}}, {==}, (h, (g, {==})))
+      Li.lin([x, Pc.Len(rest), w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Ex.k{25n}}, {==}, (h, (g, {==})))
     case Con{+b, +rest} Pc.Size.mid{}:
       Li.lin([x, Pc.Len(rest), w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Ex.k{76n}}, {==}, (h, (g, {==})))
     case Con{+b, +rest} Pc.Size.large{}:
