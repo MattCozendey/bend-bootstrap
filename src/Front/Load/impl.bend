@@ -351,12 +351,24 @@ def Head.read(n: Nat, j: HeadJob, +c: X.Cur, +old: X.Cur) -> Head:
 type Hooks is Data:
   Hooks{done: U32, T: U32, next: U32}
 
-# what a walk over the files does with each: parse it all (none), only index it (collect: the files so far, the last one
-# first), or parse only the items that keep says are reached
+# a step of the walk over the files: the index of a file, or the start or the end of the host files
+type Step is Data:
+  Step.file{s: R.Scan}
+  Step.host{}
+  Step.hosted{}
+
+# what a walk over the files does with each: parse it all (none), or only index it (collect: the steps so far, the last
+# one first)
 type Ix is Data:
   Ix.none{}
-  Ix.collect{fs: List<&2, R.Scan>}
-  Ix.keep{k: Nm.Trie<List<&2, P.Only>>}
+  Ix.collect{fs: List<&2, Step>}
+
+def Ix.push(ix: Ix, s: Step) -> Ix:
+  match ix:
+    case Ix.none{}:
+      Ix.none{}
+    case Ix.collect{fs}:
+      Ix.collect{Con{s, fs}}
 
 # w: the names and the book so far; seen: the files that are read (True), or whose imports are read now; hooks: those
 # of the host file, once it is read
@@ -509,7 +521,7 @@ def Hooks.of(done: Maybe<&2, U32>, T: Maybe<&2, U32>, next: Maybe<&2, U32>) -> M
 def Load.hosting(l: Load) -> Load:
   match l:
     case Load{w, seen, fs, _, hooks, ix}:
-      Load{World.over(w, True{}), seen, fs, Nil{}, hooks, ix}
+      Load{World.over(w, True{}), seen, fs, Nil{}, hooks, Ix.push(ix, Step.host{})}
 
 # l, with what the host files and their imports add to the book in m. Their names go, but for the hooks, and the program
 # can import the same files again, as its own
@@ -519,7 +531,8 @@ def Load.hosted(l: Load, m: Load) -> Load:
       +ns = S.World.names(w)
       Load{S.World.rename(World.over(w, False{}), Names.known(S.World.names(old), Names.bare(["Do", "Nil", "Con"], ns))),
         Nm.Trie.set(Bool, Path.host, Some{True{}}, seen), fs, top,
-        Hooks.of(X.Names.find(ns, X.Bytes.of("Live.done")), X.Names.find(ns, X.Bytes.of("Live.Main")), X.Names.find(ns, X.Bytes.of("Live.Next"))), ix}
+        Hooks.of(X.Names.find(ns, X.Bytes.of("Live.done")), X.Names.find(ns, X.Bytes.of("Live.Main")), X.Names.find(ns, X.Bytes.of("Live.Next"))),
+        Ix.push(ix, Step.hosted{})}
 
 type Look is Data:
   Look.at{t: T.Term}
@@ -630,16 +643,13 @@ def Items.at(xs: List<&2, I.Item>, +d: U32) -> List<&2, I.Item>:
     case Con{I.Item{at, ds}, r}:
       Con{I.Item{U32.add(at, d), ds}, Items.at(r, d)}
 
-# the file path, of the namespace ns and the aliases al, whose text after its imports is at c: parsed whole, indexed, or
-# parsed for its items that are reached
+# the file path, of the namespace ns and the aliases al, whose text after its imports is at c: parsed whole, or indexed
 def Load.file(ix: Ix, +path: X.Bytes, +ns: X.Bytes, +al: List<&2, S.Alias>, +c: X.Cur, +l: Load) -> Res:
   match ix:
     case Ix.none{}:
       Load.parsed(P.File.parse(c, World.at(Load.world(l), ns, al)), path, l)
     case Ix.collect{fs}:
-      Res.ok{Load.mark(Load.with_ix(l, Ix.collect{Con{R.Scan{path, ns, al, Items.at(I.Index.of(X.Cur.bs(c)), X.Cur.at(c)), P.Only.end}, fs}}), path, True{})}
-    case Ix.keep{+k}:
-      Load.parsed(P.File.parse.only(c, World.at(Load.world(l), ns, al), Maybe.default(&2, List<&2, P.Only>, Nm.Trie.get(List<&2, P.Only>, path, k), Nil{}), P.Only.end), path, l)
+      Res.ok{Load.mark(Load.with_ix(l, Ix.collect{Con{Step.file{R.Scan{path, ns, al, Items.at(I.Index.of(X.Cur.bs(c)), X.Cur.at(c)), 4294967295}}, fs}}), path, True{})}
 
 def Load.go(n: Nat, j: Job, +l: Load) -> Res:
   match n j:
@@ -688,11 +698,15 @@ def Load.go(n: Nat, j: Job, +l: Load) -> Res:
 def World.first() -> S.World:
   S.World{X.Names.first, T.Book{T.Tip{}, T.Tip{}, Nil{}, 0}, Nil{}, Nil{}, False{}, T.Tip{}}
 
-def Load.first(f: Files, ix: Ix) -> Res:
+def Load.start(f: Files, ix: Ix) -> Load:
   match f:
-    case Files{+first, all}:
-      Load.go(1000000000n, Job.file{first, Nil{}},
-        Load{World.first, Nm.Trie.empty{}, all, List.reverse(&2, X.Bytes, Path.dir(first)), None{}, ix})
+    case Files{first, all}:
+      Load{World.first, Nm.Trie.empty{}, all, List.reverse(&2, X.Bytes, Path.dir(first)), None{}, ix}
+
+def Load.first(+f: Files, ix: Ix) -> Res:
+  match f:
+    case Files{+first, _}:
+      Load.go(1000000000n, Job.file{first, Nil{}}, Load.start(f, ix))
 
 def Files.of(bs: X.Bytes) -> Files:
   Files.read(1000000000n, Part.path{bs}, Nil{}, Nm.Trie.empty{})
@@ -706,10 +720,50 @@ def Files.all(f: Files) -> Nm.Trie<X.Pack>:
     case Files{_, all}:
       all
 
+def Steps.scans(ss: List<&2, Step>) -> List<&2, R.Scan>:
+  match ss:
+    case Nil{}:
+      Nil{}
+    case Con{Step.file{s}, r}:
+      Con{s, Steps.scans(r)}
+    case Con{_, r}:
+      Steps.scans(r)
+
+# l, after the items of the file path that begin at the bytes m, if any
+def Load.only(m: Maybe<&2, List<&2, U32>>, +path: X.Bytes, +ns: X.Bytes, +al: List<&2, S.Alias>, +l: Load, +all: Nm.Trie<X.Pack>) -> Res:
+  match m:
+    case None{}:
+      Res.ok{l}
+    case Some{ats}:
+      +c = X.Cur.first(X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, all), X.Pack.end{}), Nil{}))
+      Load.parsed(P.File.parse.only(c, World.at(Load.world(l), ns, al), ats), path, l)
+
+# the walk ss again, where a file is parsed for the items of it that k has, and is not opened when it has none. outer: the
+# state before each start of the host files that has no end yet
+def Load.replay(ss: List<&2, Step>, x: Res, outer: List<&2, Load>, +k: Nm.Trie<List<&2, U32>>, +all: Nm.Trie<X.Pack>) -> Res:
+  match ss x outer:
+    case _ Res.bad{path, at, why} _:
+      Res.bad{path, at, why}
+    case Nil{} x _:
+      x
+    case Con{Step.file{R.Scan{+path, +ns, +al, _, _}}, r} Res.ok{+l} o:
+      Load.replay(r, Load.only(Nm.Trie.get(List<&2, U32>, path, k), path, ns, al, l, all), o, k, all)
+    case Con{Step.host{}, r} Res.ok{+l} o:
+      Load.replay(r, Res.ok{Load.hosting(l)}, Con{l, o}, k, all)
+    case Con{Step.hosted{}, r} Res.ok{m} Con{l, o}:
+      Load.replay(r, Res.ok{Load.hosted(l, m)}, o, k, all)
+    case Con{Step.hosted{}, _} Res.ok{_} Nil{}:
+      Res.bad{Nil{}, 0, X.Bytes.of("the start of the host files")}
+
+# the declarations of the files f that the names roots need, from the walk ss of their index (Base first)
+def Load.keep(+f: Files, +ss: List<&2, Step>, +roots: List<&2, X.Bytes>) -> Res:
+  +all = Files.all(f)
+  Load.replay(ss, Res.ok{Load.start(f, Ix.none{})}, Nil{}, R.Reach.of(Steps.scans(ss), all, roots), all)
+
 def Load.reach.of(r: Res, +f: Files, +roots: List<&2, X.Bytes>) -> Res:
   match r:
     case Res.ok{Load{_, _, _, _, _, Ix.collect{fs}}}:
-      Load.first(f, Ix.keep{R.Reach.of(List.reverse(&2, R.Scan, fs), Files.all(f), roots)})
+      Load.keep(f, List.reverse(&2, Step, fs), roots)
     case r:
       r
 
@@ -725,7 +779,7 @@ def Load.bundle.reach(bs: X.Bytes, +roots: List<&2, X.Bytes>) -> Res:
 # request gives what Load.bundle.reach gives for these files; an edit forgets the index.
 
 type Kept is Data:
-  Kept{f: Files, scans: Maybe<&2, List<&2, R.Scan>>}
+  Kept{f: Files, scans: Maybe<&2, List<&2, Step>>}
 
 # the files of the bundle bs, and no index yet
 def Kept.first(bs: X.Bytes) -> Kept:
@@ -743,24 +797,24 @@ def Kept.edit(k: Kept, +path: X.Bytes, +bs: X.Bytes) -> Kept:
       Kept{Files.set(f, path, bs), None{}}
 
 # the walk of the index of the files f, Base first
-def Scans.of(r: Res) -> Maybe<&2, List<&2, R.Scan>>:
+def Scans.of(r: Res) -> Maybe<&2, List<&2, Step>>:
   match r:
     case Res.ok{Load{_, _, _, _, _, Ix.collect{fs}}}:
-      Some{List.reverse(&2, R.Scan, fs)}
+      Some{List.reverse(&2, Step, fs)}
     case _:
       None{}
 
-def Files.scans(+f: Files) -> Maybe<&2, List<&2, R.Scan>>:
+def Files.scans(+f: Files) -> Maybe<&2, List<&2, Step>>:
   Scans.of(Load.first(f, Ix.collect{Nil{}}))
 
 # what a request gives: the declarations that the names roots need, and the state after it
 type Asked is Data:
   Asked{k: Kept, r: Res}
 
-def Ask.with(m: Maybe<&2, List<&2, R.Scan>>, +f: Files, +roots: List<&2, X.Bytes>) -> Asked:
+def Ask.with(m: Maybe<&2, List<&2, Step>>, +f: Files, +roots: List<&2, X.Bytes>) -> Asked:
   match m:
     case Some{+ss}:
-      Asked{Kept{f, Some{ss}}, Load.first(f, Ix.keep{R.Reach.of(ss, Files.all(f), roots)})}
+      Asked{Kept{f, Some{ss}}, Load.keep(f, ss, roots)}
     case None{}:
       Asked{Kept{f, None{}}, Load.reach.of(Load.first(f, Ix.collect{Nil{}}), f, roots)}
 

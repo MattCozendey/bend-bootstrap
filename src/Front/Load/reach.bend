@@ -4,7 +4,6 @@ import ../../Compiler/Names/impl.bend as Nm
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Parse/state.bend as S
-import ../Parse/impl.bend as P
 import ./index.bend as I
 
 # The reach
@@ -292,23 +291,39 @@ def Range(n: Nat, +i: U32, more: List<&2, U32>) -> List<&2, U32>:
 # The result
 # ----------
 
-def Only.of(xs: List<&2, I.Item>, +i: U32, +seen: T.Tab<Bool>) -> List<&2, P.Only>:
+def Only.if(keep: Bool, +at: U32, rest: List<&2, U32>) -> List<&2, U32>:
+  match keep:
+    case True{}:
+      Con{at, rest}
+    case False{}:
+      rest
+
+# where each item of xs that is reached begins; i: the number of the first one
+def Only.of(xs: List<&2, I.Item>, +i: U32, +seen: T.Tab<Bool>) -> List<&2, U32>:
   match xs:
     case Nil{}:
       Nil{}
-    case Con{I.Item{at, _}, r}:
-      Con{P.Only{at, Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, i))}, Only.of(r, U32.add(i, 1), seen)}
+    case Con{I.Item{+at, _}, r}:
+      Only.if(Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, i)), at, Only.of(r, U32.add(i, 1), seen))
 
-# the items of each file, and whether each is reached; i: the number of the first item of the files fs
-def Keep.of(fs: List<&2, Scan>, +i: U32, +seen: T.Tab<Bool>, t: Nm.Trie<List<&2, P.Only>>) -> Nm.Trie<List<&2, P.Only>>:
+def Keep.set(+path: X.Bytes, ats: List<&2, U32>, t: Nm.Trie<List<&2, U32>>) -> Nm.Trie<List<&2, U32>>:
+  match ats:
+    case Nil{}:
+      t
+    case _:
+      Nm.Trie.set(List<&2, U32>, path, Some{ats}, t)
+
+# where the items of each file that are reached begin, for the files with one; i: the number of the first item of the
+# files fs
+def Keep.of(fs: List<&2, Scan>, +i: U32, +seen: T.Tab<Bool>, t: Nm.Trie<List<&2, U32>>) -> Nm.Trie<List<&2, U32>>:
   match fs:
     case Nil{}:
       t
     case Con{Scan{+path, _, _, +xs, _}, r}:
-      Keep.of(r, U32.add(i, U32.from_nat(List.length(&2, I.Item, xs))), seen, Nm.Trie.set(List<&2, P.Only>, path, Some{Only.of(xs, i, seen)}, t))
+      Keep.of(r, U32.add(i, U32.from_nat(List.length(&2, I.Item, xs))), seen, Keep.set(path, Only.of(xs, i, seen), t))
 
 # the items of the files fs (Base first) that the names roots of the file of the namespace of the first one need
-def Reach.of(+fs: List<&2, Scan>, +texts: Nm.Trie<X.Pack>, +roots: List<&2, X.Bytes>) -> Nm.Trie<List<&2, P.Only>>:
+def Reach.of(+fs: List<&2, Scan>, +texts: Nm.Trie<X.Pack>, +roots: List<&2, X.Bytes>) -> Nm.Trie<List<&2, U32>>:
   +b = Known.files(fs, 0, Known{Nm.Trie.empty{}, T.Tip{}, 0})
   +base = Range(U32.to_nat(Scan.size(fs)), 0, Nil{})
   +seen = Walk.go(1000000000n, Walk{T.Tip{}, T.Tip{}, Ids.of(roots, Known.decls(b), base)}, b, Files.tab(fs, 0, T.Tip{}), texts)

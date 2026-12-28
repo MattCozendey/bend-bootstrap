@@ -1,7 +1,6 @@
 import Base
 import ../Text/impl.bend as X
 import ./impl.bend as L
-import ./reach.bend as R
 
 # What a session keeps: its law
 # =============================
@@ -14,7 +13,7 @@ def Kept.Good(k: L.Kept) -> Type:
     case L.Kept{_, None{}}:
       Unit
     case L.Kept{f, Some{ss}}:
-      {L.Files.scans(f) == Some{ss} : Maybe<&2, List<&2, R.Scan>>}
+      {L.Files.scans(f) == Some{ss} : Maybe<&2, List<&2, L.Step>>}
 
 # LAW, a parse with kept files gives what a fresh one gives: for a good state k, a request for the names roots gives the
 # declarations that a fresh front gives for the files of k, and the state after it is good

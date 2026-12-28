@@ -373,50 +373,26 @@ def P.decls(n: Nat) -> S.P(Unit):
 def File.parse(c: X.Cur, w: S.World) -> S.Out<Unit>:
   P.decls(1000000000n)(S.State{c, T.Tip{}, 0, T.Tip{}, w})
 
-# an item of a file, by the byte where it begins, and whether it is parsed
-type Only is Data:
-  Only{at: U32, keep: Bool}
+# to the byte to, where an item begins
+def P.jump.to(+to: U32, +s: S.State) -> S.Out<Unit>:
+  S.Got{S.State.move(s, X.Cur.jump(S.State.cur(s), U32.sub(to, X.Cur.at(S.State.cur(s))))), Unit{}}
 
-# where the text ends, for the last item: past any byte
-def Only.end() -> U32:
-  4294967295
-
-def Only.next(xs: List<&2, Only>, +end: U32) -> U32:
-  match xs:
-    case Nil{}:
-      end
-    case Con{Only{at, _}, _}:
-      at
-
-def P.jump.to(last: Bool, +to: U32, +s: S.State) -> S.Out<Unit>:
-  match last:
-    case True{}:
-      S.Got{S.State.move(s, X.Cur.first(Nil{})), Unit{}}
-    case False{}:
-      S.Got{S.State.move(s, X.Cur.jump(S.State.cur(s), U32.sub(to, X.Cur.at(S.State.cur(s))))), Unit{}}
-
-# past the item that begins at the place of s, to where the next one begins, or to the end of the text
 def P.jump(+to: U32) -> S.P(Unit):
-  +s => P.jump.to(U32.is_eq(to, Only.end), to, s)
+  +s => P.jump.to(to, s)
 
-# P.decls, where each item that is not kept is passed over: xs are the items from the place on, end the size of the text
-def P.decls.only(n: Nat, xs: List<&2, Only>, +end: U32) -> S.P(Unit):
-  match n xs:
+# P.decls, of only the items that begin at the bytes ats, the first first
+def P.decls.only(n: Nat, ats: List<&2, U32>) -> S.P(Unit):
+  match n ats:
     case 0n _:
       S.P.fail(Unit, "fewer declarations")
-    case 1n+p Con{Only{+at, +keep}, +rest}:
+    case 1n+p Con{+at, +rest}:
       do S.P<Unit>:
-        S.P.skip
-        here : U32 <- S.P.at
-        S.P.need(U32.is_eq(here, at), "the item of the index here")
-        S.P.if(Unit, keep, u => P.decl, u => P.jump(Only.next(rest, end)))
-        P.decls.only(p, rest, end)
+        P.jump(at)
+        P.decl
+        P.decls.only(p, rest)
     case _ Nil{}:
-      do S.P<Unit>:
-        S.P.skip
-        c : U32 <- S.P.peek
-        S.P.need(U32.is_eq(c, X.Code.end), "the end of the file")
+      S.P.pure(Unit, Unit{})
 
-# File.parse of the items xs of the file at c, whose text has end bytes from its start on
-def File.parse.only(c: X.Cur, w: S.World, xs: List<&2, Only>, +end: U32) -> S.Out<Unit>:
-  P.decls.only(1000000000n, xs, end)(S.State{c, T.Tip{}, 0, T.Tip{}, w})
+# the world after the items of the file at c that begin at the bytes ats
+def File.parse.only(c: X.Cur, w: S.World, ats: List<&2, U32>) -> S.Out<Unit>:
+  P.decls.only(1000000000n, ats)(S.State{c, T.Tip{}, 0, T.Tip{}, w})
