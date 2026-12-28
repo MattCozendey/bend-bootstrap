@@ -152,6 +152,12 @@ def Labels.trie(ls: Labels) -> Nm.Trie<U32>:
     case Labels{t, _}:
       t
 
+# whether each number fits above the 7 bits of the flags of a word (Word32.high)
+def Labels.fit(ls: Labels) -> Bool:
+  match ls:
+    case Labels{_, n}:
+      U32.is_lt(n, 33554432)
+
 # Programs
 # --------
 
@@ -217,8 +223,9 @@ def Frames.pages(n: U32) -> U32:
 
 def Bodies.code(+bs: List<&2, Cd.Body>, +n: U32) -> Maybe<&2, List<&2, U32>>:
   +ps = Places.of(bs, 5, Nm.Trie.empty{})
-  Bool.pick(Maybe<&2, List<&2, U32>>, Bodies.lack(bs, ps), None{},
-    Some{Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Bodies.link(bs, ps, Labels.trie(Labels.of(bs, Labels.new())))}}}}}})
+  +ls = Labels.of(bs, Labels.new())
+  Bool.pick(Maybe<&2, List<&2, U32>>, Bool.not(Bodies.lack(bs, ps)) && Labels.fit(ls),
+    Some{Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Bodies.link(bs, ps, Labels.trie(ls))}}}}}}, None{})
 
 # the most words of 32 bits that the host takes as code (Spirv/impl.bend)
 def Code.limit() -> U32:
