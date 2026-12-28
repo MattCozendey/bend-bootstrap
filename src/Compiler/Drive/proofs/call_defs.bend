@@ -17,6 +17,7 @@ import ../../Naive/proofs/ghost.bend as Gh
 import ../../Naive/proofs/sigs.bend as Sg
 import ../../Prims/impl.bend as Pm
 import ../../Build/impl.bend as Bd
+import ../../Build/proofs/whole.bend as Bw
 import ../../Face/impl.bend as Fc
 import ../../Flow/impl.bend as Fl
 import ./den.bend as D
@@ -58,7 +59,7 @@ def get(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> {Nm.Trie.get(Bk.Def, k,
 
 # the code of the def k of the body v
 def code(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Cd.Def:
-  Nv.Def.code(Nv.Sigs.of(ds), core(k, v))
+  Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), core(k, v))
 
 # what Build knows of it
 def info(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Fc.Info:
@@ -66,21 +67,29 @@ def info(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Fc.Info:
 
 type Found<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>> is Data:
   # the book has no such def
-  Found.none{f: {Cd.Def.find(Nv.Book.code(ds), k) == None{} : Maybe<&2, Cd.Def>}, i: {D.Info.of(ds, k) == None{} : Maybe<&2, Fc.Info>}}
+  Found.none{f: {Cd.Def.find(Bw.Book.made(ds), k) == None{} : Maybe<&2, Cd.Def>}, i: {D.Info.of(ds, k) == None{} : Maybe<&2, Fc.Info>}}
   # the first one has the body v
-  Found.def{v: Bk.Term, b: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, f: {Cd.Def.find(Nv.Book.code(ds), k) == Some{code(ds, k, v)} : Maybe<&2, Cd.Def>},
+  Found.def{v: Bk.Term, b: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, f: {Cd.Def.find(Bw.Book.made(ds), k) == Some{code(ds, k, v)} : Maybe<&2, Cd.Def>},
     i: {D.Info.of(ds, k) == Some{info(ds, k, v)} : Maybe<&2, Fc.Info>}}
 
-def found.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +e: {Gh.bod(El.Book.get(ds, k)) == m : Maybe<Bk.Term>}, +f: {Cd.Def.find(Nv.Book.code(ds), k) == Sg.dfm(m, Nv.Sigs.of(ds), k) : Maybe<&2, Cd.Def>},
+def found.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +e: {Gh.bod(El.Book.get(ds, k)) == m : Maybe<Bk.Term>}, +f: {Cd.Def.find(Bw.Book.made(ds), k) == Bw.Maybe.with(Bw.Book.found(ds), Sg.dfm(m, Nv.Sigs.of(ds), k)) : Maybe<&2, Cd.Def>},
   +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == core.of(m, k) : Maybe<&2, Bk.Def>}) -> Found<ds, k>:
   match m:
     case None{}:
       Found.none{f, Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Fc.Info>, z => D.Info.made(z, ds), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), None{}, g)}
     case Some{+v}:
-      Found.def{v, e, f, Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Fc.Info>, z => D.Info.made(z, ds), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{core(k, v)}, g)}
+      +w = {Bw.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), core(k, v))) : Cd.Def}
+      +f2 = {Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Some{w}, Some{code(ds, k, v)}, f,
+        Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, z => Some{z}, w, code(ds, k, v), Equal.sym(Cd.Def, code(ds, k, v), w, Bw.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), core(k, v))))) : {Cd.Def.find(Bw.Book.made(ds), k) == Some{code(ds, k, v)} : Maybe<&2, Cd.Def>}}
+      Found.def{v, e, f2, Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Fc.Info>, z => D.Info.made(z, ds), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{core(k, v)}, g)}
 
 def found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Found<ds, k>:
-  found.of(Gh.bod(El.Book.get(ds, k)), ds, k, {==}, Sg.find.code(ds, Nv.Sigs.of(ds), k), get(ds, k))
+  +fd = Bw.Book.found(ds)
+  +sg = Nv.Sigs.of(ds)
+  found.of(Gh.bod(El.Book.get(ds, k)), ds, k, {==},
+    Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Bw.Maybe.with(fd, Cd.Def.find(Nv.Book.code(ds), k)), Bw.Maybe.with(fd, Sg.dfm(Gh.bod(El.Book.get(ds, k)), sg, k)), Bw.find.made(ds, k),
+      Equal.cong(Maybe<&2, Cd.Def>, Maybe<&2, Cd.Def>, m => Bw.Maybe.with(fd, m), Cd.Def.find(Nv.Book.code(ds), k), Sg.dfm(Gh.bod(El.Book.get(ds, k)), sg, k), Sg.find.code(ds, sg, k))),
+    get(ds, k))
 
 # What can go in place of a call
 # ------------------------------
@@ -143,14 +152,14 @@ def info.no(-X: Type, -i: Fc.Info, e: {None{} == Some{i} : Maybe<&2, Fc.Info>}) 
   K.ff(X, Equal.cong(Maybe<&2, Fc.Info>, Bool, m => info.is(m), None{}, Some{i}, e))
 
 def info.code.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, -z: Nat, -d: Cd.Def, b: {Is.Info.body(i) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}, f: Found<ds, k>) ->
-  {Cd.Def.find(Nv.Book.code(ds), k) == Some{d} : Maybe<&2, Cd.Def>}:
+  {Cd.Def.find(Bw.Book.made(ds), k) == Some{d} : Maybe<&2, Cd.Def>}:
   match f:
     case Found.none{_, e}:
-      info.no({Cd.Def.find(Nv.Book.code(ds), k) == Some{d} : Maybe<&2, Cd.Def>}, i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), None{}, e), h))
+      info.no({Cd.Def.find(Bw.Book.made(ds), k) == Some{d} : Maybe<&2, Cd.Def>}, i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), None{}, e), h))
     case Found.def{+v, _, g, e}:
       +j = info(ds, k, v)
       +ij = {info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{j}, e), h)) : {j == i : Fc.Info}}
-      Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Nv.Book.code(ds), k), Some{code(ds, k, v)}, Some{d}, g,
+      Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Some{code(ds, k, v)}, Some{d}, g,
         Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, c => Some{c}, code(ds, k, v), d, body.code(Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Fc.Term.limit()))), Fc.Copy.is(k), code(ds, k, v), z, d,
           (%Equal.sym(Fc.Info, j, i, ij) : {Is.Info.body(_) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}; b : {Is.Info.body(j) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}))))
 
@@ -219,18 +228,25 @@ def flags.of(b: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term
     case False{}:
       K.ff(K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Def.args(False{}, v), d)), Equal.cong(Cd.Def, Bool, z => is_fun(z), Nv.Def.code.of(Nv.Sig.of(False{}, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v), Cd.Def.fun{j, d, c}, h))
 
-def fun.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +d: Bool, +c: Cd.Code, +h: {Cd.Def.find(Nv.Book.code(ds), k) == Some{Cd.Def.fun{j, d, c}} : Maybe<&2, Cd.Def>}, f: Found<ds, k>) ->
+def fun.via(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +j: List<&2, Word(8n)>, +d: Bool,
+  p: Sigma<&2, &2, Cd.Code, c0 => {Nv.Def.code(Nv.Sigs.of(ds), core(k, v)) == Cd.Def.fun{j, d, c0} : Cd.Def}>) -> K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Def.args(Nv.Term.is_fun(v), v), d)):
+  (+c0, e0) = p
+  flags.of(Nv.Term.is_fun(v), ds, k, v, j, d, c0, e0)
+
+def fun.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +d: Bool, +c: Cd.Code, +h: {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cd.Def.fun{j, d, c}} : Maybe<&2, Cd.Def>}, f: Found<ds, k>) ->
   K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Info.args(D.Info.of(ds, k)), d)):
   match f:
     case Found.none{e, _}:
-      code.no(K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Info.args(D.Info.of(ds, k)), d)), Cd.Def.fun{j, d, c}, Equal.trans(Maybe<&2, Cd.Def>, None{}, Cd.Def.find(Nv.Book.code(ds), k), Some{Cd.Def.fun{j, d, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Nv.Book.code(ds), k), None{}, e), h))
+      code.no(K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Info.args(D.Info.of(ds, k)), d)), Cd.Def.fun{j, d, c}, Equal.trans(Maybe<&2, Cd.Def>, None{}, Cd.Def.find(Bw.Book.made(ds), k), Some{Cd.Def.fun{j, d, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), None{}, e), h))
     case Found.def{+v, _, e, g}:
       %Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{info(ds, k, v)}, g) : K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Info.args(_), d))
-      flags.of(Nv.Term.is_fun(v), ds, k, v, j, d, c, code.inj(code(ds, k, v), Cd.Def.fun{j, d, c}, Equal.trans(Maybe<&2, Cd.Def>, Some{code(ds, k, v)}, Cd.Def.find(Nv.Book.code(ds), k), Some{Cd.Def.fun{j, d, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Nv.Book.code(ds), k), Some{code(ds, k, v)}, e), h)))
+      +ec = {code.inj(code(ds, k, v), Cd.Def.fun{j, d, c}, Equal.trans(Maybe<&2, Cd.Def>, Some{code(ds, k, v)}, Cd.Def.find(Bw.Book.made(ds), k), Some{Cd.Def.fun{j, d, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Some{code(ds, k, v)}, e), h)) : {code(ds, k, v) == Cd.Def.fun{j, d, c} : Cd.Def}}
+      +n0 = {Nv.Def.code(Nv.Sigs.of(ds), core(k, v)) : Cd.Def}
+      fun.via(ds, k, v, j, d, Bw.with.fun(Bw.Book.found(ds), n0, j, d, c, Equal.trans(Cd.Def, Bw.Def.with(Bw.Book.found(ds), n0), code(ds, k, v), Cd.Def.fun{j, d, c}, Equal.sym(Cd.Def, code(ds, k, v), Bw.Def.with(Bw.Book.found(ds), n0), Bw.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), core(k, v))), ec)))
 
 # FACT 1a: when K's def k is a function, the arguments that Build knows of it start with the
 # dead flag that K's def has
-def fun.flags(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +d: Bool, +c: Cd.Code, +h: {Cd.Def.find(Nv.Book.code(ds), k) == Some{Cd.Def.fun{j, d, c}} : Maybe<&2, Cd.Def>}) ->
+def fun.flags(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +d: Bool, +c: Cd.Code, +h: {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cd.Def.fun{j, d, c}} : Maybe<&2, Cd.Def>}) ->
   K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Info.args(D.Info.of(ds, k)), d)):
   fun.found(ds, k, j, d, c, h, found(ds, k))
 
@@ -243,15 +259,22 @@ def run.of(b: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, 
     case False{}:
       {==}
 
-def run.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +c: Cd.Code, +h: {Cd.Def.find(Nv.Book.code(ds), k) == Some{Cd.Def.run{j, c}} : Maybe<&2, Cd.Def>}, f: Found<ds, k>) -> {Fc.Info.args(D.Info.of(ds, k)) == Nil{} : List<&2, Bool>}:
+def run.via(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +j: List<&2, Word(8n)>,
+  p: Sigma<&2, &2, Cd.Code, c0 => {Nv.Def.code(Nv.Sigs.of(ds), core(k, v)) == Cd.Def.run{j, c0} : Cd.Def}>) -> {Fc.Def.args(Nv.Term.is_fun(v), v) == Nil{} : List<&2, Bool>}:
+  (+c0, e0) = p
+  run.of(Nv.Term.is_fun(v), ds, k, v, j, c0, e0)
+
+def run.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +c: Cd.Code, +h: {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cd.Def.run{j, c}} : Maybe<&2, Cd.Def>}, f: Found<ds, k>) -> {Fc.Info.args(D.Info.of(ds, k)) == Nil{} : List<&2, Bool>}:
   match f:
     case Found.none{_, g}:
       %Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), None{}, g) : {Fc.Info.args(_) == Nil{} : List<&2, Bool>}
       {==}
     case Found.def{+v, _, e, g}:
       %Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{info(ds, k, v)}, g) : {Fc.Info.args(_) == Nil{} : List<&2, Bool>}
-      run.of(Nv.Term.is_fun(v), ds, k, v, j, c, code.inj(code(ds, k, v), Cd.Def.run{j, c}, Equal.trans(Maybe<&2, Cd.Def>, Some{code(ds, k, v)}, Cd.Def.find(Nv.Book.code(ds), k), Some{Cd.Def.run{j, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Nv.Book.code(ds), k), Some{code(ds, k, v)}, e), h)))
+      +ec = {code.inj(code(ds, k, v), Cd.Def.run{j, c}, Equal.trans(Maybe<&2, Cd.Def>, Some{code(ds, k, v)}, Cd.Def.find(Bw.Book.made(ds), k), Some{Cd.Def.run{j, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Some{code(ds, k, v)}, e), h)) : {code(ds, k, v) == Cd.Def.run{j, c} : Cd.Def}}
+      +n0 = {Nv.Def.code(Nv.Sigs.of(ds), core(k, v)) : Cd.Def}
+      run.via(ds, k, v, j, Bw.with.run(Bw.Book.found(ds), n0, j, c, Equal.trans(Cd.Def, Bw.Def.with(Bw.Book.found(ds), n0), code(ds, k, v), Cd.Def.run{j, c}, Equal.sym(Cd.Def, code(ds, k, v), Bw.Def.with(Bw.Book.found(ds), n0), Bw.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), core(k, v))), ec)))
 
 # FACT 1a: Build knows of no arguments of a def that is no function
-def run.flags(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +c: Cd.Code, +h: {Cd.Def.find(Nv.Book.code(ds), k) == Some{Cd.Def.run{j, c}} : Maybe<&2, Cd.Def>}) -> {Fc.Info.args(D.Info.of(ds, k)) == Nil{} : List<&2, Bool>}:
+def run.flags(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +c: Cd.Code, +h: {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cd.Def.run{j, c}} : Maybe<&2, Cd.Def>}) -> {Fc.Info.args(D.Info.of(ds, k)) == Nil{} : List<&2, Bool>}:
   run.found(ds, k, j, c, h, found(ds, k))
