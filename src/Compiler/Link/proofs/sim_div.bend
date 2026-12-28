@@ -122,20 +122,20 @@ def rem.of(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +g: U32, +a: Nat, b: Nat, +fa: {N.f
 # U32s
 # ----
 
-def u32_div(+p: Pc.Pl, +ps: Pc.Is(), +x: U32, +y: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_div{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, y}, Con{Fg.El.w{0, x}, st}}, h, l, ps, 1104, U32.div(x, y), st):
+def u32_div(+p: Pc.Pl, +ps: Pc.Is(), +x: U32, +y: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_div{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, y}, Con{Fg.El.w{0, x}, st}}, h, l, ps, 2192, U32.div(x, y), st):
   +a = U32.to_nat(x)
   +b = U32.to_nat(y)
-  %V.back(x) : Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_div{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, y}, Con{Fg.El.w{0, _}, st}}, h, l, ps, 1104, U32.div(_, y), st)
-  %V.back(y) : Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_div{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, _}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, ps, 1104, U32.div(U.U(a), _), st)
+  %V.back(x) : Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_div{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, y}, Con{Fg.El.w{0, _}, st}}, h, l, ps, 2192, U32.div(_, y), st)
+  %V.back(y) : Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_div{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, _}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, ps, 2192, U32.div(U.U(a), _), st)
   %Equal.sym(U32, U32.div(U.U(a), U.U(b)), U.U(Nat.div(a, b)), Dv.u32.div(a, b, A.fits.u32(x), A.fits.u32(y))) :
-    Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_div{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, U.U(b)}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, ps, 1104, _, st)
-  div.of(p, ps, Em.Kind.u32(), 1104, a, b, A.fits.u32(x), A.fits.u32(y), st, h, l, r)
+    Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_div{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, U.U(b)}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, ps, 2192, _, st)
+  div.of(p, ps, Em.Kind.u32(), 2192, a, b, A.fits.u32(x), A.fits.u32(y), st, h, l, r)
 
-def u32_mod(+p: Pc.Pl, +ps: Pc.Is(), +x: U32, +y: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mod{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, y}, Con{Fg.El.w{0, x}, st}}, h, l, ps, 1104, U32.mod(x, y), st):
+def u32_mod(+p: Pc.Pl, +ps: Pc.Is(), +x: U32, +y: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mod{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, y}, Con{Fg.El.w{0, x}, st}}, h, l, ps, 2192, U32.mod(x, y), st):
   +a = U32.to_nat(x)
   +b = U32.to_nat(y)
-  %V.back(x) : Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mod{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, y}, Con{Fg.El.w{0, _}, st}}, h, l, ps, 1104, U32.mod(_, y), st)
-  %V.back(y) : Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mod{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, _}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, ps, 1104, U32.mod(U.U(a), _), st)
+  %V.back(x) : Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mod{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, y}, Con{Fg.El.w{0, _}, st}}, h, l, ps, 2192, U32.mod(_, y), st)
+  %V.back(y) : Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mod{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, _}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, ps, 2192, U32.mod(U.U(a), _), st)
   %Equal.sym(U32, U32.mod(U.U(a), U.U(b)), U.U(Nat.mod(a, b)), Dv.u32.mod(a, b, A.fits.u32(x), A.fits.u32(y))) :
-    Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mod{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, U.U(b)}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, ps, 1104, _, st)
-  rem.of(p, ps, Em.Kind.u32(), 1104, a, b, A.fits.u32(x), A.fits.u32(y), st, h, l, r)
+    Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mod{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, U.U(b)}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, ps, 2192, _, st)
+  rem.of(p, ps, Em.Kind.u32(), 2192, a, b, A.fits.u32(x), A.fits.u32(y), st, h, l, r)
