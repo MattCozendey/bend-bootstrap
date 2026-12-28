@@ -1047,6 +1047,11 @@ def Defs.closed(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> Bool:
     case Con{Bk.Def{k, T, v, _}, rest}:
       Bool.and(Bool.or(Bool.not(Y.Marks.has(k, s)), Bool.and(Term.inside(T, s), Term.inside(v, s))), Defs.closed(rest, s))
 
+# names of ds that the def root does not reach, by the walk that finds the part of a book for main (Gp.Book.spare). t: the
+# defs of ds by name
+def Cone.spare(+root: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>) -> List<&2, X.Bytes>:
+  Gp.Defs.rest(ds, Gp.Met.all(1n+List.length(&2, Bk.Def, ds), Gp.Met.names([root], Gp.Met{Nil{}, Nm.Trie.empty{}}), t))
+
 def Cone.check(+ks: List<&2, X.Bytes>, +root: X.Bytes, ds: List<&2, Bk.Def>) -> Maybe<&2, List<&2, X.Bytes>>:
   +s = V.Marks.of(ks)
   Bool.pick(Maybe<&2, List<&2, X.Bytes>>, Bool.and(Y.Marks.has(root, s), Defs.closed(ds, s)), Some{ks}, None{})
@@ -1054,7 +1059,7 @@ def Cone.check(+ks: List<&2, X.Bytes>, +root: X.Bytes, ds: List<&2, Bk.Def>) -> 
 # the names of the defs of ds that root reaches, in the order of ds. None: root is no def of ds, or they name a def that ds
 # does not have. t: the defs of ds by name
 def Cone.names(+root: X.Bytes, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>) -> Maybe<&2, List<&2, X.Bytes>>:
-  Cone.check(Sl.Defs.names(Gp.Defs.out(ds, V.Marks.of(Gp.Book.spare.from(root, ds, t)))), root, ds)
+  Cone.check(Sl.Defs.names(Gp.Defs.out(ds, V.Marks.of(Cone.spare(root, ds, t)))), root, ds)
 
 # the names that a check asks of the book ds
 def Check.names(sc: Scope, +roots: List<&2, X.Bytes>, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, +target: X.Bytes) -> Maybe<&2, List<&2, X.Bytes>>:
@@ -1105,6 +1110,92 @@ def Check.with_emitted(
       +meta1 : Meta = Meta{k, kp, ds, new_t, kopen, From.of(sc, is_synth), sh, cs, cn, en, ed, et, el, rev}
       Check.ask(Check.names(sc, roots, ds, new_t, target), sk1, meta1, target, is_synth, fuel)
 
+# Foreign code. A foreign def has a model for its body in the book, so check all cannot say that its code is right
+# -------------------------------------------------------------------------------------------------------------------
+
+# whether the declaration is a foreign def of a file that is not Base
+def Foreign.is(t: Maybe<&2, T.Tld>) -> Bool:
+  match t:
+    case Some{T.Def{_, _, _, _, _, _, True{}, False{}, _, _}}:
+      True{}
+    case _:
+      False{}
+
+def Foreign.next(hit: Bool, +k: U32, more: Unit -> Maybe<&2, U32>) -> Maybe<&2, U32>:
+  match hit:
+    case True{}:
+      Some{k}
+    case False{}:
+      more(Unit{})
+
+# the first foreign def of the names ks
+def Foreign.find(ks: List<&2, U32>, +bk: T.Book) -> Maybe<&2, U32>:
+  match ks:
+    case Nil{}:
+      None{}
+    case Con{+k, rest}:
+      Foreign.next(Foreign.is(T.Book.tld(bk, k)), k, u => Foreign.find(rest, bk))
+
+# where an item of xs that declares name begins
+def Foreign.item(xs: List<&2, I.Item>, +al: List<&2, Ps.Alias>, +ns: X.Bytes, +name: X.Bytes) -> Maybe<&2, U32>:
+  match xs:
+    case Nil{}:
+      None{}
+    case Con{I.Item{at, Con{I.Decl{+k, _}, _}}, rest}:
+      Bool.pick(Unit -> Maybe<&2, U32>, Sd.Name.is_eq(Maybe.default(&2, X.Bytes, R.Aliased(al, k), R.Qual(ns, k)), name), u => Some{at}, u => Foreign.item(rest, al, ns, name))(Unit{})
+    case Con{_, rest}:
+      Foreign.item(rest, al, ns, name)
+
+def Foreign.place.or(m: Maybe<&2, U32>, p: X.Bytes, more: Unit -> X.Bytes) -> X.Bytes:
+  match m:
+    case Some{at}:
+      X.Bytes.cat(p, X.Bytes.cat(X.Bytes.of(":"), X.Bytes.num(at)))
+    case None{}:
+      more(Unit{})
+
+# file:byte of the declaration of name
+def Foreign.place(fs: List<&2, R.Scan>, +name: X.Bytes) -> X.Bytes:
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{R.Scan{p, ns, al, xs, _}, rest}:
+      Foreign.place.or(Foreign.item(xs, al, ns, name), p, u => Foreign.place(rest, name))
+
+def Foreign.scans(m: Maybe<&2, List<&2, L.Step>>) -> List<&2, R.Scan>:
+  match m:
+    case Some{ss}:
+      L.Steps.scans(ss)
+    case None{}:
+      Nil{}
+
+def Foreign.why(k: U32, +w: Ps.World, files: L.Files) -> X.Bytes:
+  +name = X.Names.text(Ps.World.names(w), k)
+  X.Bytes.cat(Foreign.place(Foreign.scans(L.Files.scans(files)), name), X.Bytes.cat(X.Bytes.of(": expected no foreign def, not "), name))
+
+def Foreign.said(m: Maybe<&2, U32>, +w: Ps.World, files: L.Files) -> Maybe<&2, X.Bytes>:
+  match m:
+    case Some{k}:
+      Some{Foreign.why(k, w, files)}
+    case None{}:
+      None{}
+
+# why check all gives no rows for what the front read, when a file that is not Base has a foreign def
+def Foreign.of(r: L.Res, sc: Scope, files: L.Files) -> Maybe<&2, X.Bytes>:
+  match r sc:
+    case L.Res.ok{l} Scope.all{}:
+      +w = L.Load.program(l)
+      Foreign.said(Foreign.find(T.Book.names(Ps.World.book(w)), Ps.World.book(w)), w, files)
+    case _ _:
+      None{}
+
+# go on with the check, or say why not
+def Check.refused(why: Maybe<&2, X.Bytes>, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, go: Meta -> Maybe<&1, F.Kept<B.Kept>> -> Turn) -> Turn:
+  match why:
+    case Some{w}:
+      Turn.do{Put.err(w), Demand{meta, sk_opt, Cursor.none{}}}
+    case None{}:
+      go(meta, sk_opt)
+
 def Check.after_ask(
   asked: L.Asked,
   meta: Meta,
@@ -1112,14 +1203,15 @@ def Check.after_ask(
   roots: List<&2, X.Bytes>,
   +target: X.Bytes,
   +is_synth: Bool,
-  sc: Scope,
+  +sc: Scope,
   open: List<&2, X.Bytes>,
   fuel: U32
 ) -> Turn:
   match asked:
-    case L.Asked{kp1, r}:
+    case L.Asked{+kp1, +r}:
       +stub = Bool.pick(Maybe<&2, X.Bytes>, is_synth, Some{target}, None{})
-      Check.with_emitted(Load.emit(r, False{}, Bool.not(is_synth), stub), Meta.with_kept_plain(meta, kp1), sk_opt, roots, target, is_synth, sc, open, fuel)
+      Check.refused(Foreign.of(r, sc, L.Kept.f(kp1)), Meta.with_kept_plain(meta, kp1), sk_opt,
+        m => sk => Check.with_emitted(Load.emit(r, False{}, Bool.not(is_synth), stub), m, sk, roots, target, is_synth, sc, open, fuel))
 
 # fast: the kept book, of the files as they are, has what this check asks about
 def Check.dispatch(

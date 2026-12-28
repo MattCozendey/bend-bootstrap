@@ -72,13 +72,9 @@ def Defs.rest(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> Names():
     case Con{Bk.Def{+k, _, _, _}, rest}:
       Bool.pick(Names() -> Names(), Y.Marks.has(k, s), r => r, r => Con{k, r})(Defs.rest(rest, s))
 
-# names of ds that the def root does not reach. t: the defs of ds by name
-def Book.spare.from(+root: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>) -> Names():
-  Defs.rest(ds, Met.all(1n+List.length(&2, Bk.Def, ds), Met.names([root], Met{Nil{}, Nm.Trie.empty{}}), t))
-
 # names of ds that main does not reach
 def Book.spare(+ds: List<&2, Bk.Def>) -> Names():
-  Book.spare.from(Pg.Program.name.main(), ds, Defs.index(ds, Nm.Trie.empty{}))
+  Defs.rest(ds, Met.all(1n+List.length(&2, Bk.Def, ds), Met.names([Pg.Program.name.main()], Met{Nil{}, Nm.Trie.empty{}}), Defs.index(ds, Nm.Trie.empty{})))
 
 # The check
 # ---------

@@ -8,6 +8,12 @@ import ../Front/Load/impl.bend as L
 import ../Front/Load/reach.bend as R
 import ../Front/Load/index.bend as I
 import ../Front/Parse/state.bend as Ps
+import ../Front/Emit/kernel.bend as Kr
+import ../Front/Emit/state.bend as Es
+import ../Front/Emit/laws.bend as La
+import ../Front/Emit/items.bend as Ei
+import ../Front/Emit/solve.bend as Q
+import ../Front/Emit/impl.bend as E
 import ../Theory/impl.bend as Th
 import ../solver_contract/spec.bend as Contract
 import ../Solver/spec.bend as D
@@ -118,13 +124,42 @@ def Spec.run(cs: List<&2, Dm.Cmd>, d: Dm.Demand) -> Dm.Demand:
     case Con{c, rest}:
       Spec.run(rest, Spec.next(Dm.Server.step(d, c)))
 
+# The source. The three host files of the front (L.Path.hosts) are not part of what is checked: the spec drops them
+
+def Spec.drop(~A: Data, ps: List<&2, X.Bytes>, t: Nm.Trie<A>) -> Nm.Trie<A>:
+  match ps:
+    case Nil{}:
+      t
+    case Con{p, rest}:
+      Spec.drop(~A, rest, Nm.Trie.set(A, p, None{}, t))
+
+def Spec.hostless(f: L.Files) -> L.Files:
+  match f:
+    case L.Files{first, all, fixes}:
+      L.Files{first, Spec.drop(~X.Pack, L.Path.hosts(), all), Spec.drop(~L.Fix, L.Path.hosts(), fixes)}
+
+def Spec.is_one(+p: X.Bytes, ps: List<&2, X.Bytes>) -> Bool:
+  match ps:
+    case Nil{}:
+      False{}
+    case Con{h, rest}:
+      Bool.or(Sd.Name.is_eq(p, h), Spec.is_one(p, rest))
+
+# the source after an edit: the file path has the bytes bs, and each other file is as it was
+def Spec.edited(host: Bool, f: L.Files, +path: X.Bytes, +bs: X.Bytes) -> L.Files:
+  match host:
+    case True{}:
+      f
+    case False{}:
+      L.Files.set(f, path, bs, L.Fix.of(bs))
+
 # the source that the server has after the command c, when it had the files f
 def Spec.files.step(f: L.Files, c: Dm.Cmd) -> L.Files:
   match c:
     case Dm.Cmd.load{bundle}:
-      L.Kept.f(Dm.Kept.no_host(L.Kept.first(bundle)))
-    case Dm.Cmd.edit{path, bs}:
-      L.Kept.f(Dm.Kept.edit_plain(L.Kept{f, None{}, None{}}, path, bs))
+      Spec.hostless(L.Files.indexed(bundle))
+    case Dm.Cmd.edit{+path, bs}:
+      Spec.edited(Spec.is_one(path, L.Path.hosts()), f, path, bs)
     case _:
       f
 
@@ -137,7 +172,7 @@ def Spec.files.from(cs: List<&2, Dm.Cmd>, f: L.Files) -> L.Files:
 
 # the source that the server has after the commands cs
 def Spec.files(cs: List<&2, Dm.Cmd>) -> L.Files:
-  Spec.files.from(cs, L.Kept.f(Dm.Meta.kept_plain(Dm.Meta.open())))
+  Spec.files.from(cs, Spec.hostless(L.Files.indexed(Nil{})))
 
 # the name that a file of the namespace ns and the aliases al declares when it writes k
 def Spec.name(+al: List<&2, Ps.Alias>, +ns: X.Bytes, +k: X.Bytes) -> X.Bytes:
@@ -187,9 +222,56 @@ def Spec.roots.of(m: Maybe<&2, List<&2, L.Step>>) -> List<&2, X.Bytes>:
 def Spec.roots(f: L.Files) -> List<&2, X.Bytes>:
   Spec.roots.of(L.Files.scans(f))
 
-# the book that a fresh front and emit give for the files f from the roots
-def Spec.book(f: L.Files, roots: List<&2, X.Bytes>) -> Dm.Emitted:
-  Dm.Load.emit(L.Fresh(f, roots), False{}, True{}, None{})
+# The book of the source, by the steps of the front (src/front.bend): the laws of the source, then the book. A law with no
+# proof stops the first step, so a source with an unproven law, and one that does not parse, has no book, and check gets no
+# reply with rows for it
+
+def Spec.emit(+w: Ps.World) -> Es.Out<List<&2, Kr.Def>>:
+  Es.C.bind(Unit, List<&2, Kr.Def>, La.Book.laws(), u => E.Book.emit())(Es.Run{Es.St.first(Ps.World.book(w), Ps.World.names(w), True{}), Q.Ses.first})
+
+def Spec.book.out(o: Es.Out<List<&2, Kr.Def>>) -> Maybe<&2, List<&2, Bk.Def>>:
+  match o:
+    case Es.Got{Es.Run{s, _}, ds}:
+      Some{Kr.Defs.book(ds, Es.St.names(s), Nil{})}
+    case Es.Exc{_, _}:
+      None{}
+
+def Spec.book.res(r: L.Res) -> Maybe<&2, List<&2, Bk.Def>>:
+  match r:
+    case L.Res.bad{_, _, _}:
+      None{}
+    case L.Res.ok{l}:
+      +w = L.Load.program(l)
+      Spec.book.out(Spec.emit(w))
+
+# the book of the files f from the roots
+def Spec.book(f: L.Files, roots: List<&2, X.Bytes>) -> Maybe<&2, List<&2, Bk.Def>>:
+  Spec.book.res(L.Fresh(f, roots))
+
+# No declaration of the source is foreign (a body "import ..."), by the declarations that the front parsed. Base's may be
+
+def Spec.native.decl(t: Maybe<&2, T.Tld>) -> Bool:
+  match t:
+    case Some{T.Def{_, _, _, _, _, _, True{}, False{}, _, _}}:
+      False{}
+    case _:
+      True{}
+
+def Spec.native.all(ks: List<&2, U32>, +bk: T.Book) -> Bool:
+  match ks:
+    case Nil{}:
+      True{}
+    case Con{k, rest}:
+      Bool.and(Spec.native.decl(T.Book.tld(bk, k)), Spec.native.all(rest, bk))
+
+# of what a front read. What it could not read has no book
+def Spec.native(r: L.Res) -> Bool:
+  match r:
+    case L.Res.bad{_, _, _}:
+      True{}
+    case L.Res.ok{l}:
+      +w = L.Load.program(l)
+      Spec.native.all(T.Book.names(Ps.World.book(w)), Ps.World.book(w))
 
 # one row of a check reply. verdict: the byte, '1' is found
 type Spec.Row is Data:
@@ -248,22 +330,23 @@ def Spec.Good(+ds: List<&2, Bk.Def>) -> Type:
 # a reply with rows ('R', then tail) to check all, for a server with the files f
 def Spec.Answers.all(+reply: X.Bytes, +f: L.Files) -> Type:
   @tail: X.Bytes -> {reply == Con{Sd.Byte.from_u32(82), tail} : X.Bytes} ->
-    Sigma<List<&2, Bk.Def>, ds => Sigma<{Spec.book(f, Spec.roots(f)) == Dm.Emitted.ok{ds} : Dm.Emitted}, _ =>
-      Spec.Told(reply, Sl.Defs.names(ds), Spec.Good(ds))>>
-
-# Laws
-# ----
+    Sigma<List<&2, Bk.Def>, ds => Sigma<{Spec.book(f, Spec.roots(f)) == Some{ds} : Maybe<&2, List<&2, Bk.Def>>}, _ =>
+      Sigma<{Spec.native(L.Fresh(f, Spec.roots(f))) == True{} : Bool}, _ => Spec.Told(reply, Sl.Defs.names(ds), Spec.Good(ds))>>>
 
 # the part of ds with the names ks: it has the def k, it names no def outside of itself, and it is a good book of its own
 def Spec.Part(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +k: X.Bytes) -> Type:
   Sigma<{Th.Names.has(ks, k) == True{} : Bool}, _ => Sigma<{Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool}, _ =>
     Sigma<{Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}, _ => Spec.Good(D.Defs.keep(ds, ks))>>>
 
+# the kernel's name of target in the book ds: target itself when ds has a def of that name, else its name as a source name
+def Spec.kernel(+ds: List<&2, Bk.Def>, +target: X.Bytes) -> X.Bytes:
+  Bool.pick(X.Bytes, Th.Names.has(Sl.Defs.names(ds), target), target, Ei.Bytes.tt(target, True{}))
+
 # a reply with rows to check cone of target, for a server with the files f
 def Spec.Answers.cone(+reply: X.Bytes, +f: L.Files, +target: X.Bytes) -> Type:
   @tail: X.Bytes -> {reply == Con{Sd.Byte.from_u32(82), tail} : X.Bytes} ->
-    Sigma<List<&2, Bk.Def>, ds => Sigma<List<&2, X.Bytes>, roots => Sigma<{Spec.book(f, roots) == Dm.Emitted.ok{ds} : Dm.Emitted}, _ =>
-      Sigma<List<&2, X.Bytes>, ks => Spec.Told(reply, ks, Spec.Part(ds, ks, Dm.Kernel.name(target, Dm.Defs.trie(ds, Nm.Trie.empty{}))))>>>>
+    Sigma<List<&2, Bk.Def>, ds => Sigma<List<&2, X.Bytes>, roots => Sigma<{Spec.book(f, roots) == Some{ds} : Maybe<&2, List<&2, Bk.Def>>}, _ =>
+      Sigma<List<&2, X.Bytes>, ks => Spec.Told(reply, ks, Spec.Part(ds, ks, Spec.kernel(ds, target)))>>>>
 
 # the state that a server opens in. It takes a value: with a name in its place, no check has to build the server
 def Spec.open(u: Unit) -> Dm.Demand:
@@ -271,8 +354,11 @@ def Spec.open(u: Unit) -> Dm.Demand:
     case Unit{}:
       Dm.Demand.open()
 
+# Laws
+# ----
+
 # LAW: from any state of the server, a check all that replies with rows has one row for each def of the book of the current
-# source, and when it is done and each row is found, that book is good
+# source, and no declaration of that source is foreign; and when it is done and each row is found, that book is good
 
 law check_all_found_is_good:
   for +u: Unit
@@ -280,6 +366,16 @@ law check_all_found_is_good:
   for +target: X.Bytes
   for +fuel: U32
   Spec.Answers.all(Spec.said(Dm.Server.step(Spec.run(cs, Spec.open(u)), Dm.Cmd.check{Dm.Scope.all{}, target, fuel})), Spec.files(cs))
+
+# LAW: from any state of the server, a check cone that replies with rows names a part of a book of the current source; when
+# it is done and each row is found, the target is in that part, the part names no def outside of itself, and it is good
+
+law check_cone_found_is_good:
+  for +u: Unit
+  for +cs: List<&2, Dm.Cmd>
+  for +target: X.Bytes
+  for +fuel: U32
+  Spec.Answers.cone(Spec.said(Dm.Server.step(Spec.run(cs, Spec.open(u)), Dm.Cmd.check{Dm.Scope.cone{}, target, fuel})), Spec.files(cs), target)
 
 # LAW: every path returned by why (G.Path.find) starts at entry, ends at target, and every step is a real edge in adj
 law why_path_is_valid:
@@ -344,10 +440,3 @@ law kept_check_equals_fresh_after_edits:
     Dm.Files.apply_edits(es, L.Kept.f(Dm.Kept.no_host(L.Kept.first(bundle)))),
     final_roots,
     fuel)
-
-law check_cone_found_is_good:
-  for +u: Unit
-  for +cs: List<&2, Dm.Cmd>
-  for +target: X.Bytes
-  for +fuel: U32
-  Spec.Answers.cone(Spec.said(Dm.Server.step(Spec.run(cs, Spec.open(u)), Dm.Cmd.check{Dm.Scope.cone{}, target, fuel})), Spec.files(cs), target)
