@@ -6,7 +6,7 @@
 
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { REPO } from "../Shared/shared.ts";
+import { getPosixPath, REPO } from "../Shared/shared.ts";
 import type { Command } from "./host.ts";
 
 // types
@@ -42,7 +42,7 @@ const getImports = (text: string): readonly string[] => {
 
 // found, with the file at path and all that it imports
 const addSource = (found: Sources, path: string): Sources => {
-  const name = path === BASE ? BASE_NAME : path;
+  const name = path === BASE ? BASE_NAME : getPosixPath(path);
   if (found.has(name) || !existsSync(path)) return found;
   // two names of one file would be two modules
   if (realpathSync(path) !== path) throw Error(`${path} is a link: import the file itself`);
@@ -58,7 +58,7 @@ const getHostSources = (program: Sources): Sources => {
   const found = HOSTS.filter(([, use]) => texts.some((text) => use.test(text)))
     .map(([path]) => path)
     .reduce(addSource, new Map<string, Buffer>());
-  return new Map([...found].filter(([name]) => name !== BASE_NAME).map(([name, text]) => [relative(SRC, name), text]));
+  return new Map([...found].filter(([name]) => name !== BASE_NAME).map(([name, text]) => [getPosixPath(relative(SRC, name)), text]));
 };
 
 const getPart = (bytes: Buffer): Buffer => {
@@ -73,7 +73,7 @@ export const getSources = (command: Command, file: string): Buffer => {
   const sources = addSource(new Map(), entry);
   const laws = join(dirname(entry), "LAWS.bend");
   // the rule of bend for a proof beside its laws
-  if (basename(entry) === "PROOF.bend" && existsSync(laws) && !sources.has(laws)) throw Error("PROOF.bend must import ./LAWS.bend");
+  if (basename(entry) === "PROOF.bend" && existsSync(laws) && !sources.has(getPosixPath(laws))) throw Error("PROOF.bend must import ./LAWS.bend");
   const files = command === "M" ? [...sources, ...getHostSources(sources)] : [...sources];
   return Buffer.concat([Buffer.from(command), ...files.flatMap(([name, text]) => [getPart(Buffer.from(name)), getPart(text)])]);
 };

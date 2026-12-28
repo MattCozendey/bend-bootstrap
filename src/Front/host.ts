@@ -32,7 +32,7 @@ const REFUSED = "Error: ";
 
 // a refusal with the line of its place, which the front end gives in bytes. A file that is missing has none
 const getRefusal = (text: string): string => {
-  const [, file = "", at = "", why = ""] = /^(\/.*?):(\d+): (.*)$/s.exec(text) ?? [];
+  const [, file = "", at = "", why = ""] = /^((?:[A-Za-z]:)?\/.*?):(\d+): (.*)$/s.exec(text) ?? [];
   if (file === "" || !existsSync(file)) return text;
   const lines = readFileSync(file).subarray(0, Number(at)).toString().split("\n");
   return `${file}:${lines.length}:${(lines.at(-1)?.length ?? 0) + 1}: ${why}`;

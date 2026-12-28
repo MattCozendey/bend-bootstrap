@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { delimiter, join, resolve } from "node:path";
+import { delimiter, join, resolve, sep } from "node:path";
 
 // types
 
@@ -65,6 +65,9 @@ const BEND_BUN =
 
 // functions
 
+// the path with / between its parts, also on Windows (C:/a/b.bend): so our parser takes paths and gives them back
+export const getPosixPath = (path: string): string => path.split(sep).join("/");
+
 // a hash of a file's bytes
 export const getFileHash = (file: string): string =>
   createHash("sha256").update(readFileSync(file)).digest("hex");
@@ -72,7 +75,7 @@ export const getFileHash = (file: string): string =>
 // a hash of the files that `bend -o` reads for src/main.bend, with their paths
 export const getInputsHash = (): string =>
   INPUTS.flatMap((pattern) => globSync(pattern, { cwd: REPO }))
-    .map((file) => file.replaceAll("\\", "/"))
+    .map(getPosixPath)
     .sort()
     .reduce(
       (hash, file) => hash.update(`${file}\0`).update(readFileSync(join(REPO, file))),

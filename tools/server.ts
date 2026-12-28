@@ -28,7 +28,7 @@ import { createConnection, createServer, type Socket } from "node:net";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { getCounted, getCounts } from "../src/Compiler/bench/counters.ts";
 import { getSession, getStop, type Session } from "../src/Session/host.ts";
-import { REPO } from "../src/Shared/shared.ts";
+import { getPosixPath, REPO } from "../src/Shared/shared.ts";
 import { readBook, TERMS, TOKEN } from "../src/Solver/scripts/protocol.ts";
 import { getTermText } from "../src/Solver/scripts/show.ts";
 
@@ -118,7 +118,7 @@ const getMany = <T>(
 
 // Source bundle builder (always includes all HOSTS files so edits introducing F32/atomic compile cleanly)
 const getSourcesWith = (found: Sources, path: string): Sources => {
-  const name = path === BASE ? BASE_NAME : path;
+  const name = path === BASE ? BASE_NAME : getPosixPath(path);
   if (found.has(name) || !existsSync(path)) return found;
   if (realpathSync(path) !== path) throw Error(`${path} is a link: import the file itself`);
   const text = readFileSync(path, "utf8");
@@ -137,13 +137,13 @@ const getLiveBundle = (entryFile: string): Buffer => {
   const entry = realpathSync(entryFile);
   const sources = getSourcesWith(new Map(), entry);
   const laws = join(dirname(entry), "LAWS.bend");
-  if (basename(entry) === "PROOF.bend" && existsSync(laws) && !sources.has(laws)) {
+  if (basename(entry) === "PROOF.bend" && existsSync(laws) && !sources.has(getPosixPath(laws))) {
     throw Error("PROOF.bend must import ./LAWS.bend");
   }
   const hostFound = ALL_HOSTS.reduce(getSourcesWith, new Map<string, Buffer>());
   const hostSources = [...hostFound]
     .filter(([name]) => name !== BASE_NAME)
-    .map(([name, text]) => [relative(SRC, name), text] as const);
+    .map(([name, text]) => [getPosixPath(relative(SRC, name)), text] as const);
   const files = [...sources, ...hostSources];
   return Buffer.concat(files.flatMap(([name, text]) => [getLPText(name), getLP(text)]));
 };
@@ -407,7 +407,7 @@ const runCli = async (): Promise<void> => {
   }
 
   if (cmd === "edit") {
-    const path = realpathSync(rest[0] ?? "");
+    const path = getPosixPath(realpathSync(rest[0] ?? ""));
     const sourceFile = rest[1] ?? path;
     const bytes = readFileSync(sourceFile);
     const payload = Buffer.concat([Uint8Array.of(IPC_RAW, 69), getLPText(path), getLP(bytes)]);
@@ -436,7 +436,7 @@ const runCli = async (): Promise<void> => {
     const scopeByte = SCOPE_BYTE[scopeName];
     if (scopeByte === undefined) throw Error(`unknown scope: ${scopeName}`);
     const fuel = Number(flags.get("fuel") ?? DEFAULT_FUEL);
-    const target = scopeName === "file" ? realpathSync(rest[0] ?? "") : (rest[0] ?? "");
+    const target = scopeName === "file" ? getPosixPath(realpathSync(rest[0] ?? "")) : (rest[0] ?? "");
     const payload = Buffer.concat([Uint8Array.of(IPC_RAW, 75, scopeByte), getU32LE(fuel), getLPText(target)]);
     const reply = await getReply(payload, wasmPath, entryPath);
     failIfError(reply);
@@ -492,7 +492,7 @@ const runCli = async (): Promise<void> => {
   }
 
   if (cmd === "diagnose") {
-    const path = realpathSync(rest[0] ?? "");
+    const path = getPosixPath(realpathSync(rest[0] ?? ""));
     const payload = Buffer.concat([Uint8Array.of(IPC_RAW, 68), getLPText(path)]);
     const reply = await getReply(payload, wasmPath, entryPath);
     failIfError(reply);
