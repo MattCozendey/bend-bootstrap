@@ -30,6 +30,8 @@ import ./after.bend as A
 import ./before.bend as B
 import ./last.bend as Z
 import ./logs.bend as Lg
+import ../share.bend as Shr
+import ./share.bend as Shp
 
 def F(b: Bool) -> Data:
   {b == False{} : Bool}
@@ -104,9 +106,11 @@ def step.goes(k: Sv.Cmd, +rev: U32, +ps: P.Patches(), +n: Op.Seed, +h: Op.Ops(),
   Goes(Turn.engine(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, k), Sv.Server{Op.run(h, n), rev, ps}), n, Sp.Cmd.book(k, Op.book(h))):
   match k:
     case Sv.Cmd.load{+p}:
-      load.goes(Bk.Book.read(p), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, n, h, us, kept)
+      %Shp.share.same(Bk.Book.read(p)) : Goes(Turn.engine(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, Sv.Cmd.load{p}), Sv.Server{Op.run(h, n), rev, ps}), n, Sp.Book.loaded(_, Op.book(h)))
+      load.goes(Shr.Read.share(Bk.Book.read(p)), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, n, h, us, kept)
     case Sv.Cmd.upsert{+p}:
-      upsert.goes(Bk.Book.read(p), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, n, h, us, kept)
+      %Shp.share.same(Bk.Book.read(p)) : Goes(Turn.engine(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, Sv.Cmd.upsert{p}), Sv.Server{Op.run(h, n), rev, ps}), n, Sp.Book.upserted(_, Op.book(h)))
+      upsert.goes(Shr.Read.share(Bk.Book.read(p)), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, n, h, us, kept)
     case Sv.Cmd.remove{+k0}:
       move.goes(Mv.Move.edit{[Inc.DefDelta.remove{k0}]}, n, h, us, Inc.Book.apply_deltas(Op.book(h), [Inc.DefDelta.remove{k0}]), kept, {==})
     case Sv.Cmd.compile{}:

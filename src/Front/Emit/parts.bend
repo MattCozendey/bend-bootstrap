@@ -21,6 +21,10 @@ import ./items.bend as I
 # after them. two: they are fields of a + value, so the source copies them
 type Chain is Data:
   Chain{n: Nat, cv: List<&2, U32>, two: Bool}
+  # the field of a Succ: a match on it takes the unit after it first, so that no arm of that match takes it
+  Chain.succ{cv: List<&2, U32>, two: Bool}
+  # the field of a Succ that a match took alone, with the unit after it gone: it splits no pair
+  Chain.held{two: Bool}
 
 # an argument: its quantity, its type, and its value when its parameter is specialized. Then x is a closed term, as the source has it
 type Pass is Data:
@@ -32,8 +36,13 @@ type Bound is Data:
   # a + let of the source that the kernel does not have (Ker.spent)
   Bound.spent{v: Kr.Ker}
 
+# the levels of the live arguments of the calls of k in a kernel, as Self.levels gives them
+type Selfs is Data:
+  Selfs{k: U32, ls: List<&2, U32>}
+
 type Res is Data:
-  Res.ker{o: Kr.Ker}
+  # c: the Selfs of o, when they are known
+  Res.ker{o: Kr.Ker, c: Maybe<&2, Selfs>}
   Res.name{n: U32}
   Res.args{xs: List<&2, Kr.Ker.Arg>}
   # a telescope that is open: its binders, its arguments and what is left of its type
@@ -43,7 +52,7 @@ type Res is Data:
 
 def Res.o(r: Res) -> Kr.Ker:
   match r:
-    case Res.ker{o}:
+    case Res.ker{o, _}:
       o
     case _:
       Kr.Ker.efq{}
@@ -107,7 +116,7 @@ def Res.bs(r: Res) -> List<&2, Bound>:
       Nil{}
 
 def ker(o: Kr.Ker) -> S.C(Res):
-  S.C.pure(Res, Res.ker{o})
+  S.C.pure(Res, Res.ker{o, None{}})
 
 def got(m: S.C(Res)) -> S.C(Kr.Ker):
   S.C.bind(Res, Kr.Ker, m, r => S.C.pure(Kr.Ker, Res.o(r)))
@@ -181,6 +190,8 @@ def Chains.next(fs: List<&2, Chain>) -> List<&2, Chain>:
   match fs:
     case Con{Chain{1n+n, cv, two}, r}:
       Con{Chain{n, cv, two}, r}
+    case Con{Chain.succ{cv, two}, r}:
+      Con{Chain{0n, cv, two}, r}
     case fs:
       fs
 
@@ -191,6 +202,10 @@ def Chains.two(fs: List<&2, Chain>, q: T.Quan) -> Bool:
       True{}
     case Con{Chain{_, _, two}, _} _:
       two
+    case Con{Chain.succ{_, two}, _} _:
+      two
+    case Con{Chain.held{two}, _} _:
+      two
     case _ _:
       False{}
 
@@ -198,6 +213,8 @@ def Chains.two(fs: List<&2, Chain>, q: T.Quan) -> Bool:
 def Chains.wrap(fs: List<&2, Chain>, o: Kr.Ker) -> Kr.Ker:
   match fs:
     case Nil{}:
+      o
+    case Con{Chain.held{_}, _}:
       o
     case _:
       Kr.Ker.prj{o}
@@ -640,9 +657,46 @@ def Bounds.hit(bs: List<&2, Bound>, +ls: List<&2, U32>) -> List<&2, U32>:
     case Con{_, r}:
       Bounds.hit(r, ls)
 
-# the lets that a self-call in f takes as they are: their places
-def Bounds.taken(bs: List<&2, Bound>, f: Kr.Ker, self: U32) -> List<&2, U32>:
-  Bounds.hit(bs, Self.levels(f, self, Nil{}))
+def Selfs.if(hit: Bool, ls: List<&2, U32>, o: Kr.Ker, +k: U32) -> List<&2, U32>:
+  match hit:
+    case True{}:
+      ls
+    case False{}:
+      Self.levels(o, k, Nil{})
+
+# Self.levels of the kernel of r for the calls of k, which r may know already
+def Res.levels(r: Res, +k: U32) -> List<&2, U32>:
+  match r:
+    case Res.ker{o, Some{Selfs{j, ls}}}:
+      Selfs.if(U32.is_eq(j, k), ls, o, k)
+    case r:
+      Self.levels(Res.o(r), k, Nil{})
+
+# the same when live, and else none
+def Res.live(live: Bool, r: Res, +k: U32) -> List<&2, U32>:
+  match live:
+    case True{}:
+      Res.levels(r, k)
+    case False{}:
+      Nil{}
+
+# ls, with Self.levels of the lets of bs that Bounds.wrap keeps
+def Bounds.levels(bs: List<&2, Bound>, +k: U32, ls: List<&2, U32>) -> List<&2, U32>:
+  match bs:
+    case Nil{}:
+      ls
+    case Con{Bound{_, _, v, _}, r}:
+      Self.levels(v, k, Bounds.levels(r, k, ls))
+    case Con{Bound.spent{_}, r}:
+      Bounds.levels(r, k, ls)
+
+# the lets bs around o, whose Selfs for k are ls when live; the result knows its own
+def Bounds.done(live: Bool, +bs: List<&2, Bound>, o: Kr.Ker, +k: U32, ls: List<&2, U32>) -> Res:
+  match live:
+    case True{}:
+      Res.ker{Bounds.wrap(bs, o), Some{Selfs{k, Bounds.levels(bs, k, ls)}}}
+    case False{}:
+      Res.ker{Bounds.wrap(bs, o), None{}}
 
 # the environment e, where each of the lets bs is the next level
 def Lets.levels(bs: T.Term, +d: U32, e: T.Term) -> T.Term:

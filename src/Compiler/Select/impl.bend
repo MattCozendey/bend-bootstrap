@@ -65,8 +65,15 @@ def Rt.box(s: Nt.Special) -> Nat:
       41n
 
 # collect, and go on with a function of n words
-def Rt.collect(n: Nat) -> Nat:
-  Nat.add(42n, n)
+def Rt.collect.if(few: Bool, +n: Nat) -> Nat:
+  match few:
+    case True{}:
+      Nat.add(42n, n)
+    case False{}:
+      Nat.add(86n, n)
+
+def Rt.collect(+n: Nat) -> Nat:
+  Rt.collect.if(Nat.is_lt(n, 25n), n)
 
 # the head and the tail of a list; the list of a value and a list
 def Rt.head() -> Nat:
@@ -942,22 +949,29 @@ def Fn.num(f: Nt.Fn) -> Nat:
     case Nt.Fn.rt{u}:
       u
 
-def Code.frames(c: Fl.Code, us: List<&2, Nat>) -> List<&2, Nat>:
-  match c:
-    case Fl.Code.op{_, d}:
-      Code.frames(d, us)
-    case Fl.Code.push{f, _, d}:
-      Con{Fn.num(f), Code.frames(d, us)}
-    case Fl.Code.data{_, d}:
-      Code.frames(d, us)
-    case Fl.Code.norm{_, d}:
-      Code.frames(d, us)
-    case Fl.Code.arm{_, _, _, h, _, m}:
-      Code.frames(h, Code.frames(m, us))
-    case Fl.Code.test{_, _, _, h, m}:
-      Code.frames(h, Code.frames(m, us))
-    case _:
+# z: how deep it reads. A code deeper than that is no walk, which is far less deep, so it gives
+# more frames than a walk has
+def Code.frames(z: Nat, c: Fl.Code, us: List<&2, Nat>) -> List<&2, Nat>:
+  match z c:
+    case 0n _:
+      [0n, 0n, 0n]
+    case 1n+p Fl.Code.op{_, d}:
+      Code.frames(p, d, us)
+    case 1n+p Fl.Code.push{f, _, d}:
+      Con{Fn.num(f), Code.frames(p, d, us)}
+    case 1n+p Fl.Code.data{_, d}:
+      Code.frames(p, d, us)
+    case 1n+p Fl.Code.norm{_, d}:
+      Code.frames(p, d, us)
+    case 1n+(+p) Fl.Code.arm{_, _, _, h, _, m}:
+      Code.frames(p, h, Code.frames(p, m, us))
+    case 1n+(+p) Fl.Code.test{_, _, _, h, m}:
+      Code.frames(p, h, Code.frames(p, m, us))
+    case _ _:
       us
+
+def Walk.depth() -> Nat:
+  32n
 
 # where the frame of a size goes with one that is no number
 def Code.other(c: Fl.Code) -> Nt.Fn:
@@ -1002,7 +1016,7 @@ def Walk.sure(+t: Walk, h: Nt.Home, bs: List<&2, Fl.Block>, b: Fl.Block) -> Walk
 def Walk.of(+h: Nt.Home, +bs: List<&2, Fl.Block>, +b: Fl.Block) -> Walk:
   match b:
     case Fl.Block{f, w, n, +c}:
-      Walk.sure(Walk.guess(n, Code.frames(c, Nil{}), bs), h, bs, Fl.Block{f, w, n, c})
+      Walk.sure(Walk.guess(n, Code.frames(Walk.depth(), c, Nil{}), bs), h, bs, Fl.Block{f, w, n, c})
 
 def Blocks.home(bs: List<&2, Fl.Block>) -> Nt.Home:
   match bs:

@@ -222,6 +222,8 @@ def jump.ok(i: Maybe<&2, Fc.Info>, +b: Bool, +k: List<&2, Word(8n)>, +E: D.Env, 
         jump.of(b, Fc.Info{ds, w, Some{Fc.Body.val{x}}, a, il}, k, E, kn, r, xs, gs, x, {==}))
     case Some{Fc.Info{_, _, Some{Fc.Body{_, _}}, _, _}}:
       Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}}, y, gs), y, h)
+    case Some{Fc.Info{_, _, Some{Fc.Body.rec{_, _}}, _, _}}:
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}}, y, gs), y, h)
     case Some{Fc.Info{_, _, None{}, _, _}}:
       Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}}, y, gs), y, h)
     case None{}:

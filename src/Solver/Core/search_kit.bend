@@ -327,6 +327,11 @@ def Reg.ways() -> U32:
 def Reg.near() -> U32:
   38
 
+# 1 when a hypothesis of the goal says that a variable that is below an argument of the goal is a constructor: then
+# Known of search_close.bend goes below the arguments of a call
+def Reg.subst() -> U32:
+  41
+
 # the mark of the last path in the classes
 def Reg.marks() -> U32:
   50
@@ -417,7 +422,7 @@ def Norm(n: Nat, q: Q, +t: U32) -> Q & U32:
 # the normal form of t, or t when that takes too many steps
 def Q.norm(q: Q, +t: U32) -> Q & U32:
   On(Q & U32, Q.get(q, Reg.norm()), q => +most =>
-  On(Q & U32, Within(q, most, q => Norm(40n, q, t)), q => +r =>
+  On(Q & U32, Within(q, most, q => Norm(200n, q, t)), q => +r =>
   If(Q & U32, is_some(r), q,
     q => (q, r),
     q => On(Q & U32, Q.get(q, Reg.ask()), q => +ask =>

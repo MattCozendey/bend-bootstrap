@@ -309,6 +309,8 @@ def fork.to(f: Dr.Fork, -o: Fl.Code, -h: Fl.Code, -m: Fl.Code, -cx: Dr.Ctx, -td:
       (b, c)
     case Dr.Fork.arm{_, _, _}:
       (b, (a, c))
+    case Dr.Fork.num{_, _}:
+      (b, c)
 
 # the second way, after the first one gave the code c at the world w
 def fork.of(+f: Dr.Fork, +o: Fl.Code, +c: Fl.Code, r: Dr.Driven, -cx: Dr.Ctx, +t: Dr.Tpl, +lo: Nat, -w0: Dr.World, +w: Dr.World, y: W.World.grows(w0, w), a: Code.to(o, cx, W.World.todos(w)), b: Code.to(c, cx, W.World.todos(w)), k: Driven.good(r, cx, t, lo, w)) ->

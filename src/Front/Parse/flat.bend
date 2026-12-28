@@ -326,8 +326,9 @@ type Job is Data:
   # the match on es with the cases rs
   Job.match{es: T.Term, rs: T.Term, vs: T.Term}
   # the match on e, the binder x, whose cases are the literals ls (each less d) and then pv. es and vs: the other columns, and
-  # the binders after x
-  Job.lad{x: U32, xq: T.Quan, e: T.Term, es: T.Term, vs: T.Term, ls: List<&2, Lit>, pv: T.Term, d: U32}
+  # the binders after x. z: a match around it took Zero, so the arm of Zero after a Succ is gone: no case is left for it, and
+  # the cases of pv there would only be written out to be dropped (Rest.dead of ../Emit/impl.bend)
+  Job.lad{x: U32, xq: T.Quan, e: T.Term, es: T.Term, vs: T.Term, ls: List<&2, Lit>, pv: T.Term, d: U32, z: Bool}
   # the same: c is the first constructor of the first column; at: where vs has what is matched
   Job.split{es: T.Term, rs: T.Term, vs: T.Term, c: Maybe<&2, T.Term>, at: Maybe<&2, Nat>}
   Job.body{b: T.Term, vs: T.Term}
@@ -339,7 +340,7 @@ def Job.of(b: T.Term, vs: T.Term) -> Job:
 def Job.lad.of(xs: T.Term, es: T.Term, vs: T.Term, ls: List<&2, Lit>, pv: T.Term, d: U32) -> Job:
   match xs:
     case T.Arg{T.Pva{+y, yq}, _}:
-      Job.lad{y, yq, T.Var{y}, es, vs, ls, pv, d}
+      Job.lad{y, yq, T.Var{y}, es, vs, ls, pv, d, False{}}
     case _:
       Job.match{es, pv, vs}
 
@@ -378,27 +379,27 @@ def Flat.go(n: Nat, j: Job) -> S.P(T.Term):
     # a constructor at the next binder
     case 1n++p Job.split{T.Arg{+e, +es}, +rs, T.Arg{T.Pva{+x, +xq}, +vs}, Some{T.Ctr{+k, ys}}, Some{0n}}:
       S.P.if(T.Term, Lits.is(rs),
-        u => Flat.go(p, Job.lad{x, xq, e, es, vs, Lits.mins(List.sort(~Lit, ~Lit.le, Lits.of(rs, x, 0))), Lits.rest(rs), 0}),
+        u => Flat.go(p, Job.lad{x, xq, e, es, vs, Lits.mins(List.sort(~Lit, ~Lit.le, Lits.of(rs, x, 0))), Lits.rest(rs), 0, False{}}),
         u => do S.P<T.Term>:
           +xs : T.Term <- Fields.vars(ys, Rows.mark(rs, xq))
           h : T.Term <- Flat.go(p, Job.match{T.Term.cat(Patt.term(xs), es), Rows.take(rs, k, xs, x, T.Ctr{k, xs}), T.Term.cat(xs, vs)})
           m : T.Term <- Flat.go(p, Job.match{T.Arg{e, es}, Rows.drop(rs, k), T.Arg{T.Pva{x, xq}, vs}})
           return T.Mat{k, h, m})
     # a ladder with no literal left
-    case 1n++p Job.lad{+x, +xq, +e, +es, +vs, Nil{}, +pv, _}:
+    case 1n++p Job.lad{+x, +xq, +e, +es, +vs, Nil{}, +pv, _, _}:
       Flat.go(p, Job.match{T.Arg{e, es}, pv, T.Arg{T.Pva{x, xq}, vs}})
     # the first case is a literal d, or a literal above d is before it
-    case 1n++p Job.lad{+x, +xq, +e, +es, +vs, Con{Lit{+v, +i, +ps, +f, +j}, +r}, +pv, +d}:
+    case 1n++p Job.lad{+x, +xq, +e, +es, +vs, Con{Lit{+v, +i, +ps, +f, +j}, +r}, +pv, +d, +z}:
       +ls = {Con{Lit{v, i, ps, f, j}, r} : List<&2, Lit>}
       S.P.if(T.Term, Bool.and(U32.is_eq(v, d), U32.is_lt(i, Lits.min(r))),
         u => do S.P<T.Term>:
           h : T.Term <- Flat.go(p, Job.match{es, Lits.zeros(ls, d, False{}, Rows.take(pv, X.K.Zero, T.End{}, x, T.Ctr{X.K.Zero, T.End{}})), vs})
-          o : T.Term <- Flat.go(p, Job.lad{x, xq, e, es, vs, Lits.after(ls, d), pv, d})
+          o : T.Term <- Flat.go(p, Job.lad{x, xq, e, es, vs, Lits.after(ls, d), pv, d, True{}})
           return T.Mat{X.K.Zero, h, o},
         u => do S.P<T.Term>:
           +xs : T.Term <- Fields.vars(T.Term.args1(T.Nul{}), Rows.mark(pv, xq))
           h : T.Term <- Flat.go(p, Job.lad.of(xs, es, vs, Lits.after(ls, d), Rows.take(pv, X.K.Succ, xs, x, T.Ctr{X.K.Succ, xs}), U32.add(d, 1)))
-          o : T.Term <- Flat.go(p, Job.match{T.Arg{e, es}, Lits.zeros(ls, d, True{}, pv), T.Arg{T.Pva{x, xq}, vs}})
+          o : T.Term <- S.P.if(T.Term, z, u => S.P.pure(T.Term, T.Efq{}), u => Flat.go(p, Job.match{T.Arg{e, es}, Lits.zeros(ls, d, True{}, pv), T.Arg{T.Pva{x, xq}, vs}}))
           return T.Mat{X.K.Succ, h, o})
     # the binders before the matched one close first
     case 1n+p Job.split{es, rs, +vs, _, at}:

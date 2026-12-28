@@ -1410,6 +1410,9 @@ def Eight.is_eq(a1: U32, b1: U32, c1: U32, d1: U32, e1: U32, f1: U32, g1: U32, h
   Bool.and(Bool.and(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2))),
     Bool.and(Bool.and(U32.is_eq(e1, e2), U32.is_eq(f1, f2)), Bool.and(U32.is_eq(g1, g2), U32.is_eq(h1, h2))))
 
+def Half.is_eq(a1: U32, b1: U32, c1: U32, d1: U32, a2: U32, b2: U32, c2: U32, d2: U32) -> Bool:
+  Bool.and(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2)))
+
 # whether two parts are the same, the places of their names too
 def Part.is_eq(p: Ob.Part, q: Ob.Part) -> Bool:
   match p q:
@@ -1417,7 +1420,15 @@ def Part.is_eq(p: Ob.Part, q: Ob.Part) -> Bool:
       U32.is_eq(a, b)
     case Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} Ob.Part.eight{a2, b2, c2, d2, e2, f2, g2, h2}:
       Eight.is_eq(a1, b1, c1, d1, e1, f1, g1, h1, a2, b2, c2, d2, e2, f2, g2, h2)
+    case Ob.Part.half{a1, b1, c1, d1} Ob.Part.half{a2, b2, c2, d2}:
+      Half.is_eq(a1, b1, c1, d1, a2, b2, c2, d2)
+    case Ob.Part.pair{a1, b1} Ob.Part.pair{a2, b2}:
+      Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2))
     case Ob.Part.byte{a} Ob.Part.byte{b}:
+      U32.is_eq(a, b)
+    case Ob.Part.two{a} Ob.Part.two{b}:
+      U32.is_eq(a, b)
+    case Ob.Part.three{a} Ob.Part.three{b}:
       U32.is_eq(a, b)
     case Ob.Part.fn{s, a, u} Ob.Part.fn{t, b, v}:
       Same.if(Place.is_eq(a, b), x => Same.if(Nt.Side.is_eq(s, t), y => Nat.is_eq(u, v)))
@@ -2114,7 +2125,15 @@ def Parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
       Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1}, +ps2} Con{Ob.Part.eight{a2, b2, c2, d2, e2, f2, g2, h2}, +qs2}:
       Same.if(Eight.is_eq(a1, b1, c1, d1, e1, f1, g1, h1, a2, b2, c2, d2, e2, f2, g2, h2), y => Parts.same(ps2, qs2, t, u))
+    case Con{Ob.Part.half{a1, b1, c1, d1}, +ps2} Con{Ob.Part.half{a2, b2, c2, d2}, +qs2}:
+      Same.if(Half.is_eq(a1, b1, c1, d1, a2, b2, c2, d2), y => Parts.same(ps2, qs2, t, u))
+    case Con{Ob.Part.pair{a1, b1}, +ps2} Con{Ob.Part.pair{a2, b2}, +qs2}:
+      Same.if(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.byte{a}, +ps2} Con{Ob.Part.byte{b}, +qs2}:
+      Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
+    case Con{Ob.Part.two{a}, +ps2} Con{Ob.Part.two{b}, +qs2}:
+      Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
+    case Con{Ob.Part.three{a}, +ps2} Con{Ob.Part.three{b}, +qs2}:
       Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.fn{r, p, x}, +ps2} Con{Ob.Part.fn{s, q, y}, +qs2}:
       Same.if(U32.is_eq(Ob.Rows.fn(r, p, x, t), Ob.Rows.fn(s, q, y, u)), z => Parts.same(ps2, qs2, t, u))

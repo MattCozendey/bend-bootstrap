@@ -237,13 +237,13 @@ def turn.le(y: Rt.Layout, +h: {Turn.test(y) == True{} : Bool}) -> Sp.Le(Nat.mul(
 
 def Again.u32(+b: U32, +c: U32) -> U32:
   +s = U32.add(b, c)
-  U32.add(U32.add(s, s), 72)
+  U32.add(U32.add(s, s), 126)
 
 def Again.test(y: Rt.Layout, +k: U32) -> Bool:
   match y:
     case Rt.Layout{_, +b, +c, _, _, _, _}:
       +s = U32.add(b, c)
-      Sum.fits(b, c) && (Sum.fits(s, s) && (Sum.fits(U32.add(s, s), 72) && U32.is_le(Again.u32(b, c), k)))
+      Sum.fits(b, c) && (Sum.fits(s, s) && (Sum.fits(U32.add(s, s), 126) && U32.is_le(Again.u32(b, c), k)))
 
 def again.le(y: Rt.Layout, +k: U32, +h: {Again.test(y, k) == True{} : Bool}) -> Sp.Le(Rt.Layout.again(y), U32.to_nat(k)):
   match y:
@@ -252,12 +252,12 @@ def again.le(y: Rt.Layout, +k: U32, +h: {Again.test(y, k) == True{} : Bool}) -> 
       +n = Nat.add(U32.to_nat(b), U32.to_nat(c))
       +t1 = Sum.fits(b, c)
       +t2 = Sum.fits(s, s)
-      +t3 = Sum.fits(U32.add(s, s), 72)
+      +t3 = Sum.fits(U32.add(s, s), 126)
       +t4 = U32.is_le(Again.u32(b, c), k)
       +r1 = K.and.r(t1, t2 && (t3 && t4), h)
       +r2 = K.and.r(t2, t3 && t4, r1)
       +e = sum(b, c, U32.to_nat(b), U32.to_nat(c), K.and.l(t1, t2 && (t3 && t4), h), {==}, {==})
-      %sum(U32.add(s, s), 72, Nat.mul(2n, n), 72n, K.and.l(t3, t4, r2), Double.eq(s, n, K.and.l(t2, t3 && t4, r1), e), {==}) : {Nat.is_le(_, U32.to_nat(k)) == True{} : Bool}
+      %sum(U32.add(s, s), 126, Nat.mul(2n, n), 126n, K.and.l(t3, t4, r2), Double.eq(s, n, K.and.l(t2, t3 && t4, r1), e), {==}) : {Nat.is_le(_, U32.to_nat(k)) == True{} : Bool}
       M.lit.le(Again.u32(b, c), k, K.and.r(t3, t4, r2))
 
 def fine(+y: Rt.Layout, h1: {Start.test(y) == True{} : Bool}, h2: {Spare.test(y) == True{} : Bool}, h3: {Nursery.test(y) == True{} : Bool}, h4: {Old.test(y) == True{} : Bool},
@@ -277,15 +277,15 @@ def Fixed.u32(y: Rt.Layout) -> U32:
   match y:
     case Rt.Layout{+a, +b, +c, +d, _, +f, _}:
       +s = U32.add(d, U32.add(b, c))
-      U32.add(U32.add(a, b), U32.add(U32.add(s, s), U32.add(144, Pages.words(U32.to_nat(f)))))
+      U32.add(U32.add(a, b), U32.add(U32.add(s, s), U32.add(240, Pages.words(U32.to_nat(f)))))
 
 def Fixed.test(y: Rt.Layout) -> Bool:
   match y:
     case Rt.Layout{+a, +b, +c, +d, _, +f, _}:
       +s = U32.add(d, U32.add(b, c))
       +g = Pages.words(U32.to_nat(f))
-      Sum.fits(U32.add(a, b), U32.add(U32.add(s, s), U32.add(144, g))) && (Sum.fits(a, b) && (Sum.fits(U32.add(s, s), U32.add(144, g)) &&
-        (Sum.fits(s, s) && (Sum.fits(d, U32.add(b, c)) && (Sum.fits(b, c) && (Sum.fits(144, g) && M.Times.fits(U32.to_nat(f), 8192)))))))
+      Sum.fits(U32.add(a, b), U32.add(U32.add(s, s), U32.add(240, g))) && (Sum.fits(a, b) && (Sum.fits(U32.add(s, s), U32.add(240, g)) &&
+        (Sum.fits(s, s) && (Sum.fits(d, U32.add(b, c)) && (Sum.fits(b, c) && (Sum.fits(240, g) && M.Times.fits(U32.to_nat(f), 8192)))))))
 
 def fixed.eq(y: Rt.Layout, +h: {Fixed.test(y) == True{} : Bool}) -> {U32.to_nat(Fixed.u32(y)) == Sp.Need.fixed(y) : Nat}:
   match y:
@@ -293,13 +293,13 @@ def fixed.eq(y: Rt.Layout, +h: {Fixed.test(y) == True{} : Bool}) -> {U32.to_nat(
       +s = U32.add(d, U32.add(b, c))
       +n = U32.to_nat(f)
       +g = Pages.words(n)
-      +t1 = Sum.fits(U32.add(a, b), U32.add(U32.add(s, s), U32.add(144, g)))
+      +t1 = Sum.fits(U32.add(a, b), U32.add(U32.add(s, s), U32.add(240, g)))
       +t2 = Sum.fits(a, b)
-      +t3 = Sum.fits(U32.add(s, s), U32.add(144, g))
+      +t3 = Sum.fits(U32.add(s, s), U32.add(240, g))
       +t4 = Sum.fits(s, s)
       +t5 = Sum.fits(d, U32.add(b, c))
       +t6 = Sum.fits(b, c)
-      +t7 = Sum.fits(144, g)
+      +t7 = Sum.fits(240, g)
       +t8 = M.Times.fits(n, 8192)
       +r1 = K.and.r(t1, t2 && (t3 && (t4 && (t5 && (t6 && (t7 && t8))))), h)
       +r2 = K.and.r(t2, t3 && (t4 && (t5 && (t6 && (t7 && t8)))), r1)
@@ -312,12 +312,12 @@ def fixed.eq(y: Rt.Layout, +h: {Fixed.test(y) == True{} : Bool}) -> {U32.to_nat(
       +z = Nat.mul(n, Nt.Page.words())
       +ex = sum(d, U32.add(b, c), U32.to_nat(d), Nat.add(U32.to_nat(b), U32.to_nat(c)), K.and.l(t5, t6 && (t7 && t8), r4), {==},
         sum(b, c, U32.to_nat(b), U32.to_nat(c), K.and.l(t6, t7 && t8, r5), {==}, {==}))
-      sum(U32.add(a, b), U32.add(U32.add(s, s), U32.add(144, g)), old, Nat.add(Nat.mul(2n, x), Nat.add(Nat.mul(6n, Sp.Roots.most()), z)),
+      sum(U32.add(a, b), U32.add(U32.add(s, s), U32.add(240, g)), old, Nat.add(Nat.mul(2n, x), Nat.add(Nat.mul(6n, Sp.Roots.most()), z)),
         K.and.l(t1, t2 && (t3 && (t4 && (t5 && (t6 && (t7 && t8))))), h),
         sum(a, b, U32.to_nat(a), U32.to_nat(b), K.and.l(t2, t3 && (t4 && (t5 && (t6 && (t7 && t8)))), r1), {==}, {==}),
-        sum(U32.add(s, s), U32.add(144, g), Nat.mul(2n, x), Nat.add(Nat.mul(6n, Sp.Roots.most()), z), K.and.l(t3, t4 && (t5 && (t6 && (t7 && t8))), r2),
+        sum(U32.add(s, s), U32.add(240, g), Nat.mul(2n, x), Nat.add(Nat.mul(6n, Sp.Roots.most()), z), K.and.l(t3, t4 && (t5 && (t6 && (t7 && t8))), r2),
           sum(s, s, x, Nat.add(x, 0n), K.and.l(t4, t5 && (t6 && (t7 && t8)), r3), ex, Equal.trans(Nat, U32.to_nat(s), x, Nat.add(x, 0n), ex, Equal.sym(Nat, Nat.add(x, 0n), x, K.add.zero(x)))),
-          sum(144, g, Nat.mul(6n, Sp.Roots.most()), z, K.and.l(t7, t8, r6), {==}, pages(n, K.and.r(t7, t8, r6)))))
+          sum(240, g, Nat.mul(6n, Sp.Roots.most()), z, K.and.l(t7, t8, r6), {==}, pages(n, K.and.r(t7, t8, r6)))))
 
 def fixed.le(+y: Rt.Layout, +k: U32, +h: {Fixed.test(y) == True{} : Bool}, g: {U32.is_le(Fixed.u32(y), k) == True{} : Bool}) -> Sp.Le(Sp.Need.fixed(y), U32.to_nat(k)):
   %fixed.eq(y, h) : {Nat.is_le(_, U32.to_nat(k)) == True{} : Bool}

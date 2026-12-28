@@ -68,11 +68,17 @@ def Table.add(+k: List<&2, Word(8n)>, +t: Nm.Trie<Place>) -> Added:
 # a part of the code
 type Part is Data:
   Part.byte{b: U32}
+  # the low two bytes of w, the lowest first; and its low three
+  Part.two{w: U32}
+  Part.three{w: U32}
   # four bytes, the first one lowest
   Part.four{w: U32}
   # the bytes of eight Part.four, the last one first, as in a list of parts: one cell in place of
   # eight, and of the list cells that hold them
   Part.eight{a: U32, b: U32, c: U32, d: U32, e: U32, f: U32, g: U32, h: U32}
+  # as Part.eight, of four and of two Part.four
+  Part.half{a: U32, b: U32, c: U32, d: U32}
+  Part.pair{a: U32, b: U32}
   # the number of the function u of the set s of the def at p, or of the label at p, in
   # 4 bytes; the same number as the first 4 bytes of a longer one
   Part.fn{s: Nt.Side, p: Place, u: Nat}
@@ -88,8 +94,16 @@ def Part.size(p: Part) -> Nat:
       1n
     case Part.ctor{_, _, _}:
       10n
+    case Part.two{_}:
+      2n
+    case Part.three{_}:
+      3n
     case Part.eight{_, _, _, _, _, _, _, _}:
       32n
+    case Part.half{_, _, _, _}:
+      16n
+    case Part.pair{_, _}:
+      8n
     case _:
       4n
 
@@ -149,9 +163,9 @@ def Wait.parts(n: Nat, +w: U32, ps: List<&2, Part>) -> List<&2, Part>:
     case 1n:
       Con{Part.byte{w}, ps}
     case 2n:
-      Con{Part.byte{U32.shrn(w, 8n)}, Con{Part.byte{w}, ps}}
+      Con{Part.two{w}, ps}
     case _:
-      Con{Part.byte{U32.shrn(w, 16n)}, Con{Part.byte{U32.shrn(w, 8n)}, Con{Part.byte{w}, ps}}}
+      Con{Part.three{w}, ps}
 
 def Out.part(r: Named, n: Nat, w: U32, ps: List<&2, Part>, size: Nat) -> Out:
   match r:
@@ -441,13 +455,23 @@ def Parts.back(ps: List<&2, Part>, r: List<&2, Part>) -> List<&2, Part>:
     case Con{p, rest}:
       Parts.back(rest, Con{p, r})
 
-# whether ps begins with eight Part.four
-def Parts.is_eight(ps: List<&2, Part>) -> Bool:
+# how many Part.four ps begins with, of eight, four and two
+type Shape is Data:
+  Shape.eight{}
+  Shape.half{}
+  Shape.pair{}
+  Shape.one{}
+
+def Parts.shape(ps: List<&2, Part>) -> Shape:
   match ps:
     case Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, _}}}}}}}}:
-      True{}
+      Shape.eight{}
+    case Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, Con{Part.four{_}, _}}}}:
+      Shape.half{}
+    case Con{Part.four{_}, Con{Part.four{_}, _}}:
+      Shape.pair{}
     case _:
-      False{}
+      Shape.one{}
 
 # the parts left to pack, and those packed, the last one first
 type Pack is Data:
@@ -471,18 +495,38 @@ def Parts.eight(ps: List<&2, Part>, r: List<&2, Part>) -> Pack:
     case _:
       Pack{ps, r}
 
-# the parts ps with each run of eight Part.four in one Part.eight, after those of r, which come
-# the last one first; n: how many parts may be left. eight: whether ps begins with eight Part.four.
-# A part that is in no such run stays the cell that it is
-def Parts.pack.go(n: Nat, eight: Bool, +ps: List<&2, Part>, r: List<&2, Part>) -> List<&2, Part>:
-  match n eight:
-    case 1n+m True{}:
+def Parts.half(ps: List<&2, Part>, r: List<&2, Part>) -> Pack:
+  match ps:
+    case Con{Part.four{a}, Con{Part.four{b}, Con{Part.four{c}, Con{Part.four{d}, rest}}}}:
+      Pack{rest, Con{Part.half{a, b, c, d}, r}}
+    case _:
+      Pack{ps, r}
+
+def Parts.pair(ps: List<&2, Part>, r: List<&2, Part>) -> Pack:
+  match ps:
+    case Con{Part.four{a}, Con{Part.four{b}, rest}}:
+      Pack{rest, Con{Part.pair{a, b}, r}}
+    case _:
+      Pack{ps, r}
+
+# the parts ps with the Part.four of each run in one Part.eight, Part.half and Part.pair, the
+# most it can, after those of r, which come the last one first; n: how many parts may be left. s:
+# the shape of ps. A part that is in no such run stays the cell that it is
+def Parts.pack.go(n: Nat, s: Shape, +ps: List<&2, Part>, r: List<&2, Part>) -> List<&2, Part>:
+  match n s:
+    case 1n+m Shape.eight{}:
       +k = Parts.eight(ps, r)
-      Parts.pack.go(m, Parts.is_eight(Pack.ps(k)), Pack.ps(k), Pack.r(k))
-    case 1n+m False{}:
+      Parts.pack.go(m, Parts.shape(Pack.ps(k)), Pack.ps(k), Pack.r(k))
+    case 1n+m Shape.half{}:
+      +k = Parts.half(ps, r)
+      Parts.pack.go(m, Parts.shape(Pack.ps(k)), Pack.ps(k), Pack.r(k))
+    case 1n+m Shape.pair{}:
+      +k = Parts.pair(ps, r)
+      Parts.pack.go(m, Parts.shape(Pack.ps(k)), Pack.ps(k), Pack.r(k))
+    case 1n+m Shape.one{}:
       match ps:
         case Con{p, +rest}:
-          Parts.pack.go(m, Parts.is_eight(rest), rest, Con{p, r})
+          Parts.pack.go(m, Parts.shape(rest), rest, Con{p, r})
         case Nil{}:
           Parts.back(r, Nil{})
     case 0n _:
@@ -490,7 +534,7 @@ def Parts.pack.go(n: Nat, eight: Bool, +ps: List<&2, Part>, r: List<&2, Part>) -
 
 # the parts ps of a body of n bytes, packed: a body has fewer parts than bytes, and one more
 def Parts.pack(+n: Nat, +ps: List<&2, Part>) -> List<&2, Part>:
-  Parts.pack.go(1n+n, Parts.is_eight(ps), ps, Nil{})
+  Parts.pack.go(1n+n, Parts.shape(ps), ps, Nil{})
 
 def Obj.with(o: Out, t: U32, n: Nat, size: Nat, bs: List<&2, Body>) -> Obj:
   match o:
@@ -632,8 +676,16 @@ def Parts.bytes(ps: List<&2, Part>, +t: Rows, r: List<&2, Word(8n)>) -> List<&2,
       Parts.bytes(rest, t, Four(w, r))
     case Con{Part.eight{a, b, c, d, e, f, g, h}, rest}:
       Parts.bytes(rest, t, Four(h, Four(g, Four(f, Four(e, Four(d, Four(c, Four(b, Four(a, r)))))))))
+    case Con{Part.half{a, b, c, d}, rest}:
+      Parts.bytes(rest, t, Four(d, Four(c, Four(b, Four(a, r)))))
+    case Con{Part.pair{a, b}, rest}:
+      Parts.bytes(rest, t, Four(b, Four(a, r)))
     case Con{Part.byte{b}, rest}:
       Parts.bytes(rest, t, By.Put(b, r))
+    case Con{Part.two{+w}, rest}:
+      Parts.bytes(rest, t, By.Put(w, By.Put(U32.shrn(w, 8n), r)))
+    case Con{Part.three{+w}, rest}:
+      Parts.bytes(rest, t, By.Put(w, By.Put(U32.shrn(w, 8n), By.Put(U32.shrn(w, 16n), r))))
     case Con{Part.fn{s, p, u}, rest}:
       Parts.bytes(rest, t, Leb4(Rows.fn(s, p, u, t), r))
     case Con{Part.kind{p}, rest}:

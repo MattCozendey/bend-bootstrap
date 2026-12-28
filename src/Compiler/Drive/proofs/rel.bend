@@ -585,6 +585,13 @@ def Way.arm(v: Maybe<&2, Fl.Val>, k: List<&2, Word(8n)>, n: Nat, env: Fl.Val) ->
     case None{}:
       Way.wrong{}
 
+def Way.num(v: Maybe<&2, Fl.Val>, t: Nt.Num, env: Fl.Val) -> Way:
+  match v:
+    case Some{u}:
+      Way.pick(Fl.Val.is_num(t, u), env)
+    case None{}:
+      Way.wrong{}
+
 def Fork.way.of(f: Dr.Fork, +env: Fl.Val) -> Way:
   match f:
     case Dr.Fork.test{r, a, b}:
@@ -593,6 +600,8 @@ def Fork.way.of(f: Dr.Fork, +env: Fl.Val) -> Way:
       Way.mat(Fl.Atom.val(env, a), k, env)
     case Dr.Fork.arm{a, k, n}:
       Way.arm(Fl.Atom.val(env, a), k, n, env)
+    case Dr.Fork.num{t, a}:
+      Way.num(Fl.Atom.val(env, a), t, env)
 
 def Way.if(fine: Bool, w: Way) -> Way:
   match fine:

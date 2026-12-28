@@ -48,9 +48,10 @@ type Layout is Data:
     # the most bytes that the host may give
     input: U32}
 
-# those of a module
+# those of a module: a nursery of 2 MiB moves 15% fewer words than one of 1 MiB in our
+# parser's run on src/main.bend, and a slack of 512 KiB costs no more than one of 8 MiB
 def Layout.main() -> Layout:
-  Layout{1024, 131072, 64, 262144, 17, 16, 134217727}
+  Layout{1024, 262144, 64, 65536, 33, 16, 134217727}
 
 def Layout.start(y: Layout) -> Nat:
   match y:
@@ -103,7 +104,7 @@ def Layout.lim(+y: Layout) -> Nat:
 # what a full collection takes besides two copies of the old space: twice the nursery
 # and the spare words, and three times the most words of a function
 def Layout.again(+y: Layout) -> Nat:
-  Nat.add(Nat.mul(2n, Nat.add(Layout.nursery(y), Layout.spare(y))), 72n)
+  Nat.add(Nat.mul(2n, Nat.add(Layout.nursery(y), Layout.spare(y))), 126n)
 
 # where Rt.strict puts the fields of a constructor
 def Strict.fields() -> Nat:
@@ -344,7 +345,7 @@ def Rt.follow() -> Nat:
 
 # the function that starts the program: the first one after those of the runtime
 def Rt.start() -> Nat:
-  111n
+  127n
 
 # a, n, i, v, p: the array a with v in place of the element i, in the arrays of the path p
 def Rt.tree.down() -> Nat:
@@ -1217,8 +1218,8 @@ def Fun.tree.size() -> Nt.Fun:
   +half = Go(Sl.Rt.tree.size(), [Sl.Exp.half(0n, True{}), Op.u32(Nt.Prim.u32_shl{}, n, n)])
   +next = If.rel(Nt.Rel.lt{}, n, W(Sl.Wd.of(Fl.Val.u32{2147483648})), half, none)
   +prod = {Nt.Ins.let{Op.u32(Nt.Prim.u32_mul{}, n, Sl.Exp.count(a)), If.rel(Nt.Rel.eq{}, L(2n), W(Sl.Wd.of(Fl.Val.u32{0})), none, Nt.Ins.ret{L(2n)})} : Nt.Ins}
-  Def(Sl.Rt.tree.size(), 2n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, One(), Nt.Ins.ret{Sl.Exp.count(a)}, prod),
-    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, Nt.Ins.ret{n}, If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, next, none))))
+  Def(Sl.Rt.tree.size(), 2n, If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, next, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, One(), Nt.Ins.ret{Sl.Exp.count(a)}, prod),
+    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, Nt.Ins.ret{n}, none))))
 
 # h, with half of n in the local l, when n is even and not 0; else none
 def Tree.half(+n: Nt.Exp, +l: Nat, h: Nt.Ins) -> Nt.Ins:
@@ -1259,8 +1260,8 @@ def Fun.tree.at() -> Nt.Fun:
   +i = L(2n)
   +none = Ret(Nt.Wd.none{})
   Def(Sl.Rt.tree.at(), 3n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, Sl.Exp.count(a), If.rel(Nt.Rel.lt{}, i, n, Tree.read(a, i, 3n), none), none),
-    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, If.rel(Nt.Rel.eq{}, n, One(), If.rel(Nt.Rel.eq{}, i, W(Sl.Wd.of(Fl.Val.u32{0})), Nt.Ins.let{Nt.Exp.load{a, 0n}, If1(Nt.Test.data{}, L(3n), Nt.Ins.ret{L(3n)}, none)}, none), none),
-      If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, Tree.half(n, 3n, If.rel(Nt.Rel.lt{}, i, L(3n), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 0n}, L(3n), i]), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 1n}, L(3n), Op.u32(Nt.Prim.u32_sub{}, i, L(3n))]))), none))))
+    If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, Tree.half(n, 3n, If.rel(Nt.Rel.lt{}, i, L(3n), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 0n}, L(3n), i]), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 1n}, L(3n), Op.u32(Nt.Prim.u32_sub{}, i, L(3n))]))),
+      If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, If.rel(Nt.Rel.eq{}, n, One(), If.rel(Nt.Rel.eq{}, i, W(Sl.Wd.of(Fl.Val.u32{0})), Nt.Ins.let{Nt.Exp.load{a, 0n}, If1(Nt.Test.data{}, L(3n), Nt.Ins.ret{L(3n)}, none)}, none), none), none))))
 
 # The path from an array down to a part of it: a cell for each array on the way, with its other half
 # and the rest of the path. It has the name of a tuple when the part is in the first half, and that
@@ -1494,7 +1495,7 @@ def Runtime.funs.with(+y: Layout, +z: Nat) -> List<&2, Nt.Fun>:
     Norm.of(Rt.strict(), 1n, A(Strict.fields()), 0n, Nt.Wd.odd{Pg.Program.name.unit()})],
     List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.blocks()),
       Con{Fun.box(Nt.Special.wcon{}, Pg.Program.name.wcon(), 2n), Con{Fun.box(Nt.Special.u32{}, Nt.Name.u32(), 1n),
-        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Fun.head(), Con{Fun.tail(), Con{Fun.cons(), Funs.array(y, z)}}}))}}))
+        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Fun.head(), Con{Fun.tail(), Con{Fun.cons(), List.append(&2, Nt.Fun, Funs.array(y, z), Funs.collect(16n, 25n))}}}))}}))
 
 def Runtime.funs.of(+y: Layout) -> List<&2, Nt.Fun>:
   Runtime.funs.with(y, Sweep.pages())

@@ -269,12 +269,13 @@ type Item is Data:
 
 type Head is Data:
   # c: the text after the imports
-  Head{ims: List<&2, Item>, c: X.Cur}
+  # ok: the text of no import line goes past the end of the file
+  Head{ims: List<&2, Item>, c: X.Cur, ok: Bool}
 
 def Head.push(i: Item, h: Head) -> Head:
   match h:
-    case Head{ims, c}:
-      Head{Con{i, ims}, c}
+    case Head{ims, c, ok}:
+      Head{Con{i, ims}, c, ok}
 
 def Head.if(c: Bool, yes: Unit -> Head, no: Unit -> Head) -> Head:
   match c:
@@ -287,22 +288,24 @@ type HeadJob is Data:
   HeadJob.line{}
   HeadJob.of{l: Line, n: Nat}
 
-# the imports from the line at c on. old: the text after the last import
-def Head.read(n: Nat, j: HeadJob, +c: X.Cur, +old: X.Cur) -> Head:
+# the imports from the line at c on, in a file of end bytes. old: the text after the last import
+def Head.read(n: Nat, j: HeadJob, +c: X.Cur, +old: X.Cur, +end: U32) -> Head:
   match n j:
     case 0n _:
-      Head{Nil{}, old}
+      Head{Nil{}, old, True{}}
     case 1n+p HeadJob.line{}:
       +l = Bytes.line(X.Cur.bs(c))
-      Head.if(U32.is_eq(X.Cur.peek(c), X.Code.end), u => Head{Nil{}, old},
-        u => Head.read(p, HeadJob.of{Line.of(Words.clean(Line.parts(l))), 1n+List.length(&2, Word(8n), l)}, c, old))
+      +m : Nat = 1n+List.length(&2, Word(8n), l)
+      Head.if(Bool.or(U32.is_eq(X.Cur.peek(c), X.Code.end), U32.is_ge(X.Cur.at(c), end)), u => Head{Nil{}, old, True{}},
+        u => Head.if(U32.is_gt(U32.add(X.Cur.at(c), U32.from_nat(m)), end), u => Head{Nil{}, old, False{}},
+          u => Head.read(p, HeadJob.of{Line.of(Words.clean(Line.parts(l))), m}, c, old, end)))
     case 1n+p HeadJob.of{Line.none{}, m}:
-      Head.read(p, HeadJob.line{}, X.Cur.move(m, c), old)
+      Head.read(p, HeadJob.line{}, X.Cur.move(m, c), old, end)
     case 1n+p HeadJob.of{Line.import{i}, m}:
       +d = X.Cur.move(m, c)
-      Head.push(Item{i, X.Cur.at(c)}, Head.read(p, HeadJob.line{}, d, d))
+      Head.push(Item{i, X.Cur.at(c)}, Head.read(p, HeadJob.line{}, d, d, end))
     case 1n+_ HeadJob.of{Line.end{}, _}:
-      Head{Nil{}, old}
+      Head{Nil{}, old, True{}}
 
 # The index of a file
 # -------------------
@@ -324,33 +327,81 @@ type Fix is Data:
 
 def Head.fix(h: Head) -> Fix:
   match h:
-    case Head{ims, c}:
+    case Head{ims, c, _}:
       Fix{ims, Cur.items(c)}
 
 # the index of the file of the bytes bs
 def Fix.of(bs: X.Bytes) -> Fix:
   +c = X.Cur.first(bs)
-  Head.fix(Head.read(1000000000n, HeadJob.line{}, c, c))
+  Head.fix(Head.read(1000000000n, HeadJob.line{}, c, c, 4294967295))
+
+def Fix.with(ims: List<&2, Item>, +at: U32, m: Maybe<&2, List<&2, I.Item>>) -> Maybe<&2, Fix>:
+  match m:
+    case Some{xs}:
+      Some{Fix{ims, Items.at(xs, at)}}
+    case None{}:
+      None{}
+
+def Head.fix.to(h: Head, +end: U32) -> Maybe<&2, Fix>:
+  match h:
+    case Head{ims, +c, True{}}:
+      Fix.with(ims, X.Cur.at(c), I.Index.to(X.Cur.bs(c), U32.sub(end, X.Cur.at(c))))
+    case Head{_, _, False{}}:
+      None{}
+
+# the index of the file of the first end bytes of bs, which go on with others; none when its last line has no end
+def Fix.to(bs: X.Bytes, +end: U32) -> Maybe<&2, Fix>:
+  +c = X.Cur.first(bs)
+  Head.fix.to(Head.read(1000000000n, HeadJob.line{}, c, c, end), end)
 
 # A file waits packed: only one that is open has its bytes as a list.
 
-# a part with its size before it, and what follows
-def Part.read(bs: X.Bytes) -> X.Cut:
+# a part, packed, the index of its text when it is asked for, and what follows
+type Slice is Data:
+  Slice{p: X.Pack, fix: Maybe<&2, Fix>, bs: X.Bytes}
+
+def Fix.or(m: Maybe<&2, Fix>, +p: X.Pack) -> Fix:
+  match m:
+    case Some{x}:
+      x
+    case None{}:
+      Fix.of(X.Pack.bytes(p, Nil{}))
+
+def Slice.of(c: X.Cut, m: Maybe<&2, Fix>) -> Slice:
+  match c:
+    case X.Cut{+p, bs}:
+      Slice{p, Some{Fix.or(m, p)}, bs}
+
+def Slice.cut(c: X.Cut) -> Slice:
+  match c:
+    case X.Cut{p, bs}:
+      Slice{p, None{}, bs}
+
+def Part.of(ix: Bool, +n: U32, +bs: X.Bytes) -> Slice:
+  match ix:
+    case True{}:
+      Slice.of(X.Pack.read(n, bs), Fix.to(bs, n))
+    case False{}:
+      Slice.cut(X.Pack.read(n, bs))
+
+# a part with its size before it, and what follows; with the index of its text when ix, read from the bytes before they
+# are packed
+def Part.read(ix: Bool, bs: X.Bytes) -> Slice:
   match bs:
     case Con{a, Con{b, Con{c, Con{d, r}}}}:
-      X.Pack.read(U32.to_nat(X.Bytes.four(a, b, c, d)), r, X.Pack.end{})
+      Part.of(ix, X.Bytes.four(a, b, c, d), r)
     case _:
-      X.Cut{X.Pack.end{}, Nil{}}
+      Slice{X.Pack.end{}, None{}, Nil{}}
 
 # the files, packed, and the index of each that is kept
 type Files is Data:
   Files{first: X.Bytes, all: Nm.Trie<X.Pack>, fixes: Nm.Trie<Fix>}
 
-def Fix.if(ix: Bool, +path: X.Bytes, +text: X.Pack, t: Nm.Trie<Fix>) -> Nm.Trie<Fix>:
-  match ix:
-    case True{}:
-      Nm.Trie.set(Fix, path, Some{Fix.of(X.Pack.bytes(text, Nil{}))}, t)
-    case False{}:
+def Fix.if(m: Maybe<&2, Fix>, +path: X.Bytes, t: Nm.Trie<Fix>) -> Nm.Trie<Fix>:
+  match m:
+    case Some{x}:
+      Nm.Trie.set(Fix, path, Some{x}, t)
+    case None{}:
       t
 
 def Files.first(+k: X.Bytes, old: X.Bytes) -> X.Bytes:
@@ -363,8 +414,8 @@ def Files.first(+k: X.Bytes, old: X.Bytes) -> X.Bytes:
 # what Files.read reads next
 type Part is Data:
   Part.path{bs: X.Bytes}
-  Part.text{path: X.Cut}
-  Part.done{path: X.Bytes, text: X.Cut}
+  Part.text{path: Slice}
+  Part.done{path: X.Bytes, text: Slice}
 
 # the files of a bundle, with the index of each when ix. first: the path of the first one
 def Files.read(n: Nat, j: Part, +ix: Bool, first: X.Bytes, all: Nm.Trie<X.Pack>, fixes: Nm.Trie<Fix>) -> Files:
@@ -374,11 +425,11 @@ def Files.read(n: Nat, j: Part, +ix: Bool, first: X.Bytes, all: Nm.Trie<X.Pack>,
     case 1n+_ Part.path{Nil{}}:
       Files{first, all, fixes}
     case 1n+p Part.path{bs}:
-      Files.read(p, Part.text{Part.read(bs)}, ix, first, all, fixes)
-    case 1n+p Part.text{X.Cut{path, bs}}:
-      Files.read(p, Part.done{X.Pack.bytes(path, Nil{}), Part.read(bs)}, ix, first, all, fixes)
-    case 1n+p Part.done{+path, X.Cut{+text, bs}}:
-      Files.read(p, Part.path{bs}, ix, Files.first(path, first), Nm.Trie.set(X.Pack, path, Some{text}, all), Fix.if(ix, path, text, fixes))
+      Files.read(p, Part.text{Part.read(False{}, bs)}, ix, first, all, fixes)
+    case 1n+p Part.text{Slice{path, _, bs}}:
+      Files.read(p, Part.done{X.Pack.bytes(path, Nil{}), Part.read(ix, bs)}, ix, first, all, fixes)
+    case 1n+p Part.done{+path, Slice{text, m, bs}}:
+      Files.read(p, Part.path{bs}, ix, Files.first(path, first), Nm.Trie.set(X.Pack, path, Some{text}, all), Fix.if(m, path, fixes))
 
 # Loading
 # =======
@@ -664,12 +715,12 @@ type Job is Data:
 
 def Job.of.head(path: X.Bytes, ns: X.Bytes, h: Head) -> Job:
   match h:
-    case Head{ims, c}:
+    case Head{ims, c, _}:
       Job.head{path, ns, ims, Nil{}, Body.cur{c}}
 
 def Job.of.text(path: X.Bytes, ns: X.Bytes, text: X.Pack) -> Job:
   +c = X.Cur.first(X.Pack.bytes(text, Nil{}))
-  Job.of.head(path, ns, Head.read(1000000000n, HeadJob.line{}, c, c))
+  Job.of.head(path, ns, Head.read(1000000000n, HeadJob.line{}, c, c, 4294967295))
 
 def Job.of.fix(m: Maybe<&2, Fix>, path: X.Bytes, ns: X.Bytes, text: X.Pack) -> Job:
   match m:
@@ -772,6 +823,10 @@ def Load.first(+f: Files, ix: Ix) -> Res:
 def Files.of(bs: X.Bytes) -> Files:
   Files.read(1000000000n, Part.path{bs}, False{}, Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{})
 
+# the same, with the index of each file
+def Files.indexed(bs: X.Bytes) -> Files:
+  Files.read(1000000000n, Part.path{bs}, True{}, Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{})
+
 # the declarations of the program in the bundle bs
 def Load.bundle(bs: X.Bytes) -> Res:
   Load.first(Files.of(bs), Ix.none{})
@@ -825,10 +880,14 @@ def Load.replay(ss: List<&2, Step>, x: Res, outer: List<&2, Load>, +k: Nm.Trie<L
     case Con{Step.hosted{}, _} Res.ok{_} Nil{}:
       Res.bad{Nil{}, 0, X.Bytes.of("the start of the host files")}
 
+# the declarations of the files f that the items k say are reached, from the walk ss of their index (Base first)
+def Load.kept(+f: Files, ss: List<&2, Step>, k: Nm.Trie<List<&2, U32>>) -> Res:
+  +all = Files.all(f)
+  Load.replay(ss, Res.ok{Load.start(f, Ix.none{})}, Nil{}, k, all)
+
 # the declarations of the files f that the names roots need, from the walk ss of their index (Base first)
 def Load.keep(+f: Files, +ss: List<&2, Step>, +roots: List<&2, X.Bytes>) -> Res:
-  +all = Files.all(f)
-  Load.replay(ss, Res.ok{Load.start(f, Ix.none{})}, Nil{}, R.Reach.of(Steps.scans(ss), all, roots), all)
+  Load.kept(f, ss, R.Reach.of(Steps.scans(ss), Files.all(f), roots))
 
 def Load.reach.of(r: Res, +f: Files, +roots: List<&2, X.Bytes>) -> Res:
   match r:
@@ -839,7 +898,7 @@ def Load.reach.of(r: Res, +f: Files, +roots: List<&2, X.Bytes>) -> Res:
 
 # the declarations of the program in the bundle bs that the names roots of its first file need (Front/Load/reach.bend)
 def Load.bundle.reach(bs: X.Bytes, +roots: List<&2, X.Bytes>) -> Res:
-  +f = Files.of(bs)
+  +f = Files.indexed(bs)
   Load.reach.of(Load.first(f, Ix.of(f)), f, roots)
 
 # What a session keeps
@@ -851,10 +910,12 @@ def Load.bundle.reach(bs: X.Bytes, +roots: List<&2, X.Bytes>) -> Res:
 
 type Kept is Data:
   Kept{f: Files, scans: Maybe<&2, List<&2, Step>>}
+  # Only the most recent request retains its answer. An edit drops it before updating the index.
+  Kept.last{f: Files, ss: List<&2, Step>, roots: List<&2, X.Bytes>, answer: Res}
 
 # the files of the bundle bs, each with its index, and no steps yet
 def Kept.first(bs: X.Bytes) -> Kept:
-  Kept{Files.read(1000000000n, Part.path{bs}, True{}, Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{}), None{}}
+  Kept{Files.indexed(bs), None{}}
 
 def Files.set(f: Files, +path: X.Bytes, +bs: X.Bytes, +x: Fix) -> Files:
   match f:
@@ -920,12 +981,18 @@ def Steps.edit(m: Maybe<&2, List<&2, Step>>, same: Bool, +path: X.Bytes, +x: Fix
     case _ _:
       None{}
 
-# the file path has the bytes bs now
+def Kept.change(+f: Files, m: Maybe<&2, List<&2, Step>>, +path: X.Bytes, +bs: X.Bytes) -> Kept:
+  +x = Fix.of(bs)
+  +had = Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, Files.all(f)))
+  +same = Bool.and(had, Fix.same(Nm.Trie.get(Fix, path, Files.fixes(f)), x))
+  Kept{Files.set(f, path, bs, x), Steps.edit(m, same, path, x)}
+
 def Kept.edit(k: Kept, +path: X.Bytes, +bs: X.Bytes) -> Kept:
   match k:
     case Kept{+f, m}:
-      +x = Fix.of(bs)
-      Kept{Files.set(f, path, bs, x), Steps.edit(m, Fix.same(Nm.Trie.get(Fix, path, Files.fixes(f)), x), path, x)}
+      Kept.change(f, m, path, bs)
+    case Kept.last{+f, ss, _, _}:
+      Kept.change(f, Some{ss}, path, bs)
 
 # the walk of the index of the files f, Base first
 def Scans.of(r: Res) -> Maybe<&2, List<&2, Step>>:
@@ -945,9 +1012,26 @@ type Asked is Data:
 def Ask.with(m: Maybe<&2, List<&2, Step>>, +f: Files, +roots: List<&2, X.Bytes>) -> Asked:
   match m:
     case Some{+ss}:
-      Asked{Kept{f, Some{ss}}, Load.keep(f, ss, roots)}
+      +r = Load.keep(f, ss, roots)
+      Asked{Kept.last{f, ss, roots, r}, r}
     case None{}:
       Asked{Kept{f, None{}}, Load.reach.of(Load.first(f, Ix.of(f)), f, roots)}
+
+def Roots.same(a: List<&2, X.Bytes>, b: List<&2, X.Bytes>) -> Bool:
+  match a b:
+    case Nil{} Nil{}:
+      True{}
+    case Con{x, xs} Con{y, ys}:
+      X.Bool.and_then(Sd.Name.is_eq(x, y), u => Roots.same(xs, ys))
+    case _ _:
+      False{}
+
+def Ask.again(same: Bool, +f: Files, +ss: List<&2, Step>, +prior: List<&2, X.Bytes>, +r: Res, +roots: List<&2, X.Bytes>) -> Asked:
+  match same:
+    case True{}:
+      Asked{Kept.last{f, ss, prior, r}, r}
+    case False{}:
+      Ask.with(Some{ss}, f, roots)
 
 # the declarations of the files of k that the names roots need, as Load.bundle.reach gives them
 def Front.ask(k: Kept, +roots: List<&2, X.Bytes>) -> Asked:
@@ -956,9 +1040,13 @@ def Front.ask(k: Kept, +roots: List<&2, X.Bytes>) -> Asked:
       Ask.with(Some{ss}, f, roots)
     case Kept{+f, None{}}:
       Ask.with(Files.scans(f), f, roots)
+    case Kept.last{+f, +ss, +prior, +r}:
+      Ask.again(Roots.same(prior, roots), f, ss, prior, r, roots)
 
 def Kept.f(k: Kept) -> Files:
   match k:
+    case Kept.last{f, _, _, _}:
+      f
     case Kept{f, _}:
       f
 

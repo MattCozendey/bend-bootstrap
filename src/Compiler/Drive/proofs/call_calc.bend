@@ -37,6 +37,7 @@ import ./call_does.bend as Do
 import ./call_fit.bend as Fi
 import ./call_form.bend as Cf
 import ./call_ret.bend as Re
+import ./call_state.bend as Cs
 
 # All arguments
 # -------------
@@ -173,8 +174,26 @@ def guard.ent(e0: Dr.Ent, +i: Nat, +u: Nt.Num, +a: Fl.Atom, +run: Dr.Run, +fs: L
             (Equal.trans(Bool, Fl.Val.is_term(w), Ks.Val.is_term(v), True{}, V.val.term(R.Cx.env(x), w, v, d), ent.term(Dr.Ent{Some{a}, nd, so, up}, x, i, env, r, v, k2)),
               guard.if(Fl.Val.is_num(u, w), u, w, a, nd, so, up, i, run, fs, t, o, x, env, r, n, h, v, q, e, d, g, k2, {==})))))
 
+# the way of a test of a number: s1 when it is one, s2 when not
+def pick.num(c: Bool, -x: R.Cx, +env: Fl.Val, -s1: Dr.St, -s2: Dr.St, d: R.Data.if(c, R.Right(s1, x, env), Unit), no: R.Right(s2, x, env)) -> R.Way.is(R.Way.pick(c, env), x, env, s1, s2):
+  match c:
+    case True{}:
+      d
+    case False{}:
+      no
+
+def fork.num(v: Maybe<&2, Fl.Val>, +u: Nt.Num, +env: Fl.Val, -x: R.Cx, -s1: Dr.St, -s2: Dr.St, g: R.Guard.is(v, u, x, env, s1), no: R.Right(s2, x, env)) ->
+  R.Way.is(R.Way.if(Fl.Val.is_term(Maybe.default(&2, Fl.Val, v, Fl.Val.nil{})), R.Way.num(v, u, env)), x, env, s1, s2):
+  match v:
+    case Some{+w}:
+      (+c, d) = g
+      %Equal.sym(Bool, Fl.Val.is_term(w), True{}, c) : R.Way.is(R.Way.if(_, R.Way.num(Some{w}, u, env)), x, env, s1, s2)
+      pick.num(Fl.Val.is_num(u, w), x, env, s1, s2, d, no)
+    case None{}:
+      Empty.absurd(R.Way.is(R.Way.if(Fl.Val.is_term(Fl.Val.nil{}), R.Way.num(None{}, u, env)), x, env, s1, s2), g)
+
 def ask.if(b: Bool, +i: Nat, +u: Nt.Num, +a: Fl.Atom, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n), k: Fi.Asks(t, i, a, x, r),
-  e: {Dr.Mode.has_plain(o) == b : Bool}) -> A.Maybe.right(Dr.St.arith.ask(b, Dr.St.names(Dr.St{run, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent.num(Dr.Tab.at(t, i), u))), i, u, a), x, env):
+  e: {Dr.Mode.has_plain(o) == b : Bool}) -> A.Maybe.right(Dr.St.arith.ask(b, Dr.St.names(Dr.St{run, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent.num(Dr.Tab.at(t, i), u))), i, u, a, Dr.St{run, fs, t, o}), x, env):
   match b:
     case True{}:
       (+v, p) = k
@@ -184,7 +203,12 @@ def ask.if(b: Bool, +i: Nat, +u: Nt.Num, +a: Fl.Atom, +run: Dr.Run, +fs: List<&2
         tb => _ => _ => _ => _ => pl => (Equal.trans(Bool, R.Cx.plain(x), Dr.Mode.has_plain(o), True{}, Equal.sym(Bool, Dr.Mode.has_plain(o), R.Cx.plain(x), pl), e),
           guard.ent(Dr.Tab.at(t, i), i, u, a, run, fs, t, o, x, env, r, n, h, v, q, qa, g, T.tab.at(t, x, env, r, tb, i, v, q))))
     case False{}:
-      Unit{}
+      (+v, p) = k
+      (+q, p2) = p
+      (qa, g) = p2
+      fork.num(Fl.Atom.val(env, a), u, env, x, Dr.St.names(Dr.St{run, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent.num(Dr.Tab.at(t, i), u))), Dr.St.stay(Dr.St{run, fs, t, o}),
+        guard.ent(Dr.Tab.at(t, i), i, u, a, run, fs, t, o, x, env, r, n, h, v, q, qa, g, T.tab.at(t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n, h), i, v, q)),
+        (r, (n, Cs.stay.ok(Dr.St{run, fs, t, o}, x, env, r, n, h))))
 
 # The operation
 # -------------

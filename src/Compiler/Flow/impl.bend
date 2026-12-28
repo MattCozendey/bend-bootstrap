@@ -1403,7 +1403,7 @@ def Held.fits(n: Nat) -> Bool:
 def Way.fits(w: Way, n: Nat) -> Bool:
   match w:
     case Way.run{}:
-      Nat.is_le(n, 23n)
+      Nat.is_le(n, 39n)
     case _:
       Held.fits(n)
 

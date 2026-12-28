@@ -430,6 +430,8 @@ def put(e: Nt.Exp, +at: Em.At, +ps: Is(), +us: Vs(), +c: Ad.Cx, +n: Nat, +h: Ok(
       op.at(Nt.Op.adr{}, x, y, at, ps, us, c, n, h, Em.Exp.put(Nt.Exp.op{Nt.Op.adr{}, x, y}, at, ps), v, put(x, at, After(Nt.Op.adr{}, y, at, ps), us, c, n, h, op.vx(Nt.Op.adr{}, x, y, n, v)), put(y, at, Em.Op.fin(Nt.Op.adr{}, Em.At.tmp(at), ps), Con{Op.Op.wide(Nt.Op.adr{}), us}, c, n, h, op.vy(Nt.Op.adr{}, x, y, n, v)), {==})
     case Nt.Exp.op{Nt.Op.fwd{}, +x, +y}:
       op.at(Nt.Op.fwd{}, x, y, at, ps, us, c, n, h, Em.Exp.put(Nt.Exp.op{Nt.Op.fwd{}, x, y}, at, ps), v, put(x, at, After(Nt.Op.fwd{}, y, at, ps), us, c, n, h, op.vx(Nt.Op.fwd{}, x, y, n, v)), put(y, at, Em.Op.fin(Nt.Op.fwd{}, Em.At.tmp(at), ps), Con{Op.Op.wide(Nt.Op.fwd{}), us}, c, n, h, op.vy(Nt.Op.fwd{}, x, y, n, v)), {==})
+    case Nt.Exp.op{Nt.Op.u32_of_num{}, +x, +y}:
+      op.at(Nt.Op.u32_of_num{}, x, y, at, ps, us, c, n, h, Em.Exp.put(Nt.Exp.op{Nt.Op.u32_of_num{}, x, y}, at, ps), v, put(x, at, After(Nt.Op.u32_of_num{}, y, at, ps), us, c, n, h, op.vx(Nt.Op.u32_of_num{}, x, y, n, v)), put(y, at, Em.Op.fin(Nt.Op.u32_of_num{}, Em.At.tmp(at), ps), Con{Op.Op.wide(Nt.Op.u32_of_num{}), us}, c, n, h, op.vy(Nt.Op.u32_of_num{}, x, y, n, v)), {==})
     case Nt.Exp.op{Nt.Op.size{}, +x, +y}:
       op.at(Nt.Op.size{}, x, y, at, ps, us, c, n, h, Em.Exp.put(Nt.Exp.op{Nt.Op.size{}, x, y}, at, ps), v, put(x, at, After(Nt.Op.size{}, y, at, ps), us, c, n, h, op.vx(Nt.Op.size{}, x, y, n, v)), put(y, at, Em.Op.fin(Nt.Op.size{}, Em.At.tmp(at), ps), Con{Op.Op.wide(Nt.Op.size{}), us}, c, n, h, op.vy(Nt.Op.size{}, x, y, n, v)), {==})
     case Nt.Exp.op{Nt.Op.plus{}, +x, Nt.Exp.imm{Nt.Wd.num{+j}}}:

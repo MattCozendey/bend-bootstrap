@@ -357,14 +357,23 @@ type Cut is Data:
   Cut{p: Pack, bs: Bytes}
 
 # p with the first n bytes of bs after it, and the others
-def Pack.read(n: Nat, bs: Bytes, p: Pack) -> Cut:
+def Pack.ones(n: Nat, bs: Bytes, p: Pack) -> Cut:
   match n bs:
-    case 8n+m Con{a, Con{b, Con{c, Con{d, Con{e, Con{f, Con{g, Con{h, r}}}}}}}}:
-      Pack.read(m, r, Pack.eight{Bytes.four(a, b, c, d), Bytes.four(e, f, g, h), p})
     case 1n+m Con{b, r}:
-      Pack.read(m, r, Pack.one{b, p})
+      Pack.ones(m, r, Pack.one{b, p})
     case _ bs:
       Cut{p, bs}
+
+# p with the first q times 8 bytes of bs, and then the n next ones, after it, and the others
+def Pack.eights(q: Nat, +n: Nat, bs: Bytes, p: Pack) -> Cut:
+  match q bs:
+    case 1n+m Con{a, Con{b, Con{c, Con{d, Con{e, Con{f, Con{g, Con{h, r}}}}}}}}:
+      Pack.eights(m, n, r, Pack.eight{Bytes.four(a, b, c, d), Bytes.four(e, f, g, h), p})
+    case _ bs:
+      Pack.ones(n, bs, p)
+
+def Pack.read(+n: U32, bs: Bytes) -> Cut:
+  Pack.eights(U32.to_nat(U32.shrn(n, 3n)), U32.to_nat(U32.and(n, 7)), bs, Pack.end{})
 
 def Bool.and_then(a: Bool, b: Unit -> Bool) -> Bool:
   match a:
@@ -373,13 +382,18 @@ def Bool.and_then(a: Bool, b: Unit -> Bool) -> Bool:
     case False{}:
       False{}
 
-def Cut.pack(c: Cut) -> Pack:
-  match c:
-    case Cut{p, _}:
+# p with all bytes of bs after it: Pack.read of them all, with no count of them first
+def Pack.all(bs: Bytes, p: Pack) -> Pack:
+  match bs:
+    case Con{a, Con{b, Con{c, Con{d, Con{e, Con{f, Con{g, Con{h, r}}}}}}}}:
+      Pack.all(r, Pack.eight{Bytes.four(a, b, c, d), Bytes.four(e, f, g, h), p})
+    case Con{b, r}:
+      Pack.all(r, Pack.one{b, p})
+    case Nil{}:
       p
 
 def Pack.of(+k: Bytes) -> Pack:
-  Cut.pack(Pack.read(List.length(&2, Word(8n), k), k, Pack.end{}))
+  Pack.all(k, Pack.end{})
 
 def Pack.is_eq(a: Pack, b: Pack) -> Bool:
   match a b:

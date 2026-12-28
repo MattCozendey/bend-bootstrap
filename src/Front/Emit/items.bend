@@ -161,14 +161,16 @@ def Cols.lower(cols: T.Term) -> S.C(T.Term):
       S.C.pure(T.Term, T.End{})
 
 # the key of k at cols, or of the group of k
-def Item.key(g: Bool, k: U32, cols: T.Term, any: Bool) -> S.C(U32):
+def Item.key(g: Bool, k: U32, cols: T.Term, any: Bool, cs: X.Bytes) -> S.C(U32):
   match g any:
     case False{} False{}:
       S.C.pure(U32, k)
     case False{} True{}:
-      S.C.key(K.tag(4, K.num(k, Cols.key(cols, Nil{}))))
-    case True{} _:
+      S.C.key(K.tag(4, K.num(k, cs)))
+    case True{} False{}:
       S.C.key(K.tag(5, K.num(k, Cols.key(cols, Nil{}))))
+    case True{} True{}:
+      S.C.key(K.tag(5, K.num(k, cs)))
 
 def Cols.tag(cols: T.Term) -> X.Bytes:
   match cols:
@@ -268,19 +270,38 @@ def Arg.ask(+x: T.Term, v: T.Term, +A: T.Term, +k: U32) -> S.C(Unit):
       m : S.Em <- Em.get
       Em.set(Em.asked(m, key, S.Item{key, k, False{}, T.At{x, A}})))
 
-# whether the key of cols is small enough, when there is a ~ argument in it
-def Cols.small(any: Bool, +cols: T.Term) -> Bool:
+# whether bs has fewer than n bytes, with no look past the n-th
+def Bytes.fewer(n: Nat, bs: X.Bytes) -> Bool:
+  match n bs:
+    case 0n _:
+      False{}
+    case 1n+p Nil{}:
+      True{}
+    case 1n+p Con{_, r}:
+      Bytes.fewer(p, r)
+
+# the key of cols when there is a ~ argument in it, which the item needs: it is made once
+def Cols.keyed(any: Bool, cols: T.Term) -> X.Bytes:
   match any:
+    case True{}:
+      Cols.key(cols, Nil{})
+    case False{}:
+      Nil{}
+
+# whether the key of cols is small enough, when there is a ~ argument in it
+def Cols.small(any: Bool, +cs: X.Bytes) -> Bool:
+  match any:
+    case True{}:
+      Bytes.fewer(262144n, cs)
     case False{}:
       True{}
-    case True{}:
-      Nat.is_lt(List.length(&2, Word(8n), Cols.key(cols, Nil{})), 262144n)
 
 def Item.of(+g: Bool, +k: U32, +cols: T.Term) -> S.C(S.Item):
   +any = Cols.any(cols)
+  +cs = Cols.keyed(any, cols)
   do S.C<S.Item>:
-    Going.need(Cols.small(any, cols), "a ~ argument that stops growing")
-    +key : U32 <- Item.key(g, k, cols, any)
+    Going.need(Cols.small(any, cs), "a ~ argument that stops growing")
+    +key : U32 <- Item.key(g, k, cols, any, cs)
     return S.Item{key, k, g, cols}
 
 # Going out

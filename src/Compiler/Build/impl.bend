@@ -104,6 +104,10 @@ type Iface is Data:
 
 def Iface.of(i: Fc.Info, d: Bk.Def) -> Iface:
   match i:
+    # the names of a def that calls itself would fill the scope, and only a call that knows all
+    # its arguments goes into its body
+    case Fc.Info{ds, w, Some{Fc.Body.rec{z, e}}, a, c}:
+      Iface{Fc.Info{ds, w, Some{Fc.Body.rec{z, e}}, a, c}, Nil{}}
     case Fc.Info{ds, w, Some{b}, a, c}:
       Iface{Fc.Info{ds, w, Some{b}, a, c}, Def.names(d)}
     case Fc.Info{ds, w, None{}, a, c}:

@@ -572,6 +572,8 @@ def exp(e: Nt.Exp, +at: Em.At, +ps: Is(), +xs: N.Keys(), +h: Exp.only(e, xs), g:
       K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.adr{}, x, y}, at, ps), xs), h)
     case Nt.Exp.op{Nt.Op.fwd{}, +x, +y}:
       K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.fwd{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.u32_of_num{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.u32_of_num{}, x, y}, at, ps), xs), h)
     case Nt.Exp.op{Nt.Op.size{}, +x, +y}:
       K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.size{}, x, y}, at, ps), xs), h)
     case Nt.Exp.op{Nt.Op.plus{}, +x, +y}:

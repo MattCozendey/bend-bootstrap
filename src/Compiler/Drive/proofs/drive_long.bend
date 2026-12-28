@@ -325,6 +325,13 @@ def arm.going(v: Maybe<&2, Fl.Val>, k: List<&2, Word(8n)>, n: Nat, +env: Fl.Val,
     case None{}:
       Unit{}
 
+def num.going(v: Maybe<&2, Fl.Val>, t: Nt.Num, -env: Fl.Val, -env0: Fl.Val, m: T.Longer(env0, env)) -> Going(R.Way.num(v, t, env), env0):
+  match v:
+    case Some{u}:
+      pick.going(Fl.Val.is_num(t, u), env, env0, m)
+    case None{}:
+      Unit{}
+
 def if.going(fine: Bool, w: R.Way, -env0: Fl.Val, h: Going(w, env0)) -> Going(R.Way.if(fine, w), env0):
   match fine:
     case True{}:
@@ -341,3 +348,5 @@ def fork.going(f: Dr.Fork, +env: Fl.Val, +env0: Fl.Val, m: T.Longer(env0, env)) 
       if.going(Fl.Atom.is_term(env, a), R.Way.mat(Fl.Atom.val(env, a), k, env), env0, mat.going(Fl.Atom.val(env, a), k, env, env0, m))
     case Dr.Fork.arm{+a, +k, +n}:
       arm.going(Fl.Atom.val(env, a), k, n, env, env0, m)
+    case Dr.Fork.num{+t, +a}:
+      if.going(Fl.Atom.is_term(env, a), R.Way.num(Fl.Atom.val(env, a), t, env), env0, num.going(Fl.Atom.val(env, a), t, env, env0, m))

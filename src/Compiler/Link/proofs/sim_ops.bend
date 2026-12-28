@@ -450,6 +450,8 @@ def mid(o: Nt.Op, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: 
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Op.fwd{}:
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Op.u32_of_num{}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Op.half{}:
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Op.words{}:
@@ -574,6 +576,8 @@ def fin(o: Nt.Op, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: 
       Ot.adr(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
     case Nt.Op.fwd{}:
       Ot.fwd(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
+    case Nt.Op.u32_of_num{}:
+      Ot.u32_of_num(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
     case Nt.Op.cons{}:
       Wo.cons(y, x, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, ry, e, f)
     case Nt.Op.snoc{}:

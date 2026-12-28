@@ -19,6 +19,7 @@
 import Base
 import ./Compiler/impl.bend as C
 import ./Compiler/proof.bend as P
+import ./Compiler/Facts/proofs/types_law.bend as TypesProof
 import ./Compiler/Build/proof.bend as BuildProof
 import ./Compiler/Build/proofs/walk_orig.bend as OriginProof
 import ./Incremental/Engine/proof.bend as IncrementalProof
@@ -29,7 +30,10 @@ import ./Solver/Program/proofs/main.bend as SolverProgram
 import ./Solver/Core/proofs/solver_ties.bend as SolverTies
 import ./Solver/Core/proofs/seal_proof.bend as SealProof
 import ./Theory/proofs/part_whole.bend as TheoryProof
+import ./Theory/proofs/specs.bend as SpecsProof
+import ./Solver/Core/proofs/fv.bend as FvProof
 import ./Front/Gate/proof.bend as GateProof
+import ./Front/Load/proofs.bend as LoadProof
 import ./Front/Emit/proofs/uses.bend as EmitUses
 import ./front.bend as Front
 

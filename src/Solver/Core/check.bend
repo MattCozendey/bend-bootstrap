@@ -933,10 +933,23 @@ def Arg.go(way: Nat, s: S.St, c: Cx, x: U32, d: U32, p: U32, +e: List<&2, U32>) 
     case _:
       Got{s, p, Con{S.RFL(), e}}
 
+# no: the index 0 is surely not in p, so p does not need the value of the argument
+def Arg.lacks(o: S.St & Bool, +r: U32, c: Cx, x: U32, d: U32, p: U32, e: List<&2, U32>) -> Got:
+  (s, no) = o
+  Arg.go(Bool.pick(Nat, U32.is_zero(r), 0n, Bool.pick(Nat, Bool.not(no), 1n, 2n)), s, c, x, d, p, e)
+
+# named: the type p may need the value of the argument
+def Arg.named(named: Bool, s: S.St, +r: U32, c: Cx, x: U32, d: U32, +p: U32, e: List<&2, U32>) -> Got:
+  match named:
+    case True{}:
+      Arg.lacks(E.Lacks.of(s, p), r, c, x, d, p, e)
+    case False{}:
+      Arg.go(Bool.pick(Nat, U32.is_zero(r), 0n, 2n), s, c, x, d, p, e)
+
 def Arg.next(g: Got, c: Cx, x: U32, named: Bool, d: U32, p: U32, e: List<&2, U32>) -> Got:
   match g:
     case Got{s, r, _}:
-      Arg.go(Bool.pick(Nat, U32.is_zero(r), 0n, Bool.pick(Nat, named, 1n, 2n)), s, c, x, d, p, e)
+      Arg.named(named, s, r, c, x, d, p, e)
 
 def Got.is(r: S.St & Bool) -> Got:
   (s, ok) = r

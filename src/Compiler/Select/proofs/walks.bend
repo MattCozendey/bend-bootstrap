@@ -142,7 +142,7 @@ def sure.made(z: Bool, +t: Sl.Walk, +h: Nt.Home, +all: List<&2, Fl.Block>, +b: F
 def block.made(b: Fl.Block, +h: Nt.Home, +all: List<&2, Fl.Block>) -> Made(h, all, b, Sl.Fun.walk(Sl.Walk.of(h, all, b), b)):
   match b:
     case Fl.Block{+f, +w, +n, +c}:
-      +t = Sl.Walk.guess(n, Sl.Code.frames(c, Nil{}), all)
+      +t = Sl.Walk.guess(n, Sl.Code.frames(Sl.Walk.depth(), c, Nil{}), all)
       sure.made(Sl.Walk.is(t, h, all, Fl.Block{f, w, n, c}), t, h, all, Fl.Block{f, w, n, c}, {==})
 
 def Each(+h: Nt.Home, +all: List<&2, Fl.Block>, bs: List<&2, Fl.Block>, fs: List<&2, Nt.Fun>) -> Data:

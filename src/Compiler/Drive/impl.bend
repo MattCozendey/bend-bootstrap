@@ -249,6 +249,8 @@ type Fork is Data:
   Fork.mat{a: Fl.Atom, k: List<&2, Word(8n)>}
   # whether the constructor a is k with n fields
   Fork.arm{a: Fl.Atom, k: List<&2, Word(8n)>, n: Nat}
+  # whether a is a number of the kind t
+  Fork.num{t: Nt.Num, a: Fl.Atom}
 
 # a frame: the block of the template h, which gets the values as
 type Push is Data:
@@ -319,6 +321,8 @@ def Fork.code(f: Fork, o: Fl.Code, h: Fl.Code, m: Fl.Code) -> Fl.Code:
       Fl.Code.mat{a, k, h, m}
     case Fork.arm{a, k, n}:
       Fl.Code.arm{a, k, n, h, o, m}
+    case Fork.num{t, a}:
+      Fl.Code.num{t, a, h, m}
 
 # Symbols and names
 # -----------------
@@ -2370,7 +2374,7 @@ def St.tail(+s: St, go: Bool, ss: List<&2, Sym>, f: Fin) -> Act:
 
 # how many values a jump may give
 def Jump.limit() -> Nat:
-  22n
+  38n
 
 def Loc.is_eq(a: Fl.Atom, b: Fl.Atom) -> Bool:
   match a b:
@@ -3251,12 +3255,19 @@ def Ent.num(e: Ent, t: Nt.Num) -> Ent:
     case Ent{at, nd, _, up}:
       Ent{at, nd, Sort.num{t}, up}
 
-def St.arith.ask(plain: Bool, s: St, i: Nat, t: Nt.Num, a: Fl.Atom) -> Maybe<&2, Act>:
+def St.stay(s: St) -> St:
+  match s:
+    case St{r, fs, t, Mode{tk, sh, _, sl, pl, go, ev}}:
+      St{r, fs, t, Mode{tk, sh, True{}, sl, pl, go, ev}}
+
+# s: the state once the name i is a number of the kind t; s0: the call. Without a plain
+# version, a test goes on with s, or with the call that stays
+def St.arith.ask(plain: Bool, s: St, i: Nat, t: Nt.Num, a: Fl.Atom, s0: St) -> Maybe<&2, Act>:
   match plain:
     case True{}:
       Some{Act.guard{t, a, s}}
     case False{}:
-      None{}
+      Some{Act.fork{Fork.num{t, a}, s, St.stay(s0)}}
 
 # the call s of a def that is the arithmetic d on the arguments xs of the kinds
 # ts; None{}: it stays a call
@@ -3269,7 +3280,7 @@ def St.arith.of(f: Fit, d: Fc.Does, ts: List<&2, Nt.Num>, xs: List<&2, Sym>, +s:
     case Fit.miss{i}:
       Some{Act.step{St.task(s, i)}}
     case Fit.ask{+i, +t, a}:
-      St.arith.ask(Mode.has_plain(St.mode(s)), St.names(s, Tab.set(St.tab(s), i, Ent.num(Tab.at(St.tab(s), i), t))), i, t, a)
+      St.arith.ask(Mode.has_plain(St.mode(s)), St.names(s, Tab.set(St.tab(s), i, Ent.num(Tab.at(St.tab(s), i), t))), i, t, a, s)
 
 def St.arith.word(small: Bool, +ts: List<&2, Nt.Num>, d: Fc.Does, +xs: List<&2, Sym>, +s: St) -> Maybe<&2, Act>:
   match small:
@@ -3385,7 +3396,7 @@ def St.form.of(f: Fit, g: Fc.Form, xs: List<&2, Sym>, +s: St) -> Maybe<&2, Act>:
     case Fit.miss{i}:
       Some{Act.step{St.task(s, i)}}
     case Fit.ask{+i, +t, a}:
-      St.arith.ask(Mode.has_plain(St.mode(s)), St.names(s, Tab.set(St.tab(s), i, Ent.num(Tab.at(St.tab(s), i), t))), i, t, a)
+      St.arith.ask(Mode.has_plain(St.mode(s)), St.names(s, Tab.set(St.tab(s), i, Ent.num(Tab.at(St.tab(s), i), t))), i, t, a, s)
 
 def St.form(ys: Maybe<&2, List<&2, Sym>>, ts: List<&2, Nt.Num>, g: Fc.Form, +s: St) -> Maybe<&2, Act>:
   match ys:
@@ -3400,6 +3411,14 @@ def St.sized(h: Maybe<&2, Fc.Shape>, xs: List<&2, Sym>, s: St) -> Maybe<&2, Act>
       St.form(Pars.fit(ps, xs), Fc.Pars.nums(ps), g, s)
     case None{}:
       None{}
+
+# g, unless the call stays: a test found no number there
+def Arith.unless(stays: Bool, g: Maybe<&2, Fc.Arith>) -> Maybe<&2, Fc.Arith>:
+  match stays:
+    case True{}:
+      None{}
+    case False{}:
+      g
 
 def St.arith(g: Maybe<&2, Fc.Arith>, xs: List<&2, Sym>, +s: St) -> Maybe<&2, Act>:
   match g xs:
@@ -3530,11 +3549,6 @@ def St.enter(s: St, +c: Cd.Code, +e: List<&2, Sym>) -> St:
     case St{_, fs, t, +o}:
       St{Run.code{c, e}, fs, t, Mode.enter(o, Bool.or(Mode.is_shared(o), Bool.not(Code.is_small(c))), e)}
 
-def St.stay(s: St) -> St:
-  match s:
-    case St{r, fs, t, Mode{tk, sh, _, sl, pl, go, ev}}:
-      St{r, fs, t, Mode{tk, sh, True{}, sl, pl, go, ev}}
-
 # how the arguments of a call fit those that the def takes at once
 type Take is Data:
   # they are all of them
@@ -3615,11 +3629,27 @@ def St.inline(c: Maybe<&2, Cd.Code>, s: St, p: Sym) -> Act:
     case None{}:
       Act.fail{}
 
+# s has no name, and each Nat in it is at most 64: a def that calls itself on it ends in a few steps
+def Sym.is_closed(s: Sym) -> Bool:
+  match s:
+    case Sym.imm{Fl.Val.nat{n}}:
+      Nat.is_le(n, 64n)
+    case Sym.imm{Fl.Val.u32{_}}:
+      False{}
+    case Sym.imm{_}:
+      True{}
+    case Sym.con{a, b}:
+      Bool.and(Sym.is_closed(a), Sym.is_closed(b))
+    case Sym.nam{_}:
+      False{}
+
 # put a small def in place of its call s with the list p of arguments
-def St.small(b: Maybe<&2, Fc.Body>, stays: Bool, k: List<&2, Word(8n)>, p: Sym, +s: St) -> Maybe<&2, Act>:
+def St.small(b: Maybe<&2, Fc.Body>, stays: Bool, k: List<&2, Word(8n)>, +p: Sym, +s: St) -> Maybe<&2, Act>:
   match b stays:
     case Some{Fc.Body{z, Cd.Def.fun{_, _, c}}} False{}:
       Some{Act.ask{z, k, St.enter(s, c, [p]), St.stay(s)}}
+    case Some{Fc.Body.rec{z, Cd.Def.fun{_, _, c}}} False{}:
+      Act.if(Sym.is_closed(p), u => Act.ask{z, k, St.enter(s, c, [p]), St.stay(s)})
     case _ _:
       None{}
 
@@ -3685,6 +3715,8 @@ def Body.when(ok: Bool, b: Fc.Body) -> Maybe<&2, Fc.Body>:
 def Info.is_loop(i: Maybe<&2, Fc.Info>) -> Bool:
   match i:
     case Some{Fc.Info{_, _, None{}, None{}, c}}:
+      c
+    case Some{Fc.Info{_, _, Some{Fc.Body.rec{_, _}}, None{}, c}}:
       c
     case _:
       False{}
@@ -3768,7 +3800,7 @@ def St.args.some(runs: Cd.Def -> Bool, few: Bool, e: Bool, b: Maybe<&2, Fc.Body>
 def St.args.of(f: Take, i: Maybe<&2, Fc.Info>, +cx: Ctx, +s: St, +k: List<&2, Word(8n)>, +p: Sym) -> Act:
   match f i:
     case Take.all{+xs} Some{Fc.Info{+ds, _, b, +a, c}}:
-      Act.or(St.arith(a, xs, s), u => Act.or(St.small(Body.slow(a, b, d => Ctx.runs(cx, c, d), u => Syms.have_num(ds, xs, St.tab(s))), Mode.stays(St.mode(s)), k, p, s), u => St.self(Ctx.loop(cx, k, ds, xs, St.tab(s)), s, xs, k)))
+      Act.or(St.arith(Arith.unless(Mode.stays(St.mode(s)), a), xs, s), u => Act.or(St.small(Body.slow(a, b, d => Ctx.runs(cx, c, d), u => Syms.have_num(ds, xs, St.tab(s))), Mode.stays(St.mode(s)), k, p, s), u => St.self(Ctx.loop(cx, k, ds, xs, St.tab(s)), s, xs, k)))
     case Take.some{+m, p2, d, x} Some{Fc.Info{ds, n, b, _, c}}:
       St.args.some(d => Ctx.runs(cx, c, d), Nat.is_lt(m, n), Maybe.default(&2, Bool, List.get(&2, Bool, ds, 1n+m), False{}), b, s, k, p, d, p2, x)
     case _ i0:
@@ -5134,21 +5166,61 @@ def Chosen.go(r: Chosen, yes: St, no: St, next: St -> Chooser -> Driven) -> Driv
 type Acted is Data:
   Acted{a: Act, w: World}
 
+# at least how many acts are left when a path goes on with a copy of a block that it would
+# go to with frames of its own: a copy saves no frames, and costs only code
+def Recall.reserve() -> Nat:
+  U32.to_nat(10000)
+
+# whether the path of s goes on with a copy, in place of a jump that saves its older frames
+def Recall.copies.of(fs: List<&2, Fr>, w: World) -> Bool:
+  match fs w:
+    case Nil{} _:
+      False{}
+    case _ World{_, _, _, z, _}:
+      Nat.is_lt(Recall.reserve(), z)
+
+def Recall.copies(+s: St, w: World) -> Bool:
+  Recall.copies.of(Frs.older(St.frames(s)), w)
+
+# the path of s goes on with a copy, or to the block of the template t
+def Recall.go(copy: Bool, +s: St, +t: Tpl, as: List<&2, Fl.Atom>, w: World) -> Acted:
+  match copy:
+    case True{}:
+      Acted{Act.step{St.shared(s, False{})}, w}
+    case False{}:
+      Acted{Act.or(St.goto(s, t, as), u => Act.step{St.shared(s, False{})}), w}
+
 # h: what is known of the template t of the state s. The first path goes on; the
 # next ones go to its block
-def Recall.hit(h: Hit, +s: St, +t: Tpl, as: List<&2, Fl.Atom>, w: World) -> Acted:
+def Recall.hit(h: Hit, +s: St, +t: Tpl, as: List<&2, Fl.Atom>, +w: World) -> Acted:
   match h:
     case Hit.none{}:
       Acted{Act.step{St.shared(s, False{})}, World.memo(w, Tpl.hash(t), Memo.tpl{t, None{}})}
     case _:
-      Acted{Act.or(St.goto(s, t, as), u => Act.step{St.shared(s, False{})}), w}
+      Recall.go(Recall.copies(s, w), s, t, as, w)
+
+def Recall.boxes(copy: Bool, +s: St, w: World) -> Acted:
+  match copy:
+    case True{}:
+      Acted{Act.step{St.shared(s, False{})}, w}
+    case False{}:
+      Acted{Act.or(St.box(s), u => Act.step{St.shared(s, False{})}), w}
+
+# the same when a jump cannot give the values as: only a template that came before, a
+# round of a loop, goes into a frame; another path goes on where it is
+def Recall.box(h: Hit, +s: St, +t: Tpl, +w: World) -> Acted:
+  match h:
+    case Hit.none{}:
+      Acted{Act.step{St.shared(s, False{})}, World.memo(w, Tpl.hash(t), Memo.tpl{t, None{}})}
+    case _:
+      Recall.boxes(Recall.copies(s, w), s, w)
 
 def Recall.if(few: Bool, +s: St, +t: Tpl, as: List<&2, Fl.Atom>, +w: World) -> Acted:
   match few:
     case True{}:
       Recall.hit(World.find(w, t), s, t, as, w)
     case False{}:
-      Acted{Act.or(St.box(s), u => Act.step{St.shared(s, False{})}), w}
+      Recall.box(World.find(w, t), s, t, w)
 
 def Recall.made(m: Made, +s: St, w: World) -> Acted:
   match m:
@@ -6383,7 +6455,7 @@ def Growth.of(+z: Nat) -> Nat:
 
 # how many acts a def of the size z may take
 def Acts.of(+z: Nat) -> Nat:
-  Nat.add(U32.to_nat(20000), Nat.mul(U32.to_nat(200), z))
+  Nat.add(U32.to_nat(100000), Nat.mul(U32.to_nat(1000), z))
 
 # the oracle of a def of the size z, for n defs in place of their calls
 def Oracle.of(n: Nat, z: Nat) -> Oracle:

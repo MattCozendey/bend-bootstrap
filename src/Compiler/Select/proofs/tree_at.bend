@@ -87,8 +87,15 @@ def Node.in() -> Nt.Ins:
 def Node.test() -> Nt.Ins:
   Rt.If1(Tk.Node.test(), Rt.L(0n), Rt.Tree.half(Rt.L(1n), 3n, Node.in()), Tu.None.code())
 
+def Leaf.only() -> Nt.Ins:
+  Rt.If1(Tk.Leaf.test(), Rt.L(0n), Leaf.code(), Tu.None.code())
+
+def Half.code() -> Nt.Ins:
+  Rt.Tree.half(Rt.L(1n), 3n, Node.in())
+
+# of a cell, a node first: it is the case at each level but the last
 def Cell.code() -> Nt.Ins:
-  Rt.If1(Tk.Leaf.test(), Rt.L(0n), Leaf.code(), Node.test())
+  Rt.If1(Tk.Node.test(), Rt.L(0n), Half.code(), Leaf.only())
 
 def Code() -> Nt.Ins:
   Rt.If1(Nt.Test.arr{}, Rt.L(0n), Flat.code(), Cell.code())
@@ -340,24 +347,25 @@ def flat(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, 
 # An array that is no flat one
 # ----------------------------
 
-def cell.of(+e: Nat, +q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +deep: Tv.Deep(w), +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +n: Nat, +i: Nat, +fe: {N.fits(e, n) == True{} : Bool}, +fn: W.Fits(n), +fi: W.Fits(i), +steps: Gc.Le(Nat.add(e, 12n+Tu.End(h)), q), s: Tk.Sort(v, w), ih: Before(e, x, h)) ->
+def cell.of(+e: Nat, +q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +deep: Tv.Deep(w), +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +n: Nat, +i: Nat, +fe: {N.fits(e, n) == True{} : Bool}, +fn: W.Fits(n), +fi: W.Fits(i), +steps: Gc.Le(Nat.add(e, 12n+Tu.End(h)), q), s: Tk.Sort(v, w), ih: Before(e, x, h)) ->
   G(x, h, v, w, n, i, q, Cell.code()):
   match s:
     case Inl{Tuple{Tuple{+u, ev0}, t}}:
       +ev = {ev0 : {v == W.Leaf(u) : Fl.Val}}
-      Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, True{}, Tk.Leaf.test(), Rt.L(0n), Leaf.code(), Node.test(), Args(w, n, i), h, w, loc0(h, w, n, i), t,
+      +sn = Tk.exact.of(v, w, Sl.Name.node(), 2n, term, Tk.celled(h, v, w, term, deep, holds))
+      Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, False{}, Tk.Node.test(), Rt.L(0n), Half.code(), Leaf.only(), Args(w, n, i), h, w, loc0(h, w, n, i), (%ev : Tk.Says(Tk.Node.test(), w, Tf.Is(_, Sl.Name.node(), 2n)); sn),
+      Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, True{}, Tk.Leaf.test(), Rt.L(0n), Leaf.code(), Tu.None.code(), Args(w, n, i), h, w, loc0(h, w, n, i), t,
         (%Equal.sym(Fl.Val, v, W.Leaf(u), ev) : G(x, h, _, w, n, i, q, Leaf.code());
-          leaf(x, h, live, u, Tk.leaf.fine(u, (%ev : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good)), w, n, i, fn, fi, q, Tk.leaf.part(x, fine, h, live, u, w, deep, (%ev : Ss.Here.holds(h, Re.Tree.of(_), w); holds), Rt.L(0n), Args(w, n, i), loc0(h, w, n, i)), Ae.known(Nat.is_eq(n, 1n)))))
+          leaf(x, h, live, u, Tk.leaf.fine(u, (%ev : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good)), w, n, i, fn, fi, q, Tk.leaf.part(x, fine, h, live, u, w, deep, (%ev : Ss.Here.holds(h, Re.Tree.of(_), w); holds), Rt.L(0n), Args(w, n, i), loc0(h, w, n, i)), Ae.known(Nat.is_eq(n, 1n))))))
     case Inr{Tuple{no, Inl{Tuple{Tuple{+a, Tuple{+c, ev0}}, t}}}}:
       +ev = {ev0 : {v == W.Node(a, c) : Fl.Val}}
-      Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, False{}, Tk.Leaf.test(), Rt.L(0n), Leaf.code(), Node.test(), Args(w, n, i), h, w, loc0(h, w, n, i), no,
-        Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, True{}, Tk.Node.test(), Rt.L(0n), Rt.Tree.half(Rt.L(1n), 3n, Node.in()), Tu.None.code(), Args(w, n, i), h, w, loc0(h, w, n, i), t,
+        Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, True{}, Tk.Node.test(), Rt.L(0n), Half.code(), Leaf.only(), Args(w, n, i), h, w, loc0(h, w, n, i), t,
           (%Equal.sym(Fl.Val, v, W.Node(a, c), ev) : G(x, h, _, w, n, i, q, Rt.Tree.half(Rt.L(1n), 3n, Node.in()));
             Tu.half(r => Fd(x, h, Fl.Val.look(W.Node(a, c), n, i), r), x, q, n, fn, 3n, Args(w, n, i), h, Node.in(), loc1(h, w, n, i), {==}, {==},
-              node.in(Fl.Half.is(n, Nt.Nat.half(n)), e, q, x, fine, h, live, a, c, (%ev : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good), w, deep, (%ev : Ss.Here.holds(h, Re.Tree.of(_), w); holds), n, i, fe, fn, fi, steps, {==}, ih)))))
+              node.in(Fl.Half.is(n, Nt.Nat.half(n)), e, q, x, fine, h, live, a, c, (%ev : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good), w, deep, (%ev : Ss.Here.holds(h, Re.Tree.of(_), w); holds), n, i, fe, fn, fi, steps, {==}, ih))))
     case Inr{Tuple{no, Inr{Tuple{no2, Tuple{f1, f2}}}}}:
-      Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, False{}, Tk.Leaf.test(), Rt.L(0n), Leaf.code(), Node.test(), Args(w, n, i), h, w, loc0(h, w, n, i), no,
-        Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, False{}, Tk.Node.test(), Rt.L(0n), Rt.Tree.half(Rt.L(1n), 3n, Node.in()), Tu.None.code(), Args(w, n, i), h, w, loc0(h, w, n, i), no2,
+      Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, False{}, Tk.Node.test(), Rt.L(0n), Half.code(), Leaf.only(), Args(w, n, i), h, w, loc0(h, w, n, i), no2,
+        Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, False{}, Tk.Leaf.test(), Rt.L(0n), Leaf.code(), Tu.None.code(), Args(w, n, i), h, w, loc0(h, w, n, i), no,
           Tu.none.run(x, q, Sl.Row.most(), Args(w, n, i), h, live, Fl.Val.look(v, n, i), Tf.none.look(v, n, i, f1, f2))))
 
 def view(+e: Nat, +q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +n: Nat, +i: Nat, +fe: {N.fits(e, n) == True{} : Bool}, +fn: W.Fits(n), +fi: W.Fits(i), +steps: Gc.Le(Nat.add(e, 12n+Tu.End(h)), q), z: Tv.View(x, h, v, w), ih: Before(e, x, h)) ->
@@ -365,7 +373,7 @@ def view(+e: Nat, +q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live
   match z:
     case Inl{+deep}:
       Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, False{}, Nt.Test.arr{}, Rt.L(0n), Flat.code(), Cell.code(), Args(w, n, i), h, w, loc0(h, w, n, i), deep,
-        cell.of(e, q, x, fine, h, live, v, good, w, deep, holds, n, i, fe, fn, fi, steps, Tk.kind(h, v, w, term, good, deep, holds), ih))
+        cell.of(e, q, x, fine, h, live, v, term, good, w, deep, holds, n, i, fe, fn, fi, steps, Tk.kind(h, v, w, term, good, deep, holds), ih))
     case Inr{g}:
       flat(x, fine, h, live, room, v, good, w, n, fn, i, fi, q, L.lin([e, Tu.End(h), q], L.P{L.C{11n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.V{0n}, L.P{L.C{12n}, L.V{1n}}}, L.V{2n}}], (steps, Unit{}), {==}), g)
 

@@ -910,6 +910,8 @@ def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
       Put.low(ps)
     case Nt.Op.mul{}:
       Put.op(Opcode.mul{}, ps)
+    case Nt.Op.u32_of_num{}:
+      I64(Hi(Kind.u32(), Flag.data()), 0, Put.or(ps))
 
 # Expressions
 # -----------

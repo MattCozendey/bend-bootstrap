@@ -6,7 +6,7 @@ import ./impl.bend as L
 # =============================
 #
 # A state is good when the steps that it keeps, if any, are the ones that the walk of the index gives for its files. A
-# first state keeps none.
+# first state keeps none. A retained answer must be the fresh answer to exactly its stored roots.
 
 def Kept.Good(k: L.Kept) -> Type:
   match k:
@@ -14,6 +14,8 @@ def Kept.Good(k: L.Kept) -> Type:
       Unit
     case L.Kept{f, Some{ss}}:
       {L.Files.scans(f) == Some{ss} : Maybe<&2, List<&2, L.Step>>}
+    case L.Kept.last{f, ss, roots, r}:
+      {L.Files.scans(f) == Some{ss} : Maybe<&2, List<&2, L.Step>>} & {r == L.Fresh(f, roots) : L.Res}
 
 # LAW, a parse with kept files gives what a fresh one gives: for a good state k, a request for the names roots gives the
 # declarations that a fresh front gives for the files of k, and the state after it is good

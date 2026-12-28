@@ -38,7 +38,11 @@ def Told(i: Maybe<&2, Bd.Iface>, -j: Maybe<&2, Fc.Info>) -> Data:
 
 def iface.told(i: Fc.Info, +d: Bk.Def) -> Told(Some{Bd.Iface.of(i, d)}, Some{i}):
   match i:
-    case Fc.Info{_, _, Some{_}, _, _}:
+    case Fc.Info{_, _, Some{Fc.Body.rec{_, _}}, _, _}:
+      {==}
+    case Fc.Info{_, _, Some{Fc.Body{_, _}}, _, _}:
+      {==}
+    case Fc.Info{_, _, Some{Fc.Body.val{_}}, _, _}:
       {==}
     case Fc.Info{_, _, None{}, _, _}:
       {==}
