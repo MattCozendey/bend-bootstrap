@@ -67,7 +67,7 @@ def Newest(+es: List<&2, A.Blk>, +c: Nat, +j: Nat, +k: Nat, +z: Sp.Tree) -> Data
 
 # as Same, and w is a newest version
 def Top(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd) -> Data:
-  Sp.Alt(Sp.And(Mk.No.arr(v), {w == v : Nt.Wd}), Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Nat, c => Hp.Ex(Nat, j => Hp.Ex(Sp.Tree, z => Sp.And({v == Nt.Wd.arr{a, s, k, False{}} : Nt.Wd}, Sp.And({w == Nt.Wd.arr{c, j, k, False{}} : Nt.Wd}, Sp.And(A.Arr(ds, a, s, k, z), Newest(es, c, j, k, z)))))))))))
+  Sp.Alt(Sp.And(Mk.No.arr(v), {w == v : Nt.Wd}), Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Nat, c => Hp.Ex(Nat, j => Hp.Ex(Bool, u => Hp.Ex(Bool, u2 => Hp.Ex(Sp.Tree, z => Sp.And({v == Nt.Wd.arr{a, s, k, u} : Nt.Wd}, Sp.And({w == Nt.Wd.arr{c, j, k, u2} : Nt.Wd}, Sp.And(A.Arr(ds, a, s, k, z), Newest(es, c, j, k, z)))))))))))))
 
 def Tops(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, vs: List<&2, Nt.Wd>, ns: List<&2, Nt.Wd>) -> Data:
   match vs ns:
@@ -94,22 +94,22 @@ def top.same(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd, h
   match h:
     case Inl{x}:
       Inl{x}
-    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+z, Tuple{ev, Tuple{ew, Tuple{x, y}}}}}}}}}}:
-      Inr{(a, (s, (k, (c, (j, (z, (ev, (ew, (x, newest.arr(es, c, j, k, z, y))))))))))}
+    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+u, Tuple{+u2, Tuple{+z, Tuple{ev, Tuple{ew, Tuple{x, y}}}}}}}}}}}}:
+      Inr{(a, (s, (k, (c, (j, (u, (u2, (z, (ev, (ew, (x, newest.arr(es, c, j, k, z, y))))))))))))}
 
 def top.stay(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd, +st: Ad.Stay(ds, es), h: Top(d0, ds, v, w)) -> Top(d0, es, v, w):
   match h:
     case Inl{x}:
       Inl{x}
-    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+z, Tuple{ev, Tuple{ew, Tuple{x, y}}}}}}}}}}:
-      Inr{(a, (s, (k, (c, (j, (z, (ev, (ew, (x, newest.stay(ds, es, c, j, k, z, st, y))))))))))}
+    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+u, Tuple{+u2, Tuple{+z, Tuple{ev, Tuple{ew, Tuple{x, y}}}}}}}}}}}}:
+      Inr{(a, (s, (k, (c, (j, (u, (u2, (z, (ev, (ew, (x, newest.stay(ds, es, c, j, k, z, st, y))))))))))))}
 
 def fine.same(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +v: Nt.Wd, +af: A.Dir.after(ds, es), h: Fine(ds, v)) -> Same(ds, es, v, v):
   match h:
     case Inl{x}:
       Inl{(x, {==})}
-    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+z, Tuple{+ev, +x}}}}}}:
-      Inr{(a, (s, (k, (a, (s, (z, (ev, (ev, (x, arr.after(ds, es, a, s, k, z, af, x))))))))))}
+    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{+z, Tuple{+ev, +x}}}}}}}:
+      Inr{(a, (s, (k, (a, (s, (u, (u, (z, (ev, (ev, (x, arr.after(ds, es, a, s, k, z, af, x))))))))))))}
 
 def fines.same(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, vs: List<&2, Nt.Wd>, +af: A.Dir.after(ds, es), h: Fines(ds, vs)) -> Sames(ds, es, vs, vs):
   match vs h:
@@ -168,33 +168,33 @@ def heal.skip(s: Nt.State, +j: Nat, +x: Nat, +y: Nat, +v: Nt.Wd, +o: Nt.Res, +fs
 def Read(+f: Nt.Wd, +a: Nat, +t: A.Sh, +b: Nat, +c: Nat) -> Data:
   Sp.And(Sp.And(A.Is(Nt.Flat.ws(f), a, A.Sh.wd(t, b)), Sp.And(Ao.In(f, a), {Nt.Nat.fits(a) == True{} : Bool})), Sp.And(Sp.And(A.Is(Nt.Flat.ws(f), b, Nt.Wd.num{c}), Sp.And(Ao.In(f, b), {Nt.Nat.fits(b) == True{} : Bool})), {Nt.Nat.fits(c) == True{} : Bool}))
 
-def adr.exp(+a: Nat, +i: Nat, +k: Nat, h: {Nt.Nat.fits(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.adr{}, Nt.Wd.arr{a, i, k, False{}}, Hd.any()) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}:
+def adr.exp(+a: Nat, +i: Nat, +k: Nat, +uv: Bool, h: {Nt.Nat.fits(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.adr{}, Nt.Wd.arr{a, i, k, uv}, Hd.any()) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}:
   O.fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), h)
 
-def newest.exp(+a: Nat, +i: Nat, +k: Nat, +c: Nat, +r: Bool, fa: {Nt.Nat.fits(a) == True{} : Bool}, fc: {Nt.Nat.fits(c) == True{} : Bool}, e: {Nat.is_eq(c, a) == r : Bool}) ->
-  {Nt.Exp.test.run(Nt.Test.eq{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{0n}, Nt.Wd.num{c}), Nt.Op.run(Nt.Op.adr{}, Nt.Wd.arr{a, i, k, False{}}, Hd.any())) == Some{r} : Maybe<&2, Bool>}:
-  Ao.test.at(Nt.Test.eq{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{0n}, Nt.Wd.num{c}), Nt.Op.run(Nt.Op.adr{}, Nt.Wd.arr{a, i, k, False{}}, Hd.any()), Nt.Wd.adr{c}, Nt.Wd.adr{a}, Some{r}, Ao.plus(0n, c, c, K.add.zero(c), fc), adr.exp(a, i, k, fa), O.some(Bool, Nat.is_eq(c, a), r, e))
+def newest.exp(+a: Nat, +i: Nat, +k: Nat, +uv: Bool, +c: Nat, +r: Bool, fa: {Nt.Nat.fits(a) == True{} : Bool}, fc: {Nt.Nat.fits(c) == True{} : Bool}, e: {Nat.is_eq(c, a) == r : Bool}) ->
+  {Nt.Exp.test.run(Nt.Test.eq{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{0n}, Nt.Wd.num{c}), Nt.Op.run(Nt.Op.adr{}, Nt.Wd.arr{a, i, k, uv}, Hd.any())) == Some{r} : Maybe<&2, Bool>}:
+  Ao.test.at(Nt.Test.eq{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{0n}, Nt.Wd.num{c}), Nt.Op.run(Nt.Op.adr{}, Nt.Wd.arr{a, i, k, uv}, Hd.any()), Nt.Wd.adr{c}, Nt.Wd.adr{a}, Some{r}, Ao.plus(0n, c, c, K.add.zero(c), fc), adr.exp(a, i, k, uv, fa), O.some(Bool, Nat.is_eq(c, a), r, e))
 
 # the word at x is a newest version
-def heal.newest(s: Nt.State, +j: Nat, +x: Nat, +y: Nat, +a: Nat, +i: Nat, +k: Nat, +t: A.Sh, +b: Nat, +c: Nat, +f: Nt.Wd, +o: Nt.Res, +fs: List<&2, Nt.Fun>, found: Heal.found(fs), +lt: Sp.Le(1n+x, y), +hy: Sp.Le(y, Nat.mul(Ah.State.pages(s), Nt.Page.words())), +fx: {Nt.Nat.fits(1n+x) == True{} : Bool},
-  +hv: {Nt.Mem.get(Sp.State.mem(s), x) == Nt.Wd.arr{a, i, k, False{}} : Nt.Wd}, +hf: {Nt.State.flat(s) == f : Nt.Wd}, rd: Read(f, a, t, b, c), e: {Nat.is_eq(c, a) == True{} : Bool}, h: {Heal.run(j, 1n+x, y, s, fs) == o : Nt.Res}) -> {Heal.run(1n+j, x, y, s, fs) == o : Nt.Res}:
+def heal.newest(s: Nt.State, +j: Nat, +x: Nat, +y: Nat, +a: Nat, +i: Nat, +k: Nat, +uv: Bool, +t: A.Sh, +b: Nat, +c: Nat, +f: Nt.Wd, +o: Nt.Res, +fs: List<&2, Nt.Fun>, found: Heal.found(fs), +lt: Sp.Le(1n+x, y), +hy: Sp.Le(y, Nat.mul(Ah.State.pages(s), Nt.Page.words())), +fx: {Nt.Nat.fits(1n+x) == True{} : Bool},
+  +hv: {Nt.Mem.get(Sp.State.mem(s), x) == Nt.Wd.arr{a, i, k, uv} : Nt.Wd}, +hf: {Nt.State.flat(s) == f : Nt.Wd}, rd: Read(f, a, t, b, c), e: {Nat.is_eq(c, a) == True{} : Bool}, h: {Heal.run(j, 1n+x, y, s, fs) == o : Nt.Res}) -> {Heal.run(1n+j, x, y, s, fs) == o : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
       (code, _) = found
       ((ia, (na, fa0)), ((ib, (nb, fb)), fc)) = rd
       +fa = {fa0 : {Nt.Nat.fits(a) == True{} : Bool}}
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
-      +v = {Nt.Wd.arr{a, i, k, False{}} : Nt.Wd}
+      +v = {Nt.Wd.arr{a, i, k, uv} : Nt.Wd}
       +tw = A.Sh.wd(t, b)
       D.fun.run(Rt.Fun.tidy.heal(), j, [Nt.Wd.adr{x}, Nt.Wd.adr{y}], s0, fs, o, code, {==},
         Inr{(O.some(Bool, Nat.is_eq(x, y), False{}, M.ne.lt(x, y, lt)), (v, (Ah.load(m, pages, x, v, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy), hv), Inl{({==},
-          (tw, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.adr{}, v, Hd.any()), a, tw, hf, adr.exp(a, i, k, fa), na, ia),
+          (tw, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.adr{}, v, Hd.any()), a, tw, hf, adr.exp(a, i, k, uv, fa), na, ia),
             (Nt.Wd.num{c}, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), b, Nt.Wd.num{c}, hf, Ag.sh.adr(t, b, fb), nb, ib),
-              Inl{(newest.exp(a, i, k, c, True{}, fa, fc, e), ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}], (next.words(x, y, fx), h)))})))))})))})
+              Inl{(newest.exp(a, i, k, uv, c, True{}, fa, fc, e), ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}], (next.words(x, y, fx), h)))})))))})))})
 
 # the word at x is an older version, and there is no memory for a copy
-def heal.full(s: Nt.State, u: Nt.State, +j: Nat, +x: Nat, +y: Nat, +a: Nat, +i: Nat, +k: Nat, +t: A.Sh, +b: Nat, +c: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, found: Heal.found(fs), +lt: Sp.Le(1n+x, y), +hy: Sp.Le(y, Nat.mul(Ah.State.pages(s), Nt.Page.words())),
-  +hv: {Nt.Mem.get(Sp.State.mem(s), x) == Nt.Wd.arr{a, i, k, False{}} : Nt.Wd}, +hf: {Nt.State.flat(s) == f : Nt.Wd}, rd: Read(f, a, t, b, c), e: {Nat.is_eq(c, a) == False{} : Bool}, run: {Ac.Copy.run(j, Nt.Wd.arr{a, i, k, False{}}, 0n, Nt.Wd.none{}, A.Sh.wd(t, b), s, fs) == Nt.Res.ret{Nt.Wd.none{}, u} : Nt.Res}) ->
+def heal.full(s: Nt.State, u: Nt.State, +j: Nat, +x: Nat, +y: Nat, +a: Nat, +i: Nat, +k: Nat, +uv: Bool, +t: A.Sh, +b: Nat, +c: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, found: Heal.found(fs), +lt: Sp.Le(1n+x, y), +hy: Sp.Le(y, Nat.mul(Ah.State.pages(s), Nt.Page.words())),
+  +hv: {Nt.Mem.get(Sp.State.mem(s), x) == Nt.Wd.arr{a, i, k, uv} : Nt.Wd}, +hf: {Nt.State.flat(s) == f : Nt.Wd}, rd: Read(f, a, t, b, c), e: {Nat.is_eq(c, a) == False{} : Bool}, run: {Ac.Copy.run(j, Nt.Wd.arr{a, i, k, uv}, 0n, Nt.Wd.none{}, A.Sh.wd(t, b), s, fs) == Nt.Res.ret{Nt.Wd.none{}, u} : Nt.Res}) ->
   {Heal.run(1n+j, x, y, s, fs) == Nt.Res.ret{Nt.Wd.none{}, u} : Nt.Res}:
   match s u:
     case Nt.State{+m, +gs, +pages, +max, +oks} Nt.State{+m1, +gs1, +pages1, +max1, +oks1}:
@@ -203,18 +203,18 @@ def heal.full(s: Nt.State, u: Nt.State, +j: Nat, +x: Nat, +y: Nat, +a: Nat, +i: 
       +fa = {fa0 : {Nt.Nat.fits(a) == True{} : Bool}}
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
       +u0 = {Nt.State{m1, gs1, pages1, max1, oks1} : Nt.State}
-      +v = {Nt.Wd.arr{a, i, k, False{}} : Nt.Wd}
+      +v = {Nt.Wd.arr{a, i, k, uv} : Nt.Wd}
       +tw = A.Sh.wd(t, b)
       D.fun.run(Rt.Fun.tidy.heal(), j, [Nt.Wd.adr{x}, Nt.Wd.adr{y}], s0, fs, Nt.Res.ret{Nt.Wd.none{}, u0}, code, {==},
         Inr{(O.some(Bool, Nat.is_eq(x, y), False{}, M.ne.lt(x, y, lt)), (v, (Ah.load(m, pages, x, v, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy), hv), Inl{({==},
-          (tw, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.adr{}, v, Hd.any()), a, tw, hf, adr.exp(a, i, k, fa), na, ia),
+          (tw, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.adr{}, v, Hd.any()), a, tw, hf, adr.exp(a, i, k, uv, fa), na, ia),
             (Nt.Wd.num{c}, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), b, Nt.Wd.num{c}, hf, Ag.sh.adr(t, b, fb), nb, ib),
-              Inr{(newest.exp(a, i, k, c, False{}, fa, fc, e), ([v, Nt.Wd.num{0n}, Nt.Wd.none{}, tw], (Nt.Wd.none{}, (u0, ({==}, (run, Inl{({==}, (Nt.Wd.none{}, ({==}, {==})))}))))))})))))})))})
+              Inr{(newest.exp(a, i, k, uv, c, False{}, fa, fc, e), ([v, Nt.Wd.num{0n}, Nt.Wd.none{}, tw], (Nt.Wd.none{}, (u0, ({==}, (run, Inl{({==}, (Nt.Wd.none{}, ({==}, {==})))}))))))})))))})))})
 
 # the word at x is an older version, and it becomes the array at d
-def heal.copied(s: Nt.State, u: Nt.State, +j: Nat, +x: Nat, +y: Nat, +a: Nat, +i: Nat, +k: Nat, +d: Nat, +t: A.Sh, +b: Nat, +c: Nat, +f: Nt.Wd, +o: Nt.Res, +fs: List<&2, Nt.Fun>, found: Heal.found(fs), +lt: Sp.Le(1n+x, y), +hy: Sp.Le(y, Nat.mul(Ah.State.pages(s), Nt.Page.words())), +hu: Sp.Le(y, Nat.mul(Ah.State.pages(u), Nt.Page.words())), +two: Sp.Le(2n, x), +fx: {Nt.Nat.fits(1n+x) == True{} : Bool},
-  +hv: {Nt.Mem.get(Sp.State.mem(s), x) == Nt.Wd.arr{a, i, k, False{}} : Nt.Wd}, +hf: {Nt.State.flat(s) == f : Nt.Wd}, rd: Read(f, a, t, b, c), e: {Nat.is_eq(c, a) == False{} : Bool}, run: {Ac.Copy.run(j, Nt.Wd.arr{a, i, k, False{}}, 0n, Nt.Wd.none{}, A.Sh.wd(t, b), s, fs) == Nt.Res.ret{Nt.Wd.arr{d, 0n, k, False{}}, u} : Nt.Res},
-  h: {Heal.run(j, 1n+x, y, Ah.Write(u, x, Nt.Wd.arr{d, 0n, k, False{}}), fs) == o : Nt.Res}) -> {Heal.run(1n+j, x, y, s, fs) == o : Nt.Res}:
+def heal.copied(s: Nt.State, u: Nt.State, +j: Nat, +x: Nat, +y: Nat, +a: Nat, +i: Nat, +k: Nat, +uv: Bool, +d: Nat, +t: A.Sh, +b: Nat, +c: Nat, +f: Nt.Wd, +o: Nt.Res, +fs: List<&2, Nt.Fun>, found: Heal.found(fs), +lt: Sp.Le(1n+x, y), +hy: Sp.Le(y, Nat.mul(Ah.State.pages(s), Nt.Page.words())), +hu: Sp.Le(y, Nat.mul(Ah.State.pages(u), Nt.Page.words())), +two: Sp.Le(2n, x), +fx: {Nt.Nat.fits(1n+x) == True{} : Bool},
+  +hv: {Nt.Mem.get(Sp.State.mem(s), x) == Nt.Wd.arr{a, i, k, uv} : Nt.Wd}, +hf: {Nt.State.flat(s) == f : Nt.Wd}, rd: Read(f, a, t, b, c), e: {Nat.is_eq(c, a) == False{} : Bool}, run: {Ac.Copy.run(j, Nt.Wd.arr{a, i, k, uv}, 0n, Nt.Wd.none{}, A.Sh.wd(t, b), s, fs) == Nt.Res.ret{Nt.Wd.arr{d, 0n, k, True{}}, u} : Nt.Res},
+  h: {Heal.run(j, 1n+x, y, Ah.Write(u, x, Nt.Wd.arr{d, 0n, k, True{}}), fs) == o : Nt.Res}) -> {Heal.run(1n+j, x, y, s, fs) == o : Nt.Res}:
   match s u:
     case Nt.State{+m, +gs, +pages, +max, +oks} Nt.State{+m1, +gs1, +pages1, +max1, +oks1}:
       (code, _) = found
@@ -222,14 +222,14 @@ def heal.copied(s: Nt.State, u: Nt.State, +j: Nat, +x: Nat, +y: Nat, +a: Nat, +i
       +fa = {fa0 : {Nt.Nat.fits(a) == True{} : Bool}}
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
       +u0 = {Nt.State{m1, gs1, pages1, max1, oks1} : Nt.State}
-      +v = {Nt.Wd.arr{a, i, k, False{}} : Nt.Wd}
-      +w = {Nt.Wd.arr{d, 0n, k, False{}} : Nt.Wd}
+      +v = {Nt.Wd.arr{a, i, k, uv} : Nt.Wd}
+      +w = {Nt.Wd.arr{d, 0n, k, True{}} : Nt.Wd}
       +tw = A.Sh.wd(t, b)
       D.fun.run(Rt.Fun.tidy.heal(), j, [Nt.Wd.adr{x}, Nt.Wd.adr{y}], s0, fs, o, code, {==},
         Inr{(O.some(Bool, Nat.is_eq(x, y), False{}, M.ne.lt(x, y, lt)), (v, (Ah.load(m, pages, x, v, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy), hv), Inl{({==},
-          (tw, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.adr{}, v, Hd.any()), a, tw, hf, adr.exp(a, i, k, fa), na, ia),
+          (tw, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.adr{}, v, Hd.any()), a, tw, hf, adr.exp(a, i, k, uv, fa), na, ia),
             (Nt.Wd.num{c}, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), b, Nt.Wd.num{c}, hf, Ag.sh.adr(t, b, fb), nb, ib),
-              Inr{(newest.exp(a, i, k, c, False{}, fa, fc, e), ([v, Nt.Wd.num{0n}, Nt.Wd.none{}, tw], (w, (u0, ({==}, (run, Inr{({==},
+              Inr{(newest.exp(a, i, k, uv, c, False{}, fa, fc, e), ([v, Nt.Wd.num{0n}, Nt.Wd.none{}, tw], (w, (u0, ({==}, (run, Inr{({==},
                 (x, (w, (Ah.Write(u0, x, w), ({==}, ({==}, (Ah.store(u0, x, w, K.le.trans(1n+x, y, Nat.mul(pages1, Nt.Page.words()), lt, hu), two),
                   ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}], (next.words(x, y, fx), h)))))))))}))))))})))))})))})
 
@@ -347,75 +347,75 @@ def heaps.flat(-vs: List<&2, Nt.Wd>, -q: Nat, -y: Nat, -pages: Nat, -max: Nat, -
   more
 
 # an older version, after the run of the copy
-def step.old(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +a: Nat, +i: Nat, +k: Nat, +z: Sp.Tree, +t: A.Sh, +b: Nat, +c: Nat, +rest: List<&2, Nt.Wd>, +p: Nat, +q: Nat, +y: Nat, +pages: Nat, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Heal.found(fs), ih: Heal.less(d0, rest, p, q, y, pages, max, fs), +af: A.Dir.after(d0, ds), +arr: A.Arr(d0, a, i, k, z), +fines: Fines(d0, rest),
-  +h: Heaps(Con{Nt.Wd.arr{a, i, k, False{}}, rest}, q, y, pages, max, ds, s), +room: Room(q, y, pages, s), +rd: Read(Nt.State.flat(s), a, t, b, c), +ne: {Nat.is_eq(c, a) == False{} : Bool}, g: Ad2.Bears(ds, max, s, Ac.Copy.run(p, Nt.Wd.arr{a, i, k, False{}}, 0n, Nt.Wd.none{}, A.Sh.wd(t, b), s, fs), k, z)) -> Healed(d0, ds, Con{Nt.Wd.arr{a, i, k, False{}}, rest}, q, max, s, Heal.run(1n+p, 2n+q, y, s, fs)):
+def step.old(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +a: Nat, +i: Nat, +k: Nat, +uv: Bool, +z: Sp.Tree, +t: A.Sh, +b: Nat, +c: Nat, +rest: List<&2, Nt.Wd>, +p: Nat, +q: Nat, +y: Nat, +pages: Nat, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Heal.found(fs), ih: Heal.less(d0, rest, p, q, y, pages, max, fs), +af: A.Dir.after(d0, ds), +arr: A.Arr(d0, a, i, k, z), +fines: Fines(d0, rest),
+  +h: Heaps(Con{Nt.Wd.arr{a, i, k, uv}, rest}, q, y, pages, max, ds, s), +room: Room(q, y, pages, s), +rd: Read(Nt.State.flat(s), a, t, b, c), +ne: {Nat.is_eq(c, a) == False{} : Bool}, g: Ad2.Bears(ds, max, s, Ac.Copy.run(p, Nt.Wd.arr{a, i, k, uv}, 0n, Nt.Wd.none{}, A.Sh.wd(t, b), s, fs), k, z)) -> Healed(d0, ds, Con{Nt.Wd.arr{a, i, k, uv}, rest}, q, max, s, Heal.run(1n+p, 2n+q, y, s, fs)):
   match room g:
     case Tuple{+lt, Tuple{+hy, Tuple{+hy2, +fx}}} Inl{Tuple{+u, Tuple{e, Tuple{+mv, is0}}}}:
-      +v = {Nt.Wd.arr{a, i, k, False{}} : Nt.Wd}
+      +v = {Nt.Wd.arr{a, i, k, uv} : Nt.Wd}
       +vs = {Con{v, rest} : List<&2, Nt.Wd>}
       (u, (ds, (vs, ((Ah.shift.of(q, s, u, mv), (is0, Ad.stay.refl(ds))), (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(M.len(vs), Sp.State.mem(u), 2n+q), Hp.Mem.words(M.len(vs), Sp.State.mem(s), 2n+q), vs, Ah.moves.words(M.len(vs), s, u, q, mv), L.fst({Hp.Mem.words(M.len(vs), Sp.State.mem(s), 2n+q) == vs : List<&2, Nt.Wd>}, Sp.And({Nat.add(M.len(vs), 2n+q) == y : Nat}, Sp.And({Ah.State.pages(s) == pages : Nat}, Sp.And({Sp.State.max(s) == max : Nat}, A.Flat.is(Nt.State.flat(s), ds, max)))), h)),
-        Inr{(heal.full(s, u, p, 2n+q, y, a, i, k, t, b, c, Nt.State.flat(s), fs, found, lt, hy, heaps.word(v, rest, q, y, pages, max, ds, s, h), {==}, rd, ne, e), fines.same(d0, ds, vs, af, (Inr{(a, (i, (k, (z, ({==}, arr)))))}, fines)))})))))
+        Inr{(heal.full(s, u, p, 2n+q, y, a, i, k, uv, t, b, c, Nt.State.flat(s), fs, found, lt, hy, heaps.word(v, rest, q, y, pages, max, ds, s, h), {==}, rd, ne, e), fines.same(d0, ds, vs, af, (Inr{(a, (i, (k, (uv, (z, ({==}, arr))))))}, fines)))})))))
     case Tuple{+lt, Tuple{+hy, Tuple{+hy2, +fx}}} Inr{Tuple{+d, Tuple{+u, Tuple{+xs, Tuple{e, Tuple{+mv, Tuple{+is0, Tuple{+st, Tuple{+b2, Tuple{+t2, Tuple{+e2, Tuple{+ed, Tuple{+has, Tuple{fresh, ez}}}}}}}}}}}}}}:
-      +v = {Nt.Wd.arr{a, i, k, False{}} : Nt.Wd}
-      +w = {Nt.Wd.arr{d, 0n, k, False{}} : Nt.Wd}
+      +v = {Nt.Wd.arr{a, i, k, uv} : Nt.Wd}
+      +w = {Nt.Wd.arr{d, 0n, k, True{}} : Nt.Wd}
       +s2 = Ah.Write(u, 2n+q, w)
       +sh = {Ah.shift.trans(q, s, u, s2, Ah.shift.of(q, s, u, mv), Ah.shift.write(q, u, 2n+q, w, K.le.refl(2n+q))) : Ah.Shift(q, s, s2)}
-      healed.con(d0, ds, xs, v, w, rest, q, max, s, s2, Heal.run(p, 3n+q, y, s2, fs), Heal.run(1n+p, 2n+q, y, s, fs), sh, st, Inr{(b2, (Ase.New(t2, k, e2), ({==}, has)))}, Inr{(a, (i, (k, (d, (0n, (z, ({==}, ({==}, (arr, (b2, (t2, (k, (e2, (Nil{}, (ed, (has, fresh.part(t2, k, e2, z, fresh, ez)))))))))))))))))}, Ah.write.word(u, 2n+q, w),
-        +x => r => heal.copied(s, u, p, 2n+q, y, a, i, k, d, t, b, c, Nt.State.flat(s), x, fs, found, lt, hy, (%Equal.sym(Nat, Ah.State.pages(u), Ah.State.pages(s), Ah.shift.pages(q, s, u, Ah.shift.of(q, s, u, mv))) : Sp.Le(y, Nat.mul(_, Nt.Page.words())); hy), K.le.of_zero(q), fx, heaps.word(v, rest, q, y, pages, max, ds, s, h), {==}, rd, ne, e, r),
+      healed.con(d0, ds, xs, v, w, rest, q, max, s, s2, Heal.run(p, 3n+q, y, s2, fs), Heal.run(1n+p, 2n+q, y, s, fs), sh, st, Inr{(b2, (Ase.New(t2, k, e2), ({==}, has)))}, Inr{(a, (i, (k, (d, (0n, (uv, (True{}, (z, ({==}, ({==}, (arr, (b2, (t2, (k, (e2, (Nil{}, (ed, (has, fresh.part(t2, k, e2, z, fresh, ez)))))))))))))))))))}, Ah.write.word(u, 2n+q, w),
+        +x => r => heal.copied(s, u, p, 2n+q, y, a, i, k, uv, d, t, b, c, Nt.State.flat(s), x, fs, found, lt, hy, (%Equal.sym(Nat, Ah.State.pages(u), Ah.State.pages(s), Ah.shift.pages(q, s, u, Ah.shift.of(q, s, u, mv))) : Sp.Le(y, Nat.mul(_, Nt.Page.words())); hy), K.le.of_zero(q), fx, heaps.word(v, rest, q, y, pages, max, ds, s, h), {==}, rd, ne, e, r),
         ih(s2, xs, Ad.after.trans(d0, ds, xs, af, Ad.stay.after(ds, xs, st)), heaps.write(rest, q, y, pages, max, ds, xs, s, u, w, mv, is0, heaps.next(v, rest, q, y, pages, max, ds, s, h))))
 
 def deep.of(+k: Nat, +h: Nat, e: {Nt.Flat.fits(h, k) == True{} : Bool}) -> Sp.Le(k, Nt.Flat.depth()):
   +a = Nat.is_le(k, Nt.Flat.depth())
   +b = Nt.Flat.is_at(k, h)
-  +c = U32.is_lt(U32.from_nat(Nt.Flat.code(h, k)), 33554432)
+  +c = U32.is_lt(U32.from_nat(Nt.Flat.code(h, k)), 16777216)
   K.and.l(a, b, K.and.l(a && b, c, K.and.l(a && b && c, Nt.Nat.fits(Nt.Flat.code(h, k)), e)))
 
-def step.new(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +a: Nat, +i: Nat, +k: Nat, +z: Sp.Tree, +t: A.Sh, +ea: List<&2, A.Row()>, +b: Nat, +m: Nat, +eb: List<&2, A.Row()>, +us: List<&2, A.Old>, +rest: List<&2, Nt.Wd>, +p: Nat, +q: Nat, +y: Nat, +pages: Nat, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Heal.found(fs), ih: Heal.less(d0, rest, p, q, y, pages, max, fs), +af: A.Dir.after(d0, ds), +arr: A.Arr(d0, a, i, k, z), +fines: Fines(d0, rest),
-  +h: Heaps(Con{Nt.Wd.arr{a, i, k, False{}}, rest}, q, y, pages, max, ds, s), +room: Room(q, y, pages, s), +rd: Read(Nt.State.flat(s), a, t, b, A.Olds.top(us, 2n+b)), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +has: A.Dir.has(ds, b, A.Blk{t, m, eb, us}), +at: {A.Vers.at(us, eb, 2n+b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>},
-  +le: Sp.Le(Nat.add(Nt.Flat.size(k), i), A.Els.len(ea)), +is_at: {Nt.Flat.is_at(k, i) == True{} : Bool}, +ez: {z == A.Els.tree(t, k, i, ea) : Sp.Tree}, +steps: Sp.Le(Ac.Steps(max), p), eq: Ae.Known(Nat.is_eq(A.Olds.top(us, 2n+b), a))) -> Healed(d0, ds, Con{Nt.Wd.arr{a, i, k, False{}}, rest}, q, max, s, Heal.run(1n+p, 2n+q, y, s, fs)):
+def step.new(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +a: Nat, +i: Nat, +k: Nat, +uv: Bool, +z: Sp.Tree, +t: A.Sh, +ea: List<&2, A.Row()>, +b: Nat, +m: Nat, +eb: List<&2, A.Row()>, +us: List<&2, A.Old>, +rest: List<&2, Nt.Wd>, +p: Nat, +q: Nat, +y: Nat, +pages: Nat, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Heal.found(fs), ih: Heal.less(d0, rest, p, q, y, pages, max, fs), +af: A.Dir.after(d0, ds), +arr: A.Arr(d0, a, i, k, z), +fines: Fines(d0, rest),
+  +h: Heaps(Con{Nt.Wd.arr{a, i, k, uv}, rest}, q, y, pages, max, ds, s), +room: Room(q, y, pages, s), +rd: Read(Nt.State.flat(s), a, t, b, A.Olds.top(us, 2n+b)), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +has: A.Dir.has(ds, b, A.Blk{t, m, eb, us}), +at: {A.Vers.at(us, eb, 2n+b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>},
+  +le: Sp.Le(Nat.add(Nt.Flat.size(k), i), A.Els.len(ea)), +is_at: {Nt.Flat.is_at(k, i) == True{} : Bool}, +ez: {z == A.Els.tree(t, k, i, ea) : Sp.Tree}, +steps: Sp.Le(Ac.Steps(max), p), eq: Ae.Known(Nat.is_eq(A.Olds.top(us, 2n+b), a))) -> Healed(d0, ds, Con{Nt.Wd.arr{a, i, k, uv}, rest}, q, max, s, Heal.run(1n+p, 2n+q, y, s, fs)):
   match room eq:
     case Tuple{+lt, Tuple{+hy, Tuple{+hy2, +fx}}} Inl{+yes}:
       +c = A.Olds.top(us, 2n+b)
-      +v = {Nt.Wd.arr{a, i, k, False{}} : Nt.Wd}
+      +v = {Nt.Wd.arr{a, i, k, uv} : Nt.Wd}
       +ce = {K.eq.nat(c, a, yes) : {c == a : Nat}}
       +ee = {Ast.vers.top(us, eb, 2n+b, a, ea, ce, at) : {eb == ea : List<&2, A.Row()>}}
-      step.keep(d0, ds, v, rest, p, q, y, pages, max, s, fs, ih, af, h, Inr{(a, (i, (k, (a, (i, (z, ({==}, ({==}, (arr, (b, (t, (m, (eb, (us, (Equal.sym(Nat, c, a, ce), (has, (%Equal.sym(List<&2, A.Row()>, eb, ea, ee) : Sp.And(Sp.Le(Nat.add(Nt.Flat.size(k), i), A.Els.len(_)), Sp.And({Nt.Flat.is_at(k, i) == True{} : Bool}, {z == A.Els.tree(t, k, i, _) : Sp.Tree})); (le, (is_at, ez)))))))))))))))))))},
-        +x => r => heal.newest(s, p, 2n+q, y, a, i, k, t, b, c, Nt.State.flat(s), x, fs, found, lt, hy, fx, heaps.word(v, rest, q, y, pages, max, ds, s, h), {==}, rd, yes, r))
+      step.keep(d0, ds, v, rest, p, q, y, pages, max, s, fs, ih, af, h, Inr{(a, (i, (k, (a, (i, (uv, (uv, (z, ({==}, ({==}, (arr, (b, (t, (m, (eb, (us, (Equal.sym(Nat, c, a, ce), (has, (%Equal.sym(List<&2, A.Row()>, eb, ea, ee) : Sp.And(Sp.Le(Nat.add(Nt.Flat.size(k), i), A.Els.len(_)), Sp.And({Nt.Flat.is_at(k, i) == True{} : Bool}, {z == A.Els.tree(t, k, i, _) : Sp.Tree})); (le, (is_at, ez)))))))))))))))))))))},
+        +x => r => heal.newest(s, p, 2n+q, y, a, i, k, uv, t, b, c, Nt.State.flat(s), x, fs, found, lt, hy, fx, heaps.word(v, rest, q, y, pages, max, ds, s, h), {==}, rd, yes, r))
     case _ Inr{+no}:
       +f = Nt.State.flat(s)
-      +mf = {heaps.flat(Con{Nt.Wd.arr{a, i, k, False{}}, rest}, q, y, pages, max, ds, s, h) : Sp.And({Sp.State.max(s) == max : Nat}, A.Flat.is(f, ds, max))}
+      +mf = {heaps.flat(Con{Nt.Wd.arr{a, i, k, uv}, rest}, q, y, pages, max, ds, s, h) : Sp.And({Sp.State.max(s) == max : Nat}, A.Flat.is(f, ds, max))}
       +flat = {L.snd({Sp.State.max(s) == max : Nat}, A.Flat.is(f, ds, max), mf) : A.Flat.is(f, ds, max)}
       +sees = {(b, (A.Blk{t, m, eb, us}, (has, ({==}, at)))) : A.Dir.sees(ds, a, t, ea)}
       +fi = {Ace.dir.fine(ds, Nt.Flat.ws(f), a, t, ea, Av.flat.dir(f, ds, max, flat), sees) : Sp.And(A.Sh.fine(t), A.Els.fine(A.Sh.r(t), ea))}
-      step.old(d0, ds, a, i, k, z, t, b, A.Olds.top(us, 2n+b), rest, p, q, y, pages, max, s, fs, found, ih, af, arr, fines, h, room, rd, no,
-        (%Equal.sym(Sp.Tree, z, A.Els.tree(t, k, i, ea), ez) : Ad2.Bears(ds, max, s, Ac.Copy.run(p, Nt.Wd.arr{a, i, k, False{}}, 0n, Nt.Wd.none{}, A.Sh.wd(t, b), s, fs), k, _);
-         Ac.copy.born(p, a, i, k, 0n, Nt.Wd.none{}, None{}, t, b, A.Blk{t, m, eb, us}, ds, ea, max, s, f, fs, L.snd({Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.heal()}) == Some{Rt.Fun.tidy.heal()} : Maybe<&2, Nt.Fun>}, Ac.Copy.found(fs), found), hm, {==}, L.fst({Sp.State.max(s) == max : Nat}, A.Flat.is(f, ds, max), mf), flat,
+      step.old(d0, ds, a, i, k, uv, z, t, b, A.Olds.top(us, 2n+b), rest, p, q, y, pages, max, s, fs, found, ih, af, arr, fines, h, room, rd, no,
+        (%Equal.sym(Sp.Tree, z, A.Els.tree(t, k, i, ea), ez) : Ad2.Bears(ds, max, s, Ac.Copy.run(p, Nt.Wd.arr{a, i, k, uv}, 0n, Nt.Wd.none{}, A.Sh.wd(t, b), s, fs), k, _);
+         Ac.copy.born(p, a, i, k, uv, 0n, Nt.Wd.none{}, None{}, t, b, A.Blk{t, m, eb, us}, ds, ea, max, s, f, fs, L.snd({Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.heal()}) == Some{Rt.Fun.tidy.heal()} : Maybe<&2, Nt.Fun>}, Ac.Copy.found(fs), found), hm, {==}, L.fst({Sp.State.max(s) == max : Nat}, A.Flat.is(f, ds, max), mf), flat,
            (deep.of(k, i, Afh.fits.of(f, ds, max, a, t, ea, i, k, flat, sees, le, is_at)), (Unit{}, (le, fi))), (has, ({==}, at)), steps, {==})))
 
-def step.arr(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +a: Nat, +i: Nat, +k: Nat, +z: Sp.Tree, +rest: List<&2, Nt.Wd>, +p: Nat, +q: Nat, +y: Nat, +pages: Nat, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Heal.found(fs), ih: Heal.less(d0, rest, p, q, y, pages, max, fs), +af: A.Dir.after(d0, ds), +arr: A.Arr(d0, a, i, k, z), +fines: Fines(d0, rest),
-  +h: Heaps(Con{Nt.Wd.arr{a, i, k, False{}}, rest}, q, y, pages, max, ds, s), +room: Room(q, y, pages, s), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +steps: Sp.Le(Ac.Steps(max), p), g: A.Arr(ds, a, i, k, z)) -> Healed(d0, ds, Con{Nt.Wd.arr{a, i, k, False{}}, rest}, q, max, s, Heal.run(1n+p, 2n+q, y, s, fs)):
+def step.arr(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +a: Nat, +i: Nat, +k: Nat, +uv: Bool, +z: Sp.Tree, +rest: List<&2, Nt.Wd>, +p: Nat, +q: Nat, +y: Nat, +pages: Nat, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Heal.found(fs), ih: Heal.less(d0, rest, p, q, y, pages, max, fs), +af: A.Dir.after(d0, ds), +arr: A.Arr(d0, a, i, k, z), +fines: Fines(d0, rest),
+  +h: Heaps(Con{Nt.Wd.arr{a, i, k, uv}, rest}, q, y, pages, max, ds, s), +room: Room(q, y, pages, s), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +steps: Sp.Le(Ac.Steps(max), p), g: A.Arr(ds, a, i, k, z)) -> Healed(d0, ds, Con{Nt.Wd.arr{a, i, k, uv}, rest}, q, max, s, Heal.run(1n+p, 2n+q, y, s, fs)):
   match g:
     case Tuple{+t, Tuple{+ea, Tuple{Tuple{+b, Tuple{A.Blk{+u, +m, +eb, +us}, Tuple{+has, Tuple{+sh, at0}}}}, Tuple{+le, Tuple{+is_at, ez0}}}}}:
       +ez = {ez0 : {z == A.Els.tree(t, k, i, ea) : Sp.Tree}}
       +at = {at0 : {A.Vers.at(us, eb, 2n+b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}}
       +has2 = {(%sh : A.Dir.has(ds, b, A.Blk{_, m, eb, us}); has) : A.Dir.has(ds, b, A.Blk{t, m, eb, us})}
-      +flat = {L.snd({Sp.State.max(s) == max : Nat}, A.Flat.is(Nt.State.flat(s), ds, max), heaps.flat(Con{Nt.Wd.arr{a, i, k, False{}}, rest}, q, y, pages, max, ds, s, h)) : A.Flat.is(Nt.State.flat(s), ds, max)}
-      step.new(d0, ds, a, i, k, z, t, ea, b, m, eb, us, rest, p, q, y, pages, max, s, fs, found, ih, af, arr, fines, h, room, read.of(ds, max, Nt.State.flat(s), a, t, ea, b, m, eb, us, hm, flat, has2, at), hm, has2, at, le, is_at, ez, steps, Ae.known(Nat.is_eq(A.Olds.top(us, 2n+b), a)))
+      +flat = {L.snd({Sp.State.max(s) == max : Nat}, A.Flat.is(Nt.State.flat(s), ds, max), heaps.flat(Con{Nt.Wd.arr{a, i, k, uv}, rest}, q, y, pages, max, ds, s, h)) : A.Flat.is(Nt.State.flat(s), ds, max)}
+      step.new(d0, ds, a, i, k, uv, z, t, ea, b, m, eb, us, rest, p, q, y, pages, max, s, fs, found, ih, af, arr, fines, h, room, read.of(ds, max, Nt.State.flat(s), a, t, ea, b, m, eb, us, hm, flat, has2, at), hm, has2, at, le, is_at, ez, steps, Ae.known(Nat.is_eq(A.Olds.top(us, 2n+b), a)))
     case Tuple{+t, Tuple{+ea, Tuple{Tuple{+b, Tuple{A.Gap{+n}, Tuple{_, Tuple{_, at}}}}, _}}}:
-      K.none.some(List<&2, A.Row()>, Healed(d0, ds, Con{Nt.Wd.arr{a, i, k, False{}}, rest}, q, max, s, Heal.run(1n+p, 2n+q, y, s, fs)), ea, at)
+      K.none.some(List<&2, A.Row()>, Healed(d0, ds, Con{Nt.Wd.arr{a, i, k, uv}, rest}, q, max, s, Heal.run(1n+p, 2n+q, y, s, fs)), ea, at)
     case Tuple{+t, Tuple{+ea, Tuple{Tuple{+b, Tuple{A.Log{+n, +es}, Tuple{_, Tuple{_, at}}}}, _}}}:
-      K.none.some(List<&2, A.Row()>, Healed(d0, ds, Con{Nt.Wd.arr{a, i, k, False{}}, rest}, q, max, s, Heal.run(1n+p, 2n+q, y, s, fs)), ea, at)
+      K.none.some(List<&2, A.Row()>, Healed(d0, ds, Con{Nt.Wd.arr{a, i, k, uv}, rest}, q, max, s, Heal.run(1n+p, 2n+q, y, s, fs)), ea, at)
 
 def step.word(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +v: Nt.Wd, +rest: List<&2, Nt.Wd>, +p: Nat, +q: Nat, +y: Nat, +pages: Nat, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Heal.found(fs), ih: Heal.less(d0, rest, p, q, y, pages, max, fs), +af: A.Dir.after(d0, ds), +fines: Fines(d0, rest),
   +h: Heaps(Con{v, rest}, q, y, pages, max, ds, s), +room: Room(q, y, pages, s), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +steps: Sp.Le(Ac.Steps(max), p), g: Fine(d0, v)) -> Healed(d0, ds, Con{v, rest}, q, max, s, Heal.run(1n+p, 2n+q, y, s, fs)):
   match room g:
     case Tuple{+lt, Tuple{+hy, Tuple{+hy2, +fx}}} Inl{+no}:
       step.keep(d0, ds, v, rest, p, q, y, pages, max, s, fs, ih, af, h, Inl{(no, {==})}, +x => r => heal.skip(s, p, 2n+q, y, v, x, fs, found, lt, hy, fx, heaps.word(v, rest, q, y, pages, max, ds, s, h), no, r))
-    case _ Inr{Tuple{+a, Tuple{+i, Tuple{+k, Tuple{+z, Tuple{+ev, +arr}}}}}}:
-      +w = {Nt.Wd.arr{a, i, k, False{}} : Nt.Wd}
+    case _ Inr{Tuple{+a, Tuple{+i, Tuple{+k, Tuple{+uv, Tuple{+z, Tuple{+ev, +arr}}}}}}}:
+      +w = {Nt.Wd.arr{a, i, k, uv} : Nt.Wd}
       +e = Equal.sym(Nt.Wd, v, w, ev)
       %e : Healed(d0, ds, Con{_, rest}, q, max, s, Heal.run(1n+p, 2n+q, y, s, fs))
-      step.arr(d0, ds, a, i, k, z, rest, p, q, y, pages, max, s, fs, found, ih, af, arr, fines, (%ev : Heaps(Con{_, rest}, q, y, pages, max, ds, s); h), room, hm, steps, arr.after(d0, ds, a, i, k, z, af, arr))
+      step.arr(d0, ds, a, i, k, uv, z, rest, p, q, y, pages, max, s, fs, found, ih, af, arr, fines, (%ev : Heaps(Con{_, rest}, q, y, pages, max, ds, s); h), room, hm, steps, arr.after(d0, ds, a, i, k, z, af, arr))
 
 # LAW: Rt.tidy.heal keeps what the words vs stand for. After it each array of vs is a newest version,
 # or there was no memory for that
