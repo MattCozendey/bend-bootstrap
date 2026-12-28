@@ -169,7 +169,7 @@ def made.low(q: Bool, t: Sl.Walk, +h: Nt.Home, +all: List<&2, Fl.Block>, +b: Fl.
 def of.low(+h: Nt.Home, +all: List<&2, Fl.Block>, b: Fl.Block, g: {B.Block.is_bare(b) == True{} : Bool}) -> Low(Em.Type.words(Words(Sl.Fun.walk(Sl.Walk.of(h, all, b), b)))):
   match b:
     case Fl.Block{+f, +w, +n, +c}:
-      +t = Sl.Walk.guess(n, Sl.Code.frames(c, Nil{}), all)
+      +t = Sl.Walk.guess(n, Sl.Code.frames(Sl.Walk.depth(), c, Nil{}), all)
       made.low(Sl.Walk.is(t, h, all, Fl.Block{f, w, n, c}), t, h, all, Fl.Block{f, w, n, c}, {==}, g)
 
 def put.low(+f: Nt.Fun, h: Low(Em.Type.words(Words(f)))) -> Low(Type.of(Em.Fun.put(f))):

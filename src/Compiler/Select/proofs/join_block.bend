@@ -206,6 +206,6 @@ def walk(x: Sl.Walk, +p: Fs.Prog, +ok: En.Ok(p), +h: Nt.Home, +f: Nt.Fn, +w: Fl.
 # LAW: a joined block goes as the block
 def block(+p: Fs.Prog, +ok: En.Ok(p), +h: Nt.Home, +all: Rn.Bs(), +home: Js.In(p, h, all), +f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +vs: Fl.Val, +F: Y.Frs(), +r: Fa.Found(p, f, w, n, c), +l: {n == Fl.Val.length(vs) : Nat}) ->
   Rn.Seg(p, Ba.At(c, vs, F), Ba.At(Rn.Block.joined(h, all, f, w, n, c), vs, F)):
-  +t = Sl.Walk.guess(n, Sl.Code.frames(c, Nil{}), all)
+  +t = Sl.Walk.guess(n, Sl.Code.frames(Sl.Walk.depth(), c, Nil{}), all)
   walk(Sl.Walk.of(h, all, Fl.Block{f, w, n, c}), p, ok, h, f, w, n, c, Sl.Code.join(Sl.Join.limit(), c, n, Sl.Syms.atoms(Sl.Locs.from(n, 0n)), Nil{}, Nil{}, h, all), vs, F, r, l, Fa.if.facts(Sl.Walk.is(t, h, all, Fl.Block{f, w, n, c}), t, p, ok, h, all, home, f, w, n, c, r, {==}),
     Co.code(Sl.Join.limit(), c, p, ok, h, all, home, F, n, Sl.Syms.atoms(Sl.Locs.from(n, 0n)), Nil{}, Nil{}, vs, vs, F, (Equal.sym(Nat, n, Fl.Val.length(vs), l), (Y.envs.locs(n, vs, Fl.Val.nil{}, 0n, {==}, l), (Unit{}, {==})))))
