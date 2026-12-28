@@ -304,7 +304,7 @@ def field.word(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat,
   o: Hp.Ex(Nt.Wd, v => Gc.And({Nt.Mem.load(mc, Hp.Eng.pages(g), Nt.Wd.ptr{t, d, j, False{}}, i) == Some{v} : Maybe<&2, Nt.Wd>}, Gc.Alt(Ah.Holds(Re.Tree.of(u), mc, new, old, v), Gc.And({t == Nt.Cell.frame{} : Nt.Cell}, {Re.Tree.of(u) == Gc.Tree.leaf{v} : Gc.Tree}))))) ->
   Loaded(Ss.Here{m, r, g, new, old}, Ss.Here{mc, rc, gc, nc, oc}, t, d, j, i, u):
   (+v, (+e, a1)) = o
-  (v, ((%Equal.sym(Hp.Eng, gc, g, eg) : {Nt.Mem.load(mc, Hp.Eng.pages(_), Nt.Wd.ptr{t, d, j, uw1756}, i) == Some{v} : Maybe<&2, Nt.Wd>}; e : {Nt.State.exp(Ss.Here.state(Ss.Here{mc, rc, gc, nc, oc}), Nt.Exp.load{Nt.Exp.imm{Nt.Wd.ptr{t, d, j, uw1755}}, i}, Nil{}) == Some{v} : Maybe<&2, Nt.Wd>}),
+  (v, ((%Equal.sym(Hp.Eng, gc, g, eg) : {Nt.Mem.load(mc, Hp.Eng.pages(_), Nt.Wd.ptr{t, d, j, False{}}, i) == Some{v} : Maybe<&2, Nt.Wd>}; e : {Nt.State.exp(Ss.Here.state(Ss.Here{mc, rc, gc, nc, oc}), Nt.Exp.load{Nt.Exp.imm{Nt.Wd.ptr{t, d, j, False{}}}, i}, Nil{}) == Some{v} : Maybe<&2, Nt.Wd>}),
     (Sh.load.holds(Re.Tree.of(u), mc, new, old, v, t, Sp.tree.value(u), a1), load.fits(y, q, max, mc, Hp.Regs.at(r, a), g, new, old, live, Nat.add(i, j), v, e))))
 
 # the field i of a cell of h, loaded in the memory of c: the old cells hold it

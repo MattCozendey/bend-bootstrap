@@ -792,7 +792,7 @@ def Fun.array.old() -> Nt.Fun:
 # t, e, i, r: a cell of the shape t for the r fields at e, the first i of which it has
 def Fun.array.cell() -> Nt.Fun:
   +hp = Reg(Nt.Reg.hp())
-  Def(Rt.array.cell(), 4n, Eq(L(2n), L(3n), Nt.Ins.let{Nt.Exp.op{Nt.Op.move{}, L(0n), hp}, Nt.Ins.set{Nt.Reg.hp(), Plus(hp, L(3n)), Nt.Ins.ret{L(4n)}}},
+  Def(Rt.array.cell(), 4n, Eq(L(2n), L(3n), Nt.Ins.let{Nt.Exp.op{Nt.Op.fresh{}, Nt.Exp.op{Nt.Op.move{}, L(0n), hp}, L(0n)}, Nt.Ins.set{Nt.Reg.hp(), Plus(hp, L(3n)), Nt.Ins.ret{L(4n)}}},
     Get(Plus(L(1n), L(2n)), Nt.Ins.store{Plus(hp, L(2n)), 0n, L(4n), Go(Rt.array.cell(), [L(0n), L(1n), Add(L(2n), N(1n)), L(3n)])})))
 
 # v: its shape when it can be an element, else none. v is Data, and no flat array

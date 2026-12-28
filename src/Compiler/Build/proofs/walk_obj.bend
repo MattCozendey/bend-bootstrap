@@ -59,6 +59,8 @@ def mask.has(m: Em.Mask, +ts: Toks(), +s: Nt.Side, +k: N.Name(), h: H.True(Toks.
       h
     case Em.Mask.no_data{}:
       h
+    case Em.Mask.no_u{}:
+      h
 
 def flo.has(js: List<&2, Fo.Is>, -t: U32, -ts: Toks(), -s: Nt.Side, -k: N.Name(), h: H.True(Toks.has(ts, s, k))) -> H.True(Toks.has(To.toks.flo(js, t, ts), s, k)):
   match js:

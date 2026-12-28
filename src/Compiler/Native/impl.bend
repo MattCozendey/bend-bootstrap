@@ -354,6 +354,8 @@ type Op is Data:
   Op.share{}
   Op.keep{}
   Op.own{}
+  # x with the bit of one owner: the pointer to a cell that was just made
+  Op.fresh{}
 
 # an expression: it changes nothing
 type Exp is Data:
@@ -1335,6 +1337,8 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Some{Wd.with_u(w, Wd.u(w) && Wd.u(v))}
     case Op.own{} +w v:
       Some{Wd.with_u(w, Wd.u(w) || Wd.u(v))}
+    case Op.fresh{} w _:
+      Some{Wd.with_u(w, True{})}
     case _ _ _:
       None{}
 
