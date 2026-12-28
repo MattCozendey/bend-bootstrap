@@ -135,7 +135,7 @@ const ENGINES: readonly Case[] = [
   {
     name: "echo.full",
     module: { program: "echo" },
-    input: "x".repeat(65536),
+    input: "x".repeat(131072),
     engine: { pages: 65536, grows: "0".repeat(16) },
     want: "out_of_memory",
   },
