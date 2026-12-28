@@ -126,15 +126,27 @@ def Words.bytes(ws: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Code.bytes(+ms: List<&2, U32>, code: List<&2, U32>) -> List<&2, Word(8n)>:
   U32.bytes(1, U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Words.bytes(ms, Words.bytes(code, Nil{}))))
 
-def Bodies.bytes(bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
-  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Code.bytes(Ma.Machine.words(), ws), Lk.Program.code(bs))
+# most: how many locals a function may use
+def Bodies.bytes(bs: List<&2, Cd.Body>, most: U32) -> Maybe<&2, List<&2, Word(8n)>>:
+  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Code.bytes(Ma.Machine.words(), ws), Lk.Program.code(bs, most))
+
+# with so many locals, the frames take no more memory than each program may have (Session.need)
+def Locals.few() -> U32:
+  65536
+
+# with so many, they take all that a driver gives
+def Locals.most() -> U32:
+  16777216
 
 # a program that ends at once with the status s
 def Status.bytes(s: Nt.Wd) -> List<&2, Word(8n)>:
-  Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes(Funs.bodies(Rt.Runtime.funs(), Funs.bodies([Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}], Nil{}))), Nil{})
+  Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes(Funs.bodies(Rt.Runtime.funs(), Funs.bodies([Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}], Nil{})), Locals.few()), Nil{})
 
+# a program that is too large is compiled again without the optimizer; when it is still too large, it
+# is one that runs out of memory at once
 def Book.build.of(+t: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Word(8n)>:
-  Bui.Module.first(Bodies.bytes(Book.bodies(t, kn)), u => Status.bytes(Nt.Status.memory()))
+  Bui.Module.first(Bodies.bytes(Book.bodies(t, kn), Locals.few()),
+    u => Bui.Module.first(Bodies.bytes(Book.bodies(t, Bui.Known.plain(kn)), Locals.most()), v => Status.bytes(Nt.Status.memory())))
 
 # n: how many defs the optimizer may put in place of calls, in each def
 def Book.build(n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:

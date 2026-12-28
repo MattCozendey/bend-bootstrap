@@ -220,7 +220,18 @@ def Bodies.code(+bs: List<&2, Cd.Body>, +n: U32) -> Maybe<&2, List<&2, U32>>:
   Bool.pick(Maybe<&2, List<&2, U32>>, Bodies.lack(bs, ps), None{},
     Some{Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Bodies.link(bs, ps, Labels.trie(Labels.of(bs, Labels.new())))}}}}}})
 
-# the code of a program of the functions bs
-def Program.code(+bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, U32>>:
-  +n = U32.from_nat(Bodies.top(bs, 8n))
-  Bodies.code(Con{Cd.Out.body(Boot.out(Frames.pages(n)), Fn.boot(), 0n), Con{Cd.Out.body(Turn.out(), Fn.turn(), 0n), bs}}, n)
+# the most words of 32 bits that the host takes as code (Spirv/impl.bend)
+def Code.limit() -> U32:
+  1073725440
+
+def Code.fit(+ws: List<&2, U32>) -> Maybe<&2, List<&2, U32>>:
+  Bool.pick(Maybe<&2, List<&2, U32>>, Nat.is_le(List.length(&2, U32, ws), U32.to_nat(Code.limit())), Some{ws}, None{})
+
+# the code of a program of the functions bs, when it is not too large and no function uses more than
+# most locals: the frames are memory too
+def Program.code(+bs: List<&2, Cd.Body>, most: U32) -> Maybe<&2, List<&2, U32>>:
+  +top = Bodies.top(bs, 8n)
+  +n = U32.from_nat(top)
+  Bool.pick(Maybe<&2, List<&2, U32>>, Nat.is_le(top, U32.to_nat(most)),
+    Maybe.bind(&2, List<&2, U32>, List<&2, U32>, Bodies.code(Con{Cd.Out.body(Boot.out(Frames.pages(n)), Fn.boot(), 0n), Con{Cd.Out.body(Turn.out(), Fn.turn(), 0n), bs}}, n), ws => Code.fit(ws)),
+    None{})
