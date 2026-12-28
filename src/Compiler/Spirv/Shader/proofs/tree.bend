@@ -172,6 +172,16 @@ def Exp.ins(e: Sh.Exp, +ids: Sh.Ids, +n: U32, rest: List<&2, Sx.Ins>) -> List<&2
 type Tail is Data:
   Tail{code: List<&2, Sx.Ins>, merge: Sx.Merge, end: Sx.Term}
 
+def Tail.code(t: Tail) -> List<&2, Sx.Ins>:
+  match t:
+    case Tail{code, _, _}:
+      code
+
+def Tail.end(t: Tail) -> Sx.Term:
+  match t:
+    case Tail{_, _, e}:
+      e
+
 def Tail.block(b: U32, t: Tail) -> Sx.Block:
   match t:
     case Tail{code, m, e}:
