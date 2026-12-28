@@ -299,3 +299,22 @@ proven (0 `?TODO`s), live-verified, and pushed to `origin/claude/orchestrator-3`
    - `work/gate-once`: proving Single-Pass Gate + Facts in `Front/Gate` mode M to eliminate the
      +10.654 G duplicate solver run (targeting `~95.8 G` on current tree = 0 regression vs pre-whole).
    - `work/retry-r4a` + `work/retry-r6`: Retry lane provers still running (will only merge if 0 `?TODO`s).
+
+========================================================================
+UPDATE 2026-12-28 08:00 UTC: SINGLE-PASS GATE+FACTS LANDED (-10.64 G!)
+========================================================================
+Eliminated the +10.654 G redundant second solver pass in `Front/Gate` mode `M` (merged `work/gate-once`
+`7f5c1d8e`, verified `Trusted ok`, `MissingWhole ok`, `BendLaws` only `Law.Module.Seals` cone hash
+moved `736482d146f2f1da -> 9767b886895f295d`, 0 frozen `/spec.bend` or `.lean` changes):
+
+- `src/main.bend` mode `M` (two-step fixpoint `963420b2674c...`, `f1 == f2` bit-for-bit):
+  - Pre-whole (`fastidx2`, on current tree):   95.484 G
+  - P1 + whole before `gate-once` (`fast3`):  106.503 G  (+11.019 G)
+  - P1 + whole AFTER `gate-once`:              95.868 G  (-10.635 G; +0.384 G vs pre-whole = the 0.340 G `Def.whole` pass!)
+- `src/front.bend` mode `M`:                  233.527 G -> 206.211 G (-27.316 G!)
+- Proofs: 27/27 files `chk.sh` `fail=0`, `src/Front/Gate/proof.bend` `ok=19 fail=0`, `src/main.bend`
+  `ok=1 fail=0 trusted=60869`, `remaining.sh` 0 real `?TODO`s, 0 unfilled laws.
+
+Next step: check Retry provers (go/no-go), then execute the full release pass (`notes/judge/HOW.txt`:
+rebuild `bin/seed.wasm` + `bin/front.wasm` in CI order, `BEND=1` check, `verdict.ts` + `KERNEL=1`,
+`run.ts`, `step2.ts` both front ends, `bend -o` / `Solver/generate.ts`), update PR #43, and mark ready.
