@@ -62,7 +62,7 @@ def more.part(+h: Ss.Here, +w: Nt.Wd, +i: Nat, +c: Nt.Exp, e: Hp.Ex(Nat, j => {w
   {Nt.State.exp(Ss.Here.state(h), Part(i, c), [w]) == Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{Rt.L(0n), i}, [w]) : Maybe<&2, Nt.Wd>}:
   (+j, ew) = e
   Rk.exp.pick(h, True{}, Nt.Test.con{}, Rt.L(0n), Nt.Exp.load{Rt.L(0n), i}, c, [w], Rk.test.one(h, Nt.Test.con{}, Rt.L(0n), [w], w, True{}, Rk.exp.loc(h, 0n, [w], w, {==}),
-    (%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{Nt.Cell.con{}, False{}, j, uw1754}, ew) : {Nt.Test.run(Nt.Test.con{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==} : {Nt.Test.run(Nt.Test.con{}, w, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>})))
+    (%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{Nt.Cell.con{}, False{}, j, False{}}, ew) : {Nt.Test.run(Nt.Test.con{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==} : {Nt.Test.run(Nt.Test.con{}, w, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>})))
 
 # the word that Part gives
 def Got(+h: Ss.Here, +i: Nat, +c: Nt.Exp, +w: Nt.Wd, +z: Gc.Tree) -> Data:

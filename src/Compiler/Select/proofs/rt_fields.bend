@@ -1615,63 +1615,63 @@ def not.one(w: Nt.Wd, no: {Sk.Wd.is_arr(w) == False{} : Bool}) -> {Rs.Is.one(w) 
       {==}
 
 # the number of a flat array
-def arr.no(w: Nt.Wd, yes: {Sk.Wd.is_arr(w) == True{} : Bool}) -> Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => {w == Nt.Wd.arr{a, s, k, False{}} : Nt.Wd}))):
+def arr.no(w: Nt.Wd, yes: {Sk.Wd.is_arr(w) == True{} : Bool}) -> Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Bool, u => {w == Nt.Wd.arr{a, s, k, u} : Nt.Wd})))):
   match w:
     case Nt.Wd.arr{+a, +s, +k, +uw1752}:
-      (a, (s, (k, {==})))
+      (a, (s, (k, (uw1752, {==}))))
     case Nt.Wd.ptr{+t, +d, +a, +uw1753}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.ptr{t, d, a, uw1753} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.ptr{t, d, a, uw1753} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.ctor{+k}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.ctor{k} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.ctor{k} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.odd{+k}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.odd{k} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.odd{k} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.lab{+k}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.lab{k} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.lab{k} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.rfl{}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.rfl{} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.rfl{} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.opq{}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.opq{} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.opq{} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.nil{}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.nil{} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.nil{} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.nat{+n}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.nat{n} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.nat{n} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.word{+n, +w}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.word{n, w} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.word{n, w} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.u32{+w}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.u32{w} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.u32{w} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.fun{+f}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.fun{f} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.fun{f} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.exp{+f}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.exp{f} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.exp{f} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.none{}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.none{} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.none{} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.hdr{+n, +f}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.hdr{n, f} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.hdr{n, f} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.fwd{+a}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.fwd{a} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.fwd{a} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.adr{+a}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.adr{a} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.adr{a} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.num{+n}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.num{n} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.num{n} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.flat{+ws, +pages}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.flat{ws, pages} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.flat{ws, pages} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.slot{+a, +n}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.slot{a, n} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.slot{a, n} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
     case Nt.Wd.raw{+bs}:
-      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => {Nt.Wd.raw{bs} == Nt.Wd.arr{a1, s1, k1, False{}} : Nt.Wd}))), yes)
+      K.ff(Hp.Ex(Nat, a1 => Hp.Ex(Nat, s1 => Hp.Ex(Nat, k1 => Hp.Ex(Bool, u1 => {Nt.Wd.raw{bs} == Nt.Wd.arr{a1, s1, k1, u1} : Nt.Wd})))), yes)
 
-def arr.way(k0: Nat, +a0: Nat, +s0: Nat, +x: Ss.Fix, +n: Nat, +a: Nat, +i: Nat, +k: List<&2, Word(8n)>, +d: Bool, +c: Ss.Here) -> Way(x, n, Nt.Wd.arr{a0, s0, k0, False{}}, a, i, k, d, c):
+def arr.way(k0: Nat, +a0: Nat, +s0: Nat, +u0: Bool, +x: Ss.Fix, +n: Nat, +a: Nat, +i: Nat, +k: List<&2, Word(8n)>, +d: Bool, +c: Ss.Here) -> Way(x, n, Nt.Wd.arr{a0, s0, k0, u0}, a, i, k, d, c):
   match k0:
     case 0n:
-      +w = {Nt.Wd.arr{a0, s0, 0n, False{}} : Nt.Wd}
+      +w = {Nt.Wd.arr{a0, s0, 0n, u0} : Nt.Wd}
       Inr{({==}, Equal.trans(Nt.Res, Runs(x, n, Fields.open(), Args(w, a, i, k, d), c), Runs(x, n, Fields.free(), Args(w, a, i, k, d), c), Runs(x, n, Fields.leaf(), Args(w, a, i, k, d), c), exact.if(x, n, True{}, w, a, i, k, d, c, {==}, {==}), free.if(x, n, True{}, w, a, i, k, d, c, {==})))}
     case 1n+(+p):
-      Inl{({==}, exact.if(x, n, False{}, Nt.Wd.arr{a0, s0, 1n+p, False{}}, a, i, k, d, c, {==}, {==}))}
+      Inl{({==}, exact.if(x, n, False{}, Nt.Wd.arr{a0, s0, 1n+p, u0}, a, i, k, d, c, {==}, {==}))}
 
-def arr.ways(+w: Nt.Wd, +x: Ss.Fix, +n: Nat, +a: Nat, +i: Nat, +k: List<&2, Word(8n)>, +d: Bool, +c: Ss.Here, o: Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => {w == Nt.Wd.arr{a, s, k, False{}} : Nt.Wd})))) -> Way(x, n, w, a, i, k, d, c):
-  (+a0, (+s0, (+k0, e))) = o
-  %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a0, s0, k0, False{}}, e) : Way(x, n, _, a, i, k, d, c)
-  arr.way(k0, a0, s0, x, n, a, i, k, d, c)
+def arr.ways(+w: Nt.Wd, +x: Ss.Fix, +n: Nat, +a: Nat, +i: Nat, +k: List<&2, Word(8n)>, +d: Bool, +c: Ss.Here, o: Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Bool, u => {w == Nt.Wd.arr{a, s, k, u} : Nt.Wd}))))) -> Way(x, n, w, a, i, k, d, c):
+  (+a0, (+s0, (+k0, (+u0, e)))) = o
+  %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a0, s0, k0, u0}, e) : Way(x, n, _, a, i, k, d, c)
+  arr.way(k0, a0, s0, u0, x, n, a, i, k, d, c)
 
 def open.at(r: Bool, +w: Nt.Wd, +b: Bool, +x: Ss.Fix, +n: Nat, +a: Nat, +i: Nat, +k: List<&2, Word(8n)>, +d: Bool, +c: Ss.Here, er: {Sk.Wd.is_arr(w) == r : Bool}, +known: Sk.Is.known(w), +ex: {Nt.Test.run(Nt.Test.exact{Sl.Name.leaf(), 1n}, Sk.Seen(Sl.Tree.leaf{}, w), Nt.Wd.none{}) == Some{b} : Maybe<&2, Bool>}) -> Way(x, n, w, a, i, k, d, c):
   match r er:
