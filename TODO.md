@@ -138,6 +138,12 @@ An item with no number in its title enters the queue when the owner says so. A c
   - `diagnose` also reports the binder, match and call errors that `preflight.ts` finds, not only syntax errors.
   - `check` gives a nonzero exit code when a def fails.
   - The server starts with no manual build. Today someone must build `bin/demand.wasm` first.
+- [ ] **Two binaries** (the owner, 2026-12-28): `bin/seed.wasm`, the trusted compiler, and `bin/server.wasm`, the server, for everything else. `bin/front.wasm` goes.
+  - `src/demand.bend` and `src/Demand` become `src/server.bend` and `src/Server`. The older `src/server.bend`, which only compiles, goes.
+  - `check all` asks for every def of the book, and a law says so.
+  - A Lean theorem says of the server's modules what `trusted_front` says of those of `bin/front.wasm`.
+  - CI builds `bin/server.wasm`, compares it with the committed one, and tests it. All tools use it.
+  - The owner changes README 5.1, and approves the changes of `trusted_front` and `trusted_server`.
 
 ### Item 8: facts in the backend
 
