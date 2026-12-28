@@ -157,7 +157,7 @@ def raw.is(g: Nt.Wd, +i: Nat, -w: Nt.Wd, -n: Nu.Nums, +v: Word(64n), h: Re.Is(n,
 
 # the code after the two words of Nt.Exp.byte
 def Byte.put(ps: Pc.Is()) -> Pc.Is():
-  Em.Put.add(Em.Put.wrap(Con{Em.Instr.load8{}, Em.I64(1680, 0, Em.Put.or(ps))}))
+  Em.Put.add(Em.Put.wrap(Con{Em.Instr.load8{}, Em.I64(3344, 0, Em.Put.or(ps))}))
 
 def byte.low(+b0: Bool, +b1: Bool, +b2: Bool, +a: Nat, +b: Nat, +c: Nat, +fb: {N.fits(32n, b) == True{} : Bool}, +fc: {N.fits(32n, c) == True{} : Bool}, +f: {N.fits(32n, A.Addr(b0, b1, b2, a)) == True{} : Bool}, +es: {Nat.add(c, Q.times2(3n, b)) == A.Addr(b0, b1, b2, a) : Nat}) ->
   {U32.add(Op.Al(b), U32.from_nat(c)) == U32.from_nat(A.Addr(b0, b1, b2, a)) : U32}:
@@ -171,20 +171,20 @@ def byte.low(+b0: Bool, +b1: Bool, +b2: Bool, +a: Nat, +b: Nat, +c: Nat, +fb: {N
 
 def byte.run(+p: Pc.Pl, +b0: Bool, +b1: Bool, +b2: Bool, +a: Nat, +b: Nat, +c: Nat, +x: Word(8n), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +fb: {N.fits(32n, b) == True{} : Bool}, +fc: {N.fits(32n, c) == True{} : Bool},
   +es: {Nat.add(c, Q.times2(3n, b)) == A.Addr(b0, b1, b2, a) : Nat}, +few: A.Few(Ps.Pl.pages(p)), +has: A.Has(Ps.Pl.pages(p), a), +eb: {Ps.Byte.at(p, b0, b1, b2, a) == x : Word(8n)}) ->
-  Pc.Runs(p, Byte.put(ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{Op.Ah(b), Op.Al(b)}, st}}, h, l, ps, Con{Fg.El.w{1680, Ms.Byte(x)}, st}):
+  Pc.Runs(p, Byte.put(ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{Op.Ah(b), Op.Al(b)}, st}}, h, l, ps, Con{Fg.El.w{3344, Ms.Byte(x)}, st}):
   +f = Ms.has.byte(b0, b1, b2, Ps.Pl.pages(p), a, few, has)
-  +ys = {Em.I64(1680, 0, Em.Put.or(ps)) : Pc.Is()}
+  +ys = {Em.I64(3344, 0, Em.Put.or(ps)) : Pc.Is()}
   +xs = {Con{Em.Instr.load8{}, ys} : Pc.Is()}
   +n = A.Addr(b0, b1, b2, a)
-  Pc.then(p, Byte.put(ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{Op.Ah(b), Op.Al(b)}, st}}, h, l, xs, Con{Fg.El.u{U32.from_nat(n)}, st}, ps, Con{Fg.El.w{1680, Ms.Byte(x)}, st},
+  Pc.then(p, Byte.put(ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{Op.Ah(b), Op.Al(b)}, st}}, h, l, xs, Con{Fg.El.u{U32.from_nat(n)}, st}, ps, Con{Fg.El.w{3344, Ms.Byte(x)}, st},
     (%byte.low(b0, b1, b2, a, b, c, fb, fc, f, es) : Pc.Runs(p, Byte.put(ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{Op.Ah(b), Op.Al(b)}, st}}, h, l, xs, Con{Fg.El.u{_}, st});
      Pc.frag(p, Byte.put(ps), xs, [Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}, Fg.Fr.as{C.As.op{C.Op.wrap{}}}], Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{Op.Ah(b), Op.Al(b)}, st}}, h, l, Con{Fg.El.u{U32.add(Op.Al(b), U32.from_nat(c))}, st}, h, l, r, {==}, {==})
      : Pc.Runs(p, Byte.put(ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{Op.Ah(b), Op.Al(b)}, st}}, h, l, xs, Con{Fg.El.u{U32.from_nat(n)}, st})),
-    h2 => l2 => Pc.then(p, xs, Con{Fg.El.u{U32.from_nat(n)}, st}, h2, l2, ys, Con{Fg.El.w{0, Ms.Byte(x)}, st}, ps, Con{Fg.El.w{1680, Ms.Byte(x)}, st},
+    h2 => l2 => Pc.then(p, xs, Con{Fg.El.u{U32.from_nat(n)}, st}, h2, l2, ys, Con{Fg.El.w{0, Ms.Byte(x)}, st}, ps, Con{Fg.El.w{3344, Ms.Byte(x)}, st},
       Ps.load8(p, b0, b1, b2, a, x, ys, st, h2, l2, few, has, eb),
-      h3 => l3 => (%H.u32.or.zero(Ms.Byte(x)) : Pc.Runs(p, ys, Con{Fg.El.w{0, Ms.Byte(x)}, st}, h3, l3, ps, Con{Fg.El.w{1680, _}, st});
-        Pc.frag(p, ys, ps, [Fg.Fr.as{C.As.i64{1680, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{0, Ms.Byte(x)}, st}, h3, l3, Con{Fg.El.w{1680, U32.or(Ms.Byte(x), 0)}, st}, h3, l3, r, {==}, {==})
-        : Pc.Runs(p, ys, Con{Fg.El.w{0, Ms.Byte(x)}, st}, h3, l3, ps, Con{Fg.El.w{1680, Ms.Byte(x)}, st}))))
+      h3 => l3 => (%H.u32.or.zero(Ms.Byte(x)) : Pc.Runs(p, ys, Con{Fg.El.w{0, Ms.Byte(x)}, st}, h3, l3, ps, Con{Fg.El.w{3344, _}, st});
+        Pc.frag(p, ys, ps, [Fg.Fr.as{C.As.i64{3344, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{0, Ms.Byte(x)}, st}, h3, l3, Con{Fg.El.w{3344, U32.or(Ms.Byte(x), 0)}, st}, h3, l3, r, {==}, {==})
+        : Pc.Runs(p, ys, Con{Fg.El.w{0, Ms.Byte(x)}, st}, h3, l3, ps, Con{Fg.El.w{3344, Ms.Byte(x)}, st}))))
 
 # the byte as a part of its word
 def byte.at(p: Pc.Pl, -b0: Bool, -b1: Bool, -b2: Bool, -j: Nat) -> {Ps.Byte.at(p, b0, b1, b2, j) == Mw.nth(Mw.place(b0, b1, b2), 8n, Ps.Pl.word(p, j)) : Word(8n)}:
@@ -195,7 +195,7 @@ def byte.at(p: Pc.Pl, -b0: Bool, -b1: Bool, -b2: Bool, -j: Nat) -> {Ps.Byte.at(p
 def byte.bits(+b0: Bool, +b1: Bool, +b2: Bool, +p: Pc.Pl, +a: Nat, +b: Nat, +c: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +w: Nt.Wd, +fb: {N.fits(32n, b) == True{} : Bool}, +fc: {N.fits(32n, c) == True{} : Bool}, +few: A.Few(Ps.Pl.pages(p)), +has: A.Has(Ps.Pl.pages(p), a), +es: {Nat.add(c, Q.times2(3n, b)) == A.Addr(b0, b1, b2, a) : Nat}, +e: {Some{Nt.Wd.word{8n, Mw.nth(Mw.place(b0, b1, b2), 8n, Ps.Pl.word(p, a))}} == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{Op.Ah(b), Op.Al(b)}, st}}, h, l, ps, st, w):
   +x = Mw.nth(Mw.place(b0, b1, b2), 8n, Ps.Pl.word(p, a))
   %K.some.inj(Nt.Wd, Nt.Wd.word{8n, x}, w, e) : Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{Op.Ah(b), Op.Al(b)}, st}}, h, l, ps, st, _)
-  (1680, (Ms.Byte(x), ((({==}, Unit{}), ({==}, {==})), byte.run(p, b0, b1, b2, a, b, c, x, ps, st, h, l, r, fb, fc, es, few, has, byte.at(p, b0, b1, b2, a)))))
+  (3344, (Ms.Byte(x), ((({==}, Unit{}), ({==}, {==})), byte.run(p, b0, b1, b2, a, b, c, x, ps, st, h, l, r, fb, fc, es, few, has, byte.at(p, b0, b1, b2, a)))))
 
 # the byte i of the word a
 def byte.nth(i: Nat, +p: Pc.Pl, +a: Nat, +b: Nat, +c: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +w: Nt.Wd, +fb: {N.fits(32n, b) == True{} : Bool}, +fc: {N.fits(32n, c) == True{} : Bool}, +few: A.Few(Ps.Pl.pages(p)), +has: A.Has(Ps.Pl.pages(p), a), +es: {Nat.add(c, Q.times2(3n, b)) == Nat.add(i, Q.times2(3n, a)) : Nat}, +e: {Some{Nt.Wd.word{8n, Mw.nth(i, 8n, Ps.Pl.word(p, a))}} == Some{w} : Maybe<&2, Nt.Wd>}, +li: {Nat.is_lt(i, 8n) == True{} : Bool}) -> Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{Op.Ah(b), Op.Al(b)}, st}}, h, l, ps, st, w):

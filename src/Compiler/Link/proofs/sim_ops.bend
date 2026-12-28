@@ -332,11 +332,11 @@ def Mid(o: Nt.Op, x: Nt.Wd, hx: U32, lx: U32) -> Fg.El:
     case Nt.Op.snoc{}:
       Fg.El.w{0, Bool.to_u32(Wo.Bit(x))}
     case Nt.Op.build{}:
-      Fg.El.w{U32.shln(lx, 6n), 0}
+      Fg.El.w{U32.shln(lx, 7n), 0}
     case Nt.Op.move{}:
       Fg.El.w{hx, 0}
     case Nt.Op.size{}:
-      Fg.El.w{0, U32.shrn(hx, 13n)}
+      Fg.El.w{0, U32.shrn(hx, 14n)}
     case _:
       Fg.El.w{hx, lx}
 
