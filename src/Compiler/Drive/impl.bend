@@ -1015,13 +1015,14 @@ def Hash.atom(a: Cd.Atom, h: U32) -> U32:
     case _:
       Hash.mix(h, 77)
 
-# the first n levels of the constant v
+# the shape of the first n levels of the constant v. A label counts as one, whatever its name: the
+# bytes of its name cost more than the collisions they avoid
 def Hash.lit(n: Nat, v: Cd.Val, h: U32) -> U32:
   match n v:
     case 1n+(+p) Cd.Val.tup{_, a, b}:
       Hash.lit(p, b, Hash.lit(p, a, Hash.mix(h, 3)))
-    case _ Cd.Val.lab{k}:
-      Hash.name(k, h)
+    case _ Cd.Val.lab{_}:
+      Hash.mix(h, 5)
     case _ _:
       Hash.mix(h, 7)
 
@@ -1033,7 +1034,7 @@ def Hash.code(n: Nat, c: Cd.Code, h: U32) -> U32:
     case 1n+_ Cd.Code.ret{a}:
       Hash.atom(a, Hash.mix(h, 1))
     case 1n+_ Cd.Code.lit{v}:
-      Hash.lit(64n, v, Hash.mix(h, 23))
+      Hash.lit(4n, v, Hash.mix(h, 23))
     case 1n+_ Cd.Code.eval{a}:
       Hash.atom(a, Hash.mix(h, 2))
     case 1n+_ Cd.Code.app{_, f, x}:
@@ -1164,7 +1165,7 @@ def Hash.read(n: Nat, c: Cd.Code, cs: List<&2, Cd.Code>, h: U32) -> Read:
     case 1n+p Cd.Code.call{k, _}:
       Read.then(cs, Hash.name(k, Hash.mix(h, 8)), d => ds => i => Hash.read(p, d, ds, i))
     case 1n+p Cd.Code.lit{v}:
-      Read.then(cs, Hash.lit(64n, v, Hash.mix(h, 9)), d => ds => i => Hash.read(p, d, ds, i))
+      Read.then(cs, Hash.lit(4n, v, Hash.mix(h, 9)), d => ds => i => Hash.read(p, d, ds, i))
     case 1n+p Cd.Code.tup{_, _, _, d}:
       Hash.read(p, d, cs, Hash.mix(h, 10))
     case 1n+p Cd.Code.clo{_, f, _, d}:
