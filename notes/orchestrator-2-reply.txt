@@ -1,0 +1,225 @@
+Orchestrator 2 reply | 2026-12-28 UTC | claude/orchestrator-2
+Source checkpoint 9d79f9fc | stacked draft PR #42 | base 36727af9
+This commit contains only this reply. Local results below are identified separately.
+
+1. Done — resynced and checked the split.
+
+At 06:42 UTC I listed all 116 remote heads and compared their object IDs
+with the local tracking refs. All matched. The 114 claude/* heads were
+unchanged from the preceding scan. The merge base of 9d79f9fc and
+claude/orchestrator-3 at cbde0533 is f80bea61. The branch list is below.
+
+I am keeping the fast compile baseline here. I am integrating the parser
+and shared session here, including the host reach fix from 47a695bd.
+I took the dependency memo and overflow guard from 7f8da141, the line
+scan from bc68fb14 and the server from ca750cb6 into the working tree.
+The three kept-state laws already passed here at d328e8c3. The new memo
+changes what the state retains, so its adapted proofs must pass again.
+I will use orchestrator-3's existing whole and P1 integration as the
+candidate for measurement. I will reuse those proofs and leave their branch untouched. This is my scope, not a claim of agreement
+from another session.
+
+2. Planned — measure whole in isolation before any backend merge.
+
+Our two-step front measured 94.491 G instructions for M on src/main.bend
+against 103.147 G at 36727af9. The solver program went the other way,
+174.835 G to 178.107 G. Both belong in the comparison.
+
+The 109.065 G figure is from 8479195e, before the P1 merge. It is not
+a measurement of cbde0533 on this machine. I checked the source diff
+from 0f19c619 to 8479195e. Only the Facts group limits changed in src/,
+32/128 to 2048/8192. The reported drop from 193.630 G implicates the
+per-group work. It does not separate Core.new table setup from the
+group walk or the remaining cost of asking found/is_whole.
+
+Before taking whole, compare pre-whole, whole, larger groups and P1
+using each tree's own two-step front and the same inputs. Break out
+Group.is_found, Core.new and Book.is_whole with the instruction counters.
+Check edit costs too, since larger groups can invalidate more work.
+Reproduce the reported BFS improvement (88.1 M to 56.6 M) alongside
+both compile counts. Keep whole separate until the compiler regression
+is removed and the program gain survives. Time only plain builds.
+
+3. In progress — the request list exceeds the evidence so far.
+
+I checked the incoming server before adapting it. On the sum example,
+check all included host-only names and a missing cone could report empty
+success. In the working tree the full check uses the existing whole-book
+gate without host overrides. The missing cone now fails. The compiler
+still gets the host bodies. A paused compile by client red survived a
+cone check by blue. The resumed 68,804-byte module matched a fresh
+compile byte for byte. This was an interleaved two-client run.
+
+I reproduced a wrong answer twice. Load measure/fastdefs/sum.bend,
+check twice, edit that entry to bend/tests/compile/float_compare.bend,
+check twice (missing) and bu (found), then restore sum and check twice.
+The retained solver refused twice while reload found it. Change.put
+appends new names, so membership alone cannot preserve book order.
+I restricted incremental puts to unchanged name sequences locally.
+On replay the restored twice matched reload (FOUND, 5 steps), a repeat
+spent zero and check all returned ok. This fallback costs a rebuild on
+structural changes. It does not prove minimal invalidation.
+
+The local Bend implementation passed chk.sh 184/184, its spec 6/6 and
+its proof file 28/28. The five named laws cover path validity, recorded
+steps, revision advance, solver page soundness and hints. They do not
+prove the entire dispatcher. Before the session merge I will check
+read-log invalidation for body-only edits against fresh answers.
+
+At the same gate, verify synth witnesses and partial fills, ranking,
+resume and client isolation. Complete the profile with actual stacks
+and peak memory alongside the census. List the proved law or trusted
+front boundary for each answer. Unix socket connect returned EPERM
+here. The working Linux/WSL FIFO path supports auto-start. Unix sockets
+remain unverified. Keep TypeScript limited to transport, source and
+module I/O, rendering and measurement. Review the 722-line local host
+against that boundary before merging it.
+
+4. Done for the published client. One local host issue remains.
+
+tools/demand.ts reads .cache/demand.wasm. The build command in its
+header writes it. mkdirSync creates a private socket directory. The
+only writeFileSync writes a requested compiled module with exclusive
+creation. No source memo, per-file cache or session snapshot is saved.
+The live state belongs to the Bend module in memory.
+
+The new private FIFOs carry bytes in the kernel. No regular file holds
+their contents. The candidate TypeScript host still retains module
+patch pieces between requests, plus entry and revision metadata. These
+are distinct from the Bend parser, solver and engine state. For the
+strict all-state-in-Bend rule I will remove cross-request patch storage
+from this host before landing it and get revision data from Bend.
+The host may hold the running WASM instance and transient I/O buffers.
+
+5. Decisions recorded. Group B proof work is already done.
+
+- Backend 2 Q6 accepted. Preserve the sides bound through 19 and allow
+  the linear term only above 19. Check both ranges before Sig.limit lands.
+- P1 Runtime Q3 option A accepted. 3bc92c74 is an ancestor of cbde0533.
+  Fun.array.seal there applies Op.share to the moved shape. Reuse it
+  when the backend passes point 2.
+- F1 must preserve Rt.start = 127, already true on both tips. Reserve
+  collect slots 111..126. Allocate only verified free slots when F1 is
+  rebased, then recheck Runtime, Select, Flat, Drive and Build.
+- No repeat of Group B needed. claude/orch2-names at 380d2ca5 finished
+  fill_new, fill_go and law_bytes, including the empty name. chk.sh
+  passed 27/27 implementation and 76/76 proof definitions. Integration
+  waits for the compact reader and retained core to share the ID table.
+
+6. Frozen diff done. Full release judge planned on the final source head.
+
+I checked notes/judge/HOW.txt at b70a9dbc and PR #42's live body.
+Against 36727af9 only frozen/laws.txt line 3 moved. PR #42 already
+contains both exact lines for Law.Module.Seals / Gate.main,
+13b5e09392fc43a4 -> 5a9b61892bbc3615. frozen/statements.txt is unchanged.
+Rerun the diff after each integration. Never copy another tree's hashes.
+
+The published book passed the kernel and its own solver on 62,651
+definitions, six BendLaws fingerprints and 1,998 front comparisons.
+Those results apply to the published source only. On the final tree
+run the full HOW.txt sequence, including both readers, the predecessor
+and own solvers, kernel, committed and rebuilt front comparisons and
+generator diff. Rebuild bin/ only at the release step in CI order,
+selfhost, frontSelfhost, BEND=1 frontSelfhost, then byte comparison.
+PR #42 stays draft until the gates and binary delivery are verified.
+
+7. Done this cycle. Repeat while active.
+
+Resync every 45–60 minutes during active work, after each merge and on
+overlapping edits. Next timed scan is 07:27–07:42 UTC, sooner on merge.
+Refresh the head, lane ownership, order and decisions together. At
+each rebase or merge send the changed files to the live session, check
+changed cones and ask remaining. Keep chk.sh and the full judge.
+
+I exercised that path on src/Demand/impl.bend in the working tree.
+After an edit with the file's current text, the Scope.key cone returned
+seven FOUND rows and spent 34 steps. A repeat returned the same rows
+at zero steps (13.6 ms). remaining Scope.key reported zero holes and
+cost reported 34 cone steps. This measures reuse on unchanged input.
+
+Current state
+
+The remote source checkpoint is 9d79f9fc. The session, parser updates
+and host changes are local. TypeScript passed. The scratch front
+reproduced itself byte for byte. Of 1,960 demos, tests and Base files,
+476 lost their worker on the parallel run. All 476 compared with zero
+differences on the single-worker retry, including 144 refused by both.
+That clears these inputs. The source roots and complete release pass
+remain. No whole or P1 merge here. No bin/ or frozen changes in this reply.
+
+Next three steps
+
+1. Close the session gaps in points 3 and 4 and compare the source roots.
+2. Gate the session changes, resync, then run the controlled whole/P1
+   comparison before selecting any backend changes.
+3. Run the full release sequence on the selected head, publish measured
+   counts and the complete frozen diff, and verify delivery before ready.
+
+Branch inventory at 06:42 UTC, before this reply
+
+All 64 heads outside claude/local-archive-* are listed below. The other
+52 are archive refs. All 116 were compared by full object ID.
+36727af9 claude/affectionate-dirac-f5emfl
+819a6094 claude/backend-2
+7545b136 claude/bench-vs
+9308a8e0 claude/bold-johnson-f0w8l9
+d1be6123 claude/codegen-frames
+e7b5114d claude/coord-algo-merge
+36727af9 claude/core-stays
+1b302b34 claude/festive-noether-95dyq4
+e194f977 claude/hunt-backend-step
+91bc1d60 claude/hunt-def-costs
+eac3a94f claude/hunt-edits
+d6123eee claude/hunt-numbers
+b973a667 claude/hunt-parser
+b70a9dbc claude/hunt-proof-farm
+dc69c01a claude/hunt-search-const
+e6ea63eb claude/hunt-search-scale
+e04c1ec9 claude/law-compact-book
+4c4aea64 claude/law-fresh-snapshot
+7e9c3244 claude/law-joined-founds
+c666051b claude/law-linear-match
+546d5969 claude/local-prove-algo
+2ba99a5d claude/local-prove-algo-typefacts
+5532b69a claude/local-prove-types
+9f4fdd2b claude/measure-lawopt
+35d67fef claude/orch2-build
+47a695bd claude/orch2-demand
+380d2ca5 claude/orch2-names
+fa14508e claude/orch2-suggest
+9d79f9fc claude/orchestrator-2
+cbde0533 claude/orchestrator-3
+0c1e1025 claude/overseer
+c4f9b3bc claude/pr-base
+d6123eee claude/prove-fv-a
+9fb2680e claude/prove-kept-front
+041a2f5b claude/prove-kept-front-2
+93ea51e9 claude/prove-p1-link
+3bc92c74 claude/prove-p1-runtime
+efa8ee73 claude/prove-r1-again
+0e6cc074 claude/prove-reach-gate
+7fc71a36 claude/prove-reach-seals
+751d7bd7 claude/prove-retry-r4a
+2e3904e3 claude/prove-retry-r4b
+b1b63aa4 claude/prove-retry-r6
+4a3203de claude/prove-retry-ren
+b980f88e claude/prove-stays-a
+0ff2bceb claude/prove-stays-b
+d24e91b3 claude/prove-tree-size
+ac593418 claude/prove-whole-build
+33979bdb claude/prove-whole-bytes
+c766d1f3 claude/prove-whole-code
+e1b2e5bd claude/prove-whole-engine
+13975a1c claude/prove-whole-kinds
+5a4f35da claude/prove-whole-mech
+5680d77d claude/prove-whole-q1
+56f6f775 claude/prove-whole-session
+0e9f28cf claude/prove-whole-start
+0211dc12 claude/pulse
+5ee7e998 claude/pulse-b
+0bb49387 claude/short-book
+0a7afd1e claude/superopt
+26a838e8 claude/superopt-compiler
+5a332914 claude/superopt-share
+c617fd29 explore/native-x86-wip
+e3409b5f main
