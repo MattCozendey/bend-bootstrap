@@ -57,6 +57,8 @@ type Term is Data:
   # an environment
   Nul{}
   Bnd{i: U32, v: Term, e: Term}
+  # the environment d with the values of e, and then e: Env.sus of d at e, before anything looks at it
+  Cmp{e: Term, d: Term}
   # the lets of a Let
   Bind{q: Quan, i: U32, v: Term, bs: Term}
   # what only the parser makes. A name k at the byte at of its file: r is the binder i, or the def i; p: it
@@ -206,27 +208,25 @@ def Term.args2(a: Term, b: Term) -> Term:
 # Environments
 # ------------
 
-def Env.look.if(hit: Bool, v: Term, rest: Unit -> Term) -> Term:
-  match hit:
-    case True{}:
-      v
-    case False{}:
-      rest(Unit{})
-
-# the value of the variable i in e, else the variable
-def Env.look(e: Term, +i: U32) -> Term:
-  match e:
-    case Bnd{j, v, r}:
-      Env.look.if(U32.is_eq(i, j), v, u => Env.look(r, i))
-    case _:
-      Var{i}
-
 def Env.has(e: Term, +i: U32) -> Bool:
   match e:
     case Bnd{j, _, r}:
       Bool.or(U32.is_eq(i, j), Env.has(r, i))
+    case Cmp{e, d}:
+      Bool.or(Env.has(d, i), Env.has(e, i))
     case _:
       False{}
+
+# the environment d with the values of e, and then e, as Env.sus gives it, but with no walk of d: the two go together as
+# they are, and a lookup takes a binding of d under e then (Env.sus of a Var). d is as long as the binders around it
+def Env.lazy(e: Term, d: Term) -> Term:
+  match e d:
+    case Nul{} d:
+      d
+    case e Nul{}:
+      e
+    case e d:
+      Cmp{e, d}
 
 # the variable that +k is where it binds nothing: no context has it, so the check refuses it
 def Var.none() -> U32:
@@ -234,53 +234,67 @@ def Var.none() -> U32:
 
 # t with the values of e: a list or an environment at once, a term when something looks at it
 def Env.sus(+e: Term, t: Term) -> Term:
-  match t:
-    case Nul{}:
-      e
-    case Bnd{i, v, r}:
-      Bnd{i, Env.sus(e, v), Env.sus(e, r)}
-    case Lvr{i, v}:
-      Lvr{i, Env.sus(e, v)}
-    case Sus{d, u}:
-      Sus{Env.sus(e, d), u}
-    case Var{i}:
-      Env.look(e, i)
-    case Arg{x, r}:
-      Arg{Env.sus(e, x), Env.sus(e, r)}
-    case Bind{q, i, v, r}:
-      Bind{q, i, Env.sus(e, v), Env.sus(e, r)}
-    case Row{ps, f, r}:
-      Row{ps, Env.sus(e, f), Env.sus(e, r)}
-    case Nam{_, _, _, True{}, _}:
+  match e t:
+    case _ Nam{_, _, _, True{}, _}:
       Var{Var.none}
-    case Nam{_, i, True{}, _, _}:
-      Env.look(e, i)
-    case Nam{_, i, False{}, _, _}:
+    case Bnd{+j, v, +r} Var{+i}:
+      Bool.pick(Unit -> Term, U32.is_eq(i, j), u => v, u => Env.sus(r, Var{i}))(Unit{})
+    case Bnd{+j, v, +r} Nam{_, +i, True{}, _, _}:
+      Bool.pick(Unit -> Term, U32.is_eq(i, j), u => v, u => Env.sus(r, Var{i}))(Unit{})
+    case Cmp{+f, +d} Var{+i}:
+      Bool.pick(Unit -> Term, Env.has(d, i), u => Env.sus(f, Env.sus(d, Var{i})), u => Env.sus(f, Var{i}))(Unit{})
+    case Cmp{+f, +d} Nam{_, +i, True{}, _, _}:
+      Bool.pick(Unit -> Term, Env.has(d, i), u => Env.sus(f, Env.sus(d, Var{i})), u => Env.sus(f, Var{i}))(Unit{})
+    case e Nul{}:
+      e
+    case e Bnd{i, v, r}:
+      Bnd{i, Env.sus(e, v), Env.sus(e, r)}
+    case e Lvr{i, v}:
+      Lvr{i, Env.sus(e, v)}
+    case e Cmp{g, c}:
+      Cmp{e, Cmp{g, c}}
+    case e Sus{d, u}:
+      Sus{Env.sus(e, d), u}
+    case _ Var{i}:
+      Var{i}
+    case e Arg{x, r}:
+      Arg{Env.sus(e, x), Env.sus(e, r)}
+    case e Bind{q, i, v, r}:
+      Bind{q, i, Env.sus(e, v), Env.sus(e, r)}
+    case e Row{ps, f, r}:
+      Row{ps, Env.sus(e, f), Env.sus(e, r)}
+    case _ Nam{_, i, True{}, _, _}:
+      Var{i}
+    case e Nam{_, i, False{}, _, _}:
       Ref{i}
-    case Pva{i, q}:
+    case e Pva{i, q}:
       Pva{i, q}
-    case End{}:
+    case e End{}:
       End{}
-    case Ref{k}:
+    case e Ref{k}:
       Ref{k}
-    case Qnt{}:
+    case e Qnt{}:
       Qnt{}
-    case Qan{q}:
+    case e Qan{q}:
       Qan{q}
-    case Num{v}:
+    case e Num{v}:
       Num{v}
-    case Wrd{k, v}:
+    case e Wrd{k, v}:
       Wrd{k, v}
-    case Str{cs}:
+    case e Str{cs}:
       Str{cs}
-    case Efq{}:
+    case e Efq{}:
       Efq{}
-    case Rfl{}:
+    case e Rfl{}:
       Rfl{}
-    case Hol{}:
+    case e Hol{}:
       Hol{}
-    case t:
+    case e t:
       Sus{e, t}
+
+# the value of the variable i in e, else the variable
+def Env.look(+e: Term, +i: U32) -> Term:
+  Env.sus(e, Var{i})
 
 # the environment d with the values of e. With none, d stays the same cells: the values in it share theirs, and a walk
 # would write each of them out
@@ -457,6 +471,7 @@ def Term.tight(t: Term) -> Term:
     case Arg{x, xs}: Arg{Term.tight(x), Term.tight(xs)}
     case Nul{}: Nul{}
     case Bnd{i, v, e}: Bnd{i, Term.tight(v), Term.tight(e)}
+    case Cmp{e, d}: Cmp{Term.tight(e), Term.tight(d)}
     case Bind{q, i, v, bs}: Bind{q, i, Term.tight(v), Term.tight(bs)}
     case t: t
 
