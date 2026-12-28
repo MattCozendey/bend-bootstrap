@@ -1,5 +1,6 @@
-// frontSelfhost.ts WORK: makes bin/front.wasm. The parser of the old one writes the book of src/front.bend, and bin/seed.wasm compiles
-// that book without the defs that never run. This is the module that trusted_front (src/Solver/Front.lean) is about.
+// frontSelfhost.ts WORK: makes bin/front.wasm and bin/server.wasm. The parser of the old bin/front.wasm writes the book of src/front.bend,
+// and bin/seed.wasm compiles that book without the defs that never run. This is the module that trusted_front (src/Solver/Front.lean) is
+// about. bin/server.wasm, the on-demand server, is made the same way from src/demand.bend, with the new bin/front.wasm.
 //
 // Then it compiles its own source (src/front.bend, all of its imports, and Base), and what this gives compiles the same source
 // again: the two must be the same bytes, or the two parsers make compilers that differ. The first one has other bytes:
@@ -24,6 +25,8 @@ import { getArgs, getFileHash, getLake, HOST, REPO, run, SEED } from "../src/Sha
 // constants
 
 const SOURCE = join(REPO, "src/front.bend");
+const SERVER_SOURCE = join(REPO, "src/demand.bend");
+const SERVER = join(REPO, "bin/server.wasm");
 const ENGINES = [
   ["bun", process.execPath],
   ["node", "node"],
@@ -45,9 +48,6 @@ const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 writeFileSync(at("front.sources"), getSources("M", SOURCE));
 
-run(getPart(SOURCE, at("front.bendtt")));
-run(getLake(["lean", "src/Book/scripts/Write.lean"], { BOOK: at("front.bendtt"), OUTPUT: at("front.book") }));
-
 // what a compiler writes for the input, in each engine. One after the other: each may take 3 GB
 const getBinary = (module: string, input: string, name: string): string => {
   const start = performance.now();
@@ -63,9 +63,22 @@ const getBinary = (module: string, input: string, name: string): string => {
   return output;
 };
 
-const front = getBinary(SEED, at("front.book"), "front");
+// bin/seed.wasm's module for the program of source, whose book the parser of bin/front.wasm writes
+const getModule = (source: string, name: string): string => {
+  run(getPart(source, at(`${name}.bendtt`)));
+  run(getLake(["lean", "src/Book/scripts/Write.lean"], { BOOK: at(`${name}.bendtt`), OUTPUT: at(`${name}.book`) }));
+  return getBinary(SEED, at(`${name}.book`), name);
+};
+
+// keeps the module as the committed binary
+const writeBinary = (module: string, binary: string): void => {
+  copyFileSync(module, binary);
+  console.log(`${binary}: ${readFileSync(binary).length} bytes, ${getFileHash(binary)}`);
+};
+
+const front = getModule(SOURCE, "front");
 const first = getBinary(front, at("front.sources"), "first");
 const second = getBinary(first, at("front.sources"), "second");
 if (getFileHash(first) !== getFileHash(second)) stop("the compiler does not write itself again");
-copyFileSync(front, FRONT);
-console.log(`${FRONT}: ${readFileSync(FRONT).length} bytes, ${getFileHash(FRONT)}`);
+writeBinary(front, FRONT);
+writeBinary(getModule(SERVER_SOURCE, "server"), SERVER);

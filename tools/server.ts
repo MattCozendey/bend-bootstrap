@@ -1,4 +1,4 @@
-// Thin functional swarm host daemon + CLI client for src/demand.bend (demand.wasm).
+// Thin functional swarm host daemon + CLI client for src/demand.bend (bin/server.wasm).
 //
 // ALL kept state (front index/memo, proven solver session, per-def costs/hints, incremental
 // compiler engine, and resumable fuel cursor) lives inside the live Bend WASM Session in memory.
@@ -53,7 +53,7 @@ type ParsedArgs = {
 
 const CACHE_DIR = join(REPO, ".cache");
 const SOCK_PATH = process.env.BEND_DEMAND_SOCK ?? join(CACHE_DIR, "bend-demand.sock");
-const DEFAULT_WASM = process.env.BEND_DEMAND_WASM ?? join(REPO, "bin/demand.wasm");
+const DEFAULT_WASM = process.env.BEND_DEMAND_WASM ?? join(REPO, "bin/server.wasm");
 const DEFAULT_ENTRY = join(REPO, "src/main.bend");
 const SRC = realpathSync(join(REPO, "src"));
 const BASE = realpathSync(join(REPO, "bend/bend2/base.bend"));
