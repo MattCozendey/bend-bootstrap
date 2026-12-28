@@ -62,7 +62,7 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 | L5 | Other lanes change nothing, any number, any order (`Machine/proofs/dispatch.bend`, `dispatch`; `Spirv/shared/proofs/order.bend`) | proven |
 | L6 | What each operation of the machine does (`Machine/proofs/{does,results,changes,tests}.bend`) | proven, but for floats |
 | L6 floats | The 9 operations on floats (`Machine/proofs/floats/law.bend`) | stated, NOT proven. The parts are proven, see below |
-| L7 lower | The host's run is that of a small model (`Machine/proofs/host/law.bend`: `ends`, `early`, `goes_on`) | stated, NOT proven. The parts are proven, see below |
+| L7 lower | The host's run is that of a small model (`Machine/proofs/host/law.bend`: `ends`, `early`, `goes_on`) | proven (`Machine/proofs/host/proof.bend`, 39 defs ok, 1.5 s) |
 | L7 upper | A program does not see where a dispatch ends (`Machine/proofs/host/awake.bend`: `wake`, `going`, `ending`) | proven |
 | L8 | Native's run is the machine's run | started (`Link/proofs/{rel,state}.bend`), design below |
 | L9 | Start code, turn code, the host's answers => the four laws | open |
@@ -71,9 +71,7 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 
 **How L8 uses the engine.** From a state `At` between two turns, `wake` gives at most one step to `Up`, with a memory `m2` that differs only in the words 0 to 11 of control (`Lows`). Then the lemma of the operation gives `S.Turns`, and `going` makes it one step to the next `At`. `ending` is for an operation that asks the host.
 
-**L7 lower, what is left.** Proven parts, in `Machine/proofs/host/`: `settle` (marks of a buffer change nothing), `serve` (the same answer for each status), `turns` (`split`), `cost` and `one` (a dispatch fits the driver's limit and ends), `fuel` (`more`), `run` (`both`). What is left is the file `proof.bend`: an induction over the dispatches from these parts, then the three laws. A draft with all the defs is `proof.bend.draft`. It does NOT check, so it has a name that CI does not take: rename it to `proof.bend` when it checks.
-- Its error: "expected an annotated term (cannot infer)" in `goes.next` and `goes.at`, and probably in `ends.next` and `ends.at`, which have the same pattern. Cause: a match on a nested pair. Try: match the outer pair only, and give each inner pair to a def of its own with a written type.
-- Then check `Lw.ends` (slow: 25 s), `Lw.early` (from `Lw.ends` and `more`) and `Lw.goes_on`. No counterexample is known.
+**L7 lower: DONE.** `Machine/proofs/host/proof.bend` fills `Lw.ends`, `Lw.early`, and `Lw.goes_on` (39 defs, `ok=39 fail=0` in 1.5 s via `chk.sh`). Abstracting `Lw.Host(...)` in `run.is` and `early.run` avoided expanding the fixed shader tree during conversion checks.
 
 **L6 floats, what is left.** Proven parts, in `Machine/proofs/floats/`, in the order of imports: `linear`, `group` (solvers for Nat and for sums of U32), `digits`, `nearest`, `numbers`, `finish`, `length`, `half`, `round`, `put`, `rounded`, `meet` (the machine's rounding is the one of `src/Shared/f32.bend`), `class`, `view` (what the machine reads in a word), `state`, `rround`. What is left: one file for each operation (convert, whole, mul, div, sqrt, add and the others of `law.bend`), then the step from the operation to `Floats()` of `Machine/impl.bend` on the list of variables (a twin of `given.bend` and `does.bend` for the operations from 71 on). No counterexample is known. Next:
 1. `Ro.Round(0, 158, x) == U32{Float32.convert(x)}`, with `Dg.some`, `Ne.round` and `Rd.round` at q = 65536.
