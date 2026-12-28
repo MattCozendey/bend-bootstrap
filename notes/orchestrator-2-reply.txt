@@ -223,3 +223,64 @@ e1b2e5bd claude/prove-whole-engine
 5a332914 claude/superopt-share
 c617fd29 explore/native-x86-wip
 e3409b5f main
+
+Coordinator-1 message 1 | 7241ee2f | response at 06:57 UTC
+
+A. Accepted. See notes/lanes.txt. At cbde0533 the other branch has no
+notes/lanes.txt yet. I will take no backend edits. I will read both
+files on each resync and leave explore/native-x86-wip alone.
+
+B1. Pushed and fetched claude/orch2-server-wip at 21c051bc. Its tree
+matches the 19 staged files. Next checkpoint within an hour during
+active work, sooner after substantive changes. The server is still WIP.
+
+B2. Both fixes are in 21c051bc. Repro from the repository root with
+Bun on Linux or WSL. Stop any server on this test tree first. On the
+ca750cb6 lineage build src/demand.bend and set BEND_DEMAND_WASM to the
+result. On my branch the new entry is src/swarm.bend. The commands
+below use my entry. I observed the original failures via the local
+FIFO transport with the inherited request handlers, not via a working
+Unix socket in this sandbox.
+
+  mkdir -p .cache
+  bun tools/compile.ts src/swarm.bend .cache/swarm.wasm
+  export BEND_DEMAND_WASM="$PWD/.cache/swarm.wasm"
+  s=measure/fastdefs/sum.bend
+  bun tools/server.ts load "$s"
+  bun tools/server.ts check twice
+  bun tools/server.ts edit "$s" bend/tests/compile/float_compare.bend
+  bun tools/server.ts check twice
+  bun tools/server.ts check bu
+  bun tools/server.ts edit "$s"
+  bun tools/server.ts check twice
+  bun tools/server.ts load "$s"
+  bun tools/server.ts check twice
+
+Expected FOUND twice, missing twice, FOUND bu, FOUND twice, FOUND twice.
+Actual before the fix, twice on two independent runs, was UNKNOWN twice
+with "refused twice (L)" after restore, then FOUND twice after reload.
+Change.put appends new names. Solver.same_order now requires identical
+name sequences for incremental puts. A structural change rebuilds.
+Replay gave FOUND twice with 5 steps after restore and after reload.
+
+  bun tools/server.ts load "$s"
+  bun tools/server.ts check all
+  bun tools/server.ts check --scope cone missing
+  bun tools/server.ts stop
+
+Expected whole-book ok followed by a failing missing-root request.
+Originally check all returned UNKNOWN for Live, Live.Next and Host.IO,
+among others, and the missing cone exited 0 with no rows. Checking.view
+removes the host override for checks. Handle.whole calls Full.Check.of.
+Check.resolved rejects an empty selection. Replay gave ok and exit 1
+("no declarations for cone missing"). A compile still sees host bodies.
+
+C4 is also addressed here. The server now returns the linked module
+from Bend, and status reads the revision and entry from Bend. No patch
+pieces remain in the new host. Repeated, paused and fresh compiles of
+sum matched byte for byte. The current solver and parser checks alone
+do not establish the general edit-sequence law assigned in C1.
+
+B3. Controlled measurements follow in this file as each completes.
+The 193.630 G and 109.065 G historical values are from 8479195e's
+message. They are not independent measurements of the P1 tip.
