@@ -1149,158 +1149,114 @@ def Laws.are_found(k: Nat, +ds: List<&2, Bk.Def>, js: List<&2, List<&2, Word(8n)
 # ---------------
 #
 # Whether a value of a type may hold an array: a constructor ALeaf or ANode (as Flow knows an array), or a part whose type
-# is not known here (a function, a type, a variable). The compiled code may use the answer False only for a book that the
-# solver found.
+# is not known here (a function, a type, a variable). A def that gives a type has a tree of what it gives at each answer
+# for its type arguments, from a fixpoint over the bodies of the defs. The compiled code may use the answer False only for
+# a book that the solver found.
 
-# top: it may hold one at any arguments. deps: the type arguments, as bits, that make it hold one when they may
-type Hold is Data:
-  Hold{top: Bool, deps: U32}
+# what is known of a term: a label, a pair, or else whether it may hold an array
+type Arg is Data:
+  Arg.any{h: Bool}
+  Arg.lab{k: List<&2, Word(8n)>}
+  Arg.tup{a: Arg, b: Arg}
 
-# a def that gives a type, after n arguments
+# what a def that gives a type gives at each answer for its type arguments; a node answers for one, no then yes
+type Tree is Data:
+  Tree.leaf{h: Bool}
+  Tree.node{no: Tree, yes: Tree}
+
+# ts: for each argument of the def, whether the tree answers for it
 type Fam is Data:
-  Fam{n: Nat, h: Hold}
+  Fam{ts: List<&2, Bool>, tree: Tree}
 
-# a term of a type: a type, or a def that gives a type after n arguments, with i of them, and what they hold so far
-type Abs is Data:
-  Abs.type{h: Hold}
-  Abs.fam{n: Nat, deps: U32, i: Nat, acc: Hold}
-
-# the table after a round over the defs, and whether a def's fam changed in it
+# the next table, and whether the fam of each def is within the table that the round read
 type Round is Data:
-  Round{tab: Nm.Trie<Fam>, changed: Bool}
+  Round{tab: Nm.Trie<Fam>, ok: Bool}
 
-def Hold.any() -> Hold:
-  Hold{True{}, 0}
-
-def Hold.none() -> Hold:
-  Hold{False{}, 0}
-
-def Hold.of(m: Maybe<&2, Hold>) -> Hold:
-  match m:
-    case Some{h}:
+def Arg.hold(a: Arg) -> Bool:
+  match a:
+    case Arg.any{h}:
       h
-    case None{}:
-      Hold.any()
-
-def Hold.join(a: Hold, b: Hold) -> Hold:
-  match a b:
-    case Hold{x, d} Hold{y, e}:
-      Hold{Bool.or(x, y), U32.or(d, e)}
-
-def Hold.is_same(a: Hold, b: Hold) -> Bool:
-  match a b:
-    case Hold{True{}, d} Hold{True{}, e}:
-      U32.is_eq(d, e)
-    case Hold{False{}, d} Hold{False{}, e}:
-      U32.is_eq(d, e)
-    case _ _:
-      False{}
-
-def Hold.may(h: Hold) -> Bool:
-  match h:
-    case Hold{t, d}:
-      Bool.or(t, Bool.not(U32.is_zero(d)))
-
-def Bit.has(d: U32, +i: Nat) -> Bool:
-  Bool.and(Nat.is_lt(i, 32n), Bool.not(U32.is_zero(U32.and(d, U32.shln(1, i)))))
-
-# what the argument i of a def, of the type A, holds: a type is the bit i, any other value anything
-def Param.hold(A: Bk.Term, +i: Nat) -> Hold:
-  match A:
-    case Bk.Term.Typ{_}:
-      Bool.pick(Hold, Nat.is_lt(i, 32n), Hold{False{}, U32.shln(1, i)}, Hold.any())
     case _:
-      Hold.any()
+      True{}
 
-def Abs.fam.if(more: Bool, n: Nat, +d: U32, +i: Nat, +acc: Hold, x: Hold) -> Abs:
-  match more:
-    case True{}:
-      Abs.fam{n, d, 1n+i, Bool.pick(Hold, Bit.has(d, i), Hold.join(acc, x), acc)}
-    case False{}:
-      Abs.type{Hold.any()}
+def Arg.top() -> Arg:
+  Arg.any{True{}}
 
-# a applied to an argument that holds x
-def Abs.apply(a: Abs, x: Hold) -> Abs:
-  match a:
-    case Abs.type{_}:
-      Abs.type{Hold.any()}
-    case Abs.fam{+n, d, +i, acc}:
-      Abs.fam.if(Nat.is_lt(i, n), n, d, i, acc, x)
+def Env.get(e: List<&2, Arg>, i: Nat) -> Arg:
+  match e i:
+    case Nil{} _:
+      Arg.top()
+    case Con{a, _} 0n:
+      a
+    case Con{_, rest} 1n+j:
+      Env.get(rest, j)
 
-# what a holds as a type: a def that waits for more arguments is no type
-def Abs.hold(a: Abs) -> Hold:
-  match a:
-    case Abs.type{h}:
-      h
-    case Abs.fam{n, _, i, acc}:
-      Bool.pick(Hold, Nat.is_eq(i, n), acc, Hold.any())
-
-def Fam.abs(m: Maybe<&2, Fam>) -> Abs:
-  match m:
-    case Some{Fam{n, Hold{t, d}}}:
-      Abs.fam{n, d, 0n, Hold{t, 0}}
-    case None{}:
-      Abs.type{Hold.any()}
-
-def Labels.hold(ks: List<&2, List<&2, Word(8n)>>) -> Hold:
+def Labels.hold(ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match ks:
     case Nil{}:
-      Hold.none()
+      False{}
     case Con{+k, rest}:
-      Bool.pick(Hold, Bool.or(Sd.Name.is_eq(k, Fw.Name.leaf()), Sd.Name.is_eq(k, Fw.Name.node())), Hold.any(), Labels.hold(rest))
+      Bool.or(Bool.or(Sd.Name.is_eq(k, Fw.Name.leaf()), Sd.Name.is_eq(k, Fw.Name.node())), Labels.hold(rest))
 
-# the term t of a type, where e holds what the variables hold
-def Type.abs(t: Bk.Term, +e: List<&2, Hold>, +tab: Nm.Trie<Fam>) -> Abs:
-  match t:
-    case Bk.Term.Var{i}:
-      Abs.type{Hold.of(List.get(&2, Hold, e, i))}
-    case Bk.Term.Ref{k}:
-      Fam.abs(Nm.Trie.get(Fam, k, tab))
-    case Bk.Term.App{_, f, x}:
-      Abs.apply(Type.abs(f, e, tab), Abs.hold(Type.abs(x, e, tab)))
-    case Bk.Term.Ann{x, _}:
-      Type.abs(x, e, tab)
-    case Bk.Term.Sig{_, A, B}:
-      Abs.type{Hold.join(Abs.hold(Type.abs(A, e, tab)), Abs.hold(Type.abs(B, Con{Hold.any(), e}, tab)))}
-    case Bk.Term.Enu{ks}:
-      Abs.type{Labels.hold(ks)}
-    case Bk.Term.Eql{_, _, _}:
-      Abs.type{Hold.none()}
-    case _:
-      Abs.type{Hold.any()}
+def Tree.pick(b: Bool, no: Tree, yes: Tree) -> Tree:
+  match b:
+    case True{}:
+      yes
+    case False{}:
+      no
 
-# a applied to the arguments that the rest T of a def's type gives, from the argument i on
-def Eta.hold(T: Bk.Term, a: Abs, +i: Nat) -> Hold:
-  match T:
-    case Bk.Term.All{_, A, B}:
-      Eta.hold(B, Abs.apply(a, Param.hold(A, i)), 1n+i)
-    case _:
-      Abs.hold(a)
-
-# what the body v of a def gives at its arguments. T: the rest of its type, from the argument i on; p: the parts that a
-# match took apart, which v takes before the next argument
-def Body.hold(v: Bk.Term, p: Nat, T: Bk.Term, +i: Nat, +e: List<&2, Hold>, +tab: Nm.Trie<Fam>) -> Hold:
-  match v p T:
-    case Bk.Term.Lam{_, f} 1n+q T0:
-      Body.hold(f, q, T0, i, Con{Hold.any(), e}, tab)
-    case Bk.Term.Lam{_, f} 0n Bk.Term.All{_, A, B}:
-      Body.hold(f, 0n, B, 1n+i, Con{Param.hold(A, i), e}, tab)
-    case Bk.Term.Mat{_, h, m} 1n+(+q) +T0:
-      Hold.join(Body.hold(h, q, T0, i, e, tab), Body.hold(m, 1n+q, T0, i, e, tab))
-    case Bk.Term.Mat{_, h, m} 0n Bk.Term.All{_, _, +B}:
-      Hold.join(Body.hold(h, 0n, B, 1n+i, e, tab), Body.hold(m, 1n, B, 1n+i, e, tab))
-    case Bk.Term.Prj{h} 1n+q T0:
-      Body.hold(h, 2n+q, T0, i, e, tab)
-    case Bk.Term.Prj{h} 0n Bk.Term.All{_, _, B}:
-      Body.hold(h, 2n, B, 1n+i, e, tab)
-    case Bk.Term.Efq{} 1n+_ _:
-      Hold.none()
-    case Bk.Term.Efq{} 0n Bk.Term.All{_, _, _}:
-      Hold.none()
-    case w 0n +T0:
-      Eta.hold(T0, Type.abs(w, e, tab), i)
+# what the tree t gives on the arguments args
+def Tree.look(ts: List<&2, Bool>, t: Tree, args: List<&2, Arg>) -> Bool:
+  match ts t args:
+    case Nil{} Tree.leaf{h} Nil{}:
+      h
+    case Con{True{}, rest} Tree.node{no, yes} Con{a, more}:
+      Tree.look(rest, Tree.pick(Arg.hold(a), no, yes), more)
+    case Con{False{}, rest} t0 Con{_, more}:
+      Tree.look(rest, t0, more)
     case _ _ _:
-      Hold.any()
+      True{}
+
+def Fam.look(m: Maybe<&2, Fam>, args: List<&2, Arg>) -> Bool:
+  match m:
+    case Some{Fam{ts, t}}:
+      Tree.look(ts, t, args)
+    case None{}:
+      True{}
+
+# what is known of the term t on the arguments args, the next one first, where e is known of its variables
+def Arg.of(t: Bk.Term, args: List<&2, Arg>, +e: List<&2, Arg>, +tab: Nm.Trie<Fam>) -> Arg:
+  match t args:
+    case Bk.Term.Var{i} Nil{}:
+      Env.get(e, i)
+    case Bk.Term.Lab{k} Nil{}:
+      Arg.lab{k}
+    case Bk.Term.Tup{_, a, b} Nil{}:
+      Arg.tup{Arg.of(a, Nil{}, e, tab), Arg.of(b, Nil{}, e, tab)}
+    case Bk.Term.App{_, f, x} xs:
+      Arg.of(f, Con{Arg.of(x, Nil{}, e, tab), xs}, e, tab)
+    case Bk.Term.Lam{_, f} Con{a, xs}:
+      Arg.of(f, xs, Con{a, e}, tab)
+    case Bk.Term.Mat{k, h, m} Con{Arg.lab{+j}, +xs}:
+      Bool.pick(Arg, Sd.Name.is_eq(j, k), Arg.of(h, xs, e, tab), Arg.of(m, Con{Arg.lab{j}, xs}, e, tab))
+    case Bk.Term.Mat{_, h, m} Con{a, +xs}:
+      Arg.any{Bool.or(Arg.hold(Arg.of(h, xs, e, tab)), Arg.hold(Arg.of(m, Con{a, xs}, e, tab)))}
+    case Bk.Term.Prj{h} Con{Arg.tup{a, b}, xs}:
+      Arg.of(h, Con{a, Con{b, xs}}, e, tab)
+    case Bk.Term.Prj{h} Con{_, xs}:
+      Arg.of(h, Con{Arg.top(), Con{Arg.top(), xs}}, e, tab)
+    case Bk.Term.Efq{} Con{_, _}:
+      Arg.any{False{}}
+    case Bk.Term.Ref{k} xs:
+      Arg.any{Fam.look(Nm.Trie.get(Fam, k, tab), xs)}
+    case Bk.Term.Sig{_, A, B} Nil{}:
+      Arg.any{Bool.or(Arg.hold(Arg.of(A, Nil{}, e, tab)), Arg.hold(Arg.of(B, Nil{}, Con{Arg.top(), e}, tab)))}
+    case Bk.Term.Enu{ks} Nil{}:
+      Arg.any{Labels.hold(ks)}
+    case Bk.Term.Eql{_, _, _} Nil{}:
+      Arg.any{False{}}
+    case _ _:
+      Arg.top()
 
 def Type.gives(T: Bk.Term) -> Bool:
   match T:
@@ -1311,17 +1267,50 @@ def Type.gives(T: Bk.Term) -> Bool:
     case _:
       False{}
 
-def Type.arity(T: Bk.Term) -> Nat:
-  match T:
-    case Bk.Term.All{_, _, B}:
-      1n+Type.arity(B)
-    case _:
-      0n
+def Fam.most() -> Nat:
+  4n
 
-def Fam.if(gives: Bool, +T: Bk.Term, v: Bk.Term, +tab: Nm.Trie<Fam>) -> Maybe<&2, Fam>:
+# for each argument of the type T, whether it is a type, among the first Fam.most ones; n: the ones before
+def Type.ts(T: Bk.Term, +n: Nat) -> List<&2, Bool>:
+  match T:
+    case Bk.Term.All{_, Bk.Term.Typ{_}, B}:
+      Con{Nat.is_lt(n, Fam.most()), Type.ts(B, 1n+n)}
+    case Bk.Term.All{_, _, B}:
+      Con{False{}, Type.ts(B, n)}
+    case _:
+      Nil{}
+
+# pre, the last one first, then xs
+def Args.back(pre: List<&2, Arg>, xs: List<&2, Arg>) -> List<&2, Arg>:
+  match pre:
+    case Nil{}:
+      xs
+    case Con{a, rest}:
+      Args.back(rest, Con{a, xs})
+
+# the tree of the body v, where pre is known of the arguments before, the last one first
+def Tree.of(ts: List<&2, Bool>, +v: Bk.Term, +pre: List<&2, Arg>, +tab: Nm.Trie<Fam>) -> Tree:
+  match ts:
+    case Nil{}:
+      Tree.leaf{Arg.hold(Arg.of(v, Args.back(pre, Nil{}), Nil{}, tab))}
+    case Con{True{}, +rest}:
+      Tree.node{Tree.of(rest, v, Con{Arg.any{False{}}, pre}, tab), Tree.of(rest, v, Con{Arg.any{True{}}, pre}, tab)}
+    case Con{False{}, rest}:
+      Tree.of(rest, v, Con{Arg.top(), pre}, tab)
+
+def Tree.zero(ts: List<&2, Bool>) -> Tree:
+  match ts:
+    case Nil{}:
+      Tree.leaf{False{}}
+    case Con{True{}, +rest}:
+      Tree.node{Tree.zero(rest), Tree.zero(rest)}
+    case Con{False{}, rest}:
+      Tree.zero(rest)
+
+def Fam.if(gives: Bool, +ts: List<&2, Bool>, v: Bk.Term, +tab: Nm.Trie<Fam>) -> Maybe<&2, Fam>:
   match gives:
     case True{}:
-      Some{Fam{Type.arity(T), Body.hold(v, 0n, T, 0n, Nil{}, tab)}}
+      Some{Fam{ts, Tree.of(ts, v, Nil{}, tab)}}
     case False{}:
       None{}
 
@@ -1329,15 +1318,45 @@ def Fam.if(gives: Bool, +T: Bk.Term, v: Bk.Term, +tab: Nm.Trie<Fam>) -> Maybe<&2
 def Def.fam(d: Bk.Def, +tab: Nm.Trie<Fam>) -> Maybe<&2, Fam>:
   match d:
     case Bk.Def{_, +T, v, False{}}:
-      Fam.if(Type.gives(T), T, v, tab)
+      Fam.if(Type.gives(T), Type.ts(T, 0n), v, tab)
     case Bk.Def{_, _, _, True{}}:
       None{}
 
-def Start.put(m: Maybe<&2, Fam>, +k: List<&2, Word(8n)>, tab: Nm.Trie<Fam>) -> Nm.Trie<Fam>:
-  match m:
-    case Some{Fam{n, _}}:
-      Nm.Trie.set(Fam, k, Some{Fam{n, Hold.none()}}, tab)
-    case None{}:
+def Bools.is_eq(a: List<&2, Bool>, b: List<&2, Bool>) -> Bool:
+  match a b:
+    case Nil{} Nil{}:
+      True{}
+    case Con{True{}, x} Con{True{}, y}:
+      Bools.is_eq(x, y)
+    case Con{False{}, x} Con{False{}, y}:
+      Bools.is_eq(x, y)
+    case _ _:
+      False{}
+
+def Tree.le(a: Tree, b: Tree) -> Bool:
+  match a b:
+    case Tree.leaf{x} Tree.leaf{y}:
+      Bool.or(Bool.not(x), y)
+    case Tree.node{p, q} Tree.node{r, s}:
+      Bool.and(Tree.le(p, r), Tree.le(q, s))
+    case _ _:
+      False{}
+
+# whether the fam a is within b
+def Fam.le(a: Maybe<&2, Fam>, b: Maybe<&2, Fam>) -> Bool:
+  match a b:
+    case None{} None{}:
+      True{}
+    case Some{Fam{ts, t}} Some{Fam{us, u}}:
+      Bool.and(Bools.is_eq(ts, us), Tree.le(t, u))
+    case _ _:
+      False{}
+
+def Start.put(gives: Bool, +ts: List<&2, Bool>, +k: List<&2, Word(8n)>, tab: Nm.Trie<Fam>) -> Nm.Trie<Fam>:
+  match gives:
+    case True{}:
+      Nm.Trie.set(Fam, k, Some{Fam{ts, Tree.zero(ts)}}, tab)
+    case False{}:
       tab
 
 # the fams of ds that hold nothing, where the rounds begin
@@ -1345,48 +1364,53 @@ def Defs.start(ds: List<&2, Bk.Def>, tab: Nm.Trie<Fam>) -> Nm.Trie<Fam>:
   match ds:
     case Nil{}:
       tab
-    case Con{+d, rest}:
-      Defs.start(rest, Start.put(Def.fam(d, Nm.Trie.empty{}), Def.name(d), tab))
+    case Con{Bk.Def{+k, +T, _, o}, rest}:
+      Defs.start(rest, Start.put(Bool.and(Bool.not(o), Type.gives(T)), Type.ts(T, 0n), k, tab))
 
-def Fam.is_new(old: Maybe<&2, Fam>, f: Fam) -> Bool:
-  match old f:
-    case Some{Fam{_, a}} Fam{_, b}:
-      Bool.not(Hold.is_same(a, b))
-    case None{} _:
-      True{}
-
-def Round.set(m: Maybe<&2, Fam>, +k: List<&2, Word(8n)>, +tab: Nm.Trie<Fam>, c: Bool) -> Round:
+def Round.next(m: Maybe<&2, Fam>, +k: List<&2, Word(8n)>, tab: Nm.Trie<Fam>) -> Nm.Trie<Fam>:
   match m:
-    case Some{+f}:
-      Round{Nm.Trie.set(Fam, k, Some{f}, tab), Bool.or(c, Fam.is_new(Nm.Trie.get(Fam, k, tab), f))}
+    case Some{f}:
+      Nm.Trie.set(Fam, k, Some{f}, tab)
     case None{}:
-      Round{tab, c}
+      tab
 
-# a round over ds: each def's fam from the table so far
-def Defs.round(ds: List<&2, Bk.Def>, r: Round) -> Round:
-  match ds r:
-    case Nil{} r0:
-      r0
-    case Con{+d, rest} Round{+tab, c}:
-      Defs.round(rest, Round.set(Def.fam(d, tab), Def.name(d), tab, c))
+def Round.put(+m: Maybe<&2, Fam>, +k: List<&2, Word(8n)>, +old: Nm.Trie<Fam>, r: Round) -> Round:
+  match r:
+    case Round{tab, ok}:
+      Round{Round.next(m, k, tab), Bool.and(ok, Fam.le(m, Nm.Trie.get(Fam, k, old)))}
+
+# a round over ds: each def's fam from the table old
+def Defs.round(ds: List<&2, Bk.Def>, +old: Nm.Trie<Fam>, r: Round) -> Round:
+  match ds:
+    case Nil{}:
+      r
+    case Con{+d, rest}:
+      Defs.round(rest, old, Round.put(Def.fam(d, old), Def.name(d), old, r))
 
 def Types.rounds() -> Nat:
   64n
 
-# rounds until no fam changes, at most m: else every type may hold an array
-def Rounds.go(m: Nat, +ds: List<&2, Bk.Def>, r: Round) -> Nm.Trie<Fam>:
+def Round.empty() -> Round:
+  Round{Nm.Trie.empty{}, True{}}
+
+# old, when the round r over it found each fam within it; else the next rounds, at most m: then every type may hold an
+# array
+def Rounds.go(m: Nat, +ds: List<&2, Bk.Def>, old: Nm.Trie<Fam>, r: Round) -> Nm.Trie<Fam>:
   match m r:
-    case _ Round{tab, False{}}:
-      tab
+    case _ Round{_, True{}}:
+      old
     case 0n _:
       Nm.Trie.empty{}
-    case 1n+k Round{tab, True{}}:
-      Rounds.go(k, ds, Defs.round(ds, Round{tab, False{}}))
+    case 1n+k Round{+tab, False{}}:
+      Rounds.go(k, ds, tab, Defs.round(ds, tab, Round.empty()))
 
-# what each def of ds that gives a type holds
+def Types.from(+ds: List<&2, Bk.Def>, +start: Nm.Trie<Fam>) -> Nm.Trie<Fam>:
+  Rounds.go(Types.rounds(), ds, start, Defs.round(ds, start, Round.empty()))
+
+# what each def of ds that gives a type gives
 def Types.of(+ds: List<&2, Bk.Def>) -> Nm.Trie<Fam>:
-  Rounds.go(Types.rounds(), ds, Round{Defs.start(ds, Nm.Trie.empty{}), True{}})
+  Types.from(ds, Defs.start(ds, Nm.Trie.empty{}))
 
 # whether a value of the type T may hold an array; tab: Types.of of the book. Each free variable of T may be any type
 def Type.may_array(tab: Nm.Trie<Fam>, T: Bk.Term) -> Bool:
-  Hold.may(Abs.hold(Type.abs(T, Nil{}, tab)))
+  Arg.hold(Arg.of(T, Nil{}, Nil{}, tab))
