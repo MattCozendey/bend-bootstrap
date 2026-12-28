@@ -167,10 +167,27 @@ def Meets(n: Nat, q: K.Q, +x: U32, +most: U32, +w: U32) -> K.Q & U32:
 # Known values
 # ------------
 
-# the call of the node x, with a constructor for each argument that is of the class of one; with deep, also below its
-# other arguments, calls and tuples, each variable of the class of a constructor in its place. arg: 0 at the call, 1 at
-# its arguments, 2 below them
-def Known(n: Nat, q: K.Q, +x: U32, +arg: U32, +deep: U32) -> K.Q & U32:
+# the call of the node x, with a constructor for each argument that is of the class of one
+def Known(n: Nat, q: K.Q, +x: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      Cl.Node.term(q, x)
+    case 1n++p:
+      K.On(K.Q & U32, Cl.Node.get(q, x, 9), q => +key =>
+      K.If(K.Q & U32, Bool.not(U32.is_eq(U32.shrn(key, 2n), 1)), q,
+        q => Cl.Node.term(q, x),
+        q => K.On(K.Q & U32, Cl.Node.get(q, x, 10), q => +a =>
+        K.On(K.Q & U32, Cl.Node.get(q, x, 11), q => +b =>
+        K.On(K.Q & U32, Known(p, q, a), q => +f =>
+        K.On(K.Q & U32, Cl.Node.root(q, b), q => +r =>
+        K.On(K.Q & U32, Cl.Node.get(q, r, 12), q => +c =>
+        K.On(K.Q & U32, Cl.Node.term(q, b), q => +t =>
+        K.On(K.Q & U32, Cl.Node.term(q, c), q => +v =>
+        K.Q.app(q, U32.and(key, 3), f, Bool.pick(U32, Bool.or(K.is_con(t), U32.is_zero(c)), t, v)))))))))))
+
+# the same, and below its other arguments, calls and tuples, each variable of the class of a constructor in its place
+# (Reg.subst of search_kit.bend). arg: 0 at the call, 1 at its arguments, 2 below them
+def Known.deep(n: Nat, q: K.Q, +x: U32, +arg: U32) -> K.Q & U32:
   match n:
     case 0n:
       Cl.Node.term(q, x)
@@ -183,13 +200,13 @@ def Known(n: Nat, q: K.Q, +x: U32, +arg: U32, +deep: U32) -> K.Q & U32:
       +swap = Bool.and(K.is_some(c), Bool.not(K.is_con(t)))
       K.If(K.Q & U32, Bool.or(Bool.and(U32.is_eq(arg, 1), swap), Bool.and(Bool.and(U32.is_eq(arg, 2), swap), U32.is_zero(key))), q,
         q => Cl.Node.term(q, c),
-        q => K.If(K.Q & U32, Bool.or(Bool.and(U32.is_zero(deep), U32.is_le(1, arg)), Bool.not(Bool.or(U32.is_eq(kind, 1), Bool.and(U32.is_eq(kind, 13), U32.is_le(1, arg))))), q,
+        q => K.If(K.Q & U32, Bool.not(Bool.or(U32.is_eq(kind, 1), Bool.and(U32.is_eq(kind, 13), U32.is_le(1, arg)))), q,
           q => (q, t),
           q => K.On(K.Q & U32, Cl.Node.get(q, x, 10), q => +a =>
           K.On(K.Q & U32, Cl.Node.get(q, x, 11), q => +b =>
           +inner = Bool.pick(U32, U32.is_zero(arg), 1, 2)
-          K.On(K.Q & U32, Known(p, q, a, Bool.pick(U32, U32.is_eq(kind, 1), arg, inner), deep), q => +f =>
-          K.On(K.Q & U32, Known(p, q, b, inner, deep), q => +y =>
+          K.On(K.Q & U32, Known.deep(p, q, a, Bool.pick(U32, U32.is_eq(kind, 1), arg, inner)), q => +f =>
+          K.On(K.Q & U32, Known.deep(p, q, b, inner), q => +y =>
           K.On(K.Q & U32, Cl.Node.term(q, a), q => +f0 =>
           K.On(K.Q & U32, Cl.Node.term(q, b), q => +y0 =>
           K.If(K.Q & U32, Bool.and(U32.is_eq(f, f0), U32.is_eq(y, y0)), q,
@@ -210,7 +227,7 @@ def Values(n: Nat, q: K.Q, +x: U32, +most: U32) -> K.Q:
         K.If(K.Q, Bool.or(U32.is_zero(h), U32.is_zero(key)), q,
           q => Values(p, q, U32.inc(x), most),
           q => K.On(K.Q, K.Q.get(q, K.Reg.subst()), q => +deep =>
-          K.On(K.Q, Known(64n, q, x, 0, deep), q => +t =>
+          K.On(K.Q, K.If(K.Q & U32, U32.is_zero(deep), q, q => Known(64n, q, x), q => Known.deep(64n, q, x, 0)), q => +t =>
           K.On(K.Q, Cl.Find(q, t), q => +old =>
           K.If(K.Q, K.is_some(old), q,
             q => Values(p, q, U32.inc(x), most),
@@ -445,14 +462,36 @@ def Rounds(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +y: U32, +d: U32, +w: U32, +from
 # Goals
 # -----
 
-def Is.var.con(+a: U32, +b: U32) -> Bool:
-  Bool.and(S.Ref.is(a, S.K.FVR()), K.is_con(b))
+# 1 when the variable v is in an argument of the call t that is a call or a tuple
+def Below(n: Nat, q: K.Q, +t: U32, +v: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      (q, 0)
+    case 1n++p:
+      K.If(K.Q & U32, Bool.not(K.is_call(t)), q,
+        q => (q, 0),
+        q => K.Row(K.Q & U32, q, t, q => _ => +f => +y => _ =>
+        K.On(K.Q & U32, G.Has(q, y, v), q => +has =>
+        K.If(K.Q & U32, Bool.and(U32.is_eq(has, 1), Bool.or(K.is_call(y), S.Ref.is_pair(y))), q,
+          q => (q, 1),
+          q => Below(p, q, f, v)))))
 
-# Reg.subst of search_kit.bend after a hypothesis {a == b}
-def Subst.note(q: K.Q, +a: U32, +b: U32) -> K.Q:
-  K.If(K.Q, Bool.or(Is.var.con(a, b), Is.var.con(b, a)), q,
-    q => K.Q.set(q, K.Reg.subst(), 1),
-    q => q)
+# whether {a == b} says that a variable that is below an argument of the goal w, an equation, is a constructor
+def Subst.is(q: K.Q, +a: U32, +b: U32, +w: U32) -> K.Q & U32:
+  K.If(K.Q & U32, Bool.not(Bool.and(Bool.and(S.Ref.is(a, S.K.FVR()), K.is_con(b)), S.Ref.is(w, S.K.EQL()))), q,
+    q => (q, 0),
+    q => K.Row(K.Q & U32, q, w, q => _ => +l => +r => _ =>
+    K.On(K.Q & U32, Below(64n, q, l, a), q => +x =>
+    K.On(K.Q & U32, Below(64n, q, r, a), q => +y =>
+    (q, U32.or(x, y))))))
+
+# Reg.subst of search_kit.bend after a hypothesis {a == b}, for the goal w
+def Subst.note(q: K.Q, +a: U32, +b: U32, +w: U32) -> K.Q:
+  K.On(K.Q, Subst.is(q, a, b, w), q => +x =>
+  K.On(K.Q, Subst.is(q, b, a, w), q => +y =>
+  K.If(K.Q, U32.is_zero(U32.or(x, y)), q,
+    q => q,
+    q => K.Q.set(q, K.Reg.subst(), 1))))
 
 # the equations of the context go into the classes. A proof of w, when a variable is of a type with no value, or 0
 def Facts(vs: List<&2, G.V>, q: K.Q, +w: U32) -> K.Q & U32:
@@ -465,7 +504,7 @@ def Facts(vs: List<&2, G.V>, q: K.Q, +w: U32) -> K.Q & U32:
         q => K.On(K.Q & U32, K.Q.weak(q, t), q => +h =>
         K.If(K.Q & U32, S.Ref.is(h, S.K.EQL()), q,
           q => K.Row(K.Q & U32, q, h, q => _ => +a => +b => +d =>
-          Facts(rest, Subst.note(Say(q, v, a, b, d), a, b), w)),
+          Facts(rest, Subst.note(Say(q, v, a, b, d), a, b, w), w)),
           q => K.If(K.Q & U32, Bool.and(S.Ref.is(h, S.K.ENU()), U32.is_zero(S.Ref.at(h))), q,
             q => K.Q.app(q, u, S.EFQ(), v),
             q => Facts(rest, q, w)))))

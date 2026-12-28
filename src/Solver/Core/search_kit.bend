@@ -327,8 +327,8 @@ def Reg.ways() -> U32:
 def Reg.near() -> U32:
   38
 
-# 1 when a hypothesis of the goal says that a variable is a constructor: then Known of search_close.bend goes below the
-# arguments of a call
+# 1 when a hypothesis of the goal says that a variable that is below an argument of the goal is a constructor: then
+# Known of search_close.bend goes below the arguments of a call
 def Reg.subst() -> U32:
   41
 
