@@ -40,9 +40,15 @@ def Args.le(xs: List<&2, F.Arg>, ys: List<&2, F.Arg>) -> Bool:
     case _ _:
       False{}
 
-# each variable of e within the one of d
-def Env.Le(e: List<&2, F.Arg>, d: List<&2, F.Arg>) -> Type:
-  @+i: Nat -> {Arg.le(F.Env.get(e, i), F.Env.get(d, i)) == True{} : Bool}
+# each variable of e within the one of d; a variable that d does not have may be any
+def Env.le(e: List<&2, F.Arg>, d: List<&2, F.Arg>) -> Bool:
+  match e d:
+    case _ Nil{}:
+      True{}
+    case Nil{} Con{b, q}:
+      Bool.and(Arg.le(F.Arg.top(), b), Env.le(Nil{}, q))
+    case Con{a, r} Con{b, q}:
+      Bool.and(Arg.le(a, b), Env.le(r, q))
 
 # Bools
 # -----
@@ -223,18 +229,34 @@ def args.con(+x: F.Arg, +y: F.Arg, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, h
 # Envs
 # ----
 
-def env.refl(+e: List<&2, F.Arg>) -> Env.Le(e, e):
-  +i => le.refl(F.Env.get(e, i))
+def env.refl(e: List<&2, F.Arg>) -> {Env.le(e, e) == True{} : Bool}:
+  match e:
+    case Nil{}:
+      {==}
+    case Con{+a, +r}:
+      %Equal.sym(Bool, Arg.le(a, a), True{}, le.refl(a)) : {Bool.and(_, Env.le(r, r)) == True{} : Bool}
+      env.refl(r)
 
-def env.top(+e: List<&2, F.Arg>) -> Env.Le(e, Nil{}):
-  +i => le.top(F.Env.get(e, i))
+def env.top(e: List<&2, F.Arg>) -> {Env.le(e, Nil{}) == True{} : Bool}:
+  match e:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
 
-def env.con.at(+a: F.Arg, +b: F.Arg, +e: List<&2, F.Arg>, +d: List<&2, F.Arg>, h: {Arg.le(a, b) == True{} : Bool}, g: Env.Le(e, d), +i: Nat) -> {Arg.le(F.Env.get(Con{a, e}, i), F.Env.get(Con{b, d}, i)) == True{} : Bool}:
-  match i:
-    case 0n:
-      h
-    case 1n+j:
-      g(j)
+def env.con(+a: F.Arg, +b: F.Arg, +e: List<&2, F.Arg>, +d: List<&2, F.Arg>, h: {Arg.le(a, b) == True{} : Bool}, g: {Env.le(e, d) == True{} : Bool}) -> {Env.le(Con{a, e}, Con{b, d}) == True{} : Bool}:
+  %Equal.sym(Bool, Arg.le(a, b), True{}, h) : {Bool.and(_, Env.le(e, d)) == True{} : Bool}
+  g
 
-def env.con(+a: F.Arg, +b: F.Arg, +e: List<&2, F.Arg>, +d: List<&2, F.Arg>, h: {Arg.le(a, b) == True{} : Bool}, g: Env.Le(e, d)) -> Env.Le(Con{a, e}, Con{b, d}):
-  +i => env.con.at(a, b, e, d, h, g, i)
+def env.get(e: List<&2, F.Arg>, d: List<&2, F.Arg>, +i: Nat, +h: {Env.le(e, d) == True{} : Bool}) -> {Arg.le(F.Env.get(e, i), F.Env.get(d, i)) == True{} : Bool}:
+  match e d i:
+    case +e0 Nil{} +i0:
+      le.top(F.Env.get(e0, i0))
+    case Nil{} Con{+b, +q} 0n:
+      K.and.l(Arg.le(F.Arg.top(), b), Env.le(Nil{}, q), h)
+    case Nil{} Con{+b, +q} 1n+j:
+      env.get(Nil{}, q, j, K.and.r(Arg.le(F.Arg.top(), b), Env.le(Nil{}, q), h))
+    case Con{+a, +r} Con{+b, +q} 0n:
+      K.and.l(Arg.le(a, b), Env.le(r, q), h)
+    case Con{+a, +r} Con{+b, +q} 1n+j:
+      env.get(r, q, j, K.and.r(Arg.le(a, b), Env.le(r, q), h))
