@@ -69,7 +69,7 @@ def codes.ok(+c: Fl.Code, +n: Nat, +k: Nat, +m: Nat, +y: Rt.Layout, +st: List<&2
 
 # m is any bound that fits in 32 bits: with a number here, Bend would count up to it
 def fast.ok(+f: Nt.Fn, +n: Nat, +c: Fl.Code, +m: U32, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, +named: F.Named(st, ps),
-  +fits: V.T(Fl.Code.fits(c, U32.to_nat(m))), +jumps: V.T(Fs.Code.jumps(c, Fs.Prog.blocks(Fs.Prog{st, ps}))), +few: V.Le(1n+n, 24n),
+  +fits: V.T(Fl.Code.fits(c, U32.to_nat(m))), +jumps: V.T(Fs.Code.jumps(c, Fs.Prog.blocks(Fs.Prog{st, ps}))), +few: V.Le(1n+n, 40n),
   +depth: {Nt.Fn.depth(f, V.Depths()) == Nt.Call.limit() : Nat}, +l: V.Le(n, 2n+n), +hl: V.T(Nat.is_lt(n, 2n+n)),
   step: @+i: Nt.Ins -> @+j: Nt.Ins -> V.Ins.ok(i, 1n+n, fs) -> V.Ins.ok(j, 2n+n, fs) -> Step(n, i, j, fs)) ->
   V.T(U.Fun.is_valid(Sl.Fun.fast(Fl.Block{f, Fl.Way.run{}, n, c}), fs)):

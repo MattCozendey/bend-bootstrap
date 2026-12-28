@@ -60,10 +60,10 @@ def made(+fs: List<&2, Em.Body>, +c: {Nat.is_le(List.length(&2, Em.Body, fs), 25
 def Little(+gs: List<&2, Em.Body>) -> Bool:
   Bool.and(Nat.is_le(List.length(&2, Em.Body, gs), 8n), Bool.and(So.Funs.low(gs, 32768), Bool.and(Nat.is_le(So.Funs.labs(gs), 8n), Nat.is_lt(Sm.Funs.most(gs), 16384n))))
 
-# a runtime of less than 2^16 + 2^15 and less than 2^14 more fit into 17 bits
-def sum.fits(+a: Nat, +b: Nat, +ha: {Nat.is_lt(a, 98304n) == True{} : Bool}, +hb: {Nat.is_lt(b, 16384n) == True{} : Bool}) -> {N.fits(17n, Nat.add(a, b)) == True{} : Bool}:
-  +le = {St.le.room(1n+a, b, 16384n, 114688n, K.lt.weak(b, 16384n, hb), K.le.mono(16384n, 1n+a, 98304n, K.lt.le(a, 98304n, ha))) : {Nat.is_le(1n+Nat.add(a, b), 114688n) == True{} : Bool}}
-  Ax.fits.lt(17n, Nat.add(a, b), K.lt.le.lt(Nat.add(a, b), 114688n, 131072n, K.le.lt(Nat.add(a, b), 114688n, le), {==}))
+# a runtime of less than 2^16 + 2^15 + 2^14 and less than 2^14 more fit into 17 bits
+def sum.fits(+a: Nat, +b: Nat, +ha: {Nat.is_lt(a, 114688n) == True{} : Bool}, +hb: {Nat.is_lt(b, 16384n) == True{} : Bool}) -> {N.fits(17n, Nat.add(a, b)) == True{} : Bool}:
+  +le = {St.le.room(1n+a, b, 16384n, 131072n, K.lt.weak(b, 16384n, hb), K.le.mono(16384n, 1n+a, 114688n, K.lt.le(a, 114688n, ha))) : {Nat.is_le(1n+Nat.add(a, b), 131072n) == True{} : Bool}}
+  Ax.fits.lt(17n, Nat.add(a, b), K.le.lt(Nat.add(a, b), 131072n, le))
 
 # the runtime fs with the few functions gs
 def both(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>, +h: {St.Few(fs) == True{} : Bool}, +m: {St.Small(Sm.Funs.most(fs)) == True{} : Bool}, +g: {Little(gs) == True{} : Bool}) -> Small(Ws.Made(St.Both(fs, gs))):

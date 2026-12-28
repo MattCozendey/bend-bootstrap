@@ -1,7 +1,7 @@
 # Build: each function takes few words
 # ====================================
 #
-# A block of a program takes at most 23 values, or one value and what it captured. So the
+# A block of a program takes at most 39 values, or one value and what it captured. So the
 # number of its function type is small.
 
 import Base
@@ -50,8 +50,8 @@ def two.words(+a: Nat, -b: Nat, e: {b == a : Nat}, h: Low(Em.Type.words(a))) -> 
   %Equal.sym(Nat, b, a, e) : Low(Em.Type.words(_))
   h
 
-# a function that takes at most 24 words
-def run.low(n: Nat, h: {Nat.is_le(n, 23n) == True{} : Bool}) -> Low(Em.Type.words(1n+n)):
+# a function that takes at most 40 words
+def run.low(n: Nat, h: {Nat.is_le(n, 39n) == True{} : Bool}) -> Low(Em.Type.words(1n+n)):
   match n:
     case 0n:
       {==}
@@ -101,7 +101,39 @@ def run.low(n: Nat, h: {Nat.is_le(n, 23n) == True{} : Bool}) -> Low(Em.Type.word
       {==}
     case 23n:
       {==}
-    case 24n+_:
+    case 24n:
+      {==}
+    case 25n:
+      {==}
+    case 26n:
+      {==}
+    case 27n:
+      {==}
+    case 28n:
+      {==}
+    case 29n:
+      {==}
+    case 30n:
+      {==}
+    case 31n:
+      {==}
+    case 32n:
+      {==}
+    case 33n:
+      {==}
+    case 34n:
+      {==}
+    case 35n:
+      {==}
+    case 36n:
+      {==}
+    case 37n:
+      {==}
+    case 38n:
+      {==}
+    case 39n:
+      {==}
+    case 40n+_:
       K.ff(Low(Em.Type.words(1n+n)), h)
 
 def dead.low(d: Bool) -> Low(Em.Type.words(Sl.Fun.words(d))):
@@ -114,7 +146,7 @@ def dead.low(d: Bool) -> Low(Em.Type.words(Sl.Fun.words(d))):
 def block.words(b: Fl.Block, h: {B.Block.is_bare(b) == True{} : Bool}) -> Low(Em.Type.words(Words(Sl.Block.fun(b)))):
   match b:
     case Fl.Block{+f, Fl.Way.run{}, +n, +c}:
-      two.words(1n+n, Words(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c})), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 1n+n), f, 1n+n), run.low(n, K.and.l(Nat.is_le(n, 23n), B.Code.is_bare(c), h)))
+      two.words(1n+n, Words(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c})), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 1n+n), f, 1n+n), run.low(n, K.and.l(Nat.is_le(n, 39n), B.Code.is_bare(c), h)))
     case Fl.Block{+f, Fl.Way.fun{+d}, +n, +c}:
       +m = Sl.Fun.words(d)
       two.words(m, Words(Sl.Block.fun(Fl.Block{f, Fl.Way.fun{d}, n, c})), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Held.env(n, Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, m), f, m), dead.low(d))
@@ -144,7 +176,7 @@ def three.low(n: Nat, h: {Nat.is_eq(n, 3n) == True{} : Bool}) -> {Nat.is_le(n, 2
 def fast.low(+f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, h: {Nat.is_le(n, 23n) == True{} : Bool}) -> Low(Em.Type.words(Words(Sl.Fun.fast(Fl.Block{f, w, n, c})))):
   +env = Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{}))
   two.words(1n+n, Words(Sl.Fun.fast(Fl.Block{f, w, n, c})),
-    gen.words(Sl.Gen.or(Sl.Code.gen(c, env, Nt.Exp.loc{n}, 1n+n), Sl.Code.gen(c, env, Nt.Exp.loc{n}, 2n+n), i => j => Sl.New.fast(i, j)), f, 1n+n), run.low(n, h))
+    gen.words(Sl.Gen.or(Sl.Code.gen(c, env, Nt.Exp.loc{n}, 1n+n), Sl.Code.gen(c, env, Nt.Exp.loc{n}, 2n+n), i => j => Sl.New.fast(i, j)), f, 1n+n), run.low(n, K.le.trans(n, 23n, 39n, h, {==})))
 
 # only Array.new, of 3 values, has a function that is not that of its block
 def made.low(q: Bool, t: Sl.Walk, +h: Nt.Home, +all: List<&2, Fl.Block>, +b: Fl.Block, e: {Sl.Walk.is(t, h, all, b) == q : Bool}, g: {B.Block.is_bare(b) == True{} : Bool}) -> Low(Em.Type.words(Words(Sl.Fun.walk(Sl.Walk.if(q, t), b)))):

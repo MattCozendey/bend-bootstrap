@@ -38,7 +38,7 @@ import ./status_fits.bend as Sf
 
 # less than 2^16. A checker compares two numbers at once, but N.fits counts up to the number
 def Small(n: Nat) -> Bool:
-  Nat.is_lt(n, 98304n)
+  Nat.is_lt(n, 114688n)
 
 # whether an object of the functions fs is small enough for none.fits, with room for 8 more
 # functions. It has fewer than 2^16 bytes, which plain_rt.bend needs too
@@ -120,9 +120,9 @@ def made.fits(+fs: List<&2, Em.Body>, +c: {Nat.is_le(List.length(&2, Em.Body, fs
 def le.room(+a: Nat, +b: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(b, c) == True{} : Bool}, g: {Nat.is_le(Nat.add(c, a), m) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, b), m) == True{} : Bool}:
   Kt.le.trans(Nat.add(a, b), Nat.add(a, c), m, Kt.le.mono(a, b, c, h), (%Kt.add.comm(c, a) : {Nat.is_le(_, m) == True{} : Bool}; g))
 
-# 65 bytes, a runtime of less than 2^16 + 2^15 and at most 400 more
+# 65 bytes, a runtime of less than 2^16 + 2^15 + 2^14 and at most 400 more
 def most.fits(+m: Nat, +k: Nat, h: {Small(m) == True{} : Bool}, g: {Nat.is_le(k, 400n) == True{} : Bool}) -> {Nt.Nat.fits(65n+Nat.add(m, k)) == True{} : Bool}:
-  +f = {A.fits.lt(17n, m, Kt.lt.le.lt(m, 98304n, 131072n, h, {==})) : {N.fits(17n, m) == True{} : Bool}}
+  +f = {A.fits.lt(17n, m, Kt.lt.le.lt(m, 114688n, 131072n, h, {==})) : {N.fits(17n, m) == True{} : Bool}}
   Li.fits.back(65n+Nat.add(m, k), N.fits.more(19n, 13n, 65n+Nat.add(m, k), U.fits.sum(65n, Nat.add(m, k), 18n, {==}, U.fits.sum(m, k, 17n, f, N.fits.le(17n, k, 400n, g, {==})))))
 
 # FACT: the same for the functions fs, which are few, and the little functions gs
