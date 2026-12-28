@@ -24,13 +24,14 @@ import ./shared/valid.bend as Va
 # -----------
 #
 # The bytes of a program are words of 32 bits, the lowest byte first: how many modules it has,
-# how many words each has, then the modules. Each is a SPIR-V module of its own, with one
-# compute shader "main", which says how many lanes a group has, and these storage buffers in
-# the descriptor set 0:
+# how many words each has, the modules, then the code: words that only the program understands.
+# Each module is a SPIR-V module of its own, with one compute shader "main", which says how many
+# lanes a group has, and these storage buffers in the descriptor set 0:
 #
 #   0  control     the words below, then the program's own state between dispatches
 #   1  memory      its cells
 #   2  arrays      its memory of arrays
+#   3  code        the code, as the program has it
 #
 # The host starts with a page in 0 and with none in 1 and 2. A page has 2^16 bytes, and all of
 # them are 0 when the host gives it. The host dispatches the module that control names, waits for
@@ -40,7 +41,7 @@ import ./shared/valid.bend as Va
 #   word 0  status   0 go on; 1 put the input, or the next response, at the address a, which has
 #                    room for n bytes: the host puts it there only when it fits;
 #                    2 the end, with the n bytes at a; 3 a request, the n bytes at a;
-#                    4 the buffer a needs n more pages; 5 no more memory; 6 no result
+#                    4 the buffer a, which is no 3, needs n more pages; 5 no more memory; 6 no result
 #   word 1  module   the module to dispatch next
 #   word 2  turns    from the host: how many turns each lane may take, less 1
 #   word 3  a
@@ -90,9 +91,10 @@ import ./shared/valid.bend as Va
 # not one without a result.
 
 # what a driver decides, and the host by what the driver allows: the most pages that it gives
-# each buffer, which are never more than 65535, as Vulkan counts the bytes of one in 32 bits; its answers to the requests for pages, in order (None refuses, and
-# Some gives so many pages more than the program needs, as far as the most pages allow; past
-# the list, it gives what the program needs); whether it accepts the modules, which it may refuse
+# each buffer, which are never more than 65535, as Vulkan counts the bytes of one in 32 bits;
+# its answers to the requests for pages, in order (None refuses, and Some gives so many pages
+# more than the program needs, as far as the most pages allow; past the list, it gives what the
+# program needs); whether it accepts the modules and the code, which it may refuse
 # for their size; the turns, less 1, that a lane may take in each dispatch (past the list, 1
 # turn); how many groups each dispatch has, less 1; and at each step, which of the lanes that have
 # not ended is next (modulo how many these are; past the list, the first of them). A run of f
@@ -162,13 +164,13 @@ def Spirv.words(bs: List<&2, Word(8n)>) -> Maybe<&2, List<&2, U32>>:
     case _:
       None{}
 
-# whether each variable of a buffer has one of the bindings 0, 1 and 2
+# whether each variable of a buffer has one of the bindings 0 to 3
 def Spirv.are_bound(ns: List<&2, U32>) -> Bool:
   match ns:
     case Nil{}:
       True{}
     case Con{n, rest}:
-      U32.is_lt(n, 3) && Spirv.are_bound(rest)
+      U32.is_lt(n, 4) && Spirv.are_bound(rest)
 
 def Spirv.globals(m: Sx.Module) -> List<&2, Sx.Global>:
   match m:
@@ -181,22 +183,26 @@ def Spirv.part(+ws: List<&2, U32>) -> Maybe<&2, Spirv.Part>:
     Maybe.bind(&2, Sx.Module, Spirv.Part, De.Module.decode(ws, [1852399981, 0]),
       +m => Bool.pick(Maybe<&2, Spirv.Part>, Spirv.are_bound(Va.Globals.bindings(Spirv.globals(m))), Some{Spirv.Part{m, Ds.Code.of(m)}}, None{})), None{})
 
-def Spirv.parts.con(p: Maybe<&2, Spirv.Part>, ps: Maybe<&2, List<&2, Spirv.Part>>) -> Maybe<&2, List<&2, Spirv.Part>>:
+# the modules of a program and its code
+type Spirv.Program is Data:
+  Spirv.Program{ps: List<&2, Spirv.Part>, code: List<&2, U32>}
+
+def Spirv.parts.con(p: Maybe<&2, Spirv.Part>, ps: Maybe<&2, Spirv.Program>) -> Maybe<&2, Spirv.Program>:
   match p ps:
-    case Some{x} Some{xs}:
-      Some{Con{x, xs}}
+    case Some{x} Some{Spirv.Program{xs, code}}:
+      Some{Spirv.Program{Con{x, xs}, code}}
     case _ _:
       None{}
 
-# the modules with these numbers of words, which are all that ws has
-def Spirv.parts(ns: List<&2, U32>, +ws: List<&2, U32>) -> Maybe<&2, List<&2, Spirv.Part>>:
+# the modules with these numbers of words, which ws starts with; the others are the code
+def Spirv.parts(ns: List<&2, U32>, +ws: List<&2, U32>) -> Maybe<&2, Spirv.Program>:
   match ns:
     case Nil{}:
-      Bool.pick(Maybe<&2, List<&2, Spirv.Part>>, List.is_empty(&2, U32, ws), Some{Nil{}}, None{})
+      Bool.pick(Maybe<&2, Spirv.Program>, Nat.is_le(List.length(&2, U32, ws), U32.to_nat(1073725440)), Some{Spirv.Program{Nil{}, ws}}, None{})
     case Con{+n, rest}:
       Spirv.parts.con(Spirv.part(List.take(&2, U32, ws, U32.to_nat(n))), Spirv.parts(rest, List.drop(&2, U32, ws, U32.to_nat(n))))
 
-def Spirv.program(ws: List<&2, U32>) -> Maybe<&2, List<&2, Spirv.Part>>:
+def Spirv.program(ws: List<&2, U32>) -> Maybe<&2, Spirv.Program>:
   match ws:
     case Con{+n, +rest}:
       Spirv.parts(List.take(&2, U32, rest, U32.to_nat(n)), List.drop(&2, U32, rest, U32.to_nat(n)))
@@ -340,7 +346,7 @@ def Spirv.with_pages(+bs: Mm.Buffers, +a: U32, b: Mm.Buffer, +n: U32) -> Mm.Buff
       Spirv.with_control(Mm.Buffers.with(bs, a, Mm.Buffer{U32.mul(n, 16384), ws, cs}), 4, n)
 
 def Spirv.grow(+bs: Mm.Buffers, +a: U32, +n: U32, x: Maybe<&2, Nat>, most: U32) -> Maybe<&2, Mm.Buffers>:
-  Bool.pick(Maybe<&2, Mm.Buffers>, U32.is_eq(a, 1) || U32.is_eq(a, 2),
+  Bool.pick(Maybe<&2, Mm.Buffers>, U32.is_lt(a, 3),
     Maybe.map(&2, Mm.Buffer, Mm.Buffers, +b => Spirv.with_pages(bs, a, b, Spirv.grown(x, Spirv.pages(b), n, most)), Mm.Buffers.at(bs, a)), None{})
 
 # the input or the next response, put at a when it fits in n bytes; word 4 of control says how many it has
@@ -431,23 +437,34 @@ def Spirv.go(f: Nat, n: Spirv.Next, +h: Spirv.Host) -> Spirv.Outcome:
 def Spirv.most(+m: Word(64n)) -> U32:
   Bool.pick(U32, Sd.Word.is_zero(48n, Sd.Word.high(16n, 48n, m)), U32{Sd.Word.pad(16n, 16n, Sd.Word.low(16n, 48n, m))}, 65535)
 
-def Spirv.first() -> Mm.Buffers:
-  Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 0, Mm.Buffer{16384, Tr.Tree.none{}, Tr.Tree.none{}}),
-    1, Mm.Buffer{0, Tr.Tree.none{}, Tr.Tree.none{}}), 2, Mm.Buffer{0, Tr.Tree.none{}, Tr.Tree.none{}})
+def Spirv.tree(ws: List<&2, U32>, +at: U32, t: Tr.Tree<Word(32n)>) -> Tr.Tree<Word(32n)>:
+  match ws:
+    case Nil{}:
+      t
+    case Con{U32{w}, rest}:
+      Spirv.tree(rest, U32.inc(at), Tr.Tree.set(Word(32n), t, at, w))
 
-def Spirv.start(ps: Maybe<&2, List<&2, Spirv.Part>>, ok: Bool, f: Nat, +groups: U32, +most: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
+# a buffer of so many words, of which these are the first ones
+def Spirv.buffer(size: U32, ws: List<&2, U32>) -> Mm.Buffer:
+  Mm.Buffer{size, Spirv.tree(ws, 0, Tr.Tree.none{}), Tr.Tree.none{}}
+
+def Spirv.first(+code: List<&2, U32>) -> Mm.Buffers:
+  Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}},
+    0, Spirv.buffer(16384, Nil{})), 1, Spirv.buffer(0, Nil{})), 2, Spirv.buffer(0, Nil{})), 3, Spirv.buffer(U32.from_nat(List.length(&2, U32, code)), code))
+
+def Spirv.start(p: Maybe<&2, Spirv.Program>, ok: Bool, f: Nat, +groups: U32, +most: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
   grows: List<&2, Maybe<&2, Nat>>, ins: List<&2, List<&2, Word(8n)>>) -> Spirv.Outcome:
-  match ps ok:
+  match p ok:
     case None{} _:
       Spirv.Outcome.unsupported{}
     case Some{_} False{}:
       Spirv.Outcome.refused{}
-    case Some{+xs} True{}:
-      Spirv.go(f, Spirv.dispatch(Spirv.Host{xs, groups, most}, Spirv.first(), order, turns, grows, ins, Nil{}), Spirv.Host{xs, groups, most})
+    case Some{Spirv.Program{+xs, code}} True{}:
+      Spirv.go(f, Spirv.dispatch(Spirv.Host{xs, groups, most}, Spirv.first(code), order, turns, grows, ins, Nil{}), Spirv.Host{xs, groups, most})
 
 # at most f steps of the program w, on the input i and the responses rs
 def Spirv.run(f: Nat, w: List<&2, Word(8n)>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, d: Spirv.Driver) -> Spirv.Outcome:
   match d:
     case Spirv.Driver{m, grows, ok, turns, groups, order}:
-      Spirv.start(Maybe.bind(&2, List<&2, U32>, List<&2, Spirv.Part>, Spirv.words(w), ws => Spirv.program(ws)), ok, f, U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}),
+      Spirv.start(Maybe.bind(&2, List<&2, U32>, Spirv.Program, Spirv.words(w), ws => Spirv.program(ws)), ok, f, U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}),
         Spirv.most(m), order, turns, grows, Con{i, rs})
