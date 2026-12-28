@@ -33,6 +33,8 @@ import ./few_terms.bend as T
 import ./few.bend as Fe
 import ./few_sums.bend as M
 import ../../../Shared/shared.bend as Sd
+import ../../../Program/impl.bend as Pg
+import ../../Runtime/proofs/gc_lin.bend as L
 
 # Tables
 # ------
@@ -226,3 +228,247 @@ def keys.any(takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<
       fun.keys(1n, sg, ns, nt, k, v, Fc.Def.args(True{}, v))
     case False{} _:
       run.keys(sg, ns, nt, k, v)
+
+# Long names
+# ----------
+#
+# The names of a body are Q0, Q1, the empty name, those of Bool and of a tree (Fixed), and
+# its names that are not empty (Long.names). Each of these has 24 nodes at least.
+
+def Fixed() -> N.Keys():
+  [Cd.Name.quan(True{}), Cd.Name.quan(False{}), Nil{}, Nt.Name.bool(True{}), Nt.Name.bool(False{}), Sl.Name.leaf(), Sl.Name.node()]
+
+def Cat(pre: N.Keys(), r: N.Keys()) -> N.Keys():
+  match pre:
+    case Nil{}:
+      r
+    case Con{x, p}:
+      Con{x, Cat(p, r)}
+
+def Long.mat(k: N.Key(), r: N.Keys()) -> N.Keys():
+  match k:
+    case Nil{}:
+      r
+    case Con{b, rest}:
+      Con{Con{b, rest}, r}
+
+def Long.names(t: Bk.Term, r: N.Keys()) -> N.Keys():
+  match t:
+    case Bk.Term.Ann{x, _}:
+      Long.names(x, r)
+    case Bk.Term.Let{_, v, f}:
+      Long.names(v, Long.names(f, r))
+    case Bk.Term.Min{a, b}:
+      Long.names(a, Long.names(b, r))
+    case Bk.Term.Lam{_, b}:
+      Long.names(b, r)
+    case Bk.Term.App{_, f, x}:
+      Long.names(f, Long.names(x, r))
+    case Bk.Term.Tup{_, a, b}:
+      Long.names(a, Long.names(b, r))
+    case Bk.Term.Prj{h}:
+      Long.names(h, r)
+    case Bk.Term.Mat{k, h, m}:
+      Long.mat(k, Long.names(h, Long.names(m, r)))
+    case Bk.Term.Lab{k}:
+      Long.mat(k, r)
+    case Bk.Term.Rwt{e, _, f}:
+      Long.names(e, Long.names(f, r))
+    case _:
+      r
+
+def Cost(xs: N.Keys()) -> Nat:
+  match xs:
+    case Nil{}:
+      0n
+    case Con{_, rest}:
+      Nat.add(24n, Cost(rest))
+
+# Lists
+# -----
+
+def in.app(pre: N.Keys(), +r: N.Keys(), +y: N.Key(), h: N.In(r, y)) -> N.In(Cat(pre, r), y):
+  match pre:
+    case Nil{}:
+      h
+    case Con{+x, +p}:
+      N.in.more(x, Cat(p, r), y, in.app(p, r, y, h))
+
+def in.ins.if(b: Bool, +x: N.Key(), +p: N.Keys(), +r: N.Keys(), +k: N.Key(), +y: N.Key(), h: {Bool.or(b, N.has(Cat(p, r), y)) == True{} : Bool}, ih: N.In(Cat(p, r), y) -> N.In(Cat(p, Con{k, r}), y)) -> {Bool.or(b, N.has(Cat(p, Con{k, r}), y)) == True{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      ih(h)
+
+def in.ins(pre: N.Keys(), +r: N.Keys(), +k: N.Key(), +y: N.Key(), h: N.In(Cat(pre, r), y)) -> N.In(Cat(pre, Con{k, r}), y):
+  match pre:
+    case Nil{}:
+      N.in.more(k, r, y, h)
+    case Con{+x, +p}:
+      in.ins.if(Sd.Name.is_eq(x, y), x, p, r, k, y, h, q => in.ins(p, r, k, y, q))
+
+def sub.ins(xs: N.Keys(), +pre: N.Keys(), +r: N.Keys(), +k: N.Key(), h: N.Sub(xs, Cat(pre, r))) -> N.Sub(xs, Cat(pre, Con{k, r})):
+  match xs:
+    case Nil{}:
+      Unit{}
+    case Con{+x, +rest}:
+      (a, b) = h
+      (in.ins(pre, r, k, x, a), sub.ins(rest, pre, r, k, b))
+
+def Pre(r: N.Keys()) -> N.Keys():
+  Cat(Fixed(), r)
+
+def lab.sub(k: N.Key(), +r: N.Keys(), +r2: N.Keys(), h: N.Sub(r, Pre(r2))) -> N.Sub(Con{k, r}, Pre(Long.mat(k, r2))):
+  match k:
+    case Nil{}:
+      ({==}, h)
+    case Con{+c, +rest}:
+      (in.app(Fixed(), Con{Con{c, rest}, r2}, Con{c, rest}, N.in.first(Con{c, rest}, r2)), sub.ins(r, Fixed(), r2, Con{c, rest}, h))
+
+def mat.sub(k: N.Key(), +r: N.Keys(), +r2: N.Keys(), h: N.Sub(r, Pre(r2))) -> N.Sub(M.Mat.names(k, r), Pre(Long.mat(k, r2))):
+  match k:
+    case Nil{}:
+      ({==}, h)
+    case Con{+c, +rest}:
+      +j = {Con{c, rest} : N.Key()}
+      +g = {sub.ins(r, Fixed(), r2, j, h) : N.Sub(r, Pre(Con{j, r2}))}
+      (in.app(Fixed(), Con{j, r2}, j, N.in.first(j, r2)), ({==}, ({==}, ({==}, ({==}, g)))))
+
+# FACT: each name of t is in Fixed or its long names
+def names.sub(t: Bk.Term, +r: N.Keys(), +r2: N.Keys(), h: N.Sub(r, Pre(r2))) -> N.Sub(M.Term.names(t, r), Pre(Long.names(t, r2))):
+  match t:
+    case Bk.Term.Var{_}:
+      h
+    case Bk.Term.Ref{_}:
+      h
+    case Bk.Term.Efq{}:
+      h
+    case Bk.Term.Rfl{}:
+      h
+    case Bk.Term.Typ{_}:
+      h
+    case Bk.Term.Enu{_}:
+      h
+    case Bk.Term.All{_, _, _}:
+      h
+    case Bk.Term.Sig{_, _, _}:
+      h
+    case Bk.Term.Eql{_, _, _}:
+      h
+    case Bk.Term.Lab{+k}:
+      lab.sub(k, r, r2, h)
+    case Bk.Term.Ann{+x, _}:
+      names.sub(x, r, r2, h)
+    case Bk.Term.Lam{_, +x}:
+      names.sub(x, r, r2, h)
+    case Bk.Term.Prj{+x}:
+      names.sub(x, r, r2, h)
+    case Bk.Term.Let{_, +v, +f}:
+      names.sub(v, M.Term.names(f, r), Long.names(f, r2), names.sub(f, r, r2, h))
+    case Bk.Term.Min{+a, +b}:
+      names.sub(a, M.Term.names(b, r), Long.names(b, r2), names.sub(b, r, r2, h))
+    case Bk.Term.App{_, +f, +x}:
+      names.sub(f, M.Term.names(x, r), Long.names(x, r2), names.sub(x, r, r2, h))
+    case Bk.Term.Tup{_, +a, +b}:
+      names.sub(a, M.Term.names(b, r), Long.names(b, r2), names.sub(b, r, r2, h))
+    case Bk.Term.Rwt{+x, _, +y}:
+      names.sub(x, M.Term.names(y, r), Long.names(y, r2), names.sub(y, r, r2, h))
+    case Bk.Term.Mat{+k, +x, +y}:
+      +m1 = M.Term.names(y, r)
+      +n1 = Long.names(y, r2)
+      mat.sub(k, M.Term.names(x, m1), Long.names(x, n1), names.sub(x, m1, n1, names.sub(y, r, r2, h)))
+
+# FACT: so the names of a body are in Fixed and its long names
+def body.sub(+v: Bk.Term) -> N.Sub(Fe.Names(v), Pre(Long.names(v, Nil{}))):
+  ({==}, ({==}, names.sub(v, Nil{}, Nil{}, Unit{})))
+
+# Nodes
+# -----
+
+def name.big(+l: Nat) -> {Nat.is_le(19n, Nat.add(l, Nat.mul(71n, 1n+l))) == True{} : Bool}:
+  L.lin([l, Nat.mul(52n, 1n+l)], L.C{19n}, L.P{L.V{0n}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}}}}}}}}}}}}}}}}}}}}, [], Unit{}, {==})
+
+def Room24(+t: Bk.Term, +r: N.Keys()) -> Data:
+  {Nat.is_le(3n+Cost(Long.names(t, r)), Nat.add(M.Size(t), Cost(r))) == True{} : Bool}
+
+def lab.room24(k: N.Key(), +r: N.Keys()) -> Room24(Bk.Term.Lab{k}, r):
+  match k:
+    case Nil{}:
+      M.room.one(M.Size(Bk.Term.Lab{Nil{}}), Cost(r), M.size.least(Bk.Term.Lab{Nil{}}))
+    case Con{+c, +rest}:
+      +l = List.length(&2, Word(8n), rest)
+      +w = Nat.add(l, Nat.mul(71n, 1n+l))
+      L.lin([w, Cost(r)], L.P{L.C{27n}, L.V{1n}}, L.P{L.P{L.C{8n}, L.V{0n}}, L.V{1n}}, [L.F{L.C{19n}, L.V{0n}}], (name.big(l), Unit{}), {==})
+
+def mat.room24(k: N.Key(), +m2: N.Keys(), +a: Nat, +c1: Nat, +b: Nat, +cr: Nat, h: {Nat.is_le(3n+Cost(m2), Nat.add(a, c1)) == True{} : Bool}, g: {Nat.is_le(3n+c1, Nat.add(b, cr)) == True{} : Bool}) ->
+  {Nat.is_le(3n+Cost(Long.mat(k, m2)), Nat.add(Nat.add(6n, Nat.add(Pg.Form.size.name(k), Nat.add(a, b))), cr)) == True{} : Bool}:
+  match k:
+    case Nil{}:
+      L.lin([Cost(m2), a, c1, b, cr], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{9n}, L.P{L.V{1n}, L.V{3n}}}, L.V{4n}}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{3n}, L.V{4n}}}], (h, (g, Unit{})), {==})
+    case Con{+c, +rest}:
+      +l = List.length(&2, Word(8n), rest)
+      +w = Nat.add(l, Nat.mul(71n, 1n+l))
+      L.lin([Cost(m2), a, c1, b, cr, w], L.P{L.C{27n}, L.V{0n}}, L.P{L.P{L.C{10n}, L.P{L.V{5n}, L.P{L.V{1n}, L.V{3n}}}}, L.V{4n}}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{3n}, L.V{4n}}}, L.F{L.C{19n}, L.V{5n}}], (h, (g, (name.big(l), Unit{}))), {==})
+
+def room24(t: Bk.Term, +r: N.Keys()) -> Room24(t, r):
+  match t:
+    case Bk.Term.Var{+i}:
+      M.room.one(M.Size(Bk.Term.Var{i}), Cost(r), M.size.least(Bk.Term.Var{i}))
+    case Bk.Term.Ref{+k}:
+      M.room.one(M.Size(Bk.Term.Ref{k}), Cost(r), M.size.least(Bk.Term.Ref{k}))
+    case Bk.Term.Efq{}:
+      M.room.one(M.Size(Bk.Term.Efq{}), Cost(r), M.size.least(Bk.Term.Efq{}))
+    case Bk.Term.Rfl{}:
+      M.room.one(M.Size(Bk.Term.Rfl{}), Cost(r), M.size.least(Bk.Term.Rfl{}))
+    case Bk.Term.Typ{+q}:
+      M.room.one(M.Size(Bk.Term.Typ{q}), Cost(r), M.size.least(Bk.Term.Typ{q}))
+    case Bk.Term.Enu{+ks}:
+      M.room.one(M.Size(Bk.Term.Enu{ks}), Cost(r), M.size.least(Bk.Term.Enu{ks}))
+    case Bk.Term.All{+a, +b, +c}:
+      M.room.one(M.Size(Bk.Term.All{a, b, c}), Cost(r), M.size.least(Bk.Term.All{a, b, c}))
+    case Bk.Term.Sig{+a, +b, +c}:
+      M.room.one(M.Size(Bk.Term.Sig{a, b, c}), Cost(r), M.size.least(Bk.Term.Sig{a, b, c}))
+    case Bk.Term.Eql{+a, +b, +c}:
+      M.room.one(M.Size(Bk.Term.Eql{a, b, c}), Cost(r), M.size.least(Bk.Term.Eql{a, b, c}))
+    case Bk.Term.Lab{+k}:
+      lab.room24(k, r)
+    case Bk.Term.Ann{+x, +U}:
+      +a = M.Size(x)
+      +b = M.Size(U)
+      +l = Cost(Long.names(x, r))
+      +s = Cost(r)
+      L.lin([a, b, l, s], L.P{L.C{3n}, L.V{2n}}, L.P{L.P{L.C{5n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}}, [L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{0n}, L.V{3n}}}], (room24(x, r), Unit{}), {==})
+    case Bk.Term.Lam{_, +x}:
+      M.room.up(8n, 3n+Cost(Long.names(x, r)), M.Size(x), Cost(r), room24(x, r))
+    case Bk.Term.Prj{+x}:
+      M.room.up(4n, 3n+Cost(Long.names(x, r)), M.Size(x), Cost(r), room24(x, r))
+    case Bk.Term.Let{_, +v, +f}:
+      +m = Long.names(f, r)
+      M.room.two(9n, Cost(Long.names(v, m)), M.Size(v), Cost(m), M.Size(f), Cost(r), room24(v, m), room24(f, r))
+    case Bk.Term.Min{+a, +b}:
+      +m = Long.names(b, r)
+      M.room.two(5n, Cost(Long.names(a, m)), M.Size(a), Cost(m), M.Size(b), Cost(r), room24(a, m), room24(b, r))
+    case Bk.Term.App{_, +f, +x}:
+      +m = Long.names(x, r)
+      M.room.two(9n, Cost(Long.names(f, m)), M.Size(f), Cost(m), M.Size(x), Cost(r), room24(f, m), room24(x, r))
+    case Bk.Term.Tup{_, +a, +b}:
+      +m = Long.names(b, r)
+      M.room.two(9n, Cost(Long.names(a, m)), M.Size(a), Cost(m), M.Size(b), Cost(r), room24(a, m), room24(b, r))
+    case Bk.Term.Rwt{+x, +U, +y}:
+      +m1 = Long.names(y, r)
+      +a = M.Size(x)
+      +b = M.Size(U)
+      +c = M.Size(y)
+      +l = Cost(Long.names(x, m1))
+      +m = Cost(m1)
+      +s = Cost(r)
+      L.lin([a, b, c, l, m, s], L.P{L.C{3n}, L.V{3n}}, L.P{L.P{L.C{6n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{5n}}, [L.F{L.P{L.C{3n}, L.V{3n}}, L.P{L.V{0n}, L.V{4n}}}, L.F{L.P{L.C{3n}, L.V{4n}}, L.P{L.V{2n}, L.V{5n}}}], (room24(x, m1), (room24(y, r), Unit{})), {==})
+    case Bk.Term.Mat{+k, +x, +y}:
+      +m1 = Long.names(y, r)
+      mat.room24(k, Long.names(x, m1), M.Size(x), Cost(m1), M.Size(y), Cost(r), room24(x, m1), room24(y, r))
+
+# FACT: a body has 24 nodes for each of its long names
+def long.cost(+v: Bk.Term) -> {Nat.is_le(3n+Cost(Long.names(v, Nil{})), M.Size(v)) == True{} : Bool}:
+  %K.add.zero(M.Size(v)) : {Nat.is_le(3n+Cost(Long.names(v, Nil{})), _) == True{} : Bool}
+  room24(v, Nil{})
