@@ -3,7 +3,7 @@
 #
 # main takes the source files of a program (Front/Load/impl.bend says how) after one byte, the command:
 #
-#   M   the WASM module of the program: our solver finds each def of its book, and our compiler compiles that book
+#   M   the WASM module of the program: our solver finds each def of the book of R, and our compiler compiles that book
 #   B   the same book, with each name once (Front/Short/impl.bend), after the same answer of the solver
 #   U   the book for a judge that checks each def itself (tools/verdict.ts), with no answer of the solver. It has the text that
 #       `bend -o` gives: a type that the source wrote and the kernel does not need is left out. For M and B, the solver judges it
@@ -71,7 +71,8 @@ def Program.write(r: L.Res, module: Bool, +said: Bool, compact: Bool) -> G.Writt
         S.C.if(Unit, module, u => S.C.bind(Unit, Unit, La.Book.no_bare(ds), u => La.Book.runs()), u => S.C.pure(Unit, Unit{}))
         return ds)(S.Run{S.St.first(P.World.book(w), P.World.names(w), said), Q.Ses.first}), Bool.not(said), compact)
 
-# the declarations of the files: all of them, or for reach only those that main needs (Front/Load/reach.bend)
+# the declarations of the files: all of them, or for reach only those that main needs (Front/Load/reach.bend). A module
+# needs only these
 def Files.load(reach: Bool, files: List<&2, Word(8n)>) -> L.Res:
   match reach:
     case True{}:
@@ -84,7 +85,8 @@ def Front.write(c: Word(8n), files: List<&2, Word(8n)>) -> G.Written:
   +k : U32 = Sd.Byte.to_u32(c)
   +c = U32.is_eq(k, 67)
   +r = U32.is_eq(k, 82)
-  Program.write(Files.load(r, files), U32.is_eq(k, 77), Bool.not(Bool.or(Bool.or(U32.is_eq(k, 85), c), r)), c)
+  +m = U32.is_eq(k, 77)
+  Program.write(Files.load(Bool.or(r, m), files), m, Bool.not(Bool.or(Bool.or(U32.is_eq(k, 85), c), r)), c)
 
 def main(p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match p:

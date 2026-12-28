@@ -30,3 +30,10 @@ law an_edit_is_good:
   for +path: X.Bytes
   for +bs: X.Bytes
   Kept.Good(L.Kept.edit(k, path, bs))
+
+# LAW, a first request gives what a fresh front gives for the bundle: for the files of the bundle bs, the declarations that
+# the names roots need
+law a_first_ask_is_fresh:
+  for +bs: X.Bytes
+  for +roots: List<&2, X.Bytes>
+  {L.Asked.r(L.Front.ask(L.Kept.first(bs), roots)) == L.Load.bundle.reach(bs, roots) : L.Res}
