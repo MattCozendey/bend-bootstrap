@@ -37,6 +37,7 @@ import ../../Core/proofs/seal_found.bend as Sf
 import ../../Core/proofs/seal_proof.bend as Sq
 import ../../Core/proofs/laws.bend as La
 import ../../Core/proofs/heads.bend as He
+import ./part.bend as Pt
 import ../spec.bend as W
 
 # A found def is the only one of its name
@@ -251,21 +252,36 @@ def piece_stays(+ds: Defs(), +ks: Names(), +k: Name(), +hk: {Th.Names.has(ks, k)
 # The def k of a found
 # --------------------
 
+# A closed part
+# -------------
+
+# in each closed part of ds that has the name k, the def k is proven, and it is the only one of its name
+def Parts(+ds: Defs(), +k: Name()) -> Type:
+  @+cs: Names() -> {Th.Names.has(cs, k) == True{} : Bool} -> {Sl.Defs.within(D.Defs.keep(ds, cs), cs) == True{} : Bool} -> W.Found.Def(D.Defs.keep(ds, cs), k)
+
+def part_found(+ds: Defs(), +cs: Names(), +k: Name(), +hk: {Th.Names.has(cs, k) == True{} : Bool}, once: {Sl.Defs.count(ds, k) == 1n : Nat}, p: D.Proven<D.Defs.keep(ds, cs), k>) -> W.Found.Def(D.Defs.keep(ds, cs), k):
+  Tuple{p, (%Equal.sym(Nat, Sl.Defs.count(D.Defs.keep(ds, cs), k), Sl.Defs.count(ds, k), keep_count(ds, cs, k, hk)) : {_ == 1n : Nat}; once)}
+
 type One<-ds: Defs(), -k: Name()> is Type:
-  One{c: {Sl.Defs.count(ds, k) == 1n : Nat}, st: Stays(ds, k)}
+  One{c: {Sl.Defs.count(ds, k) == 1n : Nat}, st: Stays(ds, k), pt: Parts(ds, k)}
 
 type Proven<-ds: Defs(), -k: Name()> is Type:
-  Proven{one: W.Found.Def(ds, k), st: Stays(ds, k)}
+  Proven{one: W.Found.Def(ds, k), st: Stays(ds, k), pt: Parts(ds, k)}
 
 def Proven.def(-ds: Defs(), -k: Name(), x: Proven<ds, k>) -> W.Found.Def(ds, k):
   match x:
-    case Proven{one, _}:
+    case Proven{one, _, _}:
       one
 
 def Proven.stays(-ds: Defs(), -k: Name(), x: Proven<ds, k>) -> Stays(ds, k):
   match x:
-    case Proven{_, st}:
+    case Proven{_, st, _}:
       st
+
+def Proven.parts(-ds: Defs(), -k: Name(), x: Proven<ds, k>) -> Parts(ds, k):
+  match x:
+    case Proven{_, _, pt}:
+      pt
 
 # A def of the core that stays
 # ----------------------------
@@ -360,7 +376,8 @@ def kept_if(b: Bool, +ds: Defs(), +i: Nat, +k: Name(), +n: Name(), +T: Bk.Term, 
       +g : {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>} = (%en : {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{_, T, v, o}} : Maybe<&2, Bk.Def>}; at)
       +kn = Ok.stood_known(ds, i, k, Bk.Def{n, T, v, o}, s, en, at, x)
       +once = stood_once(ds, k, s, x)
-      One{once, +es => +rs => st => Tuple{kept_flag(o, ds, es, i, k, T, v, g, kn, F.kept_proven(ds, k, s, x, hn), rs, st), (%same_count(ds, es, k, rs) : {_ == 1n : Nat}; once)}}
+      One{once, +es => +rs => st => Tuple{kept_flag(o, ds, es, i, k, T, v, g, kn, F.kept_proven(ds, k, s, x, hn), rs, st), (%same_count(ds, es, k, rs) : {_ == 1n : Nat}; once)},
+        +cs => +hk => +hw => part_found(ds, cs, k, hk, once, Pt.proven(ds, i, k, n, T, v, o, en, at, kn, cs, hk, hw))}
     case False{}:
       go(m)
 
@@ -384,7 +401,9 @@ def home_one(+i: D.Instance, +w: List<&2, Bk.Term>, +j: Name(), x: F.Home<i, w, 
     case F.Home{V.Part{+ks, +s}, has, Sp.And{+em, +g}}:
       +ds = D.Instance.fill(i, w)
       +hk : {Th.Names.has(ks, j) == True{} : Bool} = (%Ck.marks(ks, j) : {_ == True{} : Bool}; %em : {Y.Marks.has(j, _) == True{} : Bool}; has)
-      One{piece_one(ds, ks, j, hk, h, g), +es => +rs => st => piece_stays(ds, ks, j, hk, h, g, es, rs, st)}
+      +once = piece_one(ds, ks, j, hk, h, g)
+      One{once, +es => +rs => st => piece_stays(ds, ks, j, hk, h, g, es, rs, st),
+        +cs => +hc => +hw => part_found(ds, cs, j, hc, once, Pt.piece_proven(ds, ks, j, hk, h, g, cs, hc, hw))}
 
 # What a page says
 # ----------------

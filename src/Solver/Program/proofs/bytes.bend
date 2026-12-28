@@ -1,5 +1,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
+import ../../../Theory/impl.bend as Th
+import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../solver_contract/spec.bend as Contract
 import ../../spec.bend as D
 import ../../Core/solver_laws.bend as Sl
@@ -8,6 +10,8 @@ import ../spec.bend as W
 import ../reply.bend as R
 import ./once.bend as O
 import ./hints.bend as H
+import ./whole.bend as Wh
+import ../../Core/proofs/ones_edit.bend as Oe
 
 # Law.Found from Law.Program and Law.Reads
 # ========================================
@@ -23,6 +27,9 @@ def asked_of(-reply: P.Bytes(), -i: D.Instance, -batch: List<&2, D.Question>, -i
   H.Answer(i, batch, page => {reply == R.Reply.write(i, page) : P.Bytes()}):
   %ey : H.Answer(i, batch, page => {reply == R.Reply.write(P.Sent.instance(_), page) : P.Bytes()})
   x
+
+def Name() -> Data:
+  List<&2, Word(8n)>
 
 def Reply() -> Type:
   Nat -> List<&2, P.Bytes()> -> P.Bytes() -> P.Bytes()
@@ -81,3 +88,32 @@ def readable_if(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law
 
 def readable(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~sr: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), ~hi: Sl.Law.Hints(s, rows), -reply: Reply(), pr: W.Law.Program(s, edit, rows, reply), late: Late(reply), rd: W.Law.Reads(), +n: Nat, +cs: List<&2, P.Bytes()>, +a: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict, +ey: {P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}}) == P.Sent.asked{i, batch, implied} : P.Sent}) -> Readable(i, reply(n, cs, a)):
   readable_if(~s, ~edit, ~rows, ~me, ~ed, ~sr, ~on, ~hi, reply, pr, late, rd, Nat.is_lt(List.length(&2, P.Bytes(), cs), n), n, cs, a, i, batch, implied, {==}, ey)
+
+# A closed part
+# -------------
+
+# the names of the part are names of ks
+def has_here(+k: Name(), rest: List<&2, Name()>, +cs: List<&2, Name()>, +h: {Th.Names.within(Con{k, rest}, cs) == True{} : Bool}) -> {Th.Names.has(cs, k) == True{} : Bool}:
+  K.and.l(Th.Names.has(cs, k), Th.Names.within(rest, cs), h)
+
+# what a session told of the def k of ds holds in each closed part of ds that has k
+def told_part(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~sr: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), ~hi: Sl.Law.Hints(s, rows), ~reply: Reply(), ~pr: W.Law.Program(s, edit, rows, reply), ~late: Late(reply), ~rd: W.Law.Reads(),
+  +ds: List<&2, Bk.Def>, +k: Name(), +cs: List<&2, Name()>, +hk: {Th.Names.has(cs, k) == True{} : Bool}, +hw: {Sl.Defs.within(D.Defs.keep(ds, cs), cs) == True{} : Bool}, t: W.Told(reply, ds, k)) -> W.Found.Def(D.Defs.keep(ds, cs), k):
+  match t:
+    case Tuple{+n, Tuple{+cm, Tuple{+a, Tuple{+i, Tuple{+batch, Tuple{+implied, Tuple{+at, Tuple{+w, Tuple{+ey, Tuple{+ed2, Tuple{f, asks}}}}}}}}}}}:
+      %ed2 : W.Found.Def(D.Defs.keep(_, cs), k)
+      O.Proven.parts(D.Instance.fill(i, w), k, found_if(~s, ~edit, ~rows, ~me, ~ed, ~sr, ~on, ~hi, reply, pr, late, rd, Nat.is_lt(List.length(&2, P.Bytes(), cm), n), n, cm, a, i, batch, implied, {==}, ey, at, w, f, k,
+        (%Equal.sym(List<&2, Bk.Def>, D.Instance.fill(i, w), ds, ed2) : W.Asks(_, batch, at, k); asks)))(cs, hk, (%Equal.sym(List<&2, Bk.Def>, D.Instance.fill(i, w), ds, ed2) : {Sl.Defs.within(D.Defs.keep(_, cs), cs) == True{} : Bool}; hw))
+
+def parts_found(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~sr: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), ~hi: Sl.Law.Hints(s, rows), ~reply: Reply(), ~pr: W.Law.Program(s, edit, rows, reply), ~late: Late(reply), ~rd: W.Law.Reads(),
+  +ds: List<&2, Bk.Def>, +cs: List<&2, Name()>, +hw: {Sl.Defs.within(D.Defs.keep(ds, cs), cs) == True{} : Bool}, js: List<&2, Name()>, +hj: {Th.Names.within(js, cs) == True{} : Bool}, ts: W.Defs.Told(reply, ds, js)) -> W.Defs.Found(D.Defs.keep(ds, cs), js):
+  match js ts:
+    case Nil{} _:
+      Unit{}
+    case Con{+k, +rest} Tuple{t, more}:
+      Tuple{told_part(~s, ~edit, ~rows, ~me, ~ed, ~sr, ~on, ~hi, ~reply, ~pr, ~late, ~rd, ds, k, cs, has_here(k, rest, cs, hj), hw, t),
+        parts_found(~s, ~edit, ~rows, ~me, ~ed, ~sr, ~on, ~hi, ~reply, ~pr, ~late, ~rd, ds, cs, hw, rest, K.and.r(Th.Names.has(cs, k), Th.Names.within(rest, cs), hj), more)}
+
+def law_part(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~sr: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), ~hi: Sl.Law.Hints(s, rows), ~reply: Reply(), ~pr: W.Law.Program(s, edit, rows, reply), ~late: Late(reply), ~rd: W.Law.Reads()) -> W.Law.Found.Part(reply):
+  +ds => +ks => hw => ts =>
+    Wh.whole()(D.Defs.keep(ds, ks), parts_found(~s, ~edit, ~rows, ~me, ~ed, ~sr, ~on, ~hi, ~reply, ~pr, ~late, ~rd, ds, ks, hw, Sl.Defs.names(D.Defs.keep(ds, ks)), Oe.names_keep(ds, ks), ts))

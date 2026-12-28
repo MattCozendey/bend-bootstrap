@@ -460,8 +460,8 @@ def fact_asked(-s: Sl.Solver(), -i: D.Instance, -batch: List<&2, D.Question>, -l
 
 def found_def(-ds: List<&2, Bk.Def>, -k: Name(), x: O.One<ds, k>, p: {Sl.Defs.count(ds, k) == 1n : Nat} -> D.Proven<ds, k>) -> O.Proven<ds, k>:
   match x:
-    case O.One{+c, st}:
-      O.Proven{Tuple{p(c), c}, st}
+    case O.One{+c, st, pt}:
+      O.Proven{Tuple{p(c), c}, st, pt}
 
 # the two laws about the one page
 def solved_found(~s: Sl.Solver(), r: Solved(s), +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, -x: W.Session(s), -fuel: U32, -limits: Contract.Limits, +at: Nat, +w: World(), +k: Name(), +q: D.Question,
