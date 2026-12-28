@@ -30,6 +30,10 @@ import ../Recode/impl.bend as Rc
 def Rt.done() -> Nat:
   0n
 
+# the output of v, then the end with a status (Rt.Fun.output)
+def Rt.output() -> Nat:
+  27n
+
 # Flow's Code.norm of a word that is no constructor, or none; and the pair that
 # a constructor is, or none
 def Rt.norm() -> Nat:
@@ -437,12 +441,16 @@ def Prim.grows(p: Nt.Prim) -> Bool:
     case _:
       False{}
 
+# the end with no memory, as Rt.output gives it: so a runtime may take it over
+def Ins.memory() -> Nt.Ins:
+  Nt.Ins.jump{Nt.Fn.rt{Rt.output()}, [Nt.Exp.imm{Nt.Wd.ctor{Pg.Program.name.nil()}}, Nt.Exp.imm{Nt.Wd.adr{0n}}, Nt.Exp.imm{Nt.Wd.num{0n}}, Nt.Exp.imm{Nt.Status.memory()}]}
+
 # c, after the number in the local l: a Nat that no word holds is a term that no
 # memory holds
 def Prim.ins(grows: Bool, l: Nat, c: Nt.Ins) -> Nt.Ins:
   match grows:
     case True{}:
-      Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Exp.any(), Nt.Ins.ret{Nt.Exp.imm{Nt.Status.memory()}}, c}
+      Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Exp.any(), Ins.memory(), c}
     case False{}:
       c
 

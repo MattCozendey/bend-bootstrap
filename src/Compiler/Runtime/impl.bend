@@ -245,7 +245,7 @@ def Rt.turn() -> Nat:
   26n
 
 def Rt.output() -> Nat:
-  27n
+  Sl.Rt.output()
 
 def Rt.byte() -> Nat:
   28n

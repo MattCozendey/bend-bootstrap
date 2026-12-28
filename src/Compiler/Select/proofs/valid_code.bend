@@ -271,10 +271,10 @@ def ctor.ins(l: Nat, +es: List<&2, Nt.Exp>, +k: List<&2, Word(8n)>, +c: Nt.Ins, 
 # Operations
 # ----------
 
-def prim.ok(grows: Bool, +l: Nat, +c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>, hl: V.T(Nat.is_lt(l, n)), hc: V.Ins.ok(c, n, fs)) -> V.Ins.ok(Sl.Prim.ins(grows, l, c), n, fs):
+def prim.ok(grows: Bool, +l: Nat, +c: Nt.Ins, +n: Nat, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, hl: V.T(Nat.is_lt(l, n)), hc: V.Ins.ok(c, n, fs)) -> V.Ins.ok(Sl.Prim.ins(grows, l, c), n, fs):
   match grows:
     case True{}:
-      ({==}, (hl, ({==}, ({==}, hc))))
+      ({==}, (hl, ({==}, ((({==}, ({==}, ({==}, ({==}, Unit{})))), is_in(y, st, ps, fs, fe, Nt.Fn.rt{Sl.Rt.output()}, 4n, {==})), hc))))
     case False{}:
       hc
 
@@ -302,7 +302,7 @@ def op.ok(o: Fl.Op, +env: Sl.Env, +c: Nt.Ins, +n: Nat, +y: Rt.Layout, +st: List<
       +g = K.and.l(t, Fl.Atom.fits(b), h)
       ((K.and.l(Nt.Op.is_valid(Nt.Op.prim{p}), Fl.Atom.fits(a), g),
           (E.atom.ok(a, env, n, K.and.r(Nt.Op.is_valid(Nt.Op.prim{p}), Fl.Atom.fits(a), g), he), E.atom.ok(b, env, n, K.and.r(t, Fl.Atom.fits(b), h), he))),
-        prim.ok(Sl.Prim.grows(p), n, c, 1n+n, fs, E.lt.one(n), hc))
+        prim.ok(Sl.Prim.grows(p), n, c, 1n+n, y, st, ps, fs, fe, E.lt.one(n), hc))
     case Fl.Op.pick{_, +a, +b, +x, +z}:
       +t1 = Fl.Atom.fits(a) && Fl.Atom.fits(b)
       +t2 = t1 && Fl.Atom.fits(x)
