@@ -22,13 +22,21 @@ import ./types_subst.bend as S
 # The table
 # ---------
 
+# what the table has for a def, b, says no less than the def's fam a; a table that has nothing for it says nothing
+def Fam.ok(a: Maybe<&2, F.Fam>, b: Maybe<&2, F.Fam>) -> Bool:
+  match b:
+    case None{}:
+      True{}
+    case Some{f}:
+      F.Fam.le(a, Some{f})
+
 # the table says of each def of ds no less than its body
 def Defs.sound(ds: List<&2, Bk.Def>, +tab: Nm.Trie<F.Fam>) -> Bool:
   match ds:
     case Nil{}:
       True{}
     case Con{+d, rest}:
-      Bool.and(F.Fam.le(F.Def.fam(d, tab), Nm.Trie.get(F.Fam, F.Def.name(d), tab)), Defs.sound(rest, tab))
+      Bool.and(Fam.ok(F.Def.fam(d, tab), Nm.Trie.get(F.Fam, F.Def.name(d), tab)), Defs.sound(rest, tab))
 
 def Mb.is(m: Maybe<Bk.Def>) -> Bool:
   match m:
@@ -54,22 +62,22 @@ def Mb.body(m: Maybe<Bk.Def>) -> Bk.Term:
 
 def sound.at(b: Bool, +n: List<&2, Word(8n)>, +T0: Bk.Term, +v: Bk.Term, +o: Bool, +rest: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -d: Bk.Def, +tab: Nm.Trie<F.Fam>, +eb: {Sd.Name.is_eq(n, k) == b : Bool},
   +hs: {Defs.sound(Con{Bk.Def{n, T0, v, o}, rest}, tab) == True{} : Bool}, eg: {Ev.Book.get.if(b, Bk.Def{n, T0, v, o}, Ev.Book.get(rest, k)) == Some{d} : Maybe<Bk.Def>},
-  rec: {Ev.Book.get(rest, k) == Some{d} : Maybe<Bk.Def>} -> {Defs.sound(rest, tab) == True{} : Bool} -> {F.Fam.le(F.Def.fam(d, tab), Nm.Trie.get(F.Fam, k, tab)) == True{} : Bool}) ->
-  {F.Fam.le(F.Def.fam(d, tab), Nm.Trie.get(F.Fam, k, tab)) == True{} : Bool}:
+  rec: {Ev.Book.get(rest, k) == Some{d} : Maybe<Bk.Def>} -> {Defs.sound(rest, tab) == True{} : Bool} -> {Fam.ok(F.Def.fam(d, tab), Nm.Trie.get(F.Fam, k, tab)) == True{} : Bool}) ->
+  {Fam.ok(F.Def.fam(d, tab), Nm.Trie.get(F.Fam, k, tab)) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.cong(Maybe<Bk.Def>, Bk.Def, m => Mb.or(m, Bk.Def{n, T0, v, o}), Some{Bk.Def{n, T0, v, o}}, Some{d}, eg) : {F.Fam.le(F.Def.fam(_, tab), Nm.Trie.get(F.Fam, k, tab)) == True{} : Bool}
-      %Np.name.eq(n, k, eb) : {F.Fam.le(F.Def.fam(Bk.Def{n, T0, v, o}, tab), Nm.Trie.get(F.Fam, _, tab)) == True{} : Bool}
-      K.and.l(F.Fam.le(F.Def.fam(Bk.Def{n, T0, v, o}, tab), Nm.Trie.get(F.Fam, n, tab)), Defs.sound(rest, tab), hs)
+      %Equal.cong(Maybe<Bk.Def>, Bk.Def, m => Mb.or(m, Bk.Def{n, T0, v, o}), Some{Bk.Def{n, T0, v, o}}, Some{d}, eg) : {Fam.ok(F.Def.fam(_, tab), Nm.Trie.get(F.Fam, k, tab)) == True{} : Bool}
+      %Np.name.eq(n, k, eb) : {Fam.ok(F.Def.fam(Bk.Def{n, T0, v, o}, tab), Nm.Trie.get(F.Fam, _, tab)) == True{} : Bool}
+      K.and.l(Fam.ok(F.Def.fam(Bk.Def{n, T0, v, o}, tab), Nm.Trie.get(F.Fam, n, tab)), Defs.sound(rest, tab), hs)
     case False{}:
-      rec(eg, K.and.r(F.Fam.le(F.Def.fam(Bk.Def{n, T0, v, o}, tab), Nm.Trie.get(F.Fam, n, tab)), Defs.sound(rest, tab), hs))
+      rec(eg, K.and.r(Fam.ok(F.Def.fam(Bk.Def{n, T0, v, o}, tab), Nm.Trie.get(F.Fam, n, tab)), Defs.sound(rest, tab), hs))
 
 # the first def of a name in the book is within the table
 def sound.get(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -d: Bk.Def, +tab: Nm.Trie<F.Fam>, +hs: {Defs.sound(ds, tab) == True{} : Bool}, eg: {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>}) ->
-  {F.Fam.le(F.Def.fam(d, tab), Nm.Trie.get(F.Fam, k, tab)) == True{} : Bool}:
+  {Fam.ok(F.Def.fam(d, tab), Nm.Trie.get(F.Fam, k, tab)) == True{} : Bool}:
   match ds:
     case Nil{}:
-      K.ff({F.Fam.le(F.Def.fam(d, tab), Nm.Trie.get(F.Fam, k, tab)) == True{} : Bool}, Equal.cong(Maybe<Bk.Def>, Bool, Mb.is, None{}, Some{d}, eg))
+      K.ff({Fam.ok(F.Def.fam(d, tab), Nm.Trie.get(F.Fam, k, tab)) == True{} : Bool}, Equal.cong(Maybe<Bk.Def>, Bool, Mb.is, None{}, Some{d}, eg))
     case Con{Bk.Def{+n, +T0, +v, +o}, +rest}:
       sound.at(Sd.Name.is_eq(n, k), n, T0, v, o, rest, k, d, tab, {==}, hs, eg, e => h => sound.get(rest, k, d, tab, h, e))
 
@@ -178,7 +186,7 @@ def tree.le(ts: List<&2, Bool>, +t1: F.Tree, +t2: F.Tree, +ys: List<&2, F.Arg>, 
     case +ts0 F.Tree.node{+p, +q} F.Tree.leaf{+x} +ys0:
       K.ff({O.Hold.le(F.Tree.look(ts0, F.Tree.node{p, q}, ys0), F.Tree.look(ts0, F.Tree.leaf{x}, ys0)) == True{} : Bool}, h)
 
-def look.none(m: Maybe<&2, F.Fam>, +ys: List<&2, F.Arg>, h: {F.Fam.le(None{}, m) == True{} : Bool}) -> {F.Fam.look(m, ys) == True{} : Bool}:
+def look.none(m: Maybe<&2, F.Fam>, +ys: List<&2, F.Arg>, h: {Fam.ok(None{}, m) == True{} : Bool}) -> {F.Fam.look(m, ys) == True{} : Bool}:
   match m:
     case None{}:
       {==}
@@ -189,7 +197,7 @@ def look.none(m: Maybe<&2, F.Fam>, +ys: List<&2, F.Arg>, h: {F.Fam.le(None{}, m)
 # ---------------
 
 def delta.some(m: Maybe<&2, F.Fam>, +ts: List<&2, Bool>, +u: Bk.Term, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +e1: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(xs, ys) == True{} : Bool},
-  +h: {F.Fam.le(Some{F.Fam{ts, F.Tree.of(ts, u, Nil{}, tab)}}, m) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(u, xs, e1, tab), F.Arg.any{F.Fam.look(m, ys)}) == True{} : Bool}:
+  +h: {Fam.ok(Some{F.Fam{ts, F.Tree.of(ts, u, Nil{}, tab)}}, m) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(u, xs, e1, tab), F.Arg.any{F.Fam.look(m, ys)}) == True{} : Bool}:
   match m:
     case Some{F.Fam{+us, +tr}}:
       %bools.eq(ts, us, K.and.l(F.Bools.is_eq(ts, us), F.Tree.le(F.Tree.of(ts, u, Nil{}, tab), tr), h)) : {O.Arg.le(F.Arg.of(u, xs, e1, tab), F.Arg.any{F.Tree.look(_, tr, ys)}) == True{} : Bool}
@@ -198,10 +206,10 @@ def delta.some(m: Maybe<&2, F.Fam>, +ts: List<&2, Bool>, +u: Bk.Term, +xs: List<
         O.hle.trans(F.Arg.hold(F.Arg.of(u, Sym(ys, ts), Nil{}, tab)), F.Tree.look(ts, F.Tree.of(ts, u, Nil{}, tab), ys), F.Tree.look(ts, tr, ys), tree.of(ts, u, Nil{}, ys, tab),
           tree.le(ts, F.Tree.of(ts, u, Nil{}, tab), tr, ys, K.and.r(F.Bools.is_eq(ts, us), F.Tree.le(F.Tree.of(ts, u, Nil{}, tab), tr), h)))))
     case None{}:
-      K.ff({O.Arg.le(F.Arg.of(u, xs, e1, tab), F.Arg.any{F.Fam.look(None{}, ys)}) == True{} : Bool}, h)
+      {==}
 
 def delta.gives(b: Bool, +T0: Bk.Term, +u: Bk.Term, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +e1: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +m: Maybe<&2, F.Fam>, +hx: {O.Args.le(xs, ys) == True{} : Bool},
-  h: {F.Fam.le(F.Fam.if(b, F.Type.ts(T0, 0n), u, tab), m) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(u, xs, e1, tab), F.Arg.any{F.Fam.look(m, ys)}) == True{} : Bool}:
+  h: {Fam.ok(F.Fam.if(b, F.Type.ts(T0, 0n), u, tab), m) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(u, xs, e1, tab), F.Arg.any{F.Fam.look(m, ys)}) == True{} : Bool}:
   match b:
     case True{}:
       delta.some(m, F.Type.ts(T0, 0n), u, xs, ys, e1, tab, hx, h)
@@ -210,7 +218,7 @@ def delta.gives(b: Bool, +T0: Bk.Term, +u: Bk.Term, +xs: List<&2, F.Arg>, +ys: L
       O.le.top(F.Arg.of(u, xs, e1, tab))
 
 def delta.opaque(o: Bool, +n: List<&2, Word(8n)>, +T0: Bk.Term, +u: Bk.Term, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +e1: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +m: Maybe<&2, F.Fam>, +hx: {O.Args.le(xs, ys) == True{} : Bool},
-  h: {F.Fam.le(F.Def.fam(Bk.Def{n, T0, u, o}, tab), m) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(u, xs, e1, tab), F.Arg.any{F.Fam.look(m, ys)}) == True{} : Bool}:
+  h: {Fam.ok(F.Def.fam(Bk.Def{n, T0, u, o}, tab), m) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(u, xs, e1, tab), F.Arg.any{F.Fam.look(m, ys)}) == True{} : Bool}:
   match o:
     case False{}:
       delta.gives(F.Type.gives(T0), T0, u, xs, ys, e1, tab, m, hx, h)
