@@ -1217,8 +1217,8 @@ def Fun.tree.size() -> Nt.Fun:
   +half = Go(Sl.Rt.tree.size(), [Sl.Exp.half(0n, True{}), Op.u32(Nt.Prim.u32_shl{}, n, n)])
   +next = If.rel(Nt.Rel.lt{}, n, W(Sl.Wd.of(Fl.Val.u32{2147483648})), half, none)
   +prod = {Nt.Ins.let{Op.u32(Nt.Prim.u32_mul{}, n, Sl.Exp.count(a)), If.rel(Nt.Rel.eq{}, L(2n), W(Sl.Wd.of(Fl.Val.u32{0})), none, Nt.Ins.ret{L(2n)})} : Nt.Ins}
-  Def(Sl.Rt.tree.size(), 2n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, One(), Nt.Ins.ret{Sl.Exp.count(a)}, prod),
-    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, Nt.Ins.ret{n}, If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, next, none))))
+  Def(Sl.Rt.tree.size(), 2n, If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, next, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, One(), Nt.Ins.ret{Sl.Exp.count(a)}, prod),
+    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, Nt.Ins.ret{n}, none))))
 
 # h, with half of n in the local l, when n is even and not 0; else none
 def Tree.half(+n: Nt.Exp, +l: Nat, h: Nt.Ins) -> Nt.Ins:
@@ -1259,8 +1259,8 @@ def Fun.tree.at() -> Nt.Fun:
   +i = L(2n)
   +none = Ret(Nt.Wd.none{})
   Def(Sl.Rt.tree.at(), 3n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, Sl.Exp.count(a), If.rel(Nt.Rel.lt{}, i, n, Tree.read(a, i, 3n), none), none),
-    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, If.rel(Nt.Rel.eq{}, n, One(), If.rel(Nt.Rel.eq{}, i, W(Sl.Wd.of(Fl.Val.u32{0})), Nt.Ins.let{Nt.Exp.load{a, 0n}, If1(Nt.Test.data{}, L(3n), Nt.Ins.ret{L(3n)}, none)}, none), none),
-      If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, Tree.half(n, 3n, If.rel(Nt.Rel.lt{}, i, L(3n), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 0n}, L(3n), i]), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 1n}, L(3n), Op.u32(Nt.Prim.u32_sub{}, i, L(3n))]))), none))))
+    If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, Tree.half(n, 3n, If.rel(Nt.Rel.lt{}, i, L(3n), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 0n}, L(3n), i]), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 1n}, L(3n), Op.u32(Nt.Prim.u32_sub{}, i, L(3n))]))),
+      If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, If.rel(Nt.Rel.eq{}, n, One(), If.rel(Nt.Rel.eq{}, i, W(Sl.Wd.of(Fl.Val.u32{0})), Nt.Ins.let{Nt.Exp.load{a, 0n}, If1(Nt.Test.data{}, L(3n), Nt.Ins.ret{L(3n)}, none)}, none), none), none))))
 
 # The path from an array down to a part of it: a cell for each array on the way, with its other half
 # and the rest of the path. It has the name of a tuple when the part is in the first half, and that
