@@ -64,7 +64,7 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 | L6 floats | The 9 operations on floats (`Machine/proofs/floats/proof.bend`: `flo`) | **proven (9/9)** (`add`, `sub`, `mul`, `div`, `sqrt`, `floor`, `ceil`, `trunc`, `convert`) |
 | L7 lower | The host's run is that of a small model (`Machine/proofs/host/law.bend`: `ends`, `early`, `goes_on`) | proven (`Machine/proofs/host/proof.bend`, 39 defs ok, 1.5 s) |
 | L7 upper | A program does not see where a dispatch ends (`Machine/proofs/host/awake.bend`: `wake`, `going`, `ending`) | proven |
-| L8 | Native's run is the machine's run | in progress (`Link/proofs/{rel,decode,state}.bend` proven) |
+| L8 | Native's run is the machine's run | in progress (`Link/proofs/{rel,decode,state,frames,block,step}.bend` proven — Steps 1–4 done) |
 | L9 | Start code, turn code, the host's answers => the four laws | open |
 
 **The meeting point** is `Machine/proofs/host/model.bend`: one step is one turn of the machine, or what the host does between two dispatches. L7 lower goes from the real host to it. L8 and L9 go from Native to it.
@@ -80,9 +80,9 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 
 **L8, what to write, in this order**
 1. DONE, `Link/proofs/rel.bend`. Relation of words `Is(n, w, lo, hi)`: the two halves are the numbers that `Code.Wd.ref` with `Link.Word32.number` gives for `w`. Of `raw` bytes only the first ones are known. The WASM twin to read, not to import: `src/Compiler/Wasm/Link/proofs/rel.bend`.
-2. MOSTLY DONE, `Link/proofs/state.bend` (`ok=47 fail=0` in 0.1 s). Relation of states: registers, cells, arrays and counts of pages; `At` slot arithmetic, `Lows` preservation (`is.low`, `code.low`, `counts.low`, `words.low.ctl`), and 64-bit `T.Puts` preservation/update (`words.put.snoc`, `is.put.ctl`, `code.put.ctl`, `calm.put.ctl`). Still open: frames and pending calls; `Word32.number` for labels and places.
+2. DONE, `Link/proofs/state.bend` (`ok=47 fail=0` in 0.1 s), `Link/proofs/frames.bend` (`ok=31 fail=0` in 0.2 s), `Link/proofs/block.bend` (`ok=30 fail=0` in 0.1 s). Full state relation (`Is`, `Words`, `Counts`, `Room`, `Calls`, `Block`, `Same3`) + `Lows` and `T.Puts` preservation + operand decoding (`local.arg`, `reg.arg`, `const.arg`, `whole.const`, `any.arg`).
 3. DONE, `Link/proofs/decode.bend` (`ok=40 fail=0` in 0.1 s). `instr` proves that the four words of `Code.Modes.instr` decode to `Step.Ins`.
-4. One operation from end to end, for example `move`. Only then split the rest: operations and tests; blocks, calls and jumps; numbers of names and places; start, turn and the host's statuses.
+4. DONE, `Link/proofs/step.bend` (`ok=20 fail=0` in 0.5 s). Proves `wake.calm`, `Inv`, `inv.low`, `inv.put.snoc`, `snoc.woke`, and end-to-end `move.local` (`Aw.At` -> `Aw.At` in `<= 2` model steps). Now splitting the rest: `nums`/`layout`, `ops`, `tests`, `exp`/`cells`/`grow`/`control`/`start`.
 - Shape of the theorem: when `Ins.run(n, ...)` gives r, there are at most bound(n) steps of the model that lead to the state of r (`ret`), to the status 6 (`trap`), or that still go on (`more`). Nothing for `wrong`.
 - Shared theorems that rule out `wrong` and invalid programs: `src/Compiler/Select/proofs/spec.bend` (`a_run_is_never_wrong`, `a_program_is_valid`, `a_run_has_enough_memory`), `src/Compiler/proofs/core.bend` (`sound`, `complete`), `src/Compiler/proofs/memory.bend` (`enough`).
 - L9 templates: `src/Compiler/Wasm/proofs/{laws,modules,build}.bend`.
