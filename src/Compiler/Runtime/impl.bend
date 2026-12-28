@@ -1227,11 +1227,11 @@ def Tree.half(+n: Nt.Exp, +l: Nat, h: Nt.Ins) -> Nt.Ins:
   Nt.Ins.let{Op.u32(Nt.Prim.u32_shr{}, n, n), If.rel(Nt.Rel.eq{}, L(l), W(Sl.Wd.of(Fl.Val.u32{0})), none, If.rel(Nt.Rel.eq{}, Op.u32(Nt.Prim.u32_shl{}, L(l), L(l)), n, h, none))}
 
 # a cell of the shape t for the k fields at e, the field j on: the words of the fields before j are
-# at hp already. l: the next local
+# at hp already. The cell is new, so its word has the bit u. l: the next local
 def Row.copy(+k: Nat, +j: Nat, +t: Nt.Exp, +e: Nt.Exp, +l: Nat) -> Nt.Ins:
   match k:
     case 0n:
-      Nt.Ins.let{Nt.Exp.op{Nt.Op.move{}, t, Reg(Nt.Reg.hp())}, Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(j)), Nt.Ins.ret{L(l)}}}
+      Nt.Ins.let{Nt.Exp.op{Nt.Op.fresh{}, Nt.Exp.op{Nt.Op.move{}, t, Reg(Nt.Reg.hp())}, t}, Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(j)), Nt.Ins.ret{L(l)}}}
     case 1n+p:
       Get(Plus(e, N(j)), Nt.Ins.store{Plus(Reg(Nt.Reg.hp()), N(j)), 0n, L(l), Row.copy(p, 1n+j, t, e, 1n+l)})
 
