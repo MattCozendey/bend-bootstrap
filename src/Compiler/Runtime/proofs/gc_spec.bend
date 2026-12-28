@@ -319,7 +319,7 @@ type Lim is Data:
 
 # the most words that a function takes, which are what a collection starts from
 def Roots.most() -> Nat:
-  24n
+  40n
 
 # the largest Reg.full
 def Full.most(+y: Rt.Layout, l: Nat) -> Nat:

@@ -93,7 +93,7 @@ def roomy(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +a: Nat, +top: Nat, +full: Nat,
     case Sp.Lim.none{} _ _ _:
       Unit{}
     case Sp.Lim.most{+l, +a0} _ Tuple{e, f} Inl{Tuple{fa, ft}}:
-      Inr{(e, Nd.need.room(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(24n, l)), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), full, f, top, a, ft, fa))}
+      Inr{(e, Nd.need.room(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(40n, l)), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), full, f, top, a, ft, fa))}
     case Sp.Lim.most{_, _} p _ Inr{h}:
       Inl{(%p : Sp.Le(Nat.add(Rt.Layout.spare(y), Nat.add(a, top)), _); ready.room(Rt.Layout.nursery(y), Rt.Layout.spare(y), Rt.Layout.old(y), a, top, end, h, ot) : Sp.Le(Nat.add(Rt.Layout.spare(y), Nat.add(a, top)), Nat.mul(Hp.Eng.pages(g), Nt.Page.words())))}
 
