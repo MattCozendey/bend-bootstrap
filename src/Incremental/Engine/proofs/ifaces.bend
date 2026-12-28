@@ -210,7 +210,11 @@ def iface.eq(i: Maybe<&2, Bd.Iface>, j: Maybe<&2, Bd.Iface>, -s: Bool, +h: {Eg.I
 
 def arith.of(b: Maybe<&2, Fc.Body>, +ds: List<&2, Bool>, +w: Nat, +a: Maybe<&2, Fc.Arith>, +il: Bool, +d: Bk.Def) -> {Iface.arith(Some{Bd.Iface.of(Fc.Info{ds, w, b, a, il}, d)}) == a : Maybe<&2, Fc.Arith>}:
   match b:
-    case Some{_}:
+    case Some{Fc.Body.rec{_, _}}:
+      {==}
+    case Some{Fc.Body{_, _}}:
+      {==}
+    case Some{Fc.Body.val{_}}:
       {==}
     case None{}:
       {==}

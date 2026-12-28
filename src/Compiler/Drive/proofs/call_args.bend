@@ -90,6 +90,8 @@ def code.if(own: Bool, d: Cd.Def, i: Maybe<&2, Fc.Info>, +E: D.Env, +k: List<&2,
       fun.has(c, D.Env.defs(E), k, Is.info.code(D.Env.book(E), k, Fc.Info{ds, w, Some{Fc.Body{z, c}}, a, il}, kn, z, c, {==}))
     case False{} _ Some{Fc.Info{_, _, Some{Fc.Body.val{_}}, _, _}}:
       Unit{}
+    case False{} _ Some{Fc.Info{_, _, Some{Fc.Body.rec{_, _}}, _, _}}:
+      Unit{}
     case False{} _ Some{Fc.Info{_, _, None{}, _, _}}:
       Unit{}
     case False{} _ None{}:
@@ -129,6 +131,13 @@ def or.ok(m: Maybe<&2, Dr.Act>, -other: Unit -> Dr.Act, -x: R.Cx, -env: Fl.Val, 
     case None{}:
       g
 
+def if.ok(b: Bool, -f: Unit -> Dr.Act, -x: R.Cx, +env: Fl.Val, g: R.Act.is(f(Unit{}), x, env)) -> A.Maybe.right(Dr.Act.if(b, f), x, env):
+  match b:
+    case True{}:
+      g
+    case False{}:
+      Unit{}
+
 # the code bd that can go in place of the call
 def small.ok(bd: Maybe<&2, Fc.Body>, stays: Bool, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +xs: Cd.Val,
   +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +b: R.Is(D.Sym.den(R.Cx.defs(x), r, p), xs), +k0: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs) : Cd.Step}, +m2: R.Held(x, n, 2n, R.Hands(xs, gs)),
@@ -140,6 +149,14 @@ def small.ok(bd: Maybe<&2, Fc.Body>, stays: Bool, +k: List<&2, Word(8n)>, +p: Dr
     case Some{Fc.Body{_, Cd.Def.fun{_, _, _}}} True{}:
       Unit{}
     case Some{Fc.Body{_, Cd.Def.run{_, _}}} _:
+      Unit{}
+    case Some{Fc.Body.rec{+z, Cd.Def.fun{+j, +d, +c}}} False{}:
+      if.ok(Dr.Sym.is_closed(p), u => Dr.Act.ask{z, k, Dr.St.enter(Dr.St{Dr.Run.args{k, p}, fs, t, o}, c, [p]), Dr.St.stay(Dr.St{Dr.Run.args{k, p}, fs, t, o})}, x, env,
+        (enter.at(c, k, p, fs, t, o, x, env, r, n, h, xs, gs, a, b, k0, m2, (j, (d, Df.info.rec(D.Env.book(R.Cx.env(x)), k, i, hi, z, Cd.Def.fun{j, d, c}, hb)))),
+          (r, (n, Cs.stay.ok(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n, h)))))
+    case Some{Fc.Body.rec{_, Cd.Def.fun{_, _, _}}} True{}:
+      Unit{}
+    case Some{Fc.Body.rec{_, Cd.Def.run{_, _}}} _:
       Unit{}
     case Some{Fc.Body.val{_}} _:
       Unit{}
@@ -159,6 +176,8 @@ def fit.or(b: Maybe<&2, Fc.Body>, runs: Cd.Def -> Bool, +num: Bool, -G: Maybe<&2
     case Some{Fc.Body{+z, +d}}:
       when.or(Dr.Bool.all(Bool.or(Nat.is_le(z, Dr.Body.short()), Dr.Bool.all(Nat.is_le(z, Fc.Body.limit()), u => num)), u => Bool.not(runs(d))), Fc.Body{z, d}, G, g, h)
     case Some{Fc.Body.val{_}}:
+      g
+    case Some{Fc.Body.rec{_, _}}:
       g
     case None{}:
       g

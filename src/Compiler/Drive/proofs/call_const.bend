@@ -617,14 +617,30 @@ def of.val(copy: Bool, +c: Cd.Def, -X: Type, -x: Fl.Val, h: {Fc.Body.of(copy, c)
     case False{}:
       fit.val(Nat.is_le(Fc.Def.size(c), Fc.Body.limit()), Fc.Def.size(c), c, X, x, h)
 
-def body.val(m: Maybe<&2, Fl.Val>, b: Bool, +copy: Bool, +c: Cd.Def, +x: Fl.Val, h: {Fc.Body.const(m, u => Fc.Body.if(b, copy, y => c)) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}) -> {m == Some{x} : Maybe<&2, Fl.Val>}:
+def rec.fit.not_val(ok: Bool, -y: Nat, -c: Cd.Def) -> {val.is(Fc.Body.rec.fit(ok, y, c)) == False{} : Bool}:
+  match ok:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def rec.not_val(r: Bool, +c: Cd.Def) -> {val.is(Fc.Body.rec.if(r, y => c)) == False{} : Bool}:
+  match r:
+    case True{}:
+      rec.fit.not_val(Nat.is_le(Fc.Def.size(c), Fc.Body.rec.limit()), Fc.Def.size(c), c)
+    case False{}:
+      {==}
+
+def body.val(m: Maybe<&2, Fl.Val>, b: Bool, +copy: Bool, r: Unit -> Bool, +c: Cd.Def, +x: Fl.Val, h: {Fc.Body.const(m, u => Fc.Body.pick(b, copy, r, y => c)) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}) -> {m == Some{x} : Maybe<&2, Fl.Val>}:
   match m b:
     case Some{+y} _:
       Equal.cong(Maybe<&2, Fc.Body>, Maybe<&2, Fl.Val>, z => Some{val.of(z, y)}, Some{Fc.Body.val{y}}, Some{Fc.Body.val{x}}, h)
     case None{} True{}:
       of.val(copy, c, {None{} == Some{x} : Maybe<&2, Fl.Val>}, x, h)
     case None{} False{}:
-      K.ff({None{} == Some{x} : Maybe<&2, Fl.Val>}, Equal.cong(Maybe<&2, Fc.Body>, Bool, z => val.is(z), None{}, Some{Fc.Body.val{x}}, h))
+      +q = r(Unit{})
+      K.ff({None{} == Some{x} : Maybe<&2, Fl.Val>}, Equal.trans(Bool, False{}, val.is(Fc.Body.rec.if(q, y => c)), True{}, Equal.sym(Bool, val.is(Fc.Body.rec.if(q, y => c)), False{}, rec.not_val(q, c)),
+        Equal.cong(Maybe<&2, Fc.Body>, Bool, z => val.is(z), Fc.Body.rec.if(q, y => c), Some{Fc.Body.val{x}}, h)))
 
 # Build says that the def k is the constant x: it stands for a value y, which K's code of the
 # def gives to any frames
@@ -649,7 +665,7 @@ def const.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: 
     case Df.Found.def{+v, bv, _, e}:
       +j = Df.info(ds, k, v)
       +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{j}, e), h)) : {j == i : Fc.Info}}
-      const.of(ds, k, v, x, kf, bv, body.val(Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Fc.Term.limit()))), Fc.Copy.is(k), Df.code(ds, k, v), x,
+      const.of(ds, k, v, x, kf, bv, body.val(Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Fc.Term.limit()))), Fc.Copy.is(k), Df.Rec(v, k), Df.code(ds, k, v), x,
         (%Equal.sym(Fc.Info, j, i, ij) : {Is.Info.body(_) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}; b : {Is.Info.body(j) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>})))
 
 # FACT 1b: the constants

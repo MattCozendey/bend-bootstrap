@@ -248,6 +248,8 @@ def found.if(own: Bool, i: Maybe<&2, Fc.Info>, +d: Cd.Def, +E: D.Env, +k: List<&
       (f, (Is.info.code(D.Env.book(E), k, Fc.Info{ds, w, Some{Fc.Body{z, f}}, a, il}, h, z, f, {==}), q))
     case False{} Some{Fc.Info{_, _, Some{Fc.Body.val{_}}, _, _}}:
       K.none.some(Cd.Code, Found(D.Env.defs(E), k, c), c, q)
+    case False{} Some{Fc.Info{_, _, Some{Fc.Body.rec{_, _}}, _, _}}:
+      K.none.some(Cd.Code, Found(D.Env.defs(E), k, c), c, q)
     case False{} Some{Fc.Info{_, _, None{}, _, _}}:
       K.none.some(Cd.Code, Found(D.Env.defs(E), k, c), c, q)
     case False{} None{}:

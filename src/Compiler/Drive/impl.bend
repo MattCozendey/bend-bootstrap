@@ -3615,11 +3615,27 @@ def St.inline(c: Maybe<&2, Cd.Code>, s: St, p: Sym) -> Act:
     case None{}:
       Act.fail{}
 
+# s has no name, and each Nat in it is at most 64: a def that calls itself on it ends in a few steps
+def Sym.is_closed(s: Sym) -> Bool:
+  match s:
+    case Sym.imm{Fl.Val.nat{n}}:
+      Nat.is_le(n, 64n)
+    case Sym.imm{Fl.Val.u32{_}}:
+      False{}
+    case Sym.imm{_}:
+      True{}
+    case Sym.con{a, b}:
+      Bool.and(Sym.is_closed(a), Sym.is_closed(b))
+    case Sym.nam{_}:
+      False{}
+
 # put a small def in place of its call s with the list p of arguments
-def St.small(b: Maybe<&2, Fc.Body>, stays: Bool, k: List<&2, Word(8n)>, p: Sym, +s: St) -> Maybe<&2, Act>:
+def St.small(b: Maybe<&2, Fc.Body>, stays: Bool, k: List<&2, Word(8n)>, +p: Sym, +s: St) -> Maybe<&2, Act>:
   match b stays:
     case Some{Fc.Body{z, Cd.Def.fun{_, _, c}}} False{}:
       Some{Act.ask{z, k, St.enter(s, c, [p]), St.stay(s)}}
+    case Some{Fc.Body.rec{z, Cd.Def.fun{_, _, c}}} False{}:
+      Act.if(Sym.is_closed(p), u => Act.ask{z, k, St.enter(s, c, [p]), St.stay(s)})
     case _ _:
       None{}
 
@@ -3685,6 +3701,8 @@ def Body.when(ok: Bool, b: Fc.Body) -> Maybe<&2, Fc.Body>:
 def Info.is_loop(i: Maybe<&2, Fc.Info>) -> Bool:
   match i:
     case Some{Fc.Info{_, _, None{}, None{}, c}}:
+      c
+    case Some{Fc.Info{_, _, Some{Fc.Body.rec{_, _}}, None{}, c}}:
       c
     case _:
       False{}
