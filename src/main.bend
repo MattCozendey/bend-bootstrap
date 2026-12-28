@@ -29,6 +29,7 @@ import ./Solver/Program/proofs/main.bend as SolverProgram
 import ./Solver/Core/proofs/solver_ties.bend as SolverTies
 import ./Solver/Core/proofs/seal_proof.bend as SealProof
 import ./Theory/proofs/part_whole.bend as TheoryProof
+import ./Theory/proofs/specs.bend as SpecsProof
 import ./Front/Gate/proof.bend as GateProof
 import ./Front/Emit/proofs/uses.bend as EmitUses
 import ./front.bend as Front

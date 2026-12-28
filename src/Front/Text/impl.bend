@@ -382,13 +382,18 @@ def Bool.and_then(a: Bool, b: Unit -> Bool) -> Bool:
     case False{}:
       False{}
 
-def Cut.pack(c: Cut) -> Pack:
-  match c:
-    case Cut{p, _}:
+# p with all bytes of bs after it: Pack.read of them all, with no count of them first
+def Pack.all(bs: Bytes, p: Pack) -> Pack:
+  match bs:
+    case Con{a, Con{b, Con{c, Con{d, Con{e, Con{f, Con{g, Con{h, r}}}}}}}}:
+      Pack.all(r, Pack.eight{Bytes.four(a, b, c, d), Bytes.four(e, f, g, h), p})
+    case Con{b, r}:
+      Pack.all(r, Pack.one{b, p})
+    case Nil{}:
       p
 
 def Pack.of(+k: Bytes) -> Pack:
-  Cut.pack(Pack.read(U32.from_nat(List.length(&2, Word(8n), k)), k))
+  Pack.all(k, Pack.end{})
 
 def Pack.is_eq(a: Pack, b: Pack) -> Bool:
   match a b:
