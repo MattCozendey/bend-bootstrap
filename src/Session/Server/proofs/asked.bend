@@ -23,6 +23,8 @@ import ../../../Incremental/Engine/proofs/laws.bend as La
 import ../../../Incremental/Engine/proofs/law_compile.bend as Lc
 import ../../../Incremental/Engine/proofs/law_steps.bend as Ls
 import ../impl.bend as Sv
+import ../share.bend as Sh
+import ./share.bend as Ss
 import ../spec.bend as Sp
 import ./parts.bend as P
 import ./client.bend as C
@@ -30,8 +32,6 @@ import ./after.bend as A
 import ./before.bend as B
 import ./last.bend as Z
 import ./logs.bend as Lg
-import ../share.bend as Shr
-import ./share.bend as Shp
 
 def F(b: Bool) -> Data:
   {b == False{} : Bool}
@@ -106,11 +106,11 @@ def step.goes(k: Sv.Cmd, +rev: U32, +ps: P.Patches(), +n: Op.Seed, +h: Op.Ops(),
   Goes(Turn.engine(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, k), Sv.Server{Op.run(h, n), rev, ps}), n, Sp.Cmd.book(k, Op.book(h))):
   match k:
     case Sv.Cmd.load{+p}:
-      %Shp.share.same(Bk.Book.read(p)) : Goes(Turn.engine(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, Sv.Cmd.load{p}), Sv.Server{Op.run(h, n), rev, ps}), n, Sp.Book.loaded(_, Op.book(h)))
-      load.goes(Shr.Read.share(Bk.Book.read(p)), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, n, h, us, kept)
+      %Ss.share.same(Bk.Book.read(p)) : Goes(Turn.engine(Sv.Server.load(Sh.Read.share(Bk.Book.read(p)), Op.run(h, n), rev, ps), Sv.Server{Op.run(h, n), rev, ps}), n, Sp.Book.loaded(_, Op.book(h)))
+      load.goes(Sh.Read.share(Bk.Book.read(p)), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, n, h, us, kept)
     case Sv.Cmd.upsert{+p}:
-      %Shp.share.same(Bk.Book.read(p)) : Goes(Turn.engine(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, Sv.Cmd.upsert{p}), Sv.Server{Op.run(h, n), rev, ps}), n, Sp.Book.upserted(_, Op.book(h)))
-      upsert.goes(Shr.Read.share(Bk.Book.read(p)), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, n, h, us, kept)
+      %Ss.share.same(Bk.Book.read(p)) : Goes(Turn.engine(Sv.Server.upsert(Sh.Read.share(Bk.Book.read(p)), Op.run(h, n), rev, ps), Sv.Server{Op.run(h, n), rev, ps}), n, Sp.Book.upserted(_, Op.book(h)))
+      upsert.goes(Sh.Read.share(Bk.Book.read(p)), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, n, h, us, kept)
     case Sv.Cmd.remove{+k0}:
       move.goes(Mv.Move.edit{[Inc.DefDelta.remove{k0}]}, n, h, us, Inc.Book.apply_deltas(Op.book(h), [Inc.DefDelta.remove{k0}]), kept, {==})
     case Sv.Cmd.compile{}:

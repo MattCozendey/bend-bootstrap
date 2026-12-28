@@ -24,13 +24,13 @@ import ../../../Incremental/Engine/proofs/session.bend as Se
 import ../../../Incremental/Engine/proofs/law_compile.bend as Lc
 import ../../../Incremental/Engine/proofs/law_steps.bend as Ls
 import ../impl.bend as Sv
+import ../share.bend as Sh
+import ./share.bend as Ss
 import ../spec.bend as Sp
 import ./parts.bend as P
 import ./client.bend as C
 import ./after.bend as A
 import ./engine.bend as Eg
-import ../share.bend as Shr
-import ./share.bend as Shp
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -211,13 +211,13 @@ def step.moved(k: Sv.Cmd, +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us:
     case Sv.Cmd.load{+p}:
       (kept, x) = w
       (e, s) = x
-      %Shp.share.same(Bk.Book.read(p)) : Moved(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, Sv.Cmd.load{p}), c, n, Sp.Book.loaded(_, Op.book(h)))
-      load.moved(Shr.Read.share(Bk.Book.read(p)), rev, n, h, us, bs, ps, c, kept, e, s)
+      %Ss.share.same(Bk.Book.read(p)) : Moved(Sv.Server.load(Sh.Read.share(Bk.Book.read(p)), Op.run(h, n), rev, ps), c, n, Sp.Book.loaded(_, Op.book(h)))
+      load.moved(Sh.Read.share(Bk.Book.read(p)), rev, n, h, us, bs, ps, c, kept, e, s)
     case Sv.Cmd.upsert{+p}:
       (kept, x) = w
       (e, s) = x
-      %Shp.share.same(Bk.Book.read(p)) : Moved(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, Sv.Cmd.upsert{p}), c, n, Sp.Book.upserted(_, Op.book(h)))
-      upsert.moved(Shr.Read.share(Bk.Book.read(p)), rev, n, h, us, bs, ps, c, kept, e, s)
+      %Ss.share.same(Bk.Book.read(p)) : Moved(Sv.Server.upsert(Sh.Read.share(Bk.Book.read(p)), Op.run(h, n), rev, ps), c, n, Sp.Book.upserted(_, Op.book(h)))
+      upsert.moved(Sh.Read.share(Bk.Book.read(p)), rev, n, h, us, bs, ps, c, kept, e, s)
     case Sv.Cmd.remove{+k0}:
       (kept, x) = w
       (e, s) = x

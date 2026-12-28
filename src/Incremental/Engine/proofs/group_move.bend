@@ -65,21 +65,25 @@ def sigs.far(js: Names(), +m: Mv.Move, +st: Eg.Engine, u: Stay(js, Eg.Engine.def
       (+a, r) = u
       Tuple{K.p2.snd(St.Out(Df.Ds(Ag.Found(m, st)), j), St.Out(Df.Ss(Ag.Found(m, st)), j), found.free(m, st, j, a)), sigs.far(rest, m, st, r)}
 
-# so none of them is done again
-def again.out(+m: Mv.Move, +st: Eg.Engine, +ks: Names(), +c: Gr.Closed(ks, ks, Eg.Engine.defs(st)), +fd: Gr.Far(ks, Df.Ds(Ag.Found(m, st))), +fs: Gr.Far(ks, Df.Ss(Ag.Found(m, st))), +k: List<&2, Word(8n)>, +i: St.In(ks, k)) -> St.Out(Ag.Again(m, st), k):
+# so the edit does none of them again
+def inside.out(+m: Mv.Move, +st: Eg.Engine, +ks: Names(), +c: Gr.Closed(ks, ks, Eg.Engine.defs(st)), +fd: Gr.Far(ks, Df.Ds(Ag.Found(m, st))), +fs: Gr.Far(ks, Df.Ss(Ag.Found(m, st))), +k: List<&2, Word(8n)>, +i: St.In(ks, k)) -> St.Out(Ag.Inside(m, st), k):
   Pk.looks.miss(Eg.Picked.names(Eg.Users.all(Df.Ds(Ag.Found(m, st)), Eg.Engine.lookers(st), Eg.Picked.empty())), Eg.Diff.defs(Ag.Found(m, st)), Eg.Engine.defs(st), Ag.Inner(m, st), k,
     Gr.misses.far(Eg.Prims.names(Eg.Engine.defs(st), k), Eg.Diff.defs(Ag.Found(m, st)), ks, Ag.defs.good(m, st), Gr.prims.sub(Eg.Engine.defs(st), k, ks, c, i), fd),
     Pk.calls.miss(Eg.Picked.names(Eg.Users.all(Df.Ss(Ag.Found(m, st)), Eg.Engine.users(st), Eg.Picked.empty())), Eg.Diff.sigs(Ag.Found(m, st)), Eg.Engine.defs(st), Eg.Diff.defs(Ag.Found(m, st)), k,
       Gr.misses.far(Eg.Def.names(Ag.Def.at(st, k)), Eg.Diff.sigs(Ag.Found(m, st)), ks, Ag.sigs.good(m, st), Gr.closed.at(ks, ks, Eg.Engine.defs(st), k, c, i), fs),
       Gr.far.at(ks, Df.Ds(Ag.Found(m, st)), k, fd, i)))
 
-def again.far(js: Names(), +m: Mv.Move, +st: Eg.Engine, +ks: Names(), +c: Gr.Closed(ks, ks, Eg.Engine.defs(st)), +fd: Gr.Far(ks, Df.Ds(Ag.Found(m, st))), +fs: Gr.Far(ks, Df.Ss(Ag.Found(m, st))), s: St.Sub(js, ks)) -> Gr.Far(js, Ag.Again(m, st)):
+# nor does the move, when our solver says what it said
+def again.out(+m: Mv.Move, +st: Eg.Engine, +ks: Names(), +c: Gr.Closed(ks, ks, Eg.Engine.defs(st)), +fd: Gr.Far(ks, Df.Ds(Ag.Found(m, st))), +fs: Gr.Far(ks, Df.Ss(Ag.Found(m, st))), +sq: {Ag.Same(m, st) == True{} : Bool}, +k: List<&2, Word(8n)>, +i: St.In(ks, k)) -> St.Out(Ag.Again(m, st), k):
+  Ag.same.again(m, st, k, sq, inside.out(m, st, ks, c, fd, fs, k, i))
+
+def again.far(js: Names(), +m: Mv.Move, +st: Eg.Engine, +ks: Names(), +c: Gr.Closed(ks, ks, Eg.Engine.defs(st)), +fd: Gr.Far(ks, Df.Ds(Ag.Found(m, st))), +fs: Gr.Far(ks, Df.Ss(Ag.Found(m, st))), +sq: {Ag.Same(m, st) == True{} : Bool}, s: St.Sub(js, ks)) -> Gr.Far(js, Ag.Again(m, st)):
   match js:
     case Nil{}:
       Unit{}
     case Con{+j, +rest}:
       (+a, r) = s
-      Tuple{again.out(m, st, ks, c, fd, fs, j, a), again.far(rest, m, st, ks, c, fd, fs, r)}
+      Tuple{again.out(m, st, ks, c, fd, fs, sq, j, a), again.far(rest, m, st, ks, c, fd, fs, sq, r)}
 
 # Interfaces
 # ----------
@@ -93,16 +97,16 @@ def if.other(b: Bool, +j: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, r: Eg.Ifa
       o
 
 # a name that is not done again does not change
-def redo.other(js: Names(), +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +r: Eg.Ifaces, +k: List<&2, Word(8n)>, +n: St.Out(js, k), o: St.Out(Eg.Ifaces.changed(r), k)) -> St.Out(Eg.Ifaces.changed(Eg.Ifaces.redo(js, es, ds, sg, ss, r)), k):
+def redo.other(js: Names(), +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +same: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +r: Eg.Ifaces, +k: List<&2, Word(8n)>, +n: St.Out(js, k), o: St.Out(Eg.Ifaces.changed(r), k)) -> St.Out(Eg.Ifaces.changed(Eg.Ifaces.redo(js, es, ds, fd, same, sg, ss, r)), k):
   match js:
     case Nil{}:
       o
     case Con{+j, +rest}:
       +d = Nm.Trie.get(Bk.Def, j, ds)
       +e = Nm.Trie.get(Bk.Def, j, es)
-      +i = Eg.Iface.of(d, sg, ds)
-      redo.other(rest, es, ds, sg, ss, Eg.Ifaces.step(j, i, e, d, ss, r), k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), n),
-        if.other(Eg.Iface.same(Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)), i, u => Eg.Small.same(e, d, ss)), j, i, r, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), n), o))
+      +i = Eg.Iface.of(d, fd, sg, ds)
+      redo.other(rest, es, ds, fd, same, sg, ss, Eg.Ifaces.step(j, i, e, d, ss, same, r), k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), n),
+        if.other(Eg.Iface.same(Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)), i, u => Bool.and(same, Eg.Small.same(e, d, ss))), j, i, r, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), n), o))
 
 def changed.far(js: Names(), +m: Mv.Move, +st: Eg.Engine, f: Gr.Far(js, Ag.Again(m, st))) -> Gr.Far(js, Eg.Ifaces.changed(Ag.Redone(m, st))):
   match js:
@@ -110,7 +114,7 @@ def changed.far(js: Names(), +m: Mv.Move, +st: Eg.Engine, f: Gr.Far(js, Ag.Again
       Unit{}
     case Con{+j, +rest}:
       (+a, r) = f
-      Tuple{redo.other(Ag.Again(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st), Mv.Move.sigs(m, st), Eg.Diff.sigs(Ag.Found(m, st)), Eg.Ifaces{Ag.Ifs(st), Nil{}}, j, a, {==}), changed.far(rest, m, st, r)}
+      Tuple{redo.other(Ag.Again(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st), Ag.Fd(m, st), Ag.Same(m, st), Mv.Move.sigs(m, st), Eg.Diff.sigs(Ag.Found(m, st)), Eg.Ifaces{Ag.Ifs(st), Nil{}}, j, a, {==}), changed.far(rest, m, st, r)}
 
 # what the engine says of the defs of the group has names of the group
 def known.all(js: Names(), +ks: Names(), +h: Op.Ops(), +n: Op.Seed, c: Gr.Closed(js, ks, Eg.Engine.defs(Op.run(h, n)))) -> Gr.Known(js, ks, Ag.Ifs(Op.run(h, n))):
@@ -119,8 +123,8 @@ def known.all(js: Names(), +ks: Names(), +h: Op.Ops(), +n: Op.Seed, c: Gr.Closed
       Unit{}
     case Con{+j, +rest}:
       (a, r) = c
-      Tuple{(%Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), j), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Oj.ifs.ok(h, n, j)) : St.Sub(Gr.Iface.names(_), ks);
-          Gr.iface.names(Ag.Def.at(Op.run(h, n), j), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), ks, a)), known.all(rest, ks, h, n, r)}
+      Tuple{(%Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Oj.ifs.ok(h, n, j)) : St.Sub(Gr.Iface.names(_), ks);
+          Gr.iface.names(Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), ks, a)), known.all(rest, ks, h, n, r)}
 
 # Objects
 # -------
@@ -280,12 +284,12 @@ def dropped.if(wide: Bool, +h: Op.Ops(), +n: Op.Seed, +ks: Names(), +cl: Gr.Clos
     case True{}:
       Pk.hit.miss(Eg.Picked.names(Eg.Users.all(cs, Eg.Engine.users(Op.run(h, n)), Eg.Picked.empty())), Eg.Picked.of(cs), Eg.Engine.entries(Op.run(h, n)), k, entry.miss(Ag.Entry.at(Op.run(h, n), k), h, n, ks, cl, k, i, Eg.Picked.of(cs), St.of.good(cs), far.of(ks, cs, f), {==}))
 
-# FACT: a move that leaves the defs of the group as they are keeps an entry of the group that has
-# an object
-def entry.stays(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +ks: Names(), +cl: Gr.Closed(ks, ks, Eg.Engine.defs(Op.run(h, n))), +u: Stay(ks, Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))), +k: List<&2, Word(8n)>, +i: St.In(ks, k), +s: Nt.Side, +o: Bd.Out, +eo: {Eg.Entry.out(Ag.Entry.at(Op.run(h, n), k), s) == Some{o} : Maybe<&2, Bd.Out>}) ->
+# FACT: a move that leaves the defs of the group as they are, and what our solver says, keeps an
+# entry of the group that has an object
+def entry.stays(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +ks: Names(), +cl: Gr.Closed(ks, ks, Eg.Engine.defs(Op.run(h, n))), +u: Stay(ks, Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))), +sq: {Ag.Same(m, Op.run(h, n)) == True{} : Bool}, +k: List<&2, Word(8n)>, +i: St.In(ks, k), +s: Nt.Side, +o: Bd.Out, +eo: {Eg.Entry.out(Ag.Entry.at(Op.run(h, n), k), s) == Some{o} : Maybe<&2, Bd.Out>}) ->
   {Ag.Entry.at(Mv.Move.run(m, Op.run(h, n)), k) == Ag.Entry.at(Op.run(h, n), k) : Maybe<&2, Eg.Entry>}:
   +st = Op.run(h, n)
-  +fa = {again.far(ks, m, st, ks, cl, defs.far(ks, m, st, u), sigs.far(ks, m, st, u), St.sub.refl(ks)) : Gr.Far(ks, Ag.Again(m, st))}
+  +fa = {again.far(ks, m, st, ks, cl, defs.far(ks, m, st, u), sigs.far(ks, m, st, u), sq, St.sub.refl(ks)) : Gr.Far(ks, Ag.Again(m, st))}
   Equal.trans(Maybe<&2, Eg.Entry>, Ag.Entry.at(Mv.Move.run(m, st), k), Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(Ag.Dropped(m, st), Eg.Engine.entries(st))), Ag.Entry.at(st, k),
     Hi.entry.stays(m, st, k, Gr.far.at(ks, Ag.Again(m, st), k, fa, i)),
     En.drop.out(Ag.Dropped(m, st), Eg.Engine.entries(st), k, dropped.if(Eg.Engine.is_wide(st), h, n, ks, cl, Eg.Ifaces.changed(Ag.Redone(m, st)), changed.far(ks, m, st, fa), k, i, s, o, eo, {==})))
