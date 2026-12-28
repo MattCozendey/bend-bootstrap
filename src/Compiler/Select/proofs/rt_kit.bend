@@ -297,8 +297,8 @@ def Is.ptr(w: Nt.Wd) -> Bool:
 
 def ptr.alt(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +j: Nat, o: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, m, Nt.Wd.ptr{t, d, j, False{}}), Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, False{}}))) -> Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, False{}}):
   match o:
-    case Inl{Tuple{_, Tuple{+a, Tuple{+s, Tuple{+k, Tuple{e, _}}}}}}:
-      K.ft(Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, False{}}), Equal.cong(Nt.Wd, Bool, w => Is.ptr(w), Nt.Wd.ptr{t, d, j, False{}}, Nt.Wd.arr{a, s, k, False{}}, e))
+    case Inl{Tuple{_, Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{e, _}}}}}}}:
+      K.ft(Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, False{}}), Equal.cong(Nt.Wd, Bool, w => Is.ptr(w), Nt.Wd.ptr{t, d, j, False{}}, Nt.Wd.arr{a, s, k, u}, e))
     case Inr{c}:
       c
 
