@@ -522,6 +522,8 @@ def op_mid.keep(o: Nt.Op, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s
       h
     case Nt.Op.fwd{}:
       h
+    case Nt.Op.u32_of_num{}:
+      h
     case Nt.Op.size{}:
       h
     case Nt.Op.plus{}:
@@ -584,6 +586,8 @@ def op_fin.keep(o: Nt.Op, +t: U32, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.
     case Nt.Op.adr{}:
       h
     case Nt.Op.fwd{}:
+      h
+    case Nt.Op.u32_of_num{}:
       h
     case Nt.Op.size{}:
       h
@@ -716,6 +720,8 @@ def exp.keep(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N
       exp.keep(x, at, Op.after(Nt.Op.adr{}, y, at, ps), s, k, op.after(Nt.Op.adr{}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.fwd{}, +x, +y}:
       exp.keep(x, at, Op.after(Nt.Op.fwd{}, y, at, ps), s, k, op.after(Nt.Op.fwd{}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.u32_of_num{}, +x, +y}:
+      exp.keep(x, at, Op.after(Nt.Op.u32_of_num{}, y, at, ps), s, k, op.after(Nt.Op.u32_of_num{}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.size{}, +x, +y}:
       exp.keep(x, at, Op.after(Nt.Op.size{}, y, at, ps), s, k, op.after(Nt.Op.size{}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.at{}, +x, +y}:

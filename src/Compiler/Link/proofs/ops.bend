@@ -253,6 +253,8 @@ def op.mid(o: Nt.Op, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Op.mid(o, ps
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.fwd{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.u32_of_num{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.size{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.plus{}:
@@ -382,6 +384,8 @@ def op.fin(o: Nt.Op, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, c), 
     case Nt.Op.adr{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.fwd{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.u32_of_num{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.size{}:
       ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))

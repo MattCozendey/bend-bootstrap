@@ -508,6 +508,8 @@ def op.mid(o: Nt.Op, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Op.mid(o, ps), n)) -
       (Unit{}, h)
     case Nt.Op.fwd{}:
       (Unit{}, h)
+    case Nt.Op.u32_of_num{}:
+      (Unit{}, h)
     case Nt.Op.size{}:
       (Unit{}, h)
     case Nt.Op.plus{}:
@@ -637,6 +639,8 @@ def op.fin(o: Nt.Op, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Op.fin(o, t
     case Nt.Op.adr{}:
       h
     case Nt.Op.fwd{}:
+      h
+    case Nt.Op.u32_of_num{}:
       h
     case Nt.Op.size{}:
       h
@@ -929,6 +933,8 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: U
       plain(Nt.Op.adr{}, x, y0, at, ps, n, ix(After(Nt.Op.adr{}, y0, at, ps), h), iy)
     case Nt.Op.fwd{} +y0:
       plain(Nt.Op.fwd{}, x, y0, at, ps, n, ix(After(Nt.Op.fwd{}, y0, at, ps), h), iy)
+    case Nt.Op.u32_of_num{} +y0:
+      plain(Nt.Op.u32_of_num{}, x, y0, at, ps, n, ix(After(Nt.Op.u32_of_num{}, y0, at, ps), h), iy)
     case Nt.Op.size{} +y0:
       plain(Nt.Op.size{}, x, y0, at, ps, n, ix(After(Nt.Op.size{}, y0, at, ps), h), iy)
     case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.num{+j}}:

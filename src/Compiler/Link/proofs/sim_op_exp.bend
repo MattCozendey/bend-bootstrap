@@ -629,6 +629,9 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), 
     case Nt.Op.fwd{} +y0:
       of(Nt.Op.fwd{}, x, y0, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.fwd{}, y0, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
         plain(Nt.Op.fwd{}, y0, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
+    case Nt.Op.u32_of_num{} +y0:
+      of(Nt.Op.u32_of_num{}, x, y0, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.u32_of_num{}, y0, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
+        plain(Nt.Op.u32_of_num{}, y0, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
     case Nt.Op.size{} +y0:
       of(Nt.Op.size{}, x, y0, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.size{}, y0, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
         plain(Nt.Op.size{}, y0, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))

@@ -325,6 +325,8 @@ type Op is Data:
   Op.arr{}
   Op.num{}
   Op.mul{}
+  # the U32 that the number x is, when it has 32 bits
+  Op.u32_of_num{}
 
 # an expression: it changes nothing
 type Exp is Data:
@@ -1172,6 +1174,14 @@ def Op.size.of(t: Cell, x: Wd) -> Maybe<&2, Wd>:
     case _ _:
       None{}
 
+# the U32 u, when ok
+def Op.u32.of(ok: Bool, u: U32) -> Maybe<&2, Wd>:
+  match ok u:
+    case True{} U32{w}:
+      Some{Wd.u32{w}}
+    case False{} _:
+      None{}
+
 def Op.to_u32.if(ok: Bool, w: Word(32n)) -> Maybe<&2, Wd>:
   match ok:
     case True{}:
@@ -1298,6 +1308,8 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Flat.whole(a, n)
     case Op.num{} Wd.u32{w} _:
       Some{Wd.num{U32.to_nat(U32{w})}}
+    case Op.u32_of_num{} Wd.num{+n} _:
+      Op.u32.of(Nat.is_eq(U32.to_nat(U32.from_nat(n)), n), U32.from_nat(n))
     case _ _ _:
       None{}
 

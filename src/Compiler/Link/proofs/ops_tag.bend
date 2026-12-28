@@ -898,3 +898,23 @@ def build(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy:
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.build{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{U32.shln(lx, 6n), 0}, st}}, h, l, ps, w, st), w, e)
     case Nt.Wd.arr{_, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.build{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{U32.shln(lx, 6n), 0}, st}}, h, l, ps, w, st), w, e)
+
+# LAW: the code of Op.u32_of_num, the tag of a U32 on the number, gives the word of the U32 that
+# Native gives, when the number has 32 bits
+law u32_of_num:
+  for x: Nt.Wd
+  for +y: Nt.Wd
+  for +p: Pc.Pl
+  for +ps: Pc.Is()
+  for +hx: U32
+  for +lx: U32
+  for +st: Pc.Els()
+  for +h: U32
+  for +l: U32
+  for +w: Nt.Wd
+  for +r: Pc.Ready(p)
+  for +m: Nu.Made(Pc.Pl.n(p))
+  for +rx: Re.Is(Pc.Pl.n(p), x, hx, lx)
+  for +e: {Nt.Op.calc(Nt.Op.u32_of_num{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}
+  for +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}
+  Go.Good(p, Em.Op.fin(Nt.Op.u32_of_num{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st)
