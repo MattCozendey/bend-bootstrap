@@ -137,58 +137,6 @@ def Far.put(q: K.Q, +next: U32, +j: U32) -> K.Q:
     K.On(K.Q, K.Q.get(q, Entry(next, 9)), q => +n =>
     K.Q.set(K.Q.set(K.Q.set(q, Entry(next, 7), j), Entry(j, 8), first), Entry(j, 9), U32.inc(n)))))
 
-# the mask of the signature of a class (Sig.own of search_class.bend) that a node needs to be the pattern t. A closed
-# pattern is compared by its value (Ways.closed), so it needs none
-def Pattern.sig(q: K.Q, +t: U32) -> K.Q & U32:
-  K.If(K.Q & U32, Bool.and(K.is_call(t), Bool.not(S.Ref.is_closed(t))), q,
-    q => K.On(K.Q & U32, Head(1024n, q, t), q => +h =>
-    (q, Bool.pick(U32, U32.is_zero(h), Cl.Sig.any(), Cl.Sig.bit(h)))),
-    q => K.If(K.Q & U32, Bool.or(S.Ref.is_closed(t), Bool.not(S.Ref.is(t, S.K.TUP()))), q,
-      q => (q, Cl.Sig.any()),
-      q => K.Row(K.Q & U32, q, t, q => _ => +a => _ => _ =>
-      (q, Bool.pick(U32, S.Ref.is(a, S.K.LAB()), Cl.Sig.bit(S.Ref.at(a)), Cl.Sig.any())))))
-
-# the masks of the last three arguments of the call t, the last one first, from the field f on; a closed call is compared
-# by its value, so it needs none
-def Index.args(n: Nat, q: K.Q, +j: U32, +f: U32, +t: U32) -> K.Q:
-  match n:
-    case 0n:
-      q
-    case 1n++p:
-      K.If(K.Q, Bool.or(S.Ref.is_closed(t), Bool.not(K.is_call(t))), q,
-        q => q,
-        q => K.Row(K.Q, q, t, q => _ => +g => +y => _ =>
-        K.On(K.Q, Pattern.sig(q, y), q => +m =>
-        Index.args(p, K.Q.set(q, Entry(j, f), m), j, U32.inc(f), g))))
-
-# the masks that a goal needs for the law of the end c (Chain of search_way.bend): its left side (field 10), its right
-# side (11), the end itself (12), and the last three arguments of the left side, or of the end (13 to 15)
-def Index.sigs(q: K.Q, +j: U32, +c: U32) -> K.Q:
-  K.On(K.Q, Pattern.sig(q, c), q => +m =>
-  +any = Cl.Sig.any()
-  q = K.Q.set(K.Q.set(K.Q.set(K.Q.set(q, Entry(j, 12), m), Entry(j, 13), any), Entry(j, 14), any), Entry(j, 15), any)
-  K.If(K.Q, Bool.not(S.Ref.is(c, S.K.EQL())), q,
-    q => Index.args(3n, K.Q.set(K.Q.set(q, Entry(j, 10), m), Entry(j, 11), any), j, 13, c),
-    q => K.Row(K.Q, q, c, q => _ => +a => +b => _ =>
-    K.On(K.Q, Pattern.sig(q, a), q => +ma =>
-    K.On(K.Q, Pattern.sig(q, b), q => +mb =>
-    Index.args(3n, K.Q.set(K.Q.set(q, Entry(j, 10), ma), Entry(j, 11), mb), j, 13, a))))))
-
-# 1 when a mask of the entry asks for nothing or meets the signature s
-def Entry.meets(q: K.Q, +i: U32, +f: U32, +s: U32) -> K.Q & U32:
-  K.On(K.Q & U32, K.Q.get(q, Entry(i, f)), q => +m =>
-  (q, Bool.pick(U32, Bool.and(Bool.not(U32.is_eq(m, Cl.Sig.any())), U32.is_zero(U32.and(m, s))), 0, 1)))
-
-# whether the goal of the sides x and y may be the end of the law of the entry i, by the signatures (Sig.of of
-# search_class.bend) of x and y (y: 0 for a goal that is no equation), and those of the arguments of x (Args.of)
-def Entry.fits(q: K.Q, +i: U32, +y: U32, +sx: U32, +sy: U32, +sa: U32, +sb: U32, +sc: U32) -> K.Q & U32:
-  K.On(K.Q & U32, Entry.meets(q, i, Bool.pick(U32, U32.is_zero(y), 12, 10), sx), q => +fx =>
-  K.On(K.Q & U32, Entry.meets(q, i, 11, Bool.pick(U32, U32.is_zero(y), Cl.Sig.any(), sy)), q => +fy =>
-  K.On(K.Q & U32, Entry.meets(q, i, 13, sa), q => +fa =>
-  K.On(K.Q & U32, Entry.meets(q, i, 14, sb), q => +fb =>
-  K.On(K.Q & U32, Entry.meets(q, i, 15, sc), q => +fc =>
-  (q, U32.and(U32.and(fx, fy), U32.and(fa, U32.and(fb, fc)))))))))
-
 # the law k of the place place, under the head h
 # side: the pattern, which is under more binders less than the equation
 def Index.put(q: K.Q, +h: U32, +k: U32, +place: U32, +c: U32, +n: U32, +side: U32, +more: U32) -> K.Q:
@@ -199,7 +147,7 @@ def Index.put(q: K.Q, +h: U32, +k: U32, +place: U32, +c: U32, +n: U32, +side: U3
     K.On(K.Q, K.Q.get(q, U32.add(262144, h)), q => +next =>
     q = K.Q.set(K.Q.set(K.Q.set(q, Entry(j, 0), k), Entry(j, 1), c), Entry(j, 2), next)
     q = K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(q, Entry(j, 3), n), Entry(j, 4), place), Entry(j, 5), side), Entry(j, 6), more), U32.add(262144, h), j), K.Reg.laws(), j)
-    Far.put(Index.sigs(q, j, c), next, j))))
+    Far.put(q, next, j))))
 
 # the law k by the sides of its premises, for a law that says of a variable what it is. left: the binders of t
 def Index.when(m: Nat, q: K.Q, +t: U32, +k: U32, +place: U32, +c: U32, +n: U32, +left: U32) -> K.Q:
