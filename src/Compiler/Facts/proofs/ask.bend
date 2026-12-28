@@ -241,7 +241,7 @@ def groups.good(gs: List<&2, F.Group>, +k: U32, +ds: Tr.Defs(), +ls: F.Links, h:
       Unit{}
     case Con{F.Group{_, +js}, +rest}:
       G.and.then(F.Group.is_found(k, F.Defs.shelf(ds), js, ls), u => F.Groups.are_found(k, rest, F.Defs.shelf(ds), ls), G.All(List.append(&2, Tr.Name(), js, G.Named(rest)), ds),
-        g => r => G.all.join(js, G.Named(rest), ds, widths.good(F.Widths(), js, k, ds, ls, g), groups.good(rest, k, ds, ls, r)), h)
+        g => r => G.all.join(js, G.Named(rest), ds, widths.good(F.Widths.for(js), js, k, ds, ls, g), groups.good(rest, k, ds, ls, r)), h)
 
 def Good(+ds: Tr.Defs()) -> Type:
   G.Good(ds)

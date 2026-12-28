@@ -3,9 +3,11 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Compiler/impl.bend as C
 import ../../Compiler/Build/impl.bend as Bd
+import ../../Compiler/Names/impl.bend as Nm
 import ../Short/impl.bend as Sh
 import ../Text/impl.bend as X
 import ./ask.bend as A
+import ./fast.bend as Fa
 import ./part.bend as P
 import ./size.bend as Z
 
@@ -35,6 +37,10 @@ def Error.of(r: X.Bytes) -> X.Bytes:
 def Module.build(+ds: List<&2, Bk.Def>) -> X.Bytes:
   Bd.Bytes.build.of(Bd.Own{}, Z.Size.is_under(ds, 67108864), C.Compiler.fuel(), Some{ds})
 
+# the same, given core trie t = Bd.Defs.of(ds) and proven found flag fd
+def Module.build.in(+ds: List<&2, Bk.Def>, t: Nm.Trie<Bk.Def>, fd: Bool) -> X.Bytes:
+  Bd.Bytes.build.in(Bd.Own{}, Z.Size.is_under(ds, 67108864), C.Compiler.fuel(), ds, t, fd)
+
 # left: the names that the solver does not find
 def Module.if(left: A.Names(), module: Bool, +part: List<&2, Bk.Def>) -> X.Bytes:
   match left module:
@@ -44,6 +50,21 @@ def Module.if(left: A.Names(), module: Bool, +part: List<&2, Bk.Def>) -> X.Bytes
       Sh.Short.book(part)
     case Con{k, _} _:
       Error.of(X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds")))
+
+def Module.fast(ok: Bool, +part: List<&2, Bk.Def>, t: Nm.Trie<Bk.Def>) -> X.Bytes:
+  match ok:
+    case True{}:
+      Module.build.in(part, t, True{})
+    case False{}:
+      Module.if(A.Book.left(part), True{}, part)
+
+def Module.go(module: Bool, +part: List<&2, Bk.Def>) -> X.Bytes:
+  match module:
+    case True{}:
+      +t = Bd.Defs.of(part)
+      Module.fast(Fa.Book.fast(Bd.Known.work(t), part), part, t)
+    case False{}:
+      Module.if(A.Book.left(part), False{}, part)
 
 # what the solver is asked about: for a module, the part that main reaches (part.bend), as a book of its own; for a book,
 # all of it
@@ -57,8 +78,7 @@ def Book.asked(module: Bool, +ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
 def Module.of(w: Written, +module: Bool) -> X.Bytes:
   match w:
     case Written.book{ds}:
-      +part = Book.asked(module, ds)
-      Module.if(A.Book.left(part), module, part)
+      Module.go(module, Book.asked(module, ds))
     case Written.refused{why}:
       Error.of(why)
     case Written.short{_}:

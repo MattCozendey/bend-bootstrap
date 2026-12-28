@@ -220,7 +220,7 @@ def widths.ask(ws: List<&2, Fx.Width>, +k: U32, +x: Sh.Shelf, +js: Names(), +ls:
         e => widths.ask(rest, k, x, js, ls, xs, r, Con{Eg.Ask{js, ds, False{}}, done}, {==}, e))
 
 def group.ask(+k: U32, +x: Sh.Shelf, +js: Names(), +ls: Fx.Links, +xs: Asks(), +r: Rights(k, xs)) -> Group.Ok(Eg.Group.ask(k, x, js, ls, xs), k, Fx.Group.is_found(k, x, js, ls)):
-  widths.ask(Fx.Widths(), k, x, js, ls, xs, r, Nil{}, {==}, Unit{})
+  widths.ask(Fx.Widths.for(js), k, x, js, ls, xs, r, Nil{}, {==}, Unit{})
 
 # All groups
 # ----------

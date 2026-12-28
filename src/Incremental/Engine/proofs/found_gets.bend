@@ -267,7 +267,7 @@ def widths.same(ws: List<&2, Fx.Width>, +js: List<&2, List<&2, Word(8n)>>, +k: U
       {==}
 
 def group.same(+js: List<&2, List<&2, Word(8n)>>, +k: U32, +x: Sh.Shelf, +l: Links(), +m: Links(), +n: U32, +a: Alike(Fx.Link, l, m)) -> {Fx.Group.is_found(k, x, js, Fx.Links{l, n}) == Fx.Group.is_found(k, x, js, Fx.Links{m, n}) : Bool}:
-  widths.same(Fx.Widths(), js, k, x, l, m, n, a)
+  widths.same(Fx.Widths.for(js), js, k, x, l, m, n, a)
 
 def groups.same(gs: List<&2, Fx.Group>, +k: U32, +x: Sh.Shelf, +l: Links(), +m: Links(), +n: U32, +a: Alike(Fx.Link, l, m)) -> {Fx.Groups.are_found(k, gs, x, Fx.Links{l, n}) == Fx.Groups.are_found(k, gs, x, Fx.Links{m, n}) : Bool}:
   match gs:

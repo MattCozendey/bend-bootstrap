@@ -125,7 +125,7 @@ def named(ds: Tr.Defs()) -> {Named(F.Groups.of(ds)) == Sl.Defs.names(ds) : Tr.Na
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, _, _, +o}, +rest}:
-      +e = Bool.or(F.Name.ends(k), F.Defs.turn(rest, o))
+      +e = Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(rest, o), F.Defs.own_turn(rest, F.Name.is_own(k))))
       Equal.trans(Tr.Names(), Named(F.Groups.put(e, k, F.Groups.of(rest))), Con{k, Named(F.Groups.of(rest))}, Con{k, Sl.Defs.names(rest)},
         named.put(e, k, F.Groups.of(rest)), Equal.cong(Tr.Names(), Tr.Names(), l => Con{k, l}, Named(F.Groups.of(rest)), Sl.Defs.names(rest), named(rest)))
 

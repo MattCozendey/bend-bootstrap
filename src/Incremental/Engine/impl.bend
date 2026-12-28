@@ -644,7 +644,7 @@ def Widths.ask(ws: List<&2, Fx.Width>, +k: U32, +x: Sh.Shelf, +js: List<&2, List
       Ask.then(Need.ask(k, x, js, Fx.Need.group(js, ls, w), xs), done, done => Widths.ask(rest, k, x, js, ls, xs, done))
 
 def Group.ask(+k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Fx.Links, +xs: List<&2, Ask>) -> List<&2, Ask>:
-  Widths.ask(Fx.Widths(), k, x, js, ls, xs, Nil{})
+  Widths.ask(Fx.Widths.for(js), k, x, js, ls, xs, Nil{})
 
 def Asks.ok(xs: List<&2, Ask>) -> Bool:
   match xs:
