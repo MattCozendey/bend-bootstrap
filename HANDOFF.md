@@ -61,19 +61,29 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 | L1-L4 | A lone lane does what the shader's meaning says (`Machine/proofs/turn.bend`, `lone`) | proven |
 | L5 | Other lanes change nothing, any number, any order (`Machine/proofs/dispatch.bend`, `dispatch`; `Spirv/shared/proofs/order.bend`) | proven |
 | L6 | What each operation of the machine does (`Machine/proofs/{does,results,changes,tests}.bend`) | proven, but for floats |
-| L6 floats | The 9 operations on floats (`Machine/proofs/floats/law.bend`) | stated, proof in progress |
-| L7 lower | The host's run is that of a small model (`Machine/proofs/host/law.bend`: `ends`, `early`, `goes_on`) | stated, proof in progress |
+| L6 floats | The 9 operations on floats (`Machine/proofs/floats/law.bend`) | stated, NOT proven. The parts are proven, see below |
+| L7 lower | The host's run is that of a small model (`Machine/proofs/host/law.bend`: `ends`, `early`, `goes_on`) | stated, NOT proven. The parts are proven, see below |
 | L7 upper | A program does not see where a dispatch ends (`Machine/proofs/host/awake.bend`: `wake`, `going`, `ending`) | proven |
-| L8 | Native's run is the machine's run | open, design below |
+| L8 | Native's run is the machine's run | started (`Link/proofs/{rel,state}.bend`), design below |
 | L9 | Start code, turn code, the host's answers => the four laws | open |
 
 **The meeting point** is `Machine/proofs/host/model.bend`: one step is one turn of the machine, or what the host does between two dispatches. L7 lower goes from the real host to it. L8 and L9 go from Native to it.
 
 **How L8 uses the engine.** From a state `At` between two turns, `wake` gives at most one step to `Up`, with a memory `m2` that differs only in the words 0 to 11 of control (`Lows`). Then the lemma of the operation gives `S.Turns`, and `going` makes it one step to the next `At`. `ending` is for an operation that asks the host.
 
+**L7 lower, what is left.** Proven parts, in `Machine/proofs/host/`: `settle` (marks of a buffer change nothing), `serve` (the same answer for each status), `turns` (`split`), `cost` and `one` (a dispatch fits the driver's limit and ends), `fuel` (`more`), `run` (`both`). What is left is the file `proof.bend`: an induction over the dispatches from these parts, then the three laws. A draft with all the defs is `proof.bend.draft`. It does NOT check, so it has a name that CI does not take: rename it to `proof.bend` when it checks.
+- Its error: "expected an annotated term (cannot infer)" in `goes.next` and `goes.at`, and probably in `ends.next` and `ends.at`, which have the same pattern. Cause: a match on a nested pair. Try: match the outer pair only, and give each inner pair to a def of its own with a written type.
+- Then check `Lw.ends` (slow: 25 s), `Lw.early` (from `Lw.ends` and `more`) and `Lw.goes_on`. No counterexample is known.
+
+**L6 floats, what is left.** Proven parts, in `Machine/proofs/floats/`, in the order of imports: `linear`, `group` (solvers for Nat and for sums of U32), `digits`, `nearest`, `numbers`, `finish`, `length`, `half`, `round`, `put`, `rounded`, `meet` (the machine's rounding is the one of `src/Shared/f32.bend`), `class`, `view` (what the machine reads in a word), `state`, `rround`. What is left: one file for each operation (convert, whole, mul, div, sqrt, add and the others of `law.bend`), then the step from the operation to `Floats()` of `Machine/impl.bend` on the list of variables (a twin of `given.bend` and `does.bend` for the operations from 71 on). No counterexample is known. Next:
+1. `Ro.Round(0, 158, x) == U32{Float32.convert(x)}`, with `Dg.some`, `Ne.round` and `Rd.round` at q = 65536.
+2. The run of `Ma.Float.nat()`, then that last step. This gives the law of `convert`.
+3. floor, ceil and trunc; mul; add and sub; div; sqrt.
+- `half.bend` and `rround.bend` are generated text. The generators are not in the repository; they are in `C:\Users\mathe\AppData\Local\Temp\claude\s\622727920047\scratchpad\step3\floats` with a `NOTES.md`. That folder is temporary and can disappear. The proofs do not need it.
+
 **L8, what to write, in this order**
-1. Relation of words `Is(n, w, lo, hi)`: the two halves are the numbers that `Code.Wd.ref` with `Link.Word32.number` gives for `w`. Of `raw` bytes only the first ones are known. The WASM twin to read, not to import: `src/Compiler/Wasm/Link/proofs/rel.bend`.
-2. Relation of states: registers, frames, cells and arrays of Native against control, memory and arrays. It must be closed under `Lows`.
+1. DONE, `Link/proofs/rel.bend`. Relation of words `Is(n, w, lo, hi)`: the two halves are the numbers that `Code.Wd.ref` with `Link.Word32.number` gives for `w`. Of `raw` bytes only the first ones are known. The WASM twin to read, not to import: `src/Compiler/Wasm/Link/proofs/rel.bend`.
+2. PARTLY DONE, `Link/proofs/state.bend`. Relation of states: registers, cells, arrays and counts of pages. `words.low` proves that cells and arrays do not change under `Lows`. Still open: the same for the registers and the counts, which are in control from the word 16 on (32 bits), so above the 12 low words; the frames and the calls that have not returned; `Word32.number` for a label and a place (WASM's twins are in its `rel.bend`).
 3. A lemma that the words of `Code.Modes.instr` decode to `Step.Ins`.
 4. One operation from end to end, for example `move`. Only then split the rest: operations and tests; blocks, calls and jumps; numbers of names and places; start, turn and the host's statuses.
 - Shape of the theorem: when `Ins.run(n, ...)` gives r, there are at most bound(n) steps of the model that lead to the state of r (`ret`), to the status 6 (`trap`), or that still go on (`more`). Nothing for `wrong`.
@@ -92,8 +102,9 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 2. **The host is `src/Spirv/host`** (Rust, pinned; `cargo build --release --locked` there). It gives the bytes of WASM for 22 programs x 4 inputs on NVIDIA and on Intel (Windows). No command of the repository starts it yet, and CI does not build it.
 3. Tests that compare programs on SPIR-V with WASM, in the repository.
 4. The pull request for step 3.
-5. Move the pin of VK-GL-CTS to the release tag `1.4.8`. Pin lavapipe and SwiftShader in CI as extra judges.
-6. Ask the owner about a review sweep: `src/Compiler/Prims/impl.bend` (proven code) was touched by the fix of the floats.
+5. CI has never run on this branch's new jobs (`modules` and `spirv` on Linux and Windows, in `.github/workflows/milestones.yml`). `windows-latest` is not a pinned image, so its clang can change. Look at the first run.
+6. Move the pin of VK-GL-CTS to the release tag `1.4.8`. Pin lavapipe and SwiftShader in CI as extra judges.
+7. Ask the owner about a review sweep: `src/Compiler/Prims/impl.bend` (proven code) was touched by the fix of the floats.
 
 **Host modes.** Today there is only the safe one, on both systems: buffers on the device, copies when they grow, a limit on pages, dispatches of about 20 ms, a fence limit of 1.5 s. The fast mode for Linux (memory reserved at the start, no copies) is NOT written. It is a change of the host only: the program and the laws stay the same. Do not use it on Windows.
 
@@ -115,3 +126,11 @@ Measured: a turn takes 70-90 ns on NVIDIA and 400-500 ns on Intel, whatever the 
 - `AGENTS.md`: no agent may change it. `README.md`: only the section on SPIR-V. Other `.md` files: ask first.
 - The `bend` submodule: never change, update or rebuild it. git has `submodule.recurse=true` on this PC, so a switch to a branch with another pin moves it.
 - A law is refuted only by a real counterexample that can be run again.
+
+## 8. Tests, and what does not run on native Windows
+
+- What was run last, on Windows from a clean folder: `program` 0 failures, `random` 0 mismatches. `official` and `validator` had the right numbers on Windows before their last changes, and on Linux (clang 18); their last clean Windows run had not finished at the time of this handoff.
+- The tests of SPIR-V run on Windows without WSL and on Linux: `bun src/Spirv/tests/{program,random,official,validator}.ts WORK`. `src/Spirv/tests/spec.ts` says which tools they need.
+- `bun src/Front/tests/io.ts WORK`: programs with IO, as a user compiles and runs them.
+- `bun src/Compiler/bench/cost.ts WORK BASE`: fails when a WASM program costs over 2% more than with the compiler of the commit BASE. A cost taken on purpose is a new line in `src/Compiler/bench/trades.txt`.
+- Not on native Windows, as they need a Unix shell: `bun run chkdefs`, `src/Front/tests/run.ts` (both tried); `bendcheck`, `src/Compiler/bench/js.ts`, a command of `search.ts`, `tools/bend-synth/{chk,remaining}.sh` (only read). The WASM tests need opam.
