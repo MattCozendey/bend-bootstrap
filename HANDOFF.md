@@ -309,6 +309,24 @@ pushed only to keep them; mostly superseded).
 
 ---
 
+## 5b. Use the on-demand compiler yourself
+Once the server's requests are merged on your branch and their laws are proven (at least `check`,
+`edit` and `remaining`, plus the kept-state laws `kept_asks_as_fresh`, `an_edit_is_good` and
+`a_first_ask_is_fresh`), you and your agents use it:
+- **On every rebase or merge:** start or connect to a server on the merged tree. Send `edit` for
+  each file the merge changed, then `check` the cones of the changed defs. Only those cones are
+  re-checked; ask `remaining` for what is left. Use `cost`/`why`/`profile` to pick the next speed
+  target, and `synth`/`diagnose` to help provers on holes.
+- **Agents share one server per tree** (the swarm design), so one agent's edit is every agent's next
+  answer.
+- **This is the best test of the goal.** Every slow answer or wrong answer is a bug to give to the
+  owning lane.
+- **AGENTS.md 2.1.6 still holds:** preflight.ts + bend-synth come first, and the merge gate stays
+  `tools/bend-synth/chk.sh` plus the steps in §4/§5, until the author changes AGENTS.md. The server
+  is an extra, faster pass on top, not a replacement for the gate.
+- **Rule 0.1 #4 applies:** the server and its requests are Bend; any TypeScript involved is host glue
+  only.
+
 ## 6. STOPPING CONDITION (stop when all three hold, then do the release pass)
 1. **The on-demand server fulfils its interface** (design.txt on claude/hunt-search-scale §9–11):
    one server a swarm connects to or creates, answering:
