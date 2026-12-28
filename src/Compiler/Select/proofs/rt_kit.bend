@@ -295,16 +295,16 @@ def Is.ptr(w: Nt.Wd) -> Bool:
     case _:
       False{}
 
-def ptr.alt(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +j: Nat, o: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, m, Nt.Wd.ptr{t, d, j, False{}}), Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, False{}}))) -> Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, False{}}):
+def ptr.alt(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +j: Nat, +uj: Bool, o: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, m, Nt.Wd.ptr{t, d, j, uj}), Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj}))) -> Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj}):
   match o:
     case Inl{Tuple{_, Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{e, _}}}}}}}:
-      K.ft(Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, False{}}), Equal.cong(Nt.Wd, Bool, w => Is.ptr(w), Nt.Wd.ptr{t, d, j, False{}}, Nt.Wd.arr{a, s, k, u}, e))
+      K.ft(Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj}), Equal.cong(Nt.Wd, Bool, w => Is.ptr(w), Nt.Wd.ptr{t, d, j, uj}, Nt.Wd.arr{a, s, k, u}, e))
     case Inr{c}:
       c
 
 # a pointer holds its tree as a cell
-def ptr.cell(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +j: Nat, h: Ah.Holds(Gc.Tree.cell{t, d, zs}, m, new, old, Nt.Wd.ptr{t, d, j, False{}})) -> Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, False{}}):
-  ptr.alt(t, d, zs, m, new, old, j, Ah.open(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, False{}}, h))
+def ptr.cell(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +j: Nat, +uj: Bool, h: Ah.Holds(Gc.Tree.cell{t, d, zs}, m, new, old, Nt.Wd.ptr{t, d, j, uj})) -> Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj}):
+  ptr.alt(t, d, zs, m, new, old, j, uj, Ah.open(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj}, h))
 
 # the word of the directory is below the heap
 def not.flat(a: Nat, low: Gc.Le(4n, a)) -> {Nat.is_eq(a, Nt.Flat.at()) == False{} : Bool}:
