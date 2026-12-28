@@ -52,7 +52,7 @@ def or.len(a: Pc.Mask(), b: Pc.Mask()) -> {Nat.is_le(Nat.add(Nat.min(Pc.Len(a), 
       Li.lin([Nat.min(Pc.Len(xs), Pc.Len(ys)), Pc.Len(Nv.Mask.or(xs, ys)), Pc.Len(xs), Pc.Len(ys)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}, {==}, (or.len(xs, ys), {==}))
 
 def First(z: Pc.Size) -> Nat:
-  Pc.Size.pick(z, 55n, 64n, 90n)
+  Pc.Size.pick(z, 58n, 67n, 93n)
 
 # what both cuts cost before the variables: nothing when a part has none
 def Ends(a: Pc.Mask(), b: Pc.Mask(), z: Pc.Size) -> Nat:
@@ -192,7 +192,7 @@ def Arg(path: Bool, z: Pc.Size) -> Nat:
     case False{}:
       Pc.Size.pick(z, 246n, 264n, 406n)
     case True{}:
-      Pc.Size.pick(z, 494n, 528n, 410n)
+      Pc.Size.pick(z, 494n, 528n, 414n)
 
 # the largest one of a term that no pair waits for
 def Big(path: Bool, z: Pc.Size) -> Nat:
@@ -200,7 +200,7 @@ def Big(path: Bool, z: Pc.Size) -> Nat:
     case False{}:
       Pc.Size.pick(z, 396n, 406n, 534n)
     case True{}:
-      Pc.Size.pick(z, 588n, 632n, 538n)
+      Pc.Size.pick(z, 588n, 632n, 540n)
 
 # the smallest one of a term with a pair
 def Two(path: Bool, z: Pc.Size) -> Nat:

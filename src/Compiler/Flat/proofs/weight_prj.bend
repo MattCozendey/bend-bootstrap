@@ -220,17 +220,17 @@ def pays(path: Bool, on: Bool, z: Pc.Size, +n: Nat, +m: Nat, h: Pc.Ok(Ws.Prj.pay
     case False{} True{} +z0:
       K.ff({Nat.is_le(0n, Nat.add(Pc.Path.pay(True{}, n, z0), 0n)) == True{} : Bool}, h)
     case True{} True{} Pc.Size.small{}:
-      Li.lin([m, n], [Li.Hy{273n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{273n, Li.Ex.v{1n}}, Li.Ex.k{0n}}, {==}, (h, {==}))
+      Li.lin([m, n], [Li.Hy{278n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{278n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{278n, Li.Ex.v{1n}}, Li.Ex.k{0n}}, {==}, (h, {==}))
     case True{} False{} Pc.Size.small{}:
-      Li.lin([m], [Li.Hy{273n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{273n}}, {==}, (h, {==}))
+      Li.lin([m], [Li.Hy{278n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.mul{278n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{278n}}, {==}, (h, {==}))
     case True{} True{} Pc.Size.mid{}:
       Li.lin([m, n], [Li.Hy{273n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{273n, Li.Ex.v{1n}}, Li.Ex.k{0n}}, {==}, (h, {==}))
     case True{} False{} Pc.Size.mid{}:
       Li.lin([m], [Li.Hy{273n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{273n}}, {==}, (h, {==}))
     case True{} True{} Pc.Size.large{}:
-      {==}
+      Li.lin([m, n], [Li.Hy{12n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{12n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{12n, Li.Ex.v{1n}}, Li.Ex.k{0n}}, {==}, (h, {==}))
     case True{} False{} Pc.Size.large{}:
-      {==}
+      Li.lin([m], [Li.Hy{12n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.mul{12n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{12n}}, {==}, (h, {==}))
 
 def sum.arg(path: Bool, on: Bool, s: List<&2, Bool>, z: Pc.Size, +me: Pc.Me(), +t: Bool, +f: Nat, +rest: List<&2, Nv.Pend>, +n: Nat, +m: Nat, h: Pc.Ok(Ws.Prj.pays(path, on, n, m))) ->
   {Nat.is_le(Nat.add(Pc.Size.pick(z, 60n, 66n, 84n), Nat.add(Pc.Pot(Con{Nv.Pend.two{t}, rest}, me, on, s, z), Extra(path, on, z))), Nat.add(256n, Pc.Pot(Con{Nv.Pend.arg{t}, rest}, me, path, s, z))) == True{} : Bool}:
