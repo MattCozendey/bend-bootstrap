@@ -481,3 +481,66 @@ def settled(bs: Mm.Buffers, +l: U32) -> Yes(Buffers.own(l, Mm.Buffers.settle(bs)
   match bs:
     case Mm.Buffers{t}:
       tree.settled(t, l)
+
+def Own.at(+l: U32, m: Maybe<&2, Mm.Buffer>) -> Data:
+  match m:
+    case None{}:
+      Unit
+    case Some{b}:
+      Yes(Buffer.own(l, b))
+
+def own.get(d: Nat, w: Word(d), t: Tr.Tree<Mm.Buffer>, +l: U32, +h: Yes(Tree.own(l, t))) -> Own.at(l, Tr.Tree.get.go(Mm.Buffer, d, w, t)):
+  match d w t:
+    case 0n WNil{} Tr.Tree.none{}:
+      Unit{}
+    case 0n WNil{} Tr.Tree.leaf{b}:
+      h
+    case 0n WNil{} Tr.Tree.node{a, b}:
+      Unit{}
+    case 1n++p WCon{False{}, +r} Tr.Tree.node{+a, +b}:
+      own.get(p, r, a, l, and.l(Tree.own(l, a), Tree.own(l, b), h))
+    case 1n++p WCon{True{}, +r} Tr.Tree.node{+a, +b}:
+      own.get(p, r, b, l, and.r(Tree.own(l, a), Tree.own(l, b), h))
+    case 1n++p WCon{False{}, +r} Tr.Tree.none{}:
+      Unit{}
+    case 1n++p WCon{True{}, +r} Tr.Tree.none{}:
+      Unit{}
+    case 1n++p WCon{False{}, +r} Tr.Tree.leaf{_}:
+      Unit{}
+    case 1n++p WCon{True{}, +r} Tr.Tree.leaf{_}:
+      Unit{}
+
+def own.set(d: Nat, w: Word(d), t: Tr.Tree<Mm.Buffer>, +l: U32, +c: Mm.Buffer, +h: Yes(Tree.own(l, t)), +g: Yes(Buffer.own(l, c))) ->
+  Yes(Tree.own(l, Tr.Tree.set.go(Mm.Buffer, d, w, c, t))):
+  match d w t:
+    case 0n WNil{} t:
+      g
+    case 1n++p WCon{False{}, +r} Tr.Tree.node{+a, +b}:
+      and.i(Tree.own(l, Tr.Tree.set.go(Mm.Buffer, p, r, c, a)), Tree.own(l, b), own.set(p, r, a, l, c, and.l(Tree.own(l, a), Tree.own(l, b), h), g),
+        and.r(Tree.own(l, a), Tree.own(l, b), h))
+    case 1n++p WCon{True{}, +r} Tr.Tree.node{+a, +b}:
+      and.i(Tree.own(l, a), Tree.own(l, Tr.Tree.set.go(Mm.Buffer, p, r, c, b)), and.l(Tree.own(l, a), Tree.own(l, b), h),
+        own.set(p, r, b, l, c, and.r(Tree.own(l, a), Tree.own(l, b), h), g))
+    case 1n++p WCon{False{}, +r} Tr.Tree.none{}:
+      and.i(Tree.own(l, Tr.Tree.set.go(Mm.Buffer, p, r, c, Tr.Tree.none{})), True{}, own.set(p, r, Tr.Tree.none{}, l, c, {==}, g), {==})
+    case 1n++p WCon{True{}, +r} Tr.Tree.none{}:
+      own.set(p, r, Tr.Tree.none{}, l, c, {==}, g)
+    case 1n++p WCon{False{}, +r} Tr.Tree.leaf{_}:
+      and.i(Tree.own(l, Tr.Tree.set.go(Mm.Buffer, p, r, c, Tr.Tree.none{})), True{}, own.set(p, r, Tr.Tree.none{}, l, c, {==}, g), {==})
+    case 1n++p WCon{True{}, +r} Tr.Tree.leaf{_}:
+      own.set(p, r, Tr.Tree.none{}, l, c, {==}, g)
+
+def own.at(bs: Mm.Buffers, i: U32, +l: U32, h: Yes(Buffers.own(l, bs))) -> Own.at(l, Mm.Buffers.at(bs, i)):
+  match bs i:
+    case Mm.Buffers{t} U32{w}:
+      own.get(32n, w, t, l, h)
+
+def own.with(bs: Mm.Buffers, i: U32, +b: Mm.Buffer, +l: U32, h: Yes(Buffers.own(l, bs)), g: Yes(Buffer.own(l, b))) -> Yes(Buffers.own(l, Mm.Buffers.with(bs, i, b))):
+  match bs i:
+    case Mm.Buffers{t} U32{w}:
+      own.set(32n, w, t, l, b, h, g)
+
+def with.same(bs: Mm.Buffers, i: U32, +b: Mm.Buffer, h: {Mm.Buffers.at(bs, i) == Some{b} : Maybe<&2, Mm.Buffer>}) -> {Mm.Buffers.with(bs, i, b) == bs : Mm.Buffers}:
+  match bs:
+    case Mm.Buffers{+t}:
+      Equal.cong(Tr.Tree<Mm.Buffer>, Mm.Buffers, x => Mm.Buffers{x}, Tr.Tree.set(Mm.Buffer, t, i, b), t, T.same(Mm.Buffer, i, b, t, h))

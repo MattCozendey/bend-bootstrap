@@ -17,20 +17,20 @@ type St is Data:
 # Variables
 # ---------
 
-# the x with the number i
-def At(-A: Data, xs: List<&2, A>, +i: U32) -> Maybe<&2, A>:
+# the x with the number i, when the first one has the number j
+def At(-A: Data, xs: List<&2, A>, +i: U32, +j: U32) -> Maybe<&2, A>:
   match xs:
     case Nil{}:
       None{}
     case Con{x, rest}:
-      Bool.pick(Maybe<&2, A>, U32.is_eq(i, 0), Some{x}, At(A, rest, U32.sub(i, 1)))
+      Bool.pick(Maybe<&2, A>, U32.is_eq(j, i), Some{x}, At(A, rest, i, U32.inc(j)))
 
-def With(-A: Data, xs: List<&2, A>, +i: U32, +x: A) -> List<&2, A>:
+def With(-A: Data, xs: List<&2, A>, +i: U32, +j: U32, +x: A) -> List<&2, A>:
   match xs:
     case Nil{}:
       Nil{}
     case Con{+y, +rest}:
-      Bool.pick(List<&2, A>, U32.is_eq(i, 0), Con{x, rest}, Con{y, With(A, rest, U32.sub(i, 1), x)})
+      Bool.pick(List<&2, A>, U32.is_eq(j, i), Con{x, rest}, Con{y, With(A, rest, i, U32.inc(j), x)})
 
 # Buffers
 # -------
@@ -108,7 +108,7 @@ def Exp.eval(e: Sh.Exp, +n: U32, +vs: List<&2, U32>, +bs: Mm.Buffers) -> Maybe<&
     case Sh.Exp.k{x}:
       Some{x}
     case Sh.Exp.var{i}:
-      At(U32, vs, i)
+      At(U32, vs, i, 0)
     case Sh.Exp.at{+b, i}:
       Maybe.bind(&2, U32, U32, Exp.eval(i, n, vs, bs), j => Read(bs, b, j))
     case Sh.Exp.op{+o, x, +y}:
@@ -137,7 +137,7 @@ def Code.run(c: Sh.Code, +n: U32, +k: U32, +i: U32, +vs: List<&2, U32>, +bs: Mm.
     case Sh.Code.end{}:
       Some{St{vs, bs}}
     case Sh.Code.set{+v, e, +d}:
-      Maybe.bind(&2, U32, St, Exp.eval(e, n, vs, bs), x => Code.run(d, n, k, i, With(U32, vs, v, x), bs))
+      Maybe.bind(&2, U32, St, Exp.eval(e, n, vs, bs), x => Code.run(d, n, k, i, With(U32, vs, v, 0, x), bs))
     case Sh.Code.put{+b, at, +e, +d}:
       Maybe.bind(&2, U32, St, Exp.eval(at, n, vs, bs), +j => Maybe.bind(&2, U32, St, Exp.eval(e, n, vs, bs),
         x => Maybe.bind(&2, Mm.Buffers, St, Write(bs, b, j, x), cs => Code.run(d, n, k, i, vs, cs))))
