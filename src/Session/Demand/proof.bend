@@ -1,4 +1,8 @@
 import Base
+import ../../Shared/shared.bend as Sd
+import ../../Book/impl.bend as Bk
+import ../../Theory/suggest.bend as Sg
+import ../../Compiler/Names/impl.bend as Nm
 import ../../demand.bend as D
 import ../../front.bend as F
 import ../../Front/Gate/impl.bend as G
@@ -53,3 +57,23 @@ def Ready(a: D.Answer) -> Type:
 def edit_good(+book: L.Kept, +program: L.Kept, +path: X.Bytes, +bs: X.Bytes, g: S.Kept.Good(book), h: S.Kept.Good(program)) ->
   Ready(D.Sources.edit(Some{(path, bs)}, book, program)):
   Tuple{S.an_edit_is_good(book, g, path, bs), S.an_edit_is_good(program, h, path, bs)}
+
+def resume_empty(n: Nat, -t: Nm.Trie<Bk.Def>, -os: List<&2, Sg.Offer>, -tried: Nm.Trie<Unit>) ->
+  {Sg.Search.resume(n, Sg.Search{t, Nil{}, os, tried}) == Sg.Search{t, Nil{}, os, tried} : Sg.Search}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+# Splitting a request's fuel preserves the cursor and every answer, including refusals.
+def resume_add(n: Nat, +m: Nat, +s: Sg.Search) ->
+  {Sg.Search.resume(Nat.add(n, m), s) == Sg.Search.resume(m, Sg.Search.resume(n, s)) : Sg.Search}:
+  match n s:
+    case 0n s:
+      {==}
+    case 1n+_ Sg.Search{t, Nil{}, os, tried}:
+      Equal.sym(Sg.Search, Sg.Search.resume(m, Sg.Search{t, Nil{}, os, tried}), Sg.Search{t, Nil{}, os, tried}, resume_empty(m, t, os, tried))
+    case 1n+p Sg.Search{+t, Con{Sg.Offer{+key, +k, +f, d, _}, rest}, done, +tried}:
+      next = Sg.Search.try(Sg.Name.is_in(key, tried) || Sd.Name.is_eq(k, f), t, key, k, f, d, done)
+      resume_add(p, m, Sg.Search{t, rest, next, Nm.Trie.set(Unit, key, Some{Unit{}}, tried)})

@@ -4,6 +4,13 @@
 // bun tools/demand.ts ENTRY stdio reads one JSON string array per line,
 // for example ["check","main"] or ["edit","file.bend","replacement text"].
 // It keeps one private session and returns one JSON string per command.
+// why NAME gives a path from main. hub NAME counts other definitions
+// depending on NAME in the checking book. Both take emitted names.
+// diagnose [NAME] returns the first parser error or open declarations.
+// holes [NAME] and remaining [NAME] also recover up to 64 TODO tokens
+// in an inspection copy. An offset is the byte index of the question mark.
+// suggest ROOT [FUEL] and resume [FUEL] spend up to FUEL candidates (1..255).
+// A reply starts with more or done and includes all offers so far.
 // All clients of one entry share its in-memory edits until stop. Edit sends
 // the replacement bytes to Bend. New dependencies also need their own edit.
 // Run on Unix or WSL. DEMAND can name another build of the session.
@@ -42,9 +49,18 @@ const getOpen = () => {
 
 const getRequest = (action: string, arg: string, text?: string): Buffer => {
   if (action === "stop") return STOP;
+  if (action === "holes" || action === "remaining") return Buffer.from("H" + arg);
+  if (action === "diagnose") return Buffer.from("D" + arg);
   if (action === "all" || (action === "check" && arg === "all")) return Buffer.from("A");
+  if (action === "suggest" || action === "resume") {
+    const count = Number((action === "suggest" ? text : arg) || 1);
+    if (!Number.isInteger(count) || count < 1 || count > 255) throw Error("expected fuel between 1 and 255");
+    return action === "suggest" ? Buffer.concat([Buffer.of(83, count), Buffer.from(arg)]) : Buffer.of(82, count);
+  }
   if (arg === "") throw Error("expected check NAME, file PATH, compile OUT, edit PATH, all, or stop");
   if (action === "check" || action === "cone") return Buffer.from("C" + arg);
+  if (action === "why") return Buffer.from("W" + arg);
+  if (action === "hub") return Buffer.from("U" + arg);
   if (action === "file") return Buffer.from("F" + realpathSync(arg));
   if (action === "compile") return Buffer.from("M");
   if (action === "edit") {
@@ -122,7 +138,7 @@ if (ACTION === "stdio") {
     // The first listener owns the tree. Concurrent launches never replace it.
     server.listen(SOCKET);
   } else {
-    const request = getRequest(ACTION, ARG, ACTION === "edit" && MODE === "--stdin" ? readFileSync(0, "utf8") : undefined);
+    const request = getRequest(ACTION, ARG, ACTION === "suggest" ? MODE : ACTION === "edit" && MODE === "--stdin" ? readFileSync(0, "utf8") : undefined);
     const client = await getClient(120);
     const result = buffer(client);
     client.end(request);
