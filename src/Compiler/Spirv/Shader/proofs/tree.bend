@@ -1,6 +1,7 @@
 import Base
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Spirv/shared/shared/syntax.bend as Sx
+import ../../../../Spirv/shared/shared/tree.bend as Tr
 import ../impl.bend as Sh
 
 # The module of a shader as a tree
@@ -347,3 +348,25 @@ def Shader.ids(s: Sh.Shader) -> Sh.Ids:
 def Shader.main(+s: Sh.Shader) -> Sx.Fun:
   +ids = Shader.ids(s)
   Sx.Fun{13, Ty.main(), Nil{}, Shader.blocks(s, ids, Sh.Ids.var(ids, Shader.vars(s)))}
+
+# Modules
+# -------
+
+def Consts.of(ks: List<&2, U32>, +id: U32, t: Tr.Tree<Sx.Const>) -> Tr.Tree<Sx.Const>:
+  match ks:
+    case Nil{}:
+      t
+    case Con{U32{w}, rest}:
+      Consts.of(rest, U32.inc(id), Tr.Tree.set(Sx.Const, t, id, Sx.Const{Ty.word(), Sx.Val.w32{w}}))
+
+def Global.buffer(+b: U32) -> Sx.Global:
+  Sx.Global{U32.add(14, b), Sx.Ty{8, Sx.Shape.pointer{Sx.Storage.buffer{}, Ty.buffer()}}, Ty.buffer(), Sx.Storage.buffer{}, None{}, Some{b}, None{}}
+
+# the four buffers and the number of the lane, the last one first
+def Globals() -> List<&2, Sx.Global>:
+  [Global.buffer(3), Global.buffer(2), Global.buffer(1), Global.buffer(0),
+    Sx.Global{12, Sx.Ty{7, Sx.Shape.pointer{Sx.Storage.input{}, Ty.three()}}, Ty.three(), Sx.Storage.input{}, None{}, None{}, Some{28}}]
+
+# words: how many the module has
+def Shader.module(words: Nat, +s: Sh.Shader) -> Sx.Module:
+  Sx.Module{words, 13, Sx.Three{1, 1, 1}, False{}, Consts.of(Shader.ks(s), Sh.Id.consts(), Tr.Tree.none{}), Globals(), [Shader.main(s)]}
