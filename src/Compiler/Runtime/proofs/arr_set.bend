@@ -1271,7 +1271,7 @@ def fw.push.got(+q1: Nat, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +row: List<&2, Nt.Wd>, 
 def count.w(s: Nt.State, +a: Nat, +s0: Nat, +k: Nat, +deep: Sp.Le(k, Nt.Flat.depth())) -> Cw(s, Nt.Wd.arr{a, s0, k, False{}}, Nt.Flat.size(k)):
   match s:
     case Nt.State{_, _, _, _, _}:
-      An.count(a, s0, k, Nt.Wd.none{}, Nt.Wd.none{}, deep)
+      An.count(a, s0, k, False{}, Nt.Wd.none{}, Nt.Wd.none{}, deep)
 
 def block.of(+f: Nt.Wd, +ds: List<&2, A.Blk>, +t: A.Sh, +b: Nat, +j: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +a: Nat, +ea: List<&2, A.Row()>, +has: A.Dir.has(ds, b, A.Blk{t, j, es, us}), +at: {A.Vers.at(us, es, 2n+b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}, +rd: Ag.Reads(ds, f), h: Al.Block.is(A.Blk{t, j, es, us}, b, Nt.Flat.ws(f), A.Flat.end(f))) -> Block.of(f, ds, t, b, j, es, us, a, ea):
   ((((_, (dj, len)), _), (top, (size, _))), (_, hi0)) = h

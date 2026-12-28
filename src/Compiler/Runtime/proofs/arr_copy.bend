@@ -140,7 +140,7 @@ def size.at(+w: Nt.Wd, +i: Nat, +v: Nt.Wd, +tw: Nt.Wd, +n: Nat, +r: Nat, s: Nt.S
 def count.at(+a: Nat, +s0: Nat, +k: Nat, +ls: List<&2, Nt.Wd>, s: Nt.State, +deep: Sp.Le(k, Nt.Flat.depth())) -> {Nt.State.exp(s, Rt.Block.count(Rt.L(0n)), Con{Nt.Wd.arr{a, s0, k, False{}}, ls}) == Some{Nt.Wd.num{Nt.Flat.size(k)}} : Maybe<&2, Nt.Wd>}:
   match s:
     case Nt.State{_, _, _, _, _}:
-      An.count(a, s0, k, Nt.Wd.none{}, Nt.Wd.none{}, deep)
+      An.count(a, s0, k, False{}, Nt.Wd.none{}, Nt.Wd.none{}, deep)
 
 # the fields of the shape in the local j
 def width.at(+j: Nat, +t: A.Sh, +b0: Nat, +ls: List<&2, Nt.Wd>, s: Nt.State, +fr: {Nt.Nat.fits(A.Sh.r(t)) == True{} : Bool}, +has: {Nt.Wds.get(ls, j) == Some{A.Sh.wd(t, b0)} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(s, Rt.Shape.width(Rt.L(j)), ls) == Some{Nt.Wd.num{A.Sh.r(t)}} : Maybe<&2, Nt.Wd>}:
