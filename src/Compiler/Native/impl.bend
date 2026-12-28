@@ -1144,6 +1144,27 @@ def Flat.log(m: Nat, +n: Nat) -> Maybe<&2, Nat>:
 def Flat.whole(a: Nat, n: Nat) -> Maybe<&2, Wd>:
   Maybe.map(&2, Nat, Wd, k => Wd.arr{a, 0n, k, True{}}, Flat.log(1n+Flat.depth(), n))
 
+def Sort.is_value(s: Sort) -> Bool:
+  match s:
+    case Sort.value{}:
+      True{}
+    case _:
+      False{}
+
+# whether w is the value of a term: then its bit 38 is the bit u
+def Wd.is_value(w: Wd) -> Bool:
+  Sort.is_value(Wd.sort(w))
+
+# whether w has room for the bit u: a pointer or a flat array
+def Wd.has_room(w: Wd) -> Bool:
+  match w:
+    case Wd.ptr{_, _, _, _}:
+      True{}
+    case Wd.arr{_, _, _, _}:
+      True{}
+    case _:
+      False{}
+
 def Op.fit(ok: Bool, w: Wd) -> Maybe<&2, Wd>:
   match ok:
     case True{}:
@@ -1331,14 +1352,14 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Flat.whole(a, n)
     case Op.num{} Wd.u32{w} _:
       Some{Wd.num{U32.to_nat(U32{w})}}
-    case Op.share{} w _:
-      Some{Wd.with_u(w, False{})}
-    case Op.keep{} +w v:
-      Some{Wd.with_u(w, Wd.u(w) && Wd.u(v))}
-    case Op.own{} +w v:
-      Some{Wd.with_u(w, Wd.u(w) || Wd.u(v))}
-    case Op.fresh{} w _:
-      Some{Wd.with_u(w, True{})}
+    case Op.share{} +w _:
+      Op.fit(Wd.is_value(w), Wd.with_u(w, False{}))
+    case Op.keep{} +w +v:
+      Op.fit(Wd.is_value(w) && Wd.is_value(v), Wd.with_u(w, Wd.u(w) && Wd.u(v)))
+    case Op.own{} +w +v:
+      Op.fit(Wd.has_room(w) && Wd.is_value(v), Wd.with_u(w, Wd.u(w) || Wd.u(v)))
+    case Op.fresh{} +w _:
+      Op.fit(Wd.has_room(w), Wd.with_u(w, True{}))
     case _ _ _:
       None{}
 
