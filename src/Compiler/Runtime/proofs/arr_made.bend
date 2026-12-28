@@ -36,7 +36,7 @@ import ./arr_seal.bend as Ase
 
 # the run r gives a new array of 2^k elements, which stands for z
 def Gives(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:
-  Hp.Ex(Nat, a => Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, t} : Nt.Res},
+  Hp.Ex(Nat, a => Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{a, 0n, k, False{}}, t} : Nt.Res},
     Sp.And(As.Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), xs, max), Sp.And(A.Dir.after(ds, xs), A.Arr(xs, a, 0n, k, z))))))))
 
 # there is no array
@@ -52,7 +52,7 @@ def tries.of(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +t: Nt.State, +r: Nt
     case Inl{Tuple{+v, Tuple{e, Tuple{m2, is2}}}}:
       Inl{(v, (g(Nt.Res.ret{Nt.Wd.none{}, v}, e), (As.moves.trans(s, t, v, mv, m2), is2)))}
     case Inr{Tuple{+a, Tuple{+v, Tuple{+xs, Tuple{e, Tuple{m2, rest}}}}}}:
-      Inr{(a, (v, (xs, (g(Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, v}, e), (As.moves.trans(s, t, v, mv, m2), rest)))))}
+      Inr{(a, (v, (xs, (g(Nt.Res.ret{Nt.Wd.arr{a, 0n, k, False{}}, v}, e), (As.moves.trans(s, t, v, mv, m2), rest)))))}
 
 def sees.new(+t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +b: Nat, +xs: List<&2, A.Blk>, has: A.Dir.has(xs, b, Ase.New(t, k, es))) -> A.Dir.sees(xs, 2n+b, t, es):
   +p = {2n+b : Nat}
@@ -71,7 +71,7 @@ def Whole(+xs: List<&2, A.Blk>, +a: Nat, +k: Nat, +z: Sp.Tree) -> Data:
 
 # as Gives, for an array that has a block of its own
 def Born(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:
-  Hp.Ex(Nat, a => Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, t} : Nt.Res},
+  Hp.Ex(Nat, a => Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{a, 0n, k, False{}}, t} : Nt.Res},
     Sp.And(As.Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), xs, max), Sp.And(Ad.Stay(ds, xs), Whole(xs, a, k, z))))))))
 
 def Bears(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:

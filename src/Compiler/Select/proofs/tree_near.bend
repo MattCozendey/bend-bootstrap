@@ -59,7 +59,7 @@ import ./tree_put.bend as Tp
 
 def none.any(w: Nt.Wd, -y: Nt.Wd, -z: Nt.Wd) -> {Nt.Test.run(Nt.Test.none{}, w, y) == Nt.Test.run(Nt.Test.none{}, w, z) : Maybe<&2, Bool>}:
   match w:
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       {==}
     case Nt.Wd.ctor{_}:
       {==}
@@ -93,7 +93,7 @@ def none.any(w: Nt.Wd, -y: Nt.Wd, -z: Nt.Wd) -> {Nt.Test.run(Nt.Test.none{}, w, 
       {==}
     case Nt.Wd.num{_}:
       {==}
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       {==}
     case Nt.Wd.flat{_, _}:
       {==}
@@ -256,7 +256,7 @@ def read.flat(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.liv
     case Tuple{+ds, Tuple{+f, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+ew, Tuple{+sh, Tuple{+es, Tuple{+t, Tuple{+sees, Tuple{+len, Tuple{+deep, Tuple{+el, Tuple{+ea, Tuple{+ist, tree0}}}}}}}}}}}}}}}:
       +tree = {tree0 : {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree}}
       +op = {(sees, (len, (deep, (el, (ea, (ist, tree)))))) : Fa.Opened(v, ds, p, s, k, sh, es, t)}
-      +w1 = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w1 = {Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
       +ls = {[w1, Ts.Wu(b)] : List<&2, Nt.Wd>}
       +u = U.U(W.Size(k))
       +i = U32.to_nat(At(b, u))
@@ -474,7 +474,7 @@ def write.flat(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +w: N
       +holdsy = {given.holdsy(x, h, v, w, y, uy, given) : Ss.Here.holds(h, Re.Tree.of(y), uy)}
       +tree = {tree0 : {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree}}
       +op = {(sees, (len, (deep, (el, (ea, (ist, tree)))))) : Fa.Opened(v, ds, p, s, k, sh, es, t)}
-      +w1 = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w1 = {Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
       +ls = {[w1, Ts.Wu(b), uy] : List<&2, Nt.Wd>}
       +n = {1n+Tp.Less(Tu.Most(x)) : Nat}
       +u = U.U(W.Size(k))

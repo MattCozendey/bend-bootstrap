@@ -298,7 +298,7 @@ def slow.does(s: Nt.State, t1: Nt.State, +q: Nat, +v: Nt.Wd, +a: Nat, +e: Nat, +
 
 # v is a row
 def after.ptr(s: Nt.State, +q: Nat, +t: Nt.Cell, +d: Bool, +b: Nat, +a: Nat, +e: Nat, +r: Nat, +fs: List<&2, Nt.Fun>, +u: Nt.Res,
-  h: D.Does(Fill.rows(), q, [Nt.Wd.ptr{t, d, b}, Nt.Wd.adr{a}, Nt.Wd.adr{e}, Nt.Wd.num{r}], s, fs, u)) -> D.Does(Fill.after(), q, [Nt.Wd.ptr{t, d, b}, Nt.Wd.adr{a}, Nt.Wd.adr{e}, Nt.Wd.num{r}], s, fs, u):
+  h: D.Does(Fill.rows(), q, [Nt.Wd.ptr{t, d, b, False{}}, Nt.Wd.adr{a}, Nt.Wd.adr{e}, Nt.Wd.num{r}], s, fs, u)) -> D.Does(Fill.after(), q, [Nt.Wd.ptr{t, d, b, False{}}, Nt.Wd.adr{a}, Nt.Wd.adr{e}, Nt.Wd.num{r}], s, fs, u):
   match s:
     case Nt.State{_, _, _, _, _}:
       Inl{({==}, h)}
@@ -365,11 +365,11 @@ def exp.v(s: Nt.State, +v: Nt.Wd, +a: Nat, +e: Nat, +r: Nat) -> {Nt.State.exp(s,
 
 # the field j of the row at b
 def field.row(s: Nt.State, +t: Nt.Cell, +d: Bool, +b: Nat, +a: Nat, +e: Nat, +r: Nat, +j: Nat, +y: Nt.Wd, +fb: {Nt.Nat.fits(b) == True{} : Bool}, +fy: {Nt.Nat.fits(Nat.add(j, b)) == True{} : Bool},
-  h: {Aw.State.at(s, Nat.add(j, b)) == Some{y} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(s, Nt.Exp.load{Rt.Plus(Rt.Op1(Nt.Op.adr{}, Rt.L(0n)), Rt.N(j)), 0n}, [Nt.Wd.ptr{t, d, b}, Nt.Wd.adr{a}, Nt.Wd.adr{e}, Nt.Wd.num{r}]) == Some{y} : Maybe<&2, Nt.Wd>}:
+  h: {Aw.State.at(s, Nat.add(j, b)) == Some{y} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(s, Nt.Exp.load{Rt.Plus(Rt.Op1(Nt.Op.adr{}, Rt.L(0n)), Rt.N(j)), 0n}, [Nt.Wd.ptr{t, d, b, False{}}, Nt.Wd.adr{a}, Nt.Wd.adr{e}, Nt.Wd.num{r}]) == Some{y} : Maybe<&2, Nt.Wd>}:
   match s:
     case Nt.State{+m, _, +pages, _, _}:
-      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, Nt.Wd.ptr{t, d, b}, Nt.Wd.none{}), Some{Nt.Wd.num{j}}), Some{Nt.Wd.adr{Nat.add(j, b)}},
-        Ao.op.at(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, Nt.Wd.ptr{t, d, b}, Nt.Wd.none{}), Some{Nt.Wd.num{j}}, Nt.Wd.adr{b}, Nt.Wd.num{j}, Some{Nt.Wd.adr{Nat.add(j, b)}}, O.fit.yes(Nt.Wd.adr{b}, Nt.Nat.fits(b), fb), {==}, Ao.plus(b, j, Nat.add(j, b), {==}, fy))) :
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, Nt.Wd.ptr{t, d, b, False{}}, Nt.Wd.none{}), Some{Nt.Wd.num{j}}), Some{Nt.Wd.adr{Nat.add(j, b)}},
+        Ao.op.at(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, Nt.Wd.ptr{t, d, b, False{}}, Nt.Wd.none{}), Some{Nt.Wd.num{j}}, Nt.Wd.adr{b}, Nt.Wd.num{j}, Some{Nt.Wd.adr{Nat.add(j, b)}}, O.fit.yes(Nt.Wd.adr{b}, Nt.Nat.fits(b), fb), {==}, Ao.plus(b, j, Nat.add(j, b), {==}, fy))) :
         {Nt.Exp.load.run(m, pages, _, 0n) == Some{y} : Maybe<&2, Nt.Wd>}
       h
 
@@ -380,7 +380,7 @@ def has.none(+s: Nt.State, +f: Nt.Wd, hf: {Nt.State.flat(s) == f : Nt.Wd}) -> Aw
 # the run of c0 after the fields w of the row at b, the field j on, are written at a, the word j on
 def Row.did(w: List<&2, Nt.Wd>, +j: Nat, +t: Nt.Cell, +d: Bool, +b: Nat, +a: Nat, +e: Nat, +r: Nat, +c0: Nt.Ins, +q: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, -g: Nt.State -> Nt.Res) -> Data:
   Hp.Ex(Nt.State, t1 => Sp.And(As.Moves(s, t1), Sp.And(Aw.Has(f, Au.Row.puts(w, Nat.add(j, a)), Nt.State.flat(t1)),
-    D.Does(Rt.Fill.row(List.length(&2, Nt.Wd, w), j, Rt.L(0n), Rt.L(1n), c0), q, [Nt.Wd.ptr{t, d, b}, Nt.Wd.adr{a}, Nt.Wd.adr{e}, Nt.Wd.num{r}], s, fs, g(t1)))))
+    D.Does(Rt.Fill.row(List.length(&2, Nt.Wd, w), j, Rt.L(0n), Rt.L(1n), c0), q, [Nt.Wd.ptr{t, d, b, False{}}, Nt.Wd.adr{a}, Nt.Wd.adr{e}, Nt.Wd.num{r}], s, fs, g(t1)))))
 
 def row.cons(+y: Nt.Wd, +rest: List<&2, Nt.Wd>, +j: Nat, +t: Nt.Cell, +d: Bool, +b: Nat, +a: Nat, +e: Nat, +r: Nat, +c0: Nt.Ins, +q: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, -g: Nt.State -> Nt.Res,
   +hf: {Nt.State.flat(s) == f : Nt.Wd}, +fb: {Nt.Nat.fits(b) == True{} : Bool}, +fy: {Nt.Nat.fits(Nat.add(j, b)) == True{} : Bool}, +at: {Aw.State.at(s, Nat.add(j, b)) == Some{y} : Maybe<&2, Nt.Wd>},
@@ -388,13 +388,13 @@ def row.cons(+y: Nt.Wd, +rest: List<&2, Nt.Wd>, +j: Nat, +t: Nt.Cell, +d: Bool, 
   Row.did(Con{y, rest}, j, t, d, b, a, e, r, c0, q, s, f, fs, g):
   (+t1, (+mv, (+has, +does))) = ih
   +g1 = Ao.Wrote(f, Nat.add(j, a), y)
-  (t1, (As.moves.trans(s, Ao.With(s, g1), t1, As.moves.with(s, g1), mv), (has, put.does(s, Nt.Exp.load{Rt.Plus(Rt.Op1(Nt.Op.adr{}, Rt.L(0n)), Rt.N(j)), 0n}, j, y, Rt.Fill.row(List.length(&2, Nt.Wd, rest), 1n+j, Rt.L(0n), Rt.L(1n), c0), q, Nt.Wd.ptr{t, d, b}, a, e, r, f, fs, g(t1),
+  (t1, (As.moves.trans(s, Ao.With(s, g1), t1, As.moves.with(s, g1), mv), (has, put.does(s, Nt.Exp.load{Rt.Plus(Rt.Op1(Nt.Op.adr{}, Rt.L(0n)), Rt.N(j)), 0n}, j, y, Rt.Fill.row(List.length(&2, Nt.Wd, rest), 1n+j, Rt.L(0n), Rt.L(1n), c0), q, Nt.Wd.ptr{t, d, b, False{}}, a, e, r, f, fs, g(t1),
     hf, fz, inz, field.row(s, t, d, b, a, e, r, j, y, fb, fy, at), does))))
 
 # the fields w of the row at b, the field j on, are written at a, the word j on; then c0
 def row.does(w: List<&2, Nt.Wd>, +j: Nat, +t: Nt.Cell, +d: Bool, +b: Nat, +a: Nat, +e: Nat, +r: Nat, +c0: Nt.Ins, +q: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, -g: Nt.State -> Nt.Res,
   +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +lo: Sp.Le(2n, b), +fb: {Nt.Nat.fits(b) == True{} : Bool},
-  +hi: Sp.Le(Nat.add(List.length(&2, Nt.Wd, w), Nat.add(j, a)), A.Flat.end(f)), +in: Aw.Cells(s, w, Nat.add(j, b)), h: @+x: Nt.State -> D.Does(c0, q, [Nt.Wd.ptr{t, d, b}, Nt.Wd.adr{a}, Nt.Wd.adr{e}, Nt.Wd.num{r}], x, fs, g(x))) ->
+  +hi: Sp.Le(Nat.add(List.length(&2, Nt.Wd, w), Nat.add(j, a)), A.Flat.end(f)), +in: Aw.Cells(s, w, Nat.add(j, b)), h: @+x: Nt.State -> D.Does(c0, q, [Nt.Wd.ptr{t, d, b, False{}}, Nt.Wd.adr{a}, Nt.Wd.adr{e}, Nt.Wd.num{r}], x, fs, g(x))) ->
   Row.did(w, j, t, d, b, a, e, r, c0, q, s, f, fs, g):
   match w in:
     case Nil{} _:
@@ -420,9 +420,9 @@ def Stepped(+q: Nat, +v: Nt.Wd, +a: Nat, +b: Nat, +e: Nat, +r: Nat, +s: Nt.State
 # a row of 8 fields or less: no call
 def ptr.rows(+q: Nat, +w: A.Row(), +a: Nat, +e: Nat, +r: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +fd: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.fill()}) == Some{Rt.Fun.array.fill()} : Maybe<&2, Nt.Fun>},
   +len: {List.length(&2, Nt.Wd, w) == r : Nat}, +one: Sp.Le(1n, r), +ne: {Nat.is_eq(a, e) == False{} : Bool}, +t: Nt.Cell, +d: Bool, +b: Nat, +le8: Sp.Le(r, 8n),
-  +x: Row.did(w, 0n, t, d, b, a, e, r, Fill.go(r), q, s, f, fs, y => Fill.run(q, Nt.Wd.ptr{t, d, b}, Nat.add(r, a), e, r, y, fs))) -> Stepped(q, Nt.Wd.ptr{t, d, b}, a, Nat.add(r, a), e, r, s, f, Au.Row.puts(w, a), fs):
+  +x: Row.did(w, 0n, t, d, b, a, e, r, Fill.go(r), q, s, f, fs, y => Fill.run(q, Nt.Wd.ptr{t, d, b, False{}}, Nat.add(r, a), e, r, y, fs))) -> Stepped(q, Nt.Wd.ptr{t, d, b, False{}}, a, Nat.add(r, a), e, r, s, f, Au.Row.puts(w, a), fs):
   (+t1, (+mv, (+has, +does))) = x
-  +p = {Nt.Wd.ptr{t, d, b} : Nt.Wd}
+  +p = {Nt.Wd.ptr{t, d, b, False{}} : Nt.Wd}
   +u = Fill.run(q, p, Nat.add(r, a), e, r, t1, fs)
   +row = {(%len : D.Does(Rt.Fill.row(_, 0n, Rt.L(0n), Rt.L(1n), Fill.go(r)), q, [p, Nt.Wd.adr{a}, Nt.Wd.adr{e}, Nt.Wd.num{r}], s, fs, u); does) : D.Does(Rt.Fill.row(r, 0n, Rt.L(0n), Rt.L(1n), Fill.go(r)), q, [p, Nt.Wd.adr{a}, Nt.Wd.adr{e}, Nt.Wd.num{r}], s, fs, u)}
   (t1, (mv, (has, fill.does(s, q, p, a, e, r, fs, u, fd, ne, after.ptr(s, q, t, d, b, a, e, r, fs, u, rows.hit(s, q, p, a, e, r, fs, u, one, le8, row))))))
@@ -430,29 +430,29 @@ def ptr.rows(+q: Nat, +w: A.Row(), +a: Nat, +e: Nat, +r: Nat, +s: Nt.State, +f: 
 # a row of more fields: Rt.array.put
 def ptr.slow(+q: Nat, +w: A.Row(), +a: Nat, +e: Nat, +r: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +fd: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.fill()}) == Some{Rt.Fun.array.fill()} : Maybe<&2, Nt.Fun>},
   +ne: {Nat.is_eq(a, e) == False{} : Bool}, +fa: {Nt.Nat.fits(Nat.add(r, a)) == True{} : Bool}, +t: Nt.Cell, +d: Bool, +b: Nat, +ge9: Sp.Le(1n+8n, r),
-  +x: Aw.Did(s, f, Au.Row.puts(w, a), Aw.Set.run(q, Nt.Wd.ptr{t, d, b}, a, 0n, r, s, fs))) -> Stepped(q, Nt.Wd.ptr{t, d, b}, a, Nat.add(r, a), e, r, s, f, Au.Row.puts(w, a), fs):
+  +x: Aw.Did(s, f, Au.Row.puts(w, a), Aw.Set.run(q, Nt.Wd.ptr{t, d, b, False{}}, a, 0n, r, s, fs))) -> Stepped(q, Nt.Wd.ptr{t, d, b, False{}}, a, Nat.add(r, a), e, r, s, f, Au.Row.puts(w, a), fs):
   (+t1, (+e0, (+m1, +h1))) = x
-  +p = {Nt.Wd.ptr{t, d, b} : Nt.Wd}
+  +p = {Nt.Wd.ptr{t, d, b, False{}} : Nt.Wd}
   +u = Fill.run(q, p, Nat.add(r, a), e, r, t1, fs)
   (t1, (m1, (h1, fill.does(s, q, p, a, e, r, fs, u, fd, ne, after.ptr(s, q, t, d, b, a, e, r, fs, u, rows.miss(s, q, p, a, e, r, fs, u, ge9, slow.does(s, t1, q, p, a, e, r, fs, fa, e0)))))))
 
 # a turn of the loop over rows
 def ptr.or(+q: Nat, +w: A.Row(), +a: Nat, +e: Nat, +r: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Fill.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
   +len: {List.length(&2, Nt.Wd, w) == r : Nat}, +one: Sp.Le(1n, r), +ne: {Nat.is_eq(a, e) == False{} : Bool}, +in: Sp.Le(Nat.add(r, a), A.Flat.end(f)), +fa: {Nt.Nat.fits(Nat.add(r, a)) == True{} : Bool}, +steps: Sp.Le(1n+r, q),
-  +t: Nt.Cell, +d: Bool, +b: Nat, +lo: Sp.Le(2n, b), +fb: {Nt.Nat.fits(b) == True{} : Bool}, +cs: Aw.Cells(s, w, b), o: Sp.Alt(Sp.Le(r, 8n), Sp.Le(1n+8n, r))) -> Stepped(q, Nt.Wd.ptr{t, d, b}, a, Nat.add(r, a), e, r, s, f, Au.Row.puts(w, a), fs):
+  +t: Nt.Cell, +d: Bool, +b: Nat, +lo: Sp.Le(2n, b), +fb: {Nt.Nat.fits(b) == True{} : Bool}, +cs: Aw.Cells(s, w, b), o: Sp.Alt(Sp.Le(r, 8n), Sp.Le(1n+8n, r))) -> Stepped(q, Nt.Wd.ptr{t, d, b, False{}}, a, Nat.add(r, a), e, r, s, f, Au.Row.puts(w, a), fs):
   match o:
     case Inl{+le8}:
       ptr.rows(q, w, a, e, r, s, f, fs, L.fst({Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.fill()}) == Some{Rt.Fun.array.fill()} : Maybe<&2, Nt.Fun>}, Aw.Set.found(fs), found), len, one, ne, t, d, b, le8,
-        row.does(w, 0n, t, d, b, a, e, r, Fill.go(r), q, s, f, fs, y => Fill.run(q, Nt.Wd.ptr{t, d, b}, Nat.add(r, a), e, r, y, fs), hf, c, lo, fb,
-          (%Equal.sym(Nat, List.length(&2, Nt.Wd, w), r, len) : Sp.Le(Nat.add(_, a), A.Flat.end(f)); in), cs, +x => go.does(x, q, Nt.Wd.ptr{t, d, b}, a, e, r, r, fs, fa)))
+        row.does(w, 0n, t, d, b, a, e, r, Fill.go(r), q, s, f, fs, y => Fill.run(q, Nt.Wd.ptr{t, d, b, False{}}, Nat.add(r, a), e, r, y, fs), hf, c, lo, fb,
+          (%Equal.sym(Nat, List.length(&2, Nt.Wd, w), r, len) : Sp.Le(Nat.add(_, a), A.Flat.end(f)); in), cs, +x => go.does(x, q, Nt.Wd.ptr{t, d, b, False{}}, a, e, r, r, fs, fa)))
     case Inr{+ge9}:
       ptr.slow(q, w, a, e, r, s, f, fs, L.fst({Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.fill()}) == Some{Rt.Fun.array.fill()} : Maybe<&2, Nt.Fun>}, Aw.Set.found(fs), found), ne, fa, t, d, b, ge9,
-        Aw.set.run(q, Nt.Wd.ptr{t, d, b}, w, a, r, s, f, fs, L.snd({Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.fill()}) == Some{Rt.Fun.array.fill()} : Maybe<&2, Nt.Fun>}, Aw.Set.found(fs), found), hf, c, len, in, steps, Inr{(t, (d, (b, ({==}, ((lo, fb), cs)))))}))
+        Aw.set.run(q, Nt.Wd.ptr{t, d, b, False{}}, w, a, r, s, f, fs, L.snd({Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.fill()}) == Some{Rt.Fun.array.fill()} : Maybe<&2, Nt.Fun>}, Aw.Set.found(fs), found), hf, c, len, in, steps, Inr{(t, (d, (b, ({==}, ((lo, fb), cs)))))}))
 
 def ptr.step(+q: Nat, +v: Nt.Wd, +w: A.Row(), +a: Nat, +e: Nat, +r: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Fill.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
   +len: {List.length(&2, Nt.Wd, w) == r : Nat}, +one: Sp.Le(1n, r), +ne: {Nat.is_eq(a, e) == False{} : Bool}, +in: Sp.Le(Nat.add(r, a), A.Flat.end(f)), +fa: {Nt.Nat.fits(Nat.add(r, a)) == True{} : Bool}, +steps: Sp.Le(1n+r, q),
-  +t: Nt.Cell, +d: Bool, +b: Nat, +ev: {v == Nt.Wd.ptr{t, d, b} : Nt.Wd}, +lo: Sp.Le(2n, b), +fb: {Nt.Nat.fits(b) == True{} : Bool}, +cs: Aw.Cells(s, w, b)) -> Stepped(q, v, a, Nat.add(r, a), e, r, s, f, Au.Row.puts(w, a), fs):
-  %Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, d, b}, ev) : Stepped(q, _, a, Nat.add(r, a), e, r, s, f, Au.Row.puts(w, a), fs)
+  +t: Nt.Cell, +d: Bool, +b: Nat, +ev: {v == Nt.Wd.ptr{t, d, b, False{}} : Nt.Wd}, +lo: Sp.Le(2n, b), +fb: {Nt.Nat.fits(b) == True{} : Bool}, +cs: Aw.Cells(s, w, b)) -> Stepped(q, v, a, Nat.add(r, a), e, r, s, f, Au.Row.puts(w, a), fs):
+  %Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, d, b, False{}}, ev) : Stepped(q, _, a, Nat.add(r, a), e, r, s, f, Au.Row.puts(w, a), fs)
   ptr.or(q, w, a, e, r, s, f, fs, found, hf, c, len, one, ne, in, fa, steps, t, d, b, lo, fb, cs, M.le.or(r, 8n))
 
 def test.one(s: Nt.State, +v: Nt.Wd, +a: Nat, +e: Nat) -> {Nt.State.test(s, Nt.Test.eq{}, Rt.L(3n), Rt.N(1n), [v, Nt.Wd.adr{a}, Nt.Wd.adr{e}, Nt.Wd.num{1n}]) == Some{True{}} : Maybe<&2, Bool>}:
@@ -555,7 +555,7 @@ def fill.next(+j: Nat, +q: Nat, +v: Nt.Wd, +w: A.Row(), +a: Nat, +e: Nat, +r: Na
 # a turn of the loop over rows
 def fill.ptr(+j: Nat, +q: Nat, +v: Nt.Wd, +w: A.Row(), +a: Nat, +e: Nat, +r: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Fill.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
   +len: {List.length(&2, Nt.Wd, w) == r : Nat}, +one: Sp.Le(1n, r), +sum: {Nat.add(Nat.mul(1n+j, r), a) == e : Nat}, +hi: Sp.Le(e, A.Flat.end(f)), +steps: Sp.Le(2n+Nat.add(1n+j, r), 1n+q),
-  +tc: Nt.Cell, +d: Bool, +b: Nat, +ev: {v == Nt.Wd.ptr{tc, d, b} : Nt.Wd}, +lo: Sp.Le(2n, b), +fb: {Nt.Nat.fits(b) == True{} : Bool}, +cs: Aw.Cells(s, w, b),
+  +tc: Nt.Cell, +d: Bool, +b: Nat, +ev: {v == Nt.Wd.ptr{tc, d, b, False{}} : Nt.Wd}, +lo: Sp.Le(2n, b), +fb: {Nt.Nat.fits(b) == True{} : Bool}, +cs: Aw.Cells(s, w, b),
   ih: @+t: Nt.State -> As.Moves(s, t) -> {A.Flat.end(Nt.State.flat(t)) == A.Flat.end(f) : Nat} -> Ended(r, t, Nt.State.flat(t), At.Els.all(j, w), Nat.add(r, a), Fill.run(q, v, Nat.add(r, a), e, r, t, fs))) -> Ended(r, s, f, At.Els.all(1n+j, w), a, Fill.run(1n+q, v, a, e, r, s, fs)):
   +end = A.Flat.end(f)
   +se = {L.le.eq(Nat.add(Nat.mul(1n+j, r), a), e, sum) : Sp.Le(Nat.add(Nat.mul(1n+j, r), a), e)}
@@ -642,11 +642,11 @@ def step.exp(+a: Nat, +t: A.Sh, +b: Nat, f0: {Nt.Nat.fits(A.Sh.r(t)) == True{} :
 def all.goes(s: Nt.State, t1: Nt.State, +q: Nat, +y: Nat, +s0: Nat, +k0: Nat, +i: Nat, +n: Nat, +a: Nat, +t: A.Sh, +b: Nat, +z: Nat, +fs: List<&2, Nt.Fun>, +u: Nt.Res, +found: All.code(fs),
   +fa: {Nt.Nat.fits(Nat.add(A.Sh.r(t), a)) == True{} : Bool}, +fr: {Nt.Nat.fits(A.Sh.r(t)) == True{} : Bool}, +fy: {Nt.Nat.fits(y) == True{} : Bool}, +f0: {Nt.Nat.fits(s0) == True{} : Bool}, +fi: {Nt.Nat.fits(1n+i) == True{} : Bool}, +fs0: {Nt.Nat.fits(Nat.add(i, s0)) == True{} : Bool}, +ne: {Nat.is_eq(i, n) == False{} : Bool},
   +find: {Ag.Find.run(q, y, t, b, Nat.add(i, s0), s, fs) == Nt.Res.ret{Nt.Wd.adr{z}, s} : Nt.Res}, +put: {Aw.Move.run(q, z, a, 0n, A.Sh.r(t), s, fs) == Nt.Res.ret{Nt.Wd.num{0n}, t1} : Nt.Res},
-  h: {All.run(q, Nt.Wd.arr{y, s0, k0}, 1n+i, n, Nat.add(A.Sh.r(t), a), t, b, t1, fs) == u : Nt.Res}) -> {All.run(1n+q, Nt.Wd.arr{y, s0, k0}, i, n, a, t, b, s, fs) == u : Nt.Res}:
+  h: {All.run(q, Nt.Wd.arr{y, s0, k0, False{}}, 1n+i, n, Nat.add(A.Sh.r(t), a), t, b, t1, fs) == u : Nt.Res}) -> {All.run(1n+q, Nt.Wd.arr{y, s0, k0, False{}}, i, n, a, t, b, s, fs) == u : Nt.Res}:
   match s t1:
     case Nt.State{+m, +gs, +pages, +max, +oks} Nt.State{+m1, +gs1, +pages1, +max1, +oks1}:
       +s1 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
-      +w = {Nt.Wd.arr{y, s0, k0} : Nt.Wd}
+      +w = {Nt.Wd.arr{y, s0, k0, False{}} : Nt.Wd}
       +tw = A.Sh.wd(t, b)
       +r = A.Sh.r(t)
       +ey = Nt.Op.run(Nt.Op.adr{}, w, Nt.Wd.none{})
@@ -676,11 +676,11 @@ def all.next(+j: Nat, +q: Nat, +y: Nat, +s0: Nat, +k0: Nat, +i: Nat, +n: Nat, +a
   +fa: {Nt.Nat.fits(Nat.add(A.Sh.r(t), a)) == True{} : Bool}, +fr: {Nt.Nat.fits(A.Sh.r(t)) == True{} : Bool}, +fy: {Nt.Nat.fits(y) == True{} : Bool}, +f0: {Nt.Nat.fits(s0) == True{} : Bool}, +fi: {Nt.Nat.fits(1n+i) == True{} : Bool}, +fs0: {Nt.Nat.fits(Nat.add(i, s0)) == True{} : Bool}, +ne: {Nat.is_eq(i, n) == False{} : Bool},
   +get: {A.Els.get(ea, Nat.add(i, s0)) == Some{v} : Maybe<&2, A.Row()>}, +find: {Ag.Find.run(q, y, t, b, Nat.add(i, s0), s, fs) == Nt.Res.ret{Nt.Wd.adr{z}, s} : Nt.Res}, +len: {List.length(&2, Nt.Wd, v) == A.Sh.r(t) : Nat},
   +one: Aw.Did(s, f, Au.Row.puts(v, a), Aw.Move.run(q, z, a, 0n, A.Sh.r(t), s, fs)),
-  ih: @+t1: Nt.State -> Aw.Has(f, Au.Row.puts(v, a), Nt.State.flat(t1)) -> Ended(A.Sh.r(t), t1, Nt.State.flat(t1), At.Els.cut(j, 1n+Nat.add(i, s0), ea), Nat.add(A.Sh.r(t), a), All.run(q, Nt.Wd.arr{y, s0, k0}, 1n+i, n, Nat.add(A.Sh.r(t), a), t, b, t1, fs))) ->
-  Ended(A.Sh.r(t), s, f, At.Els.cut(1n+j, Nat.add(i, s0), ea), a, All.run(1n+q, Nt.Wd.arr{y, s0, k0}, i, n, a, t, b, s, fs)):
+  ih: @+t1: Nt.State -> Aw.Has(f, Au.Row.puts(v, a), Nt.State.flat(t1)) -> Ended(A.Sh.r(t), t1, Nt.State.flat(t1), At.Els.cut(j, 1n+Nat.add(i, s0), ea), Nat.add(A.Sh.r(t), a), All.run(q, Nt.Wd.arr{y, s0, k0, False{}}, 1n+i, n, Nat.add(A.Sh.r(t), a), t, b, t1, fs))) ->
+  Ended(A.Sh.r(t), s, f, At.Els.cut(1n+j, Nat.add(i, s0), ea), a, All.run(1n+q, Nt.Wd.arr{y, s0, k0, False{}}, i, n, a, t, b, s, fs)):
   (+t1, (+eq, (+m1, +h1))) = one
   +r = A.Sh.r(t)
-  +w = {Nt.Wd.arr{y, s0, k0} : Nt.Wd}
+  +w = {Nt.Wd.arr{y, s0, k0, False{}} : Nt.Wd}
   %Equal.sym(A.Row(), A.Row.or(A.Els.get(ea, Nat.add(i, s0))), v, Equal.cong(Maybe<&2, A.Row()>, A.Row(), z => A.Row.or(z), A.Els.get(ea, Nat.add(i, s0)), Some{v}, get)) :
     Ended(r, s, f, Con{_, At.Els.cut(j, 1n+Nat.add(i, s0), ea)}, a, All.run(1n+q, w, i, n, a, t, b, s, fs))
   ended.step(r, s, t1, f, v, At.Els.cut(j, 1n+Nat.add(i, s0), ea), a, All.run(q, w, 1n+i, n, Nat.add(r, a), t, b, t1, fs), All.run(1n+q, w, i, n, a, t, b, s, fs), len, m1, h1, ih(t1, h1),
@@ -696,8 +696,8 @@ def free.up(+ds: List<&2, A.Blk>, +a: Nat, +a2: Nat, +top: Nat, +hi: Nat, +le: S
 def all.found(+q: Nat, +j: Nat, +top: Nat, +y: Nat, +s0: Nat, +k0: Nat, +i: Nat, +n: Nat, +a: Nat, +ds: List<&2, A.Blk>, +t: A.Sh, +b: Nat, +ea: List<&2, A.Row()>, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: All.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +mem: Al.Memory(ds, f),
   +fine: A.Els.fine(A.Sh.r(t), ea), +in: Sp.Le(Nat.add(A.Sh.r(t), a), A.Flat.end(f)), +it: Sp.Le(Nat.add(A.Sh.r(t), a), top), +free: Free(ds, a, top), +fy: {Nt.Nat.fits(y) == True{} : Bool}, +f0: {Nt.Nat.fits(s0) == True{} : Bool}, +fi: {Nt.Nat.fits(1n+i) == True{} : Bool}, +fs0: {Nt.Nat.fits(Nat.add(i, s0)) == True{} : Bool}, +ne: {Nat.is_eq(i, n) == False{} : Bool},
   +steps: Sp.Le(1n+A.Sh.r(t), q), h: Al.Found(ds, A.Sh.r(t), ea, Nat.add(i, s0), s, Ag.Find.run(q, y, t, b, Nat.add(i, s0), s, fs)),
-  ih: @+v: A.Row() -> {List.length(&2, Nt.Wd, v) == A.Sh.r(t) : Nat} -> @+t1: Nt.State -> Aw.Has(f, Au.Row.puts(v, a), Nt.State.flat(t1)) -> Ended(A.Sh.r(t), t1, Nt.State.flat(t1), At.Els.cut(j, 1n+Nat.add(i, s0), ea), Nat.add(A.Sh.r(t), a), All.run(q, Nt.Wd.arr{y, s0, k0}, 1n+i, n, Nat.add(A.Sh.r(t), a), t, b, t1, fs))) ->
-  Ended(A.Sh.r(t), s, f, At.Els.cut(1n+j, Nat.add(i, s0), ea), a, All.run(1n+q, Nt.Wd.arr{y, s0, k0}, i, n, a, t, b, s, fs)):
+  ih: @+v: A.Row() -> {List.length(&2, Nt.Wd, v) == A.Sh.r(t) : Nat} -> @+t1: Nt.State -> Aw.Has(f, Au.Row.puts(v, a), Nt.State.flat(t1)) -> Ended(A.Sh.r(t), t1, Nt.State.flat(t1), At.Els.cut(j, 1n+Nat.add(i, s0), ea), Nat.add(A.Sh.r(t), a), All.run(q, Nt.Wd.arr{y, s0, k0, False{}}, 1n+i, n, Nat.add(A.Sh.r(t), a), t, b, t1, fs))) ->
+  Ended(A.Sh.r(t), s, f, At.Els.cut(1n+j, Nat.add(i, s0), ea), a, All.run(1n+q, Nt.Wd.arr{y, s0, k0, False{}}, i, n, a, t, b, s, fs)):
   (fa, (_, fm)) = found
   (+v, (+get, (+z, (at, +find)))) = h
   (row, held0) = at
@@ -716,13 +716,13 @@ def all.find(+fs: List<&2, Nt.Fun>, h: All.found(fs)) -> Ag.Find.found(fs):
 # LAW: the loop puts the elements from i to n of an array at a
 def all.run(k: Nat, m: Nat, +top: Nat, +y: Nat, +s0: Nat, +k0: Nat, +i: Nat, +n: Nat, +a: Nat, +t: A.Sh, +b: Nat, +x: A.Blk, +ds: List<&2, A.Blk>, +ea: List<&2, A.Row()>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: All.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd},
   +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +flat: A.Flat.is(f, ds, max), +from: Source(ds, t, b, x, y, ea), +free: Free(ds, a, top), +sum: {Nat.add(m, i) == n : Nat}, +fit: Sp.Le(Nat.add(Nat.mul(m, A.Sh.r(t)), a), top), +te: Sp.Le(top, A.Flat.end(f)),
-  +le: Sp.Le(Nat.add(n, s0), A.Els.len(ea)), +steps: Sp.Le(2n+Nat.add(m, A.Flat.end(f)), k)) -> Ended(A.Sh.r(t), s, f, At.Els.cut(m, Nat.add(i, s0), ea), a, All.run(k, Nt.Wd.arr{y, s0, k0}, i, n, a, t, b, s, fs)):
+  +le: Sp.Le(Nat.add(n, s0), A.Els.len(ea)), +steps: Sp.Le(2n+Nat.add(m, A.Flat.end(f)), k)) -> Ended(A.Sh.r(t), s, f, At.Els.cut(m, Nat.add(i, s0), ea), a, All.run(k, Nt.Wd.arr{y, s0, k0, False{}}, i, n, a, t, b, s, fs)):
   match k m from:
     case 0n +m0 _:
-      K.ff(Ended(A.Sh.r(t), s, f, At.Els.cut(m0, Nat.add(i, s0), ea), a, All.run(0n, Nt.Wd.arr{y, s0, k0}, i, n, a, t, b, s, fs)), steps)
+      K.ff(Ended(A.Sh.r(t), s, f, At.Els.cut(m0, Nat.add(i, s0), ea), a, All.run(0n, Nt.Wd.arr{y, s0, k0, False{}}, i, n, a, t, b, s, fs)), steps)
     case 1n+(+q) 0n _:
-      %sum : Ended(A.Sh.r(t), s, f, Nil{}, a, All.run(1n+q, Nt.Wd.arr{y, s0, k0}, i, _, a, t, b, s, fs))
-      (s, (all.end(s, q, Nt.Wd.arr{y, s0, k0}, i, a, t, b, fs, L.fst(All.code(fs), Sp.And(Ag.Find.found(fs), Aw.Move.found(fs)), found)), filled.none(A.Sh.r(t), s, f, a, hf)))
+      %sum : Ended(A.Sh.r(t), s, f, Nil{}, a, All.run(1n+q, Nt.Wd.arr{y, s0, k0, False{}}, i, _, a, t, b, s, fs))
+      (s, (all.end(s, q, Nt.Wd.arr{y, s0, k0, False{}}, i, a, t, b, fs, L.fst(All.code(fs), Sp.And(Ag.Find.found(fs), Aw.Move.found(fs)), found)), filled.none(A.Sh.r(t), s, f, a, hf)))
     case 1n+(+q) 1n+(+j) Tuple{+has, Tuple{+sh, +at}}:
       +end = A.Flat.end(f)
       +r = A.Sh.r(t)

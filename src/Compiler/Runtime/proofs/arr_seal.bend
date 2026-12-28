@@ -83,7 +83,7 @@ def size.exp(+er: Maybe<&2, Nt.Wd>, +en: Maybe<&2, Nt.Wd>, +r: Nat, +n: Nat, +hr
 def move.exp(t: A.Sh, +b0: Nat, +b: Nat, h: {Nt.Nat.fits8(b) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.move{}, A.Sh.wd(t, b0), Nt.Wd.adr{b}) == Some{A.Sh.wd(t, b)} : Maybe<&2, Nt.Wd>}:
   match t:
     case A.Sh{+k, +r, +d}:
-      O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b}, Nt.Nat.fits8(b), h)
+      O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, False{}}, Nt.Nat.fits8(b), h)
 
 def Seal.f1(+f: Nt.Wd, +b: Nat) -> Nt.Wd:
   Ao.Wrote(f, b, Nt.Wd.num{2n+b})
@@ -102,7 +102,7 @@ def row.le(+k: Nat, +r: Nat) -> Sp.Le(r, Nat.mul(Nt.Flat.size(k), r)):
   L.lin([r, Nat.mul(1n, r), Nat.mul(Nt.Flat.size(k), r)], L.V{0n}, L.V{2n}, [L.F{L.V{1n}, L.V{2n}}, L.F{L.V{0n}, L.V{1n}}], (Am.mul.le(1n, Nt.Flat.size(k), r, At.size.some(k)), (K.le.add(r, 0n), Unit{})), {==})
 
 def seal.goes(s: Nt.State, u: Nt.State, +q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +b: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Seal.code(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +deep: Sp.Le(k, Nt.Flat.depth()), +hi: Sp.Le(Nat.add(Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)),
-  take: {Ak.Take.run(q, b, Size(t, Nt.Flat.size(k)), Seal.s3(s, f, t, Nt.Flat.size(k), b), fs) == Nt.Res.ret{Nt.Wd.num{0n}, u} : Nt.Res}) -> {Seal.run(1n+q, b, Nt.Flat.size(k), t, b0, s, fs) == Nt.Res.ret{Nt.Wd.arr{2n+b, 0n, k}, u} : Nt.Res}:
+  take: {Ak.Take.run(q, b, Size(t, Nt.Flat.size(k)), Seal.s3(s, f, t, Nt.Flat.size(k), b), fs) == Nt.Res.ret{Nt.Wd.num{0n}, u} : Nt.Res}) -> {Seal.run(1n+q, b, Nt.Flat.size(k), t, b0, s, fs) == Nt.Res.ret{Nt.Wd.arr{2n+b, 0n, k, False{}}, u} : Nt.Res}:
   match s u:
     case Nt.State{+m, +gs, +pages, +max, +oks} Nt.State{+m1, +gs1, +pages1, +max1, +oks1}:
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
@@ -130,12 +130,12 @@ def seal.goes(s: Nt.State, u: Nt.State, +q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +b
       +fr = {Ft.below(r, end, c, K.le.trans(r, z, end, L.lin([r, Nat.mul(n, r)], L.V{0n}, L.P{L.C{3n}, L.V{1n}}, [L.F{L.V{0n}, L.V{1n}}], (row.le(k, r), Unit{}), {==}), K.le.trans(z, Nat.add(z, b), end, K.le.add(z, b), hi))) : {Nt.Nat.fits(r) == True{} : Bool}}
       +hr = {Ag.sh.size(t, b0, fr) : {er == Some{Nt.Wd.num{r}} : Maybe<&2, Nt.Wd>}}
       +es = {size.exp(er, Some{wn}, r, n, hr, {==}, Ft.below(z, end, c, K.le.trans(z, Nat.add(z, b), end, K.le.add(z, b), hi))) : {Size.exp(er, Some{wn}) == Some{Nt.Wd.num{z}} : Maybe<&2, Nt.Wd>}}
-      D.fun.run(Rt.Fun.array.seal(), q, [wb, wn, t0], s0, fs, Nt.Res.ret{Nt.Wd.arr{2n+b, 0n, k}, u0}, found, {==},
+      D.fun.run(Rt.Fun.array.seal(), q, [wb, wn, t0], s0, fs, Nt.Res.ret{Nt.Wd.arr{2n+b, 0n, k, False{}}, u0}, found, {==},
         (Nt.Wd.num{2n+b}, (s1, (Ao.op.at(Nt.Op.span{}, ep, Some{Nt.Wd.adr{0n}}, Nt.Wd.adr{2n+b}, Nt.Wd.adr{0n}, Some{Nt.Wd.num{2n+b}}, hp, {==}, Ao.num.adr(2n+b, fp)), (Ao.store(s0, f, Some{wb}, b, Nt.Wd.num{2n+b}, hf, {==}, in0),
           (wn, (s2, ({==}, (Ao.store(s1, f1, Nt.Op.run(Nt.Op.plus{}, wb, Nt.Wd.num{1n}), 1n+b, wn, Ao.flat.with(s0, f1), Ao.plus(b, 1n, 1n+b, {==}, Ft.below(1n+b, end, c, in0)), in1),
             (A.Sh.wd(t, b), (Ao.With(s2, f3), (move.exp(t, b0, b, Ft.eight(b, end, c, in0)), (Ao.store(s2, f2, ep, 2n+b, A.Sh.wd(t, b), Ao.flat.with(s1, f2), hp, in2),
               ([wb, Nt.Wd.num{z}], (Nt.Wd.num{0n}, (u0, (Ao.cons(Some{wb}, wb, Nt.Wds.cons(Size.exp(er, Some{wn}), Some{Nil{}}), [Nt.Wd.num{z}], {==}, Ao.cons(Size.exp(er, Some{wn}), Nt.Wd.num{z}, Some{Nil{}}, Nil{}, es, {==})), (take,
-                (Nt.Wd.arr{2n+b, 0n, k}, (Ao.op.at(Nt.Op.arr{}, ep, Some{wn}, Nt.Wd.adr{2n+b}, wn, Some{Nt.Wd.arr{2n+b, 0n, k}}, hp, {==}, An.whole(2n+b, k, deep, Ft.eight(2n+b, end, c, in2))), {==}))))))))))))))))))))
+                (Nt.Wd.arr{2n+b, 0n, k, False{}}, (Ao.op.at(Nt.Op.arr{}, ep, Some{wn}, Nt.Wd.adr{2n+b}, wn, Some{Nt.Wd.arr{2n+b, 0n, k, False{}}}, hp, {==}, An.whole(2n+b, k, deep, Ft.eight(2n+b, end, c, in2))), {==}))))))))))))))))))))
 
 def s3.moves(+s: Nt.State, +f: Nt.Wd, +t: A.Sh, +n: Nat, +b: Nat) -> As.Moves(s, Seal.s3(s, f, t, n, b)):
   +s1 = Ao.With(s, Seal.f1(f, b))
@@ -146,7 +146,7 @@ def s3.flat(+s: Nt.State, +f: Nt.Wd, +t: A.Sh, +n: Nat, +b: Nat) -> {Nt.State.fl
 
 # the run r gives the block x at b
 def Done(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +b: Nat, +x: A.Blk) -> Data:
-  Hp.Ex(Nt.State, u => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{2n+b, 0n, k}, u} : Nt.Res}, Sp.And(As.Moves(s, u), Ak.Put.in(ds, max, Nt.State.flat(u), b, x))))
+  Hp.Ex(Nt.State, u => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{2n+b, 0n, k, False{}}, u} : Nt.Res}, Sp.And(As.Moves(s, u), Ak.Put.in(ds, max, Nt.State.flat(u), b, x))))
 
 def seal.of(+q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +es: List<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, +found: Seal.code(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +deep: Sp.Le(k, Nt.Flat.depth()), +hi: Sp.Le(Nat.add(Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)),
   h: Ak.Taken(ds, max, Seal.s3(s, f, t, Nt.Flat.size(k), b), Ak.Take.run(q, b, Size(t, Nt.Flat.size(k)), Seal.s3(s, f, t, Nt.Flat.size(k), b), fs), b, New(t, k, es))) -> Done(ds, max, s, Seal.run(1n+q, b, Nt.Flat.size(k), t, b0, s, fs), k, b, New(t, k, es)):

@@ -137,7 +137,7 @@ def size.at(+w: Nt.Wd, +i: Nat, +v: Nt.Wd, +tw: Nt.Wd, +n: Nat, +r: Nat, s: Nt.S
     case Nt.State{_, _, _, _, _}:
       Ao.cons(Ase.Size.exp(Some{Nt.Wd.num{r}}, Some{Nt.Wd.num{n}}), Nt.Wd.num{A.Block.size(r, n)}, Some{Nil{}}, Nil{}, Ase.size.exp(Some{Nt.Wd.num{r}}, Some{Nt.Wd.num{n}}, r, n, {==}, {==}, fits), {==})
 
-def count.at(+a: Nat, +s0: Nat, +k: Nat, +ls: List<&2, Nt.Wd>, s: Nt.State, +deep: Sp.Le(k, Nt.Flat.depth())) -> {Nt.State.exp(s, Rt.Block.count(Rt.L(0n)), Con{Nt.Wd.arr{a, s0, k}, ls}) == Some{Nt.Wd.num{Nt.Flat.size(k)}} : Maybe<&2, Nt.Wd>}:
+def count.at(+a: Nat, +s0: Nat, +k: Nat, +ls: List<&2, Nt.Wd>, s: Nt.State, +deep: Sp.Le(k, Nt.Flat.depth())) -> {Nt.State.exp(s, Rt.Block.count(Rt.L(0n)), Con{Nt.Wd.arr{a, s0, k, False{}}, ls}) == Some{Nt.Wd.num{Nt.Flat.size(k)}} : Maybe<&2, Nt.Wd>}:
   match s:
     case Nt.State{_, _, _, _, _}:
       An.count(a, s0, k, Nt.Wd.none{}, Nt.Wd.none{}, deep)
@@ -303,7 +303,7 @@ def copy.fresh(+t: A.Sh, +k: Nat, +i: Nat, +es: List<&2, A.Row()>, +v: A.Row(), 
 
 def gives.up(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +t: Nt.State, +r: Nt.Res, +u: Nt.Res, +k: Nat, +z: Sp.Tree, mv: As.Moves(s, t), h: Ad2.Born(ds, max, t, r, k, z), g: @+x: Nt.Res -> {r == x : Nt.Res} -> {u == x : Nt.Res}) -> Ad2.Born(ds, max, s, u, k, z):
   (+a, (+v, (+xs, (e, (m2, rest))))) = h
-  (a, (v, (xs, (g(Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, v}, e), (As.moves.trans(s, t, v, mv, m2), rest)))))
+  (a, (v, (xs, (g(Nt.Res.ret{Nt.Wd.arr{a, 0n, k, False{}}, v}, e), (As.moves.trans(s, t, v, mv, m2), rest)))))
 
 # the tree that a copy stands for
 def Copy.tree(+t: A.Sh, +k: Nat, +i: Nat, +s0: Nat, +ea: List<&2, A.Row()>, w: Maybe<&2, A.Row()>) -> Sp.Tree:
@@ -422,12 +422,12 @@ def room.steps(+p: Nat, +ds: List<&2, A.Blk>, +max: Nat, +f: Nt.Wd, +flat: A.Fla
 # the array of a copy: the version a of the block x at b0
 def copy.some(+q: Nat, +a: Nat, +s0: Nat, +k: Nat, +i: Nat, +v: Nt.Wd, +w: Maybe<&2, A.Row()>, +t: A.Sh, +b0: Nat, +x: A.Blk, +ds: List<&2, A.Blk>, +ea: List<&2, A.Row()>, +max: Nat, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +found: Copy.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())),
   +good: Copy.good(t, k, i, s0, ea, w), +flat: A.Flat.is(Nt.State.flat(u), ds, max), +b: Nat, +place: Af.Place(ds, Nt.Flat.ws(Nt.State.flat(u)), Ase.Size(t, Nt.Flat.size(k)), b), +from: Af.Source(ds, t, b0, x, a, ea), +hi: Sp.Le(Nat.add(Ase.Size(t, Nt.Flat.size(k)), b), A.Flat.end(Nt.State.flat(u))), +steps: Sp.Le(Steps(max), 3n+q),
-  +room: {Arg.Room.run(2n+q, Ase.Size(t, Nt.Flat.size(k)), s, fs) == Nt.Res.ret{Nt.Wd.num{b}, u} : Nt.Res}, +mv: As.Moves(s, u), +val: Copy.val(s, v, w)) -> Ad2.Born(ds, max, s, Copy.run(3n+q, Nt.Wd.arr{a, s0, k}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)):
+  +room: {Arg.Room.run(2n+q, Ase.Size(t, Nt.Flat.size(k)), s, fs) == Nt.Res.ret{Nt.Wd.num{b}, u} : Nt.Res}, +mv: As.Moves(s, u), +val: Copy.val(s, v, w)) -> Ad2.Born(ds, max, s, Copy.run(3n+q, Nt.Wd.arr{a, s0, k, False{}}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)):
   +n = Nt.Flat.size(k)
   +r = A.Sh.r(t)
   +f = Nt.State.flat(u)
   +end = A.Flat.end(f)
-  +wa = {Nt.Wd.arr{a, s0, k} : Nt.Wd}
+  +wa = {Nt.Wd.arr{a, s0, k, False{}} : Nt.Wd}
   +top = Nat.add(Ase.Size(t, n), b)
   +tw = A.Sh.wd(t, b0)
   +xx = Nat.mul(n, r)
@@ -454,12 +454,12 @@ def copy.some(+q: Nat, +a: Nat, +s0: Nat, +k: Nat, +i: Nat, +v: Nt.Wd, +w: Maybe
 
 def copy.end(+q: Nat, +a: Nat, +s0: Nat, +k: Nat, +i: Nat, +v: Nt.Wd, +w: Maybe<&2, A.Row()>, +t: A.Sh, +b0: Nat, +y: A.Blk, +ds: List<&2, A.Blk>, +ea: List<&2, A.Row()>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Copy.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())),
   +good: Copy.good(t, k, i, s0, ea, w), +from: Af.Source(ds, t, b0, y, a, ea), +steps: Sp.Le(Steps(max), 3n+q), +val: Copy.val(s, v, w), +fits: {Nt.Nat.fits(Ase.Size(t, Nt.Flat.size(k))) == True{} : Bool}, +fr: {Nt.Nat.fits(A.Sh.r(t)) == True{} : Bool}, h: Arg.Roomed(ds, max, Ase.Size(t, Nt.Flat.size(k)), s, Arg.Room.run(2n+q, Ase.Size(t, Nt.Flat.size(k)), s, fs))) ->
-  Ad2.Bears(ds, max, s, Copy.run(3n+q, Nt.Wd.arr{a, s0, k}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)):
+  Ad2.Bears(ds, max, s, Copy.run(3n+q, Nt.Wd.arr{a, s0, k, False{}}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)):
   match h:
     case Tuple{+x, Tuple{+u, Tuple{ra, Tuple{mv, Tuple{is0, Inl{e}}}}}}:
       +n = Nt.Flat.size(k)
       +r = A.Sh.r(t)
-      +wa = {Nt.Wd.arr{a, s0, k} : Nt.Wd}
+      +wa = {Nt.Wd.arr{a, s0, k, False{}} : Nt.Wd}
       +tw = A.Sh.wd(t, b0)
       +z = Ase.Size(t, n)
       +r1 = {(%e : {Arg.Room.run(2n+q, z, s, fs) == Nt.Res.ret{_, u} : Nt.Res}; ra) : {Arg.Room.run(2n+q, z, s, fs) == Nt.Res.ret{Nt.Wd.none{}, u} : Nt.Res}}
@@ -477,14 +477,14 @@ def sh.fits(+t: A.Sh, +sh: A.Sh.fine(t)) -> {Nt.Nat.fits(A.Sh.r(t)) == True{} : 
 # LAW: a copy of an array with the fields w of v in place of the element i, or there is no memory for it
 def copy.born(q: Nat, +a: Nat, +s0: Nat, +k: Nat, +i: Nat, +v: Nt.Wd, +w: Maybe<&2, A.Row()>, +t: A.Sh, +b0: Nat, +y: A.Blk, +ds: List<&2, A.Blk>, +ea: List<&2, A.Row()>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Copy.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())),
   +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hx: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max), +good: Copy.good(t, k, i, s0, ea, w), +from: Af.Source(ds, t, b0, y, a, ea), +steps: Sp.Le(Steps(max), q), +val: Copy.val(s, v, w)) ->
-  Ad2.Bears(ds, max, s, Copy.run(q, Nt.Wd.arr{a, s0, k}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)):
+  Ad2.Bears(ds, max, s, Copy.run(q, Nt.Wd.arr{a, s0, k, False{}}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)):
   match q:
     case 0n:
-      K.ff(Ad2.Bears(ds, max, s, Copy.run(0n, Nt.Wd.arr{a, s0, k}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)), L.lin([Ad2.Most(max)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{0n}}], (steps, Unit{}), {==}))
+      K.ff(Ad2.Bears(ds, max, s, Copy.run(0n, Nt.Wd.arr{a, s0, k, False{}}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)), L.lin([Ad2.Most(max)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{0n}}], (steps, Unit{}), {==}))
     case 1n:
-      K.ff(Ad2.Bears(ds, max, s, Copy.run(1n, Nt.Wd.arr{a, s0, k}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)), L.lin([Ad2.Most(max)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{1n}}], (steps, Unit{}), {==}))
+      K.ff(Ad2.Bears(ds, max, s, Copy.run(1n, Nt.Wd.arr{a, s0, k, False{}}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)), L.lin([Ad2.Most(max)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{1n}}], (steps, Unit{}), {==}))
     case 2n:
-      K.ff(Ad2.Bears(ds, max, s, Copy.run(2n, Nt.Wd.arr{a, s0, k}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)), L.lin([Ad2.Most(max)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{2n}}], (steps, Unit{}), {==}))
+      K.ff(Ad2.Bears(ds, max, s, Copy.run(2n, Nt.Wd.arr{a, s0, k, False{}}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)), L.lin([Ad2.Most(max)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{2n}}], (steps, Unit{}), {==}))
     case 3n+(+p):
       +z = A.Block.size(A.Sh.r(t), Nt.Flat.size(k))
       +sh = good.sh(t, k, i, s0, ea, w, good)
@@ -495,5 +495,5 @@ def copy.born(q: Nat, +a: Nat, +s0: Nat, +k: Nat, +i: Nat, +v: Nt.Wd, +w: Maybe<
 
 def copy.run(+q: Nat, +a: Nat, +s0: Nat, +k: Nat, +i: Nat, +v: Nt.Wd, +w: Maybe<&2, A.Row()>, +t: A.Sh, +b0: Nat, +y: A.Blk, +ds: List<&2, A.Blk>, +ea: List<&2, A.Row()>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Copy.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())),
   +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hx: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max), +good: Copy.good(t, k, i, s0, ea, w), +from: Af.Source(ds, t, b0, y, a, ea), +steps: Sp.Le(Steps(max), q), +val: Copy.val(s, v, w)) ->
-  Ad2.Tries(ds, max, s, Copy.run(q, Nt.Wd.arr{a, s0, k}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)):
-  Ad2.bears.tries(ds, max, s, Copy.run(q, Nt.Wd.arr{a, s0, k}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w), copy.born(q, a, s0, k, i, v, w, t, b0, y, ds, ea, max, s, f, fs, found, hm, hf, hx, flat, good, from, steps, val))
+  Ad2.Tries(ds, max, s, Copy.run(q, Nt.Wd.arr{a, s0, k, False{}}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w)):
+  Ad2.bears.tries(ds, max, s, Copy.run(q, Nt.Wd.arr{a, s0, k, False{}}, i, v, A.Sh.wd(t, b0), s, fs), k, Copy.tree(t, k, i, s0, ea, w), copy.born(q, a, s0, k, i, v, w, t, b0, y, ds, ea, max, s, f, fs, found, hm, hf, hx, flat, good, from, steps, val))

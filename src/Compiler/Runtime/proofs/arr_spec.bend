@@ -55,7 +55,7 @@ def Sh.d(t: Sh) -> Bool:
 def Sh.wd(t: Sh, b: Nat) -> Nt.Wd:
   match t:
     case Sh{k, r, d}:
-      Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b}
+      Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, False{}}
 
 def Sh.one() -> Sh:
   Sh{Sl.Name.leaf(), 1n, False{}}
@@ -532,7 +532,7 @@ def Rep(+ds: List<&2, Blk>, x: Sp.Tree, y: Sp.Tree) -> Data:
       {v == w : Nt.Wd}
     case Sp.Tree.cell{t, d, xs} Sp.Tree.cell{u, e, ys}:
       Sp.And({t == u : Nt.Cell}, Sp.And({d == e : Bool}, Rep(ds, xs, ys)))
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.arr{+a, +s, +k}}:
+    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.arr{+a, +s, +k, +uw1723}}:
       Arr(ds, a, s, k, Sp.Tree.cell{t, d, xs})
     case _ _:
       Empty

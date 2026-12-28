@@ -40,9 +40,9 @@ def Ad.word(t: Sl.Tree, p: Ad, w: Nt.Wd) -> Nt.Wd:
     case Sl.Tree.none{} _:
       w
     case Sl.Tree.leaf{} Ad{a, s, _, True{}}:
-      Nt.Wd.arr{a, s, 0n}
+      Nt.Wd.arr{a, s, 0n, False{}}
     case Sl.Tree.node{} Ad{a, s, k, True{}}:
-      Nt.Wd.arr{a, s, 1n+k}
+      Nt.Wd.arr{a, s, 1n+k, False{}}
     case _ _:
       w
 
@@ -50,9 +50,9 @@ def Ad.word(t: Sl.Tree, p: Ad, w: Nt.Wd) -> Nt.Wd:
 def Cell.word(t: Nt.Cell, +d: Bool, +p: Ad) -> Nt.Wd:
   match t:
     case Nt.Cell.ctor{+k, +n}:
-      Ad.word(Sl.Tree.if(d, Sl.Tree.of(k, n)), p, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, d, Ad.a(p)})
+      Ad.word(Sl.Tree.if(d, Sl.Tree.of(k, n)), p, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, d, Ad.a(p), False{}})
     case t0:
-      Nt.Wd.ptr{t0, d, Ad.a(p)}
+      Nt.Wd.ptr{t0, d, Ad.a(p), False{}}
 
 # the word that holds the tree z
 def Tree.word(z: Gc.Tree, p: Ad) -> Nt.Wd:
@@ -70,7 +70,7 @@ def Tree.cell(z: Gc.Tree, a: Nat) -> Nt.Wd:
     case Gc.Tree.leaf{w}:
       w
     case Gc.Tree.cell{t, d, _}:
-      Nt.Wd.ptr{t, d, a}
+      Nt.Wd.ptr{t, d, a, False{}}
     case _:
       Nt.Wd.none{}
 
@@ -78,7 +78,7 @@ def Val.cell(v: Fl.Val, a: Nat) -> Nt.Wd:
   Tree.cell(Re.Tree.of(v), a)
 
 # what holds for a cell and for a flat array holds for the word at p
-def either(-P: @-w: Nt.Wd -> Data, t: Sl.Tree, p: Ad, +w: Nt.Wd, one: P(w), two: @+a: Nat -> @+s: Nat -> @+k: Nat -> P(Nt.Wd.arr{a, s, k})) -> P(Ad.word(t, p, w)):
+def either(-P: @-w: Nt.Wd -> Data, t: Sl.Tree, p: Ad, +w: Nt.Wd, one: P(w), two: @+a: Nat -> @+s: Nat -> @+k: Nat -> P(Nt.Wd.arr{a, s, k, False{}})) -> P(Ad.word(t, p, w)):
   match t p:
     case Sl.Tree.none{} _:
       one
@@ -116,10 +116,10 @@ def word.at(t: Sl.Tree, +a: Nat, +w: Nt.Wd) -> {w == Ad.word(t, Ad.cell(a), w) :
     case Sl.Tree.node{}:
       {==}
 
-def cell.at(t: Nt.Cell, +d: Bool, +a: Nat) -> {Nt.Wd.ptr{t, d, a} == Cell.word(t, d, Ad.cell(a)) : Nt.Wd}:
+def cell.at(t: Nt.Cell, +d: Bool, +a: Nat) -> {Nt.Wd.ptr{t, d, a, False{}} == Cell.word(t, d, Ad.cell(a)) : Nt.Wd}:
   match t:
     case Nt.Cell.ctor{+k, +n}:
-      word.at(Sl.Tree.if(d, Sl.Tree.of(k, n)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, d, a})
+      word.at(Sl.Tree.if(d, Sl.Tree.of(k, n)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, d, a, False{}})
     case Nt.Cell.pair{_}:
       {==}
     case Nt.Cell.con{}:
@@ -131,27 +131,27 @@ def cell.at(t: Nt.Cell, +d: Bool, +a: Nat) -> {Nt.Wd.ptr{t, d, a} == Cell.word(t
     case Nt.Cell.frame{}:
       {==}
 
-def flat.at(k: Nat, +a: Nat, +s: Nat) -> Is.word(Ah.Cell.flat(k), True{}, Nt.Wd.arr{a, s, k}):
+def flat.at(k: Nat, +a: Nat, +s: Nat) -> Is.word(Ah.Cell.flat(k), True{}, Nt.Wd.arr{a, s, k, False{}}):
   match k:
     case 0n:
       (Ad{a, s, 0n, True{}}, {==})
     case 1n+(+p):
       (Ad{a, s, p, True{}}, {==})
 
-def flat.of(+k: Nat, +a: Nat, +s: Nat, +t: Nt.Cell, +d: Bool, h: Gc.And({t == Ah.Cell.flat(k) : Nt.Cell}, {d == True{} : Bool})) -> Is.word(t, d, Nt.Wd.arr{a, s, k}):
+def flat.of(+k: Nat, +a: Nat, +s: Nat, +t: Nt.Cell, +d: Bool, h: Gc.And({t == Ah.Cell.flat(k) : Nt.Cell}, {d == True{} : Bool})) -> Is.word(t, d, Nt.Wd.arr{a, s, k, False{}}):
   (et, ed) = h
-  %Equal.sym(Nt.Cell, t, Ah.Cell.flat(k), et) : Is.word(_, d, Nt.Wd.arr{a, s, k})
-  %Equal.sym(Bool, d, True{}, ed) : Is.word(Ah.Cell.flat(k), _, Nt.Wd.arr{a, s, k})
+  %Equal.sym(Nt.Cell, t, Ah.Cell.flat(k), et) : Is.word(_, d, Nt.Wd.arr{a, s, k, False{}})
+  %Equal.sym(Bool, d, True{}, ed) : Is.word(Ah.Cell.flat(k), _, Nt.Wd.arr{a, s, k, False{}})
   flat.at(k, a, s)
 
 def flat.word(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +w: Nt.Wd, h: Ah.Flat(Gc.Tree.cell{t, d, zs}, m, w)) -> Is.word(t, d, w):
   (+ds, (+a, (+s, (+k, (e, (_, r)))))) = h
-  %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a, s, k}, e) : Is.word(t, d, _)
+  %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a, s, k, False{}}, e) : Is.word(t, d, _)
   flat.of(k, a, s, t, d, Ah.arr.shape(ds, a, s, k, t, d, zs, r))
 
-def ptr.word(+t: Nt.Cell, +d: Bool, +w: Nt.Wd, h: Hp.Ex(Nat, a => {w == Nt.Wd.ptr{t, d, a} : Nt.Wd})) -> Is.word(t, d, w):
+def ptr.word(+t: Nt.Cell, +d: Bool, +w: Nt.Wd, h: Hp.Ex(Nat, a => {w == Nt.Wd.ptr{t, d, a, False{}} : Nt.Wd})) -> Is.word(t, d, w):
   (+a, e) = h
-  (Ad.cell(a), Equal.trans(Nt.Wd, w, Nt.Wd.ptr{t, d, a}, Cell.word(t, d, Ad.cell(a)), e, cell.at(t, d, a)))
+  (Ad.cell(a), Equal.trans(Nt.Wd, w, Nt.Wd.ptr{t, d, a, False{}}, Cell.word(t, d, Ad.cell(a)), e, cell.at(t, d, a)))
 
 def open.word(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +w: Nt.Wd, h: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, m, w), Ah.Cell(t, d, zs, m, new, old, w))) -> Is.word(t, d, w):
   match h:
@@ -248,7 +248,7 @@ def test.exp.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.exp{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Test.run(Nt.Test.exp{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def test.exp.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.exp{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
   match n:
@@ -302,7 +302,7 @@ def test.fun.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.fun{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Test.run(Nt.Test.fun{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def test.fun.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.fun{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{True{}} : Maybe<&2, Bool>}:
   match n:
@@ -356,7 +356,7 @@ def test.rfl.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.rfl{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Test.run(Nt.Test.rfl{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def test.rfl.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.rfl{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
   match n:
@@ -410,7 +410,7 @@ def test.label.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: 
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.is_lab{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Test.run(Nt.Test.is_lab{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def test.label.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.is_lab{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
   match n:
@@ -464,7 +464,7 @@ def test.lab.ctor(n: Nat, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +d: Bo
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.lab{j}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Test.run(Nt.Test.lab{j}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def test.lab.fun(n: Nat, +j: List<&2, Word(8n)>, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.lab{j}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
   match n:
@@ -518,7 +518,7 @@ def test.small.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: 
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.small{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Test.run(Nt.Test.small{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def test.small.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.small{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
   match n:
@@ -572,7 +572,7 @@ def test.pair.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: A
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.is_pair{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Test.run(Nt.Test.is_pair{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def test.pair.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.is_pair{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
   match n:
@@ -626,7 +626,7 @@ def test.is_ctor.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.is_ctor{}, w, y) == Some{True{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Test.run(Nt.Test.is_ctor{}, w, y) == Some{True{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def test.is_ctor.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.is_ctor{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
   match n:
@@ -680,7 +680,7 @@ def test.num.ctor(n: Nat, +t0: Nt.Num, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.num{t0}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Test.run(Nt.Test.num{t0}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def test.num.fun(n: Nat, +t0: Nt.Num, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.num{t0}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
   match n:
@@ -734,7 +734,7 @@ def test.none.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: A
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.none{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Test.run(Nt.Test.none{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def test.none.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.none{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
   match n:
@@ -788,7 +788,7 @@ def test.nil.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.nil{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Test.run(Nt.Test.nil{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def test.nil.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.nil{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
   match n:
@@ -842,7 +842,7 @@ def test.con.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.con{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Test.run(Nt.Test.con{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def test.con.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.con{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
   match n:
@@ -914,7 +914,7 @@ def word.number.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a:
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Wd.number(w) == None{} : Maybe<&2, Nt.Number>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Wd.number(w) == None{} : Maybe<&2, Nt.Number>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def word.number.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.number(Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a)) == None{} : Maybe<&2, Nt.Number>}:
   match n:
@@ -1091,7 +1091,7 @@ def word.sort.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: A
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.Sort}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.Sort}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def word.sort.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.sort(Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a)) == Nt.Sort.value{} : Nt.Sort}:
   match n:
@@ -1145,7 +1145,7 @@ def word.bit.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad
     case 0n:
       {==}
     case 1n+(+p):
-      either(w => {Nt.Wd.bit(w) == Bit.of((1n+p), k) : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a)}, {==}, +b => +s => +j => {==})
+      either(w => {Nt.Wd.bit(w) == Bit.of((1n+p), k) : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), False{}}, {==}, +b => +s => +j => {==})
 
 def word.bit.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.bit(Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a)) == None{} : Maybe<&2, Bool>}:
   match n:
@@ -1359,7 +1359,7 @@ def test.count(v: Fl.Val, +j: List<&2, Word(8n)>, +m: Nat, +a: Nat, term: Ss.T(F
 # Data
 # ----
 
-def seen.data(d: Bool, t: Sl.Tree, +c: Nt.Cell, +p: Ad) -> {Nt.Wd.is_data(Ad.word(Sl.Tree.if(d, t), p, Nt.Wd.ptr{c, d, Ad.a(p)})) == d : Bool}:
+def seen.data(d: Bool, t: Sl.Tree, +c: Nt.Cell, +p: Ad) -> {Nt.Wd.is_data(Ad.word(Sl.Tree.if(d, t), p, Nt.Wd.ptr{c, d, Ad.a(p), False{}})) == d : Bool}:
   match d t p:
     case False{} _ _:
       {==}
@@ -1464,7 +1464,7 @@ def word.data(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.V
 
 
 
-def seen.datum(d: Bool, t: Sl.Tree, +c: Nt.Cell, +p: Ad) -> {Nt.Test.run(Nt.Test.data{}, Ad.word(Sl.Tree.if(d, t), p, Nt.Wd.ptr{c, d, Ad.a(p)}), Nt.Wd.none{}) == Some{d} : Maybe<&2, Bool>}:
+def seen.datum(d: Bool, t: Sl.Tree, +c: Nt.Cell, +p: Ad) -> {Nt.Test.run(Nt.Test.data{}, Ad.word(Sl.Tree.if(d, t), p, Nt.Wd.ptr{c, d, Ad.a(p), False{}}), Nt.Wd.none{}) == Some{d} : Maybe<&2, Bool>}:
   match d t p:
     case False{} _ _:
       {==}

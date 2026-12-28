@@ -51,7 +51,7 @@ def app.any(-P: Nt.Ins -> Data, f: Nt.Exp, -d: Bool, -x: Nt.Exp, -k: Nt.Exp, a: 
       a
     case Nt.Exp.if{_, _, _, _, _}:
       a
-    case Nt.Exp.imm{Nt.Wd.ptr{_, _, _}}:
+    case Nt.Exp.imm{Nt.Wd.ptr{_, _, _, _}}:
       a
     case Nt.Exp.imm{Nt.Wd.ctor{_}}:
       a
@@ -89,7 +89,7 @@ def app.any(-P: Nt.Ins -> Data, f: Nt.Exp, -d: Bool, -x: Nt.Exp, -k: Nt.Exp, a: 
       a
     case Nt.Exp.imm{Nt.Wd.flat{_, _}}:
       a
-    case Nt.Exp.imm{Nt.Wd.arr{_, _, _}}:
+    case Nt.Exp.imm{Nt.Wd.arr{_, _, _, _}}:
       a
 
 def app.put(+f: Nt.Exp, d: Bool, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +x: Nt.Exp, +k: Nt.Exp, +a: Nat, +b: Nat, +c: Nat, +cx: In.Ctx(r, o, late, t, w, p), +hf: Pi.Cheap(f, a), +hx: Pi.Cheap(x, c), +hk: Pi.Cheap(k, b)) ->
@@ -120,7 +120,7 @@ def app.top(f: Nt.Exp, -d: Bool, -x: Nt.Exp, -k: Nt.Exp, +l: Nat) -> {Fi.Top(Sl.
       max.same(l)
     case Nt.Exp.if{_, _, _, _, _}:
       max.same(l)
-    case Nt.Exp.imm{Nt.Wd.ptr{_, _, _}}:
+    case Nt.Exp.imm{Nt.Wd.ptr{_, _, _, _}}:
       max.same(l)
     case Nt.Exp.imm{Nt.Wd.ctor{_}}:
       max.same(l)
@@ -158,7 +158,7 @@ def app.top(f: Nt.Exp, -d: Bool, -x: Nt.Exp, -k: Nt.Exp, +l: Nat) -> {Fi.Top(Sl.
       max.same(l)
     case Nt.Exp.imm{Nt.Wd.flat{_, _}}:
       max.same(l)
-    case Nt.Exp.imm{Nt.Wd.arr{_, _, _}}:
+    case Nt.Exp.imm{Nt.Wd.arr{_, _, _, _}}:
       max.same(l)
 
 # In Select

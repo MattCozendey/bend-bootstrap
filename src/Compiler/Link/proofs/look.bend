@@ -37,7 +37,7 @@ def Cell.kind(+n: Nu.Nums, t: Nt.Cell) -> U32:
 
 def Wd.kind(+n: Nu.Nums, w: Nt.Wd) -> U32:
   match w:
-    case Nt.Wd.ptr{t, _, _}:
+    case Nt.Wd.ptr{t, _, _, uw838}:
       Cell.kind(n, t)
     case Nt.Wd.ctor{+k}:
       Nu.Lab(n, k)
@@ -65,7 +65,7 @@ def Wd.kind(+n: Nu.Nums, w: Nt.Wd) -> U32:
       Em.Kind.hdr(m)
     case Nt.Wd.fwd{_}:
       13
-    case Nt.Wd.arr{_, s, k}:
+    case Nt.Wd.arr{_, s, k, uw839}:
       Em.Flat.kind(s, k)
     case _:
       67108863
@@ -84,7 +84,7 @@ def Cell.count(t: Nt.Cell) -> Nat:
 
 def Wd.flags(w: Nt.Wd) -> U32:
   match w:
-    case Nt.Wd.ptr{t, d, _}:
+    case Nt.Wd.ptr{t, d, _, uw840}:
       Em.Wd.ptr.flags(d, Cell.count(t))
     case Nt.Wd.ctor{_}:
       16
@@ -100,7 +100,7 @@ def Wd.flags(w: Nt.Wd) -> U32:
       16
     case Nt.Wd.none{}:
       63
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       16
     case _:
       0
@@ -121,7 +121,7 @@ def Wd.is_tagged(w: Nt.Wd) -> Bool:
     case _:
       True{}
 
-def cell.hi(t: Nt.Cell, +d: Bool, +a: Nat, +n: Nu.Nums) -> {Re.Hi(n, Nt.Wd.ptr{t, d, a}) == Em.Hi(Cell.kind(n, t), Em.Wd.ptr.flags(d, Cell.count(t))) : U32}:
+def cell.hi(t: Nt.Cell, +d: Bool, +a: Nat, +n: Nu.Nums) -> {Re.Hi(n, Nt.Wd.ptr{t, d, a, False{}}) == Em.Hi(Cell.kind(n, t), Em.Wd.ptr.flags(d, Cell.count(t))) : U32}:
   match t:
     case Nt.Cell.ctor{+k, +m}:
       {==}
@@ -150,7 +150,7 @@ def ref.hi(f: Nt.Fn, +hi: U32, +n: Nu.Nums) -> {Re.As.hi(Lo.Low.code(Em.Ref.put(
 # the high half of a word that has a kind
 def hi(w: Nt.Wd, +n: Nu.Nums, h: {Wd.is_tagged(w) == True{} : Bool}) -> {Re.Hi(n, w) == Em.Hi(Wd.kind(n, w), Wd.flags(w)) : U32}:
   match w:
-    case Nt.Wd.ptr{+t, +d, +a}:
+    case Nt.Wd.ptr{+t, +d, +a, +uw841}:
       cell.hi(t, d, a, n)
     case Nt.Wd.ctor{+k}:
       {==}
@@ -190,7 +190,7 @@ def hi(w: Nt.Wd, +n: Nu.Nums, h: {Wd.is_tagged(w) == True{} : Bool}) -> {Re.Hi(n
       K.ff({Re.Hi(n, Nt.Wd.raw{bs}) == Em.Hi(Wd.kind(n, Nt.Wd.raw{bs}), Wd.flags(Nt.Wd.raw{bs})) : U32}, h)
     case Nt.Wd.flat{+ws, +pg}:
       K.ff({Re.Hi(n, Nt.Wd.flat{ws, pg}) == Em.Hi(Wd.kind(n, Nt.Wd.flat{ws, pg}), Wd.flags(Nt.Wd.flat{ws, pg})) : U32}, h)
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       {==}
 
 # Kinds are small
@@ -319,7 +319,7 @@ def word.fits(+m: Nat, -w0: Word(m), -v: Nt.Wd, h: {Nt.Wd.fit(Nt.Wd.word{m, w0})
 
 def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(n, w)):
   match w:
-    case Nt.Wd.ptr{+t, _, _}:
+    case Nt.Wd.ptr{+t, _, _, +uw842}:
       cell.few(t, n, m)
     case Nt.Wd.ctor{+k}:
       Re.few(n, k, m)
@@ -331,7 +331,7 @@ def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(
     case Nt.Wd.hdr{+j, _}:
       (_, h) = o
       hdr.few(j, h)
-    case Nt.Wd.arr{+a, +s, +k}:
+    case Nt.Wd.arr{+a, +s, +k, +uw843}:
       Re.arr.few(n, a, s, k, o)
     case Nt.Wd.lab{_}:
       {==}
@@ -366,7 +366,7 @@ def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(
 
 def six(w: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, w)) -> Tg.Six(Wd.flags(w)):
   match w:
-    case Nt.Wd.ptr{+t, +d, _}:
+    case Nt.Wd.ptr{+t, +d, _, +uw844}:
       (_, h) = o
       cell.six(t, d, n, h)
     case Nt.Wd.ctor{_}:
@@ -407,5 +407,5 @@ def six(w: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, w)) -> Tg.Six(Wd.flags(w)):
       {==}
     case Nt.Wd.flat{_, _}:
       {==}
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       {==}

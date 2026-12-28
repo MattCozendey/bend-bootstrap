@@ -309,7 +309,7 @@ def open.exact(+u: Fl.Val, +c: Ss.Here, +w: Nt.Wd, +k: List<&2, Word(8n)>, +n: N
 
 # the field i of a cell at j that Rt.strict wrote
 def made.load(c: Ss.Here, +vs: Fl.Val, +j: Nat, +t: Nt.Cell, +d: Bool, +i: Nat, +f: Fl.Val, +at: {Fl.Val.at(vs, i) == Some{f} : Maybe<&2, Fl.Val>}, m: Made(Fl.Val.ctor{Rf.Unit.name(), vs}, c, j)) ->
-  Hp.Ex(Nt.Wd, y => Gc.And({Sm.Field.of(c, Nt.Wd.ptr{t, d, j}, i) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(c, Re.Tree.of(f), y))):
+  Hp.Ex(Nt.Wd, y => Gc.And({Sm.Field.of(c, Nt.Wd.ptr{t, d, j, False{}}, i) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(c, Re.Tree.of(f), y))):
   match c m:
     case Ss.Here{+m0, +r, +g, +new, +old} Tuple{_, Tuple{+hl, le}}:
       +l = Fl.Val.length(vs)
@@ -324,7 +324,7 @@ def ctor.field(n: Nat, +c: Ss.Here, +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +k0: List<
     case 0n:
       K.lt.zero(Sm.Field(c, ls, e, k, i, f), i, (%en : Ss.T(Nat.is_lt(i, _)); Sm.at.lt(vs, i, f, at) : Ss.T(Nat.is_lt(i, 0n))))
     case 1n+(+p):
-      +w = {Nt.Wd.ptr{Nt.Cell.ctor{k0, 1n+p}, d, j} : Nt.Wd}
+      +w = {Nt.Wd.ptr{Nt.Cell.ctor{k0, 1n+p}, d, j, False{}} : Nt.Wd}
       Sm.field.give(c, ls, e, k, i, f, w, Sm.field.run(c, ls, e, k, i, w, g, label, (%en : Ss.T(Nat.is_lt(i, _)); Sm.at.lt(vs, i, f, at) : Ss.T(Nat.is_lt(i, 1n+p)))), made.load(c, vs, j, Nt.Cell.ctor{k0, 1n+p}, d, i, f, at, m))
 
 def made.same(c: Ss.Here, -k: List<&2, Word(8n)>, -k2: List<&2, Word(8n)>, +vs: Fl.Val, -j: Nat, m: Made(Fl.Val.ctor{k, vs}, c, j)) -> Made(Fl.Val.ctor{k2, vs}, c, j):

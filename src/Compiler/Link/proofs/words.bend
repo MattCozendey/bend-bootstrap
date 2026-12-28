@@ -150,7 +150,7 @@ def fit.word(ok: Bool, -w: Nt.Wd, h: {Maybe.is_some(&2, Nt.Wd, Nt.Op.fit(ok, w))
 # a word that a code may have
 def put(w: Nt.Wd, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, h: {Nt.Wd.is_const(w) == True{} : Bool}) -> Ad.Adds(Em.Wd.put(w, ps), ps, vs, Con{True{}, vs}, c):
   match w:
-    case Nt.Wd.ptr{+t, +d, +a}:
+    case Nt.Wd.ptr{+t, +d, +a, +uw1694}:
       ptr(t, d, Em.Eight(a), ps, vs, c)
     case Nt.Wd.ctor{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
@@ -190,5 +190,5 @@ def put(w: Nt.Wd, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, h: {Nt.Wd.is_const(w) =
       K.ff(Ad.Adds(Em.Wd.put(Nt.Wd.raw{bs}, ps), ps, vs, Con{True{}, vs}, c), h)
     case Nt.Wd.flat{+ws, +pg}:
       K.ff(Ad.Adds(Em.Wd.put(Nt.Wd.flat{ws, pg}, ps), ps, vs, Con{True{}, vs}, c), h)
-    case Nt.Wd.arr{+a, +s, +k}:
-      K.ff(Ad.Adds(Em.Wd.put(Nt.Wd.arr{a, s, k}, ps), ps, vs, Con{True{}, vs}, c), h)
+    case Nt.Wd.arr{+a, +s, +k, +uw1695}:
+      K.ff(Ad.Adds(Em.Wd.put(Nt.Wd.arr{a, s, k, uw1695}, ps), ps, vs, Con{True{}, vs}, c), h)

@@ -125,14 +125,14 @@ def long(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, 
     long.args(h, w, n, i, u), down(x, fine, h, v, w, n, i, y, u, q, ok))
 
 # the same for a flat array, whose size the code reads from its word
-def down.flat(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, v, Nt.Wd.arr{p, s, k}, W.Size(k), i, y, u, q))) ->
-  Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k}, Aw.Cnt(Nt.Wd.arr{p, s, k}), Tn.Wn(i), u, Nt.Wd.nil{}], h)):
-  %Equal.sym(Nt.Wd, Aw.Cnt(Nt.Wd.arr{p, s, k}), Tn.Wn(W.Size(k)), cnt.is(U.U(W.Size(k)))) : Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k}, _, Tn.Wn(i), u, Nt.Wd.nil{}], h))
-  down(x, fine, h, v, Nt.Wd.arr{p, s, k}, W.Size(k), i, y, u, q, ok)
+def down.flat(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, v, Nt.Wd.arr{p, s, k, False{}}, W.Size(k), i, y, u, q))) ->
+  Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k, False{}}, Aw.Cnt(Nt.Wd.arr{p, s, k, False{}}), Tn.Wn(i), u, Nt.Wd.nil{}], h)):
+  %Equal.sym(Nt.Wd, Aw.Cnt(Nt.Wd.arr{p, s, k, False{}}), Tn.Wn(W.Size(k)), cnt.is(U.U(W.Size(k)))) : Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k, False{}}, _, Tn.Wn(i), u, Nt.Wd.nil{}], h))
+  down(x, fine, h, v, Nt.Wd.arr{p, s, k, False{}}, W.Size(k), i, y, u, q, ok)
 
-def old(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, v, Nt.Wd.arr{p, s, k}, W.Size(k), i, y, u, q))) ->
-  Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Tk.Run(x, 1n+q, Aw.Old.code(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), h)):
-  +w = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+def old(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, v, Nt.Wd.arr{p, s, k, False{}}, W.Size(k), i, y, u, q))) ->
+  Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Tk.Run(x, 1n+q, Aw.Old.code(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), h)):
+  +w = {Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
   Tk.go(r => Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), r), x, q, Rt.Rt.tree.down(), [Rt.L(0n), Sl.Exp.count(Rt.L(0n)), Rt.L(3n), Rt.L(2n), Rt.W(Nt.Wd.nil{})], Args(w, aa, i, u), h, [w, Aw.Cnt(w), Tn.Wn(i), u, Nt.Wd.nil{}],
     Aw.old.args(Ss.Here.state(h), w, aa, Tn.Wn(i), u, Nil{}, Aw.cnt.arr(p, s, k)), down.flat(x, fine, h, v, p, s, k, i, y, u, q, ok))
 
@@ -152,11 +152,11 @@ def made.at(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +z: Fl.Val, +fz: Tk.
   (fz, (w, (Th.Hop(k), ({==}, (Th.hop.live(x, fine, k, live, room2), (hop.after(0n, h, k, after), Th.hop.holds(k, Re.Tree.of(z), w, holds)))))))
 
 def made(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +room: Ss.Here.room(h, 8n), +z: Fl.Val, +fz: Tk.Fine(z), +hw: Nt.Wd, +t: Nt.State, +xs: List<&2, A.Blk>, +a: Nat, +k: Nat, +next: Aw.Next.is(t, Nil{}, hw), +arr: A.Arr(xs, a, 0n, k, Re.Tree.of(z)), g: Sf.After(x, h, t, xs)) ->
-  Ts.Finds(x, Room(), h, Some{z}, Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, Nt.State.set(t, Nt.Reg.hp(), hw)}):
+  Ts.Finds(x, Room(), h, Some{z}, Nt.Res.ret{Nt.Wd.arr{a, 0n, k, False{}}, Nt.State.set(t, Nt.Reg.hp(), hw)}):
   match g:
     case Tuple{+m, Tuple{+et, Tuple{live, Tuple{after, dir}}}}:
-      %Equal.sym(Nt.State, t, Ss.Here.state(m), et) : Ts.Finds(x, Room(), h, Some{z}, Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, Nt.State.set(_, Nt.Reg.hp(), hw)})
-      made.at(x, fine, h, z, fz, hw, m, live, after, room, (%et : Aw.Next.is(_, Nil{}, hw); next), Nt.Wd.arr{a, 0n, k}, Nd.arr.holds(m, Re.Tree.of(z), xs, a, 0n, k, dir, arr))
+      %Equal.sym(Nt.State, t, Ss.Here.state(m), et) : Ts.Finds(x, Room(), h, Some{z}, Nt.Res.ret{Nt.Wd.arr{a, 0n, k, False{}}, Nt.State.set(_, Nt.Reg.hp(), hw)})
+      made.at(x, fine, h, z, fz, hw, m, live, after, room, (%et : Aw.Next.is(_, Nil{}, hw); next), Nt.Wd.arr{a, 0n, k, False{}}, Nd.arr.holds(m, Re.Tree.of(z), xs, a, 0n, k, dir, arr))
 
 def out(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 8n), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +z: Fl.Val, +fz: Tk.Fine(z), +q: Nat, +w: Nt.Wd, +aa: Nt.Wd, +i: Nat, +u: Nt.Wd, +k: Nat, +r: Nt.Res, +hw: Nt.Wd, +tz: Gc.Tree, +ez: {Re.Tree.of(z) == tz : Gc.Tree},
   +long: Ts.Finds(x, Room(), h, Some{z}, Ss.Helper.run(x, q, Rt.Rt.tree.down(), [w, Aw.Cnt(w), Tn.Wn(i), u, Nt.Wd.nil{}], h)), o: Aw.Out(Aw.Case{q, w, aa, Tn.Wn(i), u, Ss.Here.state(h), Ss.Fix.fs(x), ds, Ss.Fix.max(x), k, tz, hw}, r)) -> Ts.Finds(x, Room(), h, Some{z}, r):
@@ -164,7 +164,7 @@ def out(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h
     case Inl{e}:
       Tk.res.same(p => Ts.Finds(x, Room(), h, Some{z}, p), r, Ss.Helper.run(x, q, Rt.Rt.tree.down(), [w, Aw.Cnt(w), Tn.Wn(i), u, Nt.Wd.nil{}], h), e, long)
     case Inr{Tuple{+t, Tuple{+xs, Tuple{+a, Tuple{+e, Tuple{mv, Tuple{to, Tuple{more, Tuple{next, arr}}}}}}}}}:
-      Tk.res.same(p => Ts.Finds(x, Room(), h, Some{z}, p), r, Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, Nt.State.set(t, Nt.Reg.hp(), hw)}, e,
+      Tk.res.same(p => Ts.Finds(x, Room(), h, Some{z}, p), r, Nt.Res.ret{Nt.Wd.arr{a, 0n, k, False{}}, Nt.State.set(t, Nt.Reg.hp(), hw)}, e,
         made(x, fine, h, room, z, fz, hw, t, xs, a, k, next, (%Equal.sym(Gc.Tree, Re.Tree.of(z), tz, ez) : A.Arr(xs, a, 0n, k, _); arr), Sf.goes(x, fine, h, live, t, ds, xs, Nd.flats.is(x, h, ds, f), Nd.flats.most(x, h, ds, f), mv, to, more)))
 
 # The element
@@ -195,33 +195,33 @@ def scalar.here(h: Ss.Here, +w: Nt.Wd, +nn: Nt.Wd, +ii: Nt.Wd, +u: Nt.Wd, +vs: W
 
 # the code that writes, or goes the long way
 def write.code(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 8n), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +aa: Nt.Wd, +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +i: Nat, +fi: W.Fits(i), +u: Nt.Wd, +su: {A.Wd.is_scalar(u) == True{} : Bool}, +q: Nat, +z: Fl.Val, +fz: Tk.Fine(z),
-  +ez: {Re.Tree.of(z) == Aw.Put.tree(k, i, u, sh, s, es) : Gc.Tree}, +head: Aw.Head(p, s, k, es, i), +sees: A.Dir.sees(ds, p, sh, es), +long: Ts.Finds(x, Room(), h, Some{z}, Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k}, Aw.Cnt(Nt.Wd.arr{p, s, k}), Tn.Wn(i), u, Nt.Wd.nil{}], h)),
-  g: Hp.Ex(Nt.Res, r => Gc.And(D.Does(Aw.Write.code(), q, Args(Nt.Wd.arr{p, s, k}, aa, i, u), Ss.Here.state(h), Ss.Fix.fs(x), r), Aw.Out(Aw.At(q, p, s, k, aa, Tn.Wn(i), u, Ss.Here.state(h), Ss.Fix.fs(x), ds, Ss.Fix.max(x), sh, es, i, Th.Next.wd(h)), r)))) ->
-  Ts.Finds(x, Room(), h, Some{z}, Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), h)):
+  +ez: {Re.Tree.of(z) == Aw.Put.tree(k, i, u, sh, s, es) : Gc.Tree}, +head: Aw.Head(p, s, k, es, i), +sees: A.Dir.sees(ds, p, sh, es), +long: Ts.Finds(x, Room(), h, Some{z}, Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k, False{}}, Aw.Cnt(Nt.Wd.arr{p, s, k, False{}}), Tn.Wn(i), u, Nt.Wd.nil{}], h)),
+  g: Hp.Ex(Nt.Res, r => Gc.And(D.Does(Aw.Write.code(), q, Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), Ss.Here.state(h), Ss.Fix.fs(x), r), Aw.Out(Aw.At(q, p, s, k, aa, Tn.Wn(i), u, Ss.Here.state(h), Ss.Fix.fs(x), ds, Ss.Fix.max(x), sh, es, i, Th.Next.wd(h)), r)))) ->
+  Ts.Finds(x, Room(), h, Some{z}, Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), h)):
   match g:
     case Tuple{+r, Tuple{does, o}}:
-      +ls = Args(Nt.Wd.arr{p, s, k}, aa, i, u)
+      +ls = Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u)
       Tk.res.same(r1 => Ts.Finds(x, Room(), h, Some{z}, r1), Tk.Run(x, 1n+q, Aw.Write.code(), ls, h), r, D.does.ok(Aw.Write.code(), q, ls, Ss.Here.state(h), Ss.Fix.fs(x), r, does),
-        out(x, fine, h, live, room, ds, f, z, fz, q, Nt.Wd.arr{p, s, k}, aa, i, u, k, r, Th.Next.wd(h), Aw.Put.tree(k, i, u, sh, s, es), ez, long, o))
+        out(x, fine, h, live, room, ds, f, z, fz, q, Nt.Wd.arr{p, s, k, False{}}, aa, i, u, k, r, Th.Next.wd(h), Aw.Put.tree(k, i, u, sh, s, es), ez, long, o))
 
 def word.vs(+h: Ss.Here, +y: Fl.Val, +u: Nt.Wd, +fy: Tk.Fine(y), +hy: Ss.Here.holds(h, Re.Tree.of(y), u)) -> Wx.Vs(u):
   Fa.vs.of(h, y, u, (K.p2.snd(Ss.T(Fl.Val.is_term(y)), Ss.T(Re.Val.is_good(y, Re.Place.value{})), fy), hy))
 
 # the test whether the new element is a scalar
-def scalar.go(b: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, v, Nt.Wd.arr{p, s, k}, W.Size(k), i, y, u, q)), +e: {A.Wd.is_scalar(u) == b : Bool},
-  +t: {Nt.State.test(Ss.Here.state(h), Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(2n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), Args(Nt.Wd.arr{p, s, k}, aa, i, u)) == Some{Bool.not(A.Wd.is_scalar(u))} : Maybe<&2, Bool>},
-  go: {A.Wd.is_scalar(u) == True{} : Bool} -> Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), h))) -> Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Tk.Run(x, 1n+q, Scalar.code(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), h)):
+def scalar.go(b: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, v, Nt.Wd.arr{p, s, k, False{}}, W.Size(k), i, y, u, q)), +e: {A.Wd.is_scalar(u) == b : Bool},
+  +t: {Nt.State.test(Ss.Here.state(h), Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(2n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u)) == Some{Bool.not(A.Wd.is_scalar(u))} : Maybe<&2, Bool>},
+  go: {A.Wd.is_scalar(u) == True{} : Bool} -> Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), h))) -> Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Tk.Run(x, 1n+q, Scalar.code(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), h)):
   match b:
     case True{}:
-      Tk.res.same(r => Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), r), Tk.Run(x, 1n+q, Scalar.code(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), h), Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), h),
-        Sr.run.if(1n+q, False{}, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(2n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), Aw.Old.code(), Aw.Write.code(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), Ss.Here.state(h), Ss.Fix.fs(x), (%e : {Nt.State.test(Ss.Here.state(h), Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(2n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), Args(Nt.Wd.arr{p, s, k}, aa, i, u)) == Some{Bool.not(_)} : Maybe<&2, Bool>}; t)), go(e))
+      Tk.res.same(r => Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), r), Tk.Run(x, 1n+q, Scalar.code(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), h), Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), h),
+        Sr.run.if(1n+q, False{}, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(2n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), Aw.Old.code(), Aw.Write.code(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), Ss.Here.state(h), Ss.Fix.fs(x), (%e : {Nt.State.test(Ss.Here.state(h), Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(2n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u)) == Some{Bool.not(_)} : Maybe<&2, Bool>}; t)), go(e))
     case False{}:
-      Tk.res.same(r => Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), r), Tk.Run(x, 1n+q, Scalar.code(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), h), Tk.Run(x, 1n+q, Aw.Old.code(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), h),
-        Sr.run.if(1n+q, True{}, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(2n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), Aw.Old.code(), Aw.Write.code(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), Ss.Here.state(h), Ss.Fix.fs(x), (%e : {Nt.State.test(Ss.Here.state(h), Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(2n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), Args(Nt.Wd.arr{p, s, k}, aa, i, u)) == Some{Bool.not(_)} : Maybe<&2, Bool>}; t)), old(x, fine, h, v, p, s, k, aa, i, y, u, q, ok))
+      Tk.res.same(r => Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), r), Tk.Run(x, 1n+q, Scalar.code(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), h), Tk.Run(x, 1n+q, Aw.Old.code(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), h),
+        Sr.run.if(1n+q, True{}, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(2n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), Aw.Old.code(), Aw.Write.code(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), Ss.Here.state(h), Ss.Fix.fs(x), (%e : {Nt.State.test(Ss.Here.state(h), Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(2n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u)) == Some{Bool.not(_)} : Maybe<&2, Bool>}; t)), old(x, fine, h, v, p, s, k, aa, i, y, u, q, ok))
 
-def scalar.if(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, v, Nt.Wd.arr{p, s, k}, W.Size(k), i, y, u, q)),
-  go: {A.Wd.is_scalar(u) == True{} : Bool} -> Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), h))) -> Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Tk.Run(x, 1n+q, Scalar.code(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), h)):
-  scalar.go(A.Wd.is_scalar(u), x, fine, h, v, p, s, k, aa, i, y, u, q, ok, {==}, scalar.here(h, Nt.Wd.arr{p, s, k}, aa, Tn.Wn(i), u, word.vs(h, y, u, Jb.ok.fy(x, Job(h, v, Nt.Wd.arr{p, s, k}, W.Size(k), i, y, u, q), ok), Jb.ok.y(x, Job(h, v, Nt.Wd.arr{p, s, k}, W.Size(k), i, y, u, q), ok))), go)
+def scalar.if(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, v, Nt.Wd.arr{p, s, k, False{}}, W.Size(k), i, y, u, q)),
+  go: {A.Wd.is_scalar(u) == True{} : Bool} -> Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), h))) -> Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Tk.Run(x, 1n+q, Scalar.code(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), h)):
+  scalar.go(A.Wd.is_scalar(u), x, fine, h, v, p, s, k, aa, i, y, u, q, ok, {==}, scalar.here(h, Nt.Wd.arr{p, s, k, False{}}, aa, Tn.Wn(i), u, word.vs(h, y, u, Jb.ok.fy(x, Job(h, v, Nt.Wd.arr{p, s, k, False{}}, W.Size(k), i, y, u, q), ok), Jb.ok.y(x, Job(h, v, Nt.Wd.arr{p, s, k, False{}}, W.Size(k), i, y, u, q), ok))), go)
 
 def tr.fine(+k: Nat, +t: W.Tr, +z: Gc.Tree, g: Wt.Has(k, t, z)) -> Tk.Fine(W.Tr.val(t)):
   match g:
@@ -234,10 +234,10 @@ def tr.tree(+k: Nat, +t: W.Tr, +z: Gc.Tree, g: Wt.Has(k, t, z)) -> {Re.Tree.of(W
       e
 
 # the scalar u goes in the place i of a flat array
-def flat.hit(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k}, W.Size(k), i, y, u, q)),
+def flat.hit(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, False{}}, W.Size(k), i, y, u, q)),
   +sees: A.Dir.sees(ds, p, sh, es), +len: Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), +deep: Gc.Le(k, Nt.Flat.depth()), +has: Wt.Has(k, t, A.Els.tree(sh, k, s, es)), +ist: Ss.T(W.Tr.is(k, t)), +lt: Tn.Lt(i, W.Size(k)), +su: {A.Wd.is_scalar(u) == True{} : Bool}) ->
-  Ts.Finds(x, Room(), h, Fl.Val.write(W.Tr.val(t), W.Size(k), i, y), Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), h)):
-  +j = Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k}, W.Size(k), i, y, u, q)
+  Ts.Finds(x, Room(), h, Fl.Val.write(W.Tr.val(t), W.Size(k), i, y), Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), h)):
+  +j = Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, False{}}, W.Size(k), i, y, u, q)
   +live = {Jb.ok.live(x, j, ok) : Ss.Here.live(x, h)}
   +room = {Jb.room.le(h, 8n, 133n, {==}, Jb.ok.room(x, j, ok)) : Ss.Here.room(h, 8n)}
   +fi = {Jb.ok.fi(x, j, ok) : W.Fits(i)}
@@ -249,17 +249,17 @@ def flat.hit(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk
   +has2 = {Wt.put.has(k, t, i, y, A.Row.tree(A.Sh.one(), [u]), sh, s, es, has, elem.has(x, fine, h, live, y, u, Jb.ok.fy(x, j, ok), Jb.ok.y(x, j, ok), su)) : Wt.Has(k, t2, tz)}
   +e = {Lk.put.hit(k, t, ist, i, y, lt) : {Fl.Val.write(W.Tr.val(t), W.Size(k), i, y) == Some{W.Tr.val(t2)} : Maybe<&2, Fl.Val>}}
   +l1 = {K.lt.le(i, W.Size(k), lt) : Wf.Lt(i, W.Size(k))}
-  +ls = Args(Nt.Wd.arr{p, s, k}, aa, i, u)
+  +ls = Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u)
   +head = {(l1, (len, deep)) : Aw.Head(p, s, k, es, i)}
-  +long = {(%e : Ts.Finds(x, Room(), h, _, Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k}, Aw.Cnt(Nt.Wd.arr{p, s, k}), Tn.Wn(i), u, Nt.Wd.nil{}], h)); down.flat(x, fine, h, W.Tr.val(t), p, s, k, i, y, u, q, ok)) : Ts.Finds(x, Room(), h, Some{W.Tr.val(t2)}, Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k}, Aw.Cnt(Nt.Wd.arr{p, s, k}), Tn.Wn(i), u, Nt.Wd.nil{}], h))}
+  +long = {(%e : Ts.Finds(x, Room(), h, _, Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k, False{}}, Aw.Cnt(Nt.Wd.arr{p, s, k, False{}}), Tn.Wn(i), u, Nt.Wd.nil{}], h)); down.flat(x, fine, h, W.Tr.val(t), p, s, k, i, y, u, q, ok)) : Ts.Finds(x, Room(), h, Some{W.Tr.val(t2)}, Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k, False{}}, Aw.Cnt(Nt.Wd.arr{p, s, k, False{}}), Tn.Wn(i), u, Nt.Wd.nil{}], h))}
   %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.write(W.Tr.val(t), W.Size(k), i, y), Some{W.Tr.val(t2)}, e) : Ts.Finds(x, Room(), h, _, Tk.Run(x, 1n+q, Aw.Write.code(), ls, h))
   write.code(x, fine, h, live, room, ds, f, aa, p, s, k, sh, es, i, fi, u, su, q, W.Tr.val(t2), tr.fine(k, t2, tz, has2), tr.tree(k, t2, tz, has2), head, sees, long,
     Aw.write.run(q, p, s, k, aa, Tn.Wn(i), u, st, Ss.Fix.fs(x), ds, Ss.Fix.max(x), sh, es, i, Th.Next.wd(h),
       (Th.next.of(h, Nil{}, Th.hp.fits(x, fine, h, live, room)), (Fa.num.run(U.U(i), i, fi, Fa.to.fits(i, fi)), (({==}, (su, Unit{})), (As.flat.cap(fl, ds, Ss.Fix.max(x), Nd.flats.most(x, h, ds, f), now), now)))), head, sees))
 # LAW: a write of a flat array that has the element i. The second local is of no use
-def set.run(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k}, W.Size(k), i, y, u, q)),
+def set.run(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, False{}}, W.Size(k), i, y, u, q)),
   +sees: A.Dir.sees(ds, p, sh, es), +len: Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), +deep: Gc.Le(k, Nt.Flat.depth()), +has: Wt.Has(k, t, A.Els.tree(sh, k, s, es)), +ist: Ss.T(W.Tr.is(k, t)), +lt: Tn.Lt(i, W.Size(k))) ->
-  Ts.Finds(x, Room(), h, Fl.Val.write(W.Tr.val(t), W.Size(k), i, y), Tk.Run(x, 1n+q, Rt.Tree.set(), Args(Nt.Wd.arr{p, s, k}, aa, i, u), h)):
+  Ts.Finds(x, Room(), h, Fl.Val.write(W.Tr.val(t), W.Size(k), i, y), Tk.Run(x, 1n+q, Rt.Tree.set(), Args(Nt.Wd.arr{p, s, k, False{}}, aa, i, u), h)):
   scalar.if(x, fine, h, W.Tr.val(t), p, s, k, aa, i, y, u, q, ok, +su => flat.hit(x, fine, h, ds, f, p, s, k, sh, es, t, aa, i, y, u, q, ok, sees, len, deep, has, ist, lt, su))
 
 # The tests
@@ -277,12 +277,12 @@ def loc1(+h: Ss.Here, +w: Nt.Wd, +n: Nat, +i: Nat, +u: Nt.Wd) -> Tk.Exp.is(h, Rt
 def loc3(+h: Ss.Here, +w: Nt.Wd, +n: Nat, +i: Nat, +u: Nt.Wd) -> Tk.Exp.is(h, Rt.L(3n), Args(w, Tn.Wn(n), i, u), Tn.Wn(i)):
   Tk.loc(h, 3n, Args(w, Tn.Wn(n), i, u), Tn.Wn(i), {==})
 
-def flat.lt(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k}, W.Size(k), i, y, u, q)),
+def flat.lt(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, False{}}, W.Size(k), i, y, u, q)),
   +sees: A.Dir.sees(ds, p, sh, es), +len: Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), +deep: Gc.Le(k, Nt.Flat.depth()), +has: Wt.Has(k, t, A.Els.tree(sh, k, s, es)), +ist: Ss.T(W.Tr.is(k, t)), z: Ae.Known(Nat.is_lt(i, W.Size(k)))) ->
-  Goal(x, h, W.Tr.val(t), Nt.Wd.arr{p, s, k}, W.Size(k), i, y, u, q, Flat.in()):
+  Goal(x, h, W.Tr.val(t), Nt.Wd.arr{p, s, k, False{}}, W.Size(k), i, y, u, q, Flat.in()):
   match z:
     case Inl{+e}:
-      +w = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w = {Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
       +n = W.Size(k)
       +j = Job(h, W.Tr.val(t), w, n, i, y, u, q)
       +fi = {Jb.ok.fi(x, j, ok) : W.Fits(i)}
@@ -290,7 +290,7 @@ def flat.lt(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>
       Tk.two(r => Ts.Finds(x, Room(), h, Fl.Val.write(W.Tr.val(t), n, i, y), r), x, 1n+q, True{}, Ta.Lt.test(), Rt.L(3n), Rt.L(1n), Scalar.code(), Tu.None.code(), Args(w, Tn.Wn(n), i, u), h, Tn.Wn(i), Tn.Wn(n), loc3(h, w, n, i, u), loc1(h, w, n, i, u), Ta.lt.is(i, n, fi, fk, True{}, e),
         set.run(x, fine, h, ds, f, p, s, k, sh, es, t, Tn.Wn(n), i, y, u, q, ok, sees, len, deep, has, ist, e))
     case Inr{+e}:
-      +w = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w = {Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
       +n = W.Size(k)
       +j = Job(h, W.Tr.val(t), w, n, i, y, u, q)
       +fi = {Jb.ok.fi(x, j, ok) : W.Fits(i)}
@@ -298,12 +298,12 @@ def flat.lt(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>
       Tk.two(r => Ts.Finds(x, Room(), h, Fl.Val.write(W.Tr.val(t), n, i, y), r), x, 1n+q, False{}, Ta.Lt.test(), Rt.L(3n), Rt.L(1n), Scalar.code(), Tu.None.code(), Args(w, Tn.Wn(n), i, u), h, Tn.Wn(i), Tn.Wn(n), loc3(h, w, n, i, u), loc1(h, w, n, i, u), Ta.lt.is(i, n, fi, fk, False{}, e),
         Tu.none.run(x, 1n+q, Room(), Args(w, Tn.Wn(n), i, u), h, Jb.ok.live(x, j, ok), Fl.Val.write(W.Tr.val(t), n, i, y), Lk.put.out(k, t, ist, i, y, e)))
 
-def flat.eq(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +n: Nat, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k}, n, i, y, u, q)),
+def flat.eq(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +n: Nat, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, False{}}, n, i, y, u, q)),
   +sees: A.Dir.sees(ds, p, sh, es), +len: Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), +deep: Gc.Le(k, Nt.Flat.depth()), +has: Wt.Has(k, t, A.Els.tree(sh, k, s, es)), +ist: Ss.T(W.Tr.is(k, t)), z: Ae.Known(Nat.is_eq(n, W.Size(k)))) ->
-  Goal(x, h, W.Tr.val(t), Nt.Wd.arr{p, s, k}, n, i, y, u, q, Flat.code()):
+  Goal(x, h, W.Tr.val(t), Nt.Wd.arr{p, s, k, False{}}, n, i, y, u, q, Flat.code()):
   match z:
     case Inl{+e}:
-      +w = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w = {Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
       +j = Job(h, W.Tr.val(t), w, n, i, y, u, q)
       +fn = {Jb.ok.fn(x, j, ok) : W.Fits(n)}
       +fk = {Tn.fits.pow(k, Tv.deep.lt(k, deep)) : W.Fits(W.Size(k))}
@@ -312,7 +312,7 @@ def flat.eq(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>
         (%Equal.sym(Nat, n, W.Size(k), en) : Goal(x, h, W.Tr.val(t), w, _, i, y, u, q, Flat.in());
           flat.lt(x, fine, h, ds, f, p, s, k, sh, es, t, i, y, u, q, (%en : Jb.Ok(x, Job(h, W.Tr.val(t), w, _, i, y, u, q)); ok), sees, len, deep, has, ist, Ae.known(Nat.is_lt(i, W.Size(k))))))
     case Inr{+e}:
-      +w = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w = {Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
       +j = Job(h, W.Tr.val(t), w, n, i, y, u, q)
       +fn = {Jb.ok.fn(x, j, ok) : W.Fits(n)}
       +fk = {Tn.fits.pow(k, Tv.deep.lt(k, deep)) : W.Fits(W.Size(k))}
@@ -323,7 +323,7 @@ def flat(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, 
   match g:
     case Tuple{+ds, Tuple{+f, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+ew, Tuple{+sh, Tuple{+es, Tuple{+t, Tuple{+sees, Tuple{+len, Tuple{+deep, Tuple{+el, Tuple{+ea, Tuple{+ist, tree0}}}}}}}}}}}}}}}:
       +tree = {tree0 : {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree}}
-      +w1 = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w1 = {Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
       +ok1 = {(%ew : Jb.Ok(x, Job(h, v, _, n, i, y, u, q)); ok) : Jb.Ok(x, Job(h, v, w1, n, i, y, u, q))}
       %Equal.sym(Nt.Wd, w, w1, ew) : Goal(x, h, v, _, n, i, y, u, q, Code())
       %Equal.sym(Fl.Val, v, W.Tr.val(t), ea) : Goal(x, h, _, w1, n, i, y, u, q, Code())

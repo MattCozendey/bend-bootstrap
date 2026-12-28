@@ -95,7 +95,7 @@ def els.same(+r: Nat, es: List<&2, A.Row()>, fs: List<&2, A.Row()>, +ws: List<&2
 
 def Wd.sh(w: Nt.Wd) -> A.Sh:
   match w:
-    case Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, _}:
+    case Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, _, uw1715}:
       A.Sh{k, r, d}
     case _:
       A.Sh.one()
@@ -107,7 +107,7 @@ def sh.back(t: A.Sh, +b: Nat) -> {Wd.sh(A.Sh.wd(t, b)) == t : A.Sh}:
 
 def Wd.at(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, a}:
+    case Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, a, uw1716}:
       a
     case _:
       0n

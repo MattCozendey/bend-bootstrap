@@ -94,7 +94,7 @@ def out.below(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, h: Spots.out(
 def Moved(+lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd) -> Data:
   Sp.Alt(Sp.And({v == w : Nt.Wd}, Hd.Still(lo, hi, w)),
     Hp.Ex(Nt.Cell, t => Hp.Ex(Bool, d => Hp.Ex(Nat, a => Hp.Ex(Nat, b =>
-      Sp.And({w == Nt.Wd.ptr{t, d, a} : Nt.Wd}, Sp.And({v == Nt.Wd.ptr{t, d, b} : Nt.Wd}, Sp.And({Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd},
+      Sp.And({w == Nt.Wd.ptr{t, d, a, False{}} : Nt.Wd}, Sp.And({v == Nt.Wd.ptr{t, d, b, False{}} : Nt.Wd}, Sp.And({Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd},
         Sp.And(Sp.Le(lo, a), Sp.Le(1n+a, hi))))))))))
 
 # the n words from a on in h have become those from b on in m
@@ -129,41 +129,41 @@ def Sim(+lo: Nat, +hi: Nat, +top: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>,
 
 def ptr.kind(w: Nt.Wd) -> Nt.Cell:
   match w:
-    case Nt.Wd.ptr{t, _, _}:
+    case Nt.Wd.ptr{t, _, _, uw1742}:
       t
     case _:
       Nt.Cell.con{}
 
 def ptr.flag(w: Nt.Wd) -> Bool:
   match w:
-    case Nt.Wd.ptr{_, d, _}:
+    case Nt.Wd.ptr{_, d, _, uw1743}:
       d
     case _:
       False{}
 
 def ptr.adr(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.ptr{_, _, a}:
+    case Nt.Wd.ptr{_, _, a, uw1744}:
       a
     case Nt.Wd.fwd{a}:
       a
     case _:
       0n
 
-def same.kind(-t: Nt.Cell, -d: Bool, -a: Nat, -u: Nt.Cell, -e: Bool, -b: Nat, h: {Nt.Wd.ptr{t, d, a} == Nt.Wd.ptr{u, e, b} : Nt.Wd}) -> {t == u : Nt.Cell}:
-  Equal.cong(Nt.Wd, Nt.Cell, w => ptr.kind(w), Nt.Wd.ptr{t, d, a}, Nt.Wd.ptr{u, e, b}, h)
+def same.kind(-t: Nt.Cell, -d: Bool, -a: Nat, -u: Nt.Cell, -e: Bool, -b: Nat, h: {Nt.Wd.ptr{t, d, a, False{}} == Nt.Wd.ptr{u, e, b, False{}} : Nt.Wd}) -> {t == u : Nt.Cell}:
+  Equal.cong(Nt.Wd, Nt.Cell, w => ptr.kind(w), Nt.Wd.ptr{t, d, a, False{}}, Nt.Wd.ptr{u, e, b, False{}}, h)
 
-def same.flag(-t: Nt.Cell, -d: Bool, -a: Nat, -u: Nt.Cell, -e: Bool, -b: Nat, h: {Nt.Wd.ptr{t, d, a} == Nt.Wd.ptr{u, e, b} : Nt.Wd}) -> {d == e : Bool}:
-  Equal.cong(Nt.Wd, Bool, w => ptr.flag(w), Nt.Wd.ptr{t, d, a}, Nt.Wd.ptr{u, e, b}, h)
+def same.flag(-t: Nt.Cell, -d: Bool, -a: Nat, -u: Nt.Cell, -e: Bool, -b: Nat, h: {Nt.Wd.ptr{t, d, a, False{}} == Nt.Wd.ptr{u, e, b, False{}} : Nt.Wd}) -> {d == e : Bool}:
+  Equal.cong(Nt.Wd, Bool, w => ptr.flag(w), Nt.Wd.ptr{t, d, a, False{}}, Nt.Wd.ptr{u, e, b, False{}}, h)
 
-def same.adr(-t: Nt.Cell, -d: Bool, -a: Nat, -u: Nt.Cell, -e: Bool, -b: Nat, h: {Nt.Wd.ptr{t, d, a} == Nt.Wd.ptr{u, e, b} : Nt.Wd}) -> {a == b : Nat}:
-  Equal.cong(Nt.Wd, Nat, w => ptr.adr(w), Nt.Wd.ptr{t, d, a}, Nt.Wd.ptr{u, e, b}, h)
+def same.adr(-t: Nt.Cell, -d: Bool, -a: Nat, -u: Nt.Cell, -e: Bool, -b: Nat, h: {Nt.Wd.ptr{t, d, a, False{}} == Nt.Wd.ptr{u, e, b, False{}} : Nt.Wd}) -> {a == b : Nat}:
+  Equal.cong(Nt.Wd, Nat, w => ptr.adr(w), Nt.Wd.ptr{t, d, a, False{}}, Nt.Wd.ptr{u, e, b, False{}}, h)
 
 def same.fwd(-a: Nat, -b: Nat, h: {Nt.Wd.fwd{a} == Nt.Wd.fwd{b} : Nt.Wd}) -> {a == b : Nat}:
   Equal.cong(Nt.Wd, Nat, w => ptr.adr(w), Nt.Wd.fwd{a}, Nt.Wd.fwd{b}, h)
 
 # the kind of the first word of a cell does not change, so its size neither
-def size.ptr(t: Nt.Cell, -u: Nt.Cell, -d: Bool, -a: Nat, -b: Nat) -> {Nt.Op.size.of(t, Nt.Wd.ptr{u, d, a}) == Nt.Op.size.of(t, Nt.Wd.ptr{u, d, b}) : Maybe<&2, Nt.Wd>}:
+def size.ptr(t: Nt.Cell, -u: Nt.Cell, -d: Bool, -a: Nat, -b: Nat) -> {Nt.Op.size.of(t, Nt.Wd.ptr{u, d, a, False{}}) == Nt.Op.size.of(t, Nt.Wd.ptr{u, d, b, False{}}) : Maybe<&2, Nt.Wd>}:
   match t:
     case Nt.Cell.ctor{_, _}:
       {==}
@@ -184,8 +184,8 @@ def size.moved(+t: Nt.Cell, -lo: Nat, -hi: Nat, -f: List<&2, Nt.Wd>, -w: Nt.Wd, 
       %Equal.sym(Nt.Wd, v, w, e) : {Nt.Op.size.of(t, w) == Nt.Op.size.of(t, _) : Maybe<&2, Nt.Wd>}
       {==}
     case Inr{(+u, (+d, (+a, (+b, (e, (g, _))))))}:
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{u, d, a}, e) : {Nt.Op.size.of(t, _) == Nt.Op.size.of(t, v) : Maybe<&2, Nt.Wd>}
-      %Equal.sym(Nt.Wd, v, Nt.Wd.ptr{u, d, b}, g) : {Nt.Op.size.of(t, Nt.Wd.ptr{u, d, a}) == Nt.Op.size.of(t, _) : Maybe<&2, Nt.Wd>}
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{u, d, a, False{}}, e) : {Nt.Op.size.of(t, _) == Nt.Op.size.of(t, v) : Maybe<&2, Nt.Wd>}
+      %Equal.sym(Nt.Wd, v, Nt.Wd.ptr{u, d, b, False{}}, g) : {Nt.Op.size.of(t, Nt.Wd.ptr{u, d, a, False{}}) == Nt.Op.size.of(t, _) : Maybe<&2, Nt.Wd>}
       size.ptr(t, u, d, a, b)
 
 # Lookups
@@ -250,55 +250,55 @@ def Goes(+xs: Sp.Tree, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.
 def cell.marked(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +cs: List<&2, Sp.Spot>,
   +a: Nat, +b: Nat, +mark: {Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd}, +size: {Nt.Op.size.of(t, Nt.Mem.get(h, a)) == Some{Nt.Wd.num{Sp.Tree.count(xs)}} : Maybe<&2, Nt.Wd>}, +some: Sp.Le(1n, Sp.Tree.count(xs)),
   kids: Sp.Holds.list(xs, h, new, old, a), +pl: Place(a, Sp.Tree.count(xs), lo, hi, f, h, m, cs), ih: Goes(xs, lo, hi, f, h, m, new, old, cs)) ->
-  Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b}):
+  Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b, False{}}):
   match pl:
     case Inl{e}:
       +g = Equal.trans(Nt.Wd, Nt.Mem.get(h, a), Nt.Mem.get(f, a), Nt.Wd.fwd{b}, Equal.sym(Nt.Wd, Nt.Mem.get(f, a), Nt.Mem.get(h, a), e), mark)
-      K.ft(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b}), (%g : {Hd.Wd.is_fwd(_) == False{} : Bool};
+      K.ft(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b, False{}}), (%g : {Hd.Wd.is_fwd(_) == False{} : Bool};
         L.fst({Hd.Wd.is_fwd(Nt.Mem.get(h, a)) == False{} : Bool}, {Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(h, a), Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, Hd.first.quiet(xs, h, new, old, a, some, kids)) : {True{} == False{} : Bool}))
     case Inr{(+c, (mark2, (has, (young, mv))))}:
       +k = Sp.Tree.count(xs)
-      %same.fwd(c, b, Equal.trans(Nt.Wd, Nt.Wd.fwd{c}, Nt.Mem.get(f, a), Nt.Wd.fwd{b}, Equal.sym(Nt.Wd, Nt.Mem.get(f, a), Nt.Wd.fwd{c}, mark2), mark)) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, _})
+      %same.fwd(c, b, Equal.trans(Nt.Wd, Nt.Wd.fwd{c}, Nt.Mem.get(f, a), Nt.Wd.fwd{b}, Equal.sym(Nt.Wd, Nt.Mem.get(f, a), Nt.Wd.fwd{c}, mark2), mark)) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, _, False{}})
       Kp.cell.out(t, d, xs, m, Nil{}, cs, c, (Equal.trans(Maybe<&2, Nt.Wd>, Nt.Op.size.of(t, Nt.Mem.get(m, c)), Nt.Op.size.of(t, Nt.Mem.get(h, a)), Some{Nt.Wd.num{k}},
           Equal.sym(Maybe<&2, Nt.Wd>, Nt.Op.size.of(t, Nt.Mem.get(h, a)), Nt.Op.size.of(t, Nt.Mem.get(m, c)), size.moved(t, lo, hi, f, Nt.Mem.get(h, a), Nt.Mem.get(m, c), moves.first(k, lo, hi, f, h, a, m, c, some, mv))), size),
         (some, Inr{Inl{(has, (%Equal.sym(List<&2, Sp.Spot>, Sp.Spots.gen(cs, c), cs, Wr.gen.all(cs, c, young)) : Sp.Holds.list(xs, m, Nil{}, _, c); ih(a, c, mv, kids) : Sp.Holds.list(xs, m, Nil{}, Sp.Spots.gen(cs, c), c)))}})))
 
 def cell.moved(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +lo: Nat, +hi: Nat, +top: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +cs: List<&2, Sp.Spot>,
   +sim: Sim(lo, hi, top, f, h, m, new, old, cs), +a: Nat, +b: Nat, +mark: {Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd}, +from: Sp.Le(lo, a), +to: Sp.Le(1n+a, hi),
-  c: Kp.Cell.in(t, xs, h, new, old, a), ih: Goes(xs, lo, hi, f, h, m, new, old, cs)) -> Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b}):
+  c: Kp.Cell.in(t, xs, h, new, old, a), ih: Goes(xs, lo, hi, f, h, m, new, old, cs)) -> Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b, False{}}):
   (+low, (fn, (fo, (pl, _)))) = sim
   (+size, (+some, wh)) = c
   match wh:
     case Inl{(+has, kids)}:
       cell.marked(t, d, xs, lo, hi, f, h, m, new, old, cs, a, b, mark, size, some, kids, place.at(new, a, Sp.Tree.count(xs), lo, hi, f, h, m, cs, pl, has), ih)
     case Inr{Inl{(+has, _)}}:
-      still.no(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b}), lo, hi, a, 1n, {==}, out.first(lo, hi, a, Sp.Tree.count(xs), some, out.has(old, lo, hi, top, a, Sp.Tree.count(xs), fo, has)), from, to)
+      still.no(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b, False{}}), lo, hi, a, 1n, {==}, out.first(lo, hi, a, Sp.Tree.count(xs), some, out.has(old, lo, hi, top, a, Sp.Tree.count(xs), fo, has)), from, to)
     case Inr{Inr{(_, (+g, _))}}:
-      K.ff(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b}), K.le.trans(4n, lo, Rt.Bottom.frame(), low, (%g : Sp.Le(lo, _); from : Sp.Le(lo, Rt.Bottom.frame()))))
+      K.ff(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b, False{}}), K.le.trans(4n, lo, Rt.Bottom.frame(), low, (%g : Sp.Le(lo, _); from : Sp.Le(lo, Rt.Bottom.frame()))))
 
 # a cell that has not moved
 def cell.still(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +lo: Nat, +hi: Nat, +top: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +cs: List<&2, Sp.Spot>,
-  +sim: Sim(lo, hi, top, f, h, m, new, old, cs), +a: Nat, +still: Sp.Alt(Sp.Le(1n+a, lo), Sp.Le(hi, a)), c: Kp.Cell.in(t, xs, h, new, old, a)) -> Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, a}):
+  +sim: Sim(lo, hi, top, f, h, m, new, old, cs), +a: Nat, +still: Sp.Alt(Sp.Le(1n+a, lo), Sp.Le(hi, a)), c: Kp.Cell.in(t, xs, h, new, old, a)) -> Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, a, False{}}):
   (_, (fn, (_, (_, keeps)))) = sim
   (+size, (+some, wh)) = c
   match wh:
     case Inl{(+has, _)}:
-      still.no(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, a}), lo, hi, a, Sp.Tree.count(xs), some, still, Wr.has.start(new, lo, hi, a, Sp.Tree.count(xs), fn, has), Wr.has.end(new, lo, hi, a, Sp.Tree.count(xs), fn, has))
+      still.no(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, a, False{}}), lo, hi, a, Sp.Tree.count(xs), some, still, Wr.has.start(new, lo, hi, a, Sp.Tree.count(xs), fn, has), Wr.has.end(new, lo, hi, a, Sp.Tree.count(xs), fn, has))
     case Inr{wh2}:
-      Hp.keep(Sp.Tree.cell{t, d, xs}, h, Nil{}, old, m, Nil{}, cs, keeps, Nt.Wd.ptr{t, d, a}, Kp.cell.out(t, d, xs, h, Nil{}, old, a, (size, (some, Inr{wh2}))))
+      Hp.keep(Sp.Tree.cell{t, d, xs}, h, Nil{}, old, m, Nil{}, cs, keeps, Nt.Wd.ptr{t, d, a, False{}}, Kp.cell.out(t, d, xs, h, Nil{}, old, a, (size, (some, Inr{wh2}))))
 
 def cell.sim(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +lo: Nat, +hi: Nat, +top: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +cs: List<&2, Sp.Spot>,
-  +sim: Sim(lo, hi, top, f, h, m, new, old, cs), +w: Nt.Wd, +v: Nt.Wd, link: Moved(lo, hi, f, w, v), c: Hp.Ex(Nat, a => Sp.And({w == Nt.Wd.ptr{t, d, a} : Nt.Wd}, Kp.Cell.in(t, xs, h, new, old, a))),
+  +sim: Sim(lo, hi, top, f, h, m, new, old, cs), +w: Nt.Wd, +v: Nt.Wd, link: Moved(lo, hi, f, w, v), c: Hp.Ex(Nat, a => Sp.And({w == Nt.Wd.ptr{t, d, a, False{}} : Nt.Wd}, Kp.Cell.in(t, xs, h, new, old, a))),
   ih: Goes(xs, lo, hi, f, h, m, new, old, cs)) -> Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, v):
   match link c:
     case Inl{Tuple{e, s}} Tuple{+a, Tuple{+g, c0}}:
-      %Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, d, a}, Equal.trans(Nt.Wd, v, w, Nt.Wd.ptr{t, d, a}, e, g)) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, _)
-      cell.still(t, d, xs, lo, hi, top, f, h, m, new, old, cs, sim, a, (%g : Hd.Still(lo, hi, _); s : Hd.Still(lo, hi, Nt.Wd.ptr{t, d, a})), c0)
+      %Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, d, a, False{}}, Equal.trans(Nt.Wd, v, w, Nt.Wd.ptr{t, d, a, False{}}, e, g)) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, _)
+      cell.still(t, d, xs, lo, hi, top, f, h, m, new, old, cs, sim, a, (%g : Hd.Still(lo, hi, _); s : Hd.Still(lo, hi, Nt.Wd.ptr{t, d, a, False{}})), c0)
     case Inr{Tuple{+u, Tuple{+e, Tuple{+a, Tuple{+b, Tuple{+i, Tuple{j, Tuple{mark, Tuple{from, to}}}}}}}}} Tuple{+a2, Tuple{+g, c0}}:
-      +same = Equal.trans(Nt.Wd, Nt.Wd.ptr{u, e, a}, w, Nt.Wd.ptr{t, d, a2}, Equal.sym(Nt.Wd, w, Nt.Wd.ptr{u, e, a}, i), g)
-      %Equal.sym(Nt.Wd, v, Nt.Wd.ptr{u, e, b}, j) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, _)
-      %Equal.sym(Nt.Cell, u, t, same.kind(u, e, a, t, d, a2, same)) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{_, e, b})
-      %Equal.sym(Bool, e, d, same.flag(u, e, a, t, d, a2, same)) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, _, b})
+      +same = Equal.trans(Nt.Wd, Nt.Wd.ptr{u, e, a, False{}}, w, Nt.Wd.ptr{t, d, a2, False{}}, Equal.sym(Nt.Wd, w, Nt.Wd.ptr{u, e, a, False{}}, i), g)
+      %Equal.sym(Nt.Wd, v, Nt.Wd.ptr{u, e, b, False{}}, j) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, _)
+      %Equal.sym(Nt.Cell, u, t, same.kind(u, e, a, t, d, a2, same)) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{_, e, b, False{}})
+      %Equal.sym(Bool, e, d, same.flag(u, e, a, t, d, a2, same)) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, _, b, False{}})
       cell.moved(t, d, xs, lo, hi, top, f, h, m, new, old, cs, sim, a, b, mark, from, to,
         (%Equal.sym(Nat, a, a2, same.adr(u, e, a, t, d, a2, same)) : Kp.Cell.in(t, xs, h, new, old, _); c0 : Kp.Cell.in(t, xs, h, new, old, a)), ih)
 

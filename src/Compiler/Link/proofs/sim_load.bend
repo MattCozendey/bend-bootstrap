@@ -39,8 +39,8 @@ def low.is(-n: Nu.Nums, -x: Nt.Wd, -hx: U32, -lx: U32, -a: Nat, w: Re.Whole(n, x
 # the word i of the cell at the word x
 def load(x: Nt.Wd, +p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hx: U32, +lx: U32, +r: Pc.Ready(p), +w: Nt.Wd, +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Mem.load(m, pages, x, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
   match x:
-    case Nt.Wd.ptr{+t, +d, +a}:
-      Sr.load.adr(p, a, i, ps, st, h, l, hx, lx, r, w, hp, ws, m, gs, pages, few, s, low.is(Pc.Pl.n(p), Nt.Wd.ptr{t, d, a}, hx, lx, a, rx, Ot.cell.lo(t, d, a, Pc.Pl.n(p))), e)
+    case Nt.Wd.ptr{+t, +d, +a, +uw1669}:
+      Sr.load.adr(p, a, i, ps, st, h, l, hx, lx, r, w, hp, ws, m, gs, pages, few, s, low.is(Pc.Pl.n(p), Nt.Wd.ptr{t, d, a, uw1669}, hx, lx, a, rx, Ot.cell.lo(t, d, a, Pc.Pl.n(p))), e)
     case Nt.Wd.ctor{_}:
       K.none.some(Nt.Wd, Sr.Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w), w, e)
     case Nt.Wd.odd{_}:
@@ -79,7 +79,7 @@ def load(x: Nt.Wd, +p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l:
       K.none.some(Nt.Wd, Sr.Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w), w, e)
     case Nt.Wd.flat{_, _}:
       K.none.some(Nt.Wd, Sr.Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w), w, e)
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       K.none.some(Nt.Wd, Sr.Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w), w, e)
 
 # Bytes
@@ -111,7 +111,7 @@ def raw.at(m: Maybe<&2, Word(8n)>, +bs: Re.Bs(), +i: Nat, -w: Nt.Wd, +v: Word(64
 # what Native reads: the byte i of a word of bytes
 def raw.is(g: Nt.Wd, +i: Nat, -w: Nt.Wd, -n: Nu.Nums, +v: Word(64n), h: Re.Is(n, g, H.hi(v), H.lo(v)), e: {Nt.Raw.get(Some{g}, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Some{Nt.Wd.word{8n, Mw.nth(i, 8n, v)}} == Some{w} : Maybe<&2, Nt.Wd>}:
   match g:
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       K.none.some(Nt.Wd, {Some{Nt.Wd.word{8n, Mw.nth(i, 8n, v)}} == Some{w} : Maybe<&2, Nt.Wd>}, w, e)
     case Nt.Wd.ctor{_}:
       K.none.some(Nt.Wd, {Some{Nt.Wd.word{8n, Mw.nth(i, 8n, v)}} == Some{w} : Maybe<&2, Nt.Wd>}, w, e)
@@ -152,7 +152,7 @@ def raw.is(g: Nt.Wd, +i: Nat, -w: Nt.Wd, -n: Nu.Nums, +v: Word(64n), h: Re.Is(n,
       raw.at(List.get(&2, Word(8n), bs, i), bs, i, w, v, (%H.eta(v) : Re.Bytes(bs, 0n, _); q : Re.Bytes(bs, 0n, v)), {==}, e)
     case Nt.Wd.flat{_, _}:
       K.none.some(Nt.Wd, {Some{Nt.Wd.word{8n, Mw.nth(i, 8n, v)}} == Some{w} : Maybe<&2, Nt.Wd>}, w, e)
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       K.none.some(Nt.Wd, {Some{Nt.Wd.word{8n, Mw.nth(i, 8n, v)}} == Some{w} : Maybe<&2, Nt.Wd>}, w, e)
 
 # the code after the two words of Nt.Exp.byte
@@ -250,7 +250,7 @@ def byte.of(+b: Nat, +c: Nat, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +
 
 def byte.y(y: Nt.Wd, +b: Nat, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hx: U32, +lx: U32, +hy: U32, +ly: U32, +r: Pc.Ready(p), +w: Nt.Wd, +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.adr{b}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Exp.byte.run(m, pages, Some{Nt.Wd.adr{b}}, Some{y}) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, w):
   match y:
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       K.none.some(Nt.Wd, Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, w), w, e)
     case Nt.Wd.ctor{_}:
       K.none.some(Nt.Wd, Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, w), w, e)
@@ -290,13 +290,13 @@ def byte.y(y: Nt.Wd, +b: Nat, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +
       K.none.some(Nt.Wd, Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, w), w, e)
     case Nt.Wd.flat{_, _}:
       K.none.some(Nt.Wd, Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, w), w, e)
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       K.none.some(Nt.Wd, Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, w), w, e)
 
 # the byte y after the address x
 def byte(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hx: U32, +lx: U32, +hy: U32, +ly: U32, +r: Pc.Ready(p), +w: Nt.Wd, +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Exp.byte.run(m, pages, Some{x}, Some{y}) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, w):
   match x:
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       K.none.some(Nt.Wd, Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, w), w, e)
     case Nt.Wd.ctor{_}:
       K.none.some(Nt.Wd, Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, w), w, e)
@@ -336,5 +336,5 @@ def byte(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +
       K.none.some(Nt.Wd, Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, w), w, e)
     case Nt.Wd.flat{_, _}:
       K.none.some(Nt.Wd, Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, w), w, e)
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       K.none.some(Nt.Wd, Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, w), w, e)

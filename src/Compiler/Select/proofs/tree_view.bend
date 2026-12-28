@@ -30,7 +30,7 @@ import ./tree_flow.bend as Tf
 # ---------
 
 def Flat(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +w: Nt.Wd) -> Data:
-  Hp.Ex(List<&2, A.Blk>, ds => K.P2(Nd.Flats(x, h, ds), Hp.Ex(Nat, p => Hp.Ex(Nat, s => Hp.Ex(Nat, k => K.P2({w == Nt.Wd.arr{p, s, k} : Nt.Wd},
+  Hp.Ex(List<&2, A.Blk>, ds => K.P2(Nd.Flats(x, h, ds), Hp.Ex(Nat, p => Hp.Ex(Nat, s => Hp.Ex(Nat, k => K.P2({w == Nt.Wd.arr{p, s, k, False{}} : Nt.Wd},
     Hp.Ex(A.Sh, sh => Hp.Ex(List<&2, A.Row()>, es => Hp.Ex(W.Tr, t => Fa.Opened(v, ds, p, s, k, sh, es, t))))))))))
 
 # w is not a flat array
@@ -67,7 +67,7 @@ def word.fit(u: U32) -> {Maybe.bind(&2, Nt.Wd, Nt.Wd, Some{Nt.Number.wd(Nt.Numbe
       {==}
 
 # the runtime's count of a flat array
-def count(+p: Nat, +s: Nat, +k: Nat, +y: Nt.Wd) -> {Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{p, s, k}, y) == Some{Tn.Wn(W.Size(k))} : Maybe<&2, Nt.Wd>}:
+def count(+p: Nat, +s: Nat, +k: Nat, +y: Nt.Wd) -> {Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{p, s, k, False{}}, y) == Some{Tn.Wn(W.Size(k))} : Maybe<&2, Nt.Wd>}:
   word.fit(U.U(W.Size(k)))
 
 def depth(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t))) -> {Fl.Val.depth(W.Tr.val(t)) == Some{k} : Maybe<&2, Nat>}:

@@ -59,7 +59,7 @@ def ptr(t: Nt.Cell, -d: Bool, -a: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Pt
 
 def word(w: Nt.Wd, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Wd.put(w, ps), n)) -> K.P2(La.Wd.labs(n, w), Us.Knows(ps, n)):
   match w:
-    case Nt.Wd.ptr{t, +d, +a}:
+    case Nt.Wd.ptr{t, +d, +a, +uw810}:
       ptr(t, d, Em.Eight(a), ps, n, h)
     case Nt.Wd.ctor{_}:
       h
@@ -99,7 +99,7 @@ def word(w: Nt.Wd, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Wd.put(w, ps), n)) -> 
       (Unit{}, h)
     case Nt.Wd.flat{_, _}:
       (Unit{}, h)
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       (Unit{}, h)
 
 # Fields
@@ -799,8 +799,8 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: U
       plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.op{o2, x2, y2}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.op{o2, x2, y2}, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.if{+o2, +x2, +y2, +a2, +b2}:
       plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.if{o2, x2, y2, a2, b2}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.if{o2, x2, y2, a2, b2}, at, ps), h), iy)
-    case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2}}:
-      plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2, +uw811}}:
+      plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw811}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw811}}, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.ctor{+k2}}:
       plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.ctor{k2}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ctor{k2}}, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.odd{+k2}}:
@@ -851,8 +851,8 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: U
       plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.op{o2, x2, y2}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.op{o2, x2, y2}, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.if{+o2, +x2, +y2, +a2, +b2}:
       plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.if{o2, x2, y2, a2, b2}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.if{o2, x2, y2, a2, b2}, at, ps), h), iy)
-    case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2}}:
-      plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2, +uw812}}:
+      plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw812}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw812}}, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.imm{Nt.Wd.ctor{+k2}}:
       plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.ctor{k2}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ctor{k2}}, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.imm{Nt.Wd.odd{+k2}}:
@@ -947,8 +947,8 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: U
       plain(Nt.Op.plus{}, x, Nt.Exp.op{o2, x2, y2}, at, ps, n, ix(After(Nt.Op.plus{}, Nt.Exp.op{o2, x2, y2}, at, ps), h), iy)
     case Nt.Op.plus{} Nt.Exp.if{+o2, +x2, +y2, +a2, +b2}:
       plain(Nt.Op.plus{}, x, Nt.Exp.if{o2, x2, y2, a2, b2}, at, ps, n, ix(After(Nt.Op.plus{}, Nt.Exp.if{o2, x2, y2, a2, b2}, at, ps), h), iy)
-    case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2}}:
-      plain(Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, at, ps, n, ix(After(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, at, ps), h), iy)
+    case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2, +uw813}}:
+      plain(Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw813}}, at, ps, n, ix(After(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw813}}, at, ps), h), iy)
     case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.ctor{+k2}}:
       plain(Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.ctor{k2}}, at, ps, n, ix(After(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ctor{k2}}, at, ps), h), iy)
     case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.odd{+k2}}:
@@ -999,8 +999,8 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: U
       plain(Nt.Op.minus{}, x, Nt.Exp.op{o2, x2, y2}, at, ps, n, ix(After(Nt.Op.minus{}, Nt.Exp.op{o2, x2, y2}, at, ps), h), iy)
     case Nt.Op.minus{} Nt.Exp.if{+o2, +x2, +y2, +a2, +b2}:
       plain(Nt.Op.minus{}, x, Nt.Exp.if{o2, x2, y2, a2, b2}, at, ps, n, ix(After(Nt.Op.minus{}, Nt.Exp.if{o2, x2, y2, a2, b2}, at, ps), h), iy)
-    case Nt.Op.minus{} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2}}:
-      plain(Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, at, ps, n, ix(After(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, at, ps), h), iy)
+    case Nt.Op.minus{} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2, +uw814}}:
+      plain(Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw814}}, at, ps, n, ix(After(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw814}}, at, ps), h), iy)
     case Nt.Op.minus{} Nt.Exp.imm{Nt.Wd.ctor{+k2}}:
       plain(Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.ctor{k2}}, at, ps, n, ix(After(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ctor{k2}}, at, ps), h), iy)
     case Nt.Op.minus{} Nt.Exp.imm{Nt.Wd.odd{+k2}}:
@@ -1057,14 +1057,14 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: U
       plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.flat{+ws, +pg}}:
       plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, at, ps), h), iy)
-    case Nt.Op.minus{} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
-      plain(Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps, n, ix(After(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps), h), iy)
-    case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
-      plain(Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps, n, ix(After(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps), h), iy)
-    case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
-      plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps), h), iy)
-    case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
-      plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps), h), iy)
+    case Nt.Op.minus{} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx, +uw815}}:
+      plain(Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw815}}, at, ps, n, ix(After(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw815}}, at, ps), h), iy)
+    case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx, +uw816}}:
+      plain(Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw816}}, at, ps, n, ix(After(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw816}}, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx, +uw817}}:
+      plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw817}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw817}}, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx, +uw818}}:
+      plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw818}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw818}}, at, ps), h), iy)
     case Nt.Op.mul{} +y0:
       plain(Nt.Op.mul{}, x, y0, at, ps, n, ix(After(Nt.Op.mul{}, y0, at, ps), h), iy)
     case Nt.Op.num{} +y0:

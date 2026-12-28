@@ -224,7 +224,7 @@ law pointer:
   for +w: Nt.Wd
   for +holds: Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, old, w)
   exs a: Nat
-  {w == Nt.Wd.ptr{t, d, a} : Nt.Wd}
+  {w == Nt.Wd.ptr{t, d, a, False{}} : Nt.Wd}
 
 # LAW: the word i of a cell is in the memory, and holds the tree i. Only the
 # bottom frame has words that are no values
@@ -468,7 +468,7 @@ law up.holds:
   for +size: {Nt.Op.size.of(t, Nt.Mem.get(m, Sp.Regs.hp(r))) == Some{Nt.Wd.num{Sp.Tree.count(xs)}} : Maybe<&2, Nt.Wd>}
   for +some: Sp.Le(1n, Sp.Tree.count(xs))
   Sp.Holds(Sp.Tree.cell{t, d, xs}, m, New.add(Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, new),
-    Old.add(Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old), Nt.Wd.ptr{t, d, Sp.Regs.hp(r)})
+    Old.add(Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old), Nt.Wd.ptr{t, d, Sp.Regs.hp(r), False{}})
 
 law set.hp:
   for +m: List<&2, Nt.Wd>
@@ -550,9 +550,9 @@ def Cell.made(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.
   +m2 = Nt.Mem.put(ws, m, a)
   +r2 = Regs.at(r, Nat.add(n, a))
   +d = Nt.Cell.is_data(t, ws)
-  Sp.And({Nt.State.cell(State.of(m, r, g), t, ws) == Nt.Made{Nt.Wd.ptr{t, d, a}, State.of(m2, r2, g)} : Nt.Made},
+  Sp.And({Nt.State.cell(State.of(m, r, g), t, ws) == Nt.Made{Nt.Wd.ptr{t, d, a, False{}}, State.of(m2, r2, g)} : Nt.Made},
     Sp.And(Live(y, q, max, r2, g, new2, old2), Sp.And(Keeps(m, new, old, m2, new2, old2),
-      Sp.Holds(Sp.Tree.cell{t, d, xs}, m2, new2, old2, Nt.Wd.ptr{t, d, a}))))
+      Sp.Holds(Sp.Tree.cell{t, d, xs}, m2, new2, old2, Nt.Wd.ptr{t, d, a, False{}}))))
 
 law cell:
   for +y: Rt.Layout

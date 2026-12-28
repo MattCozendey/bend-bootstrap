@@ -333,8 +333,8 @@ def app(+d: Bool, f: Nt.Exp, -x: Nt.Exp, -k: Nt.Exp, -xs: N.Keys(), hf: E.Exp.on
       app.any(d, Nt.Exp.op{a, b, c}, x, k, xs, hf, hx, hk)
     case Nt.Exp.if{+a, +b, +c, +i, +j}:
       app.any(d, Nt.Exp.if{a, b, c, i, j}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.ptr{+a, +b, +c}}:
-      app.any(d, Nt.Exp.imm{Nt.Wd.ptr{a, b, c}}, x, k, xs, hf, hx, hk)
+    case Nt.Exp.imm{Nt.Wd.ptr{+a, +b, +c, +uw19}}:
+      app.any(d, Nt.Exp.imm{Nt.Wd.ptr{a, b, c, uw19}}, x, k, xs, hf, hx, hk)
     case Nt.Exp.imm{Nt.Wd.ctor{+a}}:
       app.any(d, Nt.Exp.imm{Nt.Wd.ctor{a}}, x, k, xs, hf, hx, hk)
     case Nt.Exp.imm{Nt.Wd.odd{+a}}:
@@ -371,8 +371,8 @@ def app(+d: Bool, f: Nt.Exp, -x: Nt.Exp, -k: Nt.Exp, -xs: N.Keys(), hf: E.Exp.on
       app.any(d, Nt.Exp.imm{Nt.Wd.raw{a}}, x, k, xs, hf, hx, hk)
     case Nt.Exp.imm{Nt.Wd.flat{+ws, +pg}}:
       app.any(d, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
-      app.any(d, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, x, k, xs, hf, hx, hk)
+    case Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx, +uw20}}:
+      app.any(d, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw20}}, x, k, xs, hf, hx, hk)
 
 def eval(-e: Nt.Exp, -k: Nt.Exp, -xs: N.Keys(), +h: E.Exp.only(e, xs), +g: E.Exp.only(k, xs)) -> E.Ins.only(Sl.Ins.eval(e, k), xs):
   (Unit{}, (h, (Unit{}, (give(e, k, xs, h, g), (Unit{}, (h, (Unit{}, ((exp.code(e, xs, h), (h, (g, Unit{}))), (Unit{}, (h, (g, Unit{})))))))))))

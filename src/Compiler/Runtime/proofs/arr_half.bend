@@ -152,9 +152,9 @@ def in.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: 
 
 # LAW: a word can be an array that is there
 def fit(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +flat: A.Flat.is(f, ds, max), h: A.Arr(ds, a, s, k, z)) ->
-  {Nt.Wd.fit(Nt.Wd.arr{a, s, k}) == Some{Nt.Wd.arr{a, s, k}} : Maybe<&2, Nt.Wd>}:
+  {Nt.Wd.fit(Nt.Wd.arr{a, s, k, False{}}) == Some{Nt.Wd.arr{a, s, k, False{}}} : Maybe<&2, Nt.Wd>}:
   (+t, (+ea, (+sees, (+le, (+at, _))))) = h
-  O.fit.yes(Nt.Wd.arr{a, s, k}, Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), K.and.i(Nt.Nat.fits8(a), Nt.Flat.fits(s, k),
+  O.fit.yes(Nt.Wd.arr{a, s, k, False{}}, Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), K.and.i(Nt.Nat.fits8(a), Nt.Flat.fits(s, k),
     Ft.eight(a, A.Flat.end(f), As.flat.cap(f, ds, max, hm, flat), in.sees(f, ds, max, a, t, ea, As.flat.cap(f, ds, max, hm, flat), flat, sees)), fits.of(f, ds, max, a, t, ea, s, k, flat, sees, le, at)))
 
 # The halves
@@ -215,8 +215,8 @@ def Half.op(first: Bool) -> Nt.Op:
     case False{}:
       Nt.Op.right{}
 
-def half.op(first: Bool, +a: Nat, +s: Nat, +k: Nat, h: {Nt.Wd.fit(Nt.Wd.arr{a, Half(k, s, first), k}) == Some{Nt.Wd.arr{a, Half(k, s, first), k}} : Maybe<&2, Nt.Wd>}) ->
-  {Nt.Op.run(Half.op(first), Nt.Wd.arr{a, s, 1n+k}, Nt.Wd.none{}) == Some{Nt.Wd.arr{a, Half(k, s, first), k}} : Maybe<&2, Nt.Wd>}:
+def half.op(first: Bool, +a: Nat, +s: Nat, +k: Nat, h: {Nt.Wd.fit(Nt.Wd.arr{a, Half(k, s, first), k, False{}}) == Some{Nt.Wd.arr{a, Half(k, s, first), k, False{}}} : Maybe<&2, Nt.Wd>}) ->
+  {Nt.Op.run(Half.op(first), Nt.Wd.arr{a, s, 1n+k, False{}}, Nt.Wd.none{}) == Some{Nt.Wd.arr{a, Half(k, s, first), k, False{}}} : Maybe<&2, Nt.Wd>}:
   match first:
     case True{}:
       h

@@ -125,8 +125,8 @@ def shr(+h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +n: Nat, +f: W.Fits(n), +
 def sub(+h: Ss.Here, +e: Nt.Exp, +f: Nt.Exp, +ls: List<&2, Nt.Wd>, +i: Nat, +j: Nat, le: W.T(Nat.is_le(j, i)), g1: Exp.is(h, e, ls, Tn.Wn(i)), g2: Exp.is(h, f, ls, Tn.Wn(j))) -> Exp.is(h, Rt.Op.u32(Nt.Prim.u32_sub{}, e, f), ls, Tn.Wn(Nat.sub(i, j))):
   Rk.exp.op(h, Nt.Op.prim{Nt.Prim.u32_sub{}}, e, f, ls, Tn.Wn(i), Tn.Wn(j), Some{Tn.Wn(Nat.sub(i, j))}, g1, g2, Tn.op.sub(i, j, le))
 
-def count(+h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +p: Nat, +s: Nat, +k: Nat, g: Exp.is(h, e, ls, Nt.Wd.arr{p, s, k})) -> Exp.is(h, Sl.Exp.count(e), ls, Tn.Wn(W.Size(k))):
-  Rk.exp.op(h, Nt.Op.count{}, e, Sl.Exp.any(), ls, Nt.Wd.arr{p, s, k}, Nt.Wd.none{}, Some{Tn.Wn(W.Size(k))}, g, imm(h, Nt.Wd.none{}, ls), Tv.count(p, s, k, Nt.Wd.none{}))
+def count(+h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +p: Nat, +s: Nat, +k: Nat, g: Exp.is(h, e, ls, Nt.Wd.arr{p, s, k, False{}})) -> Exp.is(h, Sl.Exp.count(e), ls, Tn.Wn(W.Size(k))):
+  Rk.exp.op(h, Nt.Op.count{}, e, Sl.Exp.any(), ls, Nt.Wd.arr{p, s, k, False{}}, Nt.Wd.none{}, Some{Tn.Wn(W.Size(k))}, g, imm(h, Nt.Wd.none{}, ls), Tv.count(p, s, k, Nt.Wd.none{}))
 
 # Cells
 # -----
@@ -144,7 +144,7 @@ def Node.test() -> Nt.Test:
 def Celled(+v: Fl.Val, +w: Nt.Wd) -> Data:
   Hp.Ex(Nat, a => {w == Sv.Val.cell(v, a) : Nt.Wd})
 
-def arr.not(-g: Data, +w: Nt.Wd, +b: Nat, +s: Nat, +n: Nat, deep: Tv.Deep(w), e: {w == Nt.Wd.arr{b, s, n} : Nt.Wd}) -> g:
+def arr.not(-g: Data, +w: Nt.Wd, +b: Nat, +s: Nat, +n: Nat, deep: Tv.Deep(w), e: {w == Nt.Wd.arr{b, s, n, False{}} : Nt.Wd}) -> g:
   K.ft(g, K.some.inj(Bool, True{}, False{}, (%e : {Nt.Test.run(Nt.Test.arr{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; deep)))
 
 def celled.of(+v: Fl.Val, +w: Nt.Wd, +a: Sv.Ad, deep: Tv.Deep(Sv.Val.word(v, a)), +e: {w == Sv.Val.word(v, a) : Nt.Wd}, s: Sk.Stands(Sv.Val.word(v, a), Sv.Val.cell(v, Sv.Ad.a(a)), Sv.Val.cell(v, 0n), Sv.View.label(Fl.Val.view(v)))) -> Celled(v, w):

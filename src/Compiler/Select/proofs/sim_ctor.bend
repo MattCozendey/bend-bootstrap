@@ -356,7 +356,7 @@ def bits.ctor(n: Nat, +k1: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +w: Nt.Wd
     case 0n:
       {==}
     case 1n+(+p):
-      Sv.either(u => {Nt.Test.calc(Nt.Test.bits{}, w, u) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k1, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k1, 1n+p}, d, Sv.Ad.a(a)}, {==}, b => s => k => {==})
+      Sv.either(u => {Nt.Test.calc(Nt.Test.bits{}, w, u) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k1, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k1, 1n+p}, d, Sv.Ad.a(a), False{}}, {==}, b => s => k => {==})
 
 def bits.fun(n: Nat, +f1: Nt.Fn, +xs: Gc.Tree, +w: Nt.Wd, +a: Sv.Ad) -> {Nt.Test.calc(Nt.Test.bits{}, w, Sv.Tree.word(Re.Held.tree(n, Nt.Wd.fun{f1}, Nt.Cell.fun{}, f1, xs), a)) == Some{False{}} : Maybe<&2, Bool>}:
   match n:

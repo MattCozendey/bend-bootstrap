@@ -74,7 +74,7 @@ def same.num(w: Maybe<&2, Nt.Wd>, -f: Nat -> Nt.Res, -g: Nat -> Nt.Res, h: @+x: 
       same.refl(Nt.Res.wrong{})
     case Some{Nt.Wd.num{+n}}:
       h(n)
-    case Some{Nt.Wd.ptr{_, _, _}}:
+    case Some{Nt.Wd.ptr{_, _, _, _}}:
       same.refl(Nt.Res.wrong{})
     case Some{Nt.Wd.ctor{_}}:
       same.refl(Nt.Res.wrong{})
@@ -112,7 +112,7 @@ def same.num(w: Maybe<&2, Nt.Wd>, -f: Nat -> Nt.Res, -g: Nat -> Nt.Res, h: @+x: 
       same.refl(Nt.Res.wrong{})
     case Some{Nt.Wd.flat{_, _}}:
       same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.arr{_, _, _}}:
+    case Some{Nt.Wd.arr{_, _, _, _}}:
       same.refl(Nt.Res.wrong{})
 
 def same.byte(w: Maybe<&2, Nt.Wd>, -f: Word(8n) -> Nt.Res, -g: Word(8n) -> Nt.Res, h: @+x: Word(8n) -> Same(f(x), g(x))) -> Same(Nt.Res.byte(w, f), Nt.Res.byte(w, g)):
@@ -139,7 +139,7 @@ def same.byte(w: Maybe<&2, Nt.Wd>, -f: Word(8n) -> Nt.Res, -g: Word(8n) -> Nt.Re
       same.refl(Nt.Res.wrong{})
     case Some{Nt.Wd.word{7n, _}}:
       same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.ptr{_, _, _}}:
+    case Some{Nt.Wd.ptr{_, _, _, _}}:
       same.refl(Nt.Res.wrong{})
     case Some{Nt.Wd.ctor{_}}:
       same.refl(Nt.Res.wrong{})
@@ -177,7 +177,7 @@ def same.byte(w: Maybe<&2, Nt.Wd>, -f: Word(8n) -> Nt.Res, -g: Word(8n) -> Nt.Re
       same.refl(Nt.Res.wrong{})
     case Some{Nt.Wd.flat{_, _}}:
       same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.arr{_, _, _}}:
+    case Some{Nt.Wd.arr{_, _, _, _}}:
       same.refl(Nt.Res.wrong{})
 
 def same.goto.if(b: Bool, +c: Nt.Ins, -f: Nt.Ins -> Nt.Res, -g: Nt.Ins -> Nt.Res, h: @+x: Nt.Ins -> Same(f(x), g(x))) -> Same(Nt.Res.goto.if(b, c, f), Nt.Res.goto.if(b, c, g)):

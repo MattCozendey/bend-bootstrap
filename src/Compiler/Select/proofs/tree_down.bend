@@ -456,19 +456,19 @@ def cell.halves(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j),
     case False{}:
       Tk.node.part(False{}, x, fine, k, live, a, c, Jb.J.w(j), deep, (%ev : Ss.Here.holds(k, Re.Tree.of(_), Jb.J.w(j)); Sh.keep(2n, Jb.J.h(j), k, after, Re.Tree.of(Jb.J.v(j)), Jb.J.w(j), Jb.ok.v(x, j, ok))), Rt.L(0n), Con{Jb.J.w(j), more}, Tk.loc(k, 0n, Con{Jb.J.w(j), more}, Jb.J.w(j), {==}))
 
-def flat.exp(b: Bool, k: Ss.Here, +p: Nat, +s: Nat, +n: Nat, +more: List<&2, Nt.Wd>, +y: Nt.Wd, g: Tk.Exp.is(k, Sl.Exp.half(0n, b), Con{Nt.Wd.arr{p, s, n}, more}, y)) -> Tk.Exp.is(k, Pick.exp(b, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))), Con{Nt.Wd.arr{p, s, n}, more}, y):
+def flat.exp(b: Bool, k: Ss.Here, +p: Nat, +s: Nat, +n: Nat, +more: List<&2, Nt.Wd>, +y: Nt.Wd, g: Tk.Exp.is(k, Sl.Exp.half(0n, b), Con{Nt.Wd.arr{p, s, n, False{}}, more}, y)) -> Tk.Exp.is(k, Pick.exp(b, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))), Con{Nt.Wd.arr{p, s, n, False{}}, more}, y):
   match b k:
     case True{} Ss.Here{_, _, _, _, _}:
       g
     case False{} Ss.Here{_, _, _, _, _}:
       g
 
-def flat.part(+b: Bool, +k: Ss.Here, +p: Nat, +s: Nat, +n: Nat, +more: List<&2, Nt.Wd>, +v: Fl.Val, part: Tk.Part(k, Sl.Exp.half(0n, b), Con{Nt.Wd.arr{p, s, n}, more}, v)) -> Tk.Part(k, Pick.exp(b, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))), Con{Nt.Wd.arr{p, s, n}, more}, v):
+def flat.part(+b: Bool, +k: Ss.Here, +p: Nat, +s: Nat, +n: Nat, +more: List<&2, Nt.Wd>, +v: Fl.Val, part: Tk.Part(k, Sl.Exp.half(0n, b), Con{Nt.Wd.arr{p, s, n, False{}}, more}, v)) -> Tk.Part(k, Pick.exp(b, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))), Con{Nt.Wd.arr{p, s, n, False{}}, more}, v):
   (+y, (g, holds)) = part
   (y, (flat.exp(b, k, p, s, n, more, y, g), holds))
 
-def flat.halves(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +a: Fl.Val, +c: Fl.Val, +ev: {Jb.J.v(j) == W.Node(a, c) : Fl.Val}, +p: Nat, +s: Nat, +n: Nat, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, n} : Nt.Wd}, +b: Bool, +more: List<&2, Nt.Wd>, +k: Ss.Here, +live: Ss.Here.live(x, k), +after: Ss.Here.after(2n, Jb.J.h(j), k)) -> Tk.Part(k, Pick.exp(b, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))), Con{Jb.J.w(j), more}, Tk.Side(b, a, c)):
-  +w1 = {Nt.Wd.arr{p, s, n} : Nt.Wd}
+def flat.halves(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +a: Fl.Val, +c: Fl.Val, +ev: {Jb.J.v(j) == W.Node(a, c) : Fl.Val}, +p: Nat, +s: Nat, +n: Nat, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, n, False{}} : Nt.Wd}, +b: Bool, +more: List<&2, Nt.Wd>, +k: Ss.Here, +live: Ss.Here.live(x, k), +after: Ss.Here.after(2n, Jb.J.h(j), k)) -> Tk.Part(k, Pick.exp(b, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))), Con{Jb.J.w(j), more}, Tk.Side(b, a, c)):
+  +w1 = {Nt.Wd.arr{p, s, n, False{}} : Nt.Wd}
   %Equal.sym(Nt.Wd, Jb.J.w(j), w1, ew) : Tk.Part(k, Pick.exp(b, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))), Con{_, more}, Tk.Side(b, a, c))
   flat.part(b, k, p, s, n, more, Tk.Side(b, a, c), Tk.node.half(b, x, fine, k, live, a, c, w1, (%ew : Ss.Here.holds(k, Re.Tree.of(W.Node(a, c)), _); %ev : Ss.Here.holds(k, Re.Tree.of(_), Jb.J.w(j)); Sh.keep(2n, Jb.J.h(j), k, after, Re.Tree.of(Jb.J.v(j)), Jb.J.w(j), Jb.ok.v(x, j, ok))), 0n, Con{w1, more}, {==}))
 
@@ -516,7 +516,7 @@ def split.write(+j: Jb.Job, +t: W.Tr, +ist: Ss.T(W.Tr.is(0n, t)), +ea: {Jb.J.v(j
   %Equal.sym(Nat, Jb.J.n(j), 1n, en) : {Fl.Val.write(W.Tr.val(t), _, Jb.J.i(j), Jb.J.y(j)) == Some{W.Leaf(Jb.J.y(j))} : Maybe<&2, Fl.Val>}
   split.put(t, ist, Jb.J.i(j), Jb.J.y(j), lt)
 
-def split(k: Nat, t: W.Tr, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ist: Ss.T(W.Tr.is(k, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +p: Nat, +s: Nat, +n: Nat, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, n} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +lt: Tn.Lt(Jb.J.i(j), W.Size(k)), +c: Bool, +z: Nt.Wd, +e: Nat, +ee: {Jb.J.e(j) == e : Nat}, ih: Below(e, x)) ->
+def split(k: Nat, t: W.Tr, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ist: Ss.T(W.Tr.is(k, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +p: Nat, +s: Nat, +n: Nat, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, n, False{}} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +lt: Tn.Lt(Jb.J.i(j), W.Size(k)), +c: Bool, +z: Nt.Wd, +e: Nat, +ee: {Jb.J.e(j) == e : Nat}, ih: Below(e, x)) ->
   Jb.Want(x, j, Tk.Run(x, Jb.J.q(j), Rt.Tree.split(Lo(c)), At(j, c, z), Jb.J.h(j))):
   match k t:
     case 0n _:

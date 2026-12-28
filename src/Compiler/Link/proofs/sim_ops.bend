@@ -49,7 +49,7 @@ def bit.if(a: Bool, b: Bool) -> {a == Maybe.default(&2, Bool, Pg.Program.unbit.i
 # x is the constructor True when its bit is
 def bit.of(x: Nt.Wd) -> {Ct.Bare(x, Nt.Name.bool(True{})) == Wo.Bit(x) : Bool}:
   match x:
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       {==}
     case Nt.Wd.ctor{+k}:
       bit.if(Sd.Name.is_eq(k, Pg.Program.name.true()), Sd.Name.is_eq(k, Pg.Program.name.false()))
@@ -89,12 +89,12 @@ def bit.of(x: Nt.Wd) -> {Ct.Bare(x, Nt.Name.bool(True{})) == Wo.Bit(x) : Bool}:
       {==}
     case Nt.Wd.flat{_, _}:
       {==}
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       {==}
 
 def bit.value(x: Nt.Wd, h: {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}) -> {Ct.is_value(x) == True{} : Bool}:
   match x:
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       {==}
     case Nt.Wd.ctor{_}:
       {==}
@@ -134,7 +134,7 @@ def bit.value(x: Nt.Wd, h: {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bo
       h
     case Nt.Wd.flat{_, _}:
       h
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       {==}
 
 def cons.some(u: Maybe<&2, Bool>, -c: Nat, -x0: Word(c), -w: Nt.Wd, e: {Nt.Op.cons.of(u, c, x0) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Maybe.is_some(&2, Bool, u) == True{} : Bool}:
@@ -146,8 +146,8 @@ def cons.some(u: Maybe<&2, Bool>, -c: Nat, -x0: Word(c), -w: Nt.Wd, e: {Nt.Op.co
 
 def cons.bit(y: Nt.Wd, +x: Nt.Wd, -w: Nt.Wd, +e: {Nt.Op.calc(Nt.Op.cons{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}:
   match y:
-    case Nt.Wd.ptr{+t, +d, +a}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.ptr{t, d, a}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+    case Nt.Wd.ptr{+t, +d, +a, +uw1678}:
+      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.ptr{t, d, a, uw1678}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
     case Nt.Wd.ctor{+k}:
       K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.ctor{k}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
     case Nt.Wd.odd{+k}:
@@ -186,8 +186,8 @@ def cons.bit(y: Nt.Wd, +x: Nt.Wd, -w: Nt.Wd, +e: {Nt.Op.calc(Nt.Op.cons{}, x, y)
       K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.raw{bs}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
     case Nt.Wd.flat{+ws, +pg}:
       K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.flat{ws, pg}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.arr{+ax, +sx, +kx}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.arr{ax, sx, kx}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+    case Nt.Wd.arr{+ax, +sx, +kx, +uw1679}:
+      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.arr{ax, sx, kx, uw1679}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
 
 def snoc.some(u: Maybe<&2, Bool>, -c: Nat, -x0: Word(c), -w: Nt.Wd, e: {Nt.Op.snoc.of(u, c, x0) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Maybe.is_some(&2, Bool, u) == True{} : Bool}:
   match u:
@@ -198,8 +198,8 @@ def snoc.some(u: Maybe<&2, Bool>, -c: Nat, -x0: Word(c), -w: Nt.Wd, e: {Nt.Op.sn
 
 def snoc.bit(y: Nt.Wd, +x: Nt.Wd, -w: Nt.Wd, +e: {Nt.Op.calc(Nt.Op.snoc{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}:
   match y:
-    case Nt.Wd.ptr{+t, +d, +a}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.ptr{t, d, a}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+    case Nt.Wd.ptr{+t, +d, +a, +uw1680}:
+      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.ptr{t, d, a, uw1680}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
     case Nt.Wd.ctor{+k}:
       K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.ctor{k}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
     case Nt.Wd.odd{+k}:
@@ -238,13 +238,13 @@ def snoc.bit(y: Nt.Wd, +x: Nt.Wd, -w: Nt.Wd, +e: {Nt.Op.calc(Nt.Op.snoc{}, x, y)
       K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.raw{bs}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
     case Nt.Wd.flat{+ws, +pg}:
       K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.flat{ws, pg}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.arr{+ax, +sx, +kx}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.arr{ax, sx, kx}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+    case Nt.Wd.arr{+ax, +sx, +kx, +uw1681}:
+      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.arr{ax, sx, kx, uw1681}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
 
 # a value is no bytes of the host
 def whole(x: Nt.Wd, -n: Nu.Nums, -hx: U32, -lx: U32, v: {Ct.is_value(x) == True{} : Bool}, w: Re.Is(n, x, hx, lx)) -> Re.Whole(n, x, hx, lx):
   match x:
-    case Nt.Wd.ptr{+t, +d, +a}:
+    case Nt.Wd.ptr{+t, +d, +a, +uw1682}:
       w
     case Nt.Wd.ctor{+k}:
       w
@@ -284,7 +284,7 @@ def whole(x: Nt.Wd, -n: Nu.Nums, -hx: U32, -lx: U32, v: {Ct.is_value(x) == True{
       K.ff(Re.Whole(n, Nt.Wd.raw{bs}, hx, lx), v)
     case Nt.Wd.flat{+ws, +pg}:
       K.ff(Re.Whole(n, Nt.Wd.flat{ws, pg}, hx, lx), v)
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       w
 
 def bit.mid(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ut: Nu.Used(Pc.Pl.n(p), Nt.Name.bool(True{})), +s: {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}) ->

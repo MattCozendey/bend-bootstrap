@@ -503,8 +503,8 @@ def app.has(e: Nt.Exp, +d: Bool, +x: Nt.Exp, +fr: Nt.Exp, +s: Nt.Side, +k: N.Nam
   match e:
     case Nt.Exp.imm{Nt.Wd.fun{+a}}:
       words.has(d, Nt.Exp.imm{Nt.Wd.fun{a}}, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.ptr{+a, +b, +c}}:
-      app.else(Nt.Exp.imm{Nt.Wd.ptr{a, b, c}}, d, x, fr, s, k, g)
+    case Nt.Exp.imm{Nt.Wd.ptr{+a, +b, +c, +uw13}}:
+      app.else(Nt.Exp.imm{Nt.Wd.ptr{a, b, c, uw13}}, d, x, fr, s, k, g)
     case Nt.Exp.imm{Nt.Wd.ctor{+a}}:
       app.else(Nt.Exp.imm{Nt.Wd.ctor{a}}, d, x, fr, s, k, g)
     case Nt.Exp.imm{Nt.Wd.odd{+a}}:
@@ -539,8 +539,8 @@ def app.has(e: Nt.Exp, +d: Bool, +x: Nt.Exp, +fr: Nt.Exp, +s: Nt.Side, +k: N.Nam
       app.else(Nt.Exp.imm{Nt.Wd.slot{a, b}}, d, x, fr, s, k, g)
     case Nt.Exp.imm{Nt.Wd.raw{+a}}:
       app.else(Nt.Exp.imm{Nt.Wd.raw{a}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.arr{+a, +b, +c}}:
-      app.else(Nt.Exp.imm{Nt.Wd.arr{a, b, c}}, d, x, fr, s, k, g)
+    case Nt.Exp.imm{Nt.Wd.arr{+a, +b, +c, +uw14}}:
+      app.else(Nt.Exp.imm{Nt.Wd.arr{a, b, c, uw14}}, d, x, fr, s, k, g)
     case Nt.Exp.imm{Nt.Wd.flat{+a, +b}}:
       app.else(Nt.Exp.imm{Nt.Wd.flat{a, b}}, d, x, fr, s, k, g)
     case Nt.Exp.loc{+a}:

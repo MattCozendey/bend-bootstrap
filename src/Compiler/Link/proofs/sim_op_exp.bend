@@ -42,7 +42,7 @@ def by.plus.of(+a: Nat, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.
 
 def by.plus.any(x: Nt.Wd, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.plus{}, x, Nt.Wd.num{j}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
   match x:
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
     case Nt.Wd.ctor{_}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
@@ -82,7 +82,7 @@ def by.plus.any(x: Nt.Wd, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: P
       K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
     case Nt.Wd.flat{_, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
 
 def by.plus.gets(+x: Nt.Wd, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.run(Nt.Op.plus{}, x, Nt.Wd.num{j}) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
@@ -108,7 +108,7 @@ def by.minus.of(+a: Nat, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc
 
 def by.minus.any(x: Nt.Wd, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.minus{}, x, Nt.Wd.num{j}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
   match x:
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
     case Nt.Wd.ctor{_}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
@@ -148,7 +148,7 @@ def by.minus.any(x: Nt.Wd, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: 
       K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
     case Nt.Wd.flat{_, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
 
 def by.minus.gets(+x: Nt.Wd, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.run(Nt.Op.minus{}, x, Nt.Wd.num{j}) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
@@ -181,7 +181,7 @@ def by.shln.of(+x0: Word(32n), +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: 
 
 def by.shln.any(x: Nt.Wd, +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Wd.nat{j}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
   match x:
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
     case Nt.Wd.ctor{_}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
@@ -221,7 +221,7 @@ def by.shln.any(x: Nt.Wd, +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, 
       K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
     case Nt.Wd.flat{_, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
 
 def by.shln.gets(+x: Nt.Wd, +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.run(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Wd.nat{j}) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
@@ -254,7 +254,7 @@ def by.shrn.of(+x0: Word(32n), +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: 
 
 def by.shrn.any(x: Nt.Wd, +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Wd.nat{j}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
   match x:
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
     case Nt.Wd.ctor{_}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
@@ -294,7 +294,7 @@ def by.shrn.any(x: Nt.Wd, +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, 
       K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
     case Nt.Wd.flat{_, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
 
 def by.shrn.gets(+x: Nt.Wd, +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.run(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Wd.nat{j}) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
@@ -441,9 +441,9 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), 
     case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.if{+o2, +x2, +y2, +a2, +b2}:
       of(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.if{o2, x2, y2, a2, b2}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.if{o2, x2, y2, a2, b2}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
         plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.if{o2, x2, y2, a2, b2}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.if{o2, x2, y2, a2, b2}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.if{o2, x2, y2, a2, b2}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
-    case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2}}:
-      of(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
-        plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
+    case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2, +uw1670}}:
+      of(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1670}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1670}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
+        plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1670}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1670}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1670}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
     case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.ctor{+k2}}:
       of(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.ctor{k2}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ctor{k2}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
         plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ctor{k2}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ctor{k2}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ctor{k2}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
@@ -518,9 +518,9 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), 
     case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.if{+o2, +x2, +y2, +a2, +b2}:
       of(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.if{o2, x2, y2, a2, b2}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.if{o2, x2, y2, a2, b2}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
         plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.if{o2, x2, y2, a2, b2}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.if{o2, x2, y2, a2, b2}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.if{o2, x2, y2, a2, b2}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
-    case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2}}:
-      of(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
-        plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
+    case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2, +uw1671}}:
+      of(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1671}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1671}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
+        plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1671}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1671}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1671}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
     case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.imm{Nt.Wd.ctor{+k2}}:
       of(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.ctor{k2}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ctor{k2}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
         plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ctor{k2}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ctor{k2}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ctor{k2}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
@@ -655,9 +655,9 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), 
     case Nt.Op.plus{} Nt.Exp.if{+o2, +x2, +y2, +a2, +b2}:
       of(Nt.Op.plus{}, x, Nt.Exp.if{o2, x2, y2, a2, b2}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.plus{}, Nt.Exp.if{o2, x2, y2, a2, b2}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
         plain(Nt.Op.plus{}, Nt.Exp.if{o2, x2, y2, a2, b2}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.if{o2, x2, y2, a2, b2}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.if{o2, x2, y2, a2, b2}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
-    case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2}}:
-      of(Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
-        plain(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
+    case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2, +uw1672}}:
+      of(Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1672}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1672}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
+        plain(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1672}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1672}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1672}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
     case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.ctor{+k2}}:
       of(Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.ctor{k2}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ctor{k2}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
         plain(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ctor{k2}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ctor{k2}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ctor{k2}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
@@ -732,9 +732,9 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), 
     case Nt.Op.minus{} Nt.Exp.if{+o2, +x2, +y2, +a2, +b2}:
       of(Nt.Op.minus{}, x, Nt.Exp.if{o2, x2, y2, a2, b2}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.minus{}, Nt.Exp.if{o2, x2, y2, a2, b2}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
         plain(Nt.Op.minus{}, Nt.Exp.if{o2, x2, y2, a2, b2}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.if{o2, x2, y2, a2, b2}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.if{o2, x2, y2, a2, b2}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
-    case Nt.Op.minus{} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2}}:
-      of(Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
-        plain(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
+    case Nt.Op.minus{} Nt.Exp.imm{Nt.Wd.ptr{+t2, +d2, +a2, +uw1673}}:
+      of(Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1673}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1673}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
+        plain(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1673}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1673}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ptr{t2, d2, a2, uw1673}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
     case Nt.Op.minus{} Nt.Exp.imm{Nt.Wd.ctor{+k2}}:
       of(Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.ctor{k2}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ctor{k2}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
         plain(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ctor{k2}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ctor{k2}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.ctor{k2}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
@@ -819,15 +819,15 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), 
     case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.flat{+fw, +pg}}:
       of(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.flat{fw, pg}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.flat{fw, pg}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
         plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.flat{fw, pg}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.flat{fw, pg}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.flat{fw, pg}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
-    case Nt.Op.minus{} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
-      of(Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
-        plain(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
-    case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
-      of(Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
-        plain(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
-    case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
-      of(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
-        plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
-    case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
-      of(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
-        plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
+    case Nt.Op.minus{} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx, +uw1674}}:
+      of(Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1674}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1674}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
+        plain(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1674}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1674}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1674}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
+    case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx, +uw1675}}:
+      of(Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1675}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1675}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
+        plain(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1675}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1675}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1675}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
+    case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx, +uw1676}}:
+      of(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1676}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1676}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
+        plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1676}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1676}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1676}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
+    case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx, +uw1677}}:
+      of(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1677}}, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1677}}, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
+        plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1677}}, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1677}}, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw1677}}, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))

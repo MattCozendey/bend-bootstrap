@@ -74,7 +74,7 @@ def app.view.imm(w: Nt.Wd, +d: Bool, +x: Nt.Exp, +k: Nt.Exp) -> App.view(Nt.Exp.
   match w:
     case Nt.Wd.fun{+g}:
       Inl{(g, {==})}
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       Inr{{==}}
     case Nt.Wd.ctor{_}:
       Inr{{==}}
@@ -88,7 +88,7 @@ def app.view.imm(w: Nt.Wd, +d: Bool, +x: Nt.Exp, +k: Nt.Exp) -> App.view(Nt.Exp.
       Inr{{==}}
     case Nt.Wd.nil{}:
       Inr{{==}}
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       Inr{{==}}
     case Nt.Wd.flat{_, _}:
       Inr{{==}}

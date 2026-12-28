@@ -357,7 +357,7 @@ def status.num(x: Nat, -k: Nat, +g: Nat, +c: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, -
 # x: the word that run gives
 def status(x: Nt.Wd, +hi: U32, +lo: U32, -k: Nat, +g: Nat, +c: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, -a: U32, -r: U32, h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), +gl: Pc.Values(), +mem: Ms.Two, +es: Do.Asks(), +m: Sa.Wds(), +gs: Sa.Wds(), +p: Nat, +max: Nat, +gr: List<&2, Bool>, +hg: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, p, max, gr}), hk: Do.Keeps(cs, es), +l1: {Nat.is_le(c, g) == True{} : Bool}, l2: {Nat.is_le(c, b) == True{} : Bool}, ri: Re.Is(n, x, hi, lo)) -> Turned(Nt.Turn.status(x, Nt.State{m, gs, p, max, gr}), k, g, b, fx, o, n, cs, Status(lo, fx, Ms.St(o, gl, p, mem, gr), es, g, c)):
   match x:
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       Unit{}
     case Nt.Wd.ctor{_}:
       Unit{}
@@ -400,7 +400,7 @@ def status(x: Nt.Wd, +hi: U32, +lo: U32, -k: Nat, +g: Nat, +c: Nat, +b: Nat, +fx
       Unit{}
     case Nt.Wd.flat{_, _}:
       Unit{}
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       Unit{}
 
 # what the host gets of a call, when it goes on with the function f
@@ -535,7 +535,7 @@ def after(x: Nt.Wd, +hi: U32, +lo: U32, +k: Nat, +g: Nat, +i: Bs(), +fx: Ex.Wasm
   +hg: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, p, max, gr}), +fj: {N.fits(32n, Tz.Len(i)) == True{} : Bool}, cal: Ic.Calls(k, fx, o, n, fs, bs), ri: Re.Is(n, x, hi, lo)) ->
   Turned(After(k, fs, i, x, Nt.State{m, gs, p, max, gr}), k, g, Ts.Run.cost(k, fs, n), fx, o, n, ds, Wm.Wasm.turn.alloced.if(U32.is_eq(lo, 4294967295), g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), ds}, lo, U.U(Tz.Len(i)), i)):
   match x:
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       Unit{}
     case Nt.Wd.ctor{_}:
       Unit{}
@@ -582,7 +582,7 @@ def after(x: Nt.Wd, +hi: U32, +lo: U32, +k: Nat, +g: Nat, +i: Bs(), +fx: Ex.Wasm
       Unit{}
     case Nt.Wd.flat{_, _}:
       Unit{}
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       Unit{}
 
 # more than the steps of a turn whose functions have the fuel k

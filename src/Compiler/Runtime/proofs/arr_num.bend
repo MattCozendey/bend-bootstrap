@@ -121,10 +121,10 @@ def log.size(m: Nat, k: Nat, +le: Sp.Le(1n+k, m)) -> {Nt.Flat.log(m, Nt.Flat.siz
       {==}
 
 # the array of a new block
-def whole(+a: Nat, +k: Nat, +le: Sp.Le(k, Nt.Flat.depth()), +fits: {Nt.Nat.fits8(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.arr{}, Nt.Wd.adr{a}, Nt.Wd.num{Nt.Flat.size(k)}) == Some{Nt.Wd.arr{a, 0n, k}} : Maybe<&2, Nt.Wd>}:
-  +w = {Nt.Wd.arr{a, 0n, k} : Nt.Wd}
+def whole(+a: Nat, +k: Nat, +le: Sp.Le(k, Nt.Flat.depth()), +fits: {Nt.Nat.fits8(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.arr{}, Nt.Wd.adr{a}, Nt.Wd.num{Nt.Flat.size(k)}) == Some{Nt.Wd.arr{a, 0n, k, False{}}} : Maybe<&2, Nt.Wd>}:
+  +w = {Nt.Wd.arr{a, 0n, k, False{}} : Nt.Wd}
   %Equal.sym(Maybe<&2, Nat>, Nt.Flat.log(25n, Nt.Flat.size(k)), Some{k}, log.size(25n, k, le)) :
-    {Maybe.bind(&2, Nt.Wd, Nt.Wd, Maybe.map(&2, Nat, Nt.Wd, j => Nt.Wd.arr{a, 0n, j}, _), x => Nt.Wd.fit(x)) == Some{w} : Maybe<&2, Nt.Wd>}
+    {Maybe.bind(&2, Nt.Wd, Nt.Wd, Maybe.map(&2, Nat, Nt.Wd, j => Nt.Wd.arr{a, 0n, j, False{}}, _), x => Nt.Wd.fit(x)) == Some{w} : Maybe<&2, Nt.Wd>}
   %Equal.sym(Bool, Nt.Nat.fits8(a), True{}, fits) : {Nt.Op.fit(_ && Nt.Flat.fits(0n, k), w) == Some{w} : Maybe<&2, Nt.Wd>}
   %Equal.sym(Bool, Nt.Flat.fits(0n, k), True{}, fits.zero(k, le)) : {Nt.Op.fit(_, w) == Some{w} : Maybe<&2, Nt.Wd>}
   {==}
@@ -138,5 +138,5 @@ def count.of(x: U32, +n: Nat, +z: Nt.Wd, +e: {U32.to_nat(x) == n : Nat}, h: {Nt.
 
 # the number of elements of an array
 def count(+a: Nat, +s: Nat, +k: Nat, +y: Nt.Wd, +z: Nt.Wd, +le: Sp.Le(k, Nt.Flat.depth())) ->
-  {Nt.Exp.op.run(Nt.Op.num{}, Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{a, s, k}, y), Some{z}) == Some{Nt.Wd.num{Nt.Flat.size(k)}} : Maybe<&2, Nt.Wd>}:
+  {Nt.Exp.op.run(Nt.Op.num{}, Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{a, s, k, False{}}, y), Some{z}) == Some{Nt.Wd.num{Nt.Flat.size(k)}} : Maybe<&2, Nt.Wd>}:
   count.of(U32.from_nat(Nt.Flat.size(k)), Nt.Flat.size(k), z, size.back(k, le), size.fits(k, le))

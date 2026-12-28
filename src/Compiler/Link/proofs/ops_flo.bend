@@ -43,8 +43,8 @@ def float(w: Nt.Wd, +a: Word(32n), e: {Float(w) == Some{a} : Maybe<&2, Word(32n)
   match w:
     case Nt.Wd.word{+n, +x}:
       float.if(Nat.is_eq(n, 32n), n, x, a, {==}, e)
-    case Nt.Wd.ptr{+p, +q, +r}:
-      K.none.some(Word(32n), {Nt.Wd.ptr{p, q, r} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
+    case Nt.Wd.ptr{+p, +q, +r, +uw1121}:
+      K.none.some(Word(32n), {Nt.Wd.ptr{p, q, r, uw1121} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
     case Nt.Wd.ctor{+p}:
       K.none.some(Word(32n), {Nt.Wd.ctor{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
     case Nt.Wd.odd{+p}:
@@ -75,8 +75,8 @@ def float(w: Nt.Wd, +a: Word(32n), e: {Float(w) == Some{a} : Maybe<&2, Word(32n)
       K.none.some(Word(32n), {Nt.Wd.adr{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
     case Nt.Wd.num{+p}:
       K.none.some(Word(32n), {Nt.Wd.num{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.arr{+p, +q, +r}:
-      K.none.some(Word(32n), {Nt.Wd.arr{p, q, r} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
+    case Nt.Wd.arr{+p, +q, +r, +uw1122}:
+      K.none.some(Word(32n), {Nt.Wd.arr{p, q, r, uw1122} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
     case Nt.Wd.flat{+p, +q}:
       K.none.some(Word(32n), {Nt.Wd.flat{p, q} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
     case Nt.Wd.slot{+p, +q}:

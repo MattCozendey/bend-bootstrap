@@ -70,12 +70,12 @@ def scalar.test(x: Nt.Wd, h: Value(x)) -> {Scalar.test(x) == Some{Bool.not(A.Wd.
       {==}
     case Nt.Wd.u32{+w}:
       {==}
-    case Nt.Wd.arr{+a, +s, +k}:
+    case Nt.Wd.arr{+a, +s, +k, +uw1717}:
       %Equal.sym(Bool, Nt.Nat.fits8(a) && False{}, False{}, and.false(Nt.Nat.fits8(a))) : {Some{True{}} == Some{Bool.not(_)} : Maybe<&2, Bool>}
       {==}
-    case Nt.Wd.ptr{+t, True{}, +a}:
+    case Nt.Wd.ptr{+t, True{}, +a, +uw1718}:
       {==}
-    case Nt.Wd.ptr{+t, False{}, +a}:
+    case Nt.Wd.ptr{+t, False{}, +a, +uw1719}:
       {==}
     case Nt.Wd.odd{+k}:
       {==}
@@ -121,12 +121,12 @@ def scalar.ptr(w: Nt.Wd, h: {A.Wd.is_scalar(w) == True{} : Bool}) -> Ptr.no(w):
       {==}
     case Nt.Wd.u32{+w}:
       {==}
-    case Nt.Wd.arr{+a, +s, +k}:
-      arr.no(Ptr.no(Nt.Wd.arr{a, s, k}), Nt.Nat.fits8(a), h)
-    case Nt.Wd.ptr{+t, True{}, +a}:
-      K.ft(Ptr.no(Nt.Wd.ptr{t, True{}, a}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.ptr{+t, False{}, +a}:
-      K.ft(Ptr.no(Nt.Wd.ptr{t, False{}, a}), Equal.sym(Bool, False{}, True{}, h))
+    case Nt.Wd.arr{+a, +s, +k, +uw1720}:
+      arr.no(Ptr.no(Nt.Wd.arr{a, s, k, uw1720}), Nt.Nat.fits8(a), h)
+    case Nt.Wd.ptr{+t, True{}, +a, +uw1721}:
+      K.ft(Ptr.no(Nt.Wd.ptr{t, True{}, a, uw1721}), Equal.sym(Bool, False{}, True{}, h))
+    case Nt.Wd.ptr{+t, False{}, +a, +uw1722}:
+      K.ft(Ptr.no(Nt.Wd.ptr{t, False{}, a, uw1722}), Equal.sym(Bool, False{}, True{}, h))
     case Nt.Wd.odd{+k}:
       K.ft(Ptr.no(Nt.Wd.odd{k}), Equal.sym(Bool, False{}, True{}, h))
     case Nt.Wd.opq{}:
@@ -167,11 +167,11 @@ def Inside(+s: Nt.State, t: Nt.Cell, +a: Nat) -> Data:
 
 # a value that is Data, and no flat array: a scalar, or a pointer to a cell
 def Known(+s: Nt.State, +v: Nt.Wd) -> Data:
-  Sp.Alt({A.Wd.is_scalar(v) == True{} : Bool}, Hp.Ex(Nt.Cell, t => Hp.Ex(Nat, a => Sp.And({v == Nt.Wd.ptr{t, True{}, a} : Nt.Wd}, Inside(s, t, a)))))
+  Sp.Alt({A.Wd.is_scalar(v) == True{} : Bool}, Hp.Ex(Nt.Cell, t => Hp.Ex(Nat, a => Sp.And({v == Nt.Wd.ptr{t, True{}, a, False{}} : Nt.Wd}, Inside(s, t, a)))))
 
 # the value v is an element of the shape t with the fields w
 def Elem(+s: Nt.State, +v: Nt.Wd, +t: A.Sh, +w: List<&2, Nt.Wd>) -> Data:
-  Sp.Alt(Sp.And({t == A.Sh.one() : A.Sh}, {w == [v] : List<&2, Nt.Wd>}), Hp.Ex(List<&2, Word(8n)>, k => Hp.Ex(Nat, r => Hp.Ex(Nat, a => Sp.And({t == A.Sh{k, r, True{}} : A.Sh}, Sp.And({v == Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a} : Nt.Wd}, Aw.Cells(s, w, a)))))))
+  Sp.Alt(Sp.And({t == A.Sh.one() : A.Sh}, {w == [v] : List<&2, Nt.Wd>}), Hp.Ex(List<&2, Word(8n)>, k => Hp.Ex(Nat, r => Hp.Ex(Nat, a => Sp.And({t == A.Sh{k, r, True{}} : A.Sh}, Sp.And({v == Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}} : Nt.Wd}, Aw.Cells(s, w, a)))))))
 
 # all that a store needs of it
 def Element(+s: Nt.State, +v: Nt.Wd, +t: A.Sh, +w: List<&2, Nt.Wd>) -> Data:
@@ -197,13 +197,13 @@ def fine.end(s: Nt.State, +q: Nat, +v: Nt.Wd, +r: Nat, +fs: List<&2, Nt.Fun>, +f
 
 # the word i of a cell
 def Load(+s: Nt.State, +t: Nt.Cell, +a: Nat, +i: Nat, +r: Nat, +x: Nt.Wd) -> Data:
-  {Nt.State.exp(s, Nt.Exp.load{Rt.Plus(Rt.Op1(Nt.Op.adr{}, Rt.L(0n)), Rt.L(1n)), 0n}, [Nt.Wd.ptr{t, True{}, a}, Nt.Wd.num{i}, Nt.Wd.num{r}]) == Some{x} : Maybe<&2, Nt.Wd>}
+  {Nt.State.exp(s, Nt.Exp.load{Rt.Plus(Rt.Op1(Nt.Op.adr{}, Rt.L(0n)), Rt.L(1n)), 0n}, [Nt.Wd.ptr{t, True{}, a, False{}}, Nt.Wd.num{i}, Nt.Wd.num{r}]) == Some{x} : Maybe<&2, Nt.Wd>}
 
 def load(s: Nt.State, +t: Nt.Cell, +a: Nat, +i: Nat, +r: Nat, +x: Nt.Wd, +fa: {Nt.Nat.fits(a) == True{} : Bool}, +fi: {Nt.Nat.fits(Nat.add(i, a)) == True{} : Bool}, h: {Aw.State.at(s, Nat.add(i, a)) == Some{x} : Maybe<&2, Nt.Wd>}) -> Load(s, t, a, i, r, x):
   match s:
     case Nt.State{+m, _, +pages, _, _}:
-      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, Nt.Wd.ptr{t, True{}, a}, Nt.Wd.none{}), Some{Nt.Wd.num{i}}), Some{Nt.Wd.adr{Nat.add(i, a)}},
-        Ao.op.at(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, Nt.Wd.ptr{t, True{}, a}, Nt.Wd.none{}), Some{Nt.Wd.num{i}}, Nt.Wd.adr{a}, Nt.Wd.num{i}, Some{Nt.Wd.adr{Nat.add(i, a)}}, O.fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), fa), {==}, Ao.plus(a, i, Nat.add(i, a), {==}, fi))) :
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, Nt.Wd.ptr{t, True{}, a, False{}}, Nt.Wd.none{}), Some{Nt.Wd.num{i}}), Some{Nt.Wd.adr{Nat.add(i, a)}},
+        Ao.op.at(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, Nt.Wd.ptr{t, True{}, a, False{}}, Nt.Wd.none{}), Some{Nt.Wd.num{i}}, Nt.Wd.adr{a}, Nt.Wd.num{i}, Some{Nt.Wd.adr{Nat.add(i, a)}}, O.fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), fa), {==}, Ao.plus(a, i, Nat.add(i, a), {==}, fi))) :
         {Nt.Exp.load.run(m, pages, _, 0n) == Some{x} : Maybe<&2, Nt.Wd>}
       h
 
@@ -212,23 +212,23 @@ def not.yes(-b: Bool, +x: Nt.Wd, e: {A.Wd.is_scalar(x) == b : Bool}, h: Value(x)
   scalar.test(x, h)
 
 def fine.no(s: Nt.State, +q: Nat, +t: Nt.Cell, +a: Nat, +i: Nat, +r: Nat, +x: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Fine.found(fs), +ne: {Nat.is_eq(i, r) == False{} : Bool}, +l: Load(s, t, a, i, r, x), +h: {Scalar.test(x) == Some{True{}} : Maybe<&2, Bool>}) ->
-  {Fine.run(1n+q, Nt.Wd.ptr{t, True{}, a}, i, r, s, fs) == Nt.Res.ret{Nt.Wd.none{}, s} : Nt.Res}:
+  {Fine.run(1n+q, Nt.Wd.ptr{t, True{}, a, False{}}, i, r, s, fs) == Nt.Res.ret{Nt.Wd.none{}, s} : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      D.fun.run(Rt.Fun.array.fine(), q, [Nt.Wd.ptr{t, True{}, a}, Nt.Wd.num{i}, Nt.Wd.num{r}], Nt.State{m, gs, pages, max, oks}, fs, Nt.Res.ret{Nt.Wd.none{}, Nt.State{m, gs, pages, max, oks}}, found, {==},
+      D.fun.run(Rt.Fun.array.fine(), q, [Nt.Wd.ptr{t, True{}, a, False{}}, Nt.Wd.num{i}, Nt.Wd.num{r}], Nt.State{m, gs, pages, max, oks}, fs, Nt.Res.ret{Nt.Wd.none{}, Nt.State{m, gs, pages, max, oks}}, found, {==},
         Inr{(O.some(Bool, Nat.is_eq(i, r), False{}, ne), (x, (l, Inl{(h, (Nt.Wd.none{}, ({==}, {==})))})))})
 
 def fine.yes(s: Nt.State, +q: Nat, +t: Nt.Cell, +a: Nat, +i: Nat, +r: Nat, +x: Nt.Wd, +fs: List<&2, Nt.Fun>, +u: Nt.Res, +found: Fine.found(fs), +ne: {Nat.is_eq(i, r) == False{} : Bool}, +fi: {Nt.Nat.fits(1n+i) == True{} : Bool}, +l: Load(s, t, a, i, r, x),
-  +h: {Scalar.test(x) == Some{False{}} : Maybe<&2, Bool>}, g: {Fine.run(q, Nt.Wd.ptr{t, True{}, a}, 1n+i, r, s, fs) == u : Nt.Res}) -> {Fine.run(1n+q, Nt.Wd.ptr{t, True{}, a}, i, r, s, fs) == u : Nt.Res}:
+  +h: {Scalar.test(x) == Some{False{}} : Maybe<&2, Bool>}, g: {Fine.run(q, Nt.Wd.ptr{t, True{}, a, False{}}, 1n+i, r, s, fs) == u : Nt.Res}) -> {Fine.run(1n+q, Nt.Wd.ptr{t, True{}, a, False{}}, i, r, s, fs) == u : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +v = {Nt.Wd.ptr{t, True{}, a} : Nt.Wd}
+      +v = {Nt.Wd.ptr{t, True{}, a, False{}} : Nt.Wd}
       D.fun.run(Rt.Fun.array.fine(), q, [v, Nt.Wd.num{i}, Nt.Wd.num{r}], Nt.State{m, gs, pages, max, oks}, fs, u, found, {==},
         Inr{(O.some(Bool, Nat.is_eq(i, r), False{}, ne), (x, (l, Inr{(h, ([v, Nt.Wd.num{1n+i}, Nt.Wd.num{r}], (Ao.cons(Some{v}, v, Nt.Wds.cons(Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{i}, Nt.Wd.num{1n}), Some{[Nt.Wd.num{r}]}), [Nt.Wd.num{1n+i}, Nt.Wd.num{r}], {==},
             Ao.cons(Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{i}, Nt.Wd.num{1n}), Nt.Wd.num{1n+i}, Some{[Nt.Wd.num{r}]}, [Nt.Wd.num{r}], Ao.add(i, 1n, 1n+i, {==}, fi), {==})), g)))})))})
 
 def fine.next(+q: Nat, +t: Nt.Cell, +a: Nat, +i: Nat, +r: Nat, +x: Nt.Wd, +rest: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Fine.found(fs), +ne: {Nat.is_eq(i, r) == False{} : Bool}, +fi: {Nt.Nat.fits(1n+i) == True{} : Bool}, +l: Load(s, t, a, i, r, x), +val: Value(x),
-  h: Fined(rest, s, Fine.run(q, Nt.Wd.ptr{t, True{}, a}, 1n+i, r, s, fs)), k: Ae.Known(A.Wd.is_scalar(x))) -> Fined(Con{x, rest}, s, Fine.run(1n+q, Nt.Wd.ptr{t, True{}, a}, i, r, s, fs)):
+  h: Fined(rest, s, Fine.run(q, Nt.Wd.ptr{t, True{}, a, False{}}, 1n+i, r, s, fs)), k: Ae.Known(A.Wd.is_scalar(x))) -> Fined(Con{x, rest}, s, Fine.run(1n+q, Nt.Wd.ptr{t, True{}, a, False{}}, i, r, s, fs)):
   match h k:
     case _ Inr{e}:
       Inr{fine.no(s, q, t, a, i, r, x, fs, found, ne, l, not.yes(False{}, x, e, val))}
@@ -239,13 +239,13 @@ def fine.next(+q: Nat, +t: Nt.Cell, +a: Nat, +i: Nat, +r: Nat, +x: Nt.Wd, +rest:
 
 # LAW: the loop tests the words w of a cell, from i on
 def fine.run(k: Nat, w: List<&2, Nt.Wd>, +t: Nt.Cell, +a: Nat, +i: Nat, +r: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Fine.found(fs), +fa: {Nt.Nat.fits(a) == True{} : Bool}, +sum: {Nat.add(List.length(&2, Nt.Wd, w), i) == r : Nat}, +most: Sp.Le(r, Sl.Row.most()),
-  +cells: Aw.Cells(s, w, Nat.add(i, a)), +vals: Values(w), +steps: Sp.Le(1n+List.length(&2, Nt.Wd, w), k)) -> Fined(w, s, Fine.run(k, Nt.Wd.ptr{t, True{}, a}, i, r, s, fs)):
+  +cells: Aw.Cells(s, w, Nat.add(i, a)), +vals: Values(w), +steps: Sp.Le(1n+List.length(&2, Nt.Wd, w), k)) -> Fined(w, s, Fine.run(k, Nt.Wd.ptr{t, True{}, a, False{}}, i, r, s, fs)):
   match k w cells vals:
     case 0n +w0 _ _:
-      K.ff(Fined(w0, s, Fine.run(0n, Nt.Wd.ptr{t, True{}, a}, i, r, s, fs)), steps)
+      K.ff(Fined(w0, s, Fine.run(0n, Nt.Wd.ptr{t, True{}, a, False{}}, i, r, s, fs)), steps)
     case 1n+(+q) Nil{} _ _:
-      %sum : Fined(Nil{}, s, Fine.run(1n+q, Nt.Wd.ptr{t, True{}, a}, i, _, s, fs))
-      Inl{(fine.end(s, q, Nt.Wd.ptr{t, True{}, a}, i, fs, found), Unit{})}
+      %sum : Fined(Nil{}, s, Fine.run(1n+q, Nt.Wd.ptr{t, True{}, a, False{}}, i, _, s, fs))
+      Inl{(fine.end(s, q, Nt.Wd.ptr{t, True{}, a, False{}}, i, fs, found), Unit{})}
     case 1n+(+q) Con{+x, +rest} Tuple{Tuple{+fi, +has}, +more} Tuple{+val, vs}:
       +n = List.length(&2, Nt.Wd, rest)
       +le = {L.le.eq(1n+Nat.add(n, i), r, sum) : Sp.Le(1n+Nat.add(n, i), r)}
@@ -272,37 +272,37 @@ def shape.one(s: Nt.State, +q: Nat, +v: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: {N
       D.fun.run(Rt.Fun.array.shape(), q, [v], Nt.State{m, gs, pages, max, oks}, fs, Nt.Res.ret{Rt.Shape.one(), Nt.State{m, gs, pages, max, oks}}, found, {==}, Inr{(np, (Rt.Shape.one(), ({==}, {==})))})
 
 # a cell of another kind
-def shape.no(s: Nt.State, +q: Nat, +t: Nt.Cell, +a: Nat, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.shape()}) == Some{Rt.Fun.array.shape()} : Maybe<&2, Nt.Fun>}, +nc: {Nt.Test.run(Nt.Test.is_ctor{}, Nt.Wd.ptr{t, True{}, a}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) ->
-  {Shape.run(1n+q, Nt.Wd.ptr{t, True{}, a}, s, fs) == Nt.Res.ret{Nt.Wd.none{}, s} : Nt.Res}:
+def shape.no(s: Nt.State, +q: Nat, +t: Nt.Cell, +a: Nat, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.shape()}) == Some{Rt.Fun.array.shape()} : Maybe<&2, Nt.Fun>}, +nc: {Nt.Test.run(Nt.Test.is_ctor{}, Nt.Wd.ptr{t, True{}, a, False{}}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) ->
+  {Shape.run(1n+q, Nt.Wd.ptr{t, True{}, a, False{}}, s, fs) == Nt.Res.ret{Nt.Wd.none{}, s} : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      D.fun.run(Rt.Fun.array.shape(), q, [Nt.Wd.ptr{t, True{}, a}], Nt.State{m, gs, pages, max, oks}, fs, Nt.Res.ret{Nt.Wd.none{}, Nt.State{m, gs, pages, max, oks}}, found, {==}, Inl{({==}, Inr{(nc, (Nt.Wd.none{}, ({==}, {==})))})})
+      D.fun.run(Rt.Fun.array.shape(), q, [Nt.Wd.ptr{t, True{}, a, False{}}], Nt.State{m, gs, pages, max, oks}, fs, Nt.Res.ret{Nt.Wd.none{}, Nt.State{m, gs, pages, max, oks}}, found, {==}, Inl{({==}, Inr{(nc, (Nt.Wd.none{}, ({==}, {==})))})})
 
 def Width(+k: List<&2, Word(8n)>, +r: Nat, +a: Nat) -> Maybe<&2, Nt.Wd>:
-  Nt.Op.run(Nt.Op.size{}, Nt.Wd.none{}, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a})
+  Nt.Op.run(Nt.Op.size{}, Nt.Wd.none{}, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}})
 
 # the code after the test for a constructor
 def Shape.rest() -> Nt.Ins:
   Rt.Lt(Rt.N(Sl.Row.most()), Rt.Shape.width(Rt.L(0n)), Rt.Ret(Nt.Wd.none{}),
     Nt.Ins.call{Rt.Rt.array.fine(), [Rt.L(0n), Rt.N(0n), Rt.Shape.width(Rt.L(0n))], Rt.If1(Nt.Test.none{}, Rt.L(1n), Rt.Ret(Nt.Wd.none{}), Nt.Ins.ret{Rt.L(0n)})})
 
-def shape.ctor(s: Nt.State, +q: Nat, +k: List<&2, Word(8n)>, +r: Nat, +a: Nat, +fs: List<&2, Nt.Fun>, +u: Nt.Res, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.shape()}) == Some{Rt.Fun.array.shape()} : Maybe<&2, Nt.Fun>}, h: D.Does(Shape.rest(), q, [Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a}], s, fs, u)) ->
-  {Shape.run(1n+q, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a}, s, fs) == u : Nt.Res}:
+def shape.ctor(s: Nt.State, +q: Nat, +k: List<&2, Word(8n)>, +r: Nat, +a: Nat, +fs: List<&2, Nt.Fun>, +u: Nt.Res, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.shape()}) == Some{Rt.Fun.array.shape()} : Maybe<&2, Nt.Fun>}, h: D.Does(Shape.rest(), q, [Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}}], s, fs, u)) ->
+  {Shape.run(1n+q, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}}, s, fs) == u : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      D.fun.run(Rt.Fun.array.shape(), q, [Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a}], Nt.State{m, gs, pages, max, oks}, fs, u, found, {==}, Inl{({==}, Inl{({==}, h)})})
+      D.fun.run(Rt.Fun.array.shape(), q, [Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}}], Nt.State{m, gs, pages, max, oks}, fs, u, found, {==}, Inl{({==}, Inl{({==}, h)})})
 
 # more fields than an element can have
-def rest.more(s: Nt.State, +q: Nat, +k: List<&2, Word(8n)>, +r: Nat, +a: Nat, +fs: List<&2, Nt.Fun>, +fr: {Nt.Nat.fits(r) == True{} : Bool}, +gt: Sp.Le(9n, r)) -> D.Does(Shape.rest(), q, [Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a}], s, fs, Nt.Res.ret{Nt.Wd.none{}, s}):
+def rest.more(s: Nt.State, +q: Nat, +k: List<&2, Word(8n)>, +r: Nat, +a: Nat, +fs: List<&2, Nt.Fun>, +fr: {Nt.Nat.fits(r) == True{} : Bool}, +gt: Sp.Le(9n, r)) -> D.Does(Shape.rest(), q, [Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}}], s, fs, Nt.Res.ret{Nt.Wd.none{}, s}):
   match s:
     case Nt.State{_, _, _, _, _}:
       Inl{(Ao.test.at(Nt.Test.lt{}, Some{Nt.Wd.num{Sl.Row.most()}}, Width(k, r, a), Nt.Wd.num{Sl.Row.most()}, Nt.Wd.num{r}, Some{True{}}, {==}, O.fit.yes(Nt.Wd.num{r}, Nt.Nat.fits(r), fr), O.some(Bool, Nat.is_lt(8n, r), True{}, K.le.lt(8n, r, gt))), (Nt.Wd.none{}, ({==}, {==})))}
 
-def rest.few(s: Nt.State, +q: Nat, +k: List<&2, Word(8n)>, +r: Nat, +a: Nat, +fs: List<&2, Nt.Fun>, +u: Nt.Res, +x: Nt.Wd, +fr: {Nt.Nat.fits(r) == True{} : Bool}, +le: Sp.Le(r, 8n), +run: {Fine.run(q, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a}, 0n, r, s, fs) == Nt.Res.ret{x, s} : Nt.Res},
-  h: D.Does(Rt.If1(Nt.Test.none{}, Rt.L(1n), Rt.Ret(Nt.Wd.none{}), Nt.Ins.ret{Rt.L(0n)}), q, [Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a}, x], s, fs, u)) -> D.Does(Shape.rest(), q, [Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a}], s, fs, u):
+def rest.few(s: Nt.State, +q: Nat, +k: List<&2, Word(8n)>, +r: Nat, +a: Nat, +fs: List<&2, Nt.Fun>, +u: Nt.Res, +x: Nt.Wd, +fr: {Nt.Nat.fits(r) == True{} : Bool}, +le: Sp.Le(r, 8n), +run: {Fine.run(q, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}}, 0n, r, s, fs) == Nt.Res.ret{x, s} : Nt.Res},
+  h: D.Does(Rt.If1(Nt.Test.none{}, Rt.L(1n), Rt.Ret(Nt.Wd.none{}), Nt.Ins.ret{Rt.L(0n)}), q, [Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}}, x], s, fs, u)) -> D.Does(Shape.rest(), q, [Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}}], s, fs, u):
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +v = {Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a} : Nt.Wd}
+      +v = {Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}} : Nt.Wd}
       +w = {O.fit.yes(Nt.Wd.num{r}, Nt.Nat.fits(r), fr) : {Width(k, r, a) == Some{Nt.Wd.num{r}} : Maybe<&2, Nt.Wd>}}
       Inr{(Ao.test.at(Nt.Test.lt{}, Some{Nt.Wd.num{Sl.Row.most()}}, Width(k, r, a), Nt.Wd.num{Sl.Row.most()}, Nt.Wd.num{r}, Some{False{}}, {==}, w, O.some(Bool, Nat.is_lt(8n, r), False{}, O.not.lt(8n, r, le))),
         ([v, Nt.Wd.num{0n}, Nt.Wd.num{r}], (x, (Nt.State{m, gs, pages, max, oks}, (Ao.cons(Some{v}, v, Nt.Wds.cons(Some{Nt.Wd.num{0n}}, Nt.Wds.cons(Width(k, r, a), Some{Nil{}})), [Nt.Wd.num{0n}, Nt.Wd.num{r}], {==},
@@ -319,17 +319,17 @@ def last.some(s: Nt.State, +q: Nat, +v: Nt.Wd, +fs: List<&2, Nt.Fun>) -> D.Does(
       Inr{({==}, (v, ({==}, {==})))}
 
 def shape.fine(+q: Nat, +k: List<&2, Word(8n)>, +r: Nat, +a: Nat, +w: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.shape()}) == Some{Rt.Fun.array.shape()} : Maybe<&2, Nt.Fun>}, +fr: {Nt.Nat.fits(r) == True{} : Bool}, +one: Sp.Le(1n, r), +le: Sp.Le(r, 8n),
-  +len: {List.length(&2, Nt.Wd, w) == r : Nat}, +lo: Sp.And(Sp.Le(2n, a), {Nt.Nat.fits(a) == True{} : Bool}), +cells: Aw.Cells(s, w, a), h: Fined(w, s, Fine.run(q, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a}, 0n, r, s, fs))) -> Shaped(s, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a}, Shape.run(1n+q, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a}, s, fs)):
+  +len: {List.length(&2, Nt.Wd, w) == r : Nat}, +lo: Sp.And(Sp.Le(2n, a), {Nt.Nat.fits(a) == True{} : Bool}), +cells: Aw.Cells(s, w, a), h: Fined(w, s, Fine.run(q, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}}, 0n, r, s, fs))) -> Shaped(s, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}}, Shape.run(1n+q, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}}, s, fs)):
   match h:
     case Inr{+g}:
-      Inl{shape.ctor(s, q, k, r, a, fs, Nt.Res.ret{Nt.Wd.none{}, s}, found, rest.few(s, q, k, r, a, fs, Nt.Res.ret{Nt.Wd.none{}, s}, Nt.Wd.none{}, fr, le, g, last.none(s, q, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a}, fs)))}
+      Inl{shape.ctor(s, q, k, r, a, fs, Nt.Res.ret{Nt.Wd.none{}, s}, found, rest.few(s, q, k, r, a, fs, Nt.Res.ret{Nt.Wd.none{}, s}, Nt.Wd.none{}, fr, le, g, last.none(s, q, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}}, fs)))}
     case Inl{Tuple{+g, f}}:
-      +v = {Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a} : Nt.Wd}
+      +v = {Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}} : Nt.Wd}
       Inr{(A.Sh{k, r, True{}}, (a, (w, (shape.ctor(s, q, k, r, a, fs, Nt.Res.ret{v, s}, found, rest.few(s, q, k, r, a, fs, Nt.Res.ret{v, s}, Nt.Wd.num{0n}, fr, le, g, last.some(s, q, v, fs))),
         (Inr{(k, (r, (a, ({==}, ({==}, cells)))))}, (Inr{(Nt.Cell.ctor{k, r}, (True{}, (a, ({==}, (lo, cells)))))}, (Inr{({==}, (one, le))}, (len, f))))))))}
 
 def shape.few(+q: Nat, +k: List<&2, Word(8n)>, +r: Nat, +a: Nat, +w: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: Shape.found(fs), +fr: {Nt.Nat.fits(r) == True{} : Bool}, +one: Sp.Le(1n, r), +len: {List.length(&2, Nt.Wd, w) == r : Nat}, +lo: Sp.And(Sp.Le(2n, a), {Nt.Nat.fits(a) == True{} : Bool}),
-  +cells: Aw.Cells(s, w, a), vals: Values(w), +steps: Sp.Le(9n, q), h: Sp.Alt(Sp.Le(r, 8n), Sp.Le(9n, r))) -> Shaped(s, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a}, Shape.run(1n+q, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a}, s, fs)):
+  +cells: Aw.Cells(s, w, a), vals: Values(w), +steps: Sp.Le(9n, q), h: Sp.Alt(Sp.Le(r, 8n), Sp.Le(9n, r))) -> Shaped(s, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}}, Shape.run(1n+q, Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, a, False{}}, s, fs)):
   match found h:
     case Tuple{+f1, _} Inr{+gt}:
       Inl{shape.ctor(s, q, k, r, a, fs, Nt.Res.ret{Nt.Wd.none{}, s}, f1, rest.more(s, q, k, r, a, fs, fr, gt))}
@@ -338,7 +338,7 @@ def shape.few(+q: Nat, +k: List<&2, Word(8n)>, +r: Nat, +a: Nat, +w: List<&2, Nt
       shape.fine(q, k, r, a, w, s, fs, f1, fr, one, le, len, lo, cells, fine.run(q, w, Nt.Cell.ctor{k, r}, a, 0n, r, s, fs, f2, L.snd(Sp.Le(2n, a), {Nt.Nat.fits(a) == True{} : Bool}, lo), Equal.trans(Nat, Nat.add(n, 0n), n, r, K.add.zero(n), len), le, cells, vals,
         (%Equal.sym(Nat, n, r, len) : Sp.Le(1n+_, q); L.lin([r, q], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.V{0n}, L.C{8n}}, L.F{L.C{9n}, L.V{1n}}], (le, (steps, Unit{})), {==}))))
 
-def shape.cell(+q: Nat, t: Nt.Cell, +a: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: Shape.found(fs), +steps: Sp.Le(9n, q), +h: Inside(s, t, a)) -> Shaped(s, Nt.Wd.ptr{t, True{}, a}, Shape.run(1n+q, Nt.Wd.ptr{t, True{}, a}, s, fs)):
+def shape.cell(+q: Nat, t: Nt.Cell, +a: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: Shape.found(fs), +steps: Sp.Le(9n, q), +h: Inside(s, t, a)) -> Shaped(s, Nt.Wd.ptr{t, True{}, a, False{}}, Shape.run(1n+q, Nt.Wd.ptr{t, True{}, a, False{}}, s, fs)):
   match t found h:
     case Nt.Cell.ctor{+k, +r} fo Tuple{+w, Tuple{Tuple{+one, +fr}, Tuple{+len, Tuple{+lo, Tuple{+cells, +vals}}}}}:
       shape.few(q, k, r, a, w, s, fs, fo, fr, one, len, lo, cells, vals, steps, M.le.or(r, 8n))
@@ -361,5 +361,5 @@ def shape.run(k: Nat, +v: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Sh
     case 1n+(+q) Inl{+sc}:
       Inr{(A.Sh.one(), (0n, ([v], (shape.one(s, q, v, fs, L.fst({Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.shape()}) == Some{Rt.Fun.array.shape()} : Maybe<&2, Nt.Fun>}, Fine.found(fs), found), scalar.ptr(v, sc)), (Inl{({==}, {==})}, (Inl{(scalar.ptr(v, sc), {==})}, (Inl{{==}}, ({==}, (sc, Unit{})))))))))}
     case 1n+(+q) Inr{Tuple{+t, Tuple{+a, Tuple{+e, +i}}}}:
-      %Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, True{}, a}, e) : Shaped(s, _, Shape.run(1n+q, _, s, fs))
+      %Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, True{}, a, False{}}, e) : Shaped(s, _, Shape.run(1n+q, _, s, fs))
       shape.cell(q, t, a, s, fs, found, steps, i)

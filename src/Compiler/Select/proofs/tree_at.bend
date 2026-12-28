@@ -288,13 +288,13 @@ def flat.code(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.liv
 
 # LAW: the element i of a flat array of n elements. The second local is of no use
 def flat.read(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, o: Fa.Opened(v, ds, p, s, k, sh, es, t), +i: Nat, +fi: W.Fits(i), +lt: Tn.Lt(i, W.Size(k)), +aa: Nt.Wd, q: Nat, +steps: Gc.Le(11n+Tu.End(h), q)) ->
-  Fd(x, h, Fl.Val.look(v, W.Size(k), i), Tk.Run(x, q, Aq.Read.code(), [Nt.Wd.arr{p, s, k}, aa, Tn.Wn(i)], h)):
+  Fd(x, h, Fl.Val.look(v, W.Size(k), i), Tk.Run(x, q, Aq.Read.code(), [Nt.Wd.arr{p, s, k, False{}}, aa, Tn.Wn(i)], h)):
   match o q:
     case _ 0n:
-      K.ff(Fd(x, h, Fl.Val.look(v, W.Size(k), i), Tk.Run(x, 0n, Aq.Read.code(), [Nt.Wd.arr{p, s, k}, aa, Tn.Wn(i)], h)), steps)
+      K.ff(Fd(x, h, Fl.Val.look(v, W.Size(k), i), Tk.Run(x, 0n, Aq.Read.code(), [Nt.Wd.arr{p, s, k, False{}}, aa, Tn.Wn(i)], h)), steps)
     case Tuple{+sees, Tuple{+len, Tuple{_, Tuple{+el, Tuple{+ea, Tuple{+ist, tree0}}}}}} 1n+(+q1):
       +tree = {tree0 : {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree}}
-      +l3 = {[Nt.Wd.arr{p, s, k}, aa, Tn.Wn(i)] : List<&2, Nt.Wd>}
+      +l3 = {[Nt.Wd.arr{p, s, k, False{}}, aa, Tn.Wn(i)] : List<&2, Nt.Wd>}
       +l1 = {K.lt.le(i, W.Size(k), lt) : Wf.Lt(i, W.Size(k))}
       +st = Ss.Here.state(h)
       +fl = Nt.State.flat(st)
@@ -305,26 +305,26 @@ def flat.read(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.liv
         Aq.read.run(q1, p, s, k, aa, Tn.Wn(i), i, ds, sh, es, Ss.Fix.max(x), st, Ss.Fix.fs(x), Sd.get.found(x), Fa.num.run(U.U(i), i, fi, Fa.to.fits(i, fi)), As.flat.cap(fl, ds, Ss.Fix.max(x), Nd.flats.most(x, h, ds, f), now), now, sees, Fa.in.len(i, W.Size(k), s, A.Els.len(es), l1, len), Sw.roomy(x, fine, h, live, room), steps))
 
 def flat.lt(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +o: Fa.Opened(v, ds, p, s, k, sh, es, t), +ea: {v == W.Tr.val(t) : Fl.Val}, +ist: Ss.T(W.Tr.is(k, t)), +fk: W.Fits(W.Size(k)), +i: Nat, +fi: W.Fits(i), +q: Nat, +steps: Gc.Le(11n+Tu.End(h), q), z: Ae.Known(Nat.is_lt(i, W.Size(k)))) ->
-  G(x, h, v, Nt.Wd.arr{p, s, k}, W.Size(k), i, q, Flat.in()):
+  G(x, h, v, Nt.Wd.arr{p, s, k, False{}}, W.Size(k), i, q, Flat.in()):
   match z:
     case Inl{+e}:
-      +w = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w = {Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
       Tk.two(r => Fd(x, h, Fl.Val.look(v, W.Size(k), i), r), x, q, True{}, Lt.test(), Rt.L(2n), Rt.L(1n), Aq.Read.code(), Tu.None.code(), Args(w, W.Size(k), i), h, Tn.Wn(i), Tn.Wn(W.Size(k)), loc2(h, w, W.Size(k), i), loc1(h, w, W.Size(k), i), lt.is(i, W.Size(k), fi, fk, True{}, e),
         flat.read(x, fine, h, live, room, ds, f, v, good, p, s, k, sh, es, t, o, i, fi, e, Tn.Wn(W.Size(k)), q, steps))
     case Inr{+e}:
-      +w = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w = {Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
       Tk.two(r => Fd(x, h, Fl.Val.look(v, W.Size(k), i), r), x, q, False{}, Lt.test(), Rt.L(2n), Rt.L(1n), Aq.Read.code(), Tu.None.code(), Args(w, W.Size(k), i), h, Tn.Wn(i), Tn.Wn(W.Size(k)), loc2(h, w, W.Size(k), i), loc1(h, w, W.Size(k), i), lt.is(i, W.Size(k), fi, fk, False{}, e),
         Tu.none.run(x, q, Sl.Row.most(), Args(w, W.Size(k), i), h, live, Fl.Val.look(v, W.Size(k), i), (%Equal.sym(Fl.Val, v, W.Tr.val(t), ea) : {Fl.Val.look(_, W.Size(k), i) == None{} : Maybe<&2, Fl.Val>}; Lk.look.out(k, t, ist, i, e))))
 
 def flat.eq(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +o: Fa.Opened(v, ds, p, s, k, sh, es, t), +ea: {v == W.Tr.val(t) : Fl.Val}, +ist: Ss.T(W.Tr.is(k, t)), +fk: W.Fits(W.Size(k)), +n: Nat, +fn: W.Fits(n), +i: Nat, +fi: W.Fits(i), +q: Nat, +steps: Gc.Le(11n+Tu.End(h), q), z: Ae.Known(Nat.is_eq(n, W.Size(k)))) ->
-  G(x, h, v, Nt.Wd.arr{p, s, k}, n, i, q, Flat.code()):
+  G(x, h, v, Nt.Wd.arr{p, s, k, False{}}, n, i, q, Flat.code()):
   match z:
     case Inl{+e}:
-      +w = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w = {Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
       Tk.two(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, True{}, Eq.test(), Rt.L(1n), Sl.Exp.count(Rt.L(0n)), Flat.in(), Tu.None.code(), Args(w, n, i), h, Tn.Wn(n), Tn.Wn(W.Size(k)), loc1(h, w, n, i), Tk.count(h, Rt.L(0n), Args(w, n, i), p, s, k, loc0(h, w, n, i)), eq.is(n, W.Size(k), fn, fk, True{}, e),
         (%Equal.sym(Nat, n, W.Size(k), K.eq.nat(n, W.Size(k), e)) : G(x, h, v, w, _, i, q, Flat.in()); flat.lt(x, fine, h, live, room, ds, f, v, good, p, s, k, sh, es, t, o, ea, ist, fk, i, fi, q, steps, Ae.known(Nat.is_lt(i, W.Size(k))))))
     case Inr{+e}:
-      +w = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w = {Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
       Tk.two(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, False{}, Eq.test(), Rt.L(1n), Sl.Exp.count(Rt.L(0n)), Flat.in(), Tu.None.code(), Args(w, n, i), h, Tn.Wn(n), Tn.Wn(W.Size(k)), loc1(h, w, n, i), Tk.count(h, Rt.L(0n), Args(w, n, i), p, s, k, loc0(h, w, n, i)), eq.is(n, W.Size(k), fn, fk, False{}, e),
         Tu.none.run(x, q, Sl.Row.most(), Args(w, n, i), h, live, Fl.Val.look(v, n, i), (%Equal.sym(Fl.Val, v, W.Tr.val(t), ea) : {Fl.Val.look(_, n, i) == None{} : Maybe<&2, Fl.Val>}; Lk.look.size(k, t, ist, n, i, e))))
 
@@ -332,7 +332,7 @@ def flat(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, 
   match g:
     case Tuple{+ds, Tuple{+f, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+ew, Tuple{+sh, Tuple{+es, Tuple{+t, Tuple{+sees, Tuple{+len, Tuple{+deep, Tuple{+el, Tuple{+ea, Tuple{+ist, tree0}}}}}}}}}}}}}}}:
       +tree = {tree0 : {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree}}
-      +w1 = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w1 = {Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
       %Equal.sym(Nt.Wd, w, w1, ew) : G(x, h, v, _, n, i, q, Code())
       Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, True{}, Nt.Test.arr{}, Rt.L(0n), Flat.code(), Cell.code(), Args(w1, n, i), h, w1, loc0(h, w1, n, i), {==},
         flat.eq(x, fine, h, live, room, ds, f, v, good, p, s, k, sh, es, t, (sees, (len, (deep, (el, (ea, (ist, tree)))))), ea, ist, Tn.fits.pow(k, Tv.deep.lt(k, deep)), n, fn, i, fi, q, steps, Ae.known(Nat.is_eq(n, W.Size(k)))))

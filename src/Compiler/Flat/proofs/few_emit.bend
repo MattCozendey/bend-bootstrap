@@ -31,7 +31,7 @@ def Cell.only(t: Nt.Cell, +xs: N.Keys()) -> Data:
 
 def Wd.only(w: Nt.Wd, +xs: N.Keys()) -> Data:
   match w:
-    case Nt.Wd.ptr{t, _, _}:
+    case Nt.Wd.ptr{t, _, _, uw17}:
       Cell.only(t, xs)
     case Nt.Wd.ctor{+k}:
       N.In(xs, k)
@@ -170,7 +170,7 @@ def ptr(t: Nt.Cell, -d: Bool, -a: U32, -ps: Is(), -xs: N.Keys(), h: Cell.only(t,
 
 def wd(w: Nt.Wd, -ps: Is(), -xs: N.Keys(), h: Wd.only(w, xs), g: O.Only(ps, xs)) -> O.Only(Em.Wd.put(w, ps), xs):
   match w:
-    case Nt.Wd.ptr{t, d, a}:
+    case Nt.Wd.ptr{t, d, a, uw18}:
       ptr(t, d, Em.Eight(a), ps, xs, h, g)
     case Nt.Wd.ctor{_}:
       (h, g)
@@ -210,7 +210,7 @@ def wd(w: Nt.Wd, -ps: Is(), -xs: N.Keys(), h: Wd.only(w, xs), g: O.Only(ps, xs))
       g
     case Nt.Wd.flat{_, _}:
       g
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       g
 
 # Constructors

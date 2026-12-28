@@ -165,7 +165,7 @@ def due.no(q: Sp.Tree) -> Sp.Le(Due(q, Flags.no(Sp.Tree.count(q))), Sp.Tree.word
 # the word w points to a cell between lo and hi that has moved, and v to its new place
 def Early(+lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd) -> Data:
   Hp.Ex(Nt.Cell, t => Hp.Ex(Bool, d => Hp.Ex(Nat, a => Hp.Ex(Nat, b =>
-    Sp.And({w == Nt.Wd.ptr{t, d, a} : Nt.Wd}, Sp.And({v == Nt.Wd.ptr{t, d, b} : Nt.Wd}, Sp.And({Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd},
+    Sp.And({w == Nt.Wd.ptr{t, d, a, False{}} : Nt.Wd}, Sp.And({v == Nt.Wd.ptr{t, d, b, False{}} : Nt.Wd}, Sp.And({Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd},
       Sp.And(Sp.Le(lo, a), Sp.Le(1n+a, hi)))))))))
 
 def Waits(e: Bool, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd) -> Data:
