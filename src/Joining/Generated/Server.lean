@@ -165,6 +165,12 @@ def «serverVersion.Session_2f_Server_2f_spec_3a_Book» : Def :=
     (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")),
     false⟩
 
+def «serverVersion.Session_2f_Server_2f_spec_3a_Book.found» : Def :=
+  ⟨"Session_2f_Server_2f_spec_3a_Book.found",
+    (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Book") (Term.Ref "Bool")),
+    (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Known.found") (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Known.of") (Term.Tup Quan.Q1 (Term.Lab "Zero") (Term.Lab "()"))) (Term.Var 0)))),
+    false⟩
+
 def «serverVersion.Session_2f_Server_2f_spec_3a_Book.is__apart» : Def :=
   ⟨"Session_2f_Server_2f_spec_3a_Book.is__apart",
     (Term.All Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Book") (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Names") (Term.Ref "Bool"))),
@@ -174,7 +180,7 @@ def «serverVersion.Session_2f_Server_2f_spec_3a_Book.is__apart» : Def :=
 def «serverVersion.Session_2f_Server_2f_spec_3a_Book.keeps» : Def :=
   ⟨"Session_2f_Server_2f_spec_3a_Book.keeps",
     (Term.All Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Names") (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Book") (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Book") (Term.Typ (Term.Lab "Q2"))))),
-    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Ref "Unit"))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Sigma") (Term.Lab "Q2")) (Term.Lab "Q2")) (Term.Eql (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q0 (Term.Ref "Compiler_2f_Names_2f_impl_3a_Trie.get") (Term.Ref "Book_2f_impl_3a_Def")) (Term.Var 3)) (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Defs.of") (Term.Var 0))) (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q0 (Term.Ref "Compiler_2f_Names_2f_impl_3a_Trie.get") (Term.Ref "Book_2f_impl_3a_Def")) (Term.Var 3)) (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Defs.of") (Term.Var 1))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")))) (Term.Lam Quan.Q0 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Book.keeps") (Term.Var 3)) (Term.Var 2)) (Term.Var 1)))))) Term.Efq))))) Term.Efq))),
+    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Eql (Term.App Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Book.found") (Term.Var 0)) (Term.App Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Book.found") (Term.Var 1)) (Term.Ref "Bool")))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Sigma") (Term.Lab "Q2")) (Term.Lab "Q2")) (Term.Eql (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q0 (Term.Ref "Compiler_2f_Names_2f_impl_3a_Trie.get") (Term.Ref "Book_2f_impl_3a_Def")) (Term.Var 3)) (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Defs.of") (Term.Var 0))) (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q0 (Term.Ref "Compiler_2f_Names_2f_impl_3a_Trie.get") (Term.Ref "Book_2f_impl_3a_Def")) (Term.Var 3)) (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Defs.of") (Term.Var 1))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")))) (Term.Lam Quan.Q0 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Book.keeps") (Term.Var 3)) (Term.Var 2)) (Term.Var 1)))))) Term.Efq))))) Term.Efq))),
     false⟩
 
 def «serverVersion.Session_2f_Server_2f_spec_3a_Book.loaded» : Def :=
@@ -510,6 +516,7 @@ def serverVersion : List Def :=
    «serverVersion.Session_2f_Server_2f_impl_3a_Side.read»,
    «serverVersion.Session_2f_Server_2f_proofs_2f_after_3a_List.of»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Book»,
+   «serverVersion.Session_2f_Server_2f_spec_3a_Book.found»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Book.is__apart»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Book.keeps»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Book.loaded»,
