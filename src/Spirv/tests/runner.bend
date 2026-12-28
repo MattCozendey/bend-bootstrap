@@ -5,16 +5,18 @@ import ../shared/shared/tree.bend as Tr
 import ../shared/memory.bend as Mm
 import ../shared/dispatch.bend as Ds
 import ../shared/decode.bend as De
+import ../shared/valid.bend as Va
 
 # The runner of single dispatches
 # ===============================
 #
 # The input, in words of 32 bits, the lowest byte first: the groups in x, y and z; which order the lanes take (0: one after the
-# other; else a seed of an order); 1 when floats are exact even if the module does not ask for that, else 0; how many words the name of the entry point has, and these; how many buffers there are, and of
+# other; else a seed of an order); 1 when floats are exact even if the module does not ask for that, 2 to
+# validate the module alone, else 0; how many words the name of the entry point has, and these; how many buffers there are, and of
 # each its binding, how many words it has, and these; then the module.
 #
 # The output, in words too: 0 when the dispatch ended, 1 when the model does not cover it, 2 when the module does not decode, 3
-# when it did not end; after 0, the words of each buffer, in the order of the input.
+# when it did not end, 4 when it is not valid; after 0, the words of each buffer, in the order of the input.
 
 def Words.of(bs: List<&2, Word(8n)>) -> List<&2, U32>:
   match bs:
@@ -123,10 +125,22 @@ def Setup.run(s: Setup, groups: Sx.Three, seed: U32, x: U32, name: List<&2, U32>
         +m => Ran.show(Ds.Run.go(U32.to_nat(100000000), Ds.Run.new(m, Ds.Code.of(m), groups, U32.to_nat(100000000), Mm.Buffers{t}), Ds.Code.of(m),
           Order.new(seed)), sizes), Maybe.map(&2, Sx.Module, Sx.Module, m => Module.with_exact(m, x), De.Module.decode(ws, name))), U32.bytes(2, Nil{}))
 
-def Setup.count(ws: List<&2, U32>, groups: Sx.Three, seed: U32, x: U32, name: List<&2, U32>) -> List<&2, Word(8n)>:
+def Setup.validate(s: Setup, name: List<&2, U32>) -> List<&2, Word(8n)>:
+  match s:
+    case Setup{_, _, ws}:
+      U32.bytes(Bool.pick(U32, Va.Module.is_valid(ws, name), 0, 4), Nil{})
+
+def Setup.pick(only: Bool, s: Setup, groups: Sx.Three, seed: U32, x: U32, name: List<&2, U32>) -> List<&2, Word(8n)>:
+  match only:
+    case True{}:
+      Setup.validate(s, name)
+    case False{}:
+      Setup.run(s, groups, seed, x, name)
+
+def Setup.count(ws: List<&2, U32>, groups: Sx.Three, seed: U32, +x: U32, name: List<&2, U32>) -> List<&2, Word(8n)>:
   match ws:
     case Con{k, rest}:
-      Setup.run(Setup.read(U32.to_nat(k), rest), groups, seed, x, name)
+      Setup.pick(U32.is_eq(x, 2), Setup.read(U32.to_nat(k), rest), groups, seed, x, name)
     case Nil{}:
       Nil{}
 
