@@ -2374,7 +2374,7 @@ def St.tail(+s: St, go: Bool, ss: List<&2, Sym>, f: Fin) -> Act:
 
 # how many values a jump may give
 def Jump.limit() -> Nat:
-  22n
+  38n
 
 def Loc.is_eq(a: Fl.Atom, b: Fl.Atom) -> Bool:
   match a b:

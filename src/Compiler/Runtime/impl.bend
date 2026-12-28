@@ -104,7 +104,7 @@ def Layout.lim(+y: Layout) -> Nat:
 # what a full collection takes besides two copies of the old space: twice the nursery
 # and the spare words, and three times the most words of a function
 def Layout.again(+y: Layout) -> Nat:
-  Nat.add(Nat.mul(2n, Nat.add(Layout.nursery(y), Layout.spare(y))), 72n)
+  Nat.add(Nat.mul(2n, Nat.add(Layout.nursery(y), Layout.spare(y))), 126n)
 
 # where Rt.strict puts the fields of a constructor
 def Strict.fields() -> Nat:
@@ -345,7 +345,7 @@ def Rt.follow() -> Nat:
 
 # the function that starts the program: the first one after those of the runtime
 def Rt.start() -> Nat:
-  111n
+  127n
 
 # a, n, i, v, p: the array a with v in place of the element i, in the arrays of the path p
 def Rt.tree.down() -> Nat:
@@ -1495,7 +1495,7 @@ def Runtime.funs.with(+y: Layout, +z: Nat) -> List<&2, Nt.Fun>:
     Norm.of(Rt.strict(), 1n, A(Strict.fields()), 0n, Nt.Wd.odd{Pg.Program.name.unit()})],
     List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.blocks()),
       Con{Fun.box(Nt.Special.wcon{}, Pg.Program.name.wcon(), 2n), Con{Fun.box(Nt.Special.u32{}, Nt.Name.u32(), 1n),
-        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Fun.head(), Con{Fun.tail(), Con{Fun.cons(), Funs.array(y, z)}}}))}}))
+        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Fun.head(), Con{Fun.tail(), Con{Fun.cons(), List.append(&2, Nt.Fun, Funs.array(y, z), Funs.collect(16n, 25n))}}}))}}))
 
 def Runtime.funs.of(+y: Layout) -> List<&2, Nt.Fun>:
   Runtime.funs.with(y, Sweep.pages())

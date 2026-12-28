@@ -69,8 +69,15 @@ def Rt.box(s: Nt.Special) -> Nat:
       41n
 
 # collect, and go on with a function of n words
-def Rt.collect(n: Nat) -> Nat:
-  Nat.add(42n, n)
+def Rt.collect.if(few: Bool, +n: Nat) -> Nat:
+  match few:
+    case True{}:
+      Nat.add(42n, n)
+    case False{}:
+      Nat.add(86n, n)
+
+def Rt.collect(+n: Nat) -> Nat:
+  Rt.collect.if(Nat.is_lt(n, 25n), n)
 
 # the head and the tail of a list; the list of a value and a list
 def Rt.head() -> Nat:
