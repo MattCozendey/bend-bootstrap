@@ -146,6 +146,12 @@ def Cur.past(c: Cur, +n: Nat, rest: Bytes) -> Cur:
       +m = U32.from_nat(n)
       Cur{rest, U32.add(at, m), U32.add(col, m), False{}, False{}}
 
+# c at the start of the line n bytes on: what is before it is a new line
+def Cur.jump(c: Cur, +n: U32) -> Cur:
+  match c:
+    case Cur{bs, at, _, _, _}:
+      Cur{List.drop(&2, Word(8n), bs, U32.to_nat(n)), U32.add(at, n), 1, True{}, True{}}
+
 def Cur.move(n: Nat, c: Cur) -> Cur:
   match n:
     case 0n:

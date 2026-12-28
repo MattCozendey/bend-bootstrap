@@ -5,8 +5,8 @@ import ../Text/impl.bend as X
 # The index of a file
 # ===================
 #
-# The top-level items of a text, in a walk of its lines that parses no term: each item begins on a line whose first byte is
-# no space, no # and no new line, and that is no import; a line with @ joins the item below it. An item is where it begins,
+# The top-level items of a text, in a walk of its lines that parses no term: each item begins on a line that begins with
+# def, type, law or @; a line with @ joins the item below it. An item is where it begins,
 # and the names that it declares as they are written: the name after def, type or law, and the constructors of a type, the
 # lines of two spaces and a name in its block.
 
@@ -145,23 +145,23 @@ def Open.head(o: Open, +at: U32, h: Head, xs: List<&2, Item>) -> Walk:
     case o Head{name, ty}:
       Walk{Open.item{at, Decls.with(name, False{}, Nil{}), ty}, Open.close(o, xs)}
 
-def Open.line.if(inner: Bool, imp: Bool, mark: Bool, o: Open, +c: U32, +at: U32, +bs: X.Bytes, xs: List<&2, Item>) -> Walk:
-  match inner imp mark:
-    case True{} _ _:
+def Open.line.if(inner: Bool, mark: Bool, o: Open, +c: U32, +at: U32, +bs: X.Bytes, xs: List<&2, Item>) -> Walk:
+  match inner mark:
+    case True{} _:
       Walk{Open.ctr(o, c, bs), xs}
-    case False{} True{} _:
-      Walk{o, xs}
-    case False{} False{} True{}:
+    case False{} True{}:
       Walk{Open.mark{at}, Open.close(o, xs)}
-    case False{} False{} False{}:
+    case False{} False{}:
       Open.head(o, at, Head.of(bs), xs)
+
+# whether bs, a line, begins an item: def, type, law or @
+def Line.is_head(+c: U32, +bs: X.Bytes) -> Bool:
+  Bool.or(Bool.or(U32.is_eq(c, 64), X.Bytes.starts("def ", bs)), Bool.or(X.Bytes.starts("type ", bs), X.Bytes.starts("law ", bs)))
 
 # a line of the item o at the byte at, whose first byte is c
 def Open.line(o: Open, +c: U32, +at: U32, +bs: X.Bytes, xs: List<&2, Item>) -> Walk:
-  Open.line.if(Bool.or(Bool.or(U32.is_eq(c, 32), U32.is_eq(c, 9)), Bool.or(U32.is_eq(c, 35), U32.is_eq(c, 10))), X.Bytes.starts("import", bs),
-    U32.is_eq(c, 64), o, c, at, bs, xs)
+  Open.line.if(Bool.not(Line.is_head(c, bs)), U32.is_eq(c, 64), o, c, at, bs, xs)
 
-# the items of the lines of bs from the byte at on, after those of is (the last one first)
 def Index.go(n: Nat, +bs: X.Bytes, +at: U32, r: Walk) -> List<&2, Item>:
   match n bs r:
     case 1n+p Con{b, _} Walk{o, xs}:
