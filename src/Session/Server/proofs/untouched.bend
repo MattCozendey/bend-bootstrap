@@ -38,6 +38,8 @@ import ./after.bend as A
 import ./last.bend as Z
 import ./logs.bend as Lg
 import ./asked.bend as Q
+import ../share.bend as Shr
+import ./share.bend as Shp
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -207,9 +209,9 @@ def step.keeps(k: Sv.Cmd, +rev: U32, +ps: P.Patches(), +h: Op.Ops(), +n: Op.Seed
   Gw.Present(Q.Turn.engine(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, k), Sv.Server{Op.run(h, n), rev, ps}), s, j):
   match k:
     case Sv.Cmd.load{+q}:
-      load.keeps(Bk.Book.read(q), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, h, n, ks, cl, b, s, j, p)
+      load.keeps(Shr.Read.share(Bk.Book.read(q)), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, h, n, ks, cl, (%Equal.sym(Maybe<List<&2, Bk.Def>>, Shr.Read.share(Bk.Book.read(q)), Bk.Book.read(q), Shp.share.same(Bk.Book.read(q))) : Sp.Book.keeps(ks, Op.book(h), Sp.Book.loaded(_, Op.book(h))); b), s, j, p)
     case Sv.Cmd.upsert{+q}:
-      upsert.keeps(Bk.Book.read(q), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, h, n, ks, cl, b, s, j, p)
+      upsert.keeps(Shr.Read.share(Bk.Book.read(q)), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, h, n, ks, cl, (%Equal.sym(Maybe<List<&2, Bk.Def>>, Shr.Read.share(Bk.Book.read(q)), Bk.Book.read(q), Shp.share.same(Bk.Book.read(q))) : Sp.Book.keeps(ks, Op.book(h), Sp.Book.upserted(_, Op.book(h))); b), s, j, p)
     case Sv.Cmd.remove{+k0}:
       move.keeps(Mv.Move.edit{[Inc.DefDelta.remove{k0}]}, h, n, ks, cl, b, s, j, p)
     case Sv.Cmd.compile{}:
@@ -345,9 +347,9 @@ def after.idle(+st1: En.Engine, +h: Op.Ops(), +n: Op.Seed, +ds: Sp.Book(), a: Gw
 def step.idle(k: Sv.Cmd, +rev: U32, +ps: P.Patches(), +h: Op.Ops(), +n: Op.Seed, +us: Tn.Turns(), +kept: La.Kept(n, h, us), no: F(Sp.Cmd.is_halt(k)), z: Idle(Op.run(h, n))) -> Idle(Q.Turn.engine(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, k), Sv.Server{Op.run(h, n), rev, ps})):
   match k:
     case Sv.Cmd.load{+q}:
-      load.idle(Bk.Book.read(q), Op.run(h, n), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, z)
+      load.idle(Shr.Read.share(Bk.Book.read(q)), Op.run(h, n), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, z)
     case Sv.Cmd.upsert{+q}:
-      upsert.idle(Bk.Book.read(q), Op.run(h, n), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, z)
+      upsert.idle(Shr.Read.share(Bk.Book.read(q)), Op.run(h, n), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, z)
     case Sv.Cmd.remove{+k0}:
       move.idle(Mv.Move.edit{[Inc.DefDelta.remove{k0}]}, Op.run(h, n), z)
     case Sv.Cmd.compile{}:
