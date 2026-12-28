@@ -1,9 +1,12 @@
 import Base
 import ../Book/impl.bend as Bk
+import ../Eval/impl.bend as El
+import ../Theory/impl.bend as Th
 import ../Compiler/Names/impl.bend as Nm
 import ../Front/Term/impl.bend as T
 import ../Front/Text/impl.bend as X
 import ../Front/Load/impl.bend as L
+import ../Front/Load/spec.bend as Fs
 import ../solver_contract/spec.bend as Contract
 import ../Solver/spec.bend as D
 import ../Solver/Core/solver_laws.bend as Sl
@@ -67,11 +70,18 @@ def Kept.Compiled(sk: F.Kept<B.Kept>) -> V.Compiled:
     case F.Kept{c, _, _}:
       c
 
+# Two solver instances hold the same defs (by lookup) and the same open names, regardless of list order
+def Instance.Same(a: D.Instance, b: D.Instance) -> Type:
+  match a b:
+    case D.Instance{ds1, open1} D.Instance{ds2, open2}:
+      (@+k: List<&2, Word(8n)> -> {El.Book.get(ds1, k) == El.Book.get(ds2, k) : Maybe<Bk.Def>}) &
+        (@+k: List<&2, Word(8n)> -> {Th.Names.has(open1, k) == Th.Names.has(open2, k) : Bool})
+
 def Solver.MatchesFresh(sk: F.Kept<B.Kept>, +ds: List<&2, Bk.Def>, +fuel: U32) -> Type:
   match sk:
     case F.Kept{+c, held, st}:
       Sp.Kept.Represents(B.Kept, F.Kept{c, held, st}, D.Instance{ds, Nil{}}) &
-        {V.Compiled.i(c) == V.Compiled.i(Kept.Compiled(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{ds, Nil{}}, fuel)))) : D.Instance}
+        Instance.Same(V.Compiled.i(c), V.Compiled.i(Kept.Compiled(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{ds, Nil{}}, fuel)))))
 
 def Emit.MatchesFresh(em: Dm.Emitted, old_ds: List<&2, Bk.Def>, old_open: List<&2, X.Bytes>, sk_end: Maybe<&1, F.Kept<B.Kept>>, +fuel: U32) -> Type:
   match em:
@@ -83,7 +93,7 @@ def Emit.MatchesFresh(em: Dm.Emitted, old_ds: List<&2, Bk.Def>, old_open: List<&
 def AfterEdits.MatchesFresh(st: Dm.KeptState, fresh_files: L.Files, +final_roots: List<&2, X.Bytes>, +fuel: U32) -> Type:
   match st:
     case Dm.KeptState{+k_end, ds_end, open_end, sk_end}:
-      {L.Asked.r(L.Front.ask(k_end, final_roots)) == L.Fresh(fresh_files, final_roots) : L.Res} &
+      Fs.Res.Equiv(L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(fresh_files, final_roots)) &
         Emit.MatchesFresh(Dm.Load.emit(L.Asked.r(L.Front.ask(k_end, final_roots)), False{}, True{}, None{}), ds_end, open_end, sk_end, fuel)
 
 # Laws

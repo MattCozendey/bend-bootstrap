@@ -30,6 +30,7 @@ import ../../../Incremental/Engine/proofs/law_compile.bend as Lc
 import ../impl.bend as Sv
 import ../spec.bend as Sp
 import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Compiler/Wasm/Build/spec.bend as BuiSpec
 
 # A compile leaves no changes
 # ---------------------------
@@ -293,12 +294,19 @@ def plain.log(s: Nt.Side, +ds: Sp.Book(), +d: Bk.Def, side: {Side(s) == True{} :
 def not.tells(+r: Sp.Bytes(), -rt: Ob.Obj, +kn: Bd.Known, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, e: {r == Sv.Reply.put(Sv.Reply.unknown{}) : Sp.Bytes()}, h: {Sp.Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}) -> Sp.Tells(r, rt, kn, ds, s, k):
   Inr{(e, h)}
 
+def log_perm_refl(lg: Log()) -> BuiSpec.Log.Perm(lg, lg):
+  match lg:
+    case None{}:
+      Unit{}
+    case Some{_}:
+      BuiSpec.Choices.Perm.refl{{==}}
+
 def made.tells(m: Maybe<&2, Bk.Def>, +kn: Bd.Known, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, +o: Bui.Out, -rt: Ob.Obj, em: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == m : Maybe<&2, Bk.Def>}, e: {Some{o} == Bui.Known.made(m, kn, s) : Maybe<&2, Bui.Out>}) ->
   Sp.Tells(Says(Some{Bui.Out.log(o)}), rt, kn, ds, s, k):
   match m:
     case Some{+d}:
       %Equal.sym(Bui.Out, o, Bui.Known.out(kn, s, d), K.some.inj(Bui.Out, o, Bui.Known.out(kn, s, d), e)) : Sp.Tells(Says(Some{Bui.Out.log(_)}), rt, kn, ds, s, k)
-      Inl{(d, (em, {==}))}
+      Inl{(d, (em, (Bui.Out.log(Bui.Known.out(kn, s, d)), (log_perm_refl(Bui.Out.log(Bui.Known.out(kn, s, d))), {==}))))}
     case None{}:
       K.none.some(Bui.Out, Sp.Tells(Says(Some{Bui.Out.log(o)}), rt, kn, ds, s, k), o, Equal.sym(Maybe<&2, Bui.Out>, Some{o}, None{}, e))
 
@@ -372,7 +380,7 @@ def plain.tells(m: Maybe<&2, Bk.Def>, +n: Op.Seed, +ds: Sp.Book(), +s: Nt.Side, 
   Sp.Tells(Says(Maybe.map(&2, Bk.Def, Log(), d => None{}, m)), Op.Seed.runtime(n), Op.Fresh(0n, ds), ds, s, k):
   match m:
     case Some{+d}:
-      Inl{(d, (e, (%Equal.sym(Log(), Bui.Out.log(Bui.Known.out(Op.Fresh(0n, ds), s, d)), None{}, plain.log(s, ds, d, side)) : {Says(Some{None{}}) == Says(Some{_}) : Sp.Bytes()}; {==})))}
+      Inl{(d, (e, (None{}, ((%Equal.sym(Log(), Bui.Out.log(Bui.Known.out(Op.Fresh(0n, ds), s, d)), None{}, plain.log(s, ds, d, side)) : BuiSpec.Log.Perm(_, None{}); Unit{}), {==}))))}
     case None{}:
       not.tells(Says(Maybe.map(&2, Bk.Def, Log(), d => None{}, None{})), Op.Seed.runtime(n), Op.Fresh(0n, ds), ds, s, k, {==}, no.def(Sp.Program.has(Nt.Home.def{s, k}, Op.Seed.runtime(n), Op.Fresh(0n, ds), ds), n, ds, s, k, e, {==}))
 

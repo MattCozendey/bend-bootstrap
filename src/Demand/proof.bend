@@ -786,10 +786,19 @@ def compiled_i_eq(c: V.Compiled, +i: D.Instance, r: Ssp.Represents(c, i)) -> {V.
     case V.Compiled{_, _, _, _, _, _, _, _} Ssp.Compiled.Of{ei, _, _, _, _, _, _, _, _}:
       ei
 
+def instance_same_refl(i: D.Instance) -> Sp.Instance.Same(i, i):
+  match i:
+    case D.Instance{_, _}:
+      Tuple{+k => {==}, +k => {==}}
+
+def instance_same_of_eq(-a: D.Instance, +b: D.Instance, e: {a == b : D.Instance}) -> Sp.Instance.Same(a, b):
+  %Equal.sym(D.Instance, a, b, e) : Sp.Instance.Same(_, b)
+  instance_same_refl(b)
+
 def matches_fresh_of_rep(sk: F.Kept<B.Kept>, +ds: List<&2, Bk.Def>, +fuel: U32, r: Ssp.Kept.Represents(B.Kept, sk, D.Instance{ds, Nil{}})) -> Sp.Solver.MatchesFresh(sk, ds, fuel):
   match sk r:
     case F.Kept{+c, held, st} Tuple{+rc, hst}:
-      Tuple{Tuple{rc, hst}, compiled_i_eq(c, D.Instance{ds, Nil{}}, rc)}
+      Tuple{Tuple{rc, hst}, instance_same_of_eq(V.Compiled.i(c), D.Instance{ds, Nil{}}, compiled_i_eq(c, D.Instance{ds, Nil{}}, rc))}
 
 def ask_at_f(+f: L.Files, +ss: List<&2, L.Step>, x: R.Reached) -> {L.Kept.f(L.Asked.k(L.Ask.at(f, ss, x))) == f : L.Files}:
   match x:
@@ -875,7 +884,7 @@ def with_apply_edit(
       gk1 = Fs.an_edit_is_good(k, gk, path, bs)
       +ef1 = edit_f_eq(k, f, path, bs, ef)
       +a = L.Front.ask(k1, roots)
-      gka = Pair.snd({L.Asked.r(a) == L.Fresh(L.Kept.f(k1), roots) : L.Res}, Fs.Kept.Good(L.Asked.k(a)), Fs.kept_asks_as_fresh(k1, roots, gk1))
+      gka = Pair.snd(Fs.Res.Equiv(L.Asked.r(a), L.Fresh(L.Kept.f(k1), roots)), Fs.Kept.Good(L.Asked.k(a)), Fs.kept_asks_as_fresh(k1, roots, gk1))
       +efa = Equal.trans(L.Files, L.Kept.f(L.Asked.k(a)), L.Kept.f(k1), f1, ask_preserves_f(k1, roots), ef1)
       with_after_ask(a, old_ds, old_open, sk, fuel, f1, gka, efa, hsk, P, cont)
 
@@ -923,10 +932,9 @@ def finish_matches_fresh(
 ) -> Sp.AfterEdits.MatchesFresh(st, fresh_files, final_roots, fuel):
   match st hst:
     case Dm.KeptState{+k_end, +ds_end, +open_end, sk_end} Tuple{gk, Tuple{ef, hsk}}:
-      +er0 = Pair.fst({L.Asked.r(L.Front.ask(k_end, final_roots)) == L.Fresh(L.Kept.f(k_end), final_roots) : L.Res}, Fs.Kept.Good(L.Asked.k(L.Front.ask(k_end, final_roots))), Fs.kept_asks_as_fresh(k_end, final_roots, gk))
-      +er = Equal.trans(L.Res, L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(L.Kept.f(k_end), final_roots), L.Fresh(fresh_files, final_roots),
-        er0, Equal.cong(L.Files, L.Res, x => L.Fresh(x, final_roots), L.Kept.f(k_end), fresh_files, ef))
-      Tuple{er, emit_matches_fresh(Dm.Load.emit(L.Asked.r(L.Front.ask(k_end, final_roots)), False{}, True{}, None{}), ds_end, open_end, sk_end, fuel, hsk)}
+      Tuple{(%ef : Fs.Res.Equiv(L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(_, final_roots));
+        Pair.fst(Fs.Res.Equiv(L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(L.Kept.f(k_end), final_roots)), Fs.Kept.Good(L.Asked.k(L.Front.ask(k_end, final_roots))), Fs.kept_asks_as_fresh(k_end, final_roots, gk))),
+        emit_matches_fresh(Dm.Load.emit(L.Asked.r(L.Front.ask(k_end, final_roots)), False{}, True{}, None{}), ds_end, open_end, sk_end, fuel, hsk)}
 
 def Sp.kept_check_equals_fresh_after_edits(bundle, es, final_roots, fuel):
   +k0 = Dm.Kept.no_host(L.Kept.first(bundle))

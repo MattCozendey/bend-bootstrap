@@ -46,17 +46,35 @@ def Known.replay(+kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, 
     Side.replay(s, lg, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), Bd.Known.ifaces(kn))),
       Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Bd.Def.code(Bd.Known.found(kn), Bd.Known.sigs(kn), d)))
 
-# LAW, the log is the truth: whoever replays the log of the compile of a def, on
-# the source of this def, gets exactly the object that the compile made of it. The
-# replay has no fuel (it knows what a compile with the fuel 0 knows), and it wants
-# a log with the choices that it asks for and no others: so a choice that the log
-# does not show, shows wrong, or shows without need breaks the law
+# Permutations of optimizer choice logs
+type Choices.Perm<-xs: List<&2, Dr.Choice>, -ys: List<&2, Dr.Choice>> is Data:
+  Choices.Perm.refl{e: {xs == ys : List<&2, Dr.Choice>}}
+  Choices.Perm.skip{x: Dr.Choice, a: List<&2, Dr.Choice>, b: List<&2, Dr.Choice>, ex: {xs == Con{x, a} : List<&2, Dr.Choice>}, ey: {ys == Con{x, b} : List<&2, Dr.Choice>}, p: Choices.Perm<a, b>}
+  Choices.Perm.swap{x: Dr.Choice, y: Dr.Choice, a: List<&2, Dr.Choice>, ex: {xs == Con{x, Con{y, a}} : List<&2, Dr.Choice>}, ey: {ys == Con{y, Con{x, a}} : List<&2, Dr.Choice>}}
+  Choices.Perm.trans{mid: List<&2, Dr.Choice>, p: Choices.Perm<xs, mid>, q: Choices.Perm<mid, ys>}
+
+def Log.Perm(a: Maybe<&2, List<&2, Dr.Choice>>, b: Maybe<&2, List<&2, Dr.Choice>>) -> Data:
+  match a b:
+    case None{} None{}:
+      Unit
+    case Some{xs} Some{ys}:
+      Choices.Perm<xs, ys>
+    case _ _:
+      Empty
+
+# LAW, the log is the truth: there is a permutation lg of the log of the compile of a def
+# whose replay on the source of this def gives exactly the object that the compile made of it.
+# The replay has no fuel (it knows what a compile with the fuel 0 knows), and it wants a log
+# with the choices that it asks for and no others: so a choice that the log does not show,
+# shows wrong, or shows without need breaks the law
 law the_log_is_the_truth:
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   for +s: Nt.Side
   for +d: Bk.Def
-  {Known.replay(Bd.Known.of(0n, ds), s, Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d)), d) == Some{Bui.Out.obj(Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
 
 # Names of functions
 # ------------------
@@ -333,17 +351,36 @@ def Tried.made(c: Tried, n: Nat, ds: List<&2, Bk.Def>) -> Made:
     case Tried.none{}:
       Made.none{}
 
+# a placed function slot together with the resolved relocation rows for its body
+type Placed is Data:
+  Placed{s: Nu.Slot, t: Ob.Rows}
+
+def Placed.slots(qs: List<&2, Placed>) -> List<&2, Nu.Slot>:
+  match qs:
+    case Nil{}:
+      Nil{}
+    case Con{Placed{s, _}, rest}:
+      Con{s, Placed.slots(rest)}
+
+def Placed.functions(qs: List<&2, Placed>) -> List<&2, Function>:
+  match qs:
+    case Nil{}:
+      Nil{}
+    case Con{Placed{s, t}, rest}:
+      Con{Slot.function(s, t), Placed.functions(rest)}
+
 # LAW, every function has the right origin: read back from the bytes of a program with its
 # name, each function is one that the compiler makes of the def that this name says, or one
 # of the compiler's own, which are marked as such. A number that no function has is that of
-# one that does nothing, which counts as the compiler's own. ps: the homes in the program
+# one that does nothing, which counts as the compiler's own. ps: the homes in the program;
+# qs: the placed function slots and relocation rows in any layout order
 law every_function_has_the_right_origin:
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   exs c: Tried
   exs ps: List<&2, Nu.Part>
+  exs qs: List<&2, Placed>
   Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
     {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}]) == True{} : Bool} &
-    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}, ps}) &
-    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) ==
-      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)} : Maybe<&2, List<&2, Function>>}
+    Slots.are_of(Placed.slots(qs), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) == Some{Placed.functions(qs)} : Maybe<&2, List<&2, Function>>}

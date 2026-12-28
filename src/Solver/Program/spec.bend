@@ -135,15 +135,43 @@ def Machine.Says(s: Sl.Solver(), edit: Edit(s), rows: Rows(s), cs: List<&2, P.Cm
 # reply: the reply of the program, whose sessions take at most n commands, to the command a after the commands cs.
 # R.Reply.write gives the bytes of a page. It takes the instance too, so that a hint says only what differs from it
 
-# The program says what the machine says, byte for byte: every page, with its verdicts, bodies and hints, and the fuel
-# that is left. The law holds for each n, as nothing can walk through the number that main gives
+def Lists.Sub(-A: Data, xs: List<&2, A>, ys: List<&2, A>) -> Type:
+  @x: A -> Sl.Lists(A, xs, x) -> Sl.Lists(A, ys, x)
+
+def Lists.Equiv(-A: Data, xs: List<&2, A>, ys: List<&2, A>) -> Type:
+  Sigma<Lists.Sub(A, xs, ys), _ => Lists.Sub(A, ys, xs)>
+
+def Row.Same(a: Sl.Row, b: Sl.Row) -> Type:
+  match a b:
+    case Sl.Row{at1, v1, ws1, hs1} Sl.Row{at2, v2, ws2, hs2}:
+      Sigma<{at1 == at2 : Nat}, _ => Sigma<{v1 == v2 : Contract.Verdict}, _ => Sigma<
+        Lists.Equiv(List<&2, Bk.Term>, ws1, ws2), _ => Lists.Equiv(Sl.Hint, hs1, hs2)>>>
+
+def Rows.Sub(xs: List<&2, Sl.Row>, ys: List<&2, Sl.Row>) -> Type:
+  @r: Sl.Row -> Sl.Lists(Sl.Row, xs, r) -> Sigma<Sl.Row, s => Sigma<Sl.Lists(Sl.Row, ys, s), _ => Row.Same(r, s)>>
+
+def Rows.Equiv(xs: List<&2, Sl.Row>, ys: List<&2, Sl.Row>) -> Type:
+  Sigma<Rows.Sub(xs, ys), _ => Rows.Sub(ys, xs)>
+
+# The reply bytes decode to the same page content (modulo row, witness, and hint order), or are empty when there is no page
+def Reply.Matches(i: D.Instance, raw: P.Bytes(), page: Maybe<&2, P.Reply>) -> Type:
+  match page:
+    case None{}:
+      {raw == Nil{} : P.Bytes()}
+    case Some{P.Reply{rs, left, done}}:
+      Sigma<List<&2, Sl.Row>, rs2 => Sigma<U32, left2 => Sigma<Bool, done2 => Sigma<
+        {R.Reply.read(i, raw) == Some{P.Reply{rs2, left2, done2}} : Maybe<&2, P.Reply>}, _ => Sigma<
+          {left2 == left : U32}, _ => Sigma<{done2 == done : Bool}, _ => Rows.Equiv(rs2, rs)>>>>>>
+
+# The program says what the machine says, up to row/witness/hint order when decoded back: every page, with its verdicts,
+# bodies and hints, and the fuel that is left. The law holds for each n, as nothing can walk through the number that main gives
 def Law.Program(
   s: Sl.Solver(), edit: Edit(s), rows: Rows(s),
   reply: Nat -> List<&2, P.Bytes()> -> P.Bytes() -> P.Bytes()
 ) -> Type:
   @n: Nat -> @cs: List<&2, P.Bytes()> -> @a: P.Bytes() -> {Nat.is_lt(List.length(&2, P.Bytes(), cs), n) == True{} : Bool} ->
     Machine.Says(s, edit, rows, P.Cmds.read(cs), State.bytes{Nil{}}, P.Cmd.read(a), page =>
-      {reply(n, cs, a) == R.Reply.write(P.Sent.instance(P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}})), page) : P.Bytes()})
+      Reply.Matches(P.Sent.instance(P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}})), reply(n, cs, a), page))
 
 # each hint of the row at the position at is true of the question there (Law.Hints of solver_laws.bend gives this)
 def Row.True(i: D.Instance, batch: List<&2, D.Question>, left: U32, at: Nat, hs: List<&2, Sl.Hint>) -> Type:

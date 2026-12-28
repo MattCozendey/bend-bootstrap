@@ -129,8 +129,10 @@ def good.new(+before: A.List.of(), +after: A.List.of(), +t: Nat, +n: Nat, +rt: O
 # Laws
 # ----
 
-def Sp.a_client_has_the_fresh_module(o, n, t, before, after, once, done, small):
-  good.new(before, after, t, n, Bui.Own.runtime(o), Bd.Own.funs(o), base.of(o, n), Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})), asked.is(before, after, t, o, n), once, done, small)
+def Sp.a_client_has_the_fresh_module(o, n, t, before, after, p, once, done, small, read, few):
+  Law.module_right_of_book_build(o, n, p, Sp.Requests.book(before, Nil{}), read, few,
+    Sp.Client.module(Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after}))),
+    good.new(before, after, t, n, Bui.Own.runtime(o), Bd.Own.funs(o), base.of(o, n), Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})), asked.is(before, after, t, o, n), once, done, small))
 
 def Sp.a_module_has_a_last_part(o, n, t, before, on):
   +sv = Sv.Server.open(o, n)

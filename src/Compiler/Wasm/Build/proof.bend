@@ -204,11 +204,20 @@ def known.ok(+n: Nat, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, 
   {Sp.Known.replay(Bd.Known{0n, sg, ifs, fd}, s, Bui.Out.log(Bui.Known.out(Bd.Known{n, sg, ifs, fd}, s, d)), d) == Some{Bui.Out.obj(Bui.Known.out(Bd.Known{n, sg, ifs, fd}, s, d))} : Maybe<&2, Ob.Obj>}:
   out.ok(Bd.Side.opt(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), ifs)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), Bd.Def.code(fd, sg, d)), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), ifs)), s, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), ifs)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), Bd.Def.code(fd, sg, d), side.ok(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), ifs)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), Bd.Def.code(fd, sg, d)))
 
+def log_perm_refl(lg: Log()) -> Sp.Log.Perm(lg, lg):
+  match lg:
+    case None{}:
+      Unit{}
+    case Some{_}:
+      Sp.Choices.Perm.refl{{==}}
+
 # The law
 # -------
 
 def Sp.the_log_is_the_truth(n, ds, s, d):
-  known.ok(n, Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Bd.Known.found(Bd.Known.of(n, ds)), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Bd.Known.of(n, ds)), s, d)
+  (Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d)),
+    (log_perm_refl(Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d))),
+      known.ok(n, Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Bd.Known.found(Bd.Known.of(n, ds)), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Bd.Known.of(n, ds)), s, d)))
 
 # What the answer of our solver means
 # -----------------------------------

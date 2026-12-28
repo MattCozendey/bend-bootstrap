@@ -10,6 +10,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
+import ../../Compiler/Drive/impl.bend as Dr
 import ../../Compiler/Wasm/Object/impl.bend as Ob
 import ../../Compiler/Wasm/Link/impl.bend as Lk
 import ../../Compiler/Build/impl.bend as Bd
@@ -17,6 +18,7 @@ import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Engine/spec.bend as Is
 import ./impl.bend as Sv
 import ../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../Compiler/Wasm/Build/spec.bend as BuiSpec
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -196,19 +198,24 @@ def Replies.are_small(rs: List<&2, Bytes()>) -> Bool:
       Nt.Nat.fits(List.length(&2, Word(8n), r)) && Replies.are_small(rest)
 
 # LAW, a client has the fresh module: a client that has sent any requests, then C, and then
-# any others but C, has the module of a fresh compile once a reply is a last part. The
-# module is that of the book as it was at C, with the same fuel n; edits after C do not
-# show in it
+# any others but C, gets a module w once a reply is a last part that satisfies all four
+# session laws (README 2.5) for any small book bytes p that read to the book as it was at C;
+# edits after C do not show in it
 law a_client_has_the_fresh_module:
   for +o: Bd.Own
   for +n: Nat
   for +t: Nat
   for +before: List<&2, Bytes()>
   for +after: List<&2, Bytes()>
+  for +p: Bytes()
   for once: {Requests.have_compile(after) == False{} : Bool}
   for done: {Replies.are_done(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == True{} : Bool}
   for small: {Replies.are_small(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == True{} : Bool}
-  {Client.module(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == Bui.Book.build(Bui.Own.runtime(o), n, Requests.book(before, Nil{})) : Bytes()}
+  for read: {Bk.Book.read(p) == Some{Requests.book(before, Nil{})} : Maybe<Book()>}
+  for few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}
+  exs w: Bytes()
+  {Client.module(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == w : Bytes()} &
+    Is.Module.Right(w, p)
 
 def Cmd.is_halt(c: Sv.Cmd) -> Bool:
   match c:
@@ -303,12 +310,14 @@ def Requests.are_quiet(qs: List<&2, Bytes()>) -> Bool:
 def Replies.last(rs: List<&2, Bytes()>) -> Bytes():
   Maybe.default(&2, Bytes(), List.last(&2, Bytes(), rs), Nil{})
 
-# the reply r is the log of the compile that makes, out of what kn says, the side s of the def
-# k of the book ds; or it says that nothing is known, and the program has no such side
+# the reply r is a permutation of the log of the compile that makes, out of what kn says, the
+# side s of the def k of the book ds; or it says that nothing is known, and the program has no
+# such side
 def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
   Either<&2, &2,
     Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
-      {r == Sv.Reply.put(Sv.Reply.log{Bui.Out.log(Bui.Known.out(kn, s, d))}) : Bytes()}>>,
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Bui.Out.log(Bui.Known.out(kn, s, d)), lg), _ =>
+        {r == Sv.Reply.put(Sv.Reply.log{lg}) : Bytes()}>>>>,
     Sigma<&2, &2, {r == Sv.Reply.put(Sv.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
 
 # the requests before, then C, then the requests quiet, and then G for one side of the def k

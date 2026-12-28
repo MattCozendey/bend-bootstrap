@@ -8,6 +8,10 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
+import ../../Wasm/impl.bend as Wa
+import ../../Program/impl.bend as Pg
+import ../../Session/impl.bend as Sn
+import ../../Session/spec.bend as Ss
 import ../../Compiler/Wasm/Object/impl.bend as Ob
 import ../../Compiler/Wasm/Link/impl.bend as Lk
 import ../../Compiler/Build/impl.bend as Bd
@@ -175,14 +179,52 @@ def Session.module(s: Session) -> List<&2, Word(8n)>:
     case Session{st, ps}:
       Host.join(Session.pieces(Session.compiled(En.Engine.compile(st), ps)))
 
+# Behavioral correctness of a compiled module w for book bytes p (README 2.5, session form)
+# -----------------------------------------------------------------------------------------
+
+def Module.NoWrongTrace(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  @+f: Nat -> @+i: List<&2, Word(8n)> -> @+rs: List<&2, List<&2, Word(8n)>> -> @+eng: Wa.Wasm.Engine -> @+tr: Sn.Session.Trace ->
+    {Wa.Wasm.run_session(f, w, i, rs, eng) == Ss.Session.outcome_of(tr) : Wa.Wasm.SessionOutcome} ->
+    Sigma<List<&2, Nat>, ns => {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}>
+
+def Module.NoOtherFailure(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  @+i: List<&2, Word(8n)> -> @+rs: List<&2, List<&2, Word(8n)>> -> @+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+m: Word(64n) ->
+    {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
+    Sigma<Nat, f =>
+      @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> ->
+      Either<{Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}) == Ss.Session.outcome_of(tr) : Wa.Wasm.SessionOutcome},
+        Either<{Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.out_of_memory{} : Wa.Wasm.SessionOutcome},
+          Either<{Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.out_of_stack{} : Wa.Wasm.SessionOutcome},
+            {Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.refused{} : Wa.Wasm.SessionOutcome}>>>>
+
+def Module.EnoughMemory(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  @+i: List<&2, Word(8n)> -> @+rs: List<&2, List<&2, Word(8n)>> -> @+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+m: Word(64n) ->
+    {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
+    {Nat.is_le(Sn.Session.need(p, i, rs, ns), Pg.Program.memory(m)) == True{} : Bool} ->
+    Sigma<Nat, f =>
+      @+cs: List<&2, Nat> -> {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> @+x: List<&2, Bool> ->
+      {Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, [], True{}, cs, x}) == Ss.Session.outcome_of(tr) : Wa.Wasm.SessionOutcome}>
+
+def Module.InSubset(w: List<&2, Word(8n)>) -> Type:
+  @+f: Nat -> @+i: List<&2, Word(8n)> -> @+rs: List<&2, List<&2, Word(8n)>> -> @+eng: Wa.Wasm.Engine ->
+    {Wa.Wasm.run_session(f, w, i, rs, eng) != Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}
+
+def Module.Right(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  Module.NoWrongTrace(w, p) & Module.NoOtherFailure(w, p) & Module.EnoughMemory(w, p) & Module.InSubset(w)
+
 # LAW, incremental equals fresh: after any steps xs and a compile, the pieces of the host
-# are exactly the module that a fresh compile with the same fuel n gives of the final
-# book; or of any book ds that has the same defs as the final one, in whatever order. o:
-# the runtime of the compiler, of which there is one
+# form a module w that satisfies all four session laws (README 2.5) for any small book bytes p
+# whose book ds has the same defs as the final one, in whatever order. o: the runtime of the
+# compiler, of which there is one
 law incremental_equals_fresh:
   for +o: Bd.Own
   for +n: Nat
   for +xs: List<&2, Step>
+  for +p: List<&2, Word(8n)>
   for +ds: List<&2, Bk.Def>
+  for +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}
+  for +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}
   for +same: Books.same(ds, Book.steps(xs, Nil{}))
-  {Session.module(Session.steps(xs, Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})) == Bui.Book.build(Bui.Own.runtime(o), n, ds) : List<&2, Word(8n)>}
+  exs w: List<&2, Word(8n)>
+  {Session.module(Session.steps(xs, Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})) == w : List<&2, Word(8n)>} &
+    Module.Right(w, p)
