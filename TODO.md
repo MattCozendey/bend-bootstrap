@@ -130,6 +130,14 @@ An item with no number in its title enters the queue when the owner says so. A c
 - [ ] **Run a def inside the server**, for small tests.
 - [ ] **Tell what an edit touches.**
 - [ ] **Write the protocol down**, with one host for it. The end state has no TypeScript.
+- [ ] **The server does all that `tools/bend-synth` does,** so that those tools can go. Missing today:
+  - A failed check says where it failed, what type was expected and what type was found. Today it says only `refused inc (V)`.
+  - `synth` fills a `?TODO` inside a body, and shows its goal and context. Today it gives an error.
+  - `check` shows the results of all other defs when one hole or one law is open. Today it shows only the first error.
+  - `remaining` also reports import cycles, files that nothing imports, laws with two proofs, and laws used without an import of their proof.
+  - `diagnose` also reports the binder, match and call errors that `preflight.ts` finds, not only syntax errors.
+  - `check` gives a nonzero exit code when a def fails.
+  - The server starts with no manual build. Today someone must build `bin/demand.wasm` first.
 
 ### Item 8: facts in the backend
 
