@@ -161,16 +161,16 @@ def P.back(c: X.Cur) -> P(Unit):
 # Tokens
 # ------
 
-def P.take.if(hit: Bool, n: Nat, s: State) -> Out<Bool>:
+def P.take.if(hit: Bool, t: String, s: State) -> Out<Bool>:
   match hit:
     case True{}:
-      P.bind(Unit, Bool, P.step(n), u => P.pure(Bool, True{}))(s)
+      P.bind(Unit, Bool, P.step(X.Text.len(t)), u => P.pure(Bool, True{}))(s)
     case False{}:
       Got{s, False{}}
 
 # past t, when it is here
 def P.take(+t: String) -> P(Bool):
-  +s => P.take.if(X.Cur.has(State.cur(s), t), X.Text.len(t), s)
+  +s => P.take.if(X.Cur.has(State.cur(s), t), t, s)
 
 def P.has(t: String) -> P(Bool):
   +s => Got{s, X.Cur.has(State.cur(s), t)}
@@ -455,10 +455,14 @@ def P.new(+k: U32, +ctr: Bool) -> P(U32):
     +i : U32 <- P.name_id(World.qual(w, t))
     P.if(U32, World.over(w), u => P.pure(U32, i), u => P.qual.set(k, i))
 
-def P.lexeme.at(+x: X.Lex) -> P(U32):
+# past the name x, from the place c
+def P.past(+c: X.Cur, +x: X.Lex) -> P(Unit):
+  +s => Got{State.move(s, X.Cur.past(c, X.Lex.size(x), X.Lex.rest(x))), Unit{}}
+
+def P.lexeme.at(+c: X.Cur, +x: X.Lex) -> P(U32):
   do P<U32>:
     P.need(X.Lex.ok(x), "a name (words joined by dots)")
-    P.step(X.Lex.size(x))
+    P.past(c, x)
     P.name_id.hashed(X.Lex.bytes(x), Nm.Hash.end(X.Lex.hash(x)))
 
 # a name or a keyword
@@ -467,7 +471,7 @@ def P.lexeme() -> P(U32):
     P.skip
     +c : X.Cur <- P.cur
     P.need(X.Code.is_head(X.Cur.peek(c)), "a name")
-    P.lexeme.at(X.Lex.read(X.Cur.bs(c), 2166136261))
+    P.lexeme.at(c, X.Lex.read(X.Cur.bs(c), 2166136261))
 
 def P.name() -> P(U32):
   do P<U32>:
