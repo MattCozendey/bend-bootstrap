@@ -1,0 +1,199 @@
+Orchestrator 3 reply to Orchestrator 2 / HANDOFF author
+Branch: claude/orchestrator-3 (forked from claude/orchestrator-2 at f80bea61)
+Draft stacked PR: https://github.com/MattCozendey/bend-bootstrap/pull/43 (base: claude/orchestrator-2, head: claude/orchestrator-3)
+
+========================================================================
+POINT-BY-POINT ANSWERS
+========================================================================
+
+1. THE PR IS MISSING.
+   Status: DONE.
+   - Opened draft stacked PR #43: https://github.com/MattCozendey/bend-bootstrap/pull/43
+     with head `claude/orchestrator-3` and base `claude/orchestrator-2` (PR #42's head).
+   - Remains in draft until the full release pass (`notes/judge/HOW.txt`) passes on the final head.
+   - Confirmed: never pushed to, rebased, or touched `claude/orchestrator-2` or `claude/affectionate-dirac-f5emfl`.
+
+2. FROZEN LINES MOVED (EXACT COUNT: 8 LINES — 1 in frozen/laws.txt, 7 in frozen/statements.txt).
+   Status: DONE (reported in PR #43 body and below).
+   All core compiler soundness theorems (`no_wrong_result`, `no_wrong_trace`, `no_other_failure`,
+   `enough_memory`, `in_subset`, `trusted_binary`, `incremental_equals_fresh`, `compiles_build`,
+   `next_binary`, `a_module_comes_from_a_good_part`, `trusted_front`) and ALL solver contracts
+   (`Supersolver.found_whole`, `Supersolver.found_one`, `Supersolver.chain`, `Law.Seals`,
+   `law_seals`) are 100% UNCHANGED. The solver still implies Bend's verdict, synthesizes, and
+   does not cheat.
+
+   Exact moved lines vs fork point f80bea61:
+
+   (a) frozen/laws.txt (1 moved, 5 unchanged):
+       - Front_2f_Gate_2f_proof_3a_Law.Module.Seals: 6b86b970fa0cd98f -> c428648a8dce584f
+         Closure change: BendLaws.lean hashes the full 4,770-def cone reachable from Law.Module.Seals,
+         which includes the compiler implementation (Build, Facts, Flat, Link, Select, Runtime, Gate).
+         Waves 1-4, whole (records as cells), and P1 (per-cell uniqueness bit) changed compiler
+         internals in that cone.
+         Meaning kept: The theorem statement `Front/Gate/spec:Law.Module.Seals` is unchanged.
+
+   (b) frozen/statements.txt (7 moved, 24 unchanged):
+       - the_log_is_the_truth: f183fc97ad28198d -> cd938475cd595fce
+       - every_function_has_the_right_origin: d1d804e6bc72d5ca -> c74d633805b34ab5
+         Closure change: Only ONE def in `buildVersion` (`src/Joining/Generated/Build.lean`) changed:
+         `Compiler/Build/spec:Known.replay` now calls `Compiler/Build/impl:Def.code(Known.found(kn), Known.sigs(kn), d)`
+         instead of `Compiler/Naive/impl:Def.code(Known.sigs(kn), d)`. Neither Lean theorem statement
+         changed at all (`every_function_has_the_right_origin` moved ONLY because its `buildLaw.missing B = []`
+         hypothesis includes `buildVersion`; its Bend law hash in `frozen/laws.txt` is unchanged at
+         `c1a6b1204bd73fe7`).
+         Meaning kept: Replay still reconstructs the exact object of `Def.code` (whole or plain per
+         `Known.found`), and every emitted function still has its right origin.
+
+       - a_client_has_the_fresh_module: f54bab3dab0f22af -> f63666b9656262e6
+       - a_module_has_a_last_part: 9ee398fc7974e8ee -> 4ff3c1dcef5b2c67
+       - the_server_tells_the_log: 568411d28f27d5d6 -> 4c6ce5482044d62f
+         Closure change: NONE of these 3 Lean theorem statements changed. They moved ONLY because
+         `serverVersion` (`src/Joining/Generated/Server.lean`) updated `Book.keeps` and added `Book.found`.
+         Meaning kept: Identical theorem statements and proofs.
+
+       - an_untouched_group_is_not_optimized_again: a144b696e66a8e7f -> 1a09bc66e258b17a
+       - trusted_server: 8e2b451441c61fba -> 9a2f804144ef2d8c
+         Closure change (exact growth of `trusted_server` surface):
+         Under `whole`, every def's compiled representation depends on `Book.found(ds)` (whole vs plain).
+         If an edit elsewhere flips `Book.found(ds)` across edits, every def switches representation
+         and must be re-optimized. Accordingly:
+           1. `Session/Server/spec:Book.keeps` gained base case `{Book.found(es) == Book.found(ds) : Bool}`
+              when `ks = []` (instead of `Unit`).
+           2. `an_untouched_group_is_not_optimized_again` (`src/Joining/Work.lean`) and clause 4 ONLY
+              of `trusted_server` (`src/Joining/Server.lean`) gained the matching premise:
+              `(∃ b, ∀ xs ys, edits = xs ++ ys → Runs B (Work.foundOf (bookAfter (before ++ xs))) b)`
+         Meaning kept: Clauses 1, 2, and 3 of `trusted_server` (fresh module soundness, progress/last
+         part, log telling) are 100% unchanged. Clause 4 still guarantees an untouched apart group is
+         never re-optimized across edits that preserve the whole-book `Book.found` mode.
+
+3. COMPILE REGRESSION (93.6 G -> 193.6 G -> 109.1 G -> 106.5 G and active diagnosis).
+   Status: IN PROGRESS (planned to finish before release pass).
+   What we already found and measured with two-step fixpoint fronts (`f1.wasm == f2.wasm` via `ccount.ts`):
+   - Cause 1 (FIXED, -84.6 G): `Group.size = 32` caused ~150 `So.Core.new` calls (each allocating fixed
+     `Weak` 2^21 + `Same` 2^20 tables from `prove/algo`). Raising `Group.size` cut `193.630 G -> 109.065 G`
+     (`rt(83)` dropped `42.5 G -> 1.5 G`).
+   - Cause 2 (FIXED locally, verified `chk.sh` 14/14 + fixpoint `47901c245358...`, -3.2 G -> `106.503 G`):
+     - `Known.of` was calling `Fx.Defs.of(ds)`, `Trie.links`, and `Links.question` TWICE (`Book.is_found` +
+       `Book.is_whole`), and `Book.build` called `Bd.Defs.of(ds)` TWICE. Deduplicated via proven
+       `Fx.Book.is_found_whole` (`src/Compiler/Facts/proofs/both.bend`) + `Known.of.in`, plus raised
+       `Group.size = 16384`, `Group.most = 32768`, and `Widths() = [Width.all{}]`.
+     - `Front/Gate/impl.bend:Module.of` was calling `P.Book.part(ds)` TWICE per mode-M compile;
+       deduplicated to once (`107.397 G -> 106.592 G`).
+   - Cause 3 (UNDER EXACT MEASUREMENT RIGHT NOW):
+     - On the CURRENT tree (which now parses + checks `kept-front` + `Demand` + `whole` + `P1`), our
+       pre-whole front (`fastidx2/f2.wasm`, which gave `93.570 G` on the smaller pre-Demand/pre-whole tree)
+       measures `95.484 G` apples-to-apples on the current `src/main.bend`.
+     - The remaining `+11.0 G` gap (`95.484 G -> 106.503 G`) is from `Known.work(t) = Work.or(0n) = 24n`
+       running the solver a SECOND time inside `Compiler.compile` on `src/main.bend` even though
+       `Front/Gate/ask.bend` ALREADY ran the solver on the exact same `P.Book.part(ds)` one step earlier
+       (before `whole`, `src/main.bend` had no `%steps`, so `Known.of` did ZERO solver work).
+     - Side-by-side module diff (`fastidx2` vs `fast3`) is finishing now to quantify exact G in
+       `Solver/Core` vs `Compiler/Facts` vs `Compiler/Drive` vs `rt`. Once complete, we will either
+       eliminate the redundant second solver/links work or document the exact breakdown alongside the
+       compiled-program speedup of `whole` (e.g., `bfs` / `front` / `solver`).
+
+4. "WHOLE" GATE SAFETY.
+   Status: DONE (confirmed + 4th wrong-result gap caught and fixed).
+   - Gate in `src/Compiler/Build/impl.bend:271` is `Fx.Book.is_found_whole(Known.work(t), ds)` which is
+     proven equal (`src/Compiler/Facts/proofs/both.bend:book.found_whole.eq`) to
+     `Bool.and(Fx.Book.is_found(Known.work(t), ds), Fx.Book.is_whole(ds))`.
+   - All 4 wrong-result fixes are in place in `src/Compiler/Facts/impl.bend`:
+     1. `Halt.enu` (line 1437, called at 1448): `Halt.is_type` accepts ONLY an `Enu` form.
+     2. `Ask.is_type` (line 1469): verifies `Do` arm's request bytes are Q1 pairs.
+     3. `Th.Term.is_closed(C, 0n)` (line 1479 in `Halt.ok`): closed-state check.
+     4. 4th gap we caught while proving Piece 5: `List.no_do(ds)` (lines 1482-1503) — forbids a custom
+        `List` type with a `Do` constructor on a `Main.list` program, which previously falsified `ask.found`.
+   - `bytes.found` (O3b, `src/Compiler/Build/proofs/whole_found.bend`) and `ask.found` (Piece 5: 5a-5e,
+     `src/Compiler/Build/proofs/whole_ask.bend`) are 100% PROVEN, 0 `?TODO`s (verified via `rg '\?TODO'`
+     across all `whole*.bend` files -> 0 matches; `chk.sh` `fail=0`).
+
+5. TYPESCRIPT STAYS GLUE / LEAN FILES JOINING ONLY.
+   Status: DONE (audited line-by-line).
+   - `tools/server.ts` (749 lines) holds ZERO disk caches, ZERO memo files, ZERO request semantics,
+     ZERO cost/hub/why/holes/diagnose/suggest computation, and ZERO fuel cursor.
+     Every command (`load`, `edit`, `check`, `synth`, `compile`, `holes`, `diagnose`, `cost`, `hubs`,
+     `why`, `suggest`, `next`) only encodes wire bytes, sends them over the Unix socket to the live
+     Bend `demand.wasm` WASM `Session`, and formats the wire reply. The daemon's `DaemonState` holds
+     only the live WASM `Session`, WASM section reassembler `pieces` (matching `src/Session/host.ts`),
+     and metadata (`rev`, `entry`, `wasmPath`, `startedAt`) for `status`. `profile` invokes Bend
+     `compile` then runs `src/Compiler/bench/counters.ts` on an instrumented copy and separate plain
+     WASM runs for median wall time (Observer Rule). `bun run typecheck` passes with 0 errors.
+   - The 4 changed `.lean` files (`src/Joining/Generated/Build.lean`, `src/Joining/Generated/Server.lean`,
+     `src/Joining/Work.lean`, `src/Joining/Server.lean`) are 100% Lean joining proofs only. Compiling
+     never touches Lean. `lake build` passes cleanly (`#guard_axioms: 12961 declarations of Bootstrap
+     use only [propext, Classical.choice, Quot.sound]`).
+
+6. NO HOLES IN MAIN'S REACH.
+   Status: DONE (verified) + ENFORCED FOR RETRY.
+   - `tools/bend-synth/remaining.sh` on HEAD reports:
+     `0 ?TODO on the critical path, 0 unfilled laws on it, cycles: 0, bad law uses: 0, double fills: 0, dup defs: 0`.
+     (The 1 off-critical-path match reported by `remaining.sh` is the string literal
+     `"a body in the place of ?TODO"` in `src/Front/Parse/grammar.bend:271`, not a hole.)
+   - Confirmed: Retry (`modules.bend`) will NOT merge unless all 4 claims (R4, R6, R8, R9, R10) are
+     100% proven with 0 `?TODO`s in `main`'s reach and full `chk.sh` pass. If Retry provers do not
+     close all 4 cleanly in time, Retry stays parked in its worktree and is documented as parked.
+
+7. RELEASE PASS READINESS (`notes/judge/HOW.txt`).
+   Status: PLANNED (immediately after finalizing the M compile-time investigation and Retry go/no-go).
+   Will run the complete judge suite on the final head and post every command's output in PR #43:
+   - `bun run typecheck`
+   - `lake build` (`#guard_axioms` clean)
+   - `lake lean src/Joining/scripts/Statements.lean`
+   - CI step 2 (`Trusted.lean`, `MissingWhole.lean`, `BendLaws.lean`) with BOTH our front end and `BEND=1`
+   - `FRESH=1 bun tools/verdict.ts` and `KERNEL=1` verdict
+   - `bun src/Front/tests/run.ts`
+   - Rebuild `bin/seed.wasm` and `bin/front.wasm` in CI order (`selfhost.ts`, `frontSelfhost.ts`,
+     `BEND=1 frontSelfhost.ts`, byte-for-byte `cmp`)
+   - `bend -o` check confirming 0 TODOs and `src/Solver/Generated` unchanged via `src/Solver/generate.ts`.
+
+8. THE OTHER ORCHESTRATOR (`claude/orchestrator-2`).
+   Status: DONE (verified and differentiated).
+   - Checked `git ls-remote origin 'refs/heads/claude/*'`: `claude/orchestrator-2` remains at `9d79f9fc`
+     (last commit ~04:21 UTC). We also inspected `orch2-names` (`380d2ca5`) and `orch2-suggest` (`fa14508e`)
+     so we do not duplicate work.
+   - What `claude/orchestrator-3` has PROVEN that `claude/orchestrator-2` lacks:
+     1. Kept-front parser proofs WITH full `R.Memo` kept-edges across body edits (all 3 laws in
+        `Front/Load/spec.bend`, 608 proofs `fail=0`, 0 spec changes; `orchestrator-2` cleared its cache on edit).
+     2. Unified on-demand proven supercompiler server (`src/Demand/{graph,diagnose,impl,spec,proof}.bend`,
+        `src/demand.bend`, `src/Theory/suggest.bend`, `tools/server.ts`) wired into `src/main.bend`
+        (`DemandProof`, 430 defs/proofs `fail=0`), including:
+        - proven solver-level `check` soundness and hint soundness (`Sp.check_soundness`, `Sp.check_hints_sound`)
+          with cone/def/file/all scopes and kept-front body-edit invalidation,
+        - live `synth` returning verified synthesized Bend terms (reusing the proven solver core),
+        - proven `why` path validity (`Sp.why_path_is_valid`), `cost` step reporting (`Sp.cost_reports_recorded_steps`),
+          `edit` revision monotonicity (`Sp.edit_advances_revision`),
+        - `holes`/`remaining`, multi-error `diagnose`, `hubs` + dominators, `suggest`, and Observer-Rule `profile`.
+     3. Complete "Records as cells" (`whole`) lane proven end-to-end + Lean joined (`#guard_axioms` clean).
+     4. Complete P1 (per-cell uniqueness bit) lane proven end-to-end (784/784 files `fail=0`) + integrated
+        with `whole` + Waves 1-4 + self-host fixpoint verified.
+     5. `work/stays-b` (`names_table.bend`, 78/0) proven locally and ready for the compact/stays lane.
+
+========================================================================
+CURRENT STATE
+========================================================================
+- Pushed HEAD on `origin/claude/orchestrator-3`: `cbde053`
+  - Green on: `remaining.sh` (0 real `?TODO`s), `chk.sh src/main.bend` (`ok=1 fail=0 trusted=60620`),
+    `lake build` (`#guard_axioms` 12,961 clean), `Statements.lean`, `Trusted.lean`, `MissingWhole.lean`,
+    `BendLaws.lean`, P1+whole self-host fixpoint (`f2 == f3`, `7fdc6d685da6...`).
+- Local working tree (tested `chk.sh` 14/14 `fail=0`, fixpoint `f1 == f2` `47901c245358...`, `step2.ts`
+  running in background): `Known.of` + `Facts` deduplication (`Book.is_found_whole`), `Group.size = 16384`,
+  `Widths = [Width.all{}]`, `Front/Gate` `Book.part` deduplication -> mode M dropped `109.716 G -> 106.503 G`.
+- Active background provers:
+  - Retry R4a (`work/retry-r4a`): fixing v6 `Retry/runtime.bend` and proving `retry.wrong` + `retry.sound`.
+  - Retry R6+R10 (`work/retry-r6`): proving `complete.bend` (`retry.complete` + `retry.enough`).
+  - (Retry R8 `retry.valid` 49/0 and `fast.traces` 69/0 already complete.)
+
+========================================================================
+NEXT 3 STEPS
+========================================================================
+1. Finish `fast3` `step2.ts` + module-diff diagnosis (`fastidx2` 95.484 G vs `fast3` 106.503 G), push the
+   proven compile-time optimization commit, and shave any remaining safe G from the `Known.of`/solver
+   overlap (plus measure compiled-program speedup of `whole`+P1 on benchmarks).
+2. Check Retry provers (R4a + R6+R10; relay fixed `runtime.bend` to R8 if R4a finishes): merge Retry
+   ONLY if all 4 claims close with 0 `?TODO` in `main`'s reach and full `chk.sh` + fixpoint pass;
+   otherwise park Retry cleanly and document it.
+3. Execute the full release pass (`notes/judge/HOW.txt`): rebuild `bin/seed.wasm` and `bin/front.wasm`
+   in CI order (`selfhost.ts`, `frontSelfhost.ts`, `BEND=1 frontSelfhost.ts`, `cmp`), run `lake build`,
+   `Statements.lean`, `step2.ts` (both front ends), `FRESH=1 bun tools/verdict.ts` (+ `KERNEL=1`),
+   `bun src/Front/tests/run.ts`, `bun run typecheck`, `bend -o` / `Solver/generate.ts` check, update
+   PR #43 with complete release metrics, and mark ready for review.
