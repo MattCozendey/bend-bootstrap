@@ -31,8 +31,8 @@ import ./write.bend as W
 #   Law.Hints     an unknown comes with a hint, and each hint is true: a partial result with the exact goals that
 #                 are left, a fix of the book, or bodies that are ruled out with all worlds that agree on them
 #   Law.Once      what is found or refuted once costs no fuel again, and an unknown stays as useful as it was
-#   Law.Costs     when the fuel ended, the page says the exact price of what comes next: no more than one unit for each
-#                 def that the question rests on. Whoever pays it hears no more that the fuel ended, and what is
+#   Law.Costs     when the fuel ended, the page says a price that is enough for what comes next: no more than one unit for
+#                 each def that the question rests on. Whoever pays it hears no more that the fuel ended, and what is
 #                 paid in part counts
 #   Law.Adds      a search goes on where it stopped, in the same session or in a new one: fuel in two parts leaves the
 #                 news that the same fuel leaves at once

@@ -418,6 +418,13 @@ def maybe_hooks_map_id(m: Maybe<&2, L.Hooks>) -> {Maybe.map(&2, L.Hooks, L.Hooks
     case Some{L.Hooks{_, _, _}}:
       {==}
 
+def res_same_names_refl(r: L.Res) -> S.Res.SameNames(r, r):
+  match r:
+    case L.Res.bad{_, _, _}:
+      Unit{}
+    case L.Res.ok{L.Load{Ps.World{_, _, _, _, _, _}, _, _, _, _, _}}:
+      {==}
+
 def res_equiv_refl(r: L.Res) -> S.Res.Equiv(r, r):
   match r:
     case L.Res.bad{_, _, _}:
@@ -426,7 +433,7 @@ def res_equiv_refl(r: L.Res) -> S.Res.Equiv(r, r):
       S.Res.OkEquiv{T.Tip{}, T.Tip{}, +x => {==}, +y => {==}, +x => {==},
         +x => _ => {==},
         +k => maybe_u32_map_id(X.Names.find(ns, k)),
-        +x => {==},
+        +x => h => h,
         maybe_hooks_map_id(h),
         +x => maybe_tld_map_id_clear(T.Book.tld(bk, x)),
         +x => maybe_own_map_id(T.Book.own(bk, x)),
@@ -434,6 +441,9 @@ def res_equiv_refl(r: L.Res) -> S.Res.Equiv(r, r):
         {==},
         +x => {==},
         +x => +y => _ => {==}}
+
+def res_reordered_refl(+r: L.Res) -> S.Res.Reordered(r, r):
+  (res_same_names_refl(r), res_equiv_refl(r))
 
 def res_equiv_of_eq(+a: L.Res, -b: L.Res, e: {a == b : L.Res}) -> S.Res.Equiv(a, b):
   %e : S.Res.Equiv(a, _)

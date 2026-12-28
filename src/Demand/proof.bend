@@ -930,9 +930,19 @@ def emitted_same_refl(em: Dm.Emitted) -> Sp.Emitted.Same(em, em):
     case Dm.Emitted.err{_}:
       Unit{}
 
+def true_error_of(em: Dm.Emitted, +r: L.Res, +module: Bool, +check_laws: Bool, +stub: Maybe<&2, X.Bytes>,
+  e: {Dm.Load.emit(r, module, check_laws, stub) == em : Dm.Emitted}) -> Sp.Emitted.TrueError(em, r, module, check_laws, stub):
+  match em:
+    case Dm.Emitted.ok{_}:
+      Unit{}
+    case Dm.Emitted.err{_}:
+      (r, (Lp.res_reordered_refl(r), e))
+
 def emits_same_of_eq(+a: L.Res, +b: L.Res, e: {a == b : L.Res}) -> Sp.Load.EmitsSame(a, b):
   %e : Sp.Load.EmitsSame(a, _)
-  +module => +check_laws => +stub => emitted_same_refl(Dm.Load.emit(a, module, check_laws, stub))
+  +module => +check_laws => +stub =>
+    (emitted_same_refl(Dm.Load.emit(a, module, check_laws, stub)),
+      true_error_of(Dm.Load.emit(a, module, check_laws, stub), a, module, check_laws, stub, {==}))
 
 def finish_matches_fresh(
   st: Dm.KeptState,

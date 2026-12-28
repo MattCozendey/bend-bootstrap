@@ -94,8 +94,7 @@ def Emit.MatchesFresh(em: Dm.Emitted, old_ds: List<&2, Bk.Def>, old_open: List<&
     case Dm.Emitted.ok{+ds}:
       Solver.MatchesFresh(Dm.Solver.sync_book(old_ds, old_open, sk_end, ds, Nil{}, fuel), ds, fuel)
 
-# Two emits give the same defs, or both fail. The text of the failure is free: with more than one mistake in a program,
-# the order of the declarations decides which one comes first
+# Two emits give the same defs, or both fail
 def Emitted.Same(a: Dm.Emitted, b: Dm.Emitted) -> Type:
   match a b:
     case Dm.Emitted.ok{ds1} Dm.Emitted.ok{ds2}:
@@ -105,10 +104,22 @@ def Emitted.Same(a: Dm.Emitted, b: Dm.Emitted) -> Type:
     case _ _:
       Empty
 
-# Two loads emit the same, for each way in which the server emits a load (check, synth, compile)
-def Load.EmitsSame(+a: L.Res, +b: L.Res) -> Type:
+# The error of an emit is true of the program: a fresh load gives this exact text, with its declarations in some order that
+# it allows (Fs.Res.Reordered). With more than one mistake in a program, the order decides which one comes first
+def Emitted.TrueError(em: Dm.Emitted, fresh: L.Res, +module: Bool, +check_laws: Bool, +stub: Maybe<&2, X.Bytes>) -> Type:
+  match em:
+    case Dm.Emitted.ok{_}:
+      Unit
+    case Dm.Emitted.err{why}:
+      Sigma<L.Res, r => Sigma<Fs.Res.Reordered(r, fresh), _ =>
+        {Dm.Load.emit(r, module, check_laws, stub) == Dm.Emitted.err{why} : Dm.Emitted}>>
+
+# A kept load emits what a fresh one emits, for each way in which the server emits a load (check, synth, compile): the same
+# defs, or both fail, and then the error of the kept one is true
+def Load.EmitsSame(+kept: L.Res, +fresh: L.Res) -> Type:
   @+module: Bool -> @+check_laws: Bool -> @+stub: Maybe<&2, X.Bytes> ->
-    Emitted.Same(Dm.Load.emit(a, module, check_laws, stub), Dm.Load.emit(b, module, check_laws, stub))
+    Emitted.Same(Dm.Load.emit(kept, module, check_laws, stub), Dm.Load.emit(fresh, module, check_laws, stub)) &
+      Emitted.TrueError(Dm.Load.emit(kept, module, check_laws, stub), fresh, module, check_laws, stub)
 
 def AfterEdits.MatchesFresh(st: Dm.KeptState, fresh_files: L.Files, +final_roots: List<&2, X.Bytes>, +fuel: U32) -> Type:
   match st:
@@ -172,9 +183,9 @@ law check_hints_sound:
 
 # LAW: after ANY sequence of (path, bytes) edits, the kept front gives the parse/reach result of a
 # fresh load of the resulting files, up to the numbers of the names and the order of the declarations
-# (Fs.Res.Equiv), and both results emit the same defs, or both fail (Load.EmitsSame). The kept solver
-# represents the book of the kept result, and holds the same defs and open names (Instance.Same) as a
-# fresh solver of this book.
+# (Fs.Res.Equiv), and both results emit the same defs, or both fail and the error of the kept one is
+# true (Load.EmitsSame). The kept solver represents the book of the kept result, and holds the same defs
+# and open names (Instance.Same) as a fresh solver of this book.
 law kept_check_equals_fresh_after_edits:
   for +bundle: X.Bytes
   for +es: List<&2, Dm.EditStep>

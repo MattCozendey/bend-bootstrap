@@ -268,7 +268,9 @@ def Tld.uses(+bk: T.Book, x: U32, +y: U32) -> Bool:
 
 # known: the names that the front end knows (X.Names.first) keep their numbers, since the code after the load compares
 # with these numbers. find and hooks: that code finds main by its text, and makes a session of an IO main with the hooks.
-# next: that code also adds names, and a new name must not get a number that is in use
+# next: that code also adds names, and a new name must not get a number that is in use. So a number that is in use in the
+# fresh names is in use in the kept ones. The kept names can also have numbers that nothing uses (each worker of a parallel
+# load can take its own block of numbers)
 type Res.OkEquiv<-ns1: X.Names, -bk1: T.Book, -h1: Maybe<&2, L.Hooks>, -ns2: X.Names, -bk2: T.Book, -h2: Maybe<&2, L.Hooks>> is Type:
   Res.OkEquiv{
     f: T.Tab<U32>,
@@ -278,7 +280,7 @@ type Res.OkEquiv<-ns1: X.Names, -bk1: T.Book, -h1: Maybe<&2, L.Hooks>, -ns2: X.N
     text: @+x: U32 -> {X.Names.text(ns1, x) == X.Names.text(ns2, Rename.at(f, x)) : X.Bytes},
     known: @+x: U32 -> {U32.is_le(x, X.K.q2()) == True{} : Bool} -> {Rename.at(f, x) == x : U32},
     find: @+k: X.Bytes -> {Maybe.map(&2, U32, U32, i => Rename.at(f, i), X.Names.find(ns1, k)) == X.Names.find(ns2, k) : Maybe<&2, U32>},
-    next: @+x: U32 -> {U32.is_lt(x, Names.next(ns1)) == U32.is_lt(Rename.at(f, x), Names.next(ns2)) : Bool},
+    next: @+x: U32 -> {U32.is_lt(Rename.at(f, x), Names.next(ns2)) == True{} : Bool} -> {U32.is_lt(x, Names.next(ns1)) == True{} : Bool},
     hooks: {Maybe.map(&2, L.Hooks, L.Hooks, h => Hooks.map_names(f, h), h1) == h2 : Maybe<&2, L.Hooks>},
     tld: @+x: U32 -> {Maybe.map(&2, T.Tld, T.Tld, t => Tld.clear_place(Tld.map_names(f, t)), T.Book.tld(bk1, x)) == Maybe.map(&2, T.Tld, T.Tld, t => Tld.clear_place(t), T.Book.tld(bk2, Rename.at(f, x))) : Maybe<&2, T.Tld>},
     own: @+x: U32 -> {Maybe.map(&2, T.Own, T.Own, c => Own.map_names(f, c), T.Book.own(bk1, x)) == T.Book.own(bk2, Rename.at(f, x)) : Maybe<&2, T.Own>},
@@ -296,6 +298,19 @@ def Res.Equiv(a: L.Res, b: L.Res) -> Type:
       Res.OkEquiv<ns1, bk1, h1, ns2, bk2, h2>
     case _ _:
       Empty
+
+def Res.SameNames(a: L.Res, b: L.Res) -> Type:
+  match a b:
+    case L.Res.bad{_, _, _} L.Res.bad{_, _, _}:
+      Unit
+    case L.Res.ok{L.Load{Ps.World{ns1, _, _, _, _, _}, _, _, _, _, _}} L.Res.ok{L.Load{Ps.World{ns2, _, _, _, _, _}, _, _, _, _, _}}:
+      {ns1 == ns2 : X.Names}
+    case _ _:
+      Empty
+
+# a is b with its declarations in another order that b allows: the table of names is the same one
+def Res.Reordered(a: L.Res, b: L.Res) -> Type:
+  Res.SameNames(a, b) & Res.Equiv(a, b)
 
 # LAW, a parse with kept files gives what a fresh one gives (up to name-table numbering and declaration order):
 # for a good state k, a request for the names roots gives the declarations that a fresh front gives for the files of k,
