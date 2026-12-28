@@ -190,7 +190,7 @@ def Kind.fwd() -> U32:
 
 # the first word of a cell of n words: 15 + 128n
 def Kind.hdr(n: Nat) -> U32:
-  U32.or(15, U32.shln(U32.from_nat(n), 7n))
+  U32.or(15, U32.shln(U32.from_nat(n), 6n))
 
 # from here on, the kinds of constructors
 def Kind.nat() -> U32:
@@ -875,7 +875,7 @@ def Op.mid(o: Nt.Op, ps: List<&2, Instr>) -> List<&2, Instr>:
     case Nt.Op.move{}:
       Put.high(ps)
     case Nt.Op.size{}:
-      Put.shr(46, ps)
+      Put.shr(45, ps)
     case _:
       ps
 
