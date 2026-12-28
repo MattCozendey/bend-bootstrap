@@ -46,9 +46,9 @@ def opt.sized(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>) -> Out.sized(Some{Bd
 
 def known.sized(d: Maybe<&2, Bk.Def>, kn: Bd.Known, +s: Nt.Side) -> Out.sized(Bd.Known.made(d, kn, s)):
   match d kn:
-    case Some{+d0} Bd.Known{+n, +sg, +ifs, _}:
+    case Some{+d0} Bd.Known{+n, +sg, +ifs, +fd}:
       +r = Bd.Scope.of(Bd.Def.names(d0), ifs)
-      opt.sized(Bd.Def.opt(s, n, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), ifs)), d0), Bd.Scope.names(r))
+      opt.sized(Bd.Def.opt(s, n, fd, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), ifs)), d0), Bd.Scope.names(r))
     case None{} Bd.Known{_, _, _, _}:
       Unit{}
 
