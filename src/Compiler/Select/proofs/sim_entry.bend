@@ -655,7 +655,7 @@ def count(w: Fl.Way, vs: Fl.Val, +h: Ss.Here, +fs: List<&2, Fl.Frame>, +f: Nt.Fn
       K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nil{})) : Nat}, suits)
 
 # the function of a block, from the way w and the number n of its values
-def few(w: Fl.Way, +n: Nat, h: Ss.T(Fl.Way.fits(w, n))) -> Gc.Le(Way.words(w, n), 40n):
+def few(w: Fl.Way, +n: Nat, h: Ss.T(Fl.Way.fits(w, n))) -> Gc.Le(Way.words(w, n), Gc.Roots.most()):
   match w:
     case Fl.Way.run{}:
       h
