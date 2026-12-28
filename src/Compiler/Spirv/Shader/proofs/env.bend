@@ -227,3 +227,23 @@ def mem.write(+a: U32, +n: Nat, +k: Mm.Clock, +bs: Mm.Buffers, -m: Mm.Buffers, +
           Al.settle.with(bs, b, Al.Buffer.written_by(d, i, Me.Word.of(x), Mm.Self{a, n, k})),
           (%Equal.sym(Mm.Buffer, Mm.Buffer.settle(Al.Buffer.written_by(d, i, Me.Word.of(x), Mm.Self{a, n, k})), Mm.Buffer.with_word(Mm.Buffer.settle(d), i, Me.Word.of(x)),
             Al.settle.store(d, i, Me.Word.of(x), Mm.Self{a, n, k})) : {Mm.Buffers.with(Mm.Buffers.settle(bs), b, _) == m2 : Mm.Buffers}; g)))
+
+def there.at(-a: U32, -bs: Mm.Buffers, -b: U32, -i: U32, -d: Mm.Buffer, t: There(a, bs, b, i, d)) -> {Mm.Buffers.at(bs, b) == Some{d} : Maybe<&2, Mm.Buffer>}:
+  match t:
+    case ((e, _), _):
+      e
+
+def there.own(-a: U32, -bs: Mm.Buffers, -b: U32, -i: U32, -d: Mm.Buffer, t: There(a, bs, b, i, d)) -> Yes(Al.Buffer.own(a, d)):
+  match t:
+    case ((_, o), _):
+      o
+
+def there.size(-a: U32, -bs: Mm.Buffers, -b: U32, -i: U32, -d: Mm.Buffer, t: There(a, bs, b, i, d)) -> Yes(U32.is_lt(i, Mm.Buffer.size(d))):
+  match t:
+    case (_, (s, _)):
+      s
+
+def there.low(-a: U32, -bs: Mm.Buffers, -b: U32, -i: U32, -d: Mm.Buffer, t: There(a, bs, b, i, d)) -> Yes(U32.is_lt(i, 1073741824)):
+  match t:
+    case (_, (_, l)):
+      l
