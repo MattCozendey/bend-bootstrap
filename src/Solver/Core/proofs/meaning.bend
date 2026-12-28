@@ -46,7 +46,36 @@ def Names.go(N: Names, i: Nat) -> Name:
 def Names.get(N: Names, x: U32) -> Name:
   Names.go(N, U32.to_nat(x))
 
-# the row at the place i
+# the place of the row of t, and bit 31 when a check made it: the rows of a check and those that stay are apart
+def Idx(t: U32) -> U32:
+  U32.and(t, 2164260863)
+
+def bool_and_assoc(x: Bool, y: Bool, z: Bool) -> {Bool.and(Bool.and(x, y), z) == Bool.and(x, Bool.and(y, z)) : Bool}:
+  match x:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def word_and_assoc(n: Nat, a: Word(n), b: Word(n), c: Word(n)) -> {Word.and(n, Word.and(n, a, b), c) == Word.and(n, a, Word.and(n, b, c)) : Word(n)}:
+  match n a b c:
+    case 0n WNil{} WNil{} WNil{}:
+      {==}
+    case 1n++p WCon{+x, +at} WCon{+y, +bt} WCon{+z, +ct}:
+      %Equal.sym(Bool, Bool.and(Bool.and(x, y), z), Bool.and(x, Bool.and(y, z)), bool_and_assoc(x, y, z)) : {WCon{_, Word.and(p, Word.and(p, at, bt), ct)} == WCon{Bool.and(x, Bool.and(y, z)), Word.and(p, at, Word.and(p, bt, ct))} : Word(1n+p)}
+      %Equal.sym(Word(p), Word.and(p, Word.and(p, at, bt), ct), Word.and(p, at, Word.and(p, bt, ct)), word_and_assoc(p, at, bt, ct)) : {WCon{Bool.and(x, Bool.and(y, z)), _} == WCon{Bool.and(x, Bool.and(y, z)), Word.and(p, at, Word.and(p, bt, ct))} : Word(1n+p)}
+      {==}
+
+def u_and_assoc(a: U32, b: U32, c: U32) -> {U32.and(U32.and(a, b), c) == U32.and(a, U32.and(b, c)) : U32}:
+  match a b c:
+    case U32{+x} U32{+y} U32{+z}:
+      Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, Word.and(32n, x, y), z), Word.and(32n, x, Word.and(32n, y, z)), word_and_assoc(32n, x, y, z))
+
+# the place of a row is its place without bit 31
+def at_idx(+t: U32) -> {S.Ref.at(Idx(t)) == S.Ref.at(t) : U32}:
+  u_and_assoc(t, 2164260863, 16777215)
+
+# the row at the place i, with bit 31 for a row of a check
 type Ent is Data:
   Ent{i: U32, m: U32, a: U32, b: U32, c: U32}
 
@@ -441,18 +470,18 @@ def Row.ab.ok(k: Nat, m: U32, +a: U32, Y: Bk.Term) -> Bool:
 # Meanings
 # --------
 
-# the list at the place x has the labels ks
+# the list at the place of x has the labels ks
 type Labs<-N: Names, -w: Rows, -x: U32, -ks: List<&2, Name>> is Data:
-  Labs.none{ex: {x == 0 : U32}, eq: {ks == Nil{} : List<&2, Name>}}
+  Labs.none{ex: {S.Ref.at(x) == 0 : U32}, eq: {ks == Nil{} : List<&2, Name>}}
   Labs.more{
     m: U32, a: U32, b: U32, c: U32, js: List<&2, Name>, in: In<w, Ent{x, m, a, b, c}>, km: {U32.shrn(m, 27n) == 24 : U32}, na: {Names.has(N, a) == True{} : Bool},
-    ne: {U32.is_zero(x) == False{} : Bool}, p: Labs<N, w, S.Ref.at(b), js>, eq: {ks == Con{Names.get(N, a), js} : List<&2, Name>}}
+    ne: {U32.is_zero(S.Ref.at(x)) == False{} : Bool}, p: Labs<N, w, Idx(b), js>, eq: {ks == Con{Names.get(N, a), js} : List<&2, Name>}}
 
 # w has the row m, a, b, c of t, whose mask says how many indexes T needs. With no bit 31, no free
 # variable is in T
 type Rowed<-w: Rows, -t: U32, -m: U32, -a: U32, -b: U32, -c: U32, -T: Bk.Term> is Data:
   Rowed{
-    in: In<w, Ent{S.Ref.at(t), m, a, b, c}>,
+    in: In<w, Ent{Idx(t), m, a, b, c}>,
     km: {U32.shrn(m, 27n) == S.Ref.kind(t) : U32},
     lm: {S.Ref.loose(t) == U32.min(S.Mask.loose(m), 3) : U32},
     cl: {U32.to_nat(S.Mask.loose(m)) == Term.loose(T) : Nat},
@@ -480,7 +509,7 @@ type Is<-N: Names, -w: Rows, -t: U32, -T: Bk.Term> is Data:
   Is.abc{
     m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term, Z: Bk.Term,
     f: {Form(Knd(t)) == 5n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, pz: Is<N, w, c, Z>, eq: {T == Made3(Knd(t), X, Y, Z) : Bk.Term}}
-  Is.labs{ks: List<&2, Name>, f: {Form(Knd(t)) == 6n : Nat}, ok: {S.Ref.is_closed(t) == True{} : Bool}, p: Labs<N, w, S.Ref.at(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}}
+  Is.labs{ks: List<&2, Name>, f: {Form(Knd(t)) == 6n : Nat}, ok: {S.Ref.is_closed(t) == True{} : Bool}, p: Labs<N, w, Idx(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}}
 
 # More rows
 # ---------
@@ -498,12 +527,12 @@ def Labs.up(-N: Names, -w: Rows, -w2: Rows, +x: Ext<w, w2>, -i: U32, -ks: List<&
     case Labs.none{ex, eq}:
       Labs.none{ex, eq}
     case Labs.more{+m, +a, +b, +c, +js, in, km, na, ne, p, eq}:
-      Labs.more{m, a, b, c, js, In.up(w, w2, x, Ent{i, m, a, b, c}, in), km, na, ne, Labs.up(N, w, w2, x, S.Ref.at(b), js, p), eq}
+      Labs.more{m, a, b, c, js, In.up(w, w2, x, Ent{i, m, a, b, c}, in), km, na, ne, Labs.up(N, w, w2, x, Idx(b), js, p), eq}
 
 def Rowed.up(-w: Rows, -w2: Rows, x: Ext<w, w2>, -t: U32, -m: U32, -a: U32, -b: U32, -c: U32, -T: Bk.Term, r: Rowed<w, t, m, a, b, c, T>) -> Rowed<w2, t, m, a, b, c, T>:
   match r:
     case Rowed{in, km, lm, cl, nf}:
-      Rowed{In.up(w, w2, x, Ent{S.Ref.at(t), m, a, b, c}, in), km, lm, cl, nf}
+      Rowed{In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, in), km, lm, cl, nf}
 
 def Is.up(-N: Names, -w: Rows, -w2: Rows, +x: Ext<w, w2>, -t: U32, -T: Bk.Term, p: Is<N, w, t, T>) -> Is<N, w2, t, T>:
   match p:
@@ -520,7 +549,7 @@ def Is.up(-N: Names, -w: Rows, -w2: Rows, +x: Ext<w, w2>, -t: U32, -T: Bk.Term, 
     case Is.abc{+m, +a, +b, +c, +X, +Y, +Z, f, r, px, py, pz, eq}:
       Is.abc{m, a, b, c, X, Y, Z, f, Rowed.up(w, w2, x, t, m, a, b, c, T, r), Is.up(N, w, w2, x, a, X, px), Is.up(N, w, w2, x, b, Y, py), Is.up(N, w, w2, x, c, Z, pz), eq}
     case Is.labs{+ks, f, ok, p, eq}:
-      Is.labs{ks, f, ok, Labs.up(N, w, w2, x, S.Ref.at(t), ks, p), eq}
+      Is.labs{ks, f, ok, Labs.up(N, w, w2, x, Idx(t), ks, p), eq}
 
 # What a kind says
 # ----------------
@@ -544,7 +573,7 @@ type View3<-N: Names, -w: Rows, -t: U32, -k: Nat, -T: Bk.Term> is Data:
   View3{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term, Z: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, pz: Is<N, w, c, Z>, eq: {T == Made3(k, X, Y, Z) : Bk.Term}}
 
 type ViewL<-N: Names, -w: Rows, -t: U32, -T: Bk.Term> is Data:
-  ViewL{ks: List<&2, Name>, ok: {S.Ref.is_closed(t) == True{} : Bool}, p: Labs<N, w, S.Ref.at(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}}
+  ViewL{ks: List<&2, Name>, ok: {S.Ref.is_closed(t) == True{} : Bool}, p: Labs<N, w, Idx(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}}
 
 # what a term of the form f and the kind k is
 def Viewed(-N: Names, -w: Rows, -t: U32, f: Nat, -k: Nat, -T: Bk.Term) -> Data:
@@ -594,3 +623,47 @@ def Is.view.at(-N: Names, -w: Rows, -t: U32, -T: Bk.Term, p: Is<N, w, t, T>) -> 
 def Is.view(-N: Names, -w: Rows, -t: U32, -T: Bk.Term, p: Is<N, w, t, T>, -k: Nat, ek: {Knd(t) == k : Nat}) -> Viewed(N, w, t, Form(k), k, T):
   %ek : Viewed(N, w, t, Form(_), _, T)
   Is.view.at(N, w, t, T, p)
+
+# No meaning
+# ----------
+
+# t has no meaning in N: under it is a leaf of a cut name (part_cut.bend)
+type Unmeant<-N: Names, -w: Rows, -t: U32> is Data:
+  Unmeant.leaf{f: {Form(Knd(t)) == 0n : Nat}, k3: {Knd(t) == 3n : Nat}, hk: {Names.has(N, S.Ref.at(t)) == True{} : Bool}, cu: {Names.cut(N, S.Ref.at(t)) == True{} : Bool}}
+  Unmeant.a{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 1n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, a>}
+  Unmeant.b{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 2n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, b>}
+  Unmeant.ab_a{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 3n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, a>}
+  Unmeant.ab_b{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 3n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, b>}
+  Unmeant.bc_b{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 4n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, b>}
+  Unmeant.bc_c{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 4n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, c>}
+  Unmeant.abc_a{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 5n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, a>}
+  Unmeant.abc_b{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 5n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, b>}
+  Unmeant.abc_c{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 5n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, c>}
+
+def Rowed.in(-w: Rows, -t: U32, -m: U32, -a: U32, -b: U32, -c: U32, -T: Bk.Term, r: Rowed<w, t, m, a, b, c, T>) -> In<w, Ent{Idx(t), m, a, b, c}>:
+  match r:
+    case Rowed{i, _, _, _, _}:
+      i
+
+def Unmeant.up(-N: Names, -w: Rows, -w2: Rows, +x: Ext<w, w2>, -t: U32, u: Unmeant<N, w, t>) -> Unmeant<N, w2, t>:
+  match u:
+    case Unmeant.leaf{f, k3, hk, cu}:
+      Unmeant.leaf{f, k3, hk, cu}
+    case Unmeant.a{m, a, b, c, f, i, u}:
+      Unmeant.a{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, a, u)}
+    case Unmeant.b{m, a, b, c, f, i, u}:
+      Unmeant.b{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, b, u)}
+    case Unmeant.ab_a{m, a, b, c, f, i, u}:
+      Unmeant.ab_a{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, a, u)}
+    case Unmeant.ab_b{m, a, b, c, f, i, u}:
+      Unmeant.ab_b{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, b, u)}
+    case Unmeant.bc_b{m, a, b, c, f, i, u}:
+      Unmeant.bc_b{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, b, u)}
+    case Unmeant.bc_c{m, a, b, c, f, i, u}:
+      Unmeant.bc_c{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, c, u)}
+    case Unmeant.abc_a{m, a, b, c, f, i, u}:
+      Unmeant.abc_a{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, a, u)}
+    case Unmeant.abc_b{m, a, b, c, f, i, u}:
+      Unmeant.abc_b{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, b, u)}
+    case Unmeant.abc_c{m, a, b, c, f, i, u}:
+      Unmeant.abc_c{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, c, u)}

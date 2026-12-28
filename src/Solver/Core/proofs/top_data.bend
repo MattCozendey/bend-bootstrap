@@ -40,22 +40,22 @@ type WoOf<-w: S.World> is Data:
   WoOf{x: St.World, e: {w == St.wo(x) : S.World}}
 
 def wo_of.go(
-  -book: Array<S.Head>, bm: U32, -defs: Array<S.Def>, -same: Array<S.Same>, -seen: Array<U32>, -log: Array<U32>, logged: U32, turn: U32, mark: U32, open: Bool,
+  -book: Array<S.Head>, bm: U32, -defs: Array<S.Def>, -same: Array<S.Same>, -seen: Array<U32>, -log: Array<U32>, logged: U32, turn: U32, mark: U32, wtop: U32, wera: U32, open: Bool,
   a: TreeOf<S.Head, book>, b: TreeOf<S.Def, defs>, c: TreeOf<S.Same, same>, d: TreeOf<U32, seen>, f: TreeOf<U32, log>
-) -> WoOf<S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}>:
+) -> WoOf<S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}>:
   match a b c d f:
     case TreeOf{a, ea} TreeOf{b, eb} TreeOf{c, ec} TreeOf{d, ed} TreeOf{f, ef}:
-      %Equal.sym(Array<S.Head>, book, Ar.arr(S.Head, a), ea) : WoOf<S.World{_, bm, defs, same, seen, log, logged, turn, mark, open}>
-      %Equal.sym(Array<S.Def>, defs, Ar.arr(S.Def, b), eb) : WoOf<S.World{Ar.arr(S.Head, a), bm, _, same, seen, log, logged, turn, mark, open}>
-      %Equal.sym(Array<S.Same>, same, Ar.arr(S.Same, c), ec) : WoOf<S.World{Ar.arr(S.Head, a), bm, Ar.arr(S.Def, b), _, seen, log, logged, turn, mark, open}>
-      %Equal.sym(Array<U32>, seen, Ar.arr(U32, d), ed) : WoOf<S.World{Ar.arr(S.Head, a), bm, Ar.arr(S.Def, b), Ar.arr(S.Same, c), _, log, logged, turn, mark, open}>
-      %Equal.sym(Array<U32>, log, Ar.arr(U32, f), ef) : WoOf<S.World{Ar.arr(S.Head, a), bm, Ar.arr(S.Def, b), Ar.arr(S.Same, c), Ar.arr(U32, d), _, logged, turn, mark, open}>
-      WoOf{St.World{a, bm, b, c, d, f, logged, turn, mark, open}, {==}}
+      %Equal.sym(Array<S.Head>, book, Ar.arr(S.Head, a), ea) : WoOf<S.World{_, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}>
+      %Equal.sym(Array<S.Def>, defs, Ar.arr(S.Def, b), eb) : WoOf<S.World{Ar.arr(S.Head, a), bm, _, same, seen, log, logged, turn, mark, wtop, wera, open}>
+      %Equal.sym(Array<S.Same>, same, Ar.arr(S.Same, c), ec) : WoOf<S.World{Ar.arr(S.Head, a), bm, Ar.arr(S.Def, b), _, seen, log, logged, turn, mark, wtop, wera, open}>
+      %Equal.sym(Array<U32>, seen, Ar.arr(U32, d), ed) : WoOf<S.World{Ar.arr(S.Head, a), bm, Ar.arr(S.Def, b), Ar.arr(S.Same, c), _, log, logged, turn, mark, wtop, wera, open}>
+      %Equal.sym(Array<U32>, log, Ar.arr(U32, f), ef) : WoOf<S.World{Ar.arr(S.Head, a), bm, Ar.arr(S.Def, b), Ar.arr(S.Same, c), Ar.arr(U32, d), _, logged, turn, mark, wtop, wera, open}>
+      WoOf{St.World{a, bm, b, c, d, f, logged, turn, mark, wtop, wera, open}, {==}}
 
 def wo_of(w: S.World) -> WoOf<w>:
   match w:
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
-      wo_of.go(book, bm, defs, same, seen, log, logged, turn, mark, open, tree_of(S.Head, book), tree_of(S.Def, defs), tree_of(S.Same, same), tree_of(U32, seen), tree_of(U32, log))
+    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
+      wo_of.go(book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, tree_of(S.Head, book), tree_of(S.Def, defs), tree_of(S.Same, same), tree_of(U32, seen), tree_of(U32, log))
 
 def st_of.go(
   -rows: Array<S.Row>, -heads: Array<S.Head>, mask: U32, -weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32, -w: S.World,

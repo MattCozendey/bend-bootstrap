@@ -418,11 +418,17 @@ def Told.of(a: Asked, l: U32) -> Told:
 def Rows.cap(rows: U32) -> U32:
   U32.shln(1, U32.to_nat(rows))
 
+# no fact of all defs (Solver/Core/eval.bend, Facts) is kept or read: more defs come in between the questions
+def World.quiet(w: S.World) -> S.World:
+  match w:
+    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, _, open}:
+      S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, 0, open}
+
 # as many steps as there is room for terms
 def St.room(s: S.St, rows: U32) -> S.St:
   match s:
     case S.St{rs, _, S.Stay{heads, mask, weak, +n, g, new, w}}:
-      S.St{rs, U32.sub(U32.sub(Rows.cap(rows), n), 1), S.Stay{heads, mask, weak, n, g, new, w}}
+      S.St{rs, U32.sub(U32.sub(Rows.cap(rows), n), 1), S.Stay{heads, mask, weak, n, g, new, World.quiet(w)}}
 
 def St.stamp(s: S.St, g: U32) -> S.St & U32:
   match s:
@@ -469,11 +475,11 @@ def Past.log(r: Log, rs: Array<S.Row>, heads: Array<S.Head>, +bm: U32, weak: Arr
   book: Array<S.Head>, defs: Array<S.Def>, same: Array<S.Same>, seen: Array<U32>, turn: U32, nk: T.Tab<U32>, kn: T.Tab<U32>, next: U32) -> Past:
   match r:
     case Log{log, ks}:
-      Past{Bld{S.St{rs, 0, S.Stay{book, bm, weak, mark, 1, 0, S.World{heads, bm, defs, same, seen, log, 0, turn, mark, False{}}}}, nk, kn, next}, out, g, ks}
+      Past{Bld{S.St{rs, 0, S.Stay{book, bm, weak, mark, 1, 0, S.World{heads, bm, defs, same, seen, log, 0, turn, mark, mark, 0, False{}}}}, nk, kn, next}, out, g, ks}
 
 def Past.of(b: Bld, rows: U32) -> Past:
   match b:
-    case Bld{S.St{rs, left, S.Stay{heads, _, weak, _, g, _, S.World{book, bm, defs, same, seen, log, logged, turn, mark, _}}}, nk, +kn, +next}:
+    case Bld{S.St{rs, left, S.Stay{heads, _, weak, _, g, _, S.World{book, bm, defs, same, seen, log, logged, turn, mark, _, _, _}}}, nk, +kn, +next}:
       Past.log(Log.go(U32.to_nat(logged), Log{log, Nil{}}, kn), rs, heads, bm, weak, mark, g, Bool.or(U32.is_zero(left), U32.is_ge(next, Rows.cap(U32.sub(rows, 2)))),
         book, defs, same, seen, turn, nk, kn, next)
 

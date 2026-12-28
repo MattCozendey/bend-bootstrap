@@ -33,7 +33,6 @@ import ./impl.bend as I
 import ../laws.bend as La
 import ../../spec.bend as D
 
-import ./top_core.bend as Co
 import ./top_data.bend as Da
 import ./top_over.bend as Ov
 import ./known_terms.bend as Kt
@@ -243,7 +242,7 @@ def labs_shut(-N: Mg.Names, +n: Pc.Split<N>, -w: Mg.Rows, -t: U32, -ls: List<&2,
     case Mg.Labs.none{ex, eq}:
       Mg.Labs.none{ex, eq}
     case Mg.Labs.more{m, +a, +b, c, +js, in, km, +na, ne, p, eq}:
-      Mg.Labs.more{m, a, b, c, js, in, km, has_shut(N, n, a, na), ne, labs_shut(N, n, w, S.Ref.at(b), js, p),
+      Mg.Labs.more{m, a, b, c, js, in, km, has_shut(N, n, a, na), ne, labs_shut(N, n, w, Mg.Idx(b), js, p),
         (%Equal.sym(Mg.Name, Mg.Names.get(Shuts(N), a), Mg.Names.get(N, a), get_shut(N, n, a, na)) : {ls == Con{_, js} : List<&2, Mg.Name>}; eq)}
 
 def leaf_open(k: Nat, -N: Mg.Names, s: Pc.Split<N>, +t: U32, ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}, cu: {Mg.Leaf.cut(N, k, t) == False{} : Bool}) -> {Mg.Leaf.cut(Shuts(N), k, t) == False{} : Bool}:
@@ -283,7 +282,7 @@ def is_shut_go(-N: Mg.Names, +no: St.NamesOk<N>, +n: Pc.Split<N>, -w: Mg.Rows, -
       Mg.Is.abc{m, a, b, c, X, Y, Z, f, r, is_shut_go(N, no, n, w, a, X, px, Pc.Live{a, {==}}), is_shut_go(N, no, n, w, b, Y, py, Pc.Live{b, {==}}), is_shut_go(N, no, n, w, c, Z, pz, Pc.Live{c, {==}}),
         eq}
     case Mg.Is.labs{+ls, f, ok, p, eq} _:
-      Mg.Is.labs{ls, f, ok, labs_shut(N, n, w, S.Ref.at(t), ls, p), eq}
+      Mg.Is.labs{ls, f, ok, labs_shut(N, n, w, Mg.Idx(t), ls, p), eq}
 
 def is_shut(-N: Mg.Names, +no: St.NamesOk<N>, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>) -> Mg.Is<Shuts(N), w, t, T>:
   is_shut_go(N, no, Pc.split(N, no), w, t, T, p, Pc.Live{t, {==}})
