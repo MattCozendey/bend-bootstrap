@@ -64,8 +64,8 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 | L6 floats | The 9 operations on floats (`Machine/proofs/floats/proof.bend`: `flo`) | **proven (9/9)** (`add`, `sub`, `mul`, `div`, `sqrt`, `floor`, `ceil`, `trunc`, `convert`) |
 | L7 lower | The host's run is that of a small model (`Machine/proofs/host/law.bend`: `ends`, `early`, `goes_on`) | proven (`Machine/proofs/host/proof.bend`, 39 defs ok, 1.5 s) |
 | L7 upper | A program does not see where a dispatch ends (`Machine/proofs/host/awake.bend`: `wake`, `going`, `ending`) | proven |
-| L8 | Native's run is the machine's run | in progress (`Link/proofs/{rel,decode,state,frames,block,step}.bend` proven — Steps 1–4 done) |
-| L9 | Start code, turn code, the host's answers => the four laws | open |
+| L8 | Native's run is the machine's run | in progress (`Link/proofs/{rel,decode,state,frames,block,step,places,refs,writes,nums,layout,host_step}.bend` proven) |
+| L9 | Start code, turn code, the host's answers => the four laws | in progress (`Build/proofs/{code_names,walk_ends}.bend` proven) |
 
 **The meeting point** is `Machine/proofs/host/model.bend`: one step is one turn of the machine, or what the host does between two dispatches. L7 lower goes from the real host to it. L8 and L9 go from Native to it.
 
@@ -76,7 +76,16 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 **L6 floats: DONE (9/9).** All 9 operations match `src/Shared/f32.bend`, dispatched via `Machine/proofs/floats/proof.bend: flo`: `convert` (`ok=12`, 1.5 s), `whole` (`floor`, `ceil`, `trunc`, `ok=100`, 1.7 s), `mul` (`ok=103`, 11.5 s), `root` (`sqrt`, `ok=127`, 12.6 s), `div` (`ok=138`, 18.0 s), `add` (`add` and `sub`, `ok=167`, 15.7 s). No counterexample is known.
 - `half.bend` and `rround.bend` are generated text. Helper scripts (`mac.py`, `runlib.py`, etc.) were copied to the conversation scratch folder.
 
-**Lean kernel fuel finding (tested early).** Running `Verdict.lean` directly on `Machine/proofs/{module,tree,checks}.bend` showed that the 4 closed-computation `{==}` proofs over the full `Machine.shader()` (`module.bend: valid`, `tree.bend: tree`, `checks.bend: ok`, `checks.bend: fresh`) hit `out of fuel` in `bendtt.lean` (all ~2419 other defs pass). Replace those 4 proofs with structural/chunked proofs before wiring into `src/main.bend`.
+**Lean kernel fuel fix (3/4 done).** Running `Verdict.lean` directly on `Machine/proofs/{module,tree,checks}.bend` showed that the 4 closed-computation `{==}` proofs over the full `Machine.shader()` (`module.bend: valid`, `tree.bend: tree`, `checks.bend: ok`, `checks.bend: fresh`) hit `out of fuel` in `bendtt.lean`. Structural proofs are now done and verified in `preflight.ts`, `chk.sh`, and `Verdict.lean` for `Machine/proofs/ks.bend`, `Machine/proofs/checks.bend` (`ok=83 fail=0`; `Verdict.lean` 2,595/2,595), `Machine/proofs/raws.bend` (`ok=108 fail=0`; `Verdict.lean` 2,009/2,009), and `Machine/proofs/tree.bend` (`ok=95 fail=0`; `Verdict.lean` 2,106/2,106 in 34.2 s), plus `Machine/proofs/host/proof.bend` (`ok=39 fail=0`). `Machine/proofs/module.bend` (`valid`) is in progress.
+
+**Proven code touched (for owner review sweep):**
+- `src/Compiler/Prims/impl.bend` (float fix)
+- `src/Compiler/Spirv/Machine/proofs/checks.bend` (replaced `{==}` fuel proofs `ok` and `fresh` with structural proofs)
+- `src/Compiler/Spirv/Machine/proofs/tree.bend` (replaced `{==}` fuel proof `tree` with structural proof)
+
+**Two `enough_memory` traps identified (to fix in `Code/impl.bend` + `Link/impl.bend` without changing `Machine/impl.bend` or weakening `spec.bend`):**
+- `Frames.pages`: `40,000` nested `Prj`s in `Def.tree` allocate `~240,000` sequential locals (`Frames.pages = 938` pages > `Session.need ≈ 413` pages). Fix: dead-local slot reuse in `Code/impl.bend`.
+- `Code.limit()`: `16,000,000` nested `Prj`s (`32 MB < 2^26`, `Session.need ≈ 4.11 GB <= Spirv.memory(65535)`) emit `~90` U32 words/`Prj` (`5.76 GB > 4.29 GB`). Fix: compact `fix`/shared `trap` helpers in `Code/impl.bend` + `Link/impl.bend`.
 
 **L8, what to write, in this order**
 1. DONE, `Link/proofs/rel.bend`. Relation of words `Is(n, w, lo, hi)`: the two halves are the numbers that `Code.Wd.ref` with `Link.Word32.number` gives for `w`. Of `raw` bytes only the first ones are known. The WASM twin to read, not to import: `src/Compiler/Wasm/Link/proofs/rel.bend`.
