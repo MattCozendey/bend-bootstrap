@@ -218,9 +218,10 @@ def Ids.all(ts: List<&2, X.Bytes>, +ns: X.Bytes, +al: List<&2, S.Alias>, +d: Dec
     case Con{+t, r}:
       Ids.all(r, ns, al, d, Ids.of(Names.of(ns, al, t), d, more))
 
-# seen: the items reached; texts: the bytes of each item of a file that the walk met; todo: the items to reach
+# seen: the items reached; texts: the bytes of each item of a file that the walk met; todo: the items to reach; edges: the
+# items that each item met so far can stand for
 type Walk is Data:
-  Walk{seen: T.Tab<Bool>, texts: T.Tab<X.Bytes>, todo: List<&2, U32>}
+  Walk{seen: T.Tab<Bool>, texts: T.Tab<X.Bytes>, todo: List<&2, U32>, edges: T.Tab<List<&2, U32>>}
 
 # the bytes of the items from the number i on, from the byte at on, which bs begins with, into t
 def Slices(xs: List<&2, I.Item>, +i: U32, +at: U32, +bs: X.Bytes, t: T.Tab<X.Bytes>) -> T.Tab<X.Bytes>:
@@ -243,10 +244,11 @@ def Texts.of(m: Maybe<&2, X.Bytes>, +i: U32, +first: U32, +xs: List<&2, I.Item>,
 # the item i of the file f, which it reaches now: the names that it writes are to reach next
 def Walk.visit(+i: U32, r: Maybe<&2, Ref>, m: Maybe<&2, Scan>, w: Walk, +d: Decls(), +fs: Nm.Trie<X.Pack>) -> Walk:
   match r m w:
-    case Some{Ref{_, _, _, +first}} Some{Scan{+path, +ns, +al, +xs, _}} Walk{seen, +texts, todo}:
+    case Some{Ref{_, _, _, +first}} Some{Scan{+path, +ns, +al, +xs, _}} Walk{seen, +texts, todo, edges}:
       +t = Texts.of(T.Tab.get(X.Bytes, texts, i), i, first, xs, path, fs, texts)
       +ts = Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, T.Tab.get(X.Bytes, t, i), Nil{}), Nil{})
-      Walk{seen, t, Ids.all(ts, ns, al, d, todo)}
+      +es = Ids.all(ts, ns, al, d, Nil{})
+      Walk{seen, t, List.append(&2, U32, es, todo), T.Tab.put(List<&2, U32>, edges, i, es)}
     case _ _ w:
       w
 
@@ -257,21 +259,29 @@ def Ref.file(r: Maybe<&2, Ref>, +files: T.Tab<Scan>) -> Maybe<&2, Scan>:
     case None{}:
       None{}
 
+# the item i, by the edges that the walk keeps for it, or else from its text
+def Walk.step(m: Maybe<&2, List<&2, U32>>, +i: U32, w: Walk, +b: Known, +files: T.Tab<Scan>, +fs: Nm.Trie<X.Pack>) -> Walk:
+  match m w:
+    case Some{es} Walk{seen, texts, todo, edges}:
+      Walk{seen, texts, List.append(&2, U32, es, todo), edges}
+    case None{} w:
+      +r = Known.ref(b, i)
+      Walk.visit(i, r, Ref.file(r, files), w, Known.decls(b), fs)
+
 def Walk.at(met: Bool, +i: U32, w: Walk, +b: Known, +files: T.Tab<Scan>, +fs: Nm.Trie<X.Pack>) -> Walk:
   match met w:
     case True{} w:
       w
-    case False{} Walk{seen, texts, todo}:
-      +r = Known.ref(b, i)
-      Walk.visit(i, r, Ref.file(r, files), Walk{T.Tab.put(Bool, seen, i, True{}), texts, todo}, Known.decls(b), fs)
+    case False{} Walk{seen, texts, todo, +edges}:
+      Walk.step(T.Tab.get(List<&2, U32>, edges, i), i, Walk{T.Tab.put(Bool, seen, i, True{}), texts, todo, edges}, b, files, fs)
 
-# the items reached from those of w's todo
-def Walk.go(n: Nat, w: Walk, +b: Known, +files: T.Tab<Scan>, +fs: Nm.Trie<X.Pack>) -> T.Tab<Bool>:
+# the walk w, when it has reached the items reached from those of its todo
+def Walk.go(n: Nat, w: Walk, +b: Known, +files: T.Tab<Scan>, +fs: Nm.Trie<X.Pack>) -> Walk:
   match n w:
-    case 1n+p Walk{+seen, texts, Con{+i, rest}}:
-      Walk.go(p, Walk.at(Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, i)), i, Walk{seen, texts, rest}, b, files, fs), b, files, fs)
-    case _ Walk{seen, _, _}:
-      seen
+    case 1n+p Walk{+seen, texts, Con{+i, rest}, edges}:
+      Walk.go(p, Walk.at(Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, i)), i, Walk{seen, texts, rest, edges}, b, files, fs), b, files, fs)
+    case _ w:
+      w
 
 # the number of items of Base, the first file of fs
 def Scan.size(fs: List<&2, Scan>) -> U32:
@@ -322,9 +332,55 @@ def Keep.of(fs: List<&2, Scan>, +i: U32, +seen: T.Tab<Bool>, t: Nm.Trie<List<&2,
     case Con{Scan{+path, _, _, +xs, _}, r}:
       Keep.of(r, U32.add(i, U32.from_nat(List.length(&2, I.Item, xs))), seen, Keep.set(path, Only.of(xs, i, seen), t))
 
+# What a reach keeps
+# ------------------
+
+# for the files fs: their declarations and their items (b, files), and the edges of each item that a walk met
+type Memo is Data:
+  Memo{b: Known, files: T.Tab<Scan>, fs: List<&2, Scan>, edges: T.Tab<List<&2, U32>>}
+
+# the memo of the files fs (Base first), with no edges yet
+def Memo.of(+fs: List<&2, Scan>) -> Memo:
+  Memo{Known.files(fs, 0, Known{Nm.Trie.empty{}, T.Tip{}, 0}), Files.tab(fs, 0, T.Tip{}), fs, T.Tip{}}
+
+# where the items that a request reaches begin, by file, and the memo after it
+type Reached is Data:
+  Reached{keep: Nm.Trie<List<&2, U32>>, m: Memo}
+
+def Reached.of(w: Walk, +b: Known, +files: T.Tab<Scan>, +fs: List<&2, Scan>) -> Reached:
+  match w:
+    case Walk{seen, _, _, edges}:
+      Reached{Keep.of(fs, 0, seen, Nm.Trie.empty{}), Memo{b, files, fs, edges}}
+
+# the items that the names roots of the file of the namespace of the first file need, from the memo m of the files
+def Reach.with(m: Memo, +texts: Nm.Trie<X.Pack>, +roots: List<&2, X.Bytes>) -> Reached:
+  match m:
+    case Memo{+b, +files, +fs, edges}:
+      +base = Range(U32.to_nat(Scan.size(fs)), 0, Nil{})
+      Reached.of(Walk.go(1000000000n, Walk{T.Tip{}, T.Tip{}, Ids.of(roots, Known.decls(b), base), edges}, b, files, texts), b, files, fs)
+
+def Reached.keep(r: Reached) -> Nm.Trie<List<&2, U32>>:
+  match r:
+    case Reached{keep, _}:
+      keep
+
+def Reached.m(r: Reached) -> Memo:
+  match r:
+    case Reached{_, m}:
+      m
+
+def Walk.edges(w: Walk, +i: U32) -> List<&2, U32>:
+  match w:
+    case Walk{_, _, _, edges}:
+      Maybe.default(&2, List<&2, U32>, T.Tab.get(List<&2, U32>, edges, i), Nil{})
+
+# the edges of the item i that a walk finds, from the memo m of the files
+def Edges.of(m: Memo, +texts: Nm.Trie<X.Pack>, +i: U32) -> List<&2, U32>:
+  match m:
+    case Memo{+b, +files, _, _}:
+      +r = Known.ref(b, i)
+      Walk.edges(Walk.visit(i, r, Ref.file(r, files), Walk{T.Tip{}, T.Tip{}, Nil{}, T.Tip{}}, Known.decls(b), texts), i)
+
 # the items of the files fs (Base first) that the names roots of the file of the namespace of the first one need
 def Reach.of(+fs: List<&2, Scan>, +texts: Nm.Trie<X.Pack>, +roots: List<&2, X.Bytes>) -> Nm.Trie<List<&2, U32>>:
-  +b = Known.files(fs, 0, Known{Nm.Trie.empty{}, T.Tip{}, 0})
-  +base = Range(U32.to_nat(Scan.size(fs)), 0, Nil{})
-  +seen = Walk.go(1000000000n, Walk{T.Tip{}, T.Tip{}, Ids.of(roots, Known.decls(b), base)}, b, Files.tab(fs, 0, T.Tip{}), texts)
-  Keep.of(fs, 0, seen, Nm.Trie.empty{})
+  Reached.keep(Reach.with(Memo.of(fs), texts, roots))

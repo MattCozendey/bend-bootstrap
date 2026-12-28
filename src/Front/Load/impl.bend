@@ -825,10 +825,14 @@ def Load.replay(ss: List<&2, Step>, x: Res, outer: List<&2, Load>, +k: Nm.Trie<L
     case Con{Step.hosted{}, _} Res.ok{_} Nil{}:
       Res.bad{Nil{}, 0, X.Bytes.of("the start of the host files")}
 
+# the declarations of the files f that the items k say are reached, from the walk ss of their index (Base first)
+def Load.kept(+f: Files, ss: List<&2, Step>, k: Nm.Trie<List<&2, U32>>) -> Res:
+  +all = Files.all(f)
+  Load.replay(ss, Res.ok{Load.start(f, Ix.none{})}, Nil{}, k, all)
+
 # the declarations of the files f that the names roots need, from the walk ss of their index (Base first)
 def Load.keep(+f: Files, +ss: List<&2, Step>, +roots: List<&2, X.Bytes>) -> Res:
-  +all = Files.all(f)
-  Load.replay(ss, Res.ok{Load.start(f, Ix.none{})}, Nil{}, R.Reach.of(Steps.scans(ss), all, roots), all)
+  Load.kept(f, ss, R.Reach.of(Steps.scans(ss), Files.all(f), roots))
 
 def Load.reach.of(r: Res, +f: Files, +roots: List<&2, X.Bytes>) -> Res:
   match r:
@@ -850,11 +854,11 @@ def Load.bundle.reach(bs: X.Bytes, +roots: List<&2, X.Bytes>) -> Res:
 # keeps its imports.
 
 type Kept is Data:
-  Kept{f: Files, scans: Maybe<&2, List<&2, Step>>}
+  Kept{f: Files, scans: Maybe<&2, List<&2, Step>>, memo: Maybe<&2, R.Memo>}
 
 # the files of the bundle bs, each with its index, and no steps yet
 def Kept.first(bs: X.Bytes) -> Kept:
-  Kept{Files.read(1000000000n, Part.path{bs}, True{}, Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{}), None{}}
+  Kept{Files.read(1000000000n, Part.path{bs}, True{}, Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{}), None{}, None{}}
 
 def Files.set(f: Files, +path: X.Bytes, +bs: X.Bytes, +x: Fix) -> Files:
   match f:
@@ -923,10 +927,10 @@ def Steps.edit(m: Maybe<&2, List<&2, Step>>, same: Bool, +path: X.Bytes, +x: Fix
 # the file path has the bytes bs now
 def Kept.edit(k: Kept, +path: X.Bytes, +bs: X.Bytes) -> Kept:
   match k:
-    case Kept{+f, m}:
+    case Kept{+f, m, _}:
       +x = Fix.of(bs)
       +had = Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, Files.all(f)))
-      Kept{Files.set(f, path, bs, x), Steps.edit(m, Bool.and(had, Fix.same(Nm.Trie.get(Fix, path, Files.fixes(f)), x)), path, x)}
+      Kept{Files.set(f, path, bs, x), Steps.edit(m, Bool.and(had, Fix.same(Nm.Trie.get(Fix, path, Files.fixes(f)), x)), path, x), None{}}
 
 # the walk of the index of the files f, Base first
 def Scans.of(r: Res) -> Maybe<&2, List<&2, Step>>:
@@ -943,24 +947,36 @@ def Files.scans(+f: Files) -> Maybe<&2, List<&2, Step>>:
 type Asked is Data:
   Asked{k: Kept, r: Res}
 
-def Ask.with(m: Maybe<&2, List<&2, Step>>, +f: Files, +roots: List<&2, X.Bytes>) -> Asked:
+def Memo.or(me: Maybe<&2, R.Memo>, +ss: List<&2, Step>) -> R.Memo:
+  match me:
+    case Some{m}:
+      m
+    case None{}:
+      R.Memo.of(Steps.scans(ss))
+
+def Ask.at(+f: Files, +ss: List<&2, Step>, x: R.Reached) -> Asked:
+  match x:
+    case R.Reached{k, m}:
+      Asked{Kept{f, Some{ss}, Some{m}}, Load.kept(f, ss, k)}
+
+def Ask.with(m: Maybe<&2, List<&2, Step>>, me: Maybe<&2, R.Memo>, +f: Files, +roots: List<&2, X.Bytes>) -> Asked:
   match m:
     case Some{+ss}:
-      Asked{Kept{f, Some{ss}}, Load.keep(f, ss, roots)}
+      Ask.at(f, ss, R.Reach.with(Memo.or(me, ss), Files.all(f), roots))
     case None{}:
-      Asked{Kept{f, None{}}, Load.reach.of(Load.first(f, Ix.of(f)), f, roots)}
+      Asked{Kept{f, None{}, None{}}, Load.reach.of(Load.first(f, Ix.of(f)), f, roots)}
 
 # the declarations of the files of k that the names roots need, as Load.bundle.reach gives them
 def Front.ask(k: Kept, +roots: List<&2, X.Bytes>) -> Asked:
   match k:
-    case Kept{+f, Some{+ss}}:
-      Ask.with(Some{ss}, f, roots)
-    case Kept{+f, None{}}:
-      Ask.with(Files.scans(f), f, roots)
+    case Kept{+f, Some{+ss}, me}:
+      Ask.with(Some{ss}, me, f, roots)
+    case Kept{+f, None{}, _}:
+      Ask.with(Files.scans(f), None{}, f, roots)
 
 def Kept.f(k: Kept) -> Files:
   match k:
-    case Kept{f, _}:
+    case Kept{f, _, _}:
       f
 
 def Asked.k(a: Asked) -> Kept:
