@@ -13,6 +13,8 @@ import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/impl.bend as Nv
+import ../../Build/impl.bend as Bd
+import ../../Build/proofs/whole.bend as Bw
 import ./specs.bend as Ps
 
 # Pairs
@@ -394,11 +396,11 @@ def Df(d: Cd.Def, -kd: List<&2, Cd.Def>) -> Data:
 law def.kinds:
   for +ds: List<&2, Bk.Def>
   for +d: Bk.Def
-  for at: {Cd.Def.find(Nv.Book.code(ds), Cd.Def.name(Nv.Def.code(Nv.Sigs.of(ds), d))) == Some{Nv.Def.code(Nv.Sigs.of(ds), d)} : Maybe<&2, Cd.Def>}
-  Df(Nv.Def.code(Nv.Sigs.of(ds), d), Nv.Book.code(ds))
+  for at: {Cd.Def.find(Bw.Book.made(ds), Cd.Def.name(Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), d))) == Some{Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), d)} : Maybe<&2, Cd.Def>}
+  Df(Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), d), Bw.Book.made(ds))
 
 # LAW: so does the code that starts a program with the def k
 law start.kinds:
   for +ds: List<&2, Bk.Def>
   for +k: List<&2, Word(8n)>
-  Root(Nv.Book.start(Nv.Sigs.of(ds), k), Nv.Book.code(ds), Sh.term{})
+  Root(Nv.Book.start(Nv.Sigs.of(ds), k), Bw.Book.made(ds), Sh.term{})

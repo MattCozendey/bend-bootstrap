@@ -167,6 +167,50 @@ def with.run(+fd: Bool, +c: Cd.Def, +j: List<&2, Word(8n)>, +f: Cd.Code, h: {Def
           Nk.ft(Sigma<&2, &2, Cd.Code, f1 => {Cd.Def.fun{j0, d0, f0} == Cd.Def.run{j, f1} : Cd.Def}>,
             Equal.cong(Cd.Def, Bool, z => Def.is_fun(z), Cd.Def.fun{j0, d0, Cd.Code.whole(f0)}, Cd.Def.run{j, f}, h))
 
+def Maybe.get(m: Maybe<&2, Cd.Def>, d: Cd.Def) -> Cd.Def:
+  match m:
+    case Some{x}:
+      x
+    case None{}:
+      d
+
+def Maybe.is(m: Maybe<&2, Cd.Def>) -> Bool:
+  match m:
+    case Some{_}:
+      True{}
+    case None{}:
+      False{}
+
+# what Maybe.with finds comes from a def that the naive code finds
+def with.some(+fd: Bool, m: Maybe<&2, Cd.Def>, +y: Cd.Def, +h: {Maybe.with(fd, m) == Some{y} : Maybe<&2, Cd.Def>}) ->
+  Sigma<&2, &2, Cd.Def, x => Nk.P2({m == Some{x} : Maybe<&2, Cd.Def>}, {Def.with(fd, x) == y : Cd.Def})>:
+  match m:
+    case Some{+x}:
+      (x, ({==}, Equal.cong(Maybe<&2, Cd.Def>, Cd.Def, z => Maybe.get(z, y), Some{Def.with(fd, x)}, Some{y}, h)))
+    case None{}:
+      Nk.ff(Sigma<&2, &2, Cd.Def, x => Nk.P2({None{} == Some{x} : Maybe<&2, Cd.Def>}, {Def.with(fd, x) == y : Cd.Def})>,
+        Equal.cong(Maybe<&2, Cd.Def>, Bool, z => Maybe.is(z), None{}, Some{y}, h))
+
+# the program of a book that our solver did not find is its naive code
+def code.plain(ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> {Defs.code(ds, False{}, sg) == Nv.Book.code.go(ds, sg) : List<&2, Cd.Def>}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{head, tail}:
+      %Equal.sym(List<&2, Cd.Def>, Defs.code(tail, False{}, sg), Nv.Book.code.go(tail, sg), code.plain(tail, sg)) :
+        {Bd.Def.code(False{}, sg, head) <> _ == Nv.Book.code.go(head <> tail, sg) : List<&2, Cd.Def>}
+      {==}
+
+# and of one that it found, the whole of it
+def code.whole(ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> {Defs.code(ds, True{}, sg) == W.Defs.whole(Nv.Book.code.go(ds, sg)) : List<&2, Cd.Def>}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{head, tail}:
+      %Equal.sym(List<&2, Cd.Def>, Defs.code(tail, True{}, sg), W.Defs.whole(Nv.Book.code.go(tail, sg)), code.whole(tail, sg)) :
+        {Bd.Def.code(True{}, sg, head) <> _ == W.Defs.whole(Nv.Book.code.go(head <> tail, sg)) : List<&2, Cd.Def>}
+      {==}
+
 # O4b: the run of the whole book is the whole of the run (W.step.whole, W.begin.whole)
 def run.whole(+n: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) ->
   {Cd.State.run(n, W.Defs.whole(Nv.Book.code(ds)), Sp.Book.begin(ds, i)) == W.Step.whole(Sp.Book.run(n, ds, i)) : Cd.Step}:
