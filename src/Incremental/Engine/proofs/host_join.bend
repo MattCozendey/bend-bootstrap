@@ -98,6 +98,8 @@ def code.app(ps: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs(), +s: Bs()) -> {B.Then(
       code.app(rest, t, By.Put(b, r), s)
     case Con{Ob.Part.four{+w}, +rest}:
       code.app(rest, t, Ob.Four(w, r), s)
+    case Con{Ob.Part.eight{+a, +b, +c, +d, +e, +f, +g, +h}, +rest}:
+      code.app(rest, t, Ob.Four(h, Ob.Four(g, Ob.Four(f, Ob.Four(e, Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, r)))))))), s)
     case Con{Ob.Part.fn{+i, +p, +u}, +rest}:
       code.app(rest, t, Ob.Leb4(Ob.Rows.fn(i, p, u, t), r), s)
     case Con{Ob.Part.kind{+p}, +rest}:

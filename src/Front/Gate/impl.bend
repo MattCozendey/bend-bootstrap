@@ -45,10 +45,19 @@ def Module.if(left: A.Names(), module: Bool, +ds: List<&2, Bk.Def>) -> X.Bytes:
     case Con{k, _} _:
       Error.of(X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds")))
 
-def Module.of(w: Written, module: Bool) -> X.Bytes:
+# what the solver is asked about: for a module, the part that main reaches (part.bend), as a book of its own; for a book,
+# all of it
+def Book.asked(module: Bool, +ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match module:
+    case True{}:
+      P.Book.part(ds)
+    case False{}:
+      ds
+
+def Module.of(w: Written, +module: Bool) -> X.Bytes:
   match w:
     case Written.book{+ds}:
-      Module.if(A.Book.left(ds), module, ds)
+      Module.if(A.Book.left(Book.asked(module, ds)), module, ds)
     case Written.refused{why}:
       Error.of(why)
     case Written.short{_}:
@@ -64,7 +73,7 @@ def Unchecked.of(w: Written) -> X.Bytes:
     case Written.short{bs}:
       bs
 
-def Gate.of(unchecked: Bool, w: Written, module: Bool) -> X.Bytes:
+def Gate.of(unchecked: Bool, w: Written, +module: Bool) -> X.Bytes:
   match unchecked:
     case True{}:
       Unchecked.of(w)

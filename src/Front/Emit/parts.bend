@@ -577,61 +577,72 @@ def Ker.is_var(v: Kr.Ker) -> Bool:
     case _:
       False{}
 
-# whether t is a call of k with the variable l as a live argument
-def Self.call(t: Kr.Ker, +k: U32, +l: U32, +hit: Bool) -> Bool:
+def Levels.add(m: Maybe<&2, U32>, ls: List<&2, U32>) -> List<&2, U32>:
+  match m:
+    case Some{l}:
+      Con{l, ls}
+    case None{}:
+      ls
+
+# t is a call: ls, with the levels of its live arguments that are variables when its head is k
+def Self.args(t: Kr.Ker, +k: U32, +here: List<&2, U32>, +ls: List<&2, U32>) -> List<&2, U32>:
   match t:
     case Kr.Ker.app{q, f, x}:
-      Self.call(f, k, l, Bool.or(hit, Bool.and(Bool.not(T.Quan.is_none(q)), Ker.is_level(x, l))))
+      Self.args(f, k, Bool.pick(List<&2, U32>, T.Quan.is_none(q), here, Levels.add(Kr.Ker.level(x), here)), ls)
     case Kr.Ker.use{_, x}:
-      Self.call(x, k, l, hit)
+      Self.args(x, k, here, ls)
     case Kr.Ker.ref{j}:
-      Bool.and(hit, U32.is_eq(j, k))
+      Bool.pick(List<&2, U32>, U32.is_eq(j, k), List.append(&2, U32, here, ls), ls)
     case _:
-      False{}
+      ls
 
-# whether there is such a call in t
-def Self.arg(t: Kr.Ker, +k: U32, +l: U32) -> Bool:
+# ls, with each level that some call of k in t has as a live argument
+def Self.levels(t: Kr.Ker, +k: U32, ls: List<&2, U32>) -> List<&2, U32>:
   match t:
     case Kr.Ker.app{+q, +f, +x}:
-      Bool.or(Self.call(Kr.Ker.app{q, f, x}, k, l, False{}), Bool.or(Self.arg(f, k, l), Self.arg(x, k, l)))
+      Self.levels(f, k, Self.levels(x, k, Self.args(Kr.Ker.app{q, f, x}, k, Nil{}, ls)))
     case Kr.Ker.use{_, x}:
-      Self.arg(x, k, l)
+      Self.levels(x, k, ls)
     case Kr.Ker.ann{x, X}:
-      Bool.or(Self.arg(x, k, l), Self.arg(X, k, l))
+      Self.levels(x, k, Self.levels(X, k, ls))
     case Kr.Ker.let{_, _, v, f}:
-      Bool.or(Self.arg(v, k, l), Self.arg(f, k, l))
+      Self.levels(v, k, Self.levels(f, k, ls))
     case Kr.Ker.typ{q}:
-      Self.arg(q, k, l)
+      Self.levels(q, k, ls)
     case Kr.Ker.min{a, b}:
-      Bool.or(Self.arg(a, k, l), Self.arg(b, k, l))
+      Self.levels(a, k, Self.levels(b, k, ls))
     case Kr.Ker.all{_, _, A, B}:
-      Bool.or(Self.arg(A, k, l), Self.arg(B, k, l))
+      Self.levels(A, k, Self.levels(B, k, ls))
     case Kr.Ker.sig{_, _, A, B}:
-      Bool.or(Self.arg(A, k, l), Self.arg(B, k, l))
+      Self.levels(A, k, Self.levels(B, k, ls))
     case Kr.Ker.lam{_, _, f}:
-      Self.arg(f, k, l)
+      Self.levels(f, k, ls)
     case Kr.Ker.tup{_, a, b}:
-      Bool.or(Self.arg(a, k, l), Self.arg(b, k, l))
+      Self.levels(a, k, Self.levels(b, k, ls))
     case Kr.Ker.prj{h}:
-      Self.arg(h, k, l)
+      Self.levels(h, k, ls)
     case Kr.Ker.mat{_, h, m}:
-      Bool.or(Self.arg(h, k, l), Self.arg(m, k, l))
+      Self.levels(h, k, Self.levels(m, k, ls))
     case Kr.Ker.eql{a, b, X}:
-      Bool.or(Self.arg(a, k, l), Bool.or(Self.arg(b, k, l), Self.arg(X, k, l)))
+      Self.levels(a, k, Self.levels(b, k, Self.levels(X, k, ls)))
     case Kr.Ker.rwt{e, _, P, f}:
-      Bool.or(Self.arg(e, k, l), Bool.or(Self.arg(P, k, l), Self.arg(f, k, l)))
+      Self.levels(e, k, Self.levels(P, k, Self.levels(f, k, ls)))
     case _:
-      False{}
+      ls
 
-# the lets that a self-call takes as they are: their places
-def Bounds.taken(bs: List<&2, Bound>, +f: Kr.Ker, +self: U32) -> List<&2, U32>:
+# the places of the lets bs that a self-call takes as they are; ls: the levels of the live arguments of the self-calls
+def Bounds.hit(bs: List<&2, Bound>, +ls: List<&2, U32>) -> List<&2, U32>:
   match bs:
     case Nil{}:
       Nil{}
     case Con{Bound{_, l, v, j}, r}:
-      List.append(&2, U32, Bool.pick(List<&2, U32>, Bool.and(Bool.not(Ker.is_call(v)), Self.arg(f, self, l)), [j], Nil{}), Bounds.taken(r, f, self))
+      List.append(&2, U32, Bool.pick(List<&2, U32>, Bool.and(Bool.not(Ker.is_call(v)), C.U32s.has(ls, l)), [j], Nil{}), Bounds.hit(r, ls))
     case Con{_, r}:
-      Bounds.taken(r, f, self)
+      Bounds.hit(r, ls)
+
+# the lets that a self-call in f takes as they are: their places
+def Bounds.taken(bs: List<&2, Bound>, f: Kr.Ker, self: U32) -> List<&2, U32>:
+  Bounds.hit(bs, Self.levels(f, self, Nil{}))
 
 # the environment e, where each of the lets bs is the next level
 def Lets.levels(bs: T.Term, +d: U32, e: T.Term) -> T.Term:

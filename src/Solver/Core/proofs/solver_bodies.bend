@@ -89,7 +89,7 @@ def question_known(q: D.Question, +i: D.Instance, -names: Nm.Trie<Bool>, -ks: F.
 
 def valid_known(+q: D.Question, +i: D.Instance, -w: List<&2, Bk.Term>, v: F.Valid<i, q, w>) -> Sl.Question.Known(i, q):
   match v:
-    case F.Valid{names, en, ks, _, _, _, _, ea, _, _, _}:
+    case F.Valid{names, en, ks, _, _, _, _, _, ea, _, _, _, _}:
       question_known(q, i, names, ks, en, ea)
 
 # The page
@@ -158,7 +158,7 @@ def with_page(+c: V.Compiled, +next: Nat, +i: D.Instance, +batch: List<&2, D.Que
 def bodies(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, s: Se.Session<X>, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits,
   +allowed: Sl.Some.Allowed(Contract.Limits.max_witnesses_per_answer(limits))) -> Sl.Bodies.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, batch, Se.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits)):
   Wt.page(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, x => Sl.Bodies.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, batch, x),
-    c => again => +next => r => n => +c2 => fuel2 => w => s2 => done => n2 => at => g => with_page(c2, next, i, batch, limits, allowed, went_ok(i, c, fuel, c2, fuel2, w), at, g))
+    c => again => +next => r => n => +c2 => fuel2 => w => s2 => done => n2 => st2 => at => g => with_page(c2, next, i, batch, limits, allowed, went_ok(i, c, fuel, c2, fuel2, w), at, g))
 
 # Law.Bodies, whole
 def law_bodies(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Bodies(Sp.solver(~X, ~make, ~edit, ~propose, ~steps)):

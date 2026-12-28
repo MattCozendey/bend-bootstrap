@@ -482,6 +482,8 @@ def parts.same(ps: List<&2, Ob.Part>, +deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts:
       parts.same(rest, deep, t, u, ts, s, k, o, g, By.Put(b, r), e)
     case Con{Ob.Part.four{+w}, +rest}:
       parts.same(rest, deep, t, u, ts, s, k, o, g, Ob.Four(w, r), e)
+    case Con{Ob.Part.eight{+x0, +x1, +x2, +x3, +x4, +x5, +x6, +x7}, +rest}:
+      parts.same(rest, deep, t, u, ts, s, k, o, g, Ob.Four(x7, Ob.Four(x6, Ob.Four(x5, Ob.Four(x4, Ob.Four(x3, Ob.Four(x2, Ob.Four(x1, Ob.Four(x0, r)))))))), e)
     case Con{Ob.Part.fn{+s2, +p, +w}, +rest}:
       +a = Lk.Place.may(s2, w, p, Own(s, k, o))
       +b = Lk.Parts.keep(rest, Own(s, k, o))

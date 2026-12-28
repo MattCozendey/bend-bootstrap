@@ -62,7 +62,7 @@ def parts.join(js: A.Names(), +ls: F.Links, -es: Tr.Defs(), p: Sigma<Gr.All(A.Na
 def parts.good(+js: A.Names(), +ds: Tr.Defs(), +es: Tr.Defs(), +ls: F.Links, +o: As.Mode<ds, es, False{}, ls>, e: {A.Parts.left(js, F.Defs.shelf(ds), ls) == Nil{} : A.Names()}) -> All(js, ls, es):
   +x = F.Defs.shelf(ds)
   +no = A.Names.part(js, False{}, ls)
-  parts.join(js, ls, es, As.if.good(A.Part.left(False{}, js, x, ls), A.Part.left(True{}, js, x, ls), Gr.All(no, es), Unit, e, y => As.go.good(6n, A.Try{0n, 0}, False{}, no, ds, es, ls, o, y), y => Unit{}))
+  parts.join(js, ls, es, As.if.good(A.Part.left(False{}, js, x, ls, A.Need.whole(js)), A.Part.left(True{}, js, x, ls, A.Need.whole(js)), Gr.All(no, es), Unit, e, y => As.go.good(6n, A.Try{0n, 0, A.Need.whole(js)}, False{}, no, ds, es, ls, o, y), y => Unit{}))
 
 # With the opaque ones
 # --------------------

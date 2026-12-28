@@ -6,7 +6,7 @@ import Solver.Whole.Program
 -- Gate
 -- ====
 --
--- a_module_comes_from_a_good_book: the law of src/Front/Gate/spec.bend, in the terms of the kernel. The law says "well
+-- a_module_comes_from_a_good_part: the law of src/Front/Gate/spec.bend, in the terms of the kernel. The law says "well
 -- typed" and "live" with the defs of our theory in Bend (Defs.Good), and the theorem with those of bendtt.lean.
 
 open Quan Term
@@ -15,7 +15,7 @@ set_option linter.unusedSimpArgs false
 set_option maxRecDepth 100000
 
 def gateLaw : Law :=
-  ⟨baseTypes ++ baseVersion ++ existsVersion ++ gateVersion, «gateVersion.Front_2f_Gate_2f_spec_3a_a__module__comes__from__a__good__book»⟩
+  ⟨baseTypes ++ baseVersion ++ existsVersion ++ gateVersion, «gateVersion.Front_2f_Gate_2f_spec_3a_a__module__comes__from__a__good__part»⟩
 
 namespace Gate
 
@@ -352,9 +352,9 @@ end
 theorem law {B : Book} {body : Term} {files m : List UInt8} (hc : Book.Sound B) (h : missing B = [])
     (hw : Has B (Lam Q1 body) frontEnd) (run : Runs B (answerOf (Lam Q1 body) files) (bytes m))
     (no : ¬ utf "Error: " <+: m) :
-    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Quans nm → ∃ ds,
-      Runs B (App Q1 (Lam Q1 body) (bytes files)) (bookOfDefs nm ds) ∧ (ds.map (·.k)).Nodup ∧ Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) ∧
-        ∃ js, Runs B (readOf p) (Rename.term impl (Form.some (defsF nm (without ds js)))) ∧
+    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Quans nm → ∃ ds, Runs B (App Q1 (Lam Q1 body) (bytes files)) (bookOfDefs nm ds) ∧
+      ∃ js, ((without ds js).map (·.k)).Nodup ∧ Book.WellTyped (Book.of (without ds js)) ∧ Book.Live (Book.of (without ds js)) ∧
+        Runs B (readOf p) (Rename.term impl (Form.some (defsF nm (without ds js)))) ∧
           (∀ d ∈ without ds js, misses js d.T ∧ misses js d.v) ∧ ∀ k ∈ js, nm.to k ≠ utf "main" := by
   simp only [Gate.missing, List.append_eq_nil_iff] at h
   generalize hps : namesIn B ours (ourKnown B) = ps at h
@@ -446,23 +446,8 @@ theorem law {B : Book} {body : Term} {files m : List UInt8} (hc : Book.Sound B) 
   have ed : d = Rename.term impl (defsF nm ds) := by
     rw [← same_defs m3 nm, ← eD, term_two]
     exact (term_id fun s => back').symm
-  obtain ⟨-, ⟨g, hg⟩, -⟩ := good
-  obtain ⟨-, ⟨o, ho⟩, -⟩ := once
-  have hg : Has B g (App Q1 (App Q1 (App Q1 (Ref "Solver_2f_spec_3a_Defs.Good") d) (Form.nat 0)) d) := hg
-  have ho : Has B o (App Q1 (Ref "Solver_2f_Core_2f_laws_3a_Defs.Distinct") d) := ho
-  have hg := has hg
-  have ho := has ho
-  simp only [Rename.term, g1, g2, eD] at hg ho
-  have zero : Rename.term τ (Form.nat 0) = Form.nat 0 := by simp only [Form.nat, ctor, List.foldr, Rename.term, z1, z2]
-  rw [zero] at hg
-  obtain ⟨v, hg⟩ := Has.val hg
-  obtain ⟨w, ho⟩ := Has.val ho
-  have some_d : Rename.term impl (Form.some (defsF nm ds)) = Form.some d := by
-    simp only [Form.some, ctor, List.foldr, Rename.term, ← ed, show impl "Some" = "Some" by decide +kernel, show impl "()" = "()" by decide +kernel]
   have wrote : Runs B (App Q1 (Lam Q1 body) (bytes files)) (bookOfDefs nm ds) := by
     rw [bookOfDefs, ← ed]; exact wrote.gives hc (plain_ctor (by simpa [ed] using plain_named (plain_defs nm)))
-  refine ⟨ds, wrote, distinct_names nm ho, (good_book fun n d e => by have := defs_good_of nm (i := 0) hg n d e; rwa [Nat.zero_add] at this).1,
-    (good_book fun n d e => by have := defs_good_of nm (i := 0) hg n d e; rwa [Nat.zero_add] at this).2, ?_⟩
   -- the names that are left out
   have by1 {bs} : Rename.term τ (bytes bs) = bytes bs := term_bytes fun s hs => by
     simp only [τ]; rw [swaps_fixed m2 s hs, swaps_fixed m1 s hs]
@@ -475,11 +460,28 @@ theorem law {B : Book} {body : Term} {files m : List UInt8} (hc : Book.Sound B) 
     exact ⟨v, t.closed, t.live, _, t.typed, rfl⟩
   obtain ⟨js, eJ⟩ := (val_names (l := []) nm).1 hJ
   have hC : Book.Sound C := ⟨Code.wt, Code.lv⟩
-  -- the compiler gets the defs that stay
+  -- the defs that stay: the solver checks them, and the compiler gets them
   let part := App Q2 (App Q1 (Ref "Front_2f_Gate_2f_spec_3a_Defs.without") d) j
   have hB : Has B part bookOf := without_has hG hd hj
   have eP : Rename.term τ part = withoutT (defsF nm ds) (namesF nm js) := by
     simp only [part, Rename.term, eD, eJ, o4]
+  obtain ⟨-, ⟨g, hg⟩, -⟩ := good
+  obtain ⟨-, ⟨o, ho⟩, -⟩ := once
+  have hg : Has B g (App Q1 (App Q1 (App Q1 (Ref "Solver_2f_spec_3a_Defs.Good") part) (Form.nat 0)) part) := hg
+  have ho : Has B o (App Q1 (Ref "Solver_2f_Core_2f_laws_3a_Defs.Distinct") part) := ho
+  have hg := has hg
+  have ho := has ho
+  have zero : Rename.term τ (Form.nat 0) = Form.nat 0 := by simp only [Form.nat, ctor, List.foldr, Rename.term, z1, z2]
+  simp only [Rename.term, g1, g2, zero] at hg ho
+  rw [eP] at hg ho
+  obtain ⟨v, hg⟩ := Has.val hg
+  obtain ⟨w, ho⟩ := Has.val ho
+  have hg : Val v ⟪"Defs.Good" Q1 (mk C (defsF nm (without ds js))) Q1 (mk C (Form.nat 0)) Q1 (mk C (defsF nm (without ds js)))⟫ := by
+    rw [← without_q hp nm]; exact hg
+  have ho : Val w ⟪"Defs.Distinct" Q1 (mk C (defsF nm (without ds js)))⟫ := by
+    rw [← without_q hp nm]; exact ho
+  have gb := good_book fun n d e => by have := defs_good_of nm (i := 0) hg n d e; rwa [Nat.zero_add] at this
+  refine ⟨ds, wrote, js, distinct_names nm ho, gb.1, gb.2, ?_⟩
   have rC : Runs C (Rename.term τ part) (defsF nm (without ds js)) := by
     refine Has.runs hC (has hB) (plain_defs nm) ?_
     rw [eP]; exact mk_eq.1 (without_q hp nm)
@@ -487,7 +489,7 @@ theorem law {B : Book} {body : Term} {files m : List UInt8} (hc : Book.Sound B) 
     have r := (Rename.runs_iff' (swaps_ok m2)).1 ((Rename.runs_iff' (swaps_ok m1)).1 rC)
     rw [term_two, term_two, term_two, term_id fun s => back', ← same_defs m3 nm, ← term_two] at *
     exact ⟨_, r.pars cl, .refl⟩
-  refine ⟨js, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · have hr : Has B (App Q1 (Ref "Book_2f_impl_3a_Book.read") (bytes p')) _ := reads.first
     rw [readOf, show impl "Book.read" = "Book_2f_impl_3a_Book.read" by decide +kernel]
     refine hr.runs hc (plain_named (plain_ctor (by simpa using plain_defs nm))) (conv_trans (reads.conv hc) ?_)
@@ -527,16 +529,17 @@ theorem law {B : Book} {body : Term} {files m : List UInt8} (hc : Book.Sound B) 
 
 end Gate
 
--- a module comes from a good book: write is a front end, and the program with it answers m when it is asked for the module of
--- files. If m is no error, then write gives the defs ds of a book for these files, whose names are each there once, and which is
--- well typed and live in the kernel's theory. And m is what our compiler gives for the bytes p, which read as ds without the
--- defs js. No def that stays names one of js, in its type or its body, and main is none of them. The names of ds are Strings, and
--- those of the book are bytes: nm says which is which, and it can be any map, one to one, that keeps the quantities
-sound theorem a_module_comes_from_a_good_book (hc : Book.check B = .ok ()) (h : Gate.missing B = [])
+-- a module comes from a good part: write is a front end, and the program with it answers m when it is asked for the module of
+-- files. If m is no error, then write gives the defs ds of a book for these files, and the part of ds without the defs js has
+-- names that are each there once, and is well typed and live in the kernel's theory as a book of its own. And m is what our
+-- compiler gives for the bytes p, which read as that part. No def of the part names one of js, in its type or its body, and main
+-- is none of them. The names of ds are Strings, and those of the book are bytes: nm says which is which, and it can be any map,
+-- one to one, that keeps the quantities
+sound theorem a_module_comes_from_a_good_part (hc : Book.check B = .ok ()) (h : Gate.missing B = [])
     (hw : Has B (Lam Q1 body) Gate.frontEnd) (run : Runs B (Gate.answerOf (Lam Q1 body) files) (bytes m))
     (no : ¬ Sound.utf "Error: " <+: m) :
-    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Sound.Quans nm → ∃ ds,
-      Runs B (App Q1 (Lam Q1 body) (bytes files)) (Gate.bookOfDefs nm ds) ∧ (ds.map (·.k)).Nodup ∧ Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) ∧
-        ∃ js, Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm (Gate.without ds js)))) ∧
+    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Sound.Quans nm → ∃ ds, Runs B (App Q1 (Lam Q1 body) (bytes files)) (Gate.bookOfDefs nm ds) ∧
+      ∃ js, ((Gate.without ds js).map (·.k)).Nodup ∧ Book.WellTyped (Book.of (Gate.without ds js)) ∧ Book.Live (Book.of (Gate.without ds js)) ∧
+        Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm (Gate.without ds js)))) ∧
           (∀ d ∈ Gate.without ds js, Gate.misses js d.T ∧ Gate.misses js d.v) ∧ ∀ k ∈ js, nm.to k ≠ Sound.utf "main" :=
   Gate.law hc h hw run no
