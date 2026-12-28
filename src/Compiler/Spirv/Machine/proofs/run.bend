@@ -82,3 +82,11 @@ def back(-A: Data, -Q: Maybe<&2, A> -> Data, -m: Maybe<&2, A>, -a: A, h: {m == S
 
 def some(+a: U32, +b: U32, h: {a == b : U32}) -> {Some{a} == Some{b} : Maybe<&2, U32>}:
   Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, a, b, h)
+
+def pick(+c: Sh.Exp, +e: Sh.Exp, +d: Sh.Exp, +vs: List<&2, U32>, +m: Mm.Buffers, +x: U32, +y: U32, +z: U32, f: Is(c, vs, m, x), g: Is(e, vs, m, y), h: Is(d, vs, m, z)) -> Is(Sh.Exp.pick{c, e, d}, vs, m, Me.Pick(x, y, z)):
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(c, 0, vs, m), Some{x}, f) :
+    {Maybe.bind(&2, U32, U32, _, +a => Maybe.bind(&2, U32, U32, Me.Exp.eval(e, 0, vs, m), +b => Maybe.bind(&2, U32, U32, Me.Exp.eval(d, 0, vs, m), w => Some{Me.Pick(a, b, w)}))) == Some{Me.Pick(x, y, z)} : Maybe<&2, U32>}
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(e, 0, vs, m), Some{y}, g) :
+    {Maybe.bind(&2, U32, U32, _, +b => Maybe.bind(&2, U32, U32, Me.Exp.eval(d, 0, vs, m), w => Some{Me.Pick(x, b, w)})) == Some{Me.Pick(x, y, z)} : Maybe<&2, U32>}
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(d, 0, vs, m), Some{z}, h) : {Maybe.bind(&2, U32, U32, _, w => Some{Me.Pick(x, y, w)}) == Some{Me.Pick(x, y, z)} : Maybe<&2, U32>}
+  {==}
