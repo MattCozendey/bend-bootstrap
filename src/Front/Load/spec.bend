@@ -5,8 +5,8 @@ import ./impl.bend as L
 # What a session keeps: its law
 # =============================
 #
-# A state is good when the index that it keeps, if any, is the one that the walk of the index gives for its files. A first
-# state and an edit keep none.
+# A state is good when the steps that it keeps, if any, are the ones that the walk of the index gives for its files. A
+# first state keeps none.
 
 def Kept.Good(k: L.Kept) -> Type:
   match k:
@@ -26,6 +26,7 @@ law kept_asks_as_fresh:
 # LAW, an edit keeps a state good
 law an_edit_is_good:
   for k: L.Kept
+  for g: Kept.Good(k)
   for +path: X.Bytes
   for +bs: X.Bytes
   Kept.Good(L.Kept.edit(k, path, bs))
