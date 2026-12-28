@@ -58,6 +58,8 @@ def mask.le(m: Em.Mask) -> {Nat.is_le(Sc.Mask.size(m), 6n) == True{} : Bool}:
       {==}
     case Em.Mask.no_data{}:
       {==}
+    case Em.Mask.no_u{}:
+      {==}
 
 # Codes
 # -----

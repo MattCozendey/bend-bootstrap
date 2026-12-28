@@ -1744,7 +1744,7 @@ def Exp.num(e: Nt.Exp) -> Nt.Exp:
 
 # Array.new, in one step when the array can be flat. c: its code; d: c after one more local
 def New.fast(c: Nt.Ins, d: Nt.Ins) -> Nt.Ins:
-  If(Nt.Test.nil{}, Exp.when(Nt.Test.num{Nt.Num.nat{}}, Nt.Exp.loc{1n}, Exp.any(), Exp.when(Test.less(), Nt.Exp.loc{1n}, Exp.nat(25n), Exp.kept(Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}}))), c,
+  If(Nt.Test.nil{}, Exp.when(Nt.Test.num{Nt.Num.nat{}}, Nt.Exp.loc{1n}, Exp.any(), Exp.when(Test.less(), Nt.Exp.loc{1n}, Exp.nat(24n), Exp.kept(Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}}))), c,
     Nt.Ins.call{Rt.array.new(), [Nt.Exp.loc{1n}, Nt.Exp.loc{2n}], If(Nt.Test.none{}, Nt.Exp.loc{4n}, d, Ins.give(Nt.Exp.loc{4n}, Nt.Exp.loc{3n}))})
 
 def Fun.fast(b: Fl.Block) -> Nt.Fun:

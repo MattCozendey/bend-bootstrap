@@ -471,11 +471,11 @@ def pay.le(path: Bool, z: Pc.Size, +i: Nat, +j: Nat, h: {Nat.is_le(i, j) == True
     case False{} _:
       {==}
     case True{} Pc.Size.small{}:
-      Li.lin([i, j], [Li.Hy{273n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.mul{273n, Li.Ex.v{1n}}, {==}, (h, {==}))
+      Li.lin([i, j], [Li.Hy{278n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{278n, Li.Ex.v{0n}}, Li.Ex.mul{278n, Li.Ex.v{1n}}, {==}, (h, {==}))
     case True{} Pc.Size.mid{}:
       Li.lin([i, j], [Li.Hy{273n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.mul{273n, Li.Ex.v{1n}}, {==}, (h, {==}))
     case True{} Pc.Size.large{}:
-      {==}
+      Li.lin([i, j], [Li.Hy{12n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{12n, Li.Ex.v{0n}}, Li.Ex.mul{12n, Li.Ex.v{1n}}, {==}, (h, {==}))
 
 def claim.fit(+ds: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +n: Nat, +i: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +v: Nat, +z: Pc.Size, +hn: {Nat.is_le(i, n) == True{} : Bool}, +hw: {Nat.is_le(w, v) == True{} : Bool}, h: Pc.Claim(ds, me, path, n, s, c, w, z)) -> Pc.Claim(ds, me, path, i, s, c, v, z):
   +e => +p => +a => +k => +late => g =>

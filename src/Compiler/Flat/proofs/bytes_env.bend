@@ -324,34 +324,34 @@ def atom.fits(a: Cd.Atom, +kn: List<&2, By.Know>, +xs: List<&2, Fa.Sym>, -n: Nat
     case Cd.Atom.bad{}:
       {==}
 
-def lab.imm(v: Fl.Val, h: {Val.is_lab(v) == True{} : Bool}) -> {Nat.is_le(Imm(v), 7n) == True{} : Bool}:
+def lab.imm(v: Fl.Val, h: {Val.is_lab(v) == True{} : Bool}) -> {Nat.is_le(Imm(v), 8n) == True{} : Bool}:
   match v:
     case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
-      K.ff({Nat.is_le(Imm(Fl.Val.rfl{}), 7n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(Fl.Val.rfl{}), 8n) == True{} : Bool}, h)
     case Fl.Val.opq{}:
-      K.ff({Nat.is_le(Imm(Fl.Val.opq{}), 7n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(Fl.Val.opq{}), 8n) == True{} : Bool}, h)
     case Fl.Val.tup{+q, +a, +b}:
-      K.ff({Nat.is_le(Imm(Fl.Val.tup{q, a, b}), 7n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(Fl.Val.tup{q, a, b}), 8n) == True{} : Bool}, h)
     case Fl.Val.ctor{+a, +b}:
-      K.ff({Nat.is_le(Imm(Fl.Val.ctor{a, b}), 7n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(Fl.Val.ctor{a, b}), 8n) == True{} : Bool}, h)
     case Fl.Val.nat{+v}:
-      K.ff({Nat.is_le(Imm(Fl.Val.nat{v}), 7n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(Fl.Val.nat{v}), 8n) == True{} : Bool}, h)
     case Fl.Val.u32{+v}:
-      K.ff({Nat.is_le(Imm(Fl.Val.u32{v}), 7n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(Fl.Val.u32{v}), 8n) == True{} : Bool}, h)
     case Fl.Val.word{+m, +w}:
-      K.ff({Nat.is_le(Imm(Fl.Val.word{m, w}), 7n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(Fl.Val.word{m, w}), 8n) == True{} : Bool}, h)
     case Fl.Val.odd{+v}:
-      K.ff({Nat.is_le(Imm(Fl.Val.odd{v}), 7n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(Fl.Val.odd{v}), 8n) == True{} : Bool}, h)
     case Fl.Val.fun{+a, +b}:
-      K.ff({Nat.is_le(Imm(Fl.Val.fun{a, b}), 7n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(Fl.Val.fun{a, b}), 8n) == True{} : Bool}, h)
     case Fl.Val.exp{+a, +b}:
-      K.ff({Nat.is_le(Imm(Fl.Val.exp{a, b}), 7n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(Fl.Val.exp{a, b}), 8n) == True{} : Bool}, h)
     case Fl.Val.nil{}:
-      K.ff({Nat.is_le(Imm(Fl.Val.nil{}), 7n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(Fl.Val.nil{}), 8n) == True{} : Bool}, h)
     case Fl.Val.con{+a, +b}:
-      K.ff({Nat.is_le(Imm(Fl.Val.con{a, b}), 7n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(Fl.Val.con{a, b}), 8n) == True{} : Bool}, h)
 
 # so the word that Select pushes for it is as cheap as its price
 def know.cheap(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, -l: Nat, -r: Nat, h: Know.fits(k, s, n, es, l, r)) -> Near(Sl.Atom.exp(Sl.Env{n, es}, Fa.Sym.at(s)), By.Price(k, r), l, r):
@@ -380,7 +380,7 @@ def know.cheap(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, -l: Nat, -
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match h:
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      %Equal.sym(Fl.Val, v, Fl.Val.nil{}, h) : {Nat.is_le(Imm(_), 7n) == True{} : Bool}
+      %Equal.sym(Fl.Val, v, Fl.Val.nil{}, h) : {Nat.is_le(Imm(_), 8n) == True{} : Bool}
       {==}
     case By.Know.nil{} Fa.Sym.list{_, _, _}:
       match h:

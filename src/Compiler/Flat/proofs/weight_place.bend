@@ -75,7 +75,7 @@ def Cut.of(+z: Size, m: Nat) -> Nat:
     case 0n:
       0n
     case 1n+p:
-      Nat.add(Size.pick(z, 55n, 64n, 90n), Nat.mul(128n, p))
+      Nat.add(Size.pick(z, 58n, 67n, 93n), Nat.mul(128n, p))
 
 def Cut(z: Size, a: List<&2, Bool>, b: List<&2, Bool>) -> Nat:
   Cut.of(z, Nat.min(Len(a), Len(b)))
@@ -163,7 +163,7 @@ def Place(ds: List<&2, Nv.Pend>, me: Me(), s: List<&2, Bool>, e: By.Know, p: By.
     case Nil{} None{}:
       K.P2(Is.env(s, e, z), State(k, late, z))
     case _ _:
-      K.P2(K.P2(Is.env(s, e, z), Is.list(p, z)), K.P2(K.P2({Nat.is_le(By.Price(a, Size.r(z)), 7n) == True{} : Bool}, {Nat.is_le(k, 6n) == True{} : Bool}), {late == False{} : Bool}))
+      K.P2(K.P2(Is.env(s, e, z), Is.list(p, z)), K.P2(K.P2({Nat.is_le(By.Price(a, Size.r(z)), 8n) == True{} : Bool}, {Nat.is_le(k, 6n) == True{} : Bool}), {late == False{} : Bool}))
 
 # Claims
 # ------
@@ -185,11 +185,11 @@ def Pot(ds: List<&2, Nv.Pend>, me: Me(), path: Bool, s: List<&2, Bool>, +z: Size
     case Nil{} Some{_} False{}:
       Size.pick(z, 396n, 406n, 534n)
     case Nil{} Some{_} True{}:
-      Size.pick(z, 588n, 632n, 538n)
+      Size.pick(z, 588n, 632n, 540n)
     case Con{Nv.Pend.arg{_}, _} _ False{}:
       Size.pick(z, 246n, 264n, 406n)
     case Con{Nv.Pend.arg{_}, _} _ True{}:
-      Size.pick(z, 494n, 528n, 410n)
+      Size.pick(z, 494n, 528n, 414n)
     case Con{Nv.Pend.two{_}, _} _ False{}:
       Bare(s, Size.pick(z, 400n, 442n, 574n), Size.pick(z, 262n, 346n, 574n))
     case Con{Nv.Pend.two{_}, _} _ True{}:
@@ -212,14 +212,14 @@ def Fields.pay(ds: List<&2, Nv.Pend>, z: Size) -> Nat:
     case _:
       0n
 
-# on the path, each of the n arguments that the term takes pays 273 for the two small sides of
-# the def. In a large function the function itself pays them
+# on the path, each of the n arguments that the term takes pays for the two small sides of the
+# def. In a large function the function itself pays most of them
 def Path.pay(path: Bool, n: Nat, z: Size) -> Nat:
   match path:
     case False{}:
       0n
     case True{}:
-      Nat.mul(Size.pick(z, 273n, 273n, 0n), n)
+      Nat.mul(Size.pick(z, 278n, 273n, 12n), n)
 
 # the code c of a term with the variables s, and with w bytes for its nodes, costs no more than
 # it may, wherever it stands with the arguments ds

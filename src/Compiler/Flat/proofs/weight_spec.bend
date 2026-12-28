@@ -35,7 +35,7 @@ def Fixed.blocks(+k: List<&2, Word(8n)>) -> List<&2, Fl.Block>:
 # LAW: the fixed blocks
 law fixed:
   for +k: List<&2, Word(8n)>
-  {Nat.is_le(Blocks.load(Fixed.blocks(k)), 310n) == True{} : Bool}
+  {Nat.is_le(Blocks.load(Fixed.blocks(k)), 312n) == True{} : Bool}
 
 # LAW: the call side and the value side of a function whose calls give at most 19 arguments
 # at once: q and qs say which of them are dead
@@ -47,7 +47,7 @@ law sides:
   for +q: Bool
   for +qs: List<&2, Bool>
   for few: {Nat.is_le(List.length(&2, Bool, qs), 18n) == True{} : Bool}
-  {Nat.is_le(Nat.add(Blocks.load(Fa.Def.call(ns, Con{q, qs}, Cd.Def.fun{k, dead, c})), Blocks.load(Fa.Def.value(Con{q, qs}, Cd.Def.fun{k, dead, c}))), Nat.add(960n, Nat.mul(273n, List.length(&2, Bool, qs)))) == True{} : Bool}
+  {Nat.is_le(Nat.add(Blocks.load(Fa.Def.call(ns, Con{q, qs}, Cd.Def.fun{k, dead, c})), Blocks.load(Fa.Def.value(Con{q, qs}, Cd.Def.fun{k, dead, c}))), Nat.add(1060n, Nat.mul(279n, List.length(&2, Bool, qs)))) == True{} : Bool}
 
 # Lists of variables
 # ------------------

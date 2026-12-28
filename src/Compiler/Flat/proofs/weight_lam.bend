@@ -1660,11 +1660,11 @@ def pay.more(path: Bool, +n: Nat, z: Pc.Size) -> {Pc.Path.pay(path, 1n+n, z) == 
     case False{} _:
       {==}
     case True{} Pc.Size.small{}:
-      Li.mul.add.r(273n, 1n, n)
+      Li.mul.add.r(278n, 1n, n)
     case True{} Pc.Size.mid{}:
       Li.mul.add.r(273n, 1n, n)
     case True{} Pc.Size.large{}:
-      {==}
+      Li.mul.add.r(12n, 1n, n)
 
 def place.of(rest: List<&2, Nv.Pend>, me: Pc.Me(), +s: List<&2, Bool>, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, +z: Pc.Size, he: Pc.Is.env(s, e, z), hp: Pc.Is.list(p, z), ha: {Nat.is_le(By.Price(a, Pc.Size.r(z)), 7n) == True{} : Bool}, hk: {Nat.is_le(k, 6n) == True{} : Bool}) ->
   Pc.Place(rest, me, s, e, p, a, k, False{}, z):

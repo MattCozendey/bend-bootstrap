@@ -43,9 +43,9 @@ def Price(k: Know, r: Nat) -> Nat:
     case Know.list{_, _}:
       1n+r
     case Know.lab{}:
-      7n
+      8n
     case Know.nil{}:
-      7n
+      8n
     case Know.imm{}:
       8n
 
@@ -157,7 +157,7 @@ def Block.cost(c: Cd.Code, +env: List<&2, Know>, nw: Nat, +k: Nat, x: Nat, m: Na
     case Cd.Code.min{a, b}:
       Nat.add(36n, Nat.add(Nat.mul(2n, k), Nat.add(Atom.price(a, env, 1n), Atom.price(b, env, 1n))))
     case Cd.Code.app{d, f, a}:
-      Nat.add(Two(d, 42n, 49n), Nat.add(k, Nat.add(Nat.mul(5n, Atom.price(f, env, 1n)), Atom.price(a, env, 1n))))
+      Nat.add(Two(d, 42n, 50n), Nat.add(k, Nat.add(Nat.mul(5n, Atom.price(f, env, 1n)), Atom.price(a, env, 1n))))
     case Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.cut{_, Cd.Code.stuck{}}}}:
       13n
     case _:
@@ -232,7 +232,7 @@ def Mat.cost(x: Know, +r: Nat, +o: Nat, late: Bool, h: Nat, m: Nat) -> Nat:
     case Know.lab{}:
       Nat.max(h, m)
     case +y:
-      Nat.add(24n, Nat.add(Late(late, r, o), Nat.add(Nat.mul(2n, Price(y, r)), Nat.add(h, m))))
+      Nat.add(25n, Nat.add(Late(late, r, o), Nat.add(Nat.mul(2n, Price(y, r)), Nat.add(h, m))))
 
 def More.cost(x: Know, r: Nat, h: Nat, m: Nat) -> Nat:
   match x:
@@ -241,7 +241,7 @@ def More.cost(x: Know, r: Nat, h: Nat, m: Nat) -> Nat:
     case Know.nil{}:
       m
     case +y:
-      Nat.add(12n, Nat.add(Price(y, r), Nat.add(h, m)))
+      Nat.add(13n, Nat.add(Price(y, r), Nat.add(h, m)))
 
 # the fields of a constructor: loads, but locals when it can be a number
 def Loads.know(n: Nat, +r: Nat) -> List<&2, Know>:
@@ -290,11 +290,11 @@ def Code.cost(c: Cd.Code, +r: Nat, +o: Nat, +env: List<&2, Know>, +k: Nat, +late
     case Cd.Code.eval{a}:
       Nat.add(50n, Nat.add(Nat.mul(3n, Late(late, r, o)), Nat.add(Nat.mul(4n, k), Nat.mul(8n, Atom.price(a, env, r)))))
     case Cd.Code.app{q, f, x}:
-      Nat.add(Two(q, 31n, 38n), Nat.add(Nat.mul(2n, Late(late, r, o)), Nat.add(k, Nat.add(Nat.mul(5n, Atom.price(f, env, r)), Atom.price(x, env, r)))))
+      Nat.add(Two(q, 31n, 39n), Nat.add(Nat.mul(2n, Late(late, r, o)), Nat.add(k, Nat.add(Nat.mul(5n, Atom.price(f, env, r)), Atom.price(x, env, r)))))
     case Cd.Code.apply{_, f, p}:
       Nat.add(2n, Nat.add(Late(late, r, o), Nat.add(k, Nat.add(Atom.price(f, env, r), Atom.price(p, env, r)))))
     case Cd.Code.call{_, as}:
-      Nat.add(12n, Nat.add(Late(late, r, o), Nat.add(k, Args.cost(as, env, r))))
+      Nat.add(13n, Nat.add(Late(late, r, o), Nat.add(k, Args.cost(as, env, r))))
     case Cd.Code.jump{_}:
       Nat.add(5n, Nat.add(Late(late, r, o), k))
     case Cd.Code.min{a, b}:
@@ -324,7 +324,7 @@ def Code.cost(c: Cd.Code, +r: Nat, +o: Nat, +env: List<&2, Know>, +k: Nat, +late
     case Cd.Code.split{_, a, d}:
       Nat.add(Nat.add(46n, Nat.mul(5n, r)), Nat.add(Nat.mul(3n, Atom.price(a, env, r)), Code.cost(d, r, o, Env.with(env, [Know.load(r), Know.load(r)]), k, False{})))
     case Cd.Code.unpair{a, d}:
-      Nat.add(Nat.add(56n, Nat.mul(6n, r)), Nat.add(Nat.mul(3n, Atom.price(a, env, r)), Code.cost(d, r, o, Env.with(env, [Know.loc(r), Know.load(r), Know.load(r)]), k, False{})))
+      Nat.add(Nat.add(58n, Nat.mul(6n, r)), Nat.add(Nat.mul(3n, Atom.price(a, env, r)), Code.cost(d, r, o, Env.with(env, [Know.loc(r), Know.load(r), Know.load(r)]), k, False{})))
     case Cd.Code.data{a, d}:
       Nat.add(13n, Nat.add(Late(late, r, o), Nat.add(Atom.price(a, env, r), Code.cost(d, r, o, env, k, late))))
     case Cd.Code.rfl{a, d}:

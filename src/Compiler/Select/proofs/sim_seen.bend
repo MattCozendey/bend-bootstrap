@@ -91,7 +91,7 @@ def one.is(u: U32, b: Bool, e: {U32.is_eq(u, 1) == b : Bool}) -> {Nt.Exp.test.ru
 def Run(+x: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
   Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.arr{}, x, Some{Nt.Wd.none{}}), Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, x, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), x)
 
-def run.arr(k: Nat, +a: Nat, +s: Nat) -> {Run(Some{Nt.Wd.arr{a, s, k, False{}}}) == Some{Tree.seen(Nt.Wd.arr{a, s, k, False{}})} : Maybe<&2, Nt.Wd>}:
+def run.arr(k: Nat, +a: Nat, +s: Nat, +u: Bool) -> {Run(Some{Nt.Wd.arr{a, s, k, u}}) == Some{Tree.seen(Nt.Wd.arr{a, s, k, u})} : Maybe<&2, Nt.Wd>}:
   match k:
     case 0n:
       {==}
@@ -104,7 +104,7 @@ def run.arr(k: Nat, +a: Nat, +s: Nat) -> {Run(Some{Nt.Wd.arr{a, s, k, False{}}})
 def run.is(w: Nt.Wd, known: Is.known(w)) -> {Run(Some{w}) == Some{Tree.seen(w)} : Maybe<&2, Nt.Wd>}:
   match w:
     case Nt.Wd.arr{+a, +s, +k, +uw1777}:
-      run.arr(k, a, s)
+      run.arr(k, a, s, uw1777)
     case Nt.Wd.none{}:
       %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.none{}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.none{}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.none{}}) == Some{Nt.Wd.none{}} : Maybe<&2, Nt.Wd>}
       {==}
