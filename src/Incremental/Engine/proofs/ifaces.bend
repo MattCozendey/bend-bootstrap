@@ -14,6 +14,7 @@ import ../../../Compiler/Face/impl.bend as Fc
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../../Compiler/Build/proofs/code.bend as Co
+import ../../../Compiler/Build/proofs/known.bend as Kn
 import ../impl.bend as Eg
 import ./sets.bend as St
 import ./same.bend as Sm
@@ -248,7 +249,6 @@ def info.eq(d: Bk.Def, +c: Cd.Def, +p: Maybe<&2, Pm.Prim>, +q: Maybe<&2, Pm.Prim
       %h : {Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p) == Fc.Info{Info.flags(Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p)), Info.words(Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p)), Info.body(Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p)), _, Info.chain(Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p))} : Fc.Info}
       {==}
 
-# the code of a def, whatever our solver said, depends only on the signatures of its names
 # fe is fd, when the test says so
 def fd.eq(a: Bool, b: Bool, h: {Nt.Bool.is_eq(a, b) == True{} : Bool}) -> {b == a : Bool}:
   match a b:
@@ -261,20 +261,13 @@ def fd.eq(a: Bool, b: Bool, h: {Nt.Bool.is_eq(a, b) == True{} : Bool}) -> {b == 
     case False{} True{}:
       K.ff({True{} == False{} : Bool}, h)
 
-def code.fd(fd: Bool, d: Bk.Def, +sf: Nm.Trie<Nv.Sig>, +sh: Nm.Trie<Nv.Sig>, h: K.Same(Nv.Sig, Bd.Def.names(d), sf, sh)) -> {Bd.Def.code(fd, sf, d) == Bd.Def.code(fd, sh, d) : Cd.Def}:
-  match fd:
-    case True{}:
-      Equal.cong(Cd.Def, Cd.Def, c => Cd.Def.whole(c), Nv.Def.code(sf, d), Nv.Def.code(sh, d), Co.code.same(d, sf, sh, h))
-    case False{}:
-      Co.code.same(d, sf, sh, h)
-
 def small.eq(d: Maybe<&2, Bk.Def>, +fd: Bool, +fg: Nm.Trie<Nv.Sig>, +sg: Nm.Trie<Nv.Sig>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, h: K.Same(Nv.Sig, Eg.Def.names(d), fg, sg),
   p: {Iface.arith(Eg.Iface.of(d, fd, fg, es)) == None{} : Maybe<&2, Fc.Arith>}, q: {Iface.arith(Eg.Iface.of(d, fd, sg, ds)) == None{} : Maybe<&2, Fc.Arith>}) -> {Eg.Iface.of(d, fd, fg, es) == Eg.Iface.of(d, fd, sg, ds) : Maybe<&2, Bd.Iface>}:
   match d:
     case None{}:
       {==}
     case Some{+d0}:
-      +c = code.fd(fd, d0, fg, sg, h)
+      +c = Kn.code.fd(fd, d0, fg, sg, h)
       %c : {Some{Bd.Def.iface(fd, fg, es, d0)} == Some{Bd.Iface.of(Fc.Def.info(d0, u => _, Pm.Prims.at(ds, Bd.Def.name(d0))), d0)} : Maybe<&2, Bd.Iface>}
       +i = Equal.trans(Maybe<&2, Fc.Arith>, Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(es, Bd.Def.name(d0)))), None{}, Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(ds, Bd.Def.name(d0)))),
         Equal.trans(Maybe<&2, Fc.Arith>, Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(es, Bd.Def.name(d0)))), Iface.arith(Some{Bd.Def.iface(fd, fg, es, d0)}), None{},

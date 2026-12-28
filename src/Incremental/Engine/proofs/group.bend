@@ -507,9 +507,9 @@ def info.names(i: Fc.Info, +d: Bk.Def, +ks: Names(), s: St.Sub(Bd.Def.names(d), 
     case Fc.Info{_, _, None{}, _, _}:
       Unit{}
 
-def iface.names(d: Maybe<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +ks: Names(), s: St.Sub(Eg.Def.names(d), ks)) -> St.Sub(Iface.names(Eg.Iface.of(d, sg, t)), ks):
+def iface.names(d: Maybe<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +ks: Names(), s: St.Sub(Eg.Def.names(d), ks)) -> St.Sub(Iface.names(Eg.Iface.of(d, fd, sg, t)), ks):
   match d:
     case Some{+d0}:
-      info.names(Fc.Def.info(d0, u => Nv.Def.code(sg, d0), Pm.Prims.at(t, Bd.Def.name(d0))), d0, ks, s)
+      info.names(Fc.Def.info(d0, u => Bd.Def.code(fd, sg, d0), Pm.Prims.at(t, Bd.Def.name(d0))), d0, ks, s)
     case None{}:
       Unit{}
