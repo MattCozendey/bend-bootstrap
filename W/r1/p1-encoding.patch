@@ -1,0 +1,175 @@
+diff --git a/src/Compiler/Emit/impl.bend b/src/Compiler/Emit/impl.bend
+index e55866e..33c58ca 100644
+--- a/src/Compiler/Emit/impl.bend
++++ b/src/Compiler/Emit/impl.bend
+@@ -226,11 +226,11 @@ def Flag.ptr() -> U32:
+ 
+ # the high half of a word
+ def Hi(kind: U32, flags: U32) -> U32:
+-  U32.or(U32.shln(kind, 6n), flags)
++  U32.or(U32.shln(kind, 7n), flags)
+ 
+ # the kind of a flat array
+ def Flat.kind(s: Nat, k: Nat) -> U32:
+-  U32.or(33554432, U32.from_nat(Nt.Flat.code(s, k)))
++  U32.or(16777216, U32.from_nat(Nt.Flat.code(s, k)))
+ 
+ # Words
+ # -----
+@@ -386,14 +386,14 @@ def Put.high(ps: List<&2, Instr>) -> List<&2, Instr>:
+ # whether the word on the stack is of the kind; or of one of the n kinds from
+ # the kind on
+ def Is.kind(kind: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+-  Put.shr(38, I64(0, kind, Put.eq(ps)))
++  Put.shr(39, I64(0, kind, Put.eq(ps)))
+ 
+ def Is.kinds(kind: U32, n: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+-  Put.shr(38, I64(0, kind, Put.sub(I64(0, n, Put.lt(ps)))))
++  Put.shr(39, I64(0, kind, Put.sub(I64(0, n, Put.lt(ps)))))
+ 
+ # whether its kind is the label k
+ def Is.label(k: List<&2, Word(8n)>, ps: List<&2, Instr>) -> List<&2, Instr>:
+-  Put.shr(38, Con{Instr.kind{k}, Put.eq(ps)})
++  Put.shr(39, Con{Instr.kind{k}, Put.eq(ps)})
+ 
+ # whether it is the word w
+ def Is.word(w: Nt.Wd, ps: List<&2, Instr>) -> List<&2, Instr>:
+@@ -829,17 +829,17 @@ def Op.mid(o: Nt.Op, ps: List<&2, Instr>) -> List<&2, Instr>:
+     case Nt.Op.snoc{}:
+       Put.bit(ps)
+     case Nt.Op.build{}:
+-      Put.shl(38, ps)
++      Put.shl(39, ps)
+     case Nt.Op.move{}:
+       Put.high(ps)
+     case Nt.Op.size{}:
+-      Put.shr(45, ps)
++      Put.shr(46, ps)
+     case _:
+       ps
+ 
+ # Flat.code of the flat array in the local t, with bits before it that do not matter
+ def Flat.code(t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+-  Put.get(t, Put.shr(38, ps))
++  Put.get(t, Put.shr(39, ps))
+ 
+ # the same without its last bit that is set; and only this bit
+ def Flat.rest(+t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+@@ -859,15 +859,15 @@ def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+     case Nt.Op.cons{}:
+       Put.tee(t, Put.add(Put.get(t, Put.low(Put.add(I64(Hi(1, 0), 0, Put.add(ps)))))))
+     case Nt.Op.snoc{}:
+-      Put.tee(t, Put.shr(38, I64(0, Kind.word(0n), Put.sub(Put.op(Opcode.shl{}, Put.get(t, Put.add(I64(Hi(1, 0), 0, Put.add(ps)))))))))
++      Put.tee(t, Put.shr(39, I64(0, Kind.word(0n), Put.sub(Put.op(Opcode.shl{}, Put.get(t, Put.add(I64(Hi(1, 0), 0, Put.add(ps)))))))))
+     case Nt.Op.to_u32{}:
+       I64(Hi(33, 0), 0, Put.sub(ps))
+     case Nt.Op.label{}:
+-      Put.shr(38, I64(Hi(Kind.lab(), Flag.data()), 0, Put.or(ps)))
++      Put.shr(39, I64(Hi(Kind.lab(), Flag.data()), 0, Put.or(ps)))
+     case Nt.Op.build{}:
+       Put.tee(t, Put.shl(32, Put.or(I64(Flag.data(), 0, I64(Flag.ptr(), 0, Put.get(t, Put.op(Opcode.eqz{}, Put.select(Put.or(ps)))))))))
+     case Nt.Op.odd{}:
+-      Put.shl(38, ps)
++      Put.shl(39, ps)
+     case Nt.Op.data{}:
+       I64(Flag.data(), 0, Put.or(ps))
+     case Nt.Op.move{}:
+@@ -897,15 +897,15 @@ def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+     case Nt.Op.slot{}:
+       Put.shl(32, Put.or(ps))
+     case Nt.Op.left{}:
+-      Put.tee(t, Flat.last(t, Put.shl(37, Put.sub(ps))))
++      Put.tee(t, Flat.last(t, Put.shl(38, Put.sub(ps))))
+     case Nt.Op.right{}:
+-      Put.tee(t, Flat.last(t, Put.shl(37, Put.add(ps))))
++      Put.tee(t, Flat.last(t, Put.shl(38, Put.add(ps))))
+     case Nt.Op.from{}:
+-      Put.set(t, Flat.rest(t, Put.shr(1, I64(0, 16777215, Put.and(ps)))))
++      Put.set(t, Flat.rest(t, Put.shr(1, I64(0, 8388607, Put.and(ps)))))
+     case Nt.Op.count{}:
+       Put.set(t, Flat.last(t, I64(Hi(Kind.u32(), Flag.data()), 0, Put.or(ps))))
+     case Nt.Op.arr{}:
+-      I64(0, 33554432, Put.or(Put.shl(38, Put.or(I64(Flag.data(), 0, Put.or(ps))))))
++      I64(0, 16777216, Put.or(Put.shl(39, Put.or(I64(Flag.data(), 0, Put.or(ps))))))
+     case Nt.Op.num{}:
+       Put.low(ps)
+     case Nt.Op.mul{}:
+diff --git a/src/Compiler/Link/impl.bend b/src/Compiler/Link/impl.bend
+index e3e4346..c9fcd31 100644
+--- a/src/Compiler/Link/impl.bend
++++ b/src/Compiler/Link/impl.bend
+@@ -1130,7 +1130,7 @@ def Labels.others(ls: Labels) -> List<&2, List<&2, Word(8n)>>:
+       os
+ 
+ def Label.cell(h: U32) -> U32:
+-  U32.and(h, 8388607)
++  U32.and(h, 4194303)
+ 
+ # the labels with the bits c
+ def Labels.at(ls: Labels, +c: U32) -> List<&2, Use>:
+@@ -1233,7 +1233,7 @@ def Label.index(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +i: U3
+     case Nil{}:
+       0
+     case Con{j, rest}:
+-      Label.index.if(Sd.Name.is_eq(j, k), U32.or(16777216, i), u => Label.index(rest, k, U32.inc(i)))
++      Label.index.if(Sd.Name.is_eq(j, k), U32.or(8388608, i), u => Label.index(rest, k, U32.inc(i)))
+ 
+ def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
+   match us:
+@@ -1245,7 +1245,7 @@ def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
+ # the number of the label k, whose hash is h
+ def Label.number(h: U32, +k: List<&2, Word(8n)>, +ls: Labels) -> U32:
+   +c = Label.cell(h)
+-  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(8388608, c), u => Label.index(Labels.others(ls), k, 0))
++  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(4194304, c), u => Label.index(Labels.others(ls), k, 0))
+ 
+ def Obj.labels(o: Ob.Obj) -> Nm.Trie<Ob.Place>:
+   match o:
+diff --git a/src/Compiler/Native/impl.bend b/src/Compiler/Native/impl.bend
+index 49278ee..8ff2e6a 100644
+--- a/src/Compiler/Native/impl.bend
++++ b/src/Compiler/Native/impl.bend
+@@ -1071,7 +1071,7 @@ def Flat.size(k: Nat) -> Nat:
+ 
+ # the exponent of the largest flat array
+ def Flat.depth() -> Nat:
+-  24n
++  23n
+ 
+ # the number that says that there are 2^k elements from the element s on, when s is a multiple
+ # of 2^k: 2 * s + 2^k. Its last bit that is set is 2^k
+@@ -1088,7 +1088,7 @@ def Flat.is_at(k: Nat, +s: Nat) -> Bool:
+ 
+ # whether a word holds 2^k elements from the element s on
+ def Flat.fits(+s: Nat, +k: Nat) -> Bool:
+-  Nat.is_le(k, Flat.depth()) && Flat.is_at(k, s) && U32.is_lt(U32.from_nat(Flat.code(s, k)), 33554432) && Nat.fits(Flat.code(s, k))
++  Nat.is_le(k, Flat.depth()) && Flat.is_at(k, s) && U32.is_lt(U32.from_nat(Flat.code(s, k)), 16777216) && Nat.fits(Flat.code(s, k))
+ 
+ def Flat.log.if(one: Bool, even: Bool, rest: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
+   match one even:
+diff --git a/src/Compiler/Object/impl.bend b/src/Compiler/Object/impl.bend
+index ae8f9a9..fb8538e 100644
+--- a/src/Compiler/Object/impl.bend
++++ b/src/Compiler/Object/impl.bend
+@@ -292,7 +292,7 @@ def Out.mask(m: Em.Mask, o: Out) -> Out:
+     case Em.Mask.high{}:
+       Out.byte(112, Out.byte(128, Out.byte(128, Out.byte(128, Out.byte(128, o)))))
+     case Em.Mask.no_data{}:
+-      Out.byte(125, Out.byte(240, Out.byte(128, Out.byte(128, Out.byte(128, Out.byte(128, o))))))
++      Out.byte(117, Out.byte(240, Out.byte(128, Out.byte(128, Out.byte(128, Out.byte(128, o))))))
+ 
+ # the code js with the local t
+ def Out.flo(js: List<&2, Fo.Is>, +t: U32, o: Out) -> Out:
+diff --git a/src/Compiler/Runtime/impl.bend b/src/Compiler/Runtime/impl.bend
+index 29dc5dc..0694a3f 100644
+--- a/src/Compiler/Runtime/impl.bend
++++ b/src/Compiler/Runtime/impl.bend
+@@ -1084,7 +1084,7 @@ def Fun.node() -> Nt.Fun:
+   +x = L(0n)
+   +y = L(1n)
+   Def(Sl.Rt.node(), 2n, If1(Nt.Test.arr{}, Sl.Exp.when(Nt.Test.arr{}, x, Sl.Exp.any(), Sl.Exp.when(Nt.Test.arr{}, y, Sl.Exp.any(),
+-    Sl.Exp.when(Nt.Test.rel{Nt.Rel.eq{}}, Sl.Exp.count(x), Sl.Exp.count(y), Sl.Exp.when(Sl.Test.less(), Sl.Exp.count(x), Sl.Exp.u32(16777216), x)))),
++    Sl.Exp.when(Nt.Test.rel{Nt.Rel.eq{}}, Sl.Exp.count(x), Sl.Exp.count(y), Sl.Exp.when(Sl.Test.less(), Sl.Exp.count(x), Sl.Exp.u32(8388608), x)))),
+     Go(Rt.array.join(), [x, y]), Ins.node(2n)))
+ 
+ # x, y: the same for two flat arrays of the same size
