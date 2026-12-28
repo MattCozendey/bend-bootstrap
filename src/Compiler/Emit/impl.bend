@@ -226,11 +226,11 @@ def Flag.ptr() -> U32:
 
 # the high half of a word
 def Hi(kind: U32, flags: U32) -> U32:
-  U32.or(U32.shln(kind, 6n), flags)
+  U32.or(U32.shln(kind, 7n), flags)
 
 # the kind of a flat array
 def Flat.kind(s: Nat, k: Nat) -> U32:
-  U32.or(33554432, U32.from_nat(Nt.Flat.code(s, k)))
+  U32.or(16777216, U32.from_nat(Nt.Flat.code(s, k)))
 
 # Words
 # -----
@@ -386,14 +386,14 @@ def Put.high(ps: List<&2, Instr>) -> List<&2, Instr>:
 # whether the word on the stack is of the kind; or of one of the n kinds from
 # the kind on
 def Is.kind(kind: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
-  Put.shr(38, I64(0, kind, Put.eq(ps)))
+  Put.shr(39, I64(0, kind, Put.eq(ps)))
 
 def Is.kinds(kind: U32, n: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
-  Put.shr(38, I64(0, kind, Put.sub(I64(0, n, Put.lt(ps)))))
+  Put.shr(39, I64(0, kind, Put.sub(I64(0, n, Put.lt(ps)))))
 
 # whether its kind is the label k
 def Is.label(k: List<&2, Word(8n)>, ps: List<&2, Instr>) -> List<&2, Instr>:
-  Put.shr(38, Con{Instr.kind{k}, Put.eq(ps)})
+  Put.shr(39, Con{Instr.kind{k}, Put.eq(ps)})
 
 # whether it is the word w
 def Is.word(w: Nt.Wd, ps: List<&2, Instr>) -> List<&2, Instr>:
@@ -829,17 +829,17 @@ def Op.mid(o: Nt.Op, ps: List<&2, Instr>) -> List<&2, Instr>:
     case Nt.Op.snoc{}:
       Put.bit(ps)
     case Nt.Op.build{}:
-      Put.shl(38, ps)
+      Put.shl(39, ps)
     case Nt.Op.move{}:
       Put.high(ps)
     case Nt.Op.size{}:
-      Put.shr(45, ps)
+      Put.shr(46, ps)
     case _:
       ps
 
 # Flat.code of the flat array in the local t, with bits before it that do not matter
 def Flat.code(t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
-  Put.get(t, Put.shr(38, ps))
+  Put.get(t, Put.shr(39, ps))
 
 # the same without its last bit that is set; and only this bit
 def Flat.rest(+t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
@@ -859,15 +859,15 @@ def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
     case Nt.Op.cons{}:
       Put.tee(t, Put.add(Put.get(t, Put.low(Put.add(I64(Hi(1, 0), 0, Put.add(ps)))))))
     case Nt.Op.snoc{}:
-      Put.tee(t, Put.shr(38, I64(0, Kind.word(0n), Put.sub(Put.op(Opcode.shl{}, Put.get(t, Put.add(I64(Hi(1, 0), 0, Put.add(ps)))))))))
+      Put.tee(t, Put.shr(39, I64(0, Kind.word(0n), Put.sub(Put.op(Opcode.shl{}, Put.get(t, Put.add(I64(Hi(1, 0), 0, Put.add(ps)))))))))
     case Nt.Op.to_u32{}:
       I64(Hi(33, 0), 0, Put.sub(ps))
     case Nt.Op.label{}:
-      Put.shr(38, I64(Hi(Kind.lab(), Flag.data()), 0, Put.or(ps)))
+      Put.shr(39, I64(Hi(Kind.lab(), Flag.data()), 0, Put.or(ps)))
     case Nt.Op.build{}:
       Put.tee(t, Put.shl(32, Put.or(I64(Flag.data(), 0, I64(Flag.ptr(), 0, Put.get(t, Put.op(Opcode.eqz{}, Put.select(Put.or(ps)))))))))
     case Nt.Op.odd{}:
-      Put.shl(38, ps)
+      Put.shl(39, ps)
     case Nt.Op.data{}:
       I64(Flag.data(), 0, Put.or(ps))
     case Nt.Op.move{}:
@@ -897,15 +897,15 @@ def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
     case Nt.Op.slot{}:
       Put.shl(32, Put.or(ps))
     case Nt.Op.left{}:
-      Put.tee(t, Flat.last(t, Put.shl(37, Put.sub(ps))))
+      Put.tee(t, Flat.last(t, Put.shl(38, Put.sub(ps))))
     case Nt.Op.right{}:
-      Put.tee(t, Flat.last(t, Put.shl(37, Put.add(ps))))
+      Put.tee(t, Flat.last(t, Put.shl(38, Put.add(ps))))
     case Nt.Op.from{}:
-      Put.shr(38, Put.tee(t, Put.get(t, I64(0, 1, Put.sub(Put.and(Put.shr(1, I64(0, 16777215, Put.and(ps)))))))))
+      Put.shr(39, Put.tee(t, Put.get(t, I64(0, 1, Put.sub(Put.and(Put.shr(1, I64(0, 8388607, Put.and(ps)))))))))
     case Nt.Op.count{}:
-      Put.shr(38, Put.tee(t, Put.get(t, Put.get(t, I64(0, 1, Put.sub(Put.and(Put.sub(I64(Hi(Kind.u32(), Flag.data()), 0, Put.or(ps))))))))))
+      Put.shr(39, Put.tee(t, Put.get(t, Put.get(t, I64(0, 1, Put.sub(Put.and(Put.sub(I64(Hi(Kind.u32(), Flag.data()), 0, Put.or(ps))))))))))
     case Nt.Op.arr{}:
-      I64(0, 33554432, Put.or(Put.shl(38, Put.or(I64(Flag.data(), 0, Put.or(ps))))))
+      I64(0, 16777216, Put.or(Put.shl(39, Put.or(I64(Flag.data(), 0, Put.or(ps))))))
     case Nt.Op.num{}:
       Put.low(ps)
     case Nt.Op.mul{}:

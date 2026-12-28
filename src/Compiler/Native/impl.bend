@@ -1071,7 +1071,7 @@ def Flat.size(k: Nat) -> Nat:
 
 # the exponent of the largest flat array
 def Flat.depth() -> Nat:
-  24n
+  23n
 
 # the number that says that there are 2^k elements from the element s on, when s is a multiple
 # of 2^k: 2 * s + 2^k. Its last bit that is set is 2^k
@@ -1088,7 +1088,7 @@ def Flat.is_at(k: Nat, +s: Nat) -> Bool:
 
 # whether a word holds 2^k elements from the element s on
 def Flat.fits(+s: Nat, +k: Nat) -> Bool:
-  Nat.is_le(k, Flat.depth()) && Flat.is_at(k, s) && U32.is_lt(U32.from_nat(Flat.code(s, k)), 33554432) && Nat.fits(Flat.code(s, k))
+  Nat.is_le(k, Flat.depth()) && Flat.is_at(k, s) && U32.is_lt(U32.from_nat(Flat.code(s, k)), 16777216) && Nat.fits(Flat.code(s, k))
 
 def Flat.log.if(one: Bool, even: Bool, rest: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
   match one even:

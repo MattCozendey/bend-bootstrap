@@ -292,7 +292,7 @@ def Out.mask(m: Em.Mask, o: Out) -> Out:
     case Em.Mask.high{}:
       Out.byte(112, Out.byte(128, Out.byte(128, Out.byte(128, Out.byte(128, o)))))
     case Em.Mask.no_data{}:
-      Out.byte(125, Out.byte(240, Out.byte(128, Out.byte(128, Out.byte(128, Out.byte(128, o))))))
+      Out.byte(117, Out.byte(240, Out.byte(128, Out.byte(128, Out.byte(128, Out.byte(128, o))))))
 
 # the code js with the local t
 def Out.flo(js: List<&2, Fo.Is>, +t: U32, o: Out) -> Out:
