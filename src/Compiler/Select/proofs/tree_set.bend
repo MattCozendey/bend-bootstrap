@@ -36,11 +36,12 @@ law call:
   for +p: Nat
   for +s: Nat
   for +k: Nat
+  for +uw: Bool
   for +sh: A.Sh
   for +es: List<&2, A.Row()>
   for +t: W.Tr
   for +o: Fa.Opened(Jb.J.v(j), ds, p, s, k, sh, es, t)
-  for +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}
+  for +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k, uw} : Nt.Wd}
   for +en: {Jb.J.n(j) == W.Size(k) : Nat}
   for +lt: Tn.Lt(Jb.J.i(j), W.Size(k))
   for +kept: Wx.Kept(Jb.J.y(j), Jb.J.u(j))
