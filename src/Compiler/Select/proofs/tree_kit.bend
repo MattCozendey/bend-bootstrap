@@ -144,7 +144,7 @@ def Node.test() -> Nt.Test:
 def Celled(+v: Fl.Val, +w: Nt.Wd) -> Data:
   Hp.Ex(Nat, a => {w == Sv.Val.cell(v, a) : Nt.Wd})
 
-def arr.not(-g: Data, +w: Nt.Wd, +b: Nat, +s: Nat, +n: Nat, deep: Tv.Deep(w), e: {w == Nt.Wd.arr{b, s, n, False{}} : Nt.Wd}) -> g:
+def arr.not(-g: Data, +w: Nt.Wd, +b: Nat, +s: Nat, +n: Nat, +u: Bool, deep: Tv.Deep(w), e: {w == Nt.Wd.arr{b, s, n, u} : Nt.Wd}) -> g:
   K.ft(g, K.some.inj(Bool, True{}, False{}, (%e : {Nt.Test.run(Nt.Test.arr{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; deep)))
 
 def celled.of(+v: Fl.Val, +w: Nt.Wd, +a: Sv.Ad, deep: Tv.Deep(Sv.Val.word(v, a)), +e: {w == Sv.Val.word(v, a) : Nt.Wd}, s: Sk.Stands(Sv.Val.word(v, a), Sv.Val.cell(v, Sv.Ad.a(a)), Sv.Val.cell(v, 0n), Sv.View.label(Fl.Val.view(v)))) -> Celled(v, w):
@@ -152,7 +152,7 @@ def celled.of(+v: Fl.Val, +w: Nt.Wd, +a: Sv.Ad, deep: Tv.Deep(Sv.Val.word(v, a))
     case Inl{f}:
       (Sv.Ad.a(a), Equal.trans(Nt.Wd, w, Sv.Val.word(v, a), Sv.Val.cell(v, Sv.Ad.a(a)), e, f))
     case Inr{Tuple{+b, Tuple{+s, Tuple{+n, Tuple{f, _}}}}}:
-      arr.not(Celled(v, w), Sv.Val.word(v, a), b, s, n, deep, f)
+      arr.not(Celled(v, w), Sv.Val.word(v, a), b, s, n, False{}, deep, f)
 
 def celled.at(+v: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_term(v)), deep: Tv.Deep(w), i: Hp.Ex(Sv.Ad, a => {w == Sv.Val.word(v, a) : Nt.Wd})) -> Celled(v, w):
   match i:
@@ -190,8 +190,8 @@ def kind(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_term(v)), +go
 
 def flat.arr(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +w: Nt.Wd, -g: Data, deep: Tv.Deep(w), f: Ah.Flat(Gc.Tree.cell{t, d, zs}, m, w)) -> g:
   match f:
-    case Tuple{_, Tuple{+a, Tuple{+s, Tuple{+k, Tuple{e, _}}}}}:
-      arr.not(g, w, a, s, k, deep, e)
+    case Tuple{_, Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{e, _}}}}}}:
+      arr.not(g, w, a, s, k, u, deep, e)
 
 def solid.open(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +w: Nt.Wd, deep: Tv.Deep(w), o: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, m, w), Ah.Cell(t, d, zs, m, new, old, w))) -> Ah.Cell(t, d, zs, m, new, old, w):
   match o:

@@ -202,15 +202,15 @@ def cell.same(+k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +n: Nat, +m: Nat, 
 
 def stands.at(t: Sl.Tree, a: Sv.Ad, +k: List<&2, Word(8n)>, +n: Nat, i: Mk.Is.of(t, k, n)) -> Stands(Sv.Ad.word(t, a, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, True{}, Sv.Ad.a(a), False{}}), Nt.Wd.ptr{Nt.Cell.ctor{k, n}, True{}, Sv.Ad.a(a), False{}}, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, True{}, 0n, False{}}, Some{k}):
   match t a i:
-    case Sl.Tree.none{} Sv.Ad{_, _, _, _} _:
+    case Sl.Tree.none{} Sv.Ad{_, _, _, _, _} _:
       Inl{{==}}
-    case Sl.Tree.leaf{} Sv.Ad{+b, +s, +m, True{}} Tuple{+e, q}:
+    case Sl.Tree.leaf{} Sv.Ad{+b, +s, +m, True{}, _} Tuple{+e, q}:
       Inr{(b, (s, (0n, ({==}, (cell.same(k, Sl.Name.leaf(), n, 1n, e, q), Inl{some.name(k, Sl.Name.leaf(), e)})))))}
-    case Sl.Tree.node{} Sv.Ad{+b, +s, +m, True{}} Tuple{+e, q}:
+    case Sl.Tree.node{} Sv.Ad{+b, +s, +m, True{}, _} Tuple{+e, q}:
       Inr{(b, (s, (1n+m, ({==}, (cell.same(k, Sl.Name.node(), n, 2n, e, q), Inr{some.name(k, Sl.Name.node(), e)})))))}
-    case Sl.Tree.leaf{} Sv.Ad{_, _, _, False{}} _:
+    case Sl.Tree.leaf{} Sv.Ad{_, _, _, False{}, _} _:
       Inl{{==}}
-    case Sl.Tree.node{} Sv.Ad{_, _, _, False{}} _:
+    case Sl.Tree.node{} Sv.Ad{_, _, _, False{}, _} _:
       Inl{{==}}
 
 def stands.ctor(n: Nat, d: Bool, +k: List<&2, Word(8n)>, +xs: Gc.Tree, +a: Sv.Ad) -> Stands(Sv.Tree.word(Re.Ctor.tree(n, k, d, xs), a), Sv.Tree.cell(Re.Ctor.tree(n, k, d, xs), Sv.Ad.a(a)), Sv.Tree.cell(Re.Ctor.tree(n, k, d, xs), 0n), Some{k}):
