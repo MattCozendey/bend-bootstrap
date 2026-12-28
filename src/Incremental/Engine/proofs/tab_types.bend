@@ -11,6 +11,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Facts/impl.bend as Fx
+import ../../../Compiler/Facts/proofs/both.bend as Fb
 import ../../../Compiler/Facts/proofs/links.bend as Li
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
@@ -474,5 +475,6 @@ def steps.same(+ds: List<&2, Bk.Def>) -> {Fx.Trie.steps(Bd.Defs.of(ds)) == Fx.Tr
 def found.fresh(+h: Op.Ops(), +n: Op.Seed, +f: Nat, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Bd.Known.found(Eg.Engine.known(Op.run(h, n))) == Bd.Known.found(Bd.Known.of(f, ds)) : Bool}:
   +t = Eg.Engine.types(Op.run(h, n))
   +u = Fx.Defs.of(ds)
+  %Equal.sym(Bool, Fx.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds), Bool.and(Fx.Book.is_found(Bd.Known.work(Bd.Defs.of(ds)), ds), Fx.Book.is_whole(ds)), Fb.book.found_whole.eq(Bd.Known.work(Bd.Defs.of(ds)), ds)) : {Bd.Known.found(Eg.Engine.known(Op.run(h, n))) == _ : Bool}
   %Equal.sym(Nat, Fx.Trie.steps(Bd.Defs.of(ds)), Fx.Trie.steps(u), steps.same(ds)) : {Bd.Known.found(Eg.Engine.known(Op.run(h, n))) == Bool.and(Fx.Book.is_found(Bd.Work.or(_), ds), Fx.Book.is_whole(ds)) : Bool}
   Equal.trans(Bool, Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Fg.Found(t), Fg.Found(u), found.ok(h, n), Fg.found.same(t, u, same.all(Fg.Names(Bk.Def, t, u), h, n, ds, e)))

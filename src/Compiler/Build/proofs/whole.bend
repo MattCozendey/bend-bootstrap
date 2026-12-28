@@ -19,6 +19,7 @@ import ../../Naive/proofs/kit.bend as Nk
 import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
 import ../../Facts/impl.bend as Fx
+import ../../Facts/proofs/both.bend as Fb
 import ../../shared/wasm/kit.bend as Wk
 import ../impl.bend as Bd
 import ./whole_found.bend as Wf
@@ -49,10 +50,11 @@ def run.go(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step, +p: K.Dfs(kd, kd), +w: K.W
 
 # what our solver finds of the book ds: Bd.Known.found(Bd.Known.of(n, ds)), for each n
 def Book.found(+ds: List<&2, Bk.Def>) -> Bool:
-  Bool.and(Fx.Book.is_found(Bd.Known.work(Bd.Defs.of(ds)), ds), Fx.Book.is_whole(ds))
+  Fx.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds)
 
 def found.whole(+ds: List<&2, Bk.Def>, fd: {Book.found(ds) == True{} : Bool}) -> {Fx.Book.is_whole(ds) == True{} : Bool}:
-  Wk.and.r(Fx.Book.is_found(Bd.Known.work(Bd.Defs.of(ds)), ds), Fx.Book.is_whole(ds), fd)
+  +k = Bd.Known.work(Bd.Defs.of(ds))
+  Wk.and.r(Fx.Book.is_found(k, ds), Fx.Book.is_whole(ds), (%Fb.book.found_whole.eq(k, ds) : {_ == True{} : Bool}; fd))
 
 # the code of each of the defs ds, as Build compiles it (Bd.Def.code)
 def Defs.code(ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>) -> List<&2, Cd.Def>:

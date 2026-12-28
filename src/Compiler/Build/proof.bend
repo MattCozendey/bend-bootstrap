@@ -18,6 +18,7 @@ import ../Drive/proofs/prog_opt.bend as Po
 import ../Select/impl.bend as Sl
 import ../Object/impl.bend as Ob
 import ../Facts/impl.bend as Fx
+import ../Facts/proofs/both.bend as Fb
 import ./impl.bend as Bd
 import ./spec.bend as Sp
 import ./proofs/replay.bend as Re
@@ -220,4 +221,6 @@ def and.l(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {a == True
 
 # FACT: when it found the book ds, it checked a book in which each program does what it does in ds
 def found.checked(+n: Nat, +ds: List<&2, Bk.Def>, h: {Bd.Known.found(Bd.Known.of(n, ds)) == True{} : Bool}) -> Sigma<List<&2, Bk.Def>, es => Fp.Checked(ds, es)>:
-  Fp.book.checked(ds, Bd.Known.work(Bd.Defs.of(ds)), and.l(Fx.Book.is_found(Bd.Known.work(Bd.Defs.of(ds)), ds), Fx.Book.is_whole(ds), h))
+  +k = Bd.Known.work(Bd.Defs.of(ds))
+  Fp.book.checked(ds, k, and.l(Fx.Book.is_found(k, ds), Fx.Book.is_whole(ds),
+    (%Fb.book.found_whole.eq(k, ds) : {_ == True{} : Bool}; h)))

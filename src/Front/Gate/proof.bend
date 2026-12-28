@@ -61,7 +61,7 @@ def gave(+m: Bs(), +ds: List<&2, Bk.Def>, +q: List<&2, Bk.Def>, g: Gr.Good(q), w
     case (+js, (x, (y, z))):
       gave.of(m, ds, q, js, g, x, y, z, e)
 
-def if.good(js: A.Names(), +ds: List<&2, Bk.Def>, +m: Bs(), i: {A.Book.left(P.Book.part(ds)) == js : A.Names()}, e: {G.Module.if(js, True{}, ds) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Whole(G.Written.book{ds}, m):
+def if.good(js: A.Names(), +ds: List<&2, Bk.Def>, +m: Bs(), i: {A.Book.left(P.Book.part(ds)) == js : A.Names()}, e: {G.Module.if(js, True{}, P.Book.part(ds)) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Whole(G.Written.book{ds}, m):
   match js:
     case Nil{}:
       gave(m, ds, P.Book.part(ds), As.book.good(P.Book.part(ds), i), Pp.part_right(ds), e)
@@ -103,7 +103,7 @@ def sealed(+m: Bs(), +ds: List<&2, Bk.Def>, +q: List<&2, Bk.Def>, w: Pp.Part(ds,
     case (+js, (x, (y, z))):
       sealed.of(m, ds, q, js, x, y, z, e, i)
 
-def if.seals(js: A.Names(), +ds: List<&2, Bk.Def>, +m: Bs(), i: {A.Book.left(P.Book.part(ds)) == js : A.Names()}, e: {G.Module.if(js, True{}, ds) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Sealed(ds, m):
+def if.seals(js: A.Names(), +ds: List<&2, Bk.Def>, +m: Bs(), i: {A.Book.left(P.Book.part(ds)) == js : A.Names()}, e: {G.Module.if(js, True{}, P.Book.part(ds)) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Sealed(ds, m):
   match js:
     case Nil{}:
       sealed(m, ds, P.Book.part(ds), Pp.part_right(ds), e, i)

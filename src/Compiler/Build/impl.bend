@@ -265,12 +265,15 @@ def Work.or(k: Nat) -> Nat:
 def Known.work(t: Nm.Trie<Bk.Def>) -> Nat:
   Work.or(Fx.Trie.steps(t))
 
+# what is known of the book ds, given its core trie t = Defs.of(ds)
+def Known.of.in(n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>) -> Known:
+  +sg = Nv.Sigs.of(ds)
+  +fd = Fx.Book.is_found_whole(Known.work(t), ds)
+  Known{n, sg, Defs.ifaces(ds, fd, sg, t), fd}
+
 # what is known of the book ds
 def Known.of(n: Nat, +ds: List<&2, Bk.Def>) -> Known:
-  +sg = Nv.Sigs.of(ds)
-  +t = Defs.of(ds)
-  +fd = Bool.and(Fx.Book.is_found(Known.work(t), ds), Fx.Book.is_whole(ds))
-  Known{n, sg, Defs.ifaces(ds, fd, sg, t), fd}
+  Known.of.in(n, ds, Defs.of(ds))
 
 def Known.sigs(kn: Known) -> Nm.Trie<Nv.Sig>:
   match kn:
@@ -538,7 +541,8 @@ def Book.build.of(+rt: Ob.Obj, +ds: Nm.Trie<Bk.Def>, +kn: Known) -> List<&2, Wor
 # the module of the book ds. rt: the object of the runtime; n: how many defs the
 # optimizer may put in place of calls, in each object
 def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
-  Book.build.of(rt, Defs.of(ds), Known.of(n, ds))
+  +t = Defs.of(ds)
+  Book.build.of(rt, t, Known.of.in(n, ds, t))
 
 def Runtime.obj() -> Ob.Obj:
   Ob.Obj.of(Rt.Runtime.funs())

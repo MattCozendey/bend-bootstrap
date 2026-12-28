@@ -36,12 +36,12 @@ def Module.build(+ds: List<&2, Bk.Def>) -> X.Bytes:
   Bd.Bytes.build.of(Bd.Own{}, Z.Size.is_under(ds, 67108864), C.Compiler.fuel(), Some{ds})
 
 # left: the names that the solver does not find
-def Module.if(left: A.Names(), module: Bool, +ds: List<&2, Bk.Def>) -> X.Bytes:
+def Module.if(left: A.Names(), module: Bool, +part: List<&2, Bk.Def>) -> X.Bytes:
   match left module:
     case Nil{} True{}:
-      Module.build(P.Book.part(ds))
+      Module.build(part)
     case Nil{} False{}:
-      Sh.Short.book(ds)
+      Sh.Short.book(part)
     case Con{k, _} _:
       Error.of(X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds")))
 
@@ -56,8 +56,9 @@ def Book.asked(module: Bool, +ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
 
 def Module.of(w: Written, +module: Bool) -> X.Bytes:
   match w:
-    case Written.book{+ds}:
-      Module.if(A.Book.left(Book.asked(module, ds)), module, ds)
+    case Written.book{ds}:
+      +part = Book.asked(module, ds)
+      Module.if(A.Book.left(part), module, part)
     case Written.refused{why}:
       Error.of(why)
     case Written.short{_}:

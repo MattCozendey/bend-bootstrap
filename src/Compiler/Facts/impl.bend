@@ -954,7 +954,7 @@ def Need.is_found(k: U32, x: Sh.Shelf, js: List<&2, List<&2, Word(8n)>>, need: N
 
 # the small books of a group, in the order in which the solver is asked
 def Widths() -> List<&2, Width>:
-  [Width.few{}, Width.wide{}, Width.all{}]
+  [Width.all{}]
 
 # whether the solver finds the defs js of the book on the shelf x in one of their small books ws
 def Widths.are_found(ws: List<&2, Width>, +k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Links) -> Bool:
@@ -975,11 +975,11 @@ def Group.is_found(+k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls
 
 # about how many defs a group has: a power of 2 (large enough to amortize Core.new's fixed Weak/Same tables)
 def Group.size() -> U32:
-  2048
+  16384
 
 # at most so many
 def Group.most() -> U32:
-  8192
+  32768
 
 # n: how many names the group has
 type Group is Data:
@@ -1533,3 +1533,14 @@ def Question.whole(q: Maybe<&2, Question>) -> Bool:
 # when this and Book.is_found say True
 def Book.is_whole(+ds: List<&2, Bk.Def>) -> Bool:
   Question.whole(Links.question(Trie.links(Defs.of(ds))))
+
+def Question.both(k: U32, +q: Maybe<&2, Question>) -> Bool:
+  And.then(Question.whole(q), u => Question.is_found(k, q))
+
+# Book.is_found and Book.is_whole from one Defs.of, Trie.links, and Links.question
+def Book.is_found_whole(k: Nat, ds: List<&2, Bk.Def>) -> Bool:
+  match k:
+    case 0n:
+      False{}
+    case 1n+p:
+      Question.both(U32.from_nat(1n+p), Links.question(Trie.links(Defs.of(ds))))

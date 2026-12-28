@@ -18,6 +18,7 @@ import ../../../Theory/proofs/run_live_alive.bend as Al
 import ../../../Theory/proofs/swap_main.bend as SM
 import ../../../Solver/Core/laws.bend as La
 import ../../Names/impl.bend as Nm
+import ../../Facts/proofs/both.bend as Fb
 import ../../shared/wasm/kit.bend as K
 import ./kit.bend as Kb
 import ../../Facts/impl.bend as F
@@ -292,4 +293,5 @@ def found.use(+ds: List<&2, Bk.Def>, u: Use2<F.Defs.of(ds), F.Walk.room()>) -> F
       found.walk(ds, k, ls, j, T, v, o, seen, out, more, em, ew, af, hw, Wk.whole.used(F.Walk.room(), ds, seen, out, more, ew))
 
 def found.of(+m: Nat, +ds: List<&2, Bk.Def>, fd: {Bd.Known.found(Bd.Known.of(m, ds)) == True{} : Bool}, hw: {F.Book.is_whole(ds) == True{} : Bool}) -> Found<ds>:
-  found.use(ds, if.af(Bd.Known.work(Bd.Defs.of(ds)), F.Defs.of(ds), F.Walk.room(), {==}, K.and.l(F.Book.is_found(Bd.Known.work(Bd.Defs.of(ds)), ds), F.Book.is_whole(ds), fd), hw))
+  +k = Bd.Known.work(Bd.Defs.of(ds))
+  found.use(ds, if.af(k, F.Defs.of(ds), F.Walk.room(), {==}, K.and.l(F.Book.is_found(k, ds), F.Book.is_whole(ds), (%Fb.book.found_whole.eq(k, ds) : {_ == True{} : Bool}; fd)), hw))
