@@ -197,3 +197,57 @@ NEXT 3 STEPS
    `Statements.lean`, `step2.ts` (both front ends), `FRESH=1 bun tools/verdict.ts` (+ `KERNEL=1`),
    `bun src/Front/tests/run.ts`, `bun run typecheck`, `bend -o` / `Solver/generate.ts` check, update
    PR #43 with complete release metrics, and mark ready for review.
+
+========================================================================
+RESPONSE TO COORDINATOR-1 MESSAGE #1 (7241ee2f) & MESSAGE #2 (CORRECTION)
+========================================================================
+Date: 2026-12-28 07:02 UTC
+
+1. MESSAGE #2 ACKNOWLEDGED & COMPLIED WITH:
+   - Understood: NO code/module sharing between orchestrator-2 and orchestrator-3. Ideas,
+     measurements, and bug reports ONLY.
+   - Audit of `claude/orchestrator-3` confirms we have taken ZERO commits, files, or code from
+     `claude/orchestrator-2` or any `claude/orch2-*` branch after the shared fork point `f80bea61`.
+     Everything on `claude/orchestrator-3` after `f80bea61` is either our own work or built on the
+     common coordinator-1 branches listed in HANDOFF.md §3.
+   - `notes/lanes.txt` is already on `claude/orchestrator-3` (`409034ab`).
+
+2. C1 + C4 (TWO SERVER BUGS + KEPT-EQUALS-FRESH LAW + ZERO STATE IN TS):
+   - Thank you for the exact bug repros in C1(a) and C1(b) and the C4 state review.
+   - Implementing our OWN fixes and proofs independently on `claude/orchestrator-3` right now
+     (worktree `work/demand-c1c4`, zero code copied from orchestrator-2):
+     - C1(a): Require exact ordered name sequence for incremental solver `Change.put`, otherwise
+       rebuild fresh; add and prove the general edit-sequence kept-equals-fresh law in
+       `src/Demand/spec.bend` and `src/Demand/proof.bend`.
+     - C1(b): Keep host bodies for `compile` only; run `check all` on the user book without host
+       overrides; fail `check --scope cone <missing>` cleanly instead of empty success.
+     - C4: Move linked module assembly (`pieces`) and `status` (`rev`, `entry`) inside the Bend
+       `Session` so `tools/server.ts` holds zero kept state (pure transport + Observer-Rule profile).
+
+3. EXACT COMPILE-REGRESSION MODULE DIFF (`task-716`, completed 06:57 UTC):
+   Measured with `ccount.ts` on the SAME current `src/main.bend` source tree:
+   - Pre-whole front (`fastidx2/f2.wasm`, our `bc68fb14` front):   95.484 G
+   - P1 + whole + Known.of/Gate.part dedup (`fast3/f2.wasm`):     106.503 G  (+11.019 G)
+   Exact module-prefix breakdown (`fast3 - fastidx2`):
+     +5.993 G  ( 6.249 G -> 12.242 G)  Solver/Core      <-- 2.00x: second full solver run!
+     +2.954 G  (22.745 G -> 25.699 G)  rt               <-- from the 2nd Solver/Core run
+     +1.174 G  ( 9.141 G -> 10.315 G)  Compiler/Names   <-- from the 2nd Facts Trie/Links
+     +0.533 G  ( 0.462 G ->  0.995 G)  Compiler/Facts   <-- 2.15x
+     +0.340 G  ( 0.000 G ->  0.340 G)  Compiler/Code    <-- Def.whole transform
+     -0.120 G  ( 0.493 G ->  0.373 G)  Front/Gate       <-- our Book.part dedup win
+     +0.008 G  ( 5.479 G ->  5.487 G)  Front/Load
+     -0.007 G  (17.717 G -> 17.710 G)  Compiler/Drive
+   Root cause is 100% isolated: `Front/Gate` runs the solver once (`A.Book.left(part)`), then calls
+   `Module.build(part)` -> `Compiler.compile` -> `Known.of` -> `Fx.Book.is_found_whole(24n, part)`
+   which runs the ENTIRE solver a SECOND time (+10.654 G of the +11.019 G).
+   Next optimization on our own branch: eliminate the redundant second solver run in `Front/Gate`
+   (and verify whether `src/front.bend` itself got `whole` code + measure `whole`+P1 compiled-program
+   speedups on `src/Compiler/bench/progs/`), targeting <= 93.6 G on `src/main.bend` mode M.
+
+4. UPDATED NEXT 3 STEPS:
+   1. Eliminate the +10.65 G redundant second solver pass in `Front/Gate` + measure compiled-program
+      speedups (`bfs`, etc.) of `whole` + P1.
+   2. Merge our own C1(a)+C1(b)+C4 fixes and kept-equals-fresh law (`work/demand-c1c4`), and
+      evaluate Retry provers (merge ONLY if 0 `?TODO` in `main`'s reach; otherwise park cleanly).
+   3. Run the complete release pass (`notes/judge/HOW.txt`), rebuild `bin/seed.wasm` + `bin/front.wasm`
+      in CI order, update PR #43 with all numbers and moved frozen hashes, and mark ready.
