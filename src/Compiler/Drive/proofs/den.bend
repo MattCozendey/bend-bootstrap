@@ -20,6 +20,7 @@ import ../../Face/impl.bend as Fc
 import ../../Flat/impl.bend as Fa
 import ../../Prims/impl.bend as Pm
 import ../../Build/impl.bend as Bd
+import ../../Build/proofs/whole.bend as Bw
 import ../impl.bend as Dr
 
 # Constructors of K
@@ -372,13 +373,13 @@ def Env.book(E: Env) -> List<&2, Bk.Def>:
 
 # the program of K
 def Env.defs(E: Env) -> List<&2, Cd.Def>:
-  Nv.Book.code(Env.book(E))
+  Bw.Book.made(Env.book(E))
 
 # what is known of the def d of the book ds, as Build computes it
 def Info.made(d: Maybe<&2, Bk.Def>, +ds: List<&2, Bk.Def>) -> Maybe<&2, Fc.Info>:
   match d:
     case Some{+d0}:
-      Some{Fc.Def.info(d0, u => Nv.Def.code(Nv.Sigs.of(ds), d0), Pm.Prims.at(Bd.Defs.of(ds), Bd.Def.name(d0)))}
+      Some{Fc.Def.info(d0, u => Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), d0), Pm.Prims.at(Bd.Defs.of(ds), Bd.Def.name(d0)))}
     case None{}:
       None{}
 

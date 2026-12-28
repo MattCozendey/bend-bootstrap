@@ -15,6 +15,8 @@ import ../../Code/proofs/kinds.bend as K
 import ../../Code/proofs/fine.bend as F
 import ../../Code/proofs/run.bend as R
 import ../../Code/proofs/book.bend as Bo
+import ../../Names/impl.bend as Nm
+import ../../Facts/impl.bend as Fx
 import ../impl.bend as Bd
 
 # the code that Build compiles for the defs ds, when fd says whether our solver found them
@@ -40,6 +42,22 @@ def run.go(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step, +p: K.Dfs(kd, kd), +w: K.W
       {==}
     case 1n+_ Cd.Step.wrong{}:
       {==}
+
+# what our solver finds of the book ds: Bd.Known.found(Bd.Known.of(n, ds)), for each n
+def Book.found(+ds: List<&2, Bk.Def>) -> Bool:
+  Fx.Book.is_found(Fx.Trie.steps(Bd.Defs.of(ds)), ds)
+
+# the code of each of the defs ds, as Build compiles it (Bd.Def.code)
+def Defs.code(ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>) -> List<&2, Cd.Def>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{d, rest}:
+      Con{Bd.Def.code(fd, sg, d), Defs.code(rest, fd, sg)}
+
+# the program that Build compiles of the book ds: the program of K (Drive)
+def Book.made(+ds: List<&2, Bk.Def>) -> List<&2, Cd.Def>:
+  Defs.code(ds, Book.found(ds), Nv.Sigs.of(ds))
 
 # O4b: the run of the whole book is the whole of the run (W.step.whole, W.begin.whole)
 def run.whole(+n: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) ->
