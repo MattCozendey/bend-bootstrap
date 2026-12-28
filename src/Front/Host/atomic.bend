@@ -6,8 +6,8 @@ import Base
 # What a module has in place of Base's operations of Array.atomic, as ./impl.bend has it for IO: a def Host.k takes the
 # place of Base's k. ./float.bend has the one on floats.
 #
-# A module has one thread, so each is a read and then a write. As Array.get and Array.set do, they take an index past the
-# end modulo the size. The result is the array and the value that was there before.
+# An array has one owner, so on any number of threads each is a read and then a write. As Array.get and Array.set do,
+# they take an index past the end modulo the size. The result is the array and the value that was there before.
 
 def Atomic.put(~f: U32 -> U32 -> U32, i: U32, v: U32, r: Array<U32> & U32) -> Array<U32> & U32:
   (a, +x) = r
