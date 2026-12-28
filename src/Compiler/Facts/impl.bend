@@ -952,9 +952,33 @@ def Need.is_found(k: U32, x: Sh.Shelf, js: List<&2, List<&2, Word(8n)>>, need: N
     case Need{ks, real, _}:
       Small.is_found(k, js, Sb.Small.book(ks, real, x))
 
+def Name.is_own(k: List<&2, Word(8n)>) -> Bool:
+  match k:
+    case Con{b, _}:
+      U32.is_eq(Sd.Byte.to_u32(b), 37)
+    case Nil{}:
+      False{}
+
+def Names.are_own(js: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match js:
+    case Nil{}:
+      False{}
+    case Con{k, _}:
+      Name.is_own(k)
+
 # the small books of a group, in the order in which the solver is asked
 def Widths() -> List<&2, Width>:
   [Width.all{}]
+
+def Widths.pick(own: Bool) -> List<&2, Width>:
+  match own:
+    case True{}:
+      [Width.few{}, Width.wide{}, Width.all{}]
+    case False{}:
+      Widths()
+
+def Widths.for(js: List<&2, List<&2, Word(8n)>>) -> List<&2, Width>:
+  Widths.pick(Names.are_own(js))
 
 # whether the solver finds the defs js of the book on the shelf x in one of their small books ws
 def Widths.are_found(ws: List<&2, Width>, +k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Links) -> Bool:
@@ -965,7 +989,7 @@ def Widths.are_found(ws: List<&2, Width>, +k: U32, +x: Sh.Shelf, +js: List<&2, L
       Or.else(Need.is_found(k, x, js, Need.group(js, ls, w)), u => Widths.are_found(rest, k, x, js, ls))
 
 def Group.is_found(+k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Links) -> Bool:
-  Widths.are_found(Widths(), k, x, js, ls)
+  Widths.are_found(Widths.for(js), k, x, js, ls)
 
 # Groups
 # ------
@@ -1013,12 +1037,22 @@ def Defs.turn(ds: List<&2, Bk.Def>, o: Bool) -> Bool:
     case Con{Bk.Def{_, _, _, p}, _} False{}:
       p
 
+# whether the first one of ds is an own (%-prefixed) def and the def before it is not, or the other way
+def Defs.own_turn(ds: List<&2, Bk.Def>, own: Bool) -> Bool:
+  match ds own:
+    case Nil{} _:
+      False{}
+    case Con{Bk.Def{j, _, _, _}, _} True{}:
+      Bool.not(Name.is_own(j))
+    case Con{Bk.Def{j, _, _, _}, _} False{}:
+      Name.is_own(j)
+
 def Groups.of(ds: List<&2, Bk.Def>) -> List<&2, Group>:
   match ds:
     case Nil{}:
       Nil{}
     case Con{Bk.Def{+k, _, _, o}, +rest}:
-      Groups.put(Bool.or(Name.ends(k), Defs.turn(rest, o)), k, Groups.of(rest))
+      Groups.put(Bool.or(Name.ends(k), Bool.or(Defs.turn(rest, o), Defs.own_turn(rest, Name.is_own(k)))), k, Groups.of(rest))
 
 def Groups.are_found(+k: U32, gs: List<&2, Group>, +x: Sh.Shelf, +ls: Links) -> Bool:
   match gs:

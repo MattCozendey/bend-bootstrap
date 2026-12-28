@@ -265,11 +265,14 @@ def Work.or(k: Nat) -> Nat:
 def Known.work(t: Nm.Trie<Bk.Def>) -> Nat:
   Work.or(Fx.Trie.steps(t))
 
+# what is known of the book ds, given its core trie t = Defs.of(ds) and found flag fd
+def Known.of.with(n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, +fd: Bool) -> Known:
+  +sg = Nv.Sigs.of(ds)
+  Known{n, sg, Defs.ifaces(ds, fd, sg, t), fd}
+
 # what is known of the book ds, given its core trie t = Defs.of(ds)
 def Known.of.in(n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>) -> Known:
-  +sg = Nv.Sigs.of(ds)
-  +fd = Fx.Book.is_found_whole(Known.work(t), ds)
-  Known{n, sg, Defs.ifaces(ds, fd, sg, t), fd}
+  Known.of.with(n, ds, t, Fx.Book.is_found_whole(Known.work(t), ds))
 
 # what is known of the book ds
 def Known.of(n: Nat, +ds: List<&2, Bk.Def>) -> Known:
@@ -538,6 +541,13 @@ def Status.module(rt: Ob.Obj, s: Nt.Wd) -> List<&2, Word(8n)>:
 def Book.build.of(+rt: Ob.Obj, +ds: Nm.Trie<Bk.Def>, +kn: Known) -> List<&2, Word(8n)>:
   Module.first(Book.module(rt, ds, kn), u => Module.first(Book.module(rt, ds, Known.plain(kn)), v => Status.module(rt, Nt.Status.memory())))
 
+# the module of the book ds, given its core trie t = Defs.of(ds) and found flag fd
+def Book.build.in(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
+  Book.build.of(rt, t, Known.of.with(n, ds, t, fd))
+
+def Book.build.with(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
+  Book.build.in(rt, n, ds, Defs.of(ds), fd)
+
 # the module of the book ds. rt: the object of the runtime; n: how many defs the
 # optimizer may put in place of calls, in each object
 def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
@@ -576,6 +586,16 @@ def Bytes.few.go(p: List<&2, Word(8n)>, few: Bool, +n: U32) -> Bool:
 
 def Bytes.are_few(p: List<&2, Word(8n)>, n: U32) -> Bool:
   Bytes.few.go(p, True{}, n)
+
+def Bytes.build.in(+o: Own, few: Bool, n: Nat, ds: List<&2, Bk.Def>, t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
+  match few:
+    case False{}:
+      Status.module(Own.runtime(o), Nt.Status.memory())
+    case True{}:
+      Book.build.in(Own.runtime(o), n, ds, t, fd)
+
+def Bytes.build.with(+o: Own, few: Bool, n: Nat, +ds: List<&2, Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
+  Bytes.build.in(o, few, n, ds, Defs.of(ds), fd)
 
 def Bytes.build.of(+o: Own, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
   match few ds:
