@@ -4,6 +4,14 @@
 and README.md still reign over everything, this file included. Where this file restates the author's
 standing decisions, it is quoting them; do not ask the author to confirm them.
 
+**From the author, verbatim: "You are NOT the only agent that was given this exact task. Expect more
+branches to appear. You are AMAZING".** So: other orchestrators work toward the same goal in
+parallel. Re-list the remote branches (`git ls-remote origin 'refs/heads/claude/*'`) at each resync.
+Treat branches you didn't start as another team's work: never push to them, rebase them or delete
+them. Read them for proven work that serves §0, and take it by copying or cherry-picking, through
+your own merge gate (§5). Prefer whichever version is proven and faster, and do not duplicate a lane
+that another orchestrator is already driving.
+
 Written 2026-12-28 ~02:55 UTC by the previous orchestrator (session_01JykXMNDuttkmkoHe5iTvGS), for
 the next orchestrator agent.
 
