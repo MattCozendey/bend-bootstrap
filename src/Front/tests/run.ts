@@ -57,6 +57,8 @@ const SHARE = "FRONT_TEST_SHARE";
 const IS_COPY = /_7e_|\.group(_\d+)?$|\.q[012v]+(_\d+)?$/;
 // a line of same.bend for a def that only theirs has
 const IS_MISSING = /^-/;
+// Leave space in the 4 GiB of same.bend for both decoded books, claims and the solver.
+const MOST_BYTES = 32 * 2 ** 20;
 
 // functions
 
@@ -113,11 +115,15 @@ const getPaired = (theirs: Defs, ours: Defs, next: readonly Pair[], paired: Read
   return getPaired(theirs, ours, found, new Map([...paired, ...fresh]));
 };
 
-// the defs that those of the names use, and they themselves
-const getUsed = (defs: Defs, next: readonly Name[], used: ReadonlySet<Name> = new Set()): ReadonlySet<Name> => {
-  const fresh = [...new Set(next)].filter((name) => !used.has(name) && defs.has(name));
+// A comparison needs every reference of each requested name in either book.
+const getUsed = (books: readonly Defs[], next: readonly Name[], used: ReadonlySet<Name> = new Set()): ReadonlySet<Name> => {
+  const fresh = [...new Set(next)].filter((name) => !used.has(name) && books.some((book) => book.has(name)));
   if (fresh.length === 0) return used;
-  return getUsed(defs, fresh.flatMap((name) => [defs.get(name)].flatMap((def) => (def === undefined ? [] : [...getRefs(def.type), ...getRefs(def.body)]))), new Set([...used, ...fresh]));
+  const refs = fresh.flatMap((name) => books.flatMap((book) => {
+    const def = book.get(name);
+    return def === undefined ? [] : [...getRefs(def.type), ...getRefs(def.body)];
+  }));
+  return getUsed(books, refs, new Set([...used, ...fresh]));
 };
 
 // a term of ours with the names of theirs. their: the term at the same place there, whose name goes first
@@ -133,7 +139,7 @@ const getRenamed = (our: Term, their: Term | undefined, isPair: (their: Name, ou
 };
 
 // both books, with one name for each two defs that have to be the same
-const getNamed = (theirBytes: Uint8Array, ourBytes: Uint8Array): readonly (readonly Def[])[] => {
+const getNamed = (theirBytes: Uint8Array, ourBytes: Uint8Array): readonly [readonly Def[], readonly Def[]] => {
   const [theirs, ours] = [getByName(theirBytes), getByName(ourBytes)];
   const [theirRoots = [], ourRoots = []] = [theirs, ours].map((defs) => [...defs.keys()].filter((name) => !IS_COPY.test(name)));
   const paired = getPaired(theirs, ours, theirRoots.map((name) => [name, name]));
@@ -147,7 +153,7 @@ const getNamed = (theirBytes: Uint8Array, ourBytes: Uint8Array): readonly (reado
     type: getRenamed(def.type, their?.type, isPair, getName),
     body: getRenamed(def.body, their?.body, isPair, getName),
   });
-  const [theirUsed, ourUsed] = [getUsed(theirs, theirRoots), getUsed(ours, ourRoots)];
+  const [theirUsed, ourUsed] = [getUsed([theirs], theirRoots), getUsed([ours], ourRoots)];
   return [
     [...theirs.values()].filter(({ name }) => theirUsed.has(name)),
     [
@@ -157,18 +163,59 @@ const getNamed = (theirBytes: Uint8Array, ourBytes: Uint8Array): readonly (reado
   ];
 };
 
+// The two books of a piece are closed under references in either one. Keep the order of each book.
+const getInputs = (theirs: readonly Def[], ours: readonly Def[]): readonly Buffer[] => {
+  const getInput = (a: Buffer, b: Buffer): Buffer => {
+    const size = Buffer.alloc(SIZE_BYTES);
+    size.writeUInt32BE(a.length);
+    return Buffer.concat([size, a, b]);
+  };
+  // Each encoded book starts with the empty book, then has its defs in reverse order.
+  const empty = Buffer.from(getBookBytes([]), "latin1");
+  const getIndex = (defs: readonly Def[]) => new Map(defs.map((def) => [def.name, Buffer.from(getBookBytes([def]).slice(empty.length), "latin1")]));
+  const left = getIndex(theirs);
+  const right = getIndex(ours);
+  const getPart = (book: typeof left, reach?: ReadonlySet<Name>) =>
+    Buffer.concat([empty, ...[...book].filter(([name]) => reach === undefined || reach.has(name)).map(([, bytes]) => bytes).reverse()]);
+  const names = [...new Set([...left.keys(), ...right.keys()])];
+  const getSize = (keys: readonly Name[]) =>
+    keys.reduce((n, name) => n + (left.get(name)?.length ?? 0) + (right.get(name)?.length ?? 0), 2 * empty.length);
+  if (getSize(names) <= MOST_BYTES) return [getInput(getPart(left), getPart(right))];
+
+  // A def with identical bytes contributes no claim to same.bend. It still goes with every claim that uses it.
+  const roots = names.filter((name) => {
+    const x = left.get(name);
+    const y = right.get(name);
+    return x === undefined || y === undefined || !x.equals(y);
+  });
+  const books = [theirs, ours].map((defs) => new Map(defs.map((def) => [def.name, def])));
+  const getPieces = (asked: readonly Name[]): readonly Buffer[] => {
+    if (asked.length === 0) return [];
+    const reach = getUsed(books, asked);
+    if (asked.length > 1 && getSize([...reach]) > MOST_BYTES) {
+      const half = Math.floor(asked.length / 2);
+      return [...getPieces(asked.slice(0, half)), ...getPieces(asked.slice(half))];
+    }
+    return [getInput(getPart(left, reach), getPart(right, reach))];
+  };
+  return getPieces(roots);
+};
+
 // how the book of ours differs from theirs, or nothing. same: the program of same.bend
 const getDifference = (same: WebAssembly.Module, theirs: Outcome, ours: Outcome): string | undefined => {
   if ("refused" in theirs) return "refused" in ours ? undefined : `we accept it, and bend does not: ${theirs.refused}`;
   if ("refused" in ours) return `we refuse it: ${ours.refused}`;
   if (Buffer.compare(theirs.bytes, ours.bytes) === 0) return undefined;
-  const [a = "", b = ""] = getNamed(theirs.bytes, ours.bytes).map(getBookBytes);
-  const size = Buffer.alloc(SIZE_BYTES);
-  size.writeUInt32BE(a.length);
-  const result = getResult(same, Buffer.concat([size, Buffer.from(a + b, "latin1")]));
-  if ("refused" in result) return `the two books are not compared: ${result.refused}`;
+  const inputs = getInputs(...getNamed(theirs.bytes, ours.bytes));
+  const results = inputs.map((input) => {
+    Bun.gc(true);
+    const result = getResult(same, input);
+    return "refused" in result ? result : Buffer.from(result.bytes).toString("latin1").split("\n");
+  });
+  const error = results.find((result) => "refused" in result);
+  if (error !== undefined) return `the two books are not compared: ${error.refused}`;
   // a copy that only theirs has is no difference by itself: the body that uses it is judged
-  const lines = Buffer.from(result.bytes).toString("latin1").split("\n").filter((line) => line !== "" && !(IS_MISSING.test(line) && IS_COPY.test(line)));
+  const lines = [...new Set(results.flatMap((result) => "refused" in result ? [] : result))].filter((line) => line !== "" && !(IS_MISSING.test(line) && IS_COPY.test(line)));
   return lines.length === 0 ? undefined : `${lines.length} defs: ${lines.slice(0, SHOWN).join(", ")}`;
 };
 
