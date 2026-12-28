@@ -83,17 +83,35 @@ def S.a_module_comes_from_a_good_part(write, files, m, e, no):
 # Other bodies for opaque defs
 # ----------------------------
 
-def if.seals(js: A.Names(), +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +m: Bs(), i: {A.Book.left(ds) == js : A.Names()}, e: {G.Module.if(js, True{}, ds) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool},
-  r: La.Defs.Resealed(ds, es), o: S.Opaques.Good(es, 0n, es)) -> D.Defs.Good(es, 0n, es):
+# what Law.Module.Seals says of the book ds and the module m
+def Sealed(ds: List<&2, Bk.Def>, m: Bs()) -> Type:
+  Sigma<Bs(), p => Sigma<List<&2, Bs()>, js =>
+    {S.Defs.miss(S.Defs.without(ds, js), js) == True{} : Bool} & {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool} &
+    {Bk.Book.read(p) == Some{S.Defs.without(ds, js)} : Maybe<List<&2, Bk.Def>>} & {m == C.Compiler.compile(p) : Bs()} &
+    (@+es: List<&2, Bk.Def> -> La.Defs.Resealed(S.Defs.without(ds, js), es) -> S.Opaques.Good(es, 0n, es) -> D.Defs.Good(es, 0n, es))>>
+
+# q: the part, which the solver checks and the compiler gets
+def sealed.of(+m: Bs(), +ds: List<&2, Bk.Def>, +q: List<&2, Bk.Def>, +js: List<&2, Bs()>, x: {S.Defs.miss(q, js) == True{} : Bool}, y: {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool},
+  +z: {q == S.Defs.without(ds, js) : List<&2, Bk.Def>}, e: {G.Module.build(q) == m : Bs()}, i: {A.Book.left(q) == Nil{} : A.Names()}) -> Sealed(ds, m):
+  +p = Wr.Write.book(q)
+  (p, (js, ((%z : {S.Defs.miss(_, js) == True{} : Bool}; x), (y, ((%z : {Bk.Book.read(p) == Some{_} : Maybe<List<&2, Bk.Def>>}; Wp.read_write(q)),
+    ((%e : {_ == C.Compiler.compile(p) : Bs()}; build.same(q)),
+      +es => r => o => Se.book.good(q, es, (%Equal.sym(List<&2, Bk.Def>, q, S.Defs.without(ds, js), z) : La.Defs.Resealed(_, es); r), i, o)))))))
+
+def sealed(+m: Bs(), +ds: List<&2, Bk.Def>, +q: List<&2, Bk.Def>, w: Pp.Part(ds, q), e: {G.Module.build(q) == m : Bs()}, i: {A.Book.left(q) == Nil{} : A.Names()}) -> Sealed(ds, m):
+  match w:
+    case (+js, (x, (y, z))):
+      sealed.of(m, ds, q, js, x, y, z, e, i)
+
+def if.seals(js: A.Names(), +ds: List<&2, Bk.Def>, +m: Bs(), i: {A.Book.left(P.Book.part(ds)) == js : A.Names()}, e: {G.Module.if(js, True{}, ds) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Sealed(ds, m):
   match js:
     case Nil{}:
-      Se.book.good(ds, es, r, i, o)
+      sealed(m, ds, P.Book.part(ds), Pp.part_right(ds), e, i)
     case Con{+k, _}:
-      error.no(D.Defs.Good(es, 0n, es), X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds")), m, e, no)
+      error.no(Sealed(ds, m), X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds")), m, e, no)
 
-def of.seals(w: G.Written, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +m: Bs(), e: {G.Module.of(w, True{}) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}, +ew: {w == G.Written.book{ds} : G.Written},
-  r: La.Defs.Resealed(ds, es), o: S.Opaques.Good(es, 0n, es)) -> D.Defs.Good(es, 0n, es):
-  if.seals(A.Book.left(ds), ds, es, m, {==}, (%ew : {G.Module.of(_, True{}) == m : Bs()}; e), no, r, o)
+def of.seals(w: G.Written, +ds: List<&2, Bk.Def>, +m: Bs(), e: {G.Module.of(w, True{}) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}, +ew: {w == G.Written.book{ds} : G.Written}) -> Sealed(ds, m):
+  if.seals(A.Book.left(P.Book.part(ds)), ds, m, {==}, (%ew : {G.Module.of(_, True{}) == m : Bs()}; e), no)
 
 def Law.Module.Seals() -> S.Law.Module.Seals():
-  write => files => +m => e => no => +ds => ew => +es => r => o => of.seals(write(files), ds, es, m, e, no, ew, r, o)
+  write => files => +m => e => no => +ds => ew => of.seals(write(files), ds, m, e, no, ew)

@@ -118,10 +118,15 @@ def Opaques.Good(+es: List<&2, Bk.Def>, +i: Nat, rest: List<&2, Bk.Def>) -> Type
     case Con{Bk.Def{k, T, v, +o}, tail}:
       Sigma<Opaque.Good(o, es, i, Bk.Def{k, T, v, o}), _ => Opaques.Good(es, 1n+i, tail)>
 
-# LAW, as a_module_comes_from_a_good_book, for other proofs: when the front end's book gives a module, then each def of the
-# book es is typed and live in es, where es has other bodies for the opaque defs, and these are typed and live in es
+# LAW, as a_module_comes_from_a_good_part, for other proofs: when the front end's book ds gives a module m, then m is what
+# our compiler gives for the bytes p, which our reader reads as the part of ds without the defs js; no def of the part names
+# one of js, and main is not one of them. And each def of a book es is typed and live in es, where es is the part with other
+# bodies for its opaque defs, and these are typed and live in es
 def Law.Module.Seals() -> Type:
   @write: (List<&2, Word(8n)> -> G.Written) -> @files: List<&2, Word(8n)> -> @m: List<&2, Word(8n)> ->
     {G.Gate.main(write, Command.module(files)) == m : List<&2, Word(8n)>} -> {Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool} ->
       @ds: List<&2, Bk.Def> -> {write(files) == G.Written.book{ds} : G.Written} ->
-        @+es: List<&2, Bk.Def> -> La.Defs.Resealed(ds, es) -> Opaques.Good(es, 0n, es) -> D.Defs.Good(es, 0n, es)
+        Sigma<List<&2, Word(8n)>, p => Sigma<List<&2, List<&2, Word(8n)>>, js =>
+          {Defs.miss(Defs.without(ds, js), js) == True{} : Bool} & {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool} &
+          {Bk.Book.read(p) == Some{Defs.without(ds, js)} : Maybe<List<&2, Bk.Def>>} & {m == C.Compiler.compile(p) : List<&2, Word(8n)>} &
+          (@+es: List<&2, Bk.Def> -> La.Defs.Resealed(Defs.without(ds, js), es) -> Opaques.Good(es, 0n, es) -> D.Defs.Good(es, 0n, es))>>
