@@ -12,7 +12,6 @@ import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
 import ../../Compiler/Object/impl.bend as Ob
 import ../../Compiler/Link/impl.bend as Lk
-import ../../Compiler/Facts/impl.bend as Fx
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Engine/spec.bend as Is
@@ -367,9 +366,9 @@ def Book.is_apart(ds: Book(), +ks: Names()) -> Bool:
     case Con{+d, rest}:
       (Bool.not(Names.have(ks, Bd.Def.name(d))) || Names.are_in(Bd.Def.names(d), ks)) && Book.is_apart(rest, ks)
 
-# whether our solver finds the book ds (Facts); the code of each def depends on it
+# whether our solver finds the book ds, as a compile of it says; the code of each def depends on it
 def Book.found(+ds: Book()) -> Bool:
-  Fx.Book.is_found(Fx.Trie.steps(Bd.Defs.of(ds)), ds)
+  Bd.Known.found(Bd.Known.of(0n, ds))
 
 # the book es has the defs of the book ds with the names ks as they were: the same terms, or
 # none for a name that had none; and our solver says of es what it says of ds
