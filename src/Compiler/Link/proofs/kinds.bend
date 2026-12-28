@@ -127,7 +127,7 @@ def bit1(x: U32) -> Bool:
     case U32{WCon{_, WCon{b, _}}}:
       b
 
-def hdr.bit(x: U32) -> {bit1(U32.or(15, U32.shln(x, 7n))) == True{} : Bool}:
+def hdr.bit(x: U32) -> {bit1(U32.or(15, U32.shln(x, 6n))) == True{} : Bool}:
   match x:
     case U32{WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WCon{+a25, WCon{+a26, WCon{+a27, WCon{+a28, WCon{+a29, WCon{+a30, WCon{+a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
@@ -1222,16 +1222,16 @@ def ptr(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, o: Re.Ok(n, w), e: {Nt.Test.
     case Nt.Wd.arr{+a, +s, +k, True{}}:
       K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.arr{a, s, k, True{}}), 5n)), b, e)
 
-def hdr.less.bits(a: Word(18n)) -> {U32.is_lt(U32.or(15, U32.shln(U32{W.cat(18n, 14n, a, Word.zero(14n))}, 7n)), 33554432) == True{} : Bool}:
+def hdr.less.bits(a: Word(18n)) -> {U32.is_lt(U32.or(15, U32.shln(U32{W.cat(18n, 14n, a, Word.zero(14n))}, 6n)), 16777216) == True{} : Bool}:
   match a:
     case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WNil{}}}}}}}}}}}}}}}}}}}:
       {==}
 
 # the first word of a cell is no flat array
-def hdr.less(+m: Nat, h: {N.fits(18n, m) == True{} : Bool}) -> {U32.is_lt(Em.Kind.hdr(m), 33554432) == True{} : Bool}:
-  %Equal.sym(U32, U32.from_nat(m), U32{N.from(32n, m)}, N.u32.from(m)) : {U32.is_lt(U32.or(15, U32.shln(_, 7n)), 33554432) == True{} : Bool}
-  %N.pad(m, 18n, 14n, h) : {U32.is_lt(U32.or(15, U32.shln(U32{_}, 7n)), 33554432) == True{} : Bool}
-  %Equal.sym(Word(32n), Sd.Word.pad(18n, 14n, N.from(18n, m)), W.cat(18n, 14n, N.from(18n, m), Word.zero(14n)), W.pad.cat(18n, 14n, N.from(18n, m))) : {U32.is_lt(U32.or(15, U32.shln(U32{_}, 7n)), 33554432) == True{} : Bool}
+def hdr.less(+m: Nat, h: {N.fits(18n, m) == True{} : Bool}) -> {U32.is_lt(Em.Kind.hdr(m), 16777216) == True{} : Bool}:
+  %Equal.sym(U32, U32.from_nat(m), U32{N.from(32n, m)}, N.u32.from(m)) : {U32.is_lt(U32.or(15, U32.shln(_, 6n)), 16777216) == True{} : Bool}
+  %N.pad(m, 18n, 14n, h) : {U32.is_lt(U32.or(15, U32.shln(U32{_}, 6n)), 16777216) == True{} : Bool}
+  %Equal.sym(Word(32n), Sd.Word.pad(18n, 14n, N.from(18n, m)), W.cat(18n, 14n, N.from(18n, m), Word.zero(14n)), W.pad.cat(18n, 14n, N.from(18n, m))) : {U32.is_lt(U32.or(15, U32.shln(U32{_}, 6n)), 16777216) == True{} : Bool}
   hdr.less.bits(N.from(18n, m))
 
 def arr(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +mk: Nu.Made(n), o: Re.Ok(n, w), e: {Nt.Test.run(Nt.Test.arr{}, w, y) == Some{b} : Maybe<&2, Bool>}) -> {Ft.Has(Lk.Wd.kind(n, w)) == b : Bool}:

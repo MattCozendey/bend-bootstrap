@@ -285,6 +285,8 @@ def op.mid(o: Nt.Op, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Op.mid(o, ps
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.own{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.fresh{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.count{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.from{}:
@@ -420,6 +422,8 @@ def op.fin(o: Nt.Op, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, c), 
     case Nt.Op.keep{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.own{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.fresh{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.count{}:
       ({==}, (Te.t3(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))

@@ -558,6 +558,8 @@ def op.mid(o: Nt.Op, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Op.mid(o, ps), n)) -
       (Unit{}, h)
     case Nt.Op.own{}:
       (Unit{}, h)
+    case Nt.Op.fresh{}:
+      (Unit{}, h)
     case Nt.Op.count{}:
       (Unit{}, h)
     case Nt.Op.from{}:
@@ -693,6 +695,8 @@ def op.fin(o: Nt.Op, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Op.fin(o, t
     case Nt.Op.keep{}:
       h
     case Nt.Op.own{}:
+      h
+    case Nt.Op.fresh{}:
       h
     case Nt.Op.count{}:
       h
@@ -1107,6 +1111,8 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: U
       plain(Nt.Op.keep{}, x, y0, at, ps, n, ix(After(Nt.Op.keep{}, y0, at, ps), h), iy)
     case Nt.Op.own{} +y0:
       plain(Nt.Op.own{}, x, y0, at, ps, n, ix(After(Nt.Op.own{}, y0, at, ps), h), iy)
+    case Nt.Op.fresh{} +y0:
+      plain(Nt.Op.fresh{}, x, y0, at, ps, n, ix(After(Nt.Op.fresh{}, y0, at, ps), h), iy)
     case Nt.Op.count{} +y0:
       plain(Nt.Op.count{}, x, y0, at, ps, n, ix(After(Nt.Op.count{}, y0, at, ps), h), iy)
     case Nt.Op.from{} +y0:

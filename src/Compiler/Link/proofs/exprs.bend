@@ -582,6 +582,8 @@ def put(e: Nt.Exp, +at: Em.At, +ps: Is(), +us: Vs(), +c: Ad.Cx, +n: Nat, +h: Ok(
       op.at(Nt.Op.keep{}, x, y, at, ps, us, c, n, h, Em.Exp.put(Nt.Exp.op{Nt.Op.keep{}, x, y}, at, ps), v, put(x, at, After(Nt.Op.keep{}, y, at, ps), us, c, n, h, op.vx(Nt.Op.keep{}, x, y, n, v)), put(y, at, Em.Op.fin(Nt.Op.keep{}, Em.At.tmp(at), ps), Con{Op.Op.wide(Nt.Op.keep{}), us}, c, n, h, op.vy(Nt.Op.keep{}, x, y, n, v)), {==})
     case Nt.Exp.op{Nt.Op.own{}, +x, +y}:
       op.at(Nt.Op.own{}, x, y, at, ps, us, c, n, h, Em.Exp.put(Nt.Exp.op{Nt.Op.own{}, x, y}, at, ps), v, put(x, at, After(Nt.Op.own{}, y, at, ps), us, c, n, h, op.vx(Nt.Op.own{}, x, y, n, v)), put(y, at, Em.Op.fin(Nt.Op.own{}, Em.At.tmp(at), ps), Con{Op.Op.wide(Nt.Op.own{}), us}, c, n, h, op.vy(Nt.Op.own{}, x, y, n, v)), {==})
+    case Nt.Exp.op{Nt.Op.fresh{}, +x, +y}:
+      op.at(Nt.Op.fresh{}, x, y, at, ps, us, c, n, h, Em.Exp.put(Nt.Exp.op{Nt.Op.fresh{}, x, y}, at, ps), v, put(x, at, After(Nt.Op.fresh{}, y, at, ps), us, c, n, h, op.vx(Nt.Op.fresh{}, x, y, n, v)), put(y, at, Em.Op.fin(Nt.Op.fresh{}, Em.At.tmp(at), ps), Con{Op.Op.wide(Nt.Op.fresh{}), us}, c, n, h, op.vy(Nt.Op.fresh{}, x, y, n, v)), {==})
     case Nt.Exp.op{Nt.Op.count{}, +x, +y}:
       op.at(Nt.Op.count{}, x, y, at, ps, us, c, n, h, Em.Exp.put(Nt.Exp.op{Nt.Op.count{}, x, y}, at, ps), v, put(x, at, After(Nt.Op.count{}, y, at, ps), us, c, n, h, op.vx(Nt.Op.count{}, x, y, n, v)), put(y, at, Em.Op.fin(Nt.Op.count{}, Em.At.tmp(at), ps), Con{Op.Op.wide(Nt.Op.count{}), us}, c, n, h, op.vy(Nt.Op.count{}, x, y, n, v)), {==})
     case Nt.Exp.op{Nt.Op.from{}, +x, +y}:

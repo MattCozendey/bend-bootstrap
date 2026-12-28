@@ -95,8 +95,8 @@ def slot(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +i: Nat, +f: {N.fits(32n, Q.times2(3n
 # How many words a cell has
 # -------------------------
 
-def size.mid(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.mid(Nt.Op.size{}, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, 0, U32.shrn(hx, 14n), st):
-  Pc.frag(p, Em.Op.mid(Nt.Op.size{}, ps), ps, [Fg.Fr.as{C.As.i64{0, 46}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.w{0, U32.shrn(hx, 14n)}, st}, h, l, r, {==}, {==})
+def size.mid(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.mid(Nt.Op.size{}, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, 0, U32.shrn(hx, 13n), st):
+  Pc.frag(p, Em.Op.mid(Nt.Op.size{}, ps), ps, [Fg.Fr.as{C.As.i64{0, 45}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}, h, l, r, {==}, {==})
 
 def size.some(+p: Pc.Pl, +ps: Pc.Is(), +x: U32, +hy: U32, +ly: U32, +m: Nat, +e: {U32.and(hy, 15) == U32.from_nat(m) : U32}, +g: {U32.is_zero(U32.from_nat(m)) == False{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, x}, st}}, h, l, ps, 0, U32.from_nat(m), st):
   Op.as(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, x}, st}}, h, l, ps, st, Bool.pick(U32, U32.is_zero(U32.and(hy, 15)), 0, 0), Bool.pick(U32, U32.is_zero(U32.and(hy, 15)), x, U32.and(hy, 15)), 0, U32.from_nat(m), pick.same(U32.is_zero(U32.and(hy, 15)), 0), (%Equal.sym(U32, U32.and(hy, 15), U32.from_nat(m), e) : {Bool.pick(U32, U32.is_zero(_), x, _) == U32.from_nat(m) : U32}; %Equal.sym(Bool, U32.is_zero(U32.from_nat(m)), False{}, g) : {Bool.pick(U32, _, x, U32.from_nat(m)) == U32.from_nat(m) : U32}; {==} : {Bool.pick(U32, U32.is_zero(U32.and(hy, 15)), x, U32.and(hy, 15)) == U32.from_nat(m) : U32}),
