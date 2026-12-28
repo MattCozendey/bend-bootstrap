@@ -139,6 +139,19 @@ def Cur.next(c: Cur) -> Cur:
       +s = Code.is_space(x)
       Cur{r, U32.add(at, 1), Col.next(x, col), Bool.or(U32.is_eq(x, 10), Bool.and(nl, s)), s}
 
+# c past a name of n bytes, before rest: its bytes are no space and no new line, and each is one column
+def Cur.past(c: Cur, +n: Nat, rest: Bytes) -> Cur:
+  match c:
+    case Cur{_, at, col, _, _}:
+      +m = U32.from_nat(n)
+      Cur{rest, U32.add(at, m), U32.add(col, m), False{}, False{}}
+
+# c at the start of the line n bytes on: what is before it is a new line
+def Cur.jump(c: Cur, +n: U32) -> Cur:
+  match c:
+    case Cur{bs, at, _, _, _}:
+      Cur{List.drop(&2, Word(8n), bs, U32.to_nat(n)), U32.add(at, n), 1, True{}, True{}}
+
 def Cur.move(n: Nat, c: Cur) -> Cur:
   match n:
     case 0n:
@@ -232,51 +245,56 @@ def Bytes.is_words(k: Bytes) -> Bool:
     case Con{b, +r}:
       Bool.and(Bool.or(Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 46)), Code.is_head(Bytes.peek(r))), Bytes.is_words(r))
 
-# a name read from the text, in one walk: its bytes, how many they are, the hash of Nm.Name.hash before its end (h), and
-# whether each dot in it has a letter or _ after it
+# a name read from the text, in one walk: its bytes, how many they are, the hash of Nm.Name.hash before its end (h),
+# whether each dot in it has a letter or _ after it, and the text after it
 type Lex is Data:
-  Lex{bs: Bytes, n: Nat, h: U32, ok: Bool}
+  Lex{bs: Bytes, n: Nat, h: U32, ok: Bool, rest: Bytes}
 
 def Lex.bytes(x: Lex) -> Bytes:
   match x:
-    case Lex{bs, _, _, _}:
+    case Lex{bs, _, _, _, _}:
       bs
 
 def Lex.size(x: Lex) -> Nat:
   match x:
-    case Lex{_, n, _, _}:
+    case Lex{_, n, _, _, _}:
       n
 
 def Lex.hash(x: Lex) -> U32:
   match x:
-    case Lex{_, _, h, _}:
+    case Lex{_, _, h, _, _}:
       h
 
 def Lex.ok(x: Lex) -> Bool:
   match x:
-    case Lex{_, _, _, ok}:
+    case Lex{_, _, _, ok, _}:
       ok
+
+def Lex.rest(x: Lex) -> Bytes:
+  match x:
+    case Lex{_, _, _, _, rest}:
+      rest
 
 def Lex.con(+b: Word(8n), +dot: Bool, +next: U32, x: Lex) -> Lex:
   match x:
-    case Lex{bs, n, h, ok}:
-      Lex{Con{b, bs}, 1n+n, h, Bool.and(Bool.or(Bool.not(dot), Code.is_head(next)), ok)}
+    case Lex{bs, n, h, ok, rest}:
+      Lex{Con{b, bs}, 1n+n, h, Bool.and(Bool.or(Bool.not(dot), Code.is_head(next)), ok), rest}
 
-def Lex.if(hit: Bool, more: Unit -> Lex, +h: U32) -> Lex:
+def Lex.if(hit: Bool, more: Unit -> Lex, +h: U32, rest: Bytes) -> Lex:
   match hit:
     case True{}:
       more(Unit{})
     case False{}:
-      Lex{Nil{}, 0n, h, True{}}
+      Lex{Nil{}, 0n, h, True{}, rest}
 
 # the name at the start of bs, whose bytes before have the hash h
-def Lex.read(bs: Bytes, +h: U32) -> Lex:
+def Lex.read(+bs: Bytes, +h: U32) -> Lex:
   match bs:
     case Nil{}:
-      Lex{Nil{}, 0n, h, True{}}
+      Lex{Nil{}, 0n, h, True{}, Nil{}}
     case Con{+b, +r}:
       +x = Sd.Byte.to_u32(b)
-      Lex.if(Code.is_name(x), u => Lex.con(b, U32.is_eq(x, 46), Bytes.peek(r), Lex.read(r, U32.mul(U32.xor(h, x), 16777619))), h)
+      Lex.if(Code.is_name(x), u => Lex.con(b, U32.is_eq(x, 46), Bytes.peek(r), Lex.read(r, U32.mul(U32.xor(h, x), 16777619))), h, bs)
 
 def Bytes.split.if(-A: Data, hit: Bool, yes: Unit -> Maybe<&2, A>, rest: Unit -> Maybe<&2, A>) -> Maybe<&2, A>:
   match hit:

@@ -372,3 +372,27 @@ def P.decls(n: Nat) -> S.P(Unit):
 # the world after the file at c
 def File.parse(c: X.Cur, w: S.World) -> S.Out<Unit>:
   P.decls(1000000000n)(S.State{c, T.Tip{}, 0, T.Tip{}, w})
+
+# to the byte to, where an item begins
+def P.jump.to(+to: U32, +s: S.State) -> S.Out<Unit>:
+  S.Got{S.State.move(s, X.Cur.jump(S.State.cur(s), U32.sub(to, X.Cur.at(S.State.cur(s))))), Unit{}}
+
+def P.jump(+to: U32) -> S.P(Unit):
+  +s => P.jump.to(to, s)
+
+# P.decls, of only the items that begin at the bytes ats, the first first
+def P.decls.only(n: Nat, ats: List<&2, U32>) -> S.P(Unit):
+  match n ats:
+    case 0n _:
+      S.P.fail(Unit, "fewer declarations")
+    case 1n+p Con{+at, +rest}:
+      do S.P<Unit>:
+        P.jump(at)
+        P.decl
+        P.decls.only(p, rest)
+    case _ Nil{}:
+      S.P.pure(Unit, Unit{})
+
+# the world after the items of the file at c that begin at the bytes ats
+def File.parse.only(c: X.Cur, w: S.World, ats: List<&2, U32>) -> S.Out<Unit>:
+  P.decls.only(1000000000n, ats)(S.State{c, T.Tip{}, 0, T.Tip{}, w})

@@ -103,15 +103,17 @@ def Infix.is_head(+o: U32) -> Bool:
   Bool.or(Bool.or(Bool.or(U32.is_eq(o, 60), U32.is_eq(o, 45)), Bool.or(U32.is_eq(o, 38), U32.is_eq(o, 124))),
     Bool.or(Bool.or(Bool.or(U32.is_eq(o, 62), U32.is_eq(o, 46)), Bool.or(U32.is_eq(o, 43), U32.is_eq(o, 42))), Bool.or(U32.is_eq(o, 47), U32.is_eq(o, 37))))
 
+# what comes after a term, by the character x where c is: ( or [ that opens a line ends the term
+def Next.of.at(+x: U32, +c: X.Cur, +lvl: U32) -> Next:
+  +par = U32.is_eq(x, 40)
+  +ind = U32.is_eq(x, 91)
+  Next.if(Bool.or(par, ind), Bool.pick(Next, X.Cur.nl(c), Next.stop{}, Bool.pick(Next, par, Next.call{}, Next.index{})),
+    u => Next.if(U32.is_eq(x, 33), Bool.pick(Next, X.Cur.has(c, "!("), Next.bang{}, Next.stop{}),
+      u => Next.if(U32.is_eq(x, 61), Bool.pick(Next, Bool.and(U32.is_zero(lvl), X.Cur.has(c, "=>")), Next.lam{}, Next.stop{}),
+        u => Next.if(Bool.not(Infix.is_head(x)), Next.stop{}, u => Next.op(Infix.find(Infix.all, c), c, lvl)))))
+
 def Next.of(+c: X.Cur, +lvl: U32) -> Next:
-  +par = X.Cur.has(c, "(")
-  +ind = X.Cur.has(c, "[")
-  Next.if(Bool.and(X.Cur.nl(c), Bool.or(par, ind)), Next.stop{},
-    u => Next.if(par, Next.call{},
-      u => Next.if(X.Cur.has(c, "!("), Next.bang{},
-        u => Next.if(ind, Next.index{},
-          u => Next.if(Bool.and(U32.is_zero(lvl), X.Cur.has(c, "=>")), Next.lam{},
-            u => Next.if(Bool.not(Infix.is_head(X.Cur.peek(c))), Next.stop{}, u => Next.op(Infix.find(Infix.all, c), c, lvl)))))))
+  Next.of.at(X.Cur.peek(c), c, lvl)
 
 # Characters
 # ==========
