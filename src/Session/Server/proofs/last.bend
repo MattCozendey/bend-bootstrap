@@ -10,11 +10,12 @@ import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Link/impl.bend as Lk
 import ../../../Incremental/Engine/impl.bend as En
 import ../impl.bend as Sv
+import ../share.bend as Sh
+import ./share.bend as Ss
 import ../spec.bend as Sp
 import ./parts.bend as P
 import ./client.bend as C
 import ./after.bend as A
-import ../share.bend as Shr
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -74,9 +75,9 @@ def upsert.on(b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches()) 
 def step.on(sv: Sv.Server, c: Sv.Cmd, no: {Sp.Cmd.is_halt(c) == False{} : Bool}) -> Yes(Goes.on(Sv.Server.step(sv, c))):
   match sv c:
     case Sv.Server{+st, +rev, +ps} Sv.Cmd.load{+p}:
-      load.on(Shr.Read.share(Bk.Book.read(p)), st, rev, ps)
+      load.on(Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
     case Sv.Server{+st, +rev, +ps} Sv.Cmd.upsert{+p}:
-      upsert.on(Shr.Read.share(Bk.Book.read(p)), st, rev, ps)
+      upsert.on(Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
     case Sv.Server{_, _, _} Sv.Cmd.remove{_}:
       {==}
     case Sv.Server{+st, +rev, +ps} Sv.Cmd.compile{}:

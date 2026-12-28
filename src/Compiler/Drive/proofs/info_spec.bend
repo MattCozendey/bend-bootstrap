@@ -8,6 +8,7 @@ import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Face/impl.bend as Fc
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 
 def Info.body(i: Fc.Info) -> Maybe<&2, Fc.Body>:
@@ -24,4 +25,4 @@ law info.code:
   for +z: Nat
   for +d: Cd.Def
   for b: {Info.body(i) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}
-  {Cd.Def.find(Nv.Book.code(ds), k) == Some{d} : Maybe<&2, Cd.Def>}
+  {Cd.Def.find(Bw.Book.made(ds), k) == Some{d} : Maybe<&2, Cd.Def>}

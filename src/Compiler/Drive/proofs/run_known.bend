@@ -17,6 +17,7 @@ import ../../Face/impl.bend as Fc
 import ../../Native/impl.bend as Nt
 import ../../Build/impl.bend as Bd
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./tab_kit.bend as K
 import ./run_spec.bend as S
@@ -27,8 +28,8 @@ import ./call_defs.bend as Cf
 import ./made_names.bend as Mn
 import ../../Flow/spec.bend as Fs
 
-def book.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>}, +f: {Cd.Def.find(Nv.Book.code(ds), k) == Sg.dfm(m, Nv.Sigs.of(ds), k) : Maybe<&2, Cd.Def>}, -G: Type,
-  a: @+g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>} -> @+f: {Cd.Def.find(Nv.Book.code(ds), k) == None{} : Maybe<&2, Cd.Def>} -> G, b: @+d: Bk.Def -> @+at: S.Def.at(ds, k, d) -> G) -> G:
+def book.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>}, +f: {Cd.Def.find(Bw.Book.made(ds), k) == Bw.Maybe.with(Bw.Book.found(ds), Sg.dfm(m, Nv.Sigs.of(ds), k)) : Maybe<&2, Cd.Def>}, -G: Type,
+  a: @+g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>} -> @+f: {Cd.Def.find(Bw.Book.made(ds), k) == None{} : Maybe<&2, Cd.Def>} -> G, b: @+d: Bk.Def -> @+at: S.Def.at(ds, k, d) -> G) -> G:
   match m:
     case Some{+v}:
       b(Cf.core(k, v), g)
@@ -37,8 +38,8 @@ def book.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +g
 
 # the book has no def k, or it has d
 def book.case(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -G: Type,
-  a: @+g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>} -> @+f: {Cd.Def.find(Nv.Book.code(ds), k) == None{} : Maybe<&2, Cd.Def>} -> G, b: @+d: Bk.Def -> @+at: S.Def.at(ds, k, d) -> G) -> G:
-  book.of(Gh.bod(El.Book.get(ds, k)), ds, k, Cf.get(ds, k), Sg.find.code(ds, Nv.Sigs.of(ds), k), G, a, b)
+  a: @+g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>} -> @+f: {Cd.Def.find(Bw.Book.made(ds), k) == None{} : Maybe<&2, Cd.Def>} -> G, b: @+d: Bk.Def -> @+at: S.Def.at(ds, k, d) -> G) -> G:
+  book.of(Gh.bod(El.Book.get(ds, k)), ds, k, Cf.get(ds, k), Cf.find.dfm(ds, k), G, a, b)
 
 # A name without a def
 # --------------------
@@ -67,14 +68,14 @@ def entries.none(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: L
       none.if(Sd.Name.is_eq(Cd.Def.name(d), k), d, rest, ds, s, k, u, {==}, e, e2 => entries.none(rest, ds, s, k, u, e2))
 
 # no template has its name
-def unknown(-G: Type, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +t: Dr.Tpl, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>}, +f: {Cd.Def.find(Nv.Book.code(ds), k) == None{} : Maybe<&2, Cd.Def>},
+def unknown(-G: Type, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +t: Dr.Tpl, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>}, +f: {Cd.Def.find(Bw.Book.made(ds), k) == None{} : Maybe<&2, Cd.Def>},
   e: Lo.Found(H.Tpls(n, ds, hs), Nt.Fn.def{s, k, u}, t)) -> G:
   +j = {Nt.Fn.def{s, k, u} : Nt.Fn}
   +a = List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds))
   K.none.some(Dr.Tpl, G, t, (%g : {D.Spec.find(B.Home.specs.of(_, s, n, ds), j) == Some{t} : Maybe<&2, Dr.Tpl>};
     Lo.homes.find(hs, n, ds, Nt.Home.def{s, k}, u, t,
       (%Lo.find.skip(B.Start.specs(ds), B.Homes.specs(hs, n, ds), j, Lo.lacks.home(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), Nt.Home.def{s, k}, u, {==}, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), H.start.fine(ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>};
-        (%Lo.find.skip(B.Entries.specs(Nv.Book.code(ds), ds), a, j, entries.none(Nv.Book.code(ds), ds, s, k, u, f)) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e)))))
+        (%Lo.find.skip(B.Entries.specs(Bw.Book.made(ds), ds), a, j, entries.none(Bw.Book.made(ds), ds, s, k, u, f)) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e)))))
 
 # What a def takes
 # ----------------
@@ -93,11 +94,11 @@ def known.args(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, h: Mn.
 def args(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, at: S.Def.at(ds, k, d)) -> {Fc.Info.args(D.Info.of(ds, k)) == Dr.Info.ds(S.Def.info(ds, d)) : List<&2, Bool>}:
   known.args(ds, k, d, Mn.known(ds, k, d, at))
 
-def known.code(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -d: Bk.Def, h: Mn.Known(ds, k, d)) -> {Cd.Def.find(Nv.Book.code(ds), k) == Some{S.Def.code(ds, d)} : Maybe<&2, Cd.Def>}:
+def known.code(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -d: Bk.Def, h: Mn.Known(ds, k, d)) -> {Cd.Def.find(Bw.Book.made(ds), k) == Some{S.Def.code(ds, d)} : Maybe<&2, Cd.Def>}:
   (_, (_, f)) = h
   f
 
-def code(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, at: S.Def.at(ds, k, d)) -> {Cd.Def.find(Nv.Book.code(ds), k) == Some{S.Def.code(ds, d)} : Maybe<&2, Cd.Def>}:
+def code(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, at: S.Def.at(ds, k, d)) -> {Cd.Def.find(Bw.Book.made(ds), k) == Some{S.Def.code(ds, d)} : Maybe<&2, Cd.Def>}:
   known.code(ds, k, d, Mn.known(ds, k, d, at))
 
 def known.name(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -d: Bk.Def, h: Mn.Known(ds, k, d)) -> {k == Cd.Def.name(S.Def.code(ds, d)) : List<&2, Word(8n)>}:

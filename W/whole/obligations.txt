@@ -1,0 +1,58 @@
+Records as cells: Q2 pairs as Q1 in a found book (patch whole.patch, on main e3409b5)
+=====================================================================================
+
+Apply: git checkout e3409b5 && git am W/whole/whole.patch   (one commit, a236607)
+
+What it does
+- Code/impl.bend: Quan.whole, Val.whole (Data), Code.whole, Def.whole. A step of Code looks
+  at a pair's quantity only through Quan.is_dead, so Q2 -> Q1 changes no run.
+- Build/impl.bend: Def.code(fd, sg, d) = Cd.Def.whole(Nv.Def.code(sg, d)) when fd (the
+  solver found the book), else the plain code. Def.iface, Defs.ifaces, Def.opt, Def.out get fd;
+  Known.of computes fd first; Known.out passes it. Build/program.bend: Def.blocks passes it.
+- Incremental/Engine/impl.bend: Iface.of and Ifaces.redo get fd; Engine.redo: when the solver's
+  answer changes, every def (before and now) is done again. Trie.names moved up (order only).
+- Why the gate: Program.unbytes reads only Q1 pairs. An untyped main whose bytes hold a Q2
+  pair has no result in Eval, but its whole would give bytes (no_wrong_result).
+- Today the front adds no %steps def, so fd is False and the code is the same as before;
+  the gain needs a checked compile (a book with %steps that the solver finds).
+
+Obligations (all ?TODO in the patch)
+- O1  Code/proofs/whole.bend  step.whole: State.step(Defs.whole(ds), State.whole(s)) ==
+      Step.whole(State.step(ds, s)), for a fine state.
+- O2  Code/proofs/whole.bend  fine.whole: is_fine is the same on the whole state.
+- O2' Code/proofs/whole.bend  words.whole: State.words is the same (naive.memory).
+- O3a Code/proofs/whole.bend  bytes.whole: Val.bytes(v) == Some{o} -> Val.bytes(Val.all(v)) == Some{o}.
+- O4a Code/proofs/whole.bend  begin.whole: the start of a book holds no Q2 pair.
+- O4b Build/proofs/whole.bend run.whole: the run of the whole book is the whole of the run.
+- O3b Build/proofs/whole.bend bytes.found (FACTS LANE): when found, Val.bytes(Val.all(v)) ==
+      Some{o} -> Val.bytes(v) == Some{o}, for the value v at the end of the run.
+- O4c the proofs that the new fd parameter breaks (all pass on clean main e3409b5); then the
+      top laws are re-proved through O4b, O3a and O3b with Build/proofs/whole.bend's Book.code(fd, ds)
+      as the book that Drive and Flat run. No frozen law changes. Failing files (fails/oks):
+        src/Compiler/Build/proof.bend: ok=25 fail=2
+        src/Compiler/Build/proofs/known.bend: ok=1 fail=2
+        src/Compiler/Build/proofs/plain_items.bend: ok=28 fail=1
+        src/Compiler/Build/proofs/walk_prog.bend: ok=53 fail=2
+        src/Compiler/Drive/proofs/prog_bare.bend: ok=9 fail=2
+        src/Compiler/Drive/proofs/prog_ctx.bend: ok=17 fail=2
+        src/Compiler/Drive/proofs/prog_part.bend: ok=20 fail=4
+        src/Compiler/Drive/proofs/prog_room.bend: ok=32 fail=2
+        src/Compiler/Drive/proofs/prog_whole.bend: ok=80 fail=1
+        src/Compiler/Drive/proofs/run_ctx.bend: ok=16 fail=3
+        src/Compiler/Drive/proofs/run_has.bend: ok=9 fail=1
+        src/Compiler/Drive/proofs/run_prog_block.bend: ok=39 fail=4
+        src/Compiler/Drive/proofs/run_prog_has.bend: ok=28 fail=4
+        src/Compiler/Drive/proofs/run_spec.bend: ok=37 fail=1
+        src/Incremental/Engine/proofs/again.bend: ok=25 fail=1
+        src/Incremental/Engine/proofs/group.bend: ok=43 fail=1
+        src/Incremental/Engine/proofs/group_move.bend: ok=28 fail=2
+        src/Incremental/Engine/proofs/ifaces.bend: ok=14 fail=8
+        src/Incremental/Engine/proofs/prog_held.bend: ok=94 fail=1
+        src/Incremental/Engine/proofs/prog_tabs.bend: ok=29 fail=1
+        src/Incremental/Engine/proofs/tab_fresh.bend: ok=10 fail=4
+        src/Incremental/Engine/proofs/tab_laws.bend: ok=36 fail=4
+        src/Incremental/Engine/proofs/tab_names.bend: ok=19 fail=3
+        src/Incremental/Engine/proofs/tab_objects.bend: ok=37 fail=6
+        src/Incremental/Engine/proofs/tables.bend: ok=19 fail=2
+        src/Incremental/Engine/proofs/turn_move.bend: ok=30 fail=2
+        src/Session/Server/proofs/engine.bend: ok=18 fail=1

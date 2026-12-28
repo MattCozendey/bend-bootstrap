@@ -13,6 +13,7 @@ import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
+import ../../Naive/proofs/kit.bend as K
 import ../../Naive/proofs/bytes.bend as By
 import ../../Native/impl.bend as Nt
 import ../../Prims/spec.bend as Ps
@@ -76,16 +77,73 @@ def val.u32(x: U32) -> {Sp.Val.of(Ps.T.u32(x)) == D.K.u32(x) : Cd.Val}:
     case U32{+w}:
       Equal.cong(Cd.Val, Cd.Val, z => D.K.ctor(Nt.Name.u32(), D.K.one(z)), Sp.Val.of(Ps.T.word(32n, w)), D.K.word(32n, w), val.word(32n, w))
 
-# they are Data
+# they are Data of Q1 pairs
+def is_q1(t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.Lab{_}:
+      True{}
+    case Bk.Term.Rfl{}:
+      True{}
+    case Bk.Term.Tup{Bk.Quan.Q1{}, a, b}:
+      is_q1(a) && is_q1(b)
+    case _:
+      False{}
+
 def Dat(-t: Bk.Term) -> Data:
-  {By.isd(t) == True{} : Bool}
+  {is_q1(t) == True{} : Bool}
+
+def dat.isd(t: Bk.Term, +h: Dat(t)) -> {By.isd(t) == True{} : Bool}:
+  match t:
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
+      %Equal.sym(Bool, By.isd(a), True{}, dat.isd(a, K.and.l(is_q1(a), is_q1(b), h))) : {_ && By.isd(b) == True{} : Bool}
+      dat.isd(b, K.and.r(is_q1(a), is_q1(b), h))
+    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
+      K.ff({By.isd(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}) == True{} : Bool}, h)
+    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
+      K.ff({By.isd(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}) == True{} : Bool}, h)
+    case Bk.Term.Var{+t0}:
+      K.ff({By.isd(Bk.Term.Var{t0}) == True{} : Bool}, h)
+    case Bk.Term.Ref{+t0}:
+      K.ff({By.isd(Bk.Term.Ref{t0}) == True{} : Bool}, h)
+    case Bk.Term.Ann{+t0, +t1}:
+      K.ff({By.isd(Bk.Term.Ann{t0, t1}) == True{} : Bool}, h)
+    case Bk.Term.Let{+t0, +t1, +t2}:
+      K.ff({By.isd(Bk.Term.Let{t0, t1, t2}) == True{} : Bool}, h)
+    case Bk.Term.Typ{+t0}:
+      K.ff({By.isd(Bk.Term.Typ{t0}) == True{} : Bool}, h)
+    case Bk.Term.Min{+t0, +t1}:
+      K.ff({By.isd(Bk.Term.Min{t0, t1}) == True{} : Bool}, h)
+    case Bk.Term.All{+t0, +t1, +t2}:
+      K.ff({By.isd(Bk.Term.All{t0, t1, t2}) == True{} : Bool}, h)
+    case Bk.Term.Lam{+t0, +t1}:
+      K.ff({By.isd(Bk.Term.Lam{t0, t1}) == True{} : Bool}, h)
+    case Bk.Term.App{+t0, +t1, +t2}:
+      K.ff({By.isd(Bk.Term.App{t0, t1, t2}) == True{} : Bool}, h)
+    case Bk.Term.Sig{+t0, +t1, +t2}:
+      K.ff({By.isd(Bk.Term.Sig{t0, t1, t2}) == True{} : Bool}, h)
+    case Bk.Term.Prj{+t0}:
+      K.ff({By.isd(Bk.Term.Prj{t0}) == True{} : Bool}, h)
+    case Bk.Term.Enu{+t0}:
+      K.ff({By.isd(Bk.Term.Enu{t0}) == True{} : Bool}, h)
+    case Bk.Term.Mat{+t0, +t1, +t2}:
+      K.ff({By.isd(Bk.Term.Mat{t0, t1, t2}) == True{} : Bool}, h)
+    case Bk.Term.Efq{}:
+      K.ff({By.isd(Bk.Term.Efq{}) == True{} : Bool}, h)
+    case Bk.Term.Eql{+t0, +t1, +t2}:
+      K.ff({By.isd(Bk.Term.Eql{t0, t1, t2}) == True{} : Bool}, h)
+    case Bk.Term.Rwt{+t0, +t1, +t2}:
+      K.ff({By.isd(Bk.Term.Rwt{t0, t1, t2}) == True{} : Bool}, h)
 
 def dat.nat(n: Nat) -> Dat(Ps.T.nat(n)):
   match n:
     case 0n:
       {==}
     case 1n++p:
-      %Equal.sym(Bool, By.isd(Ps.T.nat(p)), True{}, dat.nat(p)) : {_ && True{} == True{} : Bool}
+      %Equal.sym(Bool, is_q1(Ps.T.nat(p)), True{}, dat.nat(p)) : {_ && True{} == True{} : Bool}
       {==}
 
 def dat.bool(b: Bool) -> Dat(Ps.T.bool(b)):
@@ -105,8 +163,8 @@ def dat.cmp(c: Cmp) -> Dat(Ps.T.cmp(c)):
       {==}
 
 def dat.both(+a: Nat, +b: Nat) -> Dat(Ps.T.both(Ps.T.nat(a), Ps.T.nat(b))):
-  %Equal.sym(Bool, By.isd(Ps.T.nat(a)), True{}, dat.nat(a)) : {_ && (By.isd(Ps.T.nat(b)) && True{}) == True{} : Bool}
-  %Equal.sym(Bool, By.isd(Ps.T.nat(b)), True{}, dat.nat(b)) : {_ && True{} == True{} : Bool}
+  %Equal.sym(Bool, is_q1(Ps.T.nat(a)), True{}, dat.nat(a)) : {_ && (is_q1(Ps.T.nat(b)) && True{}) == True{} : Bool}
+  %Equal.sym(Bool, is_q1(Ps.T.nat(b)), True{}, dat.nat(b)) : {_ && True{} == True{} : Bool}
   {==}
 
 def dat.word(n: Nat, w: Word(n)) -> Dat(Ps.T.word(n, w)):
@@ -118,14 +176,14 @@ def dat.word(n: Nat, w: Word(n)) -> Dat(Ps.T.word(n, w)):
     case 1n++p:
       match w:
         case WCon{+b, +t}:
-          %Equal.sym(Bool, By.isd(Ps.T.bool(b)), True{}, dat.bool(b)) : {_ && (By.isd(Ps.T.word(p, t)) && True{}) == True{} : Bool}
-          %Equal.sym(Bool, By.isd(Ps.T.word(p, t)), True{}, dat.word(p, t)) : {True{} && (_ && True{}) == True{} : Bool}
+          %Equal.sym(Bool, is_q1(Ps.T.bool(b)), True{}, dat.bool(b)) : {_ && (is_q1(Ps.T.word(p, t)) && True{}) == True{} : Bool}
+          %Equal.sym(Bool, is_q1(Ps.T.word(p, t)), True{}, dat.word(p, t)) : {True{} && (_ && True{}) == True{} : Bool}
           {==}
 
 def dat.u32(x: U32) -> Dat(Ps.T.u32(x)):
   match x:
     case U32{+w}:
-      %Equal.sym(Bool, By.isd(Ps.T.word(32n, w)), True{}, dat.word(32n, w)) : {_ && True{} == True{} : Bool}
+      %Equal.sym(Bool, is_q1(Ps.T.word(32n, w)), True{}, dat.word(32n, w)) : {_ && True{} == True{} : Bool}
       {==}
 
 # Comparisons
@@ -580,6 +638,6 @@ def val.parts(+v: Word(32n), +u: U32) -> {Sp.Val.of(Ps.T.both(Ps.T.word(32n, v),
   {==}
 
 def dat.parts(+v: Word(32n), +u: U32) -> Dat(Ps.T.both(Ps.T.word(32n, v), Ps.T.u32(u))):
-  %Equal.sym(Bool, By.isd(Ps.T.word(32n, v)), True{}, dat.word(32n, v)) : {_ && (By.isd(Ps.T.u32(u)) && True{}) == True{} : Bool}
-  %Equal.sym(Bool, By.isd(Ps.T.u32(u)), True{}, dat.u32(u)) : {_ && True{} == True{} : Bool}
+  %Equal.sym(Bool, is_q1(Ps.T.word(32n, v)), True{}, dat.word(32n, v)) : {_ && (is_q1(Ps.T.u32(u)) && True{}) == True{} : Bool}
+  %Equal.sym(Bool, is_q1(Ps.T.u32(u)), True{}, dat.u32(u)) : {_ && True{} == True{} : Bool}
   {==}

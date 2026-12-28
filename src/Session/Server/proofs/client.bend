@@ -17,9 +17,10 @@ import ../../../Incremental/impl.bend as Inc
 import ../../../Incremental/Engine/spec.bend as Is
 import ../../../Incremental/Engine/impl.bend as En
 import ../impl.bend as Sv
+import ../share.bend as Sh
+import ./share.bend as Ss
 import ../spec.bend as Sp
 import ./parts.bend as P
-import ../share.bend as Shr
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -131,9 +132,9 @@ def log.goes(lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>, +st: En.Engine, +rev
 def step.goes(c: Sv.Cmd, +st: En.Engine, +rev: U32, +ps: P.Patches(), +cl: P.Pieces(), h: P.All.sized(ps), no: {Sp.Cmd.is_compile(c) == False{} : Bool}, f: Small(Turn.bytes(Sv.Server.step(Sv.Server{st, rev, ps}, c)))) -> Goes(Sv.Server.step(Sv.Server{st, rev, ps}, c), ps, cl):
   match c:
     case Sv.Cmd.load{+p}:
-      load.goes(Shr.Read.share(Bk.Book.read(p)), st, rev, ps, cl, h)
+      load.goes(Sh.Read.share(Bk.Book.read(p)), st, rev, ps, cl, h)
     case Sv.Cmd.upsert{+p}:
-      upsert.goes(Shr.Read.share(Bk.Book.read(p)), st, rev, ps, cl, h)
+      upsert.goes(Sh.Read.share(Bk.Book.read(p)), st, rev, ps, cl, h)
     case Sv.Cmd.remove{+k}:
       ack.goes(U32.inc(rev), En.Engine.edit([Inc.DefDelta.remove{k}], st), U32.inc(rev), ps, cl, h)
     case Sv.Cmd.compile{}:

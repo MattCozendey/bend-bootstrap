@@ -470,25 +470,26 @@ def Ifaces.if(same: Bool, +k: List<&2, Word(8n)>, i: Maybe<&2, Bd.Iface>, r: Ifa
     case False{} Ifaces{ifs, cs}:
       Ifaces{Nm.Trie.set(Bd.Iface, k, i, ifs), Con{k, cs}}
 
-def Iface.of(d: Maybe<&2, Bk.Def>, sg: Nm.Trie<Nv.Sig>, ds: Nm.Trie<Bk.Def>) -> Maybe<&2, Bd.Iface>:
+def Iface.of(d: Maybe<&2, Bk.Def>, fd: Bool, sg: Nm.Trie<Nv.Sig>, ds: Nm.Trie<Bk.Def>) -> Maybe<&2, Bd.Iface>:
   match d:
     case Some{d0}:
-      Some{Bd.Def.iface(sg, ds, d0)}
+      Some{Bd.Def.iface(fd, sg, ds, d0)}
     case None{}:
       None{}
 
-def Ifaces.step(+k: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, +d: Maybe<&2, Bk.Def>, +e: Maybe<&2, Bk.Def>, +ss: Picked, +r: Ifaces) -> Ifaces:
-  Ifaces.if(Iface.same(Nm.Trie.get(Bd.Iface, k, Ifaces.trie(r)), i, u => Small.same(d, e, ss)), k, i, r)
+# same: whether our solver's answer is what it was, since the body of a small def depends on it
+def Ifaces.step(+k: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, +d: Maybe<&2, Bk.Def>, +e: Maybe<&2, Bk.Def>, +ss: Picked, same: Bool, +r: Ifaces) -> Ifaces:
+  Ifaces.if(Iface.same(Nm.Trie.get(Bd.Iface, k, Ifaces.trie(r)), i, u => Bool.and(same, Small.same(d, e, ss))), k, i, r)
 
 # r with those of the names js done again. es: the defs before; ds, sg: the defs
-# now, and their signatures
-def Ifaces.redo(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ss: Picked, r: Ifaces) -> Ifaces:
+# now, and their signatures; fd: whether our solver found them; same: whether it said so before
+def Ifaces.redo(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +same: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Picked, r: Ifaces) -> Ifaces:
   match js:
     case Nil{}:
       r
     case Con{+k, rest}:
       +d = Nm.Trie.get(Bk.Def, k, ds)
-      Ifaces.redo(rest, es, ds, sg, ss, Ifaces.step(k, Iface.of(d, sg, ds), Nm.Trie.get(Bk.Def, k, es), d, ss, r))
+      Ifaces.redo(rest, es, ds, fd, same, sg, ss, Ifaces.step(k, Iface.of(d, fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), d, ss, same, r))
 
 # es without the objects of the defs js
 def Entries.drop(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Entry>) -> Nm.Trie<Entry>:
@@ -735,10 +736,10 @@ def Answer.kept(a: Answer) -> Kept:
     case Answer{_, ke}:
       ke
 
-def Told.answer(x: Told, k: U32, ls: Nm.Trie<Fx.Link>) -> Answer:
+def Told.answer(x: Told, w: Bool, k: U32, ls: Nm.Trie<Fx.Link>) -> Answer:
   match x:
     case Told{ok, t}:
-      Answer{ok, Kept{True{}, k, ls, t}}
+      Answer{Bool.and(ok, w), Kept{True{}, k, ls, t}}
 
 # n: the work that the defs ts allow
 def Kept.move(n: Nat, js: List<&2, List<&2, Word(8n)>>, ts: Nm.Trie<Bk.Def>, +ke: Kept) -> Answer:
@@ -748,16 +749,17 @@ def Kept.move(n: Nat, js: List<&2, List<&2, Word(8n)>>, ts: Nm.Trie<Bk.Def>, +ke
     case 1n+p:
       +k = U32.from_nat(1n+p)
       +ls = Kept.links(ke, js, ts)
-      Told.answer(Question.ask(Fx.Links.question(ls), k, Kept.asks(ke, k)), k, ls)
+      +q = Fx.Links.question(ls)
+      Told.answer(Question.ask(q, k, Kept.asks(ke, k)), Fx.Question.whole(q), k, ls)
 
-# whether our solver finds the defs ts. js: the names that may have another def than before. same: they have none. fd:
+# whether our solver finds the defs ts, and their halts hold pairs of Q1. js: the names that may have another def than before. same: they have none. fd:
 # what it said before
 def Facts.move(same: Bool, js: List<&2, List<&2, Word(8n)>>, +ts: Nm.Trie<Bk.Def>, fd: Bool, ke: Kept) -> Answer:
   match same:
     case True{}:
       Answer{fd, ke}
     case False{}:
-      Kept.move(Fx.Trie.steps(ts), js, ts, ke)
+      Kept.move(Bd.Known.work(ts), js, ts, ke)
 
 # Moves
 # -----
@@ -855,15 +857,33 @@ def Engine.renew(+js: List<&2, List<&2, Word(8n)>>, +r: Ifaces, +st: Engine, +ds
     Users.renew(js, ds, es, us),
     Lookers.adds(js, ds, Engine.lookers(st)), Engine.notes(st), Last.changed(ks, Last.changed(js, Engine.last(st))), fs}
 
-def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Picked, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, fs: Facts, fd: Bool) -> Engine:
-  Engine.renew(js, Ifaces.redo(js, Engine.defs(st), ds, sg, ss, Ifaces{Bd.Known.ifaces(Engine.known(st)), Nil{}}), st, ds, sg, fs, fd)
+# the names in t, then js
+def Trie.names(-V: Data, t: Nm.Trie<V>, js: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match t:
+    case Nm.Trie.empty{}:
+      js
+    case Nm.Trie.node{_, k, _, lo, hi}:
+      Con{k, Trie.names(V, lo, Trie.names(V, hi, js))}
+
+# the defs to do again: js, or (each once) these and all the others, those before and those of ds, when our solver's
+# answer changed (same: it did not), since the code of each def depends on it (Bd.Def.code)
+def Engine.redo(same: Bool, js: List<&2, List<&2, Word(8n)>>, +st: Engine, ds: Nm.Trie<Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
+  match same:
+    case True{}:
+      js
+    case False{}:
+      Picked.names(Picked.adds(Trie.names(Bk.Def, ds, Trie.names(Bk.Def, Engine.defs(st), Nil{})), Picked.of(js)))
+
+def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Picked, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, fs: Facts, +fd: Bool) -> Engine:
+  Engine.renew(js, Ifaces.redo(js, Engine.defs(st), ds, fd, Nt.Bool.is_eq(fd, Bd.Known.found(Engine.known(st))), sg, ss, Ifaces{Bd.Known.ifaces(Engine.known(st)), Nil{}}), st, ds, sg, fs, fd)
 
 # st with the defs ds, whose signatures are sg; ts: these defs with their types. js: the names
 # that may have another def than before, all of them
 def Engine.move(+js: List<&2, List<&2, Word(8n)>>, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ts: Nm.Trie<Bk.Def>) -> Engine:
   +r = Diff.of(js, Engine.defs(st), Bd.Known.sigs(Engine.known(st)), ds, sg, Diff{Picked.empty(), Picked.empty()})
   +a = Facts.move(Types.same(js, Engine.types(st), ts), js, ts, Bd.Known.found(Engine.known(st)), Facts.kept(Engine.facts(st)))
-  Engine.move.of(Engine.again(r, st), Diff.sigs(r), st, ds, sg, Facts{ts, Answer.kept(a)}, Answer.fd(a))
+  +fd = Answer.fd(a)
+  Engine.move.of(Engine.redo(Nt.Bool.is_eq(fd, Bd.Known.found(Engine.known(st))), Engine.again(r, st), st, ds), Diff.sigs(r), st, ds, sg, Facts{ts, Answer.kept(a)}, fd)
 
 # Edits
 # -----
@@ -926,14 +946,6 @@ def Defs.names(ds: List<&2, Bk.Def>, js: List<&2, List<&2, Word(8n)>>) -> List<&
       js
     case Con{d, rest}:
       Con{Bd.Def.name(d), Defs.names(rest, js)}
-
-# the names in t, then js
-def Trie.names(-V: Data, t: Nm.Trie<V>, js: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  match t:
-    case Nm.Trie.empty{}:
-      js
-    case Nm.Trie.node{_, k, _, lo, hi}:
-      Con{k, Trie.names(V, lo, Trie.names(V, hi, js))}
 
 # st with the defs of the book ds, and no others
 def Engine.load(+ds: List<&2, Bk.Def>, +st: Engine) -> Engine:

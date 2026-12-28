@@ -20,6 +20,7 @@ import ../../Flat/proofs/run_side_has.bend as Sh
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
@@ -123,7 +124,7 @@ def side.has(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +n: Nat,
   O.Tpl.there(W.Side.blocks(m, s, Bd.Known.of(n, ds)), Nt.Home.def{s, k}, u, t):
   match m:
     case Some{+d}:
-      def.has.at(s, k, n, ds, d, u, t, q, Ki.fst({k == Cd.Def.name(S.Def.code(ds, d)) : List<&2, Word(8n)>}, R.P2({D.Info.of(ds, k) == Some{S.Def.info(ds, d)} : Maybe<&2, Fc.Info>}, {Cd.Def.find(Nv.Book.code(ds), k) == Some{S.Def.code(ds, d)} : Maybe<&2, Cd.Def>}), Mn.known(ds, k, d, q)), e)
+      def.has.at(s, k, n, ds, d, u, t, q, Ki.fst({k == Cd.Def.name(S.Def.code(ds, d)) : List<&2, Word(8n)>}, R.P2({D.Info.of(ds, k) == Some{S.Def.info(ds, d)} : Maybe<&2, Fc.Info>}, {Cd.Def.find(Bw.Book.made(ds), k) == Some{S.Def.code(ds, d)} : Maybe<&2, Cd.Def>}), Mn.known(ds, k, d, q)), e)
     case None{}:
       K.none.some(Dr.Tpl, O.Tpl.there(Nil{}, Nt.Home.def{s, k}, u, t), t, e)
 

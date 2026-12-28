@@ -22,8 +22,10 @@ import ../../Flat/impl.bend as Fa
 import ../../Flat/proofs/plain.bend as Pl
 import ../../Flat/proofs/spec.bend as Ps
 import ../../Flat/proofs/room.bend as Pr
+import ../../Flat/proofs/whole_plain.bend as Wp
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
+import ../../Build/proofs/whole.bend as Bw
 import ../impl.bend as Dr
 import ./rel.bend as R
 import ./val_kit.bend as K
@@ -136,19 +138,26 @@ def value.low(n: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.Def, +m: Nat, l: Ki.Le(
 def plain.low(+s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def, +m: Nat, b: Ki.Le(Pl.Room.bound(d), m)) -> Low(Pl.Plain.blocks(s, sg, ns, d), m):
   Ki.le.trans(Fs.Blocks.room(Pl.Plain.blocks(s, sg, ns, d)), Pl.Room.bound(d), m, Ps.room(s, sg, ns, d), b)
 
+def plain.low.with(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def, +m: Nat, b: Ki.Le(Pl.Room.bound(d), m)) -> Low(Wp.Blocks(fd, s, sg, ns, d), m):
+  Ki.le.trans(Fs.Blocks.room(Wp.Blocks(fd, s, sg, ns, d)), Pl.Room.bound(d), m, Wp.room(fd, s, sg, ns, d), b)
+
 # m: what the plain blocks may ask for, and at least the limit
 def side.low(s: Nt.Side, +n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +g: T.Body.at(ds, k, v), +m: Nat, l: Ki.Le(U32.to_nat(Dr.Room.limit()), m), b: Ki.Le(Pl.Room.bound(Cf.core(k, v)), m)) -> Low(Bp.Def.blocks(Bd.Known.of(n, ds), s, Cf.core(k, v)), m):
   match s:
     case Nt.Side.call{}:
       call.low(n, T.Infos.at(ds, k, v), T.Info.at(ds, k, v), Cf.code(ds, k, v), m, l,
         (%Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : Low(Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), _, Cf.code(ds, k, v)), m);
-          plain.low(Nt.Side.call{}, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v), m, b)))
+          (%Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : Low(Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Pl.Def.args(Cf.core(k, v)), _), m);
+            plain.low.with(Bw.Book.found(ds), Nt.Side.call{}, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v), m, b))))
     case Nt.Side.value{}:
       value.low(n, T.Infos.at(ds, k, v), T.Info.at(ds, k, v), Cf.code(ds, k, v), m, l,
         (%Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : Low(Fa.Def.value(_, Cf.code(ds, k, v)), m);
-          plain.low(Nt.Side.value{}, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v), m, b)))
+          (%Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : Low(Fa.Def.value(Pl.Def.args(Cf.core(k, v)), _), m);
+            plain.low.with(Bw.Book.found(ds), Nt.Side.value{}, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v), m, b))))
     case Nt.Side.tree{}:
-      plain.low(Nt.Side.tree{}, Nv.Sigs.of(ds), A.Known.infos(None{}, T.Names.at(k, v), ds), Cf.core(k, v), m, b)
+      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) :
+        Low(Fa.Def.tree(A.Known.infos(None{}, T.Names.at(k, v), ds), _), m)
+      plain.low.with(Bw.Book.found(ds), Nt.Side.tree{}, Nv.Sigs.of(ds), A.Known.infos(None{}, T.Names.at(k, v), ds), Cf.core(k, v), m, b)
 
 # Sizes
 # -----

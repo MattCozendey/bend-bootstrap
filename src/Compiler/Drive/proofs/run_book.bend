@@ -23,6 +23,7 @@ import ../../Runtime/impl.bend as Rt
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./run.bend as N
@@ -127,7 +128,7 @@ def Start.specs(+ds: List<&2, Bk.Def>) -> List<&2, D.Spec>:
 
 # the templates of the program Bp.Book.prog(n, ds, hs)
 def Book.env(n: Nat, +ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>) -> D.Env:
-  D.Env{ds, List.append(&2, D.Spec, Entries.specs(Nv.Book.code(ds), ds), List.append(&2, D.Spec, Start.specs(ds), Homes.specs(hs, n, ds)))}
+  D.Env{ds, List.append(&2, D.Spec, Entries.specs(Bw.Book.made(ds), ds), List.append(&2, D.Spec, Start.specs(ds), Homes.specs(hs, n, ds)))}
 
 # LAW: a call of each def has its block
 law book.entries:
@@ -170,11 +171,32 @@ law evals.words:
 
 # the function k of the program and the function u of K wait for the same input; None{}:
 # the first turn comes
-def Waiting(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, -E: D.Env, -p: Fs.Prog) -> Data:
+def Waiting.raw(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, -E: D.Env, -p: Fs.Prog) -> Data:
   match k u:
     case Some{f} Some{g}:
       R.P3(R.Is(D.Val.den(E, f), g), R.True(Ks.Val.is_term(g)), R.True(Bp.Homes.within(Bp.Val.homes(f, Nil{}), S.Env.names(E), S.Prog.parts(p))))
     case None{} None{}:
+      Unit
+    case _ _:
+      Empty
+
+def Waiting(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, -E: D.Env, -p: Fs.Prog) -> Data:
+  match k u:
+    case Some{f} Some{g}:
+      R.P3(R.Is(D.Val.den(E, f), N.Val.with(Bw.Book.found(D.Env.book(E)), g)), R.True(Ks.Val.is_term(N.Val.with(Bw.Book.found(D.Env.book(E)), g))), R.True(Bp.Homes.within(Bp.Val.homes(f, Nil{}), S.Env.names(E), S.Prog.parts(p))))
+    case None{} None{}:
+      Unit
+    case _ _:
+      Empty
+
+# two turns end in the same way (directly on K's value)
+def Turn.same.raw(a: Fs.Turn, b: Nu.Turn, -E: D.Env, -p: Fs.Prog) -> Data:
+  match a b:
+    case Fs.Turn.halt{o} Nu.Turn.halt{o2}:
+      {o == o2 : List<&2, Word(8n)>}
+    case Fs.Turn.ask{r, k} Nu.Turn.ask{r2, u}:
+      R.P2({r == r2 : List<&2, Word(8n)>}, Waiting.raw(Some{k}, Some{u}, E, p))
+    case Fs.Turn.none{} Nu.Turn.none{}:
       Unit
     case _ _:
       Empty
@@ -200,7 +222,7 @@ law last.same:
   for den: R.Is(D.Val.den(E, v), u)
   for term: R.True(Ks.Val.is_term(u))
   for homes: R.True(Bp.Homes.within(Bp.Val.homes(v, Nil{}), S.Env.names(E), S.Prog.parts(p)))
-  Turn.same(Fs.Val.turn(v), Nu.Val.turn(u), E, p)
+  Turn.same.raw(Fs.Val.turn(v), Nu.Val.turn(u), E, p)
 
 # LAW: the input of a turn stands for the one of the plain code
 law input.same:
@@ -212,7 +234,7 @@ law input.same:
 def Turn.cx(E: D.Env, u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>) -> R.Cx:
   match E u:
     case D.Env{+ds, ts} +u0:
-      R.Cx{D.Env{ds, ts}, Nu.Turn.start(u0, ds, i), Nu.Start.words(u0, i), 0n, Nil{}, False{}}
+      R.Cx{D.Env{ds, ts}, N.Turn.start(u0, ds, i), Nu.Start.words(u0, i), 0n, Nil{}, False{}}
 
 # LAW: the first step of a turn is right. Each rank is less than 8
 law turn.begins:

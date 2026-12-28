@@ -21,6 +21,7 @@ import ../../Flat/proofs/run_spec.bend as Pr
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
@@ -138,12 +139,12 @@ def tree.def(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Hom
       (%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{d}, at) : Bs.Hit(W.Side.blocks(_, Nt.Side.tree{}, Bd.Known.of(n, ds)), Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Pr.Joined.block(k));
         joined.of(S.Def.code(ds, d), B.Def.scope(ds, d), k, dead, c, e))))
 
-def trees.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs), +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +e: {Cd.Def.find(Nv.Book.code(ds), k) == Some{Cd.Def.fun{k, dead, c}} : Maybe<&2, Cd.Def>},
+def trees.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs), +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +e: {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cd.Def.fun{k, dead, c}} : Maybe<&2, Cd.Def>},
   +h: R.True(Fs.Parts.has(W.Parts.of(hs, n, ds), Nt.Home.def{Nt.Side.tree{}, k}))) -> Tree(n, ds, hs, k, dead, c):
   Kn.book.case(ds, k, Tree(n, ds, hs, k, dead, c),
-    _ => f0 => K.none.some(Cd.Def, Tree(n, ds, hs, k, dead, c), Cd.Def.fun{k, dead, c}, Equal.trans(Maybe<&2, Cd.Def>, None{}, Cd.Def.find(Nv.Book.code(ds), k), Some{Cd.Def.fun{k, dead, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Nv.Book.code(ds), k), None{}, f0), e)),
+    _ => f0 => K.none.some(Cd.Def, Tree(n, ds, hs, k, dead, c), Cd.Def.fun{k, dead, c}, Equal.trans(Maybe<&2, Cd.Def>, None{}, Cd.Def.find(Bw.Book.made(ds), k), Some{Cd.Def.fun{k, dead, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), None{}, f0), e)),
     d => at => tree.def(n, ds, hs, ok, k, dead, c, h, d, at,
-      K.some.inj(Cd.Def, S.Def.code(ds, d), Cd.Def.fun{k, dead, c}, Equal.trans(Maybe<&2, Cd.Def>, Some{S.Def.code(ds, d)}, Cd.Def.find(Nv.Book.code(ds), k), Some{Cd.Def.fun{k, dead, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Nv.Book.code(ds), k), Some{S.Def.code(ds, d)}, Kn.code(ds, k, d, at)), e))))
+      K.some.inj(Cd.Def, S.Def.code(ds, d), Cd.Def.fun{k, dead, c}, Equal.trans(Maybe<&2, Cd.Def>, Some{S.Def.code(ds, d)}, Cd.Def.find(Bw.Book.made(ds), k), Some{Cd.Def.fun{k, dead, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Some{S.Def.code(ds, d)}, Kn.code(ds, k, d, at)), e))))
 
 def trees(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs)) -> Pr.Trees(Bp.Book.prog(n, ds, hs), B.Book.env(n, ds, hs)):
   k => dead => c => e => h => trees.at(n, ds, hs, ok, k, dead, c, e, h)

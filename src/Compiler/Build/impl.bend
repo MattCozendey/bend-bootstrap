@@ -113,18 +113,27 @@ def Iface.of(i: Fc.Info, d: Bk.Def) -> Iface:
     case Fc.Info{ds, w, None{}, a, c}:
       Iface{Fc.Info{ds, w, None{}, a, c}, Nil{}}
 
+# the code of the def d, whose signatures are sg. fd: our solver found the book, so its
+# programs are typed and a pair of the quantity Q2 may be one of Q1 (Cd.Def.whole)
+def Def.code(fd: Bool, +sg: Nm.Trie<Nv.Sig>, d: Bk.Def) -> Cd.Def:
+  match fd:
+    case True{}:
+      Cd.Def.whole(Nv.Def.code(sg, d))
+    case False{}:
+      Nv.Def.code(sg, d)
+
 # that of the def d of the book t, whose signatures are sg
-def Def.iface(+sg: Nm.Trie<Nv.Sig>, t: Nm.Trie<Bk.Def>, +d: Bk.Def) -> Iface:
-  Iface.of(Fc.Def.info(d, u => Nv.Def.code(sg, d), Pm.Prims.at(t, Def.name(d))), d)
+def Def.iface(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, t: Nm.Trie<Bk.Def>, +d: Bk.Def) -> Iface:
+  Iface.of(Fc.Def.info(d, u => Def.code(fd, sg, d), Pm.Prims.at(t, Def.name(d))), d)
 
 # those of the defs ds
-def Defs.ifaces(ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>) -> Nm.Trie<Iface>:
+def Defs.ifaces(ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>) -> Nm.Trie<Iface>:
   match ds:
     case Nil{}:
       Nm.Trie.empty{}
     case Con{d, rest}:
       +c = Def.core(d)
-      Nm.Trie.set(Iface, Def.name(c), Some{Def.iface(sg, t, c)}, Defs.ifaces(rest, sg, t))
+      Nm.Trie.set(Iface, Def.name(c), Some{Def.iface(fd, sg, t, c)}, Defs.ifaces(rest, fd, sg, t))
 
 # Scopes
 # ------
@@ -239,16 +248,29 @@ def Scope.of(+js: List<&2, List<&2, Word(8n)>>, ifs: Nm.Trie<Iface>) -> Scope:
 # plain code. A program holds those that it needs.
 
 # what the objects of a book come from. n: how many defs the optimizer may put in
-# place of calls, in each object. fd: whether our solver found the book (Facts). The
-# optimizer does not see it, and no code depends on it yet
+# place of calls, in each object. fd: whether our solver found the book (Facts), which
+# the code of each def depends on (Def.code)
 type Known is Data:
   Known{n: Nat, sg: Nm.Trie<Nv.Sig>, ifs: Nm.Trie<Iface>, fd: Bool}
+
+# the work k of %steps, or else a store of up to 2^24 terms, the most that the gate's own solver takes (Store.most of
+# src/Front/Gate/ask.bend). So a found program is found, and the code that rests on it is made, also with no %steps def
+def Work.or(k: Nat) -> Nat:
+  match k:
+    case 0n:
+      24n
+    case 1n+p:
+      1n+p
+
+def Known.work(t: Nm.Trie<Bk.Def>) -> Nat:
+  Work.or(Fx.Trie.steps(t))
 
 # what is known of the book ds
 def Known.of(n: Nat, +ds: List<&2, Bk.Def>) -> Known:
   +sg = Nv.Sigs.of(ds)
   +t = Defs.of(ds)
-  Known{n, sg, Defs.ifaces(ds, sg, t), Fx.Book.is_found(Fx.Trie.steps(t), ds)}
+  +fd = Bool.and(Fx.Book.is_found(Known.work(t), ds), Fx.Book.is_whole(ds))
+  Known{n, sg, Defs.ifaces(ds, fd, sg, t), fd}
 
 def Known.sigs(kn: Known) -> Nm.Trie<Nv.Sig>:
   match kn:
@@ -289,8 +311,8 @@ def Side.opt(s: Nt.Side, n: Nat, ns: Nm.Trie<Fc.Info>, i: Fc.Info, d: Cd.Def) ->
       Dr.Opt{Fa.Def.tree(ns, d), None{}}
 
 # those of the side s of the def d, whose scope is r
-def Def.opt(s: Nt.Side, n: Nat, sg: Nm.Trie<Nv.Sig>, r: Scope, i: Fc.Info, d: Bk.Def) -> Dr.Opt:
-  Side.opt(s, n, Scope.infos(r), i, Nv.Def.code(sg, d))
+def Def.opt(s: Nt.Side, n: Nat, fd: Bool, sg: Nm.Trie<Nv.Sig>, r: Scope, i: Fc.Info, d: Bk.Def) -> Dr.Opt:
+  Side.opt(s, n, Scope.infos(r), i, Def.code(fd, sg, d))
 
 # what the compiler makes of a def
 type Out is Data:
@@ -321,14 +343,14 @@ def Out.of(o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Out:
     case Dr.Opt{bs, lg}:
       Out{Ob.Obj.of(Sl.Home.funs(bs)), lg, ks}
 
-def Def.out(s: Nt.Side, n: Nat, sg: Nm.Trie<Nv.Sig>, +r: Scope, i: Fc.Info, d: Bk.Def) -> Out:
-  Out.of(Def.opt(s, n, sg, r, i, d), Scope.names(r))
+def Def.out(s: Nt.Side, n: Nat, fd: Bool, sg: Nm.Trie<Nv.Sig>, +r: Scope, i: Fc.Info, d: Bk.Def) -> Out:
+  Out.of(Def.opt(s, n, fd, sg, r, i, d), Scope.names(r))
 
 # the object of the side s of the def d
 def Known.out(kn: Known, s: Nt.Side, +d: Bk.Def) -> Out:
   match kn:
-    case Known{n, sg, +ifs, _}:
-      Def.out(s, n, sg, Scope.of(Def.names(d), ifs), Iface.info(Nm.Trie.get(Iface, Def.name(d), ifs)), d)
+    case Known{n, sg, +ifs, fd}:
+      Def.out(s, n, fd, sg, Scope.of(Def.names(d), ifs), Iface.info(Nm.Trie.get(Iface, Def.name(d), ifs)), d)
 
 def Known.made(d: Maybe<&2, Bk.Def>, kn: Known, s: Nt.Side) -> Maybe<&2, Out>:
   match d:

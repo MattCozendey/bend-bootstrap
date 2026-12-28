@@ -17,6 +17,7 @@ import ../../Flat/proofs/run_spec.bend as Pr
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
@@ -238,7 +239,7 @@ def def.case(s: Nt.Side, u: Nat, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, N
         x => tree.zero(n, ds, hs, k, d, a, v, t, x), y => list.has(n, ds, hs, Nt.Side.tree{}, k, d, a, v, t, T.le.zero(v), y))
 
 # a name without a def has no template
-def none.case(-G: Type, s: Nt.Side, +u: Nat, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +t: Dr.Tpl, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>}, +f: {Cd.Def.find(Nv.Book.code(ds), k) == None{} : Maybe<&2, Cd.Def>},
+def none.case(-G: Type, s: Nt.Side, +u: Nat, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +t: Dr.Tpl, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>}, +f: {Cd.Def.find(Bw.Book.made(ds), k) == None{} : Maybe<&2, Cd.Def>},
   e: {D.Spec.at(B.Book.env(n, ds, hs), Nt.Fn.def{s, k, u}) == Some{t} : Maybe<&2, Dr.Tpl>}) -> G:
   match s:
     case Nt.Side.call{}:
