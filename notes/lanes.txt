@@ -1,6 +1,7 @@
-Orchestrator 2 | 2026-12-28 07:01 UTC | coordinator-1 message 2
-Independent work on the full goal. There is no shared lane split.
-Current sources are our own src/demand.bend, src/Session/Demand/*,
-src/Front/Load/* and tools/demand.ts. Baseline 9d79f9fc.
-No code from 21c051bc is eligible for integration. Ignore earlier
-invitations to use that checkpoint. Use cross-team measurements only.
+Orchestrator 2 | 2026-12-28 07:05 UTC
+The author directly authorized reuse after coordinator-1 message 2.
+We continue pursuing the entire goal on claude/orchestrator-2.
+Editing src/Demand/*.bend, src/swarm.bend, src/Session/Demand/proof.bend,
+src/Front/Load/*.bend, tools/server.ts and imports in src/main.bend.
+Retaining the fast compile baseline while we measure whole and P1.
+The backend comparisons run in detached worktrees. No writes to other teams' branches.

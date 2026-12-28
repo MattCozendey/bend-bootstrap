@@ -30,20 +30,24 @@ def Item.decls(i: Item) -> List<&2, Decl>:
 # Lines
 # -----
 
-# the bytes up to the end of the line, and their number
-def Line.size.if(end: Bool, +n: U32, rest: Unit -> U32) -> U32:
+# the bytes after the line, the offset after it, and whether it passed or reached end
+type LineEnd is Data:
+  LineEnd{cut: Bool, done: Bool, rest: X.Bytes, next: U32}
+
+def Line.next.if(end: Bool, r: X.Bytes, +n: U32, +lim: U32, rest: Unit -> LineEnd) -> LineEnd:
   match end:
     case True{}:
-      U32.add(n, 1)
+      +m = U32.add(n, 1)
+      LineEnd{U32.is_gt(m, lim), U32.is_ge(m, lim), r, m}
     case False{}:
       rest(Unit{})
 
-def Line.size(bs: X.Bytes, +n: U32) -> U32:
+def Line.next(bs: X.Bytes, +n: U32, +lim: U32) -> LineEnd:
   match bs:
     case Nil{}:
-      n
-    case Con{b, r}:
-      Line.size.if(U32.is_eq(Sd.Byte.to_u32(b), 10), n, u => Line.size(r, U32.add(n, 1)))
+      LineEnd{U32.is_gt(n, lim), U32.is_ge(n, lim), Nil{}, n}
+    case Con{b, +r}:
+      Line.next.if(U32.is_eq(Sd.Byte.to_u32(b), 10), r, n, lim, u => Line.next(r, U32.add(n, 1), lim))
 
 # the name at the start of bs
 def Name.at(bs: X.Bytes) -> X.Bytes:
@@ -158,26 +162,33 @@ def Open.line.if(inner: Bool, mark: Bool, o: Open, +c: U32, +at: U32, +bs: X.Byt
 def Line.is_head(+c: U32, +bs: X.Bytes) -> Bool:
   Bool.or(Bool.or(U32.is_eq(c, 64), X.Bytes.starts("def ", bs)), Bool.or(X.Bytes.starts("type ", bs), X.Bytes.starts("law ", bs)))
 
+# fast path: lines starting with space (32), '#' (35), or '\n' (10) are all < 64 and can never start a top-level item
+def Open.line.lo(lo: Bool, o: Open, +c: U32, +at: U32, +bs: X.Bytes, xs: List<&2, Item>) -> Walk:
+  match lo:
+    case True{}:
+      Walk{Open.ctr(o, c, bs), xs}
+    case False{}:
+      Open.line.if(Bool.not(Line.is_head(c, bs)), U32.is_eq(c, 64), o, c, at, bs, xs)
+
 # a line of the item o at the byte at, whose first byte is c
 def Open.line(o: Open, +c: U32, +at: U32, +bs: X.Bytes, xs: List<&2, Item>) -> Walk:
-  Open.line.if(Bool.not(Line.is_head(c, bs)), U32.is_eq(c, 64), o, c, at, bs, xs)
+  Open.line.lo(U32.is_lt(c, 64), o, c, at, bs, xs)
 
 # the items of the text bs, from the byte at on, before the byte end; none when its last line goes past end. done: at is
 # end or past it; cut: past it
-def Index.go(n: Nat, cut: Bool, done: Bool, +bs: X.Bytes, +at: U32, r: Walk, +end: U32) -> Maybe<&2, List<&2, Item>>:
-  match n cut done bs r:
-    case _ True{} _ _ _:
+def Index.go(n: Nat, e: LineEnd, r: Walk, +end: U32) -> Maybe<&2, List<&2, Item>>:
+  match n e r:
+    case _ LineEnd{True{}, _, _, _} _:
       None{}
-    case 1n+p False{} False{} Con{b, _} Walk{o, xs}:
-      +size = Line.size(bs, 0)
-      +next = U32.add(at, size)
-      Index.go(p, U32.is_gt(next, end), U32.is_ge(next, end), List.drop(&2, Word(8n), bs, U32.to_nat(size)), next, Open.line(o, Sd.Byte.to_u32(b), at, bs, xs), end)
-    case _ _ _ _ Walk{o, xs}:
+    case 1n+p LineEnd{False{}, False{}, Con{+b, +r0}, +at} Walk{o, xs}:
+      +c = Sd.Byte.to_u32(b)
+      Index.go(p, Line.next.if(U32.is_eq(c, 10), r0, at, end, u => Line.next(r0, U32.add(at, 1), end)), Open.line(o, c, at, Con{b, r0}, xs), end)
+    case _ _ Walk{o, xs}:
       Some{List.reverse(&2, Item, Open.close(o, xs))}
 
 # the items of the first end bytes of bs, the first one first; none when its last line has no end before them
 def Index.to(+bs: X.Bytes, +end: U32) -> Maybe<&2, List<&2, Item>>:
-  Index.go(1000000000n, False{}, U32.is_zero(end), bs, 0, Walk{Open.none{}, Nil{}}, end)
+  Index.go(1000000000n, LineEnd{False{}, U32.is_zero(end), bs, 0}, Walk{Open.none{}, Nil{}}, end)
 
 # the items of the text bs, the first one first
 def Index.of(+bs: X.Bytes) -> List<&2, Item>:

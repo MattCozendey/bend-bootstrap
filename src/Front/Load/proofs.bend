@@ -1,13 +1,16 @@
 import Base
+import ../../Compiler/shared/wasm/kit.bend as K
 import ../Text/impl.bend as X
+import ../Term/impl.bend as T
 import ./impl.bend as L
 import ./spec.bend as S
 import ../../Shared/shared.bend as Sd
 import ../../Compiler/Names/impl.bend as Nm
-import ../../Compiler/Names/proof.bend as Np
 import ./index.bend as I
 import ./reach.bend as R
 import ./walk.bend as W
+import ./memo_walk.bend as Mw
+import ./memo_edit.bend as Me
 
 # What a session keeps: the proofs of its laws
 # ============================================
@@ -90,77 +93,152 @@ def edit.fin(+fi: X.Bytes, +al: W.Txs(), +fx: W.Fxs(), +path: X.Bytes, +bs: X.By
     W.go.at(W.Cf.edit{al, fx, path, bs, x}, had, same, 1000000000n, L.Job.file{fi, Nil{}}, L.Body.ix{Nil{}}, Unit{}, L.World.first, Nm.Trie.empty{}, List.reverse(&2, X.Bytes, L.Path.dir(fi)), None{}, Nil{}),
     ss, g)
 
-def edit.same(+fi: X.Bytes, +al: W.Txs(), +fx: W.Fxs(), +path: X.Bytes, +bs: X.Bytes, +x: L.Fix, +ss: List<&2, L.Step>, g: {L.Files.scans(L.Files{fi, al, fx}) == Some{ss} : Scans()},
-  b: Bool, +h: {Bool.and(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x)) == b : Bool}) ->
-  S.Kept.Good(L.Kept{L.Files.set(L.Files{fi, al, fx}, path, bs, x), L.Steps.edit(Some{ss}, b, path, x)}):
-  match b:
+def memo.good.drop(me: Maybe<&2, R.Memo>, +ss: List<&2, L.Step>, +all: Nm.Trie<X.Pack>, hm: S.Memo.Good(me, ss, all)) -> Unit:
+  match me:
+    case None{}:
+      hm
+    case Some{R.Memo{_, _, _, +edges}}:
+      (_, (_, he)) = hm
+      Mw.edge.good.drop(T.Tab.get(List<&2, U32>, edges, 0), R.Edges.of(R.Memo.of(L.Steps.scans(ss)), all, 0), he(0))
+
+def edit.memo(me: Maybe<&2, R.Memo>, +ss: List<&2, L.Step>, +path: X.Bytes, +x: L.Fix, +al: W.Txs(), +bs: X.Bytes,
+  hm: S.Memo.Good(me, ss, al))
+  -> S.Memo.Good(L.Memo.edit(me, True{}, path, x), L.Steps.with(ss, path, L.Fix.xs(x)), Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al)):
+  match me:
+    case None{}:
+      hm
+    case Some{+m}:
+      Me.memo.edit.good(m, ss, path, L.Fix.xs(x), al, bs, hm)
+
+def edit.same(same: Bool, +fi: X.Bytes, +al: W.Txs(), +fx: W.Fxs(), +ss: List<&2, L.Step>, me: Maybe<&2, R.Memo>, +path: X.Bytes, +bs: X.Bytes, +x: L.Fix,
+  +esame: {Bool.and(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x)) == same : Bool},
+  +hscans: {L.Files.scans(L.Files{fi, al, fx}) == Some{ss} : Scans()},
+  hm: S.Memo.Good(me, ss, al))
+  -> S.Kept.Good(L.Kept{L.Files.set(L.Files{fi, al, fx}, path, bs, x), L.Steps.edit(Some{ss}, same, path, x), L.Memo.edit(me, same, path, x)}):
+  match same:
     case False{}:
-      Unit{}
+      memo.good.drop(me, ss, al, hm)
     case True{}:
-      +had = Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al))
-      edit.fin(fi, al, fx, path, bs, x, ss, g, Np.and.l(had, L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x), h), Np.and.r(had, L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x), h))
+      +had = K.and.l(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x), esame)
+      +hfix = K.and.r(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x), esame)
+      (edit.fin(fi, al, fx, path, bs, x, ss, hscans, had, hfix), edit.memo(me, ss, path, x, al, bs, hm))
 
-def edit.go(+f: L.Files, +ss: List<&2, L.Step>, +path: X.Bytes, +bs: X.Bytes, g: {L.Files.scans(f) == Some{ss} : Scans()}) ->
-  S.Kept.Good(L.Kept.change(f, Some{ss}, path, bs)):
-  match f:
-    case L.Files{+fi, +al, +fx}:
-      +x = L.Fix.of(bs)
-      edit.same(fi, al, fx, path, bs, x, ss, g, Bool.and(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x)), {==})
+# Requests
+# --------
 
-def roots.eq(+a: List<&2, X.Bytes>, +b: List<&2, X.Bytes>, +e: {L.Roots.same(a, b) == True{} : Bool}) -> {a == b : List<&2, X.Bytes>}:
-  match a b:
-    case Nil{} Nil{}:
-      {==}
-    case Nil{} Con{_, _}:
-      Np.ft({a == b : List<&2, X.Bytes>}, e)
-    case Con{_, _} Nil{}:
-      Np.ft({a == b : List<&2, X.Bytes>}, e)
-    case Con{+x, +xs} Con{+y, +ys}:
-      %Np.name.eq(x, y, W.at.l(Sd.Name.is_eq(x, y), u => L.Roots.same(xs, ys), e)) : {Con{x, xs} == Con{_, ys} : List<&2, X.Bytes>}
-      %roots.eq(xs, ys, W.at.r(Sd.Name.is_eq(x, y), u => L.Roots.same(xs, ys), e)) : {Con{x, xs} == Con{x, _} : List<&2, X.Bytes>}
+def at.keep(+f: L.Files, +ss: List<&2, L.Step>, x: R.Reached) -> {L.Asked.r(L.Ask.at(f, ss, x)) == L.Load.kept(f, ss, R.Reached.keep(x)) : L.Res}:
+  match x:
+    case R.Reached{_, _}:
       {==}
 
-def ask.with(+f: L.Files, +roots: List<&2, X.Bytes>, m: Scans(), +e: {L.Files.scans(f) == m : Scans()})
-  -> {L.Asked.r(L.Ask.with(m, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(m, f, roots))):
+def at.kept(+f: L.Files, +ss: List<&2, L.Step>, x: R.Reached)
+  -> {L.Asked.k(L.Ask.at(f, ss, x)) == L.Kept{f, Some{ss}, Bool.pick(Maybe<&2, R.Memo>, R.Memo.ok(R.Reached.m(x)), Some{R.Reached.m(x)}, None{})} : L.Kept}:
+  match x:
+    case R.Reached{_, _}:
+      {==}
+
+def ask.first(+f: L.Files, +roots: List<&2, X.Bytes>, m: Scans(), +e: {L.Files.scans(f) == m : Scans()})
+  -> {L.Asked.r(L.Ask.with(m, None{}, f, roots)) == L.Fresh(f, roots) : L.Res}:
   match m:
     case Some{+ss}:
-      +a = keep.same(f, roots, ss, L.Load.first(f, L.Ix.of(f)), e)
-      (a, (e, a))
+      Equal.trans(L.Res, L.Asked.r(L.Ask.with(Some{ss}, None{}, f, roots)), L.Load.keep(f, ss, roots), L.Fresh(f, roots),
+        at.keep(f, ss, R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots)), keep.same(f, roots, ss, L.Load.first(f, L.Ix.of(f)), e))
+    case None{}:
+      {==}
+
+def ask.fresh.ok(c: Bool, +f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>,
+  +hscans: {L.Files.scans(f) == Some{ss} : Scans()},
+  +ec: {R.Memo.ok(R.Reached.m(R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots))) == c : Bool})
+  -> S.Kept.Good(L.Kept{f, Some{ss}, Bool.pick(Maybe<&2, R.Memo>, c, Some{R.Reached.m(R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots))}, None{})}):
+  match c:
+    case False{}:
+      (hscans, Unit{})
+    case True{}:
+      (hscans, Mw.reach.fresh.good(ss, L.Files.all(f), roots, ec))
+
+def ask.fresh.good(+f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>,
+  +hscans: {L.Files.scans(f) == Some{ss} : Scans()})
+  -> S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, None{}, f, roots))):
+  +r = R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots)
+  %Equal.sym(L.Kept, L.Asked.k(L.Ask.at(f, ss, r)), L.Kept{f, Some{ss}, Bool.pick(Maybe<&2, R.Memo>, R.Memo.ok(R.Reached.m(r)), Some{R.Reached.m(r)}, None{})}, at.kept(f, ss, r)) :
+    S.Kept.Good(_)
+  ask.fresh.ok(R.Memo.ok(R.Reached.m(r)), f, ss, roots, hscans, {==})
+
+def ask.fresh.ss(+f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>,
+  +hscans: {L.Files.scans(f) == Some{ss} : Scans()})
+  -> {L.Asked.r(L.Ask.with(Some{ss}, None{}, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, None{}, f, roots))):
+  (Equal.trans(L.Res, L.Asked.r(L.Ask.with(Some{ss}, None{}, f, roots)), L.Load.keep(f, ss, roots), L.Fresh(f, roots),
+     at.keep(f, ss, R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots)), keep.same(f, roots, ss, L.Load.first(f, L.Ix.of(f)), hscans)),
+   ask.fresh.good(f, ss, roots, hscans))
+
+def ask.none(m: Scans(), +f: L.Files, +roots: List<&2, X.Bytes>, +e: {L.Files.scans(f) == m : Scans()})
+  -> {L.Asked.r(L.Ask.with(m, None{}, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(m, None{}, f, roots))):
+  match m:
     case None{}:
       ({==}, Unit{})
+    case Some{+ss}:
+      ask.fresh.ss(f, ss, roots, e)
 
-def ask.again(+f: L.Files, +ss: List<&2, L.Step>, +prior: List<&2, X.Bytes>, +r: L.Res, +roots: List<&2, X.Bytes>, b: Bool,
-  +g: {L.Files.scans(f) == Some{ss} : Scans()}, +h: {r == L.Fresh(f, prior) : L.Res}, +e: {L.Roots.same(prior, roots) == b : Bool}) ->
-  {L.Asked.r(L.Ask.again(b, f, ss, prior, r, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.again(b, f, ss, prior, r, roots))):
-  match b:
-    case True{}:
-      ((%roots.eq(prior, roots, e) : {r == L.Fresh(f, _) : L.Res}; h), (g, h))
-    case False{}:
-      ask.with(f, roots, Some{ss}, g)
+def ask.memo.good(+f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>, +m: R.Memo,
+  +hscans: {L.Files.scans(f) == Some{ss} : Scans()},
+  +hmok: {R.Memo.ok(R.Reached.m(R.Reach.with(m, L.Files.all(f), roots))) == True{} : Bool},
+  hmgood: S.Memo.Good(Some{R.Reached.m(R.Reach.with(m, L.Files.all(f), roots))}, ss, L.Files.all(f)))
+  -> S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, Some{m}, f, roots))):
+  +r = R.Reach.with(m, L.Files.all(f), roots)
+  %Equal.sym(L.Kept, L.Asked.k(L.Ask.at(f, ss, r)), L.Kept{f, Some{ss}, Bool.pick(Maybe<&2, R.Memo>, R.Memo.ok(R.Reached.m(r)), Some{R.Reached.m(r)}, None{})}, at.kept(f, ss, r)) :
+    S.Kept.Good(_)
+  %Equal.sym(Bool, R.Memo.ok(R.Reached.m(r)), True{}, hmok) :
+    S.Kept.Good(L.Kept{f, Some{ss}, Bool.pick(Maybe<&2, R.Memo>, _, Some{R.Reached.m(r)}, None{})})
+  (hscans, hmgood)
 
-# Laws
-# ----
+def ask.memo.some(+f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>, +m: R.Memo,
+  +hscans: {L.Files.scans(f) == Some{ss} : Scans()},
+  res: {R.Reached.keep(R.Reach.with(m, L.Files.all(f), roots)) == R.Reached.keep(R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots)) : Nm.Trie<List<&2, U32>>} &
+       ({R.Memo.ok(R.Reached.m(R.Reach.with(m, L.Files.all(f), roots))) == True{} : Bool} &
+         S.Memo.Good(Some{R.Reached.m(R.Reach.with(m, L.Files.all(f), roots))}, ss, L.Files.all(f))))
+  -> {L.Asked.r(L.Ask.with(Some{ss}, Some{m}, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, Some{m}, f, roots))):
+  (+hkeep, (+hmok, hmgood)) = res
+  +r = R.Reach.with(m, L.Files.all(f), roots)
+  +rf = R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots)
+  (Equal.trans(L.Res, L.Asked.r(L.Ask.at(f, ss, r)), L.Load.kept(f, ss, R.Reached.keep(r)), L.Fresh(f, roots),
+     at.keep(f, ss, r),
+     Equal.trans(L.Res, L.Load.kept(f, ss, R.Reached.keep(r)), L.Load.kept(f, ss, R.Reached.keep(rf)), L.Fresh(f, roots),
+       Equal.cong(Nm.Trie<List<&2, U32>>, L.Res, z => L.Load.kept(f, ss, z), R.Reached.keep(r), R.Reached.keep(rf), hkeep),
+       keep.same(f, roots, ss, L.Load.first(f, L.Ix.of(f)), hscans))),
+   ask.memo.good(f, ss, roots, m, hscans, hmok, hmgood))
+
+def ask.some(me: Maybe<&2, R.Memo>, +f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>,
+  +hscans: {L.Files.scans(f) == Some{ss} : Scans()},
+  hm: S.Memo.Good(me, ss, L.Files.all(f)))
+  -> {L.Asked.r(L.Ask.with(Some{ss}, me, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, me, f, roots))):
+  match me:
+    case None{}:
+      Mw.unit.then({L.Asked.r(L.Ask.with(Some{ss}, None{}, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, None{}, f, roots))),
+        hm, ask.fresh.ss(f, ss, roots, hscans))
+    case Some{+m}:
+      ask.memo.some(f, ss, roots, m, hscans, Mw.reach.good(m, ss, L.Files.all(f), roots, hm))
+
+# The laws
+# --------
+
+def S.a_first_ask_is_fresh(bs, roots):
+  ask.first(L.Files.indexed(bs), roots, L.Files.scans(L.Files.indexed(bs)), {==})
 
 def S.an_edit_is_good(k, g, path, bs):
   match k:
-    case L.Kept{_, None{}}:
-      Unit{}
-    case L.Kept{+f, Some{+ss}}:
-      edit.go(f, ss, path, bs, g)
-    case L.Kept.last{+f, +ss, _, _}:
-      (e, _) = g
-      edit.go(f, ss, path, bs, e)
+    case L.Kept{L.Files{+fi, +al, +fx}, None{}, _}:
+      g
+    case L.Kept{L.Files{+fi, +al, +fx}, Some{+ss}, me}:
+      (+hscans, hm) = g
+      +x = L.Fix.of(bs)
+      edit.same(Bool.and(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x)),
+        fi, al, fx, ss, me, path, bs, x, {==}, hscans, hm)
 
 def S.kept_asks_as_fresh(k, roots, g):
   match k:
-    case L.Kept{+f, Some{+ss}}:
-      ask.with(f, roots, Some{ss}, g)
-    case L.Kept{+f, None{}}:
-      ask.with(f, roots, L.Files.scans(f), {==})
-    case L.Kept.last{+f, +ss, +prior, +r}:
-      (+e, +h) = g
-      ask.again(f, ss, prior, r, roots, L.Roots.same(prior, roots), e, h, {==})
-
-def S.a_first_ask_is_fresh(bs, roots):
-  +f = L.Files.indexed(bs)
-  Pair.fst({L.Asked.r(L.Front.ask(L.Kept.first(bs), roots)) == L.Fresh(f, roots) : L.Res}, S.Kept.Good(L.Asked.k(L.Front.ask(L.Kept.first(bs), roots))), S.kept_asks_as_fresh(L.Kept.first(bs), roots, Unit{}))
+    case L.Kept{+f, None{}, _}:
+      Mw.unit.then({L.Asked.r(L.Ask.with(L.Files.scans(f), None{}, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(L.Files.scans(f), None{}, f, roots))),
+        g, ask.none(L.Files.scans(f), f, roots, {==}))
+    case L.Kept{+f, Some{+ss}, me}:
+      (+hscans, hm) = g
+      ask.some(me, f, ss, roots, hscans, hm)

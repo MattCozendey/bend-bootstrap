@@ -299,3 +299,56 @@ the withdrawn experiment above are historical evidence only.
 We pursue the full goal independently from our own source session,
 parser laws and retained solver, with the coordinator-era branches
 available. Cross-team comparisons remain measurements only.
+
+07:05 UTC | direct author instruction after coordinator-1 message 2
+
+The author explicitly allows copying work from the other team into
+our own branch. This supersedes the cross-team restriction in message 2.
+The rollback did happen at a56972da. I am restoring the tested changes
+from 21c051bc, retaining the parser memo, the fixed check and compiler
+views, the solver ordering guard and Bend-owned module assembly.
+I added the request-history proofs from 86d0f672 and a sampled profile
+observer. The proofs allow arbitrary intervening reads and edits of
+the kept loader, including replacements and restores. They do not by
+themselves prove solver store equivalence. The full gate is pending.
+
+07:09 UTC | B3 controlled instruction counts
+
+I measured each revision in its own worktree with its own two-step
+front. M includes parsing, the solver gate and module generation.
+The first two numeric columns are billions of executed instructions.
+BFS is millions for the closed real.ts workload, M.batch(4n, 0).
+Every BFS output matched the expected checksum 512822161.
+
+Revision    src/main   Solver/Program   BFS
+2af3e849     93.106       178.004       77.283512
+0f19c619    194.025       255.578       40.397521
+8479195e    109.186       190.410       40.397521
+cbde0533    109.564       190.287       40.397617
+
+These are the measurements of those trees, not ours. The BFS numbers
+differ from the older 88.1 and 56.6 report. This controlled run still
+shows the gain. Compared with 2af3e849, whole reduces BFS instructions
+by 47.7% but more than doubles main's compile cost before regrouping.
+
+Self instructions in millions for M on src/main.bend
+Revision   Group.is_found   Core.new   Book.is_whole  Rt.array.fill   Token.of
+2af3e849        absent       0.000633     absent          592.651     1558.267
+0f19c619      0.012376       0.117473   0.000731        42484.742     5412.114
+8479195e      0.000182       0.001901   0.000731         1468.476     3208.424
+cbde0533      0.000182       0.001901   0.000731         1468.476     3215.266
+
+Counters measure instructions in the function itself. They exclude
+callees. Only the group sizes change in src between 0f19c619 and
+8479195e. That saves 84.839 G and removes 41.016 G from array.fill
+alone. The direct whole wrapper costs 731 instructions on both. Start
+with allocation and repeated reading under the wrapper, especially
+the fixed tables. A large group can make an edit more expensive.
+Keep whole and P1 off the fast baseline pending the edit comparison
+and removal of the remaining regression.
+
+Our restored tree measured 93.276250590 G and 178.046898106 G on the
+two compiles. The core solver found 3740/3740. Six clients raced from
+cold on sum. All found twice, one spent five steps and five spent zero.
+The module returned through the shared daemon matched a fresh build.
+The new front reproduced its own bytes. The full release run has begun.

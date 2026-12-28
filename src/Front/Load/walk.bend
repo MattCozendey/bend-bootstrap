@@ -13,8 +13,8 @@ import ./impl.bend as L
 # =====================
 #
 # Two walks of the index of the files go the same way when the same files have a text and each file has the same
-# imports in both: the second keeps the steps of the first, with Mp.at on each scan. The first walk has the texts A and
-# the indexes X. The second has the texts B and indexes Y after the edit.
+# imports in both: after an edit, the second keeps the steps of the first, with Mp.at on each scan. The first walk has
+# the texts A and the indexes X, and the second the texts B and the indexes Y.
 
 def Txs() -> Data:
   Nm.Trie<X.Pack>
@@ -26,8 +26,8 @@ def Fxs() -> Data:
 type Mp is Data:
   Mp.with{path: X.Bytes, xs: List<&2, I.Item>}
 
+# the texts al with the indexes fx, before and after the file path gets the bytes bs, with the index x
 type Cf is Data:
-  # the texts al with the indexes fx, before and after the file path gets the bytes bs, with the index x
   Cf.edit{al: Nm.Trie<X.Pack>, fx: Nm.Trie<L.Fix>, path: X.Bytes, bs: X.Bytes, x: L.Fix}
 
 def Cf.A(c: Cf) -> Txs():

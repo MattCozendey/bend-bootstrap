@@ -1,21 +1,41 @@
 import Base
 import ../Text/impl.bend as X
+import ../../Compiler/Names/impl.bend as Nm
+import ../Term/impl.bend as T
 import ./impl.bend as L
+import ./reach.bend as R
 
 # What a session keeps: its law
 # =============================
 #
-# A state is good when the steps that it keeps, if any, are the ones that the walk of the index gives for its files. A
-# first state keeps none. A retained answer must be the fresh answer to exactly its stored roots.
+# A state is good when the steps that it keeps, if any, are the ones that the walk of the index gives for its files, and
+# what it keeps of the reach is what the reach finds for them. A first state keeps none.
+
+# a kept edge list is the one that a walk finds
+def Edge.Good(m: Maybe<&2, List<&2, U32>>, es: List<&2, U32>) -> Type:
+  match m:
+    case None{}:
+      Unit
+    case Some{e}:
+      {e == es : List<&2, U32>}
+
+# a kept memo of the reach is the one of the steps ss, but for the edges that it has met, and each of these is the one
+# that a walk finds
+def Memo.Good(me: Maybe<&2, R.Memo>, ss: List<&2, L.Step>, texts: Nm.Trie<X.Pack>) -> Type:
+  match me:
+    case None{}:
+      Unit
+    case Some{R.Memo{b, files, fs, edges}}:
+      {R.Memo.ok(R.Memo{b, files, fs, T.Tip{}}) == True{} : Bool} &
+        ({R.Memo{b, files, fs, T.Tip{}} == R.Memo.of(L.Steps.scans(ss)) : R.Memo} &
+          (@+i: U32 -> Edge.Good(T.Tab.get(List<&2, U32>, edges, i), R.Edges.of(R.Memo.of(L.Steps.scans(ss)), texts, i))))
 
 def Kept.Good(k: L.Kept) -> Type:
   match k:
-    case L.Kept{_, None{}}:
+    case L.Kept{_, None{}, _}:
       Unit
-    case L.Kept{f, Some{ss}}:
-      {L.Files.scans(f) == Some{ss} : Maybe<&2, List<&2, L.Step>>}
-    case L.Kept.last{f, ss, roots, r}:
-      {L.Files.scans(f) == Some{ss} : Maybe<&2, List<&2, L.Step>>} & {r == L.Fresh(f, roots) : L.Res}
+    case L.Kept{f, Some{ss}, me}:
+      {L.Files.scans(f) == Some{ss} : Maybe<&2, List<&2, L.Step>>} & Memo.Good(me, ss, L.Files.all(f))
 
 # LAW, a parse with kept files gives what a fresh one gives: for a good state k, a request for the names roots gives the
 # declarations that a fresh front gives for the files of k, and the state after it is good

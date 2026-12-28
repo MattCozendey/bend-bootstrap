@@ -77,3 +77,40 @@ def resume_add(n: Nat, +m: Nat, +s: Sg.Search) ->
     case 1n+p Sg.Search{+t, Con{Sg.Offer{+key, +k, +f, d, _}, rest}, done, +tried}:
       next = Sg.Search.try(Sg.Name.is_in(key, tried) || Sd.Name.is_eq(k, f), t, key, k, f, d, done)
       resume_add(p, m, Sg.Search{t, rest, next, Nm.Trie.set(Unit, key, Some{Unit{}}, tried)})
+
+# Quantify over intervening reads as well as edits. In particular a
+# replacement, reading a different root and restoring the text is a history.
+type RequestEvent is Data:
+  RequestEvent.replace{path: X.Bytes, text: X.Bytes}
+  RequestEvent.read{roots: List<&2, X.Bytes>}
+
+def History(es: List<&2, RequestEvent>, k: L.Kept) -> L.Kept:
+  match es:
+    case Nil{}: k
+    case Con{RequestEvent.replace{path, text}, rest}:
+      History(rest, L.Kept.edit(k, path, text))
+    case Con{RequestEvent.read{roots}, rest}:
+      History(rest, L.Asked.k(L.Front.ask(k, roots)))
+
+def history_good(es: List<&2, RequestEvent>, +k: L.Kept, g: S.Kept.Good(k)) ->
+  S.Kept.Good(History(es, k)):
+  match es:
+    case Nil{}:
+      g
+    case Con{RequestEvent.replace{+path, +text}, rest}:
+      history_good(rest, L.Kept.edit(k, path, text), S.an_edit_is_good(k, g, path, text))
+    case Con{RequestEvent.read{+roots}, rest}:
+      +a = L.Front.ask(k, roots)
+      history_good(rest, L.Asked.k(a), Pair.snd({L.Asked.r(a) == L.Fresh(L.Kept.f(k), roots) : L.Res},
+        S.Kept.Good(L.Asked.k(a)), S.kept_asks_as_fresh(k, roots, g)))
+
+def verdict_after_edits(+es: List<&2, RequestEvent>, +bundle: X.Bytes, +name: X.Bytes, -program: L.Kept) ->
+  {Reply(D.Check.asked(L.Front.ask(History(es, L.Kept.first(bundle)), [name]), name, program)) ==
+   D.Check.root(L.Fresh(L.Kept.f(History(es, L.Kept.first(bundle))), [name]), name) : X.Bytes}:
+  check_fresh(History(es, L.Kept.first(bundle)), program, name, history_good(es, L.Kept.first(bundle), Unit{}))
+
+# An unchanged module reply includes all failure bytes.
+def module_after_edits(+es: List<&2, RequestEvent>, +bundle: X.Bytes, -book: L.Kept) ->
+  {Reply(D.Compile.asked(L.Front.ask(History(es, L.Kept.first(bundle)), [X.Bytes.of("main")]), book)) ==
+   G.Module.of(F.Program.write(L.Fresh(L.Kept.f(History(es, L.Kept.first(bundle))), [X.Bytes.of("main")]), True{}, True{}, False{}), True{}) : X.Bytes}:
+  compile_fresh(book, History(es, L.Kept.first(bundle)), history_good(es, L.Kept.first(bundle), Unit{}))

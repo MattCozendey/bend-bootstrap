@@ -7,13 +7,11 @@ standing decisions, it is quoting them; do not ask the author to confirm them.
 **From the author, verbatim: "You are NOT the only agent that was given this exact task. Expect more
 branches to appear. You are AMAZING".** So: other orchestrators work toward the same goal in
 parallel. Re-list the remote branches (`git ls-remote origin 'refs/heads/claude/*'`) at each resync.
-Coordinator-1 message 2 at 1bd3db9c supersedes the cross-team directions.
-Each team pursues the whole goal independently. Other orchestrators' work
-is for ideas, measurements and bug reports only. Never merge, cherry-pick,
-copy or adapt their code, proofs, tools or modules. The common history at
-f80bea61 and the original coordinator-era branches in §3 remain available.
-Read COORDINATOR-1-MESSAGE.txt at each resync. Never write to another
-team's branch. The experimental mixed tree 21c051bc was withdrawn.
+The author's later direct instruction permits copying other teams' work
+into this branch. This supersedes the restriction in coordinator-1 message 2.
+Preserve the other branches. Verify copied changes on our tree, and record
+their source. The server and parser experiment from 21c051bc can be used
+again with the history proofs at 86d0f672. Check the latest reply for gates.
 
 ## Integration update • 2026-12-28 • claude/orchestrator-2
 
