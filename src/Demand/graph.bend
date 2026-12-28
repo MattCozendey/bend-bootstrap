@@ -169,10 +169,11 @@ def Memo.ensure(k: L.Kept) -> Maybe<&2, R.Memo>:
     case L.Kept{f, None{}, None{}}:
       Maybe.map(&2, List<&2, L.Step>, R.Memo, ss => R.Memo.of(L.Steps.scans(ss)), L.Files.scans(f))
 
-def Memo.with(k: L.Kept, m: R.Memo) -> L.Kept:
+# keeps m only when the front would keep it
+def Memo.with(k: L.Kept, +m: R.Memo) -> L.Kept:
   match k:
-    case L.Kept{f, ss, _}:
-      L.Kept{f, ss, Some{m}}
+    case L.Kept{f, ss, me}:
+      L.Kept{f, ss, Bool.pick(Maybe<&2, R.Memo>, R.Memo.ok(m), Some{m}, me)}
 
 def Memo.edges(m: R.Memo) -> Adj():
   match m:
