@@ -1809,6 +1809,27 @@ def clear(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {U32.and(Em.Hi(k, f), 4
      tag.clear(a, g)
      : {U32.and(Em.Hi(Kd(a), Fl(g)), 4294967215) == Em.Hi(Kd(a), U32.and(Fl(g), 47)) : U32}))
 
+# The mask without the bit of one owner
+# --------------------------------------
+
+def tag.no_u(+a: Word(25n), +f: Word(7n)) -> {U32.and(Tag(a, f), 4294967231) == Tag(a, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63)))) : U32}:
+  %Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, f, a), W.cat(7n, 25n, Sd.Word.low(7n, 25n, H.bits(63)), W.ones(25n))), W.cat(7n, 25n, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63))), Word.and(25n, a, W.ones(25n))), W.and.cat(7n, 25n, f, Sd.Word.low(7n, 25n, H.bits(63)), a, W.ones(25n))) :
+    {U32{_} == Tag(a, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63)))) : U32}
+  Equal.cong(Word(25n), U32, x => U32{W.cat(7n, 25n, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63))), x)}, Word.and(25n, a, W.ones(25n)), a, W.and.ones(25n, a))
+
+def fl.no_u(+f: Word(7n)) -> {U32.and(Fl(f), 63) == Fl(Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63)))) : U32}:
+  %Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, f, Word.zero(25n)), W.cat(7n, 25n, Sd.Word.low(7n, 25n, H.bits(63)), Word.zero(25n))), W.cat(7n, 25n, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63))), Word.and(25n, Word.zero(25n), Word.zero(25n))), W.and.cat(7n, 25n, f, Sd.Word.low(7n, 25n, H.bits(63)), Word.zero(25n), Word.zero(25n))) :
+    {U32{_} == Fl(Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63)))) : U32}
+  {==}
+
+def no_u(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {U32.and(Em.Hi(k, f), 4294967231) == Em.Hi(k, U32.and(f, 63)) : U32}:
+  both(k, f, x => y => {U32.and(Em.Hi(x, y), 4294967231) == Em.Hi(x, U32.and(y, 63)) : U32}, hk, hf, a => g =>
+    (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {U32.and(_, 4294967231) == Em.Hi(Kd(a), U32.and(Fl(g), 63)) : U32};
+     %Equal.sym(U32, U32.and(Fl(g), 63), Fl(Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63)))), fl.no_u(g)) : {U32.and(Tag(a, g), 4294967231) == Em.Hi(Kd(a), _) : U32};
+     %Equal.sym(U32, Em.Hi(Kd(a), Fl(Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63))))), Tag(a, Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63)))), hi.tag(a, Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63))))) : {U32.and(Tag(a, g), 4294967231) == _ : U32};
+     tag.no_u(a, g)
+     : {U32.and(Em.Hi(Kd(a), Fl(g)), 4294967231) == Em.Hi(Kd(a), U32.and(Fl(g), 63)) : U32}))
+
 # Counts
 # ------
 

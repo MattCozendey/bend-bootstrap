@@ -231,6 +231,55 @@ def right.in(+s: Nat, +j: Nat, p: Tops(), +h: {Nt.Flat.fits(s, 1n+j) == True{} :
 def right(+s: Nat, +j: Nat, +h: {Nt.Flat.fits(s, 1n+j) == True{} : Bool}, +g: {Nt.Flat.fits(Nat.add(Nt.Flat.size(j), s), j) == True{} : Bool}) -> {U32.add(Em.Hi(Em.Flat.kind(s, 1n+j), 16), Step(1n+j)) == Em.Hi(Em.Flat.kind(Nat.add(Nt.Flat.size(j), s), j), 16) : U32}:
   right.in(s, j, tops(), h, g)
 
+# the same for an array with the bit of one owner (flags 80)
+def up80(+q: Nat, +n: Nat) -> {Fn.Up80(Nat.add(q, n)) == Nat.add(Q.times2(7n, q), Fn.Up80(n)) : Nat}:
+  %Equal.sym(Nat, Q.times2(7n, Nat.add(q, n)), Nat.add(Q.times2(7n, q), Q.times2(7n, n)), A.times2.add(7n, q, n)) : {Nat.add(_, 80n) == Nat.add(Q.times2(7n, q), Fn.Up80(n)) : Nat}
+  K.add.assoc(Q.times2(7n, q), Q.times2(7n, n), 80n)
+
+def left80.of(+t: Nat, +u: Nat, +z: Nat, +s: Nat, +j: Nat, p: Fn.Top(t, u, z), +h: {Nt.Flat.fits(s, 1n+j) == True{} : Bool}, +g: {Nt.Flat.fits(s, j) == True{} : Bool}) -> {U32.sub(Em.Hi(Em.Flat.kind(s, 1n+j), 80), Step(1n+j)) == Em.Hi(Em.Flat.kind(s, j), 80) : U32}:
+  (a, b) = p
+  (+e, c) = b
+  +q = Nt.Flat.size(j)
+  +n = Fn.Num(t, s, j)
+  %Equal.sym(U32, Em.Hi(Em.Flat.kind(s, 1n+j), 80), U.U(Fn.Up80(Fn.Num(t, s, 1n+j))), Fn.hi80(t, s, 1n+j, e, h)) : {U32.sub(_, Step(1n+j)) == Em.Hi(Em.Flat.kind(s, j), 80) : U32}
+  %Equal.sym(U32, Em.Hi(Em.Flat.kind(s, j), 80), U.U(Fn.Up80(n)), Fn.hi80(t, s, j, e, g)) : {U32.sub(U.U(Fn.Up80(Fn.Num(t, s, 1n+j))), Step(1n+j)) == _ : U32}
+  %Equal.sym(U32, Step(1n+j), U.U(Q.times2(7n, q)), step(j)) : {U32.sub(U.U(Fn.Up80(Fn.Num(t, s, 1n+j))), _) == U.U(Fn.Up80(n)) : U32}
+  %Equal.sym(Nat, Fn.Num(t, s, 1n+j), Nat.add(q, n), num.less(t, s, j)) : {U32.sub(U.U(Fn.Up80(_)), U.U(Q.times2(7n, q))) == U.U(Fn.Up80(n)) : U32}
+  %Equal.sym(Nat, Fn.Up80(Nat.add(q, n)), Nat.add(Q.times2(7n, q), Fn.Up80(n)), up80(q, n)) : {U32.sub(U.U(_), U.U(Q.times2(7n, q))) == U.U(Fn.Up80(n)) : U32}
+  %Equal.sym(U32, U32.sub(U.U(Nat.add(Q.times2(7n, q), Fn.Up80(n))), U.U(Q.times2(7n, q))), U.U(Nat.sub(Nat.add(Q.times2(7n, q), Fn.Up80(n)), Q.times2(7n, q))), U.sub(Nat.add(Q.times2(7n, q), Fn.Up80(n)), Q.times2(7n, q), K.le.add(Q.times2(7n, q), Fn.Up80(n)))) : {_ == U.U(Fn.Up80(n)) : U32}
+  Equal.cong(Nat, U32, x => U.U(x), Nat.sub(Nat.add(Q.times2(7n, q), Fn.Up80(n)), Q.times2(7n, q)), Fn.Up80(n), K.sub.add(Q.times2(7n, q), Fn.Up80(n)))
+
+def right80.of(+t: Nat, +u: Nat, +z: Nat, +s: Nat, +j: Nat, p: Fn.Top(t, u, z), +h: {Nt.Flat.fits(s, 1n+j) == True{} : Bool}, +g: {Nt.Flat.fits(Nat.add(Nt.Flat.size(j), s), j) == True{} : Bool}) -> {U32.add(Em.Hi(Em.Flat.kind(s, 1n+j), 80), Step(1n+j)) == Em.Hi(Em.Flat.kind(Nat.add(Nt.Flat.size(j), s), j), 80) : U32}:
+  (a, b) = p
+  (+e, c) = b
+  +q = Nt.Flat.size(j)
+  +n = Fn.Num(t, s, 1n+j)
+  %Equal.sym(U32, Em.Hi(Em.Flat.kind(s, 1n+j), 80), U.U(Fn.Up80(n)), Fn.hi80(t, s, 1n+j, e, h)) : {U32.add(_, Step(1n+j)) == Em.Hi(Em.Flat.kind(Nat.add(q, s), j), 80) : U32}
+  %Equal.sym(U32, Em.Hi(Em.Flat.kind(Nat.add(q, s), j), 80), U.U(Fn.Up80(Fn.Num(t, Nat.add(q, s), j))), Fn.hi80(t, Nat.add(q, s), j, e, g)) : {U32.add(U.U(Fn.Up80(n)), Step(1n+j)) == _ : U32}
+  %Equal.sym(U32, Step(1n+j), U.U(Q.times2(7n, q)), step(j)) : {U32.add(U.U(Fn.Up80(n)), _) == U.U(Fn.Up80(Fn.Num(t, Nat.add(q, s), j))) : U32}
+  %Equal.sym(Nat, Fn.Num(t, Nat.add(q, s), j), Nat.add(q, n), num.more(t, s, j)) : {U32.add(U.U(Fn.Up80(n)), U.U(Q.times2(7n, q))) == U.U(Fn.Up80(_)) : U32}
+  %Equal.sym(Nat, Fn.Up80(Nat.add(q, n)), Nat.add(Q.times2(7n, q), Fn.Up80(n)), up80(q, n)) : {U32.add(U.U(Fn.Up80(n)), U.U(Q.times2(7n, q))) == U.U(_) : U32}
+  %K.add.comm(Fn.Up80(n), Q.times2(7n, q)) : {U32.add(U.U(Fn.Up80(n)), U.U(Q.times2(7n, q))) == U.U(_) : U32}
+  U.add(Fn.Up80(n), Q.times2(7n, q))
+
+def left80.in(+s: Nat, +j: Nat, p: Tops(), +h: {Nt.Flat.fits(s, 1n+j) == True{} : Bool}, +g: {Nt.Flat.fits(s, j) == True{} : Bool}) -> {U32.sub(Em.Hi(Em.Flat.kind(s, 1n+j), 80), Step(1n+j)) == Em.Hi(Em.Flat.kind(s, j), 80) : U32}:
+  (+t, q) = p
+  (+u, r) = q
+  (+z, f) = r
+  left80.of(t, u, z, s, j, f, h, g)
+
+def right80.in(+s: Nat, +j: Nat, p: Tops(), +h: {Nt.Flat.fits(s, 1n+j) == True{} : Bool}, +g: {Nt.Flat.fits(Nat.add(Nt.Flat.size(j), s), j) == True{} : Bool}) -> {U32.add(Em.Hi(Em.Flat.kind(s, 1n+j), 80), Step(1n+j)) == Em.Hi(Em.Flat.kind(Nat.add(Nt.Flat.size(j), s), j), 80) : U32}:
+  (+t, q) = p
+  (+u, r) = q
+  (+z, f) = r
+  right80.of(t, u, z, s, j, f, h, g)
+
+def left80(+s: Nat, +j: Nat, +h: {Nt.Flat.fits(s, 1n+j) == True{} : Bool}, +g: {Nt.Flat.fits(s, j) == True{} : Bool}) -> {U32.sub(Em.Hi(Em.Flat.kind(s, 1n+j), 80), Step(1n+j)) == Em.Hi(Em.Flat.kind(s, j), 80) : U32}:
+  left80.in(s, j, tops(), h, g)
+
+def right80(+s: Nat, +j: Nat, +h: {Nt.Flat.fits(s, 1n+j) == True{} : Bool}, +g: {Nt.Flat.fits(Nat.add(Nt.Flat.size(j), s), j) == True{} : Bool}) -> {U32.add(Em.Hi(Em.Flat.kind(s, 1n+j), 80), Step(1n+j)) == Em.Hi(Em.Flat.kind(Nat.add(Nt.Flat.size(j), s), j), 80) : U32}:
+  right80.in(s, j, tops(), h, g)
+
 def from.in(+s: Nat, +k: Nat, p: Tops(), +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {Fl(Em.Flat.kind(s, k)) == U.U(s) : U32}:
   (+t, q) = p
   (+u, r) = q

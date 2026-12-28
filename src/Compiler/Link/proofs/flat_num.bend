@@ -240,3 +240,30 @@ def hi(+t: Nat, +s: Nat, +k: Nat, +e: {U32.from_nat(t) == 16777216 : U32}, +h: {
   %Equal.sym(U32, Em.Flat.kind(s, k), U.U(Num(t, s, k)), kind(t, s, k, e, h)) : {U32.add(U32.shln(_, 7n), 16) == U.U(Up(Num(t, s, k))) : U32}
   %Equal.sym(U32, U32.shln(U.U(Num(t, s, k)), 7n), U.U(Q.times2(7n, Num(t, s, k))), Q.u32.shl(7n, Num(t, s, k))) : {U32.add(_, 16) == U.U(Up(Num(t, s, k))) : U32}
   U.add(Q.times2(7n, Num(t, s, k)), 16n)
+
+# the same for an array with the bit of one owner (flags 80)
+def Eighty() -> Word(7n):
+  Sd.Word.low(7n, 25n, H.bits(80))
+
+def hi80.sum.of(+a: Word(25n)) -> {Em.Hi(Tg.Kd(a), 80) == U32.add(U32.shln(Tg.Kd(a), 7n), 80) : U32}:
+  %Equal.sym(U32, U32.shln(Tg.Kd(a), 7n), Tg.Tag(a, Word.zero(7n)), Tg.kd.shl(a)) : {U32.or(_, 80) == U32.add(_, 80) : U32}
+  %Equal.sym(U32, U32.or(Tg.Tag(a, Word.zero(7n)), Tg.Fl(Eighty())), Tg.Tag(a, Eighty()), Tg.tag.or(a, Word.zero(7n), Eighty())) : {_ == U32.add(Tg.Tag(a, Word.zero(7n)), 80) : U32}
+  Equal.cong(Word(32n), U32, x => U32{x}, W.cat(7n, 25n, Eighty(), a), Word.adc(32n, W.cat(7n, 25n, Word.zero(7n), a), W.cat(7n, 25n, Eighty(), Word.zero(25n)), False{}, False{}),
+    (%Equal.sym(Word(32n), Word.adc(32n, W.cat(7n, 25n, Word.zero(7n), a), W.cat(7n, 25n, Eighty(), Word.zero(25n)), False{}, False{}), W.cat(7n, 25n, Eighty(), Word.adc(25n, a, Word.zero(25n), False{}, False{})),
+        W.adc.cat(7n, 25n, Word.zero(7n), Eighty(), a, Word.zero(25n), False{}, False{})) : {W.cat(7n, 25n, Eighty(), a) == _ : Word(32n)};
+      %Equal.sym(Word(25n), Word.adc(25n, a, Word.zero(25n), False{}, False{}), a, W.adc.zero(25n, a)) : {W.cat(7n, 25n, Eighty(), a) == W.cat(7n, 25n, Eighty(), _) : Word(32n)};
+      {==}))
+
+def hi80.sum(+x: U32, p: Sigma<&2, &2, Word(25n), a => {x == Tg.Kd(a) : U32}>) -> {Em.Hi(x, 80) == U32.add(U32.shln(x, 7n), 80) : U32}:
+  (+a, +e) = p
+  %Equal.sym(U32, x, Tg.Kd(a), e) : {Em.Hi(_, 80) == U32.add(U32.shln(_, 7n), 80) : U32}
+  hi80.sum.of(a)
+
+def Up80(+n: Nat) -> Nat:
+  Nat.add(Q.times2(7n, n), 80n)
+
+def hi80(+t: Nat, +s: Nat, +k: Nat, +e: {U32.from_nat(t) == 16777216 : U32}, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {Em.Hi(Em.Flat.kind(s, k), 80) == U.U(Up80(Num(t, s, k))) : U32}:
+  %Equal.sym(U32, Em.Hi(Em.Flat.kind(s, k), 80), U32.add(U32.shln(Em.Flat.kind(s, k), 7n), 80), hi80.sum(Em.Flat.kind(s, k), Tg.kd.of(Em.Flat.kind(s, k), Ft.few(s, k, h)))) : {_ == U.U(Up80(Num(t, s, k))) : U32}
+  %Equal.sym(U32, Em.Flat.kind(s, k), U.U(Num(t, s, k)), kind(t, s, k, e, h)) : {U32.add(U32.shln(_, 7n), 80) == U.U(Up80(Num(t, s, k))) : U32}
+  %Equal.sym(U32, U32.shln(U.U(Num(t, s, k)), 7n), U.U(Q.times2(7n, Num(t, s, k))), Q.u32.shl(7n, Num(t, s, k))) : {U32.add(_, 80) == U.U(Up80(Num(t, s, k))) : U32}
+  U.add(Q.times2(7n, Num(t, s, k)), 80n)
