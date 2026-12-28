@@ -28,7 +28,7 @@ def Held(f: Nat, +st: Eg.Engine) -> Bd.Known:
 
 # what our solver says of the book ds
 def Fd(+ds: List<&2, Bk.Def>) -> Bool:
-  Fx.Book.is_found(Fx.Trie.steps(Bd.Defs.of(ds)), ds)
+  Bd.Known.found(Bd.Known.of(0n, ds))
 
 # Name by name
 # ------------

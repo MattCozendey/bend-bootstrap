@@ -736,10 +736,10 @@ def Answer.kept(a: Answer) -> Kept:
     case Answer{_, ke}:
       ke
 
-def Told.answer(x: Told, k: U32, ls: Nm.Trie<Fx.Link>) -> Answer:
+def Told.answer(x: Told, w: Bool, k: U32, ls: Nm.Trie<Fx.Link>) -> Answer:
   match x:
     case Told{ok, t}:
-      Answer{ok, Kept{True{}, k, ls, t}}
+      Answer{Bool.and(ok, w), Kept{True{}, k, ls, t}}
 
 # n: the work that the defs ts allow
 def Kept.move(n: Nat, js: List<&2, List<&2, Word(8n)>>, ts: Nm.Trie<Bk.Def>, +ke: Kept) -> Answer:
@@ -749,16 +749,17 @@ def Kept.move(n: Nat, js: List<&2, List<&2, Word(8n)>>, ts: Nm.Trie<Bk.Def>, +ke
     case 1n+p:
       +k = U32.from_nat(1n+p)
       +ls = Kept.links(ke, js, ts)
-      Told.answer(Question.ask(Fx.Links.question(ls), k, Kept.asks(ke, k)), k, ls)
+      +q = Fx.Links.question(ls)
+      Told.answer(Question.ask(q, k, Kept.asks(ke, k)), Fx.Question.whole(q), k, ls)
 
-# whether our solver finds the defs ts. js: the names that may have another def than before. same: they have none. fd:
+# whether our solver finds the defs ts, and their halts hold pairs of Q1. js: the names that may have another def than before. same: they have none. fd:
 # what it said before
 def Facts.move(same: Bool, js: List<&2, List<&2, Word(8n)>>, +ts: Nm.Trie<Bk.Def>, fd: Bool, ke: Kept) -> Answer:
   match same:
     case True{}:
       Answer{fd, ke}
     case False{}:
-      Kept.move(Fx.Trie.steps(ts), js, ts, ke)
+      Kept.move(Bd.Known.work(ts), js, ts, ke)
 
 # Moves
 # -----
