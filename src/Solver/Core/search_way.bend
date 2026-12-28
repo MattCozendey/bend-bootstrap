@@ -142,9 +142,8 @@ def Way.seen(ws: List<&2, Way>, +e: U32) -> Bool:
     case Con{_, rest}:
       Way.seen(rest, e)
 
-# the laws of the entry i and those after it, the ones that end as the goal does. sx, sy, sa, sb, sc: the
-# signatures of x, y and the arguments of x (Entry.fits of search_law.bend)
-def Chain(n: Nat, q: K.Q, +i: U32, +root: U32, +place: U32, +x: U32, +y: U32, +sx: U32, +sy: U32, +sa: U32, +sb: U32, +sc: U32, +most: U32, +out: List<&2, Way>) -> Ways:
+# the laws of the entry i and those after it, the ones that end as the goal does
+def Chain(n: Nat, q: K.Q, +i: U32, +root: U32, +place: U32, +x: U32, +y: U32, +most: U32, +out: List<&2, Way>) -> Ways:
   match n:
     case 0n:
       Ways{q, out}
@@ -163,13 +162,10 @@ def Chain(n: Nat, q: K.Q, +i: U32, +root: U32, +place: U32, +x: U32, +y: U32, +s
         # variable is
         K.On(Ways, Lw.End.first(q, c), q => +first =>
         K.If(Ways, Bool.or(U32.is_lt(place, at), Bool.or(Way.seen(out, S.Ref.ref(k)), Bool.and(U32.is_zero(y), S.Ref.is(c, S.K.EQL())))), q,
-          q => Chain(p, q, next, root, place, x, y, sx, sy, sa, sb, sc, most, out),
-          q => K.On(Ways, Lw.Entry.fits(q, i, y, sx, sy, sa, sb, sc), q => +fits =>
-          K.If(Ways, U32.is_zero(fits), q,
-            q => Chain(p, q, next, root, place, x, y, sx, sy, sa, sb, sc, most, out),
-            q => K.Type.of(Ways, q, k, q => +t =>
-            Ways.on(Ways, Rule.ways(q, S.Ref.ref(k), t, c, n, Bool.pick(U32, U32.is_eq(k, root), 1, 0), x, y, out), q => +out =>
-            Chain(p, q, next, root, place, x, y, sx, sy, sa, sb, sc, most, out)))))))))))))))
+          q => Chain(p, q, next, root, place, x, y, most, out),
+          q => K.Type.of(Ways, q, k, q => +t =>
+          Ways.on(Ways, Rule.ways(q, S.Ref.ref(k), t, c, n, Bool.pick(U32, U32.is_eq(k, root), 1, 0), x, y, out), q => +out =>
+          Chain(p, q, next, root, place, x, y, most, out)))))))))))))
 
 # the functions of the context
 def Hyps(vs: List<&2, G.V>, q: K.Q, +x: U32, +y: U32, +out: List<&2, Way>) -> Ways:
@@ -191,10 +187,7 @@ def Rules.head(q: K.Q, +h: U32, +x: U32, +y: U32, +out: List<&2, Way>) -> Ways:
     K.On(Ways, K.Q.get(q, K.Reg.place()), q => +place =>
     K.On(Ways, K.Q.get(q, U32.add(262144, h)), q => +i =>
     K.On(Ways, K.Q.get(q, K.Reg.ways()), q => +most =>
-    K.On(Ways, Cl.Sig.of(q, x), q => +sx =>
-    K.On(Ways, Cl.Sig.of(q, y), q => +sy =>
-    Cl.Args.on(Ways, Cl.Args.of(q, x), q => +sa => +sb => +sc =>
-    Chain(4096n, q, i, root, place, x, y, sx, sy, sa, sb, sc, most, out)))))))))
+    Chain(4096n, q, i, root, place, x, y, most, out))))))
 
 def Is.in(hs: List<&2, U32>, +h: U32) -> Bool:
   match hs:
