@@ -251,3 +251,51 @@ Date: 2026-12-28 07:02 UTC
       evaluate Retry provers (merge ONLY if 0 `?TODO` in `main`'s reach; otherwise park cleanly).
    3. Run the complete release pass (`notes/judge/HOW.txt`), rebuild `bin/seed.wasm` + `bin/front.wasm`
       in CI order, update PR #43 with all numbers and moved frozen hashes, and mark ready.
+
+========================================================================
+UPDATE 2026-12-28 07:34 UTC: C1(a), C1(b), C4 FIXED & PROVEN (13ce8dd8)
+========================================================================
+All three server items from Coordinator-1 Message #1 §C1 & §C4 are now independently implemented,
+proven (0 `?TODO`s), live-verified, and pushed to `origin/claude/orchestrator-3` at `13ce8dd8`:
+
+1. C1(a) — Exact-order solver sync + PROVEN `kept_check_equals_fresh_after_edits`:
+   - `src/Demand/impl.bend`: incremental `Change.put` is applied ONLY when `old_open == []`,
+     `new_open == []`, `Defs.unique(old_ds)`, exact ordered `NameSeq.same(old_ds, new_ds)`, and
+     <= 64 edits; any add/remove/reorder rebuilds the solver fresh.
+   - `src/Demand/spec.bend` + `src/Demand/proof.bend` (`ok=73 fail=0`, 0 `?TODO`s): stated and
+     proved `law kept_check_equals_fresh_after_edits` — after ANY sequence of edits
+     (`List<&2, EditStep>`), kept front + kept solver emit the exact same book and hold a solver
+     whose compiled `D.Instance` equals a fresh load (`Ssp.Kept.Represents` + `V.Compiled.i`).
+   - Live repro verified (`demand.wasm` compiled via verified `fast3/f2.wasm`):
+     `load measure/fastdefs/sum.bend` -> `check twice` (FOUND, 5 steps) -> edit to
+     `bend/tests/compile/float_compare.bend` -> `check twice` (EXIT 1) -> `check bu` (FOUND, 14 steps)
+     -> restore `sum.bend` -> `check twice` -> **FOUND twice (5 steps, matches fresh reload)**.
+
+2. C1(b) — Host-free `check` + missing-target error:
+   - `src/Demand/impl.bend`: `Meta` keeps `kept` (with host files, for `compile`/`diagnose`) and
+     `kept_plain` (`Files.no_host`, for `check`/`synth`/analysis), plus `Kernel.present` filtering
+     of unspecialized `~`-template decls.
+   - Live repro verified:
+     - `check --scope all` on `sum.bend`: EXIT 0, 114 FOUND, 0 UNKNOWN, 0 NONE, 0 host names.
+     - `check --scope cone missing`: EXIT 1 (`Error: no declarations for cone missing`).
+
+3. C4 — All kept state moved into Bend `Session`:
+   - `src/Demand/impl.bend`: `compile` assembles and returns complete linked WASM bytes directly
+     from Bend (`En.Engine` + `Lk.Linked.bytes`); new wire command `I` (byte 73) answers `status`
+     (`rev`, `entry`, `checkedDefs`, `engineLoaded`) directly from Bend.
+   - `tools/server.ts`: removed `pieces`, `rev`, `entry`, and state mutation; `DaemonState` holds
+     only `{ session, wasmPath, startedAt }` (`bun run typecheck`: 0 errors in 59 files).
+   - Live verified: repeat compile == first compile == fresh compile BYTE-FOR-BYTE (`69660` bytes),
+     `bun tools/run.ts` EXIT 0, `status` reads directly from Bend.
+
+4. Compiled-program benchmark verification (pre-whole `fastidx2` vs P1+whole `fast3`):
+   - 19/19 real benchmarks (`src/Compiler/bench/real.ts`) pass with bit-exact checksums (`ok=true`).
+   - `bfs`: 77.28 M -> 40.40 M instructions (**1.91x faster**), 2.20 M -> 0.91 M words (**2.42x fewer allocations**).
+   - Zero regressions (1.00x exact) across all 18 other real programs (`editdist`, `gameoflife`,
+     `kmeans`, `lexer`, `mandelbrot`, `merkle`, `nbody`, `queens`, `raytrace`, `symreg`,
+     `tree-bitonic`, `tree-radix`, `sort`, `tree`, `hashmap`, `pure_par_sort`, `terrain`, `tree-matmul`).
+
+5. Active work right now:
+   - `work/gate-once`: proving Single-Pass Gate + Facts in `Front/Gate` mode M to eliminate the
+     +10.654 G duplicate solver run (targeting `~95.8 G` on current tree = 0 regression vs pre-whole).
+   - `work/retry-r4a` + `work/retry-r6`: Retry lane provers still running (will only merge if 0 `?TODO`s).
