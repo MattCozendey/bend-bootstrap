@@ -1,5 +1,6 @@
 import Base
 import ../../Shared/shared.bend as Sd
+import ../../Compiler/Names/impl.bend as Nm
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Emit/kernel.bend as Kr
@@ -7,125 +8,76 @@ import ../Emit/kernel.bend as Kr
 # Compact
 # =======
 #
-# The compact bytes of the book of the kernel's defs (../../Solver/Program/compact.bend reads them, and Compact.pack of
-# ../../Solver/Compact.lean writes the same). One walk goes over the defs, the last one first, and in each def over its name,
-# its type and its body. A name, or a term but Efq and Rfl, that the walk met before goes out as the number that it got there;
-# else it goes out in full, and gets the next number at its end. A term is known by its tag, its quantity, the numbers of its
-# parts and its names, so its number is the one that the table of terms gives it.
+# The compact bytes of the book of the kernel's defs (../../Solver/Program/compact.bend reads them): the bytes of Write.book
+# with one byte for a token whose argument is 0, where a name or a term that comes again is a part where it first comes,
+# and the number of that part where it comes after. They are what Compact.pack (../../Solver/Compact.lean) gives.
+#
+# A term is first numbered by what it is, so two terms that are the same have one number. Then two walks go over the defs,
+# the last one first, and in each def over its name, its type and its body, a term before its parts. The first one finds the
+# names and the terms that come again where the walk meets them; the second one writes.
 
-# Bytes
+# Terms
 # -----
 
-# the token of a letter, and the first byte of the longest number and of a name
-def Tag.letter() -> U32: 6
-def Byte.ref4() -> U32: 33
-def Byte.name() -> U32: 34
+# a term of the kernel's book, by the numbers of its parts. A name is its number among the names of the front end
+type An is Data:
+  An.var{i: U32}
+  An.ref{k: U32}
+  An.lab{k: U32}
+  # Efq and Rfl
+  An.leaf{tag: U32}
+  # Typ and Prj
+  An.one{tag: U32, x: Node}
+  # Ann and Min
+  An.two{tag: U32, a: Node, b: Node}
+  # Eql and Rwt
+  An.three{tag: U32, a: Node, b: Node, c: Node}
+  An.lam{q: U32, f: Node}
+  # Let, All, App, Sig and Tup, with their quantity
+  An.quan{tag: U32, q: U32, a: Node, b: Node}
+  An.mat{k: U32, h: Node, m: Node}
+  An.enu{ks: List<&2, U32>}
 
-def Bytes() -> Data:
-  List<&2, Word(8n)>
+# id: the number of the term; size: how many bytes it has without parts
+type Node is Data:
+  Node{id: U32, size: U32, a: An}
 
-def Put(+b: U32, out: Bytes()) -> Bytes():
-  Con{Sd.Byte.from_u32(b), out}
+def Node.id(x: Node) -> U32:
+  match x:
+    case Node{id, _, _}:
+      id
 
-def Put.ref.if(one: Bool, two: Bool, three: Bool, +i: U32, +lo: U32, +mid: U32, +hi: U32, out: Bytes()) -> Bytes():
-  match one two three:
-    case True{} _ _:
-      Put(U32.add(64, i), out)
-    case False{} True{} _:
-      Put(lo, Put(U32.add(128, mid), out))
-    case False{} False{} True{}:
-      Put(lo, Put(mid, Put(U32.add(192, hi), out)))
-    case False{} False{} False{}:
-      Put(lo, Put(mid, Put(hi, Put(Byte.ref4, out))))
-
-# the number i, in the fewest bytes, before out (which has the last byte first)
-def Put.ref(+i: U32, out: Bytes()) -> Bytes():
-  +lo = U32.and(i, 255)
-  +mid = U32.and(U32.shrn(i, 8n), 255)
-  +hi = U32.shrn(i, 16n)
-  Put.ref.if(U32.is_lt(i, 64), U32.is_lt(i, 16384), U32.is_lt(i, 4194304), i, lo, mid, hi, out)
-
-# the bytes bs, the first one first, before out
-def Put.all(bs: Bytes(), out: Bytes()) -> Bytes():
-  match bs:
-    case Nil{}:
-      out
-    case Con{+b, r}:
-      Put.all(r, Con{b, out})
-
-# a letter token for each byte of bs, the first one first, before out
-def Put.letters(bs: Bytes(), out: Bytes()) -> Bytes():
-  match bs:
-    case Nil{}:
-      out
-    case Con{+b, r}:
-      Put.letters(r, Con{b, Put(Tag.letter, out)})
-
-# State
-# -----
+def Node.size(x: Node) -> U32:
+  match x:
+    case Node{_, size, _}:
+      size
 
 # a key of the table of terms, and its number
 type Entry is Data:
   Entry{key: List<&2, U32>, id: U32}
 
-# tab: the keys by the low bits of their hashes; n: how many numbers there are; names: the number of each name of the front end
-# that has one; out: the bytes, the last one first
+# tab: the keys by their hashes; n: how many terms there are; lens: the size of each name; cand, shared: the terms that the
+# first walk met (and that came again); ncand, nshared: the same for names; parts, nparts: the number of the part of a term
+# and of a name, once it is written; begun, ended: the parts begun and ended in this walk; out: the bytes, the last one first
 type St is Data:
-  St{tab: T.Tab<List<&2, Entry>>, n: U32, names: T.Tab<U32>, out: Bytes()}
+  St{tab: T.Tab<List<&2, Entry>>, n: U32, lens: T.Tab<U32>, cand: T.Tab<Bool>, shared: T.Tab<Bool>, ncand: T.Tab<Bool>,
+    nshared: T.Tab<Bool>, parts: T.Tab<U32>, nparts: T.Tab<U32>, begun: U32, ended: U32, out: List<&2, Word(8n)>}
 
 def St.first() -> St:
-  St{T.Tip{}, 0, T.Tip{}, [Sd.Byte.from_u32(11)]}
+  St{T.Tip{}, 0, T.Tip{}, T.Tip{}, T.Tip{}, T.Tip{}, T.Tip{}, T.Tip{}, T.Tip{}, 0, 0, Nil{}}
 
-def St.out(s: St) -> Bytes():
-  match s:
-    case St{_, _, _, out}:
-      out
+# the most parts that begin in one walk
+def Room() -> U32:
+  8388608
 
-def St.tab(s: St) -> T.Tab<List<&2, Entry>>:
-  match s:
-    case St{tab, _, _, _}:
-      tab
+def Min.term() -> U32:
+  7
 
-def St.names(s: St) -> T.Tab<U32>:
-  match s:
-    case St{_, _, names, _}:
-      names
+def Min.name() -> U32:
+  3
 
-def St.put(+b: U32, s: St) -> St:
-  match s:
-    case St{tab, n, names, out}:
-      St{tab, n, names, Put(b, out)}
-
-# Names
-# -----
-
-def Name.out.if(none: Bool, long: Bool, +k: U32, +L: U32, bs: Bytes(), s: St) -> St:
-  match none long s:
-    case True{} _ St{tab, n, names, out}:
-      St{tab, n, names, Put.letters(bs, Put(5, out))}
-    case False{} True{} St{tab, n, names, out}:
-      St{tab, n, names, Put.letters(bs, Put(5, out))}
-    case False{} False{} St{tab, +n, names, out}:
-      St{tab, U32.add(n, 1), T.Tab.put(U32, names, k, n), Put.all(bs, Put(L, Put(Byte.name, out)))}
-
-# the name k in full, whose bytes, the last one first, are bs: it gets a number when it has from 1 to 255 bytes
-def Name.out(+k: U32, +bs: Bytes(), s: St) -> St:
-  +L = U32.from_nat(List.length(&2, Word(8n), bs))
-  Name.out.if(U32.is_zero(L), U32.is_gt(L, 255), k, L, bs, s)
-
-def Name.of(m: Maybe<&2, U32>, +k: U32, +ns: X.Names, s: St) -> St:
-  match m s:
-    case Some{+i} St{tab, n, names, out}:
-      St{tab, n, names, Put.ref(i, out)}
-    case None{} s:
-      Name.out(k, List.reverse(&2, Word(8n), X.Names.text(ns, k)), s)
-
-# the name k: its number, or itself
-def Name.put(+k: U32, +ns: X.Names, +s: St) -> St:
-  Name.of(T.Tab.get(U32, St.names(s), k), k, ns, s)
-
-# Terms
-# -----
+# Numbers of terms
+# ----------------
 
 def Key.hash(ks: List<&2, U32>, +h: U32) -> U32:
   match ks:
@@ -140,6 +92,7 @@ def Key.same.if(hit: Bool, rest: Unit -> Bool) -> Bool:
       rest(Unit{})
     case False{}:
       False{}
+
 
 def Key.same(a: List<&2, U32>, b: List<&2, U32>) -> Bool:
   match a b:
@@ -157,6 +110,11 @@ def Entries.find.if(hit: Bool, i: U32, rest: Unit -> Maybe<&2, U32>) -> Maybe<&2
     case False{}:
       rest(Unit{})
 
+# what a walk gives: the state and the term
+type Got is Data:
+  Got{s: St, x: Node}
+
+
 def Entries.find(es: List<&2, Entry>, +k: List<&2, U32>) -> Maybe<&2, U32>:
   match es:
     case Nil{}:
@@ -164,40 +122,52 @@ def Entries.find(es: List<&2, Entry>, +k: List<&2, U32>) -> Maybe<&2, U32>:
     case Con{Entry{j, i}, r}:
       Entries.find.if(Key.same(j, k), i, u => Entries.find(r, k))
 
-# what the walk gives: the state, and the number of the term
-type Got is Data:
-  Got{s: St, id: U32}
-
-def Got.state(g: Got) -> St:
-  match g:
-    case Got{s, _}:
-      s
-
-def Got.id(g: Got) -> U32:
-  match g:
-    case Got{_, id}:
-      id
-
-# the end of a term whose key is k and whose tag is tag. before: the bytes before its parts. A term met before goes out as its
-# number, in place of what its parts wrote
-def Got.end.at(m: Maybe<&2, U32>, +k: List<&2, U32>, +h: U32, es: List<&2, Entry>, +tag: U32, before: Bytes(), s: St) -> Got:
+def Got.at(m: Maybe<&2, U32>, +k: List<&2, U32>, +h: U32, es: List<&2, Entry>, +z: U32, +a: An, s: St) -> Got:
   match m s:
-    case Some{+i} St{tab, n, names, _}:
-      Got{St{tab, n, names, Put.ref(i, before)}, i}
-    case None{} St{tab, +n, names, out}:
-      Got{St{T.Tab.put(List<&2, Entry>, tab, h, Con{Entry{k, n}, es}), U32.add(n, 1), names, Put(tag, out)}, n}
+    case Some{i} s:
+      Got{s, Node{i, z, a}}
+    case None{} St{tab, +n, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out}:
+      Got{St{T.Tab.put(List<&2, Entry>, tab, h, Con{Entry{k, n}, es}), U32.add(n, 1), lens, cand, shared, ncand, nshared, parts,
+        nparts, begun, ended, out}, Node{n, z, a}}
 
-def Got.end.of(+es: List<&2, Entry>, +k: List<&2, U32>, +h: U32, +tag: U32, before: Bytes(), s: St) -> Got:
-  Got.end.at(Entries.find(es, k), k, h, es, tag, before, s)
+# the term a, of z bytes, whose key is k, with its number
+def St.tab(s: St) -> T.Tab<List<&2, Entry>>:
+  match s:
+    case St{tab, _, _, _, _, _, _, _, _, _, _, _}:
+      tab
 
-# a bucket of the table goes by the low 22 bits of the hash of the key
-def Got.end(+k: List<&2, U32>, +tag: U32, before: Bytes(), +s: St) -> Got:
+def Got.of.at(+es: List<&2, Entry>, +k: List<&2, U32>, +h: U32, +z: U32, +a: An, s: St) -> Got:
+  Got.at(Entries.find(es, k), k, h, es, z, a, s)
+
+# a bucket of the table of terms, by the low 22 bits of the hash of the key k
+def Got.of(+k: List<&2, U32>, +z: U32, +a: An, +s: St) -> Got:
   +h = U32.and(Key.hash(k, 2166136261), 4194303)
-  Got.end.of(Maybe.default(&2, List<&2, Entry>, T.Tab.get(List<&2, Entry>, St.tab(s), h), Nil{}), k, h, tag, before, s)
+  Got.of.at(Maybe.default(&2, List<&2, Entry>, T.Tab.get(List<&2, Entry>, St.tab(s), h), Nil{}), k, h, z, a, s)
 
-# what Efq and Rfl stand for in a key: they have no number
-def Leaf.efq() -> U32: 4294967294
-def Leaf.rfl() -> U32: 4294967295
+# s, which knows how many bytes the name k has
+def St.lens.at(m: Maybe<&2, U32>, +k: U32, +ns: X.Names, s: St) -> St:
+  match m s:
+    case Some{_} s:
+      s
+    case None{} St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out}:
+      St{tab, n, T.Tab.put(U32, lens, k, U32.from_nat(List.length(&2, Word(8n), X.Names.text(ns, k)))), cand, shared, ncand, nshared,
+        parts, nparts, begun, ended, out}
+
+def St.lens_of(s: St) -> T.Tab<U32>:
+  match s:
+    case St{_, _, lens, _, _, _, _, _, _, _, _, _}:
+      lens
+
+def St.lens(+k: U32, +ns: X.Names, +s: St) -> St:
+  St.lens.at(T.Tab.get(U32, St.lens_of(s), k), k, ns, s)
+
+# how many bytes the name k has, once s knows it
+def St.len(+k: U32, s: St) -> U32:
+  Maybe.default(&2, U32, T.Tab.get(U32, St.lens_of(s), k), 0)
+
+# the compact bytes of the name k, from its size z
+def Name.size(+z: U32) -> U32:
+  U32.add(1, U32.add(z, z))
 
 def Quan.num(q: T.Quan) -> U32:
   match q:
@@ -208,26 +178,67 @@ def Quan.num(q: T.Quan) -> U32:
     case T.Q2{}:
       2
 
-# n succ tokens
-def Put.succs(n: Nat, s: St) -> St:
-  match n:
-    case 0n:
+def Got.state(g: Got) -> St:
+  match g:
+    case Got{s, _}:
       s
-    case 1n+p:
-      Put.succs(p, St.put(4, s))
 
-# the names ks of an Enu, the last one first, each with the token after it
-def Enu.put(ks: List<&2, U32>, +ns: X.Names, s: St) -> St:
+def Got.node(g: Got) -> Node:
+  match g:
+    case Got{_, x}:
+      x
+
+# the term of the one part x
+def Got.one(+tag: U32, g: Got) -> Got:
+  match g:
+    case Got{s, +x}:
+      Got.of([tag, Node.id(x)], U32.add(Node.size(x), 1), An.one{tag, x}, s)
+
+def Got.two(+tag: U32, +a: Node, g: Got) -> Got:
+  match g:
+    case Got{s, +b}:
+      Got.of([tag, Node.id(a), Node.id(b)], U32.add(U32.add(Node.size(a), Node.size(b)), 1), An.two{tag, a, b}, s)
+
+def Got.three(+tag: U32, +a: Node, +b: Node, g: Got) -> Got:
+  match g:
+    case Got{s, +c}:
+      Got.of([tag, Node.id(a), Node.id(b), Node.id(c)], U32.add(U32.add(U32.add(Node.size(a), Node.size(b)), Node.size(c)), 1),
+        An.three{tag, a, b, c}, s)
+
+def Got.lam(+q: U32, g: Got) -> Got:
+  match g:
+    case Got{s, +f}:
+      Got.of([21, q, Node.id(f)], U32.add(Node.size(f), 2), An.lam{q, f}, s)
+
+def Got.quan(+tag: U32, +q: U32, +a: Node, g: Got) -> Got:
+  match g:
+    case Got{s, +b}:
+      Got.of([tag, q, Node.id(a), Node.id(b)], U32.add(U32.add(Node.size(a), Node.size(b)), 2), An.quan{tag, q, a, b}, s)
+
+def Got.mat(+k: U32, +z: U32, +h: Node, g: Got) -> Got:
+  match g:
+    case Got{s, +m}:
+      Got.of([28, k, Node.id(h), Node.id(m)], U32.add(U32.add(U32.add(Node.size(h), Node.size(m)), Name.size(z)), 1),
+        An.mat{k, h, m}, s)
+
+# the bytes of the names ks of an Enu, each with the token after it, once s knows their sizes
+def Enu.size(ks: List<&2, U32>, +s: St) -> U32:
+  match ks:
+    case Nil{}:
+      2
+    case Con{+k, r}:
+      U32.add(Enu.size(r, s), U32.add(Name.size(St.len(k, s)), 1))
+
+def St.lens.all(ks: List<&2, U32>, +ns: X.Names, s: St) -> St:
   match ks:
     case Nil{}:
       s
     case Con{+k, r}:
-      St.put(8, Name.put(k, ns, Enu.put(r, ns, s)))
+      St.lens.all(r, ns, St.lens(k, ns, s))
 
 def Enu.key(+ks: List<&2, U32>) -> List<&2, U32>:
   Con{26, Con{U32.from_nat(List.length(&2, U32, ks)), ks}}
 
-# the place of the variable that has at binders around it, where d are around its use (Kr.Index.book)
 def Index.of(at: Maybe<&2, U32>, d: U32) -> U32:
   match at:
     case Some{at}:
@@ -235,97 +246,322 @@ def Index.of(at: Maybe<&2, U32>, d: U32) -> U32:
     case None{}:
       0
 
-# the term t of the kernel, as Kr.Ker.book(t, ns, e, d) gives it, after the bytes of s, whose out is o
-def Got.ker(t: Kr.Ker, +ns: X.Names, +e: T.Tab<U32>, +d: U32, o: Bytes(), +s: St) -> Got:
+# The walks
+# ---------
+
+# what a walk does next
+type Item is Data:
+  Item.term{x: Node}
+  Item.name{k: U32}
+  # the first walk: the term id has been met
+  Item.cand{id: U32}
+  # the second walk: the byte b; the end of the part of the term id
+  Item.byte{b: U32}
+  Item.end{id: U32}
+
+
+# the term t of the kernel, numbered: e, d as in Kr.Ker.book
+def Got.ker(t: Kr.Ker, +ns: X.Names, +e: T.Tab<U32>, +d: U32, +s: St) -> Got:
   match t:
     case Kr.Ker.use{_, x}:
-      Got.ker(x, ns, e, d, o, s)
+      Got.ker(x, ns, e, d, s)
     case Kr.Ker.var{l}:
       +i = Index.of(T.Tab.get(U32, e, l), d)
-      Got.end([14, i], 14, o, Put.succs(U32.to_nat(i), St.put(3, s)))
+      Got.of([14, i], U32.add(i, 2), An.var{i}, s)
     case Kr.Ker.ref{+k}:
-      Got.end([15, k], 15, o, Name.put(k, ns, s))
+      +s = St.lens(k, ns, s)
+      Got.of([15, k], U32.add(Name.size(St.len(k, s)), 1), An.ref{k}, s)
     case Kr.Ker.ann{x, X}:
-      +g = Got.ker(x, ns, e, d, St.out(s), s)
-      +s1 = Got.state(g)
-      +h = Got.ker(X, ns, e, d, St.out(s1), s1)
-      Got.end([16, Got.id(g), Got.id(h)], 16, o, Got.state(h))
-    case Kr.Ker.let{+q, l, v, f}:
-      +s2 = St.put(Quan.num(q), s)
-      +g = Got.ker(v, ns, e, d, St.out(s2), s2)
-      +s3 = Got.state(g)
-      +h = Got.ker(f, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1), St.out(s3), s3)
-      Got.end([17, Quan.num(q), Got.id(g), Got.id(h)], 17, o, Got.state(h))
+      +g = Got.ker(x, ns, e, d, s)
+      Got.two(16, Got.node(g), Got.ker(X, ns, e, d, Got.state(g)))
+    case Kr.Ker.let{q, l, v, f}:
+      +g = Got.ker(v, ns, e, d, s)
+      Got.quan(17, Quan.num(q), Got.node(g), Got.ker(f, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1), Got.state(g)))
     case Kr.Ker.typ{q}:
-      +g = Got.ker(q, ns, e, d, St.out(s), s)
-      Got.end([18, Got.id(g)], 18, o, Got.state(g))
+      Got.one(18, Got.ker(q, ns, e, d, s))
     case Kr.Ker.min{a, b}:
-      +g = Got.ker(a, ns, e, d, St.out(s), s)
-      +s4 = Got.state(g)
-      +h = Got.ker(b, ns, e, d, St.out(s4), s4)
-      Got.end([19, Got.id(g), Got.id(h)], 19, o, Got.state(h))
-    case Kr.Ker.all{+q, l, A, B}:
-      +s5 = St.put(Quan.num(q), s)
-      +g = Got.ker(A, ns, e, d, St.out(s5), s5)
-      +s6 = Got.state(g)
-      +h = Got.ker(B, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1), St.out(s6), s6)
-      Got.end([20, Quan.num(q), Got.id(g), Got.id(h)], 20, o, Got.state(h))
-    case Kr.Ker.lam{+q, l, f}:
-      +s7 = St.put(Quan.num(q), s)
-      +g = Got.ker(f, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1), St.out(s7), s7)
-      Got.end([21, Quan.num(q), Got.id(g)], 21, o, Got.state(g))
-    case Kr.Ker.app{+q, f, x}:
-      +s8 = St.put(Quan.num(q), s)
-      +g = Got.ker(f, ns, e, d, St.out(s8), s8)
-      +s9 = Got.state(g)
-      +h = Got.ker(x, ns, e, d, St.out(s9), s9)
-      Got.end([22, Quan.num(q), Got.id(g), Got.id(h)], 22, o, Got.state(h))
-    case Kr.Ker.sig{+q, l, A, B}:
-      +s10 = St.put(Quan.num(q), s)
-      +g = Got.ker(A, ns, e, d, St.out(s10), s10)
-      +s11 = Got.state(g)
-      +h = Got.ker(B, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1), St.out(s11), s11)
-      Got.end([23, Quan.num(q), Got.id(g), Got.id(h)], 23, o, Got.state(h))
-    case Kr.Ker.tup{+q, a, b}:
-      +s12 = St.put(Quan.num(q), s)
-      +g = Got.ker(a, ns, e, d, St.out(s12), s12)
-      +s13 = Got.state(g)
-      +h = Got.ker(b, ns, e, d, St.out(s13), s13)
-      Got.end([24, Quan.num(q), Got.id(g), Got.id(h)], 24, o, Got.state(h))
+      +g = Got.ker(a, ns, e, d, s)
+      Got.two(19, Got.node(g), Got.ker(b, ns, e, d, Got.state(g)))
+    case Kr.Ker.all{q, l, A, B}:
+      +g = Got.ker(A, ns, e, d, s)
+      Got.quan(20, Quan.num(q), Got.node(g), Got.ker(B, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1), Got.state(g)))
+    case Kr.Ker.lam{q, l, f}:
+      Got.lam(Quan.num(q), Got.ker(f, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1), s))
+    case Kr.Ker.app{q, f, x}:
+      +g = Got.ker(f, ns, e, d, s)
+      Got.quan(22, Quan.num(q), Got.node(g), Got.ker(x, ns, e, d, Got.state(g)))
+    case Kr.Ker.sig{q, l, A, B}:
+      +g = Got.ker(A, ns, e, d, s)
+      Got.quan(23, Quan.num(q), Got.node(g), Got.ker(B, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1), Got.state(g)))
+    case Kr.Ker.tup{q, a, b}:
+      +g = Got.ker(a, ns, e, d, s)
+      Got.quan(24, Quan.num(q), Got.node(g), Got.ker(b, ns, e, d, Got.state(g)))
     case Kr.Ker.prj{h}:
-      +g = Got.ker(h, ns, e, d, St.out(s), s)
-      Got.end([25, Got.id(g)], 25, o, Got.state(g))
+      Got.one(25, Got.ker(h, ns, e, d, s))
     case Kr.Ker.enu{+ks}:
-      Got.end(Enu.key(ks), 26, o, Enu.put(ks, ns, St.put(7, s)))
+      +s = St.lens.all(ks, ns, s)
+      Got.of(Enu.key(ks), Enu.size(ks, s), An.enu{ks}, s)
     case Kr.Ker.lab{+k}:
-      Got.end([27, k], 27, o, Name.put(k, ns, s))
+      +s = St.lens(k, ns, s)
+      Got.of([27, k], U32.add(Name.size(St.len(k, s)), 1), An.lab{k}, s)
     case Kr.Ker.mat{+k, h, m}:
-      +s14 = Name.put(k, ns, s)
-      +g = Got.ker(h, ns, e, d, St.out(s14), s14)
-      +s15 = Got.state(g)
-      +r = Got.ker(m, ns, e, d, St.out(s15), s15)
-      Got.end([28, k, Got.id(g), Got.id(r)], 28, o, Got.state(r))
+      +s = St.lens(k, ns, s)
+      +g = Got.ker(h, ns, e, d, s)
+      Got.mat(k, St.len(k, s), Got.node(g), Got.ker(m, ns, e, d, Got.state(g)))
     case Kr.Ker.efq{}:
-      Got{St.put(29, s), Leaf.efq}
+      Got.of([29], 1, An.leaf{29}, s)
     case Kr.Ker.eql{a, b, X}:
-      +g = Got.ker(a, ns, e, d, St.out(s), s)
-      +s16 = Got.state(g)
-      +h = Got.ker(b, ns, e, d, St.out(s16), s16)
-      +s17 = Got.state(h)
-      +r = Got.ker(X, ns, e, d, St.out(s17), s17)
-      Got.end([30, Got.id(g), Got.id(h), Got.id(r)], 30, o, Got.state(r))
+      +g = Got.ker(a, ns, e, d, s)
+      +h = Got.ker(b, ns, e, d, Got.state(g))
+      Got.three(30, Got.node(g), Got.node(h), Got.ker(X, ns, e, d, Got.state(h)))
     case Kr.Ker.rfl{}:
-      Got{St.put(31, s), Leaf.rfl}
+      Got.of([31], 1, An.leaf{31}, s)
     case Kr.Ker.rwt{a, +l, P, f}:
-      +g = Got.ker(a, ns, e, d, St.out(s), s)
-      +s18 = Got.state(g)
-      +h = Got.ker(P, ns, T.Tab.put(U32, T.Tab.put(U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2), St.out(s18), s18)
-      +s19 = Got.state(h)
-      +r = Got.ker(f, ns, e, d, St.out(s19), s19)
-      Got.end([32, Got.id(g), Got.id(h), Got.id(r)], 32, o, Got.state(r))
+      +g = Got.ker(a, ns, e, d, s)
+      +h = Got.ker(P, ns, T.Tab.put(U32, T.Tab.put(U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2), Got.state(g))
+      Got.three(32, Got.node(g), Got.node(h), Got.ker(f, ns, e, d, Got.state(h)))
+
+# the names ks, the last one first, before after
+def Items.names(ks: List<&2, U32>, after: List<&2, Item>) -> List<&2, Item>:
+  match ks:
+    case Nil{}:
+      after
+    case Con{k, r}:
+      Items.names(r, Con{Item.name{k}, after})
+
+# the parts of a term in the first walk, before the items rest
+def Items.kids(a: An, rest: List<&2, Item>) -> List<&2, Item>:
+  match a:
+    case An.ref{k}:
+      Con{Item.name{k}, rest}
+    case An.lab{k}:
+      Con{Item.name{k}, rest}
+    case An.one{_, x}:
+      Con{Item.term{x}, rest}
+    case An.two{_, a, b}:
+      Con{Item.term{a}, Con{Item.term{b}, rest}}
+    case An.three{_, a, b, c}:
+      Con{Item.term{a}, Con{Item.term{b}, Con{Item.term{c}, rest}}}
+    case An.lam{_, f}:
+      Con{Item.term{f}, rest}
+    case An.quan{_, _, a, b}:
+      Con{Item.term{a}, Con{Item.term{b}, rest}}
+    case An.mat{k, h, m}:
+      Con{Item.name{k}, Con{Item.term{h}, Con{Item.term{m}, rest}}}
+    case An.enu{ks}:
+      Items.names(ks, rest)
+    case _:
+      rest
+
+def Has(m: Maybe<&2, Bool>) -> Bool:
+  Maybe.is_some(&2, Bool, m)
+
+# The first walk
+# what a step of a walk leaves: the items to do, and the state
+type Next is Data:
+  Next{xs: List<&2, Item>, s: St}
+
+# The first walk
+def Walk1.name.if(big: Bool, met: Bool, room: Bool, +k: U32, s: St) -> St:
+  match big met room s:
+    case True{} True{} _ St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out}:
+      St{tab, n, lens, cand, shared, ncand, T.Tab.put(Bool, nshared, k, True{}), parts, nparts, begun, ended, out}
+    case True{} False{} True{} St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out}:
+      St{tab, n, lens, cand, shared, T.Tab.put(Bool, ncand, k, True{}), nshared, parts, nparts, U32.add(begun, 1), ended, out}
+    case _ _ _ s:
+      s
+
+def Walk1.name.at(+z: U32, +k: U32, s: St) -> St:
+  match s:
+    case St{tab, n, lens, cand, shared, +ncand, nshared, parts, nparts, +begun, ended, out}:
+      Walk1.name.if(U32.is_ge(z, Min.name), Has(T.Tab.get(Bool, ncand, k)), U32.is_lt(begun, Room), k,
+        St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out})
+
+def Walk1.name(+k: U32, +ns: X.Names, +s: St) -> St:
+  +s = St.lens(k, ns, s)
+  Walk1.name.at(St.len(k, s), k, s)
+
+# big: the term has enough bytes; met: an equal one was met; room: a part can begin
+def Walk1.term.if(big: Bool, met: Bool, room: Bool, +id: U32, a: An, r: List<&2, Item>, s: St) -> Next:
+  match big met room s:
+    case True{} True{} _ St{tab, c, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out}:
+      Next{r, St{tab, c, lens, cand, T.Tab.put(Bool, shared, id, True{}), ncand, nshared, parts, nparts, begun, ended, out}}
+    case True{} False{} True{} St{tab, c, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out}:
+      Next{Items.kids(a, Con{Item.cand{id}, r}), St{tab, c, lens, cand, shared, ncand, nshared, parts, nparts, U32.add(begun, 1), ended, out}}
+    case _ _ _ s:
+      Next{Items.kids(a, r), s}
+
+def Walk1.term(x: Node, r: List<&2, Item>, s: St) -> Next:
+  match x s:
+    case Node{+id, +size, a} St{tab, c, lens, +cand, shared, ncand, nshared, parts, nparts, +begun, ended, out}:
+      Walk1.term.if(Bool.not(U32.is_lt(size, Min.term)), Has(T.Tab.get(Bool, cand, id)), U32.is_lt(begun, Room), id, a, r,
+        St{tab, c, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out})
+
+def Walk1.cand(+id: U32, s: St) -> St:
+  match s:
+    case St{tab, c, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out}:
+      St{tab, c, lens, T.Tab.put(Bool, cand, id, True{}), shared, ncand, nshared, parts, nparts, begun, ended, out}
+
+def Walk1.step(i: Item, r: List<&2, Item>, +ns: X.Names, s: St) -> Next:
+  match i:
+    case Item.name{+k}:
+      Next{r, Walk1.name(k, ns, s)}
+    case Item.cand{+id}:
+      Next{r, Walk1.cand(id, s)}
+    case Item.term{x}:
+      Walk1.term(x, r, s)
+    case _:
+      Next{r, s}
+
+# the items, one after the other
+def Walk1.go(n: Nat, x: Next, +ns: X.Names) -> St:
+  match n x:
+    case 1n+p Next{Con{i, r}, s}:
+      Walk1.go(p, Walk1.step(i, r, ns, s), ns)
+    case _ Next{_, s}:
+      s
+
+# The second walk
+def St.emit(+b: U32, s: St) -> St:
+  match s:
+    case St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out}:
+      St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, Con{Sd.Byte.from_u32(b), out}}
+
+# the copy of the part i
+def St.ref(+i: U32, s: St) -> St:
+  St.emit(U32.and(i, 255), St.emit(U32.and(U32.shrn(i, 8n), 255), St.emit(U32.shrn(i, 16n), St.emit(255, s))))
+
+def St.letters(bs: List<&2, Word(8n)>, s: St) -> St:
+  match bs:
+    case Nil{}:
+      s
+    case Con{b, r}:
+      St.letters(r, St.emit(Sd.Byte.to_u32(b), St.emit(6, s)))
+
+# the bytes of the name k: its word token, then its letters, the last one first
+def St.word(+k: U32, +ns: X.Names, s: St) -> St:
+  St.letters(List.reverse(&2, Word(8n), X.Names.text(ns, k)), St.emit(5, s))
+
+# the part of the name k ends: it gets the next number
+def St.named(+k: U32, s: St) -> St:
+  match s:
+    case St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, +begun, +ended, out}:
+      St{tab, n, lens, cand, shared, ncand, nshared, parts, T.Tab.put(U32, nparts, k, ended), U32.add(begun, 1), U32.add(ended, 1), out}
+
+def Walk2.name.if(shared: Bool, part: Maybe<&2, U32>, room: Bool, +k: U32, +ns: X.Names, s: St) -> St:
+  match shared part room:
+    case True{} Some{+i} _:
+      St.ref(i, s)
+    case True{} None{} True{}:
+      St.named(k, St.emit(254, St.word(k, ns, St.emit(253, s))))
+    case _ _ _:
+      St.word(k, ns, s)
+
+def Walk2.name(+k: U32, +ns: X.Names, s: St) -> St:
+  match s:
+    case St{tab, n, lens, cand, shared, ncand, +nshared, parts, +nparts, +begun, ended, out}:
+      Walk2.name.if(Has(T.Tab.get(Bool, nshared, k)), T.Tab.get(U32, nparts, k), U32.is_lt(begun, Room), k, ns,
+        St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out})
+
+# n succ tokens, before rest
+def Items.succs(n: Nat, rest: List<&2, Item>) -> List<&2, Item>:
+  match n:
+    case 0n:
+      rest
+    case 1n+p:
+      Items.succs(p, Con{Item.byte{4}, rest})
+
+# the names ks of an Enu, the last one first, each with the token after it
+def Items.enu(ks: List<&2, U32>, rest: List<&2, Item>) -> List<&2, Item>:
+  match ks:
+    case Nil{}:
+      rest
+    case Con{k, r}:
+      Items.enu(r, Con{Item.name{k}, Con{Item.byte{8}, rest}})
+
+# the bytes of the term a in the second walk, before rest: its parts, then its tag
+def Items.bytes(a: An, rest: List<&2, Item>) -> List<&2, Item>:
+  match a:
+    case An.var{i}:
+      Con{Item.byte{3}, Items.succs(U32.to_nat(i), Con{Item.byte{14}, rest})}
+    case An.ref{k}:
+      Con{Item.name{k}, Con{Item.byte{15}, rest}}
+    case An.lab{k}:
+      Con{Item.name{k}, Con{Item.byte{27}, rest}}
+    case An.leaf{tag}:
+      Con{Item.byte{tag}, rest}
+    case An.one{tag, x}:
+      Con{Item.term{x}, Con{Item.byte{tag}, rest}}
+    case An.two{tag, a, b}:
+      Con{Item.term{a}, Con{Item.term{b}, Con{Item.byte{tag}, rest}}}
+    case An.three{tag, a, b, c}:
+      Con{Item.term{a}, Con{Item.term{b}, Con{Item.term{c}, Con{Item.byte{tag}, rest}}}}
+    case An.lam{q, f}:
+      Con{Item.byte{q}, Con{Item.term{f}, Con{Item.byte{21}, rest}}}
+    case An.quan{tag, q, a, b}:
+      Con{Item.byte{q}, Con{Item.term{a}, Con{Item.term{b}, Con{Item.byte{tag}, rest}}}}
+    case An.mat{k, h, m}:
+      Con{Item.name{k}, Con{Item.term{h}, Con{Item.term{m}, Con{Item.byte{28}, rest}}}}
+    case An.enu{ks}:
+      Con{Item.byte{7}, Items.enu(ks, Con{Item.byte{26}, rest})}
+
+def St.begin(s: St) -> St:
+  match s:
+    case St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, +begun, ended, out}:
+      St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, U32.add(begun, 1), ended, out}
+
+# the part of the term id ends: it gets the next number
+
+# big: the term has enough bytes; part: the part of an equal one; shared: the first walk met it again; room: a part can begin
+def Walk2.term.if(big: Bool, part: Maybe<&2, U32>, shared: Bool, room: Bool, +id: U32, a: An, r: List<&2, Item>, s: St) -> Next:
+  match big part shared room:
+    case True{} Some{+i} _ _:
+      Next{r, St.ref(i, s)}
+    case _ _ True{} True{}:
+      Next{Items.bytes(a, Con{Item.end{id}, r}), St.begin(St.emit(253, s))}
+    case _ _ _ _:
+      Next{Items.bytes(a, r), s}
+
+def St.ended.at(+id: U32, s: St) -> St:
+  match s:
+    case St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, begun, +ended, out}:
+      St{tab, n, lens, cand, shared, ncand, nshared, T.Tab.put(U32, parts, id, ended), nparts, begun, U32.add(ended, 1), out}
+
+def St.ended(+id: U32, s: St) -> St:
+  St.ended.at(id, St.emit(254, s))
+
+def Walk2.term(x: Node, r: List<&2, Item>, s: St) -> Next:
+  match x s:
+    case Node{+id, +size, a} St{tab, c, lens, cand, +shared, ncand, nshared, +parts, nparts, +begun, ended, out}:
+      Walk2.term.if(Bool.not(U32.is_lt(size, Min.term)), T.Tab.get(U32, parts, id), Has(T.Tab.get(Bool, shared, id)),
+        U32.is_lt(begun, Room), id, a, r, St{tab, c, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out})
+
+def Walk2.step(i: Item, r: List<&2, Item>, +ns: X.Names, s: St) -> Next:
+  match i:
+    case Item.name{+k}:
+      Next{r, Walk2.name(k, ns, s)}
+    case Item.byte{+b}:
+      Next{r, St.emit(b, s)}
+    case Item.end{+id}:
+      Next{r, St.ended(id, s)}
+    case Item.term{x}:
+      Walk2.term(x, r, s)
+    case _:
+      Next{r, s}
+
+def Walk2.go(n: Nat, x: Next, +ns: X.Names) -> St:
+  match n x:
+    case 1n+p Next{Con{i, r}, s}:
+      Walk2.go(p, Walk2.step(i, r, ns, s), ns)
+    case _ Next{_, s}:
+      s
 
 # The book
 # --------
+
+# the items of the def k, of the type A and the body v; more: the items after them
+def Def.items(+k: U32, +A: Node, +v: Node, more: List<&2, Item>) -> List<&2, Item>:
+  Con{Item.name{k}, Con{Item.term{A}, Con{Item.term{v}, more}}}
 
 def Def.flag(o: Bool) -> U32:
   match o:
@@ -334,18 +570,35 @@ def Def.flag(o: Bool) -> U32:
     case False{}:
       9
 
-# the defs ds, the last one first: each its name, its type, its body, its flag, and the tokens that put it into the list
-def Defs.put(ds: List<&2, Kr.Def>, +ns: X.Names, s: St) -> St:
+def Def.walk(second: Bool, +k: U32, +A: Node, +v: Node, +o: Bool, +ns: X.Names, s: St) -> St:
+  match second:
+    case True{}:
+      Walk2.go(1000000000n, Next{Def.items(k, A, v, [Item.byte{Def.flag(o)}, Item.byte{13}, Item.byte{12}]), s}, ns)
+    case False{}:
+      Walk1.go(1000000000n, Next{Def.items(k, A, v, Nil{}), s}, ns)
+
+
+# a walk over the defs ds, the last one first: second, or else first
+def Defs.walk(ds: List<&2, Kr.Def>, +second: Bool, +ns: X.Names, s: St) -> St:
   match ds:
     case Nil{}:
       s
-    case Con{Kr.Def{+k, A, v, o}, more}:
-      +s0 = Name.put(k, ns, s)
-      +g = Got.ker(A, ns, T.Tip{}, 0, St.out(s0), s0)
-      +s1 = Got.state(g)
-      +h = Got.ker(v, ns, T.Tip{}, 0, St.out(s1), s1)
-      Defs.put(more, ns, St.put(12, St.put(13, St.put(Def.flag(o), Got.state(h)))))
+    case Con{Kr.Def{+k, A, v, +o}, more}:
+      +g = Got.ker(A, ns, T.Tip{}, 0, s)
+      +h = Got.ker(v, ns, T.Tip{}, 0, Got.state(g))
+      Defs.walk(more, second, ns, Def.walk(second, k, Got.node(g), Got.node(h), o, ns, Got.state(h)))
+
+# the state for the second walk, with what the first one found
+def St.again(s: St) -> St:
+  match s:
+    case St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, _, _, _}:
+      St{tab, n, lens, T.Tip{}, shared, T.Tip{}, nshared, parts, nparts, 0, 0, [Sd.Byte.from_u32(11)]}
+
+def St.bytes(s: St) -> List<&2, Word(8n)>:
+  match s:
+    case St{_, _, _, _, _, _, _, _, _, _, _, out}:
+      List.reverse(&2, Word(8n), out)
 
 # the compact bytes of the book of ds, whose last def is first
-def Compact.book(+ds: List<&2, Kr.Def>, +ns: X.Names) -> Bytes():
-  List.reverse(&2, Word(8n), St.out(Defs.put(ds, ns, St.first)))
+def Compact.book(+ds: List<&2, Kr.Def>, +ns: X.Names) -> List<&2, Word(8n)>:
+  St.bytes(Defs.walk(ds, True{}, ns, St.again(Defs.walk(ds, False{}, ns, St.first))))
