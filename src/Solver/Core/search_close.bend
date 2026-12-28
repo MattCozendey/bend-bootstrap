@@ -167,23 +167,36 @@ def Meets(n: Nat, q: K.Q, +x: U32, +most: U32, +w: U32) -> K.Q & U32:
 # Known values
 # ------------
 
-# the call of the node x, with a constructor for each argument that is of the class of one
-def Known(n: Nat, q: K.Q, +x: U32) -> K.Q & U32:
+# the call of the node x, with a constructor for each argument that is of the class of one; with deep, also below its
+# other arguments, calls and tuples, each variable of the class of a constructor in its place. arg: 0 at the call, 1 at
+# its arguments, 2 below them
+def Known(n: Nat, q: K.Q, +x: U32, +arg: U32, +deep: U32) -> K.Q & U32:
   match n:
     case 0n:
       Cl.Node.term(q, x)
     case 1n++p:
       K.On(K.Q & U32, Cl.Node.get(q, x, 9), q => +key =>
-      K.If(K.Q & U32, Bool.not(U32.is_eq(U32.shrn(key, 2n), 1)), q,
-        q => Cl.Node.term(q, x),
-        q => K.On(K.Q & U32, Cl.Node.get(q, x, 10), q => +a =>
-        K.On(K.Q & U32, Cl.Node.get(q, x, 11), q => +b =>
-        K.On(K.Q & U32, Known(p, q, a), q => +f =>
-        K.On(K.Q & U32, Cl.Node.root(q, b), q => +r =>
-        K.On(K.Q & U32, Cl.Node.get(q, r, 12), q => +c =>
-        K.On(K.Q & U32, Cl.Node.term(q, b), q => +t =>
-        K.On(K.Q & U32, Cl.Node.term(q, c), q => +v =>
-        K.Q.app(q, U32.and(key, 3), f, Bool.pick(U32, Bool.or(K.is_con(t), U32.is_zero(c)), t, v)))))))))))
+      +kind = U32.shrn(key, 2n)
+      K.On(K.Q & U32, Cl.Node.root(q, x), q => +r =>
+      K.On(K.Q & U32, Cl.Node.get(q, r, 12), q => +c =>
+      K.On(K.Q & U32, Cl.Node.term(q, x), q => +t =>
+      +swap = Bool.and(K.is_some(c), Bool.not(K.is_con(t)))
+      K.If(K.Q & U32, Bool.or(Bool.and(U32.is_eq(arg, 1), swap), Bool.and(Bool.and(U32.is_eq(arg, 2), swap), U32.is_zero(key))), q,
+        q => Cl.Node.term(q, c),
+        q => K.If(K.Q & U32, Bool.or(Bool.and(U32.is_zero(deep), U32.is_le(1, arg)), Bool.not(Bool.or(U32.is_eq(kind, 1), Bool.and(U32.is_eq(kind, 13), U32.is_le(1, arg))))), q,
+          q => (q, t),
+          q => K.On(K.Q & U32, Cl.Node.get(q, x, 10), q => +a =>
+          K.On(K.Q & U32, Cl.Node.get(q, x, 11), q => +b =>
+          +inner = Bool.pick(U32, U32.is_zero(arg), 1, 2)
+          K.On(K.Q & U32, Known(p, q, a, Bool.pick(U32, U32.is_eq(kind, 1), arg, inner), deep), q => +f =>
+          K.On(K.Q & U32, Known(p, q, b, inner, deep), q => +y =>
+          K.On(K.Q & U32, Cl.Node.term(q, a), q => +f0 =>
+          K.On(K.Q & U32, Cl.Node.term(q, b), q => +y0 =>
+          K.If(K.Q & U32, Bool.and(U32.is_eq(f, f0), U32.is_eq(y, y0)), q,
+            q => (q, t),
+            q => K.If(K.Q & U32, U32.is_eq(kind, 1), q,
+              q => K.Q.app(q, U32.and(key, 3), f, y),
+              q => K.Q.tup(q, U32.and(key, 3), f, y)))))))))))))))
 
 def Values(n: Nat, q: K.Q, +x: U32, +most: U32) -> K.Q:
   match n:
@@ -196,12 +209,13 @@ def Values(n: Nat, q: K.Q, +x: U32, +most: U32) -> K.Q:
         K.On(K.Q, Cl.Node.get(q, x, 9), q => +key =>
         K.If(K.Q, Bool.or(U32.is_zero(h), U32.is_zero(key)), q,
           q => Values(p, q, U32.inc(x), most),
-          q => K.On(K.Q, Known(64n, q, x), q => +t =>
+          q => K.On(K.Q, K.Q.get(q, K.Reg.subst()), q => +deep =>
+          K.On(K.Q, Known(64n, q, x, 0, deep), q => +t =>
           K.On(K.Q, Cl.Find(q, t), q => +old =>
           K.If(K.Q, K.is_some(old), q,
             q => Values(p, q, U32.inc(x), most),
             q => K.On(K.Q, Cl.Put(q, t), q => _ =>
-            Values(p, K.Q.set(q, Reg.more(), 1), U32.inc(x), most)))))))))
+            Values(p, K.Q.set(q, Reg.more(), 1), U32.inc(x), most))))))))))
 
 # all that the equations say. x and y: the sides of the goal w, of the type d, or 0. A proof of w, or 0
 def Run(n: Nat, q: K.Q, +x: U32, +y: U32, +d: U32, +w: U32) -> K.Q & U32:
@@ -431,6 +445,15 @@ def Rounds(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +y: U32, +d: U32, +w: U32, +from
 # Goals
 # -----
 
+def Is.var.con(+a: U32, +b: U32) -> Bool:
+  Bool.and(S.Ref.is(a, S.K.FVR()), K.is_con(b))
+
+# Reg.subst of search_kit.bend after a hypothesis {a == b}
+def Subst.note(q: K.Q, +a: U32, +b: U32) -> K.Q:
+  K.If(K.Q, Bool.or(Is.var.con(a, b), Is.var.con(b, a)), q,
+    q => K.Q.set(q, K.Reg.subst(), 1),
+    q => q)
+
 # the equations of the context go into the classes. A proof of w, when a variable is of a type with no value, or 0
 def Facts(vs: List<&2, G.V>, q: K.Q, +w: U32) -> K.Q & U32:
   match vs:
@@ -442,7 +465,7 @@ def Facts(vs: List<&2, G.V>, q: K.Q, +w: U32) -> K.Q & U32:
         q => K.On(K.Q & U32, K.Q.weak(q, t), q => +h =>
         K.If(K.Q & U32, S.Ref.is(h, S.K.EQL()), q,
           q => K.Row(K.Q & U32, q, h, q => _ => +a => +b => +d =>
-          Facts(rest, Say(q, v, a, b, d), w)),
+          Facts(rest, Subst.note(Say(q, v, a, b, d), a, b), w)),
           q => K.If(K.Q & U32, Bool.and(S.Ref.is(h, S.K.ENU()), U32.is_zero(S.Ref.at(h))), q,
             q => K.Q.app(q, u, S.EFQ(), v),
             q => Facts(rest, q, w)))))
@@ -451,7 +474,7 @@ def Facts(vs: List<&2, G.V>, q: K.Q, +w: U32) -> K.Q & U32:
 def Goal.close(q: K.Q, g: G.Goal, +w: U32, +n: Nat) -> K.Q & U32:
   match g:
     case G.Goal{+vs, +t, +args, +new}:
-      q = Cl.Clear(q)
+      q = K.Q.set(Cl.Clear(q), K.Reg.subst(), 0)
       K.If(K.Q & U32, Bool.not(S.Ref.is(w, S.K.EQL())), q,
         q => K.On(K.Q & U32, Lw.Fact(q, vs, new, t), q => +v =>
         K.If(K.Q & U32, K.is_some(v), q,
