@@ -27,8 +27,9 @@ import ../shared/word.bend as Wo
 # the operations
 # --------------
 #
-# x and y are the operands. A test goes on with the next instruction when it holds, else d words after itself;
-# Op.no is the test that holds when this one does not. What an operation gives goes to the local d.
+# x and y are the operands. A test goes on with the next instruction when it holds, else d words
+# after itself; Op.no is the test that holds when this one does not. What an operation gives goes to
+# the local d.
 
 type Op is Data:
   # on the floats of the low halves of x and y
@@ -143,9 +144,30 @@ type Op is Data:
   # end the dispatch with the status d for x and y
   Op.host{}
 
-# their numbers: the place in Ops.all, and for Op.no 128 more
+# their numbers: the place in Ops.all, for Op.no 128 more, and those on floats after the others
 def Ops.all() -> List<&2, Op>:
-  [Op.eq{}, Op.lt{}, Op.kind{}, Op.high{}, Op.low{}, Op.near{}, Op.move{}, Op.add{}, Op.sub{}, Op.mul{}, Op.div{}, Op.mod{}, Op.and{}, Op.or{}, Op.xor{}, Op.shl{}, Op.shr{}, Op.ones{}, Op.zeros{}, Op.log{}, Op.nat_add{}, Op.nat_mul{}, Op.nat_sub{}, Op.tag{}, Op.half{}, Op.with_low{}, Op.slot{}, Op.plus{}, Op.minus{}, Op.span{}, Op.at{}, Op.words{}, Op.keep{}, Op.own{}, Op.cons{}, Op.snoc{}, Op.bool{}, Op.label{}, Op.build{}, Op.odd{}, Op.size{}, Op.load{}, Op.byte{}, Op.flat_get{}, Op.left{}, Op.right{}, Op.from{}, Op.count{}, Op.arr{}, Op.new{}, Op.move_two{}, Op.arg{}, Op.arg_two{}, Op.call_arg{}, Op.call_arg_two{}, Op.store{}, Op.put{}, Op.flat_set{}, Op.set{}, Op.cell{}, Op.cell_two{}, Op.go{}, Op.jump{}, Op.jump_one{}, Op.jump_two{}, Op.goto{}, Op.goto_one{}, Op.call{}, Op.call_one{}, Op.return{}, Op.host{}, Op.flo{F32.Flo.add{}}]
+  [Op.eq{}, Op.lt{}, Op.kind{}, Op.high{}, Op.low{}, Op.near{}, Op.move{}, Op.add{}, Op.sub{}, Op.mul{}, Op.div{}, Op.mod{}, Op.and{}, Op.or{}, Op.xor{}, Op.shl{}, Op.shr{}, Op.ones{}, Op.zeros{}, Op.log{}, Op.nat_add{}, Op.nat_mul{}, Op.nat_sub{}, Op.tag{}, Op.half{}, Op.with_low{}, Op.slot{}, Op.plus{}, Op.minus{}, Op.span{}, Op.at{}, Op.words{}, Op.keep{}, Op.own{}, Op.cons{}, Op.snoc{}, Op.bool{}, Op.label{}, Op.build{}, Op.odd{}, Op.size{}, Op.load{}, Op.byte{}, Op.flat_get{}, Op.left{}, Op.right{}, Op.from{}, Op.count{}, Op.arr{}, Op.new{}, Op.move_two{}, Op.arg{}, Op.arg_two{}, Op.call_arg{}, Op.call_arg_two{}, Op.store{}, Op.put{}, Op.flat_set{}, Op.set{}, Op.cell{}, Op.cell_two{}, Op.go{}, Op.jump{}, Op.jump_one{}, Op.jump_two{}, Op.goto{}, Op.goto_one{}, Op.call{}, Op.call_one{}, Op.return{}, Op.host{}]
+
+def Flo.number(f: F32.Flo) -> U32:
+  match f:
+    case F32.Flo.add{}:
+      0
+    case F32.Flo.sub{}:
+      1
+    case F32.Flo.mul{}:
+      2
+    case F32.Flo.div{}:
+      3
+    case F32.Flo.sqrt{}:
+      4
+    case F32.Flo.floor{}:
+      5
+    case F32.Flo.ceil{}:
+      6
+    case F32.Flo.trunc{}:
+      7
+    case F32.Flo.convert{}:
+      8
 
 def Op.number(o: Op) -> U32:
   match o:
@@ -293,9 +315,8 @@ def Op.number(o: Op) -> U32:
       70
     case Op.no{p}:
       U32.or(128, Op.number(p))
-    # TODO: their code. A number that no case has, which the host does not know either
-    case Op.flo{_}:
-      71
+    case Op.flo{f}:
+      U32.add(71, Flo.number(f))
 
 # The state
 # ---------
@@ -390,8 +411,18 @@ def U() -> U32:
 def W() -> U32:
   24
 
-def Vars.count() -> U32:
+# a float: its sign, in the first bit; its exponent; and its other digits
+def FS() -> U32:
   25
+
+def FE() -> U32:
+  26
+
+def FM() -> U32:
+  27
+
+def Vars.count() -> U32:
+  28
 
 def X() -> Sh.Exp:
   V(XL())
@@ -670,7 +701,7 @@ def Op.code(o: Op) -> Sh.Code:
     case Op.no{_}:
       End()
     case Op.flo{_}:
-      Stop(K(7))
+      End()
 
 def Ops.cases(os: List<&2, Op>) -> Sh.Code:
   match os:
@@ -678,6 +709,123 @@ def Ops.cases(os: List<&2, Op>) -> Sh.Code:
       End()
     case Con{o, rest}:
       Sh.Code.case{Op.code(o), Ops.cases(rest)}
+
+# Floats
+# ------
+#
+# On integers, so that each driver gives the same bits. The sign FS, the exponent FE and the digits
+# FM are the number FM * 2^(FE - 158), whose last digit is also 1 when digits after it are lost.
+
+def Sign() -> Sh.Exp:
+  K(2147483648)
+
+def Inf() -> Sh.Exp:
+  K(2139095040)
+
+# x without its sign
+def Abs(x: Sh.Exp) -> Sh.Exp:
+  And(x, K(2147483647))
+
+# put how many bits the variable v needs in U
+def Length(+v: U32, c: Sh.Code) -> Sh.Code:
+  Let(U(), Join(V(v), Shr(V(v), 1)), Let(U(), Join(V(U()), Shr(V(U()), 2)), Let(U(), Join(V(U()), Shr(V(U()), 4)), Let(U(), Join(V(U()), Shr(V(U()), 8)),
+    Let(U(), Sh.Exp.ones{Join(V(U()), Shr(V(U()), 16))}, c)))))
+
+# the digits v without the last n, of which 31 are as good as more
+def Lose(+v: U32, n: Sh.Exp, c: Sh.Code) -> Sh.Code:
+  Let(U(), n, Let(U(), Pick(Lt(V(U()), K(31)), V(U()), K(31)), Let(W(), Shift(Sh.Bin.shr{}, V(v), V(U())),
+    Let(v, Join(V(W()), Ne(Shift(Sh.Bin.shl{}, V(W()), V(U())), V(v))), c))))
+
+# the float that is nearest to the number; of two, the even one
+def Float.round() -> Sh.Code:
+  Sh.Code.if{V(FM()),
+    Length(FM(), Let(U(), Sub(K(32), V(U())), Let(FM(), Shift(Sh.Bin.shl{}, V(FM()), V(U())), Let(FE(), Sub(Sub(V(FE()), V(U())), K(1)),
+      Sh.Code.if{Ge(V(FE()), Sign()), Lose(FM(), Sub(K(0), V(FE())), Let(FE(), K(0), End())), End(),
+        Let(RL(), Pick(Lt(V(FE()), K(254)),
+          Add(Add(Shl(V(FE()), 23), Shr(V(FM()), 8)), Lt(K(128), Add(And(V(FM()), K(255)), And(Shr(V(FM()), 8), K(1))))), Inf()), End())})))),
+    Let(RL(), K(0), End()), Let(RL(), Join(V(RL()), V(FS())), End())}
+
+def Float.nan() -> Sh.Code:
+  Let(RL(), K(2143289344), End())
+
+def Float.inf() -> Sh.Code:
+  Let(FE(), K(1000), Let(FM(), K(1), Float.round()))
+
+# the exponent of the float v, in e, and its digits, in v
+def Digits(+v: U32, +e: U32, c: Sh.Code) -> Sh.Code:
+  Let(e, And(Shr(V(v), 23), K(255)), Let(v, Join(And(V(v), K(8388607)), Shl(Ne(V(e), K(0)), 23)), Let(e, Or1(V(e)), c)))
+
+# the same with 24 digits
+def Digits.all(+v: U32, +e: U32, c: Sh.Code) -> Sh.Code:
+  Digits(v, e, Length(v, Let(U(), Sub(K(24), V(U())), Let(v, Shift(Sh.Bin.shl{}, V(v), V(U())), Let(e, Sub(V(e), V(U())), c)))))
+
+# x + y; the greater one goes to x
+def Float.add() -> Sh.Code:
+  Let(U(), Lt(Shl(X(), 1), Shl(Y(), 1)), Let(W(), X(), Let(XL(), Pick(V(U()), Y(), X()), Let(YL(), Pick(V(U()), V(W()), Y()),
+    Let(FS(), And(X(), Sign()),
+      Sh.Code.if{Lt(Abs(X()), Inf()),
+        Let(XHi(), Shr(Xor(X(), Y()), 31), Digits(XL(), FE(), Digits(YL(), YHi(), Let(YL(), Shl(Y(), 6), Lose(YL(), Sub(V(FE()), YH()),
+          Let(FM(), Pick(XH(), Sub(Shl(X(), 6), Y()), Add(Shl(X(), 6), Y())), Let(FE(), Add(V(FE()), K(2)), Let(FS(), Pick(Join(V(FM()), Eq(XH(), K(0))), V(FS()), K(0)), Float.round())))))))),
+        Sh.Code.if{Join(Lt(Inf(), Abs(X())), And(Eq(Abs(Y()), Inf()), Ne(X(), Y()))), Float.nan(), Float.inf(), End()}, End()})))))
+
+# x * y, on their digits: 8 of the second one at a time
+def Digits.mul() -> Sh.Code:
+  Let(U(), Mul(X(), And(Y(), K(255))), Let(W(), Add(Shr(V(U()), 8), Mul(X(), And(Shr(Y(), 8), K(255)))),
+    Let(FM(), Join(Add(Shr(V(W()), 8), Mul(X(), Shr(Y(), 16))), Ne(And(Join(V(U()), V(W())), K(255)), K(0))), Let(FE(), Sub(Add(XH(), YH()), K(126)), End()))))
+
+# n more digits of the quotient FM, whose rest is x
+def Digits.next(+n: U32, c: Sh.Code) -> Sh.Code:
+  Let(U(), Shl(X(), n), Let(FM(), Add(Shl(V(FM()), n), Div(V(U()), Y())), Let(XL(), Mod(V(U()), Y()), c)))
+
+def Digits.div() -> Sh.Code:
+  Let(FM(), K(0), Digits.next(0, Digits.next(8, Digits.next(8, Digits.next(8, Digits.next(2,
+    Let(FM(), Join(V(FM()), Ne(X(), K(0))), Let(FE(), Add(Sub(XH(), YH()), K(132)), End()))))))))
+
+# x * y, or x / y when d is not 0: by 0 it is as by the infinity, and by that as by 0
+def Float.times(+d: Sh.Exp) -> Sh.Code:
+  Let(FS(), And(Xor(X(), Y()), Sign()), Let(XL(), Abs(X()), Let(YL(), Abs(Y()), Let(YL(), Pick(And(d, Eq(Y(), K(0))), Inf(), Pick(And(d, Eq(Y(), Inf())), K(0), Y())),
+    Sh.Code.if{Join(Lt(Inf(), X()), Join(Lt(Inf(), Y()), Join(And(Eq(X(), Inf()), Eq(Y(), K(0))), And(Eq(X(), K(0)), Eq(Y(), Inf()))))), Float.nan(),
+      Sh.Code.if{Join(Eq(X(), Inf()), Eq(Y(), Inf())), Float.inf(),
+        Sh.Code.if{And(Ne(X(), K(0)), Ne(Y(), K(0))), Digits.all(XL(), XHi(), Digits.all(YL(), YHi(), Sh.Code.if{d, Digits.div(), Digits.mul(), Float.round()})),
+          Let(RL(), V(FS()), End()), End()}, End()}, End()}))))
+
+# the digits of the root FM from r on, the next lower one half of it, when 2 * x is the rest
+def Digits.root(n: Nat, +r: U32, c: Sh.Code) -> Sh.Code:
+  match n:
+    case 0n:
+      c
+    case 1n+p:
+      Let(XL(), Shl(X(), 1), Let(U(), Add(Shl(V(FM()), 1), K(r)), Let(W(), Ge(X(), V(U())), Let(XL(), Sub(X(), Or0(V(W()), V(U()))), Let(FM(), Add(V(FM()), Or0(V(W()), K(r))),
+        Digits.root(p, U32.shrn(r, 1n), c))))))
+
+def Float.root() -> Sh.Code:
+  Sh.Code.if{Eq(Abs(X()), K(0)), End(),
+    Sh.Code.if{Lt(Inf(), X()), Float.nan(),
+      Sh.Code.if{Eq(X(), Inf()), End(),
+        Digits.all(XL(), XHi(), Let(XHi(), Add(XH(), K(873)), Let(XL(), Shift(Sh.Bin.shl{}, X(), And(XH(), K(1))), Let(FM(), K(0), Let(FS(), K(0),
+          Digits.root(25n, 16777216, Let(FM(), Join(Shl(V(FM()), 1), Ne(X(), K(0))), Let(FE(), Sub(Shr(XH(), 1), K(367)), Float.round())))))))), End()}, End()}, End()}
+
+# x with no digits after the point: away is not 0 when a digit that is lost adds 1 to the others
+def Float.whole(+away: Sh.Exp) -> Sh.Code:
+  Sh.Code.if{Lt(Abs(X()), K(1258291200)),
+    Sh.Code.if{Lt(Abs(X()), K(1065353216)), Let(RL(), Join(And(X(), Sign()), Or0(And(away, Ne(Abs(X()), K(0))), K(1065353216))), End()),
+      Let(U(), Shift(Sh.Bin.shl{}, K(1), Sub(K(150), And(Shr(X(), 23), K(255)))), Let(W(), And(X(), Sub(V(U()), K(1))),
+        Let(RL(), Add(Sub(X(), V(W())), Or0(And(away, Ne(V(W()), K(0))), V(U()))), End()))), End()},
+    Sh.Code.if{Lt(Inf(), Abs(X())), Float.nan(), End(), End()}, End()}
+
+def Float.nat() -> Sh.Code:
+  Let(FS(), K(0), Let(FE(), K(158), Let(FM(), X(), Float.round())))
+
+# whether the operation is the one with the number n of those on floats, or one before it
+def Until(n: U32) -> Sh.Exp:
+  Lt(And(V(Code()), K(127)), K(U32.add(72, n)))
+
+# the operation on floats; what it gives is x so far
+def Floats() -> Sh.Code:
+  Sh.Code.if{Until(1), Let(YL(), Xor(Y(), Shl(Eq(V(Code()), K(72)), 31)), Float.add()),
+    Sh.Code.if{Until(3), Float.times(Eq(V(Code()), K(74))),
+      Sh.Code.if{Until(4), Float.root(),
+        Sh.Code.if{Until(7), Float.whole(Eq(V(Code()), Sub(K(77), Shr(X(), 31)))), Float.nat(), End()}, End()}, End()}, Give()}
 
 # A turn
 # ------
@@ -700,7 +848,8 @@ def Given() -> Sh.Code:
 
 # whether the test of the instruction holds, else go on at d
 def Tested(c: Sh.Code) -> Sh.Code:
-  Sh.Code.if{Lt(And(V(Code()), K(127)), K(6)), Sh.Code.if{Eq(V(Ok()), Shr(V(Code()), 7)), Let(Next(), Add(V(Pc()), V(PD())), End()), End(), End()}, Given(), c}
+  Sh.Code.if{Lt(And(V(Code()), K(127)), K(6)), Sh.Code.if{Eq(V(Ok()), Shr(V(Code()), 7)), Let(Next(), Add(V(Pc()), V(PD())), End()), End(), End()},
+    Sh.Code.if{Lt(And(V(Code()), K(127)), K(71)), End(), Floats(), Given()}, c}
 
 def Turn() -> Sh.Code:
   Let(Code(), Sh.Exp.at{3, V(Pc())}, Let(PA(), Sh.Exp.at{3, Add(V(Pc()), K(1))}, Let(PB(), Sh.Exp.at{3, Add(V(Pc()), K(2))}, Let(PD(), Sh.Exp.at{3, Add(V(Pc()), K(3))},
