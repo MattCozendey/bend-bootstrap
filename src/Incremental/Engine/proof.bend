@@ -15,8 +15,7 @@
 
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Compiler/Object/impl.bend as Ob
-import ../../Compiler/Build/impl.bend as Bd
+import ../../Compiler/Wasm/Object/impl.bend as Ob
 import ./impl.bend as En
 import ./spec.bend as Sp
 import ./proofs/ops.bend as Op
@@ -40,6 +39,7 @@ import ./proofs/prog_test.bend as Test
 import ./proofs/turn_homes.bend as Homes
 import ./proofs/all_homes.bend as New
 import ./proofs/all_laws.bend as All
+import ../../Compiler/Wasm/Build/impl.bend as Bui
 
 # The start of a session
 # ----------------------
@@ -60,12 +60,12 @@ def as.list(-a: Se.Bytes(), -b: Se.Bytes(), h: {a == b : Se.Bytes()}) -> {a == b
   h
 
 # FACT: the law, for any runtime that fits into a module
-def fresh.good(+rt: Ob.Obj, +n: Nat, +xs: Ls.Steps(), +ds: List<&2, Bk.Def>, +same: Sp.Books.same(ds, Sp.Book.steps(xs, Nil{})), +room: Lc.Room(Op.Seed{n, rt})) -> {Sp.Session.module(Sp.Session.steps(xs, Sp.Session{En.Engine.open(rt, n), Nil{}})) == Bd.Book.build(rt, n, ds) : Se.Bytes()}:
-  %start.module(xs, n, rt) : {_ == Bd.Book.build(rt, n, ds) : Se.Bytes()}
-  %seed.runtime(n, rt) : {Ls.Module(xs, Op.run(Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Bd.Book.build(_, n, ds) : Se.Bytes()}
-  %seed.fuel(n, rt) : {Ls.Module(xs, Op.run(Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Bd.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), _, ds) : Se.Bytes()}
+def fresh.good(+rt: Ob.Obj, +n: Nat, +xs: Ls.Steps(), +ds: List<&2, Bk.Def>, +same: Sp.Books.same(ds, Sp.Book.steps(xs, Nil{})), +room: Lc.Room(Op.Seed{n, rt})) -> {Sp.Session.module(Sp.Session.steps(xs, Sp.Session{En.Engine.open(rt, n), Nil{}})) == Bui.Book.build(rt, n, ds) : Se.Bytes()}:
+  %start.module(xs, n, rt) : {_ == Bui.Book.build(rt, n, ds) : Se.Bytes()}
+  %seed.runtime(n, rt) : {Ls.Module(xs, Op.run(Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Bui.Book.build(_, n, ds) : Se.Bytes()}
+  %seed.fuel(n, rt) : {Ls.Module(xs, Op.run(Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Bui.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), _, ds) : Se.Bytes()}
   Ls.steps.good(xs, Op.Seed{n, rt}, Nil{}, ds, Nil{}, Nil{}, room, same, {==})
 
 # LAW
 def Sp.incremental_equals_fresh(o, n, xs, ds, same):
-  as.list(Sp.Session.module(Sp.Session.steps(xs, Sp.Session{En.Engine.open(Bd.Own.runtime(o), n), Nil{}})), Bd.Book.build(Bd.Own.runtime(o), n, ds), fresh.good(Bd.Own.runtime(o), n, xs, ds, same, Ro.room(o)))
+  as.list(Sp.Session.module(Sp.Session.steps(xs, Sp.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})), Bui.Book.build(Bui.Own.runtime(o), n, ds), fresh.good(Bui.Own.runtime(o), n, xs, ds, same, Ro.room(o)))

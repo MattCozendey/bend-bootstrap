@@ -21,7 +21,7 @@ import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/lin.bend as Li
 import ../../Prims/spec.bend as Ps
 import ../../Native/impl.bend as Nt
-import ../../shared/wasm/kit.bend as Kw
+import ../../../Shared/proofs/kit.bend as Kw
 import ./den.bend as D
 import ./call_on.bend as O
 import ./call_num.bend as Nu

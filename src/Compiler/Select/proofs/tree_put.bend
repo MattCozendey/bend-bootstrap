@@ -4,10 +4,9 @@
 # A flat array of scalars gets its new version here. All other arrays go on with Rt.tree.down.
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/access.bend as Ac
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/sums.bend as U
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt
@@ -52,6 +51,7 @@ import ./tree_hop.bend as Th
 import ./tree_up.bend as Tup
 import ./tree_job.bend as Jb
 import ./tree_walk.bend as Td
+import ../../../Shared/proofs/double.bend as Dou
 
 # The code
 # --------
@@ -366,4 +366,4 @@ def Ts.write(x, fine, h, live, room, v, term, good, a, b, y, termy, goody, w, ho
   Tu.later(x, Room(), h, Fl.Val.write(v, k, i, y), n, Sl.Rt.tree.put(), [w, Ts.Wu(a), u, Ts.Wu(b)],
     (%all.args(w, a, b, u) : Ts.Finds(x, Room(), h, Fl.Val.write(v, k, i, y), Ss.Helper.run(x, Nd.Enough(x), Sl.Rt.tree.put(), _, h));
       Tk.fun(r => Ts.Finds(x, Room(), h, Fl.Val.write(v, k, i, y), r), x, 1n+Less(m), Sl.Rt.tree.put(), 4n, Code(), Args(w, Tn.Wn(k), i, u), h, Tk.put.found(x), {==},
-        view(x, fine, h, v, w, k, i, y, u, Less(m), (live, (holds, (holdsy, (Rl.nil.holds(h), ((term, good), ((termy, goody), (Unit{}, (Ac.fits.u32(a), (Ac.fits.u32(a), (Ac.fits.u32(b), (Lots(m), (big(m), Jb.room.le(h, 133n, Room(), {==}, room))))))))))))), good, Tv.view(x, h, live, v, term, good, w, holds)))))
+        view(x, fine, h, v, w, k, i, y, u, Less(m), (live, (holds, (holdsy, (Rl.nil.holds(h), ((term, good), ((termy, goody), (Unit{}, (Dou.fits.u32(a), (Dou.fits.u32(a), (Dou.fits.u32(b), (Lots(m), (big(m), Jb.room.le(h, 133n, Room(), {==}, room))))))))))))), good, Tv.view(x, h, live, v, term, good, w, holds)))))

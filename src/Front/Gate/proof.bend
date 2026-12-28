@@ -1,11 +1,11 @@
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Compiler/impl.bend as C
+import ../../Compiler/Wasm/impl.bend as C
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Facts/proofs/groups.bend as Gr
-import ../../Compiler/proofs/build.bend as Bu
-import ../../Compiler/shared/wasm/kit.bend as K
+import ../../Compiler/Wasm/proofs/build.bend as Bu
+import ../../Shared/proofs/kit.bend as K
 import ../../Program/impl.bend as Pg
 import ../../Solver/spec.bend as D
 import ../../Solver/Core/laws.bend as La
@@ -23,6 +23,7 @@ import ./proofs/part.bend as Pp
 import ./proofs/seals.bend as Se
 import ./proofs/size.bend as Sz
 import ./spec.bend as S
+import ../../Compiler/Wasm/Build/impl.bend as Bui
 
 # Gate: the proof of its law
 # ==========================
@@ -38,8 +39,8 @@ def build.same(+ds: List<&2, Bk.Def>) -> {G.Module.build(ds) == C.Compiler.compi
   +p = Wr.Write.book(ds)
   +n = C.Compiler.fuel()
   %Bu.form.build(n, p) : {G.Module.build(ds) == _ : Bs()}
-  %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds}, Wp.read_write(ds)) : {G.Module.build(ds) == Bd.Bytes.build.of(Bd.Own{}, Bd.Bytes.are_few(p, 0), n, _) : Bs()}
-  %Sz.is_under_right(ds) : {G.Module.build(ds) == Bd.Bytes.build.of(Bd.Own{}, _, n, Some{ds}) : Bs()}
+  %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds}, Wp.read_write(ds)) : {G.Module.build(ds) == Bui.Bytes.build.of(Bd.Own{}, Bd.Bytes.are_few(p, 0), n, _) : Bs()}
+  %Sz.is_under_right(ds) : {G.Module.build(ds) == Bui.Bytes.build.of(Bd.Own{}, _, n, Some{ds}) : Bs()}
   {==}
 
 def Whole(w: G.Written, m: Bs()) -> Type:

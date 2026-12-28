@@ -11,7 +11,7 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/swaps.bend as Sw
 import ../../Names/proof.bend as Np
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Theory/proofs/run_reduces.bend as RR
 import ../../Facts/proofs/used_names.bend as N
 import ../../Facts/proofs/used_run.bend as R

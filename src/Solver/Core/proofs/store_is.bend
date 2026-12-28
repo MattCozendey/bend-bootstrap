@@ -1,11 +1,10 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/sums.bend as U
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../../../Compiler/Prims/proofs/kit.bend as Nr
 import ../../../Shared/shared.bend as Sd
 import ../store.bend as S
@@ -17,6 +16,7 @@ import ./state.bend as St
 import ./store_bits.bend as B
 import ./store_keep.bend as Kp
 import ./store_grow.bend as Gr
+import ../../../Shared/proofs/u32.bend as U321
 
 # What a number says of its term
 # ==============================
@@ -115,7 +115,7 @@ def inc_nat(+x: U32, h: {U32.is_lt(x, 4294967290) == True{} : Bool}) -> {U32.to_
   +f = Equal.trans(Bool, N.fits(32n, 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), N.fits(32n, 1n+q), Q.below.top(q, Gr.nat_ok(x))),
     (%Equal.sym(U32, U.U(q), x, Gr.back(x)) : {U32.is_lt(_, 4294967295) == True{} : Bool}; Q.lt.trans(x, 4294967290, 4294967295, h, {==})))
   %Gr.back(x) : {U32.to_nat(U32.inc(_)) == 1n+q : Nat}
-  Ix.to.from(1n+q, f)
+  U321.to.from(1n+q, f)
 
 # a variable needs an index
 def var_no(-G: Type, -N: Mg.Names, +t: U32, +ok: {Mg.Leaf.ok(N, 23n, t) == True{} : Bool}, h: {U32.is_zero(S.Ref.loose(t)) == True{} : Bool}) -> G:
@@ -149,7 +149,6 @@ def tight_row(-w: Mg.Rows, +t: U32, -T: Bk.Term, +m: U32, -a: U32, -b: U32, -c: 
   match r:
     case Mg.Rowed{in, km, lm, cl, nf}:
       zero_closed(t, (%zero_nat(S.Mask.loose(m), Equal.trans(Nat, U32.to_nat(S.Mask.loose(m)), Mg.Term.loose(T), 0n, cl, h)) : {S.Ref.loose(t) == U32.min(_, 3) : U32}; lm))
-
 
 def leaf_tight(-N: Mg.Names, +t: U32, k: Nat, f: {Mg.Form(k) == 0n : Nat}, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}, h: {S.Ref.is_closed(t) == True{} : Bool}) -> {Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t))) == 0n : Nat}:
   match k:
@@ -380,7 +379,6 @@ def differ(-N: Mg.Names, no: St.NamesOk<N>, +x: U32, +y: U32, hx: {Mg.Names.has(
 # A term with no free variable
 # ----------------------------
 
-
 def leaf_old(-N: Mg.Names, +t: U32, k: Nat, f: {Mg.Form(k) == 0n : Nat}, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}, no: St.NamesOk<N>, h: {Mg.Ref.is_new(t) == False{} : Bool}) -> {Mg.Term.below(Mg.Leaf(N, k, S.Ref.at(t)), 0n) == True{} : Bool}:
   match k:
     case 0n:
@@ -458,7 +456,6 @@ def old(-N: Mg.Names, no: St.NamesOk<N>, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: M
     case Mg.Is.labs{ks, f, ok, p, eq}:
       %Equal.sym(Bk.Term, T, Bk.Term.Enu{ks}, eq) : {Mg.Term.below(_, 0n) == True{} : Bool}
       {==}
-
 
 # The numbers with no row
 # -----------------------
@@ -585,7 +582,6 @@ def labs_more(-N: Mg.Names, -a: U32, -b: U32, -m: U32, -c: U32, -a2: U32, -b2: U
       %ea : {Con{Mg.Names.get(N, a), js} == Con{Mg.Names.get(N, _), js2} : List<&2, Mg.Name>}
       Equal.cong(List<&2, Mg.Name>, List<&2, Mg.Name>, l => Con{Mg.Names.get(N, a), l}, js, js2, rec((%Equal.sym(U32, b, b2, eb) : Mg.Labs<N, w, Mg.Idx(_), js2>; q)))
 
-
 def labs_one(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -x: U32, -ks: List<&2, Mg.Name>, -ks2: List<&2, Mg.Name>, p: Mg.Labs<N, w, x, ks>, q: Mg.Labs<N, w, x, ks2>) -> {ks == ks2 : List<&2, Mg.Name>}:
   match p q:
     case Mg.Labs.none{ex, eq} Mg.Labs.none{ex2, eq2}:
@@ -610,7 +606,6 @@ def Part(-N: Mg.Names, -w: Mg.Rows, -a: U32, -X: Bk.Term) -> Type:
 
 def part(-N: Mg.Names, -w: Mg.Rows, -a: U32, -a2: U32, -X: Bk.Term, -X2: Bk.Term, rec: Part(N, w, a, X), e: {a == a2 : U32}, p: Mg.Is<N, w, a2, X2>) -> {X == X2 : Bk.Term}:
   rec(X2, (%Equal.sym(U32, a, a2, e) : Mg.Is<N, w, _, X2>; p))
-
 
 def one_a_at(
   -N: Mg.Names, -w: Mg.Rows, -k: Nat, -m: U32, -a: U32, -b: U32, -c: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, -X: Bk.Term, -X2: Bk.Term,
@@ -730,7 +725,6 @@ def one_labs(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat
       %Equal.sym(Bk.Term, T, Bk.Term.Enu{ks}, eq) : {_ == T2 : Bk.Term}
       %Equal.sym(Bk.Term, T2, Bk.Term.Enu{ks2}, eq2) : {Bk.Term.Enu{ks} == _ : Bk.Term}
       Equal.cong(List<&2, Mg.Name>, Bk.Term, l => Bk.Term.Enu{l}, ks, ks2, labs_one(N, k, w, rows, M, ok, Mg.Idx(t), ks, ks2, p, q))
-
 
 def one(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, -T2: Bk.Term, p: Mg.Is<N, w, t, T>, q: Mg.Is<N, w, t, T2>) -> {T == T2 : Bk.Term}:
   match p:

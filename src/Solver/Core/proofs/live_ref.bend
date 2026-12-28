@@ -2,12 +2,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../eval.bend as E
 import ../live.bend as L
@@ -23,6 +21,7 @@ import ./live_rel.bend as R
 import ./live_comp.bend as Cp
 import ./known_terms.bend as Kn
 import ./live_called.bend as Cl
+import ../../../Shared/proofs/double.bend as Dou
 
 # The head of a call that may be there
 # ====================================
@@ -52,7 +51,7 @@ def order_go(+C: Nat, +L: Nat, +a: Nat, +s: Nat, +j: Nat, +i: Nat, ea: {Nat.add(
 def cmp_u(+a: U32, +b: U32) -> {U32.cmp(a, b) == Nat.cmp(U32.to_nat(a), U32.to_nat(b)) : Cmp}:
   %R.u_to(a) : {U32.cmp(_, b) == Nat.cmp(U32.to_nat(a), U32.to_nat(b)) : Cmp}
   %R.u_to(b) : {U32.cmp(U.U(U32.to_nat(a)), _) == Nat.cmp(U32.to_nat(a), U32.to_nat(b)) : Cmp}
-  U.cmp(U32.to_nat(a), U32.to_nat(b), A.fits.u32(a), A.fits.u32(b))
+  U.cmp(U32.to_nat(a), U32.to_nat(b), Dou.fits.u32(a), Dou.fits.u32(b))
 
 def Off(a: Nat, n: Nat) -> Nat:
   match a:

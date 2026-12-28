@@ -7,7 +7,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Program/impl.bend as Pg
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
@@ -1469,8 +1469,6 @@ def word.data(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.V
       K.ff({Nt.Wd.is_data(Val.word(Fl.Val.nil{}, a)) == Fl.Val.is_data(Fl.Val.nil{}) : Bool}, term)
     case Fl.Val.con{+x, +z}:
       K.ff({Nt.Wd.is_data(Val.word(Fl.Val.con{x, z}, a)) == Fl.Val.is_data(Fl.Val.con{x, z}) : Bool}, term)
-
-
 
 def seen.datum(d: Bool, t: Sl.Tree, +c: Nt.Cell, +p: Ad) -> {Nt.Test.run(Nt.Test.data{}, Ad.word(Sl.Tree.if(d, t), p, Nt.Wd.ptr{c, d, Ad.a(p), Ad.u(p)}), Nt.Wd.none{}) == Some{d} : Maybe<&2, Bool>}:
   match d t p:

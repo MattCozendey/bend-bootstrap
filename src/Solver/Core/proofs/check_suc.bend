@@ -1,8 +1,8 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/numop.bend as NO
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as NO
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/subst.bend as Sb
 import ../../../Theory/proofs/free.bend as Fr
@@ -313,7 +313,6 @@ def suc_unit_if(
 def label_as(-ds: List<&2, Bk.Def>, -k: Mg.Name, -A: Bk.Term, -A2: Bk.Term, l: Wt.Labeled<ds, A, k>, e: {A == A2 : Bk.Term}) -> Wt.Labeled<ds, A2, k>:
   %e : Wt.Labeled<ds, _, k>
   l
-
 
 def label_if(-b: Bool, -m: St.M, -ds: List<&2, Bk.Def>, -k: Mg.Name, -A: Bk.Term, -A2: Bk.Term, h: St.If<b, St.May<m, Wt.Labeled<ds, A, k>>>, e: St.May<m, {A == A2 : Bk.Term}>) -> St.If<b, St.May<m, Wt.Labeled<ds, A2, k>>>:
   match h:

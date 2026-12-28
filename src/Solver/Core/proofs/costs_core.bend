@@ -6,12 +6,9 @@ import ../../../solver_contract/spec.bend as Contract
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/access.bend as Ac
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/valid.bend as Va
-import ../../../Compiler/Link/proofs/num_nat.bend as Nt
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/nat.bend as Nt
 import ../../spec.bend as D
 import ../shelf.bend as Sh
 import ../solver.bend as V
@@ -46,6 +43,8 @@ import ./ones_edit.bend as Oe
 import ./solver_every.bend as E
 import ../rest.bend as Y
 import ./solver_work.bend as W
+import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/double.bend as Dou
 
 # The price of a question, and what the core says after its work
 # ==============================================================
@@ -221,7 +220,7 @@ def units_nat(p: Nat, +u: U32, +hp: Go.Le(p, U32.to_nat(u)), +units: U32, e: {V.
       Sp.And{{==}, {==}}
     case 1n++p:
       %e : Sp.And<Go.Le(1n, U32.to_nat(_)), Go.Le(1n+p, U32.to_nat(_))>
-      %Equal.sym(Nat, U32.to_nat(U32.from_nat(1n+p)), 1n+p, Ix.to.from(1n+p, N.fits.le(32n, 1n+p, U32.to_nat(u), hp, Ac.fits.u32(u)))) : Sp.And<Go.Le(1n, _), Go.Le(1n+p, _)>
+      %Equal.sym(Nat, U32.to_nat(U32.from_nat(1n+p)), 1n+p, U321.to.from(1n+p, N.fits.le(32n, 1n+p, U32.to_nat(u), hp, Dou.fits.u32(u)))) : Sp.And<Go.Le(1n, _), Go.Le(1n+p, _)>
       Sp.And{K.le.of_zero(p), K.le.refl(p)}
 
 def Own.u(+ks: Names(), t: V.Tried) -> U32:
@@ -277,7 +276,7 @@ def cost_less(-u: V.Tried, +t: V.Tried, -i: D.Instance, -ks: Names(), -more: Lis
         (%Equal.sym(Nat, Wo.Price(ks, Sl.Instance.open(i), Go.Runs(t, rest)), 1n+l, ep) : {Sl.Hint.fuel{V.Name.first(ks), V.Left.units(_)} == Sl.Hint.fuel{k, left} : Sl.Hint};
          %ek : {Sl.Hint.fuel{V.Name.first(ks), U32.from_nat(1n+l)} == Sl.Hint.fuel{_, left} : Sl.Hint};
          %el : {Sl.Hint.fuel{V.Name.first(ks), U32.from_nat(_)} == Sl.Hint.fuel{V.Name.first(ks), left} : Sl.Hint};
-         Equal.cong(U32, Sl.Hint, z => Sl.Hint.fuel{V.Name.first(ks), z}, U32.from_nat(U32.to_nat(left)), left, Va.back(left))), m}
+         Equal.cong(U32, Sl.Hint, z => Sl.Hint.fuel{V.Name.first(ks), z}, U32.from_nat(U32.to_nat(left)), left, U321.back(left))), m}
 
 def no_add(a: Nat, -l: Nat, h: {1n == 1n+Nat.add(a, 1n+l) : Nat}) -> Empty:
   match a:
@@ -296,7 +295,7 @@ def price_is(p: Nat, +u: U32, +hp: Go.Le(p, U32.to_nat(u)), +units: U32, e: {V.L
       one_not(a, l, Equal.trans(Nat, 1n, U32.to_nat(units), 1n+Nat.add(a, 1n+l), Equal.cong(U32, Nat, z => U32.to_nat(z), 1, units, e), h))
     case 1n++p:
       Equal.trans(Nat, 1n+p, U32.to_nat(units), 1n+Nat.add(a, 1n+l), Equal.trans(Nat, 1n+p, U32.to_nat(U32.from_nat(1n+p)), U32.to_nat(units),
-        Equal.sym(Nat, U32.to_nat(U32.from_nat(1n+p)), 1n+p, Ix.to.from(1n+p, N.fits.le(32n, 1n+p, U32.to_nat(u), hp, Ac.fits.u32(u)))), Equal.cong(U32, Nat, z => U32.to_nat(z), U32.from_nat(1n+p), units, e)), h)
+        Equal.sym(Nat, U32.to_nat(U32.from_nat(1n+p)), 1n+p, U321.to.from(1n+p, N.fits.le(32n, 1n+p, U32.to_nat(u), hp, Dou.fits.u32(u)))), Equal.cong(U32, Nat, z => U32.to_nat(z), U32.from_nat(1n+p), units, e)), h)
 
 def work_none(t: V.Tried, -i: D.Instance, -q: D.Question, -st: V.Stay) -> {Work(0n, t, i, q, st) == t : V.Tried}:
   match t:
@@ -304,7 +303,7 @@ def work_none(t: V.Tried, -i: D.Instance, -q: D.Question, -st: V.Stay) -> {Work(
       {==}
 
 def same_units(+a: U32, +b: U32, e: {U32.to_nat(a) == U32.to_nat(b) : Nat}) -> {a == b : U32}:
-  Equal.trans(U32, a, U32.from_nat(U32.to_nat(a)), b, Equal.sym(U32, U32.from_nat(U32.to_nat(a)), a, Va.back(a)), Equal.trans(U32, U32.from_nat(U32.to_nat(a)), U32.from_nat(U32.to_nat(b)), b, Equal.cong(Nat, U32, z => U32.from_nat(z), U32.to_nat(a), U32.to_nat(b), e), Va.back(b)))
+  Equal.trans(U32, a, U32.from_nat(U32.to_nat(a)), b, Equal.sym(U32, U32.from_nat(U32.to_nat(a)), a, U321.back(a)), Equal.trans(U32, U32.from_nat(U32.to_nat(a)), U32.from_nat(U32.to_nat(b)), b, Equal.cong(Nat, U32, z => U32.from_nat(z), U32.to_nat(a), U32.to_nat(b), e), U321.back(b)))
 
 def part_at(n: Nat, +i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t), +more: List<&2, V.Tried>, +k: Name(), +units: U32, +ks: Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), +b: Wo.Blank(ks, Sl.Instance.open(i), t),
   +e: {Sl.Hint.fuel{V.Name.first(ks), V.Left.units(Wo.Price(ks, Sl.Instance.open(i), t))} == Sl.Hint.fuel{k, units} : Sl.Hint}, m: {Cy.Has(more, ks) == False{} : Bool}, +left: U32, +l: Nat, +el: {U32.to_nat(left) == 1n+l : Nat}, +h: {U32.to_nat(units) == Nat.add(n, U32.to_nat(left)) : Nat},

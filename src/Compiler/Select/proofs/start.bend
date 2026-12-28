@@ -8,9 +8,9 @@
 import Base
 import ../../Native/impl.bend as Nt
 import ../../Runtime/impl.bend as Rt
-import ../../shared/wasm/kit.bend as K
-import ../../Link/spec.bend as Ls
+import ../../../Shared/proofs/kit.bend as K
 import ../../Runtime/proofs/gc_spec.bend as Gc
+import ../../Runtime/program.bend as Rup
 
 # two lists have the same words, one by one: this takes one field at a time out of Start.regs,
 # without counting it
@@ -39,7 +39,7 @@ def same.eq(xs: List<&2, Nt.Wd>, ys: List<&2, Nt.Wd>, h: Same(xs, ys)) -> {xs ==
 
 # y stands for the layout of a module: the kernel in Lean counts each number up when there is no
 # variable
-def regs.of(+y: Rt.Layout, +e: {Rt.Layout.main() == y : Rt.Layout}) -> Same(Ls.Start.regs(), Gc.Regs.words(Gc.Start.regs(y))):
+def regs.of(+y: Rt.Layout, +e: {Rt.Layout.main() == y : Rt.Layout}) -> Same(Rup.Start.regs(), Gc.Regs.words(Gc.Start.regs(y))):
   +eo = {(%e : {Rt.Old.start() == Rt.Layout.old(_) : Nat}; K.prev.eq(Rt.Old.start(), Rt.Layout.old(Rt.Layout.main()), {==})) : {Rt.Old.start() == Rt.Layout.old(y) : Nat}}
   +ek = {(%e : {Rt.Old.slack() == Rt.Layout.slack(_) : Nat}; K.prev.eq(Rt.Old.slack(), Rt.Layout.slack(Rt.Layout.main()), {==})) : {Rt.Old.slack() == Rt.Layout.slack(y) : Nat}}
   +ep = {(%e : {Rt.Start.pages() == Rt.Layout.pages(_) : Nat}; {==}) : {Rt.Start.pages() == Rt.Layout.pages(y) : Nat}}
@@ -53,8 +53,8 @@ def regs.of(+y: Rt.Layout, +e: {Rt.Layout.main() == y : Rt.Layout}) -> Same(Ls.S
           ({==}, Unit{}))))))))
 
 # LAW: they are the registers at the start of the layout of a module
-def regs.main() -> {Ls.Start.regs() == Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())) : List<&2, Nt.Wd>}:
-  same.eq(Ls.Start.regs(), Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())), regs.of(Rt.Layout.main(), {==}))
+def regs.main() -> {Rup.Start.regs() == Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())) : List<&2, Nt.Wd>}:
+  same.eq(Rup.Start.regs(), Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())), regs.of(Rt.Layout.main(), {==}))
 
 # the most pages of a memory, as the laws of Select and those of the heap have it
 def pages.most() -> {U32.to_nat(Gc.Pages.most()) == 65536n : Nat}:

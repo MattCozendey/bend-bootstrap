@@ -1,6 +1,6 @@
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Compiler/shared/wasm/kit.bend as K
+import ../../Shared/proofs/kit.bend as K
 import ../../Solver/spec.bend as D
 import ../../Solver/Core/solver_laws.bend as Sl
 import ../impl.bend as Th

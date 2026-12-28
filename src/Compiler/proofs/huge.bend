@@ -10,16 +10,16 @@ import Base
 import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
 import ../Naive/proofs/kit.bend as K
-import ../shared/wasm/kit.bend as Wk
+import ../../Shared/proofs/kit.bend as Wk
 import ../Naive/proofs/lin.bend as Li
 import ../Naive/proofs/size.bend as Si
-import ../shared/wasm/half.bend as H
+import ../../Shared/proofs/half.bend as H
 import ../Runtime/proofs/gc_num.bend as Nm
 import ./arith.bend as Ar
 import ./big.bend as Bg
 import ./core.bend as Co
 import ./memory.bend as Me
-import ./modules.bend as Mo
+import ./room.bend as Roo
 
 def cancel.of(+a: Nat, +b: Nat, +h: Li.Le(Nat.mul(32n, a), Nat.mul(32n, b)), t: Li.Le(a, b) | Li.Le(1n+b, a)) -> Li.Le(a, b):
   match t:
@@ -123,6 +123,6 @@ def size.of(+a: U32, +b: U32, +w: Nat, +s: Nat, +e: {Most(w) == U32.to_nat(b) : 
 # no memory is enough for a program of 2^26 - 2^17 nodes
 def none.fits(+ds: List<&2, Bk.Def>, +l: Nat, +m: Word(64n), +size: Li.Le(1n+U32.to_nat(66977791), Pg.Form.size.defs(ds)),
   +big: {Nat.is_le(Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Some{ds}), l)), 16777216n), Pg.Program.memory(m)) == True{} : Bool}) -> Empty:
-  over(Pg.Form.size.defs(ds), l, 16777216n, U32.to_nat(131072), U32.to_nat(262656), Nat.min(Word.to_nat(64n, m), 65536n), 65536n, page(), Mo.big.to(ds, l, m, big),
+  over(Pg.Form.size.defs(ds), l, 16777216n, U32.to_nat(131072), U32.to_nat(262656), Nat.min(Word.to_nat(64n, m), 65536n), 65536n, page(), Roo.big.to(ds, l, m, big),
     pages.of(Word.to_nat(64n, m), 65536n, U32.to_nat(131072), Me.le.of(Nat.min(Word.to_nat(64n, m), 65536n), 65536n, Co.min.le(Word.to_nat(64n, m), 65536n)), two()),
     size.of(66977791, 66977792, U32.to_nat(131072), Pg.Form.size.defs(ds), many(), next(66977791, 66977792, {==}, {==}), size), counted(), few())

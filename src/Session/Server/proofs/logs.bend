@@ -9,12 +9,12 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Link/proofs/num_edit.bend as E
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Incremental/Engine/impl.bend as En
 import ../../../Incremental/Engine/proofs/ops.bend as Op
 import ../../../Incremental/Engine/proofs/turns.bend as Tn
@@ -29,6 +29,7 @@ import ../../../Incremental/Engine/proofs/prog_held.bend as Ph
 import ../../../Incremental/Engine/proofs/law_compile.bend as Lc
 import ../impl.bend as Sv
 import ../spec.bend as Sp
+import ../../../Compiler/Wasm/Build/impl.bend as Bui
 
 # A compile leaves no changes
 # ---------------------------
@@ -56,15 +57,15 @@ def with.calm(+st: En.Engine, +la: En.Last, e: {En.Last.changes(la) == En.Picked
   %Equal.sym(En.Last, En.Engine.last(En.Engine.with(st, la)), la, with.last(st, la)) : {En.Last.changes(_) == En.Picked.empty() : En.Picked}
   e
 
-def walked.quiet(w: Bd.Walk<En.Engine>, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Quiet(En.Compiled.walked(w, rt, ss)):
+def walked.quiet(w: Bui.Walk<En.Engine>, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Quiet(En.Compiled.walked(w, rt, ss)):
   match w:
-    case Bd.Walk{_, +hs, +k, +ts, +st}:
-      (Unit{}, with.calm(st, En.Last{Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Bd.Edits.new(ts, hs, Nil{}))), hs, k, ss, En.Edits.odd(Bd.Edits.new(ts, hs, Nil{}), Nil{}), En.Picked.empty()}, {==}))
+    case Bui.Walk{_, +hs, +k, +ts, +st}:
+      (Unit{}, with.calm(st, En.Last{Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Bui.Edits.new(ts, hs, Nil{}))), hs, k, ss, En.Edits.odd(Bui.Edits.new(ts, hs, Nil{}), Nil{}), En.Picked.empty()}, {==}))
 
 def fresh.quiet(+st: En.Engine, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Quiet(En.Compiled.fresh(st, rt, ss)):
-  walked.quiet(Bd.Program.walk(~En.Engine, ~En.Engine.get, En.Engine.defs(st), ss, st), rt, ss)
+  walked.quiet(Bui.Program.walk(~En.Engine, ~En.Engine.get, En.Engine.defs(st), ss, st), rt, ss)
 
-def if.quiet(fine: Bool, +ts: List<&2, Nt.Home>, +hs: Lk.Homes<Bd.Seen>, +k: Nat, +st: En.Engine, +la: En.Last, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Quiet(En.Compiled.if(fine, ts, hs, k, st, la, rt, ss)):
+def if.quiet(fine: Bool, +ts: List<&2, Nt.Home>, +hs: Lk.Homes<Bui.Seen>, +k: Nat, +st: En.Engine, +la: En.Last, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Quiet(En.Compiled.if(fine, ts, hs, k, st, la, rt, ss)):
   match fine:
     case True{}:
       +es = En.Edits.of(ts, En.Last.homes(la), hs, En.Last.changes(la), Nil{})
@@ -72,9 +73,9 @@ def if.quiet(fine: Bool, +ts: List<&2, Nt.Home>, +hs: Lk.Homes<Bd.Seen>, +k: Nat
     case False{}:
       fresh.quiet(st, rt, ss)
 
-def reach.quiet(r: Bd.Walk<En.Engine>, +la: En.Last, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Quiet(En.Compiled.reach(r, la, rt, ss)):
+def reach.quiet(r: Bui.Walk<En.Engine>, +la: En.Last, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Quiet(En.Compiled.reach(r, la, rt, ss)):
   match r:
-    case Bd.Walk{_, +ns, +k, +ts, +st}:
+    case Bui.Walk{_, +ns, +k, +ts, +st}:
       +us = Lk.Homes.once(En.Names.homes(En.Picked.names(En.Last.changes(la)), ts), Lk.Homes.none(Unit))
       +hs = En.Homes.renew(us, ns, st, En.Last.homes(la))
       if.quiet(En.Homes.are_program(us, hs, En.Last.homes(la), En.Last.start(la), ss, st), us, hs, k, st, la, rt, ss)
@@ -104,15 +105,15 @@ def Keeps(fits: Bool, +st: En.Engine, +n: Op.Seed, +ds: Sp.Book()) -> Data:
 
 # the engine st has made the program of the book ds, and nothing changed since then
 def Has(+st: En.Engine, +n: Op.Seed, +ds: Sp.Book()) -> Data:
-  Sigma<&2, &2, Op.Ops(), g => K.P2({st == Op.run(g, n) : En.Engine}, K.P2(Op.Same(ds, g), Keeps(Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), st, n, ds)))>
+  Sigma<&2, &2, Op.Ops(), g => K.P2({st == Op.run(g, n) : En.Engine}, K.P2(Op.Same(ds, g), Keeps(Maybe.is_some(&2, Sp.Bytes(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), st, n, ds)))>
 
-def fits.some(+n: Op.Seed, +ds: Sp.Book(), +l: Lk.Linked, e: {Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)) == Lk.Linked.module(l) : Se.Mod()}, f: {Lk.Linked.fits(l) == True{} : Bool}) -> {Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))) == True{} : Bool}:
-  %Equal.sym(Se.Mod(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)), Some{Lk.Linked.bytes(l)}, Equal.trans(Se.Mod(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)), Lk.Linked.module(l), Some{Lk.Linked.bytes(l)}, e, Se.module.some(l, f))) :
+def fits.some(+n: Op.Seed, +ds: Sp.Book(), +l: Lk.Linked, e: {Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)) == Lk.Linked.module(l) : Se.Mod()}, f: {Lk.Linked.fits(l) == True{} : Bool}) -> {Maybe.is_some(&2, Sp.Bytes(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))) == True{} : Bool}:
+  %Equal.sym(Se.Mod(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)), Some{Lk.Linked.bytes(l)}, Equal.trans(Se.Mod(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)), Lk.Linked.module(l), Some{Lk.Linked.bytes(l)}, e, Se.module.some(l, f))) :
     {Maybe.is_some(&2, Sp.Bytes(), _) == True{} : Bool}
   {==}
 
-def fits.none(+n: Op.Seed, +ds: Sp.Book(), +l: Lk.Linked, e: {Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)) == Lk.Linked.module(l) : Se.Mod()}, f: {Lk.Linked.fits(l) == False{} : Bool}) -> {Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))) == False{} : Bool}:
-  %Equal.sym(Se.Mod(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)), None{}, Equal.trans(Se.Mod(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)), Lk.Linked.module(l), None{}, e, Se.module.none(l, f))) :
+def fits.none(+n: Op.Seed, +ds: Sp.Book(), +l: Lk.Linked, e: {Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)) == Lk.Linked.module(l) : Se.Mod()}, f: {Lk.Linked.fits(l) == False{} : Bool}) -> {Maybe.is_some(&2, Sp.Bytes(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))) == False{} : Bool}:
+  %Equal.sym(Se.Mod(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)), None{}, Equal.trans(Se.Mod(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)), Lk.Linked.module(l), None{}, e, Se.module.none(l, f))) :
     {Maybe.is_some(&2, Sp.Bytes(), _) == False{} : Bool}
   {==}
 
@@ -137,21 +138,21 @@ def true.keeps(+st: En.Engine, +n: Op.Seed, +ds: Sp.Book(), a: {En.Engine.is_pla
   (a, r)
 
 # a program with the optimizer: la, after the operations g
-def true.has(+n: Op.Seed, +ds: Sp.Book(), +g: Op.Ops(), +la: En.Last, +t: Tn.Turn, +us: Tn.Turns(), same: Op.Same(ds, g), +fit: {Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))) == True{} : Bool}, eh: {Tn.Turns.homes(Con{t, us}) == La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : G.Reg()},
+def true.has(+n: Op.Seed, +ds: Sp.Book(), +g: Op.Ops(), +la: En.Last, +t: Tn.Turn, +us: Tn.Turns(), same: Op.Same(ds, g), +fit: {Maybe.is_some(&2, Sp.Bytes(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))) == True{} : Bool}, eh: {Tn.Turns.homes(Con{t, us}) == La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : G.Reg()},
   +q: {En.Last.changes(la) == En.Picked.empty() : En.Picked}, kept: La.Kept(n, Lc.Last(False{}, la, g), Con{t, us})) -> Has(Op.run(Lc.Last(False{}, la, g), n), n, ds):
   +st = Op.run(Lc.Last(False{}, la, g), n)
   (Lc.Last(False{}, la, g), ({==}, (same,
-    (%Equal.sym(Bool, Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), True{}, fit) : Keeps(_, st, n, ds);
+    (%Equal.sym(Bool, Maybe.is_some(&2, Sp.Bytes(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), True{}, fit) : Keeps(_, st, n, ds);
      true.keeps(st, n, ds, (%run.last(False{}, la, g, n) : {En.Engine.is_plain(_) == False{} : Bool}; linked.plain(En.Engine.with(Op.run(g, n), la), False{})),
       ((%run.last(False{}, la, g, n) : {En.Last.changes(En.Engine.last(_)) == En.Picked.empty() : En.Picked};
         %Equal.sym(En.Last, En.Engine.last(En.Engine.linked(En.Engine.with(Op.run(g, n), la), False{})), la, Se.with.last(Op.run(g, n), la, False{})) : {En.Last.changes(_) == En.Picked.empty() : En.Picked}; q),
        (%eh : La.Stay(_, En.Engine.last(st), st); Ph.kept.stay(t, us, En.Engine.last(st), st, kept))))))))
 
 # the plain program, or one that ends at once
-def false.has(+n: Op.Seed, +ds: Sp.Book(), +g: Op.Ops(), same: Op.Same(ds, g), +fit: {Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))) == False{} : Bool}) -> Has(Op.run(Lc.Last(True{}, En.Last.none(), g), n), n, ds):
+def false.has(+n: Op.Seed, +ds: Sp.Book(), +g: Op.Ops(), same: Op.Same(ds, g), +fit: {Maybe.is_some(&2, Sp.Bytes(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))) == False{} : Bool}) -> Has(Op.run(Lc.Last(True{}, En.Last.none(), g), n), n, ds):
   +st = Op.run(Lc.Last(True{}, En.Last.none(), g), n)
   (Lc.Last(True{}, En.Last.none(), g), ({==}, (same,
-    (%Equal.sym(Bool, Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), False{}, fit) : Keeps(_, st, n, ds);
+    (%Equal.sym(Bool, Maybe.is_some(&2, Sp.Bytes(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), False{}, fit) : Keeps(_, st, n, ds);
      linked.plain(En.Engine.with(Op.run(g, n), En.Last.none()), True{})))))
 
 def calm.with(+st: En.Engine, +la: En.Last, h: Calm(En.Engine.with(st, la))) -> {En.Last.changes(la) == En.Picked.empty() : En.Picked}:
@@ -168,7 +169,7 @@ def quiet.calm(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, q: Quiet(En.C
   K.p2.snd(Unit, Calm(st), q)
 
 def end.if(ok: Bool, +qs: List<&2, Lk.Patch>, +st: En.Engine, +n: Op.Seed, +ds: Sp.Book(), +g: Op.Ops(), +la: En.Last, +t: Tn.Turn, +us: Tn.Turns(), +e1: {st == En.Engine.with(Op.run(g, n), la) : En.Engine}, same: Op.Same(ds, g),
-  eo: {ok == Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) : Bool}, em: {Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)) == Lk.Linked.module(Tn.Turns.linked(Con{t, us})) : Se.Mod()},
+  eo: {ok == Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) : Bool}, em: {Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)) == Lk.Linked.module(Tn.Turns.linked(Con{t, us})) : Se.Mod()},
   eh: {Tn.Turns.homes(Con{t, us}) == La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : G.Reg()}, kept: La.Unless(Bool.not(ok), La.Kept(n, Lc.Last(False{}, la, g), Con{t, us})), q: Quiet(En.Compiled{qs, st, ok})) ->
   Has(Compiled.engine(En.Compiled.end(En.Compiled{qs, st, ok})), n, ds):
   match ok:
@@ -222,36 +223,36 @@ def got.some(m: G.Obj(), -G: Type, has: {Maybe.is_some(&2, Ob.Obj, m) == True{} 
     case None{}:
       K.ff(G, has)
 
-def has.table(w: Bd.Walk<Bd.Book>, +h: Nt.Home) -> {Sp.Walk.has(w, h) == Bd.Homes.has(Bd.Seen, h, La.Walk.table(Bd.Book, w)) : Bool}:
+def has.table(w: Bui.Walk<Bd.Book>, +h: Nt.Home) -> {Sp.Walk.has(w, h) == Bui.Homes.has(Bui.Seen, h, La.Walk.table(Bd.Book, w)) : Bool}:
   match w:
-    case Bd.Walk{_, _, _, _, _}:
+    case Bui.Walk{_, _, _, _, _}:
       {==}
 
-def Prog.walk(+rt: Ob.Obj, +kn: Bd.Known, +ds: Sp.Book()) -> Bd.Walk<Bd.Book>:
-  Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{Bd.Defs.of(ds), kn})
+def Prog.walk(+rt: Ob.Obj, +kn: Bd.Known, +ds: Sp.Book()) -> Bui.Walk<Bd.Book>:
+  Bui.Program.walk(~Bd.Book, ~Bui.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{Bd.Defs.of(ds), kn})
 
 # one program with two names. kn: a variable, else Bend opens the book in each place
 def prog.has(+h: Nt.Home, +rt: Ob.Obj, +kn: Bd.Known, +ds: Sp.Book()) -> {Sp.Program.has(h, rt, kn, ds) == Sp.Walk.has(Prog.walk(rt, kn, ds), h) : Bool}:
   {==}
 
-def prog.walk(+rt: Ob.Obj, +f: Nat, +ds: Sp.Book()) -> {Prog.walk(rt, Op.Fresh(f, ds), ds) == La.Fresh.walk(rt, f, ds) : Bd.Walk<Bd.Book>}:
+def prog.walk(+rt: Ob.Obj, +f: Nat, +ds: Sp.Book()) -> {Prog.walk(rt, Op.Fresh(f, ds), ds) == La.Fresh.walk(rt, f, ds) : Bui.Walk<Bd.Book>}:
   {==}
 
-def walk.has(+n: Op.Seed, +f: Nat, +ds: Sp.Book(), +h: Nt.Home, has: {Sp.Program.has(h, Op.Seed.runtime(n), Op.Fresh(f, ds), ds) == True{} : Bool}) -> {Bd.Homes.has(Bd.Seen, h, La.Walk.table(Bd.Book, La.Fresh.walk(Op.Seed.runtime(n), f, ds))) == True{} : Bool}:
+def walk.has(+n: Op.Seed, +f: Nat, +ds: Sp.Book(), +h: Nt.Home, has: {Sp.Program.has(h, Op.Seed.runtime(n), Op.Fresh(f, ds), ds) == True{} : Bool}) -> {Bui.Homes.has(Bui.Seen, h, La.Walk.table(Bd.Book, La.Fresh.walk(Op.Seed.runtime(n), f, ds))) == True{} : Bool}:
   %has.table(La.Fresh.walk(Op.Seed.runtime(n), f, ds), h) : {_ == True{} : Bool}
   %prog.walk(Op.Seed.runtime(n), f, ds) : {Sp.Walk.has(_, h) == True{} : Bool}
   %prog.has(h, Op.Seed.runtime(n), Op.Fresh(f, ds), ds) : {_ == True{} : Bool}
   has
 
-def prog.table(-g: G.Reg(), -t: Lk.Homes<Bd.Seen>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: Sp.Book(), p: La.Program(g, t, ss, f, ds)) -> La.Table(t, g):
+def prog.table(-g: G.Reg(), -t: Lk.Homes<Bui.Seen>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: Sp.Book(), p: La.Program(g, t, ss, f, ds)) -> La.Table(t, g):
   (_, (a, _)) = p
   a
 
-def prog.reached(-g: G.Reg(), -t: Lk.Homes<Bd.Seen>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: Sp.Book(), p: La.Program(g, t, ss, f, ds)) -> La.Reached(g, g, t, ss, f, ds):
+def prog.reached(-g: G.Reg(), -t: Lk.Homes<Bui.Seen>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: Sp.Book(), p: La.Program(g, t, ss, f, ds)) -> La.Reached(g, g, t, ss, f, ds):
   (_, (_, (_, a))) = p
   a
 
-def table.some(+h: Nt.Home, +hs: Lk.Homes<Bd.Seen>, +g: G.Reg(), +has: {Bd.Homes.has(Bd.Seen, h, hs) == True{} : Bool}, t: La.Table(hs, g)) -> {Maybe.is_some(&2, Ob.Obj, G.Get(g, h)) == True{} : Bool}:
+def table.some(+h: Nt.Home, +hs: Lk.Homes<Bui.Seen>, +g: G.Reg(), +has: {Bui.Homes.has(Bui.Seen, h, hs) == True{} : Bool}, t: La.Table(hs, g)) -> {Maybe.is_some(&2, Ob.Obj, G.Get(g, h)) == True{} : Bool}:
   Po.table.at(h, hs, g, has, t)
 
 # FACT: a home of the program has the object of a fresh compile. f: its fuel
@@ -279,37 +280,37 @@ def Log() -> Data:
   Maybe<&2, List<&2, Dr.Choice>>
 
 # the plain code of a def has no log
-def plain.log(s: Nt.Side, +ds: Sp.Book(), +d: Bk.Def, side: {Side(s) == True{} : Bool}) -> {Bd.Out.log(Bd.Known.out(Op.Fresh(0n, ds), s, d)) == None{} : Log()}:
+def plain.log(s: Nt.Side, +ds: Sp.Book(), +d: Bk.Def, side: {Side(s) == True{} : Bool}) -> {Bui.Out.log(Bui.Known.out(Op.Fresh(0n, ds), s, d)) == None{} : Log()}:
   match s:
     case Nt.Side.call{}:
       {==}
     case Nt.Side.value{}:
       {==}
     case Nt.Side.tree{}:
-      K.ff({Bd.Out.log(Bd.Known.out(Op.Fresh(0n, ds), Nt.Side.tree{}, d)) == None{} : Log()}, side)
+      K.ff({Bui.Out.log(Bui.Known.out(Op.Fresh(0n, ds), Nt.Side.tree{}, d)) == None{} : Log()}, side)
 
 # what Tells says of a side that is not in the program, for a variable kn
 def not.tells(+r: Sp.Bytes(), -rt: Ob.Obj, +kn: Bd.Known, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, e: {r == Sv.Reply.put(Sv.Reply.unknown{}) : Sp.Bytes()}, h: {Sp.Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}) -> Sp.Tells(r, rt, kn, ds, s, k):
   Inr{(e, h)}
 
-def made.tells(m: Maybe<&2, Bk.Def>, +kn: Bd.Known, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, +o: Bd.Out, -rt: Ob.Obj, em: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == m : Maybe<&2, Bk.Def>}, e: {Some{o} == Bd.Known.made(m, kn, s) : Maybe<&2, Bd.Out>}) ->
-  Sp.Tells(Says(Some{Bd.Out.log(o)}), rt, kn, ds, s, k):
+def made.tells(m: Maybe<&2, Bk.Def>, +kn: Bd.Known, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, +o: Bui.Out, -rt: Ob.Obj, em: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == m : Maybe<&2, Bk.Def>}, e: {Some{o} == Bui.Known.made(m, kn, s) : Maybe<&2, Bui.Out>}) ->
+  Sp.Tells(Says(Some{Bui.Out.log(o)}), rt, kn, ds, s, k):
   match m:
     case Some{+d}:
-      %Equal.sym(Bd.Out, o, Bd.Known.out(kn, s, d), K.some.inj(Bd.Out, o, Bd.Known.out(kn, s, d), e)) : Sp.Tells(Says(Some{Bd.Out.log(_)}), rt, kn, ds, s, k)
+      %Equal.sym(Bui.Out, o, Bui.Known.out(kn, s, d), K.some.inj(Bui.Out, o, Bui.Known.out(kn, s, d), e)) : Sp.Tells(Says(Some{Bui.Out.log(_)}), rt, kn, ds, s, k)
       Inl{(d, (em, {==}))}
     case None{}:
-      K.none.some(Bd.Out, Sp.Tells(Says(Some{Bd.Out.log(o)}), rt, kn, ds, s, k), o, Equal.sym(Maybe<&2, Bd.Out>, Some{o}, None{}, e))
+      K.none.some(Bui.Out, Sp.Tells(Says(Some{Bui.Out.log(o)}), rt, kn, ds, s, k), o, Equal.sym(Maybe<&2, Bui.Out>, Some{o}, None{}, e))
 
 # FACT: the log of a side that the engine has
-def some.tells(+o: Bd.Out, +n: Op.Seed, +g: Op.Ops(), +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, same: Op.Same(ds, g), e: {Some{o} == Hi.Made(Op.run(g, n), s, k) : Maybe<&2, Bd.Out>}) ->
-  Sp.Tells(Says(Some{Bd.Out.log(o)}), Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k):
+def some.tells(+o: Bui.Out, +n: Op.Seed, +g: Op.Ops(), +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, same: Op.Same(ds, g), e: {Some{o} == Hi.Made(Op.run(g, n), s, k) : Maybe<&2, Bui.Out>}) ->
+  Sp.Tells(Says(Some{Bui.Out.log(o)}), Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k):
   made.tells(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k, o, Op.Seed.runtime(n), {==},
-    Equal.trans(Maybe<&2, Bd.Out>, Some{o}, Hi.Made(Op.run(g, n), s, k), Bd.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(Op.Seed.fuel(n), ds), s), e, Tl.made.fresh(n, g, ds, same, s, k)))
+    Equal.trans(Maybe<&2, Bui.Out>, Some{o}, Hi.Made(Op.run(g, n), s, k), Bui.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(Op.Seed.fuel(n), ds), s), e, Tl.made.fresh(n, g, ds, same, s, k)))
 
 # the object of a side whose def has no entry for it
-def none.object(+g: Op.Ops(), +n: Op.Seed, +s: Nt.Side, +k: List<&2, Word(8n)>, e: {En.Entry.out(Ag.Entry.at(Op.run(g, n), k), s) == None{} : Maybe<&2, Bd.Out>}) -> {En.Engine.object(Nt.Home.def{s, k}, Op.run(g, n)) == None{} : G.Obj()}:
-  %Equal.sym(Maybe<&2, Bd.Out>, En.Entry.out(Ag.Entry.at(Op.run(g, n), k), s), None{}, e) : {Maybe.map(&2, Bd.Out, Ob.Obj, o => Bd.Out.obj(o), _) == None{} : G.Obj()}
+def none.object(+g: Op.Ops(), +n: Op.Seed, +s: Nt.Side, +k: List<&2, Word(8n)>, e: {En.Entry.out(Ag.Entry.at(Op.run(g, n), k), s) == None{} : Maybe<&2, Bui.Out>}) -> {En.Engine.object(Nt.Home.def{s, k}, Op.run(g, n)) == None{} : G.Obj()}:
+  %Equal.sym(Maybe<&2, Bui.Out>, En.Entry.out(Ag.Entry.at(Op.run(g, n), k), s), None{}, e) : {Maybe.map(&2, Bui.Out, Ob.Obj, o => Bui.Out.obj(o), _) == None{} : G.Obj()}
   {==}
 
 def no.mark(-la: En.Last, +k: List<&2, Word(8n)>, e: {En.Last.changes(la) == En.Picked.empty() : En.Picked}) -> {En.Picked.has(En.Last.changes(la), k) == False{} : Bool}:
@@ -317,7 +318,7 @@ def no.mark(-la: En.Last, +k: List<&2, Word(8n)>, e: {En.Last.changes(la) == En.
   {==}
 
 # FACT: a side that the engine does not have is not in the program
-def not.has(b: Bool, +n: Op.Seed, +g: Op.Ops(), +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, +e: {En.Entry.out(Ag.Entry.at(Op.run(g, n), k), s) == None{} : Maybe<&2, Bd.Out>}, +calm: Calm(Op.run(g, n)),
+def not.has(b: Bool, +n: Op.Seed, +g: Op.Ops(), +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, +e: {En.Entry.out(Ag.Entry.at(Op.run(g, n), k), s) == None{} : Maybe<&2, Bui.Out>}, +calm: Calm(Op.run(g, n)),
   +stay: La.Stay(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), En.Engine.last(Op.run(g, n)), Op.run(g, n)), eb: {Sp.Program.has(Nt.Home.def{s, k}, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds) == b : Bool}) -> {b == False{} : Bool}:
   match b:
     case False{}:
@@ -331,23 +332,23 @@ def not.has(b: Bool, +n: Op.Seed, +g: Op.Ops(), +ds: Sp.Book(), +s: Nt.Side, +k:
           K.p2.fst({En.Engine.object(h, st) == Some{o} : G.Obj()}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), En.Last.homes(la), En.Engine.defs(st)) == True{} : Bool},
             Ph.stays.quiet(h, o, la, st, no.mark(la, k, calm), Ph.stay.at(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), h, o, i, la, st, stay))))))
 
-def some.log(+o: Bd.Out) -> {Some{Bd.Out.log(o)} == Maybe.map(&2, Bd.Out, Log(), o => Bd.Out.log(o), Some{o}) : Maybe<&2, Log()>}:
+def some.log(+o: Bui.Out) -> {Some{Bui.Out.log(o)} == Maybe.map(&2, Bui.Out, Log(), o => Bui.Out.log(o), Some{o}) : Maybe<&2, Log()>}:
   {==}
 
 # FACT: what the engine says of a program with the optimizer
-def linked.tells(x: Maybe<&2, Bd.Out>, +n: Op.Seed, +g: Op.Ops(), +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, same: Op.Same(ds, g), +calm: Calm(Op.run(g, n)), +stay: La.Stay(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), En.Engine.last(Op.run(g, n)), Op.run(g, n)),
-  e: {En.Entry.out(Ag.Entry.at(Op.run(g, n), k), s) == x : Maybe<&2, Bd.Out>}, r: Oj.Right(x, Hi.Made(Op.run(g, n), s, k), En.Entry.names(Ag.Entry.at(Op.run(g, n), k)))) ->
-  Sp.Tells(Says(Maybe.map(&2, Bd.Out, Log(), o => Bd.Out.log(o), x)), Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k):
+def linked.tells(x: Maybe<&2, Bui.Out>, +n: Op.Seed, +g: Op.Ops(), +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, same: Op.Same(ds, g), +calm: Calm(Op.run(g, n)), +stay: La.Stay(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), En.Engine.last(Op.run(g, n)), Op.run(g, n)),
+  e: {En.Entry.out(Ag.Entry.at(Op.run(g, n), k), s) == x : Maybe<&2, Bui.Out>}, r: Oj.Right(x, Hi.Made(Op.run(g, n), s, k), En.Entry.names(Ag.Entry.at(Op.run(g, n), k)))) ->
+  Sp.Tells(Says(Maybe.map(&2, Bui.Out, Log(), o => Bui.Out.log(o), x)), Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k):
   match x:
     case Some{+o}:
       (a, _) = r
       %some.log(o) : Sp.Tells(Says(_), Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k)
       some.tells(o, n, g, ds, s, k, same, a)
     case None{}:
-      not.tells(Says(Maybe.map(&2, Bd.Out, Log(), o => Bd.Out.log(o), None{})), Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k, {==}, not.has(Sp.Program.has(Nt.Home.def{s, k}, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds), n, g, ds, s, k, e, calm, stay, {==}))
+      not.tells(Says(Maybe.map(&2, Bui.Out, Log(), o => Bui.Out.log(o), None{})), Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k, {==}, not.has(Sp.Program.has(Nt.Home.def{s, k}, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds), n, g, ds, s, k, e, calm, stay, {==}))
 
 def no.object(+ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, e: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>}) -> {La.Object(0n, ds, Nt.Home.def{s, k}) == None{} : G.Obj()}:
-  %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), None{}, e) : {La.Got.obj(Bd.Book, Bd.Got{Bd.Known.made(_, Op.Fresh(0n, ds), s), Op.Fresh.book(0n, ds)}) == None{} : G.Obj()}
+  %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), None{}, e) : {La.Got.obj(Bd.Book, Bui.Got{Bui.Known.made(_, Op.Fresh(0n, ds), s), Op.Fresh.book(0n, ds)}) == None{} : G.Obj()}
   {==}
 
 # FACT: a def that is not in the book has no home in the program
@@ -371,12 +372,12 @@ def plain.tells(m: Maybe<&2, Bk.Def>, +n: Op.Seed, +ds: Sp.Book(), +s: Nt.Side, 
   Sp.Tells(Says(Maybe.map(&2, Bk.Def, Log(), d => None{}, m)), Op.Seed.runtime(n), Op.Fresh(0n, ds), ds, s, k):
   match m:
     case Some{+d}:
-      Inl{(d, (e, (%Equal.sym(Log(), Bd.Out.log(Bd.Known.out(Op.Fresh(0n, ds), s, d)), None{}, plain.log(s, ds, d, side)) : {Says(Some{None{}}) == Says(Some{_}) : Sp.Bytes()}; {==})))}
+      Inl{(d, (e, (%Equal.sym(Log(), Bui.Out.log(Bui.Known.out(Op.Fresh(0n, ds), s, d)), None{}, plain.log(s, ds, d, side)) : {Says(Some{None{}}) == Says(Some{_}) : Sp.Bytes()}; {==})))}
     case None{}:
       not.tells(Says(Maybe.map(&2, Bk.Def, Log(), d => None{}, None{})), Op.Seed.runtime(n), Op.Fresh(0n, ds), ds, s, k, {==}, no.def(Sp.Program.has(Nt.Home.def{s, k}, Op.Seed.runtime(n), Op.Fresh(0n, ds), ds), n, ds, s, k, e, {==}))
 
-def log.linked(+st: En.Engine, +s: Nt.Side, +k: List<&2, Word(8n)>, e: {En.Engine.is_plain(st) == False{} : Bool}) -> {Maybe.map(&2, Bd.Out, Log(), o => Bd.Out.log(o), En.Entry.out(Ag.Entry.at(st, k), s)) == En.Engine.log(st, s, k) : Maybe<&2, Log()>}:
-  %Equal.sym(Bool, En.Engine.is_plain(st), False{}, e) : {Maybe.map(&2, Bd.Out, Log(), o => Bd.Out.log(o), En.Entry.out(Ag.Entry.at(st, k), s)) == En.Engine.log.of(_, s, k, st) : Maybe<&2, Log()>}
+def log.linked(+st: En.Engine, +s: Nt.Side, +k: List<&2, Word(8n)>, e: {En.Engine.is_plain(st) == False{} : Bool}) -> {Maybe.map(&2, Bui.Out, Log(), o => Bui.Out.log(o), En.Entry.out(Ag.Entry.at(st, k), s)) == En.Engine.log(st, s, k) : Maybe<&2, Log()>}:
+  %Equal.sym(Bool, En.Engine.is_plain(st), False{}, e) : {Maybe.map(&2, Bui.Out, Log(), o => Bui.Out.log(o), En.Entry.out(Ag.Entry.at(st, k), s)) == En.Engine.log.of(_, s, k, st) : Maybe<&2, Log()>}
   {==}
 
 def log.plain(+st: En.Engine, +s: Nt.Side, +k: List<&2, Word(8n)>, e: {En.Engine.is_plain(st) == True{} : Bool}) -> {Maybe.map(&2, Bk.Def, Log(), d => None{}, Ag.Def.at(st, k)) == En.Engine.log(st, s, k) : Maybe<&2, Log()>}:
@@ -426,9 +427,9 @@ def keeps.tells(fits: Bool, +n: Op.Seed, +g: Op.Ops(), +ds: Sp.Book(), +s: Nt.Si
       plain.tells(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), n, ds, s, k, side, {==})
 
 # FACT: what the engine says after a compile of the book ds
-def tells(+st: En.Engine, +n: Op.Seed, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, side: {Side(s) == True{} : Bool}, h: Has(st, n, ds)) -> Sp.Tells(Says(En.Engine.log(st, s, k)), Op.Seed.runtime(n), Kn(Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), n, ds), ds, s, k):
+def tells(+st: En.Engine, +n: Op.Seed, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, side: {Side(s) == True{} : Bool}, h: Has(st, n, ds)) -> Sp.Tells(Says(En.Engine.log(st, s, k)), Op.Seed.runtime(n), Kn(Maybe.is_some(&2, Sp.Bytes(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), n, ds), ds, s, k):
   (+g, x) = h
   (+e, y) = x
   (same, r) = y
-  %Equal.sym(En.Engine, st, Op.run(g, n), e) : Sp.Tells(Says(En.Engine.log(_, s, k)), Op.Seed.runtime(n), Kn(Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), n, ds), ds, s, k)
-  keeps.tells(Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), n, g, ds, s, k, side, same, (%e : Keeps(Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), _, n, ds); r))
+  %Equal.sym(En.Engine, st, Op.run(g, n), e) : Sp.Tells(Says(En.Engine.log(_, s, k)), Op.Seed.runtime(n), Kn(Maybe.is_some(&2, Sp.Bytes(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), n, ds), ds, s, k)
+  keeps.tells(Maybe.is_some(&2, Sp.Bytes(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), n, g, ds, s, k, side, same, (%e : Keeps(Maybe.is_some(&2, Sp.Bytes(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), _, n, ds); r))

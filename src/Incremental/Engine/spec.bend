@@ -8,11 +8,12 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
-import ../../Compiler/Object/impl.bend as Ob
-import ../../Compiler/Link/impl.bend as Lk
+import ../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../Compiler/Wasm/Link/impl.bend as Lk
 import ../../Compiler/Build/impl.bend as Bd
 import ../impl.bend as Inc
 import ./impl.bend as En
+import ../../Compiler/Wasm/Build/impl.bend as Bui
 
 # Steps
 # -----
@@ -184,4 +185,4 @@ law incremental_equals_fresh:
   for +xs: List<&2, Step>
   for +ds: List<&2, Bk.Def>
   for +same: Books.same(ds, Book.steps(xs, Nil{}))
-  {Session.module(Session.steps(xs, Session{En.Engine.open(Bd.Own.runtime(o), n), Nil{}})) == Bd.Book.build(Bd.Own.runtime(o), n, ds) : List<&2, Word(8n)>}
+  {Session.module(Session.steps(xs, Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})) == Bui.Book.build(Bui.Own.runtime(o), n, ds) : List<&2, Word(8n)>}

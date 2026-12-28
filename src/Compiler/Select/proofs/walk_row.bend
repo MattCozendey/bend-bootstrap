@@ -5,7 +5,7 @@
 # the same ones, so it stands for the same tree.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt

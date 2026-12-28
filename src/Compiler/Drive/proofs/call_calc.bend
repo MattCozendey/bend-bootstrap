@@ -42,8 +42,6 @@ import ./call_state.bend as Cs
 # All arguments
 # -------------
 
-
-
 # what f says of the symbols ss, which stand for vs
 def Fitted(f: Dr.Fit, -ts: List<&2, Nt.Num>, +ss: List<&2, Dr.Sym>, +t: Dr.Tab, -x: R.Cx, -r: D.Rho(), -vs: Cd.Val) -> Data:
   match f:

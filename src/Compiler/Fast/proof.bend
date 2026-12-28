@@ -12,7 +12,7 @@ import ../../Theory/live.bend as Lv
 import ../../Theory/swaps.bend as Sw
 import ../../Theory/proofs/run_reduces.bend as RR
 import ../Names/proof.bend as Np
-import ../shared/wasm/kit.bend as K
+import ../../Shared/proofs/kit.bend as K
 import ../../Program/impl.bend as Pg
 import ../Facts/impl.bend as Fx
 import ../Facts/proofs/used_walk.bend as W

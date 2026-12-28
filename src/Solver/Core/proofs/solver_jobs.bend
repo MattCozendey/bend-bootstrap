@@ -5,9 +5,8 @@ import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/part.bend as Pa
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/access.bend as A
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
 import ../../spec.bend as D
 import ../laws.bend as L
 import ../solver_laws.bend as Sl
@@ -20,6 +19,7 @@ import ./part_proof.bend as Pp
 import ./part_known.bend as Pk
 import ./ones_known.bend as Ok
 import ./solver_check.bend as Ck
+import ../../../Shared/proofs/double.bend as Dou
 
 # A new job is right
 # ==================
@@ -236,7 +236,7 @@ def Taken.Ok(+i: D.Instance, +world: World(), +x: Sh.Shelf, t: V.Taken) -> Data:
 def run_of(+j: V.Job, +i: D.Instance, +world: World(), +x: Sh.Shelf, h: Sp.Job.Ok(i, world, x, j)) -> Sp.Run.Ok(i, world, x, V.Run.of(j)):
   match j:
     case V.Job{+asked, +p, +old, +step, +choices, +fit}:
-      Sp.And{h, A.fits.u32(U32.add(V.Step.units(step), V.Part.units(p, old)))}
+      Sp.And{h, Dou.fits.u32(U32.add(V.Step.units(step), V.Part.units(p, old)))}
 
 def taken_if(less: Bool, -r: V.Run, -rest: List<&2, V.Run>, t: V.Taken, -i: D.Instance, -world: World(), -x: Sh.Shelf, pr: Sp.Run.Ok(i, world, x, r), hr: Runs.Ok(i, world, x, rest), h: Taken.Ok(i, world, x, t)) -> Taken.Ok(i, world, x, V.Taken.if(less, r, rest, t)):
   match less t h:

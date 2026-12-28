@@ -5,11 +5,10 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../check.bend as Ch
 import ../live.bend as L
@@ -37,7 +36,6 @@ import ./top_core.bend as Co
 import ./top_data.bend as Da
 import ./top_over.bend as Ov
 
-
 import ./known_terms.bend as Kt
 
 import ./read_rel.bend as Rr
@@ -49,9 +47,10 @@ import ./store_bits.bend as B
 import ./store_grow.bend as Gr
 import ./store_two.bend as Tw
 import ./read_named.bend as Rn
-import ../../../Compiler/shared/wasm/half.bend as H
-import ../../../Compiler/shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/half.bend as H
 import ./read_def.bend as Rd
+import ../../../Shared/proofs/double.bend as Dou
+import ../../../Shared/proofs/u32.bend as U321
 
 # The fast rules
 # ==============
@@ -73,8 +72,8 @@ def low_of(b: Bool, -f: U32, e: {f == U.U(Q.bit(b, 0n)) : U32}) -> Low<f>:
 def low(+f: U32, h: {U32.shr(f) == 0 : U32}) -> Low<f>:
   +n = U32.to_nat(f)
   +en = T.u_nat(f)
-  +hf = A.fits.u32(f)
-  +e1 : {U.U(Q.half(n)) == 0 : U32} = (%Ho.shr.half(n, hf) : {_ == 0 : U32}; (%Equal.sym(U32, U.U(n), f, en) : {U32.shr(_) == 0 : U32}; h))
+  +hf = Dou.fits.u32(f)
+  +e1 : {U.U(Q.half(n)) == 0 : U32} = (%U321.shr.half(n, hf) : {_ == 0 : U32}; (%Equal.sym(U32, U.U(n), f, en) : {U32.shr(_) == 0 : U32}; h))
   +e2 : {Q.half(n) == 0n : Nat} = (%T.nat_u(Q.half(n), N.fits.le(32n, Q.half(n), n, Q.half.le(n), hf)) : {_ == 0n : Nat}; Equal.cong(U32, Nat, z => U32.to_nat(z), U.U(Q.half(n)), 0, e1))
   low_of(Q.odd(n), f, Equal.trans(U32, f, U.U(n), U.U(Q.bit(Q.odd(n), 0n)), Equal.sym(U32, U.U(n), f, en),
     (%e2 : {U.U(n) == U.U(Q.bit(Q.odd(n), _)) : U32}; Equal.cong(Nat, U32, z => U.U(z), n, Q.bit(Q.odd(n), Q.half(n)), Equal.sym(Nat, Q.bit(Q.odd(n), Q.half(n)), n, Q.halves(n))))))

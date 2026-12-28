@@ -8,7 +8,7 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ./meaning.bend as Mg
 import ./subst_bits.bend as Bi
 import ./fv_bits.bend as Bt

@@ -2,7 +2,7 @@
 # ===========================================================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -10,7 +10,6 @@ import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_lin.bend as L
-import ../../Link/spec.bend as Ls
 import ./source.bend as So
 import ./sim_spec.bend as Ss
 import ./sim_round.bend as Rd
@@ -23,6 +22,7 @@ import ./run_calls.bend as Rc
 import ./run_open.bend as Op
 import ./run_input.bend as Ri
 import ./run_turn.bend as Tu
+import ../../Runtime/program.bend as Rup
 
 # By the steps of the low language
 # --------------------------------
@@ -58,8 +58,8 @@ def turn.says(+y: Rt.Layout, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, F
       open.says(y, max, st, ps, fine, f, i, p, r, op)
 
 # LAW: what a turn of the low language says, Flow says too
-def says(+y: Rt.Layout, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +h: Ss.Here, ready: Ri.Ready(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, h, f)) -> Tu.Turn.says(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, f, i, Nt.Program.turn(n, Ls.Source.program(So.Source.of(y, st, ps)), i, Ss.Here.state(h))):
-  turn.says(y, max, st, ps, fine, n, f, i, Nt.Program.turn(n, Ls.Source.program(So.Source.of(y, st, ps)), i, Ss.Here.state(h)), Ri.opens(y, Gc.Lim.none{}, max, st, ps, fine, n, f, i, h, ready, Unit{}))
+def says(+y: Rt.Layout, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +h: Ss.Here, ready: Ri.Ready(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, h, f)) -> Tu.Turn.says(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, f, i, Nt.Program.turn(n, Rup.Source.program(So.Source.of(y, st, ps)), i, Ss.Here.state(h))):
+  turn.says(y, max, st, ps, fine, n, f, i, Nt.Program.turn(n, Rup.Source.program(So.Source.of(y, st, ps)), i, Ss.Here.state(h)), Ri.opens(y, Gc.Lim.none{}, max, st, ps, fine, n, f, i, h, ready, Unit{}))
 
 # By the steps of Flow
 # --------------------
@@ -115,6 +115,6 @@ def turn.goes(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps
 # LAW: when Flow's turn says something after 1 + j steps, the turn of the low language says the
 # same, once it has Bound steps; or it ends for want of memory, when nothing is known of it
 def goes(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +w: Nat, +lim: Rg.Lim.room(Ss.Fix{y, q, max, st, ps}, w), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +j: Nat, +h: Ss.Here, ready: Ri.Ready(Ss.Fix{y, q, max, st, ps}, h, f), known: Ri.Lim.input(q, f, i), said: {Tu.Turn.is_said(Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), f, i)) == True{} : Bool},
-  +ww: Gc.Le(Fs.Turn.words(1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), f, i), w)) -> Tu.Turn.at(Ss.Fix{y, q, max, st, ps}, i, 1n+j, n, Fl.State.run(j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fl.State.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fs.Turn.start(f, i))), Nt.Program.turn(n, Ls.Source.program(So.Source.of(y, st, ps)), i, Ss.Here.state(h))):
-  turn.goes(y, q, max, st, ps, fine, w, lim, f, i, j, n, Nt.Program.turn(n, Ls.Source.program(So.Source.of(y, st, ps)), i, Ss.Here.state(h)), Ri.opens(y, q, max, st, ps, fine, n, f, i, h, ready, known), Tu.over.of(Fl.State.run(j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fl.State.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fs.Turn.start(f, i))), said),
+  +ww: Gc.Le(Fs.Turn.words(1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), f, i), w)) -> Tu.Turn.at(Ss.Fix{y, q, max, st, ps}, i, 1n+j, n, Fl.State.run(j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fl.State.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fs.Turn.start(f, i))), Nt.Program.turn(n, Rup.Source.program(So.Source.of(y, st, ps)), i, Ss.Here.state(h))):
+  turn.goes(y, q, max, st, ps, fine, w, lim, f, i, j, n, Nt.Program.turn(n, Rup.Source.program(So.Source.of(y, st, ps)), i, Ss.Here.state(h)), Ri.opens(y, q, max, st, ps, fine, n, f, i, h, ready, known), Tu.over.of(Fl.State.run(j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fl.State.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fs.Turn.start(f, i))), said),
     K.le.trans(Fs.State.words(Fs.Turn.start(f, i)), Fs.Turn.words(1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), f, i), w, Rf.max.l(Fs.State.words(Fs.Turn.start(f, i)), Fs.Run.words(j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fl.State.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fs.Turn.start(f, i)))), ww), K.le.trans(Fs.Run.words(j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fl.State.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fs.Turn.start(f, i))), Fs.Turn.words(1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), f, i), w, Rf.max.r(Fs.State.words(Fs.Turn.start(f, i)), Fs.Run.words(j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fl.State.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fs.Turn.start(f, i)))), ww))

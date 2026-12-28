@@ -2,12 +2,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ./array.bend as Ar
 import ./places.bend as P
@@ -18,6 +16,7 @@ import ./store_keep.bend as Kp
 import ./store_rows.bend as R
 import ./store_chain.bend as Ch
 import ./rows_bits.bend as Rb
+import ../../../Shared/proofs/u32.bend as U321
 
 # The finder is filled again
 # ==========================
@@ -31,7 +30,7 @@ def nz_if(b: Bool, +t: U32, +p: Nat, +fp: {N.fits(32n, 1n+p) == True{} : Bool}, 
       {==}
     case True{}:
       Ar.no({True{} == False{} : Bool},
-        Equal.trans(Bool, False{}, U32.is_zero(U.U(1n+p)), True{}, Equal.sym(Bool, U32.is_zero(U.U(1n+p)), False{}, Ix.succ.zero(p, fp)),
+        Equal.trans(Bool, False{}, U32.is_zero(U.U(1n+p)), True{}, Equal.sym(Bool, U32.is_zero(U.U(1n+p)), False{}, U321.succ.zero(p, fp)),
           (%e : {U32.is_zero(_) == True{} : Bool};
            %Equal.sym(U32, t, 0, U.zero.eq(t, z)) : {U32.is_zero(S.Ref.at(_)) == True{} : Bool};
            {==})))

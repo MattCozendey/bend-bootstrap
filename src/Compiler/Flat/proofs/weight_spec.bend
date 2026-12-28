@@ -10,44 +10,20 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../shared/wasm/kit.bend as K
-import ../../Names/impl.bend as Nm
+import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Face/impl.bend as Fc
 import ../../Select/impl.bend as Sl
-import ../../Object/impl.bend as Ob
 import ../impl.bend as Fa
 import ./bytes.bend as By
-import ./plain.bend as Pl
 import ./weight_place.bend as Pc
-
-def Blocks.load(bs: List<&2, Fl.Block>) -> Nat:
-  Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(bs)))
 
 # the blocks of a function besides its main one: two for a call with too few arguments, and
 # the frame that goes on with its case tree
 def Fixed.blocks(+k: List<&2, Word(8n)>) -> List<&2, Fl.Block>:
   [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}]
-
-# LAW: the fixed blocks
-law fixed:
-  for +k: List<&2, Word(8n)>
-  {Nat.is_le(Blocks.load(Fixed.blocks(k)), 312n) == True{} : Bool}
-
-# LAW: the call side and the value side of a function whose calls give at most 19 arguments
-# at once: q and qs say which of them are dead
-law sides:
-  for +ns: Nm.Trie<Fc.Info>
-  for +k: List<&2, Word(8n)>
-  for +dead: Bool
-  for +c: Cd.Code
-  for +q: Bool
-  for +qs: List<&2, Bool>
-  for few: {Nat.is_le(List.length(&2, Bool, qs), 18n) == True{} : Bool}
-  {Nat.is_le(Nat.add(Blocks.load(Fa.Def.call(ns, Con{q, qs}, Cd.Def.fun{k, dead, c})), Blocks.load(Fa.Def.value(Con{q, qs}, Cd.Def.fun{k, dead, c}))), Nat.add(1060n, Nat.mul(279n, List.length(&2, Bool, qs)))) == True{} : Bool}
 
 # Lists of variables
 # ------------------

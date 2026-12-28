@@ -2,7 +2,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
-import ../../../Compiler/shared/wasm/kit.bend as Kt
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/par.bend as P
 import ../../../Theory/proofs/pars.bend as Ps

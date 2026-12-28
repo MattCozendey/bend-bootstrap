@@ -1,5 +1,5 @@
 import Base
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ./subst_bits.bend as Bi
 
 # The bits of or, and, a shift and 0

@@ -1,6 +1,6 @@
 import Base
 import ../../../solver_contract/spec.bend as Contract
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Book/impl.bend as Bk
 import ../../spec.bend as D
@@ -246,7 +246,6 @@ def tell(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
       tell_good(~X, ~make, ~edit, ~propose, ~steps, y, p, at, e, t)
     case Sl.News.cost{k, units}:
       hint_row(~X, ~make, ~edit, ~propose, ~steps, p, at, Sl.Hint.fuel{k, units}, y, e, t)
-
 
 # An answer that is as good as another one
 # ----------------------------------------

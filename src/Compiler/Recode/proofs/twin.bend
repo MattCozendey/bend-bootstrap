@@ -7,7 +7,7 @@
 import Base
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Rc
 
 def Bs() -> Data:

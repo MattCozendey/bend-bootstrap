@@ -5,11 +5,10 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../check.bend as Ch
 import ../live.bend as L
@@ -37,7 +36,6 @@ import ./top_core.bend as Co
 import ./top_data.bend as Da
 import ./top_over.bend as Ov
 
-
 import ./known_terms.bend as Kt
 
 import ./read_rel.bend as Rr
@@ -49,7 +47,8 @@ import ./store_bits.bend as B
 import ./store_grow.bend as Gr
 import ./store_two.bend as Tw
 import ./read_named.bend as Rn
-import ../../../Compiler/shared/wasm/half.bend as H
+import ../../../Shared/proofs/half.bend as H
+import ../../../Shared/proofs/double.bend as Dou
 
 # A def more
 # ==========
@@ -66,7 +65,7 @@ def top_is(+D: U32, +l: Nat, +fl: {N.fits(32n, l) == True{} : Bool}, +lt: {U32.i
   +le = K.lt.weak(l, d, top_nat(D, l, fl, lt))
   %T.u_nat(D) : {U32.to_nat(U32.sub(_, U.U(l))) == Nat.sub(U32.to_nat(D), l) : Nat}
   %Equal.sym(U32, U32.sub(U.U(d), U.U(l)), U.U(Nat.sub(d, l)), U.sub(d, l, le)) : {U32.to_nat(_) == Nat.sub(U32.to_nat(D), l) : Nat}
-  T.nat_u(Nat.sub(d, l), N.fits.le(32n, Nat.sub(d, l), d, T.sub_le(d, l), A.fits.u32(D)))
+  T.nat_u(Nat.sub(d, l), N.fits.le(32n, Nat.sub(d, l), d, T.sub_le(d, l), Dou.fits.u32(D)))
 
 def top_sum(+D: U32, +l: Nat, +fl: {N.fits(32n, l) == True{} : Bool}, +lt: {U32.is_lt(U.U(l), D) == True{} : Bool}) -> {Nat.add(l, U32.to_nat(U32.sub(D, U.U(l)))) == U32.to_nat(D) : Nat}:
   %Equal.sym(Nat, U32.to_nat(U32.sub(D, U.U(l))), Nat.sub(U32.to_nat(D), l), top_is(D, l, fl, lt)) : {Nat.add(l, _) == U32.to_nat(D) : Nat}

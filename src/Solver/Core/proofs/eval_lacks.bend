@@ -5,8 +5,8 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/numop.bend as Nq
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as Nq
 import ../store.bend as S
 import ../eval.bend as E
 import ./meaning.bend as Mg

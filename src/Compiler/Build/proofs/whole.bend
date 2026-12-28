@@ -20,7 +20,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
 import ../../Facts/impl.bend as Fx
 import ../../Facts/proofs/both.bend as Fb
-import ../../shared/wasm/kit.bend as Wk
+import ../../../Shared/proofs/kit.bend as Wk
 import ../impl.bend as Bd
 import ./whole_found.bend as Wf
 

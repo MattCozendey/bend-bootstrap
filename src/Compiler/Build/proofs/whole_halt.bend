@@ -24,7 +24,7 @@ import ../../../Theory/proofs/swap_test.bend as ST
 import ../../Code/impl.bend as Cd
 import ../../Naive/proofs/bytes.bend as By
 import ../../Prims/proofs/kit.bend as Np
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ./whole_bytes.bend as B
 
 # Wholes of nf
@@ -134,7 +134,6 @@ def tup_of(x: Bk.Term, -q: Bk.Quan, -y: Bk.Term, -z: Bk.Term, +e: {B.Term.whole(
       K.ff(TupOf<Bk.Term.Rfl{}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Rfl{})), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Rwt{+z0, +z1, +z2}:
       K.ff(TupOf<Bk.Term.Rwt{z0, z1, z2}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Rwt{z0, z1, z2})), Bk.Term.Tup{q, y, z}, e))
-
 
 # What the readers read
 # ---------------------

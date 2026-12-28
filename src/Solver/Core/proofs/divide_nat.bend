@@ -1,20 +1,20 @@
 # Facts about Wasm: quotients and remainders
 # ==========================================
 #
-# Compiler/shared/wasm/divide.bend on lin_nat.bend, so that the solver's proofs do not reach the laws of Naive.
+# Shared/proofs/divide.bend on lin_nat.bend, so that the solver's proofs do not reach the laws of Naive.
 # The instructions div_u and rem_u are Sd.Word.divmod, which works on bits from the highest one
 # on. It gives what Nat.divmod gives for the numbers of its words; so does U32.divmod.go.
 
 import Base
 import ../../../Shared/shared.bend as Sd
 import ./lin_nat.bend as Li
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/word.bend as W
-import ../../../Compiler/shared/wasm/half.bend as H
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/word.bend as W
+import ../../../Shared/proofs/half.bend as H
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
+import ../../../Shared/proofs/double.bend as Dou
 
 def Le(-a: Nat, -b: Nat) -> Data:
   {Nat.is_le(a, b) == True{} : Bool}
@@ -479,7 +479,7 @@ def top.word(+k: Nat, e: {32n == k : Nat}) -> {H.W64(1, 0) == N.from(64n, Q.time
 
 def top.fits(+k: Nat, e: {32n == k : Nat}) -> {N.fits(64n, Q.times2(k, 1n)) == True{} : Bool}:
   %Equal.sym(Nat, 32n, k, e) : {N.fits(Nat.add(_, 32n), Q.times2(k, 1n)) == True{} : Bool}
-  A.fits.times2(k, 32n, 1n, {==})
+  Dou.fits.times2(k, 32n, 1n, {==})
 
 def top.most(+k: Nat, +a: Nat, e: {32n == k : Nat}, h: {N.fits(32n, a) == True{} : Bool}) -> {Nat.is_le(1n+a, Q.times2(k, 1n)) == True{} : Bool}:
   +g = {U.mul.le(k, a, 1n, (%e : {N.fits(_, a) == True{} : Bool}; h)) : {Nat.is_le(Nat.mul(1n+a, 1n), Q.times2(k, 1n)) == True{} : Bool}}

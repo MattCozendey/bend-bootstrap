@@ -19,7 +19,7 @@ import ../../Prims/proofs/fl_ops.bend as Po
 import ../../Build/impl.bend as Bd
 import ../../Build/proofs/prims.bend as Bp
 import ../../Face/impl.bend as Fc
-import ../../shared/wasm/kit.bend as Kt
+import ../../../Shared/proofs/kit.bend as Kt
 import ./den.bend as D
 import ./call_num.bend as Nu
 import ./call_prim.bend as Pr

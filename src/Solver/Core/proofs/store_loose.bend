@@ -2,12 +2,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ./array.bend as Ar
 import ./places.bend as P
@@ -25,6 +23,7 @@ import ./store_grow.bend as Gr
 import ./store_mk.bend as Mk
 
 import ./store_raw.bend as Rw
+import ../../../Shared/proofs/u32.bend as U321
 
 # How many indexes a term needs, by its number
 # ============================================
@@ -56,7 +55,7 @@ def inc_nat(+x: U32, h: {U32.is_lt(x, 4294967295) == True{} : Bool}) -> {U32.to_
   +f = Equal.trans(Bool, N.fits(32n, 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), N.fits(32n, 1n+q), Q.below.top(q, Gr.nat_ok(x))),
     (%Equal.sym(U32, U.U(q), x, Gr.back(x)) : {U32.is_lt(_, 4294967295) == True{} : Bool}; h))
   %Gr.back(x) : {U32.to_nat(U32.inc(_)) == 1n+q : Nat}
-  Ix.to.from(1n+q, f)
+  U321.to.from(1n+q, f)
 
 def min_go(b: Bool, x: U32, e: {U32.is_lt(x, 3) == b : Bool}) -> {U32.min(x, 3) == Bool.pick(U32, b, x, 3) : U32}:
   match x:
@@ -322,10 +321,10 @@ def less_if(b: Bool, +x: U32, +d: Nat, +fd: {N.fits(32n, d) == True{} : Bool}, h
       +n = U32.to_nat(x)
       %Gr.back(x) : {U32.to_nat(U32.sub(_, U.U(d))) == Nat.sub(n, d) : Nat}
       %Equal.sym(U32, U32.sub(U.U(n), U.U(d)), U.U(Nat.sub(n, d)), U.sub(n, d, gt_le(n, d, h))) : {U32.to_nat(_) == Nat.sub(n, d) : Nat}
-      Ix.to.from(Nat.sub(n, d), N.fits.le(32n, Nat.sub(n, d), n, sub_le(n, d), Gr.nat_ok(x)))
+      U321.to.from(Nat.sub(n, d), N.fits.le(32n, Nat.sub(n, d), n, sub_le(n, d), Gr.nat_ok(x)))
 
 def less(+x: U32, +d: Nat, +fd: {N.fits(32n, d) == True{} : Bool}) -> {U32.to_nat(S.U32.less(x, U.U(d))) == Nat.sub(U32.to_nat(x), d) : Nat}:
-  %Equal.sym(Bool, U32.is_gt(x, U.U(d)), Nat.is_gt(U32.to_nat(x), d), (%Ix.to.from(d, fd) : {U32.is_gt(x, U.U(d)) == Nat.is_gt(U32.to_nat(x), _) : Bool}; gt_nat(x, U.U(d)))) : {U32.to_nat(Bool.pick(U32, _, U32.sub(x, U.U(d)), 0)) == Nat.sub(U32.to_nat(x), d) : Nat}
+  %Equal.sym(Bool, U32.is_gt(x, U.U(d)), Nat.is_gt(U32.to_nat(x), d), (%U321.to.from(d, fd) : {U32.is_gt(x, U.U(d)) == Nat.is_gt(U32.to_nat(x), _) : Bool}; gt_nat(x, U.U(d)))) : {U32.to_nat(Bool.pick(U32, _, U32.sub(x, U.U(d)), 0)) == Nat.sub(U32.to_nat(x), d) : Nat}
   less_if(Nat.is_gt(U32.to_nat(x), d), x, d, fd, {==})
 
 def most_if(b: Bool, a: Nat, c: Nat, h: {Nat.is_lt(a, c) == b : Bool}) -> {Bool.pick(Nat, b, c, a) == Mg.Most(a, c) : Nat}:

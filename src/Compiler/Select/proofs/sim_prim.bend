@@ -3,12 +3,11 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/access.bend as A
-import ../../shared/wasm/limits.bend as L
-import ../../shared/wasm/counts.bend as Ct
-import ../../shared/wasm/divide.bend as Dv
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/limits.bend as L
+import ../../../Shared/proofs/counts.bend as Ct
+import ../../../Shared/proofs/divide.bend as Dv
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -31,6 +30,7 @@ import ./sim_atoms.bend as Sa
 import ./sim_op.bend as So
 import ./sim_memory.bend as Sm
 import ../../../Shared/f32.bend as F32
+import ../../../Shared/proofs/double.bend as Dou
 
 # Numbers that a word holds
 # -------------------------
@@ -62,7 +62,7 @@ def sub.le(a: Nat, b: Nat) -> Ss.T(Nat.is_le(Nat.sub(a, b), a)):
 
 # the number of a Word of n <= 32 bits
 def fits.word(+n: Nat, +w: Word(n), +h: Ss.T(Nat.is_le(n, 32n))) -> Ss.T(Nt.Nat.fits(Word.to_nat(n, w))):
-  L.fits.back(Word.to_nat(n, w), (%K.le.sub(n, 32n, h) : Ss.T(N.fits(_, Word.to_nat(n, w))); N.fits.more(n, Nat.sub(32n, n), Word.to_nat(n, w), A.fits.to(n, w))))
+  L.fits.back(Word.to_nat(n, w), (%K.le.sub(n, 32n, h) : Ss.T(N.fits(_, Word.to_nat(n, w))); N.fits.more(n, Nat.sub(32n, n), Word.to_nat(n, w), Dou.fits.to(n, w))))
 
 def fits.u32(u: U32) -> Ss.T(Nt.Nat.fits(U32.to_nat(u))):
   L.fits.u32(u)

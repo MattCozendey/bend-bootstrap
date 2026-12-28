@@ -4,7 +4,7 @@
 # What the run of a code is after its first instruction, for any number of steps n.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 

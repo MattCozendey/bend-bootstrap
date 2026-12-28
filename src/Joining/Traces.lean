@@ -49,7 +49,7 @@ theorem plain_outcome : Plain (outcomeOf tr) := by
   cases tr <;> exact plain_ctor (by simp [plain_texts, plain_bytes])
 
 -- the names that main.bend's book gives four of our names (Impl.lean)
-theorem impl_compile : impl "Compiler.compile" = "Compiler_2f_impl_3a_Compiler.compile" := by decide +kernel
+theorem impl_compile : impl "Compiler.compile" = "Compiler_2f_Wasm_2f_impl_3a_Compiler.compile" := by decide +kernel
 theorem impl_engine : impl "Wasm.Engine" = "Wasm_2f_impl_3a_Wasm.Engine" := by decide +kernel
 theorem impl_holds : impl "Wasm.holds" = "Wasm_2f_impl_3a_Wasm.holds" := by decide +kernel
 theorem impl_frames : impl "Program.frames" = "Program_2f_impl_3a_Program.frames" := by decide +kernel

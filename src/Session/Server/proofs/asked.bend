@@ -9,10 +9,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
 import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Incremental/impl.bend as Inc
 import ../../../Incremental/Engine/spec.bend as Is
 import ../../../Incremental/Engine/impl.bend as En
@@ -32,6 +32,7 @@ import ./after.bend as A
 import ./before.bend as B
 import ./last.bend as Z
 import ./logs.bend as Lg
+import ../../../Compiler/Wasm/Build/impl.bend as Bui
 
 def F(b: Bool) -> Data:
   {b == False{} : Bool}
@@ -319,7 +320,7 @@ def reply.of(sv: Sv.Server, +s: Nt.Side, +k: List<&2, Word(8n)>) -> {Lg.Says(En.
       {==}
 
 # one state of the compiler with two names: else the kernel evaluates both
-def used.is(+n: Op.Seed, +ds: Sp.Book()) -> {Lg.Kn(Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), n, ds) == Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Bd.Known}:
+def used.is(+n: Op.Seed, +ds: Sp.Book()) -> {Lg.Kn(Maybe.is_some(&2, Sp.Bytes(), Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), n, ds) == Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Bd.Known}:
   {==}
 
 # FACT: the reply of a server that knows the program of the book ds

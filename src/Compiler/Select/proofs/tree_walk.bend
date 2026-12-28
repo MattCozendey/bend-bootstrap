@@ -5,7 +5,7 @@
 # of two halves (tree_down.bend). This file fills the law of tree_job.bend.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt

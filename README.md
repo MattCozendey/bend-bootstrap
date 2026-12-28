@@ -36,6 +36,8 @@ A proven Bend2 compiler, written in proven Bend2.
 3. Targets:
    3.1: WASM: the WASM 3.0 spec, interpreted by ./src/Wasm/impl.bend[reviewed + tested against the spec's official tests + our own, whose expected results the spec's reference interpreter gives], for every memory + call stack + module + NaN + relaxed SIMD choice of the engine, with enough memory + call stack as ./src/Program/impl.bend's `Program.need` (and ./src/Session/impl.bend's `Session.need` for sessions) + `Program.frames` state, self-hosted as ./bin/seed.wasm. **DONE**
 
+   3.2: SPIR-V: the SPIR-V 1.6 spec (revision 9) as Vulkan uses it, interpreted by ./src/Spirv/impl.bend[reviewed + tested against Khronos' official tests + our own, whose expected results several drivers agree on], for every memory + number of lanes + order of lanes + time limit + NaN + small-float flush choice of the driver, with enough memory as ./src/Program/impl.bend's `Program.need` (and ./src/Session/impl.bend's `Session.need` for sessions) state for this target, self-hosted as ./bin/seed.spirv.
+
 4. Always:
    4.1: The compiler may change in any way (new targets, optimizations, caches, incrementality, other representations) as long as 2.5 holds; only the laws' statements, each target's interpreter and each target's "enough" need my review.
 

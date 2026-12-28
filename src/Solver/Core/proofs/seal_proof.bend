@@ -1,8 +1,8 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/sums.bend as U
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/sums.bend as U
 import ./state.bend as St
 import ./impl.bend as I
 import ./top_core.bend as Co

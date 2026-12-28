@@ -10,7 +10,7 @@ import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Program/impl.bend as Pg
 import ../Names/impl.bend as Nm
-import ../shared/wasm/kit.bend as K
+import ../../Shared/proofs/kit.bend as K
 import ./impl.bend as F
 import ./proofs/ask.bend as As
 import ./proofs/links.bend as Li

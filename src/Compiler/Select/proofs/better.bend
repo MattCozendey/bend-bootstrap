@@ -6,7 +6,7 @@
 # for no more words than before, or than this room.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/proof.bend as Fp
@@ -21,7 +21,7 @@ import ./join_spec.bend as J
 import ./raw_spec.bend as Rs
 import ./source.bend as So
 import ./spec.bend as Ss
-import ../../Link/spec.bend as Ls
+import ../../Runtime/program.bend as Rup
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -199,7 +199,7 @@ def parts.source(ps: Pts()) -> {Rs.Parts.sel(J.Parts.join(ps)) == Ss.Parts.nativ
       Equal.cong(List<&2, Nt.Part>, List<&2, Nt.Part>, x => Con{Nt.Part{h, Sl.Home.funs(bs)}, x}, Rs.Parts.sel(J.Parts.join(rest)), Ss.Parts.native(rest), parts.source(rest))
 
 # LAW: the functions of p are those of its compiled blocks, which are taken as they are
-def source(p: Fs.Prog) -> {Rs.Prog.sel(J.Prog.join(p)) == Ss.Prog.source(p) : Ls.Source}:
+def source(p: Fs.Prog) -> {Rs.Prog.sel(J.Prog.join(p)) == Ss.Prog.source(p) : Rup.Source}:
   match p:
     case Fs.Prog{+st, +ps}:
       So.source.same(Rs.Prog.sel(J.Prog.join(Fs.Prog{st, ps})), Ss.Prog.source(Fs.Prog{st, ps}), ({==}, ({==}, parts.source(ps))))

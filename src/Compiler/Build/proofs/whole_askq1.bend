@@ -34,7 +34,7 @@ import ../../../Theory/proofs/swap_test.bend as ST
 import ../../Code/impl.bend as Cd
 import ../../Naive/proofs/bytes.bend as By
 import ../../Prims/proofs/kit.bend as Np
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Facts/impl.bend as F
 import ./whole_bytes.bend as B
 
@@ -145,7 +145,6 @@ def tup_of(x: Bk.Term, -q: Bk.Quan, -y: Bk.Term, -z: Bk.Term, +e: {B.Term.whole(
       K.ff(TupOf<Bk.Term.Rfl{}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Rfl{})), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Rwt{+z0, +z1, +z2}:
       K.ff(TupOf<Bk.Term.Rwt{z0, z1, z2}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Rwt{z0, z1, z2})), Bk.Term.Tup{q, y, z}, e))
-
 
 # What the readers read
 # ---------------------
@@ -1146,7 +1145,6 @@ def bytes_fix(o: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_l
       bytes.of_nil(ds, live, bk, sub, u, D, pu, hD, ub(B.Term.whole(By.nf(u)), Nil{}, h))
     case Con{+x0, +o0}:
       bytes.of_con(x0, o0, ds, live, bk, sub, u, D, pu, hD, ub(B.Term.whole(By.nf(u)), Con{x0, o0}, h), u0 => D0 => pu0 => hD0 => h0 => bytes_fix(o0, ds, live, bk, sub, u0, D0, pu0, hD0, h0))
-
 
 # Labels at enums
 # ---------------

@@ -5,7 +5,7 @@
 # of a whole block and the log has room. In all other cases it goes on with Rt.tree.down.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt

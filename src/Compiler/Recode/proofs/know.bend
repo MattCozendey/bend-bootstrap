@@ -4,13 +4,12 @@
 # e: the values of the old code; g: those of the new one.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Link/proofs/fits.bend as Fi
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Select/impl.bend as Sl
 import ../../Select/proofs/join_env.bend as E
@@ -19,6 +18,7 @@ import ../../Select/proofs/join_got.bend as G
 import ../../Select/proofs/join_base.bend as Ba
 import ../impl.bend as Rc
 import ./eq.bend as Q
+import ../../Native/proofs/same.bend as Sam
 
 # Atoms
 # -----
@@ -275,7 +275,7 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +e: Fl.Val, +g: Fl.Val, +h: Levs(ls
     case Fl.Op.fun{+f0, +l0} Fl.Op.ctor{+k1, +l1}:
       K.ff(Ops(Fl.Op.fun{f0, l0}, Fl.Op.ctor{k1, l1}, e, g), t)
     case Fl.Op.fun{+f0, +l0} Fl.Op.fun{+f1, +l1}:
-      (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t)), Equal.cong(Nt.Fn, Fl.Op, z => Fl.Op.fun{z, l1}, f0, f1, Fi.fn.eq(f0, f1, K.and.l(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t)))))
+      (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t)), Equal.cong(Nt.Fn, Fl.Op, z => Fl.Op.fun{z, l1}, f0, f1, Sam.fn.eq(f0, f1, K.and.l(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t)))))
     case Fl.Op.fun{+f0, +l0} Fl.Op.exp{+f1, +l1}:
       K.ff(Ops(Fl.Op.fun{f0, l0}, Fl.Op.exp{f1, l1}, e, g), t)
     case Fl.Op.fun{+f0, +l0} Fl.Op.prim{+p1, +a1, +b1}:
@@ -291,7 +291,7 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +e: Fl.Val, +g: Fl.Val, +h: Levs(ls
     case Fl.Op.exp{+f0, +l0} Fl.Op.fun{+f1, +l1}:
       K.ff(Ops(Fl.Op.exp{f0, l0}, Fl.Op.fun{f1, l1}, e, g), t)
     case Fl.Op.exp{+f0, +l0} Fl.Op.exp{+f1, +l1}:
-      (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t)), Equal.cong(Nt.Fn, Fl.Op, z => Fl.Op.exp{z, l1}, f0, f1, Fi.fn.eq(f0, f1, K.and.l(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t)))))
+      (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t)), Equal.cong(Nt.Fn, Fl.Op, z => Fl.Op.exp{z, l1}, f0, f1, Sam.fn.eq(f0, f1, K.and.l(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t)))))
     case Fl.Op.exp{+f0, +l0} Fl.Op.prim{+p1, +a1, +b1}:
       K.ff(Ops(Fl.Op.exp{f0, l0}, Fl.Op.prim{p1, a1, b1}, e, g), t)
     case Fl.Op.exp{+f0, +l0} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:

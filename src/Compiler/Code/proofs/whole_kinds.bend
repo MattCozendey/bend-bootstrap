@@ -339,7 +339,6 @@ def wf.whole(+v: Cd.Val, +kd: List<&2, Cd.Def>, +s: K.Shape, w: K.Wf(v, kd, s)) 
               (x, y) = w
               (wf.whole(a, kd, K.Shape.one{k}, x), wf.whole(b, kd, K.Shape.env{ks2}, y))
 
-
 def fr.whole(fs: List<&2, Cd.Frame>, +kd: List<&2, Cd.Def>, +r: K.Sort, h: K.Fr(fs, kd, r)) -> K.Fr(W.Frames.whole(fs), W.Defs.whole(kd), r):
   match fs:
     case Nil{}:

@@ -1,11 +1,11 @@
 import Base
 import ../Shared/shared.bend as Sd
 import ../Book/impl.bend as Bk
-import ../Compiler/impl.bend as C
+import ../Compiler/Wasm/impl.bend as C
 import ../Compiler/Names/impl.bend as Nm
 import ../Compiler/Native/impl.bend as Nt
 import ../Compiler/Drive/impl.bend as Dr
-import ../Compiler/Link/impl.bend as Lk
+import ../Compiler/Wasm/Link/impl.bend as Lk
 import ../Compiler/Build/impl.bend as Bd
 import ../Compiler/Facts/impl.bend as Fx
 import ../Incremental/impl.bend as Inc
@@ -36,6 +36,7 @@ import ../Solver/Core/write.bend as Wr
 import ../Theory/suggest.bend as Sg
 import ./graph.bend as G
 import ./diagnose.bend as Dg
+import ../Compiler/Wasm/Build/impl.bend as Bui
 
 # On-demand supercompiler server
 # ==============================
@@ -196,7 +197,7 @@ def Meta.open() -> Meta:
     k0, Kept.no_host(k0),
     Nil{}, Nm.Trie.empty{}, Nil{}, 0, Nm.Trie.empty{},
     Nm.Trie.empty{}, Nil{},
-    En.Engine.open(Bd.Own.runtime(Bd.Own{}), C.Compiler.fuel()), Nil{}, Nm.Trie.empty{}, False{},
+    En.Engine.open(Bui.Own.runtime(Bd.Own{}), C.Compiler.fuel()), Nil{}, Nm.Trie.empty{}, False{},
     0}
 
 def Demand.open() -> Demand:
@@ -1091,14 +1092,14 @@ def Compile.plain_bytes(m: Maybe<&2, X.Bytes>, +st: En.Engine) -> X.Bytes:
     case Some{bs}:
       bs
     case None{}:
-      Lk.Linked.bytes(Lk.Step.linked(Bd.Status.step(En.Engine.runtime(st), Nt.Status.memory())))
+      Lk.Linked.bytes(Lk.Step.linked(Bui.Status.step(En.Engine.runtime(st), Nt.Status.memory())))
 
 def Compile.module_bytes(is_plain: Bool, +st: En.Engine) -> X.Bytes:
   match is_plain:
     case False{}:
       Lk.Linked.bytes(En.Last.linked(En.Engine.last(st)))
     case True{}:
-      Compile.plain_bytes(Lk.Linked.module(Lk.Step.linked(Bd.Book.step(En.Engine.runtime(st), En.Engine.defs(st), Bd.Known.plain(En.Engine.known(st))))), st)
+      Compile.plain_bytes(Lk.Linked.module(Lk.Step.linked(Bui.Book.step(En.Engine.runtime(st), En.Engine.defs(st), Bd.Known.plain(En.Engine.known(st))))), st)
 
 def Compile.compiled(c: En.Compiled, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn:
   match c:
@@ -1447,7 +1448,7 @@ def Handle.load(meta: Meta, bundle: X.Bytes) -> Turn:
         k0, Kept.no_host(k0),
         Nil{}, Nm.Trie.empty{}, Nil{}, 0, Nm.Trie.empty{},
         Nm.Trie.empty{}, Nil{},
-        En.Engine.open(Bd.Own.runtime(Bd.Own{}), C.Compiler.fuel()), Nil{}, Nm.Trie.empty{}, False{},
+        En.Engine.open(Bui.Own.runtime(Bd.Own{}), C.Compiler.fuel()), Nil{}, Nm.Trie.empty{}, False{},
         rev1}
       Turn.do{Put(65, Put.u32(rev1, Nil{})), Demand{m1, None{}, Cursor.none{}}}
 

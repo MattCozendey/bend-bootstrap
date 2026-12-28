@@ -2,12 +2,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../eval.bend as E
 import ../live.bend as L
@@ -25,6 +23,7 @@ import ./live_ref.bend as Rf
 import ./live_walk.bend as W
 import ./live2_tree.bend as Tt
 import ./store_keep.bend as Sk
+import ../../../Shared/proofs/double.bend as Dou
 
 # The walk of the live check, from its turns
 # ==========================================
@@ -143,7 +142,7 @@ def live_d(-c: St.Ctx, +d: Nat, +i: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), +hc: 
   W.Run<c, d, w, m, L.Live.of(St.st(m), Ar.arr(U32, us), self, v), R.Tr(Lv.Def.is_live(St.Ctx.ds(c), i, V))>:
   +n = S.Steps.of(v)
   run_live(c, i, d, hd, w, m, us, fu, v, V, L.Live.of(St.st(m), Ar.arr(U32, us), self, v),
-    walk(n, First(v, V), c, d, n, i, hd, A.fits.u32(U32.or(v, 4294967295)), hc, no, self, ps, w, m, ok, us, fu,
+    walk(n, First(v, V), c, d, n, i, hd, Dou.fits.u32(U32.or(v, 4294967295)), hc, no, self, ps, w, m, ok, us, fu,
       Ar.Both{Ar.Both{pv, Ar.Both{closed_ok(V, cv), W.GuardOk{{==}, Unit{}, {==}, K.le.refl(n), K.le.of_zero(P.Pow(d))}}}, Ar.Both{{==}, Unit{}}}))
 
 def live_names(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.NamesOk<St.Ctx.N(c)>:

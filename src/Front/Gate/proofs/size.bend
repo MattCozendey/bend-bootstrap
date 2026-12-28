@@ -5,10 +5,10 @@ import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Naive/proofs/lin.bend as Li
 import ../../../Compiler/Runtime/proofs/gc_num.bend as Nm
 import ../../../Compiler/proofs/reader_few.bend as Rf
-import ../../../Compiler/shared/wasm/half.bend as Hf
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/sums.bend as S
+import ../../../Shared/proofs/half.bend as Hf
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/sums.bend as S
 import ../../../Solver/Core/write.bend as W
 import ../size.bend as Z
 

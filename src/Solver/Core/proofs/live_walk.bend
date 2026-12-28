@@ -2,12 +2,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../eval.bend as E
 import ../live.bend as L
@@ -23,6 +21,8 @@ import ./live_rel.bend as R
 import ./live_comp.bend as Cp
 import ./live_called.bend as Cl
 import ./live_ref.bend as Rf
+import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/double.bend as Dou
 
 # The walk of the live check
 # ==========================
@@ -337,7 +337,7 @@ def use_of(-c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, -w: Mg.Rows, +m: St.M, +ok:
 # -------------
 
 def lt_uses(+d: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), +l: U32, h: R.Tr(U32.is_lt(l, U.U(P.Pow(d))))) -> R.Tr(Nat.is_lt(U32.to_nat(l), P.Pow(d))):
-  %Ix.to.from(P.Pow(d), hd) : R.Tr(Nat.is_lt(U32.to_nat(l), _))
+  %U321.to.from(P.Pow(d), hd) : R.Tr(Nat.is_lt(U32.to_nat(l), _))
   %R.lt_u(l, U.U(P.Pow(d))) : R.Tr(_)
   h
 
@@ -647,7 +647,7 @@ def level_at(+l: U32, +x: U32, +h: R.Tr(Nat.is_le(1n+U32.to_nat(x), U32.to_nat(l
   +n = U32.to_nat(l)
   %R.u_to(l) : {U32.sub(_, U32.inc(x)) == U.U(Nat.sub(n, 1n+U32.to_nat(x))) : U32}
   %R.u_to(U32.inc(x)) : {U32.sub(U.U(n), _) == U.U(Nat.sub(n, 1n+U32.to_nat(x))) : U32}
-  %Equal.sym(Nat, U32.to_nat(U32.inc(x)), 1n+U32.to_nat(x), Cl.inc_to(x, N.fits.le(32n, 1n+U32.to_nat(x), n, h, A.fits.u32(l)))) : {U32.sub(U.U(n), U.U(_)) == U.U(Nat.sub(n, 1n+U32.to_nat(x))) : U32}
+  %Equal.sym(Nat, U32.to_nat(U32.inc(x)), 1n+U32.to_nat(x), Cl.inc_to(x, N.fits.le(32n, 1n+U32.to_nat(x), n, h, Dou.fits.u32(l)))) : {U32.sub(U.U(n), U.U(_)) == U.U(Nat.sub(n, 1n+U32.to_nat(x))) : U32}
   U.sub(n, 1n+U32.to_nat(x), h)
 
 def level_is(+n: Nat, +i: Nat, h: R.Tr(Nat.is_le(1n+i, n))) -> {n == 1n+Nat.add(Nat.sub(n, 1n+i), i) : Nat}:

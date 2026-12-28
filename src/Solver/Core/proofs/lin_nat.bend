@@ -6,7 +6,7 @@
 # two sides. An expression Ex names its numbers by their places in a list.
 
 import Base
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 
 def Le(-a: Nat, -b: Nat) -> Data:
   {Nat.is_le(a, b) == True{} : Bool}

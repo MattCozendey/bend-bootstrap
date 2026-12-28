@@ -7,7 +7,7 @@ import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Theory/proofs/part_live.bend as Pl
 import ../../../Theory/proofs/part_typed.bend as Pt
 import ../../../Theory/proofs/weak_names.bend as Wn
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Compiler/Prims/proofs/kit.bend as Nr
 import ../../spec.bend as D
 import ../laws.bend as L
@@ -251,7 +251,6 @@ def place(ds: Ds(), +ks: List<&2, Pb.Name()>, +k: Pb.Name(), +hk: {Th.Names.has(
       K.ff(Place<Nil{}, ks, k, j>, Equal.cong(Maybe<&2, Nat>, Bool, m => Maybe.is(m), None{}, Some{j}, e))
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
       place_if(Th.Names.has(ks, n), Sd.Name.is_eq(n, k), n, T, v, o, rest, ks, k, j, {==}, {==}, hk, j2 => e => place(rest, ks, k, hk, j2, e), e)
-
 
 def heads_index_if(-S: Ds(), -X: Ds(), -a: Pb.Name(), -b: Pb.Name(), +k: Pb.Name(), +ek: {a == b : Pb.Name()}, +e: {Lv.Book.index(S, k) == Lv.Book.index(X, k) : Maybe<&2, Nat>}) ->
   {Lv.Book.index.if(Sd.Name.is_eq(a, k), Lv.Book.index(S, k)) == Lv.Book.index.if(Sd.Name.is_eq(b, k), Lv.Book.index(X, k)) : Maybe<&2, Nat>}:

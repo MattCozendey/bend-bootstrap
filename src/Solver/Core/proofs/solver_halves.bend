@@ -1,8 +1,8 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/numop.bend as Nq
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as Nq
 import ../../spec.bend as S
 import ../solver_laws.bend as Sl
 import ../proposal.bend as Pr

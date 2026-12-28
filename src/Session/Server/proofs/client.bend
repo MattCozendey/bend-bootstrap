@@ -7,12 +7,12 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/limits.bend as Li
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/limits.bend as Li
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
-import ../../../Compiler/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
 import ../../../Incremental/impl.bend as Inc
 import ../../../Incremental/Engine/spec.bend as Is
 import ../../../Incremental/Engine/impl.bend as En

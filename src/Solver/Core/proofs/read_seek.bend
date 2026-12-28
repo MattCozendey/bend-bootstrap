@@ -1,9 +1,9 @@
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../read.bend as R
 import ./array.bend as Ar
@@ -213,7 +213,6 @@ type Low<-n: U32, -i: U32> is Data:
 # a letter of l is in its row, and the next one of its chain is in l, at a lower place
 type Row.Is<-l: Lts, -rows: Ar.Tree<R.Letter>, -e: Lt> is Data:
   Row.Is{at: {P.At(R.Letter, rows, Place(e)) == Row(e) : R.Letter}, nx: Nx<l, Next(e)>, lo: Low<Next(e), Place(e)>, sm: {Nat.is_lt(U32.to_nat(Place(e)), Len(l)) == True{} : Bool}}
-
 
 # the place of a letter, as a natural
 def place_nat(+t: Lts, -i: U32, ei: {i == U.U(Len(t)) : U32}, ft: {N.fits(32n, Len(t)) == True{} : Bool}) -> {U32.to_nat(i) == Len(t) : Nat}:

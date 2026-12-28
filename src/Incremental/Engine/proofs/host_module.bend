@@ -6,22 +6,21 @@
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/numbers.bend as Nb
-import ../../../Compiler/Link/proofs/num_nat.bend as Na
-import ../../../Compiler/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Link/proofs/num_first.bend as Fi
-import ../../../Compiler/Link/proofs/num_new.bend as Nw
-import ../../../Compiler/Link/proofs/num_state.bend as Sa
-import ../../../Compiler/Link/proofs/num_cells.bend as C
-import ../../../Compiler/Link/proofs/num_slots.bend as N
-import ../../../Compiler/Link/proofs/num_parts.bend as P
-import ../../../Compiler/Link/proofs/num_known.bend as Kn
-import ../../../Compiler/Link/proofs/num_rows.bend as Nr
-import ../../../Compiler/Link/proofs/num_whole.bend as W
-import ../../../Compiler/Link/proofs/fn_laws.bend as Fl
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/numbers.bend as Nb
+import ../../../Shared/proofs/nat.bend as Na
+import ../../../Compiler/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Compiler/Wasm/Link/proofs/num_first.bend as Fi
+import ../../../Compiler/Wasm/Link/proofs/num_new.bend as Nw
+import ../../../Compiler/Wasm/Link/proofs/num_state.bend as Sa
+import ../../../Compiler/Wasm/Link/proofs/num_cells.bend as C
+import ../../../Compiler/Wasm/Link/proofs/num_slots.bend as N
+import ../../../Compiler/Wasm/Link/proofs/num_parts.bend as P
+import ../../../Compiler/Wasm/Link/proofs/num_known.bend as Kn
+import ../../../Compiler/Wasm/Link/proofs/num_rows.bend as Nr
+import ../../../Compiler/Wasm/Link/proofs/num_whole.bend as W
+import ../../../Compiler/Wasm/Link/proofs/fn_laws.bend as Fl
 import ../spec.bend as Sp
 import ./turns.bend as Tn
 import ./laws.bend as Lw
@@ -38,6 +37,7 @@ import ./host_sends.bend as Se
 import ./host_turns.bend as Ts
 # the proofs of the laws that are used here
 import ./all_homes.bend as New
+import ../../../Shared/proofs/u32.bend as U321
 
 # Parts
 # -----
@@ -191,7 +191,7 @@ def fns.count(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(), +ok: Gd.Good(
   +n = Lk.Linked.size(l)
   +es = {W.size(deep, l, Gd.g.deep(deep, l, rt, g, ok), Gd.g.good(deep, l, rt, g, ok), Gd.g.few(deep, l, rt, g, ok)) : {n == P.Total(W.All(deep, l)) : Nat}}
   %Equal.sym(U32, x, U32.from_nat(n), e) : {U32.to_nat(_) == List.length(&2, Nb.Slot, Gd.Slots(deep, l)) : Nat}
-  Equal.trans(Nat, U32.to_nat(U32.from_nat(n)), n, List.length(&2, Nb.Slot, Gd.Slots(deep, l)), Ix.to.from(n, Fl.fits.more(n, Fi.fits.size(l, Gd.g.fits(deep, l, rt, g, ok)))),
+  Equal.trans(Nat, U32.to_nat(U32.from_nat(n)), n, List.length(&2, Nb.Slot, Gd.Slots(deep, l)), U321.to.from(n, Fl.fits.more(n, Fi.fits.size(l, Gd.g.fits(deep, l, rt, g, ok)))),
     Equal.trans(Nat, n, P.Total(W.All(deep, l)), List.length(&2, Nb.Slot, Gd.Slots(deep, l)), es, Equal.sym(Nat, List.length(&2, Nb.Slot, Gd.Slots(deep, l)), P.Total(W.All(deep, l)), P.len(W.All(deep, l)))))
 
 def inc.two(+w: U32) -> {U32.inc(U32.inc(w)) == U32.from_nat(2n+U32.to_nat(w)) : U32}:
@@ -202,7 +202,7 @@ def parts.count(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(), +ok: Gd.Goo
   +w = Lk.Linked.width(l)
   %Equal.sym(U32, x, U32.inc(U32.inc(w)), e) : {U32.to_nat(_) == List.length(&2, Lk.Part, W.All(deep, l)) : Nat}
   %Equal.sym(U32, U32.inc(U32.inc(w)), U32.from_nat(2n+U32.to_nat(w)), inc.two(w)) : {U32.to_nat(_) == List.length(&2, Lk.Part, W.All(deep, l)) : Nat}
-  Equal.trans(Nat, U32.to_nat(U32.from_nat(2n+W.Wide(l))), 2n+W.Wide(l), Pc.Len(W.All(deep, l)), Ix.to.from(2n+W.Wide(l), Ts.fits.two(W.Wide(l), Fi.fits.width(l, Gd.g.fits(deep, l, rt, g, ok)))),
+  Equal.trans(Nat, U32.to_nat(U32.from_nat(2n+W.Wide(l))), 2n+W.Wide(l), Pc.Len(W.All(deep, l)), U321.to.from(2n+W.Wide(l), Ts.fits.two(W.Wide(l), Fi.fits.width(l, Gd.g.fits(deep, l, rt, g, ok)))),
     Equal.sym(Nat, Pc.Len(W.All(deep, l)), 2n+W.Wide(l), Pc.all.len(deep, l, Gd.g.deep(deep, l, rt, g, ok), Gd.g.good(deep, l, rt, g, ok), Gd.g.few(deep, l, rt, g, ok))))
 
 # The module

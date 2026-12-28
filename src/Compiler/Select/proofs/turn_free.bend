@@ -5,7 +5,7 @@
 # words in the cells of the heap, so its word holds it still. The trees of values are such trees.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/proofs/gc_spec.bend as Gc

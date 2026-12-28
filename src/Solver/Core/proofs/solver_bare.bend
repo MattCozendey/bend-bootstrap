@@ -9,7 +9,7 @@ import ../ones.bend as O
 import ../small.bend as Q
 import ./solver_grow.bend as G
 import ../impl.bend as Cr
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 
 # The looks that are kept
 # =======================

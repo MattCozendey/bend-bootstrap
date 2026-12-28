@@ -10,7 +10,7 @@ import ../../Flow/spec.bend as Fs
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
-import ../../shared/wasm/kit.bend as Wk
+import ../../../Shared/proofs/kit.bend as Wk
 import ./tab_kit.bend as K
 import ./tab_ix.bend as Ix
 import ./tab_view.bend as Tv

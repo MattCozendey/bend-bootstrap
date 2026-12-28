@@ -7,7 +7,7 @@
 # the book of src/main.bend, which has the same defs, so this file needs no proofs.
 
 import Base
-import ./Compiler/impl.bend as C
+import ./Compiler/Wasm/impl.bend as C
 import ./Compiler/Build/impl.bend as Bd
 import ./Session/Server/impl.bend as Sv
 

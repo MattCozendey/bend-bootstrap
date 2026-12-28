@@ -2,7 +2,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
@@ -12,7 +12,6 @@ import ../turns.bend as T
 import ./solver_fill.bend as Fi
 import ./solver_hints.bend as H
 import ./solver_last.bend as Lt
-import ./solver_last.bend as O
 import ./solver_turns.bend as Tu
 
 # What a try says to its turn
@@ -58,7 +57,7 @@ def or_go(a: Bool, -b: Bool, +c: Bool, h: Is(Bool.or(a, b)), go: Is(b) -> Is(c))
 def put_wins(was: V.Best, b: V.Best, -xs: Hints(), +ys: Hints(), w: Wins(was, b), go: Is(Lt.Last(xs)) -> Is(Lt.Last(ys)), h: Is(Lt.Last(V.Best.put(was, xs)))) -> Is(Lt.Last(V.Best.put(b, ys))):
   match was b:
     case _ V.Best{_, Some{+h1}}:
-      O.or_left(V.Hint.lasts(h1), Lt.Last(ys), w)
+      Lt.or_left(V.Hint.lasts(h1), Lt.Last(ys), w)
     case V.Best{_, None{}} V.Best{_, None{}}:
       go(h)
     case V.Best{_, Some{_}} V.Best{_, None{}}:
@@ -76,7 +75,7 @@ def last_app(xs: Hints(), +rest: Hints(), h: Is(Lt.Last(rest))) -> Is(Lt.Last(Li
     case Nil{}:
       h
     case Con{+x, +more}:
-      O.or_right(V.Hint.lasts(x), Lt.Last(List.append(&2, Sl.Hint, more, rest)), last_app(more, rest, h))
+      Lt.or_right(V.Hint.lasts(x), Lt.Last(List.append(&2, Sl.Hint, more, rest)), last_app(more, rest, h))
 
 # more hints in the middle
 def last_mid(xs: Hints(), +new: Hints(), +rest: Hints(), h: Is(Lt.Last(List.append(&2, Sl.Hint, xs, rest)))) -> Is(Lt.Last(List.append(&2, Sl.Hint, List.append(&2, Sl.Hint, xs, new), rest))):

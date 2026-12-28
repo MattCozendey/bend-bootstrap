@@ -4,7 +4,7 @@
 # When Same.code takes d for c, d goes as c.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -31,14 +31,14 @@ import ./end.bend as En
 import ./last.bend as La
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
-import ../../Link/proofs/fits.bend as Fi
+import ../../Native/proofs/same.bend as Sam
 
 # Instructions
 # ------------
 
 def i.push(+p: Js.Twin, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +f: Nt.Fn, +l: Y.Atms(), +c: Fl.Code, +d0: Fl.Code, ihc: Sa.Ih(p, c), +h: Q.T(Rc.Is.push(ls, f, l, d0) && (Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks)))) -> Rn.Seg(p, St.At(Fl.Code.push{f, l, c}, e, F), St.At(d0, g, F)):
   Is.push(d0, ls, f, l, D => (@hc: Q.T(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(D), ls, m, ks)) -> Rn.Seg(p, St.At(Fl.Code.push{f, l, c}, e, F), St.At(D, g, F))), K.and.l(Rc.Is.push(ls, f, l, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), h), +f1 => +l1 => +c2 => +t0 => hc => 
-    %Fi.fn.eq(f, f1, K.and.l(Nt.Fn.is_eq(f, f1), Rc.Atoms.are(ls, l, l1), t0)) : Rn.Seg(p, St.At(Fl.Code.push{f, l, c}, e, F), St.At(Fl.Code.push{_, l1, c2}, g, F))
+    %Sam.fn.eq(f, f1, K.and.l(Nt.Fn.is_eq(f, f1), Rc.Atoms.are(ls, l, l1), t0)) : Rn.Seg(p, St.At(Fl.Code.push{f, l, c}, e, F), St.At(Fl.Code.push{_, l1, c2}, g, F))
     In.push(p, ls, m, ks, e, g, F, inv, f, l, l1, c, c2, Kn.atoms(ls, l, l1, e, g, Kn.inv.ls(ls, m, ks, e, g, inv), K.and.r(Nt.Fn.is_eq(f, f1), Rc.Atoms.are(ls, l, l1), t0)), Sa.go(p, c, c2, ls, m, ks, ihc, hc)))(K.and.r(Rc.Is.push(ls, f, l, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), h))
 
 def i.open(+p: Js.Twin, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +a: Fl.Atom, +c: Fl.Code, +d0: Fl.Code, ihc: Sa.Ih(p, c), +h: Q.T(Rc.Is.open(ls, a, d0) && (Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks)))) -> Rn.Seg(p, St.At(Fl.Code.open{a, c}, e, F), St.At(d0, g, F)):
@@ -124,7 +124,7 @@ def i.apply(+p: Js.Twin, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val,
 
 def i.jump(+p: Js.Twin, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +ok: En.Ok(p), +f: Nt.Fn, +l: Y.Atms(), +d0: Fl.Code, +h: Q.T(Rc.Is.jump(ls, f, l, d0))) -> Rn.Seg(p, St.At(Fl.Code.jump{f, l}, e, F), St.At(d0, g, F)):
   Is.jump(d0, ls, f, l, D => (Rn.Seg(p, St.At(Fl.Code.jump{f, l}, e, F), St.At(D, g, F))), h, +f1 => +l1 => +t0 => 
-    %Fi.fn.eq(f, f1, K.and.l(Nt.Fn.is_eq(f, f1), Rc.Atoms.are(ls, l, l1), t0)) : Rn.Seg(p, St.At(Fl.Code.jump{f, l}, e, F), St.At(Fl.Code.jump{_, l1}, g, F))
+    %Sam.fn.eq(f, f1, K.and.l(Nt.Fn.is_eq(f, f1), Rc.Atoms.are(ls, l, l1), t0)) : Rn.Seg(p, St.At(Fl.Code.jump{f, l}, e, F), St.At(Fl.Code.jump{_, l1}, g, F))
     La.jump(p, ok, f, e, g, F, l, l1, Kn.atoms(ls, l, l1, e, g, Kn.inv.ls(ls, m, ks, e, g, inv), K.and.r(Nt.Fn.is_eq(f, f1), Rc.Atoms.are(ls, l, l1), t0))))
 
 def i.min(+p: Js.Twin, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +ok: En.Ok(p), +a: Fl.Atom, +b: Fl.Atom, +d0: Fl.Code, +h: Q.T(Rc.Is.min(ls, a, b, d0))) -> Rn.Seg(p, St.At(Fl.Code.min{a, b}, e, F), St.At(d0, g, F)):

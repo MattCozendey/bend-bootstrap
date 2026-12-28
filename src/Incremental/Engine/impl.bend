@@ -7,14 +7,15 @@ import ../../Compiler/Prims/impl.bend as Pm
 import ../../Compiler/Native/impl.bend as Nt
 import ../../Compiler/Face/impl.bend as Fc
 import ../../Compiler/Drive/impl.bend as Dr
-import ../../Compiler/Object/impl.bend as Ob
-import ../../Compiler/Link/impl.bend as Lk
+import ../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../Compiler/Wasm/Link/impl.bend as Lk
 import ../../Compiler/Facts/impl.bend as Fx
 import ../../Solver/Core/shelf.bend as Sh
 import ../../Solver/Core/small.bend as Sb
 import ../../Compiler/Build/impl.bend as Bd
 import ../impl.bend as Inc
 import ../../Book/Same/impl.bend as Sm
+import ../../Compiler/Wasm/Build/impl.bend as Bui
 
 # Engine
 # ======
@@ -198,12 +199,12 @@ def Users.drop(js: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +us: Nm
 # what an engine keeps of a def: the names that it uses, and the objects of its
 # sides, when they are there
 type Entry is Data:
-  Entry{ks: List<&2, List<&2, Word(8n)>>, c: Maybe<&2, Bd.Out>, v: Maybe<&2, Bd.Out>, t: Maybe<&2, Bd.Out>}
+  Entry{ks: List<&2, List<&2, Word(8n)>>, c: Maybe<&2, Bui.Out>, v: Maybe<&2, Bui.Out>, t: Maybe<&2, Bui.Out>}
 
 # the last program
 type Last is Data:
   Last{
-    l: Lk.Linked, hs: Lk.Homes<Bd.Seen>,
+    l: Lk.Linked, hs: Lk.Homes<Bui.Seen>,
     # the next rank
     k: Nat,
     # the homes that the start names
@@ -257,7 +258,7 @@ type Engine is Data:
     fs: Facts}
 
 def Last.none() -> Last:
-  Last{Lk.Linked.empty(), Lk.Homes.none(Bd.Seen), 0n, Nil{}, Nil{}, Picked.empty()}
+  Last{Lk.Linked.empty(), Lk.Homes.none(Bui.Seen), 0n, Nil{}, Nil{}, Picked.empty()}
 
 # an engine with no defs. rt: the object of the runtime; n: how many defs the
 # optimizer may put in place of calls, in each object
@@ -350,7 +351,7 @@ def Entry.names(e: Maybe<&2, Entry>) -> List<&2, List<&2, Word(8n)>>:
     case None{}:
       Nil{}
 
-def Entry.out(e: Maybe<&2, Entry>, s: Nt.Side) -> Maybe<&2, Bd.Out>:
+def Entry.out(e: Maybe<&2, Entry>, s: Nt.Side) -> Maybe<&2, Bui.Out>:
   match e s:
     case Some{Entry{_, c, _, _}} Nt.Side.call{}:
       c
@@ -366,7 +367,7 @@ def Entry.empty(ks: List<&2, List<&2, Word(8n)>>) -> Entry:
   Entry{ks, None{}, None{}, None{}}
 
 # the entry e with the object o for the side s, which uses the names ks
-def Entry.with(e: Entry, s: Nt.Side, o: Bd.Out, ks: List<&2, List<&2, Word(8n)>>) -> Entry:
+def Entry.with(e: Entry, s: Nt.Side, o: Bui.Out, ks: List<&2, List<&2, Word(8n)>>) -> Entry:
   match e s:
     case Entry{_, _, v, t} Nt.Side.call{}:
       Entry{ks, Some{o}, v, t}
@@ -795,10 +796,10 @@ def Engine.again(+r: Diff, +st: Engine) -> List<&2, List<&2, Word(8n)>>:
     Picked.calls(Picked.names(Users.all(Picked.names(Diff.sigs(r)), Engine.users(st), Picked.empty())), Diff.sigs(r), Engine.defs(st), Diff.defs(r))))
 
 # whether an object of the entry e comes from a name of cs
-def Out.hit(o: Maybe<&2, Bd.Out>, cs: Picked) -> Bool:
+def Out.hit(o: Maybe<&2, Bui.Out>, cs: Picked) -> Bool:
   match o:
     case Some{o0}:
-      Bool.not(Picked.misses(Bd.Out.names(o0), cs))
+      Bool.not(Picked.misses(Bui.Out.names(o0), cs))
     case None{}:
       False{}
 
@@ -962,7 +963,7 @@ def Notes.made(nt: Notes, wide: Bool, h: Nt.Home) -> Notes:
 
 # st with the object o for the side s of the def k, which was not there. new: the
 # names that o comes from; wide: whether some of them come only from its code
-def Engine.keep.of(+new: Picked, wide: Bool, o: Bd.Out, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Engine:
+def Engine.keep.of(+new: Picked, wide: Bool, o: Bui.Out, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Engine:
   +e = Nm.Trie.get(Entry, k, Engine.entries(st))
   Engine{Engine.runtime(st), Engine.defs(st), Engine.known(st),
     Nm.Trie.set(Entry, k, Some{Entry.with(Maybe.default(&2, Entry, e, Entry.empty(Nil{})), s, o, Picked.names(new))}, Engine.entries(st)),
@@ -1020,7 +1021,7 @@ def Homes.fit(hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +s: Picked, f: Fit)
     case Con{Nt.Home.rt{}, rest}:
       Homes.fit(rest, k, s, f)
 
-def Engine.keep.if(f: Fit, new: Picked, hs: List<&2, Nt.Home>, o: Bd.Out, s: Nt.Side, +k: List<&2, Word(8n)>, st: Engine) -> Engine:
+def Engine.keep.if(f: Fit, new: Picked, hs: List<&2, Nt.Home>, o: Bui.Out, s: Nt.Side, +k: List<&2, Word(8n)>, st: Engine) -> Engine:
   match f:
     case Fit.all{}:
       Engine.keep.of(new, False{}, o, s, k, st)
@@ -1030,35 +1031,35 @@ def Engine.keep.if(f: Fit, new: Picked, hs: List<&2, Nt.Home>, o: Bd.Out, s: Nt.
       Engine.keep.of(Homes.names(hs, new), True{}, o, s, k, st)
 
 # a def uses the defs that its objects come from, and those that they name
-def Engine.keep(+o: Bd.Out, s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Engine:
-  +new = Picked.adds(Bd.Out.names(o), Picked.of(Entry.used(Nm.Trie.get(Entry, k, Engine.entries(st)))))
-  +hs = Ob.Obj.homes(Bd.Out.obj(o), Nil{})
+def Engine.keep(+o: Bui.Out, s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Engine:
+  +new = Picked.adds(Bui.Out.names(o), Picked.of(Entry.used(Nm.Trie.get(Entry, k, Engine.entries(st)))))
+  +hs = Ob.Obj.homes(Bui.Out.obj(o), Nil{})
   Engine.keep.if(Homes.fit(hs, k, new, Fit.all{}), new, hs, o, s, k, st)
 
-def Engine.make(o: Maybe<&2, Bd.Out>, s: Nt.Side, k: List<&2, Word(8n)>, st: Engine) -> Bd.Got<Engine>:
+def Engine.make(o: Maybe<&2, Bui.Out>, s: Nt.Side, k: List<&2, Word(8n)>, st: Engine) -> Bui.Got<Engine>:
   match o:
     case Some{+o0}:
-      Bd.Got{Some{o0}, Engine.keep(o0, s, k, st)}
+      Bui.Got{Some{o0}, Engine.keep(o0, s, k, st)}
     case None{}:
-      Bd.Got{None{}, st}
+      Bui.Got{None{}, st}
 
-def Engine.look(o: Maybe<&2, Bd.Out>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Bd.Got<Engine>:
+def Engine.look(o: Maybe<&2, Bui.Out>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Bui.Got<Engine>:
   match o:
     case Some{o0}:
-      Bd.Got{Some{o0}, st}
+      Bui.Got{Some{o0}, st}
     case None{}:
-      Engine.make(Bd.Known.made(Nm.Trie.get(Bk.Def, k, Engine.defs(st)), Engine.known(st), s), s, k, st)
+      Engine.make(Bui.Known.made(Nm.Trie.get(Bk.Def, k, Engine.defs(st)), Engine.known(st), s), s, k, st)
 
 # the object of the side s of the def k; st has it from then on
-def Engine.made(+st: Engine, +s: Nt.Side, +k: List<&2, Word(8n)>) -> Bd.Got<Engine>:
+def Engine.made(+st: Engine, +s: Nt.Side, +k: List<&2, Word(8n)>) -> Bui.Got<Engine>:
   Engine.look(Entry.out(Nm.Trie.get(Entry, k, Engine.entries(st)), s), s, k, st)
 
-def Engine.get(st: Engine, h: Nt.Home) -> Bd.Got<Engine>:
+def Engine.get(st: Engine, h: Nt.Home) -> Bui.Got<Engine>:
   match h:
     case Nt.Home.def{s, k}:
       Engine.made(st, s, k)
     case Nt.Home.rt{}:
-      Bd.Got{None{}, st}
+      Bui.Got{None{}, st}
 
 # Homes of the program
 # --------------------
@@ -1095,9 +1096,9 @@ def Parent.is_eq(p: Maybe<&2, Nt.Home>, q: Maybe<&2, Nt.Home>) -> Bool:
       False{}
 
 # whether the home of m is there for p
-def Seen.is_for(m: Maybe<&2, Bd.Seen>, p: Maybe<&2, Nt.Home>) -> Bool:
+def Seen.is_for(m: Maybe<&2, Bui.Seen>, p: Maybe<&2, Nt.Home>) -> Bool:
   match m:
-    case Some{Bd.Seen{_, _, q}}:
+    case Some{Bui.Seen{_, _, q}}:
       Parent.is_eq(p, q)
     case None{}:
       False{}
@@ -1110,12 +1111,12 @@ def Homes.if(add: Bool, h: Nt.Home, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
       r
 
 # those of hs that are there for p, then r
-def Homes.below(ls: List<&2, Nt.Home>, +p: Maybe<&2, Nt.Home>, +hs: Lk.Homes<Bd.Seen>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+def Homes.below(ls: List<&2, Nt.Home>, +p: Maybe<&2, Nt.Home>, +hs: Lk.Homes<Bui.Seen>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match ls:
     case Nil{}:
       r
     case Con{+h, rest}:
-      Homes.below(rest, p, hs, Homes.if(Seen.is_for(Lk.Homes.get(Bd.Seen, h, hs), p), h, r))
+      Homes.below(rest, p, hs, Homes.if(Seen.is_for(Lk.Homes.get(Bui.Seen, h, hs), p), h, r))
 
 # those of hs that o does not name, then r
 def Homes.others(hs: List<&2, Nt.Home>, +o: Ob.Obj, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
@@ -1127,29 +1128,29 @@ def Homes.others(hs: List<&2, Nt.Home>, +o: Ob.Obj, r: List<&2, Nt.Home>) -> Lis
 
 # r, and the homes whose link is gone
 type Loss is Data:
-  Loss{r: Bd.Walk<Engine>, ls: List<&2, Nt.Home>}
+  Loss{r: Bui.Walk<Engine>, ls: List<&2, Nt.Home>}
 
-def Loss.got(g: Bd.Got<Engine>, +h: Nt.Home, o: Ob.Obj, k: Nat, p: Maybe<&2, Nt.Home>, js: List<&2, Bd.Want>, +hs: Lk.Homes<Bd.Seen>, n: Nat, ts: List<&2, Nt.Home>, ls: List<&2, Nt.Home>) -> Loss:
+def Loss.got(g: Bui.Got<Engine>, +h: Nt.Home, o: Ob.Obj, k: Nat, p: Maybe<&2, Nt.Home>, js: List<&2, Bd.Want>, +hs: Lk.Homes<Bui.Seen>, n: Nat, ts: List<&2, Nt.Home>, ls: List<&2, Nt.Home>) -> Loss:
   match g:
-    case Bd.Got{Some{Bd.Out{+ob, _, _}}, st}:
-      Loss{Bd.Walk{Bd.Homes.wants(Ob.Obj.homes(ob, Nil{}), Some{h}, js), Lk.Homes.set(Bd.Seen, h, Some{Bd.Seen{ob, k, p}}, hs), n, Con{h, ts}, st}, Homes.below(Homes.others(Ob.Obj.homes(o, Nil{}), ob, Nil{}), Some{h}, hs, ls)}
-    case Bd.Got{None{}, st}:
-      Loss{Bd.Walk{js, Lk.Homes.set(Bd.Seen, h, None{}, hs), n, Con{h, ts}, st}, Homes.below(Ob.Obj.homes(o, Nil{}), Some{h}, hs, ls)}
+    case Bui.Got{Some{Bui.Out{+ob, _, _}}, st}:
+      Loss{Bui.Walk{Bd.Homes.wants(Ob.Obj.homes(ob, Nil{}), Some{h}, js), Lk.Homes.set(Bui.Seen, h, Some{Bui.Seen{ob, k, p}}, hs), n, Con{h, ts}, st}, Homes.below(Homes.others(Ob.Obj.homes(o, Nil{}), ob, Nil{}), Some{h}, hs, ls)}
+    case Bui.Got{None{}, st}:
+      Loss{Bui.Walk{js, Lk.Homes.set(Bui.Seen, h, None{}, hs), n, Con{h, ts}, st}, Homes.below(Ob.Obj.homes(o, Nil{}), Some{h}, hs, ls)}
 
-def Loss.again(m: Maybe<&2, Bd.Seen>, +h: Nt.Home, r: Loss) -> Loss:
+def Loss.again(m: Maybe<&2, Bui.Seen>, +h: Nt.Home, r: Loss) -> Loss:
   match m r:
-    case Some{Bd.Seen{o, k, p}} Loss{Bd.Walk{js, hs, n, ts, st}, ls}:
+    case Some{Bui.Seen{o, k, p}} Loss{Bui.Walk{js, hs, n, ts, st}, ls}:
       Loss.got(Engine.get(st, h), h, o, k, p, js, hs, n, ts, ls)
     case None{} r0:
       r0
 
-def Loss.homes(r: Loss) -> Lk.Homes<Bd.Seen>:
+def Loss.homes(r: Loss) -> Lk.Homes<Bui.Seen>:
   match r:
-    case Loss{Bd.Walk{_, hs, _, _, _}, _}:
+    case Loss{Bui.Walk{_, hs, _, _, _}, _}:
       hs
 
 def Loss.home(+h: Nt.Home, +r: Loss) -> Loss:
-  Loss.again(Lk.Homes.get(Bd.Seen, h, Loss.homes(r)), h, r)
+  Loss.again(Lk.Homes.get(Bui.Seen, h, Loss.homes(r)), h, r)
 
 # r with the new objects of the defs ks
 def Loss.all(ks: List<&2, List<&2, Word(8n)>>, r: Loss) -> Loss:
@@ -1166,26 +1167,26 @@ def Loss.all(ks: List<&2, List<&2, Word(8n)>>, r: Loss) -> Loss:
 type Doubt is Data:
   Doubt{ls: List<&2, Nt.Home>, qs: Lk.Homes<Unit>, ds: List<&2, Nt.Home>}
 
-def Doubt.add(new: Bool, +h: Nt.Home, m: Maybe<&2, Bd.Seen>, ls: List<&2, Nt.Home>, qs: Lk.Homes<Unit>, ds: List<&2, Nt.Home>, hs: Lk.Homes<Bd.Seen>) -> Doubt:
+def Doubt.add(new: Bool, +h: Nt.Home, m: Maybe<&2, Bui.Seen>, ls: List<&2, Nt.Home>, qs: Lk.Homes<Unit>, ds: List<&2, Nt.Home>, hs: Lk.Homes<Bui.Seen>) -> Doubt:
   match new m:
-    case True{} Some{Bd.Seen{o, _, _}}:
+    case True{} Some{Bui.Seen{o, _, _}}:
       Doubt{Homes.below(Ob.Obj.homes(o, Nil{}), Some{h}, hs, ls), Lk.Homes.set(Unit, h, Some{Unit{}}, qs), Con{h, ds}}
     case _ _:
       Doubt{ls, qs, ds}
 
 # d with the homes below the first 2^n of its links, or fewer when none is left
-def Doubt.go(n: Nat, +hs: Lk.Homes<Bd.Seen>, d: Doubt) -> Doubt:
+def Doubt.go(n: Nat, +hs: Lk.Homes<Bui.Seen>, d: Doubt) -> Doubt:
   match n d:
     case _ Doubt{Nil{}, qs, ds}:
       Doubt{Nil{}, qs, ds}
     case 0n Doubt{Con{+h, ls}, +qs, ds}:
-      Doubt.add(Bool.not(Bd.Homes.has(Unit, h, qs)), h, Lk.Homes.get(Bd.Seen, h, hs), ls, qs, ds, hs)
+      Doubt.add(Bool.not(Bui.Homes.has(Unit, h, qs)), h, Lk.Homes.get(Bui.Seen, h, hs), ls, qs, ds, hs)
     case 1n++p Doubt{Con{h, ls}, qs, ds}:
       Doubt.go(p, hs, Doubt.go(p, hs, Doubt{Con{h, ls}, qs, ds}))
 
-def Seen.names(m: Maybe<&2, Bd.Seen>, h: Nt.Home) -> Bool:
+def Seen.names(m: Maybe<&2, Bui.Seen>, h: Nt.Home) -> Bool:
   match m:
-    case Some{Bd.Seen{o, _, _}}:
+    case Some{Bui.Seen{o, _, _}}:
       Obj.names(o, h)
     case None{}:
       False{}
@@ -1198,11 +1199,11 @@ def Home.or(yes: Bool, h: Nt.Home, other: Unit -> Maybe<&2, Nt.Home>) -> Maybe<&
       other(Unit{})
 
 # whether the home i is not in doubt and names h
-def Home.holds(+i: Nt.Home, h: Nt.Home, hs: Lk.Homes<Bd.Seen>, qs: Lk.Homes<Unit>) -> Bool:
-  Bool.and(Seen.names(Lk.Homes.get(Bd.Seen, i, hs), h), Bool.not(Bd.Homes.has(Unit, i, qs)))
+def Home.holds(+i: Nt.Home, h: Nt.Home, hs: Lk.Homes<Bui.Seen>, qs: Lk.Homes<Unit>) -> Bool:
+  Bool.and(Seen.names(Lk.Homes.get(Bui.Seen, i, hs), h), Bool.not(Bui.Homes.has(Unit, i, qs)))
 
 # a home of the defs ks that is not in doubt and names h
-def Names.holder(ks: List<&2, List<&2, Word(8n)>>, +h: Nt.Home, +hs: Lk.Homes<Bd.Seen>, +qs: Lk.Homes<Unit>) -> Maybe<&2, Nt.Home>:
+def Names.holder(ks: List<&2, List<&2, Word(8n)>>, +h: Nt.Home, +hs: Lk.Homes<Bui.Seen>, +qs: Lk.Homes<Unit>) -> Maybe<&2, Nt.Home>:
   match ks:
     case Nil{}:
       None{}
@@ -1222,19 +1223,19 @@ def Home.users(h: Nt.Home, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> List<&2
 # homes that stay for another one: js; qs: those still in doubt; ts: those that found
 # another one
 type Hold is Data:
-  Hold{js: List<&2, Bd.Want>, hs: Lk.Homes<Bd.Seen>, k: Nat, qs: Lk.Homes<Unit>, ts: List<&2, Nt.Home>}
+  Hold{js: List<&2, Bd.Want>, hs: Lk.Homes<Bui.Seen>, k: Nat, qs: Lk.Homes<Unit>, ts: List<&2, Nt.Home>}
 
-def Hold.keep(m: Maybe<&2, Bd.Seen>, +h: Nt.Home, p: Maybe<&2, Nt.Home>, js: List<&2, Bd.Want>, hs: Lk.Homes<Bd.Seen>, +k: Nat, qs: Lk.Homes<Unit>, ts: List<&2, Nt.Home>) -> Hold:
+def Hold.keep(m: Maybe<&2, Bui.Seen>, +h: Nt.Home, p: Maybe<&2, Nt.Home>, js: List<&2, Bd.Want>, hs: Lk.Homes<Bui.Seen>, +k: Nat, qs: Lk.Homes<Unit>, ts: List<&2, Nt.Home>) -> Hold:
   match m:
-    case Some{Bd.Seen{+o, _, _}}:
-      Hold{Bd.Homes.wants(Ob.Obj.homes(o, Nil{}), Some{h}, js), Lk.Homes.set(Bd.Seen, h, Some{Bd.Seen{o, k, p}}, hs), 1n+k, Lk.Homes.set(Unit, h, None{}, qs), Con{h, ts}}
+    case Some{Bui.Seen{+o, _, _}}:
+      Hold{Bd.Homes.wants(Ob.Obj.homes(o, Nil{}), Some{h}, js), Lk.Homes.set(Bui.Seen, h, Some{Bui.Seen{o, k, p}}, hs), 1n+k, Lk.Homes.set(Unit, h, None{}, qs), Con{h, ts}}
     case None{}:
       Hold{js, hs, k, qs, ts}
 
-def Hold.if(doubt: Bool, +h: Nt.Home, p: Maybe<&2, Nt.Home>, js: List<&2, Bd.Want>, +hs: Lk.Homes<Bd.Seen>, k: Nat, qs: Lk.Homes<Unit>, ts: List<&2, Nt.Home>) -> Hold:
+def Hold.if(doubt: Bool, +h: Nt.Home, p: Maybe<&2, Nt.Home>, js: List<&2, Bd.Want>, +hs: Lk.Homes<Bui.Seen>, k: Nat, qs: Lk.Homes<Unit>, ts: List<&2, Nt.Home>) -> Hold:
   match doubt:
     case True{}:
-      Hold.keep(Lk.Homes.get(Bd.Seen, h, hs), h, p, js, hs, k, qs, ts)
+      Hold.keep(Lk.Homes.get(Bui.Seen, h, hs), h, p, js, hs, k, qs, ts)
     case False{}:
       Hold{js, hs, k, qs, ts}
 
@@ -1245,7 +1246,7 @@ def Hold.go(n: Nat, r: Hold) -> Hold:
     case _ Hold{Nil{}, hs, k, qs, ts}:
       Hold{Nil{}, hs, k, qs, ts}
     case 0n Hold{Con{Bd.Want{+h, p}, js}, hs, k, +qs, ts}:
-      Hold.if(Bd.Homes.has(Unit, h, qs), h, p, js, hs, k, qs, ts)
+      Hold.if(Bui.Homes.has(Unit, h, qs), h, p, js, hs, k, qs, ts)
     case 1n++q Hold{Con{w, js}, hs, k, qs, ts}:
       Hold.go(q, Hold.go(q, Hold{Con{w, js}, hs, k, qs, ts}))
 
@@ -1274,45 +1275,45 @@ def Hold.all(ds: List<&2, Nt.Home>, +us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, 
     case Nil{}:
       r
     case Con{+h, rest}:
-      Hold.all(rest, us, Hold.home(Bd.Homes.has(Unit, h, Hold.doubts(r)), h, r, us))
+      Hold.all(rest, us, Hold.home(Bui.Homes.has(Unit, h, Hold.doubts(r)), h, r, us))
 
-def Homes.gone.if(gone: Bool, +h: Nt.Home, hs: Lk.Homes<Bd.Seen>, ts: List<&2, Nt.Home>, next: Lk.Homes<Bd.Seen> -> List<&2, Nt.Home> -> Bd.Walk<Engine>) -> Bd.Walk<Engine>:
+def Homes.gone.if(gone: Bool, +h: Nt.Home, hs: Lk.Homes<Bui.Seen>, ts: List<&2, Nt.Home>, next: Lk.Homes<Bui.Seen> -> List<&2, Nt.Home> -> Bui.Walk<Engine>) -> Bui.Walk<Engine>:
   match gone:
     case True{}:
-      next(Lk.Homes.set(Bd.Seen, h, None{}, hs), Con{h, ts})
+      next(Lk.Homes.set(Bui.Seen, h, None{}, hs), Con{h, ts})
     case False{}:
       next(hs, ts)
 
 # hs without those of ds that are still in doubt, which are gone then (ts)
-def Homes.gone(ds: List<&2, Nt.Home>, +qs: Lk.Homes<Unit>, hs: Lk.Homes<Bd.Seen>, k: Nat, ts: List<&2, Nt.Home>, st: Engine) -> Bd.Walk<Engine>:
+def Homes.gone(ds: List<&2, Nt.Home>, +qs: Lk.Homes<Unit>, hs: Lk.Homes<Bui.Seen>, k: Nat, ts: List<&2, Nt.Home>, st: Engine) -> Bui.Walk<Engine>:
   match ds:
     case Nil{}:
-      Bd.Walk{Nil{}, hs, k, ts, st}
+      Bui.Walk{Nil{}, hs, k, ts, st}
     case Con{+h, rest}:
-      Homes.gone.if(Bd.Homes.has(Unit, h, qs), h, hs, ts, u => ns => Homes.gone(rest, qs, u, k, ns, st))
+      Homes.gone.if(Bui.Homes.has(Unit, h, qs), h, hs, ts, u => ns => Homes.gone(rest, qs, u, k, ns, st))
 
-def Reach.held(r: Hold, ds: List<&2, Nt.Home>, st: Engine) -> Bd.Walk<Engine>:
+def Reach.held(r: Hold, ds: List<&2, Nt.Home>, st: Engine) -> Bui.Walk<Engine>:
   match r:
     case Hold{_, hs, k, qs, ts}:
       Homes.gone(ds, qs, hs, k, ts, st)
 
 # the start holds the homes ss
-def Reach.doubt(d: Doubt, ss: List<&2, Nt.Home>, hs: Lk.Homes<Bd.Seen>, k: Nat, ts: List<&2, Nt.Home>, +st: Engine) -> Bd.Walk<Engine>:
+def Reach.doubt(d: Doubt, ss: List<&2, Nt.Home>, hs: Lk.Homes<Bui.Seen>, k: Nat, ts: List<&2, Nt.Home>, +st: Engine) -> Bui.Walk<Engine>:
   match d:
     case Doubt{_, qs, +ds}:
       Reach.held(Hold.all(ds, Engine.users(st), Hold.go(32n, Hold{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, qs, ts})), ds, st)
 
 # the homes that are still there once the links of ls are gone
-def Reach.lose(r: Bd.Walk<Engine>, ls: List<&2, Nt.Home>, ss: List<&2, Nt.Home>) -> Bd.Walk<Engine>:
+def Reach.lose(r: Bui.Walk<Engine>, ls: List<&2, Nt.Home>, ss: List<&2, Nt.Home>) -> Bui.Walk<Engine>:
   match r:
-    case Bd.Walk{_, +hs, k, ts, st}:
+    case Bui.Walk{_, +hs, k, ts, st}:
       Reach.doubt(Doubt.go(32n, hs, Doubt{ls, Lk.Homes.none(Unit), Nil{}}), ss, hs, k, ts, st)
 
 # f: how many rounds the walk may take. As a Nat, a proof would count up to it
-def Loss.reach(f: U32, r: Loss, ss: List<&2, Nt.Home>) -> Bd.Walk<Engine>:
+def Loss.reach(f: U32, r: Loss, ss: List<&2, Nt.Home>) -> Bui.Walk<Engine>:
   match r:
     case Loss{r0, ls}:
-      Reach.lose(Bd.Walk.go(~Engine, ~Engine.get, U32.to_nat(f), r0), ls, ss)
+      Reach.lose(Bui.Walk.go(~Engine, ~Engine.get, U32.to_nat(f), r0), ls, ss)
 
 def Homes.list(hs: List<&2, Nt.Home>, r: Lk.Homes<Unit>) -> Lk.Homes<Unit>:
   match hs:
@@ -1327,21 +1328,21 @@ def Homes.minus(hs: List<&2, Nt.Home>, +s: Lk.Homes<Unit>, r: List<&2, Nt.Home>)
     case Nil{}:
       r
     case Con{+h, rest}:
-      Homes.minus(rest, s, Homes.if(Bool.not(Bd.Homes.has(Unit, h, s)), h, r))
+      Homes.minus(rest, s, Homes.if(Bool.not(Bui.Homes.has(Unit, h, s)), h, r))
 
 # the homes of the program from those before the edits. ss: the homes that the start
 # names now
-def Reach.next(f: U32, la: Last, +st: Engine, +ss: List<&2, Nt.Home>) -> Bd.Walk<Engine>:
+def Reach.next(f: U32, la: Last, +st: Engine, +ss: List<&2, Nt.Home>) -> Bui.Walk<Engine>:
   match la:
     case Last{_, +hs, k, ps, _, ch}:
-      Loss.reach(f, Loss.all(Picked.names(ch), Loss{Bd.Walk{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, Nil{}, st}, Homes.below(Homes.minus(ps, Homes.list(ss, Lk.Homes.none(Unit)), Nil{}), None{}, hs, Nil{})}), ss)
+      Loss.reach(f, Loss.all(Picked.names(ch), Loss{Bui.Walk{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, Nil{}, st}, Homes.below(Homes.minus(ps, Homes.list(ss, Lk.Homes.none(Unit)), Nil{}), None{}, hs, Nil{})}), ss)
 
-def Last.homes(la: Last) -> Lk.Homes<Bd.Seen>:
+def Last.homes(la: Last) -> Lk.Homes<Bui.Seen>:
   match la:
     case Last{_, hs, _, _, _, _}:
       hs
 
-def Engine.reach(+st: Engine, ss: List<&2, Nt.Home>) -> Bd.Walk<Engine>:
+def Engine.reach(+st: Engine, ss: List<&2, Nt.Home>) -> Bui.Walk<Engine>:
   Reach.next(4294967295, Engine.last(st), st, ss)
 
 # The test of a program
@@ -1363,24 +1364,24 @@ def Names.homes(ks: List<&2, List<&2, Word(8n)>>, r: List<&2, Nt.Home>) -> List<
 def Engine.object(h: Nt.Home, st: Engine) -> Maybe<&2, Ob.Obj>:
   match h:
     case Nt.Home.def{s, k}:
-      Maybe.map(&2, Bd.Out, Ob.Obj, o => Bd.Out.obj(o), Entry.out(Nm.Trie.get(Entry, k, Engine.entries(st)), s))
+      Maybe.map(&2, Bui.Out, Ob.Obj, o => Bui.Out.obj(o), Entry.out(Nm.Trie.get(Entry, k, Engine.entries(st)), s))
     case Nt.Home.rt{}:
       None{}
 
-def Seen.with(m: Maybe<&2, Bd.Seen>, o: Maybe<&2, Ob.Obj>) -> Maybe<&2, Bd.Seen>:
+def Seen.with(m: Maybe<&2, Bui.Seen>, o: Maybe<&2, Ob.Obj>) -> Maybe<&2, Bui.Seen>:
   match m o:
-    case Some{Bd.Seen{_, k, p}} Some{o0}:
-      Some{Bd.Seen{o0, k, p}}
+    case Some{Bui.Seen{_, k, p}} Some{o0}:
+      Some{Bui.Seen{o0, k, p}}
     case _ _:
       None{}
 
 # hs, where the homes ts are there as in ns, each with its object now
-def Homes.renew(ts: List<&2, Nt.Home>, +ns: Lk.Homes<Bd.Seen>, +st: Engine, hs: Lk.Homes<Bd.Seen>) -> Lk.Homes<Bd.Seen>:
+def Homes.renew(ts: List<&2, Nt.Home>, +ns: Lk.Homes<Bui.Seen>, +st: Engine, hs: Lk.Homes<Bui.Seen>) -> Lk.Homes<Bui.Seen>:
   match ts:
     case Nil{}:
       hs
     case Con{+h, rest}:
-      Lk.Homes.set(Bd.Seen, h, Seen.with(Lk.Homes.get(Bd.Seen, h, ns), Engine.object(h, st)), Homes.renew(rest, ns, st, hs))
+      Lk.Homes.set(Bui.Seen, h, Seen.with(Lk.Homes.get(Bui.Seen, h, ns), Engine.object(h, st)), Homes.renew(rest, ns, st, hs))
 
 def Homes.are_in(hs: List<&2, Nt.Home>, +h: Nt.Home) -> Bool:
   match hs:
@@ -1398,49 +1399,49 @@ def Home.is_free(h: Nt.Home, ds: Nm.Trie<Bk.Def>) -> Bool:
       True{}
 
 # the homes ls are in hs, or have no def
-def Homes.are_there(ls: List<&2, Nt.Home>, +hs: Lk.Homes<Bd.Seen>, +ds: Nm.Trie<Bk.Def>) -> Bool:
+def Homes.are_there(ls: List<&2, Nt.Home>, +hs: Lk.Homes<Bui.Seen>, +ds: Nm.Trie<Bk.Def>) -> Bool:
   match ls:
     case Nil{}:
       True{}
     case Con{+h, +rest}:
-      Bool.and(Bool.or(Bd.Homes.has(Bd.Seen, h, hs), Home.is_free(h, ds)), Homes.are_there(rest, hs, ds))
+      Bool.and(Bool.or(Bui.Homes.has(Bui.Seen, h, hs), Home.is_free(h, ds)), Homes.are_there(rest, hs, ds))
 
 # whether m names h, and has a smaller rank than k
-def Seen.is_over(m: Maybe<&2, Bd.Seen>, h: Nt.Home, k: Nat) -> Bool:
+def Seen.is_over(m: Maybe<&2, Bui.Seen>, h: Nt.Home, k: Nat) -> Bool:
   match m:
-    case Some{Bd.Seen{o, j, _}}:
+    case Some{Bui.Seen{o, j, _}}:
       Bool.and(Nat.is_lt(j, k), Obj.names(o, h))
     case None{}:
       False{}
 
 # whether the home h, which is there as m says, is there for one that names it
-def Seen.is_held(m: Maybe<&2, Bd.Seen>, +h: Nt.Home, hs: Lk.Homes<Bd.Seen>, ss: List<&2, Nt.Home>) -> Bool:
+def Seen.is_held(m: Maybe<&2, Bui.Seen>, +h: Nt.Home, hs: Lk.Homes<Bui.Seen>, ss: List<&2, Nt.Home>) -> Bool:
   match m:
-    case Some{Bd.Seen{_, k, Some{p}}}:
-      Seen.is_over(Lk.Homes.get(Bd.Seen, p, hs), h, k)
-    case Some{Bd.Seen{_, _, None{}}}:
+    case Some{Bui.Seen{_, k, Some{p}}}:
+      Seen.is_over(Lk.Homes.get(Bui.Seen, p, hs), h, k)
+    case Some{Bui.Seen{_, _, None{}}}:
       Homes.are_in(ss, h)
     case None{}:
       True{}
 
 # the same for each of ls
-def Homes.are_held(ls: List<&2, Nt.Home>, +hs: Lk.Homes<Bd.Seen>, +ss: List<&2, Nt.Home>) -> Bool:
+def Homes.are_held(ls: List<&2, Nt.Home>, +hs: Lk.Homes<Bui.Seen>, +ss: List<&2, Nt.Home>) -> Bool:
   match ls:
     case Nil{}:
       True{}
     case Con{+h, +rest}:
-      Bool.and(Seen.is_held(Lk.Homes.get(Bd.Seen, h, hs), h, hs, ss), Homes.are_held(rest, hs, ss))
+      Bool.and(Seen.is_held(Lk.Homes.get(Bui.Seen, h, hs), h, hs, ss), Homes.are_held(rest, hs, ss))
 
 # whether none of the homes ls names h
-def Homes.are_apart(ls: List<&2, Nt.Home>, +h: Nt.Home, +hs: Lk.Homes<Bd.Seen>) -> Bool:
+def Homes.are_apart(ls: List<&2, Nt.Home>, +h: Nt.Home, +hs: Lk.Homes<Bui.Seen>) -> Bool:
   match ls:
     case Nil{}:
       True{}
     case Con{i, +rest}:
-      Bool.and(Bool.not(Seen.names(Lk.Homes.get(Bd.Seen, i, hs), h)), Homes.are_apart(rest, h, hs))
+      Bool.and(Bool.not(Seen.names(Lk.Homes.get(Bui.Seen, i, hs), h)), Homes.are_apart(rest, h, hs))
 
 # whether h, which is not there, is missed by none of its users ks and not by the start
-def Home.is_missed(free: Bool, ks: List<&2, List<&2, Word(8n)>>, +h: Nt.Home, hs: Lk.Homes<Bd.Seen>, ss: List<&2, Nt.Home>) -> Bool:
+def Home.is_missed(free: Bool, ks: List<&2, List<&2, Word(8n)>>, +h: Nt.Home, hs: Lk.Homes<Bui.Seen>, ss: List<&2, Nt.Home>) -> Bool:
   match free:
     case True{}:
       False{}
@@ -1448,31 +1449,31 @@ def Home.is_missed(free: Bool, ks: List<&2, List<&2, Word(8n)>>, +h: Nt.Home, hs
       Bool.not(Bool.and(Bool.not(Homes.are_in(ss, h)), Homes.are_apart(Names.homes(ks, Nil{}), h, hs)))
 
 # whether the home h, which is there now as m says, may be so
-def Seen.is_fine(m: Maybe<&2, Bd.Seen>, +h: Nt.Home, +hs: Lk.Homes<Bd.Seen>, +ss: List<&2, Nt.Home>, +st: Engine) -> Bool:
+def Seen.is_fine(m: Maybe<&2, Bui.Seen>, +h: Nt.Home, +hs: Lk.Homes<Bui.Seen>, +ss: List<&2, Nt.Home>, +st: Engine) -> Bool:
   match m:
-    case Some{Bd.Seen{+o, k, p}}:
-      Bool.and(Seen.is_held(Some{Bd.Seen{o, k, p}}, h, hs, ss), Homes.are_there(Ob.Obj.homes(o, Nil{}), hs, Engine.defs(st)))
+    case Some{Bui.Seen{+o, k, p}}:
+      Bool.and(Seen.is_held(Some{Bui.Seen{o, k, p}}, h, hs, ss), Homes.are_there(Ob.Obj.homes(o, Nil{}), hs, Engine.defs(st)))
     case None{}:
       Bool.not(Home.is_missed(Home.is_free(h, Engine.defs(st)), Home.users(h, Engine.users(st)), h, hs, ss))
 
-def Seen.homes(m: Maybe<&2, Bd.Seen>) -> List<&2, Nt.Home>:
+def Seen.homes(m: Maybe<&2, Bui.Seen>) -> List<&2, Nt.Home>:
   match m:
-    case Some{Bd.Seen{o, _, _}}:
+    case Some{Bui.Seen{o, _, _}}:
       Ob.Obj.homes(o, Nil{})
     case None{}:
       Nil{}
 
 # whether all of ts may be as hs says; was: how they were
-def Homes.are_fine(ts: List<&2, Nt.Home>, +hs: Lk.Homes<Bd.Seen>, +was: Lk.Homes<Bd.Seen>, +ss: List<&2, Nt.Home>, +st: Engine) -> Bool:
+def Homes.are_fine(ts: List<&2, Nt.Home>, +hs: Lk.Homes<Bui.Seen>, +was: Lk.Homes<Bui.Seen>, +ss: List<&2, Nt.Home>, +st: Engine) -> Bool:
   match ts:
     case Nil{}:
       True{}
     case Con{+h, +rest}:
-      Bool.and(Bool.and(Seen.is_fine(Lk.Homes.get(Bd.Seen, h, hs), h, hs, ss, st), Homes.are_held(Seen.homes(Lk.Homes.get(Bd.Seen, h, was)), hs, ss)), Homes.are_fine(rest, hs, was, ss, st))
+      Bool.and(Bool.and(Seen.is_fine(Lk.Homes.get(Bui.Seen, h, hs), h, hs, ss, st), Homes.are_held(Seen.homes(Lk.Homes.get(Bui.Seen, h, was)), hs, ss)), Homes.are_fine(rest, hs, was, ss, st))
 
 # whether hs is the program that starts with the homes ss. It was was, which started with
 # rs, and only the homes ts are not what they were
-def Homes.are_program(ts: List<&2, Nt.Home>, +hs: Lk.Homes<Bd.Seen>, was: Lk.Homes<Bd.Seen>, rs: List<&2, Nt.Home>, +ss: List<&2, Nt.Home>, +st: Engine) -> Bool:
+def Homes.are_program(ts: List<&2, Nt.Home>, +hs: Lk.Homes<Bui.Seen>, was: Lk.Homes<Bui.Seen>, rs: List<&2, Nt.Home>, +ss: List<&2, Nt.Home>, +st: Engine) -> Bool:
   Bool.and(Bool.and(Homes.are_held(rs, hs, ss), Homes.are_there(ss, hs, Engine.defs(st))), Homes.are_fine(ts, hs, was, ss, st))
 
 # Edits of the program
@@ -1495,12 +1496,12 @@ def Edits.if(changed: Bool, h: Nt.Home, o: Maybe<&2, Ob.Obj>, p: Maybe<&2, Ob.Ob
       Con{Lk.Edit{h, o0, p0}, r}
 
 # the edits of the homes hs, from old to new. ch: the defs that could have other objects
-def Edits.of(hs: List<&2, Nt.Home>, +old: Lk.Homes<Bd.Seen>, +new: Lk.Homes<Bd.Seen>, +ch: Picked, r: List<&2, Lk.Edit>) -> List<&2, Lk.Edit>:
+def Edits.of(hs: List<&2, Nt.Home>, +old: Lk.Homes<Bui.Seen>, +new: Lk.Homes<Bui.Seen>, +ch: Picked, r: List<&2, Lk.Edit>) -> List<&2, Lk.Edit>:
   match hs:
     case Nil{}:
       r
     case Con{+h, rest}:
-      Edits.of(rest, old, new, ch, Edits.if(Picked.has(ch, Home.name(h)), h, Bd.Seen.obj(Lk.Homes.get(Bd.Seen, h, old)), Bd.Seen.obj(Lk.Homes.get(Bd.Seen, h, new)), r))
+      Edits.of(rest, old, new, ch, Edits.if(Picked.has(ch, Home.name(h)), h, Bui.Seen.obj(Lk.Homes.get(Bui.Seen, h, old)), Bui.Seen.obj(Lk.Homes.get(Bui.Seen, h, new)), r))
 
 # Compiles
 # --------
@@ -1608,26 +1609,26 @@ def Engine.with(st: Engine, la: Last) -> Engine:
 
 # the engine st after the step s to a program with the homes hs, the next rank k and the
 # start ss. os: the homes that name hidden functions of others
-def Compiled.of(+s: Lk.Step, +os: List<&2, Nt.Home>, hs: Lk.Homes<Bd.Seen>, k: Nat, ss: List<&2, Nt.Home>, +st: Engine) -> Compiled:
+def Compiled.of(+s: Lk.Step, +os: List<&2, Nt.Home>, hs: Lk.Homes<Bui.Seen>, k: Nat, ss: List<&2, Nt.Home>, +st: Engine) -> Compiled:
   +l = Lk.Step.linked(s)
   Compiled{Lk.Step.patches(s, Step.homes(s, Engine.users(st), os)), Engine.with(st, Last{l, hs, k, ss, os, Picked.empty()}), Lk.Linked.fits(l)}
 
 # the program from nothing, by the walk of Build
-def Compiled.walked(w: Bd.Walk<Engine>, rt: Ob.Obj, ss: List<&2, Nt.Home>) -> Compiled:
+def Compiled.walked(w: Bui.Walk<Engine>, rt: Ob.Obj, ss: List<&2, Nt.Home>) -> Compiled:
   match w:
-    case Bd.Walk{_, +hs, k, ts, st}:
-      +es = Bd.Edits.new(ts, hs, Nil{})
+    case Bui.Walk{_, +hs, k, ts, st}:
+      +es = Bui.Edits.new(ts, hs, Nil{})
       Compiled.of(Lk.Linked.step(Lk.Linked.empty(), rt, es), Edits.odd(es, Nil{}), hs, k, ss, st)
 
 def Compiled.fresh(+st: Engine, rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Compiled:
-  Compiled.walked(Bd.Program.walk(~Engine, ~Engine.get, Engine.defs(st), ss, st), rt, ss)
+  Compiled.walked(Bui.Program.walk(~Engine, ~Engine.get, Engine.defs(st), ss, st), rt, ss)
 
 # ts: the homes that changed; hs: the program now
-def Compiled.changed(+ts: List<&2, Nt.Home>, +hs: Lk.Homes<Bd.Seen>, k: Nat, +st: Engine, +la: Last, rt: Ob.Obj, ss: List<&2, Nt.Home>) -> Compiled:
+def Compiled.changed(+ts: List<&2, Nt.Home>, +hs: Lk.Homes<Bui.Seen>, k: Nat, +st: Engine, +la: Last, rt: Ob.Obj, ss: List<&2, Nt.Home>) -> Compiled:
   +es = Edits.of(ts, Last.homes(la), hs, Last.changes(la), Nil{})
   Compiled.of(Lk.Linked.step(Last.linked(la), rt, es), Edits.odd(es, Last.odd(la)), hs, k, ss, st)
 
-def Compiled.if(fine: Bool, ts: List<&2, Nt.Home>, hs: Lk.Homes<Bd.Seen>, k: Nat, st: Engine, la: Last, rt: Ob.Obj, ss: List<&2, Nt.Home>) -> Compiled:
+def Compiled.if(fine: Bool, ts: List<&2, Nt.Home>, hs: Lk.Homes<Bui.Seen>, k: Nat, st: Engine, la: Last, rt: Ob.Obj, ss: List<&2, Nt.Home>) -> Compiled:
   match fine:
     case True{}:
       Compiled.changed(ts, hs, k, st, la, rt, ss)
@@ -1639,13 +1640,13 @@ def Last.start(la: Last) -> List<&2, Nt.Home>:
     case Last{_, _, _, ss, _, _}:
       ss
 
-def Compiled.renewed(+ts: List<&2, Nt.Home>, +hs: Lk.Homes<Bd.Seen>, k: Nat, +st: Engine, +la: Last, rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Compiled:
+def Compiled.renewed(+ts: List<&2, Nt.Home>, +hs: Lk.Homes<Bui.Seen>, k: Nat, +st: Engine, +la: Last, rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Compiled:
   Compiled.if(Homes.are_program(ts, hs, Last.homes(la), Last.start(la), ss, st), ts, hs, k, st, la, rt, ss)
 
 # the program that the search r proposes, when it is right
-def Compiled.reach(r: Bd.Walk<Engine>, +la: Last, rt: Ob.Obj, ss: List<&2, Nt.Home>) -> Compiled:
+def Compiled.reach(r: Bui.Walk<Engine>, +la: Last, rt: Ob.Obj, ss: List<&2, Nt.Home>) -> Compiled:
   match r:
-    case Bd.Walk{_, ns, k, ts, +st}:
+    case Bui.Walk{_, ns, k, ts, +st}:
       +us = Lk.Homes.once(Names.homes(Picked.names(Last.changes(la)), ts), Lk.Homes.none(Unit))
       Compiled.renewed(us, Homes.renew(us, ns, st, Last.homes(la)), k, st, la, rt, ss)
 
@@ -1692,7 +1693,7 @@ def Compiled.plain(fits: Bool, s: Lk.Step, +st: Engine) -> Compiled:
     case True{}:
       Compiled{Step.whole(s), Engine.linked(Engine.with(st, Last.none()), True{}), True{}}
     case False{}:
-      Compiled{Step.whole(Bd.Status.step(Engine.runtime(st), Nt.Status.memory())), Engine.linked(Engine.with(st, Last.none()), True{}), True{}}
+      Compiled{Step.whole(Bui.Status.step(Engine.runtime(st), Nt.Status.memory())), Engine.linked(Engine.with(st, Last.none()), True{}), True{}}
 
 def Engine.plain(+s: Lk.Step, st: Engine) -> Compiled:
   Compiled.plain(Lk.Linked.fits(Lk.Step.linked(s)), s, st)
@@ -1702,7 +1703,7 @@ def Compiled.end(c: Compiled) -> Compiled:
     case Compiled{ps, st, True{}}:
       Compiled{ps, Engine.linked(st, False{}), True{}}
     case Compiled{_, +st, False{}}:
-      Engine.plain(Bd.Book.step(Engine.runtime(st), Engine.defs(st), Bd.Known.plain(Engine.known(st))), st)
+      Engine.plain(Bui.Book.step(Engine.runtime(st), Engine.defs(st), Bd.Known.plain(Engine.known(st))), st)
 
 # what changes in the module of the defs, and the engine with all its objects
 def Engine.compile(st: Engine) -> Compiled:
@@ -1711,7 +1712,7 @@ def Engine.compile(st: Engine) -> Compiled:
 def Engine.log.of(plain: Bool, s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>:
   match plain:
     case False{}:
-      Maybe.map(&2, Bd.Out, Maybe<&2, List<&2, Dr.Choice>>, o => Bd.Out.log(o), Entry.out(Nm.Trie.get(Entry, k, Engine.entries(st)), s))
+      Maybe.map(&2, Bui.Out, Maybe<&2, List<&2, Dr.Choice>>, o => Bui.Out.log(o), Entry.out(Nm.Trie.get(Entry, k, Engine.entries(st)), s))
     case True{}:
       Maybe.map(&2, Bk.Def, Maybe<&2, List<&2, Dr.Choice>>, d => None{}, Nm.Trie.get(Bk.Def, k, Engine.defs(st)))
 

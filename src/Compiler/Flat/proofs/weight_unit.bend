@@ -5,7 +5,7 @@
 # no test, and the case takes the arguments that waited.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Naive/proofs/lin.bend as Li

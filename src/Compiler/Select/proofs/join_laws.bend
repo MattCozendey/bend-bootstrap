@@ -7,9 +7,8 @@
 import Base
 import ../../Native/impl.bend as Nt
 import ../../Flow/spec.bend as Fs
-import ../../Link/spec.bend as Ls
 import ../../Runtime/proofs/gc_lin.bend as L
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
@@ -25,6 +24,7 @@ import ./run_flow.bend as Rf
 import ./run_proof.bend as Rr
 import ./sim_spec.bend as Ss
 import ./spec.bend as Sp
+import ../../Runtime/program.bend as Rup
 
 def In() -> Data:
   List<&2, Word(8n)>
@@ -38,8 +38,8 @@ def T(b: Bool) -> Data:
 # The program is valid
 # --------------------
 
-def Valid(+s: Ls.Source) -> Type:
-  Sigma<&1, &1, List<&2, Nat>, ds => {Nt.Program.is_valid(Ls.Source.program(s), ds) == True{} : Bool}>
+def Valid(+s: Rup.Source) -> Type:
+  Sigma<&1, &1, List<&2, Nat>, ds => {Nt.Program.is_valid(Rup.Source.program(s), ds) == True{} : Bool}>
 
 def valid(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p))) -> Valid(Sp.Prog.source(p)):
   %Be.source(p) : Valid(_)
@@ -51,8 +51,8 @@ def Sp.a_program_is_valid(p, ok):
 # No wrong end
 # ------------
 
-def never(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), safe: Fs.Safe(p, i, rs), +n: Nat, +max: Nat, few: Sp.Pages.fit(max), +oks: List<&2, Bool>) -> {Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}:
-  %Be.source(p) : {Nt.Program.run(n, Ls.Source.program(_), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
+def never(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), safe: Fs.Safe(p, i, rs), +n: Nat, +max: Nat, few: Sp.Pages.fit(max), +oks: List<&2, Bool>) -> {Nt.Program.run(n, Rup.Source.program(Sp.Prog.source(p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}:
+  %Be.source(p) : {Nt.Program.run(n, Rup.Source.program(_), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
   Raw.a_run_is_never_wrong(J.Prog.join(p), Be.ok(p, ok), i, rs, Jt.safe(p, ok, i, rs, safe), n, max, few, oks)
 
 def Sp.a_run_is_never_wrong(p, ok, i, rs, safe, n, max, few, oks):
@@ -101,13 +101,13 @@ def join.eq(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Fs.Prog{Sl.Home
   {==}
 
 def joined.low(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +ok: T(Fs.Prog.is_ok(Fs.Prog{Sl.Home.blocks(st), J.Parts.join(ps)})), +i: In(), +rs: Rs(), +n: Nat, +max: Nat, few: Sp.Pages.fit(max), +oks: List<&2, Bool>) ->
-  Joined(Fs.Prog{st, ps}, i, rs, Nt.Program.run(n, Ls.Source.program(Raw.Prog.sel(Fs.Prog{Sl.Home.blocks(st), J.Parts.join(ps)})), i, rs, max, oks)):
-  joined.of(st, ps, max, i, rs, Nt.Program.run(n, Ls.Source.program(Raw.Prog.sel(Fs.Prog{Sl.Home.blocks(st), J.Parts.join(ps)})), i, rs, max, oks), Rr.says.run(Sl.Home.blocks(st), J.Parts.join(ps), ok, n, i, rs, max, oks, few))
+  Joined(Fs.Prog{st, ps}, i, rs, Nt.Program.run(n, Rup.Source.program(Raw.Prog.sel(Fs.Prog{Sl.Home.blocks(st), J.Parts.join(ps)})), i, rs, max, oks)):
+  joined.of(st, ps, max, i, rs, Nt.Program.run(n, Rup.Source.program(Raw.Prog.sel(Fs.Prog{Sl.Home.blocks(st), J.Parts.join(ps)})), i, rs, max, oks), Rr.says.run(Sl.Home.blocks(st), J.Parts.join(ps), ok, n, i, rs, max, oks, few))
 
-def joined(p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +n: Nat, +max: Nat, few: Sp.Pages.fit(max), +oks: List<&2, Bool>) -> Joined(p, i, rs, Nt.Program.run(n, Ls.Source.program(Raw.Prog.sel(J.Prog.join(p))), i, rs, max, oks)):
+def joined(p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +n: Nat, +max: Nat, few: Sp.Pages.fit(max), +oks: List<&2, Bool>) -> Joined(p, i, rs, Nt.Program.run(n, Rup.Source.program(Raw.Prog.sel(J.Prog.join(p))), i, rs, max, oks)):
   match p:
     case Fs.Prog{+st, +ps}:
-      %join.eq(st, ps) : Joined(Fs.Prog{st, ps}, i, rs, Nt.Program.run(n, Ls.Source.program(Raw.Prog.sel(_)), i, rs, max, oks))
+      %join.eq(st, ps) : Joined(Fs.Prog{st, ps}, i, rs, Nt.Program.run(n, Rup.Source.program(Raw.Prog.sel(_)), i, rs, max, oks))
       joined.low(st, ps, (%Equal.sym(Fs.Prog, Fs.Prog{Sl.Home.blocks(st), J.Parts.join(ps)}, J.Prog.join(Fs.Prog{st, ps}), join.eq(st, ps)) : T(Fs.Prog.is_ok(_)); Be.ok(Fs.Prog{st, ps}, ok)), i, rs, n, max, few, oks)
 
 def says.got(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), safe: Fs.Safe(p, i, rs), +e: Nt.End, +said: T(Sp.End.is_said(e)), +m: Nat, +x: {Fs.Flow.run(m, J.Prog.join(p), i, rs) == Sp.End.said(e) : Nt.End}) -> Some.run(p, i, rs, e):
@@ -125,23 +125,23 @@ def says.of(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), safe: Fs
     case Inr{Inr{Inr{Tuple{+m, Tuple{x, _}}}}}:
       says.got(p, ok, i, rs, safe, e, said, m, x)
 
-def says(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), safe: Fs.Safe(p, i, rs), +n: Nat, +max: Nat, few: Sp.Pages.fit(max), +oks: List<&2, Bool>, +said: T(Sp.End.is_said(Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(p)), i, rs, max, oks)))) ->
-  Some.run(p, i, rs, Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(p)), i, rs, max, oks)):
-  says.of(p, ok, i, rs, safe, Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(p)), i, rs, max, oks), said, (%Be.source(p) : Joined(p, i, rs, Nt.Program.run(n, Ls.Source.program(_), i, rs, max, oks)); joined(p, ok, i, rs, n, max, few, oks)))
+def says(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), safe: Fs.Safe(p, i, rs), +n: Nat, +max: Nat, few: Sp.Pages.fit(max), +oks: List<&2, Bool>, +said: T(Sp.End.is_said(Nt.Program.run(n, Rup.Source.program(Sp.Prog.source(p)), i, rs, max, oks)))) ->
+  Some.run(p, i, rs, Nt.Program.run(n, Rup.Source.program(Sp.Prog.source(p)), i, rs, max, oks)):
+  says.of(p, ok, i, rs, safe, Nt.Program.run(n, Rup.Source.program(Sp.Prog.source(p)), i, rs, max, oks), said, (%Be.source(p) : Joined(p, i, rs, Nt.Program.run(n, Rup.Source.program(_), i, rs, max, oks)); joined(p, ok, i, rs, n, max, few, oks)))
 
 def some.exs(+p: Fs.Prog, +i: In(), +rs: Rs(), +e: Nt.End, h: Some.run(p, i, rs, e)) -> Sigma<&1, &1, Nat, m => {Fs.Flow.run(m, p, i, rs) == Sp.End.said(e) : Nt.End}>:
   (+m, x) = h
   (m, x)
 
 def Sp.a_run_says_what_flow_says(p, ok, i, rs, safe, n, max, few, oks, said):
-  some.exs(p, i, rs, Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(p)), i, rs, max, oks), says(p, ok, i, rs, safe, n, max, few, oks, said))
+  some.exs(p, i, rs, Nt.Program.run(n, Rup.Source.program(Sp.Prog.source(p)), i, rs, max, oks), says(p, ok, i, rs, safe, n, max, few, oks, said))
 
 # What Flow says
 # --------------
 
 # the run in the low language ends as Flow's run e, or for want of memory
-def Ends(+s: Ls.Source, +i: In(), +rs: Rs(), +e: Nt.End) -> Type:
-  Sigma<&1, &1, Nat, n => @+max: Nat -> @few: Sp.Pages.fit(max) -> @+oks: List<&2, Bool> -> {Sp.End.said(Nt.Program.run(n, Ls.Source.program(s), i, rs, max, oks)) == e : Nt.End} | {Nt.Program.run(n, Ls.Source.program(s), i, rs, max, oks) == Nt.End.memory{} : Nt.End}>
+def Ends(+s: Rup.Source, +i: In(), +rs: Rs(), +e: Nt.End) -> Type:
+  Sigma<&1, &1, Nat, n => @+max: Nat -> @few: Sp.Pages.fit(max) -> @+oks: List<&2, Bool> -> {Sp.End.said(Nt.Program.run(n, Rup.Source.program(s), i, rs, max, oks)) == e : Nt.End} | {Nt.Program.run(n, Rup.Source.program(s), i, rs, max, oks) == Nt.End.memory{} : Nt.End}>
 
 def ends.of(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, +said: T(Sp.End.is_said(Fs.Flow.run(m, p, i, rs))), h: Jt.Says(p, i, rs, m)) -> Ends(Sp.Prog.source(p), i, rs, Fs.Flow.run(m, p, i, rs)):
   (+n, w) = h
@@ -167,15 +167,15 @@ def need(+w: Nat, +v: Nat, +m: Nat, +r: Nat, +k: Nat, +top: Nat, +a: Jo.Le(w, v)
 
 def memory.of(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, +said: T(Sp.End.is_said(Fs.Flow.run(m, p, i, rs))), +max: Nat, few: Sp.Pages.fit(max),
   big: {Nat.is_le(Sp.Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}, +n: Nat, h: Jt.Says(p, i, rs, m)) ->
-  {Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}:
+  {Nt.Program.run(n, Rup.Source.program(Sp.Prog.source(p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}:
   (+b, w) = h
   (+e, l) = w
-  %Be.source(p) : {Nt.Program.run(n, Ls.Source.program(_), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
+  %Be.source(p) : {Nt.Program.run(n, Rup.Source.program(_), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
   Raw.a_run_has_enough_memory(J.Prog.join(p), Be.ok(p, ok), i, rs, b, (%Equal.sym(Nt.End, Fs.Flow.run(b, J.Prog.join(p), i, rs), Fs.Flow.run(m, p, i, rs), e) : T(Sp.End.is_said(_)); said), max, few,
     need(Fs.Flow.words(b, J.Prog.join(p), i, rs), Fs.Flow.words(m, p, i, rs), Fs.Prog.room(J.Prog.join(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000), Nat.mul(max, Nt.Page.words()), l, Be.room(p, i, rs), big), n)
 
 def memory(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, +said: T(Sp.End.is_said(Fs.Flow.run(m, p, i, rs))), +max: Nat, few: Sp.Pages.fit(max),
-  big: {Nat.is_le(Sp.Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}, +n: Nat) -> {Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}:
+  big: {Nat.is_le(Sp.Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}, +n: Nat) -> {Nt.Program.run(n, Rup.Source.program(Sp.Prog.source(p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}:
   memory.of(p, ok, i, rs, m, said, max, few, big, n, Jt.says(p, ok, i, rs, m, said))
 
 def Sp.a_run_has_enough_memory(p, ok, i, rs, m, said, max, few, big, n):

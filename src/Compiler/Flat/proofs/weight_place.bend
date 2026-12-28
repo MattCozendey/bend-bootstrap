@@ -9,7 +9,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ./bytes.bend as By

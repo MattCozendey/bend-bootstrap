@@ -5,11 +5,10 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as Nu
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as Nu
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../check.bend as Ch
 import ../live.bend as L
@@ -51,7 +50,6 @@ import ./store_two.bend as Tw
 import ./store_loose.bend as Lo
 import ./store_bits.bend as B
 import ./read_token.bend as Rt
-import ./store_keep.bend as Kp
 import ../../../Compiler/Prims/proofs/kit.bend as Pr
 
 # Names for a list of bytes, in their order

@@ -2,7 +2,7 @@
 # ================================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../../Shared/shared.bend as Sd
@@ -10,7 +10,6 @@ import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
-import ../../Link/proofs/fits.bend as Fi
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rc
 import ../../Runtime/proofs/gc_spec.bend as Gc

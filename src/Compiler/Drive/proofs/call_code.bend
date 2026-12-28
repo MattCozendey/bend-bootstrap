@@ -72,7 +72,6 @@ def code.call(+x: R.Cx, +cx: Dr.Ctx, own: R.Ctx.own(cx, R.Cx.env(x)), +k: List<&
         Ru.held.more(x, 1n+n, 0n, 2n, R.Hands(vs, gs), Ru.held.now(x, n, Cd.State{c, xs, gs}, k0, R.Hands(vs, gs),
           (%d : {Sp.State.words(kd, Cd.State{c, xs, gs}) == Some{Nat.add(Sp.Maybe.words(_), Sp.Frames.words(gs))} : Maybe<&2, Nat>}; {==}))), tk, pl), own, kn, w)))
 
-
 # The rest of a list of arguments
 # -------------------------------
 

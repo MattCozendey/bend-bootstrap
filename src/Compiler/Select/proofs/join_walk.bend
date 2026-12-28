@@ -5,11 +5,10 @@
 # same values, or it goes wrong.
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/numop.bend as Q
-import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../../Shared/shared.bend as Sd
@@ -23,6 +22,7 @@ import ./walk_val.bend as W
 import ./walk_flow.bend as Wf
 import ./walk_wrong.bend as Wr
 import ./join_env.bend as E
+import ../../../Shared/proofs/u32.bend as U321
 
 def E1(+a: Fl.Val, rest: Fl.Val) -> Fl.Val:
   Fl.Val.con{a, rest}
@@ -163,7 +163,7 @@ def hf.eq(n: Nat) -> {Q.half(n) == Hf(n) : Nat}:
 
 def shr.hf(+n: Nat, +f: W.Fits(n)) -> {U32.shr(U.U(n)) == U.U(Hf(n)) : U32}:
   %hf.eq(n) : {U32.shr(U.U(n)) == U.U(_) : U32}
-  Ho.shr.half(n, f)
+  U321.shr.half(n, f)
 
 def fits.hf(+n: Nat, +f: W.Fits(n)) -> W.Fits(Hf(n)):
   %hf.eq(n) : W.Fits(_)
@@ -182,7 +182,7 @@ def Low(+n: Nat, +i: Nat) -> Bool:
 
 def low.is(+n: Nat, +i: Nat, +f: W.Fits(n), +g: W.Fits(i)) -> {Low(n, i) == Nat.is_lt(i, Hf(n)) : Bool}:
   %Equal.sym(U32, U32.shr(U.U(n)), U.U(Hf(n)), shr.hf(n, f)) : {U32.is_lt(U.U(i), _) == Nat.is_lt(i, Hf(n)) : Bool}
-  Ho.lt.nat(i, Hf(n), g, fits.hf(n, f))
+  U321.lt.nat(i, Hf(n), g, fits.hf(n, f))
 
 # Inversions
 # ----------

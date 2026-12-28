@@ -1,7 +1,7 @@
 import Base
-import ../../Compiler/shared/wasm/kit.bend as K
-import ../../Compiler/shared/wasm/num.bend as N
-import ../../Compiler/shared/wasm/numop.bend as Q
+import ../../Shared/proofs/kit.bend as K
+import ../../Shared/proofs/num.bend as N
+import ../../Shared/proofs/numop.bend as Q
 import ../../Compiler/Names/proof.bend as Np
 import ../Term/impl.bend as T
 import ./tab.bend as Tb

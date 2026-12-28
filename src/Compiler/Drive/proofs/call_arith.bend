@@ -19,7 +19,7 @@ import ../../Prims/spec.bend as Ps
 import ../../Prims/proofs/good.bend as G
 import ../../Build/impl.bend as Bd
 import ../../Face/impl.bend as Fc
-import ../../shared/wasm/word.bend as W
+import ../../../Shared/proofs/word.bend as W
 import ./den.bend as D
 import ../../Naive/proofs/fwd.bend as Fw
 import ./val_num.bend as Vn
@@ -82,7 +82,6 @@ def arith.no(-X: Type, -a: Fc.Arith, e: {None{} == Some{a} : Maybe<&2, Fc.Arith>
 
 def arith.inj(+a: Fc.Arith, -b: Fc.Arith, e: {Some{a} == Some{b} : Maybe<&2, Fc.Arith>}) -> {a == b : Fc.Arith}:
   Equal.cong(Maybe<&2, Fc.Arith>, Fc.Arith, m => aget(m, a), Some{a}, Some{b}, e)
-
 
 # One primitive after the other
 # -----------------------------

@@ -7,7 +7,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
-import ../../../Compiler/Names/impl.bend as Nm
+import ../../Names/impl.bend as Nm
 import ../impl.bend as F
 
 def Names() -> Data:

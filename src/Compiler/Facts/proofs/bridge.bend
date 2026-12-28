@@ -4,7 +4,7 @@ import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/claims.bend as Cl
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Compiler/Names/impl.bend as Nm
+import ../../Names/impl.bend as Nm
 import ../../../Solver/spec.bend as D
 import ../../../Solver/Core/laws.bend as La
 import ../../../Solver/Core/small.bend as Sb
@@ -16,7 +16,7 @@ import ../../../Solver/Core/proofs/heads_typed.bend as Hd
 import ../../../Solver/Core/proofs/small.bend as Ps
 import ../../../Solver/Core/proofs/small_made.bend as Md
 import ../../../Solver/Core/proofs/shelf_tree.bend as Tr
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as F
 import ./ask.bend as As
 import ./groups.bend as G

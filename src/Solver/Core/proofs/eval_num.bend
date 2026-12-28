@@ -1,7 +1,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
-import ../../../Compiler/shared/wasm/kit.bend as Kt
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/meta_fits.bend as MF
 import ./meaning.bend as Mg

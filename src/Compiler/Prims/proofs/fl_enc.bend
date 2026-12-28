@@ -4,7 +4,7 @@
 # The value that `bend -o` writes for each type of float.bend, and that it is plain.
 
 import Base
-import ../../../Wasm/shared/shared/num/float.bend as Fl
+import ../../../Shared/num/float.bend as Fl
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../impl.bend as Pm

@@ -3,7 +3,7 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp

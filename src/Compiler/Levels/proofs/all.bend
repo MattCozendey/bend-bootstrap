@@ -2,7 +2,7 @@
 # ===========================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lv
 
 def Tree.all(-A: Data, -P: A -> Data, t: Lv.Tree<A>) -> Data:

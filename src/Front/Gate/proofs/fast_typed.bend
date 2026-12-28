@@ -6,7 +6,7 @@ import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/meta_par.bend as MP
 import ../../../Theory/proofs/meta_fits.bend as MF
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Compiler/Prims/proofs/kit.bend as Nr
 import ../../../Solver/Core/proofs/heads_typed.bend as Hd
 

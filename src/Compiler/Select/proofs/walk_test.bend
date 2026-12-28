@@ -5,8 +5,8 @@
 # needs to go down to this element.
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/numop.bend as Q
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as Q
 import ../../Names/proof.bend as Np
 import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt

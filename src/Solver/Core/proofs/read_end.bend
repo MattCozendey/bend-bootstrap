@@ -5,11 +5,10 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../check.bend as Ch
 import ../live.bend as L
@@ -37,7 +36,6 @@ import ./top_core.bend as Co
 import ./top_data.bend as Da
 import ./top_over.bend as Ov
 
-
 import ./known_terms.bend as Kt
 
 import ./read_rel.bend as Rr
@@ -49,14 +47,13 @@ import ./store_bits.bend as B
 import ./store_grow.bend as Gr
 import ./store_two.bend as Tw
 import ./read_named.bend as Rn
-import ../../../Compiler/shared/wasm/half.bend as H
-import ../../../Compiler/shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/half.bend as H
 import ./read_def.bend as Rd
 
 import ./read_rules.bend as Ru
 import ./rows_base.bend as Rs
 import ./rows_facts.bend as Rf
-import ../../../Compiler/shared/wasm/host.bend as Hs2
+import ../../../Shared/proofs/u32.bend as U321
 
 # The book is read
 # ================
@@ -95,7 +92,7 @@ def min_first(a: U32, b: U32) -> {Nat.is_le(U32.to_nat(U32.min(a, b)), U32.to_na
 def arena_le(+left: U32) -> {Nat.is_le(U32.to_nat(C.Arena.size(left)), U32.to_nat(left)) == True{} : Bool}:
   +l = U32.to_nat(left)
   +fl = Gr.nat_ok(left)
-  +sh : {U32.shrn(left, 1n) == U.U(Q.half(l)) : U32} = (%Gr.back(left) : {U32.shr(_) == U.U(Q.half(l)) : U32}; Hs2.shr.half(l, fl))
+  +sh : {U32.shrn(left, 1n) == U.U(Q.half(l)) : U32} = (%Gr.back(left) : {U32.shr(_) == U.U(Q.half(l)) : U32}; U321.shr.half(l, fl))
   +hh : {Nat.is_le(U32.to_nat(U32.shrn(left, 1n)), l) == True{} : Bool} = (%Equal.sym(U32, U32.shrn(left, 1n), U.U(Q.half(l)), sh) : {Nat.is_le(U32.to_nat(_), l) == True{} : Bool};
     %Equal.sym(Nat, U32.to_nat(U.U(Q.half(l))), Q.half(l), T.nat_u(Q.half(l), N.fits.le(32n, Q.half(l), l, Q.half.le(l), fl))) : {Nat.is_le(_, l) == True{} : Bool}; Q.half.le(l))
   K.le.trans(U32.to_nat(C.Arena.size(left)), U32.to_nat(U32.shrn(left, 1n)), l, min_first(U32.shrn(left, 1n), 2097152), hh)

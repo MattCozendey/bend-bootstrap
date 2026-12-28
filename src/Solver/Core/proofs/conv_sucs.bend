@@ -8,13 +8,11 @@ import ../../../Theory/proofs/par.bend as Pr
 import ../../../Theory/proofs/meta_par.bend as MP
 import ../../../Theory/proofs/meta_fits.bend as MF
 import ../../../Theory/proofs/meta_conv.bend as MC
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/numop.bend as Nq
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/sums.bend as Us
-import ../../../Compiler/Link/proofs/num_nat.bend as Nn
-import ../../../Compiler/Link/proofs/num_long.bend as Nl
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as Nq
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/sums.bend as Us
+import ../../../Shared/proofs/nat.bend as Nn
 import ../store.bend as S
 import ../eval.bend as E
 import ../conv.bend as Cv
@@ -27,6 +25,7 @@ import ./conv_ask.bend as Ca
 import ./conv_open.bend as Co
 import ./conv_parts.bend as Cp
 import ./conv_kinds.bend as Ck
+import ../../../Shared/proofs/u32.bend as U321
 
 # Two runs of successors
 # ======================
@@ -120,7 +119,7 @@ def sub_to(+a: U32, +b: U32, +h: {Nat.is_le(U32.to_nat(b), U32.to_nat(a)) == Tru
   %Nn.from.to(a) : {U32.to_nat(U32.sub(_, b)) == Nat.sub(x, y) : Nat}
   %Nn.from.to(b) : {U32.to_nat(U32.sub(U32.from_nat(x), _)) == Nat.sub(x, y) : Nat}
   %Equal.sym(U32, U32.sub(U32.from_nat(x), U32.from_nat(y)), U32.from_nat(Nat.sub(x, y)), Us.sub(x, y, h)) : {U32.to_nat(_) == Nat.sub(x, y) : Nat}
-  Ix.to.from(Nat.sub(x, y), N.fits.le(32n, Nat.sub(x, y), x, nsub_le(x, y), Nn.to.fits(a)))
+  U321.to.from(Nat.sub(x, y), N.fits.le(32n, Nat.sub(x, y), x, nsub_le(x, y), Nn.to.fits(a)))
 
 # the number k without c is no larger, and with it again is k
 def sub_small(+k: U32, +c: U32, +top: U32, +h: {Nat.is_le(U32.to_nat(c), U32.to_nat(k)) == True{} : Bool}, +t: {U32.is_lt(k, top) == True{} : Bool}) -> {U32.is_lt(U32.sub(k, c), top) == True{} : Bool}:

@@ -1,6 +1,6 @@
 import Base
 import ../ones.bend as Oo
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ./solver_every.bend as E
 import ./solver_last.bend as Lt
 import ../../../Compiler/Names/impl.bend as Nm

@@ -93,7 +93,6 @@ def Key.same.if(hit: Bool, rest: Unit -> Bool) -> Bool:
     case False{}:
       False{}
 
-
 def Key.same(a: List<&2, U32>, b: List<&2, U32>) -> Bool:
   match a b:
     case Nil{} Nil{}:
@@ -113,7 +112,6 @@ def Entries.find.if(hit: Bool, i: U32, rest: Unit -> Maybe<&2, U32>) -> Maybe<&2
 # what a walk gives: the state and the term
 type Got is Data:
   Got{s: St, x: Node}
-
 
 def Entries.find(es: List<&2, Entry>, +k: List<&2, U32>) -> Maybe<&2, U32>:
   match es:
@@ -258,7 +256,6 @@ type Item is Data:
   # the second walk: the byte b; the end of the part of the term id
   Item.byte{b: U32}
   Item.end{id: U32}
-
 
 # the term t of the kernel, numbered: e, d as in Kr.Ker.book
 def Got.ker(t: Kr.Ker, +ns: X.Names, +e: T.Tab<U32>, +d: U32, +s: St) -> Got:
@@ -576,7 +573,6 @@ def Def.walk(second: Bool, +k: U32, +A: Node, +v: Node, +o: Bool, +ns: X.Names, 
       Walk2.go(1000000000n, Next{Def.items(k, A, v, [Item.byte{Def.flag(o)}, Item.byte{13}, Item.byte{12}]), s}, ns)
     case False{}:
       Walk1.go(1000000000n, Next{Def.items(k, A, v, Nil{}), s}, ns)
-
 
 # a walk over the defs ds, the last one first: second, or else first
 def Defs.walk(ds: List<&2, Kr.Def>, +second: Bool, +ns: X.Names, s: St) -> St:

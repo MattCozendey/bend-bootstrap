@@ -1,17 +1,15 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/access.bend as A
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/sums.bend as U
 import ./read_letter.bend as Rl
 import ../impl.bend as C
 import ../laws.bend as La
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
-import ../../../Compiler/shared/wasm/word.bend as W
+import ../../../Shared/proofs/word.bend as W
 import ./state.bend as St
 import ./impl.bend as I
 import ./top_ask.bend as As
@@ -20,6 +18,7 @@ import ./top_four.bend as Fo
 import ./top_law.bend as Tl
 import ./solver_check.bend as Ck
 import ./solver_whole.bend as Wh
+import ../../../Shared/proofs/u32.bend as U321
 
 # The core gives a letter for each def that is asked
 # ==================================================
@@ -120,7 +119,7 @@ def nat_same(a: Nat) -> {Nat.is_eq(a, a) == True{} : Bool}:
 
 def index_fits(+i: Nat, h: {N.fits(32n, i) == True{} : Bool}) -> {V.Index.fits(i) == True{} : Bool}:
   %Equal.sym(U32, U32.add(0, U32.from_nat(i)), U32.from_nat(i), add_none(U32.from_nat(i))) : {Nat.is_eq(i, U32.to_nat(_)) == True{} : Bool}
-  %Equal.sym(Nat, U32.to_nat(U32.from_nat(i)), i, Ix.to.from(i, h)) : {Nat.is_eq(i, _) == True{} : Bool}
+  %Equal.sym(Nat, U32.to_nat(U32.from_nat(i)), i, U321.to.from(i, h)) : {Nat.is_eq(i, _) == True{} : Bool}
   nat_same(i)
 
 # there is a letter for each def, and its index fits

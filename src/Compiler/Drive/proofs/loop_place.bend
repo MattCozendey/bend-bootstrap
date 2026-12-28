@@ -14,7 +14,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../impl.bend as Dr
-import ../../shared/wasm/kit.bend as Wk
+import ../../../Shared/proofs/kit.bend as Wk
 import ./den.bend as D
 import ./tab_ix.bend as Ix
 import ./tab_view.bend as Tv

@@ -13,8 +13,8 @@ import Joining.Generated.Server
 -- book B that --verdict accepts (Book.check B = .ok ()) and that holds the law with this type,
 -- and the defs that say what it means, with all that these need of Base (Law.missing):
 -- incremental equals fresh (Incremental/Engine/spec.bend), the log is the truth and every function
--- has the right origin (Compiler/Build/spec.bend), the laws of the compile server
--- (Session/Server/spec.bend), and the four laws of sessions (Compiler/spec.bend). An argument of a
+-- has the right origin (Compiler/Wasm/Build/spec.bend), the laws of the compile server
+-- (Session/Server/spec.bend), and the four laws of sessions (Compiler/Wasm/spec.bend). An argument of a
 -- law is a closed, live term of its type (Has), or the Bend value of a Lean one.
 -- src/Joining/scripts/Trusted.lean checks that main.bend's book holds each law (promises).
 
@@ -40,13 +40,13 @@ def Law.missing (l : Law) (B : Book) : List String :=
 
 def freshLaw : Law :=
   ⟨baseTypes ++ baseVersion ++ incrementalVersion, «incrementalVersion.Incremental_2f_Engine_2f_spec_3a_incremental__equals__fresh»⟩
-def logLaw : Law := ⟨baseTypes ++ baseVersion ++ buildVersion, «buildVersion.Compiler_2f_Build_2f_spec_3a_the__log__is__the__truth»⟩
+def logLaw : Law := ⟨baseTypes ++ baseVersion ++ buildVersion, «buildVersion.Compiler_2f_Wasm_2f_Build_2f_spec_3a_the__log__is__the__truth»⟩
 def originLaw : Law :=
-  ⟨baseTypes ++ baseVersion ++ existsVersion ++ buildVersion, «buildVersion.Compiler_2f_Build_2f_spec_3a_every__function__has__the__right__origin»⟩
-def traceLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_spec_3a_no__wrong__trace»⟩
-def failureLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_spec_3a_no__other__failure__in__sessions»⟩
-def memoryLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_spec_3a_enough__memory__in__sessions»⟩
-def subsetLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_spec_3a_in__subset__in__sessions»⟩
+  ⟨baseTypes ++ baseVersion ++ existsVersion ++ buildVersion, «buildVersion.Compiler_2f_Wasm_2f_Build_2f_spec_3a_every__function__has__the__right__origin»⟩
+def traceLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_no__wrong__trace»⟩
+def failureLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_no__other__failure__in__sessions»⟩
+def memoryLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_enough__memory__in__sessions»⟩
+def subsetLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_in__subset__in__sessions»⟩
 def clientLaw : Law :=
   ⟨baseTypes ++ baseVersion ++ incrementalVersion ++ serverVersion, «serverVersion.Session_2f_Server_2f_spec_3a_a__client__has__the__fresh__module»⟩
 def partLaw : Law :=
@@ -63,7 +63,7 @@ def workLaw : Law :=
 def sameLaw : Law :=
   ⟨baseTypes ++ baseVersion ++ incrementalVersion ++ serverVersion, «serverVersion.Session_2f_Server_2f_proof_3a_serves.same»⟩
 -- no law, but what compiles_build asks: the def of Compiler.compile, and that Compiler.fuel is a Nat
-def compileLaw : Law := ⟨compileVersion, «compileVersion.Compiler_2f_impl_3a_Compiler.fuel»⟩
+def compileLaw : Law := ⟨compileVersion, «compileVersion.Compiler_2f_Wasm_2f_impl_3a_Compiler.fuel»⟩
 
 def promises : List Law :=
   [freshLaw, logLaw, originLaw, traceLaw, failureLaw, memoryLaw, subsetLaw, compileLaw, clientLaw, partLaw, tellsLaw, workLaw, sameLaw]
@@ -127,7 +127,7 @@ def bookOf : Term := listOf (Ref "Book_2f_impl_3a_Def")
 def own : Term := ctor "Compiler_2f_Build_2f_impl_3a_Own" []
 
 -- Own.runtime(Own{}): the runtime of the compiler, which it puts into each module
-def runtimeOf : Term := App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Own.runtime") own
+def runtimeOf : Term := App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Own.runtime") own
 
 -- Books.same(ds, Book.steps(xs, Nil{})): ds has the same defs as the book that the changes xs
 -- make of the empty one, in any order
@@ -145,7 +145,7 @@ def incrementalOf (n : Nat) (xs : Term) : Term :=
 
 -- Book.build(rt, n, ds): the module of the book ds, compiled from nothing with the fuel n
 def freshOf (n ds : Term) : Term :=
-  App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Book.build") runtimeOf) n) ds
+  App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Book.build") runtimeOf) n) ds
 
 section
 variable {B : Book}
@@ -187,17 +187,17 @@ def knownOf (n : Nat) (ds : Term) : Term :=
 
 -- Known.out(Known.of(n, ds), s, d): what it makes of the side s of the def d
 def outOf (n : Nat) (ds s d : Term) : Term :=
-  App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Known.out") (knownOf n ds)) s) d
+  App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Known.out") (knownOf n ds)) s) d
 
 -- Known.replay(Known.of(0n, ds), s, Out.log(..), d): the functions that its log gives, when it is done again on
 -- the source of d, with no fuel
 def replayOf (n : Nat) (ds s d : Term) : Term :=
-  App Q2 (App Q1 (App Q1 (App Q2 (Ref "Compiler_2f_Build_2f_spec_3a_Known.replay") (knownOf 0 ds)) s)
-    (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Out.log") (outOf n ds s d))) d
+  App Q2 (App Q1 (App Q1 (App Q2 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Known.replay") (knownOf 0 ds)) s)
+    (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Out.log") (outOf n ds s d))) d
 
 -- Out.obj(..): its functions
 def objectOf (n : Nat) (ds s d : Term) : Term :=
-  App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Out.obj") (outOf n ds s d)
+  App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Out.obj") (outOf n ds s d)
 
 section
 variable {B : Book}
@@ -221,7 +221,7 @@ end
 
 -- Bytes.build(n, p): the module of the book with the bytes p, compiled with the fuel n
 def buildOf (n : Nat) (p : List UInt8) : Term :=
-  App Q2 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.build") (Form.nat n)) (bytes p)
+  App Q2 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") (Form.nat n)) (bytes p)
 
 -- Wasm.run_session(f, c, i, rs, e): the Bend version of WASM, run with the fuel f on the module c, for
 -- the input i, the answers rs of the host to the requests, and the engine e
@@ -255,7 +255,7 @@ variable {B : Book}
 local macro "session_sides" : tactic => `(tactic| (simp only [sessionOf, engine_form]; rfl))
 
 -- the compiler with the fuel n, as the laws of sessions name it: p => Bytes.build(n, p), where n is the variable 0
-private def compilerAt : Term := Lam Q1 (App Q2 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.build") (Var 1)) (Var 0))
+private def compilerAt : Term := Lam Q1 (App Q2 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") (Var 1)) (Var 0))
 
 theorem betas_nat : (Form.nat n).betas = Form.nat n := by
   induction n with
@@ -384,7 +384,7 @@ sound theorem compiles_build (hc : Book.check B = .ok ()) (hB : Trusted B)
   have hT := hB.types
   have ⟨wt, lv⟩ := hc
   have cl := lv.1
-  have h1 := Law.holds h «compileVersion.Compiler_2f_impl_3a_Compiler.compile» (by simp [compileLaw, compileVersion])
+  have h1 := Law.holds h «compileVersion.Compiler_2f_Wasm_2f_impl_3a_Compiler.compile» (by simp [compileLaw, compileVersion])
   -- the fuel is a number
   have ⟨_, hg, hN⟩ := Law.get h
   obtain ⟨v, vv, hv, -, pv⟩ := (hN ▸ Has.ref hg).value hc
@@ -392,17 +392,17 @@ sound theorem compiles_build (hc : Book.check B = .ok ()) (hB : Trusted B)
   -- Compiler.compile(p) steps to Bytes.build(Compiler.fuel(), p)
   have r := hB.compiles hw
   rw [compileOf, impl_compile] at r
-  have e : Eval B (App Q2 (Ref "Compiler_2f_impl_3a_Compiler.compile") (bytes p))
-      (App Q2 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.build") (Ref "Compiler_2f_impl_3a_Compiler.fuel")) (bytes p)) :=
+  have e : Eval B (App Q2 (Ref "Compiler_2f_Wasm_2f_impl_3a_Compiler.compile") (bytes p))
+      (App Q2 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") (Ref "Compiler_2f_Wasm_2f_impl_3a_Compiler.fuel")) (bytes p)) :=
     Eval.walk (xs := [(Q2, bytes p)]) h1 (.cons (fun _ => plain_bytes.value) .nil)
-      (by simp [«compileVersion.Compiler_2f_impl_3a_Compiler.compile», walk, bindsAt, Quan.live, takes, Term.sub, Env.sub, Term.spine, unspine, Gives.dbytes])
-  have hp : Has B (App Q2 (Ref "Compiler_2f_impl_3a_Compiler.compile") (bytes p)) _ :=
+      (by simp [«compileVersion.Compiler_2f_Wasm_2f_impl_3a_Compiler.compile», walk, bindsAt, Quan.live, takes, Term.sub, Env.sub, Term.spine, unspine, Gives.dbytes])
+  have hp : Has B (App Q2 (Ref "Compiler_2f_Wasm_2f_impl_3a_Compiler.compile") (bytes p)) _ :=
     ⟨fun s => by simp only [Term.sub, plain_bytes.sub], live_app.2 ⟨(Has.ref h1).live, fun _ => plain_bytes.live⟩, .app (Has.ref h1).typed (typed_bytes hT cl)⟩
   have hb := (steps_has hc (.step e .refl) hp).1
   have l := hb.live
   simp only [live_app] at l
   refine ⟨n, hb.pars_runs hc (u := buildOf n p) ?_ ?_ plain_bytes (Runs.of_steps (.step e .refl) r)⟩
-  · exact pars_map (fun x => App Q2 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.build") x) (bytes p)) (fun h => .app (.app par_refl h) par_refl) pv
+  · exact pars_map (fun x => App Q2 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") x) (bytes p)) (fun h => .app (.app par_refl h) par_refl) pv
   · simp only [buildOf, live_app]
     exact ⟨⟨l.1.1, fun _ => plain_nat.live⟩, l.2⟩
 
@@ -413,49 +413,49 @@ end
 
 -- Obj.of(Runtime.funs()): the functions of the runtime
 def runtimeFunctions : Term :=
-  App Q1 (Ref "Compiler_2f_Object_2f_impl_3a_Obj.of") (Ref "Compiler_2f_Runtime_2f_impl_3a_Runtime.funs")
+  App Q1 (Ref "Compiler_2f_Wasm_2f_Object_2f_impl_3a_Obj.of") (Ref "Compiler_2f_Runtime_2f_impl_3a_Runtime.funs")
 
 -- Module.functions(Book.build(rt, n, ds)): the functions of the module of the book ds, read back from its
 -- bytes, each with the origin that its name says
 def functionsOf (n : Nat) (ds : Term) : Term :=
-  App Q1 (Ref "Compiler_2f_Build_2f_spec_3a_Module.functions")
-    (App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Book.build") runtimeFunctions) (Form.nat n)) ds)
+  App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Module.functions")
+    (App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Book.build") runtimeFunctions) (Form.nat n)) ds)
 
 -- Tried.made(c, n, ds): what the compiler makes the functions of ds of, when it links c: the book, the book
 -- without the optimizer, or no book
 def madeOf (c : Term) (n : Nat) (ds : Term) : Term :=
-  App Q1 (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_spec_3a_Tried.made") c) (Form.nat n)) ds
+  App Q1 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Tried.made") c) (Form.nat n)) ds
 
 -- Made.own(m, rt): the compiler's own functions
 def compilersOwn (m : Term) : Term :=
-  App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_spec_3a_Made.own") m) runtimeFunctions
+  App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Made.own") m) runtimeFunctions
 
 -- Part{Home.rt{}, Made.own(m, rt)}: their home
 def compilersHome (m : Term) : Term :=
-  ctor "Compiler_2f_Link_2f_numbers_3a_Part" [ctor "Compiler_2f_Native_2f_impl_3a_Home.rt" [], compilersOwn m]
+  ctor "Compiler_2f_Wasm_2f_Link_2f_numbers_3a_Part" [ctor "Compiler_2f_Native_2f_impl_3a_Home.rt" [], compilersOwn m]
 
 -- Parts.linked(Made.own(m, rt), ps): the program of the homes ps
 def linkedOf (m ps : Term) : Term :=
-  App Q1 (App Q1 (Ref "Compiler_2f_Link_2f_numbers_3a_Parts.linked") (compilersOwn m)) ps
+  App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Link_2f_numbers_3a_Parts.linked") (compilersOwn m)) ps
 
 -- Parts.are_made(ps, m, Defs.of(ds)): each home of ps has the functions that the compiler makes of its def in ds
 def areMade (ps m ds : Term) : Term :=
-  App Q0 (App Q0 (App Q1 (Ref "Compiler_2f_Build_2f_spec_3a_Parts.are__made") ps) m)
+  App Q0 (App Q0 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Parts.are__made") ps) m)
     (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Defs.of") ds)
 
 -- Parts.are_new(ps, [own]): each home of ps is there once, and is not the compiler's own
 def areNew (ps m : Term) : Term :=
-  App Q1 (App Q1 (Ref "Compiler_2f_Link_2f_numbers_3a_Parts.are__new") ps) (list [compilersHome m])
+  App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Link_2f_numbers_3a_Parts.are__new") ps) (list [compilersHome m])
 
 -- Slots.are_of(Linked.slots(l), Con{own, ps}): each function of the program is one of its home's
 def areOf (ps m : Term) : Term :=
-  App Q0 (App Q1 (Ref "Compiler_2f_Build_2f_spec_3a_Slots.are__of")
-    (App Q1 (Ref "Compiler_2f_Link_2f_numbers_3a_Linked.slots") (linkedOf m ps))) (ctor "Con" [compilersHome m, ps])
+  App Q0 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Slots.are__of")
+    (App Q1 (Ref "Compiler_2f_Wasm_2f_Link_2f_numbers_3a_Linked.slots") (linkedOf m ps))) (ctor "Con" [compilersHome m, ps])
 
 -- Linked.functions(l, own, ps): the functions of the program, each with its home, and its code with the numbers
 -- of the functions that it names
 def originsOf (ps m : Term) : Term :=
-  App Q2 (App Q2 (App Q2 (Ref "Compiler_2f_Build_2f_spec_3a_Linked.functions") (linkedOf m ps)) (compilersOwn m)) ps
+  App Q2 (App Q2 (App Q2 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Linked.functions") (linkedOf m ps)) (compilersOwn m)) ps
 
 section
 variable {B : Book}
@@ -466,8 +466,8 @@ variable {B : Book}
 sound theorem every_function_has_the_right_origin (hc : Book.check B = .ok ())
     (h : originLaw.missing B = [])
     (hds : Has B ds bookOf) :
-    ∃ c ps, (Value B c ∧ Has B c (Ref "Compiler_2f_Build_2f_spec_3a_Tried")) ∧
-      (Value B ps ∧ Has B ps (listOf (Ref "Compiler_2f_Link_2f_numbers_3a_Part"))) ∧
+    ∃ c ps, (Value B c ∧ Has B c (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Tried")) ∧
+      (Value B ps ∧ Has B ps (listOf (Ref "Compiler_2f_Wasm_2f_Link_2f_numbers_3a_Part"))) ∧
       (∃ q, Has B q (areMade ps (madeOf c n ds) ds)) ∧
       Runs B (areNew ps (madeOf c n ds)) (Form.bool true) ∧
       (∃ q, Has B q (areOf ps (madeOf c n ds))) ∧
@@ -537,8 +537,8 @@ def defOf (k : List UInt8) (ds : Term) : Term :=
 -- Reply.put(Reply.log{Out.log(Known.out(kn, s, d))}): the bytes of the log of the side s of the def d
 def tellOf (kn s d : Term) : Term :=
   App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_impl_3a_Reply.log"
-    [App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Out.log")
-      (App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Known.out") kn) s) d)])
+    [App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Out.log")
+      (App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)])
 
 -- Reply.put(Reply.unknown{}): the bytes of the reply that nothing is known
 def unknownOf : Term :=

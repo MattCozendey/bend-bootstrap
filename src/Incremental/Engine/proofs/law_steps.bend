@@ -6,8 +6,7 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Build/impl.bend as Bd
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
 import ../../impl.bend as Inc
 import ../impl.bend as En
 import ../spec.bend as Sp
@@ -19,6 +18,7 @@ import ./session.bend as Se
 import ./law_compile.bend as Lc
 # the proofs of the laws that are used here
 import ./turn_move.bend as Mo
+import ../../../Compiler/Wasm/Build/impl.bend as Bui
 
 def Steps() -> Data:
   List<&2, Sp.Step>
@@ -66,11 +66,11 @@ def join.con(+qs: List<&2, Lk.Patch>, -st: En.Engine, -ok: Bool, +ps: Se.Pieces(
 def after.con(+rest: Steps(), +qs: List<&2, Lk.Patch>, +st: En.Engine, -ok: Bool, +ps: Se.Pieces()) -> {Module(rest, st, Sp.Host.patches(qs, ps)) == After(rest, En.Compiled{qs, st, ok}, ps) : Se.Bytes()}:
   {==}
 
-def good.join(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ps: Se.Pieces(), g: Lc.Good(c, n, h, ds, ps)) -> {Join(c, ps) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}:
+def good.join(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ps: Se.Pieces(), g: Lc.Good(c, n, h, ds, ps)) -> {Join(c, ps) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}:
   match c:
     case En.Compiled{+qs, +st, +ok}:
       (e, _) = g
-      %join.con(qs, st, ok, ps) : {_ == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
+      %join.con(qs, st, ok, ps) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
       e
 
 def agree.refl(ks: List<&2, List<&2, Word(8n)>>, -ds: List<&2, Bk.Def>) -> Sp.Books.agree(ks, ds, ds):
@@ -93,8 +93,8 @@ def ends.other(+rest: Steps(), +g: Op.Ops(), +h: Op.Ops(), +ds: List<&2, Bk.Def>
 
 # the steps rest after the compile c
 def after.good(c: En.Compiled, +rest: Steps(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ps: Se.Pieces(), g: Lc.Good(c, n, h, Op.book(h), ps), s: Ends(rest, h, ds),
-  ih: @+g: Op.Ops() -> @+us: Tn.Turns() -> @+bs: Se.Pieces() -> @s: Ends(rest, g, ds) -> @k: La.Kept(n, g, us) -> {Module(rest, Op.run(g, n), Tn.Turns.pieces(us, bs)) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}) ->
-  {After(rest, c, ps) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}:
+  ih: @+g: Op.Ops() -> @+us: Tn.Turns() -> @+bs: Se.Pieces() -> @s: Ends(rest, g, ds) -> @k: La.Kept(n, g, us) -> {Module(rest, Op.run(g, n), Tn.Turns.pieces(us, bs)) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}) ->
+  {After(rest, c, ps) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}:
   match c:
     case En.Compiled{+qs, +st, +ok}:
       (_, x0) = g
@@ -104,26 +104,26 @@ def after.good(c: En.Compiled, +rest: Steps(), +n: Op.Seed, +h: Op.Ops(), +ds: L
       (+e1, x4) = x3
       (+ek, x5) = x4
       (+ep, k) = x5
-      %after.con(rest, qs, st, ok, ps) : {_ == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
-      %Equal.sym(En.Engine, st, Op.run(g2, n), e1) : {Module(rest, _, Sp.Host.patches(qs, ps)) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
-      %Equal.sym(Se.Pieces(), Sp.Host.patches(qs, ps), Tn.Turns.pieces(us, bs), ep) : {Module(rest, Op.run(g2, n), _) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
+      %after.con(rest, qs, st, ok, ps) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
+      %Equal.sym(En.Engine, st, Op.run(g2, n), e1) : {Module(rest, _, Sp.Host.patches(qs, ps)) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
+      %Equal.sym(Se.Pieces(), Sp.Host.patches(qs, ps), Tn.Turns.pieces(us, bs), ep) : {Module(rest, Op.run(g2, n), _) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
       ih(g2, us, bs, ends.other(rest, g2, h, ds, ek, s), k)
 
 # FACT: after the steps xs and a compile the host has the module of a fresh compile
 def steps.good(xs: Steps(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +bs: Se.Pieces(), +room: Lc.Room(n), +s: Ends(xs, h, ds), +kept: La.Kept(n, h, ts)) ->
-  {Module(xs, Op.run(h, n), Tn.Turns.pieces(ts, bs)) == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}:
+  {Module(xs, Op.run(h, n), Tn.Turns.pieces(ts, bs)) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}:
   match xs:
     case Nil{}:
-      %module.end(Op.run(h, n), Tn.Turns.pieces(ts, bs)) : {_ == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
-      %join.is(En.Engine.compile(Op.run(h, n)), Tn.Turns.pieces(ts, bs)) : {_ == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
+      %module.end(Op.run(h, n), Tn.Turns.pieces(ts, bs)) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
+      %join.is(En.Engine.compile(Op.run(h, n)), Tn.Turns.pieces(ts, bs)) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
       good.join(En.Engine.compile(Op.run(h, n)), n, h, ds, Tn.Turns.pieces(ts, bs), Lc.compile.good(n, h, ds, ts, bs, room, s, kept))
     case Con{Sp.Step.load{+es}, +rest}:
-      %module.load(es, rest, h, n, Tn.Turns.pieces(ts, bs)) : {_ == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
+      %module.load(es, rest, h, n, Tn.Turns.pieces(ts, bs)) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
       steps.good(rest, n, Con{Op.Op.move{Mv.Move.load{es}}, h}, ds, ts, bs, room, s, La.a_move_keeps_the_turns(n, h, Mv.Move.load{es}, ts, kept))
     case Con{Sp.Step.edit{+es}, +rest}:
-      %module.edit(es, rest, h, n, Tn.Turns.pieces(ts, bs)) : {_ == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
+      %module.edit(es, rest, h, n, Tn.Turns.pieces(ts, bs)) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
       steps.good(rest, n, Con{Op.Op.move{Mv.Move.edit{es}}, h}, ds, ts, bs, room, s, La.a_move_keeps_the_turns(n, h, Mv.Move.edit{es}, ts, kept))
     case Con{Sp.Step.compile{}, +rest}:
-      %module.compile(rest, Op.run(h, n), Tn.Turns.pieces(ts, bs)) : {_ == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
-      %after.is(En.Engine.compile(Op.run(h, n)), rest, Tn.Turns.pieces(ts, bs)) : {_ == Bd.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
+      %module.compile(rest, Op.run(h, n), Tn.Turns.pieces(ts, bs)) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
+      %after.is(En.Engine.compile(Op.run(h, n)), rest, Tn.Turns.pieces(ts, bs)) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
       after.good(En.Engine.compile(Op.run(h, n)), rest, n, h, ds, Tn.Turns.pieces(ts, bs), Lc.compile.good(n, h, Op.book(h), ts, bs, room, same.refl(Op.book(h)), kept), s, g => us => cs => q => k => steps.good(rest, n, g, ds, us, cs, room, q, k))

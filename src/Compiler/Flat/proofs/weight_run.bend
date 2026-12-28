@@ -6,7 +6,7 @@
 # less than the 150 bytes that the claim for the list keeps (call.block).
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Naive/proofs/lin.bend as Li
@@ -31,7 +31,6 @@ def Atoms() -> Data:
 
 def Name() -> Data:
   List<&2, Word(8n)>
-
 
 # Numbers
 # -------

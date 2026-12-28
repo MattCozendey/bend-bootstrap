@@ -3,7 +3,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../solver_contract/spec.bend as Contract
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
 import ../../Core/impl.bend as C
 import ../../Core/rest.bend as Y
@@ -263,7 +263,6 @@ def Drop(ds: Defs(), +m: Nm.Trie<Bool>) -> Defs():
       Nil{}
     case Con{Bk.Def{+k, T, v, o}, rest}:
       Sl.Defs.drop.if(Y.Marks.has(k, m), Bk.Def{k, T, v, o}, Drop(rest, m))
-
 
 def Name(d: Bk.Def) -> R.Name():
   Sl.Def.name(d)

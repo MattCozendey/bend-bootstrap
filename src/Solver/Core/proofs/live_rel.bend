@@ -3,12 +3,10 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/live.bend as Lv
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../live.bend as L
 import ./meaning.bend as Mg
@@ -16,6 +14,8 @@ import ./known_terms.bend as Kt
 import ./array.bend as Ar
 import ./state.bend as St
 import ./store.bend as Sl
+import ../../../Shared/proofs/double.bend as Dou
+import ../../../Shared/proofs/u32.bend as U321
 
 # The guards of the core as guards of the kernel
 # ==============================================
@@ -51,12 +51,12 @@ def u_to(a: U32) -> {U.U(U32.to_nat(a)) == a : U32}:
 def eq_u(+a: U32, +b: U32) -> Bl(U32.is_eq(a, b), Nat.is_eq(U32.to_nat(a), U32.to_nat(b))):
   %u_to(a) : Bl(U32.is_eq(_, b), Nat.is_eq(U32.to_nat(a), U32.to_nat(b)))
   %u_to(b) : Bl(U32.is_eq(U.U(U32.to_nat(a)), _), Nat.is_eq(U32.to_nat(a), U32.to_nat(b)))
-  Equal.cong(Cmp, Bool, Cmp.is_eq, U32.cmp(U.U(U32.to_nat(a)), U.U(U32.to_nat(b))), Nat.cmp(U32.to_nat(a), U32.to_nat(b)), U.cmp(U32.to_nat(a), U32.to_nat(b), A.fits.u32(a), A.fits.u32(b)))
+  Equal.cong(Cmp, Bool, Cmp.is_eq, U32.cmp(U.U(U32.to_nat(a)), U.U(U32.to_nat(b))), Nat.cmp(U32.to_nat(a), U32.to_nat(b)), U.cmp(U32.to_nat(a), U32.to_nat(b), Dou.fits.u32(a), Dou.fits.u32(b)))
 
 def lt_u(+a: U32, +b: U32) -> Bl(U32.is_lt(a, b), Nat.is_lt(U32.to_nat(a), U32.to_nat(b))):
   %u_to(a) : Bl(U32.is_lt(_, b), Nat.is_lt(U32.to_nat(a), U32.to_nat(b)))
   %u_to(b) : Bl(U32.is_lt(U.U(U32.to_nat(a)), _), Nat.is_lt(U32.to_nat(a), U32.to_nat(b)))
-  Equal.cong(Cmp, Bool, Cmp.is_lt, U32.cmp(U.U(U32.to_nat(a)), U.U(U32.to_nat(b))), Nat.cmp(U32.to_nat(a), U32.to_nat(b)), U.cmp(U32.to_nat(a), U32.to_nat(b), A.fits.u32(a), A.fits.u32(b)))
+  Equal.cong(Cmp, Bool, Cmp.is_lt, U32.cmp(U.U(U32.to_nat(a)), U.U(U32.to_nat(b))), Nat.cmp(U32.to_nat(a), U32.to_nat(b)), U.cmp(U32.to_nat(a), U32.to_nat(b), Dou.fits.u32(a), Dou.fits.u32(b)))
 
 # Paths and patterns
 # ------------------
@@ -304,7 +304,7 @@ def under_sub(+depth: U32, +k: Nat, +l: U32, +h: {U32.to_nat(l) == Nat.add(U32.t
     Equal.cong(Nat, U32, x => U.U(x), Nat.sub(Nat.add(d, k), d), k, K.sub.add(d, k)))
 
 def under_fits(+depth: U32, +k: Nat, +l: U32, +h: {U32.to_nat(l) == Nat.add(U32.to_nat(depth), k) : Nat}) -> Tr(N.fits(32n, k)):
-  N.fits.part(U32.to_nat(depth), 32n, k, (%h : Tr(N.fits(32n, _)); A.fits.u32(l)))
+  N.fits.part(U32.to_nat(depth), 32n, k, (%h : Tr(N.fits(32n, _)); Dou.fits.u32(l)))
 
 def tag_if(b: Bool, +tags: List<&2, L.Tag>, +i: U32, +k: Nat, +fk: Tr(N.fits(32n, k)), +e: {Nat.is_lt(U32.to_nat(i), k) == b : Bool}) -> {tg(L.Tag.if(b, tags, U32.sub(i, U.U(k)))) == Past(b, tgs(tags), Nat.sub(U32.to_nat(i), k)) : Maybe<&2, Lv.Piece>}:
   match b:
@@ -314,7 +314,7 @@ def tag_if(b: Bool, +tags: List<&2, L.Tag>, +i: U32, +k: Nat, +fk: Tr(N.fits(32n
       +n = U32.to_nat(i)
       %u_to(i) : {tg(L.Tags.get(tags, U32.to_nat(U32.sub(_, U.U(k))))) == Lv.Tags.at(tgs(tags), Nat.sub(n, k)) : Maybe<&2, Lv.Piece>}
       %Equal.sym(U32, U32.sub(U.U(n), U.U(k)), U.U(Nat.sub(n, k)), U.sub(n, k, K.lt.not(n, k, e))) : {tg(L.Tags.get(tags, U32.to_nat(_))) == Lv.Tags.at(tgs(tags), Nat.sub(n, k)) : Maybe<&2, Lv.Piece>}
-      %Equal.sym(Nat, U32.to_nat(U.U(Nat.sub(n, k))), Nat.sub(n, k), Ix.to.from(Nat.sub(n, k), N.fits.le(32n, Nat.sub(n, k), n, sub_le(n, k), A.fits.u32(i)))) : {tg(L.Tags.get(tags, _)) == Lv.Tags.at(tgs(tags), Nat.sub(n, k)) : Maybe<&2, Lv.Piece>}
+      %Equal.sym(Nat, U32.to_nat(U.U(Nat.sub(n, k))), Nat.sub(n, k), U321.to.from(Nat.sub(n, k), N.fits.le(32n, Nat.sub(n, k), n, sub_le(n, k), Dou.fits.u32(i)))) : {tg(L.Tags.get(tags, _)) == Lv.Tags.at(tgs(tags), Nat.sub(n, k)) : Maybe<&2, Lv.Piece>}
       tags_get(tags, Nat.sub(n, k))
 
 def tag_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -d: Nat, g: L.Guard, +k: Nat, +l: U32, +i: U32, h: Under(g, k, l)) -> {tg(L.Guard.tag(g, l, i)) == Lv.Tags.at(Lv.Guard.tags(gd(N, ds, d, g, k)), U32.to_nat(i)) : Maybe<&2, Lv.Piece>}:
@@ -325,7 +325,7 @@ def tag_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -d: Nat, g: L.Guard, +k: Nat, +l
       %Equal.sym(Maybe<&2, Lv.Piece>, Lv.Tags.at(Nones(k, tgs(tags)), U32.to_nat(i)), Past(Nat.is_lt(U32.to_nat(i), k), tgs(tags), Nat.sub(U32.to_nat(i), k)), at_nones(k, tgs(tags), U32.to_nat(i))) : {tg(L.Tag.if(U32.is_lt(i, U32.sub(l, depth)), tags, U32.sub(i, U32.sub(l, depth)))) == _ : Maybe<&2, Lv.Piece>}
       %Equal.sym(U32, U32.sub(l, depth), U.U(k), under_sub(depth, k, l, h)) : {tg(L.Tag.if(U32.is_lt(i, _), tags, U32.sub(i, _))) == Past(Nat.is_lt(U32.to_nat(i), k), tgs(tags), Nat.sub(U32.to_nat(i), k)) : Maybe<&2, Lv.Piece>}
       %Equal.sym(Bool, U32.is_lt(i, U.U(k)), Nat.is_lt(U32.to_nat(i), k),
-        (%Ix.to.from(k, fk) : Bl(U32.is_lt(i, U.U(k)), Nat.is_lt(U32.to_nat(i), _)); lt_u(i, U.U(k)))
+        (%U321.to.from(k, fk) : Bl(U32.is_lt(i, U.U(k)), Nat.is_lt(U32.to_nat(i), _)); lt_u(i, U.U(k)))
         ) : {tg(L.Tag.if(_, tags, U32.sub(i, U.U(k)))) == Past(Nat.is_lt(U32.to_nat(i), k), tgs(tags), Nat.sub(U32.to_nat(i), k)) : Maybe<&2, Lv.Piece>}
       tag_if(Nat.is_lt(U32.to_nat(i), k), tags, i, k, fk, {==})
 

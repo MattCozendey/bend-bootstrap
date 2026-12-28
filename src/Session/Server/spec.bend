@@ -10,12 +10,13 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
-import ../../Compiler/Object/impl.bend as Ob
-import ../../Compiler/Link/impl.bend as Lk
+import ../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../Compiler/Wasm/Link/impl.bend as Lk
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Engine/spec.bend as Is
 import ./impl.bend as Sv
+import ../../Compiler/Wasm/Build/impl.bend as Bui
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -207,7 +208,7 @@ law a_client_has_the_fresh_module:
   for once: {Requests.have_compile(after) == False{} : Bool}
   for done: {Replies.are_done(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == True{} : Bool}
   for small: {Replies.are_small(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == True{} : Bool}
-  {Client.module(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == Bd.Book.build(Bd.Own.runtime(o), n, Requests.book(before, Nil{})) : Bytes()}
+  {Client.module(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == Bui.Book.build(Bui.Own.runtime(o), n, Requests.book(before, Nil{})) : Bytes()}
 
 def Cmd.is_halt(c: Sv.Cmd) -> Bool:
   match c:
@@ -251,17 +252,17 @@ def Used.if(fits: Bool, n: Nat, ds: Book()) -> Bd.Known:
       Bd.Known.of(0n, ds)
 
 def Used(rt: Ob.Obj, +n: Nat, +ds: Book()) -> Bd.Known:
-  Used.if(Maybe.is_some(&2, Bytes(), Bd.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(n, ds))), n, ds)
+  Used.if(Maybe.is_some(&2, Bytes(), Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(n, ds))), n, ds)
 
-def Walk.has(w: Bd.Walk<Bd.Book>, h: Nt.Home) -> Bool:
+def Walk.has(w: Bui.Walk<Bd.Book>, h: Nt.Home) -> Bool:
   match w:
-    case Bd.Walk{_, hs, _, _, _}:
-      Bd.Homes.has(Bd.Seen, h, hs)
+    case Bui.Walk{_, hs, _, _, _}:
+      Bui.Homes.has(Bui.Seen, h, hs)
 
 # whether the program of the book ds has functions of the home h: whether a walk from its
 # start, through all that is named, meets h
 def Program.has(h: Nt.Home, rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
-  Walk.has(Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{Bd.Defs.of(ds), kn}), h)
+  Walk.has(Bui.Program.walk(~Bd.Book, ~Bui.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{Bd.Defs.of(ds), kn}), h)
 
 # the letter of a side: c for the calls of a def, v for its value
 def Side.letter(value: Bool) -> U32:
@@ -307,7 +308,7 @@ def Replies.last(rs: List<&2, Bytes()>) -> Bytes():
 def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
   Either<&2, &2,
     Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
-      {r == Sv.Reply.put(Sv.Reply.log{Bd.Out.log(Bd.Known.out(kn, s, d))}) : Bytes()}>>,
+      {r == Sv.Reply.put(Sv.Reply.log{Bui.Out.log(Bui.Known.out(kn, s, d))}) : Bytes()}>>,
     Sigma<&2, &2, {r == Sv.Reply.put(Sv.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
 
 # the requests before, then C, then the requests quiet, and then G for one side of the def k
@@ -316,7 +317,7 @@ def Requests.log(before: List<&2, Bytes()>, quiet: List<&2, Bytes()>, value: Boo
 
 # LAW, the server tells the log: after any requests but a halt, then C, and then requests for
 # parts and logs, the reply to a request for the log of a side of the def k is the log that a
-# fresh compile of the book gives. the_log_is_the_truth (Compiler/Build/spec.bend) says what
+# fresh compile of the book gives. the_log_is_the_truth (Compiler/Wasm/Build/spec.bend) says what
 # such a log is: whoever replays it on the def gets exactly the code that the compile made
 law the_server_tells_the_log:
   for +o: Bd.Own
@@ -329,7 +330,7 @@ law the_server_tells_the_log:
   for +value: Bool
   for +k: List<&2, Word(8n)>
   Tells(Replies.last(Server.serves(t, o, n, Requests.log(before, quiet, value, k))),
-    Bd.Own.runtime(o), Used(Bd.Own.runtime(o), n, Requests.book(before, Nil{})), Requests.book(before, Nil{}), Side.of(value), k)
+    Bui.Own.runtime(o), Used(Bui.Own.runtime(o), n, Requests.book(before, Nil{})), Requests.book(before, Nil{}), Side.of(value), k)
 
 # Work
 # ----
@@ -422,4 +423,4 @@ law an_untouched_group_is_not_optimized_again:
   for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
   exs ms: List<&2, Sv.Made>
   exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sv.Reply.made{ms}) : Bytes()}
-  {Work.is_new(ms, ks, Bd.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}

@@ -2,8 +2,7 @@
 # ===============================================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/frag.bend as Fr
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/proofs/gc_spec.bend as Gc
@@ -15,6 +14,7 @@ import ../impl.bend as Rc
 import ./know.bend as Kn
 import ./eq.bend as Q
 import ./state.bend as Sa
+import ../../../Shared/proofs/u32.bend as U321
 
 # Atoms
 # -----
@@ -43,7 +43,7 @@ def one.is(a: Fl.Atom, h: Q.T(Rc.Atom.is_one(a))) -> {a == Fl.Atom.imm{Sa.Num(1)
     case Fl.Atom.imm{Fl.Val.nat{+a0}}:
       K.ff({Fl.Atom.imm{Fl.Val.nat{a0}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
     case Fl.Atom.imm{Fl.Val.u32{+a0}}:
-      Equal.cong(U32, Fl.Atom, x => Fl.Atom.imm{Fl.Val.u32{x}}, a0, 1, Fr.u32.eq(a0, 1, h))
+      Equal.cong(U32, Fl.Atom, x => Fl.Atom.imm{Fl.Val.u32{x}}, a0, 1, U321.u32.eq(a0, 1, h))
     case Fl.Atom.imm{Fl.Val.word{+a0, +a1}}:
       K.ff({Fl.Atom.imm{Fl.Val.word{a0, a1}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
     case Fl.Atom.imm{Fl.Val.odd{+a0}}:

@@ -2,11 +2,9 @@
 # ===========================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/valid.bend as V
-import ../../shared/wasm/access.bend as Ac
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/sums.bend as U
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt
@@ -43,6 +41,8 @@ import ./tree_view.bend as Tv
 import ./tree_look.bend as Lk
 import ./tree_kit.bend as Tk
 import ./tree_run.bend as Tu
+import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/double.bend as Dou
 
 # The code
 # --------
@@ -396,7 +396,7 @@ def all.steps(+x: Ss.Fix, +h: Ss.Here, live: Ss.Here.live(x, h)) -> Gc.Le(Nat.ad
   L.lin([Tu.End(h), Tu.Most(x), Nd.Enough(x)], L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{2n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{64n}, L.V{1n}}, L.V{2n}}], (Tu.end.max(x, h, live), (Tu.enough(x), Unit{})), {==})
 
 def u.word(+a: U32) -> {Tn.Wn(U32.to_nat(a)) == Ts.Wu(a) : Nt.Wd}:
-  Equal.cong(U32, Nt.Wd, u => Ts.Wu(u), U.U(U32.to_nat(a)), a, V.back(a))
+  Equal.cong(U32, Nt.Wd, u => Ts.Wu(u), U.U(U32.to_nat(a)), a, U321.back(a))
 
 def all.args(+w: Nt.Wd, +a: U32, +b: U32) -> {Args(w, U32.to_nat(a), U32.to_nat(b)) == [w, Ts.Wu(a), Ts.Wu(b)] : List<&2, Nt.Wd>}:
   %u.word(a) : {Args(w, U32.to_nat(a), U32.to_nat(b)) == [w, _, Ts.Wu(b)] : List<&2, Nt.Wd>}
@@ -406,4 +406,4 @@ def all.args(+w: Nt.Wd, +a: U32, +b: U32) -> {Args(w, U32.to_nat(a), U32.to_nat(
 def Ts.look(x, fine, h, live, room, v, term, good, a, b, w, holds, n):
   Tu.later(x, Sl.Row.most(), h, Fl.Val.look(v, U32.to_nat(a), U32.to_nat(b)), n, Sl.Rt.tree.at(), [w, Ts.Wu(a), Ts.Wu(b)],
     (%all.args(w, a, b) : Fd(x, h, Fl.Val.look(v, U32.to_nat(a), U32.to_nat(b)), Ss.Helper.run(x, Nd.Enough(x), Sl.Rt.tree.at(), _, h));
-      walk(32n, Nd.Enough(x), x, fine, h, live, room, v, (term, good), w, holds, U32.to_nat(a), U32.to_nat(b), Ac.fits.u32(a), Ac.fits.u32(a), Ac.fits.u32(b), all.steps(x, h, live))))
+      walk(32n, Nd.Enough(x), x, fine, h, live, room, v, (term, good), w, holds, U32.to_nat(a), U32.to_nat(b), Dou.fits.u32(a), Dou.fits.u32(a), Dou.fits.u32(b), all.steps(x, h, live))))

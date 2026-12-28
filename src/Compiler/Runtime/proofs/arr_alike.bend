@@ -2,7 +2,7 @@
 # ===============================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
 import ../../Select/impl.bend as Sl

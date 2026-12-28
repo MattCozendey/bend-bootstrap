@@ -5,7 +5,7 @@
 # the slot of no bytes at the word 0, and gives the status.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Program/impl.bend as Pg
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl

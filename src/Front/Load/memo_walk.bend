@@ -1,6 +1,6 @@
 import Base
-import ../../Compiler/shared/wasm/kit.bend as K
-import ../../Compiler/shared/wasm/numop.bend as Q
+import ../../Shared/proofs/kit.bend as K
+import ../../Shared/proofs/numop.bend as Q
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Names/proof.bend as Np
 import ../../Shared/shared.bend as Sd

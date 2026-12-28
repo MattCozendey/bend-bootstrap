@@ -1,7 +1,7 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
-import ../../Compiler/shared/wasm/kit.bend as K
+import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
 import ./par.bend as P
 import ./pars.bend as Ps

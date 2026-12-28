@@ -6,7 +6,7 @@
 # (Nv.Call.arg.code). All of this is one run of steps (weight_ops.bend).
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Naive/proofs/lin.bend as Li

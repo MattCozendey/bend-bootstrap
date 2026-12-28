@@ -175,21 +175,21 @@ def «sessionVersion.Session_2f_spec_3a_Session.outcome__of» : Def :=
     (Term.Prj (Term.Mat "Session_2f_impl_3a_Session.Trace.halt" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Wasm_2f_impl_3a_Wasm.SessionOutcome.halt") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()")))) Term.Efq))))) (Term.Mat "Session_2f_impl_3a_Session.Trace.yield" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Wasm_2f_impl_3a_Wasm.SessionOutcome.yield") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))) Term.Efq))) Term.Efq))),
     false⟩
 
-def «sessionVersion.Compiler_2f_spec_3a_no__wrong__trace» : String × Term :=
-  ("Compiler_2f_spec_3a_no__wrong__trace",
-    (Term.All Quan.Q2 (Term.Ref "Nat") (Term.App Quan.Q1 (Term.Ref "Session_2f_spec_3a_Session.NoWrongTrace") (Term.Lam Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Bytes.build") (Term.Var 1)) (Term.Var 0))))))
+def «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_no__wrong__trace» : String × Term :=
+  ("Compiler_2f_Wasm_2f_spec_3a_no__wrong__trace",
+    (Term.All Quan.Q2 (Term.Ref "Nat") (Term.App Quan.Q1 (Term.Ref "Session_2f_spec_3a_Session.NoWrongTrace") (Term.Lam Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") (Term.Var 1)) (Term.Var 0))))))
 
-def «sessionVersion.Compiler_2f_spec_3a_no__other__failure__in__sessions» : String × Term :=
-  ("Compiler_2f_spec_3a_no__other__failure__in__sessions",
-    (Term.All Quan.Q2 (Term.Ref "Nat") (Term.App Quan.Q1 (Term.Ref "Session_2f_spec_3a_Session.NoOtherFailure") (Term.Lam Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Bytes.build") (Term.Var 1)) (Term.Var 0))))))
+def «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_no__other__failure__in__sessions» : String × Term :=
+  ("Compiler_2f_Wasm_2f_spec_3a_no__other__failure__in__sessions",
+    (Term.All Quan.Q2 (Term.Ref "Nat") (Term.App Quan.Q1 (Term.Ref "Session_2f_spec_3a_Session.NoOtherFailure") (Term.Lam Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") (Term.Var 1)) (Term.Var 0))))))
 
-def «sessionVersion.Compiler_2f_spec_3a_enough__memory__in__sessions» : String × Term :=
-  ("Compiler_2f_spec_3a_enough__memory__in__sessions",
-    (Term.All Quan.Q2 (Term.Ref "Nat") (Term.App Quan.Q1 (Term.Ref "Session_2f_spec_3a_Session.EnoughMemory") (Term.Lam Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Bytes.build") (Term.Var 1)) (Term.Var 0))))))
+def «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_enough__memory__in__sessions» : String × Term :=
+  ("Compiler_2f_Wasm_2f_spec_3a_enough__memory__in__sessions",
+    (Term.All Quan.Q2 (Term.Ref "Nat") (Term.App Quan.Q1 (Term.Ref "Session_2f_spec_3a_Session.EnoughMemory") (Term.Lam Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") (Term.Var 1)) (Term.Var 0))))))
 
-def «sessionVersion.Compiler_2f_spec_3a_in__subset__in__sessions» : String × Term :=
-  ("Compiler_2f_spec_3a_in__subset__in__sessions",
-    (Term.All Quan.Q2 (Term.Ref "Nat") (Term.App Quan.Q1 (Term.Ref "Session_2f_spec_3a_Session.InSubset") (Term.Lam Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Bytes.build") (Term.Var 1)) (Term.Var 0))))))
+def «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_in__subset__in__sessions» : String × Term :=
+  ("Compiler_2f_Wasm_2f_spec_3a_in__subset__in__sessions",
+    (Term.All Quan.Q2 (Term.Ref "Nat") (Term.App Quan.Q1 (Term.Ref "Session_2f_spec_3a_Session.InSubset") (Term.Lam Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") (Term.Var 1)) (Term.Var 0))))))
 
 def sessionVersion : List Def :=
   [«sessionVersion.Session_2f_impl_3a_Session.DoPayload»,

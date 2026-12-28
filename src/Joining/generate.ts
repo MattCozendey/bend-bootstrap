@@ -44,8 +44,8 @@ const VERSIONS: readonly Version[] = [
       "Wasm/impl": ["Wasm.Outcome", "Wasm.Engine.arms", "Wasm.Engine", "Wasm.holds", "Wasm.run"],
     },
     types: {
-      "Compiler/impl": ["Compiler.compile"],
-      "Compiler/spec": ["no_wrong_result", "no_other_failure", "enough_memory", "in_subset"],
+      "Compiler/Wasm/impl": ["Compiler.compile"],
+      "Compiler/Wasm/spec": ["no_wrong_result", "no_other_failure", "enough_memory", "in_subset"],
     },
     main: true,
   },
@@ -55,7 +55,7 @@ const VERSIONS: readonly Version[] = [
     files: ["Session/impl", "Session/spec"],
     defs: {},
     types: {
-      "Compiler/spec": [
+      "Compiler/Wasm/spec": [
         "no_wrong_trace",
         "no_other_failure_in_sessions",
         "enough_memory_in_sessions",
@@ -66,10 +66,10 @@ const VERSIONS: readonly Version[] = [
   {
     file: "Build",
     name: "buildVersion",
-    files: ["Compiler/Link/numbers", "Compiler/Build/spec"],
+    files: ["Compiler/Wasm/Link/numbers", "Compiler/Wasm/Build/spec"],
     defs: {},
     types: {
-      "Compiler/Build/spec": ["the_log_is_the_truth", "every_function_has_the_right_origin"],
+      "Compiler/Wasm/Build/spec": ["the_log_is_the_truth", "every_function_has_the_right_origin"],
     },
   },
   {
@@ -83,10 +83,11 @@ const VERSIONS: readonly Version[] = [
     file: "Compile",
     name: "compileVersion",
     defs: {
-      "Compiler/impl": ["Compiler.compile"],
-      "Compiler/Build/impl": ["Bytes.build", "Bytes.build.of", "Bytes.are_few", "Bytes.few.go"],
+      "Compiler/Wasm/impl": ["Compiler.compile"],
+      "Compiler/Wasm/Build/impl": ["Bytes.build", "Bytes.build.of"],
+      "Compiler/Build/impl": ["Bytes.are_few", "Bytes.few.go"],
     },
-    types: { "Compiler/impl": ["Compiler.fuel"] },
+    types: { "Compiler/Wasm/impl": ["Compiler.fuel"] },
   },
   {
     // with how the server reads a request and writes a reply, and what trusted_server asks
@@ -131,7 +132,7 @@ const VERSIONS: readonly Version[] = [
   },
 ];
 // the files whose names Trusted.lean has without their prefix, as the Lean versions of our code have them
-const STRIPPED = ["Shared/shared", "Book/impl", "Eval/impl", "Wasm/impl", "Program/impl", "Compiler/impl"];
+const STRIPPED = ["Shared/shared", "Book/impl", "Eval/impl", "Wasm/impl", "Program/impl", "Compiler/Wasm/impl"];
 const OWN = ["Eval/Generated/Eval", "Book/Generated/Reader", "Program/Generated/Program", "Program/Generated/Need"];
 const NAME = /\w[\w.]*/g;
 

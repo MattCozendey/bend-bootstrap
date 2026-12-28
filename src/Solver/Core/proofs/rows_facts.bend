@@ -1,6 +1,6 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../store.bend as S
 import ./array.bend as Ar
 import ./places.bend as P
@@ -119,7 +119,6 @@ def all_r(-T: Data, -P: T -> Data, +xs: Ar.Tree<T>, +ys: Ar.Tree<T>, p: Ar.All<T
     case Ar.All.node{+xs2, +ys2, l, r, +e}:
       (%Equal.sym(Ar.Tree<T>, ys, ys2, Equal.cong(Ar.Tree<T>, Ar.Tree<T>, t => tree_r(T, t, ys), Ar.Node{xs, ys}, Ar.Node{xs2, ys2}, e)) : Ar.All<T, P, _>; r)
 
-
 def head_base(-k: Bool, -w: Mg.Rows, +x: S.Head, h: St.HeadOk<k, w, 1, x>, nr: {Mg.Ref.is_new(S.Head.ref(x, 1)) == False{} : Bool}) -> St.HeadOk<k, St.Base(w), 1, x>:
   match h:
     case St.HeadOk.old{g2, r, e, lt}:
@@ -172,7 +171,6 @@ def ext_base(-a: Mg.Rows, -b: Mg.Rows, x: Mg.Ext<a, b>) -> Mg.Ext<St.Base(a), St
     case Mg.Ext.more{+h, +t, p, eq}:
       %Equal.sym(Mg.Rows, b, Con{h, t}, eq) : Mg.Ext<St.Base(a), St.Base(_)>
       ext_con(h, t, St.Base(a), ext_base(a, t, p))
-
 
 # the same comparisons, in a world with other facts
 def sames_fo(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, -x: St.World, -x2: St.World, es: {St.World.same(x2) == St.World.same(x) : Ar.Tree<S.Same>}, fo: St.Facts<ds, x2>, p: St.Sames<N, ds, w, g, m, x>) -> St.Sames<N, ds, w, g, m, x2>:

@@ -3,7 +3,7 @@ import ./ones_known.bend as Ok
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../solver_contract/spec.bend as Contract
 import ../../spec.bend as D
@@ -107,7 +107,6 @@ def by_parts(+i: D.Instance, +w: World(), +c: Sl.Change, +x0: Sh.Shelf, +ex0: Sp
   +hs = Kp.all_out(m, js, ps2, f, n, x, ex, em, ks, hc, hn, hj, marks_of(ps2, i, w, Fa.fails_parts(went, parts, i, w, x0, ex0, okw, ps)), hp)
   after(V.Parts.all(js, E.Parts.out(m, ps2, f, n)), Sl.Instance.change(i, c), Fl.Next(i, w, c), ks, b, hs,
     (%Equal.sym(Defs(), D.Defs.keep(El.BookAt(i, w, c), ks), D.Defs.keep(f, ks), Fl.change_keep(i, w, c, ks, hn, el)) : {Sl.Defs.within(_, ks) == True{} : Bool}; hc))
-
 
 def Gone(+x0: Sh.Shelf, +c: Sl.Change) -> Maybe<&2, Nm.Trie<Bool>>:
   Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c))

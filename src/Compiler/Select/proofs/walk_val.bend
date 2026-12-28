@@ -5,14 +5,14 @@
 # side of it. This file has what it gives, without the steps.
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/numop.bend as Q
-import ../../shared/wasm/sums.bend as U
-import ../../shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
+import ../../../Shared/proofs/u32.bend as U321
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -115,4 +115,4 @@ def Fits(+n: Nat) -> Data:
 
 def shr.size(+p: Nat, h: Fits(Size(1n+p))) -> {U32.shr(U.U(Size(1n+p))) == U.U(Size(p)) : U32}:
   %half.double(Size(p)) : {U32.shr(U.U(Size(1n+p))) == U.U(_) : U32}
-  Ho.shr.half(Size(1n+p), h)
+  U321.shr.half(Size(1n+p), h)

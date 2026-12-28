@@ -4,11 +4,11 @@
 # A literal is a U32 here, so that nothing counts up to it.
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/half.bend as H
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/numop.bend as Q
-import ../../shared/wasm/sums.bend as S
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/half.bend as H
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as S
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 

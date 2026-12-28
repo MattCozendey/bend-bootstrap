@@ -2,10 +2,10 @@
 # =============================================================
 #
 # main is our own compiler: it takes the bytes of a book, as the Lean writer
-# writes them, and gives the bytes of its WASM module. The laws of Compiler/spec.bend
-# and their proofs (Compiler/proof.bend) are in this file's book, so that a book that
+# writes them, and gives the bytes of its WASM module. The laws of Compiler/Wasm/spec.bend
+# and their proofs (Compiler/Wasm/proof.bend) are in this file's book, so that a book that
 # --verdict accepts for this file holds them. So are the laws of the log and of the origins
-# (Compiler/Build/spec.bend), and that the incremental compile gives what a fresh one gives
+# (Compiler/Wasm/Build/spec.bend), and that the incremental compile gives what a fresh one gives
 # (Incremental/Engine/spec.bend), and the laws of the compile server (Session/Server/spec.bend).
 # So are the laws of the solver and of its program with commands (Law.All of Solver/Program/spec.bend, with the laws of
 # Solver/Core/solver_laws.bend), which the Lean files of src/Solver ask of the book, and that no silent solver meets
@@ -16,16 +16,16 @@
 # Solver/Program/spec.bend) and of the parser's gate (Law.Module.Seals of Front/Gate/spec.bend). And so is the program of
 # front.bend itself, so that trusted_front (src/Solver/Front.lean) speaks of the parser that runs, and not of any parser.
 # And so is the proof that a module for a book with its fast swaps is right for the book of the source
-# (Compiler/Fast/proofs/transport.bend), and that a value of a type that holds no array holds none
+# (Compiler/Wasm/Fast/proofs/transport.bend), and that a value of a type that holds no array holds none
 # (Compiler/Facts/proofs/types_law.bend).
 
 import Base
-import ./Compiler/impl.bend as C
-import ./Compiler/proof.bend as P
-import ./Compiler/Build/proof.bend as BuildProof
-import ./Compiler/Build/proofs/walk_orig.bend as OriginProof
+import ./Compiler/Wasm/impl.bend as C
+import ./Compiler/Wasm/proof.bend as P
+import ./Compiler/Wasm/Build/proof.bend as BuildProof
+import ./Compiler/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
-import ./Compiler/Fast/proofs/transport.bend as FastProof
+import ./Compiler/Wasm/Fast/proofs/transport.bend as FastProof
 import ./Incremental/Engine/proof.bend as IncrementalProof
 import ./Session/proof.bend as SessionProof
 import ./Session/Server/proof.bend as ServerProof

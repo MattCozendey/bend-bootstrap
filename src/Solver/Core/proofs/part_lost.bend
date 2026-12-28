@@ -5,11 +5,10 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../check.bend as Ch
 import ../live.bend as L
@@ -236,8 +235,6 @@ def leaf_lost(k: Nat, -N: Mg.Names, +s: Pc.Split<N>, +ks: Pc.Ks(), +t: U32, ok: 
       Ar.no(LeafLost<Pc.Cuts(N, ks), 23n, t>, Equal.sym(Bool, Lw.Term.within(Mg.Leaf(N, 23n, S.Ref.at(t)), ks), False{}, h))
     case 24n+j:
       Ar.no(LeafLost<Pc.Cuts(N, ks), 24n+j, t>, Equal.sym(Bool, Lw.Term.within(Mg.Leaf(N, 24n+j, S.Ref.at(t)), ks), False{}, h))
-
-
 
 def leaf_of(-N2: Mg.Names, -w: Mg.Rows, -t: U32, f: {Mg.Form(Mg.Knd(t)) == 0n : Nat}, l: LeafLost<N2, Mg.Knd(t), t>) -> Mg.Unmeant<N2, w, t>:
   match l:

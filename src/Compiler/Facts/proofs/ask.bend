@@ -9,8 +9,8 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/live.bend as Lv
-import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/Names/proof.bend as Nn
+import ../../Names/impl.bend as Nm
+import ../../Names/proof.bend as Nn
 import ../../../Solver/spec.bend as D
 import ../../../Solver/Core/impl.bend as C
 import ../../../Solver/Core/laws.bend as La
@@ -21,10 +21,9 @@ import ../../../Solver/Core/proofs/write.bend as Wp
 import ../../../Solver/Core/proofs/laws.bend as Lp
 import ../../../Solver/Core/proofs/small_made.bend as Sm
 import ../../../Solver/Core/proofs/shelf_tree.bend as Tr
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/num.bend as N
-import ../../shared/wasm/numop.bend as Q
-import ../../Link/proofs/new_ptr.bend as Np
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
 import ../impl.bend as F
 import ./feed.bend as Fe
 import ./groups.bend as G

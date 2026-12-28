@@ -5,7 +5,7 @@
 # them afterwards: so each part says how many there may be before it and after it.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Levels/impl.bend as Lv
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd

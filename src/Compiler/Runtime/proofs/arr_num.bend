@@ -2,9 +2,8 @@
 # ===============================
 
 import Base
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/half.bend as H
-import ../../shared/wasm/valid.bend as V
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/half.bend as H
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_num.bend as M
@@ -13,6 +12,7 @@ import ./gc_lin.bend as L
 import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
 import ./arr_spec.bend as A
+import ../../../Shared/proofs/u32.bend as U321
 
 # 2^k as a literal
 def Pow(+k: Nat) -> U32:
@@ -61,7 +61,7 @@ def pow.nat(+k: Nat, +le: Sp.Le(k, Nt.Flat.depth())) -> {U32.to_nat(Pow(k)) == N
 # the number of elements as a literal
 def size.lit(+k: Nat, +le: Sp.Le(k, Nt.Flat.depth())) -> {U32.from_nat(Nt.Flat.size(k)) == Pow(k) : U32}:
   %pow.nat(k, le) : {U32.from_nat(_) == Pow(k) : U32}
-  V.back(Pow(k))
+  U321.back(Pow(k))
 
 def size.back(+k: Nat, +le: Sp.Le(k, Nt.Flat.depth())) -> {U32.to_nat(U32.from_nat(Nt.Flat.size(k))) == Nt.Flat.size(k) : Nat}:
   %Equal.sym(U32, U32.from_nat(Nt.Flat.size(k)), Pow(k), size.lit(k, le)) : {U32.to_nat(_) == Nt.Flat.size(k) : Nat}

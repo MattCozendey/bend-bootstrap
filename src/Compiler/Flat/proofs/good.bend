@@ -4,7 +4,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/shared.bend as Sd
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Levels/impl.bend as Lv
 import ../../Levels/proofs/all.bend as La
 import ../../Names/impl.bend as Nm

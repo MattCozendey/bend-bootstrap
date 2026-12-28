@@ -2,12 +2,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../eval.bend as E
 import ../live.bend as L
@@ -21,6 +19,8 @@ import ./spine.bend as Sp
 import ./live_theory.bend as Lt
 import ./live_rel.bend as R
 import ./live_comp.bend as Cp
+import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/double.bend as Dou
 
 # Whether a call may be there
 # ===========================
@@ -69,11 +69,11 @@ def live_go(n: Nat, -a: U32, u: {U.U(U32.to_nat(a)) == a : U32}, e: {U32.to_nat(
       {==}
     case 1n+1n++k:
       %Cp.quan_eq(a, 2n+k, u, e) : R.Bl(S.Quan.live(_), True{})
-      %Equal.sym(Bool, U32.is_zero(U.U(2n+k)), False{}, Ix.succ.zero(1n+k, f)) : R.Bl(Bool.not(_), True{})
+      %Equal.sym(Bool, U32.is_zero(U.U(2n+k)), False{}, U321.succ.zero(1n+k, f)) : R.Bl(Bool.not(_), True{})
       {==}
 
 def live_nat(+a: U32) -> R.Bl(S.Quan.live(a), Ev.Quan.live(Mg.Quan.up(U32.to_nat(a)))):
-  live_go(U32.to_nat(a), a, R.u_to(a), {==}, A.fits.u32(a))
+  live_go(U32.to_nat(a), a, R.u_to(a), {==}, Dou.fits.u32(a))
 
 # Columns
 # -------
@@ -141,7 +141,7 @@ def drop_le(j: Nat, xs: Bools, -c: Bool, -r: Bools, h: {Drop(j, xs) == Con{c, r}
 def inc_to(+a: U32, +h: R.Tr(N.fits(32n, 1n+U32.to_nat(a)))) -> {U32.to_nat(U32.inc(a)) == 1n+U32.to_nat(a) : Nat}:
   +n = U32.to_nat(a)
   %R.u_to(a) : {U32.to_nat(U32.inc(_)) == 1n+n : Nat}
-  Ix.to.from(1n+n, h)
+  U321.to.from(1n+n, h)
 
 # Arguments
 # ---------

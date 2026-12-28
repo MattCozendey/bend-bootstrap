@@ -1,8 +1,8 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/numop.bend as NO
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as NO
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/subst.bend as Sb
 import ../../../Theory/proofs/free.bend as Fr

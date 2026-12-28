@@ -2,7 +2,7 @@
 # ===============================================
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
@@ -20,7 +20,7 @@ import ./join_got.bend as G
 import ./join_run.bend as Rn
 import ./join_last.bend as La
 
-import ../../shared/wasm/numop.bend as No
+import ../../../Shared/proofs/numop.bend as No
 import ./join_base.bend as Ba
 import ./join_step.bend as St
 import ./join_ins.bend as In

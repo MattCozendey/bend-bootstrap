@@ -4,7 +4,7 @@
 # Code.len, Code.at and Code.put, from what the functions of the runtime do (tree_spec.bend).
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./join_env.bend as Je
 import ../../Flow/impl.bend as Fl

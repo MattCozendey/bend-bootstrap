@@ -4,7 +4,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as S
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
@@ -12,7 +12,7 @@ import ../solver_spec.bend as Sp
 import ../rest.bend as Y
 import ../shelf.bend as Sh
 import ../turns.bend as T
-import ../../../Compiler/Link/proofs/num_nat.bend as Nn
+import ../../../Shared/proofs/nat.bend as Nn
 import ./conv_sucs.bend as Cs
 import ./solver_core.bend as Co
 import ./solver_failed.bend as Fd

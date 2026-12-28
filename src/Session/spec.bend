@@ -2,7 +2,7 @@
 # =======================================
 #
 # Defines the four approved session laws for any Wasm session compiler
-# (compile: book bytes -> Wasm module bytes), generalizing Compiler/spec.bend
+# (compile: book bytes -> Wasm module bytes), generalizing Compiler/Wasm/spec.bend
 # from single-turn batch runs to multi-turn Halt/Do interaction traces.
 
 import Base

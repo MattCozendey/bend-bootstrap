@@ -11,15 +11,16 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_order.bend as O
-import ../../../Compiler/Link/proofs/num_edit.bend as E
-import ../../../Compiler/Link/proofs/num_mem.bend as Me
-import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/proofs/num_order.bend as O
+import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
+import ../../../Compiler/Wasm/Link/proofs/num_mem.bend as Me
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
 import ./prog_one.bend as Po
 import ./prog_names.bend as Pn
+import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Shared/proofs/order.bend as Ord
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -28,10 +29,10 @@ def Homes() -> Data:
   List<&2, Nt.Home>
 
 def Seens() -> Data:
-  Lk.Homes<Bd.Seen>
+  Lk.Homes<Bui.Seen>
 
 def Seen() -> Data:
-  Maybe<&2, Bd.Seen>
+  Maybe<&2, Bui.Seen>
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -42,7 +43,7 @@ def F(b: Bool) -> Data:
 # Homes that differ
 # -----------------
 
-def flip.eq(c: Cmp, h: F(Cmp.is_eq(c))) -> F(Cmp.is_eq(O.flip(c))):
+def flip.eq(c: Cmp, h: F(Cmp.is_eq(c))) -> F(Cmp.is_eq(Ord.flip(c))):
   match c:
     case LT{}:
       {==}
@@ -53,7 +54,7 @@ def flip.eq(c: Cmp, h: F(Cmp.is_eq(c))) -> F(Cmp.is_eq(O.flip(c))):
 
 # a home that is not h, the other way round
 def home.ne(+h: Nt.Home, +i: Nt.Home, e: F(En.Home.is_eq(h, i))) -> F(En.Home.is_eq(i, h)):
-  %Equal.sym(Cmp, Lk.Home.cmp(i, h), O.flip(Lk.Home.cmp(h, i)), O.home.flip(h, i)) : F(Cmp.is_eq(_))
+  %Equal.sym(Cmp, Lk.Home.cmp(i, h), Ord.flip(Lk.Home.cmp(h, i)), O.home.flip(h, i)) : F(Cmp.is_eq(_))
   flip.eq(Lk.Home.cmp(h, i), e)
 
 # The new table
@@ -61,25 +62,25 @@ def home.ne(+h: Nt.Home, +i: Nt.Home, e: F(En.Home.is_eq(h, i))) -> F(En.Home.is
 
 # what renew takes of the home i
 def Now(+i: Nt.Home, +ps: Seens(), +st: En.Engine) -> Seen():
-  En.Seen.with(Lk.Homes.get(Bd.Seen, i, ps), En.Engine.object(i, st))
+  En.Seen.with(Lk.Homes.get(Bui.Seen, i, ps), En.Engine.object(i, st))
 
-def renew.if(b: Bool, +u: Nt.Home, +i: Nt.Home, +ps: Seens(), +st: En.Engine, +r: Seens(), +x: Bool, +old: Seen(), +e: {En.Home.is_eq(u, i) == b : Bool}, +d: T(E.Def.is(i)), ih: {Lk.Homes.get(Bd.Seen, i, r) == Bool.pick(Seen(), x, Now(i, ps, st), old) : Seen()}) ->
-  {Lk.Homes.get(Bd.Seen, i, Lk.Homes.set(Bd.Seen, u, Now(u, ps, st), r)) == Bool.pick(Seen(), Bool.or(b, x), Now(i, ps, st), old) : Seen()}:
+def renew.if(b: Bool, +u: Nt.Home, +i: Nt.Home, +ps: Seens(), +st: En.Engine, +r: Seens(), +x: Bool, +old: Seen(), +e: {En.Home.is_eq(u, i) == b : Bool}, +d: T(E.Def.is(i)), ih: {Lk.Homes.get(Bui.Seen, i, r) == Bool.pick(Seen(), x, Now(i, ps, st), old) : Seen()}) ->
+  {Lk.Homes.get(Bui.Seen, i, Lk.Homes.set(Bui.Seen, u, Now(u, ps, st), r)) == Bool.pick(Seen(), Bool.or(b, x), Now(i, ps, st), old) : Seen()}:
   match b:
     case True{}:
-      %Equal.sym(Nt.Home, u, i, Po.home.eq(u, i, e)) : {Lk.Homes.get(Bd.Seen, i, Lk.Homes.set(Bd.Seen, _, Now(_, ps, st), r)) == Now(i, ps, st) : Seen()}
-      Me.get.set(Bd.Seen, i, Now(i, ps, st), r, d)
+      %Equal.sym(Nt.Home, u, i, Po.home.eq(u, i, e)) : {Lk.Homes.get(Bui.Seen, i, Lk.Homes.set(Bui.Seen, _, Now(_, ps, st), r)) == Now(i, ps, st) : Seen()}
+      Me.get.set(Bui.Seen, i, Now(i, ps, st), r, d)
     case False{}:
-      Equal.trans(Seen(), Lk.Homes.get(Bd.Seen, i, Lk.Homes.set(Bd.Seen, u, Now(u, ps, st), r)), Lk.Homes.get(Bd.Seen, i, r), Bool.pick(Seen(), x, Now(i, ps, st), old), Me.get.other(Bd.Seen, u, i, Now(u, ps, st), r, home.ne(u, i, e)), ih)
+      Equal.trans(Seen(), Lk.Homes.get(Bui.Seen, i, Lk.Homes.set(Bui.Seen, u, Now(u, ps, st), r)), Lk.Homes.get(Bui.Seen, i, r), Bool.pick(Seen(), x, Now(i, ps, st), old), Me.get.other(Bui.Seen, u, i, Now(u, ps, st), r, home.ne(u, i, e)), ih)
 
 # FACT: the homes us are as in ps, each with its object in st, and the other ones as in was
 def renew.get(us: Homes(), +ps: Seens(), +st: En.Engine, +was: Seens(), +i: Nt.Home, +d: T(E.Def.is(i))) ->
-  {Lk.Homes.get(Bd.Seen, i, En.Homes.renew(us, ps, st, was)) == Bool.pick(Seen(), En.Homes.are_in(us, i), Now(i, ps, st), Lk.Homes.get(Bd.Seen, i, was)) : Seen()}:
+  {Lk.Homes.get(Bui.Seen, i, En.Homes.renew(us, ps, st, was)) == Bool.pick(Seen(), En.Homes.are_in(us, i), Now(i, ps, st), Lk.Homes.get(Bui.Seen, i, was)) : Seen()}:
   match us:
     case Nil{}:
       {==}
     case Con{+u, +rest}:
-      renew.if(En.Home.is_eq(u, i), u, i, ps, st, En.Homes.renew(rest, ps, st, was), En.Homes.are_in(rest, i), Lk.Homes.get(Bd.Seen, i, was), {==}, d, renew.get(rest, ps, st, was, i, d))
+      renew.if(En.Home.is_eq(u, i), u, i, ps, st, En.Homes.renew(rest, ps, st, was), En.Homes.are_in(rest, i), Lk.Homes.get(Bui.Seen, i, was), {==}, d, renew.get(rest, ps, st, was, i, d))
 
 # Each home once
 # --------------
@@ -88,7 +89,7 @@ def Marks() -> Data:
   Lk.Homes<Unit>
 
 def marked(+i: Nt.Home, +t: Marks()) -> Bool:
-  Bd.Homes.has(Unit, i, t)
+  Bui.Homes.has(Unit, i, t)
 
 def Mark(+h: Nt.Home, +t: Marks()) -> Marks():
   Lk.Homes.set(Unit, h, Some{Unit{}}, t)
@@ -241,19 +242,19 @@ def names.homes(ks: List<&2, Name()>, +r: Homes(), +s: Nt.Side, +j: Name(), e: T
 # What a test says of one home
 # ----------------------------
 
-def held.at(ls: Homes(), +hs: Seens(), +ss: Homes(), +i: Nt.Home, a: T(En.Homes.are_held(ls, hs, ss)), e: T(En.Homes.are_in(ls, i))) -> T(En.Seen.is_held(Lk.Homes.get(Bd.Seen, i, hs), i, hs, ss)):
+def held.at(ls: Homes(), +hs: Seens(), +ss: Homes(), +i: Nt.Home, a: T(En.Homes.are_held(ls, hs, ss)), e: T(En.Homes.are_in(ls, i))) -> T(En.Seen.is_held(Lk.Homes.get(Bui.Seen, i, hs), i, hs, ss)):
   match ls:
     case Nil{}:
-      K.ff(T(En.Seen.is_held(Lk.Homes.get(Bd.Seen, i, hs), i, hs, ss)), e)
+      K.ff(T(En.Seen.is_held(Lk.Homes.get(Bui.Seen, i, hs), i, hs, ss)), e)
     case Con{+h, +rest}:
-      +b = {a : T(Bool.and(En.Seen.is_held(Lk.Homes.get(Bd.Seen, h, hs), h, hs, ss), En.Homes.are_held(rest, hs, ss)))}
-      Pn.or.case(En.Home.is_eq(h, i), En.Homes.are_in(rest, i), T(En.Seen.is_held(Lk.Homes.get(Bd.Seen, i, hs), i, hs, ss)), e,
-        x => (%Po.home.eq(h, i, x) : T(En.Seen.is_held(Lk.Homes.get(Bd.Seen, _, hs), _, hs, ss)); K.and.l(En.Seen.is_held(Lk.Homes.get(Bd.Seen, h, hs), h, hs, ss), En.Homes.are_held(rest, hs, ss), b)),
-        x => held.at(rest, hs, ss, i, K.and.r(En.Seen.is_held(Lk.Homes.get(Bd.Seen, h, hs), h, hs, ss), En.Homes.are_held(rest, hs, ss), b), x))
+      +b = {a : T(Bool.and(En.Seen.is_held(Lk.Homes.get(Bui.Seen, h, hs), h, hs, ss), En.Homes.are_held(rest, hs, ss)))}
+      Pn.or.case(En.Home.is_eq(h, i), En.Homes.are_in(rest, i), T(En.Seen.is_held(Lk.Homes.get(Bui.Seen, i, hs), i, hs, ss)), e,
+        x => (%Po.home.eq(h, i, x) : T(En.Seen.is_held(Lk.Homes.get(Bui.Seen, _, hs), _, hs, ss)); K.and.l(En.Seen.is_held(Lk.Homes.get(Bui.Seen, h, hs), h, hs, ss), En.Homes.are_held(rest, hs, ss), b)),
+        x => held.at(rest, hs, ss, i, K.and.r(En.Seen.is_held(Lk.Homes.get(Bui.Seen, h, hs), h, hs, ss), En.Homes.are_held(rest, hs, ss), b), x))
 
 # the home j is there, or has no def
 def Fits(+j: Nt.Home, +hs: Seens(), +ds: Nm.Trie<Bk.Def>) -> Bool:
-  Bool.or(Bd.Homes.has(Bd.Seen, j, hs), En.Home.is_free(j, ds))
+  Bool.or(Bui.Homes.has(Bui.Seen, j, hs), En.Home.is_free(j, ds))
 
 def there.at(ls: Homes(), +hs: Seens(), +ds: Nm.Trie<Bk.Def>, +i: Nt.Home, a: T(En.Homes.are_there(ls, hs, ds)), e: T(En.Homes.are_in(ls, i))) -> T(Fits(i, hs, ds)):
   match ls:
@@ -264,19 +265,19 @@ def there.at(ls: Homes(), +hs: Seens(), +ds: Nm.Trie<Bk.Def>, +i: Nt.Home, a: T(
       Pn.or.case(En.Home.is_eq(h, i), En.Homes.are_in(rest, i), T(Fits(i, hs, ds)), e, x => (%Po.home.eq(h, i, x) : T(Fits(_, hs, ds)); K.and.l(Fits(h, hs, ds), En.Homes.are_there(rest, hs, ds), b)),
         x => there.at(rest, hs, ds, i, K.and.r(Fits(h, hs, ds), En.Homes.are_there(rest, hs, ds), b), x))
 
-def apart.at(ls: Homes(), +j: Nt.Home, +hs: Seens(), +i: Nt.Home, a: T(En.Homes.are_apart(ls, j, hs)), e: T(En.Homes.are_in(ls, i))) -> T(Bool.not(En.Seen.names(Lk.Homes.get(Bd.Seen, i, hs), j))):
+def apart.at(ls: Homes(), +j: Nt.Home, +hs: Seens(), +i: Nt.Home, a: T(En.Homes.are_apart(ls, j, hs)), e: T(En.Homes.are_in(ls, i))) -> T(Bool.not(En.Seen.names(Lk.Homes.get(Bui.Seen, i, hs), j))):
   match ls:
     case Nil{}:
-      K.ff(T(Bool.not(En.Seen.names(Lk.Homes.get(Bd.Seen, i, hs), j))), e)
+      K.ff(T(Bool.not(En.Seen.names(Lk.Homes.get(Bui.Seen, i, hs), j))), e)
     case Con{+h, +rest}:
-      +b = {a : T(Bool.and(Bool.not(En.Seen.names(Lk.Homes.get(Bd.Seen, h, hs), j)), En.Homes.are_apart(rest, j, hs)))}
-      Pn.or.case(En.Home.is_eq(h, i), En.Homes.are_in(rest, i), T(Bool.not(En.Seen.names(Lk.Homes.get(Bd.Seen, i, hs), j))), e,
-        x => (%Po.home.eq(h, i, x) : T(Bool.not(En.Seen.names(Lk.Homes.get(Bd.Seen, _, hs), j))); K.and.l(Bool.not(En.Seen.names(Lk.Homes.get(Bd.Seen, h, hs), j)), En.Homes.are_apart(rest, j, hs), b)),
-        x => apart.at(rest, j, hs, i, K.and.r(Bool.not(En.Seen.names(Lk.Homes.get(Bd.Seen, h, hs), j)), En.Homes.are_apart(rest, j, hs), b), x))
+      +b = {a : T(Bool.and(Bool.not(En.Seen.names(Lk.Homes.get(Bui.Seen, h, hs), j)), En.Homes.are_apart(rest, j, hs)))}
+      Pn.or.case(En.Home.is_eq(h, i), En.Homes.are_in(rest, i), T(Bool.not(En.Seen.names(Lk.Homes.get(Bui.Seen, i, hs), j))), e,
+        x => (%Po.home.eq(h, i, x) : T(Bool.not(En.Seen.names(Lk.Homes.get(Bui.Seen, _, hs), j))); K.and.l(Bool.not(En.Seen.names(Lk.Homes.get(Bui.Seen, h, hs), j)), En.Homes.are_apart(rest, j, hs), b)),
+        x => apart.at(rest, j, hs, i, K.and.r(Bool.not(En.Seen.names(Lk.Homes.get(Bui.Seen, h, hs), j)), En.Homes.are_apart(rest, j, hs), b), x))
 
 # what are_fine says of the home i
 def Fine(+i: Nt.Home, +hs: Seens(), +was: Seens(), +ss: Homes(), +st: En.Engine) -> Bool:
-  Bool.and(En.Seen.is_fine(Lk.Homes.get(Bd.Seen, i, hs), i, hs, ss, st), En.Homes.are_held(En.Seen.homes(Lk.Homes.get(Bd.Seen, i, was)), hs, ss))
+  Bool.and(En.Seen.is_fine(Lk.Homes.get(Bui.Seen, i, hs), i, hs, ss, st), En.Homes.are_held(En.Seen.homes(Lk.Homes.get(Bui.Seen, i, was)), hs, ss))
 
 def fine.at(us: Homes(), +hs: Seens(), +was: Seens(), +ss: Homes(), +st: En.Engine, +i: Nt.Home, a: T(En.Homes.are_fine(us, hs, was, ss, st)), e: T(En.Homes.are_in(us, i))) -> T(Fine(i, hs, was, ss, st)):
   match us:

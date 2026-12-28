@@ -63,7 +63,6 @@ def Defs.whole(ds: List<&2, Cd.Def>) -> List<&2, Cd.Def>:
     case Con{d, rest}:
       Con{Cd.Def.whole(d), Defs.whole(rest)}
 
-
 # Tools
 # -----
 
@@ -181,7 +180,6 @@ def find(ds: List<&2, Cd.Def>, +k: List<&2, Word(8n)>) -> {Df.whole(Cd.Def.find(
     case Con{+d, +rest}:
       %name(d) : {Df.whole(Cd.Def.find.if(Sd.Name.is_eq(Cd.Def.name(d), k), d, u => Cd.Def.find(rest, k))) == Cd.Def.find.if(Sd.Name.is_eq(_, k), Cd.Def.whole(d), u => Cd.Def.find(Defs.whole(rest), k)) : Maybe<&2, Cd.Def>}
       find.if(Sd.Name.is_eq(Cd.Def.name(d), k), d, u => Cd.Def.find(rest, k), u => Cd.Def.find(Defs.whole(rest), k), find(rest, k))
-
 
 def glo(m: Maybe<&2, Cd.Def>) -> {Mb.all(Cd.Val.glo(m)) == Cd.Val.glo(Df.whole(m)) : Maybe<&2, Cd.Val>}:
   match m:
@@ -1001,7 +999,6 @@ def step.whole(+ds: List<&2, Cd.Def>, +s: Cd.State, f: {Ks.State.is_fine(ds, s) 
         case Cd.Code.stuck{}:
           {==}
 
-
 # Fine states
 # -----------
 
@@ -1186,7 +1183,6 @@ def fine.whole(+ds: List<&2, Cd.Def>, +s: Cd.State) ->
           {==}
         case Cd.Code.stuck{}:
           {==}
-
 
 # Words
 # -----
@@ -1429,7 +1425,6 @@ def words.whole(+ds: List<&2, Cd.Def>, +s: Cd.State) ->
           {==}
         case Cd.Code.stuck{}:
           {==}
-
 
 # Bytes
 # -----
@@ -2204,7 +2199,6 @@ def bytes.whole(+v: Cd.Val, +o: List<&2, Word(8n)>, h: {Sp.Val.bytes(v) == Some{
   {Sp.Val.bytes(Val.all(v)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
   %term.of(v) : {Pg.Program.unbytes(_) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
   le.some(List<&2, Word(8n)>, Pg.Program.unbytes(Sp.Term.of(v)), Pg.Program.unbytes(Term.whole(Sp.Term.of(v))), o, h, unbytes.mono(Sp.Term.of(v)))
-
 
 # Starts
 # ------

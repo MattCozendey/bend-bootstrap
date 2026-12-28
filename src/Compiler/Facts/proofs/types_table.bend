@@ -7,7 +7,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as F
 import ./types_step.bend as S
 

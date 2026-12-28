@@ -11,7 +11,7 @@ import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Build/proofs/kit.bend as BK
 import ../impl.bend as F
 import ./ask.bend as As

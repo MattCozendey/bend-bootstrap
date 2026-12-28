@@ -652,7 +652,6 @@ def Def.size(d: Cd.Def) -> Nat:
     case Cd.Def.run{_, c}:
       Code.size(c)
 
-
 # at most how much code goes in place of a call, and how large its term is
 def Body.limit() -> Nat:
   U32.to_nat(240)

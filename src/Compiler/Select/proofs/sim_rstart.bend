@@ -4,7 +4,7 @@
 # As sim_steps.bend and sim_begin.bend, for a round (sim_round.bend) in place of a block.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs

@@ -2,7 +2,7 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
-import ../../Compiler/shared/wasm/kit.bend as K
+import ../../Shared/proofs/kit.bend as K
 import ../../Compiler/Prims/proofs/kit.bend as Pk
 import ../impl.bend as Th
 import ./par.bend as P
@@ -542,7 +542,6 @@ def Inv.lab(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -u: Bk.Term, p: Th.Pa
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
     case Th.Par.meet{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-
 
 # The triangle
 # ------------
@@ -1119,7 +1118,6 @@ def tri(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, s: MP.Step<ds, t, u>) -
       %Equal.sym(Bk.Term, t, Bk.Term.Min{a, b}, et) : Th.Par<ds, u, dev(ds, _)>
       %Equal.sym(Bk.Term, u, Th.Term.qmin(a2, b2), eu) : Th.Par<ds, _, dev(ds, Bk.Term.Min{a, b})>
       qmin_par(ds, a2, dev(ds, a), b2, dev(ds, b), tri(ds, a, a2, pa), tri(ds, b, b2, pb), MP.QV.of(a2, b2))
-
 
 # The diamond property, and confluence
 # ------------------------------------

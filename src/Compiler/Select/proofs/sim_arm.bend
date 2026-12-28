@@ -5,7 +5,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Program/impl.bend as Pg
 import ../../Prims/proofs/kit.bend as Nm
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Names/impl.bend as Na
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt

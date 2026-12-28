@@ -568,7 +568,6 @@ def Bounds.spent(q: T.Quan, v: Kr.Ker) -> List<&2, Bound>:
     case _:
       Nil{}
 
-
 def Ker.is_call(v: Kr.Ker) -> Bool:
   match v:
     case Kr.Ker.app{_, _, _}:

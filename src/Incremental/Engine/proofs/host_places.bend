@@ -5,22 +5,22 @@
 # part (uniq).
 
 import Base
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_nat.bend as T
-import ../../../Compiler/Link/proofs/num_tree.bend as R
-import ../../../Compiler/Link/proofs/num_slots.bend as N
-import ../../../Compiler/Link/proofs/num_parts.bend as P
-import ../../../Compiler/Link/proofs/num_tiles.bend as Ti
-import ../../../Compiler/Link/proofs/num_whole.bend as W
-import ../../../Compiler/Link/proofs/num_hash.bend as Hs
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as Nu
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/numop.bend as Q
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Shared/proofs/nat.bend as T
+import ../../../Compiler/Wasm/Link/proofs/num_tree.bend as R
+import ../../../Compiler/Wasm/Link/proofs/num_slots.bend as N
+import ../../../Compiler/Wasm/Link/proofs/num_parts.bend as P
+import ../../../Compiler/Wasm/Link/proofs/num_tiles.bend as Ti
+import ../../../Compiler/Wasm/Link/proofs/num_whole.bend as W
+import ../../../Compiler/Wasm/Link/proofs/num_hash.bend as Hs
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as Nu
+import ../../../Shared/proofs/numop.bend as Q
 import ./host_at.bend as A
 import ./host_looks.bend as L
 import ./host_sent.bend as S
 import ./host_join.bend as J
+import ../../../Shared/proofs/u32.bend as U321
 
 def Len(ps: L.Parts()) -> Nat:
   List.length(&2, Lk.Part, ps)
@@ -123,8 +123,8 @@ def all.len(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), g: W.Good(deep, l), +
 
 def ne.nums(+a: Nat, +b: Nat, +ha: {Nu.fits(32n, a) == True{} : Bool}, +hb: {Nu.fits(32n, b) == True{} : Bool}, h: {Nat.is_eq(a, b) == False{} : Bool}) -> {U32.is_eq(N.U(a), N.U(b)) == False{} : Bool}:
   %Equal.sym(Bool, U32.is_eq(N.U(a), N.U(b)), Nat.is_eq(U32.to_nat(N.U(a)), U32.to_nat(N.U(b))), T.eq.to(N.U(a), N.U(b))) : {_ == False{} : Bool}
-  %Equal.sym(Nat, U32.to_nat(U32.from_nat(a)), a, Ix.to.from(a, ha)) : {Nat.is_eq(_, U32.to_nat(N.U(b))) == False{} : Bool}
-  %Equal.sym(Nat, U32.to_nat(U32.from_nat(b)), b, Ix.to.from(b, hb)) : {Nat.is_eq(a, _) == False{} : Bool}
+  %Equal.sym(Nat, U32.to_nat(U32.from_nat(a)), a, U321.to.from(a, ha)) : {Nat.is_eq(_, U32.to_nat(N.U(b))) == False{} : Bool}
+  %Equal.sym(Nat, U32.to_nat(U32.from_nat(b)), b, U321.to.from(b, hb)) : {Nat.is_eq(a, _) == False{} : Bool}
   h
 
 def At(ps: L.Parts(), k: Nat) -> Maybe<&2, Lk.Part>:

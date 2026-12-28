@@ -5,7 +5,7 @@ import ../Book/Same/impl.bend as Sm
 import ../Book/Same/proof.bend as Smp
 import ../Compiler/Names/impl.bend as Nm
 import ../Compiler/Names/proof.bend as Np
-import ../Compiler/shared/wasm/numop.bend as No
+import ../Shared/proofs/numop.bend as No
 import ../Incremental/Engine/impl.bend as En
 import ../Incremental/Engine/proofs/same.bend as Ism
 import ../Front/Term/impl.bend as T

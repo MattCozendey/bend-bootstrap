@@ -2,7 +2,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Theory/impl.bend as Th
 import ../rest.bend as Y
 import ../solver_laws.bend as Sl

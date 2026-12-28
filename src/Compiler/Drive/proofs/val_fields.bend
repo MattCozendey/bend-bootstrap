@@ -10,7 +10,7 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./val_spec.bend as S
 import ./val_kit.bend as K
-import ../../shared/wasm/kit.bend as Q
+import ../../../Shared/proofs/kit.bend as Q
 
 # no fields: the label ()
 def end.use(ok: Bool, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(Cd.Val.fields.end(ok), x), f: @+a: R.True(ok) -> G(Cd.Val.nil{})) -> G(x):

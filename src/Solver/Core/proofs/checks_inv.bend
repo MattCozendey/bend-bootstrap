@@ -2,7 +2,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
 import ../shelf.bend as Sh
 import ../solver.bend as V
@@ -155,7 +155,6 @@ def pay_out(c: Ctx, +i: D.Instance, -names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>,
       K.ff(Go.After<ks, Sl.Instance.open(i), over, s, V.Tried.wait(t, V.Run{j, l})>, h1)
     case Ctx{+ks, _, +s} V.Run{+j, +l} Sp.And{_, Inr{h}}:
       Go.After.more{Go.wait_keep(t, V.Run{j, l}, 1n+s, ks, Sl.Instance.open(i), h)}
-
 
 # The stage of a question
 # -----------------------

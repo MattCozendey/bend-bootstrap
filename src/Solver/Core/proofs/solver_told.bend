@@ -5,11 +5,9 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as Nu
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/valid.bend as Va
-import ../../../Compiler/shared/wasm/numop.bend as Q
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as Nu
+import ../../../Shared/proofs/numop.bend as Q
 import ../../spec.bend as D
 import ../laws.bend as La
 import ../solver_laws.bend as Sl
@@ -24,6 +22,7 @@ import ./solver_letters.bend as Le
 import ./solver_names.bend as N
 import ./solver_out.bend as O
 import ./solver_rest.bend as R
+import ../../../Shared/proofs/u32.bend as U321
 
 # A failure has a hint
 # ====================
@@ -77,7 +76,7 @@ def sure_core(+n: Sl.Sizes, ds: Defs(), +hf: {Nu.fits(32n, List.length(&2, Bk.De
     case Con{+d, +rest}:
       Le.sure_heard(Con{d, rest}, Letters(n, Con{d, rest}), 0n, Nil{}, True{},
         Equal.trans(Nat, List.length(&2, Word(8n), Letters(n, Con{d, rest})), U32.to_nat(V.Defs.count(Con{d, rest})), List.length(&2, Bk.Def, Con{d, rest}), letters_len(n, Con{d, rest}),
-          some_if(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, Con{d, rest}))), U32.from_nat(List.length(&2, Bk.Def, Con{d, rest})), List.length(&2, Bk.Def, rest), {==}, Ix.to.from(List.length(&2, Bk.Def, Con{d, rest}), hf))), hf, {==})
+          some_if(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, Con{d, rest}))), U32.from_nat(List.length(&2, Bk.Def, Con{d, rest})), List.length(&2, Bk.Def, rest), {==}, U321.to.from(List.length(&2, Bk.Def, Con{d, rest}), hf))), hf, {==})
 
 # A def with no bad name
 # ----------------------

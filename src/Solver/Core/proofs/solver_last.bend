@@ -1,5 +1,5 @@
 import Base
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 

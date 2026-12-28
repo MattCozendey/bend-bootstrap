@@ -5,7 +5,7 @@
 # Rt.array.get gives.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
@@ -246,7 +246,6 @@ def copy.read1(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii:
   +dh = copy.hit(s1, q, w, nn, ii, a, tw, top, r, z, fs, Nt.Res.ret{pw, s2}, Read.slow(), one, most, dr)
   +fr = Ft.below(r, Ace.Words(pages), cm, K.le.trans(r, Nat.add(r, h), Ace.Words(pages), K.le.add(r, h), rr))
   (Nt.Res.ret{pw, s2}, (Inl{({==}, (Nt.Wd.num{r}, (O.fit.yes(Nt.Wd.num{r}, Nt.Nat.fits(r), fr), (Nt.Wd.adr{z}, (pe, dh)))))}, (v, (get, (pw, (s2, (Ace.cell.made(k, v, r, h, m, rest, pages, max, oks, len, Ace.row.all(v, fv), one, most, lo, rr), {==})))))))
-
 
 # the element j of a block of rows, at the newest version: a copy of its fields
 def tr.st(-P: Nt.State -> Data, -x: Nt.State, -y: Nt.State, e: {x == y : Nt.State}, h: P(x)) -> P(y):

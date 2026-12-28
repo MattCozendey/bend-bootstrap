@@ -4,9 +4,9 @@ import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/Link/proofs/num_nat.bend as Nn
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/nat.bend as Nn
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
 import ../rest.bend as Y
 import ../shelf.bend as Sh

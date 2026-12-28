@@ -6,16 +6,16 @@
 # (from.fill). The patches say nothing else of the parts (walk.only, walk.fills, walk.gives).
 
 import Base
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_order.bend as O
-import ../../../Compiler/Link/proofs/num_func.bend as F
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/proofs/num_func.bend as F
+import ../../../Shared/proofs/kit.bend as K
 import ./host_at.bend as A
 import ./host_looks.bend as L
+import ../../../Shared/proofs/order.bend as Ord
 
 def u32.refl(+a: U32) -> {U32.is_eq(a, a) == True{} : Bool}:
-  %Equal.sym(Cmp, U32.cmp(a, a), EQ{}, O.u32.refl(a)) : {Cmp.is_eq(_) == True{} : Bool}
+  %Equal.sym(Cmp, U32.cmp(a, a), EQ{}, Ord.u32.refl(a)) : {Cmp.is_eq(_) == True{} : Bool}
   {==}
 
 def or.r(a: Bool, +b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:

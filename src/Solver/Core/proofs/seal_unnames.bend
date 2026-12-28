@@ -5,11 +5,10 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as A
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../check.bend as Ch
 import ../live.bend as L
@@ -53,7 +52,6 @@ import ./seal_names.bend as Sn
 #
 # The names N and the names with the mark (Sn.Shuts) have the same names and cuts past the first one, so what a term means
 # under the marked names it means under N
-
 
 def has_unshut(-N: Mg.Names, s: Pc.Split<N>, -x: U32, h: {Mg.Names.has(Sn.Shuts(N), x) == True{} : Bool}) -> {Mg.Names.has(N, x) == True{} : Bool}:
   %Equal.sym(Nat, List.length(&2, Mg.Name, N), List.length(&2, Mg.Name, Sn.Shuts(N)), Sn.len_shut(N, s)) : {Bool.and(Bool.not(U32.is_zero(x)), Nat.is_lt(U32.to_nat(x), _)) == True{} : Bool}

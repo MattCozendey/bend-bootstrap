@@ -7,7 +7,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Facts/impl.bend as F
 import ../../../Compiler/Facts/proofs/groups.bend as Gr
 import ../../../Compiler/Prims/proofs/kit.bend as Nr
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Solver/Core/rest.bend as Y
 import ../../../Solver/Core/proofs/heads_live.bend as Hl
 import ../../../Solver/Core/proofs/shelf_tree.bend as Tr

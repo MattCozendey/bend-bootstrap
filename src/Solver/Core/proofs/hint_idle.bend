@@ -2,8 +2,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/valid.bend as Va
+import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
 import ../ones.bend as On
 import ../rest.bend as Y
@@ -20,7 +19,7 @@ import ./costs_marks.bend as Ma
 import ./costs_want.bend as Wa
 import ./hint_ask.bend as Ak
 import ./hint_same.bend as Sm
-import ../../../Compiler/shared/wasm/num.bend as N
+import ../../../Shared/proofs/num.bend as N
 import ./solver_fuel.bend as Fu
 import ./conv_parts.bend as Cp
 import ./top_nums.bend as Tn
@@ -31,6 +30,7 @@ import ./solver_grow.bend as G
 import ./solver_rows.bend as Rw
 import ./solver_out.bend as O
 import ./solver_page.bend as P
+import ../../../Shared/proofs/u32.bend as U321
 
 # The work ends when nothing is wanted, or with no fuel
 # =====================================================
@@ -198,7 +198,7 @@ def paid_n(+n: Nat, +a: U32, +h: {Nat.is_le(n, U32.to_nat(a)) == True{} : Bool})
 def no_fuel(+n: Nat, +fuel: U32, e: {n == 0n : Nat}) -> {U32.is_zero(U32.min(U32.from_nat(n), fuel)) == True{} : Bool}:
   %Equal.sym(Nat, n, 0n, e) : {U32.is_zero(U32.min(U32.from_nat(_), fuel)) == True{} : Bool}
   +u = U32.min(U32.from_nat(0n), fuel)
-  %Va.back(u) : {U32.is_zero(_) == True{} : Bool}
+  %U321.back(u) : {U32.is_zero(_) == True{} : Bool}
   %Equal.sym(Nat, U32.to_nat(u), 0n, paid_n(0n, fuel, zero_le(U32.to_nat(fuel)))) : {U32.is_zero(U32.from_nat(_)) == True{} : Bool}
   {==}
 

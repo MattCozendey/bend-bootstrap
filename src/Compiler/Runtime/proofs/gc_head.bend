@@ -4,7 +4,7 @@
 # Bend does not count up to Cell.limit() here (K.Unfold).
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 
 def eq.cmp(+m: Nat, +x: Bool, +y: Bool) -> {Bool.and(Bool.and(Cmp.is_eq(Nat.cmp(m, m)), x), y) == Bool.and(Bool.and(Nat.is_eq(m, m), x), y) : Bool}:

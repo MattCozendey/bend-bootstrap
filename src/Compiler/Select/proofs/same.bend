@@ -9,10 +9,10 @@ import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Link/proofs/fits.bend as Fi
-import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/frag.bend as Fr
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Sl
+import ../../../Shared/proofs/u32.bend as U32
+import ../../Native/proofs/same.bend as Sam
 
 def nat(a: Nat, b: Nat, h: {Nat.is_eq(a, b) == True{} : Bool}) -> {a == b : Nat}:
   match a b:
@@ -208,7 +208,7 @@ def atom(a: Fl.Atom, b: Fl.Atom, +h: {Sl.Atom.same(a, b) == True{} : Bool}) -> {
     case Fl.Atom.imm{Fl.Val.u32{+x1}} Fl.Atom.imm{Fl.Val.nat{+n2}}:
       K.ff({Fl.Atom.imm{Fl.Val.u32{x1}} == Fl.Atom.imm{Fl.Val.nat{n2}} : Fl.Atom}, h)
     case Fl.Atom.imm{Fl.Val.u32{+x1}} Fl.Atom.imm{Fl.Val.u32{+x2}}:
-      %Fr.u32.eq(x1, x2, h) : {Fl.Atom.imm{Fl.Val.u32{x1}} == Fl.Atom.imm{Fl.Val.u32{_}} : Fl.Atom}
+      %U32.u32.eq(x1, x2, h) : {Fl.Atom.imm{Fl.Val.u32{x1}} == Fl.Atom.imm{Fl.Val.u32{_}} : Fl.Atom}
       {==}
     case Fl.Atom.imm{Fl.Val.u32{+x1}} Fl.Atom.imm{Fl.Val.word{+n2, +w2}}:
       K.ff({Fl.Atom.imm{Fl.Val.u32{x1}} == Fl.Atom.imm{Fl.Val.word{n2, w2}} : Fl.Atom}, h)
@@ -678,7 +678,7 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
     case Fl.Code.push{+f1, +as1, +c1} Fl.Code.op{+o2, +c2}:
       K.ff({Fl.Code.push{f1, as1, c1} == Fl.Code.op{o2, c2} : Fl.Code}, h)
     case Fl.Code.push{+f1, +as1, +c1} Fl.Code.push{+f2, +as2, +c2}:
-      %Fi.fn.eq(f1, f2, K.and.l(Nt.Fn.is_eq(f1, f2), Sl.Atoms.same(as1, as2) && Sl.Code.same(c1, c2), h)) : {Fl.Code.push{f1, as1, c1} == Fl.Code.push{_, as2, c2} : Fl.Code}
+      %Sam.fn.eq(f1, f2, K.and.l(Nt.Fn.is_eq(f1, f2), Sl.Atoms.same(as1, as2) && Sl.Code.same(c1, c2), h)) : {Fl.Code.push{f1, as1, c1} == Fl.Code.push{_, as2, c2} : Fl.Code}
       %atoms(as1, as2, K.and.l(Sl.Atoms.same(as1, as2), Sl.Code.same(c1, c2), K.and.r(Nt.Fn.is_eq(f1, f2), Sl.Atoms.same(as1, as2) && Sl.Code.same(c1, c2), h))) : {Fl.Code.push{f1, as1, c1} == Fl.Code.push{f1, _, c2} : Fl.Code}
       %code(c1, c2, K.and.r(Sl.Atoms.same(as1, as2), Sl.Code.same(c1, c2), K.and.r(Nt.Fn.is_eq(f1, f2), Sl.Atoms.same(as1, as2) && Sl.Code.same(c1, c2), h))) : {Fl.Code.push{f1, as1, c1} == Fl.Code.push{f1, as1, _} : Fl.Code}
       {==}
@@ -1079,7 +1079,7 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
     case Fl.Code.jump{+f1, +as1} Fl.Code.apply{+t2, +f2, +p2}:
       K.ff({Fl.Code.jump{f1, as1} == Fl.Code.apply{t2, f2, p2} : Fl.Code}, h)
     case Fl.Code.jump{+f1, +as1} Fl.Code.jump{+f2, +as2}:
-      %Fi.fn.eq(f1, f2, K.and.l(Nt.Fn.is_eq(f1, f2), Sl.Atoms.same(as1, as2), h)) : {Fl.Code.jump{f1, as1} == Fl.Code.jump{_, as2} : Fl.Code}
+      %Sam.fn.eq(f1, f2, K.and.l(Nt.Fn.is_eq(f1, f2), Sl.Atoms.same(as1, as2), h)) : {Fl.Code.jump{f1, as1} == Fl.Code.jump{_, as2} : Fl.Code}
       %atoms(as1, as2, K.and.r(Nt.Fn.is_eq(f1, f2), Sl.Atoms.same(as1, as2), h)) : {Fl.Code.jump{f1, as1} == Fl.Code.jump{f1, _} : Fl.Code}
       {==}
     case Fl.Code.jump{+f1, +as1} Fl.Code.min{+a2, +b2}:

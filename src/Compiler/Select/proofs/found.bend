@@ -5,16 +5,16 @@
 # whose two frames are in the program too, and the function tries to make a flat array first.
 
 import Base
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
-import ../../Link/proofs/homes_find.bend as Hf
 import ./raw_spec.bend as Raw
 import ./find.bend as F
 import ./walks.bend as Ws
+import ../../Native/proofs/same.bend as Sam
 
 # What is found
 # -------------
@@ -150,7 +150,7 @@ def apart.at(z: Bool, +b: Fl.Block, +h: Nt.Home, +u: Nat, +e: {Fl.Block.is_at(b,
       +q = F.at.name(b, Nt.Home.fn(h, u), e)
       +n1 = {(%q : F.T(Bool.not(Nt.Home.is_eq(h, Fn.home(_)))); no) : F.T(Bool.not(Nt.Home.is_eq(h, Fn.home(Nt.Home.fn(h, u)))))}
       +n2 = {(%home.fn(h, u) : F.T(Bool.not(Nt.Home.is_eq(h, _))); n1) : F.T(Bool.not(Nt.Home.is_eq(h, h)))}
-      +n3 = {(%Hf.home.refl(h) : F.T(Bool.not(_)); n2) : F.T(Bool.not(True{}))}
+      +n3 = {(%Sam.home.refl(h) : F.T(Bool.not(_)); n2) : F.T(Bool.not(True{}))}
       K.ff({True{} == False{} : Bool}, n3)
 
 def find.none(bs: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat, +a: F.T(Apart(bs, h))) -> {Fl.Block.find(bs, Nt.Home.fn(h, u)) == None{} : Maybe<&2, Fl.Block>}:

@@ -5,7 +5,7 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../solver_contract/spec.bend as Contract
 import ../../spec.bend as D
 import ../laws.bend as L
@@ -13,7 +13,7 @@ import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../rest.bend as Y
-import ../../../Compiler/shared/wasm/numop.bend as Q
+import ../../../Shared/proofs/numop.bend as Q
 import ./solver_closed.bend as Cl
 import ./read_letter.bend as Rl
 import ./solver_check.bend as Ck

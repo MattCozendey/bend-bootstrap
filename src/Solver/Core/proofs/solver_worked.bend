@@ -19,8 +19,8 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/shared.bend as Sd
 import ../laws.bend as L
 import ../rest.bend as Y
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
 
 # The work with the core that stays
 # =================================

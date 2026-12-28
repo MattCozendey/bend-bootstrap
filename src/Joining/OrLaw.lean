@@ -282,8 +282,8 @@ theorem law_no_other_failure (hc : Book.Sound B) (hB : Trusted B)
   have hT := hB.types
   have ⟨wt, lv⟩ := hc
   have cl := lv.1
-  have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec_3a_no__other__failure») (by simp [laws])
-  simp [Rename.term, «trustedVersion.Compiler_2f_spec_3a_no__other__failure»] at h0
+  have h0 := hB.law (l := «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_no__other__failure») (by simp [laws])
+  simp [Rename.term, «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_no__other__failure»] at h0
   have h1 := Typed.app (Typed.app (Typed.app (Typed.app (Typed.app h0 (typed_bytes hT cl (bs := p)))
     (typed_bytes hT cl (bs := i))) (typed_nat hT cl (n := n))) (typed_bytes hT cl (bs := o)))
     (typed_bits hT cl (n := 64) (v := m.toNat))
@@ -293,7 +293,7 @@ theorem law_no_other_failure (hc : Book.Sound B) (hB : Trusted B)
   have h2 := Typed.app h1 (runs_rfl hc hg' (T := maybeList))
   simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, ren_bytes, sub_nat, ren_nat,
     sub_bits, ren_bits] at h2
-  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_spec_3a_no__other__failure» (by simp [laws])
+  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_no__other__failure» (by simp [laws])
   have hN : Typed B [] (Ref "Nat") T2 := by
     have := Typed.ref (Γ := []) (σ := Var) (hT «evalVersion.Nat» (by simp [baseTypes]))
     simpa [sub_var, «evalVersion.Nat»] using this
@@ -353,8 +353,8 @@ theorem law_in_subset (hc : Book.Sound B) (hB : Trusted B)
   have hT := hB.types
   have ⟨wt, lv⟩ := hc
   have cl := lv.1
-  have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec_3a_in__subset») (by simp [laws])
-  simp [Rename.term, «trustedVersion.Compiler_2f_spec_3a_in__subset»] at h0
+  have h0 := hB.law (l := «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_in__subset») (by simp [laws])
+  simp [Rename.term, «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_in__subset»] at h0
   have h1 := Typed.app (Typed.app (Typed.app (Typed.app h0 (typed_nat hT cl (n := f)))
     (typed_bytes hT cl (bs := p))) (typed_bytes hT cl (bs := i))) (typed_engine hB cl (e := e))
   simp [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren] at h1
@@ -364,7 +364,7 @@ theorem law_in_subset (hc : Book.Sound B) (hB : Trusted B)
   have h2 := Typed.app h1 (runs_rfl hc hr' (T := Ref (impl "Wasm.Outcome")))
   simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, ren_bytes, sub_nat, ren_nat,
     sub_engine, ren_engine] at h2
-  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_spec_3a_in__subset» (by simp [laws])
+  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_in__subset» (by simp [laws])
   have pa : ∀ a ∈ [(Q2, Form.nat f), (Q2, bytes p), (Q2, bytes i), (Q2, engineOf e), (Q1, Rfl)], Plain a.2 := by
     simp [plain_nat, plain_bytes, plain_engine, Plain.rfl]
   exact not_empty hc hB (closed_call pa) (live_call' hd pa) h2
@@ -387,8 +387,8 @@ theorem law_enough_memory (hc : Book.Sound B) (hB : Trusted B)
   have hT := hB.types
   have ⟨wt, lv⟩ := hc
   have cl := lv.1
-  have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec_3a_enough__memory») (by simp [laws])
-  simp [Rename.term, «trustedVersion.Compiler_2f_spec_3a_enough__memory»] at h0
+  have h0 := hB.law (l := «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_enough__memory») (by simp [laws])
+  simp [Rename.term, «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_enough__memory»] at h0
   have h1 := Typed.app (Typed.app (Typed.app (Typed.app (Typed.app h0 (typed_bytes hT cl (bs := p)))
     (typed_bytes hT cl (bs := i))) (typed_nat hT cl (n := n))) (typed_bytes hT cl (bs := o)))
     (typed_bits hT cl (n := 64) (v := m.toNat))
@@ -404,7 +404,7 @@ theorem law_enough_memory (hc : Book.Sound B) (hB : Trusted B)
   have h3 := Typed.app h2 (runs_rfl hc hb' (T := Ref "Bool"))
   simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_bytes, ren_bytes, sub_nat, ren_nat,
     sub_bits, ren_bits] at h3
-  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_spec_3a_enough__memory» (by simp [laws])
+  obtain ⟨d, hd, -⟩ := hB.declares «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_enough__memory» (by simp [laws])
   have hN : Typed B [] (Ref "Nat") T2 := by
     have := Typed.ref (Γ := []) (σ := Var) (hT «evalVersion.Nat» (by simp [baseTypes]))
     simpa [sub_var, «evalVersion.Nat»] using this

@@ -5,8 +5,8 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/Link/proofs/num_nat.bend as Nt
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/nat.bend as Nt
 import ../../spec.bend as D
 import ../ones.bend as On
 import ../shelf.bend as Sh

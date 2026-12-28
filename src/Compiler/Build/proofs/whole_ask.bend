@@ -23,7 +23,7 @@ import ../../Naive/spec.bend as Sp
 import ../../Naive/turns.bend as Nu
 import ../../Naive/proofs/bytes.bend as By
 import ../../Facts/impl.bend as F
-import ../../shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Bd
 import ./whole_bytes.bend as B
 import ./whole_facts.bend as Wa

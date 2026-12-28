@@ -1,5 +1,5 @@
 import Base
-import ../Wasm/shared/shared/num/float.bend as Fl
+import ./num/float.bend as Fl
 
 # The arithmetic of F32
 # =====================

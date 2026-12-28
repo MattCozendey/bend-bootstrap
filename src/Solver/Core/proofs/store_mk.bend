@@ -2,12 +2,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/host.bend as Ho
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ./array.bend as Ar
 import ./places.bend as P
@@ -23,6 +21,7 @@ import ./rows_base.bend as Rs
 import ./store_fill.bend as Fi
 
 import ./store_grow.bend as Gr
+import ../../../Shared/proofs/u32.bend as U321
 
 # A term is made
 # ==============
@@ -156,7 +155,7 @@ def nz_nat(+q: Nat, fq: {N.fits(32n, q) == True{} : Bool}, h: {Nat.is_lt(0n, q) 
     case 0n:
       K.ff({U32.is_zero(U.U(0n)) == False{} : Bool}, h)
     case 1n+p:
-      Ix.succ.zero(p, fq)
+      U321.succ.zero(p, fq)
 
 # the room for a row more
 def room_one(+q: Nat, +left: U32, +z: Nat, nz: {U32.is_zero(left) == False{} : Bool}, h: {Nat.is_le(Nat.add(q, U32.to_nat(left)), z) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n+q, U32.to_nat(U32.sub(left, 1))), z) == True{} : Bool}:
@@ -212,7 +211,7 @@ def next_read(
   Next{
     (%Equal.sym(Bool, Mg.Ref.is_new(o), False{}, nn) : {o == St.Place(M, _, w) : U32}; ez),
     (%Equal.sym(Bool, Mg.Ref.is_new(o), False{}, nn) : {S.Ref.at(o) == U.U(St.PlaceN(M, _, w)) : U32}; %Equal.sym(U32, o, U.U(q), ez) : {S.Ref.at(_) == U.U(q) : U32}; Rb.at_b(U.U(q), sh)),
-    (%Equal.sym(U32, o, U.U(q), ez) : {U32.is_zero(S.Ref.at(_)) == False{} : Bool}; %Equal.sym(U32, S.Ref.at(U.U(q)), U.U(q), Rb.at_b(U.U(q), sh)) : {U32.is_zero(_) == False{} : Bool}; Ix.succ.zero(St.Nb(w), P.fits_below(q, P.Pow(d), hq, Kp.pow_fits(d, hd)))),
+    (%Equal.sym(U32, o, U.U(q), ez) : {U32.is_zero(S.Ref.at(_)) == False{} : Bool}; %Equal.sym(U32, S.Ref.at(U.U(q)), U.U(q), Rb.at_b(U.U(q), sh)) : {U32.is_zero(_) == False{} : Bool}; U321.succ.zero(St.Nb(w), P.fits_below(q, P.Pow(d), hq, Kp.pow_fits(d, hd)))),
     (%Equal.sym(Bool, Mg.Ref.is_new(o), False{}, nn) : {U.U(q) == U.U(St.PlaceN(M, _, w)) : U32}; {==}),
     nn,
     K.lt.pred(St.Nb(w), P.Pow(d), hq),
@@ -276,7 +275,6 @@ def next_ok(
         (%Equal.sym(Mg.Rows, u, w, eu) : {n == U.U(St.Next(St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), _)) : U32}; en), nw,
         (%Equal.sym(Mg.Rows, u, w, eu) : {Nat.is_le(Nat.add(St.Next(St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), _), U32.to_nat(left)), P.Pow(d)) == True{} : Bool}; ro), nz,
         (%Equal.sym(Mg.Rows, u, w, eu) : {Mode(St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), _) == True{} : Bool}; mode_of(c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, ml)), m, a, b, c3)
-
 
 # a row of the book has parts and a chain of the book
 def old4(+a: U32, +b: U32, +c: U32, +f: U32, h: {Mg.Ref.is_new(U32.or(a, U32.or(b, c))) == False{} : Bool}, g: {Mg.Ref.is_new(f) == False{} : Bool}) -> {Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, f)))) == False{} : Bool}:

@@ -2,13 +2,10 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/proofs/num_hash.bend as Nh
-import ../../../Compiler/Link/proofs/num_nat.bend as Nn
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as Nu
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Shared/proofs/nat.bend as Nn
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as Nu
+import ../../../Shared/proofs/numop.bend as Q
 import ../../spec.bend as D
 import ../ones.bend as On
 import ../rest.bend as Y
@@ -33,6 +30,9 @@ import ./solver_page.bend as P
 import ./solver_rows.bend as Rw
 import ./solver_core.bend as Co
 import ./solver_every.bend as E
+import ../../../Shared/order.bend as Ord
+import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/order.bend as Ord1
 
 # The states of a question over the pages, without the glances
 # ============================================================
@@ -52,7 +52,7 @@ def Defs() -> Data:
 # the fuel pays for the defs of the part r, or it is the most that there is
 type Pays<-mx: U32, -book: Defs(), -r: Names()> is Data:
   Pays.least{h: Go.Le(Nat.add(U32.to_nat(2048), List.length(&2, Bk.Def, D.Defs.keep(book, r))), U32.to_nat(mx))}
-  Pays.most{e: {mx == Lk.Page.never() : U32}}
+  Pays.most{e: {mx == Ord.Page.never() : U32}}
 
 def pays_of(-mx: U32, -book: Defs(), -r: Names(), h: Sl.Pays(mx, List.length(&2, Bk.Def, D.Defs.keep(book, r)))) -> Pays<mx, book, r>:
   match h:
@@ -61,8 +61,8 @@ def pays_of(-mx: U32, -book: Defs(), -r: Names(), h: Sl.Pays(mx, List.length(&2,
     case Inr{e}:
       Pays.most{e}
 
-def big_most(+mx: U32, +em: {mx == Lk.Page.never() : U32}, -c: V.Part) -> Go.Big(U32.to_nat(mx), c):
-  +m => h => _ => (%Ix.to.from(m, h) : Go.Le(_, U32.to_nat(mx)); Q.le.nat(U32.from_nat(m), mx, (%Equal.sym(U32, mx, Lk.Page.never(), em) : {U32.is_le(U32.from_nat(m), _) == True{} : Bool}; Nh.never.le(U32.from_nat(m)))))
+def big_most(+mx: U32, +em: {mx == Ord.Page.never() : U32}, -c: V.Part) -> Go.Big(U32.to_nat(mx), c):
+  +m => h => _ => (%U321.to.from(m, h) : Go.Le(_, U32.to_nat(mx)); Q.le.nat(U32.from_nat(m), mx, (%Equal.sym(U32, mx, Ord.Page.never(), em) : {U32.is_le(U32.from_nat(m), _) == True{} : Bool}; Ord1.never.le(U32.from_nat(m)))))
 
 def big(+mx: U32, +book: Defs(), +r: Names(), +c: V.Part, h: Pays<mx, book, r>, +hc: Go.Le(V.Part.size(c), List.length(&2, Bk.Def, D.Defs.keep(book, r)))) -> Go.Big(U32.to_nat(mx), c):
   match h:
@@ -76,7 +76,7 @@ def big(+mx: U32, +book: Defs(), +r: Names(), +c: V.Part, h: Pays<mx, book, r>, 
 def one_le(+mx: U32, +book: Defs(), +r: Names(), h: Pays<mx, book, r>) -> Go.Le(1n, U32.to_nat(mx)):
   match h:
     case Pays.most{+em}:
-      Q.le.nat(1, mx, (%Equal.sym(U32, mx, Lk.Page.never(), em) : {U32.is_le(1, _) == True{} : Bool}; Nh.never.le(1)))
+      Q.le.nat(1, mx, (%Equal.sym(U32, mx, Ord.Page.never(), em) : {U32.is_le(1, _) == True{} : Bool}; Ord1.never.le(1)))
     case Pays.least{h}:
       +n = List.length(&2, Bk.Def, D.Defs.keep(book, r))
       K.le.trans(1n, Nat.add(U32.to_nat(2048), n), U32.to_nat(mx), Pc.two_less(1n, 0n, U32.to_nat(2048), n, Q.le.nat(1, 2048, {==}), K.le.of_zero(n)), h)

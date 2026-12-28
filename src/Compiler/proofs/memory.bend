@@ -20,7 +20,6 @@ import ../Naive/proofs/peak.bend as Pk
 import ../Native/impl.bend as Nt
 import ../Flow/spec.bend as Fs
 import ../Select/proofs/spec.bend as Ss
-import ../Link/spec.bend as Ls
 import ../Build/program.bend as Pr
 import ../Drive/proofs/prog_room.bend as Ro
 import ./answers.bend as An
@@ -28,6 +27,7 @@ import ./arith.bend as Ar
 import ./big.bend as Bg
 import ./core.bend as Co
 import ../Select/proofs/join_laws.bend as RunsFill
+import ../Runtime/program.bend as Rup
 
 # Numbers
 # -------
@@ -129,7 +129,7 @@ def Enough(+p: Fs.Prog, +i: An.Bytes(), +rs: List<&2, An.Bytes()>, +m: Word(64n)
 def low.all(+p: Fs.Prog, +i: An.Bytes(), +rs: List<&2, An.Bytes()>, +m: Word(64n), +tr: Sn.Session.Trace, no: @+f: Nat -> {Co.Low(f, p, i, An.used(rs, An.reqs(tr)), m, Nil{}) != Nt.End.memory{} : Nt.End},
   h: Co.Lows(p, i, An.used(rs, An.reqs(tr)), tr)) -> Enough(p, i, rs, m, tr):
   (+f, k) = h
-  (f, An.same.run(f, Ls.Source.program(Ss.Prog.source(p)), i, rs, Nat.min(Word.to_nat(64n, m), 65536n), Nil{}, tr, decide(Co.Low(f, p, i, An.used(rs, An.reqs(tr)), m, Nil{}), tr, k(m, Nil{}), no(f))))
+  (f, An.same.run(f, Rup.Source.program(Ss.Prog.source(p)), i, rs, Nat.min(Word.to_nat(64n, m), 65536n), Nil{}, tr, decide(Co.Low(f, p, i, An.used(rs, An.reqs(tr)), m, Nil{}), tr, k(m, Nil{}), no(f))))
 
 # The program of a book
 # ---------------------

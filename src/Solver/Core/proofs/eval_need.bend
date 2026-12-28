@@ -4,11 +4,10 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Prims/proofs/kit.bend as Pk
-import ../../../Compiler/shared/wasm/kit.bend as Kt
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/access.bend as Ac
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../eval.bend as E
 import ./meaning.bend as Mg
@@ -25,6 +24,7 @@ import ./eval_store.bend as Es
 import ./eval_job.bend as J
 import ./eval_at.bend as A
 import ./eval_tree.bend as T
+import ../../../Shared/proofs/double.bend as Dou
 
 # A λ-match on its argument
 # =========================
@@ -297,7 +297,7 @@ def three(n: Nat, hf: {N.fits(32n, n) == True{} : Bool}, h: {U32.is_lt(U.U(n), 3
 
 def quan_three(+q: U32, h: {U32.is_lt(q, 3) == True{} : Bool}) -> {S.Quan.of(q) == q : U32}:
   %Bi.u_of(q) : {S.Quan.of(_) == _ : U32}
-  three(U32.to_nat(q), Ac.fits.u32(q), (%Equal.sym(U32, U.U(U32.to_nat(q)), q, Bi.u_of(q)) : {U32.is_lt(_, 3) == True{} : Bool}; h))
+  three(U32.to_nat(q), Dou.fits.u32(q), (%Equal.sym(U32, U.U(U32.to_nat(q)), q, Bi.u_of(q)) : {U32.is_lt(_, 3) == True{} : Bool}; h))
 
 def le_tight(-a: Nat, -b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, e: {b == 0n : Nat}) -> {Nat.is_le(a, 0n) == True{} : Bool}:
   %e : {Nat.is_le(a, _) == True{} : Bool}
@@ -396,7 +396,7 @@ def left_u(+n: Nat, +g: Nat, +mx: Nat, +max: U32, em: {Nat.add(n, g) == mx : Nat
 def lt_nat(+a: Nat, +K: U32, ha: {N.fits(32n, a) == True{} : Bool}) -> {U32.is_lt(U.U(a), K) == Nat.is_lt(a, U32.to_nat(K)) : Bool}:
   %Bi.u_of(K) : {U32.is_lt(U.U(a), _) == Nat.is_lt(a, U32.to_nat(K)) : Bool}
   %Kt.lt.cmp(a, U32.to_nat(K)) : {U32.is_lt(U.U(a), U.U(U32.to_nat(K))) == _ : Bool}
-  Equal.cong(Cmp, Bool, x => Cmp.is_lt(x), U32.cmp(U.U(a), U.U(U32.to_nat(K))), Nat.cmp(a, U32.to_nat(K)), U.cmp(a, U32.to_nat(K), ha, Ac.fits.u32(K)))
+  Equal.cong(Cmp, Bool, x => Cmp.is_lt(x), U32.cmp(U.U(a), U.U(U32.to_nat(K))), Nat.cmp(a, U32.to_nat(K)), U.cmp(a, U32.to_nat(K), ha, Dou.fits.u32(K)))
 
 def less_u(+a: Nat, +b: Nat, +K: U32, ha: {N.fits(32n, a) == True{} : Bool}, hb: {N.fits(32n, b) == True{} : Bool}, le: {Nat.is_le(a, b) == True{} : Bool}, h: {U32.is_lt(U.U(b), K) == True{} : Bool}) -> {U32.is_lt(U.U(a), K) == True{} : Bool}:
   %Equal.sym(Bool, U32.is_lt(U.U(a), K), Nat.is_lt(a, U32.to_nat(K)), lt_nat(a, K, ha)) : {_ == True{} : Bool}
@@ -513,7 +513,7 @@ def need_suc(
       +tr: Sl.Tight(R) = (%Pa.loose_sucs(U32.to_nat(max), Nu.Sn(), Nu.Un(), R) : {_ == 0n : Nat}; (%eX : Sl.Tight(_); tx))
       +mx = U32.to_nat(max)
       +emax: {max == U.U(mx) : U32} = Equal.sym(U32, U.U(mx), max, Bi.u_of(max))
-      +hm = Ac.fits.u32(max)
+      +hm = Dou.fits.u32(max)
       +Z = Sp.Calls(J.Con1(q, Nu.Sucs(mx, R), YS), Ev.Term.subst(Tt, ES, 0n))
       suc_run(c, w, m, ok, hc, T0, t0, h, xs, t, l, ys, H, XS, Tt, ES, YS, q, he, X, J.Walk{pt, pl, cv, qw}, hq, ps, f, a, A, pa, eT, x, px, tx, ek, mx, max, emax, hm,
         Kt.and.r(Bool.not(U32.is_zero(max)), U32.is_lt(max, 2147483648), o), rr, R, pr, tr, eX, E.Run.go(S.Steps.of(t), E.Run{0n, St.st(m), t, t, 0}, max),

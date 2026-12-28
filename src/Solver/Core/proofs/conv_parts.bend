@@ -8,11 +8,10 @@ import ../../../Theory/proofs/par.bend as Pr
 import ../../../Theory/proofs/meta_par.bend as MP
 import ../../../Theory/proofs/meta_fits.bend as MF
 import ../../../Theory/proofs/meta_conv.bend as MC
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/numop.bend as Nq
-import ../../../Compiler/shared/wasm/sums.bend as Us
-import ../../../Compiler/Link/proofs/num_nat.bend as Nn
-import ../../../Compiler/Link/proofs/num_long.bend as Nl
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as Nq
+import ../../../Shared/proofs/sums.bend as Us
+import ../../../Shared/proofs/nat.bend as Nn
 import ../store.bend as S
 import ../eval.bend as E
 import ../conv.bend as Cv
@@ -23,6 +22,7 @@ import ./store.bend as Sl
 import ./subst.bend as Su
 import ./conv_ask.bend as Ca
 import ./conv_open.bend as Co
+import ../../../Shared/proofs/order.bend as Ord
 
 # Two terms of one kind
 # =====================
@@ -205,10 +205,10 @@ def lt_nat(+a: U32, +b: U32, -y: Bool, e: {U32.is_lt(a, b) == y : Bool}) -> {Nat
 def min_if(+a: U32, +b: U32, y: Bool, +e: {U32.is_lt(a, b) == y : Bool}) -> {U32.to_nat(U32.min(a, b)) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}:
   match y:
     case True{}:
-      %Equal.sym(U32, U32.min(a, b), a, Nl.min.lt(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}
+      %Equal.sym(U32, U32.min(a, b), a, Ord.min.lt(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}
       Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(a), nmin_lt(U32.to_nat(a), U32.to_nat(b), K.lt.weak(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, True{}, e))))
     case False{}:
-      %Equal.sym(U32, U32.min(a, b), b, Nl.min.no(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}
+      %Equal.sym(U32, U32.min(a, b), b, Ord.min.no(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}
       Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(b), nmin_no(U32.to_nat(a), U32.to_nat(b), K.lt.not(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, False{}, e))))
 
 def min_to(+a: U32, +b: U32) -> {U32.to_nat(U32.min(a, b)) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}:

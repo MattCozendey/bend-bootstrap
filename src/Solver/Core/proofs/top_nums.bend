@@ -1,18 +1,17 @@
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/half.bend as H
-import ../../../Compiler/shared/wasm/word.bend as W
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/host.bend as Ho
-import ../../../Compiler/shared/wasm/access.bend as A
-import ../../../Compiler/shared/wasm/index.bend as Ix
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/half.bend as H
+import ../../../Shared/proofs/word.bend as W
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ./array.bend as Ar
 import ./places.bend as P
 import ./state.bend as St
 import ./store_loose.bend as Lo
+import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/double.bend as Dou
 
 # Numbers of 32 bits as naturals, for the top of the proof
 # ========================================================
@@ -24,7 +23,7 @@ def u_nat(x: U32) -> {U.U(U32.to_nat(x)) == x : U32}:
         Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w)))
 
 def nat_u(+n: Nat, +h: {N.fits(32n, n) == True{} : Bool}) -> {U32.to_nat(U.U(n)) == n : Nat}:
-  Ix.to.from(n, h)
+  U321.to.from(n, h)
 
 def to_inj(+x: U32, +y: U32, h: {U32.to_nat(x) == U32.to_nat(y) : Nat}) -> {x == y : U32}:
   Equal.trans(U32, x, U.U(U32.to_nat(x)), y, Equal.sym(U32, U.U(U32.to_nat(x)), x, u_nat(x)),
@@ -42,7 +41,7 @@ def add_nat(+x: U32, +y: U32, h: {H.carry(x, y) == False{} : Bool}) -> K.P2({N.f
   +a = U32.to_nat(x)
   +b = U32.to_nat(y)
   +f = not_f(N.fits(32n, Nat.add(a, b)),
-    (%U.carry(a, b, A.fits.u32(x), A.fits.u32(y)) : {_ == False{} : Bool};
+    (%U.carry(a, b, Dou.fits.u32(x), Dou.fits.u32(y)) : {_ == False{} : Bool};
      %Equal.sym(U32, U.U(a), x, u_nat(x)) : {H.carry(_, U.U(b)) == False{} : Bool};
      %Equal.sym(U32, U.U(b), y, u_nat(y)) : {H.carry(x, _) == False{} : Bool};
      h : {Bool.not(N.fits(32n, Nat.add(a, b))) == False{} : Bool}))
@@ -140,7 +139,7 @@ def next_lt(+lo: U32, +hi: U32, +n: Nat, d: Ends<lo, hi>, h: {Nat.is_lt(n, U32.t
 def next_nat(+lo: U32, +hi: U32, +d: Ends<lo, hi>, +g: U32, h: {Nat.is_lt(U32.to_nat(g), U32.to_nat(lo)) == True{} : Bool}) -> {U32.to_nat(Next(g)) == Even2(U32.to_nat(g)) : Nat}:
   +n = U32.to_nat(g)
   %Equal.sym(U32, Next(g), U.U(Even2(n)), next_u(g)) : {U32.to_nat(_) == Even2(n) : Nat}
-  nat_u(Even2(n), N.fits.le(32n, Even2(n), U32.to_nat(hi), K.lt.weak(Even2(n), U32.to_nat(hi), next_lt(lo, hi, n, d, h)), A.fits.u32(hi)))
+  nat_u(Even2(n), N.fits.le(32n, Even2(n), U32.to_nat(hi), K.lt.weak(Even2(n), U32.to_nat(hi), next_lt(lo, hi, n, d, h)), Dou.fits.u32(hi)))
 
 def next_more.of(+lo: U32, +hi: U32, d: Ends<lo, hi>, +g: U32, h: {U32.is_lt(g, lo) == True{} : Bool}) -> {St.Lt(g, Next(g)) == True{} : Bool}:
   %Equal.sym(Nat, U32.to_nat(Next(g)), Even2(U32.to_nat(g)), next_nat(lo, hi, d, g, Q.lt.nat(g, lo, h))) : {Nat.is_lt(U32.to_nat(g), _) == True{} : Bool}
@@ -190,7 +189,7 @@ def pow_fits(+d: Nat, +h: {Nat.is_le(d, 24n) == True{} : Bool}) -> {N.fits(32n, 
           Equal.sym(Nat, Nat.add(Nat.add(d, r), 7n), Nat.add(d, Nat.add(r, 7n)), K.add.assoc(d, r, 7n)),
           Equal.cong(Nat, Nat, n => Nat.add(n, 7n), Nat.add(d, r), 24n, K.le.sub(d, 24n, h)))))
     : {Nat.add(Nat.add(d, 1n), Nat.add(r, 7n)) == 32n : Nat}) : {N.fits(_, Q.times2(d, 1n)) == True{} : Bool}
-  N.fits.more(Nat.add(d, 1n), Nat.add(r, 7n), Q.times2(d, 1n), A.fits.times2(d, 1n, 1n, {==}))
+  N.fits.more(Nat.add(d, 1n), Nat.add(r, 7n), Q.times2(d, 1n), Dou.fits.times2(d, 1n, 1n, {==}))
 
 def min_le.if(b: Bool, +x: Word(32n), +y: Word(32n), e: {U32.is_lt(U32{x}, U32{y}) == b : Bool}) -> {Nat.is_le(U32.to_nat(Bool.pick(U32, b, U32{x}, U32{y})), U32.to_nat(U32{y})) == True{} : Bool}:
   match b:

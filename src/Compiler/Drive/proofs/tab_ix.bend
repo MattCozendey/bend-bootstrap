@@ -5,8 +5,8 @@
 
 import Base
 import ../../Naive/proofs/kit.bend as K
-import ../../shared/wasm/divide.bend as Dv
-import ../../shared/wasm/kit.bend as Wk
+import ../../../Shared/proofs/divide.bend as Dv
+import ../../../Shared/proofs/kit.bend as Wk
 import ../impl.bend as Dr
 
 # Numbers

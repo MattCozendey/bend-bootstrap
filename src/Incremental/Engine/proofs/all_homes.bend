@@ -6,17 +6,17 @@
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/Link/numbers.bend as Nb
-import ../../../Compiler/Link/proofs/num_order.bend as O
-import ../../../Compiler/Link/proofs/num_sorted.bend as S
-import ../../../Compiler/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Link/proofs/num_members.bend as Mb
-import ../../../Compiler/Link/proofs/num_again.bend as Ag
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Compiler/Wasm/Link/numbers.bend as Nb
+import ../../../Compiler/Wasm/Link/proofs/num_sorted.bend as S
+import ../../../Compiler/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Compiler/Wasm/Link/proofs/num_members.bend as Mb
+import ../../../Compiler/Wasm/Link/proofs/num_again.bend as Ag
 import ./turns.bend as Tn
 import ./laws.bend as La
 import ./turn_homes.bend as Th
+import ../../../Shared/proofs/order.bend as Ord
 
 def Parts() -> Data:
   List<&2, Nb.Part>
@@ -26,8 +26,8 @@ def Parts() -> Data:
 
 # a home that comes after p is not p
 def over(+p: Nb.Part, +y: Nb.Part, h: {G.cmp(p, y) == LT{} : Cmp}) -> {Nb.Home.is_eq(G.home(y), G.home(p)) == False{} : Bool}:
-  %Equal.sym(Cmp, G.cmp(y, p), O.flip(G.cmp(p, y)), G.flip(p, y)) : {Cmp.is_eq(_) == False{} : Bool}
-  %Equal.sym(Cmp, G.cmp(p, y), LT{}, h) : {Cmp.is_eq(O.flip(_)) == False{} : Bool}
+  %Equal.sym(Cmp, G.cmp(y, p), Ord.flip(G.cmp(p, y)), G.flip(p, y)) : {Cmp.is_eq(_) == False{} : Bool}
+  %Equal.sym(Cmp, G.cmp(p, y), LT{}, h) : {Cmp.is_eq(Ord.flip(_)) == False{} : Bool}
   {==}
 
 # no home of ps is among qs
@@ -87,7 +87,7 @@ def set.end(ps: Parts(), +y: Nb.Part, b: Before(ps, y)) -> {Lk.Sorted.set(~Nb.Pa
       {==}
     case Con{+x, +rest}:
       (bx, br) = b
-      %Equal.sym(Cmp, G.cmp(y, x), GT{}, Equal.trans(Cmp, G.cmp(y, x), O.flip(G.cmp(x, y)), GT{}, G.flip(x, y), Equal.cong(Cmp, Cmp, k => O.flip(k), G.cmp(x, y), LT{}, bx))) :
+      %Equal.sym(Cmp, G.cmp(y, x), GT{}, Equal.trans(Cmp, G.cmp(y, x), Ord.flip(G.cmp(x, y)), GT{}, G.flip(x, y), Equal.cong(Cmp, Cmp, k => Ord.flip(k), G.cmp(x, y), LT{}, bx))) :
         {Lk.Sorted.set.if(Nb.Part, _, y, x, rest, u => Lk.Sorted.set(~Nb.Part, ~G.cmp, rest, y)) == Con{x, List.append(&2, Nb.Part, rest, [y])} : Parts()}
       Equal.cong(Parts(), Parts(), t => Con{x, t}, Lk.Sorted.set(~Nb.Part, ~G.cmp, rest, y), List.append(&2, Nb.Part, rest, [y]), set.end(rest, y, br))
 

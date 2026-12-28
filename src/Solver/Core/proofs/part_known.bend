@@ -9,7 +9,7 @@ import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Theory/proofs/part_live.bend as Pl
 import ../../../Theory/proofs/part_typed.bend as Pt
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Compiler/Names/proof.bend as Np
 import ../../spec.bend as D
 import ../laws.bend as L

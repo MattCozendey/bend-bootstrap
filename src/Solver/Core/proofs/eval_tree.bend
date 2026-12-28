@@ -3,12 +3,10 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/subst.bend as Sb
-import ../../../Compiler/shared/wasm/kit.bend as Kt
-import ../../../Compiler/shared/wasm/num.bend as N
-import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/shared/wasm/index.bend as Ix
-import ../../../Compiler/shared/wasm/access.bend as Ac
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../eval.bend as E
 import ./meaning.bend as Mg
@@ -21,6 +19,8 @@ import ./eval_runs.bend as Rn
 import ./eval_store.bend as Es
 import ./eval_job.bend as J
 import ./eval_at.bend as A
+import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/double.bend as Dou
 
 # The walk of a case tree
 # =======================
@@ -45,12 +45,12 @@ def env_get(n: Nat, -c: St.Ctx, -w: Mg.Rows, l: List<&2, U32>, ES: List<&2, Bk.T
     case 1n++p Con{+x, +rest} Con{X, +more}:
       Su.Both{px, r} = pl
       %Equal.sym(Bool, U32.is_zero(U.U(1n+p)), False{}, Bi.zero_u(p, hf)) : Good(c, w, E.Env.get.go(Con{x, rest}, _, U.U(1n+p)), Ev.Env.sub(more, p))
-      %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), Ix.succ.pred(p)) : Good(c, w, E.Env.get(rest, _), Ev.Env.sub(more, p))
+      %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), U321.succ.pred(p)) : Good(c, w, E.Env.get(rest, _), Ev.Env.sub(more, p))
       env_get(p, c, w, rest, more, N.fits.pred(32n, p, hf), h, r)
 
 def env_at(-c: St.Ctx, -w: Mg.Rows, +i: U32, +l: List<&2, U32>, +ES: List<&2, Bk.Term>, h: {Nat.is_lt(U32.to_nat(i), List.length(&2, Bk.Term, ES)) == True{} : Bool}, pl: Su.Env(c, w, l, ES)) -> Good(c, w, E.Env.get(l, i), Ev.Env.sub(ES, U32.to_nat(i))):
   %Bi.u_of(i) : Good(c, w, E.Env.get(l, _), Ev.Env.sub(ES, U32.to_nat(i)))
-  env_get(U32.to_nat(i), c, w, l, ES, Ac.fits.u32(i), h, pl)
+  env_get(U32.to_nat(i), c, w, l, ES, Dou.fits.u32(i), h, pl)
 
 def kind_of(+t: U32, +k: U32, h: {S.Ref.is(t, k) == True{} : Bool}) -> {Mg.Knd(t) == U32.to_nat(k) : Nat}:
   Equal.cong(U32, Nat, x => U32.to_nat(x), S.Ref.kind(t), k, Q.eq.of(S.Ref.kind(t), k, h))

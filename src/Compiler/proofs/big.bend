@@ -11,7 +11,7 @@ import Base
 import ../Naive/proofs/kit.bend as K
 import ../Naive/proofs/lin.bend as Li
 import ../Naive/proofs/size.bend as Si
-import ../shared/wasm/half.bend as H
+import ../../Shared/proofs/half.bend as H
 import ../Runtime/proofs/gc_num.bend as Nm
 
 # Counting

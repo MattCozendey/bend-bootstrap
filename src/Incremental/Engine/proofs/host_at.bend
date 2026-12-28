@@ -6,9 +6,9 @@
 # the same, or what it had (New).
 
 import Base
-import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/impl.bend as Lk
-import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Shared/proofs/kit.bend as K
 import ../spec.bend as Sp
 
 def Bs() -> Data:
