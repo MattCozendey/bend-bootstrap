@@ -422,7 +422,7 @@ def Norm(n: Nat, q: Q, +t: U32) -> Q & U32:
 # the normal form of t, or t when that takes too many steps
 def Q.norm(q: Q, +t: U32) -> Q & U32:
   On(Q & U32, Q.get(q, Reg.norm()), q => +most =>
-  On(Q & U32, Within(q, most, q => Norm(40n, q, t)), q => +r =>
+  On(Q & U32, Within(q, most, q => Norm(200n, q, t)), q => +r =>
   If(Q & U32, is_some(r), q,
     q => (q, r),
     q => On(Q & U32, Q.get(q, Reg.ask()), q => +ask =>
