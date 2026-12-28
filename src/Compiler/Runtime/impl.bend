@@ -1039,13 +1039,14 @@ def Fun.array.fill() -> Nt.Fun:
   Def(Rt.array.fill(), 4n, Eq(a, e, Ret(Nt.Wd.num{0n}), If1(Nt.Test.ptr{}, v, Fill.widths([5n, 2n, 4n, 3n, 1n, 6n, 7n, 8n], v, a, e, r, slow),
     Eq(r, N(1n), Lt(e, Plus(a, N(4n)), one, four), slow))))
 
-# b, n, t: the block at b of n elements of the shape t, which it has
+# b, n, t: the block at b of n elements of the shape t, which it has without the bit u, as every element
+# shares it
 def Fun.array.seal() -> Nt.Fun:
   +b = L(0n)
   +n = L(1n)
   +t = L(2n)
   +p = Plus(b, N(2n))
-  Def(Rt.array.seal(), 3n, Put(b, Num(p), Put(Plus(b, N(1n)), n, Put(p, Nt.Exp.op{Nt.Op.move{}, t, b},
+  Def(Rt.array.seal(), 3n, Put(b, Num(p), Put(Plus(b, N(1n)), n, Put(p, Op1(Nt.Op.share{}, Nt.Exp.op{Nt.Op.move{}, t, b}),
     Nt.Ins.call{Rt.array.take(), [b, Block.size(Shape.width(t), n)], Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, p, n}}}))))
 
 # b, size: the size words at b, which Rt.array.room gave, are no free room any more. What is left of

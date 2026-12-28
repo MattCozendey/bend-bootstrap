@@ -137,6 +137,6 @@ def count.of(x: U32, +n: Nat, +z: Nt.Wd, +e: {U32.to_nat(x) == n : Nat}, h: {Nt.
       O.fit.yes(Nt.Wd.num{U32.to_nat(U32{w})}, Nt.Nat.fits(U32.to_nat(U32{w})), (%Equal.sym(Nat, U32.to_nat(U32{w}), n, e) : {Nt.Nat.fits(_) == True{} : Bool}; h))
 
 # the number of elements of an array
-def count(+a: Nat, +s: Nat, +k: Nat, +y: Nt.Wd, +z: Nt.Wd, +le: Sp.Le(k, Nt.Flat.depth())) ->
-  {Nt.Exp.op.run(Nt.Op.num{}, Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{a, s, k, False{}}, y), Some{z}) == Some{Nt.Wd.num{Nt.Flat.size(k)}} : Maybe<&2, Nt.Wd>}:
+def count(+a: Nat, +s: Nat, +k: Nat, +u: Bool, +y: Nt.Wd, +z: Nt.Wd, +le: Sp.Le(k, Nt.Flat.depth())) ->
+  {Nt.Exp.op.run(Nt.Op.num{}, Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{a, s, k, u}, y), Some{z}) == Some{Nt.Wd.num{Nt.Flat.size(k)}} : Maybe<&2, Nt.Wd>}:
   count.of(U32.from_nat(Nt.Flat.size(k)), Nt.Flat.size(k), z, size.back(k, le), size.fits(k, le))
