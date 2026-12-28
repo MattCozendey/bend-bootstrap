@@ -81,20 +81,20 @@ def lx.eq(-x: Nt.Wd, -n: Nu.Nums, -hx: U32, -lx: U32, w: Re.Whole(n, x, hx, lx))
 # Kinds
 # -----
 
-def label(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +v: {Ct.is_seen(x) == True{} : Bool}, +j: Tb.Key(), +uj: Nu.Used(n, j)) -> {U32.is_eq(U32.shrn(hx, 6n), Nu.Lab(n, j)) == Ct.Lab(x, j) : Bool}:
-  %Equal.sym(U32, U32.shrn(hx, 6n), Lk.Wd.kind(n, x), Se.kind(n, x, hx, lx, m, w, seen.tagged(x, v))) : {U32.is_eq(_, Nu.Lab(n, j)) == Ct.Lab(x, j) : Bool}
+def label(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +v: {Ct.is_seen(x) == True{} : Bool}, +j: Tb.Key(), +uj: Nu.Used(n, j)) -> {U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, j)) == Ct.Lab(x, j) : Bool}:
+  %Equal.sym(U32, U32.shrn(hx, 7n), Lk.Wd.kind(n, x), Se.kind(n, x, hx, lx, m, w, seen.tagged(x, v))) : {U32.is_eq(_, Nu.Lab(n, j)) == Ct.Lab(x, j) : Bool}
   Ct.label(x, n, m, Se.Whole.ok(n, x, hx, lx, w), v, j, uj)
 
-def wcon(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +v: {Ct.is_seen(x) == True{} : Bool}) -> {Ra.Range(U32.shrn(hx, 6n), 19, 32) == Ct.Is(Nt.Special.wcon{}, x) : Bool}:
-  %Equal.sym(U32, U32.shrn(hx, 6n), Lk.Wd.kind(n, x), Se.kind(n, x, hx, lx, m, w, seen.tagged(x, v))) : {Ra.Range(_, 19, 32) == Ct.Is(Nt.Special.wcon{}, x) : Bool}
+def wcon(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +v: {Ct.is_seen(x) == True{} : Bool}) -> {Ra.Range(U32.shrn(hx, 7n), 19, 32) == Ct.Is(Nt.Special.wcon{}, x) : Bool}:
+  %Equal.sym(U32, U32.shrn(hx, 7n), Lk.Wd.kind(n, x), Se.kind(n, x, hx, lx, m, w, seen.tagged(x, v))) : {Ra.Range(_, 19, 32) == Ct.Is(Nt.Special.wcon{}, x) : Bool}
   Ct.wcon(x, n, m, Se.Whole.ok(n, x, hx, lx, w), v)
 
-def u32(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +v: {Ct.is_seen(x) == True{} : Bool}) -> {U32.is_eq(U32.shrn(hx, 6n), 17) == Ct.Is(Nt.Special.u32{}, x) : Bool}:
-  %Equal.sym(U32, U32.shrn(hx, 6n), Lk.Wd.kind(n, x), Se.kind(n, x, hx, lx, m, w, seen.tagged(x, v))) : {U32.is_eq(_, 17) == Ct.Is(Nt.Special.u32{}, x) : Bool}
+def u32(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +v: {Ct.is_seen(x) == True{} : Bool}) -> {U32.is_eq(U32.shrn(hx, 7n), 17) == Ct.Is(Nt.Special.u32{}, x) : Bool}:
+  %Equal.sym(U32, U32.shrn(hx, 7n), Lk.Wd.kind(n, x), Se.kind(n, x, hx, lx, m, w, seen.tagged(x, v))) : {U32.is_eq(_, 17) == Ct.Is(Nt.Special.u32{}, x) : Bool}
   Ct.u32(x, n, m, Se.Whole.ok(n, x, hx, lx, w), v)
 
-def packed(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +v: {Ct.is_value(x) == True{} : Bool}) -> {Fg.Lt(hx, lx, 4096, 0) == Ct.Packed(x) : Bool}:
-  Equal.trans(Bool, Fg.Lt(hx, lx, 4096, 0), U32.is_lt(Lk.Wd.kind(n, x), 64), Ct.Packed(x), St.below(n, x, hx, lx, 64, m, w, seen.tagged(x, Ct.seen(x, v)), {==}), Ct.packed(x, n, m, Se.Whole.ok(n, x, hx, lx, w), v))
+def packed(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +v: {Ct.is_value(x) == True{} : Bool}) -> {Fg.Lt(hx, lx, 8192, 0) == Ct.Packed(x) : Bool}:
+  Equal.trans(Bool, Fg.Lt(hx, lx, 8192, 0), U32.is_lt(Lk.Wd.kind(n, x), 64), Ct.Packed(x), St.below(n, x, hx, lx, 64, m, w, seen.tagged(x, Ct.seen(x, v)), {==}), Ct.packed(x, n, m, Se.Whole.ok(n, x, hx, lx, w), v))
 
 # Whole words
 # -----------
