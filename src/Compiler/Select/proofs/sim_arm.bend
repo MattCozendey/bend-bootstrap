@@ -54,10 +54,10 @@ def word.none(t: Sl.Tree, d: Bool, p: Sv.Ad, +w: Nt.Wd, e: {t == Sl.Tree.none{} 
   %Equal.sym(Sl.Tree, t, Sl.Tree.none{}, e) : {Sv.Ad.word(Sl.Tree.if(d, _), p, w) == w : Nt.Wd}
   word.if(d, p, w)
 
-def cell.kind(t: Nt.Cell, +d: Bool, +p: Sv.Ad, +zs: Gc.Tree, e: {Tree.kind(Gc.Tree.cell{t, d, zs}) == Sl.Tree.none{} : Sl.Tree}) -> {Sv.Cell.word(t, d, p) == Nt.Wd.ptr{t, d, Sv.Ad.a(p), False{}} : Nt.Wd}:
+def cell.kind(t: Nt.Cell, +d: Bool, +p: Sv.Ad, +zs: Gc.Tree, e: {Tree.kind(Gc.Tree.cell{t, d, zs}) == Sl.Tree.none{} : Sl.Tree}) -> {Sv.Cell.word(t, d, p) == Nt.Wd.ptr{t, d, Sv.Ad.a(p), Sv.Ad.u(p)} : Nt.Wd}:
   match t:
     case Nt.Cell.ctor{+k, +n}:
-      word.none(Sl.Tree.of(k, n), d, p, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, d, Sv.Ad.a(p), False{}}, e)
+      word.none(Sl.Tree.of(k, n), d, p, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, d, Sv.Ad.a(p), Sv.Ad.u(p)}, e)
     case Nt.Cell.pair{_}:
       {==}
     case Nt.Cell.con{}:
@@ -69,7 +69,7 @@ def cell.kind(t: Nt.Cell, +d: Bool, +p: Sv.Ad, +zs: Gc.Tree, e: {Tree.kind(Gc.Tr
     case Nt.Cell.frame{}:
       {==}
 
-def tree.kind(z: Gc.Tree, +a: Sv.Ad, e: {Tree.kind(z) == Sl.Tree.none{} : Sl.Tree}) -> {Sv.Tree.word(z, a) == Sv.Tree.cell(z, Sv.Ad.a(a), False{}) : Nt.Wd}:
+def tree.kind(z: Gc.Tree, +a: Sv.Ad, e: {Tree.kind(z) == Sl.Tree.none{} : Sl.Tree}) -> {Sv.Tree.word(z, a) == Sv.Tree.cell(z, Sv.Ad.a(a), Sv.Ad.u(a)) : Nt.Wd}:
   match z:
     case Gc.Tree.leaf{_}:
       {==}
@@ -81,7 +81,7 @@ def tree.kind(z: Gc.Tree, +a: Sv.Ad, e: {Tree.kind(z) == Sl.Tree.none{} : Sl.Tre
       {==}
 
 # its word is a cell
-def val.cell(+v: Fl.Val, +a: Sv.Ad, no: {Val.kind(v) == Sl.Tree.none{} : Sl.Tree}) -> {Sv.Val.word(v, a) == Sv.Val.cell(v, Sv.Ad.a(a), False{}) : Nt.Wd}:
+def val.cell(+v: Fl.Val, +a: Sv.Ad, no: {Val.kind(v) == Sl.Tree.none{} : Sl.Tree}) -> {Sv.Val.word(v, a) == Sv.Val.cell(v, Sv.Ad.a(a), Sv.Ad.u(a)) : Nt.Wd}:
   tree.kind(Re.Tree.of(v), a, no)
 
 def is.no(b: Bool, +t: Sl.Tree, some: {Sk.Is.none(t) == False{} : Bool}, e: {Sl.Tree.if(b, t) == Sl.Tree.none{} : Sl.Tree}) -> {b == False{} : Bool}:
@@ -226,12 +226,12 @@ def field.run(h: Ss.Here, +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +j: List<&2, Word(8n
       {==}
 
 # from a cell, it is a load
-def field.load(h: Ss.Here, +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +i: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Nt.Wd.ptr{t, d, a, False{}}} : Maybe<&2, Nt.Wd>}) ->
-  {Field.of(h, Nt.Wd.ptr{t, d, a, False{}}, i) == Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{e, i}, ls) : Maybe<&2, Nt.Wd>}:
+def field.load(h: Ss.Here, +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +i: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +ub: Bool, g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Nt.Wd.ptr{t, d, a, ub}} : Maybe<&2, Nt.Wd>}) ->
+  {Field.of(h, Nt.Wd.ptr{t, d, a, ub}, i) == Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{e, i}, ls) : Maybe<&2, Nt.Wd>}:
   match h:
     case Ss.Here{+ms, +r, +g0, +new, +old}:
-      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(ms, r, g0), e, ls), Some{Nt.Wd.ptr{t, d, a, False{}}}, g) :
-        {Field.of(Ss.Here{ms, r, g0, new, old}, Nt.Wd.ptr{t, d, a, False{}}, i) == Nt.Exp.load.run(ms, Hp.Eng.pages(g0), _, i) : Maybe<&2, Nt.Wd>}
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(ms, r, g0), e, ls), Some{Nt.Wd.ptr{t, d, a, ub}}, g) :
+        {Field.of(Ss.Here{ms, r, g0, new, old}, Nt.Wd.ptr{t, d, a, ub}, i) == Nt.Exp.load.run(ms, Hp.Eng.pages(g0), _, i) : Maybe<&2, Nt.Wd>}
       {==}
 
 def View.fields(c: Maybe<&2, Fl.View>) -> Fl.Val:
@@ -307,11 +307,11 @@ def part.has(+h: Ss.Here, +w: Nt.Wd, +i: Nat, +o: Fl.Val, +u: Fl.Val, e: {Nt.Wd.
   %q : Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, w, i) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(_), y)))
   (Sl.Wd.of(o), (part.eq(h, w, i, Sl.Wd.of(o), e, s), Sp.flat.holds(o, h, flat)))
 
-def cell.has(+h: Ss.Here, +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +i: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +u: Fl.Val, +g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Nt.Wd.ptr{t, d, a, False{}}} : Maybe<&2, Nt.Wd>},
-  r: Hp.Ex(Nt.Wd, y => Gc.And({Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{e, i}, ls) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y)))) -> Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Nt.Wd.ptr{t, d, a, False{}}, i) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))):
+def cell.has(+h: Ss.Here, +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +i: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +ub: Bool, +u: Fl.Val, +g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Nt.Wd.ptr{t, d, a, ub}} : Maybe<&2, Nt.Wd>},
+  r: Hp.Ex(Nt.Wd, y => Gc.And({Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{e, i}, ls) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y)))) -> Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Nt.Wd.ptr{t, d, a, ub}, i) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))):
   match r:
     case Tuple{+y, Tuple{b, holds}}:
-      (y, (Equal.trans(Maybe<&2, Nt.Wd>, Field.of(h, Nt.Wd.ptr{t, d, a, False{}}, i), Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{e, i}, ls), Some{y}, field.load(h, ls, e, i, t, d, a, g), b), holds))
+      (y, (Equal.trans(Maybe<&2, Nt.Wd>, Field.of(h, Nt.Wd.ptr{t, d, a, ub}, i), Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{e, i}, ls), Some{y}, field.load(h, ls, e, i, t, d, a, ub, g), b), holds))
 
 def bool.flat(b: Bool) -> Ss.T(Fl.Val.is_flat(Fl.Val.bool(b))):
   match b:
@@ -321,73 +321,73 @@ def bool.flat(b: Bool) -> Ss.T(Fl.Val.is_flat(Fl.Val.bool(b))):
       {==}
 
 # the field i of the value v, a constructor whose word e gives
-def field.has(v: Fl.Val, i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +a: Nat, +u: Fl.Val, +no: {Val.kind(v) == Sl.Tree.none{} : Sl.Tree}, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})),
-  +g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Sv.Val.cell(v, a, False{})} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.cell(v, a, False{})), +at: {Fl.Val.at(Val.fields(v), i) == Some{u} : Maybe<&2, Fl.Val>}) ->
-  Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(v, a, False{}), i) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))):
+def field.has(v: Fl.Val, i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +a: Nat, +ua: Bool, +u: Fl.Val, +no: {Val.kind(v) == Sl.Tree.none{} : Sl.Tree}, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})),
+  +g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Sv.Val.cell(v, a, ua)} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.cell(v, a, ua)), +at: {Fl.Val.at(Val.fields(v), i) == Some{u} : Maybe<&2, Fl.Val>}) ->
+  Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(v, a, ua), i) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))):
   match v i:
     case Fl.Val.ctor{+i1, Fl.Val.con{+a1, +b1}} +i0:
-      cell.has(h, ls, e, i0, Nt.Cell.ctor{i1, 1n+Fl.Val.length(b1)}, Fl.Val.is_data(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}), a, u, g,
-        Sh.load(x, fine, h, live, Nt.Cell.ctor{i1, 1n+Fl.Val.length(b1)}, solid.of(i1, 1n+Fl.Val.length(b1), no), Fl.Val.is_data(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}), Re.Val.tree(Fl.Val.con{a1, b1}, True{}), Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}, a, False{}), holds, i0, Re.Tree.of(u), tree.at(Fl.Val.con{a1, b1}, i0, u, at), Sp.tree.value(u), e, ls, g))
+      cell.has(h, ls, e, i0, Nt.Cell.ctor{i1, 1n+Fl.Val.length(b1)}, Fl.Val.is_data(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}), a, ua, u, g,
+        Sh.load(x, fine, h, live, Nt.Cell.ctor{i1, 1n+Fl.Val.length(b1)}, solid.of(i1, 1n+Fl.Val.length(b1), no), Fl.Val.is_data(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}), Re.Val.tree(Fl.Val.con{a1, b1}, True{}), Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}, a, ua), holds, i0, Re.Tree.of(u), tree.at(Fl.Val.con{a1, b1}, i0, u, at), Sp.tree.value(u), e, ls, g))
     case Fl.Val.ctor{+i1, Fl.Val.lab{+k2}} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.lab{k2}}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.lab{k2}}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.ctor{+i1, Fl.Val.rfl{}} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.rfl{}}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.rfl{}}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.ctor{+i1, Fl.Val.opq{}} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.opq{}}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.opq{}}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.ctor{+i1, Fl.Val.tup{+q2, +a2, +b2}} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.tup{q2, a2, b2}}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.tup{q2, a2, b2}}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.ctor{+i1, Fl.Val.ctor{+k2, +vs2}} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.ctor{k2, vs2}}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.ctor{k2, vs2}}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.ctor{+i1, Fl.Val.nat{+n2}} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.nat{n2}}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.nat{n2}}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.ctor{+i1, Fl.Val.u32{+u2}} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.u32{u2}}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.u32{u2}}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.ctor{+i1, Fl.Val.word{+n2, +w2}} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.word{n2, w2}}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.word{n2, w2}}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.ctor{+i1, Fl.Val.odd{+k2}} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.odd{k2}}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.odd{k2}}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.ctor{+i1, Fl.Val.fun{+f2, +vs2}} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.fun{f2, vs2}}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.fun{f2, vs2}}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.ctor{+i1, Fl.Val.exp{+f2, +vs2}} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.exp{f2, vs2}}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.exp{f2, vs2}}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.ctor{+i1, Fl.Val.nil{}} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.nil{}}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.nil{}}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.nat{0n} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.nat{0n}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.nat{0n}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.nat{1n+(+n1)} 0n:
       part.has(h, Nt.Wd.nat{1n+n1}, 0n, Fl.Val.nat{n1}, u, {==}, {==}, Sg.fits.less(n1, 1n+n1, Sg.le.one(n1), good), K.some.inj(Fl.Val, Fl.Val.nat{n1}, u, at))
     case Fl.Val.nat{1n+(+n1)} 1n+(+i1):
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.nat{1n+n1}, a, False{}), 1n+i1) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.nat{1n+n1}, a, ua), 1n+i1) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.u32{U32{+w1}} 0n:
       part.has(h, Nt.Wd.u32{w1}, 0n, Fl.Val.word{32n, w1}, u, {==}, {==}, {==}, K.some.inj(Fl.Val, Fl.Val.word{32n, w1}, u, at))
     case Fl.Val.u32{U32{+w1}} 1n+(+i1):
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.u32{U32{w1}}, a, False{}), 1n+i1) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.u32{U32{w1}}, a, ua), 1n+i1) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.word{0n, +w1} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.word{0n, w1}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.word{0n, w1}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.word{1n+(+n1), WCon{+c1, +w1}} 0n:
       part.has(h, Nt.Wd.word{1n+n1, WCon{c1, w1}}, 0n, Fl.Val.bool(c1), u, {==}, {==}, bool.flat(c1), K.some.inj(Fl.Val, Fl.Val.bool(c1), u, at))
     case Fl.Val.word{1n+(+n1), WCon{+c1, +w1}} 1n:
       part.has(h, Nt.Wd.word{1n+n1, WCon{c1, w1}}, 1n, Fl.Val.word{n1, w1}, u, {==}, {==}, Sg.le.pred(n1, 32n, good), K.some.inj(Fl.Val, Fl.Val.word{n1, w1}, u, at))
     case Fl.Val.word{1n+(+n1), WCon{+c1, +w1}} 2n+(+i1):
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.word{1n+n1, WCon{c1, w1}}, a, False{}), 2n+i1) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.word{1n+n1, WCon{c1, w1}}, a, ua), 2n+i1) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.lab{+k1} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.lab{k1}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.lab{k1}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.rfl{} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.rfl{}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.rfl{}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.opq{} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.opq{}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.opq{}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.tup{+q1, +a1, +b1} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.tup{q1, a1, b1}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.tup{q1, a1, b1}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.odd{+k1} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.odd{k1}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.odd{k1}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.fun{+f1, +vs1} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.fun{f1, vs1}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.fun{f1, vs1}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.exp{+f1, +vs1} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.exp{f1, vs1}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.exp{f1, vs1}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.nil{} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.nil{}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.nil{}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.con{+a1, +b1} +i0:
-      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.con{a1, b1}, a, False{}), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
+      K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.con{a1, b1}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
 
 def field.give(+h: Ss.Here, +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +j: List<&2, Word(8n)>, +i: Nat, +u: Fl.Val, +w: Nt.Wd, q: {Nt.State.exp(Ss.Here.state(h), Nt.Exp.field{j, e, i}, ls) == Field.of(h, w, i) : Maybe<&2, Nt.Wd>}, r: Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, w, i) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y)))) ->
   Field(h, ls, e, j, i, u):
@@ -402,15 +402,15 @@ def count.fields(c: Maybe<&2, Fl.View>) -> {Sv.View.count(c) == Fl.Val.length(Vi
     case None{}:
       {==}
 
-def field.at(+v: Fl.Val, +i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +a: Nat, +j: List<&2, Word(8n)>, +u: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)),
-  +no: {Val.kind(v) == Sl.Tree.none{} : Sl.Tree}, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Sv.Val.cell(v, a, False{})} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.cell(v, a, False{})),
+def field.at(+v: Fl.Val, +i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +a: Nat, +ua: Bool, +j: List<&2, Word(8n)>, +u: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)),
+  +no: {Val.kind(v) == Sl.Tree.none{} : Sl.Tree}, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Sv.Val.cell(v, a, ua)} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.cell(v, a, ua)),
   label: Ss.T(Nt.Label.is(Sv.View.label(Fl.Val.view(v)), j)), +at: {Fl.Val.at(Val.fields(v), i) == Some{u} : Maybe<&2, Fl.Val>}) -> Field(h, ls, e, j, i, u):
-  +w = Sv.Val.cell(v, a, False{})
+  +w = Sv.Val.cell(v, a, ua)
   field.give(h, ls, e, j, i, u, w,
-    field.run(h, ls, e, j, i, w, g, (%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Nt.Wd.label(w), Sv.View.label(Fl.Val.view(v)), Sv.word.label(v, a, False{}, term)) : Ss.T(Nt.Label.is(_, j)); label),
-      (%Equal.sym(Nat, Nt.Wd.count(w), Sv.View.count(Fl.Val.view(v)), Sv.word.count(v, a, False{}, term)) : Ss.T(Nat.is_lt(i, _));
+    field.run(h, ls, e, j, i, w, g, (%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Nt.Wd.label(w), Sv.View.label(Fl.Val.view(v)), Sv.word.label(v, a, ua, term)) : Ss.T(Nt.Label.is(_, j)); label),
+      (%Equal.sym(Nat, Nt.Wd.count(w), Sv.View.count(Fl.Val.view(v)), Sv.word.count(v, a, ua, term)) : Ss.T(Nat.is_lt(i, _));
        %Equal.sym(Nat, Sv.View.count(Fl.Val.view(v)), Fl.Val.length(Val.fields(v)), count.fields(Fl.Val.view(v))) : Ss.T(Nat.is_lt(i, _)); at.lt(Val.fields(v), i, u, at))),
-    field.has(v, i, x, fine, h, live, ls, e, a, u, no, good, g, holds, at))
+    field.has(v, i, x, fine, h, live, ls, e, a, ua, u, no, good, g, holds, at))
 
 # Lists of fields
 # ---------------
@@ -603,7 +603,7 @@ def field.by(+v: Fl.Val, +i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here
   +label: Ss.T(Nt.Label.is(Sv.View.label(Fl.Val.view(v)), j)), +at: {Fl.Val.at(Val.fields(v), i) == Some{u} : Maybe<&2, Fl.Val>}, r: Hp.Ex(Sv.Ad, a => St.Has(h, ls, e, v, a))) -> Field(h, ls, e, j, i, u):
   match r:
     case Tuple{+a, Tuple{g, holds}}:
-      field.at(v, i, x, fine, h, live, ls, e, Sv.Ad.a(a), j, u, term, no, good, (%val.cell(v, a, no) : {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{_} : Maybe<&2, Nt.Wd>}; g), (%val.cell(v, a, no) : Ss.Here.holds(h, Re.Tree.of(v), _); holds), label, at)
+      field.at(v, i, x, fine, h, live, ls, e, Sv.Ad.a(a), Sv.Ad.u(a), j, u, term, no, good, (%val.cell(v, a, no) : {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{_} : Maybe<&2, Nt.Wd>}; g), (%val.cell(v, a, no) : Ss.Here.holds(h, Re.Tree.of(v), _); holds), label, at)
 
 # the word of e, by what e holds
 def field.of(+v: Fl.Val, +i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +j: List<&2, Word(8n)>, +u: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +no: {Val.kind(v) == Sl.Tree.none{} : Sl.Tree}, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})),
@@ -712,13 +712,13 @@ def loads.none(r: Nat, +x: Ss.Fix, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat
       K.zero.succ(Sp.At(x, Sp.Pt{Sl.Env.with(Sl.Exp.loads(1n+r1, l, 0n), env), k, m, ls, h, Fl.Val.append(e, Fl.Val.nil{}), fs}, room), r1, len)
 
 # the fields of a cell in the local l
-def arm.loads(v: Fl.Val, +x: Ss.Fix, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +r: Nat, +j: List<&2, Word(8n)>, +l: Nat, +a: Nat, +no: {Val.kind(v) == Sl.Tree.none{} : Sl.Tree}, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +g: {Nt.State.exp(Ss.Here.state(h), Nt.Exp.loc{l}, ls) == Some{Sv.Val.cell(v, a, False{})} : Maybe<&2, Nt.Wd>},
-  +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.cell(v, a, False{})), +label: Ss.T(Nt.Label.is(Sv.View.label(Fl.Val.view(v)), j)), len: {Fl.Val.length(Val.fields(v)) == r : Nat}, +ge: Ss.T(Re.Val.is_good(e, Re.Place.held{})),
+def arm.loads(v: Fl.Val, +x: Ss.Fix, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +r: Nat, +j: List<&2, Word(8n)>, +l: Nat, +a: Nat, +ua: Bool, +no: {Val.kind(v) == Sl.Tree.none{} : Sl.Tree}, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +g: {Nt.State.exp(Ss.Here.state(h), Nt.Exp.loc{l}, ls) == Some{Sv.Val.cell(v, a, ua)} : Maybe<&2, Nt.Wd>},
+  +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.cell(v, a, ua)), +label: Ss.T(Nt.Label.is(Sv.View.label(Fl.Val.view(v)), j)), len: {Fl.Val.length(Val.fields(v)) == r : Nat}, +ge: Ss.T(Re.Val.is_good(e, Re.Place.held{})),
   +es: {Sl.Fields.of(Nt.Special.of(j)) == Sl.Fields.load{} : Sl.Fields}) -> Sp.At(x, Sp.Pt{Sl.Env.with(Sl.Exp.loads(r, l, 0n), env), k, m, ls, h, Fl.Val.append(e, Val.fields(v)), fs}, room):
   match v:
     case Fl.Val.ctor{+i1, Fl.Val.con{+a1, +b1}}:
-      loads.at(r, Fl.Val.con{a1, b1}, x, room, env, k, m, ls, h, e, fs, at, l, 0n, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}, a, False{}), Nt.Cell.ctor{i1, 1n+Fl.Val.length(b1)}, Fl.Val.is_data(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}), Fl.Val.con{a1, b1},
-        loc.get(h, l, ls, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}, a, False{}), g), solid.of(i1, 1n+Fl.Val.length(b1), no), holds, {==}, len, Sg.view.good(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}, good), ge)
+      loads.at(r, Fl.Val.con{a1, b1}, x, room, env, k, m, ls, h, e, fs, at, l, 0n, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}, a, ua), Nt.Cell.ctor{i1, 1n+Fl.Val.length(b1)}, Fl.Val.is_data(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}), Fl.Val.con{a1, b1},
+        loc.get(h, l, ls, Sv.Val.cell(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}, a, ua), g), solid.of(i1, 1n+Fl.Val.length(b1), no), holds, {==}, len, Sg.view.good(Fl.Val.ctor{i1, Fl.Val.con{a1, b1}}, good), ge)
     case Fl.Val.ctor{+i1, Fl.Val.nil{}}:
       loads.none(r, x, room, env, k, m, ls, h, e, fs, at, l, len, ge)
     case Fl.Val.ctor{+i1, Fl.Val.lab{+k2}}:
@@ -950,7 +950,7 @@ def plain.hit(s: Sl.Fields, ea: Nt.Exp, +v: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fi
   Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{c, Fl.Val.append(e, Val.fields(v)), fs}}, Nt.Ins.run(n, Sn.Gen.code(Sl.Arm.gen(s, Sl.Tree.none{}, r, j, ea, m, env, env2 => n2 => Sl.Code.gen(c, env2, k, n2))), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match s ea:
     case Sl.Fields.load{} Nt.Exp.loc{+l}:
-      ih(Sp.Pt{Sl.Env.with(Sl.Exp.loads(r, l, 0n), env), k, m, ls, h, Fl.Val.append(e, Val.fields(v)), fs}, arm.loads(v, x, room, env, k, m, ls, h, e, fs, at, r, j, l, Sv.Ad.a(a), kind.none(v, j, r, label, len, no), good,
+      ih(Sp.Pt{Sl.Env.with(Sl.Exp.loads(r, l, 0n), env), k, m, ls, h, Fl.Val.append(e, Val.fields(v)), fs}, arm.loads(v, x, room, env, k, m, ls, h, e, fs, at, r, j, l, Sv.Ad.a(a), Sv.Ad.u(a), kind.none(v, j, r, label, len, no), good,
         (%val.cell(v, a, kind.none(v, j, r, label, len, no)) : {Nt.State.exp(Ss.Here.state(h), Nt.Exp.loc{l}, ls) == Some{_} : Maybe<&2, Nt.Wd>}; g), (%val.cell(v, a, kind.none(v, j, r, label, len, no)) : Ss.Here.holds(h, Re.Tree.of(v), _); hw), label, len, ge, es))
     case Sl.Fields.let{} +ea0:
       arm.lets(v, x, fine, n, c, room, env, k, m, ls, h, e, fs, at, live, r, j, ea0, term, kind.none(v, j, r, label, len, no), good, holds, label, len, ge, ih)
