@@ -9,6 +9,7 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Code/impl.bend as Cd
 import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Compiler/Prims/impl.bend as Pm
+import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Face/impl.bend as Fc
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
@@ -247,23 +248,43 @@ def info.eq(d: Bk.Def, +c: Cd.Def, +p: Maybe<&2, Pm.Prim>, +q: Maybe<&2, Pm.Prim
       %h : {Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p) == Fc.Info{Info.flags(Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p)), Info.words(Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p)), Info.body(Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p)), _, Info.chain(Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p))} : Fc.Info}
       {==}
 
-def small.eq(d: Maybe<&2, Bk.Def>, +fg: Nm.Trie<Nv.Sig>, +sg: Nm.Trie<Nv.Sig>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, h: K.Same(Nv.Sig, Eg.Def.names(d), fg, sg),
-  p: {Iface.arith(Eg.Iface.of(d, fg, es)) == None{} : Maybe<&2, Fc.Arith>}, q: {Iface.arith(Eg.Iface.of(d, sg, ds)) == None{} : Maybe<&2, Fc.Arith>}) -> {Eg.Iface.of(d, fg, es) == Eg.Iface.of(d, sg, ds) : Maybe<&2, Bd.Iface>}:
+# the code of a def, whatever our solver said, depends only on the signatures of its names
+# fe is fd, when the test says so
+def fd.eq(a: Bool, b: Bool, h: {Nt.Bool.is_eq(a, b) == True{} : Bool}) -> {b == a : Bool}:
+  match a b:
+    case True{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+    case True{} False{}:
+      K.ff({False{} == True{} : Bool}, h)
+    case False{} True{}:
+      K.ff({True{} == False{} : Bool}, h)
+
+def code.fd(fd: Bool, d: Bk.Def, +sf: Nm.Trie<Nv.Sig>, +sh: Nm.Trie<Nv.Sig>, h: K.Same(Nv.Sig, Bd.Def.names(d), sf, sh)) -> {Bd.Def.code(fd, sf, d) == Bd.Def.code(fd, sh, d) : Cd.Def}:
+  match fd:
+    case True{}:
+      Equal.cong(Cd.Def, Cd.Def, c => Cd.Def.whole(c), Nv.Def.code(sf, d), Nv.Def.code(sh, d), Co.code.same(d, sf, sh, h))
+    case False{}:
+      Co.code.same(d, sf, sh, h)
+
+def small.eq(d: Maybe<&2, Bk.Def>, +fd: Bool, +fg: Nm.Trie<Nv.Sig>, +sg: Nm.Trie<Nv.Sig>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, h: K.Same(Nv.Sig, Eg.Def.names(d), fg, sg),
+  p: {Iface.arith(Eg.Iface.of(d, fd, fg, es)) == None{} : Maybe<&2, Fc.Arith>}, q: {Iface.arith(Eg.Iface.of(d, fd, sg, ds)) == None{} : Maybe<&2, Fc.Arith>}) -> {Eg.Iface.of(d, fd, fg, es) == Eg.Iface.of(d, fd, sg, ds) : Maybe<&2, Bd.Iface>}:
   match d:
     case None{}:
       {==}
     case Some{+d0}:
-      +c = Co.code.same(d0, fg, sg, h)
-      %c : {Some{Bd.Def.iface(fg, es, d0)} == Some{Bd.Iface.of(Fc.Def.info(d0, u => _, Pm.Prims.at(ds, Bd.Def.name(d0))), d0)} : Maybe<&2, Bd.Iface>}
-      +i = Equal.trans(Maybe<&2, Fc.Arith>, Info.arith(Fc.Def.info(d0, u => Nv.Def.code(fg, d0), Pm.Prims.at(es, Bd.Def.name(d0)))), None{}, Info.arith(Fc.Def.info(d0, u => Nv.Def.code(fg, d0), Pm.Prims.at(ds, Bd.Def.name(d0)))),
-        Equal.trans(Maybe<&2, Fc.Arith>, Info.arith(Fc.Def.info(d0, u => Nv.Def.code(fg, d0), Pm.Prims.at(es, Bd.Def.name(d0)))), Iface.arith(Some{Bd.Def.iface(fg, es, d0)}), None{},
-          Equal.sym(Maybe<&2, Fc.Arith>, Iface.arith(Some{Bd.Def.iface(fg, es, d0)}), Info.arith(Fc.Def.info(d0, u => Nv.Def.code(fg, d0), Pm.Prims.at(es, Bd.Def.name(d0)))), arith.info(Fc.Def.info(d0, u => Nv.Def.code(fg, d0), Pm.Prims.at(es, Bd.Def.name(d0))), d0)), p),
-        Equal.sym(Maybe<&2, Fc.Arith>, Info.arith(Fc.Def.info(d0, u => Nv.Def.code(fg, d0), Pm.Prims.at(ds, Bd.Def.name(d0)))), None{},
-          Equal.trans(Maybe<&2, Fc.Arith>, Info.arith(Fc.Def.info(d0, u => Nv.Def.code(fg, d0), Pm.Prims.at(ds, Bd.Def.name(d0)))), Iface.arith(Some{Bd.Def.iface(sg, ds, d0)}), None{},
-            (%Equal.sym(Cd.Def, Nv.Def.code(fg, d0), Nv.Def.code(sg, d0), c) : {Info.arith(Fc.Def.info(d0, u => _, Pm.Prims.at(ds, Bd.Def.name(d0)))) == Iface.arith(Some{Bd.Def.iface(sg, ds, d0)}) : Maybe<&2, Fc.Arith>};
-              Equal.sym(Maybe<&2, Fc.Arith>, Iface.arith(Some{Bd.Def.iface(sg, ds, d0)}), Info.arith(Fc.Def.info(d0, u => Nv.Def.code(sg, d0), Pm.Prims.at(ds, Bd.Def.name(d0)))), arith.info(Fc.Def.info(d0, u => Nv.Def.code(sg, d0), Pm.Prims.at(ds, Bd.Def.name(d0))), d0)) :
-              {Info.arith(Fc.Def.info(d0, u => Nv.Def.code(fg, d0), Pm.Prims.at(ds, Bd.Def.name(d0)))) == Iface.arith(Some{Bd.Def.iface(sg, ds, d0)}) : Maybe<&2, Fc.Arith>}), q)))
-      %info.eq(d0, Nv.Def.code(fg, d0), Pm.Prims.at(es, Bd.Def.name(d0)), Pm.Prims.at(ds, Bd.Def.name(d0)), i) : {Some{Bd.Def.iface(fg, es, d0)} == Some{Bd.Iface.of(_, d0)} : Maybe<&2, Bd.Iface>}
+      +c = code.fd(fd, d0, fg, sg, h)
+      %c : {Some{Bd.Def.iface(fd, fg, es, d0)} == Some{Bd.Iface.of(Fc.Def.info(d0, u => _, Pm.Prims.at(ds, Bd.Def.name(d0))), d0)} : Maybe<&2, Bd.Iface>}
+      +i = Equal.trans(Maybe<&2, Fc.Arith>, Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(es, Bd.Def.name(d0)))), None{}, Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(ds, Bd.Def.name(d0)))),
+        Equal.trans(Maybe<&2, Fc.Arith>, Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(es, Bd.Def.name(d0)))), Iface.arith(Some{Bd.Def.iface(fd, fg, es, d0)}), None{},
+          Equal.sym(Maybe<&2, Fc.Arith>, Iface.arith(Some{Bd.Def.iface(fd, fg, es, d0)}), Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(es, Bd.Def.name(d0)))), arith.info(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(es, Bd.Def.name(d0))), d0)), p),
+        Equal.sym(Maybe<&2, Fc.Arith>, Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(ds, Bd.Def.name(d0)))), None{},
+          Equal.trans(Maybe<&2, Fc.Arith>, Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(ds, Bd.Def.name(d0)))), Iface.arith(Some{Bd.Def.iface(fd, sg, ds, d0)}), None{},
+            (%Equal.sym(Cd.Def, Bd.Def.code(fd, fg, d0), Bd.Def.code(fd, sg, d0), c) : {Info.arith(Fc.Def.info(d0, u => _, Pm.Prims.at(ds, Bd.Def.name(d0)))) == Iface.arith(Some{Bd.Def.iface(fd, sg, ds, d0)}) : Maybe<&2, Fc.Arith>};
+              Equal.sym(Maybe<&2, Fc.Arith>, Iface.arith(Some{Bd.Def.iface(fd, sg, ds, d0)}), Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, sg, d0), Pm.Prims.at(ds, Bd.Def.name(d0)))), arith.info(Fc.Def.info(d0, u => Bd.Def.code(fd, sg, d0), Pm.Prims.at(ds, Bd.Def.name(d0))), d0)) :
+              {Info.arith(Fc.Def.info(d0, u => Bd.Def.code(fd, fg, d0), Pm.Prims.at(ds, Bd.Def.name(d0)))) == Iface.arith(Some{Bd.Def.iface(fd, sg, ds, d0)}) : Maybe<&2, Fc.Arith>}), q)))
+      %info.eq(d0, Bd.Def.code(fd, fg, d0), Pm.Prims.at(es, Bd.Def.name(d0)), Pm.Prims.at(ds, Bd.Def.name(d0)), i) : {Some{Bd.Def.iface(fd, fg, es, d0)} == Some{Bd.Iface.of(_, d0)} : Maybe<&2, Bd.Iface>}
       {==}
 
 # The loop
@@ -290,73 +311,75 @@ def if.changed(b: Bool, +k: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, r: Eg.I
     case False{} Eg.Ifaces{+ifs, +cs}:
       Np.get.other(Bd.Iface, j, k, i, ifs, Np.name.sym(k, j, St.or.no.l(Sd.Name.is_eq(k, j), Eg.Names.has(cs, j), o)))
 
-def redo.cs(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +r: Eg.Ifaces, +j: List<&2, Word(8n)>, o: St.Out(Eg.Ifaces.changed(Eg.Ifaces.redo(js, es, ds, sg, ss, r)), j)) -> St.Out(Eg.Ifaces.changed(r), j):
+def redo.cs(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +same: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +r: Eg.Ifaces, +j: List<&2, Word(8n)>, o: St.Out(Eg.Ifaces.changed(Eg.Ifaces.redo(js, es, ds, fd, same, sg, ss, r)), j)) -> St.Out(Eg.Ifaces.changed(r), j):
   match js:
     case Nil{}:
       o
     case Con{+k, +rest}:
-      if.cs(Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), u => Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss)), k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), r, j, redo.cs(rest, es, ds, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r), j, o))
+      if.cs(Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), u => Bool.and(same, Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss))), k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), r, j, redo.cs(rest, es, ds, fd, same, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, same, r), j, o))
 
 # FACT: a name that is not among the changed ones has the Iface that it had
-def redo.changed(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +r: Eg.Ifaces, +j: List<&2, Word(8n)>, +o: St.Out(Eg.Ifaces.changed(Eg.Ifaces.redo(js, es, ds, sg, ss, r)), j)) -> {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(js, es, ds, sg, ss, r))) == Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)) : Maybe<&2, Bd.Iface>}:
+def redo.changed(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +same: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +r: Eg.Ifaces, +j: List<&2, Word(8n)>, +o: St.Out(Eg.Ifaces.changed(Eg.Ifaces.redo(js, es, ds, fd, same, sg, ss, r)), j)) -> {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(js, es, ds, fd, same, sg, ss, r))) == Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)) : Maybe<&2, Bd.Iface>}:
   match js:
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(rest, es, ds, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r)))), Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r))), Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)),
-        redo.changed(rest, es, ds, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r), j, o), if.changed(Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), u => Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss)), k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), r, j, redo.cs(rest, es, ds, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r), j, o)))
+      Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(rest, es, ds, fd, same, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, same, r)))), Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, same, r))), Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)),
+        redo.changed(rest, es, ds, fd, same, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, same, r), j, o), if.changed(Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), u => Bool.and(same, Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss))), k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), r, j, redo.cs(rest, es, ds, fd, same, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, same, r), j, o)))
 
 # FACT: a name that is not done again has the Iface that it had
-def redo.out(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +r: Eg.Ifaces, +j: List<&2, Word(8n)>, +o: St.Out(js, j)) -> {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(js, es, ds, sg, ss, r))) == Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)) : Maybe<&2, Bd.Iface>}:
+def redo.out(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +same: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +r: Eg.Ifaces, +j: List<&2, Word(8n)>, +o: St.Out(js, j)) -> {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(js, es, ds, fd, same, sg, ss, r))) == Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)) : Maybe<&2, Bd.Iface>}:
   match js:
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(rest, es, ds, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r)))), Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r))), Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)),
-        redo.out(rest, es, ds, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r), j, St.or.no.r(Sd.Name.is_eq(k, j), Eg.Names.has(rest, j), o)), if.other(Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), u => Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss)), k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), r, j, St.or.no.l(Sd.Name.is_eq(k, j), Eg.Names.has(rest, j), o)))
+      Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(rest, es, ds, fd, same, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, same, r)))), Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, same, r))), Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)),
+        redo.out(rest, es, ds, fd, same, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, same, r), j, St.or.no.r(Sd.Name.is_eq(k, j), Eg.Names.has(rest, j), o)), if.other(Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), u => Bool.and(same, Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss))), k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), r, j, St.or.no.l(Sd.Name.is_eq(k, j), Eg.Names.has(rest, j), o)))
 
 # the signatures of the names in the def of k are what they were, when the test of
 # small defs says so
 def Local(-k: List<&2, Word(8n)>, -ds: Nm.Trie<Bk.Def>, -fg: Nm.Trie<Nv.Sig>, -sg: Nm.Trie<Nv.Sig>, -ss: Eg.Picked) -> Type:
   {Eg.Picked.misses(Eg.Def.names(Nm.Trie.get(Bk.Def, k, ds)), ss) == True{} : Bool} -> K.Same(Nv.Sig, Eg.Def.names(Nm.Trie.get(Bk.Def, k, ds)), fg, sg)
 
-def small.same(+d: Maybe<&2, Bk.Def>, +e: Maybe<&2, Bk.Def>, +ss: Eg.Picked, +fg: Nm.Trie<Nv.Sig>, +sg: Nm.Trie<Nv.Sig>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>,
+def small.same(+d: Maybe<&2, Bk.Def>, +e: Maybe<&2, Bk.Def>, +ss: Eg.Picked, +fd: Bool, +fg: Nm.Trie<Nv.Sig>, +sg: Nm.Trie<Nv.Sig>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>,
   l: {Eg.Picked.misses(Eg.Def.names(e), ss) == True{} : Bool} -> K.Same(Nv.Sig, Eg.Def.names(e), fg, sg), +s: {Eg.Small.same(d, e, ss) == True{} : Bool},
-  p: {Iface.arith(Eg.Iface.of(d, fg, es)) == None{} : Maybe<&2, Fc.Arith>}, q: {Iface.arith(Eg.Iface.of(e, sg, ds)) == None{} : Maybe<&2, Fc.Arith>}) -> {Eg.Iface.of(d, fg, es) == Eg.Iface.of(e, sg, ds) : Maybe<&2, Bd.Iface>}:
+  p: {Iface.arith(Eg.Iface.of(d, fd, fg, es)) == None{} : Maybe<&2, Fc.Arith>}, q: {Iface.arith(Eg.Iface.of(e, fd, sg, ds)) == None{} : Maybe<&2, Fc.Arith>}) -> {Eg.Iface.of(d, fd, fg, es) == Eg.Iface.of(e, fd, sg, ds) : Maybe<&2, Bd.Iface>}:
   +x = Sm.defs.eq(d, e, K.and.l(Eg.Def.same(d, e), Eg.Picked.misses(Eg.Def.names(e), ss), s))
-  %Equal.sym(Maybe<&2, Bk.Def>, d, e, x) : {Eg.Iface.of(_, fg, es) == Eg.Iface.of(e, sg, ds) : Maybe<&2, Bd.Iface>}
-  small.eq(e, fg, sg, es, ds, l(K.and.r(Eg.Def.same(d, e), Eg.Picked.misses(Eg.Def.names(e), ss), s)), (%x : {Iface.arith(Eg.Iface.of(_, fg, es)) == None{} : Maybe<&2, Fc.Arith>}; p : {Iface.arith(Eg.Iface.of(e, fg, es)) == None{} : Maybe<&2, Fc.Arith>}), q)
+  %Equal.sym(Maybe<&2, Bk.Def>, d, e, x) : {Eg.Iface.of(_, fd, fg, es) == Eg.Iface.of(e, fd, sg, ds) : Maybe<&2, Bd.Iface>}
+  small.eq(e, fd, fg, sg, es, ds, l(K.and.r(Eg.Def.same(d, e), Eg.Picked.misses(Eg.Def.names(e), ss), s)), (%x : {Iface.arith(Eg.Iface.of(_, fd, fg, es)) == None{} : Maybe<&2, Fc.Arith>}; p : {Iface.arith(Eg.Iface.of(e, fd, fg, es)) == None{} : Maybe<&2, Fc.Arith>}), q)
 
-def step.here(b: Bool, +k: List<&2, Word(8n)>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +fg: Nm.Trie<Nv.Sig>, r: Eg.Ifaces, e: {Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), u => Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss)) == b : Bool}, +old: {Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fg, es) : Maybe<&2, Bd.Iface>}, l: Local(k, ds, fg, sg, ss)) ->
-  {Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(Eg.Ifaces.if(b, k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), r))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds) : Maybe<&2, Bd.Iface>}:
+def step.here(b: Bool, +k: List<&2, Word(8n)>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +fe: Bool, +fg: Nm.Trie<Nv.Sig>, r: Eg.Ifaces, e: {Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), u => Bool.and(Nt.Bool.is_eq(fd, fe), Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss))) == b : Bool}, +old: {Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fe, fg, es) : Maybe<&2, Bd.Iface>}, l: Local(k, ds, fg, sg, ss)) ->
+  {Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(Eg.Ifaces.if(b, k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), r))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds) : Maybe<&2, Bd.Iface>}:
   match b r:
     case True{} +r0:
-      iface.eq(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r0)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss), e, s => p => q =>
-        Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r0)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fg, es), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), old,
-          small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, fg, sg, es, ds, l, s, (%old : {Iface.arith(_) == None{} : Maybe<&2, Fc.Arith>}; p : {Iface.arith(Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fg, es)) == None{} : Maybe<&2, Fc.Arith>}), q)))
+      iface.eq(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r0)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Bool.and(Nt.Bool.is_eq(fd, fe), Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss)), e, +s => p => q =>
+        +o = Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r0)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fe, fg, es), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fd, fg, es), old,
+          Equal.cong(Bool, Maybe<&2, Bd.Iface>, x => Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), x, fg, es), fe, fd, fd.eq(fd, fe, K.and.l(Nt.Bool.is_eq(fd, fe), Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss), s))))
+        Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r0)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fd, fg, es), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), o,
+          small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, fd, fg, sg, es, ds, l, K.and.r(Nt.Bool.is_eq(fd, fe), Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss), s), (%o : {Iface.arith(_) == None{} : Maybe<&2, Fc.Arith>}; p : {Iface.arith(Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fd, fg, es)) == None{} : Maybe<&2, Fc.Arith>}), q)))
     case False{} Eg.Ifaces{+ifs, +cs}:
-      Np.get.same(Bd.Iface, k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), ifs)
+      Np.get.same(Bd.Iface, k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), ifs)
 
-def redo.in.if(c: Bool, +k: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +fg: Nm.Trie<Nv.Sig>, +r: Eg.Ifaces, +j: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(k, j) == c : Bool}, i: {Bool.or(c, Eg.Names.has(rest, j)) == True{} : Bool}, u: St.Once(Con{k, rest}),
-  +old: {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, es), fg, es) : Maybe<&2, Bd.Iface>}, l: Local(j, ds, fg, sg, ss),
-  next: St.In(rest, j) -> St.Once(rest) -> {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, es), fg, es) : Maybe<&2, Bd.Iface>} -> Local(j, ds, fg, sg, ss) -> {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(rest, es, ds, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r)))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, ds), sg, ds) : Maybe<&2, Bd.Iface>}) ->
-  {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(rest, es, ds, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r)))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, ds), sg, ds) : Maybe<&2, Bd.Iface>}:
+def redo.in.if(c: Bool, +k: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +fe: Bool, +fg: Nm.Trie<Nv.Sig>, +r: Eg.Ifaces, +j: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(k, j) == c : Bool}, i: {Bool.or(c, Eg.Names.has(rest, j)) == True{} : Bool}, u: St.Once(Con{k, rest}),
+  +old: {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, es), fe, fg, es) : Maybe<&2, Bd.Iface>}, l: Local(j, ds, fg, sg, ss),
+  next: St.In(rest, j) -> St.Once(rest) -> {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, Nt.Bool.is_eq(fd, fe), r))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, es), fe, fg, es) : Maybe<&2, Bd.Iface>} -> Local(j, ds, fg, sg, ss) -> {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(rest, es, ds, fd, Nt.Bool.is_eq(fd, fe), sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, Nt.Bool.is_eq(fd, fe), r)))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, ds), fd, sg, ds) : Maybe<&2, Bd.Iface>}) ->
+  {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(rest, es, ds, fd, Nt.Bool.is_eq(fd, fe), sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, Nt.Bool.is_eq(fd, fe), r)))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, ds), fd, sg, ds) : Maybe<&2, Bd.Iface>}:
   match c:
     case True{}:
       +q = Equal.sym(List<&2, Word(8n)>, k, j, Np.name.eq(k, j, e))
-      %Np.name.eq(k, j, e) : {Nm.Trie.get(Bd.Iface, _, Eg.Ifaces.trie(Eg.Ifaces.redo(rest, es, ds, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r)))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, _, ds), sg, ds) : Maybe<&2, Bd.Iface>}
-      Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(Eg.Ifaces.redo(rest, es, ds, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r)))), Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r))), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), redo.out(rest, es, ds, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r), k, K.p2.fst(St.Out(rest, k), St.Once(rest), u)),
-        step.here(Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), u => Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss)), k, es, ds, sg, ss, fg, r, {==}, (%q : {Nm.Trie.get(Bd.Iface, _, Eg.Ifaces.trie(r)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, _, es), fg, es) : Maybe<&2, Bd.Iface>}; old : {Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fg, es) : Maybe<&2, Bd.Iface>}),
+      %Np.name.eq(k, j, e) : {Nm.Trie.get(Bd.Iface, _, Eg.Ifaces.trie(Eg.Ifaces.redo(rest, es, ds, fd, Nt.Bool.is_eq(fd, fe), sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, Nt.Bool.is_eq(fd, fe), r)))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, _, ds), fd, sg, ds) : Maybe<&2, Bd.Iface>}
+      Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(Eg.Ifaces.redo(rest, es, ds, fd, Nt.Bool.is_eq(fd, fe), sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, Nt.Bool.is_eq(fd, fe), r)))), Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, Nt.Bool.is_eq(fd, fe), r))), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), redo.out(rest, es, ds, fd, Nt.Bool.is_eq(fd, fe), sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, Nt.Bool.is_eq(fd, fe), r), k, K.p2.fst(St.Out(rest, k), St.Once(rest), u)),
+        step.here(Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), u => Bool.and(Nt.Bool.is_eq(fd, fe), Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss))), k, es, ds, fd, sg, ss, fe, fg, r, {==}, (%q : {Nm.Trie.get(Bd.Iface, _, Eg.Ifaces.trie(r)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, _, es), fe, fg, es) : Maybe<&2, Bd.Iface>}; old : {Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fe, fg, es) : Maybe<&2, Bd.Iface>}),
           (%q : Local(_, ds, fg, sg, ss); l : Local(k, ds, fg, sg, ss))))
     case False{}:
-      next(i, K.p2.snd(St.Out(rest, k), St.Once(rest), u), Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r))), Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, j, es), fg, es), if.other(Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), u => Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss)), k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), r, j, e), old), l)
+      next(i, K.p2.snd(St.Out(rest, k), St.Once(rest), u), Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, Nt.Bool.is_eq(fd, fe), r))), Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, j, es), fe, fg, es), if.other(Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), u => Bool.and(Nt.Bool.is_eq(fd, fe), Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss))), k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), r, j, e), old), l)
 
 # FACT: a name that is done again gets the Iface of its def now. fg: the signatures
 # before
-def redo.in(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +fg: Nm.Trie<Nv.Sig>, +r: Eg.Ifaces, +j: List<&2, Word(8n)>, i: St.In(js, j), u: St.Once(js), +old: {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, es), fg, es) : Maybe<&2, Bd.Iface>}, l: Local(j, ds, fg, sg, ss)) ->
-  {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(js, es, ds, sg, ss, r))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, ds), sg, ds) : Maybe<&2, Bd.Iface>}:
+def redo.in(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +fe: Bool, +fg: Nm.Trie<Nv.Sig>, +r: Eg.Ifaces, +j: List<&2, Word(8n)>, i: St.In(js, j), u: St.Once(js), +old: {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, es), fe, fg, es) : Maybe<&2, Bd.Iface>}, l: Local(j, ds, fg, sg, ss)) ->
+  {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(js, es, ds, fd, Nt.Bool.is_eq(fd, fe), sg, ss, r))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, ds), fd, sg, ds) : Maybe<&2, Bd.Iface>}:
   match js:
     case Nil{}:
-      K.ff({Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, ds), sg, ds) : Maybe<&2, Bd.Iface>}, i)
+      K.ff({Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)) == Eg.Iface.of(Nm.Trie.get(Bk.Def, j, ds), fd, sg, ds) : Maybe<&2, Bd.Iface>}, i)
     case Con{+k, +rest}:
-      redo.in.if(Sd.Name.is_eq(k, j), k, rest, es, ds, sg, ss, fg, r, j, {==}, i, u, old, l, x => y => +z => w => redo.in(rest, es, ds, sg, ss, fg, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, r), j, x, y, z, w))
+      redo.in.if(Sd.Name.is_eq(k, j), k, rest, es, ds, fd, sg, ss, fe, fg, r, j, {==}, i, u, old, l, x => y => +z => w => redo.in(rest, es, ds, fd, sg, ss, fe, fg, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, Nt.Bool.is_eq(fd, fe), r), j, x, y, z, w))
