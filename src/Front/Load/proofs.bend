@@ -426,6 +426,7 @@ def res_equiv_refl(r: L.Res) -> S.Res.Equiv(r, r):
       S.Res.OkEquiv{T.Tip{}, T.Tip{}, +x => {==}, +y => {==}, +x => {==},
         +x => _ => {==},
         +k => maybe_u32_map_id(X.Names.find(ns, k)),
+        +x => {==},
         maybe_hooks_map_id(h),
         +x => maybe_tld_map_id_clear(T.Book.tld(bk, x)),
         +x => maybe_own_map_id(T.Book.own(bk, x)),

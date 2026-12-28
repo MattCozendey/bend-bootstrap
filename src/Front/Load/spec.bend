@@ -131,6 +131,12 @@ def Own.map_names(+f: T.Tab<U32>, c: T.Own) -> T.Own:
     case T.Own{n, d}:
       T.Own{n, Rename.at(f, d)}
 
+# the number that the next new name gets
+def Names.next(ns: X.Names) -> U32:
+  match ns:
+    case X.Names{_, _, _, n}:
+      n
+
 def Hooks.map_names(+f: T.Tab<U32>, h: L.Hooks) -> L.Hooks:
   match h:
     case L.Hooks{done, ty, next}:
@@ -261,7 +267,8 @@ def Tld.uses(+bk: T.Book, x: U32, +y: U32) -> Bool:
   Tld.uses.of(bk, T.Book.tld(bk, x), y)
 
 # known: the names that the front end knows (X.Names.first) keep their numbers, since the code after the load compares
-# with these numbers. find and hooks: that code finds main by its text, and makes a session of an IO main with the hooks
+# with these numbers. find and hooks: that code finds main by its text, and makes a session of an IO main with the hooks.
+# next: that code also adds names, and a new name must not get a number that is in use
 type Res.OkEquiv<-ns1: X.Names, -bk1: T.Book, -h1: Maybe<&2, L.Hooks>, -ns2: X.Names, -bk2: T.Book, -h2: Maybe<&2, L.Hooks>> is Type:
   Res.OkEquiv{
     f: T.Tab<U32>,
@@ -271,6 +278,7 @@ type Res.OkEquiv<-ns1: X.Names, -bk1: T.Book, -h1: Maybe<&2, L.Hooks>, -ns2: X.N
     text: @+x: U32 -> {X.Names.text(ns1, x) == X.Names.text(ns2, Rename.at(f, x)) : X.Bytes},
     known: @+x: U32 -> {U32.is_le(x, X.K.q2()) == True{} : Bool} -> {Rename.at(f, x) == x : U32},
     find: @+k: X.Bytes -> {Maybe.map(&2, U32, U32, i => Rename.at(f, i), X.Names.find(ns1, k)) == X.Names.find(ns2, k) : Maybe<&2, U32>},
+    next: @+x: U32 -> {U32.is_lt(x, Names.next(ns1)) == U32.is_lt(Rename.at(f, x), Names.next(ns2)) : Bool},
     hooks: {Maybe.map(&2, L.Hooks, L.Hooks, h => Hooks.map_names(f, h), h1) == h2 : Maybe<&2, L.Hooks>},
     tld: @+x: U32 -> {Maybe.map(&2, T.Tld, T.Tld, t => Tld.clear_place(Tld.map_names(f, t)), T.Book.tld(bk1, x)) == Maybe.map(&2, T.Tld, T.Tld, t => Tld.clear_place(t), T.Book.tld(bk2, Rename.at(f, x))) : Maybe<&2, T.Tld>},
     own: @+x: U32 -> {Maybe.map(&2, T.Own, T.Own, c => Own.map_names(f, c), T.Book.own(bk1, x)) == T.Book.own(bk2, Rename.at(f, x)) : Maybe<&2, T.Own>},
