@@ -185,15 +185,15 @@ def Pot(ds: List<&2, Nv.Pend>, me: Me(), path: Bool, s: List<&2, Bool>, +z: Size
     case Nil{} Some{_} False{}:
       Size.pick(z, 396n, 406n, 534n)
     case Nil{} Some{_} True{}:
-      Size.pick(z, 588n, 632n, 540n)
+      Size.pick(z, 588n, 630n, 543n)
     case Con{Nv.Pend.arg{_}, _} _ False{}:
-      Size.pick(z, 246n, 264n, 406n)
+      Size.pick(z, 246n, 261n, 404n)
     case Con{Nv.Pend.arg{_}, _} _ True{}:
-      Size.pick(z, 494n, 528n, 414n)
+      Size.pick(z, 494n, 528n, 417n)
     case Con{Nv.Pend.two{_}, _} _ False{}:
-      Bare(s, Size.pick(z, 400n, 442n, 574n), Size.pick(z, 262n, 346n, 574n))
+      Bare(s, Size.pick(z, 401n, 442n, 572n), Size.pick(z, 269n, 354n, 576n))
     case Con{Nv.Pend.two{_}, _} _ True{}:
-      Bare(s, Size.pick(z, 558n, 622n, 578n), Size.pick(z, 420n, 526n, 578n))
+      Bare(s, Size.pick(z, 562n, 629n, 578n), Size.pick(z, 432n, 541n, 580n))
     case Con{_, _} _ False{}:
       Size.pick(z, 320n, 320n, 316n)
     case Con{_, _} _ True{}:
@@ -236,7 +236,7 @@ def Claims(+ds: List<&2, Nv.Pend>, +me: Me(), +path: Bool, +n: Nat, +s: List<&2,
 def Low.pot(raw: Bool, s: List<&2, Bool>, +z: Size) -> Nat:
   match raw:
     case False{}:
-      Bare(s, Size.pick(z, 160n, 164n, 176n), Size.pick(z, 22n, 70n, 188n))
+      Bare(s, Size.pick(z, 160n, 164n, 176n), Size.pick(z, 28n, 76n, 190n))
     case True{}:
       Bare(s, Size.pick(z, 264n, 320n, 280n), Size.pick(z, 170n, 192n, 238n))
 
