@@ -143,6 +143,14 @@ def code.same(d: Bk.Def, +sf: Nm.Trie<Nv.Sig>, +sh: Nm.Trie<Nv.Sig>, h: K.Same(N
     case Bk.Def{+k, _, +v, _}:
       code.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), sf, sh, k, v, h)
 
+# so does the code that Build compiles for d, whatever our solver found (fd)
+def whole.same(+fd: Bool, d: Bk.Def, +sf: Nm.Trie<Nv.Sig>, +sh: Nm.Trie<Nv.Sig>, h: K.Same(Nv.Sig, Bd.Def.names(d), sf, sh)) -> {Bd.Def.code(fd, sf, d) == Bd.Def.code(fd, sh, d) : Cd.Def}:
+  match fd:
+    case True{}:
+      Equal.cong(Cd.Def, Cd.Def, x0 => Cd.Def.whole(x0), Nv.Def.code(sf, d), Nv.Def.code(sh, d), code.same(d, sf, sh, h))
+    case False{}:
+      code.same(d, sf, sh, h)
+
 # the code that starts a program depends only on the signature of its def
 def start.same(+k: List<&2, Word(8n)>, +sf: Nm.Trie<Nv.Sig>, +sh: Nm.Trie<Nv.Sig>, h: {Nm.Trie.get(Nv.Sig, k, sf) == Nm.Trie.get(Nv.Sig, k, sh) : Maybe<&2, Nv.Sig>}) -> {Nv.Book.start(sf, k) == Nv.Book.start(sh, k) : Cd.Code}:
   Equal.cong(Maybe<&2, Nv.Sig>, Cd.Code, x0 => Cd.Code.push{Cd.Code.app{False{}, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [Cd.Atom.loc{0n}], Cd.Code.cut{[Cd.Atom.nil{}], Nv.Out.code(Nv.Ref.out(k, x0))}},

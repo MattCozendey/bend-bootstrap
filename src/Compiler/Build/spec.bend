@@ -43,7 +43,7 @@ def Side.replay(s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, ns: Nm.Trie<Fc.I
 def Known.replay(+kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, +d: Bk.Def) -> Maybe<&2, Ob.Obj>:
   Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(bs)),
     Side.replay(s, lg, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), Bd.Known.ifaces(kn))),
-      Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Nv.Def.code(Bd.Known.sigs(kn), d)))
+      Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Bd.Def.code(Bd.Known.found(kn), Bd.Known.sigs(kn), d)))
 
 # LAW, the log is the truth: whoever replays the log of the compile of a def, on
 # the source of this def, gets exactly the object that the compile made of it. The

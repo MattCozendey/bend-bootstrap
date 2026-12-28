@@ -63,7 +63,7 @@ def opt.blocks(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>) -> {Bd.Out.obj(Bd.O
 def out.blocks(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def) -> {Bd.Out.obj(Bd.Known.out(kn, s, d)) == Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))) : Ob.Obj}:
   match kn:
     case Bd.Known{+n, +sg, +ifs, +fd}:
-      opt.blocks(Bd.Def.opt(s, n, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), ifs)))
+      opt.blocks(Bd.Def.opt(s, n, fd, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), ifs)))
 
 def obj.or(m: Maybe<&2, Ob.Obj>, d: Ob.Obj) -> Ob.Obj:
   match m:

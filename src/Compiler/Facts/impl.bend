@@ -10,6 +10,9 @@ import ../../Solver/Core/shelf.bend as Sh
 import ../../Solver/Core/small.bend as Sb
 import ../Flow/impl.bend as Fw
 import ../Names/impl.bend as Nm
+import ../../Eval/impl.bend as Ev
+import ../../Theory/impl.bend as Th
+import ../../Theory/swaps.bend as Sw
 
 # Facts
 # =====
@@ -1408,3 +1411,125 @@ def Types.of(+ds: List<&2, Bk.Def>) -> Nm.Trie<Fam>:
 # whether a value of the type T may hold an array; tab: Types.of of the book. Each free variable of T may be any type
 def Type.may_array(tab: Nm.Trie<Fam>, T: Bk.Term) -> Bool:
   Arg.hold(Arg.of(T, Nil{}, Nil{}, tab))
+
+# Halts of a session
+# ------------------
+#
+# A session state that is no Do halts with the bytes that it holds (README 1.3), which Program.unbytes reads at pairs of Q1
+# only; a Do asks with bytes, which Nu.Val.ask reads the same way. Code.whole tells Q2 from Q1 nowhere, so the compiler
+# uses it only where these hold pairs of Q1: a main of a list of bytes, or a session main whose state's arms Nil and Con,
+# where its labels have them, are those of a list of bytes and whose arm Do holds the bytes of a request (as Sw.Main.fits
+# reads a type), or a main of no function type. A state whose labels the form does not read passes no check.
+
+# the fields of Con: a byte, and the rest, a list of bytes
+def Halt.two(+bk: List<&2, Bk.Def>, x: Maybe<&2, Sw.Two>) -> Bool:
+  match x:
+    case Some{Sw.Two{+F, +G}}:
+      Bool.and(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Sw.Bytes.is_type(bk, Sw.Type.form(bk, G)))
+    case None{}:
+      False{}
+
+def Halt.arms(+bk: List<&2, Bk.Def>, +E: Bk.Term, +S: Bk.Term) -> Bool:
+  Bool.and(Bool.or(Bool.not(Sw.Type.has(E, Pg.Program.name.nil())), Sw.Type.none(Sw.Type.arm(bk, S, Pg.Program.name.nil()))),
+    Bool.or(Bool.not(Sw.Type.has(E, Pg.Program.name.con())), Halt.two(bk, Sw.Type.two(bk, Sw.Type.arm(bk, S, Pg.Program.name.con())))))
+
+# the labels E of a state S: only labels that the form reads say which arms there are
+def Halt.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
+  match E:
+    case Bk.Term.Enu{+ks}:
+      Halt.arms(bk, Bk.Term.Enu{ks}, S)
+    case _:
+      False{}
+
+# whether each halt of a state of the form S holds pairs of Q1 where unbytes reads
+def Halt.is_type(+bk: List<&2, Bk.Def>, S: Bk.Term) -> Bool:
+  match S:
+    case Bk.Term.Sig{Bk.Quan.Q1{}, +A, +B}:
+      Halt.enu(bk, Sw.Type.form(bk, A), Bk.Term.Sig{Bk.Quan.Q1{}, A, B})
+    case _:
+      False{}
+
+# the fields of Do: the bytes of a request, and the function that takes the answer
+def Ask.two(+bk: List<&2, Bk.Def>, x: Maybe<&2, Sw.Two>) -> Bool:
+  match x:
+    case Some{Sw.Two{+F, _}}:
+      Sw.Bytes.is_type(bk, Sw.Type.form(bk, F))
+    case None{}:
+      False{}
+
+def Ask.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
+  match E:
+    case Bk.Term.Enu{+ks}:
+      Bool.or(Bool.not(Sw.Type.has(Bk.Term.Enu{ks}, Name.do())), Ask.two(bk, Sw.Type.two(bk, Sw.Type.arm(bk, S, Name.do()))))
+    case _:
+      False{}
+
+# whether each request of a state of the form S holds pairs of Q1 where Nu.Val.ask reads: its arm Do, where it has one,
+# is a pair of Q1 of the bytes of a request and of a function
+def Ask.is_type(+bk: List<&2, Bk.Def>, S: Bk.Term) -> Bool:
+  match S:
+    case Bk.Term.Sig{Bk.Quan.Q1{}, +A, +B}:
+      Ask.enu(bk, Sw.Type.form(bk, A), Bk.Term.Sig{Bk.Quan.Q1{}, A, B})
+    case _:
+      False{}
+
+# the same for the closed type C of the defs ds, read in the defs that it reaches
+def Halt.ok(+ds: List<&2, Bk.Def>, +C: Bk.Term) -> Bool:
+  +bk = Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), ds, Nil{})
+  Bool.and(Th.Term.is_closed(C, 0n), Bool.and(Halt.is_type(bk, Sw.Type.form(bk, C)), Ask.is_type(bk, Sw.Type.form(bk, C))))
+
+# whether a type's form has labels that do not include Do (for a list main, which has no %do)
+def NoDo.enu(E: Bk.Term) -> Bool:
+  match E:
+    case Bk.Term.Enu{ks}:
+      Bool.not(Th.Names.has(ks, Name.do()))
+    case _:
+      False{}
+
+def NoDo.is_type(+bk: List<&2, Bk.Def>, S: Bk.Term) -> Bool:
+  match S:
+    case Bk.Term.Sig{Bk.Quan.Q1{}, A, _}:
+      NoDo.enu(Sw.Type.form(bk, A))
+    case _:
+      False{}
+
+def List.no_do(+ds: List<&2, Bk.Def>) -> Bool:
+  +bk = Sw.Book.reach(256n, Sw.Term.refs(Type.bytes(), Nil{}), ds, Nil{})
+  NoDo.is_type(bk, Sw.Type.form(bk, Type.bytes()))
+
+def Whole.ends(list: Bool, +ds: List<&2, Bk.Def>, +C: Bk.Term) -> Bool:
+  match list:
+    case True{}:
+      List.no_do(ds)
+    case False{}:
+      Halt.ok(ds, C)
+
+def Whole.type(+ds: List<&2, Bk.Def>, M: Bk.Term) -> Bool:
+  match M:
+    case Bk.Term.All{_, _, +C}:
+      Whole.ends(Term.is_list(C), ds, C)
+    case _:
+      True{}
+
+def Whole.def(+ds: List<&2, Bk.Def>, m: Maybe<Bk.Def>) -> Bool:
+  match m:
+    case Some{Bk.Def{_, M, _, _}}:
+      Whole.type(ds, M)
+    case None{}:
+      True{}
+
+# whether each halt of the main of the book ds holds pairs of Q1
+def Book.whole(+ds: List<&2, Bk.Def>) -> Bool:
+  Whole.def(ds, Ev.Book.get(ds, Pg.Program.name.main()))
+
+def Question.whole(q: Maybe<&2, Question>) -> Bool:
+  match q:
+    case Some{Question{ds, _}}:
+      Book.whole(ds)
+    case None{}:
+      False{}
+
+# whether each halt of the book that the solver gets for the defs ds holds pairs of Q1: the compiler may use Code.whole
+# when this and Book.is_found say True
+def Book.is_whole(+ds: List<&2, Bk.Def>) -> Bool:
+  Question.whole(Links.question(Trie.links(Defs.of(ds))))

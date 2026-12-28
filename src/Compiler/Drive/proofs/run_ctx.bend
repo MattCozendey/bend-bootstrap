@@ -18,6 +18,7 @@ import ../../Flat/proofs/specs.bend as Ps
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./run_spec.bend as S
 import ./run_book.bend as B
@@ -100,7 +101,7 @@ def kept.to(-r: Dr.Blocks, -o: Nt.Home, -o2: Nt.Home, -d: Cd.Def, -t: Nm.Trie<Fc
 # The blocks of a side
 # --------------------
 
-def blocks.is(+s: Nt.Side, +m: Nat, +ds: List<&2, Bk.Def>, +d: Bk.Def) -> {Bp.Def.blocks(Bd.Known.of(m, ds), s, d) == Bp.Opt.blocks(Bd.Def.opt(s, m, Nv.Sigs.of(ds), Bd.Scope.of(Bd.Def.names(d), S.Defs.ifaces(ds)), S.Def.info(ds, d), d)) : List<&2, Fl.Block>}:
+def blocks.is(+s: Nt.Side, +m: Nat, +ds: List<&2, Bk.Def>, +d: Bk.Def) -> {Bp.Def.blocks(Bd.Known.of(m, ds), s, d) == Bp.Opt.blocks(Bd.Def.opt(s, m, Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Scope.of(Bd.Def.names(d), S.Defs.ifaces(ds)), S.Def.info(ds, d), d)) : List<&2, Fl.Block>}:
   {==}
 
 def side.value(+n: Nat, +t: Bd.Scope, +i: Fc.Info, +c: Cd.Def) -> {Bd.Side.opt(Nt.Side.value{}, n, Bd.Scope.infos(t), i, c) == Dr.Value.opt(n, Dr.Info.own(Bd.Scope.infos(t), i, c), i, c) : Dr.Opt}:

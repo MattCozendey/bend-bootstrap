@@ -13,6 +13,7 @@ import ../../Naive/impl.bend as Nv
 import ../../Naive/proofs/ghost.bend as Gh
 import ../../Face/impl.bend as Fc
 import ../../Build/impl.bend as Bd
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./run_spec.bend as W
@@ -21,7 +22,7 @@ import ./call_defs.bend as Cf
 import ./prog_ctx.bend as Px
 
 def Known(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def) -> Data:
-  R.P3({k == Cd.Def.name(W.Def.code(ds, d)) : List<&2, Word(8n)>}, {D.Info.of(ds, k) == Some{W.Def.info(ds, d)} : Maybe<&2, Fc.Info>}, {Cd.Def.find(Nv.Book.code(ds), k) == Some{W.Def.code(ds, d)} : Maybe<&2, Cd.Def>})
+  R.P3({k == Cd.Def.name(W.Def.code(ds, d)) : List<&2, Word(8n)>}, {D.Info.of(ds, k) == Some{W.Def.info(ds, d)} : Maybe<&2, Fc.Info>}, {Cd.Def.find(Bw.Book.made(ds), k) == Some{W.Def.code(ds, d)} : Maybe<&2, Cd.Def>})
 
 def known.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, +e: {Gh.bod(El.Book.get(ds, k)) == m : Maybe<Bk.Term>}, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>}, h: W.Def.at(ds, k, d)) -> Known(ds, k, d):
   match m:

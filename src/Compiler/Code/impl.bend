@@ -567,3 +567,69 @@ def State.run(n: Nat, +ds: List<&2, Def>, s: Step) -> Step:
       State.run(m, ds, State.step(ds, t))
     case _ s2:
       s2
+
+# Wholes
+# ------
+
+# q, but Q1 when it is Q2: a step tells Q1 and Q2 apart only by whether they are dead
+def Quan.whole(q: Bk.Quan) -> Bk.Quan:
+  match q:
+    case Bk.Quan.Q2{}:
+      Bk.Quan.Q1{}
+    case q0:
+      q0
+
+# the constant v, which is Data (Code.lit), with Quan.whole on each of its pairs
+def Val.whole(v: Val) -> Val:
+  match v:
+    case Val.tup{q, a, b}:
+      Val.tup{Quan.whole(q), Val.whole(a), Val.whole(b)}
+    case Val.con{a, b}:
+      Val.con{Val.whole(a), Val.whole(b)}
+    case v0:
+      v0
+
+# c, with Quan.whole on each pair that it builds or holds
+def Code.whole(c: Code) -> Code:
+  match c:
+    case Code.lit{v}:
+      Code.lit{Val.whole(v)}
+    case Code.push{f, as, c2}:
+      Code.push{Code.whole(f), as, Code.whole(c2)}
+    case Code.tup{q, a, b, c2}:
+      Code.tup{Quan.whole(q), a, b, Code.whole(c2)}
+    case Code.con{a, b, c2}:
+      Code.con{a, b, Code.whole(c2)}
+    case Code.clo{d, f, as, c2}:
+      Code.clo{d, Code.whole(f), as, Code.whole(c2)}
+    case Code.exp{f, as, c2}:
+      Code.exp{Code.whole(f), as, Code.whole(c2)}
+    case Code.pap{k, d, a, c2}:
+      Code.pap{k, d, a, Code.whole(c2)}
+    case Code.open{a, c2}:
+      Code.open{a, Code.whole(c2)}
+    case Code.split{d, a, c2}:
+      Code.split{d, a, Code.whole(c2)}
+    case Code.unpair{a, c2}:
+      Code.unpair{a, Code.whole(c2)}
+    case Code.data{a, c2}:
+      Code.data{a, Code.whole(c2)}
+    case Code.mat{a, k, h, m}:
+      Code.mat{a, k, Code.whole(h), Code.whole(m)}
+    case Code.case{a, k, n, h, m}:
+      Code.case{a, k, n, Code.whole(h), Code.whole(m)}
+    case Code.rfl{a, c2}:
+      Code.rfl{a, Code.whole(c2)}
+    case Code.cut{as, c2}:
+      Code.cut{as, Code.whole(c2)}
+    case Code.more{a, h, m}:
+      Code.more{a, Code.whole(h), Code.whole(m)}
+    case c0:
+      c0
+
+def Def.whole(d: Def) -> Def:
+  match d:
+    case Def.fun{k, b, c}:
+      Def.fun{k, b, Code.whole(c)}
+    case Def.run{k, c}:
+      Def.run{k, Code.whole(c)}

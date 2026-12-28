@@ -18,6 +18,7 @@ import ../../Flat/proofs/specs.bend as Ps
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
@@ -229,18 +230,18 @@ def start.fine(+ds: List<&2, Bk.Def>) -> Fine(B.Start.specs(ds), Nt.Home.rt{}, F
 
 # the templates of the program
 def Tpls(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> List<&2, D.Spec>:
-  List.append(&2, D.Spec, B.Entries.specs(Nv.Book.code(ds), ds), List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds)))
+  List.append(&2, D.Spec, B.Entries.specs(Bw.Book.made(ds), ds), List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds)))
 
 # what each home of the program says of its blocks, the program says
 def home.all(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +s: Nt.Side, +k: List<&2, Word(8n)>, o: R.True(Bp.Homes.has(hs, Nt.Home.def{s, k}))) -> Li.All(B.Home.specs(Nt.Home.def{s, k}, n, ds), Tpls(n, ds, hs)):
   +h = {Nt.Home.def{s, k} : Nt.Home}
   +ss = B.Home.specs(h, n, ds)
   +nm = {fine.named(ss, h, Px.Side.first(s), home.fine(h, n, ds)) : Li.Named(ss, h, Px.Side.first(s))}
-  Li.all.after(B.Entries.specs(Nv.Book.code(ds), ds), ss, List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds)), entries.others(Nv.Book.code(ds), ds, ss, s, k, nm),
+  Li.all.after(B.Entries.specs(Bw.Book.made(ds), ds), ss, List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds)), entries.others(Bw.Book.made(ds), ds, ss, s, k, nm),
     Li.all.after(B.Start.specs(ds), ss, B.Homes.specs(hs, n, ds), Li.others.home(B.Start.specs(ds), ss, Nt.Home.rt{}, Fs.Prog.start(), h, Px.Side.first(s), {==}, fine.named(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), start.fine(ds)), nm),
       homes.all(hs, n, ds, h, o)))
 
 # and what the start says
 def start.all(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Li.All(B.Start.specs(ds), Tpls(n, ds, hs)):
-  Li.all.after(B.Entries.specs(Nv.Book.code(ds), ds), B.Start.specs(ds), List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds)), start.others(Nv.Book.code(ds), ds, B.Start.specs(ds), fine.named(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), start.fine(ds))),
+  Li.all.after(B.Entries.specs(Bw.Book.made(ds), ds), B.Start.specs(ds), List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds)), start.others(Bw.Book.made(ds), ds, B.Start.specs(ds), fine.named(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), start.fine(ds))),
     Li.all.front(B.Start.specs(ds), B.Homes.specs(hs, n, ds), fine.apart(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), start.fine(ds))))

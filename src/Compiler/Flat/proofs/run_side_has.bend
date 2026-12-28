@@ -31,6 +31,7 @@ import ./run_code.bend as C
 import ./run_sites.bend as St
 import ./run_flags.bend as Pf
 import ./run_places.bend as P
+import ../../Build/proofs/whole.bend as Bw
 
 # A block that has the template of its site
 # -----------------------------------------
@@ -191,9 +192,9 @@ def side.there(s: Nt.Side, d: Cd.Def, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>
       B.none.some(Dr.Tpl, There(Pl.Side.blocks(Nt.Side.value{}, ns, as, Cd.Def.fun{k, x, c}), f, t), t, e)
 
 # a def of the book is what K finds under its name
-def def.fits(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, h: Mn.Known(ds, k, d)) -> K.Df(S.Def.code(ds, d), Nv.Book.code(ds)):
+def def.fits(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, h: Mn.Known(ds, k, d)) -> K.Df(S.Def.code(ds, d), Bw.Book.made(ds)):
   (e, (_, f)) = h
-  K.def.kinds(ds, d, (%e : {Cd.Def.find(Nv.Book.code(ds), _) == Some{S.Def.code(ds, d)} : Maybe<&2, Cd.Def>}; f))
+  K.def.kinds(ds, d, (%e : {Cd.Def.find(Bw.Book.made(ds), _) == Some{S.Def.code(ds, d)} : Maybe<&2, Cd.Def>}; f))
 
 # The start
 # ---------
@@ -231,8 +232,8 @@ def out(-bs: List<&2, Fl.Block>, -f: Nt.Fn, -t: Dr.Tpl, h: There(bs, f, t)) -> &
   (c, e)
 
 def Pr.side.has(ds, k, d, at, s, ns, as, f, t, e):
-  out(Pl.Side.blocks(s, ns, as, S.Def.code(ds, d)), f, t, side.there(s, S.Def.code(ds, d), ns, as, Nv.Book.code(ds), f, t, def.fits(ds, k, d, Mn.known(ds, k, d, at)), e))
+  out(Pl.Side.blocks(s, ns, as, S.Def.code(ds, d)), f, t, side.there(s, S.Def.code(ds, d), ns, as, Bw.Book.made(ds), f, t, def.fits(ds, k, d, Mn.known(ds, k, d, at)), e))
 
 def Pr.start.has(ds, k, ns, f, t, e):
   +c = Nv.Book.start(Nv.Sigs.of(ds), k)
-  out(Fa.Start.flat(Rt.Rt.start(), ns, c), f, t, start.there(ns, c, Nv.Book.code(ds), f, t, K.start.kinds(ds, k), e))
+  out(Fa.Start.flat(Rt.Rt.start(), ns, c), f, t, start.there(ns, c, Bw.Book.made(ds), f, t, K.start.kinds(ds, k), e))

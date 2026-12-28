@@ -11,6 +11,7 @@ import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg
 import ../../shared/wasm/kit.bend as K
 import ../../Names/impl.bend as Nm
+import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Naive/proofs/ghost.bend as Gh
 import ../../Naive/proofs/lin.bend as Li
@@ -18,6 +19,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flat/impl.bend as Fa
 import ../../Flat/proofs/plain.bend as Pl
+import ../../Flat/proofs/whole_plain.bend as Wp2
 import ../../Drive/impl.bend as Dr
 import ../../Drive/proofs/call_defs.bend as Cf
 import ../../Drive/proofs/prog_land.bend as A
@@ -31,6 +33,7 @@ import ../../Link/proofs/object.bend as Oj
 import ../impl.bend as Bd
 import ../spec.bend as Sp
 import ../program.bend as Bp
+import ./whole.bend as Bw
 import ./status_code.bend as Sc
 import ./status_objs.bend as So
 import ./walk_homes.bend as H
@@ -58,11 +61,14 @@ def plain.is(s: Nt.Side, +ds: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term, +g: T
   match s:
     case Nt.Side.call{}:
       %Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : {Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), _, Cf.code(ds, k, v)) == Wa.Blocks(ds, Nt.Side.call{}, Cf.core(k, v)) : List<&2, Fl.Block>}
+      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Pl.Def.args(Cf.core(k, v)), _) == Wa.Blocks(ds, Nt.Side.call{}, Cf.core(k, v)) : List<&2, Fl.Block>}
       {==}
     case Nt.Side.value{}:
       %Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : {Fa.Def.value(_, Cf.code(ds, k, v)) == Wa.Blocks(ds, Nt.Side.value{}, Cf.core(k, v)) : List<&2, Fl.Block>}
+      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.value(Pl.Def.args(Cf.core(k, v)), _) == Wa.Blocks(ds, Nt.Side.value{}, Cf.core(k, v)) : List<&2, Fl.Block>}
       {==}
     case Nt.Side.tree{}:
+      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.tree(A.Known.infos(None{}, T.Names.at(k, v), ds), _) == Wa.Blocks(ds, Nt.Side.tree{}, Cf.core(k, v)) : List<&2, Fl.Block>}
       {==}
 
 # o is the plain object of the side s of k, whose first def has the body q
@@ -220,7 +226,7 @@ def low.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), 
     case Some{+v}:
       (_, i) = x
       %Equal.sym(Ob.Obj, o, Wa.Obj(ds, s, Cf.core(k, v)), i) : {So.Bodies.low(Oj.Obj.bs(_), 32768) == True{} : Bool}
-      Lw.obj.low(Wa.Blocks(ds, s, Cf.core(k, v)), Pb.plain.bare(s, Nv.Sigs.of(ds), Wa.Tab(s, ds, k, v), Cf.core(k, v)))
+      Lw.obj.low(Wa.Blocks(ds, s, Cf.core(k, v)), Pb.plain.bare.with(Bw.Book.found(ds), s, Nv.Sigs.of(ds), Wa.Tab(s, ds, k, v), Cf.core(k, v)))
     case None{}:
       Empty.absurd({So.Bodies.low(Oj.Obj.bs(o), 32768) == True{} : Bool}, x)
 
