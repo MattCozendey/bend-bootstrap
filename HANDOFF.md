@@ -83,9 +83,8 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 - `src/Compiler/Spirv/Machine/proofs/checks.bend` (replaced `{==}` fuel proofs `ok` and `fresh` with structural proofs)
 - `src/Compiler/Spirv/Machine/proofs/tree.bend` (replaced `{==}` fuel proof `tree` with structural proof)
 
-**Two `enough_memory` traps identified (to fix in `Code/impl.bend` + `Link/impl.bend` without changing `Machine/impl.bend` or weakening `spec.bend`):**
-- `Frames.pages`: `40,000` nested `Prj`s in `Def.tree` allocate `~240,000` sequential locals (`Frames.pages = 938` pages > `Session.need ≈ 413` pages). Fix: dead-local slot reuse in `Code/impl.bend`.
-- `Code.limit()`: `16,000,000` nested `Prj`s (`32 MB < 2^26`, `Session.need ≈ 4.11 GB <= Spirv.memory(65535)`) emit `~90` U32 words/`Prj` (`5.76 GB > 4.29 GB`). Fix: compact `fix`/shared `trap` helpers in `Code/impl.bend` + `Link/impl.bend`.
+**`enough_memory` trap identified (to fix in `Code/impl.bend` without changing `Machine/impl.bend` or weakening `spec.bend`):**
+- `Frames.pages`: measured `Prj` emits 48 U32 words (12 words/Book-node, well under `Code.limit()`'s 16 words/Book-node!) and 4 sequential locals per `Prj` (`prj500`: `top=2010`), and `Lam` emits 4 sequential locals (`lam500`: `top=2003`, 10.6 words/Book-node). So `Code.limit()` fits with margin, while `40,000`+ nested `Prj`s can push `Frames.pages(top)` above `Session.need / 65536`. Fix: dead-local slot reuse in `Code/impl.bend`.
 
 **L8, what to write, in this order**
 1. DONE, `Link/proofs/rel.bend`. Relation of words `Is(n, w, lo, hi)`: the two halves are the numbers that `Code.Wd.ref` with `Link.Word32.number` gives for `w`. Of `raw` bytes only the first ones are known. The WASM twin to read, not to import: `src/Compiler/Wasm/Link/proofs/rel.bend`.
