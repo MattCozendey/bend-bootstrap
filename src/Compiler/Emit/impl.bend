@@ -958,6 +958,8 @@ def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
       Put.mask(Mask.no_u{}, Put.or(Put.and(ps)))
     case Nt.Op.own{}:
       I64(64, 0, Put.and(Put.or(ps)))
+    case Nt.Op.fresh{}:
+      I64(64, 0, Put.or(ps))
 
 # Expressions
 # -----------
