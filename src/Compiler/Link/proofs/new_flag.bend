@@ -46,76 +46,141 @@ def u32.and.comm(a: U32, b: U32) -> {U32.and(a, b) == U32.and(b, a) : U32}:
       Equal.cong(Word(32n), U32, z => U32{z}, Word.and(32n, x, y), Word.and(32n, y, x), and.comm(32n, x, y))
 
 # of a pointer to a cell of fewer than 16 words
-def cell.flag(d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.and(Em.Wd.ptr.flags(d, m), 16) == Flag(d) : U32}:
-  match d m:
-    case True{} 0n:
+def cell.flag(d: Bool, m: Nat, u: Bool, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.and(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 16) == Flag(d) : U32}:
+  match d m u:
+    case True{} 0n False{}:
       {==}
-    case True{} 1n:
+    case True{} 0n True{}:
       {==}
-    case True{} 2n:
+    case True{} 1n False{}:
       {==}
-    case True{} 3n:
+    case True{} 1n True{}:
       {==}
-    case True{} 4n:
+    case True{} 2n False{}:
       {==}
-    case True{} 5n:
+    case True{} 2n True{}:
       {==}
-    case True{} 6n:
+    case True{} 3n False{}:
       {==}
-    case True{} 7n:
+    case True{} 3n True{}:
       {==}
-    case True{} 8n:
+    case True{} 4n False{}:
       {==}
-    case True{} 9n:
+    case True{} 4n True{}:
       {==}
-    case True{} 10n:
+    case True{} 5n False{}:
       {==}
-    case True{} 11n:
+    case True{} 5n True{}:
       {==}
-    case True{} 12n:
+    case True{} 6n False{}:
       {==}
-    case True{} 13n:
+    case True{} 6n True{}:
       {==}
-    case True{} 14n:
+    case True{} 7n False{}:
       {==}
-    case True{} 15n:
+    case True{} 7n True{}:
       {==}
-    case True{} 16n++m0:
-      K.lt.zero({U32.and(Em.Wd.ptr.flags(True{}, 16n+m0), 16) == Flag(True{}) : U32}, m0, h)
-    case False{} 0n:
+    case True{} 8n False{}:
       {==}
-    case False{} 1n:
+    case True{} 8n True{}:
       {==}
-    case False{} 2n:
+    case True{} 9n False{}:
       {==}
-    case False{} 3n:
+    case True{} 9n True{}:
       {==}
-    case False{} 4n:
+    case True{} 10n False{}:
       {==}
-    case False{} 5n:
+    case True{} 10n True{}:
       {==}
-    case False{} 6n:
+    case True{} 11n False{}:
       {==}
-    case False{} 7n:
+    case True{} 11n True{}:
       {==}
-    case False{} 8n:
+    case True{} 12n False{}:
       {==}
-    case False{} 9n:
+    case True{} 12n True{}:
       {==}
-    case False{} 10n:
+    case True{} 13n False{}:
       {==}
-    case False{} 11n:
+    case True{} 13n True{}:
       {==}
-    case False{} 12n:
+    case True{} 14n False{}:
       {==}
-    case False{} 13n:
+    case True{} 14n True{}:
       {==}
-    case False{} 14n:
+    case True{} 15n False{}:
       {==}
-    case False{} 15n:
+    case True{} 15n True{}:
       {==}
-    case False{} 16n++m0:
-      K.lt.zero({U32.and(Em.Wd.ptr.flags(False{}, 16n+m0), 16) == Flag(False{}) : U32}, m0, h)
+    case True{} 16n++m0 +u0:
+      K.lt.zero({U32.and(Tg.Owned(u0, Em.Wd.ptr.flags(True{}, 16n+m0)), 16) == Flag(True{}) : U32}, m0, h)
+    case False{} 0n False{}:
+      {==}
+    case False{} 0n True{}:
+      {==}
+    case False{} 1n False{}:
+      {==}
+    case False{} 1n True{}:
+      {==}
+    case False{} 2n False{}:
+      {==}
+    case False{} 2n True{}:
+      {==}
+    case False{} 3n False{}:
+      {==}
+    case False{} 3n True{}:
+      {==}
+    case False{} 4n False{}:
+      {==}
+    case False{} 4n True{}:
+      {==}
+    case False{} 5n False{}:
+      {==}
+    case False{} 5n True{}:
+      {==}
+    case False{} 6n False{}:
+      {==}
+    case False{} 6n True{}:
+      {==}
+    case False{} 7n False{}:
+      {==}
+    case False{} 7n True{}:
+      {==}
+    case False{} 8n False{}:
+      {==}
+    case False{} 8n True{}:
+      {==}
+    case False{} 9n False{}:
+      {==}
+    case False{} 9n True{}:
+      {==}
+    case False{} 10n False{}:
+      {==}
+    case False{} 10n True{}:
+      {==}
+    case False{} 11n False{}:
+      {==}
+    case False{} 11n True{}:
+      {==}
+    case False{} 12n False{}:
+      {==}
+    case False{} 12n True{}:
+      {==}
+    case False{} 13n False{}:
+      {==}
+    case False{} 13n True{}:
+      {==}
+    case False{} 14n False{}:
+      {==}
+    case False{} 14n True{}:
+      {==}
+    case False{} 15n False{}:
+      {==}
+    case False{} 15n True{}:
+      {==}
+    case False{} 16n++m0 +u0:
+      K.lt.zero({U32.and(Tg.Owned(u0, Em.Wd.ptr.flags(False{}, 16n+m0)), 16) == Flag(False{}) : U32}, m0, h)
+
 
 # a high part of three bits has no flag
 def high.none(x: U32) -> {U32.and(16, U32.shrn(x, 29n)) == 0 : U32}:
@@ -131,14 +196,14 @@ def tagged(+w: Nt.Wd, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), +ri: Re.
      Equal.trans(U32, U32.and(Em.Hi(Lk.Wd.kind(n, w), Lk.Wd.flags(w)), 16), U32.and(Lk.Wd.flags(w), 16), Flag(b), Tg.mask(Lk.Wd.kind(n, w), Lk.Wd.flags(w), 16, Lk.few(w, n, md, o), Lk.seven(w, n, o), {==}), e)
      : {U32.and(hi, 16) == Flag(b) : U32}))
 
-def held(+t: Nt.Cell, +d: Bool, +a: Nat, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), +ri: Re.Whole(n, Nt.Wd.ptr{t, d, a, False{}}, hi, lo)) -> {U32.and(16, hi) == Flag(d) : U32}:
-  tagged(Nt.Wd.ptr{t, d, a, False{}}, n, hi, lo, md, ri, {==}, d, cell.flag(d, Lk.Cell.count(t), Ot.cell.small(t, n, K.p2.snd({Nt.Wd.fit(Nt.Wd.ptr{t, d, a, False{}}) == Some{Nt.Wd.ptr{t, d, a, False{}}} : Maybe<&2, Nt.Wd>}, Re.Held(n, t), Sn.Whole.ok(n, Nt.Wd.ptr{t, d, a, False{}}, hi, lo, ri)))))
+def held(+t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), +ri: Re.Whole(n, Nt.Wd.ptr{t, d, a, u}, hi, lo)) -> {U32.and(16, hi) == Flag(d) : U32}:
+  tagged(Nt.Wd.ptr{t, d, a, u}, n, hi, lo, md, ri, {==}, d, cell.flag(d, Lk.Cell.count(t), u, Ot.cell.small(t, n, K.p2.snd({Nt.Wd.fit(Nt.Wd.ptr{t, d, a, u}) == Some{Nt.Wd.ptr{t, d, a, u}} : Maybe<&2, Nt.Wd>}, Re.Held(n, t), Sn.Whole.ok(n, Nt.Wd.ptr{t, d, a, u}, hi, lo, ri)))))
 
 # the flag of the word w is in its high half
 def word.flag(w: Nt.Wd, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), ri: Re.Is(n, w, hi, lo), f: {Nt.Wd.is_flagged(w) == True{} : Bool}) -> {U32.and(16, hi) == Flag(Nt.Wd.is_data(w)) : U32}:
   match w:
     case Nt.Wd.ptr{+t0, +d0, +a0, +uw845}:
-      held(t0, d0, a0, n, hi, lo, md, ri)
+      held(t0, d0, a0, uw845, n, hi, lo, md, ri)
     case Nt.Wd.ctor{+k}:
       tagged(Nt.Wd.ctor{k}, n, hi, lo, md, ri, {==}, True{}, {==})
     case Nt.Wd.odd{+k}:
@@ -183,8 +248,10 @@ def word.flag(w: Nt.Wd, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), ri: Re
       K.ff({U32.and(16, hi) == Flag(Nt.Wd.is_data(Nt.Wd.raw{bs})) : U32}, f)
     case Nt.Wd.flat{+ws, +pg}:
       K.ff({U32.and(16, hi) == Flag(Nt.Wd.is_data(Nt.Wd.flat{ws, pg})) : U32}, f)
-    case Nt.Wd.arr{+ax, +sx, +kx, +uw846}:
-      tagged(Nt.Wd.arr{ax, sx, kx, uw846}, n, hi, lo, md, ri, {==}, True{}, {==})
+    case Nt.Wd.arr{+ax, +sx, +kx, False{}}:
+      tagged(Nt.Wd.arr{ax, sx, kx, False{}}, n, hi, lo, md, ri, {==}, True{}, {==})
+    case Nt.Wd.arr{+ax, +sx, +kx, True{}}:
+      tagged(Nt.Wd.arr{ax, sx, kx, True{}}, n, hi, lo, md, ri, {==}, True{}, {==})
 
 # the flag so far, b, and that of the word w
 def flag.and(b: Bool, +w: Nt.Wd, +hi: U32, e: {U32.and(16, hi) == Flag(Nt.Wd.is_data(w)) : U32}) -> {U32.and(Flag(b), hi) == Flag(Bool.and(b, Nt.Wd.is_data(w))) : U32}:
