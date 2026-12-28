@@ -155,6 +155,10 @@ jobs:
           bun tools/selfhost.ts "$RUNNER_TEMP/verdict"
           cmp bin/seed.wasm "$RUNNER_TEMP/seed.wasm"
 
+      # no def of src/main.bend's book has a match deeper than Succ.deep, where our parser has no oracle in bend -o
+      - name: No deep match
+        run: bun src/Front/tests/deep.ts "$RUNNER_TEMP/verdict/main.front.bendtt"
+
       - name: bin/front.wasm
         run: |
           cp bin/front.wasm "$RUNNER_TEMP/front.wasm"
