@@ -23,12 +23,17 @@ def Shape.is_void(k: Sx.Shape) -> Bool:
     case _:
       False{}
 
-def Shape.is_pointer(k: Sx.Shape) -> Bool:
+# whether a pointer may point at it
+def Shape.is_target(k: Sx.Shape) -> Bool:
   match k:
-    case Sx.Shape.pointer{_, _}:
-      True{}
-    case _:
+    case Sx.Shape.void{}:
       False{}
+    case Sx.Shape.pointer{_, _}:
+      False{}
+    case Sx.Shape.function{_, _}:
+      False{}
+    case _:
+      True{}
 
 def Group.is_plain(g: Sx.Group) -> Bool:
   match g:
@@ -196,7 +201,7 @@ def Ty.is_formed(t: Sx.Ty) -> Bool:
         case Sx.Shape.function{out, ins}:
           Ty.is_result(out) && Tys.are_data(ins)
         case Sx.Shape.pointer{s, +of}:
-          Bool.not(Shape.is_pointer(Sx.Ty.shape(of))) && (Storage.is_buffer(s) || Layout.is_plain([Sx.Member{of, None{}}]))
+          Shape.is_target(Sx.Ty.shape(of)) && (Storage.is_buffer(s) || Layout.is_plain([Sx.Member{of, None{}}]))
         case _:
           True{}
 
