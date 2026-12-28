@@ -308,6 +308,14 @@ def fine.way(fine: Bool, -bs: List<&2, Fl.Block>, -s: Fl.State, -w: R.Way, -o: F
     case False{}:
       {==}
 
+def num.way(v: Maybe<&2, Fl.Val>, t: Nt.Num, -o: Fl.Code, -h: Fl.Code, -m: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>) ->
+  {Fl.Step.with(v, u => Fl.Step.pick(Fl.Val.is_num(t, u), h, m, env, fs)) == Way.then(R.Way.num(v, t, env), o, h, m, env, fs) : Fl.Step}:
+  match v:
+    case Some{u}:
+      pick.way(Fl.Val.is_num(t, u), o, h, m, env, fs)
+    case None{}:
+      {==}
+
 def fork.same(f: Dr.Fork, +o: Fl.Code, +h: Fl.Code, +m: Fl.Code, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +bs: List<&2, Fl.Block>) ->
   {Fl.State.step(bs, Fl.State{Dr.Fork.code(f, o, h, m), env, fs}) == Way.then(R.Fork.way(f, env), o, h, m, env, fs) : Fl.Step}:
   match f:
@@ -318,6 +326,8 @@ def fork.same(f: Dr.Fork, +o: Fl.Code, +h: Fl.Code, +m: Fl.Code, +env: Fl.Val, +
       fine.way(Fl.Atom.is_term(env, a), bs, Fl.State{Fl.Code.mat{a, k, h, m}, env, fs}, R.Way.mat(Fl.Atom.val(env, a), k, env), o, h, m, env, fs, mat.way(Fl.Atom.val(env, a), k, o, h, m, env, fs))
     case Dr.Fork.arm{+a, +k, +n}:
       arm.way(Fl.Atom.val(env, a), k, n, o, h, m, env, fs)
+    case Dr.Fork.num{+t, +a}:
+      fine.way(Fl.Atom.is_term(env, a), bs, Fl.State{Fl.Code.num{t, a, h, m}, env, fs}, R.Way.num(Fl.Atom.val(env, a), t, env), o, h, m, env, fs, num.way(Fl.Atom.val(env, a), t, o, h, m, env, fs))
 
 # it goes the way w in each program
 def fork.then(+f: Dr.Fork, +o: Fl.Code, +h: Fl.Code, +m: Fl.Code, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +bs: List<&2, Fl.Block>, +w: R.Way, e: {R.Fork.way(f, env) == w : R.Way}) ->
@@ -332,6 +342,8 @@ def fork.words(f: Dr.Fork, -o: Fl.Code, -h: Fl.Code, -m: Fl.Code, -env: Fl.Val, 
     case Dr.Fork.mat{_, _}:
       {==}
     case Dr.Fork.arm{_, _, _}:
+      {==}
+    case Dr.Fork.num{_, _}:
       {==}
 
 # Tests of numbers, and frames

@@ -340,17 +340,26 @@ def self.ok(+cx: Dr.Ctx, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr
   Ls.loop.use(cx, k, ds, ss, t, l => R.Act.is(Dr.St.self(l, Dr.St{Dr.Run.args{k, p}, fs, t, o}, ss, k), x, env), tail.ok(k, p, fs, t, o, x, env, r, n, h, ds, vs, gs, a, k0, m, w, ss, dv, s, hd),
     ks => b => Ls.round.ok(ks, ds, k, p, fs, t, o, x, env, r, n, h, vs, gs, a, k0, m, ss, dv, s, b))
 
+# a call that stays looks for no numbers
+def unless.ok(stays: Bool, -ar: Maybe<&2, Fc.Arith>, -ss: List<&2, Dr.Sym>, -st: Dr.St, -x: R.Cx, -env: Fl.Val, h: A.Maybe.right(Dr.St.arith(ar, ss, st), x, env)) ->
+  A.Maybe.right(Dr.St.arith(Dr.Arith.unless(stays, ar), ss, st), x, env):
+  match stays:
+    case True{}:
+      Unit{}
+    case False{}:
+      h
+
 def all.ok(+cx: Dr.Ctx, +ss: List<&2, Dr.Sym>, +i: Fc.Info, +bd: Maybe<&2, Fc.Body>, +ar: Maybe<&2, Fc.Arith>, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +b: R.Is(D.Sym.den(R.Cx.defs(x), r, p), xs), +k0: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs) : Cd.Step},
   +m: R.Held(x, n, 2n, R.Hands(xs, gs)), w: R.Fine(x, n), +hi: {D.Info.of(D.Env.book(R.Cx.env(x)), k) == Some{i} : Maybe<&2, Fc.Info>}, +hb: {Is.Info.body(i) == bd : Maybe<&2, Fc.Body>}, +ha: {Ar.Info.arith(i) == ar : Maybe<&2, Fc.Arith>},
   +vs: Cd.Val, +dv: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), vs), +e: {xs == Ta.zip(Fc.Info.args(Some{i}), vs) : Cd.Val}, +s: Ta.Same(Fc.Info.args(Some{i}), vs)) ->
-  R.Act.is(Dr.Act.or(Dr.St.arith(ar, ss, Dr.St{Dr.Run.args{k, p}, fs, t, o}), u => Dr.Act.or(Dr.St.small(Dr.Body.slow(ar, bd, d => Dr.Ctx.runs(cx, Dr.Info.chain(Some{i}), d), u => Dr.Syms.have_num(Fc.Info.args(Some{i}), ss, t)), Dr.Mode.stays(o), k, p, Dr.St{Dr.Run.args{k, p}, fs, t, o}), u => Dr.St.self(Dr.Ctx.loop(cx, k, Fc.Info.args(Some{i}), ss, t), Dr.St{Dr.Run.args{k, p}, fs, t, o}, ss, k))), x, env):
+  R.Act.is(Dr.Act.or(Dr.St.arith(Dr.Arith.unless(Dr.Mode.stays(o), ar), ss, Dr.St{Dr.Run.args{k, p}, fs, t, o}), u => Dr.Act.or(Dr.St.small(Dr.Body.slow(ar, bd, d => Dr.Ctx.runs(cx, Dr.Info.chain(Some{i}), d), u => Dr.Syms.have_num(Fc.Info.args(Some{i}), ss, t)), Dr.Mode.stays(o), k, p, Dr.St{Dr.Run.args{k, p}, fs, t, o}), u => Dr.St.self(Dr.Ctx.loop(cx, k, Fc.Info.args(Some{i}), ss, t), Dr.St{Dr.Run.args{k, p}, fs, t, o}, ss, k))), x, env):
   +st = {Dr.St{Dr.Run.args{k, p}, fs, t, o} : Dr.St}
   +ds = Fc.Info.args(Some{i})
   +f = Sp.Frames.words(gs)
-  or.ok(Dr.St.arith(ar, ss, st), u => Dr.Act.or(Dr.St.small(Dr.Body.slow(ar, bd, d => Dr.Ctx.runs(cx, Dr.Info.chain(Some{i}), d), u => Dr.Syms.have_num(Fc.Info.args(Some{i}), ss, t)), Dr.Mode.stays(o), k, p, st), u => Dr.St.self(Dr.Ctx.loop(cx, k, ds, ss, t), st, ss, k)), x, env,
-    Ca.arith.ok(ar, ss, Dr.Run.args{k, p}, fs, t, o, x, env, r, n, h, k, i, hi, ha, gs, a, vs, dv, xs, k0, e, s, R.Hands(xs, gs), (n, Ru.held.more(x, n, 2n, 6n, R.Hands(xs, gs), m)),
-      Ki.le.trans(Wo.all(vs), Wo.one(xs), R.Hands(xs, gs), (%Equal.sym(Cd.Val, xs, Ta.zip(ds, vs), e) : Ki.Le(Wo.all(vs), Wo.one(_)); Wo.all.zip(ds, vs, s)), Li.le.add(Wo.one(xs), f))),
+  or.ok(Dr.St.arith(Dr.Arith.unless(Dr.Mode.stays(o), ar), ss, st), u => Dr.Act.or(Dr.St.small(Dr.Body.slow(ar, bd, d => Dr.Ctx.runs(cx, Dr.Info.chain(Some{i}), d), u => Dr.Syms.have_num(Fc.Info.args(Some{i}), ss, t)), Dr.Mode.stays(o), k, p, st), u => Dr.St.self(Dr.Ctx.loop(cx, k, ds, ss, t), st, ss, k)), x, env,
+    unless.ok(Dr.Mode.stays(o), ar, ss, st, x, env, Ca.arith.ok(ar, ss, Dr.Run.args{k, p}, fs, t, o, x, env, r, n, h, k, i, hi, ha, gs, a, vs, dv, xs, k0, e, s, R.Hands(xs, gs), (n, Ru.held.more(x, n, 2n, 6n, R.Hands(xs, gs), m)),
+      Ki.le.trans(Wo.all(vs), Wo.one(xs), R.Hands(xs, gs), (%Equal.sym(Cd.Val, xs, Ta.zip(ds, vs), e) : Ki.Le(Wo.all(vs), Wo.one(_)); Wo.all.zip(ds, vs, s)), Li.le.add(Wo.one(xs), f)))),
     or.ok(Dr.St.small(Dr.Body.slow(ar, bd, d => Dr.Ctx.runs(cx, Dr.Info.chain(Some{i}), d), u => Dr.Syms.have_num(Fc.Info.args(Some{i}), ss, t)), Dr.Mode.stays(o), k, p, st), u => Dr.St.self(Dr.Ctx.loop(cx, k, ds, ss, t), st, ss, k), x, env, slow.ok(ar, d => Dr.Ctx.runs(cx, Dr.Info.chain(Some{i}), d), Dr.Syms.have_num(Fc.Info.args(Some{i}), ss, t), bd, Dr.Mode.stays(o), k, p, fs, t, o, x, env, r, n, h, xs, gs, a, b, k0, m, i, hi, hb),
       self.ok(cx, k, p, fs, t, o, x, env, r, n, h, ds, vs, gs, a, (%e : {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), _, gs) : Cd.Step}; k0), (%e : R.Held(x, n, 2n, R.Hands(_, gs)); m), w, ss, dv, s,
         Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), D.Info.of(D.Env.book(R.Cx.env(x)), k), Some{i}, hi))))

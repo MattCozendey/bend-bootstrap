@@ -270,21 +270,44 @@ def world.memo(w: Dr.World, +h: U32, +m: Dr.Memo, -a: Dr.Act, -t: Dr.Tpl, -lo: N
     case Dr.World{u, ms, td, z, pl}:
       {\{Tuple: f1 => f2 => {\{Tuple: f21 => f22 => Tuple{Tuple{f1, Tuple{memos.add(ms, h, Dr.Read{h, False{}}, Dr.Read.first(), m, td, f21, k), f22}}, {==}}} : R.P2(W.Memos.fit(ms, td), W.Plain.fits(pl, td, t)) -> Acted.same(Dr.Acted{a, Dr.World.memo(Dr.World{u, ms, td, z, pl}, h, m)}, t, lo, Dr.World{u, ms, td, z, pl})}(f2)} : W.World.fits(Dr.World{u, ms, td, z, pl}, t, lo) -> Acted.same(Dr.Acted{a, Dr.World.memo(Dr.World{u, ms, td, z, pl}, h, m)}, t, lo, Dr.World{u, ms, td, z, pl})}(f)
 
+def go.same(copy: Bool, +s: Dr.St, +t1: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo)) -> Acted.same(Dr.Recall.go(copy, s, t1, as, w), t, lo, w):
+  match copy:
+    case True{}:
+      (f, {==})
+    case False{}:
+      (f, {==})
+
 def recall.hit(i: Dr.Hit, +s: Dr.St, +t1: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo)) -> Acted.same(Dr.Recall.hit(i, s, t1, as, w), t, lo, w):
   match i:
     case Dr.Hit.none{}:
       world.memo(w, Dr.Tpl.hash(t1), Dr.Memo.tpl{t1, None{}}, Dr.Act.step{Dr.St.shared(s, False{})}, t, lo, f, Unit{})
     case Dr.Hit.open{}:
-      (f, {==})
+      go.same(Dr.Recall.copies(s, w), s, t1, as, w, t, lo, f)
     case Dr.Hit.at{_}:
+      go.same(Dr.Recall.copies(s, w), s, t1, as, w, t, lo, f)
+
+def boxes.same(copy: Bool, +s: Dr.St, +w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo)) -> Acted.same(Dr.Recall.boxes(copy, s, w), t, lo, w):
+  match copy:
+    case True{}:
       (f, {==})
+    case False{}:
+      (f, {==})
+
+def recall.box(i: Dr.Hit, +s: Dr.St, +t1: Dr.Tpl, +w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo)) -> Acted.same(Dr.Recall.box(i, s, t1, w), t, lo, w):
+  match i:
+    case Dr.Hit.none{}:
+      world.memo(w, Dr.Tpl.hash(t1), Dr.Memo.tpl{t1, None{}}, Dr.Act.step{Dr.St.shared(s, False{})}, t, lo, f, Unit{})
+    case Dr.Hit.open{}:
+      boxes.same(Dr.Recall.copies(s, w), s, w, t, lo, f)
+    case Dr.Hit.at{_}:
+      boxes.same(Dr.Recall.copies(s, w), s, w, t, lo, f)
 
 def recall.if(few: Bool, +s: Dr.St, +t1: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo)) -> Acted.same(Dr.Recall.if(few, s, t1, as, w), t, lo, w):
   match few:
     case True{}:
       recall.hit(Dr.World.find(w, t1), s, t1, as, w, t, lo, f)
     case False{}:
-      (f, {==})
+      recall.box(Dr.World.find(w, t1), s, t1, w, t, lo, f)
 
 def recall.made(m: Dr.Made, +s: Dr.St, +w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo)) -> Acted.same(Dr.Recall.made(m, s, w), t, lo, w):
   match m:
