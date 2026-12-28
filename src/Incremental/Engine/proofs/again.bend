@@ -267,3 +267,8 @@ def fd.or.none.if(c: Bool, +m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, 
 def fd.or.none(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, -G: Type, o: St.Out(Again(m, st), k),
   f: {Bd.Known.found(Eg.Engine.known(st)) == Fd(m, st) : Bool} -> G, g: {Def.at(st, k) == None{} : Maybe<&2, Bk.Def>} -> G) -> G:
   fd.or.none.if(Same(m, st), m, st, k, G, {==}, o, f, g)
+
+# when our solver says what it said, the defs done again are those of the edit
+def same.again(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, sq: {Same(m, st) == True{} : Bool}, o: St.Out(Inside(m, st), k)) -> St.Out(Again(m, st), k):
+  %Equal.sym(Bool, Same(m, st), True{}, sq) : St.Out(Eg.Engine.redo(_, Inside(m, st), st, Mv.Move.defs(m, st)), k)
+  o

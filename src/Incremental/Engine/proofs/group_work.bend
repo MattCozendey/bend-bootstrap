@@ -57,16 +57,16 @@ def map.some(x: Maybe<&2, Bd.Out>, -y: Maybe<&2, Bd.Out>, +ob: Ob.Obj, ex: {y ==
     case None{}:
       K.none.some(Ob.Obj, Sigma<&2, &2, Bd.Out, o => {y == Some{o} : Maybe<&2, Bd.Out>}>, ob, e)
 
-def move.with(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +ks: List<&2, List<&2, Word(8n)>>, +cl: Gr.Closed(ks, ks, En.Engine.defs(Op.run(h, n))), +u: Gm.Stay(ks, En.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))), +k: List<&2, Word(8n)>, +i: St.In(ks, k), +s: Nt.Side, +ob: Ob.Obj,
+def move.with(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +ks: List<&2, List<&2, Word(8n)>>, +cl: Gr.Closed(ks, ks, En.Engine.defs(Op.run(h, n))), +u: Gm.Stay(ks, En.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))), +sq: {Ag.Same(m, Op.run(h, n)) == True{} : Bool}, +k: List<&2, Word(8n)>, +i: St.In(ks, k), +s: Nt.Side, +ob: Ob.Obj,
   +e: {En.Engine.object(Nt.Home.def{s, k}, Op.run(h, n)) == Some{ob} : G.Obj()}, q: Sigma<&2, &2, Bd.Out, o => {En.Entry.out(Ag.Entry.at(Op.run(h, n), k), s) == Some{o} : Maybe<&2, Bd.Out>}>) -> Present(Mv.Move.run(m, Op.run(h, n)), s, k):
   (+o, +eo) = q
-  (ob, (%Equal.sym(Maybe<&2, En.Entry>, Ag.Entry.at(Mv.Move.run(m, Op.run(h, n)), k), Ag.Entry.at(Op.run(h, n), k), Gm.entry.stays(h, n, m, ks, cl, u, k, i, s, o, eo)) : {Maybe.map(&2, Bd.Out, Ob.Obj, x => Bd.Out.obj(x), En.Entry.out(_, s)) == Some{ob} : G.Obj()}; e))
+  (ob, (%Equal.sym(Maybe<&2, En.Entry>, Ag.Entry.at(Mv.Move.run(m, Op.run(h, n)), k), Ag.Entry.at(Op.run(h, n), k), Gm.entry.stays(h, n, m, ks, cl, u, sq, k, i, s, o, eo)) : {Maybe.map(&2, Bd.Out, Ob.Obj, x => Bd.Out.obj(x), En.Entry.out(_, s)) == Some{ob} : G.Obj()}; e))
 
-# FACT: and so does a move that leaves its group as it is
-def present.move(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +ks: List<&2, List<&2, Word(8n)>>, +cl: Gr.Closed(ks, ks, En.Engine.defs(Op.run(h, n))), +u: Gm.Stay(ks, En.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))), +k: List<&2, Word(8n)>, +i: St.In(ks, k), +s: Nt.Side, p: Present(Op.run(h, n), s, k)) ->
+# FACT: and so does a move that leaves its group as it is, and what our solver says
+def present.move(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +ks: List<&2, List<&2, Word(8n)>>, +cl: Gr.Closed(ks, ks, En.Engine.defs(Op.run(h, n))), +u: Gm.Stay(ks, En.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))), +sq: {Ag.Same(m, Op.run(h, n)) == True{} : Bool}, +k: List<&2, Word(8n)>, +i: St.In(ks, k), +s: Nt.Side, p: Present(Op.run(h, n), s, k)) ->
   Present(Mv.Move.run(m, Op.run(h, n)), s, k):
   (+ob, +e) = p
-  move.with(h, n, m, ks, cl, u, k, i, s, ob, e, map.some(En.Entry.out(Ag.Entry.at(Op.run(h, n), k), s), En.Entry.out(Ag.Entry.at(Op.run(h, n), k), s), ob, {==}, e))
+  move.with(h, n, m, ks, cl, u, sq, k, i, s, ob, e, map.some(En.Entry.out(Ag.Entry.at(Op.run(h, n), k), s), En.Entry.out(Ag.Entry.at(Op.run(h, n), k), s), ob, {==}, e))
 
 # a side without an entry is not there
 def absent(-G: Type, +st: En.Engine, +s: Nt.Side, +k: List<&2, Word(8n)>, e: {En.Entry.out(Ag.Entry.at(st, k), s) == None{} : Maybe<&2, Bd.Out>}, p: Present(st, s, k)) -> G:

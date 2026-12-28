@@ -12,6 +12,7 @@ import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
 import ../../Compiler/Object/impl.bend as Ob
 import ../../Compiler/Link/impl.bend as Lk
+import ../../Compiler/Facts/impl.bend as Fx
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Engine/spec.bend as Is
@@ -366,12 +367,16 @@ def Book.is_apart(ds: Book(), +ks: Names()) -> Bool:
     case Con{+d, rest}:
       (Bool.not(Names.have(ks, Bd.Def.name(d))) || Names.are_in(Bd.Def.names(d), ks)) && Book.is_apart(rest, ks)
 
+# whether our solver finds the book ds (Facts); the code of each def depends on it
+def Book.found(+ds: Book()) -> Bool:
+  Fx.Book.is_found(Fx.Trie.steps(Bd.Defs.of(ds)), ds)
+
 # the book es has the defs of the book ds with the names ks as they were: the same terms, or
-# none for a name that had none
+# none for a name that had none; and our solver says of es what it says of ds
 def Book.keeps(ks: Names(), +ds: Book(), +es: Book()) -> Data:
   match ks:
     case Nil{}:
-      Unit
+      {Book.found(es) == Book.found(ds) : Bool}
     case Con{+k, rest}:
       Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(es)) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) : Maybe<&2, Bk.Def>}, _ => Book.keeps(rest, ds, es)>
 
@@ -402,7 +407,8 @@ def Work.is_new(ms: List<&2, Sv.Made>, +ks: Names(), +rt: Ob.Obj, +kn: Bd.Known,
       Bool.not(Names.have(ks, k) && Program.has(Nt.Home.def{s, k}, rt, kn, ds)) && Work.is_new(rest, ks, rt, kn, ds)
 
 # LAW, an untouched group is not optimized again: ks are the names of a group of defs that use
-# no other defs. After any requests and C, requests that keep these defs as they are, and C
+# no other defs. After any requests and C, requests that keep these defs as they are (and what our
+# solver says of the book, on which the code of every def depends), and C
 # again, the server says which sides this last compile made. None of them is a side of the
 # group that the program had at the first C. So it asked the optimizer for no side of the group
 law an_untouched_group_is_not_optimized_again:
