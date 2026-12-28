@@ -3,6 +3,7 @@ import ../Session/Demand/inspect.bend as In
 import ../demand.bend as Full
 import ../Shared/shared.bend as Sd
 import ../Book/impl.bend as Bk
+import ../Book/Same/impl.bend as Sm
 import ../Compiler/impl.bend as C
 import ../Compiler/Names/impl.bend as Nm
 import ../Compiler/Native/impl.bend as Nt
@@ -847,6 +848,34 @@ def Solver.same_order(old: List<&2, Bk.Def>, fresh: List<&2, Bk.Def>) -> Bool:
     case _ _:
       False{}
 
+# A small diff is only a candidate. Reuse it when the actual edited
+# instance matches the new book in full, including declaration order.
+def Solver.same_defs(old: List<&2, Bk.Def>, fresh: List<&2, Bk.Def>) -> Bool:
+  match old fresh:
+    case Nil{} Nil{}:
+      True{}
+    case Con{d, ds} Con{e, es}:
+      Bool.and(En.Def.same(Some{d}, Some{e}), Solver.same_defs(ds, es))
+    case _ _:
+      False{}
+
+def Solver.same_instance(old: D.Instance, fresh: D.Instance) -> Bool:
+  match old fresh:
+    case D.Instance{ds, ks} D.Instance{es, js}:
+      Bool.and(Sm.Names.same(ks, js), Solver.same_defs(ds, es))
+
+def Solver.choose(ok: Bool, sk: F.Kept<B.Kept>, fresh: D.Instance, fuel: U32) -> F.Kept<B.Kept>:
+  match ok:
+    case True{}:
+      sk
+    case False{}:
+      Check.compile_kept(Check.compile(fresh, fuel))
+
+def Solver.validate(sk: F.Kept<B.Kept>, +fresh: D.Instance, fuel: U32) -> F.Kept<B.Kept>:
+  match sk:
+    case F.Kept{+c, held, st}:
+      Solver.choose(Solver.same_instance(V.Compiled.i(c), fresh), F.Kept{c, held, st}, fresh, fuel)
+
 def Solver.sync(
   can_edit: Bool,
   changes: List<&2, Sl.Change>,
@@ -857,7 +886,7 @@ def Solver.sync(
 ) -> F.Kept<B.Kept>:
   match can_edit sk_opt:
     case True{} Some{sk}:
-      Solver.apply_changes(changes, sk)
+      Solver.validate(Solver.apply_changes(changes, sk), D.Instance{ds, open}, fuel)
     case _ _:
       Check.compile_kept(Check.compile(D.Instance{ds, open}, fuel))
 

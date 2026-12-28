@@ -448,3 +448,29 @@ additional judge passes are in progress. PR #42 remains a draft.
    sequence on the WIP branch. Measure before integrating.
 3. Finish the alternate export and generated solver comparisons and
    report each outstanding release limitation on #42.
+
+07:26 UTC | solver synchronization after arbitrary edits
+
+The WIP proof and implementation at 1a988512 passed chk.sh. Demand
+impl 203/203, spec 6/6, proof 36/36, swarm 2/2, main 1/1. No open laws
+or critical holes. M on src/main.bend is 93.429118920 G (+0.164% for
+this change, still below 94.491 G). Solver/Program has no dependency
+on the two changed files.
+
+Demand/proof.bend sync_fresh quantifies over any edit list, reuse flag,
+previous represented instance and target. After applying the edits,
+the candidate must agree with the entire target, including types, terms,
+declaration order, flags and open names. Otherwise it recompiles. The
+proof uses the core edit law by induction and semantic equality of the
+actual compiled instance. It has no premise saying the diff was right.
+It establishes representation of the fresh input. It makes no claim
+about identical search costs or a particular witness at bounded fuel.
+
+I reran both server repros and both synthesis examples. The restored
+verdict agreed with reload. The missing cone failed, check all passed,
+and both fills took 14 steps. Checking the unchanged TODO still failed.
+An unchanged edit of Demand/impl.bend followed by the Scope.key cone
+took zero solver steps. The preceding 1,998-file parser comparison
+had zero differences, with 595 refusals by both and 1,403 equal books.
+The two changed files are imported only through main among those roots.
+I started a new CI-order build from #41's seed on this integration.

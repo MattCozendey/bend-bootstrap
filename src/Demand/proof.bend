@@ -1,4 +1,13 @@
 import Base
+import ../Book/impl.bend as Bk
+import ../Book/Same/impl.bend as Sm
+import ../Book/Same/proof.bend as Ps
+import ../Incremental/Engine/impl.bend as En
+import ../Incremental/Engine/proofs/same.bend as Es
+import ../Solver/Core/proofs/solver_edit.bend as Ed
+import ../Solver/Core/proofs/edit_law.bend as El
+import ../Solver/Core/proofs/solver_work.bend as Wk
+import ../Compiler/Build/proofs/kit.bend as K
 import ../Compiler/Names/impl.bend as Nm
 import ../Compiler/Names/proof.bend as Np
 import ../Compiler/shared/wasm/numop.bend as No
@@ -325,3 +334,93 @@ def Sp.check_soundness(i, batch, implied, s, h, fuel, limits):
 
 def Sp.check_hints_sound(i, batch, implied, s, h, fuel, limits):
   Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps)(i, batch, implied, s, h, fuel, limits)
+
+# Solver state after a sequence of edits
+# --------------------------------------
+
+def same_defs_eq(ds: List<&2, Bk.Def>, es: List<&2, Bk.Def>, +h: {Dm.Solver.same_defs(ds, es) == True{} : Bool}) ->
+  {ds == es : List<&2, Bk.Def>}:
+  match ds es:
+    case Nil{} Nil{}:
+      {==}
+    case Nil{} Con{d, ds}:
+      K.ff({Nil{} == Con{d, ds} : List<&2, Bk.Def>}, h)
+    case Con{d, ds} Nil{}:
+      K.ff({Con{d, ds} == Nil{} : List<&2, Bk.Def>}, h)
+    case Con{+d, +ds} Con{+e, +es}:
+      %some_inj(Bk.Def, d, e, Es.defs.eq(Some{d}, Some{e},
+        bool_and_l(En.Def.same(Some{d}, Some{e}), Dm.Solver.same_defs(ds, es), h))) :
+        {Con{d, ds} == Con{_, es} : List<&2, Bk.Def>}
+      %same_defs_eq(ds, es, bool_and_r(En.Def.same(Some{d}, Some{e}), Dm.Solver.same_defs(ds, es), h)) :
+        {Con{d, ds} == Con{d, _} : List<&2, Bk.Def>}
+      {==}
+
+def instance_eq(i: D.Instance, j: D.Instance, +h: {Dm.Solver.same_instance(i, j) == True{} : Bool}) ->
+  {i == j : D.Instance}:
+  match i j:
+    case D.Instance{+ds, +ks} D.Instance{+es, +js}:
+      %Ps.names.eq(ks, js, bool_and_l(Sm.Names.same(ks, js), Dm.Solver.same_defs(ds, es), h)) :
+        {D.Instance{ds, ks} == D.Instance{es, _} : D.Instance}
+      %same_defs_eq(ds, es, bool_and_r(Sm.Names.same(ks, js), Dm.Solver.same_defs(ds, es), h)) :
+        {D.Instance{ds, ks} == D.Instance{_, ks} : D.Instance}
+      {==}
+
+def choose_sound(ok: Bool, sk: F.Kept<B.Kept>, +i: D.Instance, +j: D.Instance, +fuel: U32,
+  h: Ssp.Kept.Represents(B.Kept, sk, i), eq: {ok == True{} : Bool} -> {i == j : D.Instance}) ->
+  Ssp.Kept.Represents(B.Kept, Dm.Solver.choose(ok, sk, j, fuel), j):
+  match ok:
+    case True{}:
+      %eq({==}) : Ssp.Kept.Represents(B.Kept, sk, _)
+      h
+    case False{}:
+      Tuple{Wk.compiled(j), Ed.none_part(j)}
+
+def compiled_instance(c: V.Compiled, +i: D.Instance, h: Ssp.Represents(c, i)) ->
+  {V.Compiled.i(c) == i : D.Instance}:
+  match c:
+    case V.Compiled{i1, names, bad, whole, over, t, more, turns}:
+      match h:
+        case Ssp.Compiled.Of{ei, en, eb, eg, ew, eo, tt, ts, us}:
+          ei
+
+def validate_sound(sk: F.Kept<B.Kept>, +i: D.Instance, +j: D.Instance, +fuel: U32,
+  h: Ssp.Kept.Represents(B.Kept, sk, i)) ->
+  Ssp.Kept.Represents(B.Kept, Dm.Solver.validate(sk, j, fuel), j):
+  match sk h:
+    case F.Kept{+c, held, st} Tuple{+r, stay}:
+      choose_sound(Dm.Solver.same_instance(V.Compiled.i(c), j), F.Kept{c, held, st}, i, j, fuel,
+        Tuple{r, stay}, e => Equal.trans(D.Instance, i, V.Compiled.i(c), j,
+          Equal.sym(D.Instance, V.Compiled.i(c), i, compiled_instance(c, i, r)), instance_eq(V.Compiled.i(c), j, e)))
+
+def replay_valid(cs: List<&2, Sl.Change>, sk: F.Kept<B.Kept>, +i: D.Instance, +j: D.Instance, +fuel: U32,
+  h: Ssp.Kept.Represents(B.Kept, sk, i)) ->
+  Ssp.Kept.Represents(B.Kept, Dm.Solver.validate(Dm.Solver.apply_changes(cs, sk), j, fuel), j):
+  match cs:
+    case Nil{}:
+      validate_sound(sk, i, j, fuel, h)
+    case Con{+change, rest}:
+      match sk h:
+        case F.Kept{+c, held, st} Tuple{r, _}:
+          replay_valid(rest, F.Solver.edit(~B.Kept, ~Pr.Propose.edit, F.Kept{c, held, st}, change),
+            Sl.Instance.change(i, change), j, fuel,
+            Tuple{El.edited(c, i, change, r), Ed.none_part(Sl.Instance.change(i, change))})
+
+def Prior(sk: Maybe<&1, F.Kept<B.Kept>>, i: D.Instance) -> Type:
+  match sk:
+    case None{}:
+      Unit
+    case Some{k}:
+      Ssp.Kept.Represents(B.Kept, k, i)
+
+def sync_fresh(can_edit: Bool, +cs: List<&2, Sl.Change>, sk: Maybe<&1, F.Kept<B.Kept>>,
+  +ds: List<&2, Bk.Def>, +open: List<&2, X.Bytes>, +fuel: U32, +i: D.Instance, h: Prior(sk, i)) ->
+  Ssp.Kept.Represents(B.Kept, Dm.Solver.sync(can_edit, cs, sk, ds, open, fuel), D.Instance{ds, open}):
+  match can_edit sk:
+    case True{} Some{k}:
+      replay_valid(cs, k, i, D.Instance{ds, open}, fuel, h)
+    case True{} None{}:
+      Tuple{Wk.compiled(D.Instance{ds, open}), Ed.none_part(D.Instance{ds, open})}
+    case False{} Some{_}:
+      Tuple{Wk.compiled(D.Instance{ds, open}), Ed.none_part(D.Instance{ds, open})}
+    case False{} None{}:
+      Tuple{Wk.compiled(D.Instance{ds, open}), Ed.none_part(D.Instance{ds, open})}
