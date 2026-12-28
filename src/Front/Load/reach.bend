@@ -369,6 +369,109 @@ def Reached.m(r: Reached) -> Memo:
     case Reached{_, m}:
       m
 
+def Scan.count(s: Scan) -> U32:
+  match s:
+    case Scan{_, _, _, xs, _}:
+      U32.from_nat(List.length(&2, I.Item, xs))
+
+def Items.pick(c: Bool, xs: List<&2, I.Item>, ys: List<&2, I.Item>) -> List<&2, I.Item>:
+  match c:
+    case True{}:
+      xs
+    case False{}:
+      ys
+
+def Found.if(hit: Bool, +f: U32, +i: U32, +s: Scan, more: Unit -> Maybe<&2, Found>) -> Maybe<&2, Found>:
+  match hit:
+    case True{}:
+      Some{Found{f, i, s}}
+    case False{}:
+      more(Unit{})
+
+def Memo.if(c: Bool, yes: Unit -> Memo) -> Maybe<&2, Memo>:
+  match c:
+    case True{}:
+      Some{yes(Unit{})}
+    case False{}:
+      None{}
+
+# Edits
+# -----
+
+def Decl.is_eq(a: I.Decl, b: I.Decl) -> Bool:
+  match a b:
+    case I.Decl{k, c} I.Decl{j, d}:
+      Bool.and(Sd.Name.is_eq(k, j), Bool.not(Bool.xor(c, d)))
+
+def Decls.is_eq(a: List<&2, I.Decl>, b: List<&2, I.Decl>) -> Bool:
+  match a b:
+    case Nil{} Nil{}:
+      True{}
+    case Con{d, r} Con{e, q}:
+      Bool.and(Decl.is_eq(d, e), Decls.is_eq(r, q))
+    case _ _:
+      False{}
+
+# whether the items xs and ys declare the same names, one item for one
+def Items.same(xs: List<&2, I.Item>, ys: List<&2, I.Item>) -> Bool:
+  match xs ys:
+    case Nil{} Nil{}:
+      True{}
+    case Con{I.Item{_, ds}, r} Con{I.Item{_, es}, q}:
+      Bool.and(Decls.is_eq(ds, es), Items.same(r, q))
+    case _ _:
+      False{}
+
+# where the file path is in the files fs from the number f on, whose items begin at the number i: its number, the number of
+# its first item, and its scan
+type Found is Data:
+  Found{f: U32, i: U32, s: Scan}
+
+def Scans.find(fs: List<&2, Scan>, +path: X.Bytes, +f: U32, +i: U32) -> Maybe<&2, Found>:
+  match fs:
+    case Nil{}:
+      None{}
+    case Con{+s, r}:
+      Found.if(Sd.Name.is_eq(Scan.path(s), path), f, i, s, u => Scans.find(r, path, U32.add(f, 1), U32.add(i, Scan.count(s))))
+
+def Scans.with(fs: List<&2, Scan>, +path: X.Bytes, +xs: List<&2, I.Item>) -> List<&2, Scan>:
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{Scan{+p, ns, al, ys, end}, r}:
+      Con{Scan{p, ns, al, Items.pick(Sd.Name.is_eq(p, path), xs, ys), end}, Scans.with(r, path, xs)}
+
+# the refs of the items xs of the file f, from the number i on, whose first one is first
+def Refs.set(xs: List<&2, I.Item>, +f: U32, +i: U32, +first: U32, +end: U32, t: T.Tab<Ref>) -> T.Tab<Ref>:
+  match xs:
+    case Nil{}:
+      t
+    case Con{I.Item{+at, _}, +r}:
+      Refs.set(r, f, U32.add(i, 1), first, end, T.Tab.put(Ref, t, i, Ref{f, at, Items.next(r, end), first}))
+
+# the edges, with none for the items from the number i on, n of them
+def Edges.drop(n: Nat, +i: U32, t: T.Tab<List<&2, U32>>) -> T.Tab<List<&2, U32>>:
+  match n:
+    case 0n:
+      t
+    case 1n+p:
+      Edges.drop(p, U32.add(i, 1), T.Tab.set.go(List<&2, U32>, 34n, t, i, None{}))
+
+def Memo.at(m: Maybe<&2, Found>, +path: X.Bytes, +xs: List<&2, I.Item>, b: Known, files: T.Tab<Scan>, fs: List<&2, Scan>, edges: T.Tab<List<&2, U32>>) -> Maybe<&2, Memo>:
+  match m b:
+    case Some{Found{+f, +i, Scan{_, ns, al, ys, +end}}} Known{decls, refs, n}:
+      Memo.if(Items.same(ys, xs), u => Memo{Known{decls, Refs.set(xs, f, i, i, end, refs), n}, T.Tab.put(Scan, files, f, Scan{path, ns, al, xs, end}),
+        Scans.with(fs, path, xs), Edges.drop(List.length(&2, I.Item, xs), i, edges)})
+    case _ _:
+      None{}
+
+# the memo m after the file path has the items xs and the same imports: when they declare what they did, only the places of
+# its items and their edges change
+def Memo.edit(m: Memo, +path: X.Bytes, +xs: List<&2, I.Item>) -> Maybe<&2, Memo>:
+  match m:
+    case Memo{b, files, +fs, edges}:
+      Memo.at(Scans.find(fs, path, 0, 0), path, xs, b, files, fs, edges)
+
 def Walk.edges(w: Walk, +i: U32) -> List<&2, U32>:
   match w:
     case Walk{_, _, _, edges}:

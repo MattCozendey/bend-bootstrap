@@ -924,13 +924,22 @@ def Steps.edit(m: Maybe<&2, List<&2, Step>>, same: Bool, +path: X.Bytes, +x: Fix
     case _ _:
       None{}
 
+# the memo of the reach me after the file path gets the index x, when the walk goes the same way
+def Memo.edit(me: Maybe<&2, R.Memo>, same: Bool, +path: X.Bytes, +x: Fix) -> Maybe<&2, R.Memo>:
+  match me same:
+    case Some{m} True{}:
+      R.Memo.edit(m, path, Fix.xs(x))
+    case _ _:
+      None{}
+
 # the file path has the bytes bs now
 def Kept.edit(k: Kept, +path: X.Bytes, +bs: X.Bytes) -> Kept:
   match k:
-    case Kept{+f, m, _}:
+    case Kept{+f, m, me}:
       +x = Fix.of(bs)
       +had = Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, Files.all(f)))
-      Kept{Files.set(f, path, bs, x), Steps.edit(m, Bool.and(had, Fix.same(Nm.Trie.get(Fix, path, Files.fixes(f)), x)), path, x), None{}}
+      +same = Bool.and(had, Fix.same(Nm.Trie.get(Fix, path, Files.fixes(f)), x))
+      Kept{Files.set(f, path, bs, x), Steps.edit(m, same, path, x), Memo.edit(me, same, path, x)}
 
 # the walk of the index of the files f, Base first
 def Scans.of(r: Res) -> Maybe<&2, List<&2, Step>>:
