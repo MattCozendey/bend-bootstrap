@@ -404,12 +404,29 @@ def maybe_own_map_id(m: Maybe<&2, T.Own>) -> {Maybe.map(&2, T.Own, T.Own, c => S
     case Some{+c}:
       Equal.cong(T.Own, Maybe<&2, T.Own>, z => Some{z}, S.Own.map_names(T.Tip{}, c), c, own_map_id(c))
 
+def maybe_u32_map_id(m: Maybe<&2, U32>) -> {Maybe.map(&2, U32, U32, i => S.Rename.at(T.Tip{}, i), m) == m : Maybe<&2, U32>}:
+  match m:
+    case None{}:
+      {==}
+    case Some{_}:
+      {==}
+
+def maybe_hooks_map_id(m: Maybe<&2, L.Hooks>) -> {Maybe.map(&2, L.Hooks, L.Hooks, h => S.Hooks.map_names(T.Tip{}, h), m) == m : Maybe<&2, L.Hooks>}:
+  match m:
+    case None{}:
+      {==}
+    case Some{L.Hooks{_, _, _}}:
+      {==}
+
 def res_equiv_refl(r: L.Res) -> S.Res.Equiv(r, r):
   match r:
     case L.Res.bad{_, _, _}:
       ({==}, ({==}, {==}))
-    case L.Res.ok{L.Load{Ps.World{ns, +bk, _, _, _, _}, _, _, _, _, _}}:
+    case L.Res.ok{L.Load{Ps.World{+ns, +bk, _, _, _, _}, _, _, _, +h, _}}:
       S.Res.OkEquiv{T.Tip{}, T.Tip{}, +x => {==}, +y => {==}, +x => {==},
+        +x => _ => {==},
+        +k => maybe_u32_map_id(X.Names.find(ns, k)),
+        maybe_hooks_map_id(h),
         +x => maybe_tld_map_id_clear(T.Book.tld(bk, x)),
         +x => maybe_own_map_id(T.Book.own(bk, x)),
         +x => {==},

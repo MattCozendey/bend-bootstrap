@@ -131,6 +131,11 @@ def Own.map_names(+f: T.Tab<U32>, c: T.Own) -> T.Own:
     case T.Own{n, d}:
       T.Own{n, Rename.at(f, d)}
 
+def Hooks.map_names(+f: T.Tab<U32>, h: L.Hooks) -> L.Hooks:
+  match h:
+    case L.Hooks{done, ty, next}:
+      L.Hooks{Rename.at(f, done), Rename.at(f, ty), Rename.at(f, next)}
+
 def Has.u32(xs: List<&2, U32>, +x: U32) -> Bool:
   match xs:
     case Nil{}:
@@ -255,13 +260,18 @@ def Tld.uses.of(+bk: T.Book, t: Maybe<&2, T.Tld>, +y: U32) -> Bool:
 def Tld.uses(+bk: T.Book, x: U32, +y: U32) -> Bool:
   Tld.uses.of(bk, T.Book.tld(bk, x), y)
 
-type Res.OkEquiv<-ns1: X.Names, -bk1: T.Book, -ns2: X.Names, -bk2: T.Book> is Type:
+# known: the names that the front end knows (X.Names.first) keep their numbers, since the code after the load compares
+# with these numbers. find and hooks: that code finds main by its text, and makes a session of an IO main with the hooks
+type Res.OkEquiv<-ns1: X.Names, -bk1: T.Book, -h1: Maybe<&2, L.Hooks>, -ns2: X.Names, -bk2: T.Book, -h2: Maybe<&2, L.Hooks>> is Type:
   Res.OkEquiv{
     f: T.Tab<U32>,
     g: T.Tab<U32>,
     gf: @+x: U32 -> {Rename.at(g, Rename.at(f, x)) == x : U32},
     fg: @+y: U32 -> {Rename.at(f, Rename.at(g, y)) == y : U32},
     text: @+x: U32 -> {X.Names.text(ns1, x) == X.Names.text(ns2, Rename.at(f, x)) : X.Bytes},
+    known: @+x: U32 -> {U32.is_le(x, X.K.q2()) == True{} : Bool} -> {Rename.at(f, x) == x : U32},
+    find: @+k: X.Bytes -> {Maybe.map(&2, U32, U32, i => Rename.at(f, i), X.Names.find(ns1, k)) == X.Names.find(ns2, k) : Maybe<&2, U32>},
+    hooks: {Maybe.map(&2, L.Hooks, L.Hooks, h => Hooks.map_names(f, h), h1) == h2 : Maybe<&2, L.Hooks>},
     tld: @+x: U32 -> {Maybe.map(&2, T.Tld, T.Tld, t => Tld.clear_place(Tld.map_names(f, t)), T.Book.tld(bk1, x)) == Maybe.map(&2, T.Tld, T.Tld, t => Tld.clear_place(t), T.Book.tld(bk2, Rename.at(f, x))) : Maybe<&2, T.Tld>},
     own: @+x: U32 -> {Maybe.map(&2, T.Own, T.Own, c => Own.map_names(f, c), T.Book.own(bk1, x)) == T.Book.own(bk2, Rename.at(f, x)) : Maybe<&2, T.Own>},
     order_count: @+x: U32 -> {Count.u32(Book.order(bk1), x) == Count.u32(Book.order(bk2), Rename.at(f, x)) : Nat},
@@ -274,8 +284,8 @@ def Res.Equiv(a: L.Res, b: L.Res) -> Type:
   match a b:
     case L.Res.bad{p1, a1, w1} L.Res.bad{p2, a2, w2}:
       {p1 == p2 : X.Bytes} & {a1 == a2 : U32} & {w1 == w2 : X.Bytes}
-    case L.Res.ok{L.Load{Ps.World{ns1, bk1, _, _, _, _}, _, _, _, _, _}} L.Res.ok{L.Load{Ps.World{ns2, bk2, _, _, _, _}, _, _, _, _, _}}:
-      Res.OkEquiv<ns1, bk1, ns2, bk2>
+    case L.Res.ok{L.Load{Ps.World{ns1, bk1, _, _, _, _}, _, _, _, h1, _}} L.Res.ok{L.Load{Ps.World{ns2, bk2, _, _, _, _}, _, _, _, h2, _}}:
+      Res.OkEquiv<ns1, bk1, h1, ns2, bk2, h2>
     case _ _:
       Empty
 

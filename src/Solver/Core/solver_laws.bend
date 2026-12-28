@@ -1078,7 +1078,8 @@ def Fair(+i: D.Instance, +q: D.Question, +units: U32) -> Type:
 
 # When the fuel ended, the page says an upper bound on what is still to be paid: whoever asks the one question with so
 # much fuel hears no more that the fuel ended, so then there is an answer (Law.Answers) or another hint (Law.Hints).
-# With less fuel paid, the solver either makes progress (no fuel hint) or reports at most left units remaining, on any def
+# With less fuel paid, the page has no fuel hint, or it has one, of any def, that asks for at most left units. Other fuel
+# hints of the page can ask for more
 def Cost.Down(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, page: Contract.Solver.Page(D.domain(), s), left: U32) -> Type:
   Either<
     @j: List<&2, Word(8n)> -> @more: U32 -> Hinted(s, rows, page, 0n, Hint.fuel{j, more}) -> Empty,

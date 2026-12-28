@@ -149,9 +149,10 @@ law check_hints_sound:
   for +limits: Contract.Limits
   Sl.Hints.Of(DemandSolver(), V.Page.rows, i, batch, Dm.Check.page(s, fuel, limits))
 
-# LAW: after ANY sequence of (path, bytes) edits, the kept front and kept solver produce the
-# exact same parse/reach result and exact same solver instance (ordered book + representation
-# invariant) as a fresh load of the resulting files.
+# LAW: after ANY sequence of (path, bytes) edits, the kept front gives the parse/reach result of a
+# fresh load of the resulting files, up to the numbers of the names and the order of the declarations
+# (Fs.Res.Equiv). The kept solver represents the book of that result, and holds the same defs and
+# open names (Instance.Same) as a fresh solver of this book.
 law kept_check_equals_fresh_after_edits:
   for +bundle: X.Bytes
   for +es: List<&2, Dm.EditStep>
