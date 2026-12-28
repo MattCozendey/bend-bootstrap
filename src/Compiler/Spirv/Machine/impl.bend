@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/f32.bend as F32
 import ../Shader/impl.bend as Sh
 import ../shared/word.bend as Wo
 
@@ -16,19 +17,22 @@ import ../shared/word.bend as Wo
 # An instruction has four words: the operation (8 bits), where its two operands are (2 bits
 # each) and e (20 bits); the operands a and b; and d. An operand is
 #   0  the local a
-#   1  the constant at the place a of the code
+#   1  the constant that is a words after the instruction
 #   2  the word e of the cell that the local a points to
 #   3  the word a of control: a register
 # The code starts with an instruction, and then the size of the two frames of a depth. A function
-# starts with a word that says how many words it takes.
+# starts with a word that says how many words it takes. All that a function has of its own is at a
+# distance from the instruction that names it, so its code is the same at each place.
 
 # the operations
 # --------------
 #
-# x and y are the operands. A test goes on with the next instruction when it holds, else at d;
+# x and y are the operands. A test goes on with the next instruction when it holds, else d words after itself;
 # Op.no is the test that holds when this one does not. What an operation gives goes to the local d.
 
 type Op is Data:
+  # on the floats of the low halves of x and y
+  Op.flo{o: F32.Flo}
   # x is y; x is less than y
   Op.eq{}
   Op.lt{}
@@ -121,7 +125,7 @@ type Op is Data:
   # x, or x and y, in the words d and d + 1 of the new cell
   Op.cell{}
   Op.cell_two{}
-  # go on at d
+  # go on d words after it
   Op.go{}
   # go on with the function at d, whose words from e on are none, x, or x and y
   Op.jump{}
@@ -131,7 +135,7 @@ type Op is Data:
   # another number of them has no result
   Op.goto{}
   Op.goto_one{}
-  # call the function at the place b, whose word e is x: its result goes to the local d
+  # call the function that y names, whose word e is x: its result goes to the local d
   Op.call{}
   Op.call_one{}
   # give x to the call
@@ -141,7 +145,7 @@ type Op is Data:
 
 # their numbers: the place in Ops.all, and for Op.no 128 more
 def Ops.all() -> List<&2, Op>:
-  [Op.eq{}, Op.lt{}, Op.kind{}, Op.high{}, Op.low{}, Op.near{}, Op.move{}, Op.add{}, Op.sub{}, Op.mul{}, Op.div{}, Op.mod{}, Op.and{}, Op.or{}, Op.xor{}, Op.shl{}, Op.shr{}, Op.ones{}, Op.zeros{}, Op.log{}, Op.nat_add{}, Op.nat_mul{}, Op.nat_sub{}, Op.tag{}, Op.half{}, Op.with_low{}, Op.slot{}, Op.plus{}, Op.minus{}, Op.span{}, Op.at{}, Op.words{}, Op.keep{}, Op.own{}, Op.cons{}, Op.snoc{}, Op.bool{}, Op.label{}, Op.build{}, Op.odd{}, Op.size{}, Op.load{}, Op.byte{}, Op.flat_get{}, Op.left{}, Op.right{}, Op.from{}, Op.count{}, Op.arr{}, Op.new{}, Op.move_two{}, Op.arg{}, Op.arg_two{}, Op.call_arg{}, Op.call_arg_two{}, Op.store{}, Op.put{}, Op.flat_set{}, Op.set{}, Op.cell{}, Op.cell_two{}, Op.go{}, Op.jump{}, Op.jump_one{}, Op.jump_two{}, Op.goto{}, Op.goto_one{}, Op.call{}, Op.call_one{}, Op.return{}, Op.host{}]
+  [Op.eq{}, Op.lt{}, Op.kind{}, Op.high{}, Op.low{}, Op.near{}, Op.move{}, Op.add{}, Op.sub{}, Op.mul{}, Op.div{}, Op.mod{}, Op.and{}, Op.or{}, Op.xor{}, Op.shl{}, Op.shr{}, Op.ones{}, Op.zeros{}, Op.log{}, Op.nat_add{}, Op.nat_mul{}, Op.nat_sub{}, Op.tag{}, Op.half{}, Op.with_low{}, Op.slot{}, Op.plus{}, Op.minus{}, Op.span{}, Op.at{}, Op.words{}, Op.keep{}, Op.own{}, Op.cons{}, Op.snoc{}, Op.bool{}, Op.label{}, Op.build{}, Op.odd{}, Op.size{}, Op.load{}, Op.byte{}, Op.flat_get{}, Op.left{}, Op.right{}, Op.from{}, Op.count{}, Op.arr{}, Op.new{}, Op.move_two{}, Op.arg{}, Op.arg_two{}, Op.call_arg{}, Op.call_arg_two{}, Op.store{}, Op.put{}, Op.flat_set{}, Op.set{}, Op.cell{}, Op.cell_two{}, Op.go{}, Op.jump{}, Op.jump_one{}, Op.jump_two{}, Op.goto{}, Op.goto_one{}, Op.call{}, Op.call_one{}, Op.return{}, Op.host{}, Op.flo{F32.Flo.add{}}]
 
 def Op.number(o: Op) -> U32:
   match o:
@@ -289,6 +293,9 @@ def Op.number(o: Op) -> U32:
       70
     case Op.no{p}:
       U32.or(128, Op.number(p))
+    # TODO: their code. A number that no case has, which the host does not know either
+    case Op.flo{_}:
+      71
 
 # The state
 # ---------
@@ -509,7 +516,7 @@ def Goto(n: Sh.Exp) -> Sh.Code:
 
 def Call(n: Sh.Exp) -> Sh.Code:
   Let(U(), Add(Shl(V(Sp()), 1), K(64)), Put(0, V(U()), V(Pc()), Put(0, Add(V(U()), K(1)), V(Fp()), Let(Sp(), Add(V(Sp()), K(1)),
-    Let(Fp(), Deep(V(Sp())), Let(Alt(), Add(V(Fp()), Shr(V(Two()), 1)), Let(To(), V(Fp()), Let(PD(), V(PE()), Let(Next(), Add(V(PB()), K(1)), Many(n))))))))))
+    Let(Fp(), Deep(V(Sp())), Let(Alt(), Add(V(Fp()), Shr(V(Two()), 1)), Let(To(), V(Fp()), Let(PD(), V(PE()), Let(Next(), Add(Y(), K(1)), Many(n))))))))))
 
 def Op.code(o: Op) -> Sh.Code:
   match o:
@@ -639,7 +646,7 @@ def Op.code(o: Op) -> Sh.Code:
       Let(U(), Add(Shr(Sh.Exp.at{0, K(16)}, 2), Shl(V(PD()), 1)), Put(1, V(U()), X(), Put(1, Add(V(U()), K(1)), XH(), Put(1, Add(V(U()), K(2)), Y(), Put(1, Add(V(U()), K(3)), YH(),
         Let(Acc(), And(V(Acc()), And(XH(), YH())), End()))))))
     case Op.go{}:
-      Let(Next(), V(PD()), End())
+      Let(Next(), Add(V(Pc()), V(PD())), End())
     case Op.jump{}:
       Jump(V(PD()), K(0))
     case Op.jump_one{}:
@@ -662,6 +669,8 @@ def Op.code(o: Op) -> Sh.Code:
       Put(0, K(3), X(), Put(0, K(4), Y(), Stop(V(PD()))))
     case Op.no{_}:
       End()
+    case Op.flo{_}:
+      Stop(K(7))
 
 def Ops.cases(os: List<&2, Op>) -> Sh.Code:
   match os:
@@ -679,7 +688,7 @@ def Load(+b: U32, +i: U32, l: U32, h: U32) -> Sh.Code:
 
 # the operand a, which is where the two bits m say, in the variables l and h
 def Operand(m: Sh.Exp, +a: U32, +l: U32, +h: U32, c: Sh.Code) -> Sh.Code:
-  Let(W(), And(m, K(3)), Sh.Code.if{Eq(V(W()), K(1)), Load(3, a, l, h),
+  Let(W(), And(m, K(3)), Sh.Code.if{Eq(V(W()), K(1)), Let(U(), Add(V(Pc()), V(a)), Load(3, U(), l, h)),
     Sh.Code.if{Eq(V(W()), K(2)),
       Let(U(), Add(Shr(Sh.Exp.at{0, Shl(Add(V(Fp()), V(a)), 1)}, 2), Shl(V(PE()), 1)), Load(1, U(), l, h)),
       Let(U(), Shl(Add(V(a), Pick(V(W()), K(0), V(Fp()))), 1), Load(0, U(), l, h)), End()}, c})
@@ -691,7 +700,7 @@ def Given() -> Sh.Code:
 
 # whether the test of the instruction holds, else go on at d
 def Tested(c: Sh.Code) -> Sh.Code:
-  Sh.Code.if{Lt(And(V(Code()), K(127)), K(6)), Sh.Code.if{Eq(V(Ok()), Shr(V(Code()), 7)), Let(Next(), V(PD()), End()), End(), End()}, Given(), c}
+  Sh.Code.if{Lt(And(V(Code()), K(127)), K(6)), Sh.Code.if{Eq(V(Ok()), Shr(V(Code()), 7)), Let(Next(), Add(V(Pc()), V(PD())), End()), End(), End()}, Given(), c}
 
 def Turn() -> Sh.Code:
   Let(Code(), Sh.Exp.at{3, V(Pc())}, Let(PA(), Sh.Exp.at{3, Add(V(Pc()), K(1))}, Let(PB(), Sh.Exp.at{3, Add(V(Pc()), K(2))}, Let(PD(), Sh.Exp.at{3, Add(V(Pc()), K(3))},

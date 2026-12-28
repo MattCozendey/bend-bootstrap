@@ -65,7 +65,7 @@ def Program.run(+rest: List<&2, Word(8n)>, groups: Word(8n), seed: Word(8n), gro
 
 def main(i: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match i:
-    case Con{g, Con{s, Con{m, Con{a, Con{b, Con{_, Con{_, rest}}}}}}}:
-      Program.run(rest, g, s, m, U32.to_nat(U32.mul(U32{Sd.Word.pad(16n, 16n, Sd.Word.cat(8n, 8n, a, b))}, 4)))
+    case Con{g, Con{s, Con{m, Con{a, Con{b, Con{c, Con{d, rest}}}}}}}:
+      Program.run(rest, g, s, m, U32.to_nat(U32.mul(U32{Sd.Word.cat(8n, 24n, a, Sd.Word.cat(8n, 16n, b, Sd.Word.cat(8n, 8n, c, d)))}, 4)))
     case _:
       Nil{}
