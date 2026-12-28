@@ -15,12 +15,17 @@
 # body: of the core (Law.Seals of Solver/Core/laws.bend), of the solver's program (Law.Found.Seals of
 # Solver/Program/spec.bend) and of the parser's gate (Law.Module.Seals of Front/Gate/spec.bend). And so is the program of
 # front.bend itself, so that trusted_front (src/Solver/Front.lean) speaks of the parser that runs, and not of any parser.
+# And so is the proof that a module for a book with its fast swaps is right for the book of the source
+# (Compiler/Fast/proofs/transport.bend), and that a value of a type that holds no array holds none
+# (Compiler/Facts/proofs/types_law.bend).
 
 import Base
 import ./Compiler/impl.bend as C
 import ./Compiler/proof.bend as P
 import ./Compiler/Build/proof.bend as BuildProof
 import ./Compiler/Build/proofs/walk_orig.bend as OriginProof
+import ./Compiler/Facts/proofs/types_law.bend as FactsProof
+import ./Compiler/Fast/proofs/transport.bend as FastProof
 import ./Incremental/Engine/proof.bend as IncrementalProof
 import ./Session/proof.bend as SessionProof
 import ./Session/Server/proof.bend as ServerProof

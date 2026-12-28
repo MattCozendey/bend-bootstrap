@@ -47,6 +47,8 @@ type Row = readonly [string, string, boolean];
 const THREADS = Math.max(1, Math.trunc(Number(process.env.THREADS)) || availableParallelism());
 const BASE = realpathSync(join(REPO, "bend/bend2/base.bend"));
 const MAIN_SOURCE = join(REPO, "src/main.bend");
+// the sources that take up to 9 GB to compare, where a machine of CI has 16: these go alone, after all others
+const LARGE_SOURCES: ReadonlySet<string> = new Set([join(REPO, "src/demand.bend")]);
 // how many defs that differ a line shows
 const SHOWN = 5;
 // the size of a book, for same.bend
@@ -284,7 +286,9 @@ else {
   const start = performance.now();
   const folder = mkdtempSync(join(tmpdir(), "front-test-"));
   const program = getProgram(folder);
-  const rows = (await Promise.all(Array.from({ length: Math.min(THREADS, files.length) }, (_, i) => getShare(files.filter((_, j) => j % THREADS === i), program)))).flat();
+  const [large, small] = [files.filter((file) => LARGE_SOURCES.has(file)), files.filter((file) => !LARGE_SOURCES.has(file))];
+  const smallRows = (await Promise.all(Array.from({ length: Math.min(THREADS, small.length) }, (_, i) => getShare(small.filter((_, j) => j % THREADS === i), program)))).flat();
+  const rows = [...smallRows, ...(large.length > 0 ? await getShare(large, program) : [])];
   rmSync(folder, { recursive: true });
   const different = rows.filter(([, difference]) => difference !== "");
   different.forEach(([file, difference]) => console.log(`${file}: ${difference}`));
