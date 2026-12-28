@@ -28,7 +28,7 @@ import ./call_defs.bend as Cf
 import ./made_names.bend as Mn
 import ../../Flow/spec.bend as Fs
 
-def book.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>}, +f: {Cd.Def.find(Bw.Book.made(ds), k) == Sg.dfm(m, Nv.Sigs.of(ds), k) : Maybe<&2, Cd.Def>}, -G: Type,
+def book.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>}, +f: {Cd.Def.find(Bw.Book.made(ds), k) == Bw.Maybe.with(Bw.Book.found(ds), Sg.dfm(m, Nv.Sigs.of(ds), k)) : Maybe<&2, Cd.Def>}, -G: Type,
   a: @+g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>} -> @+f: {Cd.Def.find(Bw.Book.made(ds), k) == None{} : Maybe<&2, Cd.Def>} -> G, b: @+d: Bk.Def -> @+at: S.Def.at(ds, k, d) -> G) -> G:
   match m:
     case Some{+v}:
@@ -39,7 +39,7 @@ def book.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +g
 # the book has no def k, or it has d
 def book.case(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -G: Type,
   a: @+g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>} -> @+f: {Cd.Def.find(Bw.Book.made(ds), k) == None{} : Maybe<&2, Cd.Def>} -> G, b: @+d: Bk.Def -> @+at: S.Def.at(ds, k, d) -> G) -> G:
-  book.of(Gh.bod(El.Book.get(ds, k)), ds, k, Cf.get(ds, k), Sg.find.code(ds, Nv.Sigs.of(ds), k), G, a, b)
+  book.of(Gh.bod(El.Book.get(ds, k)), ds, k, Cf.get(ds, k), Cf.find.dfm(ds, k), G, a, b)
 
 # A name without a def
 # --------------------

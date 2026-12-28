@@ -83,13 +83,16 @@ def found.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +
         Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, z => Some{z}, w, code(ds, k, v), Equal.sym(Cd.Def, code(ds, k, v), w, Bw.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), core(k, v))))) : {Cd.Def.find(Bw.Book.made(ds), k) == Some{code(ds, k, v)} : Maybe<&2, Cd.Def>}}
       Found.def{v, e, f2, Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Fc.Info>, z => D.Info.made(z, ds), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{core(k, v)}, g)}
 
-def found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Found<ds, k>:
+# K's def k is the naive one, whole when our solver found the book
+def find.dfm(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) ->
+  {Cd.Def.find(Bw.Book.made(ds), k) == Bw.Maybe.with(Bw.Book.found(ds), Sg.dfm(Gh.bod(El.Book.get(ds, k)), Nv.Sigs.of(ds), k)) : Maybe<&2, Cd.Def>}:
   +fd = Bw.Book.found(ds)
   +sg = Nv.Sigs.of(ds)
-  found.of(Gh.bod(El.Book.get(ds, k)), ds, k, {==},
-    Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Bw.Maybe.with(fd, Cd.Def.find(Nv.Book.code(ds), k)), Bw.Maybe.with(fd, Sg.dfm(Gh.bod(El.Book.get(ds, k)), sg, k)), Bw.find.made(ds, k),
-      Equal.cong(Maybe<&2, Cd.Def>, Maybe<&2, Cd.Def>, m => Bw.Maybe.with(fd, m), Cd.Def.find(Nv.Book.code(ds), k), Sg.dfm(Gh.bod(El.Book.get(ds, k)), sg, k), Sg.find.code(ds, sg, k))),
-    get(ds, k))
+  Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Bw.Maybe.with(fd, Cd.Def.find(Nv.Book.code(ds), k)), Bw.Maybe.with(fd, Sg.dfm(Gh.bod(El.Book.get(ds, k)), sg, k)), Bw.find.made(ds, k),
+    Equal.cong(Maybe<&2, Cd.Def>, Maybe<&2, Cd.Def>, m => Bw.Maybe.with(fd, m), Cd.Def.find(Nv.Book.code(ds), k), Sg.dfm(Gh.bod(El.Book.get(ds, k)), sg, k), Sg.find.code(ds, sg, k)))
+
+def found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Found<ds, k>:
+  found.of(Gh.bod(El.Book.get(ds, k)), ds, k, {==}, find.dfm(ds, k), get(ds, k))
 
 # What can go in place of a call
 # ------------------------------

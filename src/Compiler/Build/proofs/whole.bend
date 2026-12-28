@@ -105,6 +105,11 @@ def if.with(b: Bool, +fd: Bool, +c: Cd.Def, -r: Unit -> Maybe<&2, Cd.Def>, -q: U
     case False{}:
       h
 
+# the def that Build compiles has the name of the naive one
+def name.code(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +d: Bk.Def) -> {Cd.Def.name(Bd.Def.code(fd, sg, d)) == Cd.Def.name(Nv.Def.code(sg, d)) : List<&2, Word(8n)>}:
+  Equal.trans(List<&2, Word(8n)>, Cd.Def.name(Bd.Def.code(fd, sg, d)), Cd.Def.name(Def.with(fd, Nv.Def.code(sg, d))), Cd.Def.name(Nv.Def.code(sg, d)),
+    Equal.cong(Cd.Def, List<&2, Word(8n)>, z => Cd.Def.name(z), Bd.Def.code(fd, sg, d), Def.with(fd, Nv.Def.code(sg, d)), code.with(fd, sg, d)), name.with(fd, Nv.Def.code(sg, d)))
+
 def find.with(ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>) ->
   {Cd.Def.find(Defs.code(ds, fd, sg), k) == Maybe.with(fd, Cd.Def.find(Nv.Book.code.go(ds, sg), k)) : Maybe<&2, Cd.Def>}:
   match ds:
