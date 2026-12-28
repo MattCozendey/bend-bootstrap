@@ -4,9 +4,10 @@
 
 // imports
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { getSession, getStop } from "../src/Session/host.ts";
-import { getArgs } from "../src/Shared/shared.ts";
+import { getArgs, REPO } from "../src/Shared/shared.ts";
 
 // types
 
@@ -22,6 +23,8 @@ const MOST_CODE = 255;
 // a part of the bytes: a U32, or the end of a String. Only its last byte is less than 128
 const PART = /[\x80-\xff]*[\x00-\x7f]/g;
 const STRING_END = "\x80\x00";
+const HOST_DIR = join(REPO, "src", "Spirv", "host");
+const HOST_BIN = join(HOST_DIR, "target", "release", process.platform === "win32" ? "spvhost.exe" : "spvhost");
 
 // functions
 
@@ -57,8 +60,8 @@ const getAnswer = (request: Uint8Array): Uint8Array => {
   return effect(args);
 };
 
-// runs the program up to its end: the bytes of that. A loop, since a program may make requests without end
-const getEnd = (module: WebAssembly.Module): Uint8Array => {
+// runs a WASM program up to its end: the bytes of that. A loop, since a program may make requests without end
+const getWasmEnd = (module: WebAssembly.Module): Uint8Array => {
   const session = getSession(module);
   for (let answer: Uint8Array = NONE; ; ) {
     const { isEnd, bytes } = getStop(session, answer);
@@ -67,10 +70,60 @@ const getEnd = (module: WebAssembly.Module): Uint8Array => {
   }
 };
 
+// reads at least need bytes from reader after rem, returning the first need bytes and the remainder
+const getBytes = async (
+  reader: { readonly read: () => Promise<{ readonly value?: Uint8Array; readonly done: boolean }> },
+  rem: Uint8Array,
+  need: number,
+): Promise<readonly [Uint8Array, Uint8Array]> => {
+  if (rem.length >= need) return [rem.subarray(0, need), rem.subarray(need)];
+  const { value, done } = await reader.read();
+  if (done || value === undefined) throw Error("spvhost ended without a result");
+  return getBytes(reader, Buffer.concat([rem, value]), need);
+};
+
+// runs a SPIR-V program through the pinned Rust host in --framed binary mode
+const getSpirvEnd = async (file: string): Promise<Uint8Array> => {
+  const bin = process.env.SPVHOST ?? HOST_BIN;
+  if (!existsSync(bin)) {
+    const built = Bun.spawnSync(["cargo", "build", "--manifest-path", join(HOST_DIR, "Cargo.toml"), "--release", "--locked"], {
+      stdio: ["inherit", "inherit", "inherit"],
+    });
+    if (built.exitCode !== 0) throw Error("spvhost build failed");
+  }
+  const extra = [
+    ...(process.env.SPV_ICD ? ["--icd", process.env.SPV_ICD] : []),
+    ...(process.env.SPV_DEVICE ? ["--device", process.env.SPV_DEVICE] : []),
+  ];
+  const child = Bun.spawn([bin, "--framed", ...extra, file], { stdin: "pipe", stdout: "pipe", stderr: "inherit" });
+  const reader = child.stdout.getReader();
+  for (let rem: Uint8Array = NONE; ; ) {
+    const [head, afterHead] = await getBytes(reader, rem, 5);
+    const tag = head[0];
+    const size = new DataView(head.buffer, head.byteOffset + 1, 4).getUint32(0, true);
+    const [body, afterBody] = await getBytes(reader, afterHead, size);
+    if (tag === 2) {
+      child.stdin.end();
+      const code = await child.exited;
+      if (code !== 0) throw Error(`spvhost exited with ${code}`);
+      return body;
+    }
+    if (tag !== 3) throw Error(`unexpected spvhost frame tag ${tag}`);
+    const answer = getAnswer(body);
+    const prefix = new Uint8Array(4);
+    new DataView(prefix.buffer).setUint32(0, answer.length, true);
+    child.stdin.write(prefix);
+    child.stdin.write(answer);
+    await child.stdin.flush();
+    rem = afterBody;
+  }
+};
+
 // side effects
 
 const [file] = getArgs("MODULE");
-const [first = "", ...message] = getParts(getEnd(new WebAssembly.Module(readFileSync(file))));
+const end = file.endsWith(".spirv") ? await getSpirvEnd(file) : getWasmEnd(new WebAssembly.Module(readFileSync(file)));
+const [first = "", ...message] = getParts(end);
 const code = getNumber(first);
 if (message.length > 0) writeFileSync(STDERR, `${getString(message)[0]}\n`);
 if (code > MOST_CODE) writeFileSync(STDERR, `the exit code must be in 0..${MOST_CODE}\n`);

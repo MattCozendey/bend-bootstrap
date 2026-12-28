@@ -6,7 +6,7 @@
 //! It exits with 0 at the end, 3 when no response is left, 4 out of memory, 5 with no result, 1 for an error.
 mod gpu;
 use ash::vk;
-use std::io::{BufRead, Write};
+use std::io::{BufRead, Read, Write};
 use std::time::Instant;
 
 const PAGE: u64 = 65536;
@@ -107,7 +107,7 @@ impl<'a> Host<'a> {
     }
 }
 
-struct Args { icd: Option<String>, device: String, groups: u32, ms: f64, max_pages: u64, stats: bool, files: Vec<String> }
+struct Args { icd: Option<String>, device: String, groups: u32, ms: f64, max_pages: u64, stats: bool, framed: bool, files: Vec<String> }
 
 unsafe fn run(a: &Args) -> R<i32> {
     let p = std::fs::read(&a.files[0]).map_err(|x| x.to_string())?;
@@ -166,16 +166,47 @@ unsafe fn run(a: &Args) -> R<i32> {
             0 => (),
             1 => {
                 if input.is_none() {
-                    let mut l = String::new();
-                    if std::io::stdin().lock().read_line(&mut l).map_err(|x| x.to_string())? == 0 { break "yield" }
-                    input = Some(l.trim_end_matches(['\r', '\n']).as_bytes().to_vec());
+                    if a.framed {
+                        let mut len = [0u8; 4];
+                        let mut stdin = std::io::stdin().lock();
+                        let mut got = 0;
+                        while got < 4 {
+                            let k = stdin.read(&mut len[got..]).map_err(|x| x.to_string())?;
+                            if k == 0 { break }
+                            got += k;
+                        }
+                        if got == 0 { break "yield" }
+                        if got < 4 { return Err("short framed input length".into()) }
+                        let mut buf = vec![0u8; u32::from_le_bytes(len) as usize];
+                        stdin.read_exact(&mut buf).map_err(|x| x.to_string())?;
+                        input = Some(buf);
+                    } else {
+                        let mut l = String::new();
+                        if std::io::stdin().lock().read_line(&mut l).map_err(|x| x.to_string())? == 0 { break "yield" }
+                        input = Some(l.trim_end_matches(['\r', '\n']).as_bytes().to_vec());
+                    }
                 }
                 let n = input.as_ref().unwrap().len() as u32;
                 if n <= c[4] { let b = input.take().unwrap(); h.write(1, c[3] as u64, &b)? }
                 c[4] = n;
             }
-            2 => { out.write_all(&h.read(1, c[3] as u64, c[4] as u64)?).map_err(|x| x.to_string())?; break "halt" }
-            3 => { let q = h.read(1, c[3] as u64, c[4] as u64)?; out.write_all(&q).and_then(|_| out.write_all(b"\n")).and_then(|_| out.flush()).map_err(|x| x.to_string())? }
+            2 => {
+                let b = h.read(1, c[3] as u64, c[4] as u64)?;
+                if a.framed {
+                    out.write_all(&[2]).and_then(|_| out.write_all(&(b.len() as u32).to_le_bytes())).and_then(|_| out.write_all(&b)).and_then(|_| out.flush()).map_err(|x| x.to_string())?;
+                } else {
+                    out.write_all(&b).map_err(|x| x.to_string())?;
+                }
+                break "halt"
+            }
+            3 => {
+                let q = h.read(1, c[3] as u64, c[4] as u64)?;
+                if a.framed {
+                    out.write_all(&[3]).and_then(|_| out.write_all(&(q.len() as u32).to_le_bytes())).and_then(|_| out.write_all(&q)).and_then(|_| out.flush()).map_err(|x| x.to_string())?;
+                } else {
+                    out.write_all(&q).and_then(|_| out.write_all(b"\n")).and_then(|_| out.flush()).map_err(|x| x.to_string())?;
+                }
+            }
             4 => c[4] = h.grow(c[3] as usize, c[4] as u64)? as u32,
             5 => break "out of memory",
             6 => break "no result",
@@ -192,7 +223,7 @@ unsafe fn run(a: &Args) -> R<i32> {
 fn main() {
     // an overlay or a capture layer must not stand between us and the driver
     std::env::set_var("VK_LOADER_LAYERS_DISABLE", "~implicit~");
-    let mut a = Args { icd: None, device: String::new(), groups: 1, ms: 20.0, max_pages: 8192, stats: false, files: vec![] };
+    let mut a = Args { icd: None, device: String::new(), groups: 1, ms: 20.0, max_pages: 8192, stats: false, framed: false, files: vec![] };
     let mut it = std::env::args().skip(1);
     while let Some(x) = it.next() {
         let mut v = || it.next().expect("a value");
@@ -203,6 +234,7 @@ fn main() {
             "--ms" => a.ms = v().parse::<f64>().unwrap().clamp(1.0, 200.0),
             "--max-pages" => a.max_pages = v().parse().unwrap(),
             "--stats" => a.stats = true,
+            "--framed" => a.framed = true,
             _ => a.files.push(x),
         }
     }
