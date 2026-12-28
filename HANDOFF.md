@@ -99,7 +99,7 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 ## 5. Open for step 3, besides the proofs
 
 1. **Command in the front end** that writes a SPIR-V program. It must do what the command `M` of `src/front.bend` does: put in the real definitions of floats (`src/Front/Host/float.bend`) and the IO sessions. A `.book` has only stand-ins for floats that give 0.
-2. **The host is `src/Spirv/host`** (Rust, pinned; `cargo build --release --locked` there). It gives the bytes of WASM for 22 programs x 4 inputs on NVIDIA and on Intel (Windows). No command of the repository starts it yet, and CI does not build it.
+2. **The host is `src/Spirv/host`** (Rust, pinned; `cargo build --release --locked` there). It gives the bytes of WASM for 22 programs x 4 inputs on NVIDIA and on Intel (Windows). No command of the repository starts it yet, and CI does not build it. The owner agreed to keep it in Rust.
 3. Tests that compare programs on SPIR-V with WASM, in the repository.
 4. The pull request for step 3.
 5. CI has never run on this branch's new jobs (`modules` and `spirv` on Linux and Windows, in `.github/workflows/milestones.yml`). `windows-latest` is not a pinned image, so its clang can change. Look at the first run.
@@ -134,3 +134,4 @@ Measured: a turn takes 70-90 ns on NVIDIA and 400-500 ns on Intel, whatever the 
 - `bun src/Front/tests/io.ts WORK`: programs with IO, as a user compiles and runs them.
 - `bun src/Compiler/bench/cost.ts WORK BASE`: fails when a WASM program costs over 2% more than with the compiler of the commit BASE. A cost taken on purpose is a new line in `src/Compiler/bench/trades.txt`.
 - Not on native Windows, as they need a Unix shell: `bun run chkdefs`, `src/Front/tests/run.ts` (both tried); `bendcheck`, `src/Compiler/bench/js.ts`, a command of `search.ts`, `tools/bend-synth/{chk,remaining}.sh` (only read). The WASM tests need opam.
+- To do: start `chkdefs`, `bendcheck` and `src/Front/tests/run.ts` from TypeScript, as `src/Shared/shared.ts` starts Bend (`BIG_STACK`), with no `sh` on Windows. First test that the stack of Windows is large enough for the deepest proofs.
