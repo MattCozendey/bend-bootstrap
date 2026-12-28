@@ -8,6 +8,9 @@ import Base
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
+import ./tab_view.bend as Tv
+import ./tab_ix.bend as Ti
+import ../../shared/wasm/kit.bend as Wk
 import ./rel.bend as R
 import ./tab_kit.bend as K
 import ./tab_nat.bend as W
@@ -73,16 +76,20 @@ def and.no(a: Bool) -> {Bool.and(a, False{}) == False{} : Bool}:
 
 def names.add(t: Dr.Tab, -nd: Dr.Node, -so: Dr.Sort, -up: Maybe<&2, Nat>, -lo: Nat, -hi: Nat) -> {Names(Dr.Tab.add(t, Dr.Ent{None{}, nd, so, up}), lo, hi) == Names(t, lo, hi) : List<&2, Dr.Sym>}:
   match t:
-    case Dr.Tab{_, _, _}:
-      {==}
+    case Dr.Tab{+es, +m, _}:
+      %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(Dr.Ix.set(es, m, Dr.Ent{None{}, nd, so, up}), m), Some{Dr.Ent{None{}, nd, so, up}}, Ti.set.at(es, m, Dr.Ent{None{}, nd, so, up})) :
+        {Dr.First.con(Dr.Ent.place.of(_), m, lo, hi, Dr.Ents.first.go(m, Dr.Ix.set(es, m, Dr.Ent{None{}, nd, so, up}), lo, hi)) == Dr.Ents.first.go(m, es, lo, hi) : List<&2, Dr.Sym>}
+      Tv.first.agree(Dr.Ix.set(es, m, Dr.Ent{None{}, nd, so, up}), es, m, lo, hi, Tv.agree.set(es, m, Dr.Ent{None{}, nd, so, up}, m, Wk.le.refl(m)))
 
 # a name for the next value
 def names.new(t: Dr.Tab, -so: Dr.Sort, +lo: Nat, +hi: Nat, h: W.Le(hi, Dr.Tab.vals(t))) -> {Names(Dr.Tab.new(t, Dr.Node.any{}, so, None{}), lo, hi) == Names(t, lo, hi) : List<&2, Dr.Sym>}:
   match t:
-    case Dr.Tab{es, m, +n}:
-      %Equal.sym(Bool, Nat.is_lt(n, hi), False{}, lt.no(n, hi, h)) : {Dr.First.if(Bool.and(Nat.is_le(lo, n), _), m, Dr.Ents.first(es, m, lo, hi)) == Dr.Ents.first(es, m, lo, hi) : List<&2, Dr.Sym>}
-      %Equal.sym(Bool, Bool.and(Nat.is_le(lo, n), False{}), False{}, and.no(Nat.is_le(lo, n))) : {Dr.First.if(_, m, Dr.Ents.first(es, m, lo, hi)) == Dr.Ents.first(es, m, lo, hi) : List<&2, Dr.Sym>}
-      {==}
+    case Dr.Tab{+es, +m, +n}:
+      %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), m), Some{Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}}, Ti.set.at(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}})) :
+        {Dr.First.con(Dr.Ent.place.of(_), m, lo, hi, Dr.Ents.first.go(m, Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), lo, hi)) == Dr.Ents.first.go(m, es, lo, hi) : List<&2, Dr.Sym>}
+      %Equal.sym(Bool, Nat.is_lt(n, hi), False{}, lt.no(n, hi, h)) : {Dr.First.if(Bool.and(Nat.is_le(lo, n), _), m, Dr.Ents.first.go(m, Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), lo, hi)) == Dr.Ents.first.go(m, es, lo, hi) : List<&2, Dr.Sym>}
+      %Equal.sym(Bool, Bool.and(Nat.is_le(lo, n), False{}), False{}, and.no(Nat.is_le(lo, n))) : {Dr.First.if(_, m, Dr.Ents.first.go(m, Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), lo, hi)) == Dr.Ents.first.go(m, es, lo, hi) : List<&2, Dr.Sym>}
+      Tv.first.agree(Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), es, m, lo, hi, Tv.agree.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}, m, Wk.le.refl(m)))
 
 def vals.new(t: Dr.Tab, -so: Dr.Sort) -> W.Le(Dr.Tab.vals(t), Dr.Tab.vals(Dr.Tab.new(t, Dr.Node.any{}, so, None{}))):
   match t:

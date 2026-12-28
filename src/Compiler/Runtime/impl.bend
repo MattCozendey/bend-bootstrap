@@ -1298,7 +1298,7 @@ def Tree.write(+a: Nt.Exp, +i: Nt.Exp, +v: Nt.Exp, +l: Nat, +old: Nt.Ins) -> Nt.
   +c = Adr(0n, L(4n+l))
   +q = Adr(0n, L(6n+l))
   +e = L(7n+l)
-  +whole = Get(Plus(b, N(1n)), Eq(Block.count(a), L(3n+l), Get(A(5n), Eq(L(4n+l), N(0n), old, Get(Plus(c, N(1n)), Get(Plus(c, N(2n)), Lt(Add(L(4n+l), L(5n+l)), Add(L(6n+l), N(4n)), old, Nt.Ins.let{Plus(Plus(b, N(3n)), Sl.Exp.num(i)), Get(e, Put(q, t, Put(Plus(q, N(1n)), Num(p), Put(Plus(q, N(2n)), Sl.Exp.num(i), Put(Plus(q, N(3n)), L(8n+l), Put(Plus(c, N(2n)), Add(L(6n+l), N(4n)), Put(e, v, Put(b, L(6n+l), Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(8n)), Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, q, Block.count(a)}}}))))))))}))))), old))
+  +whole = Get(Plus(b, N(1n)), Eq(Block.count(a), L(3n+l), Get(A(5n), Eq(L(4n+l), N(0n), old, Get(Plus(c, N(1n)), Get(Plus(c, N(2n)), Lt(Add(L(4n+l), L(5n+l)), Add(L(6n+l), N(4n)), old, Nt.Ins.let{Plus(Plus(b, N(3n)), Sl.Exp.num(i)), Get(e, Nt.Ins.let{q, Put(L(9n+l), t, Put(Plus(L(9n+l), N(1n)), Num(p), Put(Plus(L(9n+l), N(2n)), Sl.Exp.num(i), Put(Plus(L(9n+l), N(3n)), L(8n+l), Put(Plus(c, N(2n)), Add(L(6n+l), N(4n)), Put(e, v, Put(b, L(6n+l), Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(8n)), Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, L(9n+l), L(3n+l)}}})))))))})}))))), old))
   Nt.Ins.let{Op1(Nt.Op.adr{}, a), Get(p, Get(b, Eq(Adr(0n, L(2n+l)), p, If1(Nt.Test.data{}, t, old, whole), old)))}
 
 # the flat array in the local 0 with the value of the local 2 in place of the element that the local 3

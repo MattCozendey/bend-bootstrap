@@ -1,5 +1,6 @@
 import Base
 import ../../Shared/shared.bend as Sd
+import ../../Compiler/Names/impl.bend as Nm
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 
@@ -13,7 +14,7 @@ type Alias is Data:
   Alias{k: X.Bytes, ns: X.Bytes}
 
 type World is Data:
-  World{ns: X.Names, bk: T.Book, own: X.Bytes, al: List<&2, Alias>, over: Bool}
+  World{ns: X.Names, bk: T.Book, own: X.Bytes, al: List<&2, Alias>, over: Bool, qm: T.Tab<Maybe<&2, U32>>}
 
 # c: the place; sc: the binder that each name in scope stands for; fr: the number of the next binder; an: the
 # places where a ":" ends a statement, found by a try that failed
@@ -81,8 +82,16 @@ def P.col() -> P(U32):
 def P.peek() -> P(U32):
   +s => Got{s, X.Cur.peek(State.cur(s))}
 
+# s itself when it is at a character past each space and #, the last of them
+def P.skip.if(stop: Bool, +s: State) -> Out<Unit>:
+  match stop:
+    case True{}:
+      Got{s, Unit{}}
+    case False{}:
+      Got{State.move(s, X.Cur.skip(State.cur(s))), Unit{}}
+
 def P.skip() -> P(Unit):
-  +s => Got{State.move(s, X.Cur.skip(State.cur(s))), Unit{}}
+  +s => P.skip.if(U32.is_gt(X.Cur.peek(State.cur(s)), 35), s)
 
 def P.step(n: Nat) -> P(Unit):
   +s => Got{State.move(s, X.Cur.move(n, State.cur(s))), Unit{}}
@@ -152,16 +161,16 @@ def P.back(c: X.Cur) -> P(Unit):
 # Tokens
 # ------
 
-def P.take.if(hit: Bool, n: Nat, s: State) -> Out<Bool>:
+def P.take.if(hit: Bool, t: String, s: State) -> Out<Bool>:
   match hit:
     case True{}:
-      P.bind(Unit, Bool, P.step(n), u => P.pure(Bool, True{}))(s)
+      P.bind(Unit, Bool, P.step(X.Text.len(t)), u => P.pure(Bool, True{}))(s)
     case False{}:
       Got{s, False{}}
 
 # past t, when it is here
 def P.take(+t: String) -> P(Bool):
-  +s => P.take.if(X.Cur.has(State.cur(s), t), X.Text.len(t), s)
+  +s => P.take.if(X.Cur.has(State.cur(s), t), t, s)
 
 def P.has(t: String) -> P(Bool):
   +s => Got{s, X.Cur.has(State.cur(s), t)}
@@ -190,23 +199,23 @@ def P.has_word(+t: String) -> P(Bool):
 
 def World.names(w: World) -> X.Names:
   match w:
-    case World{ns, _, _, _, _}:
+    case World{ns, _, _, _, _, _}:
       ns
 
 def World.book(w: World) -> T.Book:
   match w:
-    case World{_, bk, _, _, _}:
+    case World{_, bk, _, _, _, _}:
       bk
 
 def World.rename(w: World, ns: X.Names) -> World:
   match w:
-    case World{_, bk, own, al, over}:
-      World{ns, bk, own, al, over}
+    case World{_, bk, own, al, over, qm}:
+      World{ns, bk, own, al, over, qm}
 
 def World.rebook(w: World, bk: T.Book) -> World:
   match w:
-    case World{ns, _, own, al, over}:
-      World{ns, bk, own, al, over}
+    case World{ns, _, own, al, over, qm}:
+      World{ns, bk, own, al, over, qm}
 
 def State.reworld(s: State, w: World) -> State:
   match s:
@@ -228,7 +237,7 @@ def State.named(r: X.Names & U32, +s: State) -> Out<U32>:
 
 def World.over(w: World) -> Bool:
   match w:
-    case World{_, _, _, _, over}:
+    case World{_, _, _, _, over, _}:
       over
 
 def Text.host() -> String:
@@ -249,6 +258,17 @@ def World.bare(w: World, +k: X.Bytes) -> X.Bytes:
 def P.name_id(k: X.Bytes) -> P(U32):
   +s => State.named(X.Names.add(World.names(State.world(s)), World.bare(State.world(s), k)), s)
 
+def P.name_id.if(over: Bool, +k: X.Bytes, +h: U32, +s: State) -> Out<U32>:
+  match over:
+    case True{}:
+      P.name_id(k)(s)
+    case False{}:
+      State.named(X.Names.add.hashed(World.names(State.world(s)), k, h), s)
+
+# the same, where h is Nm.Name.hash(k): a host file goes by the bare names
+def P.name_id.hashed(+k: X.Bytes, +h: U32) -> P(U32):
+  +s => P.name_id.if(World.over(State.world(s)), k, h, s)
+
 def P.text(k: U32) -> P(X.Bytes):
   +s => Got{s, X.Names.text(World.names(State.world(s)), k)}
 
@@ -264,7 +284,7 @@ def Book.has(ctr: Bool, b: T.Book, k: Maybe<&2, U32>) -> Bool:
 
 def World.has(w: World, ctr: Bool, k: X.Bytes) -> Bool:
   match w:
-    case World{ns, bk, _, _, _}:
+    case World{ns, bk, _, _, _, _}:
       Book.has(ctr, bk, X.Names.find(ns, k))
 
 def World.qual.if(own: X.Bytes, k: X.Bytes) -> X.Bytes:
@@ -277,8 +297,41 @@ def World.qual.if(own: X.Bytes, k: X.Bytes) -> X.Bytes:
 # k in the namespace of the file
 def World.qual(w: World, k: X.Bytes) -> X.Bytes:
   match w:
-    case World{_, _, own, _, _}:
+    case World{_, _, own, _, _, _}:
       World.qual.if(own, k)
+
+# The names of the file
+# ----------------------
+#
+# qm has, for the number of a name k of the source, the number of k in the namespace of the file, or that it has none yet.
+# The front end names k so only where it declares it and where it picks it (P.new, P.own.got), so qm stays right for the file
+
+def World.qm(w: World) -> T.Tab<Maybe<&2, U32>>:
+  match w:
+    case World{_, _, _, _, _, qm}:
+      qm
+
+def World.qm.put(w: World, +k: U32, m: Maybe<&2, U32>) -> World:
+  match w:
+    case World{ns, bk, own, al, over, qm}:
+      World{ns, bk, own, al, over, T.Tab.put(Maybe<&2, U32>, qm, k, m)}
+
+def P.qual.at(got: Maybe<&2, Maybe<&2, U32>>, +k: U32, +t: X.Bytes, +s: State) -> Out<Maybe<&2, U32>>:
+  match got:
+    case Some{m}:
+      Got{s, m}
+    case None{}:
+      +w = State.world(s)
+      +m = X.Names.find(World.names(w), World.qual(w, t))
+      Got{State.reworld(s, World.qm.put(w, k, m)), m}
+
+# the number of the name t, whose number is k, in the namespace of the file
+def P.qual(+k: U32, +t: X.Bytes) -> P(Maybe<&2, U32>):
+  +s => P.qual.at(T.Tab.get(Maybe<&2, U32>, World.qm(State.world(s)), k), k, t, s)
+
+# k, in the namespace of the file, has the number i
+def P.qual.set(+k: U32, +i: U32) -> P(U32):
+  +s => Got{State.reworld(s, World.qm.put(State.world(s), k, Some{i})), i}
 
 def Alias.find.if(hit: Bool, ns: X.Bytes, rest: Unit -> Maybe<&2, X.Bytes>) -> Maybe<&2, X.Bytes>:
   match hit:
@@ -296,7 +349,7 @@ def Alias.find(al: List<&2, Alias>, +k: X.Bytes) -> Maybe<&2, X.Bytes>:
 
 def World.alias(w: World, k: X.Bytes) -> Maybe<&2, X.Bytes>:
   match w:
-    case World{_, _, _, al, _}:
+    case World{_, _, _, al, _, _}:
       Alias.find(al, k)
 
 # the namespace of the alias that heads a name, and the rest of the name
@@ -339,10 +392,29 @@ def P.pick.at(+q: X.Bytes, +k: X.Bytes, +ctr: Bool, +w: World) -> P(U32):
 def P.own.text(+k: X.Bytes, +ctr: Bool) -> P(U32):
   +s => P.pick.at(World.qual(State.world(s), k), k, ctr, State.world(s))(s)
 
-def P.reso.if(q: Maybe<&2, X.Bytes>, +k: X.Bytes, +ctr: Bool, +w: World) -> P(U32):
+# the name t of the file, whose number there is mq: when it has none, it gets one, and qm has it
+def P.own.got(mq: Maybe<&2, U32>, +k: U32, +t: X.Bytes, +w: World) -> P(U32):
+  match mq:
+    case Some{i}:
+      P.pure(U32, i)
+    case None{}:
+      P.bind(U32, U32, P.name_id(World.qual(w, t)), +i => P.qual.set(k, i))
+
+# P.own.text for the name t whose number is k, by qm. The names give t the number k
+def P.own.at(+mq: Maybe<&2, U32>, +k: U32, +t: X.Bytes, +ctr: Bool, +w: World) -> P(U32):
+  P.if(U32, Book.has(ctr, World.book(w), mq), u => P.own.got(mq, k, t, w),
+    u => P.if(U32, Book.has(ctr, World.book(w), Some{k}), u => P.pure(U32, k), u => P.own.got(mq, k, t, w)))
+
+def P.own.id(+k: U32, +t: X.Bytes, +ctr: Bool) -> P(U32):
+  do P<U32>:
+    +w : World <- P.world
+    P.if(U32, World.over(w), u => P.own.text(t, ctr), u => P.bind(Maybe<&2, U32>, U32, P.qual(k, t), +mq => P.own.at(mq, k, t, ctr, w)))
+
+# the name k that an alias can head, of the file when it is plain: own gives that
+def P.reso.if(q: Maybe<&2, X.Bytes>, own: P(U32), +k: X.Bytes, +ctr: Bool, +w: World) -> P(U32):
   match q:
     case None{}:
-      P.own.text(k, ctr)
+      own
     case Some{+q}:
       +mq = X.Names.find(World.names(w), q)
       +mk = X.Names.find(World.names(w), k)
@@ -354,35 +426,44 @@ def P.reso.if(q: Maybe<&2, X.Bytes>, +k: X.Bytes, +ctr: Bool, +w: World) -> P(U3
 
 # the same for a name that an alias can head
 def P.reso.text(+k: X.Bytes, +ctr: Bool) -> P(U32):
-  +s => P.reso.if(World.aliased(State.world(s), k), k, ctr, State.world(s))(s)
+  +s => P.reso.if(World.aliased(State.world(s), k), P.own.text(k, ctr), k, ctr, State.world(s))(s)
 
-def P.own(k: U32, +ctr: Bool) -> P(U32):
+# the same, for the name k whose number is j
+def P.reso.id(+j: U32, +k: X.Bytes, +ctr: Bool) -> P(U32):
+  +s => P.reso.if(World.aliased(State.world(s), k), P.own.id(j, k, ctr), k, ctr, State.world(s))(s)
+
+def P.own(+k: U32, +ctr: Bool) -> P(U32):
   do P<U32>:
     t : X.Bytes <- P.text(k)
-    P.own.text(t, ctr)
+    P.own.id(k, t, ctr)
 
-def P.reso(k: U32, +ctr: Bool) -> P(U32):
+def P.reso(+k: U32, +ctr: Bool) -> P(U32):
   do P<U32>:
     t : X.Bytes <- P.text(k)
-    P.reso.text(t, ctr)
+    P.reso.id(k, t, ctr)
 
 def World.is_fresh(+w: World, +ctr: Bool, +k: X.Bytes) -> Bool:
   Bool.not(Bool.or(World.has(w, ctr, World.qual(w, k)), Bool.or(World.has(w, ctr, k),
     Maybe.is_some(&2, X.Bytes, World.aliased(w, k)))))
 
 # the name of a new declaration k
-def P.new(k: U32, +ctr: Bool) -> P(U32):
+def P.new(+k: U32, +ctr: Bool) -> P(U32):
   do P<U32>:
     +t : X.Bytes <- P.text(k)
     +w : World <- P.world
     P.need(Bool.or(World.over(w), World.is_fresh(w, ctr, t)), "a fresh name (a declaration or an alias has it)")
-    P.name_id(World.qual(w, t))
+    +i : U32 <- P.name_id(World.qual(w, t))
+    P.if(U32, World.over(w), u => P.pure(U32, i), u => P.qual.set(k, i))
 
-def P.lexeme.at(+k: X.Bytes) -> P(U32):
+# past the name x, from the place c
+def P.past(+c: X.Cur, +x: X.Lex) -> P(Unit):
+  +s => Got{State.move(s, X.Cur.past(c, X.Lex.size(x), X.Lex.rest(x))), Unit{}}
+
+def P.lexeme.at(+c: X.Cur, +x: X.Lex) -> P(U32):
   do P<U32>:
-    P.need(X.Bytes.is_words(k), "a name (words joined by dots)")
-    P.step(List.length(&2, Word(8n), k))
-    P.name_id(k)
+    P.need(X.Lex.ok(x), "a name (words joined by dots)")
+    P.past(c, x)
+    P.name_id.hashed(X.Lex.bytes(x), Nm.Hash.end(X.Lex.hash(x)))
 
 # a name or a keyword
 def P.lexeme() -> P(U32):
@@ -390,7 +471,7 @@ def P.lexeme() -> P(U32):
     P.skip
     +c : X.Cur <- P.cur
     P.need(X.Code.is_head(X.Cur.peek(c)), "a name")
-    P.lexeme.at(X.Bytes.name(X.Cur.bs(c)))
+    P.lexeme.at(c, X.Lex.read(X.Cur.bs(c), 2166136261))
 
 def P.name() -> P(U32):
   do P<U32>:

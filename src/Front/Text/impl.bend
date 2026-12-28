@@ -139,6 +139,19 @@ def Cur.next(c: Cur) -> Cur:
       +s = Code.is_space(x)
       Cur{r, U32.add(at, 1), Col.next(x, col), Bool.or(U32.is_eq(x, 10), Bool.and(nl, s)), s}
 
+# c past a name of n bytes, before rest: its bytes are no space and no new line, and each is one column
+def Cur.past(c: Cur, +n: Nat, rest: Bytes) -> Cur:
+  match c:
+    case Cur{_, at, col, _, _}:
+      +m = U32.from_nat(n)
+      Cur{rest, U32.add(at, m), U32.add(col, m), False{}, False{}}
+
+# c at the start of the line n bytes on: what is before it is a new line
+def Cur.jump(c: Cur, +n: U32) -> Cur:
+  match c:
+    case Cur{bs, at, _, _, _}:
+      Cur{List.drop(&2, Word(8n), bs, U32.to_nat(n)), U32.add(at, n), 1, True{}, True{}}
+
 def Cur.move(n: Nat, c: Cur) -> Cur:
   match n:
     case 0n:
@@ -166,14 +179,10 @@ def Cur.skip.go(bs: Bytes, +at: U32, +col: U32, +nl: Bool, +sp: Bool, +com: Bool
       Cur.skip.if(Bool.not(Bool.or(s, inn)), Cur{Con{b, r}, at, col, nl, sp},
         u => Cur.skip.go(r, U32.add(at, 1), Col.next(x, col), Bool.or(end, Bool.and(nl, s)), s, inn))
 
-def Cur.skip.at(c: Cur) -> Cur:
+def Cur.skip(c: Cur) -> Cur:
   match c:
     case Cur{bs, at, col, nl, sp}:
       Cur.skip.go(bs, at, col, nl, sp, False{})
-
-# c itself when it is at a character past each space and #, the last of them
-def Cur.skip(+c: Cur) -> Cur:
-  Cur.skip.if(U32.is_gt(Cur.peek(c), 35), c, u => Cur.skip.at(c))
 
 def Bytes.starts.if(same: Bool, rest: Unit -> Bool) -> Bool:
   match same:
@@ -235,6 +244,57 @@ def Bytes.is_words(k: Bytes) -> Bool:
       True{}
     case Con{b, +r}:
       Bool.and(Bool.or(Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 46)), Code.is_head(Bytes.peek(r))), Bytes.is_words(r))
+
+# a name read from the text, in one walk: its bytes, how many they are, the hash of Nm.Name.hash before its end (h),
+# whether each dot in it has a letter or _ after it, and the text after it
+type Lex is Data:
+  Lex{bs: Bytes, n: Nat, h: U32, ok: Bool, rest: Bytes}
+
+def Lex.bytes(x: Lex) -> Bytes:
+  match x:
+    case Lex{bs, _, _, _, _}:
+      bs
+
+def Lex.size(x: Lex) -> Nat:
+  match x:
+    case Lex{_, n, _, _, _}:
+      n
+
+def Lex.hash(x: Lex) -> U32:
+  match x:
+    case Lex{_, _, h, _, _}:
+      h
+
+def Lex.ok(x: Lex) -> Bool:
+  match x:
+    case Lex{_, _, _, ok, _}:
+      ok
+
+def Lex.rest(x: Lex) -> Bytes:
+  match x:
+    case Lex{_, _, _, _, rest}:
+      rest
+
+def Lex.con(+b: Word(8n), +dot: Bool, +next: U32, x: Lex) -> Lex:
+  match x:
+    case Lex{bs, n, h, ok, rest}:
+      Lex{Con{b, bs}, 1n+n, h, Bool.and(Bool.or(Bool.not(dot), Code.is_head(next)), ok), rest}
+
+def Lex.if(hit: Bool, more: Unit -> Lex, +h: U32, rest: Bytes) -> Lex:
+  match hit:
+    case True{}:
+      more(Unit{})
+    case False{}:
+      Lex{Nil{}, 0n, h, True{}, rest}
+
+# the name at the start of bs, whose bytes before have the hash h
+def Lex.read(+bs: Bytes, +h: U32) -> Lex:
+  match bs:
+    case Nil{}:
+      Lex{Nil{}, 0n, h, True{}, Nil{}}
+    case Con{+b, +r}:
+      +x = Sd.Byte.to_u32(b)
+      Lex.if(Code.is_name(x), u => Lex.con(b, U32.is_eq(x, 46), Bytes.peek(r), Lex.read(r, U32.mul(U32.xor(h, x), 16777619))), h, bs)
 
 def Bytes.split.if(-A: Data, hit: Bool, yes: Unit -> Maybe<&2, A>, rest: Unit -> Maybe<&2, A>) -> Maybe<&2, A>:
   match hit:
@@ -360,6 +420,24 @@ def Names.add.if(old: Maybe<&2, U32>, +k: Bytes, ns: Names) -> Names & U32:
 # the number of k
 def Names.add(+ns: Names, +k: Bytes) -> Names & U32:
   Names.add.if(Names.find(ns, k), k, ns)
+
+def Names.add.at(old: Maybe<&2, U32>, +h: U32, +k: Bytes, ns: Names) -> Names & U32:
+  match old:
+    case Some{i}:
+      (ns, i)
+    case None{}:
+      match ns:
+        case Names{ids, txs, ks, +n}:
+          (Names{Nm.Trie.put(U32, ids, h, h, k, Some{n}), T.Tab.put(Bytes, txs, n, k), ks, U32.add(n, 1)}, n)
+
+def Names.ids(ns: Names) -> Nm.Trie<U32>:
+  match ns:
+    case Names{ids, _, _, _}:
+      ids
+
+# the same, where h is Nm.Name.hash(k)
+def Names.add.hashed(+ns: Names, +k: Bytes, +h: U32) -> Names & U32:
+  Names.add.at(Nm.Trie.find(U32, Names.ids(ns), h, h, k), h, k, ns)
 
 def Keys.find(ks: List<&2, Keyed>, +k: Pack) -> Maybe<&2, U32>:
   match ks:

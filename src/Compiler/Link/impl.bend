@@ -1405,11 +1405,18 @@ def Maybe.funcs(h: Nt.Home, o: Maybe<&2, Ob.Obj>, r: List<&2, Func>) -> List<&2,
     case None{}:
       r
 
+# whether the words of two Part.eight are the same
+def Eight.is_eq(a1: U32, b1: U32, c1: U32, d1: U32, e1: U32, f1: U32, g1: U32, h1: U32, a2: U32, b2: U32, c2: U32, d2: U32, e2: U32, f2: U32, g2: U32, h2: U32) -> Bool:
+  Bool.and(Bool.and(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2))),
+    Bool.and(Bool.and(U32.is_eq(e1, e2), U32.is_eq(f1, f2)), Bool.and(U32.is_eq(g1, g2), U32.is_eq(h1, h2))))
+
 # whether two parts are the same, the places of their names too
 def Part.is_eq(p: Ob.Part, q: Ob.Part) -> Bool:
   match p q:
     case Ob.Part.four{a} Ob.Part.four{b}:
       U32.is_eq(a, b)
+    case Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} Ob.Part.eight{a2, b2, c2, d2, e2, f2, g2, h2}:
+      Eight.is_eq(a1, b1, c1, d1, e1, f1, g1, h1, a2, b2, c2, d2, e2, f2, g2, h2)
     case Ob.Part.byte{a} Ob.Part.byte{b}:
       U32.is_eq(a, b)
     case Ob.Part.fn{s, a, u} Ob.Part.fn{t, b, v}:
@@ -2105,6 +2112,8 @@ def Parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
       True{}
     case Con{Ob.Part.four{a}, +ps2} Con{Ob.Part.four{b}, +qs2}:
       Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
+    case Con{Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1}, +ps2} Con{Ob.Part.eight{a2, b2, c2, d2, e2, f2, g2, h2}, +qs2}:
+      Same.if(Eight.is_eq(a1, b1, c1, d1, e1, f1, g1, h1, a2, b2, c2, d2, e2, f2, g2, h2), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.byte{a}, +ps2} Con{Ob.Part.byte{b}, +qs2}:
       Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.fn{r, p, x}, +ps2} Con{Ob.Part.fn{s, q, y}, +qs2}:

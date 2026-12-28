@@ -165,6 +165,29 @@ def Def.rest(d: Bk.Def, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, W
     case Bk.Def{_, T, v, _}:
       Term.names(T, Part.all{}, Term.names(v, Part.rest{}, ks))
 
+# Fast laws
+# ---------
+#
+# The def fast of the source's main file names the laws that the compiler may use
+# (src/Compiler/Fast): its body uses each, as in `-l = twice.fast`, and of the names in it, those
+# of laws count. The walk goes into them too, so that the solver asks of them, and of the defs
+# that they name, what it asks of main's.
+
+# fast
+def Name.fast() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(102), Sd.Byte.from_u32(97), Sd.Byte.from_u32(115), Sd.Byte.from_u32(116)]
+
+def Laws.of(d: Maybe<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
+  match d:
+    case Some{Bk.Def{_, _, v, _}}:
+      Term.names(v, Part.all{}, Nil{})
+    case None{}:
+      Nil{}
+
+# the laws that the defs t let the compiler use
+def Trie.laws(t: Nm.Trie<Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
+  Laws.of(Nm.Trie.get(Bk.Def, Name.fast(), t))
+
 # seen: the names that the walk went into. out: the defs that it put down, the last one first.
 # more: names for later. ok: each name had a def, and the walk came to its end
 type Walk is Data:
@@ -254,10 +277,13 @@ def Walk.rounds(m: Nat, +n: Nat, +t: Nm.Trie<Bk.Def>, w: Walk) -> Walk:
 def Walk.room() -> Nat:
   U32.to_nat(65536)
 
-# The walk from main. n: its room. The compiler does it on links (Links.walk below), which have the names of each def.
-# That gives the same (./proofs/links.bend), and these defs say what it is
+# The walk from the names ks; Used.walk, from main. n: its room. The compiler does it on links (Links.walk below), which
+# have the names of each def. That gives the same (./proofs/links.bend), and these defs say what it is
+def Used.walk.from(+n: Nat, t: Nm.Trie<Bk.Def>, ks: List<&2, List<&2, Word(8n)>>) -> Walk:
+  Walk.rounds(n, n, t, Walk{Nm.Trie.empty{}, Nil{}, ks, True{}})
+
 def Used.walk(+n: Nat, t: Nm.Trie<Bk.Def>) -> Walk:
-  Walk.rounds(n, n, t, Walk{Nm.Trie.empty{}, Nil{}, [Pg.Program.name.main()], True{}})
+  Used.walk.from(n, t, [Pg.Program.name.main()])
 
 # Defs of the start
 # -----------------
@@ -527,8 +553,11 @@ def Links.rounds(m: Nat, +n: Nat, +ls: Nm.Trie<Link>, w: Walk) -> Walk:
     case 1n+l Walk{seen, out, Con{k, ks}, ok}:
       Links.rounds(l, n, ls, Links.go(n, Con{k, ks}, ls, Walk{seen, out, Nil{}, ok}))
 
+def Links.walk.from(+n: Nat, ls: Nm.Trie<Link>, ks: List<&2, List<&2, Word(8n)>>) -> Walk:
+  Links.rounds(n, n, ls, Walk{Nm.Trie.empty{}, Nil{}, ks, True{}})
+
 def Links.walk(+n: Nat, ls: Nm.Trie<Link>) -> Walk:
-  Links.rounds(n, n, ls, Walk{Nm.Trie.empty{}, Nil{}, [Pg.Program.name.main()], True{}})
+  Links.walk.from(n, ls, [Pg.Program.name.main()])
 
 # The question
 # ------------
@@ -1085,3 +1114,32 @@ def Defs.of(ds: List<&2, Bk.Def>) -> Nm.Trie<Bk.Def>:
 # whether the solver finds the book ds. k: the work that it allows
 def Book.is_found(k: Nat, ds: List<&2, Bk.Def>) -> Bool:
   Found.if(k, u => Defs.of(ds))
+
+# The laws
+# --------
+#
+# The same question for the walk from main and the laws js: whether each def that these use is
+# typed and live, and main takes the bytes of an input.
+
+def Laws.question.of(m: Maybe<&2, Link>, ls: Nm.Trie<Link>, js: List<&2, List<&2, Word(8n)>>, x: Links) -> Maybe<&2, Question>:
+  match m:
+    case Some{Link{Bk.Def{_, T, _, _}, _, _, _, _, _, _, _}}:
+      Walk.question(T, Links.walk.from(Walk.room(), ls, Con{Pg.Program.name.main(), js}), x)
+    case None{}:
+      None{}
+
+def Laws.question(+ls: Nm.Trie<Link>, js: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, Question>:
+  +m = Nm.Trie.get(Link, Pg.Program.name.main(), ls)
+  Laws.question.of(m, ls, js, Links.on(Link.starts(m), ls))
+
+# the book that the solver gets for the defs t and the laws js; None{} when the walk fails
+def Laws.book(+t: Nm.Trie<Bk.Def>, js: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, Question>:
+  Laws.question(Trie.links(t), js)
+
+# whether the solver finds the book of the defs ds with the laws js, with the work k
+def Laws.are_found(k: Nat, +ds: List<&2, Bk.Def>, js: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match k:
+    case 0n:
+      False{}
+    case 1n+p:
+      Question.is_found(U32.from_nat(1n+p), Laws.book(Defs.of(ds), js))

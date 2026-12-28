@@ -148,12 +148,188 @@ def All(bs: List<&2, Ob.Body>, fs: List<&2, Em.Body>, +n: Nu.Nums, +t: Ob.Tables
     case _ _:
       {True{} == False{} : Bool}
 
+# the bytes of the parts acc, put back in front of xs (Parts.back), come before those of xs
+def back.split(acc: List<&2, Ob.Part>, +xs: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs()) ->
+  {Ob.Parts.bytes(Ob.Parts.back(acc, xs), t, r) == Ob.Parts.bytes(xs, t, Ob.Parts.bytes(Ob.Parts.back(acc, Nil{}), t, r)) : Bs()}:
+  match acc:
+    case Nil{}:
+      {==}
+    case Con{+x, +rest}:
+      +q = Ob.Parts.bytes(Ob.Parts.back(rest, Nil{}), t, r)
+      Equal.trans(Bs(), Ob.Parts.bytes(Ob.Parts.back(rest, Con{x, xs}), t, r), Ob.Parts.bytes(Con{x, xs}, t, q), Ob.Parts.bytes(xs, t, Ob.Parts.bytes(Ob.Parts.back(rest, Con{x, Nil{}}), t, r)),
+        back.split(rest, Con{x, xs}, t, r),
+        Equal.trans(Bs(), Ob.Parts.bytes(Con{x, xs}, t, q), Ob.Parts.bytes(xs, t, Nd.Part.bytes(x, t, q)), Ob.Parts.bytes(xs, t, Ob.Parts.bytes(Ob.Parts.back(rest, Con{x, Nil{}}), t, r)),
+          Nd.link.con(x, xs, t, q),
+          Equal.cong(Bs(), Bs(), y => Ob.Parts.bytes(xs, t, y), Nd.Part.bytes(x, t, q), Ob.Parts.bytes(Ob.Parts.back(rest, Con{x, Nil{}}), t, r),
+            Equal.sym(Bs(), Ob.Parts.bytes(Ob.Parts.back(rest, Con{x, Nil{}}), t, r), Nd.Part.bytes(x, t, q),
+              Equal.trans(Bs(), Ob.Parts.bytes(Ob.Parts.back(rest, Con{x, Nil{}}), t, r), Ob.Parts.bytes(Con{x, Nil{}}, t, q), Nd.Part.bytes(x, t, q),
+                back.split(rest, Con{x, Nil{}}, t, r), Nd.link.con(x, Nil{}, t, q))))))
+
+# FACT: what Parts.eight takes from ps and puts in front of acc gives the bytes that ps after acc gives
+def eight.bytes(ps: List<&2, Ob.Part>, +acc: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs()) ->
+  {Ob.Parts.bytes(Ob.Parts.back(Ob.Pack.r(Ob.Parts.eight(ps, acc)), Ob.Pack.ps(Ob.Parts.eight(ps, acc))), t, r) == Ob.Parts.bytes(Ob.Parts.back(acc, ps), t, r) : Bs()}:
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{Ob.Part.byte{+b}, +rest}:
+      {==}
+    case Con{Ob.Part.fn{+s1, +p1, +u1}, +rest}:
+      {==}
+    case Con{Ob.Part.fn_low{+s1, +p1, +u1}, +rest}:
+      {==}
+    case Con{Ob.Part.kind{+p1}, +rest}:
+      {==}
+    case Con{Ob.Part.kind_low{+p1}, +rest}:
+      {==}
+    case Con{Ob.Part.ctor{+p1, +f1, +l1}, +rest}:
+      {==}
+    case Con{Ob.Part.eight{+a1, +b1, +c1, +d1, +e1, +f1, +g1, +h1}, +rest}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Nil{}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.byte{+b}, +rest}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.fn{+s1, +p1, +u1}, +rest}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.fn_low{+s1, +p1, +u1}, +rest}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.kind{+p1}, +rest}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.kind_low{+p1}, +rest}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.ctor{+p1, +f1, +l1}, +rest}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.eight{+a1, +b1, +c1, +d1, +e1, +f1, +g1, +h1}, +rest}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Nil{}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.byte{+b}, +rest}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.fn{+s1, +p1, +u1}, +rest}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.fn_low{+s1, +p1, +u1}, +rest}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.kind{+p1}, +rest}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.kind_low{+p1}, +rest}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.ctor{+p1, +f1, +l1}, +rest}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.eight{+a1, +b1, +c1, +d1, +e1, +f1, +g1, +h1}, +rest}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Nil{}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.byte{+b}, +rest}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.fn{+s1, +p1, +u1}, +rest}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.fn_low{+s1, +p1, +u1}, +rest}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.kind{+p1}, +rest}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.kind_low{+p1}, +rest}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.ctor{+p1, +f1, +l1}, +rest}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.eight{+a1, +b1, +c1, +d1, +e1, +f1, +g1, +h1}, +rest}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Nil{}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.byte{+b}, +rest}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.fn{+s1, +p1, +u1}, +rest}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.fn_low{+s1, +p1, +u1}, +rest}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.kind{+p1}, +rest}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.kind_low{+p1}, +rest}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.ctor{+p1, +f1, +l1}, +rest}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.eight{+a1, +b1, +c1, +d1, +e1, +f1, +g1, +h1}, +rest}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Nil{}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.byte{+b}, +rest}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.fn{+s1, +p1, +u1}, +rest}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.fn_low{+s1, +p1, +u1}, +rest}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.kind{+p1}, +rest}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.kind_low{+p1}, +rest}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.ctor{+p1, +f1, +l1}, +rest}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.eight{+a1, +b1, +c1, +d1, +e1, +f1, +g1, +h1}, +rest}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Nil{}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.byte{+b}, +rest}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.fn{+s1, +p1, +u1}, +rest}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.fn_low{+s1, +p1, +u1}, +rest}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.kind{+p1}, +rest}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.kind_low{+p1}, +rest}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.ctor{+p1, +f1, +l1}, +rest}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.eight{+a1, +b1, +c1, +d1, +e1, +f1, +g1, +h1}, +rest}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.four{+w6}, Nil{}}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.four{+w6}, Con{Ob.Part.byte{+b}, +rest}}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.four{+w6}, Con{Ob.Part.fn{+s1, +p1, +u1}, +rest}}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.four{+w6}, Con{Ob.Part.fn_low{+s1, +p1, +u1}, +rest}}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.four{+w6}, Con{Ob.Part.kind{+p1}, +rest}}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.four{+w6}, Con{Ob.Part.kind_low{+p1}, +rest}}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.four{+w6}, Con{Ob.Part.ctor{+p1, +f1, +l1}, +rest}}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.four{+w6}, Con{Ob.Part.eight{+a1, +b1, +c1, +d1, +e1, +f1, +g1, +h1}, +rest}}}}}}}}:
+      {==}
+    case Con{Ob.Part.four{+w0}, Con{Ob.Part.four{+w1}, Con{Ob.Part.four{+w2}, Con{Ob.Part.four{+w3}, Con{Ob.Part.four{+w4}, Con{Ob.Part.four{+w5}, Con{Ob.Part.four{+w6}, Con{Ob.Part.four{+w7}, +rest}}}}}}}}:
+      Equal.trans(Bs(), Ob.Parts.bytes(Ob.Parts.back(acc, Con{Ob.Part.eight{w0, w1, w2, w3, w4, w5, w6, w7}, rest}), t, r), Ob.Parts.bytes(Con{Ob.Part.eight{w0, w1, w2, w3, w4, w5, w6, w7}, rest}, t, Ob.Parts.bytes(Ob.Parts.back(acc, Nil{}), t, r)), Ob.Parts.bytes(Ob.Parts.back(acc, Con{Ob.Part.four{w0}, Con{Ob.Part.four{w1}, Con{Ob.Part.four{w2}, Con{Ob.Part.four{w3}, Con{Ob.Part.four{w4}, Con{Ob.Part.four{w5}, Con{Ob.Part.four{w6}, Con{Ob.Part.four{w7}, rest}}}}}}}}), t, r),
+        back.split(acc, Con{Ob.Part.eight{w0, w1, w2, w3, w4, w5, w6, w7}, rest}, t, r), Equal.sym(Bs(), Ob.Parts.bytes(Ob.Parts.back(acc, Con{Ob.Part.four{w0}, Con{Ob.Part.four{w1}, Con{Ob.Part.four{w2}, Con{Ob.Part.four{w3}, Con{Ob.Part.four{w4}, Con{Ob.Part.four{w5}, Con{Ob.Part.four{w6}, Con{Ob.Part.four{w7}, rest}}}}}}}}), t, r), Ob.Parts.bytes(Con{Ob.Part.four{w0}, Con{Ob.Part.four{w1}, Con{Ob.Part.four{w2}, Con{Ob.Part.four{w3}, Con{Ob.Part.four{w4}, Con{Ob.Part.four{w5}, Con{Ob.Part.four{w6}, Con{Ob.Part.four{w7}, rest}}}}}}}}, t, Ob.Parts.bytes(Ob.Parts.back(acc, Nil{}), t, r)), back.split(acc, Con{Ob.Part.four{w0}, Con{Ob.Part.four{w1}, Con{Ob.Part.four{w2}, Con{Ob.Part.four{w3}, Con{Ob.Part.four{w4}, Con{Ob.Part.four{w5}, Con{Ob.Part.four{w6}, Con{Ob.Part.four{w7}, rest}}}}}}}}, t, r)))
+
+# FACT: the packing loop gives the bytes of the parts left after those packed
+def go.bytes(n: Nat, e: Bool, +ps: List<&2, Ob.Part>, +acc: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs()) -> {Ob.Parts.bytes(Ob.Parts.pack.go(n, e, ps, acc), t, r) == Ob.Parts.bytes(Ob.Parts.back(acc, ps), t, r) : Bs()}:
+  match n e:
+    case 1n+m True{}:
+      +k = Ob.Parts.eight(ps, acc)
+      Equal.trans(Bs(), Ob.Parts.bytes(Ob.Parts.pack.go(m, Ob.Parts.is_eight(Ob.Pack.ps(k)), Ob.Pack.ps(k), Ob.Pack.r(k)), t, r), Ob.Parts.bytes(Ob.Parts.back(Ob.Pack.r(k), Ob.Pack.ps(k)), t, r), Ob.Parts.bytes(Ob.Parts.back(acc, ps), t, r),
+        go.bytes(m, Ob.Parts.is_eight(Ob.Pack.ps(k)), Ob.Pack.ps(k), Ob.Pack.r(k), t, r), eight.bytes(ps, acc, t, r))
+    case 1n+m False{}:
+      match ps:
+        case Con{+p, +rest}:
+          go.bytes(m, Ob.Parts.is_eight(rest), rest, Con{p, acc}, t, r)
+        case Nil{}:
+          {==}
+    case 0n _:
+      {==}
+
+# FACT: packing the parts changes none of their bytes
+def pack.bytes(+n: Nat, +ps: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs()) -> {Ob.Parts.bytes(Ob.Parts.pack(n, ps), t, r) == Ob.Parts.bytes(ps, t, r) : Bs()}:
+  go.bytes(1n+n, Ob.Parts.is_eight(ps), ps, Nil{}, t, r)
+
+
 def with.all(o: Ob.Out, -t0: Ob.Tables, +ls: Maybe<&2, U32>, +xs: List<&2, Em.Instr>, +ty: U32, -k: Nat, -z: Nat, -bs: List<&2, Ob.Body>, -fs: List<&2, Em.Body>, +n: Nu.Nums, +tf: Ob.Tables,
   h: Nd.Bck(Start(t0), o, n, tf, Nil{}, F.Fn.body(Lo.Low.fn(Em.Body{ty, ls, xs}, n), Nil{})), a: All(bs, fs, n, tf)) -> All(Obj.bs(Ob.Obj.with(o, ty, k, z, bs)), Con{Em.Body{ty, ls, xs}, fs}, n, tf):
   match o:
     case Ob.Out{+i, +w, +ps, +m, +tb}:
       (e, z0) = h
-      (({==}, (Equal.trans(Nat, m, Nat.add(m, 0n), F.len(F.Fn.body(Lo.Low.fn(Em.Body{ty, ls, xs}, n), Nil{})), Equal.sym(Nat, Nat.add(m, 0n), m, K.add.zero(m)), z0), e)), a)
+      (({==}, (Equal.trans(Nat, m, Nat.add(m, 0n), F.len(F.Fn.body(Lo.Low.fn(Em.Body{ty, ls, xs}, n), Nil{})), Equal.sym(Nat, Nat.add(m, 0n), m, K.add.zero(m)), z0),
+        Equal.trans(Bs(), Ob.Parts.bytes(Ob.Parts.pack(m, Ob.Wait.parts(i, w, ps)), Nu.Rows(n, tf), Nil{}), Ob.Parts.bytes(Ob.Wait.parts(i, w, ps), Nu.Rows(n, tf), Nil{}),
+          Ot.Bytes(Start(t0), n, tf, F.Fn.body(Lo.Low.fn(Em.Body{ty, ls, xs}, n), Nil{})), pack.bytes(m, Ob.Wait.parts(i, w, ps), Nu.Rows(n, tf), Nil{}), e))), a)
 
 def with.tabs(o: Ob.Out, -ty: U32, -k: Nat, -z: Nat, -bs: List<&2, Ob.Body>) -> {Obj.tabs(Ob.Obj.with(o, ty, k, z, bs)) == Ot.tabs(o) : Ob.Tables}:
   match o:
@@ -250,6 +426,8 @@ def parts.app(ps: List<&2, Ob.Part>, +t: Ob.Rows, +s: Bs(), +r: Bs()) -> {Ob.Par
       parts.app(rest, t, L.Put(b, s), r)
     case Con{Ob.Part.four{+w}, +rest}:
       parts.app(rest, t, Ob.Four(w, s), r)
+    case Con{Ob.Part.eight{+a, +b, +c, +d, +e, +f, +g, +h}, +rest}:
+      parts.app(rest, t, Ob.Four(h, Ob.Four(g, Ob.Four(f, Ob.Four(e, Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, s)))))))), r)
     case Con{Ob.Part.fn{+h, +p, +u}, +rest}:
       parts.app(rest, t, Ob.Leb4(Ob.Rows.fn(h, p, u, t), s), r)
     case Con{Ob.Part.kind{+p}, +rest}:

@@ -102,6 +102,8 @@ def parts.is(ps: List<&2, Ob.Part>, +o: Ob.Obj, +l: Lk.Linked, +m: Lk.Linked, +q
       parts.is(rest, o, l, m, q, By.Put(b, r))
     case Con{Ob.Part.four{+w}, +rest}:
       parts.is(rest, o, l, m, q, Ob.Four(w, r))
+    case Con{Ob.Part.eight{+a, +b, +c, +d, +e, +f, +g, +h}, +rest}:
+      parts.is(rest, o, l, m, q, Ob.Four(h, Ob.Four(g, Ob.Four(f, Ob.Four(e, Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, r)))))))))
     case Con{Ob.Part.fn{+s, +p, +u}, +rest}:
       Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), r)), parts.is(rest, o, l, m, q, Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)),
         Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(n, r)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), fn.is(o, s, p, u, l, m, q)))

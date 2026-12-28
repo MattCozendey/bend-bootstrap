@@ -31,6 +31,7 @@ import ./solver_every.bend as Se
 import ../shelf.bend as Sh
 import ../ones.bend as O
 import ./ones_kept.bend as Oq
+import ./users_some.bend as Us
 import ../../../Eval/impl.bend as Ev
 import ./part_known.bend as Pk
 import ./solver_names.bend as Ns
@@ -181,18 +182,30 @@ def Is(b: Bool) -> Data:
 type GoneSome<-x0: Sh.Shelf, -n: R.Name()> is Data:
   GoneSome{g: Nm.Trie<Bool>, e: {Sh.Shelf.gone(Sh.Shelf.users(x0), n) == Some{g} : Maybe<&2, Nm.Trie<Bool>>}}
 
-# PENDING (asked of the coordinator): the walk has enough looks (users.bend: "it is never none when the index by is there")
-def gone_some(+i: D.Instance, +w: World(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +n: R.Name()) -> GoneSome<x0, n>:
-  ?TODO
+def gone_of(-x0: Sh.Shelf, -n: R.Name(), h: Us.Is.Some<Sh.Shelf.gone(Sh.Shelf.users(x0), n)>) -> GoneSome<x0, n>:
+  match h:
+    case Us.Is.Some{g, e}:
+      GoneSome{g, e}
 
-def change_has(v: Maybe<&2, O.One>, +n: R.Name(), +typed: Bool, h: Is(O.One.stands(v))) -> Is(O.One.stands(O.One.change(v, n, typed, True{}))):
+# the walk of the users ends (users_some.bend)
+def gone_some(+i: D.Instance, +w: World(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +n: R.Name()) -> GoneSome<x0, n>:
+  gone_of(x0, n, Us.gone_some(x0, n))
+
+def small_stands(same: Bool, -s: Nm.Trie<Bool>, -shown: R.Names(), -gone: Maybe<&2, Nm.Trie<Bool>>) -> Is(O.One.stands(O.One.small(same, True{}, s, shown, True{}, gone))):
+  match same:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def change_has(v: Maybe<&2, O.One>, +n: R.Name(), +typed: Bool, -gone: Maybe<&2, Nm.Trie<Bool>>, h: Is(O.One.stands(v))) -> Is(O.One.stands(O.One.change(v, n, typed, True{}, gone))):
   match v:
     case Some{O.One.kept{}}:
       {==}
-    case Some{O.One{_, _, True{}}}:
-      {==}
-    case Some{O.One{_, _, False{}}}:
-      K.ff(Is(False{}), h)
+    case Some{O.One{+s, shown, True{}}}:
+      small_stands(O.Small.stays(Nm.Trie.get(Bool, n, s), typed), s, shown, gone)
+    case Some{O.One{+s, +shown, False{}}}:
+      K.ff(Is(O.One.stands(O.One.change(Some{O.One{s, shown, False{}}}, n, typed, True{}, gone))), h)
     case None{}:
       K.ff(Is(False{}), h)
 
@@ -206,13 +219,13 @@ def node_same(b: Bool, -j: R.Name(), -k: R.Name(), h: {Nm.Same.if(b, j, k) == Tr
 def change_step(has: Bool, zero: Bool, +i: U32, +j: R.Name(), +v: Maybe<&2, O.One>, -lo: Unit -> Maybe<&2, O.One>, -hi: Unit -> Maybe<&2, O.One>, -lo2: Unit -> Maybe<&2, O.One>, -hi2: Unit -> Maybe<&2, O.One>,
   +n: R.Name(), +typed: Bool, +gone: Maybe<&2, Nm.Trie<Bool>>, +h: U32, +k: R.Name(), eh: {Nm.Node.has(i, j, h, k) == has : Bool}, hf: Is(O.Kept.far(gone, k)),
   l: Is(O.One.stands(lo(Unit{}))) -> Is(O.One.stands(lo2(Unit{}))), r: Is(O.One.stands(hi(Unit{}))) -> Is(O.One.stands(hi2(Unit{}))), x: Is(O.One.stands(Nm.Find.if(O.One, has, zero, v, lo, hi)))) ->
-  Is(O.One.stands(Nm.Find.if(O.One, has, zero, O.One.change(v, n, typed, O.Kept.far(gone, j)), lo2, hi2))):
+  Is(O.One.stands(Nm.Find.if(O.One, has, zero, O.One.change(v, n, typed, O.Kept.far(gone, j), gone), lo2, hi2))):
   match has zero:
     case True{} _:
       +ej = Np.same.eq(j, k, node_same(U32.is_eq(i, h), j, k, eh))
-      %Equal.sym(R.Name(), j, k, ej) : Is(O.One.stands(O.One.change(v, n, typed, O.Kept.far(gone, _))))
-      %Equal.sym(Bool, O.Kept.far(gone, k), True{}, hf) : Is(O.One.stands(O.One.change(v, n, typed, _)))
-      change_has(v, n, typed, x)
+      %Equal.sym(R.Name(), j, k, ej) : Is(O.One.stands(O.One.change(v, n, typed, O.Kept.far(gone, _), gone)))
+      %Equal.sym(Bool, O.Kept.far(gone, k), True{}, hf) : Is(O.One.stands(O.One.change(v, n, typed, _, gone)))
+      change_has(v, n, typed, gone, x)
     case False{} True{}:
       l(x)
     case False{} False{}:

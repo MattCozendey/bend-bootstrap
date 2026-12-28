@@ -8,7 +8,8 @@
 // to the thread whose closure grows the least by them, among those that stay under a bound. The least bound for which all
 // roots fit is found by halves: it is at least the closure of the most costly root, which one thread must check alone. A little
 // more than it (SLACK) lets fewer threads do the work. Each def is then asked by the thread with the least work of those whose
-// closure has it.
+// closure has it, where the work counts the bytes of the defs that the thread already asks, too: a core that stays checks its
+// closure once, but each asked def is a question of its own.
 
 // imports
 
@@ -24,9 +25,9 @@ export type Shares = { readonly shares: readonly (readonly Name[])[]; readonly c
 
 // constants
 
-// how much over the least bound the work of a thread may be. On the book of src/main.bend, 1 gives 4 threads, three of which
-// check 234 MB each; 1.02 gives 2 threads, of 239 and 106 MB, and 40% less fuel in all
-const SLACK = 1.02;
+// how much over the least bound the work of a thread may be. On the book of src/main.bend (59,919 defs, 4 cores), 1 gives 4
+// threads of 227, 227, 227 and 44 MiB, and FRESH=1 host.ts ends in 42 s; 1.02 gives 2 threads, of 234 and 94 MiB, in 55 s
+const SLACK = 1;
 
 // functions
 
@@ -91,11 +92,14 @@ export const getShares = (defs: readonly Refs[], count: number): Shares => {
   }
   const { has, loads } = getPacked(high * SLACK) ?? { has: [], loads: new Float64Array() };
   const shares: Name[][] = Array.from({ length: threads }, () => []);
+  const asked = new Float64Array(threads);
   defs.forEach(([name], at) => {
     let [best, least] = [0, Number.POSITIVE_INFINITY];
     has.forEach((mine, t) => {
-      if (mine[at] === 1 && (loads[t] ?? 0) < least) [best, least] = [t, loads[t] ?? 0];
+      const work = (loads[t] ?? 0) + (asked[t] ?? 0);
+      if (mine[at] === 1 && work < least) [best, least] = [t, work];
     });
+    asked[best] = (asked[best] ?? 0) + (cost[at] ?? 0);
     shares[best]?.push(name);
   });
   const kept = shares.flatMap((share, t) => (share.length > 0 ? [t] : []));

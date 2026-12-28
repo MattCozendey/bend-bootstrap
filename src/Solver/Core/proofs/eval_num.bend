@@ -275,3 +275,26 @@ def mul(-ds: R.Ds, k: Nat, +ha: Has<ds, An(), K.Kt.add()>, +h: Has<ds, Mn(), K.K
       R.trans(ds, On(p, q, Bk.Term.Ref{Mn()}, Sucs(2n+j, x), y), Rec(An(), Q1(), y, r), Sucs(m, Sucs(n, u)), mul_one(ds, h, p, q, Sucs(1n+j, x), y),
         R.trans(ds, Rec(An(), Q1(), y, r), Sucs(m, r), Sucs(m, Sucs(n, u)), add_num(ds, m, ha, Q1(), Q1(), r),
           sucs_run(ds, m, r, Sucs(n, u), mul(ds, j, ha, h, Q1(), Q2(), x, m))))
+
+# y comes to the number t: y and then z come to t successors of z
+def add_run(-ds: R.Ds, +ha: Has<ds, An(), K.Kt.add()>, +t: Nat, +y: Bk.Term, +z: Bk.Term, r: R.Run(ds, y, Sucs(t, Zero()))) -> R.Run(ds, Rec(An(), Q1(), y, z), Sucs(t, z)):
+  R.trans(ds, Rec(An(), Q1(), y, z), Rec(An(), Q1(), Sucs(t, Zero()), z), Sucs(t, z),
+    R.app_f(ds, Q1(), Bk.Term.App{Q1(), Bk.Term.Ref{An()}, y}, Bk.Term.App{Q1(), Bk.Term.Ref{An()}, Sucs(t, Zero())}, z, R.app_x(ds, Q1(), Bk.Term.Ref{An()}, y, Sucs(t, Zero()), r)),
+    add_num(ds, t, ha, Q1(), Q1(), z))
+
+# y comes to the number t, of any rows: 1 + k successors of x times y
+def mul_chain(-ds: R.Ds, k: Nat, +ha: Has<ds, An(), K.Kt.add()>, +h: Has<ds, Mn(), K.Kt.mul()>, +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +y: Bk.Term, +t: Nat, +r: R.Run(ds, y, Sucs(t, Zero()))) ->
+  R.Run(ds, On(p, q, Bk.Term.Ref{Mn()}, Sucs(1n+k, x), y), Sucs(Nat.mul(1n+k, t), Rec(Mn(), Q2(), x, y))):
+  match k:
+    case 0n:
+      +b = Rec(Mn(), Q2(), x, y)
+      %Equal.sym(Nat, Nat.add(t, 0n), t, Kt.add.zero(t)) : R.Run(ds, On(p, q, Bk.Term.Ref{Mn()}, Suc(x), y), Sucs(_, b))
+      R.trans(ds, On(p, q, Bk.Term.Ref{Mn()}, Suc(x), y), Rec(An(), Q1(), y, b), Sucs(t, b), mul_one(ds, h, p, q, x, y), add_run(ds, ha, t, y, b, r))
+    case 1n++j:
+      +b = Rec(Mn(), Q2(), x, y)
+      +u = Rec(Mn(), Q2(), Sucs(1n+j, x), y)
+      +n = Nat.mul(1n+j, t)
+      %sucs_add(t, n, b) : R.Run(ds, On(p, q, Bk.Term.Ref{Mn()}, Sucs(2n+j, x), y), _)
+      R.trans(ds, On(p, q, Bk.Term.Ref{Mn()}, Sucs(2n+j, x), y), Rec(An(), Q1(), y, u), Sucs(t, Sucs(n, b)), mul_one(ds, h, p, q, Sucs(1n+j, x), y),
+        R.trans(ds, Rec(An(), Q1(), y, u), Sucs(t, u), Sucs(t, Sucs(n, b)), add_run(ds, ha, t, y, u, r),
+          sucs_run(ds, t, u, Sucs(n, b), mul_chain(ds, j, ha, h, Q1(), Q2(), x, y, t, r))))

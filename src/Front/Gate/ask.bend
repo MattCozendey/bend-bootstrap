@@ -11,10 +11,10 @@ import ../Text/impl.bend as X
 # Asking the solver
 # =================
 #
-# The solver gets a book in groups of defs, and a small book for each group (Facts). So what it needs does not grow with
-# the book. Most defs are found in the first small book. Only those that are left go on to the next one, which has more
-# bodies and a larger store. The last one has each body that they reach: what the solver finds in the whole book is
-# never lost to a guess.
+# The solver gets the whole book in one small book (Facts), and the opaque defs in another one. One store for the whole
+# book reads each def once: groups of defs would each read again the defs that they share. When defs are left, they go on
+# to the next small book, which has more bodies and a larger store. The last one has each body that they reach: what the
+# solver finds in the whole book is never lost to a guess.
 
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
@@ -23,38 +23,18 @@ def Names() -> Data:
 def Store.most() -> U32:
   24
 
-# Groups
-# ------
-
-# about how many defs a group has: a power of 2
-def Group.size() -> U32:
-  4096
-
-# A group ends at a def when the hash of its name says so. So a new def changes the group that it is in, and no other
-def Name.ends(k: List<&2, Word(8n)>) -> Bool:
-  U32.is_zero(U32.and(Nm.Name.hash(k), U32.sub(Group.size(), 1)))
-
-def Groups.put(ends: Bool, k: List<&2, Word(8n)>, gs: List<&2, Names()>) -> List<&2, Names()>:
-  match ends gs:
-    case True{} gs:
-      Con{[k], gs}
-    case False{} Nil{}:
-      [[k]]
-    case False{} Con{js, rest}:
-      Con{Con{k, js}, rest}
-
-def Groups.of(ds: List<&2, Bk.Def>) -> List<&2, Names()>:
+def Defs.names(ds: List<&2, Bk.Def>) -> Names():
   match ds:
     case Nil{}:
       Nil{}
-    case Con{Bk.Def{+k, _, _, _}, rest}:
-      Groups.put(Name.ends(k), k, Groups.of(rest))
+    case Con{Bk.Def{k, _, _, _}, rest}:
+      Con{k, Defs.names(rest)}
 
 # Seals
 # -----
 #
-# The solver is asked for the sealed defs of a group (the opaque ones) on their own, and in the small books of the others
-# no sealed def has its body (Need.sealed of Facts).
+# The solver is asked for the sealed defs (the opaque ones) on their own, and in the small books of the others no sealed
+# def has its body (Need.sealed of Facts).
 
 # js with k when both are sealed, or neither is
 def Names.keep(k_sealed: Bool, sealed: Bool, k: List<&2, Word(8n)>, js: Names()) -> Names():
@@ -155,8 +135,27 @@ def Need.number(n: Nat, +js: Names(), +ls: Fa.Links) -> Fa.Need:
     case _:
       Fa.Need.of(js, ls, Fa.Width.all{})
 
-def Need.of(n: Nat, sealed: Bool, +js: Names(), +ls: Fa.Links) -> Fa.Need:
-  Fa.Need.sealed(sealed, Need.number(n, js, ls), ls)
+# what the first small book of the defs that are not sealed has: each def of the book ns, with its body. So no walk from
+# def to def is needed to know it
+def Need.whole(+ns: Names()) -> Fa.Need:
+  Fa.Need{ns, Sb.Names.all(ns, Nm.Trie.empty{}), Nm.Trie.empty{}}
+
+def Need.first(n: Nat, first: Fa.Need, +js: Names(), +ls: Fa.Links) -> Fa.Need:
+  match n:
+    case 0n:
+      first
+    case 1n+p:
+      Need.number(1n+p, js, ls)
+
+def Need.pick(n: Nat, sealed: Bool, first: Fa.Need, +js: Names(), +ls: Fa.Links) -> Fa.Need:
+  match sealed:
+    case True{}:
+      Need.number(n, js, ls)
+    case False{}:
+      Need.first(n, first, js, ls)
+
+def Need.of(n: Nat, +sealed: Bool, first: Fa.Need, +js: Names(), +ls: Fa.Links) -> Fa.Need:
+  Fa.Need.sealed(sealed, Need.pick(n, sealed, first, js, ls), ls)
 
 # The answer
 # ----------
@@ -236,19 +235,20 @@ def Need.left(+more: U32, js: Names(), x: Sh.Shelf, need: Fa.Need) -> Left:
     case Fa.Need{ks, real, _}:
       Small.left(more, js, Sb.Small.book(ks, real, x))
 
-# after a small book, the next one has more bodies, and a larger store when there were too few steps
+# after a small book, the next one has more bodies, and a larger store when there were too few steps. first: what the
+# first one has
 type Try is Data:
-  Try{n: Nat, more: U32}
+  Try{n: Nat, more: U32, first: Fa.Need}
 
 def Try.next(t: Try, short: Bool) -> Try:
   match t:
-    case Try{n, more}:
-      Try{1n+n, U32.add(more, Bool.pick(U32, short, 4, 0))}
+    case Try{n, more, first}:
+      Try{1n+n, U32.add(more, Bool.pick(U32, short, 4, 0)), first}
 
 def Try.left(t: Try, sealed: Bool, +js: Names(), x: Sh.Shelf, ls: Fa.Links) -> Left:
   match t:
-    case Try{n, more}:
-      Need.left(more, js, x, Need.of(n, sealed, js, ls))
+    case Try{n, more, first}:
+      Need.left(more, js, x, Need.of(n, sealed, first, js, ls))
 
 def Left.then(l: Left, next: Names() -> Bool -> Names()) -> Names():
   match l:
@@ -265,23 +265,20 @@ def Names.go(m: Nat, +t: Try, +sealed: Bool, js: Names(), +x: Sh.Shelf, +ls: Fa.
     case 1n+p Con{+k, +r}:
       Left.then(Try.left(t, sealed, Con{k, r}, x, ls), js => short => Names.go(p, Try.next(t, short), sealed, js, x, ls))
 
-def Part.left(+sealed: Bool, js: Names(), x: Sh.Shelf, +ls: Fa.Links) -> Names():
-  Names.go(6n, Try{0n, 0}, sealed, Names.part(js, sealed, ls), x, ls)
+def Part.left(+sealed: Bool, js: Names(), x: Sh.Shelf, +ls: Fa.Links, first: Fa.Need) -> Names():
+  Names.go(6n, Try{0n, 0, first}, sealed, Names.part(js, sealed, ls), x, ls)
 
-def Groups.if(js: Names(), next: Unit -> Names()) -> Names():
+def Names.if(js: Names(), next: Unit -> Names()) -> Names():
   match js:
     case Nil{}:
       next(Unit{})
     case Con{k, r}:
       Con{k, r}
 
-# what the solver leaves of the first group that it does not find
-def Groups.left(gs: List<&2, Names()>, +x: Sh.Shelf, +ls: Fa.Links) -> Names():
-  match gs:
-    case Nil{}:
-      Nil{}
-    case Con{+js, rest}:
-      Groups.if(Part.left(False{}, js, x, ls), u => Groups.if(Part.left(True{}, js, x, ls), v => Groups.left(rest, x, ls)))
+# what the solver leaves of the defs js that are not sealed, and when it leaves none, of the sealed ones
+def Parts.left(+js: Names(), +x: Sh.Shelf, +ls: Fa.Links) -> Names():
+  +first = Need.whole(js)
+  Names.if(Part.left(False{}, js, x, ls, first), u => Part.left(True{}, js, x, ls, first))
 
 def Book.if(is_new: Bool, next: Unit -> Names()) -> Names():
   match is_new:
@@ -292,4 +289,4 @@ def Book.if(is_new: Bool, next: Unit -> Names()) -> Names():
 
 # names of ds that the solver does not find, and none when it finds each def of ds and no name is there twice
 def Book.left(+ds: List<&2, Bk.Def>) -> Names():
-  Book.if(Fa.Defs.are_new(ds, Nm.Trie.empty{}), u => Groups.left(Groups.of(ds), Fa.Defs.shelf(ds), Fa.Links.on(ds, Nm.Trie.empty{})))
+  Book.if(Fa.Defs.are_new(ds, Nm.Trie.empty{}), u => Parts.left(Defs.names(ds), Fa.Defs.shelf(ds), Fa.Links.on(ds, Nm.Trie.empty{})))

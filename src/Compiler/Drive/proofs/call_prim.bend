@@ -28,6 +28,10 @@ import ../../Prims/proofs/call.bend as Pc
 import ../../Prims/proofs/good.bend as G
 import ../../Prims/proofs/sound.bend as So
 import ../../Prims/proofs/laws.bend as Pl
+import ../../Prims/proofs/rn_name.bend as Rn
+import ../../Prims/proofs/rn_term.bend as Rt
+import ../../Prims/proofs/rn_eval.bend as Re
+import ../../Naive/proofs/arity.bend as Ar
 import ../../Build/impl.bend as Bd
 import ../../Build/proofs/prims.bend as Bp
 import ../../Face/impl.bend as Fc
@@ -70,22 +74,406 @@ def bod.same(m: Maybe<Bk.Def>) -> {Pc.bod(m) == Gh.bod(m) : Maybe<Bk.Term>}:
     case Some{Bk.Def{_, _, _, _}}:
       {==}
 
-# the def k has the body of p
-def Has(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -p: Pm.Prim) -> Data:
-  Sigma<&2, &2, List<&2, List<&2, Word(8n)>>, ns => {Gh.bod(El.Book.get(ds, k)) == Some{G.tm(p, Con{k, ns})} : Maybe<Bk.Term>}>
+# Through a swap
+# --------------
+#
+# Prims reads the def k through the swap So.R(k): the body of k is the swap of
+# the body of its primitive. What the code of a def looks at is its shape, which
+# a swap keeps.
 
-def has.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -p: Pm.Prim, g: G.Good<ds, p, k>) -> Has(ds, k, p):
+def arity.ren(+r: Pm.Ren, t: Bk.Term) -> {Nv.Term.arity(Pm.Term.ren(r, t)) == Nv.Term.arity(t) : Maybe<&2, Nat>}:
+  match t:
+    case Bk.Term.Var{+i}:
+      {==}
+    case Bk.Term.Ref{+k}:
+      {==}
+    case Bk.Term.Ann{+x, +T}:
+      {==}
+    case Bk.Term.Let{+q, +v, +f}:
+      {==}
+    case Bk.Term.Typ{+q}:
+      {==}
+    case Bk.Term.Min{+a, +b}:
+      {==}
+    case Bk.Term.All{+q, +A, +B}:
+      {==}
+    case Bk.Term.Lam{+q, +f}:
+      %Equal.sym(Maybe<&2, Nat>, Nv.Term.arity(Pm.Term.ren(r, f)), Nv.Term.arity(f), arity.ren(r, f)) : {Nv.Arity.lam(_) == Nv.Arity.lam(Nv.Term.arity(f)) : Maybe<&2, Nat>}
+      {==}
+    case Bk.Term.App{+q, +f, +x}:
+      match x:
+        case Bk.Term.Var{+i2}:
+          %Equal.sym(Maybe<&2, Nat>, Nv.Term.arity(Pm.Term.ren(r, f)), Nv.Term.arity(f), arity.ren(r, f)) : {Nv.Arity.app(_) == Nv.Arity.app(Nv.Term.arity(f)) : Maybe<&2, Nat>}
+          {==}
+        case Bk.Term.Ref{+k2}:
+          {==}
+        case Bk.Term.Ann{+x2, +T2}:
+          {==}
+        case Bk.Term.Let{+q2, +v2, +f2}:
+          {==}
+        case Bk.Term.Typ{+q2}:
+          {==}
+        case Bk.Term.Min{+a2, +b2}:
+          {==}
+        case Bk.Term.All{+q2, +A2, +B2}:
+          {==}
+        case Bk.Term.Lam{+q2, +f2}:
+          {==}
+        case Bk.Term.App{+q2, +f2, +x2}:
+          {==}
+        case Bk.Term.Sig{+q2, +A2, +B2}:
+          {==}
+        case Bk.Term.Tup{+q2, +a2, +b2}:
+          {==}
+        case Bk.Term.Prj{+h2}:
+          {==}
+        case Bk.Term.Enu{+ks2}:
+          {==}
+        case Bk.Term.Lab{+k2}:
+          {==}
+        case Bk.Term.Mat{+k2, +h2, +m2}:
+          {==}
+        case Bk.Term.Efq{}:
+          {==}
+        case Bk.Term.Eql{+a2, +b2, +T2}:
+          {==}
+        case Bk.Term.Rfl{}:
+          {==}
+        case Bk.Term.Rwt{+w2, +P2, +f2}:
+          {==}
+    case Bk.Term.Sig{+q, +A, +B}:
+      {==}
+    case Bk.Term.Tup{+q, +a, +b}:
+      {==}
+    case Bk.Term.Prj{+h}:
+      %Equal.sym(Maybe<&2, Nat>, Nv.Term.arity(Pm.Term.ren(r, h)), Nv.Term.arity(h), arity.ren(r, h)) : {Nv.Arity.prj(_) == Nv.Arity.prj(Nv.Term.arity(h)) : Maybe<&2, Nat>}
+      {==}
+    case Bk.Term.Enu{+ks}:
+      {==}
+    case Bk.Term.Lab{+k}:
+      {==}
+    case Bk.Term.Mat{+k, +h, +m}:
+      %Equal.sym(Maybe<&2, Nat>, Nv.Term.arity(Pm.Term.ren(r, h)), Nv.Term.arity(h), arity.ren(r, h)) : {Nv.Arity.mat(_, Nv.Term.arity(Pm.Term.ren(r, m))) == Nv.Arity.mat(Nv.Term.arity(h), Nv.Term.arity(m)) : Maybe<&2, Nat>}
+      %Equal.sym(Maybe<&2, Nat>, Nv.Term.arity(Pm.Term.ren(r, m)), Nv.Term.arity(m), arity.ren(r, m)) : {Nv.Arity.mat(Nv.Term.arity(h), _) == Nv.Arity.mat(Nv.Term.arity(h), Nv.Term.arity(m)) : Maybe<&2, Nat>}
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{+a, +b, +T}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{+w, +P, +f}:
+      {==}
+
+def flags.ren(+r: Pm.Ren, t: Bk.Term) -> {Fc.Term.flags(Pm.Term.ren(r, t)) == Fc.Term.flags(t) : Maybe<&2, List<&2, Bool>>}:
+  match t:
+    case Bk.Term.Var{+i}:
+      {==}
+    case Bk.Term.Ref{+k}:
+      {==}
+    case Bk.Term.Ann{+x, +T}:
+      {==}
+    case Bk.Term.Let{+q, +v, +f}:
+      {==}
+    case Bk.Term.Typ{+q}:
+      {==}
+    case Bk.Term.Min{+a, +b}:
+      {==}
+    case Bk.Term.All{+q, +A, +B}:
+      {==}
+    case Bk.Term.Lam{+q, +f}:
+      %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(Pm.Term.ren(r, f)), Fc.Term.flags(f), flags.ren(r, f)) : {Fc.Flags.lam(Cd.Quan.is_dead(q), _) == Fc.Flags.lam(Cd.Quan.is_dead(q), Fc.Term.flags(f)) : Maybe<&2, List<&2, Bool>>}
+      {==}
+    case Bk.Term.App{+q, +f, +x}:
+      match x:
+        case Bk.Term.Var{+i2}:
+          %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(Pm.Term.ren(r, f)), Fc.Term.flags(f), flags.ren(r, f)) : {Fc.Flags.app(_) == Fc.Flags.app(Fc.Term.flags(f)) : Maybe<&2, List<&2, Bool>>}
+          {==}
+        case Bk.Term.Ref{+k2}:
+          {==}
+        case Bk.Term.Ann{+x2, +T2}:
+          {==}
+        case Bk.Term.Let{+q2, +v2, +f2}:
+          {==}
+        case Bk.Term.Typ{+q2}:
+          {==}
+        case Bk.Term.Min{+a2, +b2}:
+          {==}
+        case Bk.Term.All{+q2, +A2, +B2}:
+          {==}
+        case Bk.Term.Lam{+q2, +f2}:
+          {==}
+        case Bk.Term.App{+q2, +f2, +x2}:
+          {==}
+        case Bk.Term.Sig{+q2, +A2, +B2}:
+          {==}
+        case Bk.Term.Tup{+q2, +a2, +b2}:
+          {==}
+        case Bk.Term.Prj{+h2}:
+          {==}
+        case Bk.Term.Enu{+ks2}:
+          {==}
+        case Bk.Term.Lab{+k2}:
+          {==}
+        case Bk.Term.Mat{+k2, +h2, +m2}:
+          {==}
+        case Bk.Term.Efq{}:
+          {==}
+        case Bk.Term.Eql{+a2, +b2, +T2}:
+          {==}
+        case Bk.Term.Rfl{}:
+          {==}
+        case Bk.Term.Rwt{+w2, +P2, +f2}:
+          {==}
+    case Bk.Term.Sig{+q, +A, +B}:
+      {==}
+    case Bk.Term.Tup{+q, +a, +b}:
+      {==}
+    case Bk.Term.Prj{+h}:
+      %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(Pm.Term.ren(r, h)), Fc.Term.flags(h), flags.ren(r, h)) : {Fc.Flags.prj(_) == Fc.Flags.prj(Fc.Term.flags(h)) : Maybe<&2, List<&2, Bool>>}
+      {==}
+    case Bk.Term.Enu{+ks}:
+      {==}
+    case Bk.Term.Lab{+k}:
+      {==}
+    case Bk.Term.Mat{+k, +h, +m}:
+      %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(Pm.Term.ren(r, h)), Fc.Term.flags(h), flags.ren(r, h)) : {Fc.Flags.mat(_, Fc.Term.flags(Pm.Term.ren(r, m))) == Fc.Flags.mat(Fc.Term.flags(h), Fc.Term.flags(m)) : Maybe<&2, List<&2, Bool>>}
+      %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(Pm.Term.ren(r, m)), Fc.Term.flags(m), flags.ren(r, m)) : {Fc.Flags.mat(Fc.Term.flags(h), _) == Fc.Flags.mat(Fc.Term.flags(h), Fc.Term.flags(m)) : Maybe<&2, List<&2, Bool>>}
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{+a, +b, +T}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{+w, +P, +f}:
+      {==}
+
+def dead.ren(+r: Pm.Ren, t: Bk.Term, n: Nat) -> {Nv.Term.dead_at(Pm.Term.ren(r, t), n) == Nv.Term.dead_at(t, n) : Bool}:
+  match t:
+    case Bk.Term.Var{+i}:
+      {==}
+    case Bk.Term.Ref{+k}:
+      {==}
+    case Bk.Term.Ann{+x, +T}:
+      {==}
+    case Bk.Term.Let{+q, +v, +f}:
+      {==}
+    case Bk.Term.Typ{+q}:
+      {==}
+    case Bk.Term.Min{+a, +b}:
+      {==}
+    case Bk.Term.All{+q, +A, +B}:
+      {==}
+    case Bk.Term.Lam{+q, +f}:
+      match n:
+        case 0n:
+          {==}
+        case 1n+m:
+          dead.ren(r, f, m)
+    case Bk.Term.App{+q, +f, +x}:
+      match x:
+        case Bk.Term.Var{+i2}:
+          dead.ren(r, f, 1n+n)
+        case Bk.Term.Ref{+k2}:
+          {==}
+        case Bk.Term.Ann{+x2, +T2}:
+          {==}
+        case Bk.Term.Let{+q2, +v2, +f2}:
+          {==}
+        case Bk.Term.Typ{+q2}:
+          {==}
+        case Bk.Term.Min{+a2, +b2}:
+          {==}
+        case Bk.Term.All{+q2, +A2, +B2}:
+          {==}
+        case Bk.Term.Lam{+q2, +f2}:
+          {==}
+        case Bk.Term.App{+q2, +f2, +x2}:
+          {==}
+        case Bk.Term.Sig{+q2, +A2, +B2}:
+          {==}
+        case Bk.Term.Tup{+q2, +a2, +b2}:
+          {==}
+        case Bk.Term.Prj{+h2}:
+          {==}
+        case Bk.Term.Enu{+ks2}:
+          {==}
+        case Bk.Term.Lab{+k2}:
+          {==}
+        case Bk.Term.Mat{+k2, +h2, +m2}:
+          {==}
+        case Bk.Term.Efq{}:
+          {==}
+        case Bk.Term.Eql{+a2, +b2, +T2}:
+          {==}
+        case Bk.Term.Rfl{}:
+          {==}
+        case Bk.Term.Rwt{+w2, +P2, +f2}:
+          {==}
+    case Bk.Term.Sig{+q, +A, +B}:
+      {==}
+    case Bk.Term.Tup{+q, +a, +b}:
+      {==}
+    case Bk.Term.Prj{+h}:
+      {==}
+    case Bk.Term.Enu{+ks}:
+      {==}
+    case Bk.Term.Lab{+k}:
+      {==}
+    case Bk.Term.Mat{+k, +h, +m}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{+a, +b, +T}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{+w, +P, +f}:
+      {==}
+
+def is_fun.ren(+r: Pm.Ren, +ok: Rn.Ok(r), t: Bk.Term) -> {Nv.Term.is_fun(Pm.Term.ren(r, t)) == Nv.Term.is_fun(t) : Bool}:
+  match t:
+    case Bk.Term.Var{+i}:
+      {==}
+    case Bk.Term.Ref{+k}:
+      {==}
+    case Bk.Term.Ann{+x, +T}:
+      {==}
+    case Bk.Term.Let{+q, +v, +f}:
+      {==}
+    case Bk.Term.Typ{+q}:
+      {==}
+    case Bk.Term.Min{+a, +b}:
+      {==}
+    case Bk.Term.All{+q, +A, +B}:
+      {==}
+    case Bk.Term.Lam{+q, +f}:
+      {==}
+    case Bk.Term.App{+q, +f, +x}:
+      match x:
+        case Bk.Term.Var{+i2}:
+          %Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.walk(Pm.Term.ren(r, Bk.Term.App{q, f, Bk.Term.Var{i2}}), Rt.Env.ren(r, Nil{}), Rt.Args.ren(r, Nil{})), Rt.Mmt.ren(r, El.Eval.walk(Bk.Term.App{q, f, Bk.Term.Var{i2}}, Nil{}, Nil{})), Re.walk(r, ok, Bk.Term.App{q, f, Bk.Term.Var{i2}}, Nil{}, Nil{})) : {El.Eval.waits(_) == El.Eval.waits(El.Eval.walk(Bk.Term.App{q, f, Bk.Term.Var{i2}}, Nil{}, Nil{})) : Bool}
+          Re.waits.ren(r, El.Eval.walk(Bk.Term.App{q, f, Bk.Term.Var{i2}}, Nil{}, Nil{}))
+        case Bk.Term.Ref{+k2}:
+          {==}
+        case Bk.Term.Ann{+x2, +T2}:
+          {==}
+        case Bk.Term.Let{+q2, +v2, +f2}:
+          {==}
+        case Bk.Term.Typ{+q2}:
+          {==}
+        case Bk.Term.Min{+a2, +b2}:
+          {==}
+        case Bk.Term.All{+q2, +A2, +B2}:
+          {==}
+        case Bk.Term.Lam{+q2, +f2}:
+          {==}
+        case Bk.Term.App{+q2, +f2, +x2}:
+          {==}
+        case Bk.Term.Sig{+q2, +A2, +B2}:
+          {==}
+        case Bk.Term.Tup{+q2, +a2, +b2}:
+          {==}
+        case Bk.Term.Prj{+h2}:
+          {==}
+        case Bk.Term.Enu{+ks2}:
+          {==}
+        case Bk.Term.Lab{+k2}:
+          {==}
+        case Bk.Term.Mat{+k2, +h2, +m2}:
+          {==}
+        case Bk.Term.Efq{}:
+          {==}
+        case Bk.Term.Eql{+a2, +b2, +T2}:
+          {==}
+        case Bk.Term.Rfl{}:
+          {==}
+        case Bk.Term.Rwt{+w2, +P2, +f2}:
+          {==}
+    case Bk.Term.Sig{+q, +A, +B}:
+      {==}
+    case Bk.Term.Tup{+q, +a, +b}:
+      {==}
+    case Bk.Term.Prj{+h}:
+      {==}
+    case Bk.Term.Enu{+ks}:
+      {==}
+    case Bk.Term.Lab{+k}:
+      {==}
+    case Bk.Term.Mat{+k, +h, +m}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{+a, +b, +T}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{+w, +P, +f}:
+      {==}
+
+def args.of(b: Bool, +r: Pm.Ren, +v: Bk.Term) -> {Fc.Def.args(b, Pm.Term.ren(r, v)) == Fc.Def.args(b, v) : List<&2, Bool>}:
+  match b:
+    case True{}:
+      %Equal.sym(Bool, Nv.Term.dead_at(Pm.Term.ren(r, v), 0n), Nv.Term.dead_at(v, 0n), dead.ren(r, v, 0n)) : {Fc.Flags.first(_, Fc.Term.flags(Pm.Term.ren(r, v))) == Fc.Def.args(True{}, v) : List<&2, Bool>}
+      %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(Pm.Term.ren(r, v)), Fc.Term.flags(v), flags.ren(r, v)) : {Fc.Flags.first(Nv.Term.dead_at(v, 0n), _) == Fc.Def.args(True{}, v) : List<&2, Bool>}
+      {==}
+    case False{}:
+      {==}
+
+# FACT: the arguments that a def takes are the same through a swap
+def args.ren(+r: Pm.Ren, +ok: Rn.Ok(r), +v: Bk.Term) -> {Fc.Def.args(Nv.Term.is_fun(Pm.Term.ren(r, v)), Pm.Term.ren(r, v)) == Fc.Def.args(Nv.Term.is_fun(v), v) : List<&2, Bool>}:
+  %Equal.sym(Bool, Nv.Term.is_fun(Pm.Term.ren(r, v)), Nv.Term.is_fun(v), is_fun.ren(r, ok, v)) : {Fc.Def.args(_, Pm.Term.ren(r, v)) == Fc.Def.args(Nv.Term.is_fun(v), v) : List<&2, Bool>}
+  args.of(Nv.Term.is_fun(v), r, v)
+
+def few.ren(+r: Pm.Ren, n: Nat, +v: Bk.Term, h: S.Few(n, v)) -> S.Few(n, Pm.Term.ren(r, v)):
+  match n:
+    case 0n:
+      h
+    case 1n+m:
+      %Equal.sym(Maybe<&2, Nat>, Nv.Term.arity(Pm.Term.ren(r, v)), Nv.Term.arity(v), arity.ren(r, v)) : {Ar.few(_, 1n+m) == True{} : Bool}
+      h
+
+def mt.inv(+r: Pm.Ren, +ok: Rn.Ok(r), m: Maybe<Bk.Term>) -> {Rt.Mt.ren(r, Rt.Mt.ren(r, m)) == m : Maybe<Bk.Term>}:
+  match m:
+    case None{}:
+      {==}
+    case Some{+t}:
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, t)), t, Rt.term.inv(r, ok, t)) : {Some{_} == Some{t} : Maybe<Bk.Term>}
+      {==}
+
+# the def k has the swap of the body of p, through the swap of k
+def Has(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -p: Pm.Prim) -> Data:
+  K.P2(Rn.Ok(So.R(k)), Sigma<&2, &2, List<&2, List<&2, Word(8n)>>, ns => {Gh.bod(El.Book.get(ds, k)) == Some{Pm.Term.ren(So.R(k), G.tm(p, Con{So.Vk(k), ns}))} : Maybe<Bk.Term>}>)
+
+def has.body(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +b: Bk.Term, +ok: Rn.Ok(So.R(k)), hb: {Pc.bod(El.Book.get(So.V(k, ds), So.Vk(k))) == Some{b} : Maybe<Bk.Term>}) ->
+  {Gh.bod(El.Book.get(ds, k)) == Some{Pm.Term.ren(So.R(k), b)} : Maybe<Bk.Term>}:
+  +r = So.R(k)
+  +y = {Equal.trans(Maybe<Bk.Term>, Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k))), Pc.bod(Rt.Mdef.ren(r, El.Book.get(ds, k))), Some{b}, Equal.sym(Maybe<Bk.Term>, Pc.bod(Rt.Mdef.ren(r, El.Book.get(ds, k))), Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k))), So.bod.ren(r, El.Book.get(ds, k))),
+    (%Rt.get(r, ok, ds, k) : {Pc.bod(_) == Some{b} : Maybe<Bk.Term>}; hb)) : {Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k))) == Some{b} : Maybe<Bk.Term>}}
+  Equal.trans(Maybe<Bk.Term>, Gh.bod(El.Book.get(ds, k)), Pc.bod(El.Book.get(ds, k)), Some{Pm.Term.ren(r, b)}, Equal.sym(Maybe<Bk.Term>, Pc.bod(El.Book.get(ds, k)), Gh.bod(El.Book.get(ds, k)), bod.same(El.Book.get(ds, k))),
+    Equal.trans(Maybe<Bk.Term>, Pc.bod(El.Book.get(ds, k)), Rt.Mt.ren(r, Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k)))), Some{Pm.Term.ren(r, b)}, Equal.sym(Maybe<Bk.Term>, Rt.Mt.ren(r, Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k)))), Pc.bod(El.Book.get(ds, k)), mt.inv(r, ok, Pc.bod(El.Book.get(ds, k)))),
+      Equal.cong(Maybe<Bk.Term>, Maybe<Bk.Term>, z => Rt.Mt.ren(r, z), Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k))), Some{b}, y)))
+
+def has.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +p: Pm.Prim, +ok: Rn.Ok(So.R(k)), g: G.Good<So.V(k, ds), p, So.Vk(k)>) -> Has(ds, k, p):
   match g:
     case G.Good.mk{+ns, hb, _}:
-      (ns, Equal.trans(Maybe<Bk.Term>, Gh.bod(El.Book.get(ds, k)), Pc.bod(El.Book.get(ds, k)), Some{G.tm(p, Con{k, ns})}, Equal.sym(Maybe<Bk.Term>, Pc.bod(El.Book.get(ds, k)), Gh.bod(El.Book.get(ds, k)), bod.same(El.Book.get(ds, k))), hb))
+      (ok, (ns, has.body(ds, k, G.tm(p, Con{So.Vk(k), ns}), ok, hb)))
+
+def has.pair(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +p: Pm.Prim, h: K.P2(Rn.Ok(So.R(k)), G.Good<So.V(k, ds), p, So.Vk(k)>)) -> Has(ds, k, p):
+  (+ok, g) = h
+  has.of(ds, k, p, ok, g)
 
 def has(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +p: Pm.Prim, h: Ps.Is(Bd.Defs.of(ds), k, p)) -> Has(ds, k, p):
-  has.of(ds, k, p, So.at.ok(Bp.Defs.whole(ds), ds, Bp.whole.holds(ds), k, p, Bp.is.whole(ds, k, p, h)))
+  has.pair(ds, k, p, So.at.both(Bp.Defs.whole(ds), ds, Bp.whole.holds(ds), k, p, Bp.is.whole(ds, k, p, h)))
 
 def prim.has(+p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +x: El.Arg, +xs: List<&2, El.Arg>, +u: Bk.Term, +kf: List<&2, Cd.Frame>, h: Has(ds, k, p), hf: @+ns: List<&2, List<&2, Word(8n)>> -> {Nv.Term.is_fun(G.tm(p, ns)) == True{} : Bool},
   hw: @+ns: List<&2, List<&2, Word(8n)>> -> S.Few(Ca.len(xs), G.tm(p, ns)), +hx: {Ca.is.data(Con{x, xs}) == True{} : Bool}, +du: Nu.Dat(u), g: Ps.Gives(ds, k, Con{x, xs}, u)) -> O.Gets(Nv.Book.code(ds), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Ca.dl(Con{x, xs}), kf), Sp.Val.of(u), kf):
-  (+ns, hb) = h
-  gives.on(ds, k, G.tm(p, Con{k, ns}), x, xs, u, kf, hb, hf(Con{k, ns}), hw(Con{k, ns}), hx, du, g)
+  (+ok, e) = h
+  (+ns, hb) = e
+  +r = So.R(k)
+  gives.on(ds, k, Pm.Term.ren(r, G.tm(p, Con{So.Vk(k), ns})), x, xs, u, kf, hb, Equal.trans(Bool, Nv.Term.is_fun(Pm.Term.ren(r, G.tm(p, Con{So.Vk(k), ns}))), Nv.Term.is_fun(G.tm(p, Con{So.Vk(k), ns})), True{}, is_fun.ren(r, ok, G.tm(p, Con{So.Vk(k), ns})), hf(Con{So.Vk(k), ns})),
+    few.ren(r, Ca.len(xs), G.tm(p, Con{So.Vk(k), ns}), hw(Con{So.Vk(k), ns})), hx, du, g)
 
 # K gives r for the call of k on the live arguments xs
 def Calls(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +xs: Cd.Val, +r: Cd.Val) -> Data:

@@ -275,13 +275,13 @@ def Began(-l: D.Fit, -b: Dr.Body, -m: Nat, -E: D.Env, -env: Fl.Val, -kf: List<&2
   R.P4(R.Is(D.Val.den(E, env), ys), R.True(D.Vals.fit(l, ys)), {Fl.Val.length(env) == m : Nat}, {D.Body.pos(b, D.Env.defs(E), D.Rho.of(ys), kf) == Some{s} : Maybe<&2, Cd.Step>})
 
 def tab.length(+m: Nat, +env: Fl.Val, h: R.True(D.Tab.fits(False{}, Dr.Tab{Go.seq(m), m, m}, env))) -> {m == Fl.Val.length(env) : Nat}:
-  Rs.nat.eq(m, Fl.Val.length(env), B.and.l(Nat.is_eq(m, Fl.Val.length(env)), D.Ents.fit(Go.seq(m), env), B.and.r(D.Ents.are_right(Go.seq(m), m, m), Bool.and(Nat.is_eq(m, Fl.Val.length(env)), D.Ents.fit(Go.seq(m), env)), h)))
+  Rs.nat.eq(m, Fl.Val.length(env), B.and.l(Nat.is_eq(m, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(Go.seq(m), m), env), B.and.r(D.Ents.are_right(Go.seq(m), m, m), Bool.and(Nat.is_eq(m, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(Go.seq(m), m), env)), h)))
 
 def began.end(+ys: Cd.Val, -l: D.Fit, +b: Dr.Body, +m: Nat, +E: D.Env, +env: Fl.Val, +kf: List<&2, Cd.Frame>, -s: Cd.Step, +q: {D.Val.den(E, env) == Some{ys} : Maybe<&2, Cd.Val>}, t: R.True(D.Vals.fit(l, ys)), +n: {m == Fl.Val.length(env) : Nat},
-  p: {D.Body.pos(b, D.Env.defs(E), D.Ents.eval(D.Env.defs(E), Go.seq(m), D.Rho.of(ys)), kf) == Some{s} : Maybe<&2, Cd.Step>}) -> Sigma<&2, &2, Cd.Val, ys => Began(l, b, m, E, env, kf, s, ys)>:
+  p: {D.Body.pos(b, D.Env.defs(E), D.Ents.eval(D.Env.defs(E), D.Ix.list(Go.seq(m), m), D.Rho.of(ys)), kf) == Some{s} : Maybe<&2, Cd.Step>}) -> Sigma<&2, &2, Cd.Val, ys => Began(l, b, m, E, env, kf, s, ys)>:
   +kd = D.Env.defs(E)
   +r = D.Rho.of(ys)
-  +o = {Go.seq.all(m, kd, r, Equal.trans(Nat, D.Rho.length(r), Fl.Val.length(env), m, Equal.sym(Nat, Fl.Val.length(env), D.Rho.length(r), St.den.length(env, E, ys, q)), Equal.sym(Nat, m, Fl.Val.length(env), n))) : {D.Ents.eval(kd, Go.seq(m), r) == r : D.Rho()}}
+  +o = {Go.seq.all(m, kd, r, Equal.trans(Nat, D.Rho.length(r), Fl.Val.length(env), m, Equal.sym(Nat, Fl.Val.length(env), D.Rho.length(r), St.den.length(env, E, ys, q)), Equal.sym(Nat, m, Fl.Val.length(env), n))) : {D.Ents.eval(kd, D.Ix.list(Go.seq(m), m), r) == r : D.Rho()}}
   (ys, (q, (t, (Equal.sym(Nat, m, Fl.Val.length(env), n), (%o : {D.Body.pos(b, kd, _, kf) == Some{s} : Maybe<&2, Cd.Step>}; p)))))
 
 def began.of(den: Maybe<&2, Cd.Val>, +l: D.Fit, +b: Dr.Body, +m: Nat, +E: D.Env, +env: Fl.Val, +kf: List<&2, Cd.Frame>, +s: Cd.Step, +q: {D.Val.den(E, env) == den : Maybe<&2, Cd.Val>},

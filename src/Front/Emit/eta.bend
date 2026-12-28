@@ -32,6 +32,16 @@ def Nat.of_term(t: T.Term, +n: U32) -> Maybe<&2, U32>:
     case _:
       None{}
 
+# the number that t is, when each of its parts that is a number is a T.Num already
+def Nat.of_parts(t: T.Term) -> Maybe<&2, U32>:
+  match t:
+    case T.Ctr{k, T.Arg{T.Num{v}, T.End{}}}:
+      Nat.of_if(U32.is_eq(k, X.K.Succ), u => Some{U32.add(v, 1)})
+    case T.Ctr{k, T.End{}}:
+      Nat.of_if(U32.is_eq(k, X.K.Zero), u => Some{0})
+    case _:
+      None{}
+
 def Nat.fold(m: Maybe<&2, U32>, t: T.Term) -> T.Term:
   match m:
     case Some{v}:
@@ -55,7 +65,7 @@ def Datum.go(n: Nat, j: Dj) -> S.C(T.Term):
       do S.C<T.Term>:
         +ys : T.Term <- Datum.go(p, Dj.args{xs})
         +t : T.Term = T.Ctr{k, ys}
-        return Nat.fold(Nat.of_term(t, 0), t)
+        return Nat.fold(Nat.of_parts(t), t)
     case 1n+_ Dj.of{T.Adt{k, xs, r}, _}:
       S.C.pure(T.Term, T.Adt{k, xs, r})
     case 1n+_ Dj.of{+w, x}:
