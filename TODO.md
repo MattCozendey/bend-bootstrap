@@ -129,6 +129,7 @@ An item with no number in its title enters the queue when the owner says so. A c
 - [ ] **Many tried changes in one call**, each in its own book; and measure what one tried change costs from end to end.
 - [ ] **Run a def inside the server**, for small tests.
 - [ ] **Tell what an edit touches.**
+- [ ] **`dead FILE`** (the owner, 2026-12-28): takes a file and gives its dead defs, which are those that neither `main` nor a law, with its proof, reaches.
 - [ ] **Write the protocol down**, with one host for it. The end state has no TypeScript.
 - [ ] **The server does all that `tools/bend-synth` does,** so that those tools can go. Missing today:
   - A failed check says where it failed, what type was expected and what type was found. Today it says only `refused inc (V)`.
