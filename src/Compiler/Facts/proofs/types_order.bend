@@ -14,22 +14,26 @@ import ../impl.bend as F
 # -----
 
 def Hold.le(a: Bool, b: Bool) -> Bool:
-  Bool.or(Bool.not(a), b)
+  match b:
+    case True{}:
+      True{}
+    case False{}:
+      Bool.not(a)
 
-def Arg.le(x: F.Arg, y: F.Arg) -> Bool:
-  match x y:
-    case F.Arg.any{g} F.Arg.any{h}:
-      Hold.le(g, h)
-    case F.Arg.lab{_} F.Arg.any{h}:
-      h
-    case F.Arg.tup{_, _} F.Arg.any{h}:
-      h
-    case F.Arg.lab{j} F.Arg.lab{k}:
+# y says no more than x
+def Arg.ge(y: F.Arg, x: F.Arg) -> Bool:
+  match y x:
+    case F.Arg.any{h} x0:
+      Hold.le(F.Arg.hold(x0), h)
+    case F.Arg.lab{k} F.Arg.lab{j}:
       Sd.Name.is_eq(j, k)
-    case F.Arg.tup{a, b} F.Arg.tup{c, d}:
-      Bool.and(Arg.le(a, c), Arg.le(b, d))
+    case F.Arg.tup{c, d} F.Arg.tup{a, b}:
+      Bool.and(Arg.ge(c, a), Arg.ge(d, b))
     case _ _:
       False{}
+
+def Arg.le(x: F.Arg, y: F.Arg) -> Bool:
+  Arg.ge(y, x)
 
 def Args.le(xs: List<&2, F.Arg>, ys: List<&2, F.Arg>) -> Bool:
   match xs ys:
@@ -68,18 +72,30 @@ def hle.top(a: Bool) -> {Hold.le(a, True{}) == True{} : Bool}:
       {==}
 
 def hle.bot(a: Bool) -> {Hold.le(False{}, a) == True{} : Bool}:
-  {==}
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
 
 def hle.trans(a: Bool, b: Bool, c: Bool, h: {Hold.le(a, b) == True{} : Bool}, g: {Hold.le(b, c) == True{} : Bool}) -> {Hold.le(a, c) == True{} : Bool}:
   match a b c:
-    case False{} _ _:
-      {==}
     case True{} True{} True{}:
       {==}
-    case True{} False{} _:
-      K.ff({Hold.le(True{}, c) == True{} : Bool}, h)
     case True{} True{} False{}:
       K.ff({Hold.le(True{}, False{}) == True{} : Bool}, g)
+    case True{} False{} True{}:
+      {==}
+    case True{} False{} False{}:
+      K.ff({Hold.le(True{}, False{}) == True{} : Bool}, h)
+    case False{} True{} True{}:
+      {==}
+    case False{} True{} False{}:
+      {==}
+    case False{} False{} True{}:
+      {==}
+    case False{} False{} False{}:
+      {==}
 
 # a below b, where b is True
 def hle.true(+a: Bool, b: Bool, e: {b == True{} : Bool}) -> {Hold.le(a, b) == True{} : Bool}:
@@ -88,41 +104,91 @@ def hle.true(+a: Bool, b: Bool, e: {b == True{} : Bool}) -> {Hold.le(a, b) == Tr
 
 def hle.or(a: Bool, b: Bool, c: Bool, d: Bool, h: {Hold.le(a, c) == True{} : Bool}, g: {Hold.le(b, d) == True{} : Bool}) -> {Hold.le(Bool.or(a, b), Bool.or(c, d)) == True{} : Bool}:
   match a b c d:
-    case False{} False{} _ _:
+    case True{} True{} True{} True{}:
       {==}
-    case _ _ True{} _:
-      hle.top(Bool.or(a, b))
-    case True{} _ False{} _:
-      K.ff({Hold.le(Bool.or(True{}, b), Bool.or(False{}, d)) == True{} : Bool}, h)
+    case True{} True{} True{} False{}:
+      {==}
+    case True{} True{} False{} True{}:
+      {==}
+    case True{} True{} False{} False{}:
+      K.ff({Hold.le(Bool.or(True{}, True{}), Bool.or(False{}, False{})) == True{} : Bool}, h)
+    case True{} False{} True{} True{}:
+      {==}
+    case True{} False{} True{} False{}:
+      {==}
+    case True{} False{} False{} True{}:
+      {==}
+    case True{} False{} False{} False{}:
+      K.ff({Hold.le(Bool.or(True{}, False{}), Bool.or(False{}, False{})) == True{} : Bool}, h)
+    case False{} True{} True{} True{}:
+      {==}
+    case False{} True{} True{} False{}:
+      {==}
     case False{} True{} False{} True{}:
       {==}
     case False{} True{} False{} False{}:
-      K.ff({Hold.le(True{}, False{}) == True{} : Bool}, g)
+      K.ff({Hold.le(Bool.or(False{}, True{}), Bool.or(False{}, False{})) == True{} : Bool}, g)
+    case False{} False{} True{} True{}:
+      {==}
+    case False{} False{} True{} False{}:
+      {==}
+    case False{} False{} False{} True{}:
+      {==}
+    case False{} False{} False{} False{}:
+      {==}
 
 def hle.and(a: Bool, b: Bool, c: Bool, d: Bool, h: {Hold.le(a, c) == True{} : Bool}, g: {Hold.le(b, d) == True{} : Bool}) -> {Hold.le(Bool.and(a, b), Bool.and(c, d)) == True{} : Bool}:
   match a b c d:
-    case False{} _ _ _:
-      {==}
-    case True{} False{} _ _:
-      {==}
     case True{} True{} True{} True{}:
       {==}
-    case True{} True{} False{} _:
-      K.ff({Hold.le(True{}, Bool.and(False{}, d)) == True{} : Bool}, h)
     case True{} True{} True{} False{}:
-      K.ff({Hold.le(True{}, False{}) == True{} : Bool}, g)
+      K.ff({Hold.le(Bool.and(True{}, True{}), Bool.and(True{}, False{})) == True{} : Bool}, g)
+    case True{} True{} False{} True{}:
+      K.ff({Hold.le(Bool.and(True{}, True{}), Bool.and(False{}, True{})) == True{} : Bool}, h)
+    case True{} True{} False{} False{}:
+      K.ff({Hold.le(Bool.and(True{}, True{}), Bool.and(False{}, False{})) == True{} : Bool}, h)
+    case True{} False{} True{} True{}:
+      {==}
+    case True{} False{} True{} False{}:
+      {==}
+    case True{} False{} False{} True{}:
+      {==}
+    case True{} False{} False{} False{}:
+      {==}
+    case False{} True{} True{} True{}:
+      {==}
+    case False{} True{} True{} False{}:
+      {==}
+    case False{} True{} False{} True{}:
+      {==}
+    case False{} True{} False{} False{}:
+      {==}
+    case False{} False{} True{} True{}:
+      {==}
+    case False{} False{} True{} False{}:
+      {==}
+    case False{} False{} False{} True{}:
+      {==}
+    case False{} False{} False{} False{}:
+      {==}
 
 def hle.or_l(a: Bool, b: Bool) -> {Hold.le(a, Bool.or(a, b)) == True{} : Bool}:
-  match a:
-    case True{}:
+  match a b:
+    case True{} True{}:
       {==}
-    case False{}:
+    case True{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case False{} False{}:
       {==}
 
 def hle.or_r(a: Bool, b: Bool) -> {Hold.le(b, Bool.or(a, b)) == True{} : Bool}:
   match a b:
-    case True{} _:
-      hle.top(b)
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
     case False{} True{}:
       {==}
     case False{} False{}:
@@ -141,14 +207,8 @@ def le.refl(x: F.Arg) -> {Arg.le(x, x) == True{} : Bool}:
       %Equal.sym(Bool, Arg.le(a, a), True{}, le.refl(a)) : {Bool.and(_, Arg.le(b, b)) == True{} : Bool}
       le.refl(b)
 
-def le.top(x: F.Arg) -> {Arg.le(x, F.Arg.top()) == True{} : Bool}:
-  match x:
-    case F.Arg.any{+h}:
-      hle.top(h)
-    case F.Arg.lab{_}:
-      {==}
-    case F.Arg.tup{_, _}:
-      {==}
+def le.top(-x: F.Arg) -> {Arg.le(x, F.Arg.top()) == True{} : Bool}:
+  {==}
 
 # x within y holds an array only where y does
 def le.hold(x: F.Arg, y: F.Arg, h: {Arg.le(x, y) == True{} : Bool}) -> {Hold.le(F.Arg.hold(x), F.Arg.hold(y)) == True{} : Bool}:
