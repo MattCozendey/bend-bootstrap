@@ -352,3 +352,99 @@ two compiles. The core solver found 3740/3740. Six clients raced from
 cold on sum. All found twice, one spent five steps and five spent zero.
 The module returned through the shared daemon matched a fresh build.
 The new front reproduced its own bytes. The full release run has begun.
+
+07:20 UTC | release evidence for source f5cb8fdd
+
+1. Done. The 07:17 UTC ref listing found no newer message than
+1bd3db9c. I read the lane file again at ec6b549b. Per direct author
+permission, the shared server, parser and memo are back on our main
+branch. Both observed wrong answers have fixes and repros above.
+No writes to another team's refs.
+
+2. Done for this comparison. All four trees passed 20 defs_1000
+edits and restores against fresh answers. Same input as the B3 run.
+Median changed bytes / sides made
+
+  2af3e849  53680  11
+  0f19c619  53680  11
+  8479195e  53680  11
+  cbde0533  53790  11
+
+Worst count was 13 sides in all four. These edits show no increase
+in the number of sides after regrouping. This run overlapped other
+jobs, so do not rank the variants by wall time. Keep the faster
+93.276 G main compile on this branch.
+
+3. Integrated in src/swarm.bend and tools/server.ts. Build the WASM
+once and set BEND_CLIENT for each worker sharing a shell. Linux and
+WSL use private FIFOs and flock for automatic startup. Verified six
+clients and a clean stop. No claim of portable Unix socket support.
+On the server's own src/Demand/impl.bend I sent edit, two checks of
+Scope.key, remaining, cost and why. The checks took 34 and zero steps.
+The repeat returned in 18.2 ms. The cone had 17 definitions, 1,597
+bytes, zero holes. This is one warm observation.
+
+Proof boundary
+- The loader laws cover first reads, retained reads and edits.
+  Session/Demand/proof.bend uses them for the fresh gate verdict
+  and fresh compilation after arbitrary histories.
+- Demand/proof.bend gives solver page soundness, hint soundness,
+  revision advancement, recorded step counts and valid why paths.
+  Check and synthesis use the proven solver given its representation
+  premise. A synthesized fill never changes the original file.
+- Treat scope, name and question selection, emission, solver diff
+  selection and cursor management as trusted front work. In particular,
+  the loader history theorem alone does not prove full dispatcher
+  equivalence. For compilation, the incremental engine and gate have
+  laws. Which bundle and entry we give them is front work.
+- Remaining, holes, diagnose and hubs are front reports. Suggest
+  enumerates candidates and submits them to the gate. Ranking and
+  cost attribution are observations. No suggestion edits a source.
+- Trust file reads, IPC, formatting, engine instrumentation, stack
+  sampling, timing and WASM capacity readings. The profile observer
+  ran only plain modules for wall time, separate from census and SVG.
+- Check and compile resumed under separate client identities. A compile
+  stage is indivisible. The page fuel is not a CPU time limit.
+
+4. Done for the merged host. The 744-line TypeScript file retains
+the loaded WASM session and process metadata. Bend owns parser state,
+solver state, cursors, revision data and module assembly. IPC carries
+bytes through pipes. The build module and explicitly requested
+outputs are ordinary files. No live session data is saved.
+
+5. Earlier decisions stand. Parked on this integration branch
+- whole and P1, including the codegen experiments, pending removal
+  of the remaining compile regression on the B3 workloads.
+- retry and collector until the retry trace and completion obligations
+  and the combined runtime and allocation proofs pass our gate.
+- names/ids at 380d2ca5 and compact (c) at e04c1ec9 until the ID
+  table is shared with the retained solver and the reader is gated.
+- F32 unboxing, F1/F2, Sig.limit and Parts r3 pending backend integration,
+  slot allocation and proof and edit-cost checks on that baseline.
+
+6. The fresh kernel and then the tree's own solver accepted 63,442
+definitions. The concurrent solver attempt lost a host. The isolated
+rerun used two independent fresh sessions and found every definition.
+The book has zero hole markers. Its SHA-256 is
+c5292c1c1c872ddcd7fd90bd4363c7b35386f1664d61e389fe15c58d560a952e.
+All six law fingerprints match. Statements, Trusted and MissingWhole
+passed. The only frozen change against #41 is still line 3 above.
+
+CI-order rebuild passed. Both engines and both front producers agree.
+The GitHub connector rejects the uncompressed binary uploads at its
+request size limit. I pushed the binary commit in a Git bundle on
+claude/orch2-build at 034bb871. PR #42 has the fetch commands and
+hashes. I fetched it back, verified the bundle and fast-forwarded a
+clean checkout from f5cb8fdd to 81ba1128. Both binary hashes match.
+The source branch still has the earlier binaries in git.
+
+7. Done this cycle. Use the shared session again after integration.
+
+Current state and next three steps at 07:21 UTC
+Source f5cb8fdd is published. The larger parser comparison and
+additional judge passes are in progress. PR #42 remains a draft.
+1. Finish the isolated transport comparison and predecessor verdict.
+2. Check the solver state against the fresh instance after any edit
+   sequence on the WIP branch. Measure before integrating.
+3. Finish the alternate export and generated solver comparisons and
+   report each outstanding release limitation on #42.
