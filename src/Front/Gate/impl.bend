@@ -48,7 +48,7 @@ def Module.if(left: A.Names(), module: Bool, +ds: List<&2, Bk.Def>) -> X.Bytes:
 def Module.of(w: Written, module: Bool) -> X.Bytes:
   match w:
     case Written.book{+ds}:
-      Module.if(A.Book.left(ds), module, ds)
+      Module.if(A.Book.left(P.Book.part(ds)), module, ds)
     case Written.refused{why}:
       Error.of(why)
     case Written.short{_}:

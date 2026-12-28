@@ -79,11 +79,11 @@ def Defs.miss(ds: List<&2, Bk.Def>, +js: List<&2, List<&2, Word(8n)>>) -> Bool:
     case Con{Bk.Def{_, T, v, _}, rest}:
       Bool.and(Bool.and(Term.miss(T, js), Term.miss(v, js)), Defs.miss(rest, js))
 
-# LAW, a module comes from a good book: whatever the front end write is, when the program answers m and that is no error,
-# then write gave the defs ds of a book for these files, each of them is well typed and live, and no name is there twice.
-# And m is what our compiler gives for the bytes p, which our reader reads as ds without the defs js. No def that stays
-# names one of js, and main is not one of them: the program never uses what is left out
-law a_module_comes_from_a_good_book:
+# LAW, a module comes from a good part: whatever the front end write is, when the program answers m and that is no
+# error, then write gave the defs ds of a book for these files, and the part of ds without the defs js is well typed
+# and live in itself, and no name is there twice. m is what our compiler gives for the bytes p, which our reader reads
+# as that part. No def of the part names one of js, and main is not one of them: the program never uses what is left out
+law a_module_comes_from_a_good_part:
   for write: List<&2, Word(8n)> -> G.Written
   for +files: List<&2, Word(8n)>
   for +m: List<&2, Word(8n)>
@@ -93,8 +93,8 @@ law a_module_comes_from_a_good_book:
   exs ds: List<&2, Bk.Def>
   exs js: List<&2, List<&2, Word(8n)>>
   {write(files) == G.Written.book{ds} : G.Written} &
-    D.Defs.Good(ds, 0n, ds) &
-    La.Defs.Distinct(ds) &
+    D.Defs.Good(Defs.without(ds, js), 0n, Defs.without(ds, js)) &
+    La.Defs.Distinct(Defs.without(ds, js)) &
     {Defs.miss(Defs.without(ds, js), js) == True{} : Bool} &
     {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool} &
     {Bk.Book.read(p) == Some{Defs.without(ds, js)} : Maybe<List<&2, Bk.Def>>} &
