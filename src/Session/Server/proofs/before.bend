@@ -29,6 +29,8 @@ import ./parts.bend as P
 import ./client.bend as C
 import ./after.bend as A
 import ./engine.bend as Eg
+import ../share.bend as Shr
+import ./share.bend as Shp
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -209,11 +211,13 @@ def step.moved(k: Sv.Cmd, +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us:
     case Sv.Cmd.load{+p}:
       (kept, x) = w
       (e, s) = x
-      load.moved(Bk.Book.read(p), rev, n, h, us, bs, ps, c, kept, e, s)
+      %Shp.share.same(Bk.Book.read(p)) : Moved(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, Sv.Cmd.load{p}), c, n, Sp.Book.loaded(_, Op.book(h)))
+      load.moved(Shr.Read.share(Bk.Book.read(p)), rev, n, h, us, bs, ps, c, kept, e, s)
     case Sv.Cmd.upsert{+p}:
       (kept, x) = w
       (e, s) = x
-      upsert.moved(Bk.Book.read(p), rev, n, h, us, bs, ps, c, kept, e, s)
+      %Shp.share.same(Bk.Book.read(p)) : Moved(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, Sv.Cmd.upsert{p}), c, n, Sp.Book.upserted(_, Op.book(h)))
+      upsert.moved(Shr.Read.share(Bk.Book.read(p)), rev, n, h, us, bs, ps, c, kept, e, s)
     case Sv.Cmd.remove{+k0}:
       (kept, x) = w
       (e, s) = x

@@ -14,6 +14,7 @@ import ../spec.bend as Sp
 import ./parts.bend as P
 import ./client.bend as C
 import ./after.bend as A
+import ../share.bend as Shr
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -73,9 +74,9 @@ def upsert.on(b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches()) 
 def step.on(sv: Sv.Server, c: Sv.Cmd, no: {Sp.Cmd.is_halt(c) == False{} : Bool}) -> Yes(Goes.on(Sv.Server.step(sv, c))):
   match sv c:
     case Sv.Server{+st, +rev, +ps} Sv.Cmd.load{+p}:
-      load.on(Bk.Book.read(p), st, rev, ps)
+      load.on(Shr.Read.share(Bk.Book.read(p)), st, rev, ps)
     case Sv.Server{+st, +rev, +ps} Sv.Cmd.upsert{+p}:
-      upsert.on(Bk.Book.read(p), st, rev, ps)
+      upsert.on(Shr.Read.share(Bk.Book.read(p)), st, rev, ps)
     case Sv.Server{_, _, _} Sv.Cmd.remove{_}:
       {==}
     case Sv.Server{+st, +rev, +ps} Sv.Cmd.compile{}:
