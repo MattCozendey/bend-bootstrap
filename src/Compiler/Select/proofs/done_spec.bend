@@ -123,7 +123,7 @@ law strict:
   for +k: Nat
   for +n: Nat
   Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Rt.Rt.strict(), [w], h)),
-    Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({Ss.Helper.run(x, n, Rt.Rt.strict(), [w], h) == Nt.Res.ret{Sv.Val.cell(Val.strict(v), Rt.Strict.fields()), Ss.Here.state(Here.with(h, m))} : Nt.Res},
+    Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({Ss.Helper.run(x, n, Rt.Rt.strict(), [w], h) == Nt.Res.ret{Sv.Val.cell(Val.strict(v), Rt.Strict.fields(), False{}), Ss.Here.state(Here.with(h, m))} : Nt.Res},
       Gc.And(Here.keeps(h, m, a, k), Here.fields(h, Val.strict(v), m, Rt.Strict.fields())))))
 
 # enough steps for Rt.byte

@@ -15,7 +15,7 @@ bend3 ./foo.bend --check-only   # check
 Many agents call this at the same time and get an answer at once. The first call starts a
 server; each later call uses it, and uses what the calls of all other agents made.
 
-**What exists:** the compiler, our own parser, the solver, and a server that compiles again after an edit. `src/README.md` says where each one is.
+**What exists:** the compiler, our own parser, the solver, and the on-demand server (`src/Demand`, `src/demand.bend`, host `tools/server.ts`). The server checks, synthesizes, compiles and answers per def, file or cone, and `compile` checks only `main`'s part. `src/README.md` says where each one is.
 
 ## 1. Queue
 
@@ -23,12 +23,12 @@ server; each later call uses it, and uses what the calls of all other agents mad
 | --- | --- | --- | --- |
 | 1 | **Flat memory in the backend.** Mostly done | the texts and tables of the shared store are flat in a module, with all frozen laws proven again | no |
 | 2 | **The solver and our parser beside the kernel's verdict and `bend -o`.** Both are built, and the tools use them by default (`KERNEL=1`: the kernel, `BEND=1`: `bend -o`) | the open points of section 2 are done | no |
-| 3 | **The front end, for edits.** Today each call reads the whole program | an edit of one def works on that def alone | no |
+| 3 | **The front end, for edits.** Mostly done: `compile` parses only `main`'s reach, the kept state re-reads only the edited file, and the server re-checks only the edited cone | an edit of one def works on that def alone | no |
 | 4 | **The solver for the whole workflow:** fast answers after an edit, and a better search | a new tactic plugs in with no change elsewhere; on our own proven bodies, hidden one at a time, the search finds all that `tools/bend-synth` finds, and more, in less time | the law "up to one renaming" (section 3) |
 | 5 | **One server program** on the shared store | two clients check and compile two books in one server, and an equal def is checked once | no |
 | 6 | **The `bend3` command** | two shells call it at once, with no server running, and one server starts | what section 5 only proposes |
 | 7 | **Measure the whole workflow**, then fix the worst number | one table: cold, warm, edit, many clients; and its worst number is better than before | no |
-| 8 | **Facts in the backend** | a compile that uses the solver's answers is proven, and its code is faster | no: the frozen laws stay |
+| 8 | **Facts in the backend.** First one done: records as cells, proven, bfs 1.91× | more compiles that use the solver's answers are proven, and their code is faster | no: the frozen laws stay |
 | 9 | **Speed of compiled programs** | measured against C | no |
 | 10 | **The first compile** | 10 to 100 times faster than 0.5 to 0.6 s for each MB of book | no |
 
@@ -51,7 +51,7 @@ An item with no number in its title enters the queue when the owner says so. A c
 4. **The cliffs of `src/Compiler/bench/cliffs.ts`,** in instructions for each round:
    - A sum of two `Word`s of 36 bits or more: 17,737 and up, where 32 bits take 55.
    - A read and a write of one number in an array: 635.
-   - A loop with 16 arguments or more: 222 and up, where 15 take 49. The same limit stops 15 values that stay alive over a call, and 15 fields of a record.
+   - A loop with more values than a jump carries: 222 instructions and up, against 49 below the limit. A jump now carries up to 38 values (it was 15). A call takes at most 19 arguments (`Sig.limit`).
    - A match with 7 cases, 14 constructors, or a body of 10 operations: 1.6 to 2.3 times the size before it.
 5. **`rev` got slower** when loops landed: 17% in bun and 29% in node. `Rt.follow` of the collector takes 12% more instructions there.
 
@@ -67,7 +67,6 @@ An item with no number in its title enters the queue when the owner says so. A c
 ### Item 3: the front end
 
 - [ ] **An edit of one def works on that def alone.**
-- [ ] **A comparison for a literal pattern.** A match on `32n` is one test for each unit, and its cost grows with the square of the literal.
 - [ ] **The place of each def and term in the source,** kept for traces and messages.
 - [ ] **Two syntaxes over one tree** (section 5).
 
@@ -78,16 +77,12 @@ An item with no number in its title enters the queue when the owner says so. A c
 **Fast answers after an edit.** On 15,272 defs, one thread: one edit takes 25 to 67 ms. When a thousand defs or more rest on the edited def, the answer for all of them takes 5 to 8 s.
 
 - [ ] Find what those seconds are, with a trace, and cut them.
-- [ ] **A core that stays** and gets the new versions of defs under fresh names. In a prototype a random edit, with all that rests on it, took 20 ms at the median against 915 ms for a new run. Traps: an old fast rule stays after a new `Nat.add`; the stamps of the memo tables start again; the stack is gone after the first question.
 - [ ] **An edit drops the paid work of all agents,** also of those that did not read the changed def. What was found stays. The code of a fix is in `adb2558`; some of its proofs are broken.
 - [ ] **A failed check keeps its reads,** so that it is a user of each def that it unfolded.
 - [ ] **All agents share one version of the book,** so two agents that try different changes disturb each other. And only one session can go on with a saved search.
-- [ ] **Two copies of a session that are joined,** for a server with several cores. It has no law yet.
 
 **A first check.** On our whole book of 55,457 defs, one thread, the read took 24.4 s and the check 78.9 s. The same algorithm in C takes 1.75 and 2.8 s. So no trick in the check gives 100 times: one step costs too much in our compiled code.
 
-- [ ] **Send each name and term once** (`8697787`): the read takes 6.4 s. The owner wants no change of a law, so prove that the short form unpacks to the bytes that `write` gives, and that a wrong number is refused.
-- [ ] **Keep the store of a book that was read.** To load it takes 0.55 s, for a file of 915 MB. It must be tied to the hashes of the module and of the book, and it adds to what is trusted.
 - [ ] **A cheaper step from the backend:** results in registers, and more than 16 arguments with no closures. At most 27 times for the check, and other programs may gain too. The largest work here.
 - [ ] **The table of terms as two flat halves** (`2f2e6ad`): 13% less for the check. The proofs are open.
 - [ ] **The heaviest proofs:** three defs of `src/Compiler/proofs/big.bend` take about 10 s of the check, and 100 defs 36% of it.
@@ -134,16 +129,31 @@ An item with no number in its title enters the queue when the owner says so. A c
 - [ ] **Many tried changes in one call**, each in its own book; and measure what one tried change costs from end to end.
 - [ ] **Run a def inside the server**, for small tests.
 - [ ] **Tell what an edit touches.**
+- [ ] **`dead FILE`** (the owner, 2026-12-28): takes a file and gives its dead defs, which are those that neither `main` nor a law, with its proof, reaches.
 - [ ] **Write the protocol down**, with one host for it. The end state has no TypeScript.
+- [ ] **The server does all that `tools/bend-synth` does,** so that those tools can go. Missing today:
+  - A failed check says where it failed, what type was expected and what type was found. Today it says only `refused inc (V)`.
+  - `synth` fills a `?TODO` inside a body, and shows its goal and context. Today it gives an error.
+  - `check` shows the results of all other defs when one hole or one law is open. Today it shows only the first error.
+  - `remaining` also reports import cycles, files that nothing imports, laws with two proofs, and laws used without an import of their proof.
+  - `diagnose` also reports the binder, match and call errors that `preflight.ts` finds, not only syntax errors.
+  - `check` gives a nonzero exit code when a def fails.
+  - The server starts with no manual build. Today someone must build `bin/demand.wasm` first.
+- [ ] **Two binaries** (the owner, 2026-12-28): `bin/seed.wasm`, the trusted compiler, and `bin/server.wasm`, the server, for everything else. `bin/front.wasm` goes.
+  - `src/demand.bend` and `src/Demand` become `src/server.bend` and `src/Server`. The older `src/server.bend`, which only compiles, goes.
+  - `check all` asks for every def of the book, and a law says so.
+  - A Lean theorem says of the server's modules what `trusted_front` says of those of `bin/front.wasm`.
+  - CI builds `bin/server.wasm`, compares it with the committed one, and tests it. All tools use it.
+  - The owner changes README 5.1, and approves the changes of `trusted_front` and `trusted_server`.
 
 ### Item 8: facts in the backend
 
-The compiler can run the solver on the defs of a program (`src/Compiler/Facts/`), and keeps the answers over edits. No optimization uses an answer yet, so a checked compile only costs: 1.3 to 2.1 times the instructions of a plain one.
+The compiler runs the solver on the defs of a program (`src/Compiler/Facts/`) and keeps the answers over edits. One optimization uses an answer: records as cells (`Code.whole`), when the solver finds the book and `Fx.Book.is_whole` holds (bfs 1.91× fewer instructions).
 
 - **One way to compile, and no second entry** (the owner, 2026-12-25). When the solver finds all defs, the code may rely on their types; for any other book the code is today's. So `no_wrong_result` stays true for every book. An optimization that uses a fact must keep `incremental_equals_fresh` and `an_untouched_group_is_not_optimized_again`.
-- [ ] **The first optimization that uses a fact.** What a fact allows: a value with one owner is updated in place and freed with no collector; an argument of quantity 0 is not passed; the test for a constructor that cannot come is dropped (at most 19.7% of the cycles of a compile); a value in a range gets a narrower number. Quantity 1 does not show one owner: the kind of the type does, `Type` and not `Data`.
-- [ ] **A law that the user proved is a rewrite:** with `slow == fast`, the compiler runs `fast` where the user said so. Proven: a whole program keeps its result (`Claim.whole`), when each recursion gets smaller within its first 8 arguments (`Book.is_short`). Design: `slow` reads a flag and goes to `fast`; when the first try runs out of memory, the program starts again with the flag off, so `enough_memory` stays true. In a prototype, `total(wide(bump(xs)))` on 2 MB went from 653 to 35 ms. Commits: `2e35f00`, `3a63ec7`, `081489e`, `686f2ad`, `a699cd5`, `c04ae03`, `8933cf2`, and the prototype `473ecb4`. Left: the finder of the laws, the third memory for the input, the start with two tries, the server and the engine.
+- [ ] **More optimizations that use a fact.** What a fact allows: a value with one owner is updated in place and freed with no collector; an argument of quantity 0 is not passed; the test for a constructor that cannot come is dropped (at most 19.7% of the cycles of a compile); a value in a range gets a narrower number. Quantity 1 does not show one owner: the kind of the type does, `Type` and not `Data`.
 - [ ] **The check in an edit:** find out why the collector runs over the whole heap (50% of the one edit where it was counted); skip a group when no name that it looked at changed; read each def once and not 3.3 times.
+- [ ] **Keep both versions of each group** (the owner, 2026-12-28). The code of each def depends on the solver's answer for the program. When an edit changes this answer, `Engine.redo` marks every def, and the edit that restores it marks every def again. Keep the code for each of the two answers. Done when a break and its fix optimize no untouched group again, and `an_untouched_group_is_not_optimized_again` needs the same answer only at its two compiles, not after each edit between them. This changes that frozen law and `trusted_server`, so the owner approves the new statements first. Measure the memory before any proof.
 - [ ] **The linker is slow when a program loses most of its functions:** `Sorted.set` and `Sorted.cut` of `Link` look quadratic.
 - [ ] Later: fill the solver's store from the terms with no bytes between, and less pasting inside the core, which makes 1.00 MB of its 2.01 MB.
 
@@ -196,10 +206,8 @@ What Bend guarantees and compiled programs do not use yet, the largest gap first
 The profile is flat: the collector takes about a fifth, names about 16%, and loading the book 13 to 26%. The ideas that are measured give about 3 to 6 times together, on 4 to 8 cores. The rest must come from ideas that nobody has measured.
 
 - [ ] **Profile a first compile** by phase and by def, on three books: the backend's own, one of about 1,000 defs, and one of 10,000.
-- [ ] **Start from a saved session** for each project, and send only the defs that differ. A restore took 0.09 s where a first compile took 2.1 to 2.4 s. It needs no new law. That a restored session goes on as before is tested, not proven.
 - [ ] **A store of what the optimizer made, by content,** that can ship with the standard library.
 - [ ] **One book on several cores.** Estimate: 2 to 3.4 times.
-- [ ] **Names as numbers,** once for all parts, with the shared store. The number must come from the name itself and not from the order in which names arrive, because of `incremental_equals_fresh`. In the backend alone it saves 10.5% of a compile and up to 24% of an edit.
 - [ ] **The backend's own tables as flat memory,** updated in place, and **a reader that makes no cell for each byte of input.**
 - [ ] **Specialize the backend's own loops** for their known arguments.
 - [ ] **Cheap code first, optimized code later.** This needs a new law, which the owner must approve. Fuel 0 is not that cheap code: it costs more than fuel 1.
@@ -226,12 +234,30 @@ A median edit takes 2 to 11 ms, and 95 of 100 at most 0.11 s. To measure: `bun s
 ### Ideas to measure before any proof
 
 - The collector packs byte cells while it copies them: -10.8% of a compile in a prototype. It needs the texts of item 1 first.
-- The sizes of the collector's areas (`Layout.main` in `src/Compiler/Runtime/impl.bend`). A nursery of 2 MiB with 8 MiB of slack makes a compile 5 to 9% faster in bun and 1% in node, for 17 MiB more.
 - The test "is it ready" by the sign of the word: -1.3% of a compile.
 - In the optimizer: a pair of the two parts of one name as that name (-3.1%, the prototype is not exact); `Body.limit` 20 or 24.
 - Loops that build a list in order, such as map: a loop that fills the tail later could give 3 to 4 times (estimate).
 - One copy of functions that are equal: 75 KB in one module.
 - An undo that keeps the tables from before the last edit; a small module with only the changed functions, which needs a new law.
+- Laws about the hot code. Rewrites by the book's proven equations gave at most −0.07% (`claude/measure-lawopt`). The law-suggestion funnel found one hot swap, which is merged (`Alias.find` → `Name.same`, −0.48%). The hottest defs (`Emit.go`, `Wnf.go`, `Map.go`) have no alternative defs to compare with, so speed there needs a hand-written fast variant plus its law. A cost model must know native ops and strictness: a static cost picked the wrong direction for 4 of 10 rules, and one rule made a lazy def strict.
+
+### Parked on PR #41's head (41914af5): proven parts are merged, the rest waits on its branch
+
+None of these is in `main`'s reach, so the head has no hole on its critical path (`remaining.sh`: 0 `?TODO` and 0 unfilled laws on the critical path; the one `?TODO` it lists, `src/Front/Parse/grammar.bend:271`, is the text of a parser error, not a hole). Before you resume one, copy its branch, and do not push to the old one.
+
+- **Retry runtime for `fast` swaps** (a swap that runs out of memory falls back to the plain program). Runtime v6 is designed on `claude/superopt-compiler` 26a838e: one program whose `main` picks `%f main` or `%p main` by a tag byte, the swapped program only in the first turn, a stash of one input, no parking. The claims R5 (`claude/law-joined-founds` 7e9c324), R7 and R8 (`claude/prove-retry-r4b` 2e3904e3) are proven. Still open: R4/R9 `retry.sound`/`retry.wrong` (`claude/prove-retry-r4a` 751d7bd: `fast.traces`, then the native part) and R6/R10 `retry.complete`/`retry.enough` (`claude/prove-retry-r6` b1b63aa: side conditions, the non-host entry, the turn induction). Do not merge the retry wiring while `Retry/proofs/modules.bend` has holes. orchestrator-3's newer retry work is on its own branches: `claude/orch3-retry-r8` 55b85603 proves R8 (`retry.valid`); `claude/orch3-retry-r4a` 5b9851b6 (WIP) has 2 holes left in `sound.bend`; `claude/orch3-retry-r6` 9e3c86a9 (WIP: `book_comp`, `keep_m4*`, `side_*`) has 2 holes left in `complete.bend`. On all three, the 4 holes of `modules.bend` are R5's stubs, waiting for those claims to be imported.
+- **Collector: bitmap mark-compact** (`claude/law-fresh-snapshot` 4c4aea6). It works and halves main memory (solver 1,658 → 834 MiB), but costs +9–10% CPU. The `Op.bit`/`Op.ones` patch, which should bring that to about +3%, crashes (out-of-bounds `call_indirect` in f0). The approved law `Need.words = 2·l + 2·m + Need.fixed` and the 5 collector laws are not written yet.
+- **Names as numbers** (dense ids plus an id→bytes table, built once per session in `Open.of` and carried by `D.Given`). The laws NL1–NL3 and COUNT are proven (`claude/prove-stays-b` 0ff2bce, `claude/orch2-names` 380d2ca5). The compact lane's wiring (`claude/law-compact-book` e04c1ec: `Open.of` → `Instance.compact`, one re-freeze of `law__seals`) and the builder's `stay_of`/`D.Given` are not started. In the compiler's engine a number must not depend on the order in which names arrive (`incremental_equals_fresh`); the session-wide table is for the solver. In the backend alone, names as numbers save 10.5% of a compile and up to 24% of an edit.
+- **Compact format (c), one pass, in Bend** (dabbb43f). It must land together with its reader and a re-freeze. Until then `src/Solver/scripts/compact.ts` packs the solver's input.
+- **Arrays: F1** (a generic read keeps a flat array flat; `claude/hunt-edits` 71c0df26, WIP). It measured −3.37 G on the search repro. 13 defs in 13 files fail, all from the new runtime numbers: give the 2 new functions free numbers below `Rt.start`. Then F2 (Select recognises the read shape), the terrain cliff at inline Growth 1250+10z, and the reverted search filter f2c3b4c on top.
+- **Codegen** (`claude/codegen-frames` d1be612): the F32 loop kind (nbody about 12–15%, raytrace about 5–10%), then unboxed F32 (about 2,000 sites), `!` as SIMD, big Nat, and a Mode flag so that copies spend no inline budget.
+- **Backend 2** (`claude/backend-2` 819a609): `Sig.limit` 19 → 36, later 63 (kmeans about 3×). The law `sides` gets a linear term above 19, with the same bound up to 19. Then design B: a hash per code node, so that memo compares stop at shared subterms, and an indexed environment.
+- **Packing round 3:** fused `Parts` instead of `List<Part>`, about −9% of the compiled-object memory.
+- **Per-cell uniqueness, the types route:** P1's bit is proven end to end, and `Ty.no_array` is proven. The rewrite that uses them (in-place updates, a gate per def) is not built. The untyped prototype `W/r1/proto2.patch` must not ship (+32% kmeans).
+- **Literal match at K ≥ 8,192** (still out of memory): a `Lev{d}` atom for lowered levels in `Term.lower`, which is never looked up again, guarded by byte-identical books.
+- **Search:** the law-with-meta-variable move (`claude/hunt-search-const` dc69c01) loses 7 main-book laws. Bisect it first (suspect 21503c8).
+- **Eta in the solver's conversion.** A fix in the parser is impossible: `bend -o` writes the same forms. It must keep the solver contract.
+- **The compile cost of records as cells:** M is 97.0 G against 95.5 G before it. Cut the rest.
 
 ## 3. Laws to prove
 

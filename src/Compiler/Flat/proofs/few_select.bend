@@ -64,6 +64,10 @@ def Op.only(o: Fl.Op, +xs: N.Keys()) -> Data:
       E.No()
 
 # the names of the two quantities
+    case Fl.Op.whole{x}:
+      Atom.only(x, xs)
+
+
 def Quans(+xs: N.Keys()) -> Data:
   K.P2(N.In(xs, Cd.Name.quan(True{})), N.In(xs, Cd.Name.quan(False{})))
 
@@ -329,8 +333,8 @@ def app(+d: Bool, f: Nt.Exp, -x: Nt.Exp, -k: Nt.Exp, -xs: N.Keys(), hf: E.Exp.on
       app.any(d, Nt.Exp.op{a, b, c}, x, k, xs, hf, hx, hk)
     case Nt.Exp.if{+a, +b, +c, +i, +j}:
       app.any(d, Nt.Exp.if{a, b, c, i, j}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.ptr{+a, +b, +c}}:
-      app.any(d, Nt.Exp.imm{Nt.Wd.ptr{a, b, c}}, x, k, xs, hf, hx, hk)
+    case Nt.Exp.imm{Nt.Wd.ptr{+a, +b, +c, +uw19}}:
+      app.any(d, Nt.Exp.imm{Nt.Wd.ptr{a, b, c, uw19}}, x, k, xs, hf, hx, hk)
     case Nt.Exp.imm{Nt.Wd.ctor{+a}}:
       app.any(d, Nt.Exp.imm{Nt.Wd.ctor{a}}, x, k, xs, hf, hx, hk)
     case Nt.Exp.imm{Nt.Wd.odd{+a}}:
@@ -367,8 +371,8 @@ def app(+d: Bool, f: Nt.Exp, -x: Nt.Exp, -k: Nt.Exp, -xs: N.Keys(), hf: E.Exp.on
       app.any(d, Nt.Exp.imm{Nt.Wd.raw{a}}, x, k, xs, hf, hx, hk)
     case Nt.Exp.imm{Nt.Wd.flat{+ws, +pg}}:
       app.any(d, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
-      app.any(d, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, x, k, xs, hf, hx, hk)
+    case Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx, +uw20}}:
+      app.any(d, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw20}}, x, k, xs, hf, hx, hk)
 
 def eval(-e: Nt.Exp, -k: Nt.Exp, -xs: N.Keys(), +h: E.Exp.only(e, xs), +g: E.Exp.only(k, xs)) -> E.Ins.only(Sl.Ins.eval(e, k), xs):
   (Unit{}, (h, (Unit{}, (give(e, k, xs, h, g), (Unit{}, (h, (Unit{}, ((exp.code(e, xs, h), (h, (g, Unit{}))), (Unit{}, (h, (g, Unit{})))))))))))
@@ -418,6 +422,9 @@ def op(o: Fl.Op, +env: Sl.Env, +l: Nat, -c: Nt.Ins, -xs: N.Keys(), +h: Env.only(
       K.ff(E.Ins.only(Sl.Op.ins(Fl.Op.prim{p, x, y}, env, l, c), xs), a)
     case Fl.Op.pick{+r, +x, +y, +u, +v}:
       K.ff(E.Ins.only(Sl.Op.ins(Fl.Op.pick{r, x, y, u, v}, env, l, c), xs), a)
+    case Fl.Op.whole{+x}:
+      +ax = atom(env, x, xs, h, a)
+      (Unit{}, (((Unit{}, (ax, (Unit{}, (ax, ax)))), ((Unit{}, (ax, (Unit{}, (ax, ax)))), Unit{})), ((Unit{}, (ax, (Unit{}, (Unit{}, ax)))), g)))
 
 # Codes
 # -----
@@ -599,10 +606,38 @@ def arm.ins(only: Bool, -k: N.Key(), -n: Nat, -e: Nt.Exp, -a: Nt.Ins, -b: Nt.Ins
 
 def code(c: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +n: Nat, -xs: N.Keys(), +h: Env.only(env, xs), +hk: E.Exp.only(k, xs), g: Code.only(c, xs)) -> Gen.only(Sl.Code.gen(c, env, k, n), xs):
   match c:
-    case Fl.Code.op{+o, +d}:
+    case Fl.Code.op{Fl.Op.whole{+x}, +d}:
+      (a, b) = g
+      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{1n+n})
+      gen.with(Sl.Code.gen(d, env2, k, 2n+n), 2n, i => Sl.Whole.ins(Sl.Atom.exp(env, x), n, i), xs, code(d, env2, k, 2n+n, xs, snoc(env, Nt.Exp.loc{1n+n}, xs, h, Unit{}), hk, b), +i => j => op(Fl.Op.whole{x}, env, n, i, xs, h, a, j))
+    case Fl.Code.op{Fl.Op.tup{+q_o, +a_o, +b_o}, +d}:
       (a, b) = g
       +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
-      gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(o), i => Sl.Op.ins(o, env, n, i), xs, code(d, env2, k, 1n+n, xs, snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => op(o, env, n, i, xs, h, a, j))
+      gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.tup{q_o, a_o, b_o}), i => Sl.Op.ins(Fl.Op.tup{q_o, a_o, b_o}, env, n, i), xs, code(d, env2, k, 1n+n, xs, snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => op(Fl.Op.tup{q_o, a_o, b_o}, env, n, i, xs, h, a, j))
+    case Fl.Code.op{Fl.Op.con{+a_o, +b_o}, +d}:
+      (a, b) = g
+      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
+      gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.con{a_o, b_o}), i => Sl.Op.ins(Fl.Op.con{a_o, b_o}, env, n, i), xs, code(d, env2, k, 1n+n, xs, snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => op(Fl.Op.con{a_o, b_o}, env, n, i, xs, h, a, j))
+    case Fl.Code.op{Fl.Op.ctor{+k_o, +as_o}, +d}:
+      (a, b) = g
+      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
+      gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.ctor{k_o, as_o}), i => Sl.Op.ins(Fl.Op.ctor{k_o, as_o}, env, n, i), xs, code(d, env2, k, 1n+n, xs, snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => op(Fl.Op.ctor{k_o, as_o}, env, n, i, xs, h, a, j))
+    case Fl.Code.op{Fl.Op.fun{+f_o, +as_o}, +d}:
+      (a, b) = g
+      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
+      gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.fun{f_o, as_o}), i => Sl.Op.ins(Fl.Op.fun{f_o, as_o}, env, n, i), xs, code(d, env2, k, 1n+n, xs, snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => op(Fl.Op.fun{f_o, as_o}, env, n, i, xs, h, a, j))
+    case Fl.Code.op{Fl.Op.exp{+f_o, +as_o}, +d}:
+      (a, b) = g
+      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
+      gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.exp{f_o, as_o}), i => Sl.Op.ins(Fl.Op.exp{f_o, as_o}, env, n, i), xs, code(d, env2, k, 1n+n, xs, snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => op(Fl.Op.exp{f_o, as_o}, env, n, i, xs, h, a, j))
+    case Fl.Code.op{Fl.Op.prim{+p_o, +a_o, +b_o}, +d}:
+      (a, b) = g
+      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
+      gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.prim{p_o, a_o, b_o}), i => Sl.Op.ins(Fl.Op.prim{p_o, a_o, b_o}, env, n, i), xs, code(d, env2, k, 1n+n, xs, snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => op(Fl.Op.prim{p_o, a_o, b_o}, env, n, i, xs, h, a, j))
+    case Fl.Code.op{Fl.Op.pick{+r_o, +a_o, +b_o, +x_o, +y_o}, +d}:
+      (a, b) = g
+      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
+      gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}), i => Sl.Op.ins(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, i), xs, code(d, env2, k, 1n+n, xs, snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => op(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, i, xs, h, a, j))
     case Fl.Code.push{+f, +as, +d}:
       (a, b) = g
       +m = Nat.add(2n, List.length(&2, Fl.Atom, as))

@@ -5,7 +5,6 @@ import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/part.bend as Pa
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
 import ../../spec.bend as D
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
@@ -22,6 +21,7 @@ import ./solver_part.bend as Pt
 import ./solver_run.bend as R
 import ./solver_small.bend as Sm
 import ./small_book.bend as Sb
+import ./solver_stay.bend as St
 
 # All work keeps what the compiled instance holds
 # ===============================================
@@ -148,6 +148,40 @@ def fine_ok(ks: Names(), +sure: Bool, +why: List<&2, V.Why>, +x: Sh.Shelf, +part
       put(Bool.and(sure, Bool.and(Bool.not(b), c)), parts, V.Part.of(cs), p => Sp.Part.Ok(i, world, p),
         e => Sp.And{{==}, fine_if(sure, D.Instance.fill(i, world), Sp.Part.ks(p), old, why, cs, b, c, e, hp, y => Ix.is_closed(x, D.Instance.fill(i, world), ex, cs, y), y => Rc.not_true(b, y), xs, ho)}, h)
 
+def Heard.sure(h: V.Heard) -> Bool:
+  match h:
+    case V.Heard{_, sure}:
+      sure
+
+# a run that is not sure keeps no new part
+def fine_false(ks: Names(), +why: List<&2, V.Why>, +x: Sh.Shelf, +parts: List<&2, V.Part>, -i: D.Instance, -world: World(), h: Sp.Every(V.Part, parts, p => Sp.Part.Ok(i, world, p))) ->
+  Sp.Every(V.Part, V.Parts.fine(ks, False{}, why, x, parts), p => Sp.Part.Ok(i, world, p)):
+  match ks:
+    case Nil{}:
+      h
+    case Con{_, _}:
+      h
+
+# the same, for what the core said, fresh or the one that stays (which is never sure)
+def fine_heard(+ks: Names(), +sure: Bool, +why: List<&2, V.Why>, +x: Sh.Shelf, +parts: List<&2, V.Part>, +i: D.Instance, +world: World(), +ex: Sp.Shelf.For<x, D.Instance.fill(i, world)>, +j: V.Job, +hp: Ou.In(ks, Sp.Part.ks(V.Job.p(j))),
+  +hj: Sp.Job.Ok(i, world, x, j), eh: Sp.Heard.Of<i, world, x, j, V.Heard{why, sure}>, h: Sp.Every(V.Part, parts, p => Sp.Part.Ok(i, world, p))) -> Sp.Every(V.Part, V.Parts.fine(ks, sure, why, x, parts), p => Sp.Part.Ok(i, world, p)):
+  match eh:
+    case Sp.Heard.fresh{e}:
+      fine_ok(ks, sure, why, x, parts, i, world, ex, V.Job.p(j), hp, ran(j, i, world, x, V.Heard{why, sure}, ex, hj, e), h)
+    case Sp.Heard.kept{bs, _, _, e, _, _, _}:
+      +w = Sp.Heard.why(V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{}))
+      %Equal.cong(V.Heard, Bool, y => Heard.sure(y), V.Heard{w, False{}}, V.Heard{why, sure}, e) : Sp.Every(V.Part, V.Parts.fine(ks, _, why, x, parts), p => Sp.Part.Ok(i, world, p))
+      fine_false(ks, why, x, parts, i, world, h)
+
+# all is accepted, fresh or by the one that stays
+def all_heard(+i: D.Instance, +world: World(), +x: Sh.Shelf, +ex: Sp.Shelf.For<x, D.Instance.fill(i, world)>, +j: V.Job, +hj: Sp.Job.Ok(i, world, x, j), eh: Sp.Heard.Of<i, world, x, j, V.Heard{Nil{}, True{}}>) -> Sp.Part.Ok(i, world, V.Job.p(j)):
+  match eh:
+    case Sp.Heard.fresh{e}:
+      all_ok(i, world, x, V.Job.p(j), ran(j, i, world, x, V.Heard{Nil{}, True{}}, ex, hj, e))
+    case Sp.Heard.kept{bs, _, _, e, _, _, _}:
+      +w = Sp.Heard.why(V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{}))
+      K.ff(Sp.Part.Ok(i, world, V.Job.p(j)), Equal.cong(V.Heard, Bool, y => Heard.sure(y), V.Heard{w, False{}}, V.Heard{Nil{}, True{}}, e))
+
 def fails_add(fs: List<&2, V.Failed>, -f: V.Failed, -P: V.Failed -> Data, e: Sp.Every(V.Failed, fs, P), p: P(f)) -> Sp.Every(V.Failed, V.Fails.add(fs, f), P):
   match fs e:
     case Nil{} _:
@@ -169,17 +203,17 @@ def free_part(+x: Y.Index, +p: V.Part, +s: Nm.Trie<Bool>) -> Ou.In(Y.Index.free(
   %part_ks(p) : Ou.In(Y.Index.free(x, V.Part.ks(p), s), _)
   free_in(x, V.Part.ks(p), s)
 
-def failing(+i: D.Instance, +why: List<&2, V.Why>, +sure: Bool, +j: V.Job, t: V.Tried, +eh: {V.Job.heard(j, V.Tried.x(t)) == V.Heard{why, sure} : V.Heard}, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), h: Sp.Tried.Ok(i, t)) -> Failing(i, why, sure, j, t):
+def failing(+i: D.Instance, +why: List<&2, V.Why>, +sure: Bool, +j: V.Job, t: V.Tried, +eh: Sp.Heard.Of<i, V.Tried.world(t), V.Tried.x(t), j, V.Heard{why, sure}>, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), h: Sp.Tried.Ok(i, t)) -> Failing(i, why, sure, j, t):
   match t h:
     case V.Tried{+world, +x, +parts, +ones, +fails, +runs, _} Sp.Tried.Of{en, +ex, ps, os, fs, rs, _}:
       Sp.Tried.Of{
-        en, ex, fine_ok(Y.Index.free(Sh.Shelf.x(x), V.Part.ks(V.Job.p(j)), V.Whys.marks(why)), sure, why, x, parts, i, world, ex, V.Job.p(j), free_part(Sh.Shelf.x(x), V.Job.p(j), V.Whys.marks(why)), ran(j, i, world, x, V.Heard{why, sure}, ex, hj, eh), ps),
+        en, ex, fine_heard(Y.Index.free(Sh.Shelf.x(x), V.Part.ks(V.Job.p(j)), V.Whys.marks(why)), sure, why, x, parts, i, world, ex, j, free_part(Sh.Shelf.x(x), V.Job.p(j), V.Whys.marks(why)), hj, eh, ps),
         os, fails_add(fails, V.Failed{j, why, sure}, f => Sp.Failed.Ok(i, world, x, f), fs, Sp.And{hj, eh}), rs, Unit{}}
 
-def heard_ok(y: V.Heard, +j: V.Job, +i: D.Instance, t: V.Tried, +eh: {V.Job.heard(j, V.Tried.x(t)) == y : V.Heard}, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), h: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(i, V.Tried.heard(y, j, t)):
+def heard_ok(y: V.Heard, +j: V.Job, +i: D.Instance, t: V.Tried, +eh: Sp.Heard.Of<i, V.Tried.world(t), V.Tried.x(t), j, y>, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), h: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(i, V.Tried.heard(y, j, t)):
   match y t h:
     case V.Heard{Nil{}, True{}} V.Tried{+world, +x, +parts, ones, fails, runs, glances} Sp.Tried.Of{en, +ex, ps, os, fs, rs, gs}:
-      Sp.Tried.Of{en, ex, add(parts, V.Job.p(j), p => Sp.Part.Ok(i, world, p), all_ok(i, world, x, V.Job.p(j), ran(j, i, world, x, V.Heard{Nil{}, True{}}, ex, hj, eh)), ps), os, fs, rs, gs}
+      Sp.Tried.Of{en, ex, add(parts, V.Job.p(j), p => Sp.Part.Ok(i, world, p), all_heard(i, world, x, ex, j, hj, eh), ps), os, fs, rs, gs}
     case V.Heard{Nil{}, False{}} V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances} h:
       failing(i, Nil{}, False{}, j, V.Tried{world, x, parts, ones, fails, runs, glances}, eh, hj, h)
     case V.Heard{Con{+w, +why}, +sure} V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances} h:
@@ -196,7 +230,7 @@ def told_ok(y: V.Told, +j: V.Job, +i: D.Instance, t: V.Tried, e: {Sm.Told.h(y) =
   match y:
     case V.Told{+y, shown}:
       +t = t
-      shown_ok(shown, i, V.Tried.heard(y, j, t), heard_ok(y, j, i, t, Equal.sym(V.Heard, y, V.Job.heard(j, V.Tried.x(t)), e), hj, h))
+      shown_ok(shown, i, V.Tried.heard(y, j, t), heard_ok(y, j, i, t, Sp.Heard.fresh{Equal.sym(V.Heard, y, V.Job.heard(j, V.Tried.x(t)), e)}, hj, h))
 
 def ask_ok(+j: V.Job, +i: D.Instance, +t: V.Tried, hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), h: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(i, V.Tried.ask(j, t)):
   told_ok(V.Job.told(j, V.Tried.x(t)), j, i, t, Sm.job_told(j, V.Tried.x(t)), hj, h)
@@ -236,7 +270,7 @@ def few_ok(few: Bool, +ks: Names(), +j: V.Job, +i: D.Instance, +t: V.Tried, +hj:
       +h2 : Sp.Tried.Ok(i, V.Tried.small(ks, t)) = small_ok(ks, i, t, h)
       ask_ok(V.Job.again(j, t2), i, t2, again_ok(j, i, t2, small_job(ks, i, t, j, hj), h2), h2)
     case False{}:
-      heard_ok(V.Job.heard(j, V.Tried.x(t)), j, i, t, {==}, hj, h)
+      heard_ok(V.Job.heard(j, V.Tried.x(t)), j, i, t, Sp.Heard.fresh{{==}}, hj, h)
 
 def run_ok(j: V.Job, +i: D.Instance, +t: V.Tried, hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), h: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(i, V.Tried.run(j, t)):
   match j:
@@ -289,18 +323,8 @@ def then(first: Bool, ws: List<&2, V.Want>, more: Unit -> List<&2, V.Want>, +i: 
 def work_of(t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, h: Sp.Tried.Ok(i, t)) -> Work.Ok(i, V.Work.of(t, i, names, over, qs, again)):
   match t h:
     case V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances} h:
-      +ws = V.Wants.of(qs, names, False{}, x, parts, fails, Sl.Instance.open(i), over)
-      then(Bool.or(V.Wants.any(ws), Bool.not(again)), ws, u => V.Wants.of(qs, names, True{}, x, parts, fails, Sl.Instance.open(i), over), i, over, world, x, parts, ones, fails, runs, glances, h)
-
-def pay(r: V.Run, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, h: Sp.Tried.Ok(i, t), hr: Sp.Run.Ok(i, V.Tried.world(t), V.Tried.x(t), r)) ->
-  Work.Ok(i, V.Work.pay(r, t, i, names, over, qs, again)):
-  match r hr:
-    case V.Run{+j, 1n+(1n+left)} Sp.And{hj, fits}:
-      Sp.And{h, Sp.And{hj, N.fits.pred(32n, 1n+left, fits)}}
-    case V.Run{+j, 1n} Sp.And{hj, _}:
-      work_of(V.Tried.run(j, t), i, names, over, qs, again, run_ok(j, i, t, hj, h))
-    case V.Run{+j, 0n} Sp.And{hj, _}:
-      work_of(V.Tried.run(j, t), i, names, over, qs, again, run_ok(j, i, t, hj, h))
+      +ws = V.Wants.of(qs, names, False{}, x, parts, ones, fails, Sl.Instance.open(i), over)
+      then(Bool.or(V.Wants.any(ws), Bool.not(again)), ws, u => V.Wants.of(qs, names, True{}, x, parts, ones, fails, Sl.Instance.open(i), over), i, over, world, x, parts, ones, fails, runs, glances, h)
 
 def wait(t: V.Tried, -r: V.Run, -i: D.Instance, h: Sp.Tried.Ok(i, t), hr: Sp.Run.Ok(i, V.Tried.world(t), V.Tried.x(t), r)) -> Sp.Tried.Ok(i, V.Tried.wait(t, r)):
   match t h:
@@ -311,22 +335,6 @@ def Worked.Ok(-i: D.Instance, x: V.Worked) -> Data:
   match x:
     case V.Worked{_, t}:
       Sp.Tried.Ok(i, t)
-
-def go(n: Nat, w: V.Work, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, h: Work.Ok(i, w)) -> Worked.Ok(i, V.Work.go(n, w, i, names, over, qs, again)):
-  match n w h:
-    case n V.Work.idle{t} h:
-      h
-    case 0n V.Work.run{+t, r} Sp.And{h, hr}:
-      wait(t, r, i, h, hr)
-    case 1n+m V.Work.run{+t, +r} Sp.And{h, hr}:
-      go(m, V.Work.pay(r, t, i, names, over, qs, again), i, names, over, qs, again, pay(r, t, i, names, over, qs, again, h, hr))
-
-def all(n: Nat, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, h: Sp.Tried.Ok(i, t)) -> Worked.Ok(i, V.Work.all(n, t, i, names, over, qs, again)):
-  match n:
-    case 0n:
-      h
-    case 1n+m:
-      go(1n+m, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, work_of(t, i, names, over, qs, again, h))
 
 # A new world
 # -----------

@@ -11,6 +11,7 @@ import ../../Core/proofs/fails_known.bend as Fk
 import ../protocol.bend as P
 import ../spec.bend as W
 import ./once.bend as O
+import ../compact.bend as Cp
 
 # The machine has what was sent, and its founds are true
 # ======================================================
@@ -69,7 +70,7 @@ def Next(~s: Sl.Solver(), ~edit: W.Edit(s), x: W.State<s>, c: P.Cmd) -> W.State<
     case W.State.bytes{old} P.Cmd.more{bs}:
       W.State.bytes{List.append(&2, Word(8n), old, bs)}
     case W.State.bytes{bs} P.Cmd.open{fuel, ks}:
-      Open.of(~s, Bk.Book.read(bs), ks, fuel)
+      Open.of(~s, Cp.Unpack.read(bs), ks, fuel)
     case W.State.book{c} P.Cmd.edit{change}:
       W.State.book{edit(c, change)}
     case W.State.asked{x} P.Cmd.edit{change}:
@@ -178,7 +179,7 @@ def bytes_has(~s: Sl.Solver(), ~edit: W.Edit(s), ~me: Sl.Law.Meets(s), +a: P.Byt
     case P.Cmd.more{bs}:
       {==}
     case P.Cmd.open{+fuel, +ks}:
-      open_has(~s, ~me, Bk.Book.read(a), ks, fuel)
+      open_has(~s, ~me, Cp.Unpack.read(a), ks, fuel)
     case P.Cmd.edit{_}:
       {==}
     case P.Cmd.ask{_, _}:
@@ -459,8 +460,8 @@ def fact_asked(-s: Sl.Solver(), -i: D.Instance, -batch: List<&2, D.Question>, -l
 
 def found_def(-ds: List<&2, Bk.Def>, -k: Name(), x: O.One<ds, k>, p: {Sl.Defs.count(ds, k) == 1n : Nat} -> D.Proven<ds, k>) -> O.Proven<ds, k>:
   match x:
-    case O.One{+c, st}:
-      O.Proven{Tuple{p(c), c}, st}
+    case O.One{+c, st, pt}:
+      O.Proven{Tuple{p(c), c}, st, pt}
 
 # the two laws about the one page
 def solved_found(~s: Sl.Solver(), r: Solved(s), +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, -x: W.Session(s), -fuel: U32, -limits: Contract.Limits, +at: Nat, +w: World(), +k: Name(), +q: D.Question,
@@ -585,7 +586,7 @@ def Page.said(~s: Sl.Solver(), ~rows: W.Rows(s), r: Solved(s), -Q: W.State<s> ->
 def step_said(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), x: W.State<s>, c: P.Cmd, -Q: W.State<s> -> Maybe<&2, P.Reply> -> Type, h: W.Step(s, edit, rows, x, c, Q)) -> W.So<Q(Next(~s, ~edit, x, c), Said(~s, ~rows, x, c))>:
   match x c h:
     case W.State.bytes{+bs} P.Cmd.open{+fuel, +ks} h:
-      Open.said(~s, Bk.Book.read(bs), ks, fuel, Q, h)
+      Open.said(~s, Cp.Unpack.read(bs), ks, fuel, Q, h)
     case W.State.asked{x} P.Cmd.edit{+change} h:
       Edit.said(~s, ~edit, Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, x), change, Q, h)
     case W.State.asked{x} P.Cmd.ask{+batch, +implied} h:

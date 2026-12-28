@@ -18,6 +18,7 @@ import ../../Flat/proofs/plain.bend as Pl
 import ../../Flat/proofs/specs.bend as Ps
 import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
@@ -108,7 +109,7 @@ def vals.at(xs: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, 
       vals.at(rest, k, 1n+i, all, j2, d, e)
 
 def args.vals(+n: Nat) -> {Dr.Tab.vals(Dr.Tab.args(n)) == n : Nat}:
-  Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.args(n)), Nat.add(n, 0n), n, O.news.vals(n, Dr.Tab{Nil{}, 0n, 0n}, Dr.Sort.any{}, None{}), T.add.zero(n))
+  Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.args(n)), Nat.add(n, 0n), n, O.news.vals(n, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}, Dr.Sort.any{}, None{}), T.add.zero(n))
 
 # its template: the def k waits for the argument u
 def part.at(m: Maybe<&2, Bool>, +xs: List<&2, Bool>, +k: List<&2, Word(8n)>, +u: Nat, +t: Dr.Tpl, +g: {List.get(&2, Bool, xs, u) == m : Maybe<&2, Bool>}, e: {D.Value.tpl.of(m, k, u, xs) == Some{t} : Maybe<&2, Dr.Tpl>}) -> There(Fa.Vals.blocks(xs, k, 0n, xs), Nt.Fn.value(k, u), t):
@@ -232,7 +233,7 @@ def tree.nil(u: Nat, -k: List<&2, Word(8n)>, -t: Dr.Tpl, -G: Type, e: {D.Tree.tp
   K.none.some(Dr.Tpl, G, t, e)
 
 # cd: the code of the def k. A def without arguments has no such functions
-def tree.of(cd: Cd.Def, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +u: Nat, -ns: Nm.Trie<Fc.Info>, -as: List<&2, Bool>, -ts: List<&2, D.Spec>, +t: Dr.Tpl, +q: {Cd.Def.find(Nv.Book.code(ds), k) == Some{cd} : Maybe<&2, Cd.Def>}, +nm: {k == Cd.Def.name(cd) : List<&2, Word(8n)>},
+def tree.of(cd: Cd.Def, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +u: Nat, -ns: Nm.Trie<Fc.Info>, -as: List<&2, Bool>, -ts: List<&2, D.Spec>, +t: Dr.Tpl, +q: {Cd.Def.find(Bw.Book.made(ds), k) == Some{cd} : Maybe<&2, Cd.Def>}, +nm: {k == Cd.Def.name(cd) : List<&2, Word(8n)>},
   e: {D.Tree.tpl(Fc.Info.args(D.Info.of(ds, k)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}, a: Li.All(Ps.Side.specs(Nt.Side.tree{}, ns, as, cd), ts)) -> Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t):
   match cd:
     case Cd.Def.run{+j, +c}:

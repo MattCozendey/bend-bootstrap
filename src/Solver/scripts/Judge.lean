@@ -9,9 +9,10 @@ import Solver.Talks
 -- (src/Solver/Talks.lean). scripts/judge.ts runs it. As long as the solver's program has no proof there (whole), it gives
 -- a forecast only.
 --
--- The host (scripts/host.ts) runs meanwhile: it makes the bytes of the book from the text, runs the sessions and writes
--- down, in order, what each one was sent and what it replied. This reads the text with the kernel's own parser, and makes
--- the bytes of that book (pieces_write, src/Solver/Pieces.lean). The file of the host must have the same bytes, each one.
+-- The host (scripts/host.ts) runs meanwhile: it makes the compact bytes of the book from the text, runs the sessions and
+-- writes down, in order, what each one was sent and what it replied. This reads the text with the kernel's own parser, and
+-- makes the compact bytes of that book (Compact.pack, src/Solver/Compact.lean). The file of the host must have the same
+-- bytes, each one.
 -- When the host has ended, its log says yes or no, by two tests of
 -- Talks.judged: each session was sent all bytes of the book, and each def of the book has a found. The third one, that the
 -- accepted book has the proofs of its solver, is Accept.lean's, from when that book joined.
@@ -76,13 +77,10 @@ def readTalks (text : String) : Option (List Talk) := do
   let (talks, last) ← lines.reverse.foldlM (fun (talks, last) line => readLine (line.splitOn " ") talks last) ([], ({} : Open))
   if last.chunks.isEmpty && last.fuel.isNone && last.turns.isEmpty then some talks else none
 
--- whether the file has the bytes of these pieces, one after the other, and no more
-def isWritten (path : String) (ps : List (Task ByteArray)) : IO Bool :=
-  IO.FS.withFile path .read fun h => do
-    let same ← ps.mapM fun p => do
-      let bytes ← h.read p.get.size.toUSize
-      return Task.spawn fun _ => Pieces.same bytes p.get
-    return same.all (·.get) && (← h.read 1).isEmpty
+-- whether the file has these bytes, and no more
+def isWritten (path : String) (bytes : ByteArray) : IO Bool := do
+  let file ← IO.FS.readBinFile path
+  return Pieces.same file bytes
 
 -- the exit code of the host, or none while it runs. It throws when nobody waits for this any more: the folder is gone,
 -- or the process that would write the code. Only Linux has the folder /proc to tell; the command of a process that has
@@ -106,11 +104,11 @@ def getState (path : System.FilePath) : IO (Option (Nat × IO.FS.SystemTime)) :=
 -- not kept: the host needs the memory
 def ask (bytes : System.FilePath) (path : System.FilePath) : IO (List String × Nat × Bool × Option (Nat × IO.FS.SystemTime)) := do
   let bk ← Script.book
-  let ps := pieces bk
-  let size := ps.foldl (· + ·.get.size) 0
+  let packed := Compact.pack bk
+  let size := packed.size
   while (← getEnd path).isNone && ((← getState bytes).map (·.1)).getD 0 < size do IO.sleep 20
   let state ← getState bytes
-  let same ← if state.isSome then isWritten bytes.toString ps else pure false
+  let same ← if state.isSome then isWritten bytes.toString packed else pure false
   return (bk.defs.map (·.k), size, same, state)
 
 def judge : IO Unit := do
@@ -128,7 +126,7 @@ def judge : IO Unit := do
   if code != some "0" then return ← no "its host stopped, so this is no verdict"
   let some talks := readTalks (← IO.FS.readFile (← Script.env "LOG")) |
     return ← no "the log of the host is not one of sessions that each got the whole book before the first question"
-  if !same then return ← no "the host sent other bytes than those of the book"
+  if !same then return ← no "the host sent other bytes than the compact ones of the book"
   if (← getState bytes) != state then return ← no "the bytes of the book changed after they were compared"
   if !talks.all (Talk.sentAll size) then return ← no "a session was not sent the whole book"
   if names.isEmpty then return ← no "the book has no def"

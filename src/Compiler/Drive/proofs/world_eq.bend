@@ -2081,18 +2081,31 @@ def ent.eq(a: Dr.Ent, b: Dr.Ent, +h: R.True(Dr.Ent.is_eq(a, b))) -> {a == b : Dr
       %node.eq(xn, yn, h3) : {Dr.Ent{xa, xn, xs, xu} == Dr.Ent{xa, _, xs, xu} : Dr.Ent}
       {==}
 
-def ents.eq(as: List<&2, Dr.Ent>, bs: List<&2, Dr.Ent>, +h: R.True(Dr.Ents.is_eq(as, bs))) -> {as == bs : List<&2, Dr.Ent>}:
-  match as bs:
-    case Nil{} Nil{}:
+def maybe.eq(a: Maybe<&2, Dr.Ent>, b: Maybe<&2, Dr.Ent>, +h: R.True(Dr.Ent.maybe_eq(a, b))) -> {a == b : Maybe<&2, Dr.Ent>}:
+  match a b:
+    case Some{+x} Some{+y}:
+      Equal.cong(Dr.Ent, Maybe<&2, Dr.Ent>, z => Some{z}, x, y, ent.eq(x, y, h))
+    case None{} None{}:
       {==}
-    case Nil{} Con{+ye, +yr}:
-      K.ff({Nil{} == Con{ye, yr} : List<&2, Dr.Ent>}, h)
-    case Con{+xe, +xr} Nil{}:
-      K.ff({Con{xe, xr} == Nil{} : List<&2, Dr.Ent>}, h)
-    case Con{+xe, +xr} Con{+ye, +yr}:
-      +h1 = Q.all.r(Dr.Ent.is_eq(xe, ye), u => Dr.Ents.is_eq(xr, yr), h)
-      %ent.eq(xe, ye, Q.all.l(Dr.Ent.is_eq(xe, ye), u => Dr.Ents.is_eq(xr, yr), h)) : {Con{xe, xr} == Con{_, yr} : List<&2, Dr.Ent>}
-      %ents.eq(xr, yr, h1) : {Con{xe, xr} == Con{xe, _} : List<&2, Dr.Ent>}
+    case Some{+x} None{}:
+      K.ff({Some{x} == None{} : Maybe<&2, Dr.Ent>}, h)
+    case None{} Some{+y}:
+      K.ff({None{} == Some{y} : Maybe<&2, Dr.Ent>}, h)
+
+def ents.eq(as: Dr.Ix, bs: Dr.Ix, +h: R.True(Dr.Ents.is_eq(as, bs))) -> {as == bs : Dr.Ix}:
+  match as bs:
+    case Dr.Ix.tip{} Dr.Ix.tip{}:
+      {==}
+    case Dr.Ix.tip{} Dr.Ix.bin{+ye, +yl, +yr}:
+      K.ff({Dr.Ix.tip{} == Dr.Ix.bin{ye, yl, yr} : Dr.Ix}, h)
+    case Dr.Ix.bin{+xe, +xl, +xr} Dr.Ix.tip{}:
+      K.ff({Dr.Ix.bin{xe, xl, xr} == Dr.Ix.tip{} : Dr.Ix}, h)
+    case Dr.Ix.bin{+xe, +xl, +xr} Dr.Ix.bin{+ye, +yl, +yr}:
+      +h1 = Q.all.r(Dr.Ent.maybe_eq(xe, ye), u => Dr.Bool.all(Dr.Ents.is_eq(xl, yl), u => Dr.Ents.is_eq(xr, yr)), h)
+      +h2 = Q.all.r(Dr.Ents.is_eq(xl, yl), u => Dr.Ents.is_eq(xr, yr), h1)
+      %maybe.eq(xe, ye, Q.all.l(Dr.Ent.maybe_eq(xe, ye), u => Dr.Bool.all(Dr.Ents.is_eq(xl, yl), u => Dr.Ents.is_eq(xr, yr)), h)) : {Dr.Ix.bin{xe, xl, xr} == Dr.Ix.bin{_, yl, yr} : Dr.Ix}
+      %ents.eq(xl, yl, Q.all.l(Dr.Ents.is_eq(xl, yl), u => Dr.Ents.is_eq(xr, yr), h1)) : {Dr.Ix.bin{xe, xl, xr} == Dr.Ix.bin{xe, _, yr} : Dr.Ix}
+      %ents.eq(xr, yr, h2) : {Dr.Ix.bin{xe, xl, xr} == Dr.Ix.bin{xe, xl, _} : Dr.Ix}
       {==}
 
 def tab.eq(a: Dr.Tab, b: Dr.Tab, +h: R.True(Dr.Tab.is_eq(a, b))) -> {a == b : Dr.Tab}:

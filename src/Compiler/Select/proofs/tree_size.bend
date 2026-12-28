@@ -93,14 +93,15 @@ def Prod.code() -> Nt.Ins:
 def Flat.code() -> Nt.Ins:
   Rt.If.rel(Nt.Rel.eq{}, Rt.L(1n), Rt.One(), Nt.Ins.ret{Sl.Exp.count(Rt.L(0n))}, Prod.code())
 
-def Node.code() -> Nt.Ins:
-  Rt.If1(Tk.Node.test(), Rt.L(0n), Next.code(), None.code())
+def Leaf.code() -> Nt.Ins:
+  Rt.If1(Tk.Leaf.test(), Rt.L(0n), Nt.Ins.ret{Rt.L(1n)}, None.code())
 
-def Cell.code() -> Nt.Ins:
-  Rt.If1(Tk.Leaf.test(), Rt.L(0n), Nt.Ins.ret{Rt.L(1n)}, Node.code())
+def Rest.code() -> Nt.Ins:
+  Rt.If1(Nt.Test.arr{}, Rt.L(0n), Flat.code(), Leaf.code())
 
+# a node first: it is the case at each level but the last
 def Code() -> Nt.Ins:
-  Rt.If1(Nt.Test.arr{}, Rt.L(0n), Flat.code(), Cell.code())
+  Rt.If1(Tk.Node.test(), Rt.L(0n), Next.code(), Rest.code())
 
 # The walk
 # --------
@@ -228,35 +229,33 @@ def ret.n(+e: Nat, +n: Nat, +x: Ss.Fix, +h: Ss.Here, +m: Nat, +le: Gc.Le(m, 31n)
   Tk.ret(r => Said(e, m, Some{0n}, h, n, r), x, n, Rt.L(1n), Args(w, m), h, Tn.Wn(W.Size(m)), loc1(h, w, m), said.last(e, m, Some{0n}, h, n, Tn.Wn(W.Size(m)),
     (%Equal.sym(Nat, Nat.add(m, 0n), m, K.add.zero(m)) : {Tn.Wn(W.Size(m)) == Ts.Size.wd(Fl.Size.of(Some{_})) : Nt.Wd}; size.at(m, le))))
 
-def cell.of(+e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd,
-  +holds: Ss.Here.holds(h, Re.Tree.of(v), w), s: Tk.Sort(v, w), ih: Before(e, x, h, m)) -> G(x, h, e, m, v, w, n, Cell.code()):
-  match s:
-    case Inl{Tuple{Tuple{+u, ev}, t}}:
-      Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, True{}, Tk.Leaf.test(), Rt.L(0n), Nt.Ins.ret{Rt.L(1n)}, Node.code(), Args(w, m), h, w, loc0(h, w, m), t,
-        ret.n(e, n, x, h, m, m.le(e, m, em), v, (%Equal.sym(Fl.Val, v, W.Leaf(u), ev) : {Fl.Val.depth(_) == Some{0n} : Maybe<&2, Nat>}; {==}), w))
-    case Inr{Tuple{no, Inl{Tuple{Tuple{+a, Tuple{+c, ev}}, t}}}}:
-      Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, False{}, Tk.Leaf.test(), Rt.L(0n), Nt.Ins.ret{Rt.L(1n)}, Node.code(), Args(w, m), h, w, loc0(h, w, m), no,
-        Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, True{}, Tk.Node.test(), Rt.L(0n), Next.code(), None.code(), Args(w, m), h, w, loc0(h, w, m), t,
-          half(e, n, x, fine, h, live, m, em, v, a, c, ev, good, w, holds, ih)))
-    case Inr{Tuple{no, Inr{Tuple{no2, Tuple{f1, f2}}}}}:
-      Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, False{}, Tk.Leaf.test(), Rt.L(0n), Nt.Ins.ret{Rt.L(1n)}, Node.code(), Args(w, m), h, w, loc0(h, w, m), no,
-        Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, False{}, Tk.Node.test(), Rt.L(0n), Next.code(), None.code(), Args(w, m), h, w, loc0(h, w, m), no2,
-          (%Equal.sym(Maybe<&2, Nat>, Fl.Val.depth(v), None{}, Tf.none.depth(v, f1, f2)) : Said(e, m, _, h, n, Tk.Run(x, n, None.code(), Args(w, m), h));
-            Tk.ret(r => Said(e, m, None{}, h, n, r), x, n, Rt.W(Nt.Wd.nil{}), Args(w, m), h, Nt.Wd.nil{}, Tk.imm(h, Nt.Wd.nil{}, Args(w, m)), said.last(e, m, None{}, h, n, Nt.Wd.nil{}, {==})))))
-
-def cell(+e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd,
+def cell.of(+e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd,
   +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +deep: Tv.Deep(w), s: Tk.Sort(v, w), ih: Before(e, x, h, m)) -> G(x, h, e, m, v, w, n, Code()):
-  Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, False{}, Nt.Test.arr{}, Rt.L(0n), Flat.code(), Cell.code(), Args(w, m), h, w, loc0(h, w, m), deep,
-    cell.of(e, n, x, fine, h, live, m, em, v, good, w, holds, s, ih))
-
+  match s:
+    case Inl{Tuple{Tuple{+u, ev0}, t}}:
+      +ev = {ev0 : {v == W.Leaf(u) : Fl.Val}}
+      +sn = Tk.exact.of(v, w, Sl.Name.node(), 2n, term, Tk.celled(h, v, w, term, deep, holds))
+      Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, False{}, Tk.Node.test(), Rt.L(0n), Next.code(), Rest.code(), Args(w, m), h, w, loc0(h, w, m), (%ev : Tk.Says(Tk.Node.test(), w, Tf.Is(_, Sl.Name.node(), 2n)); sn),
+        Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, False{}, Nt.Test.arr{}, Rt.L(0n), Flat.code(), Leaf.code(), Args(w, m), h, w, loc0(h, w, m), deep,
+          Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, True{}, Tk.Leaf.test(), Rt.L(0n), Nt.Ins.ret{Rt.L(1n)}, None.code(), Args(w, m), h, w, loc0(h, w, m), t,
+            ret.n(e, n, x, h, m, m.le(e, m, em), v, (%Equal.sym(Fl.Val, v, W.Leaf(u), ev) : {Fl.Val.depth(_) == Some{0n} : Maybe<&2, Nat>}; {==}), w))))
+    case Inr{Tuple{no, Inl{Tuple{Tuple{+a, Tuple{+c, ev}}, t}}}}:
+      Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, True{}, Tk.Node.test(), Rt.L(0n), Next.code(), Rest.code(), Args(w, m), h, w, loc0(h, w, m), t,
+        half(e, n, x, fine, h, live, m, em, v, a, c, ev, good, w, holds, ih))
+    case Inr{Tuple{no, Inr{Tuple{no2, Tuple{f1, f2}}}}}:
+      Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, False{}, Tk.Node.test(), Rt.L(0n), Next.code(), Rest.code(), Args(w, m), h, w, loc0(h, w, m), no2,
+        Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, False{}, Nt.Test.arr{}, Rt.L(0n), Flat.code(), Leaf.code(), Args(w, m), h, w, loc0(h, w, m), deep,
+          Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, False{}, Tk.Leaf.test(), Rt.L(0n), Nt.Ins.ret{Rt.L(1n)}, None.code(), Args(w, m), h, w, loc0(h, w, m), no,
+            (%Equal.sym(Maybe<&2, Nat>, Fl.Val.depth(v), None{}, Tf.none.depth(v, f1, f2)) : Said(e, m, _, h, n, Tk.Run(x, n, None.code(), Args(w, m), h));
+              Tk.ret(r => Said(e, m, None{}, h, n, r), x, n, Rt.W(Nt.Wd.nil{}), Args(w, m), h, Nt.Wd.nil{}, Tk.imm(h, Nt.Wd.nil{}, Args(w, m)), said.last(e, m, None{}, h, n, Nt.Wd.nil{}, {==}))))))
 
 # the first call: the count of the array
-def flat.first(+e: Nat, +n: Nat, +x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +le: Gc.Le(k, 31n), +ed: {Fl.Val.depth(v) == Some{k} : Maybe<&2, Nat>}) -> G(x, h, e, 0n, v, Nt.Wd.arr{p, s, k}, n, Flat.code()):
-  +w = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+def flat.first(+e: Nat, +n: Nat, +x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +le: Gc.Le(k, 31n), +ed: {Fl.Val.depth(v) == Some{k} : Maybe<&2, Nat>}) -> G(x, h, e, 0n, v, Nt.Wd.arr{p, s, k, uw}, n, Flat.code()):
+  +w = {Nt.Wd.arr{p, s, k, uw} : Nt.Wd}
   %Equal.sym(Maybe<&2, Nat>, Fl.Val.depth(v), Some{k}, ed) : Said(e, 0n, _, h, n, Tk.Run(x, n, Flat.code(), Args(w, 0n), h))
   Tk.two(r => Said(e, 0n, Some{k}, h, n, r), x, n, True{}, Nt.Test.rel{Nt.Rel.eq{}}, Rt.L(1n), Rt.One(), Nt.Ins.ret{Sl.Exp.count(Rt.L(0n))}, Prod.code(), Args(w, 0n), h, Tn.Wn(1n), Tn.Wn(1n),
     loc1(h, w, 0n), Tk.imm(h, Tn.Wn(1n), Args(w, 0n)), {==},
-    Tk.ret(r => Said(e, 0n, Some{k}, h, n, r), x, n, Sl.Exp.count(Rt.L(0n)), Args(w, 0n), h, Tn.Wn(W.Size(k)), Tk.count(h, Rt.L(0n), Args(w, 0n), p, s, k, loc0(h, w, 0n)), said.last(e, 0n, Some{k}, h, n, Tn.Wn(W.Size(k)), size.at(k, le))))
+    Tk.ret(r => Said(e, 0n, Some{k}, h, n, r), x, n, Sl.Exp.count(Rt.L(0n)), Args(w, 0n), h, Tn.Wn(W.Size(k)), Tk.count(h, Rt.L(0n), Args(w, 0n), p, s, k, uw, loc0(h, w, 0n)), said.last(e, 0n, Some{k}, h, n, Tn.Wn(W.Size(k)), size.at(k, le))))
 
 # a later call: the number times the count
 # 2^m * 2^k
@@ -331,35 +330,36 @@ def prod.end(b: Bool, +j: Nat, +eb: {Nat.is_lt(j, 32n) == b : Bool}, +e: Nat, +n
         (%Equal.sym(U32, U.U(W.Size(j)), 0, size.big(j, eb)) : {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, Ts.Wu(_), Tn.Wn(0n)) == Some{True{}} : Maybe<&2, Bool>}; {==}),
         Tk.ret(r => Said(e, 0n, Some{j}, h, n, r), x, n, Rt.W(Nt.Wd.nil{}), ls, h, Nt.Wd.nil{}, Tk.imm(h, Nt.Wd.nil{}, ls), said.last(e, 0n, Some{j}, h, n, Nt.Wd.nil{}, big.when(Nat.is_lt(j, 32n), U32.from_nat(W.Size(j)), eb))))
 
-def flat.prod(+e: Nat, +n: Nat, +x: Ss.Fix, +h: Ss.Here, +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +le: Gc.Le(k, 31n), +ed: {Fl.Val.depth(v) == Some{k} : Maybe<&2, Nat>}) -> G(x, h, e, m, v, Nt.Wd.arr{p, s, k}, n, Prod.code()):
-  +w = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+def flat.prod(+e: Nat, +n: Nat, +x: Ss.Fix, +h: Ss.Here, +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +le: Gc.Le(k, 31n), +ed: {Fl.Val.depth(v) == Some{k} : Maybe<&2, Nat>}) -> G(x, h, e, m, v, Nt.Wd.arr{p, s, k, uw}, n, Prod.code()):
+  +w = {Nt.Wd.arr{p, s, k, uw} : Nt.Wd}
   %Equal.sym(Maybe<&2, Nat>, Fl.Val.depth(v), Some{k}, ed) : Said(e, m, _, h, n, Tk.Run(x, n, Prod.code(), Args(w, m), h))
   Tk.let(r => Said(e, m, Some{k}, h, n, r), x, n, Rt.Op.u32(Nt.Prim.u32_mul{}, Rt.L(1n), Sl.Exp.count(Rt.L(0n))), Prod.test(), Args(w, m), h, Tn.Wn(W.Size(Nat.add(m, k))),
-    Rk.exp.op(h, Nt.Op.prim{Nt.Prim.u32_mul{}}, Rt.L(1n), Sl.Exp.count(Rt.L(0n)), Args(w, m), Tn.Wn(W.Size(m)), Tn.Wn(W.Size(k)), Some{Tn.Wn(W.Size(Nat.add(m, k)))}, loc1(h, w, m), Tk.count(h, Rt.L(0n), Args(w, m), p, s, k, loc0(h, w, m)), op.mul(m, k, Tn.fits.pow(m, m.le(e, m, em)))),
+    Rk.exp.op(h, Nt.Op.prim{Nt.Prim.u32_mul{}}, Rt.L(1n), Sl.Exp.count(Rt.L(0n)), Args(w, m), Tn.Wn(W.Size(m)), Tn.Wn(W.Size(k)), Some{Tn.Wn(W.Size(Nat.add(m, k)))}, loc1(h, w, m), Tk.count(h, Rt.L(0n), Args(w, m), p, s, k, uw, loc0(h, w, m)), op.mul(m, k, Tn.fits.pow(m, m.le(e, m, em)))),
     prod.end(Nat.is_lt(Nat.add(m, k), 32n), Nat.add(m, k), {==}, e, n, x, h, w, m))
 
-def flat.of(m: Nat, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +le: Gc.Le(k, 31n),
-  +holds: Ss.Here.holds(h, Re.Tree.of(v), Nt.Wd.arr{p, s, k}), +t: W.Tr, +ist: Ss.T(W.Tr.is(k, t)), +ev: {v == W.Tr.val(t) : Fl.Val}, ih: Before(e, x, h, m)) -> G(x, h, e, m, v, Nt.Wd.arr{p, s, k}, n, Flat.code()):
+def flat.of(m: Nat, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +le: Gc.Le(k, 31n),
+  +holds: Ss.Here.holds(h, Re.Tree.of(v), Nt.Wd.arr{p, s, k, uw}), +t: W.Tr, +ist: Ss.T(W.Tr.is(k, t)), +ev: {v == W.Tr.val(t) : Fl.Val}, ih: Before(e, x, h, m)) -> G(x, h, e, m, v, Nt.Wd.arr{p, s, k, uw}, n, Flat.code()):
   match m:
     case 0n:
-      flat.first(e, n, x, h, v, p, s, k, le, (%Equal.sym(Fl.Val, v, W.Tr.val(t), ev) : {Fl.Val.depth(_) == Some{k} : Maybe<&2, Nat>}; Tv.depth(k, t, ist)))
+      flat.first(e, n, x, h, v, p, s, k, uw, le, (%Equal.sym(Fl.Val, v, W.Tr.val(t), ev) : {Fl.Val.depth(_) == Some{k} : Maybe<&2, Nat>}; Tv.depth(k, t, ist)))
     case 1n+(+q):
-      +w = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w = {Nt.Wd.arr{p, s, k, uw} : Nt.Wd}
       Tk.two(r => Said(e, 1n+q, Fl.Val.depth(v), h, n, r), x, n, False{}, Nt.Test.rel{Nt.Rel.eq{}}, Rt.L(1n), Rt.One(), Nt.Ins.ret{Sl.Exp.count(Rt.L(0n))}, Prod.code(), Args(w, 1n+q), h, Tn.Wn(W.Size(1n+q)), Tn.Wn(1n),
         loc1(h, w, 1n+q), Tk.imm(h, Tn.Wn(1n), Args(w, 1n+q)), one.no(q, Tn.fits.pow(1n+q, m.le(e, 1n+q, em))),
-        flat.prod(e, n, x, h, 1n+q, em, v, p, s, k, le, (%Equal.sym(Fl.Val, v, W.Tr.val(t), ev) : {Fl.Val.depth(_) == Some{k} : Maybe<&2, Nat>}; Tv.depth(k, t, ist))))
+        flat.prod(e, n, x, h, 1n+q, em, v, p, s, k, uw, le, (%Equal.sym(Fl.Val, v, W.Tr.val(t), ev) : {Fl.Val.depth(_) == Some{k} : Maybe<&2, Nat>}; Tv.depth(k, t, ist))))
 
 def flat(+e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), f: Tv.Flat(x, h, v, w), ih: Before(e, x, h, m)) -> G(x, h, e, m, v, w, n, Code()):
   match f:
-    case Tuple{+ds, Tuple{_, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+ew, Tuple{+sh, Tuple{+es, Tuple{+t, Tuple{_, Tuple{_, Tuple{+deep, Tuple{_, Tuple{+ea, Tuple{+ist, _}}}}}}}}}}}}}}}:
-      %Equal.sym(Nt.Wd, w, Nt.Wd.arr{p, s, k}, ew) : G(x, h, e, m, v, _, n, Code())
-      Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, True{}, Nt.Test.arr{}, Rt.L(0n), Flat.code(), Cell.code(), Args(Nt.Wd.arr{p, s, k}, m), h, Nt.Wd.arr{p, s, k}, loc0(h, Nt.Wd.arr{p, s, k}, m), {==},
-        flat.of(m, e, n, x, fine, h, live, em, v, good, p, s, k, Tv.deep.lt(k, deep), (%ew : Ss.Here.holds(h, Re.Tree.of(v), _); holds), t, ist, ea, ih))
+    case Tuple{+ds, Tuple{_, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+uw, Tuple{+ew, Tuple{+sh, Tuple{+es, Tuple{+t, Tuple{_, Tuple{_, Tuple{+deep, Tuple{_, Tuple{+ea, Tuple{+ist, _}}}}}}}}}}}}}}}}:
+      %Equal.sym(Nt.Wd, w, Nt.Wd.arr{p, s, k, uw}, ew) : G(x, h, e, m, v, _, n, Code())
+      Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, False{}, Tk.Node.test(), Rt.L(0n), Next.code(), Rest.code(), Args(Nt.Wd.arr{p, s, k, uw}, m), h, Nt.Wd.arr{p, s, k, uw}, loc0(h, Nt.Wd.arr{p, s, k, uw}, m), {==},
+        Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, True{}, Nt.Test.arr{}, Rt.L(0n), Flat.code(), Leaf.code(), Args(Nt.Wd.arr{p, s, k, uw}, m), h, Nt.Wd.arr{p, s, k, uw}, loc0(h, Nt.Wd.arr{p, s, k, uw}, m), {==},
+          flat.of(m, e, n, x, fine, h, live, em, v, good, p, s, k, uw, Tv.deep.lt(k, deep), (%ew : Ss.Here.holds(h, Re.Tree.of(v), _); holds), t, ist, ea, ih)))
 
 def view(+e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), i: Tv.View(x, h, v, w), ih: Before(e, x, h, m)) -> G(x, h, e, m, v, w, n, Code()):
   match i:
     case Inl{+deep}:
-      cell(e, n, x, fine, h, live, m, em, v, good, w, holds, deep, Tk.kind(h, v, w, term, good, deep, holds), ih)
+      cell.of(e, n, x, fine, h, live, m, em, v, term, good, w, holds, deep, Tk.kind(h, v, w, term, good, deep, holds), ih)
     case Inr{f}:
       flat(e, n, x, fine, h, live, m, em, v, good, w, holds, f, ih)
 

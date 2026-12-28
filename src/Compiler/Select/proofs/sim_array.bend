@@ -52,12 +52,12 @@ def live.most(-y: Rt.Layout, -q: Gc.Lim, +max: Nat, -r: Gc.Regs, +g: Hp.Eng, -ne
   heap.most(y, r, g, new, old, h)
 
 def fit.of(+f: Nt.Wd, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +top: Nat, +max: Nat, +a: Nat, +s: Nat, +k: Nat, +z: Gc.Tree, +hm: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +flat: A.Flat.is(f, es, max), one: A.Flat.is(f, ds, top), +h: A.Arr(ds, a, s, k, z)) ->
-  {Nt.Wd.fit(Nt.Wd.arr{a, s, k}) == Some{Nt.Wd.arr{a, s, k}} : Maybe<&2, Nt.Wd>}:
+  {Nt.Wd.fit(Nt.Wd.arr{a, s, k, False{}}) == Some{Nt.Wd.arr{a, s, k, False{}}} : Maybe<&2, Nt.Wd>}:
   Af.fit(f, es, max, a, s, k, z, hm, flat, (%Ao.dir.same(f, ds, es, top, max, one, flat) : A.Arr(_, a, s, k, z); h))
 
 # a flat array that is there has a word that fits
 def fit(+m: List<&2, Nt.Wd>, +max: Nat, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Gc.Tree, +hm: Gc.Le(max, U32.to_nat(Gc.Pages.most())), flats: Ah.Flats(m, max), dir: Ah.Dir.of(m, ds), +h: A.Arr(ds, a, s, k, z)) ->
-  {Nt.Wd.fit(Nt.Wd.arr{a, s, k}) == Some{Nt.Wd.arr{a, s, k}} : Maybe<&2, Nt.Wd>}:
+  {Nt.Wd.fit(Nt.Wd.arr{a, s, k, False{}}) == Some{Nt.Wd.arr{a, s, k, False{}}} : Maybe<&2, Nt.Wd>}:
   (+es, flat) = flats
   (+top, (_, one)) = dir
   +f = Nt.Mem.get(m, Nt.Flat.at())
@@ -81,21 +81,21 @@ def half.exp(h: Ss.Here, first: Bool, +l: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, 
 def Is.half(+first: Bool, +w: Nt.Wd, +x: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +pages: Nat) -> Data:
   Hp.Ex(Nt.Wd, v => Gc.And({Half.run(first, Some{w}, m, pages) == Some{v} : Maybe<&2, Nt.Wd>}, Ah.Holds(x, m, new, old, v)))
 
-def half.arr(k: Nat, +first: Bool, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +pages: Nat, +max: Nat, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +d: Bool, +zs: Gc.Tree, +x: Gc.Tree,
-  +hm: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +flats: Ah.Flats(m, max), +dir: Ah.Dir.of(m, ds), +h: A.Arr(ds, a, s, k, Gc.Tree.cell{Node(), d, zs}), +at: {Hp.Tree.at(zs, Af.Half.i(first)) == Some{x} : Maybe<&2, Gc.Tree>}) -> Is.half(first, Nt.Wd.arr{a, s, k}, x, m, new, old, pages):
+def half.arr(k: Nat, +first: Bool, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +pages: Nat, +max: Nat, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +u: Bool, +d: Bool, +zs: Gc.Tree, +x: Gc.Tree,
+  +hm: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +flats: Ah.Flats(m, max), +dir: Ah.Dir.of(m, ds), +h: A.Arr(ds, a, s, k, Gc.Tree.cell{Node(), d, zs}), +at: {Hp.Tree.at(zs, Af.Half.i(first)) == Some{x} : Maybe<&2, Gc.Tree>}) -> Is.half(first, Nt.Wd.arr{a, s, k, u}, x, m, new, old, pages):
   match k:
     case 0n:
-      K.zero.succ(Is.half(first, Nt.Wd.arr{a, s, 0n}, x, m, new, old, pages), 0n, K.succ.inj(0n, 1n, Equal.sym(Nat, 2n, 1n, Equal.cong(Nt.Cell, Nat, t => Cell.count(t), Node(), Ah.Cell.flat(0n), Ah.arr.kind(ds, a, s, 0n, Node(), d, zs, h)))))
+      K.zero.succ(Is.half(first, Nt.Wd.arr{a, s, 0n, u}, x, m, new, old, pages), 0n, K.succ.inj(0n, 1n, Equal.sym(Nat, 2n, 1n, Equal.cong(Nt.Cell, Nat, t => Cell.count(t), Node(), Ah.Cell.flat(0n), Ah.arr.kind(ds, a, s, 0n, Node(), d, zs, h)))))
     case 1n+(+p):
-      +v = {Nt.Wd.arr{a, Af.Half(p, s, first), p} : Nt.Wd}
+      +v = {Nt.Wd.arr{a, Af.Half(p, s, first), p, False{}} : Nt.Wd}
       +g = {(%at : A.Arr(ds, a, Af.Half(p, s, first), p, Maybe.default(&2, Gc.Tree, _, Gc.Tree.nil{})); Af.half(first, ds, a, s, p, Gc.Tree.cell{Node(), d, zs}, h)) : A.Arr(ds, a, Af.Half(p, s, first), p, x)}
-      (v, (Af.half.op(first, a, s, p, fit(m, max, ds, a, Af.Half(p, s, first), p, x, hm, flats, dir, g)), Ah.arr.in(x, m, new, old, ds, a, Af.Half(p, s, first), p, dir, g)))
+      (v, (Af.half.op(first, a, s, p, u, fit(m, max, ds, a, Af.Half(p, s, first), p, x, hm, flats, dir, g)), Ah.arr.in(x, m, new, old, ds, a, Af.Half(p, s, first), p, False{}, dir, g)))
 
 def half.flat(+first: Bool, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +pages: Nat, +max: Nat, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd, +x: Gc.Tree,
   +hm: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +flats: Ah.Flats(m, max), h: Ah.Flat(Gc.Tree.cell{Node(), d, zs}, m, w), +at: {Hp.Tree.at(zs, Af.Half.i(first)) == Some{x} : Maybe<&2, Gc.Tree>}) -> Is.half(first, w, x, m, new, old, pages):
-  (+ds, (+a, (+s, (+k, (e, (dir, r)))))) = h
-  %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a, s, k}, e) : Is.half(first, _, x, m, new, old, pages)
-  half.arr(k, first, m, new, old, pages, max, ds, a, s, d, zs, x, hm, flats, dir, r, at)
+  (+ds, (+a, (+s, (+k, (+u, (e, (dir, r))))))) = h
+  %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a, s, k, u}, e) : Is.half(first, _, x, m, new, old, pages)
+  half.arr(k, first, m, new, old, pages, max, ds, a, s, u, d, zs, x, hm, flats, dir, r, at)
 
 # Half of a cell
 # --------------
@@ -114,17 +114,17 @@ def load.exp(h: Ss.Here, +l: Nat, +i: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, g: {
     case Ss.Here{+m, +r, +e, +new, +old}:
       Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, y => Nt.Exp.load.run(m, Hp.Eng.pages(e), y, i), Nt.Wds.get(ls, l), Some{w}, g)
 
-def half.ptr(+h: Ss.Here, first: Bool, +d: Bool, +a: Nat) -> {Half.run(first, Some{Nt.Wd.ptr{Node(), d, a}}, Here.mem(h), Here.pages(h)) == Loads(h, Af.Half.i(first), Nt.Wd.ptr{Node(), d, a}) : Maybe<&2, Nt.Wd>}:
+def half.ptr(+h: Ss.Here, first: Bool, +d: Bool, +a: Nat, +u: Bool) -> {Half.run(first, Some{Nt.Wd.ptr{Node(), d, a, u}}, Here.mem(h), Here.pages(h)) == Loads(h, Af.Half.i(first), Nt.Wd.ptr{Node(), d, a, u}) : Maybe<&2, Nt.Wd>}:
   match first:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def half.point(+h: Ss.Here, +first: Bool, +d: Bool, +w: Nt.Wd, p: Hp.Ex(Nat, a => {w == Nt.Wd.ptr{Node(), d, a} : Nt.Wd})) -> {Half.run(first, Some{w}, Here.mem(h), Here.pages(h)) == Loads(h, Af.Half.i(first), w) : Maybe<&2, Nt.Wd>}:
-  (+a, e) = p
-  %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{Node(), d, a}, e) : {Half.run(first, Some{_}, Here.mem(h), Here.pages(h)) == Loads(h, Af.Half.i(first), _) : Maybe<&2, Nt.Wd>}
-  half.ptr(h, first, d, a)
+def half.point(+h: Ss.Here, +first: Bool, +d: Bool, +w: Nt.Wd, p: Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{Node(), d, a, u} : Nt.Wd}))) -> {Half.run(first, Some{w}, Here.mem(h), Here.pages(h)) == Loads(h, Af.Half.i(first), w) : Maybe<&2, Nt.Wd>}:
+  (+a, (+u, e)) = p
+  %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{Node(), d, a, u}, e) : {Half.run(first, Some{_}, Here.mem(h), Here.pages(h)) == Loads(h, Af.Half.i(first), _) : Maybe<&2, Nt.Wd>}
+  half.ptr(h, first, d, a, u)
 
 # e gives a word that holds x
 def Gives(+h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +x: Gc.Tree) -> Data:

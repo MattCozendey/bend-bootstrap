@@ -12,8 +12,9 @@ import ../solver_contract/spec.bend as Contract
 # What the solver reasons about (src/solver_contract/README.md, D). A world gives the bodies
 # of an instance's open defs. A constraint is a claim on a def of the instance:
 #
-# - Proven: some defs of the filled book, the def among them, are a book of their own in
-#   which each def is typed (src/Theory/impl.bend) and live (src/Theory/live.bend).
+# - Proven: the def is typed in the filled book (src/Theory/impl.bend), and live at its index
+#   there (src/Theory/live.bend). This says nothing of the defs that it names: each of them is
+#   proven, or not, by itself, so the found of a def needs a check of that def alone.
 # - True: the def's type, read as a statement, has no counterexample: no typed arguments at
 #   which it is an equation whose sides Eval takes to two different plain values.
 
@@ -126,13 +127,14 @@ def Defs.Good(ds: List<&2, Bk.Def>, i: Nat, rest: List<&2, Bk.Def>) -> Type:
     case Con{d, tail}:
       Sigma<Def.Good(ds, i, d), _ => Defs.Good(ds, 1n+i, tail)>
 
-# the defs of the names ks hold the def k, and are a book in which each def is good
+# the first def of the name k in the book ds is at the index i, and it is good there
 type Proven<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>> is Type:
   Proven{
-    ks: List<&2, List<&2, Word(8n)>>,
+    i: Nat,
     d: Bk.Def,
-    has: {Ev.Book.get(Defs.keep(ds, ks), k) == Some{d} : Maybe<Bk.Def>},
-    good: Defs.Good(Defs.keep(ds, ks), 0n, Defs.keep(ds, ks))
+    at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>},
+    first: {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>},
+    good: Def.Good(ds, i, d)
   }
 
 # True

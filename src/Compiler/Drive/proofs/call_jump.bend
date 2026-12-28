@@ -128,6 +128,8 @@ def jump.of(bd: Maybe<&2, Fc.Body>, stays: Bool, +k: List<&2, Word(8n)>, +e: Lis
       (hi, hd) = p
       Se.not.wrong(R.Act.is(Dr.St.jump.of(Some{Fc.Body{z, Cd.Def.fun{j, d, c}}}, stays, Dr.St{Dr.Run.code{Cd.Code.jump{k}, e}, fs, t, o}, k), x, env), R.Cx.at(x, 1n+n),
         (%Is.info.code(D.Env.book(R.Cx.env(x)), k, i, hi, z, Cd.Def.fun{j, d, c}, hd) : {R.Cx.at(x, 1n+n) == Cd.Step.jump(_, gs) : Cd.Step}; k1), w)
+    case Some{Fc.Body.rec{_, _}} _:
+      jump.tail(k, e, fs, t, o, x, env, r, n, h, xs, gs, a, k0, k1, w)
     case None{} _:
       jump.tail(k, e, fs, t, o, x, env, r, n, h, xs, gs, a, k0, k1, w)
 

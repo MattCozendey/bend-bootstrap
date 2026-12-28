@@ -37,7 +37,7 @@ def Ls(+ws: List<&2, Nt.Wd>, +a: Nat, +f: Nt.Fn, +xs: List<&2, Nt.Wd>) -> List<&
 def Collect(+k: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +a: Nat, +f: Nt.Fn, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Sp.Fn.run(k, Nt.Fn.rt{Sl.Rt.collect(n)}, List.append(&2, Nt.Wd, ws, [Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}]), s, fs)
 
-def collect.code(+k: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, +few: Sp.Le(n, 24n), +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n : Nat}, +a: Nat, +f: Nt.Fn, +s: Nt.State) ->
+def collect.code(+k: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, +few: Sp.Le(n, 40n), +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n : Nat}, +a: Nat, +f: Nt.Fn, +s: Nt.State) ->
   {Collect(k, n, ws, a, f, s, fs) == Nt.Ins.run(k, Code.all(n), Ls(ws, a, f, []), s, fs) : Nt.Res}:
   St.fun.code(Rt.Fun.collect(n), k, Ls(ws, a, f, []), s, fs, Fu.collect(y, fs, linked, n, few),
     (%Equal.sym(Nat, List.length(&2, Nt.Wd, Ls(ws, a, f, [])), 2n+n, Lo.len.two(ws, n, Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}, len)) : {Nat.is_eq(2n+n, _) == True{} : Bool}; K.eq.refl(n) : {Nat.is_eq(2n+n, List.length(&2, Nt.Wd, Ls(ws, a, f, []))) == True{} : Bool}))

@@ -41,7 +41,7 @@ def goods.app(bs: List<&2, Fl.Block>, +next: List<&2, Fl.Block>, +sg: Sigs(), +n
       (i, goods.app(rest, next, sg, ns, j, g))
 
 # the blocks of a code, of which the first one takes few values
-def blocks.good(r: Fa.Flat, -f: Nt.Fn, +n: Nat, +then: List<&2, Fl.Block>, +sg: Sigs(), +ns: Infos(), h: G.Nice(r, sg, ns), g: G.Goods(then, sg, ns), k: G.Ok(Nat.is_le(n, 23n))) -> G.Goods(Fa.Flat.blocks(r, f, n, then), sg, ns):
+def blocks.good(r: Fa.Flat, -f: Nt.Fn, +n: Nat, +then: List<&2, Fl.Block>, +sg: Sigs(), +ns: Infos(), h: G.Nice(r, sg, ns), g: G.Goods(then, sg, ns), k: G.Ok(Nat.is_le(n, 39n))) -> G.Goods(Fa.Flat.blocks(r, f, n, then), sg, ns):
   match r:
     case Fa.Flat{_, +bs, _}:
       (i, j) = h
@@ -192,7 +192,7 @@ def side.good(s: Nt.Side, d: Cd.Def, +ds: List<&2, Bool>, +sg: Sigs(), +ns: Info
   match s d:
     case Nt.Side.call{} Cd.Def.fun{+k, _, _}:
       +n = List.length(&2, Bool, ds)
-      ((K.le.trans(n, 19n, 23n, few, {==}), G.tree.good(k, Fa.Args.zip(ds, Fa.Atoms.levels(n, 0n)), n, sg, ns, zip.fit(ds, Fa.Atoms.levels(n, 0n), levels.fit(n, 0n)), f)), {==})
+      ((K.le.trans(n, 19n, 39n, few, {==}), G.tree.good(k, Fa.Args.zip(ds, Fa.Atoms.levels(n, 0n)), n, sg, ns, zip.fit(ds, Fa.Atoms.levels(n, 0n), levels.fit(n, 0n)), f)), {==})
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
       +o = {Nt.Home.def{Nt.Side.call{}, k} : Nt.Home}
       +env = Fa.Env.of([Fl.Atom.imm{Fl.Val.nil{}}])

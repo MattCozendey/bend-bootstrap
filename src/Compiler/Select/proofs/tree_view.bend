@@ -30,8 +30,8 @@ import ./tree_flow.bend as Tf
 # ---------
 
 def Flat(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +w: Nt.Wd) -> Data:
-  Hp.Ex(List<&2, A.Blk>, ds => K.P2(Nd.Flats(x, h, ds), Hp.Ex(Nat, p => Hp.Ex(Nat, s => Hp.Ex(Nat, k => K.P2({w == Nt.Wd.arr{p, s, k} : Nt.Wd},
-    Hp.Ex(A.Sh, sh => Hp.Ex(List<&2, A.Row()>, es => Hp.Ex(W.Tr, t => Fa.Opened(v, ds, p, s, k, sh, es, t))))))))))
+  Hp.Ex(List<&2, A.Blk>, ds => K.P2(Nd.Flats(x, h, ds), Hp.Ex(Nat, p => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Bool, u => K.P2({w == Nt.Wd.arr{p, s, k, u} : Nt.Wd},
+    Hp.Ex(A.Sh, sh => Hp.Ex(List<&2, A.Row()>, es => Hp.Ex(W.Tr, t => Fa.Opened(v, ds, p, s, k, sh, es, t)))))))))))
 
 # w is not a flat array
 def Deep(+w: Nt.Wd) -> Data:
@@ -44,8 +44,8 @@ def view.of(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)),
   match q:
     case Inl{no}:
       Inl{no}
-    case Inr{Tuple{+p, Tuple{+s, Tuple{+k, Tuple{ew, arr}}}}}:
-      Inr{(ds, (f, (p, (s, (k, (ew, Fa.open(x, h, ds, f, v, term, good, p, s, k, arr)))))))}
+    case Inr{Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{ew, arr}}}}}}:
+      Inr{(ds, (f, (p, (s, (k, (u, (ew, Fa.open(x, h, ds, f, v, term, good, p, s, k, arr))))))))}
 
 def view.at(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds)) -> View(x, h, v, w):
   view.of(x, h, v, term, good, w, ds, f, Nd.shape.here(h, Re.Tree.of(v), w, ds, Ss.Fix.max(x), Nd.flats.is(x, h, ds, f), Nd.flats.most(x, h, ds, f), Mk.tree.whole(v), holds))
@@ -67,7 +67,7 @@ def word.fit(u: U32) -> {Maybe.bind(&2, Nt.Wd, Nt.Wd, Some{Nt.Number.wd(Nt.Numbe
       {==}
 
 # the runtime's count of a flat array
-def count(+p: Nat, +s: Nat, +k: Nat, +y: Nt.Wd) -> {Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{p, s, k}, y) == Some{Tn.Wn(W.Size(k))} : Maybe<&2, Nt.Wd>}:
+def count(+p: Nat, +s: Nat, +k: Nat, +u: Bool, +y: Nt.Wd) -> {Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{p, s, k, u}, y) == Some{Tn.Wn(W.Size(k))} : Maybe<&2, Nt.Wd>}:
   word.fit(U.U(W.Size(k)))
 
 def depth(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t))) -> {Fl.Val.depth(W.Tr.val(t)) == Some{k} : Maybe<&2, Nat>}:

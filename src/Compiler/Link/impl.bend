@@ -1102,10 +1102,10 @@ def Members.zero(fs: List<&2, Func>, ms: Homes<Member>) -> Homes<Member>:
 # Labels
 # ------
 #
-# A label gets its number from the lowest 24 bits of its hash. Of the labels that have
+# A label gets its number from the lowest 22 bits of its hash. Of the labels that have
 # these bits in common, only the least one does: the others get small numbers, in the
 # order of their names. There is seldom one. The first 64 numbers are the runtime's, and
-# 2^26 - 1 is none.
+# 2^25 - 1 is none.
 
 # a label, and how many objects use it
 type Use is Data:
@@ -1130,7 +1130,7 @@ def Labels.others(ls: Labels) -> List<&2, List<&2, Word(8n)>>:
       os
 
 def Label.cell(h: U32) -> U32:
-  U32.and(h, 16777215)
+  U32.and(h, 4194303)
 
 # the labels with the bits c
 def Labels.at(ls: Labels, +c: U32) -> List<&2, Use>:
@@ -1226,13 +1226,14 @@ def Label.index.if(here: Bool, i: U32, more: Unit -> U32) -> U32:
     case False{}:
       more(Unit{})
 
-# the number of k when that of the first one of ks is i; 0 when it is none of them
+# the number of k: 2^23 and its place in ks, when the place of the first one is i; 0 when it is none
+# of them
 def Label.index(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +i: U32) -> U32:
   match ks:
     case Nil{}:
       0
     case Con{j, rest}:
-      Label.index.if(Sd.Name.is_eq(j, k), i, u => Label.index(rest, k, U32.inc(i)))
+      Label.index.if(Sd.Name.is_eq(j, k), U32.or(8388608, i), u => Label.index(rest, k, U32.inc(i)))
 
 def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
   match us:
@@ -1244,7 +1245,7 @@ def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
 # the number of the label k, whose hash is h
 def Label.number(h: U32, +k: List<&2, Word(8n)>, +ls: Labels) -> U32:
   +c = Label.cell(h)
-  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(33554432, c), u => Label.index(Labels.others(ls), k, 64))
+  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(4194304, c), u => Label.index(Labels.others(ls), k, 0))
 
 def Obj.labels(o: Ob.Obj) -> Nm.Trie<Ob.Place>:
   match o:
@@ -1404,12 +1405,30 @@ def Maybe.funcs(h: Nt.Home, o: Maybe<&2, Ob.Obj>, r: List<&2, Func>) -> List<&2,
     case None{}:
       r
 
+# whether the words of two Part.eight are the same
+def Eight.is_eq(a1: U32, b1: U32, c1: U32, d1: U32, e1: U32, f1: U32, g1: U32, h1: U32, a2: U32, b2: U32, c2: U32, d2: U32, e2: U32, f2: U32, g2: U32, h2: U32) -> Bool:
+  Bool.and(Bool.and(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2))),
+    Bool.and(Bool.and(U32.is_eq(e1, e2), U32.is_eq(f1, f2)), Bool.and(U32.is_eq(g1, g2), U32.is_eq(h1, h2))))
+
+def Half.is_eq(a1: U32, b1: U32, c1: U32, d1: U32, a2: U32, b2: U32, c2: U32, d2: U32) -> Bool:
+  Bool.and(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2)))
+
 # whether two parts are the same, the places of their names too
 def Part.is_eq(p: Ob.Part, q: Ob.Part) -> Bool:
   match p q:
     case Ob.Part.four{a} Ob.Part.four{b}:
       U32.is_eq(a, b)
+    case Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} Ob.Part.eight{a2, b2, c2, d2, e2, f2, g2, h2}:
+      Eight.is_eq(a1, b1, c1, d1, e1, f1, g1, h1, a2, b2, c2, d2, e2, f2, g2, h2)
+    case Ob.Part.half{a1, b1, c1, d1} Ob.Part.half{a2, b2, c2, d2}:
+      Half.is_eq(a1, b1, c1, d1, a2, b2, c2, d2)
+    case Ob.Part.pair{a1, b1} Ob.Part.pair{a2, b2}:
+      Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2))
     case Ob.Part.byte{a} Ob.Part.byte{b}:
+      U32.is_eq(a, b)
+    case Ob.Part.two{a} Ob.Part.two{b}:
+      U32.is_eq(a, b)
+    case Ob.Part.three{a} Ob.Part.three{b}:
       U32.is_eq(a, b)
     case Ob.Part.fn{s, a, u} Ob.Part.fn{t, b, v}:
       Same.if(Place.is_eq(a, b), x => Same.if(Nt.Side.is_eq(s, t), y => Nat.is_eq(u, v)))
@@ -2104,7 +2123,17 @@ def Parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
       True{}
     case Con{Ob.Part.four{a}, +ps2} Con{Ob.Part.four{b}, +qs2}:
       Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
+    case Con{Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1}, +ps2} Con{Ob.Part.eight{a2, b2, c2, d2, e2, f2, g2, h2}, +qs2}:
+      Same.if(Eight.is_eq(a1, b1, c1, d1, e1, f1, g1, h1, a2, b2, c2, d2, e2, f2, g2, h2), y => Parts.same(ps2, qs2, t, u))
+    case Con{Ob.Part.half{a1, b1, c1, d1}, +ps2} Con{Ob.Part.half{a2, b2, c2, d2}, +qs2}:
+      Same.if(Half.is_eq(a1, b1, c1, d1, a2, b2, c2, d2), y => Parts.same(ps2, qs2, t, u))
+    case Con{Ob.Part.pair{a1, b1}, +ps2} Con{Ob.Part.pair{a2, b2}, +qs2}:
+      Same.if(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.byte{a}, +ps2} Con{Ob.Part.byte{b}, +qs2}:
+      Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
+    case Con{Ob.Part.two{a}, +ps2} Con{Ob.Part.two{b}, +qs2}:
+      Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
+    case Con{Ob.Part.three{a}, +ps2} Con{Ob.Part.three{b}, +qs2}:
       Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.fn{r, p, x}, +ps2} Con{Ob.Part.fn{s, q, y}, +qs2}:
       Same.if(U32.is_eq(Ob.Rows.fn(r, p, x, t), Ob.Rows.fn(s, q, y, u)), z => Parts.same(ps2, qs2, t, u))
@@ -2325,7 +2354,7 @@ def Linked.fits(+l: Linked) -> Bool:
   Bool.and(Nt.Nat.fits(Nat.twice(5n, Linked.count(l))),
     Bool.and(Nt.Nat.fits(Nat.twice(5n, Linked.size(l))),
       Bool.and(Nt.Nat.fits(Nat.twice(11n, U32.to_nat(Linked.width(l)))),
-        Bool.and(Nt.Nat.fits(Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, Labels.others(Linked.labels(l))))), Total.fits(Linked.total(l))))))
+        Bool.and(Nt.Nat.fits(Nat.twice(9n, List.length(&2, List<&2, Word(8n)>, Labels.others(Linked.labels(l))))), Total.fits(Linked.total(l))))))
 
 # the numbers that the names of each home are, once for all of its functions
 def Trie.rows(t: Nm.Trie<Member>, +l: Linked) -> Nm.Trie<Ob.Rows>:

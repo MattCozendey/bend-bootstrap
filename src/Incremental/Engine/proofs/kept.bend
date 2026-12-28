@@ -220,7 +220,7 @@ def widths.ask(ws: List<&2, Fx.Width>, +k: U32, +x: Sh.Shelf, +js: Names(), +ls:
         e => widths.ask(rest, k, x, js, ls, xs, r, Con{Eg.Ask{js, ds, False{}}, done}, {==}, e))
 
 def group.ask(+k: U32, +x: Sh.Shelf, +js: Names(), +ls: Fx.Links, +xs: Asks(), +r: Rights(k, xs)) -> Group.Ok(Eg.Group.ask(k, x, js, ls, xs), k, Fx.Group.is_found(k, x, js, ls)):
-  widths.ask(Fx.Widths(), k, x, js, ls, xs, r, Nil{}, {==}, Unit{})
+  widths.ask(Fx.Widths.for(js), k, x, js, ls, xs, r, Nil{}, {==}, Unit{})
 
 # All groups
 # ----------
@@ -306,14 +306,15 @@ def kept.asks(ke: Eg.Kept, +k: U32, -t: Fg.Defs(), h: Kept.Ok(ke, t)) -> Every(k
       (_, e) = h
       asks.if(U32.is_eq(j, k), j, k, t, {==}, e)
 
-def told.answer(r: Eg.Told, -k: U32, -ls: Fg.Links(), +t: Fg.Defs(), -v: Bool, -w: Bool, e: {v == w : Bool}, a: Fg.Alike(Fx.Link, ls, Fx.Trie.links(t)), h: Told.Ok(r, k, v)) -> Answer.Ok(Eg.Told.answer(r, k, ls), t, w):
+def told.answer(r: Eg.Told, +w1: Bool, -w2: Bool, ew: {w1 == w2 : Bool}, -k: U32, -ls: Fg.Links(), +t: Fg.Defs(), -v1: Bool, -v2: Bool, ev: {v1 == v2 : Bool}, a: Fg.Alike(Fx.Link, ls, Fx.Trie.links(t)), h: Told.Ok(r, k, v1)) -> Answer.Ok(Eg.Told.answer(r, w1, k, ls), t, Bool.and(v2, w2)):
   match r:
     case Eg.Told{+ok, _}:
-      (o, ev) = h
-      (Equal.trans(Bool, ok, v, w, o, e), (a, ev))
+      (o, evs) = h
+      +eo = Equal.trans(Bool, ok, v1, v2, o, ev)
+      ((%eo : {Bool.and(ok, w1) == Bool.and(_, w2) : Bool}; %ew : {Bool.and(ok, w1) == Bool.and(ok, _) : Bool}; {==}), (a, evs))
 
 # FACT: a question with the kept answers gets the answer that it gets without them, and what is kept after it is right
-def kept.move(n: Nat, +js: Names(), +t: Fg.Defs(), +ke: Eg.Kept, -u: Fg.Defs(), +a: Fg.Alike(Fx.Link, Eg.Kept.links(ke, js, t), Fx.Trie.links(t)), h: Kept.Ok(ke, u)) -> Answer.Ok(Eg.Kept.move(n, js, t, ke), t, Fx.Found.if(n, x => t)):
+def kept.move(n: Nat, +js: Names(), +t: Fg.Defs(), +ke: Eg.Kept, -u: Fg.Defs(), +a: Fg.Alike(Fx.Link, Eg.Kept.links(ke, js, t), Fx.Trie.links(t)), h: Kept.Ok(ke, u)) -> Answer.Ok(Eg.Kept.move(n, js, t, ke), t, Bool.and(Fx.Found.if(n, x => t), Fx.Question.whole(Fx.Links.question(Fx.Trie.links(t))))):
   match n:
     case 0n:
       ({==}, (Unit{}, Unit{}))
@@ -321,5 +322,6 @@ def kept.move(n: Nat, +js: Names(), +t: Fg.Defs(), +ke: Eg.Kept, -u: Fg.Defs(), 
       +k = U32.from_nat(1n+p)
       +ls = Eg.Kept.links(ke, js, t)
       +as = Eg.Kept.asks(ke, k)
-      told.answer(Eg.Question.ask(Fx.Links.question(ls), k, as), k, ls, t, Fx.Question.is_found(k, Fx.Links.question(ls)), Fx.Question.is_found(k, Fx.Links.question(Fx.Trie.links(t))), Fg.links.found(k, ls, Fx.Trie.links(t), a), a,
-        question.ask(Fx.Links.question(ls), k, as, kept.asks(ke, k, u, h)))
+      +q = Fx.Links.question(ls)
+      told.answer(Eg.Question.ask(q, k, as), Fx.Question.whole(q), Fx.Question.whole(Fx.Links.question(Fx.Trie.links(t))), Fg.links.whole(ls, Fx.Trie.links(t), a), k, ls, t, Fx.Question.is_found(k, q), Fx.Question.is_found(k, Fx.Links.question(Fx.Trie.links(t))), Fg.links.found(k, ls, Fx.Trie.links(t), a), a,
+        question.ask(q, k, as, kept.asks(ke, k, u, h)))

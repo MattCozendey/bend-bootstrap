@@ -59,6 +59,7 @@ import ./plain_names.bend as Na
 import ./plain_walk.bend as Wa
 import ./plain_items.bend as It
 import ./plain_rt.bend as Pr
+import ./plain_distinct.bend as Pd
 import ./plain_fits.bend as Pt
 # the proofs of the laws below weight, few and start: nothing else imports them
 import ../../Flat/proofs/bytes_real.bend as Fw1
@@ -107,7 +108,8 @@ def linked.count(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Lk.Linked.count(Nb.Par
 
 # the program of rt and ps fits (plain_fits.bend)
 def program(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Nat, +q: Nat, +w: Nat, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool},
-  +f1: {Nat.is_le(Sz.Load(ps), Nat.mul(64n, s)) == True{} : Bool}, +f2: {Nat.is_le(Nat.mul(2n, Sz.Count(ps)), s) == True{} : Bool}, +f3: {Nat.is_le(Nat.mul(4n, Lb.Labs(ps)), s) == True{} : Bool}, +f4: {Nat.is_le(Na.Names(ps), Nat.mul(2n, s)) == True{} : Bool}, +f5: It.Lows(ps), +f6: Na.Defs(ps), +fk: {Nat.is_le(Sz.Large(Sz.Load(ps)), Nat.add(q, q)) == True{} : Bool},
+  +lab: {Nat.is_le(Nat.mul(8n, Lb.Len(Lk.Labels.others(Lk.Linked.labels(Nb.Parts.linked(rt, ps))))), Nat.add(Nat.mul(8n, Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt))), Nat.add(56n, s))) == True{} : Bool},
+  +f1: {Nat.is_le(Sz.Load(ps), Nat.mul(64n, s)) == True{} : Bool}, +f2: {Nat.is_le(Nat.mul(2n, Sz.Count(ps)), s) == True{} : Bool}, +f4: {Nat.is_le(Na.Names(ps), Nat.mul(2n, s)) == True{} : Bool}, +f5: It.Lows(ps), +f6: Na.Defs(ps), +fk: {Nat.is_le(Sz.Large(Sz.Load(ps)), Nat.add(q, q)) == True{} : Bool},
   +r1: {Nat.is_le(Lk.Obj.count(rt), 255n) == True{} : Bool}, +r2: {Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), 127n) == True{} : Bool}, +r3: Pt.Lows(rt), +fr: {Nat.is_le(So.Bodies.room(Oj.Obj.bs(rt)), q) == True{} : Bool}, +ew: {w == Pt.Heads() : Nat}, +hw: {N.fits(16n, w) == True{} : Bool}, +wq: {Nat.is_le(w, q) == True{} : Bool}, +hq: {Nat.is_le(5000n, q) == True{} : Bool}, +hv: {Nat.is_le(Pf.More(Fo.Few(Sz.Count(ps)), Sz.Count(ps)), Nat.mul(144n, q)) == True{} : Bool}, +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool}) ->
   {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}:
   +l = Nb.Parts.linked(rt, ps)
@@ -116,7 +118,7 @@ def program(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Nat, +q: Nat, +w: Nat, +new
   +ec = linked.count(rt, ps)
   +p = {Nw.paged.few(rt, ps, new, (%Equal.sym(Nat, Lk.Linked.count(Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps))), Sz.Count(ps), edited.count(rt, ps)) : {N.fits(27n, _) == True{} : Bool}; c27)) : St.Paged(d, St.Homes.of(ps), l)}
   +tl = Ml.linked.tail(l)
-  Pt.tests(d, l, rt, ps, s, q, w, Hs.deep(), {==}, tl, Kn.runtime.is(rt, ps), ec, Lb.others(rt, ps), new, p, f1, f2, f3, f4, f5, f6, fk, r1, r2, r3, fr, ew, hw, wq, hq, (%Equal.sym(Nat, Lk.Linked.count(l), Sz.Count(ps), ec) : {Nat.is_le(Pf.More(Fo.Few(_), _), Nat.mul(144n, q)) == True{} : Bool}; hv), hy,
+  Pt.tests(d, l, rt, ps, s, q, w, Hs.deep(), {==}, tl, Kn.runtime.is(rt, ps), ec, lab, new, p, f1, f2, f4, f5, f6, fk, r1, r2, r3, fr, ew, hw, wq, hq, (%Equal.sym(Nat, Lk.Linked.count(l), Sz.Count(ps), ec) : {Nat.is_le(Pf.More(Fo.Few(_), _), Nat.mul(144n, q)) == True{} : Bool}; hv), hy,
     W.facts(d, St.Homes.of(ps), l, G.edits.is(Nb.Parts.edits(ps), Nil{}, Unit{}), Hs.deep(), W.few.at(d, l, {==}, Pf.wide(l, (%Equal.sym(Nat, Lk.Linked.count(l), Sz.Count(ps), ec) : {N.fits(27n, _) == True{} : Bool}; c27))), tl, p))
 
 # The numbers
@@ -169,7 +171,7 @@ def heads.fit() -> {N.fits(16n, Pt.Heads()) == True{} : Bool}:
 # ------
 
 # rs: the functions of the runtime, which Bend must not evaluate
-def runtime(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +h: {Ss.Few(Oj.Funs.put(rs)) == True{} : Bool}, +m: {N.fits(16n, Sm.Funs.most(Oj.Funs.put(rs))) == True{} : Bool}) -> Pr.Small(Lk.Runtime.with(Ob.Obj.of(rs), Bd.Start.funs(Bd.Known.of(0n, ds)))):
+def runtime(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +h: {Ss.Few(Oj.Funs.put(rs)) == True{} : Bool}, +m: {Ss.Small(Sm.Funs.most(Oj.Funs.put(rs))) == True{} : Bool}) -> Pr.Small(Lk.Runtime.with(Ob.Obj.of(rs), Bd.Start.funs(Bd.Known.of(0n, ds)))):
   +kn = Bd.Known.of(0n, ds)
   +ns = {Nm.Trie.empty{} : Nm.Trie<Fc.Info>}
   +g = Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Bd.Known.sigs(kn))
@@ -185,7 +187,7 @@ def items.fit(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +e: Nat, +q: Nat
   +ps = Wb.Items.parts(qs, Nil{})
   +s = Pg.Form.size.defs(ds)
   +f1 = It.fit.load(ds, ps, f)
-  program(rt, ps, s, q, w, Wm.parts.once(qs, rt, o), f1, It.fit.count(ds, ps, f), It.fit.labs(ds, ps, f), It.fit.names(ds, ps, f), It.fit.lows(ds, ps, f), It.fit.defs(ds, ps, f), (%Equal.sym(Nat, q, Lk.Pages.half(e), eq) : {Nat.is_le(Sz.Large(Sz.Load(ps)), Nat.add(_, _)) == True{} : Bool}; large.le(e, Sz.Load(ps), s, q, he, e18, f1, hy)), Pr.small.count(rt, sm), Pr.small.labs(rt, sm), Pr.small.low(rt, sm), fr, ew, hw, wq, hq,
+  program(rt, ps, s, q, w, Wm.parts.once(qs, rt, o), Pd.others(rt, ds, qs, a), f1, It.fit.count(ds, ps, f), It.fit.names(ds, ps, f), It.fit.lows(ds, ps, f), It.fit.defs(ds, ps, f), (%Equal.sym(Nat, q, Lk.Pages.half(e), eq) : {Nat.is_le(Sz.Large(Sz.Load(ps)), Nat.add(_, _)) == True{} : Bool}; large.le(e, Sz.Load(ps), s, q, he, e18, f1, hy)), Pr.small.count(rt, sm), Pr.small.labs(rt, sm), Pr.small.low(rt, sm), fr, ew, hw, wq, hq,
     more.fit(Fo.Few(Sz.Count(ps)), Sz.Count(ps), e, q, he, Equal.cong(Nat, Nat, k => 3n+k, 18n, 1n+e, e18), eq, Pt.count.fits(Sz.Count(ps), s, q, It.fit.count(ds, ps, f), hy), {==}), hy)
 
 # what a walk of the book has: its state is the book
@@ -244,7 +246,7 @@ def Bytes(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
 
 # rs: the functions of the runtime, which no checker should evaluate. a: the most nodes, which
 # with 2^17 for the runtime are less than 2^26
-def module.of(+a: U32, +rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +h: {Ss.Few(Oj.Funs.put(rs)) == True{} : Bool}, +m: {N.fits(16n, Sm.Funs.most(Oj.Funs.put(rs))) == True{} : Bool}, +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(a)) == True{} : Bool}, c: {H32.carry(a, 131072) == False{} : Bool}, l: {U32.is_lt(U32.add(a, 131072), 67108864) == True{} : Bool}) ->
+def module.of(+a: U32, +rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +h: {Ss.Few(Oj.Funs.put(rs)) == True{} : Bool}, +m: {Ss.Small(Sm.Funs.most(Oj.Funs.put(rs))) == True{} : Bool}, +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(a)) == True{} : Bool}, c: {H32.carry(a, 131072) == False{} : Bool}, l: {U32.is_lt(U32.add(a, 131072), 67108864) == True{} : Bool}) ->
   {Bd.Book.module(Ob.Obj.of(rs), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == Some{Bytes(Ob.Obj.of(rs), ds)} : Maybe<&2, List<&2, Word(8n)>>}:
   +rt = Ob.Obj.of(rs)
   +kn = Bd.Known.of(0n, ds)

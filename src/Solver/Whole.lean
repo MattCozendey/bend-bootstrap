@@ -1,4 +1,5 @@
 import Solver.Laws
+import Solver.Compact
 import Shared.DataForm
 
 -- Whole
@@ -108,7 +109,8 @@ def Finds (r : List UInt8) (p : Nat) (bodies : List Term) : Prop :=
 -- The law
 -- -------
 
--- In some session of the module w, the host sent the bytes of a book, in any pieces, with its holes, and then any acts. The
+-- In some session of the module w, the host sent the compact bytes of a book (Compact.unpack gives the bytes that write
+-- gives for it, src/Solver/Compact.lean), in any pieces, with its holes, and then any acts. The
 -- edits among them made of it the book bk, with these holes. Then the host asked for the questions of a batch, and one of its
 -- pages has a found, with these bodies, for a question that asks for the def k. Any commands can stand before the book, and
 -- after the page. With no acts, bk and holes are what was sent
@@ -117,7 +119,7 @@ def FoundIn (B : Book) (w : List UInt8) (bk : Book) (holes : List String) (bodie
       (pages : List (List UInt8)) (page : List UInt8) (after rs : List (List UInt8)) (r : List UInt8) (p : Nat) (names : List String),
     let before := first ++ beginBook :: pieces.map moreBook ++ openBook fuel sentHoles :: acts.map Act.bytes ++ askBatch batch :: pages
     Serves B w (before ++ page :: after) rs ∧ (∀ c ∈ page :: pages, ∃ f a n m l, c = askPage f a n m l) ∧
-      pieces.flatten = write sent ∧ acts.foldl Act.on (sent.defs, sentHoles) = (bk.defs, holes) ∧
+      Compact.unpack pieces.flatten = some (write sent) ∧ acts.foldl Act.on (sent.defs, sentHoles) = (bk.defs, holes) ∧
       rs[before.length]? = some r ∧ Finds r p bodies ∧ batch[p]? = some names ∧ k ∈ names
 
 -- The whole book. When each def of it is found, from any sessions, all with the same bodies for the holes, then the book with

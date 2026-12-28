@@ -295,10 +295,28 @@ def «wholeVersion.U32.cmp» : Def :=
     (Term.Prj (Term.Mat "U32" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "U32" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.cmp") (Form.nat 32)) (Term.Var 1)) (Term.Var 0)) Term.Efq))) Term.Efq)) Term.Efq))) Term.Efq)),
     false⟩
 
+def «wholeVersion.U32.from__nat» : Def :=
+  ⟨"U32.from__nat",
+    (Term.All Quan.Q1 (Term.Ref "Nat") (Term.Ref "U32")),
+    (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Ref "U32.lit0") Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.Ref "U32.inc") (Term.App Quan.Q1 (Term.Ref "U32.from__nat") (Term.Var 0))) Term.Efq))) Term.Efq))),
+    false⟩
+
+def «wholeVersion.U32.inc» : Def :=
+  ⟨"U32.inc",
+    (Term.All Quan.Q1 (Term.Ref "U32") (Term.Ref "U32")),
+    (Term.Prj (Term.Mat "U32" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.inc") (Form.nat 32)) (Term.Var 0)) (Term.Lab "()"))) Term.Efq))) Term.Efq)),
+    false⟩
+
 def «wholeVersion.U32.is__eq» : Def :=
   ⟨"U32.is__eq",
     (Term.All Quan.Q1 (Term.Ref "U32") (Term.All Quan.Q1 (Term.Ref "U32") (Term.Ref "Bool"))),
     (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Cmp.is__eq") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.cmp") (Term.Var 1)) (Term.Var 0))))),
+    false⟩
+
+def «wholeVersion.U32.is__lt» : Def :=
+  ⟨"U32.is__lt",
+    (Term.All Quan.Q1 (Term.Ref "U32") (Term.All Quan.Q1 (Term.Ref "U32") (Term.Ref "Bool"))),
+    (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Cmp.is__lt") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.cmp") (Term.Var 1)) (Term.Var 0))))),
     false⟩
 
 def «wholeVersion.U32.is__zero» : Def :=
@@ -379,6 +397,24 @@ def «wholeVersion.U32.lit120» : Def :=
     (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 120) (Term.Lab "()"))),
     false⟩
 
+def «wholeVersion.U32.lit253» : Def :=
+  ⟨"U32.lit253",
+    (Term.Ref "U32"),
+    (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 253) (Term.Lab "()"))),
+    false⟩
+
+def «wholeVersion.U32.lit254» : Def :=
+  ⟨"U32.lit254",
+    (Term.Ref "U32"),
+    (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 254) (Term.Lab "()"))),
+    false⟩
+
+def «wholeVersion.U32.lit255» : Def :=
+  ⟨"U32.lit255",
+    (Term.Ref "U32"),
+    (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 255) (Term.Lab "()"))),
+    false⟩
+
 def «wholeVersion.U32.lit48» : Def :=
   ⟨"U32.lit48",
     (Term.Ref "U32"),
@@ -395,6 +431,12 @@ def «wholeVersion.U32.lit50» : Def :=
   ⟨"U32.lit50",
     (Term.Ref "U32"),
     (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 50) (Term.Lab "()"))),
+    false⟩
+
+def «wholeVersion.U32.lit6» : Def :=
+  ⟨"U32.lit6",
+    (Term.Ref "U32"),
+    (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 6) (Term.Lab "()"))),
     false⟩
 
 def «wholeVersion.U32.lit63» : Def :=
@@ -437,6 +479,12 @@ def «wholeVersion.U32.lit81» : Def :=
   ⟨"U32.lit81",
     (Term.Ref "U32"),
     (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 81) (Term.Lab "()"))),
+    false⟩
+
+def «wholeVersion.U32.lit8388608» : Def :=
+  ⟨"U32.lit8388608",
+    (Term.Ref "U32"),
+    (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 8388608) (Term.Lab "()"))),
     false⟩
 
 def «wholeVersion.U32.lit98» : Def :=
@@ -527,6 +575,12 @@ def «wholeVersion.Word.cmp.fin» : Def :=
   ⟨"Word.cmp.fin",
     (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Ref "Cmp") (Term.Ref "Cmp")))),
     (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Prj (Term.Mat "LT" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "LT") (Term.Lab "()")) Term.Efq) (Term.Mat "EQ" (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.cmp") (Term.Var 1)) (Term.Var 0)) Term.Efq) (Term.Mat "GT" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "GT") (Term.Lab "()")) Term.Efq) Term.Efq)))))),
+    false⟩
+
+def «wholeVersion.Word.inc» : Def :=
+  ⟨"Word.inc",
+    (Term.All Quan.Q1 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 0)) (Term.App Quan.Q1 (Term.Ref "Word") (Term.Var 1)))),
+    (Term.Prj (Term.Mat "Zero" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "WNil") (Term.Lab "()"))) Term.Efq) (Term.Mat "Succ" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "WCon" (Term.Prj (Term.Prj (Term.Mat "False" (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "WCon") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "True") (Term.Lab "()")) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()")))) Term.Efq))) Term.Efq) (Term.Mat "True" (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "WCon") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.inc") (Term.Var 1)) (Term.Var 0)) (Term.Lab "()")))) Term.Efq))) Term.Efq) Term.Efq)))) Term.Efq)) Term.Efq))) Term.Efq))),
     false⟩
 
 def «wholeVersion.Word.or» : Def :=
@@ -1879,18 +1933,6 @@ def «wholeVersion.Defs.fill» : Def :=
     (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Prj (Term.Mat "Def" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Def") (Term.Tup Quan.Q1 (Term.Var 6) (Term.Tup Quan.Q1 (Term.Var 5) (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "World.body") (Term.Var 1)) (Term.Var 0)) (Term.Var 6)) (Term.Var 4)) (Term.Tup Quan.Q1 (Term.Var 3) (Term.Lab "()")))))) (Term.Tup Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Defs.fill") (Term.Var 2)) (Term.Var 1)) (Term.Var 0)) (Term.Lab "()")))))) Term.Efq))) Term.Efq))))))))) Term.Efq))) Term.Efq))),
     false⟩
 
-def «wholeVersion.Defs.keep» : Def :=
-  ⟨"Defs.keep",
-    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")))),
-    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Prj (Term.Mat "Def" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Defs.keep.if") (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Names.has") (Term.Var 0)) (Term.Var 5))) (Term.Tup Quan.Q1 (Term.Lab "Def") (Term.Tup Quan.Q1 (Term.Var 5) (Term.Tup Quan.Q1 (Term.Var 4) (Term.Tup Quan.Q1 (Term.Var 3) (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))))))) (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Defs.keep") (Term.Var 1)) (Term.Var 0)))) Term.Efq))) Term.Efq))))))))) Term.Efq))) Term.Efq))),
-    false⟩
-
-def «wholeVersion.Defs.keep.if» : Def :=
-  ⟨"Defs.keep.if",
-    (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Ref "Def") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def"))))),
-    (Term.Prj (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()")))))) Term.Efq) (Term.Mat "False" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Var 0))) Term.Efq) Term.Efq))),
-    false⟩
-
 def «wholeVersion.Instance» : Def :=
   ⟨"Instance",
     (Term.Typ (Term.Lab "Q2")),
@@ -1936,7 +1978,7 @@ def «wholeVersion.Proven» : Def :=
 def «wholeVersion.Proven.arms» : Def :=
   ⟨"Proven.arms",
     (Term.All Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.All Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.All Quan.Q1 (Term.Enu ["Proven"]) (Term.Typ (Term.Lab "Q1"))))),
-    (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.Mat "Proven" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))) (Term.Sig Quan.Q1 (Term.Ref "Def") (Term.Sig Quan.Q1 (Term.Eql (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Book.get") (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Defs.keep") (Term.Var 3)) (Term.Var 1))) (Term.Var 2)) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q1")) (Term.Ref "Def"))) (Term.Sig Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Defs.Good") (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Defs.keep") (Term.Var 4)) (Term.Var 2))) (Term.Tup Quan.Q1 (Term.Lab "Zero") (Term.Lab "()"))) (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Defs.keep") (Term.Var 4)) (Term.Var 2))) (Term.Enu ["()"]))))) Term.Efq))),
+    (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.Mat "Proven" (Term.Sig Quan.Q1 (Term.Ref "Nat") (Term.Sig Quan.Q1 (Term.Ref "Def") (Term.Sig Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.get") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.Var 3)) (Term.Var 1)) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Def"))) (Term.Sig Quan.Q1 (Term.Eql (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Book.index") (Term.Var 4)) (Term.Var 3)) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Nat"))) (Term.Sig Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Def.Good") (Term.Var 5)) (Term.Var 3)) (Term.Var 2)) (Term.Enu ["()"])))))) Term.Efq))),
     false⟩
 
 def «wholeVersion.Question» : Def :=
@@ -1973,6 +2015,162 @@ def «wholeVersion.tag» : Def :=
   ⟨"tag",
     (Term.All Quan.Q1 (Term.Ref "Question") (Term.All Quan.Q1 (Term.Ref "Position") (Term.Ref "Tag"))),
     (Term.Prj (Term.Mat "Question" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Asked.tag") (Term.Var 2)) (Term.Var 0)) (Term.Var 1))) Term.Efq))))) Term.Efq)),
+    false⟩
+
+def «wholeVersion.compact_3a_Bytes» : Def :=
+  ⟨"compact_3a_Bytes",
+    (Term.Typ (Term.Lab "Q2")),
+    (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))),
+    false⟩
+
+def «wholeVersion.compact_3a_Mode» : Def :=
+  ⟨"compact_3a_Mode",
+    (Term.Typ (Term.Lab "Q2")),
+    (Term.Sig Quan.Q1 (Term.Enu ["compact_3a_Mode.idle", "compact_3a_Mode.tag", "compact_3a_Mode.ref"]) (Term.App Quan.Q1 (Term.Ref "compact_3a_Mode.arms") (Term.Var 0))),
+    false⟩
+
+def «wholeVersion.compact_3a_Mode.arms» : Def :=
+  ⟨"compact_3a_Mode.arms",
+    (Term.All Quan.Q1 (Term.Enu ["compact_3a_Mode.idle", "compact_3a_Mode.tag", "compact_3a_Mode.ref"]) (Term.Typ (Term.Lab "Q2"))),
+    (Term.Mat "compact_3a_Mode.idle" (Term.Enu ["()"]) (Term.Mat "compact_3a_Mode.tag" (Term.Sig Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)) (Term.Enu ["()"])) (Term.Mat "compact_3a_Mode.ref" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) Term.Efq))),
+    false⟩
+
+def «wholeVersion.compact_3a_Run» : Def :=
+  ⟨"compact_3a_Run",
+    (Term.Typ (Term.Lab "Q1")),
+    (Term.Sig Quan.Q1 (Term.Enu ["compact_3a_Run"]) (Term.App Quan.Q1 (Term.Ref "compact_3a_Run.arms") (Term.Var 0))),
+    false⟩
+
+def «wholeVersion.compact_3a_Run.arms» : Def :=
+  ⟨"compact_3a_Run.arms",
+    (Term.All Quan.Q1 (Term.Enu ["compact_3a_Run"]) (Term.Typ (Term.Lab "Q1"))),
+    (Term.Mat "compact_3a_Run" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q1")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Item"))) (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"]))) Term.Efq),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack» : Def :=
+  ⟨"compact_3a_Unpack",
+    (Term.Typ (Term.Lab "Q2")),
+    (Term.Sig Quan.Q1 (Term.Enu ["compact_3a_Unpack"]) (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.arms") (Term.Var 0))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.ROOM» : Def :=
+  ⟨"compact_3a_Unpack.ROOM",
+    (Term.Ref "U32"),
+    (Term.Ref "U32.lit8388608"),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.add» : Def :=
+  ⟨"compact_3a_Unpack.add",
+    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.All Quan.Q2 (Term.Ref "compact_3a_Bytes") (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")))),
+    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Var 2)) (Term.Var 0)) (Term.Tup Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.add") (Term.Var 1)) (Term.Var 0)) (Term.Lab "()"))))) Term.Efq))))) Term.Efq))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.arms» : Def :=
+  ⟨"compact_3a_Unpack.arms",
+    (Term.All Quan.Q1 (Term.Enu ["compact_3a_Unpack"]) (Term.Typ (Term.Lab "Q2"))),
+    (Term.Mat "compact_3a_Unpack" (Term.Sig Quan.Q1 (Term.Ref "compact_3a_Bytes") (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.Sig Quan.Q1 (Term.Ref "compact_3a_Mode") (Term.Enu ["()"]))))) Term.Efq),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.at» : Def :=
+  ⟨"compact_3a_Unpack.at",
+    (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Ref "compact_3a_Bytes") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes"))))),
+    (Term.Prj (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Lab "()"))))) Term.Efq) (Term.Mat "False" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Var 0))) Term.Efq) Term.Efq))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.book» : Def :=
+  ⟨"compact_3a_Unpack.book",
+    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q1")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")))),
+    (Term.Prj (Term.Mat "Some" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.Ref "Book.read") (Term.Var 0)) Term.Efq))) (Term.Mat "None" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()")) Term.Efq) Term.Efq))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.copy» : Def :=
+  ⟨"compact_3a_Unpack.copy",
+    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.All Quan.Q1 (Term.Ref "compact_3a_Bytes") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Unpack")))))),
+    (Term.Prj (Term.Mat "Some" (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Unpack") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Var 2)) (Term.Var 3)) (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.add") (Term.Var 0)) (Term.Var 3)) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Mode.idle") (Term.Lab "()")) (Term.Lab "()")))))) (Term.Lab "()")))))) Term.Efq))) (Term.Mat "None" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()"))))) Term.Efq) Term.Efq))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.empty» : Def :=
+  ⟨"compact_3a_Unpack.empty",
+    (Term.Ref "compact_3a_Run"),
+    (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Run") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()"))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()")) (Term.Lab "()")))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.end» : Def :=
+  ⟨"compact_3a_Unpack.end",
+    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.All Quan.Q1 (Term.Ref "compact_3a_Bytes") (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Unpack"))))),
+    (Term.Prj (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.ended") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.and") (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.one") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.run") (Term.Var 3)) (Term.Ref "compact_3a_Unpack.empty")))) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__lt") (Term.App Quan.Q1 (Term.Ref "U32.from__nat") (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.length") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.Var 0)))) (Term.Ref "compact_3a_Unpack.ROOM")))) (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Unpack") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 3) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()")))) (Term.Tup Quan.Q1 (Term.Var 2) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Mode.idle") (Term.Lab "()")) (Term.Lab "()"))))))))) Term.Efq))))) (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()")))) Term.Efq) Term.Efq))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.ended» : Def :=
+  ⟨"compact_3a_Unpack.ended",
+    (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Ref "compact_3a_Unpack") (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Unpack")))),
+    (Term.Prj (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()")))) Term.Efq) (Term.Mat "False" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()"))) Term.Efq) Term.Efq))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.go» : Def :=
+  ⟨"compact_3a_Unpack.go",
+    (Term.All Quan.Q1 (Term.Ref "compact_3a_Bytes") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Unpack")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Unpack")))),
+    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Var 0)) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "Some" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.go") (Term.Var 1)) (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.next") (Term.Var 0)) (Term.Var 2))) Term.Efq))) (Term.Mat "None" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()")) Term.Efq) Term.Efq))) Term.Efq))))) Term.Efq))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.idle» : Def :=
+  ⟨"compact_3a_Unpack.idle",
+    (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q1 (Term.Ref "Bool") (Term.All Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)) (Term.All Quan.Q1 (Term.Ref "compact_3a_Bytes") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Unpack")))))))))),
+    (Term.Prj (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q2 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Unpack") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()")))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Mode.idle") (Term.Lab "()")) (Term.Lab "()")))))) (Term.Lab "()")))))))))) Term.Efq) (Term.Mat "False" (Term.Mat "()" (Term.Prj (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q2 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.end") (Term.Var 0)) (Term.Var 2)) (Term.Var 1)))))))) Term.Efq) (Term.Mat "False" (Term.Mat "()" (Term.Prj (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Lam Quan.Q2 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Unpack") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Mode.ref") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()"))) (Term.Lab "()")))))) (Term.Lab "()")))))))) Term.Efq) (Term.Mat "False" (Term.Mat "()" (Term.Prj (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Unpack") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Mode.tag") (Term.Tup Quan.Q1 (Term.Var 3) (Term.Lab "()"))) (Term.Lab "()")))))) (Term.Lab "()"))))))) Term.Efq) (Term.Mat "False" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Unpack") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Var 2)) (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 3) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.zero") (Form.nat 8)) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()")))) (Term.Lab "()"))))) (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.add") (Term.Var 0)) (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 3) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.zero") (Form.nat 8)) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()")))) (Term.Lab "()"))))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Mode.idle") (Term.Lab "()")) (Term.Lab "()")))))) (Term.Lab "()"))))))) Term.Efq) Term.Efq))) Term.Efq) Term.Efq))) Term.Efq) Term.Efq))) Term.Efq) Term.Efq))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.index» : Def :=
+  ⟨"compact_3a_Unpack.index",
+    (Term.All Quan.Q1 (Term.Ref "Num") (Term.Ref "U32")),
+    (Term.Prj (Term.Mat "Num" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Var 1) Term.Efq))))) Term.Efq)),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.next» : Def :=
+  ⟨"compact_3a_Unpack.next",
+    (Term.All Quan.Q1 (Term.Ref "compact_3a_Unpack") (Term.All Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Unpack")))),
+    (Term.Prj (Term.Mat "compact_3a_Unpack" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Prj (Term.Mat "compact_3a_Mode.idle" (Term.Mat "()" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.idle") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.App Quan.Q1 (Term.Ref "Byte.to__u32") (Term.Var 0))) (Term.Ref "U32.lit253"))) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.App Quan.Q1 (Term.Ref "Byte.to__u32") (Term.Var 0))) (Term.Ref "U32.lit254"))) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.App Quan.Q1 (Term.Ref "Byte.to__u32") (Term.Var 0))) (Term.Ref "U32.lit255"))) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.App Quan.Q1 (Term.Ref "Byte.to__u32") (Term.Var 0))) (Term.Ref "U32.lit6"))) (Term.Var 0)) (Term.Var 3)) (Term.Var 2)) (Term.Var 1))) Term.Efq) Term.Efq) (Term.Mat "compact_3a_Mode.tag" (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Unpack") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Var 4)) (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()")))) (Term.Lab "()"))))) (Term.Tup Quan.Q1 (Term.Var 3) (Term.Tup Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.add") (Term.Var 2)) (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()")))) (Term.Lab "()"))))) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Mode.idle") (Term.Lab "()")) (Term.Lab "()")))))) (Term.Lab "()")))) Term.Efq) Term.Efq))) (Term.Mat "compact_3a_Mode.ref" (Term.Prj (Term.Prj (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Prj (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Mat "()" (Term.Mat "()" (Term.Mat "()" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.copy") (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "compact_3a_Unpack.part") (Term.App Quan.Q1 (Term.Ref "U32.to__nat") (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.index") (Term.App Quan.Q1 (Term.Ref "Num.next") (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word.zero") (Form.nat 8)) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()")))) (Term.Lab "()")))) (Term.Lab "()")))) (Term.Lab "()")))))))) (Term.Var 4))) (Term.Var 5)) (Term.Var 4)) (Term.Var 3))) Term.Efq) Term.Efq) Term.Efq) Term.Efq) Term.Efq) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Mat "()" (Term.Mat "()" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Unpack") (Term.Tup Quan.Q1 (Term.Var 7) (Term.Tup Quan.Q1 (Term.Var 6) (Term.Tup Quan.Q1 (Term.Var 5) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Mode.ref") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 4) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 3) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Var 2) (Term.Var 1)) (Term.Lab "()")))) (Term.Lab "()"))))) (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()"))))) (Term.Lab "()"))) (Term.Lab "()")))))) (Term.Lab "()")))) Term.Efq) Term.Efq) Term.Efq) Term.Efq)))))))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Mat "()" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Unpack") (Term.Tup Quan.Q1 (Term.Var 6) (Term.Tup Quan.Q1 (Term.Var 5) (Term.Tup Quan.Q1 (Term.Var 4) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Mode.ref") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 3) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Var 2) (Term.Var 1)) (Term.Lab "()"))))) (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()"))))) (Term.Lab "()"))) (Term.Lab "()")))))) (Term.Lab "()")))) Term.Efq) Term.Efq) Term.Efq)))))))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Unpack") (Term.Tup Quan.Q1 (Term.Var 5) (Term.Tup Quan.Q1 (Term.Var 4) (Term.Tup Quan.Q1 (Term.Var 3) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Mode.ref") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Tup Quan.Q1 (Term.Var 2) (Term.Var 1))) (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()"))))) (Term.Lab "()"))) (Term.Lab "()")))))) (Term.Lab "()")))) Term.Efq) Term.Efq)))))) Term.Efq))))))))))) Term.Efq)),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.of» : Def :=
+  ⟨"compact_3a_Unpack.of",
+    (Term.All Quan.Q1 (Term.Ref "compact_3a_Bytes") (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes"))),
+    (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.text") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.go") (Term.Var 0)) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Ref "compact_3a_Unpack.start") (Term.Lab "()")))))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.one» : Def :=
+  ⟨"compact_3a_Unpack.one",
+    (Term.All Quan.Q1 (Term.Ref "compact_3a_Run") (Term.Ref "Bool")),
+    (Term.Prj (Term.Mat "compact_3a_Run" (Term.Prj (Term.Prj (Term.Mat "Some" (Term.Prj (Term.Prj (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Mat "()" (Term.Mat "()" (Term.Prj (Term.Prj (Term.Mat "None" (Term.Mat "()" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "True") (Term.Lab "()")) Term.Efq) Term.Efq) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) Term.Efq)))))) Term.Efq) Term.Efq) Term.Efq) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) Term.Efq))) Term.Efq) Term.Efq)))))))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) Term.Efq))) Term.Efq)))))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) Term.Efq)))))))) Term.Efq)),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.part» : Def :=
+  ⟨"compact_3a_Unpack.part",
+    (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")))),
+    (Term.Lam Quan.Q2 (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()")) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.at") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Nat.is__eq") (Term.Var 2)) (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.length") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes")) (Term.Var 0)))) (Term.Var 1)) (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "compact_3a_Unpack.part") (Term.Var 2)) (Term.Var 0))) Term.Efq))))) Term.Efq)))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.read» : Def :=
+  ⟨"compact_3a_Unpack.read",
+    (Term.All Quan.Q1 (Term.Ref "compact_3a_Bytes") (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q1")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")))),
+    (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.book") (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.of") (Term.Var 0)))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.run» : Def :=
+  ⟨"compact_3a_Unpack.run",
+    (Term.All Quan.Q1 (Term.Ref "compact_3a_Bytes") (Term.All Quan.Q1 (Term.Ref "compact_3a_Run") (Term.Ref "compact_3a_Run"))),
+    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Var 0)) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.Prj (Term.Mat "compact_3a_Run" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Prj (Term.Mat "None" (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.run") (Term.Var 3)) (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Run") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 4) (Term.Lab "()"))) (Term.Lab "()"))))) Term.Efq)) Term.Efq) (Term.Mat "Some" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.run") (Term.Var 4)) (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Run") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Book.read.step") (Term.Var 0)) (Term.Var 1)) (Term.Var 5)) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()")) (Term.Lab "()"))))) Term.Efq)) Term.Efq))) Term.Efq))) (Term.Var 0)) (Term.Var 1)))))) Term.Efq)) Term.Efq))))) Term.Efq))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.start» : Def :=
+  ⟨"compact_3a_Unpack.start",
+    (Term.Ref "compact_3a_Unpack"),
+    (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Unpack") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "compact_3a_Mode.idle") (Term.Lab "()")) (Term.Lab "()")))))),
+    false⟩
+
+def «wholeVersion.compact_3a_Unpack.text» : Def :=
+  ⟨"compact_3a_Unpack.text",
+    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Unpack")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "compact_3a_Bytes"))),
+    (Term.Prj (Term.Mat "Some" (Term.Prj (Term.Prj (Term.Mat "compact_3a_Unpack" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Prj (Term.Prj (Term.Mat "compact_3a_Mode.idle" (Term.Mat "()" (Term.Mat "()" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Lab "()"))) Term.Efq) Term.Efq) Term.Efq) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()")) Term.Efq) Term.Efq)))))) Term.Efq) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()")) Term.Efq) Term.Efq)))))))))))) Term.Efq))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "None") (Term.Lab "()")))))),
     false⟩
 
 def «wholeVersion.Ask.read» : Def :=
@@ -2188,7 +2386,7 @@ def «wholeVersion.Sent.arms» : Def :=
 def «wholeVersion.Sent.next» : Def :=
   ⟨"Sent.next",
     (Term.All Quan.Q1 (Term.Ref "Sent") (Term.All Quan.Q1 (Term.Ref "Cmd") (Term.Ref "Sent"))),
-    (Term.Prj (Term.Mat "Sent.bytes" (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.Prj (Term.Mat "Cmd.begin" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.bytes") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()"))) Term.Efq) (Term.Mat "Cmd.more" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.bytes") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Var 1)) (Term.Var 0)) (Term.Lab "()"))) Term.Efq))) (Term.Mat "Cmd.open" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Sent.read") (Term.App Quan.Q1 (Term.Ref "Book.read") (Term.Var 2))) (Term.Var 0)) Term.Efq))))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Sent.bytes") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))))))))) Term.Efq))) (Term.Mat "Sent.book" (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.Prj (Term.Mat "Cmd.begin" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.bytes") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()"))) Term.Efq) (Term.Mat "Cmd.edit" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.book") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Instance.change") (Term.Var 1)) (Term.Var 0)) (Term.Lab "()"))) Term.Efq))) (Term.Mat "Cmd.ask" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.asked") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))))) Term.Efq))))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Sent.book") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))))))))) Term.Efq))) (Term.Mat "Sent.asked" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "Cmd.begin" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.bytes") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()"))) Term.Efq) (Term.Mat "Cmd.edit" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.book") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Instance.change") (Term.Var 3)) (Term.Var 0)) (Term.Lab "()"))) Term.Efq))) (Term.Mat "Cmd.ask" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.asked") (Term.Tup Quan.Q1 (Term.Var 4) (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))))) Term.Efq))))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Sent.asked") (Term.Tup Quan.Q1 (Term.Var 4) (Term.Tup Quan.Q1 (Term.Var 3) (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))))))))))) Term.Efq))))))) Term.Efq)))),
+    (Term.Prj (Term.Mat "Sent.bytes" (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.Prj (Term.Mat "Cmd.begin" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.bytes") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()"))) Term.Efq) (Term.Mat "Cmd.more" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.bytes") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Var 1)) (Term.Var 0)) (Term.Lab "()"))) Term.Efq))) (Term.Mat "Cmd.open" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Sent.read") (Term.App Quan.Q1 (Term.Ref "compact_3a_Unpack.read") (Term.Var 2))) (Term.Var 0)) Term.Efq))))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Sent.bytes") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))))))))) Term.Efq))) (Term.Mat "Sent.book" (Term.Prj (Term.Lam Quan.Q2 (Term.Mat "()" (Term.Prj (Term.Mat "Cmd.begin" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.bytes") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()"))) Term.Efq) (Term.Mat "Cmd.edit" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.book") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Instance.change") (Term.Var 1)) (Term.Var 0)) (Term.Lab "()"))) Term.Efq))) (Term.Mat "Cmd.ask" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.asked") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))))) Term.Efq))))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Sent.book") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))))))))) Term.Efq))) (Term.Mat "Sent.asked" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Mat "Cmd.begin" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.bytes") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()"))) Term.Efq) (Term.Mat "Cmd.edit" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.book") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Instance.change") (Term.Var 3)) (Term.Var 0)) (Term.Lab "()"))) Term.Efq))) (Term.Mat "Cmd.ask" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Sent.asked") (Term.Tup Quan.Q1 (Term.Var 4) (Term.Tup Quan.Q1 (Term.Var 1) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))))) Term.Efq))))) (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Sent.asked") (Term.Tup Quan.Q1 (Term.Var 4) (Term.Tup Quan.Q1 (Term.Var 3) (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))))))))))) Term.Efq))))))) Term.Efq)))),
     false⟩
 
 def «wholeVersion.Sent.read» : Def :=
@@ -2628,7 +2826,10 @@ def wholeVersion : List Def :=
    «wholeVersion.U32»,
    «wholeVersion.U32.arms»,
    «wholeVersion.U32.cmp»,
+   «wholeVersion.U32.from__nat»,
+   «wholeVersion.U32.inc»,
    «wholeVersion.U32.is__eq»,
+   «wholeVersion.U32.is__lt»,
    «wholeVersion.U32.is__zero»,
    «wholeVersion.U32.lit0»,
    «wholeVersion.U32.lit1»,
@@ -2642,9 +2843,13 @@ def wholeVersion : List Def :=
    «wholeVersion.U32.lit116»,
    «wholeVersion.U32.lit117»,
    «wholeVersion.U32.lit120»,
+   «wholeVersion.U32.lit253»,
+   «wholeVersion.U32.lit254»,
+   «wholeVersion.U32.lit255»,
    «wholeVersion.U32.lit48»,
    «wholeVersion.U32.lit49»,
    «wholeVersion.U32.lit50»,
+   «wholeVersion.U32.lit6»,
    «wholeVersion.U32.lit63»,
    «wholeVersion.U32.lit66»,
    «wholeVersion.U32.lit69»,
@@ -2652,6 +2857,7 @@ def wholeVersion : List Def :=
    «wholeVersion.U32.lit79»,
    «wholeVersion.U32.lit80»,
    «wholeVersion.U32.lit81»,
+   «wholeVersion.U32.lit8388608»,
    «wholeVersion.U32.lit98»,
    «wholeVersion.U32.lit99»,
    «wholeVersion.U32.or»,
@@ -2667,6 +2873,7 @@ def wholeVersion : List Def :=
    «wholeVersion.Word.Nil.arms»,
    «wholeVersion.Word.cmp»,
    «wholeVersion.Word.cmp.fin»,
+   «wholeVersion.Word.inc»,
    «wholeVersion.Word.or»,
    «wholeVersion.Word.shl»,
    «wholeVersion.Word.shl.put»,
@@ -2890,8 +3097,6 @@ def wholeVersion : List Def :=
    «wholeVersion.Def.Good»,
    «wholeVersion.Defs.Good»,
    «wholeVersion.Defs.fill»,
-   «wholeVersion.Defs.keep»,
-   «wholeVersion.Defs.keep.if»,
    «wholeVersion.Instance»,
    «wholeVersion.Instance.arms»,
    «wholeVersion.Instance.fill»,
@@ -2906,6 +3111,32 @@ def wholeVersion : List Def :=
    «wholeVersion.World.body.if»,
    «wholeVersion.question__at»,
    «wholeVersion.tag»,
+   «wholeVersion.compact_3a_Bytes»,
+   «wholeVersion.compact_3a_Mode»,
+   «wholeVersion.compact_3a_Mode.arms»,
+   «wholeVersion.compact_3a_Run»,
+   «wholeVersion.compact_3a_Run.arms»,
+   «wholeVersion.compact_3a_Unpack»,
+   «wholeVersion.compact_3a_Unpack.ROOM»,
+   «wholeVersion.compact_3a_Unpack.add»,
+   «wholeVersion.compact_3a_Unpack.arms»,
+   «wholeVersion.compact_3a_Unpack.at»,
+   «wholeVersion.compact_3a_Unpack.book»,
+   «wholeVersion.compact_3a_Unpack.copy»,
+   «wholeVersion.compact_3a_Unpack.empty»,
+   «wholeVersion.compact_3a_Unpack.end»,
+   «wholeVersion.compact_3a_Unpack.ended»,
+   «wholeVersion.compact_3a_Unpack.go»,
+   «wholeVersion.compact_3a_Unpack.idle»,
+   «wholeVersion.compact_3a_Unpack.index»,
+   «wholeVersion.compact_3a_Unpack.next»,
+   «wholeVersion.compact_3a_Unpack.of»,
+   «wholeVersion.compact_3a_Unpack.one»,
+   «wholeVersion.compact_3a_Unpack.part»,
+   «wholeVersion.compact_3a_Unpack.read»,
+   «wholeVersion.compact_3a_Unpack.run»,
+   «wholeVersion.compact_3a_Unpack.start»,
+   «wholeVersion.compact_3a_Unpack.text»,
    «wholeVersion.Ask.read»,
    «wholeVersion.Batch»,
    «wholeVersion.Batch.arms»,

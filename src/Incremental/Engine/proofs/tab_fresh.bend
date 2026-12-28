@@ -8,6 +8,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Compiler/Object/impl.bend as Ob
+import ../../../Compiler/Facts/impl.bend as Fx
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../../Compiler/Build/proofs/known.bend as Kn
@@ -19,10 +20,15 @@ import ./ops.bend as Op
 import ./tab_history.bend as Hi
 import ./tab_objects.bend as Oj
 import ./tab_books.bend as Bo
+import ./tab_types.bend as Ty
 
 # what the engine knows, with the fuel f
 def Held(f: Nat, +st: Eg.Engine) -> Bd.Known:
   Bd.Known{f, Ag.Sigs(st), Ag.Ifs(st), Bd.Known.found(Eg.Engine.known(st))}
+
+# what our solver says of the book ds
+def Fd(+ds: List<&2, Bk.Def>) -> Bool:
+  Bd.Known.found(Bd.Known.of(0n, ds))
 
 # Name by name
 # ------------
@@ -51,15 +57,17 @@ def sigs.all(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +ds: L
       Tuple{sig.same(h, n, ds, e, j), sigs.all(rest, h, n, ds, e)}
 
 def iface.same(+h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h), +k: List<&2, Word(8n)>) ->
-  {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds))) : Maybe<&2, Bd.Iface>}:
-  %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds))), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Tb.ifs.fresh(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds), k)) :
+  {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))) : Maybe<&2, Bd.Iface>}:
+  %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Tb.ifs.fresh(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds), k)) :
     {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == _ : Maybe<&2, Bd.Iface>}
-  %def.same(h, n, ds, e, k) : {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == Eg.Iface.of(_, Nv.Sigs.of(ds), Bd.Defs.of(ds)) : Maybe<&2, Bd.Iface>}
-  Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Oj.ifs.ok(h, n, k),
-    Oj.iface.local(Ag.Def.at(Op.run(h, n), k), k, Hi.named.ok(h, n, k), Ag.Sigs(Op.run(h, n)), Nv.Sigs.of(ds), Eg.Engine.defs(Op.run(h, n)), Bd.Defs.of(ds), sigs.all(Eg.Def.names(Ag.Def.at(Op.run(h, n), k)), h, n, ds, e),
-      Pr.at.same(Eg.Engine.defs(Op.run(h, n)), Bd.Defs.of(ds), k, defs.all(Eg.Prims.names(Eg.Engine.defs(Op.run(h, n)), k), h, n, ds, e))))
+  %def.same(h, n, ds, e, k) : {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == Eg.Iface.of(_, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)) : Maybe<&2, Bd.Iface>}
+  Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Oj.ifs.ok(h, n, k),
+    Equal.trans(Maybe<&2, Bd.Iface>, Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Fd(ds), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)),
+      Equal.cong(Bool, Maybe<&2, Bd.Iface>, x => Eg.Iface.of(Ag.Def.at(Op.run(h, n), k), x, Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Fd(ds), Ty.found.fresh(h, n, 0n, ds, e)),
+      Oj.iface.local(Ag.Def.at(Op.run(h, n), k), k, Hi.named.ok(h, n, k), Fd(ds), Ag.Sigs(Op.run(h, n)), Nv.Sigs.of(ds), Eg.Engine.defs(Op.run(h, n)), Bd.Defs.of(ds), sigs.all(Eg.Def.names(Ag.Def.at(Op.run(h, n), k)), h, n, ds, e),
+        Pr.at.same(Eg.Engine.defs(Op.run(h, n)), Bd.Defs.of(ds), k, defs.all(Eg.Prims.names(Eg.Engine.defs(Op.run(h, n)), k), h, n, ds, e)))))
 
-def ifs.all(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> K.Same(Bd.Iface, xs, Ag.Ifs(Op.run(h, n)), Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds))):
+def ifs.all(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> K.Same(Bd.Iface, xs, Ag.Ifs(Op.run(h, n)), Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))):
   match xs:
     case Nil{}:
       Unit{}
@@ -72,8 +80,8 @@ def ifs.all(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +ds: Li
 def made.if(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +nm: Hi.Named(d, k), +f: Nat, +s: Nt.Side, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Bd.Known.made(d, Held(f, Op.run(h, n)), s) == Bd.Known.made(d, Op.Fresh(f, ds), s) : Maybe<&2, Bd.Out>}:
   match d:
     case Some{+d0}:
-      Oj.made.local(Some{d0}, k, nm, Held(f, Op.run(h, n)), Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Op.Fresh(f, ds)), s, Bd.Known.out(Held(f, Op.run(h, n)), s, d0), {==},
-        sigs.all(Bd.Def.names(d0), h, n, ds, e), ifs.all(Bd.Out.names(Bd.Known.out(Held(f, Op.run(h, n)), s, d0)), h, n, ds, e), iface.same(h, n, ds, e, k))
+      Oj.made.local(Some{d0}, k, nm, Held(f, Op.run(h, n)), Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Op.Fresh(f, ds)), s, Bd.Known.out(Held(f, Op.run(h, n)), s, d0), {==},
+        sigs.all(Bd.Def.names(d0), h, n, ds, e), ifs.all(Bd.Out.names(Bd.Known.out(Held(f, Op.run(h, n)), s, d0)), h, n, ds, e), iface.same(h, n, ds, e, k), Ty.found.fresh(h, n, f, ds, e))
     case None{}:
       {==}
 
@@ -86,7 +94,7 @@ def made.same(+f: Nat, +s: Nt.Side, +k: List<&2, Word(8n)>, +h: Op.Ops(), +n: Op
 
 # FACT: and the same functions that start the program
 def start.same(+f: Nat, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Bd.Start.funs(Held(f, Op.run(h, n))) == Bd.Start.funs(Op.Fresh(f, ds)) : List<&2, Nt.Fun>}:
-  Kn.start.same(f, Ag.Sigs(Op.run(h, n)), Nv.Sigs.of(ds), Ag.Ifs(Op.run(h, n)), Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Bd.Known.found(Op.Fresh(f, ds)), sig.same(h, n, ds, e, Pg.Program.name.main()))
+  Kn.start.same(f, Ag.Sigs(Op.run(h, n)), Nv.Sigs.of(ds), Ag.Ifs(Op.run(h, n)), Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Bd.Known.found(Op.Fresh(f, ds)), sig.same(h, n, ds, e, Pg.Program.name.main()))
 
 # Fuel and runtime
 # ----------------

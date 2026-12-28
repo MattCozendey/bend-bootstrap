@@ -345,8 +345,9 @@ def Patt.go(n: Nat, t: T.Term) -> S.P(T.Term):
         return T.Arg{y, s}
     case 1n+_ T.End{}:
       S.P.pure(T.Term, T.End{})
-    case 1n+p T.Num{v}:
-      Patt.go(p, L.Lit.step(T.Num{v}))
+    # a literal stays one: the match takes one Succ of it at a time (Rows.take)
+    case 1n+_ T.Num{v}:
+      S.P.pure(T.Term, T.Num{v})
     case 1n+p T.Str{cs}:
       Patt.go(p, L.Lit.step(T.Str{cs}))
     case 1n+p T.Wrd{k, v}:

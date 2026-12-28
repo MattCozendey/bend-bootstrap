@@ -183,6 +183,8 @@ def Mask.size(m: Em.Mask) -> Nat:
       5n
     case Em.Mask.no_data{}:
       6n
+    case Em.Mask.no_u{}:
+      6n
 
 # n bytes, each of them 128
 def Fill(n: Nat, o: Ob.Out) -> Ob.Out:
@@ -208,8 +210,14 @@ def mask.more(m: Em.Mask, +o: Ob.Out) -> More(o, Ob.Out.mask(m, o), Mask.size(m)
     case Em.Mask.high{}:
       more.next(o, Fill(4n, o), Ob.Out.byte(112, Fill(4n, o)), 4n, 0n, 1n, 0n, fill.more(4n, o), byte.more(112, Fill(4n, o)))
     case Em.Mask.no_data{}:
-      more.next(o, Fill(4n, o), Ob.Out.byte(125, Ob.Out.byte(240, Fill(4n, o))), 4n, 0n, 2n, 0n, fill.more(4n, o),
-        more.next(Fill(4n, o), Ob.Out.byte(240, Fill(4n, o)), Ob.Out.byte(125, Ob.Out.byte(240, Fill(4n, o))), 1n, 0n, 1n, 0n, byte.more(240, Fill(4n, o)), byte.more(125, Ob.Out.byte(240, Fill(4n, o)))))
+      more.next(o, Fill(4n, o), Ob.Out.byte(117, Ob.Out.byte(240, Fill(4n, o))), 4n, 0n, 2n, 0n, fill.more(4n, o),
+        more.next(Fill(4n, o), Ob.Out.byte(240, Fill(4n, o)), Ob.Out.byte(117, Ob.Out.byte(240, Fill(4n, o))), 1n, 0n, 1n, 0n, byte.more(240, Fill(4n, o)), byte.more(117, Ob.Out.byte(240, Fill(4n, o)))))
+    case Em.Mask.no_u{}:
+      more.next(o, Ob.Out.byte(255, o), Ob.Out.byte(119, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))))), 1n, 0n, 5n, 0n, byte.more(255, o),
+        more.next(Ob.Out.byte(255, o), Ob.Out.byte(255, Ob.Out.byte(255, o)), Ob.Out.byte(119, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))))), 1n, 0n, 4n, 0n, byte.more(255, Ob.Out.byte(255, o)),
+        more.next(Ob.Out.byte(255, Ob.Out.byte(255, o)), Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o))), Ob.Out.byte(119, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))))), 1n, 0n, 3n, 0n, byte.more(255, Ob.Out.byte(255, Ob.Out.byte(255, o))),
+        more.next(Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o))), Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))), Ob.Out.byte(119, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))))), 1n, 0n, 2n, 0n, byte.more(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))),
+        more.next(Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))), Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o))))), Ob.Out.byte(119, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))))), 1n, 0n, 1n, 0n, byte.more(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o))))), byte.more(119, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))))))))))
 
 # Names
 # -----

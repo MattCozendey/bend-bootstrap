@@ -1,4 +1,4 @@
-import Solver.Whole.Reply
+import Solver.Whole.Unpack
 import Solver.Generated.Turns
 
 -- Found
@@ -292,7 +292,7 @@ theorem found_def {A : Book} {found readable whole : String} (hL : Laws B found 
   obtain ⟨n, hrep⟩ := hw cs after rs page r hs hg
   have hsent : ⟪"Sent.after" Q1 (⟪"Cmds.read" Q1 (mk B (Form.texts cs))⟫) Q1 (qCtor "Sent.bytes" [qCtor "Nil" []])⟫ =
       qCtor "Sent.asked" [mk B (instF bk.defs holes), mk B (batchF batch), mk B nothingF] := by
-    rw [← hcs]; exact sent_q hr hb ha fun c hc => hp c (.tail _ hc)
+    rw [← hcs]; exact sent_q hr (unpack_read hr hb) ha fun c hc => hp c (.tail _ hc)
   -- the reader reads the reply
   obtain ⟨d, hd, hT⟩ := hL.readable
   obtain ⟨f, hf0⟩ := Has.val (hT ▸ _root_.Has.ref hd)
@@ -347,11 +347,9 @@ theorem found_def {A : Book} {found readable whole : String} (hL : Laws B found 
 
 wreds! found_proven ["Proven", "Defs.count"] := [("all", cl "Found.Def" [(Q2, Var 0), (Q2, Var 1)])]
 
--- one def that is found, alone: it is right in some defs of the book
+-- one def that is found, alone: it is right in the filled book
 theorem found_one_of {A : Book} {found readable whole : String} (hL : Laws B found readable whole) (hr : Contains B reader) (hw : Replies A B w)
-    (h : FoundIn A w bk holes bodies k) :
-    ∃ ks d, Book.get (part (fill bk holes bodies) ks) k = some d ∧
-      Book.WellTyped (part (fill bk holes bodies) ks) ∧ Book.Live (part (fill bk holes bodies) ks) := by
+    (h : FoundIn A w bk holes bodies k) : DefRight (fill bk holes bodies) k := by
   obtain ⟨v, hv⟩ := found_def hL hr hw h
   obtain ⟨a, _, ha, _⟩ := sigma_inv (hv.to (found_proven.all _ _))
   exact proven_val (ds := (fill bk holes bodies).defs) ha

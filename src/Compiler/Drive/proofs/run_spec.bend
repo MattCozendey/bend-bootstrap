@@ -19,6 +19,7 @@ import ../../Face/impl.bend as Fc
 import ../../Flat/impl.bend as Fa
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
+import ../../Build/proofs/whole.bend as Bw
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
@@ -39,10 +40,10 @@ law run.sane:
 # What Build gives it for the side s of the def d, a def of the book ds.
 
 def Def.code(+ds: List<&2, Bk.Def>, d: Bk.Def) -> Cd.Def:
-  Nv.Def.code(Nv.Sigs.of(ds), d)
+  Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), d)
 
 def Defs.ifaces(+ds: List<&2, Bk.Def>) -> Nm.Trie<Bd.Iface>:
-  Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds))
+  Bd.Defs.ifaces(ds, Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))
 
 def Def.info(+ds: List<&2, Bk.Def>, d: Bk.Def) -> Fc.Info:
   Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Defs.ifaces(ds)))

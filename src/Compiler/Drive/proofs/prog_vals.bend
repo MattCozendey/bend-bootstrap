@@ -1017,6 +1017,40 @@ def pick.in(c: Maybe<&2, Bool>, +e: Fl.Val, +x: Fl.Atom, +y: Fl.Atom, +bk: Nm.Tr
     case None{}:
       {==}
 
+# a pair of the quantity Q2 is in the book as the same pair of the quantity Q1
+def whole.in(v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, i: Ok(v, bk, ps)) -> Ok(Fl.Val.whole(v), bk, ps):
+  match v:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
+      i
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
+      i
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+      i
+    case Fl.Val.lab{_}:
+      i
+    case Fl.Val.rfl{}:
+      i
+    case Fl.Val.opq{}:
+      i
+    case Fl.Val.ctor{_, _}:
+      i
+    case Fl.Val.nat{_}:
+      i
+    case Fl.Val.u32{_}:
+      i
+    case Fl.Val.word{_, _}:
+      i
+    case Fl.Val.odd{_}:
+      i
+    case Fl.Val.fun{_, _}:
+      i
+    case Fl.Val.exp{_, _}:
+      i
+    case Fl.Val.nil{}:
+      i
+    case Fl.Val.con{_, _}:
+      i
+
 def op.in(o: Fl.Op, +e: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(e, bk, ps), +g: R.True(H.Op.in(o, bk, ps))) -> R.True(May.in(Fl.Op.run(o, e), bk, ps)):
   match o:
     case Fl.Op.tup{+q, +a, +b}:
@@ -1037,6 +1071,8 @@ def op.in(o: Fl.Op, +e: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h
       pick.in(Fl.Rel.maybe(l, Fl.Atom.val(e, a), Fl.Atom.val(e, b)), e, x, y, bk, ps,
         atom.in(e, x, bk, ps, h, K.and.l(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps), g)),
         atom.in(e, y, bk, ps, h, K.and.r(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps), g)))
+    case Fl.Op.whole{+x}:
+      map.in(Fl.Atom.val(e, x), v => Fl.Val.whole(v), bk, ps, atom.in(e, x, bk, ps, h, g), +v => i => whole.in(v, bk, ps, i))
 
 # Arrays
 # ------

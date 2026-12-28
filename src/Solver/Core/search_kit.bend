@@ -20,7 +20,7 @@ import ./check.bend as Ch
 #   65536   the normal forms: 16384 places of 3 numbers
 #   131072  values of closed types: 64 places of 16 numbers
 #   262144  for each name of the book its first entry in the laws
-#   524288  the laws by the head of a side: 4 numbers each
+#   524288  the laws by the head of a side: 16 numbers each (Entry of search_law.bend), in 2^21 numbers in all
 
 type Q is Type:
   Q{s: S.St, m: Array<U32>}
@@ -327,12 +327,17 @@ def Reg.ways() -> U32:
 def Reg.near() -> U32:
   38
 
+# 1 when a hypothesis of the goal says that a variable that is below an argument of the goal is a constructor: then
+# Known of search_close.bend goes below the arguments of a call
+def Reg.subst() -> U32:
+  41
+
 # the mark of the last path in the classes
 def Reg.marks() -> U32:
   50
 
 def Limits(q: Q) -> Q:
-  Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(q, Reg.wide(), 2), Reg.pass(), 5000), Reg.most(), 420), Reg.tries(), 80), Reg.uses(), 100000), Reg.rounds(), 3), Reg.norm(), 1500), Reg.conv(), 3000), Reg.price(), 1), Reg.ways(), 24), Reg.near(), 300)
+  Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(q, Reg.wide(), 2), Reg.pass(), 5000), Reg.most(), 420), Reg.tries(), 30), Reg.uses(), 100000), Reg.rounds(), 3), Reg.norm(), 1500), Reg.conv(), 3000), Reg.price(), 1), Reg.ways(), 24), Reg.near(), 300)
 
 # Budgets
 # -------
@@ -417,7 +422,7 @@ def Norm(n: Nat, q: Q, +t: U32) -> Q & U32:
 # the normal form of t, or t when that takes too many steps
 def Q.norm(q: Q, +t: U32) -> Q & U32:
   On(Q & U32, Q.get(q, Reg.norm()), q => +most =>
-  On(Q & U32, Within(q, most, q => Norm(40n, q, t)), q => +r =>
+  On(Q & U32, Within(q, most, q => Norm(200n, q, t)), q => +r =>
   If(Q & U32, is_some(r), q,
     q => (q, r),
     q => On(Q & U32, Q.get(q, Reg.ask()), q => +ask =>
@@ -446,8 +451,8 @@ def Q.back(q: Q, n: U32) -> Q:
 # the terms that there are now stay for all checks that come
 def Q.stay(q: Q) -> Q:
   match q:
-    case Q{S.St{rows, left, S.Stay{heads, mask, weak, +n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, _, open}}}, m}:
-      Q{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, n, open}}}, m}
+    case Q{S.St{rows, left, S.Stay{heads, mask, weak, +n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, _, _, wera, open}}}, m}:
+      Q{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, n, n, 0, open}}}, m}
 
 # a term outside of the store. old: one of the book, or a leaf
 type Copy is Data:

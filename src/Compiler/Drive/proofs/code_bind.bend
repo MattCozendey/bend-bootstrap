@@ -21,6 +21,7 @@ import ./code_sym.bend as Sy
 import ./code_st.bend as St
 import ./code_step.bend as Sp
 import ./code_name.bend as Na
+import ./code_whole.bend as Wh
 # the laws of other packages that the proofs use are filled in these files
 import ./name_lit.bend as Nl
 
@@ -53,13 +54,13 @@ def code.tup(+x: R.Cx, +cx: Dr.Ctx, +q: Bk.Quan, +a: Cd.Atom, +b: Cd.Atom, +c2: 
   +h: R.StOk(Sp.at(Cd.Code.tup{q, a, b, c2}, e, fs, t, o), x, env, r, n), +hn: A.Sane(x, n)) -> A.Code.right(Cd.Code.tup{q, a, b, c2}, e, fs, t, o, cx, x, env):
   Sp.two.use(Cd.Code.tup{q, a, b, c2}, a, b, xs => gs => u => v => Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{q, u, v}), gs}}, e, fs, t, o, x, env, r, n, A.Code.right(Cd.Code.tup{q, a, b, c2}, e, fs, t, o, cx, x, env),
     h, Sp.fine.next(x, n, hn), xs => gs => {==},
-    xs => gs => u => v => p => l => k0 => d1 => d2 => s1 => s2 => k => Ki.let(R.True(Bool.and(Ks.Atom.is_term(R.Cx.defs(x), xs, a), Ks.Atom.is_term(R.Cx.defs(x), xs, b))), A.Code.right(Cd.Code.tup{q, a, b, c2}, e, fs, t, o, cx, x, env),
+    +xs => +gs => +u => +v => +p => +l => k0 => d1 => d2 => +s1 => +s2 => +k => Ki.let(R.True(Bool.and(Ks.Atom.is_term(R.Cx.defs(x), xs, a), Ks.Atom.is_term(R.Cx.defs(x), xs, b))), A.Code.right(Cd.Code.tup{q, a, b, c2}, e, fs, t, o, cx, x, env),
       Sp.takes.at(x, n, Cd.State{Cd.Code.tup{q, a, b, c2}, xs, gs}, k0, hn),
-      w => Na.named.next(Dr.Pair.named(q, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b)), Cd.Code.tup{q, a, b, c2}, e, fs, t, o, x, env, r, n, h, Cd.Val.tup{q, u, v},
+      w => Wh.tup.act(q, x, cx, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, s1, s2, Na.named.next(Dr.Pair.named(q, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b)), Cd.Code.tup{q, a, b, c2}, e, fs, t, o, x, env, r, n, h, Cd.Val.tup{q, u, v},
         A.pair.named(t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.tup{q, a, b, c2}, e}, fs, t, o, x, env, r, n, h), q, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b), u, v, s1, s2,
           holds.use(Cd.Atom.val(R.Cx.defs(x), xs, a), z => Ks.Val.is_term(z), u, d1, K.and.l(Ks.Atom.is_term(R.Cx.defs(x), xs, a), Ks.Atom.is_term(R.Cx.defs(x), xs, b), w)),
           holds.use(Cd.Atom.val(R.Cx.defs(x), xs, b), z => Ks.Val.is_term(z), v, d2, K.and.r(Ks.Atom.is_term(R.Cx.defs(x), xs, a), Ks.Atom.is_term(R.Cx.defs(x), xs, b), w))),
-        c2, e, gs, p, xs, l, k)))
+        c2, e, gs, p, xs, l, k))))
 
 def map.mk(-m: Maybe<&2, Cd.Val>, -g: Cd.Val -> Cd.Val, -y: Cd.Val, a: R.Is(m, y)) -> R.Is(D.Val.map(m, g), g(y)):
   %Equal.sym(Maybe<&2, Cd.Val>, m, Some{y}, a) : R.Is(D.Val.map(_, g), g(y))

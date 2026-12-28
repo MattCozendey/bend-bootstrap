@@ -11,6 +11,7 @@ import ./array.bend as Ar
 import ./places.bend as P
 import ./meaning.bend as Mg
 import ./known_terms.bend as K
+import ./sealed.bend as Se
 
 # A good state
 # ============
@@ -67,7 +68,7 @@ def Older(-c: Ctx, -t: U32) -> Data:
 type World is Data:
   World{
     book: Ar.Tree<S.Head>, bm: U32, defs: Ar.Tree<S.Def>, same: Ar.Tree<S.Same>, seen: Ar.Tree<U32>, log: Ar.Tree<U32>,
-    logged: U32, turn: U32, mark: U32, open: Bool}
+    logged: U32, turn: U32, mark: U32, top: U32, era: U32, open: Bool}
 
 type M is Data:
   M{
@@ -75,9 +76,9 @@ type M is Data:
 
 def wo(w: World) -> S.World:
   match w:
-    case World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
+    case World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
       S.World{
-        Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open}
+        Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open}
 
 def st(m: M) -> S.St:
   match m:
@@ -129,29 +130,54 @@ def M.w(m: M) -> World:
     case M{_, _, _, _, _, _, _, _, x}:
       x
 
+# the steps that a store of room rows has left after the text (impl.bend, St.refill)
+def M.fill(m: M, +room: U32) -> M:
+  match m:
+    case M{rows, heads, mask, weak, +n, g, new, left, w}:
+      M{rows, heads, mask, weak, n, g, new, Bool.pick(U32, U32.is_zero(left), 0, U32.sub(room, n)), w}
+
 def World.book(w: World) -> Ar.Tree<S.Head>:
   match w:
-    case World{x, _, _, _, _, _, _, _, _, _}:
+    case World{x, _, _, _, _, _, _, _, _, _, _, _}:
       x
 
 def World.defs(w: World) -> Ar.Tree<S.Def>:
   match w:
-    case World{_, _, x, _, _, _, _, _, _, _}:
+    case World{_, _, x, _, _, _, _, _, _, _, _, _}:
       x
 
 def World.same(w: World) -> Ar.Tree<S.Same>:
   match w:
-    case World{_, _, _, x, _, _, _, _, _, _}:
+    case World{_, _, _, x, _, _, _, _, _, _, _, _}:
       x
 
 def World.mark(w: World) -> U32:
   match w:
-    case World{_, _, _, _, _, _, _, _, x, _}:
+    case World{_, _, _, _, _, _, _, _, x, _, _, _}:
+      x
+
+def Head.r(h: S.Head) -> U32:
+  match h:
+    case S.Head{_, r}:
+      r
+
+# the place of the first row of a check
+def Mark(m: M) -> Nat:
+  U32.to_nat(World.mark(M.w(m)))
+
+def World.top(w: World) -> U32:
+  match w:
+    case World{_, _, _, _, _, _, _, _, _, x, _, _}:
+      x
+
+def World.era(w: World) -> U32:
+  match w:
+    case World{_, _, _, _, _, _, _, _, _, _, x, _}:
       x
 
 def World.open(w: World) -> Bool:
   match w:
-    case World{_, _, _, _, _, _, _, _, _, x}:
+    case World{_, _, _, _, _, _, _, _, _, _, _, x}:
       x
 
 # While there are steps
@@ -173,7 +199,7 @@ def New.ok(t: U32, a: U32, b: U32, c: U32) -> Bool:
 type Num<-k: Bool, -w: Mg.Rows, -i: U32> is Data:
   Num.none{e: {U32.is_zero(i) == True{} : Bool}}
   Num.some{
-    m: U32, a: U32, b: U32, c: U32, nz: {U32.is_zero(i) == False{} : Bool}, in: Mg.In<w, Mg.Ent{S.Ref.at(i), m, a, b, c}>,
+    m: U32, a: U32, b: U32, c: U32, nz: {U32.is_zero(i) == False{} : Bool}, in: Mg.In<w, Mg.Ent{Mg.Idx(i), m, a, b, c}>,
     km: {U32.shrn(m, 27n) == S.Ref.kind(i) : U32},
     lm: {S.Ref.loose(i) == U32.min(S.Mask.loose(m), 3) : U32},
     nw: {New.ok(i, a, b, c) == True{} : Bool},
@@ -185,26 +211,66 @@ def Parts.ok(k: Bool, +m: U32, a: U32, +b: U32, c: U32) -> Bool:
     Bool.or(k, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, c))))),
     Bool.or(Bool.not(U32.is_eq(U32.shrn(m, 27n), 24)), S.Ref.is_closed(b)))
 
+# the rows that stay (of the book and of its arena) and those of a check, in w: bit 31 of the place of an entry
+def Nb(w: Mg.Rows) -> Nat:
+  match w:
+    case Nil{}:
+      0n
+    case Con{Mg.Ent{i, _, _, _, _}, +rest}:
+      Bool.pick(Nat, Mg.Ref.is_new(i), Nb(rest), 1n+Nb(rest))
+
+def Nc(w: Mg.Rows) -> Nat:
+  match w:
+    case Nil{}:
+      0n
+    case Con{Mg.Ent{i, _, _, _, _}, +rest}:
+      Bool.pick(Nat, Mg.Ref.is_new(i), 1n+Nc(rest), Nc(rest))
+
+# the place of the next row after the rows rest: one of a check comes after the others of the check, from M on; one
+# that stays after the others that stay, from 1 on
+def PlaceN(+M: Nat, nw: Bool, +rest: Mg.Rows) -> Nat:
+  Bool.pick(Nat, nw, Nat.add(Nc(rest), M), 1n+Nb(rest))
+
+# its number: bit 31 for a row of a check
+def Place(+M: Nat, nw: Bool, +rest: Mg.Rows) -> U32:
+  Bool.pick(U32, nw, U32.or(U.U(Nat.add(Nc(rest), M)), 2147483648), U.U(1n+Nb(rest)))
+
+# the place of the next row of the store: k, a def is checked
+def Next(k: Bool, +M: Nat, +w: Mg.Rows) -> Nat:
+  Bool.pick(Nat, k, Nat.add(Nc(w), M), 1n+Nb(w))
+
+# the rows that stay
+def Base(w: Mg.Rows) -> Mg.Rows:
+  match w:
+    case Nil{}:
+      Nil{}
+    case Con{Mg.Ent{+i, +m, +a, +b, +c}, +rest}:
+      Bool.pick(Mg.Rows, Mg.Ref.is_new(i), Base(rest), Con{Mg.Ent{i, m, a, b, c}, Base(rest)})
+
+# a row that stays has parts and a chain that stay
+def Stays(+i: U32, a: U32, b: U32, c: U32, next: U32) -> Bool:
+  Bool.or(Mg.Ref.is_new(i), Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, next))))))
+
 # the row of the entry e, which comes after the rows of rest. R: what holds of those
-type Row.Ok<-k: Bool, -e: Mg.Ent, -rest: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -R: Data> is Data:
+type Row.Ok<-k: Bool, -M: Nat, -e: Mg.Ent, -rest: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -R: Data> is Data:
   Row.Ok{
     i: U32, m: U32, a: U32, b: U32, c: U32, next: U32, ee: {e == Mg.Ent{i, m, a, b, c} : Mg.Ent},
-    ei: {i == U.U(1n+List.length(&2, Mg.Ent, rest)) : U32},
-    at: {P.At(S.Row, rows, i) == S.Row{m, a, b, c, next} : S.Row}, op: {Parts.ok(k, m, a, b, c) == True{} : Bool},
-    nx: Num<k, all, next>, r: R}
+    ei: {i == Place(M, Mg.Ref.is_new(i), rest) : U32}, ea: {S.Ref.at(i) == U.U(PlaceN(M, Mg.Ref.is_new(i), rest)) : U32},
+    nz: {U32.is_zero(S.Ref.at(i)) == False{} : Bool}, at: {P.At(S.Row, rows, U.U(PlaceN(M, Mg.Ref.is_new(i), rest))) == S.Row{m, a, b, c, next} : S.Row}, op: {Parts.ok(k, m, a, b, c) == True{} : Bool},
+    bo: {Stays(i, a, b, c, next) == True{} : Bool}, nx: Num<k, all, next>, r: R}
 
-# the rows of the store hold the entries of w, one after the other from the place 1 on; and each chain goes on
-# to a row of all
-def Rows.Ok(-k: Bool, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>) -> Data:
+# the rows of the store hold the entries of w: those of a check one after the other from the place M on, the others
+# from the place 1 on; and each chain goes on to a row of all
+def Rows.Ok(-k: Bool, -M: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>) -> Data:
   match w:
     case Nil{}:
       Unit
     case Con{e, +rest}:
-      Row.Ok<k, e, rest, all, rows, Rows.Ok(k, rest, all, rows)>
+      Row.Ok<k, M, e, rest, all, rows, Rows.Ok(k, M, rest, all, rows)>
 
 # the same with a copy of w, for the proofs that go over it: elsewhere w is erased
-type Rows.Held<-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>> is Data:
-  Rows.Held{v: Mg.Rows, e: {v == w : Mg.Rows}, ok: Rows.Ok(k, v, v, rows)}
+type Rows.Held<-k: Bool, -M: Nat, -w: Mg.Rows, -rows: Ar.Tree<S.Row>> is Data:
+  Rows.Held{v: Mg.Rows, e: {v == w : Mg.Rows}, ok: Rows.Ok(k, M, v, v, rows)}
 
 # What the tables hold. g: the stamp of now
 # -----------------------------------------
@@ -230,6 +296,54 @@ type SameOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: M, -x
   SameOk.now{
     a: U32, b: U32, r: U32, e: {x == S.Same{g, a, b, r} : S.Same}, A: Bk.Term, B: Bk.Term,
     pa: Mg.Is<N, w, a, A>, pb: Mg.Is<N, w, b, B>, q: May<m, TD.ConvD<ds, A, B>>}
+
+# Facts of all defs (eval.bend, Facts)
+# ------------------------------------
+#
+# What a fact says holds in this book and in the book with a head for each opaque def (sealed.bend). The facts are in the upper half of each table, the check of one def in the lower one.
+
+# the entry that no fact wrote, or: r is the weak head of t
+type FactW<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Weak> is Data:
+  FactW.none{e: {x == S.Weak{0, 0, 0} : S.Weak}}
+  FactW.is{
+    s: U32, t: U32, r: U32, e: {x == S.Weak{s, t, r} : S.Weak}, nz: {U32.is_zero(s) == False{} : Bool}, T: Bk.Term, R: Bk.Term,
+    pt: Mg.Is<N, w, t, T>, pr: Mg.Is<N, w, r, R>, q: MF.Run<Se.Sealed(ds), T, R>, q2: MF.Run<ds, T, R>, tr: {Mg.Term.loose(R) == 0n : Nat},
+    nn: {Mg.Ref.is_new(U32.or(t, r)) == False{} : Bool}}
+  # a fact of another book, on a term that has no meaning in this one (a part of the book, part_cut.bend)
+  FactW.lost{
+    s: U32, t: U32, r: U32, e: {x == S.Weak{s, t, r} : S.Weak}, nz: {U32.is_zero(s) == False{} : Bool}, u: Mg.Unmeant<N, w, t>,
+    nn: {Mg.Ref.is_new(U32.or(t, r)) == False{} : Bool}}
+
+# the entry that no fact wrote, or: a and b convert
+type FactS<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Same> is Data:
+  FactS.none{e: {x == S.Same{0, 0, 0, 0} : S.Same}}
+  FactS.is{
+    s: U32, a: U32, b: U32, r: U32, e: {x == S.Same{s, a, b, r} : S.Same}, nz: {U32.is_zero(s) == False{} : Bool}, A: Bk.Term, B: Bk.Term,
+    pa: Mg.Is<N, w, a, A>, pb: Mg.Is<N, w, b, B>, q: TD.ConvD<Se.Sealed(ds), A, B>, q2: TD.ConvD<ds, A, B>,
+    nn: {Mg.Ref.is_new(U32.or(a, b)) == False{} : Bool}}
+  FactS.lost{
+    s: U32, a: U32, b: U32, r: U32, e: {x == S.Same{s, a, b, r} : S.Same}, nz: {U32.is_zero(s) == False{} : Bool}, u: Mg.Unmeant<N, w, a>,
+    nn: {Mg.Ref.is_new(U32.or(a, b)) == False{} : Bool}}
+  FactS.lost_b{
+    s: U32, a: U32, b: U32, r: U32, e: {x == S.Same{s, a, b, r} : S.Same}, nz: {U32.is_zero(s) == False{} : Bool}, u: Mg.Unmeant<N, w, b>,
+    nn: {Mg.Ref.is_new(U32.or(a, b)) == False{} : Bool}}
+
+# a check that keeps facts is one in the book with heads
+type Facts<-ds: List<&2, Bk.Def>, -x: World> is Data:
+  Facts.off{e: {Bool.or(World.open(x), U32.is_zero(World.era(x))) == True{} : Bool}}
+  Facts.on{e: {Se.Sealed(ds) == ds : List<&2, Bk.Def>}}
+
+# the table of weak heads: 2^20 of this check, then 2^20 facts
+type Weaks<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: M, -a: Ar.Tree<S.Weak>> is Data:
+  Weaks{
+    xs: Ar.Tree<S.Weak>, ys: Ar.Tree<S.Weak>, e: {a == Ar.Node{xs, ys} : Ar.Tree<S.Weak>}, sx: {P.Size(S.Weak, xs) == 1048576 : U32}, sy: {P.Size(S.Weak, ys) == 1048576 : U32},
+    near: Ar.All<S.Weak, h => WeakOk<N, ds, w, g, m, h>, xs>, far: Ar.All<S.Weak, h => FactW<N, ds, w, h>, ys>}
+
+# the table of comparisons: 2^19 of this check, then 2^19 facts; and which checks keep facts
+type Sames<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: M, -x: World> is Data:
+  Sames{
+    xs: Ar.Tree<S.Same>, ys: Ar.Tree<S.Same>, e: {World.same(x) == Ar.Node{xs, ys} : Ar.Tree<S.Same>}, sx: {P.Size(S.Same, xs) == 524288 : U32}, sy: {P.Size(S.Same, ys) == 524288 : U32},
+    near: Ar.All<S.Same, h => SameOk<N, ds, w, g, m, h>, xs>, far: Ar.All<S.Same, h => FactS<N, ds, w, h>, ys>, fo: Facts<ds, x>}
 
 # The defs
 # --------
@@ -261,6 +375,14 @@ type RuleOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, -v: Bk.Term, -f: U
     ef: {f == 6 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 11n) : Mg.Name}, ev: {v == K.Kt.nat() : Bk.Term},
     e1: Dep<N, ds, Mg.Names.go(K.Kt.names(), 12n), K.Kt.inc()>, e2: Dep<N, ds, Mg.Names.go(K.Kt.names(), 13n), K.Kt.step()>,
     e3: Dep<N, ds, Mg.Names.go(K.Kt.names(), 14n), K.Kt.u32(0n)>}
+  # Word.from_nat of Shared calls Word.zero and Word.inc
+  RuleOk.wnat{
+    ef: {f == 7 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 21n) : Mg.Name}, ev: {v == K.Kt.wnat() : Bk.Term},
+    e1: Dep<N, ds, Mg.Names.go(K.Kt.names(), 13n), K.Kt.step()>, e2: Dep<N, ds, Mg.Names.go(K.Kt.names(), 20n), K.Kt.wzero()>}
+  # Nat.divmod calls Nat.divmod.go
+  RuleOk.divmod{
+    ef: {f == 8 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 24n) : Mg.Name}, ev: {v == K.Kt.divmod() : Bk.Term},
+    e1: Dep<N, ds, Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>}
 
 # a term that a def may have: no index and no free variable
 def Closed(+T: Bk.Term) -> Bool:
@@ -372,19 +494,21 @@ type NamesOk<-N: Mg.Names> is Data:
 
 # what the check of the next def finds again: the rows w0 of the book with chains in them, and its finder and
 # defs, which speak of those rows alone. No term of a check takes a place of them: they end before mark
-type Based<-c: Ctx, -m: M> is Data:
+type Based<-c: Ctx, -w: Mg.Rows, -m: M> is Data:
   # no table has an entry, so that ds may get more defs
   Based.read{
     e: {Ctx.checks(c) == False{} : Bool}, fr: P.Full(S.Row, Ctx.d(c), M.rows(m)), eg: {M.g(m) == 1 : U32},
     zw: Ar.All<S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, M.weak(m)>,
     zs: Ar.All<S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, World.same(M.w(m))>,
     zb: Ar.All<S.Head, h => {h == S.Head{0, 0} : S.Head}, World.book(M.w(m))>,
-    uc: Uncut(Ctx.N(c))}
+    uc: Uncut(Ctx.N(c)),
+    # no row of a check, and none comes before them
+    mz: {Mark(m) == 0n : Nat}, nc: {Nc(w) == 0n : Nat}, ze: {World.era(M.w(m)) == 0 : U32}}
   Based.check{
     e: {Ctx.checks(c) == True{} : Bool}, fr: P.Full(S.Row, Ctx.d(c), M.rows(m)),
-    em: {World.mark(M.w(m)) == U.U(1n+List.length(&2, Mg.Ent, Ctx.w0(c))) : U32},
-    rk: Rows.Held<True{}, Ctx.w0(c), M.rows(m)>,
-    hb: Ar.All<S.Head, h => HeadOk<True{}, Ctx.w0(c), 1, h>, World.book(M.w(m))>,
+    # the next row of the arena, before the first one of a check; the book has no row of a check
+    et: {World.top(M.w(m)) == U.U(1n+Nb(w)) : U32}, tm: {Nat.is_le(1n+Nb(w), Mark(m)) == True{} : Bool}, b0: {Base(Ctx.w0(c)) == Ctx.w0(c) : Mg.Rows},
+    ob: Ar.All<S.Head, h => {Mg.Ref.is_new(S.Head.ref(h, 1)) == False{} : Bool}, World.book(M.w(m))>,
     dn: Nat, fd: P.Full(S.Def, dn, World.defs(M.w(m))), fn: {Nat.is_le(dn, 24n) == True{} : Bool},
     ln: {Nat.is_le(List.length(&2, Mg.Name, Ctx.N(c)), P.Pow(dn)) == True{} : Bool},
     de: DefsOk(Ctx.N(c), Ctx.ds(c), Ctx.w0(c), World.defs(M.w(m)), P.Pow(dn))}
@@ -395,7 +519,7 @@ type WorldOk<-k: Bool, -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: M, 
     dn: Nat, fd: P.Full(S.Def, dn, World.defs(x)), fn: {Nat.is_le(dn, 24n) == True{} : Bool},
     ln: {Nat.is_le(List.length(&2, Mg.Name, N), P.Pow(dn)) == True{} : Bool},
     de: DefsOk(N, ds, w, World.defs(x), P.Pow(dn)),
-    sa: Ar.All<S.Same, h => SameOk<N, ds, w, M.g(m), m, h>, World.same(x)>,
+    sa: Sames<N, ds, w, M.g(m), m, x>,
     so: {Bool.and(Shut(N), World.open(x)) == False{} : Bool}}
 
 # the store has 2^d rows
@@ -407,18 +531,18 @@ type Ok<-c: Ctx, -w: Mg.Rows, -m: M> is Data:
     no: NamesOk<Ctx.N(c)>, x0: Mg.Ext<Ctx.w0(c), w>,
     # the rows
     d: Nat, hd: Room<c, d>, fr: P.Full(S.Row, d, M.rows(m)),
-    rk: Rows.Held<Ctx.checks(c), w, M.rows(m)>,
-    en: {M.n(m) == U.U(1n+List.length(&2, Mg.Ent, w)) : U32},
+    rk: Rows.Held<Ctx.checks(c), Mark(m), w, M.rows(m)>,
+    en: {M.n(m) == U.U(Next(Ctx.checks(c), Mark(m), w)) : U32},
     # a new row for each step that is left
-    ro: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, w), U32.to_nat(M.left(m))), P.Pow(d)) == True{} : Bool},
+    ro: {Nat.is_le(Nat.add(Next(Ctx.checks(c), Mark(m), w), U32.to_nat(M.left(m))), P.Pow(d)) == True{} : Bool},
     hs: Ar.All<S.Head, h => HeadOk<Ctx.checks(c), w, M.g(m), h>, M.heads(m)>,
-    ws: Ar.All<S.Weak, h => WeakOk<Ctx.N(c), Ctx.ds(c), w, M.g(m), m, h>, M.weak(m)>,
+    ws: Weaks<Ctx.N(c), Ctx.ds(c), w, M.g(m), m, M.weak(m)>,
     # bit 31, or nothing while the book is read
     nw: {M.new(m) == Bool.pick(U32, Ctx.checks(c), 2147483648, 0) : U32},
     # only a check has the small finder, whose stamp has one after it
     gb: {Bool.or(Bool.not(U32.is_eq(M.mask(m), S.Mask.small())), Lt(M.g(m), 4294967290)) == True{} : Bool},
     mk: {Bool.or(Bool.not(U32.is_eq(M.mask(m), S.Mask.small())), Ctx.checks(c)) == True{} : Bool},
-    ml: Based<c, m>,
+    ml: Based<c, w, m>,
     wk: WorldOk<Ctx.checks(c), Ctx.N(c), Ctx.ds(c), w, m, M.w(m)>}
 
 # Steps
@@ -486,25 +610,26 @@ def ent_row(e: Mg.Ent, next: U32) -> S.Row:
     case Mg.Ent{_, m, a, b, c}:
       S.Row{m, a, b, c, next}
 
-def row_here(-k: Bool, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, ok: Rows.Ok(k, Con{Mg.Ent{i, m, a, b, c}, t}, all, rows)) -> Held<rows, i, m, a, b, c>:
+def row_here(-k: Bool, -M: Nat, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, ok: Rows.Ok(k, M, Con{Mg.Ent{i, m, a, b, c}, t}, all, rows)) -> Held<rows, S.Ref.at(i), m, a, b, c>:
   match ok:
-    case Row.Ok{i2, m2, a2, b2, c2, +next, +ee, ei, at, op, nx, r}:
+    case Row.Ok{+i2, m2, a2, b2, c2, +next, +ee, ei, +ea, nz, at, op, bo, nx, r}:
       Held{next,
-        (%Equal.sym(U32, i, i2, Equal.cong(Mg.Ent, U32, ent_i, Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee)) : {P.At(S.Row, rows, _) == S.Row{m, a, b, c, next} : S.Row};
-         %Equal.sym(S.Row, S.Row{m, a, b, c, next}, S.Row{m2, a2, b2, c2, next}, Equal.cong(Mg.Ent, S.Row, h => ent_row(h, next), Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee)) : {P.At(S.Row, rows, i2) == _ : S.Row};
+        (%Equal.sym(U32, i, i2, Equal.cong(Mg.Ent, U32, ent_i, Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee)) : {P.At(S.Row, rows, S.Ref.at(_)) == S.Row{m, a, b, c, next} : S.Row};
+         %Equal.sym(S.Row, S.Row{m, a, b, c, next}, S.Row{m2, a2, b2, c2, next}, Equal.cong(Mg.Ent, S.Row, h => ent_row(h, next), Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee)) : {P.At(S.Row, rows, S.Ref.at(i2)) == _ : S.Row};
+         %Equal.sym(U32, S.Ref.at(i2), U.U(PlaceN(M, Mg.Ref.is_new(i2), t)), ea) : {P.At(S.Row, rows, _) == S.Row{m2, a2, b2, c2, next} : S.Row};
          at)}
 
-def row_rest(-k: Bool, -h: Mg.Ent, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, ok: Rows.Ok(k, Con{h, t}, all, rows)) -> Rows.Ok(k, t, all, rows):
+def row_rest(-k: Bool, -M: Nat, -h: Mg.Ent, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, ok: Rows.Ok(k, M, Con{h, t}, all, rows)) -> Rows.Ok(k, M, t, all, rows):
   match ok:
-    case Row.Ok{i, m, a, b, c, next, ee, ei, at, op, nx, r}:
+    case Row.Ok{i, m, a, b, c, next, ee, ei, ea, nz, at, op, bo, nx, r}:
       r
 
-def row_held(-k: Bool, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, in: Mg.In<w, Mg.Ent{i, m, a, b, c}>, ok: Rows.Ok(k, w, all, rows)) -> Held<rows, i, m, a, b, c>:
+def row_held(-k: Bool, -M: Nat, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, in: Mg.In<w, Mg.Ent{i, m, a, b, c}>, ok: Rows.Ok(k, M, w, all, rows)) -> Held<rows, S.Ref.at(i), m, a, b, c>:
   match in:
     case Mg.In.here{t, eq}:
-      row_here(k, t, all, rows, i, m, a, b, c, (%eq : Rows.Ok(k, _, all, rows); ok))
+      row_here(k, M, t, all, rows, i, m, a, b, c, (%eq : Rows.Ok(k, M, _, all, rows); ok))
     case Mg.In.there{h, t, p, eq}:
-      row_held(k, t, all, rows, i, m, a, b, c, p, row_rest(k, h, t, all, rows, (%eq : Rows.Ok(k, _, all, rows); ok)))
+      row_held(k, M, t, all, rows, i, m, a, b, c, p, row_rest(k, M, h, t, all, rows, (%eq : Rows.Ok(k, M, _, all, rows); ok)))
 
 def view_st(m: M, -mm: U32, -a: U32, -b: U32, -c: U32) -> {S.View{S.St{Ar.arr(S.Row, M.rows(m)), M.left(m), S.Stay{Ar.arr(S.Head, M.heads(m)), M.mask(m), Ar.arr(S.Weak, M.weak(m)), M.n(m), M.g(m), M.new(m), wo(M.w(m))}}, mm, a, b, c} == S.View{st(m), mm, a, b, c} : S.View}:
   match m:
@@ -519,27 +644,27 @@ def row_view(+m: M, +t: U32, -mm: U32, -a: U32, -b: U32, -c: U32, h: Held<M.rows
       %Equal.sym(S.Row, P.At(S.Row, M.rows(m), S.Ref.at(t)), S.Row{mm, a, b, c, next}, e) : {S.View.of((Ar.arr(S.Row, M.rows(m)), _), M.left(m), S.Stay{Ar.arr(S.Head, M.heads(m)), M.mask(m), Ar.arr(S.Weak, M.weak(m)), M.n(m), M.g(m), M.new(m), wo(M.w(m))}) == S.View{st(m), mm, a, b, c} : S.View}
       view_st(m, mm, a, b, c)
 
-def rows_ok(-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, h: Rows.Held<k, w, rows>) -> Rows.Ok(k, w, w, rows):
+def rows_ok(-k: Bool, -M: Nat, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, h: Rows.Held<k, M, w, rows>) -> Rows.Ok(k, M, w, w, rows):
   match h:
     case Rows.Held{v, e, ok}:
-      %e : Rows.Ok(k, _, _, rows)
+      %e : Rows.Ok(k, M, _, _, rows)
       ok
 
-def ok_rows(-c: Ctx, -w: Mg.Rows, -m: M, ok: Ok<c, w, m>) -> Rows.Ok(Ctx.checks(c), w, w, M.rows(m)):
+def ok_rows(-c: Ctx, -w: Mg.Rows, -m: M, ok: Ok<c, w, m>) -> Rows.Ok(Ctx.checks(c), Mark(m), w, w, M.rows(m)):
   match ok:
     case Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
-      rows_ok(Ctx.checks(c), w, M.rows(m), rk)
+      rows_ok(Ctx.checks(c), Mark(m), w, M.rows(m), rk)
 
 # the row of a term, in a good state
 def view_is(-x: Ctx, -w: Mg.Rows, +m: M, ok: Ok<x, w, m>, +t: U32, -mm: U32, -a: U32, -b: U32, -c: U32, -T: Bk.Term, r: Mg.Rowed<w, t, mm, a, b, c, T>) -> {S.Row.view(st(m), t) == S.View{st(m), mm, a, b, c} : S.View}:
   match r:
     case Mg.Rowed{in, km, lm, cl, nf}:
-      row_view(m, t, mm, a, b, c, row_held(Ctx.checks(x), w, w, M.rows(m), S.Ref.at(t), mm, a, b, c, in, ok_rows(x, w, m, ok)))
+      row_view(m, t, mm, a, b, c, (%Mg.at_idx(t) : Held<M.rows(m), _, mm, a, b, c>; row_held(Ctx.checks(x), Mark(m), w, w, M.rows(m), Mg.Idx(t), mm, a, b, c, in, ok_rows(x, w, m, ok))))
 
 # while the book is read, no name is cut
 def read_uncut(-c: Ctx, -w: Mg.Rows, -m: M, ok: Ok<c, w, m>, hc: {Ctx.checks(c) == False{} : Bool}) -> Uncut(Ctx.N(c)):
   match ok:
-    case Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, Based.check{e, _, _, _, _, _, _, _, _, _}, _}:
+    case Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, Based.check{e, _, _, _, _, _, _, _, _, _, _}, _}:
       cut_open(Uncut(Ctx.N(c)), Ctx.checks(c), e, hc)
-    case Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, Based.read{_, _, _, _, _, _, uc}, _}:
+    case Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, Based.read{_, _, _, _, _, _, uc, _, _, _}, _}:
       uc

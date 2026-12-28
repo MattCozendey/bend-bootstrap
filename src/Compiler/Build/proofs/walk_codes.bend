@@ -66,8 +66,18 @@ def parts.len(ps: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs()) -> {F.len(Ob.Parts.b
       {==}
     case Con{Ob.Part.byte{+b}, +rest}:
       part.len(1n, rest, t, By.Put(b, r), r, {==}, parts.len(rest, t, By.Put(b, r)))
+    case Con{Ob.Part.two{+y}, +rest}:
+      part.len(2n, rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), r)), r, {==}, parts.len(rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), r))))
+    case Con{Ob.Part.three{+y}, +rest}:
+      part.len(3n, rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, 16n), r))), r, {==}, parts.len(rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, 16n), r)))))
+    case Con{Ob.Part.half{+y0, +y1, +y2, +y3}, +rest}:
+      part.len(16n, rest, t, Ob.Four(y3, Ob.Four(y2, Ob.Four(y1, Ob.Four(y0, r)))), r, {==}, parts.len(rest, t, Ob.Four(y3, Ob.Four(y2, Ob.Four(y1, Ob.Four(y0, r))))))
+    case Con{Ob.Part.pair{+y0, +y1}, +rest}:
+      part.len(8n, rest, t, Ob.Four(y1, Ob.Four(y0, r)), r, {==}, parts.len(rest, t, Ob.Four(y1, Ob.Four(y0, r))))
     case Con{Ob.Part.four{+w}, +rest}:
       part.len(4n, rest, t, Ob.Four(w, r), r, {==}, parts.len(rest, t, Ob.Four(w, r)))
+    case Con{Ob.Part.eight{+a, +b, +c, +d, +e, +f, +g, +h}, +rest}:
+      part.len(32n, rest, t, Ob.Four(h, Ob.Four(g, Ob.Four(f, Ob.Four(e, Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, r)))))))), r, {==}, parts.len(rest, t, Ob.Four(h, Ob.Four(g, Ob.Four(f, Ob.Four(e, Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, r))))))))))
     case Con{Ob.Part.fn{+s, +p, +u}, +rest}:
       +m = Ob.Leb4(Ob.Rows.fn(s, p, u, t), r)
       part.len(4n, rest, t, m, r, {==}, parts.len(rest, t, m))

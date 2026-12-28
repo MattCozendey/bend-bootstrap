@@ -98,6 +98,8 @@ def mask(k: C.Mask, -m: List<&2, Word(8n)>) -> R.Tok(Sd.Byte.from_u32(66), C.Mas
       {==}
     case C.Mask.no_data{}:
       {==}
+    case C.Mask.no_u{}:
+      {==}
 
 # the offset of an access of 8 bytes
 def memarg(-k: Sx.Wasm.Memarg -> Sx.Wasm.Instr, +o: U32, +m: List<&2, Word(8n)>) ->

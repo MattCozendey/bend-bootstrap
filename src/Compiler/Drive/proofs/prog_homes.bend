@@ -67,6 +67,8 @@ def Op.in(o: Fl.Op, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Bool:
       True{}
     case Fl.Op.pick{_, _, _, x, y}:
       Bool.and(Atom.in(x, bk, ps), Atom.in(y, bk, ps))
+    case Fl.Op.whole{x}:
+      Atom.in(x, bk, ps)
 
 def Code.in(c: Fl.Code, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Bool:
   match c:
@@ -215,6 +217,8 @@ def op.in(o: Fl.Op, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, F
       {==}
     case Fl.Op.pick{_, _, _, x, y}:
       both.in(x, y, r, bk, ps)
+    case Fl.Op.whole{x}:
+      atom.in(x, r, bk, ps)
 
 # Codes
 # -----

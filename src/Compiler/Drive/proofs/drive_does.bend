@@ -140,6 +140,8 @@ def fork.stop(f: Dr.Fork, -o: Fl.Code, -c: Fl.Code, -d: Fl.Code, -env: Fl.Val, -
       (e, k)
     case Dr.Fork.arm{_, _, _}:
       (e, k)
+    case Dr.Fork.num{_, _}:
+      (e, k)
 
 # w1, h1: the world and the choices after the first branch
 def fork.of(w: R.Way, r2: Dr.Driven, +f: Dr.Fork, +o: Fl.Code, +c: Fl.Code, +w1: Dr.World, -h1: Dr.Chooser, -t: Dr.Tpl, -lo: Nat, +cx: Dr.Ctx, +x: R.Cx, -q: Nat, +p: Fs.Prog, +env: Fl.Val, +fs: List<&2, Fl.Frame>,

@@ -25,6 +25,9 @@ type Body is Data:
   Body{z: Nat, d: Cd.Def}
   # a constant that has no cell
   Body.val{v: Fl.Val}
+  # the code of a def that calls itself, and how much it is: it goes only in place of a call
+  # that knows all its arguments, which decide each step
+  Body.rec{z: Nat, d: Cd.Def}
 
 # what a def of Base does with numbers
 type Does is Data:
@@ -707,19 +710,74 @@ def Copy.back(+k: List<&2, Word(8n)>) -> Bool:
 def Copy.is(k: List<&2, Word(8n)>) -> Bool:
   Maybe.is_some(&2, List<&2, Maybe<&2, Nt.Num>>, Copy.kinds(k))
 
-def Body.if(ok: Bool, copy: Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
+def Body.rec.fit(ok: Bool, z: Nat, d: Cd.Def) -> Maybe<&2, Body>:
+  match ok:
+    case True{}:
+      Some{Body.rec{z, d}}
+    case False{}:
+      None{}
+
+# at most how much code of a def that calls itself goes in place of a call, and how large its
+# term is
+def Body.rec.limit() -> Nat:
+  24n
+
+def Term.rec.limit() -> Nat:
+  48n
+
+def Body.rec.of(+d: Cd.Def) -> Maybe<&2, Body>:
+  +z = Def.size(d)
+  Body.rec.fit(Nat.is_le(z, Body.rec.limit()), z, d)
+
+def Body.rec.if(rec: Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
+  match rec:
+    case True{}:
+      Body.rec.of(d(Unit{}))
+    case False{}:
+      None{}
+
+# whether a part of t that runs names the def k
+def Term.has(t: Bk.Term, +k: List<&2, Word(8n)>) -> Bool:
+  match t:
+    case Bk.Term.Ref{j}:
+      Nm.Name.same(j, k)
+    case Bk.Term.Ann{x, _}:
+      Term.has(x, k)
+    case Bk.Term.Let{_, v, f}:
+      Term.has(v, k) || Term.has(f, k)
+    case Bk.Term.Min{a, b}:
+      Term.has(a, k) || Term.has(b, k)
+    case Bk.Term.Lam{_, f}:
+      Term.has(f, k)
+    case Bk.Term.App{_, f, x}:
+      Term.has(f, k) || Term.has(x, k)
+    case Bk.Term.Tup{_, a, b}:
+      Term.has(a, k) || Term.has(b, k)
+    case Bk.Term.Prj{h}:
+      Term.has(h, k)
+    case Bk.Term.Mat{_, h, m}:
+      Term.has(h, k) || Term.has(m, k)
+    case Bk.Term.Rwt{e, _, f}:
+      Term.has(e, k) || Term.has(f, k)
+    case _:
+      False{}
+
+# ok: the def goes in place of a call; else rec: it calls itself, and its term is small when that
+# call counts as any other
+def Body.pick(ok: Bool, copy: Bool, rec: Unit -> Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
   match ok:
     case True{}:
       Body.of(copy, d(Unit{}))
     case False{}:
-      None{}
+      Body.rec.if(rec(Unit{}), d)
 
 # what goes in place of a call of the def d, when something can
 def Def.body(+d: Bk.Def, code: Bk.Def -> Cd.Def) -> Maybe<&2, Body>:
   match d:
-    case Bk.Def{+k, t, +v, o}:
+    case Bk.Def{+k, +t, +v, +o}:
       +c = Copy.is(k)
-      Body.const(Term.const(v, False{}), u => Body.if(Bool.or(c, Nat.is_lt(0n, Term.left(v, k, Term.limit()))), c, z => code(Bk.Def{k, t, v, o})))
+      Body.const(Term.const(v, False{}), u => Body.pick(Bool.or(c, Nat.is_lt(0n, Term.left(v, k, Term.limit()))), c,
+        u => Bool.and(Nat.is_lt(0n, Term.left(v, Nil{}, Term.rec.limit())), Term.has(v, k)), z => code(Bk.Def{k, t, v, o})))
 
 # Chains
 #
@@ -749,35 +807,11 @@ def Term.is_chain(t: Bk.Term) -> Bool:
     case _:
       False{}
 
-# whether a part of t that runs names the def k
-def Term.has(t: Bk.Term, +k: List<&2, Word(8n)>) -> Bool:
-  match t:
-    case Bk.Term.Ref{j}:
-      Nm.Name.same(j, k)
-    case Bk.Term.Ann{x, _}:
-      Term.has(x, k)
-    case Bk.Term.Let{_, v, f}:
-      Term.has(v, k) || Term.has(f, k)
-    case Bk.Term.Min{a, b}:
-      Term.has(a, k) || Term.has(b, k)
-    case Bk.Term.Lam{_, f}:
-      Term.has(f, k)
-    case Bk.Term.App{_, f, x}:
-      Term.has(f, k) || Term.has(x, k)
-    case Bk.Term.Tup{_, a, b}:
-      Term.has(a, k) || Term.has(b, k)
-    case Bk.Term.Prj{h}:
-      Term.has(h, k)
-    case Bk.Term.Mat{_, h, m}:
-      Term.has(h, k) || Term.has(m, k)
-    case Bk.Term.Rwt{e, _, f}:
-      Term.has(e, k) || Term.has(f, k)
-    case _:
-      False{}
-
 # Info.c of the def k with the body v; b: what goes in place of its calls
 def Body.chain(b: Maybe<&2, Body>, v: Bk.Term, k: List<&2, Word(8n)>) -> Bool:
   match b:
+    case Some{Body.rec{_, _}}:
+      Term.has(v, k)
     case Some{_}:
       Term.is_chain(v)
     case None{}:

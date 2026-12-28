@@ -60,8 +60,8 @@ def real.one(f: Nt.Wd, +p: Nat, h: A.Is(Nt.Flat.ws(f), 0n, Nt.Wd.num{1n+p})) -> 
   match f h:
     case Nt.Wd.flat{_, _} _:
       {==}
-    case Nt.Wd.ptr{+t, +d, +a} h0:
-      zero.one(Real(Nt.Wd.ptr{t, d, a}), p, h0)
+    case Nt.Wd.ptr{+t, +d, +a, +uw1748} h0:
+      zero.one(Real(Nt.Wd.ptr{t, d, a, uw1748}), p, h0)
     case Nt.Wd.ctor{+k} h0:
       zero.one(Real(Nt.Wd.ctor{k}), p, h0)
     case Nt.Wd.odd{+k} h0:
@@ -94,8 +94,8 @@ def real.one(f: Nt.Wd, +p: Nat, h: A.Is(Nt.Flat.ws(f), 0n, Nt.Wd.num{1n+p})) -> 
       zero.one(Real(Nt.Wd.adr{a}), p, h0)
     case Nt.Wd.num{+n} h0:
       zero.one(Real(Nt.Wd.num{n}), p, h0)
-    case Nt.Wd.arr{+a, +s, +k} h0:
-      zero.one(Real(Nt.Wd.arr{a, s, k}), p, h0)
+    case Nt.Wd.arr{+a, +s, +k, +uw1749} h0:
+      zero.one(Real(Nt.Wd.arr{a, s, k, uw1749}), p, h0)
     case Nt.Wd.slot{+a, +n} h0:
       zero.one(Real(Nt.Wd.slot{a, n}), p, h0)
     case Nt.Wd.raw{+bs} h0:

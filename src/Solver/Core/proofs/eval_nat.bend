@@ -265,3 +265,64 @@ def nat(-ds: R.Ds, +k: Nat, b: Bodies<ds>, +q: Bk.Quan) -> R.Run(ds, Bk.Term.App
   match b:
     case Bodies{hf, hi, hw, hl}:
       nat_go(ds, k, hf, hi, hw, hl, q)
+
+# Word.from_nat of Shared
+# -----------------------
+
+def Zn() -> Mg.Name:
+  K.Nm([87, 111, 114, 100, 46, 122, 101, 114, 111])
+
+def Wf() -> Mg.Name:
+  K.Nm([83, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 51, 97, 95, 87, 111, 114, 100, 46, 102, 114, 111, 109, 95, 95, 110, 97, 116])
+
+# Word.zero(n) is the word of n bits of 0
+def wzero_go(-ds: R.Ds, n: Nat, +h: Nu.Has<ds, Zn(), K.Kt.wzero()>, +q: Bk.Quan) -> R.Run(ds, Bk.Term.App{q, Bk.Term.Ref{Zn()}, Nu.Sucs(n, Nu.Zero())}, K.Kt.word(n, 0n)):
+  match n:
+    case 0n:
+      +f = Cons(False{}, Bk.Term.App{Q1(), Bk.Term.Ref{Zn()}, Bk.Term.Var{0n}})
+      R.trans(ds, Bk.Term.App{q, Bk.Term.Ref{Zn()}, Nu.Zero()}, Bk.Term.App{q, K.Kt.wzero(), Nu.Zero()}, K.Kt.word(0n, 0n), Nu.call(ds, Zn(), K.Kt.wzero(), h, {==}, q, Nu.Zero()),
+        Nu.case_zero(ds, q, K.Kt.word(0n, 0n), Nu.Arm(Q1(), f)))
+    case 1n++p:
+      +f = Cons(False{}, Bk.Term.App{Q1(), Bk.Term.Ref{Zn()}, Bk.Term.Var{0n}})
+      +x = Nu.Sucs(p, Nu.Zero())
+      R.trans(ds, Bk.Term.App{q, Bk.Term.Ref{Zn()}, Nu.Suc(x)}, Bk.Term.App{q, K.Kt.wzero(), Nu.Suc(x)}, K.Kt.word(1n+p, 0n), Nu.call(ds, Zn(), K.Kt.wzero(), h, {==}, q, Nu.Suc(x)),
+        R.trans(ds, Bk.Term.App{q, K.Kt.wzero(), Nu.Suc(x)}, Cons(False{}, Bk.Term.App{Q1(), Bk.Term.Ref{Zn()}, x}), K.Kt.word(1n+p, 0n), Nu.case_suc(ds, q, K.Kt.word(0n, 0n), Q1(), f, x),
+          cons_run(ds, False{}, Bk.Term.App{Q1(), Bk.Term.Ref{Zn()}, x}, K.Kt.word(p, 0n), wzero_go(ds, p, h, Q1()))))
+
+# the bodies that Word.from_nat rests on
+type WBodies<-ds: R.Ds> is Data:
+  WBodies{hf: Nu.Has<ds, Wf(), K.Kt.wnat()>, hw: Nu.Has<ds, Wn(), K.Kt.step()>, hz: Nu.Has<ds, Zn(), K.Kt.wzero()>}
+
+# the arm of a successor, with the width N under its binder
+def WArm(+N: Bk.Term) -> Bk.Term:
+  Bk.Term.App{Q1(), Bk.Term.App{Q1(), Bk.Term.Ref{Wn()}, N}, Bk.Term.App{Q1(), Bk.Term.App{Bk.Quan.Q2{}, Bk.Term.Ref{Wf()}, N}, Bk.Term.Var{0n}}}
+
+# the body of Word.from_nat on the width N
+def WCase(+N: Bk.Term) -> Bk.Term:
+  Nu.Case(Bk.Term.App{Q1(), Bk.Term.Ref{Zn()}, N}, Nu.Arm(Q1(), WArm(Ev.Term.shift(N, 1n, 0n))))
+
+def wnat_head(-ds: R.Ds, +hf: Nu.Has<ds, Wf(), K.Kt.wnat()>, +p: Bk.Quan, +q: Bk.Quan, +N: Bk.Term, +K0: Bk.Term) ->
+  R.Run(ds, Nu.On(p, q, Bk.Term.Ref{Wf()}, N, K0), Bk.Term.App{q, WCase(N), K0}):
+  +t = {Bk.Term.App{p, Bk.Term.Ref{Wf()}, N} : Bk.Term}
+  R.app_f(ds, q, t, WCase(N), K0,
+    R.trans(ds, t, Bk.Term.App{p, K.Kt.wnat(), N}, WCase(N), Nu.call(ds, Wf(), K.Kt.wnat(), hf, {==}, p, N),
+      R.beta(ds, p, Bk.Quan.Q2{}, Nu.Case(Bk.Term.App{Q1(), Bk.Term.Ref{Zn()}, Bk.Term.Var{0n}}, Nu.Arm(Q1(), WArm(Bk.Term.Var{1n}))), N)))
+
+# Word.from_nat(n, k) is the word of n bits of k
+def wnat_go(-ds: R.Ds, k: Nat, +b: WBodies<ds>, +n: Nat, +p: Bk.Quan, +q: Bk.Quan) -> R.Run(ds, Nu.On(p, q, Bk.Term.Ref{Wf()}, Nu.Sucs(n, Nu.Zero()), Nu.Sucs(k, Nu.Zero())), K.Kt.word(n, k)):
+  match k b:
+    case 0n WBodies{+hf, +hw, +hz}:
+      +N = Nu.Sucs(n, Nu.Zero())
+      R.trans(ds, Nu.On(p, q, Bk.Term.Ref{Wf()}, N, Nu.Zero()), Bk.Term.App{q, WCase(N), Nu.Zero()}, K.Kt.word(n, 0n), wnat_head(ds, hf, p, q, N, Nu.Zero()),
+        R.trans(ds, Bk.Term.App{q, WCase(N), Nu.Zero()}, Bk.Term.App{Q1(), Bk.Term.Ref{Zn()}, N}, K.Kt.word(n, 0n), Nu.case_zero(ds, q, Bk.Term.App{Q1(), Bk.Term.Ref{Zn()}, N}, Nu.Arm(Q1(), WArm(Ev.Term.shift(N, 1n, 0n)))),
+          wzero_go(ds, n, hz, Q1())))
+    case 1n++j WBodies{+hf, +hw, +hz}:
+      +N = Nu.Sucs(n, Nu.Zero())
+      +x = Nu.Sucs(j, Nu.Zero())
+      +y = {Bk.Term.App{Q1(), Bk.Term.App{Bk.Quan.Q2{}, Bk.Term.Ref{Wf()}, N}, x} : Bk.Term}
+      R.trans(ds, Nu.On(p, q, Bk.Term.Ref{Wf()}, N, Nu.Suc(x)), Bk.Term.App{q, WCase(N), Nu.Suc(x)}, K.Kt.word(n, 1n+j), wnat_head(ds, hf, p, q, N, Nu.Suc(x)),
+        R.trans(ds, Bk.Term.App{q, WCase(N), Nu.Suc(x)}, Call(N, y), K.Kt.word(n, 1n+j),
+          (%R.back(N, x) : R.Run(ds, Bk.Term.App{q, WCase(N), Nu.Suc(x)}, Bk.Term.App{Q1(), Bk.Term.App{Q1(), Bk.Term.Ref{Wn()}, _}, Bk.Term.App{Q1(), Bk.Term.App{Bk.Quan.Q2{}, Bk.Term.Ref{Wf()}, _}, x}});
+           Nu.case_suc(ds, q, Bk.Term.App{Q1(), Bk.Term.Ref{Zn()}, N}, Q1(), WArm(Ev.Term.shift(N, 1n, 0n)), x)),
+          R.trans(ds, Call(N, y), Call(N, K.Kt.word(n, j)), K.Kt.word(n, 1n+j), R.app_x(ds, Q1(), Bk.Term.App{Q1(), Bk.Term.Ref{Wn()}, N}, y, K.Kt.word(n, j), wnat_go(ds, j, WBodies{hf, hw, hz}, n, Bk.Quan.Q2{}, Q1())),
+            word_inc(ds, n, hw, j))))

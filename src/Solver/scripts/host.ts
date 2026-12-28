@@ -1,12 +1,14 @@
 // The host of the solver's program src/Solver/Program/main.bend: asks it for each def of a book, and writes down what each
 // session was sent and what it replied. judge.ts starts it, and Judge.lean says yes or no from that log.
 //
-//   [THREADS=n] [FRESH=1] bun src/Solver/scripts/host.ts <solver.wasm> <BOOK.bendtt> <book bytes> <log>
+//   [THREADS=n] [FRESH=1] [RUNS=1] bun src/Solver/scripts/host.ts <solver.wasm> <BOOK.bendtt> <book bytes> <log>
 //
-// It writes the bytes of the book itself (bytes.ts), and sends them while it still does.
+// It writes the compact bytes of the book itself (bytes.ts, compact.ts), and sends them while it still does.
 //
-// Each thread asks for a share of the defs, in one batch of a session that holds the whole book. A session checks all that its
-// share rests on, so the shares are closed under it (shares.ts), and there are as few of them as the most costly def allows.
+// Each thread asks for a share of the defs, in one batch of a session that holds the whole book. A def is found by itself, so
+// any split is right. Today's solver checks all that its share rests on, so the shares are closed under it (getShares of
+// shares.ts), and there are as few of them as the most costly def allows. RUNS=1: runs of the book of equal cost, one for
+// each thread that memory allows (getRuns), for a solver that checks the share alone.
 // The sessions go on from a snapshot of the one that read the book (src/Session/host.ts); with FRESH=1 there is no
 // snapshot, and each reads the book itself, from its first bytes on. A thread gets its share when it is about to ask: the
 // shares need the whole book, and a session reads it meanwhile. When a session ends by an error, its share is asked again in two halves. Each def
@@ -16,7 +18,7 @@
 // answered, and at the end all are joined to <log>:
 //
 //   I                        a session begins
-//   B place size             the piece of the book that was sent, in the file of its bytes
+//   B place size             the piece of the book that was sent, in the file of its compact bytes
 //   O fuel                   the book is whole, and has no holes
 //   Q name name ...          a batch, with one question for each of these defs
 //   P fuel a w c k reply     a page, with its five numbers, and its reply in hex
@@ -33,7 +35,7 @@ import { getArgs } from "../../Shared/shared.ts";
 import { EFFORT, getAnswers, getReaches, getSharedSnapshot, sendBook, type Turn } from "./ask.ts";
 import { getWritten, writeBook, type Writing } from "./bytes.ts";
 import { getRefusal, type Instance, type Name, type Reaches, readRefs, type Row } from "./protocol.ts";
-import { getShares, type Shares } from "./shares.ts";
+import { getRuns, getShares, type Shares } from "./shares.ts";
 import { getHintText } from "./show.ts";
 
 // types
@@ -66,9 +68,11 @@ type Answer = { readonly asked: number; readonly lost: readonly (readonly [Name,
 
 const STATUS_MS = 30_000;
 const MIB = 2 ** 20;
-// about what a session takes, and for each byte of the book besides: 664 MiB for a book of 17 MB, 1,066 for one of 47 MB
-const [MIB_OF_SESSION, ROOM_OF_BYTE] = [500, 12];
+// about what a session takes, and for each byte of the book besides: 664 MiB for a book of 17 MB, 1,066 for one of 47 MB, and
+// four sessions of the book of src/main.bend (160 MB of text) took 8.3 GB at most in all, about 2 GB each
+const [MIB_OF_SESSION, ROOM_OF_BYTE] = [500, 6];
 const MEMORY_SHARE = 0.8;
+const RUNS = process.env.RUNS === "1";
 // the bytes of a book for each byte of its text: 1.9 for the book of src/Solver, 1.7 for a book of 15 MB
 const TEXT_BYTES = 2;
 
@@ -129,6 +133,9 @@ const getReason = (row: Row<{ readonly name: Name }> | undefined, name: Name, re
   return refusal === undefined ? `no answer, but a hint: ${text}` : text;
 };
 
+// the file of the bytes that write gives, beside the file of the compact bytes that the sessions get
+const getPlain = (bytes: string): string => `${bytes}.plain`;
+
 // the bytes of the whole file. A piece has whole tokens
 function* getPieces(path: string): Generator<Uint8Array> {
   const file = openSync(path, "r");
@@ -151,13 +158,15 @@ const getGiven = (port: MessagePort, flag: Int32Array): Given => {
 const answerShare = ({ wasm, log, copy, port, flag, ...source }: Task, tell: (answer: Answer) => void): void => {
   const module = new WebAssembly.Module(readFileSync(wasm));
   let given: Given | undefined;
-  const reaches = getReaches(() => readRefs(getPieces(source.bytes)));
+  const reaches = getReaches(() => readRefs(getPieces(getPlain(source.bytes))));
   const answer = (part: readonly Name[] | undefined): Answer => {
     let batch = part ?? (copy === undefined ? [] : (given = getGiven(port, flag)).share);
     if (batch.length === 0 && copy !== undefined) return { asked: 0, lost: [] };
     const session = getSession(module, copy && new Uint8Array(copy.snapshot));
     const turn = getLogged(session, () => batch, (line) => appendFileSync(log, line));
+    const reading = performance.now();
     if (copy === undefined) sendWhole(turn, source);
+    if (copy === undefined) console.error(`a session read the book in ${((performance.now() - reading) / 1000).toFixed(1)} s`);
     else appendFileSync(log, copy.lines);
     if (given === undefined) batch = (given = getGiven(port, flag)).share;
     const instance: Instance<{ readonly name: Name }> = { defs: given.names.map((name) => ({ name })), holes: [] };
@@ -190,7 +199,7 @@ if (!isMainThread) {
   else if ("count" in workerData) {
     const { bytes, written, count } = workerData as Planning;
     getWritten(written, Number.POSITIVE_INFINITY);
-    parentPort?.postMessage(getShares(readRefs(getPieces(bytes)), count));
+    parentPort?.postMessage((RUNS ? getRuns : getShares)(readRefs(getPieces(getPlain(bytes))), count));
   } else answerShare(workerData as Task, (answer) => parentPort?.postMessage(answer));
 } else {
   const [wasm, book, bytes, target] = getArgs("<solver.wasm>", "<BOOK.bendtt>", "<book bytes>", "<log>");
@@ -199,7 +208,7 @@ if (!isMainThread) {
   const say = (text: string): void => console.error(`[${((performance.now() - since) / 1000).toFixed(0)} s] ${text}`);
   const written = new SharedArrayBuffer(8);
   const list = `${bytes}.names`;
-  new Worker(import.meta.path, { workerData: { book, bytes, names: list, written } satisfies Writing });
+  new Worker(import.meta.path, { workerData: { book, bytes, plain: getPlain(bytes), names: list, written } satisfies Writing });
   const wanted = Math.max(1, Math.trunc(Number(process.env.THREADS)) || availableParallelism());
   const planned = new Promise<Shares>((done) => new Worker(import.meta.path, { workerData: { bytes, written, count: wanted } satisfies Planning }).once("message", done));
   const copy = isFresh ? undefined : getCopy(new WebAssembly.Module(readFileSync(wasm)), { bytes, written });
@@ -234,9 +243,13 @@ if (!isMainThread) {
     return { log, worker, ended, give };
   });
   const plan = await planned;
-  const { shares, costs } = plan.shares.length <= count ? plan : getShares(readRefs(getPieces(bytes)), count);
+  const all = plan.shares.length <= count ? plan : (RUNS ? getRuns : getShares)(readRefs(getPieces(getPlain(bytes))), count);
+  // ONLY=name: only the share of that def, to time its session
+  const only = process.env.ONLY;
+  const kept0 = all.shares.flatMap((share, i) => (only === undefined || share.includes(only) ? [i] : []));
+  const [shares, costs] = [kept0.map((i) => all.shares[i] ?? []), kept0.map((i) => all.costs[i] ?? 0)];
   const names = readFileSync(list, "utf8").split("\n").slice(0, -1);
-  say(`${names.length} defs to check in ${shares.length} threads, with shares of ${shares.map((share) => share.length).join(", ")} defs that rest on ${costs.map((cost) => `${(cost / MIB).toFixed(0)}`).join(", ")} MiB`);
+  say(`${names.length} defs to check in ${shares.length} threads, with shares of ${shares.map((share) => share.length).join(", ")} defs, whose work is ${costs.map((cost) => `${(cost / MIB).toFixed(0)}`).join(", ")} MiB`);
   // a thread with no share stops: with FRESH=1 it would read the book for nothing
   const kept = threads.filter((thread, i) => {
     if (i < shares.length) thread.give({ names, share: shares[i] ?? [] });

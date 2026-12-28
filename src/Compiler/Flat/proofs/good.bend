@@ -582,7 +582,7 @@ def or.nice(r: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, -f: Fl.Code 
 def way.fits(w: Fl.Way, +n: Nat, h: Ok(Nat.is_le(n, 4n))) -> Ok(Fl.Way.fits(w, n)):
   match w:
     case Fl.Way.run{}:
-      K.le.trans(n, 4n, 23n, h, {==})
+      K.le.trans(n, 4n, 39n, h, {==})
     case Fl.Way.fun{_}:
       held.way(n, h)
     case Fl.Way.exp{}:

@@ -22,8 +22,8 @@ import ./gc_move.bend as Mv
 # the word w, when the words from the address to on go down by x
 def Shift.word(+x: Nat, +to: Nat, w: Nt.Wd) -> Nt.Wd:
   match w:
-    case Nt.Wd.ptr{t, d, +a}:
-      Nt.Wd.ptr{t, d, Bool.pick(Nat, Nat.is_lt(a, to), a, Nat.sub(a, x))}
+    case Nt.Wd.ptr{t, d, +a, o}:
+      Nt.Wd.ptr{t, d, Bool.pick(Nat, Nat.is_lt(a, to), a, Nat.sub(a, x)), o}
     case w0:
       w0
 
@@ -37,7 +37,7 @@ def Shift.words(+x: Nat, +to: Nat, ws: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
 # the word w is no pointer, or it points below to or between to and top
 def Slides.word(+x: Nat, +to: Nat, +top: Nat, +w: Nt.Wd) -> Data:
   Sp.Alt(Sp.And(Hd.Plain(to, top, w), {Shift.word(x, to, w) == w : Nt.Wd}),
-    Hp.Ex(Nt.Cell, t => Hp.Ex(Bool, d => Hp.Ex(Nat, a => Sp.And({w == Nt.Wd.ptr{t, d, a} : Nt.Wd}, Sp.Alt(Sp.Le(1n+a, to), Sp.And(Sp.Le(to, a), Sp.Le(1n+a, top))))))))
+    Hp.Ex(Nt.Cell, t => Hp.Ex(Bool, d => Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Sp.Alt(Sp.Le(1n+a, to), Sp.And(Sp.Le(to, a), Sp.Le(1n+a, top)))))))))
 
 def Slides(n: Nat, +x: Nat, +to: Nat, +top: Nat, +m: List<&2, Nt.Wd>, +a: Nat) -> Data:
   match n:
@@ -82,13 +82,13 @@ def slide.plain(+q: Nat, +i: Nat, +j: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: 
 # a pointer: v is what its code stores
 def slide.ptr(+q: Nat, +i: Nat, +j: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nat, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +res: Nt.Res,
   +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.slide()}) == Some{Rt.Fun.slide()} : Maybe<&2, Nt.Fun>}, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat},
-  +lt: Sp.Le(1n+i, top), +li: Sp.Le(1n+i, end), +t: Nt.Cell, +d: Bool, +a: Nat, +w: {Nt.Mem.get(m, i) == Nt.Wd.ptr{t, d, a} : Nt.Wd},
+  +lt: Sp.Le(1n+i, top), +li: Sp.Le(1n+i, end), +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +w: {Nt.Mem.get(m, i) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd},
   h: D.Does(Rt.Lt(Rt.Op1(Nt.Op.adr{}, Rt.L(2n)), Rt.Reg(Nt.Reg.to()), Nt.Ins.store{Rt.L(1n), 0n, Rt.L(2n), Next.code()},
-    Nt.Ins.store{Rt.L(1n), 0n, Nt.Exp.op{Nt.Op.move{}, Rt.L(2n), Nt.Exp.op{Nt.Op.minus{}, Rt.Op1(Nt.Op.adr{}, Rt.L(2n)), Rt.Span(Rt.L(1n), Rt.L(0n))}}, Next.code()}), q, [Nt.Wd.adr{i}, Nt.Wd.adr{j}, Nt.Wd.ptr{t, d, a}],
+    Nt.Ins.store{Rt.L(1n), 0n, Nt.Exp.op{Nt.Op.move{}, Rt.L(2n), Nt.Exp.op{Nt.Op.minus{}, Rt.Op1(Nt.Op.adr{}, Rt.L(2n)), Rt.Span(Rt.L(1n), Rt.L(0n))}}, Next.code()}), q, [Nt.Wd.adr{i}, Nt.Wd.adr{j}, Nt.Wd.ptr{t, d, a, o}],
     Hp.State.of(m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g), fs, res)) -> {Slide(1n+q, i, j, m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g, fs) == res : Nt.Res}:
   D.fun.run(Rt.Fun.slide(), q, [Nt.Wd.adr{i}, Nt.Wd.adr{j}], Hp.State.of(m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g), fs, res, found, {==},
-    Inl{(O.lt.yes(i, top, lt), (Nt.Wd.ptr{t, d, a}, (Equal.trans(Maybe<&2, Nt.Wd>, Nt.Mem.load(m, Hp.Eng.pages(g), Nt.Wd.adr{i}, 0n), Some{Nt.Mem.get(m, i)}, Some{Nt.Wd.ptr{t, d, a}}, O.load(m, Hp.Eng.pages(g), end, i, 0n, e, li),
-      O.some(Nt.Wd, Nt.Mem.get(m, i), Nt.Wd.ptr{t, d, a}, w)), Inl{({==}, h)})))})
+    Inl{(O.lt.yes(i, top, lt), (Nt.Wd.ptr{t, d, a, o}, (Equal.trans(Maybe<&2, Nt.Wd>, Nt.Mem.load(m, Hp.Eng.pages(g), Nt.Wd.adr{i}, 0n), Some{Nt.Mem.get(m, i)}, Some{Nt.Wd.ptr{t, d, a, o}}, O.load(m, Hp.Eng.pages(g), end, i, 0n, e, li),
+      O.some(Nt.Wd, Nt.Mem.get(m, i), Nt.Wd.ptr{t, d, a, o}, w)), Inl{({==}, h)})))})
 
 # whether the address of a pointer is below to
 def test.adr(-a: Maybe<&2, Nt.Wd>, -x: Nt.Wd, -y: Nt.Wd, -b: Bool, e: {a == Some{x} : Maybe<&2, Nt.Wd>}, h: {Nt.Test.run(Nt.Test.lt{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Nt.Exp.test.run(Nt.Test.lt{}, a, Some{y}) == Some{b} : Maybe<&2, Bool>}:
@@ -97,12 +97,12 @@ def test.adr(-a: Maybe<&2, Nt.Wd>, -x: Nt.Wd, -y: Nt.Wd, -b: Bool, e: {a == Some
 
 def slide.low(+q: Nat, +i: Nat, +j: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nat, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>,
   +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.slide()}) == Some{Rt.Fun.slide()} : Maybe<&2, Nt.Fun>}, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +two: Sp.Le(2n, j),
-  +lt: Sp.Le(1n+i, top), +li: Sp.Le(1n+i, end), +lj: Sp.Le(1n+j, end), +t: Nt.Cell, +d: Bool, +a: Nat, +w: {Nt.Mem.get(m, i) == Nt.Wd.ptr{t, d, a} : Nt.Wd}, +la: Sp.Le(a, end), +low: Sp.Le(1n+a, to)) ->
-  {Slide(1n+q, i, j, m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g, fs) == Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, Nt.Wd.ptr{t, d, a}), Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g, fs) : Nt.Res}:
+  +lt: Sp.Le(1n+i, top), +li: Sp.Le(1n+i, end), +lj: Sp.Le(1n+j, end), +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +w: {Nt.Mem.get(m, i) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, +la: Sp.Le(a, end), +low: Sp.Le(1n+a, to)) ->
+  {Slide(1n+q, i, j, m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g, fs) == Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, Nt.Wd.ptr{t, d, a, o}), Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g, fs) : Nt.Res}:
   +r = {Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next} : Sp.Regs}
-  +v = {Nt.Wd.ptr{t, d, a} : Nt.Wd}
-  slide.ptr(q, i, j, m, hp, lim, from, to, top, full, en, next, g, fs, Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, v), r, g, fs), found, end, e, lt, li, t, d, a, w,
-    Inl{(test.adr(Nt.Op.run(Nt.Op.adr{}, v, Hd.any()), Nt.Wd.adr{a}, Nt.Wd.adr{to}, True{}, O.adr.ptr(t, d, a, Hd.any(), Ft.below(a, end, c, la)), O.lt.yes(a, to, low)),
+  +v = {Nt.Wd.ptr{t, d, a, o} : Nt.Wd}
+  slide.ptr(q, i, j, m, hp, lim, from, to, top, full, en, next, g, fs, Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, v), r, g, fs), found, end, e, lt, li, t, d, o, a, w,
+    Inl{(test.adr(Nt.Op.run(Nt.Op.adr{}, v, Hd.any()), Nt.Wd.adr{a}, Nt.Wd.adr{to}, True{}, O.adr.ptr(t, d, a, o, Hd.any(), Ft.below(a, end, c, la)), O.lt.yes(a, to, low)),
       store.next(q, i, j, v, v, Rt.L(2n), m, r, g, fs, end, e, c, two, li, lj, {==}))})
 
 def both(-o: Nt.Op, -a: Maybe<&2, Nt.Wd>, -b: Maybe<&2, Nt.Wd>, -x: Nt.Wd, -y: Nt.Wd, -r: Maybe<&2, Nt.Wd>, e: {a == Some{x} : Maybe<&2, Nt.Wd>}, g: {b == Some{y} : Maybe<&2, Nt.Wd>}, h: {Nt.Op.run(o, x, y) == r : Maybe<&2, Nt.Wd>}) ->
@@ -121,26 +121,26 @@ def span.eq(-i: Nat, -j: Nat, -x: Nat, r: Maybe<&2, Nt.Wd>, dx: {Nat.sub(i, j) =
 
 def slide.high(+q: Nat, +x: Nat, +i: Nat, +j: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nat, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>,
   +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.slide()}) == Some{Rt.Fun.slide()} : Maybe<&2, Nt.Fun>}, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +two: Sp.Le(2n, j),
-  +lt: Sp.Le(1n+i, top), +li: Sp.Le(1n+i, end), +ji: Sp.Le(j, i), +dx: {Nat.sub(i, j) == x : Nat}, +t: Nt.Cell, +d: Bool, +a: Nat, +w: {Nt.Mem.get(m, i) == Nt.Wd.ptr{t, d, a} : Nt.Wd}, +la: Sp.Le(1n+a, end), +xt: Sp.Le(x, to), +high: Sp.Le(to, a)) ->
-  {Slide(1n+q, i, j, m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g, fs) == Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, Nt.Wd.ptr{t, d, Nat.sub(a, x)}), Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g, fs) : Nt.Res}:
+  +lt: Sp.Le(1n+i, top), +li: Sp.Le(1n+i, end), +ji: Sp.Le(j, i), +dx: {Nat.sub(i, j) == x : Nat}, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +w: {Nt.Mem.get(m, i) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, +la: Sp.Le(1n+a, end), +xt: Sp.Le(x, to), +high: Sp.Le(to, a)) ->
+  {Slide(1n+q, i, j, m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g, fs) == Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, Nt.Wd.ptr{t, d, Nat.sub(a, x), o}), Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g, fs) : Nt.Res}:
   +r = {Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next} : Sp.Regs}
-  +w0 = {Nt.Wd.ptr{t, d, a} : Nt.Wd}
+  +w0 = {Nt.Wd.ptr{t, d, a, o} : Nt.Wd}
   +b = Nat.sub(a, x)
-  +v = {Nt.Wd.ptr{t, d, b} : Nt.Wd}
+  +v = {Nt.Wd.ptr{t, d, b, o} : Nt.Wd}
   +xa = K.le.trans(x, to, a, xt, high)
   +ba = sub.le(a, x, xa)
   +be = K.le.trans(1n+b, 1n+a, end, ba, la)
   +ai = K.le.trans(a, 1n+a, end, K.le.succ(a, a, K.le.refl(a)), la)
   +ie = K.le.trans(i, 1n+i, end, K.le.succ(i, i, K.le.refl(i)), li)
-  +adr = O.adr.ptr(t, d, a, Hd.any(), Ft.below(a, end, c, ai))
-  slide.ptr(q, i, j, m, hp, lim, from, to, top, full, en, next, g, fs, Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, v), r, g, fs), found, end, e, lt, li, t, d, a, w,
+  +adr = O.adr.ptr(t, d, a, o, Hd.any(), Ft.below(a, end, c, ai))
+  slide.ptr(q, i, j, m, hp, lim, from, to, top, full, en, next, g, fs, Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, v), r, g, fs), found, end, e, lt, li, t, d, o, a, w,
     Inr{(test.adr(Nt.Op.run(Nt.Op.adr{}, w0, Hd.any()), Nt.Wd.adr{a}, Nt.Wd.adr{to}, False{}, adr, O.lt.no(a, to, high)),
       store.next(q, i, j, w0, v, Nt.Exp.op{Nt.Op.move{}, Rt.L(2n), Nt.Exp.op{Nt.Op.minus{}, Rt.Op1(Nt.Op.adr{}, Rt.L(2n)), Rt.Span(Rt.L(1n), Rt.L(0n))}}, m, r, g, fs, end, e, c, two, li, K.le.trans(1n+j, 1n+i, end, ji, li),
         Mv.with.at(Nt.Op.move{}, Nt.Exp.op.run(Nt.Op.minus{}, Nt.Op.run(Nt.Op.adr{}, w0, Hd.any()), Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{i}, Nt.Wd.adr{j})), w0, Nt.Wd.adr{b}, Some{v},
           both(Nt.Op.minus{}, Nt.Op.run(Nt.Op.adr{}, w0, Hd.any()), Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{i}, Nt.Wd.adr{j}), Nt.Wd.adr{a}, Nt.Wd.num{x}, Some{Nt.Wd.adr{b}}, adr,
             span.eq(i, j, x, Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{i}, Nt.Wd.adr{j}), dx, O.span(i, j, ji, Ft.below(Nat.sub(i, j), end, c, K.le.trans(Nat.sub(i, j), i, end, sub.le(i, j, ji), ie)))),
             O.minus(a, x, xa, Ft.below(b, end, c, K.le.trans(b, a, end, ba, ai)))),
-          O.move(t, d, a, b, Ft.eight(b, end, c, be)))))})
+          O.move(t, d, a, o, b, Ft.eight(b, end, c, be)))))})
 
 # All words
 # ---------
@@ -159,18 +159,18 @@ def slide.step(+q: Nat, +x: Nat, +i: Nat, +j: Nat, +m: List<&2, Nt.Wd>, +hp: Nat
       +li = K.le.trans(1n+i, top, end, lt, te)
       %Equal.sym(Nt.Wd, Shift.word(x, to, Nt.Mem.get(m, i)), Nt.Mem.get(m, i), fixed) : {Slide(1n+q, i, j, m, r, g, fs) == Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, _), r, g, fs) : Nt.Res}
       slide.plain(q, i, j, m, hp, lim, from, to, top, full, en, next, g, fs, found, end, e, c, two, lt, li, K.le.trans(1n+j, 1n+i, end, ji, li), no)
-    case Inr{(+t, (+d, (+a, (+w, Inl{+low}))))}:
+    case Inr{(+t, (+d, (+a, (+o, (+w, Inl{+low})))))}:
       +r = {Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next} : Sp.Regs}
       +li = K.le.trans(1n+i, top, end, lt, te)
-      %Equal.sym(Nt.Wd, Nt.Mem.get(m, i), Nt.Wd.ptr{t, d, a}, w) : {Slide(1n+q, i, j, m, r, g, fs) == Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, Shift.word(x, to, _)), r, g, fs) : Nt.Res}
-      %Equal.sym(Bool, Nat.is_lt(a, to), True{}, K.le.lt(a, to, low)) : {Slide(1n+q, i, j, m, r, g, fs) == Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, Nt.Wd.ptr{t, d, Bool.pick(Nat, _, a, Nat.sub(a, x))}), r, g, fs) : Nt.Res}
-      slide.low(q, i, j, m, hp, lim, from, to, top, full, en, next, g, fs, found, end, e, c, two, lt, li, K.le.trans(1n+j, 1n+i, end, ji, li), t, d, a, w, K.le.trans(a, to, end, K.le.trans(a, 1n+a, to, K.le.succ(a, a, K.le.refl(a)), low), tt), low)
-    case Inr{(+t, (+d, (+a, (+w, Inr{(+high, la)}))))}:
+      %Equal.sym(Nt.Wd, Nt.Mem.get(m, i), Nt.Wd.ptr{t, d, a, o}, w) : {Slide(1n+q, i, j, m, r, g, fs) == Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, Shift.word(x, to, _)), r, g, fs) : Nt.Res}
+      %Equal.sym(Bool, Nat.is_lt(a, to), True{}, K.le.lt(a, to, low)) : {Slide(1n+q, i, j, m, r, g, fs) == Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, Nt.Wd.ptr{t, d, Bool.pick(Nat, _, a, Nat.sub(a, x)), o}), r, g, fs) : Nt.Res}
+      slide.low(q, i, j, m, hp, lim, from, to, top, full, en, next, g, fs, found, end, e, c, two, lt, li, K.le.trans(1n+j, 1n+i, end, ji, li), t, d, o, a, w, K.le.trans(a, to, end, K.le.trans(a, 1n+a, to, K.le.succ(a, a, K.le.refl(a)), low), tt), low)
+    case Inr{(+t, (+d, (+a, (+o, (+w, Inr{(+high, la)})))))}:
       +r = {Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next} : Sp.Regs}
       +li = K.le.trans(1n+i, top, end, lt, te)
-      %Equal.sym(Nt.Wd, Nt.Mem.get(m, i), Nt.Wd.ptr{t, d, a}, w) : {Slide(1n+q, i, j, m, r, g, fs) == Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, Shift.word(x, to, _)), r, g, fs) : Nt.Res}
-      %Equal.sym(Bool, Nat.is_lt(a, to), False{}, lt.false(a, to, high)) : {Slide(1n+q, i, j, m, r, g, fs) == Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, Nt.Wd.ptr{t, d, Bool.pick(Nat, _, a, Nat.sub(a, x))}), r, g, fs) : Nt.Res}
-      slide.high(q, x, i, j, m, hp, lim, from, to, top, full, en, next, g, fs, found, end, e, c, two, lt, li, ji, dx, t, d, a, w, K.le.trans(1n+a, top, end, la, te), xt, high)
+      %Equal.sym(Nt.Wd, Nt.Mem.get(m, i), Nt.Wd.ptr{t, d, a, o}, w) : {Slide(1n+q, i, j, m, r, g, fs) == Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, Shift.word(x, to, _)), r, g, fs) : Nt.Res}
+      %Equal.sym(Bool, Nat.is_lt(a, to), False{}, lt.false(a, to, high)) : {Slide(1n+q, i, j, m, r, g, fs) == Slide(q, 1n+i, 1n+j, Nt.Wds.set(m, j, Nt.Wd.ptr{t, d, Bool.pick(Nat, _, a, Nat.sub(a, x)), o}), r, g, fs) : Nt.Res}
+      slide.high(q, x, i, j, m, hp, lim, from, to, top, full, en, next, g, fs, found, end, e, c, two, lt, li, ji, dx, t, d, o, a, w, K.le.trans(1n+a, top, end, la, te), xt, high)
 
 def slides.words(n: Nat, +x: Nat, +to: Nat, +top: Nat, +m: List<&2, Nt.Wd>, +m2: List<&2, Nt.Wd>, +a: Nat, +same: {Hp.Mem.words(n, m2, a) == Hp.Mem.words(n, m, a) : List<&2, Nt.Wd>}, h: Slides(n, x, to, top, m, a)) -> Slides(n, x, to, top, m2, a):
   match n h:

@@ -48,9 +48,10 @@ type Layout is Data:
     # the most bytes that the host may give
     input: U32}
 
-# those of a module
+# those of a module: a nursery of 2 MiB moves 15% fewer words than one of 1 MiB in our
+# parser's run on src/main.bend, and a slack of 512 KiB costs no more than one of 8 MiB
 def Layout.main() -> Layout:
-  Layout{1024, 131072, 64, 262144, 17, 16, 134217727}
+  Layout{1024, 262144, 64, 65536, 33, 16, 134217727}
 
 def Layout.start(y: Layout) -> Nat:
   match y:
@@ -103,7 +104,7 @@ def Layout.lim(+y: Layout) -> Nat:
 # what a full collection takes besides two copies of the old space: twice the nursery
 # and the spare words, and three times the most words of a function
 def Layout.again(+y: Layout) -> Nat:
-  Nat.add(Nat.mul(2n, Nat.add(Layout.nursery(y), Layout.spare(y))), 72n)
+  Nat.add(Nat.mul(2n, Nat.add(Layout.nursery(y), Layout.spare(y))), 126n)
 
 # where Rt.strict puts the fields of a constructor
 def Strict.fields() -> Nat:
@@ -244,7 +245,7 @@ def Rt.turn() -> Nat:
   26n
 
 def Rt.output() -> Nat:
-  27n
+  Sl.Rt.output()
 
 def Rt.byte() -> Nat:
   28n
@@ -344,7 +345,7 @@ def Rt.follow() -> Nat:
 
 # the function that starts the program: the first one after those of the runtime
 def Rt.start() -> Nat:
-  111n
+  127n
 
 # a, n, i, v, p: the array a with v in place of the element i, in the arrays of the path p
 def Rt.tree.down() -> Nat:
@@ -746,7 +747,7 @@ def Put(a: Nt.Exp, e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
 
 # the shape of scalars; how many fields the shape t has, and its block
 def Shape.one() -> Nt.Wd:
-  Nt.Wd.ptr{Nt.Cell.ctor{Sl.Name.leaf(), 1n}, False{}, 0n}
+  Nt.Wd.ptr{Nt.Cell.ctor{Sl.Name.leaf(), 1n}, False{}, 0n, False{}}
 
 def Shape.width(t: Nt.Exp) -> Nt.Exp:
   Nt.Exp.op{Nt.Op.size{}, Sl.Exp.any(), t}
@@ -792,7 +793,7 @@ def Fun.array.old() -> Nt.Fun:
 # t, e, i, r: a cell of the shape t for the r fields at e, the first i of which it has
 def Fun.array.cell() -> Nt.Fun:
   +hp = Reg(Nt.Reg.hp())
-  Def(Rt.array.cell(), 4n, Eq(L(2n), L(3n), Nt.Ins.let{Nt.Exp.op{Nt.Op.move{}, L(0n), hp}, Nt.Ins.set{Nt.Reg.hp(), Plus(hp, L(3n)), Nt.Ins.ret{L(4n)}}},
+  Def(Rt.array.cell(), 4n, Eq(L(2n), L(3n), Nt.Ins.let{Nt.Exp.op{Nt.Op.fresh{}, Nt.Exp.op{Nt.Op.move{}, L(0n), hp}, L(0n)}, Nt.Ins.set{Nt.Reg.hp(), Plus(hp, L(3n)), Nt.Ins.ret{L(4n)}}},
     Get(Plus(L(1n), L(2n)), Nt.Ins.store{Plus(hp, L(2n)), 0n, L(4n), Go(Rt.array.cell(), [L(0n), L(1n), Add(L(2n), N(1n)), L(3n)])})))
 
 # v: its shape when it can be an element, else none. v is Data, and no flat array
@@ -853,9 +854,73 @@ def Fun.array.chunk() -> Nt.Fun:
   Def(Rt.array.chunk(), 0n, Nt.Ins.call{Rt.array.room(), [size], If1(Nt.Test.none{}, L(0n), Ret(Nt.Wd.none{}),
     Put(c, N(1n), Put(Plus(c, N(1n)), size, Put(Plus(c, N(2n)), Add(L(0n), N(3n)), Nt.Ins.call{Rt.array.take(), [c, size], Put(A(5n), L(0n), Nt.Ins.ret{c})}))))})
 
-# w, i, v: w with v in place of the element i. The newest version of a whole block gets one
-# more. Else the elements of w move to a block of their own; but when they are many, a tree is better
-def Fun.array.set() -> Nt.Fun:
+# Fun.array.set when its element v is a cell of k fields that are scalars. Its locals: w, i, v, the
+# address p of w, the shape t of w and its width k; the address of the cell v, and its fields
+
+# the fields of the cell at the local 6, the field j on, k of them, are scalars, in the locals 7+j on: then c
+def Set.fine(+k: Nat, +j: Nat, c: Nt.Ins) -> Nt.Ins:
+  match k:
+    case 0n:
+      c
+    case 1n+n:
+      Nt.Ins.let{Nt.Exp.load{Plus(L(6n), N(j)), 0n}, If1(Nt.Test.nil{}, Sl.Exp.scalar(L(7n+j), W(Nt.Wd.rfl{})), Ret(Nt.Wd.none{}), Set.fine(n, 1n+j, c))}
+
+# the k words at e, the word j on, after the three words of the entry at q; the local i is the next
+# one; then c
+def Set.move(+k: Nat, +j: Nat, +i: Nat, +e: Nt.Exp, +q: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  match k:
+    case 0n:
+      c
+    case 1n+n:
+      Get(Plus(e, N(j)), Put(Plus(q, N(3n+j)), L(i), Set.move(n, 1n+j, 1n+i, e, q, c)))
+
+# the k fields, from the local 7+j on, at e, the word j on; then c
+def Set.put(+k: Nat, +j: Nat, +e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  match k:
+    case 0n:
+      c
+    case 1n+n:
+      Put(Plus(e, N(j)), L(7n+j), Set.put(n, 1n+j, e, c))
+
+# the entry of the element i into the log, and then the k fields into the block at b. The chunk is
+# at c, its free room starts at the local o
+def Set.entry(+k: Nat, +b: Nt.Exp, +c: Nt.Exp, +o: Nat) -> Nt.Ins:
+  +e = L(1n+o)
+  +q = L(2n+o)
+  Nt.Ins.let{Block.at(b, N(k), L(1n)), Nt.Ins.let{Adr(0n, L(o)),
+    Put(q, L(4n), Put(Plus(q, N(1n)), Num(L(3n)), Put(Plus(q, N(2n)), L(1n), Set.move(k, 0n, 3n+o, e, q, Put(Plus(c, N(2n)), Add(L(o), N(3n+k)),
+      Set.put(k, 0n, e, Put(b, L(o), Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, q, Block.count(L(0n))}})))))))}}
+
+# the same through Rt.array.log, whose answer is the local i. no: the code when the log has no room
+def Set.log(+k: Nat, +b: Nt.Exp, +i: Nat, no: Nt.Ins) -> Nt.Ins:
+  +c = L(i)
+  Nt.Ins.call{Rt.array.log(), [N(3n+k)], If1(Nt.Test.none{}, c, no, Get(Plus(c, N(2n)), Set.entry(k, b, c, 1n+i)))}
+
+# the same for one k
+def Set.width(+k: Nat) -> Nt.Ins:
+  +w = L(0n)
+  +v = L(2n)
+  +t = L(4n)
+  +b = Shape.block(t)
+  +none = Ret(Nt.Wd.none{})
+  +copy = Lt(N(64n), Block.count(w), none, Go(Rt.array.copy(), [w, L(1n), v, t]))
+  +test = Get(b, Eq(Adr(0n, L(7n+k)), L(3n), Get(Plus(b, N(1n)), Eq(Block.count(w), L(8n+k), Set.log(k, b, 9n+k, none), copy)), copy))
+  If.alike(t, v, Nt.Ins.let{Op1(Nt.Op.adr{}, v), Set.fine(k, 0n, test)}, none)
+
+# the same when k is one of ks, else m
+def Set.widths(ks: List<&2, Nat>, +m: Nt.Ins) -> Nt.Ins:
+  match ks:
+    case Nil{}:
+      m
+    case Con{+k, rest}:
+      Eq(L(5n), N(k), Set.width(k), Set.widths(rest, m))
+
+# the widths that Fun.array.set has code of its own for, the most common first
+def Set.ks() -> List<&2, Nat>:
+  [5n, 2n, 4n, 3n, 1n, 6n, 7n, 8n]
+
+# Fun.array.set after its first three locals, through Rt.array.shape
+def Set.slow() -> Nt.Ins:
   +w = L(0n)
   +p = L(3n)
   +t = L(4n)
@@ -864,7 +929,14 @@ def Fun.array.set() -> Nt.Fun:
   +none = Ret(Nt.Wd.none{})
   +copy = Lt(N(64n), Block.count(w), none, Go(Rt.array.copy(), [w, L(1n), L(2n), t]))
   +test = Get(b, Eq(Adr(0n, L(7n)), p, Get(Plus(b, N(1n)), Eq(Block.count(w), L(8n), Set.push(b, r, none), copy)), copy))
-  Def(Sl.Rt.array.set(), 3n, Nt.Ins.let{Op1(Nt.Op.adr{}, w), Get(p, Nt.Ins.let{Shape.width(t), Nt.Ins.call{Rt.array.shape(), [L(2n)], If1(Nt.Test.none{}, L(6n), none, If.alike(t, L(6n), test, none))}})})
+  Nt.Ins.call{Rt.array.shape(), [L(2n)], If1(Nt.Test.none{}, L(6n), none, If.alike(t, L(6n), test, none))}
+
+# w, i, v: w with v in place of the element i. The newest version of a whole block gets one
+# more. Else the elements of w move to a block of their own; but when they are many, a tree is better
+def Fun.array.set() -> Nt.Fun:
+  +v = L(2n)
+  Def(Sl.Rt.array.set(), 3n, Nt.Ins.let{Op1(Nt.Op.adr{}, L(0n)), Get(L(3n), Nt.Ins.let{Shape.width(L(4n)),
+    If1(Nt.Test.ptr{}, v, If1(Nt.Test.is_ctor{}, v, Set.widths(Set.ks(), Set.slow()), Set.slow()), Set.slow())})})
 
 # there are n pages more: try again. The program multiplies: Bend would compare the words of the
 # pages one by one, 12 s for 128 pages, each time that it compares this code
@@ -932,19 +1004,50 @@ def Fun.array.all() -> Nt.Fun:
   Def(Rt.array.all(), 5n, Eq(L(1n), L(2n), Ret(Nt.Wd.num{0n}), Nt.Ins.call{Rt.array.find(), [Op1(Nt.Op.adr{}, L(0n)), t, Add(Op1(Nt.Op.from{}, L(0n)), L(1n))],
     Nt.Ins.call{Rt.array.move(), [L(5n), a, N(0n), Shape.width(t)], Go(Rt.array.all(), [L(0n), Add(L(1n), N(1n)), L(2n), Plus(a, Shape.width(t)), t])}}))
 
-# v, a, e, r: put the elements v, of r fields, from a to e
-def Fun.array.fill() -> Nt.Fun:
-  +a = L(1n)
-  +r = L(3n)
-  Def(Rt.array.fill(), 4n, Eq(a, L(2n), Ret(Nt.Wd.num{0n}), Nt.Ins.call{Rt.array.put(), [L(0n), a, N(0n), r], Go(Rt.array.fill(), [L(0n), Plus(a, r), L(2n), r])}))
+# the k fields of the row v at a, the field j on; then c
+def Fill.row(+k: Nat, +j: Nat, +v: Nt.Exp, +a: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  match k:
+    case 0n:
+      c
+    case 1n+p:
+      Put(Plus(a, N(j)), Nt.Exp.load{Plus(Op1(Nt.Op.adr{}, v), N(j)), 0n}, Fill.row(p, 1n+j, v, a, c))
 
-# b, n, t: the block at b of n elements of the shape t, which it has
+# the row v of r fields at a, then the rest, when r is one of ks; else m
+def Fill.widths(ks: List<&2, Nat>, +v: Nt.Exp, +a: Nt.Exp, +e: Nt.Exp, +r: Nt.Exp, m: Nt.Ins) -> Nt.Ins:
+  match ks:
+    case Nil{}:
+      m
+    case Con{+k, rest}:
+      Eq(r, N(k), Fill.row(k, 0n, v, a, Go(Rt.array.fill(), [v, Plus(a, N(k)), e, r])), Fill.widths(rest, v, a, e, r, m))
+
+# the scalar v at the k words at a, the word j on; then c
+def Fill.words(+k: Nat, +j: Nat, +v: Nt.Exp, +a: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  match k:
+    case 0n:
+      c
+    case 1n+p:
+      Put(Plus(a, N(j)), v, Fill.words(p, 1n+j, v, a, c))
+
+# v, a, e, r: put the elements v, of r fields, from a to e: four scalars or one row at each step
+def Fun.array.fill() -> Nt.Fun:
+  +v = L(0n)
+  +a = L(1n)
+  +e = L(2n)
+  +r = L(3n)
+  +slow = {Nt.Ins.call{Rt.array.put(), [v, a, N(0n), r], Go(Rt.array.fill(), [v, Plus(a, r), e, r])} : Nt.Ins}
+  +one = Fill.words(1n, 0n, v, a, Go(Rt.array.fill(), [v, Plus(a, N(1n)), e, r]))
+  +four = Fill.words(4n, 0n, v, a, Go(Rt.array.fill(), [v, Plus(a, N(4n)), e, r]))
+  Def(Rt.array.fill(), 4n, Eq(a, e, Ret(Nt.Wd.num{0n}), If1(Nt.Test.ptr{}, v, Fill.widths([5n, 2n, 4n, 3n, 1n, 6n, 7n, 8n], v, a, e, r, slow),
+    Eq(r, N(1n), Lt(e, Plus(a, N(4n)), one, four), slow))))
+
+# b, n, t: the block at b of n elements of the shape t, which it has without the bit u, as every element
+# shares it
 def Fun.array.seal() -> Nt.Fun:
   +b = L(0n)
   +n = L(1n)
   +t = L(2n)
   +p = Plus(b, N(2n))
-  Def(Rt.array.seal(), 3n, Put(b, Num(p), Put(Plus(b, N(1n)), n, Put(p, Nt.Exp.op{Nt.Op.move{}, t, b},
+  Def(Rt.array.seal(), 3n, Put(b, Num(p), Put(Plus(b, N(1n)), n, Put(p, Op1(Nt.Op.share{}, Nt.Exp.op{Nt.Op.move{}, t, b}),
     Nt.Ins.call{Rt.array.take(), [b, Block.size(Shape.width(t), n)], Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, p, n}}}))))
 
 # b, size: the size words at b, which Rt.array.room gave, are no free room any more. What is left of
@@ -983,7 +1086,7 @@ def Fun.node() -> Nt.Fun:
   +x = L(0n)
   +y = L(1n)
   Def(Sl.Rt.node(), 2n, If1(Nt.Test.arr{}, Sl.Exp.when(Nt.Test.arr{}, x, Sl.Exp.any(), Sl.Exp.when(Nt.Test.arr{}, y, Sl.Exp.any(),
-    Sl.Exp.when(Nt.Test.rel{Nt.Rel.eq{}}, Sl.Exp.count(x), Sl.Exp.count(y), Sl.Exp.when(Sl.Test.less(), Sl.Exp.count(x), Sl.Exp.u32(4194304), x)))),
+    Sl.Exp.when(Nt.Test.rel{Nt.Rel.eq{}}, Sl.Exp.count(x), Sl.Exp.count(y), Sl.Exp.when(Sl.Test.less(), Sl.Exp.count(x), Sl.Exp.u32(8388608), x)))),
     Go(Rt.array.join(), [x, y]), Ins.node(2n)))
 
 # x, y: the same for two flat arrays of the same size
@@ -1116,20 +1219,40 @@ def Fun.tree.size() -> Nt.Fun:
   +half = Go(Sl.Rt.tree.size(), [Sl.Exp.half(0n, True{}), Op.u32(Nt.Prim.u32_shl{}, n, n)])
   +next = If.rel(Nt.Rel.lt{}, n, W(Sl.Wd.of(Fl.Val.u32{2147483648})), half, none)
   +prod = {Nt.Ins.let{Op.u32(Nt.Prim.u32_mul{}, n, Sl.Exp.count(a)), If.rel(Nt.Rel.eq{}, L(2n), W(Sl.Wd.of(Fl.Val.u32{0})), none, Nt.Ins.ret{L(2n)})} : Nt.Ins}
-  Def(Sl.Rt.tree.size(), 2n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, One(), Nt.Ins.ret{Sl.Exp.count(a)}, prod),
-    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, Nt.Ins.ret{n}, If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, next, none))))
+  Def(Sl.Rt.tree.size(), 2n, If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, next, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, One(), Nt.Ins.ret{Sl.Exp.count(a)}, prod),
+    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, Nt.Ins.ret{n}, none))))
 
 # h, with half of n in the local l, when n is even and not 0; else none
 def Tree.half(+n: Nt.Exp, +l: Nat, h: Nt.Ins) -> Nt.Ins:
   +none = Ret(Nt.Wd.none{})
   Nt.Ins.let{Op.u32(Nt.Prim.u32_shr{}, n, n), If.rel(Nt.Rel.eq{}, L(l), W(Sl.Wd.of(Fl.Val.u32{0})), none, If.rel(Nt.Rel.eq{}, Op.u32(Nt.Prim.u32_shl{}, L(l), L(l)), n, h, none))}
 
-# the element i of the flat array a. Most often a is the newest version of scalars. l: the next local
+# a cell of the shape t for the k fields at e, the field j on: the words of the fields before j are
+# at hp already. The cell is new, so its word has the bit u. l: the next local
+def Row.copy(+k: Nat, +j: Nat, +t: Nt.Exp, +e: Nt.Exp, +l: Nat) -> Nt.Ins:
+  match k:
+    case 0n:
+      Nt.Ins.let{Nt.Exp.op{Nt.Op.fresh{}, Nt.Exp.op{Nt.Op.move{}, t, Reg(Nt.Reg.hp())}, t}, Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(j)), Nt.Ins.ret{L(l)}}}
+    case 1n+p:
+      Get(Plus(e, N(j)), Nt.Ins.store{Plus(Reg(Nt.Reg.hp()), N(j)), 0n, L(l), Row.copy(p, 1n+j, t, e, 1n+l)})
+
+# the same for the r fields at e, when r is k or less; else m
+def Row.widths(+k: Nat, +r: Nt.Exp, +t: Nt.Exp, +e: Nt.Exp, +l: Nat, m: Nt.Ins) -> Nt.Ins:
+  match k:
+    case 0n:
+      m
+    case 1n+p:
+      Eq(r, N(1n+p), Row.copy(1n+p, 0n, t, e, l), Row.widths(p, r, t, e, l, m))
+
+# the element i of the flat array a. Most often a is the newest version of scalars; a row of the newest
+# version is copied with no loop. l: the next local
 def Tree.read(+a: Nt.Exp, +i: Nt.Exp, +l: Nat) -> Nt.Ins:
   +t = L(1n+l)
   +old = Go(Sl.Rt.array.get(), [a, Sl.Exp.num(i)])
+  +e = Block.at(Shape.block(t), L(3n+l), Add(Op1(Nt.Op.from{}, a), Sl.Exp.num(i)))
+  +row = {Nt.Ins.let{Shape.width(t), Nt.Ins.let{e, Row.widths(Sl.Row.most(), L(3n+l), t, L(4n+l), 5n+l, old)}} : Nt.Ins}
   Nt.Ins.let{Op1(Nt.Op.adr{}, a), Get(L(l), Get(Shape.block(t), Eq(Adr(0n, L(2n+l)), L(l),
-    If1(Nt.Test.data{}, t, old, Get(Plus(Plus(Shape.block(t), N(3n)), Add(Op1(Nt.Op.from{}, a), Sl.Exp.num(i))), Nt.Ins.ret{L(3n+l)})), old)))}
+    If1(Nt.Test.data{}, t, row, Get(Plus(Plus(Shape.block(t), N(3n)), Add(Op1(Nt.Op.from{}, a), Sl.Exp.num(i))), Nt.Ins.ret{L(3n+l)})), old)))}
 
 # a, n, i: the element i of the array a of n elements; or none. The caller has room for a row
 def Fun.tree.at() -> Nt.Fun:
@@ -1138,8 +1261,8 @@ def Fun.tree.at() -> Nt.Fun:
   +i = L(2n)
   +none = Ret(Nt.Wd.none{})
   Def(Sl.Rt.tree.at(), 3n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, Sl.Exp.count(a), If.rel(Nt.Rel.lt{}, i, n, Tree.read(a, i, 3n), none), none),
-    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, If.rel(Nt.Rel.eq{}, n, One(), If.rel(Nt.Rel.eq{}, i, W(Sl.Wd.of(Fl.Val.u32{0})), Nt.Ins.let{Nt.Exp.load{a, 0n}, If1(Nt.Test.data{}, L(3n), Nt.Ins.ret{L(3n)}, none)}, none), none),
-      If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, Tree.half(n, 3n, If.rel(Nt.Rel.lt{}, i, L(3n), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 0n}, L(3n), i]), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 1n}, L(3n), Op.u32(Nt.Prim.u32_sub{}, i, L(3n))]))), none))))
+    If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, Tree.half(n, 3n, If.rel(Nt.Rel.lt{}, i, L(3n), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 0n}, L(3n), i]), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 1n}, L(3n), Op.u32(Nt.Prim.u32_sub{}, i, L(3n))]))),
+      If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, If.rel(Nt.Rel.eq{}, n, One(), If.rel(Nt.Rel.eq{}, i, W(Sl.Wd.of(Fl.Val.u32{0})), Nt.Ins.let{Nt.Exp.load{a, 0n}, If1(Nt.Test.data{}, L(3n), Nt.Ins.ret{L(3n)}, none)}, none), none), none))))
 
 # The path from an array down to a part of it: a cell for each array on the way, with its other half
 # and the rest of the path. It has the name of a tuple when the part is in the first half, and that
@@ -1177,7 +1300,7 @@ def Tree.write(+a: Nt.Exp, +i: Nt.Exp, +v: Nt.Exp, +l: Nat, +old: Nt.Ins) -> Nt.
   +c = Adr(0n, L(4n+l))
   +q = Adr(0n, L(6n+l))
   +e = L(7n+l)
-  +whole = Get(Plus(b, N(1n)), Eq(Block.count(a), L(3n+l), Get(A(5n), Eq(L(4n+l), N(0n), old, Get(Plus(c, N(1n)), Get(Plus(c, N(2n)), Lt(Add(L(4n+l), L(5n+l)), Add(L(6n+l), N(4n)), old, Nt.Ins.let{Plus(Plus(b, N(3n)), Sl.Exp.num(i)), Get(e, Put(q, t, Put(Plus(q, N(1n)), Num(p), Put(Plus(q, N(2n)), Sl.Exp.num(i), Put(Plus(q, N(3n)), L(8n+l), Put(Plus(c, N(2n)), Add(L(6n+l), N(4n)), Put(e, v, Put(b, L(6n+l), Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(8n)), Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, q, Block.count(a)}}}))))))))}))))), old))
+  +whole = Get(Plus(b, N(1n)), Eq(Block.count(a), L(3n+l), Get(A(5n), Eq(L(4n+l), N(0n), old, Get(Plus(c, N(1n)), Get(Plus(c, N(2n)), Lt(Add(L(4n+l), L(5n+l)), Add(L(6n+l), N(4n)), old, Nt.Ins.let{Plus(Plus(b, N(3n)), Sl.Exp.num(i)), Get(e, Nt.Ins.let{q, Put(L(9n+l), t, Put(Plus(L(9n+l), N(1n)), Num(p), Put(Plus(L(9n+l), N(2n)), Sl.Exp.num(i), Put(Plus(L(9n+l), N(3n)), L(8n+l), Put(Plus(c, N(2n)), Add(L(6n+l), N(4n)), Put(e, v, Put(b, L(6n+l), Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(8n)), Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, L(9n+l), L(3n+l)}}})))))))})}))))), old))
   Nt.Ins.let{Op1(Nt.Op.adr{}, a), Get(p, Get(b, Eq(Adr(0n, L(2n+l)), p, If1(Nt.Test.data{}, t, old, whole), old)))}
 
 # the flat array in the local 0 with the value of the local 2 in place of the element that the local 3
@@ -1294,7 +1417,7 @@ def Fun.input() -> Nt.Fun:
 
 # xs: a turn with the list xs
 def Fun.turn() -> Nt.Fun:
-  +k = W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Bottom.frame()})
+  +k = W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Bottom.frame(), False{}})
   Def(Rt.turn(), 1n, If1(Nt.Test.nil{}, Reg(Nt.Reg.next()), Go(Rt.start(), [L(0n), k]),
     Sl.Ins.app(False{}, Reg(Nt.Reg.next()), L(0n), k)))
 
@@ -1373,7 +1496,7 @@ def Runtime.funs.with(+y: Layout, +z: Nat) -> List<&2, Nt.Fun>:
     Norm.of(Rt.strict(), 1n, A(Strict.fields()), 0n, Nt.Wd.odd{Pg.Program.name.unit()})],
     List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.blocks()),
       Con{Fun.box(Nt.Special.wcon{}, Pg.Program.name.wcon(), 2n), Con{Fun.box(Nt.Special.u32{}, Nt.Name.u32(), 1n),
-        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Fun.head(), Con{Fun.tail(), Con{Fun.cons(), Funs.array(y, z)}}}))}}))
+        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Fun.head(), Con{Fun.tail(), Con{Fun.cons(), List.append(&2, Nt.Fun, Funs.array(y, z), Funs.collect(16n, 25n))}}}))}}))
 
 def Runtime.funs.of(+y: Layout) -> List<&2, Nt.Fun>:
   Runtime.funs.with(y, Sweep.pages())

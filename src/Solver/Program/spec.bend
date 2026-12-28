@@ -9,6 +9,7 @@ import ../Core/laws.bend as L
 import ../Core/solver_laws.bend as Sl
 import ./protocol.bend as P
 import ./reply.bend as R
+import ./compact.bend as Cp
 
 # The solver as a machine that takes commands
 # ===========================================
@@ -74,7 +75,7 @@ def Step.more(-s: Sl.Solver(), x: State<s>, bs: P.Bytes(), -Q: State<s> -> Maybe
 def Step.open(s: Sl.Solver(), x: State<s>, fuel: U32, ks: P.Names(), -Q: State<s> -> Maybe<&2, P.Reply> -> Type) -> Type:
   match x:
     case State.bytes{bs}:
-      Open.Then(s, Bk.Book.read(bs), ks, fuel, Q)
+      Open.Then(s, Cp.Unpack.read(bs), ks, fuel, Q)
     case x:
       So<Q(x, None{})>
 
@@ -263,6 +264,33 @@ def Defs.Found(+ds: List<&2, Bk.Def>, ks: List<&2, List<&2, Word(8n)>>) -> Type:
 # of Law.Book (laws.bend), which Lean reads already
 def Law.Whole() -> Type:
   @+ds: List<&2, Bk.Def> -> Defs.Found(ds, Sl.Defs.names(ds)) -> Sigma<D.Defs.Good(ds, 0n, ds), _ => L.Defs.Distinct(ds)>
+
+# From the parts to a closed part
+# ===============================
+
+# in some session, a reply of the program had a found for a question that asks for the def k, and ds is the book with the
+# bodies of this found
+def Told(reply: Nat -> List<&2, P.Bytes()> -> P.Bytes() -> P.Bytes(), +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Type:
+  Sigma<Nat, n => Sigma<List<&2, P.Bytes()>, cs => Sigma<P.Bytes(), a => Sigma<D.Instance, i => Sigma<List<&2, D.Question>, batch =>
+    Sigma<Contract.ImpliedVerdict, implied => Sigma<Nat, at => Sigma<List<&2, Bk.Term>, w =>
+      Sigma<{P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}}) == P.Sent.asked{i, batch, implied} : P.Sent}, _ =>
+        Sigma<{D.Instance.fill(i, w) == ds : List<&2, Bk.Def>}, _ =>
+          Sigma<Page.Found(R.Reply.read(i, reply(n, cs, a)), at, w), _ => Asks(ds, batch, at, k)>>>>>>>>>>>
+
+def Defs.Told(reply: Nat -> List<&2, P.Bytes()> -> P.Bytes() -> P.Bytes(), +ds: List<&2, Bk.Def>, ks: List<&2, List<&2, Word(8n)>>) -> Type:
+  match ks:
+    case Nil{}:
+      Unit
+    case Con{k, rest}:
+      Sigma<Told(reply, ds, k), _ => Defs.Told(reply, ds, rest)>
+
+# The defs of the names ks name no other defs, and each of them has a found, from any sessions. Then they are a good book of
+# their own: each def is typed and live there, and no name is there twice. So nothing outside them counts, right or wrong.
+# Found.Def alone does not say this: a def can be typed in ds by a type that only a wrong def outside the part gives
+def Law.Found.Part(reply: Nat -> List<&2, P.Bytes()> -> P.Bytes() -> P.Bytes()) -> Type:
+  @+ds: List<&2, Bk.Def> -> @+ks: List<&2, List<&2, Word(8n)>> -> {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool} ->
+    Defs.Told(reply, ds, Sl.Defs.names(D.Defs.keep(ds, ks))) ->
+      Sigma<D.Defs.Good(D.Defs.keep(ds, ks), 0n, D.Defs.keep(ds, ks)), _ => L.Defs.Distinct(D.Defs.keep(ds, ks))>
 
 # All of it
 # =========

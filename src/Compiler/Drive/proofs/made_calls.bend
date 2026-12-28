@@ -17,6 +17,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Build/impl.bend as Bd
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./run.bend as N
@@ -305,7 +306,7 @@ def calls.known(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, kn: R
   calls.split(Dr.Loop.fits(ks, Dr.Info.ds(W.Def.info(ds, d))), ks, ds, k, d, o, z, E, at, sb,
     (%n : W.Own(E, Nt.Fn.def{Nt.Side.call{}, _, 0n}, W.Call.entry(ds, d)); first),
     (%n : {D.Info.of(D.Env.book(E), _) == Some{W.Def.info(ds, d)} : Maybe<&2, Fc.Info>}; (%sb : {D.Info.of(_, k) == Some{W.Def.info(ds, d)} : Maybe<&2, Fc.Info>}; hi)),
-    (%n : {Cd.Def.find(D.Env.defs(E), _) == Some{W.Def.code(ds, d)} : Maybe<&2, Cd.Def>}; (%sb : {Cd.Def.find(Nv.Book.code(_), k) == Some{W.Def.code(ds, d)} : Maybe<&2, Cd.Def>}; hd)), calls, p, {==}, bs, w, h, e, own, u, b, has)
+    (%n : {Cd.Def.find(D.Env.defs(E), _) == Some{W.Def.code(ds, d)} : Maybe<&2, Cd.Def>}; (%sb : {Cd.Def.find(Bw.Book.made(_), k) == Some{W.Def.code(ds, d)} : Maybe<&2, Cd.Def>}; hd)), calls, p, {==}, bs, w, h, e, own, u, b, has)
 
 def W.calls.ok(ds, k, d, at, o, z, bs, w, h, e, E, book, own, first, calls, p, u, b, has):
   calls.known(ds, k, d, Na.known.at(ds, k, d, at), o, z, bs, w, h, e, E, book, own, first, calls, p, u, b, has)

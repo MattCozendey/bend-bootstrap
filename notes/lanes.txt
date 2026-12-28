@@ -1,0 +1,23 @@
+# Active file ownership for claude/orchestrator-3
+# Per COORDINATOR-1-MESSAGE #1 (7241ee2f):
+# - orchestrator-3 owns: backend integrations (whole, P1, retry, collector, Backend 2 / codegen / F1)
+#   and the compile regression.
+# - orchestrator-2 owns: src/Demand/*, tools/server.ts, Front/Load/*, fast-compile baseline.
+
+# Currently editing / actively gating:
+src/Compiler/Facts/impl.bend
+src/Compiler/Facts/proofs/both.bend
+src/Compiler/Build/impl.bend
+src/Compiler/Build/proof.bend
+src/Compiler/Build/proofs/whole.bend
+src/Compiler/Build/proofs/whole_facts.bend
+src/Compiler/Retry/**               # active in isolated worktrees /tmp/wt-retry-r4a, /tmp/wt-retry-r6, /tmp/wt-retry-r4b (NOT wired until 0 ?TODO)
+src/Front/Gate/impl.bend
+src/Front/Gate/proof.bend
+src/Incremental/Engine/proofs/tab_types.bend
+frozen/laws.txt
+
+# Pending coordination with orchestrator-2 (C1 + C4 in COORDINATOR-1-MESSAGE #1):
+# Will either cherry-pick orchestrator-2's fixes for src/Demand/* and tools/server.ts once pushed
+# to claude/orch2-session-wip (or claude/orchestrator-2), or fix in our copy if not pushed before
+# release pass (posting a note in notes/orchestrator-3-reply.txt first).

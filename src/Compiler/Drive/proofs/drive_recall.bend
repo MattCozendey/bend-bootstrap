@@ -40,42 +40,80 @@ def on.ok(+s: Dr.St, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env)) -> R.Act.is(
 # The template that the state has
 # -------------------------------
 
+# Dr.Recall.go, for the act m of the jump
+def Hit.go(copy: Bool, m: Maybe<&2, Dr.Act>, +s: Dr.St, w: Dr.World) -> Dr.Acted:
+  match copy:
+    case True{}:
+      Dr.Acted{Dr.Act.step{Dr.St.shared(s, False{})}, w}
+    case False{}:
+      Dr.Acted{Dr.Act.or(m, u => Dr.Act.step{Dr.St.shared(s, False{})}), w}
+
 # Dr.Recall.hit, for the act m of the jump
-def Hit.acted(i: Dr.Hit, m: Maybe<&2, Dr.Act>, +s: Dr.St, +g: Dr.Tpl, w: Dr.World) -> Dr.Acted:
+def Hit.acted(i: Dr.Hit, m: Maybe<&2, Dr.Act>, +s: Dr.St, +g: Dr.Tpl, +w: Dr.World) -> Dr.Acted:
   match i:
     case Dr.Hit.none{}:
       Dr.Acted{Dr.Act.step{Dr.St.shared(s, False{})}, Dr.World.memo(w, Dr.Tpl.hash(g), Dr.Memo.tpl{g, None{}})}
     case _:
-      Dr.Acted{Dr.Act.or(m, u => Dr.Act.step{Dr.St.shared(s, False{})}), w}
+      Hit.go(Dr.Recall.copies(s, w), m, s, w)
+
+def go.eq(copy: Bool, +s: Dr.St, +g: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World) -> {Dr.Recall.go(copy, s, g, as, w) == Hit.go(copy, Dr.St.goto(s, g, as), s, w) : Dr.Acted}:
+  match copy:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
 
 def hit.eq(i: Dr.Hit, +s: Dr.St, +g: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World) -> {Dr.Recall.hit(i, s, g, as, w) == Hit.acted(i, Dr.St.goto(s, g, as), s, g, w) : Dr.Acted}:
   match i:
     case Dr.Hit.none{}:
       {==}
     case Dr.Hit.open{}:
-      {==}
+      go.eq(Dr.Recall.copies(s, w), s, g, as, w)
     case Dr.Hit.at{_}:
-      {==}
+      go.eq(Dr.Recall.copies(s, w), s, g, as, w)
+
+def go.ok(copy: Bool, m: Maybe<&2, Dr.Act>, +s: Dr.St, -w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), l: A.Maybe.right(m, x, env)) -> Acted.right(Hit.go(copy, m, s, w), x, env):
+  match copy:
+    case True{}:
+      on.ok(s, x, env, h)
+    case False{}:
+      or.ok(m, u => Dr.Act.step{Dr.St.shared(s, False{})}, x, env, l, on.ok(s, x, env, h))
 
 def acted.ok(i: Dr.Hit, m: Maybe<&2, Dr.Act>, +s: Dr.St, +g: Dr.Tpl, +w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), l: A.Maybe.right(m, x, env)) -> Acted.right(Hit.acted(i, m, s, g, w), x, env):
   match i:
     case Dr.Hit.none{}:
       on.ok(s, x, env, h)
     case Dr.Hit.open{}:
-      or.ok(m, u => Dr.Act.step{Dr.St.shared(s, False{})}, x, env, l, on.ok(s, x, env, h))
+      go.ok(Dr.Recall.copies(s, w), m, s, w, x, env, h, l)
     case Dr.Hit.at{_}:
-      or.ok(m, u => Dr.Act.step{Dr.St.shared(s, False{})}, x, env, l, on.ok(s, x, env, h))
+      go.ok(Dr.Recall.copies(s, w), m, s, w, x, env, h, l)
 
 def hit.ok(+i: Dr.Hit, +s: Dr.St, +g: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), l: A.Maybe.right(Dr.St.goto(s, g, as), x, env)) -> Acted.right(Dr.Recall.hit(i, s, g, as, w), x, env):
   %Equal.sym(Dr.Acted, Dr.Recall.hit(i, s, g, as, w), Hit.acted(i, Dr.St.goto(s, g, as), s, g, w), hit.eq(i, s, g, as, w)) : Acted.right(_, x, env)
   acted.ok(i, Dr.St.goto(s, g, as), s, g, w, x, env, h, l)
+
+def boxes.ok(copy: Bool, +s: Dr.St, -w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), l: A.Maybe.right(Dr.St.box(s), x, env)) -> Acted.right(Dr.Recall.boxes(copy, s, w), x, env):
+  match copy:
+    case True{}:
+      on.ok(s, x, env, h)
+    case False{}:
+      or.ok(Dr.St.box(s), u => Dr.Act.step{Dr.St.shared(s, False{})}, x, env, l, on.ok(s, x, env, h))
+
+def box.ok(i: Dr.Hit, +s: Dr.St, +g: Dr.Tpl, +w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), l: A.Maybe.right(Dr.St.box(s), x, env)) -> Acted.right(Dr.Recall.box(i, s, g, w), x, env):
+  match i:
+    case Dr.Hit.none{}:
+      on.ok(s, x, env, h)
+    case Dr.Hit.open{}:
+      boxes.ok(Dr.Recall.copies(s, w), s, w, x, env, h, l)
+    case Dr.Hit.at{_}:
+      boxes.ok(Dr.Recall.copies(s, w), s, w, x, env, h, l)
 
 def few.ok(few: Bool, +s: Dr.St, +g: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), l: A.Maybe.right(Dr.St.leave.if(few, s, g, as), x, env)) -> Acted.right(Dr.Recall.if(few, s, g, as, w), x, env):
   match few:
     case True{}:
       hit.ok(Dr.World.find(w, g), s, g, as, w, x, env, h, l)
     case False{}:
-      or.ok(Dr.St.box(s), u => Dr.Act.step{Dr.St.shared(s, False{})}, x, env, l, on.ok(s, x, env, h))
+      box.ok(Dr.World.find(w, g), s, g, w, x, env, h, l)
 
 # a name that the template of the code c misses is one of the state. ks: what K held at first
 def top.miss(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +sl: Bool, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tb: R.TabOk(t, x, env, r), +xs: Cd.Val, +d: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs),

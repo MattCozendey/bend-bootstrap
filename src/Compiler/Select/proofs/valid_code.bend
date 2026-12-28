@@ -74,7 +74,7 @@ def app.view.imm(w: Nt.Wd, +d: Bool, +x: Nt.Exp, +k: Nt.Exp) -> App.view(Nt.Exp.
   match w:
     case Nt.Wd.fun{+g}:
       Inl{(g, {==})}
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       Inr{{==}}
     case Nt.Wd.ctor{_}:
       Inr{{==}}
@@ -88,7 +88,7 @@ def app.view.imm(w: Nt.Wd, +d: Bool, +x: Nt.Exp, +k: Nt.Exp) -> App.view(Nt.Exp.
       Inr{{==}}
     case Nt.Wd.nil{}:
       Inr{{==}}
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       Inr{{==}}
     case Nt.Wd.flat{_, _}:
       Inr{{==}}
@@ -271,12 +271,18 @@ def ctor.ins(l: Nat, +es: List<&2, Nt.Exp>, +k: List<&2, Word(8n)>, +c: Nt.Ins, 
 # Operations
 # ----------
 
-def prim.ok(grows: Bool, +l: Nat, +c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>, hl: V.T(Nat.is_lt(l, n)), hc: V.Ins.ok(c, n, fs)) -> V.Ins.ok(Sl.Prim.ins(grows, l, c), n, fs):
+def prim.ok(grows: Bool, +l: Nat, +c: Nt.Ins, +n: Nat, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, hl: V.T(Nat.is_lt(l, n)), hc: V.Ins.ok(c, n, fs)) -> V.Ins.ok(Sl.Prim.ins(grows, l, c), n, fs):
   match grows:
     case True{}:
-      ({==}, (hl, ({==}, ({==}, hc))))
+      ({==}, (hl, ({==}, ((({==}, ({==}, ({==}, ({==}, Unit{})))), is_in(y, st, ps, fs, fe, Nt.Fn.rt{Sl.Rt.output()}, 4n, {==})), hc))))
     case False{}:
       hc
+
+# Op.whole of the atom x, in the locals n and 1 + n
+def whole.ok(+x: Fl.Atom, +env: Sl.Env, +c: Nt.Ins, +n: Nat, -fs: List<&2, Nt.Fun>, +h: V.T(Fl.Atom.fits(x)), +he: E.Env.ok(env, n), hc: V.Ins.ok(c, 2n+n, fs)) -> V.Ins.ok(Sl.Whole.ins(Sl.Atom.exp(env, x), n, c), n, fs):
+  +a = E.atom.ok(x, env, n, h, he)
+  +b = E.exp.more(Sl.Atom.exp(env, x), n, 1n+n, E.le.up(1n, n), a)
+  ((({==}, (a, ({==}, (a, a)))), (({==}, (a, ({==}, (a, a)))), Unit{})), (({==}, (b, ({==}, (E.lt.one(n), b)))), hc))
 
 def op.ok(o: Fl.Op, +env: Sl.Env, +c: Nt.Ins, +n: Nat, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>},
   +h: V.T(Fl.Op.fits(o)), +he: E.Env.ok(env, n), hc: V.Ins.ok(c, 1n+n, fs)) -> V.Ins.ok(Sl.Op.ins(o, env, n, c), n, fs):
@@ -296,7 +302,7 @@ def op.ok(o: Fl.Op, +env: Sl.Env, +c: Nt.Ins, +n: Nat, +y: Rt.Layout, +st: List<
       +g = K.and.l(t, Fl.Atom.fits(b), h)
       ((K.and.l(Nt.Op.is_valid(Nt.Op.prim{p}), Fl.Atom.fits(a), g),
           (E.atom.ok(a, env, n, K.and.r(Nt.Op.is_valid(Nt.Op.prim{p}), Fl.Atom.fits(a), g), he), E.atom.ok(b, env, n, K.and.r(t, Fl.Atom.fits(b), h), he))),
-        prim.ok(Sl.Prim.grows(p), n, c, 1n+n, fs, E.lt.one(n), hc))
+        prim.ok(Sl.Prim.grows(p), n, c, 1n+n, y, st, ps, fs, fe, E.lt.one(n), hc))
     case Fl.Op.pick{_, +a, +b, +x, +z}:
       +t1 = Fl.Atom.fits(a) && Fl.Atom.fits(b)
       +t2 = t1 && Fl.Atom.fits(x)
@@ -304,3 +310,7 @@ def op.ok(o: Fl.Op, +env: Sl.Env, +c: Nt.Ins, +n: Nat, +y: Rt.Layout, +st: List<
       +g1 = K.and.l(t1, Fl.Atom.fits(x), g2)
       (({==}, (E.atom.ok(a, env, n, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), g1), he), (E.atom.ok(b, env, n, K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), g1), he),
           (E.atom.ok(x, env, n, K.and.r(t1, Fl.Atom.fits(x), g2), he), E.atom.ok(z, env, n, K.and.r(t2, Fl.Atom.fits(z), h), he))))), hc)
+    case Fl.Op.whole{+x}:
+      whole.ok(x, env, c, n, fs, h, he, E.ins.more(c, 1n+n, 2n+n, E.le.up(1n, 1n+n), fs, hc))
+
+

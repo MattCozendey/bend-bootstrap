@@ -121,9 +121,9 @@
   "\02\7f\7f\01\7e\03\85\80\80\80\00\04\00\01\02\03"
   "\05\83\80\80\80\00\01\00\2e\07\9c\80\80\80\00\04"
   "\03\70\75\74\00\00\03\67\65\74\00\01\05\73\74\6f"
-  "\72\65\00\02\04\6c\6f\61\64\00\03\0a\cb\87\80\80"
+  "\72\65\00\02\04\6c\6f\61\64\00\03\0a\db\8b\80\80"
   "\00\04\89\80\80\80\00\00\20\00\20\01\37\03\00\0b"
-  "\87\80\80\80\00\00\20\00\29\03\00\0b\e1\83\80\80"
+  "\87\80\80\80\00\00\20\00\29\03\00\0b\f1\85\80\80"
   "\00\00\20\00\41\00\46\04\40\20\01\20\02\37\03\00"
   "\0b\20\00\41\01\46\04\40\20\01\20\02\37\03\01\0b"
   "\20\00\41\08\46\04\40\20\01\20\02\37\03\08\0b\20"
@@ -149,12 +149,29 @@
   "\41\a8\01\46\04\40\20\01\20\02\37\03\a8\01\0b\20"
   "\00\41\b0\01\46\04\40\20\01\20\02\37\03\b0\01\0b"
   "\20\00\41\b8\01\46\04\40\20\01\20\02\37\03\b8\01"
+  "\0b\20\00\41\c0\01\46\04\40\20\01\20\02\37\03\c0"
+  "\01\0b\20\00\41\c8\01\46\04\40\20\01\20\02\37\03"
+  "\c8\01\0b\20\00\41\d0\01\46\04\40\20\01\20\02\37"
+  "\03\d0\01\0b\20\00\41\d8\01\46\04\40\20\01\20\02"
+  "\37\03\d8\01\0b\20\00\41\e0\01\46\04\40\20\01\20"
+  "\02\37\03\e0\01\0b\20\00\41\e8\01\46\04\40\20\01"
+  "\20\02\37\03\e8\01\0b\20\00\41\f0\01\46\04\40\20"
+  "\01\20\02\37\03\f0\01\0b\20\00\41\f8\01\46\04\40"
+  "\20\01\20\02\37\03\f8\01\0b\20\00\41\80\02\46\04"
+  "\40\20\01\20\02\37\03\80\02\0b\20\00\41\88\02\46"
+  "\04\40\20\01\20\02\37\03\88\02\0b\20\00\41\90\02"
+  "\46\04\40\20\01\20\02\37\03\90\02\0b\20\00\41\98"
+  "\02\46\04\40\20\01\20\02\37\03\98\02\0b\20\00\41"
+  "\a0\02\46\04\40\20\01\20\02\37\03\a0\02\0b\20\00"
+  "\41\a8\02\46\04\40\20\01\20\02\37\03\a8\02\0b\20"
+  "\00\41\b0\02\46\04\40\20\01\20\02\37\03\b0\02\0b"
+  "\20\00\41\b8\02\46\04\40\20\01\20\02\37\03\b8\02"
   "\0b\20\00\41\ac\02\46\04\40\20\01\20\02\37\03\ac"
   "\02\0b\20\00\41\c0\b8\02\46\04\40\20\01\20\02\37"
   "\03\c0\b8\02\0b\20\00\41\c0\8d\b7\01\46\04\40\20"
   "\01\20\02\37\03\c0\8d\b7\01\0b\20\00\41\80\c6\86"
   "\8f\01\46\04\40\20\01\20\02\37\03\80\c6\86\8f\01"
-  "\0b\0b\c5\83\80\80\00\00\20\00\41\00\46\04\40\20"
+  "\0b\0b\c5\85\80\80\00\00\20\00\41\00\46\04\40\20"
   "\01\29\03\00\0f\0b\20\00\41\01\46\04\40\20\01\29"
   "\03\01\0f\0b\20\00\41\08\46\04\40\20\01\29\03\08"
   "\0f\0b\20\00\41\10\46\04\40\20\01\29\03\10\0f\0b"
@@ -178,6 +195,22 @@
   "\41\a8\01\46\04\40\20\01\29\03\a8\01\0f\0b\20\00"
   "\41\b0\01\46\04\40\20\01\29\03\b0\01\0f\0b\20\00"
   "\41\b8\01\46\04\40\20\01\29\03\b8\01\0f\0b\20\00"
+  "\41\c0\01\46\04\40\20\01\29\03\c0\01\0f\0b\20\00"
+  "\41\c8\01\46\04\40\20\01\29\03\c8\01\0f\0b\20\00"
+  "\41\d0\01\46\04\40\20\01\29\03\d0\01\0f\0b\20\00"
+  "\41\d8\01\46\04\40\20\01\29\03\d8\01\0f\0b\20\00"
+  "\41\e0\01\46\04\40\20\01\29\03\e0\01\0f\0b\20\00"
+  "\41\e8\01\46\04\40\20\01\29\03\e8\01\0f\0b\20\00"
+  "\41\f0\01\46\04\40\20\01\29\03\f0\01\0f\0b\20\00"
+  "\41\f8\01\46\04\40\20\01\29\03\f8\01\0f\0b\20\00"
+  "\41\80\02\46\04\40\20\01\29\03\80\02\0f\0b\20\00"
+  "\41\88\02\46\04\40\20\01\29\03\88\02\0f\0b\20\00"
+  "\41\90\02\46\04\40\20\01\29\03\90\02\0f\0b\20\00"
+  "\41\98\02\46\04\40\20\01\29\03\98\02\0f\0b\20\00"
+  "\41\a0\02\46\04\40\20\01\29\03\a0\02\0f\0b\20\00"
+  "\41\a8\02\46\04\40\20\01\29\03\a8\02\0f\0b\20\00"
+  "\41\b0\02\46\04\40\20\01\29\03\b0\02\0f\0b\20\00"
+  "\41\b8\02\46\04\40\20\01\29\03\b8\02\0f\0b\20\00"
   "\41\ac\02\46\04\40\20\01\29\03\ac\02\0f\0b\20\00"
   "\41\c0\b8\02\46\04\40\20\01\29\03\c0\b8\02\0f\0b"
   "\20\00\41\c0\8d\b7\01\46\04\40\20\01\29\03\c0\8d"
@@ -634,6 +667,294 @@
 (assert_return
   (invoke "load" (i32.const 0xb8) (i32.const 0x3e8))
   (i64.const 0x5a10_0000_0000_00b8)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0xc0)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_00c0)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x4a8))
+  (i64.const 0x5a00_0000_0000_00c0)
+)
+(assert_return
+  (invoke "put" (i32.const 0x4a8) (i64.const 0x5a10_0000_0000_00c0))
+)
+(assert_return
+  (invoke "load" (i32.const 0xc0) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_00c0)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0xc8)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_00c8)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x4b0))
+  (i64.const 0x5a00_0000_0000_00c8)
+)
+(assert_return
+  (invoke "put" (i32.const 0x4b0) (i64.const 0x5a10_0000_0000_00c8))
+)
+(assert_return
+  (invoke "load" (i32.const 0xc8) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_00c8)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0xd0)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_00d0)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x4b8))
+  (i64.const 0x5a00_0000_0000_00d0)
+)
+(assert_return
+  (invoke "put" (i32.const 0x4b8) (i64.const 0x5a10_0000_0000_00d0))
+)
+(assert_return
+  (invoke "load" (i32.const 0xd0) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_00d0)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0xd8)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_00d8)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x4c0))
+  (i64.const 0x5a00_0000_0000_00d8)
+)
+(assert_return
+  (invoke "put" (i32.const 0x4c0) (i64.const 0x5a10_0000_0000_00d8))
+)
+(assert_return
+  (invoke "load" (i32.const 0xd8) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_00d8)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0xe0)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_00e0)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x4c8))
+  (i64.const 0x5a00_0000_0000_00e0)
+)
+(assert_return
+  (invoke "put" (i32.const 0x4c8) (i64.const 0x5a10_0000_0000_00e0))
+)
+(assert_return
+  (invoke "load" (i32.const 0xe0) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_00e0)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0xe8)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_00e8)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x4d0))
+  (i64.const 0x5a00_0000_0000_00e8)
+)
+(assert_return
+  (invoke "put" (i32.const 0x4d0) (i64.const 0x5a10_0000_0000_00e8))
+)
+(assert_return
+  (invoke "load" (i32.const 0xe8) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_00e8)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0xf0)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_00f0)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x4d8))
+  (i64.const 0x5a00_0000_0000_00f0)
+)
+(assert_return
+  (invoke "put" (i32.const 0x4d8) (i64.const 0x5a10_0000_0000_00f0))
+)
+(assert_return
+  (invoke "load" (i32.const 0xf0) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_00f0)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0xf8)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_00f8)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x4e0))
+  (i64.const 0x5a00_0000_0000_00f8)
+)
+(assert_return
+  (invoke "put" (i32.const 0x4e0) (i64.const 0x5a10_0000_0000_00f8))
+)
+(assert_return
+  (invoke "load" (i32.const 0xf8) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_00f8)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0x100)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_0100)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x4e8))
+  (i64.const 0x5a00_0000_0000_0100)
+)
+(assert_return
+  (invoke "put" (i32.const 0x4e8) (i64.const 0x5a10_0000_0000_0100))
+)
+(assert_return
+  (invoke "load" (i32.const 0x100) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_0100)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0x108)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_0108)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x4f0))
+  (i64.const 0x5a00_0000_0000_0108)
+)
+(assert_return
+  (invoke "put" (i32.const 0x4f0) (i64.const 0x5a10_0000_0000_0108))
+)
+(assert_return
+  (invoke "load" (i32.const 0x108) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_0108)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0x110)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_0110)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x4f8))
+  (i64.const 0x5a00_0000_0000_0110)
+)
+(assert_return
+  (invoke "put" (i32.const 0x4f8) (i64.const 0x5a10_0000_0000_0110))
+)
+(assert_return
+  (invoke "load" (i32.const 0x110) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_0110)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0x118)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_0118)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x500))
+  (i64.const 0x5a00_0000_0000_0118)
+)
+(assert_return
+  (invoke "put" (i32.const 0x500) (i64.const 0x5a10_0000_0000_0118))
+)
+(assert_return
+  (invoke "load" (i32.const 0x118) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_0118)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0x120)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_0120)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x508))
+  (i64.const 0x5a00_0000_0000_0120)
+)
+(assert_return
+  (invoke "put" (i32.const 0x508) (i64.const 0x5a10_0000_0000_0120))
+)
+(assert_return
+  (invoke "load" (i32.const 0x120) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_0120)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0x128)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_0128)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x510))
+  (i64.const 0x5a00_0000_0000_0128)
+)
+(assert_return
+  (invoke "put" (i32.const 0x510) (i64.const 0x5a10_0000_0000_0128))
+)
+(assert_return
+  (invoke "load" (i32.const 0x128) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_0128)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0x130)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_0130)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x518))
+  (i64.const 0x5a00_0000_0000_0130)
+)
+(assert_return
+  (invoke "put" (i32.const 0x518) (i64.const 0x5a10_0000_0000_0130))
+)
+(assert_return
+  (invoke "load" (i32.const 0x130) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_0130)
+)
+(assert_return
+  (invoke "store"
+    (i32.const 0x138)
+    (i32.const 0x3e8)
+    (i64.const 0x5a00_0000_0000_0138)
+  )
+)
+(assert_return
+  (invoke "get" (i32.const 0x520))
+  (i64.const 0x5a00_0000_0000_0138)
+)
+(assert_return
+  (invoke "put" (i32.const 0x520) (i64.const 0x5a10_0000_0000_0138))
+)
+(assert_return
+  (invoke "load" (i32.const 0x138) (i32.const 0x3e8))
+  (i64.const 0x5a10_0000_0000_0138)
 )
 (assert_return
   (invoke "store"

@@ -408,8 +408,8 @@ def EntsOk(es: List<&2, Dr.Ent>, -x: Cx, -env: Fl.Val, -r: D.Rho()) -> Data:
 # for r
 def TabOk(t: Dr.Tab, -x: Cx, -env: Fl.Val, -r: D.Rho()) -> Data:
   match t:
-    case Dr.Tab{es, m, n}:
-      P4({m == List.length(&2, Dr.Ent, es) : Nat}, {m == D.Rho.length(r) : Nat}, {n == Fl.Val.length(env) : Nat}, EntsOk(es, x, env, r))
+    case Dr.Tab{es, +m, n}:
+      P4({m == List.length(&2, Dr.Ent, D.Ix.list(es, m)) : Nat}, {m == D.Rho.length(r) : Nat}, {n == Fl.Val.length(env) : Nat}, EntsOk(D.Ix.list(es, m), x, env, r))
 
 # a table of more names keeps what the first ones stand for
 def Grown(-r: D.Rho(), -p: D.Rho()) -> Data:
@@ -585,6 +585,13 @@ def Way.arm(v: Maybe<&2, Fl.Val>, k: List<&2, Word(8n)>, n: Nat, env: Fl.Val) ->
     case None{}:
       Way.wrong{}
 
+def Way.num(v: Maybe<&2, Fl.Val>, t: Nt.Num, env: Fl.Val) -> Way:
+  match v:
+    case Some{u}:
+      Way.pick(Fl.Val.is_num(t, u), env)
+    case None{}:
+      Way.wrong{}
+
 def Fork.way.of(f: Dr.Fork, +env: Fl.Val) -> Way:
   match f:
     case Dr.Fork.test{r, a, b}:
@@ -593,6 +600,8 @@ def Fork.way.of(f: Dr.Fork, +env: Fl.Val) -> Way:
       Way.mat(Fl.Atom.val(env, a), k, env)
     case Dr.Fork.arm{a, k, n}:
       Way.arm(Fl.Atom.val(env, a), k, n, env)
+    case Dr.Fork.num{t, a}:
+      Way.num(Fl.Atom.val(env, a), t, env)
 
 def Way.if(fine: Bool, w: Way) -> Way:
   match fine:

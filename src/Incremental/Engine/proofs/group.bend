@@ -20,6 +20,8 @@ import ../../../Compiler/Build/proofs/kit.bend as K
 import ../impl.bend as Eg
 import ./sets.bend as St
 import ./picks.bend as Pk
+import ../../../Compiler/Prims/proofs/rn_name.bend as Rn
+import ../../../Compiler/Prims/proofs/rn_term.bend as Rt
 
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
@@ -279,18 +281,66 @@ def row.fit(r: Pm.Row, +p: Pm.Prim, +ns: Names(), +b: Bk.Term, +ks: Names(), s: 
     case Pm.Row{+us, +v}:
       fit.if(Pm.Term.is_eq(b, Pm.Pat.term(v, ns, Pg.Program.name.unit())), p, us, ns, ks, s)
 
-def guess.fit(g: Maybe<&2, Pm.Prim>, +k: List<&2, Word(8n)>, +b: Bk.Term, +ks: Names(), i: St.In(ks, k), r: Refs(b, ks)) -> Fits(Pm.Guess.fit(g, k, b), ks):
+# Through a swap
+# --------------
+
+def has.ren(+r: Pm.Ren, +ok: Rn.Ok(r), ks: Names(), +x: List<&2, Word(8n)>) -> {Eg.Names.has(Pm.Ren.names(r, ks), Pm.Ren.name(r, x)) == Eg.Names.has(ks, x) : Bool}:
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{+j, +rest}:
+      %Equal.sym(Bool, Sd.Name.is_eq(Pm.Ren.name(r, j), Pm.Ren.name(r, x)), Sd.Name.is_eq(j, x), Rn.inj(r, ok, j, x)) : {Bool.or(_, Eg.Names.has(Pm.Ren.names(r, rest), Pm.Ren.name(r, x))) == Eg.Names.has(Con{j, rest}, x) : Bool}
+      %Equal.sym(Bool, Eg.Names.has(Pm.Ren.names(r, rest), Pm.Ren.name(r, x)), Eg.Names.has(rest, x), has.ren(r, ok, rest, x)) : {Bool.or(Sd.Name.is_eq(j, x), _) == Eg.Names.has(Con{j, rest}, x) : Bool}
+      {==}
+
+def in.ren(+r: Pm.Ren, +ok: Rn.Ok(r), +ks: Names(), +x: List<&2, Word(8n)>, h: St.In(ks, x)) -> St.In(Pm.Ren.names(r, ks), Pm.Ren.name(r, x)):
+  Equal.trans(Bool, Eg.Names.has(Pm.Ren.names(r, ks), Pm.Ren.name(r, x)), Eg.Names.has(ks, x), True{}, has.ren(r, ok, ks, x), h)
+
+def sub.ren(+r: Pm.Ren, +ok: Rn.Ok(r), xs: Names(), +ks: Names(), h: St.Sub(xs, ks)) -> St.Sub(Pm.Ren.names(r, xs), Pm.Ren.names(r, ks)):
+  match xs:
+    case Nil{}:
+      Unit{}
+    case Con{+x, +rest}:
+      (a, t) = h
+      Tuple{in.ren(r, ok, ks, x, a), sub.ren(r, ok, rest, ks, t)}
+
+def when.fits(b: Bool, +r: Pm.Ren, +e: {Pm.Ren.ok(r) == b : Bool}, -q: Pm.Prim, -us: List<&2, Pm.Prim>, +cs: Names(), +ks: Names(), hm: Rn.Ok(r) -> St.Sub(cs, Pm.Ren.names(r, ks))) ->
+  Fits(Pm.Fit.when(b, Pm.Fit{q, us, Pm.Ren.names(r, cs)}), ks):
+  match b:
+    case True{}:
+      %Rn.names.inv(r, e, ks) : St.Sub(Pm.Ren.names(r, cs), _)
+      sub.ren(r, e, cs, Pm.Ren.names(r, ks), hm(e))
+    case False{}:
+      Unit{}
+
+def back.fits(+r: Pm.Ren, m: Maybe<&2, Pm.Fit>, +ks: Names(), hm: Rn.Ok(r) -> Fits(m, Pm.Ren.names(r, ks))) -> Fits(Pm.Fit.back(r, m), ks):
+  match m:
+    case None{}:
+      Unit{}
+    case Some{Pm.Fit{+q, +us, +cs}}:
+      when.fits(Pm.Ren.ok(r), r, {==}, q, us, cs, ks, hm)
+
+def guess.fit(+px: List<&2, Word(8n)>, g: Maybe<&2, Pm.Prim>, +k: List<&2, Word(8n)>, +b: Bk.Term, +ks: Names(), +i: St.In(ks, k), r: Refs(b, ks)) -> Fits(Pm.Guess.fit(px, g, k, b), ks):
   match g:
     case Some{+p}:
-      row.fit(Pm.Prim.row(p), p, Pm.Names.join(Pm.Term.names(b, Nil{}), [k]), b, ks, join.sub(Pm.Term.names(b, Nil{}), [k], ks, prims.term(b, Nil{}, ks, r, Unit{}), Tuple{i, Unit{}}))
+      +r0 = Pm.Px.ren(px)
+      +v = Pm.Term.ren(r0, b)
+      +ns = Pm.Names.join(Pm.Term.names(v, Nil{}), [Pm.Ren.name(r0, k)])
+      +sb = prims.term(b, Nil{}, ks, r, Unit{})
+      back.fits(r0, Pm.Row.fit(Pm.Prim.row(p), p, ns, v), ks, +ok =>
+        row.fit(Pm.Prim.row(p), p, ns, v, Pm.Ren.names(r0, ks),
+          join.sub(Pm.Term.names(v, Nil{}), [Pm.Ren.name(r0, k)], Pm.Ren.names(r0, ks),
+            (%Equal.sym(Names(), Pm.Term.names(v, Nil{}), Pm.Ren.names(r0, Pm.Term.names(b, Nil{})), Rt.names(r0, b, Nil{})) : St.Sub(_, Pm.Ren.names(r0, ks));
+              sub.ren(r0, ok, Pm.Term.names(b, Nil{}), ks, sb)),
+            Tuple{in.ren(r0, ok, ks, k, i), Unit{}})))
     case None{}:
       Unit{}
 
 # FACT: a def that fits a primitive calls only defs of the group
-def def.fit(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +ks: Names(), i: St.In(ks, k), r: refs.def(d, ks)) -> Fits(Pm.Def.fit(d, k), ks):
+def def.fit(+px: List<&2, Word(8n)>, d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +ks: Names(), +i: St.In(ks, k), r: refs.def(d, ks)) -> Fits(Pm.Def.fit(px, d, k), ks):
   match d:
     case Some{Bk.Def{_, _, +b, _}}:
-      guess.fit(Pm.Prim.guess(Pm.Prim.named(k), b), k, b, ks, i, r)
+      guess.fit(px, Pm.Prim.guess(Pm.Prim.named(Pm.Px.strip(px, k)), b), k, b, ks, i, r)
     case None{}:
       Unit{}
 
@@ -319,8 +369,8 @@ def closed.at(js: Names(), +ks: Names(), +t: Nm.Trie<Bk.Def>, +k: List<&2, Word(
       (a, r) = c
       closed.if(Sd.Name.is_eq(j, k), j, rest, ks, t, k, {==}, i, a, x => closed.at(rest, ks, t, k, r, x))
 
-def fit.names(f: Maybe<&2, Pm.Fit>, +js: Names(), +ks: Names(), -m: Nat, -t: Nm.Trie<Bk.Def>, s: Fits(f, ks), u: St.Sub(js, ks), go: @+cs: Names() -> St.Sub(cs, ks) -> St.Sub(js, ks) -> St.Sub(Eg.Prims.under(m, t, cs, js), ks)) ->
-  St.Sub(Eg.Fit.names(f, js, ds => xs => Eg.Prims.under(m, t, ds, xs)), ks):
+def fit.names(f: Maybe<&2, Pm.Fit>, +js: Names(), +ks: Names(), -px: List<&2, Word(8n)>, -m: Nat, -t: Nm.Trie<Bk.Def>, s: Fits(f, ks), u: St.Sub(js, ks), go: @+cs: Names() -> St.Sub(cs, ks) -> St.Sub(js, ks) -> St.Sub(Eg.Prims.under(px, m, t, cs, js), ks)) ->
+  St.Sub(Eg.Fit.names(f, js, ds => xs => Eg.Prims.under(px, m, t, ds, xs)), ks):
   match f:
     case Some{Pm.Fit{_, _, +cs}}:
       go(cs, s, u)
@@ -328,7 +378,7 @@ def fit.names(f: Maybe<&2, Pm.Fit>, +js: Names(), +ks: Names(), -m: Nat, -t: Nm.
       u
 
 # FACT: what says whether a def of the group is a primitive has names of the group
-def under.sub(n: Nat, +t: Nm.Trie<Bk.Def>, cs: Names(), +js: Names(), +ks: Names(), +c: Closed(ks, ks, t), s: St.Sub(cs, ks), u: St.Sub(js, ks)) -> St.Sub(Eg.Prims.under(n, t, cs, js), ks):
+def under.sub(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, cs: Names(), +js: Names(), +ks: Names(), +c: Closed(ks, ks, t), s: St.Sub(cs, ks), u: St.Sub(js, ks)) -> St.Sub(Eg.Prims.under(px, n, t, cs, js), ks):
   match n cs:
     case 0n Nil{}:
       u
@@ -339,10 +389,10 @@ def under.sub(n: Nat, +t: Nm.Trie<Bk.Def>, cs: Names(), +js: Names(), +ks: Names
     case 1n++m Con{+x, +rest}:
       (+a, r) = s
       +d = Nm.Trie.get(Bk.Def, x, t)
-      Tuple{a, fit.names(Pm.Def.fit(d, x), Eg.Prims.under(1n+m, t, rest, js), ks, m, t, def.fit(d, x, ks, a, refs.names(d, ks, closed.at(ks, ks, t, x, c, a))), under.sub(1n+m, t, rest, js, ks, c, r, u), +ds => p => q => under.sub(m, t, ds, Eg.Prims.under(1n+m, t, rest, js), ks, c, p, q))}
+      Tuple{a, fit.names(Pm.Def.fit(px, d, x), Eg.Prims.under(px, 1n+m, t, rest, js), ks, px, m, t, def.fit(px, d, x, ks, a, refs.names(d, ks, closed.at(ks, ks, t, x, c, a))), under.sub(px, 1n+m, t, rest, js, ks, c, r, u), +ds => p => q => under.sub(px, m, t, ds, Eg.Prims.under(px, 1n+m, t, rest, js), ks, c, p, q))}
 
 def prims.sub(+t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>, +ks: Names(), +c: Closed(ks, ks, t), i: St.In(ks, k)) -> St.Sub(Eg.Prims.names(t, k), ks):
-  under.sub(1n+Pm.Prims.depth(), t, [k], Nil{}, ks, c, Tuple{i, Unit{}}, Unit{})
+  under.sub(Pm.Px.of(k), 1n+Pm.Prims.depth(), t, [k], Nil{}, ks, c, Tuple{i, Unit{}}, Unit{})
 
 # Scopes
 # ------
@@ -452,14 +502,18 @@ def scoped.sub(+js: Names(), +ifs: Nm.Trie<Bd.Iface>, +ks: Names(), +c: Known(ks
 
 def info.names(i: Fc.Info, +d: Bk.Def, +ks: Names(), s: St.Sub(Bd.Def.names(d), ks)) -> St.Sub(Iface.names(Some{Bd.Iface.of(i, d)}), ks):
   match i:
-    case Fc.Info{_, _, Some{_}, _, _}:
+    case Fc.Info{_, _, Some{Fc.Body.rec{_, _}}, _, _}:
+      Unit{}
+    case Fc.Info{_, _, Some{Fc.Body{_, _}}, _, _}:
+      s
+    case Fc.Info{_, _, Some{Fc.Body.val{_}}, _, _}:
       s
     case Fc.Info{_, _, None{}, _, _}:
       Unit{}
 
-def iface.names(d: Maybe<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +ks: Names(), s: St.Sub(Eg.Def.names(d), ks)) -> St.Sub(Iface.names(Eg.Iface.of(d, sg, t)), ks):
+def iface.names(d: Maybe<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +ks: Names(), s: St.Sub(Eg.Def.names(d), ks)) -> St.Sub(Iface.names(Eg.Iface.of(d, fd, sg, t)), ks):
   match d:
     case Some{+d0}:
-      info.names(Fc.Def.info(d0, u => Nv.Def.code(sg, d0), Pm.Prims.at(t, Bd.Def.name(d0))), d0, ks, s)
+      info.names(Fc.Def.info(d0, u => Bd.Def.code(fd, sg, d0), Pm.Prims.at(t, Bd.Def.name(d0))), d0, ks, s)
     case None{}:
       Unit{}

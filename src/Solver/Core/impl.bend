@@ -60,13 +60,18 @@ def St.first(s: S.St) -> S.St & U32:
 def Places.near(rows: Nat, n: Nat) -> Nat:
   Nat.min(rows, n)
 
+# n, whatever rows is: the proofs read the store of St.new with rows unknown, and a closed array of 2^n cells would be
+# read whole there
+def Places.fixed(rows: Nat, +n: Nat) -> Nat:
+  Nat.min(Nat.max(rows, n), n)
+
 # the store has 2^rows terms, 2^book heads and 2^names names. The finder of the book is the one that St
 # has while the book is read. Each step makes one term at most, so the steps are the terms that fit
 def St.new(+rows: Nat, +book: Nat, +names: Nat, left: U32) -> S.St:
-  S.St{Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), left, S.Stay{Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Weak, Places.near(rows, 20n), S.Weak{0, 0, 0}), 1, 1, 0, S.World{
+  S.St{Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), left, S.Stay{Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Weak, Places.fixed(rows, 21n), S.Weak{0, 0, 0}), 1, 1, 0, S.World{
       Array.new(S.Head, Places.near(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
-      Array.new(S.Same, Places.near(rows, 16n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
-      0, 0, 0, False{}}}}
+      Array.new(S.Same, Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
+      0, 0, 0, 0, 0, False{}}}}
 
 def Names.new(+letters: Nat, names: Nat) -> R.Names:
   R.Names{
@@ -95,19 +100,25 @@ def Core.new(+rows: Nat, +book: Nat, +names: Nat, letters: Nat) -> Core:
 
 # after the last text the finder that was filled is the one of the book, and the other one is for the
 # terms of a check
-def World.freeze(w: S.World, book: Array<S.Head>, mark: U32) -> S.World & Array<S.Head>:
+# the arena (store.bend) has half of the rows that are not of the book, and at most 2^21
+def Arena.size(+left: U32) -> U32:
+  U32.min(U32.shrn(left, 1n), 2097152)
+
+# n: the first row after the book. mark: the first one after the arena. No fact is kept until a check begins
+def World.freeze(w: S.World, book: Array<S.Head>, n: U32, mark: U32) -> S.World & Array<S.Head>:
   match w:
-    case S.World{near, bm, defs, same, seen, log, logged, turn, _, open}:
-      (S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}, near)
+    case S.World{near, bm, defs, same, seen, log, logged, turn, _, _, _, _}:
+      (S.World{book, bm, defs, same, seen, log, logged, turn, mark, n, 1, True{}}, near)
 
 def St.frozen(r: S.World & Array<S.Head>, rows: Array<S.Row>, weak: Array<S.Weak>, n: U32) -> S.St:
   (w, heads) = r
   S.St{rows, 0, S.Stay{heads, S.Mask.small(), weak, n, 2, 2147483648, w}}
 
-def St.freeze.if(new: U32, zero: Bool, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, +n: U32, g: U32, left: U32, w: S.World) -> S.St:
+def St.freeze.if(new: U32, zero: Bool, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, +n: U32, g: U32, +left: U32, w: S.World) -> S.St:
   match zero:
     case True{}:
-      St.frozen(World.freeze(w, heads, n), rows, weak, n)
+      +mark = U32.add(n, Arena.size(left))
+      St.frozen(World.freeze(w, heads, n, mark), rows, weak, mark)
     case False{}:
       S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}
 
@@ -119,8 +130,8 @@ def St.freeze(s: S.St) -> S.St:
 # the world for the check of the next def, and where its terms begin
 def World.begin(w: S.World, open: Bool) -> S.World & U32:
   match w:
-    case S.World{book, bm, defs, same, seen, log, _, turn, +mark, _}:
-      (S.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}, mark)
+    case S.World{book, bm, defs, same, seen, log, _, turn, +mark, wtop, wera, _}:
+      (S.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}, mark)
 
 # stamps: there is a new stamp
 def St.begun(stamps: Bool, r: S.World & U32, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, left: U32) -> S.St:
@@ -142,28 +153,14 @@ def St.begin(s: S.St, open: Bool, left: U32) -> S.St:
 type Found is Type:
   Found{s: S.St, x: S.Def}
 
-def Def.got(
-  r: Array<S.Def> & S.Def,
-  book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, open: Bool,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
-) -> Found:
-  (defs, x) = r
-  Found{
-    S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}}, x}
-
-def Def.world(
-  w: S.World, k: U32,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32
-) -> Found:
-  match w:
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
-      Def.got(
-        Array.get(S.Def, defs, k), book, bm, same, seen, log, logged, turn, mark, open, rows, heads, mask, weak, n, g, new, left)
+def Def.got(r: S.World & S.Def, rows: Array<S.Row>, left: U32, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32) -> Found:
+  (w, x) = r
+  Found{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, x}
 
 def Def.of(s: S.St, k: U32) -> Found:
   match s:
     case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
-      Def.world(w, k, rows, heads, mask, weak, n, g, new, left)
+      Def.got(S.World.def(w, k), rows, left, heads, mask, weak, n, g, new)
 
 # the byte of a def
 type Mark is Type:
@@ -216,9 +213,9 @@ type Used is Type:
 
 def St.used(s: S.St) -> Used:
   match s:
-    case S.St{rows, +left, S.Stay{heads, mask, weak, +n, g, new, S.World{book, bm, defs, same, seen, log, +logged, turn, mark, open}}}:
+    case S.St{rows, +left, S.Stay{heads, mask, weak, +n, g, new, S.World{book, bm, defs, same, seen, log, +logged, turn, mark, wtop, wera, open}}}:
       Used{
-        S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}}, n, left, logged}
+        S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}}, n, left, logged}
 
 type Tell is Type:
   Tell{b: U32, c: Core}
@@ -271,10 +268,10 @@ def Core.first() -> Core:
     R.Reader{
       S.St{Array.new(S.Row, 0n, S.Row{0, 0, 0, 0, 0}), 0, S.Stay{Array.new(S.Head, 0n, S.Head{0, 0}), 0, Array.new(S.Weak, 0n, S.Weak{0, 0, 0}), 1, 1, 0, S.World{
           Array.new(S.Head, 0n, S.Head{0, 0}), 0, Array.new(S.Def, 0n, S.Def{0, 0, 0, 0}), Array.new(S.Same, 0n, S.Same{0, 0, 0, 0}),
-          Array.new(U32, 0n, 0), Array.new(U32, 0n, 0), 0, 0, 0, False{}}}},
+          Array.new(U32, 0n, 0), Array.new(U32, 0n, 0), 0, 0, 0, 0, 0, False{}}}},
       R.Names{Array.new(R.Letter, 0n, R.Letter{0, 0, 0}), Array.new(U32, 0n, 0), 0, 0, 0, Array.new(U32, 0n, 0), 0, 0},
       Nil{}, Array.new(U32, 0n, 0), 0, True{}},
-    Array.new(U32, 0n, 0), 0, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0}, False{}, 0, 0, 0}
+    Array.new(U32, 0n, 0), 0, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, False{}, 0, 0, 0}
 
 def Reply.put(t: Tell, r: List<&2, Word(8n)>) -> Reply:
   match t:
@@ -396,10 +393,25 @@ def Reply.end(r: Reply) -> Reply:
     case Reply{bs, c}:
       Reply.stats(bs, c)
 
+def World.era.next(one: Bool, w: S.World) -> S.World:
+  match one:
+    case True{}:
+      S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open} = w
+      S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}
+    case False{}:
+      w
+
+# A check of one def alone has a new era of facts (eval.bend, Facts): what R says that it read is all that it rests on.
+# The defs of one check of many share the facts of their era
+def Core.era(one: Bool, c: Core) -> Core:
+  match c:
+    case Core{R.Reader{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, ns, st, order, count, bad}, uses, room, known, whole, steps, most, reads}:
+      Core{R.Reader{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, World.era.next(one, w)}}, ns, st, order, count, bad}, uses, room, known, whole, steps, most, reads}
+
 def Core.ask.count(c: Core, from: U32, r: Num) -> Reply:
   match r:
-    case Num{n, _}:
-      Reply.end(Core.check(U32.to_nat(n), from, Reply{Nil{}, Core.freeze(c)}))
+    case Num{+n, _}:
+      Reply.end(Core.check(U32.to_nat(n), from, Reply{Nil{}, Core.era(U32.is_eq(n, 1), Core.freeze(c))}))
 
 def Core.ask(c: Core, r: Num) -> Reply:
   match r:
@@ -438,29 +450,37 @@ def Reads.add(n: Nat, +count: U32, +open: Bool, r: Reads) -> Reads:
     case 1n++p Reads{log, defs, rest}:
       Reads.add(p, count, open, Reads.key(Array.get(U32, log, U32.from_nat(p)), defs, count, open, rest))
 
-def Core.reads.end(
-  r: Reads, book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, logged: U32, turn: U32, mark: U32, open: Bool,
-  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32,
-  ns: R.Names, st: List<&2, U32>, order: Array<U32>, count: U32, bad: Bool,
-  uses: Array<U32>, room: U32, known: Kn.Known, whole: Bool, steps: U32, most: U32, reads: U32
-) -> Reply:
+def World.reads.end(r: Reads, book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, logged: U32, turn: U32, mark: U32, top: U32, era: U32, open: Bool) -> S.World & List<&2, Word(8n)>:
   match r:
     case Reads{log, defs, bs}:
-      Reply{
-        bs,
-        Core{
-          R.Reader{
-            S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}},
-            ns, st, order, count, bad},
-          uses, room, known, whole, steps, most, reads}}
+      (S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, bs)
+
+# the reads of the last check, as the reply to R says them
+def World.reads(w: S.World, +count: U32) -> S.World & List<&2, Word(8n)>:
+  match w:
+    case S.World{book, bm, defs, same, seen, log, +logged, turn, mark, top, era, +open}:
+      World.reads.end(Reads.add(U32.to_nat(logged), count, open, Reads{log, defs, Nil{}}), book, bm, same, seen, logged, turn, mark, top, era, open)
+
+def St.reads.end(r: S.World & List<&2, Word(8n)>, rows: Array<S.Row>, left: U32, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32) -> S.St & List<&2, Word(8n)>:
+  (w, bs) = r
+  (S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, bs)
+
+def St.reads(s: S.St, +count: U32) -> S.St & List<&2, Word(8n)>:
+  match s:
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
+      St.reads.end(World.reads(w, count), rows, left, heads, mask, weak, n, g, new)
+
+def Core.reads.end(
+  r: S.St & List<&2, Word(8n)>, ns: R.Names, st: List<&2, U32>, order: Array<U32>, count: U32, bad: Bool,
+  uses: Array<U32>, room: U32, known: Kn.Known, whole: Bool, steps: U32, most: U32, reads: U32
+) -> Reply:
+  (s, bs) = r
+  Reply{bs, Core{R.Reader{s, ns, st, order, count, bad}, uses, room, known, whole, steps, most, reads}}
 
 def Core.reads(c: Core) -> Reply:
   match c:
-    case Core{R.Reader{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, +logged, turn, mark, +open}}}, ns, st, order, +count, bad}, uses, room, known, whole, steps, most, reads}:
-      Core.reads.end(
-        Reads.add(U32.to_nat(logged), count, open, Reads{log, defs, Nil{}}),
-        book, bm, same, seen, logged, turn, mark, open, rows, heads, mask, weak, n, g, new, left, ns, st, order, count, bad,
-        uses, room, known, whole, steps, most, reads)
+    case Core{R.Reader{s, ns, st, order, +count, bad}, uses, room, known, whole, steps, most, reads}:
+      Core.reads.end(St.reads(s, count), ns, st, order, count, bad, uses, room, known, whole, steps, most, reads)
 
 # at most 24
 def Size.of(+x: U32) -> Nat:

@@ -33,7 +33,6 @@ import ./impl.bend as I
 import ../laws.bend as La
 import ../../spec.bend as D
 
-import ./top_core.bend as Co
 import ./top_data.bend as Da
 import ./top_over.bend as Ov
 
@@ -77,18 +76,19 @@ type Firsts<-N: Mg.Names, -w: Mg.Rows> is Data:
 # the numbers of the bodies with a fast rule
 type KnownOk<-N: Mg.Names, -w: Mg.Rows, -k: Kn.Known> is Data:
   KnownOk{
-    add: U32, double: U32, cmp: U32, sub: U32, mul: U32, nat: U32, inc: U32, word: U32, zero: U32,
-    e: {k == Kn.Known{add, double, cmp, sub, mul, nat, inc, word, zero} : Kn.Known},
+    add: U32, double: U32, cmp: U32, sub: U32, mul: U32, nat: U32, inc: U32, word: U32, zero: U32, wzero: U32, wnat: U32, go: U32, dm: U32,
+    e: {k == Kn.Known{add, double, cmp, sub, mul, nat, inc, word, zero, wzero, wnat, go, dm} : Kn.Known},
     p1: Mg.Is<N, w, add, Kt.Kt.add()>, p2: Mg.Is<N, w, double, Kt.Kt.double()>, p3: Mg.Is<N, w, cmp, Kt.Kt.cmp()>,
     p4: Mg.Is<N, w, sub, Kt.Kt.sub()>, p5: Mg.Is<N, w, mul, Kt.Kt.mul()>,
-    p6: Mg.Is<N, w, nat, Kt.Kt.nat()>, p7: Mg.Is<N, w, inc, Kt.Kt.inc()>, p8: Mg.Is<N, w, word, Kt.Kt.step()>, p9: Mg.Is<N, w, zero, Kt.Kt.u32(0n)>}
+    p6: Mg.Is<N, w, nat, Kt.Kt.nat()>, p7: Mg.Is<N, w, inc, Kt.Kt.inc()>, p8: Mg.Is<N, w, word, Kt.Kt.step()>, p9: Mg.Is<N, w, zero, Kt.Kt.u32(0n)>,
+    p10: Mg.Is<N, w, wzero, Kt.Kt.wzero()>, p11: Mg.Is<N, w, wnat, Kt.Kt.wnat()>, p12: Mg.Is<N, w, go, Kt.Kt.divgo()>, p13: Mg.Is<N, w, dm, Kt.Kt.divmod()>}
 
 # What the store does with it
 # ---------------------------
 
 # the store s is ready for the check of the defs
 type Frozen<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -d: Nat, -s: S.St> is Data:
-  Frozen{m2: St.M, e: {s == St.st(m2) : S.St}, fx: I.Fixed<Cy(N, ds, w, d)>, ok: St.Ok<Cy(N, ds, w, d), w, m2>}
+  Frozen{m2: St.M, e: {s == St.st(m2) : S.St}, fx: I.Fixed<Cy(N, ds, w, d)>, ok: St.Ok<Cy(N, ds, w, d), w, m2>, eo: {St.World.open(St.M.w(m2)) == True{} : Bool}}
 
 # a new store, with the terms that each book has first
 type Begun<-d: Nat, -dn: Nat, -r: S.St & U32> is Data:

@@ -73,16 +73,16 @@ def loc1(+j: Jb.Job) -> Tk.Exp.is(Jb.J.h(j), Rt.L(1n), Jb.Args(j), Tn.Wn(Jb.J.n(
 def loc2(+j: Jb.Job) -> Tk.Exp.is(Jb.J.h(j), Rt.L(2n), Jb.Args(j), Tn.Wn(Jb.J.i(j))):
   Tk.loc(Jb.J.h(j), 2n, Jb.Args(j), Tn.Wn(Jb.J.i(j)), {==})
 
-def flat.kept(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +o: Fa.Opened(Jb.J.v(j), ds, p, s, k, sh, es, t), +ist: Ss.T(W.Tr.is(k, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +lt: Tn.Lt(Jb.J.i(j), W.Size(k)), +e: Nat, +ee: {Jb.J.e(j) == e : Nat}, ih: Dn.Below(e, x), z: Wx.Says(Wx.Keep(Jb.J.u(j), Some{Nt.Wd.rfl{}}), Some{Nt.Wd.rfl{}}, Wx.Kept(Jb.J.y(j), Jb.J.u(j))), +g: {Nt.State.exp(Ss.Here.state(Jb.J.h(j)), Sl.Exp.kept(Rt.L(3n), Rt.W(Nt.Wd.rfl{})), Jb.Args(j)) == Wx.Keep(Jb.J.u(j), Some{Nt.Wd.rfl{}}) : Maybe<&2, Nt.Wd>}) ->
+def flat.kept(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +o: Fa.Opened(Jb.J.v(j), ds, p, s, k, sh, es, t), +ist: Ss.T(W.Tr.is(k, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k, uw} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +lt: Tn.Lt(Jb.J.i(j), W.Size(k)), +e: Nat, +ee: {Jb.J.e(j) == e : Nat}, ih: Dn.Below(e, x), z: Wx.Says(Wx.Keep(Jb.J.u(j), Some{Nt.Wd.rfl{}}), Some{Nt.Wd.rfl{}}, Wx.Kept(Jb.J.y(j), Jb.J.u(j))), +g: {Nt.State.exp(Ss.Here.state(Jb.J.h(j)), Sl.Exp.kept(Rt.L(3n), Rt.W(Nt.Wd.rfl{})), Jb.Args(j)) == Wx.Keep(Jb.J.u(j), Some{Nt.Wd.rfl{}}) : Maybe<&2, Nt.Wd>}) ->
   Jb.Want(x, j, Tk.Run(x, Jb.J.q(j), Up.code(), Jb.Args(j), Jb.J.h(j))):
   match z:
     case Inl{+e1}:
       Tk.one(r => Jb.Want(x, j, r), x, Jb.J.q(j), True{}, Nt.Test.nil{}, Sl.Exp.kept(Rt.L(3n), Rt.W(Nt.Wd.rfl{})), Rt.Tree.split(5n), Se.Set.code(), Jb.Args(j), Jb.J.h(j), Nt.Wd.nil{}, (%e1 : {Nt.State.exp(Ss.Here.state(Jb.J.h(j)), Sl.Exp.kept(Rt.L(3n), Rt.W(Nt.Wd.rfl{})), Jb.Args(j)) == _ : Maybe<&2, Nt.Wd>}; g), {==},
-        Dn.split(k, t, x, fine, j, ok, ist, ea, p, s, k, ew, en, lt, True{}, Nt.Wd.nil{}, e, ee, ih))
+        Dn.split(k, t, x, fine, j, ok, ist, ea, p, s, k, uw, ew, en, lt, True{}, Nt.Wd.nil{}, e, ee, ih))
     case Inr{Tuple{+kept, e0}}:
       +e1 = {e0 : {Wx.Keep(Jb.J.u(j), Some{Nt.Wd.rfl{}}) == Some{Nt.Wd.rfl{}} : Maybe<&2, Nt.Wd>}}
       Tk.one(r => Jb.Want(x, j, r), x, Jb.J.q(j), False{}, Nt.Test.nil{}, Sl.Exp.kept(Rt.L(3n), Rt.W(Nt.Wd.rfl{})), Rt.Tree.split(5n), Se.Set.code(), Jb.Args(j), Jb.J.h(j), Nt.Wd.rfl{}, (%e1 : {Nt.State.exp(Ss.Here.state(Jb.J.h(j)), Sl.Exp.kept(Rt.L(3n), Rt.W(Nt.Wd.rfl{})), Jb.Args(j)) == _ : Maybe<&2, Nt.Wd>}; g), {==},
-        Se.call(x, fine, j, ok, ds, f, p, s, k, sh, es, t, o, ew, en, lt, kept, h2 => ok2 => Dn.split(k, t, x, fine, Jb.J.at(j, h2), ok2, ist, ea, p, s, k, ew, en, lt, False{}, Nt.Wd.none{}, e, ee, ih)))
+        Se.call(x, fine, j, ok, ds, f, p, s, k, uw, sh, es, t, o, ew, en, lt, kept, h2 => ok2 => Dn.split(k, t, x, fine, Jb.J.at(j, h2), ok2, ist, ea, p, s, k, uw, ew, en, lt, False{}, Nt.Wd.none{}, e, ee, ih)))
 
 def flat.keep(+x: Ss.Fix, +j: Jb.Job, fy: Tk.Fine(Jb.J.y(j)), +hy: Ss.Here.holds(Jb.J.h(j), Re.Tree.of(Jb.J.y(j)), Jb.J.u(j)), i: Hp.Ex(Sv.Ad, a => {Jb.J.u(j) == Sv.Val.word(Jb.J.y(j), a) : Nt.Wd})) -> Wx.Says(Wx.Keep(Jb.J.u(j), Some{Nt.Wd.rfl{}}), Some{Nt.Wd.rfl{}}, Wx.Kept(Jb.J.y(j), Jb.J.u(j))):
   match fy i:
@@ -93,34 +93,34 @@ def kept.exp(+j: Jb.Job) -> {Nt.State.exp(Ss.Here.state(Jb.J.h(j)), Sl.Exp.kept(
   %Tk.imm(Jb.J.h(j), Nt.Wd.rfl{}, Jb.Args(j)) : {Nt.State.exp(Ss.Here.state(Jb.J.h(j)), Sl.Exp.kept(Rt.L(3n), Rt.W(Nt.Wd.rfl{})), Jb.Args(j)) == Wx.Keep(Jb.J.u(j), _) : Maybe<&2, Nt.Wd>}
   Wx.kept.exp(Jb.J.h(j), Rt.L(3n), Rt.W(Nt.Wd.rfl{}), Jb.Args(j), Jb.J.u(j), Tk.loc(Jb.J.h(j), 3n, Jb.Args(j), Jb.J.u(j), {==}))
 
-def flat.lt(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +o: Fa.Opened(Jb.J.v(j), ds, p, s, k, sh, es, t), +ist: Ss.T(W.Tr.is(k, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +e: Nat, +ee: {Jb.J.e(j) == e : Nat}, ih: Dn.Below(e, x), z: Ae.Known(Nat.is_lt(Jb.J.i(j), W.Size(k)))) ->
+def flat.lt(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +o: Fa.Opened(Jb.J.v(j), ds, p, s, k, sh, es, t), +ist: Ss.T(W.Tr.is(k, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k, uw} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +e: Nat, +ee: {Jb.J.e(j) == e : Nat}, ih: Dn.Below(e, x), z: Ae.Known(Nat.is_lt(Jb.J.i(j), W.Size(k)))) ->
   Jb.Want(x, j, Tk.Run(x, Jb.J.q(j), In.code(), Jb.Args(j), Jb.J.h(j))):
   match z:
     case Inl{+lt}:
       Tk.two(r => Jb.Want(x, j, r), x, Jb.J.q(j), True{}, Ta.Lt.test(), Rt.L(2n), Rt.L(1n), Up.code(), Tu.None.code(), Jb.Args(j), Jb.J.h(j), Tn.Wn(Jb.J.i(j)), Tn.Wn(Jb.J.n(j)), loc2(j), loc1(j), Ta.lt.is(Jb.J.i(j), Jb.J.n(j), Jb.ok.fi(x, j, ok), Jb.ok.fn(x, j, ok), True{}, (%Equal.sym(Nat, Jb.J.n(j), W.Size(k), en) : {Nat.is_lt(Jb.J.i(j), _) == True{} : Bool}; lt)),
-        flat.kept(x, fine, j, ok, ds, f, p, s, k, sh, es, t, o, ist, ea, ew, en, lt, e, ee, ih, flat.keep(x, j, Jb.ok.fy(x, j, ok), Jb.ok.y(x, j, ok), Sv.tree.word(Re.Tree.of(Jb.J.y(j)), Jb.J.h(j), Jb.J.u(j), Sp.tree.value(Jb.J.y(j)), Jb.ok.y(x, j, ok))), kept.exp(j)))
+        flat.kept(x, fine, j, ok, ds, f, p, s, k, uw, sh, es, t, o, ist, ea, ew, en, lt, e, ee, ih, flat.keep(x, j, Jb.ok.fy(x, j, ok), Jb.ok.y(x, j, ok), Sv.tree.word(Re.Tree.of(Jb.J.y(j)), Jb.J.h(j), Jb.J.u(j), Sp.tree.value(Jb.J.y(j)), Jb.ok.y(x, j, ok))), kept.exp(j)))
     case Inr{+no}:
       Tk.two(r => Jb.Want(x, j, r), x, Jb.J.q(j), False{}, Ta.Lt.test(), Rt.L(2n), Rt.L(1n), Up.code(), Tu.None.code(), Jb.Args(j), Jb.J.h(j), Tn.Wn(Jb.J.i(j)), Tn.Wn(Jb.J.n(j)), loc2(j), loc1(j), Ta.lt.is(Jb.J.i(j), Jb.J.n(j), Jb.ok.fi(x, j, ok), Jb.ok.fn(x, j, ok), False{}, (%Equal.sym(Nat, Jb.J.n(j), W.Size(k), en) : {Nat.is_lt(Jb.J.i(j), _) == False{} : Bool}; no)),
         Jb.none(x, j, ok, Jb.J.q(j), Jb.Args(j), (%Equal.sym(Fl.Val, Jb.J.v(j), W.Tr.val(t), ea) : {Fl.Val.write(_, Jb.J.n(j), Jb.J.i(j), Jb.J.y(j)) == None{} : Maybe<&2, Fl.Val>}; %Equal.sym(Nat, Jb.J.n(j), W.Size(k), en) : {Fl.Val.write(W.Tr.val(t), _, Jb.J.i(j), Jb.J.y(j)) == None{} : Maybe<&2, Fl.Val>}; Lk.put.out(k, t, ist, Jb.J.i(j), Jb.J.y(j), no))))
 
-def flat.eq(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +o: Fa.Opened(Jb.J.v(j), ds, p, s, k, sh, es, t), +ist: Ss.T(W.Tr.is(k, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k} : Nt.Wd}, +fk: W.Fits(W.Size(k)), +e: Nat, +ee: {Jb.J.e(j) == e : Nat}, ih: Dn.Below(e, x), +gc: Tk.Exp.is(Jb.J.h(j), Sl.Exp.count(Rt.L(0n)), Jb.Args(j), Tn.Wn(W.Size(k))), z: Ae.Known(Nat.is_eq(Jb.J.n(j), W.Size(k)))) ->
+def flat.eq(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +o: Fa.Opened(Jb.J.v(j), ds, p, s, k, sh, es, t), +ist: Ss.T(W.Tr.is(k, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k, uw} : Nt.Wd}, +fk: W.Fits(W.Size(k)), +e: Nat, +ee: {Jb.J.e(j) == e : Nat}, ih: Dn.Below(e, x), +gc: Tk.Exp.is(Jb.J.h(j), Sl.Exp.count(Rt.L(0n)), Jb.Args(j), Tn.Wn(W.Size(k))), z: Ae.Known(Nat.is_eq(Jb.J.n(j), W.Size(k)))) ->
   Jb.Want(x, j, Tk.Run(x, Jb.J.q(j), Flat.code(), Jb.Args(j), Jb.J.h(j))):
   match z:
     case Inl{+eq}:
       Tk.two(r => Jb.Want(x, j, r), x, Jb.J.q(j), True{}, Ta.Eq.test(), Rt.L(1n), Sl.Exp.count(Rt.L(0n)), In.code(), Tu.None.code(), Jb.Args(j), Jb.J.h(j), Tn.Wn(Jb.J.n(j)), Tn.Wn(W.Size(k)), loc1(j), gc, Ta.eq.is(Jb.J.n(j), W.Size(k), Jb.ok.fn(x, j, ok), fk, True{}, eq),
-        flat.lt(x, fine, j, ok, ds, f, p, s, k, sh, es, t, o, ist, ea, ew, K.eq.nat(Jb.J.n(j), W.Size(k), eq), e, ee, ih, Ae.known(Nat.is_lt(Jb.J.i(j), W.Size(k)))))
+        flat.lt(x, fine, j, ok, ds, f, p, s, k, uw, sh, es, t, o, ist, ea, ew, K.eq.nat(Jb.J.n(j), W.Size(k), eq), e, ee, ih, Ae.known(Nat.is_lt(Jb.J.i(j), W.Size(k)))))
     case Inr{+no}:
       Tk.two(r => Jb.Want(x, j, r), x, Jb.J.q(j), False{}, Ta.Eq.test(), Rt.L(1n), Sl.Exp.count(Rt.L(0n)), In.code(), Tu.None.code(), Jb.Args(j), Jb.J.h(j), Tn.Wn(Jb.J.n(j)), Tn.Wn(W.Size(k)), loc1(j), gc, Ta.eq.is(Jb.J.n(j), W.Size(k), Jb.ok.fn(x, j, ok), fk, False{}, no),
         Jb.none(x, j, ok, Jb.J.q(j), Jb.Args(j), (%Equal.sym(Fl.Val, Jb.J.v(j), W.Tr.val(t), ea) : {Fl.Val.write(_, Jb.J.n(j), Jb.J.i(j), Jb.J.y(j)) == None{} : Maybe<&2, Fl.Val>}; Lk.put.size(k, t, ist, Jb.J.n(j), Jb.J.i(j), Jb.J.y(j), no))))
 
 def flat(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +e: Nat, +ee: {Jb.J.e(j) == e : Nat}, ih: Dn.Below(e, x), g: Tv.Flat(x, Jb.J.h(j), Jb.J.v(j), Jb.J.w(j))) -> Jb.Want(x, j, Tk.Run(x, Jb.J.q(j), Code(), Jb.Args(j), Jb.J.h(j))):
   match g:
-    case Tuple{+ds, Tuple{+f, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+ew, Tuple{+sh, Tuple{+es, Tuple{+t, Tuple{+sees, Tuple{+len, Tuple{+deep, Tuple{+el, Tuple{+ea, Tuple{+ist, tree0}}}}}}}}}}}}}}}:
+    case Tuple{+ds, Tuple{+f, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+uw, Tuple{+ew, Tuple{+sh, Tuple{+es, Tuple{+t, Tuple{+sees, Tuple{+len, Tuple{+deep, Tuple{+el, Tuple{+ea, Tuple{+ist, tree0}}}}}}}}}}}}}}}}:
       +tree = {tree0 : {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree}}
-      +w1 = {Nt.Wd.arr{p, s, k} : Nt.Wd}
+      +w1 = {Nt.Wd.arr{p, s, k, uw} : Nt.Wd}
       +g0 = {(%ew : Tk.Exp.is(Jb.J.h(j), Rt.L(0n), Jb.Args(j), _); loc0(j)) : Tk.Exp.is(Jb.J.h(j), Rt.L(0n), Jb.Args(j), w1)}
       Tk.one(r => Jb.Want(x, j, r), x, Jb.J.q(j), True{}, Nt.Test.arr{}, Rt.L(0n), Flat.code(), Cell.code(), Jb.Args(j), Jb.J.h(j), w1, g0, {==},
-        flat.eq(x, fine, j, ok, ds, f, p, s, k, sh, es, t, (sees, (len, (deep, (el, (ea, (ist, tree)))))), ist, ea, ew, Tn.fits.pow(k, Tv.deep.lt(k, deep)), e, ee, ih, Tk.count(Jb.J.h(j), Rt.L(0n), Jb.Args(j), p, s, k, g0), Ae.known(Nat.is_eq(Jb.J.n(j), W.Size(k)))))
+        flat.eq(x, fine, j, ok, ds, f, p, s, k, uw, sh, es, t, (sees, (len, (deep, (el, (ea, (ist, tree)))))), ist, ea, ew, Tn.fits.pow(k, Tv.deep.lt(k, deep)), e, ee, ih, Tk.count(Jb.J.h(j), Rt.L(0n), Jb.Args(j), p, s, k, uw, g0), Ae.known(Nat.is_eq(Jb.J.n(j), W.Size(k)))))
 
 # An array that is no flat one
 # ----------------------------

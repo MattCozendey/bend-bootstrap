@@ -236,8 +236,8 @@ def Here.made(+y: Rt.Layout, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new:
   Ss.Here{Nt.Mem.put(ws, m, a), Hp.Regs.at(r, Nat.add(n, a)), g, Hp.New.add(small, Gc.Spot{a, n}, new), Hp.Old.add(small, Gc.Spot{a, n}, old)}
 
 def made.state(+y: Rt.Layout, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +t: Nt.Cell, +ws: List<&2, Nt.Wd>,
-  e: {Nt.State.cell(Hp.State.of(m, r, g), t, ws) == Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Gc.Regs.hp(r)}, Hp.State.of(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Hp.Regs.at(r, Nat.add(List.length(&2, Nt.Wd, ws), Gc.Regs.hp(r))), g)} : Nt.Made}) ->
-  {Nt.State.cell(Ss.Here.state(Ss.Here{m, r, g, new, old}), t, ws) == Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Gc.Regs.hp(r)}, Ss.Here.state(Here.made(y, m, r, g, new, old, ws))} : Nt.Made}:
+  e: {Nt.State.cell(Hp.State.of(m, r, g), t, ws) == Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Gc.Regs.hp(r), True{}}, Hp.State.of(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Hp.Regs.at(r, Nat.add(List.length(&2, Nt.Wd, ws), Gc.Regs.hp(r))), g)} : Nt.Made}) ->
+  {Nt.State.cell(Ss.Here.state(Ss.Here{m, r, g, new, old}), t, ws) == Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Gc.Regs.hp(r), True{}}, Ss.Here.state(Here.made(y, m, r, g, new, old, ws))} : Nt.Made}:
   e
 
 def made.after(+y: Rt.Layout, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +ws: List<&2, Nt.Wd>,
@@ -263,9 +263,9 @@ def cell.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: 
   +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, flats: Ah.Flats(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), max), made: Ah.Cell.made(y, q, max, m, r, g, new, old, t, ws, zs)) -> Made.here(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}, t, ws, zs):
   (e, (live, (keeps, holds))) = made
   +d = Nt.Cell.is_data(t, ws)
-  (Nt.Wd.ptr{t, d, Gc.Regs.hp(r)}, (Here.made(y, m, r, g, new, old, ws),
+  (Nt.Wd.ptr{t, d, Gc.Regs.hp(r), True{}}, (Here.made(y, m, r, g, new, old, ws),
     (made.state(y, m, r, g, new, old, t, ws, e), (made.live(y, q, max, st, ps, m, r, g, new, old, ws, live, flats), (made.after(y, m, r, g, new, old, ws, keeps),
-      made.holds(y, m, r, g, new, old, ws, Gc.Tree.cell{t, d, zs}, Nt.Wd.ptr{t, d, Gc.Regs.hp(r)}, holds))))))
+      made.holds(y, m, r, g, new, old, ws, Gc.Tree.cell{t, d, zs}, Nt.Wd.ptr{t, d, Gc.Regs.hp(r), True{}}, holds))))))
 
 # an instruction makes a cell
 def cell(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, +live: Ss.Here.live(x, h), +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +holds: Ss.Here.all(h, zs, ws), +shape: Hp.Cell.shape(t, ws),
@@ -275,10 +275,10 @@ def cell(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, +live: Ss.Here.live(x, h),
       cell.of(y, q, max, st, ps, m, r, g, new, old, t, ws, zs, Ah.flats.put(ws, m, Gc.Regs.hp(r), max, Ah.low.hp(y, layout, q, max, r, g, new, old, live.out(y, q, max, st, ps, m, r, g, new, old, live)), live.flats(y, q, max, st, ps, m, r, g, new, old, live)), Ah.cell(y, layout, q, max, m, r, g, new, old, live.out(y, q, max, st, ps, m, r, g, new, old, live), t, ws, zs, holds, shape, cell.most(y, r, List.length(&2, Nt.Wd, ws), room)))
 
 # a word that holds a cell is a pointer
-def pointer.cell(h: Ss.Here, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd, holds: Here.cell(h, t, d, zs, w)) -> Hp.Ex(Nat, a => {w == Nt.Wd.ptr{t, d, a} : Nt.Wd}):
+def pointer.cell(h: Ss.Here, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd, holds: Here.cell(h, t, d, zs, w)) -> Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{t, d, a, u} : Nt.Wd})):
   match h:
     case Ss.Here{+m, _, _, +new, +old}:
       Ah.pointer(t, d, zs, m, new, old, w, holds)
 
-def pointer(+h: Ss.Here, +t: Nt.Cell, no: {Ah.Cell.is_solid(t) == True{} : Bool}, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd, holds: Ss.Here.holds(h, Gc.Tree.cell{t, d, zs}, w)) -> Hp.Ex(Nat, a => {w == Nt.Wd.ptr{t, d, a} : Nt.Wd}):
+def pointer(+h: Ss.Here, +t: Nt.Cell, no: {Ah.Cell.is_solid(t) == True{} : Bool}, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd, holds: Ss.Here.holds(h, Gc.Tree.cell{t, d, zs}, w)) -> Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{t, d, a, u} : Nt.Wd})):
   pointer.cell(h, t, d, zs, w, solid(h, t, no, d, zs, w, holds))

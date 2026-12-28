@@ -547,12 +547,16 @@ def op(a: Fl.Op, b: Fl.Op, +h: {Sl.Op.same(a, b) == True{} : Bool}) -> {a == b :
   match a b:
     case Fl.Op.tup{+q1, +a1, +b1} +q:
       K.ff({Fl.Op.tup{q1, a1, b1} == q : Fl.Op}, h)
+    case Fl.Op.whole{+x1} +q:
+      K.ff({Fl.Op.whole{x1} == q : Fl.Op}, h)
     case Fl.Op.con{+a1, +b1} +q:
       K.ff({Fl.Op.con{a1, b1} == q : Fl.Op}, h)
     case Fl.Op.ctor{+k1, +as1} Fl.Op.tup{+q2, +a2, +b2}:
       K.ff({Fl.Op.ctor{k1, as1} == Fl.Op.tup{q2, a2, b2} : Fl.Op}, h)
     case Fl.Op.ctor{+k1, +as1} Fl.Op.con{+a2, +b2}:
       K.ff({Fl.Op.ctor{k1, as1} == Fl.Op.con{a2, b2} : Fl.Op}, h)
+    case Fl.Op.ctor{+k1, +as1} Fl.Op.whole{+x2}:
+      K.ff({Fl.Op.ctor{k1, as1} == Fl.Op.whole{x2} : Fl.Op}, h)
     case Fl.Op.ctor{+k1, +as1} Fl.Op.ctor{+k2, +as2}:
       %Np.same.eq(k1, k2, K.and.l(Nm.Name.same(k1, k2), Sl.Atoms.same(as1, as2), h)) : {Fl.Op.ctor{k1, as1} == Fl.Op.ctor{_, as2} : Fl.Op}
       %atoms(as1, as2, K.and.r(Nm.Name.same(k1, k2), Sl.Atoms.same(as1, as2), h)) : {Fl.Op.ctor{k1, as1} == Fl.Op.ctor{k1, _} : Fl.Op}
@@ -573,6 +577,8 @@ def op(a: Fl.Op, b: Fl.Op, +h: {Sl.Op.same(a, b) == True{} : Bool}) -> {a == b :
       K.ff({Fl.Op.prim{p1, a1, b1} == Fl.Op.tup{q2, a2, b2} : Fl.Op}, h)
     case Fl.Op.prim{+p1, +a1, +b1} Fl.Op.con{+a2, +b2}:
       K.ff({Fl.Op.prim{p1, a1, b1} == Fl.Op.con{a2, b2} : Fl.Op}, h)
+    case Fl.Op.prim{+p1, +a1, +b1} Fl.Op.whole{+x2}:
+      K.ff({Fl.Op.prim{p1, a1, b1} == Fl.Op.whole{x2} : Fl.Op}, h)
     case Fl.Op.prim{+p1, +a1, +b1} Fl.Op.ctor{+k2, +as2}:
       K.ff({Fl.Op.prim{p1, a1, b1} == Fl.Op.ctor{k2, as2} : Fl.Op}, h)
     case Fl.Op.prim{+p1, +a1, +b1} Fl.Op.fun{+f2, +as2}:
@@ -590,6 +596,8 @@ def op(a: Fl.Op, b: Fl.Op, +h: {Sl.Op.same(a, b) == True{} : Bool}) -> {a == b :
       K.ff({Fl.Op.pick{r1, a1, b1, x1, y1} == Fl.Op.tup{q2, a2, b2} : Fl.Op}, h)
     case Fl.Op.pick{+r1, +a1, +b1, +x1, +y1} Fl.Op.con{+a2, +b2}:
       K.ff({Fl.Op.pick{r1, a1, b1, x1, y1} == Fl.Op.con{a2, b2} : Fl.Op}, h)
+    case Fl.Op.pick{+r1, +a1, +b1, +x1, +y1} Fl.Op.whole{+x2}:
+      K.ff({Fl.Op.pick{r1, a1, b1, x1, y1} == Fl.Op.whole{x2} : Fl.Op}, h)
     case Fl.Op.pick{+r1, +a1, +b1, +x1, +y1} Fl.Op.ctor{+k2, +as2}:
       K.ff({Fl.Op.pick{r1, a1, b1, x1, y1} == Fl.Op.ctor{k2, as2} : Fl.Op}, h)
     case Fl.Op.pick{+r1, +a1, +b1, +x1, +y1} Fl.Op.fun{+f2, +as2}:

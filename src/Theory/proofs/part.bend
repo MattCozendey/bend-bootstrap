@@ -1,6 +1,5 @@
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Eval/impl.bend as Ev
 import ../../Compiler/shared/wasm/kit.bend as K
 import ../../Solver/spec.bend as D
 import ../../Solver/Core/solver_laws.bend as Sl
@@ -12,8 +11,8 @@ import ./part_live.bend as Pl
 # A part in which each def is good
 # ================================
 #
-# For a proof of D.Proven<ds, k> with few names: the defs of the part are typed in the part (Typeds, which
-# a solver's proof makes at the book D.Defs.keep(ds, ks)), and live in the book (LivesIn).
+# The defs of the part are typed in the part (Typeds, which a solver's proof makes at the book
+# D.Defs.keep(ds, ks)), and live in the book (LivesIn).
 
 # each of the defs rest, from the index i on, passes the live check in the book ds
 def Lives(ds: List<&2, Bk.Def>, i: Nat, rest: List<&2, Bk.Def>) -> Data:
@@ -182,17 +181,3 @@ def lives_part(+ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +hw: {Sl.Defs.wi
 def part_good(+ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +hw: {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}, ts: Typeds(D.Defs.keep(ds, ks), D.Defs.keep(ds, ks)), lv: LivesIn(ds, 0n, ds, ks))
   -> D.Defs.Good(D.Defs.keep(ds, ks), 0n, D.Defs.keep(ds, ks)):
   good_of(D.Defs.keep(ds, ks), D.Defs.keep(ds, ks), 0n, ts, lives_part(ds, ks, hw, lv))
-
-# such a part proves each of its names
-def part_proven(+ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +k: Pb.Name(), d: Bk.Def, +hk: {Th.Names.has(ks, k) == True{} : Bool}, eg: {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>},
-  +hw: {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}, ts: Typeds(D.Defs.keep(ds, ks), D.Defs.keep(ds, ks)), lv: LivesIn(ds, 0n, ds, ks)) -> D.Proven<ds, k>:
-  D.Proven{ks, d, (%Pb.get_keep(ds, ks, k, hk) : {_ == Some{d} : Maybe<Bk.Def>}; eg), part_good(ds, ks, hw, ts, lv)}
-
-# Other books
-# -----------
-
-# a good book proves each of its names
-def book_proven(+ds: List<&2, Bk.Def>, +k: Pb.Name(), d: Bk.Def, eg: {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>}, g: D.Defs.Good(ds, 0n, ds)) -> D.Proven<ds, k>:
-  D.Proven{Pb.Book.names(ds), d,
-    (%Pb.keep_all(ds, Pb.Book.names(ds), Pb.names_in(ds)) : {Ev.Book.get(_, k) == Some{d} : Maybe<Bk.Def>}; eg),
-    (%Pb.keep_all(ds, Pb.Book.names(ds), Pb.names_in(ds)) : D.Defs.Good(_, 0n, _); g)}

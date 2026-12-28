@@ -51,9 +51,7 @@ type Shut<-c: C.Core> is Data:
 # ----------------
 
 def M.fill(m: St.M, +room: U32) -> St.M:
-  match m:
-    case St.M{rows, heads, mask, weak, +n, g, new, left, w}:
-      St.M{rows, heads, mask, weak, n, g, new, Bool.pick(U32, U32.is_zero(left), 0, U32.sub(room, n)), w}
+  St.M.fill(m, room)
 
 def fill_eq(m: St.M, +room: U32) -> {C.St.refill(St.st(m), room) == St.st(M.fill(m, room)) : S.St}:
   match m:
@@ -122,7 +120,7 @@ type Unbad<-c: C.Core> is Data:
 
 def good_any(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> Unbad<c>:
   match k:
-    case Co.Checking{w, m, us, order, n, count, +bad, room, known, steps, most, reads, e, fx, ok, fu, ec, nb, er}:
+    case Co.Checking{w, m, us, order, n, count, +bad, room, known, steps, most, reads, e, fx, o, ok, eo, sd, fu, ec, nb, er}:
       Unbad{bad, As.Any{m, n, Nil{}, order, count, us, room, known, steps, most, reads, e}}
 
 # a book that is being checked takes no more
@@ -221,9 +219,9 @@ def any_freeze(-bad: Bool, -c: C.Core, k: As.Any<True{}, bad, c>) -> As.Any<True
 
 def good_freeze(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> Co.Checking<x, C.Core.freeze(c)>:
   match k:
-    case Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, fx, ok, fu, ec, nb, er}:
+    case Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, fx, o, ok, eo, sd, fu, ec, nb, er}:
       %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, e) : Co.Checking<x, C.Core.freeze(_)>
-      Co.Checking{w, m, us, order, n, count, bad, room, known, 0, 0, 0, {==}, fx, ok, fu, ec, nb, er}
+      Co.Checking{w, m, us, order, n, count, bad, room, known, 0, 0, 0, {==}, fx, o, ok, eo, sd, fu, ec, nb, er}
 
 def dull_freeze(-c: C.Core, k: As.Any<False{}, True{}, c>) -> As.Any<False{}, True{}, C.Core.freeze(c)>:
   shut_freeze(c, dull_shut(c, k))
@@ -242,6 +240,6 @@ def shut_first() -> Shut<C.Core.first()>:
   +z : Ar.Tree<U32> = Ar.Leaf{0}
   +h : Ar.Tree<S.Head> = Ar.Leaf{S.Head{0, 0}}
   +m : St.M = St.M{Ar.Leaf{S.Row{0, 0, 0, 0, 0}}, h, 0, Ar.Leaf{S.Weak{0, 0, 0}}, 1, 1, 0, 0,
-    St.World{h, 0, Ar.Leaf{S.Def{0, 0, 0, 0}}, Ar.Leaf{S.Same{0, 0, 0, 0}}, z, z, 0, 0, 0, False{}}}
+    St.World{h, 0, Ar.Leaf{S.Def{0, 0, 0, 0}}, Ar.Leaf{S.Same{0, 0, 0, 0}}, z, z, 0, 0, 0, 0, 0, False{}}}
   +n : Da.NM = Da.NM{Ar.Leaf{R.Letter{0, 0, 0}}, z, 0, 0, 0, z, 0, 0}
-  Shut{Da.RD{m, n, Nil{}, z, 0, True{}}, z, 0, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, 0, 0, Ov.Over.bad{m, n, Nil{}, z, 0, {==}}, {==}}
+  Shut{Da.RD{m, n, Nil{}, z, 0, True{}}, z, 0, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, 0, 0, Ov.Over.bad{m, n, Nil{}, z, 0, {==}}, {==}}

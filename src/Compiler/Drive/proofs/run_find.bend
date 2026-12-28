@@ -12,6 +12,7 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
 import ../impl.bend as Dr
+import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
@@ -71,4 +72,4 @@ def entry.is(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +d: Cd.Def, +k: List<
 
 def B.book.entries(n, ds, hs):
   k => d => e => entry.is(ds, N.Env.specs(B.Book.env(n, ds, hs)), d, k,
-    entries.at(Nv.Book.code(ds), ds, List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds)), k, d, e))
+    entries.at(Bw.Book.made(ds), ds, List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds)), k, d, e))

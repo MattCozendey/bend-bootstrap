@@ -97,12 +97,13 @@ def go_reached(+x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, n: Nat, todo:
           Re.join_cover(js, more, r, ds, (%Equal.cong(Re.Found(), Names(), q => Y.Refs.list(q), Re.Spec(ds, k), Some{js}, sp) : Re.Cov(_, r, ds); Re.spec_cover(ds, k, r, ds, R.cover_in(k, r, Re.Ks(ds), trk, Re.spec_some(ds, k, js, sp)), R.names_closed(ds, ks))), trm),
           K.and.i(Th.Names.has(r, k), Th.Names.within(out, r), R.cover_in(k, r, Re.Ks(ds), trk, Re.spec_some(ds, k, js, sp)), or)))
 
-def keep_none(xs: Defs()) -> {D.Defs.keep(xs, Nil{}) == Nil{} : Defs()}:
+# the part of no names is closed
+def none_closed(xs: Defs(), -r: Names(), -ds: Defs()) -> Re.AllClosed(D.Defs.keep(xs, Nil{}), r, ds):
   match xs:
     case Nil{}:
       {==}
-    case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      keep_none(rest)
+    case Con{Bk.Def{_, _, _, _}, rest}:
+      none_closed(rest, r, ds)
 
 def asked_cover(xs: Names(), +ks: Names(), +ds: Defs(), +h: O.In(xs, ks)) -> Re.Cov(xs, R.Of(ds, ks), ds):
   match xs:
@@ -123,5 +124,5 @@ def reached(+x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, +ks: Names()) ->
   +n = Nat.add(Re.Len(ks), Re.Ix.n(Sh.Shelf.x(x)))
   %Equal.sym(Maybe<&2, Y.Seen>, Y.Index.reach(Sh.Shelf.x(x), ks), Go(x, n, ks, Nil{}, ds), reach_open(Sh.Shelf.x(x), ks)) : Reached<ds, ks, _>
   go_reached(x, ds, p, n, ks, Nil{}, ks, K.le.mono(Re.Len(ks), Re.Left(ds, Nil{}), Re.Ix.n(Sh.Shelf.x(x)), Sf.enough(x, ds, p)),
-    (%Equal.sym(Defs(), D.Defs.keep(ds, Nil{}), Nil{}, keep_none(ds)) : Re.AllClosed(_, Re.Join(ks, Nil{}), ds); {==}),
+    none_closed(ds, Re.Join(ks, Nil{}), ds),
     Pa.cover_sub(ks, Re.Join(ks, Nil{}), Re.Ks(ds), Re.in_join_l(ks, ks, Nil{}, O.in_self(ks))), asked_cover(ks, ks, ds, O.in_self(ks)), {==})

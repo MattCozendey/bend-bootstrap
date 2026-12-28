@@ -31,7 +31,7 @@ def Cell.only(t: Nt.Cell, +xs: N.Keys()) -> Data:
 
 def Wd.only(w: Nt.Wd, +xs: N.Keys()) -> Data:
   match w:
-    case Nt.Wd.ptr{t, _, _}:
+    case Nt.Wd.ptr{t, _, _, uw17}:
       Cell.only(t, xs)
     case Nt.Wd.ctor{+k}:
       N.In(xs, k)
@@ -153,25 +153,49 @@ def ref(f: Nt.Fn, -hi: U32, -ps: Is(), -xs: N.Keys(), g: O.Only(ps, xs)) -> O.On
     case Nt.Fn.rt{_}:
       g
 
-def ptr(t: Nt.Cell, -d: Bool, -a: U32, -ps: Is(), -xs: N.Keys(), h: Cell.only(t, xs), g: O.Only(ps, xs)) -> O.Only(Em.Ptr.put(t, d, a, ps), xs):
+def ptr(t: Nt.Cell, -d: Bool, u: Bool, -a: U32, -ps: Is(), -xs: N.Keys(), h: Cell.only(t, xs), g: O.Only(ps, xs)) -> O.Only(Em.Ptr.put(t, d, u, a, ps), xs):
   match t:
     case Nt.Cell.ctor{_, _}:
-      (h, g)
+      match u:
+        case False{}:
+          (h, g)
+        case True{}:
+          (h, g)
     case Nt.Cell.pair{_}:
-      g
+      match u:
+        case False{}:
+          g
+        case True{}:
+          g
     case Nt.Cell.con{}:
-      g
+      match u:
+        case False{}:
+          g
+        case True{}:
+          g
     case Nt.Cell.fun{}:
-      g
+      match u:
+        case False{}:
+          g
+        case True{}:
+          g
     case Nt.Cell.exp{}:
-      g
+      match u:
+        case False{}:
+          g
+        case True{}:
+          g
     case Nt.Cell.frame{}:
-      g
+      match u:
+        case False{}:
+          g
+        case True{}:
+          g
 
 def wd(w: Nt.Wd, -ps: Is(), -xs: N.Keys(), h: Wd.only(w, xs), g: O.Only(ps, xs)) -> O.Only(Em.Wd.put(w, ps), xs):
   match w:
-    case Nt.Wd.ptr{t, d, a}:
-      ptr(t, d, Em.Eight(a), ps, xs, h, g)
+    case Nt.Wd.ptr{t, d, a, uw18}:
+      ptr(t, d, uw18, Em.Eight(a), ps, xs, h, g)
     case Nt.Wd.ctor{_}:
       (h, g)
     case Nt.Wd.odd{_}:
@@ -210,8 +234,12 @@ def wd(w: Nt.Wd, -ps: Is(), -xs: N.Keys(), h: Wd.only(w, xs), g: O.Only(ps, xs))
       g
     case Nt.Wd.flat{_, _}:
       g
-    case Nt.Wd.arr{_, _, _}:
-      g
+    case Nt.Wd.arr{_, _, _, ua}:
+      match ua:
+        case False{}:
+          g
+        case True{}:
+          g
 
 # Constructors
 # ------------
@@ -393,6 +421,8 @@ def mid(o: Nt.Test, -t: U32, -ps: Is(), -xs: N.Keys(), h: Test.only(o, xs), g: O
       g
     case Nt.Test.arr{}:
       g
+    case Nt.Test.unique{}:
+      g
 
 def fin(o: Nt.Test, -t: U32, -ps: Is(), -xs: N.Keys(), h: Test.only(o, xs), g: O.Only(ps, xs)) -> O.Only(Em.Test.fin(o, t, ps), xs):
   match o:
@@ -451,6 +481,8 @@ def fin(o: Nt.Test, -t: U32, -ps: Is(), -xs: N.Keys(), h: Test.only(o, xs), g: O
     case Nt.Test.fwd{}:
       g
     case Nt.Test.arr{}:
+      g
+    case Nt.Test.unique{}:
       g
 
 def second(two: Bool, -y: Is() -> Is(), -ps: Is(), -xs: N.Keys(), h: O.Only(ps, xs) -> O.Only(y(ps), xs), g: O.Only(ps, xs)) -> O.Only(Em.Second.put(two, y, ps), xs):
@@ -572,6 +604,8 @@ def exp(e: Nt.Exp, +at: Em.At, +ps: Is(), +xs: N.Keys(), +h: Exp.only(e, xs), g:
       K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.adr{}, x, y}, at, ps), xs), h)
     case Nt.Exp.op{Nt.Op.fwd{}, +x, +y}:
       K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.fwd{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.u32_of_num{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.u32_of_num{}, x, y}, at, ps), xs), h)
     case Nt.Exp.op{Nt.Op.size{}, +x, +y}:
       K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.size{}, x, y}, at, ps), xs), h)
     case Nt.Exp.op{Nt.Op.plus{}, +x, +y}:
@@ -606,6 +640,14 @@ def exp(e: Nt.Exp, +at: Em.At, +ps: Is(), +xs: N.Keys(), +h: Exp.only(e, xs), g:
       K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.num{}, x, y}, at, ps), xs), h)
     case Nt.Exp.op{Nt.Op.mul{}, +x, +y}:
       K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.mul{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.share{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.share{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.keep{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.keep{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.own{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.own{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.fresh{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.fresh{}, x, y}, at, ps), xs), h)
     case Nt.Exp.if{+o, +x, +y, +a, +b}:
       (ho, h2) = h
       (hx, h3) = h2
@@ -672,11 +714,11 @@ def flags.of(t: Nt.Cell, es: List<&2, Nt.Exp>, +h: U32, +i: U32, -ps: Is(), -xs:
 def new(k: Em.Known, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +h: U32, +i: U32, -ps: Is(), -xs: N.Keys(), c: Cell.only(t, xs), g: O.Only(ps, xs)) -> O.Only(Em.New.put(k, t, es, h, i, ps), xs):
   match k:
     case Em.Known.no{}:
-      ptr(t, False{}, i, Em.Put.add(ps), xs, c, g)
+      ptr(t, False{}, True{}, i, Em.Put.add(ps), xs, c, g)
     case Em.Known.yes{}:
-      ptr(t, True{}, i, Em.Put.add(ps), xs, c, g)
+      ptr(t, True{}, True{}, i, Em.Put.add(ps), xs, c, g)
     case Em.Known.part{}:
-      ptr(t, False{}, i, Em.Put.add(Em.I64(Em.Flag.data(), 0, Em.Flags.of(t, es, h, i, Em.Put.or(ps)))), xs, c, flags.of(t, es, h, i, Em.Put.or(ps), xs, g))
+      ptr(t, False{}, True{}, i, Em.Put.add(Em.I64(Em.Flag.data(), 0, Em.Flags.of(t, es, h, i, Em.Put.or(ps)))), xs, c, flags.of(t, es, h, i, Em.Put.or(ps), xs, g))
 
 def args(es: List<&2, Nt.Exp>, +h: U32, +at: Em.At, +ps: Is(), +xs: N.Keys(), a: Exps.only(es, xs), g: O.Only(ps, xs)) -> O.Only(Em.Args.put(es, h, at, ps), xs):
   match es:

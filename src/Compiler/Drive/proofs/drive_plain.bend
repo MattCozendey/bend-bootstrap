@@ -180,19 +180,22 @@ def lt.no(j: Nat) -> {Bool.and(Nat.is_le(0n, j), Nat.is_lt(j, 0n)) == False{} : 
     case 1n+_:
       {==}
 
+def first.none.at(at: Maybe<&2, Fl.Atom>, -i: Nat, -rest: List<&2, Dr.Sym>, h: {rest == Nil{} : List<&2, Dr.Sym>}) -> {Dr.First.con(at, i, 0n, 0n, rest) == Nil{} : List<&2, Dr.Sym>}:
+  match at:
+    case Some{Fl.Atom.loc{+j}}:
+      first.no(Bool.and(Nat.is_le(0n, j), Nat.is_lt(j, 0n)), i, rest, lt.no(j), h)
+    case Some{Fl.Atom.imm{_}}:
+      h
+    case None{}:
+      h
+
 # no names are among the first 0 ones
-def first.none(es: List<&2, Dr.Ent>, m: Nat) -> {Dr.Ents.first(es, m, 0n, 0n) == Nil{} : List<&2, Dr.Sym>}:
-  match es m:
-    case Nil{} _:
+def first.none(+es: Dr.Ix, m: Nat) -> {Dr.Ents.first(es, m, 0n, 0n) == Nil{} : List<&2, Dr.Sym>}:
+  match m:
+    case 0n:
       {==}
-    case Con{_, _} 0n:
-      {==}
-    case Con{Dr.Ent{Some{Fl.Atom.loc{+j}}, _, _, _}, +rest} 1n+(+i):
-      first.no(Bool.and(Nat.is_le(0n, j), Nat.is_lt(j, 0n)), i, Dr.Ents.first(rest, i, 0n, 0n), lt.no(j), first.none(rest, i))
-    case Con{Dr.Ent{Some{Fl.Atom.imm{_}}, _, _, _}, +rest} 1n+(+i):
-      first.none(rest, i)
-    case Con{Dr.Ent{None{}, _, _, _}, +rest} 1n+(+i):
-      first.none(rest, i)
+    case 1n+(+i):
+      first.none.at(Dr.Ent.place.of(Dr.Ix.get(es, i)), i, Dr.Ents.first(es, i, 0n, 0n), first.none(es, i))
 
 def go.words(ys: Maybe<&2, Cd.Val>, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +n: Nat, t: Dr.Tab, +kd: List<&2, Cd.Def>, +kf: List<&2, Cd.Frame>) ->
   Tn.Le(D.Tpl.words.of(ys, Fl.Way.run{}, Dr.Body.go{c, e, fs, 0n}, t, kd, kf), D.Tpl.words.of(ys, Fl.Way.frame{}, Dr.Body.go{c, e, fs, n}, t, kd, kf)):

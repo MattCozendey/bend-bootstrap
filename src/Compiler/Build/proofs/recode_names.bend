@@ -72,6 +72,8 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: N.Name(), +t: Q.T(
       K.ff(H.True(S.Op.has(Fl.Op.prim{p1, a1, b1}, s, k)), t)
     case Fl.Op.tup{+q, +a, +b} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
       K.ff(H.True(S.Op.has(Fl.Op.pick{r1, a1, b1, x1, y1}, s, k)), t)
+    case Fl.Op.tup{+q, +a, +b} Fl.Op.whole{+x1}:
+      K.ff(H.True(S.Op.has(Fl.Op.whole{x1}, s, k)), t)
     case Fl.Op.con{+a, +b} Fl.Op.tup{+q1, +a1, +b1}:
       K.ff(H.True(S.Op.has(Fl.Op.tup{q1, a1, b1}, s, k)), t)
     case Fl.Op.con{+a, +b} Fl.Op.con{+a1, +b1}:
@@ -86,6 +88,8 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: N.Name(), +t: Q.T(
       K.ff(H.True(S.Op.has(Fl.Op.prim{p1, a1, b1}, s, k)), t)
     case Fl.Op.con{+a, +b} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
       K.ff(H.True(S.Op.has(Fl.Op.pick{r1, a1, b1, x1, y1}, s, k)), t)
+    case Fl.Op.con{+a, +b} Fl.Op.whole{+x1}:
+      K.ff(H.True(S.Op.has(Fl.Op.whole{x1}, s, k)), t)
     case Fl.Op.ctor{+j, +l} Fl.Op.tup{+q1, +a1, +b1}:
       K.ff(H.True(S.Op.has(Fl.Op.tup{q1, a1, b1}, s, k)), t)
     case Fl.Op.ctor{+j, +l} Fl.Op.con{+a1, +b1}:
@@ -100,6 +104,8 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: N.Name(), +t: Q.T(
       K.ff(H.True(S.Op.has(Fl.Op.prim{p1, a1, b1}, s, k)), t)
     case Fl.Op.ctor{+j, +l} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
       K.ff(H.True(S.Op.has(Fl.Op.pick{r1, a1, b1, x1, y1}, s, k)), t)
+    case Fl.Op.ctor{+j, +l} Fl.Op.whole{+x1}:
+      K.ff(H.True(S.Op.has(Fl.Op.whole{x1}, s, k)), t)
     case Fl.Op.fun{+f, +l} Fl.Op.tup{+q1, +a1, +b1}:
       K.ff(H.True(S.Op.has(Fl.Op.tup{q1, a1, b1}, s, k)), t)
     case Fl.Op.fun{+f, +l} Fl.Op.con{+a1, +b1}:
@@ -114,6 +120,8 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: N.Name(), +t: Q.T(
       K.ff(H.True(S.Op.has(Fl.Op.prim{p1, a1, b1}, s, k)), t)
     case Fl.Op.fun{+f, +l} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
       K.ff(H.True(S.Op.has(Fl.Op.pick{r1, a1, b1, x1, y1}, s, k)), t)
+    case Fl.Op.fun{+f, +l} Fl.Op.whole{+x1}:
+      K.ff(H.True(S.Op.has(Fl.Op.whole{x1}, s, k)), t)
     case Fl.Op.exp{+f, +l} Fl.Op.tup{+q1, +a1, +b1}:
       K.ff(H.True(S.Op.has(Fl.Op.tup{q1, a1, b1}, s, k)), t)
     case Fl.Op.exp{+f, +l} Fl.Op.con{+a1, +b1}:
@@ -128,6 +136,8 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: N.Name(), +t: Q.T(
       K.ff(H.True(S.Op.has(Fl.Op.prim{p1, a1, b1}, s, k)), t)
     case Fl.Op.exp{+f, +l} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
       K.ff(H.True(S.Op.has(Fl.Op.pick{r1, a1, b1, x1, y1}, s, k)), t)
+    case Fl.Op.exp{+f, +l} Fl.Op.whole{+x1}:
+      K.ff(H.True(S.Op.has(Fl.Op.whole{x1}, s, k)), t)
     case Fl.Op.prim{+p, +a, +b} Fl.Op.tup{+q1, +a1, +b1}:
       K.ff(H.True(S.Op.has(Fl.Op.tup{q1, a1, b1}, s, k)), t)
     case Fl.Op.prim{+p, +a, +b} Fl.Op.con{+a1, +b1}:
@@ -142,6 +152,8 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: N.Name(), +t: Q.T(
       h
     case Fl.Op.prim{+p, +a, +b} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
       K.ff(H.True(S.Op.has(Fl.Op.pick{r1, a1, b1, x1, y1}, s, k)), t)
+    case Fl.Op.prim{+p, +a, +b} Fl.Op.whole{+x1}:
+      K.ff(H.True(S.Op.has(Fl.Op.whole{x1}, s, k)), t)
     case Fl.Op.pick{+r, +a, +b, +x, +y} Fl.Op.tup{+q1, +a1, +b1}:
       K.ff(H.True(S.Op.has(Fl.Op.tup{q1, a1, b1}, s, k)), t)
     case Fl.Op.pick{+r, +a, +b, +x, +y} Fl.Op.con{+a1, +b1}:
@@ -156,6 +168,24 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: N.Name(), +t: Q.T(
       K.ff(H.True(S.Op.has(Fl.Op.prim{p1, a1, b1}, s, k)), t)
     case Fl.Op.pick{+r, +a, +b, +x, +y} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
       atom.two(ls, x, y, x1, y1, s, k, K.and.r(Rc.Atom.is(ls, b, b1), Rc.Atom.is(ls, x, x1) && Rc.Atom.is(ls, y, y1), K.and.r(Rc.Atom.is(ls, a, a1), Rc.Atom.is(ls, b, b1) && (Rc.Atom.is(ls, x, x1) && Rc.Atom.is(ls, y, y1)), K.and.r(Rc.Rel.same(r, r1), Rc.Atom.is(ls, a, a1) && (Rc.Atom.is(ls, b, b1) && (Rc.Atom.is(ls, x, x1) && Rc.Atom.is(ls, y, y1))), t))), h)
+    case Fl.Op.pick{+r, +a, +b, +x, +y} Fl.Op.whole{+x1}:
+      K.ff(H.True(S.Op.has(Fl.Op.whole{x1}, s, k)), t)
+    case Fl.Op.whole{+x} Fl.Op.tup{+q1, +a1, +b1}:
+      K.ff(H.True(S.Op.has(Fl.Op.tup{q1, a1, b1}, s, k)), t)
+    case Fl.Op.whole{+x} Fl.Op.con{+a1, +b1}:
+      K.ff(H.True(S.Op.has(Fl.Op.con{a1, b1}, s, k)), t)
+    case Fl.Op.whole{+x} Fl.Op.ctor{+j1, +l1}:
+      K.ff(H.True(S.Op.has(Fl.Op.ctor{j1, l1}, s, k)), t)
+    case Fl.Op.whole{+x} Fl.Op.fun{+f1, +l1}:
+      K.ff(H.True(S.Op.has(Fl.Op.fun{f1, l1}, s, k)), t)
+    case Fl.Op.whole{+x} Fl.Op.exp{+f1, +l1}:
+      K.ff(H.True(S.Op.has(Fl.Op.exp{f1, l1}, s, k)), t)
+    case Fl.Op.whole{+x} Fl.Op.prim{+p1, +a1, +b1}:
+      K.ff(H.True(S.Op.has(Fl.Op.prim{p1, a1, b1}, s, k)), t)
+    case Fl.Op.whole{+x} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
+      K.ff(H.True(S.Op.has(Fl.Op.pick{r1, a1, b1, x1, y1}, s, k)), t)
+    case Fl.Op.whole{+x} Fl.Op.whole{+x1}:
+      atom(ls, x, x1, s, k, t, h)
 
 def atom.plain(a: Fl.Atom, +s: Nt.Side, +k: N.Name(), -G: Type, t: Q.T(Rc.Atom.is_plain(a)), h: H.True(S.Atom.has(a, s, k))) -> G:
   match a:
@@ -222,6 +252,8 @@ def op.plain(o: Fl.Op, +s: Nt.Side, +k: N.Name(), -G: Data, +t: Q.T(Rc.Op.is_pla
     case Fl.Op.tup{_, _, _}:
       K.ff(G, t)
     case Fl.Op.con{_, _}:
+      K.ff(G, t)
+    case Fl.Op.whole{_}:
       K.ff(G, t)
     case Fl.Op.ctor{_, _}:
       K.ff(G, t)

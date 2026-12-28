@@ -99,21 +99,21 @@ def count.held(+as: List<&2, Fl.Atom>, +x: R.Cx, +env: Fl.Val, -us: Fl.Val, +ys:
     Equal.trans(Nat, List.length(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as)), Nat.add(List.length(&2, Fl.Atom, as), 0n), List.length(&2, Fl.Atom, as), Wi.rev.length(as, Nil{}), W.add.zero(List.length(&2, Fl.Atom, as))))
 
 # in the names p of a table that is right
-def firsts.of(hole: Bool, +es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, +k: Nat, +w: Nat, +kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, -p: D.Rho(), h: P.TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p), +e: {D.Rho.length(D.Rho.of(ys)) == k : Nat}, l: W.Le(W.cost(ys), w)) ->
+def firsts.of(hole: Bool, +es: Dr.Ix, +m: Nat, +n: Nat, +k: Nat, +w: Nat, +kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, -p: D.Rho(), h: P.TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p), +e: {D.Rho.length(D.Rho.of(ys)) == k : Nat}, l: W.Le(W.cost(ys), w)) ->
   R.P2(Fi.Few(kd, p, Dr.Ents.first(es, m, Lo(hole), Hi(hole, k)), w), W.Le(Hi(hole, k), n)):
   match hole:
     case True{}:
       ((e1, (_, (_, e5))), (a, _)) = h
       +e4 = {e5 : {n == 1n+D.Rho.length(D.Rho.of(ys)) : Nat}}
-      ((%Equal.sym(D.Rho(), p, D.Ents.eval(kd, es, Con{None{}, D.Rho.of(ys)}), e1) : Fi.Few(kd, _, Dr.Ents.first(es, m, 1n, 1n+k), w);
-          Fi.few.more(kd, D.Ents.eval(kd, es, Con{None{}, D.Rho.of(ys)}), D.Ents.eval(kd, es, Con{None{}, D.Rho.of(ys)}), L.less.refl(D.Ents.eval(kd, es, Con{None{}, D.Rho.of(ys)})), Dr.Ents.first(es, m, 1n, 1n+k), W.cost(ys), w, l,
+      ((%Equal.sym(D.Rho(), p, D.Ents.eval(kd, D.Ix.list(es, m), Con{None{}, D.Rho.of(ys)}), e1) : Fi.Few(kd, _, Dr.Ents.first(es, m, 1n, 1n+k), w);
+          Fi.few.more(kd, D.Ents.eval(kd, D.Ix.list(es, m), Con{None{}, D.Rho.of(ys)}), D.Ents.eval(kd, D.Ix.list(es, m), Con{None{}, D.Rho.of(ys)}), L.less.refl(D.Ents.eval(kd, D.Ix.list(es, m), Con{None{}, D.Rho.of(ys)})), Dr.Ents.first(es, m, 1n, 1n+k), W.cost(ys), w, l,
             Fi.first.up(es, m, n, 1n+k, kd, None{}, ys, a, e4))),
         W.le.eq(1n+k, n, Equal.trans(Nat, 1n+k, 1n+D.Rho.length(D.Rho.of(ys)), n, Equal.cong(Nat, Nat, i => 1n+i, k, D.Rho.length(D.Rho.of(ys)), Equal.sym(Nat, D.Rho.length(D.Rho.of(ys)), k, e)), Equal.sym(Nat, n, 1n+D.Rho.length(D.Rho.of(ys)), e4))))
     case False{}:
       ((e1, (_, (_, e5))), (a, _)) = h
       +e4 = {e5 : {n == D.Rho.length(D.Rho.of(ys)) : Nat}}
-      ((%Equal.sym(D.Rho(), p, D.Ents.eval(kd, es, D.Rho.of(ys)), e1) : Fi.Few(kd, _, Dr.Ents.first(es, m, 0n, k), w);
-          Fi.few.more(kd, D.Ents.eval(kd, es, D.Rho.of(ys)), D.Ents.eval(kd, es, D.Rho.of(ys)), L.less.refl(D.Ents.eval(kd, es, D.Rho.of(ys))), Dr.Ents.first(es, m, 0n, k), W.cost(ys), w, l, Fi.first.zero(es, m, n, k, kd, ys, a, e4))),
+      ((%Equal.sym(D.Rho(), p, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), e1) : Fi.Few(kd, _, Dr.Ents.first(es, m, 0n, k), w);
+          Fi.few.more(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), L.less.refl(D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys))), Dr.Ents.first(es, m, 0n, k), W.cost(ys), w, l, Fi.first.zero(es, m, n, k, kd, ys, a, e4))),
         W.le.eq(k, n, Equal.trans(Nat, k, D.Rho.length(D.Rho.of(ys)), n, Equal.sym(Nat, D.Rho.length(D.Rho.of(ys)), k, e), Equal.sym(Nat, n, D.Rho.length(D.Rho.of(ys)), e4))))
 
 # the state b, with what is known of its first values, and no more words than they have

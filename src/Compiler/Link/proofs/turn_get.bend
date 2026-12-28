@@ -150,8 +150,8 @@ def joined(x: Maybe<&2, Nt.Wd>, +y: Maybe<&2, Re.Bs()>, -bs: Re.Bs(), e: {Nt.Byt
   match x:
     case None{}:
       K.none.some(Re.Bs(), Joined(None{}, y, bs), bs, e)
-    case Some{Nt.Wd.ptr{+a, +b, +c}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.ptr{a, b, c}}, y, bs), bs, e)
+    case Some{Nt.Wd.ptr{+a, +b, +c, +uw1692}}:
+      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.ptr{a, b, c, uw1692}}, y, bs), bs, e)
     case Some{Nt.Wd.ctor{+a}}:
       K.none.some(Re.Bs(), Joined(Some{Nt.Wd.ctor{a}}, y, bs), bs, e)
     case Some{Nt.Wd.odd{+a}}:
@@ -190,8 +190,8 @@ def joined(x: Maybe<&2, Nt.Wd>, +y: Maybe<&2, Re.Bs()>, -bs: Re.Bs(), e: {Nt.Byt
       K.none.some(Re.Bs(), Joined(Some{Nt.Wd.raw{a}}, y, bs), bs, e)
     case Some{Nt.Wd.flat{+ws, +pg}}:
       K.none.some(Re.Bs(), Joined(Some{Nt.Wd.flat{ws, pg}}, y, bs), bs, e)
-    case Some{Nt.Wd.arr{+ax, +sx, +kx}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.arr{ax, sx, kx}}, y, bs), bs, e)
+    case Some{Nt.Wd.arr{+ax, +sx, +kx, +uw1693}}:
+      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.arr{ax, sx, kx, uw1693}}, y, bs), bs, e)
 
 # k bytes, from the byte x after the address a on
 def bytes.of(+k: Nat, +x: Nat, +a: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, -bs: Re.Bs(), +h: Sa.Mems(m, 0n, mem, n), j: Joined(Nt.Mem.byte(m, p, Nt.Place.of(x, a)), Nt.Mem.bytes(k, 1n+x, a, m, p), bs),
@@ -281,7 +281,7 @@ def slot(+a: Nat, +k: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nu
 def word0(g: Nt.Wd, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +bs: Re.Bs(), +few: A.Few(p), +h: Tp.Words(m, mem, p, n), +eg: {Nt.Mem.get(m, 0n) == g : Nt.Wd}, +iv: Re.Is(n, g, H.hi(A.Mem.word(0n, mem)), H.lo(A.Mem.word(0n, mem))), +e: {Nt.Mem.read(m, p, g) == Some{bs} : Maybe<&2, Re.Bs()>}) ->
   {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}:
   match g:
-    case Nt.Wd.ptr{_, _, _}:
+    case Nt.Wd.ptr{_, _, _, _}:
       K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}, bs, e)
     case Nt.Wd.ctor{_}:
       K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}, bs, e)
@@ -321,7 +321,7 @@ def word0(g: Nt.Wd, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +bs
       K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}, bs, e)
     case Nt.Wd.flat{_, _}:
       K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}, bs, e)
-    case Nt.Wd.arr{_, _, _}:
+    case Nt.Wd.arr{_, _, _, _}:
       K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}, bs, e)
 
 def output(+m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +bs: Re.Bs(), +few: A.Few(p), +h: Tp.Words(m, mem, p, n), +e: {Nt.Mem.read(m, p, Nt.Mem.get(m, 0n)) == Some{bs} : Maybe<&2, Re.Bs()>}) ->

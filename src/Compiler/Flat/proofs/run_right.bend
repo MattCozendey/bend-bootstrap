@@ -46,6 +46,7 @@ import ./run_defs.bend as Rd
 import ./special_pap.bend as Sq
 import ./special_tree.bend as Sr
 import ./special_args.bend as Sa
+import ../../Build/proofs/whole.bend as Bw
 
 # Sites
 # -----
@@ -438,8 +439,8 @@ def Pr.side.right(E, k, d, at, s, ns, infos, own, calls, first, p, trees, u, b, 
   +as = Dr.Info.ds(S.Def.info(ds, d))
   +cd = S.Def.code(ds, d)
   +nm = {Rn.name(ds, k, d, at0) : {k == Cd.Def.name(cd) : List<&2, Word(8n)>}}
-  +hd = {Rn.code(ds, k, d, at0) : {Cd.Def.find(Nv.Book.code(ds), k) == Some{cd} : Maybe<&2, Cd.Def>}}
-  side.of(cd, s, E, k, as, ns, p, u, b, infos, calls, trees, at.known(E, k, d, at0), Rn.args(ds, k, d, at0), within, nm)(hd)(K.def.kinds(ds, d, (%nm : {Cd.Def.find(Nv.Book.code(ds), _) == Some{cd} : Maybe<&2, Cd.Def>}; hd)))(own)(first)(has)
+  +hd = {Rn.code(ds, k, d, at0) : {Cd.Def.find(Bw.Book.made(ds), k) == Some{cd} : Maybe<&2, Cd.Def>}}
+  side.of(cd, s, E, k, as, ns, p, u, b, infos, calls, trees, at.known(E, k, d, at0), Rn.args(ds, k, d, at0), within, nm)(hd)(K.def.kinds(ds, d, (%nm : {Cd.Def.find(Bw.Book.made(ds), _) == Some{cd} : Maybe<&2, Cd.Def>}; hd)))(own)(first)(has)
 
 # The start of a program
 # ----------------------

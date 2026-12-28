@@ -70,7 +70,7 @@ def Ls(+r: Nat, +n: Nat, +a: Nat, +v: Nat, +b: Nat, +c: Nat) -> List<&2, Nt.Wd>:
 # the collection of the old space can not need more: the roots were put at r, when the
 # nursery had used words
 def Both(+used: Nat, +r: Nat, +old: Nat, +end: Nat) -> Data:
-  Sp.Le(Nat.add(Nat.add(Nat.add(used, Nat.add(24n, r)), Nat.add(used, Nat.add(24n, r))), 24n), Nat.add(old, end))
+  Sp.Le(Nat.add(Nat.add(Nat.add(used, Nat.add(40n, r)), Nat.add(used, Nat.add(40n, r))), 40n), Nat.add(old, end))
 
 # the old space and its room ended at r, as today; or the memory up to end is there
 def Rooted(+y: Rt.Layout, lq: Sp.Lim, +used: Nat, +r: Nat, +full: Nat, +end: Nat) -> Data:
@@ -81,8 +81,8 @@ def Rooted(+y: Rt.Layout, lq: Sp.Lim, +used: Nat, +r: Nat, +full: Nat, +end: Nat
       Sp.Alt(Sp.Le(r, Nat.add(Rt.Layout.spare(y), Nat.add(a0, full))), Both(used, r, Rt.Layout.old(y), end))
 
 def both.later(+used: Nat, +r: Nat, +old: Nat, +end: Nat, +end2: Nat, +h: Both(used, r, old, end), +up: Sp.Le(end, end2)) -> Both(used, r, old, end2):
-  +t = {L.P{L.V{0n}, L.P{L.C{24n}, L.V{1n}}} : L.E}
-  L.lin([used, r, old, end, end2], L.P{L.P{t, t}, L.C{24n}}, L.P{L.V{2n}, L.V{4n}}, [L.F{L.P{L.P{t, t}, L.C{24n}}, L.P{L.V{2n}, L.V{3n}}}, L.F{L.V{3n}, L.V{4n}}], (h, (up, Unit{})), {==})
+  +t = {L.P{L.V{0n}, L.P{L.C{40n}, L.V{1n}}} : L.E}
+  L.lin([used, r, old, end, end2], L.P{L.P{t, t}, L.C{40n}}, L.P{L.V{2n}, L.V{4n}}, [L.F{L.P{L.P{t, t}, L.C{40n}}, L.P{L.V{2n}, L.V{3n}}}, L.F{L.V{3n}, L.V{4n}}], (h, (up, Unit{})), {==})
 
 def rooted.later(+y: Rt.Layout, lq: Sp.Lim, +used: Nat, +r: Nat, +full: Nat, +end: Nat, +end2: Nat, h: Rooted(y, lq, used, r, full, end), +up: Sp.Le(end, end2)) -> Rooted(y, lq, used, r, full, end2):
   match lq h:
@@ -94,11 +94,11 @@ def rooted.later(+y: Rt.Layout, lq: Sp.Lim, +used: Nat, +r: Nat, +full: Nat, +en
       Inr{both.later(used, r, Rt.Layout.old(y), end, end2, b, up)}
 
 # what Rt.major asks for is there then
-def both.major(+used: Nat, +r: Nat, +old: Nat, +end: Nat, +n: Nat, +t: Nat, +d: Nat, +h: Both(used, r, old, end), +few: Sp.Le(n, 24n), +ft: Sp.Le(t, Nat.add(used, Nat.add(n, r))), +fd: Sp.Le(Nat.add(old, d), t)) -> Sp.Le(Nat.add(d, Nat.add(n, t)), end):
-  +x = {L.P{L.V{0n}, L.P{L.C{24n}, L.V{1n}}} : L.E}
-  +fn = {L.F{L.V{4n}, L.C{24n}} : L.F}
+def both.major(+used: Nat, +r: Nat, +old: Nat, +end: Nat, +n: Nat, +t: Nat, +d: Nat, +h: Both(used, r, old, end), +few: Sp.Le(n, 40n), +ft: Sp.Le(t, Nat.add(used, Nat.add(n, r))), +fd: Sp.Le(Nat.add(old, d), t)) -> Sp.Le(Nat.add(d, Nat.add(n, t)), end):
+  +x = {L.P{L.V{0n}, L.P{L.C{40n}, L.V{1n}}} : L.E}
+  +fn = {L.F{L.V{4n}, L.C{40n}} : L.F}
   +tt = {L.F{L.V{5n}, L.P{L.V{0n}, L.P{L.V{4n}, L.V{1n}}}} : L.F}
-  L.lin([used, r, old, end, n, t, d], L.P{L.V{6n}, L.P{L.V{4n}, L.V{5n}}}, L.V{3n}, [L.F{L.P{L.P{x, x}, L.C{24n}}, L.P{L.V{2n}, L.V{3n}}}, fn, fn, fn, tt, tt, L.F{L.P{L.V{2n}, L.V{6n}}, L.V{5n}}],
+  L.lin([used, r, old, end, n, t, d], L.P{L.V{6n}, L.P{L.V{4n}, L.V{5n}}}, L.V{3n}, [L.F{L.P{L.P{x, x}, L.C{40n}}, L.P{L.V{2n}, L.V{3n}}}, fn, fn, fn, tt, tt, L.F{L.P{L.V{2n}, L.V{6n}}, L.V{5n}}],
     (h, (few, (few, (few, (ft, (ft, (fd, Unit{}))))))), {==})
 
 def asks.room(+y: Rt.Layout, lq: Sp.Lim, +xs: Sp.Tree, +a: Nat, +top: Nat, +full: Nat, +end: Nat, k: Sp.Lim.asks(lq, xs, a), lt: Sp.Le(1n+top, full)) -> Rm.Asks(y, lq, a, top, full, end):
@@ -109,12 +109,12 @@ def asks.room(+y: Rt.Layout, lq: Sp.Lim, +xs: Sp.Tree, +a: Nat, +top: Nat, +full
       Inl{(ha, K.le.trans(top, 1n+top, full, K.le.succ(top, top, K.le.refl(top)), lt))}
 
 def roomy.major(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +n: Nat, +r: Nat, +used: Nat, +top: Nat, +full: Nat, +end: Nat, pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, b: Re.Bound(y, lq, g, full), k: Rooted(y, lq, used, r, full, end),
-  +few: Sp.Le(n, 24n), +fu: Sp.Le(used, Rt.Layout.nursery(y)), +ft: Sp.Le(top, Nat.add(used, Nat.add(n, r))), +ot: Sp.Le(Rt.Layout.old(y), top)) -> Re.Roomy(y, lq, g, Mj.Major.arg(n, top, Rt.Layout.old(y))):
+  +few: Sp.Le(n, 40n), +fu: Sp.Le(used, Rt.Layout.nursery(y)), +ft: Sp.Le(top, Nat.add(used, Nat.add(n, r))), +ot: Sp.Le(Rt.Layout.old(y), top)) -> Re.Roomy(y, lq, g, Mj.Major.arg(n, top, Rt.Layout.old(y))):
   match lq pg b k:
     case Sp.Lim.none{} _ _ _:
       Unit{}
     case Sp.Lim.most{+l, +a0} _ Tuple{e, f} Inl{fr}:
-      Inr{(e, Nd.need.major(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(24n, l)), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), full, f, r, used, n, top,
+      Inr{(e, Nd.need.major(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(40n, l)), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), full, f, r, used, n, top,
         Nat.sub(top, Rt.Layout.old(y)), fr, fu, few, ft, L.le.eq(Nat.add(Rt.Layout.old(y), Nat.sub(top, Rt.Layout.old(y))), top, K.le.sub(Rt.Layout.old(y), top, ot))))}
     case Sp.Lim.most{_, _} p _ Inr{h}:
       +d = Nat.sub(top, Rt.Layout.old(y))
@@ -235,8 +235,8 @@ def later.there(+y: Rt.Layout, lq: Sp.Lim, +b: Nat, +a: Nat, +t: Nat, +end: Nat,
       Inr{h}
 
 # such a memory has the words that the young cells need to move
-def young.sum(+nur: Nat, +spare: Nat, +a: Nat, +d: Nat, +top: Nat, +e: Nat, +n: Nat, +end: Nat, +h: Sp.Le(Nat.add(Nat.add(Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 72n), Nat.add(a, a)), Nat.add(d, top)), end), +few: Sp.Le(n, 24n), +ed: Sp.Le(e, d)) -> Sp.Le(Nat.add(e, Nat.add(n, top)), end):
-  L.lin([nur, spare, a, d, top, e, n, end], L.P{L.V{5n}, L.P{L.V{6n}, L.V{4n}}}, L.V{7n}, [L.F{L.P{L.P{Fe.Again.sum(0n, 1n), L.P{L.V{2n}, L.V{2n}}}, L.P{L.V{3n}, L.V{4n}}}, L.V{7n}}, L.F{L.V{6n}, L.C{24n}}, L.F{L.V{5n}, L.V{3n}}], (h, (few, (ed, Unit{}))), {==})
+def young.sum(+nur: Nat, +spare: Nat, +a: Nat, +d: Nat, +top: Nat, +e: Nat, +n: Nat, +end: Nat, +h: Sp.Le(Nat.add(Nat.add(Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 126n), Nat.add(a, a)), Nat.add(d, top)), end), +few: Sp.Le(n, 40n), +ed: Sp.Le(e, d)) -> Sp.Le(Nat.add(e, Nat.add(n, top)), end):
+  L.lin([nur, spare, a, d, top, e, n, end], L.P{L.V{5n}, L.P{L.V{6n}, L.V{4n}}}, L.V{7n}, [L.F{L.P{L.P{Fe.Again.sum(0n, 1n), L.P{L.V{2n}, L.V{2n}}}, L.P{L.V{3n}, L.V{4n}}}, L.V{7n}}, L.F{L.V{6n}, L.C{40n}}, L.F{L.V{5n}, L.V{3n}}], (h, (few, (ed, Unit{}))), {==})
 
 # from a later address on there are fewer words
 def sub.less(+t: Nat, +lo: Nat, +b: Nat, +lb: Sp.Le(lo, b), +bt: Sp.Le(b, t)) -> Sp.Le(Nat.sub(t, b), Nat.sub(t, lo)):
@@ -244,7 +244,7 @@ def sub.less(+t: Nat, +lo: Nat, +b: Nat, +lb: Sp.Le(lo, b), +bt: Sp.Le(b, t)) ->
   L.le.less(lo, d, Nat.sub(t, lo), (%Equal.sym(Nat, Nat.add(lo, Nat.sub(t, lo)), t, K.le.sub(lo, t, K.le.trans(lo, b, t, lb, bt))) : Sp.Le(Nat.add(lo, d), _);
     %K.le.sub(b, t, bt) : Sp.Le(Nat.add(lo, d), _); L.le.right(lo, b, d, lb) : Sp.Le(Nat.add(lo, d), Nat.add(lo, Nat.sub(t, lo)))))
 
-def roomy.young(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +n: Nat, +a: Nat, +b: Nat, +top: Nat, +end: Nat, pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), o: {Hp.Eng.oks(g) == Hp.Eng.oks(g) : List<&2, Bool>}, +h: Sp.Le(Late.arg(y, a, top), end), +few: Sp.Le(n, 24n),
+def roomy.young(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +n: Nat, +a: Nat, +b: Nat, +top: Nat, +end: Nat, pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), o: {Hp.Eng.oks(g) == Hp.Eng.oks(g) : List<&2, Bool>}, +h: Sp.Le(Late.arg(y, a, top), end), +few: Sp.Le(n, 40n),
   +lb: Sp.Le(Rt.Layout.old(y), b), +bt: Sp.Le(b, top)) -> Re.Roomy(y, lq, g, Mj.Major.arg(n, top, b)):
   match lq:
     case Sp.Lim.none{}:

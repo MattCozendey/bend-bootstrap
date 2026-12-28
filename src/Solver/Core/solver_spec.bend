@@ -7,8 +7,10 @@ import ../../Compiler/Names/impl.bend as Nm
 import ../../solver_contract/spec.bend as Contract
 import ../../Compiler/shared/wasm/num.bend as N
 import ../spec.bend as D
+import ./impl.bend as C
 import ./laws.bend as L
 import ./solver_laws.bend as Sl
+import ./rest.bend as Y
 import ./solver.bend as V
 import ./shelf.bend as Sh
 import ./ones.bend as O
@@ -156,10 +158,26 @@ type Stood<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -s: Nm.Trie<Bool>> is 
     small: Hd.Heads(D.Defs.keep(bs, ks), Small.defs(ds, s)), closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool},
     once: {Sl.Defs.count(ds, k) == 1n : Nat}, sl: Se.Seal<bs, j, D.Defs.keep(bs, ks), Small.defs(ds, s), Sl.Defs.is_opaque(Small.defs(ds, s), k)>}
 
+# The core that stays said 1 of the def k in the book bs that it got. All that k rests on there are the defs of the closed
+# names ks, and ds has the same defs of them, so the 1 stays over each change of a def that k does not rest on. ds has one
+# def k. sl: when the def is not opaque, the 1 rests on no opaque body
+type Kept.At<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>> is Data:
+  Kept.At{
+    bs: List<&2, Bk.Def>, j: Nat, ks: List<&2, List<&2, Word(8n)>>, f: L.Found<bs, j>, at: Def.At<bs, j, k>, hk: {Th.Names.has(ks, k) == True{} : Bool},
+    small: {D.Defs.keep(bs, ks) == D.Defs.keep(ds, ks) : List<&2, Bk.Def>}, closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool},
+    once: {Sl.Defs.count(ds, k) == 1n : Nat}, sl: Se.Seal<bs, j, D.Defs.keep(bs, ks), D.Defs.keep(ds, ks), Sl.Defs.is_opaque(D.Defs.keep(ds, ks), k)>}
+
+def Kept.At.ks(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, x: Kept.At<ds, k>) -> List<&2, List<&2, Word(8n)>>:
+  match x:
+    case Kept.At{_, _, ks, _, _, _, _, _, _, _}:
+      ks
+
 def One.Ok(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, o: Maybe<&2, O.One>) -> Data:
   match o:
     case Some{O.One{s, _, True{}}}:
       Stood<ds, k, s>
+    case Some{O.One.kept{}}:
+      Kept.At<ds, k>
     case _:
       Unit
 
@@ -277,11 +295,54 @@ def Job.Ok(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, j: V.Job) ->
         {V.Job{asked, p, old, step, choices, fit} == Job.over(asked, old, step, i, x) : V.Job},
         And<And<Part.Marked(old), {Bool.or(Nat.is_eq(step, 0n), V.Part.is_empty(old)) == True{} : Bool}>, And<{Th.Names.within(Part.ks(old), Part.ks(p)) == True{} : Bool}, KnownsIn(D.Instance.fill(i, world), Part.ks(old), 0n, D.Instance.fill(i, world))>>>
 
+# the instance has no hole, no def names one that is not there or is there twice, no name is there twice, and a U32 is the
+# index of each def: then its book has all that its defs name, and the core that stays has it with one index for each def
+def Fits(+i: D.Instance) -> Data:
+  {V.Instance.fits(i, Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Names.marked(i))) == True{} : Bool}
+
+# a session of the core that got the book ds said b of the def k
+type Said.At<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -b: Word(8n)> is Data:
+  Said.At{j: Nat, at: Def.At<ds, j, k>, told: Sl.Told<ds, j, b>}
+
+# old: the def is one that the core accepted before, and that it was not asked for
+def Said.if(old: Bool, -ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, b: Word(8n)) -> Data:
+  match old:
+    case True{}:
+      {b == Sd.Byte.from_u32(49) : Word(8n)}
+    case False{}:
+      Said.At<ds, k, b>
+
+# bs: the letters of the defs rest, each said of it by a session that got the book ds, or a 1 for one of old. There can
+# be fewer letters than defs
+def Said.all(-ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, +old: Nm.Trie<Bool>, bs: List<&2, Word(8n)>) -> Data:
+  match rest bs:
+    case Con{Bk.Def{+k, _, _, _}, more} Con{b, bs}:
+      And<Said.if(Y.Marks.has(k, old), ds, k, b), Said.all(ds, more, old, bs)>
+    case _ _:
+      Unit
+
+def Heard.why(h: V.Heard) -> List<&2, V.Why>:
+  match h:
+    case V.Heard{why, _}:
+      why
+
+# What the core said of the defs of the job. fresh: a core that got only all that their names rest on. kept: the core
+# that stays, which got a part of the book that names nothing else (the defs of ks), for a run with no choices in an
+# instance that fits, at the first sizes. It was asked for the names of the job only, so it is never sure of the others:
+# its failure is a hint only
+type Heard.Of<-i: D.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -j: V.Job, -h: V.Heard> is Data:
+  Heard.fresh{e: {V.Job.heard(j, x) == h : V.Heard}}
+  Heard.kept{
+    bs: List<&2, Word(8n)>, fits: Fits(i), stays: {V.Job.stays(j) == True{} : Bool},
+    e: {V.Heard{Heard.why(V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{})), False{}} == h : V.Heard},
+    ks: List<&2, List<&2, Word(8n)>>, closed: {Sl.Defs.within(D.Defs.keep(D.Instance.fill(i, world), ks), ks) == True{} : Bool},
+    said: Said.all(D.Defs.keep(D.Instance.fill(i, world), ks), V.Kept.book(V.Job.asked(j), x), V.Part.s(V.Job.old(j)), bs)}
+
 # the failure is what the core said of all that the names of the job rest on
 def Failed.Ok(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, f: V.Failed) -> Data:
   match f:
     case V.Failed{+j, why, sure}:
-      And<Job.Ok(i, world, x, j), {V.Job.heard(j, x) == V.Heard{why, sure} : V.Heard}>
+      And<Job.Ok(i, world, x, j), Heard.Of<i, world, x, j, V.Heard{why, sure}>>
 
 def Run.Ok(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, r: V.Run) -> Data:
   match r:
@@ -436,20 +497,49 @@ def Cores(p: V.Page, at: Nat, core: Unit) -> Type:
 def Has(core: Unit, at: D.Position) -> Type:
   Empty
 
-# The value of the proposer is not looked at
-def Kept.Represents(-K: Type, kept: F.Kept<K>, i: D.Instance) -> Data:
-  match kept:
-    case F.Kept{c, _}:
-      Represents(c, i)
+# The core that stays got the book ds, and after that it was only asked: what it says of a def is what a session that got
+# ds says (L.Found, Sl.Told). at: the index of each def of ds
+def Stay.Ok(st: V.Stay, ds: List<&2, Bk.Def>) -> Type:
+  match st:
+    case V.Stay.none{}:
+      Unit
+    case V.Stay.kept{c, at}:
+      Sigma<List<&2, List<&2, Word(8n)>>, cs => Sigma<
+        {Bk.Book.read(L.Commands.book(cs, Nil{})) == Some{ds} : Maybe<List<&2, Bk.Def>>},
+        _ => Sigma<{c == L.Core.after(cs, C.Core.first()) : C.Core}, _ => {at == V.At.of(ds, 0) : Nm.Trie<U32>}>>>
 
-def Session.Serves(-K: Type, s: F.Session<K>, i: D.Instance, batch: List<&2, D.Question>, implied: Contract.ImpliedVerdict) -> Data:
+# the book of the world that the book gives, which the core that stays gets
+def Stay.book(+i: D.Instance) -> List<&2, Bk.Def>:
+  D.Instance.fill(i, V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)))
+
+# a core that stays is there only for an instance that fits
+def Stay.Fits(+i: D.Instance, st: V.Stay) -> Data:
+  match st:
+    case V.Stay.none{}:
+      Unit
+    case V.Stay.kept{_, _}:
+      Fits(i)
+
+# The core that stays has a part of that book: the defs of the names ks, which name no other def
+type Stay.Part<-st: V.Stay, -i: D.Instance> is Type:
+  Stay.Part{
+    ks: List<&2, List<&2, Word(8n)>>, closed: {Sl.Defs.within(D.Defs.keep(Stay.book(i), ks), ks) == True{} : Bool},
+    ok: Stay.Ok(st, D.Defs.keep(Stay.book(i), ks)), fits: Stay.Fits(i, st)}
+
+# The value of the proposer is not looked at
+def Kept.Represents(-K: Type, kept: F.Kept<K>, i: D.Instance) -> Type:
+  match kept:
+    case F.Kept{c, _, st}:
+      Sigma<Represents(c, i), _ => Stay.Part<st, i>>
+
+def Session.Serves(-K: Type, s: F.Session<K>, i: D.Instance, batch: List<&2, D.Question>, implied: Contract.ImpliedVerdict) -> Type:
   match s:
-    case F.Session{s, _}:
-      Serves(s, i, batch, implied)
+    case F.Session{s, _, st}:
+      Sigma<Serves(s, i, batch, implied), _ => Stay.Part<st, i>>
 
 def Session.Covers(-K: Type, s: F.Session<K>, at: Nat) -> Data:
   match s:
-    case F.Session{s, _}:
+    case F.Session{s, _, _}:
       Covers(s, at)
 
 # The solver, for any proposer (./search.bend). A session goes on after `done`: then the core gets more room for the

@@ -14,6 +14,7 @@ import ../../../Compiler/Facts/impl.bend as Fx
 import ../../../Compiler/Facts/proofs/links.bend as Li
 import ../../../Solver/Core/shelf.bend as Sh
 import ../../../Solver/Core/small.bend as Sb
+import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../impl.bend as Eg
 import ./sets.bend as St
@@ -266,7 +267,7 @@ def widths.same(ws: List<&2, Fx.Width>, +js: List<&2, List<&2, Word(8n)>>, +k: U
       {==}
 
 def group.same(+js: List<&2, List<&2, Word(8n)>>, +k: U32, +x: Sh.Shelf, +l: Links(), +m: Links(), +n: U32, +a: Alike(Fx.Link, l, m)) -> {Fx.Group.is_found(k, x, js, Fx.Links{l, n}) == Fx.Group.is_found(k, x, js, Fx.Links{m, n}) : Bool}:
-  widths.same(Fx.Widths(), js, k, x, l, m, n, a)
+  widths.same(Fx.Widths.for(js), js, k, x, l, m, n, a)
 
 def groups.same(gs: List<&2, Fx.Group>, +k: U32, +x: Sh.Shelf, +l: Links(), +m: Links(), +n: U32, +a: Alike(Fx.Link, l, m)) -> {Fx.Groups.are_found(k, gs, x, Fx.Links{l, n}) == Fx.Groups.are_found(k, gs, x, Fx.Links{m, n}) : Bool}:
   match gs:
@@ -310,6 +311,18 @@ def asks.same(q: Maybe<&2, Fx.Question>, r: Maybe<&2, Fx.Question>, +k: U32, +x:
     case Some{q} None{}:
       Empty.absurd({Fx.Question.is_found(k, Some{q}) == False{} : Bool}, x)
 
+def asks.whole(q: Maybe<&2, Fx.Question>, r: Maybe<&2, Fx.Question>, +x: Asks(q, r)) -> {Fx.Question.whole(q) == Fx.Question.whole(r) : Bool}:
+  match q r:
+    case None{} None{}:
+      {==}
+    case Some{Fx.Question{+ds, Fx.Links{+l, +n}}} Some{Fx.Question{+es, Fx.Links{+m, +o}}}:
+      %K.p2.fst({ds == es : List<&2, Bk.Def>}, K.P2({n == o : U32}, Alike(Fx.Link, l, m)), x) : {Fx.Book.whole(ds) == Fx.Book.whole(_) : Bool}
+      {==}
+    case None{} Some{r}:
+      Empty.absurd({False{} == Fx.Question.whole(Some{r}) : Bool}, x)
+    case Some{q} None{}:
+      Empty.absurd({Fx.Question.whole(Some{q}) == False{} : Bool}, x)
+
 def Links.Same(x: Fx.Links, y: Fx.Links) -> Data:
   match x y:
     case Fx.Links{l, n} Fx.Links{m, o}:
@@ -342,6 +355,12 @@ def links.found(+k: U32, +l: Links(), +m: Links(), +a: Alike(Fx.Link, l, m)) -> 
     (%alike.at(Fx.Link, l, m, a, Pg.Program.name.main()) : Asks(Fx.Main.question(d, l, Fx.Links.on(Fx.Link.starts(d), l)), Fx.Main.question(_, m, Fx.Links.on(Fx.Link.starts(_), m)));
       main.asks(d, Fx.Walk.room(), l, m, a, {==}, Fx.Links.on(Fx.Link.starts(d), l), Fx.Links.on(Fx.Link.starts(d), m), on.same(Fx.Link.starts(d), l, m, a))))
 
+def links.whole(+l: Links(), +m: Links(), +a: Alike(Fx.Link, l, m)) -> {Fx.Question.whole(Fx.Links.question(l)) == Fx.Question.whole(Fx.Links.question(m)) : Bool}:
+  +d = At(l, Pg.Program.name.main())
+  asks.whole(Fx.Links.question(l), Fx.Links.question(m),
+    (%alike.at(Fx.Link, l, m, a, Pg.Program.name.main()) : Asks(Fx.Main.question(d, l, Fx.Links.on(Fx.Link.starts(d), l)), Fx.Main.question(_, m, Fx.Links.on(Fx.Link.starts(_), m)));
+      main.asks(d, Fx.Walk.room(), l, m, a, {==}, Fx.Links.on(Fx.Link.starts(d), l), Fx.Links.on(Fx.Link.starts(d), m), on.same(Fx.Link.starts(d), l, m, a))))
+
 # The defs
 # --------
 
@@ -365,7 +384,15 @@ def if.same(k: Nat, +t: Defs(), +u: Defs(), a: Alike(Bk.Def, t, u)) -> {Fx.Found
     case 1n++p:
       links.found(U32.from_nat(1n+p), Fx.Trie.links(t), Fx.Trie.links(u), links.all(Names(Fx.Link, Fx.Trie.links(t), Fx.Trie.links(u)), t, u, a))
 
+def Found(+t: Defs()) -> Bool:
+  Bool.and(Fx.Found.if(Bd.Known.work(t), x => t), Fx.Question.whole(Fx.Links.question(Fx.Trie.links(t))))
+
+def whole.same(+t: Defs(), +u: Defs(), a: Alike(Bk.Def, t, u)) -> {Fx.Question.whole(Fx.Links.question(Fx.Trie.links(t))) == Fx.Question.whole(Fx.Links.question(Fx.Trie.links(u))) : Bool}:
+  links.whole(Fx.Trie.links(t), Fx.Trie.links(u), links.all(Names(Fx.Link, Fx.Trie.links(t), Fx.Trie.links(u)), t, u, a))
+
 # FACT: our solver says the same of maps that are alike
-def found.same(+t: Defs(), +u: Defs(), +a: Alike(Bk.Def, t, u)) -> {Fx.Trie.found(t) == Fx.Trie.found(u) : Bool}:
-  %alike.at(Bk.Def, t, u, a, Fx.Name.steps()) : {Fx.Trie.found(t) == Fx.Found.if(Fx.Steps.of(_), x => u) : Bool}
-  if.same(Fx.Trie.steps(t), t, u, a)
+def found.same(+t: Defs(), +u: Defs(), +a: Alike(Bk.Def, t, u)) -> {Found(t) == Found(u) : Bool}:
+  +wt = Fx.Question.whole(Fx.Links.question(Fx.Trie.links(t)))
+  %whole.same(t, u, a) : {Bool.and(Fx.Found.if(Bd.Known.work(t), x => t), wt) == Bool.and(Fx.Found.if(Bd.Known.work(u), x => u), _) : Bool}
+  %alike.at(Bk.Def, t, u, a, Fx.Name.steps()) : {Bool.and(Fx.Found.if(Bd.Known.work(t), x => t), wt) == Bool.and(Fx.Found.if(Bd.Work.or(Fx.Steps.of(_)), x => u), wt) : Bool}
+  Equal.cong(Bool, Bool, z => Bool.and(z, wt), Fx.Found.if(Bd.Known.work(t), x => t), Fx.Found.if(Bd.Known.work(t), x => u), if.same(Bd.Known.work(t), t, u, a))

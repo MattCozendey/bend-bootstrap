@@ -18,6 +18,7 @@ import ../Drive/proofs/prog_opt.bend as Po
 import ../Select/impl.bend as Sl
 import ../Object/impl.bend as Ob
 import ../Facts/impl.bend as Fx
+import ../Facts/proofs/both.bend as Fb
 import ./impl.bend as Bd
 import ./spec.bend as Sp
 import ./proofs/replay.bend as Re
@@ -200,17 +201,26 @@ def out.ok(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>, -s: Nt.Side, -ns: Nm.Tr
 # FACT: the same for all that is known of a book
 def known.ok(+n: Nat, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, +s: Nt.Side, +d: Bk.Def) ->
   {Sp.Known.replay(Bd.Known{0n, sg, ifs, fd}, s, Bd.Out.log(Bd.Known.out(Bd.Known{n, sg, ifs, fd}, s, d)), d) == Some{Bd.Out.obj(Bd.Known.out(Bd.Known{n, sg, ifs, fd}, s, d))} : Maybe<&2, Ob.Obj>}:
-  out.ok(Bd.Side.opt(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), ifs)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), Nv.Def.code(sg, d)), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), ifs)), s, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), ifs)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), Nv.Def.code(sg, d), side.ok(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), ifs)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), Nv.Def.code(sg, d)))
+  out.ok(Bd.Side.opt(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), ifs)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), Bd.Def.code(fd, sg, d)), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), ifs)), s, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), ifs)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), Bd.Def.code(fd, sg, d), side.ok(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), ifs)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), Bd.Def.code(fd, sg, d)))
 
 # The law
 # -------
 
 def Sp.the_log_is_the_truth(n, ds, s, d):
-  known.ok(n, Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Bd.Known.of(n, ds)), s, d)
+  known.ok(n, Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Bd.Known.found(Bd.Known.of(n, ds)), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Bd.Known.of(n, ds)), s, d)
 
 # What the answer of our solver means
 # -----------------------------------
 
+def and.l(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
 # FACT: when it found the book ds, it checked a book in which each program does what it does in ds
 def found.checked(+n: Nat, +ds: List<&2, Bk.Def>, h: {Bd.Known.found(Bd.Known.of(n, ds)) == True{} : Bool}) -> Sigma<List<&2, Bk.Def>, es => Fp.Checked(ds, es)>:
-  Fp.book.checked(ds, Fx.Trie.steps(Bd.Defs.of(ds)), h)
+  +k = Bd.Known.work(Bd.Defs.of(ds))
+  Fp.book.checked(ds, k, and.l(Fx.Book.is_found(k, ds), Fx.Book.is_whole(ds),
+    (%Fb.book.found_whole.eq(k, ds) : {_ == True{} : Bool}; h)))

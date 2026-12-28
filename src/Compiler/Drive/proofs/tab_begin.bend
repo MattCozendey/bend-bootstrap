@@ -248,6 +248,8 @@ def found.if(own: Bool, i: Maybe<&2, Fc.Info>, +d: Cd.Def, +E: D.Env, +k: List<&
       (f, (Is.info.code(D.Env.book(E), k, Fc.Info{ds, w, Some{Fc.Body{z, f}}, a, il}, h, z, f, {==}), q))
     case False{} Some{Fc.Info{_, _, Some{Fc.Body.val{_}}, _, _}}:
       K.none.some(Cd.Code, Found(D.Env.defs(E), k, c), c, q)
+    case False{} Some{Fc.Info{_, _, Some{Fc.Body.rec{_, _}}, _, _}}:
+      K.none.some(Cd.Code, Found(D.Env.defs(E), k, c), c, q)
     case False{} Some{Fc.Info{_, _, None{}, _, _}}:
       K.none.some(Cd.Code, Found(D.Env.defs(E), k, c), c, q)
     case False{} None{}:
@@ -353,34 +355,34 @@ def few.some(-kd: List<&2, Cd.Def>, -r: D.Rho(), -ss: List<&2, Dr.Sym>, -w: Nat,
   (zs, (d, _)) = h
   (zs, d)
 
-def firsts.of(w: Fl.Way, +es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, +k: Nat, +x: R.Cx, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) -> Firsts(Dr.Tab.first(Dr.Tab{es, m, n}, w, k), x, D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys))):
+def firsts.of(w: Fl.Way, +es: Dr.Ix, +m: Nat, +n: Nat, +k: Nat, +x: R.Cx, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) -> Firsts(Dr.Tab.first(Dr.Tab{es, m, n}, w, k), x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys))):
   match w:
     case Fl.Way.frame{}:
-      few.some(R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), Dr.Ents.first(es, m, 1n, 1n+k), W.cost(ys), Fi.first.one(es, m, n, 1n+k, R.Cx.defs(x), ys, a, e))
+      few.some(R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), Dr.Ents.first(es, m, 1n, 1n+k), W.cost(ys), Fi.first.one(es, m, n, 1n+k, R.Cx.defs(x), ys, a, e))
     case Fl.Way.run{}:
-      few.some(R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), Dr.Ents.first(es, m, 0n, k), W.cost(ys), Fi.first.zero(es, m, n, k, R.Cx.defs(x), ys, a, e))
+      few.some(R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), Dr.Ents.first(es, m, 0n, k), W.cost(ys), Fi.first.zero(es, m, n, k, R.Cx.defs(x), ys, a, e))
     case Fl.Way.exp{}:
-      few.some(R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), Dr.Ents.first(es, m, 0n, k), W.cost(ys), Fi.first.zero(es, m, n, k, R.Cx.defs(x), ys, a, e))
+      few.some(R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), Dr.Ents.first(es, m, 0n, k), W.cost(ys), Fi.first.zero(es, m, n, k, R.Cx.defs(x), ys, a, e))
     case Fl.Way.fun{_}:
-      few.some(R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), Dr.Ents.first(es, m, 0n, k), W.cost(ys), Fi.first.zero(es, m, n, k, R.Cx.defs(x), ys, a, e))
+      few.some(R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), Dr.Ents.first(es, m, 0n, k), W.cost(ys), Fi.first.zero(es, m, n, k, R.Cx.defs(x), ys, a, e))
 
 def held.slack(-x: R.Cx, -n: Nat, +a: Nat, +b: Nat, +w: Nat, l: W.Le(a, b), h: R.Held(x, n, a, w)) -> R.Held(x, n, b, w):
   (first, (+u, (c, k))) = h
   (first, (u, (c, W.le.trans(w, Nat.add(a, u), Nat.add(b, u), k, W.le.add(a, b, u, u, l, W.le.refl(u))))))
 
-def start.fit(+w: Fl.Way, +b: Dr.Body, +es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(sl, n) : Bool}, hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n)) == Some{s} : Maybe<&2, Dr.St>},
-  +d: R.Is(D.Val.den(R.Cx.env(x), env), ys), l: R.Held(x, R.Cx.start(x), 5n, R.Gives(ys, R.Cx.frames(x))), t: R.True(Ks.Val.are_terms(ys)), f: Kn.Fit(False{}, es, m, n, env), h: Place(b, x, D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), R.Cx.start(x)),
-  g: Words(b, w, Dr.Tab{es, m, n}, x, D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), R.Cx.start(x))) -> R.Right(s, x, env):
+def start.fit(+w: Fl.Way, +b: Dr.Body, +es: Dr.Ix, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(sl, n) : Bool}, hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n)) == Some{s} : Maybe<&2, Dr.St>},
+  +d: R.Is(D.Val.den(R.Cx.env(x), env), ys), l: R.Held(x, R.Cx.start(x), 5n, R.Gives(ys, R.Cx.frames(x))), t: R.True(Ks.Val.are_terms(ys)), f: Kn.Fit(False{}, es, m, n, env), h: Place(b, x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.start(x)),
+  g: Words(b, w, Dr.Tab{es, m, n}, x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.start(x))) -> R.Right(s, x, env):
   (_, (+a, (+en, ef))) = f
   +c = W.cost(ys)
   +k = Sp.Frames.words(R.Cx.frames(x))
-  body.start(b, w, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n), x, env, D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), cx, hc,
+  body.start(b, w, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n), x, env, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), cx, hc,
     Ri.tab.right(es, m, n, x, env, ys, Nat.add(c, k), (R.Cx.start(x), held.slack(x, R.Cx.start(x), 5n, 8n, Nat.add(c, k), {==}, l)), W.le.to(c, Nat.add(k, c), Nat.add(c, k), W.le.more(k, c), W.add.comm(k, c)), d, t, a, ef, en), p,
     j => firsts.of(w, es, m, n, j, x, ys, a, Equal.trans(Nat, n, Fl.Val.length(env), D.Rho.length(D.Rho.of(ys)), en, St.den.length(env, R.Cx.env(x), ys, d))), h, g, s, e)
 
-def start.when(+w: Fl.Way, +b: Dr.Body, +es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(sl, n) : Bool}, hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n)) == Some{s} : Maybe<&2, Dr.St>},
+def start.when(+w: Fl.Way, +b: Dr.Body, +es: Dr.Ix, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(sl, n) : Bool}, hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n)) == Some{s} : Maybe<&2, Dr.St>},
   d: R.Is(D.Val.den(R.Cx.env(x), env), ys), l: R.Held(x, R.Cx.start(x), 5n, R.Gives(ys, R.Cx.frames(x))),
-  a: R.P2(R.True(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env))), Place(b, x, D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), R.Cx.start(x))), g: Words(b, w, Dr.Tab{es, m, n}, x, D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), R.Cx.start(x))) -> R.Right(s, x, env):
+  a: R.P2(R.True(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env))), Place(b, x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.start(x))), g: Words(b, w, Dr.Tab{es, m, n}, x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.start(x))) -> R.Right(s, x, env):
   (+f, h) = a
   start.fit(w, b, es, m, n, sl, x, env, cx, s, ys, p, hc, e, d, l, K.and.l(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env), f),
     Kn.fit.parts(False{}, es, m, n, env, K.and.r(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env), f)), h, g)
@@ -391,7 +393,7 @@ def start.tpl(t: Dr.Tpl, +x: R.Cx, +env: Fl.Val, -fs: List<&2, Fl.Frame>, +cx: D
       (_, (a, (g, (+ys, (d0, l))))) = h
       +d = {d0 : R.Is(D.Val.den(R.Cx.env(x), env), ys)}
       start.when(w, b, es, m, n, sl, x, env, cx, s, ys, p, hc, e, d, l,
-        when.use(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env)), u => D.Body.pos(b, R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), R.Cx.frames(x)), R.Cx.at(x, R.Cx.start(x)),
+        when.use(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env)), u => D.Body.pos(b, R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.frames(x)), R.Cx.at(x, R.Cx.start(x)),
           (%d : L.StepIs(D.Tpl.pos.of(_, D.Fit.terms{}, b, Dr.Tab{es, m, n}, R.Cx.defs(x), env, R.Cx.frames(x)), R.Cx.at(x, R.Cx.start(x))); a)),
         (%d : R.Held(x, R.Cx.start(x), 4n, D.Tpl.words.of(_, w, b, Dr.Tab{es, m, n}, R.Cx.defs(x), R.Cx.frames(x))); g))
 

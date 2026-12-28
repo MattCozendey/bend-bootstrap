@@ -24,12 +24,12 @@ def Cell.test(+r: Sp.Regs, +g: Hp.Eng, +t: Nt.Cell, +ws: List<&2, Nt.Wd>) -> Boo
 
 def cell.run(+m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +h: {Cell.test(r, g, t, ws) == True{} : Bool}) ->
   {Nt.State.cell(Hp.State.of(m, r, g), t, ws) ==
-    Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Sp.Regs.hp(r)}, Hp.State.of(Nt.Mem.put(ws, m, Sp.Regs.hp(r)), Hp.Regs.at(r, Nat.add(List.length(&2, Nt.Wd, ws), Sp.Regs.hp(r))), g)} : Nt.Made}:
+    Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Sp.Regs.hp(r), True{}}, Hp.State.of(Nt.Mem.put(ws, m, Sp.Regs.hp(r)), Hp.Regs.at(r, Nat.add(List.length(&2, Nt.Wd, ws), Sp.Regs.hp(r))), g)} : Nt.Made}:
   match r:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}:
       %Equal.sym(Bool, Cell.test(Sp.Regs{hp, lim, from, to, top, full, end, next}, g, t, ws), True{}, h) :
         {Nt.State.cell.if(_, t, ws, hp, m, [Nt.Wd.adr{lim}, from, to, Nt.Wd.adr{top}, Nt.Wd.adr{full}, Nt.Wd.adr{end}, next], Hp.Eng.pages(g), Hp.Eng.max(g), Hp.Eng.oks(g)) ==
-          Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), hp}, Hp.State.of(Nt.Mem.put(ws, m, hp), Sp.Regs{Nat.add(List.length(&2, Nt.Wd, ws), hp), lim, from, to, top, full, end, next}, g)} : Nt.Made}
+          Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), hp, True{}}, Hp.State.of(Nt.Mem.put(ws, m, hp), Sp.Regs{Nat.add(List.length(&2, Nt.Wd, ws), hp), lim, from, to, top, full, end, next}, g)} : Nt.Made}
       {==}
 
 # the first word that was written
@@ -86,14 +86,14 @@ def cell.holds(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +
   +t: Nt.Cell, +d: Bool, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +held: Sp.Holds.all(xs, Nt.Mem.put(ws, m, Sp.Regs.hp(r)), new, old, ws), sized: Z.Sized(t, Z.len(ws), Z.first(ws)),
   +cnt: {List.length(&2, Nt.Wd, ws) == Sp.Tree.count(xs) : Nat}) ->
   Sp.Holds(Sp.Tree.cell{t, d, xs}, Nt.Mem.put(ws, m, Sp.Regs.hp(r)), Hp.New.add(Hp.Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), List.length(&2, Nt.Wd, ws)}, new),
-    Hp.Old.add(Hp.Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), List.length(&2, Nt.Wd, ws)}, old), Nt.Wd.ptr{t, d, Sp.Regs.hp(r)}):
+    Hp.Old.add(Hp.Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), List.length(&2, Nt.Wd, ws)}, old), Nt.Wd.ptr{t, d, Sp.Regs.hp(r), True{}}):
   (+some, size) = sized
   +a = Sp.Regs.hp(r)
   +m2 = Nt.Mem.put(ws, m, a)
   +small = Hp.Regs.is_small(y, r)
-  %Equal.sym(Nat, List.length(&2, Nt.Wd, ws), Sp.Tree.count(xs), cnt) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m2, Hp.New.add(small, Sp.Spot{a, _}, new), Hp.Old.add(small, Sp.Spot{a, _}, old), Nt.Wd.ptr{t, d, a})
+  %Equal.sym(Nat, List.length(&2, Nt.Wd, ws), Sp.Tree.count(xs), cnt) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m2, Hp.New.add(small, Sp.Spot{a, _}, new), Hp.Old.add(small, Sp.Spot{a, _}, old), Nt.Wd.ptr{t, d, a, True{}})
   Hp.up.holds(y, fine, q, max, m2, r, g, new, old, live, t, d, xs, cell.list(m, new, old, ws, xs, a, cnt, held), cell.size(t, m, ws, Sp.Tree.count(xs), a, cnt, some, size),
-    cell.some(Sp.Tree.count(xs), List.length(&2, Nt.Wd, ws), cnt, some))
+    cell.some(Sp.Tree.count(xs), List.length(&2, Nt.Wd, ws), cnt, some), True{})
 
 def cell.keeps(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old), +ws: List<&2, Nt.Wd>,
   +room: Sp.Le(Nat.add(List.length(&2, Nt.Wd, ws), Sp.Regs.hp(r)), Hp.Regs.most(y, r))) -> Hp.Keeps(m, new, old, Nt.Mem.put(ws, m, Sp.Regs.hp(r)), new, old):
@@ -163,8 +163,8 @@ def old.end(+y: Rt.Layout, r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, S
       K.le.trans(Nat.add(k, a), hp, end, Wr.old.has(from, to, old, Rt.Layout.old(y), hp, fo, a, k, some, has), K.le.trans(hp, Nat.add(Rt.Layout.spare(y), lim), end, x, te))
 
 # the word i of a cell of k words
-def load.run(+m: List<&2, Nt.Wd>, +pages: Nat, +end: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +i: Nat, +k: Nat, e: {end == Nat.mul(pages, Nt.Page.words()) : Nat}, +lt: Sp.Le(1n+i, k), +le: Sp.Le(Nat.add(k, a), end)) ->
-  {Nt.Mem.load(m, pages, Nt.Wd.ptr{t, d, a}, i) == Some{Nt.Mem.get(m, Nat.add(i, a))} : Maybe<&2, Nt.Wd>}:
+def load.run(+m: List<&2, Nt.Wd>, +pages: Nat, +end: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +i: Nat, +k: Nat, e: {end == Nat.mul(pages, Nt.Page.words()) : Nat}, +lt: Sp.Le(1n+i, k), +le: Sp.Le(Nat.add(k, a), end)) ->
+  {Nt.Mem.load(m, pages, Nt.Wd.ptr{t, d, a, o}, i) == Some{Nt.Mem.get(m, Nat.add(i, a))} : Maybe<&2, Nt.Wd>}:
   %Equal.sym(Bool, Nt.Mem.has(Nat.add(i, a), pages), True{}, Ce.has.end(Nat.add(i, a), end, pages, e,
       L.lin([i, a, k, end], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], (lt, (le, Unit{})), {==}))) :
     {Nt.Mem.load.if(_, m, Nat.add(i, a)) == Some{Nt.Mem.get(m, Nat.add(i, a))} : Maybe<&2, Nt.Wd>}
@@ -196,27 +196,27 @@ def Loaded(+m: List<&2, Nt.Wd>, +pages: Nat, +new: List<&2, Sp.Spot>, +old: List
   Sp.And({Nt.Mem.load(m, pages, w, i) == Some{v} : Maybe<&2, Nt.Wd>}, Sp.Alt(Sp.Holds(x, m, new, old, v), Sp.And({t == Nt.Cell.frame{} : Nt.Cell}, {x == Sp.Tree.leaf{v} : Sp.Tree})))
 
 def load.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +pages: Nat, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old), +end: {Sp.Regs.end(r) == Nat.mul(pages, Nt.Page.words()) : Nat},
-  +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +w: Nt.Wd, c: Hp.Ex(Nat, a => Sp.And({w == Nt.Wd.ptr{t, d, a} : Nt.Wd}, Kp.Cell.in(t, xs, m, new, old, a))), +i: Nat, +x: Sp.Tree, +at: {Hp.Tree.at(xs, i) == Some{x} : Maybe<&2, Sp.Tree>}) ->
+  +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +w: Nt.Wd, c: Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Kp.Cell.in(t, xs, m, new, old, a)))), +i: Nat, +x: Sp.Tree, +at: {Hp.Tree.at(xs, i) == Some{x} : Maybe<&2, Sp.Tree>}) ->
   Sigma<Nt.Wd, v => Loaded(m, pages, new, old, t, w, i, x, v)>:
-  (+a, (+e, (_, (+some, wh)))) = c
+  (+a, (+o, (+e, (_, (+some, wh))))) = c
   match wh:
     case Inl{(+has, kids)}:
       +k = Sp.Tree.count(xs)
       +v = Nt.Mem.get(m, Nat.add(i, a))
-      (v, ((%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a}, e) : {Nt.Mem.load(m, pages, _, i) == Some{v} : Maybe<&2, Nt.Wd>};
-          load.run(m, pages, Sp.Regs.end(r), t, d, a, i, k, end, at.lt(xs, i, x, at), new.end(y, fine, r, new, old, fit, a, k, has)) : {Nt.Mem.load(m, pages, w, i) == Some{v} : Maybe<&2, Nt.Wd>}),
+      (v, ((%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : {Nt.Mem.load(m, pages, _, i) == Some{v} : Maybe<&2, Nt.Wd>};
+          load.run(m, pages, Sp.Regs.end(r), t, d, a, o, i, k, end, at.lt(xs, i, x, at), new.end(y, fine, r, new, old, fit, a, k, has)) : {Nt.Mem.load(m, pages, w, i) == Some{v} : Maybe<&2, Nt.Wd>}),
         Inl{Hp.load.at(xs, m, new, old, a, kids, i, x, at)}))
     case Inr{Inl{(+has, kids)}}:
       +k = Sp.Tree.count(xs)
       +v = Nt.Mem.get(m, Nat.add(i, a))
-      (v, ((%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a}, e) : {Nt.Mem.load(m, pages, _, i) == Some{v} : Maybe<&2, Nt.Wd>};
-          load.run(m, pages, Sp.Regs.end(r), t, d, a, i, k, end, at.lt(xs, i, x, at), old.end(y, r, new, old, fit, a, k, some, has)) : {Nt.Mem.load(m, pages, w, i) == Some{v} : Maybe<&2, Nt.Wd>}),
+      (v, ((%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : {Nt.Mem.load(m, pages, _, i) == Some{v} : Maybe<&2, Nt.Wd>};
+          load.run(m, pages, Sp.Regs.end(r), t, d, a, o, i, k, end, at.lt(xs, i, x, at), old.end(y, r, new, old, fit, a, k, some, has)) : {Nt.Mem.load(m, pages, w, i) == Some{v} : Maybe<&2, Nt.Wd>}),
         Inl{Hp.keep(x, m, Nil{}, Sp.Spots.gen(old, a), m, new, old, (Unit{}, (Kp.same.refl(Sp.Spots.gen(old, a), m), (Kp.more.nil(new), (Kp.gen.more(old, a), {==})))), v, Hp.load.at(xs, m, Nil{}, Sp.Spots.gen(old, a), a, kids, i, x, at))}))
     case Inr{Inr{(f, (+g, (+n, lv)))}}:
       +k = Sp.Tree.count(xs)
       +v = Nt.Mem.get(m, Nat.add(i, a))
-      (v, ((%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a}, e) : {Nt.Mem.load(m, pages, _, i) == Some{v} : Maybe<&2, Nt.Wd>};
-          load.run(m, pages, Sp.Regs.end(r), t, d, a, i, k, end, at.lt(xs, i, x, at),
+      (v, ((%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : {Nt.Mem.load(m, pages, _, i) == Some{v} : Maybe<&2, Nt.Wd>};
+          load.run(m, pages, Sp.Regs.end(r), t, d, a, o, i, k, end, at.lt(xs, i, x, at),
             (%Equal.sym(Nat, k, 2n, n) : Sp.Le(Nat.add(_, a), Sp.Regs.end(r)); %Equal.sym(Nat, a, Rt.Bottom.frame(), g) : Sp.Le(Nat.add(2n, _), Sp.Regs.end(r));
               L.fst(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r)), Ce.end.of(y, fine, r, new, old, fit)) : Sp.Le(Nat.add(k, a), Sp.Regs.end(r))))
           : {Nt.Mem.load(m, pages, w, i) == Some{v} : Maybe<&2, Nt.Wd>}),

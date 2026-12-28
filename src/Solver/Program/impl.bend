@@ -67,8 +67,8 @@ def Ended.ask(-A: Type, r: Kept() & List<&2, D.Question>, batch: List<&2, D.Ques
 # the reply is about the instance that the session has
 def Asked.told(~write: D.Instance -> P.Reply -> P.Bytes(), -A: Type, x: Asked(), r: P.Reply) -> Told<A>:
   match x:
-    case F.Session{V.Session{+c, batch, left, next, again}, held}:
-      Told{State.asked{F.Session{V.Session{c, batch, left, next, again}, held}}, write(V.Compiled.i(c), r)}
+    case F.Session{V.Session{+c, batch, left, next, again}, held, st}:
+      Told{State.asked{F.Session{V.Session{c, batch, left, next, again}, held, st}}, write(V.Compiled.i(c), r)}
 
 def Page.of(~write: D.Instance -> P.Reply -> P.Bytes(), -A: Type, r: Contract.Solved<V.Page, Asked()>) -> Told<A>:
   match r:

@@ -19,7 +19,7 @@ type Exports = {
 export type Outcome = { readonly bytes: Uint8Array } | { readonly refused: string };
 
 // what the front end is asked for (src/front.bend)
-export type Command = "M" | "B" | "U";
+export type Command = "M" | "B" | "U" | "C" | "R";
 
 // constants
 

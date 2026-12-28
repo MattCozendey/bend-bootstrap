@@ -126,7 +126,7 @@ const VERSIONS: readonly Version[] = [
       "Program/impl": ["Program.name.main"],
       "Shared/shared": ["Byte.from_u32", "Byte.to_u32", "Word.low", "Word.pad"],
     },
-    types: { "Front/Gate/spec": ["a_module_comes_from_a_good_book"] },
+    types: { "Front/Gate/spec": ["a_module_comes_from_a_good_part"] },
     apart: true,
   },
 ];

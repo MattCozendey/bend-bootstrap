@@ -253,6 +253,8 @@ def op.mid(o: Nt.Op, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Op.mid(o, ps
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.fwd{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.u32_of_num{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.size{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.plus{}:
@@ -278,6 +280,14 @@ def op.mid(o: Nt.Op, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Op.mid(o, ps
     case Nt.Op.num{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.arr{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.share{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.keep{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.own{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.fresh{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.count{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
@@ -383,6 +393,8 @@ def op.fin(o: Nt.Op, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, c), 
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.fwd{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.u32_of_num{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.size{}:
       ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
     case Nt.Op.plus{}:
@@ -409,10 +421,18 @@ def op.fin(o: Nt.Op, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, c), 
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.arr{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.share{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.keep{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.own{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.fresh{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.count{}:
-      ({==}, (Te.t4(t, c, Ad.Seen(ps, c), h), ({==}, (1n, {==}))))
+      ({==}, (Te.t3(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
     case Nt.Op.from{}:
-      ({==}, (Te.t3(t, c, Ad.Seen(ps, c), h), ({==}, (1n, {==}))))
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
     case Nt.Op.right{}:
       ({==}, (Te.t4(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
     case Nt.Op.left{}:

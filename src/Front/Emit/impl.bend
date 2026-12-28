@@ -154,17 +154,64 @@ def Nat.big(t: T.Term, d: Maybe<&2, T.Tld>) -> T.Term:
     case t _:
       L.Lit.step(t)
 
-def Chain.done(fs: List<&2, P.Chain>) -> Maybe<&2, P.Chain>:
+# whether the chain on top of fs is done: its fields are split
+def Chains.done(fs: List<&2, P.Chain>) -> Bool:
   match fs:
-    case Con{P.Chain{0n, cv, two}, _}:
-      Some{P.Chain{0n, cv, two}}
+    case Con{P.Chain{0n, _, _}, _}:
+      True{}
+    case Con{P.Chain.held{_}, _}:
+      True{}
     case _:
-      None{}
+      False{}
 
-def Chain.cv(c: P.Chain) -> List<&2, U32>:
-  match c:
-    case P.Chain{_, cv, _}:
-      cv
+# the units that the leaves of a match take after its own: one for each chain of fs on top that is done
+def Chains.pending(fs: List<&2, P.Chain>) -> Nat:
+  match fs:
+    case Con{P.Chain{0n, _, _}, r}:
+      1n+Chains.pending(r)
+    case _:
+      0n
+
+# whether the chains of fs on top that are done wait on a held one: a match above took its units at once
+def Chains.held(fs: List<&2, P.Chain>) -> Bool:
+  match fs:
+    case Con{P.Chain{0n, _, _}, r}:
+      Chains.held(r)
+    case Con{P.Chain.held{_}, _}:
+      True{}
+    case _:
+      False{}
+
+# A match takes the units that wait for its leaves at once only below so many Succs: above, each arm takes them, as in the
+# book of bend -o. No def of the repo is that deep (src/Front/tests/deep.ts), so bend -o is the oracle of each of them
+# (src/Front/tests/run.ts); for a deeper one there is none
+def Succ.deep() -> Nat:
+  1023n
+
+# so many units, at most, wait for the leaves below a Succ after that: nested Succs give a term of the size n × this
+def Succ.batch() -> Nat:
+  7n
+
+# the end of each chain of fs on top that is done, before f: the unit after its fields and the variables that ride after
+# it. A held one has none
+def Chains.close(fs: List<&2, P.Chain>, +s: Sc.Scope, f: List<&2, P.Chain> -> Sc.Scope -> S.C(Kr.Ker)) -> S.C(Kr.Ker):
+  match fs:
+    case Con{P.Chain{0n, cv, _}, r}:
+      do S.C<Kr.Ker>:
+        o : Kr.Ker <- Sc.Convoy.bind(cv, s, z => Chains.close(r, z, f))
+        return Kr.Ker.unit(o)
+    case Con{P.Chain.held{_}, r}:
+      Chains.close(r, s, f)
+    case fs:
+      f(fs, s)
+
+# the chain of the fields of the constructor k, which has n of them, on fs
+def Chain.of(+k: U32, n: Nat, +cv: List<&2, U32>, +two: Bool, +fs: List<&2, P.Chain>) -> P.Chain:
+  match n:
+    case 1n:
+      Bool.pick(P.Chain, Bool.and(U32.is_eq(k, X.K.Succ), Nat.is_ge(Chains.pending(fs), Bool.pick(Nat, Chains.held(fs), Succ.batch, Succ.deep))), P.Chain.succ{cv, two}, P.Chain{1n, cv, two})
+    case n:
+      P.Chain{n, cv, two}
 
 def Cst.k(c: T.Con) -> U32:
   match c:
@@ -423,9 +470,9 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
     # Case trees
     # ----------
     case 1n++p Job.tree{+t, +fs}:
-      P.Opt.of(P.Chain, Chain.done(fs), c => do S.C<P.Res>:
-        o : Kr.Ker <- Sc.Convoy.bind(Chain.cv(c), s, z => P.got(Emit.go(p, Job.tree{t, List.tail(&2, P.Chain, fs)}, z)))
-        P.ker(Kr.Ker.unit(o)), u => do S.C<P.Res>:
+      S.C.if(P.Res, Chains.done(fs), u => do S.C<P.Res>:
+        o : Kr.Ker <- Chains.close(fs, s, gs => z => P.got(Emit.go(p, Job.tree{t, gs}, z)))
+        P.ker(o), u => do S.C<P.Res>:
         +o : Sc.Typed <- Sc.C.open(t)
         all : Maybe<&2, S.Fun> <- Sc.C.all_of(Sc.Typed.A(o))
         said : Bool <- S.C.said
@@ -461,6 +508,16 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
           h : S.Fun <- P.Fun.need(all)
           y : T.Term <- P.Copy.of(F, x, h, s)
           Emit.go(p, Job.tree{y, fs}, s), u => P.ker(P.Chains.wrap(fs, Kr.Ker.lam(q, l, g))))
+    # λ{(,): λl => λ{(): λcv => .. m(l)}}, where the units that wait go first, and m matches l alone: each arm of m would take
+    # them too, so nested Succs would be quadratic
+    case 1n++p Job.node{P.Node.match{}, +x, +A, +all, +t, Con{P.Chain.succ{+cv, +two}, +fs}, None{}}:
+      +q = P.Fun.quan(all)
+      +l = Sc.Scope.D(s)
+      do S.C<P.Res>:
+        o : Kr.Ker <- Sc.Convoy.bind(cv, Sc.Scope.hide(s, Some{q}), z => Chains.close(fs, z, gs => y => do S.C<Kr.Ker>:
+          m : Kr.Ker <- P.got(Emit.go(p, Job.node{P.Node.match{}, x, A, all, t, Con{P.Chain.held{two}, gs}, None{}}, y))
+          return Kr.Ker.app{q, m, Kr.Ker.var{l}}))
+        P.ker(Kr.Ker.prj{Kr.Ker.lam(q, l, Kr.Ker.unit(o))})
     case 1n++p Job.node{P.Node.match{}, +x, +A, all, _, +fs, None{}}:
       +q = P.Fun.quan(all)
       +gs = P.Chains.next(fs)
@@ -502,7 +559,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         +c : T.Con <- P.Ctr.find(k)
         +g : Maybe<&2, Sigma<&2, &2, T.Term, _ => T.Term>> <- Goals.of(all, c)
         a : T.Term <- Sc.C.typed(h, Goals.fst(g))
-        x : Kr.Ker <- P.got(Emit.go(p, Job.tree{a, Con{P.Chain{C.Cst.n(c), cv, P.Chains.two(fs, P.Fun.quan(all))}, fs}}, s))
+        x : Kr.Ker <- P.got(Emit.go(p, Job.tree{a, Con{Chain.of(k, C.Cst.n(c), cv, P.Chains.two(fs, P.Fun.quan(all)), fs), fs}}, s))
         dead : Bool <- Rest.dead(Goals.snd(g), m)
         y : Kr.Ker <- P.got(Emit.go(p, Job.swi{Bool.pick(T.Term, dead, T.Efq{}, m), Goals.snd(g), fs, cv}, s))
         j : U32 <- I.Name.tt(k)
@@ -645,11 +702,9 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         h : H.Heap <- S.C.heap
         w : Maybe<&2, U32> <- S.C.if(Maybe<&2, U32>, Sc.Scope.sub(s), u => S.C.pure(Maybe<&2, U32>, None{}), u => S.C.pure(Maybe<&2, U32>, P.Term.word(T.Ctr{k, xs}, h)))
         P.Opt.of(U32, w, v => Emit.go(p, Job.word{k, v}, s), u => do S.C<P.Res>:
-          +c : T.Con <- P.Ctr.find(k)
-          +d : U32 <- P.Ctr.data(k)
-          f : C.Data_ <- C.C.fam(d, Nil{}, k)
-          ps : T.Term <- P.Params.at(A, C.Fam.n(f))
-          B : T.Term <- S.C.fill(ps, C.Cst.type(c))
+          +cf : P.Ctr <- P.Ctr.with(k)
+          ps : T.Term <- P.Params.at(A, C.Fam.n(P.Ctr.fam(cf)))
+          B : T.Term <- S.C.fill(ps, C.Cst.type(P.Ctr.con(cf)))
           r : P.Res <- Emit.go(p, Job.fields{xs, B, live}, s)
           j : U32 <- I.Name.tt(k)
           P.ker(Kr.Ker.tuple(Con{Kr.Ker.Arg.of{T.Q1{}, Kr.Ker.lab{j}}, P.Res.as(r)})))

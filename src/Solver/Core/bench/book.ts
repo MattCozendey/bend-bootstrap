@@ -5,6 +5,7 @@
 
 import { type Session, getSession, getTurn } from "../../../Session/host.ts";
 import { EFFORT, getAnswers, getReaches, sendBook as sendWhole, type Turn } from "../../scripts/ask.ts";
+import { getCompact } from "../../scripts/compact.ts";
 import { type Name, readRefs, type Row } from "../../scripts/protocol.ts";
 
 // types
@@ -90,7 +91,8 @@ export const getJudged = (solver: WebAssembly.Module, book: Uint8Array, defs: re
     ...places.flatMap((place, i) => [book.subarray(starts[i], defs[place]?.from), bodies.get(place) ?? new Uint8Array()]),
     book.subarray(starts.at(-1)),
   ]);
-  sendWhole(turn, (at, size) => changed.subarray(at, at + size), []);
+  const packed = getCompact(changed);
+  sendWhole(turn, (at, size) => packed.subarray(at, at + size), []);
   const names = places.map((place) => defs[place]?.name ?? "");
   const rows = getAnswers(turn, { defs, holes: [] }, names, getReaches(() => readRefs([changed])), EFFORT);
   return new Map(places.map((place, i) => [place, getLetter(rows[i], names[i] ?? "")]));

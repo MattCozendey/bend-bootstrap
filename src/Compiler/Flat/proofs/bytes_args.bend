@@ -497,10 +497,10 @@ def cons.has(-go: Fl.Atom -> Nat -> Fl.Code, +env: Fa.Env(), +kn: List<&2, By.Kn
 
 def list.at(as: List<&2, Cd.Atom>, -go: Fl.Atom -> Nat -> Fl.Code, +env: Fa.Env(), +kn: List<&2, By.Know>, +z: Fi.Cls, +t: U32, +w: Pi.Reg, +s: Nat, +k: Nt.Exp, +nk: Nat, +x: Nat, +n: Nat, +es: Words(), +l: Nat, +p: Nat, +late: Bool,
   st: Sa.Is(env, kn, n, es, l, Fi.Cls.r(z)), hk: En.Near(k, nk, l, Fi.Cls.r(z)), cs: Fi.Cells(late, l, p), h: Goes(go, env, kn, z, t, w, s, k, nk, x)) ->
-  Has(Sl.Code.gen(Fa.Atoms.list(Fa.Atoms.flat(env, as), n, go), Sl.Env{n, es}, k, l), z, l, t, w, p, s, Nat.add(Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(7n, Nat.add(By.Args.cost(as, kn, Fi.Cls.r(z)), x))), s)):
+  Has(Sl.Code.gen(Fa.Atoms.list(Fa.Atoms.flat(env, as), n, go), Sl.Env{n, es}, k, l), z, l, t, w, p, s, Nat.add(Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(8n, Nat.add(By.Args.cost(as, kn, Fi.Cls.r(z)), x))), s)):
   match as:
     case Nil{}:
-      h(n, es, l, p, late, Fl.Atom.imm{Fl.Val.nil{}}, 7n, st, {==}, hk, cs)
+      h(n, es, l, p, late, Fl.Atom.imm{Fl.Val.nil{}}, 8n, st, {==}, hk, cs)
     case Con{+a, +rest}:
       +r = Fi.Cls.r(z)
       +o = Fi.Cls.o(z)
@@ -508,10 +508,10 @@ def list.at(as: List<&2, Cd.Atom>, -go: Fl.Atom -> Nat -> Fl.Code, +env: Fa.Env(
       +pa = By.Atom.price(a, kn, r)
       +ps = By.Args.cost(rest, kn, r)
       +y = Nat.add(Nat.add(7n, Nat.mul(3n, r)), Nat.add(pa, x))
-      has.up(Sl.Code.gen(Fa.Atoms.list(Fa.Atoms.flat(env, rest), n, q => +m => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(env, a), q}, go(Fl.Atom.loc{m}, 1n+m)}), Sl.Env{n, es}, k, l), z, l, t, w, p, s, Nat.add(Nat.add(lt, Nat.add(7n, Nat.add(ps, y))), s), Nat.add(Nat.add(lt, Nat.add(7n, Nat.add(Nat.add(Nat.add(7n, Nat.mul(3n, r)), Nat.add(pa, ps)), x))), s),
+      has.up(Sl.Code.gen(Fa.Atoms.list(Fa.Atoms.flat(env, rest), n, q => +m => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(env, a), q}, go(Fl.Atom.loc{m}, 1n+m)}), Sl.Env{n, es}, k, l), z, l, t, w, p, s, Nat.add(Nat.add(lt, Nat.add(8n, Nat.add(ps, y))), s), Nat.add(Nat.add(lt, Nat.add(8n, Nat.add(Nat.add(Nat.add(7n, Nat.mul(3n, r)), Nat.add(pa, ps)), x))), s),
         list.at(rest, q => +m => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(env, a), q}, go(Fl.Atom.loc{m}, 1n+m)}, env, kn, z, t, w, s, k, nk, y, n, es, l, p, late, st, hk, cs,
           +n1 => +es1 => +l1 => +p1 => +late1 => +q => +c => st1 => hq => hk1 => cs1 => cons.has(go, env, kn, z, t, w, s, k, nk, x, a, q, c, n1, es1, l1, p1, late1, st1, hq, hk1, cs1, h)),
-        Li.lin([lt, ps, r, pa, x, s], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.mul{3n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.mul{3n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.v{4n}}}}, Li.Ex.v{5n}}, {==}, {==}))
+        Li.lin([lt, ps, r, pa, x, s], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.mul{3n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.mul{3n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.v{4n}}}}, Li.Ex.v{5n}}, {==}, {==}))
 
 # at the end comes the call of the tree function
 def tree.goes(+j: List<&2, Word(8n)>, +env: Fa.Env(), +kn: List<&2, By.Know>, +z: Fi.Cls, +t: U32, +w: Pi.Reg, +s: Nat, +k: Nt.Exp, +nk: Nat) -> Goes(a => m => Fl.Code.jump{Nt.Fn.tree(j), [a]}, env, kn, z, t, w, s, k, nk, Nat.add(5n, nk)):
@@ -529,15 +529,15 @@ def call.by(m: Maybe<&2, List<&2, Fl.Atom>>, +j: List<&2, Word(8n)>, +as: List<&
     case Some{+xs}:
       +lt = By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))
       +ps = By.Args.cost(as, kn, Fi.Cls.r(z))
-      Fi.gen.up(Sl.Gen{Nt.Ins.jump{Nt.Fn.call(j), Sl.Atom.exps.then(Sl.Env{n, es}, xs, [k])}, 0n}, z, l, t, w, p, s, Nat.add(Nat.add(5n, Nat.add(lt, Nat.add(ps, nk))), s), Nat.add(Nat.add(12n, Nat.add(lt, Nat.add(nk, ps))), s),
-        jumps(z, late, l, t, w, p, s, j, xs, ps, n, es, k, nk, cs, hk, opt), Li.lin([lt, ps, nk, s], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}}, Li.Ex.v{3n}}, {==}, {==}))
+      Fi.gen.up(Sl.Gen{Nt.Ins.jump{Nt.Fn.call(j), Sl.Atom.exps.then(Sl.Env{n, es}, xs, [k])}, 0n}, z, l, t, w, p, s, Nat.add(Nat.add(5n, Nat.add(lt, Nat.add(ps, nk))), s), Nat.add(Nat.add(13n, Nat.add(lt, Nat.add(nk, ps))), s),
+        jumps(z, late, l, t, w, p, s, j, xs, ps, n, es, k, nk, cs, hk, opt), Li.lin([lt, ps, nk, s], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}}, Li.Ex.v{3n}}, {==}, {==}))
     case None{}:
       +lt = By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))
       +ps = By.Args.cost(as, kn, Fi.Cls.r(z))
       +g = Sl.Code.gen(Fa.Atoms.list(Fa.Atoms.flat(env, as), n, a => m1 => Fl.Code.jump{Nt.Fn.tree(j), [a]}), Sl.Env{n, es}, k, l)
-      has.get(g, z, l, t, w, p, s, Nat.add(Nat.add(12n, Nat.add(lt, Nat.add(nk, ps))), s), has.up(g, z, l, t, w, p, s, Nat.add(Nat.add(lt, Nat.add(7n, Nat.add(ps, Nat.add(5n, nk)))), s), Nat.add(Nat.add(12n, Nat.add(lt, Nat.add(nk, ps))), s),
+      has.get(g, z, l, t, w, p, s, Nat.add(Nat.add(13n, Nat.add(lt, Nat.add(nk, ps))), s), has.up(g, z, l, t, w, p, s, Nat.add(Nat.add(lt, Nat.add(8n, Nat.add(ps, Nat.add(5n, nk)))), s), Nat.add(Nat.add(13n, Nat.add(lt, Nat.add(nk, ps))), s),
         list.at(as, a => m1 => Fl.Code.jump{Nt.Fn.tree(j), [a]}, env, kn, z, t, w, s, k, nk, Nat.add(5n, nk), n, es, l, p, late, st, hk, cs, tree.goes(j, env, kn, z, t, w, s, k, nk)),
-        Li.lin([lt, ps, nk, s], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}}, Li.Ex.v{3n}}, {==}, {==})))
+        Li.lin([lt, ps, nk, s], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}}, Li.Ex.v{3n}}, {==}, {==})))
 
 # FACT: so does a call, with its list of arguments or with the live ones alone
 def call(+j: List<&2, Word(8n)>, +as: List<&2, Cd.Atom>, +o: Fa.Place, +env: Fa.Env(), +kn: List<&2, By.Know>, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +nk: Nat, +s: Nat,

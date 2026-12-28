@@ -3,10 +3,10 @@ import Shared.DataForm
 -- Pieces
 -- ======
 --
--- The bytes of a book (write, src/Shared/DataForm.lean) in one piece for each def, for the host that sends a
--- book to the solver (scripts/judge.ts). Our own book has 278 MB: as the list that write gives, it needs more
--- memory than a machine has, and one thread. A task makes each piece, and pieces_write says that the pieces,
--- one after the other, are what write gives.
+-- The bytes of a book (write, src/Shared/DataForm.lean) in one piece for each def, for the compiler of an accepted
+-- book (scripts/Accept.lean); Compact.lean writes the compact ones for the solver with the same functions. Our own book
+-- has 278 MB: as the list that write gives, it needs more memory than a machine has, and one thread. A task makes each
+-- piece, and pieces_write says that the pieces, one after the other, are what write gives.
 
 open Quan Term
 

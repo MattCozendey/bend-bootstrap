@@ -16,6 +16,8 @@ import ./eval_store.bend as Es
 import ./eval_num.bend as Nu
 import ./known_terms.bend as K
 import ./eval_nat.bend as Cn
+import ./eval_div.bend as Dv
+import ../../../Compiler/shared/wasm/num.bend as N
 
 # What a job of the evaluator means
 # =================================
@@ -54,6 +56,10 @@ type Nats<-c: St.Ctx> is Data:
     hf: Nu.Has<St.Ctx.ds(c), Cn.Fn(), K.Kt.nat()>, h1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Cn.In(), K.Kt.inc()>,
     h2: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Cn.Wn(), K.Kt.step()>, h3: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Cn.Ln(), K.Kt.u32(0n)>}
 
+# the bodies that the rule of Word.from_nat of Shared rests on
+type WNats<-c: St.Ctx> is Data:
+  WNats{hf: Nu.Has<St.Ctx.ds(c), Cn.Wf(), K.Kt.wnat()>, h1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Cn.Wn(), K.Kt.step()>, h2: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Cn.Zn(), K.Kt.wzero()>}
+
 # the head H is a def with the body V, which has the fast rule f
 type Fast<-c: St.Ctx, -w: Mg.Rows, -h: U32, -f: Nat, -body: U32, -H: Bk.Term> is Data:
   Fast{
@@ -63,7 +69,7 @@ type Fast<-c: St.Ctx, -w: Mg.Rows, -h: U32, -f: Nat, -body: U32, -H: Bk.Term> is
 
 # the rules that take two numbers
 def Two(+f: Nat) -> Bool:
-  Bool.and(Nat.is_lt(2n, f), Nat.is_lt(f, 6n))
+  Bool.or(Bool.and(Nat.is_lt(2n, f), Nat.is_lt(f, 6n)), Nat.is_eq(f, 8n))
 
 type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
   Jobs.done{t: U32, X: Bk.Term, e: {j == E.Job.done{St.st(m), t} : E.Job}, pt: St.Is(c, w, t, X), tt: Sl.Tight(X), q: St.May<m, Runs(c, T0, X)>}
@@ -102,12 +108,37 @@ type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
     pz: St.Is(c, w, z, Z), tz: Sl.Tight(Z), hq: {S.Mask.keep(q) == q : U32}, py: St.Is(c, w, y, Y), ty: Sl.Tight(Y), hq2: {S.Mask.keep(q2) == q2 : U32}, ps: Sp.Args.Is(c, w, ys, YS),
     pr: St.Is(c, w, r, X), tr: Sl.Tight(X), hk: {U32.is_zero(k) == False{} : Bool}, lk: {U32.is_lt(k, 2147483648) == True{} : Bool},
     rz: St.May<m, Runs(c, Z, Sl.Suced(c, k, X))>}
-  # the argument of U32.from_nat is k successors of r
+  # the argument of U32.from_nat is n successors of r, and k is n modulo 2^32
   Jobs.count{
     t0: U32, h: U32, body: U32, k: U32, r: U32, H: Bk.Term, q: U32, z: U32, ys: E.Args, Z: Bk.Term, X: Bk.Term, YS: List<&2, Sp.Call>,
     e: {j == E.Job.count{St.st(m), t0, h, E.Args.arg{q, z, ys}, body, k, r} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, ys}, H, Con1(q, Z, YS)>,
     fa: Fast<c, w, h, 6n, body, H>, eH: {H == Bk.Term.Ref{Cn.Fn()} : Bk.Term}, bs: Nats<c>, ps: Sp.Args.Is(c, w, ys, YS),
-    pr: St.Is(c, w, r, X), tr: Sl.Tight(X), rz: St.May<m, Runs(c, Z, Sl.Suced(c, k, X))>}
+    pr: St.Is(c, w, r, X), tr: Sl.Tight(X), n: Nat, ek: {k == U32.from_nat(n) : U32}, rz: St.May<m, Runs(c, Z, Nu.Sucs(n, X))>}
+  # the width of Word.from_nat is wd, below 2^10 + 1, and its number k successors of r
+  Jobs.wcount{
+    t0: U32, h: U32, body: U32, wd: U32, k: U32, r: U32, H: Bk.Term, q: U32, z: U32, q2: U32, y: U32, ys: E.Args, Z: Bk.Term, Y: Bk.Term, X: Bk.Term, YS: List<&2, Sp.Call>,
+    e: {j == E.Job.wcount{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, body, wd, k, r} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, H, Con1(q, Z, Con1(q2, Y, YS))>,
+    fa: Fast<c, w, h, 7n, body, H>, eH: {H == Bk.Term.Ref{Cn.Wf()} : Bk.Term}, bs: WNats<c>, ps: Sp.Args.Is(c, w, ys, YS),
+    pr: St.Is(c, w, r, X), tr: Sl.Tight(X), rz: St.May<m, Runs(c, Z, Nu.Sucs(U32.to_nat(wd), Nu.Zero()))>, ry: St.May<m, Runs(c, Y, Sl.Suced(c, k, X))>}
+  # Nat.divmod by mm = 1 + dj of the rows before x: they are n = qn (1 + dj) + rn, a is qn and r is rn
+  Jobs.dmc{
+    t0: U32, h: U32, body: U32, mm: U32, a: U32, r: U32, x: U32, H: Bk.Term, q: U32, z: U32, q2: U32, y: U32, ys: E.Args, Z: Bk.Term, Y: Bk.Term, X: Bk.Term, A: Bk.Term, YS: List<&2, Sp.Call>,
+    e: {j == E.Job.dmc{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, body, mm, a, r, x} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, H, Con1(q, Z, Con1(q2, Y, YS))>,
+    fa: Fast<c, w, h, 8n, body, H>, eH: {H == Bk.Term.Ref{Dv.Vn()} : Bk.Term}, hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>, e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>,
+    ps: Sp.Args.Is(c, w, ys, YS), px: St.Is(c, w, x, X), tx: Sl.Tight(X), pa: St.Is(c, w, a, A), ta: Sl.Tight(A),
+    dj: Nat, em: {mm == U32.from_nat(1n+dj) : U32}, fm: {N.fits(31n, 1n+dj) == True{} : Bool},
+    n: Nat, qn: Nat, rn: Nat, er: {r == U32.from_nat(rn) : U32}, lr: {Nat.is_le(rn, dj) == True{} : Bool}, eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat},
+    qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, rz: St.May<m, Runs(c, Z, Nu.Sucs(n, X))>, ry: St.May<m, Runs(c, Y, Dv.Num(1n+dj))>}
+  # Nat.mul by k = 1 + p of the second argument, whose weak head W comes to t successors of the rest y so far: a is k t of them on the base B
+  Jobs.mulc{
+    t0: U32, h: U32, body: U32, k: U32, a: U32, y: U32, H: Bk.Term, q: U32, z: U32, q2: U32, y0: U32, ys: E.Args, Z: Bk.Term, Y: Bk.Term, X: Bk.Term, W: Bk.Term, B: Bk.Term, A: Bk.Term, YR: Bk.Term,
+    YS: List<&2, Sp.Call>,
+    e: {j == E.Job.mulc{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, ys}}, body, k, a, y} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, ys}}, H, Con1(q, Z, Con1(q2, Y, YS))>,
+    fa: Fast<c, w, h, 5n, body, H>, eH: {H == Bk.Term.Ref{Nu.Mn()} : Bk.Term}, hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
+    ps: Sp.Args.Is(c, w, ys, YS), py: St.Is(c, w, y, YR), ty: Sl.Tight(YR), pa: St.Is(c, w, a, A), ta: Sl.Tight(A),
+    p: Nat, ek: {k == U32.from_nat(1n+p) : U32}, fk: {N.fits(31n, 1n+p) == True{} : Bool}, t: Nat,
+    qa: St.May<m, {A == Nu.Sucs(Nat.mul(1n+p, t), B) : Bk.Term}>, rb: St.May<m, Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
+    qz: St.May<m, Runs(c, Z, Nu.Sucs(1n+p, X))>, qy: St.May<m, Runs(c, Y, W)>, qw: St.May<m, Runs(c, W, Nu.Sucs(t, YR))>}
 
 # what a step of the machine gives
 type Stepped<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:

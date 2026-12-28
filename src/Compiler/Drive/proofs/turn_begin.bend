@@ -16,6 +16,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Build/program.bend as Bp
+import ../../Build/proofs/whole.bend as Bw
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
@@ -32,6 +33,7 @@ import ./step_end.bend as Se
 import ./turn_input.bend as Ti
 import ./turn_last.bend as Tl
 import ./run_prog_has.bend as Ph
+import ./whole_prim.bend as Wp
 
 # K holds w words at the start of its run
 def first.held(+E: D.Env, -s: Cd.Step, +w: Nat, +c: Nat, +v: Nat, l: W.Le(v, Nat.add(c, w))) -> R.Held(R.Cx{E, s, w, 0n, Nil{}, False{}}, 0n, c, v):
@@ -40,10 +42,17 @@ def first.held(+E: D.Env, -s: Cd.Step, +w: Nat, +c: Nat, +v: Nat, l: W.Le(v, Nat
 # A function that waited
 # ----------------------
 
+def own.with(fd: Bool, +g: Cd.Val) -> {W.own(N.Val.with(fd, g)) == W.own(g) : Nat}:
+  match fd:
+    case True{}:
+      Wp.vwords.all(g, False{})
+    case False{}:
+      {==}
+
 def call.run(+E: D.Env, +g: Cd.Val, +i: List<&2, Word(8n)>) -> R.Cx:
   R.Cx{E, Cd.Step.app(D.Env.defs(E), False{}, g, Ti.bytes(i), Nil{}), Nat.add(W.own(g), W.own(Ti.bytes(i))), 0n, Nil{}, False{}}
 
-def call.begins(+p: Fs.Prog, +E: D.Env, has: S.Has(p, E), +f: Fl.Val, +g: Cd.Val, +i: List<&2, Word(8n)>, w: B.Waiting(Some{f}, Some{g}, E, p)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(Some{f}, i)), p, call.run(E, g, i), 0n, 8n):
+def call.begins(+p: Fs.Prog, +E: D.Env, has: S.Has(p, E), +f: Fl.Val, +g: Cd.Val, +i: List<&2, Word(8n)>, w: B.Waiting.raw(Some{f}, Some{g}, E, p)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(Some{f}, i)), p, call.run(E, g, i), 0n, 8n):
   (+d, (+t, h)) = w
   +a = Fs.Bytes.val(i)
   +y = Ti.bytes(i)
@@ -91,15 +100,15 @@ def others(n: Nat, +ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>) -> List<&2, D.S
   List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds))
 
 def start.spec(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> {D.Spec.at(B.Book.env(n, ds, hs), start.fn()) == Some{start.tpl(ds)} : Maybe<&2, Dr.Tpl>}:
-  find.skip(Nv.Book.code(ds), ds, others(n, ds, hs), Fs.Prog.start())
+  find.skip(Bw.Book.made(ds), ds, others(n, ds, hs), Fs.Prog.start())
 
 def start.gets(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> {D.Fn.gets(B.Book.env(n, ds, hs), start.fn()) == D.Fit.of{False{}, [0n]} : D.Fit}:
-  gets.skip(Nv.Book.code(ds), ds, others(n, ds, hs), Fs.Prog.start())
+  gets.skip(Bw.Book.made(ds), ds, others(n, ds, hs), Fs.Prog.start())
 
 def start.gives(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> {N.Fn.gives(B.Book.env(n, ds, hs), start.fn()) == False{} : Bool}:
   %Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(B.Book.env(n, ds, hs), start.fn()), Some{start.tpl(ds)}, start.spec(n, ds, hs)) :
     {N.Tpl.gives(_, z => N.Fn.said(start.fn(), y => N.Specs.gives(N.Env.specs(B.Book.env(n, ds, hs)), start.fn()))) == False{} : Bool}
-  gives.skip(Nv.Book.code(ds), ds, others(n, ds, hs), Fs.Prog.start())
+  gives.skip(Bw.Book.made(ds), ds, others(n, ds, hs), Fs.Prog.start())
 
 def start.run(+E: D.Env, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) -> R.Cx:
   R.Cx{E, Sp.Book.begin(ds, i), W.own(Ti.bytes(i)), 0n, Nil{}, False{}}
@@ -161,7 +170,11 @@ def begins(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, +n: Nat, +ds: List<&2, Bk
   S.Step.right(Fl.State.step(Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), Fs.Turn.start(k, i)), Bp.Book.prog(n, ds, hs), B.Turn.cx(B.Book.env(n, ds, hs), u, i), 0n, 8n):
   match k u:
     case Some{+f} Some{+g}:
-      call.begins(Bp.Book.prog(n, ds, hs), B.Book.env(n, ds, hs), B.book.has(n, ds, hs, ok), f, g, i, h)
+      +p = Bp.Book.prog(n, ds, hs)
+      +E = B.Book.env(n, ds, hs)
+      +g2 = N.Val.with(Bw.Book.found(ds), g)
+      %own.with(Bw.Book.found(ds), g) : S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(Some{f}, i)), p, R.Cx{E, Cd.Step.app(Bw.Book.made(ds), False{}, g2, Ti.bytes(i), Nil{}), Nat.add(_, W.own(Ti.bytes(i))), 0n, Nil{}, False{}}, 0n, 8n)
+      call.begins(p, E, B.book.has(n, ds, hs, ok), f, g2, i, h)
     case None{} None{}:
       jump.begins(Bp.Book.prog(n, ds, hs), n, ds, hs, B.book.has(n, ds, hs, ok), i)
     case Some{+f} None{}:

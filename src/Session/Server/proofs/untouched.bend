@@ -27,10 +27,13 @@ import ../../../Incremental/Engine/proofs/laws.bend as La
 import ../../../Incremental/Engine/proofs/law_compile.bend as Lc
 import ../../../Incremental/Engine/proofs/law_steps.bend as Ls
 import ../../../Incremental/Engine/proofs/tab_history.bend as Hi
+import ../../../Incremental/Engine/proofs/tab_types.bend as Ty
 import ../../../Incremental/Engine/proofs/group.bend as Gr
 import ../../../Incremental/Engine/proofs/group_move.bend as Gm
 import ../../../Incremental/Engine/proofs/group_work.bend as Gw
 import ../impl.bend as Sv
+import ../share.bend as Sh
+import ./share.bend as Ss
 import ../spec.bend as Sp
 import ./parts.bend as P
 import ./client.bend as C
@@ -153,9 +156,38 @@ def F(b: Bool) -> Data:
 def Side(+h: Op.Ops(), +n: Op.Seed, +ks: Sp.Names(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
   K.P2(St.In(ks, k), Gw.Present(Op.run(h, n), s, k))
 
+# a book that keeps the group keeps what our solver says
+def keeps.found(js: Sp.Names(), +ds: Sp.Book(), +es: Sp.Book(), b: Sp.Book.keeps(js, ds, es)) -> {Sp.Book.found(es) == Sp.Book.found(ds) : Bool}:
+  match js:
+    case Nil{}:
+      b
+    case Con{+j, +rest}:
+      (_, f) = b
+      keeps.found(rest, ds, es, f)
+
+def is_eq.refl(a: Bool) -> {Nt.Bool.is_eq(a, a) == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def is_eq.of(+a: Bool, -b: Bool, e: {a == b : Bool}) -> {Nt.Bool.is_eq(a, b) == True{} : Bool}:
+  %e : {Nt.Bool.is_eq(a, _) == True{} : Bool}
+  is_eq.refl(a)
+
+# so the engine's move keeps it too
+def same.of(+m: Mv.Move, +h: Op.Ops(), +n: Op.Seed, f: {Sp.Book.found(Op.book(Con{Op.Op.move{m}, h})) == Sp.Book.found(Op.book(h)) : Bool}) -> {Ag.Same(m, Op.run(h, n)) == True{} : Bool}:
+  +g = {Con{Op.Op.move{m}, h} : Op.Ops()}
+  +fh = Bd.Known.found(En.Engine.known(Op.run(h, n)))
+  is_eq.of(Ag.Fd(m, Op.run(h, n)), fh,
+    Equal.trans(Bool, Ag.Fd(m, Op.run(h, n)), Sp.Book.found(Op.book(g)), fh, Ty.found.fresh(g, n, 0n, Op.book(g), Ls.same.refl(Op.book(g))),
+      Equal.trans(Bool, Sp.Book.found(Op.book(g)), Sp.Book.found(Op.book(h)), fh, f, Equal.sym(Bool, fh, Sp.Book.found(Op.book(h)), Ty.found.fresh(h, n, 0n, Op.book(h), Ls.same.refl(Op.book(h)))))))
+
 def move.keeps(+m: Mv.Move, +h: Op.Ops(), +n: Op.Seed, +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(Op.book(h))), b: Sp.Book.keeps(ks, Op.book(h), Op.book(Con{Op.Op.move{m}, h})), +s: Nt.Side, +k: List<&2, Word(8n)>, p: Side(h, n, ks, s, k)) -> Gw.Present(Mv.Move.run(m, Op.run(h, n)), s, k):
   (+i, q) = p
-  Gw.present.move(h, n, m, ks, closed.run(ks, ks, h, n, cl), stay.of(ks, h, n, m, b), k, i, s, q)
+  +b2 = b
+  Gw.present.move(h, n, m, ks, closed.run(ks, ks, h, n, cl), stay.of(ks, h, n, m, b2), same.of(m, h, n, keeps.found(ks, Op.book(h), Op.book(Con{Op.Op.move{m}, h}), b2)), k, i, s, q)
 
 def side.has(-h: Op.Ops(), -n: Op.Seed, -ks: Sp.Names(), -s: Nt.Side, -k: List<&2, Word(8n)>, p: Side(h, n, ks, s, k)) -> Gw.Present(Op.run(h, n), s, k):
   (_, q) = p
@@ -207,9 +239,9 @@ def step.keeps(k: Sv.Cmd, +rev: U32, +ps: P.Patches(), +h: Op.Ops(), +n: Op.Seed
   Gw.Present(Q.Turn.engine(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, k), Sv.Server{Op.run(h, n), rev, ps}), s, j):
   match k:
     case Sv.Cmd.load{+q}:
-      load.keeps(Bk.Book.read(q), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, h, n, ks, cl, b, s, j, p)
+      load.keeps(Sh.Read.share(Bk.Book.read(q)), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, h, n, ks, cl, (%Equal.sym(Maybe<List<&2, Bk.Def>>, Sh.Read.share(Bk.Book.read(q)), Bk.Book.read(q), Ss.share.same(Bk.Book.read(q))) : Sp.Book.keeps(ks, Op.book(h), Sp.Book.loaded(_, Op.book(h))); b), s, j, p)
     case Sv.Cmd.upsert{+q}:
-      upsert.keeps(Bk.Book.read(q), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, h, n, ks, cl, b, s, j, p)
+      upsert.keeps(Sh.Read.share(Bk.Book.read(q)), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, h, n, ks, cl, (%Equal.sym(Maybe<List<&2, Bk.Def>>, Sh.Read.share(Bk.Book.read(q)), Bk.Book.read(q), Ss.share.same(Bk.Book.read(q))) : Sp.Book.keeps(ks, Op.book(h), Sp.Book.upserted(_, Op.book(h))); b), s, j, p)
     case Sv.Cmd.remove{+k0}:
       move.keeps(Mv.Move.edit{[Inc.DefDelta.remove{k0}]}, h, n, ks, cl, b, s, j, p)
     case Sv.Cmd.compile{}:
@@ -345,9 +377,9 @@ def after.idle(+st1: En.Engine, +h: Op.Ops(), +n: Op.Seed, +ds: Sp.Book(), a: Gw
 def step.idle(k: Sv.Cmd, +rev: U32, +ps: P.Patches(), +h: Op.Ops(), +n: Op.Seed, +us: Tn.Turns(), +kept: La.Kept(n, h, us), no: F(Sp.Cmd.is_halt(k)), z: Idle(Op.run(h, n))) -> Idle(Q.Turn.engine(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, k), Sv.Server{Op.run(h, n), rev, ps})):
   match k:
     case Sv.Cmd.load{+q}:
-      load.idle(Bk.Book.read(q), Op.run(h, n), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, z)
+      load.idle(Sh.Read.share(Bk.Book.read(q)), Op.run(h, n), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, z)
     case Sv.Cmd.upsert{+q}:
-      upsert.idle(Bk.Book.read(q), Op.run(h, n), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, z)
+      upsert.idle(Sh.Read.share(Bk.Book.read(q)), Op.run(h, n), rev, ps, Sv.Server{Op.run(h, n), rev, ps}, z)
     case Sv.Cmd.remove{+k0}:
       move.idle(Mv.Move.edit{[Inc.DefDelta.remove{k0}]}, Op.run(h, n), z)
     case Sv.Cmd.compile{}:

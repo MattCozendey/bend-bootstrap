@@ -15,7 +15,10 @@ import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
+import ../../shared/wasm/kit.bend as Wk
 import ./tab_kit.bend as Tk
+import ./tab_ix.bend as Ix
+import ./tab_view.bend as Tv
 import ./tab_names.bend as Tn
 import ./tab_first.bend as Tf
 import ./code_kit.bend as Ki
@@ -30,13 +33,33 @@ import ./call_words.bend as Wo
 # The table of the arguments
 # --------------------------
 
-# the names of the first n values, the last one first
-def seq(n: Nat) -> List<&2, Dr.Ent>:
+# the name of the value p
+def ent(p: Nat) -> Dr.Ent:
+  Dr.Ent{Some{Fl.Atom.loc{p}}, Dr.Node.any{}, Dr.Sort.any{}, None{}}
+
+# the names of the first n values, by their numbers
+def seq(n: Nat) -> Dr.Ix:
+  match n:
+    case 0n:
+      Dr.Ix.tip{}
+    case 1n+(+p):
+      Dr.Ix.set(seq(p), p, ent(p))
+
+# the same, the last one first
+def ents(n: Nat) -> List<&2, Dr.Ent>:
   match n:
     case 0n:
       Nil{}
     case 1n+(+p):
-      Con{Dr.Ent{Some{Fl.Atom.loc{p}}, Dr.Node.any{}, Dr.Sort.any{}, None{}}, seq(p)}
+      Con{ent(p), ents(p)}
+
+def seq.list(n: Nat) -> {D.Ix.list(seq(n), n) == ents(n) : List<&2, Dr.Ent>}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      Equal.trans(List<&2, Dr.Ent>, D.Ix.list(seq(1n+p), 1n+p), Con{ent(p), D.Ix.list(seq(p), p)}, ents(1n+p), Tv.list.push(seq(p), p, ent(p)),
+        Equal.cong(List<&2, Dr.Ent>, List<&2, Dr.Ent>, z => Con{ent(p), z}, D.Ix.list(seq(p), p), ents(p), seq.list(p)))
 
 def news.seq(r: Nat, +m: Nat) -> {Dr.Tab.news(r, Dr.Tab{seq(m), m, m}, Dr.Sort.any{}, None{}) == Dr.Tab{seq(Nat.add(r, m)), Nat.add(r, m), Nat.add(r, m)} : Dr.Tab}:
   match r:
@@ -55,19 +78,26 @@ def seq.right(n: Nat) -> R.True(D.Ents.are_right(seq(n), n, n)):
     case 0n:
       {==}
     case 1n+(+p):
-      K.and.i(Nat.is_eq(1n+p, 1n+p), D.Ents.are_right(seq(p), p, p), Vn.nat.same(1n+p), seq.right(p))
+      %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(seq(1n+p), p), Some{ent(p)}, Ix.set.at(seq(p), p, ent(p))) :
+        R.True(D.Ent.right(_, seq(1n+p), p, 1n+p, j => D.Ents.are_right(seq(1n+p), p, j)))
+      K.and.i(Nat.is_eq(1n+p, 1n+p), D.Ents.are_right(seq(1n+p), p, p), Vn.nat.same(1n+p),
+        (%Equal.sym(Bool, D.Ents.are_right(seq(1n+p), p, p), D.Ents.are_right(seq(p), p, p), Tv.right.agree(seq(1n+p), seq(p), p, p, Tv.agree.set(seq(p), p, ent(p), p, Wk.le.refl(p)))) : R.True(_); seq.right(p)))
 
-def seq.fit(n: Nat, +env: Fl.Val) -> R.True(D.Ents.fit(seq(n), env)):
+def ents.fit(n: Nat, +env: Fl.Val) -> R.True(D.Ents.fit(ents(n), env)):
   match n:
     case 0n:
       {==}
     case 1n+(+p):
-      seq.fit(p, env)
+      ents.fit(p, env)
+
+def seq.fit(+n: Nat, +env: Fl.Val) -> R.True(D.Ents.fit(D.Ix.list(seq(n), n), env)):
+  %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(seq(n), n), ents(n), seq.list(n)) : R.True(D.Ents.fit(_, env))
+  ents.fit(n, env)
 
 # the table is right for n values
 def seq.fits(+n: Nat, +env: Fl.Val, l: {Fl.Val.length(env) == n : Nat}) -> R.True(D.Tab.fits(False{}, Dr.Tab{seq(n), n, n}, env)):
-  K.and.i(D.Ents.are_right(seq(n), n, n), Bool.and(Nat.is_eq(n, Fl.Val.length(env)), D.Ents.fit(seq(n), env)), seq.right(n),
-    K.and.i(Nat.is_eq(n, Fl.Val.length(env)), D.Ents.fit(seq(n), env), (%Equal.sym(Nat, Fl.Val.length(env), n, l) : R.True(Nat.is_eq(n, _)); Vn.nat.same(n)), seq.fit(n, env)))
+  K.and.i(D.Ents.are_right(seq(n), n, n), Bool.and(Nat.is_eq(n, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(seq(n), n), env)), seq.right(n),
+    K.and.i(Nat.is_eq(n, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(seq(n), n), env), (%Equal.sym(Nat, Fl.Val.length(env), n, l) : R.True(Nat.is_eq(n, _)); Vn.nat.same(n)), seq.fit(n, env)))
 
 # What the names stand for
 # ------------------------
@@ -100,18 +130,19 @@ def cut.all(gs: D.Rho()) -> {cut(gs, D.Rho.length(gs)) == gs : D.Rho()}:
     case Con{+v, +rest}:
       Equal.cong(D.Rho(), D.Rho(), z => Con{v, z}, cut(rest, D.Rho.length(rest)), rest, cut.all(rest))
 
-def seq.eval(n: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +h: Ki.Le(n, D.Rho.length(gs))) -> {D.Ents.eval(kd, seq(n), gs) == cut(gs, n) : D.Rho()}:
+def ents.eval(n: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +h: Ki.Le(n, D.Rho.length(gs))) -> {D.Ents.eval(kd, ents(n), gs) == cut(gs, n) : D.Rho()}:
   match n:
     case 0n:
       cut.zero(gs)
     case 1n+(+p):
-      %Equal.sym(D.Rho(), D.Ents.eval(kd, seq(p), gs), cut(gs, p), seq.eval(p, kd, gs, Ki.le.trans(p, 1n+p, D.Rho.length(gs), Ki.le.up(p, p, Ki.le.refl(p)), h))) : {D.Rho.snoc(_, D.Rho.at(gs, p)) == cut(gs, 1n+p) : D.Rho()}
+      %Equal.sym(D.Rho(), D.Ents.eval(kd, ents(p), gs), cut(gs, p), ents.eval(p, kd, gs, Ki.le.trans(p, 1n+p, D.Rho.length(gs), Ki.le.up(p, p, Ki.le.refl(p)), h))) : {D.Rho.snoc(_, D.Rho.at(gs, p)) == cut(gs, 1n+p) : D.Rho()}
       cut.next(gs, p, Ki.lt.of(p, D.Rho.length(gs), h))
 
 # the names stand for the values that the block gets
-def seq.all(+n: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho(), l: {D.Rho.length(gs) == n : Nat}) -> {D.Ents.eval(kd, seq(n), gs) == gs : D.Rho()}:
-  %l : {D.Ents.eval(kd, seq(_), gs) == gs : D.Rho()}
-  Equal.trans(D.Rho(), D.Ents.eval(kd, seq(D.Rho.length(gs)), gs), cut(gs, D.Rho.length(gs)), gs, seq.eval(D.Rho.length(gs), kd, gs, Ki.le.refl(D.Rho.length(gs))), cut.all(gs))
+def seq.all(+n: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho(), l: {D.Rho.length(gs) == n : Nat}) -> {D.Ents.eval(kd, D.Ix.list(seq(n), n), gs) == gs : D.Rho()}:
+  %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(seq(n), n), ents(n), seq.list(n)) : {D.Ents.eval(kd, _, gs) == gs : D.Rho()}
+  %l : {D.Ents.eval(kd, ents(_), gs) == gs : D.Rho()}
+  Equal.trans(D.Rho(), D.Ents.eval(kd, ents(D.Rho.length(gs)), gs), cut(gs, D.Rho.length(gs)), gs, ents.eval(D.Rho.length(gs), kd, gs, Ki.le.refl(D.Rho.length(gs))), cut.all(gs))
 
 # The list of the arguments
 # -------------------------
@@ -320,7 +351,7 @@ def words.ok(+ds: List<&2, Bool>, +c: Cd.Code, +E: D.Env, +us: Fl.Val, +vs: Cd.V
   +n = F.len(ds)
   +kd = D.Env.defs(E)
   +w = Nat.add(Wo.all(vs), Sp.Frames.words(gs))
-  +p = D.Ents.eval(kd, seq(n), D.Rho.of(vs))
+  +p = D.Ents.eval(kd, D.Ix.list(seq(n), n), D.Rho.of(vs))
   %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, us), Some{vs}, du) : Ki.Le(D.Tpl.words.of(_, Fl.Way.run{}, body(ds, c), Dr.Tab.args(n), kd, gs), w)
   %Equal.sym(Dr.Tab, Dr.Tab.args(n), table(ds), args.tab(n)) : Ki.Le(D.Tpl.words.of(Some{vs}, Fl.Way.run{}, body(ds, c), _, kd, gs), w)
   Ki.sig.use(Cd.Val, zs => R.P2(R.Is(D.Syms.den(kd, p, Dr.Ents.first(seq(n), n, 0n, n)), zs), Ki.Le(Wo.all(zs), Wo.all(vs))),

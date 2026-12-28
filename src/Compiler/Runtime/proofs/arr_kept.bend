@@ -99,14 +99,14 @@ def arr.same(+ds: List<&2, A.Blk>, +f: Nt.Wd, +rd: Ag.Reads(ds, f), +in: A.Dir.i
 
 # a word that stands for a cell is one of an array
 def Arr.of(+ds: List<&2, A.Blk>, +z: Sp.Tree, +w: Nt.Wd) -> Data:
-  Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Sp.And({w == Nt.Wd.arr{a, s, k} : Nt.Wd}, A.Arr(ds, a, s, k, z)))))
+  Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Bool, u => Sp.And({w == Nt.Wd.arr{a, s, k, u} : Nt.Wd}, A.Arr(ds, a, s, k, z))))))
 
 def arr.of(+ds: List<&2, A.Blk>, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, w: Nt.Wd, h: A.Rep(ds, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{w})) -> Arr.of(ds, Sp.Tree.cell{t, d, xs}, w):
   match w h:
-    case Nt.Wd.arr{+a, +s, +k} h0:
-      (a, (s, (k, ({==}, h0))))
-    case Nt.Wd.ptr{+w0, +w1, +w2} e0:
-      Empty.absurd(Arr.of(ds, Sp.Tree.cell{t, d, xs}, Nt.Wd.ptr{w0, w1, w2}), e0)
+    case Nt.Wd.arr{+a, +s, +k, +u} h0:
+      (a, (s, (k, (u, ({==}, h0)))))
+    case Nt.Wd.ptr{+w0, +w1, +w2, +uw1711} e0:
+      Empty.absurd(Arr.of(ds, Sp.Tree.cell{t, d, xs}, Nt.Wd.ptr{w0, w1, w2, uw1711}), e0)
     case Nt.Wd.ctor{+w0} e0:
       Empty.absurd(Arr.of(ds, Sp.Tree.cell{t, d, xs}, Nt.Wd.ctor{w0}), e0)
     case Nt.Wd.odd{+w0} e0:
@@ -147,8 +147,8 @@ def arr.of(+ds: List<&2, A.Blk>, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, w: Nt.Wd, 
       Empty.absurd(Arr.of(ds, Sp.Tree.cell{t, d, xs}, Nt.Wd.raw{w0}), e0)
 
 def valid.arr(+ds: List<&2, A.Blk>, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +w: Nt.Wd, h: Arr.of(ds, Sp.Tree.cell{t, d, xs}, w)) -> Ke.Fine(ds, w):
-  (+a, (+s, (+k, (e, arr)))) = h
-  Inr{(a, (s, (k, (Sp.Tree.cell{t, d, xs}, (e, arr)))))}
+  (+a, (+s, (+k, (+u, (e, arr))))) = h
+  Inr{(a, (s, (k, (u, (Sp.Tree.cell{t, d, xs}, (e, arr))))))}
 
 def rep.valid(+ds: List<&2, A.Blk>, z: Sp.Tree, x: Sp.Tree, p: Pure(z), h: A.Rep(ds, z, x)) -> Ke.Valid(x, ds):
   match z x p h:
@@ -187,21 +187,21 @@ def rep.valid(+ds: List<&2, A.Blk>, z: Sp.Tree, x: Sp.Tree, p: Pure(z), h: A.Rep
 
 def Wd.at(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.arr{a, _, _}:
+    case Nt.Wd.arr{a, _, _, uw1712}:
       a
     case _:
       0n
 
 def Wd.from(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.arr{_, s, _}:
+    case Nt.Wd.arr{_, s, _, uw1713}:
       s
     case _:
       0n
 
 def Wd.size(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.arr{_, _, k}:
+    case Nt.Wd.arr{_, _, k, uw1714}:
       k
     case _:
       0n
@@ -211,24 +211,24 @@ def leaf.sims(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +v: Nt.Wd, +x: Nt.Wd, 
   match h:
     case Inl{Tuple{_, g}}:
       Equal.trans(Nt.Wd, v, x, w, e, Equal.sym(Nt.Wd, w, x, g))
-    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+z, Tuple{ex, _}}}}}}}}:
+    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{_, Tuple{_, Tuple{+z, Tuple{ex, _}}}}}}}}}}:
       K.ft({v == w : Nt.Wd}, (%ex : {Sp.Wd.is_arr(_) == False{} : Bool}; %e : {Sp.Wd.is_arr(_) == False{} : Bool}; p))
 
-def arr.sims.of(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +f: Nt.Wd, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, Nt.Flat.ws(f)), +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +a: Nat, +s: Nat, +k: Nat, +w: Nt.Wd, +arr: A.Arr(ds, a, s, k, Sp.Tree.cell{t, d, xs}), h: Ke.Same(ds, es, Nt.Wd.arr{a, s, k}, w)) -> A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{w}):
+def arr.sims.of(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +f: Nt.Wd, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, Nt.Flat.ws(f)), +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +a: Nat, +s: Nat, +k: Nat, +u: Bool, +w: Nt.Wd, +arr: A.Arr(ds, a, s, k, Sp.Tree.cell{t, d, xs}), h: Ke.Same(ds, es, Nt.Wd.arr{a, s, k, u}, w)) -> A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{w}):
   match h:
     case Inl{Tuple{no, _}}:
       K.ft(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{w}), no)
-    case Inr{Tuple{+a2, Tuple{+s2, Tuple{+k2, Tuple{+c, Tuple{+j, Tuple{+z, Tuple{+e, Tuple{ew, Tuple{g, new}}}}}}}}}}:
-      +ea = {Equal.cong(Nt.Wd, Nat, v => Wd.at(v), Nt.Wd.arr{a, s, k}, Nt.Wd.arr{a2, s2, k2}, e) : {a == a2 : Nat}}
-      +es2 = {Equal.cong(Nt.Wd, Nat, v => Wd.from(v), Nt.Wd.arr{a, s, k}, Nt.Wd.arr{a2, s2, k2}, e) : {s == s2 : Nat}}
-      +ek = {Equal.cong(Nt.Wd, Nat, v => Wd.size(v), Nt.Wd.arr{a, s, k}, Nt.Wd.arr{a2, s2, k2}, e) : {k == k2 : Nat}}
-      %Equal.sym(Nt.Wd, w, Nt.Wd.arr{c, j, k2}, ew) : A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{_})
+    case Inr{Tuple{+a2, Tuple{+s2, Tuple{+k2, Tuple{+c, Tuple{+j, Tuple{+u1, Tuple{+u2, Tuple{+z, Tuple{+e, Tuple{ew, Tuple{g, new}}}}}}}}}}}}:
+      +ea = {Equal.cong(Nt.Wd, Nat, v => Wd.at(v), Nt.Wd.arr{a, s, k, u}, Nt.Wd.arr{a2, s2, k2, u1}, e) : {a == a2 : Nat}}
+      +es2 = {Equal.cong(Nt.Wd, Nat, v => Wd.from(v), Nt.Wd.arr{a, s, k, u}, Nt.Wd.arr{a2, s2, k2, u1}, e) : {s == s2 : Nat}}
+      +ek = {Equal.cong(Nt.Wd, Nat, v => Wd.size(v), Nt.Wd.arr{a, s, k, u}, Nt.Wd.arr{a2, s2, k2, u1}, e) : {k == k2 : Nat}}
+      %Equal.sym(Nt.Wd, w, Nt.Wd.arr{c, j, k2, u2}, ew) : A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{_})
       %arr.same(ds, f, rd, in, a, s, k, z, Sp.Tree.cell{t, d, xs}, (%Equal.sym(Nat, a, a2, ea) : A.Arr(ds, _, s, k, z); %Equal.sym(Nat, s, s2, es2) : A.Arr(ds, a2, _, k, z); %Equal.sym(Nat, k, k2, ek) : A.Arr(ds, a2, s2, _, z); g), arr) : A.Arr(es, c, j, k2, _)
       new
 
 def arr.sims(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +f: Nt.Wd, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, Nt.Flat.ws(f)), +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +v: Nt.Wd, +w: Nt.Wd, h: Arr.of(ds, Sp.Tree.cell{t, d, xs}, v), g: Ke.Same(ds, es, v, w)) -> A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{w}):
-  (+a, (+s, (+k, (+e, +arr)))) = h
-  arr.sims.of(ds, es, f, rd, in, t, d, xs, a, s, k, w, arr, (%e : Ke.Same(ds, es, _, w); g))
+  (+a, (+s, (+k, (+u, (+e, +arr))))) = h
+  arr.sims.of(ds, es, f, rd, in, t, d, xs, a, s, k, u, w, arr, (%e : Ke.Same(ds, es, _, w); g))
 
 # LAW: what stands for a tree without arrays in it still does after a collection
 def rep.sims(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +f: Nt.Wd, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, Nt.Flat.ws(f)), z: Sp.Tree, x: Sp.Tree, y: Sp.Tree, p: Pure(z), h: A.Rep(ds, z, x), g: Ke.Sims(x, y, ds, es)) -> A.Rep(es, z, y):

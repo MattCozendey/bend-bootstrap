@@ -115,7 +115,7 @@ def and.three(+p: Bool, +q: Bool, +r: Bool, +t: Bool, +a: {p == True{} : Bool}, 
   (c1, c2) = c
   K.and.i(p && q && r, t, K.and.i(p && q, r, K.and.i(p, q, a, b), c1), c2)
 
-def four() -> {An.Pow(Nt.Flat.depth()) == 4194304 : U32}:
+def four() -> {An.Pow(Nt.Flat.depth()) == 8388608 : U32}:
   {==}
 
 def len.lit(+n: Nat, +d: Nat, +x: U32, +e: {An.Pow(d) == x : U32}, +deep: Sp.Le(d, Nt.Flat.depth()), h: Sp.Le(n, Nt.Flat.size(d))) -> Sp.Le(n, U32.to_nat(x)):
@@ -126,21 +126,21 @@ def fits.go(+k: Nat, +s: Nat, +y: U32, +deep: {Nat.is_le(k, Nt.Flat.depth()) == 
   {(Nat.is_le(k, Nt.Flat.depth()) && Nt.Flat.is_at(k, s) && U32.is_lt(U32.from_nat(Nt.Flat.code(s, k)), y) && Nt.Nat.fits(Nt.Flat.code(s, k))) == True{} : Bool}:
   and.three(Nat.is_le(k, Nt.Flat.depth()), Nt.Flat.is_at(k, s), U32.is_lt(U32.from_nat(Nt.Flat.code(s, k)), y), Nt.Nat.fits(Nt.Flat.code(s, k)), deep, at, h)
 
-def two() -> {U32.to_nat(8388608) == Nat.double(U32.to_nat(4194304)) : Nat}:
-  twice.lit(4194304, 8388608, {==}, {==})
+def two() -> {U32.to_nat(16777216) == Nat.double(U32.to_nat(8388608)) : Nat}:
+  twice.lit(8388608, 16777216, {==}, {==})
 
 def most.of(+n: Nat, +m: Nat, +d: Nat, +x: U32, +e: {An.Pow(d) == x : U32}, +deep: Sp.Le(d, Nt.Flat.depth()), +le: Sp.Le(n, m), +top: Sp.Le(m, Nt.Flat.size(d))) -> Sp.Le(n, U32.to_nat(x)):
   len.lit(n, d, x, e, deep, K.le.trans(n, m, Nt.Flat.size(d), le, top))
 
-def len.most(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +n: Nat, +flat: A.Flat.is(f, ds, max), +sees: A.Dir.sees(ds, a, t, ea), +le: Sp.Le(n, A.Els.len(ea))) -> Sp.Le(n, U32.to_nat(4194304)):
-  most.of(n, A.Els.len(ea), Nt.Flat.depth(), 4194304, four(), {==}, le, len.sees(f, ds, max, a, t, ea, flat, sees))
+def len.most(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +n: Nat, +flat: A.Flat.is(f, ds, max), +sees: A.Dir.sees(ds, a, t, ea), +le: Sp.Le(n, A.Els.len(ea))) -> Sp.Le(n, U32.to_nat(8388608)):
+  most.of(n, A.Els.len(ea), Nt.Flat.depth(), 8388608, four(), {==}, le, len.sees(f, ds, max, a, t, ea, flat, sees))
 
-def code.at(+k: Nat, +s: Nat, +h: Sp.Le(Nat.add(Nt.Flat.size(k), s), U32.to_nat(4194304))) -> Sp.And({U32.is_lt(U32.from_nat(Nt.Flat.code(s, k)), 8388608) == True{} : Bool}, {Nt.Nat.fits(Nt.Flat.code(s, k)) == True{} : Bool}):
-  code.of(k, s, 4194304, 8388608, two(), h)
+def code.at(+k: Nat, +s: Nat, +h: Sp.Le(Nat.add(Nt.Flat.size(k), s), U32.to_nat(8388608))) -> Sp.And({U32.is_lt(U32.from_nat(Nt.Flat.code(s, k)), 16777216) == True{} : Bool}, {Nt.Nat.fits(Nt.Flat.code(s, k)) == True{} : Bool}):
+  code.of(k, s, 8388608, 16777216, two(), h)
 
 def fits.of(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +s: Nat, +k: Nat, +flat: A.Flat.is(f, ds, max), +sees: A.Dir.sees(ds, a, t, ea), +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), +at: {Nt.Flat.is_at(k, s) == True{} : Bool}) ->
   {Nt.Flat.fits(s, k) == True{} : Bool}:
-  fits.go(k, s, 8388608, Aq.deep.sees(f, ds, max, a, t, ea, k, s, flat, le, sees), at, code.at(k, s, len.most(f, ds, max, a, t, ea, Nat.add(Nt.Flat.size(k), s), flat, sees, le)))
+  fits.go(k, s, 16777216, Aq.deep.sees(f, ds, max, a, t, ea, k, s, flat, le, sees), at, code.at(k, s, len.most(f, ds, max, a, t, ea, Nat.add(Nt.Flat.size(k), s), flat, sees, le)))
 
 # the address of an array that is there is in the memory
 def in.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +flat: A.Flat.is(f, ds, max), +sees: A.Dir.sees(ds, a, t, ea)) -> Ao.In(f, a):
@@ -152,9 +152,9 @@ def in.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: 
 
 # LAW: a word can be an array that is there
 def fit(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +flat: A.Flat.is(f, ds, max), h: A.Arr(ds, a, s, k, z)) ->
-  {Nt.Wd.fit(Nt.Wd.arr{a, s, k}) == Some{Nt.Wd.arr{a, s, k}} : Maybe<&2, Nt.Wd>}:
+  {Nt.Wd.fit(Nt.Wd.arr{a, s, k, False{}}) == Some{Nt.Wd.arr{a, s, k, False{}}} : Maybe<&2, Nt.Wd>}:
   (+t, (+ea, (+sees, (+le, (+at, _))))) = h
-  O.fit.yes(Nt.Wd.arr{a, s, k}, Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), K.and.i(Nt.Nat.fits8(a), Nt.Flat.fits(s, k),
+  O.fit.yes(Nt.Wd.arr{a, s, k, False{}}, Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), K.and.i(Nt.Nat.fits8(a), Nt.Flat.fits(s, k),
     Ft.eight(a, A.Flat.end(f), As.flat.cap(f, ds, max, hm, flat), in.sees(f, ds, max, a, t, ea, As.flat.cap(f, ds, max, hm, flat), flat, sees)), fits.of(f, ds, max, a, t, ea, s, k, flat, sees, le, at)))
 
 # The halves
@@ -215,8 +215,8 @@ def Half.op(first: Bool) -> Nt.Op:
     case False{}:
       Nt.Op.right{}
 
-def half.op(first: Bool, +a: Nat, +s: Nat, +k: Nat, h: {Nt.Wd.fit(Nt.Wd.arr{a, Half(k, s, first), k}) == Some{Nt.Wd.arr{a, Half(k, s, first), k}} : Maybe<&2, Nt.Wd>}) ->
-  {Nt.Op.run(Half.op(first), Nt.Wd.arr{a, s, 1n+k}, Nt.Wd.none{}) == Some{Nt.Wd.arr{a, Half(k, s, first), k}} : Maybe<&2, Nt.Wd>}:
+def half.op(first: Bool, +a: Nat, +s: Nat, +k: Nat, +u: Bool, h: {Nt.Wd.fit(Nt.Wd.arr{a, Half(k, s, first), k, False{}}) == Some{Nt.Wd.arr{a, Half(k, s, first), k, False{}}} : Maybe<&2, Nt.Wd>}) ->
+  {Nt.Op.run(Half.op(first), Nt.Wd.arr{a, s, 1n+k, u}, Nt.Wd.none{}) == Some{Nt.Wd.arr{a, Half(k, s, first), k, False{}}} : Maybe<&2, Nt.Wd>}:
   match first:
     case True{}:
       h

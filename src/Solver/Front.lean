@@ -79,10 +79,9 @@ sound theorem trusted_front {B S : Book} (hc : Book.check B = .ok ()) (hB : Trus
     (hw : Runs B (wasmRun f wc (write (prune S)) e) (resultOf w))
     (run : Runs B (wasmRun f' w (77 :: files) e') (resultOf m))
     (no : ¬ Sound.utf "Error: " <+: m) :
-    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Sound.Quans nm → ∃ ds,
-      Runs B (App Q1 Front.parser (bytes files)) (Gate.bookOfDefs nm ds) ∧ (ds.map (·.k)).Nodup ∧
-        Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) ∧
-        ∃ js, Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm (Gate.without ds js)))) ∧
+    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Sound.Quans nm → ∃ ds, Runs B (App Q1 Front.parser (bytes files)) (Gate.bookOfDefs nm ds) ∧
+      ∃ js, ((Gate.without ds js).map (·.k)).Nodup ∧ Book.WellTyped (Book.of (Gate.without ds js)) ∧ Book.Live (Book.of (Gate.without ds js)) ∧
+        Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm (Gate.without ds js)))) ∧
           (∀ d ∈ Gate.without ds js, Gate.misses js d.T ∧ Gate.misses js d.v) ∧ ∀ k ∈ js, nm.to k ≠ Sound.utf "main" := by
   simp only [Front.missing, List.append_eq_nil_iff] at hS
   generalize namesIn B (prune S).defs [("main", Front.mainName)] = ps at hS

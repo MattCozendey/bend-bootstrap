@@ -76,6 +76,8 @@ def mask.only(m: Em.Mask, -ts: List<&2, Tk.Tok>, -xs: N.Keys(), g: Toks.only(ts,
       g
     case Em.Mask.no_data{}:
       g
+    case Em.Mask.no_u{}:
+      g
 
 def flo.only(js: List<&2, Fo.Is>, -t: U32, -ts: List<&2, Tk.Tok>, -xs: N.Keys(), g: Toks.only(ts, xs)) -> Toks.only(Tk.toks.flo(js, t, ts), xs):
   match js:

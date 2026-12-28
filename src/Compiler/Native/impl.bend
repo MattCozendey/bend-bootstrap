@@ -149,7 +149,8 @@ type Cell is Data:
 
 type Wd is Data:
   # a pointer to a cell at the address a; d: the value is Data
-  Wd.ptr{t: Cell, d: Bool, a: Nat}
+  # u: no other live word points to the cell
+  Wd.ptr{t: Cell, d: Bool, a: Nat, u: Bool}
   # the constructor k with no fields; and with fields that fit no test
   Wd.ctor{k: List<&2, Word(8n)>}
   Wd.odd{k: List<&2, Word(8n)>}
@@ -176,7 +177,8 @@ type Wd is Data:
   # 2^k elements of a flat array from the element s on, as the version at the address a of
   # the memory of arrays has them; and that memory, with its pages, which only the word 1 of
   # the memory can be
-  Wd.arr{a: Nat, s: Nat, k: Nat}
+  # u: no other live word points to the block
+  Wd.arr{a: Nat, s: Nat, k: Nat, u: Bool}
   Wd.flat{ws: List<&2, Wd>, pages: Nat}
   # an address of bytes and how many there are: what a run gives the host
   Wd.slot{a: Nat, n: Nat}
@@ -186,7 +188,7 @@ type Wd is Data:
 
 def Wd.is_data(w: Wd) -> Bool:
   match w:
-    case Wd.ptr{_, d, _}:
+    case Wd.ptr{_, d, _, _}:
       d
     case Wd.ctor{_}:
       True{}
@@ -200,10 +202,30 @@ def Wd.is_data(w: Wd) -> Bool:
       True{}
     case Wd.u32{_}:
       True{}
-    case Wd.arr{_, _, _}:
+    case Wd.arr{_, _, _, _}:
       True{}
     case _:
       False{}
+
+# whether w has the bit of one owner: only a pointer or a flat array can
+def Wd.u(w: Wd) -> Bool:
+  match w:
+    case Wd.ptr{_, _, _, u}:
+      u
+    case Wd.arr{_, _, _, u}:
+      u
+    case _:
+      False{}
+
+# w with the bit b of one owner, when it has room for it
+def Wd.with_u(w: Wd, b: Bool) -> Wd:
+  match w:
+    case Wd.ptr{t, d, a, _}:
+      Wd.ptr{t, d, a, b}
+    case Wd.arr{a, s, k, _}:
+      Wd.arr{a, s, k, b}
+    case w0:
+      w0
 
 def Wd.is_none(w: Wd) -> Bool:
   match w:
@@ -274,6 +296,8 @@ type Test is Data:
   Test.fwd{}
   # x is a flat array
   Test.arr{}
+  # x is a pointer or a flat array with the bit of one owner
+  Test.unique{}
 
 # an operation on the words x and y; some use only x
 type Op is Data:
@@ -325,6 +349,15 @@ type Op is Data:
   Op.arr{}
   Op.num{}
   Op.mul{}
+  # the U32 that the number x is, when it has 32 bits
+  Op.u32_of_num{}
+  # x without the bit of one owner; x with it when x and y have it; x with it when
+  # x or y has it
+  Op.share{}
+  Op.keep{}
+  Op.own{}
+  # x with the bit of one owner: the pointer to a cell that was just made
+  Op.fresh{}
 
 # an expression: it changes nothing
 type Exp is Data:
@@ -518,7 +551,7 @@ def Nat.is_top(+n: Nat) -> Bool:
 # the constructor that a word is, when it is one
 def Wd.label(w: Wd) -> Maybe<&2, List<&2, Word(8n)>>:
   match w:
-    case Wd.ptr{Cell.ctor{k, _}, _, _}:
+    case Wd.ptr{Cell.ctor{k, _}, _, _, _}:
       Some{k}
     case Wd.ctor{k}:
       Some{k}
@@ -540,7 +573,7 @@ def Wd.label(w: Wd) -> Maybe<&2, List<&2, Word(8n)>>:
 # how many fields it has
 def Wd.count(w: Wd) -> Nat:
   match w:
-    case Wd.ptr{Cell.ctor{_, n}, _, _}:
+    case Wd.ptr{Cell.ctor{_, n}, _, _, _}:
       n
     case Wd.nat{1n+_}:
       1n
@@ -989,7 +1022,7 @@ def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
       Some{Nat.is_lt(a, b)}
     case Test.lt{} _ _:
       None{}
-    case Test.is_ctor{} Wd.arr{_, _, _} _:
+    case Test.is_ctor{} Wd.arr{_, _, _, _} _:
       Some{True{}}
     case Test.is_ctor{} w _:
       Some{Maybe.is_some(&2, List<&2, Word(8n)>, Wd.label(w))}
@@ -1003,17 +1036,17 @@ def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
       Some{False{}}
     case Test.exact{k, n} +w _:
       Some{Label.is(Wd.label(w), k) && Nat.is_eq(n, Wd.count(w))}
-    case Test.is_pair{} Wd.ptr{Cell.pair{_}, _, _} _:
+    case Test.is_pair{} Wd.ptr{Cell.pair{_}, _, _, _} _:
       Some{True{}}
-    case Test.pair{q} Wd.ptr{Cell.pair{p}, _, _} _:
+    case Test.pair{q} Wd.ptr{Cell.pair{p}, _, _, _} _:
       Some{Quan.is_eq(p, q)}
-    case Test.live{} Wd.ptr{Cell.pair{p}, _, _} _:
+    case Test.live{} Wd.ptr{Cell.pair{p}, _, _, _} _:
       Some{El.Quan.live(p)}
-    case Test.fun{} Wd.ptr{Cell.fun{}, _, _} _:
+    case Test.fun{} Wd.ptr{Cell.fun{}, _, _, _} _:
       Some{True{}}
     case Test.fun{} Wd.fun{_} _:
       Some{True{}}
-    case Test.exp{} Wd.ptr{Cell.exp{}, _, _} _:
+    case Test.exp{} Wd.ptr{Cell.exp{}, _, _, _} _:
       Some{True{}}
     case Test.exp{} Wd.exp{_} _:
       Some{True{}}
@@ -1029,7 +1062,7 @@ def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
       Some{True{}}
     case Test.nil{} Wd.nil{} _:
       Some{True{}}
-    case Test.con{} Wd.ptr{Cell.con{}, _, _} _:
+    case Test.con{} Wd.ptr{Cell.con{}, _, _, _} _:
       Some{True{}}
     case Test.none{} Wd.none{} _:
       Some{True{}}
@@ -1043,14 +1076,16 @@ def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
       Some{Number.has(Wd.number(w), t)}
     case Test.rel{r} w v:
       Rel.maybe(r, Wd.number(w), Wd.number(v))
-    case Test.ptr{} Wd.ptr{_, _, _} _:
+    case Test.ptr{} Wd.ptr{_, _, _, _} _:
       Some{True{}}
     case Test.data{} w _:
       Some{Wd.is_data(w)}
     case Test.fwd{} Wd.fwd{_} _:
       Some{True{}}
-    case Test.arr{} Wd.arr{_, _, _} _:
+    case Test.arr{} Wd.arr{_, _, _, _} _:
       Some{True{}}
+    case Test.unique{} w _:
+      Some{Wd.u(w)}
     case _ _ _:
       Some{False{}}
 
@@ -1071,7 +1106,7 @@ def Flat.size(k: Nat) -> Nat:
 
 # the exponent of the largest flat array
 def Flat.depth() -> Nat:
-  22n
+  23n
 
 # the number that says that there are 2^k elements from the element s on, when s is a multiple
 # of 2^k: 2 * s + 2^k. Its last bit that is set is 2^k
@@ -1088,7 +1123,7 @@ def Flat.is_at(k: Nat, +s: Nat) -> Bool:
 
 # whether a word holds 2^k elements from the element s on
 def Flat.fits(+s: Nat, +k: Nat) -> Bool:
-  Nat.is_le(k, Flat.depth()) && Flat.is_at(k, s) && U32.is_lt(U32.from_nat(Flat.code(s, k)), 8388608) && Nat.fits(Flat.code(s, k))
+  Nat.is_le(k, Flat.depth()) && Flat.is_at(k, s) && U32.is_lt(U32.from_nat(Flat.code(s, k)), 16777216) && Nat.fits(Flat.code(s, k))
 
 def Flat.log.if(one: Bool, even: Bool, rest: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
   match one even:
@@ -1109,7 +1144,28 @@ def Flat.log(m: Nat, +n: Nat) -> Maybe<&2, Nat>:
 
 # the array of n elements in the block at a
 def Flat.whole(a: Nat, n: Nat) -> Maybe<&2, Wd>:
-  Maybe.map(&2, Nat, Wd, k => Wd.arr{a, 0n, k}, Flat.log(1n+Flat.depth(), n))
+  Maybe.map(&2, Nat, Wd, k => Wd.arr{a, 0n, k, True{}}, Flat.log(1n+Flat.depth(), n))
+
+def Sort.is_value(s: Sort) -> Bool:
+  match s:
+    case Sort.value{}:
+      True{}
+    case _:
+      False{}
+
+# whether w is the value of a term: then its bit 38 is the bit u
+def Wd.is_value(w: Wd) -> Bool:
+  Sort.is_value(Wd.sort(w))
+
+# whether w has room for the bit u: a pointer or a flat array
+def Wd.has_room(w: Wd) -> Bool:
+  match w:
+    case Wd.ptr{_, _, _, _}:
+      True{}
+    case Wd.arr{_, _, _, _}:
+      True{}
+    case _:
+      False{}
 
 def Op.fit(ok: Bool, w: Wd) -> Maybe<&2, Wd>:
   match ok:
@@ -1123,7 +1179,7 @@ def Op.build.of(k: List<&2, Word(8n)>, n: Nat) -> Maybe<&2, Wd>:
     case 0n:
       Some{Wd.ctor{k}}
     case 1n+(+p):
-      Op.fit(Nat.is_lt(p, 15n), Wd.ptr{Cell.ctor{k, 1n+p}, False{}, 0n})
+      Op.fit(Nat.is_lt(p, 15n), Wd.ptr{Cell.ctor{k, 1n+p}, False{}, 0n, False{}})
 
 # the word of the bit b and the word w
 def Op.cons.of(b: Maybe<&2, Bool>, n: Nat, w: Word(n)) -> Maybe<&2, Wd>:
@@ -1172,6 +1228,14 @@ def Op.size.of(t: Cell, x: Wd) -> Maybe<&2, Wd>:
     case _ _:
       None{}
 
+# the U32 u, when ok
+def Op.u32.of(ok: Bool, u: U32) -> Maybe<&2, Wd>:
+  match ok u:
+    case True{} U32{w}:
+      Some{Wd.u32{w}}
+    case False{} _:
+      None{}
+
 def Op.to_u32.if(ok: Bool, w: Word(32n)) -> Maybe<&2, Wd>:
   match ok:
     case True{}:
@@ -1209,8 +1273,8 @@ def Byte.words(n: Nat) -> Nat:
 # w, when 64 bits can hold it: an address counts 8 bytes for each word
 def Wd.fit(+w: Wd) -> Maybe<&2, Wd>:
   match w:
-    case Wd.ptr{t, d, +a}:
-      Op.fit(Nat.fits8(a), Wd.ptr{t, d, a})
+    case Wd.ptr{t, d, +a, u}:
+      Op.fit(Nat.fits8(a), Wd.ptr{t, d, a, u})
     case Wd.nat{+n}:
       Op.fit(Nat.fits(n), Wd.nat{n})
     case Wd.word{+n, w0}:
@@ -1223,15 +1287,15 @@ def Wd.fit(+w: Wd) -> Maybe<&2, Wd>:
       Op.fit(Nat.fits8(a) && Nat.fits(n), Wd.slot{a, n})
     case Wd.fwd{+a}:
       Op.fit(Nat.fits8(a), Wd.fwd{a})
-    case Wd.arr{+a, +s, +k}:
-      Op.fit(Nat.fits8(a) && Flat.fits(s, k), Wd.arr{a, s, k})
+    case Wd.arr{+a, +s, +k, u}:
+      Op.fit(Nat.fits8(a) && Flat.fits(s, k), Wd.arr{a, s, k, u})
     case w0:
       Some{w0}
 
 def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
   match o x y:
-    case Op.q1{} Wd.ptr{Cell.pair{_}, d, a} _:
-      Some{Wd.ptr{Cell.pair{Bk.Quan.Q1{}}, d, a}}
+    case Op.q1{} Wd.ptr{Cell.pair{_}, d, a, _} _:
+      Some{Wd.ptr{Cell.pair{Bk.Quan.Q1{}}, d, a, False{}}}
     case Op.succ{} Wd.nat{n} _:
       Some{Wd.nat{1n+n}}
     case Op.cons{} w Wd.word{n, x0}:
@@ -1240,7 +1304,7 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Op.snoc.of(Wd.bit(w), n, x0)
     case Op.to_u32{} Wd.word{+n, w} _:
       Op.to_u32.if(Nat.is_eq(n, 32n), Sd.Word.resize(n, 32n, w))
-    case Op.label{} Wd.ptr{Cell.ctor{k, _}, _, _} _:
+    case Op.label{} Wd.ptr{Cell.ctor{k, _}, _, _, _} _:
       Some{Wd.lab{k}}
     case Op.label{} Wd.ctor{k} _:
       Some{Wd.lab{k}}
@@ -1248,21 +1312,21 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Op.build.of(k, n)
     case Op.odd{} Wd.lab{k} _:
       Some{Wd.odd{k}}
-    case Op.data{} Wd.ptr{t, _, a} _:
-      Some{Wd.ptr{t, True{}, a}}
+    case Op.data{} Wd.ptr{t, _, a, u} _:
+      Some{Wd.ptr{t, True{}, a, u}}
     case Op.prim{p} w v:
       Prim.maybe(p, Wd.number(w), Wd.number(v))
-    case Op.move{} Wd.ptr{t, d, _} Wd.adr{a}:
-      Some{Wd.ptr{t, d, a}}
-    case Op.move{} Wd.arr{_, s, k} Wd.adr{a}:
-      Some{Wd.arr{a, s, k}}
-    case Op.adr{} Wd.ptr{_, _, a} _:
+    case Op.move{} Wd.ptr{t, d, _, u} Wd.adr{a}:
+      Some{Wd.ptr{t, d, a, u}}
+    case Op.move{} Wd.arr{_, s, k, u} Wd.adr{a}:
+      Some{Wd.arr{a, s, k, u}}
+    case Op.adr{} Wd.ptr{_, _, a, _} _:
       Some{Wd.adr{a}}
     case Op.adr{} Wd.fwd{a} _:
       Some{Wd.adr{a}}
     case Op.fwd{} Wd.adr{a} _:
       Some{Wd.fwd{a}}
-    case Op.size{} w Wd.ptr{t, _, _}:
+    case Op.size{} w Wd.ptr{t, _, _, _}:
       Op.size.of(t, w)
     case Op.plus{} Wd.adr{a} Wd.num{n}:
       Some{Wd.adr{Nat.add(n, a)}}
@@ -1284,20 +1348,30 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Some{Wd.num{Byte.words(a)}}
     case Op.slot{} Wd.adr{a} Wd.num{n}:
       Some{Wd.slot{a, n}}
-    case Op.adr{} Wd.arr{a, _, _} _:
+    case Op.adr{} Wd.arr{a, _, _, _} _:
       Some{Wd.adr{a}}
-    case Op.left{} Wd.arr{a, s, 1n+k} _:
-      Some{Wd.arr{a, s, k}}
-    case Op.right{} Wd.arr{a, s, 1n+(+k)} _:
-      Some{Wd.arr{a, Nat.add(Flat.size(k), s), k}}
-    case Op.from{} Wd.arr{_, s, _} _:
+    case Op.left{} Wd.arr{a, s, 1n+k, _} _:
+      Some{Wd.arr{a, s, k, False{}}}
+    case Op.right{} Wd.arr{a, s, 1n+(+k), _} _:
+      Some{Wd.arr{a, Nat.add(Flat.size(k), s), k, False{}}}
+    case Op.from{} Wd.arr{_, s, _, _} _:
       Some{Wd.num{s}}
-    case Op.count{} Wd.arr{_, _, k} _:
+    case Op.count{} Wd.arr{_, _, k, _} _:
       Some{Number.wd(Number.u32{U32.from_nat(Flat.size(k))})}
     case Op.arr{} Wd.adr{a} Wd.num{n}:
       Flat.whole(a, n)
     case Op.num{} Wd.u32{w} _:
       Some{Wd.num{U32.to_nat(U32{w})}}
+    case Op.u32_of_num{} Wd.num{+n} _:
+      Op.u32.of(Nat.is_eq(U32.to_nat(U32.from_nat(n)), n), U32.from_nat(n))
+    case Op.share{} +w _:
+      Op.fit(Wd.is_value(w), Wd.with_u(w, False{}))
+    case Op.keep{} +w +v:
+      Op.fit(Wd.is_value(w) && Wd.is_value(v), Wd.with_u(w, Wd.u(w) && Wd.u(v)))
+    case Op.own{} +w +v:
+      Op.fit(Wd.has_room(w) && Wd.is_value(v), Wd.with_u(w, Wd.u(w) || Wd.u(v)))
+    case Op.fresh{} +w _:
+      Op.fit(Wd.has_room(w), Wd.with_u(w, True{}))
     case _ _ _:
       None{}
 
@@ -1363,7 +1437,7 @@ def Mem.load.if(ok: Bool, m: List<&2, Wd>, a: Nat) -> Maybe<&2, Wd>:
 
 def Mem.load(m: List<&2, Wd>, pages: Nat, w: Wd, i: Nat) -> Maybe<&2, Wd>:
   match w:
-    case Wd.ptr{_, _, a}:
+    case Wd.ptr{_, _, a, _}:
       +b = Nat.add(i, a)
       Mem.load.if(Mem.has(b, pages), m, b)
     case Wd.adr{a}:
@@ -1437,8 +1511,8 @@ def Exp.load.run(m: List<&2, Wd>, pages: Nat, w: Maybe<&2, Wd>, i: Nat) -> Maybe
 
 def Exp.field.if(ok: Bool, m: List<&2, Wd>, pages: Nat, w: Wd, i: Nat) -> Maybe<&2, Wd>:
   match ok w:
-    case True{} Wd.ptr{t, d, a}:
-      Mem.load(m, pages, Wd.ptr{t, d, a}, i)
+    case True{} Wd.ptr{t, d, a, u}:
+      Mem.load(m, pages, Wd.ptr{t, d, a, u}, i)
     case True{} w0:
       Wd.part(w0, i)
     case False{} _:
@@ -1571,7 +1645,7 @@ def Cell.fits(t: Cell, +n: Nat, ws: List<&2, Wd>) -> Bool:
 def State.cell.if(ok: Bool, +t: Cell, +ws: List<&2, Wd>, +h: Nat, m: List<&2, Wd>, gs: List<&2, Wd>, pages: Nat, max: Nat, oks: List<&2, Bool>) -> Made:
   match ok:
     case True{}:
-      Made{Wd.ptr{t, Cell.is_data(t, ws), h}, State{Mem.put(ws, m, h), Con{Wd.adr{Nat.add(List.length(&2, Wd, ws), h)}, gs}, pages, max, oks}}
+      Made{Wd.ptr{t, Cell.is_data(t, ws), h, True{}}, State{Mem.put(ws, m, h), Con{Wd.adr{Nat.add(List.length(&2, Wd, ws), h)}, gs}, pages, max, oks}}
     case False{}:
       Made.wrong{}
 
@@ -1925,7 +1999,7 @@ def Wd.plus(w: Maybe<&2, Wd>, i: Nat) -> Maybe<&2, Nat>:
   match w:
     case Some{Wd.adr{a}}:
       Some{Nat.add(i, a)}
-    case Some{Wd.ptr{_, _, a}}:
+    case Some{Wd.ptr{_, _, a, _}}:
       Some{Nat.add(i, a)}
     case _:
       None{}
@@ -2256,7 +2330,7 @@ def Program.run(+n: Nat, +p: Program, i: List<&2, Word(8n)>, rs: List<&2, List<&
 # a code may have the constant w
 def Wd.is_const(w: Wd) -> Bool:
   match w:
-    case Wd.ptr{Cell.ctor{_, +n}, _, a}:
+    case Wd.ptr{Cell.ctor{_, +n}, _, a, _}:
       Nat.is_lt(0n, n) && Nat.is_lt(n, 16n) && Nat.fits8(a)
     case Wd.hdr{n, _}:
       Nat.is_le(n, Cell.limit())
@@ -2264,7 +2338,7 @@ def Wd.is_const(w: Wd) -> Bool:
       False{}
     case Wd.raw{_}:
       False{}
-    case Wd.arr{_, _, _}:
+    case Wd.arr{_, _, _, _}:
       False{}
     case Wd.flat{_, _}:
       False{}

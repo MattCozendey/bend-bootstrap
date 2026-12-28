@@ -502,6 +502,7 @@ sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Tru
         (Runs B unknownOf (bytes r) ∧ Runs B (hasOf (sideOf value) k (usedBy (bookAfter before)) (bookAfter before)) (Form.bool false))) ∧
     (∀ before edits ks rs, before.length + edits.length + 3 < 2 ^ 32 → (∀ q ∈ before ++ edits, q.head? ≠ some (letter 'H')) →
       Runs B (apartOf (bookAfter before) ks) (Form.bool true) →
+      (∃ b, ∀ xs ys, edits = xs ++ ys → Runs B (Work.foundOf (bookAfter (before ++ xs))) b) →
       (∀ k ∈ ks, ∃ m, ∀ xs ys, edits = xs ++ ys → Runs B (defOf k (bookAfter (before ++ xs))) m) →
       Serves B w (before ++ [letter 'C'] :: (edits ++ [[letter 'C'], [letter 'W']])) rs →
       ∃ r ∈ rs.getLast?, ∃ ms, Runs B (madeReply ms) (bytes r) ∧ Runs B (newOf serverFuel ms ks (bookAfter before)) (Form.bool true)) := by
@@ -548,7 +549,7 @@ sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Tru
     rw [Nat.add_sub_cancel' (by omega)]
     exact to_plain (pars_app (pars_app (pars_app (pars_app .refl pt) .refl) .refl) .refl) (key h) plain_texts
   refine ⟨fun before after rs h once last sm => ?_, fun before nh => ?_, fun before quiet value k rs hl nh hq h => ?_,
-    fun before edits ks rs hl nh apart keep h => ?_⟩
+    fun before edits ks rs hl nh apart found keep h => ?_⟩
   · have P := pars_trans (pars_app .refl (then_pars (after := after) hB' cl hb hV)) (key h)
     have hd := are_done cl hb hV (rs := rs)
     rw [decide_eq_true (p := ∃ r ∈ rs.getLast?, r.head? = some 77) last] at hd
@@ -596,7 +597,7 @@ sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Tru
   · have p := more h (by simp only [List.length_append, List.length_cons, List.length_nil]; omega)
     obtain ⟨r, hr⟩ := some_last h
     obtain ⟨g, hg⟩ := Work.keep_of cl hb (fun d (m : d ∈ existsVersion) => Law.holds h7 d (by simp [workLaw, m])) hV
-      (fun q hq => nh q (by simp [hq])) keep
+      (fun q hq => nh q (by simp [hq])) found keep
     obtain ⟨-, ms, v, r1, r2, r3⟩ := Work.work_law hc h7 (has_nat hT cl (n := t - (before ++ [letter 'C'] :: (edits ++ [[letter 'C'], [letter 'W']])).length)) hn
       (no_halt cl hb hV fun q hq => nh q (by simp [hq])) (apart.pars cl) hg
     have pr := pars_trans (pars_app .refl (pars_trans (pars_app .refl (Work.again_pars hB' cl hb hV)) p)) (last_pars cl hb hV hr)

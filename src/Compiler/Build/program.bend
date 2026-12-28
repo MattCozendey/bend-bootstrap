@@ -41,8 +41,8 @@ def Start.blocks(kn: Bd.Known) -> List<&2, Fl.Block>:
 # those of the side s of the def d
 def Def.blocks(kn: Bd.Known, s: Nt.Side, +d: Bk.Def) -> List<&2, Fl.Block>:
   match kn:
-    case Bd.Known{n, sg, +ifs, _}:
-      Opt.blocks(Bd.Def.opt(s, n, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d))
+    case Bd.Known{n, sg, +ifs, fd}:
+      Opt.blocks(Bd.Def.opt(s, n, fd, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d))
 
 def Part.con(d: Maybe<&2, Bk.Def>, h: Nt.Home, s: Nt.Side, kn: Bd.Known, ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
   match d:
@@ -130,6 +130,8 @@ def Op.homes(o: Fl.Op, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
       r
     case Fl.Op.pick{_, _, _, x, y}:
       Atom.homes(x, Atom.homes(y, r))
+    case Fl.Op.whole{x}:
+      Atom.homes(x, r)
 
 def Code.homes(c: Fl.Code, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match c:

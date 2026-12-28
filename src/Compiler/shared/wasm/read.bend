@@ -95,6 +95,8 @@ def skip.mask(k: C.Mask, +m: List<&2, Word(8n)>) -> Skips(C.Mask.bytes(k, m), m)
       (5n, K.add.comm(5n, len(m)))
     case C.Mask.no_data{}:
       (6n, K.add.comm(6n, len(m)))
+    case C.Mask.no_u{}:
+      (6n, K.add.comm(6n, len(m)))
 
 # Steps of the decoder
 # --------------------

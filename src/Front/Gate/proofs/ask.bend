@@ -215,8 +215,8 @@ def mode.need(+ds: Tr.Defs(), +es: Tr.Defs(), +sealed: Bool, +ls: F.Links, +need
 
 def try.good(+t: A.Try, +sealed: Bool, +js: A.Names(), +ds: Tr.Defs(), +es: Tr.Defs(), +ls: F.Links, m: Mode<ds, es, sealed, ls>, al: Gr.All(Left.js(A.Try.left(t, sealed, js, F.Defs.shelf(ds), ls)), es)) -> Gr.All(js, es):
   match t:
-    case A.Try{+n, +more}:
-      need.good(A.Need.of(n, sealed, js, ls), more, js, ds, es, mode.need(ds, es, sealed, ls, A.Need.number(n, js, ls), m), al)
+    case A.Try{+n, +more, +first}:
+      need.good(A.Need.of(n, sealed, first, js, ls), more, js, ds, es, mode.need(ds, es, sealed, ls, A.Need.pick(n, sealed, first, js, ls), m), al)
 
 def then.good(l: A.Left, -next: A.Names() -> Bool -> A.Names(), -ds: Tr.Defs(), e: {A.Left.then(l, next) == Nil{} : A.Names()}, g: @js: A.Names() -> @b: Bool -> {next(js, b) == Nil{} : A.Names()} -> Gr.All(js, ds)) -> Gr.All(Left.js(l), ds):
   match l:
@@ -245,20 +245,12 @@ def is_nil(js: A.Names()) -> Bool:
     case Con{_, _}:
       False{}
 
-def if.good(js: A.Names(), -rest: A.Names(), -X: Type, -Y: Type, e: {A.Groups.if(js, u => rest) == Nil{} : A.Names()}, a: {js == Nil{} : A.Names()} -> X, b: {rest == Nil{} : A.Names()} -> Y) -> Sigma<X, _ => Y>:
+def if.good(js: A.Names(), -rest: A.Names(), -X: Type, -Y: Type, e: {A.Names.if(js, u => rest) == Nil{} : A.Names()}, a: {js == Nil{} : A.Names()} -> X, b: {rest == Nil{} : A.Names()} -> Y) -> Sigma<X, _ => Y>:
   match js:
     case Nil{}:
       (a({==}), b(e))
     case Con{+k, +r}:
       K.ff(Sigma<X, _ => Y>, Equal.cong(A.Names(), Bool, l => is_nil(l), Con{k, r}, Nil{}, e))
-
-# the names of the groups
-def Named(gs: List<&2, A.Names()>) -> A.Names():
-  match gs:
-    case Nil{}:
-      Nil{}
-    case Con{js, rest}:
-      List.append(&2, Tr.Name(), js, Named(rest))
 
 # the names that are sealed and those that are not are all names
 def keep.good(b: Bool, +k: Tr.Name(), -js: A.Names(), -ks: A.Names(), -rest: A.Names(), -ds: Tr.Defs(), g: Gr.All(js, ds) -> Gr.All(ks, ds) -> Gr.All(rest, ds),
@@ -278,46 +270,28 @@ def part.good(js: A.Names(), +ls: F.Links, -ds: Tr.Defs(), x: Gr.All(A.Names.par
     case Con{+k, +rest}:
       keep.good(F.Link.is_sealed(F.Links.get(k, ls)), k, A.Names.part(rest, False{}, ls), A.Names.part(rest, True{}, ls), rest, ds, a => b => part.good(rest, ls, ds, a, b), x, y)
 
-def parts.join(+js: A.Names(), -ks: A.Names(), +ls: F.Links, -ds: Tr.Defs(),
-  p: Sigma<Gr.All(A.Names.part(js, False{}, ls), ds), _ => Sigma<Gr.All(A.Names.part(js, True{}, ls), ds), _ => Gr.All(ks, ds)>>) -> Gr.All(List.append(&2, Tr.Name(), js, ks), ds):
-  (a, p) = p
-  (b, c) = p
-  Gr.all.join(js, ks, ds, part.good(js, ls, ds, a, b), c)
+def parts.join(js: A.Names(), +ls: F.Links, -ds: Tr.Defs(), p: Sigma<Gr.All(A.Names.part(js, False{}, ls), ds), _ => Gr.All(A.Names.part(js, True{}, ls), ds)>) -> Gr.All(js, ds):
+  (a, b) = p
+  part.good(js, ls, ds, a, b)
 
-def groups.good(gs: List<&2, A.Names()>, +ds: Tr.Defs(), +ls: F.Links, e: {A.Groups.left(gs, F.Defs.shelf(ds), ls) == Nil{} : A.Names()}) -> Gr.All(Named(gs), ds):
-  match gs:
-    case Nil{}:
-      Unit{}
-    case Con{+js, +rest}:
-      +x = F.Defs.shelf(ds)
-      +no = A.Names.part(js, False{}, ls)
-      +ye = A.Names.part(js, True{}, ls)
-      parts.join(js, Named(rest), ls, ds, if.good(A.Part.left(False{}, js, x, ls), A.Groups.if(A.Part.left(True{}, js, x, ls), u => A.Groups.left(rest, x, ls)), Gr.All(no, ds), Sigma<Gr.All(ye, ds), _ => Gr.All(Named(rest), ds)>, e,
-        y => go.good(6n, A.Try{0n, 0}, False{}, no, ds, ds, ls, Mode.same{{==}}, y),
-        z => if.good(A.Part.left(True{}, js, x, ls), A.Groups.left(rest, x, ls), Gr.All(ye, ds), Gr.All(Named(rest), ds), z,
-          y => go.good(6n, A.Try{0n, 0}, True{}, ye, ds, ds, ls, Mode.same{{==}}, y), w => groups.good(rest, ds, ls, w))))
+def parts.good(+js: A.Names(), +ds: Tr.Defs(), +ls: F.Links, e: {A.Parts.left(js, F.Defs.shelf(ds), ls) == Nil{} : A.Names()}) -> Gr.All(js, ds):
+  +x = F.Defs.shelf(ds)
+  +no = A.Names.part(js, False{}, ls)
+  +ye = A.Names.part(js, True{}, ls)
+  parts.join(js, ls, ds, if.good(A.Part.left(False{}, js, x, ls, A.Need.whole(js)), A.Part.left(True{}, js, x, ls, A.Need.whole(js)), Gr.All(no, ds), Gr.All(ye, ds), e,
+    y => go.good(6n, A.Try{0n, 0, A.Need.whole(js)}, False{}, no, ds, ds, ls, Mode.same{{==}}, y), z => go.good(6n, A.Try{0n, 0, A.Need.whole(js)}, True{}, ye, ds, ds, ls, Mode.same{{==}}, z)))
 
-def named.put(ends: Bool, -k: Tr.Name(), gs: List<&2, A.Names()>) -> {Named(A.Groups.put(ends, k, gs)) == Con{k, Named(gs)} : A.Names()}:
-  match ends gs:
-    case True{} _:
-      {==}
-    case False{} Nil{}:
-      {==}
-    case False{} Con{_, _}:
-      {==}
-
-def named(ds: Tr.Defs()) -> {Named(A.Groups.of(ds)) == Sl.Defs.names(ds) : A.Names()}:
+def names(ds: Tr.Defs()) -> {A.Defs.names(ds) == Sl.Defs.names(ds) : A.Names()}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, _, _, _}, +rest}:
-      Equal.trans(A.Names(), Named(A.Groups.put(A.Name.ends(k), k, A.Groups.of(rest))), Con{k, Named(A.Groups.of(rest))}, Con{k, Sl.Defs.names(rest)},
-        named.put(A.Name.ends(k), k, A.Groups.of(rest)), Equal.cong(A.Names(), A.Names(), l => Con{k, l}, Named(A.Groups.of(rest)), Sl.Defs.names(rest), named(rest)))
+      Equal.cong(A.Names(), A.Names(), l => Con{k, l}, A.Defs.names(rest), Sl.Defs.names(rest), names(rest))
 
-def new.good(b: Bool, +ds: Tr.Defs(), +ls: F.Links, +n: {F.Defs.are_new(ds, Nm.Trie.empty{}) == b : Bool}, e: {A.Book.if(b, u => A.Groups.left(A.Groups.of(ds), F.Defs.shelf(ds), ls)) == Nil{} : A.Names()}) -> Gr.Good(ds):
+def new.good(b: Bool, +ds: Tr.Defs(), +ls: F.Links, +n: {F.Defs.are_new(ds, Nm.Trie.empty{}) == b : Bool}, e: {A.Book.if(b, u => A.Parts.left(A.Defs.names(ds), F.Defs.shelf(ds), ls)) == Nil{} : A.Names()}) -> Gr.Good(ds):
   match b:
     case True{}:
-      (Gr.good.go(ds, ds, 0n, n, {==}, (%named(ds) : Gr.All(_, ds); groups.good(A.Groups.of(ds), ds, ls, e))), Gr.distinct(ds, n))
+      (Gr.good.go(ds, ds, 0n, n, {==}, (%names(ds) : Gr.All(_, ds); parts.good(A.Defs.names(ds), ds, ls, e))), Gr.distinct(ds, n))
     case False{}:
       K.ff(Gr.Good(ds), Equal.cong(A.Names(), Bool, l => is_nil(l), [X.Bytes.of("two defs of one name")], Nil{}, e))
 

@@ -38,8 +38,8 @@ def fns.row(t: Nm.Trie<Ob.Place>, p: Ob.Place, +s: Nt.Side, +u: Nat, +l: Lk.Link
 
 def label.is(+h: U32, +k: Fa.Name(), +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Lk.Label.number(h, k, Lk.Linked.labels(l)) == Lk.Label.number(h, k, Lk.Linked.labels(m)) : U32}:
   +c = Lk.Label.cell(h)
-  %Fa.twins.at(l, m, q, c) : {Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(33554432, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(l)), k, 64)) == Lk.Label.index.if(Lk.Uses.is_first(_, k), U32.or(33554432, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(m)), k, 64)) : U32}
-  %Fa.twins.others(l, m, q) : {Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(33554432, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(l)), k, 64)) == Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(33554432, c), u => Lk.Label.index(_, k, 64)) : U32}
+  %Fa.twins.at(l, m, q, c) : {Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(4194304, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(l)), k, 0)) == Lk.Label.index.if(Lk.Uses.is_first(_, k), U32.or(4194304, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(m)), k, 0)) : U32}
+  %Fa.twins.others(l, m, q) : {Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(4194304, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(l)), k, 0)) == Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(4194304, c), u => Lk.Label.index(_, k, 0)) : U32}
   {==}
 
 def kind.row(t: Nm.Trie<Ob.Place>, p: Ob.Place, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Row.at(U32, p, Lk.Table.kinds(t, Lk.Linked.labels(l)), 0) == Ob.Row.at(U32, p, Lk.Table.kinds(t, Lk.Linked.labels(m)), 0) : U32}:
@@ -100,8 +100,18 @@ def parts.is(ps: List<&2, Ob.Part>, +o: Ob.Obj, +l: Lk.Linked, +m: Lk.Linked, +q
       {==}
     case Con{Ob.Part.byte{+b}, +rest}:
       parts.is(rest, o, l, m, q, By.Put(b, r))
+    case Con{Ob.Part.two{+y}, +rest}:
+      parts.is(rest, o, l, m, q, By.Put(y, By.Put(U32.shrn(y, 8n), r)))
+    case Con{Ob.Part.three{+y}, +rest}:
+      parts.is(rest, o, l, m, q, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, 16n), r))))
+    case Con{Ob.Part.half{+y0, +y1, +y2, +y3}, +rest}:
+      parts.is(rest, o, l, m, q, Ob.Four(y3, Ob.Four(y2, Ob.Four(y1, Ob.Four(y0, r)))))
+    case Con{Ob.Part.pair{+y0, +y1}, +rest}:
+      parts.is(rest, o, l, m, q, Ob.Four(y1, Ob.Four(y0, r)))
     case Con{Ob.Part.four{+w}, +rest}:
       parts.is(rest, o, l, m, q, Ob.Four(w, r))
+    case Con{Ob.Part.eight{+a, +b, +c, +d, +e, +f, +g, +h}, +rest}:
+      parts.is(rest, o, l, m, q, Ob.Four(h, Ob.Four(g, Ob.Four(f, Ob.Four(e, Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, r)))))))))
     case Con{Ob.Part.fn{+s, +p, +u}, +rest}:
       Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), r)), parts.is(rest, o, l, m, q, Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)),
         Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(n, r)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), fn.is(o, s, p, u, l, m, q)))

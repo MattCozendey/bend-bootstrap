@@ -30,6 +30,10 @@ import ../Recode/impl.bend as Rc
 def Rt.done() -> Nat:
   0n
 
+# the output of v, then the end with a status (Rt.Fun.output)
+def Rt.output() -> Nat:
+  27n
+
 # Flow's Code.norm of a word that is no constructor, or none; and the pair that
 # a constructor is, or none
 def Rt.norm() -> Nat:
@@ -65,8 +69,15 @@ def Rt.box(s: Nt.Special) -> Nat:
       41n
 
 # collect, and go on with a function of n words
-def Rt.collect(n: Nat) -> Nat:
-  Nat.add(42n, n)
+def Rt.collect.if(few: Bool, +n: Nat) -> Nat:
+  match few:
+    case True{}:
+      Nat.add(42n, n)
+    case False{}:
+      Nat.add(86n, n)
+
+def Rt.collect(+n: Nat) -> Nat:
+  Rt.collect.if(Nat.is_lt(n, 25n), n)
 
 # the head and the tail of a list; the list of a value and a list
 def Rt.head() -> Nat:
@@ -371,7 +382,7 @@ def Exp.u32(x: U32) -> Nt.Exp:
 # a constructor of the name and of the number of fields that e has
 def Exp.tree(+e: Nt.Exp) -> Nt.Exp:
   Exp.arr(e, Nt.Exp.if{Nt.Test.rel{Nt.Rel.eq{}}, Exp.one(Nt.Op.count{}, e), Exp.u32(1),
-    Nt.Exp.imm{Nt.Wd.ptr{Nt.Cell.ctor{Name.leaf(), 1n}, True{}, 0n}}, Nt.Exp.imm{Nt.Wd.ptr{Nt.Cell.ctor{Name.node(), 2n}, True{}, 0n}}}, e)
+    Nt.Exp.imm{Nt.Wd.ptr{Nt.Cell.ctor{Name.leaf(), 1n}, True{}, 0n, False{}}}, Nt.Exp.imm{Nt.Wd.ptr{Nt.Cell.ctor{Name.node(), 2n}, True{}, 0n, False{}}}}, e)
 
 # what the test for a constructor k looks at in place of e, for its name (Tree.named). An array
 # has the name of its constructor, whatever number of fields the test asks for
@@ -437,12 +448,16 @@ def Prim.grows(p: Nt.Prim) -> Bool:
     case _:
       False{}
 
+# the end with no memory, as Rt.output gives it: so a runtime may take it over
+def Ins.memory() -> Nt.Ins:
+  Nt.Ins.jump{Nt.Fn.rt{Rt.output()}, [Nt.Exp.imm{Nt.Wd.ctor{Pg.Program.name.nil()}}, Nt.Exp.imm{Nt.Wd.adr{0n}}, Nt.Exp.imm{Nt.Wd.num{0n}}, Nt.Exp.imm{Nt.Status.memory()}]}
+
 # c, after the number in the local l: a Nat that no word holds is a term that no
 # memory holds
 def Prim.ins(grows: Bool, l: Nat, c: Nt.Ins) -> Nt.Ins:
   match grows:
     case True{}:
-      Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Exp.any(), Nt.Ins.ret{Nt.Exp.imm{Nt.Status.memory()}}, c}
+      Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Exp.any(), Ins.memory(), c}
     case False{}:
       c
 
@@ -453,6 +468,12 @@ def Ctor.ins(t: Tree, +k: List<&2, Word(8n)>, es: List<&2, Nt.Exp>, c: Nt.Ins) -
       Nt.Ins.call{Rt.node(), es, c}
     case _:
       Ctor.special(Nt.Special.of(k), k, es, c)
+
+# Op.whole of the word x, in the locals l (the pair of its components of the quantity Q1, when x is
+# a pair of the quantity Q2) and 1 + l (the value)
+def Whole.ins(+x: Nt.Exp, +l: Nat, c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.cell{Nt.Cell.pair{Bk.Quan.Q1{}}, Con{Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, x, Exp.any(), Nt.Exp.load{x, 0n}, x}, Con{Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, x, Exp.any(), Nt.Exp.load{x, 1n}, x}, Nil{}}},
+    Nt.Ins.let{Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, x, Exp.any(), Nt.Exp.loc{l}, x}, c}}
 
 # l: the local that o binds
 def Op.ins(o: Fl.Op, +env: Env, +l: Nat, c: Nt.Ins) -> Nt.Ins:
@@ -472,6 +493,8 @@ def Op.ins(o: Fl.Op, +env: Env, +l: Nat, c: Nt.Ins) -> Nt.Ins:
       Nt.Ins.let{Nt.Exp.op{Nt.Op.prim{p}, Atom.exp(env, a), Atom.exp(env, b)}, Prim.ins(Prim.grows(p), l, c)}
     case Fl.Op.pick{r, a, b, x, y}:
       Nt.Ins.let{Nt.Exp.if{Nt.Test.rel{r}, Atom.exp(env, a), Atom.exp(env, b), Atom.exp(env, x), Atom.exp(env, y)}, c}
+    case Fl.Op.whole{x}:
+      Whole.ins(Atom.exp(env, x), l, c)
 
 # the fields of the constructor k at the local l: loads, or locals when k can
 # be a number
@@ -604,6 +627,8 @@ def Write.call(x: Fl.Atom, +env: Env, a: Fl.Atom, i: Fl.Atom, v: Fl.Atom, c: Nt.
 # the instructions of c, with the environment env, the frame k and n locals
 def Code.gen(c: Fl.Code, +env: Env, +k: Nt.Exp, +n: Nat) -> Gen:
   match c:
+    case Fl.Code.op{Fl.Op.whole{x}, c2}:
+      Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{1n+n}), k, 2n+n), 2n, d => Whole.ins(Atom.exp(env, x), n, d))
     case Fl.Code.op{+o, c2}:
       Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(o), d => Op.ins(o, env, n, d))
     case Fl.Code.push{f, +as, c2}:
@@ -932,22 +957,29 @@ def Fn.num(f: Nt.Fn) -> Nat:
     case Nt.Fn.rt{u}:
       u
 
-def Code.frames(c: Fl.Code, us: List<&2, Nat>) -> List<&2, Nat>:
-  match c:
-    case Fl.Code.op{_, d}:
-      Code.frames(d, us)
-    case Fl.Code.push{f, _, d}:
-      Con{Fn.num(f), Code.frames(d, us)}
-    case Fl.Code.data{_, d}:
-      Code.frames(d, us)
-    case Fl.Code.norm{_, d}:
-      Code.frames(d, us)
-    case Fl.Code.arm{_, _, _, h, _, m}:
-      Code.frames(h, Code.frames(m, us))
-    case Fl.Code.test{_, _, _, h, m}:
-      Code.frames(h, Code.frames(m, us))
-    case _:
+# z: how deep it reads. A code deeper than that is no walk, which is far less deep, so it gives
+# more frames than a walk has
+def Code.frames(z: Nat, c: Fl.Code, us: List<&2, Nat>) -> List<&2, Nat>:
+  match z c:
+    case 0n _:
+      [0n, 0n, 0n]
+    case 1n+p Fl.Code.op{_, d}:
+      Code.frames(p, d, us)
+    case 1n+p Fl.Code.push{f, _, d}:
+      Con{Fn.num(f), Code.frames(p, d, us)}
+    case 1n+p Fl.Code.data{_, d}:
+      Code.frames(p, d, us)
+    case 1n+p Fl.Code.norm{_, d}:
+      Code.frames(p, d, us)
+    case 1n+(+p) Fl.Code.arm{_, _, _, h, _, m}:
+      Code.frames(p, h, Code.frames(p, m, us))
+    case 1n+(+p) Fl.Code.test{_, _, _, h, m}:
+      Code.frames(p, h, Code.frames(p, m, us))
+    case _ _:
       us
+
+def Walk.depth() -> Nat:
+  32n
 
 # where the frame of a size goes with one that is no number
 def Code.other(c: Fl.Code) -> Nt.Fn:
@@ -992,7 +1024,7 @@ def Walk.sure(+t: Walk, h: Nt.Home, bs: List<&2, Fl.Block>, b: Fl.Block) -> Walk
 def Walk.of(+h: Nt.Home, +bs: List<&2, Fl.Block>, +b: Fl.Block) -> Walk:
   match b:
     case Fl.Block{f, w, n, +c}:
-      Walk.sure(Walk.guess(n, Code.frames(c, Nil{}), bs), h, bs, Fl.Block{f, w, n, c})
+      Walk.sure(Walk.guess(n, Code.frames(Walk.depth(), c, Nil{}), bs), h, bs, Fl.Block{f, w, n, c})
 
 def Blocks.home(bs: List<&2, Fl.Block>) -> Nt.Home:
   match bs:
@@ -1089,6 +1121,8 @@ def Op.atoms(o: Fl.Op) -> List<&2, Fl.Atom>:
       [a, b]
     case Fl.Op.pick{_, a, b, x, y}:
       [a, b, x, y]
+    case Fl.Op.whole{x}:
+      [x]
 
 def Op.on(o: Fl.Op, +as: List<&2, Fl.Atom>) -> Fl.Op:
   match o:
@@ -1106,6 +1140,8 @@ def Op.on(o: Fl.Op, +as: List<&2, Fl.Atom>) -> Fl.Op:
       Fl.Op.prim{p, Atoms.nth(as, 0n), Atoms.nth(as, 1n)}
     case Fl.Op.pick{r, _, _, _, _}:
       Fl.Op.pick{r, Atoms.nth(as, 0n), Atoms.nth(as, 1n), Atoms.nth(as, 2n), Atoms.nth(as, 3n)}
+    case Fl.Op.whole{_}:
+      Fl.Op.whole{Atoms.nth(as, 0n)}
 
 # r atoms, the levels from n on
 def Locs.from(r: Nat, +n: Nat) -> List<&2, Fl.Atom>:
@@ -1730,7 +1766,7 @@ def Exp.num(e: Nt.Exp) -> Nt.Exp:
 
 # Array.new, in one step when the array can be flat. c: its code; d: c after one more local
 def New.fast(c: Nt.Ins, d: Nt.Ins) -> Nt.Ins:
-  If(Nt.Test.nil{}, Exp.when(Nt.Test.num{Nt.Num.nat{}}, Nt.Exp.loc{1n}, Exp.any(), Exp.when(Test.less(), Nt.Exp.loc{1n}, Exp.nat(23n), Exp.kept(Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}}))), c,
+  If(Nt.Test.nil{}, Exp.when(Nt.Test.num{Nt.Num.nat{}}, Nt.Exp.loc{1n}, Exp.any(), Exp.when(Test.less(), Nt.Exp.loc{1n}, Exp.nat(24n), Exp.kept(Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}}))), c,
     Nt.Ins.call{Rt.array.new(), [Nt.Exp.loc{1n}, Nt.Exp.loc{2n}], If(Nt.Test.none{}, Nt.Exp.loc{4n}, d, Ins.give(Nt.Exp.loc{4n}, Nt.Exp.loc{3n}))})
 
 def Fun.fast(b: Fl.Block) -> Nt.Fun:

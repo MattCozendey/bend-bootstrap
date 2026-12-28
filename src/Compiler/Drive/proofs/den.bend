@@ -20,6 +20,7 @@ import ../../Face/impl.bend as Fc
 import ../../Flat/impl.bend as Fa
 import ../../Prims/impl.bend as Pm
 import ../../Build/impl.bend as Bd
+import ../../Build/proofs/whole.bend as Bw
 import ../impl.bend as Dr
 
 # Constructors of K
@@ -298,30 +299,45 @@ def Ents.hole(es: List<&2, Dr.Ent>) -> Bool:
     case _:
       False{}
 
+# the m entries of es, the last one first; one that es does not have is the empty one
+def Ix.list(+es: Dr.Ix, m: Nat) -> List<&2, Dr.Ent>:
+  match m:
+    case 0n:
+      Nil{}
+    case 1n+(+p):
+      Con{Maybe.default(&2, Dr.Ent, Dr.Ix.get(es, p), Dr.Ent.none()), Ix.list(es, p)}
+
+# the entry e of the name p is right for n values; k: whether the names before it are, for
+# the values that it leaves
+def Ent.right(e: Maybe<&2, Dr.Ent>, +es: Dr.Ix, +p: Nat, +n: Nat, k: Nat -> Bool) -> Bool:
+  match e:
+    case Some{Dr.Ent{Some{Fl.Atom.loc{+j}}, Dr.Node.any{}, _, None{}}}:
+      Bool.and(Nat.is_eq(n, 1n+j), k(j))
+    case Some{Dr.Ent{None{}, nd, +so, None{}}}:
+      Bool.and(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{es, p, n})), k(n))
+    case _:
+      False{}
+
 # es has m names for n values, each value once and in their order; a name that is no
 # value of the block is not built, and its sort is the one that its node has
-def Ents.are_right(es: List<&2, Dr.Ent>, m: Nat, +n: Nat) -> Bool:
-  match es m:
-    case Nil{} 0n:
+def Ents.are_right(+es: Dr.Ix, m: Nat, +n: Nat) -> Bool:
+  match m:
+    case 0n:
       Nat.is_eq(n, 0n)
-    case Con{Dr.Ent{Some{Fl.Atom.loc{+j}}, Dr.Node.any{}, _, None{}}, rest} 1n+p:
-      Bool.and(Nat.is_eq(n, 1n+j), Ents.are_right(rest, p, j))
-    case Con{Dr.Ent{None{}, nd, +so, None{}}, +rest} 1n+(+p):
-      Bool.and(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{rest, p, n})), Ents.are_right(rest, p, n))
-    case _ _:
-      False{}
+    case 1n+(+p):
+      Ent.right(Dr.Ix.get(es, p), es, p, n, j => Ents.are_right(es, p, j))
 
 # the table t is right for a block that gets the values env; hole: the block does
 # not know the first one
 def Tab.fits(hole: Bool, t: Dr.Tab, +env: Fl.Val) -> Bool:
   match t:
-    case Dr.Tab{+es, m, +n}:
-      Bool.and(Bool.or(Bool.not(hole), Ents.hole(es)), Bool.and(Ents.are_right(es, m, n), Bool.and(Nat.is_eq(n, Fl.Val.length(env)), Ents.fit(es, env))))
+    case Dr.Tab{+es, +m, +n}:
+      Bool.and(Bool.or(Bool.not(hole), Ents.hole(Ix.list(es, m))), Bool.and(Ents.are_right(es, m, n), Bool.and(Nat.is_eq(n, Fl.Val.length(env)), Ents.fit(Ix.list(es, m), env))))
 
 def Tab.eval(kd: List<&2, Cd.Def>, t: Dr.Tab, gs: Rho()) -> Rho():
   match t:
-    case Dr.Tab{es, _, _}:
-      Ents.eval(kd, es, gs)
+    case Dr.Tab{es, m, _}:
+      Ents.eval(kd, Ix.list(es, m), gs)
 
 # the values of the list v
 def Rho.of(v: Cd.Val) -> Rho():
@@ -357,13 +373,13 @@ def Env.book(E: Env) -> List<&2, Bk.Def>:
 
 # the program of K
 def Env.defs(E: Env) -> List<&2, Cd.Def>:
-  Nv.Book.code(Env.book(E))
+  Bw.Book.made(Env.book(E))
 
 # what is known of the def d of the book ds, as Build computes it
 def Info.made(d: Maybe<&2, Bk.Def>, +ds: List<&2, Bk.Def>) -> Maybe<&2, Fc.Info>:
   match d:
     case Some{+d0}:
-      Some{Fc.Def.info(d0, u => Nv.Def.code(Nv.Sigs.of(ds), d0), Pm.Prims.at(Bd.Defs.of(ds), Bd.Def.name(d0)))}
+      Some{Fc.Def.info(d0, u => Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), d0), Pm.Prims.at(Bd.Defs.of(ds), Bd.Def.name(d0)))}
     case None{}:
       None{}
 

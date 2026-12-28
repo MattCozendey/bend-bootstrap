@@ -78,11 +78,12 @@ def wholeName : String := place "Program_2f_proofs_2f_whole" "whole"
 def laws : List (String × Term) :=
   [(foundName, «turnsVersion.law__found».2), (readableName, «turnsVersion.readable».2), (wholeName, «turnsVersion.whole_3a_whole».2)]
 
--- the names that are known in B, with those of `ours`: what the walk starts from
+-- the names that are known in B, with those of `ours`: what the walk starts from. No law reaches Defs.keep, of which the theory
+-- has a copy for src/Solver/Gate.lean, so its name is given
 def ourKnown (B : Book) : List (String × String) :=
   let types := laws.foldl (fun r (k, T) => match B.get k with
     | some d => Server.zip T d.T r
-    | none => r) []
+    | none => r) [("Defs.keep", "Solver_2f_spec_3a_Defs.keep")]
   match B.get mainName with
   | some d => Server.zip mainBody d.v types
   | none => types
@@ -357,13 +358,12 @@ theorem _root_.Supersolver.found_whole : found_whole_statement missingWhole := b
   obtain ⟨C, _, hr, hR, _, _, _, hL⟩ := linked hc hB hm hw
   exact Sound.found_whole_of hL hr hR hf
 
--- One def. When a found names the def k, then some defs of the filled book, k among them, are a book that is well typed and
--- live. The other defs need no found
+-- One def. When a found names the def k, then k is well typed and live in the filled book, as Book.WellTyped and Book.Live
+-- ask of it. The defs that it names need a found of their own
 def _root_.Supersolver.found_one_statement (missing : Book → Book → List String) : Prop :=
   ∀ (B S : Book) (w : List UInt8), Book.Sound B → Trusted.missing B = [] → missing B (prune S) = [] → Compiled B S w →
     ∀ (bk : Book) (holes : List String) (bodies : List Term) (k : String), FoundIn B w bk holes bodies k →
-      ∃ ks d, Book.get (part (fill bk holes bodies) ks) k = some d ∧
-        Book.WellTyped (part (fill bk holes bodies) ks) ∧ Book.Live (part (fill bk holes bodies) ks)
+      DefRight (fill bk holes bodies) k
 
 theorem _root_.Supersolver.found_one : found_one_statement missingWhole := by
   intro B S w hc hB hm hw bk holes bodies k hf

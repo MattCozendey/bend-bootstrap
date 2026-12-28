@@ -9,6 +9,7 @@ import ../../Compiler/Link/impl.bend as Lk
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Engine/impl.bend as En
+import ./share.bend as Sh
 
 # Compile server
 # ==============
@@ -172,9 +173,9 @@ def Engine.made(+st: En.Engine) -> List<&2, Made>:
 def Server.step(sv: Server, c: Cmd) -> Turn:
   match sv c:
     case Server{st, rev, ps} Cmd.load{p}:
-      Server.load(Bk.Book.read(p), st, rev, ps)
+      Server.load(Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
     case Server{st, rev, ps} Cmd.upsert{p}:
-      Server.upsert(Bk.Book.read(p), st, rev, ps)
+      Server.upsert(Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
     case Server{st, rev, ps} Cmd.remove{k}:
       Server.changed(En.Engine.edit([Inc.DefDelta.remove{k}], st), rev, ps)
     case Server{st, rev, ps} Cmd.compile{}:

@@ -273,10 +273,17 @@ def Part.end(has: U32, bit: U32, left: U32) -> Bool:
   Bool.or(U32.is_zero(U32.and(has, bit)), U32.is_zero(left))
 
 # the term t, or {==} at an end
+# o with n nodes less: none are left when there are not n. A body that runs out of them is too large, and does not come
+# out: a term cut short, deeper than n or with more successors than NODES, would not be the one that the search checked
+def Out.spend(o: Out, +n: U32) -> Out:
+  match o:
+    case Out{s, ns, inv, +left}:
+      Out{s, ns, inv, Bool.pick(U32, U32.is_lt(left, n), 0, U32.sub(left, n))}
+
 def Out.term(n: Nat, end: Bool, o: Out, +t: U32) -> Out & Bk.Term:
   match n end:
     case 0n _:
-      (o, Bk.Term.Rfl{})
+      (Out.spend(o, 4294967295), Bk.Term.Rfl{})
     case 1n+_ True{}:
       (o, Bk.Term.Rfl{})
     case 1n++p False{}:
@@ -289,4 +296,4 @@ def Out.term(n: Nat, end: Bool, o: Out, +t: U32) -> Out & Bk.Term:
             Out.left(Out & Bk.Term, o, o => +l => Out.on(Out & Bk.Term, Bk.Term, Out.term(p, Part.end(has, 1, l), o, a), o => x =>
               Out.left(Out & Bk.Term, o, o => +l => Out.on(Out & Bk.Term, Bk.Term, Out.term(p, Part.end(has, 2, l), o, b), o => y =>
                 Out.left(Out & Bk.Term, o, o => +l => Out.on(Out & Bk.Term, Bk.Term, Out.term(p, Part.end(has, 4, l), o, c), o => z =>
-                  (o, Term.make(U32.to_nat(kind), t, Quan.of(U32.to_nat(S.Quan.of(m))), k, ks, a, x, y, z)))))))))))
+                  (Out.spend(o, Bool.pick(U32, Bool.and(U32.is_eq(kind, 14), U32.is_lt(NODES(), a)), 4294967295, 0)), Term.make(U32.to_nat(kind), t, Quan.of(U32.to_nat(S.Quan.of(m))), k, ks, a, x, y, z)))))))))))
