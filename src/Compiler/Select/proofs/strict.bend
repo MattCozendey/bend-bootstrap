@@ -117,7 +117,7 @@ def pair.run(+x: Ss.Fix, +n: Nat, +w: Nt.Wd, +c: Ss.Here, +v: Nt.Wd, t1: {Nt.Tes
 def Gives(h: Sf.Given, +z: Fl.Val, +r: Nt.Res) -> Data:
   match h:
     case Sf.Given{+h0, +a, +k}:
-      Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({r == Nt.Res.ret{Sv.Val.cell(z, Rt.Strict.fields()), Ss.Here.state(Ds.Here.with(h0, m))} : Nt.Res}, Gc.And(Ds.Here.keeps(h0, m, a, k), Ds.Here.fields(h0, z, m, Rt.Strict.fields()))))
+      Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({r == Nt.Res.ret{Sv.Val.cell(z, Rt.Strict.fields(), False{}), Ss.Here.state(Ds.Here.with(h0, m))} : Nt.Res}, Gc.And(Ds.Here.keeps(h0, m, a, k), Ds.Here.fields(h0, z, m, Rt.Strict.fields()))))
 
 # with no constructor nothing is written
 def odd.gives(x: Ss.Fix, h: Ss.Here, +live: Ss.Here.live(x, h), +a: Nat, +k: Nat, +r: Nt.Res, e: {r == Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, Ss.Here.state(h)} : Nt.Res}) -> Gives(Sf.Given{h, a, k}, Fl.Val.odd{Rf.Unit.name()}, r):
@@ -154,14 +154,14 @@ def hp.back(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: Sf.Ok(x, h)
 # ---------------
 
 # the word of the constructor k of the fields c
-def pack.word(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Nat) -> {Rf.Pack.word(n, k, d, a) == Sv.Tree.cell(Re.Ctor.tree(n, k, d, xs), a) : Nt.Wd}:
+def pack.word(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Nat) -> {Rf.Pack.word(n, k, d, a) == Sv.Tree.cell(Re.Ctor.tree(n, k, d, xs), a, False{}) : Nt.Wd}:
   match n:
     case 0n:
       {==}
     case 1n+_:
       {==}
 
-def pack.of(c: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +a: Nat) -> {Rf.Pack.of(c, k, a) == Sv.Val.cell(Fl.Norm.of(k, c), a) : Nt.Wd}:
+def pack.of(c: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +a: Nat) -> {Rf.Pack.of(c, k, a) == Sv.Val.cell(Fl.Norm.of(k, c), a, False{}) : Nt.Wd}:
   match c:
     case Some{+vs}:
       pack.word(Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), Re.Val.tree(vs, True{}), a)
@@ -170,7 +170,7 @@ def pack.of(c: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +a: Nat) -> {Rf.Pack.o
 
 # with hp back, only the memory is new
 def ret.back(+m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +c: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>) ->
-  {Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)} == Nt.Res.ret{Sv.Val.cell(Fl.Norm.of(k, c), Rt.Strict.fields()), Hp.State.of(m, r, g)} : Nt.Res}:
+  {Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)} == Nt.Res.ret{Sv.Val.cell(Fl.Norm.of(k, c), Rt.Strict.fields(), False{}), Hp.State.of(m, r, g)} : Nt.Res}:
   %pack.of(c, k, Sf.Place()) : {Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)} == Nt.Res.ret{_, Hp.State.of(m, r, g)} : Nt.Res}
   %Rn.at.self(r) : {Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)} == Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Hp.State.of(m, _, g)} : Nt.Res}
   {==}
@@ -178,9 +178,9 @@ def ret.back(+m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +c: Maybe<&2, Fl.Val>
 def pack.gives(x: Ss.Fix, h: Sf.Given, c: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, -e: Nat, +r1: Nt.Res, eq: {r1 == Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Ss.Here.state(Sf.At(h, m, Sf.Here.top(h)))} : Nt.Res}, says: Sf.Pack.says(x, h, c, m, e)) -> Gives(h, Fl.Norm.of(k, c), r1):
   match h c says:
     case Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, +a, +j} Some{+vs} Tuple{Tuple{lv, Tuple{Tuple{keep, same}, hl}}, _}:
-      (m, (Equal.trans(Nt.Res, r1, Nt.Res.ret{Rf.Pack.of(Some{vs}, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)}, Nt.Res.ret{Sv.Val.cell(Fl.Norm.of(k, Some{vs}), Rt.Strict.fields()), Hp.State.of(m, r, g)}, eq, ret.back(m, r, g, Some{vs}, k)), ((keep, (same, Sh.flats.top(x, m, Hp.Regs.at(r, e), g, new, old, lv))), hl)))
+      (m, (Equal.trans(Nt.Res, r1, Nt.Res.ret{Rf.Pack.of(Some{vs}, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)}, Nt.Res.ret{Sv.Val.cell(Fl.Norm.of(k, Some{vs}), Rt.Strict.fields(), False{}), Hp.State.of(m, r, g)}, eq, ret.back(m, r, g, Some{vs}, k)), ((keep, (same, Sh.flats.top(x, m, Hp.Regs.at(r, e), g, new, old, lv))), hl)))
     case Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, +a, +j} None{} Tuple{lv, Tuple{Tuple{keep, same}, _}}:
-      (m, (Equal.trans(Nt.Res, r1, Nt.Res.ret{Rf.Pack.of(None{}, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)}, Nt.Res.ret{Sv.Val.cell(Fl.Norm.of(k, None{}), Rt.Strict.fields()), Hp.State.of(m, r, g)}, eq, ret.back(m, r, g, None{}, k)), ((keep, (same, Sh.flats.top(x, m, Hp.Regs.at(r, e), g, new, old, lv))), Unit{})))
+      (m, (Equal.trans(Nt.Res, r1, Nt.Res.ret{Rf.Pack.of(None{}, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)}, Nt.Res.ret{Sv.Val.cell(Fl.Norm.of(k, None{}), Rt.Strict.fields(), False{}), Hp.State.of(m, r, g)}, eq, ret.back(m, r, g, None{}, k)), ((keep, (same, Sh.flats.top(x, m, Hp.Regs.at(r, e), g, new, old, lv))), Unit{})))
 
 # the rest of the code after a call that gives r1
 def After(+x: Ss.Fix, +n: Nat, +ls: List<&2, Nt.Wd>, +r1: Nt.Res) -> Nt.Res:
