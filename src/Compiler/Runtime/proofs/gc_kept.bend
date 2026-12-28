@@ -18,8 +18,8 @@ def Fine(+ds: List<&2, A.Blk>, +v: Nt.Wd) -> Data:
 
 # the word v is no array and w is v, or v stands in ds for what w stands for in es
 def Same(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd) -> Data:
-  Sp.Alt(Sp.And({Sp.Wd.is_arr(v) == False{} : Bool}, {w == v : Nt.Wd}), Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Nat, c => Hp.Ex(Nat, j => Hp.Ex(Bool, u => Hp.Ex(Sp.Tree, z =>
-    Sp.And({v == Nt.Wd.arr{a, s, k, u} : Nt.Wd}, Sp.And({w == Nt.Wd.arr{c, j, k, u} : Nt.Wd}, Sp.And(A.Arr(ds, a, s, k, z), A.Arr(es, c, j, k, z))))))))))))
+  Sp.Alt(Sp.And({Sp.Wd.is_arr(v) == False{} : Bool}, {w == v : Nt.Wd}), Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Nat, c => Hp.Ex(Nat, j => Hp.Ex(Bool, u => Hp.Ex(Bool, u2 => Hp.Ex(Sp.Tree, z =>
+    Sp.And({v == Nt.Wd.arr{a, s, k, u} : Nt.Wd}, Sp.And({w == Nt.Wd.arr{c, j, k, u2} : Nt.Wd}, Sp.And(A.Arr(ds, a, s, k, z), A.Arr(es, c, j, k, z)))))))))))))
 
 # each word of an array in the tree stands for a part of an array of ds
 def Valid(xs: Sp.Tree, +ds: List<&2, A.Blk>) -> Data:

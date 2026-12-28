@@ -25,8 +25,8 @@ def marks.put(+lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd, +vs
   match h:
     case Inl{s}:
       Inl{s}
-    case Inr{(+t, (+d, (+a, (+b, (e, (g, (mark, (from, to))))))))}:
-      Inr{(t, (d, (a, (b, (e, (g, (Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put(vs, f, z), a), Nt.Mem.get(f, a), Nt.Wd.fwd{b}, M.get.low(vs, f, z, a, K.le.trans(1n+a, hi, z, to, le)), mark), (from, to))))))))}
+    case Inr{(+t, (+d, (+a, (+b, (+o, (e, (g, (mark, (from, to)))))))))}:
+      Inr{(t, (d, (a, (b, (o, (e, (g, (Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put(vs, f, z), a), Nt.Mem.get(f, a), Nt.Wd.fwd{b}, M.get.low(vs, f, z, a, K.le.trans(1n+a, hi, z, to, le)), mark), (from, to)))))))))}
 
 # a word that is no mark may become one
 def marks.set.go(+c: Nat, +a: Nat, +b: Nat, +f: List<&2, Nt.Wd>, +u: Nt.Wd, q: {Hd.Wd.is_fwd(Nt.Mem.get(f, c)) == False{} : Bool}, +mark: {Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd}, eq: Bool, +e: {Nat.is_eq(c, a) == eq : Bool}) ->
@@ -41,8 +41,8 @@ def marks.set(+lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd, +c:
   match h:
     case Inl{s}:
       Inl{s}
-    case Inr{(+t, (+d, (+a, (+b, (e, (g, (mark, r)))))))}:
-      Inr{(t, (d, (a, (b, (e, (g, (marks.set.go(c, a, b, f, u, q, mark, Nat.is_eq(c, a), {==}), r)))))))}
+    case Inr{(+t, (+d, (+a, (+b, (+o, (e, (g, (mark, r))))))))}:
+      Inr{(t, (d, (a, (b, (o, (e, (g, (marks.set.go(c, a, b, f, u, q, mark, Nat.is_eq(c, a), {==}), r))))))))}
 
 def moves.put(n: Nat, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +a: Nat, +m: List<&2, Nt.Wd>, +b: Nat, +vs: List<&2, Nt.Wd>, +z: Nat, +le: Sp.Le(hi, z), mv: Sm.Moves(n, lo, hi, f, h, a, m, b)) ->
   Sm.Moves(n, lo, hi, Nt.Mem.put(vs, f, z), h, a, m, b):

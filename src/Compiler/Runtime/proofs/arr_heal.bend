@@ -49,7 +49,7 @@ def Fines(+ds: List<&2, A.Blk>, vs: List<&2, Nt.Wd>) -> Data:
 
 # the word v of ds became w of es, which stands for the same
 def Same(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd) -> Data:
-  Sp.Alt(Sp.And(Mk.No.arr(v), {w == v : Nt.Wd}), Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Nat, c => Hp.Ex(Nat, j => Hp.Ex(Bool, u => Hp.Ex(Sp.Tree, z => Sp.And({v == Nt.Wd.arr{a, s, k, u} : Nt.Wd}, Sp.And({w == Nt.Wd.arr{c, j, k, u} : Nt.Wd}, Sp.And(A.Arr(ds, a, s, k, z), A.Arr(es, c, j, k, z))))))))))))
+  Sp.Alt(Sp.And(Mk.No.arr(v), {w == v : Nt.Wd}), Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Nat, c => Hp.Ex(Nat, j => Hp.Ex(Bool, u => Hp.Ex(Bool, u2 => Hp.Ex(Sp.Tree, z => Sp.And({v == Nt.Wd.arr{a, s, k, u} : Nt.Wd}, Sp.And({w == Nt.Wd.arr{c, j, k, u2} : Nt.Wd}, Sp.And(A.Arr(ds, a, s, k, z), A.Arr(es, c, j, k, z)))))))))))))
 
 def Sames(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, vs: List<&2, Nt.Wd>, ns: List<&2, Nt.Wd>) -> Data:
   match vs ns:

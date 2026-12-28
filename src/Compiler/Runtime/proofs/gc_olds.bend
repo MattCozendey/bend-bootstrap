@@ -143,7 +143,7 @@ def same.keep(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd, 
   match h:
     case Inl{Tuple{_, e}}:
       e
-    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+e, _}}}}}}}}}:
+    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+e, _}}}}}}}}}}:
       K.ft({w == v : Nt.Wd}, (%e : {Sp.Wd.is_arr(_) == False{} : Bool}; no))
 
 # the addresses of arrays have few bits
@@ -156,12 +156,12 @@ def same.plain(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +f: Nt.Wd, +max: Nat,
     case Inl{Tuple{_, e}}:
       %Equal.sym(Nt.Wd, w, v, e) : {Sp.Wd.is_plain(_) == True{} : Bool}
       p
-    case Inr{Tuple{_, Tuple{_, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+u, Tuple{+z, Tuple{_, Tuple{e, Tuple{_, g}}}}}}}}}}}:
+    case Inr{Tuple{_, Tuple{_, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{_, Tuple{+u, Tuple{+z, Tuple{_, Tuple{e, Tuple{_, g}}}}}}}}}}}}:
       %Equal.sym(Nt.Wd, w, Nt.Wd.arr{c, j, k, u}, e) : {Sp.Wd.is_plain(_) == True{} : Bool}
       arr.plain(es, f, max, hm, flat, c, j, k, u, z, g)
 
 # neither word has the size of a cell, or both have the same
-def size.arr(t: Nt.Cell, +a: Nat, +s: Nat, +c: Nat, +j: Nat, +k: Nat, +u: Bool) -> {Nt.Op.size.of(t, Nt.Wd.arr{c, j, k, u}) == Nt.Op.size.of(t, Nt.Wd.arr{a, s, k, u}) : Maybe<&2, Nt.Wd>}:
+def size.arr(t: Nt.Cell, +a: Nat, +s: Nat, +c: Nat, +j: Nat, +k: Nat, +u: Bool, +u2: Bool) -> {Nt.Op.size.of(t, Nt.Wd.arr{c, j, k, u2}) == Nt.Op.size.of(t, Nt.Wd.arr{a, s, k, u}) : Maybe<&2, Nt.Wd>}:
   match t:
     case Nt.Cell.ctor{_, _}:
       {==}
@@ -180,10 +180,10 @@ def same.size(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +t: Nt.Cell, +v: Nt.Wd
   match h:
     case Inl{Tuple{_, e}}:
       Equal.cong(Nt.Wd, Maybe<&2, Nt.Wd>, x => Nt.Op.size.of(t, x), w, v, e)
-    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+u, Tuple{_, Tuple{+e1, Tuple{+e2, _}}}}}}}}}}:
+    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+u, Tuple{+u2, Tuple{_, Tuple{+e1, Tuple{+e2, _}}}}}}}}}}}:
       %Equal.sym(Nt.Wd, v, Nt.Wd.arr{a, s, k, u}, e1) : {Nt.Op.size.of(t, w) == Nt.Op.size.of(t, _) : Maybe<&2, Nt.Wd>}
-      %Equal.sym(Nt.Wd, w, Nt.Wd.arr{c, j, k, u}, e2) : {Nt.Op.size.of(t, _) == Nt.Op.size.of(t, Nt.Wd.arr{a, s, k, u}) : Maybe<&2, Nt.Wd>}
-      size.arr(t, a, s, c, j, k, u)
+      %Equal.sym(Nt.Wd, w, Nt.Wd.arr{c, j, k, u2}, e2) : {Nt.Op.size.of(t, _) == Nt.Op.size.of(t, Nt.Wd.arr{a, s, k, u}) : Maybe<&2, Nt.Wd>}
+      size.arr(t, a, s, c, j, k, u, u2)
 
 def words.or(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +lo: Nat, +i: Nat, o: Sp.Alt(Sp.Le(i, lo), Sp.Le(1n+lo, i)), one: He.Same(ds, es, Nt.Mem.get(m, lo), Nt.Mem.get(n, lo)), more: Sp.Le(1n+lo, i) -> He.Same(ds, es, Nt.Mem.get(m, i), Nt.Mem.get(n, i)), +le: Sp.Le(lo, i)) -> He.Same(ds, es, Nt.Mem.get(m, i), Nt.Mem.get(n, i)):
   match o:
@@ -535,7 +535,7 @@ def fine.same(+ds: List<&2, A.Blk>, +w: Nt.Wd, h: Ke.Fine(ds, w)) -> Ke.Same(ds,
     case Inl{no}:
       Inl{(no, {==})}
     case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{+z, Tuple{+e, +g}}}}}}}:
-      Inr{(a, (s, (k, (a, (s, (u, (z, (e, (e, (g, g))))))))))}
+      Inr{(a, (s, (k, (a, (s, (u, (u, (z, (e, (e, (g, g)))))))))))}
 
 def sims.refl(xs: Sp.Tree, +ds: List<&2, A.Blk>, v: Ke.Valid(xs, ds)) -> Ke.Sims(xs, xs, ds, ds):
   match xs v:
