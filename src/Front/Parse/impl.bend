@@ -377,6 +377,10 @@ def File.parse(c: X.Cur, w: S.World) -> S.Out<Unit>:
 type Only is Data:
   Only{at: U32, keep: Bool}
 
+# where the text ends, for the last item: past any byte
+def Only.end() -> U32:
+  4294967295
+
 def Only.next(xs: List<&2, Only>, +end: U32) -> U32:
   match xs:
     case Nil{}:
@@ -384,9 +388,16 @@ def Only.next(xs: List<&2, Only>, +end: U32) -> U32:
     case Con{Only{at, _}, _}:
       at
 
-# past the item that begins at the place of s, to where the next one begins
+def P.jump.to(last: Bool, +to: U32, +s: S.State) -> S.Out<Unit>:
+  match last:
+    case True{}:
+      S.Got{S.State.move(s, X.Cur.first(Nil{})), Unit{}}
+    case False{}:
+      S.Got{S.State.move(s, X.Cur.jump(S.State.cur(s), U32.sub(to, X.Cur.at(S.State.cur(s))))), Unit{}}
+
+# past the item that begins at the place of s, to where the next one begins, or to the end of the text
 def P.jump(+to: U32) -> S.P(Unit):
-  +s => S.Got{S.State.move(s, X.Cur.jump(S.State.cur(s), U32.sub(to, X.Cur.at(S.State.cur(s))))), Unit{}}
+  +s => P.jump.to(U32.is_eq(to, Only.end), to, s)
 
 # P.decls, where each item that is not kept is passed over: xs are the items from the place on, end the size of the text
 def P.decls.only(n: Nat, xs: List<&2, Only>, +end: U32) -> S.P(Unit):

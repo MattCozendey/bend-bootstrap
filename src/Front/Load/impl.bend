@@ -637,11 +637,9 @@ def Load.file(ix: Ix, +path: X.Bytes, +ns: X.Bytes, +al: List<&2, S.Alias>, +c: 
     case Ix.none{}:
       Load.parsed(P.File.parse(c, World.at(Load.world(l), ns, al)), path, l)
     case Ix.collect{fs}:
-      +end = U32.add(X.Cur.at(c), U32.from_nat(List.length(&2, Word(8n), X.Cur.bs(c))))
-      Res.ok{Load.mark(Load.with_ix(l, Ix.collect{Con{R.Scan{path, ns, al, Items.at(I.Index.of(X.Cur.bs(c)), X.Cur.at(c)), end}, fs}}), path, True{})}
+      Res.ok{Load.mark(Load.with_ix(l, Ix.collect{Con{R.Scan{path, ns, al, Items.at(I.Index.of(X.Cur.bs(c)), X.Cur.at(c)), P.Only.end}, fs}}), path, True{})}
     case Ix.keep{+k}:
-      +end = U32.add(X.Cur.at(c), U32.from_nat(List.length(&2, Word(8n), X.Cur.bs(c))))
-      Load.parsed(P.File.parse.only(c, World.at(Load.world(l), ns, al), Maybe.default(&2, List<&2, P.Only>, Nm.Trie.get(List<&2, P.Only>, path, k), Nil{}), end), path, l)
+      Load.parsed(P.File.parse.only(c, World.at(Load.world(l), ns, al), Maybe.default(&2, List<&2, P.Only>, Nm.Trie.get(List<&2, P.Only>, path, k), Nil{}), P.Only.end), path, l)
 
 def Load.go(n: Nat, j: Job, +l: Load) -> Res:
   match n j:

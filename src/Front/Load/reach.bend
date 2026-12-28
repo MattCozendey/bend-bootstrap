@@ -27,7 +27,7 @@ def Scan.path(f: Scan) -> X.Bytes:
 
 # an item: its file (a number of the list of files), where it begins and where the next one does
 type Ref is Data:
-  Ref{f: U32, at: U32, next: U32}
+  Ref{f: U32, at: U32, next: U32, first: U32}
 
 # Names
 # -----
@@ -119,12 +119,13 @@ def Items.next(xs: List<&2, I.Item>, +end: U32) -> U32:
     case Con{I.Item{at, _}, _}:
       at
 
-def Known.add(+f: U32, +ns: X.Bytes, +al: List<&2, S.Alias>, xs: List<&2, I.Item>, +end: U32, b: Known) -> Known:
+# first: the number of the first item of the file f
+def Known.add(+f: U32, +first: U32, +ns: X.Bytes, +al: List<&2, S.Alias>, xs: List<&2, I.Item>, +end: U32, b: Known) -> Known:
   match xs b:
     case Nil{} b:
       b
     case Con{I.Item{+at, ds}, +r} Known{decls, refs, +n}:
-      Known.add(f, ns, al, r, end, Known{Decls.all(Decl.list(ds, ns, al), n, decls), T.Tab.put(Ref, refs, n, Ref{f, at, Items.next(r, end)}), U32.add(n, 1)})
+      Known.add(f, first, ns, al, r, end, Known{Decls.all(Decl.list(ds, ns, al), n, decls), T.Tab.put(Ref, refs, n, Ref{f, at, Items.next(r, end), first}), U32.add(n, 1)})
 
 # Tokens
 # ------
@@ -173,17 +174,17 @@ def Tokens.go(n: Nat, +bs: X.Bytes, ks: List<&2, X.Bytes>) -> List<&2, X.Bytes>:
 # The walk
 # --------
 
-def Known.files(fs: List<&2, Scan>, +i: U32, b: Known) -> Known:
-  match fs:
-    case Nil{}:
-      b
-    case Con{Scan{_, +ns, +al, xs, +end}, r}:
-      Known.files(r, U32.add(i, 1), Known.add(i, ns, al, xs, end, b))
-
 def Known.n(b: Known) -> U32:
   match b:
     case Known{_, _, n}:
       n
+
+def Known.files(fs: List<&2, Scan>, +i: U32, +b: Known) -> Known:
+  match fs:
+    case Nil{}:
+      b
+    case Con{Scan{_, +ns, +al, xs, +end}, r}:
+      Known.files(r, U32.add(i, 1), Known.add(i, Known.n(b), ns, al, xs, end, b))
 
 def Known.decls(b: Known) -> Decls():
   match b:
@@ -218,30 +219,41 @@ def Ids.all(ts: List<&2, X.Bytes>, +ns: X.Bytes, +al: List<&2, S.Alias>, +d: Dec
     case Con{+t, r}:
       Ids.all(r, ns, al, d, Ids.of(Names.of(ns, al, t), d, more))
 
-# seen: the items reached; texts: the bytes of each file that a reached item is in; todo: the items to reach
+# seen: the items reached; texts: the bytes of each item of a file that the walk met; todo: the items to reach
 type Walk is Data:
   Walk{seen: T.Tab<Bool>, texts: T.Tab<X.Bytes>, todo: List<&2, U32>}
 
-def Text.of(m: Maybe<&2, X.Bytes>, +path: X.Bytes, +fs: Nm.Trie<X.Pack>) -> X.Bytes:
+# the bytes of the items from the number i on, from the byte at on, which bs begins with, into t
+def Slices(xs: List<&2, I.Item>, +i: U32, +at: U32, +bs: X.Bytes, t: T.Tab<X.Bytes>) -> T.Tab<X.Bytes>:
+  match xs:
+    case Nil{}:
+      t
+    case Con{I.Item{+a, _}, +r}:
+      +n = U32.sub(Items.next(r, 4294967295), a)
+      +from = List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at)))
+      Slices(r, U32.add(i, 1), U32.add(a, n), List.drop(&2, Word(8n), from, U32.to_nat(n)), T.Tab.put(X.Bytes, t, i, List.take(&2, Word(8n), from, U32.to_nat(n))))
+
+# the texts, with those of the items of the file of the item i when they are not there yet: first: the number of its first item
+def Texts.of(m: Maybe<&2, X.Bytes>, +i: U32, +first: U32, +xs: List<&2, I.Item>, +path: X.Bytes, +fs: Nm.Trie<X.Pack>, t: T.Tab<X.Bytes>) -> T.Tab<X.Bytes>:
   match m:
-    case Some{bs}:
-      bs
+    case Some{_}:
+      t
     case None{}:
-      X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, fs), X.Pack.end{}), Nil{})
+      Slices(xs, first, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, fs), X.Pack.end{}), Nil{}), t)
 
 # the item i of the file f, which it reaches now: the names that it writes are to reach next
-def Walk.visit(r: Maybe<&2, Ref>, m: Maybe<&2, Scan>, w: Walk, +d: Decls(), +fs: Nm.Trie<X.Pack>) -> Walk:
+def Walk.visit(+i: U32, r: Maybe<&2, Ref>, m: Maybe<&2, Scan>, w: Walk, +d: Decls(), +fs: Nm.Trie<X.Pack>) -> Walk:
   match r m w:
-    case Some{Ref{+f, +at, +next}} Some{Scan{+path, +ns, +al, _, _}} Walk{seen, +texts, todo}:
-      +bs = Text.of(T.Tab.get(X.Bytes, texts, f), path, fs)
-      +ts = Tokens.go(1000000000n, List.take(&2, Word(8n), List.drop(&2, Word(8n), bs, U32.to_nat(at)), U32.to_nat(U32.sub(next, at))), Nil{})
-      Walk{seen, T.Tab.put(X.Bytes, texts, f, bs), Ids.all(ts, ns, al, d, todo)}
+    case Some{Ref{_, _, _, +first}} Some{Scan{+path, +ns, +al, +xs, _}} Walk{seen, +texts, todo}:
+      +t = Texts.of(T.Tab.get(X.Bytes, texts, i), i, first, xs, path, fs, texts)
+      +ts = Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, T.Tab.get(X.Bytes, t, i), Nil{}), Nil{})
+      Walk{seen, t, Ids.all(ts, ns, al, d, todo)}
     case _ _ w:
       w
 
 def Ref.file(r: Maybe<&2, Ref>, +files: T.Tab<Scan>) -> Maybe<&2, Scan>:
   match r:
-    case Some{Ref{f, _, _}}:
+    case Some{Ref{f, _, _, _}}:
       T.Tab.get(Scan, files, f)
     case None{}:
       None{}
@@ -252,7 +264,7 @@ def Walk.at(met: Bool, +i: U32, w: Walk, +b: Known, +files: T.Tab<Scan>, +fs: Nm
       w
     case False{} Walk{seen, texts, todo}:
       +r = Known.ref(b, i)
-      Walk.visit(r, Ref.file(r, files), Walk{T.Tab.put(Bool, seen, i, True{}), texts, todo}, Known.decls(b), fs)
+      Walk.visit(i, r, Ref.file(r, files), Walk{T.Tab.put(Bool, seen, i, True{}), texts, todo}, Known.decls(b), fs)
 
 # the items reached from those of w's todo
 def Walk.go(n: Nat, w: Walk, +b: Known, +files: T.Tab<Scan>, +fs: Nm.Trie<X.Pack>) -> T.Tab<Bool>:
