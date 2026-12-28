@@ -152,11 +152,11 @@ def Labels.trie(ls: Labels) -> Nm.Trie<U32>:
     case Labels{t, _}:
       t
 
-# whether each number fits above the 7 bits of the flags of a word (Word32.high)
+# whether each number is below the kinds of arrays, which start at 2^24 (../shared/word.bend)
 def Labels.fit(ls: Labels) -> Bool:
   match ls:
     case Labels{_, n}:
-      U32.is_lt(n, 33554432)
+      U32.is_lt(n, 16777216)
 
 # Programs
 # --------
