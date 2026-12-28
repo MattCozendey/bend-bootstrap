@@ -717,3 +717,76 @@ def Load.reach.of(r: Res, +f: Files, +roots: List<&2, X.Bytes>) -> Res:
 def Load.bundle.reach(bs: X.Bytes, +roots: List<&2, X.Bytes>) -> Res:
   +f = Files.of(bs)
   Load.reach.of(Load.first(f, Ix.collect{Nil{}}), f, roots)
+
+# What a session keeps
+# --------------------
+#
+# The files of a program, and, while no file has changed since, what the walk of the index (Ix.collect) gave for them. A
+# request gives what Load.bundle.reach gives for these files; an edit forgets the index.
+
+type Kept is Data:
+  Kept{f: Files, scans: Maybe<&2, List<&2, R.Scan>>}
+
+# the files of the bundle bs, and no index yet
+def Kept.first(bs: X.Bytes) -> Kept:
+  Kept{Files.of(bs), None{}}
+
+def Files.set(f: Files, +path: X.Bytes, +bs: X.Bytes) -> Files:
+  match f:
+    case Files{first, all}:
+      Files{first, Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, all)}
+
+# the file path has the bytes bs now
+def Kept.edit(k: Kept, +path: X.Bytes, +bs: X.Bytes) -> Kept:
+  match k:
+    case Kept{f, _}:
+      Kept{Files.set(f, path, bs), None{}}
+
+# the walk of the index of the files f, Base first
+def Scans.of(r: Res) -> Maybe<&2, List<&2, R.Scan>>:
+  match r:
+    case Res.ok{Load{_, _, _, _, _, Ix.collect{fs}}}:
+      Some{List.reverse(&2, R.Scan, fs)}
+    case _:
+      None{}
+
+def Files.scans(+f: Files) -> Maybe<&2, List<&2, R.Scan>>:
+  Scans.of(Load.first(f, Ix.collect{Nil{}}))
+
+# what a request gives: the declarations that the names roots need, and the state after it
+type Asked is Data:
+  Asked{k: Kept, r: Res}
+
+def Ask.with(m: Maybe<&2, List<&2, R.Scan>>, +f: Files, +roots: List<&2, X.Bytes>) -> Asked:
+  match m:
+    case Some{+ss}:
+      Asked{Kept{f, Some{ss}}, Load.first(f, Ix.keep{R.Reach.of(ss, Files.all(f), roots)})}
+    case None{}:
+      Asked{Kept{f, None{}}, Load.reach.of(Load.first(f, Ix.collect{Nil{}}), f, roots)}
+
+# the declarations of the files of k that the names roots need, as Load.bundle.reach gives them
+def Front.ask(k: Kept, +roots: List<&2, X.Bytes>) -> Asked:
+  match k:
+    case Kept{+f, Some{+ss}}:
+      Ask.with(Some{ss}, f, roots)
+    case Kept{+f, None{}}:
+      Ask.with(Files.scans(f), f, roots)
+
+def Kept.f(k: Kept) -> Files:
+  match k:
+    case Kept{f, _}:
+      f
+
+def Asked.k(a: Asked) -> Kept:
+  match a:
+    case Asked{k, _}:
+      k
+
+def Asked.r(a: Asked) -> Res:
+  match a:
+    case Asked{_, r}:
+      r
+
+# what a fresh front gives for the files f and the names roots (Load.bundle.reach)
+def Fresh(+f: Files, +roots: List<&2, X.Bytes>) -> Res:
+  Load.reach.of(Load.first(f, Ix.collect{Nil{}}), f, roots)
