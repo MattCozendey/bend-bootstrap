@@ -1710,7 +1710,7 @@ def leafy.con(+h: Ss.Here, +k0: List<&2, Word(8n)>, +us: Fl.Val, +good: Ss.T(Re.
     case Inl{Tuple{+ds, Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{+e, Tuple{+dir, r}}}}}}}}:
       %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a, s, k, u}, e) : Leafy(Fl.Val.ctor{k0, us}, _, Sf.Here.mem(h))
       leafy.at(k, a, s, u, k0, us, good, Sf.Here.mem(h), d, ds, (%Rs.mem.same(h) : Ah.Dir.of(_, ds); dir), r, (%e : {Rs.Is.one(_) == True{} : Bool}; one))
-    case Inr{Tuple{+j, e}}:
+    case Inr{Tuple{+j, Tuple{_, e}}}:
       K.ff(Leafy(Fl.Val.ctor{k0, us}, w, Sf.Here.mem(h)), (%e : {Rs.Is.one(_) == True{} : Bool}; one))
 
 def held.one(n: Nat, +w: Nt.Wd, t: Nt.Cell, +f: Nt.Fn, +xs: Gc.Tree, +a: Sv.Ad, no: {Rs.Is.one(w) == False{} : Bool}, cell: {Rs.Is.one(Sv.Cell.word(t, False{}, a)) == False{} : Bool}) -> {Rs.Is.one(Sv.Tree.word(Re.Held.tree(n, w, t, f, xs), a)) == False{} : Bool}:

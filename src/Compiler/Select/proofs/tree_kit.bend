@@ -142,17 +142,17 @@ def Node.test() -> Nt.Test:
 
 # the word of a value that is no flat array is that of a cell
 def Celled(+v: Fl.Val, +w: Nt.Wd) -> Data:
-  Hp.Ex(Nat, a => {w == Sv.Val.cell(v, a, False{}) : Nt.Wd})
+  Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Sv.Val.cell(v, a, u) : Nt.Wd}))
 
 def arr.not(-g: Data, +w: Nt.Wd, +b: Nat, +s: Nat, +n: Nat, +u: Bool, deep: Tv.Deep(w), e: {w == Nt.Wd.arr{b, s, n, u} : Nt.Wd}) -> g:
   K.ft(g, K.some.inj(Bool, True{}, False{}, (%e : {Nt.Test.run(Nt.Test.arr{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; deep)))
 
-def celled.of(+v: Fl.Val, +w: Nt.Wd, +a: Sv.Ad, deep: Tv.Deep(Sv.Val.word(v, a)), +e: {w == Sv.Val.word(v, a) : Nt.Wd}, s: Sk.Stands(Sv.Val.word(v, a), Sv.Val.cell(v, Sv.Ad.a(a), False{}), Sv.Val.cell(v, 0n, False{}), Sv.View.label(Fl.Val.view(v)))) -> Celled(v, w):
+def celled.of(+v: Fl.Val, +w: Nt.Wd, +a: Sv.Ad, deep: Tv.Deep(Sv.Val.word(v, a)), +e: {w == Sv.Val.word(v, a) : Nt.Wd}, s: Sk.Stands(Sv.Val.word(v, a), Sv.Val.cell(v, Sv.Ad.a(a), Sv.Ad.u(a)), Sv.Val.cell(v, 0n, False{}), Sv.View.label(Fl.Val.view(v)))) -> Celled(v, w):
   match s:
     case Inl{f}:
-      (Sv.Ad.a(a), Equal.trans(Nt.Wd, w, Sv.Val.word(v, a), Sv.Val.cell(v, Sv.Ad.a(a), False{}), e, f))
-    case Inr{Tuple{+b, Tuple{+s, Tuple{+n, Tuple{f, _}}}}}:
-      arr.not(Celled(v, w), Sv.Val.word(v, a), b, s, n, False{}, deep, f)
+      (Sv.Ad.a(a), (Sv.Ad.u(a), Equal.trans(Nt.Wd, w, Sv.Val.word(v, a), Sv.Val.cell(v, Sv.Ad.a(a), Sv.Ad.u(a)), e, f)))
+    case Inr{Tuple{+b, Tuple{+s, Tuple{+n, Tuple{+u, Tuple{f, _}}}}}}:
+      arr.not(Celled(v, w), Sv.Val.word(v, a), b, s, n, u, deep, f)
 
 def celled.at(+v: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_term(v)), deep: Tv.Deep(w), i: Hp.Ex(Sv.Ad, a => {w == Sv.Val.word(v, a) : Nt.Wd})) -> Celled(v, w):
   match i:
@@ -165,9 +165,9 @@ def celled(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_term(v)), d
 
 def exact.of(+v: Fl.Val, +w: Nt.Wd, +j: List<&2, Word(8n)>, +m: Nat, +term: Ss.T(Fl.Val.is_term(v)), c: Celled(v, w)) -> Says(Nt.Test.exact{j, m}, w, Tf.Is(v, j, m)):
   match c:
-    case Tuple{+a, e}:
-      %Equal.sym(Nt.Wd, w, Sv.Val.cell(v, a, False{}), e) : Says(Nt.Test.exact{j, m}, _, Tf.Is(v, j, m))
-      Sv.test.exact(v, j, m, a, False{}, term)
+    case Tuple{+a, Tuple{+u, e}}:
+      %Equal.sym(Nt.Wd, w, Sv.Val.cell(v, a, u), e) : Says(Nt.Test.exact{j, m}, _, Tf.Is(v, j, m))
+      Sv.test.exact(v, j, m, a, u, term)
 
 # what v is, as the tests say of its word
 def Sort(+v: Fl.Val, +w: Nt.Wd) -> Data:
