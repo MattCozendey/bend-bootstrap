@@ -273,8 +273,8 @@ law two_functions_have_two_numbers:
 def Obj.uses(o: Ob.Obj, k: List<&2, Word(8n)>) -> Bool:
   Maybe.is_some(&2, Ob.Place, Nm.Trie.get(Ob.Place, k, Lk.Obj.labels(o)))
 
-# LAW, labels: a number is less than 2^26 - 1, for each name: the kind of the word none{}
-# is 2^26 - 1. When some object of the program uses the label, its number is not one of the
+# LAW, labels: a number is less than 2^25 - 1, for each name: the kind of the word none{}
+# is 2^25 - 1. When some object of the program uses the label, its number is not one of the
 # 64 that the runtime keeps for itself
 law a_label_has_a_small_number:
   for +rt: Ob.Obj
@@ -282,7 +282,7 @@ law a_label_has_a_small_number:
   for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
   for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
   for +k: List<&2, Word(8n)>
-  {U32.is_lt(Num.label(Parts.linked(rt, ps), k), 67108863) == True{} : Bool}
+  {U32.is_lt(Num.label(Parts.linked(rt, ps), k), 33554431) == True{} : Bool}
 
 law a_used_label_has_its_number:
   for +rt: Ob.Obj

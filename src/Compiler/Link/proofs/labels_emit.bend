@@ -42,25 +42,37 @@ def ref(f: Nt.Fn, -hi: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Ref.put(hi, f
     case Nt.Fn.rt{_}:
       h
 
-def ptr(t: Nt.Cell, -d: Bool, -a: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Ptr.put(t, d, a, ps), n)) -> K.P2(La.Cell.labs(n, t), Us.Knows(ps, n)):
-  match t:
-    case Nt.Cell.ctor{_, _}:
+def ptr(t: Nt.Cell, -d: Bool, u: Bool, -a: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Ptr.put(t, d, u, a, ps), n)) -> K.P2(La.Cell.labs(n, t), Us.Knows(ps, n)):
+  match t u:
+    case Nt.Cell.ctor{_, _} False{}:
       h
-    case Nt.Cell.pair{_}:
+    case Nt.Cell.ctor{_, _} True{}:
+      h
+    case Nt.Cell.pair{_} False{}:
       (Unit{}, h)
-    case Nt.Cell.con{}:
+    case Nt.Cell.pair{_} True{}:
       (Unit{}, h)
-    case Nt.Cell.fun{}:
+    case Nt.Cell.con{} False{}:
       (Unit{}, h)
-    case Nt.Cell.exp{}:
+    case Nt.Cell.con{} True{}:
       (Unit{}, h)
-    case Nt.Cell.frame{}:
+    case Nt.Cell.fun{} False{}:
+      (Unit{}, h)
+    case Nt.Cell.fun{} True{}:
+      (Unit{}, h)
+    case Nt.Cell.exp{} False{}:
+      (Unit{}, h)
+    case Nt.Cell.exp{} True{}:
+      (Unit{}, h)
+    case Nt.Cell.frame{} False{}:
+      (Unit{}, h)
+    case Nt.Cell.frame{} True{}:
       (Unit{}, h)
 
 def word(w: Nt.Wd, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Wd.put(w, ps), n)) -> K.P2(La.Wd.labs(n, w), Us.Knows(ps, n)):
   match w:
     case Nt.Wd.ptr{t, +d, +a, +uw810}:
-      ptr(t, d, Em.Eight(a), ps, n, h)
+      ptr(t, d, uw810, Em.Eight(a), ps, n, h)
     case Nt.Wd.ctor{_}:
       h
     case Nt.Wd.odd{_}:
@@ -99,7 +111,9 @@ def word(w: Nt.Wd, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Wd.put(w, ps), n)) -> 
       (Unit{}, h)
     case Nt.Wd.flat{_, _}:
       (Unit{}, h)
-    case Nt.Wd.arr{_, _, _, _}:
+    case Nt.Wd.arr{_, _, _, False{}}:
+      (Unit{}, h)
+    case Nt.Wd.arr{_, _, _, True{}}:
       (Unit{}, h)
 
 # Fields
@@ -347,6 +361,8 @@ def test.mid(o: Nt.Test, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Test.mi
       (Unit{}, h)
     case Nt.Test.arr{}:
       (Unit{}, h)
+    case Nt.Test.unique{}:
+      (Unit{}, h)
 
 def test.fin(o: Nt.Test, +t: U32, +ps: Is(), +n: Nu.Nums, +h: Us.Knows(Em.Test.fin(o, t, ps), n)) -> K.P2(Us.Knows(Em.Test.fin(o, 0, Nil{}), n), Us.Knows(ps, n)):
   match o:
@@ -406,6 +422,8 @@ def test.fin(o: Nt.Test, +t: U32, +ps: Is(), +n: Nu.Nums, +h: Us.Knows(Em.Test.f
     case Nt.Test.fwd{}:
       (Unit{}, h)
     case Nt.Test.arr{}:
+      (Unit{}, h)
+    case Nt.Test.unique{}:
       (Unit{}, h)
 
 # Operations
@@ -533,6 +551,14 @@ def op.mid(o: Nt.Op, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Op.mid(o, ps), n)) -
     case Nt.Op.num{}:
       (Unit{}, h)
     case Nt.Op.arr{}:
+      (Unit{}, h)
+    case Nt.Op.share{}:
+      (Unit{}, h)
+    case Nt.Op.keep{}:
+      (Unit{}, h)
+    case Nt.Op.own{}:
+      (Unit{}, h)
+    case Nt.Op.fresh{}:
       (Unit{}, h)
     case Nt.Op.count{}:
       (Unit{}, h)
@@ -663,6 +689,14 @@ def op.fin(o: Nt.Op, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Op.fin(o, t
     case Nt.Op.num{}:
       h
     case Nt.Op.arr{}:
+      h
+    case Nt.Op.share{}:
+      h
+    case Nt.Op.keep{}:
+      h
+    case Nt.Op.own{}:
+      h
+    case Nt.Op.fresh{}:
       h
     case Nt.Op.count{}:
       h
@@ -1071,6 +1105,14 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: U
       plain(Nt.Op.num{}, x, y0, at, ps, n, ix(After(Nt.Op.num{}, y0, at, ps), h), iy)
     case Nt.Op.arr{} +y0:
       plain(Nt.Op.arr{}, x, y0, at, ps, n, ix(After(Nt.Op.arr{}, y0, at, ps), h), iy)
+    case Nt.Op.share{} +y0:
+      plain(Nt.Op.share{}, x, y0, at, ps, n, ix(After(Nt.Op.share{}, y0, at, ps), h), iy)
+    case Nt.Op.keep{} +y0:
+      plain(Nt.Op.keep{}, x, y0, at, ps, n, ix(After(Nt.Op.keep{}, y0, at, ps), h), iy)
+    case Nt.Op.own{} +y0:
+      plain(Nt.Op.own{}, x, y0, at, ps, n, ix(After(Nt.Op.own{}, y0, at, ps), h), iy)
+    case Nt.Op.fresh{} +y0:
+      plain(Nt.Op.fresh{}, x, y0, at, ps, n, ix(After(Nt.Op.fresh{}, y0, at, ps), h), iy)
     case Nt.Op.count{} +y0:
       plain(Nt.Op.count{}, x, y0, at, ps, n, ix(After(Nt.Op.count{}, y0, at, ps), h), iy)
     case Nt.Op.from{} +y0:

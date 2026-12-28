@@ -778,7 +778,9 @@ type Mc is Data:
 def Mask.hi(m: C.Mask) -> U32:
   match m:
     case C.Mask.no_data{}:
-      4294967279
+      4294967215
+    case C.Mask.no_u{}:
+      4294967231
     case _:
       4294967295
 
@@ -788,6 +790,8 @@ def Mask.lo(m: C.Mask) -> U32:
       4294967295
     case C.Mask.aligned{}:
       4294967288
+    case C.Mask.no_u{}:
+      4294967295
     case _:
       0
 
@@ -1029,6 +1033,8 @@ def mask.word(m: C.Mask) -> {S.V(C.Mask.word(m)) == S.V(H.W64(Mask.hi(m), Mask.l
     case C.Mask.high{}:
       {==}
     case C.Mask.no_data{}:
+      {==}
+    case C.Mask.no_u{}:
       {==}
 
 # the model gets from the start of the fragment fs to the code ws after it

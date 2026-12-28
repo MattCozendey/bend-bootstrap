@@ -128,7 +128,7 @@ def tagged(+w: Nt.Wd, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), +ri: Re.
   Equal.trans(U32, U32.and(16, hi), U32.and(hi, 16), Flag(b), u32.and.comm(16, hi),
     (%Equal.sym(U32, hi, Re.Hi(n, w), Fi.hx.eq(w, n, hi, lo, ri)) : {U32.and(_, 16) == Flag(b) : U32};
      %Equal.sym(U32, Re.Hi(n, w), Em.Hi(Lk.Wd.kind(n, w), Lk.Wd.flags(w)), Lk.hi(w, n, t)) : {U32.and(_, 16) == Flag(b) : U32};
-     Equal.trans(U32, U32.and(Em.Hi(Lk.Wd.kind(n, w), Lk.Wd.flags(w)), 16), U32.and(Lk.Wd.flags(w), 16), Flag(b), Tg.mask(Lk.Wd.kind(n, w), Lk.Wd.flags(w), 16, Lk.few(w, n, md, o), Lk.six(w, n, o), {==}), e)
+     Equal.trans(U32, U32.and(Em.Hi(Lk.Wd.kind(n, w), Lk.Wd.flags(w)), 16), U32.and(Lk.Wd.flags(w), 16), Flag(b), Tg.mask(Lk.Wd.kind(n, w), Lk.Wd.flags(w), 16, Lk.few(w, n, md, o), Lk.seven(w, n, o), {==}), e)
      : {U32.and(hi, 16) == Flag(b) : U32}))
 
 def held(+t: Nt.Cell, +d: Bool, +a: Nat, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), +ri: Re.Whole(n, Nt.Wd.ptr{t, d, a, False{}}, hi, lo)) -> {U32.and(16, hi) == Flag(d) : U32}:
