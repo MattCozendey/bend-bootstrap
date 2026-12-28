@@ -61,16 +61,16 @@ def pos(e: Nat, +n: Nat, +i: Nat, f: {N.fits(e, n) == True{} : Bool}, +lt: Tn.Lt
     case 1n+(+p):
       L.lin([p], L.C{1n}, L.P{L.C{1n}, L.V{0n}}, Nil{}, Unit{}, {==})
 
-def Get(+j: Jb.Job, +p: Nat, +s: Nat, +k: Nat) -> List<&2, Nt.Wd>:
-  [Nt.Wd.arr{p, s, k, False{}}, Nt.Wd.num{Jb.J.i(j)}, Jb.J.u(j)]
+def Get(+j: Jb.Job, +p: Nat, +s: Nat, +k: Nat, +uw: Bool) -> List<&2, Nt.Wd>:
+  [Nt.Wd.arr{p, s, k, uw}, Nt.Wd.num{Jb.J.i(j)}, Jb.J.u(j)]
 
-def args(+x: Ss.Fix, +j: Jb.Job, +ok: Jb.Ok(x, j), +p: Nat, +s: Nat, +k: Nat, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}) ->
-  {Nt.State.exps(Ss.Here.state(Jb.J.h(j)), [Rt.L(0n), Sl.Exp.num(Rt.L(2n)), Rt.L(3n)], Jb.Args(j)) == Some{Get(j, p, s, k)} : Maybe<&2, List<&2, Nt.Wd>>}:
+def args(+x: Ss.Fix, +j: Jb.Job, +ok: Jb.Ok(x, j), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k, uw} : Nt.Wd}) ->
+  {Nt.State.exps(Ss.Here.state(Jb.J.h(j)), [Rt.L(0n), Sl.Exp.num(Rt.L(2n)), Rt.L(3n)], Jb.Args(j)) == Some{Get(j, p, s, k, uw)} : Maybe<&2, List<&2, Nt.Wd>>}:
   +h = Jb.J.h(j)
   +ls = Jb.Args(j)
   +i = Jb.J.i(j)
   +fi = {Jb.ok.fi(x, j, ok) : W.Fits(i)}
-  Rk.exps.con(h, Rt.L(0n), [Sl.Exp.num(Rt.L(2n)), Rt.L(3n)], ls, Nt.Wd.arr{p, s, k, False{}}, [Nt.Wd.num{i}, Jb.J.u(j)], (%ew : Tk.Exp.is(h, Rt.L(0n), ls, _); Tk.loc(h, 0n, ls, Jb.J.w(j), {==})),
+  Rk.exps.con(h, Rt.L(0n), [Sl.Exp.num(Rt.L(2n)), Rt.L(3n)], ls, Nt.Wd.arr{p, s, k, uw}, [Nt.Wd.num{i}, Jb.J.u(j)], (%ew : Tk.Exp.is(h, Rt.L(0n), ls, _); Tk.loc(h, 0n, ls, Jb.J.w(j), {==})),
     Rk.exps.con(h, Sl.Exp.num(Rt.L(2n)), [Rt.L(3n)], ls, Nt.Wd.num{i}, [Jb.J.u(j)],
       Rk.exp.op(h, Nt.Op.num{}, Rt.L(2n), Sl.Exp.any(), ls, Tn.Wn(i), Nt.Wd.none{}, Some{Nt.Wd.num{i}}, Tk.loc(h, 2n, ls, Tn.Wn(i), {==}), Rk.exp.imm(h, Nt.Wd.none{}, ls), Fa.num.run(U.U(i), i, fi, Fa.to.fits(i, fi))),
       Rk.exps.con(h, Rt.L(3n), Nil{}, ls, Jb.J.u(j), Nil{}, Tk.loc(h, 3n, ls, Jb.J.u(j), {==}), Rk.exps.nil(h, ls))))
@@ -105,9 +105,9 @@ def le.set(+e: Nat, +m: Nat, +q: Nat, +big: Gc.Le(Nat.add(e, 2n+m), 1n+q)) -> Gc
   L.lin([e, m, q], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}}], (big, Unit{}), {==})
 
 # there is a new version, in the heap m
-def some(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +q: Nat, +eq: {Jb.J.q(j) == 1n+q : Nat}, +one: Gc.Le(1n, Jb.J.e(j)), +z: Fl.Val, +fz: Tk.Fine(z), +e: {Jb.J.write(j) == Some{z} : Maybe<&2, Fl.Val>}, +m: Ss.Here, +live: Ss.Here.live(x, m), +after: Ss.Here.after(0n, Jb.J.h(j), m), +a: Nat, +k: Nat, +holds: Ss.Here.holds(m, Re.Tree.of(z), Nt.Wd.arr{a, 0n, k, False{}})) ->
-  Jb.Want(x, j, Tk.Run(x, 1n+q, After(), Ls(j, Nt.Wd.arr{a, 0n, k, False{}}), m)):
-  +w = {Nt.Wd.arr{a, 0n, k, False{}} : Nt.Wd}
+def some(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +q: Nat, +eq: {Jb.J.q(j) == 1n+q : Nat}, +one: Gc.Le(1n, Jb.J.e(j)), +z: Fl.Val, +fz: Tk.Fine(z), +e: {Jb.J.write(j) == Some{z} : Maybe<&2, Fl.Val>}, +m: Ss.Here, +live: Ss.Here.live(x, m), +after: Ss.Here.after(0n, Jb.J.h(j), m), +a: Nat, +k: Nat, +holds: Ss.Here.holds(m, Re.Tree.of(z), Nt.Wd.arr{a, 0n, k, True{}})) ->
+  Jb.Want(x, j, Tk.Run(x, 1n+q, After(), Ls(j, Nt.Wd.arr{a, 0n, k, True{}}), m)):
+  +w = {Nt.Wd.arr{a, 0n, k, True{}} : Nt.Wd}
   +ls = Ls(j, w)
   +h = Jb.J.h(j)
   +r = Tup.Path.room(Jb.J.ps(j))
@@ -136,7 +136,7 @@ def tried(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +q: N
       %Equal.sym(Nt.Res, r, Nt.Res.ret{Nt.Wd.none{}, Ss.Here.state(m)}, er) : Jb.Want(x, j, Then(x, j, 1n+q, _))
       none(x, j, ok, 1n+q, eq, split, m, live, after)
     case Tuple{+m, Tuple{Tuple{live, after}, Inr{Tuple{+a, Tuple{+k, Tuple{er, holds}}}}}}:
-      %Equal.sym(Nt.Res, r, Nt.Res.ret{Nt.Wd.arr{a, 0n, k, False{}}, Ss.Here.state(m)}, er) : Jb.Want(x, j, Then(x, j, 1n+q, _))
+      %Equal.sym(Nt.Res, r, Nt.Res.ret{Nt.Wd.arr{a, 0n, k, True{}}, Ss.Here.state(m)}, er) : Jb.Want(x, j, Then(x, j, 1n+q, _))
       some(x, fine, j, ok, q, eq, one, z, fz, e, m, live, after, a, k, holds)
 
 def Put(+j: Jb.Job, +k: Nat, +sh: A.Sh, +s: Nat, +es: List<&2, A.Row()>) -> Gc.Tree:
@@ -166,8 +166,8 @@ def has.of(+x: Ss.Fix, +j: Jb.Job, +ok: Jb.Ok(x, j), +s: Nat, +k: Nat, +sh: A.Sh
   Wt.put.has(k, t, Jb.J.i(j), y, Re.Tree.of(y), sh, s, es, (ist, ((%ev : Ss.T(Re.Val.is_good(_, Re.Place.value{})); gv), tree)),
     Wt.leaf.has(y, Re.Tree.of(y), K.p2.fst(Ss.T(Fl.Val.is_term(y)), Ss.T(Re.Val.is_good(y, Re.Place.value{})), fy), data, K.p2.snd(Ss.T(Fl.Val.is_term(y)), Ss.T(Re.Val.is_good(y, Re.Place.value{})), fy), {==}))
 
-def set.of(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +sees: A.Dir.sees(ds, p, sh, es), +good: As2.Set.good(sh, k, Jb.J.i(j), s, es), +kept: Wx.Kept(Jb.J.y(j), Jb.J.u(j)), +q: Nat, +big: Gc.Le(1n+Ac.Steps(Ss.Fix.max(x)), q)) ->
-  Rn.Tried(x, Jb.J.h(j), Put(j, k, sh, s, es), Ss.Helper.run(x, q, Sl.Rt.array.set(), Get(j, p, s, k), Jb.J.h(j))):
+def set.of(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +sees: A.Dir.sees(ds, p, sh, es), +good: As2.Set.good(sh, k, Jb.J.i(j), s, es), +kept: Wx.Kept(Jb.J.y(j), Jb.J.u(j)), +q: Nat, +big: Gc.Le(1n+Ac.Steps(Ss.Fix.max(x)), q)) ->
+  Rn.Tried(x, Jb.J.h(j), Put(j, k, sh, s, es), Ss.Helper.run(x, q, Sl.Rt.array.set(), Get(j, p, s, k, uw), Jb.J.h(j))):
   +h = Jb.J.h(j)
   +y = Jb.J.y(j)
   +u = Jb.J.u(j)
@@ -177,11 +177,11 @@ def set.of(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ds:
   +st = Ss.Here.state(h)
   +more = {K.p2.snd(Ss.T(Fl.Val.is_data(y)), K.P2({Nt.Wd.is_data(u) == True{} : Bool}, Gc.Alt({A.Wd.is_scalar(u) == True{} : Bool}, Rw.Is.ptr(u))), kept) : K.P2({Nt.Wd.is_data(u) == True{} : Bool}, Gc.Alt({A.Wd.is_scalar(u) == True{} : Bool}, Rw.Is.ptr(u)))}
   +known = {Rw.known(x, fine, h, live, y, u, K.p2.fst({Nt.Wd.is_data(u) == True{} : Bool}, Gc.Alt({A.Wd.is_scalar(u) == True{} : Bool}, Rw.Is.ptr(u)), more), hy, K.p2.snd({Nt.Wd.is_data(u) == True{} : Bool}, Gc.Alt({A.Wd.is_scalar(u) == True{} : Bool}, Rw.Is.ptr(u)), more)) : Ash.Known(st, u)}
-  Rn.made.of(x, fine, h, live, ds, f, y, u, hy, k, An2.Act.put{i, A.Els.tree(sh, k, s, es)}, Ss.Helper.run(x, q, Sl.Rt.array.set(), Get(j, p, s, k), h),
-    As2.set.run(q, p, s, k, i, u, ds, sh, es, Ss.Fix.max(x), st, Nt.State.flat(st), Ss.Fix.fs(x), Sd.set.found(x), Nd.flats.most(x, h, ds, f), {==}, Rn.max.now(x, h, ds, f), Rn.flat.now(x, h, ds, f), good, sees, known, big))
+  Rn.made.of(x, fine, h, live, ds, f, y, u, hy, k, An2.Act.put{i, A.Els.tree(sh, k, s, es)}, Ss.Helper.run(x, q, Sl.Rt.array.set(), Get(j, p, s, k, uw), h),
+    As2.set.run(q, p, s, k, uw, i, u, ds, sh, es, Ss.Fix.max(x), st, Nt.State.flat(st), Ss.Fix.fs(x), Sd.set.found(x), Nd.flats.most(x, h, ds, f), {==}, Rn.max.now(x, h, ds, f), Rn.flat.now(x, h, ds, f), good, sees, known, big))
 
-def at(q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +sees: A.Dir.sees(ds, p, sh, es), +good: As2.Set.good(sh, k, Jb.J.i(j), s, es), +ev: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +ist: Ss.T(W.Tr.is(k, t)), +tree: {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree},
-  +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k, False{}} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +lt: Tn.Lt(Jb.J.i(j), W.Size(k)), +kept: Wx.Kept(Jb.J.y(j), Jb.J.u(j)), split: Se.Split(x, j), +eq: {Jb.J.q(j) == q : Nat}) -> Jb.Want(x, j, Tk.Run(x, q, Se.Set.code(), Jb.Args(j), Jb.J.h(j))):
+def at(q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +sees: A.Dir.sees(ds, p, sh, es), +good: As2.Set.good(sh, k, Jb.J.i(j), s, es), +ev: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +ist: Ss.T(W.Tr.is(k, t)), +tree: {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree},
+  +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k, uw} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +lt: Tn.Lt(Jb.J.i(j), W.Size(k)), +kept: Wx.Kept(Jb.J.y(j), Jb.J.u(j)), split: Se.Split(x, j), +eq: {Jb.J.q(j) == q : Nat}) -> Jb.Want(x, j, Tk.Run(x, q, Se.Set.code(), Jb.Args(j), Jb.J.h(j))):
   match q:
     case 0n:
       K.ff(Jb.Want(x, j, Tk.Run(x, 0n, Se.Set.code(), Jb.Args(j), Jb.J.h(j))), L.lin([Jb.J.e(j), Ac.Steps(Ss.Fix.max(x))], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, L.C{0n}}], ((%eq : Jb.Big(x, Jb.J.e(j), _); Jb.ok.big(x, j, ok)), Unit{}), {==}))
@@ -192,13 +192,13 @@ def at(q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), 
       +t2 = W.Tr.put(k, t, i, y)
       +z = W.Tr.val(t2)
       +has = {has.of(x, j, ok, s, k, sh, es, t, ev, ist, tree, K.p2.fst(Ss.T(Fl.Val.is_data(y)), K.P2({Nt.Wd.is_data(Jb.J.u(j)) == True{} : Bool}, Gc.Alt({A.Wd.is_scalar(Jb.J.u(j)) == True{} : Bool}, Rw.Is.ptr(Jb.J.u(j)))), kept)) : Wt.Has(k, t2, Put(j, k, sh, s, es))}
-      +r = Ss.Helper.run(x, q1, Sl.Rt.array.set(), Get(j, p, s, k), h)
+      +r = Ss.Helper.run(x, q1, Sl.Rt.array.set(), Get(j, p, s, k, uw), h)
       +big = {le.set(Jb.J.e(j), Ac.Steps(Ss.Fix.max(x)), q1, (%eq : Jb.Big(x, Jb.J.e(j), _); Jb.ok.big(x, j, ok))) : Gc.Le(1n+Ac.Steps(Ss.Fix.max(x)), q1)}
       Tk.res.same(a => Jb.Want(x, j, a), Tk.Run(x, 1n+q1, Se.Set.code(), Jb.Args(j), h), Then(x, j, 1n+q1, r),
-        Sr.run.call(q1, Sl.Rt.array.set(), [Rt.L(0n), Sl.Exp.num(Rt.L(2n)), Rt.L(3n)], After(), Jb.Args(j), Ss.Here.state(h), Ss.Fix.fs(x), Get(j, p, s, k), r, args(x, j, ok, p, s, k, ew), {==}),
+        Sr.run.call(q1, Sl.Rt.array.set(), [Rt.L(0n), Sl.Exp.num(Rt.L(2n)), Rt.L(3n)], After(), Jb.Args(j), Ss.Here.state(h), Ss.Fix.fs(x), Get(j, p, s, k, uw), r, args(x, j, ok, p, s, k, uw, ew), {==}),
         tried(x, fine, j, ok, q1, eq, pos(Jb.J.e(j), Jb.J.n(j), i, Jb.ok.fe(x, j, ok), (%Equal.sym(Nat, Jb.J.n(j), W.Size(k), en) : Tn.Lt(i, _); lt)), z, fine.of(k, t2, Put(j, k, sh, s, es), has), put.is(j, k, t, ev, ist, en, lt), split, r,
-          (%Equal.sym(Gc.Tree, Re.Tree.of(z), Put(j, k, sh, s, es), tree.of(k, t2, Put(j, k, sh, s, es), has)) : Rn.Tried(x, h, _, r); set.of(x, fine, j, ok, ds, f, p, s, k, sh, es, sees, good, kept, q1, big))))
+          (%Equal.sym(Gc.Tree, Re.Tree.of(z), Put(j, k, sh, s, es), tree.of(k, t2, Put(j, k, sh, s, es), has)) : Rn.Tried(x, h, _, r); set.of(x, fine, j, ok, ds, f, p, s, k, uw, sh, es, sees, good, kept, q1, big))))
 
-def Se.call(x, fine, j, ok, ds, f, p, s, k, sh, es, t, o, ew, en, lt, kept, split):
+def Se.call(x, fine, j, ok, ds, f, p, s, k, uw, sh, es, t, o, ew, en, lt, kept, split):
   (sees, (len, (deep, (_, (ev, (ist, tree)))))) = o
-  at(Jb.J.q(j), x, fine, j, ok, ds, f, p, s, k, sh, es, t, sees, (deep, (K.lt.le(Jb.J.i(j), W.Size(k), lt), len)), ev, ist, tree, ew, en, lt, kept, split, {==})
+  at(Jb.J.q(j), x, fine, j, ok, ds, f, p, s, k, uw, sh, es, t, sees, (deep, (K.lt.le(Jb.J.i(j), W.Size(k), lt), len)), ev, ist, tree, ew, en, lt, kept, split, {==})

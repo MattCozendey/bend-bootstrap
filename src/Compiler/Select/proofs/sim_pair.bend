@@ -188,10 +188,10 @@ def sim.open(+x: Ss.Fix, +fine: Ss.Fix.fine(x), n: Nat, +b: Fl.Atom, +d: Fl.Code
 # ------
 
 # the word of a pair is a pointer
-def pair.some(+w: Nt.Wd, -t: Nt.Cell, -d: Bool, i: Hp.Ex(Nat, a => {w == Nt.Wd.ptr{t, d, a, False{}} : Nt.Wd})) -> {Nt.Test.run(Nt.Test.none{}, w, w) == Some{False{}} : Maybe<&2, Bool>}:
+def pair.some(+w: Nt.Wd, -t: Nt.Cell, -d: Bool, i: Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{t, d, a, u} : Nt.Wd}))) -> {Nt.Test.run(Nt.Test.none{}, w, w) == Some{False{}} : Maybe<&2, Bool>}:
   match i:
-    case Tuple{+a, e}:
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, False{}}, e) : {Nt.Test.run(Nt.Test.none{}, _, _) == Some{False{}} : Maybe<&2, Bool>}
+    case Tuple{+a, Tuple{+u, e}}:
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, u}, e) : {Nt.Test.run(Nt.Test.none{}, _, _) == Some{False{}} : Maybe<&2, Bool>}
       {==}
 
 # how a code goes on with a pair: with the pair (q1, u, v) in a new local, and the heap i
@@ -271,7 +271,7 @@ def pair.all(v: Fl.Val, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +c: Nt.Ins, 
 # Its components
 # --------------
 
-def first.live(c: Bool, q1: Bk.Quan, +d: Bool, +a: Nat) -> {Nt.Test.run(Sl.Test.first(c), Nt.Wd.ptr{Nt.Cell.pair{q1}, d, a, False{}}, Nt.Wd.none{}) == Some{Nt.Bool.is_eq(c, Cd.Quan.is_dead(q1))} : Maybe<&2, Bool>}:
+def first.live(c: Bool, q1: Bk.Quan, +d: Bool, +a: Nat, +u: Bool) -> {Nt.Test.run(Sl.Test.first(c), Nt.Wd.ptr{Nt.Cell.pair{q1}, d, a, u}, Nt.Wd.none{}) == Some{Nt.Bool.is_eq(c, Cd.Quan.is_dead(q1))} : Maybe<&2, Bool>}:
   match c q1:
     case True{} Bk.Quan.Q0{}:
       {==}
@@ -286,12 +286,12 @@ def first.live(c: Bool, q1: Bk.Quan, +d: Bool, +a: Nat) -> {Nt.Test.run(Sl.Test.
     case False{} Bk.Quan.Q2{}:
       {==}
 
-def first.word(+c: Bool, +q1: Bk.Quan, +d: Bool, +w: Nt.Wd, i: Hp.Ex(Nat, a => {w == Nt.Wd.ptr{Nt.Cell.pair{q1}, d, a, False{}} : Nt.Wd})) ->
+def first.word(+c: Bool, +q1: Bk.Quan, +d: Bool, +w: Nt.Wd, i: Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{Nt.Cell.pair{q1}, d, a, u} : Nt.Wd}))) ->
   {Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{Nt.Bool.is_eq(c, Cd.Quan.is_dead(q1))} : Maybe<&2, Bool>}:
   match i:
-    case Tuple{+a, e}:
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{Nt.Cell.pair{q1}, d, a, False{}}, e) : {Nt.Test.run(Sl.Test.first(c), _, Nt.Wd.none{}) == Some{Nt.Bool.is_eq(c, Cd.Quan.is_dead(q1))} : Maybe<&2, Bool>}
-      first.live(c, q1, d, a)
+    case Tuple{+a, Tuple{+u, e}}:
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{Nt.Cell.pair{q1}, d, a, u}, e) : {Nt.Test.run(Sl.Test.first(c), _, Nt.Wd.none{}) == Some{Nt.Bool.is_eq(c, Cd.Quan.is_dead(q1))} : Maybe<&2, Bool>}
+      first.live(c, q1, d, a, u)
 
 # the components in the environment, once the pair is in a local
 def pair.point(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +a0: Nat, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(a0, room)), +q1: Bk.Quan, +u: Fl.Val, +v: Fl.Val, +i: Ss.Here, live: Ss.Here.live(x, i), after: Ss.Here.after(a0, h, i), +w: Nt.Wd,
@@ -382,7 +382,7 @@ def flag.of(q1: Bk.Quan, i: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd
         {Nt.Exp.if.run(_, Some{Nt.Wd.lab{Cd.Name.quan(True{})}}, Some{Nt.Wd.lab{Cd.Name.quan(False{})}}) == Some{Nt.Wd.lab{Cd.Name.quan(False{})}} : Maybe<&2, Nt.Wd>}
       {==}
 
-def dead.live(q1: Bk.Quan, +d: Bool, +a: Nat) -> {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q0{}}, Nt.Wd.ptr{Nt.Cell.pair{q1}, d, a, False{}}, Nt.Wd.none{}) == Some{Cd.Quan.is_dead(q1)} : Maybe<&2, Bool>}:
+def dead.live(q1: Bk.Quan, +d: Bool, +a: Nat, +u: Bool) -> {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q0{}}, Nt.Wd.ptr{Nt.Cell.pair{q1}, d, a, u}, Nt.Wd.none{}) == Some{Cd.Quan.is_dead(q1)} : Maybe<&2, Bool>}:
   match q1:
     case Bk.Quan.Q0{}:
       {==}
@@ -391,11 +391,11 @@ def dead.live(q1: Bk.Quan, +d: Bool, +a: Nat) -> {Nt.Test.run(Nt.Test.pair{Bk.Qu
     case Bk.Quan.Q2{}:
       {==}
 
-def dead.word(+q1: Bk.Quan, +d: Bool, +w: Nt.Wd, i: Hp.Ex(Nat, a => {w == Nt.Wd.ptr{Nt.Cell.pair{q1}, d, a, False{}} : Nt.Wd})) -> {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q0{}}, w, Nt.Wd.none{}) == Some{Cd.Quan.is_dead(q1)} : Maybe<&2, Bool>}:
+def dead.word(+q1: Bk.Quan, +d: Bool, +w: Nt.Wd, i: Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{Nt.Cell.pair{q1}, d, a, u} : Nt.Wd}))) -> {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q0{}}, w, Nt.Wd.none{}) == Some{Cd.Quan.is_dead(q1)} : Maybe<&2, Bool>}:
   match i:
-    case Tuple{+a, e}:
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{Nt.Cell.pair{q1}, d, a, False{}}, e) : {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q0{}}, _, Nt.Wd.none{}) == Some{Cd.Quan.is_dead(q1)} : Maybe<&2, Bool>}
-      dead.live(q1, d, a)
+    case Tuple{+a, Tuple{+u, e}}:
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{Nt.Cell.pair{q1}, d, a, u}, e) : {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q0{}}, _, Nt.Wd.none{}) == Some{Cd.Quan.is_dead(q1)} : Maybe<&2, Bool>}
+      dead.live(q1, d, a, u)
 
 def unpair.point(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(Fl.Split.room(), room)), +q1: Bk.Quan, +u: Fl.Val, +v: Fl.Val, +i: Ss.Here, +live: Ss.Here.live(x, i), after: Ss.Here.after(Fl.Split.room(), h, i), +w: Nt.Wd,
   +holds: Ss.Here.holds(i, Re.Tree.of(Fl.Val.tup{q1, u, v}), w), +good: Ss.T(Sg.Two.good(Some{Fl.Two{q1, u, v}})), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) -> Sn.Sim(x, n, d, Sp.Pt{Sl.Env.with(Con{Nt.Exp.loc{1n+m}, Sl.Exp.loads(2n, m, 0n)}, env), k, 2n+m, Nt.Wds.snoc(Nt.Wds.snoc(ls, w), Nt.Wd.lab{Cd.Name.quan(Cd.Quan.is_dead(q1))}), i, Fl.Val.snoc(Fl.Val.snoc(Fl.Val.snoc(e, Fl.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q1))}), u), v), fs}):
@@ -458,7 +458,7 @@ def ctor.some(n: Nat, +k1: List<&2, Word(8n)>, +d1: Bool, +xs: Gc.Tree, +a: Sv.A
     case 0n:
       {==}
     case 1n+(+p):
-      Sv.either(u => {Nt.Test.run(Nt.Test.none{}, u, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d1, Sl.Tree.of(k1, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k1, 1n+p}, d1, Sv.Ad.a(a), False{}}, {==}, b => s => k => {==})
+      Sv.either(u => {Nt.Test.run(Nt.Test.none{}, u, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d1, Sl.Tree.of(k1, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k1, 1n+p}, d1, Sv.Ad.a(a), Sv.Ad.u(a)}, {==}, b => s => k => u => {==})
 
 def norm.of.some(t: Maybe<&2, Fl.Val>, +k1: List<&2, Word(8n)>, +a: Sv.Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.none{}, Sv.Val.word(Fl.Norm.of(k1, t), a), y) == Some{False{}} : Maybe<&2, Bool>}:
   match t:

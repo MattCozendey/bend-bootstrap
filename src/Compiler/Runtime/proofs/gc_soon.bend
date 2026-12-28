@@ -164,9 +164,9 @@ def due.no(q: Sp.Tree) -> Sp.Le(Due(q, Flags.no(Sp.Tree.count(q))), Sp.Tree.word
 
 # the word w points to a cell between lo and hi that has moved, and v to its new place
 def Early(+lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd) -> Data:
-  Hp.Ex(Nt.Cell, t => Hp.Ex(Bool, d => Hp.Ex(Nat, a => Hp.Ex(Nat, b =>
-    Sp.And({w == Nt.Wd.ptr{t, d, a, False{}} : Nt.Wd}, Sp.And({v == Nt.Wd.ptr{t, d, b, False{}} : Nt.Wd}, Sp.And({Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd},
-      Sp.And(Sp.Le(lo, a), Sp.Le(1n+a, hi)))))))))
+  Hp.Ex(Nt.Cell, t => Hp.Ex(Bool, d => Hp.Ex(Nat, a => Hp.Ex(Nat, b => Hp.Ex(Bool, o =>
+    Sp.And({w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Sp.And({v == Nt.Wd.ptr{t, d, b, o} : Nt.Wd}, Sp.And({Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd},
+      Sp.And(Sp.Le(lo, a), Sp.Le(1n+a, hi))))))))))
 
 def Waits(e: Bool, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd) -> Data:
   match e:
@@ -200,12 +200,12 @@ def early.is(-lo: Nat, -hi: Nat, -f: List<&2, Nt.Wd>, -w: Nt.Wd, -v: Nt.Wd, e: E
 
 # marks lie below hi, and only a word that is none becomes one
 def early.put(+lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd, +vs: List<&2, Nt.Wd>, +z: Nat, +le: Sp.Le(hi, z), +e: Early(lo, hi, f, w, v)) -> Early(lo, hi, Nt.Mem.put(vs, f, z), w, v):
-  (+t, (+d, (+a, (+b, (g, (j, (mark, (from, to)))))))) = e
-  (t, (d, (a, (b, (g, (j, (Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put(vs, f, z), a), Nt.Mem.get(f, a), Nt.Wd.fwd{b}, M.get.low(vs, f, z, a, K.le.trans(1n+a, hi, z, to, le)), mark), (from, to))))))))
+  (+t, (+d, (+a, (+b, (+o, (g, (j, (mark, (from, to))))))))) = e
+  (t, (d, (a, (b, (o, (g, (j, (Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put(vs, f, z), a), Nt.Mem.get(f, a), Nt.Wd.fwd{b}, M.get.low(vs, f, z, a, K.le.trans(1n+a, hi, z, to, le)), mark), (from, to)))))))))
 
 def early.set(+lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd, +c: Nat, +u: Nt.Wd, q: {Hd.Wd.is_fwd(Nt.Mem.get(f, c)) == False{} : Bool}, e: Early(lo, hi, f, w, v)) -> Early(lo, hi, Nt.Wds.set(f, c, u), w, v):
-  (+t, (+d, (+a, (+b, (g, (j, (mark, r))))))) = e
-  (t, (d, (a, (b, (g, (j, (Mk.marks.set.go(c, a, b, f, u, q, mark, Nat.is_eq(c, a), {==}), r)))))))
+  (+t, (+d, (+a, (+b, (+o, (g, (j, (mark, r)))))))) = e
+  (t, (d, (a, (b, (o, (g, (j, (Mk.marks.set.go(c, a, b, f, u, q, mark, Nat.is_eq(c, a), {==}), r))))))))
 
 def waits.put(e: Bool, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd, +vs: List<&2, Nt.Wd>, +z: Nat, +le: Sp.Le(hi, z), s: Waits(e, lo, hi, f, w, v)) -> Waits(e, lo, hi, Nt.Mem.put(vs, f, z), w, v):
   match e:

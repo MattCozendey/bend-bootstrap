@@ -125,8 +125,8 @@ def shr(+h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +n: Nat, +f: W.Fits(n), +
 def sub(+h: Ss.Here, +e: Nt.Exp, +f: Nt.Exp, +ls: List<&2, Nt.Wd>, +i: Nat, +j: Nat, le: W.T(Nat.is_le(j, i)), g1: Exp.is(h, e, ls, Tn.Wn(i)), g2: Exp.is(h, f, ls, Tn.Wn(j))) -> Exp.is(h, Rt.Op.u32(Nt.Prim.u32_sub{}, e, f), ls, Tn.Wn(Nat.sub(i, j))):
   Rk.exp.op(h, Nt.Op.prim{Nt.Prim.u32_sub{}}, e, f, ls, Tn.Wn(i), Tn.Wn(j), Some{Tn.Wn(Nat.sub(i, j))}, g1, g2, Tn.op.sub(i, j, le))
 
-def count(+h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +p: Nat, +s: Nat, +k: Nat, g: Exp.is(h, e, ls, Nt.Wd.arr{p, s, k, False{}})) -> Exp.is(h, Sl.Exp.count(e), ls, Tn.Wn(W.Size(k))):
-  Rk.exp.op(h, Nt.Op.count{}, e, Sl.Exp.any(), ls, Nt.Wd.arr{p, s, k, False{}}, Nt.Wd.none{}, Some{Tn.Wn(W.Size(k))}, g, imm(h, Nt.Wd.none{}, ls), Tv.count(p, s, k, Nt.Wd.none{}))
+def count(+h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +p: Nat, +s: Nat, +k: Nat, +u: Bool, g: Exp.is(h, e, ls, Nt.Wd.arr{p, s, k, u})) -> Exp.is(h, Sl.Exp.count(e), ls, Tn.Wn(W.Size(k))):
+  Rk.exp.op(h, Nt.Op.count{}, e, Sl.Exp.any(), ls, Nt.Wd.arr{p, s, k, u}, Nt.Wd.none{}, Some{Tn.Wn(W.Size(k))}, g, imm(h, Nt.Wd.none{}, ls), Tv.count(p, s, k, u, Nt.Wd.none{}))
 
 # Cells
 # -----
@@ -142,17 +142,17 @@ def Node.test() -> Nt.Test:
 
 # the word of a value that is no flat array is that of a cell
 def Celled(+v: Fl.Val, +w: Nt.Wd) -> Data:
-  Hp.Ex(Nat, a => {w == Sv.Val.cell(v, a) : Nt.Wd})
+  Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Sv.Val.cell(v, a, u) : Nt.Wd}))
 
-def arr.not(-g: Data, +w: Nt.Wd, +b: Nat, +s: Nat, +n: Nat, deep: Tv.Deep(w), e: {w == Nt.Wd.arr{b, s, n, False{}} : Nt.Wd}) -> g:
+def arr.not(-g: Data, +w: Nt.Wd, +b: Nat, +s: Nat, +n: Nat, +u: Bool, deep: Tv.Deep(w), e: {w == Nt.Wd.arr{b, s, n, u} : Nt.Wd}) -> g:
   K.ft(g, K.some.inj(Bool, True{}, False{}, (%e : {Nt.Test.run(Nt.Test.arr{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; deep)))
 
-def celled.of(+v: Fl.Val, +w: Nt.Wd, +a: Sv.Ad, deep: Tv.Deep(Sv.Val.word(v, a)), +e: {w == Sv.Val.word(v, a) : Nt.Wd}, s: Sk.Stands(Sv.Val.word(v, a), Sv.Val.cell(v, Sv.Ad.a(a)), Sv.Val.cell(v, 0n), Sv.View.label(Fl.Val.view(v)))) -> Celled(v, w):
+def celled.of(+v: Fl.Val, +w: Nt.Wd, +a: Sv.Ad, deep: Tv.Deep(Sv.Val.word(v, a)), +e: {w == Sv.Val.word(v, a) : Nt.Wd}, s: Sk.Stands(Sv.Val.word(v, a), Sv.Val.cell(v, Sv.Ad.a(a), Sv.Ad.u(a)), Sv.Val.cell(v, 0n, False{}), Sv.View.label(Fl.Val.view(v)))) -> Celled(v, w):
   match s:
     case Inl{f}:
-      (Sv.Ad.a(a), Equal.trans(Nt.Wd, w, Sv.Val.word(v, a), Sv.Val.cell(v, Sv.Ad.a(a)), e, f))
-    case Inr{Tuple{+b, Tuple{+s, Tuple{+n, Tuple{f, _}}}}}:
-      arr.not(Celled(v, w), Sv.Val.word(v, a), b, s, n, deep, f)
+      (Sv.Ad.a(a), (Sv.Ad.u(a), Equal.trans(Nt.Wd, w, Sv.Val.word(v, a), Sv.Val.cell(v, Sv.Ad.a(a), Sv.Ad.u(a)), e, f)))
+    case Inr{Tuple{+b, Tuple{+s, Tuple{+n, Tuple{+u, Tuple{f, _}}}}}}:
+      arr.not(Celled(v, w), Sv.Val.word(v, a), b, s, n, u, deep, f)
 
 def celled.at(+v: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_term(v)), deep: Tv.Deep(w), i: Hp.Ex(Sv.Ad, a => {w == Sv.Val.word(v, a) : Nt.Wd})) -> Celled(v, w):
   match i:
@@ -165,9 +165,9 @@ def celled(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_term(v)), d
 
 def exact.of(+v: Fl.Val, +w: Nt.Wd, +j: List<&2, Word(8n)>, +m: Nat, +term: Ss.T(Fl.Val.is_term(v)), c: Celled(v, w)) -> Says(Nt.Test.exact{j, m}, w, Tf.Is(v, j, m)):
   match c:
-    case Tuple{+a, e}:
-      %Equal.sym(Nt.Wd, w, Sv.Val.cell(v, a), e) : Says(Nt.Test.exact{j, m}, _, Tf.Is(v, j, m))
-      Sv.test.exact(v, j, m, a, term)
+    case Tuple{+a, Tuple{+u, e}}:
+      %Equal.sym(Nt.Wd, w, Sv.Val.cell(v, a, u), e) : Says(Nt.Test.exact{j, m}, _, Tf.Is(v, j, m))
+      Sv.test.exact(v, j, m, a, u, term)
 
 # what v is, as the tests say of its word
 def Sort(+v: Fl.Val, +w: Nt.Wd) -> Data:
@@ -190,8 +190,8 @@ def kind(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_term(v)), +go
 
 def flat.arr(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +w: Nt.Wd, -g: Data, deep: Tv.Deep(w), f: Ah.Flat(Gc.Tree.cell{t, d, zs}, m, w)) -> g:
   match f:
-    case Tuple{_, Tuple{+a, Tuple{+s, Tuple{+k, Tuple{e, _}}}}}:
-      arr.not(g, w, a, s, k, deep, e)
+    case Tuple{_, Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{e, _}}}}}}:
+      arr.not(g, w, a, s, k, u, deep, e)
 
 def solid.open(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +w: Nt.Wd, deep: Tv.Deep(w), o: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, m, w), Ah.Cell(t, d, zs, m, new, old, w))) -> Ah.Cell(t, d, zs, m, new, old, w):
   match o:

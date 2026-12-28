@@ -126,9 +126,9 @@ def plain.still(+lo: Nat, +hi: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : 
     case Nt.Wd.arr{+ax, +sx, +kx, +uw1735}:
       ({==}, Unit{})
 
-def ptr.quiet(-t: Nt.Cell, -d: Bool, -w: Nt.Wd, h: Sigma<Nat, a => {w == Nt.Wd.ptr{t, d, a, False{}} : Nt.Wd}>) -> Quiet(w):
-  (a, e) = h
-  %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, False{}}, e) : Quiet(_)
+def ptr.quiet(-t: Nt.Cell, -d: Bool, -w: Nt.Wd, h: Sigma<Nat, a => Sigma<Bool, o => {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}>>) -> Quiet(w):
+  (a, (o, e)) = h
+  %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Quiet(_)
   ({==}, {==})
 
 # a word that holds a tree is no mark

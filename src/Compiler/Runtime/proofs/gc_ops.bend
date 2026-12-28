@@ -41,20 +41,20 @@ def half(+a: Nat, +y: Nt.Wd, h: {Nt.Nat.fits(Nt.Nat.half(a)) == True{} : Bool}) 
 # Pointers
 # --------
 
-def adr.ptr(+t: Nt.Cell, +d: Bool, +a: Nat, +y: Nt.Wd, h: {Nt.Nat.fits(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.adr{}, Nt.Wd.ptr{t, d, a, False{}}, y) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}:
+def adr.ptr(+t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +y: Nt.Wd, h: {Nt.Nat.fits(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.adr{}, Nt.Wd.ptr{t, d, a, o}, y) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}:
   fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), h)
 
 def adr.fwd(+a: Nat, +y: Nt.Wd, h: {Nt.Nat.fits(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.adr{}, Nt.Wd.fwd{a}, y) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}:
   fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), h)
 
-def move(+t: Nt.Cell, +d: Bool, +x: Nat, +a: Nat, h: {Nt.Nat.fits8(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.move{}, Nt.Wd.ptr{t, d, x, False{}}, Nt.Wd.adr{a}) == Some{Nt.Wd.ptr{t, d, a, False{}}} : Maybe<&2, Nt.Wd>}:
-  fit.yes(Nt.Wd.ptr{t, d, a, False{}}, Nt.Nat.fits8(a), h)
+def move(+t: Nt.Cell, +d: Bool, +x: Nat, +o: Bool, +a: Nat, h: {Nt.Nat.fits8(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.move{}, Nt.Wd.ptr{t, d, x, o}, Nt.Wd.adr{a}) == Some{Nt.Wd.ptr{t, d, a, o}} : Maybe<&2, Nt.Wd>}:
+  fit.yes(Nt.Wd.ptr{t, d, a, o}, Nt.Nat.fits8(a), h)
 
 def fwd(+a: Nat, +y: Nt.Wd, h: {Nt.Nat.fits8(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.fwd{}, Nt.Wd.adr{a}, y) == Some{Nt.Wd.fwd{a}} : Maybe<&2, Nt.Wd>}:
   fit.yes(Nt.Wd.fwd{a}, Nt.Nat.fits8(a), h)
 
-def size(+t: Nt.Cell, +d: Bool, +a: Nat, +w: Nt.Wd, +n: Nat, e: {Nt.Op.size.of(t, w) == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>}, h: {Nt.Nat.fits(n) == True{} : Bool}) ->
-  {Nt.Op.run(Nt.Op.size{}, w, Nt.Wd.ptr{t, d, a, False{}}) == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>}:
+def size(+t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +w: Nt.Wd, +n: Nat, e: {Nt.Op.size.of(t, w) == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>}, h: {Nt.Nat.fits(n) == True{} : Bool}) ->
+  {Nt.Op.run(Nt.Op.size{}, w, Nt.Wd.ptr{t, d, a, o}) == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>}:
   %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Op.size.of(t, w), Some{Nt.Wd.num{n}}, e) : {Maybe.bind(&2, Nt.Wd, Nt.Wd, _, x => Nt.Wd.fit(x)) == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>}
   fit.yes(Nt.Wd.num{n}, Nt.Nat.fits(n), h)
 
@@ -68,8 +68,8 @@ def load(+m: List<&2, Nt.Wd>, +pages: Nat, +end: Nat, +a: Nat, +i: Nat, e: {end 
     {Nt.Mem.load.if(_, m, Nat.add(i, a)) == Some{Nt.Mem.get(m, Nat.add(i, a))} : Maybe<&2, Nt.Wd>}
   {==}
 
-def load.ptr(+m: List<&2, Nt.Wd>, +pages: Nat, +end: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +i: Nat, e: {end == Nat.mul(pages, Nt.Page.words()) : Nat}, h: Sp.Le(1n+Nat.add(i, a), end)) ->
-  {Nt.Mem.load(m, pages, Nt.Wd.ptr{t, d, a, False{}}, i) == Some{Nt.Mem.get(m, Nat.add(i, a))} : Maybe<&2, Nt.Wd>}:
+def load.ptr(+m: List<&2, Nt.Wd>, +pages: Nat, +end: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +i: Nat, e: {end == Nat.mul(pages, Nt.Page.words()) : Nat}, h: Sp.Le(1n+Nat.add(i, a), end)) ->
+  {Nt.Mem.load(m, pages, Nt.Wd.ptr{t, d, a, o}, i) == Some{Nt.Mem.get(m, Nat.add(i, a))} : Maybe<&2, Nt.Wd>}:
   %Equal.sym(Bool, Nt.Mem.has(Nat.add(i, a), pages), True{}, K.le.lt(Nat.add(i, a), Nat.mul(pages, Nt.Page.words()), (%e : Sp.Le(1n+Nat.add(i, a), _); h : Sp.Le(1n+Nat.add(i, a), Nat.mul(pages, Nt.Page.words()))))) :
     {Nt.Mem.load.if(_, m, Nat.add(i, a)) == Some{Nt.Mem.get(m, Nat.add(i, a))} : Maybe<&2, Nt.Wd>}
   {==}

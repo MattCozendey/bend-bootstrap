@@ -180,17 +180,17 @@ def turn.where(+xs: Sp.Tree, +t: Nt.Cell, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.
       Inr{Inl{(g, (%gen.under(ns, ps, b, hi, a, fit, shut.below(ps, lo, b, a, Sp.Tree.count(xs), some, shut, g)) : Sp.Holds.list(xs, m, Nil{}, _, a); kids))}}
 
 def turn.cell(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +b: Nat, +hi: Nat, +fit: Sp.Spots.fit(ns, b, hi), +shut: Shut(ps, lo, b), +w: Nt.Wd,
-  c: Hp.Ex(Nat, a => Sp.And({w == Nt.Wd.ptr{t, d, a, False{}} : Nt.Wd}, Kp.Cell.in(t, xs, m, Nil{}, Kp.app(ns, ps), a))), ih: Turns(xs, m, ns, ps)) -> Sp.Holds(Sp.Tree.cell{t, d, xs}, m, ns, ps, w):
-  (+a, (e, (size, (+some, wh)))) = c
+  c: Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Kp.Cell.in(t, xs, m, Nil{}, Kp.app(ns, ps), a)))), ih: Turns(xs, m, ns, ps)) -> Sp.Holds(Sp.Tree.cell{t, d, xs}, m, ns, ps, w):
+  (+a, (+o, (e, (size, (+some, wh))))) = c
   match wh:
     case Inl{(f, _)}:
       match f:
     case Inr{Inl{(has, kids)}}:
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, False{}}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, ns, ps, _)
-      Kp.cell.out(t, d, xs, m, ns, ps, a, (size, (some, turn.where(xs, t, m, ns, ps, lo, b, hi, fit, shut, a, some, has.either(ns, ps, a, Sp.Tree.count(xs), has), kids, ih))))
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, ns, ps, _)
+      Kp.cell.out(t, d, xs, m, ns, ps, a, o, (size, (some, turn.where(xs, t, m, ns, ps, lo, b, hi, fit, shut, a, some, has.either(ns, ps, a, Sp.Tree.count(xs), has), kids, ih))))
     case Inr{Inr{f}}:
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, False{}}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, ns, ps, _)
-      Kp.cell.out(t, d, xs, m, ns, ps, a, (size, (some, Inr{Inr{f}})))
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, ns, ps, _)
+      Kp.cell.out(t, d, xs, m, ns, ps, a, o, (size, (some, Inr{Inr{f}})))
 
 # LAW: ns are the cells that move, and ps the others. None of these points to one of ns
 def turn(x: Sp.Tree, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +b: Nat, +hi: Nat, +fit: Sp.Spots.fit(ns, b, hi), +shut: Shut(ps, lo, b), p: Sp.At, h: Sp.Holds.at(x, m, Nil{}, Kp.app(ns, ps), p)) -> Sp.Holds.at(x, m, ns, ps, p):
@@ -269,21 +269,21 @@ def plain.pick(b: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +ps: List<&2, Sp.Spot
     case False{}:
       ih(Nil{}, a, kids)
 
-def plain.cell(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +fit: Sp.Spots.fit(Plain(ps), lo, hi), +w: Nt.Wd, c: Hp.Ex(Nat, a => Sp.And({w == Nt.Wd.ptr{t, d, a, False{}} : Nt.Wd}, Kp.Cell.in(t, xs, m, new, ps, a))), ih: Plains(xs, m, ps)) ->
+def plain.cell(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +fit: Sp.Spots.fit(Plain(ps), lo, hi), +w: Nt.Wd, c: Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Kp.Cell.in(t, xs, m, new, ps, a)))), ih: Plains(xs, m, ps)) ->
   Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, Plain(ps), w):
-  (+a, (e, (size, (+some, wh)))) = c
+  (+a, (+o, (e, (size, (+some, wh))))) = c
   match wh:
     case Inl{(has, kids)}:
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, False{}}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, Plain(ps), _)
-      Kp.cell.out(t, d, xs, m, new, Plain(ps), a, (size, (some, Inl{(has, ih(new, a, kids))})))
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, Plain(ps), _)
+      Kp.cell.out(t, d, xs, m, new, Plain(ps), a, o, (size, (some, Inl{(has, ih(new, a, kids))})))
     case Inr{Inl{(has, kids)}}:
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, False{}}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, Plain(ps), _)
-      Kp.cell.out(t, d, xs, m, new, Plain(ps), a, (size, (some, Inr{Inl{(plain.has(ps, a, Sp.Tree.count(xs), some, has),
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, Plain(ps), _)
+      Kp.cell.out(t, d, xs, m, new, Plain(ps), a, o, (size, (some, Inr{Inl{(plain.has(ps, a, Sp.Tree.count(xs), some, has),
         (%Equal.sym(List<&2, Sp.Spot>, Sp.Spots.gen(Plain(ps), a), Plain(ps), Wr.gen.all(Plain(ps), a, fit.below(Plain(ps), lo, hi, a, fit))) : Sp.Holds.list(xs, m, Nil{}, _, a);
           plain.pick(Sp.Spots.below(ps, a), xs, m, ps, a, kids, ih) : Sp.Holds.list(xs, m, Nil{}, Sp.Spots.gen(Plain(ps), a), a)))}})))
     case Inr{Inr{f}}:
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, False{}}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, Plain(ps), _)
-      Kp.cell.out(t, d, xs, m, new, Plain(ps), a, (size, (some, Inr{Inr{f}})))
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, Plain(ps), _)
+      Kp.cell.out(t, d, xs, m, new, Plain(ps), a, o, (size, (some, Inr{Inr{f}})))
 
 # LAW: what holds with a mark holds without it
 def plain(x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +fit: Sp.Spots.fit(Plain(ps), lo, hi), p: Sp.At, h: Sp.Holds.at(x, m, new, ps, p)) -> Sp.Holds.at(x, m, new, Plain(ps), p):
@@ -308,20 +308,20 @@ def plain(x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +ps: List<&2
 # A new mark
 # ----------
 
-def mark.cell(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +fit: Sp.Spots.fit(ps, lo, hi), +w: Nt.Wd, c: Hp.Ex(Nat, a => Sp.And({w == Nt.Wd.ptr{t, d, a, False{}} : Nt.Wd}, Kp.Cell.in(t, xs, m, Nil{}, ps, a)))) ->
+def mark.cell(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +fit: Sp.Spots.fit(ps, lo, hi), +w: Nt.Wd, c: Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Kp.Cell.in(t, xs, m, Nil{}, ps, a))))) ->
   Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, Con{Sp.Spot{hi, 0n}, ps}, w):
-  (+a, (e, (size, (+some, wh)))) = c
+  (+a, (+o, (e, (size, (+some, wh))))) = c
   match wh:
     case Inl{(f, _)}:
       match f:
     case Inr{Inl{(+has, kids)}}:
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, False{}}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, Con{Sp.Spot{hi, 0n}, ps}, _)
-      Kp.cell.out(t, d, xs, m, Nil{}, Con{Sp.Spot{hi, 0n}, ps}, a, (size, (some, Inr{Inl{(Inr{has},
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, Con{Sp.Spot{hi, 0n}, ps}, _)
+      Kp.cell.out(t, d, xs, m, Nil{}, Con{Sp.Spot{hi, 0n}, ps}, a, o, (size, (some, Inr{Inl{(Inr{has},
         (%Equal.sym(Bool, Nat.is_lt(a, hi), True{}, K.le.lt(a, hi, Wr.has.below(ps, lo, hi, a, Sp.Tree.count(xs), fit, has))) : Sp.Holds.list(xs, m, Nil{}, Bool.pick(List<&2, Sp.Spot>, _, ps, Con{Sp.Spot{hi, 0n}, ps}), a);
           %Wr.gen.all(ps, a, fit.below(ps, lo, hi, a, fit)) : Sp.Holds.list(xs, m, Nil{}, _, a); kids))}})))
     case Inr{Inr{f}}:
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, False{}}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, Con{Sp.Spot{hi, 0n}, ps}, _)
-      Kp.cell.out(t, d, xs, m, Nil{}, Con{Sp.Spot{hi, 0n}, ps}, a, (size, (some, Inr{Inr{f}})))
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, Con{Sp.Spot{hi, 0n}, ps}, _)
+      Kp.cell.out(t, d, xs, m, Nil{}, Con{Sp.Spot{hi, 0n}, ps}, a, o, (size, (some, Inr{Inr{f}})))
 
 # LAW: with a mark past all cells, none of them is young any more
 def mark(x: Sp.Tree, +m: List<&2, Nt.Wd>, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +fit: Sp.Spots.fit(ps, lo, hi), +w: Nt.Wd, +h: Sp.Holds(x, m, Nil{}, ps, w)) -> Sp.Holds(x, m, Nil{}, Con{Sp.Spot{hi, 0n}, ps}, w):

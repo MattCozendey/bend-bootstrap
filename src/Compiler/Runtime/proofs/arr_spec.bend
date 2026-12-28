@@ -57,6 +57,14 @@ def Sh.wd(t: Sh, b: Nat) -> Nt.Wd:
     case Sh{k, r, d}:
       Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, False{}}
 
+# the same, with the bit u o
+def Sh.word(t: Sh, b: Nat, o: Bool) -> Nt.Wd:
+  match o:
+    case True{}:
+      Nt.Wd.with_u(Sh.wd(t, b), True{})
+    case False{}:
+      Sh.wd(t, b)
+
 def Sh.one() -> Sh:
   Sh{Sl.Name.leaf(), 1n, False{}}
 

@@ -58,17 +58,17 @@ def one.part(+h: Ss.Here, +a: Fl.Val, +w: Nt.Wd, term: Ss.T(Fl.Val.is_term(a)), 
     (%Equal.sym(Nt.Wd, w, Sv.Tree.word(Re.Tree.of(a), j), ew) : {Nt.Test.run(Nt.Test.con{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; Sv.test.con(a, j, Nt.Wd.none{}, term) : {Nt.Test.run(Nt.Test.con{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>})))
 
 # a longer one is a cell
-def more.part(+h: Ss.Here, +w: Nt.Wd, +i: Nat, +c: Nt.Exp, e: Hp.Ex(Nat, j => {w == Nt.Wd.ptr{Nt.Cell.con{}, False{}, j, False{}} : Nt.Wd})) ->
+def more.part(+h: Ss.Here, +w: Nt.Wd, +i: Nat, +c: Nt.Exp, e: Hp.Ex(Nat, j => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{Nt.Cell.con{}, False{}, j, u} : Nt.Wd}))) ->
   {Nt.State.exp(Ss.Here.state(h), Part(i, c), [w]) == Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{Rt.L(0n), i}, [w]) : Maybe<&2, Nt.Wd>}:
-  (+j, ew) = e
+  (+j, (+u, ew)) = e
   Rk.exp.pick(h, True{}, Nt.Test.con{}, Rt.L(0n), Nt.Exp.load{Rt.L(0n), i}, c, [w], Rk.test.one(h, Nt.Test.con{}, Rt.L(0n), [w], w, True{}, Rk.exp.loc(h, 0n, [w], w, {==}),
-    (%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{Nt.Cell.con{}, False{}, j, False{}}, ew) : {Nt.Test.run(Nt.Test.con{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==} : {Nt.Test.run(Nt.Test.con{}, w, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>})))
+    (%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{Nt.Cell.con{}, False{}, j, u}, ew) : {Nt.Test.run(Nt.Test.con{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==} : {Nt.Test.run(Nt.Test.con{}, w, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>})))
 
 # the word that Part gives
 def Got(+h: Ss.Here, +i: Nat, +c: Nt.Exp, +w: Nt.Wd, +z: Gc.Tree) -> Data:
   Hp.Ex(Nt.Wd, v => Gc.And({Nt.State.exp(Ss.Here.state(h), Part(i, c), [w]) == Some{v} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, z, v)))
 
-def more.load(+h: Ss.Here, +w: Nt.Wd, +i: Nat, +c: Nt.Exp, -z: Gc.Tree, e: Hp.Ex(Nat, j => {w == Nt.Wd.ptr{Nt.Cell.con{}, False{}, j, False{}} : Nt.Wd}),
+def more.load(+h: Ss.Here, +w: Nt.Wd, +i: Nat, +c: Nt.Exp, -z: Gc.Tree, e: Hp.Ex(Nat, j => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{Nt.Cell.con{}, False{}, j, u} : Nt.Wd})),
   r: Hp.Ex(Nt.Wd, v => Gc.And({Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{Rt.L(0n), i}, [w]) == Some{v} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, z, v)))) -> Got(h, i, c, w, z):
   (+v, (g, hv)) = r
   (v, (Equal.trans(Maybe<&2, Nt.Wd>, Nt.State.exp(Ss.Here.state(h), Part(i, c), [w]), Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{Rt.L(0n), i}, [w]), Some{v}, more.part(h, w, i, c, e), g), hv))

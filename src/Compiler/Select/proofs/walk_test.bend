@@ -498,33 +498,33 @@ def Kept(+v: Fl.Val, +w: Nt.Wd) -> Data:
 def Keep(+w: Nt.Wd, +r: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
   When(T1(Nt.Test.data{}, w), Nt.Exp.if.run(T1(Nt.Test.arr{}, w), Nil1(), r))
 
-def kind.ptr(t: Sl.Tree, f: Bool, +c: Nt.Cell, +d: Bool, +a: Nat, +s: Nat, +j: Nat, h: {Gc.Wd.is_arr(Sv.Ad.word(t, Sv.Ad{a, s, j, f}, Nt.Wd.ptr{c, d, a, False{}})) == False{} : Bool}) -> Rw.Is.ptr(Sv.Ad.word(t, Sv.Ad{a, s, j, f}, Nt.Wd.ptr{c, d, a, False{}})):
+def kind.ptr(t: Sl.Tree, f: Bool, +c: Nt.Cell, +d: Bool, +a: Nat, +s: Nat, +j: Nat, +u: Bool, h: {Gc.Wd.is_arr(Sv.Ad.word(t, Sv.Ad{a, s, j, f, u}, Nt.Wd.ptr{c, d, a, u})) == False{} : Bool}) -> Rw.Is.ptr(Sv.Ad.word(t, Sv.Ad{a, s, j, f, u}, Nt.Wd.ptr{c, d, a, u})):
   match t f:
     case Sl.Tree.none{} +g:
-      (c, (d, (a, {==})))
+      (c, (d, (a, (u, {==}))))
     case Sl.Tree.leaf{} True{}:
-      K.ft(Rw.Is.ptr(Nt.Wd.arr{a, s, 0n, False{}}), h)
+      K.ft(Rw.Is.ptr(Nt.Wd.arr{a, s, 0n, u}), h)
     case Sl.Tree.node{} True{}:
-      K.ft(Rw.Is.ptr(Nt.Wd.arr{a, s, 1n+j, False{}}), h)
+      K.ft(Rw.Is.ptr(Nt.Wd.arr{a, s, 1n+j, u}), h)
     case Sl.Tree.leaf{} False{}:
-      (c, (d, (a, {==})))
+      (c, (d, (a, (u, {==}))))
     case Sl.Tree.node{} False{}:
-      (c, (d, (a, {==})))
+      (c, (d, (a, (u, {==}))))
 
 def cell.ptr(t: Nt.Cell, +d: Bool, p: Sv.Ad, h: {Gc.Wd.is_arr(Sv.Cell.word(t, d, p)) == False{} : Bool}) -> Rw.Is.ptr(Sv.Cell.word(t, d, p)):
   match t p:
-    case Nt.Cell.ctor{+k, +n} Sv.Ad{+a, +s, +j, +f}:
-      kind.ptr(Sl.Tree.if(d, Sl.Tree.of(k, n)), f, Nt.Cell.ctor{k, n}, d, a, s, j, h)
-    case Nt.Cell.con{} Sv.Ad{+a, _, _, _}:
-      (Nt.Cell.con{}, (d, (a, {==})))
-    case Nt.Cell.pair{+q} Sv.Ad{+a, _, _, _}:
-      (Nt.Cell.pair{q}, (d, (a, {==})))
-    case Nt.Cell.fun{} Sv.Ad{+a, _, _, _}:
-      (Nt.Cell.fun{}, (d, (a, {==})))
-    case Nt.Cell.exp{} Sv.Ad{+a, _, _, _}:
-      (Nt.Cell.exp{}, (d, (a, {==})))
-    case Nt.Cell.frame{} Sv.Ad{+a, _, _, _}:
-      (Nt.Cell.frame{}, (d, (a, {==})))
+    case Nt.Cell.ctor{+k, +n} Sv.Ad{+a, +s, +j, +f, +u}:
+      kind.ptr(Sl.Tree.if(d, Sl.Tree.of(k, n)), f, Nt.Cell.ctor{k, n}, d, a, s, j, u, h)
+    case Nt.Cell.con{} Sv.Ad{+a, _, _, _, +u}:
+      (Nt.Cell.con{}, (d, (a, (u, {==}))))
+    case Nt.Cell.pair{+q} Sv.Ad{+a, _, _, _, +u}:
+      (Nt.Cell.pair{q}, (d, (a, (u, {==}))))
+    case Nt.Cell.fun{} Sv.Ad{+a, _, _, _, +u}:
+      (Nt.Cell.fun{}, (d, (a, (u, {==}))))
+    case Nt.Cell.exp{} Sv.Ad{+a, _, _, _, +u}:
+      (Nt.Cell.exp{}, (d, (a, (u, {==}))))
+    case Nt.Cell.frame{} Sv.Ad{+a, _, _, _, +u}:
+      (Nt.Cell.frame{}, (d, (a, (u, {==}))))
 
 # the same for the word of a value
 def scalar.is(+w: Nt.Wd, d: {Nt.Wd.is_data(w) == True{} : Bool}, p: {Gc.Wd.is_plain(w) == True{} : Bool}, n: {Gc.Wd.is_arr(w) == False{} : Bool}) -> {A.Wd.is_scalar(w) == True{} : Bool}:
@@ -752,7 +752,7 @@ def whole.vs(w: Nt.Wd, whole: Ss.T(Nd.Wd.is_whole(w))) -> Vs(w):
     case Nt.Wd.raw{+a}:
       K.ff(Vs(Nt.Wd.raw{a}), whole)
 
-def kind.vs(t: Sl.Tree, f: Bool, +c: Nt.Cell, +d: Bool, +a: Nat, +s: Nat, +j: Nat) -> Vs(Sv.Ad.word(t, Sv.Ad{a, s, j, f}, Nt.Wd.ptr{c, d, a, False{}})):
+def kind.vs(t: Sl.Tree, f: Bool, +c: Nt.Cell, +d: Bool, +a: Nat, +s: Nat, +j: Nat, +u: Bool) -> Vs(Sv.Ad.word(t, Sv.Ad{a, s, j, f, u}, Nt.Wd.ptr{c, d, a, u})):
   match t f:
     case Sl.Tree.none{} +g:
       {==}
@@ -767,17 +767,17 @@ def kind.vs(t: Sl.Tree, f: Bool, +c: Nt.Cell, +d: Bool, +a: Nat, +s: Nat, +j: Na
 
 def cell.vs(t: Nt.Cell, +d: Bool, p: Sv.Ad) -> Vs(Sv.Cell.word(t, d, p)):
   match t p:
-    case Nt.Cell.ctor{+k, +n} Sv.Ad{+a, +s, +j, +f}:
-      kind.vs(Sl.Tree.if(d, Sl.Tree.of(k, n)), f, Nt.Cell.ctor{k, n}, d, a, s, j)
-    case Nt.Cell.con{} Sv.Ad{+a, _, _, _}:
+    case Nt.Cell.ctor{+k, +n} Sv.Ad{+a, +s, +j, +f, +u}:
+      kind.vs(Sl.Tree.if(d, Sl.Tree.of(k, n)), f, Nt.Cell.ctor{k, n}, d, a, s, j, u)
+    case Nt.Cell.con{} Sv.Ad{+a, _, _, _, +u}:
       {==}
-    case Nt.Cell.pair{+q} Sv.Ad{+a, _, _, _}:
+    case Nt.Cell.pair{+q} Sv.Ad{+a, _, _, _, +u}:
       {==}
-    case Nt.Cell.fun{} Sv.Ad{+a, _, _, _}:
+    case Nt.Cell.fun{} Sv.Ad{+a, _, _, _, +u}:
       {==}
-    case Nt.Cell.exp{} Sv.Ad{+a, _, _, _}:
+    case Nt.Cell.exp{} Sv.Ad{+a, _, _, _, +u}:
       {==}
-    case Nt.Cell.frame{} Sv.Ad{+a, _, _, _}:
+    case Nt.Cell.frame{} Sv.Ad{+a, _, _, _, +u}:
       {==}
 
 def tree.vs(z: Gc.Tree, +p: Sv.Ad, whole: Ss.T(Nd.Is.whole(z))) -> Vs(Sv.Tree.word(z, p)):

@@ -103,21 +103,21 @@ def Args(+e: Nt.Exp) -> List<&2, Nt.Exp>:
 def args(+h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exps(Ss.Here.state(h), Args(e), ls) == Some{[w, One()]} : Maybe<&2, List<&2, Nt.Wd>>}:
   Sc.exps.con(h, e, [Nt.Exp.imm{One()}], ls, w, [One()], g, Sc.exps.one(h, Nt.Exp.imm{One()}, ls, One(), Se.exp.imm(h, One(), ls)))
 
-def count.exp(h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +p: Nat, +s: Nat, +k: Nat, g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Nt.Wd.arr{p, s, k, False{}}} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(Ss.Here.state(h), Count(e), ls) == Some{Tn.Wn(W.Size(k))} : Maybe<&2, Nt.Wd>}:
+def count.exp(h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +p: Nat, +s: Nat, +k: Nat, +u: Bool, g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Nt.Wd.arr{p, s, k, u}} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(Ss.Here.state(h), Count(e), ls) == Some{Tn.Wn(W.Size(k))} : Maybe<&2, Nt.Wd>}:
   match h:
     case Ss.Here{+m, +r, +g0, +new, +old}:
-      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), e, ls), Some{Nt.Wd.arr{p, s, k, False{}}}, g) : {Nt.Exp.op.run(Nt.Op.count{}, _, Some{Nt.Wd.none{}}) == Some{Tn.Wn(W.Size(k))} : Maybe<&2, Nt.Wd>}
-      Tv.count(p, s, k, Nt.Wd.none{})
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), e, ls), Some{Nt.Wd.arr{p, s, k, u}}, g) : {Nt.Exp.op.run(Nt.Op.count{}, _, Some{Nt.Wd.none{}}) == Some{Tn.Wn(W.Size(k))} : Maybe<&2, Nt.Wd>}
+      Tv.count(p, s, k, u, Nt.Wd.none{})
 
 def Ends.at(+x: Ss.Fix, +n: Nat, +t: Fl.Step, +i: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here) -> Data:
   Ss.Ends(x, Sn.Code.steps(x), 1n, n, t, Nt.Ins.run(n, i, ls, Ss.Here.state(h), Ss.Fix.fs(x)))
 
 def size.has(+x: Ss.Fix, +n: Nat, +t: Fl.Step, +e: Nt.Exp, +i: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +w: Nt.Wd, +v: Fl.Val, +g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, f: Tv.Flat(x, h, v, w), o: Ends.at(x, n, t, i, Nt.Wds.snoc(ls, Ts.Size.wd(Fl.Val.size(v))), h)) -> Ends.at(x, n, t, Sl.Size.ins(e, i), ls, h):
   match f:
-    case Tuple{+ds, Tuple{_, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+ew, Tuple{+sh, Tuple{+es, Tuple{+tr, op}}}}}}}}}:
-      +g2 = {(%ew : {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{_} : Maybe<&2, Nt.Wd>}; g) : {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Nt.Wd.arr{p, s, k, False{}}} : Maybe<&2, Nt.Wd>}}
+    case Tuple{+ds, Tuple{_, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{+ew, Tuple{+sh, Tuple{+es, Tuple{+tr, op}}}}}}}}}}:
+      +g2 = {(%ew : {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{_} : Maybe<&2, Nt.Wd>}; g) : {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Nt.Wd.arr{p, s, k, u}} : Maybe<&2, Nt.Wd>}}
       St.ends.same(x, Sn.Code.steps(x), 1n, n, t, Nt.Ins.run(n, Sl.Size.ins(e, i), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, i, Nt.Wds.snoc(ls, Tn.Wn(W.Size(k))), Ss.Here.state(h), Ss.Fix.fs(x)),
-        Sr.run.fix.has(n, Nt.Test.arr{}, e, Sl.Exp.any(), Count(e), Sl.Rt.tree.size(), Args(e), i, ls, Ss.Here.state(h), Ss.Fix.fs(x), Tn.Wn(W.Size(k)), Sn.test.one(h, Nt.Test.arr{}, e, ls, Nt.Wd.arr{p, s, k, False{}}, True{}, g2, {==}), count.exp(h, e, ls, p, s, k, g2)),
+        Sr.run.fix.has(n, Nt.Test.arr{}, e, Sl.Exp.any(), Count(e), Sl.Rt.tree.size(), Args(e), i, ls, Ss.Here.state(h), Ss.Fix.fs(x), Tn.Wn(W.Size(k)), Sn.test.one(h, Nt.Test.arr{}, e, ls, Nt.Wd.arr{p, s, k, u}, True{}, g2, {==}), count.exp(h, e, ls, p, s, k, u, g2)),
         (%Tv.size.flat(v, ds, p, s, k, sh, es, tr, op) : Ss.Ends(x, Sn.Code.steps(x), 1n, n, t, Nt.Ins.run(n, i, Nt.Wds.snoc(ls, Ts.Size.wd(_)), Ss.Here.state(h), Ss.Fix.fs(x))); o))
 
 def size.said(+p: Nat, +x: Ss.Fix, +t: Fl.Step, +e: Nt.Exp, +i: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +w: Nt.Wd, +v: Fl.Val, +g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, +no: Tv.Deep(w), o: Ends.at(x, 1n+p, t, i, Nt.Wds.snoc(ls, Ts.Size.wd(Fl.Val.size(v))), h),
