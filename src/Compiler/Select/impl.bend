@@ -371,7 +371,7 @@ def Exp.u32(x: U32) -> Nt.Exp:
 # a constructor of the name and of the number of fields that e has
 def Exp.tree(+e: Nt.Exp) -> Nt.Exp:
   Exp.arr(e, Nt.Exp.if{Nt.Test.rel{Nt.Rel.eq{}}, Exp.one(Nt.Op.count{}, e), Exp.u32(1),
-    Nt.Exp.imm{Nt.Wd.ptr{Nt.Cell.ctor{Name.leaf(), 1n}, True{}, 0n}}, Nt.Exp.imm{Nt.Wd.ptr{Nt.Cell.ctor{Name.node(), 2n}, True{}, 0n}}}, e)
+    Nt.Exp.imm{Nt.Wd.ptr{Nt.Cell.ctor{Name.leaf(), 1n}, True{}, 0n, False{}}}, Nt.Exp.imm{Nt.Wd.ptr{Nt.Cell.ctor{Name.node(), 2n}, True{}, 0n, False{}}}}, e)
 
 # what the test for a constructor k looks at in place of e, for its name (Tree.named). An array
 # has the name of its constructor, whatever number of fields the test asks for

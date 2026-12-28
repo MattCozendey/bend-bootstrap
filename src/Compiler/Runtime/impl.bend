@@ -746,7 +746,7 @@ def Put(a: Nt.Exp, e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
 
 # the shape of scalars; how many fields the shape t has, and its block
 def Shape.one() -> Nt.Wd:
-  Nt.Wd.ptr{Nt.Cell.ctor{Sl.Name.leaf(), 1n}, False{}, 0n}
+  Nt.Wd.ptr{Nt.Cell.ctor{Sl.Name.leaf(), 1n}, False{}, 0n, False{}}
 
 def Shape.width(t: Nt.Exp) -> Nt.Exp:
   Nt.Exp.op{Nt.Op.size{}, Sl.Exp.any(), t}
@@ -1415,7 +1415,7 @@ def Fun.input() -> Nt.Fun:
 
 # xs: a turn with the list xs
 def Fun.turn() -> Nt.Fun:
-  +k = W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Bottom.frame()})
+  +k = W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Bottom.frame(), False{}})
   Def(Rt.turn(), 1n, If1(Nt.Test.nil{}, Reg(Nt.Reg.next()), Go(Rt.start(), [L(0n), k]),
     Sl.Ins.app(False{}, Reg(Nt.Reg.next()), L(0n), k)))
 

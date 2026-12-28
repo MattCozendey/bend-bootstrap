@@ -74,6 +74,8 @@ type Mask is Data:
   # the high half of a word; and without its bit Flag.data()
   Mask.high{}
   Mask.no_data{}
+  # all bits but the one of one owner
+  Mask.no_u{}
 
 type Instr is Data:
   Instr.op{o: Opcode}
@@ -242,8 +244,24 @@ def Wd.ptr.flags(d: Bool, n: Nat) -> U32:
     case True{}:
       U32.or(48, U32.from_nat(n))
 
-# push a pointer to a cell of the kind t at the address a, in bytes
-def Ptr.put(t: Nt.Cell, d: Bool, a: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+# the same, for a word with the bit of one owner
+def Ptr.owned(t: Nt.Cell, d: Bool, a: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+  match t:
+    case Nt.Cell.ctor{k, n}:
+      Put.ctor(k, U32.or(64, Wd.ptr.flags(d, n)), a, ps)
+    case Nt.Cell.pair{q}:
+      I64(Hi(Kind.pair(q), U32.or(64, Wd.ptr.flags(d, 2n))), a, ps)
+    case Nt.Cell.con{}:
+      I64(Hi(Kind.con(), U32.or(64, Wd.ptr.flags(d, 2n))), a, ps)
+    case Nt.Cell.fun{}:
+      I64(Hi(Kind.fun(), U32.or(64, Wd.ptr.flags(d, 0n))), a, ps)
+    case Nt.Cell.exp{}:
+      I64(Hi(Kind.exp(), U32.or(64, Wd.ptr.flags(d, 0n))), a, ps)
+    case Nt.Cell.frame{}:
+      I64(Hi(Kind.frame(), U32.or(64, Wd.ptr.flags(d, 0n))), a, ps)
+
+# the same, for a word without that bit
+def Ptr.shared(t: Nt.Cell, d: Bool, a: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
   match t:
     case Nt.Cell.ctor{k, n}:
       Put.ctor(k, Wd.ptr.flags(d, n), a, ps)
@@ -258,6 +276,15 @@ def Ptr.put(t: Nt.Cell, d: Bool, a: U32, ps: List<&2, Instr>) -> List<&2, Instr>
     case Nt.Cell.frame{}:
       I64(Hi(Kind.frame(), Wd.ptr.flags(d, 0n)), a, ps)
 
+# push a pointer to a cell of the kind t at the address a, in bytes; u: with the
+# bit of one owner
+def Ptr.put(t: Nt.Cell, d: Bool, u: Bool, a: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+  match u:
+    case False{}:
+      Ptr.shared(t, d, a, ps)
+    case True{}:
+      Ptr.owned(t, d, a, ps)
+
 # 8 times the number n
 def Eight(n: Nat) -> U32:
   U32.shln(U32.from_nat(n), 3n)
@@ -268,10 +295,19 @@ def Eight.put(n: Nat, ps: List<&2, Instr>) -> List<&2, Instr>:
   I64(U32.shrn(x, 29n), U32.shln(x, 3n), ps)
 
 # push the word w
+# push the flat array of the kind (s, k) at the address a, in bytes; u: with the bit of
+# one owner
+def Arr.put(s: Nat, k: Nat, u: Bool, a: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+  match u:
+    case False{}:
+      I64(Hi(Flat.kind(s, k), Flag.data()), a, ps)
+    case True{}:
+      I64(Hi(Flat.kind(s, k), U32.or(64, Flag.data())), a, ps)
+
 def Wd.put(w: Nt.Wd, ps: List<&2, Instr>) -> List<&2, Instr>:
   match w:
-    case Nt.Wd.ptr{t, d, a}:
-      Ptr.put(t, d, Eight(a), ps)
+    case Nt.Wd.ptr{t, d, a, u}:
+      Ptr.put(t, d, u, Eight(a), ps)
     case Nt.Wd.ctor{k}:
       Put.ctor(k, Flag.data(), 0, ps)
     case Nt.Wd.odd{k}:
@@ -308,8 +344,8 @@ def Wd.put(w: Nt.Wd, ps: List<&2, Instr>) -> List<&2, Instr>:
       I64(U32.from_nat(n), Eight(a), ps)
     case Nt.Wd.raw{_}:
       I64(0, 0, ps)
-    case Nt.Wd.arr{a, s, k}:
-      I64(Hi(Flat.kind(s, k), Flag.data()), Eight(a), ps)
+    case Nt.Wd.arr{a, s, k, u}:
+      Arr.put(s, k, u, Eight(a), ps)
     case Nt.Wd.flat{_, _}:
       I64(0, 0, ps)
 
@@ -633,6 +669,8 @@ def Test.fin(o: Nt.Test, t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
       Is.kind(Kind.fwd(), ps)
     case Nt.Test.arr{}:
       Is.arr(ps)
+    case Nt.Test.unique{}:
+      Is.set(38, ps)
 
 # Arithmetic
 # ----------
@@ -783,6 +821,10 @@ def Shift.by(ok: Bool, o: Opcode, n: U32, ps: List<&2, Instr>) -> List<&2, Instr
 
 def Op.is_two(o: Nt.Op) -> Bool:
   match o:
+    case Nt.Op.keep{}:
+      True{}
+    case Nt.Op.own{}:
+      True{}
     case Nt.Op.prim{p}:
       Nt.Prim.is_two(p)
     case Nt.Op.cons{}:
@@ -897,19 +939,25 @@ def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
     case Nt.Op.slot{}:
       Put.shl(32, Put.or(ps))
     case Nt.Op.left{}:
-      Put.tee(t, Flat.last(t, Put.shl(38, Put.sub(ps))))
+      Put.tee(t, Flat.last(t, Put.shl(38, Put.sub(Put.mask(Mask.no_u{}, Put.and(ps))))))
     case Nt.Op.right{}:
-      Put.tee(t, Flat.last(t, Put.shl(38, Put.add(ps))))
+      Put.tee(t, Flat.last(t, Put.shl(38, Put.add(Put.mask(Mask.no_u{}, Put.and(ps))))))
     case Nt.Op.from{}:
       Put.shr(39, Put.tee(t, Put.get(t, I64(0, 1, Put.sub(Put.and(Put.shr(1, I64(0, 8388607, Put.and(ps)))))))))
     case Nt.Op.count{}:
       Put.shr(39, Put.tee(t, Put.get(t, Put.get(t, I64(0, 1, Put.sub(Put.and(Put.sub(I64(Hi(Kind.u32(), Flag.data()), 0, Put.or(ps))))))))))
     case Nt.Op.arr{}:
-      I64(0, 16777216, Put.or(Put.shl(39, Put.or(I64(Flag.data(), 0, Put.or(ps))))))
+      I64(0, 16777216, Put.or(Put.shl(39, Put.or(I64(U32.or(64, Flag.data()), 0, Put.or(ps))))))
     case Nt.Op.num{}:
       Put.low(ps)
     case Nt.Op.mul{}:
       Put.op(Opcode.mul{}, ps)
+    case Nt.Op.share{}:
+      Put.mask(Mask.no_u{}, Put.and(ps))
+    case Nt.Op.keep{}:
+      Put.mask(Mask.no_u{}, Put.or(Put.and(ps)))
+    case Nt.Op.own{}:
+      I64(64, 0, Put.and(Put.or(ps)))
 
 # Expressions
 # -----------
@@ -1089,11 +1137,11 @@ def Flags.of(t: Nt.Cell, es: List<&2, Nt.Exp>, +h: U32, +i: U32, ps: List<&2, In
 def New.put(k: Known, +t: Nt.Cell, es: List<&2, Nt.Exp>, +h: U32, +i: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
   match k:
     case Known.no{}:
-      Put.get(h, Ptr.put(t, False{}, i, Put.add(ps)))
+      Put.get(h, Ptr.put(t, False{}, True{}, i, Put.add(ps)))
     case Known.yes{}:
-      Put.get(h, Ptr.put(t, True{}, i, Put.add(ps)))
+      Put.get(h, Ptr.put(t, True{}, True{}, i, Put.add(ps)))
     case Known.part{}:
-      Put.get(h, Ptr.put(t, False{}, i, Put.add(I64(Flag.data(), 0, Flags.of(t, es, h, i, Put.or(ps))))))
+      Put.get(h, Ptr.put(t, False{}, True{}, i, Put.add(I64(Flag.data(), 0, Flags.of(t, es, h, i, Put.or(ps))))))
 
 # the words es on the stack, each after the address h
 def Args.put(es: List<&2, Nt.Exp>, +h: U32, +at: At, ps: List<&2, Instr>) -> List<&2, Instr>:
