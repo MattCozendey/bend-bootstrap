@@ -43,7 +43,7 @@ def small(+k: Nat, +w: Nat, +n: Nat, e: {Nat.add(k, w) == 32n : Nat}, h: {Nt.Nat
     (%twice.is(k, n) : {N.fits(32n, _) == True{} : Bool}; L.fits(Lk.Nat.twice(k, n), h))))
 
 def Fits.others(+l: Lk.Linked) -> Bool:
-  Bool.and(Nt.Nat.fits(Lk.Nat.twice(8n, Others(l))), Lk.Total.fits(Lk.Linked.total(l)))
+  Bool.and(Nt.Nat.fits(Lk.Nat.twice(9n, Others(l))), Lk.Total.fits(Lk.Linked.total(l)))
 
 def Fits.pages(+l: Lk.Linked) -> Bool:
   Bool.and(Nt.Nat.fits(Lk.Nat.twice(11n, U32.to_nat(Lk.Linked.width(l)))), Fits.others(l))
@@ -72,13 +72,13 @@ def fits.width(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fit
 def fits.rest(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {Fits.others(l) == True{} : Bool}:
   K.and.r(Nt.Nat.fits(Lk.Nat.twice(11n, U32.to_nat(Lk.Linked.width(l)))), Fits.others(l), fits.pages(l, h))
 
-# FACT: and 2^24 labels that are not the first ones with their bits
-def fits.others(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(24n, Others(l)) == True{} : Bool}:
-  small(8n, 24n, Others(l), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(8n, Others(l))), Lk.Total.fits(Lk.Linked.total(l)), fits.rest(l, h)))
+# FACT: and 2^23 labels that are not the first ones with their bits
+def fits.others(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(23n, Others(l)) == True{} : Bool}:
+  small(9n, 23n, Others(l), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(9n, Others(l))), Lk.Total.fits(Lk.Linked.total(l)), fits.rest(l, h)))
 
 # FACT: and the sections are small
 def fits.sum(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {Lk.Total.fits(Lk.Linked.total(l)) == True{} : Bool}:
-  K.and.r(Nt.Nat.fits(Lk.Nat.twice(8n, Others(l))), Lk.Total.fits(Lk.Linked.total(l)), fits.rest(l, h))
+  K.and.r(Nt.Nat.fits(Lk.Nat.twice(9n, Others(l))), Lk.Total.fits(Lk.Linked.total(l)), fits.rest(l, h))
 
 # Labels
 # ------

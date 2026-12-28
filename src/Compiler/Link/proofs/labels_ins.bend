@@ -152,12 +152,12 @@ def flags.of(t: Nt.Cell, es: List<&2, Nt.Exp>, +j: U32, +i: U32, +ps: Is(), +n: 
 def new(k: Em.Known, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +j: U32, +i: U32, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.New.put(k, t, es, j, i, ps), n)) -> K.P2(La.Cell.labs(n, t), Us.Knows(ps, n)):
   match k:
     case Em.Known.no{}:
-      Le.ptr(t, False{}, i, Em.Put.add(ps), n, h)
+      Le.ptr(t, False{}, True{}, i, Em.Put.add(ps), n, h)
     case Em.Known.yes{}:
-      Le.ptr(t, True{}, i, Em.Put.add(ps), n, h)
+      Le.ptr(t, True{}, True{}, i, Em.Put.add(ps), n, h)
     case Em.Known.part{}:
       +qs = Em.Flags.of(t, es, j, i, Em.Put.or(ps))
-      Le.then(La.Cell.labs(n, t), Us.Knows(qs, n), Us.Knows(ps, n), Le.ptr(t, False{}, i, Em.Put.add(Em.I64(Em.Flag.data(), 0, qs)), n, h), a => flags.of(t, es, j, i, Em.Put.or(ps), n, a))
+      Le.then(La.Cell.labs(n, t), Us.Knows(qs, n), Us.Knows(ps, n), Le.ptr(t, False{}, True{}, i, Em.Put.add(Em.I64(Em.Flag.data(), 0, qs)), n, h), a => flags.of(t, es, j, i, Em.Put.or(ps), n, a))
 
 def cell(hp: Em.Hp, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: Is(), +n: Nu.Nums, e: {Hp.local(hp) == True{} : Bool}, h: Us.Knows(Em.Cell.put.of(hp, t, es, at, ps), n)) -> K.P2(Wl.Exps.labs(es, n), K.P2(La.Cell.labs(n, t), Us.Knows(ps, n))):
   match hp:

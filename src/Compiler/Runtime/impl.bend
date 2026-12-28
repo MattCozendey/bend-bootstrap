@@ -747,7 +747,7 @@ def Put(a: Nt.Exp, e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
 
 # the shape of scalars; how many fields the shape t has, and its block
 def Shape.one() -> Nt.Wd:
-  Nt.Wd.ptr{Nt.Cell.ctor{Sl.Name.leaf(), 1n}, False{}, 0n}
+  Nt.Wd.ptr{Nt.Cell.ctor{Sl.Name.leaf(), 1n}, False{}, 0n, False{}}
 
 def Shape.width(t: Nt.Exp) -> Nt.Exp:
   Nt.Exp.op{Nt.Op.size{}, Sl.Exp.any(), t}
@@ -793,7 +793,7 @@ def Fun.array.old() -> Nt.Fun:
 # t, e, i, r: a cell of the shape t for the r fields at e, the first i of which it has
 def Fun.array.cell() -> Nt.Fun:
   +hp = Reg(Nt.Reg.hp())
-  Def(Rt.array.cell(), 4n, Eq(L(2n), L(3n), Nt.Ins.let{Nt.Exp.op{Nt.Op.move{}, L(0n), hp}, Nt.Ins.set{Nt.Reg.hp(), Plus(hp, L(3n)), Nt.Ins.ret{L(4n)}}},
+  Def(Rt.array.cell(), 4n, Eq(L(2n), L(3n), Nt.Ins.let{Nt.Exp.op{Nt.Op.fresh{}, Nt.Exp.op{Nt.Op.move{}, L(0n), hp}, L(0n)}, Nt.Ins.set{Nt.Reg.hp(), Plus(hp, L(3n)), Nt.Ins.ret{L(4n)}}},
     Get(Plus(L(1n), L(2n)), Nt.Ins.store{Plus(hp, L(2n)), 0n, L(4n), Go(Rt.array.cell(), [L(0n), L(1n), Add(L(2n), N(1n)), L(3n)])})))
 
 # v: its shape when it can be an element, else none. v is Data, and no flat array
@@ -1040,13 +1040,14 @@ def Fun.array.fill() -> Nt.Fun:
   Def(Rt.array.fill(), 4n, Eq(a, e, Ret(Nt.Wd.num{0n}), If1(Nt.Test.ptr{}, v, Fill.widths([5n, 2n, 4n, 3n, 1n, 6n, 7n, 8n], v, a, e, r, slow),
     Eq(r, N(1n), Lt(e, Plus(a, N(4n)), one, four), slow))))
 
-# b, n, t: the block at b of n elements of the shape t, which it has
+# b, n, t: the block at b of n elements of the shape t, which it has without the bit u, as every element
+# shares it
 def Fun.array.seal() -> Nt.Fun:
   +b = L(0n)
   +n = L(1n)
   +t = L(2n)
   +p = Plus(b, N(2n))
-  Def(Rt.array.seal(), 3n, Put(b, Num(p), Put(Plus(b, N(1n)), n, Put(p, Nt.Exp.op{Nt.Op.move{}, t, b},
+  Def(Rt.array.seal(), 3n, Put(b, Num(p), Put(Plus(b, N(1n)), n, Put(p, Op1(Nt.Op.share{}, Nt.Exp.op{Nt.Op.move{}, t, b}),
     Nt.Ins.call{Rt.array.take(), [b, Block.size(Shape.width(t), n)], Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, p, n}}}))))
 
 # b, size: the size words at b, which Rt.array.room gave, are no free room any more. What is left of
@@ -1085,7 +1086,7 @@ def Fun.node() -> Nt.Fun:
   +x = L(0n)
   +y = L(1n)
   Def(Sl.Rt.node(), 2n, If1(Nt.Test.arr{}, Sl.Exp.when(Nt.Test.arr{}, x, Sl.Exp.any(), Sl.Exp.when(Nt.Test.arr{}, y, Sl.Exp.any(),
-    Sl.Exp.when(Nt.Test.rel{Nt.Rel.eq{}}, Sl.Exp.count(x), Sl.Exp.count(y), Sl.Exp.when(Sl.Test.less(), Sl.Exp.count(x), Sl.Exp.u32(16777216), x)))),
+    Sl.Exp.when(Nt.Test.rel{Nt.Rel.eq{}}, Sl.Exp.count(x), Sl.Exp.count(y), Sl.Exp.when(Sl.Test.less(), Sl.Exp.count(x), Sl.Exp.u32(8388608), x)))),
     Go(Rt.array.join(), [x, y]), Ins.node(2n)))
 
 # x, y: the same for two flat arrays of the same size
@@ -1227,11 +1228,11 @@ def Tree.half(+n: Nt.Exp, +l: Nat, h: Nt.Ins) -> Nt.Ins:
   Nt.Ins.let{Op.u32(Nt.Prim.u32_shr{}, n, n), If.rel(Nt.Rel.eq{}, L(l), W(Sl.Wd.of(Fl.Val.u32{0})), none, If.rel(Nt.Rel.eq{}, Op.u32(Nt.Prim.u32_shl{}, L(l), L(l)), n, h, none))}
 
 # a cell of the shape t for the k fields at e, the field j on: the words of the fields before j are
-# at hp already. l: the next local
+# at hp already. The cell is new, so its word has the bit u. l: the next local
 def Row.copy(+k: Nat, +j: Nat, +t: Nt.Exp, +e: Nt.Exp, +l: Nat) -> Nt.Ins:
   match k:
     case 0n:
-      Nt.Ins.let{Nt.Exp.op{Nt.Op.move{}, t, Reg(Nt.Reg.hp())}, Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(j)), Nt.Ins.ret{L(l)}}}
+      Nt.Ins.let{Nt.Exp.op{Nt.Op.fresh{}, Nt.Exp.op{Nt.Op.move{}, t, Reg(Nt.Reg.hp())}, t}, Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(j)), Nt.Ins.ret{L(l)}}}
     case 1n+p:
       Get(Plus(e, N(j)), Nt.Ins.store{Plus(Reg(Nt.Reg.hp()), N(j)), 0n, L(l), Row.copy(p, 1n+j, t, e, 1n+l)})
 
@@ -1416,7 +1417,7 @@ def Fun.input() -> Nt.Fun:
 
 # xs: a turn with the list xs
 def Fun.turn() -> Nt.Fun:
-  +k = W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Bottom.frame()})
+  +k = W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Bottom.frame(), False{}})
   Def(Rt.turn(), 1n, If1(Nt.Test.nil{}, Reg(Nt.Reg.next()), Go(Rt.start(), [L(0n), k]),
     Sl.Ins.app(False{}, Reg(Nt.Reg.next()), L(0n), k)))
 

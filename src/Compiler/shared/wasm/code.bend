@@ -237,8 +237,9 @@ type Mask is Data:
   Mask.ones{}
   Mask.aligned{}
   Mask.high{}
-  # the high half but for its bit 4
+  # the high half but for its bits 4 and 6; and all bits but the bit 38
   Mask.no_data{}
+  Mask.no_u{}
 
 def Mask.bytes(m: Mask, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match m:
@@ -249,7 +250,9 @@ def Mask.bytes(m: Mask, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
     case Mask.high{}:
       L.Put(128, L.Put(128, L.Put(128, L.Put(128, L.Put(112, r)))))
     case Mask.no_data{}:
-      L.Put(128, L.Put(128, L.Put(128, L.Put(128, L.Put(240, L.Put(125, r))))))
+      L.Put(128, L.Put(128, L.Put(128, L.Put(128, L.Put(240, L.Put(117, r))))))
+    case Mask.no_u{}:
+      L.Put(255, L.Put(255, L.Put(255, L.Put(255, L.Put(255, L.Put(119, r))))))
 
 def Mask.word(m: Mask) -> Word(64n):
   match m:
@@ -260,7 +263,9 @@ def Mask.word(m: Mask) -> Word(64n):
     case Mask.high{}:
       H.W64(4294967295, 0)
     case Mask.no_data{}:
-      H.W64(4294967279, 0)
+      H.W64(4294967215, 0)
+    case Mask.no_u{}:
+      H.W64(4294967231, 4294967295)
 
 type As is Data:
   As.op{o: Op}

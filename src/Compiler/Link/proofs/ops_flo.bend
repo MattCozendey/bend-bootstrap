@@ -43,8 +43,8 @@ def float(w: Nt.Wd, +a: Word(32n), e: {Float(w) == Some{a} : Maybe<&2, Word(32n)
   match w:
     case Nt.Wd.word{+n, +x}:
       float.if(Nat.is_eq(n, 32n), n, x, a, {==}, e)
-    case Nt.Wd.ptr{+p, +q, +r}:
-      K.none.some(Word(32n), {Nt.Wd.ptr{p, q, r} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
+    case Nt.Wd.ptr{+p, +q, +r, +uw1121}:
+      K.none.some(Word(32n), {Nt.Wd.ptr{p, q, r, uw1121} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
     case Nt.Wd.ctor{+p}:
       K.none.some(Word(32n), {Nt.Wd.ctor{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
     case Nt.Wd.odd{+p}:
@@ -75,8 +75,8 @@ def float(w: Nt.Wd, +a: Word(32n), e: {Float(w) == Some{a} : Maybe<&2, Word(32n)
       K.none.some(Word(32n), {Nt.Wd.adr{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
     case Nt.Wd.num{+p}:
       K.none.some(Word(32n), {Nt.Wd.num{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.arr{+p, +q, +r}:
-      K.none.some(Word(32n), {Nt.Wd.arr{p, q, r} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
+    case Nt.Wd.arr{+p, +q, +r, +uw1122}:
+      K.none.some(Word(32n), {Nt.Wd.arr{p, q, r, uw1122} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
     case Nt.Wd.flat{+p, +q}:
       K.none.some(Word(32n), {Nt.Wd.flat{p, q} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
     case Nt.Wd.slot{+p, +q}:
@@ -138,28 +138,28 @@ def Fin(+o: F32.Flo, +p: Pc.Pl, +ps: Pc.Is()) -> Pc.Is():
   Em.Op.fin(Nt.Op.prim{Nt.Prim.f32{o}}, Pc.Pl.t(p), ps)
 
 def Frs(o: F32.Flo) -> List<&2, Fg.Fr>:
-  [Fg.Fr.flo{o}, Fg.Fr.as{C.As.i64{3216, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}]
+  [Fg.Fr.flo{o}, Fg.Fr.as{C.As.i64{6416, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}]
 
 # the word of a result
 def ends(two: Bool, +o: F32.Flo, +c: Word(32n), su: Pc.Els(), -st: Pc.Els(), h: {F32.Flo.is_two(o) == two : Bool}, e: {Fg.Flo.exec(two, o, su) == Some{Fg.Mc{Con{Fg.El.w{0, U32{c}}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}, -h1: U32, -l1: U32) ->
-  {Fg.Fr.exec(Frs(o), su, h1, l1) == Some{Fg.Mc{Con{Fg.El.w{U32.or(0, 3216), U32.or(U32{c}, 0)}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}:
-  %Equal.sym(Bool, F32.Flo.is_two(o), two, h) : {Fg.Then.mc(Fg.Flo.exec(_, o, su), st1 => h2 => l2 => Fg.Fr.exec([Fg.Fr.as{C.As.i64{3216, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], st1, h2, l2)) == Some{Fg.Mc{Con{Fg.El.w{U32.or(0, 3216), U32.or(U32{c}, 0)}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}
-  %Equal.sym(Maybe<&2, Fg.Mc>, Fg.Flo.exec(two, o, su), Some{Fg.Mc{Con{Fg.El.w{0, U32{c}}, st}, 0, U32{c}}}, e) : {Fg.Then.mc(_, st1 => h2 => l2 => Fg.Fr.exec([Fg.Fr.as{C.As.i64{3216, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], st1, h2, l2)) == Some{Fg.Mc{Con{Fg.El.w{U32.or(0, 3216), U32.or(U32{c}, 0)}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}
+  {Fg.Fr.exec(Frs(o), su, h1, l1) == Some{Fg.Mc{Con{Fg.El.w{U32.or(0, 6416), U32.or(U32{c}, 0)}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}:
+  %Equal.sym(Bool, F32.Flo.is_two(o), two, h) : {Fg.Then.mc(Fg.Flo.exec(_, o, su), st1 => h2 => l2 => Fg.Fr.exec([Fg.Fr.as{C.As.i64{6416, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], st1, h2, l2)) == Some{Fg.Mc{Con{Fg.El.w{U32.or(0, 6416), U32.or(U32{c}, 0)}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}
+  %Equal.sym(Maybe<&2, Fg.Mc>, Fg.Flo.exec(two, o, su), Some{Fg.Mc{Con{Fg.El.w{0, U32{c}}, st}, 0, U32{c}}}, e) : {Fg.Then.mc(_, st1 => h2 => l2 => Fg.Fr.exec([Fg.Fr.as{C.As.i64{6416, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], st1, h2, l2)) == Some{Fg.Mc{Con{Fg.El.w{U32.or(0, 6416), U32.or(U32{c}, 0)}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}
   {==}
 
 def gives(two: Bool, +o: F32.Flo, +c: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +su: Pc.Els(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), k: {F32.Flo.is_two(o) == two : Bool}, e: {Fg.Flo.exec(two, o, su) == Some{Fg.Mc{Con{Fg.El.w{0, U32{c}}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}) ->
   Go.Good(p, Fin(o, p, ps), su, h, l, ps, Nt.Wd.word{32n, c}, st):
-  Go.with(p, Fin(o, p, ps), su, h, l, ps, st, Nt.Wd.word{32n, c}, 3216, U32{c}, ({==}, Unit{}), {==}, Equal.cong(Word(32n), U32, x => U32{x}, c, Sd.Word.resize(32n, 32n, c), Equal.sym(Word(32n), Sd.Word.resize(32n, 32n, c), c, Ou.whole(32n, c))),
-    Op.as(p, Fin(o, p, ps), su, h, l, ps, st, U32.or(0, 3216), U32.or(U32{c}, 0), 3216, U32{c}, {==}, H.u32.or.zero(U32{c}),
-      Pc.frag(p, Fin(o, p, ps), ps, Frs(o), su, h, l, Con{Fg.El.w{U32.or(0, 3216), U32.or(U32{c}, 0)}, st}, 0, U32{c}, r, {==}, ends(two, o, c, su, st, k, e, h, l))))
+  Go.with(p, Fin(o, p, ps), su, h, l, ps, st, Nt.Wd.word{32n, c}, 6416, U32{c}, ({==}, Unit{}), {==}, Equal.cong(Word(32n), U32, x => U32{x}, c, Sd.Word.resize(32n, 32n, c), Equal.sym(Word(32n), Sd.Word.resize(32n, 32n, c), c, Ou.whole(32n, c))),
+    Op.as(p, Fin(o, p, ps), su, h, l, ps, st, U32.or(0, 6416), U32.or(U32{c}, 0), 6416, U32{c}, {==}, H.u32.or.zero(U32{c}),
+      Pc.frag(p, Fin(o, p, ps), ps, Frs(o), su, h, l, Con{Fg.El.w{U32.or(0, 6416), U32.or(U32{c}, 0)}, st}, 0, U32{c}, r, {==}, ends(two, o, c, su, st, k, e, h, l))))
 
 # the halves of a float
-def halves.of(-n: Nu.Nums, +a: Word(32n), -hx: U32, -lx: U32, r: Re.Is(n, Nt.Wd.word{32n, a}, hx, lx)) -> K.P2({hx == 3216 : U32}, {lx == U32{a} : U32}):
+def halves.of(-n: Nu.Nums, +a: Word(32n), -hx: U32, -lx: U32, r: Re.Is(n, Nt.Wd.word{32n, a}, hx, lx)) -> K.P2({hx == 6416 : U32}, {lx == U32{a} : U32}):
   (_, q) = r
   (q1, q2) = q
   (q1, Equal.trans(U32, lx, U32{Sd.Word.resize(32n, 32n, a)}, U32{a}, q2, Equal.cong(Word(32n), U32, x => U32{x}, Sd.Word.resize(32n, 32n, a), a, Ou.whole(32n, a))))
 
-def halves(-n: Nu.Nums, -x: Nt.Wd, +a: Word(32n), -hx: U32, -lx: U32, e: {x == Nt.Wd.word{32n, a} : Nt.Wd}, r: Re.Is(n, x, hx, lx)) -> K.P2({hx == 3216 : U32}, {lx == U32{a} : U32}):
+def halves(-n: Nu.Nums, -x: Nt.Wd, +a: Word(32n), -hx: U32, -lx: U32, e: {x == Nt.Wd.word{32n, a} : Nt.Wd}, r: Re.Is(n, x, hx, lx)) -> K.P2({hx == 6416 : U32}, {lx == U32{a} : U32}):
   halves.of(n, a, hx, lx, (%e : Re.Is(n, _, hx, lx); r : Re.Is(n, Nt.Wd.word{32n, a}, hx, lx)))
 
 def fin(two: Bool, +o: F32.Flo, +x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), k: {F32.Flo.is_two(o) == two : Bool},
@@ -172,13 +172,13 @@ def fin(two: Bool, +o: F32.Flo, +x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +
       (ey, e) = d3
       +c = F32.Flo.run(o, a, b)
       Go.of(p, Fin(o, p, ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, Nt.Wd.word{32n, c}, w, e,
-        Go.one(u => v => Go.Good(p, Fin(o, p, ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{u, v}, st}}, h, l, ps, Nt.Wd.word{32n, c}, st), hx, lx, 3216, U32{a}, halves(Pc.Pl.n(p), x, a, hx, lx, ex, rx),
-          Go.one(u => v => Go.Good(p, Fin(o, p, ps), Con{Fg.El.w{u, v}, Con{Fg.El.w{3216, U32{a}}, st}}, h, l, ps, Nt.Wd.word{32n, c}, st), hy, ly, 3216, U32{b}, halves(Pc.Pl.n(p), y, b, hy, ly, ey, ry),
-            gives(True{}, o, c, p, ps, Con{Fg.El.w{3216, U32{b}}, Con{Fg.El.w{3216, U32{a}}, st}}, st, h, l, r, k, {==}))))
+        Go.one(u => v => Go.Good(p, Fin(o, p, ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{u, v}, st}}, h, l, ps, Nt.Wd.word{32n, c}, st), hx, lx, 6416, U32{a}, halves(Pc.Pl.n(p), x, a, hx, lx, ex, rx),
+          Go.one(u => v => Go.Good(p, Fin(o, p, ps), Con{Fg.El.w{u, v}, Con{Fg.El.w{6416, U32{a}}, st}}, h, l, ps, Nt.Wd.word{32n, c}, st), hy, ly, 6416, U32{b}, halves(Pc.Pl.n(p), y, b, hy, ly, ey, ry),
+            gives(True{}, o, c, p, ps, Con{Fg.El.w{6416, U32{b}}, Con{Fg.El.w{6416, U32{a}}, st}}, st, h, l, r, k, {==}))))
     case False{}:
       (+a, d1) = d
       (ex, e) = d1
       +c = F32.Flo.run(o, a, a)
       Go.of(p, Fin(o, p, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, Nt.Wd.word{32n, c}, w, e,
-        Go.one(u => v => Go.Good(p, Fin(o, p, ps), Con{Fg.El.w{u, v}, st}, h, l, ps, Nt.Wd.word{32n, c}, st), hx, lx, 3216, U32{a}, halves(Pc.Pl.n(p), x, a, hx, lx, ex, rx),
-          gives(False{}, o, c, p, ps, Con{Fg.El.w{3216, U32{a}}, st}, st, h, l, r, k, {==})))
+        Go.one(u => v => Go.Good(p, Fin(o, p, ps), Con{Fg.El.w{u, v}, st}, h, l, ps, Nt.Wd.word{32n, c}, st), hx, lx, 6416, U32{a}, halves(Pc.Pl.n(p), x, a, hx, lx, ex, rx),
+          gives(False{}, o, c, p, ps, Con{Fg.El.w{6416, U32{a}}, st}, st, h, l, r, k, {==})))

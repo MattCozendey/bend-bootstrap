@@ -30,25 +30,49 @@ def ref.has(+hi: U32, f: Nt.Fn, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), g: H.Tru
     case Nt.Fn.rt{+u}:
       K.ff(N.Has(Em.Ref.put(hi, Nt.Fn.rt{u}, ps), s, k), g)
 
-def ptr.keep(t: Nt.Cell, +d: Bool, +a: U32, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Ptr.put(t, d, a, ps), s, k):
+def ptr.keep(t: Nt.Cell, +d: Bool, u: Bool, +a: U32, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Ptr.put(t, d, u, a, ps), s, k):
   match t:
     case Nt.Cell.ctor{_, _}:
-      h
+      match u:
+        case False{}:
+          h
+        case True{}:
+          h
     case Nt.Cell.pair{_}:
-      h
+      match u:
+        case False{}:
+          h
+        case True{}:
+          h
     case Nt.Cell.con{}:
-      h
+      match u:
+        case False{}:
+          h
+        case True{}:
+          h
     case Nt.Cell.fun{}:
-      h
+      match u:
+        case False{}:
+          h
+        case True{}:
+          h
     case Nt.Cell.exp{}:
-      h
+      match u:
+        case False{}:
+          h
+        case True{}:
+          h
     case Nt.Cell.frame{}:
-      h
+      match u:
+        case False{}:
+          h
+        case True{}:
+          h
 
 def wd.keep(w: Nt.Wd, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Wd.put(w, ps), s, k):
   match w:
-    case Nt.Wd.ptr{+c, +d, +a}:
-      ptr.keep(c, d, Em.Eight(a), ps, s, k, h)
+    case Nt.Wd.ptr{+c, +d, +a, +uw1}:
+      ptr.keep(c, d, uw1, Em.Eight(a), ps, s, k, h)
     case Nt.Wd.ctor{+c}:
       h
     case Nt.Wd.odd{+c}:
@@ -85,15 +109,19 @@ def wd.keep(w: Nt.Wd, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s, k)
       h
     case Nt.Wd.raw{+c}:
       h
-    case Nt.Wd.arr{+c, +d, +a}:
-      h
+    case Nt.Wd.arr{+c, +d, +a, uw2}:
+      match uw2:
+        case False{}:
+          h
+        case True{}:
+          h
     case Nt.Wd.flat{+c, +d}:
       h
 
 def wd.has(w: Nt.Wd, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), g: H.True(N.Wd.has(w, s, k))) -> N.Has(Em.Wd.put(w, ps), s, k):
   match w:
-    case Nt.Wd.ptr{+c, +d, +a}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.ptr{c, d, a}, ps), s, k), g)
+    case Nt.Wd.ptr{+c, +d, +a, +uw3}:
+      K.ff(N.Has(Em.Wd.put(Nt.Wd.ptr{c, d, a, uw3}, ps), s, k), g)
     case Nt.Wd.ctor{+c}:
       K.ff(N.Has(Em.Wd.put(Nt.Wd.ctor{c}, ps), s, k), g)
     case Nt.Wd.odd{+c}:
@@ -130,8 +158,8 @@ def wd.has(w: Nt.Wd, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), g: H.True(N.Wd.has(
       K.ff(N.Has(Em.Wd.put(Nt.Wd.slot{c, d}, ps), s, k), g)
     case Nt.Wd.raw{+c}:
       K.ff(N.Has(Em.Wd.put(Nt.Wd.raw{c}, ps), s, k), g)
-    case Nt.Wd.arr{+c, +d, +a}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.arr{c, d, a}, ps), s, k), g)
+    case Nt.Wd.arr{+c, +d, +a, +uw4}:
+      K.ff(N.Has(Em.Wd.put(Nt.Wd.arr{c, d, a, uw4}, ps), s, k), g)
     case Nt.Wd.flat{+c, +d}:
       K.ff(N.Has(Em.Wd.put(Nt.Wd.flat{c, d}, ps), s, k), g)
 
@@ -294,6 +322,8 @@ def mid.keep(o: Nt.Test, +t: U32, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.H
       h
     case Nt.Test.arr{}:
       h
+    case Nt.Test.unique{}:
+      h
 
 def rel.keep(r: Nt.Rel, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Rel.fin(r, ps), s, k):
   match r:
@@ -357,6 +387,8 @@ def fin.keep(o: Nt.Test, +t: U32, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.H
     case Nt.Test.fwd{}:
       h
     case Nt.Test.arr{}:
+      h
+    case Nt.Test.unique{}:
       h
 
 # Operations
@@ -560,6 +592,14 @@ def op_mid.keep(o: Nt.Op, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s
       h
     case Nt.Op.mul{}:
       h
+    case Nt.Op.share{}:
+      h
+    case Nt.Op.keep{}:
+      h
+    case Nt.Op.own{}:
+      h
+    case Nt.Op.fresh{}:
+      h
 
 def op_fin.keep(o: Nt.Op, +t: U32, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Op.fin(o, t, ps), s, k):
   match o:
@@ -624,6 +664,14 @@ def op_fin.keep(o: Nt.Op, +t: U32, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.
     case Nt.Op.num{}:
       h
     case Nt.Op.mul{}:
+      h
+    case Nt.Op.share{}:
+      h
+    case Nt.Op.keep{}:
+      h
+    case Nt.Op.own{}:
+      h
+    case Nt.Op.fresh{}:
       h
 
 def shift.keep(ok: Bool, +o: Em.Opcode, +n: U32, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Shift.by(ok, o, n, ps), s, k):
@@ -742,6 +790,14 @@ def exp.keep(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N
       exp.keep(x, at, Op.after(Nt.Op.num{}, y, at, ps), s, k, op.after(Nt.Op.num{}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.mul{}, +x, +y}:
       exp.keep(x, at, Op.after(Nt.Op.mul{}, y, at, ps), s, k, op.after(Nt.Op.mul{}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.share{}, +x, +y}:
+      exp.keep(x, at, Op.after(Nt.Op.share{}, y, at, ps), s, k, op.after(Nt.Op.share{}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.keep{}, +x, +y}:
+      exp.keep(x, at, Op.after(Nt.Op.keep{}, y, at, ps), s, k, op.after(Nt.Op.keep{}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.own{}, +x, +y}:
+      exp.keep(x, at, Op.after(Nt.Op.own{}, y, at, ps), s, k, op.after(Nt.Op.own{}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.fresh{}, +x, +y}:
+      exp.keep(x, at, Op.after(Nt.Op.fresh{}, y, at, ps), s, k, op.after(Nt.Op.fresh{}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.add{}, +x, +y}:
       exp.keep(x, at, Op.after(Nt.Op.add{}, y, at, ps), s, k, op.after(Nt.Op.add{}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.sub{}, +x, +y}:
@@ -810,8 +866,8 @@ def exp.keep(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.f32{n}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.f32{n}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.plus{}, +x, Nt.Exp.imm{Nt.Wd.num{+n}}}:
       exp.keep(x, at, Em.Eight.put(n, Em.Put.add(ps)), s, k, h)
-    case Nt.Exp.op{Nt.Op.plus{}, +x, Nt.Exp.imm{Nt.Wd.ptr{+c, +d, +a}}}:
-      exp.keep(x, at, Op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a}}, at, ps), s, k, op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.ptr{c, d, a}}, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.plus{}, +x, Nt.Exp.imm{Nt.Wd.ptr{+c, +d, +a, +uw5}}}:
+      exp.keep(x, at, Op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a, uw5}}, at, ps), s, k, op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a, uw5}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.ptr{c, d, a, uw5}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.plus{}, +x, Nt.Exp.imm{Nt.Wd.ctor{+c}}}:
       exp.keep(x, at, Op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ctor{c}}, at, ps), s, k, op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.ctor{c}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.ctor{c}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.plus{}, +x, Nt.Exp.imm{Nt.Wd.odd{+c}}}:
@@ -844,8 +900,8 @@ def exp.keep(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N
       exp.keep(x, at, Op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.adr{c}}, at, ps), s, k, op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.adr{c}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.adr{c}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.plus{}, +x, Nt.Exp.imm{Nt.Wd.slot{+c, +d}}}:
       exp.keep(x, at, Op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.slot{c, d}}, at, ps), s, k, op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.slot{c, d}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.slot{c, d}}, at, qs, s, k, q)))
-    case Nt.Exp.op{Nt.Op.plus{}, +x, Nt.Exp.imm{Nt.Wd.arr{+c, +d, +a}}}:
-      exp.keep(x, at, Op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.arr{c, d, a}}, at, ps), s, k, op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.arr{c, d, a}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.arr{c, d, a}}, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.plus{}, +x, Nt.Exp.imm{Nt.Wd.arr{+c, +d, +a, +uw6}}}:
+      exp.keep(x, at, Op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.arr{c, d, a, uw6}}, at, ps), s, k, op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.arr{c, d, a, uw6}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.arr{c, d, a, uw6}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.plus{}, +x, Nt.Exp.imm{Nt.Wd.flat{+c, +d}}}:
       exp.keep(x, at, Op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.flat{c, d}}, at, ps), s, k, op.after(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.flat{c, d}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.flat{c, d}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.plus{}, +x, Nt.Exp.imm{Nt.Wd.raw{+c}}}:
@@ -866,8 +922,8 @@ def exp.keep(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N
       exp.keep(x, at, Op.after(Nt.Op.plus{}, Nt.Exp.if{y0, y1, y2, y3, y4}, at, ps), s, k, op.after(Nt.Op.plus{}, Nt.Exp.if{y0, y1, y2, y3, y4}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.if{y0, y1, y2, y3, y4}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.minus{}, +x, Nt.Exp.imm{Nt.Wd.num{+n}}}:
       exp.keep(x, at, Em.Eight.put(n, Em.Put.sub(ps)), s, k, h)
-    case Nt.Exp.op{Nt.Op.minus{}, +x, Nt.Exp.imm{Nt.Wd.ptr{+c, +d, +a}}}:
-      exp.keep(x, at, Op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a}}, at, ps), s, k, op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.ptr{c, d, a}}, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.minus{}, +x, Nt.Exp.imm{Nt.Wd.ptr{+c, +d, +a, +uw7}}}:
+      exp.keep(x, at, Op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a, uw7}}, at, ps), s, k, op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a, uw7}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.ptr{c, d, a, uw7}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.minus{}, +x, Nt.Exp.imm{Nt.Wd.ctor{+c}}}:
       exp.keep(x, at, Op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ctor{c}}, at, ps), s, k, op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.ctor{c}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.ctor{c}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.minus{}, +x, Nt.Exp.imm{Nt.Wd.odd{+c}}}:
@@ -900,8 +956,8 @@ def exp.keep(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N
       exp.keep(x, at, Op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.adr{c}}, at, ps), s, k, op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.adr{c}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.adr{c}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.minus{}, +x, Nt.Exp.imm{Nt.Wd.slot{+c, +d}}}:
       exp.keep(x, at, Op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.slot{c, d}}, at, ps), s, k, op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.slot{c, d}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.slot{c, d}}, at, qs, s, k, q)))
-    case Nt.Exp.op{Nt.Op.minus{}, +x, Nt.Exp.imm{Nt.Wd.arr{+c, +d, +a}}}:
-      exp.keep(x, at, Op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.arr{c, d, a}}, at, ps), s, k, op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.arr{c, d, a}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.arr{c, d, a}}, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.minus{}, +x, Nt.Exp.imm{Nt.Wd.arr{+c, +d, +a, +uw8}}}:
+      exp.keep(x, at, Op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.arr{c, d, a, uw8}}, at, ps), s, k, op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.arr{c, d, a, uw8}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.arr{c, d, a, uw8}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.minus{}, +x, Nt.Exp.imm{Nt.Wd.flat{+c, +d}}}:
       exp.keep(x, at, Op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.flat{c, d}}, at, ps), s, k, op.after(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.flat{c, d}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.flat{c, d}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.minus{}, +x, Nt.Exp.imm{Nt.Wd.raw{+c}}}:
@@ -922,8 +978,8 @@ def exp.keep(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N
       exp.keep(x, at, Op.after(Nt.Op.minus{}, Nt.Exp.if{y0, y1, y2, y3, y4}, at, ps), s, k, op.after(Nt.Op.minus{}, Nt.Exp.if{y0, y1, y2, y3, y4}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.if{y0, y1, y2, y3, y4}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, +x, Nt.Exp.imm{Nt.Wd.nat{+n}}}:
       exp.keep(x, at, Em.Shift.by(Nat.is_lt(n, 32n), Em.Opcode.shl32{}, U32.from_nat(n), ps), s, k, shift.keep(Nat.is_lt(n, 32n), Em.Opcode.shl32{}, U32.from_nat(n), ps, s, k, h))
-    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, +x, Nt.Exp.imm{Nt.Wd.ptr{+c, +d, +a}}}:
-      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.ptr{c, d, a}}, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, +x, Nt.Exp.imm{Nt.Wd.ptr{+c, +d, +a, +uw9}}}:
+      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a, uw9}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a, uw9}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.ptr{c, d, a, uw9}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, +x, Nt.Exp.imm{Nt.Wd.ctor{+c}}}:
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ctor{c}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.ctor{c}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.ctor{c}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, +x, Nt.Exp.imm{Nt.Wd.odd{+c}}}:
@@ -956,8 +1012,8 @@ def exp.keep(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.num{c}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.num{c}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.num{c}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, +x, Nt.Exp.imm{Nt.Wd.slot{+c, +d}}}:
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.slot{c, d}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.slot{c, d}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.slot{c, d}}, at, qs, s, k, q)))
-    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, +x, Nt.Exp.imm{Nt.Wd.arr{+c, +d, +a}}}:
-      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.arr{c, d, a}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.arr{c, d, a}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.arr{c, d, a}}, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, +x, Nt.Exp.imm{Nt.Wd.arr{+c, +d, +a, +uw10}}}:
+      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.arr{c, d, a, uw10}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.arr{c, d, a, uw10}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.arr{c, d, a, uw10}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, +x, Nt.Exp.imm{Nt.Wd.flat{+c, +d}}}:
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.flat{c, d}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.flat{c, d}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.flat{c, d}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, +x, Nt.Exp.imm{Nt.Wd.raw{+c}}}:
@@ -978,8 +1034,8 @@ def exp.keep(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.if{y0, y1, y2, y3, y4}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.if{y0, y1, y2, y3, y4}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.if{y0, y1, y2, y3, y4}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, +x, Nt.Exp.imm{Nt.Wd.nat{+n}}}:
       exp.keep(x, at, Em.Shift.by(Nat.is_lt(n, 32n), Em.Opcode.shr32{}, U32.from_nat(n), ps), s, k, shift.keep(Nat.is_lt(n, 32n), Em.Opcode.shr32{}, U32.from_nat(n), ps, s, k, h))
-    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, +x, Nt.Exp.imm{Nt.Wd.ptr{+c, +d, +a}}}:
-      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.ptr{c, d, a}}, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, +x, Nt.Exp.imm{Nt.Wd.ptr{+c, +d, +a, +uw11}}}:
+      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a, uw11}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ptr{c, d, a, uw11}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.ptr{c, d, a, uw11}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, +x, Nt.Exp.imm{Nt.Wd.ctor{+c}}}:
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ctor{c}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.ctor{c}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.ctor{c}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, +x, Nt.Exp.imm{Nt.Wd.odd{+c}}}:
@@ -1012,8 +1068,8 @@ def exp.keep(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.num{c}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.num{c}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.num{c}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, +x, Nt.Exp.imm{Nt.Wd.slot{+c, +d}}}:
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.slot{c, d}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.slot{c, d}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.slot{c, d}}, at, qs, s, k, q)))
-    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, +x, Nt.Exp.imm{Nt.Wd.arr{+c, +d, +a}}}:
-      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.arr{c, d, a}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.arr{c, d, a}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.arr{c, d, a}}, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, +x, Nt.Exp.imm{Nt.Wd.arr{+c, +d, +a, +uw12}}}:
+      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.arr{c, d, a, uw12}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.arr{c, d, a, uw12}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.arr{c, d, a, uw12}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, +x, Nt.Exp.imm{Nt.Wd.flat{+c, +d}}}:
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.flat{c, d}}, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.flat{c, d}}, at, ps, s, k, h, +qs => q => exp.keep(Nt.Exp.imm{Nt.Wd.flat{c, d}}, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, +x, Nt.Exp.imm{Nt.Wd.raw{+c}}}:
@@ -1120,11 +1176,11 @@ def flags_of.keep(t: Nt.Cell, es: List<&2, Nt.Exp>, +a: U32, +i: U32, +ps: N.Is(
 def new.keep(kn: Em.Known, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +a: U32, +i: U32, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.New.put(kn, t, es, a, i, ps), s, k):
   match kn:
     case Em.Known.no{}:
-      ptr.keep(t, False{}, i, Em.Put.add(ps), s, k, h)
+      ptr.keep(t, False{}, True{}, i, Em.Put.add(ps), s, k, h)
     case Em.Known.yes{}:
-      ptr.keep(t, True{}, i, Em.Put.add(ps), s, k, h)
+      ptr.keep(t, True{}, True{}, i, Em.Put.add(ps), s, k, h)
     case Em.Known.part{}:
-      ptr.keep(t, False{}, i, Em.Put.add(Em.I64(Em.Flag.data(), 0, Em.Flags.of(t, es, a, i, Em.Put.or(ps)))), s, k, flags_of.keep(t, es, a, i, Em.Put.or(ps), s, k, h))
+      ptr.keep(t, False{}, True{}, i, Em.Put.add(Em.I64(Em.Flag.data(), 0, Em.Flags.of(t, es, a, i, Em.Put.or(ps)))), s, k, flags_of.keep(t, es, a, i, Em.Put.or(ps), s, k, h))
 
 def args.keep(es: List<&2, Nt.Exp>, +a: U32, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Args.put(es, a, at, ps), s, k):
   match es:

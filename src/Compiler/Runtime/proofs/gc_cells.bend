@@ -126,11 +126,11 @@ def add.where(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +m: List<&2,
       Inr{Inl{(Inl{({==}, {==})}, (%Equal.sym(List<&2, Sp.Spot>, Sp.Spots.gen(ps, a), ps, room.gen(y, r, new, old, Sp.Tree.count(xs), some, in)) : Sp.Holds.list(xs, m, Nil{}, _, a);
         %room.new(y, r, new, old, in) : Sp.Holds.list(xs, m, _, ps, a); h : Sp.Holds.list(xs, m, Nil{}, Sp.Spots.gen(ps, a), a)))}}
 
-def Hp.up.holds(y, fine, q, max, m, r, g, new, old, live, t, d, xs, holds, size, some):
+def Hp.up.holds(y, fine, q, max, m, r, g, new, old, live, t, d, xs, holds, size, some, u):
   +a = Sp.Regs.hp(r)
   +p = {Sp.Spot{a, Sp.Tree.count(xs)} : Sp.Spot}
   +small = Hp.Regs.is_small(y, r)
-  Kp.cell.out(t, d, xs, m, Hp.New.add(small, p, new), Hp.Old.add(small, p, old), a, (size, (some,
+  Kp.cell.out(t, d, xs, m, Hp.New.add(small, p, new), Hp.Old.add(small, p, old), a, u, (size, (some,
     add.where(y, fine, r, m, new, old, Wr.live.fit(y, q, max, r, g, new, old, live), t, xs, some, small, {==},
       Hp.keep.list(xs, m, new, old, m, Hp.New.add(small, p, new), Hp.Old.add(small, p, old), keeps.add(small, p, m, new, old), a, {==}, holds)))))
 

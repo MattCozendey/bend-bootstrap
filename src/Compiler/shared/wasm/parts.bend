@@ -77,6 +77,8 @@ def mask(k: C.Mask, -s: List<&2, Word(8n)>, -r: List<&2, Word(8n)>) -> {C.Mask.b
       {==}
     case C.Mask.no_data{}:
       {==}
+    case C.Mask.no_u{}:
+      {==}
 
 def op(b: Maybe<&2, U32>, -s: List<&2, Word(8n)>, -r: List<&2, Word(8n)>) -> {C.Op.put(b, app(s, r)) == app(C.Op.put(b, s), r) : List<&2, Word(8n)>}:
   match b:

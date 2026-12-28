@@ -19,7 +19,7 @@ import ./sim_spec.bend as Ss
 
 # the word of the bottom frame
 def Turn.frame() -> Nt.Wd:
-  Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame()}
+  Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}}
 
 # the code of Rt.turn, whose local is the list
 def Turn.first() -> Nt.Ins:
