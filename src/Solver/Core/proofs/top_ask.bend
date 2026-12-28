@@ -116,7 +116,7 @@ def Ds(-bs: List<&2, Word(8n)>, -x: St.Ctx) -> Data:
 type ByteOk<-bs: List<&2, Word(8n)>, -b: Word(8n), -i: U32> is Data:
   ByteOk.no{e: {U32.is_eq(Sd.Byte.to_u32(b), 49) == False{} : Bool}}
   ByteOk.none{e: {Bk.Book.read(bs) == None{} : Maybe<List<&2, Bk.Def>>}}
-  ByteOk.yes{-x: St.Ctx, er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool}, t: I.Run<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>}
+  ByteOk.yes{x: St.Ctx, er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool}, t: Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>}
 
 # the bytes l are for the defs from the index i + p on
 def Bytes(-bs: List<&2, Word(8n)>, l: List<&2, Word(8n)>, +i: U32, +p: Nat) -> Data:
@@ -145,8 +145,8 @@ def idle_one(-bs: List<&2, Word(8n)>, +bad: Bool, -t: C.Tell, -i: U32, h: AnyOne
     case AnyOne{+b, c, e, k, q}:
       Asked{b, c, e, Asking.idle{bad, k, n}, ByteOk.none{n}}
 
-def good_byte(-bs: List<&2, Word(8n)>, -x: St.Ctx, +b: U32, -i: U32, er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
-  q: St.If<I.Is1(b), I.Run<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>>) -> ByteOk<bs, Sd.Byte.from_u32(b), i>:
+def good_byte(-bs: List<&2, Word(8n)>, +x: St.Ctx, +b: U32, -i: U32, er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
+  q: St.If<I.Is1(b), Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>>) -> ByteOk<bs, Sd.Byte.from_u32(b), i>:
   match q:
     case St.If.no{e}:
       ByteOk.no{e}
@@ -155,7 +155,7 @@ def good_byte(-bs: List<&2, Word(8n)>, -x: St.Ctx, +b: U32, -i: U32, er: Ds(bs, 
 
 def fits_of(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool}:
   match k:
-    case Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, fx, ok, fu, ec, nb, er}:
+    case Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, fx, o, ok, eo, sd, fu, ec, nb, er}:
       nb
 
 def good_one(-bs: List<&2, Word(8n)>, +x: St.Ctx, -t: C.Tell, -i: U32, +er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
@@ -222,7 +222,7 @@ def shape(-bs: List<&2, Word(8n)>, -c: C.Core, k: Asking<bs, c>) -> Shape<c>:
       any_shape(False{}, True{}, c, k)
     case Asking.idle{bad, k, _}:
       any_shape(True{}, bad, c, k)
-    case Asking.good{+x, _, Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _}}:
+    case Asking.good{+x, _, Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _, _, _, _}}:
       Shape{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads, e}
 
 def end_core(-l: List<&2, Word(8n)>, -c: C.Core, h: Shape<c>) -> {La.Reply.core(C.Reply.stats(l, c)) == c : C.Core}:
@@ -252,3 +252,29 @@ def reply_core(-bs: List<&2, Word(8n)>, -r: C.Reply, -i: U32, a: Answers<bs, r, 
       %Equal.sym(C.Reply, r, C.Reply{l, c}, e) : Asking<bs, La.Reply.core(C.Reply.end(_))>
       %Equal.sym(C.Core, La.Reply.core(C.Reply.stats(l, c)), c, end_core(l, c, shape(bs, c, k))) : Asking<bs, _>
       k
+
+# A new era of facts
+# ------------------
+
+def M.era(one: Bool, m: St.M) -> St.M:
+  match one m:
+    case True{} St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
+      St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}
+    case False{} m:
+      m
+
+def era_core(one: Bool, m: St.M, -n: R.Names, -st: List<&2, U32>, -order: Array<U32>, -count: U32, -bad: Bool, -us: Array<U32>, -room: U32, -known: Kn.Known, -whole: Bool, -steps: U32, -most: U32, -reads: U32) ->
+  {C.Core.era(one, C.Core{R.Reader{St.st(m), n, st, order, count, bad}, us, room, known, whole, steps, most, reads}) == C.Core{R.Reader{St.st(M.era(one, m)), n, st, order, count, bad}, us, room, known, whole, steps, most, reads} : C.Core}:
+  match one m:
+    case True{} St.M{rows, heads, mask, weak, n2, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
+      {==}
+    case False{} St.M{rows, heads, mask, weak, n2, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
+      {==}
+
+def any_era(-whole: Bool, -bad: Bool, +one: Bool, -c: C.Core, k: Any<whole, bad, c>) -> Any<whole, bad, C.Core.era(one, c)>:
+  match k:
+    case Any{+m, +n, +st, +order, +count, +us, +room, +known, +steps, +most, +reads, e}:
+      %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}, e) : Any<whole, bad, C.Core.era(one, _)>
+      %Equal.sym(C.Core, C.Core.era(one, C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}), C.Core{R.Reader{St.st(M.era(one, m)), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}, era_core(one, m, Da.na(n), st, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known, whole, steps, most, reads)) : Any<whole, bad, _>
+      Any{M.era(one, m), n, st, order, count, us, room, known, steps, most, reads, {==}}
+

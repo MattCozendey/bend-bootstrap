@@ -80,7 +80,7 @@ def row_is(
 type Got<-k: Bool, -w: Mg.Rows, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32> is Data:
   Got.none{e: {U32.is_zero(i) == True{} : Bool}}
   Got.some{
-    nz: {U32.is_zero(i) == False{} : Bool}, in: Mg.In<w, Mg.Ent{S.Ref.at(i), m, a, b, c}>, km: {U32.shrn(m, 27n) == S.Ref.kind(i) : U32},
+    nz: {U32.is_zero(i) == False{} : Bool}, in: Mg.In<w, Mg.Ent{Mg.Idx(i), m, a, b, c}>, km: {U32.shrn(m, 27n) == S.Ref.kind(i) : U32},
     lm: {S.Ref.loose(i) == U32.min(S.Mask.loose(m), 3) : U32}, nw: {St.New.ok(i, a, b, c) == True{} : Bool}, ol: {Bool.or(k, Bool.not(Mg.Ref.is_new(i))) == True{} : Bool}}
 
 def GotE(-k: Bool, -w: Mg.Rows, -i: U32, e: Mg.Ent) -> Data:
@@ -108,15 +108,15 @@ def next_if(
 
 def next_whole(
   -k: Bool, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +m2: U32, +a2: U32, +b2: U32, +c2: U32,
-  g: Got<k, w, i, m2, a2, b2, c2>, v: R.Whole<k, w, rows, S.Ref.at(i), m2, a2, b2, c2>
+  g: Got<k, w, i, m2, a2, b2, c2>, v: R.Whole<k, w, rows, Mg.Idx(i), m2, a2, b2, c2>
 ) -> WalkOk<k, w, rows, S.Walk.next((Ar.arr(S.Row, rows), P.At(S.Row, rows, S.Ref.at(i))), i, m, a, b, c), m, a, b, c>:
   match v:
-    case R.Whole{+next, e, op, nx}:
-      %Equal.sym(S.Row, P.At(S.Row, rows, S.Ref.at(i)), S.Row{m2, a2, b2, c2, next}, e) : WalkOk<k, w, rows, S.Walk.next((Ar.arr(S.Row, rows), _), i, m, a, b, c), m, a, b, c>
+    case R.Whole{+next, e, op, nx, _, _}:
+      %Equal.sym(S.Row, P.At(S.Row, rows, S.Ref.at(i)), S.Row{m2, a2, b2, c2, next}, (%Mg.at_idx(i) : {P.At(S.Row, rows, _) == S.Row{m2, a2, b2, c2, next} : S.Row}; e)) : WalkOk<k, w, rows, S.Walk.next((Ar.arr(S.Row, rows), _), i, m, a, b, c), m, a, b, c>
       next_if(k, w, rows, i, m, a, b, c, m2, a2, b2, c2, next, S.Row.is(m, a, b, c, m2, a2, b2, c2), {==}, U32.is_zero(next), {==}, g, nx)
 
 def next_ok(
-  -k: Bool, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, ok: St.Rows.Ok(k, w, w, rows), +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, nz: {U32.is_zero(i) == False{} : Bool}, p: St.Num<k, w, i>
+  -k: Bool, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, -M: Nat, ok: St.Rows.Ok(k, M, w, w, rows), +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, nz: {U32.is_zero(i) == False{} : Bool}, p: St.Num<k, w, i>
 ) -> WalkOk<k, w, rows, S.Walk.next(Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), i, m, a, b, c), m, a, b, c>:
   match p:
     case St.Num.none{e}:
@@ -124,13 +124,13 @@ def next_ok(
         Equal.trans(Bool, False{}, U32.is_zero(i), True{}, Equal.sym(Bool, U32.is_zero(i), False{}, nz), e))
     case St.Num.some{+m2, +a2, +b2, +c2, nz2, +in, km, lm, nw, ol}:
       %Equal.sym(Array<S.Row> & S.Row, Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), (Ar.arr(S.Row, rows), P.At(S.Row, rows, S.Ref.at(i))), P.get_is(S.Row, rows, S.Ref.at(i))) : WalkOk<k, w, rows, S.Walk.next(_, i, m, a, b, c), m, a, b, c>
-      next_whole(k, w, rows, i, m, a, b, c, m2, a2, b2, c2, Got.some{nz, in, km, lm, nw, ol}, R.whole(k, w, w, rows, S.Ref.at(i), m2, a2, b2, c2, in, ok))
+      next_whole(k, w, rows, i, m, a, b, c, m2, a2, b2, c2, Got.some{nz, in, km, lm, nw, ol}, R.whole(k, M, w, w, rows, Mg.Idx(i), m2, a2, b2, c2, in, ok))
 
 type HitOk<-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -x: S.Hit, -m: U32, -a: U32, -b: U32, -c: U32> is Data:
   HitOk{i: U32, e: {x == S.Hit{Ar.arr(S.Row, rows), i} : S.Hit}, q: Got<k, w, i, m, a, b, c>}
 
 def find_ok(
-  -k: Bool, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, w, w, rows), n: Nat, -x: S.Walk, +m: U32, +a: U32, +b: U32, +c: U32, h: WalkOk<k, w, rows, x, m, a, b, c>
+  -k: Bool, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, -M: Nat, +ok: St.Rows.Ok(k, M, w, w, rows), n: Nat, -x: S.Walk, +m: U32, +a: U32, +b: U32, +c: U32, h: WalkOk<k, w, rows, x, m, a, b, c>
 ) -> HitOk<k, w, rows, S.Chain.find(n, x, m, a, b, c), m, a, b, c>:
   match n h:
     case 0n WalkOk.go{i, e, _, _}:
@@ -144,7 +144,7 @@ def find_ok(
       HitOk{i, {==}, q}
     case 1n++p WalkOk.go{+i, e, nz, h2}:
       %Equal.sym(S.Walk, x, S.Walk{Ar.arr(S.Row, rows), i, False{}}, e) : HitOk<k, w, rows, S.Chain.find(1n+p, _, m, a, b, c), m, a, b, c>
-      find_ok(k, w, rows, ok, p, S.Walk.next(Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), i, m, a, b, c), m, a, b, c, next_ok(k, w, rows, ok, i, m, a, b, c, nz, h2))
+      find_ok(k, w, rows, M, ok, p, S.Walk.next(Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), i, m, a, b, c), m, a, b, c, next_ok(k, w, rows, M, ok, i, m, a, b, c, nz, h2))
 
 def start_if(
   -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, +i: U32, -m: U32, -a: U32, -b: U32, -c: U32, z: Bool, ez: {U32.is_zero(i) == z : Bool}, p: St.Num<k, w, i>
@@ -156,9 +156,9 @@ def start_if(
       WalkOk.go{i, {==}, ez, p}
 
 def from_ok(
-  -k: Bool, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, ok: St.Rows.Ok(k, w, w, rows), +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, p: St.Num<k, w, i>
+  -k: Bool, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, -M: Nat, ok: St.Rows.Ok(k, M, w, w, rows), +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, p: St.Num<k, w, i>
 ) -> HitOk<k, w, rows, S.Chain.from(Ar.arr(S.Row, rows), i, m, a, b, c), m, a, b, c>:
-  find_ok(k, w, rows, ok, S.Steps.of(i), S.Walk{Ar.arr(S.Row, rows), i, U32.is_zero(i)}, m, a, b, c, start_if(k, w, rows, i, m, a, b, c, U32.is_zero(i), {==}, p))
+  find_ok(k, w, rows, M, ok, S.Steps.of(i), S.Walk{Ar.arr(S.Row, rows), i, U32.is_zero(i)}, m, a, b, c, start_if(k, w, rows, i, m, a, b, c, U32.is_zero(i), {==}, p))
 
 # The first term of a chain
 # -------------------------

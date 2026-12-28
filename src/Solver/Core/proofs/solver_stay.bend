@@ -669,9 +669,10 @@ def ask_is_one(+cs: List<&2, Bytes()>, +m: U32) -> {List.length(&2, Word(8n), V.
     {List.length(&2, Word(8n), V.Bytes.drop(12n, L.Reply.bytes(_))) == U32.to_nat(1) : Nat}
   +ez : {Nat.add(U32.to_nat(1), 0n) == U32.to_nat(1) : Nat} = K.add.zero(U32.to_nat(1))
   %ez : {List.length(&2, Word(8n), V.Bytes.drop(12n, L.Reply.bytes(Lt.Said(m, 1, L.Core.after(cs, C.Core.first()))))) == _ : Nat}
-  Lt.long_end(L.Commands.book(cs, Nil{}), C.Core.check(U32.to_nat(1), m, C.Reply{Nil{}, C.Core.freeze(L.Core.after(cs, C.Core.first()))}), Nat.add(U32.to_nat(1), 0n),
-    Lt.long_all(U32.to_nat(1), L.Commands.book(cs, Nil{}), m, Nil{}, C.Core.freeze(L.Core.after(cs, C.Core.first())),
-      Tl.freeze(L.Commands.book(cs, Nil{}), L.Core.after(cs, C.Core.first()), Tl.after(cs, Nil{}, C.Core.first(), Tl.first()))))
+  Lt.long_end(L.Commands.book(cs, Nil{}), C.Core.check(U32.to_nat(1), m, C.Reply{Nil{}, C.Core.era(U32.is_eq(1, 1), C.Core.freeze(L.Core.after(cs, C.Core.first())))}), Nat.add(U32.to_nat(1), 0n),
+    Lt.long_all(U32.to_nat(1), L.Commands.book(cs, Nil{}), m, Nil{}, C.Core.era(U32.is_eq(1, 1), C.Core.freeze(L.Core.after(cs, C.Core.first()))),
+      Tl.ask_era(L.Commands.book(cs, Nil{}), U32.is_eq(1, 1), C.Core.freeze(L.Core.after(cs, C.Core.first())),
+        Tl.freeze(L.Commands.book(cs, Nil{}), L.Core.after(cs, C.Core.first()), Tl.after(cs, Nil{}, C.Core.first(), Tl.first())))))
 
 def nat_ne(-A: Type, -p: Nat, h: {0n == 1n+p : Nat}) -> A:
   K.ft(A, Equal.cong(Nat, Bool, x => Nat.is_eq(x, 0n), 0n, 1n+p, h))

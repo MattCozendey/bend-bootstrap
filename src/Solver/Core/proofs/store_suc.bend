@@ -272,7 +272,7 @@ def olders(-c: St.Ctx, kn: Mk.Knows<St.Ctx.checks(c)>, +a: U32, +b: U32, h: St.O
 
 def whole_older(-c: St.Ctx, -w: Mg.Rows, -m: St.M, kn: Mk.Knows<St.Ctx.checks(c)>, -i: U32, +mm: U32, +a: U32, +b: U32, +cc: U32, o: R.Whole<St.Ctx.checks(c), w, St.M.rows(m), i, mm, a, b, cc>) -> St.Older(c, U32.or(a, U32.or(b, cc))):
   match kn o:
-    case Mk.Knows{+x, +e} R.Whole{next, eo, op, nx}:
+    case Mk.Knows{+x, +e} R.Whole{next, eo, op, nx, _, _}:
       %e : {Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))) == True{} : Bool}
       Mk.and_l(Bool.or(x, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))), Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, 27n), 24)), S.Ref.is_closed(b)),
         (%Equal.sym(Bool, x, St.Ctx.checks(c), e) : {St.Parts.ok(_, mm, a, b, cc) == True{} : Bool}; op))
@@ -296,7 +296,7 @@ def row(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +mm: U3
     case Mg.Rowed{+in, km, lm, cl, nf}:
       +kn = Mk.knows(c, w, m, ok)
       row_two(c, m, t, mm, a, b, cc, kn, St.view_is(c, w, m, ok, t, mm, a, b, cc, T, Mg.Rowed{in, km, lm, cl, nf}),
-        olders(c, kn, a, U32.or(b, cc), whole_older(c, w, m, kn, S.Ref.at(t), mm, a, b, cc, R.whole(St.Ctx.checks(c), w, w, St.M.rows(m), S.Ref.at(t), mm, a, b, cc, in, St.ok_rows(c, w, m, ok)))))
+        olders(c, kn, a, U32.or(b, cc), whole_older(c, w, m, kn, Mg.Idx(t), mm, a, b, cc, R.whole(St.Ctx.checks(c), St.Mark(m), w, w, St.M.rows(m), Mg.Idx(t), mm, a, b, cc, in, St.ok_rows(c, w, m, ok)))))
 
 # n successors of any term
 # ------------------------

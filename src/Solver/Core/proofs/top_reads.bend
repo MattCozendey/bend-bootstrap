@@ -41,24 +41,24 @@ def add(n: Nat, +log: Ar.Tree<U32>, +defs: Ar.Tree<S.Def>, +count: U32, +open: B
       add(p, log, defs, count, open, l2)
 
 def end(-log: Ar.Tree<U32>, -defs: Ar.Tree<S.Def>, -r: C.Reads, h: Same<log, defs, r>,
-  -book: Array<S.Head>, -bm: U32, -same: Array<S.Same>, -seen: Array<U32>, -logged: U32, -turn: U32, -mark: U32, -open: Bool,
+  -book: Array<S.Head>, -bm: U32, -same: Array<S.Same>, -seen: Array<U32>, -logged: U32, -turn: U32, -mark: U32, -wtop: U32, -wera: U32, -open: Bool,
   -rows: Array<S.Row>, -heads: Array<S.Head>, -mask: U32, -weak: Array<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32,
   -ns: R.Names, -st: List<&2, U32>, -order: Array<U32>, -count: U32, -bad: Bool,
   -us: Array<U32>, -room: U32, -known: Kn.Known, -whole: Bool, -steps: U32, -most: U32, -reads: U32
-) -> {La.Reply.core(C.Core.reads.end(r, book, bm, same, seen, logged, turn, mark, open, rows, heads, mask, weak, n, g, new, left, ns, st, order, count, bad, us, room, known, whole, steps, most, reads))
-    == C.Core{R.Reader{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, Ar.arr(S.Def, defs), same, seen, Ar.arr(U32, log), logged, turn, mark, open}}}, ns, st, order, count, bad}, us, room, known, whole, steps, most, reads} : C.Core}:
+) -> {La.Reply.core(C.Core.reads.end(C.St.reads.end(C.World.reads.end(r, book, bm, same, seen, logged, turn, mark, wtop, wera, open), rows, left, heads, mask, weak, n, g, new), ns, st, order, count, bad, us, room, known, whole, steps, most, reads))
+    == C.Core{R.Reader{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, Ar.arr(S.Def, defs), same, seen, Ar.arr(U32, log), logged, turn, mark, wtop, wera, open}}}, ns, st, order, count, bad}, us, room, known, whole, steps, most, reads} : C.Core}:
   match h:
     case Same{l, e}:
       %Equal.sym(C.Reads, r, C.Reads{Ar.arr(U32, log), Ar.arr(S.Def, defs), l}, e) :
-        {La.Reply.core(C.Core.reads.end(_, book, bm, same, seen, logged, turn, mark, open, rows, heads, mask, weak, n, g, new, left, ns, st, order, count, bad, us, room, known, whole, steps, most, reads))
-          == C.Core{R.Reader{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, Ar.arr(S.Def, defs), same, seen, Ar.arr(U32, log), logged, turn, mark, open}}}, ns, st, order, count, bad}, us, room, known, whole, steps, most, reads} : C.Core}
+        {La.Reply.core(C.Core.reads.end(C.St.reads.end(C.World.reads.end(_, book, bm, same, seen, logged, turn, mark, wtop, wera, open), rows, left, heads, mask, weak, n, g, new), ns, st, order, count, bad, us, room, known, whole, steps, most, reads))
+          == C.Core{R.Reader{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, Ar.arr(S.Def, defs), same, seen, Ar.arr(U32, log), logged, turn, mark, wtop, wera, open}}}, ns, st, order, count, bad}, us, room, known, whole, steps, most, reads} : C.Core}
       {==}
 
 def reads_co(x: Da.CD) -> {La.Reply.core(C.Core.reads(Da.co(x))) == Da.co(x) : C.Core}:
   match x:
-    case Da.CD{Da.RD{St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, +defs, same, seen, +log, +logged, turn, mark, +open}}, ns, st, order, +count, bad}, us, room, known, whole, steps, most, reads}:
+    case Da.CD{Da.RD{St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, +defs, same, seen, +log, +logged, turn, mark, +wtop, +wera, +open}}, ns, st, order, +count, bad}, us, room, known, whole, steps, most, reads}:
       end(log, defs, C.Reads.add(U32.to_nat(logged), count, open, C.Reads{Ar.arr(U32, log), Ar.arr(S.Def, defs), Nil{}}), add(U32.to_nat(logged), log, defs, count, open, Nil{}),
-        Ar.arr(S.Head, book), bm, Ar.arr(S.Same, same), Ar.arr(U32, seen), logged, turn, mark, open, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left,
+        Ar.arr(S.Head, book), bm, Ar.arr(S.Same, same), Ar.arr(U32, seen), logged, turn, mark, wtop, wera, open, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left,
         Da.na(ns), st, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known, whole, steps, most, reads)
 
 # the core after the command is the one before it

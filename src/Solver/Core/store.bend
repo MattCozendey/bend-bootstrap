@@ -53,8 +53,9 @@ type World is Type:
     same: Array<Same>,
     # when the type and the body of a name were read last; what each def read, one after the other
     seen: Array<U32>, log: Array<U32>, logged: U32,
-    # how many defs were checked; the first row that is not of the book; whether opaque defs unfold
-    turn: U32, mark: U32, open: Bool}
+    # how many defs were checked; the first row that is not of the book or of its arena; the next row of the arena;
+    # the stamp of the facts of all defs (eval.bend, Facts); whether opaque defs unfold
+    turn: U32, mark: U32, top: U32, era: U32, open: Bool}
 
 # what only the making of a term and a few others change
 type Stay is Type:
@@ -407,19 +408,19 @@ def Mask.small() -> U32:
 def Mask.large() -> U32:
   1048575
 
-def Finder.put(r: Array<Head> & Head, rows: Array<Row>, +i: U32, +g: U32, +h: U32, +m: U32, a: U32, b: U32, c: U32) -> Array<Row> & Array<Head>:
+def Finder.put(r: Array<Head> & Head, rows: Array<Row>, +i: U32, +g: U32, +h: U32, +m: U32, a: U32, b: U32, c: U32, new: U32) -> Array<Row> & Array<Head>:
   (heads, x) = r
   (Array.set(Row, rows, i, Row{m, a, b, c, Head.ref(x, g)}),
-   Array.set(Head, heads, h, Head{g, Ref.of(U32.shrn(m, 27n), i, Mask.loose(m), 2147483648)}))
+   Array.set(Head, heads, h, Head{g, Ref.of(U32.shrn(m, 27n), i, Mask.loose(m), new)}))
 
-def Finder.put_row(r: Array<Row> & Row, heads: Array<Head>, i: U32, g: U32) -> Array<Row> & Array<Head>:
+def Finder.put_row(r: Array<Row> & Row, heads: Array<Head>, i: U32, g: U32, new: U32) -> Array<Row> & Array<Head>:
   (rows, x) = r
   Row{+m, +a, +b, +c, _} = x
   +h = U32.and(Hash.of(U32.or(U32.shrn(m, 27n), U32.shln(Mask.keep(m), 5n)), a, b, c), Mask.large())
-  Finder.put(Array.get(Head, heads, h), rows, i, g, h, m, a, b, c)
+  Finder.put(Array.get(Head, heads, h), rows, i, g, h, m, a, b, c, new)
 
-# puts the terms from i to n in a finder with a new stamp and the large mask
-def Finder.fill(k: Nat, end: Bool, r: Array<Row> & Array<Head>, +i: U32, +n: U32, +g: U32) -> Array<Row> & Array<Head>:
+# puts the terms from i to n in a finder with a new stamp and the large mask; new: bit 31 when they are of a check
+def Finder.fill(k: Nat, end: Bool, r: Array<Row> & Array<Head>, +i: U32, +n: U32, +g: U32, +new: U32) -> Array<Row> & Array<Head>:
   match k end r:
     case 0n _ r:
       r
@@ -428,7 +429,7 @@ def Finder.fill(k: Nat, end: Bool, r: Array<Row> & Array<Head>, +i: U32, +n: U32
     case 1n+p False{} r:
       (rows, heads) = r
       +j = U32.inc(i)
-      Finder.fill(p, U32.is_eq(j, n), Finder.put_row(Array.get(Row, rows, i), heads, i, g), j, n, g)
+      Finder.fill(p, U32.is_eq(j, n), Finder.put_row(Array.get(Row, rows, i), heads, i, g, new), j, n, g, new)
 
 def Finder.grown(r: Array<Row> & Array<Head>, weak: Array<Weak>, n: U32, g: U32, new: U32, left: U32, w: World, t: U32) -> St & U32:
   (rows, heads) = r
@@ -436,15 +437,15 @@ def Finder.grown(r: Array<Row> & Array<Head>, weak: Array<Weak>, n: U32, g: U32,
 
 def World.mark(w: World) -> World & U32:
   match w:
-    case World{book, book_mask, defs, same, seen, log, logged, turn, +mark, open}:
-      (World{book, book_mask, defs, same, seen, log, logged, turn, mark, open}, mark)
+    case World{book, book_mask, defs, same, seen, log, logged, turn, +mark, wtop, wera, open}:
+      (World{book, book_mask, defs, same, seen, log, logged, turn, mark, wtop, wera, open}, mark)
 
 # the stamp of a def is even: with the large finder it is the odd one after it. The weak heads and the
 # comparisons that were kept are forgotten then, once for a def
-def Finder.grow.at(mw: World & U32, rows: Array<Row>, heads: Array<Head>, weak: Array<Weak>, +n: U32, g: U32, new: U32, left: U32, t: U32) -> St & U32:
+def Finder.grow.at(mw: World & U32, rows: Array<Row>, heads: Array<Head>, weak: Array<Weak>, +n: U32, g: U32, +new: U32, left: U32, t: U32) -> St & U32:
   (w, mark) = mw
   +g2 = U32.inc(g)
-  Finder.grown(Finder.fill(Steps.of(n), False{}, (rows, heads), mark, n, g2), weak, n, g2, new, left, w, t)
+  Finder.grown(Finder.fill(Steps.of(n), False{}, (rows, heads), mark, n, g2, new), weak, n, g2, new, left, w, t)
 
 # t: the term that was just made
 def Finder.grow(full: Bool, rows: Array<Row>, heads: Array<Head>, mask: U32, weak: Array<Weak>, n: U32, g: U32, new: U32, left: U32, w: World, t: U32) -> St & U32:
@@ -511,6 +512,56 @@ def Mk.near(
   +h = U32.and(hash, mask)
   Mk.new(Mk.look(rows, heads, h, g, m, a, b, c), mask, weak, n, g, new, left, w, h, m, a, b, c, tk)
 
+# The arena: rows after those of the book that stay for all defs of a session. A term whose parts are all of the
+# book or of the arena goes there while there is room, with bit 31 clear, and into the finder of the book. So it,
+# its weak head and what is known of it hold for the next defs too (eval.bend, Facts). A variable with a value
+# does not go there: the type of its level is in the binders of one def
+
+# the next row of the arena, or 0 when it is full
+def World.top(w: World) -> World & U32:
+  match w:
+    case World{book, bm, defs, same, seen, log, logged, turn, +mark, +top, era, open}:
+      (World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, Bool.pick(U32, U32.is_lt(top, mark), top, 0))
+
+def World.put.at(
+  r: Array<Head> & Head, bm: U32, defs: Array<Def>, same: Array<Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32,
+  mark: U32, top: U32, era: U32, open: Bool, h: U32, t: U32
+) -> World & U32:
+  (book, x) = r
+  (World{Array.set(Head, book, h, Head{1, t}), bm, defs, same, seen, log, logged, turn, mark, U32.inc(top), era, open}, Head.ref(x, 1))
+
+# the term t, of the hash h, at the top of the arena and the head of its chain in the finder of the book. Its row
+# has the term that was the head before it
+def World.put(w: World, +hash: U32, t: U32) -> World & U32:
+  match w:
+    case World{book, +bm, defs, same, seen, log, logged, turn, mark, top, era, open}:
+      +h = U32.and(hash, bm)
+      World.put.at(Array.get(Head, book, h), bm, defs, same, seen, log, logged, turn, mark, top, era, open, h, t)
+
+def Arena.made(r: World & U32, rows: Array<Row>, heads: Array<Head>, mask: U32, weak: Array<Weak>, n: U32, g: U32, left: U32, +i: U32, m: U32, a: U32, b: U32, c: U32, t: U32) -> St & U32:
+  (w, first) = r
+  (St{Array.set(Row, rows, i, Row{m, a, b, c, first}), left, Stay{heads, mask, weak, n, g, 2147483648, w}}, t)
+
+# i: the next row of the arena, 0 when the term does not go there
+def Arena.if(
+  none: Bool, +i: U32, w: World, rows: Array<Row>, heads: Array<Head>, mask: U32, weak: Array<Weak>, n: U32, g: U32, left: U32,
+  +hash: U32, m: U32, a: U32, b: U32, c: U32, +tk: U32
+) -> St & U32:
+  match none:
+    case True{}:
+      Mk.near(rows, heads, mask, weak, n, g, 2147483648, left, w, hash, m, a, b, c, tk)
+    case False{}:
+      +t = U32.or(U32.and(tk, 2147483647), i)
+      Arena.made(World.put(w, hash, t), rows, heads, mask, weak, n, g, left, i, m, a, b, c, t)
+
+def Arena.at(
+  r: World & U32, rows: Array<Row>, heads: Array<Head>, mask: U32, weak: Array<Weak>, n: U32, g: U32, left: U32,
+  hash: U32, m: U32, a: U32, b: U32, c: U32, +tk: U32
+) -> St & U32:
+  (w, +i) = r
+  Arena.if(Bool.or(U32.is_zero(i), Ref.is(tk, K.FLT())), i, w, rows, heads, mask, weak, n, g, left, hash, m, a, b, c, tk)
+
+# The book is only reached when all parts are of the book or the arena, and that is in the check of a def: new is bit 31
 def Mk.booked(
   k: Booked, heads: Array<Head>, mask: U32, weak: Array<Weak>, n: U32, g: U32, new: U32, left: U32,
   hash: U32, m: U32, a: U32, b: U32, c: U32, tk: U32
@@ -519,7 +570,7 @@ def Mk.booked(
     case Booked.hit{w, rows, i}:
       (St{rows, left, Stay{heads, mask, weak, n, g, new, w}}, i)
     case Booked.miss{w, rows}:
-      Mk.near(rows, heads, mask, weak, n, g, new, left, w, hash, m, a, b, c, tk)
+      Arena.at(World.top(w), rows, heads, mask, weak, n, g, left, hash, m, a, b, c, tk)
 
 def Mk.book.if(none: Bool, w: World, rows: Array<Row>, i: U32) -> Booked:
   match none:
@@ -532,18 +583,33 @@ def Mk.book.hit(hit: Hit, w: World) -> Booked:
   Hit{rows, +i} = hit
   Mk.book.if(U32.is_zero(i), w, rows, i)
 
-def Mk.book_head(
-  r: Array<Head> & Head, bm: U32, defs: Array<Def>, same: Array<Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, open: Bool,
-  rows: Array<Row>, +m: U32, +a: U32, +b: U32, +c: U32
-) -> Booked:
+def World.def.at(r: Array<Def> & Def, book: Array<Head>, bm: U32, same: Array<Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, top: U32, era: U32, open: Bool) -> World & Def:
+  (defs, x) = r
+  (World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, x)
+
+# the def under the name k
+def World.def(w: World, +k: U32) -> World & Def:
+  match w:
+    case World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}:
+      World.def.at(Array.get(Def, defs, k), book, bm, same, seen, log, logged, turn, mark, top, era, open)
+
+def World.head.at(r: Array<Head> & Head, bm: U32, defs: Array<Def>, same: Array<Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, top: U32, era: U32, open: Bool) -> World & Head:
   (book, x) = r
-  Mk.book.hit(Chain.from(rows, Head.ref(x, 1), m, a, b, c), World{book, bm, defs, same, seen, log, logged, turn, mark, open})
+  (World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, x)
+
+# the head of the chain of the book for the hash h
+def World.head(w: World, +h: U32) -> World & Head:
+  match w:
+    case World{book, +bm, defs, same, seen, log, logged, turn, mark, top, era, open}:
+      World.head.at(Array.get(Head, book, U32.and(h, bm)), bm, defs, same, seen, log, logged, turn, mark, top, era, open)
+
+def Mk.book_head(r: World & Head, rows: Array<Row>, +m: U32, +a: U32, +b: U32, +c: U32) -> Booked:
+  (w, x) = r
+  Mk.book.hit(Chain.from(rows, Head.ref(x, 1), m, a, b, c), w)
 
 # the term in the book
 def Mk.book(w: World, rows: Array<Row>, hash: U32, m: U32, a: U32, b: U32, c: U32) -> Booked:
-  match w:
-    case World{book, +bm, defs, same, seen, log, logged, turn, mark, open}:
-      Mk.book_head(Array.get(Head, book, U32.and(hash, bm)), bm, defs, same, seen, log, logged, turn, mark, open, rows, m, a, b, c)
+  Mk.book_head(World.head(w, hash), rows, m, a, b, c)
 
 # the term in the book, when all its parts are there
 def Mk.far(

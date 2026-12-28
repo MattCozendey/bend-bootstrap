@@ -71,11 +71,11 @@ def get_lt(-A: Data, ds: List<&2, A>, j: Nat, -d: A, h: {List.get(&2, A, ds, j) 
 
 # the reply to a question for count defs from the index from on
 def run_ask(-c: C.Core, +from: U32, +count: U32) ->
-  {C.Core.run(La.Command.ask(from, count), c) == C.Reply.end(C.Core.check(U32.to_nat(count), from, C.Reply{Nil{}, C.Core.freeze(c)})) : C.Reply}:
+  {C.Core.run(La.Command.ask(from, count), c) == C.Reply.end(C.Core.check(U32.to_nat(count), from, C.Reply{Nil{}, C.Core.era(U32.is_eq(count, 1), C.Core.freeze(c))})) : C.Reply}:
   %Equal.sym(C.Num, C.Num.next(C.Bytes.four(from, C.Bytes.four(count, Nil{}))), C.Num{from, C.Bytes.four(count, Nil{})}, Fo.next_four(from, C.Bytes.four(count, Nil{}))) :
-    {C.Core.ask(c, _) == C.Reply.end(C.Core.check(U32.to_nat(count), from, C.Reply{Nil{}, C.Core.freeze(c)})) : C.Reply}
+    {C.Core.ask(c, _) == C.Reply.end(C.Core.check(U32.to_nat(count), from, C.Reply{Nil{}, C.Core.era(U32.is_eq(count, 1), C.Core.freeze(c))})) : C.Reply}
   %Equal.sym(C.Num, C.Num.next(C.Bytes.four(count, Nil{})), C.Num{count, Nil{}}, Fo.next_four(count, Nil{})) :
-    {C.Core.ask.count(c, from, _) == C.Reply.end(C.Core.check(U32.to_nat(count), from, C.Reply{Nil{}, C.Core.freeze(c)})) : C.Reply}
+    {C.Core.ask.count(c, from, _) == C.Reply.end(C.Core.check(U32.to_nat(count), from, C.Reply{Nil{}, C.Core.era(U32.is_eq(count, 1), C.Core.freeze(c))})) : C.Reply}
   {==}
 
 def Def.type(d: Bk.Def) -> Bk.Term:
@@ -148,8 +148,8 @@ def Read.is(m: Maybe<List<&2, Bk.Def>>) -> Bool:
 # the check in which the core said 1 for the def at the index n
 type Ran<-ds: List<&2, Bk.Def>, -n: Nat> is Data:
   Ran{
-    i: U32, en: {n == U32.to_nat(i) : Nat}, -x: St.Ctx, ex: {St.Ctx.ds(x) == ds : List<&2, Bk.Def>}, nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
-    t: I.Run<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>}
+    i: U32, en: {n == U32.to_nat(i) : Nat}, x: St.Ctx, ex: {St.Ctx.ds(x) == ds : List<&2, Bk.Def>}, nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
+    t: Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>}
 
 def byte_ran(-bs: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: U32, er: {Bk.Book.read(bs) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: As.ByteOk<bs, Sd.Byte.from_u32(49), i>) -> Ran<ds, U32.to_nat(i)>:
   match h:
@@ -164,11 +164,11 @@ def byte_ran(-bs: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: U32, er: {Bk.Bo
 
 def ran_good(+ds: List<&2, Bk.Def>, -n: Nat, q: Ran<ds, n>) -> I.Good<ds, n>:
   match q:
-    case Ran{+i, en, x, +ex, nb, t}:
+    case Ran{+i, en, +x, +ex, nb, t}:
       %Equal.sym(Nat, n, U32.to_nat(i), en) : I.Good<ds, _>
       told_good(ds, i, x, ex, nb,
         (%Equal.sym(List<&2, Bk.Def>, St.Ctx.ds(x), ds, ex) : I.Told<x, Co.Self(U.U(List.length(&2, Bk.Def, _)), i)>;
-         I.told_of(x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), (%ex : I.Run<x, Co.Self(U.U(List.length(&2, Bk.Def, _)), i)>; t))))
+         Co.told_ran(x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), (%ex : Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, _)), i)>; t))))
 
 def found_ran(+ds: List<&2, Bk.Def>, -i: Nat, f: La.Found<ds, i>) -> Ran<ds, i>:
   match f:
@@ -176,7 +176,7 @@ def found_ran(+ds: List<&2, Bk.Def>, -i: Nat, f: La.Found<ds, i>) -> Ran<ds, i>:
       %Equal.sym(Nat, i, U32.to_nat(U32.add(from, U.U(j))), at) : Ran<ds, _>
       +bs = La.Commands.book(cs, Nil{})
       byte_ran(bs, ds, U32.add(from, U.U(j)), read,
-        As.reply_at(bs, C.Core.check(U32.to_nat(count), from, C.Reply{Nil{}, C.Core.freeze(La.Core.after(cs, C.Core.first()))}), from, j, Sd.Byte.from_u32(49),
+        As.reply_at(bs, C.Core.check(U32.to_nat(count), from, C.Reply{Nil{}, C.Core.era(U32.is_eq(count, 1), C.Core.freeze(La.Core.after(cs, C.Core.first())))}), from, j, Sd.Byte.from_u32(49),
           Tl.asked(bs, La.Core.after(cs, C.Core.first()), Tl.after(cs, Nil{}, C.Core.first(), Tl.first()), from, count),
           (%run_ask(La.Core.after(cs, C.Core.first()), from, count) : {La.Bytes.at(La.Reply.bytes(_), Nat.add(12n, j)) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>};
            one)))

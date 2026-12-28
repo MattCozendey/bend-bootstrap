@@ -33,7 +33,6 @@ import ./impl.bend as I
 import ../laws.bend as La
 import ../../spec.bend as D
 
-import ./top_core.bend as Co
 import ./top_data.bend as Da
 import ./top_over.bend as Ov
 
@@ -89,7 +88,7 @@ type KnownOk<-N: Mg.Names, -w: Mg.Rows, -k: Kn.Known> is Data:
 
 # the store s is ready for the check of the defs
 type Frozen<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -d: Nat, -s: S.St> is Data:
-  Frozen{m2: St.M, e: {s == St.st(m2) : S.St}, fx: I.Fixed<Cy(N, ds, w, d)>, ok: St.Ok<Cy(N, ds, w, d), w, m2>}
+  Frozen{m2: St.M, e: {s == St.st(m2) : S.St}, fx: I.Fixed<Cy(N, ds, w, d)>, ok: St.Ok<Cy(N, ds, w, d), w, m2>, eo: {St.World.open(St.M.w(m2)) == True{} : Bool}}
 
 # a new store, with the terms that each book has first
 type Begun<-d: Nat, -dn: Nat, -r: S.St & U32> is Data:

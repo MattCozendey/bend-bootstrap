@@ -84,7 +84,7 @@ def end_one(-t: C.Tell, h: Dull<t>) -> {La.Bytes.at(La.Reply.bytes(C.Reply.end(C
 
 def shut_one(-c: C.Core, h: Ts.Shut<c>) -> {La.Bytes.at(La.Reply.bytes(C.Core.run(La.Command.ask(0, 1), c)), 12n) == Some{Sd.Byte.from_u32(63)} : Maybe<&2, Word(8n)>}:
   %Equal.sym(C.Reply, C.Core.run(La.Command.ask(0, 1), c), Le.Said(0, 1, c), Le.ask_is(0, 1, c)) : {La.Bytes.at(La.Reply.bytes(_), 12n) == Some{Sd.Byte.from_u32(63)} : Maybe<&2, Word(8n)>}
-  end_one(C.Core.one(C.Core.freeze(c), 0), dull_one(C.Core.freeze(c), Ts.shut_freeze(c, h), 0))
+  end_one(C.Core.one(C.Core.era(True{}, C.Core.freeze(c)), 0), dull_one(C.Core.era(True{}, C.Core.freeze(c)), As.any_era(False{}, True{}, True{}, C.Core.freeze(c), Ts.shut_freeze(c, h)), 0))
 
 # the core says `?` of the first def of each book
 def told(+ds: List<&2, Bk.Def>) -> Sl.Told<ds, 0n, Sd.Byte.from_u32(63)>:

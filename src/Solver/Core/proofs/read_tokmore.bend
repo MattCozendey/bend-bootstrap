@@ -123,7 +123,7 @@ def tk_listed(-r: S.St & U32, +js: List<&2, Mg.Name>, +N: Mg.Names, +ds: List<&2
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : Rt.Tk<Some{Con{Bk.Item.names{js}, its}}, R.Reader.made(_, Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>
       Rt.Tk.on{Con{Bk.Item.names{js}, its}, {==},
         Rt.On{N, ds, w2, m2, n, l, Con{t, st}, order, count, {==}, Rt.env_later(N, ds, w, m, w2, m2, n, l, count, d, dn, kp, la, ok2, en),
-          Ss.Top{t, st, {==}, Ss.Ls{(%q : Mg.Labs<N, w2, S.Ref.at(t), _>; p), tt, Rt.not_new(Mg.Ref.is_new(t), ot)}, Ss.sk_rows(its, st, N, ds, w, l, w2, Rt.later_ext(w, m, w2, m2, la), sk)}}}
+          Ss.Top{t, st, {==}, Ss.Ls{(%q : Mg.Labs<N, w2, Mg.Idx(t), _>; p), tt, Rt.not_new(Mg.Ref.is_new(t), ot)}, Ss.sk_rows(its, st, N, ds, w, l, w2, Rt.later_ext(w, m, w2, m2, la), sk)}}}
 
 def label_on(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
   +k: Mg.Name, +ks: List<&2, Mg.Name>, +a: U32, +its: List<&2, Bk.Item>, +st: List<&2, U32>, +x: U32, h: {Mg.Names.has(N, x) == True{} : Bool}, g: {Mg.Names.get(N, x) == k : Mg.Name},
@@ -150,9 +150,9 @@ def new_of(-t: U32, -k: U32, -i: U32, -l: U32, -b: Bool, r: B.RefIs<t, k, i, l, 
     case B.RefIs{ek, ea, el, en}:
       en
 
-def enum_tm(-N: Mg.Names, -w: Mg.Rows, +x: U32, +ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, S.Ref.at(x), ks>, c: {S.Ref.is_closed(x) == True{} : Bool}, o: {Mg.Ref.is_new(x) == False{} : Bool}) -> Ss.Tm<N, w, S.Labels.enum(x), Bk.Term.Enu{ks}>:
+def enum_tm(-N: Mg.Names, -w: Mg.Rows, +x: U32, +ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, Mg.Idx(x), ks>, c: {S.Ref.is_closed(x) == True{} : Bool}, o: {Mg.Ref.is_new(x) == False{} : Bool}) -> Ss.Tm<N, w, S.Labels.enum(x), Bk.Term.Enu{ks}>:
   Ss.Tm{
-    Lb.enum_as(N, w, x, S.Labels.enum(x), ks, S.Ref.at(x), S.Ref.loose(x), Mg.Ref.is_new(x), U.zero.eq(S.Ref.loose(x), Si.closed_zero(x, c)), {==}, B.enum_is(x), p),
+    Lb.enum_as(N, w, x, S.Labels.enum(x), ks, S.Ref.at(x), S.Ref.loose(x), Mg.Ref.is_new(x), U.zero.eq(S.Ref.loose(x), Si.closed_zero(x, c)), {==}, {==}, B.enum_is(x), p),
     Equal.trans(Bool, Mg.Ref.is_new(S.Labels.enum(x)), Mg.Ref.is_new(x), False{}, new_of(S.Labels.enum(x), 20, S.Ref.at(x), S.Ref.loose(x), Mg.Ref.is_new(x), B.enum_is(x)), o)}
 
 # A byte
