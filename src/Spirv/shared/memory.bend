@@ -26,10 +26,17 @@ type Use is Data:
   Use.strict{}
   Use.relaxed{}
 
+# the lanes that did something: none, one, or more
+type Lanes is Data:
+  Lanes.none{}
+  Lanes.one{lane: U32}
+  Lanes.more{}
+
 # a word that a lane touched: the last write, by an atomic or not, if any; the last read of each lane, not by an atomic; the clock that
-# its atomics left; and which atomics these are
+# its atomics left; which atomics these are; and all the lanes that wrote it, and that touched it: nothing orders a private
+# access with what another lane did, however early
 type Cell is Data:
-  Cell{writes: List<&2, Stamp>, reads: List<&2, Stamp>, sync: Clock, use: Use}
+  Cell{writes: List<&2, Stamp>, reads: List<&2, Stamp>, sync: Clock, use: Use, wrote: Lanes, touched: Lanes}
 
 # a buffer: how many words it has, and those that something wrote: the others are 0
 type Buffer is Data:
@@ -46,6 +53,11 @@ def Self.is(s: Self, lane: U32) -> Bool:
   match s:
     case Self{l, _, _}:
       U32.is_eq(l, lane)
+
+def Self.lane(s: Self) -> U32:
+  match s:
+    case Self{l, _, _}:
+      l
 
 def Self.clock(s: Self) -> Clock:
   match s:
@@ -118,8 +130,21 @@ def Self.stamp(ts: List<&2, Stamp>, +s: Self, shared: Bool) -> Stamp:
 # Touches
 # -------
 
+# whether no other lane is among them
+def Lanes.only(ls: Lanes, s: Self) -> Bool:
+  match ls:
+    case Lanes.none{}:
+      True{}
+    case Lanes.one{l}:
+      Self.is(s, l)
+    case Lanes.more{}:
+      False{}
+
+def Lanes.with(+ls: Lanes, +s: Self) -> Lanes:
+  Bool.pick(Lanes, Lanes.only(ls, s), Lanes.one{Self.lane(s)}, Lanes.more{})
+
 def Cell.new() -> Cell:
-  Cell{Nil{}, Nil{}, Clock.new(), Use.none{}}
+  Cell{Nil{}, Nil{}, Clock.new(), Use.none{}, Lanes.none{}, Lanes.none{}}
 
 # the reads with t in place of the one of its lane
 def Cell.reads.with(ts: List<&2, Stamp>, +t: Stamp) -> List<&2, Stamp>:
@@ -134,23 +159,23 @@ def Cell.reads.with(ts: List<&2, Stamp>, +t: Stamp) -> List<&2, Stamp>:
 
 def Cell.read(c: Cell, +s: Self, +shared: Bool) -> Maybe<&2, Cell>:
   match c:
-    case Cell{+w, +rs, y, u}:
+    case Cell{+w, +rs, y, u, +ws, +ts}:
       match u:
         case Use.relaxed{}:
           None{}
         case u:
-          Bool.pick(Maybe<&2, Cell>, Self.sees(s, shared, w),
-            Some{Cell{w, Cell.reads.with(rs, Self.stamp(rs, s, shared)), y, u}}, None{})
+          Bool.pick(Maybe<&2, Cell>, Self.sees(s, shared, w) && (shared || Lanes.only(ws, s)),
+            Some{Cell{w, Cell.reads.with(rs, Self.stamp(rs, s, shared)), y, u, ws, Lanes.with(ts, s)}}, None{})
 
 def Cell.write(c: Cell, +s: Self, +shared: Bool) -> Maybe<&2, Cell>:
   match c:
-    case Cell{+w, +rs, y, u}:
+    case Cell{+w, +rs, y, u, +ws, +ts}:
       match u:
         case Use.relaxed{}:
           None{}
         case u:
-          Bool.pick(Maybe<&2, Cell>, Self.sees(s, shared, w) && Self.sees(s, shared, rs),
-            Some{Cell{[Self.stamp(List.append(&2, Stamp, w, rs), s, shared)], Nil{}, y, u}}, None{})
+          Bool.pick(Maybe<&2, Cell>, Self.sees(s, shared, w) && Self.sees(s, shared, rs) && (shared || Lanes.only(ts, s)),
+            Some{Cell{[Self.stamp(List.append(&2, Stamp, w, rs), s, shared)], Nil{}, y, u, Lanes.with(ws, s), Lanes.with(ts, s)}}, None{})
 
 type Atomic is Data:
   Atomic{c: Cell, s: Self}
@@ -161,21 +186,21 @@ def Self.next(s: Self) -> Self:
       Self{l, 1n+n, Clock.with(c, l, 1n+n)}
 
 # an atomic that orders memory: the lane s sees what the atomics before it on this word saw, and starts its next count
-def Cell.strict.of(+w: List<&2, Stamp>, +rs: List<&2, Stamp>, +s: Self) -> Maybe<&2, Atomic>:
+def Cell.strict.of(+w: List<&2, Stamp>, +rs: List<&2, Stamp>, ws: Lanes, ts: Lanes, +s: Self) -> Maybe<&2, Atomic>:
   Bool.pick(Maybe<&2, Atomic>, Self.sees(s, True{}, w) && Self.sees(s, True{}, rs),
-    Some{Atomic{Cell{[Self.stamp(List.append(&2, Stamp, w, rs), s, True{})], Nil{}, Self.clock(Self.next(s)), Use.strict{}},
+    Some{Atomic{Cell{[Self.stamp(List.append(&2, Stamp, w, rs), s, True{})], Nil{}, Self.clock(Self.next(s)), Use.strict{}, Lanes.with(ws, s), Lanes.with(ts, s)},
       Self.next(s)}}, None{})
 
 def Cell.strict(c: Cell, s: Self) -> Maybe<&2, Atomic>:
   match c:
-    case Cell{w, rs, y, u}:
+    case Cell{w, rs, y, u, ws, ts}:
       match u:
         case Use.relaxed{}:
           None{}
         case _:
           match s:
             case Self{l, n, k}:
-              Cell.strict.of(w, rs, Self{l, n, Clock.join(y, k)})
+              Cell.strict.of(w, rs, ws, ts, Self{l, n, Clock.join(y, k)})
 
 # whether the lane made all these touches
 def Self.made(+s: Self, ts: List<&2, Stamp>) -> Bool:
@@ -189,14 +214,14 @@ def Self.made(+s: Self, ts: List<&2, Stamp>) -> Bool:
 # the dispatch, or that the lane alone touches: then it is a write that no other lane sees
 def Cell.relaxed(c: Cell, +s: Self) -> Maybe<&2, Cell>:
   match c:
-    case Cell{w, rs, y, u}:
+    case Cell{w, rs, y, u, ws, +ts}:
       match w rs u:
         case Nil{} Nil{} Use.strict{}:
           None{}
         case Nil{} Nil{} _:
-          Some{Cell{Nil{}, Nil{}, y, Use.relaxed{}}}
+          Some{Cell{Nil{}, Nil{}, y, Use.relaxed{}, ws, ts}}
         case +w +rs u:
-          Bool.pick(Maybe<&2, Cell>, Self.made(s, w) && Self.made(s, rs), Some{Cell{[Self.stamp.of(s, False{})], Nil{}, y, u}}, None{})
+          Bool.pick(Maybe<&2, Cell>, Self.made(s, w) && Self.made(s, rs) && Lanes.only(ts, s), Some{Cell{[Self.stamp.of(s, False{})], Nil{}, y, u, Lanes.with(ws, s), Lanes.with(ts, s)}}, None{})
 
 # Words
 # -----
