@@ -688,18 +688,18 @@ def open.if(+x: Ss.Fix, +n: Nat, +b: Bool, +w: Nt.Wd, +a: Nat, +i: Nat, +k: List
     Rk.test.one(c, Nt.Test.exact{Sl.Name.leaf(), 1n}, Sl.Exp.tree(Rt.L(0n)), ls, Sk.Seen(Sl.Tree.leaf{}, w), b, Sk.seen.exp(Sl.Tree.leaf{}, c, Rt.L(0n), ls, w, Rk.exp.loc(c, 0n, ls, w, {==}), known), ex))
 
 # a word that the test for a leaf does not take is no flat array of one element
-def one.arr(k0: Nat, +a0: Nat, +s0: Nat, ex: {Nt.Test.run(Nt.Test.exact{Sl.Name.leaf(), 1n}, Sk.Seen(Sl.Tree.leaf{}, Nt.Wd.arr{a0, s0, k0, False{}}), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) -> {Rs.Is.one(Nt.Wd.arr{a0, s0, k0, False{}}) == False{} : Bool}:
+def one.arr(k0: Nat, +a0: Nat, +s0: Nat, +u0: Bool, ex: {Nt.Test.run(Nt.Test.exact{Sl.Name.leaf(), 1n}, Sk.Seen(Sl.Tree.leaf{}, Nt.Wd.arr{a0, s0, k0, u0}), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) -> {Rs.Is.one(Nt.Wd.arr{a0, s0, k0, u0}) == False{} : Bool}:
   match k0 ex:
     case 0n e:
       K.some.inj(Bool, True{}, False{}, e)
     case 1n+_ _:
       {==}
 
-def one.arrs(+w: Nt.Wd, +ex: {Nt.Test.run(Nt.Test.exact{Sl.Name.leaf(), 1n}, Sk.Seen(Sl.Tree.leaf{}, w), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, o: Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => {w == Nt.Wd.arr{a, s, k, False{}} : Nt.Wd})))) -> {Rs.Is.one(w) == False{} : Bool}:
-  (+a0, (+s0, (+k0, e0))) = o
-  +e = {e0 : {w == Nt.Wd.arr{a0, s0, k0, False{}} : Nt.Wd}}
-  %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a0, s0, k0, False{}}, e) : {Rs.Is.one(_) == False{} : Bool}
-  one.arr(k0, a0, s0, (%e : {Nt.Test.run(Nt.Test.exact{Sl.Name.leaf(), 1n}, Sk.Seen(Sl.Tree.leaf{}, _), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; ex))
+def one.arrs(+w: Nt.Wd, +ex: {Nt.Test.run(Nt.Test.exact{Sl.Name.leaf(), 1n}, Sk.Seen(Sl.Tree.leaf{}, w), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, o: Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Bool, u => {w == Nt.Wd.arr{a, s, k, u} : Nt.Wd}))))) -> {Rs.Is.one(w) == False{} : Bool}:
+  (+a0, (+s0, (+k0, (+u0, e0)))) = o
+  +e = {e0 : {w == Nt.Wd.arr{a0, s0, k0, u0} : Nt.Wd}}
+  %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a0, s0, k0, u0}, e) : {Rs.Is.one(_) == False{} : Bool}
+  one.arr(k0, a0, s0, u0, (%e : {Nt.Test.run(Nt.Test.exact{Sl.Name.leaf(), 1n}, Sk.Seen(Sl.Tree.leaf{}, _), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; ex))
 
 def one.no(r: Bool, +w: Nt.Wd, er: {Sk.Wd.is_arr(w) == r : Bool}, +ex: {Nt.Test.run(Nt.Test.exact{Sl.Name.leaf(), 1n}, Sk.Seen(Sl.Tree.leaf{}, w), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) -> {Rs.Is.one(w) == False{} : Bool}:
   match r er:
