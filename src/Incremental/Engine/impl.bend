@@ -863,14 +863,14 @@ def Trie.names(-V: Data, t: Nm.Trie<V>, js: List<&2, List<&2, Word(8n)>>) -> Lis
     case Nm.Trie.node{_, k, _, lo, hi}:
       Con{k, Trie.names(V, lo, Trie.names(V, hi, js))}
 
-# the defs to do again: js, or all of them, those before and those of ds, when our solver's
+# the defs to do again: js, or (each once) these and all the others, those before and those of ds, when our solver's
 # answer changed (same: it did not), since the code of each def depends on it (Bd.Def.code)
 def Engine.redo(same: Bool, js: List<&2, List<&2, Word(8n)>>, +st: Engine, ds: Nm.Trie<Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
   match same:
     case True{}:
       js
     case False{}:
-      Trie.names(Bk.Def, ds, Trie.names(Bk.Def, Engine.defs(st), Nil{}))
+      Picked.names(Picked.adds(Trie.names(Bk.Def, ds, Trie.names(Bk.Def, Engine.defs(st), Nil{})), Picked.of(js)))
 
 def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Picked, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, fs: Facts, +fd: Bool) -> Engine:
   Engine.renew(js, Ifaces.redo(js, Engine.defs(st), ds, fd, sg, ss, Ifaces{Bd.Known.ifaces(Engine.known(st)), Nil{}}), st, ds, sg, fs, fd)
