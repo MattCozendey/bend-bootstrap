@@ -93,16 +93,16 @@ def if.other(b: Bool, +j: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, r: Eg.Ifa
       o
 
 # a name that is not done again does not change
-def redo.other(js: Names(), +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +r: Eg.Ifaces, +k: List<&2, Word(8n)>, +n: St.Out(js, k), o: St.Out(Eg.Ifaces.changed(r), k)) -> St.Out(Eg.Ifaces.changed(Eg.Ifaces.redo(js, es, ds, sg, ss, r)), k):
+def redo.other(js: Names(), +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +same: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +r: Eg.Ifaces, +k: List<&2, Word(8n)>, +n: St.Out(js, k), o: St.Out(Eg.Ifaces.changed(r), k)) -> St.Out(Eg.Ifaces.changed(Eg.Ifaces.redo(js, es, ds, fd, same, sg, ss, r)), k):
   match js:
     case Nil{}:
       o
     case Con{+j, +rest}:
       +d = Nm.Trie.get(Bk.Def, j, ds)
       +e = Nm.Trie.get(Bk.Def, j, es)
-      +i = Eg.Iface.of(d, sg, ds)
-      redo.other(rest, es, ds, sg, ss, Eg.Ifaces.step(j, i, e, d, ss, r), k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), n),
-        if.other(Eg.Iface.same(Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)), i, u => Eg.Small.same(e, d, ss)), j, i, r, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), n), o))
+      +i = Eg.Iface.of(d, fd, sg, ds)
+      redo.other(rest, es, ds, fd, same, sg, ss, Eg.Ifaces.step(j, i, e, d, ss, same, r), k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), n),
+        if.other(Eg.Iface.same(Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)), i, u => Bool.and(same, Eg.Small.same(e, d, ss))), j, i, r, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), n), o))
 
 def changed.far(js: Names(), +m: Mv.Move, +st: Eg.Engine, f: Gr.Far(js, Ag.Again(m, st))) -> Gr.Far(js, Eg.Ifaces.changed(Ag.Redone(m, st))):
   match js:
@@ -110,7 +110,7 @@ def changed.far(js: Names(), +m: Mv.Move, +st: Eg.Engine, f: Gr.Far(js, Ag.Again
       Unit{}
     case Con{+j, +rest}:
       (+a, r) = f
-      Tuple{redo.other(Ag.Again(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st), Mv.Move.sigs(m, st), Eg.Diff.sigs(Ag.Found(m, st)), Eg.Ifaces{Ag.Ifs(st), Nil{}}, j, a, {==}), changed.far(rest, m, st, r)}
+      Tuple{redo.other(Ag.Again(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st), Ag.Fd(m, st), Ag.Same(m, st), Mv.Move.sigs(m, st), Eg.Diff.sigs(Ag.Found(m, st)), Eg.Ifaces{Ag.Ifs(st), Nil{}}, j, a, {==}), changed.far(rest, m, st, r)}
 
 # what the engine says of the defs of the group has names of the group
 def known.all(js: Names(), +ks: Names(), +h: Op.Ops(), +n: Op.Seed, c: Gr.Closed(js, ks, Eg.Engine.defs(Op.run(h, n)))) -> Gr.Known(js, ks, Ag.Ifs(Op.run(h, n))):
@@ -119,8 +119,8 @@ def known.all(js: Names(), +ks: Names(), +h: Op.Ops(), +n: Op.Seed, c: Gr.Closed
       Unit{}
     case Con{+j, +rest}:
       (a, r) = c
-      Tuple{(%Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), j), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Oj.ifs.ok(h, n, j)) : St.Sub(Gr.Iface.names(_), ks);
-          Gr.iface.names(Ag.Def.at(Op.run(h, n), j), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), ks, a)), known.all(rest, ks, h, n, r)}
+      Tuple{(%Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Op.run(h, n))), Eg.Iface.of(Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Oj.ifs.ok(h, n, j)) : St.Sub(Gr.Iface.names(_), ks);
+          Gr.iface.names(Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), ks, a)), known.all(rest, ks, h, n, r)}
 
 # Objects
 # -------
