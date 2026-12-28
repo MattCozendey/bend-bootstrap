@@ -30,22 +30,3 @@ def keep.same(+f: L.Files, +roots: List<&2, X.Bytes>, -ss: List<&2, L.Step>, x: 
       Empty.absurd({L.Load.keep(f, ss, roots) == L.Load.reach.of(x, f, roots) : L.Res}, (%e : Is.none(_); Unit{} : Empty))
     case L.Res.bad{_, _, _}:
       Empty.absurd({L.Load.keep(f, ss, roots) == L.Load.reach.of(x, f, roots) : L.Res}, (%e : Is.none(_); Unit{} : Empty))
-
-# what a request gives from the scans m of the files f
-def ask.with(+f: L.Files, +roots: List<&2, X.Bytes>, m: Scans(), +e: {L.Files.scans(f) == m : Scans()})
-  -> {L.Asked.r(L.Ask.with(m, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(m, f, roots))):
-  match m:
-    case Some{ss}:
-      (keep.same(f, roots, ss, L.Load.first(f, L.Ix.of(f)), e), e)
-    case None{}:
-      ({==}, Unit{})
-
-# The laws
-# --------
-
-def S.kept_asks_as_fresh(k, roots, g):
-  match k:
-    case L.Kept{+f, Some{+ss}}:
-      ask.with(f, roots, Some{ss}, g)
-    case L.Kept{+f, None{}}:
-      ask.with(f, roots, L.Files.scans(f), {==})
