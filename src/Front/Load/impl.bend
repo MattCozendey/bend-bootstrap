@@ -911,8 +911,8 @@ def Fix.xs(x: Fix) -> List<&2, I.Item>:
     case Fix{_, xs}:
       xs
 
-# the walk ss after the file path gets the index x: when its imports are the same, the walk goes the same way, and only
-# the items of the file change
+# the walk ss after the file path gets the index x: when the file was there and its imports are the same, the walk goes the
+# same way, and only the items of the file change
 def Steps.edit(m: Maybe<&2, List<&2, Step>>, same: Bool, +path: X.Bytes, +x: Fix) -> Maybe<&2, List<&2, Step>>:
   match m same:
     case Some{ss} True{}:
@@ -925,7 +925,8 @@ def Kept.edit(k: Kept, +path: X.Bytes, +bs: X.Bytes) -> Kept:
   match k:
     case Kept{+f, m}:
       +x = Fix.of(bs)
-      Kept{Files.set(f, path, bs, x), Steps.edit(m, Fix.same(Nm.Trie.get(Fix, path, Files.fixes(f)), x), path, x)}
+      +had = Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, Files.all(f)))
+      Kept{Files.set(f, path, bs, x), Steps.edit(m, Bool.and(had, Fix.same(Nm.Trie.get(Fix, path, Files.fixes(f)), x)), path, x)}
 
 # the walk of the index of the files f, Base first
 def Scans.of(r: Res) -> Maybe<&2, List<&2, Step>>:
