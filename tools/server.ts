@@ -27,7 +27,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, unlinkSync, writeFil
 import { createConnection, createServer, type Socket } from "node:net";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { getCounted, getCounts } from "../src/Compiler/bench/counters.ts";
-import { getModule, getPieces, getSession, getStop, type Pieces, type Session } from "../src/Session/host.ts";
+import { getSession, getStop, type Session } from "../src/Session/host.ts";
 import { REPO } from "../src/Shared/shared.ts";
 import { readBook, TERMS, TOKEN } from "../src/Solver/scripts/protocol.ts";
 import { getTermText } from "../src/Solver/scripts/show.ts";
@@ -40,9 +40,6 @@ type Sources = ReadonlyMap<string, Buffer>;
 
 type DaemonState = {
   readonly session: Session;
-  readonly pieces: Pieces;
-  readonly rev: number;
-  readonly entry: string;
   readonly wasmPath: string;
   readonly startedAt: number;
 };
@@ -51,8 +48,6 @@ type ParsedArgs = {
   readonly flags: ReadonlyMap<string, string>;
   readonly positionals: readonly string[];
 };
-
-type Piece = { readonly kind: string; readonly index: number; readonly bytes: Bytes };
 
 // constants
 
@@ -70,10 +65,6 @@ const ALL_HOSTS = [
 ] as const;
 const IMPORT_RE = /^import\s+(\S+)/;
 const SIZE_BYTES = 4;
-const BLOCK = 32;
-const NONE = new Uint8Array();
-const NO_BLOCK = { pieces: Array.from({ length: BLOCK }, () => NONE), bytes: NONE };
-const COUNTS_KIND: Readonly<Record<string, string>> = { F: "N", T: "P", X: "P", M: "P" };
 const SCOPE_BYTE: Readonly<Record<string, number>> = { def: 0, file: 1, cone: 2, all: 3 };
 const DEFAULT_FUEL = 65536;
 const DEFAULT_TOP = 20;
@@ -84,14 +75,13 @@ const DAEMON_POLL_MS = 50;
 
 // Protocol tag bytes (client <-> daemon IPC)
 const IPC_RAW = 0x01;
-const IPC_COMPILE = 0x02;
 const IPC_STATUS = 0x03;
 const IPC_STOP = 0x04;
 const IPC_LOAD_ENTRY = 0x05;
 
-// Demand WASM reply tags
-const [TAG_ACK, TAG_PART, TAG_LAST, TAG_ERR] = [65, 84, 77, 88] as const;
-const NEXT_CMD = Uint8Array.of(78);
+// Demand WASM command & reply tags
+const [TAG_STATUS, TAG_ERR] = [73, 88] as const;
+const STATUS_CMD = Uint8Array.of(TAG_STATUS);
 const HALT_CMD = Uint8Array.of(81);
 
 // functions
@@ -158,89 +148,45 @@ const getLiveBundle = (entryFile: string): Buffer => {
   return Buffer.concat(files.flatMap(([name, text]) => [getLPText(name), getLP(text)]));
 };
 
-const getCompileReplies = (
-  session: Session,
-  firstCmd: Uint8Array,
-  acc: readonly Bytes[] = [],
-): readonly [readonly Bytes[], Bytes | undefined] => {
-  const reply = getStop(session, acc.length === 0 ? firstCmd : NEXT_CMD).bytes;
-  if (reply[0] === TAG_ERR) return [[], reply];
-  if (reply[0] === TAG_LAST) return [[...acc, reply], undefined];
-  if (reply[0] !== TAG_PART) return [[], Buffer.concat([Uint8Array.of(TAG_ERR), Buffer.from(`unexpected compile reply ${reply[0]}`)])];
-  return getCompileReplies(session, firstCmd, [...acc, reply]);
-};
-
-// Daemon turn dispatcher (pure state transition returning next state + IPC response)
-const getDaemonReply = (state: DaemonState, frame: Uint8Array): readonly [DaemonState, Uint8Array, boolean] => {
+// Stateless daemon turn dispatcher (ALL kept state lives inside state.session in Bend WASM)
+const getDaemonReply = (state: DaemonState, frame: Uint8Array): readonly [Uint8Array, boolean] => {
   const ipcTag = frame[0] ?? 0;
   const body = frame.subarray(1);
   if (ipcTag === IPC_STATUS) {
+    const raw = getStop(state.session, STATUS_CMD).bytes;
+    if (raw[0] !== TAG_STATUS || raw.length < 9) {
+      return [Buffer.concat([Uint8Array.of(TAG_ERR), Buffer.from("bad status reply from bend session")]), false];
+    }
+    const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+    const rev = view.getUint32(1, true);
+    const [entry, p1] = getLPString(raw, 5);
+    const checkedDefs = view.getUint32(p1, true);
+    const engineLoaded = raw[p1 + SIZE_BYTES] === 1;
     const info = JSON.stringify({
       pid: process.pid,
-      rev: state.rev,
-      entry: state.entry,
+      rev,
+      entry,
+      checkedDefs,
+      engineLoaded,
       wasm: state.wasmPath,
       uptimeMs: Date.now() - state.startedAt,
       memoryPages: state.session.memory.buffer.byteLength / 65536,
       flatPages: state.session.flat.buffer.byteLength / 65536,
     });
-    return [state, Buffer.from(info, "utf8"), false];
+    return [Buffer.from(info, "utf8"), false];
   }
   if (ipcTag === IPC_STOP) {
-    const reply = getStop(state.session, HALT_CMD).bytes;
-    return [state, reply, true];
+    return [getStop(state.session, HALT_CMD).bytes, true];
   }
   if (ipcTag === IPC_LOAD_ENTRY) {
     const entry = new TextDecoder().decode(body);
     const bundle = getLiveBundle(entry);
-    const reply = getStop(state.session, Buffer.concat([Uint8Array.of(76), bundle])).bytes;
-    const nextRev = reply[0] === TAG_ACK && reply.length >= 5 ? new DataView(reply.buffer, reply.byteOffset).getUint32(1, true) : state.rev;
-    return [{ ...state, pieces: getPieces(), rev: nextRev, entry: realpathSync(entry) }, reply, false];
-  }
-  if (ipcTag === IPC_COMPILE) {
-    const [replies, err] = getCompileReplies(state.session, body);
-    if (err !== undefined) return [state, err, false];
-    const sent = Map.groupBy(
-      replies.flatMap((reply) => {
-        const view = new DataView(reply.buffer, reply.byteOffset, reply.byteLength);
-        const collect = (at: number, acc: readonly Piece[]): readonly Piece[] => {
-          if (at >= reply.length) return acc;
-          const size = view.getUint32(at + 5, true);
-          const end = at + 9 + size;
-          const piece: Piece = {
-            kind: String.fromCharCode(view.getUint8(at)),
-            index: view.getUint32(at + 1, true),
-            bytes: reply.slice(at + 9, end),
-          };
-          return collect(end, [...acc, piece]);
-        };
-        return collect(1, []);
-      }),
-      ({ kind }) => kind,
-    );
-    const nextPieces: Pieces = new Map(
-      [...state.pieces].map(([kind, row]) => {
-        const count = sent.get(COUNTS_KIND[kind] ?? "")?.at(-1)?.index ?? row.count;
-        const changed = Map.groupBy(sent.get(kind) ?? [], ({ index }) => Math.floor(index / BLOCK));
-        if (changed.size === 0) return [kind, { ...row, count }] as const;
-        const blocks = [...changed].map(([k, news]) => {
-          const { pieces: old } = row.blocks.get(k) ?? NO_BLOCK;
-          const all = news.reduce((cur, { index, bytes }) => cur.with(index % BLOCK, bytes), old);
-          return [k, { pieces: all, bytes: Buffer.concat(all) }] as const;
-        });
-        return [kind, { count, blocks: new Map([...row.blocks, ...blocks]) }] as const;
-      }),
-    );
-    const wasm = getModule(nextPieces);
-    return [{ ...state, pieces: nextPieces }, Buffer.concat([Uint8Array.of(TAG_LAST), wasm]), false];
+    return [getStop(state.session, Buffer.concat([Uint8Array.of(76), bundle])).bytes, false];
   }
   if (ipcTag === IPC_RAW) {
-    const reply = getStop(state.session, body).bytes;
-    const isAck = reply[0] === TAG_ACK && reply.length >= 5;
-    const nextRev = isAck ? new DataView(reply.buffer, reply.byteOffset).getUint32(1, true) : state.rev;
-    return [{ ...state, rev: nextRev }, reply, false];
+    return [getStop(state.session, body).bytes, false];
   }
-  return [state, Buffer.concat([Uint8Array.of(TAG_ERR), Buffer.from("unknown IPC tag")]), false];
+  return [Buffer.concat([Uint8Array.of(TAG_ERR), Buffer.from("unknown IPC tag")]), false];
 };
 
 const tryUnlink = (path: string): void => {
@@ -256,20 +202,13 @@ const runDaemon = (wasmPath: string, entryPath: string): void => {
   tryUnlink(SOCK_PATH);
   const wasmModule = new WebAssembly.Module(readFileSync(wasmPath));
   const session = getSession(wasmModule);
-  const initReply = existsSync(entryPath)
-    ? getStop(session, Buffer.concat([Uint8Array.of(76), getLiveBundle(entryPath)])).bytes
-    : Uint8Array.of(TAG_ACK, 0, 0, 0, 0);
-  const initRev = initReply[0] === TAG_ACK && initReply.length >= 5 ? new DataView(initReply.buffer, initReply.byteOffset).getUint32(1, true) : 0;
-  // Single linear holder for the live WASM session across sequential socket requests
-  const box = {
-    state: {
-      session,
-      pieces: getPieces(),
-      rev: initRev,
-      entry: existsSync(entryPath) ? realpathSync(entryPath) : "",
-      wasmPath: realpathSync(wasmPath),
-      startedAt: Date.now(),
-    } as DaemonState,
+  if (existsSync(entryPath)) {
+    getStop(session, Buffer.concat([Uint8Array.of(76), getLiveBundle(entryPath)]));
+  }
+  const state: DaemonState = {
+    session,
+    wasmPath: realpathSync(wasmPath),
+    startedAt: Date.now(),
   };
   const server = createServer((socket: Socket) => {
     const chunks: Buffer[] = [];
@@ -280,8 +219,7 @@ const runDaemon = (wasmPath: string, entryPath: string): void => {
       const expected = joined.readUInt32LE(0);
       if (joined.length < SIZE_BYTES + expected) return;
       const frame = joined.subarray(SIZE_BYTES, SIZE_BYTES + expected);
-      const [nextState, response, shouldStop] = getDaemonReply(box.state, frame);
-      box.state = nextState;
+      const [response, shouldStop] = getDaemonReply(state, frame);
       socket.end(getFrame(response), () => {
         if (shouldStop) {
           server.close();
@@ -483,7 +421,7 @@ const runCli = async (): Promise<void> => {
   if (cmd === "compile") {
     const entryName = flags.get("entry") ?? rest[0] ?? "main";
     const fuel = Number(flags.get("fuel") ?? DEFAULT_FUEL);
-    const payload = Buffer.concat([Uint8Array.of(IPC_COMPILE, 67), getU32LE(fuel), getLPText(entryName)]);
+    const payload = Buffer.concat([Uint8Array.of(IPC_RAW, 67), getU32LE(fuel), getLPText(entryName)]);
     const reply = await getReply(payload, wasmPath, entryPath);
     failIfError(reply);
     const wasm = reply.subarray(1);
@@ -526,7 +464,7 @@ const runCli = async (): Promise<void> => {
     failIfError(reply);
     const elapsed = performance.now() - t0;
     if (reply[0] === 82) printCheckReply(reply, "next (check)", elapsed);
-    else if (reply[0] === 83) printSynthReply(reply, elapsed);
+    else if (reply[0] === 89) printSynthReply(reply, elapsed);
     else if (reply[0] === 71) printSuggestReply(reply, "next (suggest)", elapsed);
     else console.log(`next: tag=${String.fromCharCode(reply[0] ?? 63)} (${reply.length} bytes) in ${elapsed.toFixed(1)} ms`);
     return;
@@ -674,7 +612,7 @@ const runCli = async (): Promise<void> => {
     const runs = Number(flags.get("runs") ?? DEFAULT_PROFILE_RUNS);
     const inputPath = flags.get("input");
     const inputBytes: Bytes = inputPath !== undefined ? new Uint8Array(readFileSync(inputPath)) : new Uint8Array();
-    const payload = Buffer.concat([Uint8Array.of(IPC_COMPILE, 67), getU32LE(fuel), getLPText(entryName)]);
+    const payload = Buffer.concat([Uint8Array.of(IPC_RAW, 67), getU32LE(fuel), getLPText(entryName)]);
     const reply = await getReply(payload, wasmPath, entryPath);
     failIfError(reply);
     const wasmBytes = reply.slice(1) as Bytes;
