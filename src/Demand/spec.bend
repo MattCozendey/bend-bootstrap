@@ -1,4 +1,5 @@
 import Base
+import ../Book/impl.bend as Bk
 import ../Compiler/Names/impl.bend as Nm
 import ../Front/Term/impl.bend as T
 import ../Front/Text/impl.bend as X
@@ -60,6 +61,31 @@ def Edit.Good(+meta: Dm.Meta, +path: X.Bytes, +bs: X.Bytes, +next: Dm.Meta) -> T
 def DemandSolver() -> Sl.Solver():
   Sp.solver(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps)
 
+# Kept-vs-fresh solver equivalence predicate
+def Kept.Compiled(sk: F.Kept<B.Kept>) -> V.Compiled:
+  match sk:
+    case F.Kept{c, _, _}:
+      c
+
+def Solver.MatchesFresh(sk: F.Kept<B.Kept>, +ds: List<&2, Bk.Def>, +fuel: U32) -> Type:
+  match sk:
+    case F.Kept{+c, held, st}:
+      Sp.Kept.Represents(B.Kept, F.Kept{c, held, st}, D.Instance{ds, Nil{}}) &
+        {V.Compiled.i(c) == V.Compiled.i(Kept.Compiled(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{ds, Nil{}}, fuel)))) : D.Instance}
+
+def Emit.MatchesFresh(em: Dm.Emitted, old_ds: List<&2, Bk.Def>, old_open: List<&2, X.Bytes>, sk_end: Maybe<&1, F.Kept<B.Kept>>, +fuel: U32) -> Type:
+  match em:
+    case Dm.Emitted.err{_}:
+      Unit
+    case Dm.Emitted.ok{+ds}:
+      Solver.MatchesFresh(Dm.Solver.sync_book(old_ds, old_open, sk_end, ds, Nil{}, fuel), ds, fuel)
+
+def AfterEdits.MatchesFresh(st: Dm.KeptState, fresh_files: L.Files, +final_roots: List<&2, X.Bytes>, +fuel: U32) -> Type:
+  match st:
+    case Dm.KeptState{+k_end, ds_end, open_end, sk_end}:
+      {L.Asked.r(L.Front.ask(k_end, final_roots)) == L.Fresh(fresh_files, final_roots) : L.Res} &
+        Emit.MatchesFresh(Dm.Load.emit(L.Asked.r(L.Front.ask(k_end, final_roots)), False{}, True{}, None{}), ds_end, open_end, sk_end, fuel)
+
 # Laws
 # ----
 
@@ -112,3 +138,17 @@ law check_hints_sound:
   for +fuel: U32
   for +limits: Contract.Limits
   Sl.Hints.Of(DemandSolver(), V.Page.rows, i, batch, Dm.Check.page(s, fuel, limits))
+
+# LAW: after ANY sequence of (path, bytes) edits, the kept front and kept solver produce the
+# exact same parse/reach result and exact same solver instance (ordered book + representation
+# invariant) as a fresh load of the resulting files.
+law kept_check_equals_fresh_after_edits:
+  for +bundle: X.Bytes
+  for +es: List<&2, Dm.EditStep>
+  for +final_roots: List<&2, X.Bytes>
+  for +fuel: U32
+  AfterEdits.MatchesFresh(
+    Dm.KeptState.replay(es, Dm.KeptState{Dm.Kept.no_host(L.Kept.first(bundle)), Nil{}, Nil{}, None{}}, fuel),
+    Dm.Files.apply_edits(es, L.Kept.f(Dm.Kept.no_host(L.Kept.first(bundle)))),
+    final_roots,
+    fuel)
