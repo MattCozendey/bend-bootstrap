@@ -61,7 +61,7 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 | L1-L4 | A lone lane does what the shader's meaning says (`Machine/proofs/turn.bend`, `lone`) | proven |
 | L5 | Other lanes change nothing, any number, any order (`Machine/proofs/dispatch.bend`, `dispatch`; `Spirv/shared/proofs/order.bend`) | proven |
 | L6 | What each operation of the machine does (`Machine/proofs/{does,results,changes,tests}.bend`) | proven, but for floats |
-| L6 floats | The 9 operations on floats (`Machine/proofs/floats/law.bend`) | 1/9 proven (`floats/convert.bend`, glue `floats/floats.bend`); 8 left (`floor`, `ceil`, `trunc`, `mul`, `add`, `sub`, `div`, `sqrt`) |
+| L6 floats | The 9 operations on floats (`Machine/proofs/floats/law.bend`) | 4/9 proven (`convert`, `floor`, `ceil`, `trunc`); 5 left (`mul`, `add`, `sub`, `div`, `sqrt`) |
 | L7 lower | The host's run is that of a small model (`Machine/proofs/host/law.bend`: `ends`, `early`, `goes_on`) | proven (`Machine/proofs/host/proof.bend`, 39 defs ok, 1.5 s) |
 | L7 upper | A program does not see where a dispatch ends (`Machine/proofs/host/awake.bend`: `wake`, `going`, `ending`) | proven |
 | L8 | Native's run is the machine's run | started (`Link/proofs/{rel,state}.bend`), design below |
@@ -73,7 +73,7 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 
 **L7 lower: DONE.** `Machine/proofs/host/proof.bend` fills `Lw.ends`, `Lw.early`, and `Lw.goes_on` (39 defs, `ok=39 fail=0` in 1.5 s via `chk.sh`). Abstracting `Lw.Host(...)` in `run.is` and `early.run` avoided expanding the fixed shader tree during conversion checks.
 
-**L6 floats, what is left.** Proven parts, in `Machine/proofs/floats/`, in the order of imports: `linear`, `group` (solvers for Nat and for sums of U32), `digits`, `nearest`, `numbers`, `finish`, `length`, `half`, `round`, `put`, `rounded`, `meet` (the machine's rounding is the one of `src/Shared/f32.bend`), `class`, `view` (what the machine reads in a word), `state`, `rround`, `floats` (plumbing from `St.Ends` on `Body(f)` to `Lw.Law(f)` for all 9 ops, `ok=5 fail=0`), `convert` (`Lw.Law(F32.Flo.convert{})`, `ok=12 fail=0` in 1.5 s). What is left: `floor`, `ceil`, `trunc`, `mul`, `add`, `sub`, `div`, `sqrt`. No counterexample is known.
+**L6 floats, what is left.** Proven parts, in `Machine/proofs/floats/`, in the order of imports: `linear`, `group` (solvers for Nat and for sums of U32), `digits`, `nearest`, `numbers`, `finish`, `length`, `half`, `round`, `put`, `rounded`, `meet` (the machine's rounding is the one of `src/Shared/f32.bend`), `class`, `view` (what the machine reads in a word), `state`, `rround`, `floats` (plumbing from `St.Ends` on `Body(f)` to `Lw.Law(f)` for all 9 ops, `ok=5 fail=0`), `convert` (`Lw.Law(F32.Flo.convert{})`, `ok=12 fail=0` in 1.5 s), `whole` (`floor`, `ceil`, `trunc`, `ok=100 fail=0` in 1.7 s). What is left: `mul`, `add`, `sub`, `div`, `sqrt`. No counterexample is known.
 - `half.bend` and `rround.bend` are generated text. Helper scripts (`mac.py`, `runlib.py`, etc.) were copied to the conversation scratch folder.
 
 **Lean kernel fuel finding (tested early).** Running `Verdict.lean` directly on `Machine/proofs/{module,tree,checks}.bend` showed that the 4 closed-computation `{==}` proofs over the full `Machine.shader()` (`module.bend: valid`, `tree.bend: tree`, `checks.bend: ok`, `checks.bend: fresh`) hit `out of fuel` in `bendtt.lean` (all ~2419 other defs pass). Replace those 4 proofs with structural/chunked proofs before wiring into `src/main.bend`.
