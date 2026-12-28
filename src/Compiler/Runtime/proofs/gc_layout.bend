@@ -237,13 +237,13 @@ def turn.le(y: Rt.Layout, +h: {Turn.test(y) == True{} : Bool}) -> Sp.Le(Nat.mul(
 
 def Again.u32(+b: U32, +c: U32) -> U32:
   +s = U32.add(b, c)
-  U32.add(U32.add(s, s), 72)
+  U32.add(U32.add(s, s), 126)
 
 def Again.test(y: Rt.Layout, +k: U32) -> Bool:
   match y:
     case Rt.Layout{_, +b, +c, _, _, _, _}:
       +s = U32.add(b, c)
-      Sum.fits(b, c) && (Sum.fits(s, s) && (Sum.fits(U32.add(s, s), 72) && U32.is_le(Again.u32(b, c), k)))
+      Sum.fits(b, c) && (Sum.fits(s, s) && (Sum.fits(U32.add(s, s), 126) && U32.is_le(Again.u32(b, c), k)))
 
 def again.le(y: Rt.Layout, +k: U32, +h: {Again.test(y, k) == True{} : Bool}) -> Sp.Le(Rt.Layout.again(y), U32.to_nat(k)):
   match y:
@@ -252,12 +252,12 @@ def again.le(y: Rt.Layout, +k: U32, +h: {Again.test(y, k) == True{} : Bool}) -> 
       +n = Nat.add(U32.to_nat(b), U32.to_nat(c))
       +t1 = Sum.fits(b, c)
       +t2 = Sum.fits(s, s)
-      +t3 = Sum.fits(U32.add(s, s), 72)
+      +t3 = Sum.fits(U32.add(s, s), 126)
       +t4 = U32.is_le(Again.u32(b, c), k)
       +r1 = K.and.r(t1, t2 && (t3 && t4), h)
       +r2 = K.and.r(t2, t3 && t4, r1)
       +e = sum(b, c, U32.to_nat(b), U32.to_nat(c), K.and.l(t1, t2 && (t3 && t4), h), {==}, {==})
-      %sum(U32.add(s, s), 72, Nat.mul(2n, n), 72n, K.and.l(t3, t4, r2), Double.eq(s, n, K.and.l(t2, t3 && t4, r1), e), {==}) : {Nat.is_le(_, U32.to_nat(k)) == True{} : Bool}
+      %sum(U32.add(s, s), 126, Nat.mul(2n, n), 126n, K.and.l(t3, t4, r2), Double.eq(s, n, K.and.l(t2, t3 && t4, r1), e), {==}) : {Nat.is_le(_, U32.to_nat(k)) == True{} : Bool}
       M.lit.le(Again.u32(b, c), k, K.and.r(t3, t4, r2))
 
 def fine(+y: Rt.Layout, h1: {Start.test(y) == True{} : Bool}, h2: {Spare.test(y) == True{} : Bool}, h3: {Nursery.test(y) == True{} : Bool}, h4: {Old.test(y) == True{} : Bool},

@@ -235,7 +235,7 @@ def later.there(+y: Rt.Layout, lq: Sp.Lim, +b: Nat, +a: Nat, +t: Nat, +end: Nat,
       Inr{h}
 
 # such a memory has the words that the young cells need to move
-def young.sum(+nur: Nat, +spare: Nat, +a: Nat, +d: Nat, +top: Nat, +e: Nat, +n: Nat, +end: Nat, +h: Sp.Le(Nat.add(Nat.add(Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 72n), Nat.add(a, a)), Nat.add(d, top)), end), +few: Sp.Le(n, 24n), +ed: Sp.Le(e, d)) -> Sp.Le(Nat.add(e, Nat.add(n, top)), end):
+def young.sum(+nur: Nat, +spare: Nat, +a: Nat, +d: Nat, +top: Nat, +e: Nat, +n: Nat, +end: Nat, +h: Sp.Le(Nat.add(Nat.add(Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 126n), Nat.add(a, a)), Nat.add(d, top)), end), +few: Sp.Le(n, 24n), +ed: Sp.Le(e, d)) -> Sp.Le(Nat.add(e, Nat.add(n, top)), end):
   L.lin([nur, spare, a, d, top, e, n, end], L.P{L.V{5n}, L.P{L.V{6n}, L.V{4n}}}, L.V{7n}, [L.F{L.P{L.P{Fe.Again.sum(0n, 1n), L.P{L.V{2n}, L.V{2n}}}, L.P{L.V{3n}, L.V{4n}}}, L.V{7n}}, L.F{L.V{6n}, L.C{24n}}, L.F{L.V{5n}, L.V{3n}}], (h, (few, (ed, Unit{}))), {==})
 
 # from a later address on there are fewer words

@@ -64,7 +64,7 @@ def Reserve(+k: Nat, +n: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +fs
 
 # the memory for a full collection, when the old space ends at x: it is enough for roots
 # at r, past x and the spare words, and for the used words of the nursery
-def both.of(+used: Nat, +r: Nat, +x: Nat, +nur: Nat, +spare: Nat, +old: Nat, +end: Nat, +h: Sp.Le(Nat.add(Nat.add(x, x), Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 72n)), Nat.add(old, end)), +fu: Sp.Le(used, nur), +fr: Sp.Le(r, Nat.add(spare, x))) ->
+def both.of(+used: Nat, +r: Nat, +x: Nat, +nur: Nat, +spare: Nat, +old: Nat, +end: Nat, +h: Sp.Le(Nat.add(Nat.add(x, x), Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 126n)), Nat.add(old, end)), +fu: Sp.Le(used, nur), +fr: Sp.Le(r, Nat.add(spare, x))) ->
   Ga.Both(used, r, old, end):
   +t = {L.P{L.V{0n}, L.P{L.C{24n}, L.V{1n}}} : L.E}
   +u = {L.F{L.V{0n}, L.V{3n}} : L.F}

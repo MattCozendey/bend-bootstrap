@@ -75,7 +75,7 @@ def Asks(+y: Rt.Layout, lq: Sp.Lim, +a: Nat, +top: Nat, +full: Nat, +end: Nat) -
       Sp.Alt(Sp.And(Sp.Le(a, a0), Sp.Le(top, full)), Sp.Regs.ready(y, Nat.add(a, top), end))
 
 # such a memory has the room too
-def ready.room(+n: Nat, +s: Nat, +old: Nat, +a: Nat, +top: Nat, +end: Nat, +h: Sp.Le(Nat.add(Nat.add(Nat.add(a, top), Nat.add(a, top)), Nat.add(Nat.mul(2n, Nat.add(n, s)), 72n)), Nat.add(old, end)), +ot: Sp.Le(old, top)) -> Sp.Le(Nat.add(s, Nat.add(a, top)), end):
+def ready.room(+n: Nat, +s: Nat, +old: Nat, +a: Nat, +top: Nat, +end: Nat, +h: Sp.Le(Nat.add(Nat.add(Nat.add(a, top), Nat.add(a, top)), Nat.add(Nat.mul(2n, Nat.add(n, s)), 126n)), Nat.add(old, end)), +ot: Sp.Le(old, top)) -> Sp.Le(Nat.add(s, Nat.add(a, top)), end):
   +t = {L.P{L.V{3n}, L.V{4n}} : L.E}
   L.lin([n, s, old, a, top, end], L.P{L.V{1n}, t}, L.V{5n}, [L.F{L.P{L.P{t, t}, Fe.Again.sum(0n, 1n)}, L.P{L.V{2n}, L.V{5n}}}, L.F{L.V{2n}, L.V{4n}}], (h, (ot, Unit{})), {==})
 
