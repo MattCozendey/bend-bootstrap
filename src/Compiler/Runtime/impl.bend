@@ -48,9 +48,10 @@ type Layout is Data:
     # the most bytes that the host may give
     input: U32}
 
-# those of a module
+# those of a module: a nursery of 2 MiB moves 15% fewer words than one of 1 MiB in our
+# parser's run on src/main.bend, and a slack of 512 KiB costs no more than one of 8 MiB
 def Layout.main() -> Layout:
-  Layout{1024, 131072, 64, 262144, 17, 16, 134217727}
+  Layout{1024, 262144, 64, 65536, 33, 16, 134217727}
 
 def Layout.start(y: Layout) -> Nat:
   match y:
