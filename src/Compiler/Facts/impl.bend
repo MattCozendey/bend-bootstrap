@@ -973,13 +973,13 @@ def Group.is_found(+k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls
 # A group ends at a def when the hash of its name says so, or when one of the def and the next one is opaque. So a new
 # def, or one that goes away, changes the groups beside it, and no others.
 
-# about how many defs a group has: a power of 2
+# about how many defs a group has: a power of 2 (large enough to amortize Core.new's fixed Weak/Same tables)
 def Group.size() -> U32:
-  32
+  2048
 
 # at most so many
 def Group.most() -> U32:
-  128
+  8192
 
 # n: how many names the group has
 type Group is Data:
