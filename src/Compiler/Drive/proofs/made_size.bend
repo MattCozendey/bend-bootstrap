@@ -22,6 +22,7 @@ import ./call_prim.bend as Pr
 import ./call_arith.bend as Ar
 import ../../../Shared/f32.bend as F32
 import ./call_flo.bend as Cf
+import ./view_prim.bend as Vp
 
 def Size.fits(ds: List<&2, Bool>, ts: List<&2, Nt.Num>) -> Bool:
   match ds ts:
@@ -42,24 +43,15 @@ def Size.ok(ds: List<&2, Bool>, a: Maybe<&2, Fc.Arith>) -> Bool:
 
 def flo.size(o: F32.Flo, -ns: List<&2, List<&2, Word(8n)>>) -> {Size.ok(Fc.Def.args(Nv.Term.is_fun(G.tm(Cf.P(o), ns)), G.tm(Cf.P(o), ns)), Fc.Arith.flo(Some{o})) == True{} : Bool}:
   match o:
-    case F32.Flo.add{}:
-      {==}
-    case F32.Flo.sub{}:
-      {==}
-    case F32.Flo.mul{}:
-      {==}
-    case F32.Flo.div{}:
-      {==}
-    case F32.Flo.sqrt{}:
-      {==}
-    case F32.Flo.floor{}:
-      {==}
-    case F32.Flo.ceil{}:
-      {==}
-    case F32.Flo.trunc{}:
-      {==}
-    case F32.Flo.convert{}:
-      {==}
+    case F32.Flo.add{}: {==}
+    case F32.Flo.sub{}: {==}
+    case F32.Flo.mul{}: {==}
+    case F32.Flo.div{}: {==}
+    case F32.Flo.sqrt{}: {==}
+    case F32.Flo.floor{}: {==}
+    case F32.Flo.ceil{}: {==}
+    case F32.Flo.trunc{}: {==}
+    case F32.Flo.convert{}: {==}
 
 def flt.size(m: Maybe<&2, F32.Flo>, +f: Pm.Flt, -ns: List<&2, List<&2, Word(8n)>>, hm: {Fc.Flt.flo(f) == m : Maybe<&2, F32.Flo>}) -> {Size.ok(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.flt{f}, ns)), G.tm(Pm.Prim.flt{f}, ns)), Fc.Arith.flo(m)) == True{} : Bool}:
   match m:
@@ -71,203 +63,10 @@ def flt.size(m: Maybe<&2, F32.Flo>, +f: Pm.Flt, -ns: List<&2, List<&2, Word(8n)>
 
 # each primitive has the right ones
 def all.size(p: Pm.Prim, -ns: List<&2, List<&2, Word(8n)>>) -> {Size.ok(Fc.Def.args(Nv.Term.is_fun(G.tm(p, ns)), G.tm(p, ns)), Fc.Arith.of(p)) == True{} : Bool}:
-  match p:
-    case Pm.Prim.flt{+f}:
-      flt.size(Fc.Flt.flo(f), f, ns, {==})
-    case Pm.Prim.nat_add{}:
-      {==}
-    case Pm.Prim.nat_sub{}:
-      {==}
-    case Pm.Prim.nat_mul{}:
-      {==}
-    case Pm.Prim.nat_double{}:
-      {==}
-    case Pm.Prim.nat_cmp{}:
-      {==}
-    case Pm.Prim.nat_is_eq{}:
-      {==}
-    case Pm.Prim.nat_is_ne{}:
-      {==}
-    case Pm.Prim.nat_is_lt{}:
-      {==}
-    case Pm.Prim.nat_is_le{}:
-      {==}
-    case Pm.Prim.nat_is_gt{}:
-      {==}
-    case Pm.Prim.nat_is_ge{}:
-      {==}
-    case Pm.Prim.nat_min{}:
-      {==}
-    case Pm.Prim.nat_max{}:
-      {==}
-    case Pm.Prim.word_cmp{}:
-      {==}
-    case Pm.Prim.word_to_nat{}:
-      {==}
-    case Pm.Prim.u32_add{}:
-      {==}
-    case Pm.Prim.u32_sub{}:
-      {==}
-    case Pm.Prim.u32_mul{}:
-      {==}
-    case Pm.Prim.u32_and{}:
-      {==}
-    case Pm.Prim.u32_or{}:
-      {==}
-    case Pm.Prim.u32_xor{}:
-      {==}
-    case Pm.Prim.u32_not{}:
-      {==}
-    case Pm.Prim.u32_inc{}:
-      {==}
-    case Pm.Prim.u32_shl{}:
-      {==}
-    case Pm.Prim.u32_shr{}:
-      {==}
-    case Pm.Prim.u32_shln{}:
-      {==}
-    case Pm.Prim.u32_shrn{}:
-      {==}
-    case Pm.Prim.u32_cmp{}:
-      {==}
-    case Pm.Prim.u32_is_eq{}:
-      {==}
-    case Pm.Prim.u32_is_ne{}:
-      {==}
-    case Pm.Prim.u32_is_lt{}:
-      {==}
-    case Pm.Prim.u32_is_le{}:
-      {==}
-    case Pm.Prim.u32_is_gt{}:
-      {==}
-    case Pm.Prim.u32_is_ge{}:
-      {==}
-    case Pm.Prim.u32_is_zero{}:
-      {==}
-    case Pm.Prim.u32_min{}:
-      {==}
-    case Pm.Prim.u32_max{}:
-      {==}
-    case Pm.Prim.u32_to_nat{}:
-      {==}
-    case Pm.Prim.u32_popcount{}:
-      {==}
-    case Pm.Prim.u32_ctz{}:
-      {==}
-    case Pm.Prim.u32_log2{}:
-      {==}
-    case Pm.Prim.u32_from_nat{}:
-      {==}
-    case Pm.Prim.byte_is_eq{}:
-      {==}
-    case Pm.Prim.byte_from_u32{}:
-      {==}
-    case Pm.Prim.byte_to_u32{}:
-      {==}
-    case Pm.Prim.bool_not{}:
-      {==}
-    case Pm.Prim.bool_and{}:
-      {==}
-    case Pm.Prim.bool_or{}:
-      {==}
-    case Pm.Prim.bool_xor{}:
-      {==}
-    case Pm.Prim.bool_cmp{}:
-      {==}
-    case Pm.Prim.bool_full_add{}:
-      {==}
-    case Pm.Prim.bool_pick{}:
-      {==}
-    case Pm.Prim.cmp_is_eq{}:
-      {==}
-    case Pm.Prim.cmp_is_lt{}:
-      {==}
-    case Pm.Prim.cmp_is_le{}:
-      {==}
-    case Pm.Prim.cmp_is_gt{}:
-      {==}
-    case Pm.Prim.cmp_is_ge{}:
-      {==}
-    case Pm.Prim.word_zero{}:
-      {==}
-    case Pm.Prim.word_not{}:
-      {==}
-    case Pm.Prim.word_and{}:
-      {==}
-    case Pm.Prim.word_or{}:
-      {==}
-    case Pm.Prim.word_xor{}:
-      {==}
-    case Pm.Prim.word_shl_put{}:
-      {==}
-    case Pm.Prim.word_shl{}:
-      {==}
-    case Pm.Prim.word_shr_pad{}:
-      {==}
-    case Pm.Prim.word_shr{}:
-      {==}
-    case Pm.Prim.word_cmp_fin{}:
-      {==}
-    case Pm.Prim.word_inc{}:
-      {==}
-    case Pm.Prim.word_adc{}:
-      {==}
-    case Pm.Prim.word_add{}:
-      {==}
-    case Pm.Prim.word_sub{}:
-      {==}
-    case Pm.Prim.word_mul_go{}:
-      {==}
-    case Pm.Prim.word_mul{}:
-      {==}
-    case Pm.Prim.word_low{}:
-      {==}
-    case Pm.Prim.word_pad{}:
-      {==}
-    case Pm.Prim.u32_lit0{}:
-      {==}
-    case Pm.Prim.u32_lit1{}:
-      {==}
-    case Pm.Prim.u32_lit_5{}:
-      {==}
-    case Pm.Prim.u32_lit_3{}:
-      {==}
-    case Pm.Prim.u32_lit_f{}:
-      {==}
-    case Pm.Prim.u32_lit_01{}:
-      {==}
-    case Pm.Prim.bool_to_u32{}:
-      {==}
-    case Pm.Prim.u32_log2_go{}:
-      {==}
-    case Pm.Prim.word_shl_out_con{}:
-      {==}
-    case Pm.Prim.word_shl_out{}:
-      {==}
-    case Pm.Prim.u32_divmod_go_fin{}:
-      {==}
-    case Pm.Prim.u32_divmod_go_shl{}:
-      {==}
-    case Pm.Prim.u32_divmod_go_rec{}:
-      {==}
-    case Pm.Prim.u32_divmod_go{}:
-      {==}
-    case Pm.Prim.u32_div_fin{}:
-      {==}
-    case Pm.Prim.u32_div_if{}:
-      {==}
-    case Pm.Prim.u32_div{}:
-      {==}
-    case Pm.Prim.u32_mod_fin{}:
-      {==}
-    case Pm.Prim.u32_mod_if{}:
-      {==}
-    case Pm.Prim.u32_mod{}:
-      {==}
-    case Pm.Prim.nat_divmod_go{}:
-      {==}
-    case Pm.Prim.nat_divmod{}:
-      {==}
+  Vp.prim.at(True{}, False{}, False{}, Bool, p,
+    q => Size.ok(Fc.Def.args(Nv.Term.is_fun(G.tm(q, ns)), G.tm(q, ns)), Fc.Arith.of(q)),
+    _ => True{}, _ => r => {r == True{} : Bool},
+    _ => {==}, {==}, f => flt.size(Fc.Flt.flo(f), f, ns, {==}), Unit{}, Unit{})
 
 def size.has(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +p: Pm.Prim, +b: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, h: Pr.Has(ds, k, p)) -> {Size.ok(Fc.Def.args(Nv.Term.is_fun(v), v), Fc.Arith.of(p)) == True{} : Bool}:
   (+ok, e) = h
@@ -299,52 +98,23 @@ def size(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info
 
 # so there are two shapes
 def size.use(ds: List<&2, Bool>, ts: List<&2, Nt.Num>, -G: List<&2, Bool> -> List<&2, Nt.Num> -> Type, h: {Size.fits(ds, ts) == True{} : Bool}, one: @+t: Nt.Num -> G([False{}], [t]), two: @+t: Nt.Num -> @+u: Nt.Num -> G([False{}, False{}], [t, u])) -> G(ds, ts):
-  match ds ts:
-    case Nil{} Nil{}:
-      K.ff(G(Nil{}, Nil{}), h)
-    case Nil{} Con{+t, Nil{}}:
-      K.ff(G(Nil{}, [t]), h)
-    case Nil{} Con{+t, Con{+u, Nil{}}}:
-      K.ff(G(Nil{}, [t, u]), h)
-    case Nil{} Con{+t, Con{+u, Con{+v, +q}}}:
-      K.ff(G(Nil{}, Con{t, Con{u, Con{v, q}}}), h)
-    case Con{True{}, +r} Nil{}:
-      K.ff(G(Con{True{}, r}, Nil{}), h)
-    case Con{True{}, +r} Con{+t, Nil{}}:
-      K.ff(G(Con{True{}, r}, [t]), h)
-    case Con{True{}, +r} Con{+t, Con{+u, Nil{}}}:
-      K.ff(G(Con{True{}, r}, [t, u]), h)
-    case Con{True{}, +r} Con{+t, Con{+u, Con{+v, +q}}}:
-      K.ff(G(Con{True{}, r}, Con{t, Con{u, Con{v, q}}}), h)
-    case Con{False{}, Nil{}} Nil{}:
-      K.ff(G([False{}], Nil{}), h)
-    case Con{False{}, Nil{}} Con{+t, Nil{}}:
-      one(t)
-    case Con{False{}, Nil{}} Con{+t, Con{+u, Nil{}}}:
-      K.ff(G([False{}], [t, u]), h)
-    case Con{False{}, Nil{}} Con{+t, Con{+u, Con{+v, +q}}}:
-      K.ff(G([False{}], Con{t, Con{u, Con{v, q}}}), h)
-    case Con{False{}, Con{True{}, +r}} Nil{}:
-      K.ff(G(Con{False{}, Con{True{}, r}}, Nil{}), h)
-    case Con{False{}, Con{True{}, +r}} Con{+t, Nil{}}:
-      K.ff(G(Con{False{}, Con{True{}, r}}, [t]), h)
-    case Con{False{}, Con{True{}, +r}} Con{+t, Con{+u, Nil{}}}:
-      K.ff(G(Con{False{}, Con{True{}, r}}, [t, u]), h)
-    case Con{False{}, Con{True{}, +r}} Con{+t, Con{+u, Con{+v, +q}}}:
-      K.ff(G(Con{False{}, Con{True{}, r}}, Con{t, Con{u, Con{v, q}}}), h)
-    case Con{False{}, Con{False{}, Nil{}}} Nil{}:
-      K.ff(G([False{}, False{}], Nil{}), h)
-    case Con{False{}, Con{False{}, Nil{}}} Con{+t, Nil{}}:
-      K.ff(G([False{}, False{}], [t]), h)
-    case Con{False{}, Con{False{}, Nil{}}} Con{+t, Con{+u, Nil{}}}:
-      two(t, u)
-    case Con{False{}, Con{False{}, Nil{}}} Con{+t, Con{+u, Con{+v, +q}}}:
-      K.ff(G([False{}, False{}], Con{t, Con{u, Con{v, q}}}), h)
-    case Con{False{}, Con{False{}, Con{+d, +r}}} Nil{}:
-      K.ff(G(Con{False{}, Con{False{}, Con{d, r}}}, Nil{}), h)
-    case Con{False{}, Con{False{}, Con{+d, +r}}} Con{+t, Nil{}}:
-      K.ff(G(Con{False{}, Con{False{}, Con{d, r}}}, [t]), h)
-    case Con{False{}, Con{False{}, Con{+d, +r}}} Con{+t, Con{+u, Nil{}}}:
-      K.ff(G(Con{False{}, Con{False{}, Con{d, r}}}, [t, u]), h)
-    case Con{False{}, Con{False{}, Con{+d, +r}}} Con{+t, Con{+u, Con{+v, +q}}}:
-      K.ff(G(Con{False{}, Con{False{}, Con{d, r}}}, Con{t, Con{u, Con{v, q}}}), h)
+  match ds:
+    case Con{False{}, Nil{}}:
+      match ts:
+        case Con{+t, Nil{}}: one(t)
+        case Nil{}: K.ff(G([False{}], Nil{}), h)
+        case Con{+t, Con{+u, +r}}: K.ff(G([False{}], Con{t, Con{u, r}}), h)
+    case Con{False{}, Con{False{}, Nil{}}}:
+      match ts:
+        case Con{+t, Con{+u, Nil{}}}: two(t, u)
+        case Nil{}: K.ff(G([False{}, False{}], Nil{}), h)
+        case Con{+t, Nil{}}: K.ff(G([False{}, False{}], [t]), h)
+        case Con{+t, Con{+u, Con{+v, +q}}}: K.ff(G([False{}, False{}], Con{t, Con{u, Con{v, q}}}), h)
+    case Nil{}:
+      K.ff(G(Nil{}, ts), h)
+    case Con{True{}, +r}:
+      K.ff(G(Con{True{}, r}, ts), h)
+    case Con{False{}, Con{True{}, +r}}:
+      K.ff(G(Con{False{}, Con{True{}, r}}, ts), h)
+    case Con{False{}, Con{False{}, Con{+d, +r}}}:
+      K.ff(G(Con{False{}, Con{False{}, Con{d, r}}}, ts), h)
