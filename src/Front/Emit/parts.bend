@@ -384,28 +384,28 @@ def Ride.first(n: Nat, +l: U32, +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S
       do S.C<List<&2, U32>>:
         data : Bool <- S.C.if(Bool, Bool.and(Quan.is_one(Sc.Scope.quan(s, l)), U32.is_gt(Kr.Uses.of(us, l), 1)),
           u => Level.is_data(U32.to_nat(Sc.Scope.d(s)), 0, l, s), u => S.C.pure(Bool, True{}))
-        r : List<&2, U32> <- Ride.first(n, U32.add(l, 1), us, s)
-        return List.append(&2, U32, Bool.pick(List<&2, U32>, data, Nil{}, [l]), r)
+        +r : List<&2, U32> <- Ride.first(n, U32.add(l, 1), us, s)
+        return Bool.pick(List<&2, U32>, data, r, Con{l, r})
 
 # a default's tag and fields ride together
-def Ride.tags(ls: List<&2, U32>, +tags: List<&2, U32>, acc: List<&2, U32>) -> List<&2, U32>:
+def Ride.tags(ls: List<&2, U32>, +tags: List<&2, U32>, acc: Se.Keys()) -> Se.Keys():
   match ls:
     case Nil{}:
       acc
     case Con{+l, r}:
-      Ride.tags(r, tags, I.U32s.adds(Bool.pick(List<&2, U32>, C.U32s.has(tags, l), [l, U32.add(l, 1)],
+      Ride.tags(r, tags, Se.Keys.adds(Bool.pick(List<&2, U32>, C.U32s.has(tags, l), [l, U32.add(l, 1)],
         Bool.pick(List<&2, U32>, Bool.and(Bool.not(U32.is_zero(l)), C.U32s.has(tags, U32.sub(l, 1))), [U32.sub(l, 1), l], [l])), acc))
 
 # the levels that o names
 def Ker.levels(o: Kr.Ker) -> List<&2, U32>:
   Tr.Tree.keys(~U32, Kr.Ker.uses(o))
 
-def Levels.any_in(ls: List<&2, U32>, +ks: List<&2, U32>) -> Bool:
+def Levels.any_in(ls: List<&2, U32>, +ks: Se.Keys()) -> Bool:
   match ls:
     case Nil{}:
       False{}
     case Con{l, r}:
-      Bool.or(C.U32s.has(ks, l), Levels.any_in(r, ks))
+      Bool.or(Se.Keys.has(ks, l), Levels.any_in(r, ks))
 
 def Levels.any_used(ls: List<&2, U32>, +us: Tr.Tree<Maybe<&2, U32>>) -> Bool:
   match ls:
@@ -414,13 +414,13 @@ def Levels.any_used(ls: List<&2, U32>, +us: Tr.Tree<Maybe<&2, U32>>) -> Bool:
     case Con{l, r}:
       Bool.or(Level.has(us, l), Levels.any_used(r, us))
 
-def Levels.without(ls: List<&2, U32>, +ks: List<&2, U32>) -> List<&2, U32>:
+def Levels.without(ls: List<&2, U32>, +ks: Se.Keys()) -> List<&2, U32>:
   match ls:
     case Nil{}:
       Nil{}
     case Con{+l, r}:
       +tail = Levels.without(r, ks)
-      Bool.pick(List<&2, U32>, C.U32s.has(ks, l), tail, Con{l, tail})
+      Bool.pick(List<&2, U32>, Se.Keys.has(ks, l), tail, Con{l, tail})
 
 def Known.levels(m: Maybe<&2, Sc.Known>) -> List<&2, U32>:
   match m:
@@ -457,7 +457,7 @@ def Typed.is_alias(o: Sc.Typed) -> Bool:
       False{}
 
 # those of the first n variables of the source that one of the levels vs stands for
-def Ride.vars.go(n: Nat, +vs: List<&2, U32>, +s: Sc.Scope, +acc: List<&2, U32>) -> List<&2, U32>:
+def Ride.vars.go(n: Nat, +vs: Se.Keys(), +s: Sc.Scope, +acc: List<&2, U32>) -> List<&2, U32>:
   match n:
     case 0n:
       acc
@@ -465,7 +465,7 @@ def Ride.vars.go(n: Nat, +vs: List<&2, U32>, +s: Sc.Scope, +acc: List<&2, U32>) 
       +i = U32.from_nat(p)
       Ride.vars.go(p, vs, s, Bool.pick(List<&2, U32>, Levels.any_in(Known.levels(Sc.Scope.known(s, i)), vs), Con{i, acc}, acc))
 
-def Ride.vars(n: Nat, vs: List<&2, U32>, s: Sc.Scope) -> List<&2, U32>:
+def Ride.vars(n: Nat, vs: Se.Keys(), s: Sc.Scope) -> List<&2, U32>:
   Ride.vars.go(n, vs, s, Nil{})
 
 def Ride.typed(A: Maybe<&2, T.Term>, js: List<&2, U32>, d: U32) -> S.C(Bool):
@@ -476,27 +476,27 @@ def Ride.typed(A: Maybe<&2, T.Term>, js: List<&2, U32>, d: U32) -> S.C(Bool):
       S.C.pure(Bool, False{})
 
 # vs, with the variable i when it is used and its type names one of them
-def Ride.more(+i: U32, +vs: List<&2, U32>, +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(List<&2, U32>):
+def Ride.more(+i: U32, +vs: Se.Keys(), +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(Se.Keys()):
   +k = Sc.Scope.known(s, i)
   +ls = Levels.without(Known.levels(k), vs)
-  do S.C<List<&2, U32>>:
+  do S.C<Se.Keys()>:
     hit : Bool <- S.C.if(Bool, Levels.any_used(ls, us), u => Ride.typed(Known.type(k), Ride.vars(U32.to_nat(i), vs, s), Sc.Scope.d(s)), u => S.C.pure(Bool, False{}))
-    return List.append(&2, U32, vs, Bool.pick(List<&2, U32>, hit, ls, Nil{}))
+    return Bool.pick(Se.Keys(), hit, Se.Keys.adds(ls, vs), vs)
 
-def Ride.mores(n: Nat, +i: U32, +vs: List<&2, U32>, +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(List<&2, U32>):
+def Ride.mores(n: Nat, +i: U32, +vs: Se.Keys(), +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(Se.Keys()):
   match n:
     case 0n:
-      S.C.pure(List<&2, U32>, vs)
+      S.C.pure(Se.Keys(), vs)
     case 1n+n:
-      S.C.if(List<&2, U32>, List.is_empty(&2, U32, vs), u => S.C.pure(List<&2, U32>, Nil{}),
-        u => S.C.bind(List<&2, U32>, List<&2, U32>, Ride.more(i, vs, us, s), ws => Ride.mores(n, U32.add(i, 1), ws, us, s)))
+      S.C.if(Se.Keys(), Se.Keys.is_empty(vs), u => S.C.pure(Se.Keys(), Se.Keys.empty()),
+        u => S.C.bind(Se.Keys(), Se.Keys(), Ride.more(i, vs, us, s), ws => Ride.mores(n, U32.add(i, 1), ws, us, s)))
 
 # the levels that ride into the arms of a match with the uses us
 def Ride.of(+us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(List<&2, U32>):
   do S.C<List<&2, U32>>:
     a : List<&2, U32> <- Ride.first(U32.to_nat(Sc.Scope.D(s)), 0, us, s)
-    b : List<&2, U32> <- Ride.mores(U32.to_nat(Sc.Scope.d(s)), 0, Ride.tags(a, Sc.Scope.tags(s), Nil{}), us, s)
-    return So.Sort.by(~U32, ~(x => y => U32.is_lt(x, y)), b)
+    b : Se.Keys() <- Ride.mores(U32.to_nat(Sc.Scope.d(s)), 0, Ride.tags(a, Sc.Scope.tags(s), Se.Keys.empty()), us, s)
+    return So.Sort.by(~U32, ~(x => y => U32.is_lt(x, y)), Se.Keys.to_list(b))
 
 def Quan.used(n: U32) -> T.Quan:
   Bool.pick(T.Quan, U32.is_zero(n), T.Q0{}, T.Q1{})
