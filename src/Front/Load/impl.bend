@@ -7,6 +7,7 @@ import ../Parse/state.bend as S
 import ../Parse/impl.bend as P
 import ./index.bend as I
 import ./reach.bend as R
+import ../../Shared/tree.bend as Tr
 
 # Files
 # =====
@@ -507,7 +508,7 @@ def Load.top(l: Load) -> Segs:
 def World.at(w: S.World, own: X.Bytes, al: List<&2, S.Alias>) -> S.World:
   match w:
     case S.World{ns, bk, _, _, over, _}:
-      S.World{ns, bk, own, al, over, T.Tip{}}
+      S.World{ns, bk, own, al, over, Tr.Tree.none{}}
 
 def Tld.base(t: T.Tld) -> T.Tld:
   match t:
@@ -569,7 +570,7 @@ def World.over(w: S.World, over: Bool) -> S.World:
 def Names.retext.at(i: Maybe<&2, U32>, t: X.Bytes, ns: X.Names) -> X.Names:
   match i ns:
     case Some{i} X.Names{ids, txs, ks, n}:
-      X.Names{ids, T.Tab.put(X.Bytes, txs, i, t), ks, n}
+      X.Names{ids, Tr.Tree.add(X.Bytes, txs, i, t), ks, n}
     case None{} ns:
       ns
 
@@ -581,7 +582,7 @@ def Names.retext(+ns: X.Names, k: X.Bytes, t: X.Bytes) -> X.Names:
 def Names.take(ns: X.Names, i: U32, +k: X.Bytes, t: X.Bytes) -> X.Names & U32:
   match ns:
     case X.Names{ids, txs, ks, +n}:
-      (X.Names{Nm.Trie.set(U32, k, Some{n}, ids), T.Tab.put(X.Bytes, T.Tab.put(X.Bytes, txs, i, t), n, k), ks, U32.add(n, 1)}, n)
+      (X.Names{Nm.Trie.set(U32, k, Some{n}, ids), Tr.Tree.add(X.Bytes, Tr.Tree.add(X.Bytes, txs, i, t), n, k), ks, U32.add(n, 1)}, n)
 
 # the constructors of Live go out without "Live."
 def Names.bare(ks: +List<String>, +ns: X.Names) -> X.Names:
@@ -808,7 +809,7 @@ def Load.go(n: Nat, j: Job, +l: Load) -> Res:
           m => Load.go(p, Job.head{path, ns, ims, Con{S.Alias{a, Path.join(sub)}, al}, c}, m)))
 
 def World.first() -> S.World:
-  S.World{X.Names.first, T.Book{T.Tip{}, T.Tip{}, Nil{}, 0}, Nil{}, Nil{}, False{}, T.Tip{}}
+  S.World{X.Names.first, T.Book{Tr.Tree.none{}, Tr.Tree.none{}, Nil{}, 0}, Nil{}, Nil{}, False{}, Tr.Tree.none{}}
 
 def Load.start(f: Files, ix: Ix) -> Load:
   match f:

@@ -7,6 +7,7 @@ import ./state.bend as S
 import ./kernel.bend as Kr
 import ./scope.bend as Sc
 import ./solve.bend as Q
+import ../../Shared/tree.bend as Tr
 
 # Types of the source
 # ===================
@@ -116,7 +117,7 @@ def Lab.term(+k: U32) -> S.C(T.Term):
 
 # the term of the source that o is, applied to xs. vs: the variable of the source at each level that is not of s; d: the next one.
 # fields: o is the rest of a chain of fields
-def Term.of(n: Nat, fields: Bool, o: Kr.Ker, xs: T.Term, +vs: T.Tab<U32>, +d: U32, +s: Sc.Scope) -> S.C(T.Term):
+def Term.of(n: Nat, fields: Bool, o: Kr.Ker, xs: T.Term, +vs: Tr.Tree<Maybe<&2, U32>>, +d: U32, +s: Sc.Scope) -> S.C(T.Term):
   match n fields o:
     case 0n _ _:
       out
@@ -135,7 +136,7 @@ def Term.of(n: Nat, fields: Bool, o: Kr.Ker, xs: T.Term, +vs: T.Tab<U32>, +d: U3
         r : T.Term <- Term.of(p, True{}, y, T.End{}, vs, d, s)
         return T.Ctr{k, r}
     case 1n+_ False{} Kr.Ker.var{+l}:
-      Var.apply(Level.var(T.Tab.get(U32, vs, l), l, s), xs)
+      Var.apply(Level.var(Tr.Tree.get(U32, vs, l), l, s), xs)
     case 1n+_ False{} Kr.Ker.ref{k}:
       S.C.bind(Maybe<&2, Q.Own>, T.Term, S.C.owned(k), o => Own.apply(o, xs))
     case 1n++p False{} Kr.Ker.app{_, f, x}:
@@ -157,10 +158,10 @@ def Term.of(n: Nat, fields: Bool, o: Kr.Ker, xs: T.Term, +vs: T.Tab<U32>, +d: U3
     case 1n++p False{} Kr.Ker.all{q, +l, A, B}:
       do S.C<T.Term>:
         X : T.Term <- Term.of(p, False{}, A, T.End{}, vs, d, s)
-        Y : T.Term <- Term.of(p, False{}, B, T.End{}, T.Tab.put(U32, vs, l, d), U32.add(d, 1), s)
+        Y : T.Term <- Term.of(p, False{}, B, T.End{}, Tr.Tree.add(U32, vs, l, d), U32.add(d, 1), s)
         return T.All{q, d, X, T.Nul{}, Y}
     case 1n+p False{} Kr.Ker.lam{q, l, f}:
-      S.C.bind(T.Term, T.Term, Term.of(p, False{}, f, T.End{}, T.Tab.put(U32, vs, l, d), U32.add(d, 1), s), g => S.C.pure(T.Term, T.Term.apps(xs, T.Lam{q, d, T.Nul{}, g})))
+      S.C.bind(T.Term, T.Term, Term.of(p, False{}, f, T.End{}, Tr.Tree.add(U32, vs, l, d), U32.add(d, 1), s), g => S.C.pure(T.Term, T.Term.apps(xs, T.Lam{q, d, T.Nul{}, g})))
     case 1n+_ False{} Kr.Ker.lab{k}:
       Lab.term(k)
     case 1n+_ False{} Kr.Ker.enu{Con{+k, Con{_, Con{_, Nil{}}}}}:
@@ -191,7 +192,7 @@ def C.ask(h: Q.Hd, xs: List<&2, Kr.Ker.Arg>, +s: Sc.Scope) -> S.C(Maybe<&2, T.Te
   S.C.catch(Maybe<&2, T.Term>, do S.C<Maybe<&2, T.Term>>:
     m : Maybe<&2, Kr.Ker> <- S.C.ask(h, xs, Sc.Scope.D(s))
     o : Kr.Ker <- Maybe.need(m)
-    t : T.Term <- Term.of(H.Fuel, False{}, o, T.End{}, T.Tip{}, Sc.Scope.d(s), s)
+    t : T.Term <- Term.of(H.Fuel, False{}, o, T.End{}, Tr.Tree.none{}, Sc.Scope.d(s), s)
     return Some{t}, x => S.C.pure(Maybe<&2, T.Term>, None{}))
 
 # what is known of the variable at the level l: the last one of the first n of s that has a type, or a value

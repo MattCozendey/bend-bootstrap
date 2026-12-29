@@ -5,6 +5,7 @@ import ./state.bend as S
 import ./tokens.bend as K
 import ./flat.bend as F
 import ./parse.bend as U
+import ../../Shared/tree.bend as Tr
 
 # The grammar
 # ===========
@@ -189,7 +190,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
         +k : U32 = Bool.pick(U32, named, Maybe.default(&2, U32, U.Term.name(e), X.K.none), X.K.none)
         d : T.Term <- S.P.if(T.Term, named, u => Parse.go(p, Job.term{0}), u => S.P.pure(T.Term, e))
         S.P.eat(":")
-        sc : T.Tab<U32> <- S.P.scope
+        sc : Tr.Tree<Maybe<&2, U32>> <- S.P.scope
         +i : U32 <- S.P.fresh
         S.P.push(X.K.any, i)
         j : U32 <- S.P.open(k)
@@ -373,7 +374,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
     case 1n++p Job.next{K.Next.lam{}, t, l}:
       do S.P<T.Term>:
         S.P.step(2n)
-        sc : T.Tab<U32> <- S.P.scope
+        sc : Tr.Tree<Maybe<&2, U32>> <- S.P.scope
         b : U.Bin <- U.P.bind(t)
         f : T.Term <- Parse.go(p, Job.block{})
         S.P.rescope(sc)
@@ -447,7 +448,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
         S.P.eat(":")
         +A : T.Term <- Parse.go(p, Job.term{1})
         S.P.eat("->")
-        sc : T.Tab<U32> <- S.P.scope
+        sc : Tr.Tree<Maybe<&2, U32>> <- S.P.scope
         +i : U32 <- S.P.open(k)
         +B : T.Term <- Parse.go(p, Job.term{0})
         S.P.rescope(sc)
@@ -520,7 +521,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
           +v : T.Term <- S.P.if(T.Term, st, u => S.P.pure(T.Term, t), u => Parse.go(p, Job.term{0}))
           S.P.skip
           semi : Bool <- S.P.take(";")
-          sc : T.Tab<U32> <- S.P.scope
+          sc : Tr.Tree<Maybe<&2, U32>> <- S.P.scope
           +x : U.Bin <- U.P.bind(Bool.pick(T.Term, ty, t, T.Nam{X.K.any, 0, False{}, False{}, 0}))
           +f : T.Term <- Parse.go(p, Job.do{m, ts, col})
           S.P.rescope(sc)
@@ -556,7 +557,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
           qs : T.Term <- Parse.go(p, Job.terms{})
           +ps : T.Term = qs
           S.P.need(Nat.is_eq(T.Term.len(ps), m), "one pattern for each thing that is matched")
-          sc : T.Tab<U32> <- S.P.scope
+          sc : Tr.Tree<Maybe<&2, U32>> <- S.P.scope
           ys : T.Term <- U.P.patt(ps)
           f : T.Term <- Parse.go(p, Job.body{X.Cur.col(cur)})
           S.P.rescope(sc)
@@ -630,7 +631,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
         S.P.skip
         semi : Bool <- S.P.take(";")
         S.P.need(Bool.or(Bool.not(many), Names.all(ts)), "a name (a let of many, or with a type, binds names)")
-        sc : T.Tab<U32> <- S.P.scope
+        sc : Tr.Tree<Maybe<&2, U32>> <- S.P.scope
         ks : T.Term <- U.P.patt(ts)
         f : T.Term <- Parse.go(p, Job.body{col})
         S.P.rescope(sc)

@@ -5,6 +5,7 @@ import ./state.bend as S
 import ./tokens.bend as K
 import ./flat.bend as F
 import ../Term/lit.bend as L
+import ../../Shared/tree.bend as Tr
 
 # Terms and bodies
 # ================
@@ -189,8 +190,8 @@ def P.var.at(m: Maybe<&2, U32>, +k: U32, +at: U32) -> S.P(T.Term):
 # the name k: a binder's, or else a def's
 def P.var(+k: U32, +at: U32) -> S.P(T.Term):
   do S.P<T.Term>:
-    sc : T.Tab<U32> <- S.P.scope
-    P.var.at(T.Tab.get(U32, sc, k), k, at)
+    sc : Tr.Tree<Maybe<&2, U32>> <- S.P.scope
+    P.var.at(Tr.Tree.get(U32, sc, k), k, at)
 
 def P.quan() -> S.P(T.Quan):
   do S.P<T.Quan>:

@@ -2,7 +2,7 @@ import Base
 import ../tree.bend as T
 import ./kit.bend as K
 import ./numop.bend as Q
-import ../../Front/Load/tab.bend as B
+import ./tree_key.bend as B
 
 # Trees
 # =====
@@ -346,3 +346,24 @@ def tree.swap(-A: Data, +t: T.Tree<A>, +j: U32, +k: U32, +x: A, +y: A, +z: A, h:
   %Equal.sym(T.Tree<A>, T.Tree.set(A, t, j, x, z), set(A, Of(j), t, x, z), set.of(A, t, j, x, z)) : {set(A, Of(k), _, y, z) == set(A, Of(j), T.Tree.set(A, t, k, y, z), x, z) : T.Tree<A>}
   %Equal.sym(T.Tree<A>, T.Tree.set(A, t, k, y, z), set(A, Of(k), t, y, z), set.of(A, t, k, y, z)) : {set(A, Of(k), set(A, Of(j), t, x, z), y, z) == set(A, Of(j), _, x, z) : T.Tree<A>}
   set.swap(A, Of(j), Of(k), t, x, y, z, way.apart(j, k, h))
+
+# The laws of a table
+# -------------------
+
+def get.same(-V: Data, +t: T.Tree<Maybe<&2, V>>, +k: U32, +v: V) -> {T.Tree.get(V, T.Tree.add(V, t, k, v), k) == Some{v} : Maybe<&2, V>}:
+  tree.same(Maybe<&2, V>, t, k, Some{v}, None{})
+
+def get.other(-V: Data, +t: T.Tree<Maybe<&2, V>>, +j: U32, +k: U32, +v: V, h: {U32.is_eq(j, k) == False{} : Bool}) -> {T.Tree.get(V, T.Tree.add(V, t, j, v), k) == T.Tree.get(V, t, k) : Maybe<&2, V>}:
+  tree.other(Maybe<&2, V>, t, j, k, Some{v}, None{}, h)
+
+def add.swap(-V: Data, +t: T.Tree<Maybe<&2, V>>, +j: U32, +k: U32, +v: V, +w: V, h: {U32.is_eq(j, k) == False{} : Bool}) -> {T.Tree.add(V, T.Tree.add(V, t, j, v), k, w) == T.Tree.add(V, T.Tree.add(V, t, k, w), j, v) : T.Tree<Maybe<&2, V>>}:
+  tree.swap(Maybe<&2, V>, t, j, k, Some{v}, Some{w}, None{}, h)
+
+def add.again(-V: Data, +t: T.Tree<Maybe<&2, V>>, +k: U32, +v: V, +w: V) -> {T.Tree.add(V, T.Tree.add(V, t, k, v), k, w) == T.Tree.add(V, t, k, w) : T.Tree<Maybe<&2, V>>}:
+  tree.again(Maybe<&2, V>, t, k, Some{v}, Some{w}, None{})
+
+def drop.same(-V: Data, +t: T.Tree<Maybe<&2, V>>, +k: U32) -> {T.Tree.get(V, T.Tree.drop(V, t, k), k) == None{} : Maybe<&2, V>}:
+  tree.same(Maybe<&2, V>, t, k, None{}, None{})
+
+def drop.other(-V: Data, +t: T.Tree<Maybe<&2, V>>, +j: U32, +k: U32, h: {U32.is_eq(j, k) == False{} : Bool}) -> {T.Tree.get(V, T.Tree.drop(V, t, j), k) == T.Tree.get(V, t, k) : Maybe<&2, V>}:
+  tree.other(Maybe<&2, V>, t, j, k, None{}, None{}, h)

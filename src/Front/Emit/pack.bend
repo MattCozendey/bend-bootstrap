@@ -2,6 +2,7 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../Term/impl.bend as T
 import ./kernel.bend as Kr
+import ../../Shared/tree.bend as Tr
 
 # Packed kernel terms
 # ===================
@@ -248,30 +249,30 @@ def Ker.pack.labs(ks: List<&2, U32>, b: Buf) -> Buf:
     case Con{k, r}:
       Ker.pack.labs(r, Buf.push(19, Buf.num(k, b)))
 
-def Ker.pack.go(t: Kr.Ker, +e: T.Tab<U32>, +d: U32, b: Buf) -> Buf:
+def Ker.pack.go(t: Kr.Ker, +e: Tr.Tree<Maybe<&2, U32>>, +d: U32, b: Buf) -> Buf:
   match t:
     case Kr.Ker.use{_, x}:
       Ker.pack.go(x, e, d, b)
     case Kr.Ker.var{+l}:
-      Ker.pack.var(T.Tab.get(U32, e, l), l, d, b)
+      Ker.pack.var(Tr.Tree.get(U32, e, l), l, d, b)
     case Kr.Ker.ref{k}:
       Buf.push(1, Buf.num(k, b))
     case Kr.Ker.ann{x, X}:
       Ker.pack.go(X, e, d, Ker.pack.go(x, e, d, Buf.push(2, b)))
     case Kr.Ker.let{q, l, v, f}:
-      Ker.pack.go(f, T.Tab.put(U32, e, l, d), U32.add(d, 1), Ker.pack.go(v, e, d, Buf.push(U32.or(3, Quan.bits(q)), b)))
+      Ker.pack.go(f, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), Ker.pack.go(v, e, d, Buf.push(U32.or(3, Quan.bits(q)), b)))
     case Kr.Ker.typ{q}:
       Ker.pack.go(q, e, d, Buf.push(4, b))
     case Kr.Ker.min{a, b_}:
       Ker.pack.go(b_, e, d, Ker.pack.go(a, e, d, Buf.push(5, b)))
     case Kr.Ker.all{q, l, A, B}:
-      Ker.pack.go(B, T.Tab.put(U32, e, l, d), U32.add(d, 1), Ker.pack.go(A, e, d, Buf.push(U32.or(6, Quan.bits(q)), b)))
+      Ker.pack.go(B, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), Ker.pack.go(A, e, d, Buf.push(U32.or(6, Quan.bits(q)), b)))
     case Kr.Ker.lam{q, l, f}:
-      Ker.pack.go(f, T.Tab.put(U32, e, l, d), U32.add(d, 1), Buf.push(U32.or(7, Quan.bits(q)), b))
+      Ker.pack.go(f, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), Buf.push(U32.or(7, Quan.bits(q)), b))
     case Kr.Ker.app{q, f, x}:
       Ker.pack.go(x, e, d, Ker.pack.go(f, e, d, Buf.push(U32.or(8, Quan.bits(q)), b)))
     case Kr.Ker.sig{q, l, A, B}:
-      Ker.pack.go(B, T.Tab.put(U32, e, l, d), U32.add(d, 1), Ker.pack.go(A, e, d, Buf.push(U32.or(9, Quan.bits(q)), b)))
+      Ker.pack.go(B, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), Ker.pack.go(A, e, d, Buf.push(U32.or(9, Quan.bits(q)), b)))
     case Kr.Ker.tup{q, a, b_}:
       Ker.pack.go(b_, e, d, Ker.pack.go(a, e, d, Buf.push(U32.or(10, Quan.bits(q)), b)))
     case Kr.Ker.prj{h}:
@@ -289,11 +290,11 @@ def Ker.pack.go(t: Kr.Ker, +e: T.Tab<U32>, +d: U32, b: Buf) -> Buf:
     case Kr.Ker.rfl{}:
       Buf.push(17, b)
     case Kr.Ker.rwt{a, +l, P, f}:
-      Ker.pack.go(f, e, d, Ker.pack.go(P, T.Tab.put(U32, T.Tab.put(U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2),
+      Ker.pack.go(f, e, d, Ker.pack.go(P, Tr.Tree.add(U32, Tr.Tree.add(U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2),
         Ker.pack.go(a, e, d, Buf.push(18, b))))
 
 def Ker.pack(t: Kr.Ker) -> Ker():
-  Ker.pack.go(t, T.Tip{}, 0, Buf.empty)
+  Ker.pack.go(t, Tr.Tree.none{}, 0, Buf.empty)
 
 # Unpacking Ker -> Kr.Ker
 # -----------------------

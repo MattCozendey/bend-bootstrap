@@ -7,6 +7,7 @@ import ../Front/Parse/state.bend as S
 import ../Front/Parse/impl.bend as P
 import ../Front/Load/index.bend as I
 import ../Front/Load/impl.bend as L
+import ../Shared/tree.bend as Tr
 
 # Multi-error file diagnostics
 # ============================
@@ -76,7 +77,7 @@ def Items.check(xs: List<&2, I.Item>, +path: X.Bytes, +c: X.Cur, acc: ItemDiag) 
       List.reverse(&2, Diag, ds)
     case Con{I.Item{+at, _}, rest} ItemDiag{+w, ds}:
       +c1 = X.Cur.jump(c, U32.sub(at, X.Cur.at(c)))
-      Items.check(rest, path, c1, Item.out(P.P.decl()(S.State{c1, T.Tip{}, 0, T.Tip{}, w}), path, w, ds))
+      Items.check(rest, path, c1, Item.out(P.P.decl()(S.State{c1, Tr.Tree.none{}, 0, Tr.Tree.none{}, w}), path, w, ds))
 
 def File.run_head(hd: HeadDiag, xs: List<&2, I.Item>, +path: X.Bytes, +bs: X.Bytes) -> List<&2, Diag>:
   match hd:

@@ -6,6 +6,7 @@ import ../Eval/key.bend as K
 import ./state.bend as S
 import ./data.bend as D
 import ./kernel.bend as Kr
+import ../../Shared/tree.bend as Tr
 
 # Scopes
 # ======
@@ -24,16 +25,16 @@ type Known is Data:
 # the tags of default arms; dry: the tree is only built to count uses; again: it is built again;
 # dead: nothing here runs
 type Scope is Data:
-  Scope{c: T.Tab<Known>, d: U32, D: U32, cols: T.Term, self: U32, empty: List<&2, Kr.Ker>, sub: Bool, kq: T.Tab<T.Quan>,
+  Scope{c: Tr.Tree<Maybe<&2, Known>>, d: U32, D: U32, cols: T.Term, self: U32, empty: List<&2, Kr.Ker>, sub: Bool, kq: Tr.Tree<Maybe<&2, T.Quan>>,
     tags: List<&2, U32>, dry: Bool, again: Bool, dead: Bool}
 
 def Scope.first() -> Scope:
-  Scope{T.Tip{}, 0, 0, T.End{}, X.K.none, Nil{}, False{}, T.Tip{}, Nil{}, False{}, False{}, False{}}
+  Scope{Tr.Tree.none{}, 0, 0, T.End{}, X.K.none, Nil{}, False{}, Tr.Tree.none{}, Nil{}, False{}, False{}, False{}}
 
 def Scope.known(s: Scope, i: U32) -> Maybe<&2, Known>:
   match s:
     case Scope{c, _, _, _, _, _, _, _, _, _, _, _}:
-      T.Tab.get(Known, c, i)
+      Tr.Tree.get(Known, c, i)
 
 def Scope.d(s: Scope) -> U32:
   match s:
@@ -68,7 +69,7 @@ def Scope.sub(s: Scope) -> Bool:
 def Scope.quan(s: Scope, l: U32) -> Maybe<&2, T.Quan>:
   match s:
     case Scope{_, _, _, _, _, _, _, kq, _, _, _, _}:
-      T.Tab.get(T.Quan, kq, l)
+      Tr.Tree.get(T.Quan, kq, l)
 
 def Scope.tags(s: Scope) -> List<&2, U32>:
   match s:
@@ -135,13 +136,13 @@ def Scope.below(s: Scope, r: Scope) -> Scope:
 def Scope.blank(s: Scope, cols: T.Term) -> Scope:
   match s:
     case Scope{_, _, D, _, self, empty, _, kq, tags, dry, again, dead}:
-      Scope{T.Tip{}, 0, D, cols, self, empty, False{}, kq, tags, dry, again, dead}
+      Scope{Tr.Tree.none{}, 0, D, cols, self, empty, False{}, kq, tags, dry, again, dead}
 
 # the next variable of the source is k
 def Scope.add(s: Scope, k: Known) -> Scope:
   match s:
     case Scope{c, +d, D, cols, self, empty, sub, kq, tags, dry, again, dead}:
-      Scope{T.Tab.put(Known, c, d, k), U32.add(d, 1), D, cols, self, empty, sub, kq, tags, dry, again, dead}
+      Scope{Tr.Tree.add(Known, c, d, k), U32.add(d, 1), D, cols, self, empty, sub, kq, tags, dry, again, dead}
 
 # the next variable of the source is o
 def Scope.bind(s: Scope, o: Kr.Ker, A: Maybe<&2, T.Term>, v: Maybe<&2, T.Term>) -> Scope:
@@ -153,7 +154,7 @@ def Scope.hide(s: Scope, q: Maybe<&2, T.Quan>) -> Scope:
     case Scope{c, d, D, cols, self, empty, sub, kq, tags, dry, again, dead} None{}:
       Scope{c, d, U32.add(D, 1), cols, self, empty, sub, kq, tags, dry, again, dead}
     case Scope{c, d, +D, cols, self, empty, sub, kq, tags, dry, again, dead} Some{q}:
-      Scope{c, d, U32.add(D, 1), cols, self, empty, sub, T.Tab.put(T.Quan, kq, D, q), tags, dry, again, dead}
+      Scope{c, d, U32.add(D, 1), cols, self, empty, sub, Tr.Tree.add(T.Quan, kq, D, q), tags, dry, again, dead}
 
 # a binder of both
 def Scope.var(+s: Scope, A: Maybe<&2, T.Term>, q: Maybe<&2, T.Quan>) -> Scope:
@@ -201,12 +202,12 @@ def Known.move(m: Maybe<&2, Known>, a: U32, b: U32) -> Maybe<&2, Known>:
     case None{}:
       None{}
 
-def Knowns.move(c: T.Tab<Known>, +a: U32, +b: U32) -> T.Tab<Known>:
+def Knowns.move(c: Tr.Tree<Maybe<&2, Known>>, +a: U32, +b: U32) -> Tr.Tree<Maybe<&2, Known>>:
   match c:
-    case T.Tip{}:
-      T.Tip{}
-    case T.Bin{m, l, r}:
-      T.Bin{Known.move(m, a, b), Knowns.move(l, a, b), Knowns.move(r, a, b)}
+    case Tr.Tree.none{}:
+      Tr.Tree.none{}
+    case Tr.Tree.node{m, l, r}:
+      Tr.Tree.node{Known.move(m, a, b), Knowns.move(l, a, b), Knowns.move(r, a, b)}
 
 def Tags.move(ts: List<&2, U32>, +a: U32, +b: U32) -> List<&2, U32>:
   match ts:

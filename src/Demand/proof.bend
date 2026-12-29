@@ -29,6 +29,7 @@ import ../Solver/Core/proofs/hint_law.bend as Hi
 import ./graph.bend as G
 import ./impl.bend as Dm
 import ./spec.bend as Sp
+import ../Shared/tree.bend as Tr
 
 # Proofs of src/Demand/spec.bend
 # ==============================
@@ -177,7 +178,7 @@ def enq_step_valid(
   +v: U32,
   +u: U32,
   +rest: List<&2, U32>,
-  +seen: T.Tab<Bool>,
+  +seen: Tr.Tree<Maybe<&2, Bool>>,
   +back: List<&2, List<&2, U32>>,
   +adj: G.Adj(),
   +start: U32,
@@ -222,7 +223,7 @@ def bfs_of_enq(
   +path: List<&2, U32>,
   hm: {All.Rev(more, adj, start) == True{} : Bool},
   hb: {All.Rev(Enq.back(e), adj, start) == True{} : Bool},
-  ih: @s: T.Tab<Bool> -> @f: List<&2, List<&2, U32>> -> @b: List<&2, List<&2, U32>> ->
+  ih: @s: Tr.Tree<Maybe<&2, Bool>> -> @f: List<&2, List<&2, U32>> -> @b: List<&2, List<&2, U32>> ->
     {All.Rev(f, adj, start) == True{} : Bool} -> {All.Rev(b, adj, start) == True{} : Bool} ->
     {G.Path.bfs.go(p, adj, goal, s, f, b) == Some{path} : Maybe<&2, List<&2, U32>>} ->
     {Sp.Path.Valid(adj, start, goal, path) == True{} : Bool},
@@ -241,14 +242,14 @@ def bfs_expand_valid(
   +u: U32,
   +ehit: {hit == U32.is_eq(u, goal) : Bool},
   +rest: List<&2, U32>,
-  +seen: T.Tab<Bool>,
+  +seen: Tr.Tree<Maybe<&2, Bool>>,
   +more: List<&2, List<&2, U32>>,
   +back: List<&2, List<&2, U32>>,
   +path: List<&2, U32>,
   hp: {Rev.Valid(Con{u, rest}, adj, start) == True{} : Bool},
   hm: {All.Rev(more, adj, start) == True{} : Bool},
   hb: {All.Rev(back, adj, start) == True{} : Bool},
-  ih: @s: T.Tab<Bool> -> @f: List<&2, List<&2, U32>> -> @b: List<&2, List<&2, U32>> ->
+  ih: @s: Tr.Tree<Maybe<&2, Bool>> -> @f: List<&2, List<&2, U32>> -> @b: List<&2, List<&2, U32>> ->
     {All.Rev(f, adj, start) == True{} : Bool} -> {All.Rev(b, adj, start) == True{} : Bool} ->
     {G.Path.bfs.go(p, adj, goal, s, f, b) == Some{path} : Maybe<&2, List<&2, U32>>} ->
     {Sp.Path.Valid(adj, start, goal, path) == True{} : Bool},
@@ -260,7 +261,7 @@ def bfs_expand_valid(
       %ep : {Sp.Path.Valid(adj, start, goal, _) == True{} : Bool}
       rev_go_valid(rest, u, Nil{}, adj, start, goal, hp, Equal.sym(Bool, True{}, U32.is_eq(u, goal), ehit))
     case False{}:
-      +seen1 = T.Tab.put(Bool, seen, u, True{})
+      +seen1 = Tr.Tree.add(Bool, seen, u, True{})
       +e1 = G.Enq.all(G.Adj.get(adj, u), Con{u, rest}, G.Enq{seen1, back})
       +hb1 = enq_all_valid(G.Adj.get(adj, u), u, rest, G.Enq{seen1, back}, adj, start, all_has_refl(G.Adj.get(adj, u)), hp, hb)
       bfs_of_enq(e1, p, adj, start, goal, more, path, hm, hb1, ih, hres)
@@ -270,7 +271,7 @@ def bfs_valid(
   +adj: G.Adj(),
   +start: U32,
   +goal: U32,
-  +seen: T.Tab<Bool>,
+  +seen: Tr.Tree<Maybe<&2, Bool>>,
   front: List<&2, List<&2, U32>>,
   back: List<&2, List<&2, U32>>,
   +path: List<&2, U32>,
@@ -305,7 +306,7 @@ def bfs_start_valid(
   h: {G.Path.bfs(n, adj, start, goal) == Some{path} : Maybe<&2, List<&2, U32>>}
 ) -> {Sp.Path.Valid(adj, start, goal, path) == True{} : Bool}:
   +h0 = bool_and_mk(U32.is_eq(start, start), True{}, No.eq.same(start), {==})
-  bfs_valid(n, adj, start, goal, T.Tip{}, [[start]], Nil{}, path, h0, {==}, h)
+  bfs_valid(n, adj, start, goal, Tr.Tree.none{}, [[start]], Nil{}, path, h0, {==}, h)
 
 def Sp.why_path_is_valid(adj, start, goal, path, h):
   bfs_start_valid(G.Graph.fuel(), adj, start, goal, path, h)

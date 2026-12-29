@@ -52,3 +52,17 @@ def Tree.put(-A: Data, n: Nat, t: Tree<A>, +k: U32, +x: A, +z: A) -> Tree<A>:
 # t with x at k
 def Tree.set(-A: Data, t: Tree<A>, k: U32, x: A, z: A) -> Tree<A>:
   Tree.put(A, 33n, t, k, x, z)
+
+# Tables
+# ------
+#
+# A tree that says of each number whether it has something
+
+def Tree.get(-V: Data, t: Tree<Maybe<&2, V>>, k: U32) -> Maybe<&2, V>:
+  Tree.at(Maybe<&2, V>, t, k, None{})
+
+def Tree.add(-V: Data, t: Tree<Maybe<&2, V>>, k: U32, v: V) -> Tree<Maybe<&2, V>>:
+  Tree.set(Maybe<&2, V>, t, k, Some{v}, None{})
+
+def Tree.drop(-V: Data, t: Tree<Maybe<&2, V>>, k: U32) -> Tree<Maybe<&2, V>>:
+  Tree.set(Maybe<&2, V>, t, k, None{}, None{})

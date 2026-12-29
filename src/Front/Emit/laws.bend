@@ -7,6 +7,7 @@ import ./state.bend as S
 import ./solve.bend as Q
 import ./scope.bend as Sc
 import ../Eval/heap.bend as H
+import ../../Shared/tree.bend as Tr
 
 # Laws
 # ====
@@ -93,12 +94,12 @@ def Ker.runs(t: Kr.Ker, ks: List<&2, U32>) -> List<&2, U32>:
     case _:
       ks
 
-def Defs.bodies(ds: List<&2, Kr.Def>, t: T.Tab<Kr.Ker>) -> T.Tab<Kr.Ker>:
+def Defs.bodies(ds: List<&2, Kr.Def>, t: Tr.Tree<Maybe<&2, Kr.Ker>>) -> Tr.Tree<Maybe<&2, Kr.Ker>>:
   match ds:
     case Nil{}:
       t
     case Con{Kr.Def{k, _, v, _}, r}:
-      Defs.bodies(r, T.Tab.put(Kr.Ker, t, k, v))
+      Defs.bodies(r, Tr.Tree.add(Kr.Ker, t, k, v))
 
 def Body.runs(v: Maybe<&2, Kr.Ker>, ks: List<&2, U32>) -> List<&2, U32>:
   match v:
@@ -107,7 +108,7 @@ def Body.runs(v: Maybe<&2, Kr.Ker>, ks: List<&2, U32>) -> List<&2, U32>:
     case None{}:
       ks
 
-def Names.if(old: Bool, rest: Unit -> T.Tab<Bool>, more: Unit -> T.Tab<Bool>) -> T.Tab<Bool>:
+def Names.if(old: Bool, rest: Unit -> Tr.Tree<Maybe<&2, Bool>>, more: Unit -> Tr.Tree<Maybe<&2, Bool>>) -> Tr.Tree<Maybe<&2, Bool>>:
   match old:
     case True{}:
       rest(Unit{})
@@ -115,11 +116,11 @@ def Names.if(old: Bool, rest: Unit -> T.Tab<Bool>, more: Unit -> T.Tab<Bool>) ->
       more(Unit{})
 
 # seen, and the names that those of ks run, whose bodies are in t. n: more than all steps
-def Names.run(n: Nat, ks: List<&2, U32>, +t: T.Tab<Kr.Ker>, +seen: T.Tab<Bool>) -> T.Tab<Bool>:
+def Names.run(n: Nat, ks: List<&2, U32>, +t: Tr.Tree<Maybe<&2, Kr.Ker>>, +seen: Tr.Tree<Maybe<&2, Bool>>) -> Tr.Tree<Maybe<&2, Bool>>:
   match n ks:
     case 1n++p Con{+k, +r}:
-      Names.if(Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, k)), u => Names.run(p, r, t, seen),
-        u => Names.run(p, Body.runs(T.Tab.get(Kr.Ker, t, k), r), t, T.Tab.put(Bool, seen, k, True{})))
+      Names.if(Maybe.is_some(&2, Bool, Tr.Tree.get(Bool, seen, k)), u => Names.run(p, r, t, seen),
+        u => Names.run(p, Body.runs(Tr.Tree.get(Kr.Ker, t, k), r), t, Tr.Tree.add(Bool, seen, k, True{})))
     case _ _:
       seen
 
@@ -131,12 +132,12 @@ def Own.bad(o: Maybe<&2, Q.Own>) -> S.C(Unit):
     case _:
       S.C.out(Unit, "a def with no body")
 
-def Bares.need(ks: List<&2, U32>, +seen: T.Tab<Bool>) -> S.C(Unit):
+def Bares.need(ks: List<&2, U32>, +seen: Tr.Tree<Maybe<&2, Bool>>) -> S.C(Unit):
   match ks:
     case Nil{}:
       S.C.pure(Unit, Unit{})
     case Con{+k, r}:
-      S.C.if(Unit, Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, k)), u => S.C.bind(Maybe<&2, Q.Own>, Unit, S.C.owned(k), o => Own.bad(o)),
+      S.C.if(Unit, Maybe.is_some(&2, Bool, Tr.Tree.get(Bool, seen, k)), u => S.C.bind(Maybe<&2, Q.Own>, Unit, S.C.owned(k), o => Own.bad(o)),
         u => Bares.need(r, seen))
 
 # whether main, in the defs ds that went out, runs no def without a body
@@ -145,7 +146,7 @@ def Book.no_bare(+ds: List<&2, Kr.Def>) -> S.C(Unit):
     +ks : List<&2, U32> = Defs.bare(ds, Nil{})
     main : U32 <- S.C.name(X.Bytes.of("main"))
     S.C.if(Unit, List.is_empty(&2, U32, ks), u => S.C.pure(Unit, Unit{}),
-      u => Bares.need(ks, Names.run(1000000000n, [main], Defs.bodies(ds, T.Tip{}), T.Tip{})))
+      u => Bares.need(ks, Names.run(1000000000n, [main], Defs.bodies(ds, Tr.Tree.none{}), Tr.Tree.none{})))
 
 # The main of a module
 # --------------------

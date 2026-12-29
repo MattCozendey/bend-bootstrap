@@ -16,6 +16,7 @@ import ./parts.bend as P
 import ./solve.bend as Q
 import ./types.bend as Ty
 import ./firsts.bend as F
+import ../../Shared/tree.bend as Tr
 
 # The kernel's book
 # =================
@@ -594,7 +595,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
       do S.C<P.Res>:
         o : Kr.Ker <- P.got(Emit.go(p, Job.mat{x, A, gs, Nil{}, q, fs}, Sc.Scope.with_run(z, Bool.or(Sc.Scope.dry(s), Sc.Scope.again(s)), Sc.Scope.again(s))))
         +o : Kr.Ker = Kr.Ker.used(o)
-        +us : T.Tab<U32> = Kr.Ker.uses(o)
+        +us : Tr.Tree<Maybe<&2, U32>> = Kr.Ker.uses(o)
         cv : List<&2, U32> <- P.Ride.of(us, s)
         +cv : List<&2, U32> = cv
         S.C.if(P.Res, Sc.Scope.dry(s), u => P.ker(Kr.Ker.apps(P.Dry.args(U32.to_nat(Sc.Scope.D(s)), 0, us), Kr.Ker.efq{})),
@@ -1252,12 +1253,12 @@ def Const.name(n: Nat, +k: X.Bytes) -> S.C(U32):
 def Em.const(m: S.Em, k: U32) -> Maybe<&2, U32>:
   match m:
     case S.Em{_, _, _, _, _, _, _, _, cs, _}:
-      T.Tab.get(U32, cs, k)
+      Tr.Tree.get(U32, cs, k)
 
 def Em.with_const(m: S.Em, k: U32, c: U32) -> S.Em:
   match m:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
-      S.Em{out, nm, seen, todo, taken, gs, st, grew, T.Tab.put(U32, cs, k, c), fin}
+      S.Em{out, nm, seen, todo, taken, gs, st, grew, Tr.Tree.add(U32, cs, k, c), fin}
 
 def Term.lower_opt(m: Maybe<&2, T.Term>) -> S.C(Maybe<&2, T.Term>):
   match m:
@@ -1527,18 +1528,18 @@ def Roots.go(ks: List<&2, U32>, +i: U32, +fs: F.Firsts) -> S.C(Unit):
         Root.emit(k, i, fs)
         Roots.go(r, U32.add(i, 1), fs)
 
-def Keys.any(ks: List<&2, U32>, +nm: T.Tab<U32>) -> Bool:
+def Keys.any(ks: List<&2, U32>, +nm: Tr.Tree<Maybe<&2, U32>>) -> Bool:
   match ks:
     case Nil{}:
       False{}
     case Con{k, r}:
-      Bool.or(Maybe.is_some(&2, U32, T.Tab.get(U32, nm, k)), Keys.any(r, nm))
+      Bool.or(Maybe.is_some(&2, U32, Tr.Tree.get(U32, nm, k)), Keys.any(r, nm))
 
-def Groups.keys(t: T.Tab<S.Group>, +at: U32, +by: U32) -> List<&2, U32>:
+def Groups.keys(t: Tr.Tree<Maybe<&2, S.Group>>, +at: U32, +by: U32) -> List<&2, U32>:
   match t:
-    case T.Tip{}:
+    case Tr.Tree.none{}:
       Nil{}
-    case T.Bin{m, l, r}:
+    case Tr.Tree.node{m, l, r}:
       List.append(&2, U32, Bool.pick(List<&2, U32>, Maybe.is_some(&2, S.Group, m), [at], Nil{}),
         List.append(&2, U32, Groups.keys(l, U32.add(at, by), U32.add(by, by)), Groups.keys(r, U32.add(at, U32.add(by, by)), U32.add(by, by))))
 

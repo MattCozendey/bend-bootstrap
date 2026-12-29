@@ -7,6 +7,7 @@ import ../Eval/wnf.bend as W
 import ./kernel.bend as Kr
 import ./pack.bend as Pk
 import ./solve.bend as Q
+import ../../Shared/tree.bend as Tr
 
 # The state of the emission
 # =========================
@@ -29,13 +30,13 @@ type Item is Data:
 # was out already has a new member; cs: the constants of templates, by place and type; fin: whether a type has
 # a finite long form
 type Em is Data:
-  Em{out: List<&2, Pk.Def>, nm: T.Tab<U32>, seen: T.Tab<Bool>, todo: List<&2, Item>, taken: T.Tab<Bool>,
-    gs: T.Tab<Group>, st: List<&2, Item>, grew: Bool, cs: T.Tab<U32>, fin: T.Tab<Bool>}
+  Em{out: List<&2, Pk.Def>, nm: Tr.Tree<Maybe<&2, U32>>, seen: Tr.Tree<Maybe<&2, Bool>>, todo: List<&2, Item>, taken: Tr.Tree<Maybe<&2, Bool>>,
+    gs: Tr.Tree<Maybe<&2, Group>>, st: List<&2, Item>, grew: Bool, cs: Tr.Tree<Maybe<&2, U32>>, fin: Tr.Tree<Maybe<&2, Bool>>}
 
 # now, model: what of the book shows (Eval/wnf.bend); said: whether each type that the source wrote goes out, so that the solver
 # judges it. Without it, those go out that the kernel needs, as in a book of `bend -o`
 type St is Data:
-  St{h: H.Heap, bk: T.Book, ns: X.Names, now: U32, model: Bool, said: Bool, em: Em, tt: T.Tab<U32>}
+  St{h: H.Heap, bk: T.Book, ns: X.Names, now: U32, model: Bool, said: Bool, em: Em, tt: Tr.Tree<Maybe<&2, U32>>}
 
 type Exn is Data:
   # the def k is refused
@@ -165,7 +166,7 @@ def St.said(s: St) -> Bool:
       said
 
 # the kernel's names that ../items.bend's Name.tt gave, by the names of the source
-def St.tt(s: St) -> T.Tab<U32>:
+def St.tt(s: St) -> Tr.Tree<Maybe<&2, U32>>:
   match s:
     case St{_, _, _, _, _, _, _, tt}:
       tt
@@ -173,7 +174,7 @@ def St.tt(s: St) -> T.Tab<U32>:
 def St.with_tt(s: St, k: U32, j: U32) -> St:
   match s:
     case St{h, bk, ns, now, model, said, em, tt}:
-      St{h, bk, ns, now, model, said, em, T.Tab.put(U32, tt, k, j)}
+      St{h, bk, ns, now, model, said, em, Tr.Tree.add(U32, tt, k, j)}
 
 def St.with_heap(s: St, h: H.Heap) -> St:
   match s:
@@ -622,20 +623,20 @@ def B.y() -> U32: 4294967283
 def B.t() -> U32: 4294967284
 
 def Em.empty() -> Em:
-  Em{Nil{}, T.Tip{}, T.Tip{}, Nil{}, T.Tip{}, T.Tip{}, Nil{}, False{}, T.Tip{}, T.Tip{}}
+  Em{Nil{}, Tr.Tree.none{}, Tr.Tree.none{}, Nil{}, Tr.Tree.none{}, Tr.Tree.none{}, Nil{}, False{}, Tr.Tree.none{}, Tr.Tree.none{}}
 
 # drop book and emission tables once only names are needed (commands U, C, R)
 def St.only_names(s: St) -> St:
   match s:
     case St{_, _, ns, _, _, said, _, _}:
-      St{H.Heap.first, T.Book{T.Tip{}, T.Tip{}, Nil{}, 0}, ns, 0, False{}, said, Em.empty, T.Tip{}}
+      St{H.Heap.first, T.Book{Tr.Tree.none{}, Tr.Tree.none{}, Nil{}, 0}, ns, 0, False{}, said, Em.empty, Tr.Tree.none{}}
 
 # keep book and names, drop emission tables and heap (commands M, S, B)
 def St.clean(s: St) -> St:
   match s:
     case St{_, bk, ns, now, model, said, _, _}:
-      St{H.Heap.first, bk, ns, now, model, said, Em.empty, T.Tip{}}
+      St{H.Heap.first, bk, ns, now, model, said, Em.empty, Tr.Tree.none{}}
 
 # the state that the emission of the book bk begins with
 def St.first(bk: T.Book, ns: X.Names, said: Bool) -> St:
-  St{H.Heap.first, bk, ns, 4294967295, False{}, said, Em.empty, T.Tip{}}
+  St{H.Heap.first, bk, ns, 4294967295, False{}, said, Em.empty, Tr.Tree.none{}}

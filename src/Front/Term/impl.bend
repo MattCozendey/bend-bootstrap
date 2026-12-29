@@ -1,4 +1,5 @@
 import Base
+import ../../Shared/tree.bend as Tr
 
 # Terms
 # =====
@@ -377,63 +378,6 @@ def Env.bind(i: U32, x: Term, e: Term) -> Term:
 def Term.at(i: U32, x: Term, e: Term, f: Term) -> Term:
   Term.with(Env.bind(i, x, e), f)
 
-# Tables
-# ------
-
-# a map from numbers: the number 0 is at the top, and the lowest bit of k - 1 says where k is
-type Tab<-V: Data> is Data:
-  Tip{}
-  Bin{v: Maybe<&2, V>, l: Tab<V>, r: Tab<V>}
-
-def Tab.get.if(-V: Data, zero: Bool, odd: Bool, v: Maybe<&2, V>, l: Unit -> Maybe<&2, V>, r: Unit -> Maybe<&2, V>) -> Maybe<&2, V>:
-  match zero odd:
-    case True{} _:
-      v
-    case False{} True{}:
-      r(Unit{})
-    case False{} False{}:
-      l(Unit{})
-
-def Tab.get(-V: Data, t: Tab<V>, +k: U32) -> Maybe<&2, V>:
-  match t:
-    case Tip{}:
-      None{}
-    case Bin{v, l, r}:
-      +j = U32.sub(k, 1)
-      Tab.get.if(V, U32.is_zero(k), U32.is_eq(U32.and(j, 1), 1), v, u => Tab.get(V, l, U32.shr(j)), u => Tab.get(V, r, U32.shr(j)))
-
-def Tab.set.if(-V: Data, zero: Bool, odd: Bool, v: Unit -> Tab<V>, l: Unit -> Tab<V>, r: Unit -> Tab<V>) -> Tab<V>:
-  match zero odd:
-    case True{} _:
-      v(Unit{})
-    case False{} True{}:
-      r(Unit{})
-    case False{} False{}:
-      l(Unit{})
-
-# n: more than the bits of k
-def Tab.set.go(-V: Data, n: Nat, t: Tab<V>, +k: U32, +x: Maybe<&2, V>) -> Tab<V>:
-  match n t:
-    case 0n t:
-      t
-    case 1n+p Tip{}:
-      +j = U32.sub(k, 1)
-      +q = p
-      Tab.set.if(V, U32.is_zero(k), U32.is_eq(U32.and(j, 1), 1),
-        u => Bin{x, Tip{}, Tip{}},
-        u => Bin{None{}, Tab.set.go(V, q, Tip{}, U32.shr(j), x), Tip{}},
-        u => Bin{None{}, Tip{}, Tab.set.go(V, q, Tip{}, U32.shr(j), x)})
-    case 1n+p Bin{+v, +l, +r}:
-      +j = U32.sub(k, 1)
-      +q = p
-      Tab.set.if(V, U32.is_zero(k), U32.is_eq(U32.and(j, 1), 1),
-        u => Bin{x, l, r},
-        u => Bin{v, Tab.set.go(V, q, l, U32.shr(j), x), r},
-        u => Bin{v, l, Tab.set.go(V, q, r, U32.shr(j), x)})
-
-def Tab.put(-V: Data, t: Tab<V>, k: U32, x: V) -> Tab<V>:
-  Tab.set.go(V, 34n, t, k, Some{x})
-
 # Terms that stay
 # ---------------
 
@@ -499,7 +443,7 @@ type Own is Data:
 
 # order: the declarations, the last one first; n: how many
 type Book is Data:
-  Book{ts: Tab<Tld>, cs: Tab<Own>, order: List<&2, U32>, n: U32}
+  Book{ts: Tr.Tree<Maybe<&2, Tld>>, cs: Tr.Tree<Maybe<&2, Own>>, order: List<&2, U32>, n: U32}
 
 def Con.tight(c: Con) -> Con:
   match c:

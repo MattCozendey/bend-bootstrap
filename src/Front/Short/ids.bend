@@ -5,6 +5,7 @@ import ../Text/impl.bend as X
 import ../Emit/kernel.bend as Kr
 import ../Emit/pack.bend as Pk
 import ./impl.bend as Sh
+import ../../Shared/tree.bend as Tr
 
 # Short, from the numbers of names
 # ================================
@@ -16,7 +17,7 @@ import ./impl.bend as Sh
 # ids: the place of each name in the table, by its number among the names; n: how many names there are; ks: their numbers, the
 # last one first. out: the packed bytes after them
 type St is Data:
-  St{ids: T.Tab<U32>, n: U32, ks: List<&2, U32>, out: Pk.Buf}
+  St{ids: Tr.Tree<Maybe<&2, U32>>, n: U32, ks: List<&2, U32>, out: Pk.Buf}
 
 def St.kind(b: U32, s: St) -> St:
   match s:
@@ -41,12 +42,12 @@ def St.name.if(old: Maybe<&2, U32>, +k: U32, s: St) -> St:
     case Some{i} s:
       St.num(i, s)
     case None{} St{ids, +n, ks, out}:
-      St{T.Tab.put(U32, ids, k, n), U32.add(n, 1), Con{k, ks}, Pk.Buf.num(n, out)}
+      St{Tr.Tree.add(U32, ids, k, n), U32.add(n, 1), Con{k, ks}, Pk.Buf.num(n, out)}
 
 def St.name(+k: U32, +s: St) -> St:
   match s:
     case St{ids, _, _, _}:
-      St.name.if(T.Tab.get(U32, ids, k), k, s)
+      St.name.if(Tr.Tree.get(U32, ids, k), k, s)
 
 def St.names(ks: List<&2, U32>, s: St) -> St:
   match ks:
@@ -64,30 +65,30 @@ def Index.of(at: Maybe<&2, U32>, d: U32) -> U32:
       0
 
 # Short.term of Kr.Ker.book(t, ns, e, d)
-def Ids.term(t: Kr.Ker, +e: T.Tab<U32>, +d: U32, s: St) -> St:
+def Ids.term(t: Kr.Ker, +e: Tr.Tree<Maybe<&2, U32>>, +d: U32, s: St) -> St:
   match t:
     case Kr.Ker.use{_, x}:
       Ids.term(x, e, d, s)
     case Kr.Ker.var{l}:
-      St.kind(0, St.num(Index.of(T.Tab.get(U32, e, l), d), s))
+      St.kind(0, St.num(Index.of(Tr.Tree.get(U32, e, l), d), s))
     case Kr.Ker.ref{k}:
       St.kind(1, St.name(k, s))
     case Kr.Ker.ann{x, X}:
       St.kind(2, Ids.term(x, e, d, Ids.term(X, e, d, s)))
     case Kr.Ker.let{q, l, v, f}:
-      St.quan(3, q, Ids.term(v, e, d, Ids.term(f, T.Tab.put(U32, e, l, d), U32.add(d, 1), s)))
+      St.quan(3, q, Ids.term(v, e, d, Ids.term(f, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), s)))
     case Kr.Ker.typ{q}:
       St.kind(4, Ids.term(q, e, d, s))
     case Kr.Ker.min{a, b}:
       St.kind(5, Ids.term(a, e, d, Ids.term(b, e, d, s)))
     case Kr.Ker.all{q, l, A, B}:
-      St.quan(6, q, Ids.term(A, e, d, Ids.term(B, T.Tab.put(U32, e, l, d), U32.add(d, 1), s)))
+      St.quan(6, q, Ids.term(A, e, d, Ids.term(B, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), s)))
     case Kr.Ker.lam{q, l, f}:
-      St.quan(7, q, Ids.term(f, T.Tab.put(U32, e, l, d), U32.add(d, 1), s))
+      St.quan(7, q, Ids.term(f, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), s))
     case Kr.Ker.app{q, f, x}:
       St.quan(8, q, Ids.term(f, e, d, Ids.term(x, e, d, s)))
     case Kr.Ker.sig{q, l, A, B}:
-      St.quan(9, q, Ids.term(A, e, d, Ids.term(B, T.Tab.put(U32, e, l, d), U32.add(d, 1), s)))
+      St.quan(9, q, Ids.term(A, e, d, Ids.term(B, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), s)))
     case Kr.Ker.tup{q, a, b}:
       St.quan(10, q, Ids.term(a, e, d, Ids.term(b, e, d, s)))
     case Kr.Ker.prj{h}:
@@ -105,7 +106,7 @@ def Ids.term(t: Kr.Ker, +e: T.Tab<U32>, +d: U32, s: St) -> St:
     case Kr.Ker.rfl{}:
       St.kind(17, s)
     case Kr.Ker.rwt{a, +l, P, f}:
-      St.kind(18, Ids.term(a, e, d, Ids.term(P, T.Tab.put(U32, T.Tab.put(U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2),
+      St.kind(18, Ids.term(a, e, d, Ids.term(P, Tr.Tree.add(U32, Tr.Tree.add(U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2),
         Ids.term(f, e, d, s))))
 
 # Short.defs of the defs ds, the first one first, as Kr.Defs.book gives them
@@ -114,7 +115,7 @@ def Ids.defs(ds: List<&2, Kr.Def>, s: St) -> St:
     case Nil{}:
       s
     case Con{Kr.Def{k, A, v, o}, more}:
-      Ids.defs(more, St.kind(Sh.Def.kind(o), St.name(k, Ids.term(A, T.Tip{}, 0, Ids.term(v, T.Tip{}, 0, s)))))
+      Ids.defs(more, St.kind(Sh.Def.kind(o), St.name(k, Ids.term(A, Tr.Tree.none{}, 0, Ids.term(v, Tr.Tree.none{}, 0, s)))))
 
 # Streaming scan of packed kernel terms (Pk.Ker) directly into Short bytes
 # ------------------------------------------------------------------------
@@ -189,8 +190,8 @@ def St.bytes(s: St, +ns: X.Names) -> Sh.Bytes():
 
 # Short.book(Kr.Defs.book(ds, ns, Nil{})), where ds has its last def first
 def Ids.book(ds: List<&2, Kr.Def>, +ns: X.Names) -> Sh.Bytes():
-  St.bytes(Ids.defs(List.reverse(&2, Kr.Def, ds), St{T.Tip{}, 0, Nil{}, Pk.Buf.empty}), ns)
+  St.bytes(Ids.defs(List.reverse(&2, Kr.Def, ds), St{Tr.Tree.none{}, 0, Nil{}, Pk.Buf.empty}), ns)
 
 # the same directly from packed defs (Pk.Def), avoiding Kr.Def materialization
 def Ids.book_packed(ds: List<&2, Pk.Def>, +ns: X.Names) -> Sh.Bytes():
-  St.bytes(Ids.defs_packed(List.reverse(&2, Pk.Def, ds), St{T.Tip{}, 0, Nil{}, Pk.Buf.empty}), ns)
+  St.bytes(Ids.defs_packed(List.reverse(&2, Pk.Def, ds), St{Tr.Tree.none{}, 0, Nil{}, Pk.Buf.empty}), ns)

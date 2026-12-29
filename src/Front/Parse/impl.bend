@@ -6,6 +6,7 @@ import ./state.bend as S
 import ./flat.bend as F
 import ./parse.bend as U
 import ./grammar.bend as G
+import ../../Shared/tree.bend as Tr
 
 # Declarations
 # ============
@@ -118,7 +119,7 @@ def Tld.placed(t: T.Tld, at: U32) -> T.Tld:
 def Book.end(b: T.Book, +k: U32, t: T.Tld) -> T.Book:
   match b:
     case T.Book{ts, cs, o, +n}:
-      T.Book{T.Tab.put(T.Tld, ts, k, T.Tld.tight(Tld.placed(t, n))), cs, Con{k, o}, U32.add(n, 1)}
+      T.Book{Tr.Tree.add(T.Tld, ts, k, T.Tld.tight(Tld.placed(t, n))), cs, Con{k, o}, U32.add(n, 1)}
 
 def P.declare(k: U32, t: T.Tld) -> S.P(Unit):
   do S.P<Unit>:
@@ -250,7 +251,7 @@ def P.ctrs(n: Nat, +d: U32, +ps: T.Term) -> S.P(List<&2, T.Con>):
           nm : U32 <- S.P.name
           +k : U32 <- S.P.new(nm, True{})
           S.P.eat("{")
-          sc : T.Tab<U32> <- S.P.scope
+          sc : Tr.Tree<Maybe<&2, U32>> <- S.P.scope
           +fs : T.Term <- P.params("}", False{}, True{})
           S.P.rescope(sc)
           b : T.Book <- S.P.book
@@ -296,7 +297,7 @@ def P.clauses(n: Nat, +tilde: Bool) -> S.P(T.Term):
           +A : T.Term <- G.P.term
           where_ : Bool <- S.P.word("where")
           X : T.Term <- S.P.if(T.Term, where_, u => do S.P<T.Term>:
-            sc : T.Tab<U32> <- S.P.scope
+            sc : Tr.Tree<Maybe<&2, U32>> <- S.P.scope
             +j : U32 <- S.P.open(k)
             w : T.Term <- G.P.term
             S.P.rescope(sc)
@@ -371,7 +372,7 @@ def P.decls(n: Nat) -> S.P(Unit):
 
 # the world after the file at c
 def File.parse(c: X.Cur, w: S.World) -> S.Out<Unit>:
-  P.decls(1000000000n)(S.State{c, T.Tip{}, 0, T.Tip{}, w})
+  P.decls(1000000000n)(S.State{c, Tr.Tree.none{}, 0, Tr.Tree.none{}, w})
 
 # to the byte to, where an item begins
 def P.jump.to(+to: U32, +s: S.State) -> S.Out<Unit>:
@@ -395,4 +396,4 @@ def P.decls.only(n: Nat, ats: List<&2, U32>) -> S.P(Unit):
 
 # the world after the items of the file at c that begin at the bytes ats
 def File.parse.only(c: X.Cur, w: S.World, ats: List<&2, U32>) -> S.Out<Unit>:
-  P.decls.only(1000000000n, ats)(S.State{c, T.Tip{}, 0, T.Tip{}, w})
+  P.decls.only(1000000000n, ats)(S.State{c, Tr.Tree.none{}, 0, Tr.Tree.none{}, w})

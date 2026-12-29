@@ -5,6 +5,7 @@ import ../Eval/key.bend as K
 import ./state.bend as S
 import ./data.bend as C
 import ./items.bend as I
+import ../../Shared/tree.bend as Tr
 
 # The first instances
 # ===================
@@ -20,23 +21,23 @@ type Call is Data:
 
 # ins: the arguments of each template's instances, the last one first; seen: the keys of the instances
 type Firsts is Data:
-  Firsts{ins: T.Tab<List<&2, T.Term>>, seen: T.Tab<Bool>}
+  Firsts{ins: Tr.Tree<Maybe<&2, List<&2, T.Term>>>, seen: Tr.Tree<Maybe<&2, Bool>>}
 
 def Firsts.of(f: Firsts, k: U32) -> List<&2, T.Term>:
   match f:
     case Firsts{ins, _}:
-      List.reverse(&2, T.Term, Maybe.default(&2, List<&2, T.Term>, T.Tab.get(List<&2, T.Term>, ins, k), Nil{}))
+      List.reverse(&2, T.Term, Maybe.default(&2, List<&2, T.Term>, Tr.Tree.get(List<&2, T.Term>, ins, k), Nil{}))
 
 def Firsts.add(f: Firsts, +k: U32, xs: T.Term, key: U32) -> Firsts:
   match f:
     case Firsts{+ins, seen}:
-      Firsts{T.Tab.put(List<&2, T.Term>, ins, k, Con{xs, Maybe.default(&2, List<&2, T.Term>, T.Tab.get(List<&2, T.Term>, ins, k), Nil{})}),
-        T.Tab.put(Bool, seen, key, True{})}
+      Firsts{Tr.Tree.add(List<&2, T.Term>, ins, k, Con{xs, Maybe.default(&2, List<&2, T.Term>, Tr.Tree.get(List<&2, T.Term>, ins, k), Nil{})}),
+        Tr.Tree.add(Bool, seen, key, True{})}
 
 def Firsts.has(f: Firsts, key: U32) -> Bool:
   match f:
     case Firsts{_, seen}:
-      Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, key))
+      Maybe.is_some(&2, Bool, Tr.Tree.get(Bool, seen, key))
 
 # The calls that run
 # ------------------
@@ -170,7 +171,7 @@ def Firsts.go(ks: List<&2, U32>, +i: U32, +bk: T.Book, +f: Firsts) -> S.C(Firsts
         Firsts.go(r, U32.add(i, 1), bk, g)
 
 def Firsts.of_book(+bk: T.Book) -> S.C(Firsts):
-  Firsts.go(T.Book.names(bk), 0, bk, Firsts{T.Tip{}, T.Tip{}})
+  Firsts.go(T.Book.names(bk), 0, bk, Firsts{Tr.Tree.none{}, Tr.Tree.none{}})
 
 # Arguments that fit
 # ------------------

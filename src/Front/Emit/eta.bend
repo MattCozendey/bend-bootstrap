@@ -7,6 +7,7 @@ import ../Eval/heap.bend as H
 import ../Eval/key.bend as K
 import ./state.bend as S
 import ./scope.bend as Sc
+import ../../Shared/tree.bend as Tr
 
 # Long forms
 # ==========
@@ -299,12 +300,12 @@ def Ups.grew(us: List<&2, Up>, +c: Up) -> Bool:
 def Fin.get(m: S.Em, k: U32) -> Maybe<&2, Bool>:
   match m:
     case S.Em{_, _, _, _, _, _, _, _, _, fin}:
-      T.Tab.get(Bool, fin, k)
+      Tr.Tree.get(Bool, fin, k)
 
 def Fin.put(m: S.Em, k: U32, b: Bool) -> S.Em:
   match m:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
-      S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, T.Tab.put(Bool, fin, k, b)}
+      S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, Tr.Tree.add(Bool, fin, k, b)}
 
 def Fin.say(k: U32, +b: Bool) -> S.C(Bool):
   S.C.bind(Unit, Bool, S.C.step(+s => S.St.with_em(s, Fin.put(S.St.em(s), k, b))), u => S.C.pure(Bool, b))

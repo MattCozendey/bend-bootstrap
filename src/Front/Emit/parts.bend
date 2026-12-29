@@ -11,6 +11,7 @@ import ./scope.bend as Sc
 import ./eta.bend as Et
 import ./model.bend as M
 import ./items.bend as I
+import ../../Shared/tree.bend as Tr
 
 # Parts of the emission
 # =====================
@@ -338,8 +339,8 @@ def Copy.of(F: T.Term, x: T.Term, +f: S.Fun, +s: Sc.Scope) -> S.C(T.Term):
 #
 # A variable that both arms of a match use goes into them as an argument.
 
-def Level.has(+us: T.Tab<U32>, l: U32) -> Bool:
-  Maybe.is_some(&2, U32, T.Tab.get(U32, us, l))
+def Level.has(+us: Tr.Tree<Maybe<&2, U32>>, l: U32) -> Bool:
+  Maybe.is_some(&2, U32, Tr.Tree.get(U32, us, l))
 
 def Ker.is_level(v: Kr.Ker, l: U32) -> Bool:
   match v:
@@ -373,7 +374,7 @@ def Quan.is_one(m: Maybe<&2, T.Quan>) -> Bool:
       False{}
 
 # those of n levels, from l on, that are used twice, and that no binder may copy
-def Ride.first(n: Nat, +l: U32, +us: T.Tab<U32>, +s: Sc.Scope) -> S.C(List<&2, U32>):
+def Ride.first(n: Nat, +l: U32, +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(List<&2, U32>):
   match n:
     case 0n:
       S.C.pure(List<&2, U32>, Nil{})
@@ -394,11 +395,11 @@ def Ride.tags(ls: List<&2, U32>, +tags: List<&2, U32>, acc: List<&2, U32>) -> Li
         Bool.pick(List<&2, U32>, Bool.and(Bool.not(U32.is_zero(l)), C.U32s.has(tags, U32.sub(l, 1))), [U32.sub(l, 1), l], [l])), acc))
 
 # the levels that o names
-def Levels.of(t: T.Tab<U32>, +at: U32, +by: U32) -> List<&2, U32>:
+def Levels.of(t: Tr.Tree<Maybe<&2, U32>>, +at: U32, +by: U32) -> List<&2, U32>:
   match t:
-    case T.Tip{}:
+    case Tr.Tree.none{}:
       Nil{}
-    case T.Bin{m, l, r}:
+    case Tr.Tree.node{m, l, r}:
       List.append(&2, U32, Bool.pick(List<&2, U32>, Maybe.is_some(&2, U32, m), [at], Nil{}),
         List.append(&2, U32, Levels.of(l, U32.add(at, by), U32.add(by, by)), Levels.of(r, U32.add(at, U32.add(by, by)), U32.add(by, by))))
 
@@ -412,7 +413,7 @@ def Levels.any_in(ls: List<&2, U32>, +ks: List<&2, U32>) -> Bool:
     case Con{l, r}:
       Bool.or(C.U32s.has(ks, l), Levels.any_in(r, ks))
 
-def Levels.any_used(ls: List<&2, U32>, +us: T.Tab<U32>) -> Bool:
+def Levels.any_used(ls: List<&2, U32>, +us: Tr.Tree<Maybe<&2, U32>>) -> Bool:
   match ls:
     case Nil{}:
       False{}
@@ -477,14 +478,14 @@ def Ride.typed(A: Maybe<&2, T.Term>, js: List<&2, U32>, d: U32) -> S.C(Bool):
       S.C.pure(Bool, False{})
 
 # vs, with the variable i when it is used and its type names one of them
-def Ride.more(+i: U32, +vs: List<&2, U32>, +us: T.Tab<U32>, +s: Sc.Scope) -> S.C(List<&2, U32>):
+def Ride.more(+i: U32, +vs: List<&2, U32>, +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(List<&2, U32>):
   +k = Sc.Scope.known(s, i)
   +ls = Levels.without(Known.levels(k), vs)
   do S.C<List<&2, U32>>:
     hit : Bool <- S.C.if(Bool, Levels.any_used(ls, us), u => Ride.typed(Known.type(k), Ride.vars(U32.to_nat(i), vs, s), Sc.Scope.d(s)), u => S.C.pure(Bool, False{}))
     return List.append(&2, U32, vs, Bool.pick(List<&2, U32>, hit, ls, Nil{}))
 
-def Ride.mores(n: Nat, +i: U32, +vs: List<&2, U32>, +us: T.Tab<U32>, +s: Sc.Scope) -> S.C(List<&2, U32>):
+def Ride.mores(n: Nat, +i: U32, +vs: List<&2, U32>, +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(List<&2, U32>):
   match n:
     case 0n:
       S.C.pure(List<&2, U32>, vs)
@@ -507,7 +508,7 @@ def U32s.sort(ks: List<&2, U32>) -> List<&2, U32>:
       U32s.insert(U32s.sort(r), k)
 
 # the levels that ride into the arms of a match with the uses us
-def Ride.of(+us: T.Tab<U32>, +s: Sc.Scope) -> S.C(List<&2, U32>):
+def Ride.of(+us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(List<&2, U32>):
   do S.C<List<&2, U32>>:
     a : List<&2, U32> <- Ride.first(U32.to_nat(Sc.Scope.D(s)), 0, us, s)
     b : List<&2, U32> <- Ride.mores(U32.to_nat(Sc.Scope.d(s)), 0, Ride.tags(a, Sc.Scope.tags(s), Nil{}), us, s)
@@ -517,7 +518,7 @@ def Quan.used(n: U32) -> T.Quan:
   Bool.pick(T.Quan, U32.is_zero(n), T.Q0{}, T.Q1{})
 
 # those of n levels, from l on, that are used, as arguments
-def Dry.args(n: Nat, +l: U32, +us: T.Tab<U32>) -> List<&2, Kr.Ker.Arg>:
+def Dry.args(n: Nat, +l: U32, +us: Tr.Tree<Maybe<&2, U32>>) -> List<&2, Kr.Ker.Arg>:
   match n:
     case 0n:
       Nil{}

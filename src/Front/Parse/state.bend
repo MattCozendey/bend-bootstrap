@@ -3,6 +3,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Compiler/Names/impl.bend as Nm
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
+import ../../Shared/tree.bend as Tr
 
 # The state of the parser
 # =======================
@@ -14,12 +15,12 @@ type Alias is Data:
   Alias{k: X.Bytes, ns: X.Bytes}
 
 type World is Data:
-  World{ns: X.Names, bk: T.Book, own: X.Bytes, al: List<&2, Alias>, over: Bool, qm: T.Tab<Maybe<&2, U32>>}
+  World{ns: X.Names, bk: T.Book, own: X.Bytes, al: List<&2, Alias>, over: Bool, qm: Tr.Tree<Maybe<&2, Maybe<&2, U32>>>}
 
 # c: the place; sc: the binder that each name in scope stands for; fr: the number of the next binder; an: the
 # places where a ":" ends a statement, found by a try that failed
 type State is Data:
-  State{c: X.Cur, sc: T.Tab<U32>, fr: U32, an: T.Tab<Bool>, w: World}
+  State{c: X.Cur, sc: Tr.Tree<Maybe<&2, U32>>, fr: U32, an: Tr.Tree<Maybe<&2, Bool>>, w: World}
 
 type Out<-A: Data> is Data:
   Got{s: State, a: A}
@@ -106,21 +107,21 @@ def P.need(c: Bool, why: String) -> P(Unit):
     case False{}:
       P.fail(Unit, why)
 
-def State.scope(s: State) -> T.Tab<U32>:
+def State.scope(s: State) -> Tr.Tree<Maybe<&2, U32>>:
   match s:
     case State{_, sc, _, _, _}:
       sc
 
-def State.rescope(s: State, sc: T.Tab<U32>) -> State:
+def State.rescope(s: State, sc: Tr.Tree<Maybe<&2, U32>>) -> State:
   match s:
     case State{c, _, fr, an, w}:
       State{c, sc, fr, an, w}
 
 # the names in scope; and back to those of before
-def P.scope() -> P(T.Tab<U32>):
+def P.scope() -> P(Tr.Tree<Maybe<&2, U32>>):
   +s => Got{s, State.scope(s)}
 
-def P.rescope(sc: T.Tab<U32>) -> P(Unit):
+def P.rescope(sc: Tr.Tree<Maybe<&2, U32>>) -> P(Unit):
   s => Got{State.rescope(s, sc), Unit{}}
 
 def State.fresh(s: State) -> Out<U32>:
@@ -132,7 +133,7 @@ def P.fresh() -> P(U32):
   s => State.fresh(s)
 
 def P.push(k: U32, i: U32) -> P(Unit):
-  +s => Got{State.rescope(s, T.Tab.put(U32, State.scope(s), k, i)), Unit{}}
+  +s => Got{State.rescope(s, Tr.Tree.add(U32, State.scope(s), k, i)), Unit{}}
 
 # a new binder of the name k
 def P.open(+k: U32) -> P(U32):
@@ -144,7 +145,7 @@ def P.open(+k: U32) -> P(U32):
 def State.marked(s: State, at: U32) -> Bool:
   match s:
     case State{_, _, _, an, _}:
-      Maybe.is_some(&2, Bool, T.Tab.get(Bool, an, at))
+      Maybe.is_some(&2, Bool, Tr.Tree.get(Bool, an, at))
 
 def P.marked(at: U32) -> P(Bool):
   +s => Got{s, State.marked(s, at)}
@@ -153,7 +154,7 @@ def P.marked(at: U32) -> P(Bool):
 def State.back(s: State, +c: X.Cur) -> State:
   match s:
     case State{_, sc, fr, an, w}:
-      State{c, sc, fr, T.Tab.put(Bool, an, X.Cur.at(c), True{}), w}
+      State{c, sc, fr, Tr.Tree.add(Bool, an, X.Cur.at(c), True{}), w}
 
 def P.back(c: X.Cur) -> P(Unit):
   s => Got{State.back(s, c), Unit{}}
@@ -306,7 +307,7 @@ def World.qual(w: World, k: X.Bytes) -> X.Bytes:
 # qm has, for the number of a name k of the source, the number of k in the namespace of the file, or that it has none yet.
 # The front end names k so only where it declares it and where it picks it (P.new, P.own.got), so qm stays right for the file
 
-def World.qm(w: World) -> T.Tab<Maybe<&2, U32>>:
+def World.qm(w: World) -> Tr.Tree<Maybe<&2, Maybe<&2, U32>>>:
   match w:
     case World{_, _, _, _, _, qm}:
       qm
@@ -314,7 +315,7 @@ def World.qm(w: World) -> T.Tab<Maybe<&2, U32>>:
 def World.qm.put(w: World, +k: U32, m: Maybe<&2, U32>) -> World:
   match w:
     case World{ns, bk, own, al, over, qm}:
-      World{ns, bk, own, al, over, T.Tab.put(Maybe<&2, U32>, qm, k, m)}
+      World{ns, bk, own, al, over, Tr.Tree.add(Maybe<&2, U32>, qm, k, m)}
 
 def P.qual.at(got: Maybe<&2, Maybe<&2, U32>>, +k: U32, +t: X.Bytes, +s: State) -> Out<Maybe<&2, U32>>:
   match got:
@@ -327,7 +328,7 @@ def P.qual.at(got: Maybe<&2, Maybe<&2, U32>>, +k: U32, +t: X.Bytes, +s: State) -
 
 # the number of the name t, whose number is k, in the namespace of the file
 def P.qual(+k: U32, +t: X.Bytes) -> P(Maybe<&2, U32>):
-  +s => P.qual.at(T.Tab.get(Maybe<&2, U32>, World.qm(State.world(s)), k), k, t, s)
+  +s => P.qual.at(Tr.Tree.get(Maybe<&2, U32>, World.qm(State.world(s)), k), k, t, s)
 
 # k, in the namespace of the file, has the number i
 def P.qual.set(+k: U32, +i: U32) -> P(U32):
@@ -482,7 +483,7 @@ def P.name() -> P(U32):
 def State.reset(s: State) -> State:
   match s:
     case State{c, _, _, _, w}:
-      State{c, T.Tip{}, 0, T.Tip{}, w}
+      State{c, Tr.Tree.none{}, 0, Tr.Tree.none{}, w}
 
 def P.reset() -> P(Unit):
   s => Got{State.reset(s), Unit{}}
