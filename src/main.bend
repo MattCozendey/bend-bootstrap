@@ -22,6 +22,7 @@
 import Base
 import ./Compiler/Wasm/impl.bend as C
 import ./Compiler/Wasm/proof.bend as P
+import ./Compiler/Spirv/proof.bend as SpirvProof
 import ./Compiler/Wasm/Build/proof.bend as BuildProof
 import ./Compiler/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
