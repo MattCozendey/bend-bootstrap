@@ -3,6 +3,15 @@
 You are the new orchestrator. This file is all that you need to continue. Read it in full, then `AGENTS.md`
 (it reigns), then `README.md`. Base of the work: `44b0df73`. Nothing is pushed. There is no PR.
 
+## 0. Before anything else
+
+1. **Start a NEW branch from this one. Never commit to `feature/refactor`.** The user may want the old orchestrator to continue
+   there from where it stopped, so that branch must stay as it is:
+   `git switch feature/refactor && git switch -c feature/refactor-2`
+2. **The scratch files are temporary. Delete them before the PR**, in a commit of their own: the whole folder `tools/refactor`
+   (scans, scripts of the agents, `walk/wasm.patch`, usage watch) and this file, `HANDOFF2.md`. They are in git only so that they
+   survive. Delete `walk/wasm.patch` only after it is applied and checked (section 7.1). Do this on the new branch, not on this one.
+
 ## 1. What the user wants
 
 Make the repo much smaller through better abstractions, and lose nothing.
@@ -174,7 +183,7 @@ user before you replace it, or let that script call `usage.mjs` too. Both script
 9. `frozen/` (`BendLaws.lean` with `WRITE=1`, `Statements.lean`), then `verdict.ts`, `selfhost.ts`, `cost.ts`, `bin/*.wasm`.
 10. The size report. PR text: each old law next to its new one, also the engine laws whose condition got weaker, so the law
     stronger: `fits(32n,1n+u)` is now `fits(32n,u)`. Also the README changes.
-11. Clean up what this work made: worktrees `base`, `now`, `rename` in the scratchpad, `~/bend-base-44b0df73` in WSL, and the ref
+11. **Delete `tools/refactor` and `HANDOFF2.md`** (section 0). Then clean up what this work made: `~/walk_wasm` in WSL, worktrees `base`, `now`, `rename` in the scratchpad, `~/bend-base-44b0df73` in WSL, and the ref
     `refs/snapshots/before-targets`. First look for links in them.
 
 ## 6. The boundaries, and how to divide the work
