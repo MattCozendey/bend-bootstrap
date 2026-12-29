@@ -3468,110 +3468,85 @@ def with.eq.dup(-T: Data, -A: Type, +x: T, +y: T, h: {x == y : T}, k: @+h1: {x =
   f : (@+h1: {x == y : T} -> A) -> A = (%h : (@+h1: {x == _ : T} -> A) -> A; k0 => k0({==}))
   f(k)
 
-def CompiledProgOf(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>, +regs: List<&2, Nt.Wd>) -> Data:
-  +bs = Ls.Source.bodies(c_src)
-  +top = Lk.Bodies.top(bs, 8n)
-  +all_bs = Pk.AllBodies(regs, bs)
-  +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
-  +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
-  +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
-  +linked = Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls))
-  +code = Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)
+def bodies.len.at(+regs: List<&2, Nt.Wd>, +top: Nat, +c: Rp.Source) ->
+  Ly.BodiesLen(Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
+                   Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c)}}):
+  bodies.len.out(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n,
+    Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c)},
+    bodies.len.out(Lk.Turn.out(), Lk.Fn.turn(), 0n, Ls.Source.bodies(c), bodies.len.source(c)))
+
+def CompiledProgOf(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
+  +regs: List<&2, Nt.Wd>, +top: Nat, +ps: Nm.Trie<U32>, +ls: Lk.Labels, +linked: List<&2, U32>) -> Data:
   Sigma<&2, &2, U32, at_turn => Sigma<&2, &2, U32, at_alloc => Sigma<&2, &2, U32, at_run =>
     Sigma<&2, &2, Nt.Ins, body_alloc => Sigma<&2, &2, Nt.Ins, body_run =>
-      K.P2({w == Ls.Code.bytes(Ma.Machine.words(), code) : List<&2, Word(8n)>},
-        K.P2(Dp.CodeFits(code),
+      K.P2({w == Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)) : List<&2, Word(8n)>},
+        K.P2(Dp.CodeFits(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
           K.P2(Li.Le(8n, top),
             K.P2({N.fits(24n, top) == True{} : Bool},
-              K.P2(Re.Place.at(n, Lk.Fn.turn(), at_turn),
-                K.P2(Re.Place.at(n, Nt.Fn.rt{Rt.Rt.alloc()}, at_alloc),
-                  K.P2(Re.Place.at(n, Nt.Fn.rt{Rt.Rt.run()}, at_run),
+              K.P2(Re.Place.at(Re.Nums{ps, Lk.Labels.trie(ls)}, Lk.Fn.turn(), at_turn),
+                K.P2(Re.Place.at(Re.Nums{ps, Lk.Labels.trie(ls)}, Nt.Fn.rt{Rt.Rt.alloc()}, at_alloc),
+                  K.P2(Re.Place.at(Re.Nums{ps, Lk.Labels.trie(ls)}, Nt.Fn.rt{Rt.Rt.run()}, at_run),
                     K.P2({Nt.Fun.find(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.alloc()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc}} : Maybe<&2, Nt.Fun>},
                       K.P2({Nt.Fun.find(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.run()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run}} : Maybe<&2, Nt.Fun>},
-                        K.P2(ProgEnv(c_src, ds, top, ps, ls, Sv.Spirv.first(code)),
-                          Bl.Block(Tu.Out.xs(Lk.Turn.out()), n, Sv.Spirv.first(code), U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76))))))))))))>>>>>
+                        K.P2(ProgEnv(c_src, ds, top, ps, ls, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked))),
+                          Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76))))))))))))>>>>>
 
 def CompiledProg(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>) -> Data:
   Sigma<&2, &2, List<&2, Nt.Wd>, regs =>
-    K.P2({regs == Rp.Start.regs() : List<&2, Nt.Wd>}, CompiledProgOf(c_src, ds, w, regs))>
+    Sigma<&2, &2, Nat, top =>
+      Sigma<&2, &2, Nm.Trie<U32>, ps =>
+        Sigma<&2, &2, Lk.Labels, ls =>
+          Sigma<&2, &2, List<&2, U32>, linked =>
+            K.P2({regs == Rp.Start.regs() : List<&2, Nt.Wd>},
+              K.P2({top == Lk.Bodies.top(Ls.Source.bodies(c_src), 8n) : Nat},
+                K.P2({linked == Lk.Bodies.link(
+                  Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
+                      Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c_src)}},
+                  ps, Lk.Labels.trie(ls)) : List<&2, U32>},
+                  CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked))))>>>>>
 
-def with.compiled.of(A: Type, +c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>, +regs: List<&2, Nt.Wd>,
-  h: CompiledProgOf(c_src, ds, w, regs),
+def with.compiled.of(A: Type, +c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
+  +regs: List<&2, Nt.Wd>, +top: Nat, +ps: Nm.Trie<U32>, +ls: Lk.Labels, +linked: List<&2, U32>,
+  h: CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked),
   k: @+at_turn: U32 -> @+at_alloc: U32 -> @+at_run: U32 -> @+body_alloc: Nt.Ins -> @+body_run: Nt.Ins ->
-    {w == Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c_src), 8n))),
-      Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c_src)),
-        Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-        Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))))) : List<&2, Word(8n)>} ->
-    Dp.CodeFits(Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c_src), 8n))),
-      Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c_src)),
-        Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-        Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))))) ->
-    Li.Le(8n, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n)) ->
-    {N.fits(24n, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n)) == True{} : Bool} ->
-    Re.Place.at(Re.Nums{Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-      Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))}, Lk.Fn.turn(), at_turn) ->
-    Re.Place.at(Re.Nums{Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-      Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))}, Nt.Fn.rt{Rt.Rt.alloc()}, at_alloc) ->
-    Re.Place.at(Re.Nums{Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-      Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))}, Nt.Fn.rt{Rt.Rt.run()}, at_run) ->
+    {w == Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)) : List<&2, Word(8n)>} ->
+    Dp.CodeFits(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)) ->
+    Li.Le(8n, top) ->
+    {N.fits(24n, top) == True{} : Bool} ->
+    Re.Place.at(Re.Nums{ps, Lk.Labels.trie(ls)}, Lk.Fn.turn(), at_turn) ->
+    Re.Place.at(Re.Nums{ps, Lk.Labels.trie(ls)}, Nt.Fn.rt{Rt.Rt.alloc()}, at_alloc) ->
+    Re.Place.at(Re.Nums{ps, Lk.Labels.trie(ls)}, Nt.Fn.rt{Rt.Rt.run()}, at_run) ->
     {Nt.Fun.find(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.alloc()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc}} : Maybe<&2, Nt.Fun>} ->
     {Nt.Fun.find(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.run()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run}} : Maybe<&2, Nt.Fun>} ->
-    ProgEnv(c_src, ds, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n),
-      Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-      Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()),
-      Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c_src), 8n))),
-        Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c_src)),
-          Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-          Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new())))))) ->
-    Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-      Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))},
-      Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c_src), 8n))),
-        Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c_src)),
-          Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-          Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))))),
-      U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) -> A) -> A:
+    ProgEnv(c_src, ds, top, ps, ls, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked))) ->
+    Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) -> A) -> A:
   (+at_turn, (+at_alloc, (+at_run, (+body_alloc, (+body_run,
-    (+ew, (+hlim, (+ht8, (+ht24, (+hpl_turn, (+hpl_alloc, (+hpl_run, (+hfind_alloc, (+hfind_run, (+henv0, hbl_turn0))))))))))))))) = h
+    (ew, (hlim, (ht8, (ht24, (hpl_turn, (hpl_alloc, (hpl_run, (hfind_alloc, (hfind_run, (henv0, hbl_turn0))))))))))))))) = h
   k(at_turn)(at_alloc)(at_run)(body_alloc)(body_run)(ew)(hlim)(ht8)(ht24)(hpl_turn)(hpl_alloc)(hpl_run)(hfind_alloc)(hfind_run)(henv0)(hbl_turn0)
 
 def with.compiled(A: Type, +c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
   h: CompiledProg(c_src, ds, w),
-  k: @+regs: List<&2, Nt.Wd> -> @+eregs: {regs == Rp.Start.regs() : List<&2, Nt.Wd>} ->
+  k: @+regs: List<&2, Nt.Wd> -> @+top: Nat -> @+ps: Nm.Trie<U32> -> @+ls: Lk.Labels -> @+linked: List<&2, U32> ->
+    {regs == Rp.Start.regs() : List<&2, Nt.Wd>} ->
+    {top == Lk.Bodies.top(Ls.Source.bodies(c_src), 8n) : Nat} ->
+    {linked == Lk.Bodies.link(
+      Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
+          Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c_src)}},
+      ps, Lk.Labels.trie(ls)) : List<&2, U32>} ->
     @+at_turn: U32 -> @+at_alloc: U32 -> @+at_run: U32 -> @+body_alloc: Nt.Ins -> @+body_run: Nt.Ins ->
-    {w == Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c_src), 8n))),
-      Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c_src)),
-        Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-        Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))))) : List<&2, Word(8n)>} ->
-    Dp.CodeFits(Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c_src), 8n))),
-      Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c_src)),
-        Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-        Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))))) ->
-    Li.Le(8n, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n)) ->
-    {N.fits(24n, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n)) == True{} : Bool} ->
-    Re.Place.at(Re.Nums{Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-      Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))}, Lk.Fn.turn(), at_turn) ->
-    Re.Place.at(Re.Nums{Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-      Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))}, Nt.Fn.rt{Rt.Rt.alloc()}, at_alloc) ->
-    Re.Place.at(Re.Nums{Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-      Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))}, Nt.Fn.rt{Rt.Rt.run()}, at_run) ->
+    {w == Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)) : List<&2, Word(8n)>} ->
+    Dp.CodeFits(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)) ->
+    Li.Le(8n, top) ->
+    {N.fits(24n, top) == True{} : Bool} ->
+    Re.Place.at(Re.Nums{ps, Lk.Labels.trie(ls)}, Lk.Fn.turn(), at_turn) ->
+    Re.Place.at(Re.Nums{ps, Lk.Labels.trie(ls)}, Nt.Fn.rt{Rt.Rt.alloc()}, at_alloc) ->
+    Re.Place.at(Re.Nums{ps, Lk.Labels.trie(ls)}, Nt.Fn.rt{Rt.Rt.run()}, at_run) ->
     {Nt.Fun.find(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.alloc()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc}} : Maybe<&2, Nt.Fun>} ->
     {Nt.Fun.find(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.run()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run}} : Maybe<&2, Nt.Fun>} ->
-    ProgEnv(c_src, ds, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n),
-      Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-      Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()),
-      Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c_src), 8n))),
-        Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c_src)),
-          Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-          Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new())))))) ->
-    Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-      Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))},
-      Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c_src), 8n))),
-        Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c_src)),
-          Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-          Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))))),
-      U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) -> A) -> A:
-  (+regs, (+eregs, hof)) = h
-  with.compiled.of(A, c_src, ds, w, regs, hof, k(regs)(eregs))
+    ProgEnv(c_src, ds, top, ps, ls, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked))) ->
+    Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) -> A) -> A:
+  (+regs, (+top, (+ps, (+ls, (+linked, (eregs, (etop, (elinked, hof)))))))) = h
+  with.compiled.of(A, c_src, ds, w, regs, top, ps, ls, linked, hof, k(regs)(top)(ps)(ls)(linked)(eregs)(etop)(elinked))
 
 def with.code.fits(A: Type, +code: List<&2, U32>, h: Dp.CodeFits(code),
   k: @+lim: U32 -> {lim == 1073725440 : U32} -> {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == True{} : Bool} -> A) -> A:
@@ -3585,39 +3560,30 @@ def with.source.bytes(A: Type, +c_src: Rp.Source, +most_c: U32, +w: List<&2, Wor
         Dp.CodeFits(code)))>,
   k: @+code: List<&2, U32> -> {Lk.Program.code(Ls.Source.bodies(c_src), most_c) == Some{code} : Maybe<&2, List<&2, U32>>} ->
     {w == Ls.Code.bytes(Ma.Machine.words(), code) : List<&2, Word(8n)>} -> Dp.CodeFits(code) -> A) -> A:
-  (+code, (+hc, (+ew0, hlim0))) = h
+  (+code, (hc, (ew0, hlim0))) = h
   k(code)(hc)(ew0)(hlim0)
 
-def with.prog.ok.regs(A: Type, +regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most_c: U32, +lim: U32, +code: List<&2, U32>,
-  hpok: Pk.ProgOk(regs, bs, most_c, lim, code),
+def with.prog.ok.of(A: Type, +bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +most_c: U32, +lim: U32, +code: List<&2, U32>,
+  hpok: Pk.ProgOkOf(bs, all_bs, most_c, lim, code),
   k: Li.Le(8n, Lk.Bodies.top(bs, 8n)) ->
     Pk.BodiesLocalsLe(bs, Lk.Bodies.top(bs, 8n)) ->
     {N.fits(24n, Lk.Bodies.top(bs, 8n)) == True{} : Bool} ->
-    {Lk.Bodies.lack(Pk.AllBodies(regs, bs), Lk.Places.of(Pk.AllBodies(regs, bs), 5, Nm.Trie.empty{})) == False{} : Bool} ->
-    {Lk.Labels.fit(Lk.Labels.of(Pk.AllBodies(regs, bs), Lk.Labels.new())) == True{} : Bool} ->
-    Ln.DistinctKeys(Pk.AllBodies(regs, bs)) ->
+    {Lk.Bodies.lack(all_bs, Lk.Places.of(all_bs, 5, Nm.Trie.empty{})) == False{} : Bool} ->
+    {Lk.Labels.fit(Lk.Labels.of(all_bs, Lk.Labels.new())) == True{} : Bool} ->
+    Ln.DistinctKeys(all_bs) ->
     {code == Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(bs, 8n))),
-      Lk.Bodies.link(Pk.AllBodies(regs, bs),
-        Lk.Places.of(Pk.AllBodies(regs, bs), 5, Nm.Trie.empty{}),
-        Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, bs), Lk.Labels.new())))) : List<&2, U32>} -> A) -> A:
-  (+ht8, (+hlocs, (+ht24, (_, (+hlack, (+hlfit, (+hdist, (+ecode, _)))))))) = hpok
+      Lk.Bodies.link(all_bs,
+        Lk.Places.of(all_bs, 5, Nm.Trie.empty{}),
+        Lk.Labels.trie(Lk.Labels.of(all_bs, Lk.Labels.new())))) : List<&2, U32>} -> A) -> A:
+  (ht8, (hlocs, (ht24, (_, (hlack, (hlfit, (hdist, (ecode, _)))))))) = hpok
   k(ht8)(hlocs)(ht24)(hlack)(hlfit)(hdist)(ecode)
 
-def with.prog.ok(A: Type, +bs: List<&2, Cd.Body>, +most_c: U32, +code: List<&2, U32>,
+def with.prog.ok.closed(A: Type, +bs: List<&2, Cd.Body>, +most_c: U32, +code: List<&2, U32>,
   h: Pk.ProgOkClosed(bs, most_c, code),
-  k: @+regs: List<&2, Nt.Wd> -> {regs == Rp.Start.regs() : List<&2, Nt.Wd>} ->
-    Li.Le(8n, Lk.Bodies.top(bs, 8n)) ->
-    Pk.BodiesLocalsLe(bs, Lk.Bodies.top(bs, 8n)) ->
-    {N.fits(24n, Lk.Bodies.top(bs, 8n)) == True{} : Bool} ->
-    {Lk.Bodies.lack(Pk.AllBodies(regs, bs), Lk.Places.of(Pk.AllBodies(regs, bs), 5, Nm.Trie.empty{})) == False{} : Bool} ->
-    {Lk.Labels.fit(Lk.Labels.of(Pk.AllBodies(regs, bs), Lk.Labels.new())) == True{} : Bool} ->
-    Ln.DistinctKeys(Pk.AllBodies(regs, bs)) ->
-    {code == Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(bs, 8n))),
-      Lk.Bodies.link(Pk.AllBodies(regs, bs),
-        Lk.Places.of(Pk.AllBodies(regs, bs), 5, Nm.Trie.empty{}),
-        Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, bs), Lk.Labels.new())))) : List<&2, U32>} -> A) -> A:
-  (+regs, (+lim, (+eregs, (_, hpok0)))) = h
-  with.prog.ok.regs(A, regs, bs, most_c, lim, code, hpok0, k(regs)(eregs))
+  k: @+regs: List<&2, Nt.Wd> -> @+lim: U32 -> {regs == Rp.Start.regs() : List<&2, Nt.Wd>} ->
+    Pk.ProgOk(regs, bs, most_c, lim, code) -> A) -> A:
+  (+regs, (+lim, (eregs, (_, hpok0)))) = h
+  k(regs)(lim)(eregs)(hpok0)
 
 def with.valid.funs.go(A: Type, +c_src: Rp.Source,
   p1: Sigma<&2, &2, Nt.Ins, ba => {Nt.Fun.find(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.alloc()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, ba}} : Maybe<&2, Nt.Fun>}>,
@@ -3655,7 +3621,7 @@ def with.labels.prog(A: Type, b1: Cd.Body, b2: Cd.Body, +bs: List<&2, Cd.Body>, 
   k: Ln.LabelsOk(Lk.Labels.trie(Lk.Labels.of(Con{b1, Con{b2, bs}}, Lk.Labels.new())), Ln.Labels.n(Lk.Labels.of(Con{b1, Con{b2, bs}}, Lk.Labels.new()))) ->
      Ln.BodiesLabels(bs, Re.Nums{ps, Lk.Labels.trie(Lk.Labels.of(Con{b1, Con{b2, bs}}, Lk.Labels.new()))}) -> A) -> A:
   match b1 b2 h k:
-    case Cd.Body{_, _, _, _} Cd.Body{_, _, _, _} Tuple{+hlok, Tuple{_, Tuple{_, hbl_bs}}} k0:
+    case Cd.Body{_, _, _, _} Cd.Body{_, _, _, _} Tuple{hlok, Tuple{_, Tuple{_, hbl_bs}}} k0:
       k0(hlok)(hbl_bs)
 
 def code.drop5(+two: U32, +linked: List<&2, U32>, +m: Mm.Buffers,
@@ -3672,7 +3638,7 @@ def with.bodies.in.all(A: Type, +b1: Cd.Body, b2: Cd.Body, +bs: List<&2, Cd.Body
 def with.body.in(A: Type, +f: Nt.Fn, +ar: Nat, +len: U32, +ws: List<&2, Cd.Word32>, +n: Re.Nums, +m: Mm.Buffers,
   h: Ly.BodyIn(n, m, Cd.Body{f, ar, len, ws}),
   k: @+at_f: U32 -> Re.Place.at(n, f, at_f) -> De.Code(De.Link.words(ws, n, Nil{}), m, at_f) -> A) -> A:
-  (+at_f, (+hpl, hcd)) = h
+  (+at_f, (hpl, hcd)) = h
   k(at_f)(hpl)(hcd)
 
 def with.out.body.in(A: Type, o: Cd.Out, +f: Nt.Fn, +ar: Nat, +n: Re.Nums, +m: Mm.Buffers,
@@ -3680,7 +3646,7 @@ def with.out.body.in(A: Type, o: Cd.Out, +f: Nt.Fn, +ar: Nat, +n: Re.Nums, +m: M
   k: @+at_f: U32 -> Re.Place.at(n, f, at_f) -> De.Code(De.Link.words(Ly.Body.ws(Cd.Out.body(o, f, ar)), n, Nil{}), m, at_f) -> A) -> A:
   match o h k:
     case Cd.Out{_, _, _} h0 k0:
-      (+at_f, (+hpl, hcd)) = h0
+      (+at_f, (hpl, hcd)) = h0
       k0(at_f)(hpl)(hcd)
 
 def code.fst(b1: Cd.Body, +rest: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32,
@@ -3709,7 +3675,7 @@ def with.boot.run(A: Type, +regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_t
   match h:
     case Inl{Tuple{+kb, Tuple{hkb, eoom}}}:
       on_oom(kb)(hkb)(eoom)
-    case Inr{Tuple{+gs_b, Tuple{+kb, Tuple{+mb, Tuple{hkb, Tuple{+s3_b, Tuple{+s2_b, Tuple{+sm1_b, Tuple{+sm2_b, Tuple{r5_b, Tuple{+hinv_b, hat_b}}}}}}}}}}}:
+    case Inr{Tuple{+gs_b, Tuple{+kb, Tuple{+mb, Tuple{hkb, Tuple{s3_b, Tuple{s2_b, Tuple{sm1_b, Tuple{sm2_b, Tuple{r5_b, Tuple{hinv_b, hat_b}}}}}}}}}}}:
       on_ok(gs_b)(kb)(mb)(hkb)(s3_b)(s2_b)(sm1_b)(sm2_b)(r5_b)(hinv_b)(hat_b)
 
 def with.boot.ok(A: Type, +regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
@@ -3725,7 +3691,7 @@ def with.boot.ok(A: Type, +regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_tu
     Aw.At(Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, gs, ins), most), mb,
       U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, True{})), U32.from_nat(Fr.Alt(0n, top, True{})),
       0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_b, ins, Nil{}) -> A) -> A:
-  (+gs_b, (+hgr_b, (+kb, (+mb, (hkb, (+s3_b, (+s2_b, (+sm1_b, (+sm2_b, (r5_b, (+hinv_b, hat_b))))))))))) = h
+  (+gs_b, (hgr_b, (+kb, (+mb, (hkb, (s3_b, (s2_b, (sm1_b, (sm2_b, (r5_b, (hinv_b, hat_b))))))))))) = h
   k(gs_b)(hgr_b)(kb)(mb)(hkb)(s3_b)(s2_b)(sm1_b)(sm2_b)(r5_b)(hinv_b)(hat_b)
 
 def with.early(A: Type, +f: Nat, +code: List<&2, U32>, +i: Re.Bs(), +rs: Md.Bytes(),
@@ -3755,115 +3721,240 @@ def distinct.drop2(b1: Cd.Body, b2: Cd.Body, +bs: List<&2, Cd.Body>, h: Ln.Disti
     case Cd.Body{_, _, _, _} Cd.Body{_, _, _, _} Tuple{_, Tuple{_, hbs}}:
       hbs
 
-def compiled.prog.go(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>, +regs: List<&2, Nt.Wd>,
+def link.places.free(+all_bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>, +lt: Nm.Trie<U32>, +linked: List<&2, U32>, +m: Mm.Buffers,
+  +eps: {ps == Lk.Places.of(all_bs, 5, Nm.Trie.empty{}) : Nm.Trie<U32>},
+  elinked: {linked == Lk.Bodies.link(all_bs, ps, lt) : List<&2, U32>},
+  hlen: Ly.BodiesLen(all_bs),
+  hdist: Ln.DistinctKeys(all_bs),
+  hc: De.Code(linked, m, 5)) ->
+  Ly.BodiesIn(all_bs, Re.Nums{ps, lt}, m):
+  %Equal.sym(Nm.Trie<U32>, ps, Lk.Places.of(all_bs, 5, Nm.Trie.empty{}), eps) : Ly.BodiesIn(all_bs, Re.Nums{_, lt}, m)
+  Ly.bodies.link.places(all_bs, 5, Nm.Trie.empty{}, lt, m, hlen, hdist,
+    (%eps : De.Code(Lk.Bodies.link(all_bs, _, lt), m, 5); (%elinked : De.Code(_, m, 5); hc)))
+
+def labels.prog.free(A: Type, +b1: Cd.Body, +b2: Cd.Body, +bs: List<&2, Cd.Body>,
+  +two: U32, +ps: Nm.Trie<U32>, +ls: Lk.Labels, +linked: List<&2, U32>,
+  +els: {ls == Lk.Labels.of(Con{b1, Con{b2, bs}}, Lk.Labels.new()) : Lk.Labels},
+  elinked: {linked == Lk.Bodies.link(Con{b1, Con{b2, bs}}, ps, Lk.Labels.trie(ls)) : List<&2, U32>},
+  hlim: Dp.CodeFits(Bt.EntryCode(two, linked)),
+  hlfit: {Lk.Labels.fit(ls) == True{} : Bool},
+  k: Ln.LabelsOk(Lk.Labels.trie(ls), Ln.Labels.n(ls)) ->
+     Ln.BodiesLabels(bs, Re.Nums{ps, Lk.Labels.trie(ls)}) -> A) -> A:
+  with.labels.prog(A, b1, b2, bs, ps,
+    Ln.labels.program(Con{b1, Con{b2, bs}}, ps,
+      words_len.fits66(Con{b1, Con{b2, bs}}, two, ps, ls, (%elinked : Dp.CodeFits(Bt.EntryCode(two, _)); hlim)),
+      (%els : {Lk.Labels.fit(_) == True{} : Bool}; hlfit)),
+    hlok => hbl_bs =>
+      k((%Equal.sym(Lk.Labels, ls, Lk.Labels.of(Con{b1, Con{b2, bs}}, Lk.Labels.new()), els) :
+          Ln.LabelsOk(Lk.Labels.trie(_), Ln.Labels.n(_)); hlok),
+        (%Equal.sym(Lk.Labels, ls, Lk.Labels.of(Con{b1, Con{b2, bs}}, Lk.Labels.new()), els) :
+          Ln.BodiesLabels(bs, Re.Nums{ps, Lk.Labels.trie(_)}); hbl_bs)))
+
+def compiled.prog.inner(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
+  +regs: List<&2, Nt.Wd>, +top: Nat, +b_boot: Cd.Body, +b_turn: Cd.Body,
+  +ps: Nm.Trie<U32>, +ls: Lk.Labels, +linked: List<&2, U32>,
   +valid: {Nt.Program.is_valid(Rp.Source.program(c_src), ds) == True{} : Bool},
-  +ew: {w == Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c_src), 8n))),
-    Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c_src)),
-      Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-      Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))))) : List<&2, Word(8n)>},
-  +hlim: Dp.CodeFits(Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c_src), 8n))),
-    Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c_src)),
-      Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-      Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))))),
-  +ht8: Li.Le(8n, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n)),
-  +hlocs: Pk.BodiesLocalsLe(Ls.Source.bodies(c_src), Lk.Bodies.top(Ls.Source.bodies(c_src), 8n)),
-  +ht24: {N.fits(24n, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n)) == True{} : Bool},
-  +hlack: {Lk.Bodies.lack(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{})) == False{} : Bool},
-  +hlfit: {Lk.Labels.fit(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new())) == True{} : Bool},
-  +hdist: Ln.DistinctKeys(Pk.AllBodies(regs, Ls.Source.bodies(c_src)))) ->
-  CompiledProgOf(c_src, ds, w, regs):
-  +bs = Ls.Source.bodies(c_src)
-  +top = Lk.Bodies.top(bs, 8n)
-  +all_bs = Pk.AllBodies(regs, bs)
-  +b_boot = Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n)
-  +b_turn = Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)
-  +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
-  +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
-  +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
-  +linked = Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls))
-  +code0 = Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)
-  +hcd_link = code.drop5(U32.mul(2, U32.from_nat(top)), linked, Sv.Spirv.first(code0), Dp.first.code(code0, hlim))
-  with.bodies.in.all(CompiledProgOf(c_src, ds, w, regs), b_boot, b_turn, bs, n, Sv.Spirv.first(code0),
-    Ly.bodies.link.places(all_bs, 5, Nm.Trie.empty{}, Lk.Labels.trie(ls), Sv.Spirv.first(code0), bodies.len.all(regs, c_src), hdist, hcd_link),
+  eb_turn: {b_turn == Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n) : Cd.Body},
+  +eps: {ps == Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{}) : Nm.Trie<U32>},
+  +els: {ls == Lk.Labels.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Labels.new()) : Lk.Labels},
+  +elinked: {linked == Lk.Bodies.link(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, ps, Lk.Labels.trie(ls)) : List<&2, U32>},
+  hlen_all: Ly.BodiesLen(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}),
+  ew: {w == Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)) : List<&2, Word(8n)>},
+  +hlim: Dp.CodeFits(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
+  +ht8: Li.Le(8n, top),
+  hlocs: Pk.BodiesLocalsLe(Ls.Source.bodies(c_src), top),
+  +ht24: {N.fits(24n, top) == True{} : Bool},
+  hlack: {Lk.Bodies.lack(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, ps) == False{} : Bool},
+  hlfit: {Lk.Labels.fit(ls) == True{} : Bool},
+  +hdist: Ln.DistinctKeys(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}})) ->
+  CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked):
+  with.bodies.in.all(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), b_boot, b_turn, Ls.Source.bodies(c_src),
+    Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
+    link.places.free(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, ps, Lk.Labels.trie(ls), linked,
+      Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), eps, elinked, hlen_all, hdist,
+      code.drop5(U32.mul(2, U32.from_nat(top)), linked, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
+        Dp.first.code(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim))),
     hb_turn => +hbin_bs =>
-      with.out.body.in(CompiledProgOf(c_src, ds, w, regs), Lk.Turn.out(), Lk.Fn.turn(), 0n, n, Sv.Spirv.first(code0), hb_turn,
-        +at_turn => +hpl_turn => hcd_turn =>
-          hbl_turn = Tu.turn.out.block(n, Sv.Spirv.first(code0), at_turn, hcd_turn)
-          with.valid.funs(CompiledProgOf(c_src, ds, w, regs), c_src, valid.funs(c_src, ds, valid),
+      with.out.body.in(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), Lk.Turn.out(), Lk.Fn.turn(), 0n,
+        Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
+        (%eb_turn : Ly.BodyIn(Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), _); hb_turn),
+        +at_turn => hpl_turn => hcd_turn =>
+          with.valid.funs(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), c_src, valid.funs(c_src, ds, valid),
             +body_alloc => +hfind_alloc => +body_run => +hfind_run =>
-              +hmem_alloc = K.p2.fst(FunMem(Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc}, Program.funs(c_src)),
-                {Nt.Fun.is_at(Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc}, Nt.Fn.rt{Rt.Rt.alloc()}) == True{} : Bool},
-                fun.find.mem(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.alloc()}, Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc}, hfind_alloc))
-              +hmem_run = K.p2.fst(FunMem(Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run}, Program.funs(c_src)),
-                {Nt.Fun.is_at(Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run}, Nt.Fn.rt{Rt.Rt.run()}) == True{} : Bool},
-                fun.find.mem(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.run()}, Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run}, hfind_run))
-              with.place(CompiledProgOf(c_src, ds, w, regs), n, Nt.Fn.rt{Rt.Rt.alloc()},
-                body.in.place(Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc, n, Sv.Spirv.first(code0),
-                  body.in.of.source(c_src, n, Sv.Spirv.first(code0), Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc}, hmem_alloc, hbin_bs)),
-                +at_alloc => +hpl_alloc =>
-                  with.place(CompiledProgOf(c_src, ds, w, regs), n, Nt.Fn.rt{Rt.Rt.run()},
-                    body.in.place(Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run, n, Sv.Spirv.first(code0),
-                      body.in.of.source(c_src, n, Sv.Spirv.first(code0), Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run}, hmem_run, hbin_bs)),
-                    +at_run => +hpl_run =>
-                      with.bodies.lack(CompiledProgOf(c_src, ds, w, regs), b_boot, b_turn, bs, ps, Lk.Labels.trie(ls),
-                        Ln.bodies.lack(all_bs, ps, Lk.Labels.trie(ls), hlack),
-                        +hbp_bs =>
-                          with.labels.prog(CompiledProgOf(c_src, ds, w, regs), b_boot, b_turn, bs, ps,
-                            Ln.labels.program(all_bs, ps, words_len.fits66(all_bs, U32.mul(2, U32.from_nat(top)), ps, ls, hlim), hlfit),
-                            +hlok => +hbl_bs =>
-                              +hdist_bs = distinct.drop2(b_boot, b_turn, bs, hdist)
-                              +henv : ProgEnv(c_src, ds, top, ps, ls, Sv.Spirv.first(code0)) =
-                                (valid, (ht8, (ht24, (hlocs, (hbp_bs, (hlok, (hbl_bs, (hdist_bs, hbin_bs))))))))
+              with.place(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), Re.Nums{ps, Lk.Labels.trie(ls)}, Nt.Fn.rt{Rt.Rt.alloc()},
+                body.in.place(Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc, Re.Nums{ps, Lk.Labels.trie(ls)},
+                  Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
+                  body.in.of.source(c_src, Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
+                    Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc},
+                    K.p2.fst(FunMem(Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc}, Program.funs(c_src)),
+                      {Nt.Fun.is_at(Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc}, Nt.Fn.rt{Rt.Rt.alloc()}) == True{} : Bool},
+                      fun.find.mem(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.alloc()}, Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc}, hfind_alloc)),
+                    hbin_bs)),
+                +at_alloc => hpl_alloc =>
+                  with.place(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), Re.Nums{ps, Lk.Labels.trie(ls)}, Nt.Fn.rt{Rt.Rt.run()},
+                    body.in.place(Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run, Re.Nums{ps, Lk.Labels.trie(ls)},
+                      Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
+                      body.in.of.source(c_src, Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
+                        Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run},
+                        K.p2.fst(FunMem(Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run}, Program.funs(c_src)),
+                          {Nt.Fun.is_at(Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run}, Nt.Fn.rt{Rt.Rt.run()}) == True{} : Bool},
+                          fun.find.mem(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.run()}, Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run}, hfind_run)),
+                        hbin_bs)),
+                    +at_run => hpl_run =>
+                      with.bodies.lack(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), b_boot, b_turn, Ls.Source.bodies(c_src), ps, Lk.Labels.trie(ls),
+                        Ln.bodies.lack(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, ps, Lk.Labels.trie(ls), hlack),
+                        hbp_bs =>
+                          labels.prog.free(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), b_boot, b_turn, Ls.Source.bodies(c_src),
+                            U32.mul(2, U32.from_nat(top)), ps, ls, linked, els, elinked, hlim, hlfit,
+                            hlok => hbl_bs =>
                               (at_turn, (at_alloc, (at_run, (body_alloc, (body_run,
-                                (ew, (hlim, (ht8, (ht24, (hpl_turn, (hpl_alloc, (hpl_run, (hfind_alloc, (hfind_run, (henv, hbl_turn))))))))))))))))))))))
+                                (ew, (hlim, (ht8, (ht24, (hpl_turn, (hpl_alloc, (hpl_run, (hfind_alloc, (hfind_run,
+                                  ((valid, (ht8, (ht24, (hlocs, (hbp_bs, (hlok, (hbl_bs, (distinct.drop2(b_boot, b_turn, Ls.Source.bodies(c_src), hdist), hbin_bs)))))))),
+                                   Tu.turn.out.block(Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), at_turn, hcd_turn)))))))))))))))))))))))
+
+def compiled.prog.mk(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
+  +regs: List<&2, Nt.Wd>, +top: Nat, +b_boot: Cd.Body, +b_turn: Cd.Body,
+  +ps: Nm.Trie<U32>, +ls: Lk.Labels, +linked: List<&2, U32>, +code: List<&2, U32>,
+  +valid: {Nt.Program.is_valid(Rp.Source.program(c_src), ds) == True{} : Bool},
+  eregs: {regs == Rp.Start.regs() : List<&2, Nt.Wd>},
+  etop: {top == Lk.Bodies.top(Ls.Source.bodies(c_src), 8n) : Nat},
+  +eb_boot: {b_boot == Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n) : Cd.Body},
+  +eb_turn: {b_turn == Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n) : Cd.Body},
+  +eps: {ps == Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{}) : Nm.Trie<U32>},
+  +els: {ls == Lk.Labels.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Labels.new()) : Lk.Labels},
+  +elinked: {linked == Lk.Bodies.link(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, ps, Lk.Labels.trie(ls)) : List<&2, U32>},
+  ew0: {w == Ls.Code.bytes(Ma.Machine.words(), code) : List<&2, Word(8n)>},
+  hlim0: Dp.CodeFits(code),
+  +ecode: {code == Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked) : List<&2, U32>},
+  +ht8: Li.Le(8n, top),
+  hlocs: Pk.BodiesLocalsLe(Ls.Source.bodies(c_src), top),
+  +ht24: {N.fits(24n, top) == True{} : Bool},
+  hlack: {Lk.Bodies.lack(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, ps) == False{} : Bool},
+  hlfit: {Lk.Labels.fit(ls) == True{} : Bool},
+  +hdist: Ln.DistinctKeys(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}})) ->
+  CompiledProg(c_src, ds, w):
+  (regs, (top, (ps, (ls, (linked, (eregs, (etop,
+    ((%eb_boot : {linked == Lk.Bodies.link(Con{_, Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c_src)}}, ps, Lk.Labels.trie(ls)) : List<&2, U32>};
+      %eb_turn : {linked == Lk.Bodies.link(Con{b_boot, Con{_, Ls.Source.bodies(c_src)}}, ps, Lk.Labels.trie(ls)) : List<&2, U32>};
+      elinked),
+     compiled.prog.inner(c_src, ds, w, regs, top, b_boot, b_turn, ps, ls, linked, valid, eb_turn, eps, els, elinked,
+       (%Equal.sym(Cd.Body, b_boot, Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n), eb_boot) :
+          Ly.BodiesLen(Con{_, Con{b_turn, Ls.Source.bodies(c_src)}});
+        %Equal.sym(Cd.Body, b_turn, Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), eb_turn) :
+          Ly.BodiesLen(Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n), Con{_, Ls.Source.bodies(c_src)}});
+        bodies.len.at(regs, top, c_src)),
+       (%ecode : {w == Ls.Code.bytes(Ma.Machine.words(), _) : List<&2, Word(8n)>}; ew0),
+       (%ecode : Dp.CodeFits(_); hlim0),
+       ht8, hlocs, ht24, hlack, hlfit, hdist)))))))))
+
+def compiled.prog.nums(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
+  +regs: List<&2, Nt.Wd>, +top: Nat, +b_boot: Cd.Body, +b_turn: Cd.Body,
+  +ps: Nm.Trie<U32>, +ls: Lk.Labels, +code: List<&2, U32>,
+  +valid: {Nt.Program.is_valid(Rp.Source.program(c_src), ds) == True{} : Bool},
+  eregs: {regs == Rp.Start.regs() : List<&2, Nt.Wd>},
+  etop: {top == Lk.Bodies.top(Ls.Source.bodies(c_src), 8n) : Nat},
+  +eb_boot: {b_boot == Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n) : Cd.Body},
+  +eb_turn: {b_turn == Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n) : Cd.Body},
+  +eps: {ps == Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{}) : Nm.Trie<U32>},
+  +els: {ls == Lk.Labels.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Labels.new()) : Lk.Labels},
+  ew0: {w == Ls.Code.bytes(Ma.Machine.words(), code) : List<&2, Word(8n)>},
+  hlim0: Dp.CodeFits(code),
+  +ecode0: {code == Bt.EntryCode(U32.mul(2, U32.from_nat(top)),
+    Lk.Bodies.link(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}},
+      Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{}),
+      Lk.Labels.trie(Lk.Labels.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Labels.new())))) : List<&2, U32>},
+  +ht8: Li.Le(8n, top),
+  hlocs: Pk.BodiesLocalsLe(Ls.Source.bodies(c_src), top),
+  +ht24: {N.fits(24n, top) == True{} : Bool},
+  hlack0: {Lk.Bodies.lack(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{})) == False{} : Bool},
+  hlfit0: {Lk.Labels.fit(Lk.Labels.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Labels.new())) == True{} : Bool},
+  +hdist: Ln.DistinctKeys(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}})) ->
+  CompiledProg(c_src, ds, w):
+  compiled.prog.mk(c_src, ds, w, regs, top, b_boot, b_turn, ps, ls,
+    Lk.Bodies.link(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, ps, Lk.Labels.trie(ls)), code,
+    valid, eregs, etop, eb_boot, eb_turn, eps, els, {==}, ew0, hlim0,
+    (%Equal.sym(Nm.Trie<U32>, ps, Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{}), eps) :
+       {code == Bt.EntryCode(U32.mul(2, U32.from_nat(top)), Lk.Bodies.link(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, _, Lk.Labels.trie(ls))) : List<&2, U32>};
+     %Equal.sym(Lk.Labels, ls, Lk.Labels.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Labels.new()), els) :
+       {code == Bt.EntryCode(U32.mul(2, U32.from_nat(top)), Lk.Bodies.link(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}},
+         Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{}), Lk.Labels.trie(_))) : List<&2, U32>};
+     ecode0),
+    ht8, hlocs, ht24,
+    (%Equal.sym(Nm.Trie<U32>, ps, Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{}), eps) :
+       {Lk.Bodies.lack(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, _) == False{} : Bool}; hlack0),
+    (%Equal.sym(Lk.Labels, ls, Lk.Labels.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Labels.new()), els) :
+       {Lk.Labels.fit(_) == True{} : Bool}; hlfit0),
+    hdist)
+
+def compiled.prog.bodies(+c_src: Rp.Source, +ds: List<&2, Nat>, +most_c: U32, +w: List<&2, Word(8n)>,
+  +regs: List<&2, Nt.Wd>, +lim: U32, +code: List<&2, U32>, +top: Nat, +b_boot: Cd.Body, +b_turn: Cd.Body,
+  +valid: {Nt.Program.is_valid(Rp.Source.program(c_src), ds) == True{} : Bool},
+  eregs: {regs == Rp.Start.regs() : List<&2, Nt.Wd>},
+  +etop: {top == Lk.Bodies.top(Ls.Source.bodies(c_src), 8n) : Nat},
+  +eb_boot: {b_boot == Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n) : Cd.Body},
+  +eb_turn: {b_turn == Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n) : Cd.Body},
+  ew0: {w == Ls.Code.bytes(Ma.Machine.words(), code) : List<&2, Word(8n)>},
+  hlim0: Dp.CodeFits(code),
+  hpok: Pk.ProgOkOf(Ls.Source.bodies(c_src), Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, most_c, lim, code)) ->
+  CompiledProg(c_src, ds, w):
+  with.prog.ok.of(CompiledProg(c_src, ds, w), Ls.Source.bodies(c_src), Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, most_c, lim, code, hpok,
+    ht8 => hlocs => ht24 => hlack0 => hlfit0 => hdist => ecode0 =>
+      compiled.prog.nums(c_src, ds, w, regs, top, b_boot, b_turn,
+        Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{}),
+        Lk.Labels.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Labels.new()),
+        code, valid, eregs, etop, eb_boot, eb_turn, {==}, {==}, ew0, hlim0,
+        (%Equal.sym(Nat, top, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n), etop) :
+           {code == Bt.EntryCode(U32.mul(2, U32.from_nat(_)),
+             Lk.Bodies.link(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}},
+               Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{}),
+               Lk.Labels.trie(Lk.Labels.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Labels.new())))) : List<&2, U32>}; ecode0),
+        (%Equal.sym(Nat, top, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n), etop) : Li.Le(8n, _); ht8),
+        (%Equal.sym(Nat, top, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n), etop) : Pk.BodiesLocalsLe(Ls.Source.bodies(c_src), _); hlocs),
+        (%Equal.sym(Nat, top, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n), etop) : {N.fits(24n, _) == True{} : Bool}; ht24),
+        hlack0, hlfit0, hdist))
+
+def compiled.prog.top(+c_src: Rp.Source, +ds: List<&2, Nat>, +most_c: U32, +w: List<&2, Word(8n)>,
+  +regs: List<&2, Nt.Wd>, +lim: U32, +code: List<&2, U32>, +top: Nat,
+  +valid: {Nt.Program.is_valid(Rp.Source.program(c_src), ds) == True{} : Bool},
+  eregs: {regs == Rp.Start.regs() : List<&2, Nt.Wd>},
+  +etop: {top == Lk.Bodies.top(Ls.Source.bodies(c_src), 8n) : Nat},
+  ew0: {w == Ls.Code.bytes(Ma.Machine.words(), code) : List<&2, Word(8n)>},
+  hlim0: Dp.CodeFits(code),
+  hpok: Pk.ProgOk(regs, Ls.Source.bodies(c_src), most_c, lim, code)) ->
+  CompiledProg(c_src, ds, w):
+  compiled.prog.bodies(c_src, ds, most_c, w, regs, lim, code, top,
+    Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
+    Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
+    valid, eregs, etop, {==}, {==}, ew0, hlim0,
+    (%Equal.sym(Nat, top, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n), etop) :
+       Pk.ProgOkOf(Ls.Source.bodies(c_src),
+         Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(_))), Lk.Fn.boot(), 0n),
+             Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c_src)}},
+         most_c, lim, code); hpok))
 
 def compiled.prog.of(+c_src: Rp.Source, +ds: List<&2, Nat>, +most_c: U32, +w: List<&2, Word(8n)>,
   valid: {Nt.Program.is_valid(Rp.Source.program(c_src), ds) == True{} : Bool},
   made: {Ls.Source.bytes(c_src, most_c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) ->
   CompiledProg(c_src, ds, w):
-  +bs = Ls.Source.bodies(c_src)
-  +top = Lk.Bodies.top(bs, 8n)
   with.eq.dup(Bool, CompiledProg(c_src, ds, w), Nt.Program.is_valid(Rp.Source.program(c_src), ds), True{}, valid,
     +valid0 =>
       with.source.bytes(CompiledProg(c_src, ds, w), c_src, most_c, w, Dp.source.bytes.of(c_src, most_c, w, made),
-        +code => hc => +ew0 => hlim0 =>
-          with.prog.ok(CompiledProg(c_src, ds, w), bs, most_c, code, Pk.program.code.ok(bs, most_c, code, hc),
-            +regs => eregs => +ht8 => +hlocs => +ht24 => +hlack => +hlfit => +hdist => +ecode =>
-              +all_bs = Pk.AllBodies(regs, bs)
-              +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
-              +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
-              +linked = Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls))
-              +code0 = Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)
-              +ew : {w == Ls.Code.bytes(Ma.Machine.words(), code0) : List<&2, Word(8n)>} =
-                (%ecode : {w == Ls.Code.bytes(Ma.Machine.words(), _) : List<&2, Word(8n)>}; ew0)
-              +hlim : Dp.CodeFits(code0) = (%ecode : Dp.CodeFits(_); hlim0)
-              (regs, (eregs, compiled.prog.go(c_src, ds, w, regs, valid0, ew, hlim, ht8, hlocs, ht24, hlack, hlfit, hdist))))))
+        +code => hc => ew0 => hlim0 =>
+          with.prog.ok.closed(CompiledProg(c_src, ds, w), Ls.Source.bodies(c_src), most_c, code,
+            Pk.program.code.ok(Ls.Source.bodies(c_src), most_c, code, hc),
+            +regs => +lim => eregs => hpok =>
+              compiled.prog.top(c_src, ds, most_c, w, regs, lim, code, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n),
+                valid0, eregs, {==}, ew0, hlim0, hpok))))
 
-def boot.code.extract.of(+b_boot: Cd.Body, +b_turn: Cd.Body, +bs: List<&2, Cd.Body>, +m: Mm.Buffers,
+def boot.code.extract.go(+b_boot: Cd.Body, +b_turn: Cd.Body, +bs: List<&2, Cd.Body>,
+  +ps: Nm.Trie<U32>, +lt: Nm.Trie<U32>, +linked: List<&2, U32>, +m: Mm.Buffers,
+  elinked: {linked == Lk.Bodies.link(Con{b_boot, Con{b_turn, bs}}, ps, lt) : List<&2, U32>},
   hlen: Ly.BodiesLen(Con{b_boot, Con{b_turn, bs}}),
-  hc: De.Code(Lk.Bodies.link(Con{b_boot, Con{b_turn, bs}},
-    Lk.Places.of(Con{b_boot, Con{b_turn, bs}}, 5, Nm.Trie.empty{}),
-    Lk.Labels.trie(Lk.Labels.of(Con{b_boot, Con{b_turn, bs}}, Lk.Labels.new()))), m, 5)) ->
-  De.Code(De.Link.words(Ly.Body.ws(b_boot),
-    Re.Nums{Lk.Places.of(Con{b_boot, Con{b_turn, bs}}, 5, Nm.Trie.empty{}),
-      Lk.Labels.trie(Lk.Labels.of(Con{b_boot, Con{b_turn, bs}}, Lk.Labels.new()))}, Nil{}), m, 5):
-  +all_bs : List<&2, Cd.Body> = Con{b_boot, Con{b_turn, bs}}
-  +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
-  +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
-  code.fst(b_boot, Con{b_turn, bs}, Re.Nums{ps, Lk.Labels.trie(ls)}, m, 5,
-    Ly.bodies.link.at(all_bs, ps, Lk.Labels.trie(ls), m, 5, hlen, hc))
-
-def boot.code.extract(+regs: List<&2, Nt.Wd>, +c_src: Rp.Source, +m: Mm.Buffers,
-  hc: De.Code(Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c_src)),
-    Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-    Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))), m, 5)) ->
-  De.Code(De.Link.words(Ly.Body.ws(Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c_src), 8n)))), Lk.Fn.boot(), 0n)),
-    Re.Nums{Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), 5, Nm.Trie.empty{}),
-      Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c_src)), Lk.Labels.new()))}, Nil{}), m, 5):
-  +bs = Ls.Source.bodies(c_src)
-  +b_boot = Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(bs, 8n)))), Lk.Fn.boot(), 0n)
-  +b_turn = Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)
-  boot.code.extract.of(b_boot, b_turn, bs, m, bodies.len.all(regs, c_src), hc)
+  hc: De.Code(linked, m, 5)) ->
+  De.Code(De.Link.words(Ly.Body.ws(b_boot), Re.Nums{ps, lt}, Nil{}), m, 5):
+  code.fst(b_boot, Con{b_turn, bs}, Re.Nums{ps, lt}, m, 5,
+    Ly.bodies.link.at(Con{b_boot, Con{b_turn, bs}}, ps, lt, m, 5, hlen,
+      (%elinked : De.Code(_, m, 5); hc)))
 
 def prog.run.if.true(+nf: Nat, +ps: List<&2, Nt.Part>, +alloc: Nat, +run: Nat, +gs: List<&2, Nt.Wd>, +pages: Nat,
   +i: Re.Bs(), +rs: Md.Bytes(), +max: Nat, +oks: List<&2, Bool>,
@@ -3957,29 +4048,14 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
   match ok:
     case False{}:
       with.compiled(EndsOnlyGoal(c, w, f, i, rs, m, grows, False{}, turns, k, order), c, ds, w, hcomp,
-        +regs => _ => +at_turn => +at_alloc => +at_run => +body_alloc => +body_run => +ew => +hlim => _ => _ => _ => _ => _ => _ => _ => _ => _ =>
-          +bs = Ls.Source.bodies(c)
-          +top = Lk.Bodies.top(bs, 8n)
-          +all_bs = Pk.AllBodies(regs, bs)
-          +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
-          +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
-          +code = Bt.EntryCode(U32.mul(2, U32.from_nat(top)), Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls)))
-          +eref : {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, False{}, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome} =
-            (%Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), code), ew) :
-              {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, False{}, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome};
-             Dp.run.refused(f, code, i, rs, m, grows, turns, k, order, hlim))
-          (0n, (Nil{}, Inr{Inr{Inr{Inr{eref}}}})))
+        +regs => +top => +ps => +ls => +linked => _ => _ => _ => _ => _ => _ => _ => _ => ew => hlim => _ => _ => _ => _ => _ => _ => _ => _ => _ =>
+          (0n, (Nil{}, Inr{Inr{Inr{Inr{
+            %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
+              {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, False{}, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}
+            Dp.run.refused(f, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, hlim)}}}})))
     case True{}:
       with.compiled(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, turns, k, order), c, ds, w, hcomp,
-        +regs => +eregs => +at_turn => +at_alloc => +at_run => +body_alloc => +body_run => +ew => +hlim => +ht8 => +ht24 => +hpl_turn => +hpl_alloc => +hpl_run => +hfind_alloc => +hfind_run => +henv0 => hbl_turn0 =>
-          +bs = Ls.Source.bodies(c)
-          +top = Lk.Bodies.top(bs, 8n)
-          +all_bs = Pk.AllBodies(regs, bs)
-          +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
-          +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
-          +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
-          +linked = Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls))
-          +code = Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)
+        +regs => +top => +ps => +ls => +linked => +eregs => _ => elinked => +at_turn => +at_alloc => +at_run => +body_alloc => +body_run => +ew => +hlim => ht8 => +ht24 => +hpl_turn => hpl_alloc => hpl_run => hfind_alloc => hfind_run => henv0 => hbl_turn0 =>
           +prog = Rp.Source.program(c)
           +most = Sv.Spirv.most(m)
           +hmost_lt = Dp.most.lt65536(m)
@@ -3988,54 +4064,48 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : {List.length(&2, Nt.Wd, _) == 8n : Nat}; {==})
           +hgs_regs : Li.Le(List.length(&2, Nt.Wd, regs), 8n) =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Li.Le(List.length(&2, Nt.Wd, _), 8n); {==})
-          +hrok : Bt.AllOk(regs, n) =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Bt.AllOk(_, n); Bt.start.regs.ok(n))
-          with.code.fits(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, turns, k, order), code, hlim,
+          +hrok : Bt.AllOk(regs, Re.Nums{ps, Lk.Labels.trie(ls)}) =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Bt.AllOk(_, Re.Nums{ps, Lk.Labels.trie(ls)}); Bt.start.regs.ok(Re.Nums{ps, Lk.Labels.trie(ls)}))
+          with.code.fits(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, turns, k, order), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim,
             +lim => elim => hlen0 =>
               with.boot.run(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, turns, k, order),
-                regs, top, n, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
-                Bt.start.boot.run(regs, top, n, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
-                  hpl_turn, elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0, +mb => hcd => boot.code.extract(regs, c, mb, hcd)),
+                regs, top, Re.Nums{ps, Lk.Labels.trie(ls)}, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
+                Bt.start.boot.run(regs, top, Re.Nums{ps, Lk.Labels.trie(ls)}, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
+                  hpl_turn, elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
+                  +mb => hcd => boot.code.extract.go(
+                    Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
+                    Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c), ps, Lk.Labels.trie(ls), linked, mb, elinked, bodies.len.at(regs, top, c), hcd)),
                 +kb => _ => eoom =>
                   with.early(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, turns, k, order),
-                    f, code, i, rs, m, grows, turns, k, order, Sv.Spirv.Outcome.out_of_memory{},
-                    Dp.run.early(f, kb, code, i, rs, m, grows, turns, k, order, Sv.Spirv.Outcome.out_of_memory{}, hlim, eoom),
+                    f, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Sv.Spirv.Outcome.out_of_memory{},
+                    Dp.run.early(f, kb, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Sv.Spirv.Outcome.out_of_memory{}, hlim, eoom),
                     eo =>
                       (0n, (Nil{}, Inr{Inr{Inr{Inl{
-                        %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), code), ew) :
+                        %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
                           {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome}; eo}}}})),
                     end0 =>
                       (0n, (Nil{}, Inr{Inr{Inl{
-                        %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), code), ew) :
+                        %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
                           {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}; end0}}}))),
-                +gs_b => +kb => +mb => _ => +s3_b => +s2_b => +sm1_b => +sm2_b => r5_b => +hinv_b => hat_b =>
+                +gs_b => +kb => +mb => _ => +s3_b => s2_b => sm1_b => sm2_b => r5_b => +hinv_b => hat_b =>
                   +sb1_b = size_most.to.bound(mb, 1, most, hmost_lt, sm1_b)
-                  +sb2_b = size_most.to.bound(mb, 2, most, hmost_lt, sm2_b)
-                  +hpg_le = boot.pages.le(regs, n, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hinv_b, sb1_b)
-                  +fz_b = flat_zero.of.none(mb, Mm.Buffers.at(mb, 2), {==}, s2_b)
-                  +hsi_b : StateInv(n, top, U32.mul(2, U32.from_nat(top)), Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), Nil{}, Nil{}, True{}, mb, most) =
-                    (hinv_b, (r5_b, (fz_b, (sb1_b, (sb2_b, ({==}, hgs_regs))))))
+                  +hpg_le = boot.pages.le(regs, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hinv_b, sb1_b)
                   +htop5 = Li.le([top], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{5n}, Li.E.v{0n}, (ht8, Unit{}), {==})
                   +f0 = Lw.Long(f, turns)
                   with.session(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, turns, k, order),
                     TurnsBound(rs, fb), f0, prog, i, rs, Nil{}, regs, Rt.Start.pages(),
-                    Md.Steps(kb, Md.Start(code, turns, grows, Con{i, rs}), most), gs_b, Nil{}, most,
+                    Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), gs_b, Nil{}, most,
                     run.turns(rs, fb, f0, c, ds, top, ps, ls, at_turn, at_alloc, at_run, body_alloc, body_run,
-                      Nil{}, regs, Rt.Start.pages(), True{}, i, Md.Steps(kb, Md.Start(code, turns, grows, Con{i, rs}), most), mb, gs_b, Nil{}, most,
+                      Nil{}, regs, Rt.Start.pages(), True{}, i,
+                      Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), mb, gs_b, Nil{}, most,
                       hmost_lt, ht24, htop5, hpl_turn, hpl_alloc, hpl_run, hfind_alloc, hfind_run,
-                      prog_env.same3(c, ds, top, ps, ls, Sv.Spirv.first(code), mb, s3_b, henv0),
-                      Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(code), mb, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_b,
-                        block.cast(Tu.Out.xs(Lk.Turn.out()),
-                          Re.Nums{Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c)), 5, Nm.Trie.empty{}), Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c)), Lk.Labels.new()))},
-                          Re.Nums{ps, Lk.Labels.trie(ls)},
-                          Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c), 8n))),
-                            Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c)),
-                              Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c)), 5, Nm.Trie.empty{}),
-                              Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c)), Lk.Labels.new()))))),
-                          Sv.Spirv.first(code),
-                          U32.add(at_turn, 1), U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), U32.add(U32.add(at_turn, 1), 76),
-                          {==}, {==}, {==}, {==}, hbl_turn0)),
-                      hsi_b, hat_b, pool),
+                      prog_env.same3(c, ds, top, ps, ls, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb, s3_b, henv0),
+                      Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, Lk.Labels.trie(ls)},
+                        Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb,
+                        U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_b, hbl_turn0),
+                      (hinv_b, (r5_b, (flat_zero.of.none(mb, Mm.Buffers.at(mb, 2), {==}, s2_b),
+                        (sb1_b, (size_most.to.bound(mb, 2, most, hmost_lt, sm2_b), ({==}, hgs_regs)))))),
+                      hat_b, pool),
                     +oks => _ => ewr =>
                       +erun_eq : {Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks) ==
                                   Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), f0, prog) : Nt.End} =
@@ -4045,18 +4115,18 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
                         Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), f0, prog),
                         Nt.End.wrong{}, erun_eq, ewr)})),
                     +oks => _ => _ => +kt => +vs_on => +mb_on => +b_on => +r_on => hge_t => eon =>
-                      +eon_all : {Md.Steps(Nat.add(kb, kt), Md.Start(code, turns, grows, Con{i, rs}), most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg} =
-                        Equal.trans(Md.Cfg, Md.Steps(Nat.add(kb, kt), Md.Start(code, turns, grows, Con{i, rs}), most),
-                          Md.Steps(kt, Md.Steps(kb, Md.Start(code, turns, grows, Con{i, rs}), most), most),
-                          Md.Cfg.on{vs_on, mb_on, b_on, r_on}, Hs.steps.add(kb, kt, Md.Start(code, turns, grows, Con{i, rs}), most), eon)
+                      +eon_all : {Md.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg} =
+                        Equal.trans(Md.Cfg, Md.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most),
+                          Md.Steps(kt, Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), most),
+                          Md.Cfg.on{vs_on, mb_on, b_on, r_on}, Hs.steps.add(kb, kt, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), eon)
                       with.prefix.on(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, turns, k, order),
-                        f0, Md.Start(code, turns, grows, Con{i, rs}), most,
-                        steps.prefix.on(f0, Nat.add(kb, kt), Md.Start(code, turns, grows, Con{i, rs}), most,
+                        f0, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most,
+                        steps.prefix.on(f0, Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most,
                           vs_on, mb_on, b_on, r_on, le.add.l(f0, kb, kt, hge_t), eon_all),
                         +vs2 => +mb2 => +b2 => +r2 => eon_f0 =>
-                          +ego = Dp.run.goes_on(f, code, i, rs, m, grows, turns, k, order, vs2, mb2, b2, r2, hlim, eon_f0)
+                          +ego = Dp.run.goes_on(f, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, vs2, mb2, b2, r2, hlim, eon_f0)
                           (f0, (oks, Inr{Inr{Inl{
-                            %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), code), ew) :
+                            %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
                               {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}; ego}}}))),
                     +oks => _ => +kt => _ => edone =>
                       +erun_eq : {Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks) ==
@@ -4075,27 +4145,27 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
                             end.prepend.nil(Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), f0, prog)),
                             Equal.sym(Nt.End, Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks),
                               Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), f0, prog), erun_eq)))
-                      +ed_all : {Md.Steps(Nat.add(kb, kt), Md.Start(code, turns, grows, Con{i, rs}), most) == Md.Cfg.end{Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks))} : Md.Cfg} =
-                        Equal.trans(Md.Cfg, Md.Steps(Nat.add(kb, kt), Md.Start(code, turns, grows, Con{i, rs}), most),
-                          Md.Steps(kt, Md.Steps(kb, Md.Start(code, turns, grows, Con{i, rs}), most), most),
+                      +ed_all : {Md.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most) == Md.Cfg.end{Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks))} : Md.Cfg} =
+                        Equal.trans(Md.Cfg, Md.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most),
+                          Md.Steps(kt, Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), most),
                           Md.Cfg.end{Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks))},
-                          Hs.steps.add(kb, kt, Md.Start(code, turns, grows, Con{i, rs}), most),
-                          Equal.trans(Md.Cfg, Md.Steps(kt, Md.Steps(kb, Md.Start(code, turns, grows, Con{i, rs}), most), most),
+                          Hs.steps.add(kb, kt, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most),
+                          Equal.trans(Md.Cfg, Md.Steps(kt, Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), most),
                             Md.Cfg.end{Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), f0, prog)))},
                             Md.Cfg.end{Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks))},
                             edone, Equal.cong(Sv.Spirv.Outcome, Md.Cfg, o => Md.Cfg.end{o},
                               Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), f0, prog))),
                               Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks)), eout)))
                       with.early(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, turns, k, order),
-                        f, code, i, rs, m, grows, turns, k, order, Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks)),
-                        Dp.run.early(f, Nat.add(kb, kt), code, i, rs, m, grows, turns, k, order, Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks)), hlim, ed_all),
+                        f, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks)),
+                        Dp.run.early(f, Nat.add(kb, kt), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks)), hlim, ed_all),
                         eo =>
                           (f0, (oks, Inr{Inl{
-                            %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), code), ew) :
+                            %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
                               {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks)) : Sv.Spirv.Outcome}; eo}})),
                         end0 =>
                           (f0, (oks, Inr{Inr{Inl{
-                            %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), code), ew) :
+                            %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
                               {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}; end0}}})))))))
 
 def run.ends_only_as_program(+fb: Nat,
@@ -4129,30 +4199,16 @@ def run.ends_when.ok(ok: Bool, +fb: Nat,
     case False{}:
       with.compiled(EndsWhenInner(Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), U32.inc(U32{Sd.Word.pad(16n, 16n, k)})),
           nf, c, w, i, rs, m, grows, False{}, turns, k, order), c, ds, w, hcomp,
-        +regs => _ => +at_turn => +at_alloc => +at_run => +body_alloc => +body_run => +ew => +hlim => _ => _ => _ => _ => _ => _ => _ => _ => _ =>
-          +bs = Ls.Source.bodies(c)
-          +top = Lk.Bodies.top(bs, 8n)
-          +all_bs = Pk.AllBodies(regs, bs)
-          +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
-          +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
-          +code = Bt.EntryCode(U32.mul(2, U32.from_nat(top)), Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls)))
+        +regs => +top => +ps => +ls => +linked => _ => _ => _ => _ => _ => _ => _ => _ => ew => hlim => _ => _ => _ => _ => _ => _ => _ => _ => _ =>
           +f = Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), U32.inc(U32{Sd.Word.pad(16n, 16n, k)}))
           (Nil{}, known => Inr{Inr{
-            %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), code), ew) :
+            %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
               {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, False{}, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome};
-            Dp.run.refused(f, code, i, rs, m, grows, turns, k, order, hlim)}}))
+            Dp.run.refused(f, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, hlim)}}))
     case True{}:
       with.compiled(EndsWhenInner(Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), U32.inc(U32{Sd.Word.pad(16n, 16n, k)})),
           nf, c, w, i, rs, m, grows, True{}, turns, k, order), c, ds, w, hcomp,
-        +regs => +eregs => +at_turn => +at_alloc => +at_run => +body_alloc => +body_run => +ew => +hlim => +ht8 => +ht24 => +hpl_turn => +hpl_alloc => +hpl_run => +hfind_alloc => +hfind_run => +henv0 => hbl_turn0 =>
-          +bs = Ls.Source.bodies(c)
-          +top = Lk.Bodies.top(bs, 8n)
-          +all_bs = Pk.AllBodies(regs, bs)
-          +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
-          +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
-          +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
-          +linked = Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls))
-          +code = Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)
+        +regs => +top => +ps => +ls => +linked => +eregs => _ => elinked => +at_turn => +at_alloc => +at_run => +body_alloc => +body_run => +ew => +hlim => ht8 => +ht24 => +hpl_turn => hpl_alloc => hpl_run => hfind_alloc => hfind_run => henv0 => hbl_turn0 =>
           +prog = Rp.Source.program(c)
           +most = Sv.Spirv.most(m)
           +hmost_lt = Dp.most.lt65536(m)
@@ -4164,47 +4220,41 @@ def run.ends_when.ok(ok: Bool, +fb: Nat,
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : {List.length(&2, Nt.Wd, _) == 8n : Nat}; {==})
           +hgs_regs : Li.Le(List.length(&2, Nt.Wd, regs), 8n) =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Li.Le(List.length(&2, Nt.Wd, _), 8n); {==})
-          +hrok : Bt.AllOk(regs, n) =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Bt.AllOk(_, n); Bt.start.regs.ok(n))
-          with.code.fits(EndsWhenInner(f, nf, c, w, i, rs, m, grows, True{}, turns, k, order), code, hlim,
+          +hrok : Bt.AllOk(regs, Re.Nums{ps, Lk.Labels.trie(ls)}) =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Bt.AllOk(_, Re.Nums{ps, Lk.Labels.trie(ls)}); Bt.start.regs.ok(Re.Nums{ps, Lk.Labels.trie(ls)}))
+          with.code.fits(EndsWhenInner(f, nf, c, w, i, rs, m, grows, True{}, turns, k, order), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim,
             +lim => elim => hlen0 =>
               with.boot.run(EndsWhenInner(f, nf, c, w, i, rs, m, grows, True{}, turns, k, order),
-                regs, top, n, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
-                Bt.start.boot.run(regs, top, n, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
-                  hpl_turn, elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0, +mb => hcd => boot.code.extract(regs, c, mb, hcd)),
+                regs, top, Re.Nums{ps, Lk.Labels.trie(ls)}, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
+                Bt.start.boot.run(regs, top, Re.Nums{ps, Lk.Labels.trie(ls)}, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
+                  hpl_turn, elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
+                  +mb => hcd => boot.code.extract.go(
+                    Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
+                    Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c), ps, Lk.Labels.trie(ls), linked, mb, elinked, bodies.len.at(regs, top, c), hcd)),
                 +kb => hkb => eoom =>
                   (Nil{}, known => Inr{Inl{
-                    %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), code), ew) :
+                    %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
                       {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome};
-                    Dp.run.ends(f, kb, code, i, rs, m, grows, turns, k, order, Sv.Spirv.Outcome.out_of_memory{}, hlim, eoom,
+                    Dp.run.ends(f, kb, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Sv.Spirv.Outcome.out_of_memory{}, hlim, eoom,
                       lw.bound.mono(kb, k_max, groups, le.add.r(kb, 48n, TurnsBound(rs, fb), hkb)))}}),
-                +gs_b => +kb => +mb => hkb => +s3_b => +s2_b => +sm1_b => +sm2_b => r5_b => +hinv_b => hat_b =>
+                +gs_b => +kb => +mb => hkb => +s3_b => s2_b => sm1_b => sm2_b => r5_b => +hinv_b => hat_b =>
                   +sb1_b = size_most.to.bound(mb, 1, most, hmost_lt, sm1_b)
-                  +sb2_b = size_most.to.bound(mb, 2, most, hmost_lt, sm2_b)
-                  +hpg_le = boot.pages.le(regs, n, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hinv_b, sb1_b)
-                  +fz_b = flat_zero.of.none(mb, Mm.Buffers.at(mb, 2), {==}, s2_b)
-                  +hsi_b : StateInv(n, top, U32.mul(2, U32.from_nat(top)), Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), Nil{}, Nil{}, True{}, mb, most) =
-                    (hinv_b, (r5_b, (fz_b, (sb1_b, (sb2_b, ({==}, hgs_regs))))))
+                  +hpg_le = boot.pages.le(regs, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hinv_b, sb1_b)
                   +htop5 = Li.le([top], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{5n}, Li.E.v{0n}, (ht8, Unit{}), {==})
                   with.session(EndsWhenInner(f, nf, c, w, i, rs, m, grows, True{}, turns, k, order),
                     TurnsBound(rs, fb), nf, prog, i, rs, Nil{}, regs, Rt.Start.pages(),
-                    Md.Steps(kb, Md.Start(code, turns, grows, Con{i, rs}), most), gs_b, Nil{}, most,
+                    Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), gs_b, Nil{}, most,
                     run.turns(rs, fb, nf, c, ds, top, ps, ls, at_turn, at_alloc, at_run, body_alloc, body_run,
-                      Nil{}, regs, Rt.Start.pages(), True{}, i, Md.Steps(kb, Md.Start(code, turns, grows, Con{i, rs}), most), mb, gs_b, Nil{}, most,
+                      Nil{}, regs, Rt.Start.pages(), True{}, i,
+                      Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), mb, gs_b, Nil{}, most,
                       hmost_lt, ht24, htop5, hpl_turn, hpl_alloc, hpl_run, hfind_alloc, hfind_run,
-                      prog_env.same3(c, ds, top, ps, ls, Sv.Spirv.first(code), mb, s3_b, henv0),
-                      Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(code), mb, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_b,
-                        block.cast(Tu.Out.xs(Lk.Turn.out()),
-                          Re.Nums{Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c)), 5, Nm.Trie.empty{}), Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c)), Lk.Labels.new()))},
-                          Re.Nums{ps, Lk.Labels.trie(ls)},
-                          Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c), 8n))),
-                            Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c)),
-                              Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c)), 5, Nm.Trie.empty{}),
-                              Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c)), Lk.Labels.new()))))),
-                          Sv.Spirv.first(code),
-                          U32.add(at_turn, 1), U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), U32.add(U32.add(at_turn, 1), 76),
-                          {==}, {==}, {==}, {==}, hbl_turn0)),
-                      hsi_b, hat_b, pool),
+                      prog_env.same3(c, ds, top, ps, ls, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb, s3_b, henv0),
+                      Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, Lk.Labels.trie(ls)},
+                        Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb,
+                        U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_b, hbl_turn0),
+                      (hinv_b, (r5_b, (flat_zero.of.none(mb, Mm.Buffers.at(mb, 2), {==}, s2_b),
+                        (sb1_b, (size_most.to.bound(mb, 2, most, hmost_lt, sm2_b), ({==}, hgs_regs)))))),
+                      hat_b, pool),
                     +oks => _ => ewr =>
                       +erun_eq : {Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks) ==
                                   Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog) : Nt.End} =
@@ -4254,20 +4304,20 @@ def run.ends_when.ok(ok: Bool, +fb: Nat,
                             end.prepend.nil(Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog)),
                             Equal.sym(Nt.End, Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks),
                               Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog), erun_eq)))
-                      +ed_all : {Md.Steps(Nat.add(kb, kt), Md.Start(code, turns, grows, Con{i, rs}), most) == Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks))} : Md.Cfg} =
-                        Equal.trans(Md.Cfg, Md.Steps(Nat.add(kb, kt), Md.Start(code, turns, grows, Con{i, rs}), most),
-                          Md.Steps(kt, Md.Steps(kb, Md.Start(code, turns, grows, Con{i, rs}), most), most),
+                      +ed_all : {Md.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most) == Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks))} : Md.Cfg} =
+                        Equal.trans(Md.Cfg, Md.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most),
+                          Md.Steps(kt, Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), most),
                           Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks))},
-                          Hs.steps.add(kb, kt, Md.Start(code, turns, grows, Con{i, rs}), most),
-                          Equal.trans(Md.Cfg, Md.Steps(kt, Md.Steps(kb, Md.Start(code, turns, grows, Con{i, rs}), most), most),
+                          Hs.steps.add(kb, kt, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most),
+                          Equal.trans(Md.Cfg, Md.Steps(kt, Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), most),
                             Md.Cfg.end{Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog)))},
                             Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks))},
                             edone, Equal.cong(Sv.Spirv.Outcome, Md.Cfg, o => Md.Cfg.end{o},
                               Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog))),
                               Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)), eout)))
-                      (oks, known => Inl{%Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), code), ew) :
+                      (oks, known => Inl{%Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
                         {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)) : Sv.Spirv.Outcome};
-                        Dp.run.ends(f, Nat.add(kb, kt), code, i, rs, m, grows, turns, k, order, Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)), hlim, ed_all,
+                        Dp.run.ends(f, Nat.add(kb, kt), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)), hlim, ed_all,
                           lw.bound.mono(Nat.add(kb, kt), k_max, groups, le.add(kb, 48n, kt, TurnsBound(rs, fb), hkb, hkt)))})))))
 
 def run.ends_when_program_does(+fb: Nat,
@@ -4279,10 +4329,9 @@ def run.ends_when_program_does(+fb: Nat,
   Sigma<&2, &1, Nat, f =>
     @+grows: List<&2, Maybe<&2, Nat>> -> @+ok: Bool -> @+turns: List<&2, Nat> -> @+order: List<&2, Nat> ->
     EndsWhenInner(f, nf, c, w, i, rs, m, grows, ok, turns, k, order)>:
-  +hcomp = compiled.prog.of(c, ds, most_c, w, valid, made)
   +f = Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), U32.inc(U32{Sd.Word.pad(16n, 16n, k)}))
   (f, +grows => +ok => +turns => +order =>
-    run.ends_when.ok(ok, fb, c, ds, w, nf, i, rs, m, k, grows, turns, order, hcomp, pool))
+    run.ends_when.ok(ok, fb, c, ds, w, nf, i, rs, m, k, grows, turns, order, compiled.prog.of(c, ds, most_c, w, valid, made), pool))
 
 # LAW 3: a_run_ends_with_enough_memory (parameterized by ExecPool)
 def run.enough.finish(+fb: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +code: List<&2, U32>,
@@ -4415,15 +4464,7 @@ def run.enough.branch(has33: Bool, +fb: Nat,
           w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) ==
          Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome},
         c, ds, w, hcomp,
-        +regs => +eregs => +at_turn => _ => _ => _ => _ => +ew => +hlim => _ => +ht24 => +hpl_turn => _ => _ => _ => _ => _ => _ =>
-          +bs = Ls.Source.bodies(c)
-          +top = Lk.Bodies.top(bs, 8n)
-          +all_bs = Pk.AllBodies(regs, bs)
-          +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
-          +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
-          +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
-          +linked = Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls))
-          +code = Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)
+        +regs => +top => +ps => +ls => +linked => +eregs => _ => elinked => +at_turn => _ => _ => _ => _ => ew => +hlim => _ => ht24 => hpl_turn => _ => _ => _ => _ => _ => _ =>
           +prog = Rp.Source.program(c)
           +most = Sv.Spirv.most(m)
           +hmost_lt = Dp.most.lt65536(m)
@@ -4433,28 +4474,31 @@ def run.enough.branch(has33: Bool, +fb: Nat,
           +f = Lw.Bound(k_max, groups)
           +elen_regs : {List.length(&2, Nt.Wd, regs) == 8n : Nat} =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : {List.length(&2, Nt.Wd, _) == 8n : Nat}; {==})
-          +hrok : Bt.AllOk(regs, n) =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Bt.AllOk(_, n); Bt.start.regs.ok(n))
+          +hrok : Bt.AllOk(regs, Re.Nums{ps, Lk.Labels.trie(ls)}) =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Bt.AllOk(_, Re.Nums{ps, Lk.Labels.trie(ls)}); Bt.start.regs.ok(Re.Nums{ps, Lk.Labels.trie(ls)}))
           +eshort : {Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}) == Nt.End.memory{} : Nt.End} =
             prog.run.short(c, nf, i, rs, Ls.Pages(m), Nil{}, hno)
           +eout_m : {Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome} =
             Equal.cong(Nt.End, Sv.Spirv.Outcome, e => Ls.End.outcome(e), Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}), Nt.End.memory{}, eshort)
           with.code.fits({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome},
-            code, hlim,
+            Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim,
             +lim => elim => hlen0 =>
               with.boot.run({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome},
-                regs, top, n, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
-                Bt.start.boot.run(regs, top, n, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
-                  hpl_turn, elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0, +mb => hcd => boot.code.extract(regs, c, mb, hcd)),
+                regs, top, Re.Nums{ps, Lk.Labels.trie(ls)}, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
+                Bt.start.boot.run(regs, top, Re.Nums{ps, Lk.Labels.trie(ls)}, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
+                  hpl_turn, elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
+                  +mb => hcd => boot.code.extract.go(
+                    Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
+                    Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c), ps, Lk.Labels.trie(ls), linked, mb, elinked, bodies.len.at(regs, top, c), hcd)),
                 +kb => hkb => eoom =>
                   %Equal.sym(Sv.Spirv.Outcome, Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})), Sv.Spirv.Outcome.out_of_memory{}, eout_m) :
                     {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == _ : Sv.Spirv.Outcome}
-                  %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), code), ew) :
+                  %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
                     {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome}
-                  Dp.run.ends(f, kb, code, i, rs, m, grows, turns, k, order, Sv.Spirv.Outcome.out_of_memory{}, hlim, eoom,
+                  Dp.run.ends(f, kb, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Sv.Spirv.Outcome.out_of_memory{}, hlim, eoom,
                     lw.bound.mono(kb, k_max, groups, le.add.r(kb, 48n, TurnsBound(rs, fb), hkb))),
-                _ => _ => +mb => _ => _ => _ => +sm1_b => _ => _ => +hinv_b => _ =>
-                  +hpg_le = boot.pages.le(regs, n, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hinv_b, size_most.to.bound(mb, 1, most, hmost_lt, sm1_b))
+                _ => _ => +mb => _ => _ => _ => sm1_b => _ => _ => hinv_b => _ =>
+                  +hpg_le = boot.pages.le(regs, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hinv_b, size_most.to.bound(mb, 1, most, hmost_lt, sm1_b))
                   +ef : {True{} == False{} : Bool} =
                     Equal.trans(Bool, True{}, Nat.is_le(Rt.Start.pages(), Ls.Pages(m)), False{},
                       Equal.sym(Bool, Nat.is_le(Rt.Start.pages(), Ls.Pages(m)), True{},
@@ -4466,15 +4510,7 @@ def run.enough.branch(has33: Bool, +fb: Nat,
           w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) ==
          Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome},
         c, ds, w, hcomp,
-        +regs => +eregs => +at_turn => +at_alloc => +at_run => +body_alloc => +body_run => +ew => +hlim => +ht8 => +ht24 => +hpl_turn => +hpl_alloc => +hpl_run => +hfind_alloc => +hfind_run => +henv0 => hbl_turn0 =>
-          +bs = Ls.Source.bodies(c)
-          +top = Lk.Bodies.top(bs, 8n)
-          +all_bs = Pk.AllBodies(regs, bs)
-          +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
-          +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
-          +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
-          +linked = Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls))
-          +code = Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)
+        +regs => +top => +ps => +ls => +linked => +eregs => etop => elinked => +at_turn => +at_alloc => +at_run => +body_alloc => +body_run => ew => +hlim => ht8 => +ht24 => +hpl_turn => hpl_alloc => hpl_run => hfind_alloc => hfind_run => henv0 => hbl_turn0 =>
           +prog = Rp.Source.program(c)
           +most = Sv.Spirv.most(m)
           +hmost_lt = Dp.most.lt65536(m)
@@ -4486,45 +4522,40 @@ def run.enough.branch(has33: Bool, +fb: Nat,
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : {List.length(&2, Nt.Wd, _) == 8n : Nat}; {==})
           +hgs_regs : Li.Le(List.length(&2, Nt.Wd, regs), 8n) =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Li.Le(List.length(&2, Nt.Wd, _), 8n); {==})
-          +hrok : Bt.AllOk(regs, n) =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Bt.AllOk(_, n); Bt.start.regs.ok(n))
+          +hrok : Bt.AllOk(regs, Re.Nums{ps, Lk.Labels.trie(ls)}) =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Bt.AllOk(_, Re.Nums{ps, Lk.Labels.trie(ls)}); Bt.start.regs.ok(Re.Nums{ps, Lk.Labels.trie(ls)}))
           +h33_most : Li.Le(Rt.Start.pages(), U32.to_nat(most)) = (%Equal.sym(Nat, U32.to_nat(most), Ls.Pages(m), emost) : Li.Le(Rt.Start.pages(), _); h33_pg)
           +hfp_most : Li.Le(U32.to_nat(Lk.Frames.pages(U32.from_nat(top))), U32.to_nat(most)) =
-            (%Equal.sym(Nat, U32.to_nat(most), Ls.Pages(m), emost) : Li.Le(U32.to_nat(Lk.Frames.pages(U32.from_nat(top))), _); frames_fit)
+            (%Equal.sym(Nat, U32.to_nat(most), Ls.Pages(m), emost) : Li.Le(U32.to_nat(Lk.Frames.pages(U32.from_nat(top))), _);
+             %Equal.sym(Nat, top, Lk.Bodies.top(Ls.Source.bodies(c), 8n), etop) : Li.Le(U32.to_nat(Lk.Frames.pages(U32.from_nat(_))), Ls.Pages(m));
+             frames_fit)
           +hmost_fp : {U32.is_le(Lk.Frames.pages(U32.from_nat(top)), most) == True{} : Bool} = Bt.u32.le.of.nat(Lk.Frames.pages(U32.from_nat(top)), most, hfp_most)
           +hmost_33 : {U32.is_le(U32.from_nat(Rt.Start.pages()), most) == True{} : Bool} = Bt.u32.le.of.nat(U32.from_nat(Rt.Start.pages()), most, h33_most)
           +hmost_1 : {U32.is_le(1, most) == True{} : Bool} = Bt.u32.le.of.nat(1, most, K.le.trans(1n, Rt.Start.pages(), U32.to_nat(most), {==}, h33_most))
           with.code.fits({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome},
-            code, hlim,
+            Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim,
             +lim => elim => hlen0 =>
               with.boot.ok({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome},
-                regs, top, n, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
-                Bt.start.boot.ok(regs, top, n, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
-                  hpl_turn, elen_regs, hrok, ht24, grants, hmost_fp, hmost_33, hmost_1, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0, +mb => hcd => boot.code.extract(regs, c, mb, hcd)),
-                +gs_b => +hgr_b => +kb => +mb => +hkb => +s3_b => +s2_b => +sm1_b => +sm2_b => r5_b => +hinv_b => hat_b =>
-                  +sb1_b = size_most.to.bound(mb, 1, most, hmost_lt, sm1_b)
-                  +sb2_b = size_most.to.bound(mb, 2, most, hmost_lt, sm2_b)
-                  +fz_b = flat_zero.of.none(mb, Mm.Buffers.at(mb, 2), {==}, s2_b)
-                  +hsi_b : StateInv(n, top, U32.mul(2, U32.from_nat(top)), Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), Nil{}, Nil{}, True{}, mb, most) =
-                    (hinv_b, (r5_b, (fz_b, (sb1_b, (sb2_b, ({==}, hgs_regs))))))
+                regs, top, Re.Nums{ps, Lk.Labels.trie(ls)}, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
+                Bt.start.boot.ok(regs, top, Re.Nums{ps, Lk.Labels.trie(ls)}, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
+                  hpl_turn, elen_regs, hrok, ht24, grants, hmost_fp, hmost_33, hmost_1, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
+                  +mb => hcd => boot.code.extract.go(
+                    Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
+                    Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c), ps, Lk.Labels.trie(ls), linked, mb, elinked, bodies.len.at(regs, top, c), hcd)),
+                +gs_b => hgr_b => +kb => +mb => hkb => +s3_b => s2_b => sm1_b => sm2_b => r5_b => hinv_b => hat_b =>
                   +htop5 = Li.le([top], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{5n}, Li.E.v{0n}, (ht8, Unit{}), {==})
-                  run.enough.finish(fb, nf, c, w, code, regs, eregs, i, rs, m, k, grows, turns, order, gs_b, kb, ew, hlim, emost, h33_most, hgr_b, hkb, known,
+                  run.enough.finish(fb, nf, c, w, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), regs, eregs, i, rs, m, k, grows, turns, order, gs_b, kb, ew, hlim, emost, h33_most, hgr_b, hkb, known,
                     run.turns(rs, fb, nf, c, ds, top, ps, ls, at_turn, at_alloc, at_run, body_alloc, body_run,
-                      Nil{}, regs, Rt.Start.pages(), True{}, i, Md.Steps(kb, Md.Start(code, turns, grows, Con{i, rs}), most), mb, gs_b, Nil{}, most,
+                      Nil{}, regs, Rt.Start.pages(), True{}, i,
+                      Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), mb, gs_b, Nil{}, most,
                       hmost_lt, ht24, htop5, hpl_turn, hpl_alloc, hpl_run, hfind_alloc, hfind_run,
-                      prog_env.same3(c, ds, top, ps, ls, Sv.Spirv.first(code), mb, s3_b, henv0),
-                      Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(code), mb, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_b,
-                        block.cast(Tu.Out.xs(Lk.Turn.out()),
-                          Re.Nums{Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c)), 5, Nm.Trie.empty{}), Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c)), Lk.Labels.new()))},
-                          Re.Nums{ps, Lk.Labels.trie(ls)},
-                          Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c), 8n))),
-                            Lk.Bodies.link(Pk.AllBodies(regs, Ls.Source.bodies(c)),
-                              Lk.Places.of(Pk.AllBodies(regs, Ls.Source.bodies(c)), 5, Nm.Trie.empty{}),
-                              Lk.Labels.trie(Lk.Labels.of(Pk.AllBodies(regs, Ls.Source.bodies(c)), Lk.Labels.new()))))),
-                          Sv.Spirv.first(code),
-                          U32.add(at_turn, 1), U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), U32.add(U32.add(at_turn, 1), 76),
-                          {==}, {==}, {==}, {==}, hbl_turn0)),
-                      hsi_b, hat_b, pool)))))
+                      prog_env.same3(c, ds, top, ps, ls, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb, s3_b, henv0),
+                      Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, Lk.Labels.trie(ls)},
+                        Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb,
+                        U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_b, hbl_turn0),
+                      (hinv_b, (r5_b, (flat_zero.of.none(mb, Mm.Buffers.at(mb, 2), {==}, s2_b),
+                        (size_most.to.bound(mb, 1, most, hmost_lt, sm1_b), (size_most.to.bound(mb, 2, most, hmost_lt, sm2_b), ({==}, hgs_regs)))))),
+                      hat_b, pool)))))
 
 def run.ends_with_enough_memory(+fb: Nat,
   +c: Rp.Source, +ds: List<&2, Nat>, +most_c: U32, +w: List<&2, Word(8n)>,
@@ -4538,11 +4569,10 @@ def run.ends_with_enough_memory(+fb: Nat,
     @+grows: List<&2, Maybe<&2, Nat>> -> @+turns: List<&2, Nat> -> @+order: List<&2, Nat> ->
     @grants: {Sv.Spirv.grants(grows) == True{} : Bool} ->
     {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome}>:
-  +hcomp = compiled.prog.of(c, ds, most_c, w, valid, made)
   +f = Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), U32.inc(U32{Sd.Word.pad(16n, 16n, k)}))
   (f, +grows => +turns => +order => grants =>
     run.enough.branch(Nat.is_le(Rt.Start.pages(), Ls.Pages(m)), fb, c, ds, w, nf, i, rs, m, k, grows, turns, order,
-      hcomp, frames_fit, known, grants, {==}, pool))
+      compiled.prog.of(c, ds, most_c, w, valid, made), frames_fit, known, grants, {==}, pool))
 
 # LAW 4: a_run_is_in_the_subset (corollary of Law 1 + safe)
 def outcome.is_unsupported(o: Sv.Spirv.Outcome) -> Bool:

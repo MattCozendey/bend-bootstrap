@@ -88,11 +88,15 @@ def lose.swap(+a: Nat, +b: Nat, +n: Nat) -> Dg.Eq(Dg.Lose(a, Dg.Lose(b, n)), Dg.
   %Dg.lose.add(a, b, n) : Dg.Eq(Dg.Lose(Nat.add(b, a), n), _)
   Equal.cong(Nat, Nat, x => Dg.Lose(x, n), Nat.add(b, a), Nat.add(a, b), K.add.comm(b, a))
 
+def lose.most.of(+d: Nat, +k: Nat, +a: Nat, +r: Nat, +f: Nat, +h: Dg.Top(k, f), +e: Dg.Eq(Nat.add(k, r), Nat.add(a, d))) -> Dg.Eq(Dg.Lose(d, Dg.Lose(a, f)), 1n):
+  %Dg.lose.add(a, d, f) : Dg.Eq(_, 1n)
+  %e : Dg.Eq(Dg.Lose(_, f), 1n)
+  Dg.lose.all(k, r, f, h)
+
 # past the digits, it is one
 def lose.most(+a: Nat, +f: Nat, +h: Dg.Top(31n, f), +l: Li.Le(25n, a)) -> Dg.Eq(Dg.Lose(6n, Dg.Lose(a, f)), 1n):
-  %Dg.lose.add(a, 6n, f) : Dg.Eq(_, 1n)
-  %(Li.eq([Nat.sub(a, 25n), a], [Li.Two{Li.E.a{Li.E.k{25n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{31n}, Li.E.v{0n}}, Li.E.a{Li.E.v{1n}, Li.E.k{6n}}, (K.le.sub(25n, a, l), Unit{}), {==}, {==})) : Dg.Eq(Dg.Lose(_, f), 1n)
-  Dg.lose.all(31n, Nat.sub(a, 25n), f, h)
+  lose.most.of(6n, 31n, a, Nat.sub(a, 25n), f, h,
+    Li.eq([Nat.sub(a, 25n), a], [Li.Two{Li.E.a{Li.E.k{25n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{31n}, Li.E.v{0n}}, Li.E.a{Li.E.v{1n}, Li.E.k{6n}}, (K.le.sub(25n, a, l), Unit{}), {==}, {==}))
 
 def least.if(c: Bool, +d: Nat, +l: Li.Le(26n, d)) -> Li.Le(25n, Bool.pick(Nat, c, d, 31n)):
   match c:
@@ -101,15 +105,24 @@ def least.if(c: Bool, +d: Nat, +l: Li.Le(26n, d)) -> Li.Le(25n, Bool.pick(Nat, c
     case False{}:
       {==}
 
+def least.true(+d: Nat, +e: {Nat.is_lt(d, 26n) == True{} : Bool}) -> Dg.Eq(d, Ro.Least(d, 31n)):
+  %Equal.sym(Bool, Nat.is_lt(d, 31n), True{}, K.lt.le.lt(d, 26n, 31n, e, {==})) : Dg.Eq(d, Bool.pick(Nat, _, d, 31n))
+  {==}
+
+def same.false(+k: Nat, +d: Nat, +f: Nat, +h: Dg.Top(31n, f), +l: Li.Le(26n, d), +lk: Li.Le(25n, k)) -> Dg.Eq(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), Dg.Lose(k, Dg.Lose(6n, f))):
+  %Equal.sym(Nat, Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), 1n, lose.most(Ro.Least(d, 31n), f, h, least.if(Nat.is_lt(d, 31n), d, l))) : Dg.Eq(_, Dg.Lose(k, Dg.Lose(6n, f)))
+  %lose.swap(6n, k, f) : Dg.Eq(1n, _)
+  Equal.sym(Nat, Dg.Lose(6n, Dg.Lose(k, f)), 1n, lose.most(k, f, h, lk))
+
 def same.if(c: Bool, +d: Nat, +f: Nat, +h: Dg.Top(31n, f), +e: {Nat.is_lt(d, 26n) == c : Bool}) -> Dg.Eq(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), Dg.Lose(Bool.pick(Nat, c, d, 26n), Dg.Lose(6n, f))):
   match c:
     case True{}:
-      %Equal.sym(Bool, Nat.is_lt(d, 31n), True{}, K.lt.le.lt(d, 26n, 31n, e, {==})) : Dg.Eq(Dg.Lose(6n, Dg.Lose(Bool.pick(Nat, _, d, 31n), f)), Dg.Lose(d, Dg.Lose(6n, f)))
+      %least.true(d, e) : Dg.Eq(Dg.Lose(6n, Dg.Lose(_, f)), Dg.Lose(Bool.pick(Nat, True{}, d, 26n), Dg.Lose(6n, f)))
+      %{{==} : Dg.Eq(d, Bool.pick(Nat, True{}, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(d, f)), Dg.Lose(_, Dg.Lose(6n, f)))
       lose.swap(6n, d, f)
     case False{}:
-      %Equal.sym(Nat, Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), 1n, lose.most(Ro.Least(d, 31n), f, h, least.if(Nat.is_lt(d, 31n), d, K.lt.not(d, 26n, e)))) : Dg.Eq(_, Dg.Lose(26n, Dg.Lose(6n, f)))
-      %lose.swap(6n, 26n, f) : Dg.Eq(1n, _)
-      Equal.sym(Nat, Dg.Lose(6n, Dg.Lose(26n, f)), 1n, lose.most(26n, f, h, {==}))
+      %{{==} : Dg.Eq(26n, Bool.pick(Nat, False{}, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), Dg.Lose(_, Dg.Lose(6n, f)))
+      same.false(26n, d, f, h, K.lt.not(d, 26n, e), {==})
 
 # Last
 # ----
@@ -134,7 +147,7 @@ def less(+s: Bool, +f: Nat, +u: U32, +d: Nat, +h: Dg.Top(31n, f), +fd: Ne.Fits(3
   %Equal.sym(U32, Ro.Lose(Gr.U(f), Gr.U(d)), Gr.U(Dg.Lose(Ro.Least(d, 31n), f)), Ro.lose(f, d, Dg.fits.of(31n, f, h), Nu.small(31n, d, {==}, fd))) :
     {U32.or(Ro.Put(0, _), Ro.Sign(s)) == U32{Fi.Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), Dg.Lose(6n, f)))} : U32}
   %same.if(Nat.is_lt(d, 26n), d, f, h, {==}) : {U32.or(Ro.Put(0, Gr.U(Dg.Lose(Ro.Least(d, 31n), f))), Ro.Sign(s)) == U32{Fi.Done(s, 0n, _)} : U32}
-  %Equal.sym(U32, Ro.Sum(0, Gr.U(Dg.Lose(Ro.Least(d, 31n), f))), Gr.U(Nat.add(0n, Fi.Keep(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f))))), Ro.sum(0n, Dg.Lose(Ro.Least(d, 31n), f), Ne.lose.fits(Ro.Least(d, 31n), 31n, f, Dg.fits.of(31n, f, h)))) :
+  %Equal.sym(U32, Ro.Sum(0, Gr.U(Dg.Lose(Ro.Least(d, 31n), f))), Gr.U(Nat.add(Q.times2(23n, 0n), Fi.Keep(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f))))), Ro.sum(0n, Dg.Lose(Ro.Least(d, 31n), f), Ne.lose.fits(Ro.Least(d, 31n), 31n, f, Dg.fits.of(31n, f, h)))) :
     {U32.or(_, Ro.Sign(s)) == U32{Fi.Done(s, 0n, Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)))} : U32}
   Pu.low(s, 0n, Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), lose.fits(6n, 25n, Dg.Lose(Ro.Least(d, 31n), f), Ne.lose.fits(Ro.Least(d, 31n), 31n, f, Dg.fits.of(31n, f, h))), {==})
 
