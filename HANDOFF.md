@@ -114,7 +114,7 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 2. **The host is `src/Spirv/host`** (Rust, pinned; `cargo build --release --locked` there). It gives the bytes of WASM for 22 programs x 4 inputs on NVIDIA and on Intel (Windows). No command of the repository starts it yet, and CI does not build it. The owner agreed to keep it in Rust.
 3. Tests that compare programs on SPIR-V with WASM, in the repository.
 4. The pull request for step 3: draft PR #48 opened from `feature/spir-v` to `main`.
-5. CI on PR #48: `modules` (Linux and Windows) and `spirv` (Linux and Windows) all pass (fixed Windows Clang 20 vs MSVC 14.52 STL mismatch in `CMakeLists.txt` and surfaced `build.log` in `spec.ts`). `verdict` failed only on `Machine/proofs/module.bend: valid` fuel (2,022 other files passed); fix in progress.
+5. CI on PR #48: `modules` (Linux and Windows), `spirv` (Linux and Windows), and `milestones` all pass (fixed Windows Clang 20 vs MSVC 14.52 STL mismatch in `CMakeLists.txt` and surfaced `build.log` in `spec.ts`). All 4 Lean kernel fuel blockers (`checks.bend`, `tree.bend`, `module.bend`) are now fixed and verified locally in `Verdict.lean`.
 6. Move the pin of VK-GL-CTS to the release tag `1.4.8`. Pin lavapipe and SwiftShader in CI as extra judges.
 7. Ask the owner about a review sweep: `src/Compiler/Prims/impl.bend` (proven code) was touched by the fix of the floats.
 
