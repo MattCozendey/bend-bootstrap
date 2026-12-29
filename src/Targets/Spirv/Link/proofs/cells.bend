@@ -35,6 +35,7 @@ import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/over.bend as Ov
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
+import ../impl.bend as Lk
 import ./rel.bend as Re
 import ./decode.bend as De
 import ./state.bend as St
@@ -2995,9 +2996,9 @@ def ptr.high.and16(n: Re.Nums, t: Nt.Cell, +d: Bool, +u: Bool, hh: Re.Held(n, t)
   {U32.and(Re.Number(n, Cd.Ptr.high(t, d, u)), 16) == Bool.pick(U32, d, 16, 0) : U32}:
   match n t hh:
     case Re.Nums{_, +ls} Nt.Cell.ctor{+k, +m} Tuple{_, Tuple{_, hm}}:
-      Equal.trans(U32, U32.and(Wo.High(Maybe.default(&2, U32, Nm.Trie.get(U32, k, ls), 0), Cd.Ptr.flags(d, u, m)), 16),
+      Equal.trans(U32, U32.and(Wo.High(Lk.Label.of(k, ls), Cd.Ptr.flags(d, u, m)), 16),
         U32.and(Cd.Ptr.flags(d, u, m), 16), Bool.pick(U32, d, 16, 0),
-        high.and16(Maybe.default(&2, U32, Nm.Trie.get(U32, k, ls), 0), Cd.Ptr.flags(d, u, m)),
+        high.and16(Lk.Label.of(k, ls), Cd.Ptr.flags(d, u, m)),
         ptr.flags.and16(d, u, m, hm))
     case Re.Nums{_, _} Nt.Cell.pair{+q} _:
       Equal.trans(U32, U32.and(Wo.High(Wo.Kind.pair(q), Cd.Ptr.flags(d, u, 2n)), 16),
@@ -3033,11 +3034,11 @@ def wd.flagged.bit4(w: Nt.Wd, n: Re.Nums, +lo: U32, +hi: U32,
       %Equal.sym(U32, hi, Re.Number(Re.Nums{ps, ls}, Cd.Ptr.high(t, d, u)), ehi) : {U32.and(_, 16) == Bool.pick(U32, d, 16, 0) : U32}
       ptr.high.and16(Re.Nums{ps, ls}, t, d, u, hh)
     case Nt.Wd.ctor{+k} Re.Nums{_, +ls} _ Tuple{_, Tuple{_, ehi}}:
-      %Equal.sym(U32, hi, Wo.High(Maybe.default(&2, U32, Nm.Trie.get(U32, k, ls), 0), 16), ehi) : {U32.and(_, 16) == 16 : U32}
-      high.and16(Maybe.default(&2, U32, Nm.Trie.get(U32, k, ls), 0), 16)
+      %Equal.sym(U32, hi, Wo.High(Lk.Label.of(k, ls), 16), ehi) : {U32.and(_, 16) == 16 : U32}
+      high.and16(Lk.Label.of(k, ls), 16)
     case Nt.Wd.odd{+k} Re.Nums{_, +ls} _ Tuple{_, Tuple{_, ehi}}:
-      %Equal.sym(U32, hi, Wo.High(Maybe.default(&2, U32, Nm.Trie.get(U32, k, ls), 0), 0), ehi) : {U32.and(_, 16) == 0 : U32}
-      high.and16(Maybe.default(&2, U32, Nm.Trie.get(U32, k, ls), 0), 0)
+      %Equal.sym(U32, hi, Wo.High(Lk.Label.of(k, ls), 0), ehi) : {U32.and(_, 16) == 0 : U32}
+      high.and16(Lk.Label.of(k, ls), 0)
     case Nt.Wd.lab{_} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Wo.Kind.lab(), 16), ehi) : {U32.and(_, 16) == 16 : U32}
       {==}
@@ -3222,7 +3223,7 @@ def ptr.high.add.true(n: Re.Nums, t: Nt.Cell, hh: Re.Held(n, t)) ->
   {U32.add(Re.Number(n, Cd.Ptr.high(t, False{}, True{})), 16) == Re.Number(n, Cd.Ptr.high(t, True{}, True{})) : U32}:
   match n t hh:
     case Re.Nums{_, +ls} Nt.Cell.ctor{+k, +m} Tuple{_, Tuple{_, hm}}:
-      high.add16.flags(Maybe.default(&2, U32, Nm.Trie.get(U32, k, ls), 0), m, hm)
+      high.add16.flags(Lk.Label.of(k, ls), m, hm)
     case Re.Nums{_, _} Nt.Cell.pair{+q} _:
       high.add16.flags(Wo.Kind.pair(q), 2n, {==})
     case Re.Nums{_, _} Nt.Cell.con{} _:

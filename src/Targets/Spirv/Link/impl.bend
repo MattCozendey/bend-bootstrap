@@ -5,6 +5,7 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Runtime/impl.bend as Rt
 import ../../../Compiler/Runtime/program.bend as Rp
 import ../../shared/place.bend as Pl
+import ../../shared/label.bend as Lb
 import ../Machine/impl.bend as Ma
 import ../Code/impl.bend as Cd
 
@@ -102,16 +103,7 @@ def Fn.key(f: Nt.Fn) -> List<&2, Word(8n)>:
     case Nt.Fn.rt{u}:
       Key.of(3, U32.from_nat(u), Nil{})
 
-# the places of the functions bs, from the place at on
-def Places.of(bs: List<&2, Cd.Body>, +at: U32, t: Nm.Trie<U32>) -> Nm.Trie<U32>:
-  match bs:
-    case Nil{}:
-      t
-    case Con{Cd.Body{f, _, n, _}, rest}:
-      Places.of(rest, U32.add(at, n), Nm.Trie.set(U32, Fn.key(f), Some{at}, t))
-
-# the names and the sizes of the functions bs. The places that Pl.Places.adds gives them are those of Places.of
-# (./proofs/place_tree.bend), and a new size of one function changes one path of the tree
+# the names and the sizes of the functions bs. A new size of one function changes one path of the tree
 def Bodies.parts(bs: List<&2, Cd.Body>) -> List<&2, Pl.Part>:
   match bs:
     case Nil{}:
@@ -119,30 +111,19 @@ def Bodies.parts(bs: List<&2, Cd.Body>) -> List<&2, Pl.Part>:
     case Con{Cd.Body{f, _, n, _}, rest}:
       Con{Pl.Part{Fn.key(f), n}, Bodies.parts(rest)}
 
+def Bodies.places(bs: List<&2, Cd.Body>) -> Pl.Places:
+  Pl.Places.adds(Bodies.parts(bs), Pl.Places.none())
+
 # Labels
 # ------
+#
+# False and True have the fixed numbers 64 and 65, which the machine knows; all other labels get
+# order-independent numbers in [2^22, 2^24) from shared/label.bend.
 
-# the numbers of the labels, and the next one
-type Labels is Data:
-  Labels{t: Nm.Trie<U32>, n: U32}
+def Labels.with(ls: Lb.Labels, +k: List<&2, Word(8n)>) -> Lb.Labels:
+  Lb.Label.more(Lb.Label.cell(Nm.Name.hash(k)), k, ls)
 
-def Labels.add(old: Maybe<&2, U32>, k: List<&2, Word(8n)>, t: Nm.Trie<U32>, +n: U32) -> Labels:
-  match old:
-    case Some{_}:
-      Labels{t, n}
-    case None{}:
-      Labels{Nm.Trie.set(U32, k, Some{n}, t), U32.inc(n)}
-
-def Labels.with(ls: Labels, +k: List<&2, Word(8n)>) -> Labels:
-  match ls:
-    case Labels{+t, n}:
-      Labels.add(Nm.Trie.get(U32, k, t), k, t, n)
-
-# False and True have the first two, which the machine knows
-def Labels.new() -> Labels:
-  Labels.with(Labels.with(Labels{Nm.Trie.empty{}, 64}, Nt.Name.bool(False{})), Nt.Name.bool(True{}))
-
-def Labels.words(ws: List<&2, Cd.Word32>, ls: Labels) -> Labels:
+def Labels.words(ws: List<&2, Cd.Word32>, ls: Lb.Labels) -> Lb.Labels:
   match ws:
     case Nil{}:
       ls
@@ -153,23 +134,35 @@ def Labels.words(ws: List<&2, Cd.Word32>, ls: Labels) -> Labels:
     case Con{_, rest}:
       Labels.words(rest, ls)
 
-def Labels.of(bs: List<&2, Cd.Body>, ls: Labels) -> Labels:
+def Labels.of(bs: List<&2, Cd.Body>, ls: Lb.Labels) -> Lb.Labels:
   match bs:
     case Nil{}:
       ls
     case Con{Cd.Body{_, _, _, ws}, rest}:
       Labels.of(rest, Labels.words(ws, ls))
 
-def Labels.trie(ls: Labels) -> Nm.Trie<U32>:
-  match ls:
-    case Labels{t, _}:
-      t
+def Labels.fit.go(ks: List<&2, List<&2, Word(8n)>>, +i: U32) -> Bool:
+  match ks:
+    case Nil{}:
+      U32.is_lt(i, 8388608)
+    case Con{_, rest}:
+      Bool.and(U32.is_lt(i, 8388608), Labels.fit.go(rest, U32.inc(i)))
 
-# whether each number is below the kinds of arrays, which start at 2^24 (../shared/word.bend)
-def Labels.fit(ls: Labels) -> Bool:
-  match ls:
-    case Labels{_, n}:
-      U32.is_lt(n, 16777216)
+# whether fewer than 2^23 labels collide into others, so every number is below 2^24
+def Labels.fit(ls: Lb.Labels) -> Bool:
+  Labels.fit.go(Lb.Labels.others(ls), 0)
+
+def Label.of.if(b: Bool, x: U32, more: Unit -> U32) -> U32:
+  match b:
+    case True{}:
+      x
+    case False{}:
+      more(Unit{})
+
+def Label.of(+k: List<&2, Word(8n)>, ls: Lb.Labels) -> U32:
+  Label.of.if(Sd.Name.is_eq(k, Nt.Name.bool(False{})), 64,
+    u => Label.of.if(Sd.Name.is_eq(k, Nt.Name.bool(True{})), 65,
+      v => Lb.Label.number(Nm.Name.hash(k), k, ls)))
 
 # Programs
 # --------
@@ -177,25 +170,25 @@ def Labels.fit(ls: Labels) -> Bool:
 def Found(x: Maybe<&2, U32>) -> U32:
   Maybe.default(&2, U32, x, 0)
 
-def Word32.number(w: Cd.Word32, ps: Nm.Trie<U32>, ls: Nm.Trie<U32>) -> U32:
+def Word32.number(w: Cd.Word32, ps: Pl.Places, ls: Lb.Labels) -> U32:
   match w:
     case Cd.Word32.k{x}:
       x
     case Cd.Word32.label{k}:
-      Found(Nm.Trie.get(U32, k, ls))
+      Label.of(k, ls)
     case Cd.Word32.high{k, flags}:
-      U32.or(U32.shln(Found(Nm.Trie.get(U32, k, ls)), 7n), flags)
+      U32.or(U32.shln(Label.of(k, ls), 7n), flags)
     case Cd.Word32.fn{f}:
-      Found(Nm.Trie.get(U32, Fn.key(f), ps))
+      Found(Pl.Places.get(ps, Fn.key(f), 5))
 
-def Words.link(ws: List<&2, Cd.Word32>, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, r: List<&2, U32>) -> List<&2, U32>:
+def Words.link(ws: List<&2, Cd.Word32>, +ps: Pl.Places, +ls: Lb.Labels, r: List<&2, U32>) -> List<&2, U32>:
   match ws:
     case Nil{}:
       r
     case Con{w, rest}:
       Con{Word32.number(w, ps, ls), Words.link(rest, ps, ls, r)}
 
-def Bodies.link(bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>) -> List<&2, U32>:
+def Bodies.link(bs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels) -> List<&2, U32>:
   match bs:
     case Nil{}:
       Nil{}
@@ -210,16 +203,16 @@ def Bodies.top(bs: List<&2, Cd.Body>, m: Nat) -> Nat:
       Bodies.top(rest, Nat.max(k, m))
 
 # whether a function that one of the words names has no place: no program of the compiler has one
-def Words.lack(ws: List<&2, Cd.Word32>, +ps: Nm.Trie<U32>) -> Bool:
+def Words.lack(ws: List<&2, Cd.Word32>, +ps: Pl.Places) -> Bool:
   match ws:
     case Nil{}:
       False{}
     case Con{Cd.Word32.fn{f}, rest}:
-      Maybe.is_none(&2, U32, Nm.Trie.get(U32, Fn.key(f), ps)) || Words.lack(rest, ps)
+      Maybe.is_none(&2, U32, Pl.Places.get(ps, Fn.key(f), 5)) || Words.lack(rest, ps)
     case Con{_, rest}:
       Words.lack(rest, ps)
 
-def Bodies.lack(bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>) -> Bool:
+def Bodies.lack(bs: List<&2, Cd.Body>, +ps: Pl.Places) -> Bool:
   match bs:
     case Nil{}:
       False{}
@@ -244,10 +237,10 @@ def Places.distinct(bs: List<&2, Cd.Body>, +t: Nm.Trie<Unit>) -> Bool:
       Bool.pick(Bool, Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, k, t)), Places.distinct(rest, Nm.Trie.set(Unit, k, Some{Unit{}}, t)), False{})
 
 def Bodies.code(+bs: List<&2, Cd.Body>, +n: U32) -> Maybe<&2, List<&2, U32>>:
-  +ps = Places.of(bs, 5, Nm.Trie.empty{})
-  +ls = Labels.of(bs, Labels.new())
+  +ps = Bodies.places(bs)
+  +ls = Labels.of(bs, Lb.Labels.none())
   Bool.pick(Maybe<&2, List<&2, U32>>, Bool.not(Bodies.lack(bs, ps)) && Labels.fit(ls) && Places.distinct(bs, Nm.Trie.empty{}),
-    Some{Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Bodies.link(bs, ps, Labels.trie(ls))}}}}}}, None{})
+    Some{Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Bodies.link(bs, ps, ls)}}}}}}, None{})
 
 # the most words of 32 bits that the host takes as code (Targets/Spirv/Model/impl.bend)
 def Code.limit() -> U32:

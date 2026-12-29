@@ -15,6 +15,8 @@ import ../../../../Shared/proofs/counts.bend as Ct
 import ../../Model/shared/memory.bend as Mm
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../shared/place.bend as Pl
+import ../../../shared/label.bend as Lb
 import ../../Shader/proofs/meaning.bend as Me
 import ../../shared/word.bend as Wo
 import ../../Machine/impl.bend as Ma
@@ -183,7 +185,7 @@ def nat_add.ok(+a: Nat, +b: Nat, +ha: {N.fits(32n, a) == True{} : Bool}, +hb: {N
     not.not(N.fits(32n, Nat.add(a, b))),
     Equal.sym(Bool, Nt.Nat.fits(Nat.add(a, b)), N.fits(32n, Nat.add(a, b)), fits.iff(Nat.add(a, b))))
 
-def nat.if.is(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, b: Bool, +m: Nat, +eb: {Nt.Nat.fits(m) == b : Bool}) ->
+def nat.if.is(+ps: Pl.Places, +ls: Lb.Labels, b: Bool, +m: Nat, +eb: {Nt.Nat.fits(m) == b : Bool}) ->
   Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat.if(b, m), Me.Pick(Me.Bit(b), U.U(m), 4294967295), Me.Pick(Me.Bit(b), Wo.High(Wo.Kind.nat(), 16), 4294967295)):
   match b:
     case True{}:
@@ -485,7 +487,7 @@ def num.float.is(a: Nt.Number, +w: Word(32n), e: {Nt.Number.float(a) == Some{w} 
 # Per-primitive soundness proofs
 # ------------------------------
 
-def p.nat_add(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def p.nat_add(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +b: Nat,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{a}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{b}, yl, yh)) ->
@@ -510,7 +512,7 @@ def p.nat_add(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +x
        ({==}, {==}), +m => R.nat_add(U.U(a), Wo.High(Wo.Kind.nat(), 16), U.U(b), yh, m)))
   (Ob.Src.x{}, (Ob.Src.y{}, (rl, (rh, (({==}, ({==}, nat.if.is(ps, ls, ok, Nat.add(a, b), {==}))), turn)))))
 
-def p.nat_sub(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def p.nat_sub(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +b: Nat,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{a}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{b}, yl, yh)) ->
@@ -536,7 +538,7 @@ def p.nat_sub(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +x
        ({==}, {==}), +m => R.nat_sub(U.U(a), rh, U.U(b), yh, m)))
   (Ob.Src.x{}, (Ob.Src.y{}, (rl, (rh, (({==}, ({==}, ris)), turn)))))
 
-def p.nat_mul(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def p.nat_mul(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +b: Nat,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{a}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{b}, yl, yh)) ->
@@ -561,7 +563,7 @@ def p.nat_mul(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +x
        ({==}, {==}), +m => R.nat_mul(U.U(a), Wo.High(Wo.Kind.nat(), 16), U.U(b), yh, m)))
   (Ob.Src.x{}, (Ob.Src.y{}, (rl, (rh, (({==}, ({==}, nat.if.is(ps, ls, ok, Nat.mul(a, b), {==}))), turn)))))
 
-def p.nat_double(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def p.nat_double(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{a}, xl, xh)) ->
   Ob.CalcOk(Cd.Prim.calc(Nt.Prim.nat_double{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.nat.if(Nt.Nat.fits(Nat.double(a)), Nat.double(a))):
   +ha = Ob.nat.fits.of(Re.Nums{ps, ls}, a, xl, xh, irx)
@@ -583,7 +585,7 @@ def p.nat_double(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref,
        ({==}, {==}), +m => R.nat_add(U.U(a), Wo.High(Wo.Kind.nat(), 16), U.U(a), Wo.High(Wo.Kind.nat(), 16), m)))
   (Ob.Src.x{}, (Ob.Src.x{}, (rl, (rh, (({==}, ({==}, nat.if.is(ps, ls, ok, Nat.add(a, a), {==}))), turn)))))
 
-def p.nat_pred(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def p.nat_pred(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{1n+a}, xl, xh)) ->
   Ob.CalcOk(Cd.Prim.calc(Nt.Prim.nat_pred{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.nat.if(Nt.Nat.fits(a), a)):
   +ha = Ob.nat.fits.of(Re.Nums{ps, ls}, 1n+a, xl, xh, irx)
@@ -602,7 +604,7 @@ def p.nat_pred(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +
      Ob.plain.turn(Ma.Op.sub{}, U.U(1n+a), rh, 1, 0, U32.sub(U.U(1n+a), 1), rh, ({==}, {==}), +m => V.sub(U.U(1n+a), rh, 1, 0, m)))
   (Ob.Src.x{}, (Ob.Src.k{1, 0}, (rl, (rh, (({==}, ({==}, ris)), turn)))))
 
-def p.nat_div(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def p.nat_div(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +b: Nat,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{a}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{b}, yl, yh)) ->
@@ -626,7 +628,7 @@ def p.nat_div(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +x
      Ob.plain.turn(Ma.Op.div{}, U.U(a), rh, U.U(b), yh, U32.div(U.U(a), U.U(b)), rh, ({==}, {==}), +m => R.div(U.U(a), rh, U.U(b), yh, m)))
   (Ob.Src.x{}, (Ob.Src.y{}, (rl, (rh, (({==}, ({==}, ris)), turn)))))
 
-def p.nat_mod(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def p.nat_mod(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +b: Nat,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{a}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{b}, yl, yh)) ->
@@ -650,7 +652,7 @@ def p.nat_mod(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +x
      Ob.plain.turn(Ma.Op.mod{}, U.U(a), rh, U.U(b), yh, U32.mod(U.U(a), U.U(b)), rh, ({==}, {==}), +m => R.mod(U.U(a), rh, U.U(b), yh, m)))
   (Ob.Src.x{}, (Ob.Src.y{}, (rl, (rh, (({==}, ({==}, ris)), turn)))))
 
-def u32.bin(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +op: Ma.Op, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def u32.bin(+ps: Pl.Places, +ls: Lb.Labels, +op: Ma.Op, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: U32, +b: U32, +res: U32,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.u32{H.bits(a)}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.u32{H.bits(b)}, yl, yh),
@@ -672,7 +674,7 @@ def u32.bin(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +op: Ma.Op, +rx: Cd.Ref, +ry: 
      turn)
   (Ob.Src.x{}, (Ob.Src.y{}, (res, (rh, (({==}, ({==}, ris)), turn2)))))
 
-def u32.un_k(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +op: Ma.Op, +kl: U32, +kh: U32, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def u32.un_k(+ps: Pl.Places, +ls: Lb.Labels, +op: Ma.Op, +kl: U32, +kh: U32, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: U32, +res: U32,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.u32{H.bits(a)}, xl, xh),
   turn: Ob.OpTurn(op, a, Wo.High(Wo.Kind.u32(), 16), kl, kh, res, Wo.High(Wo.Kind.u32(), 16))) ->
@@ -690,7 +692,7 @@ def u32.un_k(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +op: Ma.Op, +kl: U32, +kh: U3
      turn)
   (Ob.Src.x{}, (Ob.Src.k{kl, kh}, (res, (rh, (({==}, ({==}, ris)), turn2)))))
 
-def p.u32_shln(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def p.u32_shln(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: U32, +k: Nat,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.u32{H.bits(a)}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{k}, yl, yh)) ->
@@ -714,7 +716,7 @@ def p.u32_shln(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +
        ({==}, {==}), +m => R.shl(a, rh, U.U(k), yh, m)))
   (Ob.Src.x{}, (Ob.Src.y{}, (rl, (rh, (({==}, ({==}, ris)), turn)))))
 
-def p.u32_shrn(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def p.u32_shrn(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: U32, +k: Nat,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.u32{H.bits(a)}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.nat{k}, yl, yh)) ->
@@ -751,7 +753,7 @@ def p.count.turn(c: Nt.Count, +a: U32, +xh: U32) ->
       %Oc.log.eq(a) : Ob.OpTurn(Ma.Op.log{}, a, xh, 0, Wo.High(Wo.Kind.nat(), 16), _, Wo.High(Wo.Kind.nat(), 16))
       Ob.plain.turn(Ma.Op.log{}, a, xh, 0, Wo.High(Wo.Kind.nat(), 16), Me.Ones(O.Right(Oc.Smear(a), 1n)), Wo.High(Wo.Kind.nat(), 16), ({==}, {==}), +m => R.log(a, xh, 0, Wo.High(Wo.Kind.nat(), 16), m))
 
-def p.u32_count(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +c: Nt.Count, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def p.u32_count(+ps: Pl.Places, +ls: Lb.Labels, +c: Nt.Count, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: U32, irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.u32{H.bits(a)}, xl, xh)) ->
   Ob.CalcOk(Cd.Prim.calc(Nt.Prim.u32_count{c}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.nat.if(Nt.Nat.fits(Nt.Count.get(c, a)), Nt.Count.get(c, a))):
   ((_, _), (+exl, _)) = irx
@@ -767,7 +769,7 @@ def p.u32_count(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +c: Nt.Count, +rx: Cd.Ref,
      p.count.turn(c, a, xh))
   (Ob.Src.x{}, (Ob.Src.k{0, rh}, (rl, (rh, (({==}, ({==}, ris)), turn)))))
 
-def p.u32_fit(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +m: Nat, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def p.u32_fit(+ps: Pl.Places, +ls: Lb.Labels, +m: Nat, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +w: Word(32n), +hm: {Nat.is_le(m, 32n) == True{} : Bool},
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.u32{w}, xl, xh)) ->
   Ob.CalcOk(Cd.Prim.calc(Nt.Prim.u32_fit{m}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.word{m, Sd.Word.resize(32n, m, w)}):
@@ -792,7 +794,7 @@ def p.u32_fit(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +m: Nat, +rx: Cd.Ref, +ry: C
 def p.f32.bin(+a: Nt.Number, +b: Nt.Number, fa: Maybe<&2, Word(32n)>, fb: Maybe<&2, Word(32n)>,
   +efa: {Nt.Number.float(a) == fa : Maybe<&2, Word(32n)>},
   +efb: {Nt.Number.float(b) == fb : Maybe<&2, Word(32n)>},
-  +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +o: F32.Flo, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+  +ps: Pl.Places, +ls: Lb.Labels, +o: F32.Flo, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -839,7 +841,7 @@ def p.f32.bin(+a: Nt.Number, +b: Nt.Number, fa: Maybe<&2, Word(32n)>, fb: Maybe<
 def p.f32.un(+o: F32.Flo, +a: Nt.Number, +b: Nt.Number, fa: Maybe<&2, Word(32n)>,
   +efa: {Nt.Number.float(a) == fa : Maybe<&2, Word(32n)>},
   +hun: {F32.Flo.is_two(o) == False{} : Bool},
-  +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+  +ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +x: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ex: {Nt.Wd.number(x) == Some{a} : Maybe<&2, Nt.Number>},
@@ -875,7 +877,7 @@ def p.f32.un(+o: F32.Flo, +a: Nt.Number, +b: Nt.Number, fa: Maybe<&2, Word(32n)>
       (Ob.Src.x{}, (Ob.Src.y{}, (rl, (rh, (({==}, ({==}, ris)), turn)))))
 
 def p.f32.two(+o: F32.Flo, two: Bool, +etwo: {F32.Flo.is_two(o) == two : Bool},
-  +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+  +ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -898,7 +900,7 @@ def p.f32.two(+o: F32.Flo, two: Bool, +etwo: {F32.Flo.is_two(o) == two : Bool},
         (%etwo : {Nt.Flo.number(_, o, Nt.Number.float(a), Nt.Number.float(b)) == Some{res} : Maybe<&2, Nt.Number>}; erun),
         ewd)
 
-def p.f32(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +o: F32.Flo, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def p.f32(+ps: Pl.Places, +ls: Lb.Labels, +o: F32.Flo, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -915,7 +917,7 @@ def p.f32(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +o: F32.Flo, +rx: Cd.Ref, +ry: C
 # --------------------------------------------------
 
 def prim.run(p: Nt.Prim, a: Nt.Number, b: Nt.Number,
-  +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+  +ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd, +res: Nt.Number,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -1251,7 +1253,7 @@ def prim.run(p: Nt.Prim, a: Nt.Number, b: Nt.Number,
     case +p0 Nt.Number.word{_, _} _:
       K.none.some(Nt.Number, Ob.CalcOk(Cd.Prim.calc(p0, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), res, erun)
 
-def prim.maybe.step3(+p: Nt.Prim, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def prim.maybe.step3(+p: Nt.Prim, +ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd, +a: Nt.Number, +b: Nt.Number,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -1262,7 +1264,7 @@ def prim.maybe.step3(+p: Nt.Prim, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.
   (+res, (erun, ewd)) = s
   prim.run(p, a, b, ps, ls, rx, ry, xl, xh, yl, yh, x, y, r, res, irx, iry, ex, esec, erun, ewd)
 
-def prim.maybe.step2(+p: Nt.Prim, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def prim.maybe.step2(+p: Nt.Prim, +ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd, +a: Nt.Number,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -1273,7 +1275,7 @@ def prim.maybe.step2(+p: Nt.Prim, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.
   prim.maybe.step3(p, ps, ls, rx, ry, xl, xh, yl, yh, x, y, r, a, b, irx, iry, ex, esec,
     map.some(Nt.Number, Nt.Wd, z => Nt.Number.wd(z), Nt.Prim.run(p, a, b), r, emap))
 
-def prim.maybe.step1(+p: Nt.Prim, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def prim.maybe.step1(+p: Nt.Prim, +ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),

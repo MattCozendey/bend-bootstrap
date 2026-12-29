@@ -13,6 +13,8 @@ import ../../Machine/proofs/floats/linear.bend as Li
 import ../../Machine/proofs/floats/group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Code/impl.bend as Cd
+import ../../../shared/place.bend as Pl
+import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
 import ./rel.bend as Re
 import ./decode.bend as De
@@ -340,7 +342,7 @@ def BodiesCode(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +at: U32) -> 
       K.P2(De.Code(De.Link.words(ws, n, Nil{}), m, at), BodiesCode(rest, n, m, U32.add(at, len)))
 
 def bodies.link.step(+len: U32, +ws: List<&2, Cd.Word32>, +rest: List<&2, Cd.Body>,
-  +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +m: Mm.Buffers, +at: U32,
+  +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers, +at: U32,
   +elen: {len == U32.from_nat(List.length(&2, Cd.Word32, ws)) : U32},
   hsplit: K.P2(De.Code(De.Link.words(ws, Re.Nums{ps, ls}, Nil{}), m, at),
     De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, U32.from_nat(List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{})))))),
@@ -356,8 +358,8 @@ def bodies.link.step(+len: U32, +ws: List<&2, Cd.Word32>, +rest: List<&2, Cd.Bod
   +hrest = {(%ecnt : De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, _)); hrest0) : De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, len))}
   (hws, go(hrest))
 
-# LAW: Bodies.link in buffer 3 yields De.Code for every body in bs at its running Places.of offset
-def bodies.link.at(bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +m: Mm.Buffers, +at: U32,
+# LAW: Bodies.link in buffer 3 yields De.Code for every body in bs at its running offset
+def bodies.link.at(bs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers, +at: U32,
   hlen: BodiesLen(bs), hc: De.Code(Lk.Bodies.link(bs, ps, ls), m, at)) ->
   BodiesCode(bs, Re.Nums{ps, ls}, m, at):
   match bs hlen:
@@ -391,12 +393,12 @@ def bodies.places.code(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +at: 
     case Con{Cd.Body{_, _, +len, _}, +rest} Tuple{hp0, hpr} Tuple{hc0, hcr}:
       ((at, (hp0, hc0)), bodies.places.code(rest, n, m, U32.add(at, len), hpr, hcr))
 
-# LAW: Bodies.link with Places.of yields Place.at and De.Code at the same offset for every body
-def bodies.link.places(+bs: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +m: Mm.Buffers,
+# LAW: Bodies.link with Bodies.places yields Place.at and De.Code at the same offset for every body
+def bodies.link.places(+bs: List<&2, Cd.Body>, +ls: Lb.Labels, +m: Mm.Buffers,
   hlen: BodiesLen(bs), hdist: Ln.DistinctKeys(bs),
-  hc: De.Code(Lk.Bodies.link(bs, Lk.Places.of(bs, at, t), ls), m, at)) ->
-  BodiesIn(bs, Re.Nums{Lk.Places.of(bs, at, t), ls}, m):
-  +ps = Lk.Places.of(bs, at, t)
-  bodies.places.code(bs, Re.Nums{ps, ls}, m, at,
-    Ln.places.of(bs, at, t, ls, hdist),
-    bodies.link.at(bs, ps, ls, m, at, hlen, hc))
+  hc: De.Code(Lk.Bodies.link(bs, Lk.Bodies.places(bs), ls), m, 5)) ->
+  BodiesIn(bs, Re.Nums{Lk.Bodies.places(bs), ls}, m):
+  +ps = Lk.Bodies.places(bs)
+  bodies.places.code(bs, Re.Nums{ps, ls}, m, 5,
+    Ln.places.of(bs, ls, hdist),
+    bodies.link.at(bs, ps, ls, m, 5, hlen, hc))

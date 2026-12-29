@@ -12,20 +12,20 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/floats/linear.bend as Li
 import ../../Code/impl.bend as Cd
+import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
 import ./rel.bend as Re
 import ./nums.bend as Nu
-import ./places.bend as Pl
 import ./layout.bend as Ly
 
 # Program.code unpacking and Places.distinct <-> DistinctKeys
 # ===========================================================
 #
-# 1. Bidirectional bridge between Lk.Places.distinct and Nu.DistinctKeys (and Pl.BodiesOk).
+# 1. Bidirectional bridge between Lk.Places.distinct and Nu.DistinctKeys.
 # 2. Structural bounds on Lk.Bodies.top (top >= 8, top >= each body's locals, and N.fits(24n, top)).
 # 3. Unpacking Lk.Bodies.code, Lk.Program.code.with, Lk.Program.code.box, and Lk.Program.code == Some{code}.
 
-# 1. Bidirectional bridge: Lk.Places.distinct <-> Nu.DistinctKeys & Pl.BodiesOk
+# 1. Bidirectional bridge: Lk.Places.distinct <-> Nu.DistinctKeys
 # -----------------------------------------------------------------------------
 
 def pick.f.l(c: Bool, -x: Bool, h: {Bool.pick(Bool, c, x, False{}) == True{} : Bool}) -> {c == True{} : Bool}:
@@ -135,43 +135,6 @@ def keys.to.places.distinct.go(bs: List<&2, Cd.Body>, +t: Nm.Trie<Unit>,
 def keys.to.places.distinct(+bs: List<&2, Cd.Body>, h: Nu.DistinctKeys(bs)) ->
   {Lk.Places.distinct(bs, Nm.Trie.empty{}) == True{} : Bool}:
   keys.to.places.distinct.go(bs, Nm.Trie.empty{}, h, all_none.empty(bs))
-
-# Bridges between Nu.DistinctKeys + Ly.BodiesLen and Pl.BodiesOk
-def key_absent.to.places(bs: List<&2, Cd.Body>, +k: Re.Bs(), h: Nu.KeyAbsent(bs, k)) -> Pl.KeyAbsent(bs, k):
-  match bs h:
-    case Nil{} _:
-      Unit{}
-    case Con{Cd.Body{_, _, _, _}, rest} Tuple{hne, hrest}:
-      (hne, key_absent.to.places(rest, k, hrest))
-
-def places.to.key_absent(bs: List<&2, Cd.Body>, +k: Re.Bs(), h: Pl.KeyAbsent(bs, k)) -> Nu.KeyAbsent(bs, k):
-  match bs h:
-    case Nil{} _:
-      Unit{}
-    case Con{Cd.Body{_, _, _, _}, rest} Tuple{hne, hrest}:
-      (hne, places.to.key_absent(rest, k, hrest))
-
-# LAW: Ly.BodiesLen(bs) + Nu.DistinctKeys(bs) implies Pl.BodiesOk(bs)
-def bodies_ok.of(bs: List<&2, Cd.Body>, hlen: Ly.BodiesLen(bs), hd: Nu.DistinctKeys(bs)) -> Pl.BodiesOk(bs):
-  match bs hlen hd:
-    case Nil{} _ _:
-      Unit{}
-    case Con{Cd.Body{+f, _, _, _}, +rest} Tuple{elen, hlen_r} Tuple{habs, hd_r}:
-      (elen, (key_absent.to.places(rest, Lk.Fn.key(f), habs), bodies_ok.of(rest, hlen_r, hd_r)))
-
-def bodies_ok.to.len(bs: List<&2, Cd.Body>, hok: Pl.BodiesOk(bs)) -> Ly.BodiesLen(bs):
-  match bs hok:
-    case Nil{} _:
-      Unit{}
-    case Con{Cd.Body{_, _, _, _}, rest} Tuple{elen, Tuple{_, hok_r}}:
-      (elen, bodies_ok.to.len(rest, hok_r))
-
-def bodies_ok.to.keys(bs: List<&2, Cd.Body>, hok: Pl.BodiesOk(bs)) -> Nu.DistinctKeys(bs):
-  match bs hok:
-    case Nil{} _:
-      Unit{}
-    case Con{Cd.Body{+f, _, _, _}, +rest} Tuple{_, Tuple{habs, hok_r}}:
-      (places.to.key_absent(rest, Lk.Fn.key(f), habs), bodies_ok.to.keys(rest, hok_r))
 
 # 2. Structural bounds on Lk.Bodies.top and 24-bit Cap
 # ----------------------------------------------------
@@ -387,29 +350,29 @@ def not.t.f(a: Bool, h: {Bool.not(a) == True{} : Bool}) -> {a == False{} : Bool}
       K.ff({True{} == False{} : Bool}, hf)
 
 def BodiesCodeOk(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>) -> Data:
-  +ps = Lk.Places.of(bs, 5, Nm.Trie.empty{})
-  +ls = Lk.Labels.of(bs, Lk.Labels.new())
+  +ps = Lk.Bodies.places(bs)
+  +ls = Lk.Labels.of(bs, Lb.Labels.none())
   K.P2({Lk.Bodies.lack(bs, ps) == False{} : Bool},
     K.P2({Lk.Labels.fit(ls) == True{} : Bool},
       K.P2(Nu.DistinctKeys(bs),
-        {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, ps, Lk.Labels.trie(ls))}}}}} : List<&2, U32>})))
+        {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, ps, ls)}}}}} : List<&2, U32>})))
 
 def bodies.code.ok.split(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
-  hsp: K.P2({Bool.not(Lk.Bodies.lack(bs, Lk.Places.of(bs, 5, Nm.Trie.empty{}))) == True{} : Bool},
-         K.P2({Lk.Labels.fit(Lk.Labels.of(bs, Lk.Labels.new())) == True{} : Bool},
+  hsp: K.P2({Bool.not(Lk.Bodies.lack(bs, Lk.Bodies.places(bs))) == True{} : Bool},
+         K.P2({Lk.Labels.fit(Lk.Labels.of(bs, Lb.Labels.none())) == True{} : Bool},
               {Lk.Places.distinct(bs, Nm.Trie.empty{}) == True{} : Bool})),
-  ecode: {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, Lk.Places.of(bs, 5, Nm.Trie.empty{}), Lk.Labels.trie(Lk.Labels.of(bs, Lk.Labels.new())))}}}}} : List<&2, U32>}) ->
+  ecode: {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, Lk.Bodies.places(bs), Lk.Labels.of(bs, Lb.Labels.none()))}}}}} : List<&2, U32>}) ->
   BodiesCodeOk(bs, n, code):
   (hnlack, (hlfit, hdist)) = hsp
-  (not.t.f(Lk.Bodies.lack(bs, Lk.Places.of(bs, 5, Nm.Trie.empty{})), hnlack), (hlfit, (places.distinct.to.keys(bs, hdist), ecode)))
+  (not.t.f(Lk.Bodies.lack(bs, Lk.Bodies.places(bs)), hnlack), (hlfit, (places.distinct.to.keys(bs, hdist), ecode)))
 
 def bodies.code.ok.of(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
-  r: K.P2({Bool.not(Lk.Bodies.lack(bs, Lk.Places.of(bs, 5, Nm.Trie.empty{}))) && Lk.Labels.fit(Lk.Labels.of(bs, Lk.Labels.new())) && Lk.Places.distinct(bs, Nm.Trie.empty{}) == True{} : Bool},
-       {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, Lk.Places.of(bs, 5, Nm.Trie.empty{}), Lk.Labels.trie(Lk.Labels.of(bs, Lk.Labels.new())))}}}}} : List<&2, U32>})) ->
+  r: K.P2({Bool.not(Lk.Bodies.lack(bs, Lk.Bodies.places(bs))) && Lk.Labels.fit(Lk.Labels.of(bs, Lb.Labels.none())) && Lk.Places.distinct(bs, Nm.Trie.empty{}) == True{} : Bool},
+       {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, Lk.Bodies.places(bs), Lk.Labels.of(bs, Lb.Labels.none()))}}}}} : List<&2, U32>})) ->
   BodiesCodeOk(bs, n, code):
   (hcond, ecode) = r
-  +ps = Lk.Places.of(bs, 5, Nm.Trie.empty{})
-  +ls = Lk.Labels.of(bs, Lk.Labels.new())
+  +ps = Lk.Bodies.places(bs)
+  +ls = Lk.Labels.of(bs, Lb.Labels.none())
   bodies.code.ok.split(bs, n, code,
     and3.split(Bool.not(Lk.Bodies.lack(bs, ps)), Lk.Labels.fit(ls), Lk.Places.distinct(bs, Nm.Trie.empty{}), hcond),
     ecode)
@@ -418,19 +381,19 @@ def bodies.code.ok.of(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
 def bodies.code.ok(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
   h: {Lk.Bodies.code(bs, n) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
   BodiesCodeOk(bs, n, code):
-  +ps = Lk.Places.of(bs, 5, Nm.Trie.empty{})
-  +ls = Lk.Labels.of(bs, Lk.Labels.new())
+  +ps = Lk.Bodies.places(bs)
+  +ls = Lk.Labels.of(bs, Lb.Labels.none())
   bodies.code.ok.of(bs, n, code,
     pick.some.none(List<&2, U32>,
       Bool.not(Lk.Bodies.lack(bs, ps)) && Lk.Labels.fit(ls) && Lk.Places.distinct(bs, Nm.Trie.empty{}),
-      Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, ps, Lk.Labels.trie(ls))}}}}},
+      Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, ps, ls)}}}}},
       code, h))
 
 # Full unpacked certificate parameterized by all_bs so Boot/Turn bodies are never unfolded
 def ProgOkOf(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +most: U32, +lim: U32, +code: List<&2, U32>) -> Data:
   +top = Lk.Bodies.top(bs, 8n)
-  +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
-  +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
+  +ps = Lk.Bodies.places(all_bs)
+  +ls = Lk.Labels.of(all_bs, Lb.Labels.none())
   K.P2(Li.Le(8n, top),
     K.P2(BodiesLocalsLe(bs, top),
       K.P2({N.fits(24n, top) == True{} : Bool},
@@ -438,7 +401,7 @@ def ProgOkOf(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +most: U32, +li
           K.P2({Lk.Bodies.lack(all_bs, ps) == False{} : Bool},
             K.P2({Lk.Labels.fit(ls) == True{} : Bool},
               K.P2(Nu.DistinctKeys(all_bs),
-                K.P2({code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, U32.from_nat(top)), Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls))}}}}} : List<&2, U32>},
+                K.P2({code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, U32.from_nat(top)), Lk.Bodies.link(all_bs, ps, ls)}}}}} : List<&2, U32>},
                   {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == True{} : Bool}))))))))
 
 def AllBodies(regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
@@ -458,10 +421,10 @@ def program.code.fit.split(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +
   (hlen, +ecw) = hf
   (hlack, (hlfit, (hdist, ews))) = hbc
   +top = Lk.Bodies.top(bs, 8n)
-  +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
-  +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
-  +ecode : {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, U32.from_nat(top)), Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls))}}}}} : List<&2, U32>} =
-    Equal.trans(List<&2, U32>, code, ws, Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, U32.from_nat(top)), Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls))}}}}}, ecw, ews)
+  +ps = Lk.Bodies.places(all_bs)
+  +ls = Lk.Labels.of(all_bs, Lb.Labels.none())
+  +ecode : {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, U32.from_nat(top)), Lk.Bodies.link(all_bs, ps, ls)}}}}} : List<&2, U32>} =
+    Equal.trans(List<&2, U32>, code, ws, Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, U32.from_nat(top)), Lk.Bodies.link(all_bs, ps, ls)}}}}}, ecw, ews)
   +hlen_c : {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == True{} : Bool} =
     (%Equal.sym(List<&2, U32>, code, ws, ecw) : {Nat.is_le(List.length(&2, U32, _), U32.to_nat(lim)) == True{} : Bool}; hlen)
   (bodies.top.ge(bs, 8n),

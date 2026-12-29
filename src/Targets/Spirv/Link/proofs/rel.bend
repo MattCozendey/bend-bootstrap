@@ -4,6 +4,8 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../shared/place.bend as Pl
+import ../../../shared/label.bend as Lb
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 
@@ -18,7 +20,7 @@ def Bs() -> Data:
 
 # the places of the functions, and the numbers of the labels
 type Nums is Data:
-  Nums{ps: Nm.Trie<U32>, ls: Nm.Trie<U32>}
+  Nums{ps: Pl.Places, ls: Lb.Labels}
 
 def Number(n: Nums, w: Cd.Word32) -> U32:
   match n:
@@ -47,7 +49,7 @@ def Hi(n: Nums, r: Cd.Ref) -> U32:
 def Label.at(n: Nums, +k: Bs(), +x: U32) -> Data:
   match n:
     case Nums{_, ls}:
-      K.P2({Nm.Trie.get(U32, k, ls) == Some{x} : Maybe<&2, U32>}, K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, 16777216) == True{} : Bool}))
+      K.P2({Lk.Label.of(k, ls) == x : U32}, K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, 16777216) == True{} : Bool}))
 
 def Label(+n: Nums, +k: Bs()) -> Data:
   Sigma<&2, &2, U32, x => Label.at(n, k, x)>
@@ -56,7 +58,7 @@ def Label(+n: Nums, +k: Bs()) -> Data:
 def Place.at(n: Nums, +f: Nt.Fn, +x: U32) -> Data:
   match n:
     case Nums{ps, _}:
-      {Nm.Trie.get(U32, Lk.Fn.key(f), ps) == Some{x} : Maybe<&2, U32>}
+      {Pl.Places.get(ps, Lk.Fn.key(f), 5) == Some{x} : Maybe<&2, U32>}
 
 def Place(+n: Nums, +f: Nt.Fn) -> Data:
   Sigma<&2, &2, U32, x => Place.at(n, f, x)>

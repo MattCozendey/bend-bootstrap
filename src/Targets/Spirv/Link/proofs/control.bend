@@ -31,6 +31,7 @@ import ../../Machine/proofs/host/over.bend as Ov
 import ../../Machine/proofs/host/act.bend as Ac
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
+import ../../../shared/place.bend as Pl
 import ../impl.bend as Lk
 import ./rel.bend as Re
 import ./decode.bend as De
@@ -181,7 +182,7 @@ def call.save.addr(+sp: Nat) -> {U32.add(O.Left(U32.from_nat(sp), 1n), 64) == St
 def number.fn(n: Re.Nums, +f: Nt.Fn, +place: U32, hp: Re.Place.at(n, f, place)) -> {Re.Number(n, Cd.Word32.fn{f}) == place : U32}:
   match n hp:
     case Re.Nums{+ps, _} e:
-      %Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, Lk.Fn.key(f), ps), Some{place}, e) : {Lk.Found(_) == place : U32}
+      %Equal.sym(Maybe<&2, U32>, Pl.Places.get(ps, Lk.Fn.key(f), 5), Some{place}, e) : {Lk.Found(_) == place : U32}
       {==}
 
 def fun.word.lo(+n: Re.Nums, +f: Nt.Fn, +place: U32, +lo: U32, +hi: U32,

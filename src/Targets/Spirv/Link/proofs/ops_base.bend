@@ -109,8 +109,8 @@ def CalcOk(c: Cd.Calc, +n: Re.Nums, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, 
 def BoolLabels(n: Re.Nums) -> Data:
   match n:
     case Re.Nums{_, ls}:
-      K.P2({Nm.Trie.get(U32, Nt.Name.bool(False{}), ls) == Some{64} : Maybe<&2, U32>},
-           {Nm.Trie.get(U32, Nt.Name.bool(True{}), ls) == Some{65} : Maybe<&2, U32>})
+      K.P2({Lk.Label.of(Nt.Name.bool(False{}), ls) == 64 : U32},
+           {Lk.Label.of(Nt.Name.bool(True{}), ls) == 65 : U32})
 
 def bool.label(+n: Re.Nums, b: Bool, hb: BoolLabels(n)) -> Re.Label(n, Nt.Name.bool(b)):
   match n b hb:

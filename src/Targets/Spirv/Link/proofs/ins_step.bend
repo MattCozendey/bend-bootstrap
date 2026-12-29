@@ -36,6 +36,8 @@ import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/over.bend as Ov
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
+import ../../../shared/place.bend as Pl
+import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
 import ../spec.bend as Ls
 import ./rel.bend as Re
@@ -69,15 +71,15 @@ import ./prog_ok.bend as Pk
 # Section 1: Contract Types, `StateInv`, `OpenAllTrue`, and `Aw.At` -> `Md.Cfg.on`
 # --------------------------------------------------------------------------------
 
-def ProgEnv(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Nm.Trie<U32>, +ls: Lk.Labels, +m: Mm.Buffers) -> Data:
+def ProgEnv(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers) -> Data:
   +bs = Ls.Source.bodies(c)
-  +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
+  +n : Re.Nums = Re.Nums{ps, ls}
   K.P2({Nt.Program.is_valid(Rp.Source.program(c), ds) == True{} : Bool},
     K.P2(Li.Le(8n, top),
       K.P2({N.fits(24n, top) == True{} : Bool},
         K.P2(Pk.BodiesLocalsLe(bs, top),
           K.P2(Ln.BodiesPlaces(bs, n),
-            K.P2(Ln.LabelsOk(Lk.Labels.trie(ls), Ln.Labels.n(ls)),
+            K.P2(Ln.LabelsOk(ls),
               K.P2(Ln.BodiesLabels(bs, n),
                 K.P2(Ln.DistinctKeys(bs),
                   Ly.BodiesIn(bs, n, m)))))))))
@@ -156,22 +158,22 @@ def CallOut(+bound: Nat, +nf: Nat, +n: Re.Nums, +top: Nat, +two: U32, +bank: Boo
           CallRet(bound, nf, n, top, two, bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, fs, c, m, gs, xs, qs, most, oks)>>>>
 
 def ExecFn(+c_src: Rp.Source, +nf: Nat, +fb: Nat) -> Type:
-  @+ds: List<&2, Nat> -> @+top: Nat -> @+ps: Nm.Trie<U32> -> @+ls: Lk.Labels ->
+  @+ds: List<&2, Nat> -> @+top: Nat -> @+ps: Pl.Places -> @+ls: Lb.Labels ->
   @+u: Nat -> @+at_f: U32 -> @+body: Nt.Ins ->
   @+vs_args: List<&2, Nt.Wd> -> @+vs_caller: List<&2, Nt.Wd> -> @+bank: Bool -> @+pc_call: U32 ->
   @+ws: List<&2, Nt.Wd> -> @+gs_r: List<&2, Nt.Wd> -> @+pg: Nat ->
   @+cfg: Md.Cfg -> @+m: Mm.Buffers -> @+gs: List<&2, Maybe<&2, Nat>> -> @+xs: Md.Bytes() -> @+qs: Md.Bytes() -> @+most: U32 ->
   {U32.is_lt(most, 65536) == True{} : Bool} ->
   ProgEnv(c_src, ds, top, ps, ls, m) ->
-  Re.Place.at(Re.Nums{ps, Lk.Labels.trie(ls)}, Nt.Fn.rt{u}, at_f) ->
+  Re.Place.at(Re.Nums{ps, ls}, Nt.Fn.rt{u}, at_f) ->
   {Nt.Fun.find(Program.funs(c_src), Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, List.length(&2, Nt.Wd, vs_args), body}} : Maybe<&2, Nt.Fun>} ->
   F.At(m, 3, U32.add(pc_call, 3), U32.from_nat(List.length(&2, Nt.Wd, vs_caller))) ->
   Li.Le(1n+List.length(&2, Nt.Wd, vs_caller), top) ->
-  StateInv(Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.mul(2, U32.from_nat(top)), ws, gs_r, pg, U32.to_nat(most),
+  StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws, gs_r, pg, U32.to_nat(most),
     vs_args, [Fr.Saved{pc_call, bank, vs_caller}], False{}, m, most) ->
   Aw.At(cfg, m, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n, top, False{})), U32.from_nat(Fr.Alt(1n, top, False{})),
     1, U32.mul(2, U32.from_nat(top)), 4294967295, gs, xs, qs) ->
-  CallOut(fb, nf, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.mul(2, U32.from_nat(top)),
+  CallOut(fb, nf, Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)),
     bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, Program.funs(c_src), cfg, m, gs, xs, qs, most)
 
 # Basic `two` equality and `StateInv` accessors / preservers
@@ -2092,15 +2094,15 @@ def prog_env.funs_props.of(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +n: Re.
        (%Equal.sym(List<&2, Cd.Body>, FunsBodies(Program.funs(c)), List.append(&2, Cd.Body, b, a), efun) : Ly.BodiesIn(_, n, m);
         bin.app.i(b, a, n, m, bin.app.r(a, b, n, m, hbi_ab), bin.app.l(a, b, n, m, hbi_ab)))))))
 
-def prog_env.funs_props(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Nm.Trie<U32>, +ls: Lk.Labels, +m: Mm.Buffers,
+def prog_env.funs_props(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers,
   henv: ProgEnv(c, ds, top, ps, ls, m)) ->
   K.P2({Nt.Fun.all_valid(Program.funs(c), Program.funs(c), ds) == True{} : Bool},
     K.P2(Pk.BodiesLocalsLe(FunsBodies(Program.funs(c)), top),
-      K.P2(Ln.BodiesPlaces(FunsBodies(Program.funs(c)), Re.Nums{ps, Lk.Labels.trie(ls)}),
-        K.P2(Ln.BodiesLabels(FunsBodies(Program.funs(c)), Re.Nums{ps, Lk.Labels.trie(ls)}),
-          Ly.BodiesIn(FunsBodies(Program.funs(c)), Re.Nums{ps, Lk.Labels.trie(ls)}, m))))):
+      K.P2(Ln.BodiesPlaces(FunsBodies(Program.funs(c)), Re.Nums{ps, ls}),
+        K.P2(Ln.BodiesLabels(FunsBodies(Program.funs(c)), Re.Nums{ps, ls}),
+          Ly.BodiesIn(FunsBodies(Program.funs(c)), Re.Nums{ps, ls}, m))))):
   (hval, (_, (_, (hloc, (hpl, (_, (hlab, (_, hbi)))))))) = henv
-  prog_env.funs_props.of(c, ds, top, Re.Nums{ps, Lk.Labels.trie(ls)}, m, hval, hloc, hpl, hlab, hbi, source.bodies.split(c))
+  prog_env.funs_props.of(c, ds, top, Re.Nums{ps, ls}, m, hval, hloc, hpl, hlab, hbi, source.bodies.split(c))
 
 def prog_env.lookup.run(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers,
   +f: Nt.Fn, +f0: Nt.Fn, +arity: Nat, +body: Nt.Ins,
@@ -2115,12 +2117,12 @@ def prog_env.lookup.run(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n
   prog_env.lookup.of(fs, ds, top, n, m, f, f0, arity, body,
     fun.find.props(fs, fs, ds, top, n, m, f, f0, arity, body, hv, hloc, hpl, hlab, hbi, hfind))
 
-def prog_env.lookup(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Nm.Trie<U32>, +ls: Lk.Labels, +m: Mm.Buffers,
+def prog_env.lookup(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers,
   +f: Nt.Fn, +f0: Nt.Fn, +arity: Nat, +body: Nt.Ins,
   henv: ProgEnv(c, ds, top, ps, ls, m),
   hfind: {Nt.Fun.find(Program.funs(c), f) == Some{Nt.Fun{f0, arity, body}} : Maybe<&2, Nt.Fun>}) ->
-  K.P2({f0 == f : Nt.Fn}, ProgBody(Program.funs(c), ds, top, Re.Nums{ps, Lk.Labels.trie(ls)}, m, f, arity, body)):
-  prog_env.lookup.run(Program.funs(c), ds, top, Re.Nums{ps, Lk.Labels.trie(ls)}, m, f, f0, arity, body, hfind,
+  K.P2({f0 == f : Nt.Fn}, ProgBody(Program.funs(c), ds, top, Re.Nums{ps, ls}, m, f, arity, body)):
+  prog_env.lookup.run(Program.funs(c), ds, top, Re.Nums{ps, ls}, m, f, f0, arity, body, hfind,
     prog_env.funs_props(c, ds, top, ps, ls, m, henv))
 
 def prog_env.any_takes.of(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers, +k: Nat,
@@ -2134,11 +2136,11 @@ def prog_env.any_takes.of(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, 
   (hv, (hloc, _)) = hfp
   fun.any_takes.bound(fs, fs, ds, top, k, hv, hloc, ha)
 
-def prog_env.any_takes(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Nm.Trie<U32>, +ls: Lk.Labels, +m: Mm.Buffers, +k: Nat,
+def prog_env.any_takes(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers, +k: Nat,
   henv: ProgEnv(c, ds, top, ps, ls, m),
   ha: {Nt.Fun.any_takes(Program.funs(c), k) == True{} : Bool}) ->
   K.P2({Nat.is_lt(k, Nt.Fun.limit()) == True{} : Bool}, Li.Le(k, top)):
-  prog_env.any_takes.of(Program.funs(c), ds, top, Re.Nums{ps, Lk.Labels.trie(ls)}, m, k, ha,
+  prog_env.any_takes.of(Program.funs(c), ds, top, Re.Nums{ps, ls}, m, k, ha,
     prog_env.funs_props(c, ds, top, ps, ls, m, henv))
 
 # Section 3b: Wd.is_const -> Re.Ok, Cell.fits -> Re.Held, and ScrubExp/ScrubTest -> ExpOk/TestOk

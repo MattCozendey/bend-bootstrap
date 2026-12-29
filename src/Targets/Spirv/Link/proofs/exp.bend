@@ -39,6 +39,7 @@ import ../../Machine/proofs/host/over.bend as Ov
 import ../../Machine/proofs/host/act.bend as Ac
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
+import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
 import ./rel.bend as Re
 import ./decode.bend as De
@@ -71,7 +72,7 @@ def Out.top(o: Cd.Out) -> Nat:
     case Cd.Out{_, top, _}:
       top
 
-def Nums.ls(n: Re.Nums) -> Nm.Trie<U32>:
+def Nums.ls(n: Re.Nums) -> Lb.Labels:
   match n:
     case Re.Nums{_, ls}:
       ls
@@ -3852,14 +3853,14 @@ def ctor.ptr.not_packed.lbl(n: Re.Nums, +k: Re.Bs(), +m: Nat, +dd: Bool, +u: Boo
   {BaseTest.eval(BaseTest.kind{}, xl, xh, 0, 64) == False{} : Bool}:
   match n ehi hlbl:
     case Re.Nums{+ps, +ls} +ehi0 Tuple{+lbl, +lat}:
-      +eg = K.p2.fst({Nm.Trie.get(U32, k, ls) == Some{lbl} : Maybe<&2, U32>}, K.P2({U32.is_lt(63, lbl) == True{} : Bool}, {U32.is_lt(lbl, 16777216) == True{} : Bool}), lat)
-      +hbounds = K.p2.snd({Nm.Trie.get(U32, k, ls) == Some{lbl} : Maybe<&2, U32>}, K.P2({U32.is_lt(63, lbl) == True{} : Bool}, {U32.is_lt(lbl, 16777216) == True{} : Bool}), lat)
+      +eg = K.p2.fst({Lk.Label.of(k, ls) == lbl : U32}, K.P2({U32.is_lt(63, lbl) == True{} : Bool}, {U32.is_lt(lbl, 16777216) == True{} : Bool}), lat)
+      +hbounds = K.p2.snd({Lk.Label.of(k, ls) == lbl : U32}, K.P2({U32.is_lt(63, lbl) == True{} : Bool}, {U32.is_lt(lbl, 16777216) == True{} : Bool}), lat)
       +h63 = K.p2.fst({U32.is_lt(63, lbl) == True{} : Bool}, {U32.is_lt(lbl, 16777216) == True{} : Bool}, hbounds)
       +hlt16 = K.p2.snd({U32.is_lt(63, lbl) == True{} : Bool}, {U32.is_lt(lbl, 16777216) == True{} : Bool}, hbounds)
       +ehi2 : {xh == Wo.High(lbl, Cd.Ptr.flags(dd, u, m)) : U32} =
         Equal.trans(U32, xh, Lk.Word32.number(Cd.Word32.high{k, Cd.Ptr.flags(dd, u, m)}, ps, ls), Wo.High(lbl, Cd.Ptr.flags(dd, u, m)),
           ehi0,
-          (%Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, k, ls), Some{lbl}, eg) : {Wo.High(Maybe.default(&2, U32, _, 0), Cd.Ptr.flags(dd, u, m)) == Wo.High(lbl, Cd.Ptr.flags(dd, u, m)) : U32}; {==}))
+          (%Equal.sym(U32, Lk.Label.of(k, ls), lbl, eg) : {Wo.High(_, Cd.Ptr.flags(dd, u, m)) == Wo.High(lbl, Cd.Ptr.flags(dd, u, m)) : U32}; {==}))
       +hhi7 = lt16m.hi7.cmp(Word.cmp(7n, Sd.Word.high(25n, 7n, Me.Word.of(lbl)), Word.zero(7n)), lbl, {==}, hlt16)
       +er7 : {O.Right(xh, 7n) == lbl : U32} =
         Equal.trans(U32, O.Right(xh, 7n), O.Right(Wo.High(lbl, Cd.Ptr.flags(dd, u, m)), 7n), lbl,
@@ -4004,10 +4005,10 @@ def bool.ctor.is(b: Bool, n: Re.Nums, hb: Ln.Bools(Nums.ls(n))) ->
   match b n hb:
     case False{} Re.Nums{+ps, +ls} Tuple{+hf, _}:
       (({==}, (64, (hf, ({==}, {==})))), ({==},
-        (%Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, Nt.Name.bool(False{}), ls), Some{64}, hf) : {Wo.Word.false() == Wo.High(Maybe.default(&2, U32, _, 0), 16) : U32}; {==})))
+        (%Equal.sym(U32, Lk.Label.of(Nt.Name.bool(False{}), ls), 64, hf) : {Wo.Word.false() == Wo.High(_, 16) : U32}; {==})))
     case True{} Re.Nums{+ps, +ls} Tuple{_, +ht}:
       (({==}, (65, (ht, ({==}, {==})))), ({==},
-        (%Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, Nt.Name.bool(True{}), ls), Some{65}, ht) : {Wo.Word.true() == Wo.High(Maybe.default(&2, U32, _, 0), 16) : U32}; {==})))
+        (%Equal.sym(U32, Lk.Label.of(Nt.Name.bool(True{}), ls), 65, ht) : {Wo.Word.true() == Wo.High(_, 16) : U32}; {==})))
 
 def special.field.succ(+p: Nat, +xr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +top: Nat, +xl: U32, +xh: U32,
   +nax: NotAny(xr), +rbx: RefBound(xr, top), +rmx: RefMatch(xr, n, m, fp, xl, xh),

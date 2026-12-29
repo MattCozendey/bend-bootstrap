@@ -17,6 +17,8 @@ import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/values.bend as V
 import ../../Machine/proofs/results.bend as R
 import ../../Code/impl.bend as Cd
+import ../../../shared/place.bend as Pl
+import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
 import ./rel.bend as Re
 import ./ops_base.bend as Ob
@@ -30,7 +32,7 @@ import ./ops_tag.bend as Ot
 # Per-op dispatchers
 # ------------------
 
-def d.q1(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.q1(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.q1{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>},
@@ -68,7 +70,7 @@ def d.q1(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U3
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.q1{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.q1{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.succ(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.succ(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.succ{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>},
@@ -101,7 +103,7 @@ def d.succ(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.succ{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.succ{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.cons(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.cons(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +x: Nt.Wd, y: Nt.Wd, +r: Nt.Wd,
   +hb: Ob.BoolLabels(Re.Nums{ps, ls}),
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
@@ -133,7 +135,7 @@ def d.cons(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.cons{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.cons{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.snoc(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.snoc(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +x: Nt.Wd, y: Nt.Wd, +r: Nt.Wd,
   +hb: Ob.BoolLabels(Re.Nums{ps, ls}),
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
@@ -165,7 +167,7 @@ def d.snoc(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.snoc{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.snoc{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.to_u32(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.to_u32(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.to_u32{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>}) ->
@@ -194,7 +196,7 @@ def d.to_u32(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.to_u32{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.to_u32{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.label(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.label(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.label{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>}) ->
@@ -231,7 +233,7 @@ def d.label(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl:
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.label{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.label{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.build.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.build.y(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +k: Re.Bs(), y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.lab{k}, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -261,7 +263,7 @@ def d.build.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +x
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.build{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.build{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.build(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.build(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -291,7 +293,7 @@ def d.build(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl:
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.build{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.build{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.odd(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.odd(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.odd{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>}) ->
@@ -321,7 +323,7 @@ def d.odd(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.odd{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.odd{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.data(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.data(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.data{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>},
@@ -354,7 +356,7 @@ def d.data(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.data{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.data{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.move.ptr(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.move.ptr(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +t: Nt.Cell, +d: Bool, +a0: Nat, +u: Bool, y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.ptr{t, d, a0, u}, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -388,7 +390,7 @@ def d.move.ptr(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.move{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.move{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.move.arr(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.move.arr(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a0: Nat, +s: Nat, +k: Nat, +u: Bool, y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a0, s, k, u}, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -422,7 +424,7 @@ def d.move.arr(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.move{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.move{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.move(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.move(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -452,7 +454,7 @@ def d.move(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.move{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.move{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.adr(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.adr(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.adr{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>},
@@ -493,7 +495,7 @@ def d.adr(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.adr{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.adr{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.fwd(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.fwd(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.fwd{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>},
@@ -526,7 +528,7 @@ def d.fwd(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.fwd{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.fwd{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.size(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.size(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +x: Nt.Wd, y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -557,7 +559,7 @@ def d.size(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.size{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.size{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.plus.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.plus.y(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -591,7 +593,7 @@ def d.plus.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.plus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.plus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.plus(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.plus(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -621,7 +623,7 @@ def d.plus(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.plus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.plus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.minus.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.minus.y(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -652,7 +654,7 @@ def d.minus.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +x
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.minus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.minus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.minus(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.minus(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -682,7 +684,7 @@ def d.minus(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl:
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.minus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.minus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.at.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.at.y(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -713,7 +715,7 @@ def d.at.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.at{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.at{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.at(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.at(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -743,7 +745,7 @@ def d.at(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U3
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.at{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.at{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.span.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.span.y(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -774,7 +776,7 @@ def d.span.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.span{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.span{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.span(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.span(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -804,7 +806,7 @@ def d.span(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.span{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.span{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.add.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.add.y(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{a}, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -838,7 +840,7 @@ def d.add.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl:
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.add{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.add{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.add(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.add(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -868,7 +870,7 @@ def d.add(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.add{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.add{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.mul.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.mul.y(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{a}, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -902,7 +904,7 @@ def d.mul.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl:
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.mul{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.mul{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.mul(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.mul(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -932,7 +934,7 @@ def d.mul(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.mul{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.mul{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.sub.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.sub.y(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{a}, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -962,7 +964,7 @@ def d.sub.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl:
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.sub{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.sub{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.sub(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.sub(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -992,7 +994,7 @@ def d.sub(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.sub{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.sub{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.half(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.half(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.half{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>},
@@ -1025,7 +1027,7 @@ def d.half(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.half{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.half{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.words(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.words(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.words{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>},
@@ -1058,7 +1060,7 @@ def d.words(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl:
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.words{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.words{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.slot.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.slot.y(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -1092,7 +1094,7 @@ def d.slot.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.slot{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.slot{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.slot(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.slot(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -1122,7 +1124,7 @@ def d.slot(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.slot{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.slot{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.left(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.left(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.left{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>},
@@ -1156,7 +1158,7 @@ def d.left(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.left{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.left{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.right(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.right(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.right{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>},
@@ -1190,7 +1192,7 @@ def d.right(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl:
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.right{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.right{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.from(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.from(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.from{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>},
@@ -1223,7 +1225,7 @@ def d.from(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.from{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.from{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.count(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.count(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.count{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>}) ->
@@ -1253,7 +1255,7 @@ def d.count(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl:
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.count{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.count{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.arr.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.arr.y(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -1283,7 +1285,7 @@ def d.arr.y(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl:
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.arr{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.arr{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.arr(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.arr(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
@@ -1313,7 +1315,7 @@ def d.arr(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.arr{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.arr{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.num(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.num(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.num{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>},
@@ -1346,7 +1348,7 @@ def d.num(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U
     case Nt.Wd.raw{_}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.num{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
     case Nt.Wd.flat{_, _}: K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.num{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec)
 
-def d.u32_of_num(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def d.u32_of_num(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
   +ec: {Nt.Op.calc(Nt.Op.u32_of_num{}, x, y) == Some{r} : Maybe<&2, Nt.Wd>}) ->
@@ -1377,7 +1379,7 @@ def d.u32_of_num(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref,
 # Master Nt.Op.run soundness theorem (all 35 constructors)
 # --------------------------------------------------------
 
-def op.calc(o: Nt.Op, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def op.calc(o: Nt.Op, +ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   +hb: Ob.BoolLabels(Re.Nums{ps, ls}),
   irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh),
@@ -1463,15 +1465,15 @@ def bool.pick.hi(b: Bool) -> {Me.Pick(Bool.to_u32(b), Wo.Word.true(), Wo.Word.fa
     case True{}: {==}
     case False{}: {==}
 
-def bool.ctor.is(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, b: Bool, hb: Ob.BoolLabels(Re.Nums{ps, ls})) ->
+def bool.ctor.is(+ps: Pl.Places, +ls: Lb.Labels, b: Bool, hb: Ob.BoolLabels(Re.Nums{ps, ls})) ->
   Re.Is(Re.Nums{ps, ls}, Nt.Wd.ctor{Nt.Name.bool(b)}, 0, Bool.pick(U32, b, Wo.Word.true(), Wo.Word.false())):
   match b hb:
     case True{} Tuple{_, +ht}:
       (({==}, (65, (ht, ({==}, {==})))), ({==},
-        (%Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, Pg.Program.name.true(), ls), Some{65}, ht) : {Wo.Word.true() == Wo.High(Lk.Found(_), 16) : U32}; {==})))
+        (%Equal.sym(U32, Lk.Label.of(Pg.Program.name.true(), ls), 65, ht) : {Wo.Word.true() == Wo.High(_, 16) : U32}; {==})))
     case False{} Tuple{+hf, _}:
       (({==}, (64, (hf, ({==}, {==})))), ({==},
-        (%Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, Pg.Program.name.false(), ls), Some{64}, hf) : {Wo.Word.false() == Wo.High(Lk.Found(_), 16) : U32}; {==})))
+        (%Equal.sym(U32, Lk.Label.of(Pg.Program.name.false(), ls), 64, hf) : {Wo.Word.false() == Wo.High(_, 16) : U32}; {==})))
 
 def special.wcon0(n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Nat, +b: Bool, +t: Word(c),

@@ -1,8 +1,8 @@
-# SPIR-V Build: plain-code programs have fewer than 2^24 labels
-# =============================================================
+# SPIR-V Build: plain-code programs have fewer than 2^23 colliding labels
+# =======================================================================
 #
-# Proves Lk.Labels.fit(Lk.Labels.of(all_bs, Lk.Labels.new())) == True{} for any
-# plain-code book ds with Pg.Form.size.defs(ds) <= U32.to_nat(66977791), abstracting
+# Proves Lk.Labels.fit(Lk.Labels.of(all_bs, Lb.Labels.none())) == True{} for any
+# plain-code book ds with Pg.Form.size.defs(ds) <= U32.to_nat(33546167), abstracting
 # Rt.Layout and Rp.Start.regs() so no checker evaluates large runtime addresses.
 
 import Base
@@ -10,6 +10,7 @@ import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/bools.bend as Boo
 import ../../../../Shared/proofs/nat.bend as Ta
+import ../../../../Shared/proofs/num.bend as Nm1
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/half.bend as H
 import ../../../../Book/impl.bend as Bk
@@ -44,187 +45,45 @@ import ../../../../Compiler/Runtime/program.bend as Rp
 import ../../../../Compiler/Runtime/proofs/gc_num.bend as Gn
 import ../../../../Compiler/Build/impl.bend as Bd
 import ../../../../Compiler/Build/program.bend as Bp
+import ../../../shared/label.bend as Lb
+import ../../../shared/proofs/label_cells.bend as Lc
+import ../../../shared/proofs/label_laws.bend as Ll
 import ../../Machine/impl.bend as Ma
 import ../../Code/impl.bend as Cd
 import ../../Link/impl.bend as Lk
 import ../../Link/spec.bend as Ls
+import ../../Link/proofs/nums.bend as Nu
 import ../impl.bend as Sb
 import ./status.bend as St
 import ../../../shared/proofs/walk_homes.bend as We
 import ./walk_prog.bend as Wp
 import ./rt_labs.bend as Rl
 
-# Labels invariant via missing-key potential
-# ------------------------------------------
+# Labels count via Nu.others.le.names
+# -----------------------------------
 
-def Labels.num(ls: Lk.Labels) -> U32:
-  match ls:
-    case Lk.Labels{_, n}:
-      n
+def Labels.len(ls: Lb.Labels) -> Nat:
+  Ll.Len(Lb.Labels.others(ls))
 
-def Labels.len(ls: Lk.Labels) -> Nat:
-  U32.to_nat(Labels.num(ls))
+def Labels.fit.at(ls: Lb.Labels, lim: U32) -> Bool:
+  Nat.is_lt(Labels.len(ls), U32.to_nat(lim))
 
-def Labels.fit.at(ls: Lk.Labels, lim: U32) -> Bool:
-  match ls:
-    case Lk.Labels{_, n}:
-      U32.is_lt(n, lim)
+def labels.fit.of.lim(+ls: Lb.Labels, +lim1: U32, +lim: U32,
+  einc: {U32.inc(lim1) == lim : U32},
+  +hlt: {U32.is_lt(lim1, 8388608) == True{} : Bool},
+  h: {Labels.fit.at(ls, lim) == True{} : Bool}) ->
+  {Lk.Labels.fit(ls) == True{} : Bool}:
+  +h1 : {Nat.is_le(1n+Labels.len(ls), U32.to_nat(lim)) == True{} : Bool} =
+    K.lt.le(Labels.len(ls), U32.to_nat(lim), h)
+  +h2 : {Nat.is_le(Labels.len(ls), U32.to_nat(lim1)) == True{} : Bool} =
+    (%Ta.inc.to(lim1, 8388608, hlt) : {Nat.is_le(1n+Labels.len(ls), _) == True{} : Bool};
+     %Equal.sym(U32, U32.inc(lim1), lim, einc) : {Nat.is_le(1n+Labels.len(ls), U32.to_nat(_)) == True{} : Bool}; h1)
+  Nu.labels.fit.of(ls, Nm1.fits.le(23n, Labels.len(ls), U32.to_nat(lim1), h2, Nu.lt23.fits(lim1, hlt)))
 
-def labels.fit.eq(ls: Lk.Labels) -> {Lk.Labels.fit(ls) == Labels.fit.at(ls, 16777216) : Bool}:
-  match ls:
-    case Lk.Labels{_, _}:
-      {==}
-
-# how many entries of xs are not yet in the label trie t
-def Miss(xs: N.Keys(), +t: Nm.Trie<U32>) -> Nat:
-  match xs:
-    case Nil{}:
-      0n
-    case Con{x, rest}:
-      Nat.add(Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t)), 0n, 1n), Miss(rest, t))
-
-def pick.le1(b: Bool) -> {Nat.is_le(Bool.pick(Nat, b, 0n, 1n), 1n) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def miss.le(xs: N.Keys(), +t: Nm.Trie<U32>) -> {Nat.is_le(Miss(xs, t), M.Len(xs)) == True{} : Bool}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{+x, +rest}:
-      +b = Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t))
-      Li.lin([Bool.pick(Nat, b, 0n, 1n), Miss(rest, t), M.Len(rest)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, {==},
-        (pick.le1(b), (miss.le(rest, t), {==})))
-
-def pick.le(b: Bool) -> {Nat.is_le(0n, Bool.pick(Nat, b, 0n, 1n)) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def miss.set.one(eq: Bool, +x: N.Key(), +k: N.Key(), +v: U32, +t: Nm.Trie<U32>,
-  heq: {Sd.Name.is_eq(x, k) == eq : Bool}) ->
-  {Nat.is_le(Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, Nm.Trie.set(U32, k, Some{v}, t))), 0n, 1n),
-             Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t)), 0n, 1n)) == True{} : Bool}:
-  match eq:
-    case True{}:
-      %Np.name.eq(x, k, heq) :
-        {Nat.is_le(Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, Nm.Trie.set(U32, _, Some{v}, t))), 0n, 1n),
-                   Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t)), 0n, 1n)) == True{} : Bool}
-      %Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, x, Nm.Trie.set(U32, x, Some{v}, t)), Some{v}, Np.get.same(U32, x, Some{v}, t)) :
-        {Nat.is_le(Bool.pick(Nat, Maybe.is_some(&2, U32, _), 0n, 1n),
-                   Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t)), 0n, 1n)) == True{} : Bool}
-      pick.le(Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t)))
-    case False{}:
-      %Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, x, Nm.Trie.set(U32, k, Some{v}, t)), Nm.Trie.get(U32, x, t), Np.get.other(U32, x, k, Some{v}, t, heq)) :
-        {Nat.is_le(Bool.pick(Nat, Maybe.is_some(&2, U32, _), 0n, 1n),
-                   Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t)), 0n, 1n)) == True{} : Bool}
-      K.le.refl(Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t)), 0n, 1n))
-
-def miss.set.le(xs: N.Keys(), +t: Nm.Trie<U32>, +k: N.Key(), +v: U32) ->
-  {Nat.is_le(Miss(xs, Nm.Trie.set(U32, k, Some{v}, t)), Miss(xs, t)) == True{} : Bool}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{+x, +rest}:
-      +t2 = Nm.Trie.set(U32, k, Some{v}, t)
-      Li.lin([Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t2)), 0n, 1n),
-              Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t)), 0n, 1n),
-              Miss(rest, t2), Miss(rest, t)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==},
-        (miss.set.one(Sd.Name.is_eq(x, k), x, k, v, t, {==}), (miss.set.le(rest, t, k, v), {==})))
-
-def miss.set.if(eq: Bool, +x: N.Key(), +rest: N.Keys(), +t: Nm.Trie<U32>, +k: N.Key(), +v: U32,
-  heq: {Sd.Name.is_eq(x, k) == eq : Bool},
-  hin: {Bool.or(eq, N.has(rest, k)) == True{} : Bool},
-  hnone: {Nm.Trie.get(U32, k, t) == None{} : Maybe<&2, U32>},
-  ih: N.In(rest, k) -> {Nat.is_le(1n+Miss(rest, Nm.Trie.set(U32, k, Some{v}, t)), Miss(rest, t)) == True{} : Bool}) ->
-  {Nat.is_le(1n+Miss(Con{x, rest}, Nm.Trie.set(U32, k, Some{v}, t)), Miss(Con{x, rest}, t)) == True{} : Bool}:
-  match eq:
-    case True{}:
-      +ex = Np.name.eq(x, k, heq)
-      %ex : {Nat.is_le(1n+Miss(Con{x, rest}, Nm.Trie.set(U32, _, Some{v}, t)), Miss(Con{x, rest}, t)) == True{} : Bool}
-      +e1 = Np.get.same(U32, x, Some{v}, t)
-      +e0 : {Nm.Trie.get(U32, x, t) == None{} : Maybe<&2, U32>} =
-        (%Equal.sym(N.Key(), x, k, ex) : {Nm.Trie.get(U32, _, t) == None{} : Maybe<&2, U32>}; hnone)
-      %Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, x, Nm.Trie.set(U32, x, Some{v}, t)), Some{v}, e1) :
-        {Nat.is_le(1n+Nat.add(Bool.pick(Nat, Maybe.is_some(&2, U32, _), 0n, 1n), Miss(rest, Nm.Trie.set(U32, x, Some{v}, t))),
-                   Nat.add(Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t)), 0n, 1n), Miss(rest, t))) == True{} : Bool}
-      %Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, x, t), None{}, e0) :
-        {Nat.is_le(1n+Miss(rest, Nm.Trie.set(U32, x, Some{v}, t)),
-                   Nat.add(Bool.pick(Nat, Maybe.is_some(&2, U32, _), 0n, 1n), Miss(rest, t))) == True{} : Bool}
-      miss.set.le(rest, t, x, v)
-    case False{}:
-      +t2 = Nm.Trie.set(U32, k, Some{v}, t)
-      +h1 = miss.set.one(False{}, x, k, v, t, heq)
-      +h2 = ih(hin)
-      Li.lin([Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t2)), 0n, 1n),
-              Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t)), 0n, 1n),
-              Miss(rest, t2), Miss(rest, t)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-        Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==},
-        (h1, (h2, {==})))
-
-def miss.set(xs: N.Keys(), +t: Nm.Trie<U32>, +k: N.Key(), +v: U32,
-  hin: N.In(xs, k), +hnone: {Nm.Trie.get(U32, k, t) == None{} : Maybe<&2, U32>}) ->
-  {Nat.is_le(1n+Miss(xs, Nm.Trie.set(U32, k, Some{v}, t)), Miss(xs, t)) == True{} : Bool}:
-  match xs:
-    case Nil{}:
-      K.ff({Nat.is_le(1n, 0n) == True{} : Bool}, hin)
-    case Con{+x, +rest}:
-      miss.set.if(Sd.Name.is_eq(x, k), x, rest, t, k, v, {==}, hin, hnone, h => miss.set(rest, t, k, v, h, hnone))
-
-# labels invariant: n + Miss(xs, t) <= bound (with bound < 2^24)
-def Inv(xs: N.Keys(), bound: Nat, ls: Lk.Labels) -> Data:
-  match ls:
-    case Lk.Labels{t, n}:
-      {Nat.is_le(Nat.add(U32.to_nat(n), Miss(xs, t)), bound) == True{} : Bool}
-
-def u32.lt.of(+a: U32, +b: U32, h: {Nat.is_lt(U32.to_nat(a), U32.to_nat(b)) == True{} : Bool}) ->
-  {U32.is_lt(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, U32.is_lt(a, b), Nat.is_lt(U32.to_nat(a), U32.to_nat(b)), Ta.lt.to(a, b)) : {_ == True{} : Bool}
-  h
-
-def labels.add.inv(old: Maybe<&2, U32>, +xs: N.Keys(), +bound: Nat, +lim: U32, +k: N.Key(), +t: Nm.Trie<U32>, +n: U32,
-  eold: {Nm.Trie.get(U32, k, t) == old : Maybe<&2, U32>},
-  hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
-  hin: N.In(xs, k),
-  +hinv: {Nat.is_le(Nat.add(U32.to_nat(n), Miss(xs, t)), bound) == True{} : Bool}) ->
-  Inv(xs, bound, Lk.Labels.add(old, k, t, n)):
-  match old eold:
-    case Some{_} _:
-      hinv
-    case None{} enone:
-      +hn_lt : {Nat.is_lt(U32.to_nat(n), U32.to_nat(lim)) == True{} : Bool} =
-        K.le.lt(U32.to_nat(n), U32.to_nat(lim),
-          Li.lin([U32.to_nat(n), Miss(xs, t), bound, U32.to_nat(lim)],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-             Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-            Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==},
-            (hinv, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
-      +einc = Ta.inc.to(n, lim, u32.lt.of(n, lim, hn_lt))
-      +t2 = Nm.Trie.set(U32, k, Some{n}, t)
-      %Equal.sym(Nat, U32.to_nat(U32.inc(n)), 1n+U32.to_nat(n), einc) :
-        {Nat.is_le(Nat.add(_, Miss(xs, t2)), bound) == True{} : Bool}
-      Li.lin([U32.to_nat(n), Miss(xs, t2), Miss(xs, t), bound],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-         Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-        Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{3n}, {==},
-        (miss.set(xs, t, k, n, hin, enone), (hinv, {==})))
-
-def labels.with.inv(+xs: N.Keys(), +bound: Nat, +lim: U32, ls: Lk.Labels, +k: N.Key(),
-  hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
-  hin: N.In(xs, k), hinv: Inv(xs, bound, ls)) -> Inv(xs, bound, Lk.Labels.with(ls, k)):
-  match ls hinv:
-    case Lk.Labels{+t, +n} h:
-      labels.add.inv(Nm.Trie.get(U32, k, t), xs, bound, lim, k, t, n, {==}, hlim, hin, h)
+def labels.fit.eq(+ls: Lb.Labels, +lim: U32, elim: {lim == 8388608 : U32}, h: {Labels.fit.at(ls, lim) == True{} : Bool}) ->
+  {Lk.Labels.fit(ls) == True{} : Bool}:
+  labels.fit.of.lim(ls, 8388607, lim,
+    (%Equal.sym(U32, lim, 8388608, elim) : {U32.inc(8388607) == _ : U32}; {==}), {==}, h)
 
 # Words and Bodies only naming labels in xs
 # -----------------------------------------
@@ -257,56 +116,82 @@ def Bodies.only(bs: List<&2, Cd.Body>, +xs: N.Keys()) -> Data:
     case Con{b, rest}:
       K.P2(Body.only(b, xs), Bodies.only(rest, xs))
 
-def labels.words.inv(ws: List<&2, Cd.Word32>, +ls: Lk.Labels, +xs: N.Keys(), +bound: Nat, +lim: U32,
-  +hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
-  honly: Ws.only(ws, xs), hinv: Inv(xs, bound, ls)) -> Inv(xs, bound, Lk.Labels.words(ws, ls)):
-  match ws honly:
+# Monotonicity and append for Bodies.only
+# ---------------------------------------
+
+def sub.in(xs: N.Keys(), +ys: N.Keys(), +k: N.Key(), hsub: N.Sub(xs, ys), hin: N.In(xs, k)) -> N.In(ys, k):
+  match xs hsub hin:
+    case Nil{} _ e:
+      K.ff(N.In(ys, k), e)
+    case Con{+x, +rest} Tuple{hx, hr} h0:
+      Boo.or.case(Sd.Name.is_eq(x, k), N.has(rest, k), N.In(ys, k), h0,
+        hl => (%Np.name.eq(x, k, hl) : N.In(ys, _); hx),
+        h2 => sub.in(rest, ys, k, hr, h2))
+
+def sub.app.l(xs: N.Keys(), +ys: N.Keys()) -> N.Sub(xs, List.append(&2, N.Key(), xs, ys)):
+  match xs:
+    case Nil{}:
+      Unit{}
+    case Con{+x, +rest}:
+      (N.in.first(x, List.append(&2, N.Key(), rest, ys)),
+       N.sub.more(rest, x, List.append(&2, N.Key(), rest, ys), sub.app.l(rest, ys)))
+
+def sub.app.r(xs: N.Keys(), +ys: N.Keys()) -> N.Sub(ys, List.append(&2, N.Key(), xs, ys)):
+  match xs:
+    case Nil{}:
+      N.sub.refl(ys)
+    case Con{+x, +rest}:
+      N.sub.more(ys, x, List.append(&2, N.Key(), rest, ys), sub.app.r(rest, ys))
+
+def w32.only.mono(w: Cd.Word32, +xs: N.Keys(), +ys: N.Keys(), +sub: N.Sub(xs, ys), h: W32.only(w, xs)) -> W32.only(w, ys):
+  match w h:
+    case Cd.Word32.label{+k} hk:
+      sub.in(xs, ys, k, sub, hk)
+    case Cd.Word32.high{+k, _} hk:
+      sub.in(xs, ys, k, sub, hk)
+    case Cd.Word32.k{_} _:
+      Unit{}
+    case Cd.Word32.fn{_} _:
+      Unit{}
+
+def ws.only.mono(ws: List<&2, Cd.Word32>, +xs: N.Keys(), +ys: N.Keys(), +sub: N.Sub(xs, ys), h: Ws.only(ws, xs)) -> Ws.only(ws, ys):
+  match ws h:
     case Nil{} _:
-      hinv
-    case Con{Cd.Word32.label{+k}, +rest} Tuple{hk, hr}:
-      labels.words.inv(rest, Lk.Labels.with(ls, k), xs, bound, lim, hlim, hr, labels.with.inv(xs, bound, lim, ls, k, hlim, hk, hinv))
-    case Con{Cd.Word32.high{+k, _}, +rest} Tuple{hk, hr}:
-      labels.words.inv(rest, Lk.Labels.with(ls, k), xs, bound, lim, hlim, hr, labels.with.inv(xs, bound, lim, ls, k, hlim, hk, hinv))
-    case Con{Cd.Word32.k{_}, +rest} Tuple{_, hr}:
-      labels.words.inv(rest, ls, xs, bound, lim, hlim, hr, hinv)
-    case Con{Cd.Word32.fn{_}, +rest} Tuple{_, hr}:
-      labels.words.inv(rest, ls, xs, bound, lim, hlim, hr, hinv)
+      Unit{}
+    case Con{+w, +rest} Tuple{hw, hr}:
+      (w32.only.mono(w, xs, ys, sub, hw), ws.only.mono(rest, xs, ys, sub, hr))
 
-def labels.of.inv(bs: List<&2, Cd.Body>, +ls: Lk.Labels, +xs: N.Keys(), +bound: Nat, +lim: U32,
-  +hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
-  honly: Bodies.only(bs, xs), hinv: Inv(xs, bound, ls)) -> Inv(xs, bound, Lk.Labels.of(bs, ls)):
-  match bs honly:
+def body.only.mono(b: Cd.Body, +xs: N.Keys(), +ys: N.Keys(), +sub: N.Sub(xs, ys), h: Body.only(b, xs)) -> Body.only(b, ys):
+  match b h:
+    case Cd.Body{_, _, _, +ws} hw:
+      ws.only.mono(ws, xs, ys, sub, hw)
+
+def bodies.only.mono(bs: List<&2, Cd.Body>, +xs: N.Keys(), +ys: N.Keys(), +sub: N.Sub(xs, ys), h: Bodies.only(bs, xs)) -> Bodies.only(bs, ys):
+  match bs h:
     case Nil{} _:
-      hinv
-    case Con{Cd.Body{_, _, _, +ws}, +rest} Tuple{hw, hr}:
-      labels.of.inv(rest, Lk.Labels.words(ws, ls), xs, bound, lim, hlim, hr, labels.words.inv(ws, ls, xs, bound, lim, hlim, hw, hinv))
+      Unit{}
+    case Con{+b, +rest} Tuple{hb, hr}:
+      (body.only.mono(b, xs, ys, sub, hb), bodies.only.mono(rest, xs, ys, sub, hr))
 
-def inv.done(xs: N.Keys(), +bound: Nat, ls: Lk.Labels, hinv: Inv(xs, bound, ls)) ->
-  {Nat.is_le(Labels.len(ls), bound) == True{} : Bool}:
-  match ls hinv:
-    case Lk.Labels{+t, +n} h:
-      Li.lin([U32.to_nat(n), Miss(xs, t), bound],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-        Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (h, {==}))
+def bodies.only.app(bs1: List<&2, Cd.Body>, +bs2: List<&2, Cd.Body>, +xs: N.Keys(),
+  h1: Bodies.only(bs1, xs), h2: Bodies.only(bs2, xs)) ->
+  Bodies.only(List.append(&2, Cd.Body, bs1, bs2), xs):
+  match bs1 h1:
+    case Nil{} _:
+      h2
+    case Con{+b, +rest} Tuple{hb, hr}:
+      (hb, bodies.only.app(rest, bs2, xs, hr, h2))
 
-def inv.init(+xs: N.Keys(), +bound: Nat, ls: Lk.Labels,
-  hle: {Nat.is_le(Nat.add(Labels.len(ls), M.Len(xs)), bound) == True{} : Bool}) -> Inv(xs, bound, ls):
-  match ls hle:
-    case Lk.Labels{+t, +n} h:
-      Li.lin([U32.to_nat(n), Miss(xs, t), M.Len(xs), bound],
-        [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{3n}, {==}, (miss.le(xs, t), (h, {==})))
+def len.app(xs: N.Keys(), +ys: N.Keys()) ->
+  {M.Len(List.append(&2, N.Key(), xs, ys)) == Nat.add(M.Len(xs), M.Len(ys)) : Nat}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{_, +rest}:
+      Equal.cong(Nat, Nat, n => 1n+n, M.Len(List.append(&2, N.Key(), rest, ys)), Nat.add(M.Len(rest), M.Len(ys)), len.app(rest, ys))
 
-# Step lemma: bodies naming only labels in xs raise Labels.len by at most Len(xs)
-def labels.of.only(+bs: List<&2, Cd.Body>, +ls: Lk.Labels, +xs: N.Keys(), +bound: Nat, +lim: U32,
-  hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
-  honly: Bodies.only(bs, xs),
-  hle: {Nat.is_le(Nat.add(Labels.len(ls), M.Len(xs)), bound) == True{} : Bool}) ->
-  {Nat.is_le(Labels.len(Lk.Labels.of(bs, ls)), bound) == True{} : Bool}:
-  inv.done(xs, bound, Lk.Labels.of(bs, ls), labels.of.inv(bs, ls, xs, bound, lim, hlim, honly, inv.init(xs, bound, ls, hle)))
-
-# Raw label-occurrence count (for boot, turn, runtime, start)
-# -----------------------------------------------------------
+# Raw label-occurrence count and extracted name list (for boot, turn, runtime)
+# ----------------------------------------------------------------------------
 
 def W32.labs(w: Cd.Word32) -> Nat:
   match w:
@@ -331,94 +216,150 @@ def Bodies.labs(bs: List<&2, Cd.Body>) -> Nat:
     case Con{Cd.Body{_, _, _, ws}, rest}:
       Nat.add(Ws.labs(ws), Bodies.labs(rest))
 
-def labels.add.one(old: Maybe<&2, U32>, +k: N.Key(), +t: Nm.Trie<U32>, +n: U32, +lim: U32,
-  hlt: {Nat.is_lt(U32.to_nat(n), U32.to_nat(lim)) == True{} : Bool}) ->
-  {Nat.is_le(Labels.len(Lk.Labels.add(old, k, t, n)), 1n+U32.to_nat(n)) == True{} : Bool}:
-  match old:
-    case Some{_}:
-      K.le.succ(U32.to_nat(n), U32.to_nat(n), K.le.refl(U32.to_nat(n)))
-    case None{}:
-      %Equal.sym(Nat, U32.to_nat(U32.inc(n)), 1n+U32.to_nat(n), Ta.inc.to(n, lim, u32.lt.of(n, lim, hlt))) :
-        {Nat.is_le(_, 1n+U32.to_nat(n)) == True{} : Bool}
-      K.le.refl(1n+U32.to_nat(n))
+def Ws.names(ws: List<&2, Cd.Word32>, r: N.Keys()) -> N.Keys():
+  match ws:
+    case Nil{}:
+      r
+    case Con{Cd.Word32.label{k}, rest}:
+      Con{k, Ws.names(rest, r)}
+    case Con{Cd.Word32.high{k, _}, rest}:
+      Con{k, Ws.names(rest, r)}
+    case Con{_, rest}:
+      Ws.names(rest, r)
 
-def labels.with.one(ls: Lk.Labels, +k: N.Key(), +lim: U32,
-  hlt: {Nat.is_lt(Labels.len(ls), U32.to_nat(lim)) == True{} : Bool}) ->
-  {Nat.is_le(Labels.len(Lk.Labels.with(ls, k)), 1n+Labels.len(ls)) == True{} : Bool}:
-  match ls hlt:
-    case Lk.Labels{+t, +n} h:
-      labels.add.one(Nm.Trie.get(U32, k, t), k, t, n, lim, h)
+def Bodies.names(bs: List<&2, Cd.Body>, r: N.Keys()) -> N.Keys():
+  match bs:
+    case Nil{}:
+      r
+    case Con{Cd.Body{_, _, _, ws}, rest}:
+      Ws.names(ws, Bodies.names(rest, r))
 
-def labels.words.count(ws: List<&2, Cd.Word32>, +ls: Lk.Labels, +bound: Nat, +lim: U32,
-  +hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
-  +hle: {Nat.is_le(Nat.add(Labels.len(ls), Ws.labs(ws)), bound) == True{} : Bool}) ->
-  {Nat.is_le(Labels.len(Lk.Labels.words(ws, ls)), bound) == True{} : Bool}:
-  match ws hle:
-    case Nil{} h:
-      Li.lin([Labels.len(ls), bound], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}],
-        Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (h, {==}))
-    case Con{Cd.Word32.label{+k}, +rest} +h:
-      +hlt = K.le.lt(Labels.len(ls), U32.to_nat(lim),
-        Li.lin([Labels.len(ls), Ws.labs(rest), bound, U32.to_nat(lim)],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==},
-          (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
-      labels.words.count(rest, Lk.Labels.with(ls, k), bound, lim, hlim,
-        Li.lin([Labels.len(Lk.Labels.with(ls, k)), Labels.len(ls), Ws.labs(rest), bound],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==},
-          (labels.with.one(ls, k, lim, hlt), (h, {==}))))
-    case Con{Cd.Word32.high{+k, _}, +rest} +h:
-      +hlt = K.le.lt(Labels.len(ls), U32.to_nat(lim),
-        Li.lin([Labels.len(ls), Ws.labs(rest), bound, U32.to_nat(lim)],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==},
-          (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
-      labels.words.count(rest, Lk.Labels.with(ls, k), bound, lim, hlim,
-        Li.lin([Labels.len(Lk.Labels.with(ls, k)), Labels.len(ls), Ws.labs(rest), bound],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==},
-          (labels.with.one(ls, k, lim, hlt), (h, {==}))))
-    case Con{Cd.Word32.k{_}, +rest} h:
-      labels.words.count(rest, ls, bound, lim, hlim, h)
-    case Con{Cd.Word32.fn{_}, +rest} h:
-      labels.words.count(rest, ls, bound, lim, hlim, h)
+def ws.names.len(ws: List<&2, Cd.Word32>, +r: N.Keys()) ->
+  {M.Len(Ws.names(ws, r)) == Nat.add(Ws.labs(ws), M.Len(r)) : Nat}:
+  match ws:
+    case Nil{}:
+      {==}
+    case Con{Cd.Word32.label{_}, +rest}:
+      Equal.cong(Nat, Nat, n => 1n+n, M.Len(Ws.names(rest, r)), Nat.add(Ws.labs(rest), M.Len(r)), ws.names.len(rest, r))
+    case Con{Cd.Word32.high{_, _}, +rest}:
+      Equal.cong(Nat, Nat, n => 1n+n, M.Len(Ws.names(rest, r)), Nat.add(Ws.labs(rest), M.Len(r)), ws.names.len(rest, r))
+    case Con{Cd.Word32.k{_}, +rest}:
+      ws.names.len(rest, r)
+    case Con{Cd.Word32.fn{_}, +rest}:
+      ws.names.len(rest, r)
 
-def labels.of.count(bs: List<&2, Cd.Body>, +ls: Lk.Labels, +bound: Nat, +lim: U32,
-  +hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
-  +hle: {Nat.is_le(Nat.add(Labels.len(ls), Bodies.labs(bs)), bound) == True{} : Bool}) ->
-  {Nat.is_le(Labels.len(Lk.Labels.of(bs, ls)), bound) == True{} : Bool}:
-  match bs hle:
-    case Nil{} h:
-      Li.lin([Labels.len(ls), bound], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}],
-        Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (h, {==}))
-    case Con{Cd.Body{_, _, _, +ws}, +rest} +h:
-      +b1 = Nat.add(Labels.len(ls), Ws.labs(ws))
-      +hlim1 : {Nat.is_lt(b1, U32.to_nat(lim)) == True{} : Bool} =
-        K.le.lt(b1, U32.to_nat(lim),
-          Li.lin([Labels.len(ls), Ws.labs(ws), Bodies.labs(rest), bound, U32.to_nat(lim)],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}},
-             Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}],
-            Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{4n}, {==},
-            (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
-      +hw = labels.words.count(ws, ls, b1, lim, hlim1, K.le.refl(b1))
-      labels.of.count(rest, Lk.Labels.words(ws, ls), bound, lim, hlim,
-        Li.lin([Labels.len(Lk.Labels.words(ws, ls)), Labels.len(ls), Ws.labs(ws), Bodies.labs(rest), bound],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.v{4n}, {==}, (hw, (h, {==}))))
-
-def labels.of.app(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>, +ls: Lk.Labels) ->
-  {Lk.Labels.of(List.append(&2, Cd.Body, xs, ys), ls) == Lk.Labels.of(ys, Lk.Labels.of(xs, ls)) : Lk.Labels}:
-  match xs:
+def bodies.names.len(bs: List<&2, Cd.Body>, +r: N.Keys()) ->
+  {M.Len(Bodies.names(bs, r)) == Nat.add(Bodies.labs(bs), M.Len(r)) : Nat}:
+  match bs:
     case Nil{}:
       {==}
     case Con{Cd.Body{_, _, _, +ws}, +rest}:
-      labels.of.app(rest, ys, Lk.Labels.words(ws, ls))
+      Equal.trans(Nat,
+        M.Len(Ws.names(ws, Bodies.names(rest, r))),
+        Nat.add(Ws.labs(ws), M.Len(Bodies.names(rest, r))),
+        Nat.add(Nat.add(Ws.labs(ws), Bodies.labs(rest)), M.Len(r)),
+        ws.names.len(ws, Bodies.names(rest, r)),
+        Equal.trans(Nat,
+          Nat.add(Ws.labs(ws), M.Len(Bodies.names(rest, r))),
+          Nat.add(Ws.labs(ws), Nat.add(Bodies.labs(rest), M.Len(r))),
+          Nat.add(Nat.add(Ws.labs(ws), Bodies.labs(rest)), M.Len(r)),
+          Equal.cong(Nat, Nat, n => Nat.add(Ws.labs(ws), n), M.Len(Bodies.names(rest, r)), Nat.add(Bodies.labs(rest), M.Len(r)), bodies.names.len(rest, r)),
+          Equal.sym(Nat, Nat.add(Nat.add(Ws.labs(ws), Bodies.labs(rest)), M.Len(r)), Nat.add(Ws.labs(ws), Nat.add(Bodies.labs(rest), M.Len(r))),
+            K.add.assoc(Ws.labs(ws), Bodies.labs(rest), M.Len(r)))))
+
+def ws.names.sub(ws: List<&2, Cd.Word32>, +r: N.Keys()) -> N.Sub(r, Ws.names(ws, r)):
+  match ws:
+    case Nil{}:
+      N.sub.refl(r)
+    case Con{Cd.Word32.label{+j}, +rest}:
+      N.sub.more(r, j, Ws.names(rest, r), ws.names.sub(rest, r))
+    case Con{Cd.Word32.high{+j, _}, +rest}:
+      N.sub.more(r, j, Ws.names(rest, r), ws.names.sub(rest, r))
+    case Con{Cd.Word32.k{_}, +rest}:
+      ws.names.sub(rest, r)
+    case Con{Cd.Word32.fn{_}, +rest}:
+      ws.names.sub(rest, r)
+
+def ws.names.only(ws: List<&2, Cd.Word32>, +r: N.Keys()) -> Ws.only(ws, Ws.names(ws, r)):
+  match ws:
+    case Nil{}:
+      Unit{}
+    case Con{Cd.Word32.label{+k}, +rest}:
+      (N.in.first(k, Ws.names(rest, r)),
+       ws.only.mono(rest, Ws.names(rest, r), Con{k, Ws.names(rest, r)}, N.sub.more(Ws.names(rest, r), k, Ws.names(rest, r), N.sub.refl(Ws.names(rest, r))), ws.names.only(rest, r)))
+    case Con{Cd.Word32.high{+k, _}, +rest}:
+      (N.in.first(k, Ws.names(rest, r)),
+       ws.only.mono(rest, Ws.names(rest, r), Con{k, Ws.names(rest, r)}, N.sub.more(Ws.names(rest, r), k, Ws.names(rest, r), N.sub.refl(Ws.names(rest, r))), ws.names.only(rest, r)))
+    case Con{Cd.Word32.k{_}, +rest}:
+      (Unit{}, ws.names.only(rest, r))
+    case Con{Cd.Word32.fn{_}, +rest}:
+      (Unit{}, ws.names.only(rest, r))
+
+def bodies.names.only(bs: List<&2, Cd.Body>, +r: N.Keys()) -> Bodies.only(bs, Bodies.names(bs, r)):
+  match bs:
+    case Nil{}:
+      Unit{}
+    case Con{Cd.Body{_, _, _, +ws}, +rest}:
+      (ws.names.only(ws, Bodies.names(rest, r)),
+       bodies.only.mono(rest, Bodies.names(rest, r), Ws.names(ws, Bodies.names(rest, r)),
+         ws.names.sub(ws, Bodies.names(rest, r)), bodies.names.only(rest, r)))
+
+def zero.nil(xs: N.Keys(), h: {M.Len(xs) == 0n : Nat}) -> {xs == Nil{} : N.Keys()}:
+  match xs h:
+    case Nil{} _:
+      {==}
+    case Con{+x, +rest} e:
+      K.ff({Con{x, rest} == Nil{} : N.Keys()}, Equal.cong(Nat, Bool, n => Nat.is_eq(n, 0n), 1n+M.Len(rest), 0n, e))
+
+def bodies.labs.zero.only(+bs: List<&2, Cd.Body>, hz: {Bodies.labs(bs) == 0n : Nat}) -> Bodies.only(bs, Nil{}):
+  +el : {M.Len(Bodies.names(bs, Nil{})) == 0n : Nat} =
+    Equal.trans(Nat, M.Len(Bodies.names(bs, Nil{})), Nat.add(Bodies.labs(bs), 0n), 0n,
+      bodies.names.len(bs, Nil{}),
+      (%Equal.sym(Nat, Bodies.labs(bs), 0n, hz) : {Nat.add(_, 0n) == 0n : Nat}; {==}))
+  %zero.nil(Bodies.names(bs, Nil{}), el) : Bodies.only(bs, _)
+  bodies.names.only(bs, Nil{})
+
+# Bridge Bodies.only -> Nu.Ops.in -> Labels.len <= M.Len(xs)
+# ----------------------------------------------------------
+
+def has.eq(xs: N.Keys(), +k: N.Key()) -> {N.has(xs, k) == Nu.Name.has(xs, k) : Bool}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+x, +rest}:
+      Equal.cong(Bool, Bool, b => Bool.or(Sd.Name.is_eq(x, k), b), N.has(rest, k), Nu.Name.has(rest, k), has.eq(rest, k))
+
+def in.to.has(+xs: N.Keys(), +k: N.Key(), h: N.In(xs, k)) -> {Nu.Name.has(xs, k) == True{} : Bool}:
+  %has.eq(xs, k) : {_ == True{} : Bool}
+  h
+
+def ws.only.ops(ws: List<&2, Cd.Word32>, +r: Lc.Ops(), +xs: N.Keys(),
+  h: Ws.only(ws, xs), hr: Nu.Ops.in(r, xs)) -> Nu.Ops.in(Nu.Words.ops(ws, r), xs):
+  match ws h:
+    case Nil{} _:
+      hr
+    case Con{Cd.Word32.label{+k}, +rest} Tuple{hk, hrest}:
+      ws.only.ops(rest, Con{Lc.Op.more{k}, r}, xs, hrest, (in.to.has(xs, k, hk), hr))
+    case Con{Cd.Word32.high{+k, _}, +rest} Tuple{hk, hrest}:
+      ws.only.ops(rest, Con{Lc.Op.more{k}, r}, xs, hrest, (in.to.has(xs, k, hk), hr))
+    case Con{Cd.Word32.k{_}, +rest} Tuple{_, hrest}:
+      ws.only.ops(rest, r, xs, hrest, hr)
+    case Con{Cd.Word32.fn{_}, +rest} Tuple{_, hrest}:
+      ws.only.ops(rest, r, xs, hrest, hr)
+
+def bodies.only.ops(bs: List<&2, Cd.Body>, +r: Lc.Ops(), +xs: N.Keys(),
+  h: Bodies.only(bs, xs), hr: Nu.Ops.in(r, xs)) -> Nu.Ops.in(Nu.Bodies.ops(bs, r), xs):
+  match bs h:
+    case Nil{} _:
+      hr
+    case Con{Cd.Body{_, _, _, +ws}, +rest} Tuple{hw, hrest}:
+      bodies.only.ops(rest, Nu.Words.ops(ws, r), xs, hrest, ws.only.ops(ws, r, xs, hw, hr))
+
+def bodies.only.len(+bs: List<&2, Cd.Body>, +xs: N.Keys(), h: Bodies.only(bs, xs)) ->
+  {Nat.is_le(Labels.len(Lk.Labels.of(bs, Lb.Labels.none())), M.Len(xs)) == True{} : Bool}:
+  %Equal.sym(Lb.Labels, Lk.Labels.of(bs, Lb.Labels.none()), Lc.Run(Nu.Bodies.ops(bs, Nil{})), Nu.labels.of.run(bs, Nil{})) :
+    {Nat.is_le(Labels.len(_), M.Len(xs)) == True{} : Bool}
+  Nu.others.le.names(Nu.Bodies.ops(bs, Nil{}), xs, bodies.only.ops(bs, Nil{}, xs, h, Unit{}))
 
 # SPIR-V Code preserves label membership (Sp.Ins.only -> Body.only)
 # -----------------------------------------------------------------
@@ -2570,63 +2511,50 @@ def funs.bodies.app(fs: List<&2, Nt.Fun>, +r: List<&2, Cd.Body>) ->
       Equal.cong(List<&2, Cd.Body>, List<&2, Cd.Body>, xs => Con{Cd.Fun.body(f), xs},
         Ls.Funs.bodies(rest, r), List.append(&2, Cd.Body, Ls.Funs.bodies(rest, Nil{}), r), funs.bodies.app(rest, r))
 
+def BodiesBound(bs: List<&2, Cd.Body>, bound: Nat) -> Data:
+  Sigma<&2, &2, N.Keys(), xs => K.P2(Bodies.only(bs, xs), {Nat.is_le(M.Len(xs), bound) == True{} : Bool})>
+
 def parts.step(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: N.Key(), +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool,
-  +ps: List<&2, Fs.Part>, +base: List<&2, Cd.Body>, +ls: Lk.Labels, +bound: Nat, +rb: Nat, +lim: U32,
-  hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
-  +hle: {Nat.is_le(Nat.add(Labels.len(ls), Nat.add(Maybe.budget(s, m), rb)), bound) == True{} : Bool},
-  ih: @+ls2: Lk.Labels -> {Nat.is_le(Nat.add(Labels.len(ls2), rb), bound) == True{} : Bool} ->
-    {Nat.is_le(Labels.len(Lk.Labels.of(Ls.Parts.bodies(Ss.Parts.native(ps), base), ls2)), bound) == True{} : Bool}) ->
-  {Nat.is_le(Labels.len(Lk.Labels.of(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(m, Nt.Home.def{s, k}, s, Bd.Known{0n, sg, ifs, fd}, ps)), base), ls)), bound) == True{} : Bool}:
-  match m hle:
-    case None{} h:
-      ih(ls, h)
-    case Some{+d0} +h:
+  +ps: List<&2, Fs.Part>, +base: List<&2, Cd.Body>, +rb: Nat,
+  ih: BodiesBound(Ls.Parts.bodies(Ss.Parts.native(ps), base), rb)) ->
+  BodiesBound(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(m, Nt.Home.def{s, k}, s, Bd.Known{0n, sg, ifs, fd}, ps)), base), Nat.add(Maybe.budget(s, m), rb)):
+  match m:
+    case None{}:
+      ih
+    case Some{+d0}:
+      (+xs2, (ho2, hl2)) = ih
       +fs = Sl.Home.funs(Bp.Def.blocks(Bd.Known{0n, sg, ifs, fd}, s, d0))
       +bs1 = Ls.Funs.bodies(fs, Nil{})
       +bs2 = Ls.Parts.bodies(Ss.Parts.native(ps), base)
-      +xs = Side.keys(s, d0)
-      +b1 = Nat.add(Labels.len(ls), M.Len(xs))
-      +hlim1 : {Nat.is_lt(b1, U32.to_nat(lim)) == True{} : Bool} =
-        K.le.lt(b1, U32.to_nat(lim),
-          Li.lin([Labels.len(ls), M.Len(xs), rb, bound, U32.to_nat(lim)],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}},
-             Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}],
-            Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{4n}, {==},
-            (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
-      +h1 = labels.of.only(bs1, ls, xs, b1, lim, hlim1, def.bodies.only(sg, ifs, fd, s, d0), K.le.refl(b1))
-      +eapp = Equal.trans(Lk.Labels,
-        Lk.Labels.of(Ls.Funs.bodies(fs, bs2), ls),
-        Lk.Labels.of(List.append(&2, Cd.Body, bs1, bs2), ls),
-        Lk.Labels.of(bs2, Lk.Labels.of(bs1, ls)),
-        Equal.cong(List<&2, Cd.Body>, Lk.Labels, cs => Lk.Labels.of(cs, ls), Ls.Funs.bodies(fs, bs2), List.append(&2, Cd.Body, bs1, bs2), funs.bodies.app(fs, bs2)),
-        labels.of.app(bs1, bs2, ls))
-      %Equal.sym(Lk.Labels, Lk.Labels.of(Ls.Funs.bodies(fs, bs2), ls), Lk.Labels.of(bs2, Lk.Labels.of(bs1, ls)), eapp) :
-        {Nat.is_le(Labels.len(_), bound) == True{} : Bool}
-      ih(Lk.Labels.of(bs1, ls),
-        Li.lin([Labels.len(Lk.Labels.of(bs1, ls)), Labels.len(ls), M.Len(xs), rb, bound],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.v{4n}, {==}, (h1, (h, {==}))))
+      +xs1 = Side.keys(s, d0)
+      +xs = List.append(&2, N.Key(), xs1, xs2)
+      +h1 = bodies.only.mono(bs1, xs1, xs, sub.app.l(xs1, xs2), def.bodies.only(sg, ifs, fd, s, d0))
+      +h2 = bodies.only.mono(bs2, xs2, xs, sub.app.r(xs1, xs2), ho2)
+      +ho : Bodies.only(Ls.Funs.bodies(fs, bs2), xs) =
+        (%Equal.sym(List<&2, Cd.Body>, Ls.Funs.bodies(fs, bs2), List.append(&2, Cd.Body, bs1, bs2), funs.bodies.app(fs, bs2)) : Bodies.only(_, xs);
+         bodies.only.app(bs1, bs2, xs, h1, h2))
+      +hl : {Nat.is_le(M.Len(xs), Nat.add(M.Len(xs1), rb)) == True{} : Bool} =
+        (%Equal.sym(Nat, M.Len(xs), Nat.add(M.Len(xs1), M.Len(xs2)), len.app(xs1, xs2)) : {Nat.is_le(_, Nat.add(M.Len(xs1), rb)) == True{} : Bool};
+         Li.lin([M.Len(xs1), M.Len(xs2), rb], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}],
+           Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, {==}, (hl2, {==})))
+      (xs, (ho, hl))
 
 def parts.labs.le(hs: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool,
-  +base: List<&2, Cd.Body>, +ls: Lk.Labels, +bound: Nat, +bb: Nat, +lim: U32,
-  +hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
-  hbase: @+ls0: Lk.Labels -> {Nat.is_le(Nat.add(Labels.len(ls0), bb), bound) == True{} : Bool} -> {Nat.is_le(Labels.len(Lk.Labels.of(base, ls0)), bound) == True{} : Bool},
-  hle: {Nat.is_le(Nat.add(Labels.len(ls), Nat.add(Homes.budget(hs, t), bb)), bound) == True{} : Bool}) ->
-  {Nat.is_le(Labels.len(Lk.Labels.of(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, t, Bd.Known{0n, sg, ifs, fd})), base), ls)), bound) == True{} : Bool}:
-  match hs hle:
-    case Nil{} h:
-      hbase(ls, h)
-    case Con{Nt.Home.rt{}, +rest} h:
-      parts.labs.le(rest, t, sg, ifs, fd, base, ls, bound, bb, lim, hlim, hbase, h)
-    case Con{Nt.Home.def{+s, +k}, +rest} h:
-      +rb = Nat.add(Homes.budget(rest, t), bb)
-      +h2 : {Nat.is_le(Nat.add(Labels.len(ls), Nat.add(Home.budget(Nt.Home.def{s, k}, t), rb)), bound) == True{} : Bool} =
-        Li.lin([Labels.len(ls), Home.budget(Nt.Home.def{s, k}, t), Homes.budget(rest, t), bb, bound],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}, {==}, (h, {==}))
-      parts.step(Nm.Trie.get(Bk.Def, k, t), s, k, sg, ifs, fd, Bp.Homes.parts(rest, t, Bd.Known{0n, sg, ifs, fd}), base, ls, bound, rb, lim, hlim, h2,
-        +ls2 => hl2 => parts.labs.le(rest, t, sg, ifs, fd, base, ls2, bound, bb, lim, hlim, hbase, hl2))
+  +base: List<&2, Cd.Body>, +bb: Nat, hbase: BodiesBound(base, bb)) ->
+  BodiesBound(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, t, Bd.Known{0n, sg, ifs, fd})), base), Nat.add(Homes.budget(hs, t), bb)):
+  match hs:
+    case Nil{}:
+      hbase
+    case Con{Nt.Home.rt{}, +rest}:
+      parts.labs.le(rest, t, sg, ifs, fd, base, bb, hbase)
+    case Con{Nt.Home.def{+s, +k}, +rest}:
+      +hb = parts.step(Nm.Trie.get(Bk.Def, k, t), s, k, sg, ifs, fd, Bp.Homes.parts(rest, t, Bd.Known{0n, sg, ifs, fd}), base, Nat.add(Homes.budget(rest, t), bb),
+        parts.labs.le(rest, t, sg, ifs, fd, base, bb, hbase))
+      %Equal.sym(Nat, Nat.add(Nat.add(Home.budget(Nt.Home.def{s, k}, t), Homes.budget(rest, t)), bb),
+        Nat.add(Home.budget(Nt.Home.def{s, k}, t), Nat.add(Homes.budget(rest, t), bb)),
+        K.add.assoc(Home.budget(Nt.Home.def{s, k}, t), Homes.budget(rest, t), bb)) :
+        BodiesBound(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(Nm.Trie.get(Bk.Def, k, t), Nt.Home.def{s, k}, s, Bd.Known{0n, sg, ifs, fd}, Bp.Homes.parts(rest, t, Bd.Known{0n, sg, ifs, fd}))), base), _)
+      hb
 
 # Start, Boot, Turn, Runtime label counts (abstracting Rt.Layout and Regs8)
 # -------------------------------------------------------------------------
@@ -2789,48 +2717,37 @@ def mul.lit(+n: Nat, +a: U32, +b: U32, hf: {Gn.Times.fits(n, a) == True{} : Bool
   %he : {Nat.mul(n, U32.to_nat(a)) == U32.to_nat(_) : Nat}
   Gn.lit.mul(n, a, hf)
 
-def labels.fit.of(ls: Lk.Labels, +bound: Nat, +lim: U32,
+def labels.fit.of(+ls: Lb.Labels, +bound: Nat, +lim: U32,
   hle: {Nat.is_le(Labels.len(ls), bound) == True{} : Bool},
   hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool}) ->
   {Labels.fit.at(ls, lim) == True{} : Bool}:
-  match ls hle:
-    case Lk.Labels{_, +n} h:
-      u32.lt.of(n, lim, K.le.lt(U32.to_nat(n), U32.to_nat(lim),
-        Li.lin([U32.to_nat(n), bound, U32.to_nat(lim)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-          Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==})))))
+  K.le.lt(Labels.len(ls), U32.to_nat(lim),
+    Li.lin([Labels.len(ls), bound, U32.to_nat(lim)],
+      [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
+      Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (hle, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
 
 # Main theorems (abstracting Rt.Layout, Start.regs, and U32 limits)
 # -----------------------------------------------------------------
 
-def base.labs.le.of(+rs: List<&2, Nt.Fun>, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, +ls0: Lk.Labels, +bound: Nat, +lim: U32,
-  +hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
-  hrt_le: {Nat.is_le(Bodies.labs(Ls.Funs.bodies(rs, Nil{})), 2000n) == True{} : Bool},
-  hle: {Nat.is_le(Nat.add(Labels.len(ls0), 2000n), bound) == True{} : Bool}) ->
-  {Nat.is_le(Labels.len(Lk.Labels.of(Ls.Funs.bodies(rs, Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{})), ls0)), bound) == True{} : Bool}:
+def base.labs.le.of(+rs: List<&2, Nt.Fun>, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool,
+  hrt_le: {Nat.is_le(Bodies.labs(Ls.Funs.bodies(rs, Nil{})), 2000n) == True{} : Bool}) ->
+  BodiesBound(Ls.Funs.bodies(rs, Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{})), 2000n):
   +st = Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{})
   +bs_rt = Ls.Funs.bodies(rs, Nil{})
-  +eapp = Equal.trans(Lk.Labels,
-    Lk.Labels.of(Ls.Funs.bodies(rs, st), ls0),
-    Lk.Labels.of(List.append(&2, Cd.Body, bs_rt, st), ls0),
-    Lk.Labels.of(st, Lk.Labels.of(bs_rt, ls0)),
-    Equal.cong(List<&2, Cd.Body>, Lk.Labels, cs => Lk.Labels.of(cs, ls0), Ls.Funs.bodies(rs, st), List.append(&2, Cd.Body, bs_rt, st), funs.bodies.app(rs, st)),
-    labels.of.app(bs_rt, st, ls0))
-  %Equal.sym(Lk.Labels, Lk.Labels.of(Ls.Funs.bodies(rs, st), ls0), Lk.Labels.of(st, Lk.Labels.of(bs_rt, ls0)), eapp) :
-    {Nat.is_le(Labels.len(_), bound) == True{} : Bool}
-  +hrt = labels.of.count(bs_rt, ls0, bound, lim, hlim,
-    Li.lin([Labels.len(ls0), Bodies.labs(bs_rt), bound, 2000n],
-      [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.v{2n}}],
-      Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hrt_le, (hle, {==}))))
-  labels.of.only(st, Lk.Labels.of(bs_rt, ls0), Nil{}, bound, lim, hlim, start.bodies.only(sg, ifs, fd),
-    Li.lin([Labels.len(Lk.Labels.of(bs_rt, ls0)), bound],
-      [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}, {==}, (hrt, {==})))
+  +xs = Bodies.names(bs_rt, Nil{})
+  +h1 = bodies.names.only(bs_rt, Nil{})
+  +h2 = bodies.only.mono(st, Nil{}, xs, Unit{}, start.bodies.only(sg, ifs, fd))
+  +ho : Bodies.only(Ls.Funs.bodies(rs, st), xs) =
+    (%Equal.sym(List<&2, Cd.Body>, Ls.Funs.bodies(rs, st), List.append(&2, Cd.Body, bs_rt, st), funs.bodies.app(rs, st)) : Bodies.only(_, xs);
+     bodies.only.app(bs_rt, st, xs, h1, h2))
+  +elen : {M.Len(xs) == Bodies.labs(bs_rt) : Nat} =
+    Equal.trans(Nat, M.Len(xs), Nat.add(Bodies.labs(bs_rt), 0n), Bodies.labs(bs_rt),
+      bodies.names.len(bs_rt, Nil{}), K.add.zero(Bodies.labs(bs_rt)))
+  (xs, (ho, (%Equal.sym(Nat, M.Len(xs), Bodies.labs(bs_rt), elen) : {Nat.is_le(_, 2000n) == True{} : Bool}; hrt_le)))
 
-def base.labs.le(+y: Rt.Layout, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, +ls0: Lk.Labels, +bound: Nat, +lim: U32,
-  +hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
-  hle: {Nat.is_le(Nat.add(Labels.len(ls0), 2000n), bound) == True{} : Bool}) ->
-  {Nat.is_le(Labels.len(Lk.Labels.of(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{})), ls0)), bound) == True{} : Bool}:
-  base.labs.le.of(Rt.Runtime.funs.of(y), sg, ifs, fd, ls0, bound, lim, hlim, rt.labs.le(y), hle)
+def base.labs.le(+y: Rt.Layout, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool) ->
+  BodiesBound(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{})), 2000n):
+  base.labs.le.of(Rt.Runtime.funs.of(y), sg, ifs, fd, rt.labs.le(y))
 
 def known.eta(kn: Bd.Known, +h: {Bd.Known.fuel(kn) == 0n : Nat}) ->
   {kn == Bd.Known{0n, Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)} : Bd.Known}:
@@ -2843,33 +2760,17 @@ def two.bodies.fit(+b1: Cd.Body, +b2: Cd.Body, +bs0: List<&2, Cd.Body>, +bound: 
   +hb1: {Bodies.labs([b1]) == 0n : Nat},
   +hb2: {Bodies.labs([b2]) == 0n : Nat},
   +hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
-  +h66: {Nat.is_le(66n, bound) == True{} : Bool},
-  hrest: @+ls2: Lk.Labels -> {Nat.is_le(Labels.len(ls2), 66n) == True{} : Bool} ->
-    {Nat.is_le(Labels.len(Lk.Labels.of(bs0, ls2)), bound) == True{} : Bool}) ->
-  {Labels.fit.at(Lk.Labels.of(Con{b1, Con{b2, bs0}}, Lk.Labels.new()), lim) == True{} : Bool}:
-  +ls1 = Lk.Labels.of([b1], Lk.Labels.new())
-  +ls2 = Lk.Labels.of([b2], ls1)
-  +hlim66 : {Nat.is_lt(66n, U32.to_nat(lim)) == True{} : Bool} =
-    K.le.lt(66n, U32.to_nat(lim),
-      Li.lin([bound, U32.to_nat(lim)],
-        [Li.Hy{1n, Li.Ex.k{66n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}],
-        Li.Ex.k{67n}, Li.Ex.v{1n}, {==}, (h66, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
-  +hl1 : {Nat.is_le(Labels.len(ls1), 66n) == True{} : Bool} =
-    labels.of.count([b1], Lk.Labels.new(), 66n, lim, hlim66,
-      (%Equal.sym(Nat, Bodies.labs([b1]), 0n, hb1) : {Nat.is_le(Nat.add(66n, _), 66n) == True{} : Bool}; {==}))
-  +hl2 : {Nat.is_le(Labels.len(ls2), 66n) == True{} : Bool} =
-    labels.of.count([b2], ls1, 66n, lim, hlim66,
-      (%Equal.sym(Nat, Bodies.labs([b2]), 0n, hb2) : {Nat.is_le(Nat.add(Labels.len(ls1), _), 66n) == True{} : Bool};
-       Li.lin([Labels.len(ls1)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{66n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.k{66n}, {==}, (hl1, {==}))))
-  +els = Equal.trans(Lk.Labels,
-    Lk.Labels.of(Con{b1, Con{b2, bs0}}, Lk.Labels.new()),
-    Lk.Labels.of(Con{b2, bs0}, ls1),
-    Lk.Labels.of(bs0, ls2),
-    labels.of.app([b1], Con{b2, bs0}, Lk.Labels.new()),
-    labels.of.app([b2], bs0, ls1))
-  %Equal.sym(Lk.Labels, Lk.Labels.of(Con{b1, Con{b2, bs0}}, Lk.Labels.new()), Lk.Labels.of(bs0, ls2), els) :
-    {Labels.fit.at(_, lim) == True{} : Bool}
-  labels.fit.of(Lk.Labels.of(bs0, ls2), bound, lim, hrest(ls2, hl2), hlim)
+  hrest: BodiesBound(bs0, bound)) ->
+  {Labels.fit.at(Lk.Labels.of(Con{b1, Con{b2, bs0}}, Lb.Labels.none()), lim) == True{} : Bool}:
+  (+xs, (ho0, hle0)) = hrest
+  +ho1 = K.p2.fst(Body.only(b1, Nil{}), Unit, bodies.labs.zero.only([b1], hb1))
+  +ho2 = K.p2.fst(Body.only(b2, Nil{}), Unit, bodies.labs.zero.only([b2], hb2))
+  +hall : Bodies.only(Con{b1, Con{b2, bs0}}, xs) =
+    (body.only.mono(b1, Nil{}, xs, Unit{}, ho1),
+     (body.only.mono(b2, Nil{}, xs, Unit{}, ho2), ho0))
+  +hl = bodies.only.len(Con{b1, Con{b2, bs0}}, xs, hall)
+  labels.fit.of(Lk.Labels.of(Con{b1, Con{b2, bs0}}, Lb.Labels.none()), bound, lim,
+    K.le.trans(Labels.len(Lk.Labels.of(Con{b1, Con{b2, bs0}}, Lb.Labels.none())), M.Len(xs), bound, hl, hle0), hlim)
 
 def source.labs.kn(+b1: Cd.Body, +b2: Cd.Body, +y: Rt.Layout,
   +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>,
@@ -2885,7 +2786,7 @@ def source.labs.kn(+b1: Cd.Body, +b2: Cd.Body, +y: Rt.Layout,
   {Labels.fit.at(Lk.Labels.of(
     Con{b1, Con{b2,
       Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}},
-    Lk.Labels.new()), lim) == True{} : Bool}:
+    Lb.Labels.none()), lim) == True{} : Bool}:
   +kn = Bd.Known.of(0n, ds)
   +sg = Bd.Known.sigs(kn)
   +ifs = Bd.Known.ifaces(kn)
@@ -2893,23 +2794,24 @@ def source.labs.kn(+b1: Cd.Body, +b2: Cd.Body, +y: Rt.Layout,
   +ekn : {kn == Bd.Known{0n, sg, ifs, fd} : Bd.Known} = known.eta(kn, {==})
   +t = Bd.Defs.of(ds)
   +hb = Homes.budget(hs, t)
-  +bound = Nat.add(66n, Nat.add(hb, 2000n))
+  +bound = Nat.add(hb, 2000n)
   +h4 : {Nat.is_le(Nat.mul(4n, hb), Pg.Form.size.defs(ds)) == True{} : Bool} =
     Li.lin([hb, Defs.budget(ds), Pg.Form.size.defs(ds)],
       [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
       Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (homes.budget.le(ds, hs, once), (defs.budget.le(ds), {==})))
-  +hlim = bound.lt.of(a, b, c, d, lim, Pg.Form.size.defs(ds), hb, ea, h4, few, hadd, hlt, hmul)
-  +h66 : {Nat.is_le(66n, bound) == True{} : Bool} =
-    Li.lin([hb], Nil{}, Li.Ex.k{66n}, Li.Ex.add{Li.Ex.k{66n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2000n}}}, {==}, {==})
+  +hlim66 = bound.lt.of(a, b, c, d, lim, Pg.Form.size.defs(ds), hb, ea, h4, few, hadd, hlt, hmul)
+  +hlim : {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool} =
+    K.le.lt(bound, U32.to_nat(lim),
+      Li.lin([hb, U32.to_nat(lim)],
+        [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{66n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2000n}}}}, Li.Ex.v{1n}}],
+        Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2000n}}}, Li.Ex.v{1n}, {==},
+        (K.lt.le(Nat.add(66n, Nat.add(hb, 2000n)), U32.to_nat(lim), hlim66), {==})))
   +base = Ls.Funs.bodies(Rt.Runtime.funs.of(y), Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{}))
   +bs0 = Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, t, Bd.Known{0n, sg, ifs, fd})), base)
   %Equal.sym(Bd.Known, kn, Bd.Known{0n, sg, ifs, fd}, ekn) :
-    {Labels.fit.at(Lk.Labels.of(Con{b1, Con{b2, Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(_)), Ss.Parts.native(Bp.Homes.parts(hs, t, _))})}}, Lk.Labels.new()), lim) == True{} : Bool}
-  two.bodies.fit(b1, b2, bs0, bound, lim, hb1, hb2, hlim, h66,
-    +ls2 => hl2 => parts.labs.le(hs, t, sg, ifs, fd, base, ls2, bound, 2000n, lim, hlim,
-      +ls0 => hl0 => base.labs.le(y, sg, ifs, fd, ls0, bound, lim, hlim, hl0),
-      Li.lin([Labels.len(ls2), hb], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{66n}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{2000n}}}, Li.Ex.add{Li.Ex.k{66n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{2000n}}}, {==}, (hl2, {==}))))
+    {Labels.fit.at(Lk.Labels.of(Con{b1, Con{b2, Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(_)), Ss.Parts.native(Bp.Homes.parts(hs, t, _))})}}, Lb.Labels.none()), lim) == True{} : Bool}
+  two.bodies.fit(b1, b2, bs0, bound, lim, hb1, hb2, hlim,
+    parts.labs.le(hs, t, sg, ifs, fd, base, 2000n, base.labs.le(y, sg, ifs, fd)))
 
 def source.labs.at(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +y: Rt.Layout,
   +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +pages: U32,
@@ -2924,7 +2826,7 @@ def source.labs.at(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +
     Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
       Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}},
-    Lk.Labels.new()), lim) == True{} : Bool}:
+    Lb.Labels.none()), lim) == True{} : Bool}:
   source.labs.kn(
     Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
@@ -2945,13 +2847,13 @@ def book.labs.go(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6
     Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
       Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lk.Labels.new()), lim) == True{} : Bool}:
+    Lb.Labels.none()), lim) == True{} : Bool}:
   (+hs, (+ok, +eb)) = w
   +once = K.and.l(Bp.Homes.are_once(hs), Bp.Prog.is_closed(Bp.Book.prog(0n, ds, hs), Bd.Defs.of(ds)), ok)
   %Equal.sym(List<&2, Cd.Body>,
     Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds)),
     Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), eb) :
-    {Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), _}}, Lk.Labels.new()), lim) == True{} : Bool}
+    {Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), _}}, Lb.Labels.none()), lim) == True{} : Bool}
   source.labs.at(r0, r1, r2, r3, r4, r5, r6, y, ds, hs, pages, a, b, c, d, lim, once, few, ea, hadd, hlt, hmul)
 
 def book.labs.at(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +y: Rt.Layout,
@@ -2966,7 +2868,7 @@ def book.labs.at(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6
     Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
       Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lk.Labels.new()), lim) == True{} : Bool}:
+    Lb.Labels.none()), lim) == True{} : Bool}:
   book.labs.go(r0, r1, r2, r3, r4, r5, r6, y, ds, pages, a, b, c, d, lim, few, ea, hadd, hlt, hmul, Wp.walk.from(Rt.Runtime.funs.of(y), 0n, ds))
 
 def book.labs.step(+w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +w3: Nt.Wd, +w4: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +w7: Nt.Wd,
@@ -2984,12 +2886,12 @@ def book.labs.step(+w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +w3: Nt.Wd, +w4: Nt.Wd, +
     Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3, w4, w5, w6, w7], pages), Lk.Fn.boot(), 0n),
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
       Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lk.Labels.new()), lim) == True{} : Bool}:
+    Lb.Labels.none()), lim) == True{} : Bool}:
   Goal = {Labels.fit.at(Lk.Labels.of(
     Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3, w4, w5, w6, w7], pages), Lk.Fn.boot(), 0n),
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
       Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lk.Labels.new()), lim) == True{} : Bool}
+    Lb.Labels.none()), lim) == True{} : Bool}
   St.with.adr(w0, h0, Goal, +r0 => e0 =>
     St.with.adr(w1, h1, Goal, +r1 => e1 =>
       St.with.adr(w2, h2, Goal, +r2 => e2 =>
@@ -3006,7 +2908,7 @@ def book.labs.step(+w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +w3: Nt.Wd, +w4: Nt.Wd, +
                             St.con.eq(Nt.Wd, w5, Nt.Wd.adr{r5}, [w6, w7], [Nt.Wd.adr{r6}, Nt.Wd.nil{}], e5,
                               St.con.eq(Nt.Wd, w6, Nt.Wd.adr{r6}, [w7], [Nt.Wd.nil{}], e6,
                                 St.con.eq(Nt.Wd, w7, Nt.Wd.nil{}, Nil{}, Nil{}, St.wd.nil.of(w7, h7), {==}))))))))) :
-                  {Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(_, pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lk.Labels.new()), lim) == True{} : Bool};
+                  {Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(_, pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool};
                 book.labs.at(r0, r1, r2, r3, r4, r5, r6, y, ds, pages, a, b, c, d, lim, few, ea, hadd, hlt, hmul)))))))))
 
 def book.labs.regs(xs: List<&2, Nt.Wd>, +y: Rt.Layout, +ds: List<&2, Bk.Def>, +pages: U32,
@@ -3021,24 +2923,24 @@ def book.labs.regs(xs: List<&2, Nt.Wd>, +y: Rt.Layout, +ds: List<&2, Bk.Def>, +p
     Con{Cd.Out.body(Lk.Boot.out.of(xs, pages), Lk.Fn.boot(), 0n),
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
       Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lk.Labels.new()), lim) == True{} : Bool}:
+    Lb.Labels.none()), lim) == True{} : Bool}:
   match xs:
     case Nil{}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(Nil{}, pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lk.Labels.new()), lim) == True{} : Bool}, h)
+      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(Nil{}, pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
     case Con{w0, Nil{}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lk.Labels.new()), lim) == True{} : Bool}, h)
+      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
     case Con{w0, Con{w1, Nil{}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lk.Labels.new()), lim) == True{} : Bool}, h)
+      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
     case Con{w0, Con{w1, Con{w2, Nil{}}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lk.Labels.new()), lim) == True{} : Bool}, h)
+      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
     case Con{w0, Con{w1, Con{w2, Con{w3, Nil{}}}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lk.Labels.new()), lim) == True{} : Bool}, h)
+      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
     case Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, Nil{}}}}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3, w4], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lk.Labels.new()), lim) == True{} : Bool}, h)
+      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3, w4], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
     case Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, Con{w5, Nil{}}}}}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3, w4, w5], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lk.Labels.new()), lim) == True{} : Bool}, h)
+      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3, w4, w5], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
     case Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, Con{w5, Con{w6, Nil{}}}}}}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3, w4, w5, w6], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lk.Labels.new()), lim) == True{} : Bool}, h)
+      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3, w4, w5, w6], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
     case Con{+w0, Con{+w1, Con{+w2, Con{+w3, Con{+w4, Con{+w5, Con{+w6, Con{+w7, Nil{}}}}}}}}}:
       +p1 = K.and.r(St.Wd.is_adr(w0), Bool.and(St.Wd.is_adr(w1), Bool.and(St.Wd.is_adr(w2), Bool.and(St.Wd.is_adr(w3), Bool.and(St.Wd.is_adr(w4), Bool.and(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7))))))), h)
       +p2 = K.and.r(St.Wd.is_adr(w1), Bool.and(St.Wd.is_adr(w2), Bool.and(St.Wd.is_adr(w3), Bool.and(St.Wd.is_adr(w4), Bool.and(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7)))))), p1)
@@ -3056,32 +2958,31 @@ def book.labs.regs(xs: List<&2, Nt.Wd>, +y: Rt.Layout, +ds: List<&2, Bk.Def>, +p
         K.and.l(St.Wd.is_adr(w6), St.Wd.is_nil(w7), p6),
         K.and.r(St.Wd.is_adr(w6), St.Wd.is_nil(w7), p6))
     case Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, Con{w5, Con{w6, Con{w7, Con{w8, rest}}}}}}}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, Con{w5, Con{w6, Con{w7, Con{w8, rest}}}}}}}}}, pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lk.Labels.new()), lim) == True{} : Bool}, h)
+      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, Con{w5, Con{w6, Con{w7, Con{w8, rest}}}}}}}}}, pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
 
-# FACT: any plain-code book with at most 2^26 - 2^17 - 1 nodes fits under 2^24 labels (for any boot pages)
+# FACT: any plain-code book with at most 33546167 nodes fits under 2^23 colliding labels (for any boot pages)
 def plain.labs.book(+ds: List<&2, Bk.Def>, +pages: U32,
-  +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66977791)) == True{} : Bool}) ->
+  +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(33546167)) == True{} : Bool}) ->
   {Lk.Labels.fit(Lk.Labels.of(
     Con{Cd.Out.body(Lk.Boot.out.of(Rp.Start.regs(), pages), Lk.Fn.boot(), 0n),
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
       Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lk.Labels.new())) == True{} : Bool}:
+    Lb.Labels.none())) == True{} : Bool}:
   +all : List<&2, Cd.Body> = Con{Cd.Out.body(Lk.Boot.out.of(Rp.Start.regs(), pages), Lk.Fn.boot(), 0n),
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
       Sb.Book.bodies.of(Rt.Runtime.funs.of(Rt.Layout.main()), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}
   %Equal.sym(List<&2, Nt.Fun>, Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), Se.runtime.eq()) :
-    {Lk.Labels.fit(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(Rp.Start.regs(), pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(_, Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lk.Labels.new())) == True{} : Bool}
-  %Equal.sym(Bool, Lk.Labels.fit(Lk.Labels.of(all, Lk.Labels.new())), Labels.fit.at(Lk.Labels.of(all, Lk.Labels.new()), 16777216), labels.fit.eq(Lk.Labels.of(all, Lk.Labels.new()))) :
-    {_ == True{} : Bool}
-  book.labs.regs(Rp.Start.regs(), Rt.Layout.main(), ds, pages, 8264, 66977791, 66986055, 67108864, 16777216, few, {==},
-    add.lit(8264, 66977791, 66986055, {==}, {==}), {==}, mul.lit(4n, 16777216, 67108864, {==}, {==}), {==})
+    {Lk.Labels.fit(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(Rp.Start.regs(), pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(_, Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none())) == True{} : Bool}
+  labels.fit.eq(Lk.Labels.of(all, Lb.Labels.none()), 8388608, {==},
+    book.labs.regs(Rp.Start.regs(), Rt.Layout.main(), ds, pages, 8264, 33546167, 33554431, 33554432, 8388608, few, {==},
+      add.lit(8264, 33546167, 33554431, {==}, {==}), {==}, mul.lit(4n, 8388608, 33554432, {==}, {==}), {==}))
 
 # FACT: Labels.fit for the exact linked body list of plain-code compilation
 def plain.labs.fit(+ds: List<&2, Bk.Def>,
-  +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66977791)) == True{} : Bool}) ->
+  +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(33546167)) == True{} : Bool}) ->
   {Lk.Labels.fit(Lk.Labels.of(
     Con{Cd.Out.body(Lk.Boot.out.of(Rp.Start.regs(), Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), 8n)))), Lk.Fn.boot(), 0n),
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
       Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lk.Labels.new())) == True{} : Bool}:
+    Lb.Labels.none())) == True{} : Bool}:
   plain.labs.book(ds, Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), 8n))), few)

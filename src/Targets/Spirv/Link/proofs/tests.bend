@@ -24,6 +24,8 @@ import ../../Machine/proofs/tests.bend as Mt
 import ../../Machine/proofs/floats/group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Code/impl.bend as Cd
+import ../../../shared/place.bend as Pl
+import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
 import ./rel.bend as Re
 
@@ -761,21 +763,22 @@ def test.steps.ok(o: Nt.Test, +rx: Cd.Ref, +ry: Cd.Ref) -> {StepsOk(Cd.Test.step
 # Program-level label hypotheses
 # ------------------------------
 
-# label numbering is injective on registered labels
+# label numbering is injective on registered labels (> 63)
 def LabelsInj(n: Re.Nums) -> Type:
   match n:
     case Re.Nums{_, ls}:
       @+j: Re.Bs() -> @+k: Re.Bs() -> @+x: U32 ->
-        {Nm.Trie.get(U32, j, ls) == Some{x} : Maybe<&2, U32>} ->
-        {Nm.Trie.get(U32, k, ls) == Some{x} : Maybe<&2, U32>} ->
+        {Lk.Label.of(j, ls) == x : U32} ->
+        {Lk.Label.of(k, ls) == x : U32} ->
+        {U32.is_lt(63, x) == True{} : Bool} ->
         {j == k : Re.Bs()}
 
-# False -> 64 and True -> 65 in the label trie
+# False -> 64 and True -> 65
 def BoolsOk(n: Re.Nums) -> Data:
   match n:
     case Re.Nums{_, ls}:
-      K.P2({Nm.Trie.get(U32, Nt.Name.bool(False{}), ls) == Some{64} : Maybe<&2, U32>},
-           {Nm.Trie.get(U32, Nt.Name.bool(True{}), ls) == Some{65} : Maybe<&2, U32>})
+      K.P2({Lk.Label.of(Nt.Name.bool(False{}), ls) == 64 : U32},
+           {Lk.Label.of(Nt.Name.bool(True{}), ls) == 65 : U32})
 
 # labels mentioned in o are registered in n, and Num.word widths are <= 32
 def TestOk(+n: Re.Nums, o: Nt.Test) -> Data:
@@ -1576,10 +1579,11 @@ def kind.bool.mask(+k: U32, +hk: {N.fits(25n, U32.to_nat(k)) == True{} : Bool}) 
 # Label equality under LabelsInj
 # ------------------------------
 
-def label.eq.ne(c: Bool, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +j: Re.Bs(), +k: Re.Bs(), +xj: U32, +xk: U32,
+def label.eq.ne(c: Bool, +ps: Pl.Places, +ls: Lb.Labels, +j: Re.Bs(), +k: Re.Bs(), +xj: U32, +xk: U32,
   hinj: LabelsInj(Re.Nums{ps, ls}),
-  gj: {Nm.Trie.get(U32, j, ls) == Some{xj} : Maybe<&2, U32>},
-  gk: {Nm.Trie.get(U32, k, ls) == Some{xk} : Maybe<&2, U32>},
+  gj: {Lk.Label.of(j, ls) == xj : U32},
+  gk: {Lk.Label.of(k, ls) == xk : U32},
+  h63k: {U32.is_lt(63, xk) == True{} : Bool},
   eb: {Sd.Name.is_eq(j, k) == False{} : Bool},
   ec: {U32.is_eq(xj, xk) == c : Bool}) -> {c == False{} : Bool}:
   match c ec:
@@ -1587,33 +1591,34 @@ def label.eq.ne(c: Bool, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +j: Re.Bs(), +k: 
       {==}
     case True{} ec0:
       +ex = Q.eq.of(xj, xk, ec0)
-      +ejk = hinj(j)(k)(xk)((%ex : {Nm.Trie.get(U32, j, ls) == Some{_} : Maybe<&2, U32>}; gj))(gk)
+      +ejk = hinj(j)(k)(xk)((%ex : {Lk.Label.of(j, ls) == _ : U32}; gj))(gk)(h63k)
       K.ft({True{} == False{} : Bool},
         Equal.trans(Bool, True{}, Sd.Name.is_eq(k, k), False{},
           Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Nmp.name.refl(k)),
           (%ejk : {Sd.Name.is_eq(_, k) == False{} : Bool}; eb)))
 
-def label.eq.if(b: Bool, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +j: Re.Bs(), +k: Re.Bs(), +xj: U32, +xk: U32,
+def label.eq.if(b: Bool, +ps: Pl.Places, +ls: Lb.Labels, +j: Re.Bs(), +k: Re.Bs(), +xj: U32, +xk: U32,
   hinj: LabelsInj(Re.Nums{ps, ls}),
-  gj: {Nm.Trie.get(U32, j, ls) == Some{xj} : Maybe<&2, U32>},
-  gk: {Nm.Trie.get(U32, k, ls) == Some{xk} : Maybe<&2, U32>},
+  gj: {Lk.Label.of(j, ls) == xj : U32},
+  gk: {Lk.Label.of(k, ls) == xk : U32},
+  h63k: {U32.is_lt(63, xk) == True{} : Bool},
   eb: {Sd.Name.is_eq(j, k) == b : Bool}) -> {U32.is_eq(xj, xk) == b : Bool}:
   match b eb:
     case True{} eb0:
       +ejk = Nmp.name.eq(j, k, eb0)
-      +ex = K.some.inj(U32, xj, xk, Equal.trans(Maybe<&2, U32>, Some{xj}, Nm.Trie.get(U32, k, ls), Some{xk},
-        Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, k, ls), Some{xj}, (%ejk : {Nm.Trie.get(U32, _, ls) == Some{xj} : Maybe<&2, U32>}; gj)), gk))
+      +ex = Equal.trans(U32, xj, Lk.Label.of(k, ls), xk,
+        Equal.sym(U32, Lk.Label.of(k, ls), xj, (%ejk : {Lk.Label.of(_, ls) == xj : U32}; gj)), gk)
       %Equal.sym(U32, xj, xk, ex) : {U32.is_eq(_, xk) == True{} : Bool}
       Q.eq.same(xk)
     case False{} eb0:
-      label.eq.ne(U32.is_eq(xj, xk), ps, ls, j, k, xj, xk, hinj, gj, gk, eb0, {==})
+      label.eq.ne(U32.is_eq(xj, xk), ps, ls, j, k, xj, xk, hinj, gj, gk, h63k, eb0, {==})
 
 def label.eq(n: Re.Nums, +j: Re.Bs(), +k: Re.Bs(), +xj: U32, +xk: U32,
   hinj: LabelsInj(n), hj: Re.Label.at(n, j, xj), hk: Re.Label.at(n, k, xk)) ->
   {U32.is_eq(xj, xk) == Sd.Name.is_eq(j, k) : Bool}:
   match n hinj hj hk:
-    case Re.Nums{+ps, +ls} hinj0 Tuple{+gj, _} Tuple{+gk, _}:
-      label.eq.if(Sd.Name.is_eq(j, k), ps, ls, j, k, xj, xk, hinj0, gj, gk, {==})
+    case Re.Nums{+ps, +ls} hinj0 Tuple{+gj, _} Tuple{+gk, Tuple{+h63k, _}}:
+      label.eq.if(Sd.Name.is_eq(j, k), ps, ls, j, k, xj, xk, hinj0, gj, gk, h63k, {==})
 
 # Specification of Nt.Special.of
 # ------------------------------
@@ -1791,8 +1796,8 @@ def step1.xk(+o: Ma.Op, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x1: U32, +x2: U3
 def num.label(n: Re.Nums, +k: Re.Bs(), +xk: U32, hl: Re.Label.at(n, k, xk)) ->
   {Re.Number(n, Cd.Word32.label{k}) == xk : U32}:
   match n hl:
-    case Re.Nums{_, +ls} Tuple{eg, _}:
-      Equal.cong(Maybe<&2, U32>, U32, m => Lk.Found(m), Nm.Trie.get(U32, k, ls), Some{xk}, eg)
+    case Re.Nums{_, _} Tuple{eg, _}:
+      eg
 
 def num.k(n: Re.Nums, +v: U32) -> {Re.Number(n, Cd.Word32.k{v}) == v : U32}:
   match n:
@@ -1803,7 +1808,7 @@ def num.high(n: Re.Nums, +k: Re.Bs(), +xk: U32, +fl: U32, hl: Re.Label.at(n, k, 
   {Re.Number(n, Cd.Word32.high{k, fl}) == Wo.High(xk, fl) : U32}:
   match n hl:
     case Re.Nums{_, +ls} Tuple{eg, _}:
-      Equal.cong(Maybe<&2, U32>, U32, m => U32.or(U32.shln(Lk.Found(m), 7n), fl), Nm.Trie.get(U32, k, ls), Some{xk}, eg)
+      Equal.cong(U32, U32, m => U32.or(U32.shln(m, 7n), fl), Lk.Label.of(k, ls), xk, eg)
 
 def val.xkk(+o: Ma.Op, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x1: U32, +x2: U32, +y1: U32, +y2: U32,
   +k1: U32, +k2: U32, +hr: RefOk(n, rx, ry, x1, x2, y1, y2)) ->
@@ -5350,28 +5355,28 @@ def shape.bits.false.k(+hi: U32, +k: U32, +f: U32, hs: HiShape(hi, k, f),
      %Equal.sym(Bool, U32.is_eq(k, 65), False{}, h65) : {(_ && U32.is_eq(f, 16)) == False{} : Bool};
      {==}))
 
-def ctor.unbit.ne(+ls: Nm.Trie<U32>, +k: Re.Bs(), +t: Re.Bs(), +xk: U32, +xt: U32,
-  gk: {Nm.Trie.get(U32, k, ls) == Some{xk} : Maybe<&2, U32>},
-  gt: {Nm.Trie.get(U32, t, ls) == Some{xt} : Maybe<&2, U32>},
+def ctor.unbit.ne(+ls: Lb.Labels, +k: Re.Bs(), +t: Re.Bs(), +xk: U32, +xt: U32,
+  gk: {Lk.Label.of(k, ls) == xk : U32},
+  gt: {Lk.Label.of(t, ls) == xt : U32},
   hne: {U32.is_eq(xk, xt) == False{} : Bool}) -> {Sd.Name.is_eq(k, t) == False{} : Bool}:
   Nmp.name.ne(k, t, ek => K.ft(Empty,
     Equal.trans(Bool, True{}, U32.is_eq(xt, xt), False{},
       Equal.sym(Bool, U32.is_eq(xt, xt), True{}, Q.eq.same(xt)),
-      (%K.some.inj(U32, xk, xt, Equal.trans(Maybe<&2, U32>, Some{xk}, Nm.Trie.get(U32, t, ls), Some{xt},
-          Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, t, ls), Some{xk}, (%ek : {Nm.Trie.get(U32, _, ls) == Some{xk} : Maybe<&2, U32>}; gk)), gt)) :
+      (%Equal.trans(U32, xk, Lk.Label.of(t, ls), xt,
+          Equal.sym(U32, Lk.Label.of(t, ls), xk, (%ek : {Lk.Label.of(_, ls) == xk : U32}; gk)), gt) :
         {U32.is_eq(_, xt) == False{} : Bool}; hne))))
 
-def ctor.bits.step2(c2: Bool, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +k: Re.Bs(), +xk: U32,
+def ctor.bits.step2(c2: Bool, +ps: Pl.Places, +ls: Lb.Labels, +k: Re.Bs(), +xk: U32,
   hinj: LabelsInj(Re.Nums{ps, ls}),
-  +gk: {Nm.Trie.get(U32, k, ls) == Some{xk} : Maybe<&2, U32>},
-  +gf: {Nm.Trie.get(U32, Nt.Name.bool(False{}), ls) == Some{64} : Maybe<&2, U32>},
-  +gt: {Nm.Trie.get(U32, Nt.Name.bool(True{}), ls) == Some{65} : Maybe<&2, U32>},
+  +gk: {Lk.Label.of(k, ls) == xk : U32},
+  +gf: {Lk.Label.of(Nt.Name.bool(False{}), ls) == 64 : U32},
+  +gt: {Lk.Label.of(Nt.Name.bool(True{}), ls) == 65 : U32},
   e1: {U32.is_eq(xk, 64) == False{} : Bool}, e2: {U32.is_eq(xk, 65) == c2 : Bool}) ->
   {c2 == Maybe.is_some(&2, Bool, Pg.Program.unbit(k)) : Bool}:
   match c2 e2:
     case True{} e20:
       +ex = Q.eq.of(xk, 65, e20)
-      +ek = hinj(k)(Nt.Name.bool(True{}))(65)((%ex : {Nm.Trie.get(U32, k, ls) == Some{_} : Maybe<&2, U32>}; gk))(gt)
+      +ek = hinj(k)(Nt.Name.bool(True{}))(65)((%ex : {Lk.Label.of(k, ls) == _ : U32}; gk))(gt)({==})
       %Equal.sym(Re.Bs(), k, Nt.Name.bool(True{}), ek) : {True{} == Maybe.is_some(&2, Bool, Pg.Program.unbit(_)) : Bool}
       {==}
     case False{} e20:
@@ -5383,17 +5388,17 @@ def ctor.bits.step2(c2: Bool, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +k: Re.Bs(),
         {False{} == Maybe.is_some(&2, Bool, Pg.Program.unbit.if(False{}, _)) : Bool}
       {==}
 
-def ctor.bits.step1(c1: Bool, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +k: Re.Bs(), +xk: U32,
+def ctor.bits.step1(c1: Bool, +ps: Pl.Places, +ls: Lb.Labels, +k: Re.Bs(), +xk: U32,
   hinj: LabelsInj(Re.Nums{ps, ls}),
-  +gk: {Nm.Trie.get(U32, k, ls) == Some{xk} : Maybe<&2, U32>},
-  +gf: {Nm.Trie.get(U32, Nt.Name.bool(False{}), ls) == Some{64} : Maybe<&2, U32>},
-  +gt: {Nm.Trie.get(U32, Nt.Name.bool(True{}), ls) == Some{65} : Maybe<&2, U32>},
+  +gk: {Lk.Label.of(k, ls) == xk : U32},
+  +gf: {Lk.Label.of(Nt.Name.bool(False{}), ls) == 64 : U32},
+  +gt: {Lk.Label.of(Nt.Name.bool(True{}), ls) == 65 : U32},
   e1: {U32.is_eq(xk, 64) == c1 : Bool}) ->
   {(c1 || U32.is_eq(xk, 65)) == Maybe.is_some(&2, Bool, Pg.Program.unbit(k)) : Bool}:
   match c1 e1:
     case True{} e10:
       +ex = Q.eq.of(xk, 64, e10)
-      +ek = hinj(k)(Nt.Name.bool(False{}))(64)((%ex : {Nm.Trie.get(U32, k, ls) == Some{_} : Maybe<&2, U32>}; gk))(gf)
+      +ek = hinj(k)(Nt.Name.bool(False{}))(64)((%ex : {Lk.Label.of(k, ls) == _ : U32}; gk))(gf)({==})
       %Equal.sym(Re.Bs(), k, Nt.Name.bool(False{}), ek) : {True{} == Maybe.is_some(&2, Bool, Pg.Program.unbit(_)) : Bool}
       {==}
     case False{} e10:

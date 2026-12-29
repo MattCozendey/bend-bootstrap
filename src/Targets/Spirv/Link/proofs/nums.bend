@@ -3,25 +3,33 @@ import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as W
 import ../../../../Shared/proofs/num.bend as N
+import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/nat.bend as Na
+import ../../../../Shared/proofs/order.bend as Ord1
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Names/proof.bend as Nmp
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../shared/place.bend as Pl
+import ../../../shared/label.bend as Lb
+import ../../../shared/proofs/label_names.bend as Ln
+import ../../../shared/proofs/label_sorted.bend as S
+import ../../../shared/proofs/label_cells.bend as Lc
+import ../../../shared/proofs/label_laws.bend as Ll
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ./rel.bend as Re
+import ./place_tree.bend as Pt
 
 # Label numbering and function places
 # ===================================
 #
-# Labels.of assigns each label a unique U32 in [64, n) while keeping False -> 64 and True -> 65.
-# Range, Inj, LabelsOk, and Extends are all Data so downstream proofs can reuse them freely.
-# Fn.key is injective on functions whose index fits in 24 bits, Places.of places every distinct-key
-# body at its running offset, and Bodies.lack == False ensures every Word32.fn resolves to a Place.
+# Labels are numbered by shared/label.bend (>= 66, < 2^24 when fewer than 2^23 collide), with
+# False -> 64 and True -> 65 intercepted in Lk.Label.of. Function places come from shared/place.bend
+# (Lk.Bodies.places), bridged to sequential placement via place_tree.bend.
 
-# U32 order, equality, and increment helpers
-# ------------------------------------------
+# U32 and Bool helpers
+# --------------------
 
 def u32.lt.to_nat(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(a), U32.to_nat(b)) == True{} : Bool}:
   %Na.lt.to(a, b) : {_ == True{} : Bool}
@@ -34,46 +42,6 @@ def nat.lt.u32(+a: U32, +b: U32, h: {Nat.is_lt(U32.to_nat(a), U32.to_nat(b)) == 
 def u32.lt.trans(+a: U32, +b: U32, +c: U32, h1: {U32.is_lt(a, b) == True{} : Bool}, h2: {U32.is_lt(b, c) == True{} : Bool}) -> {U32.is_lt(a, c) == True{} : Bool}:
   nat.lt.u32(a, c, K.lt.le.lt(U32.to_nat(a), U32.to_nat(b), U32.to_nat(c),
     u32.lt.to_nat(a, b, h1), K.lt.weak(U32.to_nat(b), U32.to_nat(c), u32.lt.to_nat(b, c, h2))))
-
-def u32.lt.irrefl(+a: U32, h: {U32.is_lt(a, a) == True{} : Bool}) -> Empty:
-  K.ft(Empty, Equal.trans(Bool, True{}, Nat.is_eq(U32.to_nat(a), U32.to_nat(a)), False{},
-    Equal.sym(Bool, Nat.is_eq(U32.to_nat(a), U32.to_nat(a)), True{}, K.eq.refl(U32.to_nat(a))),
-    K.lt.ne(U32.to_nat(a), U32.to_nat(a), u32.lt.to_nat(a, a, h))))
-
-def u32.inc.nat(+n: U32, +h: {N.fits(32n, 1n+U32.to_nat(n)) == True{} : Bool}) -> {U32.to_nat(U32.inc(n)) == 1n+U32.to_nat(n) : Nat}:
-  %Na.from.to(n) : {U32.to_nat(U32.inc(_)) == 1n+U32.to_nat(n) : Nat}
-  U321.to.from(1n+U32.to_nat(n), h)
-
-def u32.lt.inc(+n: U32, +h: {N.fits(32n, 1n+U32.to_nat(n)) == True{} : Bool}) -> {U32.is_lt(n, U32.inc(n)) == True{} : Bool}:
-  nat.lt.u32(n, U32.inc(n),
-    (%Equal.sym(Nat, U32.to_nat(U32.inc(n)), 1n+U32.to_nat(n), u32.inc.nat(n, h)) : {Nat.is_lt(U32.to_nat(n), _) == True{} : Bool};
-     K.le.lt(U32.to_nat(n), 1n+U32.to_nat(n), K.le.refl(1n+U32.to_nat(n)))))
-
-def u32.ne.sym.go(b: Bool, +x: U32, +y: U32, e: {U32.is_eq(y, x) == b : Bool}, h: {U32.is_eq(x, y) == False{} : Bool}) -> {b == False{} : Bool}:
-  match b e:
-    case False{} _:
-      {==}
-    case True{} et:
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, U32.is_eq(x, x), False{},
-        Equal.sym(Bool, U32.is_eq(x, x), True{}, Nmp.u32.refl(x)),
-        (%U321.u32.eq(y, x, et) : {U32.is_eq(x, _) == False{} : Bool}; h)))
-
-def u32.ne.sym(+x: U32, +y: U32, h: {U32.is_eq(x, y) == False{} : Bool}) -> {U32.is_eq(y, x) == False{} : Bool}:
-  u32.ne.sym.go(U32.is_eq(y, x), x, y, {==}, h)
-
-def u32.lt.ne.go(b: Bool, +x: U32, +y: U32, e: {U32.is_eq(y, x) == b : Bool}, h: {U32.is_lt(x, y) == True{} : Bool}) -> {b == False{} : Bool}:
-  match b e:
-    case False{} _:
-      {==}
-    case True{} et:
-      Empty.absurd({True{} == False{} : Bool}, u32.lt.irrefl(x, (%U321.u32.eq(y, x, et) : {U32.is_lt(x, _) == True{} : Bool}; h)))
-
-def u32.lt.ne(+x: U32, +y: U32, h: {U32.is_lt(x, y) == True{} : Bool}) -> {U32.is_eq(y, x) == False{} : Bool}:
-  u32.lt.ne.go(U32.is_eq(y, x), x, y, {==}, h)
-
-def not.f(a: Bool, h: {a == False{} : Bool}) -> {Bool.not(a) == True{} : Bool}:
-  %Equal.sym(Bool, a, False{}, h) : {Bool.not(_) == True{} : Bool}
-  {==}
 
 def or.f.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
   match a:
@@ -89,142 +57,433 @@ def or.f.r(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == Fal
     case False{}:
       h
 
-def or.true.r(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
+# Labels.fit <-> Ll.Few
+# ---------------------
+
+def Pad23(w: Word(23n)) -> Word(32n):
+  W.cat(23n, 9n, w, Word.zero(9n))
+
+def bits.of(x: U32) -> Word(32n):
+  match x:
+    case U32{w}:
+      w
+
+def lt.one.fin(b: Bool, c: Cmp, -t: Word(8n), hge0: {Cmp.is_ge(c) == True{} : Bool},
+  h: {Cmp.is_lt(Word.cmp.fin(b, True{}, c)) == True{} : Bool}) ->
+  K.P2({b == False{} : Bool}, {c == EQ{} : Cmp}):
+  match b c hge0 h:
+    case _ LT{} hge0 _:
+      K.ff(K.P2({b == False{} : Bool}, {LT{} == EQ{} : Cmp}), hge0)
+    case _ GT{} _ h0:
+      K.ff(K.P2({b == False{} : Bool}, {GT{} == EQ{} : Cmp}), h0)
+    case False{} EQ{} _ _:
+      ({==}, {==})
+    case True{} EQ{} _ h0:
+      K.ff(K.P2({True{} == False{} : Bool}, {EQ{} == EQ{} : Cmp}), h0)
+
+def lt.one9.of(+b: Bool, +t: Word(8n), p: K.P2({b == False{} : Bool}, {Word.cmp(8n, t, Word.zero(8n)) == EQ{} : Cmp})) ->
+  {WCon{b, t} == Word.zero(9n) : Word(9n)}:
+  (eb, ec) = p
+  W.con2.eq(8n, b, False{}, t, Word.zero(8n), eb, W.eq.word(8n, t, Word.zero(8n), ec))
+
+def lt.one9(w: Word(9n), h: {Cmp.is_lt(Word.cmp(9n, w, WCon{True{}, Word.zero(8n)})) == True{} : Bool}) ->
+  {w == Word.zero(9n) : Word(9n)}:
+  match w h:
+    case WCon{+b, +t} h0:
+      lt.one9.of(b, t, lt.one.fin(b, Word.cmp(8n, t, Word.zero(8n)), t, U321.ge.zero(8n, t), h0))
+
+def seq.lt.hi(c: Cmp, d: Cmp, hd: {Cmp.is_ge(d) == True{} : Bool}, h: {Cmp.is_lt(W.seq(c, d)) == True{} : Bool}) ->
+  {Cmp.is_lt(c) == True{} : Bool}:
+  match c d hd h:
+    case LT{} _ _ _:
       {==}
-    case False{}:
-      h
+    case GT{} _ _ h0:
+      K.ff({False{} == True{} : Bool}, h0)
+    case EQ{} LT{} hd0 _:
+      K.ff({False{} == True{} : Bool}, hd0)
+    case EQ{} EQ{} _ h0:
+      K.ff({False{} == True{} : Bool}, h0)
+    case EQ{} GT{} _ h0:
+      K.ff({False{} == True{} : Bool}, h0)
 
-def or.excl(a: Bool, -b: Bool, h: {Bool.or(Bool.not(a), b) == True{} : Bool}, ha: {a == True{} : Bool}) -> {b == True{} : Bool}:
-  match a h ha:
-    case True{} h0 _:
-      h0
-    case False{} _ hf:
-      K.ff({b == True{} : Bool}, hf)
+def lt23.pad(x: U32, h: {U32.is_lt(x, 8388608) == True{} : Bool}) -> {x == U32{Pad23(Sd.Word.low(23n, 9n, bits.of(x)))} : U32}:
+  match x:
+    case U32{+w}:
+      +lo = Sd.Word.low(23n, 9n, w)
+      +hi = Sd.Word.high(23n, 9n, w)
+      +ew = W.cat.eta(23n, 9n, w)
+      +h1 : {Cmp.is_lt(Word.cmp(32n, W.cat(23n, 9n, lo, hi), W.cat(23n, 9n, Word.zero(23n), WCon{True{}, Word.zero(8n)}))) == True{} : Bool} =
+        (%Equal.sym(Word(32n), W.cat(23n, 9n, lo, hi), w, ew) : {Cmp.is_lt(Word.cmp(32n, _, W.cat(23n, 9n, Word.zero(23n), WCon{True{}, Word.zero(8n)}))) == True{} : Bool}; h)
+      +h2 : {Cmp.is_lt(W.seq(Word.cmp(9n, hi, WCon{True{}, Word.zero(8n)}), Word.cmp(23n, lo, Word.zero(23n)))) == True{} : Bool} =
+        (%W.cmp.cat(23n, 9n, lo, Word.zero(23n), hi, WCon{True{}, Word.zero(8n)}) : {Cmp.is_lt(_) == True{} : Bool}; h1)
+      +ehi = lt.one9(hi, seq.lt.hi(Word.cmp(9n, hi, WCon{True{}, Word.zero(8n)}), Word.cmp(23n, lo, Word.zero(23n)), U321.ge.zero(23n, lo), h2))
+      Equal.cong(Word(32n), U32, v => U32{v}, w, Pad23(lo),
+        Equal.trans(Word(32n), w, W.cat(23n, 9n, lo, hi), W.cat(23n, 9n, lo, Word.zero(9n)),
+          Equal.sym(Word(32n), W.cat(23n, 9n, lo, hi), w, ew),
+          Equal.cong(Word(9n), Word(32n), v => W.cat(23n, 9n, lo, v), hi, Word.zero(9n), ehi)))
 
-def or.not.self(a: Bool) -> {Bool.or(Bool.not(a), a) == True{} : Bool}:
-  match a:
-    case True{}:
+def pad23.fits(+w: Word(23n)) -> {N.fits(23n, U32.to_nat(U32{Pad23(w)})) == True{} : Bool}:
+  %W.pad.cat(23n, 9n, w) : {N.fits(23n, N.to(32n, _)) == True{} : Bool}
+  %Equal.sym(Nat, N.to(32n, Sd.Word.pad(23n, 9n, w)), N.to(23n, w), N.to.pad(23n, 9n, w)) : {N.fits(23n, _) == True{} : Bool}
+  N.eq.fits(23n, N.to(23n, w), Equal.cong(Word(23n), Nat, v => N.to(23n, v), N.from(23n, N.to(23n, w)), w, Q.inc.to(23n, w)))
+
+def lt23.fits(+x: U32, h: {U32.is_lt(x, 8388608) == True{} : Bool}) -> {N.fits(23n, U32.to_nat(x)) == True{} : Bool}:
+  %Equal.sym(U32, x, U32{Pad23(Sd.Word.low(23n, 9n, bits.of(x)))}, lt23.pad(x, h)) : {N.fits(23n, U32.to_nat(_)) == True{} : Bool}
+  pad23.fits(Sd.Word.low(23n, 9n, bits.of(x)))
+
+def fits23.lt(x: U32, h: {N.fits(23n, U32.to_nat(x)) == True{} : Bool}) -> {U32.is_lt(x, 8388608) == True{} : Bool}:
+  match x h:
+    case U32{+w} h0:
+      +lo = N.from(23n, N.to(32n, w))
+      +ew : {w == W.cat(23n, 9n, lo, Word.zero(9n)) : Word(32n)} =
+        Equal.trans(Word(32n), w, Sd.Word.pad(23n, 9n, lo), W.cat(23n, 9n, lo, Word.zero(9n)),
+          Equal.sym(Word(32n), Sd.Word.pad(23n, 9n, lo), w,
+            Equal.trans(Word(32n), Sd.Word.pad(23n, 9n, lo), N.from(32n, N.to(32n, w)), w,
+              N.pad(N.to(32n, w), 23n, 9n, h0), Q.inc.to(32n, w))),
+          W.pad.cat(23n, 9n, lo))
+      %Equal.sym(Word(32n), w, W.cat(23n, 9n, lo, Word.zero(9n)), ew) :
+        {Cmp.is_lt(Word.cmp(32n, _, W.cat(23n, 9n, Word.zero(23n), WCon{True{}, Word.zero(8n)}))) == True{} : Bool}
+      %Equal.sym(Cmp, Word.cmp(32n, W.cat(23n, 9n, lo, Word.zero(9n)), W.cat(23n, 9n, Word.zero(23n), WCon{True{}, Word.zero(8n)})),
+        W.seq(Word.cmp(9n, Word.zero(9n), WCon{True{}, Word.zero(8n)}), Word.cmp(23n, lo, Word.zero(23n))),
+        W.cmp.cat(23n, 9n, lo, Word.zero(23n), Word.zero(9n), WCon{True{}, Word.zero(8n)})) :
+        {Cmp.is_lt(_) == True{} : Bool}
       {==}
-    case False{}:
-      {==}
 
-# Structural Data predicates on Nm.Trie<U32>
-# ------------------------------------------
+def fit.go.lt(ks: Lc.Names(), +i: U32, h: {Lk.Labels.fit.go(ks, i) == True{} : Bool}) ->
+  {N.fits(23n, Nat.add(U32.to_nat(i), List.length(&2, Re.Bs(), ks))) == True{} : Bool}:
+  match ks h:
+    case Nil{} h0:
+      %Equal.sym(Nat, Nat.add(U32.to_nat(i), 0n), U32.to_nat(i), K.add.zero(U32.to_nat(i))) : {N.fits(23n, _) == True{} : Bool}
+      lt23.fits(i, h0)
+    case Con{_, +rest} +h0:
+      +hi = K.and.l(U32.is_lt(i, 8388608), Lk.Labels.fit.go(rest, U32.inc(i)), h0)
+      +hr = fit.go.lt(rest, U32.inc(i), K.and.r(U32.is_lt(i, 8388608), Lk.Labels.fit.go(rest, U32.inc(i)), h0))
+      +einc = Na.inc.to(i, 8388608, hi)
+      %Equal.sym(Nat, Nat.add(U32.to_nat(i), 1n+List.length(&2, Re.Bs(), rest)), 1n+Nat.add(U32.to_nat(i), List.length(&2, Re.Bs(), rest)), K.add.succ(U32.to_nat(i), List.length(&2, Re.Bs(), rest))) :
+        {N.fits(23n, _) == True{} : Bool}
+      %einc : {N.fits(23n, Nat.add(_, List.length(&2, Re.Bs(), rest))) == True{} : Bool}
+      hr
 
-def Labels.n(ls: Lk.Labels) -> U32:
-  match ls:
-    case Lk.Labels{_, n}:
-      n
+def fit.go.of(ks: Lc.Names(), +i: U32,
+  h: {N.fits(23n, Nat.add(U32.to_nat(i), List.length(&2, Re.Bs(), ks))) == True{} : Bool}) ->
+  {Lk.Labels.fit.go(ks, i) == True{} : Bool}:
+  match ks h:
+    case Nil{} h0:
+      fits23.lt(i, (%K.add.zero(U32.to_nat(i)) : {N.fits(23n, _) == True{} : Bool}; h0))
+    case Con{_, +rest} +h0:
+      +hfi : {N.fits(23n, U32.to_nat(i)) == True{} : Bool} =
+        N.fits.add(23n, U32.to_nat(i), 1n+List.length(&2, Re.Bs(), rest), h0)
+      +hi = fits23.lt(i, hfi)
+      +einc = Na.inc.to(i, 8388608, hi)
+      +hr : {N.fits(23n, Nat.add(U32.to_nat(U32.inc(i)), List.length(&2, Re.Bs(), rest))) == True{} : Bool} =
+        (%Equal.sym(Nat, U32.to_nat(U32.inc(i)), 1n+U32.to_nat(i), einc) : {N.fits(23n, Nat.add(_, List.length(&2, Re.Bs(), rest))) == True{} : Bool};
+         (%K.add.succ(U32.to_nat(i), List.length(&2, Re.Bs(), rest)) : {N.fits(23n, _) == True{} : Bool}; h0))
+      K.and.i(U32.is_lt(i, 8388608), Lk.Labels.fit.go(rest, U32.inc(i)), hi, fit.go.of(rest, U32.inc(i), hr))
 
-def Maybe.in_range(v: Maybe<&2, U32>, +n: U32) -> Bool:
-  match v:
-    case None{}:
-      True{}
-    case Some{+x}:
-      U32.is_lt(63, x) && U32.is_lt(x, n)
+def labels.fit.few(+ls: Lb.Labels, h: {Lk.Labels.fit(ls) == True{} : Bool}) -> Ll.Few(ls):
+  fit.go.lt(Lb.Labels.others(ls), 0, h)
 
-def Trie.in_range(t: Nm.Trie<U32>, +n: U32) -> Bool:
-  match t:
-    case Nm.Trie.empty{}:
-      True{}
-    case Nm.Trie.node{_, _, v, lo, hi}:
-      Maybe.in_range(v, n) && (Trie.in_range(lo, n) && Trie.in_range(hi, n))
+def labels.fit.of(+ls: Lb.Labels, h: Ll.Few(ls)) -> {Lk.Labels.fit(ls) == True{} : Bool}:
+  fit.go.of(Lb.Labels.others(ls), 0, h)
 
-def Trie.no_val(t: Nm.Trie<U32>, +x: U32) -> Bool:
-  match t:
-    case Nm.Trie.empty{}:
-      True{}
-    case Nm.Trie.node{_, _, v, lo, hi}:
-      match v:
-        case None{}:
-          Trie.no_val(lo, x) && Trie.no_val(hi, x)
-        case Some{y}:
-          Bool.not(U32.is_eq(x, y)) && (Trie.no_val(lo, x) && Trie.no_val(hi, x))
+# Operations correspondence
+# -------------------------
 
-def Trie.disjoint(a: Nm.Trie<U32>, +b: Nm.Trie<U32>) -> Bool:
-  match a:
-    case Nm.Trie.empty{}:
-      True{}
-    case Nm.Trie.node{_, _, v, lo, hi}:
-      match v:
-        case None{}:
-          Trie.disjoint(lo, b) && Trie.disjoint(hi, b)
-        case Some{x}:
-          Trie.no_val(b, x) && (Trie.disjoint(lo, b) && Trie.disjoint(hi, b))
-
-def Trie.unique(t: Nm.Trie<U32>) -> Bool:
-  match t:
-    case Nm.Trie.empty{}:
-      True{}
-    case Nm.Trie.node{_, _, v, +lo, +hi}:
-      match v:
-        case None{}:
-          Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi))
-        case Some{+x}:
-          Trie.no_val(lo, x) && (Trie.no_val(hi, x) && (Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi))))
-
-def Maybe.eq_u32(m: Maybe<&2, U32>, x: U32) -> Bool:
-  match m:
-    case None{}:
-      False{}
-    case Some{y}:
-      U32.is_eq(y, x)
-
-def Trie.sub(t: Nm.Trie<U32>, +t1: Nm.Trie<U32>, +t2: Nm.Trie<U32>) -> Bool:
-  match t:
-    case Nm.Trie.empty{}:
-      True{}
-    case Nm.Trie.node{_, +k, v, lo, hi}:
-      match v:
-        case None{}:
-          Trie.sub(lo, t1, t2) && Trie.sub(hi, t1, t2)
-        case Some{+x}:
-          (Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x)) || Maybe.eq_u32(Nm.Trie.get(U32, k, t2), x)) &&
-            (Trie.sub(lo, t1, t2) && Trie.sub(hi, t1, t2))
-
-# (a) Range: every (k, x) in t satisfies 63 < x < n
-def Range(+t: Nm.Trie<U32>, +n: U32) -> Data:
-  {Trie.in_range(t, n) == True{} : Bool}
-
-# (b) Injectivity: distinct keys map to distinct numbers
-def Inj(+t: Nm.Trie<U32>) -> Data:
-  {Trie.unique(t) == True{} : Bool}
-
-# (c) Booleans: False -> 64 and True -> 65
-def Bools(+t: Nm.Trie<U32>) -> Data:
-  K.P2({Nm.Trie.get(U32, Nt.Name.bool(False{}), t) == Some{64} : Maybe<&2, U32>},
-       {Nm.Trie.get(U32, Nt.Name.bool(True{}), t) == Some{65} : Maybe<&2, U32>})
-
-# Full label-table invariant
-def LabelsOk(+t: Nm.Trie<U32>, +n: U32) -> Data:
-  K.P2(Range(t, n), K.P2(Inj(t), Bools(t)))
-
-# Monotonicity: every entry in t1 keeps its number in t2
-def Extends(+t1: Nm.Trie<U32>, +t2: Nm.Trie<U32>) -> Data:
-  {Trie.sub(t1, t1, t2) == True{} : Bool}
-
-def Has(+t: Nm.Trie<U32>, +k: Re.Bs()) -> Data:
-  Sigma<&2, &2, U32, x => {Nm.Trie.get(U32, k, t) == Some{x} : Maybe<&2, U32>}>
-
-def WordsHas(ws: List<&2, Cd.Word32>, +t: Nm.Trie<U32>) -> Data:
+def Words.ops(ws: List<&2, Cd.Word32>, r: Lc.Ops()) -> Lc.Ops():
   match ws:
     case Nil{}:
-      Unit
+      r
     case Con{Cd.Word32.label{k}, rest}:
-      K.P2(Has(t, k), WordsHas(rest, t))
+      Words.ops(rest, Con{Lc.Op.more{k}, r})
     case Con{Cd.Word32.high{k, _}, rest}:
-      K.P2(Has(t, k), WordsHas(rest, t))
+      Words.ops(rest, Con{Lc.Op.more{k}, r})
     case Con{_, rest}:
-      WordsHas(rest, t)
+      Words.ops(rest, r)
 
-def BodiesHas(bs: List<&2, Cd.Body>, +t: Nm.Trie<U32>) -> Data:
+def Bodies.ops(bs: List<&2, Cd.Body>, r: Lc.Ops()) -> Lc.Ops():
   match bs:
     case Nil{}:
-      Unit
+      r
     case Con{Cd.Body{_, _, _, ws}, rest}:
-      K.P2(WordsHas(ws, t), BodiesHas(rest, t))
+      Bodies.ops(rest, Words.ops(ws, r))
+
+def labels.words.run(ws: List<&2, Cd.Word32>, +r: Lc.Ops()) ->
+  {Lk.Labels.words(ws, Lc.Run(r)) == Lc.Run(Words.ops(ws, r)) : Lb.Labels}:
+  match ws:
+    case Nil{}:
+      {==}
+    case Con{Cd.Word32.label{+k}, +rest}:
+      labels.words.run(rest, Con{Lc.Op.more{k}, r})
+    case Con{Cd.Word32.high{+k, _}, +rest}:
+      labels.words.run(rest, Con{Lc.Op.more{k}, r})
+    case Con{Cd.Word32.k{_}, +rest}:
+      labels.words.run(rest, r)
+    case Con{Cd.Word32.fn{_}, +rest}:
+      labels.words.run(rest, r)
+
+def labels.of.run(bs: List<&2, Cd.Body>, +r: Lc.Ops()) ->
+  {Lk.Labels.of(bs, Lc.Run(r)) == Lc.Run(Bodies.ops(bs, r)) : Lb.Labels}:
+  match bs:
+    case Nil{}:
+      {==}
+    case Con{Cd.Body{_, _, _, +ws}, +rest}:
+      Equal.trans(Lb.Labels,
+        Lk.Labels.of(rest, Lk.Labels.words(ws, Lc.Run(r))),
+        Lk.Labels.of(rest, Lc.Run(Words.ops(ws, r))),
+        Lc.Run(Bodies.ops(rest, Words.ops(ws, r))),
+        Equal.cong(Lb.Labels, Lb.Labels, ls => Lk.Labels.of(rest, ls), Lk.Labels.words(ws, Lc.Run(r)), Lc.Run(Words.ops(ws, r)), labels.words.run(ws, r)),
+        labels.of.run(rest, Words.ops(ws, r)))
+
+def count.more.keep(c: Cmp, +n: Nat, h: Ll.Pos(n)) -> Ll.Pos(Lc.Pick(c, 1n+n, n)):
+  match c:
+    case EQ{}:
+      {==}
+    case LT{}:
+      h
+    case GT{}:
+      h
+
+def ops.more.keep(+j: Re.Bs(), +r: Lc.Ops(), +k: Re.Bs(), h: Ll.Pos(Lc.Count(r, k))) ->
+  Ll.Pos(Lc.Count(Con{Lc.Op.more{j}, r}, k)):
+  count.more.keep(Lb.Name.cmp(k, j), Lc.Count(r, k), h)
+
+def ops.more.here(+k: Re.Bs(), +r: Lc.Ops()) -> Ll.Pos(Lc.Count(Con{Lc.Op.more{k}, r}, k)):
+  %Equal.sym(Cmp, Lb.Name.cmp(k, k), EQ{}, Ln.name.refl(k)) : Ll.Pos(Lc.Pick(_, 1n+Lc.Count(r, k), Lc.Count(r, k)))
+  {==}
+
+def words.ops.keep(ws: List<&2, Cd.Word32>, +r: Lc.Ops(), +k: Re.Bs(), h: Ll.Pos(Lc.Count(r, k))) ->
+  Ll.Pos(Lc.Count(Words.ops(ws, r), k)):
+  match ws:
+    case Nil{}:
+      h
+    case Con{Cd.Word32.label{+j}, +rest}:
+      words.ops.keep(rest, Con{Lc.Op.more{j}, r}, k, ops.more.keep(j, r, k, h))
+    case Con{Cd.Word32.high{+j, _}, +rest}:
+      words.ops.keep(rest, Con{Lc.Op.more{j}, r}, k, ops.more.keep(j, r, k, h))
+    case Con{Cd.Word32.k{_}, +rest}:
+      words.ops.keep(rest, r, k, h)
+    case Con{Cd.Word32.fn{_}, +rest}:
+      words.ops.keep(rest, r, k, h)
+
+def bodies.ops.keep(bs: List<&2, Cd.Body>, +r: Lc.Ops(), +k: Re.Bs(), h: Ll.Pos(Lc.Count(r, k))) ->
+  Ll.Pos(Lc.Count(Bodies.ops(bs, r), k)):
+  match bs:
+    case Nil{}:
+      h
+    case Con{Cd.Body{_, _, _, +ws}, +rest}:
+      bodies.ops.keep(rest, Words.ops(ws, r), k, words.ops.keep(ws, r, k, h))
+
+# Unused label -> number 0 (so number > 63 implies in use)
+# --------------------------------------------------------
+
+def first.look.if(b: Bool, +j: Re.Bs(), +c: Nat, +rest: Lc.Uses(), +k: Re.Bs(),
+  eb: {Sd.Name.is_eq(j, k) == b : Bool},
+  e0: {Lb.Sorted.find.if(Lb.Use, Lb.Name.cmp(k, j), Lb.Use{j, c}, u => Lc.Look(rest, k)) == None{} : Maybe<&2, Lb.Use>}) ->
+  {b == False{} : Bool}:
+  match b eb:
+    case True{} ht:
+      K.none.some(Lb.Use, {True{} == False{} : Bool}, Lb.Use{j, c},
+        Equal.sym(Maybe<&2, Lb.Use>, Some{Lb.Use{j, c}}, None{},
+          (%Ll.cmp.same(j, k, ht) : {Lb.Sorted.find.if(Lb.Use, _, Lb.Use{j, c}, u => Lc.Look(rest, k)) == None{} : Maybe<&2, Lb.Use>}; e0)))
+    case False{} _:
+      {==}
+
+def first.look(us: Lc.Uses(), +k: Re.Bs(), e: {Lc.Look(us, k) == None{} : Maybe<&2, Lb.Use>}) ->
+  {Lb.Uses.is_first(us, k) == False{} : Bool}:
+  match us e:
+    case Nil{} _:
+      {==}
+    case Con{Lb.Use{+j, +c}, +rest} e0:
+      first.look.if(Sd.Name.is_eq(j, k), j, c, rest, k, {==}, e0)
+
+def low.mem.names(ks: Lc.Names(), +k: Re.Bs(), h: S.All(Re.Bs(), ks, y => {Lb.Name.cmp(k, y) == LT{} : Cmp})) ->
+  {Lc.Mem(ks, k) == False{} : Bool}:
+  match ks h:
+    case Nil{} _:
+      {==}
+    case Con{+j, +rest} Tuple{h1, hr}:
+      %Equal.sym(Cmp, Lb.Name.cmp(k, j), LT{}, h1) : {Bool.or(Cmp.is_eq(_), Lc.Mem(rest, k)) == False{} : Bool}
+      low.mem.names(rest, k, hr)
+
+def find.none.mem.if(c: Cmp, +j: Re.Bs(), +rest: Lc.Names(), +k: Re.Bs(),
+  ec: {Lb.Name.cmp(k, j) == c : Cmp},
+  is_r: S.Is(~Re.Bs(), ~Lb.Name.cmp, rest),
+  lo_r: S.Low(~Re.Bs(), ~Lb.Name.cmp, j, rest),
+  e: {Lb.Sorted.find.if(Re.Bs(), c, j, u => Lc.Find(rest, k)) == None{} : Maybe<&2, Re.Bs()>},
+  ih: {Lc.Find(rest, k) == None{} : Maybe<&2, Re.Bs()>} -> {Lc.Mem(rest, k) == False{} : Bool}) ->
+  {Bool.or(Cmp.is_eq(c), Lc.Mem(rest, k)) == False{} : Bool}:
+  match c e ec:
+    case EQ{} e0 _:
+      K.none.some(Re.Bs(), {True{} == False{} : Bool}, j, Equal.sym(Maybe<&2, Re.Bs()>, Some{j}, None{}, e0))
+    case LT{} _ ec0:
+      low.mem.names(rest, k, S.lows(~Re.Bs(), ~Lb.Name.cmp, ~Lc.name.trans, rest, k, S.low.trans(~Re.Bs(), ~Lb.Name.cmp, ~Lc.name.trans, rest, j, k, lo_r, ec0), is_r))
+    case GT{} e0 _:
+      ih(e0)
+
+def find.none.mem(ks: Lc.Names(), +k: Re.Bs(), is_k: S.Is(~Re.Bs(), ~Lb.Name.cmp, ks), e: {Lc.Find(ks, k) == None{} : Maybe<&2, Re.Bs()>}) ->
+  {Lc.Mem(ks, k) == False{} : Bool}:
+  match ks is_k e:
+    case Nil{} _ _:
+      {==}
+    case Con{+j, +rest} Tuple{lo, +ir} e0:
+      find.none.mem.if(Lb.Name.cmp(k, j), j, rest, k, {==}, ir, lo, e0, q => find.none.mem(rest, k, ir, q))
+
+def low.mem.uses(us: Lc.Uses(), +k: Re.Bs(), h: S.All(Lb.Use, us, y => {Lb.Use.cmp(Lb.Use{k, 0n}, y) == LT{} : Cmp})) ->
+  {Lc.Mem(Lb.Uses.names(us), k) == False{} : Bool}:
+  match us h:
+    case Nil{} _:
+      {==}
+    case Con{Lb.Use{+j, _}, +rest} Tuple{h1, hr}:
+      %Equal.sym(Cmp, Lb.Name.cmp(k, j), LT{}, h1) : {Bool.or(Cmp.is_eq(_), Lc.Mem(Lb.Uses.names(rest), k)) == False{} : Bool}
+      low.mem.uses(rest, k, hr)
+
+def look.none.mem.if(c: Cmp, +j: Re.Bs(), +n: Nat, +rest: Lc.Uses(), +k: Re.Bs(),
+  ec: {Lb.Name.cmp(k, j) == c : Cmp},
+  is_r: S.Is(~Lb.Use, ~Lb.Use.cmp, rest),
+  lo_r: S.Low(~Lb.Use, ~Lb.Use.cmp, Lb.Use{j, n}, rest),
+  e: {Lb.Sorted.find.if(Lb.Use, c, Lb.Use{j, n}, u => Lc.Look(rest, k)) == None{} : Maybe<&2, Lb.Use>},
+  ih: {Lc.Look(rest, k) == None{} : Maybe<&2, Lb.Use>} -> {Lc.Mem(Lb.Uses.names(rest), k) == False{} : Bool}) ->
+  {Bool.or(Cmp.is_eq(c), Lc.Mem(Lb.Uses.names(rest), k)) == False{} : Bool}:
+  match c e ec:
+    case EQ{} e0 _:
+      K.none.some(Lb.Use, {True{} == False{} : Bool}, Lb.Use{j, n}, Equal.sym(Maybe<&2, Lb.Use>, Some{Lb.Use{j, n}}, None{}, e0))
+    case LT{} _ ec0:
+      low.mem.uses(rest, k, S.lows(~Lb.Use, ~Lb.Use.cmp, ~Lc.use.trans, rest, Lb.Use{k, 0n}, S.low.trans(~Lb.Use, ~Lb.Use.cmp, ~Lc.use.trans, rest, Lb.Use{j, n}, Lb.Use{k, 0n}, lo_r, ec0), is_r))
+    case GT{} e0 _:
+      ih(e0)
+
+def look.none.mem(us: Lc.Uses(), +k: Re.Bs(), is_u: S.Is(~Lb.Use, ~Lb.Use.cmp, us), e: {Lc.Look(us, k) == None{} : Maybe<&2, Lb.Use>}) ->
+  {Lc.Mem(Lb.Uses.names(us), k) == False{} : Bool}:
+  match us is_u e:
+    case Nil{} _ _:
+      {==}
+    case Con{Lb.Use{+j, +n}, +rest} Tuple{lo, +ir} e0:
+      look.none.mem.if(Lb.Name.cmp(k, j), j, n, rest, k, {==}, ir, lo, e0, q => look.none.mem(rest, k, ir, q))
+
+def look.none.rest(us: Lc.Uses(), +k: Re.Bs(), is_u: S.Is(~Lb.Use, ~Lb.Use.cmp, us), e: {Lc.Look(us, k) == None{} : Maybe<&2, Lb.Use>}) ->
+  {Lc.Mem(Lb.Uses.rest(us), k) == False{} : Bool}:
+  match us is_u e:
+    case Nil{} _ _:
+      {==}
+    case Con{Lb.Use{+j, +n}, +rest} Tuple{lo, ir} e0:
+      or.f.r(Cmp.is_eq(Lb.Name.cmp(k, j)), Lc.Mem(Lb.Uses.names(rest), k), look.none.mem(Con{Lb.Use{j, n}, rest}, k, (lo, ir), e0))
+
+def zero.number(+os: Lc.Ops(), +k: Re.Bs(), ez: {Lc.Count(os, k) == 0n : Nat}) ->
+  {Ll.Num(os, k) == 0 : U32}:
+  +ls = Lc.Run(os)
+  +us = Lb.Labels.at(ls, Lc.Cell(k))
+  +elook : {Lc.Look(us, k) == None{} : Maybe<&2, Lb.Use>} =
+    Equal.trans(Maybe<&2, Lb.Use>, Lc.Look(us, k), Lc.Seen(k, Lc.Count(os, k)), None{},
+      Lc.at.find(os, k), Equal.cong(Nat, Maybe<&2, Lb.Use>, n => Lc.Seen(k, n), Lc.Count(os, k), 0n, ez))
+  +efirst = first.look(us, k, elook)
+  +elate = look.none.rest(us, k, Lc.at.is(os, Lc.Cell(k)), elook)
+  +efind : {Lc.Find(Lb.Labels.others(ls), k) == None{} : Maybe<&2, Re.Bs()>} =
+    Equal.trans(Maybe<&2, Re.Bs()>, Lc.Find(Lb.Labels.others(ls), k), Lc.Also(Lc.Late(ls, k), k, None{}), None{},
+      Lc.others.find(os, k), Equal.cong(Bool, Maybe<&2, Re.Bs()>, b => Lc.Also(b, k, None{}), Lc.Late(ls, k), False{}, elate))
+  +emem = find.none.mem(Lb.Labels.others(ls), k, Lc.others.is(os), efind)
+  %Equal.sym(Bool, Lb.Uses.is_first(us, k), False{}, efirst) : {Lb.Label.index.if(_, U32.or(4194304, Lc.Cell(k)), u => Lb.Label.index(Lb.Labels.others(ls), k, 0)) == 0 : U32}
+  Ll.index.none(Lb.Labels.others(ls), k, 0, emem)
+
+def number.pos.go(n: Nat, +os: Lc.Ops(), +k: Re.Bs(), en: {Lc.Count(os, k) == n : Nat},
+  h63: {U32.is_lt(63, Ll.Num(os, k)) == True{} : Bool}) -> Ll.Pos(n):
+  match n en:
+    case 0n ez:
+      K.ff(Ll.Pos(0n), (%zero.number(os, k, ez) : {U32.is_lt(63, _) == True{} : Bool}; h63))
+    case 1n+_ _:
+      {==}
+
+def number.pos(+os: Lc.Ops(), +k: Re.Bs(), h63: {U32.is_lt(63, Ll.Num(os, k)) == True{} : Bool}) -> Ll.Pos(Lc.Count(os, k)):
+  number.pos.go(Lc.Count(os, k), os, k, {==}, h63)
+
+# Bools, LabelsOk, Inj, and BodiesLabels
+# --------------------------------------
+
+def Bools(+ls: Lb.Labels) -> Data:
+  K.P2({Lk.Label.of(Nt.Name.bool(False{}), ls) == 64 : U32},
+       {Lk.Label.of(Nt.Name.bool(True{}), ls) == 65 : U32})
+
+def bools.ok(+ls: Lb.Labels) -> Bools(ls):
+  ({==}, {==})
+
+def LabelsOk(+ls: Lb.Labels) -> Data:
+  Sigma<&2, &2, Lc.Ops(), os => K.P2({ls == Lc.Run(os) : Lb.Labels}, Ll.Few(ls))>
+
+def Inj(+ls: Lb.Labels) -> Data:
+  LabelsOk(ls)
+
+def label.of.bounds.if(bf: Bool, bt: Bool, +os: Lc.Ops(), +k: Re.Bs(),
+  +f: Ll.Few(Lc.Run(os)), p: Ll.Pos(Lc.Count(os, k))) ->
+  K.P2({U32.is_lt(63, Lk.Label.of.if(bf, 64, u => Lk.Label.of.if(bt, 65, v => Ll.Num(os, k)))) == True{} : Bool},
+       {U32.is_lt(Lk.Label.of.if(bf, 64, u => Lk.Label.of.if(bt, 65, v => Ll.Num(os, k))), 16777216) == True{} : Bool}):
+  match bf bt:
+    case True{} _:
+      ({==}, {==})
+    case False{} True{}:
+      ({==}, {==})
+    case False{} False{}:
+      (Q.lt.le.trans(63, 66, Ll.Num(os, k), {==}, Ll.number.big(os, k, f, p)), Ll.number.flat(os, k, f))
+
+def label.of.bounds(+os: Lc.Ops(), +k: Re.Bs(), +f: Ll.Few(Lc.Run(os)), p: Ll.Pos(Lc.Count(os, k))) ->
+  K.P2({U32.is_lt(63, Lk.Label.of(k, Lc.Run(os))) == True{} : Bool},
+       {U32.is_lt(Lk.Label.of(k, Lc.Run(os)), 16777216) == True{} : Bool}):
+  label.of.bounds.if(Sd.Name.is_eq(k, Nt.Name.bool(False{})), Sd.Name.is_eq(k, Nt.Name.bool(True{})), os, k, f, p)
+
+def label.of.is(+ps: Pl.Places, +os: Lc.Ops(), +k: Re.Bs(), +f: Ll.Few(Lc.Run(os)), p: Ll.Pos(Lc.Count(os, k))) ->
+  Re.Label(Re.Nums{ps, Lc.Run(os)}, k):
+  (Lk.Label.of(k, Lc.Run(os)), ({==}, label.of.bounds(os, k, f, p)))
+
+def num.ne64(-G: Type, +os: Lc.Ops(), +k: Re.Bs(), +f: Ll.Few(Lc.Run(os)), +e: {Ll.Num(os, k) == 64 : U32}) -> G:
+  +p = number.pos(os, k, (%Equal.sym(U32, Ll.Num(os, k), 64, e) : {U32.is_lt(63, _) == True{} : Bool}; {==}))
+  K.ff(G, (%e : {U32.is_le(66, _) == True{} : Bool}; Ll.number.big(os, k, f, p)))
+
+def num.ne65(-G: Type, +os: Lc.Ops(), +k: Re.Bs(), +f: Ll.Few(Lc.Run(os)), +e: {Ll.Num(os, k) == 65 : U32}) -> G:
+  +p = number.pos(os, k, (%Equal.sym(U32, Ll.Num(os, k), 65, e) : {U32.is_lt(63, _) == True{} : Bool}; {==}))
+  K.ff(G, (%e : {U32.is_le(66, _) == True{} : Bool}; Ll.number.big(os, k, f, p)))
+
+def u32.ne6465(-G: Type, e: {64 == 65 : U32}) -> G:
+  K.ff(G, Equal.cong(U32, Bool, u => U32.is_eq(u, 64), 65, 64, Equal.sym(U32, 64, 65, e)))
+
+def inj.cases(jf: Bool, jt: Bool, kf: Bool, kt: Bool, +os: Lc.Ops(), +f: Ll.Few(Lc.Run(os)), +j: Re.Bs(), +k: Re.Bs(), +x: U32,
+  ejf: {Sd.Name.is_eq(j, Nt.Name.bool(False{})) == jf : Bool},
+  ejt: {Sd.Name.is_eq(j, Nt.Name.bool(True{})) == jt : Bool},
+  ekf: {Sd.Name.is_eq(k, Nt.Name.bool(False{})) == kf : Bool},
+  ekt: {Sd.Name.is_eq(k, Nt.Name.bool(True{})) == kt : Bool},
+  hj: {Lk.Label.of.if(jf, 64, u => Lk.Label.of.if(jt, 65, v => Ll.Num(os, j))) == x : U32},
+  hk: {Lk.Label.of.if(kf, 64, u => Lk.Label.of.if(kt, 65, v => Ll.Num(os, k))) == x : U32},
+  +h63: {U32.is_lt(63, x) == True{} : Bool}) -> {j == k : Re.Bs()}:
+  match jf jt kf kt ejf ejt ekf ekt hj hk:
+    case True{} _ True{} _ e1 _ e2 _ _ _:
+      Equal.trans(Re.Bs(), j, Nt.Name.bool(False{}), k, Nmp.name.eq(j, Nt.Name.bool(False{}), e1), Equal.sym(Re.Bs(), k, Nt.Name.bool(False{}), Nmp.name.eq(k, Nt.Name.bool(False{}), e2)))
+    case True{} _ False{} True{} _ _ _ _ e1 e2:
+      u32.ne6465({j == k : Re.Bs()}, Equal.trans(U32, 64, x, 65, e1, Equal.sym(U32, 65, x, e2)))
+    case True{} _ False{} False{} _ _ _ _ e1 e2:
+      num.ne64({j == k : Re.Bs()}, os, k, f, Equal.trans(U32, Ll.Num(os, k), x, 64, e2, Equal.sym(U32, 64, x, e1)))
+    case False{} True{} True{} _ _ _ _ _ e1 e2:
+      u32.ne6465({j == k : Re.Bs()}, Equal.trans(U32, 64, x, 65, e2, Equal.sym(U32, 65, x, e1)))
+    case False{} True{} False{} True{} _ e1 _ e2 _ _:
+      Equal.trans(Re.Bs(), j, Nt.Name.bool(True{}), k, Nmp.name.eq(j, Nt.Name.bool(True{}), e1), Equal.sym(Re.Bs(), k, Nt.Name.bool(True{}), Nmp.name.eq(k, Nt.Name.bool(True{}), e2)))
+    case False{} True{} False{} False{} _ _ _ _ e1 e2:
+      num.ne65({j == k : Re.Bs()}, os, k, f, Equal.trans(U32, Ll.Num(os, k), x, 65, e2, Equal.sym(U32, 65, x, e1)))
+    case False{} False{} True{} _ _ _ _ _ e1 e2:
+      num.ne64({j == k : Re.Bs()}, os, j, f, Equal.trans(U32, Ll.Num(os, j), x, 64, e1, Equal.sym(U32, 64, x, e2)))
+    case False{} False{} False{} True{} _ _ _ _ e1 e2:
+      num.ne65({j == k : Re.Bs()}, os, j, f, Equal.trans(U32, Ll.Num(os, j), x, 65, e1, Equal.sym(U32, 65, x, e2)))
+    case False{} False{} False{} False{} _ _ _ _ +e1 +e2:
+      +pj = number.pos(os, j, (%Equal.sym(U32, Ll.Num(os, j), x, e1) : {U32.is_lt(63, _) == True{} : Bool}; h63))
+      +pk = number.pos(os, k, (%Equal.sym(U32, Ll.Num(os, k), x, e2) : {U32.is_lt(63, _) == True{} : Bool}; h63))
+      Ll.number.two(os, j, k, f, pj, pk, Equal.trans(U32, Ll.Num(os, j), x, Ll.Num(os, k), e1, Equal.sym(U32, Ll.Num(os, k), x, e2)))
+
+# LAW: Label.of is injective on labels with number > 63
+def inj.get(+ls: Lb.Labels, +j: Re.Bs(), +k: Re.Bs(), +x: U32,
+  hu: Inj(ls), hj: {Lk.Label.of(j, ls) == x : U32}, hk: {Lk.Label.of(k, ls) == x : U32},
+  h63: {U32.is_lt(63, x) == True{} : Bool}) -> {j == k : Re.Bs()}:
+  (+os, (+erun, hf)) = hu
+  +hf0 : Ll.Few(Lc.Run(os)) = (%erun : Ll.Few(_); hf)
+  +hj0 : {Lk.Label.of(j, Lc.Run(os)) == x : U32} = (%erun : {Lk.Label.of(j, _) == x : U32}; hj)
+  +hk0 : {Lk.Label.of(k, Lc.Run(os)) == x : U32} = (%erun : {Lk.Label.of(k, _) == x : U32}; hk)
+  inj.cases(Sd.Name.is_eq(j, Nt.Name.bool(False{})), Sd.Name.is_eq(j, Nt.Name.bool(True{})),
+    Sd.Name.is_eq(k, Nt.Name.bool(False{})), Sd.Name.is_eq(k, Nt.Name.bool(True{})),
+    os, hf0, j, k, x, {==}, {==}, {==}, {==}, hj0, hk0, h63)
 
 def WordsLabels(ws: List<&2, Cd.Word32>, +n: Re.Nums) -> Data:
   match ws:
@@ -244,1040 +503,240 @@ def BodiesLabels(bs: List<&2, Cd.Body>, +n: Re.Nums) -> Data:
     case Con{Cd.Body{_, _, _, ws}, rest}:
       K.P2(WordsLabels(ws, n), BodiesLabels(rest, n))
 
-def Bodies.words_len(bs: List<&2, Cd.Body>) -> Nat:
-  match bs:
-    case Nil{}:
-      0n
-    case Con{Cd.Body{_, _, _, ws}, rest}:
-      Nat.add(List.length(&2, Cd.Word32, ws), Bodies.words_len(rest))
-
-# Soundness of Range, Inj, and Extends on Nm.Trie.get
-# ---------------------------------------------------
-
-def range.find.if(has: Bool, zero: Bool, v: Maybe<&2, U32>, +n: U32, +x: U32,
-  +hv: {Maybe.in_range(v, n) == True{} : Bool},
-  -lo: Maybe<&2, U32>, -hi: Maybe<&2, U32>,
-  plo: {lo == Some{x} : Maybe<&2, U32>} -> K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, n) == True{} : Bool}),
-  phi: {hi == Some{x} : Maybe<&2, U32>} -> K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, n) == True{} : Bool}),
-  hg: {Nm.Find.if(U32, has, zero, v, u => lo, u => hi) == Some{x} : Maybe<&2, U32>}) ->
-  K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, n) == True{} : Bool}):
-  match has zero hg:
-    case True{} _ ev:
-      match v hv ev:
-        case None{} _ e0:
-          K.none.some(U32, K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, n) == True{} : Bool}), x, e0)
-        case Some{+y} +hvy e0:
-          +eyx = K.some.inj(U32, y, x, e0)
-          %eyx : K.P2({U32.is_lt(63, _) == True{} : Bool}, {U32.is_lt(_, n) == True{} : Bool})
-          (K.and.l(U32.is_lt(63, y), U32.is_lt(y, n), hvy), K.and.r(U32.is_lt(63, y), U32.is_lt(y, n), hvy))
-    case False{} True{} el:
-      plo(el)
-    case False{} False{} eh:
-      phi(eh)
-
-def range.find(t: Nm.Trie<U32>, +b: U32, +h: U32, +k: Re.Bs(), +n: U32, +x: U32,
-  +hr: Range(t, n), hg: {Nm.Trie.find(U32, t, b, h, k) == Some{x} : Maybe<&2, U32>}) ->
-  K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, n) == True{} : Bool}):
-  match t hr hg:
-    case Nm.Trie.empty{} _ e0:
-      K.none.some(U32, K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, n) == True{} : Bool}), x, e0)
-    case Nm.Trie.node{+i, +l, +v, +lo, +hi} +hr0 hg0:
-      +hv = K.and.l(Maybe.in_range(v, n), Trie.in_range(lo, n) && Trie.in_range(hi, n), hr0)
-      +hsub = K.and.r(Maybe.in_range(v, n), Trie.in_range(lo, n) && Trie.in_range(hi, n), hr0)
-      +hlo = K.and.l(Trie.in_range(lo, n), Trie.in_range(hi, n), hsub)
-      +hhi = K.and.r(Trie.in_range(lo, n), Trie.in_range(hi, n), hsub)
-      range.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), v, n, x, hv,
-        Nm.Trie.find(U32, lo, U32.shr(b), h, k), Nm.Trie.find(U32, hi, U32.shr(b), h, k),
-        e => range.find(lo, U32.shr(b), h, k, n, x, hlo, e),
-        e => range.find(hi, U32.shr(b), h, k, n, x, hhi, e), hg0)
-
-# LAW: Range implies every (k, x) in t satisfies 63 < x < n
-def range.get(+t: Nm.Trie<U32>, +n: U32, +k: Re.Bs(), +x: U32,
-  +hr: Range(t, n), hg: {Nm.Trie.get(U32, k, t) == Some{x} : Maybe<&2, U32>}) ->
-  K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, n) == True{} : Bool}):
-  range.find(t, Nm.Name.hash(k), Nm.Name.hash(k), k, n, x, hr,
-    Nmp.to.find(U32, m => {m == Some{x} : Maybe<&2, U32>}, k, t, hg))
-
-def no_val.find.if(has: Bool, zero: Bool, v: Maybe<&2, U32>, +x: U32,
-  -lo: Maybe<&2, U32>, -hi: Maybe<&2, U32>,
-  hv: {v == Some{x} : Maybe<&2, U32>} -> Empty,
-  plo: {lo == Some{x} : Maybe<&2, U32>} -> Empty,
-  phi: {hi == Some{x} : Maybe<&2, U32>} -> Empty,
-  hg: {Nm.Find.if(U32, has, zero, v, u => lo, u => hi) == Some{x} : Maybe<&2, U32>}) -> Empty:
-  match has zero hg:
-    case True{} _ ev:
-      hv(ev)
-    case False{} True{} el:
-      plo(el)
-    case False{} False{} eh:
-      phi(eh)
-
-def no_val.find(t: Nm.Trie<U32>, +b: U32, +h: U32, +k: Re.Bs(), +x: U32,
-  +hnv: {Trie.no_val(t, x) == True{} : Bool}, hg: {Nm.Trie.find(U32, t, b, h, k) == Some{x} : Maybe<&2, U32>}) -> Empty:
-  match t hnv hg:
-    case Nm.Trie.empty{} _ e0:
-      K.none.some(U32, Empty, x, e0)
-    case Nm.Trie.node{+i, +l, v, +lo, +hi} +hnv0 hg0:
-      match v hnv0 hg0:
-        case None{} +hn1 hg1:
-          no_val.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), None{}, x,
-            Nm.Trie.find(U32, lo, U32.shr(b), h, k), Nm.Trie.find(U32, hi, U32.shr(b), h, k),
-            e => K.none.some(U32, Empty, x, e),
-            e => no_val.find(lo, U32.shr(b), h, k, x, K.and.l(Trie.no_val(lo, x), Trie.no_val(hi, x), hn1), e),
-            e => no_val.find(hi, U32.shr(b), h, k, x, K.and.r(Trie.no_val(lo, x), Trie.no_val(hi, x), hn1), e), hg1)
-        case Some{+y} +hn1 hg1:
-          +hne = K.not.t(U32.is_eq(x, y), K.and.l(Bool.not(U32.is_eq(x, y)), Trie.no_val(lo, x) && Trie.no_val(hi, x), hn1))
-          +hsub = K.and.r(Bool.not(U32.is_eq(x, y)), Trie.no_val(lo, x) && Trie.no_val(hi, x), hn1)
-          no_val.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), Some{y}, x,
-            Nm.Trie.find(U32, lo, U32.shr(b), h, k), Nm.Trie.find(U32, hi, U32.shr(b), h, k),
-            e => K.ft(Empty, Equal.trans(Bool, True{}, U32.is_eq(x, x), False{},
-              Equal.sym(Bool, U32.is_eq(x, x), True{}, Nmp.u32.refl(x)),
-              (%K.some.inj(U32, y, x, e) : {U32.is_eq(x, _) == False{} : Bool}; hne))),
-            e => no_val.find(lo, U32.shr(b), h, k, x, K.and.l(Trie.no_val(lo, x), Trie.no_val(hi, x), hsub), e),
-            e => no_val.find(hi, U32.shr(b), h, k, x, K.and.r(Trie.no_val(lo, x), Trie.no_val(hi, x), hsub), e), hg1)
-
-def disjoint.find.if(has: Bool, zero: Bool, v: Maybe<&2, U32>, +b2: Nm.Trie<U32>, +x: U32,
-  -lo: Maybe<&2, U32>, -hi: Maybe<&2, U32>,
-  hv: {v == Some{x} : Maybe<&2, U32>} -> {Trie.no_val(b2, x) == True{} : Bool},
-  plo: {lo == Some{x} : Maybe<&2, U32>} -> {Trie.no_val(b2, x) == True{} : Bool},
-  phi: {hi == Some{x} : Maybe<&2, U32>} -> {Trie.no_val(b2, x) == True{} : Bool},
-  hg: {Nm.Find.if(U32, has, zero, v, u => lo, u => hi) == Some{x} : Maybe<&2, U32>}) ->
-  {Trie.no_val(b2, x) == True{} : Bool}:
-  match has zero hg:
-    case True{} _ ev:
-      hv(ev)
-    case False{} True{} el:
-      plo(el)
-    case False{} False{} eh:
-      phi(eh)
-
-def disjoint.find(a: Nm.Trie<U32>, +b2: Nm.Trie<U32>, +bb: U32, +h: U32, +k: Re.Bs(), +x: U32,
-  +hd: {Trie.disjoint(a, b2) == True{} : Bool}, hg: {Nm.Trie.find(U32, a, bb, h, k) == Some{x} : Maybe<&2, U32>}) ->
-  {Trie.no_val(b2, x) == True{} : Bool}:
-  match a hd hg:
-    case Nm.Trie.empty{} _ e0:
-      K.none.some(U32, {Trie.no_val(b2, x) == True{} : Bool}, x, e0)
-    case Nm.Trie.node{+i, +l, v, +lo, +hi} +hd0 hg0:
-      match v hd0 hg0:
-        case None{} +hd1 hg1:
-          disjoint.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(bb), None{}, b2, x,
-            Nm.Trie.find(U32, lo, U32.shr(bb), h, k), Nm.Trie.find(U32, hi, U32.shr(bb), h, k),
-            e => K.none.some(U32, {Trie.no_val(b2, x) == True{} : Bool}, x, e),
-            e => disjoint.find(lo, b2, U32.shr(bb), h, k, x, K.and.l(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hd1), e),
-            e => disjoint.find(hi, b2, U32.shr(bb), h, k, x, K.and.r(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hd1), e), hg1)
-        case Some{+y} +hd1 hg1:
-          +hnv = K.and.l(Trie.no_val(b2, y), Trie.disjoint(lo, b2) && Trie.disjoint(hi, b2), hd1)
-          +hsub = K.and.r(Trie.no_val(b2, y), Trie.disjoint(lo, b2) && Trie.disjoint(hi, b2), hd1)
-          disjoint.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(bb), Some{y}, b2, x,
-            Nm.Trie.find(U32, lo, U32.shr(bb), h, k), Nm.Trie.find(U32, hi, U32.shr(bb), h, k),
-            e => (%K.some.inj(U32, y, x, e) : {Trie.no_val(b2, _) == True{} : Bool}; hnv),
-            e => disjoint.find(lo, b2, U32.shr(bb), h, k, x, K.and.l(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hsub), e),
-            e => disjoint.find(hi, b2, U32.shr(bb), h, k, x, K.and.r(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hsub), e), hg1)
-
-def node.has.eq(+i: U32, +l: Re.Bs(), +h: U32, +k: Re.Bs(), eh: {Nm.Node.has(i, l, h, k) == True{} : Bool}) -> {l == k : Re.Bs()}:
-  Nmp.name.eq(l, k, Nmp.same.t(U32.is_eq(i, h), l, k, eh))
-
-def inj.find.node(has1: Bool, has2: Bool, z1: Bool, z2: Bool,
-  +i: U32, +l: Re.Bs(), v: Maybe<&2, U32>, +lo: Nm.Trie<U32>, +hi: Nm.Trie<U32>,
-  +b1: U32, +h1: U32, +j: Re.Bs(), +b2: U32, +h2: U32, +k: Re.Bs(), +x: U32,
-  eh1: {Nm.Node.has(i, l, h1, j) == has1 : Bool}, eh2: {Nm.Node.has(i, l, h2, k) == has2 : Bool},
-  +hd: {Trie.disjoint(lo, hi) == True{} : Bool},
-  hv_lo: {v == Some{x} : Maybe<&2, U32>} -> {Trie.no_val(lo, x) == True{} : Bool},
-  hv_hi: {v == Some{x} : Maybe<&2, U32>} -> {Trie.no_val(hi, x) == True{} : Bool},
-  plo: {Nm.Trie.find(U32, lo, U32.shr(b1), h1, j) == Some{x} : Maybe<&2, U32>} -> {Nm.Trie.find(U32, lo, U32.shr(b2), h2, k) == Some{x} : Maybe<&2, U32>} -> {j == k : Re.Bs()},
-  phi: {Nm.Trie.find(U32, hi, U32.shr(b1), h1, j) == Some{x} : Maybe<&2, U32>} -> {Nm.Trie.find(U32, hi, U32.shr(b2), h2, k) == Some{x} : Maybe<&2, U32>} -> {j == k : Re.Bs()},
-  hg1: {Nm.Find.if(U32, has1, z1, v, u => Nm.Trie.find(U32, lo, U32.shr(b1), h1, j), u => Nm.Trie.find(U32, hi, U32.shr(b1), h1, j)) == Some{x} : Maybe<&2, U32>},
-  hg2: {Nm.Find.if(U32, has2, z2, v, u => Nm.Trie.find(U32, lo, U32.shr(b2), h2, k), u => Nm.Trie.find(U32, hi, U32.shr(b2), h2, k)) == Some{x} : Maybe<&2, U32>}) ->
-  {j == k : Re.Bs()}:
-  match has1 has2 z1 z2 eh1 eh2 hg1 hg2:
-    case True{} True{} _ _ e1 e2 _ _:
-      Equal.trans(Re.Bs(), j, l, k, Equal.sym(Re.Bs(), l, j, node.has.eq(i, l, h1, j, e1)), node.has.eq(i, l, h2, k, e2))
-    case True{} False{} _ True{} _ _ ev el:
-      Empty.absurd({j == k : Re.Bs()}, no_val.find(lo, U32.shr(b2), h2, k, x, hv_lo(ev), el))
-    case True{} False{} _ False{} _ _ ev eh:
-      Empty.absurd({j == k : Re.Bs()}, no_val.find(hi, U32.shr(b2), h2, k, x, hv_hi(ev), eh))
-    case False{} True{} True{} _ _ _ el ev:
-      Empty.absurd({j == k : Re.Bs()}, no_val.find(lo, U32.shr(b1), h1, j, x, hv_lo(ev), el))
-    case False{} True{} False{} _ _ _ eh ev:
-      Empty.absurd({j == k : Re.Bs()}, no_val.find(hi, U32.shr(b1), h1, j, x, hv_hi(ev), eh))
-    case False{} False{} True{} True{} _ _ e1 e2:
-      plo(e1)(e2)
-    case False{} False{} False{} False{} _ _ e1 e2:
-      phi(e1)(e2)
-    case False{} False{} True{} False{} _ _ e1 e2:
-      Empty.absurd({j == k : Re.Bs()}, no_val.find(hi, U32.shr(b2), h2, k, x, disjoint.find(lo, hi, U32.shr(b1), h1, j, x, hd, e1), e2))
-    case False{} False{} False{} True{} _ _ e1 e2:
-      Empty.absurd({j == k : Re.Bs()}, no_val.find(hi, U32.shr(b1), h1, j, x, disjoint.find(lo, hi, U32.shr(b2), h2, k, x, hd, e2), e1))
-
-def inj.find(t: Nm.Trie<U32>, +b1: U32, +h1: U32, +j: Re.Bs(), +b2: U32, +h2: U32, +k: Re.Bs(), +x: U32,
-  +hu: Inj(t), hg1: {Nm.Trie.find(U32, t, b1, h1, j) == Some{x} : Maybe<&2, U32>},
-  hg2: {Nm.Trie.find(U32, t, b2, h2, k) == Some{x} : Maybe<&2, U32>}) -> {j == k : Re.Bs()}:
-  match t hu hg1 hg2:
-    case Nm.Trie.empty{} _ e1 _:
-      K.none.some(U32, {j == k : Re.Bs()}, x, e1)
-    case Nm.Trie.node{+i, +l, v, +lo, +hi} +hu0 hg10 hg20:
-      match v hu0 hg10 hg20:
-        case None{} +hu1 g1 g2:
-          +hd = K.and.l(Trie.disjoint(lo, hi), Trie.unique(lo) && Trie.unique(hi), hu1)
-          +hsub = K.and.r(Trie.disjoint(lo, hi), Trie.unique(lo) && Trie.unique(hi), hu1)
-          +hlo = K.and.l(Trie.unique(lo), Trie.unique(hi), hsub)
-          +hhi = K.and.r(Trie.unique(lo), Trie.unique(hi), hsub)
-          inj.find.node(Nm.Node.has(i, l, h1, j), Nm.Node.has(i, l, h2, k), Nm.Bit.is_zero(b1), Nm.Bit.is_zero(b2),
-            i, l, None{}, lo, hi, b1, h1, j, b2, h2, k, x, {==}, {==}, hd,
-            e => K.none.some(U32, {Trie.no_val(lo, x) == True{} : Bool}, x, e),
-            e => K.none.some(U32, {Trie.no_val(hi, x) == True{} : Bool}, x, e),
-            e1 => e2 => inj.find(lo, U32.shr(b1), h1, j, U32.shr(b2), h2, k, x, hlo, e1, e2),
-            e1 => e2 => inj.find(hi, U32.shr(b1), h1, j, U32.shr(b2), h2, k, x, hhi, e1, e2), g1, g2)
-        case Some{+y} +hu1 g1 g2:
-          +hnlo = K.and.l(Trie.no_val(lo, y), Trie.no_val(hi, y) && (Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi))), hu1)
-          +hr1 = K.and.r(Trie.no_val(lo, y), Trie.no_val(hi, y) && (Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi))), hu1)
-          +hnhi = K.and.l(Trie.no_val(hi, y), Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi)), hr1)
-          +hr2 = K.and.r(Trie.no_val(hi, y), Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi)), hr1)
-          +hd = K.and.l(Trie.disjoint(lo, hi), Trie.unique(lo) && Trie.unique(hi), hr2)
-          +hsub = K.and.r(Trie.disjoint(lo, hi), Trie.unique(lo) && Trie.unique(hi), hr2)
-          +hlo = K.and.l(Trie.unique(lo), Trie.unique(hi), hsub)
-          +hhi = K.and.r(Trie.unique(lo), Trie.unique(hi), hsub)
-          inj.find.node(Nm.Node.has(i, l, h1, j), Nm.Node.has(i, l, h2, k), Nm.Bit.is_zero(b1), Nm.Bit.is_zero(b2),
-            i, l, Some{y}, lo, hi, b1, h1, j, b2, h2, k, x, {==}, {==}, hd,
-            e => (%K.some.inj(U32, y, x, e) : {Trie.no_val(lo, _) == True{} : Bool}; hnlo),
-            e => (%K.some.inj(U32, y, x, e) : {Trie.no_val(hi, _) == True{} : Bool}; hnhi),
-            e1 => e2 => inj.find(lo, U32.shr(b1), h1, j, U32.shr(b2), h2, k, x, hlo, e1, e2),
-            e1 => e2 => inj.find(hi, U32.shr(b1), h1, j, U32.shr(b2), h2, k, x, hhi, e1, e2), g1, g2)
-
-# LAW: Inj implies distinct keys cannot share the same number in t
-def inj.get(+t: Nm.Trie<U32>, +j: Re.Bs(), +k: Re.Bs(), +x: U32,
-  +hu: Inj(t), hj: {Nm.Trie.get(U32, j, t) == Some{x} : Maybe<&2, U32>},
-  hk: {Nm.Trie.get(U32, k, t) == Some{x} : Maybe<&2, U32>}) -> {j == k : Re.Bs()}:
-  inj.find(t, Nm.Name.hash(j), Nm.Name.hash(j), j, Nm.Name.hash(k), Nm.Name.hash(k), k, x, hu,
-    Nmp.to.find(U32, m => {m == Some{x} : Maybe<&2, U32>}, j, t, hj),
-    Nmp.to.find(U32, m => {m == Some{x} : Maybe<&2, U32>}, k, t, hk))
-
-# Eliminators on LabelsOk
-def labels.range(+t: Nm.Trie<U32>, +n: U32, +k: Re.Bs(), +x: U32,
-  hok: LabelsOk(t, n), hg: {Nm.Trie.get(U32, k, t) == Some{x} : Maybe<&2, U32>}) ->
-  K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, n) == True{} : Bool}):
-  (hr, _) = hok
-  range.get(t, n, k, x, hr, hg)
-
-def labels.inj(+t: Nm.Trie<U32>, +n: U32, +j: Re.Bs(), +k: Re.Bs(), +x: U32,
-  hok: LabelsOk(t, n), hj: {Nm.Trie.get(U32, j, t) == Some{x} : Maybe<&2, U32>},
-  hk: {Nm.Trie.get(U32, k, t) == Some{x} : Maybe<&2, U32>}) -> {j == k : Re.Bs()}:
-  (_, (hu, _)) = hok
-  inj.get(t, j, k, x, hu, hj, hk)
-
-def labels.bools(+t: Nm.Trie<U32>, +n: U32, hok: LabelsOk(t, n)) -> Bools(t):
-  (_, (_, hb)) = hok
-  hb
-
-def maybe.eq_u32.some(m: Maybe<&2, U32>, +x: U32, h: {Maybe.eq_u32(m, x) == True{} : Bool}) -> {m == Some{x} : Maybe<&2, U32>}:
-  match m h:
-    case None{} hf:
-      K.ff({None{} == Some{x} : Maybe<&2, U32>}, hf)
-    case Some{+y} heq:
-      Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, y, x, U321.u32.eq(y, x, heq))
-
-def maybe.eq_u32.of(+m: Maybe<&2, U32>, +x: U32, h: {m == Some{x} : Maybe<&2, U32>}) -> {Maybe.eq_u32(m, x) == True{} : Bool}:
-  %Equal.sym(Maybe<&2, U32>, m, Some{x}, h) : {Maybe.eq_u32(_, x) == True{} : Bool}
-  Nmp.u32.refl(x)
-
-def ext.find.if(has: Bool, zero: Bool, +i: U32, +l: Re.Bs(), v: Maybe<&2, U32>, +t1: Nm.Trie<U32>, +t2: Nm.Trie<U32>, +h: U32, +k: Re.Bs(), +x: U32,
-  eh: {Nm.Node.has(i, l, h, k) == has : Bool},
-  -lo: Maybe<&2, U32>, -hi: Maybe<&2, U32>,
-  hv: @+elk: {l == k : Re.Bs()} -> {v == Some{x} : Maybe<&2, U32>} -> {Nm.Trie.get(U32, k, t2) == Some{x} : Maybe<&2, U32>},
-  plo: {lo == Some{x} : Maybe<&2, U32>} -> {Nm.Trie.get(U32, k, t2) == Some{x} : Maybe<&2, U32>},
-  phi: {hi == Some{x} : Maybe<&2, U32>} -> {Nm.Trie.get(U32, k, t2) == Some{x} : Maybe<&2, U32>},
-  hg: {Nm.Find.if(U32, has, zero, v, u => lo, u => hi) == Some{x} : Maybe<&2, U32>}) ->
-  {Nm.Trie.get(U32, k, t2) == Some{x} : Maybe<&2, U32>}:
-  match has zero eh hg:
-    case True{} _ e1 ev:
-      hv(node.has.eq(i, l, h, k, e1))(ev)
-    case False{} True{} _ el:
-      plo(el)
-    case False{} False{} _ er:
-      phi(er)
-
-def ext.find(t: Nm.Trie<U32>, +t1: Nm.Trie<U32>, +t2: Nm.Trie<U32>, +b: U32, +h: U32, +k: Re.Bs(), +x: U32,
-  +hs: {Trie.sub(t, t1, t2) == True{} : Bool}, +hg1: {Nm.Trie.get(U32, k, t1) == Some{x} : Maybe<&2, U32>},
-  hg: {Nm.Trie.find(U32, t, b, h, k) == Some{x} : Maybe<&2, U32>}) ->
-  {Nm.Trie.get(U32, k, t2) == Some{x} : Maybe<&2, U32>}:
-  match t hs hg:
-    case Nm.Trie.empty{} _ e0:
-      K.none.some(U32, {Nm.Trie.get(U32, k, t2) == Some{x} : Maybe<&2, U32>}, x, e0)
-    case Nm.Trie.node{+i, +l, v, +lo, +hi} +hs0 hg0:
-      match v hs0 hg0:
-        case None{} +hs1 g0:
-          ext.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), i, l, None{}, t1, t2, h, k, x, {==},
-            Nm.Trie.find(U32, lo, U32.shr(b), h, k), Nm.Trie.find(U32, hi, U32.shr(b), h, k),
-            _ => e => K.none.some(U32, {Nm.Trie.get(U32, k, t2) == Some{x} : Maybe<&2, U32>}, x, e),
-            e => ext.find(lo, t1, t2, U32.shr(b), h, k, x, K.and.l(Trie.sub(lo, t1, t2), Trie.sub(hi, t1, t2), hs1), hg1, e),
-            e => ext.find(hi, t1, t2, U32.shr(b), h, k, x, K.and.r(Trie.sub(lo, t1, t2), Trie.sub(hi, t1, t2), hs1), hg1, e), g0)
-        case Some{+y} +hs1 g0:
-          +himp = K.and.l(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, l, t1), y)) || Maybe.eq_u32(Nm.Trie.get(U32, l, t2), y),
-            Trie.sub(lo, t1, t2) && Trie.sub(hi, t1, t2), hs1)
-          +hsub = K.and.r(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, l, t1), y)) || Maybe.eq_u32(Nm.Trie.get(U32, l, t2), y),
-            Trie.sub(lo, t1, t2) && Trie.sub(hi, t1, t2), hs1)
-          ext.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), i, l, Some{y}, t1, t2, h, k, x, {==},
-            Nm.Trie.find(U32, lo, U32.shr(b), h, k), Nm.Trie.find(U32, hi, U32.shr(b), h, k),
-            +elk => ev =>
-              +eyx = K.some.inj(U32, y, x, ev)
-              +hg1_l : {Nm.Trie.get(U32, l, t1) == Some{y} : Maybe<&2, U32>} =
-                (%Equal.sym(Re.Bs(), l, k, elk) : {Nm.Trie.get(U32, _, t1) == Some{y} : Maybe<&2, U32>};
-                 %Equal.sym(U32, y, x, eyx) : {Nm.Trie.get(U32, k, t1) == Some{_} : Maybe<&2, U32>}; hg1)
-              +hg2_l : {Nm.Trie.get(U32, l, t2) == Some{y} : Maybe<&2, U32>} =
-                maybe.eq_u32.some(Nm.Trie.get(U32, l, t2), y,
-                  or.excl(Maybe.eq_u32(Nm.Trie.get(U32, l, t1), y), Maybe.eq_u32(Nm.Trie.get(U32, l, t2), y),
-                    himp, maybe.eq_u32.of(Nm.Trie.get(U32, l, t1), y, hg1_l)))
-              (%elk : {Nm.Trie.get(U32, _, t2) == Some{x} : Maybe<&2, U32>};
-               %eyx : {Nm.Trie.get(U32, l, t2) == Some{_} : Maybe<&2, U32>}; hg2_l),
-            e => ext.find(lo, t1, t2, U32.shr(b), h, k, x, K.and.l(Trie.sub(lo, t1, t2), Trie.sub(hi, t1, t2), hsub), hg1, e),
-            e => ext.find(hi, t1, t2, U32.shr(b), h, k, x, K.and.r(Trie.sub(lo, t1, t2), Trie.sub(hi, t1, t2), hsub), hg1, e), g0)
-
-# LAW: Extends preserves every existing key-value entry
-def ext.get(+t1: Nm.Trie<U32>, +t2: Nm.Trie<U32>, +k: Re.Bs(), +x: U32,
-  +hext: Extends(t1, t2), +hg: {Nm.Trie.get(U32, k, t1) == Some{x} : Maybe<&2, U32>}) ->
-  {Nm.Trie.get(U32, k, t2) == Some{x} : Maybe<&2, U32>}:
-  ext.find(t1, t1, t2, Nm.Name.hash(k), Nm.Name.hash(k), k, x, hext, hg,
-    Nmp.to.find(U32, m => {m == Some{x} : Maybe<&2, U32>}, k, t1, hg))
-
-def sub.refl(t: Nm.Trie<U32>, +t1: Nm.Trie<U32>) -> {Trie.sub(t, t1, t1) == True{} : Bool}:
-  match t:
-    case Nm.Trie.empty{}:
-      {==}
-    case Nm.Trie.node{_, +k, v, +lo, +hi}:
-      match v:
-        case None{}:
-          K.and.i(Trie.sub(lo, t1, t1), Trie.sub(hi, t1, t1), sub.refl(lo, t1), sub.refl(hi, t1))
-        case Some{+x}:
-          K.and.i(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x)) || Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x),
-            Trie.sub(lo, t1, t1) && Trie.sub(hi, t1, t1),
-            or.not.self(Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x)),
-            K.and.i(Trie.sub(lo, t1, t1), Trie.sub(hi, t1, t1), sub.refl(lo, t1), sub.refl(hi, t1)))
-
-def ext.refl(+t: Nm.Trie<U32>) -> Extends(t, t):
-  sub.refl(t, t)
-
-def sub.trans.if(b: Bool, +k: Re.Bs(), +x: U32, +t1: Nm.Trie<U32>, +t2: Nm.Trie<U32>, +t3: Nm.Trie<U32>,
-  eb: {Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x) == b : Bool},
-  h12: {Bool.or(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x)), Maybe.eq_u32(Nm.Trie.get(U32, k, t2), x)) == True{} : Bool},
-  +e23: Extends(t2, t3)) ->
-  {Bool.or(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x)), Maybe.eq_u32(Nm.Trie.get(U32, k, t3), x)) == True{} : Bool}:
-  match b eb:
-    case False{} ef:
-      %Equal.sym(Bool, Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x), False{}, ef) :
-        {Bool.or(Bool.not(_), Maybe.eq_u32(Nm.Trie.get(U32, k, t3), x)) == True{} : Bool}
-      {==}
-    case True{} et:
-      +h2 = maybe.eq_u32.some(Nm.Trie.get(U32, k, t2), x,
-        or.excl(Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x), Maybe.eq_u32(Nm.Trie.get(U32, k, t2), x), h12, et))
-      +h3 = ext.get(t2, t3, k, x, e23, h2)
-      or.true.r(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x)), Maybe.eq_u32(Nm.Trie.get(U32, k, t3), x),
-        maybe.eq_u32.of(Nm.Trie.get(U32, k, t3), x, h3))
-
-def sub.trans(t: Nm.Trie<U32>, +t1: Nm.Trie<U32>, +t2: Nm.Trie<U32>, +t3: Nm.Trie<U32>,
-  +hs: {Trie.sub(t, t1, t2) == True{} : Bool}, +e23: Extends(t2, t3)) -> {Trie.sub(t, t1, t3) == True{} : Bool}:
-  match t hs:
-    case Nm.Trie.empty{} _:
-      {==}
-    case Nm.Trie.node{_, +k, v, +lo, +hi} +hs0:
-      match v hs0:
-        case None{} +hs1:
-          K.and.i(Trie.sub(lo, t1, t3), Trie.sub(hi, t1, t3),
-            sub.trans(lo, t1, t2, t3, K.and.l(Trie.sub(lo, t1, t2), Trie.sub(hi, t1, t2), hs1), e23),
-            sub.trans(hi, t1, t2, t3, K.and.r(Trie.sub(lo, t1, t2), Trie.sub(hi, t1, t2), hs1), e23))
-        case Some{+x} +hs1:
-          +h1 = K.and.l(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x)) || Maybe.eq_u32(Nm.Trie.get(U32, k, t2), x),
-            Trie.sub(lo, t1, t2) && Trie.sub(hi, t1, t2), hs1)
-          +hsub = K.and.r(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x)) || Maybe.eq_u32(Nm.Trie.get(U32, k, t2), x),
-            Trie.sub(lo, t1, t2) && Trie.sub(hi, t1, t2), hs1)
-          K.and.i(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x)) || Maybe.eq_u32(Nm.Trie.get(U32, k, t3), x),
-            Trie.sub(lo, t1, t3) && Trie.sub(hi, t1, t3),
-            sub.trans.if(Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x), k, x, t1, t2, t3, {==}, h1, e23),
-            K.and.i(Trie.sub(lo, t1, t3), Trie.sub(hi, t1, t3),
-              sub.trans(lo, t1, t2, t3, K.and.l(Trie.sub(lo, t1, t2), Trie.sub(hi, t1, t2), hsub), e23),
-              sub.trans(hi, t1, t2, t3, K.and.r(Trie.sub(lo, t1, t2), Trie.sub(hi, t1, t2), hsub), e23)))
-
-def ext.trans(+t1: Nm.Trie<U32>, +t2: Nm.Trie<U32>, +t3: Nm.Trie<U32>,
-  +e12: Extends(t1, t2), +e23: Extends(t2, t3)) -> Extends(t1, t3):
-  sub.trans(t1, t1, t2, t3, e12, e23)
-
-# Preservation of Range, Inj, and Extends under Trie.set(k, Some{n}, t)
-# ---------------------------------------------------------------------
-
-def range.mono(t: Nm.Trie<U32>, +n: U32, +m: U32, +hlt: {U32.is_lt(n, m) == True{} : Bool}, +hr: Range(t, n)) -> Range(t, m):
-  match t hr:
-    case Nm.Trie.empty{} _:
-      {==}
-    case Nm.Trie.node{_, _, v, +lo, +hi} +hr0:
-      match v hr0:
-        case None{} +hr1:
-          K.and.i(Trie.in_range(lo, m), Trie.in_range(hi, m),
-            range.mono(lo, n, m, hlt, K.and.l(Trie.in_range(lo, n), Trie.in_range(hi, n), hr1)),
-            range.mono(hi, n, m, hlt, K.and.r(Trie.in_range(lo, n), Trie.in_range(hi, n), hr1)))
-        case Some{+x} +hr1:
-          +hvx = K.and.l(U32.is_lt(63, x) && U32.is_lt(x, n), Trie.in_range(lo, n) && Trie.in_range(hi, n), hr1)
-          +hsub = K.and.r(U32.is_lt(63, x) && U32.is_lt(x, n), Trie.in_range(lo, n) && Trie.in_range(hi, n), hr1)
-          +h63 = K.and.l(U32.is_lt(63, x), U32.is_lt(x, n), hvx)
-          +hxn = K.and.r(U32.is_lt(63, x), U32.is_lt(x, n), hvx)
-          K.and.i(U32.is_lt(63, x) && U32.is_lt(x, m), Trie.in_range(lo, m) && Trie.in_range(hi, m),
-            K.and.i(U32.is_lt(63, x), U32.is_lt(x, m), h63, u32.lt.trans(x, n, m, hxn, hlt)),
-            K.and.i(Trie.in_range(lo, m), Trie.in_range(hi, m),
-              range.mono(lo, n, m, hlt, K.and.l(Trie.in_range(lo, n), Trie.in_range(hi, n), hsub)),
-              range.mono(hi, n, m, hlt, K.and.r(Trie.in_range(lo, n), Trie.in_range(hi, n), hsub))))
-
-def range.no_val(t: Nm.Trie<U32>, +n: U32, +hr: Range(t, n)) -> {Trie.no_val(t, n) == True{} : Bool}:
-  match t hr:
-    case Nm.Trie.empty{} _:
-      {==}
-    case Nm.Trie.node{_, _, v, +lo, +hi} +hr0:
-      match v hr0:
-        case None{} +hr1:
-          K.and.i(Trie.no_val(lo, n), Trie.no_val(hi, n),
-            range.no_val(lo, n, K.and.l(Trie.in_range(lo, n), Trie.in_range(hi, n), hr1)),
-            range.no_val(hi, n, K.and.r(Trie.in_range(lo, n), Trie.in_range(hi, n), hr1)))
-        case Some{+y} +hr1:
-          +hvy = K.and.l(U32.is_lt(63, y) && U32.is_lt(y, n), Trie.in_range(lo, n) && Trie.in_range(hi, n), hr1)
-          +hsub = K.and.r(U32.is_lt(63, y) && U32.is_lt(y, n), Trie.in_range(lo, n) && Trie.in_range(hi, n), hr1)
-          +hyn = K.and.r(U32.is_lt(63, y), U32.is_lt(y, n), hvy)
-          K.and.i(Bool.not(U32.is_eq(n, y)), Trie.no_val(lo, n) && Trie.no_val(hi, n),
-            not.f(U32.is_eq(n, y), u32.lt.ne(y, n, hyn)),
-            K.and.i(Trie.no_val(lo, n), Trie.no_val(hi, n),
-              range.no_val(lo, n, K.and.l(Trie.in_range(lo, n), Trie.in_range(hi, n), hsub)),
-              range.no_val(hi, n, K.and.r(Trie.in_range(lo, n), Trie.in_range(hi, n), hsub))))
-
-def put.if.prop(-P: Nm.Trie<U32> -> Data, has: Bool, zero: Bool,
-  +a: Nm.Trie<U32>, +b: Nm.Trie<U32>, +c: Nm.Trie<U32>,
-  pa: P(a), pb: P(b), pc: P(c)) ->
-  P(Nm.Put.if(U32, has, zero, x => a, x => b, x => c)):
-  match has zero:
-    case True{} _:
-      pa
-    case False{} True{}:
-      pb
-    case False{} False{}:
-      pc
-
-def range.put(t: Nm.Trie<U32>, +b: U32, +h: U32, +k: Re.Bs(), +n: U32, +m: U32,
-  +hv: {Maybe.in_range(Some{n}, m) == True{} : Bool}, +hr: Range(t, m)) ->
-  Range(Nm.Trie.put(U32, t, b, h, k, Some{n}), m):
-  match t hr:
-    case Nm.Trie.empty{} _:
-      K.and.i(Maybe.in_range(Some{n}, m), True{}, hv, {==})
-    case Nm.Trie.node{+i, +j, +u, +lo, +hi} +hr0:
-      +hu = K.and.l(Maybe.in_range(u, m), Trie.in_range(lo, m) && Trie.in_range(hi, m), hr0)
-      +hsub = K.and.r(Maybe.in_range(u, m), Trie.in_range(lo, m) && Trie.in_range(hi, m), hr0)
-      +hlo = K.and.l(Trie.in_range(lo, m), Trie.in_range(hi, m), hsub)
-      +hhi = K.and.r(Trie.in_range(lo, m), Trie.in_range(hi, m), hsub)
-      put.if.prop(s => Range(s, m), Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b),
-        Nm.Trie.node{i, j, Some{n}, lo, hi},
-        Nm.Trie.node{i, j, u, Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi},
-        Nm.Trie.node{i, j, u, lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})},
-        K.and.i(Maybe.in_range(Some{n}, m), Trie.in_range(lo, m) && Trie.in_range(hi, m), hv, hsub),
-        K.and.i(Maybe.in_range(u, m), Trie.in_range(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), m) && Trie.in_range(hi, m),
-          hu, K.and.i(Trie.in_range(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), m), Trie.in_range(hi, m),
-            range.put(lo, U32.shr(b), h, k, n, m, hv, hlo), hhi)),
-        K.and.i(Maybe.in_range(u, m), Trie.in_range(lo, m) && Trie.in_range(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n}), m),
-          hu, K.and.i(Trie.in_range(lo, m), Trie.in_range(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n}), m),
-            hlo, range.put(hi, U32.shr(b), h, k, n, m, hv, hhi))))
-
-def no_val.put(t: Nm.Trie<U32>, +b: U32, +h: U32, +k: Re.Bs(), +n: U32, +x: U32,
-  +hne: {U32.is_eq(x, n) == False{} : Bool}, +hnv: {Trie.no_val(t, x) == True{} : Bool}) ->
-  {Trie.no_val(Nm.Trie.put(U32, t, b, h, k, Some{n}), x) == True{} : Bool}:
-  match t hnv:
-    case Nm.Trie.empty{} _:
-      K.and.i(Bool.not(U32.is_eq(x, n)), True{}, not.f(U32.is_eq(x, n), hne), {==})
-    case Nm.Trie.node{+i, +j, u, +lo, +hi} +hnv0:
-      match u hnv0:
-        case None{} +hn1:
-          +hlo = K.and.l(Trie.no_val(lo, x), Trie.no_val(hi, x), hn1)
-          +hhi = K.and.r(Trie.no_val(lo, x), Trie.no_val(hi, x), hn1)
-          put.if.prop(s => {Trie.no_val(s, x) == True{} : Bool}, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b),
-            Nm.Trie.node{i, j, Some{n}, lo, hi},
-            Nm.Trie.node{i, j, None{}, Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi},
-            Nm.Trie.node{i, j, None{}, lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})},
-            K.and.i(Bool.not(U32.is_eq(x, n)), Trie.no_val(lo, x) && Trie.no_val(hi, x), not.f(U32.is_eq(x, n), hne), hn1),
-            K.and.i(Trie.no_val(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), x), Trie.no_val(hi, x), no_val.put(lo, U32.shr(b), h, k, n, x, hne, hlo), hhi),
-            K.and.i(Trie.no_val(lo, x), Trie.no_val(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n}), x), hlo, no_val.put(hi, U32.shr(b), h, k, n, x, hne, hhi)))
-        case Some{+y} +hn1:
-          +hxy = K.and.l(Bool.not(U32.is_eq(x, y)), Trie.no_val(lo, x) && Trie.no_val(hi, x), hn1)
-          +hsub = K.and.r(Bool.not(U32.is_eq(x, y)), Trie.no_val(lo, x) && Trie.no_val(hi, x), hn1)
-          +hlo = K.and.l(Trie.no_val(lo, x), Trie.no_val(hi, x), hsub)
-          +hhi = K.and.r(Trie.no_val(lo, x), Trie.no_val(hi, x), hsub)
-          put.if.prop(s => {Trie.no_val(s, x) == True{} : Bool}, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b),
-            Nm.Trie.node{i, j, Some{n}, lo, hi},
-            Nm.Trie.node{i, j, Some{y}, Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi},
-            Nm.Trie.node{i, j, Some{y}, lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})},
-            K.and.i(Bool.not(U32.is_eq(x, n)), Trie.no_val(lo, x) && Trie.no_val(hi, x), not.f(U32.is_eq(x, n), hne), hsub),
-            K.and.i(Bool.not(U32.is_eq(x, y)), Trie.no_val(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), x) && Trie.no_val(hi, x),
-              hxy, K.and.i(Trie.no_val(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), x), Trie.no_val(hi, x), no_val.put(lo, U32.shr(b), h, k, n, x, hne, hlo), hhi)),
-            K.and.i(Bool.not(U32.is_eq(x, y)), Trie.no_val(lo, x) && Trie.no_val(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n}), x),
-              hxy, K.and.i(Trie.no_val(lo, x), Trie.no_val(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n}), x), hlo, no_val.put(hi, U32.shr(b), h, k, n, x, hne, hhi))))
-
-def disjoint.put.l(a: Nm.Trie<U32>, +b2: Nm.Trie<U32>, +bb: U32, +h: U32, +k: Re.Bs(), +n: U32,
-  +hd: {Trie.disjoint(a, b2) == True{} : Bool}, +hnv: {Trie.no_val(b2, n) == True{} : Bool}) ->
-  {Trie.disjoint(Nm.Trie.put(U32, a, bb, h, k, Some{n}), b2) == True{} : Bool}:
-  match a hd:
-    case Nm.Trie.empty{} _:
-      K.and.i(Trie.no_val(b2, n), True{}, hnv, {==})
-    case Nm.Trie.node{+i, +j, u, +lo, +hi} +hd0:
-      match u hd0:
-        case None{} +hd1:
-          +hlo = K.and.l(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hd1)
-          +hhi = K.and.r(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hd1)
-          put.if.prop(s => {Trie.disjoint(s, b2) == True{} : Bool}, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(bb),
-            Nm.Trie.node{i, j, Some{n}, lo, hi},
-            Nm.Trie.node{i, j, None{}, Nm.Trie.put(U32, lo, U32.shr(bb), h, k, Some{n}), hi},
-            Nm.Trie.node{i, j, None{}, lo, Nm.Trie.put(U32, hi, U32.shr(bb), h, k, Some{n})},
-            K.and.i(Trie.no_val(b2, n), Trie.disjoint(lo, b2) && Trie.disjoint(hi, b2), hnv, hd1),
-            K.and.i(Trie.disjoint(Nm.Trie.put(U32, lo, U32.shr(bb), h, k, Some{n}), b2), Trie.disjoint(hi, b2), disjoint.put.l(lo, b2, U32.shr(bb), h, k, n, hlo, hnv), hhi),
-            K.and.i(Trie.disjoint(lo, b2), Trie.disjoint(Nm.Trie.put(U32, hi, U32.shr(bb), h, k, Some{n}), b2), hlo, disjoint.put.l(hi, b2, U32.shr(bb), h, k, n, hhi, hnv)))
-        case Some{+y} +hd1:
-          +hy = K.and.l(Trie.no_val(b2, y), Trie.disjoint(lo, b2) && Trie.disjoint(hi, b2), hd1)
-          +hsub = K.and.r(Trie.no_val(b2, y), Trie.disjoint(lo, b2) && Trie.disjoint(hi, b2), hd1)
-          +hlo = K.and.l(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hsub)
-          +hhi = K.and.r(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hsub)
-          put.if.prop(s => {Trie.disjoint(s, b2) == True{} : Bool}, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(bb),
-            Nm.Trie.node{i, j, Some{n}, lo, hi},
-            Nm.Trie.node{i, j, Some{y}, Nm.Trie.put(U32, lo, U32.shr(bb), h, k, Some{n}), hi},
-            Nm.Trie.node{i, j, Some{y}, lo, Nm.Trie.put(U32, hi, U32.shr(bb), h, k, Some{n})},
-            K.and.i(Trie.no_val(b2, n), Trie.disjoint(lo, b2) && Trie.disjoint(hi, b2), hnv, hsub),
-            K.and.i(Trie.no_val(b2, y), Trie.disjoint(Nm.Trie.put(U32, lo, U32.shr(bb), h, k, Some{n}), b2) && Trie.disjoint(hi, b2),
-              hy, K.and.i(Trie.disjoint(Nm.Trie.put(U32, lo, U32.shr(bb), h, k, Some{n}), b2), Trie.disjoint(hi, b2), disjoint.put.l(lo, b2, U32.shr(bb), h, k, n, hlo, hnv), hhi)),
-            K.and.i(Trie.no_val(b2, y), Trie.disjoint(lo, b2) && Trie.disjoint(Nm.Trie.put(U32, hi, U32.shr(bb), h, k, Some{n}), b2),
-              hy, K.and.i(Trie.disjoint(lo, b2), Trie.disjoint(Nm.Trie.put(U32, hi, U32.shr(bb), h, k, Some{n}), b2), hlo, disjoint.put.l(hi, b2, U32.shr(bb), h, k, n, hhi, hnv))))
-
-def disjoint.put.r(a: Nm.Trie<U32>, +b2: Nm.Trie<U32>, +bb: U32, +h: U32, +k: Re.Bs(), +n: U32,
-  +hd: {Trie.disjoint(a, b2) == True{} : Bool}, +hnv: {Trie.no_val(a, n) == True{} : Bool}) ->
-  {Trie.disjoint(a, Nm.Trie.put(U32, b2, bb, h, k, Some{n})) == True{} : Bool}:
-  match a hd hnv:
-    case Nm.Trie.empty{} _ _:
-      {==}
-    case Nm.Trie.node{_, _, u, +lo, +hi} +hd0 +hnv0:
-      match u hd0 hnv0:
-        case None{} +hd1 +hn1:
-          K.and.i(Trie.disjoint(lo, Nm.Trie.put(U32, b2, bb, h, k, Some{n})), Trie.disjoint(hi, Nm.Trie.put(U32, b2, bb, h, k, Some{n})),
-            disjoint.put.r(lo, b2, bb, h, k, n, K.and.l(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hd1), K.and.l(Trie.no_val(lo, n), Trie.no_val(hi, n), hn1)),
-            disjoint.put.r(hi, b2, bb, h, k, n, K.and.r(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hd1), K.and.r(Trie.no_val(lo, n), Trie.no_val(hi, n), hn1)))
-        case Some{+y} +hd1 +hn1:
-          +hy = K.and.l(Trie.no_val(b2, y), Trie.disjoint(lo, b2) && Trie.disjoint(hi, b2), hd1)
-          +hsub = K.and.r(Trie.no_val(b2, y), Trie.disjoint(lo, b2) && Trie.disjoint(hi, b2), hd1)
-          +hny = K.not.t(U32.is_eq(n, y), K.and.l(Bool.not(U32.is_eq(n, y)), Trie.no_val(lo, n) && Trie.no_val(hi, n), hn1))
-          +hnsub = K.and.r(Bool.not(U32.is_eq(n, y)), Trie.no_val(lo, n) && Trie.no_val(hi, n), hn1)
-          K.and.i(Trie.no_val(Nm.Trie.put(U32, b2, bb, h, k, Some{n}), y),
-            Trie.disjoint(lo, Nm.Trie.put(U32, b2, bb, h, k, Some{n})) && Trie.disjoint(hi, Nm.Trie.put(U32, b2, bb, h, k, Some{n})),
-            no_val.put(b2, bb, h, k, n, y, u32.ne.sym(n, y, hny), hy),
-            K.and.i(Trie.disjoint(lo, Nm.Trie.put(U32, b2, bb, h, k, Some{n})), Trie.disjoint(hi, Nm.Trie.put(U32, b2, bb, h, k, Some{n})),
-              disjoint.put.r(lo, b2, bb, h, k, n, K.and.l(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hsub), K.and.l(Trie.no_val(lo, n), Trie.no_val(hi, n), hnsub)),
-              disjoint.put.r(hi, b2, bb, h, k, n, K.and.r(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hsub), K.and.r(Trie.no_val(lo, n), Trie.no_val(hi, n), hnsub))))
-
-def unique.put(t: Nm.Trie<U32>, +b: U32, +h: U32, +k: Re.Bs(), +n: U32,
-  +hu: Inj(t), +hnv: {Trie.no_val(t, n) == True{} : Bool}) ->
-  Inj(Nm.Trie.put(U32, t, b, h, k, Some{n})):
-  match t hu hnv:
-    case Nm.Trie.empty{} _ _:
-      {==}
-    case Nm.Trie.node{+i, +j, u, +lo, +hi} +hu0 +hnv0:
-      match u hu0 hnv0:
-        case None{} +hu1 +hn1:
-          +hd = K.and.l(Trie.disjoint(lo, hi), Trie.unique(lo) && Trie.unique(hi), hu1)
-          +hsub = K.and.r(Trie.disjoint(lo, hi), Trie.unique(lo) && Trie.unique(hi), hu1)
-          +hlo = K.and.l(Trie.unique(lo), Trie.unique(hi), hsub)
-          +hhi = K.and.r(Trie.unique(lo), Trie.unique(hi), hsub)
-          +hnlo = K.and.l(Trie.no_val(lo, n), Trie.no_val(hi, n), hn1)
-          +hnhi = K.and.r(Trie.no_val(lo, n), Trie.no_val(hi, n), hn1)
-          put.if.prop(s => Inj(s), Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b),
-            Nm.Trie.node{i, j, Some{n}, lo, hi},
-            Nm.Trie.node{i, j, None{}, Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi},
-            Nm.Trie.node{i, j, None{}, lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})},
-            K.and.i(Trie.no_val(lo, n), Trie.no_val(hi, n) && (Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi))),
-              hnlo, K.and.i(Trie.no_val(hi, n), Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi)), hnhi, hu1)),
-            K.and.i(Trie.disjoint(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi),
-              Trie.unique(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n})) && Trie.unique(hi),
-              disjoint.put.l(lo, hi, U32.shr(b), h, k, n, hd, hnhi),
-              K.and.i(Trie.unique(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n})), Trie.unique(hi), unique.put(lo, U32.shr(b), h, k, n, hlo, hnlo), hhi)),
-            K.and.i(Trie.disjoint(lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})),
-              Trie.unique(lo) && Trie.unique(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})),
-              disjoint.put.r(lo, hi, U32.shr(b), h, k, n, hd, hnlo),
-              K.and.i(Trie.unique(lo), Trie.unique(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})), hlo, unique.put(hi, U32.shr(b), h, k, n, hhi, hnhi))))
-        case Some{+y} +hu1 +hn1:
-          +hnylo = K.and.l(Trie.no_val(lo, y), Trie.no_val(hi, y) && (Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi))), hu1)
-          +hr1 = K.and.r(Trie.no_val(lo, y), Trie.no_val(hi, y) && (Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi))), hu1)
-          +hnyhi = K.and.l(Trie.no_val(hi, y), Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi)), hr1)
-          +hr2 = K.and.r(Trie.no_val(hi, y), Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi)), hr1)
-          +hd = K.and.l(Trie.disjoint(lo, hi), Trie.unique(lo) && Trie.unique(hi), hr2)
-          +hsub = K.and.r(Trie.disjoint(lo, hi), Trie.unique(lo) && Trie.unique(hi), hr2)
-          +hlo = K.and.l(Trie.unique(lo), Trie.unique(hi), hsub)
-          +hhi = K.and.r(Trie.unique(lo), Trie.unique(hi), hsub)
-          +hny = K.not.t(U32.is_eq(n, y), K.and.l(Bool.not(U32.is_eq(n, y)), Trie.no_val(lo, n) && Trie.no_val(hi, n), hn1))
-          +hnsub = K.and.r(Bool.not(U32.is_eq(n, y)), Trie.no_val(lo, n) && Trie.no_val(hi, n), hn1)
-          +hnlo = K.and.l(Trie.no_val(lo, n), Trie.no_val(hi, n), hnsub)
-          +hnhi = K.and.r(Trie.no_val(lo, n), Trie.no_val(hi, n), hnsub)
-          put.if.prop(s => Inj(s), Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b),
-            Nm.Trie.node{i, j, Some{n}, lo, hi},
-            Nm.Trie.node{i, j, Some{y}, Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi},
-            Nm.Trie.node{i, j, Some{y}, lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})},
-            K.and.i(Trie.no_val(lo, n), Trie.no_val(hi, n) && (Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi))),
-              hnlo, K.and.i(Trie.no_val(hi, n), Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi)), hnhi, hr2)),
-            K.and.i(Trie.no_val(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), y),
-              Trie.no_val(hi, y) && (Trie.disjoint(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi) && (Trie.unique(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n})) && Trie.unique(hi))),
-              no_val.put(lo, U32.shr(b), h, k, n, y, u32.ne.sym(n, y, hny), hnylo),
-              K.and.i(Trie.no_val(hi, y), Trie.disjoint(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi) && (Trie.unique(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n})) && Trie.unique(hi)),
-                hnyhi, K.and.i(Trie.disjoint(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi), Trie.unique(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n})) && Trie.unique(hi),
-                  disjoint.put.l(lo, hi, U32.shr(b), h, k, n, hd, hnhi),
-                  K.and.i(Trie.unique(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n})), Trie.unique(hi), unique.put(lo, U32.shr(b), h, k, n, hlo, hnlo), hhi)))),
-            K.and.i(Trie.no_val(lo, y),
-              Trie.no_val(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n}), y) && (Trie.disjoint(lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})) && (Trie.unique(lo) && Trie.unique(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})))),
-              hnylo, K.and.i(Trie.no_val(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n}), y),
-                Trie.disjoint(lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})) && (Trie.unique(lo) && Trie.unique(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n}))),
-                no_val.put(hi, U32.shr(b), h, k, n, y, u32.ne.sym(n, y, hny), hnyhi),
-                K.and.i(Trie.disjoint(lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})), Trie.unique(lo) && Trie.unique(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})),
-                  disjoint.put.r(lo, hi, U32.shr(b), h, k, n, hd, hnlo),
-                  K.and.i(Trie.unique(lo), Trie.unique(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})), hlo, unique.put(hi, U32.shr(b), h, k, n, hhi, hnhi))))))
-
-def sub.set.none.if(b: Bool, +l: Re.Bs(), +x: U32, +k: Re.Bs(), +n: U32, +t: Nm.Trie<U32>,
-  eb: {Maybe.eq_u32(Nm.Trie.get(U32, l, t), x) == b : Bool},
-  +hnone: {Nm.Trie.get(U32, k, t) == None{} : Maybe<&2, U32>}) ->
-  {Bool.or(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, l, t), x)), Maybe.eq_u32(Nm.Trie.get(U32, l, Nm.Trie.set(U32, k, Some{n}, t)), x)) == True{} : Bool}:
-  match b eb:
-    case False{} ef:
-      %Equal.sym(Bool, Maybe.eq_u32(Nm.Trie.get(U32, l, t), x), False{}, ef) :
-        {Bool.or(Bool.not(_), Maybe.eq_u32(Nm.Trie.get(U32, l, Nm.Trie.set(U32, k, Some{n}, t)), x)) == True{} : Bool}
-      {==}
-    case True{} et:
-      +hl = maybe.eq_u32.some(Nm.Trie.get(U32, l, t), x, et)
-      +hl2 = Equal.trans(Maybe<&2, U32>, Nm.Trie.get(U32, l, Nm.Trie.set(U32, k, Some{n}, t)), Nm.Trie.get(U32, l, t), Some{x},
-        Nmp.get.ne(U32, l, k, Some{n}, t, elk =>
-          K.none.some(U32, Empty, x, Equal.trans(Maybe<&2, U32>, None{}, Nm.Trie.get(U32, k, t), Some{x},
-            Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, k, t), None{}, hnone),
-            (%elk : {Nm.Trie.get(U32, _, t) == Some{x} : Maybe<&2, U32>}; hl)))), hl)
-      or.true.r(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, l, t), x)), Maybe.eq_u32(Nm.Trie.get(U32, l, Nm.Trie.set(U32, k, Some{n}, t)), x),
-        maybe.eq_u32.of(Nm.Trie.get(U32, l, Nm.Trie.set(U32, k, Some{n}, t)), x, hl2))
-
-def sub.set.none(s: Nm.Trie<U32>, +k: Re.Bs(), +n: U32, +t: Nm.Trie<U32>,
-  +hnone: {Nm.Trie.get(U32, k, t) == None{} : Maybe<&2, U32>}) ->
-  {Trie.sub(s, t, Nm.Trie.set(U32, k, Some{n}, t)) == True{} : Bool}:
-  match s:
-    case Nm.Trie.empty{}:
-      {==}
-    case Nm.Trie.node{_, +l, v, +lo, +hi}:
-      match v:
-        case None{}:
-          K.and.i(Trie.sub(lo, t, Nm.Trie.set(U32, k, Some{n}, t)), Trie.sub(hi, t, Nm.Trie.set(U32, k, Some{n}, t)),
-            sub.set.none(lo, k, n, t, hnone), sub.set.none(hi, k, n, t, hnone))
-        case Some{+x}:
-          K.and.i(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, l, t), x)) || Maybe.eq_u32(Nm.Trie.get(U32, l, Nm.Trie.set(U32, k, Some{n}, t)), x),
-            Trie.sub(lo, t, Nm.Trie.set(U32, k, Some{n}, t)) && Trie.sub(hi, t, Nm.Trie.set(U32, k, Some{n}, t)),
-            sub.set.none.if(Maybe.eq_u32(Nm.Trie.get(U32, l, t), x), l, x, k, n, t, {==}, hnone),
-            K.and.i(Trie.sub(lo, t, Nm.Trie.set(U32, k, Some{n}, t)), Trie.sub(hi, t, Nm.Trie.set(U32, k, Some{n}, t)),
-              sub.set.none(lo, k, n, t, hnone), sub.set.none(hi, k, n, t, hnone)))
-
-def ext.set.none(+k: Re.Bs(), +n: U32, +t: Nm.Trie<U32>,
-  +hnone: {Nm.Trie.get(U32, k, t) == None{} : Maybe<&2, U32>}) ->
-  Extends(t, Nm.Trie.set(U32, k, Some{n}, t)):
-  sub.set.none(t, k, n, t, hnone)
-
-# Labels.new
-# ----------
-
-def labels.new.eq() -> {Lk.Labels.new() == Lk.Labels{Nm.Trie.set(U32, Nt.Name.bool(True{}), Some{65}, Nm.Trie.set(U32, Nt.Name.bool(False{}), Some{64}, Nm.Trie.empty{})), 66} : Lk.Labels}:
-  +t1 = Nm.Trie.set(U32, Nt.Name.bool(False{}), Some{64}, Nm.Trie.empty{})
-  +eg : {Nm.Trie.get(U32, Nt.Name.bool(True{}), t1) == None{} : Maybe<&2, U32>} =
-    Nmp.get.other(U32, Nt.Name.bool(True{}), Nt.Name.bool(False{}), Some{64}, Nm.Trie.empty{}, {==})
-  Equal.cong(Maybe<&2, U32>, Lk.Labels, m => Lk.Labels.add(m, Nt.Name.bool(True{}), t1, 65),
-    Nm.Trie.get(U32, Nt.Name.bool(True{}), t1), None{}, eg)
-
-# LAW: Labels.new() has counter 66
-def labels.new.n() -> {Labels.n(Lk.Labels.new()) == 66 : U32}:
-  Equal.cong(Lk.Labels, U32, ls => Labels.n(ls), Lk.Labels.new(),
-    Lk.Labels{Nm.Trie.set(U32, Nt.Name.bool(True{}), Some{65}, Nm.Trie.set(U32, Nt.Name.bool(False{}), Some{64}, Nm.Trie.empty{})), 66},
-    labels.new.eq())
-
-# LAW: Labels.new() satisfies LabelsOk at counter 66
-def labels.new() -> LabelsOk(Lk.Labels.trie(Lk.Labels.new()), 66):
-  +t1 = Nm.Trie.set(U32, Nt.Name.bool(False{}), Some{64}, Nm.Trie.empty{})
-  +t2 = Nm.Trie.set(U32, Nt.Name.bool(True{}), Some{65}, t1)
-  +hr1 : Range(t1, 65) = range.put(Nm.Trie.empty{}, Nm.Name.hash(Nt.Name.bool(False{})), Nm.Name.hash(Nt.Name.bool(False{})), Nt.Name.bool(False{}), 64, 65, {==}, {==})
-  +hu1 : Inj(t1) = unique.put(Nm.Trie.empty{}, Nm.Name.hash(Nt.Name.bool(False{})), Nm.Name.hash(Nt.Name.bool(False{})), Nt.Name.bool(False{}), 64, {==}, {==})
-  +hr2 : Range(t2, 66) = range.put(t1, Nm.Name.hash(Nt.Name.bool(True{})), Nm.Name.hash(Nt.Name.bool(True{})), Nt.Name.bool(True{}), 65, 66, {==}, range.mono(t1, 65, 66, {==}, hr1))
-  +hu2 : Inj(t2) = unique.put(t1, Nm.Name.hash(Nt.Name.bool(True{})), Nm.Name.hash(Nt.Name.bool(True{})), Nt.Name.bool(True{}), 65, hu1, range.no_val(t1, 65, hr1))
-  +hfalse : {Nm.Trie.get(U32, Nt.Name.bool(False{}), t2) == Some{64} : Maybe<&2, U32>} =
-    Equal.trans(Maybe<&2, U32>, Nm.Trie.get(U32, Nt.Name.bool(False{}), t2), Nm.Trie.get(U32, Nt.Name.bool(False{}), t1), Some{64},
-      Nmp.get.other(U32, Nt.Name.bool(False{}), Nt.Name.bool(True{}), Some{65}, t1, {==}),
-      Nmp.get.same(U32, Nt.Name.bool(False{}), Some{64}, Nm.Trie.empty{}))
-  +htrue : {Nm.Trie.get(U32, Nt.Name.bool(True{}), t2) == Some{65} : Maybe<&2, U32>} =
-    Nmp.get.same(U32, Nt.Name.bool(True{}), Some{65}, t1)
-  +et : {Lk.Labels.trie(Lk.Labels.new()) == t2 : Nm.Trie<U32>} =
-    Equal.cong(Lk.Labels, Nm.Trie<U32>, ls => Lk.Labels.trie(ls), Lk.Labels.new(), Lk.Labels{t2, 66}, labels.new.eq())
-  %Equal.sym(Nm.Trie<U32>, Lk.Labels.trie(Lk.Labels.new()), t2, et) : LabelsOk(_, 66)
-  (hr2, (hu2, (hfalse, htrue)))
-
-# Labels.with, Labels.words, Labels.of
-# ------------------------------------
-
-def gt63.of(+n: U32, r: K.P2({U32.is_lt(63, 64) == True{} : Bool}, {U32.is_lt(64, n) == True{} : Bool})) -> {U32.is_lt(63, n) == True{} : Bool}:
-  (_, hlt) = r
-  u32.lt.trans(63, 64, n, {==}, hlt)
-
-def WithRes(+ls1: Lk.Labels, +ls2: Lk.Labels, +k: Re.Bs()) -> Data:
-  K.P2(LabelsOk(Lk.Labels.trie(ls2), Labels.n(ls2)),
-    K.P2(Extends(Lk.Labels.trie(ls1), Lk.Labels.trie(ls2)),
-      K.P2(Has(Lk.Labels.trie(ls2), k),
-        K.P2({Nat.is_le(U32.to_nat(Labels.n(ls1)), U32.to_nat(Labels.n(ls2))) == True{} : Bool},
-             {Nat.is_le(U32.to_nat(Labels.n(ls2)), 1n+U32.to_nat(Labels.n(ls1))) == True{} : Bool}))))
-
-def labels.with.of(old: Maybe<&2, U32>, +k: Re.Bs(), +t: Nm.Trie<U32>, +n: U32,
-  +eold: {Nm.Trie.get(U32, k, t) == old : Maybe<&2, U32>},
-  +hfit: {N.fits(32n, 1n+U32.to_nat(n)) == True{} : Bool},
-  +hok: LabelsOk(t, n)) -> WithRes(Lk.Labels{t, n}, Lk.Labels.add(old, k, t, n), k):
-  match old:
-    case Some{+x}:
-      (hok,
-       (ext.refl(t),
-        ((x, eold),
-         (K.le.refl(U32.to_nat(n)), K.le.succ(U32.to_nat(n), U32.to_nat(n), K.le.refl(U32.to_nat(n)))))))
-    case None{}:
-      (+hr, (+hu, (+hf, +ht))) = hok
-      +h63 = gt63.of(n, range.get(t, n, Nt.Name.bool(False{}), 64, hr, hf))
-      +hlt = u32.lt.inc(n, hfit)
-      +einc = u32.inc.nat(n, hfit)
-      +ext = ext.set.none(k, n, t, eold)
-      +hr2 : Range(Nm.Trie.set(U32, k, Some{n}, t), U32.inc(n)) =
-        range.put(t, Nm.Name.hash(k), Nm.Name.hash(k), k, n, U32.inc(n), K.and.i(U32.is_lt(63, n), U32.is_lt(n, U32.inc(n)), h63, hlt),
-          range.mono(t, n, U32.inc(n), hlt, hr))
-      +hu2 : Inj(Nm.Trie.set(U32, k, Some{n}, t)) =
-        unique.put(t, Nm.Name.hash(k), Nm.Name.hash(k), k, n, hu, range.no_val(t, n, hr))
-      +hb2 : Bools(Nm.Trie.set(U32, k, Some{n}, t)) =
-        (ext.get(t, Nm.Trie.set(U32, k, Some{n}, t), Nt.Name.bool(False{}), 64, ext, hf),
-         ext.get(t, Nm.Trie.set(U32, k, Some{n}, t), Nt.Name.bool(True{}), 65, ext, ht))
-      ((hr2, (hu2, hb2)),
-       (ext,
-        ((n, Nmp.get.same(U32, k, Some{n}, t)),
-         ((%Equal.sym(Nat, U32.to_nat(U32.inc(n)), 1n+U32.to_nat(n), einc) : {Nat.is_le(U32.to_nat(n), _) == True{} : Bool};
-           K.le.succ(U32.to_nat(n), U32.to_nat(n), K.le.refl(U32.to_nat(n)))),
-          (%Equal.sym(Nat, U32.to_nat(U32.inc(n)), 1n+U32.to_nat(n), einc) : {Nat.is_le(_, 1n+U32.to_nat(n)) == True{} : Bool};
-           K.le.refl(1n+U32.to_nat(n)))))))
-
-# LAW: Labels.with preserves LabelsOk, extends the trie, and registers k
-def labels.with(ls: Lk.Labels, +k: Re.Bs(),
-  +hfit: {N.fits(32n, 1n+U32.to_nat(Labels.n(ls))) == True{} : Bool},
-  +hok: LabelsOk(Lk.Labels.trie(ls), Labels.n(ls))) -> WithRes(ls, Lk.Labels.with(ls, k), k):
-  match ls hok:
-    case Lk.Labels{+t, +n} +hok0:
-      labels.with.of(Nm.Trie.get(U32, k, t), k, t, n, {==}, hfit, hok0)
-
-def WordsRes(+ws: List<&2, Cd.Word32>, +ls1: Lk.Labels, +ls2: Lk.Labels) -> Data:
-  K.P2(LabelsOk(Lk.Labels.trie(ls2), Labels.n(ls2)),
-    K.P2(Extends(Lk.Labels.trie(ls1), Lk.Labels.trie(ls2)),
-      K.P2(WordsHas(ws, Lk.Labels.trie(ls2)),
-        K.P2({Nat.is_le(U32.to_nat(Labels.n(ls1)), U32.to_nat(Labels.n(ls2))) == True{} : Bool},
-             {Nat.is_le(U32.to_nat(Labels.n(ls2)), Nat.add(U32.to_nat(Labels.n(ls1)), List.length(&2, Cd.Word32, ws))) == True{} : Bool}))))
-
-def words.has.ext(ws: List<&2, Cd.Word32>, +t1: Nm.Trie<U32>, +t2: Nm.Trie<U32>, +ext: Extends(t1, t2), h: WordsHas(ws, t1)) -> WordsHas(ws, t2):
-  match ws h:
-    case Nil{} _:
-      Unit{}
-    case Con{Cd.Word32.label{+k}, +rest} Tuple{Tuple{+x, hx}, more}:
-      ((x, ext.get(t1, t2, k, x, ext, hx)), words.has.ext(rest, t1, t2, ext, more))
-    case Con{Cd.Word32.high{+k, _}, +rest} Tuple{Tuple{+x, hx}, more}:
-      ((x, ext.get(t1, t2, k, x, ext, hx)), words.has.ext(rest, t1, t2, ext, more))
-    case Con{Cd.Word32.k{_}, +rest} more:
-      words.has.ext(rest, t1, t2, ext, more)
-    case Con{Cd.Word32.fn{_}, +rest} more:
-      words.has.ext(rest, t1, t2, ext, more)
-
-def bodies.has.ext(bs: List<&2, Cd.Body>, +t1: Nm.Trie<U32>, +t2: Nm.Trie<U32>, +ext: Extends(t1, t2), h: BodiesHas(bs, t1)) -> BodiesHas(bs, t2):
-  match bs h:
-    case Nil{} _:
-      Unit{}
-    case Con{Cd.Body{_, _, _, +ws}, +rest} Tuple{hw, more}:
-      (words.has.ext(ws, t1, t2, ext, hw), bodies.has.ext(rest, t1, t2, ext, more))
-
-def le.add.r(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, c), Nat.add(b, c)) == True{} : Bool}:
-  %K.add.comm(c, a) : {Nat.is_le(_, Nat.add(b, c)) == True{} : Bool}
-  %K.add.comm(c, b) : {Nat.is_le(Nat.add(c, a), _) == True{} : Bool}
-  K.le.mono(c, a, b, h)
-
-def le.succ.add(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(a, b), Nat.add(a, 1n+b)) == True{} : Bool}:
-  %Equal.sym(Nat, Nat.add(a, 1n+b), 1n+Nat.add(a, b), K.add.succ(a, b)) : {Nat.is_le(Nat.add(a, b), _) == True{} : Bool}
-  K.le.succ(Nat.add(a, b), Nat.add(a, b), K.le.refl(Nat.add(a, b)))
-
-def labels.words.join(+k: Re.Bs(), +rest: List<&2, Cd.Word32>, +ls: Lk.Labels,
-  +x: U32, hx: {Nm.Trie.get(U32, k, Lk.Labels.trie(Lk.Labels.with(ls, k))) == Some{x} : Maybe<&2, U32>},
-  +ext1: Extends(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.with(ls, k))),
-  le1: {Nat.is_le(U32.to_nat(Labels.n(ls)), U32.to_nat(Labels.n(Lk.Labels.with(ls, k)))) == True{} : Bool},
-  hbound: {Nat.is_le(Nat.add(U32.to_nat(Labels.n(Lk.Labels.with(ls, k))), List.length(&2, Cd.Word32, rest)), Nat.add(U32.to_nat(Labels.n(ls)), 1n+List.length(&2, Cd.Word32, rest))) == True{} : Bool},
-  s2: WordsRes(rest, Lk.Labels.with(ls, k), Lk.Labels.words(rest, Lk.Labels.with(ls, k)))) ->
-  K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.words(rest, Lk.Labels.with(ls, k))), Labels.n(Lk.Labels.words(rest, Lk.Labels.with(ls, k)))),
-    K.P2(Extends(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.words(rest, Lk.Labels.with(ls, k)))),
-      K.P2(K.P2(Has(Lk.Labels.trie(Lk.Labels.words(rest, Lk.Labels.with(ls, k))), k), WordsHas(rest, Lk.Labels.trie(Lk.Labels.words(rest, Lk.Labels.with(ls, k))))),
-        K.P2({Nat.is_le(U32.to_nat(Labels.n(ls)), U32.to_nat(Labels.n(Lk.Labels.words(rest, Lk.Labels.with(ls, k))))) == True{} : Bool},
-             {Nat.is_le(U32.to_nat(Labels.n(Lk.Labels.words(rest, Lk.Labels.with(ls, k)))), Nat.add(U32.to_nat(Labels.n(ls)), 1n+List.length(&2, Cd.Word32, rest))) == True{} : Bool})))):
-  (hok2, (+ext2, (hw2, (le2, up2)))) = s2
-  (hok2,
-   (ext.trans(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.with(ls, k)), Lk.Labels.trie(Lk.Labels.words(rest, Lk.Labels.with(ls, k))), ext1, ext2),
-    (((x, ext.get(Lk.Labels.trie(Lk.Labels.with(ls, k)), Lk.Labels.trie(Lk.Labels.words(rest, Lk.Labels.with(ls, k))), k, x, ext2, hx)), hw2),
-     (K.le.trans(U32.to_nat(Labels.n(ls)), U32.to_nat(Labels.n(Lk.Labels.with(ls, k))), U32.to_nat(Labels.n(Lk.Labels.words(rest, Lk.Labels.with(ls, k)))), le1, le2),
-      K.le.trans(U32.to_nat(Labels.n(Lk.Labels.words(rest, Lk.Labels.with(ls, k)))),
-        Nat.add(U32.to_nat(Labels.n(Lk.Labels.with(ls, k))), List.length(&2, Cd.Word32, rest)),
-        Nat.add(U32.to_nat(Labels.n(ls)), 1n+List.length(&2, Cd.Word32, rest)), up2, hbound)))))
-
-def labels.words.with(+k: Re.Bs(), +rest: List<&2, Cd.Word32>, +ls: Lk.Labels,
-  +hfit: {N.fits(32n, Nat.add(U32.to_nat(Labels.n(ls)), 1n+List.length(&2, Cd.Word32, rest))) == True{} : Bool},
-  s1: WithRes(ls, Lk.Labels.with(ls, k), k),
-  go: @+hfit1: {N.fits(32n, Nat.add(U32.to_nat(Labels.n(Lk.Labels.with(ls, k))), List.length(&2, Cd.Word32, rest))) == True{} : Bool} ->
-    @+hok1: LabelsOk(Lk.Labels.trie(Lk.Labels.with(ls, k)), Labels.n(Lk.Labels.with(ls, k))) ->
-    WordsRes(rest, Lk.Labels.with(ls, k), Lk.Labels.words(rest, Lk.Labels.with(ls, k)))) ->
-  K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.words(rest, Lk.Labels.with(ls, k))), Labels.n(Lk.Labels.words(rest, Lk.Labels.with(ls, k)))),
-    K.P2(Extends(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.words(rest, Lk.Labels.with(ls, k)))),
-      K.P2(K.P2(Has(Lk.Labels.trie(Lk.Labels.words(rest, Lk.Labels.with(ls, k))), k), WordsHas(rest, Lk.Labels.trie(Lk.Labels.words(rest, Lk.Labels.with(ls, k))))),
-        K.P2({Nat.is_le(U32.to_nat(Labels.n(ls)), U32.to_nat(Labels.n(Lk.Labels.words(rest, Lk.Labels.with(ls, k))))) == True{} : Bool},
-             {Nat.is_le(U32.to_nat(Labels.n(Lk.Labels.words(rest, Lk.Labels.with(ls, k)))), Nat.add(U32.to_nat(Labels.n(ls)), 1n+List.length(&2, Cd.Word32, rest))) == True{} : Bool})))):
-  (+hok1, (+ext1, ((+x, hx), (le1, up1)))) = s1
-  +hbound : {Nat.is_le(Nat.add(U32.to_nat(Labels.n(Lk.Labels.with(ls, k))), List.length(&2, Cd.Word32, rest)), Nat.add(U32.to_nat(Labels.n(ls)), 1n+List.length(&2, Cd.Word32, rest))) == True{} : Bool} =
-    (%Equal.sym(Nat, Nat.add(U32.to_nat(Labels.n(ls)), 1n+List.length(&2, Cd.Word32, rest)), 1n+Nat.add(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, rest)),
-       K.add.succ(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, rest))) :
-       {Nat.is_le(Nat.add(U32.to_nat(Labels.n(Lk.Labels.with(ls, k))), List.length(&2, Cd.Word32, rest)), _) == True{} : Bool};
-     le.add.r(U32.to_nat(Labels.n(Lk.Labels.with(ls, k))), 1n+U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, rest), up1))
-  +hfit1 = N.fits.le(32n, Nat.add(U32.to_nat(Labels.n(Lk.Labels.with(ls, k))), List.length(&2, Cd.Word32, rest)),
-    Nat.add(U32.to_nat(Labels.n(ls)), 1n+List.length(&2, Cd.Word32, rest)), hbound, hfit)
-  labels.words.join(k, rest, ls, x, hx, ext1, le1, hbound, go(hfit1)(hok1))
-
-def labels.words.skip(+rest: List<&2, Cd.Word32>, +ls: Lk.Labels,
-  s: WordsRes(rest, ls, Lk.Labels.words(rest, ls))) ->
-  K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.words(rest, ls)), Labels.n(Lk.Labels.words(rest, ls))),
-    K.P2(Extends(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.words(rest, ls))),
-      K.P2(WordsHas(rest, Lk.Labels.trie(Lk.Labels.words(rest, ls))),
-        K.P2({Nat.is_le(U32.to_nat(Labels.n(ls)), U32.to_nat(Labels.n(Lk.Labels.words(rest, ls)))) == True{} : Bool},
-             {Nat.is_le(U32.to_nat(Labels.n(Lk.Labels.words(rest, ls))), Nat.add(U32.to_nat(Labels.n(ls)), 1n+List.length(&2, Cd.Word32, rest))) == True{} : Bool})))):
-  (hok, (ext, (hw, (le, up)))) = s
-  (hok, (ext, (hw, (le, K.le.trans(U32.to_nat(Labels.n(Lk.Labels.words(rest, ls))),
-    Nat.add(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, rest)),
-    Nat.add(U32.to_nat(Labels.n(ls)), 1n+List.length(&2, Cd.Word32, rest)),
-    up, le.succ.add(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, rest)))))))
-
-def fits.one(+a: Nat, +b: Nat, h: {N.fits(32n, Nat.add(a, 1n+b)) == True{} : Bool}) -> {N.fits(32n, 1n+a) == True{} : Bool}:
-  +he : {Nat.is_le(1n+a, Nat.add(a, 1n+b)) == True{} : Bool} =
-    (%Equal.sym(Nat, Nat.add(a, 1n+b), 1n+Nat.add(a, b), K.add.succ(a, b)) : {Nat.is_le(1n+a, _) == True{} : Bool};
-     K.le.both(a, Nat.add(a, b), K.le.add(a, b)))
-  N.fits.le(32n, 1n+a, Nat.add(a, 1n+b), he, h)
-
-# LAW: Labels.words preserves LabelsOk, extends the trie, and registers every label in ws
-def labels.words(ws: List<&2, Cd.Word32>, +ls: Lk.Labels,
-  +hfit: {N.fits(32n, Nat.add(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, ws))) == True{} : Bool},
-  +hok: LabelsOk(Lk.Labels.trie(ls), Labels.n(ls))) -> WordsRes(ws, ls, Lk.Labels.words(ws, ls)):
+def words.labels.go(ws: List<&2, Cd.Word32>, +r: Lc.Ops(), +rest_b: List<&2, Cd.Body>, +ps: Pl.Places,
+  +f: Ll.Few(Lc.Run(Bodies.ops(rest_b, Words.ops(ws, r))))) ->
+  WordsLabels(ws, Re.Nums{ps, Lc.Run(Bodies.ops(rest_b, Words.ops(ws, r)))}):
   match ws:
     case Nil{}:
-      (hok,
-       (ext.refl(Lk.Labels.trie(ls)),
-        (Unit{},
-         (K.le.refl(U32.to_nat(Labels.n(ls))), K.le.add(U32.to_nat(Labels.n(ls)), 0n)))))
+      Unit{}
     case Con{Cd.Word32.label{+k}, +rest}:
-      +hfit0 = fits.one(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, rest), hfit)
-      labels.words.with(k, rest, ls, hfit, labels.with(ls, k, hfit0, hok),
-        +hfit1 => +hok1 => labels.words(rest, Lk.Labels.with(ls, k), hfit1, hok1))
+      (label.of.is(ps, Bodies.ops(rest_b, Words.ops(rest, Con{Lc.Op.more{k}, r})), k, f,
+         bodies.ops.keep(rest_b, Words.ops(rest, Con{Lc.Op.more{k}, r}), k,
+           words.ops.keep(rest, Con{Lc.Op.more{k}, r}, k, ops.more.here(k, r)))),
+       words.labels.go(rest, Con{Lc.Op.more{k}, r}, rest_b, ps, f))
     case Con{Cd.Word32.high{+k, _}, +rest}:
-      +hfit0 = fits.one(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, rest), hfit)
-      labels.words.with(k, rest, ls, hfit, labels.with(ls, k, hfit0, hok),
-        +hfit1 => +hok1 => labels.words(rest, Lk.Labels.with(ls, k), hfit1, hok1))
+      (label.of.is(ps, Bodies.ops(rest_b, Words.ops(rest, Con{Lc.Op.more{k}, r})), k, f,
+         bodies.ops.keep(rest_b, Words.ops(rest, Con{Lc.Op.more{k}, r}), k,
+           words.ops.keep(rest, Con{Lc.Op.more{k}, r}, k, ops.more.here(k, r)))),
+       words.labels.go(rest, Con{Lc.Op.more{k}, r}, rest_b, ps, f))
     case Con{Cd.Word32.k{_}, +rest}:
-      +hfit1 = N.fits.le(32n, Nat.add(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, rest)),
-        Nat.add(U32.to_nat(Labels.n(ls)), 1n+List.length(&2, Cd.Word32, rest)),
-        le.succ.add(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, rest)), hfit)
-      labels.words.skip(rest, ls, labels.words(rest, ls, hfit1, hok))
+      words.labels.go(rest, r, rest_b, ps, f)
     case Con{Cd.Word32.fn{_}, +rest}:
-      +hfit1 = N.fits.le(32n, Nat.add(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, rest)),
-        Nat.add(U32.to_nat(Labels.n(ls)), 1n+List.length(&2, Cd.Word32, rest)),
-        le.succ.add(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, rest)), hfit)
-      labels.words.skip(rest, ls, labels.words(rest, ls, hfit1, hok))
+      words.labels.go(rest, r, rest_b, ps, f)
 
-def BodiesRes(+bs: List<&2, Cd.Body>, +ls1: Lk.Labels, +ls2: Lk.Labels) -> Data:
-  K.P2(LabelsOk(Lk.Labels.trie(ls2), Labels.n(ls2)),
-    K.P2(Extends(Lk.Labels.trie(ls1), Lk.Labels.trie(ls2)),
-      K.P2(BodiesHas(bs, Lk.Labels.trie(ls2)),
-        K.P2({Nat.is_le(U32.to_nat(Labels.n(ls1)), U32.to_nat(Labels.n(ls2))) == True{} : Bool},
-             {Nat.is_le(U32.to_nat(Labels.n(ls2)), Nat.add(U32.to_nat(Labels.n(ls1)), Bodies.words_len(bs))) == True{} : Bool}))))
-
-def labels.of.join(+ws: List<&2, Cd.Word32>, +rest: List<&2, Cd.Body>, +ls: Lk.Labels,
-  +ext1: Extends(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.words(ws, ls))),
-  hw1: WordsHas(ws, Lk.Labels.trie(Lk.Labels.words(ws, ls))),
-  le1: {Nat.is_le(U32.to_nat(Labels.n(ls)), U32.to_nat(Labels.n(Lk.Labels.words(ws, ls)))) == True{} : Bool},
-  hbound: {Nat.is_le(Nat.add(U32.to_nat(Labels.n(Lk.Labels.words(ws, ls))), Bodies.words_len(rest)), Nat.add(U32.to_nat(Labels.n(ls)), Nat.add(List.length(&2, Cd.Word32, ws), Bodies.words_len(rest)))) == True{} : Bool},
-  s2: BodiesRes(rest, Lk.Labels.words(ws, ls), Lk.Labels.of(rest, Lk.Labels.words(ws, ls)))) ->
-  K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.of(rest, Lk.Labels.words(ws, ls))), Labels.n(Lk.Labels.of(rest, Lk.Labels.words(ws, ls)))),
-    K.P2(Extends(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.of(rest, Lk.Labels.words(ws, ls)))),
-      K.P2(K.P2(WordsHas(ws, Lk.Labels.trie(Lk.Labels.of(rest, Lk.Labels.words(ws, ls)))), BodiesHas(rest, Lk.Labels.trie(Lk.Labels.of(rest, Lk.Labels.words(ws, ls))))),
-        K.P2({Nat.is_le(U32.to_nat(Labels.n(ls)), U32.to_nat(Labels.n(Lk.Labels.of(rest, Lk.Labels.words(ws, ls))))) == True{} : Bool},
-             {Nat.is_le(U32.to_nat(Labels.n(Lk.Labels.of(rest, Lk.Labels.words(ws, ls)))), Nat.add(U32.to_nat(Labels.n(ls)), Nat.add(List.length(&2, Cd.Word32, ws), Bodies.words_len(rest)))) == True{} : Bool})))):
-  (hok2, (+ext2, (hb2, (le2, up2)))) = s2
-  (hok2,
-   (ext.trans(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.words(ws, ls)), Lk.Labels.trie(Lk.Labels.of(rest, Lk.Labels.words(ws, ls))), ext1, ext2),
-    ((words.has.ext(ws, Lk.Labels.trie(Lk.Labels.words(ws, ls)), Lk.Labels.trie(Lk.Labels.of(rest, Lk.Labels.words(ws, ls))), ext2, hw1), hb2),
-     (K.le.trans(U32.to_nat(Labels.n(ls)), U32.to_nat(Labels.n(Lk.Labels.words(ws, ls))), U32.to_nat(Labels.n(Lk.Labels.of(rest, Lk.Labels.words(ws, ls)))), le1, le2),
-      K.le.trans(U32.to_nat(Labels.n(Lk.Labels.of(rest, Lk.Labels.words(ws, ls)))),
-        Nat.add(U32.to_nat(Labels.n(Lk.Labels.words(ws, ls))), Bodies.words_len(rest)),
-        Nat.add(U32.to_nat(Labels.n(ls)), Nat.add(List.length(&2, Cd.Word32, ws), Bodies.words_len(rest))), up2, hbound)))))
-
-def labels.of.step(+ws: List<&2, Cd.Word32>, +rest: List<&2, Cd.Body>, +ls: Lk.Labels,
-  +hfit: {N.fits(32n, Nat.add(U32.to_nat(Labels.n(ls)), Nat.add(List.length(&2, Cd.Word32, ws), Bodies.words_len(rest)))) == True{} : Bool},
-  s1: WordsRes(ws, ls, Lk.Labels.words(ws, ls)),
-  go: @+hfit1: {N.fits(32n, Nat.add(U32.to_nat(Labels.n(Lk.Labels.words(ws, ls))), Bodies.words_len(rest))) == True{} : Bool} ->
-    @+hok1: LabelsOk(Lk.Labels.trie(Lk.Labels.words(ws, ls)), Labels.n(Lk.Labels.words(ws, ls))) ->
-    BodiesRes(rest, Lk.Labels.words(ws, ls), Lk.Labels.of(rest, Lk.Labels.words(ws, ls)))) ->
-  K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.of(rest, Lk.Labels.words(ws, ls))), Labels.n(Lk.Labels.of(rest, Lk.Labels.words(ws, ls)))),
-    K.P2(Extends(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.of(rest, Lk.Labels.words(ws, ls)))),
-      K.P2(K.P2(WordsHas(ws, Lk.Labels.trie(Lk.Labels.of(rest, Lk.Labels.words(ws, ls)))), BodiesHas(rest, Lk.Labels.trie(Lk.Labels.of(rest, Lk.Labels.words(ws, ls))))),
-        K.P2({Nat.is_le(U32.to_nat(Labels.n(ls)), U32.to_nat(Labels.n(Lk.Labels.of(rest, Lk.Labels.words(ws, ls))))) == True{} : Bool},
-             {Nat.is_le(U32.to_nat(Labels.n(Lk.Labels.of(rest, Lk.Labels.words(ws, ls)))), Nat.add(U32.to_nat(Labels.n(ls)), Nat.add(List.length(&2, Cd.Word32, ws), Bodies.words_len(rest)))) == True{} : Bool})))):
-  (+hok1, (+ext1, (hw1, (le1, up1)))) = s1
-  +hbound : {Nat.is_le(Nat.add(U32.to_nat(Labels.n(Lk.Labels.words(ws, ls))), Bodies.words_len(rest)),
-    Nat.add(U32.to_nat(Labels.n(ls)), Nat.add(List.length(&2, Cd.Word32, ws), Bodies.words_len(rest)))) == True{} : Bool} =
-    (%K.add.assoc(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, ws), Bodies.words_len(rest)) :
-      {Nat.is_le(Nat.add(U32.to_nat(Labels.n(Lk.Labels.words(ws, ls))), Bodies.words_len(rest)), _) == True{} : Bool};
-     le.add.r(U32.to_nat(Labels.n(Lk.Labels.words(ws, ls))), Nat.add(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, ws)), Bodies.words_len(rest), up1))
-  +hfit1 = N.fits.le(32n, Nat.add(U32.to_nat(Labels.n(Lk.Labels.words(ws, ls))), Bodies.words_len(rest)),
-    Nat.add(U32.to_nat(Labels.n(ls)), Nat.add(List.length(&2, Cd.Word32, ws), Bodies.words_len(rest))), hbound, hfit)
-  labels.of.join(ws, rest, ls, ext1, hw1, le1, hbound, go(hfit1)(hok1))
-
-# LAW: Labels.of preserves LabelsOk, extends the trie, and registers every label in bs
-def labels.of(bs: List<&2, Cd.Body>, +ls: Lk.Labels,
-  +hfit: {N.fits(32n, Nat.add(U32.to_nat(Labels.n(ls)), Bodies.words_len(bs))) == True{} : Bool},
-  +hok: LabelsOk(Lk.Labels.trie(ls), Labels.n(ls))) -> BodiesRes(bs, ls, Lk.Labels.of(bs, ls)):
+def bodies.labels.go(bs: List<&2, Cd.Body>, +r: Lc.Ops(), +ps: Pl.Places,
+  +f: Ll.Few(Lc.Run(Bodies.ops(bs, r)))) ->
+  BodiesLabels(bs, Re.Nums{ps, Lc.Run(Bodies.ops(bs, r))}):
   match bs:
     case Nil{}:
-      (hok,
-       (ext.refl(Lk.Labels.trie(ls)),
-        (Unit{},
-         (K.le.refl(U32.to_nat(Labels.n(ls))), K.le.add(U32.to_nat(Labels.n(ls)), 0n)))))
+      Unit{}
     case Con{Cd.Body{_, _, _, +ws}, +rest}:
-      +hfit0 = N.fits.le(32n, Nat.add(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, ws)),
-        Nat.add(U32.to_nat(Labels.n(ls)), Nat.add(List.length(&2, Cd.Word32, ws), Bodies.words_len(rest))),
-        K.le.mono(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, ws), Nat.add(List.length(&2, Cd.Word32, ws), Bodies.words_len(rest)),
-          K.le.add(List.length(&2, Cd.Word32, ws), Bodies.words_len(rest))), hfit)
-      labels.of.step(ws, rest, ls, hfit, labels.words(ws, ls, hfit0, hok),
-        +hfit1 => +hok1 => labels.of(rest, Lk.Labels.words(ws, ls), hfit1, hok1))
+      (words.labels.go(ws, r, rest, ps, f), bodies.labels.go(rest, Words.ops(ws, r), ps, f))
 
-# Converting Has + Labels.fit into Re.Label
-# -----------------------------------------
+# LAW: Labels.of starting from Lb.Labels.none() satisfies LabelsOk and BodiesLabels when Labels.fit holds
+def labels.program(+bs: List<&2, Cd.Body>, +ps: Pl.Places,
+  +hres: {Lk.Labels.fit(Lk.Labels.of(bs, Lb.Labels.none())) == True{} : Bool}) ->
+  K.P2(LabelsOk(Lk.Labels.of(bs, Lb.Labels.none())),
+    BodiesLabels(bs, Re.Nums{ps, Lk.Labels.of(bs, Lb.Labels.none())})):
+  +ls = Lk.Labels.of(bs, Lb.Labels.none())
+  +os = Bodies.ops(bs, Nil{})
+  +erun : {ls == Lc.Run(os) : Lb.Labels} = labels.of.run(bs, Nil{})
+  +hf : Ll.Few(ls) = labels.fit.few(ls, hres)
+  +hfr : Ll.Few(Lc.Run(os)) = (%erun : Ll.Few(_); hf)
+  ((os, (erun, hf)),
+   (%Equal.sym(Lb.Labels, ls, Lc.Run(os), erun) : BodiesLabels(bs, Re.Nums{ps, _}); bodies.labels.go(bs, Nil{}, ps, hfr)))
 
-def labels.fit.lt(ls: Lk.Labels, h: {Lk.Labels.fit(ls) == True{} : Bool}) -> {U32.is_lt(Labels.n(ls), 16777216) == True{} : Bool}:
-  match ls h:
-    case Lk.Labels{_, _} hf:
-      hf
+# Pigeonhole bound on Lb.Labels.others (for Build/proofs/{plain_labs,status}.bend)
+# --------------------------------------------------------------------------------
 
-def label.of.range(+ps: Nm.Trie<U32>, +ls: Lk.Labels, +k: Re.Bs(), +x: U32,
-  hfit: {Lk.Labels.fit(ls) == True{} : Bool}, hx: {Nm.Trie.get(U32, k, Lk.Labels.trie(ls)) == Some{x} : Maybe<&2, U32>},
-  r: K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, Labels.n(ls)) == True{} : Bool})) ->
-  Re.Label(Re.Nums{ps, Lk.Labels.trie(ls)}, k):
-  (h63, hlt) = r
-  (x, (hx, (h63, u32.lt.trans(x, Labels.n(ls), 16777216, hlt, labels.fit.lt(ls, hfit)))))
+def Name.has(xs: Lc.Names(), +k: Re.Bs()) -> Bool:
+  match xs:
+    case Nil{}:
+      False{}
+    case Con{x, rest}:
+      Bool.or(Sd.Name.is_eq(x, k), Name.has(rest, k))
 
-def label.of(+ps: Nm.Trie<U32>, +ls: Lk.Labels, +k: Re.Bs(),
-  hfit: {Lk.Labels.fit(ls) == True{} : Bool}, +hr: Range(Lk.Labels.trie(ls), Labels.n(ls)), hh: Has(Lk.Labels.trie(ls), k)) ->
-  Re.Label(Re.Nums{ps, Lk.Labels.trie(ls)}, k):
-  (+x, +hx) = hh
-  label.of.range(ps, ls, k, x, hfit, hx, range.get(Lk.Labels.trie(ls), Labels.n(ls), k, x, hr, hx))
+def Name.rem(xs: Lc.Names(), +k: Re.Bs()) -> Lc.Names():
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{+x, +rest}:
+      Bool.pick(Lc.Names(), Sd.Name.is_eq(x, k), Name.rem(rest, k), Con{x, Name.rem(rest, k)})
 
-def words.labels.of(ws: List<&2, Cd.Word32>, +ps: Nm.Trie<U32>, +ls: Lk.Labels,
-  +hfit: {Lk.Labels.fit(ls) == True{} : Bool}, +hr: Range(Lk.Labels.trie(ls), Labels.n(ls)), h: WordsHas(ws, Lk.Labels.trie(ls))) ->
-  WordsLabels(ws, Re.Nums{ps, Lk.Labels.trie(ls)}):
-  match ws h:
+def rem.len.if(b: Bool, +x: Re.Bs(), +rest: Lc.Names(), +k: Re.Bs(), ih: {Nat.is_le(Ll.Len(Name.rem(rest, k)), Ll.Len(rest)) == True{} : Bool}) ->
+  {Nat.is_le(Ll.Len(Bool.pick(Lc.Names(), b, Name.rem(rest, k), Con{x, Name.rem(rest, k)})), 1n+Ll.Len(rest)) == True{} : Bool}:
+  match b:
+    case True{}:
+      K.le.succ(Ll.Len(Name.rem(rest, k)), Ll.Len(rest), ih)
+    case False{}:
+      ih
+
+def rem.len.le(xs: Lc.Names(), +k: Re.Bs()) -> {Nat.is_le(Ll.Len(Name.rem(xs, k)), Ll.Len(xs)) == True{} : Bool}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+x, +rest}:
+      rem.len.if(Sd.Name.is_eq(x, k), x, rest, k, rem.len.le(rest, k))
+
+def rem.len.lt.if(b: Bool, +x: Re.Bs(), +rest: Lc.Names(), +k: Re.Bs(),
+  h: {Bool.or(b, Name.has(rest, k)) == True{} : Bool},
+  ih: {Name.has(rest, k) == True{} : Bool} -> {Nat.is_le(1n+Ll.Len(Name.rem(rest, k)), Ll.Len(rest)) == True{} : Bool}) ->
+  {Nat.is_le(1n+Ll.Len(Bool.pick(Lc.Names(), b, Name.rem(rest, k), Con{x, Name.rem(rest, k)})), 1n+Ll.Len(rest)) == True{} : Bool}:
+  match b h:
+    case True{} _:
+      rem.len.le(rest, k)
+    case False{} h0:
+      ih(h0)
+
+def rem.len.lt(xs: Lc.Names(), +k: Re.Bs(), h: {Name.has(xs, k) == True{} : Bool}) ->
+  {Nat.is_le(1n+Ll.Len(Name.rem(xs, k)), Ll.Len(xs)) == True{} : Bool}:
+  match xs h:
+    case Nil{} h0:
+      K.ff({Nat.is_le(1n, 0n) == True{} : Bool}, h0)
+    case Con{+x, +rest} h0:
+      rem.len.lt.if(Sd.Name.is_eq(x, k), x, rest, k, h0, q => rem.len.lt(rest, k, q))
+
+def or.mono(a: Bool, -b: Bool, -c: Bool, h: {Bool.or(a, b) == True{} : Bool}, f: {b == True{} : Bool} -> {c == True{} : Bool}) ->
+  {Bool.or(a, c) == True{} : Bool}:
+  match a h:
+    case True{} _:
+      {==}
+    case False{} h0:
+      f(h0)
+
+def rem.has.if(b: Bool, +x: Re.Bs(), +rest: Lc.Names(), +k: Re.Bs(), +j: Re.Bs(),
+  eb: {Sd.Name.is_eq(x, k) == b : Bool},
+  hne: {Lb.Name.cmp(k, j) == LT{} : Cmp},
+  h: {Bool.or(Sd.Name.is_eq(x, j), Name.has(rest, j)) == True{} : Bool},
+  ih: {Name.has(rest, j) == True{} : Bool} -> {Name.has(Name.rem(rest, k), j) == True{} : Bool}) ->
+  {Name.has(Bool.pick(Lc.Names(), b, Name.rem(rest, k), Con{x, Name.rem(rest, k)}), j) == True{} : Bool}:
+  match b eb:
+    case True{} eb0:
+      +exk = Nmp.name.eq(x, k, eb0)
+      +h1 : {Sd.Name.is_eq(x, j) == False{} : Bool} =
+        (%Equal.sym(Re.Bs(), x, k, exk) : {Sd.Name.is_eq(_, j) == False{} : Bool};
+         %Equal.sym(Bool, Sd.Name.is_eq(k, j), Cmp.is_eq(Lb.Name.cmp(j, k)), Ll.same.names(k, j)) : {_ == False{} : Bool};
+         %Equal.sym(Cmp, Lb.Name.cmp(j, k), Ord1.flip(Lb.Name.cmp(k, j)), Ln.name.flip(k, j)) : {Cmp.is_eq(_) == False{} : Bool};
+         %Equal.sym(Cmp, Lb.Name.cmp(k, j), LT{}, hne) : {Cmp.is_eq(Ord1.flip(_)) == False{} : Bool}; {==})
+      ih((%h1 : {Bool.or(_, Name.has(rest, j)) == True{} : Bool}; h))
+    case False{} _:
+      or.mono(Sd.Name.is_eq(x, j), Name.has(rest, j), Name.has(Name.rem(rest, k), j), h, ih)
+
+def rem.has(xs: Lc.Names(), +k: Re.Bs(), +j: Re.Bs(),
+  +hne: {Lb.Name.cmp(k, j) == LT{} : Cmp},
+  h: {Name.has(xs, j) == True{} : Bool}) -> {Name.has(Name.rem(xs, k), j) == True{} : Bool}:
+  match xs h:
+    case Nil{} h0:
+      K.ff({False{} == True{} : Bool}, h0)
+    case Con{+x, +rest} h0:
+      rem.has.if(Sd.Name.is_eq(x, k), x, rest, k, j, {==}, hne, h0, q => rem.has(rest, k, j, hne, q))
+
+def all.rem(ks: Lc.Names(), +xs: Lc.Names(), +k: Re.Bs(),
+  hlt: S.All(Re.Bs(), ks, j => {Lb.Name.cmp(k, j) == LT{} : Cmp}),
+  hin: S.All(Re.Bs(), ks, j => {Name.has(xs, j) == True{} : Bool})) ->
+  S.All(Re.Bs(), ks, j => {Name.has(Name.rem(xs, k), j) == True{} : Bool}):
+  match ks hlt hin:
+    case Nil{} _ _:
+      Unit{}
+    case Con{+j, +rest} Tuple{h1, hlt_r} Tuple{hi1, hin_r}:
+      (rem.has(xs, k, j, h1, hi1), all.rem(rest, xs, k, hlt_r, hin_r))
+
+# LAW: a strictly sorted list whose elements all occur in xs has length <= Len(xs)
+def sorted.len.le(ks: Lc.Names(), +xs: Lc.Names(),
+  is_k: S.Is(~Re.Bs(), ~Lb.Name.cmp, ks),
+  hin: S.All(Re.Bs(), ks, j => {Name.has(xs, j) == True{} : Bool})) ->
+  {Nat.is_le(Ll.Len(ks), Ll.Len(xs)) == True{} : Bool}:
+  match ks is_k hin:
+    case Nil{} _ _:
+      match xs:
+        case Nil{}:
+          {==}
+        case Con{_, _}:
+          {==}
+    case Con{+k, +rest} Tuple{lo, +ir} Tuple{hk, hr}:
+      +hlt = S.lows(~Re.Bs(), ~Lb.Name.cmp, ~Lc.name.trans, rest, k, lo, ir)
+      +hih = sorted.len.le(rest, Name.rem(xs, k), ir, all.rem(rest, xs, k, hlt, hr))
+      K.le.trans(1n+Ll.Len(rest), 1n+Ll.Len(Name.rem(xs, k)), Ll.Len(xs), hih, rem.len.lt(xs, k, hk))
+
+def Ops.in(os: Lc.Ops(), +xs: Lc.Names()) -> Data:
+  match os:
+    case Nil{}:
+      Unit
+    case Con{Lc.Op.more{k}, rest}:
+      K.P2({Name.has(xs, k) == True{} : Bool}, Ops.in(rest, xs))
+    case Con{Lc.Op.less{_}, rest}:
+      Ops.in(rest, xs)
+
+def pos.ops.in.if(c: Cmp, +j: Re.Bs(), +rest: Lc.Ops(), +k: Re.Bs(), +xs: Lc.Names(),
+  ec: {Lb.Name.cmp(k, j) == c : Cmp},
+  hj: {Name.has(xs, j) == True{} : Bool},
+  hp: Ll.Pos(Lc.Pick(c, 1n+Lc.Count(rest, k), Lc.Count(rest, k))),
+  ih: Ll.Pos(Lc.Count(rest, k)) -> {Name.has(xs, k) == True{} : Bool}) ->
+  {Name.has(xs, k) == True{} : Bool}:
+  match c ec hp:
+    case EQ{} ec0 _:
+      %Equal.sym(Re.Bs(), k, j, Ln.name.eq(k, j, ec0)) : {Name.has(xs, _) == True{} : Bool}
+      hj
+    case LT{} _ hp0:
+      ih(hp0)
+    case GT{} _ hp0:
+      ih(hp0)
+
+def pos.ops.less(n: Nat, c: Cmp, h: Ll.Pos(Lc.Pick(c, Lc.Less(n), n))) -> Ll.Pos(n):
+  match n c h:
+    case 0n EQ{} h0:
+      h0
+    case 0n LT{} h0:
+      h0
+    case 0n GT{} h0:
+      h0
+    case 1n+_ _ _:
+      {==}
+
+def pos.ops.in(os: Lc.Ops(), +k: Re.Bs(), +xs: Lc.Names(),
+  ho: Ops.in(os, xs), hp: Ll.Pos(Lc.Count(os, k))) -> {Name.has(xs, k) == True{} : Bool}:
+  match os ho hp:
+    case Nil{} _ hp0:
+      K.ft({Name.has(xs, k) == True{} : Bool}, hp0)
+    case Con{Lc.Op.more{+j}, +rest} Tuple{hj, hr} hp0:
+      pos.ops.in.if(Lb.Name.cmp(k, j), j, rest, k, xs, {==}, hj, hp0, q => pos.ops.in(rest, k, xs, hr, q))
+    case Con{Lc.Op.less{+j}, +rest} hr hp0:
+      pos.ops.in(rest, k, xs, hr, pos.ops.less(Lc.Count(rest, k), Lb.Name.cmp(k, j), hp0))
+
+def others.has.pos.go(n: Nat, +os: Lc.Ops(), +k: Re.Bs(), en: {Lc.Count(os, k) == n : Nat},
+  hhas: S.Has(~Re.Bs(), ~Lb.Name.cmp, Lb.Labels.others(Lc.Run(os)), k)) -> Ll.Pos(n):
+  match n en:
+    case 0n ez:
+      +ls = Lc.Run(os)
+      +us = Lb.Labels.at(ls, Lc.Cell(k))
+      +elook : {Lc.Look(us, k) == None{} : Maybe<&2, Lb.Use>} =
+        Equal.trans(Maybe<&2, Lb.Use>, Lc.Look(us, k), Lc.Seen(k, Lc.Count(os, k)), None{},
+          Lc.at.find(os, k), Equal.cong(Nat, Maybe<&2, Lb.Use>, m => Lc.Seen(k, m), Lc.Count(os, k), 0n, ez))
+      +elate = look.none.rest(us, k, Lc.at.is(os, Lc.Cell(k)), elook)
+      +efind : {Lc.Find(Lb.Labels.others(ls), k) == None{} : Maybe<&2, Re.Bs()>} =
+        Equal.trans(Maybe<&2, Re.Bs()>, Lc.Find(Lb.Labels.others(ls), k), Lc.Also(Lc.Late(ls, k), k, None{}), None{},
+          Lc.others.find(os, k), Equal.cong(Bool, Maybe<&2, Re.Bs()>, b => Lc.Also(b, k, None{}), Lc.Late(ls, k), False{}, elate))
+      K.none.some(Re.Bs(), Ll.Pos(0n), k, Equal.trans(Maybe<&2, Re.Bs()>, None{}, Lc.Find(Lb.Labels.others(ls), k), Some{k}, Equal.sym(Maybe<&2, Re.Bs()>, Lc.Find(Lb.Labels.others(ls), k), None{}, efind), hhas))
+    case 1n+_ _:
+      {==}
+
+def others.all.in(ks: Lc.Names(), +os: Lc.Ops(), +xs: Lc.Names(),
+  +ho: Ops.in(os, xs),
+  hall: S.All(Re.Bs(), ks, k => S.Has(~Re.Bs(), ~Lb.Name.cmp, Lb.Labels.others(Lc.Run(os)), k))) ->
+  S.All(Re.Bs(), ks, k => {Name.has(xs, k) == True{} : Bool}):
+  match ks hall:
     case Nil{} _:
       Unit{}
-    case Con{Cd.Word32.label{+k}, +rest} Tuple{hk, more}:
-      (label.of(ps, ls, k, hfit, hr, hk), words.labels.of(rest, ps, ls, hfit, hr, more))
-    case Con{Cd.Word32.high{+k, _}, +rest} Tuple{hk, more}:
-      (label.of(ps, ls, k, hfit, hr, hk), words.labels.of(rest, ps, ls, hfit, hr, more))
-    case Con{Cd.Word32.k{_}, +rest} more:
-      words.labels.of(rest, ps, ls, hfit, hr, more)
-    case Con{Cd.Word32.fn{_}, +rest} more:
-      words.labels.of(rest, ps, ls, hfit, hr, more)
+    case Con{+k, +rest} Tuple{hk, hr}:
+      (pos.ops.in(os, k, xs, ho, others.has.pos.go(Lc.Count(os, k), os, k, {==}, hk)), others.all.in(rest, os, xs, ho, hr))
 
-def bodies.labels.of(bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>, +ls: Lk.Labels,
-  +hfit: {Lk.Labels.fit(ls) == True{} : Bool}, +hr: Range(Lk.Labels.trie(ls), Labels.n(ls)), h: BodiesHas(bs, Lk.Labels.trie(ls))) ->
-  BodiesLabels(bs, Re.Nums{ps, Lk.Labels.trie(ls)}):
-  match bs h:
-    case Nil{} _:
-      Unit{}
-    case Con{Cd.Body{_, _, _, +ws}, +rest} Tuple{hw, more}:
-      (words.labels.of(ws, ps, ls, hfit, hr, hw), bodies.labels.of(rest, ps, ls, hfit, hr, more))
-
-def labels.with.fit.of(+ls: Lk.Labels, +k: Re.Bs(), +ps: Nm.Trie<U32>,
-  +hres: {Lk.Labels.fit(Lk.Labels.with(ls, k)) == True{} : Bool},
-  r: WithRes(ls, Lk.Labels.with(ls, k), k)) ->
-  K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.with(ls, k)), Labels.n(Lk.Labels.with(ls, k))),
-    K.P2(Extends(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.with(ls, k))),
-      Re.Label(Re.Nums{ps, Lk.Labels.trie(Lk.Labels.with(ls, k))}, k))):
-  ((+hr, (hu, hb)), (ext, (hk, _))) = r
-  ((hr, (hu, hb)), (ext, label.of(ps, Lk.Labels.with(ls, k), k, hres, hr, hk)))
-
-# LAW: when Labels.fit holds after Labels.with, k satisfies Re.Label
-def labels.with.fit(+ls: Lk.Labels, +k: Re.Bs(), +ps: Nm.Trie<U32>,
-  +hfit: {N.fits(32n, 1n+U32.to_nat(Labels.n(ls))) == True{} : Bool},
-  +hok: LabelsOk(Lk.Labels.trie(ls), Labels.n(ls)),
-  +hres: {Lk.Labels.fit(Lk.Labels.with(ls, k)) == True{} : Bool}) ->
-  K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.with(ls, k)), Labels.n(Lk.Labels.with(ls, k))),
-    K.P2(Extends(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.with(ls, k))),
-      Re.Label(Re.Nums{ps, Lk.Labels.trie(Lk.Labels.with(ls, k))}, k))):
-  labels.with.fit.of(ls, k, ps, hres, labels.with(ls, k, hfit, hok))
-
-def labels.words.fit.of(+ws: List<&2, Cd.Word32>, +ls: Lk.Labels, +ps: Nm.Trie<U32>,
-  +hres: {Lk.Labels.fit(Lk.Labels.words(ws, ls)) == True{} : Bool},
-  r: WordsRes(ws, ls, Lk.Labels.words(ws, ls))) ->
-  K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.words(ws, ls)), Labels.n(Lk.Labels.words(ws, ls))),
-    K.P2(Extends(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.words(ws, ls))),
-      WordsLabels(ws, Re.Nums{ps, Lk.Labels.trie(Lk.Labels.words(ws, ls))}))):
-  ((+hr, (hu, hb)), (ext, (hw, _))) = r
-  ((hr, (hu, hb)), (ext, words.labels.of(ws, ps, Lk.Labels.words(ws, ls), hres, hr, hw)))
-
-# LAW: when Labels.fit holds after Labels.words, every label in ws satisfies Re.Label
-def labels.words.fit(+ws: List<&2, Cd.Word32>, +ls: Lk.Labels, +ps: Nm.Trie<U32>,
-  +hfit: {N.fits(32n, Nat.add(U32.to_nat(Labels.n(ls)), List.length(&2, Cd.Word32, ws))) == True{} : Bool},
-  +hok: LabelsOk(Lk.Labels.trie(ls), Labels.n(ls)),
-  +hres: {Lk.Labels.fit(Lk.Labels.words(ws, ls)) == True{} : Bool}) ->
-  K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.words(ws, ls)), Labels.n(Lk.Labels.words(ws, ls))),
-    K.P2(Extends(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.words(ws, ls))),
-      WordsLabels(ws, Re.Nums{ps, Lk.Labels.trie(Lk.Labels.words(ws, ls))}))):
-  labels.words.fit.of(ws, ls, ps, hres, labels.words(ws, ls, hfit, hok))
-
-def labels.of.fit.of(+bs: List<&2, Cd.Body>, +ls: Lk.Labels, +ps: Nm.Trie<U32>,
-  +hres: {Lk.Labels.fit(Lk.Labels.of(bs, ls)) == True{} : Bool},
-  r: BodiesRes(bs, ls, Lk.Labels.of(bs, ls))) ->
-  K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.of(bs, ls)), Labels.n(Lk.Labels.of(bs, ls))),
-    K.P2(Extends(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.of(bs, ls))),
-      BodiesLabels(bs, Re.Nums{ps, Lk.Labels.trie(Lk.Labels.of(bs, ls))}))):
-  ((+hr, (hu, hb)), (ext, (hbh, _))) = r
-  ((hr, (hu, hb)), (ext, bodies.labels.of(bs, ps, Lk.Labels.of(bs, ls), hres, hr, hbh)))
-
-# LAW: when Labels.fit holds after Labels.of, every label in bs satisfies Re.Label
-def labels.of.fit(+bs: List<&2, Cd.Body>, +ls: Lk.Labels, +ps: Nm.Trie<U32>,
-  +hfit: {N.fits(32n, Nat.add(U32.to_nat(Labels.n(ls)), Bodies.words_len(bs))) == True{} : Bool},
-  +hok: LabelsOk(Lk.Labels.trie(ls), Labels.n(ls)),
-  +hres: {Lk.Labels.fit(Lk.Labels.of(bs, ls)) == True{} : Bool}) ->
-  K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.of(bs, ls)), Labels.n(Lk.Labels.of(bs, ls))),
-    K.P2(Extends(Lk.Labels.trie(ls), Lk.Labels.trie(Lk.Labels.of(bs, ls))),
-      BodiesLabels(bs, Re.Nums{ps, Lk.Labels.trie(Lk.Labels.of(bs, ls))}))):
-  labels.of.fit.of(bs, ls, ps, hres, labels.of(bs, ls, hfit, hok))
-
-def labels.program.of(+bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>,
-  r: K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.of(bs, Lk.Labels.new())), Labels.n(Lk.Labels.of(bs, Lk.Labels.new()))),
-    K.P2(Extends(Lk.Labels.trie(Lk.Labels.new()), Lk.Labels.trie(Lk.Labels.of(bs, Lk.Labels.new()))),
-      BodiesLabels(bs, Re.Nums{ps, Lk.Labels.trie(Lk.Labels.of(bs, Lk.Labels.new()))})))) ->
-  K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.of(bs, Lk.Labels.new())), Labels.n(Lk.Labels.of(bs, Lk.Labels.new()))),
-    BodiesLabels(bs, Re.Nums{ps, Lk.Labels.trie(Lk.Labels.of(bs, Lk.Labels.new()))})):
-  (hok, (_, hbl)) = r
-  (hok, hbl)
-
-# LAW: Labels.of starting from Labels.new()
-def labels.program(+bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>,
-  +hfit: {N.fits(32n, Nat.add(66n, Bodies.words_len(bs))) == True{} : Bool},
-  +hres: {Lk.Labels.fit(Lk.Labels.of(bs, Lk.Labels.new())) == True{} : Bool}) ->
-  K.P2(LabelsOk(Lk.Labels.trie(Lk.Labels.of(bs, Lk.Labels.new())), Labels.n(Lk.Labels.of(bs, Lk.Labels.new()))),
-    BodiesLabels(bs, Re.Nums{ps, Lk.Labels.trie(Lk.Labels.of(bs, Lk.Labels.new()))})):
-  +en = labels.new.n()
-  +hfit0 : {N.fits(32n, Nat.add(U32.to_nat(Labels.n(Lk.Labels.new())), Bodies.words_len(bs))) == True{} : Bool} =
-    (%Equal.sym(U32, Labels.n(Lk.Labels.new()), 66, en) : {N.fits(32n, Nat.add(U32.to_nat(_), Bodies.words_len(bs))) == True{} : Bool}; hfit)
-  +hok0 : LabelsOk(Lk.Labels.trie(Lk.Labels.new()), Labels.n(Lk.Labels.new())) =
-    (%Equal.sym(U32, Labels.n(Lk.Labels.new()), 66, en) : LabelsOk(Lk.Labels.trie(Lk.Labels.new()), _); labels.new())
-  labels.program.of(bs, ps, labels.of.fit(bs, Lk.Labels.new(), ps, hfit0, hok0, hres))
+# LAW: if every label in os occurs in xs, then Len(others(Run(os))) <= Len(xs)
+def others.le.names(+os: Lc.Ops(), +xs: Lc.Names(), ho: Ops.in(os, xs)) ->
+  {Nat.is_le(Ll.Len(Lb.Labels.others(Lc.Run(os))), Ll.Len(xs)) == True{} : Bool}:
+  +ks = Lb.Labels.others(Lc.Run(os))
+  +is_k = Lc.others.is(os)
+  +hself = S.self.all(~Re.Bs(), ~Lb.Name.cmp, ~Lc.name.flip, ~Lc.name.trans, ~Lc.name.refl, ks, is_k)
+  sorted.len.le(ks, xs, is_k, others.all.in(ks, os, xs, ho, hself))
 
 # Fn.key injectivity
 # ------------------
@@ -1513,8 +972,8 @@ def fn.key.ne(+f1: Nt.Fn, +f2: Nt.Fn,
   hne: {f1 != f2 : Nt.Fn}) -> {Sd.Name.is_eq(Lk.Fn.key(f1), Lk.Fn.key(f2)) == False{} : Bool}:
   Nmp.name.ne(Lk.Fn.key(f1), Lk.Fn.key(f2), ek => hne(fn.key.inj(f1, f2, h1, h2, ek)))
 
-# Places.of
-# ---------
+# Places via place_tree.bend
+# --------------------------
 
 # key k does not occur as any body's Fn.key in bs
 def KeyAbsent(bs: List<&2, Cd.Body>, +k: Re.Bs()) -> Data:
@@ -1542,33 +1001,48 @@ def PlacesAt(bs: List<&2, Cd.Body>, +at: U32, +n: Re.Nums) -> Data:
 
 # Places.of leaves keys absent from bs untouched
 def places.absent(bs: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +k: Re.Bs(), ha: KeyAbsent(bs, k)) ->
-  {Nm.Trie.get(U32, k, Lk.Places.of(bs, at, t)) == Nm.Trie.get(U32, k, t) : Maybe<&2, U32>}:
+  {Nm.Trie.get(U32, k, Pt.Places.of(bs, at, t)) == Nm.Trie.get(U32, k, t) : Maybe<&2, U32>}:
   match bs ha:
     case Nil{} _:
       {==}
     case Con{Cd.Body{+f, _, +len, _}, +rest} Tuple{+hne, hrest}:
       Equal.trans(Maybe<&2, U32>,
-        Nm.Trie.get(U32, k, Lk.Places.of(rest, U32.add(at, len), Nm.Trie.set(U32, Lk.Fn.key(f), Some{at}, t))),
+        Nm.Trie.get(U32, k, Pt.Places.of(rest, U32.add(at, len), Nm.Trie.set(U32, Lk.Fn.key(f), Some{at}, t))),
         Nm.Trie.get(U32, k, Nm.Trie.set(U32, Lk.Fn.key(f), Some{at}, t)),
         Nm.Trie.get(U32, k, t),
         places.absent(rest, U32.add(at, len), Nm.Trie.set(U32, Lk.Fn.key(f), Some{at}, t), k, hrest),
         Nmp.get.other(U32, k, Lk.Fn.key(f), Some{at}, t, hne))
 
-# LAW: Places.of assigns every distinct-key body its exact running offset
-def places.of(bs: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +ls: Nm.Trie<U32>, hd: DistinctKeys(bs)) ->
-  PlacesAt(bs, at, Re.Nums{Lk.Places.of(bs, at, t), ls}):
-  match bs hd:
-    case Nil{} _:
+def places.trie.at(bs: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +full: List<&2, Cd.Body>, +ls: Lb.Labels,
+  +et: {Pt.Places.of(bs, at, t) == Pt.Places.of(full, 5, Nm.Trie.empty{}) : Nm.Trie<U32>},
+  hd: DistinctKeys(bs)) -> PlacesAt(bs, at, Re.Nums{Lk.Bodies.places(full), ls}):
+  match bs et hd:
+    case Nil{} _ _:
       Unit{}
-    case Con{Cd.Body{+f, _, +len, _}, +rest} Tuple{habs, hd_r}:
+    case Con{Cd.Body{+f, _, +len, _}, +rest} +et0 Tuple{habs, hd_r}:
       +t1 = Nm.Trie.set(U32, Lk.Fn.key(f), Some{at}, t)
-      +hp : {Nm.Trie.get(U32, Lk.Fn.key(f), Lk.Places.of(rest, U32.add(at, len), t1)) == Some{at} : Maybe<&2, U32>} =
+      +hp : {Pl.Places.get(Lk.Bodies.places(full), Lk.Fn.key(f), 5) == Some{at} : Maybe<&2, U32>} =
         Equal.trans(Maybe<&2, U32>,
-          Nm.Trie.get(U32, Lk.Fn.key(f), Lk.Places.of(rest, U32.add(at, len), t1)),
-          Nm.Trie.get(U32, Lk.Fn.key(f), t1), Some{at},
-          places.absent(rest, U32.add(at, len), t1, Lk.Fn.key(f), habs),
-          Nmp.get.same(U32, Lk.Fn.key(f), Some{at}, t))
-      (hp, places.of(rest, U32.add(at, len), t1, ls, hd_r))
+          Pl.Places.get(Lk.Bodies.places(full), Lk.Fn.key(f), 5),
+          Nm.Trie.get(U32, Lk.Fn.key(f), Pt.Places.of(full, 5, Nm.Trie.empty{})), Some{at},
+          Pt.tree.is(full, 5, Lk.Fn.key(f)),
+          Equal.trans(Maybe<&2, U32>,
+            Nm.Trie.get(U32, Lk.Fn.key(f), Pt.Places.of(full, 5, Nm.Trie.empty{})),
+            Nm.Trie.get(U32, Lk.Fn.key(f), Pt.Places.of(rest, U32.add(at, len), t1)), Some{at},
+            Equal.cong(Nm.Trie<U32>, Maybe<&2, U32>, tr => Nm.Trie.get(U32, Lk.Fn.key(f), tr),
+              Pt.Places.of(full, 5, Nm.Trie.empty{}), Pt.Places.of(rest, U32.add(at, len), t1),
+              Equal.sym(Nm.Trie<U32>, Pt.Places.of(rest, U32.add(at, len), t1), Pt.Places.of(full, 5, Nm.Trie.empty{}), et0)),
+            Equal.trans(Maybe<&2, U32>,
+              Nm.Trie.get(U32, Lk.Fn.key(f), Pt.Places.of(rest, U32.add(at, len), t1)),
+              Nm.Trie.get(U32, Lk.Fn.key(f), t1), Some{at},
+              places.absent(rest, U32.add(at, len), t1, Lk.Fn.key(f), habs),
+              Nmp.get.same(U32, Lk.Fn.key(f), Some{at}, t))))
+      (hp, places.trie.at(rest, U32.add(at, len), t1, full, ls, et0, hd_r))
+
+# LAW: Bodies.places assigns every distinct-key body its exact running offset from 5
+def places.of(+bs: List<&2, Cd.Body>, +ls: Lb.Labels, hd: DistinctKeys(bs)) ->
+  PlacesAt(bs, 5, Re.Nums{Lk.Bodies.places(bs), ls}):
+  places.trie.at(bs, 5, Nm.Trie.empty{}, bs, ls, {==}, hd)
 
 # Bodies.lack == False -> Re.Place for every Word32.fn
 # ----------------------------------------------------
@@ -1598,15 +1072,15 @@ def is_none.some(m: Maybe<&2, U32>, h: {Maybe.is_none(&2, U32, m) == False{} : B
       (x, {==})
 
 # LAW: Words.lack == False implies every Word32.fn in ws has a Re.Place
-def words.lack(ws: List<&2, Cd.Word32>, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>,
+def words.lack(ws: List<&2, Cd.Word32>, +ps: Pl.Places, +ls: Lb.Labels,
   +h: {Lk.Words.lack(ws, ps) == False{} : Bool}) -> WordsPlaces(ws, Re.Nums{ps, ls}):
   match ws h:
     case Nil{} _:
       Unit{}
     case Con{Cd.Word32.fn{+f}, +rest} hl:
-      +h1 = or.f.l(Maybe.is_none(&2, U32, Nm.Trie.get(U32, Lk.Fn.key(f), ps)), Lk.Words.lack(rest, ps), hl)
-      +h2 = or.f.r(Maybe.is_none(&2, U32, Nm.Trie.get(U32, Lk.Fn.key(f), ps)), Lk.Words.lack(rest, ps), hl)
-      (is_none.some(Nm.Trie.get(U32, Lk.Fn.key(f), ps), h1), words.lack(rest, ps, ls, h2))
+      +h1 = or.f.l(Maybe.is_none(&2, U32, Pl.Places.get(ps, Lk.Fn.key(f), 5)), Lk.Words.lack(rest, ps), hl)
+      +h2 = or.f.r(Maybe.is_none(&2, U32, Pl.Places.get(ps, Lk.Fn.key(f), 5)), Lk.Words.lack(rest, ps), hl)
+      (is_none.some(Pl.Places.get(ps, Lk.Fn.key(f), 5), h1), words.lack(rest, ps, ls, h2))
     case Con{Cd.Word32.k{_}, +rest} hl:
       words.lack(rest, ps, ls, hl)
     case Con{Cd.Word32.label{_}, +rest} hl:
@@ -1615,7 +1089,7 @@ def words.lack(ws: List<&2, Cd.Word32>, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>,
       words.lack(rest, ps, ls, hl)
 
 # LAW: Bodies.lack == False implies every Word32.fn in bs has a Re.Place
-def bodies.lack(bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>,
+def bodies.lack(bs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels,
   +h: {Lk.Bodies.lack(bs, ps) == False{} : Bool}) -> BodiesPlaces(bs, Re.Nums{ps, ls}):
   match bs h:
     case Nil{} _:

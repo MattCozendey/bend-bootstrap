@@ -20,6 +20,8 @@ import ../../Machine/proofs/values.bend as V
 import ../../Machine/proofs/results.bend as R
 import ../../Machine/proofs/floats/group.bend as Gr
 import ../../Code/impl.bend as Cd
+import ../../../shared/place.bend as Pl
+import ../../../shared/label.bend as Lb
 import ./rel.bend as Re
 import ./ops_base.bend as Ob
 import ./ops_count.bend as Oc
@@ -184,7 +186,7 @@ def sub.le.self(a: Nat, b: Nat) -> {Nat.is_le(Nat.sub(a, b), a) == True{} : Bool
 # 1. Op.plus
 # ----------
 
-def o.plus(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.plus(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +m: Nat,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh),
@@ -238,7 +240,7 @@ def o.plus(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
 # 2. Op.minus
 # -----------
 
-def o.minus(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.minus(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +m: Nat, +r: Nt.Wd,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh),
@@ -407,7 +409,7 @@ def mask3.add(i: Nat, +a: Nat, hlt: {Nat.is_lt(i, 8n) == True{} : Bool}) ->
     case 8n++p:
       Ob.lt.zero(p, {Word.and(64n, N.from(64n, Nat.add(Q.times2(3n, a), 8n+p)), H.W64(4294967295, 4294967288)) == N.from(64n, Q.times2(3n, a)) : Word(64n)}, hlt)
 
-def o.at.of(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.at.of(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +m: Nat, +r: Nt.Wd,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh),
@@ -470,7 +472,7 @@ def o.at.of(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl:
        ({==}, {==}), +mb => R.at(al, ah, U.U(m), yh, mb)))
   (Ob.Src.x{}, (Ob.Src.y{}, (rl, (rh, (({==}, ({==}, ris)), turn)))))
 
-def o.at(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.at(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +m: Nat, +r: Nt.Wd,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh),
@@ -543,7 +545,7 @@ def halved.times2_3(+d: Nat) -> {Q.halved(3n, Q.times2(3n, d)) == d : Nat}:
   %Equal.sym(Nat, Q.half(Nat.double(Nat.double(d))), Nat.double(d), Q.bit.half(False{}, Nat.double(d))) : {Q.half(_) == d : Nat}
   Q.bit.half(False{}, d)
 
-def o.span(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.span(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +b: Nat, +r: Nt.Wd,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{b}, yl, yh),
@@ -663,7 +665,7 @@ def plus0.bit(c: Bool) -> {H.plus(0, 0, c) == Me.Bit(c) : U32}:
     case True{}:
       {==}
 
-def o.words(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.words(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{a}, xl, xh),
   +ef: {Nt.Wd.fit(Nt.Wd.num{Nt.Byte.words(a)}) == Some{Nt.Wd.num{Nt.Byte.words(a)}} : Maybe<&2, Nt.Wd>}) ->
@@ -1090,7 +1092,7 @@ def left7.from25(+m: Nat, +h25: {N.fits(25n, m) == True{} : Bool}) ->
 # 6. Op.left
 # ----------
 
-def o.left(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.left(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +s: Nat, +k: Nat, +u: Bool,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh),
   +ef: {Nt.Wd.fit(Nt.Wd.arr{a, s, k, False{}}) == Some{Nt.Wd.arr{a, s, k, False{}}} : Maybe<&2, Nt.Wd>}) ->
@@ -1174,7 +1176,7 @@ def o.left(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
 # 7. Op.right
 # -----------
 
-def o.right(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.right(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +s: Nat, +k: Nat, +u: Bool,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh),
   +ef: {Nt.Wd.fit(Nt.Wd.arr{a, Nat.add(Nt.Flat.size(k), s), k, False{}}) == Some{Nt.Wd.arr{a, Nat.add(Nt.Flat.size(k), s), k, False{}}} : Maybe<&2, Nt.Wd>}) ->
@@ -1259,7 +1261,7 @@ def o.right(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl:
 # 8. Op.from
 # ----------
 
-def o.from(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.from(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +s: Nat, +k: Nat, +u: Bool,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, k, u}, xl, xh),
   +ef: {Nt.Wd.fit(Nt.Wd.num{s}) == Some{Nt.Wd.num{s}} : Maybe<&2, Nt.Wd>}) ->
@@ -1304,7 +1306,7 @@ def u32.bits.eq(u: U32) -> {U32{H.bits(u)} == u : U32}:
     case U32{_}:
       {==}
 
-def o.count(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.count(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +s: Nat, +k: Nat, +u: Bool,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, k, u}, xl, xh)) ->
   Ob.CalcOk(Cd.Op.calc(Nt.Op.count{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Number.wd(Nt.Number.u32{U.U(Nt.Flat.size(k))})):
@@ -1399,7 +1401,7 @@ def u32.or.comm(a: U32, b: U32) -> {U32.or(a, b) == U32.or(b, a) : U32}:
     case U32{+wa} U32{+wb}:
       Equal.cong(Word(32n), U32, v => U32{v}, Word.or(32n, wa, wb), Word.or(32n, wb, wa), word.or.comm(32n, wa, wb))
 
-def o.arr.of(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.arr.of(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +m: Nat, +r: Nt.Wd,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh),
@@ -1432,7 +1434,7 @@ def o.arr.of(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl
        ({==}, {==}), +mb => R.arr(Cd.Low8(a), xh, U.U(m), yh, mb)))
   (Ob.Src.x{}, (Ob.Src.y{}, (Cd.Low8(a), (rhi, (({==}, ({==}, ris)), turn)))))
 
-def o.arr(+ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.arr(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +m: Nat, +r: Nt.Wd,
   +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
   +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh),

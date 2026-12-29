@@ -39,6 +39,7 @@ import ../../Machine/proofs/host/over.bend as Ov
 import ../../Machine/proofs/host/act.bend as Ac
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
+import ../../../shared/place.bend as Pl
 import ../impl.bend as Lk
 import ./rel.bend as Re
 import ./decode.bend as De
@@ -81,7 +82,7 @@ def fn.number.eq(n: Re.Nums, +f: Nt.Fn, +at_f: U32, hpl: Re.Place.at(n, f, at_f)
   {Re.Number(n, Cd.Word32.fn{f}) == at_f : U32}:
   match n hpl:
     case Re.Nums{+ps, _} +hpl0:
-      %Equal.sym(Maybe<&2, U32>, Nm.Trie.get(U32, Lk.Fn.key(f), ps), Some{at_f}, hpl0) : {Lk.Found(_) == at_f : U32}
+      %Equal.sym(Maybe<&2, U32>, Pl.Places.get(ps, Lk.Fn.key(f), 5), Some{at_f}, hpl0) : {Lk.Found(_) == at_f : U32}
       {==}
 
 def tree.set.twice.go(-V: Data, d: Nat, k: Word(d), +x: V, +y: V, t: Tr.Tree<V>) ->

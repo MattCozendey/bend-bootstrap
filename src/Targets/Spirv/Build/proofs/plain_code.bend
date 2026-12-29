@@ -67,8 +67,10 @@ import ../../../../Compiler/Build/program.bend as Bp
 import ../../../../Compiler/Build/proofs/whole.bend as Bw
 import ../../Machine/impl.bend as Ma
 import ../../Code/impl.bend as Cd
+import ../../../shared/label.bend as Lb
 import ../../Link/impl.bend as Lk
 import ../../Link/spec.bend as Ls
+import ../../Link/proofs/place_tree.bend as Pt
 import ../../Link/proofs/nums.bend as Nu
 import ../../Link/proofs/prog_ok.bend as Po
 import ../impl.bend as Sb
@@ -10461,7 +10463,7 @@ def places.set.keep(eq: Bool, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +v
       h
 
 def places.mono(bs: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +f: Nt.Fn, h: FnIn(f, t)) ->
-  FnIn(f, Lk.Places.of(bs, at, t)):
+  FnIn(f, Pt.Places.of(bs, at, t)):
   match bs:
     case Nil{}:
       h
@@ -10470,7 +10472,7 @@ def places.mono(bs: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +f: Nt.Fn, h:
         places.set.keep(Sd.Name.is_eq(Lk.Fn.key(f), Lk.Fn.key(g)), Lk.Fn.key(f), Lk.Fn.key(g), at, t, {==}, h))
 
 def places.here(b: Cd.Body, +rest: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +f0: Nt.Fn,
-  ef: {Body.fn(b) == f0 : Nt.Fn}) -> FnIn(f0, Lk.Places.of(Con{b, rest}, at, t)):
+  ef: {Body.fn(b) == f0 : Nt.Fn}) -> FnIn(f0, Pt.Places.of(Con{b, rest}, at, t)):
   match b ef:
     case Cd.Body{+g, _, +n, _} ef0:
       places.mono(rest, U32.add(at, n), Nm.Trie.set(U32, Lk.Fn.key(g), Some{at}, t), f0,
@@ -10479,15 +10481,15 @@ def places.here(b: Cd.Body, +rest: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>
            Np.get.same(U32, Lk.Fn.key(f0), Some{at}, t)) : {Maybe.is_none(&2, U32, _) == False{} : Bool}; {==}))
 
 def places.body.lift(b: Cd.Body, +rest: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +f: Nt.Fn,
-  h: @+a: U32 -> @+t0: Nm.Trie<U32> -> FnIn(f, Lk.Places.of(rest, a, t0))) ->
-  FnIn(f, Lk.Places.of(Con{b, rest}, at, t)):
+  h: @+a: U32 -> @+t0: Nm.Trie<U32> -> FnIn(f, Pt.Places.of(rest, a, t0))) ->
+  FnIn(f, Pt.Places.of(Con{b, rest}, at, t)):
   match b:
     case Cd.Body{+g, _, +n, _}:
       h(U32.add(at, n), Nm.Trie.set(U32, Lk.Fn.key(g), Some{at}, t))
 
 def places.funs.lift(fs: List<&2, Nt.Fun>, +rest: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +f: Nt.Fn,
-  h: @+a: U32 -> @+t0: Nm.Trie<U32> -> FnIn(f, Lk.Places.of(rest, a, t0))) ->
-  FnIn(f, Lk.Places.of(Ls.Funs.bodies(fs, rest), at, t)):
+  h: @+a: U32 -> @+t0: Nm.Trie<U32> -> FnIn(f, Pt.Places.of(rest, a, t0))) ->
+  FnIn(f, Pt.Places.of(Ls.Funs.bodies(fs, rest), at, t)):
   match fs:
     case Nil{}:
       h(at, t)
@@ -10496,8 +10498,8 @@ def places.funs.lift(fs: List<&2, Nt.Fun>, +rest: List<&2, Cd.Body>, +at: U32, +
         +a => +t0 => places.funs.lift(gs, rest, a, t0, f, h))
 
 def places.parts.lift(ps: List<&2, Nt.Part>, +base: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +f: Nt.Fn,
-  h: @+a: U32 -> @+t0: Nm.Trie<U32> -> FnIn(f, Lk.Places.of(base, a, t0))) ->
-  FnIn(f, Lk.Places.of(Ls.Parts.bodies(ps, base), at, t)):
+  h: @+a: U32 -> @+t0: Nm.Trie<U32> -> FnIn(f, Pt.Places.of(base, a, t0))) ->
+  FnIn(f, Pt.Places.of(Ls.Parts.bodies(ps, base), at, t)):
   match ps:
     case Nil{}:
       h(at, t)
@@ -10520,11 +10522,11 @@ def funs.are_of.in.if(eq: Bool, +f: Nt.Fun, +rest: List<&2, Nt.Fun>, +h: Nt.Home
   heq: {Nat.is_eq(u, u0) == eq : Bool},
   +heq_fn: {Fun.fn(f) == Nt.Home.fn(h, u0) : Nt.Fn},
   +hge: Le(u0, u),
-  ih: @+a: U32 -> @+t0: Nm.Trie<U32> -> Le(1n+u0, u) -> FnIn(Nt.Home.fn(h, u), Lk.Places.of(Ls.Funs.bodies(rest, r), a, t0))) ->
-  FnIn(Nt.Home.fn(h, u), Lk.Places.of(Con{Cd.Fun.body(f), Ls.Funs.bodies(rest, r)}, at, t)):
+  ih: @+a: U32 -> @+t0: Nm.Trie<U32> -> Le(1n+u0, u) -> FnIn(Nt.Home.fn(h, u), Pt.Places.of(Ls.Funs.bodies(rest, r), a, t0))) ->
+  FnIn(Nt.Home.fn(h, u), Pt.Places.of(Con{Cd.Fun.body(f), Ls.Funs.bodies(rest, r)}, at, t)):
   match eq heq:
     case True{} e:
-      %Equal.sym(Nat, u, u0, K.eq.nat(u, u0, e)) : FnIn(Nt.Home.fn(h, _), Lk.Places.of(Con{Cd.Fun.body(f), Ls.Funs.bodies(rest, r)}, at, t))
+      %Equal.sym(Nat, u, u0, K.eq.nat(u, u0, e)) : FnIn(Nt.Home.fn(h, _), Pt.Places.of(Con{Cd.Fun.body(f), Ls.Funs.bodies(rest, r)}, at, t))
       places.here(Cd.Fun.body(f), Ls.Funs.bodies(rest, r), at, t, Nt.Home.fn(h, u0),
         Equal.trans(Nt.Fn, Body.fn(Cd.Fun.body(f)), Fun.fn(f), Nt.Home.fn(h, u0), fun.body.fn(f), heq_fn))
     case False{} e:
@@ -10536,10 +10538,10 @@ def funs.are_of.in(fs: List<&2, Nt.Fun>, +h: Nt.Home, +u0: Nat, +u: Nat, +r: Lis
   +hof: {Nt.Fun.are_of(fs, h, u0) == True{} : Bool},
   +hge: Le(u0, u),
   +hlt: {Nat.is_lt(u, Nat.add(u0, List.length(&2, Nt.Fun, fs))) == True{} : Bool}) ->
-  FnIn(Nt.Home.fn(h, u), Lk.Places.of(Ls.Funs.bodies(fs, r), at, t)):
+  FnIn(Nt.Home.fn(h, u), Pt.Places.of(Ls.Funs.bodies(fs, r), at, t)):
   match fs hof hlt:
     case Nil{} _ hl0:
-      K.ff(FnIn(Nt.Home.fn(h, u), Lk.Places.of(r, at, t)),
+      K.ff(FnIn(Nt.Home.fn(h, u), Pt.Places.of(r, at, t)),
         Li.lin([u0, u],
           [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}],
           Li.Ex.k{1n}, Li.Ex.k{0n}, {==}, (hge, (K.lt.le(u, Nat.add(u0, 0n), hl0), {==}))))
@@ -10786,22 +10788,22 @@ def or.false.i(+a: Bool, +b: Bool, ha: {a == False{} : Bool}, hb: {b == False{} 
   hb
 
 def bodies.lack.con(b: Cd.Body, +rest: List<&2, Cd.Body>, +pt: Nm.Trie<U32>,
-  hb: {Lk.Words.lack(Body.ws(b), pt) == False{} : Bool},
-  hrest: {Lk.Bodies.lack(rest, pt) == False{} : Bool}) ->
-  {Lk.Bodies.lack(Con{b, rest}, pt) == False{} : Bool}:
+  hb: {Pt.Words.lack(Body.ws(b), pt) == False{} : Bool},
+  hrest: {Pt.Bodies.lack(rest, pt) == False{} : Bool}) ->
+  {Pt.Bodies.lack(Con{b, rest}, pt) == False{} : Bool}:
   match b hb:
     case Cd.Body{_, _, _, +ws} hb0:
-      or.false.i(Lk.Words.lack(ws, pt), Lk.Bodies.lack(rest, pt), hb0, hrest)
+      or.false.i(Pt.Words.lack(ws, pt), Pt.Bodies.lack(rest, pt), hb0, hrest)
 
 def ws.rt_ok.lack(ws: List<&2, Cd.Word32>, +pt: Nm.Trie<U32>,
   hok: {WsRtOk(ws) == True{} : Bool},
   +hrt: RtAll(pt)) ->
-  {Lk.Words.lack(ws, pt) == False{} : Bool}:
+  {Pt.Words.lack(ws, pt) == False{} : Bool}:
   match ws hok:
     case Nil{} _:
       {==}
     case Con{Cd.Word32.fn{+f}, +rest} +h0:
-      or.false.i(Maybe.is_none(&2, U32, Nm.Trie.get(U32, Lk.Fn.key(f), pt)), Lk.Words.lack(rest, pt),
+      or.false.i(Maybe.is_none(&2, U32, Nm.Trie.get(U32, Lk.Fn.key(f), pt)), Pt.Words.lack(rest, pt),
         rt.all.in(f, pt, hrt, K.and.l(RtFn(f), WsRtOk(rest), h0)),
         ws.rt_ok.lack(rest, pt, K.and.r(RtFn(f), WsRtOk(rest), h0), hrt))
     case Con{Cd.Word32.k{_}, +rest} h0:
@@ -10814,16 +10816,16 @@ def ws.rt_ok.lack(ws: List<&2, Cd.Word32>, +pt: Nm.Trie<U32>,
 def body.rt_ok.lack(b: Cd.Body, +pt: Nm.Trie<U32>,
   hok: {BodyRtOk(b) == True{} : Bool},
   +hrt: RtAll(pt)) ->
-  {Lk.Words.lack(Body.ws(b), pt) == False{} : Bool}:
+  {Pt.Words.lack(Body.ws(b), pt) == False{} : Bool}:
   match b hok:
     case Cd.Body{_, _, _, +ws} h0:
       ws.rt_ok.lack(ws, pt, h0, hrt)
 
 def funs.rt_ok.lack(fs: List<&2, Nt.Fun>, +rest: List<&2, Cd.Body>, +pt: Nm.Trie<U32>,
   hok: {FunsRtOk(fs) == True{} : Bool},
-  hrest: {Lk.Bodies.lack(rest, pt) == False{} : Bool},
+  hrest: {Pt.Bodies.lack(rest, pt) == False{} : Bool},
   +hrt: RtAll(pt)) ->
-  {Lk.Bodies.lack(Ls.Funs.bodies(fs, rest), pt) == False{} : Bool}:
+  {Pt.Bodies.lack(Ls.Funs.bodies(fs, rest), pt) == False{} : Bool}:
   match fs hok:
     case Nil{} _:
       hrest
@@ -10879,12 +10881,12 @@ def OutOk(o: Cd.Out, +pt: Nm.Trie<U32>) -> Data:
       InstrsOk(xs, pt)
 
 def ws_ok.lack(ws: List<&2, Cd.Word32>, +pt: Nm.Trie<U32>, h: WsOk(ws, pt)) ->
-  {Lk.Words.lack(ws, pt) == False{} : Bool}:
+  {Pt.Words.lack(ws, pt) == False{} : Bool}:
   match ws h:
     case Nil{} _:
       {==}
     case Con{Cd.Word32.fn{+f}, +rest} Tuple{hf, hr}:
-      or.false.i(Maybe.is_none(&2, U32, Nm.Trie.get(U32, Lk.Fn.key(f), pt)), Lk.Words.lack(rest, pt), hf, ws_ok.lack(rest, pt, hr))
+      or.false.i(Maybe.is_none(&2, U32, Nm.Trie.get(U32, Lk.Fn.key(f), pt)), Pt.Words.lack(rest, pt), hf, ws_ok.lack(rest, pt, hr))
     case Con{Cd.Word32.k{_}, +rest} Tuple{_, hr}:
       ws_ok.lack(rest, pt, hr)
     case Con{Cd.Word32.label{_}, +rest} Tuple{_, hr}:
@@ -10949,7 +10951,7 @@ def instrs_words.ok(xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>, 
         instrs_words.ok(rest, U32.sub(U32.add(a2, Cd.Mode.size(l)), 4), ks2, pt, hrest, ws_ok.rev_go(mw, ks, pt, hmw, hk)))
 
 def out_body.ok(o: Cd.Out, +f: Nt.Fn, +n: Nat, +pt: Nm.Trie<U32>, ho: OutOk(o, pt)) ->
-  {Lk.Words.lack(Body.ws(Cd.Out.body(o, f, n)), pt) == False{} : Bool}:
+  {Pt.Words.lack(Body.ws(Cd.Out.body(o, f, n)), pt) == False{} : Bool}:
   match o ho:
     case Cd.Out{+cnt, _, +xs} hxs:
       ws_ok.lack(Con{Cd.Word32.k{U32.from_nat(n)}, Cd.Instrs.words(xs, U32.shln(cnt, 2n), Nil{})}, pt,
@@ -11907,7 +11909,7 @@ def ins.code.ok(c: Nt.Ins, +n: Nat, +r: Cd.Out, +pt: Nm.Trie<U32>, hc: InsOk(c, 
       host.ok(6, Cd.Ref.any{}, Cd.Ref.any{}, r, pt, Unit{}, Unit{}, hr)
 
 def fun.ok.lack(f: Nt.Fun, +pt: Nm.Trie<U32>, hf: FunOk(f, pt)) ->
-  {Lk.Words.lack(Body.ws(Cd.Fun.body(f)), pt) == False{} : Bool}:
+  {Pt.Words.lack(Body.ws(Cd.Fun.body(f)), pt) == False{} : Bool}:
   match f hf:
     case Nt.Fun{+g, +n, +c} hc:
       out_body.ok(Cd.Ins.code(c, n, Cd.Out{0, n, Nil{}}), g, n, pt, ins.code.ok(c, n, Cd.Out{0, n, Nil{}}, pt, hc, Unit{}))
@@ -18761,7 +18763,7 @@ def AllBodies(+b_boot: Cd.Body, +b_turn: Cd.Body, +rs: List<&2, Nt.Fun>, +ds: Li
   Con{b_boot, Con{b_turn, Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}}
 
 def AllPt(+b_boot: Cd.Body, +b_turn: Cd.Body, +rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Nm.Trie<U32>:
-  Lk.Places.of(AllBodies(b_boot, b_turn, rs, ds, hs), 5, Nm.Trie.empty{})
+  Pt.Places.of(AllBodies(b_boot, b_turn, rs, ds, hs), 5, Nm.Trie.empty{})
 
 def rt.in.base.if(lt127: Bool, +u: Nat, +rs: List<&2, Nt.Fun>, +sf: List<&2, Nt.Fun>, +at: U32, +t: Nm.Trie<U32>,
   +elt: {Nat.is_lt(u, 127n) == lt127 : Bool},
@@ -18770,7 +18772,7 @@ def rt.in.base.if(lt127: Bool, +u: Nat, +rs: List<&2, Nt.Fun>, +sf: List<&2, Nt.
   +hs_of: {Nt.Fun.are_of(sf, Nt.Home.rt{}, 127n) == True{} : Bool},
   +hs_len: {List.length(&2, Nt.Fun, sf) == 2n : Nat},
   +hlt129: {Nat.is_lt(u, 129n) == True{} : Bool}) ->
-  FnIn(Nt.Fn.rt{u}, Lk.Places.of(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})), at, t)):
+  FnIn(Nt.Fn.rt{u}, Pt.Places.of(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})), at, t)):
   match lt127 elt:
     case True{} elt0:
       +hlt_rs : {Nat.is_lt(u, Nat.add(0n, List.length(&2, Nt.Fun, rs))) == True{} : Bool} =
@@ -18843,14 +18845,14 @@ def homes.parts.has.in.step(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s0: Nt.S
   +hlt: {Nat.is_lt(u, List.length(&2, Fl.Block, Def.blocks.plain(all, s, Cf.core(k, v)))) == True{} : Bool},
   ih: @+a: U32 -> @+t0: Nm.Trie<U32> ->
     {Fs.Parts.has(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)), Nt.Home.def{s, k}) == True{} : Bool} ->
-    FnIn(Nt.Fn.def{s, k, u}, Lk.Places.of(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), a, t0))) ->
-  FnIn(Nt.Fn.def{s, k, u}, Lk.Places.of(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s0, k0}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), at, t)):
+    FnIn(Nt.Fn.def{s, k, u}, Pt.Places.of(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), a, t0))) ->
+  FnIn(Nt.Fn.def{s, k, u}, Pt.Places.of(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s0, k0}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), at, t)):
   match m em0 eg0:
     case None{} _ eg1:
       +hhas1 : {Fs.Parts.has(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)), Nt.Home.def{s, k}) == True{} : Bool} =
         (%eg1 : {Fs.Parts.has(Bp.Part.con(_, Nt.Home.def{s0, k0}, s0, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), Nt.Home.def{s, k}) == True{} : Bool}; hhas)
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k0, Bd.Defs.of(all)), None{}, eg1) :
-        FnIn(Nt.Fn.def{s, k, u}, Lk.Places.of(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s0, k0}, s0, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), at, t))
+        FnIn(Nt.Fn.def{s, k, u}, Pt.Places.of(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s0, k0}, s0, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), at, t))
       ih(at, t, hhas1)
     case Some{+v0} em1 eg1:
       +d0 = Cf.core(k0, v0)
@@ -18874,10 +18876,10 @@ def homes.parts.has.in.step(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s0: Nt.S
       +hhas1 : {Bool.or(Nt.Home.is_eq(Nt.Home.def{s0, k0}, Nt.Home.def{s, k}), Fs.Parts.has(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)), Nt.Home.def{s, k})) == True{} : Bool} =
         (%eg1 : {Fs.Parts.has(Bp.Part.con(_, Nt.Home.def{s0, k0}, s0, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), Nt.Home.def{s, k}) == True{} : Bool}; hhas)
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k0, Bd.Defs.of(all)), Some{d0}, eg1) :
-        FnIn(Nt.Fn.def{s, k, u}, Lk.Places.of(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s0, k0}, s0, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), at, t))
+        FnIn(Nt.Fn.def{s, k, u}, Pt.Places.of(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s0, k0}, s0, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), at, t))
       Boo.or.case(Nt.Home.is_eq(Nt.Home.def{s0, k0}, Nt.Home.def{s, k}),
         Fs.Parts.has(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)), Nt.Home.def{s, k}),
-        FnIn(Nt.Fn.def{s, k, u}, Lk.Places.of(Ls.Funs.bodies(fs, rest_bs), at, t)), hhas1,
+        FnIn(Nt.Fn.def{s, k, u}, Pt.Places.of(Ls.Funs.bodies(fs, rest_bs), at, t)), hhas1,
         +heq =>
           +heq1 = K.and.l(Bool.and(Nt.Side.is_eq(s0, s), Sd.Name.is_eq(k0, k)), True{}, heq)
           +es : {s0 == s : Nt.Side} = We.side.eq(s0, s, K.and.l(Nt.Side.is_eq(s0, s), Sd.Name.is_eq(k0, k), heq1))
@@ -18895,8 +18897,8 @@ def homes.parts.has.in.step(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s0: Nt.S
              hlt)
           +hlt_fs : {Nat.is_lt(u, Nat.add(0n, List.length(&2, Nt.Fun, fs))) == True{} : Bool} =
             (%Equal.sym(Nat, List.length(&2, Nt.Fun, fs), List.length(&2, Fl.Block, bs), elen) : {Nat.is_lt(u, _) == True{} : Bool}; hlt0)
-          %es : FnIn(Nt.Fn.def{_, k, u}, Lk.Places.of(Ls.Funs.bodies(fs, rest_bs), at, t))
-          %ek : FnIn(Nt.Fn.def{s0, _, u}, Lk.Places.of(Ls.Funs.bodies(fs, rest_bs), at, t))
+          %es : FnIn(Nt.Fn.def{_, k, u}, Pt.Places.of(Ls.Funs.bodies(fs, rest_bs), at, t))
+          %ek : FnIn(Nt.Fn.def{s0, _, u}, Pt.Places.of(Ls.Funs.bodies(fs, rest_bs), at, t))
           funs.are_of.in(fs, Nt.Home.def{s0, k0}, 0n, u, rest_bs, at, t, hof, K.le.of_zero(u), hlt_fs),
         hr => places.funs.lift(fs, rest_bs, at, t, Nt.Fn.def{s, k, u}, +a => +t0 => ih(a, t0, hr)))
 
@@ -18905,10 +18907,10 @@ def homes.parts.has.in(hs: List<&2, Nt.Home>, +all: List<&2, Bk.Def>, +base: Lis
   +em: {Gh.bod(El.Book.get(all, k)) == Some{v} : Maybe<Bk.Term>},
   +hhas: {Fs.Parts.has(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all)), Nt.Home.def{s, k}) == True{} : Bool},
   +hlt: {Nat.is_lt(u, List.length(&2, Fl.Block, Def.blocks.plain(all, s, Cf.core(k, v)))) == True{} : Bool}) ->
-  FnIn(Nt.Fn.def{s, k, u}, Lk.Places.of(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), at, t)):
+  FnIn(Nt.Fn.def{s, k, u}, Pt.Places.of(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), at, t)):
   match hs hhas:
     case Nil{} hf:
-      K.ff(FnIn(Nt.Fn.def{s, k, u}, Lk.Places.of(base, at, t)), hf)
+      K.ff(FnIn(Nt.Fn.def{s, k, u}, Pt.Places.of(base, at, t)), hf)
     case Con{Nt.Home.rt{}, +rest} h0:
       homes.parts.has.in(rest, all, base, at, t, s, k, v, u, em, h0, hlt)
     case Con{Nt.Home.def{+s0, +k0}, +rest} h0:
@@ -19490,8 +19492,8 @@ def blocks.each.lack(bs: List<&2, Fl.Block>, +tail_bs: List<&2, Fl.Block>, +rest
   +hrefs: {FlBlocksRefOk(bs, Nv.Sigs.of(all), Nt.Home.def{s0, k0}, List.length(&2, Fl.Block, Def.blocks.plain(all, s0, Cf.core(k0, v0)))) == True{} : Bool},
   +hwin: {Bp.Homes.within(Bp.Blocks.homes(List.append(&2, Fl.Block, bs, tail_bs)), Bd.Defs.of(all), Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))) == True{} : Bool},
   hrest: {Bp.Homes.within(Bp.Blocks.homes(tail_bs), Bd.Defs.of(all), Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))) == True{} : Bool} ->
-    {Lk.Bodies.lack(rest_bodies, AllPt(b_boot, b_turn, rs, all, hs)) == False{} : Bool}) ->
-  {Lk.Bodies.lack(Ls.Funs.bodies(Sl.Blocks.each(bs), rest_bodies), AllPt(b_boot, b_turn, rs, all, hs)) == False{} : Bool}:
+    {Pt.Bodies.lack(rest_bodies, AllPt(b_boot, b_turn, rs, all, hs)) == False{} : Bool}) ->
+  {Pt.Bodies.lack(Ls.Funs.bodies(Sl.Blocks.each(bs), rest_bodies), AllPt(b_boot, b_turn, rs, all, hs)) == False{} : Bool}:
   match bs hle hof hgoods hrefs hwin:
     case Nil{} _ _ _ _ hw0:
       hrest(hw0)
@@ -19516,7 +19518,7 @@ def blocks.each.lack(bs: List<&2, Fl.Block>, +tail_bs: List<&2, Fl.Block>, +rest
          all.part.in(b_boot, b_turn, rs, all, hs, s0, k0, v0, u, em0, hhas0, hlt_u))
       fl.code.to.ok(c, Bp.Blocks.homes(List.append(&2, Fl.Block, bs_rest, tail_bs)), b_boot, b_turn, rs, all, hs, s0, k0, v0, em0, hhas0, hrt,
         K.and.l(FlCodeRefOk(c, sg, own_h, bound), FlBlocksRefOk(bs_rest, sg, own_h, bound), hrefs0), hw0,
-        {Lk.Bodies.lack(Con{Cd.Fun.body(Sl.Block.fun(Fl.Block{f, w, n, c})), Ls.Funs.bodies(Sl.Blocks.each(bs_rest), rest_bodies)}, pt) == False{} : Bool},
+        {Pt.Bodies.lack(Con{Cd.Fun.body(Sl.Block.fun(Fl.Block{f, w, n, c})), Ls.Funs.bodies(Sl.Blocks.each(bs_rest), rest_bodies)}, pt) == False{} : Bool},
         hc_ok => hwin_r =>
           bodies.lack.con(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, w, n, c})), Ls.Funs.bodies(Sl.Blocks.each(bs_rest), rest_bodies), pt,
             fun.ok.lack(Sl.Block.fun(Fl.Block{f, w, n, c}), pt, block.fun.ok(Fl.Block{f, w, n, c}, pt, hf_in, hway, hc_ok, rt_range.to_base(pt, hrt))),
@@ -19590,8 +19592,8 @@ def parts.lack.step(m: Maybe<Bk.Term>, +s0: Nt.Side, +k0: List<&2, Word(8n)>, +r
   +hrt: RtRange(129n, AllPt(b_boot, b_turn, rs, all, hs_all)),
   +hwin: {Bp.Homes.within(Bp.Blocks.homes(Fs.Parts.blocks(Bp.Homes.parts(Con{Nt.Home.def{s0, k0}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all)))), Bd.Defs.of(all), Bp.Homes.parts(hs_all, Bd.Defs.of(all), Bd.Known.of(0n, all))) == True{} : Bool},
   ih: {Bp.Homes.within(Bp.Blocks.homes(Fs.Parts.blocks(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), Bd.Defs.of(all), Bp.Homes.parts(hs_all, Bd.Defs.of(all), Bd.Known.of(0n, all))) == True{} : Bool} ->
-    {Lk.Bodies.lack(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), AllPt(b_boot, b_turn, rs, all, hs_all)) == False{} : Bool}) ->
-  {Lk.Bodies.lack(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s0, k0}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), AllPt(b_boot, b_turn, rs, all, hs_all)) == False{} : Bool}:
+    {Pt.Bodies.lack(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), AllPt(b_boot, b_turn, rs, all, hs_all)) == False{} : Bool}) ->
+  {Pt.Bodies.lack(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s0, k0}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), AllPt(b_boot, b_turn, rs, all, hs_all)) == False{} : Bool}:
   match m em0 eg0:
     case None{} _ eg1:
       +t = Bd.Defs.of(all)
@@ -19601,7 +19603,7 @@ def parts.lack.step(m: Maybe<Bk.Term>, +s0: Nt.Side, +k0: List<&2, Word(8n)>, +r
       +hwin1 : {Bp.Homes.within(Bp.Blocks.homes(Fs.Parts.blocks(Bp.Homes.parts(rest, t, kn))), t, ps_all) == True{} : Bool} =
         (%eg1 : {Bp.Homes.within(Bp.Blocks.homes(Fs.Parts.blocks(Bp.Part.con(_, Nt.Home.def{s0, k0}, s0, kn, Bp.Homes.parts(rest, t, kn)))), t, ps_all) == True{} : Bool}; hwin)
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k0, t), None{}, eg1) :
-        {Lk.Bodies.lack(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s0, k0}, s0, kn, Bp.Homes.parts(rest, t, kn))), base), pt) == False{} : Bool}
+        {Pt.Bodies.lack(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s0, k0}, s0, kn, Bp.Homes.parts(rest, t, kn))), base), pt) == False{} : Bool}
       ih(hwin1)
     case Some{+v0} em1 eg1:
       +t = Bd.Defs.of(all)
@@ -19630,9 +19632,9 @@ def parts.lack.step(m: Maybe<Bk.Term>, +s0: Nt.Side, +k0: List<&2, Word(8n)>, +r
         Equal.trans(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k0, Nv.Sigs.of(all)), Sg.sgm(Gh.bod(El.Book.get(all, k0))), Some{Nv.Sig.of(Nv.Term.is_fun(v0), Nv.Term.arity(v0))},
           Sg.sig.get(all, k0), Equal.cong(Maybe<Bk.Term>, Maybe<&2, Nv.Sig>, z => Sg.sgm(z), Gh.bod(El.Book.get(all, k0)), Some{v0}, em1))
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k0, t), Some{d0}, eg1) :
-        {Lk.Bodies.lack(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s0, k0}, s0, kn, Bp.Homes.parts(rest, t, kn))), base), pt) == False{} : Bool}
+        {Pt.Bodies.lack(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s0, k0}, s0, kn, Bp.Homes.parts(rest, t, kn))), base), pt) == False{} : Bool}
       %Equal.sym(List<&2, Nt.Fun>, fs, Sl.Blocks.each(bs), ef) :
-        {Lk.Bodies.lack(Ls.Funs.bodies(_, rest_bodies), pt) == False{} : Bool}
+        {Pt.Bodies.lack(Ls.Funs.bodies(_, rest_bodies), pt) == False{} : Bool}
       blocks.each.lack(bs, tail_bs, rest_bodies, b_boot, b_turn, rs, all, hs_all, s0, k0, v0, 0n, Tab(s0, all, k0, v0),
         em1, hhas0, hrt, K.le.refl(List.length(&2, Fl.Block, bs)),
         Who.names(Bw.Book.found(all), s0, Nv.Sigs.of(all), Tab(s0, all, k0, v0), d0),
@@ -19645,8 +19647,8 @@ def parts.lack(hs_cur: List<&2, Nt.Home>, +base: List<&2, Cd.Body>,
   +hrt: RtRange(129n, AllPt(b_boot, b_turn, rs, all, hs_all)),
   hsub: PartsSub(hs_cur, all, Bp.Homes.parts(hs_all, Bd.Defs.of(all), Bd.Known.of(0n, all))),
   +hwin: {Bp.Homes.within(Bp.Blocks.homes(Fs.Parts.blocks(Bp.Homes.parts(hs_cur, Bd.Defs.of(all), Bd.Known.of(0n, all)))), Bd.Defs.of(all), Bp.Homes.parts(hs_all, Bd.Defs.of(all), Bd.Known.of(0n, all))) == True{} : Bool},
-  hbase: {Lk.Bodies.lack(base, AllPt(b_boot, b_turn, rs, all, hs_all)) == False{} : Bool}) ->
-  {Lk.Bodies.lack(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs_cur, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), AllPt(b_boot, b_turn, rs, all, hs_all)) == False{} : Bool}:
+  hbase: {Pt.Bodies.lack(base, AllPt(b_boot, b_turn, rs, all, hs_all)) == False{} : Bool}) ->
+  {Pt.Bodies.lack(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs_cur, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), AllPt(b_boot, b_turn, rs, all, hs_all)) == False{} : Bool}:
   match hs_cur hsub hwin:
     case Nil{} _ _:
       hbase
@@ -19664,7 +19666,7 @@ def start.lack.of(g: Maybe<&2, Nv.Sig>, +b_boot: Cd.Body, +b_turn: Cd.Body, +rs:
     Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}}),
     Fs.Parts.blocks(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds))))), Bd.Defs.of(ds), Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds))) == True{} : Bool},
   -P: Type,
-  cont: {Lk.Bodies.lack(Ls.Funs.bodies(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{}), AllPt(b_boot, b_turn, rs, ds, hs)) == False{} : Bool} ->
+  cont: {Pt.Bodies.lack(Ls.Funs.bodies(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{}), AllPt(b_boot, b_turn, rs, ds, hs)) == False{} : Bool} ->
     {Bp.Homes.within(Bp.Blocks.homes(Fs.Parts.blocks(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))), Bd.Defs.of(ds), Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds))) == True{} : Bool} -> P) -> P:
   match g eg hwin0:
     case None{} _ hw0:
@@ -19673,7 +19675,7 @@ def start.lack.of(g: Maybe<&2, Nv.Sig>, +b_boot: Cd.Body, +b_turn: Cd.Body, +rs:
       +h127 = rt.range.get(129n, 127n, pt, hrt, {==})
       +h128 = rt.range.get(129n, 128n, pt, hrt, {==})
       +b1 : Fl.Block = Fl.Block{Nt.Fn.rt{128n}, Fl.Way.frame{}, 2n, Fl.Code.app{False{}, Fl.Atom.loc{0n}, Fl.Atom.loc{1n}}}
-      +hl1 : {Lk.Words.lack(Body.ws(Cd.Fun.body(Sl.Block.fun(b1))), pt) == False{} : Bool} =
+      +hl1 : {Pt.Words.lack(Body.ws(Cd.Fun.body(Sl.Block.fun(b1))), pt) == False{} : Bool} =
         fun.ok.lack(Sl.Block.fun(b1), pt, block.fun.ok(b1, pt, h128, {==}, (Unit{}, Unit{}), hrt127))
       +b0 : Fl.Block = Fl.Block{Nt.Fn.rt{127n}, Fl.Way.run{}, 1n, Fl.Code.stuck{}}
       +hl0 = fun.ok.lack(Sl.Block.fun(b0), pt, block.fun.ok(b0, pt, h127, {==}, Unit{}, hrt127))
@@ -19686,7 +19688,7 @@ def start.lack.of(g: Maybe<&2, Nv.Sig>, +b_boot: Cd.Body, +b_turn: Cd.Body, +rs:
       +h127 = rt.range.get(129n, 127n, pt, hrt, {==})
       +h128 = rt.range.get(129n, 128n, pt, hrt, {==})
       +b1 : Fl.Block = Fl.Block{Nt.Fn.rt{128n}, Fl.Way.frame{}, 2n, Fl.Code.app{False{}, Fl.Atom.loc{0n}, Fl.Atom.loc{1n}}}
-      +hl1 : {Lk.Words.lack(Body.ws(Cd.Fun.body(Sl.Block.fun(b1))), pt) == False{} : Bool} =
+      +hl1 : {Pt.Words.lack(Body.ws(Cd.Fun.body(Sl.Block.fun(b1))), pt) == False{} : Bool} =
         fun.ok.lack(Sl.Block.fun(b1), pt, block.fun.ok(b1, pt, h128, {==}, (Unit{}, Unit{}), hrt127))
       +hside : {SideSigOk(Nt.Side.value{}, Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Nv.Sigs.of(ds))) == True{} : Bool} =
         (%Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Nv.Sigs.of(ds)), Some{Nv.Sig.fun{ar}}, eg0) : {SideSigOk(Nt.Side.value{}, _) == True{} : Bool}; {==})
@@ -19704,7 +19706,7 @@ def start.lack.of(g: Maybe<&2, Nv.Sig>, +b_boot: Cd.Body, +b_turn: Cd.Body, +rs:
       +h127 = rt.range.get(129n, 127n, pt, hrt, {==})
       +h128 = rt.range.get(129n, 128n, pt, hrt, {==})
       +b1 : Fl.Block = Fl.Block{Nt.Fn.rt{128n}, Fl.Way.frame{}, 2n, Fl.Code.app{False{}, Fl.Atom.loc{0n}, Fl.Atom.loc{1n}}}
-      +hl1 : {Lk.Words.lack(Body.ws(Cd.Fun.body(Sl.Block.fun(b1))), pt) == False{} : Bool} =
+      +hl1 : {Pt.Words.lack(Body.ws(Cd.Fun.body(Sl.Block.fun(b1))), pt) == False{} : Bool} =
         fun.ok.lack(Sl.Block.fun(b1), pt, block.fun.ok(b1, pt, h128, {==}, (Unit{}, Unit{}), hrt127))
       +hside : {SideSigOk(Nt.Side.call{}, Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Nv.Sigs.of(ds))) == True{} : Bool} =
         (%Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Nv.Sigs.of(ds)), Some{Nv.Sig.run{}}, eg0) : {SideSigOk(Nt.Side.call{}, _) == True{} : Bool}; {==})
@@ -19726,22 +19728,24 @@ def all.lack.of(+b_boot: Cd.Body, +b_turn: Cd.Body, +rs: List<&2, Nt.Fun>, +ds: 
   closed: {Bp.Prog.is_closed(Bp.Book.prog(0n, ds, hs), Bd.Defs.of(ds)) == True{} : Bool}) ->
   {Lk.Bodies.lack(
     Con{b_boot, Con{b_turn, Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}},
-    Lk.Places.of(
-      Con{b_boot, Con{b_turn, Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}},
-      5, Nm.Trie.empty{})) == False{} : Bool}:
+    Lk.Bodies.places(
+      Con{b_boot, Con{b_turn, Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}})) == False{} : Bool}:
+  +all = AllBodies(b_boot, b_turn, rs, ds, hs)
   +pt = AllPt(b_boot, b_turn, rs, ds, hs)
   +hrt_all = all.rt_all(b_boot, b_turn, rs, ds, hs, eb, et, hr_of, hr_len)
   +hrt129 = K.p2.fst(RtRange(129n, pt), K.P2(FnIn(Lk.Fn.boot(), pt), FnIn(Lk.Fn.turn(), pt)), hrt_all)
   +sf = Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds)))
   +base = Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))
   +pb = Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds))), base)
+  %Equal.sym(Bool, Lk.Bodies.lack(all, Lk.Bodies.places(all)), Pt.Bodies.lack(all, pt), Pt.bodies.lack.eq(all, all)) :
+    {_ == False{} : Bool}
   start.lack.of(Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Nv.Sigs.of(ds)), b_boot, b_turn, rs, ds, hs,
     Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], Bd.Known.ifaces(Bd.Known.of(0n, ds)))), {==}, hrt129, closed,
-    {Lk.Bodies.lack(AllBodies(b_boot, b_turn, rs, ds, hs), pt) == False{} : Bool},
+    {Pt.Bodies.lack(all, pt) == False{} : Bool},
     hsf_lack => hwin_parts =>
-      +hbase_lack : {Lk.Bodies.lack(base, pt) == False{} : Bool} =
+      +hbase_lack : {Pt.Bodies.lack(base, pt) == False{} : Bool} =
         funs.rt_ok.lack(rs, Ls.Funs.bodies(sf, Nil{}), pt, hr_rt, hsf_lack, hrt_all)
-      +hpb_lack : {Lk.Bodies.lack(pb, pt) == False{} : Bool} =
+      +hpb_lack : {Pt.Bodies.lack(pb, pt) == False{} : Bool} =
         parts.lack(hs, base, b_boot, b_turn, rs, ds, hs, hrt129, parts.sub.refl(hs, ds), hwin_parts, hbase_lack)
       bodies.lack.con(b_boot, Con{b_turn, pb}, pt, body.rt_ok.lack(b_boot, pt, hboot_rt, hrt_all),
         bodies.lack.con(b_turn, pb, pt, body.rt_ok.lack(b_turn, pt, hturn_rt, hrt_all), hpb_lack)))
@@ -19753,11 +19757,10 @@ def source.lack(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6:
     Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
       Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}},
-    Lk.Places.of(
+    Lk.Bodies.places(
       Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
       Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-        Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}},
-      5, Nm.Trie.empty{})) == False{} : Bool}:
+        Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}})) == False{} : Bool}:
   all.lack.of(
     Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
@@ -19780,10 +19783,10 @@ def plain.code.with_pages(+regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most:
   htop: {Nat.is_le(Lk.Bodies.top(bs, 8n), U32.to_nat(Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215))) == True{} : Bool},
   hlack: @+p: U32 -> {Lk.Bodies.lack(
     Con{Cd.Out.body(Lk.Boot.out.of(regs, p), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}},
-    Lk.Places.of(Con{Cd.Out.body(Lk.Boot.out.of(regs, p), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}, 5, Nm.Trie.empty{})) == False{} : Bool},
+    Lk.Bodies.places(Con{Cd.Out.body(Lk.Boot.out.of(regs, p), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}})) == False{} : Bool},
   hlab: @+p: U32 -> {Lk.Labels.fit(Lk.Labels.of(
     Con{Cd.Out.body(Lk.Boot.out.of(regs, p), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}},
-    Lk.Labels.new())) == True{} : Bool},
+    Lb.Labels.none())) == True{} : Bool},
   hdis: @+p: U32 -> {Lk.Places.distinct(
     Con{Cd.Out.body(Lk.Boot.out.of(regs, p), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}},
     Nm.Trie.empty{}) == True{} : Bool},
@@ -19817,7 +19820,7 @@ def plain.code.nums(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, 
   +hadd_lab: {Nat.add(U32.to_nat(a_lab), U32.to_nat(b_lab)) == U32.to_nat(c_lab) : Nat},
   +hlt_lab: {U32.is_lt(c_lab, d_lab) == True{} : Bool},
   +hmul_lab: {Nat.mul(4n, U32.to_nat(lim_lab)) == U32.to_nat(d_lab) : Nat},
-  +elim_lab: {lim_lab == 16777216 : U32}) ->
+  +elim_lab: {lim_lab == 8388608 : U32}) ->
   Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(St.Regs8(r0, r1, r2, r3, r4, r5, r6),
     Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}),
     most, lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
@@ -19841,10 +19844,8 @@ def plain.code.nums(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, 
     +p => source.lack(r0, r1, r2, r3, r4, r5, r6, y, ds, hs, p, closed),
     +p =>
       +all_p : List<&2, Cd.Body> = Con{Cd.Out.body(Lk.Boot.out.of(regs, p), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs_src}}
-      %Equal.sym(Bool, Lk.Labels.fit(Lk.Labels.of(all_p, Lk.Labels.new())), Plb.Labels.fit.at(Lk.Labels.of(all_p, Lk.Labels.new()), 16777216), Plb.labels.fit.eq(Lk.Labels.of(all_p, Lk.Labels.new()))) :
-        {_ == True{} : Bool}
-      %elim_lab : {Plb.Labels.fit.at(Lk.Labels.of(all_p, Lk.Labels.new()), _) == True{} : Bool}
-      Plb.source.labs.at(r0, r1, r2, r3, r4, r5, r6, y, ds, hs, p, a_lab, b_lab, c_lab, d_lab, lim_lab, once, few_lab, ea_lab, hadd_lab, hlt_lab, hmul_lab),
+      Plb.labels.fit.eq(Lk.Labels.of(all_p, Lb.Labels.none()), lim_lab, elim_lab,
+        Plb.source.labs.at(r0, r1, r2, r3, r4, r5, r6, y, ds, hs, p, a_lab, b_lab, c_lab, d_lab, lim_lab, once, few_lab, ea_lab, hadd_lab, hlt_lab, hmul_lab)),
     +p => source.distinct(r0, r1, r2, r3, r4, r5, r6, y, ds, hs, p, few_dis, once),
     +p =>
       +all_p : List<&2, Cd.Body> = Con{Cd.Out.body(Lk.Boot.out.of(regs, p), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs_src}}
@@ -19909,12 +19910,12 @@ def plain.code.go(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r
   plain.code.nums(r0, r1, r2, r3, r4, r5, r6, y, ds, hs, most, lim,
     4186111, 267911104, 5256, 267916360, 268435440, 16777215,
     1071644416, 60000, 1071704416,
-    8264, 66977791, 66986055, 67108864, 16777216,
+    8264, 4186111, 4194375, 33554432, 8388608,
     once, closed, le.of(Pg.Form.size.defs(ds), U32.to_nat(4186111), few), {==},
     {==}, mul.pow2.lit(6n, 64n, 4186111, 267911104, {==}, {==}, {==}), Plb.add.lit(267911104, 5256, 267916360, {==}, {==}),
     ecap, mul.pow2.lit(4n, 16n, 16777215, 268435440, {==}, {==}, {==}), {==},
     {==}, mul.pow2.lit(8n, 256n, 4186111, 1071644416, {==}, {==}, {==}), Plb.add.lit(60000, 1071644416, 1071704416, {==}, {==}), hle_lim,
-    {==}, {==}, Plb.add.lit(8264, 66977791, 66986055, {==}, {==}), {==}, mul.pow2.lit(2n, 4n, 16777216, 67108864, {==}, {==}, {==}), {==})
+    {==}, {==}, Plb.add.lit(8264, 4186111, 4194375, {==}, {==}), {==}, mul.pow2.lit(2n, 4n, 8388608, 33554432, {==}, {==}, {==}), {==})
 
 def plain.code.step(+w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +w3: Nt.Wd, +w4: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +w7: Nt.Wd,
   +most: U32, +lim: U32, +y: Rt.Layout, +ds: List<&2, Bk.Def>,

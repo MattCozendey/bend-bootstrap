@@ -48,7 +48,7 @@ def bools.ok(n: Re.Nums, hb: Ln.Bools(Ex.Nums.ls(n))) -> Ts.BoolsOk(n):
 def labels.inj(n: Re.Nums, +hu: Ln.Inj(Ex.Nums.ls(n))) -> Ts.LabelsInj(n):
   match n hu:
     case Re.Nums{_, +ls} +hu0:
-      +j => +k => +x => hj => hk => Ln.inj.get(ls, j, k, x, hu0, hj, hk)
+      +j => +k => +x => hj => hk => h63 => Ln.inj.get(ls, j, k, x, hu0, hj, hk, h63)
 
 def compat.sym(x: Cd.Ref, y: Cd.Ref, h: Ex.Compat(x, y)) -> Ex.Compat(y, x):
   match x y h:
