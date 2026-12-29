@@ -7788,14 +7788,35 @@ def code.both(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +bs: List<&2,
 # Section 4: Small sides (Fixed.blocks, Def.call, Def.value)
 # ----------------------------------------------------------
 
+def body.len.rln(b: Cd.Body) -> {Body.len(b) == Rln.Body.len(b) : Nat}:
+  match b:
+    case Cd.Body{_, _, _, _}:
+      {==}
+
+def body.len.from_rln(+b: Cd.Body, +n: Nat, h: {Nat.is_le(Rln.Body.len(b), n) == True{} : Bool}) -> Le(Body.len(b), n):
+  %Equal.sym(Nat, Body.len(b), Rln.Body.len(b), body.len.rln(b)) : Le(_, n)
+  h
+
+def fun.len.by_rln(+f: Nt.Fun, +n: Nat, h: Le(Rln.Fun.w(f), n)) -> Le(Body.len(Cd.Fun.body(f)), n):
+  body.len.from_rln(Cd.Fun.body(f), n, K.le.trans(Rln.Body.len(Cd.Fun.body(f)), Rln.Fun.w(f), n, Rln.fun.w.le(f), h))
+
+def body.top.rto(b: Cd.Body) -> {Body.top(b) == Rto.Body.top(b) : Nat}:
+  match b:
+    case Cd.Body{_, _, _, _}:
+      {==}
+
+def fun.top.by_rto(+f: Nt.Fun, +n: Nat, h: Le(Rto.Fun.top(f), n)) -> Le(Body.top(Cd.Fun.body(f)), n):
+  %Equal.sym(Nat, Body.top(Cd.Fun.body(f)), Rto.Body.top(Cd.Fun.body(f)), body.top.rto(Cd.Fun.body(f))) : Le(_, n)
+  K.le.trans(Rto.Body.top(Cd.Fun.body(f)), Rto.Fun.top(f), n, Rto.fun.body.top(f), h)
+
 def fixed.w0(+k: List<&2, Word(8n)>) -> Le(Body.len(Cd.Fun.body(Sl.Block.fun(Fa.Block.pap(k, False{})))), 600n):
-  {==}
+  fun.len.by_rln(Sl.Block.fun(Fa.Block.pap(k, False{})), 600n, {==})
 
 def fixed.w1(+k: List<&2, Word(8n)>) -> Le(Body.len(Cd.Fun.body(Sl.Block.fun(Fa.Block.pap(k, True{})))), 600n):
-  {==}
+  fun.len.by_rln(Sl.Block.fun(Fa.Block.pap(k, True{})), 600n, {==})
 
 def fixed.w2(+k: List<&2, Word(8n)>) -> Le(Body.len(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}))), 48n):
-  {==}
+  fun.len.by_rln(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}), 48n, {==})
 
 def fixed.w.of(+a: Nat, +b: Nat, +c: Nat, ha: Le(a, 600n), hb: Le(b, 600n), hc: Le(c, 48n)) ->
   Le(Nat.add(a, Nat.add(b, Nat.add(c, 0n))), 1248n):
@@ -7824,13 +7845,13 @@ def fixed.w(+k: List<&2, Word(8n)>) -> Le(Blocks.w(Ws.Fixed.blocks(k)), 1248n):
     fixed.w0(k), fixed.w1(k), fixed.w2(k))
 
 def fixed.top0(+k: List<&2, Word(8n)>) -> Le(Body.top(Cd.Fun.body(Sl.Block.fun(Fa.Block.pap(k, False{})))), 16n):
-  {==}
+  fun.top.by_rto(Sl.Block.fun(Fa.Block.pap(k, False{})), 16n, {==})
 
 def fixed.top1(+k: List<&2, Word(8n)>) -> Le(Body.top(Cd.Fun.body(Sl.Block.fun(Fa.Block.pap(k, True{})))), 16n):
-  {==}
+  fun.top.by_rto(Sl.Block.fun(Fa.Block.pap(k, True{})), 16n, {==})
 
 def fixed.top2(+k: List<&2, Word(8n)>) -> Le(Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}))), 16n):
-  {==}
+  fun.top.by_rto(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}), 16n, {==})
 
 def blocks.top.three(+b0: Fl.Block, +b1: Fl.Block, +b2: Fl.Block,
   h0: Le(Body.top(Cd.Fun.body(Sl.Block.fun(b0))), 16n),
@@ -9245,16 +9266,34 @@ def parts.both(+all: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, +base: List<&2, Cd
 # Start, Runtime, Boot, Turn bounds (abstracting Rt.Layout and Regs8)
 # -------------------------------------------------------------------
 
+def bodies.len.eq(bs: List<&2, Cd.Body>) -> {St.Bodies.len(bs) == Rln.Bodies.len(bs) : Nat}:
+  match bs:
+    case Nil{}:
+      {==}
+    case Con{Cd.Body{_, _, _, +ws}, +rest}:
+      Equal.cong(Nat, Nat, n => Nat.add(List.length(&2, Cd.Word32, ws), n),
+        St.Bodies.len(rest), Rln.Bodies.len(rest), bodies.len.eq(rest))
+
+def funs.both.by_rt(+fs: List<&2, Nt.Fun>,
+  hw: Le(Rln.Funs.w(fs), 500n),
+  ht: Le(Rto.Funs.top(fs, 0n), 16n)) ->
+  K.P2(Le(St.Bodies.len(Ls.Funs.bodies(fs, Nil{})), 500n),
+       Le(Lk.Bodies.top(Ls.Funs.bodies(fs, Nil{}), 0n), 16n)):
+  +bs = Ls.Funs.bodies(fs, Nil{})
+  ((%Equal.sym(Nat, St.Bodies.len(bs), Rln.Bodies.len(bs), bodies.len.eq(bs)) : Le(_, 500n);
+    K.le.trans(Rln.Bodies.len(bs), Rln.Funs.w(fs), 500n, Rln.funs.w.le(fs), hw)),
+   K.le.trans(Lk.Bodies.top(bs, 0n), Rto.Funs.top(fs, 0n), 16n, Rto.funs.top.le(fs, 0n, 0n, {==}), ht))
+
 def start.both.of(g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>) ->
   K.P2(Le(St.Bodies.len(Ls.Funs.bodies(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{})), 500n),
        Le(Lk.Bodies.top(Ls.Funs.bodies(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{}), 0n), 16n)):
   match g:
-    case Some{Nv.Sig.fun{_}}:
-      ({==}, {==})
+    case Some{Nv.Sig.fun{+ar}}:
+      funs.both.by_rt(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), Some{Nv.Sig.fun{ar}}))}})), {==}, {==})
     case Some{Nv.Sig.run{}}:
-      ({==}, {==})
+      funs.both.by_rt(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), Some{Nv.Sig.run{}}))}})), {==}, {==})
     case None{}:
-      ({==}, {==})
+      funs.both.by_rt(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), None{}))}})), {==}, {==})
 
 def start.both(+ds: List<&2, Bk.Def>) ->
   K.P2(Le(St.Bodies.len(Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Nil{})), 500n),
@@ -9275,14 +9314,6 @@ def bodies.top.acc.max(bs: List<&2, Cd.Body>, +a: Nat) ->
           {Nat.max(x, Nat.max(n, a)) == Nat.max(_, a) : Nat};
          %Equal.sym(Nat, Nat.max(n, 0n), n, max.zero(n)) : {Nat.max(x, Nat.max(n, a)) == Nat.max(Nat.max(x, _), a) : Nat};
          Equal.sym(Nat, Nat.max(Nat.max(x, n), a), Nat.max(x, Nat.max(n, a)), max.assoc(x, n, a))))
-
-def bodies.len.eq(bs: List<&2, Cd.Body>) -> {St.Bodies.len(bs) == Rln.Bodies.len(bs) : Nat}:
-  match bs:
-    case Nil{}:
-      {==}
-    case Con{Cd.Body{_, _, _, +ws}, +rest}:
-      Equal.cong(Nat, Nat, n => Nat.add(List.length(&2, Cd.Word32, ws), n),
-        St.Bodies.len(rest), Rln.Bodies.len(rest), bodies.len.eq(rest))
 
 def rt.len.le.of(+bs: List<&2, Cd.Body>, h: Le(Rln.Bodies.len(bs), 50000n)) -> Le(St.Bodies.len(bs), 50000n):
   %Equal.sym(Nat, St.Bodies.len(bs), Rln.Bodies.len(bs), bodies.len.eq(bs)) : Le(_, 50000n)
@@ -9308,16 +9339,40 @@ def boot.len.if(b: Bool, +r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: 
     Lk.Fn.boot(), 0n)), 500n):
   match b:
     case True{}:
-      {==}
+      body.len.from_rln(
+        Cd.Out.body(Bool.pick(Cd.Out, True{},
+          Lk.Pages.ask(0, m, n,
+            Lk.Pages.ask(1, U32.from_nat(Rt.Start.pages()), U32.from_nat(Rt.Start.pages()),
+              Cd.Reg.put(16, Cd.Const(U32.from_nat(Rt.Start.pages()), 0), Cd.Reg.put(17, Lk.Reg.answer(),
+                Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
+                  Lk.Regs.fill(St.Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))),
+          Lk.Pages.ask(1, U32.from_nat(Rt.Start.pages()), U32.from_nat(Rt.Start.pages()),
+            Cd.Reg.put(16, Cd.Const(U32.from_nat(Rt.Start.pages()), 0), Cd.Reg.put(17, Lk.Reg.answer(),
+              Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
+                Lk.Regs.fill(St.Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))),
+          Lk.Fn.boot(), 0n),
+        500n, St.boot.len.if(True{}, r0, r1, r2, r3, r4, r5, r6, m, n))
     case False{}:
-      {==}
+      body.len.from_rln(
+        Cd.Out.body(Bool.pick(Cd.Out, False{},
+          Lk.Pages.ask(0, m, n,
+            Lk.Pages.ask(1, U32.from_nat(Rt.Start.pages()), U32.from_nat(Rt.Start.pages()),
+              Cd.Reg.put(16, Cd.Const(U32.from_nat(Rt.Start.pages()), 0), Cd.Reg.put(17, Lk.Reg.answer(),
+                Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
+                  Lk.Regs.fill(St.Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))),
+          Lk.Pages.ask(1, U32.from_nat(Rt.Start.pages()), U32.from_nat(Rt.Start.pages()),
+            Cd.Reg.put(16, Cd.Const(U32.from_nat(Rt.Start.pages()), 0), Cd.Reg.put(17, Lk.Reg.answer(),
+              Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
+                Lk.Regs.fill(St.Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))),
+          Lk.Fn.boot(), 0n),
+        500n, St.boot.len.if(False{}, r0, r1, r2, r3, r4, r5, r6, m, n))
 
 def boot.len.le(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +n: U32) ->
   Le(Body.len(Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), n), Lk.Fn.boot(), 0n)), 500n):
   boot.len.if(U32.is_lt(1, n), r0, r1, r2, r3, r4, r5, r6, U32.sub(n, 1), n)
 
 def turn.len.le() -> Le(Body.len(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)), 500n):
-  {==}
+  body.len.from_rln(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), 500n, St.turn.len.le())
 
 def base.top.le(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +a0: Nat,
   hrst: Le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), 328n),
@@ -10593,6 +10648,40 @@ def FunsRtOk(fs: List<&2, Nt.Fun>) -> Bool:
     case Con{f, rest}:
       BodyRtOk(Cd.Fun.body(f)) && FunsRtOk(rest)
 
+def rt.fn.at.up(f: Nt.Fn, h: {Rto.RtFnAt(128n, f) == True{} : Bool}) -> {RtFn(f) == True{} : Bool}:
+  match f h:
+    case Nt.Fn.def{_, _, _} hf:
+      K.ff({RtFn(f) == True{} : Bool}, hf)
+    case Nt.Fn.rt{+u} h0:
+      Boo.or.map(Nat.is_lt(u, 128n), Bool.or(Nat.is_eq(u, 4000n), Nat.is_eq(u, 4001n)),
+        Nat.is_lt(u, 129n), Bool.or(Nat.is_eq(u, 4000n), Nat.is_eq(u, 4001n)), h0,
+        hl => K.lt.succ(u, 128n, hl), he => he)
+
+def w32.rt_ok.up(w: Cd.Word32, h: {Rto.W32RtOkAt(128n, w) == True{} : Bool}) -> {W32RtOk(w) == True{} : Bool}:
+  match w h:
+    case Cd.Word32.k{_} _:
+      {==}
+    case Cd.Word32.label{_} _:
+      {==}
+    case Cd.Word32.high{_, _} _:
+      {==}
+    case Cd.Word32.fn{f} hf:
+      rt.fn.at.up(f, hf)
+
+def ws.rt_ok.up(ws: List<&2, Cd.Word32>, h: {Rto.WsRtOkAt(128n, ws) == True{} : Bool}) -> {WsRtOk(ws) == True{} : Bool}:
+  match ws h:
+    case Nil{} _:
+      {==}
+    case Con{+w, +rest} +h0:
+      K.and.i(W32RtOk(w), WsRtOk(rest),
+        w32.rt_ok.up(w, K.and.l(Rto.W32RtOkAt(128n, w), Rto.WsRtOkAt(128n, rest), h0)),
+        ws.rt_ok.up(rest, K.and.r(Rto.W32RtOkAt(128n, w), Rto.WsRtOkAt(128n, rest), h0)))
+
+def body.rt_ok.up(b: Cd.Body, h: {Rto.BodyRtOkAt(128n, b) == True{} : Bool}) -> {BodyRtOk(b) == True{} : Bool}:
+  match b h:
+    case Cd.Body{_, _, _, ws} h0:
+      ws.rt_ok.up(ws, h0)
+
 def boot.rt_ok.if(b: Bool, +r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +nm1: U32, +n: U32) ->
   {BodyRtOk(Cd.Out.body(Bool.pick(Cd.Out, b,
     Lk.Pages.ask(0, nm1, n,
@@ -10607,16 +10696,40 @@ def boot.rt_ok.if(b: Bool, +r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5
     Lk.Fn.boot(), 0n)) == True{} : Bool}:
   match b:
     case True{}:
-      {==}
+      body.rt_ok.up(
+        Cd.Out.body(Bool.pick(Cd.Out, True{},
+          Lk.Pages.ask(0, nm1, n,
+            Lk.Pages.ask(1, U32.from_nat(Rt.Start.pages()), U32.from_nat(Rt.Start.pages()),
+              Cd.Reg.put(16, Cd.Const(U32.from_nat(Rt.Start.pages()), 0), Cd.Reg.put(17, Lk.Reg.answer(),
+                Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
+                  Lk.Regs.fill(St.Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))),
+          Lk.Pages.ask(1, U32.from_nat(Rt.Start.pages()), U32.from_nat(Rt.Start.pages()),
+            Cd.Reg.put(16, Cd.Const(U32.from_nat(Rt.Start.pages()), 0), Cd.Reg.put(17, Lk.Reg.answer(),
+              Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
+                Lk.Regs.fill(St.Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))),
+          Lk.Fn.boot(), 0n),
+        St.boot.rt_ok.if(True{}, r0, r1, r2, r3, r4, r5, r6, nm1, n))
     case False{}:
-      {==}
+      body.rt_ok.up(
+        Cd.Out.body(Bool.pick(Cd.Out, False{},
+          Lk.Pages.ask(0, nm1, n,
+            Lk.Pages.ask(1, U32.from_nat(Rt.Start.pages()), U32.from_nat(Rt.Start.pages()),
+              Cd.Reg.put(16, Cd.Const(U32.from_nat(Rt.Start.pages()), 0), Cd.Reg.put(17, Lk.Reg.answer(),
+                Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
+                  Lk.Regs.fill(St.Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))),
+          Lk.Pages.ask(1, U32.from_nat(Rt.Start.pages()), U32.from_nat(Rt.Start.pages()),
+            Cd.Reg.put(16, Cd.Const(U32.from_nat(Rt.Start.pages()), 0), Cd.Reg.put(17, Lk.Reg.answer(),
+              Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
+                Lk.Regs.fill(St.Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))),
+          Lk.Fn.boot(), 0n),
+        St.boot.rt_ok.if(False{}, r0, r1, r2, r3, r4, r5, r6, nm1, n))
 
 def boot.rt_ok(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +n: U32) ->
   {BodyRtOk(Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), n), Lk.Fn.boot(), 0n)) == True{} : Bool}:
   boot.rt_ok.if(U32.is_lt(1, n), r0, r1, r2, r3, r4, r5, r6, U32.sub(n, 1), n)
 
 def turn.rt_ok() -> {BodyRtOk(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)) == True{} : Bool}:
-  {==}
+  body.rt_ok.up(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), St.turn.rt_ok())
 
 def rt.fn.ok.eq(f: Nt.Fn) -> {RtFn(f) == Rto.RtFnAt(129n, f) : Bool}:
   match f:

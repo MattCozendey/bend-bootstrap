@@ -53,6 +53,7 @@ import ../../Code/impl.bend as Cd
 import ../../Link/impl.bend as Lk
 import ../../Link/spec.bend as Ls
 import ../program.bend as Spb
+import ./rt_top_ok.bend as Rto
 
 # Section 1: Arithmetic and Lk.Frames.pages bridge
 # ------------------------------------------------
@@ -4787,15 +4788,39 @@ def flat.blocks.le(r: Fa.Flat, +f: Nt.Fn, +n: Nat, +then: List<&2, Fl.Block>, +M
     case Fa.Flat{+c, +bs, _} hm hk:
       (hm, blocks.le.app(then, Fa.Blocks.rev(bs, Nil{}), M, hthen, blocks.le.rev(bs, Nil{}, M, hk, Unit{})))
 
-def block.pap.top(+k: List<&2, Word(8n)>, d: Bool) -> Le(Nat.mul(16n, BlockTop(Fa.Block.pap(k, d))), 8192n):
+def rto.body.top(b: Cd.Body) -> {Body.top(b) == Rto.Body.top(b) : Nat}:
+  match b:
+    case Cd.Body{_, _, _, _}:
+      {==}
+
+def block.top.by.rto(+b: Fl.Block, h: Le(Rto.Fun.top(Sl.Block.fun(b)), 64n)) -> Le(Nat.mul(16n, BlockTop(b)), 8192n):
+  +f = Sl.Block.fun(b)
+  +h1 : Le(Body.top(Cd.Fun.body(f)), Rto.Fun.top(f)) =
+    (%Equal.sym(Nat, Body.top(Cd.Fun.body(f)), Rto.Body.top(Cd.Fun.body(f)), rto.body.top(Cd.Fun.body(f))) : Le(_, Rto.Fun.top(f));
+     Rto.fun.body.top(f))
+  K.le.trans(Nat.mul(16n, Body.top(Cd.Fun.body(f))), Nat.mul(16n, 64n), 8192n,
+    mul.le.r(16n, Body.top(Cd.Fun.body(f)), 64n, K.le.trans(Body.top(Cd.Fun.body(f)), Rto.Fun.top(f), 64n, h1, h)),
+    {==})
+
+def block.pap.top.ast(+k: List<&2, Word(8n)>, d: Bool) -> Le(Rto.Fun.top(Sl.Block.fun(Fa.Block.pap(k, d))), 64n):
   match d:
     case False{}:
       {==}
     case True{}:
       {==}
 
-def block.tree3.top(+k: List<&2, Word(8n)>) -> Le(Nat.mul(16n, BlockTop(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}})), 8192n):
+def block.pap.top(+k: List<&2, Word(8n)>, d: Bool) -> Le(Nat.mul(16n, BlockTop(Fa.Block.pap(k, d))), 8192n):
+  match d:
+    case False{}:
+      block.top.by.rto(Fa.Block.pap(k, False{}), block.pap.top.ast(k, False{}))
+    case True{}:
+      block.top.by.rto(Fa.Block.pap(k, True{}), block.pap.top.ast(k, True{}))
+
+def block.tree3.top.ast(+k: List<&2, Word(8n)>) -> Le(Rto.Fun.top(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}})), 64n):
   {==}
+
+def block.tree3.top(+k: List<&2, Word(8n)>) -> Le(Nat.mul(16n, BlockTop(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}})), 8192n):
+  block.top.by.rto(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}, block.tree3.top.ast(k))
 
 def args.zip.len(ds: List<&2, Bool>, xs: List<&2, Fl.Atom>) -> Le(List.length(&2, Fl.Atom, Fa.Args.zip(ds, xs)), Nat.mul(2n, List.length(&2, Bool, ds))):
   match ds xs:
@@ -5007,13 +5032,21 @@ def side.blocks.le(s: Nt.Side, g: Nv.Sig, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: 
 # Runtime and Start bounds (abstracting Rt.Layout)
 # ------------------------------------------------
 
-def rt.bodies.top(+y: Rt.Layout) -> Le(Lk.Bodies.top(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{}), 8n), 64n):
+def funs.top.by.rto(+fs: List<&2, Nt.Fun>, h: Le(Rto.Funs.top(fs, 8n), 64n)) ->
+  Le(Lk.Bodies.top(Ls.Funs.bodies(fs, Nil{}), 8n), 64n):
+  K.le.trans(Lk.Bodies.top(Ls.Funs.bodies(fs, Nil{}), 8n), Rto.Funs.top(fs, 8n), 64n,
+    Rto.funs.top.le(fs, 8n, 8n, {==}), h)
+
+def rt.bodies.top.ast(+y: Rt.Layout) -> Le(Rto.Funs.top(Rt.Runtime.funs.of(y), 8n), 64n):
   {==}
 
-def start.ref.top(g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>) ->
-  Le(Lk.Bodies.top(Ls.Funs.bodies(Sl.Blocks.each(Fa.Start.flat(Rt.Rt.start(), ns,
+def rt.bodies.top(+y: Rt.Layout) -> Le(Lk.Bodies.top(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{}), 8n), 64n):
+  funs.top.by.rto(Rt.Runtime.funs.of(y), rt.bodies.top.ast(y))
+
+def start.ref.top.ast(g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>) ->
+  Le(Rto.Funs.top(Sl.Blocks.each(Fa.Start.flat(Rt.Rt.start(), ns,
     Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}],
-      Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{}), 8n), 64n):
+      Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), 8n), 64n):
   match g:
     case None{}:
       {==}
@@ -5021,6 +5054,29 @@ def start.ref.top(g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>) ->
       {==}
     case Some{Nv.Sig.fun{_}}:
       {==}
+
+def start.ref.top.of(+g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>,
+  h: Le(Rto.Funs.top(Sl.Blocks.each(Fa.Start.flat(Rt.Rt.start(), ns,
+    Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}],
+      Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), 8n), 64n)) ->
+  Le(Lk.Bodies.top(Ls.Funs.bodies(Sl.Blocks.each(Fa.Start.flat(Rt.Rt.start(), ns,
+    Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}],
+      Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{}), 8n), 64n):
+  funs.top.by.rto(Sl.Blocks.each(Fa.Start.flat(Rt.Rt.start(), ns,
+    Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}],
+      Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), h)
+
+def start.ref.top(g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>) ->
+  Le(Lk.Bodies.top(Ls.Funs.bodies(Sl.Blocks.each(Fa.Start.flat(Rt.Rt.start(), ns,
+    Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}],
+      Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{}), 8n), 64n):
+  match g:
+    case None{}:
+      start.ref.top.of(None{}, ns, start.ref.top.ast(None{}, ns))
+    case Some{Nv.Sig.run{}}:
+      start.ref.top.of(Some{Nv.Sig.run{}}, ns, start.ref.top.ast(Some{Nv.Sig.run{}}, ns))
+    case Some{Nv.Sig.fun{+n}}:
+      start.ref.top.of(Some{Nv.Sig.fun{n}}, ns, start.ref.top.ast(Some{Nv.Sig.fun{n}}, ns))
 
 # Section 6: Whole-program Bodies.top bound and Spb.program.plain.frames
 # ----------------------------------------------------------------------
