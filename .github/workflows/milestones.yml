@@ -278,15 +278,3 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q mesa-vulkan-drivers
           bun src/Compiler/Spirv/tests/compare.ts "$RUNNER_TEMP/compare"
-
-      - name: Build SPIR-V host
-        run: cargo build --manifest-path src/Spirv/host/Cargo.toml --release --locked
-
-      - name: Compare SPIR-V against WASM (lavapipe)
-        if: runner.os == 'Linux'
-        env:
-          SPV_DEVICE: llvmpipe
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq mesa-vulkan-drivers
-          bun src/Compiler/Spirv/tests/compare.ts "$RUNNER_TEMP/compare"
