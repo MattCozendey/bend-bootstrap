@@ -7,6 +7,7 @@ import ./state.bend as S
 import ./data.bend as C
 import ./items.bend as I
 import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
 
 # The first instances
 # ===================
@@ -22,7 +23,7 @@ type Call is Data:
 
 # ins: the arguments of each template's instances, the last one first; seen: the keys of the instances
 type Firsts is Data:
-  Firsts{ins: Tr.Tree<Maybe<&2, List<&2, T.Term>>>, seen: Tr.Tree<Maybe<&2, Bool>>}
+  Firsts{ins: Tr.Tree<Maybe<&2, List<&2, T.Term>>>, seen: Se.Keys()}
 
 def Firsts.of(f: Firsts, k: U32) -> List<&2, T.Term>:
   match f:
@@ -33,12 +34,12 @@ def Firsts.add(f: Firsts, +k: U32, xs: T.Term, key: U32) -> Firsts:
   match f:
     case Firsts{+ins, seen}:
       Firsts{Tr.Tree.add(~List<&2, T.Term>, ins, k, Con{xs, Maybe.default(&2, List<&2, T.Term>, Tr.Tree.get(~List<&2, T.Term>, ins, k), Nil{})}),
-        Tr.Tree.add(~Bool, seen, key, True{})}
+        Se.Keys.add(seen, key)}
 
 def Firsts.has(f: Firsts, key: U32) -> Bool:
   match f:
     case Firsts{_, seen}:
-      Maybe.is_some(&2, Bool, Tr.Tree.get(~Bool, seen, key))
+      Se.Keys.has(seen, key)
 
 # The calls that run
 # ------------------
@@ -172,7 +173,7 @@ def Firsts.go(ks: List<&2, U32>, +i: U32, +bk: T.Book, +f: Firsts) -> S.C(Firsts
         Firsts.go(r, U32.add(i, 1), bk, g)
 
 def Firsts.of_book(+bk: T.Book) -> S.C(Firsts):
-  Firsts.go(T.Book.names(bk), 0, bk, Firsts{Tr.Tree.none{}, Tr.Tree.none{}})
+  Firsts.go(T.Book.names(bk), 0, bk, Firsts{Tr.Tree.none{}, Se.Keys.empty()})
 
 # Arguments that fit
 # ------------------

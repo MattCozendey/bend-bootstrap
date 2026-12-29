@@ -9,6 +9,8 @@ import ./kernel.bend as Kr
 import ./pack.bend as Pk
 import ./solve.bend as Q
 import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
+import ../../Shared/queue.bend as Qu
 
 # The state of the emission
 # =========================
@@ -31,7 +33,7 @@ type Item is Data:
 # was out already has a new member; cs: the constants of templates, by place and type; fin: whether a type has
 # a finite long form
 type Em is Data:
-  Em{out: List<&2, Pk.Def>, nm: Tr.Tree<Maybe<&2, U32>>, seen: Tr.Tree<Maybe<&2, Bool>>, todo: List<&2, Item>, taken: Tr.Tree<Maybe<&2, Bool>>,
+  Em{out: List<&2, Pk.Def>, nm: Tr.Tree<Maybe<&2, U32>>, seen: Se.Keys(), todo: Qu.Queue<Item>, taken: Se.Keys(),
     gs: Tr.Tree<Maybe<&2, Group>>, st: List<&2, Item>, grew: Bool, cs: Tr.Tree<Maybe<&2, U32>>, fin: Tr.Tree<Maybe<&2, Bool>>}
 
 # now, model: what of the book shows (Eval/wnf.bend); said: whether each type that the source wrote goes out, so that the solver
@@ -624,7 +626,7 @@ def B.y() -> U32: 4294967283
 def B.t() -> U32: 4294967284
 
 def Em.empty() -> Em:
-  Em{Nil{}, Tr.Tree.none{}, Tr.Tree.none{}, Nil{}, Tr.Tree.none{}, Tr.Tree.none{}, Nil{}, False{}, Tr.Tree.none{}, Tr.Tree.none{}}
+  Em{Nil{}, Tr.Tree.none{}, Se.Keys.empty(), Qu.Queue.empty(~Item), Se.Keys.empty(), Tr.Tree.none{}, Nil{}, False{}, Tr.Tree.none{}, Tr.Tree.none{}}
 
 # drop book and emission tables once only names are needed (commands U, C, R)
 def St.only_names(s: St) -> St:

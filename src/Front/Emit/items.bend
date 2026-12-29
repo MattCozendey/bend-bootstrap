@@ -11,6 +11,8 @@ import ./kernel.bend as Kr
 import ./pack.bend as Pk
 import ./solve.bend as Q
 import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
+import ../../Shared/queue.bend as Qu
 import ../../Shared/sort.bend as So
 
 # Items
@@ -70,12 +72,12 @@ def Em.set(m: S.Em) -> S.C(Unit):
 def Em.taken(m: S.Em, k: U32) -> Bool:
   match m:
     case S.Em{_, _, _, _, taken, _, _, _, _, _}:
-      Maybe.is_some(&2, Bool, Tr.Tree.get(~Bool, taken, k))
+      Se.Keys.has(taken, k)
 
 def Em.take(m: S.Em, k: U32) -> S.Em:
   match m:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
-      S.Em{out, nm, seen, todo, Tr.Tree.add(~Bool, taken, k, True{}), gs, st, grew, cs, fin}
+      S.Em{out, nm, seen, todo, Se.Keys.add(taken, k), gs, st, grew, cs, fin}
 
 # the first of k_i, k_(i + 1), .. that is not taken, or k itself when i is 0
 def Fresh.go(n: Nat, +k: X.Bytes, +i: U32) -> S.C(U32):
@@ -210,7 +212,7 @@ def Em.name(m: S.Em, key: U32) -> Maybe<&2, U32>:
 def Em.name_as(m: S.Em, +key: U32, n: U32, i: Maybe<&2, S.Item>) -> S.Em:
   match m i:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin} Some{i}:
-      S.Em{out, Tr.Tree.add(~U32, nm, key, n), seen, Con{i, todo}, taken, gs, st, grew, cs, fin}
+      S.Em{out, Tr.Tree.add(~U32, nm, key, n), seen, Qu.Queue.push_front(~S.Item, i, todo), taken, gs, st, grew, cs, fin}
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin} None{}:
       S.Em{out, Tr.Tree.add(~U32, nm, key, n), seen, todo, taken, gs, st, grew, cs, fin}
 
@@ -253,13 +255,18 @@ def Items.k(st: List<&2, S.Item>) -> U32:
 def Going.need(c: Bool, why: String) -> S.C(Unit):
   S.C.bind(S.Em, Unit, Em.get, m => S.C.need(c, Items.k(Em.stack(m)), why))
 
+def Em.asked.todo(old: Bool, i: S.Item, todo: Qu.Queue<S.Item>) -> Qu.Queue<S.Item>:
+  match old:
+    case True{}:
+      todo
+    case False{}:
+      Qu.Queue.push_back(~S.Item, i, todo)
+
 # m, with the item i to come after all the others, once
-def Em.asked(m: S.Em, key: U32, i: S.Item) -> S.Em:
+def Em.asked(m: S.Em, +key: U32, i: S.Item) -> S.Em:
   match m:
-    case S.Em{out, nm, +seen, +todo, taken, gs, st, grew, cs, fin}:
-      +k = key
-      +old = Maybe.is_some(&2, Bool, Tr.Tree.get(~Bool, seen, k))
-      S.Em{out, nm, Tr.Tree.add(~Bool, seen, k, True{}), Bool.pick(List<&2, S.Item>, old, todo, List.append(&2, S.Item, todo, [i])), taken, gs, st, grew, cs, fin}
+    case S.Em{out, nm, +seen, todo, taken, gs, st, grew, cs, fin}:
+      S.Em{out, nm, Se.Keys.add(seen, key), Em.asked.todo(Se.Keys.has(seen, key), i, todo), taken, gs, st, grew, cs, fin}
 
 # the simplest form v of a ~ argument goes out, and the solver has to judge the one that the source has, x, when it is another
 # one: x waits among the items (Item.finish) at its type A, for the template k
@@ -314,12 +321,12 @@ def Item.of(+g: Bool, +k: U32, +cols: T.Term) -> S.C(S.Item):
 def Em.seen(m: S.Em, key: U32) -> Bool:
   match m:
     case S.Em{_, _, seen, _, _, _, _, _, _, _}:
-      Maybe.is_some(&2, Bool, Tr.Tree.get(~Bool, seen, key))
+      Se.Keys.has(seen, key)
 
 def Em.enter(m: S.Em, +i: S.Item) -> S.Em:
   match m:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
-      S.Em{out, nm, Tr.Tree.add(~Bool, seen, Item.id(i), True{}), todo, taken, gs, Con{i, st}, grew, cs, fin}
+      S.Em{out, nm, Se.Keys.add(seen, Item.id(i)), todo, taken, gs, Con{i, st}, grew, cs, fin}
 
 # m, with the items that were going out in old
 def Em.leave(m: S.Em, old: S.Em) -> S.Em:

@@ -18,6 +18,7 @@ import ./solve.bend as Q
 import ./types.bend as Ty
 import ./firsts.bend as F
 import ../../Shared/tree.bend as Tr
+import ../../Shared/queue.bend as Qu
 
 # The kernel's book
 # =================
@@ -1403,21 +1404,19 @@ def Tld.is_base(t: Maybe<&2, T.Tld>) -> Bool:
 # The book
 # --------
 
-def Em.next(m: S.Em) -> Maybe<&2, S.Item>:
+def Em.todo(m: S.Em) -> Qu.Queue<S.Item>:
   match m:
     case S.Em{_, _, _, todo, _, _, _, _, _, _}:
-      List.head(&2, S.Item, todo)
+      todo
 
-def Em.pop(m: S.Em) -> S.Em:
+def Em.with_todo(m: S.Em, todo: Qu.Queue<S.Item>) -> S.Em:
   match m:
-    case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
-      S.Em{out, nm, seen, List.tail(&2, S.Item, todo), taken, gs, st, grew, cs, fin}
+    case S.Em{out, nm, seen, _, taken, gs, st, grew, cs, fin}:
+      S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}
 
 # m with nothing left to go out
 def Em.idle(m: S.Em) -> S.Em:
-  match m:
-    case S.Em{out, nm, seen, _, taken, gs, st, grew, cs, fin}:
-      S.Em{out, nm, seen, Nil{}, taken, gs, st, grew, cs, fin}
+  Em.with_todo(m, Qu.Queue.empty(~S.Item))
 
 # the solver's answer to the question h about a term o of the type A. All that the two name goes out first (go), since the
 # solver knows no other def
@@ -1452,11 +1451,11 @@ def Item.finish(i: S.Item, go: Unit -> S.C(Unit)) -> S.C(Unit):
     case S.Item{_, k, True{}, cols}:
       S.C.bind(P.Res, Unit, Emit.go(H.Fuel, Job.item{True{}, k, cols, True{}}, Sc.Scope.first), r => S.C.pure(Unit, Unit{}))
 
-def Todo.if(m: Maybe<&2, S.Item>, f: S.Item -> S.C(Unit)) -> S.C(Unit):
-  match m:
-    case Some{i}:
-      f(i)
-    case None{}:
+def Todo.if(p: Qu.Pop<S.Item>, f: S.Item -> Qu.Queue<S.Item> -> S.C(Unit)) -> S.C(Unit):
+  match p:
+    case Qu.Pop.some{i, q}:
+      f(i)(q)
+    case Qu.Pop.none{}:
       S.C.pure(Unit, Unit{})
 
 # the items that are named go out, the last one first
@@ -1468,8 +1467,8 @@ def Todo.go(n: Nat) -> S.C(Unit):
       do S.C<Unit>:
         m : S.Em <- I.Em.get
         +m : S.Em = m
-        Todo.if(Em.next(m), i => do S.C<Unit>:
-          I.Em.set(Em.pop(m))
+        Todo.if(Qu.Queue.pop_front(~S.Item, Em.todo(m)), i => q => do S.C<Unit>:
+          I.Em.set(Em.with_todo(m, q))
           Item.finish(i, u => Todo.go(n))
           Todo.go(n))
 

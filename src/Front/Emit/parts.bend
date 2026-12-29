@@ -502,14 +502,20 @@ def Ride.of(+us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(List<&2, U32>):
 def Quan.used(n: U32) -> Bk.Quan:
   Bool.pick(Bk.Quan, U32.is_zero(n), Bk.Quan.Q0{}, Bk.Quan.Q1{})
 
+def Dry.args.cons(has: Bool, +l: U32, +us: Tr.Tree<Maybe<&2, U32>>, rest: List<&2, Kr.Ker.Arg>) -> List<&2, Kr.Ker.Arg>:
+  match has:
+    case True{}:
+      Con{Kr.Ker.Arg.of{Quan.used(Kr.Uses.of(us, l)), Kr.Ker.var{l}}, rest}
+    case False{}:
+      rest
+
 # those of n levels, from l on, that are used, as arguments
 def Dry.args(n: Nat, +l: U32, +us: Tr.Tree<Maybe<&2, U32>>) -> List<&2, Kr.Ker.Arg>:
   match n:
     case 0n:
       Nil{}
     case 1n+n:
-      List.append(&2, Kr.Ker.Arg, Bool.pick(List<&2, Kr.Ker.Arg>, Level.has(us, l), [Kr.Ker.Arg.of{Quan.used(Kr.Uses.of(us, l)), Kr.Ker.var{l}}], Nil{}),
-        Dry.args(n, U32.add(l, 1), us))
+      Dry.args.cons(Level.has(us, l), l, us, Dry.args(n, U32.add(l, 1), us))
 
 def Ride.args(cv: List<&2, U32>, +s: Sc.Scope) -> List<&2, Kr.Ker.Arg>:
   match cv:
