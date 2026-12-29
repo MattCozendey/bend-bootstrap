@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Shared/shared.bend as Sd
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
@@ -112,8 +113,8 @@ def Own.apply(o: Maybe<&2, Q.Own>, xs: T.Term) -> S.C(T.Term):
       out
 
 def Lab.term(+k: U32) -> S.C(T.Term):
-  S.C.if(T.Term, U32.is_eq(k, X.K.q0), u => S.C.pure(T.Term, T.Qan{T.Q0{}}), u => S.C.if(T.Term, U32.is_eq(k, X.K.q1), u => S.C.pure(T.Term, T.Qan{T.Q1{}}),
-    u => S.C.if(T.Term, U32.is_eq(k, X.K.q2), u => S.C.pure(T.Term, T.Qan{T.Q2{}}), u => out)))
+  S.C.if(T.Term, U32.is_eq(k, X.K.q0), u => S.C.pure(T.Term, T.Qan{Bk.Quan.Q0{}}), u => S.C.if(T.Term, U32.is_eq(k, X.K.q1), u => S.C.pure(T.Term, T.Qan{Bk.Quan.Q1{}}),
+    u => S.C.if(T.Term, U32.is_eq(k, X.K.q2), u => S.C.pure(T.Term, T.Qan{Bk.Quan.Q2{}}), u => out)))
 
 # the term of the source that o is, applied to xs. vs: the variable of the source at each level that is not of s; d: the next one.
 # fields: o is the rest of a chain of fields

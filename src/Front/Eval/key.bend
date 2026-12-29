@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Shared/shared.bend as Sd
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
@@ -15,13 +16,13 @@ def tag(c: U32, r: X.Bytes) -> X.Bytes:
 def num(+n: U32, r: X.Bytes) -> X.Bytes:
   tag(n, tag(U32.shrn(n, 8n), tag(U32.shrn(n, 16n), tag(U32.shrn(n, 24n), r))))
 
-def quan(q: T.Quan, r: X.Bytes) -> X.Bytes:
+def quan(q: Bk.Quan, r: X.Bytes) -> X.Bytes:
   match q:
-    case T.Q0{}:
+    case Bk.Quan.Q0{}:
       tag(0, r)
-    case T.Q1{}:
+    case Bk.Quan.Q1{}:
       tag(1, r)
-    case T.Q2{}:
+    case Bk.Quan.Q2{}:
       tag(2, r)
 
 def nums(ks: List<&2, U32>, r: X.Bytes) -> X.Bytes:

@@ -13,15 +13,15 @@ type Ker is Data:
   Ker.var{l: U32}
   Ker.ref{k: U32}
   Ker.ann{x: Ker, T: Ker}
-  Ker.let{q: T.Quan, l: U32, v: Ker, f: Ker}
+  Ker.let{q: Bk.Quan, l: U32, v: Ker, f: Ker}
   Ker.typ{q: Ker}
   Ker.min{a: Ker, b: Ker}
   # a function type, or a pair type
-  Ker.all{q: T.Quan, l: U32, A: Ker, B: Ker}
-  Ker.sig{q: T.Quan, l: U32, A: Ker, B: Ker}
-  Ker.lam{q: T.Quan, l: U32, f: Ker}
-  Ker.app{q: T.Quan, f: Ker, x: Ker}
-  Ker.tup{q: T.Quan, a: Ker, b: Ker}
+  Ker.all{q: Bk.Quan, l: U32, A: Ker, B: Ker}
+  Ker.sig{q: Bk.Quan, l: U32, A: Ker, B: Ker}
+  Ker.lam{q: Bk.Quan, l: U32, f: Ker}
+  Ker.app{q: Bk.Quan, f: Ker, x: Ker}
+  Ker.tup{q: Bk.Quan, a: Ker, b: Ker}
   Ker.prj{h: Ker}
   Ker.enu{ks: List<&2, U32>}
   Ker.lab{k: U32}
@@ -100,7 +100,7 @@ def Uses.join(us: Tr.Tree<Maybe<&2, U32>>, +live: Bool, vs: Tr.Tree<Maybe<&2, U3
 def Uses.arms(us: Tr.Tree<Maybe<&2, U32>>, vs: Tr.Tree<Maybe<&2, U32>>) -> Tr.Tree<Maybe<&2, U32>>:
   Tr.Tree.merge(~Maybe<&2, U32>, ~Maybe.arms, us, vs)
 
-def Quan.runs(live: Bool, q: T.Quan) -> Bool:
+def Quan.runs(live: Bool, q: Bk.Quan) -> Bool:
   Bool.and(live, Bool.not(T.Quan.is_none(q)))
 
 # the live uses of each level of t, with those of us: a level that is only named where the kernel counts no use
@@ -257,11 +257,11 @@ def Ker.level(t: Ker) -> Maybe<&2, U32>:
 # -----
 
 type Ker.Arg is Data:
-  Ker.Arg.of{q: T.Quan, x: Ker}
+  Ker.Arg.of{q: Bk.Quan, x: Ker}
 
 # a binder: its quantity, its level and its type
 type Ker.Bin is Data:
-  Ker.Bin.of{q: T.Quan, l: U32, A: Ker}
+  Ker.Bin.of{q: Bk.Quan, l: U32, A: Ker}
 
 def Ker.apps(xs: List<&2, Ker.Arg>, f: Ker) -> Ker:
   match xs:
@@ -281,8 +281,8 @@ def Ker.Args.twice(v: T.Term, xs: List<&2, Ker.Arg>) -> List<&2, Ker.Arg>:
   match v xs:
     case T.At{v, _} xs:
       Ker.Args.twice(v, xs)
-    case T.Lam{T.Q0{}, _, _, f} Con{Ker.Arg.of{T.Q1{}, x}, r}:
-      Con{Ker.Arg.of{T.Q1{}, Ker.twice(x)}, Ker.Args.twice(f, r)}
+    case T.Lam{Bk.Quan.Q0{}, _, _, f} Con{Ker.Arg.of{Bk.Quan.Q1{}, x}, r}:
+      Con{Ker.Arg.of{Bk.Quan.Q1{}, Ker.twice(x)}, Ker.Args.twice(f, r)}
     case T.Lam{_, _, _, f} Con{x, r}:
       Con{x, Ker.Args.twice(f, r)}
     case _ xs:
@@ -296,8 +296,8 @@ def Term.marked(v: T.Term, o: Ker) -> T.Term:
       Term.marked(v, o)
     case v Ker.ann{o, _}:
       Term.marked(v, o)
-    case T.Lam{q, i, e, f} Ker.lam{T.Q1{}, l, +g}:
-      T.Lam{Bool.pick(T.Quan, U32.is_gt(Use.source(Maybe.default(&2, U32, Tr.Tree.get(~U32, Ker.uses(g), l), 0)), 1), T.Q0{}, q), i, e, Term.marked(f, g)}
+    case T.Lam{q, i, e, f} Ker.lam{Bk.Quan.Q1{}, l, +g}:
+      T.Lam{Bool.pick(Bk.Quan, U32.is_gt(Use.source(Maybe.default(&2, U32, Tr.Tree.get(~U32, Ker.uses(g), l), 0)), 1), Bk.Quan.Q0{}, q), i, e, Term.marked(f, g)}
     case T.Lam{q, i, e, f} Ker.lam{_, _, g}:
       T.Lam{q, i, e, Term.marked(f, g)}
     case v _:
@@ -336,31 +336,31 @@ def Ker.sigs(ps: List<&2, Ker.Bin>, b: Ker) -> Ker:
 def Ker.unit(h: Ker) -> Ker:
   Ker.mat{X.K.unit, h, Ker.efq{}}
 
-def Quan.copies.if(two: Bool) -> T.Quan:
+def Quan.copies.if(two: Bool) -> Bk.Quan:
   match two:
     case True{}:
-      T.Q2{}
+      Bk.Quan.Q2{}
     case False{}:
-      T.Q1{}
+      Bk.Quan.Q1{}
 
 # that of a binder of 1 with these uses. The kernel cannot see that a ~ argument uses its own argument twice (Ker.Args.twice), so a variable
 # that the source then uses too often gets 0, which no check takes
-def Quan.copies.of(+u: U32) -> T.Quan:
-  Bool.pick(T.Quan, Bool.and(U32.is_gt(Use.source(u), 1), U32.is_lt(Use.kernel(u), 2)), T.Q0{}, Quan.copies.if(Use.copies(u)))
+def Quan.copies.of(+u: U32) -> Bk.Quan:
+  Bool.pick(Bk.Quan, Bool.and(U32.is_gt(Use.source(u), 1), U32.is_lt(Use.kernel(u), 2)), Bk.Quan.Q0{}, Quan.copies.if(Use.copies(u)))
 
 # q, or 2 when q is 1 and the binder of the level l copies
-def Quan.copies(q: T.Quan, us: Tr.Tree<Maybe<&2, U32>>, l: U32) -> T.Quan:
+def Quan.copies(q: Bk.Quan, us: Tr.Tree<Maybe<&2, U32>>, l: U32) -> Bk.Quan:
   match q:
-    case T.Q1{}:
+    case Bk.Quan.Q1{}:
       Quan.copies.of(Maybe.default(&2, U32, Tr.Tree.get(~U32, us, l), 0))
     case q:
       q
 
-def Lam.at(q: T.Quan, +l: U32, us: Tr.Tree<Maybe<&2, U32>>, f: Ker) -> Ker:
+def Lam.at(q: Bk.Quan, +l: U32, us: Tr.Tree<Maybe<&2, U32>>, f: Ker) -> Ker:
   Ker.lam{Quan.copies(q, us, l), l, f}
 
 # a λ over f
-def Ker.lam(q: T.Quan, l: U32, f: Ker) -> Ker:
+def Ker.lam(q: Bk.Quan, l: U32, f: Ker) -> Ker:
   +g = Ker.used(f)
   Lam.at(q, l, Ker.uses(g), g)
 
@@ -407,15 +407,6 @@ def Ker.infers(t: Ker) -> Bool:
 type Def is Data:
   Def{k: U32, A: Ker, v: Ker, o: Bool}
 
-def Quan.book(q: T.Quan) -> Bk.Quan:
-  match q:
-    case T.Q0{}:
-      Bk.Quan.Q0{}
-    case T.Q1{}:
-      Bk.Quan.Q1{}
-    case T.Q2{}:
-      Bk.Quan.Q2{}
-
 # the variable that has at binders around it, where d are around its use
 def Index.book(at: Maybe<&2, U32>, d: U32) -> Bk.Term:
   match at:
@@ -443,21 +434,21 @@ def Ker.book(t: Ker, +ns: X.Names, +e: Tr.Tree<Maybe<&2, U32>>, +d: U32) -> Bk.T
     case Ker.ann{x, X}:
       Bk.Term.Ann{Ker.book(x, ns, e, d), Ker.book(X, ns, e, d)}
     case Ker.let{q, l, v, f}:
-      Bk.Term.Let{Quan.book(q), Ker.book(v, ns, e, d), Ker.book(f, ns, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1))}
+      Bk.Term.Let{q, Ker.book(v, ns, e, d), Ker.book(f, ns, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1))}
     case Ker.typ{q}:
       Bk.Term.Typ{Ker.book(q, ns, e, d)}
     case Ker.min{a, b}:
       Bk.Term.Min{Ker.book(a, ns, e, d), Ker.book(b, ns, e, d)}
     case Ker.all{q, l, A, B}:
-      Bk.Term.All{Quan.book(q), Ker.book(A, ns, e, d), Ker.book(B, ns, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1))}
+      Bk.Term.All{q, Ker.book(A, ns, e, d), Ker.book(B, ns, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1))}
     case Ker.lam{q, l, f}:
-      Bk.Term.Lam{Quan.book(q), Ker.book(f, ns, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1))}
+      Bk.Term.Lam{q, Ker.book(f, ns, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1))}
     case Ker.app{q, f, x}:
-      Bk.Term.App{Quan.book(q), Ker.book(f, ns, e, d), Ker.book(x, ns, e, d)}
+      Bk.Term.App{q, Ker.book(f, ns, e, d), Ker.book(x, ns, e, d)}
     case Ker.sig{q, l, A, B}:
-      Bk.Term.Sig{Quan.book(q), Ker.book(A, ns, e, d), Ker.book(B, ns, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1))}
+      Bk.Term.Sig{q, Ker.book(A, ns, e, d), Ker.book(B, ns, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1))}
     case Ker.tup{q, a, b}:
-      Bk.Term.Tup{Quan.book(q), Ker.book(a, ns, e, d), Ker.book(b, ns, e, d)}
+      Bk.Term.Tup{q, Ker.book(a, ns, e, d), Ker.book(b, ns, e, d)}
     case Ker.prj{h}:
       Bk.Term.Prj{Ker.book(h, ns, e, d)}
     case Ker.enu{ks}:

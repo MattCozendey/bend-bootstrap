@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Solver/Core/store.bend as S
 import ../../Solver/Core/eval.bend as E
 import ../../Solver/Core/check.bend as Ch
@@ -127,13 +128,13 @@ def Bld.new(rows: U32) -> Bld:
 # Terms
 # -----
 
-def Quan.num(q: T.Quan) -> U32:
+def Quan.num(q: Bk.Quan) -> U32:
   match q:
-    case T.Q0{}:
+    case Bk.Quan.Q0{}:
       0
-    case T.Q1{}:
+    case Bk.Quan.Q1{}:
       1
-    case T.Q2{}:
+    case Bk.Quan.Q2{}:
       2
 
 # the variable that has at binders around it, or a free one of the level l
@@ -222,9 +223,9 @@ def Ker.then(r: S.St & Kr.Ker, f: Kr.Ker -> S.St -> S.St & Kr.Ker) -> S.St & Kr.
   (s, o) = r
   f(o)(s)
 
-def Quan.at(m: U32) -> T.Quan:
+def Quan.at(m: U32) -> Bk.Quan:
   +q = S.Quan.of(m)
-  Bool.pick(T.Quan, U32.is_zero(q), T.Q0{}, Bool.pick(T.Quan, U32.is_eq(q, 1), T.Q1{}, T.Q2{}))
+  Bool.pick(Bk.Quan, U32.is_zero(q), Bk.Quan.Q0{}, Bool.pick(Bk.Quan, U32.is_eq(q, 1), Bk.Quan.Q1{}, Bk.Quan.Q2{}))
 
 def Name.get(kn: Tr.Tree<Maybe<&2, U32>>, k: U32) -> U32:
   Maybe.default(&2, U32, Tr.Tree.get(~U32, kn, k), X.K.none)
@@ -243,7 +244,7 @@ def Suc.out(n: Nat, o: Kr.Ker) -> Kr.Ker:
     case 0n:
       o
     case 1n+n:
-      Suc.out(n, Kr.Ker.tuple([Kr.Ker.Arg.of{T.Q1{}, Kr.Ker.lab{X.K.Succ}}, Kr.Ker.Arg.of{T.Q1{}, o}]))
+      Suc.out(n, Kr.Ker.tuple([Kr.Ker.Arg.of{Bk.Quan.Q1{}, Kr.Ker.lab{X.K.Succ}}, Kr.Ker.Arg.of{Bk.Quan.Q1{}, o}]))
 
 # the enum of the labels ks and those from v on, unless this is the end
 def Labels.out(n: Nat, end: Bool, v: S.View, ks: List<&2, U32>, +kn: Tr.Tree<Maybe<&2, U32>>) -> S.St & Kr.Ker:

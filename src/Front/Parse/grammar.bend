@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ./state.bend as S
@@ -166,9 +167,9 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
     case 1n+p Job.lead{U.Lead.amp{}, _}:
       do S.P<T.Term>:
         +c : X.Cur <- S.P.cur
-        S.P.if(T.Term, X.Cur.has(c, "&0"), u => S.P.bind(Unit, T.Term, S.P.step(2n), u => S.P.pure(T.Term, T.Qan{T.Q0{}})),
-          u => S.P.if(T.Term, X.Cur.has(c, "&1"), u => S.P.bind(Unit, T.Term, S.P.step(2n), u => S.P.pure(T.Term, T.Qan{T.Q1{}})),
-            u => S.P.if(T.Term, X.Cur.has(c, "&2"), u => S.P.bind(Unit, T.Term, S.P.step(2n), u => S.P.pure(T.Term, T.Qan{T.Q2{}})),
+        S.P.if(T.Term, X.Cur.has(c, "&0"), u => S.P.bind(Unit, T.Term, S.P.step(2n), u => S.P.pure(T.Term, T.Qan{Bk.Quan.Q0{}})),
+          u => S.P.if(T.Term, X.Cur.has(c, "&1"), u => S.P.bind(Unit, T.Term, S.P.step(2n), u => S.P.pure(T.Term, T.Qan{Bk.Quan.Q1{}})),
+            u => S.P.if(T.Term, X.Cur.has(c, "&2"), u => S.P.bind(Unit, T.Term, S.P.step(2n), u => S.P.pure(T.Term, T.Qan{Bk.Quan.Q2{}})),
               u => Parse.go(p, Job.all{True{}}))))
     case 1n+p Job.lead{U.Lead.plus{}, _}:
       do S.P<T.Term>:
@@ -199,7 +200,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
         S.P.skip
         semi : Bool <- S.P.take(";")
         f : T.Term <- Parse.go(p, Job.block{})
-        return T.Rwt{d, T.Lam{T.Q1{}, i, T.Nul{}, T.Lam{T.Q1{}, j, T.Nul{}, P}}, f}
+        return T.Rwt{d, T.Lam{Bk.Quan.Q1{}, i, T.Nul{}, T.Lam{Bk.Quan.Q1{}, j, T.Nul{}, P}}, f}
     case 1n++p Job.lead{U.Lead.brace{}, _}:
       do S.P<T.Term>:
         S.P.step(1n)
@@ -220,7 +221,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
               S.P.if(T.Term, ne, u => do S.P<T.Term>:
                 i : U32 <- S.P.fresh
                 k : U32 <- S.P.own(X.K.Empty, False{})
-                return T.All{T.Q1{}, i, t, T.Nul{}, T.Ref{k}}, u => S.P.pure(T.Term, t)),
+                return T.All{Bk.Quan.Q1{}, i, t, T.Nul{}, T.Ref{k}}, u => S.P.pure(T.Term, t)),
             u => do S.P<T.Term>:
               S.P.eat(":")
               X : T.Term <- Parse.go(p, Job.term{0})
@@ -278,9 +279,9 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
     # Words
     # -----
     case 1n+_ Job.word{U.Wd.type{}, _, _}:
-      S.P.pure(T.Term, T.Typ{T.Qan{T.Q1{}}})
+      S.P.pure(T.Term, T.Typ{T.Qan{Bk.Quan.Q1{}}})
     case 1n+_ Job.word{U.Wd.data{}, _, _}:
-      S.P.pure(T.Term, T.Typ{T.Qan{T.Q2{}}})
+      S.P.pure(T.Term, T.Typ{T.Qan{Bk.Quan.Q2{}}})
     case 1n+_ Job.word{U.Wd.quant{}, _, _}:
       S.P.pure(T.Term, T.Qnt{})
     case 1n+p Job.word{U.Wd.kind{}, _, _}:
@@ -390,7 +391,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
     case 1n+_ Job.infix{K.Act.arrow{}, a, b, _}:
       do S.P<T.Term>:
         i : U32 <- S.P.fresh
-        return T.All{T.Q1{}, i, a, T.Nul{}, b}
+        return T.All{Bk.Quan.Q1{}, i, a, T.Nul{}, b}
     case 1n+_ Job.infix{K.Act.min{}, a, b, _}:
       S.P.pure(T.Term, T.Min{a, b})
     case 1n+_ Job.infix{K.Act.ctr{k}, a, b, _}:
@@ -443,7 +444,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
     case 1n++p Job.all{+ex}:
       do S.P<T.Term>:
         S.P.step(1n)
-        q : T.Quan <- S.P.if(T.Quan, ex, u => S.P.pure(T.Quan, T.Q1{}), u => U.P.quan)
+        q : Bk.Quan <- S.P.if(Bk.Quan, ex, u => S.P.pure(Bk.Quan, Bk.Quan.Q1{}), u => U.P.quan)
         k : U32 <- S.P.name
         S.P.eat(":")
         +A : T.Term <- Parse.go(p, Job.term{1})
@@ -454,7 +455,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
         S.P.rescope(sc)
         S.P.if(T.Term, ex, u => do S.P<T.Term>:
           e : U32 <- S.P.own(X.K.Exists, False{})
-          return U.Term.call(e, T.Term.args2(A, T.Lam{T.Q1{}, i, T.Nul{}, B})), u => S.P.pure(T.Term, T.All{q, i, A, T.Nul{}, B}))
+          return U.Term.call(e, T.Term.args2(A, T.Lam{Bk.Quan.Q1{}, i, T.Nul{}, B})), u => S.P.pure(T.Term, T.All{q, i, A, T.Nul{}, B}))
     case 1n++p Job.arms{}:
       do S.P<T.Term>:
         S.P.skip
@@ -635,7 +636,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
         ks : T.Term <- U.P.patt(ts)
         f : T.Term <- Parse.go(p, Job.body{col})
         S.P.rescope(sc)
-        return T.Loc{ks, Bool.pick(T.Quan, neg, T.Q0{}, T.Q1{}), vs, f}
+        return T.Loc{ks, Bool.pick(Bk.Quan, neg, Bk.Quan.Q0{}, Bk.Quan.Q1{}), vs, f}
 
 def P.term() -> S.P(T.Term):
   Parse.go(1000000000n, Job.term{0})

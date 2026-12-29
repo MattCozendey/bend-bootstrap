@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Shared/tree.bend as Tr
 
 # Terms
@@ -13,11 +14,6 @@ import ../../Shared/tree.bend as Tr
 # values to the variables of a term that nothing inside it binds; its values are outside of the term, so
 # no binder of the term captures their variables.
 
-type Quan is Data:
-  Q0{}
-  Q1{}
-  Q2{}
-
 type Term is Data:
   Var{i: U32}
   Ref{k: U32}
@@ -25,10 +21,10 @@ type Term is Data:
   Let{bs: Term, e: Term, f: Term}
   Typ{g: Term}
   Qnt{}
-  Qan{q: Quan}
+  Qan{q: Bk.Quan}
   Min{a: Term, b: Term}
-  All{q: Quan, i: U32, A: Term, e: Term, B: Term}
-  Lam{q: Quan, i: U32, e: Term, f: Term}
+  All{q: Bk.Quan, i: U32, A: Term, e: Term, B: Term}
+  Lam{q: Bk.Quan, i: U32, e: Term, f: Term}
   Ap{f: Term, x: Term}
   # r: the constructors that a match took away
   Adt{k: U32, xs: Term, r: List<&2, U32>}
@@ -61,66 +57,66 @@ type Term is Data:
   # the environment d with the values of e, and then e: Env.sus of d at e, before anything looks at it
   Cmp{e: Term, d: Term}
   # the lets of a Let
-  Bind{q: Quan, i: U32, v: Term, bs: Term}
+  Bind{q: Bk.Quan, i: U32, v: Term, bs: Term}
   # what only the parser makes. A name k at the byte at of its file: r is the binder i, or the def i; p: it
   # was written +k
   Nam{k: U32, i: U32, r: Bool, p: Bool, at: U32}
   # a pattern's variable
-  Pva{i: U32, q: Quan}
+  Pva{i: U32, q: Bk.Quan}
   # a match on es, and its cases; a local statement
   Mtc{es: Term, rs: Term}
   Row{ps: Term, f: Term, rs: Term}
-  Loc{ks: Term, q: Quan, vs: Term, f: Term}
+  Loc{ks: Term, q: Bk.Quan, vs: Term, f: Term}
   # a body where the variable i is the pattern v
   Sub{i: U32, v: Term, f: Term}
   # a telescope. b: only a name was written; t: it was written with ~
-  Tel{q: Quan, i: U32, k: U32, T: Term, b: Bool, t: Bool, r: Term}
+  Tel{q: Bk.Quan, i: U32, k: U32, T: Term, b: Bool, t: Bool, r: Term}
 
 # Quantities
 # ----------
 
-def Quan.is_eq(a: Quan, b: Quan) -> Bool:
+def Quan.is_eq(a: Bk.Quan, b: Bk.Quan) -> Bool:
   match a b:
-    case Q0{} Q0{}:
+    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
       True{}
-    case Q1{} Q1{}:
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
       True{}
-    case Q2{} Q2{}:
+    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
       True{}
     case _ _:
       False{}
 
-def Quan.is_none(q: Quan) -> Bool:
-  Quan.is_eq(q, Q0{})
+def Quan.is_none(q: Bk.Quan) -> Bool:
+  Quan.is_eq(q, Bk.Quan.Q0{})
 
-def Quan.is_many(q: Quan) -> Bool:
-  Quan.is_eq(q, Q2{})
+def Quan.is_many(q: Bk.Quan) -> Bool:
+  Quan.is_eq(q, Bk.Quan.Q2{})
 
-def Quan.add(a: Quan, b: Quan) -> Quan:
+def Quan.add(a: Bk.Quan, b: Bk.Quan) -> Bk.Quan:
   match a b:
-    case Q0{} q:
+    case Bk.Quan.Q0{} q:
       q
-    case q Q0{}:
+    case q Bk.Quan.Q0{}:
       q
     case _ _:
-      Q2{}
+      Bk.Quan.Q2{}
 
-def Quan.join(a: Quan, b: Quan) -> Quan:
+def Quan.join(a: Bk.Quan, b: Bk.Quan) -> Bk.Quan:
   match a b:
-    case Q0{} q:
+    case Bk.Quan.Q0{} q:
       q
-    case Q2{} _:
-      Q2{}
-    case Q1{} Q2{}:
-      Q2{}
-    case Q1{} _:
-      Q1{}
+    case Bk.Quan.Q2{} _:
+      Bk.Quan.Q2{}
+    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
+      Bk.Quan.Q2{}
+    case Bk.Quan.Q1{} _:
+      Bk.Quan.Q1{}
 
 # the demand of what a binder of q takes, where the demand is d
-def Quan.dem(q: Quan, d: Quan) -> Quan:
+def Quan.dem(q: Bk.Quan, d: Bk.Quan) -> Bk.Quan:
   match q:
-    case Q0{}:
-      Q0{}
+    case Bk.Quan.Q0{}:
+      Bk.Quan.Q0{}
     case _:
       d
 

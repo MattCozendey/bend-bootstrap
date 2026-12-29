@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Shared/shared.bend as Sd
 import ../../Compiler/Names/impl.bend as Nm
 import ../Term/impl.bend as T
@@ -656,8 +657,8 @@ def Main.is_io(t: Maybe<&2, T.Tld>, b: T.Book) -> Bool:
 def World.main(+w: S.World, r: X.Names & U32, k: U32, h: Hooks) -> S.World:
   (ns, i) = r
   Hooks{done, T, next} = h
-  S.World.rebook(S.World.rename(w, ns), P.Book.end(S.World.book(w), i, T.Def{0n, 0n, Nil{}, T.Ref{T}, Some{T.Lam{T.Q1{}, 0, T.Nul{},
-    T.Term.apps(T.Term.args2(T.Adt{X.K.Unit, T.End{}, Nil{}}, T.Ctr{next, T.Arg{T.Lam{T.Q1{}, 1, T.Nul{}, T.Ref{done}}, T.End{}}}), T.Ref{k})}}, False{}, False{}, False{}, 0, None{}}))
+  S.World.rebook(S.World.rename(w, ns), P.Book.end(S.World.book(w), i, T.Def{0n, 0n, Nil{}, T.Ref{T}, Some{T.Lam{Bk.Quan.Q1{}, 0, T.Nul{},
+    T.Term.apps(T.Term.args2(T.Adt{X.K.Unit, T.End{}, Nil{}}, T.Ctr{next, T.Arg{T.Lam{Bk.Quan.Q1{}, 1, T.Nul{}, T.Ref{done}}, T.End{}}}), T.Ref{k})}}, False{}, False{}, False{}, 0, None{}}))
 
 def World.main_if(io: Bool, +w: S.World, +k: U32, h: Hooks) -> S.World:
   match io:

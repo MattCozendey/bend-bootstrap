@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../Term/impl.bend as T
 import ../Term/lit.bend as L
 import ../Text/impl.bend as X
@@ -31,11 +32,11 @@ type Chain is Data:
 
 # an argument: its quantity, its type, and its value when its parameter is specialized. Then x is a closed term, as the source has it
 type Pass is Data:
-  Pass{q: T.Quan, x: T.Term, A: T.Term, v: Maybe<&2, T.Term>}
+  Pass{q: Bk.Quan, x: T.Term, A: T.Term, v: Maybe<&2, T.Term>}
 
 type Bound is Data:
   # a let of the kernel: j is its place among the lets of the source
-  Bound{q: T.Quan, l: U32, v: Kr.Ker, j: U32}
+  Bound{q: Bk.Quan, l: U32, v: Kr.Ker, j: U32}
   # a + let of the source that the kernel does not have (Ker.spent)
   Bound.spent{v: Kr.Ker}
 
@@ -147,7 +148,7 @@ type Node is Data:
 def Node.of(t: T.Term) -> Node:
   match t:
     case T.Lam{q, i, e, f}:
-      Node.lam{Bool.not(T.Quan.is_eq(q, T.Q1{})), i, e, f}
+      Node.lam{Bool.not(T.Quan.is_eq(q, Bk.Quan.Q1{})), i, e, f}
     case T.Mat{_, _, _}:
       Node.match{}
     case T.Efq{}:
@@ -178,8 +179,8 @@ def Cols.head(cols: T.Term) -> Maybe<&2, T.Term>:
 def Fun.opt(m: Maybe<&2, S.Fun>) -> Maybe<&2, T.Term>:
   Maybe.map(&2, S.Fun, T.Term, f => S.Fun.dom(f), m)
 
-def Fun.quan(m: Maybe<&2, S.Fun>) -> T.Quan:
-  Maybe.default(&2, T.Quan, Maybe.map(&2, S.Fun, T.Quan, f => S.Fun.quan(f), m), T.Q1{})
+def Fun.quan(m: Maybe<&2, S.Fun>) -> Bk.Quan:
+  Maybe.default(&2, Bk.Quan, Maybe.map(&2, S.Fun, Bk.Quan, f => S.Fun.quan(f), m), Bk.Quan.Q1{})
 
 def Fun.result(m: Maybe<&2, S.Fun>, x: T.Term) -> Maybe<&2, T.Term>:
   Maybe.map(&2, S.Fun, T.Term, f => S.Fun.at(f, x), m)
@@ -194,9 +195,9 @@ def Chains.next(fs: List<&2, Chain>) -> List<&2, Chain>:
       fs
 
 # whether the source copies what comes next, which has the quantity q
-def Chains.two(fs: List<&2, Chain>, q: T.Quan) -> Bool:
+def Chains.two(fs: List<&2, Chain>, q: Bk.Quan) -> Bool:
   match fs q:
-    case _ T.Q2{}:
+    case _ Bk.Quan.Q2{}:
       True{}
     case Con{Chain{_, _, two}, _} _:
       two
@@ -229,9 +230,9 @@ def Chains.scope(fs: List<&2, Chain>, +s: Sc.Scope) -> Sc.Scope:
 def Empty.of(pair: Bool, l: U32) -> Kr.Ker:
   match pair:
     case True{}:
-      Kr.Ker.app{T.Q1{}, Kr.Ker.prj{Kr.Ker.efq{}}, Kr.Ker.var{l}}
+      Kr.Ker.app{Bk.Quan.Q1{}, Kr.Ker.prj{Kr.Ker.efq{}}, Kr.Ker.var{l}}
     case False{}:
-      Kr.Ker.app{T.Q1{}, Kr.Ker.efq{}, Kr.Ker.var{l}}
+      Kr.Ker.app{Bk.Quan.Q1{}, Kr.Ker.efq{}, Kr.Ker.var{l}}
 
 def Fun.empty(m: Maybe<&2, S.Fun>) -> S.C(Bool):
   match m:
@@ -283,7 +284,7 @@ def Fields.lams(n: Nat, +j: U32, f: T.Term) -> T.Term:
     case 0n:
       f
     case 1n+n:
-      T.Lam{T.Q1{}, Field.i(j), T.Nul{}, Fields.lams(n, U32.add(j, 1), f)}
+      T.Lam{Bk.Quan.Q1{}, Field.i(j), T.Nul{}, Fields.lams(n, U32.add(j, 1), f)}
 
 def Fields.vars(n: Nat, +j: U32) -> T.Term:
   match n:
@@ -368,9 +369,9 @@ def Level.is_data(n: Nat, +i: U32, +l: U32, +s: Sc.Scope) -> S.C(Bool):
     case 1n+n:
       S.C.or(Known.is_data(Sc.Scope.known(s, i), l, s), u => Level.is_data(n, U32.add(i, 1), l, s))
 
-def Quan.is_one(m: Maybe<&2, T.Quan>) -> Bool:
+def Quan.is_one(m: Maybe<&2, Bk.Quan>) -> Bool:
   match m:
-    case Some{T.Q1{}}:
+    case Some{Bk.Quan.Q1{}}:
       True{}
     case _:
       False{}
@@ -498,8 +499,8 @@ def Ride.of(+us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(List<&2, U32>):
     b : Se.Keys() <- Ride.mores(U32.to_nat(Sc.Scope.d(s)), 0, Ride.tags(a, Sc.Scope.tags(s), Se.Keys.empty()), us, s)
     return So.Sort.by(~U32, ~(x => y => U32.is_lt(x, y)), Se.Keys.to_list(b))
 
-def Quan.used(n: U32) -> T.Quan:
-  Bool.pick(T.Quan, U32.is_zero(n), T.Q0{}, T.Q1{})
+def Quan.used(n: U32) -> Bk.Quan:
+  Bool.pick(Bk.Quan, U32.is_zero(n), Bk.Quan.Q0{}, Bk.Quan.Q1{})
 
 # those of n levels, from l on, that are used, as arguments
 def Dry.args(n: Nat, +l: U32, +us: Tr.Tree<Maybe<&2, U32>>) -> List<&2, Kr.Ker.Arg>:
@@ -515,10 +516,10 @@ def Ride.args(cv: List<&2, U32>, +s: Sc.Scope) -> List<&2, Kr.Ker.Arg>:
     case Nil{}:
       Nil{}
     case Con{+l, r}:
-      Con{Kr.Ker.Arg.of{Maybe.default(&2, T.Quan, Sc.Scope.quan(s, l), T.Q1{}), Kr.Ker.var{l}}, Ride.args(r, s)}
+      Con{Kr.Ker.Arg.of{Maybe.default(&2, Bk.Quan, Sc.Scope.quan(s, l), Bk.Quan.Q1{}), Kr.Ker.var{l}}, Ride.args(r, s)}
 
 # λt => λf => b, which bind a default's tag and its fields. b uses one of them twice: both copy
-def Ker.lams2(q: T.Quan, +l: U32, b: Kr.Ker) -> Kr.Ker:
+def Ker.lams2(q: Bk.Quan, +l: U32, b: Kr.Ker) -> Kr.Ker:
   +g = Kr.Ker.used(b)
   +us = Kr.Ker.uses(g)
   +r = Kr.Quan.copies(Kr.Quan.copies(q, us, l), us, U32.add(l, 1))
@@ -546,9 +547,9 @@ def Bounds.wrap(bs: List<&2, Bound>, f: Kr.Ker) -> Kr.Ker:
       Kr.Ker.spent(v, Bounds.wrap(r, f))
 
 # what a let of the quantity q leaves when the kernel does not have it
-def Bounds.spent(q: T.Quan, v: Kr.Ker) -> List<&2, Bound>:
+def Bounds.spent(q: Bk.Quan, v: Kr.Ker) -> List<&2, Bound>:
   match q:
-    case T.Q2{}:
+    case Bk.Quan.Q2{}:
       [Bound.spent{v}]
     case _:
       Nil{}
@@ -959,7 +960,7 @@ def Lam.at(t: T.Term, x: T.Term) -> T.Term:
 def Lam.twice(m: Maybe<&2, S.Fun>, twice: Bool, +s: Sc.Scope) -> S.C(Bool):
   match m twice:
     case Some{+f} True{}:
-      S.C.if(Bool, T.Quan.is_eq(S.Fun.quan(f), T.Q1{}), u => do S.C<Bool>:
+      S.C.if(Bool, T.Quan.is_eq(S.Fun.quan(f), Bk.Quan.Q1{}), u => do S.C<Bool>:
         k : U32 <- Sc.C.kind(S.Fun.dom(f), s)
         S.C.if(Bool, U32.is_eq(k, 1), u => do S.C<Bool>:
           A : T.Term <- S.C.wnf(S.Fun.dom(f))
@@ -1019,7 +1020,7 @@ def Bins.ones(ps: List<&2, Kr.Ker.Bin>) -> List<&2, U32>:
   match ps:
     case Nil{}:
       Nil{}
-    case Con{Kr.Ker.Bin.of{T.Q1{}, l, _}, r}:
+    case Con{Kr.Ker.Bin.of{Bk.Quan.Q1{}, l, _}, r}:
       Con{l, Bins.ones(r)}
     case Con{_, r}:
       Bins.ones(r)
@@ -1029,7 +1030,7 @@ def Levels.args(ls: List<&2, U32>) -> List<&2, Kr.Ker.Arg>:
     case Nil{}:
       Nil{}
     case Con{l, r}:
-      Con{Kr.Ker.Arg.of{T.Q1{}, Kr.Ker.var{l}}, Levels.args(r)}
+      Con{Kr.Ker.Arg.of{Bk.Quan.Q1{}, Kr.Ker.var{l}}, Levels.args(r)}
 
 def Equ.opt(t: T.Term) -> Maybe<&2, C.Equ>:
   match t:

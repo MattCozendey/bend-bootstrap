@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Shared/shared.bend as Sd
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
@@ -179,11 +180,11 @@ def Cols.tag(cols: T.Term) -> X.Bytes:
   match cols:
     case T.Arg{T.Nul{}, r}:
       Cols.tag(r)
-    case T.Arg{T.Qan{T.Q0{}}, r}:
+    case T.Arg{T.Qan{Bk.Quan.Q0{}}, r}:
       X.Bytes.cat(X.Bytes.of("0"), Cols.tag(r))
-    case T.Arg{T.Qan{T.Q1{}}, r}:
+    case T.Arg{T.Qan{Bk.Quan.Q1{}}, r}:
       X.Bytes.cat(X.Bytes.of("1"), Cols.tag(r))
-    case T.Arg{T.Qan{T.Q2{}}, r}:
+    case T.Arg{T.Qan{Bk.Quan.Q2{}}, r}:
       X.Bytes.cat(X.Bytes.of("2"), Cols.tag(r))
     case T.Arg{_, r}:
       X.Bytes.cat(X.Bytes.of("v"), Cols.tag(r))
@@ -729,7 +730,7 @@ def Em.join(m: S.Em, ks: List<&2, U32>, g: S.Group, more: Bool) -> S.Em:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
       S.Em{out, nm, seen, todo, taken, Groups.put(ks, g, gs), st, Bool.or(grew, more), cs, fin}
 
-def Quans.live(qs: List<&2, T.Quan>, x: Nat) -> Bool:
+def Quans.live(qs: List<&2, Bk.Quan>, x: Nat) -> Bool:
   match qs x:
     case Nil{} _:
       False{}
@@ -738,8 +739,8 @@ def Quans.live(qs: List<&2, T.Quan>, x: Nat) -> Bool:
     case Con{q, r} 0n:
       Bool.or(Bool.not(T.Quan.is_none(q)), Quans.live(r, 0n))
 
-def Quans.take(n: Nat, qs: List<&2, T.Quan>) -> List<&2, T.Quan>:
-  List.take(&2, T.Quan, qs, n)
+def Quans.take(n: Nat, qs: List<&2, Bk.Quan>) -> List<&2, Bk.Quan>:
+  List.take(&2, Bk.Quan, qs, n)
 
 # the group of the circle through the item key. Then the item starts again
 def Group.close(+key: U32) -> S.C(U32):
@@ -755,8 +756,8 @@ def Group.close(+key: U32) -> S.C(U32):
     +n : Nat <- Leads.least(hs, k, 1000000n)
     t : Maybe<&2, T.Tld> <- S.C.tld(k)
     +t : Maybe<&2, T.Tld> = t
-    as : List<&2, T.Quan> <- C.Tele.quans(1000000n, Tld.type(t), 0)
-    +qs : List<&2, T.Quan> = Quans.take(n, as)
+    as : List<&2, Bk.Quan> <- C.Tele.quans(1000000n, Tld.type(t), 0)
+    +qs : List<&2, Bk.Quan> = Quans.take(n, as)
     S.C.if(Unit, Quans.live(qs, Tld.x(t)), u => S.C.pure(Unit, Unit{}), u => S.C.out(Unit, "a mutual recursion that no live parameter leads"))
     S.C.set(old)
     Em.set(Em.join(m, Con{k, hs}, S.Group{k, Con{k, hs}, qs}, Ring.has_group(r)))

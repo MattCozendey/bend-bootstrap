@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Shared/shared.bend as Sd
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
@@ -69,17 +70,17 @@ def Ker.runs(t: Kr.Ker, ks: List<&2, U32>) -> List<&2, U32>:
       Con{k, ks}
     case Kr.Ker.ann{x, _}:
       Ker.runs(x, ks)
-    case Kr.Ker.let{T.Q0{}, _, _, f}:
+    case Kr.Ker.let{Bk.Quan.Q0{}, _, _, f}:
       Ker.runs(f, ks)
     case Kr.Ker.let{_, _, v, f}:
       Ker.runs(v, Ker.runs(f, ks))
     case Kr.Ker.lam{_, _, f}:
       Ker.runs(f, ks)
-    case Kr.Ker.app{T.Q0{}, f, _}:
+    case Kr.Ker.app{Bk.Quan.Q0{}, f, _}:
       Ker.runs(f, ks)
     case Kr.Ker.app{_, f, x}:
       Ker.runs(f, Ker.runs(x, ks))
-    case Kr.Ker.tup{T.Q0{}, _, b}:
+    case Kr.Ker.tup{Bk.Quan.Q0{}, _, b}:
       Ker.runs(b, ks)
     case Kr.Ker.tup{_, a, b}:
       Ker.runs(a, Ker.runs(b, ks))

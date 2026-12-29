@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Shared/shared.bend as Sd
 import ../Term/impl.bend as T
 import ./kernel.bend as Kr
@@ -222,15 +223,15 @@ def Ker() -> Data:
 type Def is Data:
   Def{k: U32, A: Ker(), v: Ker(), o: Bool}
 
-def Quan.bits(q: T.Quan) -> U32:
+def Quan.bits(q: Bk.Quan) -> U32:
   match q:
-    case T.Q0{}: 0
-    case T.Q1{}: 32
-    case T.Q2{}: 64
+    case Bk.Quan.Q0{}: 0
+    case Bk.Quan.Q1{}: 32
+    case Bk.Quan.Q2{}: 64
 
-def Quan.of(op: U32) -> T.Quan:
+def Quan.of(op: U32) -> Bk.Quan:
   +q = U32.shrn(op, 5n)
-  Bool.pick(T.Quan, U32.is_zero(q), T.Q0{}, Bool.pick(T.Quan, U32.is_eq(q, 1), T.Q1{}, T.Q2{}))
+  Bool.pick(Bk.Quan, U32.is_zero(q), Bk.Quan.Q0{}, Bool.pick(Bk.Quan, U32.is_eq(q, 1), Bk.Quan.Q1{}, Bk.Quan.Q2{}))
 
 def Ker.pack.var(at: Maybe<&2, U32>, l: U32, d: U32, b: Buf) -> Buf:
   match at:
@@ -304,14 +305,14 @@ type Db is Data:
   Db.free{l: U32}
   Db.ref{k: U32}
   Db.ann{x: Db, T: Db}
-  Db.let{q: T.Quan, v: Db, f: Db}
+  Db.let{q: Bk.Quan, v: Db, f: Db}
   Db.typ{q: Db}
   Db.min{a: Db, b: Db}
-  Db.all{q: T.Quan, A: Db, B: Db}
-  Db.sig{q: T.Quan, A: Db, B: Db}
-  Db.lam{q: T.Quan, f: Db}
-  Db.app{q: T.Quan, f: Db, x: Db}
-  Db.tup{q: T.Quan, a: Db, b: Db}
+  Db.all{q: Bk.Quan, A: Db, B: Db}
+  Db.sig{q: Bk.Quan, A: Db, B: Db}
+  Db.lam{q: Bk.Quan, f: Db}
+  Db.app{q: Bk.Quan, f: Db, x: Db}
+  Db.tup{q: Bk.Quan, a: Db, b: Db}
   Db.prj{h: Db}
   Db.enu{ks: List<&2, U32>}
   Db.lab{k: U32}

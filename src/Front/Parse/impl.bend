@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
@@ -34,18 +35,18 @@ def P.tele(n: Nat, +c: String, +tilde: Bool, +fields: Bool, +ks: +List<U32>) -> 
         end : Bool <- S.P.take(c)
         S.P.if(T.Term, end, u => S.P.pure(T.Term, T.End{}), u => do S.P<T.Term>:
           +ct : Bool <- S.P.if(Bool, tilde, u => S.P.take("~"), u => S.P.pure(Bool, False{}))
-          +q : T.Quan <- S.P.if(T.Quan, ct, u => S.P.pure(T.Quan, T.Q0{}), u => U.P.quan)
+          +q : Bk.Quan <- S.P.if(Bk.Quan, ct, u => S.P.pure(Bk.Quan, Bk.Quan.Q0{}), u => U.P.quan)
           +k : U32 <- S.P.name
           S.P.need(Bool.not(Bool.and(fields, U32s.has(ks, k))), "a fresh field name")
           S.P.skip
           ty : Bool <- S.P.has(":")
-          +bare : Bool = Bool.and(T.Quan.is_eq(q, T.Q1{}), Bool.not(ty))
+          +bare : Bool = Bool.and(T.Quan.is_eq(q, Bk.Quan.Q1{}), Bool.not(ty))
           A : T.Term <- S.P.if(T.Term, bare, u => S.P.pure(T.Term, T.Qnt{}), u => S.P.bind(Unit, T.Term, S.P.eat(":"), u => G.P.term))
           i : U32 <- S.P.open(k)
           S.P.skip
           sep : Bool <- S.P.take(",")
           r : T.Term <- P.tele(p, c, ct, fields, Con{k, ks})
-          return T.Tel{Bool.pick(T.Quan, bare, T.Q0{}, q), i, k, A, bare, ct, r})
+          return T.Tel{Bool.pick(Bk.Quan, bare, Bk.Quan.Q0{}, q), i, k, A, bare, ct, r})
 
 def P.params(+c: String, tilde: Bool, fields: Bool) -> S.P(T.Term):
   P.tele(1000000n, c, tilde, fields, Nil{})
@@ -68,7 +69,7 @@ def Tele.vars(ts: T.Term) -> T.Term:
 def Tele.patts(ts: T.Term) -> T.Term:
   match ts:
     case T.Tel{_, i, _, _, _, _, r}:
-      T.Arg{T.Pva{i, T.Q1{}}, Tele.patts(r)}
+      T.Arg{T.Pva{i, Bk.Quan.Q1{}}, Tele.patts(r)}
     case _:
       T.End{}
 
@@ -288,7 +289,7 @@ def P.clauses(n: Nat, +tilde: Bool) -> S.P(T.Term):
         S.P.if(T.Term, Bool.or(all, ex), u => do S.P<T.Term>:
           S.P.skip
           +ct : Bool <- S.P.if(Bool, Bool.and(all, tilde), u => S.P.take("~"), u => S.P.pure(Bool, False{}))
-          +q : T.Quan <- S.P.if(T.Quan, Bool.and(all, Bool.not(ct)), u => U.P.quan, u => S.P.pure(T.Quan, Bool.pick(T.Quan, ct, T.Q0{}, T.Q1{})))
+          +q : Bk.Quan <- S.P.if(Bk.Quan, Bool.and(all, Bool.not(ct)), u => U.P.quan, u => S.P.pure(Bk.Quan, Bool.pick(Bk.Quan, ct, Bk.Quan.Q0{}, Bk.Quan.Q1{})))
           +k : U32 <- S.P.name
           S.P.eat(":")
           +A : T.Term <- G.P.term
@@ -299,7 +300,7 @@ def P.clauses(n: Nat, +tilde: Bool) -> S.P(T.Term):
             w : T.Term <- G.P.term
             S.P.rescope(sc)
             e : U32 <- S.P.own(X.K.Exists, False{})
-            return U.Term.call(e, T.Term.args2(A, T.Lam{T.Q1{}, j, T.Nul{}, w})), u => S.P.pure(T.Term, A))
+            return U.Term.call(e, T.Term.args2(A, T.Lam{Bk.Quan.Q1{}, j, T.Nul{}, w})), u => S.P.pure(T.Term, A))
           i : U32 <- S.P.open(k)
           r : T.Term <- P.clauses(p, ct)
           return T.Tel{q, i, k, X, Bool.not(all), ct, r}, u => S.P.pure(T.Term, T.End{}))
@@ -310,7 +311,7 @@ def Law.type(ts: T.Term, b: T.Term, +e: U32) -> T.Term:
     case T.Tel{q, i, _, A, False{}, _, r}:
       T.All{q, i, A, T.Nul{}, Law.type(r, b, e)}
     case T.Tel{_, i, _, A, True{}, _, r}:
-      U.Term.call(e, T.Term.args2(A, T.Lam{T.Q1{}, i, T.Nul{}, Law.type(r, b, e)}))
+      U.Term.call(e, T.Term.args2(A, T.Lam{Bk.Quan.Q1{}, i, T.Nul{}, Law.type(r, b, e)}))
     case _:
       b
 

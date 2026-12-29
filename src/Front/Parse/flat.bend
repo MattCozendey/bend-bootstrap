@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../Term/impl.bend as T
 import ../Term/lit.bend as L
 import ../Text/impl.bend as X
@@ -80,7 +81,7 @@ def Rows.ctr(rs: T.Term) -> Maybe<&2, T.Term>:
       None{}
 
 # q, or + when a case writes + at the first column
-def Rows.mark(rs: T.Term, q: T.Quan) -> T.Quan:
+def Rows.mark(rs: T.Term, q: Bk.Quan) -> Bk.Quan:
   match rs:
     case T.Row{T.Arg{T.Pva{_, c}, _}, _, r}:
       Rows.mark(r, T.Quan.join(q, c))
@@ -121,7 +122,7 @@ def Rows.take(rs: T.Term, +k: U32, +xs: T.Term, +x: U32, +c: T.Term) -> T.Term:
     case T.Row{T.Arg{T.Num{+v}, ps}, f, r}:
       Rows.take.if(U32.is_eq(Num.ctr(v), k), Num.fields(v, ps), Body.sub(f, x, c), Rows.take(r, k, xs, x, c))
     case T.Row{T.Arg{T.Pva{i, _}, ps}, f, r}:
-      T.Row{T.Term.cat(xs, ps), Body.sub(Body.sub(f, i, T.Pva{x, T.Q1{}}), x, c), Rows.take(r, k, xs, x, c)}
+      T.Row{T.Term.cat(xs, ps), Body.sub(Body.sub(f, i, T.Pva{x, Bk.Quan.Q1{}}), x, c), Rows.take(r, k, xs, x, c)}
     case _:
       T.End{}
 
@@ -192,7 +193,7 @@ def Vars.lams(n: Nat, vs: T.Term, t: T.Term) -> T.Term:
       t
 
 # binders for the fields ys of a pattern: the ones that it names, and new ones for the others
-def Fields.vars(ys: T.Term, +q: T.Quan) -> S.P(T.Term):
+def Fields.vars(ys: T.Term, +q: Bk.Quan) -> S.P(T.Term):
   match ys:
     case T.Arg{T.Pva{i, p}, r}:
       do S.P<T.Term>:
@@ -220,7 +221,7 @@ def Lets.open(ks: T.Term, g: T.Term) -> S.P(T.Term):
       S.P.pure(T.Term, g)
 
 # the lets of the names ks at the values vs; q: the mark of the statement
-def Lets.make(ks: T.Term, vs: T.Term, +q: T.Quan) -> T.Term:
+def Lets.make(ks: T.Term, vs: T.Term, +q: Bk.Quan) -> T.Term:
   match ks vs:
     case T.Arg{T.Pva{i, p}, r} T.Arg{v, s}:
       T.Bind{T.Quan.dem(q, p), i, v, Lets.make(r, s, q)}
@@ -328,7 +329,7 @@ type Job is Data:
   # the match on e, the binder x, whose cases are the literals ls (each less d) and then pv. es and vs: the other columns, and
   # the binders after x. z: a match around it took Zero, so the arm of Zero after a Succ is gone: no case is left for it, and
   # the cases of pv there would only be written out to be dropped (Rest.dead of ../Emit/impl.bend)
-  Job.lad{x: U32, xq: T.Quan, e: T.Term, es: T.Term, vs: T.Term, ls: List<&2, Lit>, pv: T.Term, d: U32, z: Bool}
+  Job.lad{x: U32, xq: Bk.Quan, e: T.Term, es: T.Term, vs: T.Term, ls: List<&2, Lit>, pv: T.Term, d: U32, z: Bool}
   # the same: c is the first constructor of the first column; at: where vs has what is matched
   Job.split{es: T.Term, rs: T.Term, vs: T.Term, c: Maybe<&2, T.Term>, at: Maybe<&2, Nat>}
   Job.body{b: T.Term, vs: T.Term}

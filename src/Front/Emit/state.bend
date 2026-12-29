@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Shared/shared.bend as Sd
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
@@ -15,7 +16,7 @@ import ../../Shared/tree.bend as Tr
 # defs that call each other, as one def: k, the members (k first), and the quantities of the parameters that
 # all of them start with
 type Group is Data:
-  Group{k: U32, ms: List<&2, U32>, qs: List<&2, T.Quan>}
+  Group{k: U32, ms: List<&2, U32>, qs: List<&2, Bk.Quan>}
 
 # a def, or the group of the def k if g, at its specialized arguments: an Arg list with Nul for each other one.
 # Such a column is the normal form of the argument. With an At in place of the list, it is no def, but what the source has as
@@ -323,7 +324,7 @@ def C.lower(t: T.Term, d: U32) -> C(T.Term):
 
 # a function type, with its parts
 type Fun is Data:
-  Fun{q: T.Quan, i: U32, A: T.Term, e: T.Term, B: T.Term}
+  Fun{q: Bk.Quan, i: U32, A: T.Term, e: T.Term, B: T.Term}
 
 def Term.fun(t: T.Term) -> Maybe<&2, Fun>:
   match t:
@@ -332,7 +333,7 @@ def Term.fun(t: T.Term) -> Maybe<&2, Fun>:
     case _:
       None{}
 
-def Fun.quan(f: Fun) -> T.Quan:
+def Fun.quan(f: Fun) -> Bk.Quan:
   match f:
     case Fun{q, _, _, _, _}:
       q
@@ -352,7 +353,7 @@ def Fun.at(f: Fun, x: T.Term) -> T.Term:
 def Fun.lam(f: Fun) -> T.Term:
   match f:
     case Fun{_, i, _, e, B}:
-      T.Lam{T.Q1{}, i, e, B}
+      T.Lam{Bk.Quan.Q1{}, i, e, B}
 
 def Fun.term(f: Fun) -> T.Term:
   match f:

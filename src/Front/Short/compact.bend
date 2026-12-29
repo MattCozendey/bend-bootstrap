@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Shared/shared.bend as Sd
 import ../../Compiler/Names/impl.bend as Nm
 import ../Term/impl.bend as T
@@ -168,13 +169,13 @@ def St.len(+k: U32, s: St) -> U32:
 def Name.size(+z: U32) -> U32:
   U32.add(1, U32.add(z, z))
 
-def Quan.num(q: T.Quan) -> U32:
+def Quan.num(q: Bk.Quan) -> U32:
   match q:
-    case T.Q0{}:
+    case Bk.Quan.Q0{}:
       0
-    case T.Q1{}:
+    case Bk.Quan.Q1{}:
       1
-    case T.Q2{}:
+    case Bk.Quan.Q2{}:
       2
 
 def Got.state(g: Got) -> St:

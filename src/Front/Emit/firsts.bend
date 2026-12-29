@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../Term/impl.bend as T
 import ../Eval/heap.bend as H
 import ../Eval/key.bend as K
@@ -114,13 +115,13 @@ def Calls.go(n: Nat, j: Job, +bk: T.Book, cs: List<&2, Call>) -> List<&2, Call>:
       Bool.pick(List<&2, Call>, Nat.is_eq(x, 0n), r, Con{Call{k, T.Term.take(x, xs)}, r})
     case 1n++p Job.call{f, xs}:
       Calls.go(p, Job.node{f}, bk, Calls.go(p, Job.args{xs, T.Hol{}}, bk, cs))
-    case 1n+p Job.args{T.Arg{_, xs}, T.All{T.Q0{}, _, _, _, B}}:
+    case 1n+p Job.args{T.Arg{_, xs}, T.All{Bk.Quan.Q0{}, _, _, _, B}}:
       Calls.go(p, Job.args{xs, Term.look(B)}, bk, cs)
     case 1n++p Job.args{T.Arg{x, xs}, T.All{_, _, _, _, B}}:
       Calls.go(p, Job.term{x}, bk, Calls.go(p, Job.args{xs, Term.look(B)}, bk, cs))
     case 1n++p Job.args{T.Arg{x, xs}, _}:
       Calls.go(p, Job.term{x}, bk, Calls.go(p, Job.args{xs, T.Hol{}}, bk, cs))
-    case 1n+p Job.lets{T.Bind{T.Q0{}, _, _, bs}}:
+    case 1n+p Job.lets{T.Bind{Bk.Quan.Q0{}, _, _, bs}}:
       Calls.go(p, Job.lets{bs}, bk, cs)
     case 1n++p Job.lets{T.Bind{_, _, v, bs}}:
       Calls.go(p, Job.term{v}, bk, Calls.go(p, Job.lets{bs}, bk, cs))
