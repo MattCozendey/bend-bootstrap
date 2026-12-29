@@ -64,7 +64,7 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 | L6 floats | The 9 operations on floats (`Machine/proofs/floats/proof.bend`: `flo`) | **proven (9/9)** (`add`, `sub`, `mul`, `div`, `sqrt`, `floor`, `ceil`, `trunc`, `convert`) |
 | L7 lower | The host's run is that of a small model (`Machine/proofs/host/law.bend`: `ends`, `early`, `goes_on`) | proven (`Machine/proofs/host/proof.bend`, 39 defs ok, 1.5 s) |
 | L7 upper | A program does not see where a dispatch ends (`Machine/proofs/host/awake.bend`: `wake`, `going`, `ending`) | proven |
-| L8 | Native's run is the machine's run | in progress (`Link/proofs/{rel,decode,state,frames,block,step,places,refs,writes,nums,layout,host_step}.bend` proven) |
+| L8 | Native's run is the machine's run | in progress (`Link/proofs/{rel,decode,state,frames,block,step,places,refs,writes,nums,layout,host_step,ops_*,tests,control}.bend` proven) |
 | L9 | Start code, turn code, the host's answers => the four laws | in progress (`Build/proofs/{code_names,walk_ends}.bend` proven) |
 
 **The meeting point** is `Machine/proofs/host/model.bend`: one step is one turn of the machine, or what the host does between two dispatches. L7 lower goes from the real host to it. L8 and L9 go from Native to it.
@@ -76,12 +76,19 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 **L6 floats: DONE (9/9).** All 9 operations match `src/Shared/f32.bend`, dispatched via `Machine/proofs/floats/proof.bend: flo`: `convert` (`ok=12`, 1.5 s), `whole` (`floor`, `ceil`, `trunc`, `ok=100`, 1.7 s), `mul` (`ok=103`, 11.5 s), `root` (`sqrt`, `ok=127`, 12.6 s), `div` (`ok=138`, 18.0 s), `add` (`add` and `sub`, `ok=167`, 15.7 s). No counterexample is known.
 - `half.bend` and `rround.bend` are generated text. Helper scripts (`mac.py`, `runlib.py`, etc.) were copied to the conversation scratch folder.
 
-**Lean kernel fuel fix (3/4 done).** Running `Verdict.lean` directly on `Machine/proofs/{module,tree,checks}.bend` showed that the 4 closed-computation `{==}` proofs over the full `Machine.shader()` (`module.bend: valid`, `tree.bend: tree`, `checks.bend: ok`, `checks.bend: fresh`) hit `out of fuel` in `bendtt.lean`. Structural proofs are now done and verified in `preflight.ts`, `chk.sh`, and `Verdict.lean` for `Machine/proofs/ks.bend`, `Machine/proofs/checks.bend` (`ok=83 fail=0`; `Verdict.lean` 2,595/2,595), `Machine/proofs/raws.bend` (`ok=108 fail=0`; `Verdict.lean` 2,009/2,009), and `Machine/proofs/tree.bend` (`ok=95 fail=0`; `Verdict.lean` 2,106/2,106 in 34.2 s), plus `Machine/proofs/host/proof.bend` (`ok=39 fail=0`). `Machine/proofs/module.bend` (`valid`) is in progress.
+**Lean kernel fuel fix: DONE (4/4).** All 4 previously fuel-failing `{==}` proofs over `Machine.shader()` (`checks.bend: ok/fresh`, `tree.bend: tree`, `module.bend: valid`) have been replaced with structural proofs and verified in `preflight.ts`, `chk.sh`, and `Verdict.lean`:
+- `Machine/proofs/ks.bend` (`ok=60 fail=0`; `Verdict.lean` PASS)
+- `Machine/proofs/checks.bend` (`ok=83 fail=0`; `Verdict.lean` 2,595/2,595 PASS)
+- `Machine/proofs/raws.bend` (`ok=108 fail=0`; `Verdict.lean` 2,009/2,009 PASS)
+- `Machine/proofs/tree.bend` (`ok=95 fail=0`; `Verdict.lean` 2,106/2,106 in 34.2 s)
+- `Machine/proofs/module.bend` (`ok=325 fail=0`; `Verdict.lean` 2,822/2,822 in 2m09s)
+- `Machine/proofs/host/proof.bend` (`ok=39 fail=0`)
 
 **Proven code touched (for owner review sweep):**
 - `src/Compiler/Prims/impl.bend` (float fix)
 - `src/Compiler/Spirv/Machine/proofs/checks.bend` (replaced `{==}` fuel proofs `ok` and `fresh` with structural proofs)
 - `src/Compiler/Spirv/Machine/proofs/tree.bend` (replaced `{==}` fuel proof `tree` with structural proof)
+- `src/Compiler/Spirv/Machine/proofs/module.bend` (replaced `{==}` fuel proof `valid` with structural proof)
 
 **`enough_memory` trap identified (to fix in `Code/impl.bend` without changing `Machine/impl.bend` or weakening `spec.bend`):**
 - `Frames.pages`: measured `Prj` emits 48 U32 words (12 words/Book-node, well under `Code.limit()`'s 16 words/Book-node!) and 4 sequential locals per `Prj` (`prj500`: `top=2010`), and `Lam` emits 4 sequential locals (`lam500`: `top=2003`, 10.6 words/Book-node). So `Code.limit()` fits with margin, while `40,000`+ nested `Prj`s can push `Frames.pages(top)` above `Session.need / 65536`. Fix: dead-local slot reuse in `Code/impl.bend`.
