@@ -1,8 +1,8 @@
 # REWRITE
 
-A plan to replace the parser, checker, solver, optimizer, code generator, incremental engine and server with one machine.
+> **This is a very tentative, wild idea, and it may never happen.** It comes from a brainstorm. It is no commitment, and no work may start from it or rely on it until the owner says so. `README.md`, `AGENTS.md` and `TODO.md` reign.
 
-Status: a proposal from a brainstorm. The owner has decided none of it, and no code follows from it until the owner says so. `README.md` and `AGENTS.md` reign.
+The idea: replace the parser, checker, solver, optimizer, code generator, incremental engine and server with one machine.
 
 ## 1. The idea
 
@@ -56,10 +56,18 @@ The layout comes first. There are five tables of fixed-width rows, with one colu
 Three things follow:
 
 - **A fact is never wrong later.** It says what it read, and it holds in each view that gives the same answers to those reads. An edit makes a new def and a new view, and leaves the old facts alone.
-- **An edit costs what it changes.** The server asks again only the cells that read the edited def. When a new answer equals the old one, everything above it stays. If the new `greet` still gives `Hi Ana`, the work ends there.
+- **An edit costs what it changes,** where records are exact. The server asks again only the cells that read the edited def. When a new answer equals the old one, everything above it stays. If the new `greet` still gives `Hi Ana`, the work ends there.
 - **Any fact can be thrown away** to free memory. Its cell goes back to `▢`.
 
-Reads are recorded where a call is large enough to be worth keeping. Small calls belong to the cell of their caller. Where that line lies is a number to measure, and the plan depends on it (section 9).
+### How exact a record is
+
+An exact record of all that a run reads can cost more than the run. So how exact it is, is a bet for each run, as `unknown` is always allowed in the Solver Contract. **A record may name too much, and never too little.** The cheapest one is "anything that this def can reach". It is always true, and it can only cause extra work after an edit.
+
+- **Record late.** Each run starts with a vague record. When an edit touches it, the server runs the old version once more with an exact record. Runs are pure and old views are kept, so this is possible at any time, and code that nobody edits never pays for it. If the old view was thrown away, the server runs the new one from the start.
+- **Learn from edits.** A def that changes often, or that expensive runs read, gets exact records. A stable one, such as a def of Base, stays vague.
+- **Go one level at a time:** from all that a def can reach, to the defs that were read, to the answers that were read. Go further only where a vague record caused wasted work.
+
+Small calls belong to the cell of their caller.
 
 ### Clues
 
@@ -137,7 +145,7 @@ Speed comes first and proofs second, as decided in `TODO.md`. Each step can end 
 
 | # | Build | Question that it answers | Stop or change the design when |
 | --- | --- | --- | --- |
-| 1 | The tables and the loop, on WASM and SPIR-V, with no blanks | How fast is a run on this layout, and what does it cost to record reads? | recording costs more than it saves at every size of call |
+| 1 | The tables and the loop, on WASM and SPIR-V, with no blanks | How fast is a run on this layout, what do exact records cost, and how much work do vague ones waste? | no mix of vague and exact records costs less than it saves |
 | 2 | Views, edits, forks, and code that arrives during a run | Does an edit cost what it changes? | an edit that changes no answer still walks the program |
 | 3 | Blanks: first the input, which gives the first final binary, then binders, then bodies | Is one run enough to compile, check and synthesize? | one of the three needs a machine of its own to be fast |
 | 4 | Text cut into defs, the stream of facts, many agents, `bend3` | Does the second agent get the work of the first for free? | replies wait for each other |
@@ -157,15 +165,20 @@ The goals are proposals. None of them is measured.
 
 ## 10. Risks
 
-- **Recording what a run reads can cost more than the run.** Step 1 measures it before anything else is built.
+- **Records can cost more than they save.** Vague records waste work after an edit, and exact ones slow down the run. Section 3 mixes them, and step 1 measures both before anything else is built.
 - **Splitting can explode.** Fuel limits it, and folding has to find the loop early. This is the known hard part of every supercompiler.
 - **One machine for all jobs can be slower than each special one.** Step 3 measures each job against the program that does it today.
 - **The proof that a rule is right for every order of the workers** has no example in this repository, except for the lanes of the SPIR-V machine (`src/Compiler/Spirv/Machine/proofs/dispatch.bend`).
 
-## 11. Questions for the owner
+## 11. Answers and questions
 
 The numbers continue from the conversation that led to this file.
 
-- **Q2. Frozen laws.** Several frozen laws speak of parts that go, such as `every_function_has_the_right_origin` and `an_untouched_group_is_not_optimized_again`. `TODO.md` says that frozen statements never change. May the rewrite retire those? Proposal: keep all that README names, and retire a law about an old part only when the part goes, one by one, with your approval.
-- **Q3. Hot reload from now on.** README 1.3 defines the run of one program that does not change. Does a run that changes defs in the middle need a meaning in README? Proposal: no. It is a tool for agents, and replay from the start is the run that the laws cover.
+Answered by the owner, for this rewrite only:
+
+- **Q2. Frozen laws.** Laws that speak of parts that go, such as `every_function_has_the_right_origin` and `an_untouched_group_is_not_optimized_again`, could be retired. For all other work, the rule of `TODO.md` stays: frozen statements never change.
+- **Q3. Hot reload from now on.** It needs no meaning in README. It is a tool for agents, and the laws cover the replay from the start.
+
+Open:
+
 - **Q4. Answers from the GPU through a WASM host.** Is the host trusted to run the dispatch and return the right rows? Proposal: at first the GPU only suggests, and WASM checks each hit. Work with no cheap check waits for your answer, since README has to say what is trusted.
