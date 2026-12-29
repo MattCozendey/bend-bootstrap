@@ -11,18 +11,18 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/numbers.bend as Nb
-import ../../../Compiler/Wasm/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/numbers.bend as Nb
+import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../../../Compiler/Wasm/Build/proofs/walk_homes.bend as H
-import ../../../Compiler/Wasm/Build/proofs/walk_step.bend as S
-import ../../../Compiler/Wasm/Build/proofs/walk_go.bend as Go
-import ../../../Compiler/Wasm/Build/proofs/walk_ok.bend as O
+import ../../../Targets/Wasm/Build/proofs/walk_homes.bend as H
+import ../../../Targets/Wasm/Build/proofs/walk_step.bend as S
+import ../../../Targets/Wasm/Build/proofs/walk_go.bend as Go
+import ../../../Targets/Wasm/Build/proofs/walk_ok.bend as O
 import ../spec.bend as Sp
 import ../impl.bend as En
 import ./ops.bend as Op
@@ -31,7 +31,7 @@ import ./tab_laws.bend as Ta
 import ./prog_items.bend as I
 import ./prog_walk.bend as W
 import ../../../Shared/proofs/bools.bend as Boo
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 # What the engine is asked for
 # ----------------------------

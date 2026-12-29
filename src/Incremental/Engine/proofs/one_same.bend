@@ -7,8 +7,8 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ./one_facts.bend as Fa
 import ./one_bytes.bend as On
 

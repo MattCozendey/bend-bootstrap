@@ -7,7 +7,7 @@ import ../Eval/impl.bend as El
 # =======
 #
 # What a program gives on its input (README 1.3), and the memory
-# that the laws of 2.5 (Compiler/Wasm/spec.bend) grant it (3.1). The terms mirror
+# that the laws of 2.5 (Targets/Wasm/spec.bend) grant it (3.1). The terms mirror
 # src/Shared/Bytes.lean, so that the theorem of 2.5 can join them. Session.gives and
 # Session.need (src/Session/impl.bend) say what a run gives and needs, a single run too.
 

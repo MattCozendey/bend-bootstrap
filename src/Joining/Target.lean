@@ -3,7 +3,7 @@ import Joining.Traces
 -- Target
 -- ======
 --
--- What the law of a target (Right, Session/target.bend) says about runs, once for all machines. A
+-- What the law of a target (Right, Targets/shared/target.bend) says about runs, once for all machines. A
 -- Target has the names that it gives the law: the types of its drivers and of their sizes,
 -- its model, and what it says of a driver, of a size and of an outcome. A driver is any closed,
 -- live term of its type: nothing here looks into one, so a machine may have any number of lanes
@@ -94,7 +94,7 @@ theorem proved_push {T : Term} (h : Proved B [] (sub (Env.sub e) T)) (he : ∀ a
     Proved B e T :=
   ⟨he, by simpa [env_nil] using h.2.1, by simpa [env_nil] using h.2.2⟩
 
-def outcomeType : Term := Ref "Shared_2f_outcome_3a_Outcome"
+def outcomeType : Term := Ref "Targets_2f_shared_2f_outcome_3a_Outcome"
 
 -- the types of a machine are closed, and no redex; and in B, ends has each outcome that is_limit holds of
 structure Target.Ground (m : Target) (B : Book) : Prop where
@@ -114,7 +114,7 @@ private def eta5 (q : Quan) (k : String) : Term :=
 
 -- T.Right(Driver, Size, size, is_open, is_limit, is_enough, run, c, p), as the spec of a target has it
 def Target.law (m : Target) (c p : Term) : Term :=
-  spine (Ref "Session_2f_target_3a_Right") [(Q0, m.driver), (Q0, m.size), (Q1, eta1 m.sizeOf), (Q1, eta1 m.isOpen),
+  spine (Ref "Targets_2f_shared_2f_target_3a_Right") [(Q0, m.driver), (Q0, m.size), (Q1, eta1 m.sizeOf), (Q1, eta1 m.isOpen),
     (Q1, eta1 m.isLimit), (Q1, eta5 Q2 m.isEnough), (Q1, eta5 m.fuel m.run), (Q1, c), (Q1, p)]
 
 -- the type of a law, once its def d is unfolded
@@ -125,13 +125,13 @@ local macro "law_type" d:term "," g:term " at " h:ident : tactic =>
 section
 variable {B : Book}
 
-private theorem bytes_type (cl : Book.Closed B) (hS : Contains B sessionVersion) : Conv B listBytes (Ref "Session_2f_target_3a_Bytes") := by
-  have h := hS «sessionVersion.Session_2f_target_3a_Bytes» (by simp [sessionVersion])
+private theorem bytes_type (cl : Book.Closed B) (hS : Contains B sessionVersion) : Conv B listBytes (Ref "Targets_2f_shared_2f_target_3a_Bytes") := by
+  have h := hS «sessionVersion.Targets_2f_shared_2f_target_3a_Bytes» (by simp [sessionVersion])
   exact ⟨_, .refl, .step (.delta h (cl _ _ h)) .refl⟩
 
 private theorem texts_type (cl : Book.Closed B) (hS : Contains B sessionVersion) :
-    Conv B (listOf listBytes) (listOf (Ref "Session_2f_target_3a_Bytes")) := by
-  have h := hS «sessionVersion.Session_2f_target_3a_Bytes» (by simp [sessionVersion])
+    Conv B (listOf listBytes) (listOf (Ref "Targets_2f_shared_2f_target_3a_Bytes")) := by
+  have h := hS «sessionVersion.Targets_2f_shared_2f_target_3a_Bytes» (by simp [sessionVersion])
   exact ⟨_, .refl, .step (.app par_refl (.delta h (cl _ _ h))) .refl⟩
 
 -- a proof of the law of a program that runs to the bytes w says that w is right. The law is k(c, p), where k is what the
@@ -145,8 +145,8 @@ theorem Target.right (m : Target) (g : m.Ground B) (hc : Book.Sound B) (hB : Tru
   have hS := hB.sessions
   have hE := hB.exists_
   have hP := hB.base «baseVersion.Pair» (by simp [baseVersion])
-  have hi {i} : Has B (bytes i) (Ref "Session_2f_target_3a_Bytes") := (has_bytes hT cl).at (bytes_type cl hS)
-  have hrs {rs} : Has B (Form.texts rs) (listOf (Ref "Session_2f_target_3a_Bytes")) := (has_texts hT cl).at (texts_type cl hS)
+  have hi {i} : Has B (bytes i) (Ref "Targets_2f_shared_2f_target_3a_Bytes") := (has_bytes hT cl).at (bytes_type cl hS)
+  have hrs {rs} : Has B (Form.texts rs) (listOf (Ref "Targets_2f_shared_2f_target_3a_Bytes")) := (has_texts hT cl).at (texts_type cl hS)
   have out {tr} := (outcome_run hS (tr := tr)).pars cl
   -- the law at w, with w and p as variables
   have h := h.red hc (pars_map (fun t => App Q1 (App Q1 (Ref k) t) (bytes p)) (fun r => .app (.app par_refl r) par_refl) hw)
@@ -157,19 +157,19 @@ theorem Target.right (m : Target) (g : m.Ground B) (hc : Book.Sound B) (hB : Tru
       rcases ha with rfl | rfl <;> exact ⟨plain_bytes.closed, plain_bytes.live⟩)
   have h := h.unfold hc hk
   rw [hd] at h
-  have h := h.unfold hc (hS «sessionVersion.Session_2f_target_3a_Right» (by simp [sessionVersion]))
-  law_type «sessionVersion.Session_2f_target_3a_Right», g at h
+  have h := h.unfold hc (hS «sessionVersion.Targets_2f_shared_2f_target_3a_Right» (by simp [sessionVersion]))
+  law_type «sessionVersion.Targets_2f_shared_2f_target_3a_Right», g at h
   have ⟨p1, h⟩ := h.pair hc hE hP
   have ⟨p2, h⟩ := h.pair hc hE hP
   have ⟨p3, p4⟩ := h.pair hc hE hP
-  have p1 := p1.unfold hc (hS «sessionVersion.Session_2f_target_3a_NoWrongTrace» (by simp [sessionVersion]))
-  law_type «sessionVersion.Session_2f_target_3a_NoWrongTrace», g at p1
-  have p2 := p2.unfold hc (hS «sessionVersion.Session_2f_target_3a_NoOtherFailure» (by simp [sessionVersion]))
-  law_type «sessionVersion.Session_2f_target_3a_NoOtherFailure», g at p2
-  have p3 := p3.unfold hc (hS «sessionVersion.Session_2f_target_3a_EnoughMemory» (by simp [sessionVersion]))
-  law_type «sessionVersion.Session_2f_target_3a_EnoughMemory», g at p3
-  have p4 := p4.unfold hc (hS «sessionVersion.Session_2f_target_3a_InSubset» (by simp [sessionVersion]))
-  law_type «sessionVersion.Session_2f_target_3a_InSubset», g at p4
+  have p1 := p1.unfold hc (hS «sessionVersion.Targets_2f_shared_2f_target_3a_NoWrongTrace» (by simp [sessionVersion]))
+  law_type «sessionVersion.Targets_2f_shared_2f_target_3a_NoWrongTrace», g at p1
+  have p2 := p2.unfold hc (hS «sessionVersion.Targets_2f_shared_2f_target_3a_NoOtherFailure» (by simp [sessionVersion]))
+  law_type «sessionVersion.Targets_2f_shared_2f_target_3a_NoOtherFailure», g at p2
+  have p3 := p3.unfold hc (hS «sessionVersion.Targets_2f_shared_2f_target_3a_EnoughMemory» (by simp [sessionVersion]))
+  law_type «sessionVersion.Targets_2f_shared_2f_target_3a_EnoughMemory», g at p3
+  have p4 := p4.unfold hc (hS «sessionVersion.Targets_2f_shared_2f_target_3a_InSubset» (by simp [sessionVersion]))
+  law_type «sessionVersion.Targets_2f_shared_2f_target_3a_InSubset», g at p4
   refine ⟨fun f i rs d tr hd hr => ?_, fun i rs ns tr s hs hg => ?_, fun i rs ns tr s hs hg hm => ?_, fun f i rs d hd hr => ?_⟩
   · have q := ((((p1.app (has_nat hT cl (n := f))).app (hi (i := i))).app (hrs (rs := rs))).app
       (by simpa [g.driver _] using hd)).app (plain_trace.has (typed_trace hT cl hS (tr := tr)))
@@ -207,12 +207,12 @@ theorem Target.right (m : Target) (g : m.Ground B) (hc : Book.Sound B) (hB : Tru
 
 -- an outcome is a trace, or one of the others
 theorem outcome_cases (hc : Book.Sound B) (hB : Trusted B) (v : Value B o) (h : Has B o outcomeType) :
-    (∃ x, o = Tup Q1 (Lab "Shared_2f_outcome_3a_Outcome.halt") x ∨ o = Tup Q1 (Lab "Shared_2f_outcome_3a_Outcome.yield") x) ∨
+    (∃ x, o = Tup Q1 (Lab "Targets_2f_shared_2f_outcome_3a_Outcome.halt") x ∨ o = Tup Q1 (Lab "Targets_2f_shared_2f_outcome_3a_Outcome.yield") x) ∨
     o ∈ ["out__of__memory", "out__of__stack", "refused", "no__result", "unsupported", "trap", "not__done"].map
-      fun k => ctor ("Shared_2f_outcome_3a_Outcome." ++ k) [] := by
+      fun k => ctor ("Targets_2f_shared_2f_outcome_3a_Outcome." ++ k) [] := by
   have ⟨wt, lv⟩ := hc
-  have h1 := hB.sessions «sessionVersion.Shared_2f_outcome_3a_Outcome» (by simp [sessionVersion])
-  have h2 := hB.sessions «sessionVersion.Shared_2f_outcome_3a_Outcome.arms» (by simp [sessionVersion])
+  have h1 := hB.sessions «sessionVersion.Targets_2f_shared_2f_outcome_3a_Outcome» (by simp [sessionVersion])
+  have h2 := hB.sessions «sessionVersion.Targets_2f_shared_2f_outcome_3a_Outcome.arms» (by simp [sessionVersion])
   obtain ⟨a, b, rfl, ha, hb⟩ := canon_sig wt v h.typed ⟨_, .step (.delta h1 (lv.1 _ _ h1)) .refl, .refl⟩
   have ⟨va, vb⟩ := value_tup v
   obtain ⟨j, hj, rfl⟩ := canon_enu wt (va rfl) ha
@@ -220,7 +220,7 @@ theorem outcome_cases (hc : Book.Sound B) (hB : Trusted B) (v : Value B o) (h : 
   have p := pars_leaf (xs := [(Q1, Lab j)]) lv.1 h2
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hj
   rcases hj with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals simp [«sessionVersion.Shared_2f_outcome_3a_Outcome.arms», leaf, Term.spine, Term.sub] at p
+  all_goals simp [«sessionVersion.Targets_2f_shared_2f_outcome_3a_Outcome.arms», leaf, Term.spine, Term.sub] at p
   all_goals first
     | exact .inl ⟨_, .inl rfl⟩
     | exact .inl ⟨_, .inr rfl⟩
@@ -231,10 +231,10 @@ def failures : List String := ["out__of__memory", "out__of__stack", "refused", "
 
 -- Ground.ends, from what is_limit gives for each outcome: no trace is a limit, and a failure is none or is in ends
 theorem Target.ends_of (m : Target) (hc : Book.Sound B) (hB : Trusted B)
-    (hh : ∀ x, Pars B (m.limits (Tup Q1 (Lab "Shared_2f_outcome_3a_Outcome.halt") x)) (Form.bool false))
-    (hy : ∀ x, Pars B (m.limits (Tup Q1 (Lab "Shared_2f_outcome_3a_Outcome.yield") x)) (Form.bool false))
-    (hf : ∀ k ∈ failures, ctor ("Shared_2f_outcome_3a_Outcome." ++ k) [] ∈ m.ends ∨
-      Pars B (m.limits (ctor ("Shared_2f_outcome_3a_Outcome." ++ k) [])) (Form.bool false)) :
+    (hh : ∀ x, Pars B (m.limits (Tup Q1 (Lab "Targets_2f_shared_2f_outcome_3a_Outcome.halt") x)) (Form.bool false))
+    (hy : ∀ x, Pars B (m.limits (Tup Q1 (Lab "Targets_2f_shared_2f_outcome_3a_Outcome.yield") x)) (Form.bool false))
+    (hf : ∀ k ∈ failures, ctor ("Targets_2f_shared_2f_outcome_3a_Outcome." ++ k) [] ∈ m.ends ∨
+      Pars B (m.limits (ctor ("Targets_2f_shared_2f_outcome_3a_Outcome." ++ k) [])) (Form.bool false)) :
     ∀ o, Value B o → Has B o outcomeType → Pars B (m.limits o) (Form.bool true) → o ∈ m.ends := by
   intro o v h p
   have no {t : Term} (a : Pars B t (Form.bool true)) (b : Pars B t (Form.bool false)) : False := by

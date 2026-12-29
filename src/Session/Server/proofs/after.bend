@@ -8,7 +8,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Incremental/Engine/spec.bend as Is
 import ../../../Incremental/Engine/impl.bend as En
 import ../impl.bend as Sv

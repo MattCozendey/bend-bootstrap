@@ -12,7 +12,7 @@ import ../../../Compiler/Build/proofs/kit.bend as K
 import ../impl.bend as Eg
 import ./sets.bend as St
 import ./users.bend as Us
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 # Bare entries
 # ------------

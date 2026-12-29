@@ -1,10 +1,10 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
-import ../../Compiler/Wasm/impl.bend as C
-import ../../Compiler/Spirv/impl.bend as Cs
-import ../../Compiler/Spirv/Link/impl.bend as Slk
-import ../../Compiler/Spirv/Build/impl.bend as Sb
+import ../../Targets/Wasm/impl.bend as C
+import ../../Targets/Spirv/impl.bend as Cs
+import ../../Targets/Spirv/Link/impl.bend as Slk
+import ../../Targets/Spirv/Build/impl.bend as Sb
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Compiler/Names/impl.bend as Nm
 import ../Short/impl.bend as Sh
@@ -13,7 +13,7 @@ import ./ask.bend as A
 import ./fast.bend as Fa
 import ./part.bend as P
 import ./size.bend as Z
-import ../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../Targets/Wasm/Build/impl.bend as Bui
 
 # Gate
 # ====

@@ -6,14 +6,14 @@
 # are the same: both programs have full names, or the part is one of the runtime (names).
 
 import Base
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/proofs/num_tree.bend as R
-import ../../../Compiler/Wasm/Link/proofs/num_slots.bend as N
-import ../../../Compiler/Wasm/Link/proofs/num_parts.bend as P
-import ../../../Compiler/Wasm/Link/proofs/num_made.bend as Mk
-import ../../../Compiler/Wasm/Link/proofs/num_step.bend as Sp
-import ../../../Compiler/Wasm/Link/proofs/num_whole.bend as W
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/proofs/num_tree.bend as R
+import ../../../Targets/Wasm/Link/proofs/num_slots.bend as N
+import ../../../Targets/Wasm/Link/proofs/num_parts.bend as P
+import ../../../Targets/Wasm/Link/proofs/num_made.bend as Mk
+import ../../../Targets/Wasm/Link/proofs/num_step.bend as Sp
+import ../../../Targets/Wasm/Link/proofs/num_whole.bend as W
 import ../../../Shared/proofs/kit.bend as K
 import ./host_looks.bend as L
 import ./host_step.bend as St

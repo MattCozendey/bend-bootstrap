@@ -7,15 +7,15 @@
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/numbers.bend as Nb
-import ../../../Compiler/Wasm/Link/proofs/num_sorted.bend as S
-import ../../../Compiler/Wasm/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
-import ../../../Compiler/Wasm/Link/proofs/num_count.bend as Co
-import ../../../Compiler/Wasm/Link/proofs/num_labels.bend as La
-import ../../../Compiler/Wasm/Link/proofs/num_first.bend as Fi
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/numbers.bend as Nb
+import ../../../Targets/Wasm/Link/proofs/num_sorted.bend as S
+import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
+import ../../../Targets/Wasm/Link/proofs/num_count.bend as Co
+import ../../../Targets/Wasm/Link/proofs/num_labels.bend as La
+import ../../../Targets/Wasm/Link/proofs/num_first.bend as Fi
 import ../../../Shared/proofs/kit.bend as K
 import ./all_on.bend as On
 

@@ -4,18 +4,18 @@
 # Obj.homes lists the names in the tables of an object, and Obj.names looks for one of them by
 # its hash. The test of the engine lists the homes of an object, and asks the users of a home
 # that went by their names. For the objects that Object makes the two agree: each token of a
-# code keeps it so for each name k (Fair). Compiler/Wasm/Build/proofs/walk_obj.bend says what else a token does.
+# code keeps it so for each name k (Fair). Targets/Wasm/Build/proofs/walk_obj.bend says what else a token does.
 
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Emit/impl.bend as Em
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/proofs/toks.bend as To
-import ../../../Compiler/Wasm/Link/proofs/out.bend as Ot
-import ../../../Compiler/Wasm/Build/proofs/walk_obj.bend as Wo
+import ../../../Targets/Wasm/Emit/impl.bend as Em
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/proofs/toks.bend as To
+import ../../../Targets/Wasm/Link/proofs/out.bend as Ot
+import ../../../Targets/Wasm/Build/proofs/walk_obj.bend as Wo
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
 import ./prog_one.bend as Po

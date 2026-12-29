@@ -12,8 +12,8 @@ import Joining.Generated.Spirv
 -- book B that --verdict accepts (Book.check B = .ok ()) and that holds the law with this type,
 -- and the defs that say what it means, with all that these need of Base (Law.missing):
 -- incremental equals fresh (Incremental/Engine/spec.bend), the log is the truth and every function
--- has the right origin (Compiler/Wasm/Build/spec.bend), the laws of the compile server
--- (Session/Server/spec.bend), and the law of each target (Compiler/Wasm/spec.bend, Compiler/Spirv/spec.bend). An argument of a
+-- has the right origin (Targets/Wasm/Build/spec.bend), the laws of the compile server
+-- (Session/Server/spec.bend), and the law of each target (Targets/Wasm/spec.bend, Targets/Spirv/spec.bend). An argument of a
 -- law is a closed, live term of its type (Has), or the Bend value of a Lean one.
 -- src/Joining/scripts/Trusted.lean checks that main.bend's book holds each law (promises).
 
@@ -26,16 +26,16 @@ set_option maxRecDepth 20000
 def freshLaw : Law :=
   ⟨baseTypes ++ baseVersion ++ incrementalVersion, «incrementalVersion.Incremental_2f_Engine_2f_spec_3a_incremental__equals__fresh»⟩
 def logLaw : Law :=
-  ⟨baseTypes ++ baseVersion ++ existsVersion ++ buildVersion, «buildVersion.Compiler_2f_Wasm_2f_Build_2f_spec_3a_the__log__is__the__truth»⟩
+  ⟨baseTypes ++ baseVersion ++ existsVersion ++ buildVersion, «buildVersion.Targets_2f_Wasm_2f_Build_2f_spec_3a_the__log__is__the__truth»⟩
 def originLaw : Law :=
-  ⟨baseTypes ++ baseVersion ++ existsVersion ++ buildVersion, «buildVersion.Compiler_2f_Wasm_2f_Build_2f_spec_3a_every__function__has__the__right__origin»⟩
-def spirvLaw : Law := ⟨spirvVersion, «spirvVersion.Compiler_2f_Spirv_2f_spec_3a_right»⟩
+  ⟨baseTypes ++ baseVersion ++ existsVersion ++ buildVersion, «buildVersion.Targets_2f_Wasm_2f_Build_2f_spec_3a_every__function__has__the__right__origin»⟩
+def spirvLaw : Law := ⟨spirvVersion, «spirvVersion.Targets_2f_Spirv_2f_spec_3a_right»⟩
 def incrementalRightLaw : Law :=
   ⟨baseTypes ++ baseVersion ++ existsVersion ++ eitherVersion ++ sessionVersion ++ incrementalVersion,
-    «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_incremental__is__right»⟩
+    «sessionVersion.Targets_2f_Wasm_2f_spec_3a_incremental__is__right»⟩
 def clientRightLaw : Law :=
   ⟨baseTypes ++ baseVersion ++ existsVersion ++ eitherVersion ++ sessionVersion ++ incrementalVersion ++ serverVersion,
-    «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_a__client__has__a__right__module»⟩
+    «sessionVersion.Targets_2f_Wasm_2f_spec_3a_a__client__has__a__right__module»⟩
 def clientLaw : Law :=
   ⟨baseTypes ++ baseVersion ++ incrementalVersion ++ serverVersion, «serverVersion.Session_2f_Server_2f_spec_3a_a__client__has__the__fresh__module»⟩
 def partLaw : Law :=
@@ -52,7 +52,7 @@ def workLaw : Law :=
 def sameLaw : Law :=
   ⟨baseTypes ++ baseVersion ++ incrementalVersion ++ serverVersion, «serverVersion.Session_2f_Server_2f_proof_3a_serves.same»⟩
 -- no law, but how the server's compiler is made (Server.lean): the defs of Compiler.compile, and that Compiler.fuel is a Nat
-def compileLaw : Law := ⟨compileVersion, «compileVersion.Compiler_2f_Wasm_2f_impl_3a_Compiler.fuel»⟩
+def compileLaw : Law := ⟨compileVersion, «compileVersion.Targets_2f_Wasm_2f_impl_3a_Compiler.fuel»⟩
 
 def promises : List Law :=
   [freshLaw, logLaw, originLaw, rightLaw, spirvLaw, incrementalRightLaw, clientRightLaw, compileLaw, clientLaw, partLaw, tellsLaw, workLaw, sameLaw]
@@ -71,7 +71,7 @@ def bookOf : Term := listOf (Ref "Book_2f_impl_3a_Def")
 def own : Term := ctor "Compiler_2f_Build_2f_impl_3a_Own" []
 
 -- Own.runtime(Own{}): the runtime of the compiler, which it puts into each module
-def runtimeOf : Term := App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Own.runtime") own
+def runtimeOf : Term := App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Own.runtime") own
 
 -- Books.same(ds, Book.steps(xs, Nil{})): ds has the same defs as the book that the changes xs
 -- make of the empty one, in any order
@@ -89,7 +89,7 @@ def incrementalOf (n : Nat) (xs : Term) : Term :=
 
 -- Book.build(rt, n, ds): the module of the book ds, compiled from nothing with the fuel n
 def freshOf (n ds : Term) : Term :=
-  App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Book.build") runtimeOf) n) ds
+  App Q2 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Book.build") runtimeOf) n) ds
 
 section
 variable {B : Book}
@@ -131,7 +131,7 @@ def knownOf (n : Nat) (ds : Term) : Term :=
 
 -- Known.out(Known.of(n, ds), s, d): what it makes of the side s of the def d
 def outOf (n : Nat) (ds s d : Term) : Term :=
-  App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Known.out") (knownOf n ds)) s) d
+  App Q2 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.out") (knownOf n ds)) s) d
 
 -- Maybe<&2, List<&2, Dr.Choice>>: the type of an optimizer log
 def logType : Term :=
@@ -139,26 +139,26 @@ def logType : Term :=
 
 -- Out.log(Known.out(kn, s, d)): the log written for the side s of the def d
 def outLogOf (kn s d : Term) : Term :=
-  App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Out.log")
-    (App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)
+  App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Out.log")
+    (App Q2 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)
 
 -- Out.obj(Known.out(kn, s, d)): the functions made for the side s of the def d
 def outObjOf (kn s d : Term) : Term :=
-  App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Out.obj")
-    (App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)
+  App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Out.obj")
+    (App Q2 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)
 
 -- Log.Perm(a, b): log b is a permutation of log a
 def logPermOf (a b : Term) : Term :=
-  App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Log.Perm") a) b
+  App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Log.Perm") a) b
 
 -- Known.replay(Known.of(0n, ds), s, lg, d): the functions that log lg gives when replayed on
 -- the source of d, with no fuel
 def replayLogOf (ds s lg d : Term) : Term :=
-  App Q2 (App Q1 (App Q1 (App Q2 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Known.replay") (knownOf 0 ds)) s) lg) d
+  App Q2 (App Q1 (App Q1 (App Q2 (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Known.replay") (knownOf 0 ds)) s) lg) d
 
 -- Out.obj(..): its functions
 def objectOf (n : Nat) (ds s d : Term) : Term :=
-  App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Out.obj") (outOf n ds s d)
+  App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Out.obj") (outOf n ds s d)
 
 section
 variable {B : Book}
@@ -188,33 +188,33 @@ end
 
 -- Bytes.build(n, p): the module of the book with the bytes p, compiled with the fuel n
 def buildOf (n : Nat) (p : List UInt8) : Term :=
-  App Q2 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") (Form.nat n)) (bytes p)
+  App Q2 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") (Form.nat n)) (bytes p)
 
 -- the same for SPIR-V
 def spirvBuildOf (n : Nat) (p : List UInt8) : Term :=
-  App Q2 (App Q1 (Ref "Compiler_2f_Spirv_2f_Build_2f_impl_3a_Bytes.build") (Form.nat n)) (bytes p)
+  App Q2 (App Q1 (Ref "Targets_2f_Spirv_2f_Build_2f_impl_3a_Bytes.build") (Form.nat n)) (bytes p)
 
--- the Bend version of WASM, on an engine (Compiler/Wasm/spec.bend)
+-- the Bend version of WASM, on an engine (Targets/Wasm/spec.bend)
 def wasm : Target where
-  driver := Ref "Wasm_2f_impl_3a_Wasm.Engine"
+  driver := Ref "Targets_2f_Wasm_2f_Model_2f_impl_3a_Wasm.Engine"
   size := App Q1 (Ref "Word") (Form.nat 64)
-  sizeOf := "Compiler_2f_Wasm_2f_spec_3a_Engine.pages"
-  isOpen := "Compiler_2f_Wasm_2f_spec_3a_Engine.is__open"
-  isLimit := "Compiler_2f_Wasm_2f_spec_3a_Outcome.is__limit"
-  isEnough := "Compiler_2f_Wasm_2f_spec_3a_Pages.are__enough"
-  run := "Wasm_2f_impl_3a_Wasm.run__session"
+  sizeOf := "Targets_2f_Wasm_2f_spec_3a_Engine.pages"
+  isOpen := "Targets_2f_Wasm_2f_spec_3a_Engine.is__open"
+  isLimit := "Targets_2f_Wasm_2f_spec_3a_Outcome.is__limit"
+  isEnough := "Targets_2f_Wasm_2f_spec_3a_Pages.are__enough"
+  run := "Targets_2f_Wasm_2f_Model_2f_impl_3a_Wasm.run__session"
   fuel := Q2
   ends := [outOfMemory, outOfStack, refused]
 
--- the Bend version of SPIR-V, on a driver, which has the order of the lanes (Compiler/Spirv/spec.bend)
+-- the Bend version of SPIR-V, on a driver, which has the order of the lanes (Targets/Spirv/spec.bend)
 def spirv : Target where
-  driver := Ref "Spirv_2f_impl_3a_Spirv.Driver"
-  size := Ref "Compiler_2f_Spirv_2f_spec_3a_Size"
-  sizeOf := "Compiler_2f_Spirv_2f_spec_3a_Size.of"
-  isOpen := "Spirv_2f_impl_3a_Spirv.Driver.is__open"
-  isLimit := "Compiler_2f_Spirv_2f_spec_3a_Outcome.is__limit"
-  isEnough := "Compiler_2f_Spirv_2f_spec_3a_Size.is__enough"
-  run := "Spirv_2f_impl_3a_Spirv.run"
+  driver := Ref "Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver"
+  size := Ref "Targets_2f_Spirv_2f_spec_3a_Size"
+  sizeOf := "Targets_2f_Spirv_2f_spec_3a_Size.of"
+  isOpen := "Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver.is__open"
+  isLimit := "Targets_2f_Spirv_2f_spec_3a_Outcome.is__limit"
+  isEnough := "Targets_2f_Spirv_2f_spec_3a_Size.is__enough"
+  run := "Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.run"
   fuel := Q1
   ends := [outOfMemory, refused]
 
@@ -249,16 +249,16 @@ theorem wasm_ground (hc : Book.Sound B) (hB : Trusted B) : wasm.Ground B where
   driver_betas := rfl
   size_betas := by simp [wasm, Term.betas, betas_nat]
   ends := by
-    have q := fun o => pars_leaf (xs := [(Q1, o)]) hc.2.1 (hB.sessions «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_Outcome.is__limit» (by simp [sessionVersion]))
+    have q := fun o => pars_leaf (xs := [(Q1, o)]) hc.2.1 (hB.sessions «sessionVersion.Targets_2f_Wasm_2f_spec_3a_Outcome.is__limit» (by simp [sessionVersion]))
     refine wasm.ends_of hc hB (fun x => ?_) (fun x => ?_) (fun k hk => ?_)
-    · simpa [«sessionVersion.Compiler_2f_Wasm_2f_spec_3a_Outcome.is__limit», wasm, Target.limits, leaf, Term.spine, Term.sub, Form.bool, ctor] using q (Tup Q1 (Lab "Shared_2f_outcome_3a_Outcome.halt") x)
-    · simpa [«sessionVersion.Compiler_2f_Wasm_2f_spec_3a_Outcome.is__limit», wasm, Target.limits, leaf, Term.spine, Term.sub, Form.bool, ctor] using q (Tup Q1 (Lab "Shared_2f_outcome_3a_Outcome.yield") x)
-    · have q := q (ctor ("Shared_2f_outcome_3a_Outcome." ++ k) [])
+    · simpa [«sessionVersion.Targets_2f_Wasm_2f_spec_3a_Outcome.is__limit», wasm, Target.limits, leaf, Term.spine, Term.sub, Form.bool, ctor] using q (Tup Q1 (Lab "Targets_2f_shared_2f_outcome_3a_Outcome.halt") x)
+    · simpa [«sessionVersion.Targets_2f_Wasm_2f_spec_3a_Outcome.is__limit», wasm, Target.limits, leaf, Term.spine, Term.sub, Form.bool, ctor] using q (Tup Q1 (Lab "Targets_2f_shared_2f_outcome_3a_Outcome.yield") x)
+    · have q := q (ctor ("Targets_2f_shared_2f_outcome_3a_Outcome." ++ k) [])
       simp only [failures, List.mem_cons, List.not_mem_nil, or_false] at hk
       rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl
       all_goals first
         | (left; simp [wasm, outOfMemory, outOfStack, refused, ctor]; done)
-        | (right; simpa [«sessionVersion.Compiler_2f_Wasm_2f_spec_3a_Outcome.is__limit», wasm, Target.limits, leaf, Term.spine, Term.sub, Form.bool, ctor] using q)
+        | (right; simpa [«sessionVersion.Targets_2f_Wasm_2f_spec_3a_Outcome.is__limit», wasm, Target.limits, leaf, Term.spine, Term.sub, Form.bool, ctor] using q)
 
 theorem spirv_ground (hc : Book.Sound B) (hB : Trusted B) (hV : Contains B spirvVersion) : spirv.Ground B where
   driver _ := rfl
@@ -266,53 +266,53 @@ theorem spirv_ground (hc : Book.Sound B) (hB : Trusted B) (hV : Contains B spirv
   driver_betas := rfl
   size_betas := rfl
   ends := by
-    have q := fun o => pars_leaf (xs := [(Q1, o)]) hc.2.1 (hV «spirvVersion.Compiler_2f_Spirv_2f_spec_3a_Outcome.is__limit» (by simp [spirvVersion]))
+    have q := fun o => pars_leaf (xs := [(Q1, o)]) hc.2.1 (hV «spirvVersion.Targets_2f_Spirv_2f_spec_3a_Outcome.is__limit» (by simp [spirvVersion]))
     refine spirv.ends_of hc hB (fun x => ?_) (fun x => ?_) (fun k hk => ?_)
-    · simpa [«spirvVersion.Compiler_2f_Spirv_2f_spec_3a_Outcome.is__limit», spirv, Target.limits, leaf, Term.spine, Term.sub, Form.bool, ctor] using q (Tup Q1 (Lab "Shared_2f_outcome_3a_Outcome.halt") x)
-    · simpa [«spirvVersion.Compiler_2f_Spirv_2f_spec_3a_Outcome.is__limit», spirv, Target.limits, leaf, Term.spine, Term.sub, Form.bool, ctor] using q (Tup Q1 (Lab "Shared_2f_outcome_3a_Outcome.yield") x)
-    · have q := q (ctor ("Shared_2f_outcome_3a_Outcome." ++ k) [])
+    · simpa [«spirvVersion.Targets_2f_Spirv_2f_spec_3a_Outcome.is__limit», spirv, Target.limits, leaf, Term.spine, Term.sub, Form.bool, ctor] using q (Tup Q1 (Lab "Targets_2f_shared_2f_outcome_3a_Outcome.halt") x)
+    · simpa [«spirvVersion.Targets_2f_Spirv_2f_spec_3a_Outcome.is__limit», spirv, Target.limits, leaf, Term.spine, Term.sub, Form.bool, ctor] using q (Tup Q1 (Lab "Targets_2f_shared_2f_outcome_3a_Outcome.yield") x)
+    · have q := q (ctor ("Targets_2f_shared_2f_outcome_3a_Outcome." ++ k) [])
       simp only [failures, List.mem_cons, List.not_mem_nil, or_false] at hk
       rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl
       all_goals first
         | (left; simp [spirv, outOfMemory, outOfStack, refused, ctor]; done)
-        | (right; simpa [«spirvVersion.Compiler_2f_Spirv_2f_spec_3a_Outcome.is__limit», spirv, Target.limits, leaf, Term.spine, Term.sub, Form.bool, ctor] using q)
+        | (right; simpa [«spirvVersion.Targets_2f_Spirv_2f_spec_3a_Outcome.is__limit», spirv, Target.limits, leaf, Term.spine, Term.sub, Form.bool, ctor] using q)
 
 -- a proof of the law of a WASM module that runs to the bytes w
 theorem module_right {c : Term} (hc : Book.Sound B) (hB : Trusted B)
-    (h : Proved B [] (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_spec_3a_Right") c) (bytes p))) (hw : Runs B c (bytes w)) :
+    (h : Proved B [] (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_spec_3a_Right") c) (bytes p))) (hw : Runs B c (bytes w)) :
     ModuleRight B w p := by
   have cl := hc.2.1
   have hS := hB.sessions
   have ⟨r1, r2, r3, r4⟩ := wasm.right (wasm_ground hc hB) hc hB
-    (hS «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_Right» (by simp [sessionVersion])) (by rfl) h (hw.pars cl)
+    (hS «sessionVersion.Targets_2f_Wasm_2f_spec_3a_Right» (by simp [sessionVersion])) (by rfl) h (hw.pars cl)
   have he {e} : Has B (engineOf e) wasm.driver := has_engine hB cl
   have hm {m : UInt64} : Has B (bits 64 m.toNat) wasm.size := has_bits hB.types cl
   have hp {e} : Pars B (App Q1 (Ref wasm.sizeOf) (engineOf e)) (bits 64 e.pages.toNat) := by
     rw [engine_form]
-    simpa [«sessionVersion.Compiler_2f_Wasm_2f_spec_3a_Engine.pages», wasm, leaf, ctor, Term.spine, Term.sub, Env.sub] using
-      pars_leaf (xs := [(Q1, ctor "Wasm_2f_impl_3a_Wasm.Engine" [bits 64 e.pages.toNat, Form.bools e.grows, Form.bool e.accepts, Form.nats e.calls, Form.bools e.bits])])
-        cl (hS «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_Engine.pages» (by simp [sessionVersion]))
+    simpa [«sessionVersion.Targets_2f_Wasm_2f_spec_3a_Engine.pages», wasm, leaf, ctor, Term.spine, Term.sub, Env.sub] using
+      pars_leaf (xs := [(Q1, ctor "Targets_2f_Wasm_2f_Model_2f_impl_3a_Wasm.Engine" [bits 64 e.pages.toNat, Form.bools e.grows, Form.bool e.accepts, Form.nats e.calls, Form.bools e.bits])])
+        cl (hS «sessionVersion.Targets_2f_Wasm_2f_spec_3a_Engine.pages» (by simp [sessionVersion]))
   refine ⟨fun f i rs e tr => r1 f i rs _ tr he, fun i rs ns tr m hg => ?_, fun i rs ns tr m hg hf => ?_, fun f i rs e => r4 f i rs _ he⟩
   · obtain ⟨f, r⟩ := r2 i rs ns tr _ (hm (m := m)) hg
     exact ⟨f, fun gs a cs x => r _ he hp⟩
   · have en : Pars B (wasm.fits p i rs ns (bits 64 m.toNat)) (Form.bool true) := by
       refine pars_trans ?_ (hf.pars cl)
-      simpa [«sessionVersion.Compiler_2f_Wasm_2f_spec_3a_Pages.are__enough», wasm, Target.fits, leaf, Term.spine, Term.sub, Env.sub, sessionFits] using
+      simpa [«sessionVersion.Targets_2f_Wasm_2f_spec_3a_Pages.are__enough», wasm, Target.fits, leaf, Term.spine, Term.sub, Env.sub, sessionFits] using
         pars_leaf (xs := [(Q2, bytes p), (Q1, bytes i), (Q1, Form.texts rs), (Q1, Form.nats ns), (Q1, bits 64 m.toNat)])
-          cl (hS «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_Pages.are__enough» (by simp [sessionVersion]))
+          cl (hS «sessionVersion.Targets_2f_Wasm_2f_spec_3a_Pages.are__enough» (by simp [sessionVersion]))
     obtain ⟨f, r⟩ := r3 i rs ns tr _ hm hg en
     refine ⟨f, fun cs hd x => r _ he hp ?_⟩
     have hh := (hB.holdsRun hd).pars cl
     rw [holds_form] at hh
     rw [engine_form]
     refine pars_trans (by
-      simpa [«sessionVersion.Compiler_2f_Wasm_2f_spec_3a_Engine.is__open», wasm, leaf, ctor, Term.spine, Term.sub, Env.sub] using
-        pars_leaf (xs := [(Q1, ctor "Wasm_2f_impl_3a_Wasm.Engine" [bits 64 m.toNat, Form.bools [], Form.bool true, Form.nats cs, Form.bools x])])
-          cl (hS «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_Engine.is__open» (by simp [sessionVersion]))) ?_
+      simpa [«sessionVersion.Targets_2f_Wasm_2f_spec_3a_Engine.is__open», wasm, leaf, ctor, Term.spine, Term.sub, Env.sub] using
+        pars_leaf (xs := [(Q1, ctor "Targets_2f_Wasm_2f_Model_2f_impl_3a_Wasm.Engine" [bits 64 m.toNat, Form.bools [], Form.bool true, Form.nats cs, Form.bools x])])
+          cl (hS «sessionVersion.Targets_2f_Wasm_2f_spec_3a_Engine.is__open» (by simp [sessionVersion]))) ?_
     refine pars_trans (by
-      simpa [«sessionVersion.Compiler_2f_Wasm_2f_spec_3a_Engine.is__open.of», leaf, ctor, Term.spine, Term.sub, Env.sub, Form.bools] using
+      simpa [«sessionVersion.Targets_2f_Wasm_2f_spec_3a_Engine.is__open.of», leaf, ctor, Term.spine, Term.sub, Env.sub, Form.bools] using
         pars_leaf (xs := [(Q1, Form.bools []), (Q1, Form.bool true), (Q1, Form.nats cs)])
-          cl (hS «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_Engine.is__open.of» (by simp [sessionVersion]))) ?_
+          cl (hS «sessionVersion.Targets_2f_Wasm_2f_spec_3a_Engine.is__open.of» (by simp [sessionVersion]))) ?_
     refine pars_trans (pars_app .refl hh) ?_
     simpa [«baseVersion.Bool.and», leaf, ctor, Term.spine, Term.sub, Env.sub, Form.bool] using
       pars_leaf (xs := [(Q1, Form.bool true), (Q1, Form.bool true)]) cl (hB.base «baseVersion.Bool.and» (by simp [baseVersion]))
@@ -329,7 +329,7 @@ sound theorem spirv_is_right (hc : Book.check B = .ok ()) (hB : Trusted B) (h : 
     (hw : Runs B (spirvBuildOf n p) (bytes w)) : spirv.Right B w p := by
   have cl := hc.2.1
   have hV : Contains B spirvVersion := Law.holds h
-  exact spirv.right (k := "Compiler_2f_Spirv_2f_spec_3a_Right") (spirv_ground hc hB hV) hc hB (hV «spirvVersion.Compiler_2f_Spirv_2f_spec_3a_Right» (by simp [spirvVersion])) (by rfl)
+  exact spirv.right (k := "Targets_2f_Spirv_2f_spec_3a_Right") (spirv_ground hc hB hV) hc hB (hV «spirvVersion.Targets_2f_Spirv_2f_spec_3a_Right» (by simp [spirvVersion])) (by rfl)
     (proved_ground (((Law.proved hc h).app (has_nat hB.types cl (n := n))).app (has_bytes hB.types cl (p := p)))
       (by simp only [spirvBuildOf, Term.sub, Env.sub, plain_nat.sub, plain_bytes.sub])) (hw.pars cl)
 
@@ -341,7 +341,7 @@ sound theorem compiles_build (hc : Book.check B = .ok ()) (hB : Trusted B)
   have ⟨wt, lv⟩ := hc
   have cl := lv.1
   have h := hB.compiler
-  have h1 := Law.holds h «compileVersion.Compiler_2f_Wasm_2f_impl_3a_Compiler.compile» (by simp [compilerLaw])
+  have h1 := Law.holds h «compileVersion.Targets_2f_Wasm_2f_impl_3a_Compiler.compile» (by simp [compilerLaw])
   -- the fuel is a number
   have ⟨_, hg, hN⟩ := Law.get h
   obtain ⟨v, vv, hv, -, pv⟩ := (hN ▸ Has.ref hg).value hc
@@ -349,17 +349,17 @@ sound theorem compiles_build (hc : Book.check B = .ok ()) (hB : Trusted B)
   -- Compiler.compile(p) steps to Bytes.build(Compiler.fuel(), p)
   have r := hB.compiles hw
   rw [compileOf, impl_compile] at r
-  have e : Eval B (App Q2 (Ref "Compiler_2f_Wasm_2f_impl_3a_Compiler.compile") (bytes p))
-      (App Q2 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") (Ref "Compiler_2f_Wasm_2f_impl_3a_Compiler.fuel")) (bytes p)) :=
+  have e : Eval B (App Q2 (Ref "Targets_2f_Wasm_2f_impl_3a_Compiler.compile") (bytes p))
+      (App Q2 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") (Ref "Targets_2f_Wasm_2f_impl_3a_Compiler.fuel")) (bytes p)) :=
     Eval.walk (xs := [(Q2, bytes p)]) h1 (.cons (fun _ => plain_bytes.value) .nil)
-      (by simp [«compileVersion.Compiler_2f_Wasm_2f_impl_3a_Compiler.compile», walk, bindsAt, Quan.live, takes, Term.sub, Env.sub, Term.spine, unspine, Gives.dbytes])
-  have hp : Has B (App Q2 (Ref "Compiler_2f_Wasm_2f_impl_3a_Compiler.compile") (bytes p)) _ :=
+      (by simp [«compileVersion.Targets_2f_Wasm_2f_impl_3a_Compiler.compile», walk, bindsAt, Quan.live, takes, Term.sub, Env.sub, Term.spine, unspine, Gives.dbytes])
+  have hp : Has B (App Q2 (Ref "Targets_2f_Wasm_2f_impl_3a_Compiler.compile") (bytes p)) _ :=
     ⟨fun s => by simp only [Term.sub, plain_bytes.sub], live_app.2 ⟨(Has.ref h1).live, fun _ => plain_bytes.live⟩, .app (Has.ref h1).typed (typed_bytes hT cl)⟩
   have hb := (steps_has hc (.step e .refl) hp).1
   have l := hb.live
   simp only [live_app] at l
   refine ⟨n, hb.pars_runs hc (u := buildOf n p) ?_ ?_ plain_bytes (Runs.of_steps (.step e .refl) r)⟩
-  · exact pars_map (fun x => App Q2 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") x) (bytes p)) (fun h => .app (.app par_refl h) par_refl) pv
+  · exact pars_map (fun x => App Q2 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") x) (bytes p)) (fun h => .app (.app par_refl h) par_refl) pv
   · simp only [buildOf, live_app]
     exact ⟨⟨l.1.1, fun _ => plain_nat.live⟩, l.2⟩
 
@@ -370,49 +370,49 @@ end
 
 -- Obj.of(Runtime.funs()): the functions of the runtime
 def runtimeFunctions : Term :=
-  App Q1 (Ref "Compiler_2f_Wasm_2f_Object_2f_impl_3a_Obj.of") (Ref "Compiler_2f_Runtime_2f_impl_3a_Runtime.funs")
+  App Q1 (Ref "Targets_2f_Wasm_2f_Object_2f_impl_3a_Obj.of") (Ref "Compiler_2f_Runtime_2f_impl_3a_Runtime.funs")
 
 -- Module.functions(Book.build(rt, n, ds)): the functions of the module of the book ds, read back from its
 -- bytes, each with the origin that its name says
 def functionsOf (n : Nat) (ds : Term) : Term :=
-  App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Module.functions")
-    (App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Book.build") runtimeFunctions) (Form.nat n)) ds)
+  App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Module.functions")
+    (App Q2 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Book.build") runtimeFunctions) (Form.nat n)) ds)
 
 -- Tried.made(c, n, ds): what the compiler makes the functions of ds of, when it links c: the book, the book
 -- without the optimizer, or no book
 def madeOf (c : Term) (n : Nat) (ds : Term) : Term :=
-  App Q1 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Tried.made") c) (Form.nat n)) ds
+  App Q1 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Tried.made") c) (Form.nat n)) ds
 
 -- Made.own(m, rt): the compiler's own functions
 def compilersOwn (m : Term) : Term :=
-  App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Made.own") m) runtimeFunctions
+  App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Made.own") m) runtimeFunctions
 
 -- Part{Home.rt{}, Made.own(m, rt)}: their home
 def compilersHome (m : Term) : Term :=
-  ctor "Compiler_2f_Wasm_2f_Link_2f_numbers_3a_Part" [ctor "Compiler_2f_Native_2f_impl_3a_Home.rt" [], compilersOwn m]
+  ctor "Targets_2f_Wasm_2f_Link_2f_numbers_3a_Part" [ctor "Compiler_2f_Native_2f_impl_3a_Home.rt" [], compilersOwn m]
 
 -- Parts.linked(Made.own(m, rt), ps): the program of the homes ps
 def linkedOf (m ps : Term) : Term :=
-  App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Link_2f_numbers_3a_Parts.linked") (compilersOwn m)) ps
+  App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Link_2f_numbers_3a_Parts.linked") (compilersOwn m)) ps
 
 -- Parts.are_made(ps, m, Defs.of(ds)): each home of ps has the functions that the compiler makes of its def in ds
 def areMade (ps m ds : Term) : Term :=
-  App Q0 (App Q0 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Parts.are__made") ps) m)
+  App Q0 (App Q0 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Parts.are__made") ps) m)
     (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Defs.of") ds)
 
 -- Parts.are_new(ps, [own]): each home of ps is there once, and is not the compiler's own
 def areNew (ps m : Term) : Term :=
-  App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Link_2f_numbers_3a_Parts.are__new") ps) (list [compilersHome m])
+  App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Link_2f_numbers_3a_Parts.are__new") ps) (list [compilersHome m])
 
 -- Slots.are_of(Linked.slots(l), Con{own, ps}): each function of the program is one of its home's
 def areOf (ps m : Term) : Term :=
-  App Q0 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Slots.are__of")
-    (App Q1 (Ref "Compiler_2f_Wasm_2f_Link_2f_numbers_3a_Linked.slots") (linkedOf m ps))) (ctor "Con" [compilersHome m, ps])
+  App Q0 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Slots.are__of")
+    (App Q1 (Ref "Targets_2f_Wasm_2f_Link_2f_numbers_3a_Linked.slots") (linkedOf m ps))) (ctor "Con" [compilersHome m, ps])
 
 -- Linked.functions(l, own, ps): the functions of the program, each with its home, and its code with the numbers
 -- of the functions that it names
 def originsOf (ps m : Term) : Term :=
-  App Q2 (App Q2 (App Q2 (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Linked.functions") (linkedOf m ps)) (compilersOwn m)) ps
+  App Q2 (App Q2 (App Q2 (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Linked.functions") (linkedOf m ps)) (compilersOwn m)) ps
 
 section
 variable {B : Book}
@@ -423,8 +423,8 @@ variable {B : Book}
 sound theorem every_function_has_the_right_origin (hc : Book.check B = .ok ())
     (h : originLaw.missing B = [])
     (hds : Has B ds bookOf) :
-    ∃ c ps, (Value B c ∧ Has B c (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Tried")) ∧
-      (Value B ps ∧ Has B ps (listOf (Ref "Compiler_2f_Wasm_2f_Link_2f_numbers_3a_Part"))) ∧
+    ∃ c ps, (Value B c ∧ Has B c (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Tried")) ∧
+      (Value B ps ∧ Has B ps (listOf (Ref "Targets_2f_Wasm_2f_Link_2f_numbers_3a_Part"))) ∧
       (∃ q, Has B q (areMade ps (madeOf c n ds) ds)) ∧
       Runs B (areNew ps (madeOf c n ds)) (Form.bool true) ∧
       (∃ q, Has B q (areOf ps (madeOf c n ds))) ∧
@@ -494,8 +494,8 @@ def defOf (k : List UInt8) (ds : Term) : Term :=
 -- Reply.put(Reply.log{Out.log(Known.out(kn, s, d))}): the bytes of the log of the side s of the def d
 def tellOf (kn s d : Term) : Term :=
   App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_impl_3a_Reply.log"
-    [App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Out.log")
-      (App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)])
+    [App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Out.log")
+      (App Q2 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)])
 
 -- Reply.put(Reply.log{lg}): the bytes of the reply carrying log lg
 def tellLogOf (lg : Term) : Term :=

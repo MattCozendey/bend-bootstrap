@@ -1,7 +1,7 @@
 // The host of a session (README 1.3), which runs the turns of its module, and saves the session
 // between two turns and restores it; and the host of the compile server (Server/impl.bend), which
 // keeps the module that the server compiled. The server sends that module in pieces
-// (src/Compiler/Wasm/Link/impl.bend, Patches), and after an edit only the pieces that changed. getModule
+// (src/Targets/Wasm/Link/impl.bend, Patches), and after an edit only the pieces that changed. getModule
 // joins them, as Host.join of src/Incremental/Engine/spec.bend does: the laws there and in
 // Server/spec.bend say that this gives the module of a fresh compile.
 
@@ -9,7 +9,7 @@
 
 type Bytes = Uint8Array<ArrayBuffer>;
 
-// what a compiled module exports to its host (src/Wasm/impl.bend, Host): save and load move its
+// what a compiled module exports to its host (src/Targets/Wasm/Model/impl.bend, Host): save and load move its
 // registers into the memory and back
 export type Session = {
   readonly memory: WebAssembly.Memory;

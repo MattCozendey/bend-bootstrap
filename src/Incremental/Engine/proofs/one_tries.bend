@@ -9,9 +9,9 @@ import Base
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/proofs/num_made.bend as Mk
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/proofs/num_made.bend as Mk
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as Q
 import ./turns.bend as Tn

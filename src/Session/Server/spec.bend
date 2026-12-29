@@ -11,14 +11,14 @@ import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
 import ../../Compiler/Drive/impl.bend as Dr
-import ../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../Targets/Wasm/Object/impl.bend as Ob
+import ../../Targets/Wasm/Link/impl.bend as Lk
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Engine/spec.bend as Is
 import ./impl.bend as Sv
-import ../../Compiler/Wasm/Build/impl.bend as Bui
-import ../../Compiler/Wasm/Build/spec.bend as BuiSpec
+import ../../Targets/Wasm/Build/impl.bend as Bui
+import ../../Targets/Wasm/Build/spec.bend as BuiSpec
 
 def Bytes() -> Data:
   List<&2, Word(8n)>

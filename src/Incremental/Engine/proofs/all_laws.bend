@@ -6,11 +6,11 @@
 # all_homes.bend.
 
 import Base
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/numbers.bend as Nb
-import ../../../Compiler/Wasm/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Wasm/Link/proofs/num_first.bend as Fi
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/numbers.bend as Nb
+import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/Wasm/Link/proofs/num_first.bend as Fi
 import ../../../Shared/proofs/num.bend as N
 import ./turns.bend as Tn
 import ./laws.bend as La

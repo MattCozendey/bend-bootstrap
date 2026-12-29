@@ -4,7 +4,7 @@
 # main takes the source files of a program (Front/Load/impl.bend says how) after one byte, the command:
 #
 #   M   the WASM module of the program: our solver finds each def of the book of R, and our compiler compiles that book
-#   S   the SPIR-V program of the program: same checks and host defs as M, compiled by Compiler/Spirv
+#   S   the SPIR-V program of the program: same checks and host defs as M, compiled by Targets/Spirv
 #   B   the same book, with each name once (Front/Short/impl.bend), after the same answer of the solver
 #   U   the book for a judge that checks each def itself (tools/verdict.ts), with no answer of the solver. It has the text that
 #       `bend -o` gives: a type that the source wrote and the kernel does not need is left out. For M and B, the solver judges it

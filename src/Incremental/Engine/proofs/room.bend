@@ -10,15 +10,15 @@ import Base
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Runtime/impl.bend as Rt
 import ../../../Compiler/Select/proofs/spec.bend as Ss
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/numbers.bend as Nb
-import ../../../Compiler/Wasm/Link/proofs/object.bend as Oj
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/numbers.bend as Nb
+import ../../../Targets/Wasm/Link/proofs/object.bend as Oj
 import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/Wasm/Build/proofs/status.bend as Ts
-import ../../../Compiler/Wasm/Build/proofs/walk_sound.bend as Ws
-import ../../../Compiler/Wasm/proofs/build.bend as Cb
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/proofs/status.bend as Ts
+import ../../../Targets/Wasm/Build/proofs/walk_sound.bend as Ws
+import ../../../Targets/Wasm/proofs/build.bend as Cb
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 def Fits(+rt: Ob.Obj, +s: Nt.Wd) -> Data:
   {Lk.Linked.fits(Bui.Status.linked(rt, s)) == True{} : Bool}

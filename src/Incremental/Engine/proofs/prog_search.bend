@@ -7,13 +7,13 @@
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Compiler/Build/impl.bend as Bd
 import ../impl.bend as En
 import ./ops.bend as Op
 import ./laws.bend as La
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 def Name() -> Data:
   List<&2, Word(8n)>

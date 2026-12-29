@@ -10,7 +10,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Naive/impl.bend as Nv
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../impl.bend as Inc
 import ../impl.bend as Eg
@@ -20,7 +20,7 @@ import ./moves.bend as Mv
 import ./ops.bend as Op
 import ./entries.bend as En
 import ./again.bend as Ag
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 # what the engine st makes for the side s of the def k
 def Made(+st: Eg.Engine, +s: Nt.Side, +k: List<&2, Word(8n)>) -> Maybe<&2, Bui.Out>:

@@ -7,8 +7,8 @@
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../impl.bend as En
 import ./turns.bend as Tn
 import ./host_fns.bend as Fn

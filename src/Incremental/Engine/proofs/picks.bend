@@ -14,7 +14,7 @@ import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../../Shared/proofs/kit.bend as Kt
 import ../impl.bend as Eg
 import ./sets.bend as St
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>

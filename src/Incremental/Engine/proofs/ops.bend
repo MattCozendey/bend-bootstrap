@@ -10,13 +10,13 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Naive/impl.bend as Nv
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../impl.bend as Inc
 import ../impl.bend as En
 import ../spec.bend as Sp
 import ./moves.bend as Mv
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 type Op is Data:
   Op.move{m: Mv.Move}

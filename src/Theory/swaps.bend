@@ -356,7 +356,7 @@ def Claim.same_run() -> Type:
 # Programs and sessions
 # ---------------------
 #
-# In the forms that the laws of the compiler (src/Compiler/Wasm/spec.bend) ask of a book. Program.start
+# In the forms that the laws of the compiler (src/Targets/Wasm/spec.bend) ask of a book. Program.start
 # is one term for both books, main at the quantity 1; main may take its input at any live quantity
 # q, and it is typed at that one alone. What the compiler must give besides Swapped is one test:
 #

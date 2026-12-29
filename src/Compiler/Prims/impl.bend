@@ -2009,7 +2009,7 @@ def Px.if(here: Bool, +b: Word(8n), more: Maybe<&2, List<&2, Word(8n)>>) -> Mayb
 def Px.here(+k: List<&2, Word(8n)>) -> Bool:
   Bool.or(Name.starts(k, [83, 104, 97, 114, 101, 100, 95, 50, 102, 95]), Name.starts(k, [87, 97, 115, 109, 95, 50, 102, 95]))
 
-# the part of k before Shared/ or Wasm/
+# the part of k before Shared/ or Targets/Wasm/Model/
 def Px.find(k: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
   match k:
     case Nil{}:

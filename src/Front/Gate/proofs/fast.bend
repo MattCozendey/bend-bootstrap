@@ -6,10 +6,10 @@ import ../../../Program/impl.bend as Pg
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Compiler/Wasm/impl.bend as C
-import ../../../Compiler/Spirv/impl.bend as Cs
-import ../../../Compiler/Spirv/Link/impl.bend as Slk
-import ../../../Compiler/Spirv/Build/impl.bend as Sb
+import ../../../Targets/Wasm/impl.bend as C
+import ../../../Targets/Spirv/impl.bend as Cs
+import ../../../Targets/Spirv/Link/impl.bend as Slk
+import ../../../Targets/Spirv/Build/impl.bend as Sb
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Build/impl.bend as Bd
@@ -35,7 +35,7 @@ import ./fast_groups.bend as Fg
 import ./fast_live.bend as Fl
 import ./fast_typed.bend as Ft
 import ./seals.bend as Se
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 # Fast single-pass gate proof
 # ===========================

@@ -52,35 +52,35 @@ const VERSIONS: readonly Version[] = [
     defs: {
       [BASE]: ["Nat.is_le", "Empty", "Either.arms", "Either", "main"],
       "Program/impl": ["Program.frames"],
-      "Wasm/impl": ["Wasm.Engine.arms", "Wasm.Engine", "Wasm.holds"],
+      "Targets/Wasm/Model/impl": ["Wasm.Engine.arms", "Wasm.Engine", "Wasm.holds"],
     },
-    types: { "Compiler/Wasm/impl": ["Compiler.compile"] },
+    types: { "Targets/Wasm/impl": ["Compiler.compile"] },
     main: true,
   },
   {
     file: "Sessions",
     name: "sessionVersion",
-    files: ["Shared/outcome", "Session/impl", "Session/target", "Compiler/Wasm/spec"],
+    files: ["Targets/shared/outcome", "Session/impl", "Targets/shared/target", "Targets/Wasm/spec"],
     defs: {},
     types: {
-      "Compiler/Wasm/spec": ["right", "incremental_is_right", "a_client_has_a_right_module"],
+      "Targets/Wasm/spec": ["right", "incremental_is_right", "a_client_has_a_right_module"],
     },
   },
   {
     file: "Spirv",
     name: "spirvVersion",
-    files: ["Compiler/Spirv/spec"],
-    defs: { "Spirv/impl": ["Spirv.Driver.arms", "Spirv.Driver", "Spirv.Driver.is_open", "Spirv.grants", "Spirv.memory"] },
-    types: { "Compiler/Spirv/spec": ["right"] },
+    files: ["Targets/Spirv/spec"],
+    defs: { "Targets/Spirv/Model/impl": ["Spirv.Driver.arms", "Spirv.Driver", "Spirv.Driver.is_open", "Spirv.grants", "Spirv.memory"] },
+    types: { "Targets/Spirv/spec": ["right"] },
     apart: true,
   },
   {
     file: "Build",
     name: "buildVersion",
-    files: ["Compiler/Wasm/Link/numbers", "Compiler/Wasm/Build/spec"],
+    files: ["Targets/Wasm/Link/numbers", "Targets/Wasm/Build/spec"],
     defs: {},
     types: {
-      "Compiler/Wasm/Build/spec": ["the_log_is_the_truth", "every_function_has_the_right_origin"],
+      "Targets/Wasm/Build/spec": ["the_log_is_the_truth", "every_function_has_the_right_origin"],
     },
   },
   {
@@ -94,11 +94,11 @@ const VERSIONS: readonly Version[] = [
     file: "Compile",
     name: "compileVersion",
     defs: {
-      "Compiler/Wasm/impl": ["Compiler.compile"],
-      "Compiler/Wasm/Build/impl": ["Bytes.build", "Bytes.build.of"],
+      "Targets/Wasm/impl": ["Compiler.compile"],
+      "Targets/Wasm/Build/impl": ["Bytes.build", "Bytes.build.of"],
       "Compiler/Build/impl": ["Bytes.are_few", "Bytes.few.go"],
     },
-    types: { "Compiler/Wasm/impl": ["Compiler.fuel"] },
+    types: { "Targets/Wasm/impl": ["Compiler.fuel"] },
   },
   {
     // with how the server reads a request and writes a reply, and what trusted_server asks
@@ -143,7 +143,7 @@ const VERSIONS: readonly Version[] = [
   },
 ];
 // the files whose names Trusted.lean has without their prefix, as the Lean versions of our code have them
-const STRIPPED = ["Shared/shared", "Book/impl", "Eval/impl", "Wasm/impl", "Program/impl", "Compiler/Wasm/impl"];
+const STRIPPED = ["Shared/shared", "Book/impl", "Eval/impl", "Targets/Wasm/Model/impl", "Program/impl", "Targets/Wasm/impl"];
 const OWN = ["Eval/Generated/Eval", "Book/Generated/Reader", "Program/Generated/Program", "Program/Generated/Need"];
 const NAME = /\w[\w.]*/g;
 

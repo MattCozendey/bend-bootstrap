@@ -7,7 +7,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Incremental/Engine/impl.bend as En
 import ../impl.bend as Sv
 import ../share.bend as Sh

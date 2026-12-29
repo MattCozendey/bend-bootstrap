@@ -6,14 +6,14 @@
 # functions in full, or that the part has functions of the runtime only (Names).
 
 import Base
-import ../../../Compiler/Wasm/shared/bytes.bend as By
+import ../../../Targets/Wasm/shared/bytes.bend as By
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/proofs/num_func.bend as F
-import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
-import ../../../Compiler/Wasm/Link/proofs/num_cells.bend as C
-import ../../../Compiler/Wasm/Link/proofs/num_slots.bend as N
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/proofs/num_func.bend as F
+import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
+import ../../../Targets/Wasm/Link/proofs/num_cells.bend as C
+import ../../../Targets/Wasm/Link/proofs/num_slots.bend as N
 import ../../../Shared/proofs/kit.bend as K
 import ./host_at.bend as A
 import ./host_looks.bend as L

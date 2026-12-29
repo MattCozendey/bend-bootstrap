@@ -9,8 +9,8 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Incremental/impl.bend as Inc
@@ -32,7 +32,7 @@ import ./after.bend as A
 import ./before.bend as B
 import ./last.bend as Z
 import ./logs.bend as Lg
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 def F(b: Bool) -> Data:
   {b == False{} : Bool}

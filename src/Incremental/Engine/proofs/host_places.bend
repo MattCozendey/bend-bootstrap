@@ -5,14 +5,14 @@
 # part (uniq).
 
 import Base
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Shared/proofs/nat.bend as T
-import ../../../Compiler/Wasm/Link/proofs/num_tree.bend as R
-import ../../../Compiler/Wasm/Link/proofs/num_slots.bend as N
-import ../../../Compiler/Wasm/Link/proofs/num_parts.bend as P
-import ../../../Compiler/Wasm/Link/proofs/num_tiles.bend as Ti
-import ../../../Compiler/Wasm/Link/proofs/num_whole.bend as W
-import ../../../Compiler/Wasm/Link/proofs/num_hash.bend as Hs
+import ../../../Targets/Wasm/Link/proofs/num_tree.bend as R
+import ../../../Targets/Wasm/Link/proofs/num_slots.bend as N
+import ../../../Targets/Wasm/Link/proofs/num_parts.bend as P
+import ../../../Targets/Wasm/Link/proofs/num_tiles.bend as Ti
+import ../../../Targets/Wasm/Link/proofs/num_whole.bend as W
+import ../../../Targets/Wasm/Link/proofs/num_hash.bend as Hs
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as Nu
 import ../../../Shared/proofs/numop.bend as Q

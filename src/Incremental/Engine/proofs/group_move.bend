@@ -29,7 +29,7 @@ import ./tab_objects.bend as Oj
 import ./group.bend as Gr
 import ./group_same.bend as Gs
 import ./group_users.bend as Gu
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>

@@ -22,7 +22,7 @@ import ./entries.bend as En
 import ./again.bend as Ag
 import ./ops.bend as Op
 import ./tab_history.bend as Hi
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>

@@ -6,13 +6,13 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../../Compiler/Wasm/shared/bytes.bend as By
+import ../../../Targets/Wasm/shared/bytes.bend as By
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/proofs/num_bytes.bend as B
-import ../../../Compiler/Wasm/Build/proofs/walk_codes.bend as Cd
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/proofs/num_bytes.bend as B
+import ../../../Targets/Wasm/Build/proofs/walk_codes.bend as Cd
 import ../../../Incremental/Engine/spec.bend as Is
 import ../../../Incremental/Engine/impl.bend as En
 import ../impl.bend as Sv

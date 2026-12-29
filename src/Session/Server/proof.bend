@@ -15,7 +15,7 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Native/impl.bend as Nt
-import ../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../Targets/Wasm/Object/impl.bend as Ob
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Incremental/Engine/impl.bend as En
 import ../../Incremental/Engine/proof.bend as Law
@@ -29,7 +29,7 @@ import ./proofs/before.bend as B
 import ./proofs/last.bend as Z
 import ./proofs/asked.bend as Q
 import ./proofs/untouched.bend as U
-import ../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../Targets/Wasm/Build/impl.bend as Bui
 
 # A new server
 # ------------

@@ -7,11 +7,11 @@ import ../../../Program/impl.bend as Pg
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Naive/impl.bend as Nv
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Compiler/Facts/impl.bend as Fx
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../../../Compiler/Wasm/Build/proofs/known.bend as Kn
+import ../../../Targets/Wasm/Build/proofs/known.bend as Kn
 import ../impl.bend as Eg
 import ./tables.bend as Tb
 import ./prims.bend as Pr
@@ -21,7 +21,7 @@ import ./tab_history.bend as Hi
 import ./tab_objects.bend as Oj
 import ./tab_books.bend as Bo
 import ./tab_types.bend as Ty
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 # what the engine knows, with the fuel f
 def Held(f: Nat, +st: Eg.Engine) -> Bd.Known:

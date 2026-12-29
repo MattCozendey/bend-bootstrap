@@ -18,7 +18,7 @@ set_option maxRecDepth 20000
 
 -- how many requests it takes, U32.to_nat(4294967295), and the fuel of its optimizer, which is that of the compiler
 def serverTurns : Term := App Q1 (Ref "U32.to__nat") (Ref "U32.lit4294967295")
-def serverFuel : Term := Ref "Compiler_2f_Wasm_2f_impl_3a_Compiler.fuel"
+def serverFuel : Term := Ref "Targets_2f_Wasm_2f_impl_3a_Compiler.fuel"
 
 namespace Server
 
@@ -44,7 +44,7 @@ def swap (ps : List (String × String)) (s : String) : String :=
 -- names that are the same in both books: those of quantities, bytes and lists, main, and what main gives to the session
 def kept : List String :=
   QS ++ ["main", "()", "Con", "Nil", "WCon", "WNil", "True", "False", "U32.to__nat", "U32.lit4294967295", "Session_2f_Server_2f_impl_3a_Server.open",
-    "Compiler_2f_Build_2f_impl_3a_Own", "Compiler_2f_Wasm_2f_impl_3a_Compiler.fuel"]
+    "Compiler_2f_Build_2f_impl_3a_Own", "Targets_2f_Wasm_2f_impl_3a_Compiler.fuel"]
 
 -- whether swap ps gives each name back when it is done twice, and leaves those of kept
 def swaps (ps : List (String × String)) : Bool :=
@@ -315,7 +315,7 @@ theorem swap_session (h : swaps ps = true) : Rename.term (swap ps) (sessionAt k 
   have k {s} (m : s ∈ kept) : swap ps s = s := swap_kept h m
   simp [sessionAt, serverTurns, serverFuel, own, ctor, Rename.term, swap_bytes h, k (s := "()") (by decide), k (s := "U32.to__nat") (by decide),
     k (s := "U32.lit4294967295") (by decide), k (s := "Session_2f_Server_2f_impl_3a_Server.open") (by decide),
-    k (s := "Compiler_2f_Build_2f_impl_3a_Own") (by decide), k (s := "Compiler_2f_Wasm_2f_impl_3a_Compiler.fuel") (by decide)]
+    k (s := "Compiler_2f_Build_2f_impl_3a_Own") (by decide), k (s := "Targets_2f_Wasm_2f_impl_3a_Compiler.fuel") (by decide)]
 
 theorem runs_start (h : m.wrong B S = []) (r : Runs S (start q) v) : Runs S (sessionAt m.session q) v := by
   have e : Eval S (start q) (sessionAt m.session q) :=
@@ -424,9 +424,9 @@ theorem compiled (hc : Book.Sound B) (hB : Trusted B) (hb : Contains B baseVersi
     (hw : interp B fuel (write bk) = some (x, k)) (l : (write bk).length < 2 ^ 26) : Pars B (freshOf serverFuel (bookForm bk)) (bytes x) := by
   have cl := hc.2.1
   have hC : Contains B compileVersion := Law.holds h
-  have h1 := hC «compileVersion.Compiler_2f_Wasm_2f_impl_3a_Compiler.compile» (by simp [compileVersion])
-  have h2 := hC «compileVersion.Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build» (by simp [compileVersion])
-  have h3 := hC «compileVersion.Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build.of» (by simp [compileVersion])
+  have h1 := hC «compileVersion.Targets_2f_Wasm_2f_impl_3a_Compiler.compile» (by simp [compileVersion])
+  have h2 := hC «compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build» (by simp [compileVersion])
+  have h3 := hC «compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build.of» (by simp [compileVersion])
   have r := (hB.compiles hw).pars cl
   rw [compileOf, impl_compile] at r
   -- the reader gives the book back
@@ -435,17 +435,17 @@ theorem compiled (hc : Book.Sound B) (hB : Trusted B) (hb : Contains B baseVersi
   have n : impl "Book.read" = "Book_2f_impl_3a_Book.read" := by rw [← impl_names.2.2.2.2.2.2.1, impl_impl]
   have rd : Pars B (App Q1 (Ref "Book_2f_impl_3a_Book.read") (bytes (write bk))) (Form.some (bookForm bk)) := by
     simpa [Rename.term, n, bookForm] using rd.pars cl
-  refine to_plain (t := App Q2 (Ref "Compiler_2f_Wasm_2f_impl_3a_Compiler.compile") (bytes (write bk))) ?_ r plain_bytes
-  refine pars_trans (pars_call (xs := [(Q2, _)]) cl h1 (u := App Q2 (App Q1 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") serverFuel) (bytes (write bk)))
-    (by simp only [«compileVersion.Compiler_2f_Wasm_2f_impl_3a_Compiler.compile», serverFuel]; walks)) ?_
+  refine to_plain (t := App Q2 (Ref "Targets_2f_Wasm_2f_impl_3a_Compiler.compile") (bytes (write bk))) ?_ r plain_bytes
+  refine pars_trans (pars_call (xs := [(Q2, _)]) cl h1 (u := App Q2 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") serverFuel) (bytes (write bk)))
+    (by simp only [«compileVersion.Targets_2f_Wasm_2f_impl_3a_Compiler.compile», serverFuel]; walks)) ?_
   refine pars_trans (pars_call (xs := [(Q1, _), (Q2, _)]) cl h2
-    (u := App Q1 (App Q1 (App Q1 (App Q2 (Ref "Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build.of") own)
+    (u := App Q1 (App Q1 (App Q1 (App Q2 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build.of") own)
       (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.are__few") (bytes (write bk))) (Ref "U32.lit0"))) serverFuel)
       (App Q1 (Ref "Book_2f_impl_3a_Book.read") (bytes (write bk))))
-    (by simp only [«compileVersion.Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build»]; walks)) ?_
+    (by simp only [«compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build»]; walks)) ?_
   refine pars_trans (pars_app (pars_app (pars_app .refl (few cl hb hC l)) .refl) rd) ?_
   exact pars_call (xs := [(Q2, own), (Q1, Form.bool true), (Q1, serverFuel), (Q1, Form.some (bookForm bk))]) cl h3
-    (by simp only [«compileVersion.Compiler_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build.of», freshOf, runtimeOf, Form.some]; walks_num)
+    (by simp only [«compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build.of», freshOf, runtimeOf, Form.some]; walks_num)
 
 end Server
 

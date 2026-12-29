@@ -40,4 +40,4 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 .lake/
 
 # Rust host build
-src/Spirv/host/target/
+src/Targets/Spirv/Model/host/target/

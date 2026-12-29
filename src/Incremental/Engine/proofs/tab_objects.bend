@@ -9,10 +9,10 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Compiler/Prims/impl.bend as Pm
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../../../Compiler/Wasm/Build/proofs/known.bend as Kn
+import ../../../Targets/Wasm/Build/proofs/known.bend as Kn
 import ../impl.bend as Eg
 import ./sets.bend as St
 import ./users.bend as Us
@@ -26,7 +26,7 @@ import ./picks.bend as Pk
 import ./ops.bend as Op
 import ./tab_history.bend as Hi
 import ./tab_names.bend as Na
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 # Signatures of the names in a term
 # ---------------------------------

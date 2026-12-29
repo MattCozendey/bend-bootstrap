@@ -8,7 +8,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../impl.bend as Eg
@@ -21,7 +21,7 @@ import ./prims.bend as Pr
 import ./again.bend as Ag
 import ./ops.bend as Op
 import ./tab_history.bend as Hi
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 # The names of an entry with a new object
 # ----------------------------------------

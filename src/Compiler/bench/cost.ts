@@ -39,7 +39,7 @@ const TRADES = "src/Compiler/bench/trades.txt";
 const TRADE = /^(\S+) (\d+) \S/;
 const COMPILER = ["tools/compile.ts", "bin/front.wasm"];
 // what the compiler reads
-const FILES = [...COMPILER, "src", ":(exclude)src/Wasm/tests", ":(exclude,glob)src/**/proofs/**", ":(exclude,glob)src/**/*.lean"];
+const FILES = [...COMPILER, "src", ":(exclude)src/Targets/Wasm/Model/tests", ":(exclude,glob)src/**/proofs/**", ":(exclude,glob)src/**/*.lean"];
 const BASE_FILE = "bend/bend2/base.bend";
 // how many programs at a time, each by both compilers
 const JOBS = Math.min(3, Math.ceil(availableParallelism() / 2));

@@ -1,5 +1,5 @@
 // run.ts WORK: tests of kind c of the compiler of README 2.5, which the laws of
-// src/Compiler/Wasm/spec.bend (no_wrong_result, no_other_failure, enough_memory) replace once they are
+// src/Targets/Wasm/spec.bend (no_wrong_result, no_other_failure, enough_memory) replace once they are
 // proven. Each program of progs/ is compiled, and its module runs on each input in a real engine,
 // bun's JavaScriptCore, as the host of Wasm.run_session does. It must give the result that the Lean
 // interpreter gives (src/Interpreter/scripts/Run.lean, which gives what Eval gives), or no result

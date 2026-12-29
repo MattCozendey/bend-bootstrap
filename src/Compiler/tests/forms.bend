@@ -1,16 +1,16 @@
 # forms: a program that gives, whatever its input is, modules with every form of instruction,
 # module part and encoding that the compiler writes (README 3.1), each after its length in 4
-# bytes, the lowest first. src/Wasm/scripts/WasmTests.lean checks that passing tests run each
+# bytes, the lowest first. src/Targets/Wasm/Model/scripts/WasmTests.lean checks that passing tests run each
 # form. The modules are not meant to run.
 
 import Base
 import ../../Shared/shared.bend as Sd
 import ../Native/impl.bend as Nt
-import ../Wasm/Emit/impl.bend as Em
-import ../Wasm/Object/impl.bend as Ob
-import ../Wasm/Link/impl.bend as Lk
+import ../../Targets/Wasm/Emit/impl.bend as Em
+import ../../Targets/Wasm/Object/impl.bend as Ob
+import ../../Targets/Wasm/Link/impl.bend as Lk
 import ../Runtime/impl.bend as Rt
-import ../Wasm/Build/impl.bend as Bui
+import ../../Targets/Wasm/Build/impl.bend as Bui
 
 # the opcode after o. A new opcode makes this match incomplete
 def Opcode.next(o: Em.Opcode) -> Maybe<&2, Em.Opcode>:

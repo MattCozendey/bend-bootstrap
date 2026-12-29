@@ -11,7 +11,7 @@ import Joining.Generated.Compile
 -- =======
 --
 -- The book of src/main.bend, whose main is our
--- own compiler, and which holds the law of Compiler/Wasm/spec.bend with its proof: what
+-- own compiler, and which holds the law of Targets/Wasm/spec.bend with its proof: what
 -- the theorems of Compiler.lean ask of a book B that the interpreter runs.
 -- B holds the Lean versions of our code's defs that the theorems need, under
 -- the names that main.bend's book gives them (Impl.lean), its main,
@@ -67,13 +67,13 @@ theorem Law.get {l : Law} (h : l.missing B = []) : ∃ d, Book.get B l.law.1 = s
     · exact ⟨d, rfl, e⟩
     · simp [hg, e] at h2
 
--- what the compiler makes of a book is right (Compiler/Wasm/spec.bend, README 2.5)
-def rightLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_right»⟩
+-- what the compiler makes of a book is right (Targets/Wasm/spec.bend, README 2.5)
+def rightLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Targets_2f_Wasm_2f_spec_3a_right»⟩
 
 -- no law, but what ties our compiler to rightLaw: Compiler.compile(p) is Bytes.build(Compiler.fuel(), p), whose own def is not
 -- here, so no theorem depends on how it is made (README 4.1); and Compiler.fuel is a Nat
 def compilerLaw : Law :=
-  ⟨[«compileVersion.Compiler_2f_Wasm_2f_impl_3a_Compiler.compile»], «compileVersion.Compiler_2f_Wasm_2f_impl_3a_Compiler.fuel»⟩
+  ⟨[«compileVersion.Targets_2f_Wasm_2f_impl_3a_Compiler.compile»], «compileVersion.Targets_2f_Wasm_2f_impl_3a_Compiler.fuel»⟩
 
 structure Trusted (B : Book) : Prop where
   defs : Contains B trustedDefs
@@ -88,7 +88,7 @@ theorem Trusted.sessions (hB : Trusted B) : Contains B sessionVersion := fun d m
 -- otherwise: none, when bk holds what Trusted asks (Trusted.of_missing). The
 -- scripts run it
 def Trusted.missing (bk : Book) : List String :=
-  (Law.missing ⟨trustedDefs ++ existsVersion, «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_right»⟩ bk) ++
+  (Law.missing ⟨trustedDefs ++ existsVersion, «sessionVersion.Targets_2f_Wasm_2f_spec_3a_right»⟩ bk) ++
   (rightLaw.missing bk ++ compilerLaw.missing bk)
 
 theorem Trusted.of_missing (h : Trusted.missing B = []) : Trusted B := by
@@ -99,7 +99,7 @@ theorem Trusted.of_missing (h : Trusted.missing B = []) : Trusted B := by
 -- The terms of the theorems
 -- -------------------------
 
--- an engine's choices (Wasm/impl.bend's Wasm.Engine): the most pages of its
+-- an engine's choices (Targets/Wasm/Model/impl.bend's Wasm.Engine): the most pages of its
 -- memory, its answers to grows, whether it accepts the module, its answers
 -- to calls, and its bits
 structure Engine where

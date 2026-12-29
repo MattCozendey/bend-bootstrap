@@ -15,7 +15,7 @@
 
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../Targets/Wasm/Object/impl.bend as Ob
 import ./impl.bend as En
 import ./spec.bend as Sp
 import ./proofs/ops.bend as Op
@@ -39,7 +39,7 @@ import ./proofs/prog_test.bend as Test
 import ./proofs/turn_homes.bend as Homes
 import ./proofs/all_homes.bend as New
 import ./proofs/all_laws.bend as All
-import ../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../Targets/Wasm/Build/impl.bend as Bui
 
 # The start of a session
 # ----------------------

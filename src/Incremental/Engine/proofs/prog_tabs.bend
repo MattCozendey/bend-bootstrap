@@ -13,19 +13,19 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Select/impl.bend as Sl
 import ../../../Compiler/Drive/impl.bend as Dr
-import ../../../Compiler/Wasm/Emit/impl.bend as Em
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/proofs/toks.bend as To
-import ../../../Compiler/Wasm/Link/proofs/out.bend as Ot
+import ../../../Targets/Wasm/Emit/impl.bend as Em
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/proofs/toks.bend as To
+import ../../../Targets/Wasm/Link/proofs/out.bend as Ot
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../../../Compiler/Wasm/Build/proofs/walk_homes.bend as H
-import ../../../Compiler/Wasm/Build/proofs/walk_obj.bend as O
+import ../../../Targets/Wasm/Build/proofs/walk_homes.bend as H
+import ../../../Targets/Wasm/Build/proofs/walk_obj.bend as O
 import ../impl.bend as En
 import ../../../Shared/proofs/bools.bend as Boo
 import ../../../Compiler/Build/proofs/fun_names.bend as Fun
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 # Tables
 # ------

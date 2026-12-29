@@ -28,7 +28,7 @@ import ./tab_history.bend as Hi
 import ./tab_books.bend as Bo
 import ./found_gets.bend as Fg
 import ./kept.bend as Ke
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 # Edits
 # -----

@@ -12,7 +12,7 @@ import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/limits.bend as Li
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Incremental/impl.bend as Inc
 import ../../../Incremental/Engine/spec.bend as Is
 import ../../../Incremental/Engine/impl.bend as En

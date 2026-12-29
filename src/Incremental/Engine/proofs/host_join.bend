@@ -5,14 +5,14 @@
 # the bytes that the linker would write at once (join).
 
 import Base
-import ../../../Compiler/Wasm/shared/bytes.bend as By
+import ../../../Targets/Wasm/shared/bytes.bend as By
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Emit/impl.bend as Em
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/numbers.bend as Nb
-import ../../../Compiler/Wasm/Link/proofs/num_bytes.bend as B
-import ../../../Compiler/Wasm/Link/proofs/num_slots.bend as N
+import ../../../Targets/Wasm/Emit/impl.bend as Em
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/numbers.bend as Nb
+import ../../../Targets/Wasm/Link/proofs/num_bytes.bend as B
+import ../../../Targets/Wasm/Link/proofs/num_slots.bend as N
 import ../../../Shared/proofs/kit.bend as K
 import ../spec.bend as Sp
 import ./host_at.bend as A

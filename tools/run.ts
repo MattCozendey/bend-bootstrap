@@ -23,7 +23,7 @@ const MOST_CODE = 255;
 // a part of the bytes: a U32, or the end of a String. Only its last byte is less than 128
 const PART = /[\x80-\xff]*[\x00-\x7f]/g;
 const STRING_END = "\x80\x00";
-const HOST_DIR = join(REPO, "src", "Spirv", "host");
+const HOST_DIR = join(REPO, "src", "Targets", "Spirv", "Model", "host");
 const HOST_BIN = join(HOST_DIR, "target", "release", process.platform === "win32" ? "spvhost.exe" : "spvhost");
 
 // functions

@@ -3,7 +3,7 @@
 #
 # The laws of the stages, one after the other: what a run of the program says that
 # Select and Runtime make of a book, Eval says (sound); what Eval says, that run says, or
-# it ends for want of memory (complete). A module's run follows with Wasm/Link/spec.bend.
+# it ends for want of memory (complete). A module's run follows with Targets/Wasm/Link/spec.bend.
 #
 # A program p is a variable wherever its functions are named: Bend would evaluate the
 # functions of the runtime to compare two of them, and count up to the largest input.

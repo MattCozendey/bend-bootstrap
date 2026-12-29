@@ -176,7 +176,7 @@ todo_keys = {}
 for p in files:
     for (kind, key, di), li in todos[p]:
         todo_keys[key] = "%s:%d" % (p, li)
-roots = [key for kind, key, i in decls.get(os.path.normpath("src/Compiler/Wasm/proof.bend"), []) if kind == "def"]
+roots = [key for kind, key, i in decls.get(os.path.normpath("src/Targets/Wasm/proof.bend"), []) if kind == "def"]
 dep, st = set(), list(roots)
 while st:
     k = st.pop()
@@ -186,7 +186,7 @@ while st:
 crit = sorted((v, k[1]) for k, v in todo_keys.items() if k in dep)
 critlaw = sorted("%s:%d  %s" % (laws[k][0], laws[k][1], k[1]) for k in dep if k in laws and k not in fills)
 dead = sorted((v, k[1]) for k, v in todo_keys.items() if k not in dep)
-o = ["# holes that src/Compiler/Wasm/proof.bend's theorems depend on (def-level call graph, conservative)",
+o = ["# holes that src/Targets/Wasm/proof.bend's theorems depend on (def-level call graph, conservative)",
      "# %d ?TODO on the critical path, %d unfilled laws on it, %d ?TODO NOT on it (dead / superseded / not yet wired)" % (len(crit), len(critlaw), len(dead)), ""]
 o += ["  CRIT ?TODO  %s  %s" % (n, loc) for loc, n in crit]
 o += ["  CRIT LAW    " + l for l in critlaw]

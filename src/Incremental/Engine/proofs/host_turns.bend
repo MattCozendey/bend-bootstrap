@@ -7,14 +7,14 @@
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
-import ../../../Compiler/Wasm/Link/proofs/num_mem.bend as Me
-import ../../../Compiler/Wasm/Link/proofs/num_made.bend as Mk
-import ../../../Compiler/Wasm/Link/proofs/num_first.bend as Fi
-import ../../../Compiler/Wasm/Link/proofs/num_whole.bend as W
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
+import ../../../Targets/Wasm/Link/proofs/num_mem.bend as Me
+import ../../../Targets/Wasm/Link/proofs/num_made.bend as Mk
+import ../../../Targets/Wasm/Link/proofs/num_first.bend as Fi
+import ../../../Targets/Wasm/Link/proofs/num_whole.bend as W
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as Nu
 import ../../../Shared/proofs/numop.bend as Q

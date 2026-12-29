@@ -218,7 +218,7 @@ theorem lab_cases (h : Ok σ) (i : String) : (i = "Q0" ∧ σ i = "Q0") ∨ (i =
   simp only [ne_eq, q "Q0" (by simp [QS]), q "Q1" (by simp [QS]), q "Q2" (by simp [QS])]
   by_cases i = "Q0" <;> by_cases i = "Q1" <;> by_cases i = "Q2" <;> simp_all
 
-theorem qmin_any (h : Ok σ) : term σ (Term.qmin a b) = Term.qmin (term σ a) (term σ b) := by
+theorem term_qmin (h : Ok σ) : term σ (Term.qmin a b) = Term.qmin (term σ a) (term σ b) := by
   by_cases ha : ∃ i, a = Lab i
   · obtain ⟨i, rfl⟩ := ha
     by_cases hb : ∃ j, b = Lab j
@@ -242,7 +242,7 @@ theorem par_term (h : Ok σ) (p : Par B t u) : Par (book σ B) (term σ t) (term
     rw [e, ← term_sub, hc]
   | unlet _ _ iv jf => rw [term_inst]; exact .unlet iv jf
   | beta _ _ jf ix => rw [term_inst]; exact .beta jf ix
-  | meet _ _ ia ib => rw [qmin_any h]; exact .meet ia ib
+  | meet _ _ ia ib => rw [term_qmin h]; exact .meet ia ib
   | miss n _ ih => exact .miss (fun e => n ((h.inj).1 e)) ih
   | split _ _ _ ih ia ib => exact .split ih ia ib
   | lam _ q ih => exact .lam ih q

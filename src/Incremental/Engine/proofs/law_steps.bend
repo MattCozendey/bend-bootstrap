@@ -6,7 +6,7 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../impl.bend as Inc
 import ../impl.bend as En
 import ../spec.bend as Sp
@@ -18,7 +18,7 @@ import ./session.bend as Se
 import ./law_compile.bend as Lc
 # the proofs of the laws that are used here
 import ./turn_move.bend as Mo
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 def Steps() -> Data:
   List<&2, Sp.Step>

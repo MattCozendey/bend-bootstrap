@@ -1,11 +1,11 @@
 import Base
 import ../Shared/shared.bend as Sd
 import ../Book/impl.bend as Bk
-import ../Compiler/Wasm/impl.bend as C
+import ../Targets/Wasm/impl.bend as C
 import ../Compiler/Names/impl.bend as Nm
 import ../Compiler/Native/impl.bend as Nt
 import ../Compiler/Drive/impl.bend as Dr
-import ../Compiler/Wasm/Link/impl.bend as Lk
+import ../Targets/Wasm/Link/impl.bend as Lk
 import ../Compiler/Build/impl.bend as Bd
 import ../Compiler/Facts/impl.bend as Fx
 import ../Incremental/impl.bend as Inc
@@ -36,7 +36,7 @@ import ../Solver/Core/write.bend as Wr
 import ../Theory/suggest.bend as Sg
 import ./graph.bend as G
 import ./diagnose.bend as Dg
-import ../Compiler/Wasm/Build/impl.bend as Bui
+import ../Targets/Wasm/Build/impl.bend as Bui
 
 # On-demand supercompiler server
 # ==============================

@@ -7,15 +7,15 @@ import ../../Compiler/Prims/impl.bend as Pm
 import ../../Compiler/Native/impl.bend as Nt
 import ../../Compiler/Face/impl.bend as Fc
 import ../../Compiler/Drive/impl.bend as Dr
-import ../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../Targets/Wasm/Object/impl.bend as Ob
+import ../../Targets/Wasm/Link/impl.bend as Lk
 import ../../Compiler/Facts/impl.bend as Fx
 import ../../Solver/Core/shelf.bend as Sh
 import ../../Solver/Core/small.bend as Sb
 import ../../Compiler/Build/impl.bend as Bd
 import ../impl.bend as Inc
 import ../../Book/Same/impl.bend as Sm
-import ../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../Targets/Wasm/Build/impl.bend as Bui
 
 # Engine
 # ======

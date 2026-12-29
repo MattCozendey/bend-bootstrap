@@ -6,8 +6,8 @@
 # the same, or what it had (New).
 
 import Base
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Shared/proofs/kit.bend as K
 import ../spec.bend as Sp
 

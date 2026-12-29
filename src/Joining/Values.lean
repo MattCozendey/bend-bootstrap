@@ -115,7 +115,6 @@ macro "kept_name" : tactic => `(tactic| exact impl_kept (by decide))
 @[simp] theorem impl_Some : impl "Some" = "Some" := by kept_name
 @[simp] theorem impl_Maybe : impl "Maybe" = "Maybe" := by kept_name
 @[simp] theorem impl_Maybe_arms : impl "Maybe.arms" = "Maybe.arms" := by kept_name
-@[simp] theorem impl_Or : impl "Or" = "Or" := by kept_name
 @[simp] theorem impl_Either : impl "Either" = "Either" := by kept_name
 @[simp] theorem impl_Either_arms : impl "Either.arms" = "Either.arms" := by kept_name
 @[simp] theorem impl_Inl : impl "Inl" = "Inl" := by kept_name

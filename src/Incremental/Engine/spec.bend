@@ -8,12 +8,12 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
-import ../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../Targets/Wasm/Object/impl.bend as Ob
+import ../../Targets/Wasm/Link/impl.bend as Lk
 import ../../Compiler/Build/impl.bend as Bd
 import ../impl.bend as Inc
 import ./impl.bend as En
-import ../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../Targets/Wasm/Build/impl.bend as Bui
 
 # Steps
 # -----

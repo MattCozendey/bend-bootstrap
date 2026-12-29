@@ -5,7 +5,7 @@
 # large, there is a small one with the same key, or the key is 0 and there is nothing (key).
 
 import Base
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/nat.bend as T
