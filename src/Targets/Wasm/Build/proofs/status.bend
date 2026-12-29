@@ -31,6 +31,7 @@ import ./status_most.bend as Sm
 import ./status_objs.bend as So
 import ./status_fits.bend as Sf
 import ../impl.bend as Bui
+import ../../../shared/build.bend as Tb
 import ../../../../Compiler/Runtime/program.bend as Rup
 import ../program.bend as Bup
 
@@ -156,7 +157,7 @@ def both.fit(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>, +h: {Few(fs) == Tru
 
 # the function that starts one, which ends with the status s
 def Status.start(s: Nt.Wd) -> List<&2, Nt.Fun>:
-  [Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}]
+  Tb.Status.funs(s)
 
 # its functions but for the runtime
 def Status.rest(s: Nt.Wd) -> List<&2, Em.Body>:

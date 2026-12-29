@@ -1,5 +1,6 @@
 import Base
 import ../../Shared/shared.bend as Sd
+import ../../Shared/wire.bend as Wi
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
@@ -218,22 +219,15 @@ def Cmd.log.read(p: List<&2, Word(8n)>) -> Cmd:
     case Nil{}:
       Cmd.bad{}
 
-def Cmd.if(is_it: Bool, c: Unit -> Cmd, other: Unit -> Cmd) -> Cmd:
-  match is_it:
-    case True{}:
-      c(Unit{})
-    case False{}:
-      other(Unit{})
-
 def Cmd.of(+b: U32, +p: List<&2, Word(8n)>) -> Cmd:
-  Cmd.if(U32.is_eq(b, 76), u => Cmd.load{p}, u =>
-    Cmd.if(U32.is_eq(b, 85), u => Cmd.upsert{p}, u =>
-      Cmd.if(U32.is_eq(b, 82), u => Cmd.remove{p}, u =>
-        Cmd.if(U32.is_eq(b, 67), u => Cmd.compile{}, u =>
-          Cmd.if(U32.is_eq(b, 71), u => Cmd.log.read(p), u =>
-            Cmd.if(U32.is_eq(b, 78), u => Cmd.next{}, u =>
-              Cmd.if(U32.is_eq(b, 72), u => Cmd.halt{}, u =>
-                Cmd.if(U32.is_eq(b, 87), u => Cmd.work{}, u => Cmd.bad{}))))))))
+  Wi.If(~Cmd, U32.is_eq(b, 76), u => Cmd.load{p}, u =>
+    Wi.If(~Cmd, U32.is_eq(b, 85), u => Cmd.upsert{p}, u =>
+      Wi.If(~Cmd, U32.is_eq(b, 82), u => Cmd.remove{p}, u =>
+        Wi.If(~Cmd, U32.is_eq(b, 67), u => Cmd.compile{}, u =>
+          Wi.If(~Cmd, U32.is_eq(b, 71), u => Cmd.log.read(p), u =>
+            Wi.If(~Cmd, U32.is_eq(b, 78), u => Cmd.next{}, u =>
+              Wi.If(~Cmd, U32.is_eq(b, 72), u => Cmd.halt{}, u =>
+                Wi.If(~Cmd, U32.is_eq(b, 87), u => Cmd.work{}, u => Cmd.bad{}))))))))
 
 def Cmd.read(p: List<&2, Word(8n)>) -> Cmd:
   match p:
@@ -242,26 +236,13 @@ def Cmd.read(p: List<&2, Word(8n)>) -> Cmd:
     case Nil{}:
       Cmd.bad{}
 
-def Put(b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Con{Sd.Byte.from_u32(b), r}
-
-def Put.number(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Put(x, Put(U32.shrn(x, 8n), Put(U32.shrn(x, 16n), Put(U32.shrn(x, 24n), r))))
-
-def Bool.byte(b: Bool) -> U32:
-  match b:
-    case True{}:
-      1
-    case False{}:
-      0
-
 # for each call: whether code took its place, and the name of its def
 def Choices.put(cs: List<&2, Dr.Choice>) -> List<&2, Word(8n)>:
   match cs:
     case Nil{}:
       Nil{}
     case Con{Dr.Choice{+k, u}, rest}:
-      Put(Bool.byte(u), Put.number(U32.from_nat(List.length(&2, Word(8n), k)), List.append(&2, Word(8n), k, Choices.put(rest))))
+      Wi.Put.bool(u, Wi.Put.lp(k, Choices.put(rest)))
 
 def Side.byte(s: Nt.Side) -> U32:
   match s:
@@ -279,29 +260,29 @@ def Mades.put(ms: List<&2, Made>) -> List<&2, Word(8n)>:
     case Nil{}:
       Nil{}
     case Con{Made{s, +k, n, size, cs}, rest}:
-      Put(Side.byte(s), Put.number(U32.from_nat(n), Put.number(U32.from_nat(size), Put.number(U32.from_nat(cs),
-        Put.number(U32.from_nat(List.length(&2, Word(8n), k)), List.append(&2, Word(8n), k, Mades.put(rest)))))))
+      Wi.Put(Side.byte(s), Wi.Put.u32(U32.from_nat(n), Wi.Put.u32(U32.from_nat(size), Wi.Put.u32(U32.from_nat(cs),
+        Wi.Put.lp(k, Mades.put(rest))))))
 
 def Reply.put(r: Reply) -> List<&2, Word(8n)>:
   match r:
     case Reply.ack{rev}:
-      Put(65, Put.number(rev, Nil{}))
+      Wi.Put(65, Wi.Put.u32(rev, Nil{}))
     case Reply.module{p}:
-      Put(77, p)
+      Wi.Put(77, p)
     case Reply.part{p}:
-      Put(84, p)
+      Wi.Put(84, p)
     case Reply.log{Some{cs}}:
-      Put(71, Choices.put(cs))
+      Wi.Put(71, Choices.put(cs))
     case Reply.log{None{}}:
-      Put(80, Nil{})
+      Wi.Put(80, Nil{})
     case Reply.made{ms}:
-      Put(87, Mades.put(ms))
+      Wi.Put(87, Mades.put(ms))
     case Reply.unknown{}:
-      Put(78, Nil{})
+      Wi.Put(78, Nil{})
     case Reply.no_book{}:
-      Put(66, Nil{})
+      Wi.Put(66, Nil{})
     case Reply.no_command{}:
-      Put(69, Nil{})
+      Wi.Put(69, Nil{})
 
 # The session
 # -----------

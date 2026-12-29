@@ -255,7 +255,7 @@ type Engine is Data:
     es: Nm.Trie<Entry>,
     us: Nm.Trie<List<&2, List<&2, Word(8n)>>>,
     # for each name, the defs that look at it to see whether they are primitives
-    ws: Nm.Trie<List<&2, List<&2, Word(8n)>>>,
+    ws: Nm.Trie<Picked>,
     nt: Notes,
     la: Last,
     fs: Facts}
@@ -293,7 +293,7 @@ def Engine.users(st: Engine) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
     case Engine{_, _, _, _, us, _, _, _, _}:
       us
 
-def Engine.lookers(st: Engine) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
+def Engine.lookers(st: Engine) -> Nm.Trie<Picked>:
   match st:
     case Engine{_, _, _, _, _, ws, _, _, _}:
       ws
@@ -563,23 +563,34 @@ def Names.has(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> Bool:
     case Con{j, rest}:
       Bool.or(Sd.Name.is_eq(j, k), Names.has(rest, k))
 
-def Lookers.if(has: Bool, +j: List<&2, Word(8n)>, k: List<&2, Word(8n)>, +ws: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
-  match has:
+def Lookers.get(ws: Nm.Trie<Picked>, j: List<&2, Word(8n)>) -> Picked:
+  Maybe.default(&2, Picked, Nm.Trie.get(Picked, j, ws), Picked.empty())
+
+# s with the lookers of the names js
+def Lookers.all(js: List<&2, List<&2, Word(8n)>>, +ws: Nm.Trie<Picked>, s: Picked) -> Picked:
+  match js:
+    case Nil{}:
+      s
+    case Con{j, rest}:
+      Lookers.all(rest, ws, Picked.adds(Picked.names(Lookers.get(ws, j)), s))
+
+def Lookers.if(same: Bool, +j: List<&2, Word(8n)>, k: List<&2, Word(8n)>, +ws: Nm.Trie<Picked>) -> Nm.Trie<Picked>:
+  match same:
     case True{}:
       ws
     case False{}:
-      Users.set(j, Con{k, Users.get(ws, j)}, ws)
+      Nm.Trie.set(Picked, j, Some{Picked.add(k, Lookers.get(ws, j))}, ws)
 
 # the def k looks at the names js. An entry of its own name would say nothing
-def Lookers.add(js: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +ws: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
+def Lookers.add(js: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +ws: Nm.Trie<Picked>) -> Nm.Trie<Picked>:
   match js:
     case Nil{}:
       ws
     case Con{+j, rest}:
-      Lookers.add(rest, k, Lookers.if(Bool.or(Sd.Name.is_eq(j, k), Names.has(Users.get(ws, j), k)), j, k, ws))
+      Lookers.add(rest, k, Lookers.if(Sd.Name.is_eq(j, k), j, k, ws))
 
 # the same for each def of js
-def Lookers.adds(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, ws: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
+def Lookers.adds(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, ws: Nm.Trie<Picked>) -> Nm.Trie<Picked>:
   match js:
     case Nil{}:
       ws
@@ -795,7 +806,7 @@ def Picked.calls(ks: List<&2, List<&2, Word(8n)>>, +cs: Picked, +ds: Nm.Trie<Bk.
 # of them, and those that name one with another signature. The tables say more: a def may have
 # looked at a name before, or use it only through others
 def Engine.again(+r: Diff, +st: Engine) -> List<&2, List<&2, Word(8n)>>:
-  Picked.names(Picked.looks(Picked.names(Users.all(Picked.names(Diff.defs(r)), Engine.lookers(st), Picked.empty())), Diff.defs(r), Engine.defs(st),
+  Picked.names(Picked.looks(Picked.names(Lookers.all(Picked.names(Diff.defs(r)), Engine.lookers(st), Picked.empty())), Diff.defs(r), Engine.defs(st),
     Picked.calls(Picked.names(Users.all(Picked.names(Diff.sigs(r)), Engine.users(st), Picked.empty())), Diff.sigs(r), Engine.defs(st), Diff.defs(r))))
 
 # whether an object of the entry e comes from a name of cs

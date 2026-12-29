@@ -11,6 +11,7 @@ import ../Link/impl.bend as Lk
 import ../../shared/homes.bend as Hm
 import ../../../Compiler/Build/impl.bend as Bui
 import ../../shared/walk.bend as Wk
+import ../../shared/build.bend as Tb
 
 # Objects
 # -------
@@ -64,7 +65,7 @@ def Book.linked(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, kn: Bui.Known) -> Lk.Linked:
 
 # a program that ends at once with the status s
 def Status.runtime(rt: Ob.Obj, s: Nt.Wd) -> Ob.Obj:
-  Lk.Runtime.with(rt, [Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}])
+  Lk.Runtime.with(rt, Tb.Status.funs(s))
 
 def Status.step(rt: Ob.Obj, s: Nt.Wd) -> Lk.Step:
   Lk.Linked.step(Lk.Linked.empty(), Status.runtime(rt, s), Nil{})
@@ -80,49 +81,38 @@ def Book.module(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, kn: Bui.Known) -> Maybe<&2, Lis
 def Status.module(rt: Ob.Obj, s: Nt.Wd) -> List<&2, Word(8n)>:
   Lk.Linked.bytes(Status.linked(rt, s))
 
-# (Targets/shared/walk.bend)
-def Book.build.of(+rt: Ob.Obj, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Word(8n)>:
-  Wk.Book.build(~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, ds, kn)
-
-# the module of the book ds, given its core trie t = Defs.of(ds) and found flag fd
-def Book.build.in(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  Book.build.of(rt, t, Bui.Known.of.with(n, ds, t, fd))
-
-def Book.build.with(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  Book.build.in(rt, n, ds, Bui.Defs.of(ds), fd)
-
-# the module of the book ds. rt: the object of the runtime; n: how many defs the
-# optimizer may put in place of calls, in each object
-def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
-  +t = Bui.Defs.of(ds)
-  Book.build.of(rt, t, Bui.Known.of.in(n, ds, t))
-
 def Runtime.obj() -> Ob.Obj:
   Ob.Obj.of(Rt.Runtime.funs())
 
 def Own.runtime(o: Bui.Own) -> Ob.Obj:
   Ob.Obj.of(Bui.Own.funs(o))
 
+# (Targets/shared/build.bend)
+def Book.build.of(+rt: Ob.Obj, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Word(8n)>:
+  Tb.Book.build.of(~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, ds, kn)
+
+# the module of the book ds, given its core trie t = Defs.of(ds) and found flag fd
+def Book.build.in(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
+  Tb.Book.build.in(~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, n, ds, t, fd)
+
+def Book.build.with(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
+  Tb.Book.build.with(~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, n, ds, fd)
+
+# the module of the book ds. rt: the object of the runtime; n: how many defs the
+# optimizer may put in place of calls, in each object
+def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  Tb.Book.build(~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, n, ds)
+
 def Bytes.build.in(+o: Bui.Own, few: Bool, n: Nat, ds: List<&2, Bk.Def>, t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  match few:
-    case False{}:
-      Status.module(Own.runtime(o), Nt.Status.memory())
-    case True{}:
-      Book.build.in(Own.runtime(o), n, ds, t, fd)
+  Tb.Bytes.build.in(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, o, few, n, ds, t, fd)
 
 def Bytes.build.with(+o: Bui.Own, few: Bool, n: Nat, +ds: List<&2, Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  Bytes.build.in(o, few, n, ds, Bui.Defs.of(ds), fd)
+  Tb.Bytes.build.with(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, o, few, n, ds, fd)
 
 def Bytes.build.of(+o: Bui.Own, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
-  match few ds:
-    case False{} _:
-      Status.module(Own.runtime(o), Nt.Status.memory())
-    case True{} None{}:
-      Status.module(Own.runtime(o), Nt.Status.none())
-    case True{} Some{ds0}:
-      Book.build(Own.runtime(o), n, ds0)
+  Tb.Bytes.build.of(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, o, few, n, ds)
 
 # the module of the book whose bytes are p. A book of 2^26 bytes or more needs
 # more memory than a module can have; bytes that are no book give no result
 def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Bytes.build.of(Bui.Own{}, Bui.Bytes.are_few(p, 0), n, Bk.Book.read(p))
+  Tb.Bytes.build(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, Bui.Own{}, n, p)

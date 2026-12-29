@@ -70,7 +70,7 @@ def sigs.far(js: Names(), +m: Mv.Move, +st: Eg.Engine, u: Stay(js, Eg.Engine.def
 
 # so the edit does none of them again
 def inside.out(+m: Mv.Move, +st: Eg.Engine, +ks: Names(), +c: Gr.Closed(ks, ks, Eg.Engine.defs(st)), +fd: Gr.Far(ks, Df.Ds(Ag.Found(m, st))), +fs: Gr.Far(ks, Df.Ss(Ag.Found(m, st))), +k: List<&2, Word(8n)>, +i: St.In(ks, k)) -> St.Out(Ag.Inside(m, st), k):
-  Pk.looks.miss(Eg.Picked.names(Eg.Users.all(Df.Ds(Ag.Found(m, st)), Eg.Engine.lookers(st), Eg.Picked.empty())), Eg.Diff.defs(Ag.Found(m, st)), Eg.Engine.defs(st), Ag.Inner(m, st), k,
+  Pk.looks.miss(Eg.Picked.names(Eg.Lookers.all(Df.Ds(Ag.Found(m, st)), Eg.Engine.lookers(st), Eg.Picked.empty())), Eg.Diff.defs(Ag.Found(m, st)), Eg.Engine.defs(st), Ag.Inner(m, st), k,
     Gr.misses.far(Eg.Prims.names(Eg.Engine.defs(st), k), Eg.Diff.defs(Ag.Found(m, st)), ks, Ag.defs.good(m, st), Gr.prims.sub(Eg.Engine.defs(st), k, ks, c, i), fd),
     Pk.calls.miss(Eg.Picked.names(Eg.Users.all(Df.Ss(Ag.Found(m, st)), Eg.Engine.users(st), Eg.Picked.empty())), Eg.Diff.sigs(Ag.Found(m, st)), Eg.Engine.defs(st), Eg.Diff.defs(Ag.Found(m, st)), k,
       Gr.misses.far(Eg.Def.names(Ag.Def.at(st, k)), Eg.Diff.sigs(Ag.Found(m, st)), ks, Ag.sigs.good(m, st), Gr.closed.at(ks, ks, Eg.Engine.defs(st), k, c, i), fs),

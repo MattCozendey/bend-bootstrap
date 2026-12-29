@@ -97,7 +97,7 @@ def inner.good(+m: Mv.Move, +st: Eg.Engine) -> St.Good(Inner(m, st)):
   Pk.calls.good(Eg.Picked.names(Eg.Users.all(Df.Ss(Found(m, st)), Eg.Engine.users(st), Eg.Picked.empty())), Eg.Diff.sigs(Found(m, st)), Eg.Engine.defs(st), Eg.Diff.defs(Found(m, st)), defs.good(m, st))
 
 def inside.once(+m: Mv.Move, +st: Eg.Engine) -> St.Once(Inside(m, st)):
-  +ks = Eg.Picked.names(Eg.Users.all(Df.Ds(Found(m, st)), Eg.Engine.lookers(st), Eg.Picked.empty()))
+  +ks = Eg.Picked.names(Eg.Lookers.all(Df.Ds(Found(m, st)), Eg.Engine.lookers(st), Eg.Picked.empty()))
   St.picked.once(Eg.Picked.looks(ks, Eg.Diff.defs(Found(m, st)), Eg.Engine.defs(st), Inner(m, st)), Pk.looks.good(ks, Eg.Diff.defs(Found(m, st)), Eg.Engine.defs(st), Inner(m, st), inner.good(m, st)))
 
 # the names that are done again, each once, and a name of js among them
@@ -124,7 +124,7 @@ def inside.again(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, h: St.In(I
 
 # a def that is another one
 def inside.def(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, h: St.In(Df.Ds(Found(m, st)), k)) -> St.In(Inside(m, st), k):
-  Pk.looks.keep(Eg.Picked.names(Eg.Users.all(Df.Ds(Found(m, st)), Eg.Engine.lookers(st), Eg.Picked.empty())), Eg.Diff.defs(Found(m, st)), Eg.Engine.defs(st), Inner(m, st), k,
+  Pk.looks.keep(Eg.Picked.names(Eg.Lookers.all(Df.Ds(Found(m, st)), Eg.Engine.lookers(st), Eg.Picked.empty())), Eg.Diff.defs(Found(m, st)), Eg.Engine.defs(st), Inner(m, st), k,
     Pk.calls.keep(Eg.Picked.names(Eg.Users.all(Df.Ss(Found(m, st)), Eg.Engine.users(st), Eg.Picked.empty())), Eg.Diff.sigs(Found(m, st)), Eg.Engine.defs(st), Eg.Diff.defs(Found(m, st)), k, h))
 
 def again.def(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, h: St.In(Df.Ds(Found(m, st)), k)) -> St.In(Again(m, st), k):
@@ -134,17 +134,17 @@ def picked.in(+s: Eg.Picked, +i: List<&2, Word(8n)>, g: St.Good(s), h: St.In(Eg.
   Equal.trans(Bool, Eg.Picked.has(s, i), Eg.Names.has(Eg.Picked.names(s), i), True{}, St.picked.has(s, i, g), h)
 
 # a def that looks at one
-def inside.look(+m: Mv.Move, +st: Eg.Engine, +i: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h: St.In(Df.Ds(Found(m, st)), i), p: St.In(Eg.Prims.names(Eg.Engine.defs(st), k), i), +r: {Us.Reg(Eg.Engine.lookers(st), i, k) == True{} : Bool}) -> St.In(Inside(m, st), k):
-  Pk.looks.here(Eg.Picked.names(Eg.Users.all(Df.Ds(Found(m, st)), Eg.Engine.lookers(st), Eg.Picked.empty())), Eg.Diff.defs(Found(m, st)), Eg.Engine.defs(st), Inner(m, st), k, inner.good(m, st),
-    Us.all.here(Df.Ds(Found(m, st)), Eg.Engine.lookers(st), Eg.Picked.empty(), i, k, St.good.empty(), h, r),
+def inside.look(+m: Mv.Move, +st: Eg.Engine, +i: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h: St.In(Df.Ds(Found(m, st)), i), p: St.In(Eg.Prims.names(Eg.Engine.defs(st), k), i), +r: {Us.LookReg(Eg.Engine.lookers(st), i, k) == True{} : Bool}) -> St.In(Inside(m, st), k):
+  Pk.looks.here(Eg.Picked.names(Eg.Lookers.all(Df.Ds(Found(m, st)), Eg.Engine.lookers(st), Eg.Picked.empty())), Eg.Diff.defs(Found(m, st)), Eg.Engine.defs(st), Inner(m, st), k, inner.good(m, st),
+    Us.look.all.here(Df.Ds(Found(m, st)), Eg.Engine.lookers(st), Eg.Picked.empty(), i, k, St.good.empty(), h, r),
     Pk.misses.no(Eg.Prims.names(Eg.Engine.defs(st), k), Eg.Diff.defs(Found(m, st)), i, p, picked.in(Eg.Diff.defs(Found(m, st)), i, defs.good(m, st), h)))
 
-def again.look(+m: Mv.Move, +st: Eg.Engine, +i: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h: St.In(Df.Ds(Found(m, st)), i), p: St.In(Eg.Prims.names(Eg.Engine.defs(st), k), i), +r: {Us.Reg(Eg.Engine.lookers(st), i, k) == True{} : Bool}) -> St.In(Again(m, st), k):
+def again.look(+m: Mv.Move, +st: Eg.Engine, +i: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h: St.In(Df.Ds(Found(m, st)), i), p: St.In(Eg.Prims.names(Eg.Engine.defs(st), k), i), +r: {Us.LookReg(Eg.Engine.lookers(st), i, k) == True{} : Bool}) -> St.In(Again(m, st), k):
   inside.again(m, st, k, inside.look(m, st, i, k, h, p, r))
 
 # a def that names one with another signature
 def inside.sig(+m: Mv.Move, +st: Eg.Engine, +i: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h: St.In(Df.Ss(Found(m, st)), i), p: St.In(Eg.Def.names(Def.at(st, k)), i), +r: {Us.Reg(Eg.Engine.users(st), i, k) == True{} : Bool}) -> St.In(Inside(m, st), k):
-  Pk.looks.keep(Eg.Picked.names(Eg.Users.all(Df.Ds(Found(m, st)), Eg.Engine.lookers(st), Eg.Picked.empty())), Eg.Diff.defs(Found(m, st)), Eg.Engine.defs(st), Inner(m, st), k,
+  Pk.looks.keep(Eg.Picked.names(Eg.Lookers.all(Df.Ds(Found(m, st)), Eg.Engine.lookers(st), Eg.Picked.empty())), Eg.Diff.defs(Found(m, st)), Eg.Engine.defs(st), Inner(m, st), k,
     Pk.calls.here(Eg.Picked.names(Eg.Users.all(Df.Ss(Found(m, st)), Eg.Engine.users(st), Eg.Picked.empty())), Eg.Diff.sigs(Found(m, st)), Eg.Engine.defs(st), Eg.Diff.defs(Found(m, st)), k, defs.good(m, st),
       Us.all.here(Df.Ss(Found(m, st)), Eg.Engine.users(st), Eg.Picked.empty(), i, k, St.good.empty(), h, r),
       Pk.misses.no(Eg.Def.names(Def.at(st, k)), Eg.Diff.sigs(Found(m, st)), i, p, picked.in(Eg.Diff.sigs(Found(m, st)), i, sigs.good(m, st), h))))

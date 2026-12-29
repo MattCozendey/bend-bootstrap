@@ -10,6 +10,7 @@ import ../../../Session/impl.bend as Sn
 import ../../shared/target.bend as T
 import ../Model/impl.bend as Wa
 import ../../../Compiler/Naive/proofs/kit.bend as K
+import ../../shared/proofs/build.bend as Sbu
 import ../Build/impl.bend as Bui
 import ../spec.bend as R
 import ./modules.bend as Mo
@@ -64,5 +65,5 @@ def holds.to(+w: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +tr: Sn.
 def R.right(n, p):
   (+f => +i => +rs => +d => +tr => e => L.right(n, p, f, i, rs, d, tr, e),
     (+i => +rs => +ns => +tr => +m => e => fine.to(Bui.Bytes.build(n, p), i, rs, tr, m, L.fine(n, p, i, rs, ns, tr, m, e)),
-      (+i => +rs => +ns => +tr => +m => e => big => holds.to(Bui.Bytes.build(n, p), i, rs, tr, m, L.holds(n, p, i, rs, ns, tr, m, L.gives.is(p, i, rs, ns, Some{tr}, e), L.big.is(p, i, rs, ns, m, big))),
+      (+i => +rs => +ns => +tr => +m => e => big => holds.to(Bui.Bytes.build(n, p), i, rs, tr, m, L.holds(n, p, i, rs, ns, tr, m, Sbu.gives.is(p, i, rs, ns, Some{tr}, e), L.big.is(p, i, rs, ns, m, big))),
         +f => +i => +rs => +d => L.inside(n, p, f, i, rs, d))))

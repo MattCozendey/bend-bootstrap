@@ -8,6 +8,7 @@
 import Base
 import ../../shared/target.bend as T
 import ../../shared/outcome.bend as Oc
+import ../../shared/proofs/modules.bend as Smo
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../../Session/impl.bend as Sn
@@ -21,7 +22,6 @@ import ../../../Compiler/Select/proofs/status_run.bend as Sr
 import ../../../Compiler/Select/proofs/status_valid.bend as Sv
 import ../Link/spec.bend as Ls
 import ../../../Compiler/Build/program.bend as Pr
-import ../../../Compiler/proofs/answers.bend as An
 import ../../../Compiler/proofs/core.bend as Co
 import ../../../Compiler/proofs/memory.bend as Me
 import ../../../Compiler/Select/proofs/join_laws.bend as RunsFill
@@ -45,50 +45,22 @@ def Right(-w: Bytes(), -r: Maybe<List<&2, Bk.Def>>) -> Type:
 # Ends
 # ----
 
-# the end that an outcome is of
-def Outcome.end(o: Oc.Outcome) -> Nt.End:
-  match o:
-    case Oc.Outcome.halt{r, b}:
-      Nt.End.halt{r, b}
-    case Oc.Outcome.yield{r}:
-      Nt.End.yield{r}
-    case Oc.Outcome.out_of_memory{}:
-      Nt.End.memory{}
-    case Oc.Outcome.no_result{}:
-      Nt.End.none{}
-    case _:
-      Nt.End.more{}
-
-def outcome.end(tr: Sn.Session.Trace) -> {Outcome.end(T.Outcome.of(tr)) == Nu.Trace.end(tr) : Nt.End}:
-  match tr:
-    case Sn.Session.Trace.halt{_, _}:
-      {==}
-    case Sn.Session.Trace.yield{_}:
-      {==}
-
-# an outcome that says tr is of the end that says it
-def said.end(+o: Oc.Outcome, +tr: Sn.Session.Trace, h: {o == T.Outcome.of(tr) : Oc.Outcome}) -> {Outcome.end(o) == Nu.Trace.end(tr) : Nt.End}:
-  Equal.trans(Nt.End, Outcome.end(o), Outcome.end(T.Outcome.of(tr)), Nu.Trace.end(tr), Equal.cong(Oc.Outcome, Nt.End, u => Outcome.end(u), o, T.Outcome.of(tr), h), outcome.end(tr))
-
-def no.more(-X: Type, +tr: Sn.Session.Trace, h: {Nt.End.more{} == Nu.Trace.end(tr) : Nt.End}) -> X:
-  An.end.no(X, tr, Nt.End.more{}, {==}, h)
-
 def session.inv(e: Nt.End, +tr: Sn.Session.Trace, h: {Ls.End.session(e) == T.Outcome.of(tr) : Oc.Outcome}) -> {e == Nu.Trace.end(tr) : Nt.End}:
   match e:
     case Nt.End.halt{+r, +b}:
-      said.end(Oc.Outcome.halt{r, b}, tr, h)
+      Smo.said.end(Oc.Outcome.halt{r, b}, tr, h)
     case Nt.End.yield{+r}:
-      said.end(Oc.Outcome.yield{r}, tr, h)
+      Smo.said.end(Oc.Outcome.yield{r}, tr, h)
     case Nt.End.memory{}:
-      said.end(Oc.Outcome.out_of_memory{}, tr, h)
+      Smo.said.end(Oc.Outcome.out_of_memory{}, tr, h)
     case Nt.End.none{}:
-      said.end(Oc.Outcome.no_result{}, tr, h)
+      Smo.said.end(Oc.Outcome.no_result{}, tr, h)
     case Nt.End.trap{}:
-      no.more({Nt.End.trap{} == Nu.Trace.end(tr) : Nt.End}, tr, said.end(Oc.Outcome.trap{}, tr, h))
+      Smo.no.more({Nt.End.trap{} == Nu.Trace.end(tr) : Nt.End}, tr, Smo.said.end(Oc.Outcome.trap{}, tr, h))
     case Nt.End.wrong{}:
-      no.more({Nt.End.wrong{} == Nu.Trace.end(tr) : Nt.End}, tr, said.end(Oc.Outcome.not_done{}, tr, h))
+      Smo.no.more({Nt.End.wrong{} == Nu.Trace.end(tr) : Nt.End}, tr, Smo.said.end(Oc.Outcome.not_done{}, tr, h))
     case Nt.End.more{}:
-      no.more({Nt.End.more{} == Nu.Trace.end(tr) : Nt.End}, tr, said.end(Oc.Outcome.not_done{}, tr, h))
+      Smo.no.more({Nt.End.more{} == Nu.Trace.end(tr) : Nt.End}, tr, Smo.said.end(Oc.Outcome.not_done{}, tr, h))
 
 # No wrong trace
 # --------------
@@ -98,10 +70,6 @@ def Only(-e: Nt.End, -o: Oc.Outcome) -> Type:
   {e == Nt.End.wrong{} : Nt.End} | {o == Ls.End.session(e) : Oc.Outcome} | {o == Oc.Outcome.not_done{} : Oc.Outcome} |
     {o == Oc.Outcome.out_of_stack{} : Oc.Outcome} | {o == Oc.Outcome.refused{} : Oc.Outcome}
 
-def other(-X: Type, -o: Oc.Outcome, +u: Oc.Outcome, +tr: Sn.Session.Trace, m: {Outcome.end(u) == Nt.End.more{} : Nt.End}, h: {o == T.Outcome.of(tr) : Oc.Outcome}, g: {o == u : Oc.Outcome}) -> X:
-  no.more(X, tr, Equal.trans(Nt.End, Nt.End.more{}, Outcome.end(u), Nu.Trace.end(tr), Equal.sym(Nt.End, Outcome.end(u), Nt.End.more{}, m),
-    said.end(u, tr, (%g : {_ == T.Outcome.of(tr) : Oc.Outcome}; h : {u == T.Outcome.of(tr) : Oc.Outcome}))))
-
 # so an outcome that says tr is of an end that says tr
 def only.said(+e: Nt.End, +o: Oc.Outcome, +tr: Sn.Session.Trace, d: Only(e, o), nw: {e != Nt.End.wrong{} : Nt.End}, h: {o == T.Outcome.of(tr) : Oc.Outcome}) -> {e == Nu.Trace.end(tr) : Nt.End}:
   match d:
@@ -110,23 +78,17 @@ def only.said(+e: Nt.End, +o: Oc.Outcome, +tr: Sn.Session.Trace, d: Only(e, o), 
     case Inr{Inl{s}}:
       session.inv(e, tr, (%s : {_ == T.Outcome.of(tr) : Oc.Outcome}; h : {Ls.End.session(e) == T.Outcome.of(tr) : Oc.Outcome}))
     case Inr{Inr{Inl{g}}}:
-      other({e == Nu.Trace.end(tr) : Nt.End}, o, Oc.Outcome.not_done{}, tr, {==}, h, g)
+      Smo.other({e == Nu.Trace.end(tr) : Nt.End}, o, Oc.Outcome.not_done{}, tr, Nt.End.more{}, {==}, {==}, h, g)
     case Inr{Inr{Inr{Inl{g}}}}:
-      other({e == Nu.Trace.end(tr) : Nt.End}, o, Oc.Outcome.out_of_stack{}, tr, {==}, h, g)
+      Smo.other({e == Nu.Trace.end(tr) : Nt.End}, o, Oc.Outcome.out_of_stack{}, tr, Nt.End.more{}, {==}, {==}, h, g)
     case Inr{Inr{Inr{Inr{g}}}}:
-      other({e == Nu.Trace.end(tr) : Nt.End}, o, Oc.Outcome.refused{}, tr, {==}, h, g)
+      Smo.other({e == Nu.Trace.end(tr) : Nt.End}, o, Oc.Outcome.refused{}, tr, Nt.End.more{}, {==}, {==}, h, g)
 
 # Programs of a book
 # ------------------
 
-def Valid(+p: Fs.Prog) -> Type:
-  &ds: List<&2, Nat> -> {Nt.Program.is_valid(Rup.Source.program(Ss.Prog.source(p)), ds) == True{} : Bool}
-
-def valid(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}) -> Valid(p):
-  Ss.a_program_is_valid(p, ok)
-
 # when the module of p says tr, p does
-def prog.said(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +w: Bytes(), made: {Ls.Source.module(Ss.Prog.source(p)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, v: Valid(p), +f: Nat, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(64n), +gs: List<&2, Bool>, +a: Bool, +cs: List<&2, Nat>, +x: List<&2, Bool>, +tr: Sn.Session.Trace,
+def prog.said(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +w: Bytes(), made: {Ls.Source.module(Ss.Prog.source(p)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, v: Smo.Valued(Ss.Prog.source(p)), +f: Nat, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(64n), +gs: List<&2, Bool>, +a: Bool, +cs: List<&2, Nat>, +x: List<&2, Bool>, +tr: Sn.Session.Trace,
   safe: Fs.Safe(p, i, rs), h: {Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}) == T.Outcome.of(tr) : Oc.Outcome}) -> {Co.Low(f, p, i, rs, m, gs) == Nu.Trace.end(tr) : Nt.End}:
   (+ds, valid) = v
   only.said(Co.Low(f, p, i, rs, m, gs), Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}), tr, Ls.a_session_ends_only_as_its_program_does(Ss.Prog.source(p), ds, w, valid, made, f, i, rs, m, gs, a, cs, x),
@@ -137,7 +99,7 @@ def right.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.
   h: {Wa.Wasm.run_session(f, w, i, rs, eng) == T.Outcome.of(tr) : Oc.Outcome}) -> &ns: List<&2, Nat> -> {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}:
   match eng:
     case Wa.Wasm.Engine{+m, +gs, +a, +cs, +x}:
-      Co.sound(n, ds, hs, hs.ok, ok, f, i, rs, m, gs, tr, prog.said(Pr.Book.prog(n, ds, hs), ok, w, made, valid(Pr.Book.prog(n, ds, hs), ok), f, i, rs, m, gs, a, cs, x, tr, Pr.prog.safe(n, ds, hs, hs.ok, i, rs), h))
+      Co.sound(n, ds, hs, hs.ok, ok, f, i, rs, m, gs, tr, prog.said(Pr.Book.prog(n, ds, hs), ok, w, made, Smo.valid(Pr.Book.prog(n, ds, hs), ok), f, i, rs, m, gs, a, cs, x, tr, Pr.prog.safe(n, ds, hs, hs.ok, i, rs), h))
 
 def right.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs), +ok: {Fs.Prog.is_ok(Pr.Book.prog(n, ds, hs)) == True{} : Bool}, +w: Bytes(), +made: {Ls.Source.module(Ss.Prog.source(Pr.Book.prog(n, ds, hs))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Right(w, Some{ds}):
   f => i => rs => eng => tr => h => right.at(n, ds, hs, hs.ok, ok, w, made, f, i, rs, eng, tr, h)
@@ -200,9 +162,6 @@ def when.told(-e: Nt.End, -o: Oc.Outcome, -a: Bool, -cs: List<&2, Nat>, +tr: Sn.
 
 # The functions c of a program are a variable here too.
 
-def Valued(+c: Rup.Source) -> Type:
-  &ds: List<&2, Nat> -> {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
-
 # after f0 steps the program c says tr, or it ends for want of memory, on each engine
 def Runs(+c: Rup.Source, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace) -> Type:
   &f0: Nat -> @+m: Word(64n) -> @+gs: List<&2, Bool> -> Co.Says(Rup.Source.run(f0, c, i, rs, m, gs), tr)
@@ -222,14 +181,14 @@ def fine.end(+c: Rup.Source, +w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()>, +
   (f, gs => a => cs => x => says.then(Rup.Source.run(f0, c, i, rs, m, gs), tr, Outcomes(Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}), tr), k(m, gs),
     known => told => when.told(Rup.Source.run(f0, c, i, rs, m, gs), Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}), a, cs, tr, e(i, m, gs, a, cs, x, known), told)))
 
-def fine.of(+c: Rup.Source, +w: Bytes(), made: {Ls.Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), v: Valued(c), h: Runs(c, i, rs, tr)) -> Kinds(w, i, rs, tr, m):
+def fine.of(+c: Rup.Source, +w: Bytes(), made: {Ls.Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), v: Smo.Valued(c), h: Runs(c, i, rs, tr)) -> Kinds(w, i, rs, tr, m):
   (+ds, val) = v
   (+f0, k) = h
   fine.end(c, w, i, rs, tr, m, f0, k, Ls.a_session_ends_when_its_program_does(c, ds, w, val, made, f0, rs))
 
 # the same with the program p a variable
 def fine.low(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +w: Bytes(), made: {Ls.Source.module(Ss.Prog.source(p)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), h: Co.Lows(p, i, rs, tr)) -> Kinds(w, i, rs, tr, m):
-  fine.of(Ss.Prog.source(p), w, made, i, rs, tr, m, valid(p, ok), runs.prog(p, i, rs, tr, h))
+  fine.of(Ss.Prog.source(p), w, made, i, rs, tr, m, Smo.valid(p, ok), runs.prog(p, i, rs, tr, h))
 
 def fine.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs), +ok: {Fs.Prog.is_ok(Pr.Book.prog(n, ds, hs)) == True{} : Bool}, +w: Bytes(), +made: {Ls.Source.module(Ss.Prog.source(Pr.Book.prog(n, ds, hs))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Fine(w, Some{ds}):
   i => rs => ns => tr => m => h => fine.low(Pr.Book.prog(n, ds, hs), ok, w, made, i, rs, tr, m, Co.complete(n, ds, hs, hs.ok, ok, i, rs, ns, tr, h))
@@ -279,13 +238,13 @@ def Said(+c: Rup.Source, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(64n), +tr
 def said.prog(+p: Fs.Prog, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(64n), +tr: Sn.Session.Trace, h: Me.Enough(p, i, rs, m, tr)) -> Said(Ss.Prog.source(p), i, rs, m, tr):
   h
 
-def holds.of(+c: Rup.Source, +w: Bytes(), made: {Ls.Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), v: Valued(c), h: Said(c, i, rs, m, tr)) -> Kept(w, i, rs, tr, m):
+def holds.of(+c: Rup.Source, +w: Bytes(), made: {Ls.Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), v: Smo.Valued(c), h: Said(c, i, rs, m, tr)) -> Kept(w, i, rs, tr, m):
   (+ds, val) = v
   (+f0, r) = h
   holds.end(c, w, i, rs, tr, m, f0, r, Ls.a_session_ends_when_its_program_does(c, ds, w, val, made, f0, rs))
 
 def holds.low(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +w: Bytes(), made: {Ls.Source.module(Ss.Prog.source(p)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), h: Me.Enough(p, i, rs, m, tr)) -> Kept(w, i, rs, tr, m):
-  holds.of(Ss.Prog.source(p), w, made, i, rs, tr, m, valid(p, ok), said.prog(p, i, rs, m, tr, h))
+  holds.of(Ss.Prog.source(p), w, made, i, rs, tr, m, Smo.valid(p, ok), said.prog(p, i, rs, m, tr, h))
 
 def holds.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs), +ok: {Fs.Prog.is_ok(Pr.Book.prog(n, ds, hs)) == True{} : Bool}, +w: Bytes(), +made: {Ls.Source.module(Ss.Prog.source(Pr.Book.prog(n, ds, hs))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Holds(w, Some{ds}):
   i => rs => ns => tr => m => h => big => holds.low(Pr.Book.prog(n, ds, hs), ok, w, made, i, rs, tr, m,
@@ -304,94 +263,43 @@ def inside.of(+c: Rup.Source, +w: Bytes(), +made: {Ls.Source.module(c) == Some{w
 # Programs that end at once
 # -------------------------
 
-def status.is(none: Bool, +tr: Sn.Session.Trace, -X: Type, h: {Ss.Status.end(none) == Nu.Trace.end(tr) : Nt.End}) -> X:
-  match none:
-    case True{}:
-      An.end.no(X, tr, Nt.End.none{}, {==}, h)
-    case False{}:
-      An.end.no(X, tr, Nt.End.memory{}, {==}, h)
-
-# it never says a trace
-def status.never(-e: Nt.End, +none: Bool, +tr: Sn.Session.Trace, -X: Type, d: {e == Ss.Status.end(none) : Nt.End} | {e == Nt.End.memory{} : Nt.End} | {e == Nt.End.more{} : Nt.End}, h: {e == Nu.Trace.end(tr) : Nt.End}) -> X:
-  match d:
-    case Inl{a}:
-      status.is(none, tr, X, (%a : {_ == Nu.Trace.end(tr) : Nt.End}; h : {Ss.Status.end(none) == Nu.Trace.end(tr) : Nt.End}))
-    case Inr{Inl{a}}:
-      An.end.no(X, tr, Nt.End.memory{}, {==}, (%a : {_ == Nu.Trace.end(tr) : Nt.End}; h : {Nt.End.memory{} == Nu.Trace.end(tr) : Nt.End}))
-    case Inr{Inr{a}}:
-      An.end.no(X, tr, Nt.End.more{}, {==}, (%a : {_ == Nu.Trace.end(tr) : Nt.End}; h : {Nt.End.more{} == Nu.Trace.end(tr) : Nt.End}))
-
-def End.is_wrong(e: Nt.End) -> Bool:
-  match e:
-    case Nt.End.wrong{}:
-      True{}
-    case _:
-      False{}
-
-def wrong.no(+e: Nt.End, n: {End.is_wrong(e) == False{} : Bool}, h: {e == Nt.End.wrong{} : Nt.End}) -> Empty:
-  K.ff(Empty, Equal.trans(Bool, False{}, End.is_wrong(e), True{}, Equal.sym(Bool, End.is_wrong(e), False{}, n), Equal.cong(Nt.End, Bool, x => End.is_wrong(x), e, Nt.End.wrong{}, h)))
-
-def not.wrong(-e: Nt.End, none: Bool, d: {e == Ss.Status.end(none) : Nt.End} | {e == Nt.End.memory{} : Nt.End} | {e == Nt.End.more{} : Nt.End}, h: {e == Nt.End.wrong{} : Nt.End}) -> Empty:
-  match none d:
-    case True{} Inl{a}:
-      wrong.no(Nt.End.none{}, {==}, (%a : {_ == Nt.End.wrong{} : Nt.End}; h : {Nt.End.none{} == Nt.End.wrong{} : Nt.End}))
-    case False{} Inl{a}:
-      wrong.no(Nt.End.memory{}, {==}, (%a : {_ == Nt.End.wrong{} : Nt.End}; h : {Nt.End.memory{} == Nt.End.wrong{} : Nt.End}))
-    case _ Inr{Inl{a}}:
-      wrong.no(Nt.End.memory{}, {==}, (%a : {_ == Nt.End.wrong{} : Nt.End}; h : {Nt.End.memory{} == Nt.End.wrong{} : Nt.End}))
-    case _ Inr{Inr{a}}:
-      wrong.no(Nt.End.more{}, {==}, (%a : {_ == Nt.End.wrong{} : Nt.End}; h : {Nt.End.more{} == Nt.End.wrong{} : Nt.End}))
-
 # Bend would run the program with the status to compare two forms of a claim on it: so the
 # functions c of the program are a variable where such a claim changes its form.
 
-def Quits(-e: Nt.End, +none: Bool) -> Type:
-  {e == Ss.Status.end(none) : Nt.End} | {e == Nt.End.memory{} : Nt.End} | {e == Nt.End.more{} : Nt.End}
-
 def quits.run(-c: Rup.Source, -none: Bool, -i: Bytes(), -rs: List<&2, Bytes()>, -f: Nat, -m: Word(64n), -gs: List<&2, Bool>,
   h: {Nt.Program.run(f, Rup.Source.program(c), i, rs, Nat.min(Word.to_nat(64n, m), 65536n), gs) == Ss.Status.end(none) : Nt.End} | {Nt.Program.run(f, Rup.Source.program(c), i, rs, Nat.min(Word.to_nat(64n, m), 65536n), gs) == Nt.End.memory{} : Nt.End} |
-    {Nt.Program.run(f, Rup.Source.program(c), i, rs, Nat.min(Word.to_nat(64n, m), 65536n), gs) == Nt.End.more{} : Nt.End}) -> Quits(Rup.Source.run(f, c, i, rs, m, gs), none):
+    {Nt.Program.run(f, Rup.Source.program(c), i, rs, Nat.min(Word.to_nat(64n, m), 65536n), gs) == Nt.End.more{} : Nt.End}) -> Smo.Quits(Rup.Source.run(f, c, i, rs, m, gs), none):
   h
 
-def valued(-c: Rup.Source, h: &ds: List<&2, Nat> -> {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}) -> Valued(c):
-  h
-
-def status.only(+none: Bool, +i: Bytes(), +rs: List<&2, Bytes()>, +f: Nat, +m: Word(64n), +gs: List<&2, Bool>) -> Quits(Rup.Source.run(f, Ss.Status.source(none), i, rs, m, gs), none):
+def status.only(+none: Bool, +i: Bytes(), +rs: List<&2, Bytes()>, +f: Nat, +m: Word(64n), +gs: List<&2, Bool>) -> Smo.Quits(Rup.Source.run(f, Ss.Status.source(none), i, rs, m, gs), none):
   quits.run(Ss.Status.source(none), none, i, rs, f, m, gs, Ss.a_status_ends_only_so(none, i, rs, f, Nat.min(Word.to_nat(64n, m), 65536n), Co.pages.fit(m), gs))
 
 # a program that only quits says nothing. c: its functions
 def quits.at(+none: Bool, +c: Rup.Source, +w: Bytes(), q: {Ls.Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, +ds: List<&2, Nat>, val: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, +f: Nat, +i: Bytes(), +rs: List<&2, Bytes()>, eng: Wa.Wasm.Engine, +tr: Sn.Session.Trace, -X: Type,
-  only: @+m: Word(64n) -> @+gs: List<&2, Bool> -> Quits(Rup.Source.run(f, c, i, rs, m, gs), none), again: @+m: Word(64n) -> @+gs: List<&2, Bool> -> Quits(Rup.Source.run(f, c, i, rs, m, gs), none),
+  only: @+m: Word(64n) -> @+gs: List<&2, Bool> -> Smo.Quits(Rup.Source.run(f, c, i, rs, m, gs), none), again: @+m: Word(64n) -> @+gs: List<&2, Bool> -> Smo.Quits(Rup.Source.run(f, c, i, rs, m, gs), none),
   h: {Wa.Wasm.run_session(f, w, i, rs, eng) == T.Outcome.of(tr) : Oc.Outcome}) -> X:
   match eng:
     case Wa.Wasm.Engine{+m, +gs, +a, +cs, +x}:
-      status.never(Rup.Source.run(f, c, i, rs, m, gs), none, tr, X, only(m, gs),
+      Smo.status.never(Rup.Source.run(f, c, i, rs, m, gs), none, tr, X, only(m, gs),
         only.said(Rup.Source.run(f, c, i, rs, m, gs), Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}), tr, Ls.a_session_ends_only_as_its_program_does(c, ds, w, val, q, f, i, rs, m, gs, a, cs, x),
-          k => not.wrong(Rup.Source.run(f, c, i, rs, m, gs), none, again(m, gs), k), h))
+          k => Smo.not.wrong(Rup.Source.run(f, c, i, rs, m, gs), none, again(m, gs), k), h))
 
-def status.right.of(+none: Bool, +w: Bytes(), +q: {Ls.Source.module(Ss.Status.source(none)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, -r: Maybe<List<&2, Bk.Def>>, v: Valued(Ss.Status.source(none))) -> Right(w, r):
+def status.right.of(+none: Bool, +w: Bytes(), +q: {Ls.Source.module(Ss.Status.source(none)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, -r: Maybe<List<&2, Bk.Def>>, v: Smo.Valued(Ss.Status.source(none))) -> Right(w, r):
   (+ds, val) = v
   f => i => rs => eng => tr => h => quits.at(none, Ss.Status.source(none), w, q, ds, val, f, i, rs, eng, tr, Sigma<List<&2, Nat>, ns => {Sn.Session.gives.of(r, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}>,
     m => gs => status.only(none, i, rs, f, m, gs), m => gs => status.only(none, i, rs, f, m, gs), h)
 
 def status.right(+none: Bool, +w: Bytes(), +q: {Ls.Source.module(Ss.Status.source(none)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, -r: Maybe<List<&2, Bk.Def>>) -> Right(w, r):
-  status.right.of(none, w, q, r, valued(Ss.Status.source(none), Ss.a_status_is_valid(none)))
-
-def status.says(-e: Nt.End, +tr: Sn.Session.Trace, d: {e == Ss.Status.end(False{}) : Nt.End} | {e == Nt.End.memory{} : Nt.End}) -> Co.Says(e, tr):
-  match d:
-    case Inl{a}:
-      Inr{a}
-    case Inr{a}:
-      Inr{a}
+  status.right.of(none, w, q, r, Smo.valued(Ss.Status.source(none), Ss.a_status_is_valid(none)))
 
 # with the status memory it fails as it may
 def status.runs(+c: Rup.Source, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, h: &n: Nat -> @+max: Nat -> @few: Ss.Pages.fit(max) -> @+oks: List<&2, Bool> ->
     {Nt.Program.run(n, Rup.Source.program(c), i, rs, max, oks) == Ss.Status.end(False{}) : Nt.End} | {Nt.Program.run(n, Rup.Source.program(c), i, rs, max, oks) == Nt.End.memory{} : Nt.End}) -> Runs(c, i, rs, tr):
   (+n, k) = h
-  (n, m => gs => status.says(Rup.Source.run(n, c, i, rs, m, gs), tr, k(Nat.min(Word.to_nat(64n, m), 65536n), Co.pages.fit(m), gs)))
+  (n, m => gs => Smo.status.says(Rup.Source.run(n, c, i, rs, m, gs), tr, k(Nat.min(Word.to_nat(64n, m), 65536n), Co.pages.fit(m), gs)))
 
 def status.fine(+w: Bytes(), +q: {Ls.Source.module(Ss.Status.source(False{})) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, -r: Maybe<List<&2, Bk.Def>>) -> Fine(w, r):
-  i => rs => ns => tr => m => h => fine.of(Ss.Status.source(False{}), w, q, i, rs, tr, m, valued(Ss.Status.source(False{}), Ss.a_status_is_valid(False{})), status.runs(Ss.Status.source(False{}), i, rs, tr, Ss.a_status_ends(False{}, i, rs)))
+  i => rs => ns => tr => m => h => fine.of(Ss.Status.source(False{}), w, q, i, rs, tr, m, Smo.valued(Ss.Status.source(False{}), Ss.a_status_is_valid(False{})), status.runs(Ss.Status.source(False{}), i, rs, tr, Ss.a_status_ends(False{}, i, rs)))
 
 def status.inside(+none: Bool, +w: Bytes(), +q: {Ls.Source.module(Ss.Status.source(none)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Inside(w):
   inside.of(Ss.Status.source(none), w, q, Ss.a_status_is_valid(none))

@@ -17,7 +17,7 @@ import ../../../Targets/Wasm/Link/proofs/object.bend as Oj
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Targets/Wasm/Build/proofs/status.bend as Ts
 import ../../../Targets/Wasm/Build/proofs/walk_sound.bend as Ws
-import ../../../Targets/Wasm/proofs/build.bend as Cb
+import ../../../Targets/shared/proofs/build.bend as Cb
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 
 def Fits(+rt: Ob.Obj, +s: Nt.Wd) -> Data:
