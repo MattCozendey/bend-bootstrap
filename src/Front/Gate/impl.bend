@@ -2,6 +2,9 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Wasm/impl.bend as C
+import ../../Compiler/Spirv/impl.bend as Cs
+import ../../Compiler/Spirv/Link/impl.bend as Slk
+import ../../Compiler/Spirv/Build/impl.bend as Sb
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Compiler/Names/impl.bend as Nm
 import ../Short/impl.bend as Sh
@@ -102,9 +105,52 @@ def Gate.of(unchecked: Bool, w: Written, +module: Bool) -> X.Bytes:
     case False{}:
       Module.of(w, module)
 
+# what Cs.Compiler.compile gives for the bytes of the book ds, which nobody writes
+def Spirv.build(+ds: List<&2, Bk.Def>) -> X.Bytes:
+  Sb.Bytes.build.of(Slk.Box{}, Bd.Own{}, Z.Size.is_under(ds, 67108864), Cs.Compiler.fuel(), Some{ds})
+
+# the same, given core trie t = Bd.Defs.of(ds) and proven found flag fd
+def Spirv.build.in(+ds: List<&2, Bk.Def>, t: Nm.Trie<Bk.Def>, fd: Bool) -> X.Bytes:
+  Sb.Bytes.build.in(Slk.Box{}, Bd.Own{}, Z.Size.is_under(ds, 67108864), Cs.Compiler.fuel(), ds, t, fd)
+
+def Spirv.if(left: A.Names(), +part: List<&2, Bk.Def>) -> X.Bytes:
+  match left:
+    case Nil{}:
+      Spirv.build(part)
+    case Con{k, _}:
+      Error.of(X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds")))
+
+def Spirv.fast(ok: Bool, +part: List<&2, Bk.Def>, t: Nm.Trie<Bk.Def>) -> X.Bytes:
+  match ok:
+    case True{}:
+      Spirv.build.in(part, t, True{})
+    case False{}:
+      Spirv.if(A.Book.left(part), part)
+
+def Spirv.go(+part: List<&2, Bk.Def>) -> X.Bytes:
+  +t = Bd.Defs.of(part)
+  Spirv.fast(Fa.Book.fast(Bd.Known.work(t), part), part, t)
+
+def Spirv.of(w: Written) -> X.Bytes:
+  match w:
+    case Written.book{ds}:
+      Spirv.go(P.Book.part(ds))
+    case Written.refused{why}:
+      Error.of(why)
+    case Written.short{_}:
+      Error.of(X.Bytes.of("a book that the solver can judge"))
+
+def Gate.spirv(spirv: Bool, unchecked: Bool, w: Written, +module: Bool) -> X.Bytes:
+  match spirv:
+    case True{}:
+      Spirv.of(w)
+    case False{}:
+      Gate.of(unchecked, w, module)
+
 # the program with the front end write. p: the command, one byte, and then the source files
 #
 #   M   the WASM module of the program
+#   S   the SPIR-V program of the program
 #   U   its book, with each name once (../Short/impl.bend), and no answer of the solver
 #   C   the same, as the compact bytes that the front end writes
 #   R   the same, of only the defs that main needs
@@ -115,4 +161,4 @@ def Gate.main(write: List<&2, Word(8n)> -> Written, p: List<&2, Word(8n)>) -> Li
       Error.of(X.Bytes.of("no command"))
     case Con{+b, r}:
       +k = Sd.Byte.to_u32(b)
-      Gate.of(Bool.or(U32.is_eq(k, 85), Bool.or(U32.is_eq(k, 67), U32.is_eq(k, 82))), write(r), U32.is_eq(k, 77))
+      Gate.spirv(U32.is_eq(k, 83), Bool.or(U32.is_eq(k, 85), Bool.or(U32.is_eq(k, 67), U32.is_eq(k, 82))), write(r), U32.is_eq(k, 77))

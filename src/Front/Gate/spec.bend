@@ -2,6 +2,7 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Wasm/impl.bend as C
+import ../../Compiler/Spirv/impl.bend as Cs
 import ../../Program/impl.bend as Pg
 import ../../Solver/spec.bend as D
 import ../../Solver/Core/laws.bend as La
@@ -130,3 +131,28 @@ def Law.Module.Seals() -> Type:
           {Defs.miss(Defs.without(ds, js), js) == True{} : Bool} & {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool} &
           {Bk.Book.read(p) == Some{Defs.without(ds, js)} : Maybe<List<&2, Bk.Def>>} & {m == C.Compiler.compile(p) : List<&2, Word(8n)>} &
           (@+es: List<&2, Bk.Def> -> La.Defs.Resealed(Defs.without(ds, js), es) -> Opaques.Good(es, 0n, es) -> D.Defs.Good(es, 0n, es))>>
+
+# SPIR-V
+# ------
+
+# the command that asks for the SPIR-V program of the program with these source files
+def Command.spirv(files: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Con{Sd.Byte.from_u32(83), files}
+
+# LAW, a SPIR-V program comes from a good part: twin of a_module_comes_from_a_good_part for the SPIR-V compiler
+law a_spirv_comes_from_a_good_part:
+  for write: List<&2, Word(8n)> -> G.Written
+  for +files: List<&2, Word(8n)>
+  for +m: List<&2, Word(8n)>
+  for e: {G.Gate.main(write, Command.spirv(files)) == m : List<&2, Word(8n)>}
+  for no: {Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}
+  exs p: List<&2, Word(8n)>
+  exs ds: List<&2, Bk.Def>
+  exs js: List<&2, List<&2, Word(8n)>>
+  {write(files) == G.Written.book{ds} : G.Written} &
+    D.Defs.Good(Defs.without(ds, js), 0n, Defs.without(ds, js)) &
+    La.Defs.Distinct(Defs.without(ds, js)) &
+    {Defs.miss(Defs.without(ds, js), js) == True{} : Bool} &
+    {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool} &
+    {Bk.Book.read(p) == Some{Defs.without(ds, js)} : Maybe<List<&2, Bk.Def>>} &
+    {m == Cs.Compiler.compile(p) : List<&2, Word(8n)>}

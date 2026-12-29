@@ -55,7 +55,7 @@ const getFloats = (name: string, call: string, checksum: number): Real => ({
     .replace(/^def main[^]*$/m, getMain(call))
     .replace(/\b(?:F32\.\w+|U32\.to_f32)(?=\()/g, "Fl.Host.$&")
     .replace(
-      "import Base\n",
+      /^import Base\r?\n/m,
       `import Base
 import ../../src/Compiler/bench/shared.bend as S
 import ../../src/Front/Host/float.bend as Fl
