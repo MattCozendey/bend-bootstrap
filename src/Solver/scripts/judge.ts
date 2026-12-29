@@ -32,8 +32,7 @@ const HOST = join(import.meta.dirname, "host.ts");
 // what a yes rests on besides the theorem; the comment above and that of accepted.ts say more
 const TRUSTED = `SOLVER: this trusts, with no test:
   that the first bin/seed.wasm of the chain is what the interpreter writes for its book: nothing ran it on that book
-  the folder of the accepted book: its hashes find a changed file, not a false record, so CI, or an owner who takes
-    care, starts from a kernel run of their own
+  the record of the accepted book: its hashes find a changed file, not a false record
   the kernel's parser, Lean, the engine, and the host's log of what it sent and got`;
 
 // functions
@@ -65,7 +64,7 @@ export const judgeBook = async (book: string, work: string, judge: Accepted): Pr
   const folder = dirname(book);
   const at = (file: string): string => join(folder, file);
   const [bytes, log, end] = [at("solver.bytes"), at("solver.log"), at("solver.end")];
-  const host = Bun.spawn([process.execPath, HOST, join(judge.folder, "solver.wasm"), book, bytes, log], {
+  const host = Bun.spawn([process.execPath, HOST, judge.solver, book, bytes, log], {
     // bun gives a fast memory to 8 memories, and a session has two. A session without them takes 1.5 times as long
     env: { ...process.env, BUN_JSC_maxNumWasmFastMemories: "1024" },
     stdout: "ignore",
@@ -112,8 +111,8 @@ export const judgeBook = async (book: string, work: string, judge: Accepted): Pr
   if ((await ended) !== 0) return refuse("its host stopped, so this is no verdict");
   if (getFileHash(book) !== hash) return refuse("the run's own copy of the book changed");
   if (getWatch() !== judge.watch) return refuse("the Lean library changed during the run");
-  const changed = getChanged(judge.folder);
-  if (changed.length > 0) return refuse(`the accepted book ${judge.folder} changed during the run: ${changed.join(", ")}`);
+  const changed = getChanged(judge.place);
+  if (changed.length > 0) return refuse(`the accepted book changed during the run: ${changed.join(", ")}`);
   return { hash, lines: FRESH ? `${text}${TRUSTED}` : text.trimEnd() };
 };
 

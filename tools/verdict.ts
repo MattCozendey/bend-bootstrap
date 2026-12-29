@@ -14,8 +14,7 @@
 //
 // The solver is the compiled one of an accepted book (src/Solver/scripts/judge.ts, which says what its word rests on). It is
 // asked for every def, with no cache of them. A book that is accepted with FRESH=1 becomes an accepted book
-// (src/Solver/scripts/accepted.ts), whose solver can judge the next one. The first one comes from the kernel, so without one,
-// only KERNEL=1 alone can run.
+// (src/Solver/scripts/accepted.ts), whose solver can judge the next one.
 //
 // For the kernel, src/Shared/scripts/Verdict.lean runs its Book.check, each def on the next free thread
 // (Book.checkAll, and checkAll_shards for its one shard). Each failure shows as soon as its def ends, and a status line
@@ -44,7 +43,6 @@ import {
   isKept,
   REPO,
   run,
-  SEED,
 } from "../src/Shared/shared.ts";
 import { getFront, getMain, isBend } from "../src/Front/lower.ts";
 import { getJudge, getWatch, tryAcceptBook } from "../src/Solver/scripts/accepted.ts";
@@ -285,7 +283,6 @@ if (SOLVER) console.log(FRESH ? "SOLVER: ALL DEFS ARE FOUND" : "SOLVER FORECAST:
 if (KERNEL) console.log(FRESH ? "VERDICT: ALL PROOFS CHECK" : "FORECAST: all defs check (some by the cache)");
 if (FRESH) {
   // the word of the kernel stands above that of the solver
-  const by = KERNEL ? undefined : judge;
-  const why = tryAcceptBook(own, judged, BEND ? getBend : getFront, by ? join(by.folder, "main.wasm") : SEED, by);
+  const why = tryAcceptBook(own, judged, BEND ? getBend : getFront, KERNEL ? undefined : judge);
   console.log(why === undefined ? "Its solver can judge the next book now (src/Solver/scripts/accepted.ts)" : `Its solver can not judge the next book: ${why}`);
 }

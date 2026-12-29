@@ -6,19 +6,20 @@
 // optimizations apply to it. By next_binary (src/Joining/SelfHost.lean), this gives the binary
 // that the interpreter would write. Each of the two compiles runs in two engines, bun's
 // JavaScriptCore and node's V8, which must write the same bytes. On success, they become
-// bin/seed.wasm.
+// bin/seed.wasm, and the solver of the book bin/solver.wasm (src/Solver/scripts/accepted.ts).
 //
-//   [FRESH=1] [BEND=1] bun tools/selfhost.ts WORK
+//   [KERNEL=1] [FRESH=1] [BEND=1] bun tools/selfhost.ts WORK
 //
 // BEND=1 is src/Front/lower.ts's: `bend -o` makes the books, and not our own parser.
-// FRESH=1 is verdict.ts's: without it, the proofs that its cache says checked are skipped, which
-// is quick, and no verdict. A binary to commit needs it.
+// KERNEL=1 and FRESH=1 are verdict.ts's: who judges the proofs, and whether it is a verdict or only
+// a forecast. A binary to commit needs FRESH=1.
 
 // imports
 
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { getMain, getPart } from "../src/Front/lower.ts";
+import { writeBin } from "../src/Solver/scripts/accepted.ts";
 import { getArgs, getFileHash, getLake, HOST, REPO, run, SEED } from "../src/Shared/shared.ts";
 
 // constants
@@ -44,8 +45,7 @@ const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 
 const { book } = getMain(work);
-// the kernel's run, also when the caller asks for others
-run({ cmd: [process.execPath, join(REPO, "tools/verdict.ts"), work], env: { ...process.env, KERNEL: "1", SOLVER: "" } });
+run({ cmd: [process.execPath, join(REPO, "tools/verdict.ts"), work] });
 const hash = getFileHash(book);
 run(getPart(join(REPO, "src/server.bend"), at("server.bendtt")));
 run(getPart(join(REPO, "src/front.bend"), at("front.bendtt")));
@@ -83,6 +83,7 @@ const next = await getBinary(await getBinary(SEED, "first"), "second");
 if (getFileHash(book) !== hash) stop("the book changed during the run");
 const kept = getFileHash(next) === getFileHash(SEED);
 copyFileSync(next, SEED);
+writeBin(hash);
 console.log(
   `bin/seed.wasm: ${readFileSync(SEED).length} bytes${kept ? ", as before" : ""}, from the book ${hash}`,
 );

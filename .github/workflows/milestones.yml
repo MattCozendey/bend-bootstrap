@@ -5,8 +5,8 @@
 # (the Lean build, and WORK/kept of tools/milestones.ts) is where the first run of
 # the next pull request starts. A merge also runs the slow WASM tests in Lean, which a pull request
 # leaves to the compiled model (LEAN_ALL, tools/milestones.ts).
-# The job verdict runs the kernel on every proof, and makes both binaries again. A merge also runs the kernel on the book of
-# `bend -o`, and makes bin/seed.wasm from it.
+# The job verdict judges every proof, and makes the binaries again. A merge also judges the book of `bend -o`, and makes
+# bin/seed.wasm from it.
 
 name: milestones
 
@@ -109,7 +109,8 @@ jobs:
           path: .lake
           key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
 
-  # the kernel's verdict on main.bend's book, with no cache of it; and the two binaries, which must be the committed ones.
+  # the verdict on main.bend's book, with no cache of it; and the binaries, which must be the committed ones. The solver of the base
+  # judges, so no pull request brings its own judge; the kernel does when that one can not, or does not find a def.
   # bin/seed.wasm is made from the base's, not from the new one: a binary that only writes itself again says nothing of
   # where it comes from. bin/front.wasm is made twice: from its own book, and from `bend -o`'s, so that its old bytes have no part
   verdict:
@@ -143,17 +144,21 @@ jobs:
           key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-
 
-      - name: The verdict, and bin/seed.wasm
+      - name: The verdict, bin/seed.wasm and bin/solver.wasm
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           FRESH: "1"
         run: |
           bun install --frozen-lockfile
-          cp bin/seed.wasm "$RUNNER_TEMP/seed.wasm"
+          cp bin/seed.wasm bin/solver.wasm bin/solver.json "$RUNNER_TEMP"
           # a base from before the move has it as src/seed.wasm
           { git show "$BASE:bin/seed.wasm" 2>/dev/null || git show "$BASE:src/seed.wasm"; } > bin/seed.wasm
-          bun tools/selfhost.ts "$RUNNER_TEMP/verdict"
+          for file in bin/solver.wasm bin/solver.json; do git show "$BASE:$file" > "$file" || rm "$file"; done
+          # the memory here has room for two sessions of the solver
+          THREADS=2 bun tools/selfhost.ts "$RUNNER_TEMP/verdict" || KERNEL=1 bun tools/selfhost.ts "$RUNNER_TEMP/verdict"
           cmp bin/seed.wasm "$RUNNER_TEMP/seed.wasm"
+          cmp bin/solver.wasm "$RUNNER_TEMP/solver.wasm"
+          diff <(grep '"library"' bin/solver.json) <(grep '"library"' "$RUNNER_TEMP/solver.json")
 
       # no def of src/main.bend's book has a match deeper than Succ.deep, where our parser has no oracle in bend -o
       - name: No deep match
@@ -180,7 +185,7 @@ jobs:
           FRESH: "1"
         run: |
           git show "$BASE:bin/seed.wasm" > bin/seed.wasm
-          bun tools/selfhost.ts "$RUNNER_TEMP/bend"
+          THREADS=2 bun tools/selfhost.ts "$RUNNER_TEMP/bend" || KERNEL=1 bun tools/selfhost.ts "$RUNNER_TEMP/bend"
           cmp bin/seed.wasm "$RUNNER_TEMP/seed.wasm"
 
   # what a user does: tools/compile.ts makes a module, and tools/run.ts runs it (src/Front/tests/io.ts); and what the modules cost,
