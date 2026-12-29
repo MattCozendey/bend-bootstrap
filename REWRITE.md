@@ -43,7 +43,7 @@ A run inside the server does not wait for the check. The server hands over a mod
 
 ## 3. Data
 
-The layout comes first. There are five tables of fixed-width rows, with one column per array. WASM memory and SPIR-V buffers hold the same bytes, so a run can move from one to the other.
+The layout comes first. There are five tables of fixed-width rows, with one column per array. The memory of the CPU (WASM or x86) and the buffers of the GPU hold the same bytes, so a run can move from one to the other.
 
 | Table | A row is | Rule |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ There are no phases. Order comes from two things only: a value that a run must l
 
 Code is data from the first day. The SPIR-V target already works this way: one fixed shader runs the program's code from a buffer (`src/Compiler/Spirv/Machine/impl.bend`). The new machine does so on every target. A new def is a few new rows, and the next worker that needs it reads them.
 
-Hot code then becomes a module of its own, and the host loads it beside the machine. The run changes to it at a call. A result from the typed facts, such as "this array has one owner", is used from the moment the fact exists.
+Hot code then becomes a module of its own, and the host loads it beside the machine. On x86 the machine can write that code itself. The run changes to it at a call. A result from the typed facts, such as "this array has one owner", is used from the moment the fact exists.
 
 **A run is a view, an input, and the responses so far.** That makes forks and hot reload cheap:
 
@@ -118,12 +118,22 @@ Hot code then becomes a module of its own, and the host loads it beside the mach
 
 ## 7. Workers and targets
 
-- **WASM.** WASM 3.0 has no threads, so there is one instance for each core. Rows never change once written and are named by content, so instances send each other rows and need no locks. Two workers may do the same work twice, but they cannot disagree. Several machines can work the same way.
-- **SPIR-V, alone.** The whole machine runs on the GPU. A program or a server can live there.
-- **WASM that calls the GPU.** The host takes a wide set of cells with the same next step, runs them as one dispatch, and brings the rows back. Synth candidates and searches for counterexamples fit best: there are many, they are independent, and the caller can check a hit by running it once.
-- The scheduler picks the target from the width of the work. The source may state a preference (`foo!()`).
+The owner may replace WASM with direct x86. Both are here until that is decided.
 
-The GPU is no free gain. Today our compiler takes about 100 times longer there than on WASM, and one turn takes 70 to 90 ns on NVIDIA (`HANDOFF.md`, section 6). It wins only with many lanes, so narrow work stays on the CPU.
+- **WASM.** WASM 3.0 has no threads, so there is one instance for each core. Rows never change once written and are named by content, so instances send each other rows and need no locks. Two workers may do the same work twice, but they cannot disagree. Several machines can work the same way.
+- **x86.** Threads share one memory, so workers do not copy rows to each other, and the machine loads new code without a host. The price: the proofs must say how threads see each other's writes, and there is no sandbox, no browser and no ARM. WASM could stay for those.
+- **SPIR-V, alone.** The whole machine runs on the GPU. A program or a server can live there.
+- **CPU and GPU together.** This is one target with one law, for WASM or x86 as the CPU side. The law covers the whole way: the CPU makes the work, the GPU does it, and the CPU goes on with the result.
+
+### Parallel calls
+
+```
+foo bar = f!() b!()
+```
+
+`f` and `b` are pure, so neither can change what the other gives. `!` means "run this wide if it pays". The server picks the GPU, the threads of the CPU, or one after the other. The result has the same bits each time, floats too, and the same guarantees.
+
+The GPU pays only for wide work. Today our compiler takes about 100 times longer there than on WASM, and one turn takes 70 to 90 ns on NVIDIA (`HANDOFF.md`, section 6). Two calls alone are too narrow. The gain comes when `f` and `b` split again and again, into thousands of pieces.
 
 ## 8. Correctness
 
@@ -132,7 +142,7 @@ The machine has a small set of **rules** and a large **policy**. A rule changes 
 Laws to propose, each for the owner to approve before anyone writes it:
 
 1. **Every fact is true** of the views that it holds in, for every order of the workers and every amount of fuel. That workers cannot disagree follows from it.
-2. **A module that the server hands over** obeys README 2.5 on its target, with the same "enough memory" as now.
+2. **A binary that the server hands over** obeys README 2.5 on its target, with the same "enough memory" as now. For CPU and GPU together, this is one law about the pair.
 3. **A run in the server** shows the host only requests that README 1.3 gives for its view, input and responses.
 
 **What stays:** `README.md`, the Solver Contract, `Eval`, the kernel's typing rules (`src/Theory`), the models of WASM and SPIR-V, and the Lean files that tie them to the kernel. They say what "right" means.
@@ -149,7 +159,7 @@ Speed comes first and proofs second, as decided in `TODO.md`. Each step can end 
 | 2 | Views, edits, forks, and code that arrives during a run | Does an edit cost what it changes? | an edit that changes no answer still walks the program |
 | 3 | Blanks: first the input, which gives the first final binary, then binders, then bodies | Is one run enough to compile, check and synthesize? | one of the three needs a machine of its own to be fast |
 | 4 | Text cut into defs, the stream of facts, many agents, `bend3` | Does the second agent get the work of the first for free? | replies wait for each other |
-| 5 | Many workers, then WASM with the GPU | How wide is the work in real programs? | the GPU loses on synth, its best case |
+| 5 | Many workers, then CPU and GPU together | How wide is the work in real programs, and does x86 gain enough over WASM to pay for its proofs? | the GPU loses on synth, its best case |
 | 6 | Proofs of the rules, self-hosting, and the end of the old code | | |
 
 Numbers to beat, from `TODO.md`:
@@ -168,7 +178,7 @@ The goals are proposals. None of them is measured.
 - **Records can cost more than they save.** Vague records waste work after an edit, and exact ones slow down the run. Section 3 mixes them, and step 1 measures both before anything else is built.
 - **Splitting can explode.** Fuel limits it, and folding has to find the loop early. This is the known hard part of every supercompiler.
 - **One machine for all jobs can be slower than each special one.** Step 3 measures each job against the program that does it today.
-- **The proof that a rule is right for every order of the workers** has no example in this repository, except for the lanes of the SPIR-V machine (`src/Compiler/Spirv/Machine/proofs/dispatch.bend`).
+- **The proof that a rule is right for every order of the workers** has no example in this repository, except for the lanes of the SPIR-V machine (`src/Compiler/Spirv/Machine/proofs/dispatch.bend`). On x86 it also needs a model of how threads share memory.
 
 ## 11. Answers and questions
 
@@ -179,6 +189,6 @@ Answered by the owner, for this rewrite only:
 - **Q2. Frozen laws.** Laws that speak of parts that go, such as `every_function_has_the_right_origin` and `an_untouched_group_is_not_optimized_again`, could be retired. For all other work, the rule of `TODO.md` stays: frozen statements never change.
 - **Q3. Hot reload from now on.** It needs no meaning in README. It is a tool for agents, and the laws cover the replay from the start.
 
-Open:
+- **Q4. Results from the GPU.** They are full results, with the same guarantees as any other. The copy between CPU and GPU, and the driver, are trusted in the way that README 1.6 already trusts what runs our binary. README has no line yet about CPU and GPU as one target, and only the owner can write it.
 
-- **Q4. Answers from the GPU through a WASM host.** Is the host trusted to run the dispatch and return the right rows? Proposal: at first the GPU only suggests, and WASM checks each hit. Work with no cheap check waits for your answer, since README has to say what is trusted.
+Not decided: whether x86 replaces WASM, or stands beside it.
