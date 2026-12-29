@@ -7,6 +7,7 @@ import ../Front/Load/index.bend as I
 import ../Front/Load/reach.bend as R
 import ../Front/Load/impl.bend as L
 import ../Shared/tree.bend as Tr
+import ../Shared/sort.bend as So
 
 # Reach graph and traceability
 # ============================
@@ -607,52 +608,24 @@ def Cand.gt(a: Cand, b: Cand) -> Bool:
     case Cand{_, +d1, c1} Cand{_, +d2, c2}:
       Bool.or(U32.is_gt(d1, d2), Bool.and(U32.is_eq(d1, d2), U32.is_gt(c1, c2)))
 
-def Cand.insert.if(gt: Bool, x: Cand, y: Cand, r: List<&2, Cand>, more: Unit -> List<&2, Cand>) -> List<&2, Cand>:
-  match gt:
-    case True{}:
-      Con{x, Con{y, r}}
-    case False{}:
-      Con{y, more(Unit{})}
-
-def Cand.insert(+x: Cand, xs: List<&2, Cand>) -> List<&2, Cand>:
-  match xs:
-    case Nil{}:
-      [x]
-    case Con{+y, +r}:
-      Cand.insert.if(Cand.gt(x, y), x, y, r, u => Cand.insert(x, r))
-
 def Cand.collect(ids: List<&2, U32>, +doms: Tr.Tree<Maybe<&2, U32>>, +in_deg: Tr.Tree<Maybe<&2, U32>>, +limit: Nat, acc: List<&2, Cand>) -> List<&2, Cand>:
   match ids:
     case Nil{}:
       acc
     case Con{+u, rest}:
-      Cand.collect(rest, doms, in_deg, limit, List.take(&2, Cand, Cand.insert(Cand{u, Tab.u32(doms, u, 1), Tab.u32(in_deg, u, 0)}, acc), limit))
+      Cand.collect(rest, doms, in_deg, limit, List.take(&2, Cand, So.Sort.insert(~Cand, ~Cand.gt, Cand{u, Tab.u32(doms, u, 1), Tab.u32(in_deg, u, 0)}, acc), limit))
 
 def Hub.gt(a: Hub, b: Hub) -> Bool:
   match a b:
     case Hub{_, +r1, +d1, c1} Hub{_, +r2, +d2, c2}:
       Bool.or(U32.is_gt(r1, r2), Bool.and(U32.is_eq(r1, r2), Bool.or(U32.is_gt(d1, d2), Bool.and(U32.is_eq(d1, d2), U32.is_gt(c1, c2)))))
 
-def Hub.insert.if(gt: Bool, x: Hub, y: Hub, r: List<&2, Hub>, more: Unit -> List<&2, Hub>) -> List<&2, Hub>:
-  match gt:
-    case True{}:
-      Con{x, Con{y, r}}
-    case False{}:
-      Con{y, more(Unit{})}
-
-def Hub.insert(+x: Hub, xs: List<&2, Hub>) -> List<&2, Hub>:
-  match xs:
-    case Nil{}:
-      [x]
-    case Con{+y, +r}:
-      Hub.insert.if(Hub.gt(x, y), x, y, r, u => Hub.insert(x, r))
-
-def Hubs.score(cs: List<&2, Cand>, +m: R.Memo, +preds: Adj(), acc: List<&2, Hub>) -> List<&2, Hub>:
+def Hubs.map(cs: List<&2, Cand>, +m: R.Memo, +preds: Adj()) -> List<&2, Hub>:
   match cs:
     case Nil{}:
-      acc
+      Nil{}
     case Con{Cand{+u, dom, callers}, rest}:
-      Hubs.score(rest, m, preds, Hub.insert(Hub{Item.name(m, u), Rev.count(preds, u), dom, callers}, acc))
+      Con{Hub{Item.name(m, u), Rev.count(preds, u), dom, callers}, Hubs.map(rest, m, preds)}
 
 type HubsRes is Data:
   HubsRes{m: R.Memo, hubs: List<&2, Hub>}
@@ -665,7 +638,7 @@ def Reach.hubs.dfs(d: Dfs, +m: R.Memo, +root: U32, +top_k: U32) -> List<&2, Hub>
       +doms = Dom.sizes(List.reverse(&2, U32, rpo_list), root, idom, Tr.Tree.none{})
       +cand_n = U32.to_nat(U32.max(U32.mul(top_k, 2), 32))
       +cands = Cand.collect(rpo_list, doms, in_deg, cand_n, Nil{})
-      List.take(&2, Hub, Hubs.score(cands, m, preds, Nil{}), U32.to_nat(top_k))
+      List.take(&2, Hub, So.Sort.by(~Hub, ~Hub.gt, Hubs.map(cands, m, preds)), U32.to_nat(top_k))
 
 def Reach.hubs.root(+m: R.Memo, +root: U32, +top_k: U32) -> List<&2, Hub>:
   Reach.hubs.dfs(Dfs.go(Graph.fuel(), Memo.edges(m), [DfsFrame.enter{root}], Dfs{Tr.Tree.none{}, Nil{}, Tr.Tree.none{}, Tr.Tree.none{}}), m, root, top_k)
@@ -736,20 +709,6 @@ def Hole.gt(a: Hole, b: Hole) -> Bool:
     case Hole{_, _, _, _, +r1, c1} Hole{_, _, _, _, +r2, c2}:
       Bool.or(U32.is_gt(r1, r2), Bool.and(U32.is_eq(r1, r2), U32.is_gt(c1, c2)))
 
-def Hole.insert.if(gt: Bool, x: Hole, y: Hole, r: List<&2, Hole>, more: Unit -> List<&2, Hole>) -> List<&2, Hole>:
-  match gt:
-    case True{}:
-      Con{x, Con{y, r}}
-    case False{}:
-      Con{y, more(Unit{})}
-
-def Hole.insert(+x: Hole, xs: List<&2, Hole>) -> List<&2, Hole>:
-  match xs:
-    case Nil{}:
-      [x]
-    case Con{+y, +r}:
-      Hole.insert.if(Hole.gt(x, y), x, y, r, u => Hole.insert(x, r))
-
 def Scans.add_non_base(is_base: Bool, n: U32, i: U32, next: List<&2, U32>) -> List<&2, U32>:
   match is_base:
     case True{}:
@@ -801,7 +760,7 @@ def Holes.record.cone(f: Filled, kind: HoleKind, +i: U32, name: X.Bytes, path: X
     case Filled{m1, cone_items, _}:
       +cdefs = U32s.len(cone_items, 0)
       +rev = Bool.pick(U32, has_preds, Rev.count(preds, i), 0)
-      HolesAcc{m1, c1, Hole.insert(Hole{name, path, at, kind, rev, cdefs}, holes)}
+      HolesAcc{m1, c1, Con{Hole{name, path, at, kind, rev, cdefs}, holes}}
 
 def Holes.record(hk: Maybe<&2, HoleKind>, +m: R.Memo, +texts: Nm.Trie<X.Pack>, +i: U32, name: X.Bytes, path: X.Bytes, at: U32, c1: Tr.Tree<Maybe<&2, X.Bytes>>, holes: List<&2, Hole>, +preds: Adj(), +has_preds: Bool) -> HolesAcc:
   match hk:
@@ -841,7 +800,7 @@ type HolesRes is Data:
 def Holes.done(a: HolesAcc) -> HolesRes:
   match a:
     case HolesAcc{m, _, holes}:
-      HolesRes{m, holes}
+      HolesRes{m, So.Sort.by(~Hole, ~Hole.gt, List.reverse(&2, Hole, holes))}
 
 def Reach.holes.dfs(d: Dfs, m1: R.Memo, items: List<&2, U32>, texts: Nm.Trie<X.Pack>) -> HolesRes:
   match d:

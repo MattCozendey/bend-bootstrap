@@ -1,5 +1,6 @@
 import Base
 import ../Shared/shared.bend as Sd
+import ../Shared/sort.bend as So
 import ../Book/impl.bend as Bk
 import ../Targets/Wasm/impl.bend as C
 import ../Compiler/Names/impl.bend as Nm
@@ -1200,31 +1201,20 @@ def Handle.diagnose(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, path: X.Bytes
 type CostRow is Data:
   CostRow{name: X.Bytes, steps: U32}
 
-def CostRow.insert.if(gt: Bool, x: CostRow, y: CostRow, r: List<&2, CostRow>, more: Unit -> List<&2, CostRow>) -> List<&2, CostRow>:
-  match gt:
-    case True{}:
-      Con{x, Con{y, r}}
-    case False{}:
-      Con{y, more(Unit{})}
-
 def CostRow.gt(a: CostRow, b: CostRow) -> Bool:
   match a b:
     case CostRow{_, s1} CostRow{_, s2}:
       U32.is_gt(s1, s2)
 
-def CostRow.insert(+x: CostRow, xs: List<&2, CostRow>) -> List<&2, CostRow>:
-  match xs:
-    case Nil{}:
-      [x]
-    case Con{+y, +r}:
-      CostRow.insert.if(CostRow.gt(x, y), x, y, r, u => CostRow.insert(x, r))
-
-def Costs.top(names: List<&2, X.Bytes>, +costs: Nm.Trie<U32>, acc: List<&2, CostRow>) -> List<&2, CostRow>:
+def Costs.map(names: List<&2, X.Bytes>, +costs: Nm.Trie<U32>) -> List<&2, CostRow>:
   match names:
     case Nil{}:
-      acc
+      Nil{}
     case Con{+k, rest}:
-      Costs.top(rest, costs, CostRow.insert(CostRow{k, Cost.get(costs, k)}, acc))
+      Con{CostRow{k, Cost.get(costs, k)}, Costs.map(rest, costs)}
+
+def Costs.top(names: List<&2, X.Bytes>, +costs: Nm.Trie<U32>) -> List<&2, CostRow>:
+  So.Sort.by(~CostRow, ~CostRow.gt, Costs.map(names, costs))
 
 def Put.cost_rows(rs: List<&2, CostRow>, r: X.Bytes) -> X.Bytes:
   match rs:
@@ -1257,7 +1247,7 @@ def Handle.cost.reply(cdefs: U32, cbytes: U32, meta: Meta, sk_opt: Maybe<&1, F.K
     case Meta{k, kp, sd, st, so, sr, sh, +cs, +cn, +en, ed, et, el, rev}:
       +own = Cost.get(cs, target)
       +limit = U32.to_nat(Bool.pick(U32, U32.is_zero(top_k), 20, top_k))
-      +top_cs = List.take(&2, CostRow, Costs.top(cn, cs, Nil{}), limit)
+      +top_cs = List.take(&2, CostRow, Costs.top(cn, cs), limit)
       +mades = List.take(&2, Sv.Made, Made.filter(Sv.Engine.made(en), target), limit)
       +reply = Put(79, Put.u32(own, Put.u32(cdefs, Put.u32(cbytes,
         Put.u32(U32.from_nat(List.length(&2, CostRow, top_cs)), Put.cost_rows(top_cs,

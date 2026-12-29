@@ -1535,14 +1535,6 @@ def Keys.any(ks: List<&2, U32>, +nm: Tr.Tree<Maybe<&2, U32>>) -> Bool:
     case Con{k, r}:
       Bool.or(Maybe.is_some(&2, U32, Tr.Tree.get(~U32, nm, k)), Keys.any(r, nm))
 
-def Groups.keys(t: Tr.Tree<Maybe<&2, S.Group>>, +at: U32, +by: U32) -> List<&2, U32>:
-  match t:
-    case Tr.Tree.none{}:
-      Nil{}
-    case Tr.Tree.node{m, l, r}:
-      List.append(&2, U32, Bool.pick(List<&2, U32>, Maybe.is_some(&2, S.Group, m), [at], Nil{}),
-        List.append(&2, U32, Groups.keys(l, U32.add(at, by), U32.add(by, by)), Groups.keys(r, U32.add(at, U32.add(by, by)), U32.add(by, by))))
-
 # whether the groups that were found make this pass stale
 def Em.is_stale(m: S.Em, keys: List<&2, U32>) -> Bool:
   match m:
@@ -1552,7 +1544,7 @@ def Em.is_stale(m: S.Em, keys: List<&2, U32>) -> Bool:
 def Em.members(m: S.Em) -> List<&2, U32>:
   match m:
     case S.Em{_, _, _, _, _, gs, _, _, _, _}:
-      Groups.keys(gs, 0, 1)
+      Tr.Tree.keys(~S.Group, gs)
 
 def Em.again(m: S.Em, old: S.Em) -> S.Em:
   match m old:

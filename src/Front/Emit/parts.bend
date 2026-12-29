@@ -12,6 +12,7 @@ import ./eta.bend as Et
 import ./model.bend as M
 import ./items.bend as I
 import ../../Shared/tree.bend as Tr
+import ../../Shared/sort.bend as So
 
 # Parts of the emission
 # =====================
@@ -395,16 +396,8 @@ def Ride.tags(ls: List<&2, U32>, +tags: List<&2, U32>, acc: List<&2, U32>) -> Li
         Bool.pick(List<&2, U32>, Bool.and(Bool.not(U32.is_zero(l)), C.U32s.has(tags, U32.sub(l, 1))), [U32.sub(l, 1), l], [l])), acc))
 
 # the levels that o names
-def Levels.of(t: Tr.Tree<Maybe<&2, U32>>, +at: U32, +by: U32) -> List<&2, U32>:
-  match t:
-    case Tr.Tree.none{}:
-      Nil{}
-    case Tr.Tree.node{m, l, r}:
-      List.append(&2, U32, Bool.pick(List<&2, U32>, Maybe.is_some(&2, U32, m), [at], Nil{}),
-        List.append(&2, U32, Levels.of(l, U32.add(at, by), U32.add(by, by)), Levels.of(r, U32.add(at, U32.add(by, by)), U32.add(by, by))))
-
 def Ker.levels(o: Kr.Ker) -> List<&2, U32>:
-  Levels.of(Kr.Ker.uses(o), 0, 1)
+  Tr.Tree.keys(~U32, Kr.Ker.uses(o))
 
 def Levels.any_in(ls: List<&2, U32>, +ks: List<&2, U32>) -> Bool:
   match ls:
@@ -462,13 +455,16 @@ def Typed.is_alias(o: Sc.Typed) -> Bool:
       False{}
 
 # those of the first n variables of the source that one of the levels vs stands for
-def Ride.vars(n: Nat, +vs: List<&2, U32>, +s: Sc.Scope) -> List<&2, U32>:
+def Ride.vars.go(n: Nat, +vs: List<&2, U32>, +s: Sc.Scope, +acc: List<&2, U32>) -> List<&2, U32>:
   match n:
     case 0n:
-      Nil{}
+      acc
     case 1n++p:
       +i = U32.from_nat(p)
-      List.append(&2, U32, Ride.vars(p, vs, s), Bool.pick(List<&2, U32>, Levels.any_in(Known.levels(Sc.Scope.known(s, i)), vs), [i], Nil{}))
+      Ride.vars.go(p, vs, s, Bool.pick(List<&2, U32>, Levels.any_in(Known.levels(Sc.Scope.known(s, i)), vs), Con{i, acc}, acc))
+
+def Ride.vars(n: Nat, vs: List<&2, U32>, s: Sc.Scope) -> List<&2, U32>:
+  Ride.vars.go(n, vs, s, Nil{})
 
 def Ride.typed(A: Maybe<&2, T.Term>, js: List<&2, U32>, d: U32) -> S.C(Bool):
   match A js:
@@ -493,26 +489,12 @@ def Ride.mores(n: Nat, +i: U32, +vs: List<&2, U32>, +us: Tr.Tree<Maybe<&2, U32>>
       S.C.if(List<&2, U32>, List.is_empty(&2, U32, vs), u => S.C.pure(List<&2, U32>, Nil{}),
         u => S.C.bind(List<&2, U32>, List<&2, U32>, Ride.more(i, vs, us, s), ws => Ride.mores(n, U32.add(i, 1), ws, us, s)))
 
-def U32s.insert(ks: List<&2, U32>, +k: U32) -> List<&2, U32>:
-  match ks:
-    case Nil{}:
-      [k]
-    case Con{+j, +r}:
-      Bool.pick(List<&2, U32>, U32.is_lt(k, j), Con{k, Con{j, r}}, Con{j, U32s.insert(r, k)})
-
-def U32s.sort(ks: List<&2, U32>) -> List<&2, U32>:
-  match ks:
-    case Nil{}:
-      Nil{}
-    case Con{k, r}:
-      U32s.insert(U32s.sort(r), k)
-
 # the levels that ride into the arms of a match with the uses us
 def Ride.of(+us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(List<&2, U32>):
   do S.C<List<&2, U32>>:
     a : List<&2, U32> <- Ride.first(U32.to_nat(Sc.Scope.D(s)), 0, us, s)
     b : List<&2, U32> <- Ride.mores(U32.to_nat(Sc.Scope.d(s)), 0, Ride.tags(a, Sc.Scope.tags(s), Nil{}), us, s)
-    return U32s.sort(b)
+    return So.Sort.by(~U32, ~(x => y => U32.is_lt(x, y)), b)
 
 def Quan.used(n: U32) -> T.Quan:
   Bool.pick(T.Quan, U32.is_zero(n), T.Q0{}, T.Q1{})

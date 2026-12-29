@@ -67,3 +67,18 @@ def Tree.add(~V: Data, t: Tree<Maybe<&2, V>>, k: U32, v: V) -> Tree<Maybe<&2, V>
 
 def Tree.drop(~V: Data, t: Tree<Maybe<&2, V>>, k: U32) -> Tree<Maybe<&2, V>>:
   Tree.set(~Maybe<&2, V>, ~None{}, t, k, None{})
+
+# the keys that hold Some, in pre-order, with an accumulator so no append is quadratic
+def Tree.keys.go(~V: Data, t: Tree<Maybe<&2, V>>, +at: U32, +by: U32, acc: List<&2, U32>) -> List<&2, U32>:
+  match t:
+    case Tree.none{}:
+      acc
+    case Tree.node{None{}, l, r}:
+      +by2 = U32.add(by, by)
+      Tree.keys.go(~V, l, U32.add(at, by), by2, Tree.keys.go(~V, r, U32.add(at, by2), by2, acc))
+    case Tree.node{Some{_}, l, r}:
+      +by2 = U32.add(by, by)
+      Con{at, Tree.keys.go(~V, l, U32.add(at, by), by2, Tree.keys.go(~V, r, U32.add(at, by2), by2, acc))}
+
+def Tree.keys(~V: Data, t: Tree<Maybe<&2, V>>) -> List<&2, U32>:
+  Tree.keys.go(~V, t, 0, 1, Nil{})
