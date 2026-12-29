@@ -32,8 +32,9 @@ These rules hold for every language.
   reason says why (for example, a measurement).
 - **2.1.2** When a deterministic tool and a skill disagree, obey the tool.
 - **2.1.3** Before you show me your changes, do sweeps. A sweep:
-  - **2.1.3.1** Reads each changed area once with `thermo-nuclear-code-quality-review` and
-    `erasure`, and the changed functions with `cyclomatic-complexity`. It fixes what they find.
+  - **2.1.3.1** Reads each changed area once with `thermo-nuclear-code-quality-review`, `erasure`,
+    and `shared-first-domains`, and the changed functions with `cyclomatic-complexity`. It fixes
+    what they find.
   - **2.1.3.2** Runs the project's lint and type check until they pass.
   - **2.1.3.3** Commits its in-area changes, then its cross-area changes.
 
