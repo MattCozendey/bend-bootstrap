@@ -15,7 +15,7 @@ import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as U
-import ../../../../Shared/proofs/limits.bend as Lm
+import ../../../../Compiler/Native/proofs/limits.bend as Lm
 import ../../../../Shared/proofs/eight.bend as Ei
 import ../../shared/proofs/code.bend as C
 import ../../shared/proofs/run.bend as R

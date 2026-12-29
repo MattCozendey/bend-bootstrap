@@ -6,8 +6,8 @@ import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
 import ../../../../../Shared/proofs/double.bend as D
-import ./linear.bend as Li
-import ./group.bend as Gr
+import ../../../../../Shared/proofs/linear.bend as Li
+import ../../../../../Shared/proofs/u32_group.bend as Gr
 
 # Digits that are lost
 # ====================

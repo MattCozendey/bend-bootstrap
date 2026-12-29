@@ -7,7 +7,7 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as Kt
-import ../../../../Shared/proofs/limits.bend as Li
+import ../../../../Compiler/Native/proofs/limits.bend as Li
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/sums.bend as U
 import ../../../../Shared/proofs/numop.bend as Q

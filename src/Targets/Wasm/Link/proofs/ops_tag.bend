@@ -11,7 +11,7 @@ import ../../Model/shared/shared/syntax.bend as Sx
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/half.bend as H
 import ../../shared/proofs/code.bend as C
-import ../../../../Shared/proofs/limits.bend as Lm
+import ../../../../Compiler/Native/proofs/limits.bend as Lm
 import ../../shared/proofs/fixed.bend as Fx
 import ../../shared/proofs/frag.bend as Fg
 import ./table.bend as Tb

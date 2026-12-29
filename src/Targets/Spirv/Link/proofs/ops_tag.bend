@@ -8,7 +8,7 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as U
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/eight.bend as E
-import ../../../../Shared/proofs/limits.bend as Lm
+import ../../../../Compiler/Native/proofs/limits.bend as Lm
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Book/impl.bend as Bk
 import ../../../../Program/impl.bend as Pg

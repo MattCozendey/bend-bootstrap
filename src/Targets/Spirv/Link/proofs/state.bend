@@ -9,8 +9,8 @@ import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/step.bend as S
 import ../../Machine/proofs/tail.bend as T
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/floats/linear.bend as Li
-import ../../Machine/proofs/floats/group.bend as Gr
+import ../../../../Shared/proofs/linear.bend as Li
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/awake.bend as Aw

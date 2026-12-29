@@ -10,7 +10,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/tail.bend as T
 import ../../Machine/proofs/step.bend as S
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/floats/linear.bend as Li
+import ../../../../Shared/proofs/linear.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/live.bend as Lv
 import ../../Machine/proofs/host/low.bend as Lo

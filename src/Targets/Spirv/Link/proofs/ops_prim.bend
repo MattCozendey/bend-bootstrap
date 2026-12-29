@@ -9,9 +9,9 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as U
 import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Shared/proofs/divide.bend as Dv
-import ../../../../Shared/proofs/limits.bend as Lm
+import ../../../../Compiler/Native/proofs/limits.bend as Lm
 import ../../../../Shared/proofs/u32.bend as U321
-import ../../../../Shared/proofs/counts.bend as Ct
+import ../../../shared/proofs/counts.bend as Ct
 import ../../Model/shared/memory.bend as Mm
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt

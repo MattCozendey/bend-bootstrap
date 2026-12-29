@@ -13,7 +13,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Naive/proofs/kit.bend as Nk
 import ../../Naive/proofs/lin.bend as Li
-import ../../../Shared/proofs/limits.bend as Lm
+import ../../Native/proofs/limits.bend as Lm
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R

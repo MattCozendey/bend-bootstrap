@@ -14,7 +14,7 @@ import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as U
-import ../../../../Shared/proofs/limits.bend as Lm
+import ../../../../Compiler/Native/proofs/limits.bend as Lm
 import ../../shared/proofs/code.bend as C
 import ../../shared/proofs/frag.bend as Fg
 import ./nums.bend as Nu

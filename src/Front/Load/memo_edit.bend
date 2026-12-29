@@ -12,7 +12,7 @@ import ./reach.bend as R
 import ./impl.bend as L
 import ./spec.bend as S
 import ../../Shared/proofs/tree_key.bend as Tb
-import ./tab_all.bend as Ta
+import ../../Shared/proofs/tree_all.bend as Ta
 import ./memo_base.bend as Mb
 import ./memo_walk.bend as Mw
 import ../../Shared/tree.bend as Tr

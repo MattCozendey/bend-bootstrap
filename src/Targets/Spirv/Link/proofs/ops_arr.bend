@@ -8,7 +8,7 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as U
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/eight.bend as E
-import ../../../../Shared/proofs/limits.bend as Lm
+import ../../../../Compiler/Native/proofs/limits.bend as Lm
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -18,7 +18,7 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/values.bend as V
 import ../../Machine/proofs/results.bend as R
-import ../../Machine/proofs/floats/group.bend as Gr
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Code/impl.bend as Cd
 import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb

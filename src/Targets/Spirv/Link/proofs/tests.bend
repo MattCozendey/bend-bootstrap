@@ -17,7 +17,7 @@ import ../../../shared/word.bend as Wo
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/operand.bend as O
-import ../../Machine/proofs/floats/group.bend as Gr
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Code/impl.bend as Cd
 import ../../../shared/place.bend as Pl

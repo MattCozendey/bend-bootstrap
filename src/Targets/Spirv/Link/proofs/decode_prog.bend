@@ -34,8 +34,8 @@ import ../../Machine/proofs/module.bend as Mo
 import ../../Machine/proofs/checks.bend as Ck
 import ../../Machine/proofs/turn.bend as Tu
 import ../../Machine/proofs/fetch.bend as F
-import ../../Machine/proofs/floats/linear.bend as Li
-import ../../Machine/proofs/floats/group.bend as Gr
+import ../../../../Shared/proofs/linear.bend as Li
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/law.bend as Lw

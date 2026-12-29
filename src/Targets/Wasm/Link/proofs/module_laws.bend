@@ -8,7 +8,7 @@ import Base
 import ../../shared/bytes.bend as By
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
-import ../../../../Shared/proofs/limits.bend as Li
+import ../../../../Compiler/Native/proofs/limits.bend as Li
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md

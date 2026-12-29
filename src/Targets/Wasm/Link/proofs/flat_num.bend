@@ -14,7 +14,7 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as U
 import ../../shared/proofs/access.bend as A
-import ../../../../Shared/proofs/limits.bend as Lm
+import ../../../../Compiler/Native/proofs/limits.bend as Lm
 import ./tag.bend as Tg
 import ./flat.bend as Ft
 import ../../../../Shared/proofs/u32.bend as U321

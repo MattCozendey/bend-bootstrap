@@ -10,7 +10,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as W
 import ../../../../Shared/proofs/num.bend as N
-import ../../../../Shared/proofs/limits.bend as L
+import ../../../../Compiler/Native/proofs/limits.bend as L
 import ../../../../Shared/proofs/sums.bend as Su
 import ../impl.bend as Lk
 import ../../../shared/proofs/label_nums.bend as Ln

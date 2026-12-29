@@ -34,7 +34,7 @@ import ./writes.bend as Wr
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
-import ../../../../Shared/proofs/limits.bend as Lm
+import ../../../../Compiler/Native/proofs/limits.bend as Lm
 import ../../shared/proofs/cost.bend as Co
 import ./low.bend as Lo
 import ./compare.bend as Cm

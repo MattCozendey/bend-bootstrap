@@ -15,8 +15,8 @@ import ../operand.bend as O
 import ../words.bend as Wo
 import ../../../../../Shared/proofs/u32.bend as Uu
 import ../../../../../Shared/proofs/eight.bend as Ei
-import ./linear.bend as Li
-import ./group.bend as Gr
+import ../../../../../Shared/proofs/linear.bend as Li
+import ../../../../../Shared/proofs/u32_group.bend as Gr
 import ./digits.bend as Dg
 import ./numbers.bend as Nu
 import ./nearest.bend as Ne

@@ -3,7 +3,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
-import ../../Spirv/Machine/proofs/floats/group.bend as Gr
+import ../../../Shared/proofs/u32_group.bend as Gr
 import ../place.bend as Pl
 
 # The laws of places

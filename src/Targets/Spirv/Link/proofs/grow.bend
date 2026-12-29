@@ -21,8 +21,8 @@ import ../../Machine/proofs/values.bend as V
 import ../../Machine/proofs/changes.bend as Ch
 import ../../Machine/proofs/tests.bend as Ts
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/floats/linear.bend as Li
-import ../../Machine/proofs/floats/group.bend as Gr
+import ../../../../Shared/proofs/linear.bend as Li
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/live.bend as Lv

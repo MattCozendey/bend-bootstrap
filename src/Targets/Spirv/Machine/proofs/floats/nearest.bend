@@ -8,8 +8,8 @@ import ../../../../../Shared/proofs/word.bend as W
 import ../../../../../Shared/proofs/half.bend as H
 import ../../../../../Shared/proofs/double.bend as D
 import ../../../../../Shared/proofs/amount.bend as Am
-import ./linear.bend as Li
-import ./group.bend as Gr
+import ../../../../../Shared/proofs/linear.bend as Li
+import ../../../../../Shared/proofs/u32_group.bend as Gr
 import ./digits.bend as Dg
 
 # The float nearest to a number, by its definition

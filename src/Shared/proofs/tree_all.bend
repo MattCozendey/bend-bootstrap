@@ -1,12 +1,10 @@
 import Base
-import ../../Shared/proofs/kit.bend as K
-import ../../Shared/proofs/num.bend as N
-import ../../Shared/proofs/numop.bend as Q
-import ../../Compiler/Names/proof.bend as Np
-import ../Term/impl.bend as T
-import ../../Shared/proofs/tree_key.bend as Tb
-import ../../Shared/tree.bend as Tr
-import ../../Shared/proofs/order_inc.bend as Oi
+import ./kit.bend as K
+import ./num.bend as N
+import ./numop.bend as Q
+import ./tree_key.bend as Tb
+import ../tree.bend as Tr
+import ./order_inc.bend as Oi
 
 # Exact enumeration of all reachable entries in a finite the tables of src/Shared/tree.bend
 # ============================================================
@@ -31,7 +29,7 @@ def entry.v(-V: Data, e: Entry<V>) -> V:
       v
 
 def none_ne_some(-A: Data, -G: Type, +x: A, h: {None{} == Some{x} : Maybe<&2, A>}) -> G:
-  Np.ft(G, Equal.cong(Maybe<&2, A>, Bool, m => Maybe.is_some(&2, A, m), None{}, Some{x}, h))
+  K.ff(G, Equal.cong(Maybe<&2, A>, Bool, m => Maybe.is_some(&2, A, m), None{}, Some{x}, h))
 
 def some_inj(-A: Data, +x: A, +y: A, h: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x == y : A}:
   Equal.cong(Maybe<&2, A>, A, m => Maybe.default(&2, A, m, x), Some{x}, Some{y}, h)
@@ -154,14 +152,14 @@ def word.pad_init(w: Nat, x: Word(1n+w), hm: {word.msb(w, x) == False{} : Bool})
     case 0n WCon{False{}, WNil{}}:
       {==}
     case 0n WCon{True{}, WNil{}}:
-      Np.ft({Word.shr.pad(0n, WNil{}) == WCon{True{}, WNil{}} : Word(1n)}, Equal.sym(Bool, True{}, False{}, hm))
+      K.ff({Word.shr.pad(0n, WNil{}) == WCon{True{}, WNil{}} : Word(1n)}, Equal.sym(Bool, True{}, False{}, hm))
     case 1n++p WCon{+b, +t}:
       Equal.cong(Word(1n+p), Word(2n+p), y => WCon{b, y}, Word.shr.pad(p, word.init(p, t)), t, word.pad_init(p, t, hm))
 
 def word.inc_not_zero(w: Nat, x: Word(w), hf: {N.full(w, x) == False{} : Bool}) -> {Tb.word.is_z(w, Word.inc(w, x)) == False{} : Bool}:
   match w x:
     case 0n WNil{}:
-      Np.ft({True{} == False{} : Bool}, Equal.sym(Bool, True{}, False{}, hf))
+      K.ff({True{} == False{} : Bool}, Equal.sym(Bool, True{}, False{}, hf))
     case 1n+_ WCon{False{}, _}:
       {==}
     case 1n+p WCon{True{}, t}:
@@ -172,7 +170,7 @@ def word.inc_full_zero(w: Nat, x: Word(w), hf: {N.full(w, x) == True{} : Bool}) 
     case 0n WNil{}:
       {==}
     case 1n+p WCon{False{}, t}:
-      Np.ft({WCon{True{}, t} == Word.zero(1n+p) : Word(1n+p)}, hf)
+      K.ff({WCon{True{}, t} == Word.zero(1n+p) : Word(1n+p)}, hf)
     case 1n++p WCon{True{}, +t}:
       Equal.cong(Word(p), Word(1n+p), y => WCon{False{}, y}, Word.inc(p, t), Word.zero(p), word.inc_full_zero(p, t, hf))
 
@@ -182,7 +180,7 @@ def u32.not_z_zero.go(b: Bool, +x: Word(32n), e: {U32.is_zero(U32{x}) == b : Boo
       {==}
     case True{}:
       +eq = Equal.cong(U32, Word(32n), u => Tb.u32.val(u), U32{x}, 0, Q.eq.of(U32{x}, 0, e))
-      Np.ft({True{} == False{} : Bool}, Equal.trans(Bool, False{}, Tb.word.is_z(32n, Word.zero(32n)), True{},
+      K.ff({True{} == False{} : Bool}, Equal.trans(Bool, False{}, Tb.word.is_z(32n, Word.zero(32n)), True{},
         Equal.sym(Bool, Tb.word.is_z(32n, Word.zero(32n)), False{}, (%eq : {Tb.word.is_z(32n, _) == False{} : Bool}; hz)),
         Tb.word.is_z.zero(32n)))
 
@@ -200,7 +198,7 @@ def bool.not_t(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bo
     case False{}:
       {==}
     case True{}:
-      Np.ft({True{} == False{} : Bool}, h)
+      K.ff({True{} == False{} : Bool}, h)
 
 def unstep.inv.go(c: Bool, +odd: Bool, +x: Word(32n), +k: U32,
   +ec: {Bool.and(Bool.not(word.msb(31n, x)), Bool.not(N.full(32n, WCon{odd, word.init(31n, x)}))) == c : Bool},
@@ -240,7 +238,7 @@ def step.not_full.go(b: Bool, +x: Word(32n), ef: {N.full(32n, Word.sub(32n, x, N
       +ez = Equal.trans(Word(32n), x, Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))), Word.zero(32n),
         Equal.sym(Word(32n), Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))), x, u32.inc_sub(x)),
         word.inc_full_zero(32n, Word.sub(32n, x, N.from(32n, 1n)), ef))
-      Np.ft({True{} == False{} : Bool}, Equal.sym(Bool, True{}, False{}, (%ez : {U32.is_zero(U32{_}) == False{} : Bool}; hz)))
+      K.ff({True{} == False{} : Bool}, Equal.sym(Bool, True{}, False{}, (%ez : {U32.is_zero(U32{_}) == False{} : Bool}; hz)))
 
 def step.unstep.sub(j: Word(32n), +x: Word(32n), +ej: {Word.sub(32n, x, N.from(32n, 1n)) == j : Word(32n)}, hz: {U32.is_zero(U32{x}) == False{} : Bool})
   -> {u32.unstep(U32.is_eq(U32.and(U32{j}, 1), 1), U32.shr(U32{j})) == Some{U32{x}} : Maybe<&2, U32>}:

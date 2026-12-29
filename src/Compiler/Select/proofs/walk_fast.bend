@@ -9,7 +9,7 @@ import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/sums.bend as U
-import ../../../Shared/proofs/limits.bend as Li
+import ../../Native/proofs/limits.bend as Li
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl

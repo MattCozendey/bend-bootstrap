@@ -8,7 +8,7 @@ import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Shared/proofs/limits.bend as Lm
+import ../../../../Compiler/Native/proofs/limits.bend as Lm
 import ../../shared/proofs/frag.bend as Fg
 import ./nums.bend as Nu
 import ./rel.bend as Re

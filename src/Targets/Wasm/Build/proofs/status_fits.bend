@@ -9,7 +9,7 @@ import ../../../../Shared/proofs/kit.bend as Kt
 import ../../../../Shared/proofs/num.bend as Nw
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/word.bend as Wo
-import ../../../../Shared/proofs/limits.bend as Li
+import ../../../../Compiler/Native/proofs/limits.bend as Li
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob

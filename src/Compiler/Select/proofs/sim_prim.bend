@@ -5,8 +5,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/limits.bend as L
-import ../../../Shared/proofs/counts.bend as Ct
+import ../../Native/proofs/limits.bend as L
 import ../../../Shared/proofs/divide.bend as Dv
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -300,7 +299,7 @@ def prim.good(p: Nt.Prim, x: Nt.Number, y: Nt.Number, +z: Nt.Number, small: {Sl.
       fits.u32(a1)
     case Nt.Prim.u32_count{+c0} Nt.Number.u32{+a1} _:
       %K.some.inj(Nt.Number, Nt.Number.nat{Nt.Count.get(c0, a1)}, z, e) : Ss.T(Number.good(_))
-      Ct.fits(c0, a1)
+      L.count.fits(c0, a1)
     case Nt.Prim.u32_to_nat{} Nt.Number.word{+n1, +w1} _:
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
     case Nt.Prim.u32_count{+c0} Nt.Number.word{+n1, +w1} _:

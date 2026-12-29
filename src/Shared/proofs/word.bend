@@ -122,6 +122,38 @@ def zero.or(n: Nat, a: Word(n)) -> {Word.or(n, Word.zero(n), a) == a : Word(n)}:
     case 1n++p WCon{+x, +t}:
       con.eq(p, x, Word.or(p, Word.zero(p), t), t, zero.or(p, t))
 
+def w.xor.zero(n: Nat, a: Word(n)) -> {Word.xor(n, a, Word.zero(n)) == a : Word(n)}:
+  match n a:
+    case 0n WNil{}:
+      {==}
+    case 1n++p WCon{False{}, +r}:
+      con.eq(p, False{}, Word.xor(p, r, Word.zero(p)), r, w.xor.zero(p, r))
+    case 1n++p WCon{True{}, +r}:
+      con.eq(p, True{}, Word.xor(p, r, Word.zero(p)), r, w.xor.zero(p, r))
+
+def xor.zero(a: U32) -> {U32.xor(a, 0) == a : U32}:
+  match a:
+    case U32{+x}:
+      Equal.cong(Word(32n), U32, w => U32{w}, Word.xor(32n, x, Word.zero(32n)), x, w.xor.zero(32n, x))
+
+def w.xor.back(n: Nat, a: Word(n), b: Word(n)) -> {Word.xor(n, Word.xor(n, a, b), a) == b : Word(n)}:
+  match n a b:
+    case 0n WNil{} WNil{}:
+      {==}
+    case 1n++p WCon{False{}, +r} WCon{False{}, +s}:
+      con.eq(p, False{}, Word.xor(p, Word.xor(p, r, s), r), s, w.xor.back(p, r, s))
+    case 1n++p WCon{False{}, +r} WCon{True{}, +s}:
+      con.eq(p, True{}, Word.xor(p, Word.xor(p, r, s), r), s, w.xor.back(p, r, s))
+    case 1n++p WCon{True{}, +r} WCon{False{}, +s}:
+      con.eq(p, False{}, Word.xor(p, Word.xor(p, r, s), r), s, w.xor.back(p, r, s))
+    case 1n++p WCon{True{}, +r} WCon{True{}, +s}:
+      con.eq(p, True{}, Word.xor(p, Word.xor(p, r, s), r), s, w.xor.back(p, r, s))
+
+def xor.back(a: U32, b: U32) -> {U32.xor(U32.xor(a, b), a) == b : U32}:
+  match a b:
+    case U32{+x} U32{+y}:
+      Equal.cong(Word(32n), U32, w => U32{w}, Word.xor(32n, Word.xor(32n, x, y), x), y, w.xor.back(32n, x, y))
+
 # the mask of the low n bits, and of the others
 def mask.low(+n: Nat, +m: Nat, +a: Word(n), +b: Word(m)) ->
   {Word.and(Nat.add(n, m), cat(n, m, a, b), cat(n, m, ones(n), Word.zero(m))) == cat(n, m, a, Word.zero(m)) : Word(Nat.add(n, m))}:

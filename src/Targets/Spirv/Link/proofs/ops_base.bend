@@ -6,7 +6,7 @@ import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/nat.bend as Na
-import ../../../../Shared/proofs/limits.bend as Lm
+import ../../../../Compiler/Native/proofs/limits.bend as Lm
 import ../../../../Shared/proofs/shift.bend as Sh
 import ../../Model/shared/memory.bend as Mm
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -18,7 +18,7 @@ import ../../Machine/proofs/tail.bend as T
 import ../../Machine/proofs/step.bend as S
 import ../../Machine/proofs/does.bend as D
 import ../../Machine/proofs/values.bend as V
-import ../../Machine/proofs/floats/group.bend as Gr
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ./rel.bend as Re

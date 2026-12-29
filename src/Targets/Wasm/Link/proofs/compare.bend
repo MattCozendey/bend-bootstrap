@@ -13,7 +13,7 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as U
 import ../../shared/proofs/fixed.bend as Fx
-import ../../../../Shared/proofs/limits.bend as Lm
+import ../../../../Compiler/Native/proofs/limits.bend as Lm
 import ../../shared/proofs/host.bend as Ho
 import ../../../../Shared/proofs/eight.bend as Ei
 import ./table.bend as Tb

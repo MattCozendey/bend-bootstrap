@@ -13,7 +13,7 @@ import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as W
 import ../../../../Shared/proofs/half.bend as H
-import ../../../../Shared/proofs/counts.bend as Ct
+import ../../../shared/proofs/counts.bend as Ct
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as U

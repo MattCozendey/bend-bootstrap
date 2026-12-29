@@ -1,5 +1,5 @@
 import Base
-import ../../../../../Shared/proofs/kit.bend as K
+import ./kit.bend as K
 
 # Sums of numbers
 # ===============

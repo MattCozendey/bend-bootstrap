@@ -1,14 +1,15 @@
-# Facts about Wasm: the limits of Native
-# ======================================
+# Facts about Native: the limits of Native
+# ========================================
 #
 # Nt.Nat.fits and Nt.Nat.fits8 are fits of num.bend in 32 bits.
 
 import Base
-import ../../Compiler/Native/impl.bend as Nt
-import ./kit.bend as K
-import ./num.bend as N
-import ./numop.bend as Q
-import ./double.bend as Dou
+import ../impl.bend as Nt
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/double.bend as Dou
+import ../../../Shared/proofs/bits.bend as B
 
 def fits.eq(+n: Nat) -> {Nt.Nat.fits(n) == N.fits(32n, n) : Bool}:
   %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {Nat.is_eq(U32.to_nat(_), n) == N.fits(32n, n) : Bool}
@@ -47,3 +48,13 @@ def top.if(a: Bool, -b: Bool, h: {a == True{} : Bool}) -> {Bool.and(a, Bool.not(
 # a number that fits is the largest one when the next one does not
 def top(+n: Nat, h: {Nt.Nat.fits(n) == True{} : Bool}) -> {Nt.Nat.is_top(n) == Bool.not(Nt.Nat.fits(1n+n)) : Bool}:
   top.if(Nt.Nat.fits(n), Nt.Nat.fits(1n+n), h)
+
+# a count is at most 32
+def count.fits(c: Nt.Count, +u: U32) -> {Nt.Nat.fits(Nt.Count.get(c, u)) == True{} : Bool}:
+  match c:
+    case Nt.Count.ones{}:
+      fits.back(U32.popcount(u), B.small(32n, U32.popcount(u), B.popcount.le(u)))
+    case Nt.Count.zeros{}:
+      fits.back(U32.ctz(u), B.small(32n, U32.ctz(u), B.ctz.le(u)))
+    case Nt.Count.log{}:
+      fits.back(U32.log2(u), B.small(32n, U32.log2(u), K.le.trans(U32.log2(u), 31n, 32n, B.log2.le(u), {==})))

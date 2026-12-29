@@ -15,7 +15,7 @@ import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ./rel.bend as Re
 
-import ../../Machine/proofs/floats/group.bend as Gr
+import ../../../../Shared/proofs/u32_group.bend as Gr
 
 # Decoding a linked instruction to Step.Ins
 # =========================================

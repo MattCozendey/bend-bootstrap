@@ -1,9 +1,9 @@
 import Base
-import ../../../../../Shared/proofs/kit.bend as K
-import ../../../../../Shared/proofs/num.bend as N
-import ../../../../../Shared/proofs/numop.bend as No
-import ../../../../../Shared/proofs/half.bend as H
-import ../words.bend as W
+import ./kit.bend as K
+import ./num.bend as N
+import ./numop.bend as No
+import ./half.bend as H
+import ./divide.bend as Dv
 import ./linear.bend as Li
 
 # Sums and differences of words
@@ -126,15 +126,31 @@ def zero.l(+a: U32) -> Eq(U32.add(0, a), a):
   %comm(a, 0) : Eq(_, a)
   zero(a)
 
+def add.nat(+a: Nat, +b: Nat) -> {U32.add(U32{N.from(32n, a)}, U32{N.from(32n, b)}) == U32{N.from(32n, Nat.add(a, b))} : U32}:
+  Equal.cong(Word(32n), U32, w => U32{w}, Word.add(32n, N.from(32n, a), N.from(32n, b)), N.from(32n, Nat.add(a, b)), N.add(a, b, 32n))
+
+def assoc.nat(+a: Nat, +b: Nat, +c: Nat) -> {U32.add(U32.add(U32{N.from(32n, a)}, U32{N.from(32n, b)}), U32{N.from(32n, c)}) == U32.add(U32{N.from(32n, a)}, U32.add(U32{N.from(32n, b)}, U32{N.from(32n, c)})) : U32}:
+  %Equal.sym(U32, U32.add(U32{N.from(32n, a)}, U32{N.from(32n, b)}), U32{N.from(32n, Nat.add(a, b))}, add.nat(a, b)) : {U32.add(_, U32{N.from(32n, c)}) == U32.add(U32{N.from(32n, a)}, U32.add(U32{N.from(32n, b)}, U32{N.from(32n, c)})) : U32}
+  %Equal.sym(U32, U32.add(U32{N.from(32n, b)}, U32{N.from(32n, c)}), U32{N.from(32n, Nat.add(b, c))}, add.nat(b, c)) : {U32.add(U32{N.from(32n, Nat.add(a, b))}, U32{N.from(32n, c)}) == U32.add(U32{N.from(32n, a)}, _) : U32}
+  %Equal.sym(U32, U32.add(U32{N.from(32n, Nat.add(a, b))}, U32{N.from(32n, c)}), U32{N.from(32n, Nat.add(Nat.add(a, b), c))}, add.nat(Nat.add(a, b), c)) : {_ == U32.add(U32{N.from(32n, a)}, U32{N.from(32n, Nat.add(b, c))}) : U32}
+  %Equal.sym(U32, U32.add(U32{N.from(32n, a)}, U32{N.from(32n, Nat.add(b, c))}), U32{N.from(32n, Nat.add(a, Nat.add(b, c)))}, add.nat(a, Nat.add(b, c))) : {U32{N.from(32n, Nat.add(Nat.add(a, b), c))} == _ : U32}
+  Equal.cong(Nat, U32, n => U32{N.from(32n, n)}, Nat.add(Nat.add(a, b), c), Nat.add(a, Nat.add(b, c)), K.add.assoc(a, b, c))
+
+def assoc(+x: U32, +y: U32, +z: U32) -> {U32.add(U32.add(x, y), z) == U32.add(x, U32.add(y, z)) : U32}:
+  %Equal.sym(U32, x, U32{N.from(32n, U32.to_nat(x))}, Dv.U32.nat(x)) : {U32.add(U32.add(_, y), z) == U32.add(_, U32.add(y, z)) : U32}
+  %Equal.sym(U32, y, U32{N.from(32n, U32.to_nat(y))}, Dv.U32.nat(y)) : {U32.add(U32.add(U32{N.from(32n, U32.to_nat(x))}, _), z) == U32.add(U32{N.from(32n, U32.to_nat(x))}, U32.add(_, z)) : U32}
+  %Equal.sym(U32, z, U32{N.from(32n, U32.to_nat(z))}, Dv.U32.nat(z)) : {U32.add(U32.add(U32{N.from(32n, U32.to_nat(x))}, U32{N.from(32n, U32.to_nat(y))}), _) == U32.add(U32{N.from(32n, U32.to_nat(x))}, U32.add(U32{N.from(32n, U32.to_nat(y))}, _)) : U32}
+  assoc.nat(U32.to_nat(x), U32.to_nat(y), U32.to_nat(z))
+
 def swap(+a: U32, +b: U32, +c: U32) -> Eq(U32.add(b, U32.add(a, c)), U32.add(a, U32.add(b, c))):
-  %W.assoc(b, a, c) : Eq(_, U32.add(a, U32.add(b, c)))
-  %W.assoc(a, b, c) : Eq(U32.add(U32.add(b, a), c), _)
+  %assoc(b, a, c) : Eq(_, U32.add(a, U32.add(b, c)))
+  %assoc(a, b, c) : Eq(U32.add(U32.add(b, a), c), _)
   %comm(a, b) : Eq(U32.add(_, c), U32.add(U32.add(a, b), c))
   {==}
 
 def four(+a: U32, +b: U32, +c: U32, +d: U32) -> Eq(U32.add(U32.add(a, b), U32.add(c, d)), U32.add(U32.add(a, c), U32.add(b, d))):
-  %Equal.sym(U32, U32.add(U32.add(a, b), U32.add(c, d)), U32.add(a, U32.add(b, U32.add(c, d))), W.assoc(a, b, U32.add(c, d))) : Eq(_, U32.add(U32.add(a, c), U32.add(b, d)))
-  %Equal.sym(U32, U32.add(U32.add(a, c), U32.add(b, d)), U32.add(a, U32.add(c, U32.add(b, d))), W.assoc(a, c, U32.add(b, d))) : Eq(U32.add(a, U32.add(b, U32.add(c, d))), _)
+  %Equal.sym(U32, U32.add(U32.add(a, b), U32.add(c, d)), U32.add(a, U32.add(b, U32.add(c, d))), assoc(a, b, U32.add(c, d))) : Eq(_, U32.add(U32.add(a, c), U32.add(b, d)))
+  %Equal.sym(U32, U32.add(U32.add(a, c), U32.add(b, d)), U32.add(a, U32.add(c, U32.add(b, d))), assoc(a, c, U32.add(b, d))) : Eq(U32.add(a, U32.add(b, U32.add(c, d))), _)
   Equal.cong(U32, U32, n => U32.add(a, n), U32.add(b, U32.add(c, d)), U32.add(c, U32.add(b, d)), swap(c, b, d))
 
 # a - b and b again
@@ -154,7 +170,7 @@ def cancel(+a: U32, +b: U32, +c: U32, h: Eq(U32.add(a, c), U32.add(b, c))) -> Eq
   Equal.cong(U32, U32, x => U32.sub(x, c), U32.add(a, c), U32.add(b, c), h)
 
 def nat(+a: Nat, +b: Nat) -> Eq(U(Nat.add(a, b)), U32.add(U(a), U(b))):
-  Equal.sym(U32, U32.add(U(a), U(b)), U(Nat.add(a, b)), W.add.nat(a, b))
+  Equal.sym(U32, U32.add(U(a), U(b)), U(Nat.add(a, b)), add.nat(a, b))
 
 def mul.add(a: Nat, +b: Nat, +x: U32) -> Eq(Mul(Nat.add(a, b), x), U32.add(Mul(a, x), Mul(b, x))):
   match a:
@@ -162,7 +178,7 @@ def mul.add(a: Nat, +b: Nat, +x: U32) -> Eq(Mul(Nat.add(a, b), x), U32.add(Mul(a
       Equal.sym(U32, U32.add(0, Mul(b, x)), Mul(b, x), zero.l(Mul(b, x)))
     case 1n++p:
       %Equal.sym(U32, Mul(Nat.add(p, b), x), U32.add(Mul(p, x), Mul(b, x)), mul.add(p, b, x)) : Eq(U32.add(x, _), U32.add(U32.add(x, Mul(p, x)), Mul(b, x)))
-      Equal.sym(U32, U32.add(U32.add(x, Mul(p, x)), Mul(b, x)), U32.add(x, U32.add(Mul(p, x), Mul(b, x))), W.assoc(x, Mul(p, x), Mul(b, x)))
+      Equal.sym(U32, U32.add(U32.add(x, Mul(p, x)), Mul(b, x)), U32.add(x, U32.add(Mul(p, x), Mul(b, x))), assoc(x, Mul(p, x), Mul(b, x)))
 
 def dot.plus(cs: List<&2, Nat>, ds: List<&2, Nat>, xs: List<&2, U32>) -> Eq(Dot(Li.Plus(cs, ds), xs), U32.add(Dot(cs, xs), Dot(ds, xs))):
   match cs ds xs:
@@ -229,9 +245,9 @@ def less(+x: U32, +y: U32, +n: U32, +m: U32, +a: U32, +b: U32, h: Eq(U32.add(x, 
   %g : Eq(U32.add(U32.sub(x, y), U32.add(n, _)), U32.add(a, m))
   %h : Eq(U32.add(U32.sub(x, y), U32.add(n, U32.add(y, m))), U32.add(_, m))
   %swap(n, y, m) : Eq(U32.add(U32.sub(x, y), _), U32.add(U32.add(x, n), m))
-  %W.assoc(U32.sub(x, y), y, U32.add(n, m)) : Eq(_, U32.add(U32.add(x, n), m))
+  %assoc(U32.sub(x, y), y, U32.add(n, m)) : Eq(_, U32.add(U32.add(x, n), m))
   %Equal.sym(U32, U32.add(U32.sub(x, y), y), x, back(x, y)) : Eq(U32.add(_, U32.add(n, m)), U32.add(U32.add(x, n), m))
-  Equal.sym(U32, U32.add(U32.add(x, n), m), U32.add(x, U32.add(n, m)), W.assoc(x, n, m))
+  Equal.sym(U32, U32.add(U32.add(x, n), m), U32.add(x, U32.add(n, m)), assoc(x, n, m))
 
 def means.s(p: Both(), q: Both(), +x: U32, +y: U32, +ns: List<&2, Nat>, +us: List<&2, U32>, h: Means(p, x, ns, us), g: Means(q, y, ns, us)) -> Means(Norm.s(p, q), U32.sub(x, y), ns, us):
   match p q:
@@ -341,10 +357,10 @@ def eq.of(p: Both(), q: Both(), +x: U32, +y: U32, +ns: List<&2, Nat>, +us: List<
     case Tuple{+a, +n} Tuple{+b, +m}:
       +c0 = {c : {Bool.and(Terms.same(Terms.add(a, m), Terms.add(b, n)), Terms.same(Terms.add(b, n), Terms.add(a, m))) == True{} : Bool}}
       cancel(x, y, U32.add(Val(n, ns, us), Val(m, ns, us)),
-        (%W.assoc(x, Val(n, ns, us), Val(m, ns, us)) : Eq(_, U32.add(y, U32.add(Val(n, ns, us), Val(m, ns, us))));
+        (%assoc(x, Val(n, ns, us), Val(m, ns, us)) : Eq(_, U32.add(y, U32.add(Val(n, ns, us), Val(m, ns, us))));
          %Equal.sym(U32, U32.add(x, Val(n, ns, us)), Val(a, ns, us), h) : Eq(U32.add(_, Val(m, ns, us)), U32.add(y, U32.add(Val(n, ns, us), Val(m, ns, us))));
          %comm(Val(m, ns, us), Val(n, ns, us)) : Eq(U32.add(Val(a, ns, us), Val(m, ns, us)), U32.add(y, _));
-         %W.assoc(y, Val(m, ns, us), Val(n, ns, us)) : Eq(U32.add(Val(a, ns, us), Val(m, ns, us)), _);
+         %assoc(y, Val(m, ns, us), Val(n, ns, us)) : Eq(U32.add(Val(a, ns, us), Val(m, ns, us)), _);
          %Equal.sym(U32, U32.add(y, Val(m, ns, us)), Val(b, ns, us), g) : Eq(U32.add(Val(a, ns, us), Val(m, ns, us)), U32.add(_, Val(n, ns, us)));
          %val.add(a, m, ns, us) : Eq(_, U32.add(Val(b, ns, us), Val(n, ns, us)));
          %val.add(b, n, ns, us) : Eq(Val(Terms.add(a, m), ns, us), _);

@@ -7,8 +7,8 @@ import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
 import ../../../Shader/proofs/meaning.bend as Me
 import ../operand.bend as O
-import ./linear.bend as Li
-import ./group.bend as Gr
+import ../../../../../Shared/proofs/linear.bend as Li
+import ../../../../../Shared/proofs/u32_group.bend as Gr
 import ./digits.bend as Dg
 import ./nearest.bend as Ne
 

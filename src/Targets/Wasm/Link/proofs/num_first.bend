@@ -11,7 +11,7 @@ import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
-import ../../../../Shared/proofs/limits.bend as L
+import ../../../../Compiler/Native/proofs/limits.bend as L
 import ../impl.bend as Lk
 import ../../../shared/label.bend as Lb
 import ../numbers.bend as Nb

@@ -9,7 +9,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/limits.bend as Li
+import ../../../Compiler/Native/proofs/limits.bend as Li
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
 import ../../../Targets/Wasm/Link/impl.bend as Lk

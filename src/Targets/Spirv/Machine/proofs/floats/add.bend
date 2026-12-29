@@ -18,8 +18,8 @@ import ../../impl.bend as Ma
 import ../run.bend as R
 import ../operand.bend as O
 import ../words.bend as Wo
-import ./linear.bend as Li
-import ./group.bend as Gr
+import ../../../../../Shared/proofs/linear.bend as Li
+import ../../../../../Shared/proofs/u32_group.bend as Gr
 import ./digits.bend as Dg
 import ./numbers.bend as Nu
 import ./nearest.bend as Ne
