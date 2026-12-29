@@ -7,6 +7,7 @@ import ./flat.bend as F
 import ./parse.bend as U
 import ./grammar.bend as G
 import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
 
 # Declarations
 # ============
@@ -18,12 +19,8 @@ def Term.close(t: T.Term) -> T.Term:
 # Telescopes
 # ----------
 
-def U32s.has(ks: +List<U32>, +k: U32) -> Bool:
-  match ks:
-    case Nil{}:
-      False{}
-    case Con{j, r}:
-      Bool.or(U32.is_eq(j, k), U32s.has(r, k))
+def U32s.has(ks: +List<U32>, k: U32) -> Bool:
+  Se.U32s.has(ks, k)
 
 # the binders up to the text c. tilde: one with ~ may come; fields: they are the fields ks and more, each
 # with a name of its own
