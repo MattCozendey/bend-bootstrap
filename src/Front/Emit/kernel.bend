@@ -175,13 +175,19 @@ def Uses.twice(us: Tr.Tree<Maybe<&2, U32>>) -> Tr.Tree<Maybe<&2, U32>>:
 
 # t, which stands where a + let was: the source counts what the let itself uses (Ker.spent), and no use of it
 def Ker.free(t: Ker) -> Ker:
-  +g = Ker.used(t)
-  Ker.use{Uses.mask(Ker.uses(g), 3), g}
+  match t:
+    case Ker.use{us, x}:
+      Ker.use{Uses.mask(us, 3), x}
+    case +t:
+      Ker.use{Uses.mask(Uses.go(t, True{}, Tr.Tree.none{}), 3), t}
 
 # f, below a + let of v that is not there
 def Ker.spent(v: Ker, f: Ker) -> Ker:
-  +g = Ker.used(f)
-  Ker.use{Uses.join(Uses.mask(Ker.uses(v), 12), True{}, Ker.uses(g)), g}
+  match f:
+    case Ker.use{us, x}:
+      Ker.use{Uses.join(Uses.mask(Ker.uses(v), 12), True{}, us), x}
+    case +f:
+      Ker.use{Uses.join(Uses.mask(Ker.uses(v), 12), True{}, Uses.go(f, True{}, Tr.Tree.none{})), f}
 
 # x, which is free when o is
 def Ker.as(o: Ker, x: Ker) -> Ker:
@@ -272,8 +278,11 @@ def Ker.apps(xs: List<&2, Ker.Arg>, f: Ker) -> Ker:
 
 # t, whose uses the source counts twice
 def Ker.twice(t: Ker) -> Ker:
-  +g = Ker.used(t)
-  Ker.use{Uses.twice(Ker.uses(g)), g}
+  match t:
+    case Ker.use{us, x}:
+      Ker.use{Uses.twice(us), x}
+    case +t:
+      Ker.use{Uses.twice(Uses.go(t, True{}, Tr.Tree.none{})), t}
 
 # the arguments xs of the ~ argument v. A λ of it with 0 (Term.marked) uses an argument twice that its type takes once. For the
 # source, the argument stands in both places
@@ -364,12 +373,21 @@ def Ker.lam(q: Bk.Quan, l: U32, f: Ker) -> Ker:
   +g = Ker.used(f)
   Lam.at(q, l, Ker.uses(g), g)
 
-def Ker.lams(ps: List<&2, Ker.Bin>, f: Ker) -> Ker:
+def Ker.lams.go(ps: List<&2, Ker.Bin>, +us: Tr.Tree<Maybe<&2, U32>>, f: Ker) -> Ker:
   match ps:
     case Nil{}:
       f
     case Con{Ker.Bin.of{q, l, _}, r}:
-      Ker.lam(q, l, Ker.lams(r, f))
+      Lam.at(q, l, us, Ker.lams.go(r, us, f))
+
+def Ker.lams(ps: List<&2, Ker.Bin>, f: Ker) -> Ker:
+  match ps:
+    case Nil{}:
+      f
+    case Con{p, r}:
+      +g = Ker.used(f)
+      +us = Ker.uses(g)
+      Ker.use{us, Ker.lams.go(Con{p, r}, us, g)}
 
 # whether the kernel finds the type of t by itself
 def Ker.infers(t: Ker) -> Bool:

@@ -382,13 +382,6 @@ def View.book(w: W.View) -> T.Book:
     case W.View{bk, _, _, _}:
       bk
 
-def Seen.has(ks: List<&2, U32>, +k: U32) -> Bool:
-  match ks:
-    case Nil{}:
-      False{}
-    case Con{j, r}:
-      Bool.or(U32.is_eq(j, k), Seen.has(r, k))
-
 def Term.is_lam_bare(t: T.Term) -> Bool:
   match t:
     case T.Ann{x, _}: Term.is_lam_bare(x)
@@ -440,7 +433,7 @@ def Never.def(depth: Nat, +seen: List<&2, U32>, +k: U32, +xs: T.Term, +rem: Nat,
       Bool.pick(Unit -> Never.Step, Nat.is_lt(total, m),
         _ => Never.yes{},
         _ => Bool.pick(Unit -> Never.Step, Nat.is_eq(total, m),
-          _ => Bool.pick(Unit -> Never.Step, Seen.has(seen, k),
+          _ => Bool.pick(Unit -> Never.Step, Se.U32s.has(seen, k),
             _ => Never.yes{},
             _ => Never.body(depth, seen, k, m, xs, rem, W.View.body(w, T.Def{m, x, ks, X, v, u, f, b, at, mod})))(Unit{}),
           _ => Never.no{})(Unit{}))(Unit{})

@@ -8,6 +8,7 @@ import ./state.bend as S
 import ./data.bend as D
 import ./kernel.bend as Kr
 import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
 
 # Scopes
 # ======
@@ -172,6 +173,23 @@ def Scope.var_as(+s: Scope, two: Bool, A: Maybe<&2, T.Term>, q: Maybe<&2, Bk.Qua
 # Moves
 # -----
 
+def Ker.move.raw(o: Kr.Ker, +a: U32, +b: U32) -> Kr.Ker:
+  match o:
+    case Kr.Ker.var{+l}:
+      Kr.Ker.var{Bool.pick(U32, U32.is_eq(l, a), b, l)}
+    case Kr.Ker.app{q, f, x}:
+      Kr.Ker.app{q, Ker.move.raw(f, a, b), Ker.move.raw(x, a, b)}
+    case Kr.Ker.tup{q, x, y}:
+      Kr.Ker.tup{q, Ker.move.raw(x, a, b), Ker.move.raw(y, a, b)}
+    case Kr.Ker.prj{h}:
+      Kr.Ker.prj{Ker.move.raw(h, a, b)}
+    case Kr.Ker.ann{x, X}:
+      Kr.Ker.ann{Ker.move.raw(x, a, b), Ker.move.raw(X, a, b)}
+    case Kr.Ker.use{_, x}:
+      Ker.move.raw(x, a, b)
+    case o:
+      o
+
 def Ker.move(o: Kr.Ker, +a: U32, +b: U32) -> Kr.Ker:
   match o:
     case Kr.Ker.var{+l}:
@@ -185,7 +203,7 @@ def Ker.move(o: Kr.Ker, +a: U32, +b: U32) -> Kr.Ker:
     case Kr.Ker.ann{x, X}:
       Kr.Ker.ann{Ker.move(x, a, b), Ker.move(X, a, b)}
     case Kr.Ker.use{_, x}:
-      Kr.Ker.free(Ker.move(x, a, b))
+      Kr.Ker.free(Ker.move.raw(x, a, b))
     case o:
       o
 
@@ -356,12 +374,19 @@ def Spine.go(n: Nat, h: T.Term, t: T.Term, xs: T.Term, +m: H.Heap) -> T.Spine:
 def C.spine(+t: T.Term) -> S.C(T.Spine):
   S.C.read(T.Spine, +s => Spine.go(H.Fuel, t, Term.placed(H.Fuel, Term.look(S.St.heap(s), t), S.St.heap(s)), T.End{}, S.St.heap(s)))
 
-def Adt.gone(cs: List<&2, T.Con>, +r: List<&2, U32>) -> Bool:
+def Adt.gone.set(cs: List<&2, T.Con>, +rs: Se.Keys()) -> Bool:
   match cs:
     case Nil{}:
       True{}
     case Con{T.Cst{k, _, _}, cs}:
-      Bool.and(D.U32s.has(r, k), Adt.gone(cs, r))
+      Bool.and(Se.Keys.has(rs, k), Adt.gone.set(cs, rs))
+
+def Adt.gone(cs: List<&2, T.Con>, r: List<&2, U32>) -> Bool:
+  match r:
+    case Nil{}:
+      List.is_empty(&2, T.Con, cs)
+    case Con{k, more}:
+      Adt.gone.set(cs, Se.Keys.of_list(Con{k, more}))
 
 def Tld.gone(t: Maybe<&2, T.Tld>, r: List<&2, U32>) -> Bool:
   match t:

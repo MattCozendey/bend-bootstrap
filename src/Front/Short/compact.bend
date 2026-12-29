@@ -6,6 +6,7 @@ import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Emit/kernel.bend as Kr
 import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
 
 # Compact
 # =======
@@ -62,11 +63,11 @@ type Entry is Data:
 # first walk met (and that came again); ncand, nshared: the same for names; parts, nparts: the number of the part of a term
 # and of a name, once it is written; begun, ended: the parts begun and ended in this walk; out: the bytes, the last one first
 type St is Data:
-  St{tab: Tr.Tree<Maybe<&2, List<&2, Entry>>>, n: U32, lens: Tr.Tree<Maybe<&2, U32>>, cand: Tr.Tree<Maybe<&2, Bool>>, shared: Tr.Tree<Maybe<&2, Bool>>, ncand: Tr.Tree<Maybe<&2, Bool>>,
-    nshared: Tr.Tree<Maybe<&2, Bool>>, parts: Tr.Tree<Maybe<&2, U32>>, nparts: Tr.Tree<Maybe<&2, U32>>, begun: U32, ended: U32, out: List<&2, Word(8n)>}
+  St{tab: Tr.Tree<Maybe<&2, List<&2, Entry>>>, n: U32, lens: Tr.Tree<Maybe<&2, U32>>, cand: Se.Keys(), shared: Se.Keys(), ncand: Se.Keys(),
+    nshared: Se.Keys(), parts: Tr.Tree<Maybe<&2, U32>>, nparts: Tr.Tree<Maybe<&2, U32>>, begun: U32, ended: U32, out: List<&2, Word(8n)>}
 
 def St.first() -> St:
-  St{Tr.Tree.none{}, 0, Tr.Tree.none{}, Tr.Tree.none{}, Tr.Tree.none{}, Tr.Tree.none{}, Tr.Tree.none{}, Tr.Tree.none{}, Tr.Tree.none{}, 0, 0, Nil{}}
+  St{Tr.Tree.none{}, 0, Tr.Tree.none{}, Se.Keys.empty(), Se.Keys.empty(), Se.Keys.empty(), Se.Keys.empty(), Tr.Tree.none{}, Tr.Tree.none{}, 0, 0, Nil{}}
 
 # the most parts that begin in one walk
 def Room() -> U32:
@@ -352,9 +353,6 @@ def Items.kids(a: An, rest: List<&2, Item>) -> List<&2, Item>:
     case _:
       rest
 
-def Has(m: Maybe<&2, Bool>) -> Bool:
-  Maybe.is_some(&2, Bool, m)
-
 # The first walk
 # what a step of a walk leaves: the items to do, and the state
 type Next is Data:
@@ -364,16 +362,16 @@ type Next is Data:
 def Walk1.name.if(big: Bool, met: Bool, room: Bool, +k: U32, s: St) -> St:
   match big met room s:
     case True{} True{} _ St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out}:
-      St{tab, n, lens, cand, shared, ncand, Tr.Tree.add(~Bool, nshared, k, True{}), parts, nparts, begun, ended, out}
+      St{tab, n, lens, cand, shared, ncand, Se.Keys.add(nshared, k), parts, nparts, begun, ended, out}
     case True{} False{} True{} St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out}:
-      St{tab, n, lens, cand, shared, Tr.Tree.add(~Bool, ncand, k, True{}), nshared, parts, nparts, U32.add(begun, 1), ended, out}
+      St{tab, n, lens, cand, shared, Se.Keys.add(ncand, k), nshared, parts, nparts, U32.add(begun, 1), ended, out}
     case _ _ _ s:
       s
 
 def Walk1.name.at(+z: U32, +k: U32, s: St) -> St:
   match s:
     case St{tab, n, lens, cand, shared, +ncand, nshared, parts, nparts, +begun, ended, out}:
-      Walk1.name.if(U32.is_ge(z, Min.name), Has(Tr.Tree.get(~Bool, ncand, k)), U32.is_lt(begun, Room), k,
+      Walk1.name.if(U32.is_ge(z, Min.name), Se.Keys.has(ncand, k), U32.is_lt(begun, Room), k,
         St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out})
 
 def Walk1.name(+k: U32, +ns: X.Names, +s: St) -> St:
@@ -384,7 +382,7 @@ def Walk1.name(+k: U32, +ns: X.Names, +s: St) -> St:
 def Walk1.term.if(big: Bool, met: Bool, room: Bool, +id: U32, a: An, r: List<&2, Item>, s: St) -> Next:
   match big met room s:
     case True{} True{} _ St{tab, c, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out}:
-      Next{r, St{tab, c, lens, cand, Tr.Tree.add(~Bool, shared, id, True{}), ncand, nshared, parts, nparts, begun, ended, out}}
+      Next{r, St{tab, c, lens, cand, Se.Keys.add(shared, id), ncand, nshared, parts, nparts, begun, ended, out}}
     case True{} False{} True{} St{tab, c, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out}:
       Next{Items.kids(a, Con{Item.cand{id}, r}), St{tab, c, lens, cand, shared, ncand, nshared, parts, nparts, U32.add(begun, 1), ended, out}}
     case _ _ _ s:
@@ -393,13 +391,13 @@ def Walk1.term.if(big: Bool, met: Bool, room: Bool, +id: U32, a: An, r: List<&2,
 def Walk1.term(x: Node, r: List<&2, Item>, s: St) -> Next:
   match x s:
     case Node{+id, +size, a} St{tab, c, lens, +cand, shared, ncand, nshared, parts, nparts, +begun, ended, out}:
-      Walk1.term.if(Bool.not(U32.is_lt(size, Min.term)), Has(Tr.Tree.get(~Bool, cand, id)), U32.is_lt(begun, Room), id, a, r,
+      Walk1.term.if(Bool.not(U32.is_lt(size, Min.term)), Se.Keys.has(cand, id), U32.is_lt(begun, Room), id, a, r,
         St{tab, c, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out})
 
 def Walk1.cand(+id: U32, s: St) -> St:
   match s:
     case St{tab, c, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out}:
-      St{tab, c, lens, Tr.Tree.add(~Bool, cand, id, True{}), shared, ncand, nshared, parts, nparts, begun, ended, out}
+      St{tab, c, lens, Se.Keys.add(cand, id), shared, ncand, nshared, parts, nparts, begun, ended, out}
 
 def Walk1.step(i: Item, r: List<&2, Item>, +ns: X.Names, s: St) -> Next:
   match i:
@@ -459,7 +457,7 @@ def Walk2.name.if(shared: Bool, part: Maybe<&2, U32>, room: Bool, +k: U32, +ns: 
 def Walk2.name(+k: U32, +ns: X.Names, s: St) -> St:
   match s:
     case St{tab, n, lens, cand, shared, ncand, +nshared, parts, +nparts, +begun, ended, out}:
-      Walk2.name.if(Has(Tr.Tree.get(~Bool, nshared, k)), Tr.Tree.get(~U32, nparts, k), U32.is_lt(begun, Room), k, ns,
+      Walk2.name.if(Se.Keys.has(nshared, k), Tr.Tree.get(~U32, nparts, k), U32.is_lt(begun, Room), k, ns,
         St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out})
 
 # n succ tokens, before rest
@@ -532,7 +530,7 @@ def St.ended(+id: U32, s: St) -> St:
 def Walk2.term(x: Node, r: List<&2, Item>, s: St) -> Next:
   match x s:
     case Node{+id, +size, a} St{tab, c, lens, cand, +shared, ncand, nshared, +parts, nparts, +begun, ended, out}:
-      Walk2.term.if(Bool.not(U32.is_lt(size, Min.term)), Tr.Tree.get(~U32, parts, id), Has(Tr.Tree.get(~Bool, shared, id)),
+      Walk2.term.if(Bool.not(U32.is_lt(size, Min.term)), Tr.Tree.get(~U32, parts, id), Se.Keys.has(shared, id),
         U32.is_lt(begun, Room), id, a, r, St{tab, c, lens, cand, shared, ncand, nshared, parts, nparts, begun, ended, out})
 
 def Walk2.step(i: Item, r: List<&2, Item>, +ns: X.Names, s: St) -> Next:
@@ -590,7 +588,7 @@ def Defs.walk(ds: List<&2, Kr.Def>, +second: Bool, +ns: X.Names, s: St) -> St:
 def St.again(s: St) -> St:
   match s:
     case St{tab, n, lens, cand, shared, ncand, nshared, parts, nparts, _, _, _}:
-      St{tab, n, lens, Tr.Tree.none{}, shared, Tr.Tree.none{}, nshared, parts, nparts, 0, 0, [Sd.Byte.from_u32(11)]}
+      St{tab, n, lens, Se.Keys.empty(), shared, Se.Keys.empty(), nshared, parts, nparts, 0, 0, [Sd.Byte.from_u32(11)]}
 
 def St.bytes(s: St) -> List<&2, Word(8n)>:
   match s:

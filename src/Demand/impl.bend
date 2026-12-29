@@ -813,30 +813,37 @@ def Scans.all_decls(fs: List<&2, R.Scan>) -> List<&2, X.Bytes>:
 type Resolved is Data:
   Resolved{kept: L.Kept, roots: List<&2, X.Bytes>, targets: List<&2, X.Bytes>}
 
-def Scope.cone_loc(l: G.Loc, m: R.Memo, i: U32, +rest: List<&2, X.Bytes>) -> List<&2, X.Bytes>:
+def Scope.cone_add(is_base: Bool, ntab: Tr.Tree<Maybe<&2, X.Bytes>>, i: U32, rest: List<&2, X.Bytes>) -> List<&2, X.Bytes>:
+  match is_base:
+    case True{}:
+      rest
+    case False{}:
+      Con{G.Item.name_at(ntab, i), rest}
+
+def Scope.cone_loc(l: G.Loc, ntab: Tr.Tree<Maybe<&2, X.Bytes>>, i: U32, rest: List<&2, X.Bytes>) -> List<&2, X.Bytes>:
   match l:
     case G.Loc{path, _, _}:
-      Bool.pick(List<&2, X.Bytes>, L.Path.is_base(path), rest, Con{G.Item.name(m, i), rest})
+      Scope.cone_add(L.Path.is_base(path), ntab, i, rest)
 
-def Scope.cone_names(+m: R.Memo, ids: List<&2, U32>, +texts: Nm.Trie<X.Pack>) -> List<&2, X.Bytes>:
+def Scope.cone_names(+m: R.Memo, +ntab: Tr.Tree<Maybe<&2, X.Bytes>>, ids: List<&2, U32>) -> List<&2, X.Bytes>:
   match ids:
     case Nil{}:
       Nil{}
     case Con{+i, rest}:
-      Scope.cone_loc(G.Item.loc(m, texts, i), m, i, Scope.cone_names(m, rest, texts))
+      Scope.cone_loc(G.Item.pos(m, i), ntab, i, Scope.cone_names(m, ntab, rest))
 
-def Scope.cone_targets(items: List<&2, U32>, +m1: R.Memo, +texts: Nm.Trie<X.Pack>, +target: X.Bytes) -> List<&2, X.Bytes>:
+def Scope.cone_targets(items: List<&2, U32>, +m1: R.Memo, +target: X.Bytes) -> List<&2, X.Bytes>:
   match items:
     case Nil{}:
       Nil{}
     case Con{i, r}:
-      +ns = Names.dedup(Scope.cone_names(m1, Con{i, r}, texts))
+      +ns = Names.dedup(Scope.cone_names(m1, G.Memo.name_tab(m1), Con{i, r}))
       Bool.pick(List<&2, X.Bytes>, List.is_empty(&2, X.Bytes, ns), [target], ns)
 
-def Scope.cone_of(cr: G.ConeRes, k: L.Kept, texts: Nm.Trie<X.Pack>, +target: X.Bytes) -> Resolved:
+def Scope.cone_of(cr: G.ConeRes, k: L.Kept, +target: X.Bytes) -> Resolved:
   match cr:
     case G.ConeRes{+m1, G.Cone{_, _, items}}:
-      +ts = Scope.cone_targets(items, m1, texts, target)
+      +ts = Scope.cone_targets(items, m1, target)
       Resolved{G.Memo.with(k, m1), Bool.pick(List<&2, X.Bytes>, List.is_empty(&2, X.Bytes, ts), Nil{}, [target]), ts}
 
 def Scope.def_has(d: Maybe<&2, List<&2, U32>>) -> Bool:
@@ -859,7 +866,7 @@ def Scope.resolve_memo(mm: Maybe<&2, R.Memo>, sc: Scope, +target: X.Bytes, +k: L
       Resolved{G.Memo.with(k, m), ns, ns}
     case Some{m} Scope.cone{}:
       +texts = L.Files.all(L.Kept.f(k))
-      Scope.cone_of(G.Reach.cone(m, texts, target), k, texts, target)
+      Scope.cone_of(G.Reach.cone(m, texts, target), k, target)
     case Some{+m} Scope.all{}:
       +ns = Names.dedup(Scans.all_decls(G.Memo.scans(m)))
       Resolved{G.Memo.with(k, m), ns, ns}

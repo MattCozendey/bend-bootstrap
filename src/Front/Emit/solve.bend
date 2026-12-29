@@ -10,6 +10,7 @@ import ../Text/impl.bend as X
 import ./kernel.bend as Kr
 import ./pack.bend as Pk
 import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
 
 # Types from the solver
 # =====================
@@ -39,7 +40,7 @@ type Bld is Type:
 # of a question
 type Open is Type:
   Open.no{}
-  Open.on{b: Bld, fed: Tr.Tree<Maybe<&2, Bool>>, rows: U32, g: U32}
+  Open.on{b: Bld, fed: Se.Keys(), rows: U32, g: U32}
 
 # ds: the defs that are out, or going out; os: what their names stand for
 type Ses is Type:
@@ -59,7 +60,7 @@ def Open.forget(b: Open, k: U32) -> Open:
     case Open.no{}:
       Open.no{}
     case Open.on{b, fed, rows, g}:
-      Open.on{b, Tr.Tree.add(~Bool, fed, k, False{}), rows, g}
+      Open.on{b, Se.Keys.del(fed, k), rows, g}
 
 def Ses.def(+k: U32, d: Dfn, v: Ses) -> Ses:
   match v:
@@ -500,12 +501,12 @@ def Past.of(b: Bld, rows: U32) -> Past:
 
 # the store after defs went in. more: there were new ones
 type Fed is Type:
-  Fed{b: Bld, fed: Tr.Tree<Maybe<&2, Bool>>, more: Bool}
+  Fed{b: Bld, fed: Se.Keys(), more: Bool}
 
 def Fed.put(m: Maybe<&2, Dfn>, +k: U32, f: Fed) -> Fed:
   match m f:
     case Some{d} Fed{b, fed, _}:
-      Fed{Dfn.put(k, d, b), Tr.Tree.add(~Bool, fed, k, True{}), True{}}
+      Fed{Dfn.put(k, d, b), Se.Keys.add(fed, k), True{}}
     case None{} f:
       f
 
@@ -521,7 +522,7 @@ def Fed.go(ks: List<&2, U32>, +ds: Tr.Tree<Maybe<&2, Dfn>>, f: Fed) -> Fed:
     case Nil{} f:
       f
     case Con{+k, r} Fed{b, +fed, more}:
-      Fed.go(r, ds, Fed.if(Maybe.default(&2, Bool, Tr.Tree.get(~Bool, fed, k), False{}), k, ds, Fed{b, fed, more}))
+      Fed.go(r, ds, Fed.if(Se.Keys.has(fed, k), k, ds, Fed{b, fed, more}))
 
 def Bld.room(b: Bld, rows: U32) -> Bld:
   match b:
@@ -543,16 +544,16 @@ def Rows.MOST() -> U32:
 # a store with more room, and no def yet
 def Try.grow(+rows: U32) -> Try:
   +more = U32.add(rows, 2)
-  Try{Open.on{Bld.new(more), Tr.Tree.none{}, more, 2}, None{}, True{}}
+  Try{Open.on{Bld.new(more), Se.Keys.empty(), more, 2}, None{}, True{}}
 
-def Try.fed.if(grow: Bool, b: Bld, fed: Tr.Tree<Maybe<&2, Bool>>, more: Bool, rows: U32, g: U32) -> Try:
+def Try.fed.if(grow: Bool, b: Bld, fed: Se.Keys(), more: Bool, rows: U32, g: U32) -> Try:
   match grow:
     case True{}:
       Try.grow(rows)
     case False{}:
       Try{Open.on{b, fed, rows, g}, None{}, more}
 
-def Try.fed.at(r: Bld & Bool, fed: Tr.Tree<Maybe<&2, Bool>>, more: Bool, +rows: U32, g: U32) -> Try:
+def Try.fed.at(r: Bld & Bool, fed: Se.Keys(), more: Bool, +rows: U32, g: U32) -> Try:
   (b, out) = r
   Try.fed.if(Bool.and(out, U32.is_lt(rows, Rows.MOST)), b, fed, more, rows, g)
 
@@ -561,7 +562,7 @@ def Try.fed(f: Fed, +rows: U32, g: U32) -> Try:
     case Fed{b, fed, more}:
       Try.fed.at(Bld.is_out(b, rows), fed, more, rows, g)
 
-def Try.end(out: Bool, may: Bool, o: Maybe<&2, Kr.Ker>, b: Bld, ks: List<&2, U32>, ds: Tr.Tree<Maybe<&2, Dfn>>, fed: Tr.Tree<Maybe<&2, Bool>>, +rows: U32, g: U32) -> Try:
+def Try.end(out: Bool, may: Bool, o: Maybe<&2, Kr.Ker>, b: Bld, ks: List<&2, U32>, ds: Tr.Tree<Maybe<&2, Dfn>>, fed: Se.Keys(), +rows: U32, g: U32) -> Try:
   match out may o:
     case True{} True{} _:
       Try.grow(rows)
@@ -572,12 +573,12 @@ def Try.end(out: Bool, may: Bool, o: Maybe<&2, Kr.Ker>, b: Bld, ks: List<&2, U32
     case False{} _ None{}:
       Try.fed(Fed.go(ks, ds, Fed{Bld.room(b, rows), fed, False{}}), rows, g)
 
-def Try.past(p: Past, o: Maybe<&2, Kr.Ker>, ds: Tr.Tree<Maybe<&2, Dfn>>, fed: Tr.Tree<Maybe<&2, Bool>>, +rows: U32) -> Try:
+def Try.past(p: Past, o: Maybe<&2, Kr.Ker>, ds: Tr.Tree<Maybe<&2, Dfn>>, fed: Se.Keys(), +rows: U32) -> Try:
   match p:
     case Past{b, out, g, ks}:
       Try.end(out, U32.is_lt(rows, Rows.MOST), o, b, ks, ds, fed, rows, g)
 
-def Try.told(t: Told, ds: Tr.Tree<Maybe<&2, Dfn>>, fed: Tr.Tree<Maybe<&2, Bool>>, +rows: U32) -> Try:
+def Try.told(t: Told, ds: Tr.Tree<Maybe<&2, Dfn>>, fed: Se.Keys(), +rows: U32) -> Try:
   match t:
     case Told{b, o}:
       Try.past(Past.of(b, rows), o, ds, fed, rows)
@@ -585,7 +586,7 @@ def Try.told(t: Told, ds: Tr.Tree<Maybe<&2, Dfn>>, fed: Tr.Tree<Maybe<&2, Bool>>
 def Open.try(b: Open, +h: Hd, xs: List<&2, Kr.Ker.Arg>, l: U32, ds: Tr.Tree<Maybe<&2, Dfn>>) -> Try:
   match b:
     case Open.no{}:
-      Try{Open.on{Bld.new(13), Tr.Tree.none{}, 13, 2}, None{}, True{}}
+      Try{Open.on{Bld.new(13), Se.Keys.empty(), 13, 2}, None{}, True{}}
     case Open.on{b, fed, +rows, g}:
       Try.told(Told.of(Args.asked(xs, Hd.asked(h, Bld.begin(b, rows, g, Hd.is_open(h)), rows)), l), ds, fed, rows)
 

@@ -4,6 +4,7 @@ import ../../Compiler/Names/impl.bend as Nm
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
 
 # The state of the parser
 # =======================
@@ -20,7 +21,7 @@ type World is Data:
 # c: the place; sc: the binder that each name in scope stands for; fr: the number of the next binder; an: the
 # places where a ":" ends a statement, found by a try that failed
 type State is Data:
-  State{c: X.Cur, sc: Tr.Tree<Maybe<&2, U32>>, fr: U32, an: Tr.Tree<Maybe<&2, Bool>>, w: World}
+  State{c: X.Cur, sc: Tr.Tree<Maybe<&2, U32>>, fr: U32, an: Se.Keys(), w: World}
 
 type Out<-A: Data> is Data:
   Got{s: State, a: A}
@@ -145,7 +146,7 @@ def P.open(+k: U32) -> P(U32):
 def State.marked(s: State, at: U32) -> Bool:
   match s:
     case State{_, _, _, an, _}:
-      Maybe.is_some(&2, Bool, Tr.Tree.get(~Bool, an, at))
+      Se.Keys.has(an, at)
 
 def P.marked(at: U32) -> P(Bool):
   +s => Got{s, State.marked(s, at)}
@@ -154,7 +155,7 @@ def P.marked(at: U32) -> P(Bool):
 def State.back(s: State, +c: X.Cur) -> State:
   match s:
     case State{_, sc, fr, an, w}:
-      State{c, sc, fr, Tr.Tree.add(~Bool, an, X.Cur.at(c), True{}), w}
+      State{c, sc, fr, Se.Keys.add(an, X.Cur.at(c)), w}
 
 def P.back(c: X.Cur) -> P(Unit):
   s => Got{State.back(s, c), Unit{}}
@@ -483,7 +484,7 @@ def P.name() -> P(U32):
 def State.reset(s: State) -> State:
   match s:
     case State{c, _, _, _, w}:
-      State{c, Tr.Tree.none{}, 0, Tr.Tree.none{}, w}
+      State{c, Tr.Tree.none{}, 0, Se.Keys.empty(), w}
 
 def P.reset() -> P(Unit):
   s => Got{State.reset(s), Unit{}}

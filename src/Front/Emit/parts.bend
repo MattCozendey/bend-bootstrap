@@ -389,13 +389,20 @@ def Ride.first(n: Nat, +l: U32, +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S
         return Bool.pick(List<&2, U32>, data, r, Con{l, r})
 
 # a default's tag and fields ride together
-def Ride.tags(ls: List<&2, U32>, +tags: List<&2, U32>, acc: Se.Keys()) -> Se.Keys():
+def Ride.tags.go(ls: List<&2, U32>, +ts: Se.Keys(), acc: Se.Keys()) -> Se.Keys():
   match ls:
     case Nil{}:
       acc
     case Con{+l, r}:
-      Ride.tags(r, tags, Se.Keys.adds(Bool.pick(List<&2, U32>, C.U32s.has(tags, l), [l, U32.add(l, 1)],
-        Bool.pick(List<&2, U32>, Bool.and(Bool.not(U32.is_zero(l)), C.U32s.has(tags, U32.sub(l, 1))), [U32.sub(l, 1), l], [l])), acc))
+      Ride.tags.go(r, ts, Se.Keys.adds(Bool.pick(List<&2, U32>, Se.Keys.has(ts, l), [l, U32.add(l, 1)],
+        Bool.pick(List<&2, U32>, Bool.and(Bool.not(U32.is_zero(l)), Se.Keys.has(ts, U32.sub(l, 1))), [U32.sub(l, 1), l], [l])), acc))
+
+def Ride.tags(ls: List<&2, U32>, tags: List<&2, U32>, acc: Se.Keys()) -> Se.Keys():
+  match tags:
+    case Nil{}:
+      Se.Keys.adds(ls, acc)
+    case Con{t, more}:
+      Ride.tags.go(ls, Se.Keys.of_list(Con{t, more}), acc)
 
 # the levels that o names
 def Ker.levels(o: Kr.Ker) -> List<&2, U32>:
@@ -542,15 +549,47 @@ def Ker.free_if(two: Bool, o: Kr.Ker) -> Kr.Ker:
 # Lets
 # ----
 
+type Wrapped is Data:
+  Wrapped{us: Tr.Tree<Maybe<&2, U32>>, x: Kr.Ker}
+
+def Wrapped.of(f: Kr.Ker) -> Wrapped:
+  match f:
+    case Kr.Ker.use{us, x}:
+      Wrapped{us, x}
+    case +f:
+      Wrapped{Kr.Uses.go(f, True{}, Tr.Tree.none{}), f}
+
+def Wrapped.ker(w: Wrapped) -> Kr.Ker:
+  match w:
+    case Wrapped{us, x}:
+      Kr.Ker.use{us, x}
+
+def Bounds.wrap.let(q: Bk.Quan, +l: U32, +v: Kr.Ker, w: Wrapped) -> Wrapped:
+  match w:
+    case Wrapped{+us, x}:
+      +q1 = Kr.Quan.copies(q, us, l)
+      Wrapped{Kr.Uses.go(v, Kr.Quan.runs(True{}, q1), us), Kr.Ker.let{q1, l, v, x}}
+
+def Bounds.wrap.spent(v: Kr.Ker, w: Wrapped) -> Wrapped:
+  match w:
+    case Wrapped{us, x}:
+      Wrapped{Kr.Uses.join(Kr.Uses.mask(Kr.Ker.uses(v), 12), True{}, us), x}
+
+def Bounds.wrap.go(bs: List<&2, Bound>, f: Kr.Ker) -> Wrapped:
+  match bs:
+    case Nil{}:
+      Wrapped.of(f)
+    case Con{Bound{q, l, v, _}, r}:
+      Bounds.wrap.let(q, l, v, Bounds.wrap.go(r, f))
+    case Con{Bound.spent{v}, r}:
+      Bounds.wrap.spent(v, Bounds.wrap.go(r, f))
+
 def Bounds.wrap(bs: List<&2, Bound>, f: Kr.Ker) -> Kr.Ker:
   match bs:
     case Nil{}:
       f
-    case Con{Bound{q, +l, v, _}, r}:
-      +g = Kr.Ker.used(Bounds.wrap(r, f))
-      Kr.Ker.let{Kr.Quan.copies(q, Kr.Ker.uses(g), l), l, v, g}
-    case Con{Bound.spent{v}, r}:
-      Kr.Ker.spent(v, Bounds.wrap(r, f))
+    case Con{b, r}:
+      Wrapped.ker(Bounds.wrap.go(Con{b, r}, f))
 
 # what a let of the quantity q leaves when the kernel does not have it
 def Bounds.spent(q: Bk.Quan, v: Kr.Ker) -> List<&2, Bound>:
