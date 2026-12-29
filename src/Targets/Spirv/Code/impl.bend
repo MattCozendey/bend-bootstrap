@@ -3,7 +3,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Shared/f32.bend as F32
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Native/impl.bend as Nt
-import ../shared/word.bend as Wo
+import ../../shared/word.bend as Wo
 import ../Machine/impl.bend as Ma
 
 # Code

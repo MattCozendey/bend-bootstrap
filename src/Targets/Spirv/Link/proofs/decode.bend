@@ -7,7 +7,6 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/double.bend as D
 import ../../../../Shared/proofs/word.bend as W
 import ../../Model/shared/memory.bend as Mm
-import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/operand.bend as O
@@ -56,9 +55,6 @@ def shl12.pad20(w: Word(20n)) -> {U32.shln(U32{Pad20(w)}, 12n) == U32{Cat4(Word.
   match w:
     case WCon{+e0, WCon{+e1, WCon{+e2, WCon{+e3, WCon{+e4, WCon{+e5, WCon{+e6, WCon{+e7, WCon{+e8, WCon{+e9, WCon{+e10, WCon{+e11, WCon{+e12, WCon{+e13, WCon{+e14, WCon{+e15, WCon{+e16, WCon{+e17, WCon{+e18, WCon{+e19, WNil{}}}}}}}}}}}}}}}}}}}}}:
       {==}
-
-def pad8.cat4(+wo: Word(8n)) -> {Pad8(wo) == Cat4(wo, Word.zero(2n), Word.zero(2n), Word.zero(20n)) : Word(32n)}:
-  {==}
 
 def or.cat4(+o1: Word(8n), +m1: Word(2n), +l1: Word(2n), +e1: Word(20n), +o2: Word(8n), +m2: Word(2n), +l2: Word(2n), +e2: Word(20n)) ->
   {Word.or(32n, Cat4(o1, m1, l1, e1), Cat4(o2, m2, l2, e2)) == Cat4(Word.or(8n, o1, o2), Word.or(2n, m1, m2), Word.or(2n, l1, l2), Word.or(20n, e1, e2)) : Word(32n)}:
@@ -472,14 +468,6 @@ def Code(ws: List<&2, U32>, +m: Mm.Buffers, +pc: U32) -> Data:
       Unit
     case Con{+w, rest}:
       K.P2(F.At(m, 3, pc, w), Code(rest, m, U32.add(pc, 1)))
-
-def code.word(+w: U32, +rest: List<&2, U32>, +m: Mm.Buffers, +pc: U32, h: Code(Con{w, rest}, m, pc)) -> F.At(m, 3, pc, w):
-  (a, _) = h
-  a
-
-def code.rest(+w: U32, +rest: List<&2, U32>, +m: Mm.Buffers, +pc: U32, h: Code(Con{w, rest}, m, pc)) -> Code(rest, m, U32.add(pc, 1)):
-  (_, b) = h
-  b
 
 # Decoding Code.Modes.instr to Step.Ins
 # -------------------------------------

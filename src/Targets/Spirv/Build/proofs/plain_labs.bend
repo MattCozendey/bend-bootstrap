@@ -39,7 +39,6 @@ import ../../../../Compiler/Flat/proofs/few_sums.bend as M
 import ../../../../Compiler/Flat/proofs/whole_plain.bend as Who
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../../../Compiler/Select/proofs/spec.bend as Ss
-import ../../../../Compiler/Select/proofs/source.bend as Se
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/program.bend as Rp
 import ../../../../Compiler/Runtime/proofs/gc_num.bend as Gn
@@ -53,10 +52,8 @@ import ../../Code/impl.bend as Cd
 import ../../Link/impl.bend as Lk
 import ../../Link/spec.bend as Ls
 import ../../Link/proofs/nums.bend as Nu
-import ../impl.bend as Sb
 import ./status.bend as St
 import ../../../shared/proofs/walk_homes.bend as We
-import ./walk_prog.bend as Wp
 import ./rt_labs.bend as Rl
 
 # Labels count via Nu.others.le.names
@@ -2712,11 +2709,6 @@ def add.lit(+a: U32, +b: U32, +c: U32, hc: {H.carry(a, b) == False{} : Bool}, he
   %he : {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(_) : Nat}
   Gn.lit.add(a, b, hc)
 
-def mul.lit(+n: Nat, +a: U32, +b: U32, hf: {Gn.Times.fits(n, a) == True{} : Bool}, he: {Gn.Times(n, a) == b : U32}) ->
-  {Nat.mul(n, U32.to_nat(a)) == U32.to_nat(b) : Nat}:
-  %he : {Nat.mul(n, U32.to_nat(a)) == U32.to_nat(_) : Nat}
-  Gn.lit.mul(n, a, hf)
-
 def labels.fit.of(+ls: Lb.Labels, +bound: Nat, +lim: U32,
   hle: {Nat.is_le(Labels.len(ls), bound) == True{} : Bool},
   hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool}) ->
@@ -2834,155 +2826,3 @@ def source.labs.at(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +
     boot.labs(r0, r1, r2, r3, r4, r5, r6, pages), turn.labs(),
     once, few, ea, hadd, hlt, hmul)
 
-def book.labs.go(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +y: Rt.Layout,
-  +ds: List<&2, Bk.Def>, +pages: U32,
-  +a: U32, +b: U32, +c: U32, +d: U32, +lim: U32,
-  +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(b)) == True{} : Bool},
-  +ea: {U32.to_nat(a) == 8264n : Nat},
-  +hadd: {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(c) : Nat},
-  +hlt: {U32.is_lt(c, d) == True{} : Bool},
-  +hmul: {Nat.mul(4n, U32.to_nat(lim)) == U32.to_nat(d) : Nat},
-  w: Wp.WalkFrom(Rt.Runtime.funs.of(y), 0n, ds)) ->
-  {Labels.fit.at(Lk.Labels.of(
-    Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
-    Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-      Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lb.Labels.none()), lim) == True{} : Bool}:
-  (+hs, (+ok, +eb)) = w
-  +once = K.and.l(Bp.Homes.are_once(hs), Bp.Prog.is_closed(Bp.Book.prog(0n, ds, hs), Bd.Defs.of(ds)), ok)
-  %Equal.sym(List<&2, Cd.Body>,
-    Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds)),
-    Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), eb) :
-    {Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), _}}, Lb.Labels.none()), lim) == True{} : Bool}
-  source.labs.at(r0, r1, r2, r3, r4, r5, r6, y, ds, hs, pages, a, b, c, d, lim, once, few, ea, hadd, hlt, hmul)
-
-def book.labs.at(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +y: Rt.Layout,
-  +ds: List<&2, Bk.Def>, +pages: U32,
-  +a: U32, +b: U32, +c: U32, +d: U32, +lim: U32,
-  +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(b)) == True{} : Bool},
-  +ea: {U32.to_nat(a) == 8264n : Nat},
-  +hadd: {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(c) : Nat},
-  +hlt: {U32.is_lt(c, d) == True{} : Bool},
-  +hmul: {Nat.mul(4n, U32.to_nat(lim)) == U32.to_nat(d) : Nat}) ->
-  {Labels.fit.at(Lk.Labels.of(
-    Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
-    Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-      Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lb.Labels.none()), lim) == True{} : Bool}:
-  book.labs.go(r0, r1, r2, r3, r4, r5, r6, y, ds, pages, a, b, c, d, lim, few, ea, hadd, hlt, hmul, Wp.walk.from(Rt.Runtime.funs.of(y), 0n, ds))
-
-def book.labs.step(+w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +w3: Nt.Wd, +w4: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +w7: Nt.Wd,
-  +y: Rt.Layout, +ds: List<&2, Bk.Def>, +pages: U32,
-  +a: U32, +b: U32, +c: U32, +d: U32, +lim: U32,
-  +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(b)) == True{} : Bool},
-  +ea: {U32.to_nat(a) == 8264n : Nat},
-  +hadd: {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(c) : Nat},
-  +hlt: {U32.is_lt(c, d) == True{} : Bool},
-  +hmul: {Nat.mul(4n, U32.to_nat(lim)) == U32.to_nat(d) : Nat},
-  h0: {St.Wd.is_adr(w0) == True{} : Bool}, h1: {St.Wd.is_adr(w1) == True{} : Bool}, h2: {St.Wd.is_adr(w2) == True{} : Bool},
-  h3: {St.Wd.is_adr(w3) == True{} : Bool}, h4: {St.Wd.is_adr(w4) == True{} : Bool}, h5: {St.Wd.is_adr(w5) == True{} : Bool},
-  h6: {St.Wd.is_adr(w6) == True{} : Bool}, h7: {St.Wd.is_nil(w7) == True{} : Bool}) ->
-  {Labels.fit.at(Lk.Labels.of(
-    Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3, w4, w5, w6, w7], pages), Lk.Fn.boot(), 0n),
-    Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-      Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lb.Labels.none()), lim) == True{} : Bool}:
-  Goal = {Labels.fit.at(Lk.Labels.of(
-    Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3, w4, w5, w6, w7], pages), Lk.Fn.boot(), 0n),
-    Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-      Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lb.Labels.none()), lim) == True{} : Bool}
-  St.with.adr(w0, h0, Goal, +r0 => e0 =>
-    St.with.adr(w1, h1, Goal, +r1 => e1 =>
-      St.with.adr(w2, h2, Goal, +r2 => e2 =>
-        St.with.adr(w3, h3, Goal, +r3 => e3 =>
-          St.with.adr(w4, h4, Goal, +r4 => e4 =>
-            St.with.adr(w5, h5, Goal, +r5 => e5 =>
-              St.with.adr(w6, h6, Goal, +r6 => e6 =>
-                (%Equal.sym(List<&2, Nt.Wd>, [w0, w1, w2, w3, w4, w5, w6, w7], St.Regs8(r0, r1, r2, r3, r4, r5, r6),
-                  St.con.eq(Nt.Wd, w0, Nt.Wd.adr{r0}, [w1, w2, w3, w4, w5, w6, w7], [Nt.Wd.adr{r1}, Nt.Wd.adr{r2}, Nt.Wd.adr{r3}, Nt.Wd.adr{r4}, Nt.Wd.adr{r5}, Nt.Wd.adr{r6}, Nt.Wd.nil{}], e0,
-                    St.con.eq(Nt.Wd, w1, Nt.Wd.adr{r1}, [w2, w3, w4, w5, w6, w7], [Nt.Wd.adr{r2}, Nt.Wd.adr{r3}, Nt.Wd.adr{r4}, Nt.Wd.adr{r5}, Nt.Wd.adr{r6}, Nt.Wd.nil{}], e1,
-                      St.con.eq(Nt.Wd, w2, Nt.Wd.adr{r2}, [w3, w4, w5, w6, w7], [Nt.Wd.adr{r3}, Nt.Wd.adr{r4}, Nt.Wd.adr{r5}, Nt.Wd.adr{r6}, Nt.Wd.nil{}], e2,
-                        St.con.eq(Nt.Wd, w3, Nt.Wd.adr{r3}, [w4, w5, w6, w7], [Nt.Wd.adr{r4}, Nt.Wd.adr{r5}, Nt.Wd.adr{r6}, Nt.Wd.nil{}], e3,
-                          St.con.eq(Nt.Wd, w4, Nt.Wd.adr{r4}, [w5, w6, w7], [Nt.Wd.adr{r5}, Nt.Wd.adr{r6}, Nt.Wd.nil{}], e4,
-                            St.con.eq(Nt.Wd, w5, Nt.Wd.adr{r5}, [w6, w7], [Nt.Wd.adr{r6}, Nt.Wd.nil{}], e5,
-                              St.con.eq(Nt.Wd, w6, Nt.Wd.adr{r6}, [w7], [Nt.Wd.nil{}], e6,
-                                St.con.eq(Nt.Wd, w7, Nt.Wd.nil{}, Nil{}, Nil{}, St.wd.nil.of(w7, h7), {==}))))))))) :
-                  {Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(_, pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool};
-                book.labs.at(r0, r1, r2, r3, r4, r5, r6, y, ds, pages, a, b, c, d, lim, few, ea, hadd, hlt, hmul)))))))))
-
-def book.labs.regs(xs: List<&2, Nt.Wd>, +y: Rt.Layout, +ds: List<&2, Bk.Def>, +pages: U32,
-  +a: U32, +b: U32, +c: U32, +d: U32, +lim: U32,
-  +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(b)) == True{} : Bool},
-  +ea: {U32.to_nat(a) == 8264n : Nat},
-  +hadd: {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(c) : Nat},
-  +hlt: {U32.is_lt(c, d) == True{} : Bool},
-  +hmul: {Nat.mul(4n, U32.to_nat(lim)) == U32.to_nat(d) : Nat},
-  +h: {St.Regs.ok(xs) == True{} : Bool}) ->
-  {Labels.fit.at(Lk.Labels.of(
-    Con{Cd.Out.body(Lk.Boot.out.of(xs, pages), Lk.Fn.boot(), 0n),
-    Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-      Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lb.Labels.none()), lim) == True{} : Bool}:
-  match xs:
-    case Nil{}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(Nil{}, pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
-    case Con{w0, Nil{}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
-    case Con{w0, Con{w1, Nil{}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
-    case Con{w0, Con{w1, Con{w2, Nil{}}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
-    case Con{w0, Con{w1, Con{w2, Con{w3, Nil{}}}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
-    case Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, Nil{}}}}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3, w4], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
-    case Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, Con{w5, Nil{}}}}}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3, w4, w5], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
-    case Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, Con{w5, Con{w6, Nil{}}}}}}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of([w0, w1, w2, w3, w4, w5, w6], pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
-    case Con{+w0, Con{+w1, Con{+w2, Con{+w3, Con{+w4, Con{+w5, Con{+w6, Con{+w7, Nil{}}}}}}}}}:
-      +p1 = K.and.r(St.Wd.is_adr(w0), Bool.and(St.Wd.is_adr(w1), Bool.and(St.Wd.is_adr(w2), Bool.and(St.Wd.is_adr(w3), Bool.and(St.Wd.is_adr(w4), Bool.and(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7))))))), h)
-      +p2 = K.and.r(St.Wd.is_adr(w1), Bool.and(St.Wd.is_adr(w2), Bool.and(St.Wd.is_adr(w3), Bool.and(St.Wd.is_adr(w4), Bool.and(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7)))))), p1)
-      +p3 = K.and.r(St.Wd.is_adr(w2), Bool.and(St.Wd.is_adr(w3), Bool.and(St.Wd.is_adr(w4), Bool.and(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7))))), p2)
-      +p4 = K.and.r(St.Wd.is_adr(w3), Bool.and(St.Wd.is_adr(w4), Bool.and(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7)))), p3)
-      +p5 = K.and.r(St.Wd.is_adr(w4), Bool.and(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7))), p4)
-      +p6 = K.and.r(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7)), p5)
-      book.labs.step(w0, w1, w2, w3, w4, w5, w6, w7, y, ds, pages, a, b, c, d, lim, few, ea, hadd, hlt, hmul,
-        K.and.l(St.Wd.is_adr(w0), Bool.and(St.Wd.is_adr(w1), Bool.and(St.Wd.is_adr(w2), Bool.and(St.Wd.is_adr(w3), Bool.and(St.Wd.is_adr(w4), Bool.and(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7))))))), h),
-        K.and.l(St.Wd.is_adr(w1), Bool.and(St.Wd.is_adr(w2), Bool.and(St.Wd.is_adr(w3), Bool.and(St.Wd.is_adr(w4), Bool.and(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7)))))), p1),
-        K.and.l(St.Wd.is_adr(w2), Bool.and(St.Wd.is_adr(w3), Bool.and(St.Wd.is_adr(w4), Bool.and(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7))))), p2),
-        K.and.l(St.Wd.is_adr(w3), Bool.and(St.Wd.is_adr(w4), Bool.and(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7)))), p3),
-        K.and.l(St.Wd.is_adr(w4), Bool.and(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7))), p4),
-        K.and.l(St.Wd.is_adr(w5), Bool.and(St.Wd.is_adr(w6), St.Wd.is_nil(w7)), p5),
-        K.and.l(St.Wd.is_adr(w6), St.Wd.is_nil(w7), p6),
-        K.and.r(St.Wd.is_adr(w6), St.Wd.is_nil(w7), p6))
-    case Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, Con{w5, Con{w6, Con{w7, Con{w8, rest}}}}}}}}}:
-      K.ff({Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, Con{w5, Con{w6, Con{w7, Con{w8, rest}}}}}}}}}, pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none()), lim) == True{} : Bool}, h)
-
-# FACT: any plain-code book with at most 33546167 nodes fits under 2^23 colliding labels (for any boot pages)
-def plain.labs.book(+ds: List<&2, Bk.Def>, +pages: U32,
-  +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(33546167)) == True{} : Bool}) ->
-  {Lk.Labels.fit(Lk.Labels.of(
-    Con{Cd.Out.body(Lk.Boot.out.of(Rp.Start.regs(), pages), Lk.Fn.boot(), 0n),
-    Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-      Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lb.Labels.none())) == True{} : Bool}:
-  +all : List<&2, Cd.Body> = Con{Cd.Out.body(Lk.Boot.out.of(Rp.Start.regs(), pages), Lk.Fn.boot(), 0n),
-    Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-      Sb.Book.bodies.of(Rt.Runtime.funs.of(Rt.Layout.main()), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}
-  %Equal.sym(List<&2, Nt.Fun>, Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), Se.runtime.eq()) :
-    {Lk.Labels.fit(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(Rp.Start.regs(), pages), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Sb.Book.bodies.of(_, Bd.Defs.of(ds), Bd.Known.of(0n, ds))}}, Lb.Labels.none())) == True{} : Bool}
-  labels.fit.eq(Lk.Labels.of(all, Lb.Labels.none()), 8388608, {==},
-    book.labs.regs(Rp.Start.regs(), Rt.Layout.main(), ds, pages, 8264, 33546167, 33554431, 33554432, 8388608, few, {==},
-      add.lit(8264, 33546167, 33554431, {==}, {==}), {==}, mul.lit(4n, 8388608, 33554432, {==}, {==}), {==}))
-
-# FACT: Labels.fit for the exact linked body list of plain-code compilation
-def plain.labs.fit(+ds: List<&2, Bk.Def>,
-  +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(33546167)) == True{} : Bool}) ->
-  {Lk.Labels.fit(Lk.Labels.of(
-    Con{Cd.Out.body(Lk.Boot.out.of(Rp.Start.regs(), Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), 8n)))), Lk.Fn.boot(), 0n),
-    Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-      Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds))}},
-    Lb.Labels.none())) == True{} : Bool}:
-  plain.labs.book(ds, Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), 8n))), few)

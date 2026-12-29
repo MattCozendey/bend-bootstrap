@@ -4,7 +4,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Shader/proofs/meaning.bend as Me
-import ../../shared/word.bend as Wo
+import ../../../shared/word.bend as Wo
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/operand.bend as O

@@ -5,15 +5,12 @@ import ../../../../Shared/proofs/word.bend as Wd
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as Su
-import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Shared/proofs/eight.bend as Ei
 import ../../Model/shared/memory.bend as Mm
 import ../../Model/shared/shared/tree.bend as Tr
-import ../../Model/shared/shared/proofs/tree.bend as Tp
 import ../../../../Book/impl.bend as Bk
-import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
-import ../../shared/word.bend as Wo
+import ../../../shared/word.bend as Wo
 import ../../Shader/proofs/lane.bend as L
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
@@ -37,7 +34,6 @@ import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ./rel.bend as Re
-import ./decode.bend as De
 import ./state.bend as St
 import ./frames.bend as Fr
 import ./block.bend as Bl
@@ -222,11 +218,6 @@ def r5.put.ctl(+m: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers,
     W.puts.other(m, 0, St.At(k), l0, h0, m2, 0, 5, p, St.apart.at.lh(0, k, 2n, hk, {==}), St.apart.at.hh(0, k, 2n, hk, {==}, ne2)), r5)
 
 def re.lo.k(n: Re.Nums, +x: U32, +h: Cd.Word32) -> {Re.Lo(n, Cd.Ref.const{Cd.Word32.k{x}, h}) == x : U32}:
-  match n:
-    case Re.Nums{_, _}:
-      {==}
-
-def re.hi.k(n: Re.Nums, +l: Cd.Word32, +x: U32) -> {Re.Hi(n, Cd.Ref.const{l, Cd.Word32.k{x}}) == x : U32}:
   match n:
     case Re.Nums{_, _}:
       {==}

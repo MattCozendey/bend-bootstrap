@@ -5,16 +5,12 @@ import ../../../../Shared/proofs/word.bend as W
 import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
-import ../../../../Shared/proofs/sums.bend as U
 import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Shared/proofs/limits.bend as Lm
 import ../../../../Shared/proofs/shift.bend as Sh
-import ../../../../Shared/proofs/u32.bend as U321
 import ../../Model/shared/memory.bend as Mm
-import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
-import ../../Shader/proofs/meaning.bend as Me
-import ../../shared/word.bend as Wo
+import ../../../shared/word.bend as Wo
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/words.bend as Mw
@@ -111,13 +107,6 @@ def BoolLabels(n: Re.Nums) -> Data:
     case Re.Nums{_, ls}:
       K.P2({Lk.Label.of(Nt.Name.bool(False{}), ls) == 64 : U32},
            {Lk.Label.of(Nt.Name.bool(True{}), ls) == 65 : U32})
-
-def bool.label(+n: Re.Nums, b: Bool, hb: BoolLabels(n)) -> Re.Label(n, Nt.Name.bool(b)):
-  match n b hb:
-    case Re.Nums{_, _} False{} Tuple{hf, _}:
-      (64, (hf, ({==}, {==})))
-    case Re.Nums{_, _} True{} Tuple{_, ht}:
-      (65, (ht, ({==}, {==})))
 
 # Re.Is and Nt.Op.fit helpers
 # ---------------------------
@@ -613,7 +602,3 @@ def high.word.succ(c: Nat, h: {Nat.is_lt(c, 32n) == True{} : Bool}) ->
     case 32n++p:
       lt.zero(p, {U32.add(Wo.High(Wo.Kind.word(32n+p), 16), 128) == Wo.High(Wo.Kind.word(33n+p), 16) : U32}, h)
 
-def high.word.pred(+c: Nat, h: {Nat.is_lt(c, 32n) == True{} : Bool}) ->
-  {U32.add(Wo.High(Wo.Kind.word(1n+c), 16), 4294967168) == Wo.High(Wo.Kind.word(c), 16) : U32}:
-  %high.word.succ(c, h) : {U32.add(_, 4294967168) == Wo.High(Wo.Kind.word(c), 16) : U32}
-  Gr.eq([], [Wo.High(Wo.Kind.word(c), 16)], Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{128}}, Gr.G.k{4294967168}}, Gr.G.v{0n}, {==})

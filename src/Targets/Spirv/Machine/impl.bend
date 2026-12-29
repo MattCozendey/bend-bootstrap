@@ -1,7 +1,7 @@
 import Base
 import ../../../Shared/f32.bend as F32
 import ../Shader/impl.bend as Sh
-import ../shared/word.bend as Wo
+import ../../shared/word.bend as Wo
 
 # The machine
 # ===========

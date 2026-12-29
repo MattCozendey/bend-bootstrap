@@ -5,7 +5,7 @@ import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Build/program.bend as Bp
 import ../../../../Compiler/Build/proofs/fun_names.bend as Fun
-import ../../shared/word.bend as Wo
+import ../../../shared/word.bend as Wo
 import ../../Machine/impl.bend as Ma
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Sb

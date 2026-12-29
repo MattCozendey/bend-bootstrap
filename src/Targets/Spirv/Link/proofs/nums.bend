@@ -35,14 +35,6 @@ def u32.lt.to_nat(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {N
   %Na.lt.to(a, b) : {_ == True{} : Bool}
   h
 
-def nat.lt.u32(+a: U32, +b: U32, h: {Nat.is_lt(U32.to_nat(a), U32.to_nat(b)) == True{} : Bool}) -> {U32.is_lt(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, U32.is_lt(a, b), Nat.is_lt(U32.to_nat(a), U32.to_nat(b)), Na.lt.to(a, b)) : {_ == True{} : Bool}
-  h
-
-def u32.lt.trans(+a: U32, +b: U32, +c: U32, h1: {U32.is_lt(a, b) == True{} : Bool}, h2: {U32.is_lt(b, c) == True{} : Bool}) -> {U32.is_lt(a, c) == True{} : Bool}:
-  nat.lt.u32(a, c, K.lt.le.lt(U32.to_nat(a), U32.to_nat(b), U32.to_nat(c),
-    u32.lt.to_nat(a, b, h1), K.lt.weak(U32.to_nat(b), U32.to_nat(c), u32.lt.to_nat(b, c, h2))))
-
 def or.f.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
   match a:
     case True{}:

@@ -48,57 +48,10 @@ import ../Build/proofs/plain_code.bend as Bc
 import ../Build/proofs/plain_frames.bend as Bf
 import ../spec.bend as Sp
 import ../../shared/target.bend as T
+import ../../shared/proofs/build.bend as Sbu
+import ../../shared/proofs/modules.bend as Smo
 import ./modules.bend as Mo
 import ./build.bend as Bu
-
-# Books of a compile
-# ------------------
-
-def lt.to(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> Li.Le(1n+a, b):
-  match a b:
-    case 0n 0n:
-      K.ff(Li.Le(1n, 0n), h)
-    case 1n+p 0n:
-      K.ff(Li.Le(2n+p, 0n), h)
-    case 0n 1n+q:
-      Li.le.zero(q)
-    case 1n+p 1n+q:
-      lt.to(p, q, h)
-
-def lt.of(a: Nat, b: Nat, h: Li.Le(1n+a, b)) -> {Nat.is_lt(a, b) == True{} : Bool}:
-  match a b:
-    case 0n 0n:
-      K.ff({Nat.is_lt(0n, 0n) == True{} : Bool}, h)
-    case 1n+p 0n:
-      K.ff({Nat.is_lt(1n+p, 0n) == True{} : Bool}, h)
-    case 0n 1n+_:
-      {==}
-    case 1n+p 1n+q:
-      lt.of(p, q, h)
-
-def lt.not(+a: Nat, +b: Nat, +l: Nat, h: Li.Le(Nat.mul(2n, a), l), g: Li.Le(1n+l, Nat.add(b, b)), t: Li.Le(1n+a, b) | Li.Le(1n+b, 1n+a)) -> Li.Le(1n+a, b):
-  match t:
-    case Inl{e}:
-      e
-    case Inr{+e}:
-      Ar.no.less(Nat.add(b, b), Li.Le(1n+a, b),
-        Li.lin([a, b, l], [Li.Hy{2n, Li.Ex.v{1n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}}],
-          Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}, {==}, (e, (h, (g, {==})))))
-
-def half.lt(+a: Nat, +l: Nat, +b: Nat, +c: Nat, +h: Li.Le(Nat.mul(2n, a), l), g: {Nat.is_lt(l, c) == True{} : Bool}, +e: {Nat.add(b, b) == c : Nat}) -> {Nat.is_lt(a, b) == True{} : Bool}:
-  lt.of(a, b, lt.not(a, b, l, h, (%Equal.sym(Nat, Nat.add(b, b), c, e) : Li.Le(1n+l, _); lt.to(l, c, g) : Li.Le(1n+l, Nat.add(b, b))), Ar.total(1n+a, b)))
-
-def twice() -> {Nat.add(U32.to_nat(33554432), U32.to_nat(33554432)) == U32.to_nat(67108864) : Nat}:
-  Equal.trans(Nat, Nat.add(U32.to_nat(33554432), U32.to_nat(33554432)), U32.to_nat(U32.add(33554432, 33554432)), U32.to_nat(67108864), Nm.lit.add(33554432, 33554432, {==}),
-    Equal.cong(U32, Nat, u => U32.to_nat(u), U32.add(33554432, 33554432), 67108864, {==}))
-
-def small(+p: Mo.Bytes(), +ds: List<&2, Bk.Def>, read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}) ->
-  {Nat.is_lt(Pr.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}:
-  half.lt(Pr.Book.nodes(ds), List.length(&2, Word(8n), p), U32.to_nat(33554432), U32.to_nat(67108864), Rd.book.nodes(p, ds, read), Rd.few.yes(p, few), twice())
-
-def ok(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs), +small: {Nat.is_lt(Pr.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}) ->
-  {Fs.Prog.is_ok(Pr.Book.prog(n, ds, hs)) == True{} : Bool}:
-  Pr.prog.is_ok(n, ds, small, hs, hs.ok)
 
 # Frames bound when most == Locals.few() (65536)
 # ----------------------------------------------
@@ -420,38 +373,23 @@ def right.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: 
           Mo.status.right(True{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(True{})), Spb.program.status(True{}), None{}),
           f, i, rs, d, tr, h)
     case True{} Some{+ds}:
-      +s = small(p, ds, g, e)
+      +s = Sbu.small(p, ds, g, e)
       +f => +i => +rs => +d => +tr => h =>
         Bu.case.book(w => Mo.Right(w, Some{ds}), n, ds,
-          m => hs => hok => most => w => made => lim => Mo.right.prog(m, ds, hs, hok, ok(m, ds, hs, hok, s), most, w, made),
+          m => hs => hok => most => w => made => lim => Mo.right.prog(m, ds, hs, hok, Sbu.ok(m, ds, hs, hok, s), most, w, made),
           no => Mo.status.right(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{}), Some{ds}),
           f, i, rs, d, tr, h)
 
 # A book of 2^26 bytes, or without a program
 # ------------------------------------------
 
-def gives.none(-X: Type, ns: List<&2, Nat>, +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +tr: Sn.Session.Trace,
-  h: {Sn.Session.gives.of(None{}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> X:
-  match ns:
-    case Nil{}:
-      Wk.none.some(Sn.Session.Trace, X, tr, h)
-    case Con{_, _}:
-      Wk.none.some(Sn.Session.Trace, X, tr, h)
-
-def size.over(+a: U32, +c: U32, +l: Nat, +s: Nat, lt: {U32.is_lt(a, c) == True{} : Bool},
-  many: {Nat.is_le(U32.to_nat(c), l) == True{} : Bool}, size: {Nat.is_le(l, s) == True{} : Bool}) -> Li.Le(1n+U32.to_nat(a), s):
-  Si.le.trans(1n+U32.to_nat(a), U32.to_nat(c), s, lt.to(U32.to_nat(a), U32.to_nat(c), Nm.lit.lt(a, c, lt)), Si.le.trans(U32.to_nat(c), l, s, many, size))
-
 def big.size(+p: Mo.Bytes(), +ds: List<&2, Bk.Def>, read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, many: {Bd.Bytes.are_few(p, 0) == False{} : Bool}) ->
   Li.Le(1n+U32.to_nat(4186111), Pg.Form.size.defs(ds)):
-  size.over(4186111, 67108864, List.length(&2, Word(8n), p), Pg.Form.size.defs(ds), {==}, Rd.few.no(p, many), Rd.book.size(p, ds, read))
-
-def some.none(-w: Mo.Bytes(), +m: Maybe<&2, List<&2, Word(8n)>>, a: {m == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, b: {m == None{} : Maybe<&2, List<&2, Word(8n)>>}, -X: Type) -> X:
-  Wk.none.some(List<&2, Word(8n)>, X, w, (%b : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; a : {None{} == Some{w} : Maybe<&2, List<&2, Word(8n)>>}))
+  Sbu.size.over(4186111, 67108864, List.length(&2, Word(8n), p), Pg.Form.size.defs(ds), {==}, Rd.few.no(p, many), Rd.book.size(p, ds, read))
 
 def holds.none(-w: Mo.Bytes()) -> Mo.Holds(w, None{}):
   +i => +rs => +ns => +tr => +m => +k => h => +big =>
-    gives.none(Mo.Kept(w, i, rs, tr, m, k), ns, i, rs, tr, h)
+    Sbu.gives.none(Mo.Kept(w, i, rs, tr, m, k), ns, i, rs, tr, h)
 
 def holds.large(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, +size: Li.Le(1n+U32.to_nat(4186111), Pg.Form.size.defs(ds))) -> Mo.Holds(w, Some{ds}):
   +i => +rs => +ns => +tr => +m => +k => h => +big =>
@@ -464,23 +402,12 @@ def holds.many(-w: Mo.Bytes(), +p: Mo.Bytes(), r: Maybe<List<&2, Bk.Def>>, many:
     case Some{+ds}:
       holds.large(w, ds, big.size(p, ds, g, many))
 
-def none.there(+m: Maybe<&2, List<&2, Word(8n)>>, no: {m == None{} : Maybe<&2, List<&2, Word(8n)>>}, h: &u: List<&2, Word(8n)> -> {m == Some{u} : Maybe<&2, List<&2, Word(8n)>>}) -> Empty:
-  (u, e) = h
-  some.none(u, m, e, no, Empty)
-
 def quick.size(+ds: List<&2, Bk.Def>, no: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == None{} : Maybe<&2, List<&2, Word(8n)>>},
   few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(4186111)) == True{} : Bool}) -> Empty:
-  none.there(Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()), no, Spb.program.plain(ds, few))
-
-def quick.of(-X: Type, +s: Nat, +a: Nat, t: Li.Le(s, a) | Li.Le(1n+a, s), few: @h: {Nat.is_le(s, a) == True{} : Bool} -> Empty, large: @+h: Li.Le(1n+a, s) -> X) -> X:
-  match t:
-    case Inl{h}:
-      Empty.absurd(X, few(h))
-    case Inr{+h}:
-      large(h)
+  Sbu.none.there(Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()), no, Spb.program.plain(ds, few))
 
 def holds.quick(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, no: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == None{} : Maybe<&2, List<&2, Word(8n)>>}) -> Mo.Holds(w, Some{ds}):
-  quick.of(Mo.Holds(w, Some{ds}), Pg.Form.size.defs(ds), U32.to_nat(4186111), Ar.total(Pg.Form.size.defs(ds), U32.to_nat(4186111)), quick.size(ds, no), h => holds.large(w, ds, h))
+  Sbu.quick.of(Mo.Holds(w, Some{ds}), Pg.Form.size.defs(ds), U32.to_nat(4186111), Ar.total(Pg.Form.size.defs(ds), U32.to_nat(4186111)), quick.size(ds, no), h => holds.large(w, ds, h))
 
 def source.bytes.bodies(+c: Rp.Source, +most: U32, +w: Mo.Bytes(),
   h: {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) ->
@@ -543,7 +470,7 @@ def frames.fit.case(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.
 
 def fine.none(-w: Mo.Bytes()) -> Mo.Fine(w, None{}):
   +i => +rs => +ns => +tr => +m => +k => h =>
-    gives.none(Mo.Kinds(w, i, rs, tr, m, k), ns, i, rs, tr, h)
+    Sbu.gives.none(Mo.Kinds(w, i, rs, tr, m, k), ns, i, rs, tr, h)
 
 def fine.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {Bd.Bytes.are_few(p, 0) == few : Bool}, g: {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>}) ->
   Mo.Fine(Sb.Bytes.build.of(Lk.Box{}, Bd.Own{}, few, n, r), r):
@@ -557,10 +484,10 @@ def fine.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {
       +i => +rs => +ns => +tr => +m => +k => h =>
         Bu.case.none(w => Mo.Fine(w, None{}), n, fine.none(Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(True{}))), i, rs, ns, tr, m, k, h)
     case True{} Some{+ds}:
-      +s = small(p, ds, g, e)
+      +s = Sbu.small(p, ds, g, e)
       +i => +rs => +ns => +tr => +m => +k => h =>
         Bu.case.book(w => Mo.Fine(w, Some{ds}), n, ds,
-          m0 => hs => hok => most => w => made => lim => Mo.fine.prog(m0, ds, hs, hok, ok(m0, ds, hs, hok, s), most, w, made),
+          m0 => hs => hok => most => w => made => lim => Mo.fine.prog(m0, ds, hs, hok, Sbu.ok(m0, ds, hs, hok, s), most, w, made),
           no => Mo.status.fine(Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{}), Some{ds}),
           i, rs, ns, tr, m, k, h)
 
@@ -572,11 +499,11 @@ def holds.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: 
     case True{} None{}:
       +i => +rs => +ns => +tr => +m => +k => h => +big => holds.none(Sb.Bytes.build.of(Lk.Box{}, Bd.Own{}, True{}, n, None{}), i, rs, ns, tr, m, k, h, big)
     case True{} Some{+ds}:
-      +s = small(p, ds, g, e)
+      +s = Sbu.small(p, ds, g, e)
       +i => +rs => +ns => +tr => +m => +k => h => +big =>
         Bu.case.book(w => Mo.Holds(w, Some{ds}), n, ds,
           m0 => hs => hok => most => w => made => lim =>
-            Mo.holds.prog(m0, ds, hs, hok, ok(m0, ds, hs, hok, s), most, w, made,
+            Mo.holds.prog(m0, ds, hs, hok, Sbu.ok(m0, ds, hs, hok, s), most, w, made,
               m1 => l1 => b1 => frames.fit.case(m0, ds, hs, hok, most, w, made, lim, m1, l1, b1)),
           no => holds.quick(Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), ds, no),
           i, rs, ns, tr, m, k, h, big)
@@ -584,7 +511,7 @@ def holds.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: 
 def inside.prog.of(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +most: U32, +w: Mo.Bytes(),
   +made: {Ls.Source.bytes(Ss.Prog.source(p), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
   safe: @+i: Mo.Bytes() -> @+rs: List<&2, Mo.Bytes()> -> Fs.Safe(p, i, rs)) -> Mo.Inside(w):
-  Mo.inside.of(Ss.Prog.source(p), most, w, made, Mo.valid(p, ok),
+  Mo.inside.of(Ss.Prog.source(p), most, w, made, Smo.valid(p, ok),
     i => rs => m => f0 => oks => Ss.a_run_is_never_wrong(p, ok, i, rs, safe(i, rs), f0, Ls.Pages(m), Mo.pages.fit(m), oks))
 
 def inside.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs),
@@ -606,21 +533,15 @@ def inside.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e:
           Mo.status.inside(True{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(True{})), Spb.program.status(True{})),
           f, i, rs, d)
     case True{} Some{+ds}:
-      +s = small(p, ds, g, e)
+      +s = Sbu.small(p, ds, g, e)
       +f => +i => +rs => +d =>
         Bu.case.book(w => Mo.Inside(w), n, ds,
-          m0 => hs => hok => most => w => made => lim => inside.prog(m0, ds, hs, hok, ok(m0, ds, hs, hok, s), most, w, made),
+          m0 => hs => hok => most => w => made => lim => inside.prog(m0, ds, hs, hok, Sbu.ok(m0, ds, hs, hok, s), most, w, made),
           no => Mo.status.inside(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{})),
           f, i, rs, d)
 
 # The law
 # -------
-
-def big.as(-a: Nat, -b: Nat, -y1: Nat, -y2: Nat, ea: {a == b : Nat}, ey: {y1 == y2 : Nat},
-  h: {Nat.is_le(a, y1) == True{} : Bool}) -> {Nat.is_le(b, y2) == True{} : Bool}:
-  %ea : {Nat.is_le(_, y2) == True{} : Bool}
-  %ey : {Nat.is_le(a, _) == True{} : Bool}
-  h
 
 def mem.eq(+m: Word(64n)) -> {Sv.Spirv.memory(m) == Nat.mul(65536n, Ls.Pages(m)) : Nat}:
   Equal.cong(Nat, Nat, x => Nat.mul(65536n, x), Nat.min(Word.to_nat(64n, m), 65535n), Ls.Pages(m), {==})
@@ -650,11 +571,6 @@ def holds(+n: Nat, +p: Mo.Bytes()) -> Mo.Holds(Sb.Bytes.build(n, p), Bk.Book.rea
 def inside(+n: Nat, +p: Mo.Bytes()) -> Mo.Inside(Sb.Bytes.build(n, p)):
   %Bu.form.build(n, p) : Mo.Inside(_)
   inside.of(n, p, Bd.Bytes.are_few(p, 0), Bk.Book.read(p), {==}, {==})
-
-def gives.is(+p: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +ns: List<&2, Nat>, -t: Maybe<&2, Sn.Session.Trace>,
-  h: {Sn.Session.gives(p, i, rs, ns) == t : Maybe<&2, Sn.Session.Trace>}) ->
-  {Sn.Session.gives.of(Bk.Book.read(p), ns, i, rs) == t : Maybe<&2, Sn.Session.Trace>}:
-  h
 
 def Size.pages(s: Sp.Size) -> Word(64n):
   match s:
@@ -700,7 +616,7 @@ def fine.size(+n: Nat, +p: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>
     Either<{Sv.Spirv.run(f, Sb.Bytes.build(n, p), i, rs, d) == T.Outcome.of(tr) : Oc.Outcome}, {Sp.Outcome.is_limit(Sv.Spirv.run(f, Sb.Bytes.build(n, p), i, rs, d)) == True{} : Bool}>>:
   match m:
     case Sp.Size{+m0, +k}:
-      fine.to(Sb.Bytes.build(n, p), i, rs, tr, m0, k, fine(n, p, i, rs, ns, tr, m0, k, gives.is(p, i, rs, ns, Some{tr}, e)))
+      fine.to(Sb.Bytes.build(n, p), i, rs, tr, m0, k, fine(n, p, i, rs, ns, tr, m0, k, Sbu.gives.is(p, i, rs, ns, Some{tr}, e)))
 
 def holds.to(+w: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), +k: Word(16n),
   h: Sigma<Nat, f => @+d: Sv.Spirv.Driver -> @of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)} -> @ok: {Sv.Spirv.Driver.groups(d) == k : Word(16n)} -> @open: {Sv.Spirv.Driver.is_open(d) == True{} : Bool} ->
@@ -717,10 +633,11 @@ def holds.size(+n: Nat, +p: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()
     {Sv.Spirv.run(f, Sb.Bytes.build(n, p), i, rs, d) == T.Outcome.of(tr) : Oc.Outcome}>:
   match m:
     case Sp.Size{+m0, +k}:
-      holds.to(Sb.Bytes.build(n, p), i, rs, tr, m0, k, holds(n, p, i, rs, ns, tr, m0, k, gives.is(p, i, rs, ns, Some{tr}, e),
-        big.as(Sp.Spirv.need(p, i, rs, ns),
+      holds.to(Sb.Bytes.build(n, p), i, rs, tr, m0, k, holds(n, p, i, rs, ns, tr, m0, k, Sbu.gives.is(p, i, rs, ns, Some{tr}, e),
+        Sbu.big.as(Sp.Spirv.need(p, i, rs, ns),
           Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Bk.Book.read(p)), Sn.Session.largest.of(Bk.Book.read(p), ns, i, rs))), 16777216n), Nat.mul(960n, Pg.Program.size.of(Bk.Book.read(p)))),
-          Sv.Spirv.memory(m0), Nat.mul(65536n, Ls.Pages(m0)), need.eq(p, i, rs, ns), mem.eq(m0), big)))
+          Nat.mul(65536n, Ls.Pages(m0)), need.eq(p, i, rs, ns),
+          (%mem.eq(m0) : {Nat.is_le(Sp.Spirv.need(p, i, rs, ns), _) == True{} : Bool}; big))))
 
 def Sp.right(n, p):
   (+f => +i => +rs => +d => +tr => e => right(n, p, f, i, rs, d, tr, e),

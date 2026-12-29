@@ -7,15 +7,12 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/nat.bend as Na
-import ../../../../Shared/proofs/double.bend as Do
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
-import ../../../../Compiler/Names/impl.bend as Nm
-import ../../../../Compiler/Names/proof.bend as Nmp
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Shader/proofs/lane.bend as L
 import ../../Shader/proofs/meaning.bend as Me
-import ../../shared/word.bend as Wo
+import ../../../shared/word.bend as Wo
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/operand.bend as O
@@ -34,7 +31,6 @@ import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/live.bend as Lv
 import ../../Machine/proofs/host/low.bend as Lo
-import ../../Machine/proofs/host/rest.bend as Hr
 import ../../Machine/proofs/host/over.bend as Ov
 import ../../Machine/proofs/host/act.bend as Ac
 import ../../Machine/proofs/host/awake.bend as Aw
@@ -790,16 +786,6 @@ def same_mem.s1(+sp: Nat, +top: Nat, +bank: Bool, +m: Mm.Buffers, +m2: Mm.Buffer
   sm: SameMem(sp, top, bank, m, m2)) -> Same1(m, m2):
   (s1, _) = sm
   s1
-
-def same_mem.buf2(+sp: Nat, +top: Nat, +bank: Bool, +m: Mm.Buffers, +m2: Mm.Buffers,
-  sm: SameMem(sp, top, bank, m, m2)) -> Same2(m, m2):
-  (_, (s2, _)) = sm
-  s2
-
-def same_mem.read5(+sp: Nat, +top: Nat, +bank: Bool, +m: Mm.Buffers, +m2: Mm.Buffers,
-  sm: SameMem(sp, top, bank, m, m2)) -> {Me.Read(m2, 0, 5) == Me.Read(m, 0, 5) : Maybe<&2, U32>}:
-  (_, (_, (r5, _))) = sm
-  r5
 
 def same_mem.alt(+sp: Nat, +top: Nat, +bank: Bool, +m: Mm.Buffers, +m2: Mm.Buffers,
   sm: SameMem(sp, top, bank, m, m2)) -> KeepBelow(top, m, m2, Fr.Alt(sp, top, bank)):
@@ -3107,36 +3093,6 @@ def put_exact.seq.put(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List
   put_exact.seq.put.of(n, top, two, s, vs, cs, bank, w, d, t, r1, r2, o, b1, b2, c, k1, m, m1, pc, acc, gs, xs, qs, most,
     hk1, s3_1, s1_1, sr_1, ko_1, f2(k1)(m1)(kc1)(s3_1)(same_mem.s1(List.length(&2, Fr.Saved, cs), top, bank, m, m1, s1_1))(sr_1)(ko_1)(hi1)(hh1)(hbr1)(at1))
 
-def put.seq.temp(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +uw: Nt.Wd, +w: Nt.Wd, +u: Nat, +d: Nat, +t: Nat, +p: Cd.Out, +r: Cd.Out, +o: Cd.Out, +b1: Nat, +b2: Nat,
-  +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hle: Li.Le(t, u),
-  p1: PutRes(n, top, two, s, vs, cs, bank, uw, u, u, p, o, b1, c, m, pc, acc, gs, xs, qs, most),
-  f2: @+k1: Nat -> @+m1: Mm.Buffers -> @+kc1: U32 ->
-    Bl.Same3(m, m1) -> Same1(m, m1) -> SameRegs(m, m1) -> KeepBelow(u, m, m1, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)) ->
-    Sp.Inv(n, top, two, s, vs, cs, bank, m1) ->
-    St.Has(n, uw, m1, 0, Nat.add(u, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank))) ->
-    Bl.Block(Out.xs(p), n, m1, JumpTarget(pc, Cd.Out.count(o), Cd.Out.count(p)), kc1) ->
-    Aw.At(Md.Steps(k1, c, most), m1, JumpTarget(pc, Cd.Out.count(o), Cd.Out.count(p)), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs, xs, qs) ->
-    PutRes(n, top, two, s, vs, cs, bank, w, d, t, r, p, b2, Md.Steps(k1, c, most), m1, JumpTarget(pc, Cd.Out.count(o), Cd.Out.count(p)), acc, gs, xs, qs, most)) ->
-  PutRes(n, top, two, s, vs, cs, bank, w, d, t, r, o, Nat.add(b1, b2), c, m, pc, acc, gs, xs, qs, most):
-  (+k1, q1) = p1
-  (+m1, q2) = q1
-  (+kc1, q3) = q2
-  (+hk1, q4) = q3
-  (+s3_1, q5) = q4
-  (+s1_1, q6) = q5
-  (+sr_1, q7) = q6
-  (+ko_1, q8) = q7
-  (hi1, q9) = q8
-  (hhas1, q10) = q9
-  (hbp1, at1) = q10
-  +fp = Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)
-  +kb_u = keep.other.to.below(u, u, m, m1, fp, K.le.refl(u), ko_1)
-  +ko_td = keep.below.to.other(t, d, m, m1, fp, keep.below.mono(t, u, m, m1, fp, hle, kb_u))
-  put_exact.seq.put.of(n, top, two, s, vs, cs, bank, w, d, t, p, r, o, b1, b2, c, k1, m, m1, pc, acc, gs, xs, qs, most,
-    hk1, s3_1, s1_1, sr_1, ko_td, f2(k1)(m1)(kc1)(s3_1)(same_mem.s1(List.length(&2, Fr.Saved, cs), top, bank, m, m1, s1_1))(sr_1)(kb_u)(hi1)(hhas1)(hbp1)(at1))
-
 def jump.then.put(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +d: Nat, +t: Nat, +o1: Cd.Out, +r: Cd.Out, +o: Cd.Out, +b1: Nat, +b2: Nat,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
@@ -3667,43 +3623,10 @@ def high.add16(+k: U32) -> {Wo.High(k, 16) == U32.add(U32.shln(k, 7n), 16) : U32
           Wd.adc.cat(7n, 25n, Word.zero(7n), fl, kl, Word.zero(25n), False{}, False{}),
           Equal.cong(Word(25n), Word(32n), w => Wd.cat(7n, 25n, fl, w), Word.adc(25n, kl, Word.zero(25n), False{}, False{}), kl, Wd.adc.zero(25n, kl))))))
 
-def ptr.flags.fits7.du(dd: Bool, u: Bool, +m: Nat,
-  h0: {N.fits(7n, U32.to_nat(Cd.Ptr.flags(False{}, False{}, m))) == True{} : Bool},
-  h1: {N.fits(7n, U32.to_nat(Cd.Ptr.flags(False{}, True{}, m))) == True{} : Bool},
-  h2: {N.fits(7n, U32.to_nat(Cd.Ptr.flags(True{}, False{}, m))) == True{} : Bool},
-  h3: {N.fits(7n, U32.to_nat(Cd.Ptr.flags(True{}, True{}, m))) == True{} : Bool}) ->
-  {N.fits(7n, U32.to_nat(Cd.Ptr.flags(dd, u, m))) == True{} : Bool}:
-  match dd u:
-    case False{} False{}: h0
-    case False{} True{}: h1
-    case True{} False{}: h2
-    case True{} True{}: h3
-
 def lt.zero.false(p: Nat) -> {Nat.is_lt(p, 0n) == False{} : Bool}:
   match p:
     case 0n: {==}
     case 1n+_: {==}
-
-def ptr.flags.fits7.m(+dd: Bool, +u: Bool, m: Nat, +hm: {Nat.is_lt(m, 16n) == True{} : Bool}) ->
-  {N.fits(7n, U32.to_nat(Cd.Ptr.flags(dd, u, m))) == True{} : Bool}:
-  match m hm:
-    case 0n _: ptr.flags.fits7.du(dd, u, 0n, {==}, {==}, {==}, {==})
-    case 1n _: ptr.flags.fits7.du(dd, u, 1n, {==}, {==}, {==}, {==})
-    case 2n _: ptr.flags.fits7.du(dd, u, 2n, {==}, {==}, {==}, {==})
-    case 3n _: ptr.flags.fits7.du(dd, u, 3n, {==}, {==}, {==}, {==})
-    case 4n _: ptr.flags.fits7.du(dd, u, 4n, {==}, {==}, {==}, {==})
-    case 5n _: ptr.flags.fits7.du(dd, u, 5n, {==}, {==}, {==}, {==})
-    case 6n _: ptr.flags.fits7.du(dd, u, 6n, {==}, {==}, {==}, {==})
-    case 7n _: ptr.flags.fits7.du(dd, u, 7n, {==}, {==}, {==}, {==})
-    case 8n _: ptr.flags.fits7.du(dd, u, 8n, {==}, {==}, {==}, {==})
-    case 9n _: ptr.flags.fits7.du(dd, u, 9n, {==}, {==}, {==}, {==})
-    case 10n _: ptr.flags.fits7.du(dd, u, 10n, {==}, {==}, {==}, {==})
-    case 11n _: ptr.flags.fits7.du(dd, u, 11n, {==}, {==}, {==}, {==})
-    case 12n _: ptr.flags.fits7.du(dd, u, 12n, {==}, {==}, {==}, {==})
-    case 13n _: ptr.flags.fits7.du(dd, u, 13n, {==}, {==}, {==}, {==})
-    case 14n _: ptr.flags.fits7.du(dd, u, 14n, {==}, {==}, {==}, {==})
-    case 15n _: ptr.flags.fits7.du(dd, u, 15n, {==}, {==}, {==}, {==})
-    case 16n++p hf: K.ff({N.fits(7n, U32.to_nat(Cd.Ptr.flags(dd, u, 16n+p))) == True{} : Bool}, Equal.trans(Bool, False{}, Nat.is_lt(p, 0n), True{}, Equal.sym(Bool, Nat.is_lt(p, 0n), False{}, lt.zero.false(p)), hf))
 
 def u32.sub.zero(+x: U32) -> {U32.sub(x, 0) == x : U32}:
   match x:
@@ -4289,7 +4212,6 @@ def field.put.ptr.sp(+s0: Nt.Special, +i: Nat, +xr: Cd.Ref, +d: Nat, +r: Cd.Out,
           hgs, hvs_d, hd, hsp, nax, rbx, rmx1, rx, hl, hi1, pl, at1))
   %Equal.sym(Cd.Out, Cd.Field.put(s0, i, xr, d, r), o, heq_put) : PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, _, 6n, c, m, pc, acc, mgs, mxs, mqs, most)
   put.weaken(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, o, 4n, 6n, c, m, pc, acc, mgs, mxs, mqs, most, {==}, res4)
-
 
 # Top-level Field.put (Goal #3b)
 # ------------------------------
@@ -5234,7 +5156,6 @@ def byte.put(+xr: Cd.Ref, +yr: Cd.Ref, +d: Nat, +r: Cd.Out,
   PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most):
   byte.put.of(xr, yr, d, r, n, top, two, ws, gs, pg, cap, oks, vs, cs, bank, xw, yw, w, xl, xh, yl, yh, c, m, pc, kc, acc, mgs, mxs, mqs, most,
     hgs, hvs_d, hd, hsp, nax, nay, hcomp, rbx, rby, rmx, rmy, rx, ry, hb_run, hi, hb, at)
-
 
 # Section 6: Abstract OpTurn / TestVal witnesses, Exp.put, and Exp.need (Goal #5)
 # -------------------------------------------------------------------------------

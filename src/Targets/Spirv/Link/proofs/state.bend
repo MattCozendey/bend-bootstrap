@@ -5,7 +5,6 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ../../Model/shared/memory.bend as Mm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Shader/proofs/meaning.bend as Me
-import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/step.bend as S
 import ../../Machine/proofs/tail.bend as T
@@ -14,10 +13,8 @@ import ../../Machine/proofs/floats/linear.bend as Li
 import ../../Machine/proofs/floats/group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/low.bend as Lo
-import ../../Machine/proofs/host/over.bend as Ov
 import ../../Machine/proofs/host/awake.bend as Aw
 import ./rel.bend as Re
-import ./decode.bend as De
 
 # A state of Native in the machine's buffers
 # ==========================================
@@ -279,13 +276,6 @@ def is.low(+vs: List<&2, Lo.Low>, +n: Re.Nums, s: Nt.State, +m: Mm.Buffers, +m2:
          arrays.low(Nt.Mem.get(ws, Nt.Flat.at()), vs, n, m, m2, l, harr))))
 
 # LAW: code in buffer 3 stays as it was under Lows
-def code.low(ws: List<&2, U32>, +vs: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +l: Lo.Lows(vs, m, m2), h: De.Code(ws, m, pc)) -> De.Code(ws, m2, pc):
-  match ws h:
-    case Nil{} _:
-      Unit{}
-    case Con{+w, +rest} Tuple{a, b}:
-      (Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, pc), Me.Read(m, 3, pc), Some{w}, Lo.other(vs, m, m2, 3, pc, l, {==}), a),
-       code.low(rest, vs, m, m2, U32.add(pc, 1), l, b))
 
 # What a 64-bit write (T.Puts) preserves and updates
 # --------------------------------------------------
@@ -395,15 +385,6 @@ def is.put.ctl(+m: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers, +n:
          arrays.put.ctl(Nt.Mem.get(ws, Nt.Flat.at()), m, k, l0, h0, m2, n, p, hk, h20, ha))))
 
 # LAW: writing to buffer 0 leaves Code in buffer 3 unchanged
-def code.put.ctl(ws: List<&2, U32>, +m: Mm.Buffers, +j0: U32, +l0: U32, +h0: U32, +m2: Mm.Buffers, +pc: U32,
-  +p: W.Put(m, 0, j0, l0, h0, m2), h: De.Code(ws, m, pc)) -> De.Code(ws, m2, pc):
-  match ws h:
-    case Nil{} _:
-      Unit{}
-    case Con{+w, +rest} Tuple{a, b}:
-      (Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, pc), Me.Read(m, 3, pc), Some{w},
-        W.puts.other(m, 0, j0, l0, h0, m2, 3, pc, p, {==}, {==}), a),
-       code.put.ctl(rest, m, j0, l0, h0, m2, U32.add(pc, 1), p, b))
 
 # LAW: writing to buffer 0 at slot k >= 6 leaves Aw.Calm unchanged
 def calm.put.ctl(+m: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers, +two: U32,

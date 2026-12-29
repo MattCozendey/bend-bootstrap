@@ -1,13 +1,13 @@
 import Base
-import ../../../Book/impl.bend as Bk
-import ../../../Compiler/Native/impl.bend as Nt
+import ../../Book/impl.bend as Bk
+import ../../Compiler/Native/impl.bend as Nt
 
 # Words
 # =====
 #
-# How the machine has a word of Native in 64 bits, the low half first. The low half is a number,
-# the bits of a Word, the address of a cell in bytes, the number of a label, or the place of a
-# function in the code. The high half is 128 times the number of the word's kind, and flags: 0
+# How a target machine has a word of Native in 64 bits, the low half first. The low half is a
+# number, the bits of a Word, the address of a cell in bytes, the number of a label, or the place
+# of a function in the code. The high half is 128 times the number of the word's kind, and flags: 0
 # to 15, how many words the cell of a constructor, a pair or a list has; 16, Data; 32, a pointer;
 # 64, one owner. The word none is all 1.
 #

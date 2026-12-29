@@ -3,7 +3,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
-import ../../shared/word.bend as Wo
+import ../../../shared/word.bend as Wo
 import ../impl.bend as Ma
 import ./run.bend as R
 import ./fetch.bend as F

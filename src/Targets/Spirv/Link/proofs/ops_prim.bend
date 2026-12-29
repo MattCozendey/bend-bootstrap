@@ -18,7 +18,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
 import ../../Shader/proofs/meaning.bend as Me
-import ../../shared/word.bend as Wo
+import ../../../shared/word.bend as Wo
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/words.bend as Mw

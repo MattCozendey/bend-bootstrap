@@ -13,7 +13,6 @@ import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
 import ../../Model/shared/shared/tree.bend as Tr
 import ../../Model/shared/shared/proofs/tree.bend as Tp
-import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/program.bend as Rp
@@ -153,10 +152,6 @@ def u32.add.to(+a: U32, +b: U32, +hfit: {N.fits(32n, Nat.add(U32.to_nat(a), U32.
 def u32.le.of.nat(+a: U32, +b: U32, h: Li.Le(U32.to_nat(a), U32.to_nat(b))) -> {U32.is_le(a, b) == True{} : Bool}:
   %Equal.sym(Bool, U32.is_le(a, b), Nat.is_le(U32.to_nat(a), U32.to_nat(b)), Na.le.to(a, b)) : {_ == True{} : Bool}
   h
-
-def u32.lt.of.nat(+a: U32, +b: U32, h: Li.Le(1n+U32.to_nat(a), U32.to_nat(b))) -> {U32.is_lt(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, U32.is_lt(a, b), Nat.is_lt(U32.to_nat(a), U32.to_nat(b)), Na.lt.to(a, b)) : {_ == True{} : Bool}
-  K.le.lt(U32.to_nat(a), U32.to_nat(b), h)
 
 def u32.le.refl(+a: U32) -> {U32.is_le(a, a) == True{} : Bool}:
   u32.le.of.nat(a, a, K.le.refl(U32.to_nat(a)))

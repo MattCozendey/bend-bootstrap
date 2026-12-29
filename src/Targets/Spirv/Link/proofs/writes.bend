@@ -16,7 +16,6 @@ import ../../Machine/proofs/host/awake.bend as Aw
 import ./rel.bend as Re
 import ./state.bend as St
 import ./frames.bend as Fr
-import ./block.bend as Bl
 import ./step.bend as Sp
 import ./refs.bend as Rf
 
@@ -299,27 +298,6 @@ def return.alt.bank(bank: Bool, +d: Nat, +top: Nat) ->
 # Writing to buffer 2 (flat arrays) updates the flat word in ws[1]
 # ----------------------------------------------------------------
 
-def is.flat(w: Nt.Wd) -> Bool:
-  match w:
-    case Nt.Wd.flat{_, _}:
-      True{}
-    case _:
-      False{}
-
-def raw.ne.flat(-T: Type, +fws: List<&2, Nt.Wd>, +fpg: Nat, e: {Nt.Wd.raw{Nil{}} == Nt.Wd.flat{fws, fpg} : Nt.Wd}) -> T:
-  K.ff(T, Equal.cong(Nt.Wd, Bool, w => is.flat(w), Nt.Wd.raw{Nil{}}, Nt.Wd.flat{fws, fpg}, e))
-
-def words.set.flat(ws: List<&2, Nt.Wd>, +n: Re.Nums, +m2: Mm.Buffers, +fws: List<&2, Nt.Wd>, +fws2: List<&2, Nt.Wd>, +fpg: Nat,
-  h: St.Words(ws, n, m2, 1, 0n), e: {Nt.Mem.get(ws, Nt.Flat.at()) == Nt.Wd.flat{fws, fpg} : Nt.Wd}) ->
-  St.Words(Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{fws2, fpg}), n, m2, 1, 0n):
-  match ws h e:
-    case Nil{} _ e0:
-      raw.ne.flat(St.Words(Nt.Wds.set(Nil{}, Nt.Flat.at(), Nt.Wd.flat{fws2, fpg}), n, m2, 1, 0n), fws, fpg, e0)
-    case Con{+w0, Nil{}} _ e0:
-      raw.ne.flat(St.Words(Nt.Wds.set(Con{w0, Nil{}}, Nt.Flat.at(), Nt.Wd.flat{fws2, fpg}), n, m2, 1, 0n), fws, fpg, e0)
-    case Con{_, Con{_, _}} Tuple{h0, Tuple{Tuple{+lo, Tuple{+hi, Tuple{_, hh}}}, hrest}} _:
-      (h0, ((lo, (hi, (Unit{}, hh))), hrest))
-
 def mem.get.set.at1(ws: List<&2, Nt.Wd>, +w: Nt.Wd) -> {Nt.Mem.get(Nt.Wds.set(ws, Nt.Flat.at(), w), Nt.Flat.at()) == w : Nt.Wd}:
   match ws:
     case Nil{}:
@@ -328,55 +306,6 @@ def mem.get.set.at1(ws: List<&2, Nt.Wd>, +w: Nt.Wd) -> {Nt.Mem.get(Nt.Wds.set(ws
       {==}
     case Con{_, Con{_, _}}:
       {==}
-
-def arrays.put.flat.of(+fws: List<&2, Nt.Wd>, +fpg: Nat, +a: Nat, +w: Nt.Wd, +lo: U32, +hi: U32,
-  +m: Mm.Buffers, +m2: Mm.Buffers, +n: Re.Nums,
-  +p: W.Put(m, 2, St.At(a), lo, hi, m2),
-  +ha: Li.Le(1n+a, Q.times2(13n, fpg)),
-  +hfws: {N.fits(31n, List.length(&2, Nt.Wd, fws)) == True{} : Bool},
-  hr: Re.Is(n, w, lo, hi),
-  harr: St.Arrays(Nt.Wd.flat{fws, fpg}, n, m)) ->
-  St.Arrays(Nt.Wd.flat{Nt.Wds.set(fws, a, w), fpg}, n, m2):
-  (hfmem, (+q, (+hle_pq, (+hlt_q, (+hsz, (hcp, hcq)))))) = harr
-  +fq : {N.fits(16n, q) == True{} : Bool} = lt.fits.of(16n, q, K.lt.le(q, Q.times2(16n, 1n), hlt_q))
-  +hle_q : Li.Le(1n+a, Q.times2(13n, q)) =
-    K.le.trans(1n+a, Q.times2(13n, fpg), Q.times2(13n, q), ha,
-      (%Fr.mul.times2(13n, fpg) : Li.Le(_, Q.times2(13n, q));
-       %Fr.mul.times2(13n, q) : Li.Le(Nat.mul(fpg, Q.times2(13n, 1n)), _);
-       Fr.mul.le.l(fpg, q, Q.times2(13n, 1n), hle_pq)))
-  +hsz2 : {W.Size(m2, 2) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>} =
-    Equal.trans(Maybe<&2, U32>, W.Size(m2, 2), W.Size(m, 2), Some{U32.mul(U32.from_nat(q), 16384)}, W.puts.size(m, 2, St.At(a), lo, hi, m2, 2, p), hsz)
-  +p0 : W.Put(m, 2, St.At(Nat.add(a, 0n)), lo, hi, m2) = (%Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : W.Put(m, 2, St.At(_), lo, hi, m2); p)
-  +hle_q0 : Li.Le(1n+Nat.add(a, 0n), Q.times2(13n, q)) = (%Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : Li.Le(1n+_, Q.times2(13n, q)); hle_q)
-  +hfws0 : {N.fits(31n, Nat.add(List.length(&2, Nt.Wd, fws), 0n)) == True{} : Bool} =
-    (%Equal.sym(Nat, Nat.add(List.length(&2, Nt.Wd, fws), 0n), List.length(&2, Nt.Wd, fws), K.add.zero(List.length(&2, Nt.Wd, fws))) : {N.fits(31n, _) == True{} : Bool}; hfws)
-  (Rf.words.put.set(fws, a, m, 2, q, lo, hi, m2, n, w, 0n, p0, hsz2, fq, hle_q0, hfws0, hr, hfmem),
-   counts.put.buf(m, 2, St.At(a), lo, hi, m2, 2, 18n, fpg, p, {==}, (q, (hle_pq, (hlt_q, (hsz, (hcp, hcq)))))))
-
-# LAW: writing to buffer 2 at slot a updates flat array ws[1] in Inv
-def inv.put.flat(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +fws: List<&2, Nt.Wd>, +fpg: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +a: Nat, +w: Nt.Wd, +lo: U32, +hi: U32,
-  +ef: {Nt.Mem.get(ws, Nt.Flat.at()) == Nt.Wd.flat{fws, fpg} : Nt.Wd},
-  +p: W.Put(m, 2, St.At(a), lo, hi, m2),
-  +ha: Li.Le(1n+a, Q.times2(13n, fpg)),
-  +hfws: {N.fits(31n, List.length(&2, Nt.Wd, fws)) == True{} : Bool},
-  hr: Re.Is(n, w, lo, hi),
-  hinv: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m)) ->
-  Sp.Inv(n, top, two, Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Wds.set(fws, a, w), fpg}), gs, pg, cap, ok}, vs, cs, bank, m2):
-  (hcalm, (hroom, ((hgs, (hmem, (hcnt, harr))), (hvs, hcalls)))) = hinv
-  +harr0 : St.Arrays(Nt.Wd.flat{fws, fpg}, n, m) = (%ef : St.Arrays(_, n, m); harr)
-  +harr2 : St.Arrays(Nt.Mem.get(Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Wds.set(fws, a, w), fpg}), Nt.Flat.at()), n, m2) =
-    (%Equal.sym(Nt.Wd, Nt.Mem.get(Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Wds.set(fws, a, w), fpg}), Nt.Flat.at()), Nt.Wd.flat{Nt.Wds.set(fws, a, w), fpg}, mem.get.set.at1(ws, Nt.Wd.flat{Nt.Wds.set(fws, a, w), fpg})) : St.Arrays(_, n, m2);
-     arrays.put.flat.of(fws, fpg, a, w, lo, hi, m, m2, n, p, ha, hfws, hr, harr0))
-  (calm.put.buf(m, 2, St.At(a), lo, hi, m2, two, p, {==}, {==}, hcalm),
-   (Fr.room.put(m, 2, St.At(a), lo, hi, m2, top, p, hroom),
-    ((St.words.put.buf(gs, m, 2, St.At(a), lo, hi, m2, n, 0, 8n, p, {==}, hgs),
-      (words.set.flat(ws, n, m2, fws, Nt.Wds.set(fws, a, w), fpg, St.words.put.buf(ws, m, 2, St.At(a), lo, hi, m2, n, 1, 0n, p, {==}, hmem), ef),
-       (counts.put.buf(m, 2, St.At(a), lo, hi, m2, 1, 16n, pg, p, {==}, hcnt),
-        harr2))),
-     (St.words.put.buf(vs, m, 2, St.At(a), lo, hi, m2, n, 0, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank), p, {==}, hvs),
-      calls.put.buf(cs, n, top, m, 2, St.At(a), lo, hi, m2, p, {==}, hcalls)))))
 
 # Writing to buffer 0 at a register slot 8 + i (i < 8) updates gs
 # ---------------------------------------------------------------

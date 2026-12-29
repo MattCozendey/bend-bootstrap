@@ -9,6 +9,7 @@ import ../Code/impl.bend as Cd
 import ../Link/impl.bend as Lk
 import ../../shared/homes.bend as Wl
 import ../../shared/walk.bend as Wk
+import ../../shared/build.bend as Tb
 
 # The program of a book
 # =====================
@@ -119,42 +120,54 @@ def Locals.most.of(b: Lk.Box) -> U32:
 
 # a program that ends at once with the status s
 def Status.bytes.of(b: Lk.Box, rs: List<&2, Nt.Fun>, s: Nt.Wd) -> List<&2, Word(8n)>:
-  Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes.of(b, Funs.bodies(rs, Funs.bodies([Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}], Nil{})), Locals.few()), Nil{})
+  Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes.of(b, Funs.bodies(rs, Funs.bodies(Tb.Status.funs(s), Nil{})), Locals.few()), Nil{})
 
 def Status.bytes(s: Nt.Wd) -> List<&2, Word(8n)>:
   Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), s)
 
+type BoxOwn is Data:
+  BoxOwn{b: Lk.Box, o: Bui.Own}
+
+type BoxFuns is Data:
+  BoxFuns{b: Lk.Box, rt: List<&2, Nt.Fun>}
+
+def BoxOwn.funs(x: BoxOwn) -> BoxFuns:
+  match x:
+    case BoxOwn{b, o}:
+      BoxFuns{b, Bui.Own.funs(o)}
+
+def BoxFuns.fast(r: BoxFuns, ds: Nm.Trie<Bk.Def>, kn: Bui.Known) -> Maybe<&2, List<&2, Word(8n)>>:
+  match r:
+    case BoxFuns{b, rt}:
+      Bodies.bytes.of(b, Book.bodies.of(rt, ds, kn), Locals.few())
+
+def BoxFuns.plain(r: BoxFuns, ds: Nm.Trie<Bk.Def>, kn: Bui.Known) -> Maybe<&2, List<&2, Word(8n)>>:
+  match r:
+    case BoxFuns{+b, rt}:
+      Bodies.bytes.of(b, Book.bodies.of(rt, ds, kn), Locals.most.of(b))
+
+def BoxFuns.status(r: BoxFuns, s: Nt.Wd) -> List<&2, Word(8n)>:
+  match r:
+    case BoxFuns{b, rt}:
+      Status.bytes.of(b, rt, s)
+
 # a program that is too large is compiled again without the optimizer; when it is still too large, it
-# is one that runs out of memory at once
+# is one that runs out of memory at once (Targets/shared/build.bend)
 def Book.build.of(+b: Lk.Box, +o: Bui.Own, +t: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Word(8n)>:
-  +rt = Bui.Own.funs(o)
-  Bui.Module.first(Bodies.bytes.of(b, Book.bodies.of(rt, t, kn), Locals.few()),
-    u => Bui.Module.first(Bodies.bytes.of(b, Book.bodies.of(rt, t, Bui.Known.plain(kn)), Locals.most.of(b)),
-      v => Status.bytes.of(b, rt, Nt.Status.memory())))
+  Tb.Book.build.of(~BoxFuns, ~BoxFuns.fast, ~BoxFuns.plain, ~BoxFuns.status, BoxOwn.funs(BoxOwn{b, o}), t, kn)
 
 # n: how many defs the optimizer may put in place of calls, in each def
 def Book.build(b: Lk.Box, o: Bui.Own, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
-  +t = Bui.Defs.of(ds)
-  Book.build.of(b, o, t, Bui.Known.of.in(n, ds, t))
+  Tb.Book.build(~BoxFuns, ~BoxFuns.fast, ~BoxFuns.plain, ~BoxFuns.status, BoxOwn.funs(BoxOwn{b, o}), n, ds)
 
 def Bytes.build.of(+b: Lk.Box, +o: Bui.Own, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
-  match few ds:
-    case False{} _:
-      Status.bytes.of(b, Bui.Own.funs(o), Nt.Status.memory())
-    case True{} None{}:
-      Status.bytes.of(b, Bui.Own.funs(o), Nt.Status.none())
-    case True{} Some{ds0}:
-      Book.build(b, o, n, ds0)
+  Tb.Bytes.build.of(~BoxOwn, ~BoxFuns, ~BoxOwn.funs, ~BoxFuns.fast, ~BoxFuns.plain, ~BoxFuns.status, BoxOwn{b, o}, few, n, ds)
 
 # the program of the book whose bytes are p. A book of 2^26 bytes or more needs more memory than a
 # program can have; bytes that are no book give no result
 def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Bytes.build.of(Lk.Box{}, Bui.Own{}, Bui.Bytes.are_few(p, 0), n, Bk.Book.read(p))
+  Tb.Bytes.build(~BoxOwn, ~BoxFuns, ~BoxOwn.funs, ~BoxFuns.fast, ~BoxFuns.plain, ~BoxFuns.status, BoxOwn{Lk.Box{}, Bui.Own{}}, n, p)
 
 # the program of the book ds, given its core trie t = Bui.Defs.of(ds) and found flag fd
 def Bytes.build.in(+b: Lk.Box, +o: Bui.Own, few: Bool, +n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  match few:
-    case False{}:
-      Status.bytes.of(b, Bui.Own.funs(o), Nt.Status.memory())
-    case True{}:
-      Book.build.of(b, o, t, Bui.Known.of.with(n, ds, t, fd))
+  Tb.Bytes.build.in(~BoxOwn, ~BoxFuns, ~BoxOwn.funs, ~BoxFuns.fast, ~BoxFuns.plain, ~BoxFuns.status, BoxOwn{b, o}, few, n, ds, t, fd)

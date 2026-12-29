@@ -7,27 +7,19 @@ import ../../Model/shared/memory.bend as Mm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Shader/proofs/lane.bend as L
 import ../../Shader/proofs/meaning.bend as Me
-import ../../Machine/impl.bend as Ma
-import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/tail.bend as T
 import ../../Machine/proofs/step.bend as S
-import ../../Machine/proofs/does.bend as D
-import ../../Machine/proofs/values.bend as V
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/floats/linear.bend as Li
-import ../../Machine/proofs/floats/group.bend as Gr
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/live.bend as Lv
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/over.bend as Ov
 import ../../Machine/proofs/host/act.bend as Ac
 import ../../Machine/proofs/host/awake.bend as Aw
-import ../../Code/impl.bend as Cd
 import ./rel.bend as Re
-import ./decode.bend as De
 import ./state.bend as St
 import ./frames.bend as Fr
-import ./block.bend as Bl
 
 # One-step L8 execution engine and end-to-end `move`
 # ==================================================
@@ -195,15 +187,6 @@ def inv.put.snoc(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, 
 # Universal single-turn step for any value-producing op appending to `vs`
 # -----------------------------------------------------------------------
 
-def SnocStep(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +w: Nt.Wd, -c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, -gs: List<&2, Maybe<&2, Nat>>, -xs: Md.Bytes(), -qs: Md.Bytes(), -most: U32) -> Data:
-  +sp = List.length(&2, Fr.Saved, cs)
-  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m3 =>
-    K.P2(L.Le(k, 2n),
-      K.P2(Bl.Same3(m, m3),
-        K.P2(Inv(n, top, two, s, Nt.Wds.snoc(vs, w), cs, bank, m3),
-          Aw.At(Md.Steps(k, c, most), m3, U32.add(pc, 4), U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs))))>>
-
 def steps.succ(k: Nat, +c: Md.Cfg, +most: U32) -> {Md.Steps(1n+k, c, most) == Md.Step(Md.Steps(k, c, most), most) : Md.Cfg}:
   match k:
     case 0n:
@@ -215,141 +198,3 @@ def place.comm(+fp: Nat, +d: Nat) -> {S.Place(U32.from_nat(fp), U32.from_nat(d))
   %K.add.comm(fp, d) : {S.Place(U32.from_nat(fp), U32.from_nat(d)) == St.At(_) : U32}
   Equal.sym(U32, St.At(Nat.add(fp, d)), S.Place(U32.from_nat(fp), U32.from_nat(d)), St.at.place(fp, d))
 
-def snoc.put(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +w: Nt.Wd, +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +rl: U32, +rh: U32,
-  +hk: L.Le(k, 1n), +s3_1: Bl.Same3(m, m2),
-  +hgs: Li.Le(List.length(&2, Nt.Wd, St.State.regs(s)), 8n),
-  +hvs: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  hi2: Inv(n, top, two, s, vs, cs, bank, m2),
-  up: Aw.Up(Md.Steps(k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, b, Md.Rest{ts, gs, xs, qs}),
-  rw: Re.Is(n, w, rl, rh),
-  can: W.Can.two(m2, 0, St.At(Nat.add(List.length(&2, Nt.Wd, vs), Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank))), rl, rh),
-  turn: @+m3: Mm.Buffers -> {T.Puts(m2, 0, S.Place(U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Nt.Wd, vs))), rl, rh) == Some{m3} : Maybe<&2, Mm.Buffers>} ->
-    S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m2, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m3)) ->
-  SnocStep(n, top, two, s, vs, cs, bank, w, c, m, pc, acc, gs, xs, qs, most):
-  (+m3, +hp) = can
-  +sp = List.length(&2, Fr.Saved, cs)
-  +fp = Fr.Fp(sp, top, bank)
-  +hp2 = {(%Equal.sym(U32, S.Place(U32.from_nat(fp), U32.from_nat(List.length(&2, Nt.Wd, vs))), St.At(Nat.add(List.length(&2, Nt.Wd, vs), fp)), place.comm(fp, List.length(&2, Nt.Wd, vs))) :
-    {T.Puts(m2, 0, _, rl, rh) == Some{m3} : Maybe<&2, Mm.Buffers>}; hp) :
-    {T.Puts(m2, 0, S.Place(U32.from_nat(fp), U32.from_nat(List.length(&2, Nt.Wd, vs))), rl, rh) == Some{m3} : Maybe<&2, Mm.Buffers>}}
-  +at3 = Aw.going(Md.Steps(k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, m2, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, m3, b, ts, gs, xs, qs, most, up, turn(m3)(hp2))
-  (1n+k, (m3,
-    (hk,
-     (Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m3, 3), Mm.Buffers.at(m2, 3), Mm.Buffers.at(m, 3), Bl.same3.put(m2, 0, St.At(Nat.add(List.length(&2, Nt.Wd, vs), fp)), rl, rh, m3, hp, {==}), s3_1),
-      (inv.put.snoc(n, top, two, s, vs, cs, bank, w, rl, rh, m2, m3, hgs, hvs, hsp, hp, rw, hi2),
-       %Equal.sym(Md.Cfg, Md.Steps(1n+k, c, most), Md.Step(Md.Steps(k, c, most), most), steps.succ(k, c, most)) :
-         Aw.At(_, m3, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs);
-       at3)))))
-
-def Turn1(+two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +d: U32, +rl: U32, +rh: U32, +m2: Mm.Buffers) -> Type:
-  @+m3: Mm.Buffers -> {T.Puts(m2, 0, S.Place(fp, d), rl, rh) == Some{m3} : Maybe<&2, Mm.Buffers>} ->
-    S.Turns(two, pc, fp, alt, sp, acc, m2, False{}, U32.add(pc, 4), fp, alt, sp, acc, m3)
-
-def snoc.room(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +m2: Mm.Buffers, hi2: Inv(n, top, two, s, vs, cs, bank, m2)) -> Fr.Room(m2, top):
-  (_, h1) = hi2
-  (hr, _) = h1
-  hr
-
-def snoc.woke(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hgs: Li.Le(List.length(&2, Nt.Wd, St.State.regs(s)), 8n),
-  +hvs: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  hi: Inv(n, top, two, s, vs, cs, bank, m),
-  wk: WokeCalm(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs, xs, qs, most),
-  body: @+m2: Mm.Buffers -> @+s3: Bl.Same3(m, m2) ->
-    @+hi2: Inv(n, top, two, s, vs, cs, bank, m2) ->
-    (@+rl: U32 -> @+rh: U32 -> Re.Is(n, w, rl, rh) ->
-      Turn1(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, U32.from_nat(List.length(&2, Nt.Wd, vs)), rl, rh, m2) ->
-      SnocStep(n, top, two, s, vs, cs, bank, w, c, m, pc, acc, gs, xs, qs, most)) ->
-    SnocStep(n, top, two, s, vs, cs, bank, w, c, m, pc, acc, gs, xs, qs, most)) ->
-  SnocStep(n, top, two, s, vs, cs, bank, w, c, m, pc, acc, gs, xs, qs, most):
-  (+k, wk1) = wk
-  (+m2, wk2) = wk1
-  (+ws, wk3) = wk2
-  (+left, wk4) = wk3
-  (+b, wk5) = wk4
-  (+ts, wk6) = wk5
-  (+hk, wk7) = wk6
-  (+lw, wk8) = wk7
-  (calm2, up) = wk8
-  +sp = List.length(&2, Fr.Saved, cs)
-  +fp = Fr.Fp(sp, top, bank)
-  +s3_1 = Bl.same3.low(ws, m, m2, lw)
-  +hvs_le = Li.le([List.length(&2, Nt.Wd, vs), top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hvs, Unit{}), {==})
-  +hi2 = inv.low(n, top, two, s, vs, cs, bank, ws, m, m2, lw, hgs, hvs_le, hsp, calm2, hi)
-  +hlt_end = {(%K.add.comm(fp, List.length(&2, Nt.Wd, vs)) : Li.Le(1n+_, Fr.Frame.end(top)); Fr.local.lt.end(sp, top, bank, List.length(&2, Nt.Wd, vs), hsp, hvs)) : Li.Le(1n+Nat.add(List.length(&2, Nt.Wd, vs), fp), Fr.Frame.end(top))}
-  body(m2)(s3_1)(hi2)(+rl => +rh => rw => turn =>
-    snoc.put(n, top, two, s, vs, cs, bank, w, c, k, m, m2, pc, acc, left, b, ts, gs, xs, qs, most, rl, rh, hk, s3_1, hgs, hvs, hsp, hi2, up, rw,
-      Fr.room.can(m2, top, Nat.add(List.length(&2, Nt.Wd, vs), fp), rl, rh, snoc.room(n, top, two, s, vs, cs, bank, m2, hi2), hlt_end), turn))
-
-# L8 Step 4: end-to-end `move` from a local
-# -----------------------------------------
-
-def move.local.got(-R: Type, n: Re.Nums, +top: Nat, +two: U32, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w: Nt.Wd, +m2: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +hc2: De.Code(De.Link.words(Cd.Modes.instr(Cd.Ref.mode(Cd.Ref.local{i}, U32.sub(kc, pc)), Cd.Ref.mode(Cd.Ref.any{}, U32.add(U32.sub(kc, pc), 0)), Ma.Op.number(Ma.Op.move{}), 0, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Wd, vs))}, Nil{}), n, Nil{}), m2, pc),
-  got: Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => K.P2(Re.Is(n, w, xl, xh), O.Arg(O.Mode.local{}, U32.from_nat(i), 0, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), m2, xl, xh))>>,
-  go: @+rl: U32 -> @+rh: U32 -> Re.Is(n, w, rl, rh) ->
-    Turn1(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, U32.from_nat(List.length(&2, Nt.Wd, vs)), rl, rh, m2) -> R) -> R:
-  match n got:
-    case Re.Nums{+ps, +ls} Tuple{+xl, Tuple{+xh, Tuple{rw, hx}}}:
-      +sp = List.length(&2, Fr.Saved, cs)
-      +fp = U32.from_nat(Fr.Fp(sp, top, bank))
-      +alt = U32.from_nat(Fr.Alt(sp, top, bank))
-      +d : Cd.Word32 = Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Wd, vs))}
-      +mx = Cd.Ref.mode(Cd.Ref.local{i}, U32.sub(kc, pc))
-      +my = Cd.Ref.mode(Cd.Ref.any{}, U32.add(U32.sub(kc, pc), 0))
-      +w0 = De.Pack(Ma.Op.number(Ma.Op.move{}), 0, 1, 0)
-      +w1 = U32.from_nat(i)
-      +w2 : U32 = 0
-      +w3 = U32.from_nat(List.length(&2, Nt.Wd, vs))
-      +hy = Bl.any.arg(w0, w1, w2, w3, m2, 0, pc, fp, hc2)
-      +ins = De.instr(m2, pc, fp, Ma.Op.move{}, mx, my, 0, d, Nil{}, Re.Nums{ps, ls}, O.Mode.local{}, O.Mode.const{}, xl, xh, w0, w1, {==}, {==}, {==}, hc2, hx, hy)
-      go(xl)(xh)(rw)(+m3 => +hw =>
-        D.one(6, two, pc, fp, alt, U32.from_nat(sp), acc, 0, U32.from_nat(List.length(&2, Nt.Wd, vs)), xl, xh, w0, w1, m2, False{}, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, U32.from_nat(List.length(&2, Nt.Wd, vs)), xl, xh, fp, m2, m3,
-          ins, V.move(xl, xh, w0, w1, m2)(two)(pc)(fp)(alt)(U32.from_nat(sp))(acc)(0)(U32.from_nat(List.length(&2, Nt.Wd, vs))), ({==}, {==}), hw))
-
-def move.local.body(-R: Type, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w: Nt.Wd, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +eg: {List.get(&2, Nt.Wd, vs, i) == Some{w} : Maybe<&2, Nt.Wd>},
-  +s3: Bl.Same3(m, m2),
-  hc: De.Code(De.Link.words(Cd.Modes.instr(Cd.Ref.mode(Cd.Ref.local{i}, U32.sub(kc, pc)), Cd.Ref.mode(Cd.Ref.any{}, U32.add(U32.sub(kc, pc), 0)), Ma.Op.number(Ma.Op.move{}), 0, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Wd, vs))}, Nil{}), n, Nil{}), m, pc),
-  hi2: Inv(n, top, two, s, vs, cs, bank, m2),
-  go: @+rl: U32 -> @+rh: U32 -> Re.Is(n, w, rl, rh) ->
-    Turn1(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, U32.from_nat(List.length(&2, Nt.Wd, vs)), rl, rh, m2) -> R) -> R:
-  (_, hi2_1) = hi2
-  (_, hi2_2) = hi2_1
-  (_, hi2_3) = hi2_2
-  (hloc2, _) = hi2_3
-  +sp = List.length(&2, Fr.Saved, cs)
-  +hc2 = Bl.code.same3(De.Link.words(Cd.Modes.instr(Cd.Ref.mode(Cd.Ref.local{i}, U32.sub(kc, pc)), Cd.Ref.mode(Cd.Ref.any{}, U32.add(U32.sub(kc, pc), 0)), Ma.Op.number(Ma.Op.move{}), 0, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Wd, vs))}, Nil{}), n, Nil{}), m, m2, pc, s3, hc)
-  move.local.got(R, n, top, two, vs, cs, bank, i, w, m2, pc, kc, acc, hc2, Bl.local.arg(vs, i, n, m2, Fr.Fp(sp, top, bank), w, 0, pc, hloc2, eg), go)
-
-# LAW: Give(move, Ref.local{i}, Ref.any{}, len(vs), rest) executes in <= 2 model steps,
-# appending vs[i] to the current frame while preserving Inv and buffer 3.
-def move.local(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w: Nt.Wd, +rest: List<&2, Cd.Instr>, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hgs: Li.Le(List.length(&2, Nt.Wd, St.State.regs(s)), 8n),
-  +hvs: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +eg: {List.get(&2, Nt.Wd, vs, i) == Some{w} : Maybe<&2, Nt.Wd>},
-  +hi: Inv(n, top, two, s, vs, cs, bank, m),
-  hb: Bl.Block(Con{Cd.Instr{Ma.Op.move{}, Cd.Ref.local{i}, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Wd, vs))}}, rest}, n, m, pc, kc),
-  at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs, xs, qs)) ->
-  SnocStep(n, top, two, s, vs, cs, bank, w, c, m, pc, acc, gs, xs, qs, most):
-  (calm, h1) = hi
-  (hr, _) = h1
-  (+hc, _) = hb
-  +sp = List.length(&2, Fr.Saved, cs)
-  +htop = Li.le([List.length(&2, Nt.Wd, vs), top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.v{1n}, (hvs, Unit{}), {==})
-  +nz = Fr.fp.ne0(m, sp, top, bank, hr, hsp, htop)
-  snoc.woke(n, top, two, s, vs, cs, bank, w, c, m, pc, acc, gs, xs, qs, most, hgs, hvs, hsp, hi,
-    wake.calm(c, m, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs, most, calm, nz, at),
-    +m2 => +s3 => +hi2 => go => move.local.body(SnocStep(n, top, two, s, vs, cs, bank, w, c, m, pc, acc, gs, xs, qs, most), n, top, two, s, vs, cs, bank, i, w, m, m2, pc, kc, acc, eg, s3, hc, hi2, go))
