@@ -64,7 +64,7 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 | L6 floats | The 9 operations on floats (`Machine/proofs/floats/proof.bend`: `flo`) | **proven (9/9)** (`add`, `sub`, `mul`, `div`, `sqrt`, `floor`, `ceil`, `trunc`, `convert`) |
 | L7 lower | The host's run is that of a small model (`Machine/proofs/host/law.bend`: `ends`, `early`, `goes_on`) | proven (`Machine/proofs/host/proof.bend`, 39 defs ok, 1.5 s) |
 | L7 upper | A program does not see where a dispatch ends (`Machine/proofs/host/awake.bend`: `wake`, `going`, `ending`) | proven |
-| L8 | Native's run is the machine's run | in progress (`Link/proofs/{rel,decode,state,frames,block,step,places,refs,writes,nums,layout,host_step,ops_*,tests,control,boot}.bend` proven) |
+| L8 | Native's run is the machine's run | in progress (`Link/proofs/{rel,decode,state,frames,block,step,places,refs,writes,nums,layout,host_step,ops_*,tests,control,boot,exp}.bend` proven) |
 | L9 | Start code, turn code, the host's answers => the four laws | in progress (`Build/proofs/{code_names,walk_ends,walk_prog,status}.bend` + `proofs/build.bend` proven; `program.prog` & `program.status` filled) |
 
 **The meeting point** is `Machine/proofs/host/model.bend`: one step is one turn of the machine, or what the host does between two dispatches. L7 lower goes from the real host to it. L8 and L9 go from Native to it.
