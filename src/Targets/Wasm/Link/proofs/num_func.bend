@@ -14,6 +14,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ./num_order.bend as O
+import ../../../shared/proofs/label_names.bend as Ln
 import ../../../../Shared/order.bend as Ord
 import ../../../../Shared/proofs/order.bend as Ord1
 import ../../../../Shared/proofs/u32.bend as U321
@@ -68,20 +69,20 @@ def trans(+f: Lk.Func, +g: Lk.Func, +e: Lk.Func, p: {Lk.Func.cmp(f, g) == LT{} :
   match f g e:
     case Lk.Func{+x, +h, +u, _, _, _, _, _} Lk.Func{+y, +i, +v, _, _, _, _, _} Lk.Func{+z, +j, +w, _, _, _, _, _}:
       Ord1.or.trans(U32.cmp(x, y), U32.cmp(y, z), U32.cmp(x, z), Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v)), Ord.Cmp.or(Lk.Home.cmp(i, j), l => Nat.cmp(v, w)), Ord.Cmp.or(Lk.Home.cmp(h, j), l => Nat.cmp(u, w)),
-        a => b => Ord1.u32.trans(x, y, z, a, b), a => O.u32.same.l(x, y, z, a), a => O.u32.same.r(y, z, x, a),
+        a => b => Ord1.u32.trans(x, y, z, a, b), a => Ln.u32.same.l(x, y, z, a), a => Ln.u32.same.r(y, z, x, a),
         a => b => Ord1.or.trans(Lk.Home.cmp(h, i), Lk.Home.cmp(i, j), Lk.Home.cmp(h, j), Nat.cmp(u, v), Nat.cmp(v, w), Nat.cmp(u, w),
           c => d => O.home.trans(h, i, j, c, d), c => home.same.l(h, i, j, c), c => home.same.r(i, j, h, c),
           c => d => O.nat.trans(u, v, w, c, d), a, b), p, q)
 
 # FACT: two functions that are equal in the order have the same hash, home and number
 def same.x(+f: Lk.Func, +g: Lk.Func, e: {Lk.Func.cmp(f, g) == EQ{} : Cmp}) -> {Lk.Func.x(f) == Lk.Func.x(g) : U32}:
-  Ord1.u32.eq(Lk.Func.x(f), Lk.Func.x(g), O.or.eq.l(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e)))
+  Ord1.u32.eq(Lk.Func.x(f), Lk.Func.x(g), Ln.or.eq.l(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e)))
 
 def same.h(+f: Lk.Func, +g: Lk.Func, e: {Lk.Func.cmp(f, g) == EQ{} : Cmp}) -> {H(f) == H(g) : Nt.Home}:
-  O.home.eq(H(f), H(g), O.or.eq.l(Lk.Home.cmp(H(f), H(g)), Nat.cmp(U(f), U(g)), O.or.eq.r(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e))))
+  O.home.eq(H(f), H(g), Ln.or.eq.l(Lk.Home.cmp(H(f), H(g)), Nat.cmp(U(f), U(g)), Ln.or.eq.r(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e))))
 
 def same.u(+f: Lk.Func, +g: Lk.Func, e: {Lk.Func.cmp(f, g) == EQ{} : Cmp}) -> {U(f) == U(g) : Nat}:
-  O.nat.eq(U(f), U(g), O.or.eq.r(Lk.Home.cmp(H(f), H(g)), Nat.cmp(U(f), U(g)), O.or.eq.r(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e))))
+  O.nat.eq(U(f), U(g), Ln.or.eq.r(Lk.Home.cmp(H(f), H(g)), Nat.cmp(U(f), U(g)), Ln.or.eq.r(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e))))
 
 # FACT: they compare in the same way with all others
 def same(+f: Lk.Func, +g: Lk.Func, +e: Lk.Func, h: {Lk.Func.cmp(f, g) == EQ{} : Cmp}) -> {Lk.Func.cmp(e, f) == Lk.Func.cmp(e, g) : Cmp}:

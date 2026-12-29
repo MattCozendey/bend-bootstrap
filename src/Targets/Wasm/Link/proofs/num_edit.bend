@@ -10,7 +10,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ./num_order.bend as O
-import ./num_sorted.bend as S
+import ../../../shared/proofs/label_sorted.bend as S
 import ./num_func.bend as F
 import ./num_reg.bend as G
 

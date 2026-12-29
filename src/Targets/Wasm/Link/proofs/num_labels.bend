@@ -14,8 +14,8 @@ import ../../../../Compiler/Names/proof.bend as Np
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
-import ./num_order.bend as O
-import ./num_sorted.bend as S
+import ../../../shared/proofs/label_names.bend as O
+import ../../../shared/proofs/label_sorted.bend as S
 import ./num_edit.bend as E
 import ../../../../Shared/proofs/order.bend as Ord1
 

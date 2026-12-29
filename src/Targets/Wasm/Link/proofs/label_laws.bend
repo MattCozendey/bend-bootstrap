@@ -14,11 +14,12 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
-import ./num_order.bend as O
+import ../../../shared/proofs/label_names.bend as O
 import ./num_edit.bend as E
 import ./num_labels.bend as La
 import ./num_first.bend as Fi
-import ./lab_nums.bend as Ln
+import ../../../shared/proofs/label_nums.bend as Ln
+import ../../../../Shared/proofs/order.bend as Ord1
 
 # Names in use
 # ------------
@@ -336,12 +337,12 @@ def flat.if(b: Bool, +ls: Lk.Labels, +k: List<&2, Word(8n)>, +f: Few(ls)) -> {U3
 
 def big.other(+os: La.Ops(), +k: List<&2, Word(8n)>, +f: Few(La.Run(os)), +h: {La.Mem(Lk.Labels.others(La.Run(os)), k) == True{} : Bool}) -> {U32.is_le(64, Lk.Label.index(Lk.Labels.others(La.Run(os)), k, 0)) == True{} : Bool}:
   %Equal.sym(U32, Lk.Label.index(Lk.Labels.others(La.Run(os)), k, 0), Ln.Second(At(Lk.Labels.others(La.Run(os)), k)), second.is(La.Run(os), k, h)) : {U32.is_le(64, _) == True{} : Bool}
-  Ln.second.big(At(Lk.Labels.others(La.Run(os)), k), at.fits(Lk.Labels.others(La.Run(os)), k, h, f))
+  Ord1.le.trans(64, 66, Ln.Second(At(Lk.Labels.others(La.Run(os)), k)), {==}, Ln.second.big(At(Lk.Labels.others(La.Run(os)), k), at.fits(Lk.Labels.others(La.Run(os)), k, h, f)))
 
 def big.if(b: Bool, +os: La.Ops(), +k: List<&2, Word(8n)>, +f: Few(La.Run(os)), p: Pos(La.Count(os, k)), e: {Is(La.Run(os), k) == b : Bool}) -> {U32.is_le(64, Number(b, La.Run(os), k)) == True{} : Bool}:
   match b:
     case True{}:
-      Ln.first.big(Nm.Name.hash(k))
+      Ord1.le.trans(64, 66, Ln.First(Nm.Name.hash(k)), {==}, Ln.first.big(Nm.Name.hash(k)))
     case False{}:
       big.other(os, k, f, late.is(os, k, p, e))
 

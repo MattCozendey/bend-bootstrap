@@ -16,7 +16,7 @@ import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ../../../../Shared/proofs/nat.bend as T
 import ./num_first.bend as Fi
-import ./num_sorted.bend as S
+import ../../../shared/proofs/label_sorted.bend as S
 import ./num_tree.bend as R
 import ./num_func.bend as F
 import ./num_reg.bend as G

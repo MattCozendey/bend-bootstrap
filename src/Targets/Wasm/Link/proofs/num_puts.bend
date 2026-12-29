@@ -11,7 +11,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
-import ./num_sorted.bend as S
+import ../../../shared/proofs/label_sorted.bend as S
 import ./num_func.bend as F
 import ./num_reg.bend as G
 import ./num_edit.bend as E
@@ -36,7 +36,7 @@ def fun.fine(+g: G.Reg(), +f: Lk.Func, +s: Ol.Small(g), o: F.Own(f), +e: {St.Fun
   +h = F.H(f)
   +u = F.U(f)
   +lt = Ol.of.lt(Nat.is_lt(u, Lk.Maybe.count(G.Get(g, h))), G.Get(g, h), h, u, {==}, (%Equal.sym(E.One(), St.Fun(g, h, u), Some{f}, e) : Ol.Is(_); {==}))
-  (o, N.fits.le(32n, 1n+u, St.Count(g), K.le.trans(1n+u, Lk.Maybe.count(G.Get(g, h)), St.Count(g), K.lt.le(u, Lk.Maybe.count(G.Get(g, h)), lt), Ol.count.le(g, h)), N.fits.more(27n, 5n, St.Count(g), s)))
+  (o, N.fits.le(32n, u, St.Count(g), K.le.trans(u, Lk.Maybe.count(G.Get(g, h)), St.Count(g), K.lt.weak(u, Lk.Maybe.count(G.Get(g, h)), lt), Ol.count.le(g, h)), N.fits.more(27n, 5n, St.Count(g), s)))
 
 def its.fine(fs: F.Fns(), +deep: Nat, +g: G.Reg(), +b: U32, -p: Nat, +s: Ol.Small(g), h: S.All(Lk.Func, fs, f => St.Its(deep, g, b, p, f))) -> Ol.Fine(fs):
   match fs:

@@ -13,7 +13,7 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/limits.bend as L
 import ../../../../Shared/proofs/sums.bend as Su
 import ../impl.bend as Lk
-import ./lab_nums.bend as Ln
+import ../../../shared/proofs/label_nums.bend as Ln
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/order.bend as Ord

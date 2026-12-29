@@ -8,7 +8,7 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
-import ./num_sorted.bend as S
+import ../../../shared/proofs/label_sorted.bend as S
 import ./num_func.bend as F
 import ./num_state.bend as St
 import ./num_tree.bend as R

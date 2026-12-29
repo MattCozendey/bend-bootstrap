@@ -7,6 +7,7 @@ import ../Object/impl.bend as Ob
 import ../Module/impl.bend as Md
 import ../../../Shared/order.bend as Ord
 import ../../../Shared/tree.bend as Tr
+import ../../shared/label.bend as Lb
 
 # Linker
 # ======
@@ -159,15 +160,7 @@ def Home.funcs(+h: Nt.Home, o: Ob.Obj, r: List<&2, Func>) -> List<&2, Func>:
   Bodies.funcs(Obj.bodies(o), h, Home.hash(h), Home.length(h), 0n, [48], r)
 
 def Name.cmp(j: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> Cmp:
-  match j k:
-    case Nil{} Nil{}:
-      EQ{}
-    case Nil{} Con{_, _}:
-      LT{}
-    case Con{_, _} Nil{}:
-      GT{}
-    case Con{a, r} Con{b, s}:
-      Ord.Cmp.or(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), u => Name.cmp(r, s))
+  Lb.Name.cmp(j, k)
 
 def Side.rank(s: Nt.Side) -> Nat:
   match s:
@@ -187,7 +180,7 @@ def Home.cmp(h: Nt.Home, i: Nt.Home) -> Cmp:
     case Nt.Home.def{_, _} Nt.Home.rt{}:
       GT{}
     case Nt.Home.def{s, j} Nt.Home.def{t, k}:
-      Ord.Cmp.or(Name.cmp(j, k), u => Nat.cmp(Side.rank(s), Side.rank(t)))
+      Ord.Cmp.or(Lb.Name.cmp(j, k), u => Nat.cmp(Side.rank(s), Side.rank(t)))
 
 # two functions with the same place in this order have the same home and number there
 def Func.cmp(f: Func, g: Func) -> Cmp:
@@ -217,61 +210,26 @@ def Func.same(f: Func, g: Func) -> Bool:
     case Func{x, h, u, _, _, _, _, _} Func{y, i, v, _, _, _, _, _}:
       Same.if(U32.is_eq(x, y), a => Same.if(Nat.is_eq(u, v), b => Home.same(h, i)))
 
-# Sorted lists
-# ------------
-#
-# Lists in the order of cmp, which have no two things that are equal in it.
+# Sorted lists (forwarded to shared/label.bend for callers outside Wasm/Link)
+# -------------------------------------------------------------------------
 
 def Sorted.set.if(-A: Data, c: Cmp, x: A, y: A, rest: List<&2, A>, more: Unit -> List<&2, A>) -> List<&2, A>:
-  match c:
-    case LT{}:
-      Con{x, Con{y, rest}}
-    case EQ{}:
-      Con{x, rest}
-    case GT{}:
-      Con{y, more(Unit{})}
+  Lb.Sorted.set.if(A, c, x, y, rest, more)
 
-# xs with x, in place of the one that is equal to it
 def Sorted.set(~A: Data, ~cmp: A -> A -> Cmp, xs: List<&2, A>, +x: A) -> List<&2, A>:
-  match xs:
-    case Nil{}:
-      [x]
-    case Con{+y, +rest}:
-      Sorted.set.if(A, cmp(x, y), x, y, rest, u => Sorted.set(~A, ~cmp, rest, x))
+  Lb.Sorted.set(~A, ~cmp, xs, x)
 
 def Sorted.cut.if(-A: Data, c: Cmp, y: A, rest: List<&2, A>, more: Unit -> List<&2, A>) -> List<&2, A>:
-  match c:
-    case LT{}:
-      Con{y, rest}
-    case EQ{}:
-      rest
-    case GT{}:
-      Con{y, more(Unit{})}
+  Lb.Sorted.cut.if(A, c, y, rest, more)
 
-# xs without the one that is equal to x
 def Sorted.cut(~A: Data, ~cmp: A -> A -> Cmp, xs: List<&2, A>, +x: A) -> List<&2, A>:
-  match xs:
-    case Nil{}:
-      Nil{}
-    case Con{+y, +rest}:
-      Sorted.cut.if(A, cmp(x, y), y, rest, u => Sorted.cut(~A, ~cmp, rest, x))
+  Lb.Sorted.cut(~A, ~cmp, xs, x)
 
 def Sorted.find.if(-A: Data, c: Cmp, y: A, more: Unit -> Maybe<&2, A>) -> Maybe<&2, A>:
-  match c:
-    case EQ{}:
-      Some{y}
-    case LT{}:
-      None{}
-    case GT{}:
-      more(Unit{})
+  Lb.Sorted.find.if(A, c, y, more)
 
-# the one of xs that is equal to x
 def Sorted.find(~A: Data, ~cmp: A -> A -> Cmp, xs: List<&2, A>, +x: A) -> Maybe<&2, A>:
-  match xs:
-    case Nil{}:
-      None{}
-    case Con{+y, +rest}:
-      Sorted.find.if(A, cmp(x, y), y, u => Sorted.find(~A, ~cmp, rest, x))
+  Lb.Sorted.find(~A, ~cmp, xs, x)
 
 # Forms
 # -----
@@ -778,9 +736,9 @@ def Funcs.edit(cs: List<&2, Change>, fs: List<&2, Func>) -> List<&2, Func>:
     case Nil{}:
       fs
     case Con{Change.set{f}, rest}:
-      Sorted.set(~Func, ~Func.cmp, Funcs.edit(rest, fs), f)
+      Lb.Sorted.set(~Func, ~Func.cmp, Funcs.edit(rest, fs), f)
     case Con{Change.cut{f}, rest}:
-      Sorted.cut(~Func, ~Func.cmp, Funcs.edit(rest, fs), f)
+      Lb.Sorted.cut(~Func, ~Func.cmp, Funcs.edit(rest, fs), f)
 
 # where the numbers are: the pages of 2^w numbers come after the first r ones
 type Layout is Data:
@@ -1077,7 +1035,7 @@ type Use is Data:
 def Use.cmp(a: Use, b: Use) -> Cmp:
   match a b:
     case Use{j, _} Use{k, _}:
-      Name.cmp(j, k)
+      Lb.Name.cmp(j, k)
 
 # cs: for the bits of a hash, the labels that have them, in their order; os: all that are
 # not the first there, in their order
@@ -1093,7 +1051,7 @@ def Labels.others(ls: Labels) -> List<&2, List<&2, Word(8n)>>:
       os
 
 def Label.cell(h: U32) -> U32:
-  U32.and(h, 4194303)
+  Lb.Label.cell(h)
 
 # the labels with the bits c
 def Labels.at(ls: Labels, +c: U32) -> List<&2, Use>:
@@ -1117,24 +1075,16 @@ def Uses.rest(us: List<&2, Use>) -> List<&2, List<&2, Word(8n)>>:
       Uses.names(rest)
 
 def Names.sets(js: List<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  match js:
-    case Nil{}:
-      ks
-    case Con{j, rest}:
-      Sorted.set(~List<&2, Word(8n)>, ~Name.cmp, Names.sets(rest, ks), j)
+  Lb.Names.sets(js, ks)
 
 def Names.cuts(js: List<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  match js:
-    case Nil{}:
-      ks
-    case Con{j, rest}:
-      Sorted.cut(~List<&2, Word(8n)>, ~Name.cmp, Names.cuts(rest, ks), j)
+  Lb.Names.cuts(js, ks)
 
 # the labels with the bits c are now vs, and were us
 def Labels.put(+c: U32, us: List<&2, Use>, +vs: List<&2, Use>, ls: Labels) -> Labels:
   match ls:
     case Labels{cs, os}:
-      Labels{Nm.Trie.put(List<&2, Use>, cs, c, c, Nil{}, Some{vs}), Names.sets(Uses.rest(vs), Names.cuts(Uses.rest(us), os))}
+      Labels{Nm.Trie.put(List<&2, Use>, cs, c, c, Nil{}, Some{vs}), Lb.Names.sets(Uses.rest(vs), Lb.Names.cuts(Uses.rest(us), os))}
 
 def Use.more(u: Maybe<&2, Use>, k: List<&2, Word(8n)>) -> Use:
   match u:
@@ -1145,18 +1095,18 @@ def Use.more(u: Maybe<&2, Use>, k: List<&2, Word(8n)>) -> Use:
 
 # us, when one object more uses k
 def Uses.more(+us: List<&2, Use>, +k: List<&2, Word(8n)>) -> List<&2, Use>:
-  Sorted.set(~Use, ~Use.cmp, us, Use.more(Sorted.find(~Use, ~Use.cmp, us, Use{k, 0n}), k))
+  Lb.Sorted.set(~Use, ~Use.cmp, us, Use.more(Lb.Sorted.find(~Use, ~Use.cmp, us, Use{k, 0n}), k))
 
 def Uses.less.if(u: Maybe<&2, Use>, us: List<&2, Use>, +k: List<&2, Word(8n)>) -> List<&2, Use>:
   match u:
     case Some{Use{_, 1n+(1n+c)}}:
-      Sorted.set(~Use, ~Use.cmp, us, Use{k, 1n+c})
+      Lb.Sorted.set(~Use, ~Use.cmp, us, Use{k, 1n+c})
     case _:
-      Sorted.cut(~Use, ~Use.cmp, us, Use{k, 0n})
+      Lb.Sorted.cut(~Use, ~Use.cmp, us, Use{k, 0n})
 
 # us, when one object less does
 def Uses.less(+us: List<&2, Use>, +k: List<&2, Word(8n)>) -> List<&2, Use>:
-  Uses.less.if(Sorted.find(~Use, ~Use.cmp, us, Use{k, 0n}), us, k)
+  Uses.less.if(Lb.Sorted.find(~Use, ~Use.cmp, us, Use{k, 0n}), us, k)
 
 def Label.more(+c: U32, k: List<&2, Word(8n)>, +ls: Labels) -> Labels:
   +us = Labels.at(ls, c)
@@ -1172,7 +1122,7 @@ def Labels.more(t: Nm.Trie<Ob.Place>, ls: Labels) -> Labels:
     case Nm.Trie.empty{}:
       ls
     case Nm.Trie.node{_, +k, _, lo, hi}:
-      Labels.more(hi, Labels.more(lo, Label.more(Label.cell(Nm.Name.hash(k)), k, ls)))
+      Labels.more(hi, Labels.more(lo, Label.more(Lb.Label.cell(Nm.Name.hash(k)), k, ls)))
 
 # one object less does
 def Labels.less(t: Nm.Trie<Ob.Place>, ls: Labels) -> Labels:
@@ -1180,23 +1130,13 @@ def Labels.less(t: Nm.Trie<Ob.Place>, ls: Labels) -> Labels:
     case Nm.Trie.empty{}:
       ls
     case Nm.Trie.node{_, +k, _, lo, hi}:
-      Labels.less(hi, Labels.less(lo, Label.less(Label.cell(Nm.Name.hash(k)), k, ls)))
+      Labels.less(hi, Labels.less(lo, Label.less(Lb.Label.cell(Nm.Name.hash(k)), k, ls)))
 
 def Label.index.if(here: Bool, i: U32, more: Unit -> U32) -> U32:
-  match here:
-    case True{}:
-      i
-    case False{}:
-      more(Unit{})
+  Lb.Label.index.if(here, i, more)
 
-# the number of k: 2^23 and its place in ks, when the place of the first one is i; 0 when it is none
-# of them
 def Label.index(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +i: U32) -> U32:
-  match ks:
-    case Nil{}:
-      0
-    case Con{j, rest}:
-      Label.index.if(Sd.Name.is_eq(j, k), U32.or(8388608, i), u => Label.index(rest, k, U32.inc(i)))
+  Lb.Label.index(ks, k, i)
 
 def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
   match us:
@@ -1207,8 +1147,8 @@ def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
 
 # the number of the label k, whose hash is h
 def Label.number(h: U32, +k: List<&2, Word(8n)>, +ls: Labels) -> U32:
-  +c = Label.cell(h)
-  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(4194304, c), u => Label.index(Labels.others(ls), k, 0))
+  +c = Lb.Label.cell(h)
+  Lb.Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(4194304, c), u => Lb.Label.index(Labels.others(ls), k, 0))
 
 def Obj.labels(o: Ob.Obj) -> Nm.Trie<Ob.Place>:
   match o:

@@ -20,7 +20,7 @@ import ./num_cells.bend as C
 import ./num_bytes.bend as B
 import ./num_long.bend as Lo
 import ./num_digits.bend as Dg
-import ./lab_nums.bend as Ln
+import ../../../shared/proofs/label_nums.bend as Ln
 import ../../../../Shared/proofs/order.bend as Ord
 
 def Ss() -> Data:

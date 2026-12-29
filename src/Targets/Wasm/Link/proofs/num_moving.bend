@@ -8,7 +8,7 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/numop.bend as Q
 import ../impl.bend as Lk
-import ./num_sorted.bend as S
+import ../../../shared/proofs/label_sorted.bend as S
 import ../../../../Shared/proofs/nat.bend as T
 import ./num_func.bend as F
 import ./num_edit.bend as E
