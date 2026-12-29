@@ -138,13 +138,6 @@ def drop.same(a: Nat, ds: Tr.Defs()) -> {Lp.drop(a, ds) == List.drop(&2, Bk.Def,
     case 1n+p Con{_, t}:
       drop.same(p, t)
 
-def drop.none(bs: Bs()) -> {List.drop(&2, Word(8n), bs, 0n) == bs : Bs()}:
-  match bs:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
 def Left.js(l: A.Left) -> A.Names():
   match l:
     case A.Left{js, _}:
@@ -159,7 +152,7 @@ def ask.kept(b: Bool, +rows: U32, +e: U32, +js: A.Names(), +ds: Tr.Defs(), +ks: 
       +S = Kept(ds, ks, real)
       +w = As.Answer(rows, e, S, a, n)
       left.good(List.drop(&2, Bk.Def, S, a), ds, ks, real, es, hd, rows, e, a, n, 0n, As.fits.of(List.length(&2, Bk.Def, S), eb), js, w,
-        (%Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : {Lp.drop(_, S) == List.drop(&2, Bk.Def, S, a) : Tr.Defs()}; drop.same(a, S)), drop.none(w), al)
+        (%Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : {Lp.drop(_, S) == List.drop(&2, Bk.Def, S, a) : Tr.Defs()}; drop.same(a, S)), K.drop.zero(Word(8n), w), al)
 
 def ask.good(b: Bool, +rows: U32, +e: U32, +js: A.Names(), +ds: Tr.Defs(), +ks: A.Names(), +real: Nm.Trie<Bool>, +es: Tr.Defs(), +hd: Hd.Heads(Kept(ds, ks, real), D.Defs.keep(es, ks)), +S: Tr.Defs(), +eS: {S == Kept(ds, ks, real) : Tr.Defs()}, +a: Nat, +n: Nat,
   eb: {Nat.is_eq(U32.to_nat(U32.from_nat(List.length(&2, Bk.Def, S))), List.length(&2, Bk.Def, S)) == b : Bool}, al: Gr.All(Left.js(A.Small.ask(b, rows, e, js, S, a, n)), es)) -> Gr.All(js, es):

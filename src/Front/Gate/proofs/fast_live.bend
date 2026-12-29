@@ -123,19 +123,8 @@ def before_head(t: Bk.Term, +self: Name(), +seen: Nm.Trie<Bool>, h: {Fa.Term.bef
     case Bk.Term.Rwt{_, _, _}:
       h
 
-def lt_self(n: Nat) -> {Nat.is_lt(n, n) == False{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      lt_self(p)
-
-def eq_self(n: Nat) -> {Nat.is_eq(n, n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      eq_self(p)
+def lt_self(+n: Nat) -> {Nat.is_lt(n, n) == False{} : Bool}:
+  Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), Nat.cmp(n, n), EQ{}, K.cmp.refl(n))
 
 def called_self(+S: Defs(), +j: Nat, +E: Defs(), +i: Nat, +self: Name(), +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +xs: List<&2, Ev.Arg>,
   fiS: {Lv.Book.index(S, self) == Some{j} : Maybe<&2, Nat>}, fiE: {Lv.Book.index(E, self) == Some{i} : Maybe<&2, Nat>},
@@ -145,11 +134,11 @@ def called_self(+S: Defs(), +j: Nat, +E: Defs(), +i: Nat, +self: Name(), +cols: 
     {Lv.Bool.or_else(Nat.is_lt(j, j), u => Lv.Term.called.own(Nat.is_eq(j, j), u => Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n))) == True{} : Bool}}
   +h2 = {(%lt_self(j) : {Lv.Bool.or_else(_, u => Lv.Term.called.own(Nat.is_eq(j, j), u => Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n))) == True{} : Bool}; h1) :
     {Lv.Term.called.own(Nat.is_eq(j, j), u => Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}}
-  +h3 = {(%eq_self(j) : {Lv.Term.called.own(_, u => Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}; h2) :
+  +h3 = {(%K.eq.refl(j) : {Lv.Term.called.own(_, u => Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}; h2) :
     {Cmp.is_lt(Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}}
   %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(E, self), Some{i}, fiE) : {Lv.Term.called.at(_, i, u => Lv.Arg.descend(xs, Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}
   %Equal.sym(Bool, Nat.is_lt(i, i), False{}, lt_self(i)) : {Lv.Bool.or_else(_, u => Lv.Term.called.own(Nat.is_eq(i, i), u => Lv.Arg.descend(xs, Lv.Guard{E, i, cols, tags, hits}, 0n))) == True{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(i, i), True{}, eq_self(i)) : {Lv.Term.called.own(_, u => Lv.Arg.descend(xs, Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(i, i), True{}, K.eq.refl(i)) : {Lv.Term.called.own(_, u => Lv.Arg.descend(xs, Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}
   %Hl.descend(xs, S, j, E, i, cols, tags, hits, 0n) : {Cmp.is_lt(_) == True{} : Bool}
   h3
 

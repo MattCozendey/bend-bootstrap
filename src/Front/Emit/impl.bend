@@ -18,6 +18,7 @@ import ./solve.bend as Q
 import ./types.bend as Ty
 import ./firsts.bend as F
 import ../../Shared/tree.bend as Tr
+import ../../Shared/wire.bend as Wi
 import ../../Shared/queue.bend as Qu
 
 # The kernel's book
@@ -701,7 +702,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         +q : P.Passed <- P.Passed.of(A, xs, 0n, X.K.none, s)
         r : P.Res <- Emit.go(p, Job.pass{P.Passed.ps(q), Nil{}, live}, Sc.Scope.with_sub(s, False{}))
         +as : List<&2, Kr.Ker.Arg> = P.Res.as(r)
-        P.ker(Kr.Ker.apps(Bool.pick(List<&2, Kr.Ker.Arg>, live, Kr.Ker.Args.twice(v, as), as), o))
+        P.ker(Kr.Ker.apps(Wi.If(~List<&2, Kr.Ker.Arg>, live, u => Kr.Ker.Args.twice(v, as), u => as), o))
     case 1n+p Job.args{P.Head.item{+k}, A, +xs, +live}:
       do S.C<P.Res>:
         d : Maybe<&2, T.Tld> <- S.C.tld(k)
@@ -759,7 +760,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
           +f : S.Fun = f
           long : Bool <- S.C.and(Eta.is_finite(A, f, Sc.Scope.d(s)), u => S.C.if(Bool, Bool.and(live, Sc.Scope.sub(s)), u => S.C.pure(Bool, False{}),
             u => P.Has.same(P.Typed.has(o, s), A, Sc.Scope.d(s))))
-          Emit.go(p, Job.term{Bool.pick(T.Term, long, Sc.Term.eta(plain, f), plain), live}, s), u => Emit.go(p, Job.term{plain, live}, s))
+          Emit.go(p, Job.term{Wi.If(~T.Term, long, u => Sc.Term.eta(plain, f), u => plain), live}, s), u => Emit.go(p, Job.term{plain, live}, s))
     # as in a book of `bend -o`, the type has the value of each let, and not its variable
     case 1n+p Job.ann{+o, A}:
       S.C.if(P.Res, Kr.Ker.infers(o), u => P.ker(o), u => P.Opt.of(T.Term, A, A => do S.C<P.Res>:
@@ -827,7 +828,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         +r : P.Res <- Emit.go(p, Job.lets{bs, 0, live, inl, s}, s)
         o : Kr.Ker <- P.got(Emit.go(p, Job.term{Sc.Term.typed_as(None{}, T.Term.with(P.Lets.levels(bs, Sc.Scope.d(s), e), f), A), live}, P.Res.s(r)))
         +o : Kr.Ker = o
-        +more : List<&2, U32> = Bool.pick(List<&2, U32>, live, P.Bounds.taken(P.Res.bs(r), o, Sc.Scope.self(s)), Nil{})
+        +more : List<&2, U32> = Wi.If(~List<&2, U32>, live, u => P.Bounds.taken(P.Res.bs(r), o, Sc.Scope.self(s)), u => Nil{})
         S.C.if(P.Res, List.is_empty(&2, U32, more), u => P.ker(P.Bounds.wrap(P.Res.bs(r), o)),
           u => Emit.go(p, Job.let{bs, e, f, A, live, List.append(&2, U32, inl, more)}, s))
     case 1n+_ Job.lets{T.End{}, _, _, _, z}:
@@ -1175,7 +1176,7 @@ def Finite.arms(ls: List<&2, U32>, hs: List<&2, Kr.Ker>, +data: Bool, +d: U32) -
   match ls hs:
     case Con{l, ls} Con{h, hs}:
       +o = {Kr.Ker.let{Bk.Quan.Q0{}, d, h, Kr.Unit.value} : Kr.Ker}
-      Kr.Ker.mat{l, Bool.pick(Kr.Ker, data, Kr.Ker.unit(o), o), Finite.arms(ls, hs, data, d)}
+      Kr.Ker.mat{l, Wi.If(~Kr.Ker, data, u => Kr.Ker.unit(o), u => o), Finite.arms(ls, hs, data, d)}
     case _ _:
       Kr.Ker.efq{}
 

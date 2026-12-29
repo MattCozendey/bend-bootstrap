@@ -20,6 +20,7 @@ import ../../../Compiler/Facts/proofs/used_names.bend as N
 import ../../../Compiler/Facts/proofs/used_walk.bend as Wk
 import ../../../Compiler/Prims/proofs/kit.bend as Nr
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/list.bend as Lp
 import ../../../Solver/spec.bend as D
 import ../../../Solver/Core/laws.bend as La
 import ../../../Solver/Core/rest.bend as Y
@@ -253,27 +254,6 @@ def found_in_good(+es: Defs(), +i: Nat, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o
 # 5. Prefix walking helpers
 # -------------------------
 
-def app_get(pre: Defs(), +d: Bk.Def, +rest: Defs()) -> {List.get(&2, Bk.Def, List.append(&2, Bk.Def, pre, Con{d, rest}), List.length(&2, Bk.Def, pre)) == Some{d} : Maybe<&2, Bk.Def>}:
-  match pre:
-    case Nil{}:
-      {==}
-    case Con{_, r}:
-      app_get(r, d, rest)
-
-def app_snoc(pre: Defs(), +d: Bk.Def, +rest: Defs()) -> {List.append(&2, Bk.Def, List.append(&2, Bk.Def, pre, [d]), rest) == List.append(&2, Bk.Def, pre, Con{d, rest}) : Defs()}:
-  match pre:
-    case Nil{}:
-      {==}
-    case Con{+x, r}:
-      Equal.cong(Defs(), Defs(), l => Con{x, l}, List.append(&2, Bk.Def, List.append(&2, Bk.Def, r, [d]), rest), List.append(&2, Bk.Def, r, Con{d, rest}), app_snoc(r, d, rest))
-
-def len_snoc(pre: Defs(), +d: Bk.Def) -> {List.length(&2, Bk.Def, List.append(&2, Bk.Def, pre, [d])) == 1n+List.length(&2, Bk.Def, pre) : Nat}:
-  match pre:
-    case Nil{}:
-      {==}
-    case Con{_, r}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bk.Def, List.append(&2, Bk.Def, r, [d])), 1n+List.length(&2, Bk.Def, r), len_snoc(r, d))
-
 def marks_snoc(pre: Defs(), +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +s: Nm.Trie<Bool>) ->
   {Fa.Defs.marks(List.append(&2, Bk.Def, pre, [Bk.Def{k, T, v, o}]), s) == Y.Marks.put(k, Fa.Defs.marks(pre, s)) : Nm.Trie<Bool>}:
   match pre:
@@ -313,12 +293,12 @@ def good_walk(rest: Defs(), +pre: Defs(), +ds: Defs(), +u: Defs(), +p: Nat, +see
                 +fi = Fg.lookup_good(Sl.Defs.names(u), ds, k, ag, nk, has_u)
                 +at = {(%eE : {List.get(&2, Bk.Def, _, p) == Some{d} : Maybe<&2, Bk.Def>};
                         %ei : {List.get(&2, Bk.Def, List.append(&2, Bk.Def, pre, Con{d, r}), _) == Some{d} : Maybe<&2, Bk.Def>};
-                        app_get(pre, d, r)) : {List.get(&2, Bk.Def, ds, p) == Some{d} : Maybe<&2, Bk.Def>}}
+                        Lp.get.app.at(Bk.Def, pre, d, r)) : {List.get(&2, Bk.Def, ds, p) == Some{d} : Maybe<&2, Bk.Def>}}
                 +fiE = Gr.distinct(ds, hnew)(p, d, at)
                 +pr = {Fl.Prefix{pre, Con{d, r}, eE, ei, es_m} : Fl.Prefix<ds, p, seen>}
                 +pre2 = List.append(&2, Bk.Def, pre, [d])
-                +eE2 = Equal.trans(Defs(), List.append(&2, Bk.Def, pre2, r), List.append(&2, Bk.Def, pre, Con{d, r}), ds, app_snoc(pre, d, r), eE)
-                +ei2 = Equal.trans(Nat, List.length(&2, Bk.Def, pre2), 1n+List.length(&2, Bk.Def, pre), 1n+p, len_snoc(pre, d), Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bk.Def, pre), p, ei))
+                +eE2 = Equal.trans(Defs(), List.append(&2, Bk.Def, pre2, r), List.append(&2, Bk.Def, pre, Con{d, r}), ds, K.app.assoc(Bk.Def, pre, [d], r), eE)
+                +ei2 = Equal.trans(Nat, List.length(&2, Bk.Def, pre2), 1n+List.length(&2, Bk.Def, pre), 1n+p, Lp.len.snoc(Bk.Def, pre, d), Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bk.Def, pre), p, ei))
                 +esm2 = Equal.trans(Nm.Trie<Bool>, Fa.Defs.marks(pre2, Nm.Trie.empty{}), Y.Marks.put(k, Fa.Defs.marks(pre, Nm.Trie.empty{})), Y.Marks.put(k, seen),
                   marks_snoc(pre, k, T, v, o, Nm.Trie.empty{}), Equal.cong(Nm.Trie<Bool>, Nm.Trie<Bool>, s => Y.Marks.put(k, s), Fa.Defs.marks(pre, Nm.Trie.empty{}), seen, es_m))
                 (found_in_good(ds, p, k, T, v, o, seen, at, fiE, pr, hb, fi), good_walk(r, pre2, ds, u, 1n+p, Y.Marks.put(k, seen), eE2, ei2, esm2, ho_r, hi_r, ag, hnew)), hi), h2), h1), ho)
@@ -409,17 +389,17 @@ def seal_walk(rd: Defs(), re: Defs(), +pre_d: Defs(), +pre_e: Defs(), +ds: Defs(
                 +nk = K.not.t(F.Name.is_own(k), nk0)
                 +atD = {(%eD : {List.get(&2, Bk.Def, _, p) == Some{dd} : Maybe<&2, Bk.Def>};
                          %eiD : {List.get(&2, Bk.Def, List.append(&2, Bk.Def, pre_d, Con{dd, rd2}), _) == Some{dd} : Maybe<&2, Bk.Def>};
-                         app_get(pre_d, dd, rd2)) : {List.get(&2, Bk.Def, ds, p) == Some{dd} : Maybe<&2, Bk.Def>}}
+                         Lp.get.app.at(Bk.Def, pre_d, dd, rd2)) : {List.get(&2, Bk.Def, ds, p) == Some{dd} : Maybe<&2, Bk.Def>}}
                 +atE = {(%eE : {List.get(&2, Bk.Def, _, p) == Some{de} : Maybe<&2, Bk.Def>};
                          %eiE : {List.get(&2, Bk.Def, List.append(&2, Bk.Def, pre_e, Con{de, re2}), _) == Some{de} : Maybe<&2, Bk.Def>};
-                         app_get(pre_e, de, re2)) : {List.get(&2, Bk.Def, es, p) == Some{de} : Maybe<&2, Bk.Def>}}
+                         Lp.get.app.at(Bk.Def, pre_e, de, re2)) : {List.get(&2, Bk.Def, es, p) == Some{de} : Maybe<&2, Bk.Def>}}
                 +prE = {Fl.Prefix{pre_e, Con{de, re2}, eE, eiE, esE} : Fl.Prefix<es, p, seen>}
                 +pre_d2 = List.append(&2, Bk.Def, pre_d, [dd])
                 +pre_e2 = List.append(&2, Bk.Def, pre_e, [de])
-                +eD2 = Equal.trans(Defs(), List.append(&2, Bk.Def, pre_d2, rd2), List.append(&2, Bk.Def, pre_d, Con{dd, rd2}), ds, app_snoc(pre_d, dd, rd2), eD)
-                +eE2 = Equal.trans(Defs(), List.append(&2, Bk.Def, pre_e2, re2), List.append(&2, Bk.Def, pre_e, Con{de, re2}), es, app_snoc(pre_e, de, re2), eE)
-                +eiD2 = Equal.trans(Nat, List.length(&2, Bk.Def, pre_d2), 1n+List.length(&2, Bk.Def, pre_d), 1n+p, len_snoc(pre_d, dd), Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bk.Def, pre_d), p, eiD))
-                +eiE2 = Equal.trans(Nat, List.length(&2, Bk.Def, pre_e2), 1n+List.length(&2, Bk.Def, pre_e), 1n+p, len_snoc(pre_e, de), Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bk.Def, pre_e), p, eiE))
+                +eD2 = Equal.trans(Defs(), List.append(&2, Bk.Def, pre_d2, rd2), List.append(&2, Bk.Def, pre_d, Con{dd, rd2}), ds, K.app.assoc(Bk.Def, pre_d, [dd], rd2), eD)
+                +eE2 = Equal.trans(Defs(), List.append(&2, Bk.Def, pre_e2, re2), List.append(&2, Bk.Def, pre_e, Con{de, re2}), es, K.app.assoc(Bk.Def, pre_e, [de], re2), eE)
+                +eiD2 = Equal.trans(Nat, List.length(&2, Bk.Def, pre_d2), 1n+List.length(&2, Bk.Def, pre_d), 1n+p, Lp.len.snoc(Bk.Def, pre_d, dd), Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bk.Def, pre_d), p, eiD))
+                +eiE2 = Equal.trans(Nat, List.length(&2, Bk.Def, pre_e2), 1n+List.length(&2, Bk.Def, pre_e), 1n+p, Lp.len.snoc(Bk.Def, pre_e, de), Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bk.Def, pre_e), p, eiE))
                 +esE2 = Equal.trans(Nm.Trie<Bool>, Fa.Defs.marks(pre_e2, Nm.Trie.empty{}), Y.Marks.put(j, Fa.Defs.marks(pre_e, Nm.Trie.empty{})), Y.Marks.put(k, seen),
                   marks_snoc(pre_e, j, U, w, q, Nm.Trie.empty{}),
                   (%ek : {Y.Marks.put(_, Fa.Defs.marks(pre_e, Nm.Trie.empty{})) == Y.Marks.put(k, seen) : Nm.Trie<Bool>};

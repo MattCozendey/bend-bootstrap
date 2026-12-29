@@ -28,20 +28,6 @@ import ../../Shared/proofs/order_inc.bend as Oi
 # Items.same and Steps.scans.with
 # -------------------------------
 
-def nat.is_zero(n: Nat) -> Bool:
-  match n:
-    case 0n:
-      True{}
-    case 1n+_:
-      False{}
-
-def nat.pred(n: Nat) -> Nat:
-  match n:
-    case 0n:
-      0n
-    case 1n+p:
-      p
-
 def bool.nxor_eq(c: Bool, d: Bool, h: {Bool.not(Bool.xor(c, d)) == True{} : Bool}) -> {c == d : Bool}:
   match c d:
     case True{} True{}:
@@ -96,13 +82,12 @@ def range.ok.same_len(ys: List<&2, I.Item>, xs: List<&2, I.Item>, +i: U32,
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{_, q}:
-      Np.ft({True{} == Mb.Range.ok(Con{I.Item{0, Nil{}}, q}, i) : Bool},
-        Equal.sym(Bool, True{}, False{}, Equal.cong(Nat, Bool, m => nat.is_zero(m), 0n, 1n+List.length(&2, I.Item, q), h)))
+      K.zero.succ({True{} == Mb.Range.ok(Con{I.Item{0, Nil{}}, q}, i) : Bool}, List.length(&2, I.Item, q), h)
     case Con{_, r} Nil{}:
-      Np.ft({Mb.Range.ok(Con{I.Item{0, Nil{}}, r}, i) == True{} : Bool},
-        Equal.cong(Nat, Bool, m => nat.is_zero(m), 1n+List.length(&2, I.Item, r), 0n, h))
+      K.zero.succ({Mb.Range.ok(Con{I.Item{0, Nil{}}, r}, i) == True{} : Bool}, List.length(&2, I.Item, r),
+        Equal.sym(Nat, 1n+List.length(&2, I.Item, r), 0n, h))
     case Con{_, +r} Con{_, +q}:
-      +hp = Equal.cong(Nat, Nat, m => nat.pred(m), 1n+List.length(&2, I.Item, r), 1n+List.length(&2, I.Item, q), h)
+      +hp = K.succ.inj(List.length(&2, I.Item, r), List.length(&2, I.Item, q), h)
       Equal.cong(Bool, Bool, c => Bool.and(U32.is_lt(i, 4294967295), c), Mb.Range.ok(r, U32.add(i, 1)), Mb.Range.ok(q, U32.add(i, 1)),
         range.ok.same_len(r, q, U32.add(i, 1), hp))
 
@@ -158,8 +143,8 @@ def hits.zero.head(c: Bool, +p: X.Bytes, +ns: X.Bytes, +al: List<&2, Ps.Alias>, 
       +hs : {1n+R.Scans.hits(r, path, 0n) == 0n : Nat} =
         Equal.trans(Nat, 1n+R.Scans.hits(r, path, 0n), R.Scans.hits(r, path, 1n), 0n,
           Equal.sym(Nat, R.Scans.hits(r, path, 1n), 1n+R.Scans.hits(r, path, 0n), hits.shift(r, path, 0n)), h0)
-      Np.ft(Ta.Both<{Sd.Name.is_eq(p, path) == False{} : Bool}, {R.Scans.hits(r, path, 0n) == 0n : Nat}>,
-        Equal.cong(Nat, Bool, m => nat.is_zero(m), 1n+R.Scans.hits(r, path, 0n), 0n, hs))
+      K.zero.succ(Ta.Both<{Sd.Name.is_eq(p, path) == False{} : Bool}, {R.Scans.hits(r, path, 0n) == 0n : Nat}>, R.Scans.hits(r, path, 0n),
+        Equal.sym(Nat, 1n+R.Scans.hits(r, path, 0n), 0n, hs))
 
 def hits.zero.with.step(+p: X.Bytes, +ns: X.Bytes, +al: List<&2, Ps.Alias>, +ys: List<&2, I.Item>, +end: U32, +r: List<&2, R.Scan>, +path: X.Bytes, +xs: List<&2, I.Item>,
   sp: Ta.Both<{Sd.Name.is_eq(p, path) == False{} : Bool}, {R.Scans.hits(r, path, 0n) == 0n : Nat}>,
@@ -1344,7 +1329,7 @@ def memo.edit.find.if(c: Bool, +p: X.Bytes, +ns: X.Bytes, +al: List<&2, Ps.Alias
       +f0 = Pre.f(ps)
       +ep = Np.name.eq(p, path, ec)
       +hr0 : {R.Scans.hits(r, path, 0n) == 0n : Nat} =
-        Equal.cong(Nat, Nat, m => nat.pred(m), 1n+R.Scans.hits(r, path, 0n), 1n,
+        K.succ.inj(R.Scans.hits(r, path, 0n), 0n,
           Equal.trans(Nat, 1n+R.Scans.hits(r, path, 0n), R.Scans.hits(r, path, 1n), 1n,
             Equal.sym(Nat, R.Scans.hits(r, path, 1n), 1n+R.Scans.hits(r, path, 0n), hits.shift(r, path, 0n)), hhits))
       +ew_b1 : {R.Known.files(R.Scans.with(r, path, xs), U32.add(f0, 1), R.Known.add(f0, i0, ns, al, xs, end, R.Known.and(b0, U32.is_lt(f0, 4294967295)))) == Mw.Memo.b(R.Memo.of(R.Scans.with(fs_all, path, xs))) : R.Known} =
@@ -1416,7 +1401,7 @@ def memo.edit.find(fs: List<&2, R.Scan>, +ps: List<&2, PreStep>, +i0: U32, +fs_a
        R.Memo.at(R.Scans.find(fs, path, Pre.f(ps), i0), path, xs, Mw.Memo.b(R.Memo.of(fs_all)), Mw.Memo.files(R.Memo.of(fs_all)), fs_all, edges)):
   match fs:
     case Nil{}:
-      Np.ft(Unit, Equal.sym(Bool, True{}, False{}, Equal.cong(Nat, Bool, m => nat.is_zero(m), 0n, 1n, hhits)))
+      K.zero.succ(Unit, 0n, hhits)
     case Con{R.Scan{+p, +ns, +al, +ys, +end}, +r}:
       +f0 = Pre.f(ps)
       +b0 = Pre.b(ps)

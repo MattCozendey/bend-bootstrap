@@ -14,6 +14,7 @@ import ../../Shared/tree.bend as Tr
 import ../../Shared/set.bend as Se
 import ../../Shared/queue.bend as Qu
 import ../../Shared/sort.bend as So
+import ../../Shared/wire.bend as Wi
 
 # Items
 # =====
@@ -33,13 +34,6 @@ def Hex.code(+c: U32, +r: X.Bytes) -> X.Bytes:
 def Code.is_plain(+c: U32, +first: Bool) -> Bool:
   Bool.or(Bool.and(X.Code.is_head(c), U32.is_ne(c, 95)), Bool.and(Bool.not(first), Bool.or(X.Code.is_digit(c), U32.is_eq(c, 46))))
 
-def Bytes.tt.if(c: Bool, yes: Unit -> X.Bytes, no: Unit -> X.Bytes) -> X.Bytes:
-  match c:
-    case True{}:
-      yes(Unit{})
-    case False{}:
-      no(Unit{})
-
 # the name k in the letters of the kernel: _ is __, and any other letter that it lacks is _hex_
 def Bytes.tt(k: X.Bytes, first: Bool) -> X.Bytes:
   match k:
@@ -47,9 +41,10 @@ def Bytes.tt(k: X.Bytes, first: Bool) -> X.Bytes:
       Nil{}
     case Con{+b, r}:
       +c = Sd.Byte.to_u32(b)
-      +u = Sd.Byte.from_u32(95)
       +t = Bytes.tt(r, False{})
-      Bytes.tt.if(Code.is_plain(c, first), u0 => Con{b, t}, u0 => Con{u, Bool.pick(X.Bytes, U32.is_eq(c, 95), Con{u, t}, Hex.code(c, Con{u, t}))})
+      Wi.If(~X.Bytes, Code.is_plain(c, first), u => Con{b, t}, u =>
+        +u0 = Sd.Byte.from_u32(95)
+        Con{u0, Wi.If(~X.Bytes, U32.is_eq(c, 95), u1 => Con{u0, t}, u1 => Hex.code(c, Con{u0, t}))})
 
 # the kernel's name for the name k of the source
 def Name.tt.got(m: Maybe<&2, U32>, +k: U32) -> S.C(U32):
@@ -86,7 +81,7 @@ def Fresh.go(n: Nat, +k: X.Bytes, +i: U32) -> S.C(U32):
       S.C.out(U32, "too many defs of one name")
     case 1n+p:
       do S.C<U32>:
-        +j : U32 <- S.C.name(Bool.pick(X.Bytes, U32.is_zero(i), k, X.Bytes.cat(k, X.Bytes.cat(X.Bytes.of("_"), X.Bytes.num(i)))))
+        +j : U32 <- S.C.name(Wi.If(~X.Bytes, U32.is_zero(i), u => k, u => X.Bytes.cat(k, X.Bytes.cat(X.Bytes.of("_"), X.Bytes.num(i)))))
         +m : S.Em <- Em.get
         S.C.if(U32, Em.taken(m, j), u => Fresh.go(p, k, U32.add(i, 1)), u => S.C.bind(Unit, U32, Em.set(Em.take(m, j)), u => S.C.pure(U32, j)))
 
@@ -376,7 +371,7 @@ def Items.def(st: List<&2, S.Item>) -> Maybe<&2, U32>:
     case Con{S.Item{_, _, True{}, _}, _}:
       None{}
     case Con{S.Item{_, k, False{}, cols}, r}:
-      Bool.pick(Maybe<&2, U32>, Cols.any(cols), Items.def(r), Some{k})
+      Wi.If(~Maybe<&2, U32>, Cols.any(cols), u => Items.def(r), u => Some{k})
 
 # how many instances of templates go out in that def, one in the other
 def Items.nested(st: List<&2, S.Item>) -> Nat:
@@ -384,7 +379,7 @@ def Items.nested(st: List<&2, S.Item>) -> Nat:
     case Nil{}:
       0n
     case Con{S.Item{_, _, _, cols}, r}:
-      Bool.pick(Nat, Cols.any(cols), 1n+Items.nested(r), 0n)
+      Wi.If(~Nat, Cols.any(cols), u => 1n+Items.nested(r), u => 0n)
 
 def Em.group(m: S.Em, k: U32) -> Maybe<&2, S.Group>:
   match m:
@@ -590,9 +585,15 @@ def Lams.count(t: T.Term) -> Nat:
     case _:
       0n
 
+def Lead.of.go(cs: List<&2, T.Term>, +t: T.Term) -> Nat:
+  match cs:
+    case Nil{}:
+      0n
+    case Con{c, r}:
+      Calls.lead(Lams.count(t), Con{c, r}, 0)
+
 def Lead.of(+t: T.Term, k: U32) -> Nat:
-  +cs = Calls.of(t, k)
-  Bool.pick(Nat, List.is_empty(&2, T.Term, cs), 0n, Calls.lead(Lams.count(t), cs, 0))
+  Lead.of.go(Calls.of(t, k), t)
 
 # the least lead of the helpers hs
 def Leads.least(hs: List<&2, U32>, +k: U32, +n: Nat) -> S.C(Nat):
@@ -666,7 +667,7 @@ def Spots.names(ss: List<&2, Spot>) -> List<&2, U32>:
 
 def U32s.add(ks: List<&2, U32>, +k: U32) -> List<&2, U32>:
   +js = ks
-  Bool.pick(List<&2, U32>, C.U32s.has(js, k), js, List.append(&2, U32, js, [k]))
+  Wi.If(~List<&2, U32>, C.U32s.has(js, k), u => js, u => List.append(&2, U32, js, [k]))
 
 def U32s.adds(ks: List<&2, U32>, js: List<&2, U32>) -> List<&2, U32>:
   match ks:

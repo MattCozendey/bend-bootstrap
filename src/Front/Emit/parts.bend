@@ -14,6 +14,7 @@ import ./model.bend as M
 import ./items.bend as I
 import ../../Shared/tree.bend as Tr
 import ../../Shared/set.bend as Se
+import ../../Shared/wire.bend as Wi
 import ../../Shared/sort.bend as So
 
 # Parts of the emission
@@ -389,13 +390,17 @@ def Ride.first(n: Nat, +l: U32, +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S
         return Bool.pick(List<&2, U32>, data, r, Con{l, r})
 
 # a default's tag and fields ride together
-def Ride.tags.go(ls: List<&2, U32>, +ts: Se.Keys(), acc: Se.Keys()) -> Se.Keys():
+def Ride.tags.go(ls: List<&2, U32>, +ts: Se.Keys(), +acc: Se.Keys()) -> Se.Keys():
   match ls:
     case Nil{}:
       acc
     case Con{+l, r}:
-      Ride.tags.go(r, ts, Se.Keys.adds(Bool.pick(List<&2, U32>, Se.Keys.has(ts, l), [l, U32.add(l, 1)],
-        Bool.pick(List<&2, U32>, Bool.and(Bool.not(U32.is_zero(l)), Se.Keys.has(ts, U32.sub(l, 1))), [U32.sub(l, 1), l], [l])), acc))
+      +acc1 = Wi.If(~Se.Keys(), Se.Keys.has(ts, l),
+        u => Se.Keys.add(Se.Keys.add(acc, l), U32.add(l, 1)),
+        u => Wi.If(~Se.Keys(), Bool.and(Bool.not(U32.is_zero(l)), Se.Keys.has(ts, U32.sub(l, 1))),
+          u1 => Se.Keys.add(Se.Keys.add(acc, U32.sub(l, 1)), l),
+          u1 => Se.Keys.add(acc, l)))
+      Ride.tags.go(r, ts, acc1)
 
 def Ride.tags(ls: List<&2, U32>, tags: List<&2, U32>, acc: Se.Keys()) -> Se.Keys():
   match tags:
@@ -413,14 +418,14 @@ def Levels.any_in(ls: List<&2, U32>, +ks: Se.Keys()) -> Bool:
     case Nil{}:
       False{}
     case Con{l, r}:
-      Bool.or(Se.Keys.has(ks, l), Levels.any_in(r, ks))
+      Wi.If(~Bool, Se.Keys.has(ks, l), u => True{}, u => Levels.any_in(r, ks))
 
 def Levels.any_used(ls: List<&2, U32>, +us: Tr.Tree<Maybe<&2, U32>>) -> Bool:
   match ls:
     case Nil{}:
       False{}
     case Con{l, r}:
-      Bool.or(Level.has(us, l), Levels.any_used(r, us))
+      Wi.If(~Bool, Level.has(us, l), u => True{}, u => Levels.any_used(r, us))
 
 def Levels.without(ls: List<&2, U32>, +ks: Se.Keys()) -> List<&2, U32>:
   match ls:
@@ -489,7 +494,7 @@ def Ride.more(+i: U32, +vs: Se.Keys(), +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scop
   +ls = Levels.without(Known.levels(k), vs)
   do S.C<Se.Keys()>:
     hit : Bool <- S.C.if(Bool, Levels.any_used(ls, us), u => Ride.typed(Known.type(k), Ride.vars(U32.to_nat(i), vs, s), Sc.Scope.d(s)), u => S.C.pure(Bool, False{}))
-    return Bool.pick(Se.Keys(), hit, Se.Keys.adds(ls, vs), vs)
+    return Wi.If(~Se.Keys(), hit, u => Se.Keys.adds(ls, vs), u => vs)
 
 def Ride.mores(n: Nat, +i: U32, +vs: Se.Keys(), +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(Se.Keys()):
   match n:
@@ -626,51 +631,46 @@ def Levels.add(m: Maybe<&2, U32>, ls: List<&2, U32>) -> List<&2, U32>:
     case None{}:
       ls
 
-# t is a call: ls, with the levels of its live arguments that are variables when its head is k
-def Self.args(t: Kr.Ker, +k: U32, +here: List<&2, U32>, +ls: Se.Keys()) -> Se.Keys():
+# ls, with each level that some call of k in t has as a live argument; here collects live arg levels along an app spine
+def Self.levels.go(t: Kr.Ker, +k: U32, +here: List<&2, U32>, +ls: Se.Keys()) -> Se.Keys():
   match t:
-    case Kr.Ker.app{q, f, x}:
-      Self.args(f, k, Bool.pick(List<&2, U32>, T.Quan.is_none(q), here, Levels.add(Kr.Ker.level(x), here)), ls)
+    case Kr.Ker.app{q, f, +x}:
+      +ls1 = Self.levels.go(x, k, Nil{}, ls)
+      +here1 = Wi.If(~List<&2, U32>, T.Quan.is_none(q), u => here, u => Levels.add(Kr.Ker.level(x), here))
+      Self.levels.go(f, k, here1, ls1)
     case Kr.Ker.use{_, x}:
-      Self.args(x, k, here, ls)
+      Self.levels.go(x, k, here, ls)
     case Kr.Ker.ref{j}:
-      Bool.pick(Se.Keys(), U32.is_eq(j, k), Se.Keys.adds(here, ls), ls)
+      Wi.If(~Se.Keys(), U32.is_eq(j, k), u => Se.Keys.adds(here, ls), u => ls)
+    case Kr.Ker.ann{x, X}:
+      Self.levels.go(x, k, Nil{}, Self.levels.go(X, k, Nil{}, ls))
+    case Kr.Ker.let{_, _, v, f}:
+      Self.levels.go(v, k, Nil{}, Self.levels.go(f, k, Nil{}, ls))
+    case Kr.Ker.typ{q}:
+      Self.levels.go(q, k, Nil{}, ls)
+    case Kr.Ker.min{a, b}:
+      Self.levels.go(a, k, Nil{}, Self.levels.go(b, k, Nil{}, ls))
+    case Kr.Ker.all{_, _, A, B}:
+      Self.levels.go(A, k, Nil{}, Self.levels.go(B, k, Nil{}, ls))
+    case Kr.Ker.sig{_, _, A, B}:
+      Self.levels.go(A, k, Nil{}, Self.levels.go(B, k, Nil{}, ls))
+    case Kr.Ker.lam{_, _, f}:
+      Self.levels.go(f, k, Nil{}, ls)
+    case Kr.Ker.tup{_, a, b}:
+      Self.levels.go(a, k, Nil{}, Self.levels.go(b, k, Nil{}, ls))
+    case Kr.Ker.prj{h}:
+      Self.levels.go(h, k, Nil{}, ls)
+    case Kr.Ker.mat{_, h, m}:
+      Self.levels.go(h, k, Nil{}, Self.levels.go(m, k, Nil{}, ls))
+    case Kr.Ker.eql{a, b, X}:
+      Self.levels.go(a, k, Nil{}, Self.levels.go(b, k, Nil{}, Self.levels.go(X, k, Nil{}, ls)))
+    case Kr.Ker.rwt{e, _, P, f}:
+      Self.levels.go(e, k, Nil{}, Self.levels.go(P, k, Nil{}, Self.levels.go(f, k, Nil{}, ls)))
     case _:
       ls
 
-# ls, with each level that some call of k in t has as a live argument
 def Self.levels(t: Kr.Ker, +k: U32, ls: Se.Keys()) -> Se.Keys():
-  match t:
-    case Kr.Ker.app{+q, +f, +x}:
-      Self.levels(f, k, Self.levels(x, k, Self.args(Kr.Ker.app{q, f, x}, k, Nil{}, ls)))
-    case Kr.Ker.use{_, x}:
-      Self.levels(x, k, ls)
-    case Kr.Ker.ann{x, X}:
-      Self.levels(x, k, Self.levels(X, k, ls))
-    case Kr.Ker.let{_, _, v, f}:
-      Self.levels(v, k, Self.levels(f, k, ls))
-    case Kr.Ker.typ{q}:
-      Self.levels(q, k, ls)
-    case Kr.Ker.min{a, b}:
-      Self.levels(a, k, Self.levels(b, k, ls))
-    case Kr.Ker.all{_, _, A, B}:
-      Self.levels(A, k, Self.levels(B, k, ls))
-    case Kr.Ker.sig{_, _, A, B}:
-      Self.levels(A, k, Self.levels(B, k, ls))
-    case Kr.Ker.lam{_, _, f}:
-      Self.levels(f, k, ls)
-    case Kr.Ker.tup{_, a, b}:
-      Self.levels(a, k, Self.levels(b, k, ls))
-    case Kr.Ker.prj{h}:
-      Self.levels(h, k, ls)
-    case Kr.Ker.mat{_, h, m}:
-      Self.levels(h, k, Self.levels(m, k, ls))
-    case Kr.Ker.eql{a, b, X}:
-      Self.levels(a, k, Self.levels(b, k, Self.levels(X, k, ls)))
-    case Kr.Ker.rwt{e, _, P, f}:
-      Self.levels(e, k, Self.levels(P, k, Self.levels(f, k, ls)))
-    case _:
-      ls
+  Self.levels.go(t, k, Nil{}, ls)
 
 # the places of the lets bs that a self-call takes as they are; ls: the levels of the live arguments of the self-calls
 def Bounds.hit(bs: List<&2, Bound>, +ls: Se.Keys()) -> List<&2, U32>:
