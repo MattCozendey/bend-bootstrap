@@ -48,12 +48,15 @@ def Regs.fill(ws: List<&2, Nt.Wd>, +i: U32, r: Cd.Out) -> Cd.Out:
       Cd.Reg.put(i, Cd.Wd.ref(w), Regs.fill(rest, U32.inc(i), r))
 
 # n: the pages of control that the frames need
-def Boot.out(+n: U32) -> Cd.Out:
+def Boot.out.of(regs: List<&2, Nt.Wd>, +n: U32) -> Cd.Out:
   +pages = U32.from_nat(Rt.Start.pages())
-  +o1 = Regs.fill(Rp.Start.regs(), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Fn.turn()}, 0n, 0n, Stop(5, End())))
+  +o1 = Regs.fill(regs, 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Fn.turn()}, 0n, 0n, Stop(5, End())))
   +o2 = Pages.ask(1, pages, pages, Cd.Reg.put(16, Cd.Const(pages, 0), Cd.Reg.put(17, Reg.answer(),
     Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Reg.answer(), o1))))))
   Bool.pick(Cd.Out, U32.is_lt(1, n), Pages.ask(0, U32.sub(n, 1), n, o2), o2)
+
+def Boot.out(+n: U32) -> Cd.Out:
+  Boot.out.of(Rp.Start.regs(), n)
 
 def Runtime.ref(u: Nat) -> Cd.Ref:
   Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}}
@@ -231,14 +234,51 @@ def Bodies.code(+bs: List<&2, Cd.Body>, +n: U32) -> Maybe<&2, List<&2, U32>>:
 def Code.limit() -> U32:
   1073725440
 
+def Code.fit.in(+ws: List<&2, U32>, lim: U32) -> Maybe<&2, List<&2, U32>>:
+  Bool.pick(Maybe<&2, List<&2, U32>>, Nat.is_le(List.length(&2, U32, ws), U32.to_nat(lim)), Some{ws}, None{})
+
 def Code.fit(+ws: List<&2, U32>) -> Maybe<&2, List<&2, U32>>:
-  Bool.pick(Maybe<&2, List<&2, U32>>, Nat.is_le(List.length(&2, U32, ws), U32.to_nat(Code.limit())), Some{ws}, None{})
+  Code.fit.in(ws, Code.limit())
 
 # the code of a program of the functions bs, when it is not too large and no function uses more than
 # most locals: the frames are memory too
-def Program.code(+bs: List<&2, Cd.Body>, most: U32) -> Maybe<&2, List<&2, U32>>:
+def Program.code.go(ok: Bool, regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +n: U32, lim: U32) -> Maybe<&2, List<&2, U32>>:
+  match ok:
+    case True{}:
+      Maybe.bind(&2, List<&2, U32>, List<&2, U32>, Bodies.code(Con{Cd.Out.body(Boot.out.of(regs, Frames.pages(n)), Fn.boot(), 0n), Con{Cd.Out.body(Turn.out(), Fn.turn(), 0n), bs}}, n), ws => Code.fit.in(ws, lim))
+    case False{}:
+      None{}
+
+def Program.code.with(regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, most: U32, lim: U32) -> Maybe<&2, List<&2, U32>>:
   +top = Bodies.top(bs, 8n)
-  +n = U32.from_nat(top)
-  Bool.pick(Maybe<&2, List<&2, U32>>, Nat.is_le(top, U32.to_nat(most)),
-    Maybe.bind(&2, List<&2, U32>, List<&2, U32>, Bodies.code(Con{Cd.Out.body(Boot.out(Frames.pages(n)), Fn.boot(), 0n), Con{Cd.Out.body(Turn.out(), Fn.turn(), 0n), bs}}, n), ws => Code.fit(ws)),
-    None{})
+  Program.code.go(Nat.is_le(top, U32.to_nat(most)), regs, bs, U32.from_nat(top), lim)
+
+# opaque handle for large constants so proofs never reduce Machine.words, Start.regs, or Code.limit
+type Box is Data:
+  Box{}
+
+def Box.words(b: Box) -> List<&2, U32>:
+  match b:
+    case Box{}:
+      Ma.Machine.words()
+
+def Box.regs(b: Box) -> List<&2, Nt.Wd>:
+  match b:
+    case Box{}:
+      Rp.Start.regs()
+
+def Box.limit(b: Box) -> U32:
+  match b:
+    case Box{}:
+      Code.limit()
+
+def Program.code.in(b: Box, regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, most: U32, lim: U32) -> Maybe<&2, List<&2, U32>>:
+  match b:
+    case Box{}:
+      Program.code.with(regs, bs, most, lim)
+
+def Program.code.box(+b: Box, +bs: List<&2, Cd.Body>, most: U32) -> Maybe<&2, List<&2, U32>>:
+  Program.code.in(b, Box.regs(b), bs, most, Box.limit(b))
+
+def Program.code(+bs: List<&2, Cd.Body>, most: U32) -> Maybe<&2, List<&2, U32>>:
+  Program.code.box(Box{}, bs, most)

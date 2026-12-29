@@ -102,8 +102,11 @@ def Walk.go(n: Nat, w: Walk, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, C
 def Start.walk(+bs: List<&2, Cd.Body>) -> Walk:
   Walk{Nm.Trie.empty{}, bs, Bodies.homes(bs, Nil{})}
 
+def Book.bodies.of(rs: List<&2, Nt.Fun>, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Cd.Body>:
+  Walk.go(1n+Nat.mul(3n, Bui.Trie.size(Bk.Def, ds, 0n)), Start.walk(Funs.bodies(rs, Funs.bodies(Bui.Start.funs(kn), Nil{}))), ds, kn)
+
 def Book.bodies(+ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Cd.Body>:
-  Walk.go(1n+Nat.mul(3n, Bui.Trie.size(Bk.Def, ds, 0n)), Start.walk(Funs.bodies(Rt.Runtime.funs(), Funs.bodies(Bui.Start.funs(kn), Nil{}))), ds, kn)
+  Book.bodies.of(Rt.Runtime.funs(), ds, kn)
 
 # Bytes
 # -----
@@ -124,11 +127,25 @@ def Words.bytes(ws: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 
 # the bytes of a program (Spirv/impl.bend): one module, the machine, and the code
 def Code.bytes(+ms: List<&2, U32>, code: List<&2, U32>) -> List<&2, Word(8n)>:
-  U32.bytes(1, U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Words.bytes(ms, Words.bytes(code, Nil{}))))
+  match code:
+    case Nil{}:
+      U32.bytes(1, U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Words.bytes(ms, Nil{})))
+    case Con{x, rest}:
+      U32.bytes(1, U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Words.bytes(ms, U32.bytes(x, Words.bytes(rest, Nil{})))))
+
+def Code.bytes.box(b: Lk.Box, code: List<&2, U32>) -> List<&2, Word(8n)>:
+  match code:
+    case Nil{}:
+      Code.bytes(Lk.Box.words(b), Nil{})
+    case Con{x, rest}:
+      Code.bytes(Lk.Box.words(b), Con{x, rest})
 
 # most: how many locals a function may use
+def Bodies.bytes.of(+b: Lk.Box, bs: List<&2, Cd.Body>, most: U32) -> Maybe<&2, List<&2, Word(8n)>>:
+  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Code.bytes.box(b, ws), Lk.Program.code.box(b, bs, most))
+
 def Bodies.bytes(bs: List<&2, Cd.Body>, most: U32) -> Maybe<&2, List<&2, Word(8n)>>:
-  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Code.bytes(Ma.Machine.words(), ws), Lk.Program.code(bs, most))
+  Bodies.bytes.of(Lk.Box{}, bs, most)
 
 # with so many locals, the frames take no more memory than each program may have (Session.need)
 def Locals.few() -> U32:
@@ -138,31 +155,41 @@ def Locals.few() -> U32:
 def Locals.most() -> U32:
   16777216
 
+def Locals.most.of(b: Lk.Box) -> U32:
+  match b:
+    case Lk.Box{}:
+      Locals.most()
+
 # a program that ends at once with the status s
+def Status.bytes.of(b: Lk.Box, rs: List<&2, Nt.Fun>, s: Nt.Wd) -> List<&2, Word(8n)>:
+  Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes.of(b, Funs.bodies(rs, Funs.bodies([Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}], Nil{})), Locals.few()), Nil{})
+
 def Status.bytes(s: Nt.Wd) -> List<&2, Word(8n)>:
-  Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes(Funs.bodies(Rt.Runtime.funs(), Funs.bodies([Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}], Nil{})), Locals.few()), Nil{})
+  Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), s)
 
 # a program that is too large is compiled again without the optimizer; when it is still too large, it
 # is one that runs out of memory at once
-def Book.build.of(+t: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Word(8n)>:
-  Bui.Module.first(Bodies.bytes(Book.bodies(t, kn), Locals.few()),
-    u => Bui.Module.first(Bodies.bytes(Book.bodies(t, Bui.Known.plain(kn)), Locals.most()), v => Status.bytes(Nt.Status.memory())))
+def Book.build.of(+b: Lk.Box, +o: Bui.Own, +t: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Word(8n)>:
+  +rt = Bui.Own.funs(o)
+  Bui.Module.first(Bodies.bytes.of(b, Book.bodies.of(rt, t, kn), Locals.few()),
+    u => Bui.Module.first(Bodies.bytes.of(b, Book.bodies.of(rt, t, Bui.Known.plain(kn)), Locals.most.of(b)),
+      v => Status.bytes.of(b, rt, Nt.Status.memory())))
 
 # n: how many defs the optimizer may put in place of calls, in each def
-def Book.build(n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+def Book.build(b: Lk.Box, o: Bui.Own, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
   +t = Bui.Defs.of(ds)
-  Book.build.of(t, Bui.Known.of.in(n, ds, t))
+  Book.build.of(b, o, t, Bui.Known.of.in(n, ds, t))
 
-def Bytes.build.of(few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
+def Bytes.build.of(+b: Lk.Box, +o: Bui.Own, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
   match few ds:
     case False{} _:
-      Status.bytes(Nt.Status.memory())
+      Status.bytes.of(b, Bui.Own.funs(o), Nt.Status.memory())
     case True{} None{}:
-      Status.bytes(Nt.Status.none())
+      Status.bytes.of(b, Bui.Own.funs(o), Nt.Status.none())
     case True{} Some{ds0}:
-      Book.build(n, ds0)
+      Book.build(b, o, n, ds0)
 
 # the program of the book whose bytes are p. A book of 2^26 bytes or more needs more memory than a
 # program can have; bytes that are no book give no result
 def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Bytes.build.of(Bui.Bytes.are_few(p, 0), n, Bk.Book.read(p))
+  Bytes.build.of(Lk.Box{}, Bui.Own{}, Bui.Bytes.are_few(p, 0), n, Bk.Book.read(p))

@@ -64,8 +64,8 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 | L6 floats | The 9 operations on floats (`Machine/proofs/floats/proof.bend`: `flo`) | **proven (9/9)** (`add`, `sub`, `mul`, `div`, `sqrt`, `floor`, `ceil`, `trunc`, `convert`) |
 | L7 lower | The host's run is that of a small model (`Machine/proofs/host/law.bend`: `ends`, `early`, `goes_on`) | proven (`Machine/proofs/host/proof.bend`, 39 defs ok, 1.5 s) |
 | L7 upper | A program does not see where a dispatch ends (`Machine/proofs/host/awake.bend`: `wake`, `going`, `ending`) | proven |
-| L8 | Native's run is the machine's run | in progress (`Link/proofs/{rel,decode,state,frames,block,step,places,refs,writes,nums,layout,host_step,ops_*,tests,control}.bend` proven) |
-| L9 | Start code, turn code, the host's answers => the four laws | in progress (`Build/proofs/{code_names,walk_ends}.bend` proven) |
+| L8 | Native's run is the machine's run | in progress (`Link/proofs/{rel,decode,state,frames,block,step,places,refs,writes,nums,layout,host_step,ops_*,tests,control,boot}.bend` proven) |
+| L9 | Start code, turn code, the host's answers => the four laws | in progress (`Build/proofs/{code_names,walk_ends,walk_prog,status}.bend` + `proofs/build.bend` proven; `program.prog` & `program.status` filled) |
 
 **The meeting point** is `Machine/proofs/host/model.bend`: one step is one turn of the machine, or what the host does between two dispatches. L7 lower goes from the real host to it. L8 and L9 go from Native to it.
 
@@ -90,8 +90,10 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 - `src/Compiler/Spirv/Machine/proofs/tree.bend` (replaced `{==}` fuel proof `tree` with structural proof)
 - `src/Compiler/Spirv/Machine/proofs/module.bend` (replaced `{==}` fuel proof `valid` with structural proof)
 
-**`enough_memory` trap identified (to fix in `Code/impl.bend` without changing `Machine/impl.bend` or weakening `spec.bend`):**
-- `Frames.pages`: measured `Prj` emits 48 U32 words (12 words/Book-node, well under `Code.limit()`'s 16 words/Book-node!) and 4 sequential locals per `Prj` (`prj500`: `top=2010`), and `Lam` emits 4 sequential locals (`lam500`: `top=2003`, 10.6 words/Book-node). So `Code.limit()` fits with margin, while `40,000`+ nested `Prj`s can push `Frames.pages(top)` above `Session.need / 65536`. Fix: dead-local slot reuse in `Code/impl.bend`.
+**`enough_memory` refuted by two reproducible counterexamples (to restate honestly with `Spirv.need` in `src/Compiler/Spirv/spec.bend`):**
+- Counterexample 1 (Buffer 3 code limit): nested `Lam{Q2}` with all 3 sides (`call`, `value`, `tree`) reachable emits `4,239` U32 words per `80` Book nodes = **52.99 U32 words/node = 211.95 bytes/node** (measured directly on `Sb.Book.bodies.of`: `ds_lam(10)` -> `size=1091, words=2885, top=44`; `ds_lam(20)` -> `size=1171, words=7124, top=84`). At `40,000,000` nodes, `Session.need <= 2.58 GB <= 4.29 GB = Spirv.memory(65535)`, yet `Bodies.len = 2.12B` U32 words (`8.48 GB`) > `Code.limit() = 1,073,725,440` U32 words (`4.29 GB`), so `Bytes.build` returns `Status.bytes(memory)` -> `Outcome.out_of_memory{}`.
+- Counterexample 2 (Buffer 0 frames limit): each local slot uses 16 depths x 2 banks x 8 bytes = 256 bytes in Buffer 0. `ds_lam` uses `0.5` locals/node (`128 bytes/node`) and bare `Prj` uses `1.0` local/node (`256 bytes/node`), exceeding `Session.need`'s `64 bytes/node` (WASM uses 1-byte opcodes at <= 55 bytes/node, whereas SPIR-V's fixed-width VM uses 16-byte instructions + 256-byte frame slots).
+- Design decision: keep heap memory (`64 * Session.largest + 16 MiB`) identical to `Session.need` and adjust only the per-Book-node code/frames constant in `Spirv.need` (`src/Compiler/Spirv/spec.bend`) to the tight provable bound matching `Code/impl.bend` + `Flat/proofs/whole_plain.bend`.
 
 **L8, what to write, in this order**
 1. DONE, `Link/proofs/rel.bend`. Relation of words `Is(n, w, lo, hi)`: the two halves are the numbers that `Code.Wd.ref` with `Link.Word32.number` gives for `w`. Of `raw` bytes only the first ones are known. The WASM twin to read, not to import: `src/Compiler/Wasm/Link/proofs/rel.bend`.
@@ -114,7 +116,7 @@ All in `src/Compiler/Spirv/**/proofs` and `src/Spirv/shared/proofs`.
 2. **The host is `src/Spirv/host`** (Rust, pinned; `cargo build --release --locked` there). It gives the bytes of WASM for 22 programs x 4 inputs on NVIDIA and on Intel (Windows). No command of the repository starts it yet, and CI does not build it. The owner agreed to keep it in Rust.
 3. Tests that compare programs on SPIR-V with WASM, in the repository.
 4. The pull request for step 3: draft PR #48 opened from `feature/spir-v` to `main`.
-5. CI on PR #48: `modules` (Linux and Windows), `spirv` (Linux and Windows), and `milestones` all pass (fixed Windows Clang 20 vs MSVC 14.52 STL mismatch in `CMakeLists.txt` and surfaced `build.log` in `spec.ts`). All 4 Lean kernel fuel blockers (`checks.bend`, `tree.bend`, `module.bend`) are now fixed and verified locally in `Verdict.lean`.
+5. CI on PR #48: **ALL 6/6 CI jobs PASS** (`milestones` 8m09s, `modules` Linux 53s / Windows 1m18s, `spirv` Linux 6m31s / Windows 6m11s, and full Lean kernel `verdict` 23m11s)! All 4 Lean kernel fuel blockers (`checks.bend`, `tree.bend`, `module.bend`) are fixed and verified in CI.
 6. Move the pin of VK-GL-CTS to the release tag `1.4.8`. Pin lavapipe and SwiftShader in CI as extra judges.
 7. Ask the owner about a review sweep: `src/Compiler/Prims/impl.bend` (proven code) was touched by the fix of the floats.
 
