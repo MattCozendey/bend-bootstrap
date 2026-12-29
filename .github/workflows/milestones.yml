@@ -270,11 +270,51 @@ jobs:
       - name: Build SPIR-V host
         run: cargo build --manifest-path src/Spirv/host/Cargo.toml --release --locked
 
-      - name: Compare SPIR-V against WASM on lavapipe
+      - name: Restore pinned Vulkan software drivers
         if: runner.os == 'Linux'
-        env:
-          SPV_DEVICE: llvmpipe
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/drivers
+          key: spv-drivers-${{ matrix.os }}-${{ env.COMPILER }}-mesa-fdf425f62482-sw-8c473a111d30
+
+      - name: Build pinned Mesa lavapipe and SwiftShader
+        if: runner.os == 'Linux'
         run: |
+          mkdir -p "$RUNNER_TEMP/drivers"
           sudo apt-get update -q
-          sudo apt-get install -y -q mesa-vulkan-drivers
-          bun src/Compiler/Spirv/tests/compare.ts "$RUNNER_TEMP/compare"
+          sudo apt-get install -y -q libllvm18 libvulkan1
+          if [ ! -f "$RUNNER_TEMP/drivers/lavapipe.so" ]; then
+            sudo apt-get install -y -q ninja-build bison flex pkg-config llvm-18-dev libvulkan-dev libexpat1-dev zlib1g-dev python3-venv python3-mako python3-yaml
+            python3 -m venv "$RUNNER_TEMP/meson-venv"
+            "$RUNNER_TEMP/meson-venv/bin/pip" install -q meson==1.9.1 mako pyyaml
+            git init "$RUNNER_TEMP/mesa"
+            git -C "$RUNNER_TEMP/mesa" fetch --depth 1 https://gitlab.freedesktop.org/mesa/mesa.git fdf425f62482414d8de33b623f2519819b5cb6a0
+            git -C "$RUNNER_TEMP/mesa" checkout --detach FETCH_HEAD
+            printf '[binaries]\nllvm-config = '\''/usr/bin/llvm-config-18'\''\n' > "$RUNNER_TEMP/llvm.ini"
+            "$RUNNER_TEMP/meson-venv/bin/meson" setup "$RUNNER_TEMP/mesa-build" "$RUNNER_TEMP/mesa" \
+              -Dbuildtype=release -Dplatforms= -Dvulkan-drivers=swrast -Dgallium-drivers=llvmpipe \
+              -Dopengl=false -Dgles1=disabled -Dgles2=disabled -Dglx=disabled -Degl=disabled -Dgbm=disabled \
+              -Dllvm=enabled -Dshared-llvm=enabled -Dvideo-codecs= -Dvulkan-layers= -Dtools= \
+              -Dbuild-tests=false -Dlibunwind=disabled -Dvalgrind=disabled -Dzstd=disabled -Dxmlconfig=disabled \
+              --native-file="$RUNNER_TEMP/llvm.ini"
+            ninja -C "$RUNNER_TEMP/mesa-build" src/gallium/targets/lavapipe/libvulkan_lvp.so
+            cp "$RUNNER_TEMP/mesa-build/src/gallium/targets/lavapipe/libvulkan_lvp.so" "$RUNNER_TEMP/drivers/lavapipe.so"
+          fi
+          if [ ! -f "$RUNNER_TEMP/drivers/swiftshader.so" ]; then
+            sudo apt-get install -y -q ninja-build cmake
+            git init "$RUNNER_TEMP/swiftshader"
+            git -C "$RUNNER_TEMP/swiftshader" fetch --depth 1 https://swiftshader.googlesource.com/SwiftShader 8c473a111d30c193683b93600b6f571940800d08
+            git -C "$RUNNER_TEMP/swiftshader" checkout --detach FETCH_HEAD
+            cmake -S "$RUNNER_TEMP/swiftshader" -B "$RUNNER_TEMP/sw-build" -G Ninja \
+              -DCMAKE_BUILD_TYPE=Release -DSWIFTSHADER_BUILD_TESTS=OFF -DSWIFTSHADER_BUILD_BENCHMARKS=OFF \
+              -DSWIFTSHADER_BUILD_PVR=OFF -DSWIFTSHADER_BUILD_WSI_D2D=OFF -DSWIFTSHADER_BUILD_WSI_DIRECTFB=OFF \
+              -DSWIFTSHADER_BUILD_WSI_WAYLAND=OFF -DSWIFTSHADER_BUILD_WSI_XCB=OFF -DSWIFTSHADER_WARNINGS_AS_ERRORS=OFF
+            cmake --build "$RUNNER_TEMP/sw-build" --target vk_swiftshader
+            cp "$RUNNER_TEMP/sw-build/libvk_swiftshader.so" "$RUNNER_TEMP/drivers/swiftshader.so"
+          fi
+
+      - name: Compare SPIR-V against WASM on pinned lavapipe and SwiftShader
+        if: runner.os == 'Linux'
+        run: |
+          SPV_ICD="$RUNNER_TEMP/drivers/lavapipe.so" bun src/Compiler/Spirv/tests/compare.ts "$RUNNER_TEMP/compare-lavapipe"
+          SPV_ICD="$RUNNER_TEMP/drivers/swiftshader.so" bun src/Compiler/Spirv/tests/compare.ts "$RUNNER_TEMP/compare-swiftshader"
