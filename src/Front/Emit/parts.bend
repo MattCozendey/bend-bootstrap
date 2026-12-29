@@ -12,6 +12,7 @@ import ./eta.bend as Et
 import ./model.bend as M
 import ./items.bend as I
 import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
 import ../../Shared/sort.bend as So
 
 # Parts of the emission
@@ -418,7 +419,8 @@ def Levels.without(ls: List<&2, U32>, +ks: List<&2, U32>) -> List<&2, U32>:
     case Nil{}:
       Nil{}
     case Con{+l, r}:
-      List.append(&2, U32, Bool.pick(List<&2, U32>, C.U32s.has(ks, l), Nil{}, [l]), Levels.without(r, ks))
+      +tail = Levels.without(r, ks)
+      Bool.pick(List<&2, U32>, C.U32s.has(ks, l), tail, Con{l, tail})
 
 def Known.levels(m: Maybe<&2, Sc.Known>) -> List<&2, U32>:
   match m:
@@ -579,19 +581,19 @@ def Levels.add(m: Maybe<&2, U32>, ls: List<&2, U32>) -> List<&2, U32>:
       ls
 
 # t is a call: ls, with the levels of its live arguments that are variables when its head is k
-def Self.args(t: Kr.Ker, +k: U32, +here: List<&2, U32>, +ls: List<&2, U32>) -> List<&2, U32>:
+def Self.args(t: Kr.Ker, +k: U32, +here: List<&2, U32>, +ls: Se.Keys()) -> Se.Keys():
   match t:
     case Kr.Ker.app{q, f, x}:
       Self.args(f, k, Bool.pick(List<&2, U32>, T.Quan.is_none(q), here, Levels.add(Kr.Ker.level(x), here)), ls)
     case Kr.Ker.use{_, x}:
       Self.args(x, k, here, ls)
     case Kr.Ker.ref{j}:
-      Bool.pick(List<&2, U32>, U32.is_eq(j, k), List.append(&2, U32, here, ls), ls)
+      Bool.pick(Se.Keys(), U32.is_eq(j, k), Se.Keys.adds(here, ls), ls)
     case _:
       ls
 
 # ls, with each level that some call of k in t has as a live argument
-def Self.levels(t: Kr.Ker, +k: U32, ls: List<&2, U32>) -> List<&2, U32>:
+def Self.levels(t: Kr.Ker, +k: U32, ls: Se.Keys()) -> Se.Keys():
   match t:
     case Kr.Ker.app{+q, +f, +x}:
       Self.levels(f, k, Self.levels(x, k, Self.args(Kr.Ker.app{q, f, x}, k, Nil{}, ls)))
@@ -625,18 +627,19 @@ def Self.levels(t: Kr.Ker, +k: U32, ls: List<&2, U32>) -> List<&2, U32>:
       ls
 
 # the places of the lets bs that a self-call takes as they are; ls: the levels of the live arguments of the self-calls
-def Bounds.hit(bs: List<&2, Bound>, +ls: List<&2, U32>) -> List<&2, U32>:
+def Bounds.hit(bs: List<&2, Bound>, +ls: Se.Keys()) -> List<&2, U32>:
   match bs:
     case Nil{}:
       Nil{}
     case Con{Bound{_, l, v, j}, r}:
-      List.append(&2, U32, Bool.pick(List<&2, U32>, Bool.and(Bool.not(Ker.is_call(v)), C.U32s.has(ls, l)), [j], Nil{}), Bounds.hit(r, ls))
+      +tail = Bounds.hit(r, ls)
+      Bool.pick(List<&2, U32>, Bool.and(Bool.not(Ker.is_call(v)), Se.Keys.has(ls, l)), Con{j, tail}, tail)
     case Con{_, r}:
       Bounds.hit(r, ls)
 
 # the lets that a self-call in f takes as they are: their places
 def Bounds.taken(bs: List<&2, Bound>, f: Kr.Ker, self: U32) -> List<&2, U32>:
-  Bounds.hit(bs, Self.levels(f, self, Nil{}))
+  Bounds.hit(bs, Self.levels(f, self, Se.Keys.empty()))
 
 # the environment e, where each of the lets bs is the next level
 def Lets.levels(bs: T.Term, +d: U32, e: T.Term) -> T.Term:

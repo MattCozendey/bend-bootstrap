@@ -10,6 +10,7 @@ import ./kernel.bend as Kr
 import ./pack.bend as Pk
 import ./solve.bend as Q
 import ../../Shared/tree.bend as Tr
+import ../../Shared/sort.bend as So
 
 # Items
 # =====
@@ -485,51 +486,51 @@ def Call.args(t: T.Term, xs: T.Term, +k: U32) -> Maybe<&2, T.Term>:
     case _ _:
       None{}
 
-def Calls.or(m: Maybe<&2, T.Term>, rest: Unit -> List<&2, T.Term>) -> List<&2, T.Term>:
+def Calls.or(m: Maybe<&2, T.Term>, acc: List<&2, T.Term>, rest: Unit -> List<&2, T.Term>) -> List<&2, T.Term>:
   match m:
     case Some{xs}:
-      [xs]
+      Con{xs, acc}
     case None{}:
       rest(Unit{})
 
-def Calls.cat(a: List<&2, T.Term>, b: List<&2, T.Term>) -> List<&2, T.Term>:
-  List.append(&2, T.Term, a, b)
-
 # the arguments of each call of k in the term t
-def Calls.of(t: T.Term, +k: U32) -> List<&2, T.Term>:
+def Calls.of.go(t: T.Term, +k: U32, +acc: List<&2, T.Term>) -> List<&2, T.Term>:
   match t:
     case T.Ann{x, _}:
-      Calls.of(x, k)
+      Calls.of.go(x, k, acc)
     case T.At{x, _}:
-      Calls.of(x, k)
+      Calls.of.go(x, k, acc)
     case T.Ap{+f, +x}:
-      Calls.or(Call.args(T.Ap{f, x}, T.End{}, k), u => Calls.cat(Calls.of(f, k), Calls.of(x, k)))
+      Calls.or(Call.args(T.Ap{f, x}, T.End{}, k), acc, u => Calls.of.go(f, k, Calls.of.go(x, k, acc)))
     case T.Let{bs, _, f}:
-      Calls.cat(Calls.of(bs, k), Calls.of(f, k))
+      Calls.of.go(bs, k, Calls.of.go(f, k, acc))
     case T.Bind{_, _, v, r}:
-      Calls.cat(Calls.of(v, k), Calls.of(r, k))
+      Calls.of.go(v, k, Calls.of.go(r, k, acc))
     case T.Typ{g}:
-      Calls.of(g, k)
+      Calls.of.go(g, k, acc)
     case T.Min{a, b}:
-      Calls.cat(Calls.of(a, k), Calls.of(b, k))
+      Calls.of.go(a, k, Calls.of.go(b, k, acc))
     case T.All{_, _, A, _, C}:
-      Calls.cat(Calls.of(A, k), Calls.of(C, k))
+      Calls.of.go(A, k, Calls.of.go(C, k, acc))
     case T.Lam{_, _, _, f}:
-      Calls.of(f, k)
+      Calls.of.go(f, k, acc)
     case T.Adt{_, xs, _}:
-      Calls.of(xs, k)
+      Calls.of.go(xs, k, acc)
     case T.Ctr{_, xs}:
-      Calls.of(xs, k)
+      Calls.of.go(xs, k, acc)
     case T.Arg{x, r}:
-      Calls.cat(Calls.of(x, k), Calls.of(r, k))
+      Calls.of.go(x, k, Calls.of.go(r, k, acc))
     case T.Mat{_, h, m}:
-      Calls.cat(Calls.of(h, k), Calls.of(m, k))
+      Calls.of.go(h, k, Calls.of.go(m, k, acc))
     case T.Eql{a, b, X}:
-      Calls.cat(Calls.of(a, k), Calls.cat(Calls.of(b, k), Calls.of(X, k)))
+      Calls.of.go(a, k, Calls.of.go(b, k, Calls.of.go(X, k, acc)))
     case T.Rwt{e, P, f}:
-      Calls.cat(Calls.of(e, k), Calls.cat(Calls.of(P, k), Calls.of(f, k)))
+      Calls.of.go(e, k, Calls.of.go(P, k, Calls.of.go(f, k, acc)))
     case _:
-      Nil{}
+      acc
+
+def Calls.of(t: T.Term, k: U32) -> List<&2, T.Term>:
+  Calls.of.go(t, k, Nil{})
 
 def Term.is_level(t: T.Term, i: U32) -> Bool:
   match t:
@@ -633,22 +634,20 @@ def Going.ready(t: Maybe<&2, T.Tld>) -> S.C(Unit):
 type Spot is Data:
   Spot{at: U32, k: U32}
 
-def Spots.add(ss: List<&2, Spot>, +s: Spot) -> List<&2, Spot>:
-  match ss s:
-    case Nil{} s:
-      [s]
-    case Con{Spot{+a, +j}, +r} Spot{+b, k}:
-      Bool.pick(List<&2, Spot>, U32.is_lt(b, a), Con{Spot{b, k}, Con{Spot{a, j}, r}}, Con{Spot{a, j}, Spots.add(r, Spot{b, k})})
+def Spot.lt(a: Spot, b: Spot) -> Bool:
+  match a b:
+    case Spot{x, _} Spot{y, _}:
+      U32.is_lt(x, y)
 
 # the defs ks in the order of the book
 def Spots.of(ks: List<&2, U32>, ss: List<&2, Spot>) -> S.C(List<&2, Spot>):
   match ks:
     case Nil{}:
-      S.C.pure(List<&2, Spot>, ss)
+      S.C.pure(List<&2, Spot>, So.Sort.by(~Spot, ~Spot.lt, List.reverse(&2, Spot, ss)))
     case Con{+k, r}:
       do S.C<List<&2, Spot>>:
         t : Maybe<&2, T.Tld> <- S.C.tld(k)
-        Spots.of(r, Spots.add(ss, Spot{Tld.place(t), k}))
+        Spots.of(r, Con{Spot{Tld.place(t), k}, ss})
 
 def Spots.names(ss: List<&2, Spot>) -> List<&2, U32>:
   match ss:
