@@ -335,12 +335,12 @@ def at.reg8(+i: Nat) -> {O.Left(U32.add(8, U32.from_nat(i)), 1n) == St.At(Nat.ad
 
 def set.body.put(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +i: Nat, +w: Nt.Wd, +e_ins: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hi8: Li.Le(1n+i, 8n), +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
   +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
   +hk: {N.fits(31n, Nat.add(8n, i)) == True{} : Bool},
   rw: Re.Is(n, w, xl, xh), hi1: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1), r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 58, 0, U32.add(8, U32.from_nat(i)), xl, xh, yl, yh),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 58, e_ins, U32.add(8, U32.from_nat(i)), xl, xh, yl, yh),
   can: W.Can.two(m1, 0, St.At(Nat.add(8n, i)), xl, xh)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2), P2T(SameMem(m1, m2), P2T(Inv5(n, top, two, Nt.State.set(Nt.State{ws, gs, pg, cap, ok}, i, w), vs, cs, bank, m2),
@@ -358,16 +358,16 @@ def set.body.put(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: L
      (same.mem.put(m1, 0, St.At(k), xl, xh, m2, hp, {==}),
       ((Wr.inv.put.reg(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, m2, i, w, xl, xh, hp, hi8, hgs, hvs, hsp, rw, hi1),
         r5.put.ctl(m1, k, xl, xh, m2, hp, hk, hge6, r5_1)),
-       D.none(58, two, pc, fp, alt, U32.from_nat(sp), acc, 0, U32.add(8, U32.from_nat(i)), xl, xh, yl, yh, m1, False{}, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, U32.add(8, U32.from_nat(i)), xl, xh, fp, m2,
-         ins, Ch.set(two, pc, fp, alt, U32.from_nat(sp), acc, 0, U32.add(8, U32.from_nat(i)), xl, xh, yl, yh, m1, m2, hp2), ({==}, {==}))))))
+       D.none(58, two, pc, fp, alt, U32.from_nat(sp), acc, e_ins, U32.add(8, U32.from_nat(i)), xl, xh, yl, yh, m1, False{}, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, U32.add(8, U32.from_nat(i)), xl, xh, fp, m2,
+         ins, Ch.set(two, pc, fp, alt, U32.from_nat(sp), acc, e_ins, U32.add(8, U32.from_nat(i)), xl, xh, yl, yh, m1, m2, hp2), ({==}, {==}))))))
 
 def set.body(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +i: Nat, +w: Nt.Wd, +e_ins: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hi8: Li.Le(1n+i, 8n), +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
   +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
   rw: Re.Is(n, w, xl, xh), hi5: Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 58, 0, U32.add(8, U32.from_nat(i)), xl, xh, yl, yh)) ->
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 58, e_ins, U32.add(8, U32.from_nat(i)), xl, xh, yl, yh)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2), P2T(SameMem(m1, m2), P2T(Inv5(n, top, two, Nt.State.set(Nt.State{ws, gs, pg, cap, ok}, i, w), vs, cs, bank, m2),
       S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m2))))>:
@@ -377,24 +377,24 @@ def set.body(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<
   +hk_end = Li.le([i, Nat.mul(16n, Nat.double(top))], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{8n}}],
     Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.k{8n}, Li.E.v{0n}}}, Li.E.a{Li.E.k{64n}, Li.E.v{1n}}, (hi8, Unit{}), {==})
   +hk = Fr.room.fits(m1, top, k, hr1, hk_end)
-  set.body.put(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, i, w, xl, xh, yl, yh, m1, pc, acc, hi8, hgs, hvs, hsp, hk, rw, hi1, r5_1, ins,
+  set.body.put(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, i, w, e_ins, xl, xh, yl, yh, m1, pc, acc, hi8, hgs, hvs, hsp, hk, rw, hi1, r5_1, ins,
     Fr.room.can(m1, top, k, xl, xh, hr1, hk_end))
 
 # LAW: Ma.Op.set (Reg.put(8 + i, x, ...)) updates register i in Nt.State in <= 2 model steps
 def ins.set(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+  +i: Nat, +w: Nt.Wd, +e_ins: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hi8: Li.Le(1n+i, 8n), +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
   +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n), +htop: Li.Le(1n, top),
   rw: Re.Is(n, w, xl, xh), hi5: Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m),
   hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 58, 0, U32.add(8, U32.from_nat(i)), xl, xh, yl, yh)) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 58, e_ins, U32.add(8, U32.from_nat(i)), xl, xh, yl, yh)) ->
   StepTo(2n, n, top, two, Nt.State.set(Nt.State{ws, gs, pg, cap, ok}, i, w), vs, cs, bank, c, m, U32.add(pc, 4), acc, gs_h, xs, qs, most):
   wake.turn(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, Nt.State.set(Nt.State{ws, gs, pg, cap, ok}, i, w), vs, cs, bank, c, m, pc, acc, U32.add(pc, 4), acc, gs_h, xs, qs, most,
     hgs, hvs, hsp, htop, hi5, hat, +m1 => +ws1 => lw => hi1 =>
-      set.body(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, i, w, xl, xh, yl, yh, m1, pc, acc, hi8, hgs, hvs, hsp, rw, hi1, fins(m1)(ws1)(lw)))
+      set.body(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, i, w, e_ins, xl, xh, yl, yh, m1, pc, acc, hi8, hgs, hvs, hsp, rw, hi1, fins(m1)(ws1)(lw)))
 
 # 2. Nt.Ins.store (Ma.Op.store)
 # -----------------------------
@@ -518,12 +518,12 @@ def wd.plus.lo(+n: Re.Nums, a_wd: Nt.Wd, +i: Nat, +b: Nat, +xl: U32, +xh: U32,
 
 def store.body.put(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +b: Nat, +w: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +i: Nat, +b: Nat, +w: Nt.Wd, +e_ins: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +eaddr: {U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)) == St.At(b) : U32},
   +hb: Li.Le(1n+b, Q.times2(13n, pg)), +hne1: {Nat.is_eq(b, 1n) == False{} : Bool},
   +hws: {N.fits(31n, List.length(&2, Nt.Wd, ws)) == True{} : Bool},
   rw: Re.Is(n, w, yl, yh), hi1: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1), r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, 0, U32.from_nat(i), xl, xh, yl, yh),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, e_ins, U32.from_nat(i), xl, xh, yl, yh),
   can: W.Can.two(m1, 1, St.At(b), yl, yh)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2), P2T(SameMem(m1, m2), P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, b, w), gs, pg, cap, ok}, vs, cs, bank, m2),
@@ -539,17 +539,17 @@ def store.body.put(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs:
      (same.mem.put(m1, 1, St.At(b), yl, yh, m2, hp, {==}),
       ((inv.put.mem.any(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, m2, b, w, yl, yh, hp, hb, hne1, hws, rw, hi1),
         r5.put.buf(m1, 1, St.At(b), yl, yh, m2, hp, {==}, r5_1)),
-       D.none(55, two, pc, fp, alt, U32.from_nat(sp), acc, 0, U32.from_nat(i), xl, xh, yl, yh, m1, False{}, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, U32.from_nat(i), xl, xh, fp, m2,
-         ins, Ch.store(two, pc, fp, alt, U32.from_nat(sp), acc, 0, U32.from_nat(i), xl, xh, yl, yh, m1, m2, hp2), ({==}, {==}))))))
+       D.none(55, two, pc, fp, alt, U32.from_nat(sp), acc, e_ins, U32.from_nat(i), xl, xh, yl, yh, m1, False{}, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, U32.from_nat(i), xl, xh, fp, m2,
+         ins, Ch.store(two, pc, fp, alt, U32.from_nat(sp), acc, e_ins, U32.from_nat(i), xl, xh, yl, yh, m1, m2, hp2), ({==}, {==}))))))
 
 def store.body.cnt(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a0: Nat, +i: Nat, +b: Nat, +w: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +a0: Nat, +i: Nat, +b: Nat, +w: Nt.Wd, +e_ins: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +eb: {b == Nat.add(i, a0) : Nat}, +exl: {xl == Cd.Low8(a0) : U32},
   +hb: Li.Le(1n+b, Q.times2(13n, pg)), +hne1: {Nat.is_eq(b, 1n) == False{} : Bool},
   +hws: {N.fits(31n, List.length(&2, Nt.Wd, ws)) == True{} : Bool},
   rw: Re.Is(n, w, yl, yh), hi1: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1), r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, 0, U32.from_nat(i), xl, xh, yl, yh),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, e_ins, U32.from_nat(i), xl, xh, yl, yh),
   hcnt: St.Counts(m1, 1, 16n, pg)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2), P2T(SameMem(m1, m2), P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, b, w), gs, pg, cap, ok}, vs, cs, bank, m2),
@@ -570,27 +570,27 @@ def store.body.cnt(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs:
      %Equal.sym(Nat, b, Nat.add(i, a0), eb) : {U32.add(O.Right(Cd.Low8(a0), 2n), O.Left(U32.from_nat(i), 1n)) == St.At(_) : U32};
      %K.add.comm(a0, i) : {U32.add(O.Right(Cd.Low8(a0), 2n), O.Left(U32.from_nat(i), 1n)) == St.At(_) : U32};
      Rf.cell.addr(a0, i, hf8))
-  store.body.put(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, i, b, w, xl, xh, yl, yh, m1, pc, acc, eaddr, hb, hne1, hws, rw, hi1, r5_1, ins,
+  store.body.put(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, i, b, w, e_ins, xl, xh, yl, yh, m1, pc, acc, eaddr, hb, hne1, hws, rw, hi1, r5_1, ins,
     Rf.buf.can(m1, 1, q, b, yl, yh, hsz, fq, hle_q))
 
 def store.body(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a0: Nat, +i: Nat, +b: Nat, +w: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +a0: Nat, +i: Nat, +b: Nat, +w: Nt.Wd, +e_ins: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +eb: {b == Nat.add(i, a0) : Nat}, +exl: {xl == Cd.Low8(a0) : U32},
   +hb: Li.Le(1n+b, Q.times2(13n, pg)), +hne1: {Nat.is_eq(b, 1n) == False{} : Bool},
   +hws: {N.fits(31n, List.length(&2, Nt.Wd, ws)) == True{} : Bool},
   rw: Re.Is(n, w, yl, yh), hi5: Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, 0, U32.from_nat(i), xl, xh, yl, yh)) ->
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, e_ins, U32.from_nat(i), xl, xh, yl, yh)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2), P2T(SameMem(m1, m2), P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, b, w), gs, pg, cap, ok}, vs, cs, bank, m2),
       S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m2))))>:
   (+hi1, r5_1) = hi5
-  store.body.cnt(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a0, i, b, w, xl, xh, yl, yh, m1, pc, acc, eb, exl, hb, hne1, hws, rw, hi1, r5_1, ins,
+  store.body.cnt(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a0, i, b, w, e_ins, xl, xh, yl, yh, m1, pc, acc, eb, exl, hb, hne1, hws, rw, hi1, r5_1, ins,
     inv.mem.counts(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, hi1))
 
 def ins.store.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +b: Nat, +w: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+  +i: Nat, +b: Nat, +w: Nt.Wd, +e_ins: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
@@ -600,19 +600,19 @@ def ins.store.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: L
   +hws: {N.fits(31n, List.length(&2, Nt.Wd, ws)) == True{} : Bool},
   rw: Re.Is(n, w, yl, yh), hi5: Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m),
   hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, 0, U32.from_nat(i), xl, xh, yl, yh),
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, e_ins, U32.from_nat(i), xl, xh, yl, yh),
   hlo: Sigma<&2, &2, Nat, a0 => K.P2({b == Nat.add(i, a0) : Nat}, {xl == Cd.Low8(a0) : U32})>) ->
   StepTo(2n, n, top, two, Nt.State{Nt.Wds.set(ws, b, w), gs, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), acc, gs_h, xs, qs, most):
   (+a0, (+eb, +exl)) = hlo
   +hb = mem.has.le(b, pg, hhas)
   wake.turn(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, Nt.State{Nt.Wds.set(ws, b, w), gs, pg, cap, ok}, vs, cs, bank, c, m, pc, acc, U32.add(pc, 4), acc, gs_h, xs, qs, most,
     hgs, hvs, hsp, htop, hi5, hat, +m1 => +ws1 => lw => hi1 =>
-      store.body(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a0, i, b, w, xl, xh, yl, yh, m1, pc, acc, eb, exl, hb, hne1, hws, rw, hi1, fins(m1)(ws1)(lw)))
+      store.body(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a0, i, b, w, e_ins, xl, xh, yl, yh, m1, pc, acc, eb, exl, hb, hne1, hws, rw, hi1, fins(m1)(ws1)(lw)))
 
 # LAW: Ma.Op.store writes word w to cell/address slot b = i + a0 in buffer 1 in <= 2 model steps
 def ins.store(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a_wd: Nt.Wd, +i: Nat, +b: Nat, +w: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+  +a_wd: Nt.Wd, +i: Nat, +b: Nat, +w: Nt.Wd, +e_ins: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
@@ -624,9 +624,9 @@ def ins.store(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List
   ra: Re.Is(n, a_wd, xl, xh), rw: Re.Is(n, w, yl, yh),
   hi5: Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m),
   hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, 0, U32.from_nat(i), xl, xh, yl, yh)) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, e_ins, U32.from_nat(i), xl, xh, yl, yh)) ->
   StepTo(2n, n, top, two, Nt.State{Nt.Wds.set(ws, b, w), gs, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), acc, gs_h, xs, qs, most):
-  ins.store.of(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, i, b, w, xl, xh, yl, yh, c, m, pc, acc, gs_h, xs, qs, most,
+  ins.store.of(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, i, b, w, e_ins, xl, xh, yl, yh, c, m, pc, acc, gs_h, xs, qs, most,
     hgs, hvs, hsp, htop, hhas, hne1, hws, rw, hi5, hat, fins, wd.plus.lo(n, a_wd, i, b, xl, xh, hplus, ra))
 
 # 3. Nt.Ins.put (Ma.Op.add + Ma.Op.put)
@@ -664,7 +664,7 @@ def inv.put.scratch(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&
    r5.put.ctl(m, k, rl, rh, m2, p, hk, hge6, r5))
 
 def put.add.put(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +d: Nat, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +d: Nat, +e_ins: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +left: U32, +b: Nat, +ts: List<&2, Nat>, +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hk: L.Le(k, 1n), +s3_1: Bl.Same3(m, m1), sm_1: SameMem(m, m1), +s1_1: {Mm.Buffers.at(m1, 1) == Mm.Buffers.at(m, 1) : Maybe<&2, Mm.Buffer>},
   +hgs: Li.Le(List.length(&2, Nt.Wd, St.State.regs(s)), 8n),
@@ -674,7 +674,7 @@ def put.add.put(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, N
   +hfit: {N.fits(31n, Nat.add(d, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank))) == True{} : Bool},
   hi1: Sp.Inv(n, top, two, s, vs, cs, bank, m1), r5_1: Ov.Reads(m1, 0, 5, 0),
   hup: Aw.Up(Md.Steps(k, c, most), m1, left, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, b, Md.Rest{ts, gs_h, xs, qs}),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 7, 0, U32.from_nat(d), xl, xh, yl, yh),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 7, e_ins, U32.from_nat(d), xl, xh, yl, yh),
   can: W.Can.two(m1, 0, St.At(Nat.add(d, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank))), U32.add(xl, yl), xh)) ->
   Sigma<&2, &2, Nat, k2 => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(k2, 2n), K.P2(Bl.Same3(m, m2), K.P2(SameMem(m, m2),
@@ -688,8 +688,8 @@ def put.add.put(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, N
   +slot = Nat.add(d, fp)
   +hp2 : {T.Puts(m1, 0, S.Place(U32.from_nat(fp), U32.from_nat(d)), U32.add(xl, yl), xh) == Some{m2} : Maybe<&2, Mm.Buffers>} =
     (%Equal.sym(U32, S.Place(U32.from_nat(fp), U32.from_nat(d)), St.At(slot), Sp.place.comm(fp, d)) : {T.Puts(m1, 0, _, U32.add(xl, yl), xh) == Some{m2} : Maybe<&2, Mm.Buffers>}; hp)
-  turn = D.one(7, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, 0, U32.from_nat(d), xl, xh, yl, yh, m1, False{}, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, U32.from_nat(d), U32.add(xl, yl), xh, U32.from_nat(fp), m1, m2,
-    ins, V.add(xl, xh, yl, yh, m1)(two)(pc)(U32.from_nat(fp))(U32.from_nat(Fr.Alt(sp, top, bank)))(U32.from_nat(sp))(acc)(0)(U32.from_nat(d)), ({==}, {==}), hp2)
+  turn = D.one(7, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, e_ins, U32.from_nat(d), xl, xh, yl, yh, m1, False{}, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, U32.from_nat(d), U32.add(xl, yl), xh, U32.from_nat(fp), m1, m2,
+    ins, V.add(xl, xh, yl, yh, m1)(two)(pc)(U32.from_nat(fp))(U32.from_nat(Fr.Alt(sp, top, bank)))(U32.from_nat(sp))(acc)(e_ins)(U32.from_nat(d)), ({==}, {==}), hp2)
   +at2 = Aw.going(Md.Steps(k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, m1, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, m2, b, ts, gs_h, xs, qs, most, hup, turn)
   (1n+k, (m2,
     (hk,
@@ -703,7 +703,7 @@ def put.add.put(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, N
           at2))))))))
 
 def put.add.go(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +d: Nat, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
+  +d: Nat, +e_ins: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, St.State.regs(s)), 8n),
   +hvs_d: Li.Le(List.length(&2, Nt.Wd, vs), d),
@@ -711,7 +711,7 @@ def put.add.go(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt
   +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
   hi: Sp.Inv(n, top, two, s, vs, cs, bank, m),
   wk: Hs.Woke5(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs, most),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 7, 0, U32.from_nat(d), xl, xh, yl, yh)) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 7, e_ins, U32.from_nat(d), xl, xh, yl, yh)) ->
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(k, 2n), K.P2(Bl.Same3(m, m2), K.P2(SameMem(m, m2),
       K.P2({Mm.Buffers.at(m2, 1) == Mm.Buffers.at(m, 1) : Maybe<&2, Mm.Buffer>},
@@ -731,12 +731,12 @@ def put.add.go(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt
   +slot = Nat.add(d, fp)
   +hlt_end = {(%K.add.comm(fp, d) : Li.Le(1n+_, Fr.Frame.end(top)); Fr.local.lt.end(sp, top, bank, d, hsp, hd_top)) : Li.Le(1n+slot, Fr.Frame.end(top))}
   +hfit = Fr.room.fits(m1, top, slot, hr1, hlt_end)
-  put.add.put(n, top, two, s, vs, cs, bank, d, xl, xh, yl, yh, c, k, m, m1, pc, acc, left, b, ts, gs_h, xs, qs, most,
+  put.add.put(n, top, two, s, vs, cs, bank, d, e_ins, xl, xh, yl, yh, c, k, m, m1, pc, acc, left, b, ts, gs_h, xs, qs, most,
     hk, s3_1, sm_1, s1_1, hgs, hvs_d, hd_top, hsp, hfit, hi1, r5_1, hup, fins(m1)(ws1)(lw), Fr.room.can(m1, top, slot, U32.add(xl, yl), xh, hr1, hlt_end))
 
 # LAW: Ma.Op.add into scratch local d >= len(vs) stores (xl + yl, xh) while keeping Inv5 unchanged
 def put.add(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +d: Nat, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
+  +d: Nat, +e_ins: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, St.State.regs(s)), 8n),
   +hvs_d: Li.Le(List.length(&2, Nt.Wd, vs), d),
@@ -744,7 +744,7 @@ def put.add(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd
   +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
   hi5: Inv5(n, top, two, s, vs, cs, bank, m),
   hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 7, 0, U32.from_nat(d), xl, xh, yl, yh)) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 7, e_ins, U32.from_nat(d), xl, xh, yl, yh)) ->
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(k, 2n), K.P2(Bl.Same3(m, m2), K.P2(SameMem(m, m2),
       K.P2({Mm.Buffers.at(m2, 1) == Mm.Buffers.at(m, 1) : Maybe<&2, Mm.Buffer>},
@@ -755,7 +755,7 @@ def put.add(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd
   +sp = List.length(&2, Fr.Saved, cs)
   +htop = Li.le([d, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.v{1n}, (hd_top, Unit{}), {==})
   +nz = Fr.fp.ne0(m, sp, top, bank, inv.room(n, top, two, s, vs, cs, bank, m, hi), hsp, htop)
-  put.add.go(n, top, two, s, vs, cs, bank, d, xl, xh, yl, yh, c, m, pc, acc, gs_h, xs, qs, most, hgs, hvs_d, hd_top, hsp, hi,
+  put.add.go(n, top, two, s, vs, cs, bank, d, e_ins, xl, xh, yl, yh, c, m, pc, acc, gs_h, xs, qs, most, hgs, hvs_d, hd_top, hsp, hi,
     Hs.wake5(c, m, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs_h, xs, qs, most, inv.calm(n, top, two, s, vs, cs, bank, m, hi), r5, nz, hat), fins)
 
 # 3b. Byte-in-word patching algebra for Ma.Op.put
@@ -1803,13 +1803,13 @@ def not.pick.u32(c: Bool, +a: U32, +b: U32) -> {Bool.pick(U32, c, a, b) == Bool.
 
 def put.byte.body.fin(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +b: Nat, +j: Nat, +is_lo: Bool, +sh: Nat, +y1: U32, +x1: U32, +lo: U32, +hi0: U32, +w_new: Nt.Wd, +xh: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +b: Nat, +j: Nat, +is_lo: Bool, +sh: Nat, +e_ins: U32, +y1: U32, +x1: U32, +lo: U32, +hi0: U32, +w_new: Nt.Wd, +xh: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +eidx: {O.Right(x1, 2n) == Bool.pick(U32, is_lo, St.At(b), U32.add(St.At(b), 1)) : U32},
   +esh: {Mw.Bits(O.Left(x1, 3n)) == sh : Nat},
   +hb: Li.Le(1n+b, Q.times2(13n, pg)), +hne1: {Nat.is_eq(b, 1n) == False{} : Bool},
   +hws: {N.fits(31n, List.length(&2, Nt.Wd, ws)) == True{} : Bool},
   hi1: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1), r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, 0, 0, x1, xh, y1, yh),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, e_ins, 0, x1, xh, y1, yh),
   hstep: Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(F.At(m1, 1, Bool.pick(U32, is_lo, St.At(b), U32.add(St.At(b), 1)), Bool.pick(U32, is_lo, lo, hi0)),
       K.P2({Me.Write(m1, 1, Bool.pick(U32, is_lo, St.At(b), U32.add(St.At(b), 1)), PutByte(Bool.pick(U32, is_lo, lo, hi0), y1, sh)) == Some{m2} : Maybe<&2, Mm.Buffers>},
@@ -1834,8 +1834,8 @@ def put.byte.body.fin(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
      (same.mem.write(m1, 1, Bool.pick(U32, is_lo, St.At(b), U32.add(St.At(b), 1)), v0, m2, hw, {==}),
       ((inv.write.mem.any(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, m2, b, Bool.not(is_lo), v0, w_new, hw_hi, hb, hne1, hws, hhas2, hi1),
         r5.write.buf(m1, 1, Bool.pick(U32, is_lo, St.At(b), U32.add(St.At(b), 1)), v0, m2, hw, {==}, r5_1)),
-       D.none(56, two, pc, fp, alt, U32.from_nat(sp), acc, 0, 0, x1, xh, y1, yh, m1, False{}, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, 0, x1, xh, fp, m2,
-         ins, Ch.put(two, pc, fp, alt, U32.from_nat(sp), acc, 0, 0, x1, xh, y1, yh, m1, Bool.pick(U32, is_lo, lo, hi0), m2, rat_ch, hw_ch), ({==}, {==}))))))
+       D.none(56, two, pc, fp, alt, U32.from_nat(sp), acc, e_ins, 0, x1, xh, y1, yh, m1, False{}, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, 0, x1, xh, fp, m2,
+         ins, Ch.put(two, pc, fp, alt, U32.from_nat(sp), acc, e_ins, 0, x1, xh, y1, yh, m1, Bool.pick(U32, is_lo, lo, hi0), m2, rat_ch, hw_ch), ({==}, {==}))))))
 
 def pick.sh.elim(c: Bool, +a: Nat, +b: Nat, +lo: U32, +hi0: U32, +y1: U32, +n: Re.Nums, +w_new: Nt.Wd,
   r: Re.Is(n, w_new, Bool.pick(U32, c, PutByte(lo, y1, a), lo), Bool.pick(U32, c, hi0, PutByte(hi0, y1, b)))) ->
@@ -1846,13 +1846,13 @@ def pick.sh.elim(c: Bool, +a: Nat, +b: Nat, +lo: U32, +hi0: U32, +y1: U32, +n: R
 
 def put.byte.body.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd, +xh: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd, +e_ins: U32, +xh: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +f31b: {N.fits(31n, b) == True{} : Bool}, +hj: {Nat.is_lt(j, 8n) == True{} : Bool},
   +hb: Li.Le(1n+b, Q.times2(13n, pg)), +hne1: {Nat.is_eq(b, 1n) == False{} : Bool},
   +hws: {N.fits(31n, List.length(&2, Nt.Wd, ws)) == True{} : Bool},
   +hput: {Nt.Raw.put(j, Nt.Mem.get(ws, b), byte) == Some{w_new} : Maybe<&2, Nt.Wd>},
   hi1: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1), r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, 0, 0, Gr.U(Nat.add(Q.times2(3n, b), j)), xh, U32{Sd.Word.resize(8n, 32n, byte)}, yh),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, e_ins, 0, Gr.U(Nat.add(Q.times2(3n, b), j)), xh, U32{Sd.Word.resize(8n, 32n, byte)}, yh),
   hhas: St.Has(n, Nt.Mem.get(ws, b), m1, 1, b),
   hin: K.P2(W.In(m1, 1, St.At(b)), W.In(m1, 1, U32.add(St.At(b), 1))),
   hdec: K.P2({O.Right(Gr.U(Nat.add(Q.times2(3n, b), j)), 2n) == Bool.pick(U32, Nat.is_lt(j, 4n), St.At(b), U32.add(St.At(b), 1)) : U32},
@@ -1869,18 +1869,18 @@ def put.byte.body.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +g
   +x1 = Gr.U(Nat.add(Q.times2(3n, b), j))
   +rnew0 = raw.put.eq(j, Nt.Mem.get(ws, b), byte, w_new, lo, hi0, n, hput, hj, rold)
   +rnew = pick.sh.elim(is_lo, Nat.mul(j, 8n), Nat.mul(Nat.sub(j, 4n), 8n), lo, hi0, y1, n, w_new, rnew0)
-  put.byte.body.fin(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, b, j, is_lo, sh, y1, x1, lo, hi0, w_new, xh, yh, m1, pc, acc, eidx, esh, hb, hne1, hws, hi1, r5_1, ins,
+  put.byte.body.fin(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, b, j, is_lo, sh, e_ins, y1, x1, lo, hi0, w_new, xh, yh, m1, pc, acc, eidx, esh, hb, hne1, hws, hi1, r5_1, ins,
     put.byte.half(is_lo, n, m1, b, lo, hi0, sh, y1, w_new, f31b, in0, in1, rlo, rhi, rnew))
 
 def put.byte.body.cnt(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd, +xh: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd, +e_ins: U32, +xh: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hj: {Nat.is_lt(j, 8n) == True{} : Bool},
   +hb: Li.Le(1n+b, Q.times2(13n, pg)), +hne1: {Nat.is_eq(b, 1n) == False{} : Bool},
   +hws: {N.fits(31n, List.length(&2, Nt.Wd, ws)) == True{} : Bool},
   +hput: {Nt.Raw.put(j, Nt.Mem.get(ws, b), byte) == Some{w_new} : Maybe<&2, Nt.Wd>},
   hi1: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1), r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, 0, 0, Gr.U(Nat.add(Q.times2(3n, b), j)), xh, U32{Sd.Word.resize(8n, 32n, byte)}, yh),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, e_ins, 0, Gr.U(Nat.add(Q.times2(3n, b), j)), xh, U32{Sd.Word.resize(8n, 32n, byte)}, yh),
   hmem: St.Words(ws, n, m1, 1, 0n),
   hcnt: St.Counts(m1, 1, 16n, pg)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
@@ -1896,25 +1896,25 @@ def put.byte.body.cnt(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   +f29q = Fr.fits.times2(13n, 16n, q, fq)
   +f29b = N.fits.le(29n, b, Q.times2(13n, q), Li.le([b, Q.times2(13n, q)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hle_q, Unit{}), {==}), f29q)
   +f31b = {N.fits.more(29n, 2n, b, f29b) : {N.fits(31n, b) == True{} : Bool}}
-  put.byte.body.of(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, b, j, byte, w_new, xh, yh, m1, pc, acc, f31b, hj, hb, hne1, hws, hput, hi1, r5_1, ins,
+  put.byte.body.of(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, b, j, byte, w_new, e_ins, xh, yh, m1, pc, acc, f31b, hj, hb, hne1, hws, hput, hi1, r5_1, ins,
     mem.get.has(ws, b, n, m1, q, hsz, fq, hle_q, hmem),
     Rf.buf.in.slot(m1, 1, q, b, hsz, fq, hle_q),
     put.addr.decode(b, j, f29b, hj))
 
 def put.byte.body(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd, +xh: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd, +e_ins: U32, +xh: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hj: {Nat.is_lt(j, 8n) == True{} : Bool},
   +hb: Li.Le(1n+b, Q.times2(13n, pg)), +hne1: {Nat.is_eq(b, 1n) == False{} : Bool},
   +hws: {N.fits(31n, List.length(&2, Nt.Wd, ws)) == True{} : Bool},
   +hput: {Nt.Raw.put(j, Nt.Mem.get(ws, b), byte) == Some{w_new} : Maybe<&2, Nt.Wd>},
   hi5: Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, 0, 0, Gr.U(Nat.add(Q.times2(3n, b), j)), xh, U32{Sd.Word.resize(8n, 32n, byte)}, yh)) ->
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, e_ins, 0, Gr.U(Nat.add(Q.times2(3n, b), j)), xh, U32{Sd.Word.resize(8n, 32n, byte)}, yh)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2), P2T(SameMem(m1, m2), P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, b, w_new), gs, pg, cap, ok}, vs, cs, bank, m2),
       S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m2))))>:
   (+hi1, r5_1) = hi5
-  put.byte.body.cnt(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, b, j, byte, w_new, xh, yh, m1, pc, acc, hj, hb, hne1, hws, hput, hi1, r5_1, ins,
+  put.byte.body.cnt(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, b, j, byte, w_new, e_ins, xh, yh, m1, pc, acc, hj, hb, hne1, hws, hput, hi1, r5_1, ins,
     inv.mem.words(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, hi1),
     inv.mem.counts(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, hi1))
 
@@ -1928,7 +1928,7 @@ def Place.byte(p: Nt.Place) -> Nat:
 
 def ins.put.byte.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a0: Nat, +off: Nat, +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd, +xh: U32, +yh: U32,
+  +a0: Nat, +off: Nat, +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd, +e_ins: U32, +xh: U32, +yh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
@@ -1939,7 +1939,7 @@ def ins.put.byte.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs
   +hput: {Nt.Raw.put(j, Nt.Mem.get(ws, b), byte) == Some{w_new} : Maybe<&2, Nt.Wd>},
   hi5: Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m),
   hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, 0, 0, U32.add(Cd.Low8(a0), U32.from_nat(off)), xh, U32{Sd.Word.resize(8n, 32n, byte)}, yh),
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, e_ins, 0, U32.add(Cd.Low8(a0), U32.from_nat(off)), xh, U32{Sd.Word.resize(8n, 32n, byte)}, yh),
   harith: Sigma<&2, &2, Nat, b1 => Sigma<&2, &2, Nat, j1 =>
     K.P2({Nt.Place.of(off, a0) == Nt.Place{b1, j1} : Nt.Place},
       K.P2({Nat.is_lt(j1, 8n) == True{} : Bool}, {Nat.add(Q.times2(3n, a0), off) == Nat.add(Q.times2(3n, b1), j1) : Nat}))>>) ->
@@ -1958,13 +1958,13 @@ def ins.put.byte.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs
   +hb = mem.has.le(b, pg, hhas)
   wake.turn(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, Nt.State{Nt.Wds.set(ws, b, w_new), gs, pg, cap, ok}, vs, cs, bank, c, m, pc, acc, U32.add(pc, 4), acc, gs_h, xs, qs, most,
     hgs, hvs, hsp, htop, hi5, hat, +m1 => +ws1 => lw => hi1 =>
-      put.byte.body(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, b, j, byte, w_new, xh, yh, m1, pc, acc, hj, hb, hne1, hws, hput, hi1,
-        (%ex1 : S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, 0, 0, _, xh, U32{Sd.Word.resize(8n, 32n, byte)}, yh); fins(m1)(ws1)(lw))))
+      put.byte.body(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, b, j, byte, w_new, e_ins, xh, yh, m1, pc, acc, hj, hb, hne1, hws, hput, hi1,
+        (%ex1 : S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, e_ins, 0, _, xh, U32{Sd.Word.resize(8n, 32n, byte)}, yh); fins(m1)(ws1)(lw))))
 
 # LAW: Ma.Op.put writes byte `byte` at Place{b, j} (with x1 = Low8(a0) + off == 8*b + j) in buffer 1, matching Nt.State.put
 def ins.put.byte(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a0: Nat, +off: Nat, +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd, +xh: U32, +yh: U32,
+  +a0: Nat, +off: Nat, +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd, +e_ins: U32, +xh: U32, +yh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
@@ -1975,9 +1975,9 @@ def ins.put.byte(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: L
   +hput: {Nt.Raw.put(j, Nt.Mem.get(ws, b), byte) == Some{w_new} : Maybe<&2, Nt.Wd>},
   hi5: Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m),
   hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, 0, 0, U32.add(Cd.Low8(a0), U32.from_nat(off)), xh, U32{Sd.Word.resize(8n, 32n, byte)}, yh)) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 56, e_ins, 0, U32.add(Cd.Low8(a0), U32.from_nat(off)), xh, U32{Sd.Word.resize(8n, 32n, byte)}, yh)) ->
   StepTo(2n, n, top, two, Nt.State{Nt.Wds.set(ws, b, w_new), gs, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), acc, gs_h, xs, qs, most):
-  ins.put.byte.of(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a0, off, b, j, byte, w_new, xh, yh, c, m, pc, acc, gs_h, xs, qs, most,
+  ins.put.byte.of(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a0, off, b, j, byte, w_new, e_ins, xh, yh, c, m, pc, acc, gs_h, xs, qs, most,
     hgs, hvs, hsp, htop, epl, hhas, hne1, hws, hput, hi5, hat, fins, place.of.arith(off, a0))
 
 # 4. Flat-array zero-tail invariant, Nt.Ins.flat_get (Ma.Op.flat_get), Nt.Ins.flat_set (Ma.Op.flat_set)
@@ -2246,7 +2246,7 @@ def flat.get.has.go(fws: List<&2, Nt.Wd>, a: Nat, +n: Re.Nums, +m: Mm.Buffers, +
 
 def flat.get.body.put(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nat, +w: Nt.Wd, +rl: U32, +rh: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +a: Nat, +w: Nt.Wd, +e_ins: U32, +rl: U32, +rh: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
   +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
   +hfit: {N.fits(31n, Nat.add(List.length(&2, Nt.Wd, vs), Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank))) == True{} : Bool},
@@ -2254,7 +2254,7 @@ def flat.get.body.put(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   rw: Re.Is(n, w, rl, rh),
   rlo: F.At(m1, 2, O.Right(Cd.Low8(a), 2n), rl), rhi: F.At(m1, 2, U32.add(O.Right(Cd.Low8(a), 2n), 1), rh),
   hi1: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1), r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 43, 0, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 43, e_ins, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh),
   can: W.Can.two(m1, 0, St.At(Nat.add(List.length(&2, Nt.Wd, vs), Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank))), rl, rh)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2), P2T(SameFlat(m1, m2), P2T({Mm.Buffers.at(m2, 2) == Mm.Buffers.at(m1, 2) : Maybe<&2, Mm.Buffer>},
@@ -2272,19 +2272,19 @@ def flat.get.body.put(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
       (same.buf.put(m1, 0, St.At(slot), rl, rh, m2, 2, hp, {==}),
        ((Sp.inv.put.snoc(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, w, rl, rh, m1, m2, hgs, hvs, hsp, hp, rw, hi1),
          r5.put.ctl(m1, slot, rl, rh, m2, hp, hfit, hge6, r5_1)),
-        D.one(43, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, 0, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh, m1, False{}, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, U32.from_nat(List.length(&2, Nt.Wd, vs)), rl, rh, U32.from_nat(fp), m1, m2,
-          ins, Rs.flat_get(Cd.Low8(a), xh, yl, yh, m1, rl, rh, rlo, rhi)(two)(pc)(U32.from_nat(fp))(U32.from_nat(Fr.Alt(sp, top, bank)))(U32.from_nat(sp))(acc)(0)(U32.from_nat(List.length(&2, Nt.Wd, vs))), ({==}, {==}), hp2))))))
+        D.one(43, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, e_ins, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh, m1, False{}, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, U32.from_nat(List.length(&2, Nt.Wd, vs)), rl, rh, U32.from_nat(fp), m1, m2,
+          ins, Rs.flat_get(Cd.Low8(a), xh, yl, yh, m1, rl, rh, rlo, rhi)(two)(pc)(U32.from_nat(fp))(U32.from_nat(Fr.Alt(sp, top, bank)))(U32.from_nat(sp))(acc)(e_ins)(U32.from_nat(List.length(&2, Nt.Wd, vs))), ({==}, {==}), hp2))))))
 
 def flat.get.body.has(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +fws: List<&2, Nt.Wd>, +a: Nat, +w: Nt.Wd, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +fws: List<&2, Nt.Wd>, +a: Nat, +w: Nt.Wd, +e_ins: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
   +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
   +eright: {O.Right(Cd.Low8(a), 2n) == St.At(a) : U32},
   +ew: {Maybe.default(&2, Nt.Wd, Nt.Wds.get(fws, a), Nt.Flat.word()) == w : Nt.Wd},
   +hr1: Fr.Room(m1, top),
   hi1: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1), r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 43, 0, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 43, e_ins, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh),
   hhas: St.Has(n, Maybe.default(&2, Nt.Wd, Nt.Wds.get(fws, a), Nt.Flat.word()), m1, 2, Nat.add(a, 0n))) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2), P2T(SameFlat(m1, m2), P2T({Mm.Buffers.at(m2, 2) == Mm.Buffers.at(m1, 2) : Maybe<&2, Mm.Buffer>},
@@ -2304,19 +2304,19 @@ def flat.get.body.has(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   +hlt_end = {(%K.add.comm(fp, List.length(&2, Nt.Wd, vs)) : Li.Le(1n+_, Fr.Frame.end(top)); Fr.local.lt.end(sp, top, bank, List.length(&2, Nt.Wd, vs), hsp, hvs)) : Li.Le(1n+slot, Fr.Frame.end(top))}
   +hfit = Fr.room.fits(m1, top, slot, hr1, hlt_end)
   +hge6 = Li.le([List.length(&2, Nt.Wd, vs), fp], [Li.Two{Li.E.k{64n}, Li.E.v{1n}}], Li.E.k{6n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
-  flat.get.body.put(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, rl, rh, xh, yl, yh, m1, pc, acc, hgs, hvs, hsp, hfit, hge6, rw, rlo, rhi, hi1, r5_1, ins,
+  flat.get.body.put(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, e_ins, rl, rh, xh, yl, yh, m1, pc, acc, hgs, hvs, hsp, hfit, hge6, rw, rlo, rhi, hi1, r5_1, ins,
     Fr.room.can(m1, top, slot, rl, rh, hr1, hlt_end))
 
 def flat.get.body.arr(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +fws: List<&2, Nt.Wd>, +fpg: Nat, +a: Nat, +w: Nt.Wd, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +fws: List<&2, Nt.Wd>, +fpg: Nat, +a: Nat, +w: Nt.Wd, +e_ins: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
   +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
   +ha: Li.Le(1n+a, Q.times2(13n, fpg)),
   +ew: {Maybe.default(&2, Nt.Wd, Nt.Wds.get(fws, a), Nt.Flat.word()) == w : Nt.Wd},
   fz1: FlatZero(m1, List.length(&2, Nt.Wd, fws)), hr1: Fr.Room(m1, top),
   hi1: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1), r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 43, 0, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 43, e_ins, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh),
   harr0: K.P2(St.Words(fws, n, m1, 2, 0n), St.Counts(m1, 2, 18n, fpg))) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2), P2T(SameFlat(m1, m2), P2T({Mm.Buffers.at(m2, 2) == Mm.Buffers.at(m1, 2) : Maybe<&2, Mm.Buffer>},
@@ -2334,19 +2334,19 @@ def flat.get.body.arr(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   +ha0 : Li.Le(1n+Nat.add(a, 0n), Q.times2(13n, q)) = (%Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : Li.Le(1n+_, Q.times2(13n, q)); hle_q)
   +fz0 : FlatZero(m1, Nat.add(List.length(&2, Nt.Wd, fws), 0n)) =
     (%Equal.sym(Nat, Nat.add(List.length(&2, Nt.Wd, fws), 0n), List.length(&2, Nt.Wd, fws), K.add.zero(List.length(&2, Nt.Wd, fws))) : FlatZero(m1, _); fz1)
-  flat.get.body.has(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, fws, a, w, xh, yl, yh, m1, pc, acc, hgs, hvs, hsp, eright, ew, hr1, hi1, r5_1, ins,
+  flat.get.body.has(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, fws, a, w, e_ins, xh, yl, yh, m1, pc, acc, hgs, hvs, hsp, eright, ew, hr1, hi1, r5_1, ins,
     flat.get.has.go(fws, a, n, m1, q, 0n, hsz, fq, ha0, hfmem, fz0))
 
 def flat.get.body(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nat, +w: Nt.Wd, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +a: Nat, +w: Nt.Wd, +e_ins: U32, +xh: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
   +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
   +ha: Li.Le(1n+a, Q.times2(13n, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())))),
   +ew: {Maybe.default(&2, Nt.Wd, Nt.Wds.get(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a), Nt.Flat.word()) == w : Nt.Wd},
   fz1: FlatZero(m1, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
   hi5: Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 43, 0, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh)) ->
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 43, e_ins, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2), P2T(SameFlat(m1, m2), P2T({Mm.Buffers.at(m2, 2) == Mm.Buffers.at(m1, 2) : Maybe<&2, Mm.Buffer>},
       P2T(Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, w), cs, bank, m2),
@@ -2354,7 +2354,7 @@ def flat.get.body(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: 
   (+hi1, r5_1) = hi5
   +hr1 = inv.room(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1, hi1)
   +harr = inv.arrays(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, hi1)
-  flat.get.body.arr(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())), a, w, xh, yl, yh, m1, pc, acc, hgs, hvs, hsp, ha, ew, fz1, hr1, hi1, r5_1, ins, harr)
+  flat.get.body.arr(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())), a, w, e_ins, xh, yl, yh, m1, pc, acc, hgs, hvs, hsp, ha, ew, fz1, hr1, hi1, r5_1, ins, harr)
 
 def ins.flat_get.fin(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
@@ -2386,7 +2386,7 @@ def ins.flat_get.fin(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +g
 
 def ins.flat_get.woke(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nat, +w: Nt.Wd, +xh: U32, +yl: U32, +yh: U32,
+  +a: Nat, +w: Nt.Wd, +e_ins: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
@@ -2397,7 +2397,7 @@ def ins.flat_get.woke(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   fz: FlatZero(m, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
   hi: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m),
   wk: Hs.Woke5(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs, most),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 43, 0, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh)) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 43, e_ins, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh)) ->
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(k, 2n), K.P2(Bl.Same3(m, m2), K.P2(SameFlat(m, m2), K.P2(Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, w), cs, bank, m2),
       K.P2(FlatZero(m2, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
@@ -2410,12 +2410,12 @@ def ins.flat_get.woke(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   +hi1 = Sp.inv.low(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, ws1, m, m1, lw, hgs, hvs_le, hsp, calm1, hi)
   +fz1 = flat.zero.move(m, m1, List.length(&2, Nt.Wd, fws), s2_1, fz)
   ins.flat_get.fin(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, fws, w, c, m, m1, k, left, b, ts, pc, acc, gs_h, xs, qs, most, hk, s3_1, sf_1, fz1, hup,
-    flat.get.body(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, xh, yl, yh, m1, pc, acc, hgs, hvs, hsp, ha, ew, fz1, (hi1, r5_1), fins(m1)(ws1)(lw)))
+    flat.get.body(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, e_ins, xh, yl, yh, m1, pc, acc, hgs, hvs, hsp, ha, ew, fz1, (hi1, r5_1), fins(m1)(ws1)(lw)))
 
 # LAW: Ma.Op.flat_get reads slot a of buffer 2 (matching Nt.Flat.get, including zero-initialized slots) and appends to vs in <= 2 steps
 def ins.flat_get(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nat, +w: Nt.Wd, +xh: U32, +yl: U32, +yh: U32,
+  +a: Nat, +w: Nt.Wd, +e_ins: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
@@ -2425,7 +2425,7 @@ def ins.flat_get(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: L
   fz: FlatZero(m, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
   hi5: Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m),
   hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 43, 0, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh)) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 43, e_ins, U32.from_nat(List.length(&2, Nt.Wd, vs)), Cd.Low8(a), xh, yl, yh)) ->
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(k, 2n), K.P2(Bl.Same3(m, m2), K.P2(SameFlat(m, m2), K.P2(Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, w), cs, bank, m2),
       K.P2(FlatZero(m2, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
@@ -2436,7 +2436,7 @@ def ins.flat_get(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: L
   +htop = Li.le([List.length(&2, Nt.Wd, vs), top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.v{1n}, (hvs, Unit{}), {==})
   +hvs_le = Li.le([List.length(&2, Nt.Wd, vs), top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hvs, Unit{}), {==})
   +nz = Fr.fp.ne0(m, sp, top, bank, inv.room(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, hi), hsp, htop)
-  ins.flat_get.woke(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, xh, yl, yh, c, m, pc, acc, gs_h, xs, qs, most,
+  ins.flat_get.woke(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, e_ins, xh, yl, yh, c, m, pc, acc, gs_h, xs, qs, most,
     hgs, hvs, hvs_le, hsp, mem.has.le(a, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())), hhas), ew, fz, hi,
     Hs.wake5(c, m, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs_h, xs, qs, most, inv.calm(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, hi), r5, nz, hat), fins)
 
@@ -2692,10 +2692,10 @@ def inv.put.flat_sets(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
 
 def flat.set.body.fin(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +fws: List<&2, Nt.Wd>, +fpg: Nat, +a: Nat, +w: Nt.Wd, +xh: U32, +lo: U32, +hi: U32, +m1: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32,
+  +fws: List<&2, Nt.Wd>, +fpg: Nat, +a: Nat, +w: Nt.Wd, +e_ins: U32, +xh: U32, +lo: U32, +hi: U32, +m1: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32,
   +hp: W.Put(m1, 2, St.At(a), lo, hi, m2), +eright: {O.Right(Cd.Low8(a), 2n) == St.At(a) : U32},
   r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 57, 0, 0, Cd.Low8(a), xh, lo, hi),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 57, e_ins, 0, Cd.Low8(a), xh, lo, hi),
   hif: K.P2(Sp.Inv(n, top, two, Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(fws, a, w), fpg}), gs, pg, cap, ok}, vs, cs, bank, m2),
             FlatZero(m2, List.length(&2, Nt.Wd, Nt.Flat.sets(fws, a, w))))) ->
   Sigma<&2, &1, Mm.Buffers, m3 =>
@@ -2715,18 +2715,18 @@ def flat.set.body.fin(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
      (same.flat.put(m1, 2, St.At(a), lo, hi, m2, hp, {==}),
       ((hi2, r5.put.buf(m1, 2, St.At(a), lo, hi, m2, hp, {==}, r5_1)),
        (fz2,
-        D.none(57, two, pc, fp, alt, U32.from_nat(sp), acc, 0, 0, Cd.Low8(a), xh, lo, hi, m1, False{}, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, 0, Cd.Low8(a), xh, fp, m2,
-          ins, Ch.flat_set(two, pc, fp, alt, U32.from_nat(sp), acc, 0, 0, Cd.Low8(a), xh, lo, hi, m1, m2, hp_ch), ({==}, {==})))))))
+        D.none(57, two, pc, fp, alt, U32.from_nat(sp), acc, e_ins, 0, Cd.Low8(a), xh, lo, hi, m1, False{}, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, 0, Cd.Low8(a), xh, fp, m2,
+          ins, Ch.flat_set(two, pc, fp, alt, U32.from_nat(sp), acc, e_ins, 0, Cd.Low8(a), xh, lo, hi, m1, m2, hp_ch), ({==}, {==})))))))
 
 def flat.set.body.can(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nat, +w: Nt.Wd, +xh: U32, +lo: U32, +hi: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +a: Nat, +w: Nt.Wd, +e_ins: U32, +xh: U32, +lo: U32, +hi: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hpg: Li.Le(1n, pg),
   +ha: Li.Le(1n+a, Q.times2(13n, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())))), +eright: {O.Right(Cd.Low8(a), 2n) == St.At(a) : U32},
   +hfws: {N.fits(31n, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))) == True{} : Bool},
   hr: Re.Is(n, w, lo, hi), fz1: FlatZero(m1, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
   hi1: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1), r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 57, 0, 0, Cd.Low8(a), xh, lo, hi),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 57, e_ins, 0, Cd.Low8(a), xh, lo, hi),
   can: W.Can.two(m1, 2, St.At(a), lo, hi)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2),
@@ -2737,18 +2737,18 @@ def flat.set.body.can(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   (+m2, +hp) = can
   +fws = Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at()))
   +fpg = Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))
-  flat.set.body.fin(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, fws, fpg, a, w, xh, lo, hi, m1, m2, pc, acc, hp, eright, r5_1, ins,
+  flat.set.body.fin(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, fws, fpg, a, w, e_ins, xh, lo, hi, m1, m2, pc, acc, hp, eright, r5_1, ins,
     inv.put.flat_sets(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, m2, a, w, lo, hi, hpg, hp, ha, hfws, hr, fz1, hi1))
 
 def flat.set.body.arr(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nat, +w: Nt.Wd, +xh: U32, +lo: U32, +hi: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +a: Nat, +w: Nt.Wd, +e_ins: U32, +xh: U32, +lo: U32, +hi: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hpg: Li.Le(1n, pg),
   +ha: Li.Le(1n+a, Q.times2(13n, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())))),
   +hfws: {N.fits(31n, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))) == True{} : Bool},
   hr: Re.Is(n, w, lo, hi), fz1: FlatZero(m1, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
   hi1: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1), r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 57, 0, 0, Cd.Low8(a), xh, lo, hi),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 57, e_ins, 0, Cd.Low8(a), xh, lo, hi),
   harr0: St.Arrays(Nt.Mem.get(ws, Nt.Flat.at()), n, m1)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2),
@@ -2766,18 +2766,18 @@ def flat.set.body.arr(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
        Fr.mul.le.l(fpg, q, Q.times2(13n, 1n), hle_pq)))
   +hf8 = le.q.fits8(a, q, fq, hle_q)
   +eright = Rf.low8.right2(a, hf8)
-  flat.set.body.can(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, xh, lo, hi, m1, pc, acc, hpg, ha, eright, hfws, hr, fz1, hi1, r5_1, ins,
+  flat.set.body.can(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, e_ins, xh, lo, hi, m1, pc, acc, hpg, ha, eright, hfws, hr, fz1, hi1, r5_1, ins,
     Rf.buf.can(m1, 2, q, a, lo, hi, hsz, fq, hle_q))
 
 def flat.set.body(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nat, +w: Nt.Wd, +xh: U32, +lo: U32, +hi: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +a: Nat, +w: Nt.Wd, +e_ins: U32, +xh: U32, +lo: U32, +hi: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hpg: Li.Le(1n, pg),
   +ha: Li.Le(1n+a, Q.times2(13n, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())))),
   +hfws: {N.fits(31n, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))) == True{} : Bool},
   hr: Re.Is(n, w, lo, hi), fz1: FlatZero(m1, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
   hi5: Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 57, 0, 0, Cd.Low8(a), xh, lo, hi)) ->
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 57, e_ins, 0, Cd.Low8(a), xh, lo, hi)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2),
       P2T(SameFlat(m1, m2),
@@ -2786,7 +2786,7 @@ def flat.set.body(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: 
             S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m2)))))>:
   (+hi1, r5_1) = hi5
   +harr = inv.arrays(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, hi1)
-  flat.set.body.arr(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, xh, lo, hi, m1, pc, acc, hpg, ha, hfws, hr, fz1, hi1, r5_1, ins, harr)
+  flat.set.body.arr(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, e_ins, xh, lo, hi, m1, pc, acc, hpg, ha, hfws, hr, fz1, hi1, r5_1, ins, harr)
 
 def ins.flat_set.fin(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
@@ -2822,7 +2822,7 @@ def ins.flat_set.fin(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +g
 
 def ins.flat_set.woke(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nat, +w: Nt.Wd, +xh: U32, +lo: U32, +hi: U32,
+  +a: Nat, +w: Nt.Wd, +e_ins: U32, +xh: U32, +lo: U32, +hi: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
@@ -2832,7 +2832,7 @@ def ins.flat_set.woke(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   hr: Re.Is(n, w, lo, hi), fz: FlatZero(m, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
   hi0: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m),
   wk: Hs.Woke5(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs, most),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 57, 0, 0, Cd.Low8(a), xh, lo, hi)) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 57, e_ins, 0, Cd.Low8(a), xh, lo, hi)) ->
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(k, 2n), K.P2(Bl.Same3(m, m2), K.P2(SameFlat(m, m2),
       K.P2(Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a, w), Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))}), gs, pg, cap, ok}, vs, cs, bank, m2),
@@ -2847,12 +2847,12 @@ def ins.flat_set.woke(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   +hi1 = Sp.inv.low(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, ws1, m, m1, lw, hgs, hvs, hsp, calm1, hi0)
   +fz1 = flat.zero.move(m, m1, List.length(&2, Nt.Wd, fws), s2_1, fz)
   ins.flat_set.fin(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, fws, fpg, a, w, c, m, m1, k, left, b, ts, pc, acc, gs_h, xs, qs, most, hk, s3_1, sf_1, hup,
-    flat.set.body(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, xh, lo, hi, m1, pc, acc, hpg, ha, hfws, hr, fz1, (hi1, r5_1), fins(m1)(ws1)(lw)))
+    flat.set.body(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, e_ins, xh, lo, hi, m1, pc, acc, hpg, ha, hfws, hr, fz1, (hi1, r5_1), fins(m1)(ws1)(lw)))
 
 # LAW: Ma.Op.flat_set writes w at slot a of buffer 2 (matching Nt.Flat.set / Nt.Flat.sets), preserving Inv5, FlatZero, Bl.Same3, SameFlat in <= 2 steps
 def ins.flat_set(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nat, +w: Nt.Wd, +xh: U32, +lo: U32, +hi: U32,
+  +a: Nat, +w: Nt.Wd, +e_ins: U32, +xh: U32, +lo: U32, +hi: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n), +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
@@ -2862,7 +2862,7 @@ def ins.flat_set(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: L
   hr: Re.Is(n, w, lo, hi), fz: FlatZero(m, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
   hi5: Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m),
   hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 57, 0, 0, Cd.Low8(a), xh, lo, hi)) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 57, e_ins, 0, Cd.Low8(a), xh, lo, hi)) ->
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(k, 2n), K.P2(Bl.Same3(m, m2), K.P2(SameFlat(m, m2),
       K.P2(Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a, w), Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))}), gs, pg, cap, ok}, vs, cs, bank, m2),
@@ -2872,7 +2872,7 @@ def ins.flat_set(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: L
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = Fr.Fp(sp, top, bank)
   +nz = Fr.fp.ne0(m, sp, top, bank, inv.room(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, hi0), hsp, htop)
-  ins.flat_set.woke(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, xh, lo, hi, c, m, pc, acc, gs_h, xs, qs, most,
+  ins.flat_set.woke(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a, w, e_ins, xh, lo, hi, c, m, pc, acc, gs_h, xs, qs, most,
     hgs, hvs, hsp, hpg, mem.has.le(a, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())), hhas), hfws, hr, fz, hi0,
     Hs.wake5(c, m, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs_h, xs, qs, most, inv.calm(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, hi0), r5, nz, hat), fins)
 
@@ -3588,9 +3588,175 @@ def wds.set.fits31.inv(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, 
        Fr.mul.le.l(pg, q, Q.times2(13n, 1n), hle_pq)))
   wds.set.fits31(ws0, k, w, q, fq, hle_q, hws)
 
+type StepA6 is Data:
+  StepA6.low{ws: List<&2, Lo.Low>, m1: Mm.Buffers}
+  StepA6.buf0{m1: Mm.Buffers}
+
+def SameAbove6.go(ss: List<&2, StepA6>, +m: Mm.Buffers, +m2: Mm.Buffers) -> Data:
+  match ss:
+    case Nil{}:
+      {m == m2 : Mm.Buffers}
+    case Con{StepA6.low{ws, +m1}, rest}:
+      K.P2(Lo.Lows(ws, m, m1), SameAbove6.go(rest, m1, m2))
+    case Con{StepA6.buf0{+m1}, rest}:
+      K.P2({Mm.Buffers.at(m1, 0) == Mm.Buffers.at(m, 0) : Maybe<&2, Mm.Buffer>}, SameAbove6.go(rest, m1, m2))
+
+def SameAbove6(+m: Mm.Buffers, +m2: Mm.Buffers) -> Data:
+  Sigma<&2, &2, List<&2, StepA6>, ss => SameAbove6.go(ss, m, m2)>
+
+def same_above6.refl(+m: Mm.Buffers) -> SameAbove6(m, m):
+  (Nil{}, {==})
+
+def same_above6.app(ss1: List<&2, StepA6>, +ss2: List<&2, StepA6>, +m: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers,
+  h1: SameAbove6.go(ss1, m, m1), h2: SameAbove6.go(ss2, m1, m2)) -> SameAbove6.go(List.append(&2, StepA6, ss1, ss2), m, m2):
+  match ss1 h1:
+    case Nil{} e:
+      %Equal.sym(Mm.Buffers, m, m1, e) : SameAbove6.go(ss2, _, m2)
+      h2
+    case Con{StepA6.low{ws, +ma}, rest} Tuple{l, more}:
+      (l, same_above6.app(rest, ss2, ma, m1, m2, more, h2))
+    case Con{StepA6.buf0{+ma}, rest} Tuple{e, more}:
+      (e, same_above6.app(rest, ss2, ma, m1, m2, more, h2))
+
+def same_above6.trans(+m: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers,
+  h1: SameAbove6(m, m1), h2: SameAbove6(m1, m2)) -> SameAbove6(m, m2):
+  (+ss1, g1) = h1
+  (+ss2, g2) = h2
+  (List.append(&2, StepA6, ss1, ss2), same_above6.app(ss1, ss2, m, m1, m2, g1, g2))
+
+def same_above6.low(+ws: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, l: Lo.Lows(ws, m, m2)) -> SameAbove6(m, m2):
+  ([StepA6.low{ws, m2}], (l, {==}))
+
+def same_above6.put.buf1(+m: Mm.Buffers, +j: U32, +l0: U32, +h0: U32, +m2: Mm.Buffers,
+  p: W.Put(m, 1, j, l0, h0, m2)) -> SameAbove6(m, m2):
+  ([StepA6.buf0{m2}], (same.buf.put(m, 1, j, l0, h0, m2, 0, p, {==}), {==}))
+
+def read.of.buf0(+m: Mm.Buffers, +m1: Mm.Buffers, +j: U32,
+  e: {Mm.Buffers.at(m1, 0) == Mm.Buffers.at(m, 0) : Maybe<&2, Mm.Buffer>}) ->
+  {Me.Read(m1, 0, j) == Me.Read(m, 0, j) : Maybe<&2, U32>}:
+  Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, mb => Maybe.bind(&2, Mm.Buffer, U32, mb, c => Me.Read.of(c, j)),
+    Mm.Buffers.at(m1, 0), Mm.Buffers.at(m, 0), e)
+
+def same_above6.read.go(ss: List<&2, StepA6>, +m: Mm.Buffers, +m2: Mm.Buffers, +k: Nat,
+  +hf: {N.fits(31n, k) == True{} : Bool}, +hge: Li.Le(6n, k),
+  h: SameAbove6.go(ss, m, m2)) ->
+  K.P2({Me.Read(m2, 0, St.At(k)) == Me.Read(m, 0, St.At(k)) : Maybe<&2, U32>},
+       {Me.Read(m2, 0, U32.add(St.At(k), 1)) == Me.Read(m, 0, U32.add(St.At(k), 1)) : Maybe<&2, U32>}):
+  match ss h:
+    case Nil{} e:
+      %e : K.P2({Me.Read(_, 0, St.At(k)) == Me.Read(m, 0, St.At(k)) : Maybe<&2, U32>}, {Me.Read(_, 0, U32.add(St.At(k), 1)) == Me.Read(m, 0, U32.add(St.At(k), 1)) : Maybe<&2, U32>})
+      ({==}, {==})
+    case Con{StepA6.low{+ws, +m1}, rest} Tuple{+l, more}:
+      +pr = same_above6.read.go(rest, m1, m2, k, hf, hge, more)
+      (Equal.trans(Maybe<&2, U32>, Me.Read(m2, 0, St.At(k)), Me.Read(m1, 0, St.At(k)), Me.Read(m, 0, St.At(k)),
+         K.p2.fst({Me.Read(m2, 0, St.At(k)) == Me.Read(m1, 0, St.At(k)) : Maybe<&2, U32>}, {Me.Read(m2, 0, U32.add(St.At(k), 1)) == Me.Read(m1, 0, U32.add(St.At(k), 1)) : Maybe<&2, U32>}, pr),
+         Lo.other(ws, m, m1, 0, St.At(k), l, St.at.far.lo(k, hf, hge))),
+       Equal.trans(Maybe<&2, U32>, Me.Read(m2, 0, U32.add(St.At(k), 1)), Me.Read(m1, 0, U32.add(St.At(k), 1)), Me.Read(m, 0, U32.add(St.At(k), 1)),
+         K.p2.snd({Me.Read(m2, 0, St.At(k)) == Me.Read(m1, 0, St.At(k)) : Maybe<&2, U32>}, {Me.Read(m2, 0, U32.add(St.At(k), 1)) == Me.Read(m1, 0, U32.add(St.At(k), 1)) : Maybe<&2, U32>}, pr),
+         Lo.other(ws, m, m1, 0, U32.add(St.At(k), 1), l, St.at.far.hi(k, hf, hge))))
+    case Con{StepA6.buf0{+m1}, rest} Tuple{+e, more}:
+      +pr = same_above6.read.go(rest, m1, m2, k, hf, hge, more)
+      (Equal.trans(Maybe<&2, U32>, Me.Read(m2, 0, St.At(k)), Me.Read(m1, 0, St.At(k)), Me.Read(m, 0, St.At(k)),
+         K.p2.fst({Me.Read(m2, 0, St.At(k)) == Me.Read(m1, 0, St.At(k)) : Maybe<&2, U32>}, {Me.Read(m2, 0, U32.add(St.At(k), 1)) == Me.Read(m1, 0, U32.add(St.At(k), 1)) : Maybe<&2, U32>}, pr),
+         read.of.buf0(m, m1, St.At(k), e)),
+       Equal.trans(Maybe<&2, U32>, Me.Read(m2, 0, U32.add(St.At(k), 1)), Me.Read(m1, 0, U32.add(St.At(k), 1)), Me.Read(m, 0, U32.add(St.At(k), 1)),
+         K.p2.snd({Me.Read(m2, 0, St.At(k)) == Me.Read(m1, 0, St.At(k)) : Maybe<&2, U32>}, {Me.Read(m2, 0, U32.add(St.At(k), 1)) == Me.Read(m1, 0, U32.add(St.At(k), 1)) : Maybe<&2, U32>}, pr),
+         read.of.buf0(m, m1, U32.add(St.At(k), 1), e)))
+
+def same_above6.read(+m: Mm.Buffers, +m2: Mm.Buffers, +k: Nat,
+  +hf: {N.fits(31n, k) == True{} : Bool}, +hge: Li.Le(6n, k),
+  h: SameAbove6(m, m2)) ->
+  K.P2({Me.Read(m2, 0, St.At(k)) == Me.Read(m, 0, St.At(k)) : Maybe<&2, U32>},
+       {Me.Read(m2, 0, U32.add(St.At(k), 1)) == Me.Read(m, 0, U32.add(St.At(k), 1)) : Maybe<&2, U32>}):
+  (+ss, g) = h
+  same_above6.read.go(ss, m, m2, k, hf, hge, g)
+
+def StepTo0(+max_k: Nat, +n: Re.Nums, +top: Nat, +two: U32, +s2: Nt.State, +vs2: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  -c: Md.Cfg, +m: Mm.Buffers, +pc2: U32, +acc2: U32, -gs: List<&2, Maybe<&2, Nat>>, -xs: Md.Bytes(), -qs: Md.Bytes(), -most: U32) -> Type:
+  +sp = List.length(&2, Fr.Saved, cs)
+  Sigma<&2, &1, Nat, k => Sigma<&2, &1, Mm.Buffers, m3 =>
+    P2T(L.Le(k, max_k),
+      P2T(Bl.Same3(m, m3),
+        P2T(SameMem(m, m3),
+          P2T(SameAbove6(m, m3),
+            P2T(Inv5(n, top, two, s2, vs2, cs, bank, m3),
+              Aw.At(Md.Steps(k, c, most), m3, pc2, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc2, gs, xs, qs))))))>>
+
+def step.to0.drop(+max_k: Nat, +n: Re.Nums, +top: Nat, +two: U32, +s2: Nt.State, +vs2: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +c: Md.Cfg, +m: Mm.Buffers, +pc2: U32, +acc2: U32, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
+  st: StepTo0(max_k, n, top, two, s2, vs2, cs, bank, c, m, pc2, acc2, gs, xs, qs, most)) ->
+  StepTo(max_k, n, top, two, s2, vs2, cs, bank, c, m, pc2, acc2, gs, xs, qs, most):
+  (+k, (+m3, (hk, (s3, (sm, (_, (hi5, at))))))) = st
+  (k, (m3, (hk, (s3, (sm, (hi5, at))))))
+
+def wake.turn0.fin(+n: Re.Nums, +top: Nat, +two: U32, +s2: Nt.State, +vs2: List<&2, Nt.Wd>,
+  +cs: List<&2, Fr.Saved>, +bank: Bool, +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc: U32, +acc: U32, +pc2: U32, +acc2: U32,
+  +left: U32, +b: Nat, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
+  +hk: L.Le(k, 1n), +s3_1: Bl.Same3(m, m1), sm_1: SameMem(m, m1), sa6_1: SameAbove6(m, m1),
+  hup: Aw.Up(Md.Steps(k, c, most), m1, left, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, b, Md.Rest{ts, gs, xs, qs}),
+  res: Sigma<&2, &1, Mm.Buffers, m2 =>
+      P2T(Bl.Same3(m1, m2), P2T(SameMem(m1, m2), P2T(SameAbove6(m1, m2), P2T(Inv5(n, top, two, s2, vs2, cs, bank, m2),
+        S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, pc2, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc2, m2)))))>) ->
+  StepTo0(2n, n, top, two, s2, vs2, cs, bank, c, m, pc2, acc2, gs, xs, qs, most):
+  (+m2, (+s3_2, (sm_2, (sa6_2, (hi2, turn))))) = res
+  +sp = List.length(&2, Fr.Saved, cs)
+  +fp = Fr.Fp(sp, top, bank)
+  +at2 = Aw.going(Md.Steps(k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, m1, pc2, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc2, m2, b, ts, gs, xs, qs, most, hup, turn)
+  (1n+k, (m2,
+    (hk,
+     (Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m, 3), s3_2, s3_1),
+      (same.mem.trans(m, m1, m2, sm_1, sm_2),
+       (same_above6.trans(m, m1, m2, sa6_1, sa6_2),
+        (hi2,
+         %Equal.sym(Md.Cfg, Md.Steps(1n+k, c, most), Md.Step(Md.Steps(k, c, most), most), Sp.steps.succ(k, c, most)) :
+           Aw.At(_, m2, pc2, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc2, gs, xs, qs);
+         at2)))))))
+
+def wake.turn0.go(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +s2: Nt.State, +vs2: List<&2, Nt.Wd>,
+  +cs: List<&2, Fr.Saved>, +bank: Bool, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, +pc2: U32, +acc2: U32,
+  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
+  +hgs: Li.Le(List.length(&2, Nt.Wd, St.State.regs(s)), 8n),
+  +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
+  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
+  hi: Sp.Inv(n, top, two, s, vs, cs, bank, m),
+  wk: Hs.Woke5(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs, xs, qs, most),
+  body: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> Inv5(n, top, two, s, vs, cs, bank, m1) ->
+    Sigma<&2, &1, Mm.Buffers, m2 =>
+      P2T(Bl.Same3(m1, m2), P2T(SameMem(m1, m2), P2T(SameAbove6(m1, m2), P2T(Inv5(n, top, two, s2, vs2, cs, bank, m2),
+        S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, pc2, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc2, m2)))))>) ->
+  StepTo0(2n, n, top, two, s2, vs2, cs, bank, c, m, pc2, acc2, gs, xs, qs, most):
+  (+k, (+m1, (+ws1, (+left, (+b, (+ts, (+hk, (+lw, (calm1, (r5_1, hup)))))))))) = wk
+  +s3_1 = Bl.same3.low(ws1, m, m1, lw)
+  +sm_1 = same.mem.low(ws1, m, m1, lw)
+  +hi1 = Sp.inv.low(n, top, two, s, vs, cs, bank, ws1, m, m1, lw, hgs, hvs, hsp, calm1, hi)
+  wake.turn0.fin(n, top, two, s2, vs2, cs, bank, c, k, m, m1, pc, acc, pc2, acc2, left, b, ts, gs, xs, qs, most, hk, s3_1, sm_1, same_above6.low(ws1, m, m1, lw), hup,
+    body(m1)(ws1)(lw)((hi1, r5_1)))
+
+def wake.turn0(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +s2: Nt.State, +vs2: List<&2, Nt.Wd>,
+  +cs: List<&2, Fr.Saved>, +bank: Bool, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, +pc2: U32, +acc2: U32,
+  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
+  +hgs: Li.Le(List.length(&2, Nt.Wd, St.State.regs(s)), 8n),
+  +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
+  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
+  +htop: Li.Le(1n, top),
+  hi5: Inv5(n, top, two, s, vs, cs, bank, m),
+  hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs, xs, qs),
+  body: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> Inv5(n, top, two, s, vs, cs, bank, m1) ->
+    Sigma<&2, &1, Mm.Buffers, m2 =>
+      P2T(Bl.Same3(m1, m2), P2T(SameMem(m1, m2), P2T(SameAbove6(m1, m2), P2T(Inv5(n, top, two, s2, vs2, cs, bank, m2),
+        S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, pc2, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc2, m2)))))>) ->
+  StepTo0(2n, n, top, two, s2, vs2, cs, bank, c, m, pc2, acc2, gs, xs, qs, most):
+  (+hi, r5) = hi5
+  +sp = List.length(&2, Fr.Saved, cs)
+  +fp = Fr.Fp(sp, top, bank)
+  +nz = Fr.fp.ne0(m, sp, top, bank, inv.room(n, top, two, s, vs, cs, bank, m, hi), hsp, htop)
+  wake.turn0.go(n, top, two, s, vs, s2, vs2, cs, bank, c, m, pc, acc, pc2, acc2, gs, xs, qs, most, hgs, hvs, hsp, hi,
+    Hs.wake5(c, m, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs, most,
+      inv.calm(n, top, two, s, vs, cs, bank, m, hi), r5, nz, hat), body)
+
 def cell.body.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w: Nt.Wd, +lo: U32, +hi: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +i: Nat, +w: Nt.Wd, +e_ins: U32, +lo: U32, +hi: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hb: Li.Le(1n+Nat.add(i, h), Q.times2(13n, pg)),
   +hne1: {Nat.is_eq(Nat.add(i, h), 1n) == False{} : Bool},
   +eaddr: {U32.add(O.Right(Cd.Low8(h), 2n), O.Left(U32.from_nat(i), 1n)) == St.At(Nat.add(i, h)) : U32},
@@ -3598,13 +3764,14 @@ def cell.body.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Na
   hr: Re.Is(n, w, lo, hi),
   +hi1: Sp.Inv(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m1),
   r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 59, 0, U32.from_nat(i), lo, hi, yl, yh),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 59, e_ins, U32.from_nat(i), lo, hi, yl, yh),
   can: W.Can.two(m1, 1, St.At(Nat.add(i, h)), lo, hi)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2),
       P2T(SameMem(m1, m2),
-        P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, Nat.add(i, h), w), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m2),
-          S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, hi), m2))))>:
+        P2T(SameAbove6(m1, m2),
+          P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, Nat.add(i, h), w), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m2),
+            S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, hi), m2)))))>:
   (+m2, +hp) = can
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = U32.from_nat(Fr.Fp(sp, top, bank))
@@ -3615,26 +3782,28 @@ def cell.body.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Na
   (m2,
     (Bl.same3.put(m1, 1, St.At(b), lo, hi, m2, hp, {==}),
      (same.mem.put(m1, 1, St.At(b), lo, hi, m2, hp, {==}),
-      ((inv.put.mem.any(n, top, two, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok, vs, cs, bank, m1, m2, b, w, lo, hi, hp, hb, hne1, hws, hr, hi1),
-        r5.put.buf(m1, 1, St.At(b), lo, hi, m2, hp, {==}, r5_1)),
-       D.none(59, two, pc, fp, alt, U32.from_nat(sp), acc, 0, U32.from_nat(i), lo, hi, yl, yh, m1, False{}, U32.add(pc, 4), fp, alt, U32.from_nat(sp), U32.and(acc, hi), U32.from_nat(i), lo, hi, fp, m2,
-         ins, Ch.cell(two, pc, fp, alt, U32.from_nat(sp), acc, 0, U32.from_nat(i), lo, hi, yl, yh, m1, Cd.Low8(h), m2, hp.read(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, m1, hi1), hp_ch), ({==}, {==}))))))
+      (same_above6.put.buf1(m1, St.At(b), lo, hi, m2, hp),
+       ((inv.put.mem.any(n, top, two, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok, vs, cs, bank, m1, m2, b, w, lo, hi, hp, hb, hne1, hws, hr, hi1),
+         r5.put.buf(m1, 1, St.At(b), lo, hi, m2, hp, {==}, r5_1)),
+        D.none(59, two, pc, fp, alt, U32.from_nat(sp), acc, e_ins, U32.from_nat(i), lo, hi, yl, yh, m1, False{}, U32.add(pc, 4), fp, alt, U32.from_nat(sp), U32.and(acc, hi), U32.from_nat(i), lo, hi, fp, m2,
+          ins, Ch.cell(two, pc, fp, alt, U32.from_nat(sp), acc, e_ins, U32.from_nat(i), lo, hi, yl, yh, m1, Cd.Low8(h), m2, hp.read(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, m1, hi1), hp_ch), ({==}, {==})))))))
 
 def cell.body.cnt(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w: Nt.Wd, +lo: U32, +hi: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +i: Nat, +w: Nt.Wd, +e_ins: U32, +lo: U32, +hi: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +h2: Li.Le(2n, h), +hb: Li.Le(1n+Nat.add(i, h), Q.times2(13n, pg)),
   +hws: {N.fits(31n, List.length(&2, Nt.Wd, ws)) == True{} : Bool},
   hr: Re.Is(n, w, lo, hi),
   hi1: Sp.Inv(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m1),
   r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 59, 0, U32.from_nat(i), lo, hi, yl, yh),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 59, e_ins, U32.from_nat(i), lo, hi, yl, yh),
   hcnt: St.Counts(m1, 1, 16n, pg)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2),
       P2T(SameMem(m1, m2),
-        P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, Nat.add(i, h), w), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m2),
-          S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, hi), m2))))>:
+        P2T(SameAbove6(m1, m2),
+          P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, Nat.add(i, h), w), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m2),
+            S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, hi), m2)))))>:
   (+q, (hle_pq, (hlt_q, (hsz, _)))) = hcnt
   +b = Nat.add(i, h)
   +fq = Wr.lt.fits.of(16n, q, K.lt.le(q, Q.times2(16n, 1n), hlt_q))
@@ -3648,30 +3817,31 @@ def cell.body.cnt(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: N
   +eaddr : {U32.add(O.Right(Cd.Low8(h), 2n), O.Left(U32.from_nat(i), 1n)) == St.At(b) : U32} =
     (%K.add.comm(h, i) : {U32.add(O.Right(Cd.Low8(h), 2n), O.Left(U32.from_nat(i), 1n)) == St.At(_) : U32}; Rf.cell.addr(h, i, hf8))
   +hne1 = ge2.ne1(b, Li.le([i, h], [Li.Two{Li.E.k{2n}, Li.E.v{1n}}], Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (h2, Unit{}), {==}))
-  cell.body.of(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w, lo, hi, yl, yh, m1, pc, acc, hb, hne1, eaddr, hws, hr, hi1, r5_1, ins,
+  cell.body.of(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w, e_ins, lo, hi, yl, yh, m1, pc, acc, hb, hne1, eaddr, hws, hr, hi1, r5_1, ins,
     Rf.buf.can(m1, 1, q, b, lo, hi, hsz, fq, hle_q))
 
 def cell.body(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w: Nt.Wd, +lo: U32, +hi: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +i: Nat, +w: Nt.Wd, +e_ins: U32, +lo: U32, +hi: U32, +yl: U32, +yh: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +h2: Li.Le(2n, h), +hb: Li.Le(1n+Nat.add(i, h), Q.times2(13n, pg)),
   +hws: {N.fits(31n, List.length(&2, Nt.Wd, ws)) == True{} : Bool},
   hr: Re.Is(n, w, lo, hi),
   hi5: Inv5(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m1),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 59, 0, U32.from_nat(i), lo, hi, yl, yh)) ->
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 59, e_ins, U32.from_nat(i), lo, hi, yl, yh)) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     P2T(Bl.Same3(m1, m2),
       P2T(SameMem(m1, m2),
-        P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, Nat.add(i, h), w), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m2),
-          S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, hi), m2))))>:
+        P2T(SameAbove6(m1, m2),
+          P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, Nat.add(i, h), w), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m2),
+            S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, hi), m2)))))>:
   (+hi1, r5_1) = hi5
-  cell.body.cnt(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w, lo, hi, yl, yh, m1, pc, acc, h2, hb, hws, hr, hi1, r5_1, ins,
+  cell.body.cnt(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w, e_ins, lo, hi, yl, yh, m1, pc, acc, h2, hb, hws, hr, hi1, r5_1, ins,
     inv.mem.counts(n, top, two, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok, vs, cs, bank, m1, hi1))
 
 # LAW: Ma.Op.cell writes w to cell slot h + i and updates acc := acc & hi in <= 2 steps
 def cell.step(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w: Nt.Wd, +lo: U32, +hi: U32, +yl: U32, +yh: U32,
+  +i: Nat, +w: Nt.Wd, +e_ins: U32, +lo: U32, +hi: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, Con{Nt.Wd.adr{h}, gs_rest}), 8n), +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
@@ -3681,18 +3851,18 @@ def cell.step(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, 
   hr: Re.Is(n, w, lo, hi),
   +hi5: Inv5(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m),
   hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 59, 0, U32.from_nat(i), lo, hi, yl, yh)) ->
-  K.P2({N.fits(31n, List.length(&2, Nt.Wd, Nt.Wds.set(ws, Nat.add(i, h), w))) == True{} : Bool},
-       StepTo(2n, n, top, two, Nt.State{Nt.Wds.set(ws, Nat.add(i, h), w), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), U32.and(acc, hi), gs_h, xs, qs, most)):
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 59, e_ins, U32.from_nat(i), lo, hi, yl, yh)) ->
+  P2T({N.fits(31n, List.length(&2, Nt.Wd, Nt.Wds.set(ws, Nat.add(i, h), w))) == True{} : Bool},
+      StepTo0(2n, n, top, two, Nt.State{Nt.Wds.set(ws, Nat.add(i, h), w), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), U32.and(acc, hi), gs_h, xs, qs, most)):
   (wds.set.fits31.inv(n, top, two, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok, vs, cs, bank, m, ws, Nat.add(i, h), w, hb, hws, hi5),
-   wake.turn(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs,
+   wake.turn0(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs,
      Nt.State{Nt.Wds.set(ws, Nat.add(i, h), w), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c, m, pc, acc, U32.add(pc, 4), U32.and(acc, hi), gs_h, xs, qs, most,
      hgs, hvs, hsp, htop, hi5, hat, +m1 => +ws1 => lw => hi1 =>
-       cell.body(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w, lo, hi, yl, yh, m1, pc, acc, h2, hb, hws, hr, hi1, fins(m1)(ws1)(lw))))
+       cell.body(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w, e_ins, lo, hi, yl, yh, m1, pc, acc, h2, hb, hws, hr, hi1, fins(m1)(ws1)(lw))))
 
 def cell_two.body.of2(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w1: Nt.Wd, +l1: U32, +h1: U32, +w2: Nt.Wd, +l2: U32, +h2w: U32, +m1: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32,
+  +i: Nat, +w1: Nt.Wd, +e_ins: U32, +l1: U32, +h1: U32, +w2: Nt.Wd, +l2: U32, +h2w: U32, +m1: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32,
   +hb1: Li.Le(1n+Nat.add(i, h), Q.times2(13n, pg)), +hb2: Li.Le(2n+Nat.add(i, h), Q.times2(13n, pg)),
   +hne1: {Nat.is_eq(Nat.add(i, h), 1n) == False{} : Bool}, +hne2: {Nat.is_eq(1n+Nat.add(i, h), 1n) == False{} : Bool},
   +eaddr: {U32.add(O.Right(Cd.Low8(h), 2n), O.Left(U32.from_nat(i), 1n)) == St.At(Nat.add(i, h)) : U32},
@@ -3703,13 +3873,14 @@ def cell_two.body.of2(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   hr1: Re.Is(n, w1, l1, h1), hr2: Re.Is(n, w2, l2, h2w),
   +hi1: Sp.Inv(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m1),
   r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 60, 0, U32.from_nat(i), l1, h1, l2, h2w),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 60, e_ins, U32.from_nat(i), l1, h1, l2, h2w),
   can2: W.Can.two(m2, 1, St.At(1n+Nat.add(i, h)), l2, h2w)) ->
   Sigma<&2, &1, Mm.Buffers, m3 =>
     P2T(Bl.Same3(m1, m3),
       P2T(SameMem(m1, m3),
-        P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(Nt.Wds.set(ws, Nat.add(i, h), w1), 1n+Nat.add(i, h), w2), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m3),
-          S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, U32.and(h1, h2w)), m3))))>:
+        P2T(SameAbove6(m1, m3),
+          P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(Nt.Wds.set(ws, Nat.add(i, h), w1), 1n+Nat.add(i, h), w2), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m3),
+            S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, U32.and(h1, h2w)), m3)))))>:
   (+m3, +hp2) = can2
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = U32.from_nat(Fr.Fp(sp, top, bank))
@@ -3727,13 +3898,14 @@ def cell_two.body.of2(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
     (Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m3, 3), Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3),
        Bl.same3.put(m2, 1, St.At(1n+b), l2, h2w, m3, hp2, {==}), Bl.same3.put(m1, 1, St.At(b), l1, h1, m2, hp1, {==})),
      (same.mem.trans(m1, m2, m3, same.mem.put(m1, 1, St.At(b), l1, h1, m2, hp1, {==}), same.mem.put(m2, 1, St.At(1n+b), l2, h2w, m3, hp2, {==})),
-      ((hi3, r5_3),
-       D.none(60, two, pc, fp, alt, U32.from_nat(sp), acc, 0, U32.from_nat(i), l1, h1, l2, h2w, m1, False{}, U32.add(pc, 4), fp, alt, U32.from_nat(sp), U32.and(acc, U32.and(h1, h2w)), U32.from_nat(i), l1, h1, fp, m3,
-         ins, Ch.cell_two(two, pc, fp, alt, U32.from_nat(sp), acc, 0, U32.from_nat(i), l1, h1, l2, h2w, m1, Cd.Low8(h), m2, m3, hp.read(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, m1, hi1), hp1_ch, hp2_ch), ({==}, {==}))))))
+      (same_above6.trans(m1, m2, m3, same_above6.put.buf1(m1, St.At(b), l1, h1, m2, hp1), same_above6.put.buf1(m2, St.At(1n+b), l2, h2w, m3, hp2)),
+       ((hi3, r5_3),
+        D.none(60, two, pc, fp, alt, U32.from_nat(sp), acc, e_ins, U32.from_nat(i), l1, h1, l2, h2w, m1, False{}, U32.add(pc, 4), fp, alt, U32.from_nat(sp), U32.and(acc, U32.and(h1, h2w)), U32.from_nat(i), l1, h1, fp, m3,
+          ins, Ch.cell_two(two, pc, fp, alt, U32.from_nat(sp), acc, e_ins, U32.from_nat(i), l1, h1, l2, h2w, m1, Cd.Low8(h), m2, m3, hp.read(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, m1, hi1), hp1_ch, hp2_ch), ({==}, {==})))))))
 
 def cell_two.body.of1(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w1: Nt.Wd, +l1: U32, +h1: U32, +w2: Nt.Wd, +l2: U32, +h2w: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +i: Nat, +w1: Nt.Wd, +e_ins: U32, +l1: U32, +h1: U32, +w2: Nt.Wd, +l2: U32, +h2w: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +q: Nat, +hsz: {W.Size(m1, 1) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>},
   +fq: {N.fits(16n, q) == True{} : Bool},
   +hb1: Li.Le(1n+Nat.add(i, h), Q.times2(13n, pg)), +hb2: Li.Le(2n+Nat.add(i, h), Q.times2(13n, pg)),
@@ -3745,36 +3917,38 @@ def cell_two.body.of1(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   hr1: Re.Is(n, w1, l1, h1), hr2: Re.Is(n, w2, l2, h2w),
   hi1: Sp.Inv(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m1),
   r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 60, 0, U32.from_nat(i), l1, h1, l2, h2w),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 60, e_ins, U32.from_nat(i), l1, h1, l2, h2w),
   can1: W.Can.two(m1, 1, St.At(Nat.add(i, h)), l1, h1)) ->
   Sigma<&2, &1, Mm.Buffers, m3 =>
     P2T(Bl.Same3(m1, m3),
       P2T(SameMem(m1, m3),
-        P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(Nt.Wds.set(ws, Nat.add(i, h), w1), 1n+Nat.add(i, h), w2), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m3),
-          S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, U32.and(h1, h2w)), m3))))>:
+        P2T(SameAbove6(m1, m3),
+          P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(Nt.Wds.set(ws, Nat.add(i, h), w1), 1n+Nat.add(i, h), w2), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m3),
+            S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, U32.and(h1, h2w)), m3)))))>:
   (+m2, +hp1) = can1
   +b = Nat.add(i, h)
   +hsz2 = Equal.trans(Maybe<&2, U32>, W.Size(m2, 1), W.Size(m1, 1), Some{U32.mul(U32.from_nat(q), 16384)}, W.puts.size(m1, 1, St.At(b), l1, h1, m2, 1, hp1), hsz)
   +hws2 = wds.set.fits31(ws, b, w1, q, fq, hle_q1, hws)
-  cell_two.body.of2(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w1, l1, h1, w2, l2, h2w, m1, m2, pc, acc,
+  cell_two.body.of2(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w1, e_ins, l1, h1, w2, l2, h2w, m1, m2, pc, acc,
     hb1, hb2, hne1, hne2, eaddr, eaddr2, hws, hws2, hp1, hr1, hr2, hi1, r5_1, ins,
     Rf.buf.can(m2, 1, q, 1n+b, l2, h2w, hsz2, fq, hle_q2))
 
 def cell_two.body.cnt(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w1: Nt.Wd, +l1: U32, +h1: U32, +w2: Nt.Wd, +l2: U32, +h2w: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +i: Nat, +w1: Nt.Wd, +e_ins: U32, +l1: U32, +h1: U32, +w2: Nt.Wd, +l2: U32, +h2w: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hge2: Li.Le(2n, h), +hb2: Li.Le(2n+Nat.add(i, h), Q.times2(13n, pg)),
   +hws: {N.fits(31n, List.length(&2, Nt.Wd, ws)) == True{} : Bool},
   hr1: Re.Is(n, w1, l1, h1), hr2: Re.Is(n, w2, l2, h2w),
   hi1: Sp.Inv(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m1),
   r5_1: Ov.Reads(m1, 0, 5, 0),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 60, 0, U32.from_nat(i), l1, h1, l2, h2w),
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 60, e_ins, U32.from_nat(i), l1, h1, l2, h2w),
   hcnt: St.Counts(m1, 1, 16n, pg)) ->
   Sigma<&2, &1, Mm.Buffers, m3 =>
     P2T(Bl.Same3(m1, m3),
       P2T(SameMem(m1, m3),
-        P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(Nt.Wds.set(ws, Nat.add(i, h), w1), 1n+Nat.add(i, h), w2), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m3),
-          S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, U32.and(h1, h2w)), m3))))>:
+        P2T(SameAbove6(m1, m3),
+          P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(Nt.Wds.set(ws, Nat.add(i, h), w1), 1n+Nat.add(i, h), w2), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m3),
+            S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, U32.and(h1, h2w)), m3)))))>:
   (+q, (hle_pq, (hlt_q, (+hsz, _)))) = hcnt
   +b = Nat.add(i, h)
   +fq = Wr.lt.fits.of(16n, q, K.lt.le(q, Q.times2(16n, 1n), hlt_q))
@@ -3795,31 +3969,32 @@ def cell_two.body.cnt(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
       at.succ(b))
   +hne1 = ge2.ne1(b, Li.le([i, h], [Li.Two{Li.E.k{2n}, Li.E.v{1n}}], Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (hge2, Unit{}), {==}))
   +hne2 = ge2.ne1(1n+b, Li.le([i, h], [Li.Two{Li.E.k{2n}, Li.E.v{1n}}], Li.E.k{2n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, (hge2, Unit{}), {==}))
-  cell_two.body.of1(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w1, l1, h1, w2, l2, h2w, m1, pc, acc,
+  cell_two.body.of1(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w1, e_ins, l1, h1, w2, l2, h2w, m1, pc, acc,
     q, hsz, fq, hb1, hb2, hle_q1, hle_q2, hne1, hne2, eaddr, eaddr2, hws, hr1, hr2, hi1, r5_1, ins,
     Rf.buf.can(m1, 1, q, b, l1, h1, hsz, fq, hle_q1))
 
 def cell_two.body(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w1: Nt.Wd, +l1: U32, +h1: U32, +w2: Nt.Wd, +l2: U32, +h2w: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
+  +i: Nat, +w1: Nt.Wd, +e_ins: U32, +l1: U32, +h1: U32, +w2: Nt.Wd, +l2: U32, +h2w: U32, +m1: Mm.Buffers, +pc: U32, +acc: U32,
   +hge2: Li.Le(2n, h), +hb2: Li.Le(2n+Nat.add(i, h), Q.times2(13n, pg)),
   +hws: {N.fits(31n, List.length(&2, Nt.Wd, ws)) == True{} : Bool},
   hr1: Re.Is(n, w1, l1, h1), hr2: Re.Is(n, w2, l2, h2w),
   hi5: Inv5(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m1),
-  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 60, 0, U32.from_nat(i), l1, h1, l2, h2w)) ->
+  ins: S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 60, e_ins, U32.from_nat(i), l1, h1, l2, h2w)) ->
   Sigma<&2, &1, Mm.Buffers, m3 =>
     P2T(Bl.Same3(m1, m3),
       P2T(SameMem(m1, m3),
-        P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(Nt.Wds.set(ws, Nat.add(i, h), w1), 1n+Nat.add(i, h), w2), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m3),
-          S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, U32.and(h1, h2w)), m3))))>:
+        P2T(SameAbove6(m1, m3),
+          P2T(Inv5(n, top, two, Nt.State{Nt.Wds.set(Nt.Wds.set(ws, Nat.add(i, h), w1), 1n+Nat.add(i, h), w2), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m3),
+            S.Turns(two, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), acc, m1, False{}, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.and(acc, U32.and(h1, h2w)), m3)))))>:
   (+hi1, r5_1) = hi5
-  cell_two.body.cnt(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w1, l1, h1, w2, l2, h2w, m1, pc, acc, hge2, hb2, hws, hr1, hr2, hi1, r5_1, ins,
+  cell_two.body.cnt(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w1, e_ins, l1, h1, w2, l2, h2w, m1, pc, acc, hge2, hb2, hws, hr1, hr2, hi1, r5_1, ins,
     inv.mem.counts(n, top, two, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok, vs, cs, bank, m1, hi1))
 
 # LAW: Ma.Op.cell_two writes w1 at h + i and w2 at 1 + h + i and updates acc := acc & (h1 & h2w) in <= 2 steps
 def cell_two.step(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +w1: Nt.Wd, +l1: U32, +h1: U32, +w2: Nt.Wd, +l2: U32, +h2w: U32,
+  +i: Nat, +w1: Nt.Wd, +e_ins: U32, +l1: U32, +h1: U32, +w2: Nt.Wd, +l2: U32, +h2w: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, Con{Nt.Wd.adr{h}, gs_rest}), 8n), +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
@@ -3829,19 +4004,19 @@ def cell_two.step(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: N
   hr1: Re.Is(n, w1, l1, h1), hr2: Re.Is(n, w2, l2, h2w),
   +hi5: Inv5(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m),
   hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 60, 0, U32.from_nat(i), l1, h1, l2, h2w)) ->
-  K.P2({N.fits(31n, List.length(&2, Nt.Wd, Nt.Wds.set(Nt.Wds.set(ws, Nat.add(i, h), w1), 1n+Nat.add(i, h), w2))) == True{} : Bool},
-       StepTo(2n, n, top, two, Nt.State{Nt.Wds.set(Nt.Wds.set(ws, Nat.add(i, h), w1), 1n+Nat.add(i, h), w2), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), U32.and(acc, U32.and(h1, h2w)), gs_h, xs, qs, most)):
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 60, e_ins, U32.from_nat(i), l1, h1, l2, h2w)) ->
+  P2T({N.fits(31n, List.length(&2, Nt.Wd, Nt.Wds.set(Nt.Wds.set(ws, Nat.add(i, h), w1), 1n+Nat.add(i, h), w2))) == True{} : Bool},
+      StepTo0(2n, n, top, two, Nt.State{Nt.Wds.set(Nt.Wds.set(ws, Nat.add(i, h), w1), 1n+Nat.add(i, h), w2), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), U32.and(acc, U32.and(h1, h2w)), gs_h, xs, qs, most)):
   +b = Nat.add(i, h)
   +hb1 = Li.le([b, Q.times2(13n, pg)], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (hb2, Unit{}), {==})
   +hws1 = wds.set.fits31.inv(n, top, two, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok, vs, cs, bank, m, ws, b, w1, hb1, hws, hi5)
   +hws2 = wds.set.fits31.inv(n, top, two, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok, vs, cs, bank, m, Nt.Wds.set(ws, b, w1), 1n+b, w2, hb2,
     hws1, hi5)
   (hws2,
-   wake.turn(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs,
+   wake.turn0(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs,
      Nt.State{Nt.Wds.set(Nt.Wds.set(ws, b, w1), 1n+b, w2), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c, m, pc, acc, U32.add(pc, 4), U32.and(acc, U32.and(h1, h2w)), gs_h, xs, qs, most,
      hgs, hvs, hsp, htop, hi5, hat, +m1 => +ws1 => lw => hi1 =>
-       cell_two.body(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w1, l1, h1, w2, l2, h2w, m1, pc, acc, hge2, hb2, hws, hr1, hr2, hi1, fins(m1)(ws1)(lw))))
+       cell_two.body(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w1, e_ins, l1, h1, w2, l2, h2w, m1, pc, acc, hge2, hb2, hws, hr1, hr2, hi1, fins(m1)(ws1)(lw))))
 
 def fits.to.fits8(+a: Nat, h: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}) -> {Nt.Nat.fits8(a) == True{} : Bool}:
   %Equal.sym(Bool, Nt.Nat.fits8(a), N.fits(32n, Nat.double(Nat.double(Nat.double(a)))), Rf.fits.u32.nat(Nat.double(Nat.double(Nat.double(a))))) : {_ == True{} : Bool}
@@ -4038,27 +4213,27 @@ def FieldsIns(vals: List<&2, Nt.Wd>, +n: Re.Nums, +m0: Mm.Buffers, +pc: U32, +fp
     case Nil{}:
       Unit
     case Con{+w, Nil{}}:
-      Sigma<&2, &1, U32, lo => Sigma<&2, &1, U32, hi => Sigma<&2, &1, U32, yl => Sigma<&2, &1, U32, yh =>
+      Sigma<&2, &1, U32, e_ins => Sigma<&2, &1, U32, lo => Sigma<&2, &1, U32, hi => Sigma<&2, &1, U32, yl => Sigma<&2, &1, U32, yh =>
         P2T(Re.Is(n, w, lo, hi),
-          @+m1: Mm.Buffers -> Bl.Same3(m0, m1) -> @+ws1: List<&2, Lo.Low> -> @+m2: Mm.Buffers -> Lo.Lows(ws1, m1, m2) ->
-            S.Ins(m2, pc, fp, 59, 0, U32.from_nat(i), lo, hi, yl, yh))>>>>
+          @+m1: Mm.Buffers -> Bl.Same3(m0, m1) -> SameAbove6(m0, m1) -> @+ws1: List<&2, Lo.Low> -> @+m2: Mm.Buffers -> Lo.Lows(ws1, m1, m2) ->
+            S.Ins(m2, pc, fp, 59, e_ins, U32.from_nat(i), lo, hi, yl, yh))>>>>>
     case Con{+w1, Con{+w2, rest}}:
-      Sigma<&2, &1, U32, l1 => Sigma<&2, &1, U32, h1 => Sigma<&2, &1, U32, l2 => Sigma<&2, &1, U32, h2 =>
+      Sigma<&2, &1, U32, e_ins => Sigma<&2, &1, U32, l1 => Sigma<&2, &1, U32, h1 => Sigma<&2, &1, U32, l2 => Sigma<&2, &1, U32, h2 =>
         P2T(Re.Is(n, w1, l1, h1), P2T(Re.Is(n, w2, l2, h2),
-          P2TT(@+m1: Mm.Buffers -> Bl.Same3(m0, m1) -> @+ws1: List<&2, Lo.Low> -> @+m2: Mm.Buffers -> Lo.Lows(ws1, m1, m2) ->
-                 S.Ins(m2, pc, fp, 60, 0, U32.from_nat(i), l1, h1, l2, h2),
-               FieldsIns(rest, n, m0, U32.add(pc, 4), fp, 2n+i))))>>>>
+          P2TT(@+m1: Mm.Buffers -> Bl.Same3(m0, m1) -> SameAbove6(m0, m1) -> @+ws1: List<&2, Lo.Low> -> @+m2: Mm.Buffers -> Lo.Lows(ws1, m1, m2) ->
+                 S.Ins(m2, pc, fp, 60, e_ins, U32.from_nat(i), l1, h1, l2, h2),
+               FieldsIns(rest, n, m0, U32.add(pc, 4), fp, 2n+i))))>>>>>
 
 def fields.ins.move(vals: List<&2, Nt.Wd>, +n: Re.Nums, +m0: Mm.Buffers, +m1: Mm.Buffers, +pc: U32, +fp: U32, +i: Nat,
-  +s3: Bl.Same3(m0, m1), fi: FieldsIns(vals, n, m0, pc, fp, i)) -> FieldsIns(vals, n, m1, pc, fp, i):
+  +s3: Bl.Same3(m0, m1), +sa6: SameAbove6(m0, m1), fi: FieldsIns(vals, n, m0, pc, fp, i)) -> FieldsIns(vals, n, m1, pc, fp, i):
   match vals fi:
     case Nil{} _:
       Unit{}
-    case Con{_, Nil{}} Tuple{+lo, Tuple{+hi, Tuple{+yl, Tuple{+yh, Tuple{hr, f}}}}}:
-      (lo, (hi, (yl, (yh, (hr, +m2 => s32 => f(m2)(Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m0, 3), s32, s3)))))))
-    case Con{_, Con{_, rest}} Tuple{+l1, Tuple{+h1, Tuple{+l2, Tuple{+h2, Tuple{hr1, Tuple{hr2, Tuple{f, more}}}}}}}:
-      (l1, (h1, (l2, (h2, (hr1, (hr2, (+m2 => s32 => f(m2)(Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m0, 3), s32, s3)),
-        fields.ins.move(rest, n, m0, m1, U32.add(pc, 4), fp, 2n+i, s3, more))))))))
+    case Con{_, Nil{}} Tuple{+e_ins, Tuple{+lo, Tuple{+hi, Tuple{+yl, Tuple{+yh, Tuple{hr, f}}}}}}:
+      (e_ins, (lo, (hi, (yl, (yh, (hr, +m2 => s32 => sa62 => f(m2)(Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m0, 3), s32, s3))(same_above6.trans(m0, m1, m2, sa6, sa62))))))))
+    case Con{_, Con{_, rest}} Tuple{+e_ins, Tuple{+l1, Tuple{+h1, Tuple{+l2, Tuple{+h2, Tuple{hr1, Tuple{hr2, Tuple{f, more}}}}}}}}:
+      (e_ins, (l1, (h1, (l2, (h2, (hr1, (hr2, (+m2 => s32 => sa62 => f(m2)(Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m0, 3), s32, s3))(same_above6.trans(m0, m1, m2, sa6, sa62)),
+        fields.ins.move(rest, n, m0, m1, U32.add(pc, 4), fp, 2n+i, s3, sa6, more)))))))))
 
 def FieldsAcc(+asks: U32, +acc: U32, +ok: Bool) -> Data:
   {U32.and(acc, asks) == Bool.pick(U32, Bool.and(U32.is_eq(asks, 16), ok), 16, 0) : U32}
@@ -4170,9 +4345,9 @@ def fields.put.after1(+n: Re.Nums, +top: Nat, +two: U32, +ws1: List<&2, Nt.Wd>, 
   +asks: U32, +ok_d: Bool, +w1: Nt.Wd, +w2: Nt.Wd, +rest: List<&2, Nt.Wd>,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc1: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  res1: K.P2({N.fits(31n, List.length(&2, Nt.Wd, ws1)) == True{} : Bool},
-    StepTo(2n, n, top, two, Nt.State{ws1, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), acc1, gs_h, xs, qs, most)),
-  go: @+j1: Nat -> @+m1: Mm.Buffers -> {N.fits(31n, List.length(&2, Nt.Wd, ws1)) == True{} : Bool} -> Bl.Same3(m, m1) ->
+  res1: P2T({N.fits(31n, List.length(&2, Nt.Wd, ws1)) == True{} : Bool},
+    StepTo0(2n, n, top, two, Nt.State{ws1, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), acc1, gs_h, xs, qs, most)),
+  go: @+j1: Nat -> @+m1: Mm.Buffers -> {N.fits(31n, List.length(&2, Nt.Wd, ws1)) == True{} : Bool} -> Bl.Same3(m, m1) -> SameAbove6(m, m1) ->
     Inv5(n, top, two, Nt.State{ws1, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m1) ->
     Aw.At(Md.Steps(j1, c, most), m1, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc1, gs_h, xs, qs) ->
     Sigma<&2, &2, U32, acc2 =>
@@ -4181,9 +4356,16 @@ def fields.put.after1(+n: Re.Nums, +top: Nat, +two: U32, +ws1: List<&2, Nt.Wd>, 
   Sigma<&2, &2, U32, acc2 =>
     K.P2(FieldsAcc(asks, acc2, Bool.and(ok_d, Bool.and(Nt.Wd.is_data(w1), Bool.and(Nt.Wd.is_data(w2), Nt.Wd.all_data(rest))))),
       StepTo(Nat.double(1n+FieldsSteps(rest)), n, top, two, Nt.State{ws_end, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, U32.shln(U32.from_nat(1n+FieldsSteps(rest)), 2n)), acc2, gs_h, xs, qs, most))>:
-  (+hws2, (+j1, (+m1, (+hj1, (+s3_1, (sm_1, (hi1, hat1))))))) = res1
+  (+hws2, (+j1, (+m1, (+hj1, (+s3_1, (sm_1, (sa6_1, (hi1, hat1)))))))) = res1
   fields.put.join(n, top, two, ws_end, h, gs_rest, pg, cap, ok, vs, cs, bank, asks, ok_d, w1, w2, rest, c, m, m1, pc, j1, gs_h, xs, qs, most, hj1, s3_1, sm_1,
-    go(j1)(m1)(hws2)(s3_1)(hi1)(hat1))
+    go(j1)(m1)(hws2)(s3_1)(sa6_1)(hi1)(hat1))
+
+def cell.step.drop(+n: Re.Nums, +top: Nat, +two: U32, +s2: Nt.State, +vs2: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +c: Md.Cfg, +m: Mm.Buffers, +pc2: U32, +acc2: U32, +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
+  -A: Data, r: P2T(A, StepTo0(2n, n, top, two, s2, vs2, cs, bank, c, m, pc2, acc2, gs_h, xs, qs, most))) ->
+  StepTo(2n, n, top, two, s2, vs2, cs, bank, c, m, pc2, acc2, gs_h, xs, qs, most):
+  (_, st) = r
+  step.to0.drop(2n, n, top, two, s2, vs2, cs, bank, c, m, pc2, acc2, gs_h, xs, qs, most, st)
 
 # LAW: Fields.put writes vals into cell memory from h + i on (computing Nt.Mem.put(vals, ws, h + i)) and tracks data bits in acc
 def fields.put.step(vals: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
@@ -4209,17 +4391,17 @@ def fields.put.step(vals: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two: U32, +w
       (acc,
         ((%Equal.sym(Bool, Bool.and(ok_d, True{}), ok_d, bool.and.true(ok_d)) : FieldsAcc(asks, acc, _); hacc),
          (0n, (m, ({==}, ({==}, (same.mem.refl(m), (hi5, (%Equal.sym(U32, U32.add(pc, 0), pc, u32.add.zero(pc)) : Aw.At(c, m, _, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs); hat)))))))))
-    case Con{+w, Nil{}} +hl1 hfl1 Tuple{+lo, Tuple{+hi, Tuple{+yl, Tuple{+yh, Tuple{+hr, f}}}}}:
+    case Con{+w, Nil{}} +hl1 hfl1 Tuple{+e_ins, Tuple{+lo, Tuple{+hi, Tuple{+yl, Tuple{+yh, Tuple{+hr, f}}}}}}:
       +fbit = fields.fbit.head(U32.is_eq(asks, 16), w, Nil{}, n, lo, hi, hfl1, hr)
       +hacc2 : FieldsAcc(asks, U32.and(acc, hi), Bool.and(ok_d, Bool.and(Nt.Wd.is_data(w), True{}))) =
         (%Equal.sym(Bool, Bool.and(Nt.Wd.is_data(w), True{}), Nt.Wd.is_data(w), bool.and.true(Nt.Wd.is_data(w))) : FieldsAcc(asks, U32.and(acc, hi), Bool.and(ok_d, _));
          fields.acc.step(asks, acc, hi, ok_d, Nt.Wd.is_data(w), hacc, fbit, hasks))
-      +st = K.p2.snd({N.fits(31n, List.length(&2, Nt.Wd, Nt.Wds.set(ws, Nat.add(i, h), w))) == True{} : Bool},
-        StepTo(2n, n, top, two, Nt.State{Nt.Wds.set(ws, Nat.add(i, h), w), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), U32.and(acc, hi), gs_h, xs, qs, most),
-        cell.step(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w, lo, hi, yl, yh, c, m, pc, acc, gs_h, xs, qs, most,
-          hgs, hvs, hsp, htop, hge2, hl1, hws, hr, hi5, hat, +m1 => +ws1 => lw => f(m)({==})(ws1)(m1)(lw)))
+      +st = cell.step.drop(n, top, two, Nt.State{Nt.Wds.set(ws, Nat.add(i, h), w), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), U32.and(acc, hi), gs_h, xs, qs, most,
+        {N.fits(31n, List.length(&2, Nt.Wd, Nt.Wds.set(ws, Nat.add(i, h), w))) == True{} : Bool},
+        cell.step(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w, e_ins, lo, hi, yl, yh, c, m, pc, acc, gs_h, xs, qs, most,
+          hgs, hvs, hsp, htop, hge2, hl1, hws, hr, hi5, hat, +m1 => +ws1 => lw => f(m)({==})(same_above6.refl(m))(ws1)(m1)(lw)))
       (U32.and(acc, hi), (hacc2, st))
-    case Con{+w1, Con{+w2, +rest}} +hl2 hfl2 Tuple{+l1, Tuple{+h1, Tuple{+l2, Tuple{+h2, Tuple{+hr1, Tuple{+hr2, Tuple{f, more}}}}}}}:
+    case Con{+w1, Con{+w2, +rest}} +hl2 hfl2 Tuple{+e_ins, Tuple{+l1, Tuple{+h1, Tuple{+l2, Tuple{+h2, Tuple{+hr1, Tuple{+hr2, Tuple{f, more}}}}}}}}:
       +b = Nat.add(i, h)
       +ws1 = Nt.Wds.set(Nt.Wds.set(ws, b, w1), 1n+b, w2)
       +hb2 = Li.le([List.length(&2, Nt.Wd, rest), b, Q.times2(13n, pg)],
@@ -4238,13 +4420,13 @@ def fields.put.step(vals: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two: U32, +w
         Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}}, Li.E.v{3n}, (hl2, Unit{}), {==})
       fields.put.after1(n, top, two, ws1, Nt.Mem.put(rest, ws1, 2n+b), h, gs_rest, pg, cap, ok, vs, cs, bank, asks, ok_d, w1, w2, rest,
         c, m, pc, U32.and(acc, U32.and(h1, h2)), gs_h, xs, qs, most,
-        cell_two.step(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w1, l1, h1, w2, l2, h2, c, m, pc, acc, gs_h, xs, qs, most,
-          hgs, hvs, hsp, htop, hge2, hb2, hws, hr1, hr2, hi5, hat, +m1 => +ws1_lo => lw => f(m)({==})(ws1_lo)(m1)(lw)),
-        +j1 => +m1 => hws2 => s3_1 => hi1 => hat1 =>
+        cell_two.step(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, i, w1, e_ins, l1, h1, w2, l2, h2, c, m, pc, acc, gs_h, xs, qs, most,
+          hgs, hvs, hsp, htop, hge2, hb2, hws, hr1, hr2, hi5, hat, +m1 => +ws1_lo => lw => f(m)({==})(same_above6.refl(m))(ws1_lo)(m1)(lw)),
+        +j1 => +m1 => hws2 => s3_1 => sa6_1 => hi1 => hat1 =>
           fields.put.step(rest, n, top, two, ws1, h, gs_rest, pg, cap, ok, vs, cs, bank, 2n+i, asks, Bool.and(Bool.and(ok_d, Nt.Wd.is_data(w1)), Nt.Wd.is_data(w2)),
             Md.Steps(j1, c, most), m1, U32.add(pc, 4), U32.and(acc, U32.and(h1, h2)), gs_h, xs, qs, most,
             hgs, hvs, hsp, htop, hge2, hl_rest, hws2, hasks, hacc12, hfl_rest, hi1, hat1,
-            fields.ins.move(rest, n, m, m1, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 2n+i, s3_1, more)))
+            fields.ins.move(rest, n, m, m1, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 2n+i, s3_1, sa6_1, more)))
 
 def adr.is.of(n: Re.Nums, +h: Nat, +hlo: U32, +hhi: U32, hrh0: Re.Is(n, Nt.Wd.adr{h}, hlo, hhi)) ->
   Re.Is(n, Nt.Wd.adr{h}, Cd.Low8(h), U32.shrn(U32.from_nat(h), 29n)):
@@ -4271,15 +4453,15 @@ def cell.q0.step.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h:
   +htop: Li.Le(1n, top), +hvs_le: Li.Le(List.length(&2, Nt.Wd, vs), top),
   +hfy: {Nt.Wd.is_flagged(wy) == True{} : Bool},
   hrx: Re.Is(n, wx, lx, hx), +hry: Re.Is(n, wy, ly, hy),
-  res1: K.P2({N.fits(31n, List.length(&2, Nt.Wd, Nt.Wds.set(ws, 1n+h, wy))) == True{} : Bool},
-    StepTo(2n, n, top, two, Nt.State{Nt.Wds.set(ws, 1n+h, wy), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), U32.and(4294967295, hy), gs_h, xs, qs, most)),
-  fi2: @+m1: Mm.Buffers -> Bl.Same3(m, m1) -> @+ws1: List<&2, Lo.Low> -> @+m2: Mm.Buffers -> Lo.Lows(ws1, m1, m2) -> S.Ins(m2, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, 0, 0, Cd.Low8(h), U32.shrn(U32.from_nat(h), 29n), lx, hx),
+  res1: P2T({N.fits(31n, List.length(&2, Nt.Wd, Nt.Wds.set(ws, 1n+h, wy))) == True{} : Bool},
+    StepTo0(2n, n, top, two, Nt.State{Nt.Wds.set(ws, 1n+h, wy), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), U32.and(4294967295, hy), gs_h, xs, qs, most)),
+  fi2: @+m1: Mm.Buffers -> Bl.Same3(m, m1) -> SameAbove6(m, m1) -> @+ws1: List<&2, Lo.Low> -> @+m2: Mm.Buffers -> Lo.Lows(ws1, m1, m2) -> S.Ins(m2, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, 0, 0, Cd.Low8(h), U32.shrn(U32.from_nat(h), 29n), lx, hx),
   fi3: @+m1: Mm.Buffers -> Bl.Same3(m, m1) -> @+ws1: List<&2, Lo.Low> -> @+m2: Mm.Buffers -> Lo.Lows(ws1, m1, m2) -> S.Ins(m2, U32.add(pc, 8), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 49, 0, U32.from_nat(List.length(&2, Nt.Wd, vs)), 16, x2_new, Cd.Low8(2n), Re.Number(n, Cd.Ptr.high(Nt.Cell.pair{Bk.Quan.Q0{}}, False{}, True{})))) ->
   StepTo(6n, n, top, two,
     Nt.State{Nt.Mem.put([wx, wy], ws, h), Con{Nt.Wd.adr{Nat.add(2n, h)}, gs_rest}, pg, cap, ok},
     Nt.Wds.snoc(vs, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, [wx, wy]), h, True{}}),
     cs, bank, c, m, U32.add(pc, 12), 4294967295, gs_h, xs, qs, most):
-  (+hws1, st1) = res1
+  (+hws1, (+j1, (+m1, (+hj1, (+s3_1, (sm_1, (sa6_1, (+hi1, hat1)))))))) = res1
   +hacc_y : {U32.and(U32.and(4294967295, hy), 16) == Bool.pick(U32, Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, [wx, wy]), 16, 0) : U32} =
     (%Equal.sym(Bool, Bool.and(Nt.Wd.is_data(wy), True{}), Nt.Wd.is_data(wy), bool.and.true(Nt.Wd.is_data(wy))) : {U32.and(U32.and(4294967295, hy), 16) == Bool.pick(U32, _, 16, 0) : U32};
      acc.and.step(4294967295, hy, True{}, Nt.Wd.is_data(wy), {==}, wd.flagged.bit4(wy, n, ly, hy, hfy, hry)))
@@ -4292,32 +4474,32 @@ def cell.q0.step.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h:
     Gr.eq([], [pc], Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.n{Li.E.k{4n}}}, Gr.G.n{Li.E.k{4n}}}, Gr.G.a{Gr.G.v{0n}, Gr.G.n{Li.E.k{8n}}}, {==})
   +epc12 : {U32.add(U32.add(pc, 8), 4) == U32.add(pc, 12) : U32} =
     Gr.eq([], [pc], Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.n{Li.E.k{8n}}}, Gr.G.n{Li.E.k{4n}}}, Gr.G.a{Gr.G.v{0n}, Gr.G.n{Li.E.k{12n}}}, {==})
-  step.trans(2n, 4n, n, top, two, Nt.State{Nt.Wds.set(ws, 1n+h, wy), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs,
+  +c1 = Md.Steps(j1, c, most)
+  +hrh = hp.is.adr(n, top, two, Nt.Wds.set(ws, 1n+h, wy), h, gs_rest, pg, cap, ok, vs, cs, bank, m1, hi1)
+  +st2 : StepTo(2n, n, top, two, Nt.State{Nt.Mem.put([wx, wy], ws, h), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c1, m1, U32.add(pc, 8), U32.and(4294967295, hy), gs_h, xs, qs, most) =
+    (%ecomm : StepTo(2n, n, top, two, Nt.State{_, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c1, m1, U32.add(pc, 8), U32.and(4294967295, hy), gs_h, xs, qs, most);
+     %epc8 : StepTo(2n, n, top, two, Nt.State{Nt.Wds.set(Nt.Wds.set(ws, 1n+h, wy), h, wx), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c1, m1, _, U32.and(4294967295, hy), gs_h, xs, qs, most);
+     ins.store(n, top, two, Nt.Wds.set(ws, 1n+h, wy), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok, vs, cs, bank, Nt.Wd.adr{h}, 0n, h, wx, 0, Cd.Low8(h), U32.shrn(U32.from_nat(h), 29n), lx, hx,
+       c1, m1, U32.add(pc, 4), U32.and(4294967295, hy), gs_h, xs, qs, most, hgs, hvs_le, hsp, htop, {==}, hhas_h, hne1_h, hws1, hrh,
+       hrx, hi1, hat1, +m2 => +ws2 => lw2 => fi2(m1)(s3_1)(sa6_1)(ws2)(m2)(lw2)))
+  step.trans.of(2n, 4n, j1, n, top, two,
     Nt.State{Nt.Mem.put([wx, wy], ws, h), Con{Nt.Wd.adr{Nat.add(2n, h)}, gs_rest}, pg, cap, ok},
     Nt.Wds.snoc(vs, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, [wx, wy]), h, True{}}),
-    cs, bank, c, m, U32.add(pc, 4), U32.and(4294967295, hy), U32.add(pc, 12), 4294967295, gs_h, xs, qs, most, st1,
-    +c1 => +m1 => +s3_1 => +hi1 => hat1 =>
-      +hrh = hp.is.adr(n, top, two, Nt.Wds.set(ws, 1n+h, wy), h, gs_rest, pg, cap, ok, vs, cs, bank, m1, hi1)
-      +st2 : StepTo(2n, n, top, two, Nt.State{Nt.Mem.put([wx, wy], ws, h), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c1, m1, U32.add(pc, 8), U32.and(4294967295, hy), gs_h, xs, qs, most) =
-        (%ecomm : StepTo(2n, n, top, two, Nt.State{_, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c1, m1, U32.add(pc, 8), U32.and(4294967295, hy), gs_h, xs, qs, most);
-         %epc8 : StepTo(2n, n, top, two, Nt.State{Nt.Wds.set(Nt.Wds.set(ws, 1n+h, wy), h, wx), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, c1, m1, _, U32.and(4294967295, hy), gs_h, xs, qs, most);
-         ins.store(n, top, two, Nt.Wds.set(ws, 1n+h, wy), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok, vs, cs, bank, Nt.Wd.adr{h}, 0n, h, wx, Cd.Low8(h), U32.shrn(U32.from_nat(h), 29n), lx, hx,
-           c1, m1, U32.add(pc, 4), U32.and(4294967295, hy), gs_h, xs, qs, most, hgs, hvs_le, hsp, htop, {==}, hhas_h, hne1_h, hws1, hrh,
-           hrx, hi1, hat1, +m2 => +ws2 => lw2 => fi2(m1)(s3_1)(ws2)(m2)(lw2)))
-      step.trans(2n, 2n, n, top, two, Nt.State{Nt.Mem.put([wx, wy], ws, h), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs,
-        Nt.State{Nt.Mem.put([wx, wy], ws, h), Con{Nt.Wd.adr{Nat.add(2n, h)}, gs_rest}, pg, cap, ok},
-        Nt.Wds.snoc(vs, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, [wx, wy]), h, True{}}),
-        cs, bank, c1, m1, U32.add(pc, 8), U32.and(4294967295, hy), U32.add(pc, 12), 4294967295, gs_h, xs, qs, most, st2,
-        +c2 => +m2 => s3_2 => hi2 => hat2 =>
-          %epc12 : StepTo(2n, n, top, two, Nt.State{Nt.Mem.put([wx, wy], ws, h), Con{Nt.Wd.adr{Nat.add(2n, h)}, gs_rest}, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, [wx, wy]), h, True{}}), cs, bank, c2, m2, _, 4294967295, gs_h, xs, qs, most)
-          new.step(n, top, two, Nt.Mem.put([wx, wy], ws, h), h, gs_rest, pg, cap, ok, vs, cs, bank, Nt.Cell.pair{Bk.Quan.Q0{}}, Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, [wx, wy]), 2n, x2_new,
-            c2, m2, U32.add(pc, 8), U32.and(4294967295, hy), gs_h, xs, qs, most, hgs, hvs, hsp, hlen_q, Unit{}, hacc_y, hi2, hat2,
-            +m3 => +ws3 => lw3 => fi3(m2)(Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m, 3), s3_2, s3_1))(ws3)(m3)(lw3))))
+    cs, bank, c, m, m1, U32.add(pc, 12), 4294967295, gs_h, xs, qs, most, hj1, s3_1, sm_1,
+    step.trans(2n, 2n, n, top, two, Nt.State{Nt.Mem.put([wx, wy], ws, h), Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs,
+      Nt.State{Nt.Mem.put([wx, wy], ws, h), Con{Nt.Wd.adr{Nat.add(2n, h)}, gs_rest}, pg, cap, ok},
+      Nt.Wds.snoc(vs, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, [wx, wy]), h, True{}}),
+      cs, bank, c1, m1, U32.add(pc, 8), U32.and(4294967295, hy), U32.add(pc, 12), 4294967295, gs_h, xs, qs, most, st2,
+      +c2 => +m2 => s3_2 => hi2 => hat2 =>
+        %epc12 : StepTo(2n, n, top, two, Nt.State{Nt.Mem.put([wx, wy], ws, h), Con{Nt.Wd.adr{Nat.add(2n, h)}, gs_rest}, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, [wx, wy]), h, True{}}), cs, bank, c2, m2, _, 4294967295, gs_h, xs, qs, most)
+        new.step(n, top, two, Nt.Mem.put([wx, wy], ws, h), h, gs_rest, pg, cap, ok, vs, cs, bank, Nt.Cell.pair{Bk.Quan.Q0{}}, Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, [wx, wy]), 2n, x2_new,
+          c2, m2, U32.add(pc, 8), U32.and(4294967295, hy), gs_h, xs, qs, most, hgs, hvs, hsp, hlen_q, Unit{}, hacc_y, hi2, hat2,
+          +m3 => +ws3 => lw3 => fi3(m2)(Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m, 3), s3_2, s3_1))(ws3)(m3)(lw3))))
 
 # LAW: Cell.put for Q0 pair (cell y at 1, store x at 0, new) matches Nt.State.cell in <= 6 steps
 def cell.q0.step(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +wx: Nt.Wd, +lx: U32, +hx: U32, +wy: Nt.Wd, +ly: U32, +hy: U32, +yl1: U32, +yh1: U32, +x2_new: U32,
+  +wx: Nt.Wd, +lx: U32, +hx: U32, +wy: Nt.Wd, +e_ins1: U32, +ly: U32, +hy: U32, +yl1: U32, +yh1: U32, +x2_new: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hgs: Li.Le(List.length(&2, Nt.Wd, Con{Nt.Wd.adr{h}, gs_rest}), 8n),
@@ -4330,8 +4512,8 @@ def cell.q0.step(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Na
   hrx: Re.Is(n, wx, lx, hx), +hry: Re.Is(n, wy, ly, hy),
   hi5: Inv5(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, cap, ok}, vs, cs, bank, m),
   hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, 4294967295, gs_h, xs, qs),
-  fi1: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 59, 0, 1, ly, hy, yl1, yh1),
-  fi2: @+m1: Mm.Buffers -> Bl.Same3(m, m1) -> @+ws1: List<&2, Lo.Low> -> @+m2: Mm.Buffers -> Lo.Lows(ws1, m1, m2) -> S.Ins(m2, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, 0, 0, Cd.Low8(h), U32.shrn(U32.from_nat(h), 29n), lx, hx),
+  fi1: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 59, e_ins1, 1, ly, hy, yl1, yh1),
+  fi2: @+m1: Mm.Buffers -> Bl.Same3(m, m1) -> SameAbove6(m, m1) -> @+ws1: List<&2, Lo.Low> -> @+m2: Mm.Buffers -> Lo.Lows(ws1, m1, m2) -> S.Ins(m2, U32.add(pc, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 55, 0, 0, Cd.Low8(h), U32.shrn(U32.from_nat(h), 29n), lx, hx),
   fi3: @+m1: Mm.Buffers -> Bl.Same3(m, m1) -> @+ws1: List<&2, Lo.Low> -> @+m2: Mm.Buffers -> Lo.Lows(ws1, m1, m2) -> S.Ins(m2, U32.add(pc, 8), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), 49, 0, U32.from_nat(List.length(&2, Nt.Wd, vs)), 16, x2_new, Cd.Low8(2n), Re.Number(n, Cd.Ptr.high(Nt.Cell.pair{Bk.Quan.Q0{}}, False{}, True{})))) ->
   StepTo(6n, n, top, two,
     Nt.State{Nt.Mem.put([wx, wy], ws, h), Con{Nt.Wd.adr{Nat.add(2n, h)}, gs_rest}, pg, cap, ok},
@@ -4343,7 +4525,7 @@ def cell.q0.step(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Na
   +hvs_le = Li.le([List.length(&2, Nt.Wd, vs), top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hvs, Unit{}), {==})
   cell.q0.step.of(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, wx, lx, hx, wy, ly, hy, x2_new,
     c, m, pc, gs_h, xs, qs, most, hgs, hvs, hsp, hge2, hlen_q, htop, hvs_le, hfy, hrx, hry,
-    cell.step(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, 1n, wy, ly, hy, yl1, yh1, c, m, pc, 4294967295, gs_h, xs, qs, most,
+    cell.step(n, top, two, ws, h, gs_rest, pg, cap, ok, vs, cs, bank, 1n, wy, e_ins1, ly, hy, yl1, yh1, c, m, pc, 4294967295, gs_h, xs, qs, most,
       hgs, hvs_le, hsp, htop, hge2, hlen_q, hws, hry, hi5, hat, fi1),
     fi2, fi3)
 
