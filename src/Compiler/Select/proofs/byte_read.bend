@@ -59,10 +59,22 @@ def con.no(+p: Nat, b: Maybe<&2, Bool>, w: Maybe<&2, Word(p)>) -> {None{} == Pg.
 
 # the test of the bit's own end moves to the bit
 def con.end(+p: Nat, k: Bool, u1: Bool, u2: Bool, +b: Maybe<&2, Bool>, +w: Maybe<&2, Word(p)>) -> {Pg.Program.unword.con(p, k && u1 && u2, b, w) == Pg.Program.unword.con(p, k && u2, Bit.end(u1, b), w) : Maybe<&2, Word(1n+p)>}:
-  match k:
-    case True{}:
+  match k u1 u2:
+    case True{} True{} True{}:
       {==}
-    case False{}:
+    case True{} True{} False{}:
+      {==}
+    case True{} False{} True{}:
+      {==}
+    case True{} False{} False{}:
+      {==}
+    case False{} True{} True{}:
+      {==}
+    case False{} True{} False{}:
+      {==}
+    case False{} False{} True{}:
+      {==}
+    case False{} False{} False{}:
       {==}
 
 # the pairs t of the name k: two fields
@@ -1323,7 +1335,11 @@ def bit.term(b: Bool) -> {Pg.Program.bit(b) == Fs.Val.term(Fl.Val.bool(b), False
       {==}
 
 def bit.good(b: Bool) -> Ss.T(Re.Val.is_good(Fl.Val.bool(b), Re.Place.value{})):
-  {==}
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
 
 # the constructor of a packed word
 def step.word(+p: Nat, +c: Bool, +n: Nat, +w: Word(n)) -> {Pg.Program.unword(1n+p, Fs.Val.term(Fl.Val.word{1n+n, WCon{c, w}}, False{})) == Step.of(p, Some{Fl.View{Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.bool(c), Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}}}) : Maybe<&2, Word(1n+p)>}:

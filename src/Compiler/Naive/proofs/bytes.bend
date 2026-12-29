@@ -12,7 +12,6 @@ import ./kit.bend as K
 import ./ghost.bend as Gh
 import ../../../Program/impl.bend as Pg
 import ../spec.bend as Sp
-import ../../../Theory/proofs/read_terms.bend as Rt
 
 # The terms that Term.of gives
 # ----------------------------
@@ -193,51 +192,679 @@ def of.val(g: Gh.G, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)
 # Bytes
 # -----
 
-def nf.lab(x: Bk.Term) -> {Rt.lab(x) == Rt.lab(nf(x)) : Maybe<&2, List<&2, Word(8n)>>}:
-  Rt.by(x, z => {Rt.lab(z) == Rt.lab(nf(z)) : Maybe<&2, List<&2, Word(8n)>>}, _ => {==}, _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => {==}, _ => {==}, _ => {==}, _ => _ => _ => {==}, {==}, _ => _ => _ => {==}, {==}, _ => _ => _ => {==})
-
-def nf.pair(x: Bk.Term) -> {Rt.Two.map(nf, nf, Rt.pair(x)) == Rt.pair(nf(x)) : Maybe<&2, Rt.Two>}:
-  Rt.by(x, z => {Rt.Two.map(nf, nf, Rt.pair(z)) == Rt.pair(nf(z)) : Maybe<&2, Rt.Two>}, _ => {==}, _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, +q => +a => +b => Rt.quan.by(q, z => {Rt.Two.map(nf, nf, Rt.pair(Bk.Term.Tup{z, a, b})) == Rt.pair(nf(Bk.Term.Tup{z, a, b})) : Maybe<&2, Rt.Two>}, {==}, {==}, {==}), _ => {==}, _ => {==}, _ => {==}, _ => _ => _ => {==}, {==}, _ => _ => _ => {==}, {==}, _ => _ => _ => {==})
-
-def word0(+t: Bk.Term, s: Rt.Bare<t>) -> {Pg.Program.unword(0n, nf(t)) == Pg.Program.unword(0n, t) : Maybe<&2, Word(0n)>}:
-  match s:
-    case Rt.Bare{+k, +u, +e}:
-      %e : {Pg.Program.unword(0n, nf(_)) == Pg.Program.unword(0n, _) : Maybe<&2, Word(0n)>}
+def word0(+t: Bk.Term) -> {Pg.Program.unword(0n, nf(t)) == Pg.Program.unword(0n, t) : Maybe<&2, Word(0n)>}:
+  match t:
+    case Bk.Term.Tup{q, a, b}:
+      match q:
+        case Bk.Quan.Q0{}:
+          {==}
+        case Bk.Quan.Q2{}:
+          {==}
+        case Bk.Quan.Q1{}:
+          match a:
+            case Bk.Term.Lab{_}:
+              match b:
+                case Bk.Term.Lab{_}:
+                  {==}
+                case Bk.Term.Var{_}:
+                  {==}
+                case Bk.Term.Ref{_}:
+                  {==}
+                case Bk.Term.Ann{_, _}:
+                  {==}
+                case Bk.Term.Let{_, _, _}:
+                  {==}
+                case Bk.Term.Typ{_}:
+                  {==}
+                case Bk.Term.Min{_, _}:
+                  {==}
+                case Bk.Term.All{_, _, _}:
+                  {==}
+                case Bk.Term.Lam{_, _}:
+                  {==}
+                case Bk.Term.App{_, _, _}:
+                  {==}
+                case Bk.Term.Sig{_, _, _}:
+                  {==}
+                case Bk.Term.Tup{_, _, _}:
+                  {==}
+                case Bk.Term.Prj{_}:
+                  {==}
+                case Bk.Term.Enu{_}:
+                  {==}
+                case Bk.Term.Mat{_, _, _}:
+                  {==}
+                case Bk.Term.Efq{}:
+                  {==}
+                case Bk.Term.Eql{_, _, _}:
+                  {==}
+                case Bk.Term.Rfl{}:
+                  {==}
+                case Bk.Term.Rwt{_, _, _}:
+                  {==}
+            case Bk.Term.Var{_}:
+              {==}
+            case Bk.Term.Ref{_}:
+              {==}
+            case Bk.Term.Ann{_, _}:
+              {==}
+            case Bk.Term.Let{_, _, _}:
+              {==}
+            case Bk.Term.Typ{_}:
+              {==}
+            case Bk.Term.Min{_, _}:
+              {==}
+            case Bk.Term.All{_, _, _}:
+              {==}
+            case Bk.Term.Lam{_, _}:
+              {==}
+            case Bk.Term.App{_, _, _}:
+              {==}
+            case Bk.Term.Sig{_, _, _}:
+              {==}
+            case Bk.Term.Tup{_, _, _}:
+              {==}
+            case Bk.Term.Prj{_}:
+              {==}
+            case Bk.Term.Enu{_}:
+              {==}
+            case Bk.Term.Mat{_, _, _}:
+              {==}
+            case Bk.Term.Efq{}:
+              {==}
+            case Bk.Term.Eql{_, _, _}:
+              {==}
+            case Bk.Term.Rfl{}:
+              {==}
+            case Bk.Term.Rwt{_, _, _}:
+              {==}
+    case Bk.Term.Var{_}:
       {==}
-    case Rt.BareNo{+hs, +h}:
-      Rt.nothing(Maybe<&2, Word(0n)>, Pg.Program.unword(0n, nf(t)), Pg.Program.unword(0n, t), Rt.bare.none(nf, t, Rt.is_bare(nf(t)), nf.lab, nf.lab, nf.pair, hs), h)
-
-def word.s(+p: Nat, +t: Bk.Term, s: Rt.Bits<p, t>, ih: @+w: Bk.Term -> {Pg.Program.unword(p, nf(w)) == Pg.Program.unword(p, w) : Maybe<&2, Word(p)>}) -> {Pg.Program.unword(1n+p, nf(t)) == Pg.Program.unword(1n+p, t) : Maybe<&2, Word(1n+p)>}:
-  match s:
-    case Rt.Bits{+k, +b, +u1, +w, +u2, +e}:
-      %e : {Pg.Program.unword(1n+p, nf(_)) == Pg.Program.unword(1n+p, _) : Maybe<&2, Word(1n+p)>}
-      %ih(w) : {Pg.Program.unword.con(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && Sd.Name.is_eq(u1, Pg.Program.name.unit()) && Sd.Name.is_eq(u2, Pg.Program.name.unit()), Pg.Program.unbit(b), Pg.Program.unword(p, nf(w))) == Pg.Program.unword.con(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && Sd.Name.is_eq(u1, Pg.Program.name.unit()) && Sd.Name.is_eq(u2, Pg.Program.name.unit()), Pg.Program.unbit(b), _) : Maybe<&2, Word(1n+p)>}
+    case Bk.Term.Ref{_}:
       {==}
-    case Rt.BitsNo{+hs, +h}:
-      Rt.nothing(Maybe<&2, Word(1n+p)>, Pg.Program.unword(1n+p, nf(t)), Pg.Program.unword(1n+p, t), Rt.bits.none(p, nf, t, Rt.is_bits(p, nf(t)), nf.lab, nf.lab, nf.lab, nf.lab, nf.pair, nf.pair, nf.pair, nf.pair, hs), h)
+    case Bk.Term.Ann{_, _}:
+      {==}
+    case Bk.Term.Let{_, _, _}:
+      {==}
+    case Bk.Term.Typ{_}:
+      {==}
+    case Bk.Term.Min{_, _}:
+      {==}
+    case Bk.Term.All{_, _, _}:
+      {==}
+    case Bk.Term.Lam{_, _}:
+      {==}
+    case Bk.Term.App{_, _, _}:
+      {==}
+    case Bk.Term.Sig{_, _, _}:
+      {==}
+    case Bk.Term.Prj{_}:
+      {==}
+    case Bk.Term.Enu{_}:
+      {==}
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Mat{_, _, _}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{_, _, _}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{_, _, _}:
+      {==}
+
+def word.s(+p: Nat, +t: Bk.Term, ih: @+w: Bk.Term -> {Pg.Program.unword(p, nf(w)) == Pg.Program.unword(p, w) : Maybe<&2, Word(p)>}) -> {Pg.Program.unword(1n+p, nf(t)) == Pg.Program.unword(1n+p, t) : Maybe<&2, Word(1n+p)>}:
+  match t:
+    case Bk.Term.Tup{q1, a1, b1}:
+      match q1:
+        case Bk.Quan.Q0{}:
+          {==}
+        case Bk.Quan.Q2{}:
+          {==}
+        case Bk.Quan.Q1{}:
+          match a1:
+            case Bk.Term.Lab{+k}:
+              match b1:
+                case Bk.Term.Tup{q2, a2, b2}:
+                  match q2:
+                    case Bk.Quan.Q0{}:
+                      {==}
+                    case Bk.Quan.Q2{}:
+                      {==}
+                    case Bk.Quan.Q1{}:
+                      match a2:
+                        case Bk.Term.Tup{q3, a3, b3}:
+                          match q3:
+                            case Bk.Quan.Q0{}:
+                              {==}
+                            case Bk.Quan.Q2{}:
+                              {==}
+                            case Bk.Quan.Q1{}:
+                              match a3:
+                                case Bk.Term.Lab{+bt}:
+                                  match b3:
+                                    case Bk.Term.Lab{+u1}:
+                                      match b2:
+                                        case Bk.Term.Tup{q4, +w, b4}:
+                                          match q4:
+                                            case Bk.Quan.Q0{}:
+                                              {==}
+                                            case Bk.Quan.Q2{}:
+                                              {==}
+                                            case Bk.Quan.Q1{}:
+                                              match b4:
+                                                case Bk.Term.Lab{+u2}:
+                                                  Equal.cong(Maybe<&2, Word(p)>, Maybe<&2, Word(1n+p)>, z => Pg.Program.unword.con(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && Sd.Name.is_eq(u1, Pg.Program.name.unit()) && Sd.Name.is_eq(u2, Pg.Program.name.unit()), Pg.Program.unbit(bt), z), Pg.Program.unword(p, nf(w)), Pg.Program.unword(p, w), ih(w))
+                                                case Bk.Term.Var{_}:
+                                                  {==}
+                                                case Bk.Term.Ref{_}:
+                                                  {==}
+                                                case Bk.Term.Ann{_, _}:
+                                                  {==}
+                                                case Bk.Term.Let{_, _, _}:
+                                                  {==}
+                                                case Bk.Term.Typ{_}:
+                                                  {==}
+                                                case Bk.Term.Min{_, _}:
+                                                  {==}
+                                                case Bk.Term.All{_, _, _}:
+                                                  {==}
+                                                case Bk.Term.Lam{_, _}:
+                                                  {==}
+                                                case Bk.Term.App{_, _, _}:
+                                                  {==}
+                                                case Bk.Term.Sig{_, _, _}:
+                                                  {==}
+                                                case Bk.Term.Tup{_, _, _}:
+                                                  {==}
+                                                case Bk.Term.Prj{_}:
+                                                  {==}
+                                                case Bk.Term.Enu{_}:
+                                                  {==}
+                                                case Bk.Term.Mat{_, _, _}:
+                                                  {==}
+                                                case Bk.Term.Efq{}:
+                                                  {==}
+                                                case Bk.Term.Eql{_, _, _}:
+                                                  {==}
+                                                case Bk.Term.Rfl{}:
+                                                  {==}
+                                                case Bk.Term.Rwt{_, _, _}:
+                                                  {==}
+                                        case Bk.Term.Var{_}:
+                                          {==}
+                                        case Bk.Term.Ref{_}:
+                                          {==}
+                                        case Bk.Term.Ann{_, _}:
+                                          {==}
+                                        case Bk.Term.Let{_, _, _}:
+                                          {==}
+                                        case Bk.Term.Typ{_}:
+                                          {==}
+                                        case Bk.Term.Min{_, _}:
+                                          {==}
+                                        case Bk.Term.All{_, _, _}:
+                                          {==}
+                                        case Bk.Term.Lam{_, _}:
+                                          {==}
+                                        case Bk.Term.App{_, _, _}:
+                                          {==}
+                                        case Bk.Term.Sig{_, _, _}:
+                                          {==}
+                                        case Bk.Term.Prj{_}:
+                                          {==}
+                                        case Bk.Term.Enu{_}:
+                                          {==}
+                                        case Bk.Term.Lab{_}:
+                                          {==}
+                                        case Bk.Term.Mat{_, _, _}:
+                                          {==}
+                                        case Bk.Term.Efq{}:
+                                          {==}
+                                        case Bk.Term.Eql{_, _, _}:
+                                          {==}
+                                        case Bk.Term.Rfl{}:
+                                          {==}
+                                        case Bk.Term.Rwt{_, _, _}:
+                                          {==}
+                                    case Bk.Term.Var{_}:
+                                      {==}
+                                    case Bk.Term.Ref{_}:
+                                      {==}
+                                    case Bk.Term.Ann{_, _}:
+                                      {==}
+                                    case Bk.Term.Let{_, _, _}:
+                                      {==}
+                                    case Bk.Term.Typ{_}:
+                                      {==}
+                                    case Bk.Term.Min{_, _}:
+                                      {==}
+                                    case Bk.Term.All{_, _, _}:
+                                      {==}
+                                    case Bk.Term.Lam{_, _}:
+                                      {==}
+                                    case Bk.Term.App{_, _, _}:
+                                      {==}
+                                    case Bk.Term.Sig{_, _, _}:
+                                      {==}
+                                    case Bk.Term.Tup{_, _, _}:
+                                      {==}
+                                    case Bk.Term.Prj{_}:
+                                      {==}
+                                    case Bk.Term.Enu{_}:
+                                      {==}
+                                    case Bk.Term.Mat{_, _, _}:
+                                      {==}
+                                    case Bk.Term.Efq{}:
+                                      {==}
+                                    case Bk.Term.Eql{_, _, _}:
+                                      {==}
+                                    case Bk.Term.Rfl{}:
+                                      {==}
+                                    case Bk.Term.Rwt{_, _, _}:
+                                      {==}
+                                case Bk.Term.Var{_}:
+                                  {==}
+                                case Bk.Term.Ref{_}:
+                                  {==}
+                                case Bk.Term.Ann{_, _}:
+                                  {==}
+                                case Bk.Term.Let{_, _, _}:
+                                  {==}
+                                case Bk.Term.Typ{_}:
+                                  {==}
+                                case Bk.Term.Min{_, _}:
+                                  {==}
+                                case Bk.Term.All{_, _, _}:
+                                  {==}
+                                case Bk.Term.Lam{_, _}:
+                                  {==}
+                                case Bk.Term.App{_, _, _}:
+                                  {==}
+                                case Bk.Term.Sig{_, _, _}:
+                                  {==}
+                                case Bk.Term.Tup{_, _, _}:
+                                  {==}
+                                case Bk.Term.Prj{_}:
+                                  {==}
+                                case Bk.Term.Enu{_}:
+                                  {==}
+                                case Bk.Term.Mat{_, _, _}:
+                                  {==}
+                                case Bk.Term.Efq{}:
+                                  {==}
+                                case Bk.Term.Eql{_, _, _}:
+                                  {==}
+                                case Bk.Term.Rfl{}:
+                                  {==}
+                                case Bk.Term.Rwt{_, _, _}:
+                                  {==}
+                        case Bk.Term.Var{_}:
+                          {==}
+                        case Bk.Term.Ref{_}:
+                          {==}
+                        case Bk.Term.Ann{_, _}:
+                          {==}
+                        case Bk.Term.Let{_, _, _}:
+                          {==}
+                        case Bk.Term.Typ{_}:
+                          {==}
+                        case Bk.Term.Min{_, _}:
+                          {==}
+                        case Bk.Term.All{_, _, _}:
+                          {==}
+                        case Bk.Term.Lam{_, _}:
+                          {==}
+                        case Bk.Term.App{_, _, _}:
+                          {==}
+                        case Bk.Term.Sig{_, _, _}:
+                          {==}
+                        case Bk.Term.Prj{_}:
+                          {==}
+                        case Bk.Term.Enu{_}:
+                          {==}
+                        case Bk.Term.Lab{_}:
+                          {==}
+                        case Bk.Term.Mat{_, _, _}:
+                          {==}
+                        case Bk.Term.Efq{}:
+                          {==}
+                        case Bk.Term.Eql{_, _, _}:
+                          {==}
+                        case Bk.Term.Rfl{}:
+                          {==}
+                        case Bk.Term.Rwt{_, _, _}:
+                          {==}
+                case Bk.Term.Var{_}:
+                  {==}
+                case Bk.Term.Ref{_}:
+                  {==}
+                case Bk.Term.Ann{_, _}:
+                  {==}
+                case Bk.Term.Let{_, _, _}:
+                  {==}
+                case Bk.Term.Typ{_}:
+                  {==}
+                case Bk.Term.Min{_, _}:
+                  {==}
+                case Bk.Term.All{_, _, _}:
+                  {==}
+                case Bk.Term.Lam{_, _}:
+                  {==}
+                case Bk.Term.App{_, _, _}:
+                  {==}
+                case Bk.Term.Sig{_, _, _}:
+                  {==}
+                case Bk.Term.Prj{_}:
+                  {==}
+                case Bk.Term.Enu{_}:
+                  {==}
+                case Bk.Term.Lab{_}:
+                  {==}
+                case Bk.Term.Mat{_, _, _}:
+                  {==}
+                case Bk.Term.Efq{}:
+                  {==}
+                case Bk.Term.Eql{_, _, _}:
+                  {==}
+                case Bk.Term.Rfl{}:
+                  {==}
+                case Bk.Term.Rwt{_, _, _}:
+                  {==}
+            case Bk.Term.Var{_}:
+              {==}
+            case Bk.Term.Ref{_}:
+              {==}
+            case Bk.Term.Ann{_, _}:
+              {==}
+            case Bk.Term.Let{_, _, _}:
+              {==}
+            case Bk.Term.Typ{_}:
+              {==}
+            case Bk.Term.Min{_, _}:
+              {==}
+            case Bk.Term.All{_, _, _}:
+              {==}
+            case Bk.Term.Lam{_, _}:
+              {==}
+            case Bk.Term.App{_, _, _}:
+              {==}
+            case Bk.Term.Sig{_, _, _}:
+              {==}
+            case Bk.Term.Tup{_, _, _}:
+              {==}
+            case Bk.Term.Prj{_}:
+              {==}
+            case Bk.Term.Enu{_}:
+              {==}
+            case Bk.Term.Mat{_, _, _}:
+              {==}
+            case Bk.Term.Efq{}:
+              {==}
+            case Bk.Term.Eql{_, _, _}:
+              {==}
+            case Bk.Term.Rfl{}:
+              {==}
+            case Bk.Term.Rwt{_, _, _}:
+              {==}
+    case Bk.Term.Var{_}:
+      {==}
+    case Bk.Term.Ref{_}:
+      {==}
+    case Bk.Term.Ann{_, _}:
+      {==}
+    case Bk.Term.Let{_, _, _}:
+      {==}
+    case Bk.Term.Typ{_}:
+      {==}
+    case Bk.Term.Min{_, _}:
+      {==}
+    case Bk.Term.All{_, _, _}:
+      {==}
+    case Bk.Term.Lam{_, _}:
+      {==}
+    case Bk.Term.App{_, _, _}:
+      {==}
+    case Bk.Term.Sig{_, _, _}:
+      {==}
+    case Bk.Term.Prj{_}:
+      {==}
+    case Bk.Term.Enu{_}:
+      {==}
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Mat{_, _, _}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{_, _, _}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{_, _, _}:
+      {==}
 
 def word(n: Nat, +t: Bk.Term) -> {Pg.Program.unword(n, nf(t)) == Pg.Program.unword(n, t) : Maybe<&2, Word(n)>}:
   match n:
     case 0n:
-      word0(t, Rt.is_bare(t))
+      word0(t)
     case 1n++p:
-      word.s(p, t, Rt.is_bits(p, t), w => word(p, w))
+      word.s(p, t, w => word(p, w))
 
-def bytes.go(+t: Bk.Term, s: Rt.Bytes<t>) -> {Pg.Program.unbytes(nf(t)) == Pg.Program.unbytes(t) : Maybe<&2, List<&2, Word(8n)>>}:
-  match s:
-    case Rt.Nought{+k, +u, +e}:
-      %e : {Pg.Program.unbytes(nf(_)) == Pg.Program.unbytes(_) : Maybe<&2, List<&2, Word(8n)>>}
+def bytes(t: Bk.Term) -> {Pg.Program.unbytes(nf(t)) == Pg.Program.unbytes(t) : Maybe<&2, List<&2, Word(8n)>>}:
+  match t:
+    case Bk.Term.Tup{q1, a1, b1}:
+      match q1:
+        case Bk.Quan.Q0{}:
+          {==}
+        case Bk.Quan.Q2{}:
+          {==}
+        case Bk.Quan.Q1{}:
+          match a1:
+            case Bk.Term.Lab{+k}:
+              match b1:
+                case Bk.Term.Lab{_}:
+                  {==}
+                case Bk.Term.Tup{q2, +w, b2}:
+                  match q2:
+                    case Bk.Quan.Q0{}:
+                      {==}
+                    case Bk.Quan.Q2{}:
+                      {==}
+                    case Bk.Quan.Q1{}:
+                      match b2:
+                        case Bk.Term.Tup{q3, +r, b3}:
+                          match q3:
+                            case Bk.Quan.Q0{}:
+                              {==}
+                            case Bk.Quan.Q2{}:
+                              {==}
+                            case Bk.Quan.Q1{}:
+                              match b3:
+                                case Bk.Term.Lab{+u}:
+                                  %word(8n, w) : {Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), Pg.Program.unword(8n, nf(w)), Pg.Program.unbytes(nf(r))) == Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), _, Pg.Program.unbytes(r)) : Maybe<&2, List<&2, Word(8n)>>}
+                                  %bytes(r) : {Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), Pg.Program.unword(8n, nf(w)), Pg.Program.unbytes(nf(r))) == Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), Pg.Program.unword(8n, nf(w)), _) : Maybe<&2, List<&2, Word(8n)>>}
+                                  {==}
+                                case Bk.Term.Var{_}:
+                                  {==}
+                                case Bk.Term.Ref{_}:
+                                  {==}
+                                case Bk.Term.Ann{_, _}:
+                                  {==}
+                                case Bk.Term.Let{_, _, _}:
+                                  {==}
+                                case Bk.Term.Typ{_}:
+                                  {==}
+                                case Bk.Term.Min{_, _}:
+                                  {==}
+                                case Bk.Term.All{_, _, _}:
+                                  {==}
+                                case Bk.Term.Lam{_, _}:
+                                  {==}
+                                case Bk.Term.App{_, _, _}:
+                                  {==}
+                                case Bk.Term.Sig{_, _, _}:
+                                  {==}
+                                case Bk.Term.Tup{_, _, _}:
+                                  {==}
+                                case Bk.Term.Prj{_}:
+                                  {==}
+                                case Bk.Term.Enu{_}:
+                                  {==}
+                                case Bk.Term.Mat{_, _, _}:
+                                  {==}
+                                case Bk.Term.Efq{}:
+                                  {==}
+                                case Bk.Term.Eql{_, _, _}:
+                                  {==}
+                                case Bk.Term.Rfl{}:
+                                  {==}
+                                case Bk.Term.Rwt{_, _, _}:
+                                  {==}
+                        case Bk.Term.Var{_}:
+                          {==}
+                        case Bk.Term.Ref{_}:
+                          {==}
+                        case Bk.Term.Ann{_, _}:
+                          {==}
+                        case Bk.Term.Let{_, _, _}:
+                          {==}
+                        case Bk.Term.Typ{_}:
+                          {==}
+                        case Bk.Term.Min{_, _}:
+                          {==}
+                        case Bk.Term.All{_, _, _}:
+                          {==}
+                        case Bk.Term.Lam{_, _}:
+                          {==}
+                        case Bk.Term.App{_, _, _}:
+                          {==}
+                        case Bk.Term.Sig{_, _, _}:
+                          {==}
+                        case Bk.Term.Prj{_}:
+                          {==}
+                        case Bk.Term.Enu{_}:
+                          {==}
+                        case Bk.Term.Lab{_}:
+                          {==}
+                        case Bk.Term.Mat{_, _, _}:
+                          {==}
+                        case Bk.Term.Efq{}:
+                          {==}
+                        case Bk.Term.Eql{_, _, _}:
+                          {==}
+                        case Bk.Term.Rfl{}:
+                          {==}
+                        case Bk.Term.Rwt{_, _, _}:
+                          {==}
+                case Bk.Term.Var{_}:
+                  {==}
+                case Bk.Term.Ref{_}:
+                  {==}
+                case Bk.Term.Ann{_, _}:
+                  {==}
+                case Bk.Term.Let{_, _, _}:
+                  {==}
+                case Bk.Term.Typ{_}:
+                  {==}
+                case Bk.Term.Min{_, _}:
+                  {==}
+                case Bk.Term.All{_, _, _}:
+                  {==}
+                case Bk.Term.Lam{_, _}:
+                  {==}
+                case Bk.Term.App{_, _, _}:
+                  {==}
+                case Bk.Term.Sig{_, _, _}:
+                  {==}
+                case Bk.Term.Prj{_}:
+                  {==}
+                case Bk.Term.Enu{_}:
+                  {==}
+                case Bk.Term.Mat{_, _, _}:
+                  {==}
+                case Bk.Term.Efq{}:
+                  {==}
+                case Bk.Term.Eql{_, _, _}:
+                  {==}
+                case Bk.Term.Rfl{}:
+                  {==}
+                case Bk.Term.Rwt{_, _, _}:
+                  {==}
+            case Bk.Term.Var{_}:
+              {==}
+            case Bk.Term.Ref{_}:
+              {==}
+            case Bk.Term.Ann{_, _}:
+              {==}
+            case Bk.Term.Let{_, _, _}:
+              {==}
+            case Bk.Term.Typ{_}:
+              {==}
+            case Bk.Term.Min{_, _}:
+              {==}
+            case Bk.Term.All{_, _, _}:
+              {==}
+            case Bk.Term.Lam{_, _}:
+              {==}
+            case Bk.Term.App{_, _, _}:
+              {==}
+            case Bk.Term.Sig{_, _, _}:
+              {==}
+            case Bk.Term.Tup{_, _, _}:
+              {==}
+            case Bk.Term.Prj{_}:
+              {==}
+            case Bk.Term.Enu{_}:
+              {==}
+            case Bk.Term.Mat{_, _, _}:
+              {==}
+            case Bk.Term.Efq{}:
+              {==}
+            case Bk.Term.Eql{_, _, _}:
+              {==}
+            case Bk.Term.Rfl{}:
+              {==}
+            case Bk.Term.Rwt{_, _, _}:
+              {==}
+    case Bk.Term.Var{_}:
       {==}
-    case Rt.More{+k, +w, +r, +u, +e, s1}:
-      %e : {Pg.Program.unbytes(nf(_)) == Pg.Program.unbytes(_) : Maybe<&2, List<&2, Word(8n)>>}
-      %word(8n, w) : {Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), Pg.Program.unword(8n, nf(w)), Pg.Program.unbytes(nf(r))) == Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), _, Pg.Program.unbytes(r)) : Maybe<&2, List<&2, Word(8n)>>}
-      %bytes.go(r, s1) : {Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), Pg.Program.unword(8n, nf(w)), Pg.Program.unbytes(nf(r))) == Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), Pg.Program.unword(8n, nf(w)), _) : Maybe<&2, List<&2, Word(8n)>>}
+    case Bk.Term.Ref{_}:
       {==}
-    case Rt.No{+he, +hc, +h}:
-      Rt.nothing(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.unbytes(nf(t)), Pg.Program.unbytes(t), Rt.bytes.none(nf, t, Rt.bytes(nf(t)), nf.lab, nf.lab, nf.lab, nf.lab, nf.pair, nf.pair, nf.pair, nf.pair, he, hc), h)
-
-def bytes(+t: Bk.Term) -> {Pg.Program.unbytes(nf(t)) == Pg.Program.unbytes(t) : Maybe<&2, List<&2, Word(8n)>>}:
-  bytes.go(t, Rt.bytes(t))
+    case Bk.Term.Ann{_, _}:
+      {==}
+    case Bk.Term.Let{_, _, _}:
+      {==}
+    case Bk.Term.Typ{_}:
+      {==}
+    case Bk.Term.Min{_, _}:
+      {==}
+    case Bk.Term.All{_, _, _}:
+      {==}
+    case Bk.Term.Lam{_, _}:
+      {==}
+    case Bk.Term.App{_, _, _}:
+      {==}
+    case Bk.Term.Sig{_, _, _}:
+      {==}
+    case Bk.Term.Prj{_}:
+      {==}
+    case Bk.Term.Enu{_}:
+      {==}
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Mat{_, _, _}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{_, _, _}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{_, _, _}:
+      {==}
 
 # the bytes of the value g are those of its term
 def val.bytes(+g: Gh.G, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)) -> {Sp.Val.bytes(Gh.val(sg, g)) == Pg.Program.unbytes(Gh.tm(g)) : Maybe<&2, List<&2, Word(8n)>>}:
