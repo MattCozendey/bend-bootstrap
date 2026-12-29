@@ -2509,12 +2509,26 @@ def pure.ord(+a: U32, +b: U32, +hord: {U32.is_lt(Vi.Abs(a), Vi.Abs(b)) == False{
 # Pure theorem: Add matches Float32.add
 # -------------------------------------
 
+def pick.bit.false(+y: U32, +x: U32) -> {Me.Pick(Me.Bit(False{}), y, x) == x : U32}:
+  {==}
+
+def pick.bit.true(+y: U32, +x: U32) -> {Me.Pick(Me.Bit(True{}), y, x) == y : U32}:
+  {==}
+
 def pure.add.if(sw: Bool, +x: U32, +y: U32, +hsw: {U32.is_lt(Vi.Abs(x), Vi.Abs(y)) == sw : Bool}) ->
   {Add.ord(Me.Pick(Me.Bit(sw), y, x), Me.Pick(Me.Bit(sw), x, y)) == U32{F32.Float32.add(Me.Word.of(x), Me.Word.of(y))} : U32}:
   match sw:
     case False{}:
+      %Equal.sym(U32, Me.Pick(Me.Bit(False{}), y, x), x, pick.bit.false(y, x)) :
+        {Add.ord(_, Me.Pick(Me.Bit(False{}), x, y)) == U32{F32.Float32.add(Me.Word.of(x), Me.Word.of(y))} : U32}
+      %Equal.sym(U32, Me.Pick(Me.Bit(False{}), x, y), y, pick.bit.false(x, y)) :
+        {Add.ord(x, _) == U32{F32.Float32.add(Me.Word.of(x), Me.Word.of(y))} : U32}
       pure.ord(x, y, hsw)
     case True{}:
+      %Equal.sym(U32, Me.Pick(Me.Bit(True{}), y, x), y, pick.bit.true(y, x)) :
+        {Add.ord(_, Me.Pick(Me.Bit(True{}), x, y)) == U32{F32.Float32.add(Me.Word.of(x), Me.Word.of(y))} : U32}
+      %Equal.sym(U32, Me.Pick(Me.Bit(True{}), x, y), x, pick.bit.true(x, y)) :
+        {Add.ord(y, _) == U32{F32.Float32.add(Me.Word.of(x), Me.Word.of(y))} : U32}
       Equal.trans(U32, Add.ord(y, x), U32{F32.Float32.add(Me.Word.of(y), Me.Word.of(x))}, U32{F32.Float32.add(Me.Word.of(x), Me.Word.of(y))},
         pure.ord(y, x, Q.lt.not(Vi.Abs(x), Vi.Abs(y), hsw)),
         add.comm(y, x))

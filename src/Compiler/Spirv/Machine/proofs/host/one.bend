@@ -9,10 +9,12 @@ import ../../../../../Spirv/shared/dispatch.bend as Ds
 import ../../../../../Spirv/shared/proofs/alone.bend as Al
 import ../../../../../Spirv/shared/proofs/order.bend as Od
 import ../../../../../Spirv/shared/proofs/host.bend as Ho
+import ../../../Shader/impl.bend as Sh
 import ../../../Shader/proofs/lane.bend as L
 import ../../../Shader/proofs/meaning.bend as Me
 import ../../../Shader/proofs/env.bend as E
 import ../../../Shader/proofs/code.bend as C
+import ../../../Shader/proofs/loop.bend as Lo
 import ../../../Shader/proofs/shader.bend as S
 import ../../impl.bend as Ma
 import ../checks.bend as Ck
@@ -43,8 +45,18 @@ def fold(+a: Nat, +c: Nat, +w: Nat, +n: Nat, +x: Nat, +h: L.Le(x, Nat.mul(1n+n, 
     (%K.add.assoc(a, c, y) : L.Le(_, Nat.add(w, Nat.mul(n, w)));
       K.le.trans(Nat.add(Nat.add(a, c), y), Nat.add(w, y), Nat.add(w, Nat.mul(n, w)), Co.add.le(Nat.add(a, c), w, y, g), K.le.mono(w, y, Nat.mul(n, w), mul.le(n, c, w, l)))))
 
+def cost.of(+n: Nat, +x: Nat, +y: Nat, +cx: Nat, +cy: Nat,
+  ex: {x == cx : Nat}, ey: {y == cy : Nat}, h: L.Le(cx, Nat.mul(1n+n, cy))) -> L.Le(x, Nat.mul(1n+n, y)):
+  %Equal.sym(Nat, x, cx, ex) : L.Le(_, Nat.mul(1n+n, y))
+  %Equal.sym(Nat, y, cy, ey) : L.Le(cx, Nat.mul(1n+n, _))
+  h
+
 def cost(+n: Nat, +j: Nat, +h: L.Le(j, 1n+n)) -> L.Le(T.Cost(j), Nat.mul(1n+n, T.Cost(1n))):
-  Co.turns(n, j, Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), h)
+  cost.of(n, T.Cost(j), T.Cost(1n),
+    S.Shader.cost(Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), j),
+    S.Shader.cost(Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), 1n),
+    T.cost.eq(j), T.cost.eq(1n),
+    Co.turns(n, j, Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), h))
 
 def single.def(-u: Unit) -> {Lw.Single() == 28n+Nat.add(28n, T.Cost(1n)) : Nat}:
   {==}
@@ -59,8 +71,32 @@ def room(+words: Nat, +n: Nat, +j: Nat, +few: L.Le(Lw.Single(), words), +h: L.Le
   +e = Equal.trans(Nat, Lw.Single(), 28n+Nat.add(28n, T.Cost(1n)), Nat.add(56n, T.Cost(1n)), single.def(Unit{}), add.fifty_six(T.Cost(1n)))
   room.of(words, n, j, T.Cost(1n), T.Cost(j), (%e : L.Le(_, words); few), cost(n, j, h))
 
-def single() -> L.Le(71n, Lw.Single()):
+def code.zero(+c: Sh.Code, +r: Nat) -> L.Le(C.Code.cost(c, 0n), C.Code.cost(c, r)):
+  %K.add.zero(C.Code.cost(c, r)) : L.Le(C.Code.cost(c, 0n), _)
+  Co.code.by(c, 0n, r, 0n, K.le.of_zero(Nat.add(r, 0n)))
+
+def shader.low(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +z: Sh.Code, +k: Nat) -> L.Le(C.Code.cost(a, 0n), S.Shader.cost(a, t, b, z, k)):
+  code.zero(a, 1n+Lo.Loop.cost(k, t, b, C.Code.cost(z, 1n)))
+
+def a.low() -> L.Le(15n, C.Code.cost(Ck.A(Ma.Machine.shader()), 0n)):
   {==}
+
+def single.of(+s: Nat, +c: Nat, +sc: Nat, +ac: Nat,
+  es: {s == 28n+Nat.add(28n, c) : Nat},
+  ec: {c == sc : Nat},
+  h1: L.Le(15n, ac),
+  h2: L.Le(ac, sc)) -> L.Le(71n, s):
+  %Equal.sym(Nat, s, 28n+Nat.add(28n, c), es) : L.Le(71n, _)
+  %Equal.sym(Nat, 28n+Nat.add(28n, c), Nat.add(56n, c), add.fifty_six(c)) : L.Le(71n, _)
+  %Equal.sym(Nat, c, sc, ec) : L.Le(71n, Nat.add(56n, _))
+  K.le.mono(56n, 15n, sc, K.le.trans(15n, ac, sc, h1, h2))
+
+def single() -> L.Le(71n, Lw.Single()):
+  single.of(Lw.Single(), T.Cost(1n),
+    S.Shader.cost(Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), 1n),
+    C.Code.cost(Ck.A(Ma.Machine.shader()), 0n),
+    single.def(Unit{}), T.cost.eq(1n), a.low(),
+    shader.low(Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), 1n))
 
 def quiet(+words: Nat, +n: Nat, +few: L.Le(Lw.Single(), words)) -> L.Le(71n, Nat.mul(1n+n, words)):
   K.le.trans(71n, words, Nat.mul(1n+n, words), K.le.trans(71n, Lw.Single(), words, single(), few), K.le.add(words, Nat.mul(n, words)))

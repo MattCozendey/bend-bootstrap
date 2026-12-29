@@ -14,8 +14,12 @@ import ../../../../Spirv/shared/value.bend as Vl
 import ../../../../Spirv/shared/lane.bend as Ln
 import ../../../../Spirv/shared/dispatch.bend as Ds
 import ../../../../Spirv/shared/proofs/order.bend as Od
+import ../../Shader/impl.bend as Sh
+import ../../Shader/proofs/tree.bend as Tt
 import ../../Shader/proofs/lane.bend as L
 import ../../Shader/proofs/steps.bend as Sp
+import ../../Shader/proofs/shader.bend as S
+import ../impl.bend as Ma
 import ./checks.bend as Ck
 import ./start.bend as St
 import ./asks.bend as As
@@ -119,14 +123,20 @@ def number(+n: Nat, +g: U32, +h: L.Le(1n+n, U32.to_nat(g))) ->
 # The lanes before their first step
 # ---------------------------------
 
-# what a lane has when its input is v
-def Started(v: Maybe<&2, Sx.Val>, +n: U32, +turns: Nat) -> Maybe<&2, Ln.Lane>:
+def Started.with(v: Maybe<&2, Sx.Val>, +c: Ln.Code, +n: U32, +turns: Nat) -> Maybe<&2, Ln.Lane>:
   match v:
     case None{}:
       None{}
     case Some{x}:
-      Maybe.bind(&2, Sx.Fun, Ln.Lane, Ln.Code.fun(Ck.Code(), 13),
+      Maybe.bind(&2, Sx.Fun, Ln.Lane, Ln.Code.fun(c, 13),
         g => Maybe.map(&2, Ln.Lane, Ln.Lane, l => Ln.Lane.root(l), Ln.Lane.call(g, Nil{}, Ds.Lane.new(n, Tr.Tree.set(Sx.Val, Tr.Tree.none{}, 12, x), turns), 0)))
+
+# what a lane has when its input is v
+def Started(v: Maybe<&2, Sx.Val>, +n: U32, +turns: Nat) -> Maybe<&2, Ln.Lane>:
+  Started.with(v, Ck.Code(), n, turns)
+
+def started.open(+v: Maybe<&2, Sx.Val>, +n: U32, +turns: Nat) -> {Started(v, n, turns) == Started.with(v, Ck.Code(), n, turns) : Maybe<&2, Ln.Lane>}:
+  {==}
 
 def started.of(v: Maybe<&2, Sx.Val>, +n: U32, +turns: Nat) ->
   {Maybe.bind(&2, Tr.Tree<Sx.Val>, Ln.Lane, Maybe.bind(&2, Sx.Val, Tr.Tree<Sx.Val>, v, x => Some{Tr.Tree.set(Sx.Val, Tr.Tree.none{}, 12, x)}),
@@ -138,8 +148,125 @@ def started.of(v: Maybe<&2, Sx.Val>, +n: U32, +turns: Nat) ->
     case Some{x}:
       {==}
 
-def begin(+n: U32, +turns: Nat) -> {Started(Some{St.Number(n, Zeros())}, n, turns) == Some{As.Begin(n, Zeros(), turns)} : Maybe<&2, Ln.Lane>}:
+def Begin.lane(+n: U32, +more: List<&2, Sx.Val>, +turns: Nat, +lbl: U32, +tail: Tt.Tail) -> Ln.Lane:
+  Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, Tr.Tree.none{}, Ln.Vars{St.Input(n, more), Ck.First()}, Nil{}, lbl, Tt.Tail.code(tail), Tt.Tail.end(tail), None{}, turns}
+
+def Begin.from(+n: U32, +more: List<&2, Sx.Val>, +turns: Nat, +vars: U32, +a: Sh.Code, +ids: Sh.Ids, +lbl: U32) -> Ln.Lane:
+  Begin.lane(n, more, turns, lbl, Tt.Tail.start(vars, ids, S.Shader.first(a, ids, lbl)))
+
+def begin.from.open(+n: U32, +more: List<&2, Sx.Val>, +turns: Nat, +vars: U32, +a: Sh.Code, +ids: Sh.Ids, +lbl: U32) ->
+  {Begin.from(n, more, turns, vars, a, ids, lbl) == Begin.lane(n, more, turns, lbl, Tt.Tail.start(vars, ids, S.Shader.first(a, ids, lbl))) : Ln.Lane}:
   {==}
+
+def begin.tail(+n: U32, +more: List<&2, Sx.Val>, +turns: Nat, +lbl: U32, tail: Tt.Tail, +rest: List<&2, Sx.Block>) ->
+  {Maybe.map(&2, Ln.Lane, Ln.Lane, l => Ln.Lane.root(l),
+    Ln.Lane.call(Sx.Fun{13, Tt.Ty.main(), Nil{}, Con{Tt.Tail.block(lbl, tail), rest}}, Nil{}, Ds.Lane.new(n, Tr.Tree.set(Sx.Val, Tr.Tree.none{}, 12, St.Number(n, more)), turns), 0))
+    == Some{Begin.lane(n, more, turns, lbl, tail)} : Maybe<&2, Ln.Lane>}:
+  match tail:
+    case Tt.Tail{_, _, _}:
+      {==}
+
+def begin.blocks(+vars: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +ids: Sh.Ids, +lbl: U32, +n: U32, +more: List<&2, Sx.Val>, +turns: Nat) ->
+  {Maybe.map(&2, Ln.Lane, Ln.Lane, l => Ln.Lane.root(l),
+    Ln.Lane.call(Sx.Fun{13, Tt.Ty.main(), Nil{}, Tt.Shader.blocks(Sh.Shader{vars, a, t, b, c}, ids, lbl)}, Nil{}, Ds.Lane.new(n, Tr.Tree.set(Sx.Val, Tr.Tree.none{}, 12, St.Number(n, more)), turns), 0))
+    == Some{Begin.from(n, more, turns, vars, a, ids, lbl)} : Maybe<&2, Ln.Lane>}:
+  begin.tail(n, more, turns, lbl, Tt.Tail.start(vars, ids, S.Shader.first(a, ids, lbl)), S.Shader.rest(a, t, b, c, ids, lbl))
+
+def begin.main(s: Sh.Shader, +n: U32, +more: List<&2, Sx.Val>, +turns: Nat) ->
+  {Maybe.map(&2, Ln.Lane, Ln.Lane, l => Ln.Lane.root(l),
+    Ln.Lane.call(Tt.Shader.main(s), Nil{}, Ds.Lane.new(n, Tr.Tree.set(Sx.Val, Tr.Tree.none{}, 12, St.Number(n, more)), turns), 0))
+    == Some{Begin.from(n, more, turns, Tt.Shader.vars(s), Ck.A(s), Tt.Shader.ids(s), Sh.Ids.var(Tt.Shader.ids(s), Tt.Shader.vars(s)))} : Maybe<&2, Ln.Lane>}:
+  match s:
+    case Sh.Shader{+vars, +a, +t, +b, +c}:
+      begin.blocks(vars, a, t, b, c, Tt.Shader.ids(Sh.Shader{vars, a, t, b, c}), Sh.Ids.var(Tt.Shader.ids(Sh.Shader{vars, a, t, b, c}), vars), n, more, turns)
+
+def begin.fun(+s: Sh.Shader, +ks: List<&2, U32>) -> {Ln.Code.fun(Ds.Code.of(St.Mod.of(s, ks)), 13) == Some{Tt.Shader.main(s)} : Maybe<&2, Sx.Fun>}:
+  {==}
+
+def begin.of(+s: Sh.Shader, +ks: List<&2, U32>, +n: U32, +more: List<&2, Sx.Val>, +turns: Nat) ->
+  {Started.with(Some{St.Number(n, more)}, Ds.Code.of(St.Mod.of(s, ks)), n, turns)
+    == Some{Begin.from(n, more, turns, Tt.Shader.vars(s), Ck.A(s), Tt.Shader.ids(s), Sh.Ids.var(Tt.Shader.ids(s), Tt.Shader.vars(s)))} : Maybe<&2, Ln.Lane>}:
+  %Equal.sym(Maybe<&2, Sx.Fun>, Ln.Code.fun(Ds.Code.of(St.Mod.of(s, ks)), 13), Some{Tt.Shader.main(s)}, begin.fun(s, ks)) :
+    {Maybe.bind(&2, Sx.Fun, Ln.Lane, _,
+      g => Maybe.map(&2, Ln.Lane, Ln.Lane, l => Ln.Lane.root(l), Ln.Lane.call(g, Nil{}, Ds.Lane.new(n, Tr.Tree.set(Sx.Val, Tr.Tree.none{}, 12, St.Number(n, more)), turns), 0)))
+      == Some{Begin.from(n, more, turns, Tt.Shader.vars(s), Ck.A(s), Tt.Shader.ids(s), Sh.Ids.var(Tt.Shader.ids(s), Tt.Shader.vars(s)))} : Maybe<&2, Ln.Lane>}
+  begin.main(s, n, more, turns)
+
+def begin.vars(-u: Unit) -> {Tt.Shader.vars(Ma.Machine.shader()) == Ma.Vars.count() : U32}:
+  {==}
+
+def begin.code(-u: Unit) -> {Ck.Code() == Ds.Code.of(St.Mod.of(Ma.Machine.shader(), Tt.Shader.ks(Ma.Machine.shader()))) : Ln.Code}:
+  Equal.trans(Ln.Code, Ck.Code(), Ds.Code.of(Ck.Tree(0n)), Ds.Code.of(St.Mod.of(Ma.Machine.shader(), Tt.Shader.ks(Ma.Machine.shader()))),
+    St.code.open(Unit{}),
+    Equal.cong(Sx.Module, Ln.Code, m => Ds.Code.of(m), Ck.Tree(0n), St.Mod.of(Ma.Machine.shader(), Tt.Shader.ks(Ma.Machine.shader())), St.tree.open(Unit{})))
+
+def begin.head(-u: Unit) -> {Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label())) == As.Head() : Tt.Tail}:
+  {==}
+
+def begin.lane.eq(+n: U32, +turns: Nat) -> {Begin.lane(n, Zeros(), turns, Ck.Label(), As.Head()) == As.Begin(n, Zeros(), turns) : Ln.Lane}:
+  {==}
+
+def begin.from.rw(+n: U32, +more: List<&2, Sx.Val>, +turns: Nat, +v1: U32, +v2: U32, +a: Sh.Code, +i1: Sh.Ids, +i2: Sh.Ids, +l1: U32, +l2: U32,
+  ev: {v1 == v2 : U32}, ei: {i1 == i2 : Sh.Ids}, el: {l1 == l2 : U32}) ->
+  {Begin.from(n, more, turns, v1, a, i1, l1) == Begin.from(n, more, turns, v2, a, i2, l2) : Ln.Lane}:
+  %Equal.sym(U32, v1, v2, ev) : {Begin.from(n, more, turns, _, a, i1, l1) == Begin.from(n, more, turns, v2, a, i2, l2) : Ln.Lane}
+  %Equal.sym(Sh.Ids, i1, i2, ei) : {Begin.from(n, more, turns, v2, a, _, l1) == Begin.from(n, more, turns, v2, a, i2, l2) : Ln.Lane}
+  %Equal.sym(U32, l1, l2, el) : {Begin.from(n, more, turns, v2, a, i2, _) == Begin.from(n, more, turns, v2, a, i2, l2) : Ln.Lane}
+  {==}
+
+def begin.label(-u: Unit) -> {Sh.Ids.var(Tt.Shader.ids(Ma.Machine.shader()), Tt.Shader.vars(Ma.Machine.shader())) == Ck.Label() : U32}:
+  Equal.trans(U32, Sh.Ids.var(Tt.Shader.ids(Ma.Machine.shader()), Tt.Shader.vars(Ma.Machine.shader())),
+    Sh.Ids.var(Ck.Ids(), Tt.Shader.vars(Ma.Machine.shader())), Ck.Label(),
+    Equal.cong(Sh.Ids, U32, ids => Sh.Ids.var(ids, Tt.Shader.vars(Ma.Machine.shader())), Tt.Shader.ids(Ma.Machine.shader()), Ck.Ids(),
+      Equal.sym(Sh.Ids, Ck.Ids(), Tt.Shader.ids(Ma.Machine.shader()), Ck.ids.unfold(Unit{}))),
+    Equal.trans(U32, Sh.Ids.var(Ck.Ids(), Tt.Shader.vars(Ma.Machine.shader())), Sh.Ids.var(Ck.Ids(), Ma.Vars.count()), Ck.Label(),
+      Equal.cong(U32, U32, v => Sh.Ids.var(Ck.Ids(), v), Tt.Shader.vars(Ma.Machine.shader()), Ma.Vars.count(), begin.vars(Unit{})),
+      Equal.sym(U32, Ck.Label(), Sh.Ids.var(Ck.Ids(), Ma.Vars.count()), Ck.label.unfold(Unit{}))))
+
+def begin.rhs(+n: U32, +turns: Nat) ->
+  {Begin.from(n, Zeros(), turns, Tt.Shader.vars(Ma.Machine.shader()), Ck.A(Ma.Machine.shader()), Tt.Shader.ids(Ma.Machine.shader()), Sh.Ids.var(Tt.Shader.ids(Ma.Machine.shader()), Tt.Shader.vars(Ma.Machine.shader())))
+    == As.Begin(n, Zeros(), turns) : Ln.Lane}:
+  Equal.trans(Ln.Lane,
+    Begin.from(n, Zeros(), turns, Tt.Shader.vars(Ma.Machine.shader()), Ck.A(Ma.Machine.shader()), Tt.Shader.ids(Ma.Machine.shader()), Sh.Ids.var(Tt.Shader.ids(Ma.Machine.shader()), Tt.Shader.vars(Ma.Machine.shader()))),
+    Begin.from(n, Zeros(), turns, Ma.Vars.count(), Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label()),
+    As.Begin(n, Zeros(), turns),
+    begin.from.rw(n, Zeros(), turns, Tt.Shader.vars(Ma.Machine.shader()), Ma.Vars.count(), Ck.A(Ma.Machine.shader()),
+      Tt.Shader.ids(Ma.Machine.shader()), Ck.Ids(), Sh.Ids.var(Tt.Shader.ids(Ma.Machine.shader()), Tt.Shader.vars(Ma.Machine.shader())), Ck.Label(),
+      begin.vars(Unit{}), Equal.sym(Sh.Ids, Ck.Ids(), Tt.Shader.ids(Ma.Machine.shader()), Ck.ids.unfold(Unit{})), begin.label(Unit{})),
+    Equal.trans(Ln.Lane,
+      Begin.from(n, Zeros(), turns, Ma.Vars.count(), Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label()),
+      Begin.lane(n, Zeros(), turns, Ck.Label(), Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label()))),
+      As.Begin(n, Zeros(), turns),
+      begin.from.open(n, Zeros(), turns, Ma.Vars.count(), Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label()),
+      Equal.trans(Ln.Lane,
+        Begin.lane(n, Zeros(), turns, Ck.Label(), Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label()))),
+        Begin.lane(n, Zeros(), turns, Ck.Label(), As.Head()),
+        As.Begin(n, Zeros(), turns),
+        Equal.cong(Tt.Tail, Ln.Lane, tail => Begin.lane(n, Zeros(), turns, Ck.Label(), tail),
+          Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label())), As.Head(), begin.head(Unit{})),
+        begin.lane.eq(n, turns))))
+
+def begin(+n: U32, +turns: Nat) -> {Started(Some{St.Number(n, Zeros())}, n, turns) == Some{As.Begin(n, Zeros(), turns)} : Maybe<&2, Ln.Lane>}:
+  Equal.trans(Maybe<&2, Ln.Lane>,
+    Started(Some{St.Number(n, Zeros())}, n, turns),
+    Started.with(Some{St.Number(n, Zeros())}, Ck.Code(), n, turns),
+    Some{As.Begin(n, Zeros(), turns)},
+    started.open(Some{St.Number(n, Zeros())}, n, turns),
+    Equal.trans(Maybe<&2, Ln.Lane>,
+      Started.with(Some{St.Number(n, Zeros())}, Ck.Code(), n, turns),
+      Started.with(Some{St.Number(n, Zeros())}, Ds.Code.of(St.Mod.of(Ma.Machine.shader(), Tt.Shader.ks(Ma.Machine.shader()))), n, turns),
+      Some{As.Begin(n, Zeros(), turns)},
+      Equal.cong(Ln.Code, Maybe<&2, Ln.Lane>, c => Started.with(Some{St.Number(n, Zeros())}, c, n, turns),
+        Ck.Code(), Ds.Code.of(St.Mod.of(Ma.Machine.shader(), Tt.Shader.ks(Ma.Machine.shader()))), begin.code(Unit{})),
+      Equal.trans(Maybe<&2, Ln.Lane>,
+        Started.with(Some{St.Number(n, Zeros())}, Ds.Code.of(St.Mod.of(Ma.Machine.shader(), Tt.Shader.ks(Ma.Machine.shader()))), n, turns),
+        Some{Begin.from(n, Zeros(), turns, Tt.Shader.vars(Ma.Machine.shader()), Ck.A(Ma.Machine.shader()), Tt.Shader.ids(Ma.Machine.shader()), Sh.Ids.var(Tt.Shader.ids(Ma.Machine.shader()), Tt.Shader.vars(Ma.Machine.shader())))},
+        Some{As.Begin(n, Zeros(), turns)},
+        begin.of(Ma.Machine.shader(), Tt.Shader.ks(Ma.Machine.shader()), n, Zeros(), turns),
+        Equal.cong(Ln.Lane, Maybe<&2, Ln.Lane>, l => Some{l},
+          Begin.from(n, Zeros(), turns, Tt.Shader.vars(Ma.Machine.shader()), Ck.A(Ma.Machine.shader()), Tt.Shader.ids(Ma.Machine.shader()), Sh.Ids.var(Tt.Shader.ids(Ma.Machine.shader()), Tt.Shader.vars(Ma.Machine.shader()))),
+          As.Begin(n, Zeros(), turns),
+          begin.rhs(n, turns)))))
 
 def start.open(+words: Nat, +n: U32, +g: U32, +turns: Nat) ->
   {Ds.Lane.start(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), n, Ds.Which.of(n, Groups(g), One()), turns) ==
