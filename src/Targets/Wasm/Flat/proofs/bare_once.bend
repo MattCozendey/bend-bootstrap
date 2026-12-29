@@ -26,6 +26,7 @@ import ./bare.bend as Ba
 import ../../../../Compiler/Flat/proofs/names.bend as Na
 import ./weight_load.bend as Wl
 import ./weight_spec.bend as prw
+import ../../../../Shared/proofs/bools.bend as B
 
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -80,12 +81,10 @@ def load(+bs: List<&2, Fl.Block>, h: Onces(bs)) -> {prw.Blocks.load(bs) == Ba.Lo
 def of.once(m: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, h: Not(Em.Fn.loops(f, n))) -> Once(Sl.Fun.of(m, f, n, c)):
   match m:
     case 0n:
-      %Equal.sym(Bool, Em.Fn.loops(f, n), False{}, h) : Not(_ && Em.Ins.again(c, f, n))
-      {==}
+      B.and.f.l(Em.Fn.loops(f, n), Em.Ins.again(c, f, n), h)
     case 1n+(+p):
       +d = E.Room(Nt.Reg.lim(), Nt.Reg.hp(), 1n+p, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.collect(n)}, Sl.Exp.locs(n, 0n, [Nt.Exp.imm{Nt.Wd.num{1n+p}}, Nt.Exp.imm{Nt.Wd.hdr{0n, f}}])}, c)
-      %Equal.sym(Bool, Em.Fn.loops(f, n), False{}, h) : Not(_ && Em.Ins.again(d, f, n))
-      {==}
+      B.and.f.l(Em.Fn.loops(f, n), Em.Ins.again(d, f, n), h)
 
 def gen.once(g: Sl.Gen, +f: Nt.Fn, +n: Nat, h: Not(Em.Fn.loops(f, n))) -> Once(Sl.Gen.fun(g, f, n)):
   match g:
@@ -139,32 +138,18 @@ def tree(bs: List<&2, Fl.Block>, +k: N.Key(), +u: Nat, +h: Ok(Fs.Blocks.are_of(b
 def At(+k: N.Key(), +u: Nat) -> Nt.Fn:
   Nt.Fn.def{Nt.Side.call{}, k, 1n+u}
 
-def and.no(b: Bool) -> Not(b && False{}):
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def far.eq(f: Nt.Fn, +k: N.Key(), +u: Nat, h: E.Far(f)) -> Not(Nt.Fn.is_eq(At(k, u), f)):
   match f:
     case Nt.Fn.def{Nt.Side.call{}, +j, 1n+(+i)}:
       K.ff(Not(Nt.Fn.is_eq(At(k, u), Nt.Fn.def{Nt.Side.call{}, j, 1n+i})), h)
     case Nt.Fn.def{Nt.Side.call{}, +j, 0n}:
-      and.no(Sd.Name.is_eq(k, j))
+      B.and.f.r(Sd.Name.is_eq(k, j), False{}, {==})
     case Nt.Fn.def{Nt.Side.tree{}, _, _}:
       {==}
     case Nt.Fn.def{Nt.Side.value{}, _, _}:
       {==}
     case Nt.Fn.rt{_}:
       {==}
-
-def or.no(a: Bool, b: Bool, h: Not(a), g: Not(b)) -> Not(Bool.or(a, b)):
-  match a:
-    case True{}:
-      K.ft(Not(True{}), h)
-    case False{}:
-      g
 
 # code with only far jumps does not start such a block again
 def again(c: Nt.Ins, +k: N.Key(), +u: Nat, +n: Nat, -xs: N.Keys(), h: E.Ins.only(c, xs)) -> Not(Em.Ins.again(c, At(k, u), n)):
@@ -173,30 +158,20 @@ def again(c: Nt.Ins, +k: N.Key(), +u: Nat, +n: Nat, -xs: N.Keys(), h: E.Ins.only
       (_, i) = h
       again(d, k, u, n, xs, i)
     case Nt.Ins.if{_, _, _, +a, +b}:
-      (_, h2) = h
-      (_, h3) = h2
-      (_, h4) = h3
-      (i, j) = h4
-      or.no(Em.Ins.again(a, At(k, u), n), Em.Ins.again(b, At(k, u), n), again(a, k, u, n, xs, i), again(b, k, u, n, xs, j))
+      (_, (_, (_, (i, j)))) = h
+      B.or.f.i(Em.Ins.again(a, At(k, u), n), Em.Ins.again(b, At(k, u), n), again(a, k, u, n, xs, i), again(b, k, u, n, xs, j))
     case Nt.Ins.cell{_, _, +d}:
-      (_, h2) = h
-      (_, i) = h2
+      (_, (_, i)) = h
       again(d, k, u, n, xs, i)
     case Nt.Ins.call{_, _, +d}:
       (_, i) = h
       again(d, k, u, n, xs, i)
     case Nt.Ins.fix{_, _, _, _, _, _, +d}:
-      (_, h2) = h
-      (_, h3) = h2
-      (_, h4) = h3
-      (_, h5) = h4
-      (_, i) = h5
+      (_, (_, (_, (_, (_, i))))) = h
       again(d, k, u, n, xs, i)
     case Nt.Ins.jump{+f, +es}:
       (i, _) = h
-      +b = Nat.is_eq(n, List.length(&2, Nt.Exp, es))
-      %Equal.sym(Bool, Nt.Fn.is_eq(At(k, u), f), False{}, far.eq(f, k, u, i)) : Not(b && _)
-      and.no(b)
+      B.and.f.r(Nat.is_eq(n, List.length(&2, Nt.Exp, es)), Nt.Fn.is_eq(At(k, u), f), far.eq(f, k, u, i))
     case Nt.Ins.goto{_, _}:
       {==}
     case Nt.Ins.ret{_}:
@@ -222,13 +197,11 @@ def again(c: Nt.Ins, +k: N.Key(), +u: Nat, +n: Nat, -xs: N.Keys(), h: E.Ins.only
 def far.of(m: Nat, +k: N.Key(), +u: Nat, +n: Nat, +c: Nt.Ins, -xs: N.Keys(), h: E.Ins.only(c, xs)) -> Once(Sl.Fun.of(m, At(k, u), n, c)):
   match m:
     case 0n:
-      %Equal.sym(Bool, Em.Ins.again(c, At(k, u), n), False{}, again(c, k, u, n, xs, h)) : Not(Em.Fn.loops(At(k, u), n) && _)
-      and.no(Em.Fn.loops(At(k, u), n))
+      B.and.f.r(Em.Fn.loops(At(k, u), n), Em.Ins.again(c, At(k, u), n), again(c, k, u, n, xs, h))
     case 1n+(+p):
       +a = {Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.collect(n)}, Sl.Exp.locs(n, 0n, [Nt.Exp.imm{Nt.Wd.num{1n+p}}, Nt.Exp.imm{Nt.Wd.hdr{0n, At(k, u)}}])} : Nt.Ins}
-      +e = and.no(Nat.is_eq(n, List.length(&2, Nt.Exp, Sl.Exp.locs(n, 0n, [Nt.Exp.imm{Nt.Wd.num{1n+p}}, Nt.Exp.imm{Nt.Wd.hdr{0n, At(k, u)}}]))))
-      %Equal.sym(Bool, Bool.or(Em.Ins.again(a, At(k, u), n), Em.Ins.again(c, At(k, u), n)), False{}, or.no(Em.Ins.again(a, At(k, u), n), Em.Ins.again(c, At(k, u), n), e, again(c, k, u, n, xs, h))) : Not(Em.Fn.loops(At(k, u), n) && _)
-      and.no(Em.Fn.loops(At(k, u), n))
+      +e = B.and.f.r(Nat.is_eq(n, List.length(&2, Nt.Exp, Sl.Exp.locs(n, 0n, [Nt.Exp.imm{Nt.Wd.num{1n+p}}, Nt.Exp.imm{Nt.Wd.hdr{0n, At(k, u)}}]))), False{}, {==})
+      B.and.f.r(Em.Fn.loops(At(k, u), n), Bool.or(Em.Ins.again(a, At(k, u), n), Em.Ins.again(c, At(k, u), n)), B.or.f.i(Em.Ins.again(a, At(k, u), n), Em.Ins.again(c, At(k, u), n), e, again(c, k, u, n, xs, h)))
 
 def far.gen(g: Sl.Gen, +k: N.Key(), +u: Nat, +n: Nat, -xs: N.Keys(), h: S.Gen.only(g, xs)) -> Once(Sl.Gen.fun(g, At(k, u), n)):
   match g:
@@ -252,21 +225,12 @@ def far.block(+k: N.Key(), +u: Nat, w: Fl.Way, +n: Nat, +c: Fl.Code, +xs: N.Keys
       +e = {Nt.Exp.load{Nt.Exp.loc{1n}, 1n} : Nt.Exp}
       far.gen(Sl.Code.gen(c, Sl.Env.of(es), e, 2n), k, u, 2n, xs, S.code(c, Sl.Env.of(es), e, 2n, xs, S.env.of(es, xs, S.held(n, Nt.Exp.loc{0n}, 1n, 2n, xs, Unit{})), Unit{}, h))
 
-def far.zero(a: Bool, b: Bool, h: Ok(a && b && False{})) -> Ok(False{}):
-  match a b:
-    case True{} True{}:
-      h
-    case True{} False{}:
-      h
-    case False{} _:
-      h
-
 def far.at(f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +k: N.Key(), +u: Nat, +xs: N.Keys(), h: Ok(Nt.Fn.is_eq(f, At(k, u))), g: S.Code.only(c, xs)) -> Once(Sl.Block.fun(Fl.Block{f, w, n, c})):
   match f:
     case Nt.Fn.def{Nt.Side.call{}, +j, 1n+(+i)}:
       far.block(j, i, w, n, c, xs, g)
     case Nt.Fn.def{Nt.Side.call{}, +j, 0n}:
-      K.ff(Once(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.call{}, j, 0n}, w, n, c})), far.zero(True{}, Sd.Name.is_eq(j, k), h))
+      K.ff(Once(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.call{}, j, 0n}, w, n, c})), Equal.trans(Bool, False{}, Bool.and(Sd.Name.is_eq(j, k), False{}), True{}, Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, k), False{}), False{}, B.and.f.r(Sd.Name.is_eq(j, k), False{}, {==})), h))
     case Nt.Fn.def{Nt.Side.tree{}, +j, +i}:
       K.ff(Once(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, j, i}, w, n, c})), h)
     case Nt.Fn.def{Nt.Side.value{}, +j, +i}:

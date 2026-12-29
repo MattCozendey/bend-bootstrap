@@ -34,118 +34,50 @@ def Lt(a: Nat, b: Nat) -> Data:
   {Nat.is_lt(a, b) == True{} : Bool}
 
 # a test of a list. kk: what the count knows of it, s: what Flat does. rh and rm: the two codes
+def more.imm(+v0: Fl.Val, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +bs: List<&2, Fl.Block>, +cs: Fi.Cells(late, l, p), +hi: {Nat.is_le(En.Imm(v0), 8n) == True{} : Bool}, +rh: Fa.Flat, +rm: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, +x: Nat, +y: Nat, hh: Fi.Fits(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs))), hm: Fi.Fits(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs))), go: @+bs2: List<&2, Fl.Block> -> @+u2: Nat -> Fi.Fits(next(bs2, u2), z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs2)))) ->
+  Fi.Fits(Fa.Flat.more(Fa.Sym.atom{Fl.Atom.imm{v0}}, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.more{Fa.Sym.at(Fa.Sym.atom{Fl.Atom.imm{v0}}), ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.add(13n, Nat.add(8n, Nat.add(x, y))), Fi.Load(bs))):
+  +c = Nat.add(Nat.add(13n, Nat.add(8n, Nat.add(x, y))), Fi.Load(bs))
+  Fk.more.imm(r => Fi.Fits(r, z, n, es, k, l, t, w, p, c), v0, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.more{Fa.Sym.at(Fa.Sym.atom{Fl.Atom.imm{v0}}), ch, cm}),
+    Fi.up(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs)), c, hm, Li.lin([x, y, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}, {==}, {==})),
+    Tw.more.fits(rh, next, z, late, n, es, k, l, t, w, p, Fa.Sym.at(Fa.Sym.atom{Fl.Atom.imm{v0}}), 8n, c, Nat.add(x, Fi.Load(bs)), y, Li.lin([8n, x, y, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, {==}, {==}), cs, hi, hh, go))
+
 def more(kk: By.Know, s: Fa.Sym, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +cs: Fi.Cells(late, l, p), hs: En.Know.fits(kk, s, n, es, l, Fi.Cls.r(z)), +rh: Fa.Flat, +rm: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, +x: Nat, +y: Nat, hh: Fi.Fits(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs))), hm: Fi.Fits(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs))), go: @+bs2: List<&2, Fl.Block> -> @+u2: Nat -> Fi.Fits(next(bs2, u2), z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs2)))) -> Fi.Fits(Fa.Flat.more(s, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.more{Fa.Sym.at(s), ch, cm})), z, n, es, k, l, t, w, p, Nat.add(By.More.cost(kk, Fi.Cls.r(z), x, y), Fi.Load(bs))):
-  match kk s:
-    case By.Know.at{+x0} Fa.Sym.atom{Fl.Atom.loc{+i}}:
-      (_, ha) = hs
-      Tw.more.fits(rh, next, z, late, n, es, k, l, t, w, p, Fa.Sym.at(Fa.Sym.atom{Fl.Atom.loc{i}}), x0, Nat.add(Nat.add(13n, Nat.add(x0, Nat.add(x, y))), Fi.Load(bs)), Nat.add(x, Fi.Load(bs)), y, Li.lin([x0, x, y, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, {==}, {==}), cs, ha, hh, go)
-    case By.Know.at{_} Fa.Sym.atom{Fl.Atom.imm{_}}:
-      match hs:
-    case By.Know.at{_} Fa.Sym.list{_, _, _}:
-      match hs:
-    case By.Know.list{_, _} Fa.Sym.atom{Fl.Atom.loc{_}}:
-      match hs:
-    case By.Know.list{_, _} Fa.Sym.atom{Fl.Atom.imm{_}}:
-      match hs:
-    case By.Know.list{_, _} Fa.Sym.list{_, _, _}:
-      hh
-    case By.Know.lab{} Fa.Sym.atom{Fl.Atom.loc{_}}:
-      match hs:
-    case By.Know.lab{} Fa.Sym.atom{Fl.Atom.imm{+v0}}:
-      Fk.more.imm(r => Fi.Fits(r, z, n, es, k, l, t, w, p, Nat.add(Nat.add(13n, Nat.add(8n, Nat.add(x, y))), Fi.Load(bs))), v0, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.more{Fa.Sym.at(Fa.Sym.atom{Fl.Atom.imm{v0}}), ch, cm}),
-        Fi.up(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs)), Nat.add(Nat.add(13n, Nat.add(8n, Nat.add(x, y))), Fi.Load(bs)), hm, Li.lin([x, y, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}, {==}, {==})),
-        Tw.more.fits(rh, next, z, late, n, es, k, l, t, w, p, Fa.Sym.at(Fa.Sym.atom{Fl.Atom.imm{v0}}), 8n, Nat.add(Nat.add(13n, Nat.add(8n, Nat.add(x, y))), Fi.Load(bs)), Nat.add(x, Fi.Load(bs)), y, Li.lin([8n, x, y, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, {==}, {==}), cs, En.lab.imm(v0, hs), hh, go))
-    case By.Know.lab{} Fa.Sym.list{_, _, _}:
-      match hs:
-    case By.Know.nil{} Fa.Sym.atom{Fl.Atom.loc{_}}:
-      match hs:
-    case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{+v0}}:
-      %Equal.sym(Fl.Val, v0, Fl.Val.nil{}, hs) : Fi.Fits(Fa.Flat.more(Fa.Sym.atom{Fl.Atom.imm{_}}, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.more{Fa.Sym.at(Fa.Sym.atom{Fl.Atom.imm{_}}), ch, cm})), z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs)))
-      hm
-    case By.Know.nil{} Fa.Sym.list{_, _, _}:
-      match hs:
-    case By.Know.imm{} Fa.Sym.atom{Fl.Atom.loc{_}}:
-      match hs:
-    case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{+v0}}:
-      Fk.more.imm(r => Fi.Fits(r, z, n, es, k, l, t, w, p, Nat.add(Nat.add(13n, Nat.add(8n, Nat.add(x, y))), Fi.Load(bs))), v0, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.more{Fa.Sym.at(Fa.Sym.atom{Fl.Atom.imm{v0}}), ch, cm}),
-        Fi.up(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs)), Nat.add(Nat.add(13n, Nat.add(8n, Nat.add(x, y))), Fi.Load(bs)), hm, Li.lin([x, y, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}, {==}, {==})),
-        Tw.more.fits(rh, next, z, late, n, es, k, l, t, w, p, Fa.Sym.at(Fa.Sym.atom{Fl.Atom.imm{v0}}), 8n, Nat.add(Nat.add(13n, Nat.add(8n, Nat.add(x, y))), Fi.Load(bs)), Nat.add(x, Fi.Load(bs)), y, Li.lin([8n, x, y, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, {==}, {==}), cs, hs, hh, go))
-    case By.Know.imm{} Fa.Sym.list{_, _, _}:
-      match hs:
+  En.know.elim(k0 => s0 => @nx: (List<&2, Fl.Block> -> Nat -> Fa.Flat) -> @hh0: Fi.Fits(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs))) -> @hm0: Fi.Fits(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs))) -> @go0: (@+bs2: List<&2, Fl.Block> -> @+u2: Nat -> Fi.Fits(nx(bs2, u2), z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs2)))) -> Fi.Fits(Fa.Flat.more(s0, v => rh, v => rm, v => Fa.Flat.or(rh, nx, ch => cm => Fl.Code.more{Fa.Sym.at(s0), ch, cm})), z, n, es, k, l, t, w, p, Nat.add(By.More.cost(k0, Fi.Cls.r(z), x, y), Fi.Load(bs))), kk, s, n, es, l, Fi.Cls.r(z), hs,
+    +x0 => +i => _ => ha => nx => hh0 => _ => go0 => Tw.more.fits(rh, nx, z, late, n, es, k, l, t, w, p, Fa.Sym.at(Fa.Sym.atom{Fl.Atom.loc{i}}), x0, Nat.add(Nat.add(13n, Nat.add(x0, Nat.add(x, y))), Fi.Load(bs)), Nat.add(x, Fi.Load(bs)), y, Li.lin([x0, x, y, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, {==}, {==}), cs, ha, hh0, go0),
+    +a => +b => +i => +y0 => +z0 => _ => _ => _ => _ => _ => hh0 => _ => _ => hh0,
+    +v0 => hb => nx => hh0 => hm0 => go0 => more.imm(v0, z, late, n, es, k, l, t, w, p, bs, cs, En.lab.imm(v0, hb), rh, rm, nx, x, y, hh0, hm0, go0),
+    +v0 => hn => nx => _ => hm0 => _ => (%Equal.sym(Fl.Val, v0, Fl.Val.nil{}, hn) : Fi.Fits(Fa.Flat.more(Fa.Sym.atom{Fl.Atom.imm{_}}, v => rh, v => rm, v => Fa.Flat.or(rh, nx, ch => cm => Fl.Code.more{Fa.Sym.at(Fa.Sym.atom{Fl.Atom.imm{_}}), ch, cm})), z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs))); hm0),
+    +v0 => hi => nx => hh0 => hm0 => go0 => more.imm(v0, z, late, n, es, k, l, t, w, p, bs, cs, hi, rh, rm, nx, x, y, hh0, hm0, go0))(next, hh, hm, go)
 
 # a label that is known decides the test
 def mat.lab(v0: Fl.Val, +z: Fi.Cls, -late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +j: List<&2, Word(8n)>, e: {En.Val.is_lab(v0) == True{} : Bool}, +rh: Fa.Flat, +rm: Fa.Flat, -next: List<&2, Fl.Block> -> Nat -> Fa.Flat, +x: Nat, +y: Nat, hh: Fi.Fits(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs))), hm: Fi.Fits(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs)))) ->
   Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{v0}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{v0}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))):
-  match v0:
-    case Fl.Val.lab{+q}:
-      Fk.if.any(r => Fi.Fits(r, z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))), Sd.Name.is_eq(q, j), v => rh, v => rm, Fi.up(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)), Nat.add(Nat.max(x, y), Fi.Load(bs)), hh, Li.lin([x, y, Fi.Load(bs), Nat.max(x, y)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (Lc.max.l(x, y), {==}))), Fi.up(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs)), Nat.add(Nat.max(x, y), Fi.Load(bs)), hm, Li.lin([x, y, Fi.Load(bs), Nat.max(x, y)], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (Lc.max.r(x, y), {==}))))
-    case Fl.Val.rfl{}:
-      K.ff(Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{Fl.Val.rfl{}}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{Fl.Val.rfl{}}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))), e)
-    case Fl.Val.opq{}:
-      K.ff(Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{Fl.Val.opq{}}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{Fl.Val.opq{}}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))), e)
-    case Fl.Val.tup{+a0, +a1, +a2}:
-      K.ff(Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{Fl.Val.tup{a0, a1, a2}}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{Fl.Val.tup{a0, a1, a2}}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))), e)
-    case Fl.Val.ctor{+a0, +a1}:
-      K.ff(Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{Fl.Val.ctor{a0, a1}}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{Fl.Val.ctor{a0, a1}}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))), e)
-    case Fl.Val.nat{+a0}:
-      K.ff(Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{Fl.Val.nat{a0}}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{Fl.Val.nat{a0}}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))), e)
-    case Fl.Val.u32{+a0}:
-      K.ff(Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{Fl.Val.u32{a0}}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{Fl.Val.u32{a0}}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))), e)
-    case Fl.Val.word{+a0, +a1}:
-      K.ff(Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{Fl.Val.word{a0, a1}}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{Fl.Val.word{a0, a1}}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))), e)
-    case Fl.Val.odd{+a0}:
-      K.ff(Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{Fl.Val.odd{a0}}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{Fl.Val.odd{a0}}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))), e)
-    case Fl.Val.fun{+a0, +a1}:
-      K.ff(Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{Fl.Val.fun{a0, a1}}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{Fl.Val.fun{a0, a1}}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))), e)
-    case Fl.Val.exp{+a0, +a1}:
-      K.ff(Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{Fl.Val.exp{a0, a1}}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{Fl.Val.exp{a0, a1}}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))), e)
-    case Fl.Val.nil{}:
-      K.ff(Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{Fl.Val.nil{}}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{Fl.Val.nil{}}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))), e)
-    case Fl.Val.con{+a0, +a1}:
-      K.ff(Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{Fl.Val.con{a0, a1}}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{Fl.Val.con{a0, a1}}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.max(x, y), Fi.Load(bs))), e)
+  +c = Nat.add(Nat.max(x, y), Fi.Load(bs))
+  En.lab.elim(v1 => Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{v1}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{v1}, j, ch, cm})), z, n, es, k, l, t, w, p, c), v0, e,
+    +q => Fk.if.any(r => Fi.Fits(r, z, n, es, k, l, t, w, p, c), Sd.Name.is_eq(q, j), v => rh, v => rm,
+      Fi.up(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)), c, hh, Li.lin([x, y, Fi.Load(bs), Nat.max(x, y)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (Lc.max.l(x, y), {==}))),
+      Fi.up(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs)), c, hm, Li.lin([x, y, Fi.Load(bs), Nat.max(x, y)], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (Lc.max.r(x, y), {==})))))
+
+def mat.at(+i: Nat, +x0: Nat, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +bs: List<&2, Fl.Block>, +cs: Fi.Cells(late, l, p), +j: List<&2, Word(8n)>, ha: En.Near(En.At(n, es, i), x0, l, Fi.Cls.r(z)), +rh: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, +x: Nat, +y: Nat, hh: Fi.Fits(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs))), go: @+bs2: List<&2, Fl.Block> -> @+u2: Nat -> Fi.Fits(next(bs2, u2), z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs2)))) ->
+  Fi.Fits(Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.loc{i}, j, ch, cm}), z, n, es, k, l, t, w, p, Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, x0), Nat.add(x, y)))), Fi.Load(bs))):
+  Tw.mat.fits(rh, next, z, late, n, es, k, l, t, w, p, Fl.Atom.loc{i}, j, x0, Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, x0), Nat.add(x, y)))), Fi.Load(bs)), Nat.add(x, Fi.Load(bs)), y, Li.lin([By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), x0, x, y, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{4n}}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}}, {==}, {==}), cs, ha, hh, go)
+
+def mat.imm(+v0: Fl.Val, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +cs: Fi.Cells(late, l, p), +j: List<&2, Word(8n)>, +rh: Fa.Flat, +rm: Fa.Flat, -next: List<&2, Fl.Block> -> Nat -> Fa.Flat, +x: Nat, +y: Nat, hh: Fi.Fits(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs))), hm: Fi.Fits(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs)))) ->
+  Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{v0}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{v0}, j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, 8n), Nat.add(x, y)))), Fi.Load(bs))):
+  +c = Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, 8n), Nat.add(x, y)))), Fi.Load(bs))
+  Fk.mat.imm(r => Fi.Fits(r, z, n, es, k, l, t, w, p, c), v0, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{v0}, j, ch, cm}),
+    Fi.stuck.fits(z, late, l, t, w, p, Fi.Load(bs), c, cs, Li.lin([Fi.Cls.r(z), Fi.Cls.o(z), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Fi.Load(bs), x, y], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, Li.Ex.v{3n}}, {==}, {==})),
+    Fi.up(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)), c, hh, Li.lin([x, y, Fi.Load(bs), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, Li.Ex.v{2n}}, {==}, {==})),
+    Fi.up(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs)), c, hm, Li.lin([x, y, Fi.Load(bs), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))], Nil{}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, Li.Ex.v{2n}}, {==}, {==})))
 
 # a test of a label
 def mat(kk: By.Know, s: Fa.Sym, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +cs: Fi.Cells(late, l, p), +j: List<&2, Word(8n)>, hs: En.Know.fits(kk, s, n, es, l, Fi.Cls.r(z)), +rh: Fa.Flat, +rm: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, +x: Nat, +y: Nat, hh: Fi.Fits(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs))), hm: Fi.Fits(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs))), go: @+bs2: List<&2, Fl.Block> -> @+u2: Nat -> Fi.Fits(next(bs2, u2), z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs2)))) -> Fi.Fits(Fa.Flat.mat(Fa.Sym.at(s), j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fa.Sym.at(s), j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(By.Mat.cost(kk, Fi.Cls.r(z), Fi.Cls.o(z), late, x, y), Fi.Load(bs))):
-  match kk s:
-    case By.Know.at{+x0} Fa.Sym.atom{Fl.Atom.loc{+i}}:
-      (_, ha) = hs
-      Tw.mat.fits(rh, next, z, late, n, es, k, l, t, w, p, Fl.Atom.loc{i}, j, x0, Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, x0), Nat.add(x, y)))), Fi.Load(bs)), Nat.add(x, Fi.Load(bs)), y, Li.lin([By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), x0, x, y, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{4n}}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}}, {==}, {==}), cs, ha, hh, go)
-    case By.Know.at{_} Fa.Sym.atom{Fl.Atom.imm{_}}:
-      match hs:
-    case By.Know.at{_} Fa.Sym.list{_, _, _}:
-      match hs:
-    case By.Know.list{_, _} Fa.Sym.atom{Fl.Atom.loc{_}}:
-      match hs:
-    case By.Know.list{_, _} Fa.Sym.atom{Fl.Atom.imm{_}}:
-      match hs:
-    case By.Know.list{_, _} Fa.Sym.list{+i, _, _}:
-      (h1, _) = hs
-      (_, ha) = h1
-      Tw.mat.fits(rh, next, z, late, n, es, k, l, t, w, p, Fl.Atom.loc{i}, j, 1n+Fi.Cls.r(z), Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, 1n+Fi.Cls.r(z)), Nat.add(x, y)))), Fi.Load(bs)), Nat.add(x, Fi.Load(bs)), y, Li.lin([By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), 1n+Fi.Cls.r(z), x, y, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{4n}}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}}, {==}, {==}), cs, ha, hh, go)
-    case By.Know.lab{} Fa.Sym.atom{Fl.Atom.loc{_}}:
-      match hs:
-    case By.Know.lab{} Fa.Sym.atom{Fl.Atom.imm{+v0}}:
-      mat.lab(v0, z, late, n, es, k, l, t, w, p, bs, u, j, hs, rh, rm, next, x, y, hh, hm)
-    case By.Know.lab{} Fa.Sym.list{_, _, _}:
-      match hs:
-    case By.Know.nil{} Fa.Sym.atom{Fl.Atom.loc{_}}:
-      match hs:
-    case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{+v0}}:
-      Fk.mat.imm(r => Fi.Fits(r, z, n, es, k, l, t, w, p, Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, 8n), Nat.add(x, y)))), Fi.Load(bs))), v0, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{v0}, j, ch, cm}),
-        Fi.stuck.fits(z, late, l, t, w, p, Fi.Load(bs), Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, 8n), Nat.add(x, y)))), Fi.Load(bs)), cs, Li.lin([Fi.Cls.r(z), Fi.Cls.o(z), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Fi.Load(bs), x, y], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, Li.Ex.v{3n}}, {==}, {==})),
-        Fi.up(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)), Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, 8n), Nat.add(x, y)))), Fi.Load(bs)), hh, Li.lin([x, y, Fi.Load(bs), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, Li.Ex.v{2n}}, {==}, {==})),
-        Fi.up(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs)), Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, 8n), Nat.add(x, y)))), Fi.Load(bs)), hm, Li.lin([x, y, Fi.Load(bs), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))], Nil{}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, Li.Ex.v{2n}}, {==}, {==})))
-    case By.Know.nil{} Fa.Sym.list{_, _, _}:
-      match hs:
-    case By.Know.imm{} Fa.Sym.atom{Fl.Atom.loc{_}}:
-      match hs:
-    case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{+v0}}:
-      Fk.mat.imm(r => Fi.Fits(r, z, n, es, k, l, t, w, p, Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, 8n), Nat.add(x, y)))), Fi.Load(bs))), v0, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{v0}, j, ch, cm}),
-        Fi.stuck.fits(z, late, l, t, w, p, Fi.Load(bs), Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, 8n), Nat.add(x, y)))), Fi.Load(bs)), cs, Li.lin([Fi.Cls.r(z), Fi.Cls.o(z), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Fi.Load(bs), x, y], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, Li.Ex.v{3n}}, {==}, {==})),
-        Fi.up(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)), Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, 8n), Nat.add(x, y)))), Fi.Load(bs)), hh, Li.lin([x, y, Fi.Load(bs), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, Li.Ex.v{2n}}, {==}, {==})),
-        Fi.up(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs)), Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, 8n), Nat.add(x, y)))), Fi.Load(bs)), hm, Li.lin([x, y, Fi.Load(bs), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))], Nil{}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, Li.Ex.v{2n}}, {==}, {==})))
-    case By.Know.imm{} Fa.Sym.list{_, _, _}:
-      match hs:
+  En.know.elim(k0 => s0 => @nx: (List<&2, Fl.Block> -> Nat -> Fa.Flat) -> @hh0: Fi.Fits(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs))) -> @hm0: Fi.Fits(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs))) -> @go0: (@+bs2: List<&2, Fl.Block> -> @+u2: Nat -> Fi.Fits(nx(bs2, u2), z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs2)))) -> Fi.Fits(Fa.Flat.mat(Fa.Sym.at(s0), j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, nx, ch => cm => Fl.Code.mat{Fa.Sym.at(s0), j, ch, cm})), z, n, es, k, l, t, w, p, Nat.add(By.Mat.cost(k0, Fi.Cls.r(z), Fi.Cls.o(z), late, x, y), Fi.Load(bs))), kk, s, n, es, l, Fi.Cls.r(z), hs,
+    +x0 => +i => _ => ha => nx => hh0 => _ => go0 => mat.at(i, x0, z, late, n, es, k, l, t, w, p, bs, cs, j, ha, rh, nx, x, y, hh0, go0),
+    +a => +b => +i => +y0 => +z0 => _ => ha => _ => _ => nx => hh0 => _ => go0 => mat.at(i, 1n+Fi.Cls.r(z), z, late, n, es, k, l, t, w, p, bs, cs, j, ha, rh, nx, x, y, hh0, go0),
+    +v0 => hb => nx => hh0 => hm0 => _ => mat.lab(v0, z, late, n, es, k, l, t, w, p, bs, u, j, hb, rh, rm, nx, x, y, hh0, hm0),
+    +v0 => _ => nx => hh0 => hm0 => _ => mat.imm(v0, z, late, n, es, k, l, t, w, p, bs, u, cs, j, rh, rm, nx, x, y, hh0, hm0),
+    +v0 => _ => nx => hh0 => hm0 => _ => mat.imm(v0, z, late, n, es, k, l, t, w, p, bs, u, cs, j, rh, rm, nx, x, y, hh0, hm0))(next, hh, hm, go)
 
 # One code after the instruction
 # ------------------------------
@@ -169,62 +101,35 @@ def open.new(+rr: Fa.Flat, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Ex
   Fi.up(Fa.Flat.with(rr, d => Fl.Code.open{a, d}), z, n, es, k, l, t, w, p, Nat.add(Nat.add(Nat.add(12n, Nat.mul(4n, Fi.Cls.r(z))), Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.mul(2n, na))), Nat.add(x, Fi.Load(bs))), Nat.add(Nat.add(Nat.add(12n, Nat.mul(4n, Fi.Cls.r(z))), Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, na), x))), Fi.Load(bs)), Ft.open(rr, z, late, n, es, k, l, t, w, p, a, na, Nat.add(x, Fi.Load(bs)), cs, ha, h), Li.lin([Fi.Cls.r(z), Fi.Cls.o(z), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na, x, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.mul{2n, Li.Ex.v{3n}}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.v{4n}}}}, Li.Ex.v{5n}}, {==}, {==}))
 
 # a test of one value
-def data.new(+rr: Fa.Flat, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +bs: List<&2, Fl.Block>, +cs: Fi.Cells(late, l, p), +a: Fl.Atom, +na: Nat, +x: Nat, +ha: En.Near(Ft.Wd(n, es, a), na, l, Fi.Cls.r(z)), h: Fi.Fits(rr, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)))) ->
-  Fi.Fits(Fa.Flat.with(rr, d => Fl.Code.data{a, d}), z, n, es, k, l, t, w, p, Nat.add(Nat.add(13n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs))):
-  Fi.up(Fa.Flat.with(rr, d => Fl.Code.data{a, d}), z, n, es, k, l, t, w, p, Nat.add(Nat.add(13n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na)), Nat.add(x, Fi.Load(bs))), Nat.add(Nat.add(13n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs)), Ft.data(rr, z, late, n, es, k, l, t, w, p, a, na, Nat.add(x, Fi.Load(bs)), cs, ha, h), Li.lin([Fi.Cls.r(z), Fi.Cls.o(z), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na, x, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, Li.Ex.v{5n}}, {==}, {==}))
-
-def rfl.new(+rr: Fa.Flat, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +bs: List<&2, Fl.Block>, +cs: Fi.Cells(late, l, p), +a: Fl.Atom, +na: Nat, +x: Nat, +ha: En.Near(Ft.Wd(n, es, a), na, l, Fi.Cls.r(z)), h: Fi.Fits(rr, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)))) ->
-  Fi.Fits(Fa.Flat.with(rr, d => Fl.Code.rfl{a, d}), z, n, es, k, l, t, w, p, Nat.add(Nat.add(14n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs))):
-  Fi.up(Fa.Flat.with(rr, d => Fl.Code.rfl{a, d}), z, n, es, k, l, t, w, p, Nat.add(Nat.add(14n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na)), Nat.add(x, Fi.Load(bs))), Nat.add(Nat.add(14n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs)), Ft.rfl(rr, z, late, n, es, k, l, t, w, p, a, na, Nat.add(x, Fi.Load(bs)), cs, ha, h), Li.lin([Fi.Cls.r(z), Fi.Cls.o(z), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na, x, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{14n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{14n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, Li.Ex.v{5n}}, {==}, {==}))
+def test.one(+base: Nat, pred: Fl.Val -> Bool, wrap: Fl.Code -> Fl.Code, +rr: Fa.Flat, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +cs: Fi.Cells(late, l, p), +a: Fl.Atom, +na: Nat, +x: Nat, +le: Le(2n, base), +h: Fi.Fits(rr, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs))),
+  step: Fi.Fits(Fa.Flat.with(rr, wrap), z, n, es, k, l, t, w, p, Nat.add(Nat.add(base, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na)), Nat.add(x, Fi.Load(bs))))) ->
+  Fi.Fits(Fa.Flat.test(a, pred, bs, u, v => rr, wrap), z, n, es, k, l, t, w, p, Nat.add(Nat.add(base, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs))):
+  +c = Nat.add(Nat.add(base, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs))
+  Fk.test.any(r => Fi.Fits(r, z, n, es, k, l, t, w, p, c), a, pred, bs, u, v => rr, wrap,
+    Fi.stuck.fits(z, late, l, t, w, p, Fi.Load(bs), c, cs, Li.lin([base, By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Fi.Load(bs), na, x], [Li.Hy{1n, Li.Ex.k{2n}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, Li.Ex.v{2n}}, {==}, (le, {==}))),
+    Fi.up(rr, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)), c, h, Li.lin([base, By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na, x, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}, {==}, {==})),
+    Fi.up(Fa.Flat.with(rr, wrap), z, n, es, k, l, t, w, p, Nat.add(Nat.add(base, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na)), Nat.add(x, Fi.Load(bs))), c, step, Li.lin([base, By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na, x, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}, {==}, {==})))
 
 def data(+rr: Fa.Flat, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +cs: Fi.Cells(late, l, p), +a: Fl.Atom, +na: Nat, +x: Nat, +ha: En.Near(Ft.Wd(n, es, a), na, l, Fi.Cls.r(z)), +h: Fi.Fits(rr, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)))) ->
   Fi.Fits(Fa.Flat.test(a, v => Fl.Val.is_data(v), bs, u, v => rr, d => Fl.Code.data{a, d}), z, n, es, k, l, t, w, p, Nat.add(Nat.add(13n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs))):
-  Fk.test.any(r => Fi.Fits(r, z, n, es, k, l, t, w, p, Nat.add(Nat.add(13n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs))), a, v => Fl.Val.is_data(v), bs, u, v => rr, d => Fl.Code.data{a, d}, Fi.stuck.fits(z, late, l, t, w, p, Fi.Load(bs), Nat.add(Nat.add(13n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs)), cs, Li.lin([Fi.Cls.r(z), Fi.Cls.o(z), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Fi.Load(bs), na, x], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, Li.Ex.v{3n}}, {==}, {==})), Fi.up(rr, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)), Nat.add(Nat.add(13n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs)), h, Li.lin([By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na, x, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, {==}, {==})),
-    data.new(rr, z, late, n, es, k, l, t, w, p, bs, cs, a, na, x, ha, h))
+  test.one(13n, v => Fl.Val.is_data(v), d => Fl.Code.data{a, d}, rr, z, late, n, es, k, l, t, w, p, bs, u, cs, a, na, x, {==}, h, Ft.data(rr, z, late, n, es, k, l, t, w, p, a, na, Nat.add(x, Fi.Load(bs)), cs, ha, h))
 
 def rfl(+rr: Fa.Flat, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +cs: Fi.Cells(late, l, p), +a: Fl.Atom, +na: Nat, +x: Nat, +ha: En.Near(Ft.Wd(n, es, a), na, l, Fi.Cls.r(z)), +h: Fi.Fits(rr, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)))) ->
   Fi.Fits(Fa.Flat.test(a, v => Fa.Val.is_rfl(v), bs, u, v => rr, d => Fl.Code.rfl{a, d}), z, n, es, k, l, t, w, p, Nat.add(Nat.add(14n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs))):
-  Fk.test.any(r => Fi.Fits(r, z, n, es, k, l, t, w, p, Nat.add(Nat.add(14n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs))), a, v => Fa.Val.is_rfl(v), bs, u, v => rr, d => Fl.Code.rfl{a, d}, Fi.stuck.fits(z, late, l, t, w, p, Fi.Load(bs), Nat.add(Nat.add(14n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs)), cs, Li.lin([Fi.Cls.r(z), Fi.Cls.o(z), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Fi.Load(bs), na, x], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{14n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, Li.Ex.v{3n}}, {==}, {==})), Fi.up(rr, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)), Nat.add(Nat.add(14n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, x))), Fi.Load(bs)), h, Li.lin([By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na, x, Fi.Load(bs)], Nil{}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{14n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, {==}, {==})),
-    rfl.new(rr, z, late, n, es, k, l, t, w, p, bs, cs, a, na, x, ha, h))
+  test.one(14n, v => Fa.Val.is_rfl(v), d => Fl.Code.rfl{a, d}, rr, z, late, n, es, k, l, t, w, p, bs, u, cs, a, na, x, {==}, h, Ft.rfl(rr, z, late, n, es, k, l, t, w, p, a, na, Nat.add(x, Fi.Load(bs)), cs, ha, h))
 
 def open(kk: By.Know, s: Fa.Sym, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +cs: Fi.Cells(late, l, p), hs: En.Know.fits(kk, s, n, es, l, Fi.Cls.r(z)), +d: Cd.Code, +o: Fa.Place, +env: Fa.Env(), +kn: List<&2, By.Know>, +nk: Nat,
   c1: @+ka: By.Know -> @+kb: By.Know -> @+x: Fa.Sym -> @+y: Fa.Sym -> @f: En.Know.fits(ka, x, n, es, l, Fi.Cls.r(z)) -> @g: En.Know.fits(kb, y, n, es, l, Fi.Cls.r(z)) -> Fi.Fits(Fa.Code.flat(d, o, Fa.Env.push(Fa.Env.push(env, x), y), n, bs, u), z, n, es, k, l, t, w, p, Nat.add(By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [ka, kb]), nk, late), Fi.Load(bs))),
   c2: Fi.Fits(Fa.Code.flat(d, o, Fa.Env.push(Fa.Env.push(env, Fa.Sym.atom{Fl.Atom.loc{n}}), Fa.Sym.atom{Fl.Atom.loc{1n+n}}), 2n+n, bs, u), z, 2n+n, Con{Nt.Exp.loc{1n+l}, Con{Nt.Exp.loc{l}, es}}, k, 2n+l, t, w, 0n, Nat.add(By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Know.loc(Fi.Cls.r(z)), By.Know.loc(Fi.Cls.r(z))]), nk, False{}), Fi.Load(bs)))) ->
   Fi.Fits(Fa.Flat.open(s, n, x => y => m => Fa.Code.flat(d, o, Fa.Env.push(Fa.Env.push(env, x), y), m, bs, u)), z, n, es, k, l, t, w, p, Nat.add(By.Open.cost(kk, Fi.Cls.r(z), Fi.Cls.o(z), late, x => y => c => By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [x, y]), nk, c)), Fi.Load(bs))):
-  match kk s:
-    case By.Know.at{+x0} Fa.Sym.atom{Fl.Atom.loc{+i}}:
-      (_, ha) = hs
-      open.new(Fa.Code.flat(d, o, Fa.Env.push(Fa.Env.push(env, Fa.Sym.atom{Fl.Atom.loc{n}}), Fa.Sym.atom{Fl.Atom.loc{1n+n}}), 2n+n, bs, u), z, late, n, es, k, l, t, w, p, bs, cs, Fl.Atom.loc{i}, x0, By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Know.loc(Fi.Cls.r(z)), By.Know.loc(Fi.Cls.r(z))]), nk, False{}), ha, c2)
-    case By.Know.at{_} Fa.Sym.atom{Fl.Atom.imm{_}}:
-      match hs:
-    case By.Know.at{_} Fa.Sym.list{_, _, _}:
-      match hs:
-    case By.Know.list{_, _} Fa.Sym.atom{Fl.Atom.loc{_}}:
-      match hs:
-    case By.Know.list{_, _} Fa.Sym.atom{Fl.Atom.imm{_}}:
-      match hs:
-    case By.Know.list{+ka, +kb} Fa.Sym.list{_, +x0, +y0}:
-      (_, q) = hs
-      (f, g) = q
-      c1(ka, kb, x0, y0, f, g)
-    case By.Know.lab{} Fa.Sym.atom{Fl.Atom.loc{_}}:
-      match hs:
-    case By.Know.lab{} Fa.Sym.atom{Fl.Atom.imm{+v0}}:
-      open.new(Fa.Code.flat(d, o, Fa.Env.push(Fa.Env.push(env, Fa.Sym.atom{Fl.Atom.loc{n}}), Fa.Sym.atom{Fl.Atom.loc{1n+n}}), 2n+n, bs, u), z, late, n, es, k, l, t, w, p, bs, cs, Fl.Atom.imm{v0}, 8n, By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Know.loc(Fi.Cls.r(z)), By.Know.loc(Fi.Cls.r(z))]), nk, False{}), En.lab.imm(v0, hs), c2)
-    case By.Know.lab{} Fa.Sym.list{_, _, _}:
-      match hs:
-    case By.Know.nil{} Fa.Sym.atom{Fl.Atom.loc{_}}:
-      match hs:
-    case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{+v0}}:
-      open.new(Fa.Code.flat(d, o, Fa.Env.push(Fa.Env.push(env, Fa.Sym.atom{Fl.Atom.loc{n}}), Fa.Sym.atom{Fl.Atom.loc{1n+n}}), 2n+n, bs, u), z, late, n, es, k, l, t, w, p, bs, cs, Fl.Atom.imm{v0}, 8n, By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Know.loc(Fi.Cls.r(z)), By.Know.loc(Fi.Cls.r(z))]), nk, False{}), (%Equal.sym(Fl.Val, v0, Fl.Val.nil{}, hs) : {Nat.is_le(En.Imm(_), 8n) == True{} : Bool}; {==} : {Nat.is_le(En.Imm(v0), 8n) == True{} : Bool}), c2)
-    case By.Know.nil{} Fa.Sym.list{_, _, _}:
-      match hs:
-    case By.Know.imm{} Fa.Sym.atom{Fl.Atom.loc{_}}:
-      match hs:
-    case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{+v0}}:
-      open.new(Fa.Code.flat(d, o, Fa.Env.push(Fa.Env.push(env, Fa.Sym.atom{Fl.Atom.loc{n}}), Fa.Sym.atom{Fl.Atom.loc{1n+n}}), 2n+n, bs, u), z, late, n, es, k, l, t, w, p, bs, cs, Fl.Atom.imm{v0}, 8n, By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Know.loc(Fi.Cls.r(z)), By.Know.loc(Fi.Cls.r(z))]), nk, False{}), hs, c2)
-    case By.Know.imm{} Fa.Sym.list{_, _, _}:
-      match hs:
+  +rr = Fa.Code.flat(d, o, Fa.Env.push(Fa.Env.push(env, Fa.Sym.atom{Fl.Atom.loc{n}}), Fa.Sym.atom{Fl.Atom.loc{1n+n}}), 2n+n, bs, u)
+  +cx = By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Know.loc(Fi.Cls.r(z)), By.Know.loc(Fi.Cls.r(z))]), nk, False{})
+  En.know.elim(k0 => s0 => @q1: (@+ka: By.Know -> @+kb: By.Know -> @+x: Fa.Sym -> @+y: Fa.Sym -> @f: En.Know.fits(ka, x, n, es, l, Fi.Cls.r(z)) -> @g: En.Know.fits(kb, y, n, es, l, Fi.Cls.r(z)) -> Fi.Fits(Fa.Code.flat(d, o, Fa.Env.push(Fa.Env.push(env, x), y), n, bs, u), z, n, es, k, l, t, w, p, Nat.add(By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [ka, kb]), nk, late), Fi.Load(bs)))) -> @q2: Fi.Fits(rr, z, 2n+n, Con{Nt.Exp.loc{1n+l}, Con{Nt.Exp.loc{l}, es}}, k, 2n+l, t, w, 0n, Nat.add(cx, Fi.Load(bs))) -> Fi.Fits(Fa.Flat.open(s0, n, x => y => m => Fa.Code.flat(d, o, Fa.Env.push(Fa.Env.push(env, x), y), m, bs, u)), z, n, es, k, l, t, w, p, Nat.add(By.Open.cost(k0, Fi.Cls.r(z), Fi.Cls.o(z), late, x => y => c => By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [x, y]), nk, c)), Fi.Load(bs))), kk, s, n, es, l, Fi.Cls.r(z), hs,
+    +x0 => +i => _ => ha => _ => q2 => open.new(rr, z, late, n, es, k, l, t, w, p, bs, cs, Fl.Atom.loc{i}, x0, cx, ha, q2),
+    +ka => +kb => _ => +x0 => +y0 => _ => _ => f => g => q1 => _ => q1(ka, kb, x0, y0, f, g),
+    +v0 => hb => _ => q2 => open.new(rr, z, late, n, es, k, l, t, w, p, bs, cs, Fl.Atom.imm{v0}, 8n, cx, En.lab.imm(v0, hb), q2),
+    +v0 => hn => _ => q2 => open.new(rr, z, late, n, es, k, l, t, w, p, bs, cs, Fl.Atom.imm{v0}, 8n, cx, (%Equal.sym(Fl.Val, v0, Fl.Val.nil{}, hn) : {Nat.is_le(En.Imm(_), 8n) == True{} : Bool}; {==} : {Nat.is_le(En.Imm(v0), 8n) == True{} : Bool}), q2),
+    +v0 => hi => _ => q2 => open.new(rr, z, late, n, es, k, l, t, w, p, bs, cs, Fl.Atom.imm{v0}, 8n, cx, hi, q2))(c1, c2)
 
 # Pairs and constructors
 # ----------------------
@@ -241,6 +146,7 @@ def split.pick(b: Bool, q: Bool, +d: Fl.Code, +z: Fi.Cls, +n: Nat, +es: List<&2,
       St.pre.fits(Sl.Code.gen(d, Sl.Env{2n+n, Con{Nt.Exp.load{Nt.Exp.loc{l}, 1n}, Con{Nt.Exp.load{Nt.Exp.loc{l}, 0n}, es}}}, k, 1n+l), St.Pre.split{False{}, Ft.Wd(n, es, a), l}, 32n, z, l, 1n+l, t, w, 0n, 0n, s, Nat.add(Nat.add(46n, Nat.mul(5n, Fi.Cls.r(z))), Nat.mul(3n, na)), x, g, Li.lin([l], Nil{}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.mul{32n, Li.Ex.v{0n}}}, Li.Ex.mul{32n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==}), i => Fi.top.first(Sl.Test.first(False{}), Nt.Exp.loc{l}, Sl.Exp.any(), i, 1n+l), i => St.step.split.live(z, l, t, w, Ft.Wd(n, es, a), na, ({==}, K.le.of_zero(Nat.mul(24n, l))), ha, i))
     case False{} True{}:
       St.pre.fits(Sl.Code.gen(d, Sl.Env{2n+n, Con{Nt.Exp.load{Nt.Exp.loc{l}, 1n}, Con{Nt.Exp.load{Nt.Exp.loc{l}, 0n}, es}}}, k, 1n+l), St.Pre.split{True{}, Ft.Wd(n, es, a), l}, 32n, z, l, 1n+l, t, w, 0n, 0n, s, Nat.add(Nat.add(46n, Nat.mul(5n, Fi.Cls.r(z))), Nat.mul(3n, na)), x, g, Li.lin([l], Nil{}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.mul{32n, Li.Ex.v{0n}}}, Li.Ex.mul{32n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==}), i => Fi.top.first(Sl.Test.first(True{}), Nt.Exp.loc{l}, Sl.Exp.any(), i, 1n+l), i => St.step.split.dead(z, l, t, w, Ft.Wd(n, es, a), na, ({==}, K.le.of_zero(Nat.mul(24n, l))), ha, i))
+
 # the components of a pair
 def split(+rr: Fa.Flat, +z: Fi.Cls, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +bs: List<&2, Fl.Block>, +u: Nat, +q: Bool, +a: Fl.Atom, +na: Nat, +x: Nat, +ha: En.Near(Ft.Wd(n, es, a), na, l, Fi.Cls.r(z)), +h: Fi.Fits(rr, z, 2n+n, Con{Nt.Exp.load{Nt.Exp.loc{l}, 1n}, Con{Nt.Exp.load{Nt.Exp.loc{l}, 0n}, es}}, k, 1n+l, t, w, 0n, Nat.add(x, Fi.Load(bs)))) ->
   Fi.Fits(Fa.Flat.apart(a, bs, u, v => Fa.Flat.with(rr, d => Fa.Split.code(q, a, n, d))), z, n, es, k, l, t, w, 0n, Nat.add(Nat.add(Nat.add(46n, Nat.mul(5n, Fi.Cls.r(z))), Nat.add(Nat.mul(3n, na), x)), Fi.Load(bs))):
@@ -311,27 +217,33 @@ def five(z: Fi.Cls) -> {Nat.is_le(Fi.Cls.r(z), 5n) == True{} : Bool}:
     case Fi.Cls.large{}:
       {==}
 
+def pays.none(+r: Nat, +x: Nat, +h: Le(r, 5n)) -> Le(Nat.add(Nat.mul(2n, Nat.add(100n, Nat.mul(3n, r))), x), Nat.add(x, 1000n)):
+  Li.lin([r, x], [Li.Hy{24n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{100n}, Li.Ex.mul{3n, Li.Ex.v{0n}}}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1000n}}, {==}, (h, {==}))
+
+def pays.both(+r: Nat, +x: Nat, +h: Le(r, 5n)) -> Le(Nat.add(Nat.mul(2n, Nat.add(100n, Nat.mul(3n, r))), Nat.add(120n, Nat.mul(18n, r))), Nat.add(x, 1000n)):
+  Li.lin([r, x], [Li.Hy{24n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{100n}, Li.Ex.mul{3n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{120n}, Li.Ex.mul{18n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1000n}}, {==}, (h, {==}))
+
 # x: what the fields cost, when they are not those of an array
 def tree.pays(t: Sl.Tree, u: Sl.Tree, +f: Sl.Fields, +n: Nat, +r: Nat, +h: {Nat.is_le(r, 5n) == True{} : Bool}, g: Tree.sub(t, u)) -> {Nat.is_le(Nat.add(Nat.mul(2n, Ca.Seen(u, r)), Ca.Arm.cost(t, f, n, r)), Nat.add(Ca.Lets(f, n, r), By.Tree.cost(u))) == True{} : Bool}:
   match t u:
     case Sl.Tree.none{} Sl.Tree.none{}:
       Li.lin([r, Ca.Lets(f, n, r)], Nil{}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}, {==}, {==})
     case Sl.Tree.none{} Sl.Tree.leaf{}:
-      Li.lin([r, Ca.Lets(f, n, r)], [Li.Hy{24n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{100n}, Li.Ex.mul{3n, Li.Ex.v{0n}}}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1000n}}, {==}, (h, {==}))
+      pays.none(r, Ca.Lets(f, n, r), h)
     case Sl.Tree.none{} Sl.Tree.node{}:
-      Li.lin([r, Ca.Lets(f, n, r)], [Li.Hy{24n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{100n}, Li.Ex.mul{3n, Li.Ex.v{0n}}}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1000n}}, {==}, (h, {==}))
+      pays.none(r, Ca.Lets(f, n, r), h)
     case Sl.Tree.leaf{} Sl.Tree.none{}:
       match g:
     case Sl.Tree.leaf{} Sl.Tree.leaf{}:
-      Li.lin([r, Ca.Lets(f, n, r)], [Li.Hy{24n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{100n}, Li.Ex.mul{3n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{120n}, Li.Ex.mul{18n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1000n}}, {==}, (h, {==}))
+      pays.both(r, Ca.Lets(f, n, r), h)
     case Sl.Tree.leaf{} Sl.Tree.node{}:
-      Li.lin([r, Ca.Lets(f, n, r)], [Li.Hy{24n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{100n}, Li.Ex.mul{3n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{120n}, Li.Ex.mul{18n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1000n}}, {==}, (h, {==}))
+      pays.both(r, Ca.Lets(f, n, r), h)
     case Sl.Tree.node{} Sl.Tree.none{}:
       match g:
     case Sl.Tree.node{} Sl.Tree.leaf{}:
-      Li.lin([r, Ca.Lets(f, n, r)], [Li.Hy{24n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{100n}, Li.Ex.mul{3n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{120n}, Li.Ex.mul{18n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1000n}}, {==}, (h, {==}))
+      pays.both(r, Ca.Lets(f, n, r), h)
     case Sl.Tree.node{} Sl.Tree.node{}:
-      Li.lin([r, Ca.Lets(f, n, r)], [Li.Hy{24n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{100n}, Li.Ex.mul{3n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{120n}, Li.Ex.mul{18n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1000n}}, {==}, (h, {==}))
+      pays.both(r, Ca.Lets(f, n, r), h)
 
 def ctor.room(+j: List<&2, Word(8n)>, +r: Nat, +z: Fi.Cls, +na: Nat, +x: Nat, +y: Nat, +w: Nat) -> {Nat.is_le(Nat.add(Nat.add(Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.mul(3n, na)), Nat.mul(2n, Ca.Seen(Sl.Tree.named(j), Fi.Cls.r(z)))), Ca.Arm.cost(Sl.Tree.of(j, r), Sl.Fields.of(Nt.Special.of(j)), r, Fi.Cls.r(z))), Nat.add(Nat.add(x, w), y)), Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.add(Nat.mul(3n, na), Nat.add(Nat.add(By.Fields.cost(Nt.Special.of(j), r, Fi.Cls.r(z)), By.Tree.cost(Sl.Tree.named(j))), Nat.add(x, y)))), w)) == True{} : Bool}:
   %Equal.sym(Nat, By.Fields.cost(Nt.Special.of(j), r, Fi.Cls.r(z)), Ca.Lets(Sl.Fields.of(Nt.Special.of(j)), r, Fi.Cls.r(z)), Ca.lets.cost(Nt.Special.of(j), r, Fi.Cls.r(z))) : {Nat.is_le(Nat.add(Nat.add(Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.mul(3n, na)), Nat.mul(2n, Ca.Seen(Sl.Tree.named(j), Fi.Cls.r(z)))), Ca.Arm.cost(Sl.Tree.of(j, r), Sl.Fields.of(Nt.Special.of(j)), r, Fi.Cls.r(z))), Nat.add(Nat.add(x, w), y)), Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.add(Nat.mul(3n, na), Nat.add(Nat.add(_, By.Tree.cost(Sl.Tree.named(j))), Nat.add(x, y)))), w)) == True{} : Bool}

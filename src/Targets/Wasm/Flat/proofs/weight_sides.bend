@@ -8,6 +8,7 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as Kt
+import ../../../../Shared/proofs/list.bend as Ls
 import ../../../../Compiler/Code/impl.bend as Cd
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
@@ -30,20 +31,6 @@ def prw.fixed(k):
 
 def Bools() -> Data:
   List<&2, Bool>
-
-def length.more(ds: Bools(), +d: Bool) -> {List.length(&2, Bool, List.append(&2, Bool, ds, [d])) == 1n+List.length(&2, Bool, ds) : Nat}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{_, +rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bool, List.append(&2, Bool, rest, [d])), 1n+List.length(&2, Bool, rest), length.more(rest, d))
-
-def append.more(ds: Bools(), +d: Bool, +es: Bools()) -> {List.append(&2, Bool, List.append(&2, Bool, ds, [d]), es) == List.append(&2, Bool, ds, Con{d, es}) : Bools()}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{+x, +rest}:
-      Equal.cong(Bools(), Bools(), t => Con{x, t}, List.append(&2, Bool, List.append(&2, Bool, rest, [d]), es), List.append(&2, Bool, rest, Con{d, es}), append.more(rest, d, es))
 
 def zip.nil(ds: Bools()) -> {Fa.Args.zip(ds, Nil{}) == Nil{} : List<&2, Fl.Atom>}:
   match ds:
@@ -100,9 +87,12 @@ def Most.call(+n: Nat) -> Nat:
 def Light(b: Fl.Block, n: Nat) -> Data:
   {Nat.is_le(Lo.Fun.load(Sl.Block.fun(b)), n) == True{} : Bool}
 
+def Step.block(+ds: Bools(), +k: List<&2, Word(8n)>, +d: Bool) -> Fl.Block:
+  Fl.Block{Nt.Fn.value(k, List.length(&2, Bool, ds)), Fl.Way.fun{d}, 1n+List.length(&2, Bool, ds), Fa.Args.code(k, List.append(&2, Bool, ds, [d]), Fa.Vals.atoms(List.length(&2, Bool, ds)), 1n+List.length(&2, Bool, ds))}
+
 # the value of k with the arguments ds, which waits for one of the kind d, and for more after it
 def Step(+ds: Bools(), +k: List<&2, Word(8n)>, +d: Bool) -> Data:
-  Light(Fl.Block{Nt.Fn.value(k, List.length(&2, Bool, ds)), Fl.Way.fun{d}, 1n+List.length(&2, Bool, ds), Fa.Args.code(k, List.append(&2, Bool, ds, [d]), Fa.Vals.atoms(List.length(&2, Bool, ds)), 1n+List.length(&2, Bool, ds))}, Most.step(List.length(&2, Bool, ds)))
+  Light(Step.block(ds, k, d), Most.step(List.length(&2, Bool, ds)))
 
 # the value of k with its first i arguments, which waits for the last one
 def Last(+i: Nat, +k: List<&2, Word(8n)>, +d: Bool) -> Data:
@@ -112,560 +102,152 @@ def Last(+i: Nat, +k: List<&2, Word(8n)>, +d: Bool) -> Data:
 def Call(+ds: Bools(), +k: List<&2, Word(8n)>) -> Data:
   Light(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, List.length(&2, Bool, ds), Fa.Args.code(k, ds, Fa.Atoms.levels(List.length(&2, Bool, ds), 0n), List.length(&2, Bool, ds))}, Most.call(List.length(&2, Bool, ds)))
 
-def step.quick(+ds: Bools(), +k: List<&2, Word(8n)>, +d: Bool, h: {Nat.is_le(7n+Lo.Body.quick(Em.Fun.put(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, List.length(&2, Bool, ds)), Fl.Way.fun{d}, 1n+List.length(&2, Bool, ds), Fa.Args.code(k, List.append(&2, Bool, ds, [d]), Fa.Vals.atoms(List.length(&2, Bool, ds)), 1n+List.length(&2, Bool, ds))}))), Most.step(List.length(&2, Bool, ds))) == True{} : Bool}) -> Step(ds, k, d):
-  Lo.by.quick(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, List.length(&2, Bool, ds)), Fl.Way.fun{d}, 1n+List.length(&2, Bool, ds), Fa.Args.code(k, List.append(&2, Bool, ds, [d]), Fa.Vals.atoms(List.length(&2, Bool, ds)), 1n+List.length(&2, Bool, ds))}), Most.step(List.length(&2, Bool, ds)), h)
+def Step.q(+ds: Bools(), +k: List<&2, Word(8n)>, +d: Bool) -> Data:
+  {Nat.is_le(7n+Lo.Body.quick(Em.Fun.put(Sl.Block.fun(Step.block(ds, k, d)))), Most.step(List.length(&2, Bool, ds))) == True{} : Bool}
+
+def step.q(+ds: Bools(), +k: List<&2, Word(8n)>, d: Bool, ht: Step.q(ds, k, True{}), hf: Step.q(ds, k, False{})) -> Step(ds, k, d):
+  match d:
+    case True{}:
+      Lo.by.quick(Sl.Block.fun(Step.block(ds, k, True{})), Most.step(List.length(&2, Bool, ds)), ht)
+    case False{}:
+      Lo.by.quick(Sl.Block.fun(Step.block(ds, k, False{})), Most.step(List.length(&2, Bool, ds)), hf)
+
+def last.q(+i: Nat, +k: List<&2, Word(8n)>, d: Bool, ht: Last(i, k, True{}), hf: Last(i, k, False{})) -> Last(i, k, d):
+  match d:
+    case True{}:
+      ht
+    case False{}:
+      hf
 
 def call.quick(+ds: Bools(), +k: List<&2, Word(8n)>, h: {Nat.is_le(7n+Lo.Body.quick(Em.Fun.put(Sl.Block.fun(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, List.length(&2, Bool, ds), Fa.Args.code(k, ds, Fa.Atoms.levels(List.length(&2, Bool, ds), 0n), List.length(&2, Bool, ds))}))), Most.call(List.length(&2, Bool, ds))) == True{} : Bool}) -> Call(ds, k):
   Lo.by.quick(Sl.Block.fun(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, List.length(&2, Bool, ds), Fa.Args.code(k, ds, Fa.Atoms.levels(List.length(&2, Bool, ds), 0n), List.length(&2, Bool, ds))}), Most.call(List.length(&2, Bool, ds)), h)
 
-def step0(+k: List<&2, Word(8n)>, +d: Bool) -> Step(Nil{}, k, d):
-  match d:
-    case True{}:
-      step.quick(Nil{}, k, True{}, {==})
-    case False{}:
-      step.quick(Nil{}, k, False{}, {==})
-
-def step1(+k: List<&2, Word(8n)>, +q0: Bool, +d: Bool) -> Step([q0], k, d):
-  match d:
-    case True{}:
-      step.quick([q0], k, True{}, {==})
-    case False{}:
-      step.quick([q0], k, False{}, {==})
-
-def step2(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +d: Bool) -> Step([q0, q1], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1], k, False{}, {==})
-
-def step3(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +d: Bool) -> Step([q0, q1, q2], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2], k, False{}, {==})
-
-def step4(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +d: Bool) -> Step([q0, q1, q2, q3], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3], k, False{}, {==})
-
-def step5(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3, q4], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3, q4], k, False{}, {==})
-
-def step6(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5], k, False{}, {==})
-
-def step7(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6], k, False{}, {==})
-
-def step8(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7], k, False{}, {==})
-
-def step9(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8], k, False{}, {==})
-
-def step10(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9], k, False{}, {==})
-
-def step11(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10], k, False{}, {==})
-
-def step12(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11], k, False{}, {==})
-
-def step13(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12], k, False{}, {==})
-
-def step14(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13], k, False{}, {==})
-
-def step15(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool, +q14: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14], k, False{}, {==})
-
-def step16(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool, +q14: Bool, +q15: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15], k, False{}, {==})
-
-def step17(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool, +q14: Bool, +q15: Bool, +q16: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16], k, d):
-  match d:
-    case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16], k, True{}, {==})
-    case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16], k, False{}, {==})
-
 def step(ds: Bools(), +k: List<&2, Word(8n)>, +d: Bool, few: {Nat.is_le(2n+List.length(&2, Bool, ds), 19n) == True{} : Bool}) -> Step(ds, k, d):
   match ds:
     case Nil{}:
-      step0(k, d)
-    case Con{+q0, r0}:
-      match r0:
-        case Nil{}:
-          step1(k, q0, d)
-        case Con{+q1, r1}:
-          match r1:
-            case Nil{}:
-              step2(k, q0, q1, d)
-            case Con{+q2, r2}:
-              match r2:
-                case Nil{}:
-                  step3(k, q0, q1, q2, d)
-                case Con{+q3, r3}:
-                  match r3:
-                    case Nil{}:
-                      step4(k, q0, q1, q2, q3, d)
-                    case Con{+q4, r4}:
-                      match r4:
-                        case Nil{}:
-                          step5(k, q0, q1, q2, q3, q4, d)
-                        case Con{+q5, r5}:
-                          match r5:
-                            case Nil{}:
-                              step6(k, q0, q1, q2, q3, q4, q5, d)
-                            case Con{+q6, r6}:
-                              match r6:
-                                case Nil{}:
-                                  step7(k, q0, q1, q2, q3, q4, q5, q6, d)
-                                case Con{+q7, r7}:
-                                  match r7:
-                                    case Nil{}:
-                                      step8(k, q0, q1, q2, q3, q4, q5, q6, q7, d)
-                                    case Con{+q8, r8}:
-                                      match r8:
-                                        case Nil{}:
-                                          step9(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, d)
-                                        case Con{+q9, r9}:
-                                          match r9:
-                                            case Nil{}:
-                                              step10(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, d)
-                                            case Con{+q10, r10}:
-                                              match r10:
-                                                case Nil{}:
-                                                  step11(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, d)
-                                                case Con{+q11, r11}:
-                                                  match r11:
-                                                    case Nil{}:
-                                                      step12(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, d)
-                                                    case Con{+q12, r12}:
-                                                      match r12:
-                                                        case Nil{}:
-                                                          step13(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, d)
-                                                        case Con{+q13, r13}:
-                                                          match r13:
-                                                            case Nil{}:
-                                                              step14(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, d)
-                                                            case Con{+q14, r14}:
-                                                              match r14:
-                                                                case Nil{}:
-                                                                  step15(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, d)
-                                                                case Con{+q15, r15}:
-                                                                  match r15:
-                                                                    case Nil{}:
-                                                                      step16(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, d)
-                                                                    case Con{+q16, r16}:
-                                                                      match r16:
-                                                                        case Nil{}:
-                                                                          step17(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, d)
-                                                                        case Con{+q17, +r17}:
-                                                                          Kt.ff(Step(Con{q0, Con{q1, Con{q2, Con{q3, Con{q4, Con{q5, Con{q6, Con{q7, Con{q8, Con{q9, Con{q10, Con{q11, Con{q12, Con{q13, Con{q14, Con{q15, Con{q16, Con{q17, r17}}}}}}}}}}}}}}}}}}, k, d), few)
-
-def last0(+k: List<&2, Word(8n)>, +d: Bool) -> Last(0n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last1(+k: List<&2, Word(8n)>, +d: Bool) -> Last(1n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last2(+k: List<&2, Word(8n)>, +d: Bool) -> Last(2n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last3(+k: List<&2, Word(8n)>, +d: Bool) -> Last(3n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last4(+k: List<&2, Word(8n)>, +d: Bool) -> Last(4n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last5(+k: List<&2, Word(8n)>, +d: Bool) -> Last(5n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last6(+k: List<&2, Word(8n)>, +d: Bool) -> Last(6n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last7(+k: List<&2, Word(8n)>, +d: Bool) -> Last(7n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last8(+k: List<&2, Word(8n)>, +d: Bool) -> Last(8n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last9(+k: List<&2, Word(8n)>, +d: Bool) -> Last(9n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last10(+k: List<&2, Word(8n)>, +d: Bool) -> Last(10n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last11(+k: List<&2, Word(8n)>, +d: Bool) -> Last(11n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last12(+k: List<&2, Word(8n)>, +d: Bool) -> Last(12n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last13(+k: List<&2, Word(8n)>, +d: Bool) -> Last(13n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last14(+k: List<&2, Word(8n)>, +d: Bool) -> Last(14n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last15(+k: List<&2, Word(8n)>, +d: Bool) -> Last(15n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last16(+k: List<&2, Word(8n)>, +d: Bool) -> Last(16n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last17(+k: List<&2, Word(8n)>, +d: Bool) -> Last(17n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last18(+k: List<&2, Word(8n)>, +d: Bool) -> Last(18n, k, d):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+      step.q(Nil{}, k, d, {==}, {==})
+    case Con{+q0, Nil{}}:
+      step.q([q0], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Nil{}}}:
+      step.q([q0, q1], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Nil{}}}}:
+      step.q([q0, q1, q2], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Nil{}}}}}:
+      step.q([q0, q1, q2, q3], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Nil{}}}}}}:
+      step.q([q0, q1, q2, q3, q4], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Nil{}}}}}}}:
+      step.q([q0, q1, q2, q3, q4, q5], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Nil{}}}}}}}}:
+      step.q([q0, q1, q2, q3, q4, q5, q6], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Nil{}}}}}}}}}:
+      step.q([q0, q1, q2, q3, q4, q5, q6, q7], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Nil{}}}}}}}}}}:
+      step.q([q0, q1, q2, q3, q4, q5, q6, q7, q8], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Nil{}}}}}}}}}}}:
+      step.q([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Nil{}}}}}}}}}}}}:
+      step.q([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Nil{}}}}}}}}}}}}}:
+      step.q([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Nil{}}}}}}}}}}}}}}:
+      step.q([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Con{+q13, Nil{}}}}}}}}}}}}}}}:
+      step.q([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Con{+q13, Con{+q14, Nil{}}}}}}}}}}}}}}}}:
+      step.q([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Con{+q13, Con{+q14, Con{+q15, Nil{}}}}}}}}}}}}}}}}}:
+      step.q([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Con{+q13, Con{+q14, Con{+q15, Con{+q16, Nil{}}}}}}}}}}}}}}}}}}:
+      step.q([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16], k, d, {==}, {==})
+    case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Con{+q13, Con{+q14, Con{+q15, Con{+q16, Con{+q17, +r17}}}}}}}}}}}}}}}}}}:
+      Kt.ff(Step(Con{q0, Con{q1, Con{q2, Con{q3, Con{q4, Con{q5, Con{q6, Con{q7, Con{q8, Con{q9, Con{q10, Con{q11, Con{q12, Con{q13, Con{q14, Con{q15, Con{q16, Con{q17, r17}}}}}}}}}}}}}}}}}}, k, d), few)
 
 def last(i: Nat, +k: List<&2, Word(8n)>, +d: Bool, few: {Nat.is_le(1n+i, 19n) == True{} : Bool}) -> Last(i, k, d):
   match i:
     case 0n:
-      last0(k, d)
-    case 1n+r0:
-      match r0:
-        case 0n:
-          last1(k, d)
-        case 1n+r1:
-          match r1:
-            case 0n:
-              last2(k, d)
-            case 1n+r2:
-              match r2:
-                case 0n:
-                  last3(k, d)
-                case 1n+r3:
-                  match r3:
-                    case 0n:
-                      last4(k, d)
-                    case 1n+r4:
-                      match r4:
-                        case 0n:
-                          last5(k, d)
-                        case 1n+r5:
-                          match r5:
-                            case 0n:
-                              last6(k, d)
-                            case 1n+r6:
-                              match r6:
-                                case 0n:
-                                  last7(k, d)
-                                case 1n+r7:
-                                  match r7:
-                                    case 0n:
-                                      last8(k, d)
-                                    case 1n+r8:
-                                      match r8:
-                                        case 0n:
-                                          last9(k, d)
-                                        case 1n+r9:
-                                          match r9:
-                                            case 0n:
-                                              last10(k, d)
-                                            case 1n+r10:
-                                              match r10:
-                                                case 0n:
-                                                  last11(k, d)
-                                                case 1n+r11:
-                                                  match r11:
-                                                    case 0n:
-                                                      last12(k, d)
-                                                    case 1n+r12:
-                                                      match r12:
-                                                        case 0n:
-                                                          last13(k, d)
-                                                        case 1n+r13:
-                                                          match r13:
-                                                            case 0n:
-                                                              last14(k, d)
-                                                            case 1n+r14:
-                                                              match r14:
-                                                                case 0n:
-                                                                  last15(k, d)
-                                                                case 1n+r15:
-                                                                  match r15:
-                                                                    case 0n:
-                                                                      last16(k, d)
-                                                                    case 1n+r16:
-                                                                      match r16:
-                                                                        case 0n:
-                                                                          last17(k, d)
-                                                                        case 1n+r17:
-                                                                          match r17:
-                                                                            case 0n:
-                                                                              last18(k, d)
-                                                                            case 1n++r18:
-                                                                              Kt.ff(Last(19n+r18, k, d), few)
-
-def call1(+k: List<&2, Word(8n)>, +q0: Bool) -> Call([q0], k):
-  call.quick([q0], k, {==})
-
-def call2(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool) -> Call([q0, q1], k):
-  call.quick([q0, q1], k, {==})
-
-def call3(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool) -> Call([q0, q1, q2], k):
-  call.quick([q0, q1, q2], k, {==})
-
-def call4(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool) -> Call([q0, q1, q2, q3], k):
-  call.quick([q0, q1, q2, q3], k, {==})
-
-def call5(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool) -> Call([q0, q1, q2, q3, q4], k):
-  call.quick([q0, q1, q2, q3, q4], k, {==})
-
-def call6(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool) -> Call([q0, q1, q2, q3, q4, q5], k):
-  call.quick([q0, q1, q2, q3, q4, q5], k, {==})
-
-def call7(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool) -> Call([q0, q1, q2, q3, q4, q5, q6], k):
-  call.quick([q0, q1, q2, q3, q4, q5, q6], k, {==})
-
-def call8(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool) -> Call([q0, q1, q2, q3, q4, q5, q6, q7], k):
-  call.quick([q0, q1, q2, q3, q4, q5, q6, q7], k, {==})
-
-def call9(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool) -> Call([q0, q1, q2, q3, q4, q5, q6, q7, q8], k):
-  call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8], k, {==})
-
-def call10(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool) -> Call([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9], k):
-  call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9], k, {==})
-
-def call11(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool) -> Call([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10], k):
-  call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10], k, {==})
-
-def call12(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool) -> Call([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11], k):
-  call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11], k, {==})
-
-def call13(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool) -> Call([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12], k):
-  call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12], k, {==})
-
-def call14(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool) -> Call([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13], k):
-  call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13], k, {==})
-
-def call15(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool, +q14: Bool) -> Call([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14], k):
-  call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14], k, {==})
-
-def call16(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool, +q14: Bool, +q15: Bool) -> Call([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15], k):
-  call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15], k, {==})
-
-def call17(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool, +q14: Bool, +q15: Bool, +q16: Bool) -> Call([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16], k):
-  call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16], k, {==})
-
-def call18(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool, +q14: Bool, +q15: Bool, +q16: Bool, +q17: Bool) -> Call([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17], k):
-  call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17], k, {==})
-
-def call19(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool, +q14: Bool, +q15: Bool, +q16: Bool, +q17: Bool, +q18: Bool) -> Call([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18], k):
-  call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18], k, {==})
+      last.q(0n, k, d, {==}, {==})
+    case 1n:
+      last.q(1n, k, d, {==}, {==})
+    case 2n:
+      last.q(2n, k, d, {==}, {==})
+    case 3n:
+      last.q(3n, k, d, {==}, {==})
+    case 4n:
+      last.q(4n, k, d, {==}, {==})
+    case 5n:
+      last.q(5n, k, d, {==}, {==})
+    case 6n:
+      last.q(6n, k, d, {==}, {==})
+    case 7n:
+      last.q(7n, k, d, {==}, {==})
+    case 8n:
+      last.q(8n, k, d, {==}, {==})
+    case 9n:
+      last.q(9n, k, d, {==}, {==})
+    case 10n:
+      last.q(10n, k, d, {==}, {==})
+    case 11n:
+      last.q(11n, k, d, {==}, {==})
+    case 12n:
+      last.q(12n, k, d, {==}, {==})
+    case 13n:
+      last.q(13n, k, d, {==}, {==})
+    case 14n:
+      last.q(14n, k, d, {==}, {==})
+    case 15n:
+      last.q(15n, k, d, {==}, {==})
+    case 16n:
+      last.q(16n, k, d, {==}, {==})
+    case 17n:
+      last.q(17n, k, d, {==}, {==})
+    case 18n:
+      last.q(18n, k, d, {==}, {==})
+    case 19n++r:
+      Kt.ff(Last(19n+r, k, d), few)
 
 def call(ds: Bools(), +q0: Bool, +k: List<&2, Word(8n)>, few: {Nat.is_le(List.length(&2, Bool, ds), 18n) == True{} : Bool}) -> Call(Con{q0, ds}, k):
   match ds:
     case Nil{}:
-      call1(k, q0)
-    case Con{+q1, r0}:
-      match r0:
-        case Nil{}:
-          call2(k, q0, q1)
-        case Con{+q2, r1}:
-          match r1:
-            case Nil{}:
-              call3(k, q0, q1, q2)
-            case Con{+q3, r2}:
-              match r2:
-                case Nil{}:
-                  call4(k, q0, q1, q2, q3)
-                case Con{+q4, r3}:
-                  match r3:
-                    case Nil{}:
-                      call5(k, q0, q1, q2, q3, q4)
-                    case Con{+q5, r4}:
-                      match r4:
-                        case Nil{}:
-                          call6(k, q0, q1, q2, q3, q4, q5)
-                        case Con{+q6, r5}:
-                          match r5:
-                            case Nil{}:
-                              call7(k, q0, q1, q2, q3, q4, q5, q6)
-                            case Con{+q7, r6}:
-                              match r6:
-                                case Nil{}:
-                                  call8(k, q0, q1, q2, q3, q4, q5, q6, q7)
-                                case Con{+q8, r7}:
-                                  match r7:
-                                    case Nil{}:
-                                      call9(k, q0, q1, q2, q3, q4, q5, q6, q7, q8)
-                                    case Con{+q9, r8}:
-                                      match r8:
-                                        case Nil{}:
-                                          call10(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9)
-                                        case Con{+q10, r9}:
-                                          match r9:
-                                            case Nil{}:
-                                              call11(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10)
-                                            case Con{+q11, r10}:
-                                              match r10:
-                                                case Nil{}:
-                                                  call12(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11)
-                                                case Con{+q12, r11}:
-                                                  match r11:
-                                                    case Nil{}:
-                                                      call13(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12)
-                                                    case Con{+q13, r12}:
-                                                      match r12:
-                                                        case Nil{}:
-                                                          call14(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13)
-                                                        case Con{+q14, r13}:
-                                                          match r13:
-                                                            case Nil{}:
-                                                              call15(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14)
-                                                            case Con{+q15, r14}:
-                                                              match r14:
-                                                                case Nil{}:
-                                                                  call16(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15)
-                                                                case Con{+q16, r15}:
-                                                                  match r15:
-                                                                    case Nil{}:
-                                                                      call17(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16)
-                                                                    case Con{+q17, r16}:
-                                                                      match r16:
-                                                                        case Nil{}:
-                                                                          call18(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17)
-                                                                        case Con{+q18, r17}:
-                                                                          match r17:
-                                                                            case Nil{}:
-                                                                              call19(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18)
-                                                                            case Con{+q19, +r18}:
-                                                                              Kt.ff(Call(Con{q0, Con{q1, Con{q2, Con{q3, Con{q4, Con{q5, Con{q6, Con{q7, Con{q8, Con{q9, Con{q10, Con{q11, Con{q12, Con{q13, Con{q14, Con{q15, Con{q16, Con{q17, Con{q18, Con{q19, r18}}}}}}}}}}}}}}}}}}}}, k), few)
+      call.quick([q0], k, {==})
+    case Con{+q1, Nil{}}:
+      call.quick([q0, q1], k, {==})
+    case Con{+q1, Con{+q2, Nil{}}}:
+      call.quick([q0, q1, q2], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Nil{}}}}:
+      call.quick([q0, q1, q2, q3], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Nil{}}}}}:
+      call.quick([q0, q1, q2, q3, q4], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Nil{}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Nil{}}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5, q6], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Nil{}}}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5, q6, q7], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Nil{}}}}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Nil{}}}}}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Nil{}}}}}}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Nil{}}}}}}}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Nil{}}}}}}}}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Con{+q13, Nil{}}}}}}}}}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Con{+q13, Con{+q14, Nil{}}}}}}}}}}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Con{+q13, Con{+q14, Con{+q15, Nil{}}}}}}}}}}}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Con{+q13, Con{+q14, Con{+q15, Con{+q16, Nil{}}}}}}}}}}}}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Con{+q13, Con{+q14, Con{+q15, Con{+q16, Con{+q17, Nil{}}}}}}}}}}}}}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Con{+q13, Con{+q14, Con{+q15, Con{+q16, Con{+q17, Con{+q18, Nil{}}}}}}}}}}}}}}}}}}}:
+      call.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18], k, {==})
+    case Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Con{+q13, Con{+q14, Con{+q15, Con{+q16, Con{+q17, Con{+q18, Con{+q19, +r18}}}}}}}}}}}}}}}}}}}:
+      Kt.ff(Call(Con{q0, Con{q1, Con{q2, Con{q3, Con{q4, Con{q5, Con{q6, Con{q7, Con{q8, Con{q9, Con{q10, Con{q11, Con{q12, Con{q13, Con{q14, Con{q15, Con{q16, Con{q17, Con{q18, Con{q19, r18}}}}}}}}}}}}}}}}}}}}, k), few)
 
 # The sides
 # ---------
@@ -707,8 +289,8 @@ def vals(rest: Bools(), +ds: Bools(), +i: Nat, +all: Bools(), +k: List<&2, Word(
     case Con{+d, +es}:
       le.both(Lo.Fun.load(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Val.code(Fa.Bools.is_nil(es), k, i, all)})), One.most(List.length(&2, Bool, es), i), Lo.Sum(Fa.Vals.blocks(es, k, 1n+i, all)), Vals.most(List.length(&2, Bool, es), 1n+i),
         val(es, ds, d, i, all, k, ei, ea, few),
-        vals(es, List.append(&2, Bool, ds, [d]), 1n+i, all, k, Equal.trans(Nat, List.length(&2, Bool, List.append(&2, Bool, ds, [d])), 1n+List.length(&2, Bool, ds), 1n+i, length.more(ds, d), Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bool, ds), i, ei)),
-          Equal.trans(Bools(), List.append(&2, Bool, List.append(&2, Bool, ds, [d]), es), List.append(&2, Bool, ds, Con{d, es}), all, append.more(ds, d, es), ea),
+        vals(es, List.append(&2, Bool, ds, [d]), 1n+i, all, k, Equal.trans(Nat, List.length(&2, Bool, List.append(&2, Bool, ds, [d])), 1n+List.length(&2, Bool, ds), 1n+i, Ls.len.snoc(Bool, ds, d), Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bool, ds), i, ei)),
+          Equal.trans(Bools(), List.append(&2, Bool, List.append(&2, Bool, ds, [d]), es), List.append(&2, Bool, ds, Con{d, es}), all, Kt.app.assoc(Bool, ds, [d], es), ea),
           (%Equal.sym(Nat, Nat.add(List.length(&2, Bool, es), 1n+i), 1n+Nat.add(List.length(&2, Bool, es), i), Kt.add.succ(List.length(&2, Bool, es), i)) : {Nat.is_le(_, 19n) == True{} : Bool}; few)))
 
 # both sides with 1 + l arguments stay below the bound of the law
@@ -719,80 +301,44 @@ def fits(l: Nat, few: {Nat.is_le(l, 18n) == True{} : Bool}) -> Fits(l):
   match l:
     case 0n:
       {==}
-    case 1n+r0:
-      match r0:
-        case 0n:
-          {==}
-        case 1n+r1:
-          match r1:
-            case 0n:
-              {==}
-            case 1n+r2:
-              match r2:
-                case 0n:
-                  {==}
-                case 1n+r3:
-                  match r3:
-                    case 0n:
-                      {==}
-                    case 1n+r4:
-                      match r4:
-                        case 0n:
-                          {==}
-                        case 1n+r5:
-                          match r5:
-                            case 0n:
-                              {==}
-                            case 1n+r6:
-                              match r6:
-                                case 0n:
-                                  {==}
-                                case 1n+r7:
-                                  match r7:
-                                    case 0n:
-                                      {==}
-                                    case 1n+r8:
-                                      match r8:
-                                        case 0n:
-                                          {==}
-                                        case 1n+r9:
-                                          match r9:
-                                            case 0n:
-                                              {==}
-                                            case 1n+r10:
-                                              match r10:
-                                                case 0n:
-                                                  {==}
-                                                case 1n+r11:
-                                                  match r11:
-                                                    case 0n:
-                                                      {==}
-                                                    case 1n+r12:
-                                                      match r12:
-                                                        case 0n:
-                                                          {==}
-                                                        case 1n+r13:
-                                                          match r13:
-                                                            case 0n:
-                                                              {==}
-                                                            case 1n+r14:
-                                                              match r14:
-                                                                case 0n:
-                                                                  {==}
-                                                                case 1n+r15:
-                                                                  match r15:
-                                                                    case 0n:
-                                                                      {==}
-                                                                    case 1n+r16:
-                                                                      match r16:
-                                                                        case 0n:
-                                                                          {==}
-                                                                        case 1n+r17:
-                                                                          match r17:
-                                                                            case 0n:
-                                                                              {==}
-                                                                            case 1n++r18:
-                                                                              Kt.ff(Fits(19n+r18), few)
+    case 1n:
+      {==}
+    case 2n:
+      {==}
+    case 3n:
+      {==}
+    case 4n:
+      {==}
+    case 5n:
+      {==}
+    case 6n:
+      {==}
+    case 7n:
+      {==}
+    case 8n:
+      {==}
+    case 9n:
+      {==}
+    case 10n:
+      {==}
+    case 11n:
+      {==}
+    case 12n:
+      {==}
+    case 13n:
+      {==}
+    case 14n:
+      {==}
+    case 15n:
+      {==}
+    case 16n:
+      {==}
+    case 17n:
+      {==}
+    case 18n:
+      {==}
+    case 19n++r:
+      Kt.ff(Fits(19n+r), few)
 
 # LAW
 def prw.sides(ns, k, dead, c, q, qs, few):
