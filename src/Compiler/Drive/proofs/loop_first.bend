@@ -6,6 +6,7 @@
 # of K, where the def is called.
 
 import Base
+import ../../../Shared/tree.bend as Tr
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
@@ -144,7 +145,7 @@ def block.vals(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +ks: Dr.Kinds(), +u:
   tests.runs(ks, 0n, Fl.Code.jump{fu(k, v), Dr.Levels.of(F.len(ds), 0n)}, Fl.Code.jump{fu(k, u), Dr.Levels.of(F.len(ds), 0n)}, p, x, n, q, env, fs, F.len(ds), ys, dy, t, l,
     (%Equal.sym(Nat, Nat.add(List.length(&2, Maybe<&2, Nt.Num>, ks), 0n), List.length(&2, Maybe<&2, Nt.Num>, ks), K.add_zero(List.length(&2, Maybe<&2, Nt.Num>, ks))) : Ki.Le(_, F.len(ds)); %Equal.sym(Nat, List.length(&2, Maybe<&2, Nt.Num>, ks), F.len(ds), lk) : Ki.Le(_, F.len(ds)); Ki.le.refl(F.len(ds))),
     goes.runs(k, v, Dr.Body.args{k, l0}, Dr.Tab.args(F.len(ds)), True{}, p, x, n, q, env, fs, kf, ov, be, Lp.body.place(k, ds, Dr.Tab.args(F.len(ds)), True{}, x, n, env, ys, kf, dy, s, t, Lp.plain.names(ds, E, env, ys, dy, s), k0, m), lt.less(q, lt), Dr.Levels.of(F.len(ds), 0n), a),
-    h => goes.runs(k, u, Dr.Body.args{k, l0}, Dr.Tab.kinds(ks, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}), False{}, p, x, n, q, env, fs, kf, ou, be, Lp.body.place(k, ds, Dr.Tab.kinds(ks, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}), False{}, x, n, env, ys, kf, dy, s, t, Lp.kinds.names(ks, ds, E, env, ys, dy, s, h, lk), k0, m), lt, Dr.Levels.of(F.len(ds), 0n), a))
+    h => goes.runs(k, u, Dr.Body.args{k, l0}, Dr.Tab.kinds(ks, Dr.Tab{Tr.Tree.none{}, 0n, 0n}), False{}, p, x, n, q, env, fs, kf, ou, be, Lp.body.place(k, ds, Dr.Tab.kinds(ks, Dr.Tab{Tr.Tree.none{}, 0n, 0n}), False{}, x, n, env, ys, kf, dy, s, t, Lp.kinds.names(ks, ds, E, env, ys, dy, s, h, lk), k0, m), lt, Dr.Levels.of(F.len(ds), 0n), a))
 
 # K is at the start of the def's code there, and held the list of the arguments
 def held.at(+c: Cd.Code, +x: R.Cx, -n: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, e: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c, Sy.one(xs), kf}} : Cd.Step}, h: R.Held(x, n, 4n, R.Step.size(R.Cx.at(x, n)))) -> R.Held(x, n, 4n, R.Gives(Sy.one(xs), kf)):

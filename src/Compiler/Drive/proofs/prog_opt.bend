@@ -6,6 +6,7 @@
 # blocks have the names of their places, and each jump goes where it may (prog_land.bend).
 
 import Base
+import ../../../Shared/tree.bend as Tr
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
@@ -423,7 +424,7 @@ def entry.drive(r: Dr.Driven, -b: Dr.Body, +t2: Dr.Tab, -sl: Bool, +o: Nt.Home, 
 
 # the block that starts a def takes the arguments of its calls
 def entry.vals(+ds: List<&2, Bool>) -> {Dr.Tab.vals(Dr.Tab.args(List.length(&2, Bool, ds))) == List.length(&2, Bool, ds) : Nat}:
-  Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.args(List.length(&2, Bool, ds))), Nat.add(List.length(&2, Bool, ds), 0n), List.length(&2, Bool, ds), news.vals(List.length(&2, Bool, ds), Dr.Tab{Dr.Ix.tip{}, 0n, 0n}, Dr.Sort.any{}, None{}), Kt.add_zero(List.length(&2, Bool, ds)))
+  Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.args(List.length(&2, Bool, ds))), Nat.add(List.length(&2, Bool, ds), 0n), List.length(&2, Bool, ds), news.vals(List.length(&2, Bool, ds), Dr.Tab{Tr.Tree.none{}, 0n, 0n}, Dr.Sort.any{}, None{}), Kt.add_zero(List.length(&2, Bool, ds)))
 
 def levels.takes(-b: Dr.Body, +t2: Dr.Tab, -sl: Bool) -> R.True(Dr.Tpl.takes(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, Dr.Levels.of(Dr.Tab.vals(t2), 0n))):
   %Equal.sym(Nat, List.length(&2, Fl.Atom, Dr.Levels.of(Dr.Tab.vals(t2), 0n)), Dr.Tab.vals(t2), J.levels.length(Dr.Tab.vals(t2), 0n)) : R.True(Nat.is_eq(_, Dr.Tab.vals(t2)))
@@ -471,8 +472,8 @@ def takes.vals(-b: Dr.Body, +t2: Dr.Tab, -sl: Bool, +n: Nat, e: {Dr.Tab.vals(t2)
 
 # the block of a loop that knows the kinds ks, one for each of the n arguments
 def tpl.takes.n(-k: List<&2, Word(8n)>, -as: List<&2, Bool>, +ks: Dr.Kinds(), +n: Nat, e: {List.length(&2, Maybe<&2, Nt.Num>, ks) == n : Nat}) -> R.True(Dr.Tpl.takes(Dr.Loop.tpl(k, as, ks), Dr.Levels.of(n, 0n))):
-  takes.vals(Dr.Body.args{k, Dr.Args.zip(as, Dr.Sym.nams(List.length(&2, Bool, as), 0n))}, Dr.Tab.kinds(ks, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}), False{}, n,
-    Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.kinds(ks, Dr.Tab{Dr.Ix.tip{}, 0n, 0n})), Nat.add(List.length(&2, Maybe<&2, Nt.Num>, ks), 0n), n, kinds.vals(ks, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}), Equal.trans(Nat, Nat.add(List.length(&2, Maybe<&2, Nt.Num>, ks), 0n), List.length(&2, Maybe<&2, Nt.Num>, ks), n, Kt.add_zero(List.length(&2, Maybe<&2, Nt.Num>, ks)), e)))
+  takes.vals(Dr.Body.args{k, Dr.Args.zip(as, Dr.Sym.nams(List.length(&2, Bool, as), 0n))}, Dr.Tab.kinds(ks, Dr.Tab{Tr.Tree.none{}, 0n, 0n}), False{}, n,
+    Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.kinds(ks, Dr.Tab{Tr.Tree.none{}, 0n, 0n})), Nat.add(List.length(&2, Maybe<&2, Nt.Num>, ks), 0n), n, kinds.vals(ks, Dr.Tab{Tr.Tree.none{}, 0n, 0n}), Equal.trans(Nat, Nat.add(List.length(&2, Maybe<&2, Nt.Num>, ks), 0n), List.length(&2, Maybe<&2, Nt.Num>, ks), n, Kt.add_zero(List.length(&2, Maybe<&2, Nt.Num>, ks)), e)))
 
 def loop.block(r2: Dr.Placed, +u: Nat, +k: List<&2, Word(8n)>, +as: List<&2, Bool>, +ks: Dr.Kinds(), +o: Nt.Home, -d: Cd.Def, -ns: Dr.Infos, -h: Dr.Chooser, -t0: Dr.Tpl, +w1: Dr.World, +e: {List.length(&2, Maybe<&2, Nt.Num>, ks) == List.length(&2, Bool, as) : Nat},
   +eu: {W.Todos.find(W.World.todos(w1), u) == Some{Dr.Loop.tpl(k, as, ks)} : Maybe<&2, Dr.Tpl>}, p: F.Placed.fits(r2, Dr.Loop.plain(k, as), t0, 1n, w1)) -> First.good(Dr.Loop.block(r2, u, ks, Dr.Ctx{o, d, ns}, List.length(&2, Bool, as), h), Dr.Ctx{o, d, ns}, t0, 1n, o):

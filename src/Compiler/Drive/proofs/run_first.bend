@@ -5,6 +5,7 @@
 # of a def that takes a list: here are their blocks, for the optimizer and for Flat.
 
 import Base
+import ../../../Shared/tree.bend as Tr
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
@@ -109,7 +110,7 @@ def vals.at(xs: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, 
       vals.at(rest, k, 1n+i, all, j2, d, e)
 
 def args.vals(+n: Nat) -> {Dr.Tab.vals(Dr.Tab.args(n)) == n : Nat}:
-  Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.args(n)), Nat.add(n, 0n), n, O.news.vals(n, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}, Dr.Sort.any{}, None{}), T.add.zero(n))
+  Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.args(n)), Nat.add(n, 0n), n, O.news.vals(n, Dr.Tab{Tr.Tree.none{}, 0n, 0n}, Dr.Sort.any{}, None{}), T.add.zero(n))
 
 # its template: the def k waits for the argument u
 def part.at(m: Maybe<&2, Bool>, +xs: List<&2, Bool>, +k: List<&2, Word(8n)>, +u: Nat, +t: Dr.Tpl, +g: {List.get(&2, Bool, xs, u) == m : Maybe<&2, Bool>}, e: {D.Value.tpl.of(m, k, u, xs) == Some{t} : Maybe<&2, Dr.Tpl>}) -> There(Fa.Vals.blocks(xs, k, 0n, xs), Nt.Fn.value(k, u), t):

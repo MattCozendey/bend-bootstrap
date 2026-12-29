@@ -5,6 +5,8 @@
 # when a value becomes known; and when the table gets one more name.
 
 import Base
+import ../../../Shared/tree.bend as Tr
+import ../../../Shared/tree_nat.bend as Tn
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
@@ -17,7 +19,7 @@ import ./tab_kit.bend as K
 import ./tab_less.bend as L
 import ./tab_names.bend as N
 import ./tab_view.bend as Tv
-import ./tab_ix.bend as Ti
+import ../../../Shared/proofs/tree_nat.bend as Ti
 import ../../../Shared/proofs/kit.bend as Wk
 
 # What a block gets
@@ -554,16 +556,16 @@ def hole.loc(hole: Bool, n: Nat, so: Dr.Sort, -up: Maybe<&2, Nat>, es: List<&2, 
       h
 
 # how many names there are, and what they stand for
-def tab.length(-es: Dr.Ix, -m: Nat, -n: Nat, -hole: Bool, -kd: List<&2, Cd.Def>, -us: Fl.Val, -ys: Cd.Val, -p: D.Rho(), h: TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p)) -> {m == D.Rho.length(p) : Nat}:
+def tab.length(-es: Tr.Tree<Maybe<&2, Dr.Ent>>, -m: Nat, -n: Nat, -hole: Bool, -kd: List<&2, Cd.Def>, -us: Fl.Val, -ys: Cd.Val, -p: D.Rho(), h: TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p)) -> {m == D.Rho.length(p) : Nat}:
   ((_, (e, _)), _) = h
   e
 
-def tab.eval(-es: Dr.Ix, -m: Nat, -n: Nat, -hole: Bool, -kd: List<&2, Cd.Def>, -us: Fl.Val, -ys: Cd.Val, -p: D.Rho(), h: TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p)) -> {p == D.Ents.eval(kd, D.Ix.list(es, m), Stand(hole, ys)) : D.Rho()}:
+def tab.eval(-es: Tr.Tree<Maybe<&2, Dr.Ent>>, -m: Nat, -n: Nat, -hole: Bool, -kd: List<&2, Cd.Def>, -us: Fl.Val, -ys: Cd.Val, -p: D.Rho(), h: TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p)) -> {p == D.Ents.eval(kd, D.Ix.list(es, m), Stand(hole, ys)) : D.Rho()}:
   ((e, _), _) = h
   e
 
 # a name that is not built: its node makes y of the names before it. es: the list of the trie ix, and right whether it is right
-def none.list(+es: List<&2, Dr.Ent>, +ix: Dr.Ix, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, -us: Fl.Val, +ys: Cd.Val, +p: D.Rho(), +nd: Dr.Node, +so: Dr.Sort, +y: Cd.Val, h: TabIs.of(es, D.Ents.are_right(ix, m, n), m, n, hole, kd, us, ys, p), g: R.Is(D.Node.den(kd, p, nd), y)) ->
+def none.list(+es: List<&2, Dr.Ent>, +ix: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, -us: Fl.Val, +ys: Cd.Val, +p: D.Rho(), +nd: Dr.Node, +so: Dr.Sort, +y: Cd.Val, h: TabIs.of(es, D.Ents.are_right(ix, m, n), m, n, hole, kd, us, ys, p), g: R.Is(D.Node.den(kd, p, nd), y)) ->
   TabIs.of(Con{Dr.Ent{None{}, nd, Dr.Node.sort(nd, so, Dr.Tab{ix, m, n}), None{}}, es}, Bool.and(Dr.Sort.is_eq(Dr.Node.sort(nd, so, Dr.Tab{ix, m, n}), Dr.Node.sort(nd, Dr.Node.sort(nd, so, Dr.Tab{ix, m, n}), Dr.Tab{ix, m, n})), D.Ents.are_right(ix, m, n)), 1n+m, n, hole, kd, us, ys, D.Rho.snoc(p, Some{y})):
   ((e1, (e2, (e3, e4))), (a, (b, c))) = h
   (((%e1 : {D.Rho.snoc(p, Some{y}) == D.Rho.snoc(_, D.Node.den(kd, _, nd)) : D.Rho()};
@@ -574,16 +576,16 @@ def none.list(+es: List<&2, Dr.Ent>, +ix: Dr.Ix, +m: Nat, +n: Nat, +hole: Bool, 
     (K.and.i(Dr.Sort.is_eq(Dr.Node.sort(nd, so, Dr.Tab{ix, m, n}), Dr.Node.sort(nd, Dr.Node.sort(nd, so, Dr.Tab{ix, m, n}), Dr.Tab{ix, m, n})), D.Ents.are_right(ix, m, n), sort.again(nd, so, Dr.Tab{ix, m, n}), a),
       (hole.none(hole, nd, Dr.Node.sort(nd, so, Dr.Tab{ix, m, n}), None{}, es, b), c)))
 
-def tab.none(+es: Dr.Ix, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, -us: Fl.Val, +ys: Cd.Val, +p: D.Rho(), +nd: Dr.Node, +so: Dr.Sort, +y: Cd.Val, h: TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p), g: R.Is(D.Node.den(kd, p, nd), y)) ->
+def tab.none(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, -us: Fl.Val, +ys: Cd.Val, +p: D.Rho(), +nd: Dr.Node, +so: Dr.Sort, +y: Cd.Val, h: TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p), g: R.Is(D.Node.den(kd, p, nd), y)) ->
   TabIs(Dr.Tab.add(Dr.Tab{es, m, n}, Dr.Ent{None{}, nd, Dr.Node.sort(nd, so, Dr.Tab{es, m, n}), None{}}), hole, kd, us, ys, D.Rho.snoc(p, Some{y})):
   +e = {Dr.Ent{None{}, nd, Dr.Node.sort(nd, so, Dr.Tab{es, m, n}), None{}} : Dr.Ent}
   +so2 = Dr.Node.sort(nd, so, Dr.Tab{es, m, n})
-  %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Dr.Ix.set(es, m, e), 1n+m), Con{e, D.Ix.list(es, m)}, Tv.list.push(es, m, e)) : TabIs.of(_, D.Ents.are_right(Dr.Ix.set(es, m, e), 1n+m, n), 1n+m, n, hole, kd, us, ys, D.Rho.snoc(p, Some{y}))
-  %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(Dr.Ix.set(es, m, e), m), Some{e}, Ti.set.at(es, m, e)) :
-    TabIs.of(Con{e, D.Ix.list(es, m)}, D.Ent.right(_, Dr.Ix.set(es, m, e), m, n, j => D.Ents.are_right(Dr.Ix.set(es, m, e), m, j)), 1n+m, n, hole, kd, us, ys, D.Rho.snoc(p, Some{y}))
-  %Tv.sort.same(nd, so2, es, Dr.Ix.set(es, m, e), m, n, n, Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Dr.Ix.set(es, m, e), m), D.Ix.list(es, m), Tv.list.other(es, m, e, m, Wk.le.refl(m)))) :
-    TabIs.of(Con{e, D.Ix.list(es, m)}, Bool.and(Dr.Sort.is_eq(so2, _), D.Ents.are_right(Dr.Ix.set(es, m, e), m, n)), 1n+m, n, hole, kd, us, ys, D.Rho.snoc(p, Some{y}))
-  %Equal.sym(Bool, D.Ents.are_right(Dr.Ix.set(es, m, e), m, n), D.Ents.are_right(es, m, n), Tv.right.agree(Dr.Ix.set(es, m, e), es, m, n, Tv.agree.set(es, m, e, m, Wk.le.refl(m)))) :
+  %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Tn.Tree.nat.add(~Dr.Ent, es, m, e), 1n+m), Con{e, D.Ix.list(es, m)}, Tv.list.push(es, m, e)) : TabIs.of(_, D.Ents.are_right(Tn.Tree.nat.add(~Dr.Ent, es, m, e), 1n+m, n), 1n+m, n, hole, kd, us, ys, D.Rho.snoc(p, Some{y}))
+  %Equal.sym(Maybe<&2, Dr.Ent>, Tn.Tree.nat.get(~Dr.Ent, Tn.Tree.nat.add(~Dr.Ent, es, m, e), m), Some{e}, Ti.get.same(~Dr.Ent, es, m, e)) :
+    TabIs.of(Con{e, D.Ix.list(es, m)}, D.Ent.right(_, Tn.Tree.nat.add(~Dr.Ent, es, m, e), m, n, j => D.Ents.are_right(Tn.Tree.nat.add(~Dr.Ent, es, m, e), m, j)), 1n+m, n, hole, kd, us, ys, D.Rho.snoc(p, Some{y}))
+  %Tv.sort.same(nd, so2, es, Tn.Tree.nat.add(~Dr.Ent, es, m, e), m, n, n, Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Tn.Tree.nat.add(~Dr.Ent, es, m, e), m), D.Ix.list(es, m), Tv.list.other(es, m, e, m, Wk.le.refl(m)))) :
+    TabIs.of(Con{e, D.Ix.list(es, m)}, Bool.and(Dr.Sort.is_eq(so2, _), D.Ents.are_right(Tn.Tree.nat.add(~Dr.Ent, es, m, e), m, n)), 1n+m, n, hole, kd, us, ys, D.Rho.snoc(p, Some{y}))
+  %Equal.sym(Bool, D.Ents.are_right(Tn.Tree.nat.add(~Dr.Ent, es, m, e), m, n), D.Ents.are_right(es, m, n), Tv.right.agree(Tn.Tree.nat.add(~Dr.Ent, es, m, e), es, m, n, Tv.agree.set(es, m, e, m, Wk.le.refl(m)))) :
     TabIs.of(Con{e, D.Ix.list(es, m)}, Bool.and(Dr.Sort.is_eq(so2, Dr.Node.sort(nd, so2, Dr.Tab{es, m, n})), _), 1n+m, n, hole, kd, us, ys, D.Rho.snoc(p, Some{y}))
   none.list(D.Ix.list(es, m), es, m, n, hole, kd, us, ys, p, nd, so, y, h, g)
 
@@ -603,7 +605,7 @@ def stand.last(+hole: Bool, +ys: Cd.Val, +v: Cd.Val, -n: Nat, e: {n == D.Rho.len
   N.rho.last(Stand(hole, ys), Some{v})
 
 # a name for the next value u, which is v in K
-def loc.list(+es: List<&2, Dr.Ent>, +ix: Dr.Ix, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, +p: D.Rho(), +so: Dr.Sort, +u: Fl.Val, +v: Cd.Val, h: TabIs.of(es, D.Ents.are_right(ix, m, n), m, n, hole, kd, us, ys, p), k: R.True(D.Sort.has(so, Some{u}))) ->
+def loc.list(+es: List<&2, Dr.Ent>, +ix: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, +p: D.Rho(), +so: Dr.Sort, +u: Fl.Val, +v: Cd.Val, h: TabIs.of(es, D.Ents.are_right(ix, m, n), m, n, hole, kd, us, ys, p), k: R.True(D.Sort.has(so, Some{u}))) ->
   TabIs.of(Con{Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}, es}, Bool.and(Nat.is_eq(1n+n, 1n+n), D.Ents.are_right(ix, m, n)), 1n+m, 1n+n, hole, kd, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v), Next(es, hole, kd, ys, v)):
   ((e1, (e2, (+e3, e5))), (a, (b, c))) = h
   +e4 = {e5 : {n == D.Rho.length(Stand(hole, ys)) : Nat}}
@@ -626,13 +628,13 @@ def loc.list(+es: List<&2, Dr.Ent>, +ix: Dr.Ix, +m: Nat, +n: Nat, +hole: Bool, +
                 : R.True(D.Sort.has(so, _)); k),
             fit.grow(es, Gets(hole, us), Fl.Val.snoc(Gets(hole, us), u), K.snoc.more(Gets(hole, us), u), c))))))
 
-def tab.loc(+es: Dr.Ix, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, +p: D.Rho(), +so: Dr.Sort, +u: Fl.Val, +v: Cd.Val, h: TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p), k: R.True(D.Sort.has(so, Some{u}))) ->
+def tab.loc(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, +p: D.Rho(), +so: Dr.Sort, +u: Fl.Val, +v: Cd.Val, h: TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p), k: R.True(D.Sort.has(so, Some{u}))) ->
   TabIs(Dr.Tab.new(Dr.Tab{es, m, n}, Dr.Node.any{}, so, None{}), hole, kd, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v), Next(D.Ix.list(es, m), hole, kd, ys, v)):
   +e = {Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}} : Dr.Ent}
-  %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Dr.Ix.set(es, m, e), 1n+m), Con{e, D.Ix.list(es, m)}, Tv.list.push(es, m, e)) : TabIs.of(_, D.Ents.are_right(Dr.Ix.set(es, m, e), 1n+m, 1n+n), 1n+m, 1n+n, hole, kd, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v), Next(D.Ix.list(es, m), hole, kd, ys, v))
-  %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(Dr.Ix.set(es, m, e), m), Some{e}, Ti.set.at(es, m, e)) :
-    TabIs.of(Con{e, D.Ix.list(es, m)}, D.Ent.right(_, Dr.Ix.set(es, m, e), m, 1n+n, j => D.Ents.are_right(Dr.Ix.set(es, m, e), m, j)), 1n+m, 1n+n, hole, kd, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v), Next(D.Ix.list(es, m), hole, kd, ys, v))
-  %Equal.sym(Bool, D.Ents.are_right(Dr.Ix.set(es, m, e), m, n), D.Ents.are_right(es, m, n), Tv.right.agree(Dr.Ix.set(es, m, e), es, m, n, Tv.agree.set(es, m, e, m, Wk.le.refl(m)))) :
+  %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Tn.Tree.nat.add(~Dr.Ent, es, m, e), 1n+m), Con{e, D.Ix.list(es, m)}, Tv.list.push(es, m, e)) : TabIs.of(_, D.Ents.are_right(Tn.Tree.nat.add(~Dr.Ent, es, m, e), 1n+m, 1n+n), 1n+m, 1n+n, hole, kd, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v), Next(D.Ix.list(es, m), hole, kd, ys, v))
+  %Equal.sym(Maybe<&2, Dr.Ent>, Tn.Tree.nat.get(~Dr.Ent, Tn.Tree.nat.add(~Dr.Ent, es, m, e), m), Some{e}, Ti.get.same(~Dr.Ent, es, m, e)) :
+    TabIs.of(Con{e, D.Ix.list(es, m)}, D.Ent.right(_, Tn.Tree.nat.add(~Dr.Ent, es, m, e), m, 1n+n, j => D.Ents.are_right(Tn.Tree.nat.add(~Dr.Ent, es, m, e), m, j)), 1n+m, 1n+n, hole, kd, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v), Next(D.Ix.list(es, m), hole, kd, ys, v))
+  %Equal.sym(Bool, D.Ents.are_right(Tn.Tree.nat.add(~Dr.Ent, es, m, e), m, n), D.Ents.are_right(es, m, n), Tv.right.agree(Tn.Tree.nat.add(~Dr.Ent, es, m, e), es, m, n, Tv.agree.set(es, m, e, m, Wk.le.refl(m)))) :
     TabIs.of(Con{e, D.Ix.list(es, m)}, Bool.and(Nat.is_eq(1n+n, 1n+n), _), 1n+m, 1n+n, hole, kd, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v), Next(D.Ix.list(es, m), hole, kd, ys, v))
   loc.list(D.Ix.list(es, m), es, m, n, hole, kd, us, ys, p, so, u, v, h, k)
 

@@ -5,6 +5,7 @@
 # the place of its template.
 
 import Base
+import ../../../Shared/tree.bend as Tr
 import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
@@ -355,7 +356,7 @@ def few.some(-kd: List<&2, Cd.Def>, -r: D.Rho(), -ss: List<&2, Dr.Sym>, -w: Nat,
   (zs, (d, _)) = h
   (zs, d)
 
-def firsts.of(w: Fl.Way, +es: Dr.Ix, +m: Nat, +n: Nat, +k: Nat, +x: R.Cx, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) -> Firsts(Dr.Tab.first(Dr.Tab{es, m, n}, w, k), x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys))):
+def firsts.of(w: Fl.Way, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +k: Nat, +x: R.Cx, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) -> Firsts(Dr.Tab.first(Dr.Tab{es, m, n}, w, k), x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys))):
   match w:
     case Fl.Way.frame{}:
       few.some(R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), Dr.Ents.first(es, m, 1n, 1n+k), W.cost(ys), Fi.first.one(es, m, n, 1n+k, R.Cx.defs(x), ys, a, e))
@@ -370,7 +371,7 @@ def held.slack(-x: R.Cx, -n: Nat, +a: Nat, +b: Nat, +w: Nat, l: W.Le(a, b), h: R
   (first, (+u, (c, k))) = h
   (first, (u, (c, W.le.trans(w, Nat.add(a, u), Nat.add(b, u), k, W.le.add(a, b, u, u, l, W.le.refl(u))))))
 
-def start.fit(+w: Fl.Way, +b: Dr.Body, +es: Dr.Ix, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(sl, n) : Bool}, hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n)) == Some{s} : Maybe<&2, Dr.St>},
+def start.fit(+w: Fl.Way, +b: Dr.Body, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(sl, n) : Bool}, hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n)) == Some{s} : Maybe<&2, Dr.St>},
   +d: R.Is(D.Val.den(R.Cx.env(x), env), ys), l: R.Held(x, R.Cx.start(x), 5n, R.Gives(ys, R.Cx.frames(x))), t: R.True(Ks.Val.are_terms(ys)), f: Kn.Fit(False{}, es, m, n, env), h: Place(b, x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.start(x)),
   g: Words(b, w, Dr.Tab{es, m, n}, x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.start(x))) -> R.Right(s, x, env):
   (_, (+a, (+en, ef))) = f
@@ -380,7 +381,7 @@ def start.fit(+w: Fl.Way, +b: Dr.Body, +es: Dr.Ix, +m: Nat, +n: Nat, +sl: Bool, 
     Ri.tab.right(es, m, n, x, env, ys, Nat.add(c, k), (R.Cx.start(x), held.slack(x, R.Cx.start(x), 5n, 8n, Nat.add(c, k), {==}, l)), W.le.to(c, Nat.add(k, c), Nat.add(c, k), W.le.more(k, c), W.add.comm(k, c)), d, t, a, ef, en), p,
     j => firsts.of(w, es, m, n, j, x, ys, a, Equal.trans(Nat, n, Fl.Val.length(env), D.Rho.length(D.Rho.of(ys)), en, St.den.length(env, R.Cx.env(x), ys, d))), h, g, s, e)
 
-def start.when(+w: Fl.Way, +b: Dr.Body, +es: Dr.Ix, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(sl, n) : Bool}, hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n)) == Some{s} : Maybe<&2, Dr.St>},
+def start.when(+w: Fl.Way, +b: Dr.Body, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(sl, n) : Bool}, hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n)) == Some{s} : Maybe<&2, Dr.St>},
   d: R.Is(D.Val.den(R.Cx.env(x), env), ys), l: R.Held(x, R.Cx.start(x), 5n, R.Gives(ys, R.Cx.frames(x))),
   a: R.P2(R.True(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env))), Place(b, x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.start(x))), g: Words(b, w, Dr.Tab{es, m, n}, x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.start(x))) -> R.Right(s, x, env):
   (+f, h) = a

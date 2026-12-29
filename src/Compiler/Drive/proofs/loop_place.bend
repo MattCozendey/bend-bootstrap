@@ -5,6 +5,8 @@
 # does not (Dr.Loop.plain). Both start where K calls the def, with the arguments as values.
 
 import Base
+import ../../../Shared/tree.bend as Tr
+import ../../../Shared/tree_nat.bend as Tn
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
@@ -16,7 +18,7 @@ import ../../Flow/spec.bend as Fs
 import ../impl.bend as Dr
 import ../../../Shared/proofs/kit.bend as Wk
 import ./den.bend as D
-import ./tab_ix.bend as Ix
+import ../../../Shared/proofs/tree_nat.bend as Ix
 import ./tab_view.bend as Tv
 import ./rel.bend as R
 import ./code_kit.bend as Ki
@@ -92,23 +94,23 @@ def Firsts(t: Dr.Tab, -n: Nat, -kd: List<&2, Cd.Def>, -us: Fl.Val, -gs: D.Rho())
     case Dr.Tab{es, m, l}:
       R.P5({m == n : Nat}, {l == n : Nat}, R.True(D.Ents.are_right(es, n, n)), R.True(D.Ents.fit(D.Ix.list(es, n), us)), {D.Ents.eval(kd, D.Ix.list(es, n), gs) == Go.cut(gs, n) : D.Rho()})
 
-def kinds.next(+k: Maybe<&2, Nt.Num>, +es: Dr.Ix, +n: Nat, +kd: List<&2, Cd.Def>, +us: Fl.Val, +gs: D.Rho(), h: Firsts(Dr.Tab{es, n, n}, n, kd, us, gs), g: R.True(D.Sort.has(Dr.Kind.sort(k), Fl.Val.at(us, n))), l: R.True(Nat.is_lt(n, D.Rho.length(gs)))) ->
+def kinds.next(+k: Maybe<&2, Nt.Num>, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +n: Nat, +kd: List<&2, Cd.Def>, +us: Fl.Val, +gs: D.Rho(), h: Firsts(Dr.Tab{es, n, n}, n, kd, us, gs), g: R.True(D.Sort.has(Dr.Kind.sort(k), Fl.Val.at(us, n))), l: R.True(Nat.is_lt(n, D.Rho.length(gs)))) ->
   Firsts(Dr.Tab.new(Dr.Tab{es, n, n}, Dr.Node.any{}, Dr.Kind.sort(k), None{}), 1n+n, kd, us, gs):
   (_, h1) = h
   (_, h2) = h1
   (r, h3) = h2
   (f, e) = h3
   +E = {Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, Dr.Kind.sort(k), None{}} : Dr.Ent}
-  +t = Dr.Ix.set(es, n, E)
+  +t = Tn.Tree.nat.add(~Dr.Ent, es, n, E)
   +ls = D.Ix.list(es, n)
   %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(t, 1n+n), Con{E, ls}, Tv.list.push(es, n, E)) :
     R.P5({1n+n == 1n+n : Nat}, {1n+n == 1n+n : Nat}, R.True(D.Ents.are_right(t, 1n+n, 1n+n)), R.True(D.Ents.fit(_, us)), {D.Ents.eval(kd, _, gs) == Go.cut(gs, 1n+n) : D.Rho()})
-  ({==}, ({==}, ((%Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(t, n), Some{E}, Ix.set.at(es, n, E)) : R.True(D.Ent.right(_, t, n, 1n+n, j => D.Ents.are_right(t, n, j)));
+  ({==}, ({==}, ((%Equal.sym(Maybe<&2, Dr.Ent>, Tn.Tree.nat.get(~Dr.Ent, t, n), Some{E}, Ix.get.same(~Dr.Ent, es, n, E)) : R.True(D.Ent.right(_, t, n, 1n+n, j => D.Ents.are_right(t, n, j)));
     K.and.i(Nat.is_eq(1n+n, 1n+n), D.Ents.are_right(t, n, n), Vn.nat.same(1n+n), (%Equal.sym(Bool, D.Ents.are_right(t, n, n), D.Ents.are_right(es, n, n), Tv.right.agree(t, es, n, n, Tv.agree.set(es, n, E, n, Wk.le.refl(n)))) : R.True(_); r))),
     (K.and.i(D.Sort.has(Dr.Kind.sort(k), Fl.Val.at(us, n)), D.Ents.fit(ls, us), g, f),
       Equal.trans(D.Rho(), D.Rho.snoc(D.Ents.eval(kd, ls, gs), D.Rho.at(gs, n)), D.Rho.snoc(Go.cut(gs, n), D.Rho.at(gs, n)), Go.cut(gs, 1n+n), Equal.cong(D.Rho(), D.Rho(), z => D.Rho.snoc(z, D.Rho.at(gs, n)), D.Ents.eval(kd, ls, gs), Go.cut(gs, n), e), Go.cut.next(gs, n, l))))))
 
-def kinds.ok(ks: Dr.Kinds(), +es: Dr.Ix, +n: Nat, +kd: List<&2, Cd.Def>, +us: Fl.Val, +gs: D.Rho(), h: Firsts(Dr.Tab{es, n, n}, n, kd, us, gs), g: Kinds.from(ks, us, n), +l: Ki.Le(Nat.add(List.length(&2, Maybe<&2, Nt.Num>, ks), n), D.Rho.length(gs))) ->
+def kinds.ok(ks: Dr.Kinds(), +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +n: Nat, +kd: List<&2, Cd.Def>, +us: Fl.Val, +gs: D.Rho(), h: Firsts(Dr.Tab{es, n, n}, n, kd, us, gs), g: Kinds.from(ks, us, n), +l: Ki.Le(Nat.add(List.length(&2, Maybe<&2, Nt.Num>, ks), n), D.Rho.length(gs))) ->
   Firsts(Dr.Tab.kinds(ks, Dr.Tab{es, n, n}), Nat.add(List.length(&2, Maybe<&2, Nt.Num>, ks), n), kd, us, gs):
   match ks:
     case Nil{}:
@@ -117,7 +119,7 @@ def kinds.ok(ks: Dr.Kinds(), +es: Dr.Ix, +n: Nat, +kd: List<&2, Cd.Def>, +us: Fl
       (g1, g2) = g
       +m = List.length(&2, Maybe<&2, Nt.Num>, rest)
       %K.add_succ(m, n) : Firsts(Dr.Tab.kinds(rest, Dr.Tab.new(Dr.Tab{es, n, n}, Dr.Node.any{}, Dr.Kind.sort(k), None{})), _, kd, us, gs)
-      kinds.ok(rest, Dr.Ix.set(es, n, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, Dr.Kind.sort(k), None{}}), 1n+n, kd, us, gs,
+      kinds.ok(rest, Tn.Tree.nat.add(~Dr.Ent, es, n, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, Dr.Kind.sort(k), None{}}), 1n+n, kd, us, gs,
         kinds.next(k, es, n, kd, us, gs, h, g1, Ki.lt.of(n, D.Rho.length(gs), Ki.le.trans(1n+n, 1n+Nat.add(m, n), D.Rho.length(gs), Ki.le.after(m, n), l))), g2, (%Equal.sym(Nat, Nat.add(m, 1n+n), 1n+Nat.add(m, n), K.add_succ(m, n)) : Ki.Le(_, D.Rho.length(gs)); l))
 
 def names.of(t: Dr.Tab, +n: Nat, +kd: List<&2, Cd.Def>, +us: Fl.Val, +vs: Cd.Val, +a: {D.Rho.length(D.Rho.of(vs)) == n : Nat}, +b: {Fl.Val.length(us) == n : Nat}, h: Firsts(t, n, kd, us, D.Rho.of(vs))) -> Names(t, kd, us, vs):
@@ -134,10 +136,10 @@ def names.of(t: Dr.Tab, +n: Nat, +kd: List<&2, Cd.Def>, +us: Fl.Val, +vs: Cd.Val
 
 # LEMMA: the table of the block that knows the kinds ks, one for each value
 def kinds.names(+ks: Dr.Kinds(), +ds: List<&2, Bool>, +E: D.Env, +us: Fl.Val, +vs: Cd.Val, +du: R.Is(D.Val.den(E, us), vs), +s: Ta.Same(ds, vs), g: Kinds.from(ks, us, 0n), +l: {List.length(&2, Maybe<&2, Nt.Num>, ks) == F.len(ds) : Nat}) ->
-  Names(Dr.Tab.kinds(ks, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}), D.Env.defs(E), us, vs):
-  names.of(Dr.Tab.kinds(ks, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}), F.len(ds), D.Env.defs(E), us, vs, Go.same.length(ds, vs, s), Go.flow.length(ds, us, E, vs, du, s),
-    (%l : Firsts(Dr.Tab.kinds(ks, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}), _, D.Env.defs(E), us, D.Rho.of(vs)); (%K.add_zero(List.length(&2, Maybe<&2, Nt.Num>, ks)) : Firsts(Dr.Tab.kinds(ks, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}), _, D.Env.defs(E), us, D.Rho.of(vs));
-      kinds.ok(ks, Dr.Ix.tip{}, 0n, D.Env.defs(E), us, D.Rho.of(vs), ({==}, ({==}, ({==}, ({==}, Go.cut.zero(D.Rho.of(vs)))))), g,
+  Names(Dr.Tab.kinds(ks, Dr.Tab{Tr.Tree.none{}, 0n, 0n}), D.Env.defs(E), us, vs):
+  names.of(Dr.Tab.kinds(ks, Dr.Tab{Tr.Tree.none{}, 0n, 0n}), F.len(ds), D.Env.defs(E), us, vs, Go.same.length(ds, vs, s), Go.flow.length(ds, us, E, vs, du, s),
+    (%l : Firsts(Dr.Tab.kinds(ks, Dr.Tab{Tr.Tree.none{}, 0n, 0n}), _, D.Env.defs(E), us, D.Rho.of(vs)); (%K.add_zero(List.length(&2, Maybe<&2, Nt.Num>, ks)) : Firsts(Dr.Tab.kinds(ks, Dr.Tab{Tr.Tree.none{}, 0n, 0n}), _, D.Env.defs(E), us, D.Rho.of(vs));
+      kinds.ok(ks, Tr.Tree.none{}, 0n, D.Env.defs(E), us, D.Rho.of(vs), ({==}, ({==}, ({==}, ({==}, Go.cut.zero(D.Rho.of(vs)))))), g,
         (%Equal.sym(Nat, Nat.add(List.length(&2, Maybe<&2, Nt.Num>, ks), 0n), List.length(&2, Maybe<&2, Nt.Num>, ks), K.add_zero(List.length(&2, Maybe<&2, Nt.Num>, ks))) : Ki.Le(_, D.Rho.length(D.Rho.of(vs)));
           %Equal.sym(Nat, List.length(&2, Maybe<&2, Nt.Num>, ks), F.len(ds), l) : Ki.Le(_, D.Rho.length(D.Rho.of(vs))); %Go.same.length(ds, vs, s) : Ki.Le(_, D.Rho.length(D.Rho.of(vs))); Ki.le.refl(D.Rho.length(D.Rho.of(vs))))))))
 

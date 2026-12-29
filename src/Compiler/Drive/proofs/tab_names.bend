@@ -2,6 +2,7 @@
 # ==================================
 
 import Base
+import ../../../Shared/tree_nat.bend as Tn
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
@@ -445,7 +446,7 @@ def tab.add(t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env
   R.TabOk(Dr.Tab.add(t, e), x, env, D.Rho.snoc(r, Some{v})):
   match t:
     case Dr.Tab{+es, +m, +n}:
-      %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Dr.Ix.set(es, m, e), 1n+m), Con{e, D.Ix.list(es, m)}, Tv.list.push(es, m, e)) : Ok(_, 1n+m, n, x, env, D.Rho.snoc(r, Some{v}))
+      %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Tn.Tree.nat.add(~Dr.Ent, es, m, e), 1n+m), Con{e, D.Ix.list(es, m)}, Tv.list.push(es, m, e)) : Ok(_, 1n+m, n, x, env, D.Rho.snoc(r, Some{v}))
       add.list(D.Ix.list(es, m), m, n, x, env, r, h, e, v, k)
 
 def T.tab.add(t, x, env, r, h, e, v, k):
@@ -498,8 +499,8 @@ def tab.set(t: Dr.Tab, -x: R.Cx, -env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env
     case Dr.Tab{+es, +m, +n}:
       (+a, (+b, (c, d))) = h
       +lt = {(%Equal.sym(Nat, m, D.Rho.length(r), b) : R.True(Nat.is_lt(i, _)); length.at(r, i, v, g)) : R.True(Nat.is_lt(i, m))}
-      %Equal.sym(Dr.Tab, Dr.Tab.set(Dr.Tab{es, m, n}, i, e), Dr.Tab{Dr.Ix.set(es, i, e), m, n}, Tv.tab.set(es, m, n, i, e, lt)) : R.TabOk(_, x, env, r)
-      %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Dr.Ix.set(es, i, e), m), List.set(&2, Dr.Ent, D.Ix.list(es, m), Nat.sub(m, 1n+i), e), Tv.list.set(es, m, i, e, lt)) : Ok(_, m, n, x, env, r)
+      %Equal.sym(Dr.Tab, Dr.Tab.set(Dr.Tab{es, m, n}, i, e), Dr.Tab{Tn.Tree.nat.add(~Dr.Ent, es, i, e), m, n}, Tv.tab.set(es, m, n, i, e, lt)) : R.TabOk(_, x, env, r)
+      %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Tn.Tree.nat.add(~Dr.Ent, es, i, e), m), List.set(&2, Dr.Ent, D.Ix.list(es, m), Nat.sub(m, 1n+i), e), Tv.list.set(es, m, i, e, lt)) : Ok(_, m, n, x, env, r)
       set.list(D.Ix.list(es, m), m, n, x, env, r, (a, (b, (c, d))), i, e, v, g, k)
 
 def T.tab.set(t, x, env, r, h, i, e, v, g, k):

@@ -5,6 +5,7 @@
 # block. Here the block gets it: the names stand for the same, and the first one for it.
 
 import Base
+import ../../../Shared/tree.bend as Tr
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -159,10 +160,10 @@ def fit.fill(es: List<&2, Dr.Ent>, +u: Fl.Val, +us: Fl.Val, +h: R.True(D.Ents.fi
         fit.fill(rest, u, us, K.and.r(D.Ent.fits(e, Fl.Val.con{Fl.Val.nil{}, us}), D.Ents.fit(rest, Fl.Val.con{Fl.Val.nil{}, us}), h)))
 
 # the parts of D.Tab.fits
-def Fit(-hole: Bool, -es: Dr.Ix, -m: Nat, -n: Nat, -env: Fl.Val) -> Data:
+def Fit(-hole: Bool, -es: Tr.Tree<Maybe<&2, Dr.Ent>>, -m: Nat, -n: Nat, -env: Fl.Val) -> Data:
   R.P4(R.True(Bool.or(Bool.not(hole), D.Ents.hole(D.Ix.list(es, m)))), R.True(D.Ents.are_right(es, m, n)), {n == Fl.Val.length(env) : Nat}, R.True(D.Ents.fit(D.Ix.list(es, m), env)))
 
-def fit.parts(+hole: Bool, +es: Dr.Ix, +m: Nat, +n: Nat, +env: Fl.Val, +h: R.True(D.Tab.fits(hole, Dr.Tab{es, m, n}, env))) -> Fit(hole, es, m, n, env):
+def fit.parts(+hole: Bool, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +env: Fl.Val, +h: R.True(D.Tab.fits(hole, Dr.Tab{es, m, n}, env))) -> Fit(hole, es, m, n, env):
   +h1 = Bool.or(Bool.not(hole), D.Ents.hole(D.Ix.list(es, m)))
   +h2 = D.Ents.are_right(es, m, n)
   +h3 = Nat.is_eq(n, Fl.Val.length(env))
@@ -171,13 +172,13 @@ def fit.parts(+hole: Bool, +es: Dr.Ix, +m: Nat, +n: Nat, +env: Fl.Val, +h: R.Tru
   +k = {K.and.r(h2, Bool.and(h3, h4), g) : R.True(Bool.and(Nat.is_eq(n, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(es, m), env)))}
   (K.and.l(h1, Bool.and(h2, Bool.and(h3, h4)), h), (K.and.l(h2, Bool.and(h3, h4), g), (P.nat.eq(n, Fl.Val.length(env), K.and.l(h3, h4, k)), K.and.r(h3, h4, k))))
 
-def fit.of(+hole: Bool, +es: Dr.Ix, +m: Nat, +n: Nat, +env: Fl.Val, h: Fit(hole, es, m, n, env)) -> R.True(D.Tab.fits(hole, Dr.Tab{es, m, n}, env)):
+def fit.of(+hole: Bool, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +env: Fl.Val, h: Fit(hole, es, m, n, env)) -> R.True(D.Tab.fits(hole, Dr.Tab{es, m, n}, env)):
   (a, (b, (c, d))) = h
   K.and.i(Bool.or(Bool.not(hole), D.Ents.hole(D.Ix.list(es, m))), Bool.and(D.Ents.are_right(es, m, n), Bool.and(Nat.is_eq(n, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(es, m), env))), a,
     K.and.i(D.Ents.are_right(es, m, n), Bool.and(Nat.is_eq(n, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(es, m), env)), b,
       K.and.i(Nat.is_eq(n, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(es, m), env), (%c : R.True(Nat.is_eq(n, _)); P.nat.same(n)), d)))
 
-def fits.fill2(+es: Dr.Ix, +m: Nat, +n: Nat, +u: Fl.Val, +us: Fl.Val, h: Fit(True{}, es, m, n, Fl.Val.con{Fl.Val.nil{}, us})) -> R.True(D.Tab.fits(False{}, Dr.Tab{es, m, n}, Fl.Val.con{u, us})):
+def fits.fill2(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +u: Fl.Val, +us: Fl.Val, h: Fit(True{}, es, m, n, Fl.Val.con{Fl.Val.nil{}, us})) -> R.True(D.Tab.fits(False{}, Dr.Tab{es, m, n}, Fl.Val.con{u, us})):
   (_, (b, (c, d))) = h
   fit.of(False{}, es, m, n, Fl.Val.con{u, us}, ({==}, (b, (c, fit.fill(D.Ix.list(es, m), u, us, d)))))
 

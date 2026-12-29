@@ -5,6 +5,7 @@
 # site of the code (specs.bend: Code.sites), at the same place and with the same number.
 
 import Base
+import ../../../Shared/tree.bend as Tr
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
@@ -92,7 +93,7 @@ def args.vals(r: Nat, t: Dr.Tab, +so: Dr.Sort, +up: Maybe<&2, Nat>) -> {Dr.Tab.v
 
 # a table of n arguments has n values
 def tab.vals(+n: Nat) -> {Dr.Tab.vals(Dr.Tab.args(n)) == n : Nat}:
-  Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.args(n)), Nat.add(n, 0n), n, args.vals(n, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}, Dr.Sort.any{}, None{}), W.add.zero(n))
+  Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.args(n)), Nat.add(n, 0n), n, args.vals(n, Dr.Tab{Tr.Tree.none{}, 0n, 0n}, Dr.Sort.any{}, None{}), W.add.zero(n))
 
 # how many values the block of a site gets
 def Site.count(w: Fl.Way, xs: List<&2, Ps.Lv>) -> Nat:

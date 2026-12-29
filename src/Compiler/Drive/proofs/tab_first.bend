@@ -6,6 +6,8 @@
 # at most as many words as all that the block captured.
 
 import Base
+import ../../../Shared/tree.bend as Tr
+import ../../../Shared/tree_nat.bend as Tn
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -53,7 +55,7 @@ def Known(-gs: D.Rho(), +lo: Nat, n: Nat) -> Data:
 # ---------------------
 
 # a table of 1+p names that is right, taken apart at its last name e: it is the last value, or not built
-def right.use(e: Maybe<&2, Dr.Ent>, +es: Dr.Ix, +p: Nat, +n: Nat, -G: Maybe<&2, Dr.Ent> -> Nat -> Type, +h: R.True(D.Ent.right(e, es, p, n, j => D.Ents.are_right(es, p, j))),
+def right.use(e: Maybe<&2, Dr.Ent>, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +p: Nat, +n: Nat, -G: Maybe<&2, Dr.Ent> -> Nat -> Type, +h: R.True(D.Ent.right(e, es, p, n, j => D.Ents.are_right(es, p, j))),
   f: @+j: Nat -> @+so: Dr.Sort -> @+k: R.True(D.Ents.are_right(es, p, j)) -> G(Some{Dr.Ent{Some{Fl.Atom.loc{j}}, Dr.Node.any{}, so, None{}}}, 1n+j),
   g: @+nd: Dr.Node -> @+so: Dr.Sort -> @+a: R.True(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{es, p, n}))) -> @+k: R.True(D.Ents.are_right(es, p, n)) -> G(Some{Dr.Ent{None{}, nd, so, None{}}}, n)) -> G(e, n):
   match e:
@@ -102,7 +104,7 @@ def right.use(e: Maybe<&2, Dr.Ent>, +es: Dr.Ix, +p: Nat, +n: Nat, -G: Maybe<&2, 
       K.ff(G(e, n), h)
 
 # the list of es has as many entries as m says
-def right.length(+es: Dr.Ix, m: Nat, -n: Nat, -h: R.True(D.Ents.are_right(es, m, n))) -> {m == List.length(&2, Dr.Ent, D.Ix.list(es, m)) : Nat}:
+def right.length(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, m: Nat, -n: Nat, -h: R.True(D.Ents.are_right(es, m, n))) -> {m == List.length(&2, Dr.Ent, D.Ix.list(es, m)) : Nat}:
   Tv.list.length(es, m)
 
 # The names of the first values
@@ -135,7 +137,7 @@ def first.if(b: Bool, c: Bool, +i: Nat, +F: List<&2, Dr.Sym>, +kd: List<&2, Cd.D
     case False{} _:
       few.more(kd, p, D.Rho.snoc(p, D.Rho.at(gs, j)), N.less.snoc(p, D.Rho.at(gs, j)), F, w, w, W.le.refl(w), h)
 
-def first.loc(+j: Nat, +p: Nat, +es: Dr.Ix, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +lo: Nat, +hi: Nat, k: Known(gs, lo, 1n+j),
+def first.loc(+j: Nat, +p: Nat, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +lo: Nat, +hi: Nat, k: Known(gs, lo, 1n+j),
   f: Known(gs, lo, j) -> Few(kd, D.Ents.eval(kd, D.Ix.list(es, p), gs), Dr.Ents.first(es, p, lo, hi), sum(gs, lo, j))) ->
   Few(kd, D.Rho.snoc(D.Ents.eval(kd, D.Ix.list(es, p), gs), D.Rho.at(gs, j)), Dr.First.if(Bool.and(Nat.is_le(lo, j), Nat.is_lt(j, hi)), p, Dr.Ents.first(es, p, lo, hi)), sum(gs, lo, 1n+j)):
   (a, b) = k
@@ -143,13 +145,13 @@ def first.loc(+j: Nat, +p: Nat, +es: Dr.Ix, +kd: List<&2, Cd.Def>, +gs: D.Rho(),
     Equal.trans(Nat, p, List.length(&2, Dr.Ent, D.Ix.list(es, p)), D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, p), gs)), Tv.list.length(es, p),
       Equal.sym(Nat, D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, p), gs)), List.length(&2, Dr.Ent, D.Ix.list(es, p)), P.eval.length(D.Ix.list(es, p), kd, gs))), a, f(b))
 
-def first.den(+es: Dr.Ix, m: Nat, +n: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +lo: Nat, +hi: Nat, h: R.True(D.Ents.are_right(es, m, n)), k: Known(gs, lo, n)) ->
+def first.den(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, m: Nat, +n: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +lo: Nat, +hi: Nat, h: R.True(D.Ents.are_right(es, m, n)), k: Known(gs, lo, n)) ->
   Few(kd, D.Ents.eval(kd, D.Ix.list(es, m), gs), Dr.Ents.first(es, m, lo, hi), sum(gs, lo, n)):
   match m:
     case 0n:
       (Cd.Val.nil{}, ({==}, W.le.zero(sum(gs, lo, n))))
     case 1n+(+p):
-      {right.use(Dr.Ix.get(es, p), es, p, n, e0 => n0 => Known(gs, lo, n0) -> Few(kd, D.Eval.snoc(kd, Tv.Entry(e0), gs, D.Ents.eval(kd, D.Ix.list(es, p), gs)), Dr.First.con(Dr.Ent.place.of(e0), p, lo, hi, Dr.Ents.first(es, p, lo, hi)), sum(gs, lo, n0)), h,
+      {right.use(Tn.Tree.nat.get(~Dr.Ent, es, p), es, p, n, e0 => n0 => Known(gs, lo, n0) -> Few(kd, D.Eval.snoc(kd, Tv.Entry(e0), gs, D.Ents.eval(kd, D.Ix.list(es, p), gs)), Dr.First.con(Dr.Ent.place.of(e0), p, lo, hi, Dr.Ents.first(es, p, lo, hi)), sum(gs, lo, n0)), h,
         j => so => i => k0 => first.loc(j, p, es, kd, gs, lo, hi, k0, k1 => first.den(es, p, j, kd, gs, lo, hi, i, k1)),
         nd => so => a => i => k0 => few.more(kd, D.Ents.eval(kd, D.Ix.list(es, p), gs), D.Rho.snoc(D.Ents.eval(kd, D.Ix.list(es, p), gs), D.Node.den(kd, D.Ents.eval(kd, D.Ix.list(es, p), gs), nd)), N.less.snoc(D.Ents.eval(kd, D.Ix.list(es, p), gs), D.Node.den(kd, D.Ents.eval(kd, D.Ix.list(es, p), gs), nd)),
           Dr.Ents.first(es, p, lo, hi), sum(gs, lo, n), sum(gs, lo, n), W.le.refl(sum(gs, lo, n)), first.den(es, p, n, kd, gs, lo, hi, i, k0)))
@@ -271,19 +273,19 @@ def sum.one(+gs: D.Rho(), n: Nat) -> W.Le(sum(gs, 1n, n), sum(gs, 0n, n)):
       W.le.add(one.if(Nat.is_le(1n, j), one(D.Rho.at(gs, j))), one(D.Rho.at(gs, j)), sum(gs, 1n, j), sum(gs, 0n, j), one.if.le(Nat.is_le(1n, j), one(D.Rho.at(gs, j))), sum.one(gs, j))
 
 # the names of the values from lo on, in a block that knows all its values ys
-def first.zero(+es: Dr.Ix, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) ->
+def first.zero(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) ->
   Few(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), Dr.Ents.first(es, m, 0n, hi), W.cost(ys)):
   few.more(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), L.less.refl(D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys))), Dr.Ents.first(es, m, 0n, hi), sum(D.Rho.of(ys), 0n, n), W.cost(ys),
     (%Equal.sym(Nat, n, D.Rho.length(D.Rho.of(ys)), e) : W.Le(sum(D.Rho.of(ys), 0n, _), W.cost(ys)); sum.of(ys)), first.den(es, m, n, kd, D.Rho.of(ys), 0n, hi, a, known.of(ys, n, W.le.eq(n, D.Rho.length(D.Rho.of(ys)), e))))
 
-def first.one(+es: Dr.Ix, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) ->
+def first.one(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) ->
   Few(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), Dr.Ents.first(es, m, 1n, hi), W.cost(ys)):
   few.more(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), L.less.refl(D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys))), Dr.Ents.first(es, m, 1n, hi), sum(D.Rho.of(ys), 1n, n), W.cost(ys),
     W.le.trans(sum(D.Rho.of(ys), 1n, n), sum(D.Rho.of(ys), 0n, n), W.cost(ys), sum.one(D.Rho.of(ys), n), (%Equal.sym(Nat, n, D.Rho.length(D.Rho.of(ys)), e) : W.Le(sum(D.Rho.of(ys), 0n, _), W.cost(ys)); sum.of(ys))),
     first.den(es, m, n, kd, D.Rho.of(ys), 1n, hi, a, known.one(D.Rho.of(ys), n, known.of(ys, n, W.le.eq(n, D.Rho.length(D.Rho.of(ys)), e)))))
 
 # the same when the first value is not one of ys: g is what is known of it
-def first.up(+es: Dr.Ix, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +g: Maybe<&2, Cd.Val>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == 1n+D.Rho.length(D.Rho.of(ys)) : Nat}) ->
+def first.up(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +g: Maybe<&2, Cd.Val>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == 1n+D.Rho.length(D.Rho.of(ys)) : Nat}) ->
   Few(kd, D.Ents.eval(kd, D.Ix.list(es, m), Con{g, D.Rho.of(ys)}), Dr.Ents.first(es, m, 1n, hi), W.cost(ys)):
   few.more(kd, D.Ents.eval(kd, D.Ix.list(es, m), Con{g, D.Rho.of(ys)}), D.Ents.eval(kd, D.Ix.list(es, m), Con{g, D.Rho.of(ys)}), L.less.refl(D.Ents.eval(kd, D.Ix.list(es, m), Con{g, D.Rho.of(ys)})), Dr.Ents.first(es, m, 1n, hi), sum(Con{g, D.Rho.of(ys)}, 1n, n), W.cost(ys),
     (%Equal.sym(Nat, n, 1n+D.Rho.length(D.Rho.of(ys)), e) : W.Le(sum(Con{g, D.Rho.of(ys)}, 1n, _), W.cost(ys));

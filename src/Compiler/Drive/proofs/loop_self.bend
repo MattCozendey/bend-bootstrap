@@ -5,6 +5,7 @@
 # that knows them. Here is that the values at the atoms are of these kinds.
 
 import Base
+import ../../../Shared/tree.bend as Tr
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
@@ -270,7 +271,7 @@ def held.one(+x: R.Cx, +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, m: R.Held(
 # starts there
 def tpl.place(+ks: Dr.Kinds(), +k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +x: R.Cx, +n: Nat, +us: Fl.Val, +vs: Cd.Val, +gs: List<&2, Cd.Frame>, +du: R.Is(D.Val.den(R.Cx.env(x), us), vs), +s: Ta.Same(ds, vs), w: R.True(Ks.Val.are_terms(vs)),
   +o: On(ks, us), k0: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Ta.zip(ds, vs), gs) : Cd.Step}, m: R.Held(x, n, 2n, R.Hands(Ta.zip(ds, vs), gs))) -> R.Place(Dr.Loop.tpl(k, ds, ks), x, n, us, gs):
-  Lp.body.place(k, ds, Dr.Tab.kinds(ks, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}), False{}, x, n, us, vs, gs, du, s, w,
+  Lp.body.place(k, ds, Dr.Tab.kinds(ks, Dr.Tab{Tr.Tree.none{}, 0n, 0n}), False{}, x, n, us, vs, gs, du, s, w,
     Lp.kinds.names(ks, ds, R.Cx.env(x), us, vs, du, s, on.from(ks, us, o), Equal.trans(Nat, List.length(&2, Maybe<&2, Nt.Num>, ks), Fl.Val.length(us), F.len(ds), on.length(ks, us, o), Go.flow.length(ds, us, R.Cx.env(x), vs, du, s))),
     k0, held.one(x, n, Ta.zip(ds, vs), gs, m))
 

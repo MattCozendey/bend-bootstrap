@@ -6,6 +6,7 @@
 # held (T.Made.kept): the block starts with no more words than K has there.
 
 import Base
+import ../../../Shared/tree.bend as Tr
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
@@ -99,7 +100,7 @@ def count.held(+as: List<&2, Fl.Atom>, +x: R.Cx, +env: Fl.Val, -us: Fl.Val, +ys:
     Equal.trans(Nat, List.length(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as)), Nat.add(List.length(&2, Fl.Atom, as), 0n), List.length(&2, Fl.Atom, as), Wi.rev.length(as, Nil{}), W.add.zero(List.length(&2, Fl.Atom, as))))
 
 # in the names p of a table that is right
-def firsts.of(hole: Bool, +es: Dr.Ix, +m: Nat, +n: Nat, +k: Nat, +w: Nat, +kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, -p: D.Rho(), h: P.TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p), +e: {D.Rho.length(D.Rho.of(ys)) == k : Nat}, l: W.Le(W.cost(ys), w)) ->
+def firsts.of(hole: Bool, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +k: Nat, +w: Nat, +kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, -p: D.Rho(), h: P.TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p), +e: {D.Rho.length(D.Rho.of(ys)) == k : Nat}, l: W.Le(W.cost(ys), w)) ->
   R.P2(Fi.Few(kd, p, Dr.Ents.first(es, m, Lo(hole), Hi(hole, k)), w), W.Le(Hi(hole, k), n)):
   match hole:
     case True{}:

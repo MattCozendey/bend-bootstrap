@@ -5,6 +5,7 @@
 # shape give what K gives for the call.
 
 import Base
+import ../../../Shared/tree_nat.bend as Tn
 import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
@@ -113,7 +114,7 @@ def new.lit(m: Maybe<&2, Fl.Val>, t: Dr.Tab, +p: Nt.Prim, +s1: Dr.Sym, +s2: Dr.S
       f
     case None{} Dr.Tab{+es, +j, +n}:
       +e = {Dr.Ent{None{}, Dr.Node.prim{p, s1, s2}, Dr.Sort.num{Nt.Prim.num(p)}, None{}} : Dr.Ent}
-      %Equal.sym(Dr.Ent, Dr.Tab.at(Dr.Tab{Dr.Ix.set(es, j, e), 1n+j, n}, j), e, Tk2.at.new(es, j, n, e)) : Do.Lit(Dr.Look.of(j, _), z)
+      %Equal.sym(Dr.Ent, Dr.Tab.at(Dr.Tab{Tn.Tree.nat.add(~Dr.Ent, es, j, e), 1n+j, n}, j), e, Tk2.at.new(es, j, n, e)) : Do.Lit(Dr.Look.of(j, _), z)
       Unit{}
 
 def step.of(nd: Dr.Named, next: Dr.Sym -> Dr.Tab -> Dr.Named, -t: Dr.Tab, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +z: Nt.Number, mk: A.Makes(nd, x, env, r, D.K.num(z)), lz: Do.Lit(Dr.Tab.look(Do.Named.tab(nd), Named.sym(nd)), z),

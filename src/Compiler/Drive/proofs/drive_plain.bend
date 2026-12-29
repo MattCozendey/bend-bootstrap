@@ -6,6 +6,8 @@
 # same values at the same place of K, and has a smaller rank.
 
 import Base
+import ../../../Shared/tree.bend as Tr
+import ../../../Shared/tree_nat.bend as STn
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
@@ -190,12 +192,12 @@ def first.none.at(at: Maybe<&2, Fl.Atom>, -i: Nat, -rest: List<&2, Dr.Sym>, h: {
       h
 
 # no names are among the first 0 ones
-def first.none(+es: Dr.Ix, m: Nat) -> {Dr.Ents.first(es, m, 0n, 0n) == Nil{} : List<&2, Dr.Sym>}:
+def first.none(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, m: Nat) -> {Dr.Ents.first(es, m, 0n, 0n) == Nil{} : List<&2, Dr.Sym>}:
   match m:
     case 0n:
       {==}
     case 1n+(+i):
-      first.none.at(Dr.Ent.place.of(Dr.Ix.get(es, i)), i, Dr.Ents.first(es, i, 0n, 0n), first.none(es, i))
+      first.none.at(Dr.Ent.place.of(STn.Tree.nat.get(~Dr.Ent, es, i)), i, Dr.Ents.first(es, i, 0n, 0n), first.none(es, i))
 
 def go.words(ys: Maybe<&2, Cd.Val>, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +n: Nat, t: Dr.Tab, +kd: List<&2, Cd.Def>, +kf: List<&2, Cd.Frame>) ->
   Tn.Le(D.Tpl.words.of(ys, Fl.Way.run{}, Dr.Body.go{c, e, fs, 0n}, t, kd, kf), D.Tpl.words.of(ys, Fl.Way.frame{}, Dr.Body.go{c, e, fs, n}, t, kd, kf)):

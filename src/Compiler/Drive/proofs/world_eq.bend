@@ -2,6 +2,7 @@
 # =============================================
 
 import Base
+import ../../../Shared/tree.bend as Tr
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
@@ -2092,20 +2093,20 @@ def maybe.eq(a: Maybe<&2, Dr.Ent>, b: Maybe<&2, Dr.Ent>, +h: R.True(Dr.Ent.maybe
     case None{} Some{+y}:
       K.ff({None{} == Some{y} : Maybe<&2, Dr.Ent>}, h)
 
-def ents.eq(as: Dr.Ix, bs: Dr.Ix, +h: R.True(Dr.Ents.is_eq(as, bs))) -> {as == bs : Dr.Ix}:
+def ents.eq(as: Tr.Tree<Maybe<&2, Dr.Ent>>, bs: Tr.Tree<Maybe<&2, Dr.Ent>>, +h: R.True(Dr.Ents.is_eq(as, bs))) -> {as == bs : Tr.Tree<Maybe<&2, Dr.Ent>>}:
   match as bs:
-    case Dr.Ix.tip{} Dr.Ix.tip{}:
+    case Tr.Tree.none{} Tr.Tree.none{}:
       {==}
-    case Dr.Ix.tip{} Dr.Ix.bin{+ye, +yl, +yr}:
-      K.ff({Dr.Ix.tip{} == Dr.Ix.bin{ye, yl, yr} : Dr.Ix}, h)
-    case Dr.Ix.bin{+xe, +xl, +xr} Dr.Ix.tip{}:
-      K.ff({Dr.Ix.bin{xe, xl, xr} == Dr.Ix.tip{} : Dr.Ix}, h)
-    case Dr.Ix.bin{+xe, +xl, +xr} Dr.Ix.bin{+ye, +yl, +yr}:
+    case Tr.Tree.none{} Tr.Tree.node{+ye, +yl, +yr}:
+      K.ff({Tr.Tree.none{} == Tr.Tree.node{ye, yl, yr} : Tr.Tree<Maybe<&2, Dr.Ent>>}, h)
+    case Tr.Tree.node{+xe, +xl, +xr} Tr.Tree.none{}:
+      K.ff({Tr.Tree.node{xe, xl, xr} == Tr.Tree.none{} : Tr.Tree<Maybe<&2, Dr.Ent>>}, h)
+    case Tr.Tree.node{+xe, +xl, +xr} Tr.Tree.node{+ye, +yl, +yr}:
       +h1 = Q.all.r(Dr.Ent.maybe_eq(xe, ye), u => Dr.Bool.all(Dr.Ents.is_eq(xl, yl), u => Dr.Ents.is_eq(xr, yr)), h)
       +h2 = Q.all.r(Dr.Ents.is_eq(xl, yl), u => Dr.Ents.is_eq(xr, yr), h1)
-      %maybe.eq(xe, ye, Q.all.l(Dr.Ent.maybe_eq(xe, ye), u => Dr.Bool.all(Dr.Ents.is_eq(xl, yl), u => Dr.Ents.is_eq(xr, yr)), h)) : {Dr.Ix.bin{xe, xl, xr} == Dr.Ix.bin{_, yl, yr} : Dr.Ix}
-      %ents.eq(xl, yl, Q.all.l(Dr.Ents.is_eq(xl, yl), u => Dr.Ents.is_eq(xr, yr), h1)) : {Dr.Ix.bin{xe, xl, xr} == Dr.Ix.bin{xe, _, yr} : Dr.Ix}
-      %ents.eq(xr, yr, h2) : {Dr.Ix.bin{xe, xl, xr} == Dr.Ix.bin{xe, xl, _} : Dr.Ix}
+      %maybe.eq(xe, ye, Q.all.l(Dr.Ent.maybe_eq(xe, ye), u => Dr.Bool.all(Dr.Ents.is_eq(xl, yl), u => Dr.Ents.is_eq(xr, yr)), h)) : {Tr.Tree.node{xe, xl, xr} == Tr.Tree.node{_, yl, yr} : Tr.Tree<Maybe<&2, Dr.Ent>>}
+      %ents.eq(xl, yl, Q.all.l(Dr.Ents.is_eq(xl, yl), u => Dr.Ents.is_eq(xr, yr), h1)) : {Tr.Tree.node{xe, xl, xr} == Tr.Tree.node{xe, _, yr} : Tr.Tree<Maybe<&2, Dr.Ent>>}
+      %ents.eq(xr, yr, h2) : {Tr.Tree.node{xe, xl, xr} == Tr.Tree.node{xe, xl, _} : Tr.Tree<Maybe<&2, Dr.Ent>>}
       {==}
 
 def tab.eq(a: Dr.Tab, b: Dr.Tab, +h: R.True(Dr.Tab.is_eq(a, b))) -> {a == b : Dr.Tab}:

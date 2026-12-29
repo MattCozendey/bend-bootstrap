@@ -6,6 +6,8 @@
 # gives None{} for one that stands for nothing.
 
 import Base
+import ../../../Shared/tree.bend as Tr
+import ../../../Shared/tree_nat.bend as Tn
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
@@ -300,16 +302,16 @@ def Ents.hole(es: List<&2, Dr.Ent>) -> Bool:
       False{}
 
 # the m entries of es, the last one first; one that es does not have is the empty one
-def Ix.list(+es: Dr.Ix, m: Nat) -> List<&2, Dr.Ent>:
+def Ix.list(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, m: Nat) -> List<&2, Dr.Ent>:
   match m:
     case 0n:
       Nil{}
     case 1n+(+p):
-      Con{Maybe.default(&2, Dr.Ent, Dr.Ix.get(es, p), Dr.Ent.none()), Ix.list(es, p)}
+      Con{Maybe.default(&2, Dr.Ent, Tn.Tree.nat.get(~Dr.Ent, es, p), Dr.Ent.none()), Ix.list(es, p)}
 
 # the entry e of the name p is right for n values; k: whether the names before it are, for
 # the values that it leaves
-def Ent.right(e: Maybe<&2, Dr.Ent>, +es: Dr.Ix, +p: Nat, +n: Nat, k: Nat -> Bool) -> Bool:
+def Ent.right(e: Maybe<&2, Dr.Ent>, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +p: Nat, +n: Nat, k: Nat -> Bool) -> Bool:
   match e:
     case Some{Dr.Ent{Some{Fl.Atom.loc{+j}}, Dr.Node.any{}, _, None{}}}:
       Bool.and(Nat.is_eq(n, 1n+j), k(j))
@@ -320,12 +322,12 @@ def Ent.right(e: Maybe<&2, Dr.Ent>, +es: Dr.Ix, +p: Nat, +n: Nat, k: Nat -> Bool
 
 # es has m names for n values, each value once and in their order; a name that is no
 # value of the block is not built, and its sort is the one that its node has
-def Ents.are_right(+es: Dr.Ix, m: Nat, +n: Nat) -> Bool:
+def Ents.are_right(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, m: Nat, +n: Nat) -> Bool:
   match m:
     case 0n:
       Nat.is_eq(n, 0n)
     case 1n+(+p):
-      Ent.right(Dr.Ix.get(es, p), es, p, n, j => Ents.are_right(es, p, j))
+      Ent.right(Tn.Tree.nat.get(~Dr.Ent, es, p), es, p, n, j => Ents.are_right(es, p, j))
 
 # the table t is right for a block that gets the values env; hole: the block does
 # not know the first one
