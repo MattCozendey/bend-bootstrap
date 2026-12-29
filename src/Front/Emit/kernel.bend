@@ -98,13 +98,7 @@ def Uses.join(us: Tr.Tree<Maybe<&2, U32>>, +live: Bool, vs: Tr.Tree<Maybe<&2, U3
       Tr.Tree.node{Maybe.sum(live, x, y), Uses.join(l, live, m), Uses.join(r, live, s)}
 
 def Uses.arms(us: Tr.Tree<Maybe<&2, U32>>, vs: Tr.Tree<Maybe<&2, U32>>) -> Tr.Tree<Maybe<&2, U32>>:
-  match us vs:
-    case Tr.Tree.none{} vs:
-      vs
-    case us Tr.Tree.none{}:
-      us
-    case Tr.Tree.node{x, l, r} Tr.Tree.node{y, m, s}:
-      Tr.Tree.node{Maybe.arms(x, y), Uses.arms(l, m), Uses.arms(r, s)}
+  Tr.Tree.merge(~Maybe<&2, U32>, ~Maybe.arms, us, vs)
 
 def Quan.runs(live: Bool, q: T.Quan) -> Bool:
   Bool.and(live, Bool.not(T.Quan.is_none(q)))
@@ -170,22 +164,14 @@ def Use.copies(+u: U32) -> Bool:
 def Uses.copies(+us: Tr.Tree<Maybe<&2, U32>>, l: U32) -> Bool:
   Use.copies(Maybe.default(&2, U32, Tr.Tree.get(~U32, us, l), 0))
 
-def Uses.mask(us: Tr.Tree<Maybe<&2, U32>>, +bits: U32) -> Tr.Tree<Maybe<&2, U32>>:
-  match us:
-    case Tr.Tree.none{}:
-      Tr.Tree.none{}
-    case Tr.Tree.node{x, l, r}:
-      Tr.Tree.node{Maybe.map(&2, U32, U32, u => U32.and(u, bits), x), Uses.mask(l, bits), Uses.mask(r, bits)}
+def Uses.mask(us: Tr.Tree<Maybe<&2, U32>>, bits: U32) -> Tr.Tree<Maybe<&2, U32>>:
+  Tr.Tree.map(~Maybe<&2, U32>, ~Maybe<&2, U32>, ~U32, ~(b => m => Maybe.map(&2, U32, U32, u => U32.and(u, b), m)), bits, us)
 
 def Use.twice(+u: U32) -> U32:
   Use.of(Use.kernel(u), Use.sat(U32.add(Use.source(u), Use.source(u))))
 
 def Uses.twice(us: Tr.Tree<Maybe<&2, U32>>) -> Tr.Tree<Maybe<&2, U32>>:
-  match us:
-    case Tr.Tree.none{}:
-      Tr.Tree.none{}
-    case Tr.Tree.node{x, l, r}:
-      Tr.Tree.node{Maybe.map(&2, U32, U32, u => Use.twice(u), x), Uses.twice(l), Uses.twice(r)}
+  Tr.Tree.map(~Maybe<&2, U32>, ~Maybe<&2, U32>, ~Unit, ~(u => m => Maybe.map(&2, U32, U32, x => Use.twice(x), m)), Unit{}, us)
 
 # t, which stands where a + let was: the source counts what the let itself uses (Ker.spent), and no use of it
 def Ker.free(t: Ker) -> Ker:

@@ -202,19 +202,21 @@ def Known.move(m: Maybe<&2, Known>, a: U32, b: U32) -> Maybe<&2, Known>:
     case None{}:
       None{}
 
-def Knowns.move(c: Tr.Tree<Maybe<&2, Known>>, +a: U32, +b: U32) -> Tr.Tree<Maybe<&2, Known>>:
-  match c:
-    case Tr.Tree.none{}:
-      Tr.Tree.none{}
-    case Tr.Tree.node{m, l, r}:
-      Tr.Tree.node{Known.move(m, a, b), Knowns.move(l, a, b), Knowns.move(r, a, b)}
+def Known.move.pair(ab: Sigma<&2, &2, U32, _ => U32>, m: Maybe<&2, Known>) -> Maybe<&2, Known>:
+  match ab:
+    case Tuple{a, b}:
+      Known.move(m, a, b)
+
+def Knowns.move(c: Tr.Tree<Maybe<&2, Known>>, a: U32, b: U32) -> Tr.Tree<Maybe<&2, Known>>:
+  Tr.Tree.map(~Maybe<&2, Known>, ~Maybe<&2, Known>, ~Sigma<&2, &2, U32, _ => U32>, ~Known.move.pair, Tuple{a, b}, c)
 
 def Tags.move(ts: List<&2, U32>, +a: U32, +b: U32) -> List<&2, U32>:
   match ts:
     case Nil{}:
       Nil{}
     case Con{+t, r}:
-      Con{t, List.append(&2, U32, Bool.pick(List<&2, U32>, U32.is_eq(t, a), [b], Nil{}), Tags.move(r, a, b))}
+      +tail = Tags.move(r, a, b)
+      Con{t, Bool.pick(List<&2, U32>, U32.is_eq(t, a), Con{b, tail}, tail)}
 
 # the variable of the kernel at the level a is at b from here on
 def Scope.move(s: Scope, +a: U32, +b: U32) -> Scope:

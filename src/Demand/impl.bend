@@ -1,5 +1,6 @@
 import Base
 import ../Shared/shared.bend as Sd
+import ../Shared/tree.bend as Tr
 import ../Shared/sort.bend as So
 import ../Book/impl.bend as Bk
 import ../Targets/Wasm/impl.bend as C
@@ -704,30 +705,24 @@ def Verdict.char(v: Contract.Verdict) -> U32:
     case Contract.Verdict.Unknown{}:
       63
 
-def Name.nth(ks: List<&2, X.Bytes>, n: Nat) -> X.Bytes:
-  match ks n:
-    case Con{k, _} 0n:
-      k
-    case Con{_, r} 1n+p:
-      Name.nth(r, p)
-    case Nil{} _:
-      Nil{}
+def Name.at(ntab: Tr.Tree<X.Bytes>, n: Nat) -> X.Bytes:
+  Tr.Tree.at(~X.Bytes, ~Nil{}, ntab, U32.from_nat(n))
 
-def Put.rows.go(rows: List<&2, Sl.Row>, +names: List<&2, X.Bytes>, r: X.Bytes) -> X.Bytes:
+def Put.rows.go(rows: List<&2, Sl.Row>, +ntab: Tr.Tree<X.Bytes>, r: X.Bytes) -> X.Bytes:
   match rows:
     case Nil{}:
       r
     case Con{Sl.Row{at, v, _, hs}, rest}:
-      Put(Verdict.char(v), Put.lp(Name.nth(names, at), Put.hints(hs, Put.rows.go(rest, names, r))))
+      Put(Verdict.char(v), Put.lp(Name.at(ntab, at), Put.hints(hs, Put.rows.go(rest, ntab, r))))
 
-def Hints.store(rows: List<&2, Sl.Row>, +names: List<&2, X.Bytes>, sh: Nm.Trie<List<&2, Sl.Hint>>) -> Nm.Trie<List<&2, Sl.Hint>>:
+def Hints.store(rows: List<&2, Sl.Row>, +ntab: Tr.Tree<X.Bytes>, sh: Nm.Trie<List<&2, Sl.Hint>>) -> Nm.Trie<List<&2, Sl.Hint>>:
   match rows:
     case Nil{}:
       sh
     case Con{Sl.Row{at, Contract.Verdict.Found{}, _, _}, rest}:
-      Hints.store(rest, names, Nm.Trie.set(List<&2, Sl.Hint>, Name.nth(names, at), None{}, sh))
+      Hints.store(rest, ntab, Nm.Trie.set(List<&2, Sl.Hint>, Name.at(ntab, at), None{}, sh))
     case Con{Sl.Row{at, _, _, hs}, rest}:
-      Hints.store(rest, names, Nm.Trie.set(List<&2, Sl.Hint>, Name.nth(names, at), Some{hs}, sh))
+      Hints.store(rest, ntab, Nm.Trie.set(List<&2, Sl.Hint>, Name.at(ntab, at), Some{hs}, sh))
 
 def Synth.body(ws: List<&2, List<&2, Bk.Term>>) -> Maybe<&2, X.Bytes>:
   match ws:
@@ -909,6 +904,7 @@ def Check.finish_cost(
   sess: F.Session<B.Kept>,
   +rows: List<&2, Sl.Row>,
   +names: List<&2, X.Bytes>,
+  +ntab: Tr.Tree<X.Bytes>,
   +target: X.Bytes,
   +is_synth: Bool,
   +given: U32,
@@ -921,7 +917,7 @@ def Check.finish_cost(
       +meta1 : Meta = Meta{k, kp, sd, st, so, sr, sh1, cs1, cn1, en, ed, et, el, rev}
       +reply = Bool.pick(X.Bytes, is_synth,
         Put.synth.row(rows, target, done, left, spent),
-        Put(82, Put.bool(done, Put.u32(left, Put.u32(spent, Put.u32(U32.from_nat(List.length(&2, Sl.Row, rows)), Put.rows.go(rows, names, Nil{})))))))
+        Put(82, Put.bool(done, Put.u32(left, Put.u32(spent, Put.u32(U32.from_nat(List.length(&2, Sl.Row, rows)), Put.rows.go(rows, ntab, Nil{})))))))
       Check.finish_done(done, reply, meta1, sess, names, target, is_synth, given)
 
 def Check.finish(
@@ -936,8 +932,9 @@ def Check.finish(
     case Contract.Solved{page, sess, +left, +done} Meta{k, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}:
       +rows = V.Page.rows(page)
       +spent = Bool.pick(U32, U32.is_ge(given, left), U32.sub(given, left), 0)
-      +sh1 = Hints.store(rows, names, sh)
-      Check.finish_cost(Cost.track(cs, cn, target, given, left), Meta{k, kp, sd, st, so, sr, sh1, cs, cn, en, ed, et, el, rev}, sh1, sess, rows, names, target, is_synth, given, left, spent, done)
+      +ntab = Tr.Tree.from_list(~X.Bytes, ~Nil{}, names)
+      +sh1 = Hints.store(rows, ntab, sh)
+      Check.finish_cost(Cost.track(cs, cn, target, given, left), Meta{k, kp, sd, st, so, sr, sh1, cs, cn, en, ed, et, el, rev}, sh1, sess, rows, names, ntab, target, is_synth, given, left, spent, done)
 
 def Rows.has_found(rows: List<&2, Sl.Row>) -> Bool:
   match rows:

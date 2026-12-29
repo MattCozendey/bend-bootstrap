@@ -82,3 +82,30 @@ def Tree.keys.go(~V: Data, t: Tree<Maybe<&2, V>>, +at: U32, +by: U32, acc: List<
 
 def Tree.keys(~V: Data, t: Tree<Maybe<&2, V>>) -> List<&2, U32>:
   Tree.keys.go(~V, t, 0, 1, Nil{})
+
+def Tree.map(~A: Data, ~B: Data, ~C: Data, ~f: C -> A -> B, +c: C, t: Tree<A>) -> Tree<B>:
+  match t:
+    case Tree.none{}:
+      Tree.none{}
+    case Tree.node{x, lo, hi}:
+      Tree.node{f(c, x), Tree.map(~A, ~B, ~C, ~f, c, lo), Tree.map(~A, ~B, ~C, ~f, c, hi)}
+
+# pointwise merge where Tree.none is the identity on both sides
+def Tree.merge(~A: Data, ~f: A -> A -> A, a: Tree<A>, b: Tree<A>) -> Tree<A>:
+  match a b:
+    case Tree.none{} b:
+      b
+    case a Tree.none{}:
+      a
+    case Tree.node{x, l1, r1} Tree.node{y, l2, r2}:
+      Tree.node{f(x, y), Tree.merge(~A, ~f, l1, l2), Tree.merge(~A, ~f, r1, r2)}
+
+def Tree.from_list.go(~A: Data, ~z: A, xs: List<&2, A>, +i: U32, t: Tree<A>) -> Tree<A>:
+  match xs:
+    case Nil{}:
+      t
+    case Con{x, rest}:
+      Tree.from_list.go(~A, ~z, rest, U32.add(i, 1), Tree.set(~A, ~z, t, i, x))
+
+def Tree.from_list(~A: Data, ~z: A, xs: List<&2, A>) -> Tree<A>:
+  Tree.from_list.go(~A, ~z, xs, 0, Tree.none{})

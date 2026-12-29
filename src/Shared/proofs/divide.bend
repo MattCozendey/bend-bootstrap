@@ -6,7 +6,7 @@
 
 import Base
 import ../shared.bend as Sd
-import ../../Compiler/Naive/proofs/lin.bend as Li
+import ./lin.bend as Li
 import ./kit.bend as K
 import ./word.bend as W
 import ./half.bend as H
