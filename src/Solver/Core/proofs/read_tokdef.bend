@@ -172,129 +172,36 @@ def named_def(-r: R.Named, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +l: Se.
 
 def t_defs(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.defs(its), R.Token.of(12n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
-  match its sk:
-    case Con{Bk.Item.def{Bk.Def{+K, +T, +v, +o}}, Con{Bk.Item.defs{es}, its}} Ss.Top{+x1, +r1, e1, q1, Ss.Top{+x2, +r2, e2, p2, Ss.Top{+x3, +r3, e3, p3, Ss.Top{+x4, +r4, e4, +a, Ar.Both{e5, Ar.Both{e6, e7}}}}}}:
-      +en = en
-      %Equal.sym(List<&2, Bk.Def>, es, ds, e6) : Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, _}}, its}}, R.Token.of(12n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>
-      %Equal.sym(List<&2, Bk.Item>, its, Nil{}, e7) : Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, _}}, R.Token.of(12n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>
-      %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, Nil{}}}, R.Token.of(12n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
-      %Equal.sym(U32, x1, Ss.Fl(o), q1) : Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, Nil{}}}, R.Token.of(12n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{_, r1}), d, dn, kp>
-      %Equal.sym(List<&2, U32>, r1, Con{x2, r2}, e2) : Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, Nil{}}}, R.Token.of(12n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{Ss.Fl(o), _}), d, dn, kp>
-      %Equal.sym(List<&2, U32>, r2, Con{x3, r3}, e3) : Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, Nil{}}}, R.Token.of(12n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{Ss.Fl(o), Con{x2, _}}), d, dn, kp>
-      %Equal.sym(List<&2, U32>, r3, Con{x4, r4}, e4) : Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, Nil{}}}, R.Token.of(12n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{Ss.Fl(o), Con{x2, Con{x3, _}}}), d, dn, kp>
-      %Equal.sym(List<&2, U32>, r4, [0], e5) : Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, Nil{}}}, R.Token.of(12n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{Ss.Fl(o), Con{x2, Con{x3, Con{x4, _}}}}), d, dn, kp>
+  +en = en
+  Rt.pop_case(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.defs(u), u => R.Token.of(12n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
+    {==}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}},
+    +K => +T => +v => +o => +its1 => +x2 => +x3 => +x4 => +r4 => +p2 => +p3 => +a4 => sk1 =>
+    Rt.pop_case(N, ds, w, l, d, dn, kp, its1, r4, sk1, u => Bk.Book.read.defs(Con{Bk.Item.def{Bk.Def{K, T, v, o}}, u}), u => R.Token.of(12n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{Ss.Fl(o), Con{x2, Con{x3, Con{x4, u}}}}),
+      {==}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}},
       named_def(R.Name.dense(Da.na(n), x4), ds, w, m, l, order, count, d, dn, kp, K, x3, x2, o, T, v,
-        Rt.solid_tb(n, l, N, dn, Tn.tb_of(N, ds, w, m, n, l, count, d, dn, kp, en), x4, K, a),
-        Tn.nd(N, ds, w, m, n, l, count, d, dn, kp, en, x4, K, a, Con{Bk.Item.term{v}, Con{Bk.Item.term{T}, Con{Bk.Item.defs{ds}, Nil{}}}}, Con{x2, Con{x3, [0]}},
-          Ss.Top{x2, Con{x3, [0]}, {==}, p2, Ss.Top{x3, [0], {==}, p3, Ar.Both{{==}, Ar.Both{{==}, {==}}}}}))
-    case Nil{} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.quan{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.nat{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.names{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.defs{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, Nil{}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, Con{Bk.Item.quan{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, Con{Bk.Item.nat{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, Con{Bk.Item.name{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, Con{Bk.Item.names{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, Con{Bk.Item.bool{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, Con{Bk.Item.term{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, Con{Bk.Item.def{_}, _}} _:
-      Rt.Tk.lost{{==}}
+        Rt.solid_tb(n, l, N, dn, Tn.tb_of(N, ds, w, m, n, l, count, d, dn, kp, en), x4, K, a4),
+        Tn.nd(N, ds, w, m, n, l, count, d, dn, kp, en, x4, K, a4, Con{Bk.Item.term{v}, Con{Bk.Item.term{T}, Con{Bk.Item.defs{ds}, Nil{}}}}, Con{x2, Con{x3, [0]}},
+          Ss.Top{x2, Con{x3, [0]}, {==}, p2, Ss.Top{x3, [0], {==}, p3, Ar.Both{{==}, Ar.Both{{==}, {==}}}}}))),
+    Rt.Tk.lost{{==}})
 
 # the parts of a def are on the stack
 
 def t_def(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.def(its), R.Token.of(13n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
-  match its sk:
-    case Con{Bk.Item.bool{+I1}, Con{Bk.Item.term{+I2}, Con{Bk.Item.term{+I3}, Con{Bk.Item.name{+I4}, +its}}}} Ss.Top{+x1, +r1, e1, +q1, Ss.Top{+x2, +r2, e2, Ss.Tm{+p2, +o2}, Ss.Top{+x3, +r3, e3, Ss.Tm{+p3, +o3}, Ss.Top{+x4, +r4, e4, +a4, sk}}}}:
-      +en = en
-      %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Rt.Tk<Some{Con{Bk.Item.def{Bk.Def{I4, I3, I2, I1}}, its}}, R.Token.of(13n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
-      %Equal.sym(List<&2, U32>, r1, Con{x2, r2}, e2) : Rt.Tk<Some{Con{Bk.Item.def{Bk.Def{I4, I3, I2, I1}}, its}}, R.Token.of(13n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, _}), d, dn, kp>
-      %Equal.sym(List<&2, U32>, r2, Con{x3, r3}, e3) : Rt.Tk<Some{Con{Bk.Item.def{Bk.Def{I4, I3, I2, I1}}, its}}, R.Token.of(13n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, Con{x2, _}}), d, dn, kp>
-      %Equal.sym(List<&2, U32>, r3, Con{x4, r4}, e4) : Rt.Tk<Some{Con{Bk.Item.def{Bk.Def{I4, I3, I2, I1}}, its}}, R.Token.of(13n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, Con{x2, Con{x3, _}}}), d, dn, kp>
-      %Equal.sym(U32, x1, Ss.Fl(I1), q1) : Rt.Tk<Some{Con{Bk.Item.def{Bk.Def{I4, I3, I2, I1}}, its}}, R.Token.of(13n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{_, Con{x2, Con{x3, Con{x4, r4}}}}), d, dn, kp>
-      Rt.Tk.on{Con{Bk.Item.def{Bk.Def{I4, I3, I2, I1}}, its}, {==}, Rt.On{N, ds, w, m, n, l, Con{Ss.Fl(I1), Con{x2, Con{x3, Con{x4, r4}}}}, order, count, {==}, en,
-        Ss.Top{Ss.Fl(I1), Con{x2, Con{x3, Con{x4, r4}}}, {==}, {==}, Ss.Top{x2, Con{x3, Con{x4, r4}}, {==}, Ss.Tm{p2, o2}, Ss.Top{x3, Con{x4, r4}, {==}, Ss.Tm{p3, o3}, Ss.Top{x4, r4, {==}, a4, sk}}}}}}
-    case Nil{} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.quan{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.nat{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.names{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.defs{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Nil{}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.quan{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.nat{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.name{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.names{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.bool{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.def{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.defs{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Nil{}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.quan{_}, _}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.nat{_}, _}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.name{_}, _}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.names{_}, _}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.bool{_}, _}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.def{_}, _}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.defs{_}, _}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Nil{}}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.quan{_}, _}}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.nat{_}, _}}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.names{_}, _}}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.bool{_}, _}}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, _}}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.def{_}, _}}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.defs{_}, _}}}} _:
-      Rt.Tk.lost{{==}}
+  +en = en
+  Rt.pop_case(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.def(u), u => R.Token.of(13n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
+    {==}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}},
+    +I1 => +its1 => +r1 => sk1 =>
+    Rt.pop_term(N, ds, w, l, d, dn, kp, its1, r1, sk1, u => Bk.Book.read.def(Con{Bk.Item.bool{I1}, u}), u => R.Token.of(13n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{Ss.Fl(I1), u}),
+      +I2 => +its2 => +x2 => +r2 => +p2 => +o2 => sk2 =>
+      Rt.pop_term(N, ds, w, l, d, dn, kp, its2, r2, sk2, u => Bk.Book.read.def(Con{Bk.Item.bool{I1}, Con{Bk.Item.term{I2}, u}}), u => R.Token.of(13n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{Ss.Fl(I1), Con{x2, u}}),
+        +I3 => +its3 => +x3 => +r3 => +p3 => +o3 => sk3 =>
+        Rt.pop_case(N, ds, w, l, d, dn, kp, its3, r3, sk3, u => Bk.Book.read.def(Con{Bk.Item.bool{I1}, Con{Bk.Item.term{I2}, Con{Bk.Item.term{I3}, u}}}), u => R.Token.of(13n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{Ss.Fl(I1), Con{x2, Con{x3, u}}}),
+          {==}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}},
+          +I4 => +its => +x4 => +r4 => +a4 => sk =>
+            Rt.Tk.on{Con{Bk.Item.def{Bk.Def{I4, I3, I2, I1}}, its}, {==}, Rt.On{N, ds, w, m, n, l, Con{Ss.Fl(I1), Con{x2, Con{x3, Con{x4, r4}}}}, order, count, {==}, en,
+              Ss.Top{Ss.Fl(I1), Con{x2, Con{x3, Con{x4, r4}}}, {==}, {==}, Ss.Top{x2, Con{x3, Con{x4, r4}}, {==}, Ss.Tm{p2, o2}, Ss.Top{x3, Con{x4, r4}, {==}, Ss.Tm{p3, o3}, Ss.Top{x4, r4, {==}, a4, sk}}}}}},
+          _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, Rt.Tk.lost{{==}}),
+        {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
+      {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
+    _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, Rt.Tk.lost{{==}})

@@ -52,403 +52,418 @@ def nth(ps: List<&2, Pm.Prim>, n: Nat) -> Pm.Prim:
     case Con{_, rest} 1n+m:
       nth(rest, m)
 
-def flt.nth(f: Pm.Flt) -> {nth(all(), Pm.Prim.id(Pm.Prim.flt{f})) == Pm.Prim.flt{f} : Pm.Prim}:
+type At<-p: Pm.Prim> is Data:
+  At{n: Nat, en: {n == Pm.Prim.id(p) : Nat}, e: {nth(all(), n) == p : Pm.Prim}}
+
+def flt.at(f: Pm.Flt) -> At<Pm.Prim.flt{f}>:
   match f:
     case Pm.Flt.f32_bits{}:
-      {==}
+      At{97n, {==}, {==}}
     case Pm.Flt.lit_2143289344{}:
-      {==}
+      At{98n, {==}, {==}}
     case Pm.Flt.f32_nan{}:
-      {==}
+      At{99n, {==}, {==}}
     case Pm.Flt.f32_canon_if{}:
-      {==}
+      At{100n, {==}, {==}}
     case Pm.Flt.lit_2147483647{}:
-      {==}
+      At{101n, {==}, {==}}
     case Pm.Flt.lit_2139095041{}:
-      {==}
+      At{102n, {==}, {==}}
     case Pm.Flt.f32_canon{}:
-      {==}
+      At{103n, {==}, {==}}
     case Pm.Flt.f32_out{}:
-      {==}
+      At{104n, {==}, {==}}
     case Pm.Flt.sd_cat{}:
-      {==}
+      At{105n, {==}, {==}}
     case Pm.Flt.pack_of{}:
-      {==}
+      At{106n, {==}, {==}}
     case Pm.Flt.sd_high{}:
-      {==}
+      At{107n, {==}, {==}}
     case Pm.Flt.sd_split{}:
-      {==}
+      At{108n, {==}, {==}}
     case Pm.Flt.pack{}:
-      {==}
+      At{109n, {==}, {==}}
     case Pm.Flt.inf{}:
-      {==}
+      At{110n, {==}, {==}}
     case Pm.Flt.zero{}:
-      {==}
+      At{111n, {==}, {==}}
     case Pm.Flt.round_if{}:
-      {==}
+      At{112n, {==}, {==}}
     case Pm.Flt.sd_is_zero{}:
-      {==}
+      At{113n, {==}, {==}}
     case Pm.Flt.lit_2{}:
-      {==}
+      At{114n, {==}, {==}}
     case Pm.Flt.lit_65536{}:
-      {==}
+      At{115n, {==}, {==}}
     case Pm.Flt.offset{}:
-      {==}
+      At{116n, {==}, {==}}
     case Pm.Flt.bias{}:
-      {==}
+      At{117n, {==}, {==}}
     case Pm.Flt.emin{}:
-      {==}
+      At{118n, {==}, {==}}
     case Pm.Flt.sd_resize{}:
-      {==}
+      At{119n, {==}, {==}}
     case Pm.Flt.dir_is_up{}:
-      {==}
+      At{120n, {==}, {==}}
     case Pm.Flt.round_field{}:
-      {==}
+      At{121n, {==}, {==}}
     case Pm.Flt.inf_field{}:
-      {==}
+      At{122n, {==}, {==}}
     case Pm.Flt.round_bits{}:
-      {==}
+      At{123n, {==}, {==}}
     case Pm.Flt.round_up{}:
-      {==}
+      At{124n, {==}, {==}}
     case Pm.Flt.jam{}:
-      {==}
+      At{125n, {==}, {==}}
     case Pm.Flt.shr_jam_step{}:
-      {==}
+      At{126n, {==}, {==}}
     case Pm.Flt.shr_jam{}:
-      {==}
+      At{127n, {==}, {==}}
     case Pm.Flt.lit_3{}:
-      {==}
+      At{128n, {==}, {==}}
     case Pm.Flt.round_final{}:
-      {==}
+      At{129n, {==}, {==}}
     case Pm.Flt.round_wide{}:
-      {==}
+      At{130n, {==}, {==}}
     case Pm.Flt.normalize_if{}:
-      {==}
+      At{131n, {==}, {==}}
     case Pm.Flt.sd_msb_go{}:
-      {==}
+      At{132n, {==}, {==}}
     case Pm.Flt.sd_msb{}:
-      {==}
+      At{133n, {==}, {==}}
     case Pm.Flt.normalize{}:
-      {==}
+      At{134n, {==}, {==}}
     case Pm.Flt.round{}:
-      {==}
+      At{135n, {==}, {==}}
     case Pm.Flt.class_round{}:
-      {==}
+      At{136n, {==}, {==}}
     case Pm.Flt.real_resize{}:
-      {==}
+      At{137n, {==}, {==}}
     case Pm.Flt.sum_diff{}:
-      {==}
+      At{138n, {==}, {==}}
     case Pm.Flt.sum_signed{}:
-      {==}
+      At{139n, {==}, {==}}
     case Pm.Flt.sum_align{}:
-      {==}
+      At{140n, {==}, {==}}
     case Pm.Flt.sum_of{}:
-      {==}
+      At{141n, {==}, {==}}
     case Pm.Flt.sum{}:
-      {==}
+      At{142n, {==}, {==}}
     case Pm.Flt.add_class{}:
-      {==}
+      At{143n, {==}, {==}}
     case Pm.Flt.sd_push{}:
-      {==}
+      At{144n, {==}, {==}}
     case Pm.Flt.sd_top{}:
-      {==}
+      At{145n, {==}, {==}}
     case Pm.Flt.classify_of{}:
-      {==}
+      At{146n, {==}, {==}}
     case Pm.Flt.sd_is_ones{}:
-      {==}
+      At{147n, {==}, {==}}
     case Pm.Flt.classify_mag{}:
-      {==}
+      At{148n, {==}, {==}}
     case Pm.Flt.classify_sign{}:
-      {==}
+      At{149n, {==}, {==}}
     case Pm.Flt.unpack_sign{}:
-      {==}
+      At{150n, {==}, {==}}
     case Pm.Flt.unpack_of{}:
-      {==}
+      At{151n, {==}, {==}}
     case Pm.Flt.unpack{}:
-      {==}
+      At{152n, {==}, {==}}
     case Pm.Flt.classify{}:
-      {==}
+      At{153n, {==}, {==}}
     case Pm.Flt.add{}:
-      {==}
+      At{154n, {==}, {==}}
     case Pm.Flt.f32_add{}:
-      {==}
+      At{155n, {==}, {==}}
     case Pm.Flt.with_sign{}:
-      {==}
+      At{156n, {==}, {==}}
     case Pm.Flt.width{}:
-      {==}
+      At{157n, {==}, {==}}
     case Pm.Flt.neg{}:
-      {==}
+      At{158n, {==}, {==}}
     case Pm.Flt.sub{}:
-      {==}
+      At{159n, {==}, {==}}
     case Pm.Flt.f32_sub{}:
-      {==}
+      At{160n, {==}, {==}}
     case Pm.Flt.real_mul{}:
-      {==}
+      At{161n, {==}, {==}}
     case Pm.Flt.mul_of{}:
-      {==}
+      At{162n, {==}, {==}}
     case Pm.Flt.class_sign{}:
-      {==}
+      At{163n, {==}, {==}}
     case Pm.Flt.mul_class{}:
-      {==}
+      At{164n, {==}, {==}}
     case Pm.Flt.mul{}:
-      {==}
+      At{165n, {==}, {==}}
     case Pm.Flt.f32_mul{}:
-      {==}
+      At{166n, {==}, {==}}
     case Pm.Flt.real_div_of{}:
-      {==}
+      At{167n, {==}, {==}}
     case Pm.Flt.sd_divmod_fin{}:
-      {==}
+      At{168n, {==}, {==}}
     case Pm.Flt.sd_divmod_shl{}:
-      {==}
+      At{169n, {==}, {==}}
     case Pm.Flt.sd_divmod_rec{}:
-      {==}
+      At{170n, {==}, {==}}
     case Pm.Flt.sd_divmod{}:
-      {==}
+      At{171n, {==}, {==}}
     case Pm.Flt.real_div{}:
-      {==}
+      At{172n, {==}, {==}}
     case Pm.Flt.div_of{}:
-      {==}
+      At{173n, {==}, {==}}
     case Pm.Flt.div_class{}:
-      {==}
+      At{174n, {==}, {==}}
     case Pm.Flt.div{}:
-      {==}
+      At{175n, {==}, {==}}
     case Pm.Flt.f32_div{}:
-      {==}
+      At{176n, {==}, {==}}
     case Pm.Flt.real_sqrt_of{}:
-      {==}
+      At{177n, {==}, {==}}
     case Pm.Flt.isqrt_step{}:
-      {==}
+      At{178n, {==}, {==}}
     case Pm.Flt.isqrt{}:
-      {==}
+      At{179n, {==}, {==}}
     case Pm.Flt.real_sqrt{}:
-      {==}
+      At{180n, {==}, {==}}
     case Pm.Flt.sqrt_num{}:
-      {==}
+      At{181n, {==}, {==}}
     case Pm.Flt.sqrt_class{}:
-      {==}
+      At{182n, {==}, {==}}
     case Pm.Flt.sqrt{}:
-      {==}
+      At{183n, {==}, {==}}
     case Pm.Flt.f32_sqrt{}:
-      {==}
+      At{184n, {==}, {==}}
     case Pm.Flt.lsb{}:
-      {==}
+      At{185n, {==}, {==}}
     case Pm.Flt.real_integral_of{}:
-      {==}
+      At{186n, {==}, {==}}
     case Pm.Flt.real_integral{}:
-      {==}
+      At{187n, {==}, {==}}
     case Pm.Flt.integral_class{}:
-      {==}
+      At{188n, {==}, {==}}
     case Pm.Flt.integral{}:
-      {==}
+      At{189n, {==}, {==}}
     case Pm.Flt.f32_floor{}:
-      {==}
+      At{190n, {==}, {==}}
     case Pm.Flt.f32_ceil{}:
-      {==}
+      At{191n, {==}, {==}}
     case Pm.Flt.f32_trunc{}:
-      {==}
+      At{192n, {==}, {==}}
     case Pm.Flt.convert_u{}:
-      {==}
+      At{193n, {==}, {==}}
     case Pm.Flt.f32_convert{}:
-      {==}
+      At{194n, {==}, {==}}
 
-def id.nth(p: Pm.Prim) -> {nth(all(), Pm.Prim.id(p)) == p : Pm.Prim}:
+def prim.at(p: Pm.Prim) -> At<p>:
   match p:
     case Pm.Prim.nat_add{}:
-      {==}
+      At{0n, {==}, {==}}
     case Pm.Prim.nat_sub{}:
-      {==}
+      At{1n, {==}, {==}}
     case Pm.Prim.nat_mul{}:
-      {==}
+      At{2n, {==}, {==}}
     case Pm.Prim.nat_double{}:
-      {==}
+      At{3n, {==}, {==}}
     case Pm.Prim.nat_cmp{}:
-      {==}
+      At{4n, {==}, {==}}
     case Pm.Prim.nat_is_eq{}:
-      {==}
+      At{5n, {==}, {==}}
     case Pm.Prim.nat_is_ne{}:
-      {==}
+      At{6n, {==}, {==}}
     case Pm.Prim.nat_is_lt{}:
-      {==}
+      At{7n, {==}, {==}}
     case Pm.Prim.nat_is_le{}:
-      {==}
+      At{8n, {==}, {==}}
     case Pm.Prim.nat_is_gt{}:
-      {==}
+      At{9n, {==}, {==}}
     case Pm.Prim.nat_is_ge{}:
-      {==}
+      At{10n, {==}, {==}}
     case Pm.Prim.nat_min{}:
-      {==}
+      At{11n, {==}, {==}}
     case Pm.Prim.nat_max{}:
-      {==}
+      At{12n, {==}, {==}}
     case Pm.Prim.word_cmp{}:
-      {==}
+      At{13n, {==}, {==}}
     case Pm.Prim.word_to_nat{}:
-      {==}
+      At{14n, {==}, {==}}
     case Pm.Prim.u32_add{}:
-      {==}
+      At{15n, {==}, {==}}
     case Pm.Prim.u32_sub{}:
-      {==}
+      At{16n, {==}, {==}}
     case Pm.Prim.u32_mul{}:
-      {==}
+      At{17n, {==}, {==}}
     case Pm.Prim.u32_and{}:
-      {==}
+      At{18n, {==}, {==}}
     case Pm.Prim.u32_or{}:
-      {==}
+      At{19n, {==}, {==}}
     case Pm.Prim.u32_xor{}:
-      {==}
+      At{20n, {==}, {==}}
     case Pm.Prim.u32_not{}:
-      {==}
+      At{21n, {==}, {==}}
     case Pm.Prim.u32_inc{}:
-      {==}
+      At{22n, {==}, {==}}
     case Pm.Prim.u32_shl{}:
-      {==}
+      At{23n, {==}, {==}}
     case Pm.Prim.u32_shr{}:
-      {==}
+      At{24n, {==}, {==}}
     case Pm.Prim.u32_shln{}:
-      {==}
+      At{25n, {==}, {==}}
     case Pm.Prim.u32_shrn{}:
-      {==}
+      At{26n, {==}, {==}}
     case Pm.Prim.u32_cmp{}:
-      {==}
+      At{27n, {==}, {==}}
     case Pm.Prim.u32_is_eq{}:
-      {==}
+      At{28n, {==}, {==}}
     case Pm.Prim.u32_is_ne{}:
-      {==}
+      At{29n, {==}, {==}}
     case Pm.Prim.u32_is_lt{}:
-      {==}
+      At{30n, {==}, {==}}
     case Pm.Prim.u32_is_le{}:
-      {==}
+      At{31n, {==}, {==}}
     case Pm.Prim.u32_is_gt{}:
-      {==}
+      At{32n, {==}, {==}}
     case Pm.Prim.u32_is_ge{}:
-      {==}
+      At{33n, {==}, {==}}
     case Pm.Prim.u32_is_zero{}:
-      {==}
+      At{34n, {==}, {==}}
     case Pm.Prim.u32_min{}:
-      {==}
+      At{35n, {==}, {==}}
     case Pm.Prim.u32_max{}:
-      {==}
+      At{36n, {==}, {==}}
     case Pm.Prim.u32_to_nat{}:
-      {==}
+      At{37n, {==}, {==}}
     case Pm.Prim.u32_from_nat{}:
-      {==}
+      At{38n, {==}, {==}}
     case Pm.Prim.byte_is_eq{}:
-      {==}
+      At{39n, {==}, {==}}
     case Pm.Prim.byte_from_u32{}:
-      {==}
+      At{40n, {==}, {==}}
     case Pm.Prim.byte_to_u32{}:
-      {==}
+      At{41n, {==}, {==}}
     case Pm.Prim.bool_not{}:
-      {==}
+      At{42n, {==}, {==}}
     case Pm.Prim.bool_and{}:
-      {==}
+      At{43n, {==}, {==}}
     case Pm.Prim.bool_or{}:
-      {==}
+      At{44n, {==}, {==}}
     case Pm.Prim.bool_xor{}:
-      {==}
+      At{45n, {==}, {==}}
     case Pm.Prim.bool_cmp{}:
-      {==}
+      At{46n, {==}, {==}}
     case Pm.Prim.bool_full_add{}:
-      {==}
+      At{47n, {==}, {==}}
     case Pm.Prim.bool_pick{}:
-      {==}
+      At{48n, {==}, {==}}
     case Pm.Prim.cmp_is_eq{}:
-      {==}
+      At{49n, {==}, {==}}
     case Pm.Prim.cmp_is_lt{}:
-      {==}
+      At{50n, {==}, {==}}
     case Pm.Prim.cmp_is_le{}:
-      {==}
+      At{51n, {==}, {==}}
     case Pm.Prim.cmp_is_gt{}:
-      {==}
+      At{52n, {==}, {==}}
     case Pm.Prim.cmp_is_ge{}:
-      {==}
+      At{53n, {==}, {==}}
     case Pm.Prim.word_zero{}:
-      {==}
+      At{54n, {==}, {==}}
     case Pm.Prim.word_not{}:
-      {==}
+      At{55n, {==}, {==}}
     case Pm.Prim.word_and{}:
-      {==}
+      At{56n, {==}, {==}}
     case Pm.Prim.word_or{}:
-      {==}
+      At{57n, {==}, {==}}
     case Pm.Prim.word_xor{}:
-      {==}
+      At{58n, {==}, {==}}
     case Pm.Prim.word_shl_put{}:
-      {==}
+      At{59n, {==}, {==}}
     case Pm.Prim.word_shl{}:
-      {==}
+      At{60n, {==}, {==}}
     case Pm.Prim.word_shr_pad{}:
-      {==}
+      At{61n, {==}, {==}}
     case Pm.Prim.word_shr{}:
-      {==}
+      At{62n, {==}, {==}}
     case Pm.Prim.word_cmp_fin{}:
-      {==}
+      At{63n, {==}, {==}}
     case Pm.Prim.word_inc{}:
-      {==}
+      At{64n, {==}, {==}}
     case Pm.Prim.word_adc{}:
-      {==}
+      At{65n, {==}, {==}}
     case Pm.Prim.word_add{}:
-      {==}
+      At{66n, {==}, {==}}
     case Pm.Prim.word_sub{}:
-      {==}
+      At{67n, {==}, {==}}
     case Pm.Prim.word_mul_go{}:
-      {==}
+      At{68n, {==}, {==}}
     case Pm.Prim.word_mul{}:
-      {==}
+      At{69n, {==}, {==}}
     case Pm.Prim.word_low{}:
-      {==}
+      At{70n, {==}, {==}}
     case Pm.Prim.word_pad{}:
-      {==}
+      At{71n, {==}, {==}}
     case Pm.Prim.u32_lit0{}:
-      {==}
+      At{72n, {==}, {==}}
     case Pm.Prim.word_shl_out_con{}:
-      {==}
+      At{73n, {==}, {==}}
     case Pm.Prim.word_shl_out{}:
-      {==}
+      At{74n, {==}, {==}}
     case Pm.Prim.u32_divmod_go_fin{}:
-      {==}
+      At{75n, {==}, {==}}
     case Pm.Prim.u32_divmod_go_shl{}:
-      {==}
+      At{76n, {==}, {==}}
     case Pm.Prim.u32_divmod_go_rec{}:
-      {==}
+      At{77n, {==}, {==}}
     case Pm.Prim.u32_divmod_go{}:
-      {==}
+      At{78n, {==}, {==}}
     case Pm.Prim.u32_div_fin{}:
-      {==}
+      At{79n, {==}, {==}}
     case Pm.Prim.u32_div_if{}:
-      {==}
+      At{80n, {==}, {==}}
     case Pm.Prim.u32_div{}:
-      {==}
+      At{81n, {==}, {==}}
     case Pm.Prim.u32_mod_fin{}:
-      {==}
+      At{82n, {==}, {==}}
     case Pm.Prim.u32_mod_if{}:
-      {==}
+      At{83n, {==}, {==}}
     case Pm.Prim.u32_mod{}:
-      {==}
+      At{84n, {==}, {==}}
     case Pm.Prim.nat_divmod_go{}:
-      {==}
+      At{85n, {==}, {==}}
     case Pm.Prim.nat_divmod{}:
-      {==}
+      At{86n, {==}, {==}}
     case Pm.Prim.u32_lit1{}:
-      {==}
+      At{87n, {==}, {==}}
     case Pm.Prim.u32_lit_5{}:
-      {==}
+      At{88n, {==}, {==}}
     case Pm.Prim.u32_lit_3{}:
-      {==}
+      At{89n, {==}, {==}}
     case Pm.Prim.u32_lit_f{}:
-      {==}
+      At{90n, {==}, {==}}
     case Pm.Prim.u32_lit_01{}:
-      {==}
+      At{91n, {==}, {==}}
     case Pm.Prim.bool_to_u32{}:
-      {==}
+      At{92n, {==}, {==}}
     case Pm.Prim.u32_log2_go{}:
-      {==}
+      At{93n, {==}, {==}}
     case Pm.Prim.u32_popcount{}:
-      {==}
+      At{94n, {==}, {==}}
     case Pm.Prim.u32_ctz{}:
-      {==}
+      At{95n, {==}, {==}}
     case Pm.Prim.u32_log2{}:
-      {==}
+      At{96n, {==}, {==}}
     case Pm.Prim.flt{f}:
-      flt.nth(f)
+      flt.at(f)
+
+def at.nth(-p: Pm.Prim, a: At<p>) -> {nth(all(), Pm.Prim.id(p)) == p : Pm.Prim}:
+  match a:
+    case At{+n, +en, +e}:
+      %en : {nth(all(), _) == p : Pm.Prim}
+      e
+
+def flt.nth(f: Pm.Flt) -> {nth(all(), Pm.Prim.id(Pm.Prim.flt{f})) == Pm.Prim.flt{f} : Pm.Prim}:
+  at.nth(Pm.Prim.flt{f}, flt.at(f))
+
+def id.nth(p: Pm.Prim) -> {nth(all(), Pm.Prim.id(p)) == p : Pm.Prim}:
+  at.nth(p, prim.at(p))
 
 # primitives with the same number are the same
 def id.inj(+p: Pm.Prim, +q: Pm.Prim, h: {Pm.Prim.id(p) == Pm.Prim.id(q) : Nat}) -> {p == q : Pm.Prim}:
@@ -456,401 +471,74 @@ def id.inj(+p: Pm.Prim, +q: Pm.Prim, h: {Pm.Prim.id(p) == Pm.Prim.id(q) : Nat}) 
   %Equal.sym(Nat, Pm.Prim.id(p), Pm.Prim.id(q), h) : {nth(all(), _) == q : Pm.Prim}
   id.nth(q)
 
+def and.l(a: Bool, b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def and.r(a: Bool, b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
+  match a:
+    case True{}:
+      h
+    case False{}:
+      match b:
+        case True{}:
+          {==}
+        case False{}:
+          h
+
+def all.b(~P: @+x: Pm.Prim -> Bool, ps: List<&2, Pm.Prim>) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{+p, rest}:
+      Bool.and(P(p), all.b(P, rest))
+
+def nth.all(~P: @+x: Pm.Prim -> Bool, ps: List<&2, Pm.Prim>, n: Nat, h: {all.b(P, ps) == True{} : Bool}, h0: {P(Pm.Prim.nat_add{}) == True{} : Bool}) -> {P(nth(ps, n)) == True{} : Bool}:
+  match ps n:
+    case Nil{} _:
+      h0
+    case Con{+p, +rest} 0n:
+      and.l(P(p), all.b(P, rest), h)
+    case Con{+p, +rest} 1n+m:
+      nth.all(P, rest, m, and.r(P(p), all.b(P, rest), h), h0)
+
+def at.all(~P: @+x: Pm.Prim -> Bool, -p: Pm.Prim, a: At<p>, h: {all.b(P, all()) == True{} : Bool}, h0: {P(Pm.Prim.nat_add{}) == True{} : Bool}) -> {P(p) == True{} : Bool}:
+  match a:
+    case At{+n, _, +e}:
+      %e : {P(_) == True{} : Bool}
+      nth.all(P, all(), n, h, h0)
+
+def prim.all(~P: @+x: Pm.Prim -> Bool, p: Pm.Prim, h: {all.b(P, all()) == True{} : Bool}, h0: {P(Pm.Prim.nat_add{}) == True{} : Bool}) -> {P(p) == True{} : Bool}:
+  at.all(P, p, prim.at(p), h, h0)
+
+def depths() -> List<&2, Nat>:
+  [
+    0n, 0n, 1n, 0n, 0n, 1n, 1n, 1n, 1n, 1n, 1n, 0n, 0n, 2n, 1n, 5n, 5n, 7n, 2n, 2n,
+    3n, 2n, 1n, 2n, 2n, 3n, 3n, 3n, 4n, 4n, 4n, 4n, 4n, 4n, 5n, 5n, 5n, 2n, 2n, 3n,
+    1n, 2n, 0n, 0n, 0n, 1n, 0n, 2n, 0n, 0n, 0n, 0n, 0n, 0n, 0n, 1n, 1n, 1n, 2n, 0n,
+    1n, 0n, 1n, 1n, 0n, 3n, 4n, 4n, 5n, 6n, 0n, 1n, 0n, 0n, 1n, 6n, 7n, 8n, 9n, 0n,
+    10n, 11n, 0n, 10n, 11n, 0n, 1n, 0n, 0n, 0n, 0n, 0n, 1n, 5n, 8n, 9n, 6n, 0n, 0n, 1n,
+    2n, 0n, 0n, 5n, 6n, 0n, 1n, 0n, 1n, 2n, 3n, 3n, 0n, 3n, 0n, 0n, 1n, 6n, 7n, 1n,
+    1n, 4n, 6n, 7n, 8n, 1n, 2n, 3n, 0n, 9n, 10n, 0n, 0n, 1n, 6n, 11n, 12n, 2n, 5n, 6n,
+    7n, 8n, 9n, 10n, 0n, 1n, 8n, 3n, 9n, 10n, 1n, 2n, 3n, 11n, 13n, 14n, 3n, 1n, 4n, 14n,
+    15n, 7n, 8n, 0n, 9n, 13n, 14n, 4n, 5n, 6n, 7n, 8n, 9n, 10n, 11n, 13n, 14n, 4n, 5n, 6n,
+    7n, 8n, 9n, 13n, 14n, 0n, 2n, 6n, 7n, 13n, 14n, 14n, 14n, 12n, 13n]
+
+def nth.nat(ns: List<&2, Nat>, n: Nat) -> Nat:
+  match ns n:
+    case Nil{} _:
+      0n
+    case Con{x, _} 0n:
+      x
+    case Con{_, rest} 1n+m:
+      nth.nat(rest, m)
+
 # how deep the calls of the defs that p calls go
 def flt.depth(f: Pm.Flt) -> Nat:
-  match f:
-    case Pm.Flt.f32_bits{}:
-      0n
-    case Pm.Flt.lit_2143289344{}:
-      0n
-    case Pm.Flt.f32_nan{}:
-      1n
-    case Pm.Flt.f32_canon_if{}:
-      2n
-    case Pm.Flt.lit_2147483647{}:
-      0n
-    case Pm.Flt.lit_2139095041{}:
-      0n
-    case Pm.Flt.f32_canon{}:
-      5n
-    case Pm.Flt.f32_out{}:
-      6n
-    case Pm.Flt.sd_cat{}:
-      0n
-    case Pm.Flt.pack_of{}:
-      1n
-    case Pm.Flt.sd_high{}:
-      0n
-    case Pm.Flt.sd_split{}:
-      1n
-    case Pm.Flt.pack{}:
-      2n
-    case Pm.Flt.inf{}:
-      3n
-    case Pm.Flt.zero{}:
-      3n
-    case Pm.Flt.round_if{}:
-      0n
-    case Pm.Flt.sd_is_zero{}:
-      3n
-    case Pm.Flt.lit_2{}:
-      0n
-    case Pm.Flt.lit_65536{}:
-      0n
-    case Pm.Flt.offset{}:
-      1n
-    case Pm.Flt.bias{}:
-      6n
-    case Pm.Flt.emin{}:
-      7n
-    case Pm.Flt.sd_resize{}:
-      1n
-    case Pm.Flt.dir_is_up{}:
-      1n
-    case Pm.Flt.round_field{}:
-      4n
-    case Pm.Flt.inf_field{}:
-      6n
-    case Pm.Flt.round_bits{}:
-      7n
-    case Pm.Flt.round_up{}:
-      8n
-    case Pm.Flt.jam{}:
-      1n
-    case Pm.Flt.shr_jam_step{}:
-      2n
-    case Pm.Flt.shr_jam{}:
-      3n
-    case Pm.Flt.lit_3{}:
-      0n
-    case Pm.Flt.round_final{}:
-      9n
-    case Pm.Flt.round_wide{}:
-      10n
-    case Pm.Flt.normalize_if{}:
-      0n
-    case Pm.Flt.sd_msb_go{}:
-      0n
-    case Pm.Flt.sd_msb{}:
-      1n
-    case Pm.Flt.normalize{}:
-      6n
-    case Pm.Flt.round{}:
-      11n
-    case Pm.Flt.class_round{}:
-      12n
-    case Pm.Flt.real_resize{}:
-      2n
-    case Pm.Flt.sum_diff{}:
-      5n
-    case Pm.Flt.sum_signed{}:
-      6n
-    case Pm.Flt.sum_align{}:
-      7n
-    case Pm.Flt.sum_of{}:
-      8n
-    case Pm.Flt.sum{}:
-      9n
-    case Pm.Flt.add_class{}:
-      10n
-    case Pm.Flt.sd_push{}:
-      0n
-    case Pm.Flt.sd_top{}:
-      1n
-    case Pm.Flt.classify_of{}:
-      8n
-    case Pm.Flt.sd_is_ones{}:
-      3n
-    case Pm.Flt.classify_mag{}:
-      9n
-    case Pm.Flt.classify_sign{}:
-      10n
-    case Pm.Flt.unpack_sign{}:
-      1n
-    case Pm.Flt.unpack_of{}:
-      2n
-    case Pm.Flt.unpack{}:
-      3n
-    case Pm.Flt.classify{}:
-      11n
-    case Pm.Flt.add{}:
-      13n
-    case Pm.Flt.f32_add{}:
-      14n
-    case Pm.Flt.with_sign{}:
-      3n
-    case Pm.Flt.width{}:
-      1n
-    case Pm.Flt.neg{}:
-      4n
-    case Pm.Flt.sub{}:
-      14n
-    case Pm.Flt.f32_sub{}:
-      15n
-    case Pm.Flt.real_mul{}:
-      7n
-    case Pm.Flt.mul_of{}:
-      8n
-    case Pm.Flt.class_sign{}:
-      0n
-    case Pm.Flt.mul_class{}:
-      9n
-    case Pm.Flt.mul{}:
-      13n
-    case Pm.Flt.f32_mul{}:
-      14n
-    case Pm.Flt.real_div_of{}:
-      4n
-    case Pm.Flt.sd_divmod_fin{}:
-      5n
-    case Pm.Flt.sd_divmod_shl{}:
-      6n
-    case Pm.Flt.sd_divmod_rec{}:
-      7n
-    case Pm.Flt.sd_divmod{}:
-      8n
-    case Pm.Flt.real_div{}:
-      9n
-    case Pm.Flt.div_of{}:
-      10n
-    case Pm.Flt.div_class{}:
-      11n
-    case Pm.Flt.div{}:
-      13n
-    case Pm.Flt.f32_div{}:
-      14n
-    case Pm.Flt.real_sqrt_of{}:
-      4n
-    case Pm.Flt.isqrt_step{}:
-      5n
-    case Pm.Flt.isqrt{}:
-      6n
-    case Pm.Flt.real_sqrt{}:
-      7n
-    case Pm.Flt.sqrt_num{}:
-      8n
-    case Pm.Flt.sqrt_class{}:
-      9n
-    case Pm.Flt.sqrt{}:
-      13n
-    case Pm.Flt.f32_sqrt{}:
-      14n
-    case Pm.Flt.lsb{}:
-      0n
-    case Pm.Flt.real_integral_of{}:
-      2n
-    case Pm.Flt.real_integral{}:
-      6n
-    case Pm.Flt.integral_class{}:
-      7n
-    case Pm.Flt.integral{}:
-      13n
-    case Pm.Flt.f32_floor{}:
-      14n
-    case Pm.Flt.f32_ceil{}:
-      14n
-    case Pm.Flt.f32_trunc{}:
-      14n
-    case Pm.Flt.convert_u{}:
-      12n
-    case Pm.Flt.f32_convert{}:
-      13n
+  nth.nat(depths(), Pm.Prim.id(Pm.Prim.flt{f}))
 
 def depth(p: Pm.Prim) -> Nat:
-  match p:
-    case Pm.Prim.nat_add{}:
-      0n
-    case Pm.Prim.nat_sub{}:
-      0n
-    case Pm.Prim.nat_mul{}:
-      1n
-    case Pm.Prim.nat_double{}:
-      0n
-    case Pm.Prim.nat_cmp{}:
-      0n
-    case Pm.Prim.nat_is_eq{}:
-      1n
-    case Pm.Prim.nat_is_ne{}:
-      1n
-    case Pm.Prim.nat_is_lt{}:
-      1n
-    case Pm.Prim.nat_is_le{}:
-      1n
-    case Pm.Prim.nat_is_gt{}:
-      1n
-    case Pm.Prim.nat_is_ge{}:
-      1n
-    case Pm.Prim.nat_min{}:
-      0n
-    case Pm.Prim.nat_max{}:
-      0n
-    case Pm.Prim.word_cmp{}:
-      2n
-    case Pm.Prim.word_to_nat{}:
-      1n
-    case Pm.Prim.u32_add{}:
-      5n
-    case Pm.Prim.u32_sub{}:
-      5n
-    case Pm.Prim.u32_mul{}:
-      7n
-    case Pm.Prim.u32_and{}:
-      2n
-    case Pm.Prim.u32_or{}:
-      2n
-    case Pm.Prim.u32_xor{}:
-      3n
-    case Pm.Prim.u32_not{}:
-      2n
-    case Pm.Prim.u32_inc{}:
-      1n
-    case Pm.Prim.u32_shl{}:
-      2n
-    case Pm.Prim.u32_shr{}:
-      2n
-    case Pm.Prim.u32_shln{}:
-      3n
-    case Pm.Prim.u32_shrn{}:
-      3n
-    case Pm.Prim.u32_cmp{}:
-      3n
-    case Pm.Prim.u32_is_eq{}:
-      4n
-    case Pm.Prim.u32_is_ne{}:
-      4n
-    case Pm.Prim.u32_is_lt{}:
-      4n
-    case Pm.Prim.u32_is_le{}:
-      4n
-    case Pm.Prim.u32_is_gt{}:
-      4n
-    case Pm.Prim.u32_is_ge{}:
-      4n
-    case Pm.Prim.u32_is_zero{}:
-      5n
-    case Pm.Prim.u32_min{}:
-      5n
-    case Pm.Prim.u32_max{}:
-      5n
-    case Pm.Prim.u32_to_nat{}:
-      2n
-    case Pm.Prim.u32_from_nat{}:
-      2n
-    case Pm.Prim.byte_is_eq{}:
-      3n
-    case Pm.Prim.byte_from_u32{}:
-      1n
-    case Pm.Prim.byte_to_u32{}:
-      2n
-    case Pm.Prim.bool_not{}:
-      0n
-    case Pm.Prim.bool_and{}:
-      0n
-    case Pm.Prim.bool_or{}:
-      0n
-    case Pm.Prim.bool_xor{}:
-      1n
-    case Pm.Prim.bool_cmp{}:
-      0n
-    case Pm.Prim.bool_full_add{}:
-      2n
-    case Pm.Prim.bool_pick{}:
-      0n
-    case Pm.Prim.cmp_is_eq{}:
-      0n
-    case Pm.Prim.cmp_is_lt{}:
-      0n
-    case Pm.Prim.cmp_is_le{}:
-      0n
-    case Pm.Prim.cmp_is_gt{}:
-      0n
-    case Pm.Prim.cmp_is_ge{}:
-      0n
-    case Pm.Prim.word_zero{}:
-      0n
-    case Pm.Prim.word_not{}:
-      1n
-    case Pm.Prim.word_and{}:
-      1n
-    case Pm.Prim.word_or{}:
-      1n
-    case Pm.Prim.word_xor{}:
-      2n
-    case Pm.Prim.word_shl_put{}:
-      0n
-    case Pm.Prim.word_shl{}:
-      1n
-    case Pm.Prim.word_shr_pad{}:
-      0n
-    case Pm.Prim.word_shr{}:
-      1n
-    case Pm.Prim.word_cmp_fin{}:
-      1n
-    case Pm.Prim.word_inc{}:
-      0n
-    case Pm.Prim.word_adc{}:
-      3n
-    case Pm.Prim.word_add{}:
-      4n
-    case Pm.Prim.word_sub{}:
-      4n
-    case Pm.Prim.word_mul_go{}:
-      5n
-    case Pm.Prim.word_mul{}:
-      6n
-    case Pm.Prim.word_low{}:
-      0n
-    case Pm.Prim.word_pad{}:
-      1n
-    case Pm.Prim.u32_lit0{}:
-      0n
-    case Pm.Prim.word_shl_out_con{}:
-      0n
-    case Pm.Prim.word_shl_out{}:
-      1n
-    case Pm.Prim.u32_divmod_go_fin{}:
-      6n
-    case Pm.Prim.u32_divmod_go_shl{}:
-      7n
-    case Pm.Prim.u32_divmod_go_rec{}:
-      8n
-    case Pm.Prim.u32_divmod_go{}:
-      9n
-    case Pm.Prim.u32_div_fin{}:
-      0n
-    case Pm.Prim.u32_div_if{}:
-      10n
-    case Pm.Prim.u32_div{}:
-      11n
-    case Pm.Prim.u32_mod_fin{}:
-      0n
-    case Pm.Prim.u32_mod_if{}:
-      10n
-    case Pm.Prim.u32_mod{}:
-      11n
-    case Pm.Prim.nat_divmod_go{}:
-      0n
-    case Pm.Prim.nat_divmod{}:
-      1n
-    case Pm.Prim.u32_lit1{}:
-      0n
-    case Pm.Prim.u32_lit_5{}:
-      0n
-    case Pm.Prim.u32_lit_3{}:
-      0n
-    case Pm.Prim.u32_lit_f{}:
-      0n
-    case Pm.Prim.u32_lit_01{}:
-      0n
-    case Pm.Prim.bool_to_u32{}:
-      1n
-    case Pm.Prim.u32_log2_go{}:
-      5n
-    case Pm.Prim.u32_popcount{}:
-      8n
-    case Pm.Prim.u32_ctz{}:
-      9n
-    case Pm.Prim.u32_log2{}:
-      6n
-    case Pm.Prim.flt{f}:
-      flt.depth(f)
+  nth.nat(depths(), Pm.Prim.id(p))

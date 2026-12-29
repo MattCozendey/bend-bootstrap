@@ -20,71 +20,7 @@ import ./check_types.bend as Ty
 # ----------------------
 
 def form_w5(c0: Bool, c1: Bool, c2: Bool, c3: Bool, c4: Bool) -> {E.Lacks.form(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})) == Mg.Form(U32.to_nat(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}))) : Nat}:
-  match c0 c1 c2 c3 c4:
-    case True{} True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} True{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} False{}:
-      {==}
+  B.eq_nat5(+u => E.Lacks.form(u), +n => Mg.Form(n), c0, c1, c2, c3, c4, {==})
 
 def form_way(t: U32) -> {E.Lacks.form(S.Ref.kind(t)) == Mg.Form(Mg.Knd(t)) : Nat}:
   match t:
@@ -93,71 +29,7 @@ def form_way(t: U32) -> {E.Lacks.form(S.Ref.kind(t)) == Mg.Form(Mg.Knd(t)) : Nat
       form_w5(b24, b25, b26, b27, b28)
 
 def dep_w5(c0: Bool, c1: Bool, c2: Bool, c3: Bool, c4: Bool) -> {E.Lacks.dep(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})) == Mg.Dep(U32.to_nat(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}))) : Nat}:
-  match c0 c1 c2 c3 c4:
-    case True{} True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} True{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} False{}:
-      {==}
+  B.eq_nat5(+u => E.Lacks.dep(u), +n => Mg.Dep(n), c0, c1, c2, c3, c4, {==})
 
 def dep_way(t: U32) -> {E.Lacks.dep(S.Ref.kind(t)) == Mg.Dep(Mg.Knd(t)) : Nat}:
   match t:

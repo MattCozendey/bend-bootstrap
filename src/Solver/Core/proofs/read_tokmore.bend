@@ -251,199 +251,66 @@ def var_if(z: Bool, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, 
 
 def t_mat(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.mat(its), R.Token.high(12n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
-  match its sk:
-    case Con{Bk.Item.term{+I1}, Con{Bk.Item.term{+I2}, Con{Bk.Item.name{+I3}, +its}}} Ss.Top{+x1, +r1, e1, Ss.Tm{+p1, +o1}, Ss.Top{+x2, +r2, e2, Ss.Tm{+p2, +o2}, Ss.Top{+x3, +r3, e3, +a3, sk}}}:
-      +en = en
-      %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Mat{I3, I2, I1}}, its}}, R.Token.high(12n, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
-      %Equal.sym(List<&2, U32>, r1, Con{x2, r2}, e2) : Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Mat{I3, I2, I1}}, its}}, R.Token.high(12n, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, _}), d, dn, kp>
-      %Equal.sym(List<&2, U32>, r2, Con{x3, r3}, e3) : Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Mat{I3, I2, I1}}, its}}, R.Token.high(12n, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, Con{x2, _}}), d, dn, kp>
-      named_mat(R.Name.dense(Da.na(n), x3), ds, w, m, l, order, count, d, dn, kp, I3, I2, I1, x2, x1, its, r3,
-        Tn.nd(N, ds, w, m, n, l, count, d, dn, kp, en, x3, I3, a3, Con{Bk.Item.term{I1}, Con{Bk.Item.term{I2}, its}}, Con{x1, Con{x2, r3}}, Ss.Top{x1, Con{x2, r3}, {==}, Ss.Tm{p1, o1}, Ss.Top{x2, r3, {==}, Ss.Tm{p2, o2}, sk}}))
-    case Nil{} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.quan{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.nat{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.names{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.defs{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Nil{}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.quan{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.nat{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.name{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.names{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.bool{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.def{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.defs{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Nil{}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.quan{_}, _}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.nat{_}, _}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.names{_}, _}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.bool{_}, _}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, _}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.def{_}, _}}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, Con{Bk.Item.term{_}, Con{Bk.Item.defs{_}, _}}} _:
-      Rt.Tk.lost{{==}}
+  +en = en
+  Rt.pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.mat(u), u => R.Token.high(12n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
+    +I1 => +its1 => +x1 => +r1 => +p1 => +o1 => sk1 =>
+    Rt.pop_term(N, ds, w, l, d, dn, kp, its1, r1, sk1, u => Bk.Book.read.mat(Con{Bk.Item.term{I1}, u}), u => R.Token.high(12n, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, u}),
+      +I2 => +its2 => +x2 => +r2 => +p2 => +o2 => sk2 =>
+      Rt.pop_case(N, ds, w, l, d, dn, kp, its2, r2, sk2, u => Bk.Book.read.mat(Con{Bk.Item.term{I1}, Con{Bk.Item.term{I2}, u}}), u => R.Token.high(12n, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, Con{x2, u}}),
+        {==}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}},
+        +I3 => +its => +x3 => +r3 => +a3 => sk =>
+          named_mat(R.Name.dense(Da.na(n), x3), ds, w, m, l, order, count, d, dn, kp, I3, I2, I1, x2, x1, its, r3,
+            Tn.nd(N, ds, w, m, n, l, count, d, dn, kp, en, x3, I3, a3, Con{Bk.Item.term{I1}, Con{Bk.Item.term{I2}, its}}, Con{x1, Con{x2, r3}}, Ss.Top{x1, Con{x2, r3}, {==}, Ss.Tm{p1, o1}, Ss.Top{x2, r3, {==}, Ss.Tm{p2, o2}, sk}})),
+        _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, Rt.Tk.lost{{==}}),
+      {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
+    {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
 def t_names(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.names(its), R.Token.of(8n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
-  match its sk:
-    case Con{Bk.Item.name{+I1}, Con{Bk.Item.names{+I2}, +its}} Ss.Top{+x1, +r1, e1, +a1, Ss.Top{+x2, +r2, e2, Ss.Ls{+p2, +c2, +o2}, sk}}:
-      +en = en
-      %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Rt.Tk<Some{Con{Bk.Item.names{Con{I1, I2}}, its}}, R.Token.of(8n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
-      %Equal.sym(List<&2, U32>, r1, Con{x2, r2}, e2) : Rt.Tk<Some{Con{Bk.Item.names{Con{I1, I2}}, its}}, R.Token.of(8n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, _}), d, dn, kp>
-      named_label(R.Name.dense(Da.na(n), x1), ds, w, m, l, order, count, d, dn, kp, I1, I2, x2, its, r2,
-        Tn.nd(N, ds, w, m, n, l, count, d, dn, kp, en, x1, I1, a1, Con{Bk.Item.names{I2}, its}, Con{x2, r2}, Ss.Top{x2, r2, {==}, Ss.Ls{p2, c2, o2}, sk}))
-    case Nil{} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.quan{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.nat{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.names{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.defs{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, Nil{}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, Con{Bk.Item.quan{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, Con{Bk.Item.nat{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, Con{Bk.Item.name{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, Con{Bk.Item.bool{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, Con{Bk.Item.term{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, Con{Bk.Item.def{_}, _}} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, Con{Bk.Item.defs{_}, _}} _:
-      Rt.Tk.lost{{==}}
+  +en = en
+  Rt.pop_case(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.names(u), u => R.Token.of(8n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
+    {==}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}},
+    +I1 => +its1 => +x1 => +r1 => +a1 => sk1 =>
+    Rt.pop_case(N, ds, w, l, d, dn, kp, its1, r1, sk1, u => Bk.Book.read.names(Con{Bk.Item.name{I1}, u}), u => R.Token.of(8n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, u}),
+      {==}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}},
+      +I2 => +its => +x2 => +r2 => +p2 => +c2 => +o2 => sk =>
+        named_label(R.Name.dense(Da.na(n), x1), ds, w, m, l, order, count, d, dn, kp, I1, I2, x2, its, r2,
+          Tn.nd(N, ds, w, m, n, l, count, d, dn, kp, en, x1, I1, a1, Con{Bk.Item.names{I2}, its}, Con{x2, r2}, Ss.Top{x2, r2, {==}, Ss.Ls{p2, c2, o2}, sk})),
+      _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, Rt.Tk.lost{{==}}),
+    _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, Rt.Tk.lost{{==}})
 
 def t_byte(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +bt: Word(8n), its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.byte(its, bt), R.Token.of(6n, Sd.Byte.to_u32(bt), St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
-  match its sk:
-    case Con{Bk.Item.name{+I1}, +its} Ss.Top{+x1, +r1, e1, +a1, sk}:
-      +en = en
-      %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Rt.Tk<Some{Con{Bk.Item.name{Con{bt, I1}}, its}}, R.Token.of(6n, Sd.Byte.to_u32(bt), St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
-      byte_if(U32.is_zero(Sd.Byte.to_u32(bt)), N, ds, w, m, n, l, order, count, d, dn, kp, en, bt, x1, I1, a1, its, r1, sk, {==})
-    case Nil{} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.quan{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.nat{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.names{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.defs{_}, _} _:
-      Rt.Tk.lost{{==}}
+  +en = en
+  Rt.pop_case(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.byte(u, bt), u => R.Token.of(6n, Sd.Byte.to_u32(bt), St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
+    {==}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}},
+    +I1 => +its => +x1 => +r1 => +a1 => sk =>
+      byte_if(U32.is_zero(Sd.Byte.to_u32(bt)), N, ds, w, m, n, l, order, count, d, dn, kp, en, bt, x1, I1, a1, its, r1, sk, {==}),
+    _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, Rt.Tk.lost{{==}})
 
 def t_var(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.var(its), R.Token.of(14n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
-  match its sk:
-    case Con{Bk.Item.nat{+I1}, +its} Ss.Top{+x1, +r1, e1, +q1, sk}:
-      +en = en
-      %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Var{I1}}, its}}, R.Token.of(14n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
-      %Equal.sym(U32, x1, Ss.Cap(I1), q1) : Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Var{I1}}, its}}, R.Token.of(14n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{_, r1}), d, dn, kp>
-      var_if(U32.is_lt(Ss.Cap(I1), S.LEVELS()), N, ds, w, m, n, l, order, count, d, dn, kp, en, I1, its, r1, sk, {==})
-    case Nil{} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.quan{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.names{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.defs{_}, _} _:
-      Rt.Tk.lost{{==}}
+  +en = en
+  Rt.pop_case(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.var(u), u => R.Token.of(14n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
+    {==}, _ => _ => _ => _ => Rt.Tk.lost{{==}},
+    +I1 => +its => +r1 => sk =>
+      var_if(U32.is_lt(Ss.Cap(I1), S.LEVELS()), N, ds, w, m, n, l, order, count, d, dn, kp, en, I1, its, r1, sk, {==}),
+    _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, Rt.Tk.lost{{==}})
 
 def t_succ(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.succ(its), R.Token.of(4n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
-  match its sk:
-    case Con{Bk.Item.nat{+I1}, +its} Ss.Top{+x1, +r1, e1, +q1, sk}:
-      +en = en
-      %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Rt.Tk<Some{Con{Bk.Item.nat{1n+I1}, its}}, R.Token.of(4n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
-      %Equal.sym(U32, x1, Ss.Cap(I1), q1) : Rt.Tk<Some{Con{Bk.Item.nat{1n+I1}, its}}, R.Token.of(4n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{_, r1}), d, dn, kp>
-      Rt.tk_push(N, ds, w, m, n, l, order, count, d, dn, kp, en, Bk.Item.nat{1n+I1}, its, Ss.Cap(1n+I1), r1, Ss.Top{Ss.Cap(1n+I1), r1, {==}, {==}, sk})
-    case Nil{} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.quan{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.names{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.defs{_}, _} _:
-      Rt.Tk.lost{{==}}
+  +en = en
+  Rt.pop_case(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.succ(u), u => R.Token.of(4n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
+    {==}, _ => _ => _ => _ => Rt.Tk.lost{{==}},
+    +I1 => +its => +r1 => sk =>
+      Rt.tk_push(N, ds, w, m, n, l, order, count, d, dn, kp, en, Bk.Item.nat{1n+I1}, its, Ss.Cap(1n+I1), r1, Ss.Top{Ss.Cap(1n+I1), r1, {==}, {==}, sk}),
+    _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, Rt.Tk.lost{{==}})
 
 def t_enu(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.enu(its), R.Token.high(10n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
-  match its sk:
-    case Con{Bk.Item.names{+I1}, +its} Ss.Top{+x1, +r1, e1, Ss.Ls{+p1, +c1, +o1}, sk}:
-      +en = en
-      %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Enu{I1}}, its}}, R.Token.high(10n, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
-      Rt.tk_push(N, ds, w, m, n, l, order, count, d, dn, kp, en, Bk.Item.term{Bk.Term.Enu{I1}}, its, S.Labels.enum(x1), r1, Ss.Top{S.Labels.enum(x1), r1, {==}, enum_tm(N, w, x1, I1, p1, c1, o1), sk})
-    case Nil{} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.quan{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.nat{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.name{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.bool{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.term{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.def{_}, _} _:
-      Rt.Tk.lost{{==}}
-    case Con{Bk.Item.defs{_}, _} _:
-      Rt.Tk.lost{{==}}
+  +en = en
+  Rt.pop_case(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.enu(u), u => R.Token.high(10n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
+    {==}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}},
+    +I1 => +its => +x1 => +r1 => +p1 => +c1 => +o1 => sk =>
+      Rt.tk_push(N, ds, w, m, n, l, order, count, d, dn, kp, en, Bk.Item.term{Bk.Term.Enu{I1}}, its, S.Labels.enum(x1), r1, Ss.Top{S.Labels.enum(x1), r1, {==}, enum_tm(N, w, x1, I1, p1, c1, o1), sk}),
+    _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => Rt.Tk.lost{{==}}, Rt.Tk.lost{{==}})

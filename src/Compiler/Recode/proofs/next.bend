@@ -157,159 +157,97 @@ def and.num(X: Fl.Val, +e: Fl.Val, +l: Nat, +N: U32, +x: Fl.Val, +h: {Fl.Val.len
     case Fl.Val.con{+a0, +a1}:
       K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), Fl.Val.con{a0, a1}, N), x, r)
 
-def sub.next(o: Fl.Op, +e: Fl.Val, +n: Nat, +s: Maybe<&2, Nat>, +l: Nat, +N: U32, +x: Fl.Val, +h: {Fl.Val.length(e) == l : Nat}, +hn: Sa.Is(e, Fl.Atom.loc{n}, Sa.Num(N)), hs: Sa.Sub(s, e, N), r: {Fl.Op.run(o, e) == Some{x} : E.Mv()}) -> Sa.Sub(Rc.Wrap.sub(n, s, l, o), Fl.Val.snoc(e, x), N):
+def op.by(o: Fl.Op, -n: Nat, -s: Maybe<&2, Nat>, -x: Fl.Atom, -ls: Rc.Levels(), -i: Maybe<&2, Nat>, -l: Nat, -G: Fl.Op -> Type,
+  fsub: @+a: Fl.Atom -> @+b: Fl.Atom -> @ea: {Rc.Wrap.and(s, x, ls, i, l, Fl.Op.prim{Nt.Prim.u32_sub{}, a, b}) == i : Maybe<&2, Nat>} -> G(Fl.Op.prim{Nt.Prim.u32_sub{}, a, b}),
+  fand: @+a: Fl.Atom -> @+b: Fl.Atom -> @es: {Rc.Wrap.sub(n, s, l, Fl.Op.prim{Nt.Prim.u32_and{}, a, b}) == s : Maybe<&2, Nat>} -> G(Fl.Op.prim{Nt.Prim.u32_and{}, a, b}),
+  frest: @+o0: Fl.Op -> @es: {Rc.Wrap.sub(n, s, l, o0) == s : Maybe<&2, Nat>} -> @ea: {Rc.Wrap.and(s, x, ls, i, l, o0) == i : Maybe<&2, Nat>} -> G(o0)) -> G(o):
   match o:
     case Fl.Op.tup{+q0, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.tup{q0, a0, b0}, {==}, {==})
     case Fl.Op.con{+a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.con{a0, b0}, {==}, {==})
     case Fl.Op.whole{+x0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.whole{x0}, {==}, {==})
     case Fl.Op.ctor{+k0, +l0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.ctor{k0, l0}, {==}, {==})
     case Fl.Op.fun{+f0, +l0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.fun{f0, l0}, {==}, {==})
     case Fl.Op.exp{+f0, +l0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.exp{f0, l0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.nat_add{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.nat_add{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.nat_sub{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.nat_sub{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.nat_mul{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.nat_mul{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.nat_double{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.nat_double{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.nat_pred{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.nat_pred{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.nat_div{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.nat_div{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.nat_mod{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.nat_mod{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_add{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_add{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_sub{}, +a0, +b0}:
-      sub.if(Rc.Sub.is(n, a0, b0), l, s, Fl.Val.snoc(e, x), N, +t => top(e, x, l, Sa.Num(Sa.Less1(N)), h, sub.val(e, n, a0, b0, N, x, hn, r, t)), sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs))
+      fsub(a0, b0, {==})
     case Fl.Op.prim{Nt.Prim.u32_mul{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_mul{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_div{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_div{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_mod{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_mod{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_and{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      fand(a0, b0, {==})
     case Fl.Op.prim{Nt.Prim.u32_or{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_or{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_xor{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_xor{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_not{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_not{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_inc{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_inc{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_shl{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_shl{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_shr{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_shr{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_shln{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_shln{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_shrn{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_shrn{}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_to_nat{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
-    case Fl.Op.prim{Nt.Prim.u32_count{_}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_to_nat{}, a0, b0}, {==}, {==})
+    case Fl.Op.prim{Nt.Prim.u32_count{+c0}, +a0, +b0}:
+      frest(Fl.Op.prim{Nt.Prim.u32_count{c0}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_from_nat{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
-    case Fl.Op.prim{Nt.Prim.u32_fit{_}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
-    case Fl.Op.prim{Nt.Prim.word_u32{_}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
-    case Fl.Op.prim{Nt.Prim.word_nat{_}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_from_nat{}, a0, b0}, {==}, {==})
+    case Fl.Op.prim{Nt.Prim.u32_fit{+c0}, +a0, +b0}:
+      frest(Fl.Op.prim{Nt.Prim.u32_fit{c0}, a0, b0}, {==}, {==})
+    case Fl.Op.prim{Nt.Prim.word_u32{+c0}, +a0, +b0}:
+      frest(Fl.Op.prim{Nt.Prim.word_u32{c0}, a0, b0}, {==}, {==})
+    case Fl.Op.prim{Nt.Prim.word_nat{+c0}, +a0, +b0}:
+      frest(Fl.Op.prim{Nt.Prim.word_nat{c0}, a0, b0}, {==}, {==})
     case Fl.Op.prim{Nt.Prim.u32_word{}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
-    case Fl.Op.prim{Nt.Prim.word_tail{_}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
-    case Fl.Op.prim{Nt.Prim.f32{_}, +a0, +b0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.prim{Nt.Prim.u32_word{}, a0, b0}, {==}, {==})
+    case Fl.Op.prim{Nt.Prim.word_tail{+c0}, +a0, +b0}:
+      frest(Fl.Op.prim{Nt.Prim.word_tail{c0}, a0, b0}, {==}, {==})
+    case Fl.Op.prim{Nt.Prim.f32{+c0}, +a0, +b0}:
+      frest(Fl.Op.prim{Nt.Prim.f32{c0}, a0, b0}, {==}, {==})
     case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0}:
-      sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs)
+      frest(Fl.Op.pick{r0, a0, b0, x0, y0}, {==}, {==})
+
+def sub.next(o: Fl.Op, +e: Fl.Val, +n: Nat, +s: Maybe<&2, Nat>, +l: Nat, +N: U32, +x: Fl.Val, +h: {Fl.Val.length(e) == l : Nat}, +hn: Sa.Is(e, Fl.Atom.loc{n}, Sa.Num(N)), hs: Sa.Sub(s, e, N), r: {Fl.Op.run(o, e) == Some{x} : E.Mv()}) -> Sa.Sub(Rc.Wrap.sub(n, s, l, o), Fl.Val.snoc(e, x), N):
+  op.by(o, n, s, Fl.Atom.loc{0n}, Nil{}, None{}, l, o0 => @hs0: Sa.Sub(s, e, N) -> @r0: {Fl.Op.run(o0, e) == Some{x} : E.Mv()} -> Sa.Sub(Rc.Wrap.sub(n, s, l, o0), Fl.Val.snoc(e, x), N),
+    +a0 => +b0 => _ => hs0 => r0 => sub.if(Rc.Sub.is(n, a0, b0), l, s, Fl.Val.snoc(e, x), N, +t => top(e, x, l, Sa.Num(Sa.Less1(N)), h, sub.val(e, n, a0, b0, N, x, hn, r0, t)), sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs0)),
+    _ => _ => _ => hs0 => _ => sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs0),
+    +o0 => es => _ => hs0 => _ => (%Equal.sym(Maybe<&2, Nat>, Rc.Wrap.sub(n, s, l, o0), s, es) : Sa.Sub(_, Fl.Val.snoc(e, x), N); sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs0)))(hs, r)
 
 def and.next(o: Fl.Op, +ls: Rc.Levels(), +e: Fl.Val, +g: Fl.Val, +X: Fl.Val, +a: Fl.Atom, +s: Maybe<&2, Nat>, +i: Maybe<&2, Nat>, +l: Nat, +N: U32, +x: Fl.Val, +il: Kn.Levs(ls, e, 0n, g), +ha: Sa.Is(g, a, X), +h: {Fl.Val.length(e) == l : Nat}, +hs: Sa.Sub(s, e, N), hi: Sa.And(i, e, X, N), +r: {Fl.Op.run(o, e) == Some{x} : E.Mv()}) -> Sa.And(Rc.Wrap.and(s, a, ls, i, l, o), Fl.Val.snoc(e, x), X, N):
-  match o:
-    case Fl.Op.tup{+q0, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.con{+a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.whole{+x0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.ctor{+k0, +l0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.fun{+f0, +l0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.exp{+f0, +l0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.nat_add{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.nat_sub{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.nat_mul{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.nat_double{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.nat_pred{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.nat_div{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.nat_mod{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_add{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_sub{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_mul{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_div{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_mod{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_and{}, +a0, +b0}:
-      and.if(Rc.Atom.is(ls, a0, a) && Rc.Level.has(s, b0), l, i, Fl.Val.snoc(e, x), X, N, +t => and.num(X, e, l, N, x, h, val2(e, Nt.Prim.u32_and{}, a0, b0, X, Sa.Num(Sa.Less1(N)), x, Kn.both.back(a0, a, e, g, X, Kn.atom(ls, a0, a, e, g, il, K.and.l(Rc.Atom.is(ls, a0, a), Rc.Level.has(s, b0), t)), ha), level.has(s, b0, e, Sa.Num(Sa.Less1(N)), sub.at(s, e, N, hs), K.and.r(Rc.Atom.is(ls, a0, a), Rc.Level.has(s, b0), t)), r)), and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi))
-    case Fl.Op.prim{Nt.Prim.u32_or{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_xor{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_not{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_inc{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_shl{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_shr{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_shln{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_shrn{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_to_nat{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_count{_}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_from_nat{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_fit{_}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.word_u32{_}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.word_nat{_}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.u32_word{}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.word_tail{_}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.prim{Nt.Prim.f32{_}, +a0, +b0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
-    case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0}:
-      and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi)
+  op.by(o, 0n, s, a, ls, i, l, o0 => @hi0: Sa.And(i, e, X, N) -> @+r0: {Fl.Op.run(o0, e) == Some{x} : E.Mv()} -> Sa.And(Rc.Wrap.and(s, a, ls, i, l, o0), Fl.Val.snoc(e, x), X, N),
+    _ => _ => _ => hi0 => _ => and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi0),
+    +a0 => +b0 => _ => hi0 => +r0 => and.if(Rc.Atom.is(ls, a0, a) && Rc.Level.has(s, b0), l, i, Fl.Val.snoc(e, x), X, N, +t => and.num(X, e, l, N, x, h, val2(e, Nt.Prim.u32_and{}, a0, b0, X, Sa.Num(Sa.Less1(N)), x, Kn.both.back(a0, a, e, g, X, Kn.atom(ls, a0, a, e, g, il, K.and.l(Rc.Atom.is(ls, a0, a), Rc.Level.has(s, b0), t)), ha), level.has(s, b0, e, Sa.Num(Sa.Less1(N)), sub.at(s, e, N, hs), K.and.r(Rc.Atom.is(ls, a0, a), Rc.Level.has(s, b0), t)), r0)), and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi0)),
+    +o0 => _ => ea => hi0 => _ => (%Equal.sym(Maybe<&2, Nat>, Rc.Wrap.and(s, a, ls, i, l, o0), i, ea) : Sa.And(_, Fl.Val.snoc(e, x), X, N); and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi0)))(hi, r)
 
 # what the walk knows after the operation
 def old.next(q: Sa.Vals4, +o: Fl.Op, +ls: Rc.Levels(), +v: Maybe<&2, Fl.Atom>, +a: Fl.Atom, +xa: Fl.Atom, +n: Nat, +s: Maybe<&2, Nat>, +i: Maybe<&2, Nat>, +l: Nat, +e: Fl.Val, +g: Fl.Val, +x: Fl.Val, +il: Kn.Levs(ls, e, 0n, g), nw: Sa.New(q, v, a, xa, g), od: Sa.Old(q, n, s, i, l, e), +r: {Fl.Op.run(o, e) == Some{x} : E.Mv()}) ->

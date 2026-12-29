@@ -168,3 +168,81 @@ def after(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +r: U32, +e: R.End(), 
   (+fm, h8) = h7
   %Equal.sym(R.End(), e, At(o, m, xl, xh, yl, yh, r, u, w, fs, fe, fm), h8) : P(_)
   go(xl)(xh)(yl)(yh)(u)(w)(fs)(fe)(fm)
+
+# Setting one variable
+# --------------------
+
+def code.eq(-P: R.End() -> Data, +c1: Sh.Code, +c2: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers,
+  e: {c1 == c2 : Sh.Code}, h: P(R.Run(c1, 0, 0, vs, m))) -> P(R.Run(c2, 0, 0, vs, m)):
+  %e : P(R.Run(_, 0, 0, vs, m))
+  h
+
+def set.xl(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
+  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
+  +x: U32, h: R.Is(e, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
+  next: P(R.Run(c, 0, 0, V(o, x, xh, yl, yh, rl, u, w, fs, fe, fm), m))) ->
+  P(R.Run(Ma.Let(Ma.XL(), e, c), 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
+  R.set(P, Ma.XL(), e, c, 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
+
+def set.xh(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
+  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
+  +x: U32, h: R.Is(e, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
+  next: P(R.Run(c, 0, 0, V(o, xl, x, yl, yh, rl, u, w, fs, fe, fm), m))) ->
+  P(R.Run(Ma.Let(Ma.XHi(), e, c), 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
+  R.set(P, Ma.XHi(), e, c, 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
+
+def set.yl(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
+  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
+  +x: U32, h: R.Is(e, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
+  next: P(R.Run(c, 0, 0, V(o, xl, xh, x, yh, rl, u, w, fs, fe, fm), m))) ->
+  P(R.Run(Ma.Let(Ma.YL(), e, c), 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
+  R.set(P, Ma.YL(), e, c, 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
+
+def set.yh(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
+  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
+  +x: U32, h: R.Is(e, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
+  next: P(R.Run(c, 0, 0, V(o, xl, xh, yl, x, rl, u, w, fs, fe, fm), m))) ->
+  P(R.Run(Ma.Let(Ma.YHi(), e, c), 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
+  R.set(P, Ma.YHi(), e, c, 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
+
+def set.rl(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
+  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
+  +x: U32, h: R.Is(e, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
+  next: P(R.Run(c, 0, 0, V(o, xl, xh, yl, yh, x, u, w, fs, fe, fm), m))) ->
+  P(R.Run(Ma.Let(Ma.RL(), e, c), 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
+  R.set(P, Ma.RL(), e, c, 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
+
+def set.u(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
+  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
+  +x: U32, h: R.Is(e, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
+  next: P(R.Run(c, 0, 0, V(o, xl, xh, yl, yh, rl, x, w, fs, fe, fm), m))) ->
+  P(R.Run(Ma.Let(Ma.U(), e, c), 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
+  R.set(P, Ma.U(), e, c, 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
+
+def set.w(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
+  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
+  +x: U32, h: R.Is(e, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
+  next: P(R.Run(c, 0, 0, V(o, xl, xh, yl, yh, rl, u, x, fs, fe, fm), m))) ->
+  P(R.Run(Ma.Let(Ma.W(), e, c), 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
+  R.set(P, Ma.W(), e, c, 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
+
+def set.fs(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
+  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
+  +x: U32, h: R.Is(e, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
+  next: P(R.Run(c, 0, 0, V(o, xl, xh, yl, yh, rl, u, w, x, fe, fm), m))) ->
+  P(R.Run(Ma.Let(Ma.FS(), e, c), 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
+  R.set(P, Ma.FS(), e, c, 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
+
+def set.fe(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
+  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
+  +x: U32, h: R.Is(e, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
+  next: P(R.Run(c, 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, x, fm), m))) ->
+  P(R.Run(Ma.Let(Ma.FE(), e, c), 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
+  R.set(P, Ma.FE(), e, c, 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
+
+def set.fm(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
+  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
+  +x: U32, h: R.Is(e, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
+  next: P(R.Run(c, 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, x), m))) ->
+  P(R.Run(Ma.Let(Ma.FM(), e, c), 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
+  R.set(P, Ma.FM(), e, c, 0, 0, V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)

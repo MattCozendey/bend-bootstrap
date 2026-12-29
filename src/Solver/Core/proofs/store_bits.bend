@@ -505,3 +505,62 @@ def mask_is(q: U32, -l: U32, -k: U32, hq: {S.Mask.keep(q) == q : U32}, sl: Shape
       %hq : MaskIs<Mask.of(_, W(l0, l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), W(k0, k1, k2, k3, k4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})), W(q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20, q21, q22, q23, q24, q25, q26, q27, q28, q29, q30, q31), W(l0, l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), W(k0, k1, k2, k3, k4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})>
       %Equal.sym(U32, Mask.of(S.Mask.keep(W(q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20, q21, q22, q23, q24, q25, q26, q27, q28, q29, q30, q31)), W(l0, l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), W(k0, k1, k2, k3, k4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})), W(q0, q1, l0, l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, q26, k0, k1, k2, k3, k4), mask_w(q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20, q21, q22, q23, q24, q25, q26, q27, q28, q29, q30, q31, l0, l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, k0, k1, k2, k3, k4)) : MaskIs<_, W(q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20, q21, q22, q23, q24, q25, q26, q27, q28, q29, q30, q31), W(l0, l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), W(k0, k1, k2, k3, k4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})>
       mask_go(q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20, q21, q22, q23, q24, q25, q26, q27, q28, q29, q30, q31, l0, l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20, l21, l22, l23, k0, k1, k2, k3, k4)
+
+# 5-bit table equality
+# --------------------
+
+def W5(c0: Bool, c1: Bool, c2: Bool, c3: Bool, c4: Bool) -> U32:
+  W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})
+
+def eq5_at(~F: @+u: U32 -> Nat, ~G: @+n: Nat -> Nat, +a: Bool, +b: Bool, +c: Bool, +d: Bool, +e: Bool) -> Bool:
+  Nat.is_eq(F(W5(a, b, c, d, e)), G(U32.to_nat(W5(a, b, c, d, e))))
+
+def eq5_c4(~F: @+u: U32 -> Nat, ~G: @+n: Nat -> Nat, +a: Bool, +b: Bool, +c: Bool, +d: Bool) -> Bool:
+  Bool.and(eq5_at(F, G, a, b, c, d, True{}), eq5_at(F, G, a, b, c, d, False{}))
+
+def eq5_c3(~F: @+u: U32 -> Nat, ~G: @+n: Nat -> Nat, +a: Bool, +b: Bool, +c: Bool) -> Bool:
+  Bool.and(eq5_c4(F, G, a, b, c, True{}), eq5_c4(F, G, a, b, c, False{}))
+
+def eq5_c2(~F: @+u: U32 -> Nat, ~G: @+n: Nat -> Nat, +a: Bool, +b: Bool) -> Bool:
+  Bool.and(eq5_c3(F, G, a, b, True{}), eq5_c3(F, G, a, b, False{}))
+
+def eq5_c1(~F: @+u: U32 -> Nat, ~G: @+n: Nat -> Nat, +a: Bool) -> Bool:
+  Bool.and(eq5_c2(F, G, a, True{}), eq5_c2(F, G, a, False{}))
+
+def eq5_c0(~F: @+u: U32 -> Nat, ~G: @+n: Nat -> Nat) -> Bool:
+  Bool.and(eq5_c1(F, G, True{}), eq5_c1(F, G, False{}))
+
+def eq5_p4(~F: @+u: U32 -> Nat, ~G: @+n: Nat -> Nat, +a: Bool, +b: Bool, +c: Bool, +d: Bool, e: Bool, h: {eq5_c4(F, G, a, b, c, d) == True{} : Bool}) -> {F(W5(a, b, c, d, e)) == G(U32.to_nat(W5(a, b, c, d, e))) : Nat}:
+  match e:
+    case True{}:
+      K.eq.nat(F(W5(a, b, c, d, True{})), G(U32.to_nat(W5(a, b, c, d, True{}))), K.and.l(eq5_at(F, G, a, b, c, d, True{}), eq5_at(F, G, a, b, c, d, False{}), h))
+    case False{}:
+      K.eq.nat(F(W5(a, b, c, d, False{})), G(U32.to_nat(W5(a, b, c, d, False{}))), K.and.r(eq5_at(F, G, a, b, c, d, True{}), eq5_at(F, G, a, b, c, d, False{}), h))
+
+def eq5_p3(~F: @+u: U32 -> Nat, ~G: @+n: Nat -> Nat, +a: Bool, +b: Bool, +c: Bool, d: Bool, e: Bool, h: {eq5_c3(F, G, a, b, c) == True{} : Bool}) -> {F(W5(a, b, c, d, e)) == G(U32.to_nat(W5(a, b, c, d, e))) : Nat}:
+  match d:
+    case True{}:
+      eq5_p4(F, G, a, b, c, True{}, e, K.and.l(eq5_c4(F, G, a, b, c, True{}), eq5_c4(F, G, a, b, c, False{}), h))
+    case False{}:
+      eq5_p4(F, G, a, b, c, False{}, e, K.and.r(eq5_c4(F, G, a, b, c, True{}), eq5_c4(F, G, a, b, c, False{}), h))
+
+def eq5_p2(~F: @+u: U32 -> Nat, ~G: @+n: Nat -> Nat, +a: Bool, +b: Bool, c: Bool, d: Bool, e: Bool, h: {eq5_c2(F, G, a, b) == True{} : Bool}) -> {F(W5(a, b, c, d, e)) == G(U32.to_nat(W5(a, b, c, d, e))) : Nat}:
+  match c:
+    case True{}:
+      eq5_p3(F, G, a, b, True{}, d, e, K.and.l(eq5_c3(F, G, a, b, True{}), eq5_c3(F, G, a, b, False{}), h))
+    case False{}:
+      eq5_p3(F, G, a, b, False{}, d, e, K.and.r(eq5_c3(F, G, a, b, True{}), eq5_c3(F, G, a, b, False{}), h))
+
+def eq5_p1(~F: @+u: U32 -> Nat, ~G: @+n: Nat -> Nat, +a: Bool, b: Bool, c: Bool, d: Bool, e: Bool, h: {eq5_c1(F, G, a) == True{} : Bool}) -> {F(W5(a, b, c, d, e)) == G(U32.to_nat(W5(a, b, c, d, e))) : Nat}:
+  match b:
+    case True{}:
+      eq5_p2(F, G, a, True{}, c, d, e, K.and.l(eq5_c2(F, G, a, True{}), eq5_c2(F, G, a, False{}), h))
+    case False{}:
+      eq5_p2(F, G, a, False{}, c, d, e, K.and.r(eq5_c2(F, G, a, True{}), eq5_c2(F, G, a, False{}), h))
+
+def eq_nat5(~F: @+u: U32 -> Nat, ~G: @+n: Nat -> Nat, a: Bool, b: Bool, c: Bool, d: Bool, e: Bool, h: {eq5_c0(F, G) == True{} : Bool}) -> {F(W5(a, b, c, d, e)) == G(U32.to_nat(W5(a, b, c, d, e))) : Nat}:
+  match a:
+    case True{}:
+      eq5_p1(F, G, True{}, b, c, d, e, K.and.l(eq5_c1(F, G, True{}), eq5_c1(F, G, False{}), h))
+    case False{}:
+      eq5_p1(F, G, False{}, b, c, d, e, K.and.r(eq5_c1(F, G, True{}), eq5_c1(F, G, False{}), h))
