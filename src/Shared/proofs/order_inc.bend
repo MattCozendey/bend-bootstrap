@@ -1,7 +1,7 @@
 import Base
 import ./kit.bend as K
 import ./num.bend as N
-import ../../Compiler/Names/proof.bend as Np
+import ./word.bend as W
 import ./numop.bend as Q
 
 # U32: the next number, and order
@@ -49,7 +49,7 @@ def u32.inc_nat(a: U32, h: {U32.is_lt(a, 4294967295) == True{} : Bool}) -> {U32.
 def u32.le_refl(a: U32) -> {U32.is_le(a, a) == True{} : Bool}:
   match a:
     case U32{+x}:
-      %Equal.sym(Cmp, Word.cmp(32n, x, x), EQ{}, Np.word.refl(32n, x)) : {Cmp.is_le(_) == True{} : Bool}
+      %Equal.sym(Cmp, Word.cmp(32n, x, x), EQ{}, W.cmp.same(32n, x)) : {Cmp.is_le(_) == True{} : Bool}
       {==}
 
 def u32.le_trans(a: U32, b: U32, c: U32, h: {U32.is_le(a, b) == True{} : Bool}, g: {U32.is_le(b, c) == True{} : Bool}) -> {U32.is_le(a, c) == True{} : Bool}:

@@ -2,7 +2,7 @@
 # =================
 
 import Base
-import ../../Compiler/Build/proofs/kit.bend as K
+import ./kit.bend as K
 
 def True(-b: Bool) -> Data:
   {b == True{} : Bool}
