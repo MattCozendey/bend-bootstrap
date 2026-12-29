@@ -7,6 +7,7 @@ import ../Front/Load/index.bend as I
 import ../Front/Load/reach.bend as R
 import ../Front/Load/impl.bend as L
 import ../Shared/tree.bend as Tr
+import ../Shared/set.bend as Se
 import ../Shared/sort.bend as So
 
 # Reach graph and traceability
@@ -48,12 +49,8 @@ type Hole is Data:
 def Graph.fuel() -> Nat:
   U32.to_nat(1000000)
 
-def U32s.has(xs: List<&2, U32>, +x: U32) -> Bool:
-  match xs:
-    case Nil{}:
-      False{}
-    case Con{y, r}:
-      Bool.or(U32.is_eq(y, x), U32s.has(r, x))
+def U32s.has(xs: List<&2, U32>, x: U32) -> Bool:
+  Se.U32s.has(xs, x)
 
 def U32s.len(xs: List<&2, U32>, +acc: U32) -> U32:
   match xs:
@@ -61,9 +58,6 @@ def U32s.len(xs: List<&2, U32>, +acc: U32) -> U32:
       acc
     case Con{_, r}:
       U32s.len(r, U32.add(acc, 1))
-
-def Tab.has(t: Tr.Tree<Maybe<&2, Bool>>, k: U32) -> Bool:
-  Maybe.is_some(&2, Bool, Tr.Tree.get(~Bool, t, k))
 
 def Tab.u32(t: Tr.Tree<Maybe<&2, U32>>, k: U32, fallback: U32) -> U32:
   Maybe.default(&2, U32, Tr.Tree.get(~U32, t, k), fallback)
@@ -98,40 +92,40 @@ def File.len(texts: Nm.Trie<X.Pack>, path: X.Bytes) -> U32:
 
 # state after enqueueing unseen neighbors of u onto back
 type Enq is Data:
-  Enq{seen: Tr.Tree<Maybe<&2, Bool>>, back: List<&2, List<&2, U32>>}
+  Enq{seen: Se.Keys(), back: List<&2, List<&2, U32>>}
 
-def Enq.step(met: Bool, +v: U32, +path: List<&2, U32>, seen: Tr.Tree<Maybe<&2, Bool>>, back: List<&2, List<&2, U32>>) -> Enq:
+def Enq.step(met: Bool, +v: U32, +path: List<&2, U32>, seen: Se.Keys(), back: List<&2, List<&2, U32>>) -> Enq:
   match met:
     case True{}:
       Enq{seen, back}
     case False{}:
-      Enq{Tr.Tree.add(~Bool, seen, v, True{}), Con{Con{v, path}, back}}
+      Enq{Se.Keys.add(seen, v), Con{Con{v, path}, back}}
 
 def Enq.all(vs: List<&2, U32>, +path: List<&2, U32>, e: Enq) -> Enq:
   match vs e:
     case Nil{} e:
       e
     case Con{+v, rest} Enq{+seen, back}:
-      Enq.all(rest, path, Enq.step(Tab.has(seen, v), v, path, seen, back))
+      Enq.all(rest, path, Enq.step(Se.Keys.has(seen, v), v, path, seen, back))
 
 # one BFS expansion step, returning either the found path or the next queue state
 type BfsStep is Data:
   BfsStep.found{path: List<&2, U32>}
-  BfsStep.next{seen: Tr.Tree<Maybe<&2, Bool>>, front: List<&2, List<&2, U32>>, back: List<&2, List<&2, U32>>}
+  BfsStep.next{seen: Se.Keys(), front: List<&2, List<&2, U32>>, back: List<&2, List<&2, U32>>}
 
 def BfsStep.of_enq(e: Enq, more: List<&2, List<&2, U32>>) -> BfsStep:
   match e:
     case Enq{seen, back}:
       BfsStep.next{seen, more, back}
 
-def BfsStep.if(hit: Bool, +adj: Adj(), +u: U32, +rest: List<&2, U32>, seen: Tr.Tree<Maybe<&2, Bool>>, more: List<&2, List<&2, U32>>, back: List<&2, List<&2, U32>>) -> BfsStep:
+def BfsStep.if(hit: Bool, +adj: Adj(), +u: U32, +rest: List<&2, U32>, seen: Se.Keys(), more: List<&2, List<&2, U32>>, back: List<&2, List<&2, U32>>) -> BfsStep:
   match hit:
     case True{}:
       BfsStep.found{List.reverse(&2, U32, Con{u, rest})}
     case False{}:
-      BfsStep.of_enq(Enq.all(Adj.get(adj, u), Con{u, rest}, Enq{Tr.Tree.add(~Bool, seen, u, True{}), back}), more)
+      BfsStep.of_enq(Enq.all(Adj.get(adj, u), Con{u, rest}, Enq{Se.Keys.add(seen, u), back}), more)
 
-def Path.bfs.step(st: BfsStep, go: Tr.Tree<Maybe<&2, Bool>> -> List<&2, List<&2, U32>> -> List<&2, List<&2, U32>> -> Maybe<&2, List<&2, U32>>) -> Maybe<&2, List<&2, U32>>:
+def Path.bfs.step(st: BfsStep, go: Se.Keys() -> List<&2, List<&2, U32>> -> List<&2, List<&2, U32>> -> Maybe<&2, List<&2, U32>>) -> Maybe<&2, List<&2, U32>>:
   match st:
     case BfsStep.found{path}:
       Some{path}
@@ -139,7 +133,7 @@ def Path.bfs.step(st: BfsStep, go: Tr.Tree<Maybe<&2, Bool>> -> List<&2, List<&2,
       go(seen, front, back)
 
 # BFS over adj using a two-list queue (front, back) of reversed paths starting at start
-def Path.bfs.go(fuel: Nat, +adj: Adj(), +goal: U32, seen: Tr.Tree<Maybe<&2, Bool>>, front: List<&2, List<&2, U32>>, back: List<&2, List<&2, U32>>) -> Maybe<&2, List<&2, U32>>:
+def Path.bfs.go(fuel: Nat, +adj: Adj(), +goal: U32, seen: Se.Keys(), front: List<&2, List<&2, U32>>, back: List<&2, List<&2, U32>>) -> Maybe<&2, List<&2, U32>>:
   match fuel front back:
     case 0n _ _:
       None{}
@@ -274,7 +268,7 @@ def Item.loc(m: R.Memo, texts: Nm.Trie<X.Pack>, i: U32) -> Loc:
 # -------------------
 
 type Fill is Data:
-  Fill{seen: Tr.Tree<Maybe<&2, Bool>>, order: List<&2, U32>, texts: Tr.Tree<Maybe<&2, X.Bytes>>, todo: List<&2, U32>, edges: Adj()}
+  Fill{seen: Se.Keys(), order: List<&2, U32>, texts: Tr.Tree<Maybe<&2, X.Bytes>>, todo: List<&2, U32>, edges: Adj()}
 
 def Fill.visit(+i: U32, r: Maybe<&2, R.Ref>, m: Maybe<&2, R.Scan>, w: Fill, +d: R.Decls(), +fs: Nm.Trie<X.Pack>) -> Fill:
   match r m w:
@@ -299,18 +293,18 @@ def Fill.at(met: Bool, +i: U32, w: Fill, +b: R.Known, +files: Tr.Tree<Maybe<&2, 
     case True{} w:
       w
     case False{} Fill{seen, order, texts, todo, +edges}:
-      Fill.step(Tr.Tree.get(~List<&2, U32>, edges, i), i, Fill{Tr.Tree.add(~Bool, seen, i, True{}), Con{i, order}, texts, todo, edges}, b, files, fs)
+      Fill.step(Tr.Tree.get(~List<&2, U32>, edges, i), i, Fill{Se.Keys.add(seen, i), Con{i, order}, texts, todo, edges}, b, files, fs)
 
 def Fill.go(n: Nat, w: Fill, +b: R.Known, +files: Tr.Tree<Maybe<&2, R.Scan>>, +fs: Nm.Trie<X.Pack>) -> Fill:
   match n w:
     case 1n+p Fill{+seen, order, texts, Con{+i, rest}, edges}:
-      Fill.go(p, Fill.at(Tab.has(seen, i), i, Fill{seen, order, texts, rest, edges}, b, files, fs), b, files, fs)
+      Fill.go(p, Fill.at(Se.Keys.has(seen, i), i, Fill{seen, order, texts, rest, edges}, b, files, fs), b, files, fs)
     case _ w:
       w
 
 # result of filling reach from roots: updated memo and reached item IDs
 type Filled is Data:
-  Filled{m: R.Memo, items: List<&2, U32>, seen: Tr.Tree<Maybe<&2, Bool>>}
+  Filled{m: R.Memo, items: List<&2, U32>, seen: Se.Keys()}
 
 def Fill.done(w: Fill, b: R.Known, files: Tr.Tree<Maybe<&2, R.Scan>>, fs: List<&2, R.Scan>) -> Filled:
   match w:
@@ -407,7 +401,7 @@ type DfsFrame is Data:
   DfsFrame.exit{u: U32}
 
 type Dfs is Data:
-  Dfs{seen: Tr.Tree<Maybe<&2, Bool>>, post: List<&2, U32>, preds: Adj(), in_deg: Tr.Tree<Maybe<&2, U32>>}
+  Dfs{seen: Se.Keys(), post: List<&2, U32>, preds: Adj(), in_deg: Tr.Tree<Maybe<&2, U32>>}
 
 type PushRes is Data:
   PushRes{stack: List<&2, DfsFrame>, preds: Adj(), in_deg: Tr.Tree<Maybe<&2, U32>>}
@@ -424,10 +418,10 @@ def Dfs.push_edges(vs: List<&2, U32>, +u: U32, stack: List<&2, DfsFrame>, +preds
 type EnterRes is Data:
   EnterRes{stack: List<&2, DfsFrame>, st: Dfs}
 
-def Dfs.enter.of(pr: PushRes, seen: Tr.Tree<Maybe<&2, Bool>>, post: List<&2, U32>, u: U32) -> EnterRes:
+def Dfs.enter.of(pr: PushRes, seen: Se.Keys(), post: List<&2, U32>, u: U32) -> EnterRes:
   match pr:
     case PushRes{s1, p1, d1}:
-      EnterRes{s1, Dfs{Tr.Tree.add(~Bool, seen, u, True{}), post, p1, d1}}
+      EnterRes{s1, Dfs{Se.Keys.add(seen, u), post, p1, d1}}
 
 def Dfs.enter(met: Bool, +u: U32, +adj: Adj(), stack: List<&2, DfsFrame>, st: Dfs) -> EnterRes:
   match met st:
@@ -450,7 +444,7 @@ def Dfs.go(fuel: Nat, +adj: Adj(), stack: List<&2, DfsFrame>, st: Dfs) -> Dfs:
     case 1n+p Con{DfsFrame.exit{u}, rest} Dfs{seen, post, preds, in_deg}:
       Dfs.go(p, adj, rest, Dfs{seen, Con{u, post}, preds, in_deg})
     case 1n+p Con{DfsFrame.enter{+u}, rest} Dfs{+seen, post, preds, in_deg}:
-      Dfs.step(Dfs.enter(Tab.has(seen, u), u, adj, rest, Dfs{seen, post, preds, in_deg}), s1 => st1 => Dfs.go(p, adj, s1, st1))
+      Dfs.step(Dfs.enter(Se.Keys.has(seen, u), u, adj, rest, Dfs{seen, post, preds, in_deg}), s1 => st1 => Dfs.go(p, adj, s1, st1))
 
 def Rpo.index(rpo: List<&2, U32>, +idx: U32, t: Tr.Tree<Maybe<&2, U32>>) -> Tr.Tree<Maybe<&2, U32>>:
   match rpo:
@@ -581,21 +575,21 @@ def Dom.sizes(post_rev: List<&2, U32>, +root: U32, +idom: Tr.Tree<Maybe<&2, U32>
       Dom.sizes(rest, root, idom, Dom.sizes.step(U32.is_eq(u, root), u, own, idom, sz1))
 
 # count nodes reachable from v in reverse graph preds (exact reverse-reach count)
-def Rev.bfs.step(met: Bool, +u: U32, +preds: Adj(), seen: Tr.Tree<Maybe<&2, Bool>>, rest: List<&2, U32>, +acc: U32, go: Tr.Tree<Maybe<&2, Bool>> -> List<&2, U32> -> U32 -> U32) -> U32:
+def Rev.bfs.step(met: Bool, +u: U32, +preds: Adj(), seen: Se.Keys(), rest: List<&2, U32>, +acc: U32, go: Se.Keys() -> List<&2, U32> -> U32 -> U32) -> U32:
   match met:
     case True{}:
       go(seen, rest, acc)
     case False{}:
-      go(Tr.Tree.add(~Bool, seen, u, True{}), List.append(&2, U32, Adj.get(preds, u), rest), U32.add(acc, 1))
+      go(Se.Keys.add(seen, u), List.append(&2, U32, Adj.get(preds, u), rest), U32.add(acc, 1))
 
-def Rev.bfs(fuel: Nat, +preds: Adj(), +seen: Tr.Tree<Maybe<&2, Bool>>, todo: List<&2, U32>, +acc: U32) -> U32:
+def Rev.bfs(fuel: Nat, +preds: Adj(), +seen: Se.Keys(), todo: List<&2, U32>, +acc: U32) -> U32:
   match fuel todo:
     case 0n _:
       acc
     case _ Nil{}:
       acc
     case 1n+p Con{+u, rest}:
-      Rev.bfs.step(Tab.has(seen, u), u, preds, seen, rest, acc, s => t => a => Rev.bfs(p, preds, s, t, a))
+      Rev.bfs.step(Se.Keys.has(seen, u), u, preds, seen, rest, acc, s => t => a => Rev.bfs(p, preds, s, t, a))
 
 def Rev.count(+preds: Adj(), +v: U32) -> U32:
   Rev.bfs(Graph.fuel(), preds, Tr.Tree.none{}, [v], 0)
