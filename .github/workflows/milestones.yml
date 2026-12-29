@@ -284,9 +284,9 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q libllvm18 libvulkan1
           if [ ! -f "$RUNNER_TEMP/drivers/lavapipe.so" ]; then
-            sudo apt-get install -y -q ninja-build bison flex pkg-config llvm-18-dev libvulkan-dev libexpat1-dev zlib1g-dev python3-venv python3-mako python3-yaml
+            sudo apt-get install -y -q ninja-build bison flex pkg-config llvm-18-dev libvulkan-dev libdrm-dev glslang-tools libexpat1-dev zlib1g-dev python3-venv python3-mako python3-yaml
             python3 -m venv "$RUNNER_TEMP/meson-venv"
-            "$RUNNER_TEMP/meson-venv/bin/pip" install -q meson==1.9.1 mako pyyaml
+            "$RUNNER_TEMP/meson-venv/bin/pip" install -q meson==1.9.1 mako pyyaml packaging
             git init "$RUNNER_TEMP/mesa"
             git -C "$RUNNER_TEMP/mesa" fetch --depth 1 https://gitlab.freedesktop.org/mesa/mesa.git fdf425f62482414d8de33b623f2519819b5cb6a0
             git -C "$RUNNER_TEMP/mesa" checkout --detach FETCH_HEAD
@@ -310,7 +310,7 @@ jobs:
               -DSWIFTSHADER_BUILD_PVR=OFF -DSWIFTSHADER_BUILD_WSI_D2D=OFF -DSWIFTSHADER_BUILD_WSI_DIRECTFB=OFF \
               -DSWIFTSHADER_BUILD_WSI_WAYLAND=OFF -DSWIFTSHADER_BUILD_WSI_XCB=OFF -DSWIFTSHADER_WARNINGS_AS_ERRORS=OFF
             cmake --build "$RUNNER_TEMP/sw-build" --target vk_swiftshader
-            cp "$RUNNER_TEMP/sw-build/libvk_swiftshader.so" "$RUNNER_TEMP/drivers/swiftshader.so"
+            cp "$(find "$RUNNER_TEMP/sw-build" -name 'libvk_swiftshader.so' -print -quit)" "$RUNNER_TEMP/drivers/swiftshader.so"
           fi
 
       - name: Compare SPIR-V against WASM on pinned lavapipe and SwiftShader
