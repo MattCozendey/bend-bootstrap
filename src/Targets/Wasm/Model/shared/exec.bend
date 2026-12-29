@@ -4,6 +4,7 @@ import ./shared/syntax.bend as Sx
 import ./shared/memory.bend as Mm
 import ../../../../Shared/num/int.bend as In
 import ../../../../Shared/num/float.bend as Fl
+import ../../../../Shared/vec.bend as Vc
 import ./shared/num/simd.bend as Sm
 
 # Execution
@@ -607,31 +608,31 @@ def Wasm.cvtop(t: Sx.Wasm.Numtype, op: Sx.Wasm.Cvtop, v: Sx.Wasm.Value, bits: Li
 # the operators of int.bend and float.bend. A shape of lanes of k bits has
 # 128 / k lanes: i8x16, i16x8, i32x4, i64x2, f32x4, f64x2.
 
-def Wasm.lanes.con(-c: Nat, -A: Data, x: A, r: Sm.Lanes(c, A) & List<&2, Bool>) -> Sm.Lanes(1n+c, A) & List<&2, Bool>:
+def Wasm.lanes.con(-c: Nat, -A: Data, x: A, r: Vc.Vec(c, A) & List<&2, Bool>) -> Vc.Vec(1n+c, A) & List<&2, Bool>:
   (t, bits) = r
-  (Sm.Lanes.con{x, t}, bits)
+  (Vc.Vec.con{x, t}, bits)
 
 def Wasm.lanes.next(
-  -c: Nat, -A: Data, r: A & List<&2, Bool>, more: List<&2, Bool> -> Sm.Lanes(c, A) & List<&2, Bool>
-) -> Sm.Lanes(1n+c, A) & List<&2, Bool>:
+  -c: Nat, -A: Data, r: A & List<&2, Bool>, more: List<&2, Bool> -> Vc.Vec(c, A) & List<&2, Bool>
+) -> Vc.Vec(1n+c, A) & List<&2, Bool>:
   (x, bits) = r
   Wasm.lanes.con(c, A, x, more(bits))
 
 # the bits of each lane of float results, lane 0 first, NaNs as Wasm.out
 # picks them
 def Wasm.lanes.out(
-  +p: Nat, +e: Nat, c: Nat, ls: Sm.Lanes(c, Fl.Float.Out<Fl.Float.width(1n+p, e)>), bits: List<&2, Bool>
-) -> Sm.Lanes(c, Word(Fl.Float.width(1n+p, e))) & List<&2, Bool>:
+  +p: Nat, +e: Nat, c: Nat, ls: Vc.Vec(c, Fl.Float.Out<Fl.Float.width(1n+p, e)>), bits: List<&2, Bool>
+) -> Vc.Vec(c, Word(Fl.Float.width(1n+p, e))) & List<&2, Bool>:
   match c:
     case 0n:
-      (Sm.Lanes.nil{}, bits)
+      (Vc.Vec.nil{}, bits)
     case 1n+q:
       match ls:
-        case Sm.Lanes.con{o, t}:
+        case Vc.Vec.con{o, t}:
           Wasm.lanes.next(q, Word(Fl.Float.width(1n+p, e)), Wasm.out(p, e, o, bits), bs => Wasm.lanes.out(p, e, q, t, bs))
 
 # the vector of the lanes ls, and the engine's bits after them
-def Wasm.v.joined(+c: Nat, +n: Nat, r: Sm.Lanes(c, Word(n)) & List<&2, Bool>) -> Word(Nat.mul(c, n)) & List<&2, Bool>:
+def Wasm.v.joined(+c: Nat, +n: Nat, r: Vc.Vec(c, Word(n)) & List<&2, Bool>) -> Word(Nat.mul(c, n)) & List<&2, Bool>:
   (ls, bits) = r
   (Sm.V128.from_lanes(c, n, ls), bits)
 
@@ -1566,7 +1567,7 @@ def Wasm.v.fge(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
 
 # the vector of the lanes ls, then as many lanes 0 (vcvtop with zero), and
 # the engine's bits after them
-def Wasm.v.joined_zero(+c: Nat, +n: Nat, r: Sm.Lanes(c, Word(n)) & List<&2, Bool>) -> Word(Nat.mul(Nat.add(c, c), n)) & List<&2, Bool>:
+def Wasm.v.joined_zero(+c: Nat, +n: Nat, r: Vc.Vec(c, Word(n)) & List<&2, Bool>) -> Word(Nat.mul(Nat.add(c, c), n)) & List<&2, Bool>:
   (ls, bits) = r
   (Sm.V128.from_lanes_zero(c, n, ls), bits)
 
@@ -1608,14 +1609,14 @@ def Wasm.lane(+p: Nat, +e: Nat, l: Wasm.Lane<Fl.Float.width(1n+p, e)>, bits: Lis
 
 # the bits of each lane (Wasm.lane), lane 0 first
 def Wasm.lanes.pick(
-  +p: Nat, +e: Nat, c: Nat, ls: Sm.Lanes(c, Wasm.Lane<Fl.Float.width(1n+p, e)>), bits: List<&2, Bool>
-) -> Sm.Lanes(c, Word(Fl.Float.width(1n+p, e))) & List<&2, Bool>:
+  +p: Nat, +e: Nat, c: Nat, ls: Vc.Vec(c, Wasm.Lane<Fl.Float.width(1n+p, e)>), bits: List<&2, Bool>
+) -> Vc.Vec(c, Word(Fl.Float.width(1n+p, e))) & List<&2, Bool>:
   match c:
     case 0n:
-      (Sm.Lanes.nil{}, bits)
+      (Vc.Vec.nil{}, bits)
     case 1n+q:
       match ls:
-        case Sm.Lanes.con{l, t}:
+        case Vc.Vec.con{l, t}:
           Wasm.lanes.next(q, Word(Fl.Float.width(1n+p, e)), Wasm.lane(p, e, l, bits), bs => Wasm.lanes.pick(p, e, q, t, bs))
 
 # the result of frelaxed_min or frelaxed_max (spec 4.3.6) of R = r is its
@@ -1672,15 +1673,15 @@ def Wasm.v.relaxed_min(k: Nat, +r: Nat, +a: Word(128n), b: Word(128n), bits: Lis
   match k:
     case 32n:
       Wasm.v.joined(4n, 32n, Wasm.lanes.pick(22n, 8n, 4n,
-        Sm.Lanes.zip3(~Nat, ~Word(32n), ~Wasm.Lane<32n>, ~Wasm.Lane<32n>, ~(q => x => l => Wasm.f32.relaxed(q, x, l)),
-          4n, Sm.Lanes.fill(Nat, 4n, r), Sm.V128.to_lanes(4n, 32n, a),
+        Vc.Vec.zip3(~Nat, ~Word(32n), ~Wasm.Lane<32n>, ~Wasm.Lane<32n>, ~(q => x => l => Wasm.f32.relaxed(q, x, l)),
+          4n, Vc.Vec.fill(Nat, 4n, r), Sm.V128.to_lanes(4n, 32n, a),
           Sm.V128.relaxed_min(~32n, ~Wasm.Lane<32n>, ~(x => Wasm.f32.is_nan(x)),
             ~(x => y => Wasm.Lane.out{Wasm.f32.min(x, y)}), ~(w => Wasm.Lane.out{Fl.Float.Out.val{w}}), 4n, r, a, b)),
         bits))
     case 64n:
       Wasm.v.joined(2n, 64n, Wasm.lanes.pick(51n, 11n, 2n,
-        Sm.Lanes.zip3(~Nat, ~Word(64n), ~Wasm.Lane<64n>, ~Wasm.Lane<64n>, ~(q => x => l => Wasm.f64.relaxed(q, x, l)),
-          2n, Sm.Lanes.fill(Nat, 2n, r), Sm.V128.to_lanes(2n, 64n, a),
+        Vc.Vec.zip3(~Nat, ~Word(64n), ~Wasm.Lane<64n>, ~Wasm.Lane<64n>, ~(q => x => l => Wasm.f64.relaxed(q, x, l)),
+          2n, Vc.Vec.fill(Nat, 2n, r), Sm.V128.to_lanes(2n, 64n, a),
           Sm.V128.relaxed_min(~64n, ~Wasm.Lane<64n>, ~(x => Wasm.f64.is_nan(x)),
             ~(x => y => Wasm.Lane.out{Wasm.f64.min(x, y)}), ~(w => Wasm.Lane.out{Fl.Float.Out.val{w}}), 2n, r, a, b)),
         bits))
@@ -1692,15 +1693,15 @@ def Wasm.v.relaxed_max(k: Nat, +r: Nat, +a: Word(128n), b: Word(128n), bits: Lis
   match k:
     case 32n:
       Wasm.v.joined(4n, 32n, Wasm.lanes.pick(22n, 8n, 4n,
-        Sm.Lanes.zip3(~Nat, ~Word(32n), ~Wasm.Lane<32n>, ~Wasm.Lane<32n>, ~(q => x => l => Wasm.f32.relaxed(q, x, l)),
-          4n, Sm.Lanes.fill(Nat, 4n, r), Sm.V128.to_lanes(4n, 32n, a),
+        Vc.Vec.zip3(~Nat, ~Word(32n), ~Wasm.Lane<32n>, ~Wasm.Lane<32n>, ~(q => x => l => Wasm.f32.relaxed(q, x, l)),
+          4n, Vc.Vec.fill(Nat, 4n, r), Sm.V128.to_lanes(4n, 32n, a),
           Sm.V128.relaxed_max(~32n, ~Wasm.Lane<32n>, ~(x => Wasm.f32.is_nan(x)),
             ~(x => y => Wasm.Lane.out{Wasm.f32.max(x, y)}), ~(w => Wasm.Lane.out{Fl.Float.Out.val{w}}), 4n, r, a, b)),
         bits))
     case 64n:
       Wasm.v.joined(2n, 64n, Wasm.lanes.pick(51n, 11n, 2n,
-        Sm.Lanes.zip3(~Nat, ~Word(64n), ~Wasm.Lane<64n>, ~Wasm.Lane<64n>, ~(q => x => l => Wasm.f64.relaxed(q, x, l)),
-          2n, Sm.Lanes.fill(Nat, 2n, r), Sm.V128.to_lanes(2n, 64n, a),
+        Vc.Vec.zip3(~Nat, ~Word(64n), ~Wasm.Lane<64n>, ~Wasm.Lane<64n>, ~(q => x => l => Wasm.f64.relaxed(q, x, l)),
+          2n, Vc.Vec.fill(Nat, 2n, r), Sm.V128.to_lanes(2n, 64n, a),
           Sm.V128.relaxed_max(~64n, ~Wasm.Lane<64n>, ~(x => Wasm.f64.is_nan(x)),
             ~(x => y => Wasm.Lane.out{Wasm.f64.max(x, y)}), ~(w => Wasm.Lane.out{Fl.Float.Out.val{w}}), 2n, r, a, b)),
         bits))
@@ -1778,19 +1779,19 @@ def Wasm.relaxed.choice(any: Bool, bits: List<&2, Bool>) -> Maybe<&2, Word(32n)>
 # R_trunc_u = r: R = 1 gives any value for each lane that trunc leaves
 # undefined (spec 4.3.6: relaxed_trunc)
 def Wasm.relaxed.choices(
-  +m: Nat, +e: Nat, +r: Bool, +s: Bool, c: Nat, ls: Sm.Lanes(c, Word(Fl.Float.width(m, e))), bits: List<&2, Bool>
-) -> Sm.Lanes(c, Maybe<&2, Word(32n)>) & List<&2, Bool>:
+  +m: Nat, +e: Nat, +r: Bool, +s: Bool, c: Nat, ls: Vc.Vec(c, Word(Fl.Float.width(m, e))), bits: List<&2, Bool>
+) -> Vc.Vec(c, Maybe<&2, Word(32n)>) & List<&2, Bool>:
   match c:
     case 0n:
-      (Sm.Lanes.nil{}, bits)
+      (Vc.Vec.nil{}, bits)
     case 1n+q:
       match ls:
-        case Sm.Lanes.con{z, t}:
+        case Vc.Vec.con{z, t}:
           Wasm.lanes.next(q, Maybe<&2, Word(32n)>,
             Wasm.relaxed.choice(r && Maybe.is_none(&2, Word(32n), Wasm.trunc.of(m, e, s, 32n, z)), bits),
             bs => Wasm.relaxed.choices(m, e, r, s, q, t, bs))
 
-def Wasm.v.relaxed_trunc.f32(s: Bool, a: Word(128n), r: Sm.Lanes(4n, Maybe<&2, Word(32n)>) & List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
+def Wasm.v.relaxed_trunc.f32(s: Bool, a: Word(128n), r: Vc.Vec(4n, Maybe<&2, Word(32n)>) & List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
   match s:
     case True{}:
       (rs, bits) = r
@@ -1801,7 +1802,7 @@ def Wasm.v.relaxed_trunc.f32(s: Bool, a: Word(128n), r: Sm.Lanes(4n, Maybe<&2, W
       (Sm.V128.from_lanes(4n, 32n, Sm.V128.relaxed_trunc(~32n, ~32n, ~(z => Wasm.f32.trunc_u(z)),
         ~(z => Wasm.f32.trunc_sat_u(z)), 4n, rs, a)), bits)
 
-def Wasm.v.relaxed_trunc.f64(s: Bool, a: Word(128n), r: Sm.Lanes(2n, Maybe<&2, Word(32n)>) & List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
+def Wasm.v.relaxed_trunc.f64(s: Bool, a: Word(128n), r: Vc.Vec(2n, Maybe<&2, Word(32n)>) & List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
   match s:
     case True{}:
       (rs, bits) = r
@@ -1877,10 +1878,10 @@ def Wasm.v.convert(k: Nat, s: Bool, a: Word(128n)) -> Word(128n):
     case 32n False{}:
       Sm.V128.ivunop(~32n, ~(w => Wasm.f32.convert_u(w)), 4n, a)
     case 64n True{}:
-      Sm.V128.from_lanes(2n, 64n, Sm.Lanes.map(~Word(32n), ~Word(64n), ~(w => Wasm.f64.convert_s(w)), 2n,
+      Sm.V128.from_lanes(2n, 64n, Vc.Vec.map(~Word(32n), ~Word(64n), ~(w => Wasm.f64.convert_s(w)), 2n,
         Sm.V128.half(2n, 32n, False{}, a)))
     case 64n False{}:
-      Sm.V128.from_lanes(2n, 64n, Sm.Lanes.map(~Word(32n), ~Word(64n), ~(w => Wasm.f64.convert_u(w)), 2n,
+      Sm.V128.from_lanes(2n, 64n, Vc.Vec.map(~Word(32n), ~Word(64n), ~(w => Wasm.f64.convert_u(w)), 2n,
         Sm.V128.half(2n, 32n, False{}, a)))
     case _ _:
       a
@@ -1908,7 +1909,7 @@ def Wasm.v.demote(a: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, 
 # promote low (spec 4.3.5: vcvtop) of the low lanes of f32x4 to f64x2
 def Wasm.v.promote(a: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
   Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n,
-    Sm.Lanes.map(~Word(32n), ~Fl.Float.Out<64n>, ~(w => Wasm.f32.promote(w)), 2n,
+    Vc.Vec.map(~Word(32n), ~Fl.Float.Out<64n>, ~(w => Wasm.f32.promote(w)), 2n,
       Sm.V128.half(2n, 32n, False{}, a)), bits))
 
 # i32x4.dot_i16x8_s (spec 4.3.5: vextbinop dot)

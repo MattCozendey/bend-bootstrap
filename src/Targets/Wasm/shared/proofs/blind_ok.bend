@@ -22,6 +22,7 @@ import ./bits_kept.bend as Bk
 import ./run.bend as R
 import ./model.bend as Ml
 import ./found.bend as Fd
+import ./view_wasm.bend as Vw
 
 def Values() -> Data:
   List<&2, Sx.Wasm.Value>
@@ -209,50 +210,22 @@ def given(-fx: Ex.Wasm.Fixed, -x: Sx.Wasm.Instr, -k: Fd.Code(), -lb: List<&2, Ex
   (w1, (b1, (given.step(fx, x, k, lb, rn, st, ls, s, b, w1, b1, st2, r, o, e1, Equal.cong(Bl.How, Values(), q => How.rest(q, r), Bl.How.float{F32.Float32.out(o), r}, Bl.How.float{w, st2}, h), e),
     Equal.trans(Word(32n), F32.Float32.canon(w1), F32.Float32.out(o), w, e2, Equal.cong(Bl.How, Word(32n), q => How.word(q, w), Bl.How.float{F32.Float32.out(o), r}, Bl.How.float{w, st2}, h)))))
 
-def floats.unop(+fx: Ex.Wasm.Fixed, +t: Sx.Wasm.Numtype, +o: Sx.Wasm.Unop, +k: Fd.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +s: Ex.Wasm.Store, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), h: {Bl.How.unop(o, st) == Bl.How.float{w, st2} : Bl.How}) -> Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, st, ls, s, b, w, st2):
+def is_float.of(-h: Bl.How, -w: Word(32n), -r: Values(), e: {h == Bl.How.float{w, r} : Bl.How}) -> {How.is_float(h) == True{} : Bool}:
+  Equal.cong(Bl.How, Bool, x => How.is_float(x), h, Bl.How.float{w, r}, e)
+
+def floats.unop(+fx: Ex.Wasm.Fixed, +t: Sx.Wasm.Numtype, +o: Sx.Wasm.Unop, +k: Fd.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +s: Ex.Wasm.Store, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), +h: {Bl.How.unop(o, st) == Bl.How.float{w, st2} : Bl.How}) -> Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, st, ls, s, b, w, st2):
   match st:
     case Nil{}:
       not_float(Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, Nil{}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i32{+a}, +r}:
-      not_float(Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i32{a}, r}, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i64{+a}, +r}:
-      not_float(Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i64{a}, r}, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f32{+a}, +r}:
-      given(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f32{a}, r}, ls, s, b, w, st2, r, Ex.Wasm.funop(23n, 8n, o, a), h,
-        Equal.cong(Cn.Bits(), Ex.Wasm.Step, q => Ex.Wasm.step.plain(Ex.Wasm.pushed(Ex.Wasm.got.f32(Ex.Wasm.out(22n, 8n, Ex.Wasm.funop(23n, 8n, o, a), q)), r, With(s, b)), k, lb, rn, ls), Ex.Wasm.Store.bits(With(s, b)), b, bits.with(s, b)), Cn.chosen(Ex.Wasm.funop(23n, 8n, o, a), b))
-    case Con{Sx.Wasm.Value.f64{+a}, +r}:
-      not_float(Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f64{a}, r}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.v128{+a}, +r}:
-      not_float(Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.v128{a}, r}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.null{+a}, +r}:
-      not_float(Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.null{a}, r}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.func{+a}, +r}:
-      not_float(Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.func{a}, r}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.exn{+a}, +r}:
-      not_float(Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.exn{a}, r}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.extern{+a}, +r}:
-      not_float(Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.extern{a}, r}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
+    case Con{+v, +r}:
+      Vw.Val.at.b(2n, v, v2 => How.is_float(Bl.How.unop(o, Con{v2, r})),
+        v2 => {Bl.How.unop(o, Con{v2, r}) == Bl.How.float{w, st2} : Bl.How} -> Floats(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, Con{v2, r}, ls, s, b, w, st2),
+        is_float.of(Bl.How.unop(o, Con{v, r}), w, st2, h), {==},
+        a => _ => hh => given(fx, Sx.Wasm.Instr.unop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f32{a}, r}, ls, s, b, w, st2, r, Ex.Wasm.funop(23n, 8n, o, a), hh,
+          Equal.cong(Cn.Bits(), Ex.Wasm.Step, q => Ex.Wasm.step.plain(Ex.Wasm.pushed(Ex.Wasm.got.f32(Ex.Wasm.out(22n, 8n, Ex.Wasm.funop(23n, 8n, o, a), q)), r, With(s, b)), k, lb, rn, ls), Ex.Wasm.Store.bits(With(s, b)), b, bits.with(s, b)), Cn.chosen(Ex.Wasm.funop(23n, 8n, o, a), b)))(h)
 
 def nil_one(-G: Type, a: Sx.Wasm.Value, -o: Sx.Wasm.Binop, -w: Word(32n), -st2: Values(), h: {Bl.How.binop(o, Con{a, Nil{}}) == Bl.How.float{w, st2} : Bl.How}) -> G:
-  match a:
-    case Sx.Wasm.Value.i32{z}:
-      not_float(G, Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Value.i64{z}:
-      not_float(G, Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Value.f32{z}:
-      not_float(G, Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Value.f64{z}:
-      not_float(G, Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Value.v128{z}:
-      not_float(G, Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Value.null{z}:
-      not_float(G, Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Value.func{z}:
-      not_float(G, Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Value.exn{z}:
-      not_float(G, Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Value.extern{z}:
-      not_float(G, Bl.How.other{}, w, st2, h, {==})
+  Vw.Val.all_false(a, v2 => How.is_float(Bl.How.binop(o, Con{v2, Nil{}})), _ => G, is_float.of(Bl.How.binop(o, Con{a, Nil{}}), w, st2, h), {==})
 
 def floats.binop(+fx: Ex.Wasm.Fixed, +t: Sx.Wasm.Numtype, +o: Sx.Wasm.Binop, +k: Fd.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +s: Ex.Wasm.Store, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), h: {Bl.How.binop(o, st) == Bl.How.float{w, st2} : Bl.How}) -> Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, st, ls, s, b, w, st2):
   match st:
@@ -260,302 +233,43 @@ def floats.binop(+fx: Ex.Wasm.Fixed, +t: Sx.Wasm.Numtype, +o: Sx.Wasm.Binop, +k:
       not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Nil{}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
     case Con{+a, Nil{}}:
       nil_one(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{a, Nil{}}, ls, s, b, w, st2), a, o, w, st2, h)
-    case Con{Sx.Wasm.Value.i32{+a}, Con{Sx.Wasm.Value.i32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i32{a}, Con{Sx.Wasm.Value.i32{c}, r}}, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i32{+a}, Con{Sx.Wasm.Value.i64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i32{a}, Con{Sx.Wasm.Value.i64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i32{+a}, Con{Sx.Wasm.Value.f32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i32{a}, Con{Sx.Wasm.Value.f32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i32{+a}, Con{Sx.Wasm.Value.f64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i32{a}, Con{Sx.Wasm.Value.f64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i32{+a}, Con{Sx.Wasm.Value.v128{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i32{a}, Con{Sx.Wasm.Value.v128{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i32{+a}, Con{Sx.Wasm.Value.null{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i32{a}, Con{Sx.Wasm.Value.null{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i32{+a}, Con{Sx.Wasm.Value.func{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i32{a}, Con{Sx.Wasm.Value.func{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i32{+a}, Con{Sx.Wasm.Value.exn{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i32{a}, Con{Sx.Wasm.Value.exn{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i32{+a}, Con{Sx.Wasm.Value.extern{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i32{a}, Con{Sx.Wasm.Value.extern{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i64{+a}, Con{Sx.Wasm.Value.i32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i64{a}, Con{Sx.Wasm.Value.i32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i64{+a}, Con{Sx.Wasm.Value.i64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i64{a}, Con{Sx.Wasm.Value.i64{c}, r}}, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i64{+a}, Con{Sx.Wasm.Value.f32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i64{a}, Con{Sx.Wasm.Value.f32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i64{+a}, Con{Sx.Wasm.Value.f64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i64{a}, Con{Sx.Wasm.Value.f64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i64{+a}, Con{Sx.Wasm.Value.v128{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i64{a}, Con{Sx.Wasm.Value.v128{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i64{+a}, Con{Sx.Wasm.Value.null{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i64{a}, Con{Sx.Wasm.Value.null{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i64{+a}, Con{Sx.Wasm.Value.func{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i64{a}, Con{Sx.Wasm.Value.func{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i64{+a}, Con{Sx.Wasm.Value.exn{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i64{a}, Con{Sx.Wasm.Value.exn{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.i64{+a}, Con{Sx.Wasm.Value.extern{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i64{a}, Con{Sx.Wasm.Value.extern{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f32{+a}, Con{Sx.Wasm.Value.i32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f32{a}, Con{Sx.Wasm.Value.i32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f32{+a}, Con{Sx.Wasm.Value.i64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f32{a}, Con{Sx.Wasm.Value.i64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f32{+a}, Con{Sx.Wasm.Value.f32{+c}, +r}}:
-      given(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f32{a}, Con{Sx.Wasm.Value.f32{c}, r}}, ls, s, b, w, st2, r, Ex.Wasm.fbinop(23n, 8n, o, c, a), h,
-        Equal.cong(Cn.Bits(), Ex.Wasm.Step, q => Ex.Wasm.step.plain(Ex.Wasm.pushed(Ex.Wasm.got.f32(Ex.Wasm.out(22n, 8n, Ex.Wasm.fbinop(23n, 8n, o, c, a), q)), r, With(s, b)), k, lb, rn, ls), Ex.Wasm.Store.bits(With(s, b)), b, bits.with(s, b)), Cn.chosen(Ex.Wasm.fbinop(23n, 8n, o, c, a), b))
-    case Con{Sx.Wasm.Value.f32{+a}, Con{Sx.Wasm.Value.f64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f32{a}, Con{Sx.Wasm.Value.f64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f32{+a}, Con{Sx.Wasm.Value.v128{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f32{a}, Con{Sx.Wasm.Value.v128{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f32{+a}, Con{Sx.Wasm.Value.null{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f32{a}, Con{Sx.Wasm.Value.null{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f32{+a}, Con{Sx.Wasm.Value.func{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f32{a}, Con{Sx.Wasm.Value.func{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f32{+a}, Con{Sx.Wasm.Value.exn{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f32{a}, Con{Sx.Wasm.Value.exn{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f32{+a}, Con{Sx.Wasm.Value.extern{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f32{a}, Con{Sx.Wasm.Value.extern{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f64{+a}, Con{Sx.Wasm.Value.i32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f64{a}, Con{Sx.Wasm.Value.i32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f64{+a}, Con{Sx.Wasm.Value.i64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f64{a}, Con{Sx.Wasm.Value.i64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f64{+a}, Con{Sx.Wasm.Value.f32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f64{a}, Con{Sx.Wasm.Value.f32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f64{+a}, Con{Sx.Wasm.Value.f64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f64{a}, Con{Sx.Wasm.Value.f64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f64{+a}, Con{Sx.Wasm.Value.v128{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f64{a}, Con{Sx.Wasm.Value.v128{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f64{+a}, Con{Sx.Wasm.Value.null{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f64{a}, Con{Sx.Wasm.Value.null{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f64{+a}, Con{Sx.Wasm.Value.func{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f64{a}, Con{Sx.Wasm.Value.func{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f64{+a}, Con{Sx.Wasm.Value.exn{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f64{a}, Con{Sx.Wasm.Value.exn{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.f64{+a}, Con{Sx.Wasm.Value.extern{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f64{a}, Con{Sx.Wasm.Value.extern{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.v128{+a}, Con{Sx.Wasm.Value.i32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.v128{a}, Con{Sx.Wasm.Value.i32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.v128{+a}, Con{Sx.Wasm.Value.i64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.v128{a}, Con{Sx.Wasm.Value.i64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.v128{+a}, Con{Sx.Wasm.Value.f32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.v128{a}, Con{Sx.Wasm.Value.f32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.v128{+a}, Con{Sx.Wasm.Value.f64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.v128{a}, Con{Sx.Wasm.Value.f64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.v128{+a}, Con{Sx.Wasm.Value.v128{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.v128{a}, Con{Sx.Wasm.Value.v128{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.v128{+a}, Con{Sx.Wasm.Value.null{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.v128{a}, Con{Sx.Wasm.Value.null{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.v128{+a}, Con{Sx.Wasm.Value.func{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.v128{a}, Con{Sx.Wasm.Value.func{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.v128{+a}, Con{Sx.Wasm.Value.exn{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.v128{a}, Con{Sx.Wasm.Value.exn{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.v128{+a}, Con{Sx.Wasm.Value.extern{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.v128{a}, Con{Sx.Wasm.Value.extern{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.null{+a}, Con{Sx.Wasm.Value.i32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.null{a}, Con{Sx.Wasm.Value.i32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.null{+a}, Con{Sx.Wasm.Value.i64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.null{a}, Con{Sx.Wasm.Value.i64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.null{+a}, Con{Sx.Wasm.Value.f32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.null{a}, Con{Sx.Wasm.Value.f32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.null{+a}, Con{Sx.Wasm.Value.f64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.null{a}, Con{Sx.Wasm.Value.f64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.null{+a}, Con{Sx.Wasm.Value.v128{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.null{a}, Con{Sx.Wasm.Value.v128{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.null{+a}, Con{Sx.Wasm.Value.null{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.null{a}, Con{Sx.Wasm.Value.null{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.null{+a}, Con{Sx.Wasm.Value.func{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.null{a}, Con{Sx.Wasm.Value.func{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.null{+a}, Con{Sx.Wasm.Value.exn{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.null{a}, Con{Sx.Wasm.Value.exn{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.null{+a}, Con{Sx.Wasm.Value.extern{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.null{a}, Con{Sx.Wasm.Value.extern{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.func{+a}, Con{Sx.Wasm.Value.i32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.func{a}, Con{Sx.Wasm.Value.i32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.func{+a}, Con{Sx.Wasm.Value.i64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.func{a}, Con{Sx.Wasm.Value.i64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.func{+a}, Con{Sx.Wasm.Value.f32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.func{a}, Con{Sx.Wasm.Value.f32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.func{+a}, Con{Sx.Wasm.Value.f64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.func{a}, Con{Sx.Wasm.Value.f64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.func{+a}, Con{Sx.Wasm.Value.v128{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.func{a}, Con{Sx.Wasm.Value.v128{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.func{+a}, Con{Sx.Wasm.Value.null{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.func{a}, Con{Sx.Wasm.Value.null{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.func{+a}, Con{Sx.Wasm.Value.func{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.func{a}, Con{Sx.Wasm.Value.func{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.func{+a}, Con{Sx.Wasm.Value.exn{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.func{a}, Con{Sx.Wasm.Value.exn{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.func{+a}, Con{Sx.Wasm.Value.extern{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.func{a}, Con{Sx.Wasm.Value.extern{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.exn{+a}, Con{Sx.Wasm.Value.i32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.exn{a}, Con{Sx.Wasm.Value.i32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.exn{+a}, Con{Sx.Wasm.Value.i64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.exn{a}, Con{Sx.Wasm.Value.i64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.exn{+a}, Con{Sx.Wasm.Value.f32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.exn{a}, Con{Sx.Wasm.Value.f32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.exn{+a}, Con{Sx.Wasm.Value.f64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.exn{a}, Con{Sx.Wasm.Value.f64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.exn{+a}, Con{Sx.Wasm.Value.v128{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.exn{a}, Con{Sx.Wasm.Value.v128{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.exn{+a}, Con{Sx.Wasm.Value.null{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.exn{a}, Con{Sx.Wasm.Value.null{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.exn{+a}, Con{Sx.Wasm.Value.func{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.exn{a}, Con{Sx.Wasm.Value.func{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.exn{+a}, Con{Sx.Wasm.Value.exn{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.exn{a}, Con{Sx.Wasm.Value.exn{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.exn{+a}, Con{Sx.Wasm.Value.extern{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.exn{a}, Con{Sx.Wasm.Value.extern{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.extern{+a}, Con{Sx.Wasm.Value.i32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.extern{a}, Con{Sx.Wasm.Value.i32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.extern{+a}, Con{Sx.Wasm.Value.i64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.extern{a}, Con{Sx.Wasm.Value.i64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.extern{+a}, Con{Sx.Wasm.Value.f32{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.extern{a}, Con{Sx.Wasm.Value.f32{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.extern{+a}, Con{Sx.Wasm.Value.f64{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.extern{a}, Con{Sx.Wasm.Value.f64{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.extern{+a}, Con{Sx.Wasm.Value.v128{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.extern{a}, Con{Sx.Wasm.Value.v128{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.extern{+a}, Con{Sx.Wasm.Value.null{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.extern{a}, Con{Sx.Wasm.Value.null{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.extern{+a}, Con{Sx.Wasm.Value.func{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.extern{a}, Con{Sx.Wasm.Value.func{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.extern{+a}, Con{Sx.Wasm.Value.exn{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.extern{a}, Con{Sx.Wasm.Value.exn{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Con{Sx.Wasm.Value.extern{+a}, Con{Sx.Wasm.Value.extern{+c}, +r}}:
-      not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.extern{a}, Con{Sx.Wasm.Value.extern{c}, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
+    case Con{+a, Con{+c, +r}}:
+      Vw.Val.num(a, Bool, a2 => How.is_float(Bl.How.binop(o, Con{a2, Con{c, r}})), _ => False{},
+        a2 => bb => {Bl.How.binop(o, Con{a2, Con{c, r}}) == Bl.How.float{w, st2} : Bl.How} -> {How.is_float(Bl.How.binop(o, Con{a2, Con{c, r}})) == bb : Bool} -> Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{a2, Con{c, r}}, ls, s, b, w, st2),
+        a2 => hh => ff => not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{a2, Con{c, r}}, ls, s, b, w, st2), Bl.How.binop(o, Con{a2, Con{c, r}}), w, st2, hh, ff), {==},
+        aw => hh => _ => Vw.Val.all_false(c, c2 => How.is_float(Bl.How.binop(o, Con{Sx.Wasm.Value.i32{aw}, Con{c2, r}})), c2 => Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i32{aw}, Con{c2, r}}, ls, s, b, w, st2), is_float.of(Bl.How.binop(o, Con{Sx.Wasm.Value.i32{aw}, Con{c, r}}), w, st2, hh), {==}),
+        aw => hh => _ => Vw.Val.all_false(c, c2 => How.is_float(Bl.How.binop(o, Con{Sx.Wasm.Value.i64{aw}, Con{c2, r}})), c2 => Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.i64{aw}, Con{c2, r}}, ls, s, b, w, st2), is_float.of(Bl.How.binop(o, Con{Sx.Wasm.Value.i64{aw}, Con{c, r}}), w, st2, hh), {==}),
+        aw => +hh => _ => Vw.Val.at.b(2n, c, c2 => How.is_float(Bl.How.binop(o, Con{Sx.Wasm.Value.f32{aw}, Con{c2, r}})),
+          c2 => {Bl.How.binop(o, Con{Sx.Wasm.Value.f32{aw}, Con{c2, r}}) == Bl.How.float{w, st2} : Bl.How} -> Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f32{aw}, Con{c2, r}}, ls, s, b, w, st2),
+          is_float.of(Bl.How.binop(o, Con{Sx.Wasm.Value.f32{aw}, Con{c, r}}), w, st2, hh), {==},
+          cw => _ => hc => given(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f32{aw}, Con{Sx.Wasm.Value.f32{cw}, r}}, ls, s, b, w, st2, r, Ex.Wasm.fbinop(23n, 8n, o, cw, aw), hc,
+            Equal.cong(Cn.Bits(), Ex.Wasm.Step, q => Ex.Wasm.step.plain(Ex.Wasm.pushed(Ex.Wasm.got.f32(Ex.Wasm.out(22n, 8n, Ex.Wasm.fbinop(23n, 8n, o, cw, aw), q)), r, With(s, b)), k, lb, rn, ls), Ex.Wasm.Store.bits(With(s, b)), b, bits.with(s, b)), Cn.chosen(Ex.Wasm.fbinop(23n, 8n, o, cw, aw), b)))(hh),
+        aw => hh => _ => not_float(Floats(fx, Sx.Wasm.Instr.binop{t, o}, k, lb, rn, Con{Sx.Wasm.Value.f64{aw}, Con{c, r}}, ls, s, b, w, st2), Bl.How.other{}, w, st2, hh, {==}))(h, {==})
 
-def floats(+fx: Ex.Wasm.Fixed, +x: Sx.Wasm.Instr, +k: Fd.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +s: Ex.Wasm.Store, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), h: {Bl.How.of(x, st) == Bl.How.float{w, st2} : Bl.How}) -> Floats(fx, x, k, lb, rn, st, ls, s, b, w, st2):
-  match x:
-    case Sx.Wasm.Instr.const{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.const{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.unop{+t, +o}:
-      floats.unop(fx, t, o, k, lb, rn, st, ls, s, b, w, st2, h)
-    case Sx.Wasm.Instr.binop{+t, +o}:
-      floats.binop(fx, t, o, k, lb, rn, st, ls, s, b, w, st2, h)
-    case Sx.Wasm.Instr.eqz{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.eqz{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.relop{x0, x1}:
-      not_float(Floats(fx, Sx.Wasm.Instr.relop{x0, x1}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.extend{g}, u}:
-      not_float(Floats(fx, Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.extend{g}, u}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.wrap{}, u}:
-      not_float(Floats(fx, Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.wrap{}, u}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.convert{g}, u}:
-      not_float(Floats(fx, Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.convert{g}, u}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.reinterpret{}, u}:
-      not_float(Floats(fx, Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.reinterpret{}, u}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.trunc{g}, u}:
-      not_float(Floats(fx, Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.trunc{g}, u}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.trunc_sat{g}, u}:
-      not_float(Floats(fx, Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.trunc_sat{g}, u}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.promote{}, u}:
-      not_float(Floats(fx, Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.promote{}, u}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.demote{}, u}:
-      not_float(Floats(fx, Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.demote{}, u}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.vec{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.vec{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.ref_null{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.ref_null{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.ref_is_null{}:
-      not_float(Floats(fx, Sx.Wasm.Instr.ref_is_null{}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.ref_as_non_null{}:
-      not_float(Floats(fx, Sx.Wasm.Instr.ref_as_non_null{}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.ref_func{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.ref_func{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.nop{}:
-      not_float(Floats(fx, Sx.Wasm.Instr.nop{}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.unreachable{}:
-      not_float(Floats(fx, Sx.Wasm.Instr.unreachable{}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.drop{}:
-      not_float(Floats(fx, Sx.Wasm.Instr.drop{}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.select{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.select{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.local_get{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.local_get{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.local_set{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.local_set{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.local_tee{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.local_tee{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.global_get{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.global_get{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.global_set{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.global_set{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.table_get{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.table_get{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.table_set{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.table_set{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.table_size{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.table_size{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.table_grow{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.table_grow{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.table_fill{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.table_fill{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.table_copy{x0, x1}:
-      not_float(Floats(fx, Sx.Wasm.Instr.table_copy{x0, x1}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.table_init{x0, x1}:
-      not_float(Floats(fx, Sx.Wasm.Instr.table_init{x0, x1}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.elem_drop{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.elem_drop{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.load{x0, x1, x2}:
-      not_float(Floats(fx, Sx.Wasm.Instr.load{x0, x1, x2}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.store{x0, x1, x2}:
-      not_float(Floats(fx, Sx.Wasm.Instr.store{x0, x1, x2}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.vload{x0, x1}:
-      not_float(Floats(fx, Sx.Wasm.Instr.vload{x0, x1}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.vload_lane{x0, x1, x2}:
-      not_float(Floats(fx, Sx.Wasm.Instr.vload_lane{x0, x1, x2}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.vstore{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.vstore{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.vstore_lane{x0, x1, x2}:
-      not_float(Floats(fx, Sx.Wasm.Instr.vstore_lane{x0, x1, x2}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.memory_size{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.memory_size{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.memory_grow{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.memory_grow{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.memory_fill{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.memory_fill{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.memory_copy{x0, x1}:
-      not_float(Floats(fx, Sx.Wasm.Instr.memory_copy{x0, x1}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.memory_init{x0, x1}:
-      not_float(Floats(fx, Sx.Wasm.Instr.memory_init{x0, x1}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.data_drop{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.data_drop{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.block{x0, x1}:
-      not_float(Floats(fx, Sx.Wasm.Instr.block{x0, x1}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.loop{x0, x1}:
-      not_float(Floats(fx, Sx.Wasm.Instr.loop{x0, x1}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.if{x0, x1, x2}:
-      not_float(Floats(fx, Sx.Wasm.Instr.if{x0, x1, x2}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.try_table{x0, x1, x2}:
-      not_float(Floats(fx, Sx.Wasm.Instr.try_table{x0, x1, x2}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.br{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.br{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.br_if{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.br_if{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.br_table{x0, x1}:
-      not_float(Floats(fx, Sx.Wasm.Instr.br_table{x0, x1}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.br_on_null{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.br_on_null{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.br_on_non_null{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.br_on_non_null{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.return{}:
-      not_float(Floats(fx, Sx.Wasm.Instr.return{}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.call{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.call{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.call_ref{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.call_ref{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.call_indirect{x0, x1}:
-      not_float(Floats(fx, Sx.Wasm.Instr.call_indirect{x0, x1}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.return_call{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.return_call{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.return_call_ref{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.return_call_ref{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.return_call_indirect{x0, x1}:
-      not_float(Floats(fx, Sx.Wasm.Instr.return_call_indirect{x0, x1}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.plain{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.throw{x0}:
-      not_float(Floats(fx, Sx.Wasm.Instr.throw{x0}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
-    case Sx.Wasm.Instr.throw_ref{}:
-      not_float(Floats(fx, Sx.Wasm.Instr.throw_ref{}, k, lb, rn, st, ls, s, b, w, st2), Bl.How.other{}, w, st2, h, {==})
+def floats.cvtop(-G: Type, o: Sx.Wasm.Cvtop, -w: Word(32n), -st2: Values(), h: {Bl.How.cvtop(o) == Bl.How.float{w, st2} : Bl.How}) -> G:
+  match o:
+    case Sx.Wasm.Cvtop.extend{g}: not_float(G, Bl.How.plain{}, w, st2, h, {==})
+    case Sx.Wasm.Cvtop.wrap{}: not_float(G, Bl.How.plain{}, w, st2, h, {==})
+    case Sx.Wasm.Cvtop.convert{g}: not_float(G, Bl.How.plain{}, w, st2, h, {==})
+    case Sx.Wasm.Cvtop.reinterpret{}: not_float(G, Bl.How.plain{}, w, st2, h, {==})
+    case Sx.Wasm.Cvtop.trunc{g}: not_float(G, Bl.How.other{}, w, st2, h, {==})
+    case Sx.Wasm.Cvtop.trunc_sat{g}: not_float(G, Bl.How.other{}, w, st2, h, {==})
+    case Sx.Wasm.Cvtop.promote{}: not_float(G, Bl.How.other{}, w, st2, h, {==})
+    case Sx.Wasm.Cvtop.demote{}: not_float(G, Bl.How.other{}, w, st2, h, {==})
+
+def floats(+fx: Ex.Wasm.Fixed, +x: Sx.Wasm.Instr, +k: Fd.Code(), +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: Values(), +ls: Values(), +s: Ex.Wasm.Store, +b: Cn.Bits(), +w: Word(32n), +st2: Values(), +h: {Bl.How.of(x, st) == Bl.How.float{w, st2} : Bl.How}) -> Floats(fx, x, k, lb, rn, st, ls, s, b, w, st2):
+  Vw.Instr.at.b_q(1n, x, y => How.is_float(Bl.How.of(y, st)), Vw.Instr.mask_b(1n, y => How.is_float(Bl.How.of(y, st))),
+    y => {Bl.How.of(y, st) == Bl.How.float{w, st2} : Bl.How} -> Floats(fx, y, k, lb, rn, st, ls, s, b, w, st2),
+    is_float.of(Bl.How.of(x, st), w, st2, h), {==},
+    y => h1 => Vw.Instr.at.b_q(2n, y, Vw.Instr.mask_b(1n, z => How.is_float(Bl.How.of(z, st))), Vw.Instr.mask_b(2n, Vw.Instr.mask_b(1n, z => How.is_float(Bl.How.of(z, st)))),
+      z => {Bl.How.of(z, st) == Bl.How.float{w, st2} : Bl.How} -> Floats(fx, z, k, lb, rn, st, ls, s, b, w, st2),
+      h1, {==},
+      z => h2 => Vw.Instr.at.b(5n, z, Vw.Instr.mask_b(2n, Vw.Instr.mask_b(1n, u => How.is_float(Bl.How.of(u, st)))),
+        u => {Bl.How.of(u, st) == Bl.How.float{w, st2} : Bl.How} -> Floats(fx, u, k, lb, rn, st, ls, s, b, w, st2),
+        h2, {==},
+        a => o => c => _ => hh => floats.cvtop(Floats(fx, Sx.Wasm.Instr.cvtop{a, o, c}, k, lb, rn, st, ls, s, b, w, st2), o, w, st2, hh)),
+      t => o => _ => hh => floats.binop(fx, t, o, k, lb, rn, st, ls, s, b, w, st2, hh)),
+    t => o => _ => hh => floats.unop(fx, t, o, k, lb, rn, st, ls, s, b, w, st2, hh))(h)
 
 # The relation
 # ------------
