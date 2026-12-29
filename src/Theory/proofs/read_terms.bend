@@ -638,3 +638,46 @@ def bytes.none(-f: Bk.Term -> Bk.Term, +t: Bk.Term, s: Bytes<f(t)>, l1: @+x: Bk.
 
 def nothing(-A: Data, -x: Maybe<&2, A>, -y: Maybe<&2, A>, h: {x == None{} : Maybe<&2, A>}, g: {y == None{} : Maybe<&2, A>}) -> {x == y : Maybe<&2, A>}:
   Equal.trans(Maybe<&2, A>, x, None{}, y, h, Equal.sym(Maybe<&2, A>, y, None{}, g))
+
+# lift a linear term parameter to an unrestricted one
+def with(t: Bk.Term, -P: Bk.Term -> Type, f: @+x: Bk.Term -> P(x)) -> P(t):
+  match t:
+    case Bk.Term.Var{+i}:
+      f(Bk.Term.Var{i})
+    case Bk.Term.Ref{+k}:
+      f(Bk.Term.Ref{k})
+    case Bk.Term.Ann{+x, +T}:
+      f(Bk.Term.Ann{x, T})
+    case Bk.Term.Let{+q, +v, +g}:
+      f(Bk.Term.Let{q, v, g})
+    case Bk.Term.Typ{+q}:
+      f(Bk.Term.Typ{q})
+    case Bk.Term.Min{+a, +b}:
+      f(Bk.Term.Min{a, b})
+    case Bk.Term.All{+q, +A, +B}:
+      f(Bk.Term.All{q, A, B})
+    case Bk.Term.Lam{+q, +g}:
+      f(Bk.Term.Lam{q, g})
+    case Bk.Term.App{+q, +g, +x}:
+      f(Bk.Term.App{q, g, x})
+    case Bk.Term.Sig{+q, +A, +B}:
+      f(Bk.Term.Sig{q, A, B})
+    case Bk.Term.Tup{+q, +a, +b}:
+      f(Bk.Term.Tup{q, a, b})
+    case Bk.Term.Prj{+h}:
+      f(Bk.Term.Prj{h})
+    case Bk.Term.Enu{+ks}:
+      f(Bk.Term.Enu{ks})
+    case Bk.Term.Lab{+k}:
+      f(Bk.Term.Lab{k})
+    case Bk.Term.Mat{+k, +h, +m}:
+      f(Bk.Term.Mat{k, h, m})
+    case Bk.Term.Efq{}:
+      f(Bk.Term.Efq{})
+    case Bk.Term.Eql{+a, +b, +T}:
+      f(Bk.Term.Eql{a, b, T})
+    case Bk.Term.Rfl{}:
+      f(Bk.Term.Rfl{})
+    case Bk.Term.Rwt{+e, +M, +g}:
+      f(Bk.Term.Rwt{e, M, g})
+
