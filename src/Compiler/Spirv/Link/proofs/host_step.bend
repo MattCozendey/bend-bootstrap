@@ -354,10 +354,25 @@ def serve.input.short.fin(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +m6: Mm.B
   (k, (m2, (List.append(&2, Lo.Low, ws, List.append(&2, Lo.Low, [Lo.Low{4, lenx}], ws2)),
     (hk, (l02, (hcalm2, (r4c2, (r5_2, hat2))))))))
 
-# LAW: status 1 when n < U32.from_nat(len(x)) writes len(x) to word 4 and keeps Con{x, rest}
+# LAW: status 1 when len(x) does not fit in 32 bits ends in out_of_memory in <= 3 steps
+def serve.input.oom(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
+  +a: U32, +n: U32, +gs: List<&2, Maybe<&2, Nat>>, +x: List<&2, Word(8n)>, +rest: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
+  +hno: {Sv.Spirv.input.fits(List.length(&2, Word(8n), x)) == False{} : Bool},
+  hs: HostServed(c, m, pc, fp, alt, sp, two, acc, 1, a, n, gs, Con{x, rest}, qs, most)) ->
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}} : Md.Cfg})>:
+  (+k, (+m5, (+ws, (+ts, (hk, (ec, _)))))) = hs
+  (k, (hk,
+    Equal.trans(Md.Cfg, Md.Steps(k, c, most),
+      Md.Input.if(Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), m5, a, n, x, rest, ts, gs, qs),
+      Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}}, ec,
+      (%Equal.sym(Bool, Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), False{}, hno) :
+        {Md.Input.if(_, m5, a, n, x, rest, ts, gs, qs) == Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}} : Md.Cfg}; {==}))))
+
+# LAW: status 1 when len(x) fits in 32 bits and n < U32.from_nat(len(x)) writes len(x) to word 4 and keeps Con{x, rest}
 def serve.input.short(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +a: U32, +n: U32, +gs: List<&2, Maybe<&2, Nat>>, +x: List<&2, Word(8n)>, +rest: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   nz: Ov.Yes(U32.is_ne(fp, 0)),
+  +hfits: {Sv.Spirv.input.fits(List.length(&2, Word(8n), x)) == True{} : Bool},
   +hshort: {U32.is_lt(n, U32.from_nat(List.length(&2, Word(8n), x))) == True{} : Bool},
   hs: HostServed(c, m, pc, fp, alt, sp, two, acc, 1, a, n, gs, Con{x, rest}, qs, most)) ->
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws =>
@@ -373,10 +388,16 @@ def serve.input.short(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32,
   +r5_6 = Ov.stays(m5, 4, lenx, m6, 5, 0, w4, {==}, r5_5)
   +r4_6 = Equal.trans(Maybe<&2, U32>, Me.Read(m6, 3, 4), Me.Read(m5, 3, 4), Some{two}, W.other(m5, 0, 4, lenx, m6, 3, 4, w4, {==}), r4_5)
   +hkept6 = kept.stay4(m5, lenx, m6, U32.add(pc, 4), fp, alt, sp, acc, w4, hkept)
+  +ec1 : {Md.Steps(k, c, most) == Md.Next.if(Sv.Spirv.put(m5, a, n, x), Md.Rest{ts, gs, Bool.pick(Md.Bytes(), Sv.Spirv.is_short(x, n), Con{x, rest}, rest), qs}) : Md.Cfg} =
+    Equal.trans(Md.Cfg, Md.Steps(k, c, most),
+      Md.Input.if(Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), m5, a, n, x, rest, ts, gs, qs),
+      Md.Next.if(Sv.Spirv.put(m5, a, n, x), Md.Rest{ts, gs, Bool.pick(Md.Bytes(), Sv.Spirv.is_short(x, n), Con{x, rest}, rest), qs}), ec,
+      (%Equal.sym(Bool, Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), True{}, hfits) :
+        {Md.Input.if(_, m5, a, n, x, rest, ts, gs, qs) == Md.Next.if(Sv.Spirv.put(m5, a, n, x), Md.Rest{ts, gs, Bool.pick(Md.Bytes(), Sv.Spirv.is_short(x, n), Con{x, rest}, rest), qs}) : Md.Cfg}; {==}))
   +ec2 : {Md.Steps(k, c, most) == Md.Next(m6, Md.Rest{ts, gs, Con{x, rest}, qs}) : Md.Cfg} =
     Equal.trans(Md.Cfg, Md.Steps(k, c, most),
       Md.Next.if(Sv.Spirv.put(m5, a, n, x), Md.Rest{ts, gs, Bool.pick(Md.Bytes(), Sv.Spirv.is_short(x, n), Con{x, rest}, rest), qs}),
-      Md.Next(m6, Md.Rest{ts, gs, Con{x, rest}, qs}), ec,
+      Md.Next(m6, Md.Rest{ts, gs, Con{x, rest}, qs}), ec1,
       (%Equal.sym(Bool, U32.is_lt(n, lenx), True{}, hshort) :
         {Md.Next.if(Bool.pick(Maybe<&2, Mm.Buffers>, _, Some{m6}, Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(m6, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, a, U32.and(U32.add(lenx, 3), 4294967292)), Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, Ln.U32.div4(a), b))}, None{}))),
           Md.Rest{ts, gs, Bool.pick(Md.Bytes(), _, Con{x, rest}, rest), qs}) == Md.Next(m6, Md.Rest{ts, gs, Con{x, rest}, qs}) : Md.Cfg}; {==}))

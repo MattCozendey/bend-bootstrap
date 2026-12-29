@@ -1889,7 +1889,8 @@ def program.code.fits.in(b: Lk.Box, +regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Bod
   match b h:
     case Lk.Box{} h0:
       +top = Lk.Bodies.top(bs, 8n)
-      (lim, (elim, program.code.go.ok(Nat.is_le(top, U32.to_nat(most)), regs, bs, U32.from_nat(top), lim, code, h0)))
+      +cap = Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215)
+      (lim, (elim, program.code.go.ok(Nat.is_le(top, U32.to_nat(cap)), regs, bs, U32.from_nat(top), lim, code, h0)))
 
 def program.code.fits.box(+b: Lk.Box, +bs: List<&2, Cd.Body>, +most: U32, +code: List<&2, U32>,
   elim: {Lk.Box.limit(b) == 1073725440 : U32},

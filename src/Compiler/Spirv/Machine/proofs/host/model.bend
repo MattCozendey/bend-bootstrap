@@ -63,13 +63,20 @@ def Next.if(m: Maybe<&2, Mm.Buffers>, r: Rest) -> Cfg:
 # What the host does
 # ------------------
 
+def Input.if(ok: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +x: List<&2, Word(8n)>, +xs: Bytes(), ts: List<&2, Nat>, gs: List<&2, Maybe<&2, Nat>>, qs: Bytes()) -> Cfg:
+  match ok:
+    case True{}:
+      Next.if(Sv.Spirv.put(m, a, n, x), Rest{ts, gs, Bool.pick(Bytes(), Sv.Spirv.is_short(x, n), Con{x, xs}, xs), qs})
+    case False{}:
+      Cfg.end{Sv.Spirv.Outcome.out_of_memory{}}
+
 # the input or the next response, for n bytes at a
 def Input(+m: Mm.Buffers, +a: U32, +n: U32, r: Rest) -> Cfg:
   match r:
     case Rest{_, _, Nil{}, qs}:
       Cfg.end{Sv.Spirv.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, qs)}}
     case Rest{ts, gs, Con{+x, +xs}, qs}:
-      Next.if(Sv.Spirv.put(m, a, n, x), Rest{ts, gs, Bool.pick(Bytes(), Sv.Spirv.is_short(x, n), Con{x, xs}, xs), qs})
+      Input.if(Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), m, a, n, x, xs, ts, gs, qs)
 
 def Halt(out: Maybe<&2, List<&2, Word(8n)>>, r: Rest) -> Cfg:
   match out r:

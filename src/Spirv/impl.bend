@@ -373,14 +373,26 @@ def Spirv.put(+bs: Mm.Buffers, +a: U32, n: U32, +xs: List<&2, Word(8n)>) -> Mayb
 def Spirv.is_short(xs: List<&2, Word(8n)>, n: U32) -> Bool:
   U32.is_lt(n, U32.from_nat(List.length(&2, Word(8n), xs)))
 
+# whether n bytes fit in a 32-bit length
+def Spirv.input.fits(+n: Nat) -> Bool:
+  Nat.is_eq(U32.to_nat(U32.from_nat(n)), n)
+
+def Spirv.input.if(ok: Bool, +xs: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
+  grows: List<&2, Maybe<&2, Nat>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match ok:
+    case True{}:
+      Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Spirv.Next, cs => Spirv.dispatch(h, cs, order, turns, grows,
+        Bool.pick(List<&2, List<&2, Word(8n)>>, Spirv.is_short(xs, n), Con{xs, rest}, rest), reqs), Spirv.put(bs, a, n, xs)))
+    case False{}:
+      Spirv.Next.end{Spirv.Outcome.out_of_memory{}}
+
 def Spirv.input(+ins: List<&2, List<&2, Word(8n)>>, h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
   grows: List<&2, Maybe<&2, Nat>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
   match ins:
     case Nil{}:
       Spirv.Next.end{Spirv.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, reqs)}}
     case Con{+xs, +rest}:
-      Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Spirv.Next, cs => Spirv.dispatch(h, cs, order, turns, grows,
-        Bool.pick(List<&2, List<&2, Word(8n)>>, Spirv.is_short(xs, n), Con{xs, rest}, rest), reqs), Spirv.put(bs, a, n, xs)))
+      Spirv.input.if(Spirv.input.fits(List.length(&2, Word(8n), xs)), xs, rest, h, bs, a, n, order, turns, grows, reqs)
 
 def Spirv.Host.most(h: Spirv.Host) -> U32:
   match h:

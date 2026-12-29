@@ -28,16 +28,24 @@ def next(m: Maybe<&2, Mm.Buffers>, +h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts
     case Some{+ds}:
       Inr{Inr{(ds, (gs, (xs, (qs, ({==}, {==})))))}}
 
+def input.if(ok: Bool, +x: List<&2, Word(8n)>, +rest: M.Bytes(), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +qs: M.Bytes()) ->
+  Rel(h, order, ts, Sv.Spirv.input.if(ok, x, rest, h, ds, a, n, order, ts, gs, qs), M.Input.if(ok, Mm.Buffers.settle(ds), a, n, x, rest, ts, gs, qs)):
+  match ok:
+    case True{}:
+      +xs = Bool.pick(M.Bytes(), Sv.Spirv.is_short(x, n), Con{x, rest}, rest)
+      %Equal.sym(Maybe<&2, Mm.Buffers>, Sv.Spirv.put(Mm.Buffers.settle(ds), a, n, x), Se.Still(Sv.Spirv.put(ds, a, n, x)), Se.put(ds, a, n, x)) :
+        Rel(h, order, ts, Sv.Spirv.input.if(True{}, x, rest, h, ds, a, n, order, ts, gs, qs), M.Next.if(_, M.Rest{ts, gs, xs, qs}))
+      next(Sv.Spirv.put(ds, a, n, x), h, order, ts, gs, xs, qs)
+    case False{}:
+      Inr{Inl{(Sv.Spirv.Outcome.out_of_memory{}, ({==}, {==}))}}
+
 def input(ins: M.Bytes(), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +qs: M.Bytes()) ->
   Rel(h, order, ts, Sv.Spirv.input(ins, h, ds, a, n, order, ts, gs, qs), M.Input(Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, ins, qs})):
   match ins:
     case Nil{}:
       Inr{Inl{(Sv.Spirv.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, qs)}, ({==}, {==}))}}
     case Con{+x, +rest}:
-      +xs = Bool.pick(M.Bytes(), Sv.Spirv.is_short(x, n), Con{x, rest}, rest)
-      %Equal.sym(Maybe<&2, Mm.Buffers>, Sv.Spirv.put(Mm.Buffers.settle(ds), a, n, x), Se.Still(Sv.Spirv.put(ds, a, n, x)), Se.put(ds, a, n, x)) :
-        Rel(h, order, ts, Sv.Spirv.input(Con{x, rest}, h, ds, a, n, order, ts, gs, qs), M.Next.if(_, M.Rest{ts, gs, xs, qs}))
-      next(Sv.Spirv.put(ds, a, n, x), h, order, ts, gs, xs, qs)
+      input.if(Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), x, rest, h, ds, a, n, order, ts, gs, qs)
 
 def halt(out: Maybe<&2, List<&2, Word(8n)>>, +h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
   Rel(h, order, ts, Sv.Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Sv.Spirv.Next, out => Sv.Spirv.Next.end{Sv.Spirv.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), out}}, out)),

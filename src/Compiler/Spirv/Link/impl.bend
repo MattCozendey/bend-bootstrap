@@ -224,10 +224,19 @@ def Depth() -> U32:
 def Frames.pages(n: U32) -> U32:
   U32.inc(U32.shrn(U32.add(63, U32.mul(U32.mul(2, Depth()), n)), 13n))
 
+# whether every body in bs has a distinct Fn.key
+def Places.distinct(bs: List<&2, Cd.Body>, +t: Nm.Trie<Unit>) -> Bool:
+  match bs:
+    case Nil{}:
+      True{}
+    case Con{Cd.Body{+f, _, _, _}, rest}:
+      +k = Fn.key(f)
+      Bool.pick(Bool, Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, k, t)), Places.distinct(rest, Nm.Trie.set(Unit, k, Some{Unit{}}, t)), False{})
+
 def Bodies.code(+bs: List<&2, Cd.Body>, +n: U32) -> Maybe<&2, List<&2, U32>>:
   +ps = Places.of(bs, 5, Nm.Trie.empty{})
   +ls = Labels.of(bs, Labels.new())
-  Bool.pick(Maybe<&2, List<&2, U32>>, Bool.not(Bodies.lack(bs, ps)) && Labels.fit(ls),
+  Bool.pick(Maybe<&2, List<&2, U32>>, Bool.not(Bodies.lack(bs, ps)) && Labels.fit(ls) && Places.distinct(bs, Nm.Trie.empty{}),
     Some{Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Bodies.link(bs, ps, Labels.trie(ls))}}}}}}, None{})
 
 # the most words of 32 bits that the host takes as code (Spirv/impl.bend)
@@ -249,9 +258,10 @@ def Program.code.go(ok: Bool, regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +n:
     case False{}:
       None{}
 
-def Program.code.with(regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, most: U32, lim: U32) -> Maybe<&2, List<&2, U32>>:
+def Program.code.with(regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U32, lim: U32) -> Maybe<&2, List<&2, U32>>:
   +top = Bodies.top(bs, 8n)
-  Program.code.go(Nat.is_le(top, U32.to_nat(most)), regs, bs, U32.from_nat(top), lim)
+  +cap = Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215)
+  Program.code.go(Nat.is_le(top, U32.to_nat(cap)), regs, bs, U32.from_nat(top), lim)
 
 # opaque handle for large constants so proofs never reduce Machine.words, Start.regs, or Code.limit
 type Box is Data:

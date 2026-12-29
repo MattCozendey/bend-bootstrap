@@ -101,15 +101,21 @@ def bind.some(-A: Data, -B: Data, +m: Maybe<&2, A>, +x: A, f: A -> Maybe<&2, B>,
   %Equal.sym(Maybe<&2, A>, m, Some{x}, hm) : {Maybe.bind(&2, A, B, _, f) == Some{r} : Maybe<&2, B>}
   hf
 
+def and.true(+a: Bool, +b: Bool, ha: {a == True{} : Bool}, hb: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
+  %Equal.sym(Bool, a, True{}, ha) : {Bool.and(_, b) == True{} : Bool}
+  hb
+
 def bodies.code.of(+as: List<&2, Cd.Body>, +n: U32,
   hlack: {Lk.Bodies.lack(as, Lk.Places.of(as, 5, Nm.Trie.empty{})) == False{} : Bool},
-  hlab: {Lk.Labels.fit(Lk.Labels.of(as, Lk.Labels.new())) == True{} : Bool}) ->
+  hlab: {Lk.Labels.fit(Lk.Labels.of(as, Lk.Labels.new())) == True{} : Bool},
+  hdis: {Lk.Places.distinct(as, Nm.Trie.empty{}) == True{} : Bool}) ->
   {Lk.Bodies.code(as, n) == Some{Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(as, Lk.Places.of(as, 5, Nm.Trie.empty{}), Lk.Labels.trie(Lk.Labels.of(as, Lk.Labels.new())))}}}}}} : Maybe<&2, List<&2, U32>>}:
   +ps = Lk.Places.of(as, 5, Nm.Trie.empty{})
   +ls = Lk.Labels.of(as, Lk.Labels.new())
   +ws : List<&2, U32> = Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(as, ps, Lk.Labels.trie(ls))}}}}}
-  pick.true(Maybe<&2, List<&2, U32>>, Bool.and(Bool.not(Lk.Bodies.lack(as, ps)), Lk.Labels.fit(ls)), Some{ws}, None{},
-    and.not.true(Lk.Bodies.lack(as, ps), Lk.Labels.fit(ls), hlack, hlab))
+  pick.true(Maybe<&2, List<&2, U32>>, Bool.and(Bool.and(Bool.not(Lk.Bodies.lack(as, ps)), Lk.Labels.fit(ls)), Lk.Places.distinct(as, Nm.Trie.empty{})), Some{ws}, None{},
+    and.true(Bool.and(Bool.not(Lk.Bodies.lack(as, ps)), Lk.Labels.fit(ls)), Lk.Places.distinct(as, Nm.Trie.empty{}),
+      and.not.true(Lk.Bodies.lack(as, ps), Lk.Labels.fit(ls), hlack, hlab), hdis))
 
 def program.code.go.true(ok: Bool, +regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +n: U32, +lim: U32,
   h: {ok == True{} : Bool}) ->
@@ -121,11 +127,12 @@ def program.code.go.true(ok: Bool, +regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body
       K.ft({None{} == Maybe.bind(&2, List<&2, U32>, List<&2, U32>, Lk.Bodies.code(Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(n)), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}, n), w => Lk.Code.fit.in(w, lim)) : Maybe<&2, List<&2, U32>>}, Equal.sym(Bool, False{}, True{}, e))
 
 def program.code.finish(+regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U32, +lim: U32, +ws: List<&2, U32>, +len: Nat,
-  htop: {Nat.is_le(Lk.Bodies.top(bs, 8n), U32.to_nat(most)) == True{} : Bool},
+  htop: {Nat.is_le(Lk.Bodies.top(bs, 8n), U32.to_nat(Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215))) == True{} : Bool},
   hbc: {Lk.Bodies.code(Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(bs, 8n)))), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}, U32.from_nat(Lk.Bodies.top(bs, 8n))) == Some{ws} : Maybe<&2, List<&2, U32>>},
   elen: {List.length(&2, U32, ws) == len : Nat},
   hlen: {Nat.is_le(len, U32.to_nat(lim)) == True{} : Bool}) ->
   {Lk.Program.code.with(regs, bs, most, lim) == Some{ws} : Maybe<&2, List<&2, U32>>}:
+  +cap = Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215)
   +hfit = code.fit.of(ws, lim, len, elen, hlen)
   +hbind = bind.some(List<&2, U32>, List<&2, U32>,
     Lk.Bodies.code(Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(bs, 8n)))), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}, U32.from_nat(Lk.Bodies.top(bs, 8n))),
@@ -136,16 +143,17 @@ def program.code.finish(+regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U
       Lk.Bodies.code(Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(bs, 8n)))), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}, U32.from_nat(Lk.Bodies.top(bs, 8n))),
       w => Lk.Code.fit.in(w, lim)),
     Some{ws},
-    program.code.go.true(Nat.is_le(Lk.Bodies.top(bs, 8n), U32.to_nat(most)), regs, bs, U32.from_nat(Lk.Bodies.top(bs, 8n)), lim, htop),
+    program.code.go.true(Nat.is_le(Lk.Bodies.top(bs, 8n), U32.to_nat(cap)), regs, bs, U32.from_nat(Lk.Bodies.top(bs, 8n)), lim, htop),
     hbind)
 
 def All(+regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
   Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(bs, 8n)))), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}
 
 def program.code.gen(+regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U32, +lim: U32,
-  htop: {Nat.is_le(Lk.Bodies.top(bs, 8n), U32.to_nat(most)) == True{} : Bool},
+  htop: {Nat.is_le(Lk.Bodies.top(bs, 8n), U32.to_nat(Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215))) == True{} : Bool},
   hlack: {Lk.Bodies.lack(All(regs, bs), Lk.Places.of(All(regs, bs), 5, Nm.Trie.empty{})) == False{} : Bool},
   hlab: {Lk.Labels.fit(Lk.Labels.of(All(regs, bs), Lk.Labels.new())) == True{} : Bool},
+  hdis: {Lk.Places.distinct(All(regs, bs), Nm.Trie.empty{}) == True{} : Bool},
   hlen: {Nat.is_le(Nat.add(Bodies.len(All(regs, bs)), 5n), U32.to_nat(lim)) == True{} : Bool}) ->
   Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(regs, bs, most, lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
   +as = All(regs, bs)
@@ -153,7 +161,7 @@ def program.code.gen(+regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U32,
   +ps = Lk.Places.of(as, 5, Nm.Trie.empty{})
   +ls = Lk.Labels.of(as, Lk.Labels.new())
   +ws : List<&2, U32> = Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(as, ps, Lk.Labels.trie(ls))}}}}}
-  +hbc = bodies.code.of(as, n, hlack, hlab)
+  +hbc = bodies.code.of(as, n, hlack, hlab, hdis)
   +elen : {List.length(&2, U32, ws) == Nat.add(Bodies.len(as), 5n) : Nat} =
     Equal.trans(Nat, List.length(&2, U32, ws), Nat.add(5n, Bodies.len(as)), Nat.add(Bodies.len(as), 5n),
       Equal.cong(Nat, Nat, k => 5n+k, List.length(&2, U32, Lk.Bodies.link(as, ps, Lk.Labels.trie(ls))), Bodies.len(as), bodies.link.len(as, ps, Lk.Labels.trie(ls))),
@@ -193,6 +201,14 @@ def status.lack.of(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +
 
 def status.lab.of(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +y: Rt.Layout, none: Bool) ->
   {Lk.Labels.fit(Lk.Labels.of(All(Regs8(r0, r1, r2, r3, r4, r5, r6), Status.bodies.of(y, none)), Lk.Labels.new())) == True{} : Bool}:
+  match none:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def status.distinct.of(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +y: Rt.Layout, none: Bool) ->
+  {Lk.Places.distinct(All(Regs8(r0, r1, r2, r3, r4, r5, r6), Status.bodies.of(y, none)), Nm.Trie.empty{}) == True{} : Bool}:
   match none:
     case True{}:
       {==}
@@ -442,15 +458,17 @@ def con.eq(-A: Data, +x1: A, +x2: A, +t1: List<&2, A>, +t2: List<&2, A>,
     Equal.cong(List<&2, A>, List<&2, A>, t => Con{x2, t}, t1, t2, et))
 
 def status.code.lim(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +y: Rt.Layout, +none: Bool, +most: U32, +lim: U32,
-  htop: {U32.is_le(U32.from_nat(Lk.Bodies.top(Status.bodies.of(y, none), 8n)), most) == True{} : Bool},
+  htop: {U32.is_le(U32.from_nat(Lk.Bodies.top(Status.bodies.of(y, none), 8n)), Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215)) == True{} : Bool},
   hlen: {U32.is_le(U32.from_nat(Nat.add(Bodies.len(All(Regs8(r0, r1, r2, r3, r4, r5, r6), Status.bodies.of(y, none))), 5n)), lim) == True{} : Bool}) ->
   Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(Regs8(r0, r1, r2, r3, r4, r5, r6), Status.bodies.of(y, none), most, lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
   +regs = Regs8(r0, r1, r2, r3, r4, r5, r6)
   +bs = Status.bodies.of(y, none)
+  +cap = Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215)
   program.code.gen(regs, bs, most, lim,
-    nat.le.u32(Lk.Bodies.top(bs, 8n), most, status.top.fits(y, none), htop),
+    nat.le.u32(Lk.Bodies.top(bs, 8n), cap, status.top.fits(y, none), htop),
     status.lack.of(r0, r1, r2, r3, r4, r5, r6, y, none),
     status.lab.of(r0, r1, r2, r3, r4, r5, r6, y, none),
+    status.distinct.of(r0, r1, r2, r3, r4, r5, r6, y, none),
     nat.le.u32(Nat.add(Bodies.len(All(regs, bs)), 5n), lim, status.len.fits(r0, r1, r2, r3, r4, r5, r6, y, none), hlen))
 
 def with.adr.go(+w: Nt.Wd, s: Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, -P: Type,
