@@ -8,8 +8,9 @@ import Base
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
-import ../../../Targets/Wasm/Link/proofs/num_sorted.bend as S
+import ../../../Targets/shared/proofs/label_sorted.bend as S
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_members.bend as Mb
 import ../../../Targets/Wasm/Link/proofs/num_again.bend as Ag
@@ -81,15 +82,15 @@ def Before(ps: Parts(), +y: Nb.Part) -> Data:
   S.All(Nb.Part, ps, x => {G.cmp(x, y) == LT{} : Cmp})
 
 # y goes to the end
-def set.end(ps: Parts(), +y: Nb.Part, b: Before(ps, y)) -> {Lk.Sorted.set(~Nb.Part, ~G.cmp, ps, y) == List.append(&2, Nb.Part, ps, [y]) : Parts()}:
+def set.end(ps: Parts(), +y: Nb.Part, b: Before(ps, y)) -> {Lb.Sorted.set(~Nb.Part, ~G.cmp, ps, y) == List.append(&2, Nb.Part, ps, [y]) : Parts()}:
   match ps:
     case Nil{}:
       {==}
     case Con{+x, +rest}:
       (bx, br) = b
       %Equal.sym(Cmp, G.cmp(y, x), GT{}, Equal.trans(Cmp, G.cmp(y, x), Ord.flip(G.cmp(x, y)), GT{}, G.flip(x, y), Equal.cong(Cmp, Cmp, k => Ord.flip(k), G.cmp(x, y), LT{}, bx))) :
-        {Lk.Sorted.set.if(Nb.Part, _, y, x, rest, u => Lk.Sorted.set(~Nb.Part, ~G.cmp, rest, y)) == Con{x, List.append(&2, Nb.Part, rest, [y])} : Parts()}
-      Equal.cong(Parts(), Parts(), t => Con{x, t}, Lk.Sorted.set(~Nb.Part, ~G.cmp, rest, y), List.append(&2, Nb.Part, rest, [y]), set.end(rest, y, br))
+        {Lb.Sorted.set.if(Nb.Part, _, y, x, rest, u => Lb.Sorted.set(~Nb.Part, ~G.cmp, rest, y)) == Con{x, List.append(&2, Nb.Part, rest, [y])} : Parts()}
+      Equal.cong(Parts(), Parts(), t => Con{x, t}, Lb.Sorted.set(~Nb.Part, ~G.cmp, rest, y), List.append(&2, Nb.Part, rest, [y]), set.end(rest, y, br))
 
 def append.nil(ps: Parts()) -> {List.append(&2, Nb.Part, ps, Nil{}) == ps : Parts()}:
   match ps:
@@ -136,7 +137,7 @@ def edits.end(qs: Parts(), +ps: Parts(), i: G.Is(qs), u: Under(ps, qs)) -> {G.Re
       (uh, ur) = u
       +y = {Nb.Part{h, o} : Nb.Part}
       %append.more(ps, y, rest) : {G.Reg.edits(Nb.Parts.edits(rest), G.Reg.set(ps, h, o)) == _ : Parts()}
-      %Equal.sym(Parts(), Lk.Sorted.set(~Nb.Part, ~G.cmp, ps, y), List.append(&2, Nb.Part, ps, [y]), set.end(ps, y, uh)) :
+      %Equal.sym(Parts(), Lb.Sorted.set(~Nb.Part, ~G.cmp, ps, y), List.append(&2, Nb.Part, ps, [y]), set.end(ps, y, uh)) :
         {G.Reg.edits(Nb.Parts.edits(rest), _) == List.append(&2, Nb.Part, List.append(&2, Nb.Part, ps, [y]), rest) : Parts()}
       edits.end(rest, List.append(&2, Nb.Part, ps, [y]), ir, under.end(rest, ps, y, ur, S.lows(~Nb.Part, ~G.cmp, ~G.trans, rest, y, lo, ir)))
 

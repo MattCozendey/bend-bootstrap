@@ -28,6 +28,8 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
+import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_func.bend as F
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
@@ -121,7 +123,7 @@ def Unless(b: Bool, p: Data) -> Data:
 # it. When its def did not change since then, the engine has the same object, and the homes
 # that it names are there or have no def
 def Stays(+h: Nt.Home, +o: Ob.Obj, +la: En.Last, +st: En.Engine) -> Data:
-  K.P2({Wk.Seen.obj(Ob.Obj, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, En.Last.homes(la))) == Some{o} : G.Obj()}, K.P2({En.Seen.is_held(Lk.Homes.get(Wk.Seen<Ob.Obj>, h, En.Last.homes(la)), h, En.Last.homes(la), En.Last.start(la)) == True{} : Bool},
+  K.P2({Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, En.Last.homes(la))) == Some{o} : G.Obj()}, K.P2({En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, h, En.Last.homes(la)), h, En.Last.homes(la), En.Last.start(la)) == True{} : Bool},
     Unless(En.Picked.has(En.Last.changes(la), En.Home.name(h)), K.P2({En.Engine.object(h, st) == Some{o} : G.Obj()}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), En.Last.homes(la), En.Engine.defs(st)) == True{} : Bool}))))
 
 def Stay(g: G.Reg(), +la: En.Last, +st: En.Engine) -> Data:
@@ -132,7 +134,7 @@ def Stay(g: G.Reg(), +la: En.Last, +st: En.Engine) -> Data:
       K.P2(Stays(h, o, la, st), Stay(rest, la, st))
 
 # a home of the side s that is in hs, and has its name in the table t, is in the program g
-def Only(t: Nm.Trie<Wk.Seen<Ob.Obj>>, +s: Nt.Side, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg()) -> Data:
+def Only(t: Nm.Trie<Wk.Seen<Ob.Obj>>, +s: Nt.Side, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg()) -> Data:
   match t:
     case Nm.Trie.empty{}:
       Unit
@@ -140,10 +142,10 @@ def Only(t: Nm.Trie<Wk.Seen<Ob.Obj>>, +s: Nt.Side, +hs: Lk.Homes<Wk.Seen<Ob.Obj>
       K.P2(Unless(Bool.not(Wk.Homes.has(Wk.Seen<Ob.Obj>, Nt.Home.def{s, k}, hs)), {Maybe.is_some(&2, Ob.Obj, G.Get(g, Nt.Home.def{s, k})) == True{} : Bool}), K.P2(Only(lo, s, hs, g), Only(hi, s, hs, g)))
 
 # the homes of hs are in the program g
-def Table(hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg()) -> Data:
+def Table(hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg()) -> Data:
   match hs:
-    case Lk.Homes{+cs, +vs, +ts}:
-      K.P2(Only(cs, Nt.Side.call{}, Lk.Homes{cs, vs, ts}, g), K.P2(Only(vs, Nt.Side.value{}, Lk.Homes{cs, vs, ts}, g), Only(ts, Nt.Side.tree{}, Lk.Homes{cs, vs, ts}, g)))
+    case Hm.Homes{+cs, +vs, +ts}:
+      K.P2(Only(cs, Nt.Side.call{}, Hm.Homes{cs, vs, ts}, g), K.P2(Only(vs, Nt.Side.value{}, Hm.Homes{cs, vs, ts}, g), Only(ts, Nt.Side.tree{}, Hm.Homes{cs, vs, ts}, g)))
 
 # the engine st, whose last program is la, had these turns since it made one from nothing
 def Kept.in(ts: Tn.Turns(), +la: En.Last, +st: En.Engine) -> Data:
@@ -342,16 +344,16 @@ def There(js: List<&2, Nt.Home>, +g: G.Reg(), +f: Nat, +ds: List<&2, Bk.Def>) ->
 
 # each home of gs has the object that a compile of ds gives. In the table t it is there for the
 # start ss, or for a home of a smaller rank that names it. And g misses no home that it names
-def Reached(gs: G.Reg(), +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>) -> Data:
+def Reached(gs: G.Reg(), +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>) -> Data:
   match gs:
     case Nil{}:
       Unit
     case Con{Nb.Part{+h, +o}, rest}:
-      K.P2({Object(f, ds, h) == Some{o} : G.Obj()}, K.P2({Wk.Seen.obj(Ob.Obj, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, t)) == Some{o} : G.Obj()},
-        K.P2({En.Seen.is_held(Lk.Homes.get(Wk.Seen<Ob.Obj>, h, t), h, t, ss) == True{} : Bool}, K.P2(There(Ob.Obj.homes(o, Nil{}), g, f, ds), Reached(rest, g, t, ss, f, ds)))))
+      K.P2({Object(f, ds, h) == Some{o} : G.Obj()}, K.P2({Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t)) == Some{o} : G.Obj()},
+        K.P2({En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t), h, t, ss) == True{} : Bool}, K.P2(There(Ob.Obj.homes(o, Nil{}), g, f, ds), Reached(rest, g, t, ss, f, ds)))))
 
 # g is the program of the book ds with the fuel f that starts with the homes ss
-def Program(+g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>) -> Data:
+def Program(+g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>) -> Data:
   K.P2(G.Is(g), K.P2(Table(t, g), K.P2(There(ss, g, f, ds), Reached(g, g, t, ss, f, ds))))
 
 # LAW: there is one
@@ -360,14 +362,14 @@ law one_program:
   for +ds: List<&2, Bk.Def>
   for +ss: List<&2, Nt.Home>
   for +g: G.Reg()
-  for +t: Lk.Homes<Wk.Seen<Ob.Obj>>
+  for +t: Hm.Homes<Wk.Seen<Ob.Obj>>
   for +e: G.Reg()
-  for +u: Lk.Homes<Wk.Seen<Ob.Obj>>
+  for +u: Hm.Homes<Wk.Seen<Ob.Obj>>
   for one: Program(g, t, ss, f, ds)
   for two: Program(e, u, ss, f, ds)
   {g == e : G.Reg()}
 
-def Walk.table(-S: Data, w: Wk.Walk<S, Ob.Obj>) -> Lk.Homes<Wk.Seen<Ob.Obj>>:
+def Walk.table(-S: Data, w: Wk.Walk<S, Ob.Obj>) -> Hm.Homes<Wk.Seen<Ob.Obj>>:
   match w:
     case Wk.Walk{_, hs, _, _, _}:
       hs
@@ -415,11 +417,11 @@ law the_search_only_asks:
 
 # the homes that the search looked at (js) and those of the defs that changed since la
 def Looked(+la: En.Last, +js: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
-  Lk.Homes.once(En.Names.homes(En.Picked.names(En.Last.changes(la)), js), Lk.Homes.none(Unit))
+  Lk.Homes.once(En.Names.homes(En.Picked.names(En.Last.changes(la)), js), Hm.Homes.none(Unit))
 
 # hs is the program of the book ds after la, whose turns were ts. us: the homes that were
 # looked at; st: the engine now
-def Tested(+us: List<&2, Nt.Home>, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +la: En.Last, +st: En.Engine, +ts: Tn.Turns(), +f: Nat, +ds: List<&2, Bk.Def>, +l: Lk.Linked, +k: Nat, +os: List<&2, Nt.Home>) -> Data:
+def Tested(+us: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +la: En.Last, +st: En.Engine, +ts: Tn.Turns(), +f: Nat, +ds: List<&2, Bk.Def>, +l: Lk.Linked, +k: Nat, +os: List<&2, Nt.Home>) -> Data:
   +es = En.Edits.of(us, En.Last.homes(la), hs, En.Last.changes(la), Nil{})
   +g = G.Reg.edits(es, Tn.Turns.homes(ts))
   K.P2(E.Fair(es, Tn.Turns.homes(ts)), K.P2(Program(g, hs, ss, f, ds), K.P2(Tn.Odd(g, En.Edits.odd(es, En.Last.odd(la))), Stay(g, En.Last{l, hs, k, ss, os, En.Picked.empty()}, st))))
@@ -435,7 +437,7 @@ law a_tested_program:
   for kept: Kept(n, h, Con{t, ts})
   for +as: List<&2, Nt.Home>
   for +js: List<&2, Nt.Home>
-  for +ps: Lk.Homes<Wk.Seen<Ob.Obj>>
+  for +ps: Hm.Homes<Wk.Seen<Ob.Obj>>
   for +ss: List<&2, Nt.Home>
   for fine: {En.Homes.are_program(Looked(En.Engine.last(Op.run(h, n)), js), En.Homes.renew(Looked(En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))),
     En.Last.homes(En.Engine.last(Op.run(h, n))), En.Last.start(En.Engine.last(Op.run(h, n))), ss, Op.run(Op.asks(as, h), n)) == True{} : Bool}
@@ -510,14 +512,14 @@ law the_turns_labels:
   for +ts: Tn.Turns()
   for comes: Comes(t, ts)
   for +c: U32
-  {Lk.Labels.at(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts})), c) == Lk.Labels.at(Lk.Linked.labels(Alone(t, ts)), c) : List<&2, Lk.Use>}
+  {Lb.Labels.at(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts})), c) == Lb.Labels.at(Lk.Linked.labels(Alone(t, ts)), c) : List<&2, Lb.Use>}
 
 # LAW: and so are those that are not the first with their bits
 law the_turns_others:
   for +t: Tn.Turn
   for +ts: Tn.Turns()
   for comes: Comes(t, ts)
-  {Lk.Labels.others(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts}))) == Lk.Labels.others(Lk.Linked.labels(Alone(t, ts))) : List<&2, List<&2, Word(8n)>>}
+  {Lb.Labels.others(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts}))) == Lb.Labels.others(Lk.Linked.labels(Alone(t, ts))) : List<&2, List<&2, Word(8n)>>}
 
 # LAW: the pages are those of the homes
 law the_turns_pages:

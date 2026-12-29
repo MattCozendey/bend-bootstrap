@@ -21,6 +21,8 @@ import ../../shared/proofs/func.bend as F
 import ../../shared/proofs/items.bend as It
 import ../../shared/proofs/module.bend as M
 import ../impl.bend as Lk
+import ../../../shared/homes.bend as Shm
+import ../../../shared/label.bend as Slb
 import ../numbers.bend as Nb
 import ../spec.bend as Ls
 import ./nums.bend as Nu
@@ -276,7 +278,7 @@ def of.linked(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +dp: List<&2, Na
 def Same(c: Lk.Linked, d: Lk.Linked) -> Data:
   match c d:
     case Lk.Linked{+a1, +a2, +a3, +a4, +a5} Lk.Linked{+b1, +b2, +b3, +b4, +b5}:
-      K.P2({a1 == b1 : Ob.Obj}, K.P2({a2 == b2 : Lk.Homes<Lk.Member>}, K.P2({a3 == b3 : Lk.Labels}, K.P2({a4 == b4 : Nat}, {a5 == b5 : Lk.Pages}))))
+      K.P2({a1 == b1 : Ob.Obj}, K.P2({a2 == b2 : Shm.Homes<Lk.Member>}, K.P2({a3 == b3 : Slb.Labels}, K.P2({a4 == b4 : Nat}, {a5 == b5 : Lk.Pages}))))
 
 def same.eq(c: Lk.Linked, d: Lk.Linked, h: Same(c, d)) -> {c == d : Lk.Linked}:
   match c d:

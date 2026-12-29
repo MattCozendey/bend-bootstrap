@@ -8,6 +8,7 @@ import Base
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Shared/proofs/nat.bend as Na
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
@@ -159,7 +160,7 @@ def fns.are(ns: M.Ns(), +t: Tn.Turn, +ts: Tn.Turns(), +ps: A.Pieces(), +deep: Na
 # --------
 
 def members(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts})) -> Nr.Members(Tn.Turns.homes(Con{t, ts}), Tn.Turns.linked(Con{t, ts})):
-  s => k => Equal.trans(G.Obj(), Lk.Member.obj(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, ts})))), G.Get(Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}), Nb.Parts.find(Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}), Lw.the_turns_objects(t, ts, Gd.comes(t, ts, r), Nt.Home.def{s, k}, {==}), find.of(t, ts, r, Nt.Home.def{s, k}))
+  s => k => Equal.trans(G.Obj(), Lk.Member.obj(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, ts})))), G.Get(Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}), Nb.Parts.find(Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}), Lw.the_turns_objects(t, ts, Gd.comes(t, ts, r), Nt.Home.def{s, k}, {==}), find.of(t, ts, r, Nt.Home.def{s, k}))
 
 # the numbers that the linker takes for a function
 def Right(+rt: Ob.Obj, +g: G.Reg(), +l: Lk.Linked, +f: Lk.Func) -> Data:

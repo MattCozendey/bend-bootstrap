@@ -9,6 +9,7 @@ import Base
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_mem.bend as Me
@@ -132,7 +133,7 @@ def gives.fn(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.R
   Sl.key.gives(Con{Nt.Home.rt{}, T.Hs(t, ts)}, t, ts, deep, ed, r, Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u), Fn.Bytes(Tn.Turns.linked(Con{t, ts}), h, b), Inr{(h, (u, (b, (i, ({==}, {==})))))})
 
 # a home with a function goes out
-def goes.of(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: T.Goes(deep, t, ts, Lk.Linked.empty(), rt, es), f: E.Fair(es, Nil{}), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, m: Gd.Mem(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, ts}))), Tn.Turns.linked(Con{t, ts}), u, b)) -> Fn.Mem(T.Hs(t, ts), Nt.Home.def{s, k}):
+def goes.of(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: T.Goes(deep, t, ts, Lk.Linked.empty(), rt, es), f: E.Fair(es, Nil{}), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, m: Gd.Mem(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, ts}))), Tn.Turns.linked(Con{t, ts}), u, b)) -> Fn.Mem(T.Hs(t, ts), Nt.Home.def{s, k}):
   match m:
     case Tuple{+o, Tuple{e, _}}:
       Fr.step.goes(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), rt, es, deep, Tn.Turn.users(t), Tn.Turn.odd(t), g, f, Nt.Home.def{s, k}, {==}, o, (%Equal.sym(Lk.Linked, Lk.Step.linked(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))), Tn.Turns.linked(Con{t, ts}), T.now.is(t, ts)) : {Me.Its(Lk.Linked.members(_), Nt.Home.def{s, k}) == Some{o} : G.Obj()}; e))
@@ -142,7 +143,7 @@ def goes.all(h: Nt.Home, +deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +rt: Ob.Obj, 
     case Nt.Home.rt{}:
       Inl{{==}}
     case Nt.Home.def{+s, +k}:
-      Inr{goes.of(deep, t, ts, rt, es, g, f, s, k, u, b, Gd.member(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, ts}))), Tn.Turns.linked(Con{t, ts}), u, b, i))}
+      Inr{goes.of(deep, t, ts, rt, es, g, f, s, k, u, b, Gd.member(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, ts}))), Tn.Turns.linked(Con{t, ts}), u, b, i))}
 
 def fn.fresh(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), f: Fr.Fresh(deep, t, ts), +ps: A.Pieces(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +i: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b)) -> An.There(Sp.Host.patches(Tn.Turn.patches(t, ts), ps), Tn.Turns.linked(Con{t, ts}), h, u, b):
   match f:

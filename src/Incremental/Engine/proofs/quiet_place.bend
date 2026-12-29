@@ -9,8 +9,9 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
-import ../../../Targets/Wasm/Link/proofs/num_labels.bend as L
+import ../../../Targets/shared/proofs/label_cells.bend as L
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
 import ./sets.bend as St
@@ -51,10 +52,10 @@ def Fns.of(m: Maybe<&2, Spot>, +ms: Nm.Trie<Lk.Member>) -> Tr.Tree<U32>:
     case None{}:
       Tr.Tree.none{}
 
-def Kind.of(m: Maybe<&2, Spot>, +ls: Lk.Labels) -> U32:
+def Kind.of(m: Maybe<&2, Spot>, +ls: Lb.Labels) -> U32:
   match m:
     case Some{Spot{h, k}}:
-      Lk.Label.number(h, k, ls)
+      Lb.Label.number(h, k, ls)
     case None{}:
       0
 
@@ -73,7 +74,7 @@ def row.fns(p: Ob.Place, t: Table(), +ms: Nm.Trie<Lk.Member>) -> {Ob.Place.at(Tr
     case Ob.Place.hi{+q} Nm.Trie.node{_, _, _, _, +hi}:
       row.fns(q, hi, ms)
 
-def row.kinds(p: Ob.Place, t: Table(), +ls: Lk.Labels) -> {Ob.Place.at(U32, p, Lk.Table.kinds(t, ls), 0) == Kind.of(At(p, t), ls) : U32}:
+def row.kinds(p: Ob.Place, t: Table(), +ls: Lb.Labels) -> {Ob.Place.at(U32, p, Lk.Table.kinds(t, ls), 0) == Kind.of(At(p, t), ls) : U32}:
   match p t:
     case Ob.Place.here{} Nm.Trie.empty{}:
       {==}
@@ -156,24 +157,24 @@ def some.l(a: Nat, -b: Nat, e: T(Nat.is_lt(0n, a))) -> T(Nat.is_lt(0n, Nat.add(a
     case 1n++_:
       {==}
 
-def nodes.at(p: Ob.Place, t: Table(), +h: U32, +k: Name(), +e: {At(p, t) == Some{Spot{h, k}} : Maybe<&2, Spot>}) -> T(Nat.is_lt(0n, L.Nodes(t, k))):
+def nodes.at(p: Ob.Place, t: Table(), +h: U32, +k: Name(), +e: {At(p, t) == Some{Spot{h, k}} : Maybe<&2, Spot>}) -> T(Nat.is_lt(0n, L.Nodes(Ob.Place, t, k))):
   match p t:
     case Ob.Place.here{} Nm.Trie.empty{}:
       K.none.some(Spot, T(Nat.is_lt(0n, 0n)), Spot{h, k}, e)
     case Ob.Place.here{} Nm.Trie.node{+i, +j, _, +lo, +hi}:
-      +x = L.Pick(Lk.Name.cmp(k, j), 1n, 0n)
-      some.r(L.Nodes(hi, k), Nat.add(L.Nodes(lo, k), x), some.r(L.Nodes(lo, k), x,
-        (%Equal.cong(Maybe<&2, Spot>, Name(), m => Spot.name(m), Some{Spot{i, j}}, Some{Spot{h, k}}, e) : T(Nat.is_lt(0n, L.Pick(Lk.Name.cmp(_, j), 1n, 0n)));
-         %Equal.sym(Cmp, Lk.Name.cmp(j, j), EQ{}, O.name.refl(j)) : T(Nat.is_lt(0n, L.Pick(_, 1n, 0n))); {==})))
+      +x = L.Pick(Lb.Name.cmp(k, j), 1n, 0n)
+      some.r(L.Nodes(Ob.Place, hi, k), Nat.add(L.Nodes(Ob.Place, lo, k), x), some.r(L.Nodes(Ob.Place, lo, k), x,
+        (%Equal.cong(Maybe<&2, Spot>, Name(), m => Spot.name(m), Some{Spot{i, j}}, Some{Spot{h, k}}, e) : T(Nat.is_lt(0n, L.Pick(Lb.Name.cmp(_, j), 1n, 0n)));
+         %Equal.sym(Cmp, Lb.Name.cmp(j, j), EQ{}, O.name.refl(j)) : T(Nat.is_lt(0n, L.Pick(_, 1n, 0n))); {==})))
     case Ob.Place.lo{_} Nm.Trie.empty{}:
       K.none.some(Spot, T(Nat.is_lt(0n, 0n)), Spot{h, k}, e)
     case Ob.Place.lo{+q} Nm.Trie.node{_, +j, _, +lo, +hi}:
-      +x = L.Pick(Lk.Name.cmp(k, j), 1n, 0n)
-      some.r(L.Nodes(hi, k), Nat.add(L.Nodes(lo, k), x), some.l(L.Nodes(lo, k), x, nodes.at(q, lo, h, k, e)))
+      +x = L.Pick(Lb.Name.cmp(k, j), 1n, 0n)
+      some.r(L.Nodes(Ob.Place, hi, k), Nat.add(L.Nodes(Ob.Place, lo, k), x), some.l(L.Nodes(Ob.Place, lo, k), x, nodes.at(q, lo, h, k, e)))
     case Ob.Place.hi{_} Nm.Trie.empty{}:
       K.none.some(Spot, T(Nat.is_lt(0n, 0n)), Spot{h, k}, e)
     case Ob.Place.hi{+q} Nm.Trie.node{_, +j, _, +lo, +hi}:
-      some.l(L.Nodes(hi, k), Nat.add(L.Nodes(lo, k), L.Pick(Lk.Name.cmp(k, j), 1n, 0n)), nodes.at(q, hi, h, k, e))
+      some.l(L.Nodes(Ob.Place, hi, k), Nat.add(L.Nodes(Ob.Place, lo, k), L.Pick(Lb.Name.cmp(k, j), 1n, 0n)), nodes.at(q, hi, h, k, e))
 
 # The way to a name
 # -----------------

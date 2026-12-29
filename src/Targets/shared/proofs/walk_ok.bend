@@ -9,7 +9,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../Wasm/Link/impl.bend as Lk
+import ../homes.bend as Hm
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
 import ../../../Compiler/Build/proofs/kit.bend as K
@@ -28,7 +28,7 @@ def Facts(-O: Data, -homes: O -> List<&2, Nt.Home>, +qs: List<&2, H.Item<O>>, +s
 def Ended(-O: Data, -homes: O -> List<&2, Nt.Home>, -T: Data, w: Wk.Walk<T, O>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, O>, -I: T -> List<&2, H.Item<O>> -> Data, -qs: List<&2, H.Item<O>>) -> Data:
   match w:
     case Wk.Walk{ns, hs, k, ts, st}:
-      H.P5({hs == H.Items.table(O, qs) : Lk.Homes<Wk.Seen<O>>}, {k == List.length(&2, H.Item<O>, qs) : Nat}, {ts == H.Items.homes(O, qs) : List<&2, Nt.Home>}, I(st, qs), Facts(O, homes, qs, ss, obj))
+      H.P5({hs == H.Items.table(O, qs) : Hm.Homes<Wk.Seen<O>>}, {k == List.length(&2, H.Item<O>, qs) : Nat}, {ts == H.Items.homes(O, qs) : List<&2, Nt.Home>}, I(st, qs), Facts(O, homes, qs, ss, obj))
 
 def Walked(-O: Data, -homes: O -> List<&2, Nt.Home>, -T: Data, w: Wk.Walk<T, O>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, O>, -I: T -> List<&2, H.Item<O>> -> Data) -> Data:
   Sigma<&2, &2, List<&2, H.Item<O>>, qs => Ended(O, homes, T, w, ss, obj, I, qs)>
@@ -49,7 +49,7 @@ def wants.start(~O: Data, ~homes: O -> List<&2, Nt.Home>, hs: List<&2, Nt.Home>,
       (a, b) = s
       wants.start(~O, ~homes, rest, Con{Bd.Want{x, None{}}, r}, qs, ss, b, (a, k))
 
-def start.ok(~O: Data, ~homes: O -> List<&2, Nt.Home>, -T: Data, +ss: List<&2, Nt.Home>, +st: T, -obj: Nt.Home -> Maybe<&2, O>, -I: T -> List<&2, H.Item<O>> -> Data, i: I(st, Nil{})) -> G.Between(O, homes, T, Wk.Walk{Bd.Homes.wants(ss, None{}, Nil{}), Lk.Homes.none(Wk.Seen<O>), 0n, Nil{}, st}, ss, obj, I, Nil{}):
+def start.ok(~O: Data, ~homes: O -> List<&2, Nt.Home>, -T: Data, +ss: List<&2, Nt.Home>, +st: T, -obj: Nt.Home -> Maybe<&2, O>, -I: T -> List<&2, H.Item<O>> -> Data, i: I(st, Nil{})) -> G.Between(O, homes, T, Wk.Walk{Bd.Homes.wants(ss, None{}, Nil{}), Hm.Homes.none(Wk.Seen<O>), 0n, Nil{}, st}, ss, obj, I, Nil{}):
   ({==}, ({==}, ({==}, (i, (Unit{}, (Unit{}, (wants.start(~O, ~homes, ss, Nil{}, Nil{}, ss, S.sub.refl(ss), Unit{}), (S.covers.new(O, ss, ss, None{}, Nil{}, Nil{}, Nil{}, obj, S.sub.refl(ss)), Unit{}))))))))
 
 def done.ok(~O: Data, ~homes: O -> List<&2, Nt.Home>, -T: Data, w: Wk.Walk<T, O>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, O>, -I: T -> List<&2, H.Item<O>> -> Data, -qs: List<&2, H.Item<O>>, d: Boo.True(G.Walk.is_done(O, T, w)), b: G.Between(O, homes, T, w, ss, obj, I, qs)) -> Ended(O, homes, T, w, ss, obj, I, qs):
@@ -90,4 +90,4 @@ def walk.ok(~O: Data, ~homes: O -> List<&2, Nt.Home>, ~X: Data, ~T: Data, ~get: 
   ~kn: @+x: X -> @+h: Nt.Home -> Boo.True(Bool.or(Bool.not(Maybe.is_some(&2, O, obj(x, h))), Bp.Home.is_known(h, dom(x)))),
   +x: X, +ss: List<&2, Nt.Home>, +st: T, i: I(x, st, Nil{})) -> Walked(O, homes, T, Wk.Program.walk(~T, ~O, ~homes, ~get, dom(x), ss, st), ss, g => obj(x, g), s => q => I(x, s, q)):
   end.ok(~O, ~homes, ~X, ~obj, ~dom, ~kn, T, Wk.Program.walk(~T, ~O, ~homes, ~get, dom(x), ss, st), x, ss, s => q => I(x, s, q),
-    G.go.ok(~O, ~homes, ~X, ~T, ~get, ~I, ~obj, ~dom, ~ok, ~kn, 1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), Wk.Walk{Bd.Homes.wants(ss, None{}, Nil{}), Lk.Homes.none(Wk.Seen<O>), 0n, Nil{}, st}, x, ss, Nil{}, start.ok(~O, ~homes, T, ss, st, g => obj(x, g), s => q => I(x, s, q), i), 0n, {==}))
+    G.go.ok(~O, ~homes, ~X, ~T, ~get, ~I, ~obj, ~dom, ~ok, ~kn, 1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), Wk.Walk{Bd.Homes.wants(ss, None{}, Nil{}), Hm.Homes.none(Wk.Seen<O>), 0n, Nil{}, st}, x, ss, Nil{}, start.ok(~O, ~homes, T, ss, st, g => obj(x, g), s => q => I(x, s, q), i), 0n, {==}))

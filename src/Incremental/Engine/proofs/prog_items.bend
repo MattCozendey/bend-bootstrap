@@ -8,9 +8,10 @@ import Base
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_order.bend as Or
-import ../../../Targets/Wasm/Link/proofs/num_sorted.bend as Sr
+import ../../../Targets/shared/proofs/label_sorted.bend as Sr
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Build/proofs/kit.bend as K
@@ -165,12 +166,12 @@ def Gets(gs: G.Reg(), +g: G.Reg()) -> Data:
 def part.refl(+a: Nb.Part) -> {G.cmp(a, a) == EQ{} : Cmp}:
   Or.home.refl(G.home(a))
 
-def find.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lk.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) == Lk.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}) : Maybe<&2, Nb.Part>}:
+def find.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) == Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}) : Maybe<&2, Nb.Part>}:
   match g:
     case Nil{}:
       {==}
     case Con{+p, +rest}:
-      %find.key(rest, h, o) : {Lk.Sorted.find(~Nb.Part, ~G.cmp, Con{p, rest}, G.Key(h)) == Lk.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, G.home(p)), p, u => _) : Maybe<&2, Nb.Part>}
+      %find.key(rest, h, o) : {Lb.Sorted.find(~Nb.Part, ~G.cmp, Con{p, rest}, G.Key(h)) == Lb.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, G.home(p)), p, u => _) : Maybe<&2, Nb.Part>}
       {==}
 
 def gets.of(gs: G.Reg(), +g: G.Reg(), a: Sr.All(Nb.Part, gs, x => Sr.Has(~Nb.Part, ~G.cmp, g, x))) -> Gets(gs, g):
@@ -179,8 +180,8 @@ def gets.of(gs: G.Reg(), +g: G.Reg(), a: Sr.All(Nb.Part, gs, x => Sr.Has(~Nb.Par
       Unit{}
     case Con{Nb.Part{+h, +o}, +rest}:
       (x, y) = a
-      (Equal.cong(Maybe<&2, Nb.Part>, G.Obj(), m => G.Its(m), Lk.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Some{Nb.Part{h, o}},
-         Equal.trans(Maybe<&2, Nb.Part>, Lk.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Lk.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}), Some{Nb.Part{h, o}}, find.key(g, h, o), x)),
+      (Equal.cong(Maybe<&2, Nb.Part>, G.Obj(), m => G.Its(m), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Some{Nb.Part{h, o}},
+         Equal.trans(Maybe<&2, Nb.Part>, Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}), Some{Nb.Part{h, o}}, find.key(g, h, o), x)),
         gets.of(rest, g, y))
 
 def gets(+qs: List<&2, H.Item<Ob.Obj>>) -> Gets(Reg(qs), Reg(qs)):

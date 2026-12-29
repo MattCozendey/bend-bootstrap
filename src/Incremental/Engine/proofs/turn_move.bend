@@ -13,6 +13,7 @@ import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Build/impl.bend as Bd
@@ -65,7 +66,7 @@ def adds.quiet(js: List<&2, Name()>, +s: En.Picked, +k: Name(), h: {En.Picked.ha
 
 # a and b differ in their marks at most, and b has no mark that a does not have
 def Alike(-a: En.Last, -b: En.Last) -> Data:
-  K.P2({En.Last.linked(a) == En.Last.linked(b) : Lk.Linked}, K.P2({En.Last.homes(a) == En.Last.homes(b) : Lk.Homes<Wk.Seen<Ob.Obj>>}, K.P2({En.Last.rank(a) == En.Last.rank(b) : Nat},
+  K.P2({En.Last.linked(a) == En.Last.linked(b) : Lk.Linked}, K.P2({En.Last.homes(a) == En.Last.homes(b) : Hm.Homes<Wk.Seen<Ob.Obj>>}, K.P2({En.Last.rank(a) == En.Last.rank(b) : Nat},
     K.P2({En.Last.start(a) == En.Last.start(b) : List<&2, Nt.Home>}, {En.Last.odd(a) == En.Last.odd(b) : List<&2, Nt.Home>}))))
 
 def alike.changed(-js: List<&2, Name()>, la: En.Last) -> Alike(En.Last.changed(js, la), la):
@@ -82,7 +83,7 @@ def alike.trans(-a: En.Last, -b: En.Last, -c: En.Last, p: Alike(a, b), q: Alike(
   (q2, s2) = s1
   (q3, s3) = s2
   (q4, q5) = s3
-  (Equal.trans(Lk.Linked, En.Last.linked(a), En.Last.linked(b), En.Last.linked(c), p1, q1), (Equal.trans(Lk.Homes<Wk.Seen<Ob.Obj>>, En.Last.homes(a), En.Last.homes(b), En.Last.homes(c), p2, q2),
+  (Equal.trans(Lk.Linked, En.Last.linked(a), En.Last.linked(b), En.Last.linked(c), p1, q1), (Equal.trans(Hm.Homes<Wk.Seen<Ob.Obj>>, En.Last.homes(a), En.Last.homes(b), En.Last.homes(c), p2, q2),
     (Equal.trans(Nat, En.Last.rank(a), En.Last.rank(b), En.Last.rank(c), p3, q3), (Equal.trans(List<&2, Nt.Home>, En.Last.start(a), En.Last.start(b), En.Last.start(c), p4, q4),
       Equal.trans(List<&2, Nt.Home>, En.Last.odd(a), En.Last.odd(b), En.Last.odd(c), p5, q5)))))
 
@@ -134,8 +135,8 @@ def moved.good(-b: En.Last, +a: En.Last, h: Moved(b, a), g: St.Good(En.Last.chan
 # --------
 
 # what Stays says, by its parts
-def Held(+i: Nt.Home, +o: Ob.Obj, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, b: Bool, +st: En.Engine) -> Data:
-  K.P2({Wk.Seen.obj(Ob.Obj, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, hs)) == Some{o} : G.Obj()}, K.P2({En.Seen.is_held(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, hs), i, hs, ss) == True{} : Bool},
+def Held(+i: Nt.Home, +o: Ob.Obj, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, b: Bool, +st: En.Engine) -> Data:
+  K.P2({Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, hs)) == Some{o} : G.Obj()}, K.P2({En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, i, hs), i, hs, ss) == True{} : Bool},
     La.Unless(b, K.P2({En.Engine.object(i, st) == Some{o} : G.Obj()}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), hs, En.Engine.defs(st)) == True{} : Bool}))))
 
 def unless.get(b: Bool, -p: Data, e: {b == False{} : Bool}, h: La.Unless(b, p)) -> p:
@@ -155,7 +156,7 @@ def free.if(b: Bool, c: Bool, -d: Bool, h: {Bool.or(b, c) == True{} : Bool}, f: 
     case False{} False{}:
       K.ff({d == True{} : Bool}, h)
 
-def there(js: List<&2, Nt.Home>, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Bk.Def>, h: {En.Homes.are_there(js, hs, ds) == True{} : Bool}, f: La.Free(js, ds, es)) -> {En.Homes.are_there(js, hs, es) == True{} : Bool}:
+def there(js: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Bk.Def>, h: {En.Homes.are_there(js, hs, ds) == True{} : Bool}, f: La.Free(js, ds, es)) -> {En.Homes.are_there(js, hs, es) == True{} : Bool}:
   match js:
     case Nil{}:
       {==}
@@ -168,10 +169,10 @@ def there(js: List<&2, Nt.Home>, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +ds: Nm.Trie<Bk
         there(rest, hs, ds, es, K.and.r(a, En.Homes.are_there(rest, hs, ds), g), f2))
 
 # what a home has in the engine st, when the homes hs are there
-def Has(+i: Nt.Home, +o: Ob.Obj, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +st: En.Engine) -> Data:
+def Has(+i: Nt.Home, +o: Ob.Obj, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +st: En.Engine) -> Data:
   K.P2({En.Engine.object(i, st) == Some{o} : G.Obj()}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), hs, En.Engine.defs(st)) == True{} : Bool})
 
-def has.after(+i: Nt.Home, +o: Ob.Obj, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +st: En.Engine, +su: En.Engine, q: K.P2({En.Engine.object(i, su) == Some{o} : G.Obj()}, La.Free(Ob.Obj.homes(o, Nil{}), En.Engine.defs(st), En.Engine.defs(su))),
+def has.after(+i: Nt.Home, +o: Ob.Obj, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +st: En.Engine, +su: En.Engine, q: K.P2({En.Engine.object(i, su) == Some{o} : G.Obj()}, La.Free(Ob.Obj.homes(o, Nil{}), En.Engine.defs(st), En.Engine.defs(su))),
   t: {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), hs, En.Engine.defs(st)) == True{} : Bool}) -> Has(i, o, hs, su):
   (a, f) = q
   (a, there(Ob.Obj.homes(o, Nil{}), hs, En.Engine.defs(st), En.Engine.defs(su), t, f))
@@ -184,7 +185,7 @@ def New(+n: Op.Seed, +h: Op.Ops(), +m: Mv.Move) -> En.Engine:
   Op.run(Con{Op.Op.move{m}, h}, n)
 
 # a home whose def has no mark now keeps its object
-def has.kept(+n: Op.Seed, +h: Op.Ops(), +m: Mv.Move, +i: Nt.Home, +o: Ob.Obj, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +quiet: {En.Picked.has(En.Last.changes(En.Engine.last(New(n, h, m))), En.Home.name(i)) == False{} : Bool}, g: Has(i, o, hs, Old(n, h))) -> Has(i, o, hs, New(n, h, m)):
+def has.kept(+n: Op.Seed, +h: Op.Ops(), +m: Mv.Move, +i: Nt.Home, +o: Ob.Obj, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +quiet: {En.Picked.has(En.Last.changes(En.Engine.last(New(n, h, m))), En.Home.name(i)) == False{} : Bool}, g: Has(i, o, hs, Old(n, h))) -> Has(i, o, hs, New(n, h, m)):
   (+has, t) = g
   has.after(i, o, hs, Old(n, h), New(n, h, m), La.a_quiet_def_stays(n, h, m, i, o, has, quiet), t)
 
@@ -192,7 +193,7 @@ def last.moved(+n: Op.Seed, +h: Op.Ops(), +m: Mv.Move) -> Moved(En.Engine.last(N
   moved(m, Old(n, h))
 
 # b: whether the def of the home has a mark after the move
-def third(b: Bool, +n: Op.Seed, +h: Op.Ops(), +m: Mv.Move, +i: Nt.Home, +o: Ob.Obj, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +e: {En.Picked.has(En.Last.changes(En.Engine.last(New(n, h, m))), En.Home.name(i)) == b : Bool},
+def third(b: Bool, +n: Op.Seed, +h: Op.Ops(), +m: Mv.Move, +i: Nt.Home, +o: Ob.Obj, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +e: {En.Picked.has(En.Last.changes(En.Engine.last(New(n, h, m))), En.Home.name(i)) == b : Bool},
   g: La.Unless(En.Picked.has(En.Last.changes(En.Engine.last(Old(n, h))), En.Home.name(i)), Has(i, o, hs, Old(n, h)))) -> La.Unless(b, Has(i, o, hs, New(n, h, m))):
   match b:
     case True{}:
@@ -204,7 +205,7 @@ def third(b: Bool, +n: Op.Seed, +h: Op.Ops(), +m: Mv.Move, +i: Nt.Home, +o: Ob.O
 # All homes
 # ---------
 
-def held(+n: Op.Seed, +h: Op.Ops(), +m: Mv.Move, +i: Nt.Home, +o: Ob.Obj, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, g: Held(i, o, hs, ss, En.Picked.has(En.Last.changes(En.Engine.last(Old(n, h))), En.Home.name(i)), Old(n, h))) ->
+def held(+n: Op.Seed, +h: Op.Ops(), +m: Mv.Move, +i: Nt.Home, +o: Ob.Obj, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, g: Held(i, o, hs, ss, En.Picked.has(En.Last.changes(En.Engine.last(Old(n, h))), En.Home.name(i)), Old(n, h))) ->
   Held(i, o, hs, ss, En.Picked.has(En.Last.changes(En.Engine.last(New(n, h, m))), En.Home.name(i)), New(n, h, m)):
   (a, r) = g
   (b, c) = r
@@ -218,7 +219,7 @@ def stays(+n: Op.Seed, +h: Op.Ops(), +m: Mv.Move, +i: Nt.Home, +o: Ob.Obj, a: Al
   +la = En.Engine.last(Old(n, h))
   +lb = En.Engine.last(New(n, h, m))
   +b = En.Picked.has(En.Last.changes(lb), En.Home.name(i))
-  %Equal.sym(Lk.Homes<Wk.Seen<Ob.Obj>>, En.Last.homes(lb), En.Last.homes(la), eh) : Held(i, o, _, En.Last.start(lb), b, New(n, h, m))
+  %Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, En.Last.homes(lb), En.Last.homes(la), eh) : Held(i, o, _, En.Last.start(lb), b, New(n, h, m))
   %Equal.sym(List<&2, Nt.Home>, En.Last.start(lb), En.Last.start(la), es) : Held(i, o, En.Last.homes(la), _, b, New(n, h, m))
   held(n, h, m, i, o, En.Last.homes(la), En.Last.start(la), g)
 
@@ -256,7 +257,7 @@ def kept(ts: Tn.Turns(), +n: Op.Seed, +h: Op.Ops(), +m: Mv.Move, +a: Alike(En.En
       +lb = En.Engine.last(New(n, h, m))
       (Equal.trans(Lk.Linked, En.Last.linked(lb), En.Last.linked(la), Tn.Turns.linked(ts0), el, k1), (k2,
         ((%Equal.sym(List<&2, Nt.Home>, En.Last.odd(lb), En.Last.odd(la), eo) : Tn.Odd(Tn.Turns.homes(ts0), _); k3), (Equal.trans(List<&2, Nt.Home>, En.Last.start(lb), En.Last.start(la), Ob.Obj.homes(Tn.Turn.runtime(t), Nil{}), es, k4),
-          (moved.good(lb, la, last.moved(n, h, m), kg), ((%Equal.sym(Lk.Homes<Wk.Seen<Ob.Obj>>, En.Last.homes(lb), En.Last.homes(la), eh) : La.Table(_, Tn.Turns.homes(ts0)); k5), stay(Tn.Turns.homes(ts0), n, h, m, a, k6)))))))
+          (moved.good(lb, la, last.moved(n, h, m), kg), ((%Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, En.Last.homes(lb), En.Last.homes(la), eh) : La.Table(_, Tn.Turns.homes(ts0)); k5), stay(Tn.Turns.homes(ts0), n, h, m, a, k6)))))))
 
 def La.a_move_keeps_the_turns(n, h, m, ts, k):
   kept(ts, n, h, m, moved.alike(En.Engine.last(New(n, h, m)), En.Engine.last(Old(n, h)), last.moved(n, h, m)), k)

@@ -11,7 +11,7 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
-import ../../../Targets/Wasm/Link/proofs/num_sorted.bend as S
+import ../../../Targets/shared/proofs/label_sorted.bend as S
 import ../../../Targets/Wasm/Link/proofs/num_func.bend as F
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_mem.bend as Me

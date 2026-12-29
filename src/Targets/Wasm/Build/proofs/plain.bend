@@ -24,6 +24,7 @@ import ../../../../Compiler/Runtime/proofs/gc_num.bend as Gn
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
+import ../../../shared/label.bend as Slb
 import ../../Link/numbers.bend as Nb
 import ../../Link/proofs/object.bend as Oj
 import ../../Link/proofs/num_reg.bend as G
@@ -113,7 +114,7 @@ def linked.count(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Lk.Linked.count(Nb.Par
 
 # the program of rt and ps fits (plain_fits.bend)
 def program(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Nat, +q: Nat, +w: Nat, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool},
-  +lab: {Nat.is_le(Nat.mul(8n, Lb.Len(Lk.Labels.others(Lk.Linked.labels(Nb.Parts.linked(rt, ps))))), Nat.add(Nat.mul(8n, Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt))), Nat.add(56n, s))) == True{} : Bool},
+  +lab: {Nat.is_le(Nat.mul(8n, Lb.Len(Slb.Labels.others(Lk.Linked.labels(Nb.Parts.linked(rt, ps))))), Nat.add(Nat.mul(8n, Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt))), Nat.add(56n, s))) == True{} : Bool},
   +f1: {Nat.is_le(Sz.Load(ps), Nat.mul(64n, s)) == True{} : Bool}, +f2: {Nat.is_le(Nat.mul(2n, Sz.Count(ps)), s) == True{} : Bool}, +f4: {Nat.is_le(Na.Names(ps), Nat.mul(2n, s)) == True{} : Bool}, +f5: It.Lows(ps), +f6: Na.Defs(ps), +fk: {Nat.is_le(Sz.Large(Sz.Load(ps)), Nat.add(q, q)) == True{} : Bool},
   +r1: {Nat.is_le(Lk.Obj.count(rt), 255n) == True{} : Bool}, +r2: {Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), 127n) == True{} : Bool}, +r3: Pt.Lows(rt), +fr: {Nat.is_le(So.Bodies.room(Oj.Obj.bs(rt)), q) == True{} : Bool}, +ew: {w == Pt.Heads() : Nat}, +hw: {N.fits(16n, w) == True{} : Bool}, +wq: {Nat.is_le(w, q) == True{} : Bool}, +hq: {Nat.is_le(5000n, q) == True{} : Bool}, +hv: {Nat.is_le(Pf.More(Fo.Few(Sz.Count(ps)), Sz.Count(ps)), Nat.mul(144n, q)) == True{} : Bool}, +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool}) ->
   {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}:

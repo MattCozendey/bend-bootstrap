@@ -10,6 +10,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_order.bend as Or
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
@@ -96,24 +97,24 @@ def only.if(m: Maybe<&2, Wk.Seen<Ob.Obj>>) -> La.Unless(Bool.not(Maybe.is_some(&
     case None{}:
       Unit{}
 
-def only.one(+qs: List<&2, H.Item<Ob.Obj>>, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +h: Nt.Home, e: {hs == H.Items.table(Ob.Obj, qs) : Lk.Homes<Wk.Seen<Ob.Obj>>}) ->
+def only.one(+qs: List<&2, H.Item<Ob.Obj>>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +h: Nt.Home, e: {hs == H.Items.table(Ob.Obj, qs) : Hm.Homes<Wk.Seen<Ob.Obj>>}) ->
   La.Unless(Bool.not(Wk.Homes.has(Wk.Seen<Ob.Obj>, h, hs)), {Maybe.is_some(&2, Ob.Obj, G.Get(I.Reg(qs), h)) == True{} : Bool}):
-  %Equal.sym(Lk.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e) : La.Unless(Bool.not(Wk.Homes.has(Wk.Seen<Ob.Obj>, h, _)), {Maybe.is_some(&2, Ob.Obj, G.Get(I.Reg(qs), h)) == True{} : Bool})
-  %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, qs)), H.Items.find(Ob.Obj, qs, h), H.table.find(Ob.Obj, qs, h)) : La.Unless(Bool.not(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, _)), {Maybe.is_some(&2, Ob.Obj, G.Get(I.Reg(qs), h)) == True{} : Bool})
+  %Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e) : La.Unless(Bool.not(Wk.Homes.has(Wk.Seen<Ob.Obj>, h, _)), {Maybe.is_some(&2, Ob.Obj, G.Get(I.Reg(qs), h)) == True{} : Bool})
+  %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, qs)), H.Items.find(Ob.Obj, qs, h), H.table.find(Ob.Obj, qs, h)) : La.Unless(Bool.not(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, _)), {Maybe.is_some(&2, Ob.Obj, G.Get(I.Reg(qs), h)) == True{} : Bool})
   %Equal.sym(G.Obj(), G.Get(I.Reg(qs), h), Wk.Seen.obj(Ob.Obj, H.Items.find(Ob.Obj, qs, h)), I.get(qs, h)) : La.Unless(Bool.not(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, H.Items.find(Ob.Obj, qs, h))), {Maybe.is_some(&2, Ob.Obj, _) == True{} : Bool})
   only.if(H.Items.find(Ob.Obj, qs, h))
 
-def only.all(t: Nm.Trie<Wk.Seen<Ob.Obj>>, +s: Nt.Side, +qs: List<&2, H.Item<Ob.Obj>>, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +e: {hs == H.Items.table(Ob.Obj, qs) : Lk.Homes<Wk.Seen<Ob.Obj>>}) -> La.Only(t, s, hs, I.Reg(qs)):
+def only.all(t: Nm.Trie<Wk.Seen<Ob.Obj>>, +s: Nt.Side, +qs: List<&2, H.Item<Ob.Obj>>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +e: {hs == H.Items.table(Ob.Obj, qs) : Hm.Homes<Wk.Seen<Ob.Obj>>}) -> La.Only(t, s, hs, I.Reg(qs)):
   match t:
     case Nm.Trie.empty{}:
       Unit{}
     case Nm.Trie.node{_, +k, _, +lo, +hi}:
       (only.one(qs, hs, Nt.Home.def{s, k}, e), (only.all(lo, s, qs, hs, e), only.all(hi, s, qs, hs, e)))
 
-def table.of(hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +qs: List<&2, H.Item<Ob.Obj>>, +e: {hs == H.Items.table(Ob.Obj, qs) : Lk.Homes<Wk.Seen<Ob.Obj>>}) -> La.Table(hs, I.Reg(qs)):
+def table.of(hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +qs: List<&2, H.Item<Ob.Obj>>, +e: {hs == H.Items.table(Ob.Obj, qs) : Hm.Homes<Wk.Seen<Ob.Obj>>}) -> La.Table(hs, I.Reg(qs)):
   match hs:
-    case Lk.Homes{+cs, +vs, +ts}:
-      (only.all(cs, Nt.Side.call{}, qs, Lk.Homes{cs, vs, ts}, e), (only.all(vs, Nt.Side.value{}, qs, Lk.Homes{cs, vs, ts}, e), only.all(ts, Nt.Side.tree{}, qs, Lk.Homes{cs, vs, ts}, e)))
+    case Hm.Homes{+cs, +vs, +ts}:
+      (only.all(cs, Nt.Side.call{}, qs, Hm.Homes{cs, vs, ts}, e), (only.all(vs, Nt.Side.value{}, qs, Hm.Homes{cs, vs, ts}, e), only.all(ts, Nt.Side.tree{}, qs, Hm.Homes{cs, vs, ts}, e)))
 
 # Items by their homes
 # --------------------
@@ -252,7 +253,7 @@ def held.is(v: Wk.Seen<Ob.Obj>, +h: Nt.Home, +qs: List<&2, H.Item<Ob.Obj>>, +ss:
     case Wk.Seen{_, +k, Some{+p}}:
       (+w, (e, (b, l))) = x
       +e0 = {e : {H.Items.find(Ob.Obj, qs, p) == Some{w} : Maybe<&2, Wk.Seen<Ob.Obj>>}}
-      %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, p, H.Items.table(Ob.Obj, qs)), Some{w}, Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, p, H.Items.table(Ob.Obj, qs)), H.Items.find(Ob.Obj, qs, p), Some{w}, H.table.find(Ob.Obj, qs, p), e0)) : Boo.True(En.Seen.is_over(_, h, k))
+      %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, p, H.Items.table(Ob.Obj, qs)), Some{w}, Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, p, H.Items.table(Ob.Obj, qs)), H.Items.find(Ob.Obj, qs, p), Some{w}, H.table.find(Ob.Obj, qs, p), e0)) : Boo.True(En.Seen.is_over(_, h, k))
       over.of(w, h, k, T.names.at(Ob.Obj.homes(S.Seen.obj(Ob.Obj, w), Nil{}), S.Seen.obj(Ob.Obj, w), h, object.names(f, ds, p, S.Seen.obj(Ob.Obj, w), object.at(qs, p, w, ss, g => La.Object(f, ds, g), ok, e0)), b), l)
     case Wk.Seen{_, _, None{}}:
       in.start(ss, h, x)
@@ -264,11 +265,11 @@ def reached.one(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +h: Nt.Home, +o: Ob.Obj, +qs: Lis
   +em: {H.Items.find(Ob.Obj, qs, h) == m : Maybe<&2, Wk.Seen<Ob.Obj>>}, +eo: {Wk.Seen.obj(Ob.Obj, m) == Some{o} : G.Obj()}, +rest: G.Reg(), more: La.Reached(rest, I.Reg(qs), H.Items.table(Ob.Obj, qs), ss, f, ds)) -> La.Reached(Con{Nb.Part{h, o}, rest}, I.Reg(qs), H.Items.table(Ob.Obj, qs), ss, f, ds):
   match m:
     case Some{+v}:
-      +t = {Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, qs)), H.Items.find(Ob.Obj, qs, h), Some{v}, H.table.find(Ob.Obj, qs, h), em) : {Lk.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, qs)) == Some{v} : Maybe<&2, Wk.Seen<Ob.Obj>>}}
+      +t = {Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, qs)), H.Items.find(Ob.Obj, qs, h), Some{v}, H.table.find(Ob.Obj, qs, h), em) : {Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, qs)) == Some{v} : Maybe<&2, Wk.Seen<Ob.Obj>>}}
       +vo = {obj.inj(S.Seen.obj(Ob.Obj, v), o, Equal.trans(G.Obj(), Some{S.Seen.obj(Ob.Obj, v)}, Wk.Seen.obj(Ob.Obj, Some{v}), Some{o}, I.obj.some(v), eo)) : {S.Seen.obj(Ob.Obj, v) == o : Ob.Obj}}
       ((%vo : {La.Object(f, ds, h) == Some{_} : G.Obj()}; object.at(qs, h, v, ss, g => La.Object(f, ds, g), ok, em)),
-        ((%Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, qs)), Some{v}, t) : {Wk.Seen.obj(Ob.Obj, _) == Some{o} : G.Obj()}; eo),
-          ((%Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, qs)), Some{v}, t) : {En.Seen.is_held(_, h, H.Items.table(Ob.Obj, qs), ss) == True{} : Bool}; held.is(v, h, qs, ss, f, ds, ok, held.at(qs, h, v, ss, g => La.Object(f, ds, g), ok, em))),
+        ((%Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, qs)), Some{v}, t) : {Wk.Seen.obj(Ob.Obj, _) == Some{o} : G.Obj()}; eo),
+          ((%Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, qs)), Some{v}, t) : {En.Seen.is_held(_, h, H.Items.table(Ob.Obj, qs), ss) == True{} : Bool}; held.is(v, h, qs, ss, f, ds, ok, held.at(qs, h, v, ss, g => La.Object(f, ds, g), ok, em))),
             ((%vo : La.There(Ob.Obj.homes(_, Nil{}), I.Reg(qs), f, ds); there.all(Ob.Obj.homes(S.Seen.obj(Ob.Obj, v), Nil{}), qs, f, ds, closed.at(qs, qs, h, v, g => La.Object(f, ds, g), cl, em))), more))))
     case None{}:
       no.obj(La.Reached(Con{Nb.Part{h, o}, rest}, I.Reg(qs), H.Items.table(Ob.Obj, qs), ss, f, ds), o, eo)
@@ -286,19 +287,19 @@ def reached.all(gs: G.Reg(), +qs: List<&2, H.Item<Ob.Obj>>, +ss: List<&2, Nt.Hom
 # The program
 # -----------
 
-def edits.are(+ts: List<&2, Nt.Home>, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +qs: List<&2, H.Item<Ob.Obj>>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, ok: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, obj), e1: {hs == H.Items.table(Ob.Obj, qs) : Lk.Homes<Wk.Seen<Ob.Obj>>}, e3: {ts == H.Items.homes(Ob.Obj, qs) : List<&2, Nt.Home>}) ->
+def edits.are(+ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +qs: List<&2, H.Item<Ob.Obj>>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, ok: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, obj), e1: {hs == H.Items.table(Ob.Obj, qs) : Hm.Homes<Wk.Seen<Ob.Obj>>}, e3: {ts == H.Items.homes(Ob.Obj, qs) : List<&2, Nt.Home>}) ->
   {Bui.Edits.new(ts, hs, Nil{}) == Nb.Parts.edits(Wb.Items.parts(qs, Nil{})) : List<&2, Lk.Edit>}:
-  %Equal.sym(Lk.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e1) : {Bui.Edits.new(ts, _, Nil{}) == Nb.Parts.edits(Wb.Items.parts(qs, Nil{})) : List<&2, Lk.Edit>}
+  %Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e1) : {Bui.Edits.new(ts, _, Nil{}) == Nb.Parts.edits(Wb.Items.parts(qs, Nil{})) : List<&2, Lk.Edit>}
   %Equal.sym(List<&2, Nt.Home>, ts, H.Items.homes(Ob.Obj, qs), e3) : {Bui.Edits.new(_, H.Items.table(Ob.Obj, qs), Nil{}) == Nb.Parts.edits(Wb.Items.parts(qs, Nil{})) : List<&2, Lk.Edit>}
   Wb.edits.all(qs, Swb.found.all(Ob.Obj, Bui.Obj.homes, qs, ss, obj, ok))
 
-def found.of(+ts: List<&2, Nt.Home>, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +qs: List<&2, H.Item<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, +ok: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => La.Object(f, ds, g)), cs: S.Covers(Ob.Obj, ss, Nil{}, Nil{}, qs, g => La.Object(f, ds, g)),
-  cl: S.Closed(Ob.Obj, Bui.Obj.homes, qs, Nil{}, Nil{}, qs, g => La.Object(f, ds, g)), +e1: {hs == H.Items.table(Ob.Obj, qs) : Lk.Homes<Wk.Seen<Ob.Obj>>}, e3: {ts == H.Items.homes(Ob.Obj, qs) : List<&2, Nt.Home>}) ->
+def found.of(+ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +qs: List<&2, H.Item<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, +ok: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => La.Object(f, ds, g)), cs: S.Covers(Ob.Obj, ss, Nil{}, Nil{}, qs, g => La.Object(f, ds, g)),
+  cl: S.Closed(Ob.Obj, Bui.Obj.homes, qs, Nil{}, Nil{}, qs, g => La.Object(f, ds, g)), +e1: {hs == H.Items.table(Ob.Obj, qs) : Hm.Homes<Wk.Seen<Ob.Obj>>}, e3: {ts == H.Items.homes(Ob.Obj, qs) : List<&2, Nt.Home>}) ->
   K.P2(E.Fair(Bui.Edits.new(ts, hs, Nil{}), Nil{}), K.P2({G.Reg.edits(Bui.Edits.new(ts, hs, Nil{}), Nil{}) == I.Reg(qs) : G.Reg()}, La.Program(I.Reg(qs), hs, ss, f, ds))):
   %Equal.sym(List<&2, Lk.Edit>, Bui.Edits.new(ts, hs, Nil{}), Nb.Parts.edits(Wb.Items.parts(qs, Nil{})), edits.are(ts, hs, qs, ss, g => La.Object(f, ds, g), ok, e1, e3)) :
     K.P2(E.Fair(_, Nil{}), K.P2({G.Reg.edits(_, Nil{}) == I.Reg(qs) : G.Reg()}, La.Program(I.Reg(qs), hs, ss, f, ds)))
   (I.fair(qs, ss, g => La.Object(f, ds, g), ok), (I.reg.edits(qs, Nil{}), (I.reg.is(qs), (table.of(hs, qs, e1), (there.all(ss, qs, f, ds, cs),
-    (%Equal.sym(Lk.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e1) : La.Reached(I.Reg(qs), I.Reg(qs), _, ss, f, ds); reached.all(I.Reg(qs), qs, ss, f, ds, ok, cl, I.gets(qs))))))))
+    (%Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e1) : La.Reached(I.Reg(qs), I.Reg(qs), _, ss, f, ds); reached.all(I.Reg(qs), qs, ss, f, ds, ok, cl, I.gets(qs))))))))
 
 # FACT: the edits of a walk with the items qs are fair, they give the program of qs, and this
 # is the program of the book ds

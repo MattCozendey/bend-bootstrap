@@ -9,10 +9,12 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
+import ../../../Targets/shared/label.bend as Lb
 import ./one_facts.bend as Fa
 import ./one_bytes.bend as On
 
-def names.size(full: Bool, s: Lk.Sum, +rt: Ob.Obj, +n: Nat, +t: Lk.Pages, +ms1: Lk.Homes<Lk.Member>, +ls1: Lk.Labels, +ms2: Lk.Homes<Lk.Member>, +ls2: Lk.Labels, +q: Fa.Twins(Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t})) -> {Lk.Sum.names(full, s, Lk.Linked{rt, ms1, ls1, n, t}) == Lk.Sum.names(full, s, Lk.Linked{rt, ms2, ls2, n, t}) : Nat}:
+def names.size(full: Bool, s: Lk.Sum, +rt: Ob.Obj, +n: Nat, +t: Lk.Pages, +ms1: Hm.Homes<Lk.Member>, +ls1: Lb.Labels, +ms2: Hm.Homes<Lk.Member>, +ls2: Lb.Labels, +q: Fa.Twins(Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t})) -> {Lk.Sum.names(full, s, Lk.Linked{rt, ms1, ls1, n, t}) == Lk.Sum.names(full, s, Lk.Linked{rt, ms2, ls2, n, t}) : Nat}:
   match full s:
     case True{} Lk.Sum{_, _, _, _, _, _, _}:
       {==}
@@ -20,7 +22,7 @@ def names.size(full: Bool, s: Lk.Sum, +rt: Ob.Obj, +n: Nat, +t: Lk.Pages, +ms1: 
       On.sizes.is(Lk.Linked.tail(Lk.Linked{rt, ms1, ls1, n, t}), Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t}, q)
 
 # FACT: the sizes of all sections
-def total.is(+rt: Ob.Obj, +n: Nat, +t: Lk.Pages, +ms1: Lk.Homes<Lk.Member>, +ls1: Lk.Labels, +ms2: Lk.Homes<Lk.Member>, +ls2: Lk.Labels, +q: Fa.Twins(Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t})) -> {Lk.Linked.total(Lk.Linked{rt, ms1, ls1, n, t}) == Lk.Linked.total(Lk.Linked{rt, ms2, ls2, n, t}) : Lk.Total}:
+def total.is(+rt: Ob.Obj, +n: Nat, +t: Lk.Pages, +ms1: Hm.Homes<Lk.Member>, +ls1: Lb.Labels, +ms2: Hm.Homes<Lk.Member>, +ls2: Lb.Labels, +q: Fa.Twins(Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t})) -> {Lk.Linked.total(Lk.Linked{rt, ms1, ls1, n, t}) == Lk.Linked.total(Lk.Linked{rt, ms2, ls2, n, t}) : Lk.Total}:
   +ss = Lk.Runtime.slots(rt)
   +s = Lk.Linked.defs(Lk.Linked{rt, ms1, ls1, n, t})
   %names.size(Lk.Sum.is_full(s), s, rt, n, t, ms1, ls1, ms2, ls2, q) : {Lk.Linked.total(Lk.Linked{rt, ms1, ls1, n, t}) == Lk.Total{Lk.Sum.add(Lk.Slots.sum(ss, 0), s), Nat.add(Lk.Slots.short.size(ss, 0, ms2), _)} : Lk.Total}
@@ -28,13 +30,13 @@ def total.is(+rt: Ob.Obj, +n: Nat, +t: Lk.Pages, +ms1: Lk.Homes<Lk.Member>, +ls1
   {==}
 
 # FACT: whether they fit into a module
-def fits.is(+rt: Ob.Obj, +n: Nat, +t: Lk.Pages, +ms1: Lk.Homes<Lk.Member>, +ls1: Lk.Labels, +ms2: Lk.Homes<Lk.Member>, +ls2: Lk.Labels, +q: Fa.Twins(Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t})) -> {Lk.Linked.fits(Lk.Linked{rt, ms1, ls1, n, t}) == Lk.Linked.fits(Lk.Linked{rt, ms2, ls2, n, t}) : Bool}:
-  %total.is(rt, n, t, ms1, ls1, ms2, ls2, q) : {Lk.Linked.fits(Lk.Linked{rt, ms1, ls1, n, t}) == Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, n)), Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.size(Lk.Linked{rt, ms1, ls1, n, t}))), Bool.and(Nt.Nat.fits(Lk.Nat.twice(11n, U32.to_nat(Lk.Linked.width(Lk.Linked{rt, ms1, ls1, n, t})))), Bool.and(Nt.Nat.fits(Lk.Nat.twice(9n, List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Linked.labels(Lk.Linked{rt, ms2, ls2, n, t}))))), Lk.Total.fits(_))))) : Bool}
+def fits.is(+rt: Ob.Obj, +n: Nat, +t: Lk.Pages, +ms1: Hm.Homes<Lk.Member>, +ls1: Lb.Labels, +ms2: Hm.Homes<Lk.Member>, +ls2: Lb.Labels, +q: Fa.Twins(Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t})) -> {Lk.Linked.fits(Lk.Linked{rt, ms1, ls1, n, t}) == Lk.Linked.fits(Lk.Linked{rt, ms2, ls2, n, t}) : Bool}:
+  %total.is(rt, n, t, ms1, ls1, ms2, ls2, q) : {Lk.Linked.fits(Lk.Linked{rt, ms1, ls1, n, t}) == Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, n)), Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.size(Lk.Linked{rt, ms1, ls1, n, t}))), Bool.and(Nt.Nat.fits(Lk.Nat.twice(11n, U32.to_nat(Lk.Linked.width(Lk.Linked{rt, ms1, ls1, n, t})))), Bool.and(Nt.Nat.fits(Lk.Nat.twice(9n, List.length(&2, List<&2, Word(8n)>, Lb.Labels.others(Lk.Linked.labels(Lk.Linked{rt, ms2, ls2, n, t}))))), Lk.Total.fits(_))))) : Bool}
   %Fa.twins.others(Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t}, q) : {Lk.Linked.fits(Lk.Linked{rt, ms1, ls1, n, t}) == Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, n)), Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.size(Lk.Linked{rt, ms1, ls1, n, t}))), Bool.and(Nt.Nat.fits(Lk.Nat.twice(11n, U32.to_nat(Lk.Linked.width(Lk.Linked{rt, ms1, ls1, n, t})))), Bool.and(Nt.Nat.fits(Lk.Nat.twice(9n, List.length(&2, List<&2, Word(8n)>, _))), Lk.Total.fits(Lk.Linked.total(Lk.Linked{rt, ms1, ls1, n, t})))))) : Bool}
   {==}
 
 # Module.of, opened here alone: its heads have a long normal form
-def of.open(+size: Nat, +tz: Nat, +es: Nat, +m0: U32, +top: U32, +c0: U32, +c1: Nat, +w: Nat, +z: Nat, +a: Nat, +k: Nat, +ps: List<&2, Lk.Part>, +names: Lk.Naming, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows) ->
+def of.open(+size: Nat, +tz: Nat, +es: Nat, +m0: U32, +top: U32, +c0: U32, +c1: Nat, +w: Nat, +z: Nat, +a: Nat, +k: Nat, +ps: List<&2, Lk.Part>, +names: Lk.Naming, +ts: Hm.Homes<Ob.Rows>, +t0: Ob.Rows) ->
   {List.append(&2, Word(8n), Lk.Head.start(top, z, tz), Lk.Parts.types(ps, List.append(&2, Word(8n), Lk.Head.table(z, a, es), Lk.Parts.entries(ps, List.append(&2, Word(8n), Lk.Head.code(z, size), Lk.Parts.code(ps, ts, t0, List.append(&2, Word(8n), Lk.Head.names(k, w), Lk.Parts.names(ps, names, Nil{})))))))) ==
     Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, c0, c1}, w}, z, a, k, ps, names, ts, t0) : List<&2, Word(8n)>}:
   K.heads.eq(Word(8n), List.append(&2, Word(8n), Lk.Head.start(top, z, tz), Lk.Parts.types(ps, List.append(&2, Word(8n), Lk.Head.table(z, a, es), Lk.Parts.entries(ps, List.append(&2, Word(8n), Lk.Head.code(z, size), Lk.Parts.code(ps, ts, t0, List.append(&2, Word(8n), Lk.Head.names(k, w), Lk.Parts.names(ps, names, Nil{})))))))), Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, c0, c1}, w}, z, a, k, ps, names, ts, t0), {==})
@@ -53,7 +55,7 @@ def of.is(x: Lk.Total, +z: Nat, +a: Nat, +k: Nat, +ps: List<&2, Lk.Part>, +full:
       {==}
 
 # FACT: their bytes
-def bytes.is(+rt: Ob.Obj, +n: Nat, +t: Lk.Pages, +ms1: Lk.Homes<Lk.Member>, +ls1: Lk.Labels, +ms2: Lk.Homes<Lk.Member>, +ls2: Lk.Labels, +q: Fa.Twins(Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t})) -> {Lk.Linked.bytes(Lk.Linked{rt, ms1, ls1, n, t}) == Lk.Linked.bytes(Lk.Linked{rt, ms2, ls2, n, t}) : On.Bs()}:
+def bytes.is(+rt: Ob.Obj, +n: Nat, +t: Lk.Pages, +ms1: Hm.Homes<Lk.Member>, +ls1: Lb.Labels, +ms2: Hm.Homes<Lk.Member>, +ls2: Lb.Labels, +q: Fa.Twins(Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t})) -> {Lk.Linked.bytes(Lk.Linked{rt, ms1, ls1, n, t}) == Lk.Linked.bytes(Lk.Linked{rt, ms2, ls2, n, t}) : On.Bs()}:
   +ps = Lk.Linked.parts(Lk.Linked{rt, ms1, ls1, n, t})
   +full = Lk.Linked.is_full(Lk.Linked{rt, ms1, ls1, n, t})
   %total.is(rt, n, t, ms1, ls1, ms2, ls2, q) : {Lk.Linked.bytes(Lk.Linked{rt, ms1, ls1, n, t}) == Lk.Module.of(_, Lk.Linked.size(Lk.Linked{rt, ms1, ls1, n, t}), Lk.Linked.alloc(Lk.Linked{rt, ms1, ls1, n, t}), Lk.Linked.funcs(Lk.Linked{rt, ms1, ls1, n, t}), ps, Lk.Naming.if(full, ms2), Lk.Homes.rows(ms2, Lk.Linked{rt, ms2, ls2, n, t}), Lk.Linked.rows(rt, Lk.Linked{rt, ms2, ls2, n, t})) : On.Bs()}
@@ -66,7 +68,7 @@ def module.if(b: Bool, -l: Lk.Linked, -m: Lk.Linked, e: {Lk.Linked.bytes(l) == L
     case False{}:
       {==}
 
-def same.is(+rt: Ob.Obj, +n: Nat, +t: Lk.Pages, +ms1: Lk.Homes<Lk.Member>, +ls1: Lk.Labels, +ms2: Lk.Homes<Lk.Member>, +ls2: Lk.Labels, +q: Fa.Twins(Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t})) -> {Lk.Linked.module(Lk.Linked{rt, ms1, ls1, n, t}) == Lk.Linked.module(Lk.Linked{rt, ms2, ls2, n, t}) : Maybe<&2, On.Bs()>}:
+def same.is(+rt: Ob.Obj, +n: Nat, +t: Lk.Pages, +ms1: Hm.Homes<Lk.Member>, +ls1: Lb.Labels, +ms2: Hm.Homes<Lk.Member>, +ls2: Lb.Labels, +q: Fa.Twins(Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t})) -> {Lk.Linked.module(Lk.Linked{rt, ms1, ls1, n, t}) == Lk.Linked.module(Lk.Linked{rt, ms2, ls2, n, t}) : Maybe<&2, On.Bs()>}:
   %fits.is(rt, n, t, ms1, ls1, ms2, ls2, q) : {Lk.Linked.module(Lk.Linked{rt, ms1, ls1, n, t}) == Lk.Linked.module.if(_, Lk.Linked{rt, ms2, ls2, n, t}) : Maybe<&2, On.Bs()>}
   module.if(Lk.Linked.fits(Lk.Linked{rt, ms1, ls1, n, t}), Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t}, bytes.is(rt, n, t, ms1, ls1, ms2, ls2, q))
 

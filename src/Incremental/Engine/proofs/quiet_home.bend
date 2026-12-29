@@ -10,13 +10,15 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
+import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_mem.bend as Me
 import ../../../Targets/Wasm/Link/proofs/num_old.bend as Ol
-import ../../../Targets/Wasm/Link/proofs/num_labels.bend as L
+import ../../../Targets/shared/proofs/label_cells.bend as L
 import ../../../Targets/Wasm/Link/proofs/num_state.bend as Sa
 import ../../../Targets/Wasm/Link/proofs/num_again.bend as Ag
 import ../../../Targets/Wasm/Link/proofs/fn_laws.bend as Fl
@@ -50,7 +52,7 @@ def Yes(b: Bool) -> Data:
 
 # the homes that go out in the step from o to l
 def Hs(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Lk.Edit>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Q.Homes()) -> Q.Homes():
-  En.Step.homes.if(Nat.is_eq(Lk.Linked.count(o), 0n), Se.Names.same(Lk.Labels.others(Lk.Linked.labels(o)), Lk.Labels.others(Lk.Linked.labels(l))), l, es, ps, us, os)
+  En.Step.homes.if(Nat.is_eq(Lk.Linked.count(o), 0n), Se.Names.same(Lb.Labels.others(Lk.Linked.labels(o)), Lb.Labels.others(Lk.Linked.labels(l))), l, es, ps, us, os)
 
 def con.homes(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Lk.Edit>, +ps: List<&2, Lk.Put>, +cs: Lk.Changes, +us: Tn.Users(), +os: Q.Homes()) -> {Hs(o, Lk.Step.linked(Lk.Step{o, l, es, ps, cs}), es, ps, us, os) == En.Step.homes(Lk.Step{o, l, es, ps, cs}, us, os) : Q.Homes()}:
   {==}
@@ -154,8 +156,8 @@ def kept.of(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(
     (%Equal.sym(Q.Homes(), Hs(Tn.Turns.linked(Con{u, ts}), Tn.Turns.linked(Con{t, Con{u, ts}}), Tn.Turn.edits(t), Qn.Puts(deep, t, Con{u, ts}), Tn.Turn.users(t), Tn.Turn.odd(t)), T.Hs(t, Con{u, ts}), homes.is(deep, t, Con{u, ts}, Qn.kept.goes(deep, t, Con{u, ts}, kp))) :
        {En.Homes.are_in(_, Nt.Home.def{s, k}) == False{} : Bool}; out))
 
-def member.is(+l: Lk.Linked, +s: Nt.Side, +k: Name(), +v: Nat, +b: Ob.Body, e: K.P2({Fn.At(Fn.Code.bodies(Lk.Member.code(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l)), l)), v) == Some{b} : Maybe<&2, Ob.Body>},
-  {Lk.Numbers.at(Fn.Code.numbers(Lk.Member.code(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l)), l)), v) == Ob.Fns.at(Lk.Member.fns(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l))), v) : U32})) -> Fn.Is(l, Nt.Home.def{s, k}, v, b):
+def member.is(+l: Lk.Linked, +s: Nt.Side, +k: Name(), +v: Nat, +b: Ob.Body, e: K.P2({Fn.At(Fn.Code.bodies(Lk.Member.code(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l)), l)), v) == Some{b} : Maybe<&2, Ob.Body>},
+  {Lk.Numbers.at(Fn.Code.numbers(Lk.Member.code(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l)), l)), v) == Ob.Fns.at(Lk.Member.fns(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l))), v) : U32})) -> Fn.Is(l, Nt.Home.def{s, k}, v, b):
   (a, _) = e
   a
 
@@ -163,7 +165,7 @@ def member.is(+l: Lk.Linked, +s: Nt.Side, +k: Name(), +v: Nat, +b: Ob.Body, e: K
 def old.is(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Qc.Given(deep, t, u, ts, s, k, o), +v: Nat, +b: Ob.Body, f: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), v) == Some{b} : Maybe<&2, Ob.Body>}) -> Fn.Is(Qc.Old(u, ts), Nt.Home.def{s, k}, v, b):
   +h = {Nt.Home.def{s, k} : Nt.Home}
   +l = Qc.Old(u, ts)
-  +m = Lk.Homes.get(Lk.Member, h, Lk.Linked.members(l))
+  +m = Hm.Homes.get(Lk.Member, h, Lk.Linked.members(l))
   +r = Gd.right.before(t, Con{u, ts}, Qc.g.right(deep, t, u, ts, s, k, o, g))
   member.is(l, s, k, v, b, Sl.member.of(m, l, o, v, b, Ob.Fns.at(Lk.Member.fns(m), v),
     Equal.trans(G.Obj(), Me.Its(Lk.Linked.members(l), h), G.Get(Tn.Turns.homes(Con{u, ts}), h), Some{o}, La.the_turns_objects(u, ts, Gd.comes(u, ts, r), h, {==}), Qc.g.old(deep, t, u, ts, s, k, o, g)), f, {==}))

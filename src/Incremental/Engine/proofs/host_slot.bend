@@ -10,6 +10,7 @@ import Base
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_func.bend as F
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
@@ -145,7 +146,7 @@ def def.runs(h: Nt.Home, +t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(dee
       +l = Tn.Turns.linked(Con{t, ts})
       +h0 = {Nt.Home.def{s, k} : Nt.Home}
       +ok = Gd.good.of(t, ts, deep, ed, r)
-      member.of(Lk.Homes.get(Lk.Member, h0, Lk.Linked.members(l)), l, o, u, b, N.U(Nat.add(N.Len(First(l)), j)), Equal.trans(G.Obj(), Me.Its(Lk.Linked.members(l), h0), G.Get(Tn.Turns.homes(Con{t, ts}), h0), Some{o}, Lw.the_turns_objects(t, ts, Gd.comes(t, ts, r), h0, {==}), e), fn,
+      member.of(Hm.Homes.get(Lk.Member, h0, Lk.Linked.members(l)), l, o, u, b, N.U(Nat.add(N.Len(First(l)), j)), Equal.trans(G.Obj(), Me.Its(Lk.Linked.members(l), h0), G.Get(Tn.Turns.homes(Con{t, ts}), h0), Some{o}, Lw.the_turns_objects(t, ts, Gd.comes(t, ts, r), h0, {==}), e), fn,
         Equal.trans(U32, Nb.Num.fn(l, h0, u), Maybe.default(&2, U32, Sa.Parts.where(W.All(deep, l), F.Fn(h0, u, b)), 0), N.U(Nat.add(N.Len(First(l)), j)),
           Gd.number.of(t, ts, deep, ed, r, h0, {==}, u, b, Fl.number.small(deep, l, Tn.Turns.homes(Con{t, ts}), h0, o, u, b, Gd.g.fits(deep, l, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), ok), Gd.g.paged(deep, l, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), ok), e, fn)), default.some(Sa.Parts.where(W.All(deep, l), F.Fn(h0, u, b)), N.U(Nat.add(N.Len(First(l)), j)), w)))
 

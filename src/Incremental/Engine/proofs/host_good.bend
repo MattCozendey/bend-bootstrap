@@ -8,6 +8,7 @@ import Base
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_func.bend as F
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
@@ -177,7 +178,7 @@ def Obj.is(+l: Lk.Linked, +g: G.Reg(), +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Dat
   Sigma<&2, &2, Ob.Obj, o => K.P2({G.Get(g, h) == Some{o} : G.Obj()}, K.P2({List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>},
     K.P2({Fn.Num(l, h, u) == Nb.Num.fn(l, h, u) : U32}, {Fn.Code.rows(Lk.Home.code(h, l)) == Lk.Linked.rows(o, l) : Ob.Rows})))>
 
-def obj.of(+l: Lk.Linked, +g: G.Reg(), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, e: {Me.Its(Lk.Linked.members(l), Nt.Home.def{s, k}) == G.Get(g, Nt.Home.def{s, k}) : G.Obj()}, m: Mem(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l)), l, u, b)) -> Obj.is(l, g, Nt.Home.def{s, k}, u, b):
+def obj.of(+l: Lk.Linked, +g: G.Reg(), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, e: {Me.Its(Lk.Linked.members(l), Nt.Home.def{s, k}) == G.Get(g, Nt.Home.def{s, k}) : G.Obj()}, m: Mem(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l)), l, u, b)) -> Obj.is(l, g, Nt.Home.def{s, k}, u, b):
   match m:
     case Tuple{+o, Tuple{a, w}}:
       (o, (Equal.trans(G.Obj(), G.Get(g, Nt.Home.def{s, k}), Me.Its(Lk.Linked.members(l), Nt.Home.def{s, k}), Some{o}, Equal.sym(G.Obj(), Me.Its(Lk.Linked.members(l), Nt.Home.def{s, k}), G.Get(g, Nt.Home.def{s, k}), e), a), w))
@@ -185,7 +186,7 @@ def obj.of(+l: Lk.Linked, +g: G.Reg(), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: 
 # FACT: what a function of a home in the program is
 def its.obj(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, e: Fn.Is(Tn.Turns.linked(Con{t, ts}), Nt.Home.def{s, k}, u, b)) -> Obj.is(Tn.Turns.linked(Con{t, ts}), Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}, u, b):
   +l = Tn.Turns.linked(Con{t, ts})
-  obj.of(l, Tn.Turns.homes(Con{t, ts}), s, k, u, b, Lw.the_turns_objects(t, ts, comes(t, ts, r), Nt.Home.def{s, k}, {==}), member(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l)), l, u, b, e))
+  obj.of(l, Tn.Turns.homes(Con{t, ts}), s, k, u, b, Lw.the_turns_objects(t, ts, comes(t, ts, r), Nt.Home.def{s, k}, {==}), member(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l)), l, u, b, e))
 
 def FnAt(+deep: Nat, +l: Lk.Linked, +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
   {M.At(Slots(deep, l), U32.to_nat(Fn.Num(l, h, u))) == M.Fun(h, u, b) : Maybe<&2, Nb.Slot>}

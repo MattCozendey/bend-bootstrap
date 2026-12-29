@@ -13,6 +13,7 @@ import ../../../Compiler/Select/impl.bend as Sl
 import ../../../Compiler/Runtime/impl.bend as Rt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
@@ -70,7 +71,7 @@ def object.sized(+f: Nat, +ds: List<&2, Bk.Def>, h: Nt.Home, +o: Ob.Obj, e: {La.
     case Nt.Home.rt{}:
       K.none.some(Ob.Obj, Sz.Obj.sized(o), o, e)
 
-def reached.sized(gs: G.Reg(), +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Reached(gs, g, t, ss, f, ds)) -> Sz.Reg.sized(gs):
+def reached.sized(gs: G.Reg(), +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Reached(gs, g, t, ss, f, ds)) -> Sz.Reg.sized(gs):
   match gs:
     case Nil{}:
       Unit{}
@@ -81,7 +82,7 @@ def reached.sized(gs: G.Reg(), +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: 
       (_, r) = y
       (object.sized(f, ds, i, o, a), reached.sized(rest, g, t, ss, f, ds, r))
 
-def program.sized(+g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Program(g, t, ss, f, ds)) -> Sz.Reg.sized(g):
+def program.sized(+g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Program(g, t, ss, f, ds)) -> Sz.Reg.sized(g):
   (_, x) = h
   (_, y) = x
   (_, r) = y

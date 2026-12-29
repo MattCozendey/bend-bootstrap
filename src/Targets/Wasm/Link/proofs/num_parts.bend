@@ -14,6 +14,7 @@ import ../../../../Shared/proofs/sums.bend as Su
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../impl.bend as Lk
+import ../../../shared/homes.bend as Hm
 import ../numbers.bend as Nb
 import ./num_tree.bend as R
 import ./num_cells.bend as C
@@ -143,7 +144,7 @@ def short.size(ps: Ps(), +n: Nat, +l: Lk.Linked, c: Chain(ps, n), o: Owned(ps)) 
       L.short.size(ss, n, Nb.Parts.slots(rest), l, os)
 
 # FACT
-def code(ps: Ps(), +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows, +r: B.Bs(), h: Each(ps, ss => C.Slots.All(ss, f => L.Rows(rt, qs, l, ts, t0, f)))) ->
+def code(ps: Ps(), +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +ts: Hm.Homes<Ob.Rows>, +t0: Ob.Rows, +r: B.Bs(), h: Each(ps, ss => C.Slots.All(ss, f => L.Rows(rt, qs, l, ts, t0, f)))) ->
   {Lk.Parts.code(ps, ts, t0, r) == Nb.Slots.code(Nb.Parts.slots(ps), rt, qs, l, r) : B.Bs()}:
   match ps:
     case Nil{}:

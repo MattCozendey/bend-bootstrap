@@ -7,6 +7,7 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
+import ../../../shared/label.bend as Lb
 import ../../../shared/proofs/label_sorted.bend as S
 import ./num_func.bend as F
 import ./num_edit.bend as E
@@ -17,7 +18,7 @@ def Fs.is(fs: F.Fns()) -> Data:
   S.Is(~Lk.Func, ~Lk.Func.cmp, fs)
 
 def Fs.find(fs: F.Fns(), +z: Lk.Func) -> E.One():
-  Lk.Sorted.find(~Lk.Func, ~Lk.Func.cmp, fs, z)
+  Lb.Sorted.find(~Lk.Func, ~Lk.Func.cmp, fs, z)
 
 # One page
 # --------
@@ -48,14 +49,14 @@ def edit.find(cs: List<&2, Lk.Change>, +fs: F.Fns(), +z: Lk.Func, +h: Fs.is(fs))
     case Nil{}:
       {==}
     case Con{Lk.Change.set{+f}, +rest}:
-      %edit.find(rest, fs, z, h) : {Fs.find(Lk.Sorted.set(~Lk.Func, ~Lk.Func.cmp, Lk.Funcs.edit(rest, fs), f), z) == S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, _) : E.One()}
+      %edit.find(rest, fs, z, h) : {Fs.find(Lb.Sorted.set(~Lk.Func, ~Lk.Func.cmp, Lk.Funcs.edit(rest, fs), f), z) == S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, _) : E.One()}
       S.set.find(~Lk.Func, ~Lk.Func.cmp, ~F.flip, ~F.trans, ~F.same, Lk.Funcs.edit(rest, fs), f, z)
     case Con{Lk.Change.cut{+f}, +rest}:
-      %edit.find(rest, fs, z, h) : {Fs.find(Lk.Sorted.cut(~Lk.Func, ~Lk.Func.cmp, Lk.Funcs.edit(rest, fs), f), z) == S.At(Lk.Func, Lk.Func.cmp(z, f), None{}, _) : E.One()}
+      %edit.find(rest, fs, z, h) : {Fs.find(Lb.Sorted.cut(~Lk.Func, ~Lk.Func.cmp, Lk.Funcs.edit(rest, fs), f), z) == S.At(Lk.Func, Lk.Func.cmp(z, f), None{}, _) : E.One()}
       S.cut.find(~Lk.Func, ~Lk.Func.cmp, ~F.flip, ~F.trans, ~F.same, Lk.Funcs.edit(rest, fs), f, z, edit.is(rest, fs, h))
 
 def set.all.if(c: Cmp, +f: Lk.Func, +y: Lk.Func, +rest: F.Fns(), +more: F.Fns(), -p: Lk.Func -> Data, hf: p(f), hy: p(y), hr: S.All(Lk.Func, rest, p), hm: S.All(Lk.Func, more, p)) ->
-  S.All(Lk.Func, Lk.Sorted.set.if(Lk.Func, c, f, y, rest, u => more), p):
+  S.All(Lk.Func, Lb.Sorted.set.if(Lk.Func, c, f, y, rest, u => more), p):
   match c:
     case LT{}:
       (hf, (hy, hr))
@@ -65,7 +66,7 @@ def set.all.if(c: Cmp, +f: Lk.Func, +y: Lk.Func, +rest: F.Fns(), +more: F.Fns(),
       (hy, hm)
 
 def cut.all.if(c: Cmp, +y: Lk.Func, +rest: F.Fns(), +more: F.Fns(), -p: Lk.Func -> Data, hy: p(y), hr: S.All(Lk.Func, rest, p), hm: S.All(Lk.Func, more, p)) ->
-  S.All(Lk.Func, Lk.Sorted.cut.if(Lk.Func, c, y, rest, u => more), p):
+  S.All(Lk.Func, Lb.Sorted.cut.if(Lk.Func, c, y, rest, u => more), p):
   match c:
     case LT{}:
       (hy, hr)
@@ -75,21 +76,21 @@ def cut.all.if(c: Cmp, +y: Lk.Func, +rest: F.Fns(), +more: F.Fns(), -p: Lk.Func 
       (hy, hm)
 
 # what holds of f and of each of xs
-def set.all(xs: F.Fns(), +f: Lk.Func, -p: Lk.Func -> Data, +hf: p(f), h: S.All(Lk.Func, xs, p)) -> S.All(Lk.Func, Lk.Sorted.set(~Lk.Func, ~Lk.Func.cmp, xs, f), p):
+def set.all(xs: F.Fns(), +f: Lk.Func, -p: Lk.Func -> Data, +hf: p(f), h: S.All(Lk.Func, xs, p)) -> S.All(Lk.Func, Lb.Sorted.set(~Lk.Func, ~Lk.Func.cmp, xs, f), p):
   match xs:
     case Nil{}:
       (hf, Unit{})
     case Con{+y, +rest}:
       (hy, +hr) = h
-      set.all.if(Lk.Func.cmp(f, y), f, y, rest, Lk.Sorted.set(~Lk.Func, ~Lk.Func.cmp, rest, f), p, hf, hy, hr, set.all(rest, f, p, hf, hr))
+      set.all.if(Lk.Func.cmp(f, y), f, y, rest, Lb.Sorted.set(~Lk.Func, ~Lk.Func.cmp, rest, f), p, hf, hy, hr, set.all(rest, f, p, hf, hr))
 
-def cut.all(xs: F.Fns(), +f: Lk.Func, -p: Lk.Func -> Data, h: S.All(Lk.Func, xs, p)) -> S.All(Lk.Func, Lk.Sorted.cut(~Lk.Func, ~Lk.Func.cmp, xs, f), p):
+def cut.all(xs: F.Fns(), +f: Lk.Func, -p: Lk.Func -> Data, h: S.All(Lk.Func, xs, p)) -> S.All(Lk.Func, Lb.Sorted.cut(~Lk.Func, ~Lk.Func.cmp, xs, f), p):
   match xs:
     case Nil{}:
       Unit{}
     case Con{+y, +rest}:
       (hy, +hr) = h
-      cut.all.if(Lk.Func.cmp(f, y), y, rest, Lk.Sorted.cut(~Lk.Func, ~Lk.Func.cmp, rest, f), p, hy, hr, cut.all(rest, f, p, hr))
+      cut.all.if(Lk.Func.cmp(f, y), y, rest, Lb.Sorted.cut(~Lk.Func, ~Lk.Func.cmp, rest, f), p, hy, hr, cut.all(rest, f, p, hr))
 
 # what holds of each function that comes
 def Sets(cs: List<&2, Lk.Change>, -p: Lk.Func -> Data) -> Data:

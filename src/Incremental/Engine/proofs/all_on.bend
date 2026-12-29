@@ -9,6 +9,7 @@ import Base
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_made.bend as Mk
@@ -26,7 +27,7 @@ def runtime(o: Lk.Linked, +rt: Ob.Obj, +es: Edits(), +deep: Nat) -> {Lk.Linked.r
     case Lk.Linked{rt1, ms, ls, n, t}:
       {==}
 
-def labels(o: Lk.Linked, +rt: Ob.Obj, +es: Edits(), +deep: Nat) -> {Lk.Linked.labels(On(o, rt, es, deep)) == Lk.Labels.less(Lk.Obj.labels(Lk.Linked.runtime(o)), Lk.Labels.more(Lk.Obj.labels(rt), Lk.Edits.labels(es, Lk.Linked.labels(o)))) : Lk.Labels}:
+def labels(o: Lk.Linked, +rt: Ob.Obj, +es: Edits(), +deep: Nat) -> {Lk.Linked.labels(On(o, rt, es, deep)) == Lb.Labels.less(Ob.Place, Lk.Obj.labels(Lk.Linked.runtime(o)), Lb.Labels.more(Ob.Place, Lk.Obj.labels(rt), Lk.Edits.labels(es, Lk.Linked.labels(o)))) : Lb.Labels}:
   match o:
     case Lk.Linked{_, _, _, _, _}:
       {==}

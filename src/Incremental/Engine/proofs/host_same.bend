@@ -10,6 +10,7 @@ import ../../../Targets/Wasm/shared/bytes.bend as By
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/proofs/num_func.bend as F
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_cells.bend as C
@@ -116,7 +117,7 @@ def names(ss: L.Slots(), ts: L.Slots(), +i: U32, +h: {Lk.Slots.are_same(ss, ts) 
 def Rts(ss: L.Slots()) -> Data:
   C.Slots.All(ss, f => {F.H(f) == Nt.Home.rt{} : Nt.Home})
 
-def rt.digits(h: Nt.Home, u: Nat, -a: U32, -ms: Lk.Homes<Lk.Member>, e: {h == Nt.Home.rt{} : Nt.Home}) -> {Lk.Short.digits(h, u, a, ms) == None{} : Maybe<&2, List<&2, U32>>}:
+def rt.digits(h: Nt.Home, u: Nat, -a: U32, -ms: Hm.Homes<Lk.Member>, e: {h == Nt.Home.rt{} : Nt.Home}) -> {Lk.Short.digits(h, u, a, ms) == None{} : Maybe<&2, List<&2, U32>>}:
   match h u:
     case Nt.Home.rt{} _:
       {==}
@@ -126,7 +127,7 @@ def rt.digits(h: Nt.Home, u: Nat, -a: U32, -ms: Lk.Homes<Lk.Member>, e: {h == Nt
       K.ff({Lk.Short.digits(Nt.Home.def{s, k}, 1n+v, a, ms) == None{} : Maybe<&2, List<&2, U32>>}, Equal.sym(Bool, True{}, False{}, Equal.cong(Nt.Home, Bool, x => E.Def.is(x), Nt.Home.def{s, k}, Nt.Home.rt{}, e)))
 
 # FACT: these have their full names in both styles
-def rt.short(ss: L.Slots(), +i: U32, +ms: Lk.Homes<Lk.Member>, a: Rts(ss)) -> {Lk.Slots.short(ss, i, ms, Nil{}) == Lk.Slots.names(ss, i, Nil{}) : Bs()}:
+def rt.short(ss: L.Slots(), +i: U32, +ms: Hm.Homes<Lk.Member>, a: Rts(ss)) -> {Lk.Slots.short(ss, i, ms, Nil{}) == Lk.Slots.names(ss, i, Nil{}) : Bs()}:
   match ss:
     case Nil{}:
       {==}

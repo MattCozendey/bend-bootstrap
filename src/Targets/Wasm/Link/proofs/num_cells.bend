@@ -8,6 +8,7 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
+import ../../../shared/label.bend as Lb
 import ../../../shared/proofs/label_sorted.bend as S
 import ./num_func.bend as F
 import ./num_state.bend as St
@@ -272,8 +273,8 @@ def One(m: Maybe<&2, Lk.Func>) -> Nat:
 
 # c: how z compares with f, the first of a list in order
 def sorted.if(c: Cmp, +f: Lk.Func, +rest: Fns(), +z: Lk.Func, +ec: {Lk.Func.cmp(z, f) == c : Cmp}, +lo: S.Low(~Lk.Func, ~Lk.Func.cmp, f, rest), +ir: S.Is(~Lk.Func, ~Lk.Func.cmp, rest),
-  ih: {Fns.times(rest, z) == One(Lk.Sorted.find(~Lk.Func, ~Lk.Func.cmp, rest, z)) : Nat}) ->
-  {Hit(Cmp.is_eq(c), Fns.times(rest, z)) == One(Lk.Sorted.find.if(Lk.Func, c, f, u => Lk.Sorted.find(~Lk.Func, ~Lk.Func.cmp, rest, z))) : Nat}:
+  ih: {Fns.times(rest, z) == One(Lb.Sorted.find(~Lk.Func, ~Lk.Func.cmp, rest, z)) : Nat}) ->
+  {Hit(Cmp.is_eq(c), Fns.times(rest, z)) == One(Lb.Sorted.find.if(Lk.Func, c, f, u => Lb.Sorted.find(~Lk.Func, ~Lk.Func.cmp, rest, z))) : Nat}:
   match c:
     case LT{}:
       times.lt(rest, z, S.lows(~Lk.Func, ~Lk.Func.cmp, ~F.trans, rest, z, S.low.trans(~Lk.Func, ~Lk.Func.cmp, ~F.trans, rest, f, z, lo, ec), ir))
@@ -283,7 +284,7 @@ def sorted.if(c: Cmp, +f: Lk.Func, +rest: Fns(), +z: Lk.Func, +ec: {Lk.Func.cmp(
       ih
 
 # FACT: in a list in order a function is once or not at all
-def sorted.times(fs: Fns(), +z: Lk.Func, h: S.Is(~Lk.Func, ~Lk.Func.cmp, fs)) -> {Fns.times(fs, z) == One(Lk.Sorted.find(~Lk.Func, ~Lk.Func.cmp, fs, z)) : Nat}:
+def sorted.times(fs: Fns(), +z: Lk.Func, h: S.Is(~Lk.Func, ~Lk.Func.cmp, fs)) -> {Fns.times(fs, z) == One(Lb.Sorted.find(~Lk.Func, ~Lk.Func.cmp, fs, z)) : Nat}:
   match fs:
     case Nil{}:
       {==}

@@ -8,6 +8,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
+import ../../../shared/label.bend as Lb
 import ../numbers.bend as Nb
 import ./num_order.bend as O
 import ../../../shared/proofs/label_sorted.bend as S
@@ -26,7 +27,7 @@ import ../../../../Shared/proofs/order.bend as Ord
 # Things of a sorted list
 # -----------------------
 
-def find.all.if(c: Cmp, +y: Lk.Func, +z: Lk.Func, +f: Lk.Func, -more: E.One(), -p: Lk.Func -> Data, hy: p(y), ec: {Lk.Func.cmp(z, y) == c : Cmp}, e: {Lk.Sorted.find.if(Lk.Func, c, y, u => more) == Some{f} : E.One()}, ih: {more == Some{f} : E.One()} -> K.P2(p(f), {Lk.Func.cmp(z, f) == EQ{} : Cmp})) ->
+def find.all.if(c: Cmp, +y: Lk.Func, +z: Lk.Func, +f: Lk.Func, -more: E.One(), -p: Lk.Func -> Data, hy: p(y), ec: {Lk.Func.cmp(z, y) == c : Cmp}, e: {Lb.Sorted.find.if(Lk.Func, c, y, u => more) == Some{f} : E.One()}, ih: {more == Some{f} : E.One()} -> K.P2(p(f), {Lk.Func.cmp(z, f) == EQ{} : Cmp})) ->
   K.P2(p(f), {Lk.Func.cmp(z, f) == EQ{} : Cmp}):
   match c:
     case LT{}:
@@ -56,8 +57,8 @@ def find.same(fs: F.Fns(), +z: Lk.Func, +f: Lk.Func, +e: {Lk.Func.cmp(z, f) == E
     case Nil{}:
       {==}
     case Con{+y, +rest}:
-      %Equal.sym(Cmp, Lk.Func.cmp(z, y), Lk.Func.cmp(f, y), same.l(z, f, y, e)) : {Lk.Sorted.find.if(Lk.Func, _, y, u => M.Fs.find(rest, z)) == M.Fs.find(Con{y, rest}, f) : E.One()}
-      %find.same(rest, z, f, e) : {Lk.Sorted.find.if(Lk.Func, Lk.Func.cmp(f, y), y, u => M.Fs.find(rest, z)) == Lk.Sorted.find.if(Lk.Func, Lk.Func.cmp(f, y), y, u => _) : E.One()}
+      %Equal.sym(Cmp, Lk.Func.cmp(z, y), Lk.Func.cmp(f, y), same.l(z, f, y, e)) : {Lb.Sorted.find.if(Lk.Func, _, y, u => M.Fs.find(rest, z)) == M.Fs.find(Con{y, rest}, f) : E.One()}
+      %find.same(rest, z, f, e) : {Lb.Sorted.find.if(Lk.Func, Lk.Func.cmp(f, y), y, u => M.Fs.find(rest, z)) == Lb.Sorted.find.if(Lk.Func, Lk.Func.cmp(f, y), y, u => _) : E.One()}
       {==}
 
 # FACT: one finds each function of a page there
@@ -130,7 +131,7 @@ def whole.each(gs: G.Reg(), +deep: Nat, +b: U32, +t: Lk.Pages, h: St.Whole(gs, d
       (a, whole.each(rest, deep, b, t, r))
 
 def whole.if(c: Cmp, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, +u: Nat, +f: Lk.Func, -p: Lk.Func -> Data, ec: {Lk.Home.cmp(h, i) == c : Cmp}, a: S.All(Lk.Func, Lk.Maybe.funcs(i, Some{o}, Nil{}), p),
-  e: {E.Of(G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, x => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), h, u) == Some{f} : E.One()}, ih: {St.Fun(rest, h, u) == Some{f} : E.One()} -> p(f)) -> p(f):
+  e: {E.Of(G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), h, u) == Some{f} : E.One()}, ih: {St.Fun(rest, h, u) == Some{f} : E.One()} -> p(f)) -> p(f):
   match c:
     case LT{}:
       K.none.some(Lk.Func, p(f), f, e)
@@ -948,18 +949,18 @@ def new.home(bs: List<&2, Ob.Body>, +pre: List<&2, Ob.Body>, +deep: Nat, +g: G.R
           %Equal.sym(Maybe<&2, Ob.Body>, List.get(&2, Ob.Body, Back(pre, Con{x, rest}), Nat.add(n, 0n)), Some{x}, back.get(pre, Con{x, rest}, 0n)) : {E.Its(h, n, _) == Some{F.Fn(h, n, x)} : E.One()}; {==})),
        new.home(rest, Con{x, pre}, deep, g, b, c, y, w, es, h, o, dp, r, gi, fr, hc, eo, eb))
 
-def reg.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lk.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}) == Lk.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) : Maybe<&2, Nb.Part>}:
+def reg.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}) == Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) : Maybe<&2, Nb.Part>}:
   match g:
     case Nil{}:
       {==}
     case Con{+y, +rest}:
-      %reg.key(rest, h, o) : {Lk.Sorted.find.if(Nb.Part, G.cmp(Nb.Part{h, o}, y), y, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, o})) == Lk.Sorted.find.if(Nb.Part, G.cmp(G.Key(h), y), y, u => _) : Maybe<&2, Nb.Part>}
+      %reg.key(rest, h, o) : {Lb.Sorted.find.if(Nb.Part, G.cmp(Nb.Part{h, o}, y), y, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, o})) == Lb.Sorted.find.if(Nb.Part, G.cmp(G.Key(h), y), y, u => _) : Maybe<&2, Nb.Part>}
       {==}
 
 # a home of a list finds its object there
 def reg.get(+g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: S.Has(~Nb.Part, ~G.cmp, g, Nb.Part{h, o})) -> {G.Get(g, h) == Some{o} : G.Obj()}:
   %reg.key(g, h, o) : {G.Its(_) == Some{o} : G.Obj()}
-  Equal.cong(Maybe<&2, Nb.Part>, G.Obj(), m => G.Its(m), Lk.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}), Some{Nb.Part{h, o}}, e)
+  Equal.cong(Maybe<&2, Nb.Part>, G.Obj(), m => G.Its(m), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}), Some{Nb.Part{h, o}}, e)
 
 # the functions of a home need a page
 def home.room(bs: List<&2, Ob.Body>, +deep: Nat, +g: G.Reg(), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Lk.Edit>, +h: Nt.Home, +o: Ob.Obj, +n: Nat, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(g), +fr: E.Fair(es, g),

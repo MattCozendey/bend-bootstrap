@@ -11,6 +11,7 @@ import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
+import ../../../shared/homes.bend as Hm
 import ../../Link/numbers.bend as Nu
 import ../../Link/proofs/num_func.bend as Nf
 import ../../Link/proofs/object.bend as Oj
@@ -158,14 +159,14 @@ def name.le(+u: Nat, +i: U32) -> {Nat.is_le(Nat.add(Lk.Uleb.room(i), Lk.Sized.ro
     Sm.sized.le(Nat.add(List.length(&2, U32, Nu.Digits.of(u)), 4n), 5n+u, (%Kt.add.comm(4n, List.length(&2, U32, Nu.Digits.of(u))) : {Nat.is_le(_, 5n+u) == True{} : Bool}; digits.le(u))))
 
 # the names of the runtime are full in each program. ms: the numbers of its homes
-def free.names(k: Nat, +i: U32, +ms: Lk.Homes<Lk.Member>) -> {Nat.is_le(Lk.Slots.short.size(Lk.Slots.free(k, Nil{}), i, ms), 0n) == True{} : Bool}:
+def free.names(k: Nat, +i: U32, +ms: Hm.Homes<Lk.Member>) -> {Nat.is_le(Lk.Slots.short.size(Lk.Slots.free(k, Nil{}), i, ms), 0n) == True{} : Bool}:
   match k:
     case 0n:
       {==}
     case 1n+j:
       free.names(j, U32.inc(i), ms)
 
-def fns.names(bs: List<&2, Ob.Body>, +u: Nat, +i: U32, +k: Nat, +ms: Lk.Homes<Lk.Member>) -> {Nat.is_le(Lk.Slots.short.size(Lk.Funcs.slots(Nf.Fns.of(bs, Nt.Home.rt{}, u, Nil{}), Lk.Slots.free(k, Nil{})), i, ms), Names.most(List.length(&2, Ob.Body, bs), u)) == True{} : Bool}:
+def fns.names(bs: List<&2, Ob.Body>, +u: Nat, +i: U32, +k: Nat, +ms: Hm.Homes<Lk.Member>) -> {Nat.is_le(Lk.Slots.short.size(Lk.Funcs.slots(Nf.Fns.of(bs, Nt.Home.rt{}, u, Nil{}), Lk.Slots.free(k, Nil{})), i, ms), Names.most(List.length(&2, Ob.Body, bs), u)) == True{} : Bool}:
   match bs:
     case Nil{}:
       free.names(k, i, ms)

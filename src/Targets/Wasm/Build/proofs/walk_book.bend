@@ -10,6 +10,8 @@ import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
+import ../../../shared/homes.bend as Hm
+import ../../../shared/label.bend as Lb
 import ../../Link/numbers.bend as Nu
 import ../../../../Compiler/Build/impl.bend as Bd
 import ../spec.bend as Sp
@@ -64,8 +66,8 @@ def edits.same(qs: List<&2, H.Item<Ob.Obj>>, +all: List<&2, H.Item<Ob.Obj>>, +r:
     case Con{H.Item{+s, +k, Wk.Seen{+o, +j, +p}}, +rest}:
       (a, b) = f
       +h = {Nt.Home.def{s, k} : Nt.Home}
-      +e = {Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)), H.Items.find(Ob.Obj, all, h), Some{Wk.Seen{o, j, p}}, H.table.find(Ob.Obj, all, h), a) : {Lk.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)) == Some{Wk.Seen{o, j, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}}
-      %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)), Some{Wk.Seen{o, j, p}}, e) :
+      +e = {Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)), H.Items.find(Ob.Obj, all, h), Some{Wk.Seen{o, j, p}}, H.table.find(Ob.Obj, all, h), a) : {Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)) == Some{Wk.Seen{o, j, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}}
+      %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)), Some{Wk.Seen{o, j, p}}, e) :
         {Bui.Edits.new(H.Items.homes(Ob.Obj, rest), H.Items.table(Ob.Obj, all), Con{Lk.Edit{h, None{}, Wk.Seen.obj(Ob.Obj, _)}, Nu.Parts.edits(r)}) == Nu.Parts.edits(Items.parts(rest, Con{Nu.Part{h, o}, r})) : List<&2, Lk.Edit>}
       edits.same(rest, all, Con{Nu.Part{h, o}, r}, b)
 
@@ -77,7 +79,7 @@ def edits.all(+qs: List<&2, H.Item<Ob.Obj>>, f: Swb.Found(Ob.Obj, qs, qs)) -> {B
 def Linked.same(c: Lk.Linked, d: Lk.Linked) -> Data:
   match c d:
     case Lk.Linked{+a1, +a2, +a3, +a4, +a5} Lk.Linked{+b1, +b2, +b3, +b4, +b5}:
-      H.P5({a1 == b1 : Ob.Obj}, {a2 == b2 : Lk.Homes<Lk.Member>}, {a3 == b3 : Lk.Labels}, {a4 == b4 : Nat}, {a5 == b5 : Lk.Pages})
+      H.P5({a1 == b1 : Ob.Obj}, {a2 == b2 : Hm.Homes<Lk.Member>}, {a3 == b3 : Lb.Labels}, {a4 == b4 : Nat}, {a5 == b5 : Lk.Pages})
 
 def linked.eq(c: Lk.Linked, d: Lk.Linked, h: Linked.same(c, d)) -> {c == d : Lk.Linked}:
   match c d:
@@ -94,7 +96,7 @@ def linked.eq(c: Lk.Linked, d: Lk.Linked, h: Linked.same(c, d)) -> {c == d : Lk.
 def Made(rt: Ob.Obj, es: List<&2, Lk.Edit>) -> Lk.Linked:
   Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, es))
 
-def walk.made(+ns: List<&2, Bd.Want>, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ts: List<&2, Nt.Home>, +st: Bd.Book, +rt: Ob.Obj) -> {Made(rt, Bui.Edits.new(ts, hs, Nil{})) == Bui.Walk.linked(Wk.Walk{ns, hs, k, ts, st}, rt) : Lk.Linked}:
+def walk.made(+ns: List<&2, Bd.Want>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ts: List<&2, Nt.Home>, +st: Bd.Book, +rt: Ob.Obj) -> {Made(rt, Bui.Edits.new(ts, hs, Nil{})) == Bui.Walk.linked(Wk.Walk{ns, hs, k, ts, st}, rt) : Lk.Linked}:
   linked.eq(Made(rt, Bui.Edits.new(ts, hs, Nil{})), Bui.Walk.linked(Wk.Walk{ns, hs, k, ts, st}, rt), ({==}, ({==}, ({==}, ({==}, {==})))))
 
 def parts.made(+rt: Ob.Obj, +ps: List<&2, Nu.Part>) -> {Made(rt, Nu.Parts.edits(ps)) == Nu.Parts.linked(rt, ps) : Lk.Linked}:
@@ -107,7 +109,7 @@ def linked.same(w: Wk.Walk<Bd.Book, Ob.Obj>, +rt: Ob.Obj, +qs: List<&2, H.Item<O
       (e1, (_, (e3, (_, (io, _))))) = h
       %parts.made(rt, Items.parts(qs, Nil{})) : {Bui.Walk.linked(Wk.Walk{ns, hs, k, ts, st}, rt) == _ : Lk.Linked}
       %walk.made(ns, hs, k, ts, st, rt) : {_ == Made(rt, Nu.Parts.edits(Items.parts(qs, Nil{}))) : Lk.Linked}
-      %Equal.sym(Lk.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e1) : {Made(rt, Bui.Edits.new(ts, _, Nil{})) == Made(rt, Nu.Parts.edits(Items.parts(qs, Nil{}))) : Lk.Linked}
+      %Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e1) : {Made(rt, Bui.Edits.new(ts, _, Nil{})) == Made(rt, Nu.Parts.edits(Items.parts(qs, Nil{}))) : Lk.Linked}
       %Equal.sym(List<&2, Nt.Home>, ts, H.Items.homes(Ob.Obj, qs), e3) : {Made(rt, Bui.Edits.new(_, H.Items.table(Ob.Obj, qs), Nil{})) == Made(rt, Nu.Parts.edits(Items.parts(qs, Nil{}))) : Lk.Linked}
       %edits.all(qs, Swb.found.all(Ob.Obj, Bui.Obj.homes, qs, ss, obj, io)) : {Made(rt, Bui.Edits.new(H.Items.homes(Ob.Obj, qs), H.Items.table(Ob.Obj, qs), Nil{})) == Made(rt, _) : Lk.Linked}
       {==}

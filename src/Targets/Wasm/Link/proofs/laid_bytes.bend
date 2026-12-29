@@ -18,6 +18,7 @@ import ../../shared/proofs/func.bend as F
 import ../../shared/proofs/items.bend as It
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../impl.bend as Lk
+import ../../../shared/homes.bend as Shm
 import ../numbers.bend as Nb
 import ./nums.bend as Nu
 import ./low.bend as Lo
@@ -49,7 +50,7 @@ def No.tabs() -> Ob.Tables:
 
 def rows.none(l: Lk.Linked, -rt: Ob.Obj, -ps: List<&2, Nb.Part>) -> {Lk.Rows.none() == Nu.Rows(Nu.Nums{rt, ps, l}, No.tabs()) : Ob.Rows}:
   match l:
-    case Lk.Linked{_, Lk.Homes{_, _, _}, _, _, _}:
+    case Lk.Linked{_, Shm.Homes{_, _, _}, _, _, _}:
       {==}
 
 def is.empty(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked) -> Is(Nb.Slot.empty{}, Sl.Slot.empty{}, rt, ps, l):

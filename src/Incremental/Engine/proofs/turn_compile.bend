@@ -9,6 +9,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
@@ -32,7 +33,7 @@ def asks.same(+as: List<&2, Nt.Home>, +h: Op.Ops(), +ds: List<&2, Bk.Def>, e: Op
 # From nothing
 # ------------
 
-def reached(-g: G.Reg(), -hs: Lk.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: List<&2, Bk.Def>, p: La.Program(g, hs, ss, f, ds)) -> La.Reached(g, g, hs, ss, f, ds):
+def reached(-g: G.Reg(), -hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: List<&2, Bk.Def>, p: La.Program(g, hs, ss, f, ds)) -> La.Reached(g, g, hs, ss, f, ds):
   (_, p1) = p
   (_, p2) = p1
   (_, r) = p2
@@ -42,7 +43,7 @@ def none.linked() -> {Lk.Linked.empty() == Tn.Turns.linked(Nil{}) : Lk.Linked}:
   {==}
 
 # what turn_of.bend asks of a program whose objects the engine has. us: the turns before it
-def new.good(+us: Tn.Turns(), +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +n: Op.Seed, +g: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, g), +rt: Ob.Obj, fair: E.Fair(es, Tn.Turns.homes(us)), chosen: Tn.Chosen(Of.The(rt, es, Op.run(g, n), os), us), right: Tn.Right(us),
+def new.good(+us: Tn.Turns(), +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +n: Op.Seed, +g: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, g), +rt: Ob.Obj, fair: E.Fair(es, Tn.Turns.homes(us)), chosen: Tn.Chosen(Of.The(rt, es, Op.run(g, n), os), us), right: Tn.Right(us),
   +prog: La.Program(G.Reg.edits(es, Tn.Turns.homes(us)), hs, Ob.Obj.homes(rt, Nil{}), Op.Seed.fuel(n), ds), odd: Tn.Odd(G.Reg.edits(es, Tn.Turns.homes(us)), os), had: La.Had(G.Reg.edits(es, Tn.Turns.homes(us)), Op.run(g, n))) -> Of.Good(n, ds, Op.run(g, n), rt, es, os, hs, k, us):
   +ss = Ob.Obj.homes(rt, Nil{})
   +u = G.Reg.edits(es, Tn.Turns.homes(us))

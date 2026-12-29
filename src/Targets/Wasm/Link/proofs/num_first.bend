@@ -13,14 +13,15 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/limits.bend as L
 import ../impl.bend as Lk
+import ../../../shared/label.bend as Lb
 import ../numbers.bend as Nb
-import ./num_labels.bend as La
+import ../../../shared/proofs/label_cells.bend as La
 
 # What Linked.fits says
 # ---------------------
 
 def Others(l: Lk.Linked) -> Nat:
-  List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Linked.labels(l)))
+  List.length(&2, List<&2, Word(8n)>, Lb.Labels.others(Lk.Linked.labels(l)))
 
 # n * 2^k fits into 32 bits: so n fits into the others
 def twice.is(k: Nat, +n: Nat) -> {Lk.Nat.twice(k, n) == Q.times2(k, n) : Nat}:
@@ -89,22 +90,22 @@ def Parts.ops(ps: List<&2, Nb.Part>, r: La.Ops()) -> La.Ops():
     case Nil{}:
       r
     case Con{Nb.Part{_, o}, rest}:
-      Parts.ops(rest, La.More(Lk.Obj.labels(o), r))
+      Parts.ops(rest, La.More(Ob.Place, Lk.Obj.labels(o), r))
 
 # those of the program
 def Program.ops(rt: Ob.Obj, ps: List<&2, Nb.Part>) -> La.Ops():
-  La.More(Lk.Obj.labels(rt), Parts.ops(ps, Nil{}))
+  La.More(Ob.Place, Lk.Obj.labels(rt), Parts.ops(ps, Nil{}))
 
-def parts.ops(ps: List<&2, Nb.Part>, +r: La.Ops()) -> {Lk.Edits.labels(Nb.Parts.edits(ps), La.Run(r)) == La.Run(Parts.ops(ps, r)) : Lk.Labels}:
+def parts.ops(ps: List<&2, Nb.Part>, +r: La.Ops()) -> {Lk.Edits.labels(Nb.Parts.edits(ps), La.Run(r)) == La.Run(Parts.ops(ps, r)) : Lb.Labels}:
   match ps:
     case Nil{}:
       {==}
     case Con{Nb.Part{_, +o}, +rest}:
-      %La.run.more(Lk.Obj.labels(o), r) : {Lk.Edits.labels(Nb.Parts.edits(rest), _) == La.Run(Parts.ops(rest, La.More(Lk.Obj.labels(o), r))) : Lk.Labels}
-      parts.ops(rest, La.More(Lk.Obj.labels(o), r))
+      %La.run.more(Ob.Place, Lk.Obj.labels(o), r) : {Lk.Edits.labels(Nb.Parts.edits(rest), _) == La.Run(Parts.ops(rest, La.More(Ob.Place, Lk.Obj.labels(o), r))) : Lb.Labels}
+      parts.ops(rest, La.More(Ob.Place, Lk.Obj.labels(o), r))
 
 # FACT: the labels of a program are those after its operations
-def first.labels(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Lk.Linked.labels(Nb.Parts.linked(rt, ps)) == La.Run(Program.ops(rt, ps)) : Lk.Labels}:
-  %Equal.sym(Lk.Labels, La.Run(Program.ops(rt, ps)), Lk.Labels.more(Lk.Obj.labels(rt), La.Run(Parts.ops(ps, Nil{}))), La.run.more(Lk.Obj.labels(rt), Parts.ops(ps, Nil{}))) : {Lk.Linked.labels(Nb.Parts.linked(rt, ps)) == _ : Lk.Labels}
-  %parts.ops(ps, Nil{}) : {Lk.Linked.labels(Nb.Parts.linked(rt, ps)) == Lk.Labels.more(Lk.Obj.labels(rt), _) : Lk.Labels}
+def first.labels(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Lk.Linked.labels(Nb.Parts.linked(rt, ps)) == La.Run(Program.ops(rt, ps)) : Lb.Labels}:
+  %Equal.sym(Lb.Labels, La.Run(Program.ops(rt, ps)), Lb.Labels.more(Ob.Place, Lk.Obj.labels(rt), La.Run(Parts.ops(ps, Nil{}))), La.run.more(Ob.Place, Lk.Obj.labels(rt), Parts.ops(ps, Nil{}))) : {Lk.Linked.labels(Nb.Parts.linked(rt, ps)) == _ : Lb.Labels}
+  %parts.ops(ps, Nil{}) : {Lk.Linked.labels(Nb.Parts.linked(rt, ps)) == Lb.Labels.more(Ob.Place, Lk.Obj.labels(rt), _) : Lb.Labels}
   {==}

@@ -11,6 +11,7 @@ import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../impl.bend as Lk
+import ../../../shared/label.bend as Lb
 import ../numbers.bend as Nb
 import ./num_func.bend as F
 import ./num_reg.bend as G
@@ -81,7 +82,7 @@ def runtime.at(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), +g: G.Reg(), +rt: 
 # The homes
 # ---------
 
-def count.if(c: Cmp, +i: Nt.Home, +p: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, e: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, p}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()},
+def count.if(c: Cmp, +i: Nt.Home, +p: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, p}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()},
   ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> {Nat.is_le(Lk.Obj.count(o), St.Count(rest)) == True{} : Bool}) -> {Nat.is_le(Lk.Obj.count(o), Nat.add(Lk.Obj.count(p), St.Count(rest))) == True{} : Bool}:
   match c:
     case LT{}:

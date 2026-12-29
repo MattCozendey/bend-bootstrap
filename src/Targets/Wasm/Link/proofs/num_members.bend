@@ -11,6 +11,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../impl.bend as Lk
+import ../../../shared/homes.bend as Hm
 import ../numbers.bend as Nb
 import ./num_func.bend as F
 import ./num_reg.bend as G
@@ -449,10 +450,10 @@ def from.num(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +deep: Nat, +h: Nt.Home, +u: N
   {Me.Num(Lk.Linked.members(From(rt, ps, deep)), h, u) == Number(Nums(deep, From(rt, ps, deep), F.Fn(h, u, c))) : U32}:
   step.num(Lk.Linked.empty(), deep, rt, Nb.Parts.edits(ps), Nil{}, h, u, c, dp, d, hu, Unit{}, Ne.fair(ps, Ne.Rt(rt), {==}, new), Mk.empty.starts(rt, Nb.Parts.edits(ps)), Sp.empty.paged(deep), {==}, few, empty.obj(h), empty.num(deep, h, u, c, dp))
 
-def its.is(+ms: Me.Members(), +h: Nt.Home) -> {Me.Its(ms, h) == Lk.Member.obj(Lk.Homes.get(Lk.Member, h, ms)) : G.Obj()}:
+def its.is(+ms: Me.Members(), +h: Nt.Home) -> {Me.Its(ms, h) == Lk.Member.obj(Hm.Homes.get(Lk.Member, h, ms)) : G.Obj()}:
   {==}
 
-def member.got(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +new: Ne.New(ps, Ne.Rt(rt)), +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: Ol.Def(h)) -> {Lk.Member.obj(Lk.Homes.get(Lk.Member, h, Lk.Linked.members(Nb.Parts.linked(rt, ps)))) == Nb.Parts.find(ps, h) : G.Obj()}:
+def member.got(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +new: Ne.New(ps, Ne.Rt(rt)), +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: Ol.Def(h)) -> {Lk.Member.obj(Hm.Homes.get(Lk.Member, h, Lk.Linked.members(Nb.Parts.linked(rt, ps)))) == Nb.Parts.find(ps, h) : G.Obj()}:
   %its.is(Lk.Linked.members(Nb.Parts.linked(rt, ps)), h) : {_ == Nb.Parts.find(ps, h) : G.Obj()}
   %Equal.sym(Lk.Linked, Nb.Parts.linked(rt, ps), From(rt, ps, Lk.Pages.depth()), linked.from(rt, ps)) : {Me.Its(Lk.Linked.members(_), h) == Nb.Parts.find(ps, h) : G.Obj()}
   from.obj(rt, ps, Lk.Pages.depth(), h, Hs.deep(), new, fresh.of(rt, ps, fits), d)
@@ -462,8 +463,8 @@ def as.maybe(-a: G.Obj(), -b: G.Obj(), h: {a == b : G.Obj()}) -> {a == b : Maybe
 
 # FACT: each home has its object in the program of the homes ps
 def member.obj(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: {E.Def.is(h) == True{} : Bool}) ->
-  {Lk.Member.obj(Lk.Homes.get(Lk.Member, h, Lk.Linked.members(Nb.Parts.linked(rt, ps)))) == Nb.Parts.find(ps, h) : Maybe<&2, Ob.Obj>}:
-  as.maybe(Lk.Member.obj(Lk.Homes.get(Lk.Member, h, Lk.Linked.members(Nb.Parts.linked(rt, ps)))), Nb.Parts.find(ps, h), member.got(rt, ps, h, new, fits, d))
+  {Lk.Member.obj(Hm.Homes.get(Lk.Member, h, Lk.Linked.members(Nb.Parts.linked(rt, ps)))) == Nb.Parts.find(ps, h) : Maybe<&2, Ob.Obj>}:
+  as.maybe(Lk.Member.obj(Hm.Homes.get(Lk.Member, h, Lk.Linked.members(Nb.Parts.linked(rt, ps)))), Nb.Parts.find(ps, h), member.got(rt, ps, h, new, fits, d))
 
 def num.of(h: Nt.Home, -l: Lk.Linked, -u: Nat, d: Ol.Def(h)) -> {Me.Num(Lk.Linked.members(l), h, u) == Nb.Num.fn(l, h, u) : U32}:
   match h:

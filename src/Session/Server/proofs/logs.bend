@@ -12,6 +12,7 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Build/impl.bend as Bd
@@ -69,7 +70,7 @@ def walked.quiet(w: Wk.Walk<En.Engine, Ob.Obj>, +rt: Ob.Obj, +ss: List<&2, Nt.Ho
 def fresh.quiet(+st: En.Engine, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Quiet(En.Compiled.fresh(st, rt, ss)):
   walked.quiet(Wk.Program.walk(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, En.Engine.defs(st), ss, st), rt, ss)
 
-def if.quiet(fine: Bool, +ts: List<&2, Nt.Home>, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +st: En.Engine, +la: En.Last, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Quiet(En.Compiled.if(fine, ts, hs, k, st, la, rt, ss)):
+def if.quiet(fine: Bool, +ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +st: En.Engine, +la: En.Last, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Quiet(En.Compiled.if(fine, ts, hs, k, st, la, rt, ss)):
   match fine:
     case True{}:
       +es = En.Edits.of(ts, En.Last.homes(la), hs, En.Last.changes(la), Nil{})
@@ -80,7 +81,7 @@ def if.quiet(fine: Bool, +ts: List<&2, Nt.Home>, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>,
 def reach.quiet(r: Wk.Walk<En.Engine, Ob.Obj>, +la: En.Last, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Quiet(En.Compiled.reach(r, la, rt, ss)):
   match r:
     case Wk.Walk{_, +ns, +k, +ts, +st}:
-      +us = Lk.Homes.once(En.Names.homes(En.Picked.names(En.Last.changes(la)), ts), Lk.Homes.none(Unit))
+      +us = Lk.Homes.once(En.Names.homes(En.Picked.names(En.Last.changes(la)), ts), Hm.Homes.none(Unit))
       +hs = En.Homes.renew(us, ns, st, En.Last.homes(la))
       if.quiet(En.Homes.are_program(us, hs, En.Last.homes(la), En.Last.start(la), ss, st), us, hs, k, st, la, rt, ss)
 
@@ -248,15 +249,15 @@ def walk.has(+n: Op.Seed, +f: Nat, +ds: Sp.Book(), +h: Nt.Home, has: {Sp.Program
   %prog.has(h, Op.Seed.runtime(n), Op.Fresh(f, ds), ds) : {_ == True{} : Bool}
   has
 
-def prog.table(-g: G.Reg(), -t: Lk.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: Sp.Book(), p: La.Program(g, t, ss, f, ds)) -> La.Table(t, g):
+def prog.table(-g: G.Reg(), -t: Hm.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: Sp.Book(), p: La.Program(g, t, ss, f, ds)) -> La.Table(t, g):
   (_, (a, _)) = p
   a
 
-def prog.reached(-g: G.Reg(), -t: Lk.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: Sp.Book(), p: La.Program(g, t, ss, f, ds)) -> La.Reached(g, g, t, ss, f, ds):
+def prog.reached(-g: G.Reg(), -t: Hm.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: Sp.Book(), p: La.Program(g, t, ss, f, ds)) -> La.Reached(g, g, t, ss, f, ds):
   (_, (_, (_, a))) = p
   a
 
-def table.some(+h: Nt.Home, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg(), +has: {Wk.Homes.has(Wk.Seen<Ob.Obj>, h, hs) == True{} : Bool}, t: La.Table(hs, g)) -> {Maybe.is_some(&2, Ob.Obj, G.Get(g, h)) == True{} : Bool}:
+def table.some(+h: Nt.Home, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg(), +has: {Wk.Homes.has(Wk.Seen<Ob.Obj>, h, hs) == True{} : Bool}, t: La.Table(hs, g)) -> {Maybe.is_some(&2, Ob.Obj, G.Get(g, h)) == True{} : Bool}:
   Po.table.at(h, hs, g, has, t)
 
 # FACT: a home of the program has the object of a fresh compile. f: its fuel

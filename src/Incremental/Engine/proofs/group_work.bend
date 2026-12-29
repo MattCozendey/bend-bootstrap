@@ -11,6 +11,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
@@ -163,7 +164,7 @@ def compile.after(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turn
 # Programs
 # --------
 
-def had.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +st: En.Engine, ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => m)) == Some{o} : G.Obj()}, a: {En.Engine.object(i, st) == Some{q} : G.Obj()},
+def had.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +st: En.Engine, ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => m)) == Some{o} : G.Obj()}, a: {En.Engine.object(i, st) == Some{q} : G.Obj()},
   more: ({G.Its(m) == Some{o} : G.Obj()} -> {En.Engine.object(h, st) == Some{o} : G.Obj()})) -> {En.Engine.object(h, st) == Some{o} : G.Obj()}:
   match c:
     case LT{}:
@@ -182,7 +183,7 @@ def had.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : G
       K.none.some(Ob.Obj, {En.Engine.object(h, st) == Some{o} : G.Obj()}, o, e)
     case Con{Nb.Part{+i, +q}, +rest}:
       (a, b) = d
-      had.if(Lk.Home.cmp(h, i), h, i, q, o, Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), st, {==}, e, a, x => had.at(rest, h, o, x, st, b))
+      had.if(Lk.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), st, {==}, e, a, x => had.at(rest, h, o, x, st, b))
 
 # The sides that are made
 # -----------------------

@@ -13,9 +13,11 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
+import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
-import ../../../Targets/Wasm/Link/proofs/num_sorted.bend as S
+import ../../../Targets/shared/proofs/label_sorted.bend as S
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
@@ -131,11 +133,11 @@ def unless.get(b: Bool, -p: Data, e: T(b), h: La.Unless(Bool.not(b), p)) -> p:
     case False{}:
       K.ff(p, e)
 
-def only.here(+j: Name(), +s: Nt.Side, +k: Name(), +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg(), has: T(Wk.Homes.has(Wk.Seen<Ob.Obj>, Nt.Home.def{s, k}, hs)), e: {j == k : Name()}, here: La.Unless(Bool.not(Wk.Homes.has(Wk.Seen<Ob.Obj>, Nt.Home.def{s, j}, hs)), T(Prog(g, Nt.Home.def{s, j})))) -> T(Prog(g, Nt.Home.def{s, k})):
+def only.here(+j: Name(), +s: Nt.Side, +k: Name(), +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg(), has: T(Wk.Homes.has(Wk.Seen<Ob.Obj>, Nt.Home.def{s, k}, hs)), e: {j == k : Name()}, here: La.Unless(Bool.not(Wk.Homes.has(Wk.Seen<Ob.Obj>, Nt.Home.def{s, j}, hs)), T(Prog(g, Nt.Home.def{s, j})))) -> T(Prog(g, Nt.Home.def{s, k})):
   unless.get(Wk.Homes.has(Wk.Seen<Ob.Obj>, Nt.Home.def{s, k}, hs), T(Prog(g, Nt.Home.def{s, k})), has, (%e : La.Unless(Bool.not(Wk.Homes.has(Wk.Seen<Ob.Obj>, Nt.Home.def{s, _}, hs)), T(Prog(g, Nt.Home.def{s, _}))); here))
 
 # hs has its homes from the table t; so the name of each one is a node of t
-def only.at(t: Nm.Trie<Wk.Seen<Ob.Obj>>, +b: U32, +h: U32, +s: Nt.Side, +k: Name(), +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg(), some: T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, Nm.Trie.find(Wk.Seen<Ob.Obj>, t, b, h, k))), +has: T(Wk.Homes.has(Wk.Seen<Ob.Obj>, Nt.Home.def{s, k}, hs)), +o: La.Only(t, s, hs, g)) -> T(Prog(g, Nt.Home.def{s, k})):
+def only.at(t: Nm.Trie<Wk.Seen<Ob.Obj>>, +b: U32, +h: U32, +s: Nt.Side, +k: Name(), +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg(), some: T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, Nm.Trie.find(Wk.Seen<Ob.Obj>, t, b, h, k))), +has: T(Wk.Homes.has(Wk.Seen<Ob.Obj>, Nt.Home.def{s, k}, hs)), +o: La.Only(t, s, hs, g)) -> T(Prog(g, Nt.Home.def{s, k})):
   match t:
     case Nm.Trie.empty{}:
       K.ff(T(Prog(g, Nt.Home.def{s, k})), some)
@@ -148,44 +150,44 @@ def only.at(t: Nm.Trie<Wk.Seen<Ob.Obj>>, +b: U32, +h: U32, +s: Nt.Side, +k: Name
         a => only.at(hi, U32.shr(b), h, s, k, hs, g, a, has, r))
 
 # FACT: a home that hs has is in the program
-def table.at(h: Nt.Home, hs: Lk.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg(), +has: T(Wk.Homes.has(Wk.Seen<Ob.Obj>, h, hs)), t: La.Table(hs, g)) -> T(Prog(g, h)):
+def table.at(h: Nt.Home, hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg(), +has: T(Wk.Homes.has(Wk.Seen<Ob.Obj>, h, hs)), t: La.Table(hs, g)) -> T(Prog(g, h)):
   match h hs:
     case Nt.Home.rt{} _:
       K.ff(T(Prog(g, Nt.Home.rt{})), has)
-    case Nt.Home.def{Nt.Side.call{}, +k} Lk.Homes{+cs, +vs, +ts}:
+    case Nt.Home.def{Nt.Side.call{}, +k} Hm.Homes{+cs, +vs, +ts}:
       (a, _) = t
-      only.at(cs, Nm.Name.hash(k), Nm.Name.hash(k), Nt.Side.call{}, k, Lk.Homes{cs, vs, ts}, g, Np.to.find(Wk.Seen<Ob.Obj>, m => T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, m)), k, cs, has), has, a)
-    case Nt.Home.def{Nt.Side.value{}, +k} Lk.Homes{+cs, +vs, +ts}:
+      only.at(cs, Nm.Name.hash(k), Nm.Name.hash(k), Nt.Side.call{}, k, Hm.Homes{cs, vs, ts}, g, Np.to.find(Wk.Seen<Ob.Obj>, m => T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, m)), k, cs, has), has, a)
+    case Nt.Home.def{Nt.Side.value{}, +k} Hm.Homes{+cs, +vs, +ts}:
       (_, b) = t
       (a, _) = b
-      only.at(vs, Nm.Name.hash(k), Nm.Name.hash(k), Nt.Side.value{}, k, Lk.Homes{cs, vs, ts}, g, Np.to.find(Wk.Seen<Ob.Obj>, m => T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, m)), k, vs, has), has, a)
-    case Nt.Home.def{Nt.Side.tree{}, +k} Lk.Homes{+cs, +vs, +ts}:
+      only.at(vs, Nm.Name.hash(k), Nm.Name.hash(k), Nt.Side.value{}, k, Hm.Homes{cs, vs, ts}, g, Np.to.find(Wk.Seen<Ob.Obj>, m => T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, m)), k, vs, has), has, a)
+    case Nt.Home.def{Nt.Side.tree{}, +k} Hm.Homes{+cs, +vs, +ts}:
       (_, b) = t
       (_, a) = b
-      only.at(ts, Nm.Name.hash(k), Nm.Name.hash(k), Nt.Side.tree{}, k, Lk.Homes{cs, vs, ts}, g, Np.to.find(Wk.Seen<Ob.Obj>, m => T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, m)), k, ts, has), has, a)
+      only.at(ts, Nm.Name.hash(k), Nm.Name.hash(k), Nt.Side.tree{}, k, Hm.Homes{cs, vs, ts}, g, Np.to.find(Wk.Seen<Ob.Obj>, m => T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, m)), k, ts, has), has, a)
 
 # what Reached says of the home h with the object o
-def Home(+h: Nt.Home, +o: Ob.Obj, +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>) -> Data:
-  K.P2({La.Object(f, ds, h) == Some{o} : G.Obj()}, K.P2({Wk.Seen.obj(Ob.Obj, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, t)) == Some{o} : G.Obj()}, K.P2(T(En.Seen.is_held(Lk.Homes.get(Wk.Seen<Ob.Obj>, h, t), h, t, ss)), La.There(Ob.Obj.homes(o, Nil{}), g, f, ds))))
+def Home(+h: Nt.Home, +o: Ob.Obj, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>) -> Data:
+  K.P2({La.Object(f, ds, h) == Some{o} : G.Obj()}, K.P2({Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t)) == Some{o} : G.Obj()}, K.P2(T(En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t), h, t, ss)), La.There(Ob.Obj.homes(o, Nil{}), g, f, ds))))
 
-def home.made(-h: Nt.Home, -o: Ob.Obj, -g: G.Reg(), -t: Lk.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: List<&2, Bk.Def>, x: Home(h, o, g, t, ss, f, ds)) -> {La.Object(f, ds, h) == Some{o} : G.Obj()}:
+def home.made(-h: Nt.Home, -o: Ob.Obj, -g: G.Reg(), -t: Hm.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: List<&2, Bk.Def>, x: Home(h, o, g, t, ss, f, ds)) -> {La.Object(f, ds, h) == Some{o} : G.Obj()}:
   (a, _) = x
   a
 
-def home.seen(-h: Nt.Home, -o: Ob.Obj, -g: G.Reg(), -t: Lk.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: List<&2, Bk.Def>, x: Home(h, o, g, t, ss, f, ds)) -> {Wk.Seen.obj(Ob.Obj, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, t)) == Some{o} : G.Obj()}:
+def home.seen(-h: Nt.Home, -o: Ob.Obj, -g: G.Reg(), -t: Hm.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: List<&2, Bk.Def>, x: Home(h, o, g, t, ss, f, ds)) -> {Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t)) == Some{o} : G.Obj()}:
   (_, (b, _)) = x
   b
 
-def home.held(-h: Nt.Home, -o: Ob.Obj, -g: G.Reg(), -t: Lk.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: List<&2, Bk.Def>, x: Home(h, o, g, t, ss, f, ds)) -> T(En.Seen.is_held(Lk.Homes.get(Wk.Seen<Ob.Obj>, h, t), h, t, ss)):
+def home.held(-h: Nt.Home, -o: Ob.Obj, -g: G.Reg(), -t: Hm.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: List<&2, Bk.Def>, x: Home(h, o, g, t, ss, f, ds)) -> T(En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t), h, t, ss)):
   (_, (_, (c, _))) = x
   c
 
-def home.there(-h: Nt.Home, -o: Ob.Obj, -g: G.Reg(), -t: Lk.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: List<&2, Bk.Def>, x: Home(h, o, g, t, ss, f, ds)) -> La.There(Ob.Obj.homes(o, Nil{}), g, f, ds):
+def home.there(-h: Nt.Home, -o: Ob.Obj, -g: G.Reg(), -t: Hm.Homes<Wk.Seen<Ob.Obj>>, -ss: List<&2, Nt.Home>, -f: Nat, -ds: List<&2, Bk.Def>, x: Home(h, o, g, t, ss, f, ds)) -> La.There(Ob.Obj.homes(o, Nil{}), g, f, ds):
   (_, (_, (_, d))) = x
   d
 
-def reached.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, ec: {Lk.Home.cmp(h, i) == c : Cmp},
-  e: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => m)) == Some{o} : G.Obj()}, a: Home(i, q, g, t, ss, f, ds), more: ({G.Its(m) == Some{o} : G.Obj()} -> Home(h, o, g, t, ss, f, ds))) -> Home(h, o, g, t, ss, f, ds):
+def reached.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, ec: {Lk.Home.cmp(h, i) == c : Cmp},
+  e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => m)) == Some{o} : G.Obj()}, a: Home(i, q, g, t, ss, f, ds), more: ({G.Its(m) == Some{o} : G.Obj()} -> Home(h, o, g, t, ss, f, ds))) -> Home(h, o, g, t, ss, f, ds):
   match c:
     case LT{}:
       K.none.some(Ob.Obj, Home(h, o, g, t, ss, f, ds), o, e)
@@ -197,7 +199,7 @@ def reached.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: May
       more(e)
 
 # FACT: a home that one finds in gs
-def reached.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : G.Obj()}, +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, r: La.Reached(gs, g, t, ss, f, ds)) -> Home(h, o, g, t, ss, f, ds):
+def reached.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : G.Obj()}, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, r: La.Reached(gs, g, t, ss, f, ds)) -> Home(h, o, g, t, ss, f, ds):
   match gs:
     case Nil{}:
       K.none.some(Ob.Obj, Home(h, o, g, t, ss, f, ds), o, e)
@@ -206,7 +208,7 @@ def reached.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o}
       (b, r2) = r1
       (c, r3) = r2
       (d, r4) = r3
-      reached.if(Lk.Home.cmp(h, i), h, i, q, o, Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), g, t, ss, f, ds, {==}, e, (a, (b, (c, d))), x => reached.at(rest, h, o, x, g, t, ss, f, ds, r4))
+      reached.if(Lk.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), g, t, ss, f, ds, {==}, e, (a, (b, (c, d))), x => reached.at(rest, h, o, x, g, t, ss, f, ds, r4))
 
 # Homes that are named
 # --------------------
@@ -235,29 +237,29 @@ def is_there(b: Bool, +o: Ob.Obj, -m: G.Obj(), u: La.Unless(b, {m == None{} : G.
       K.none.some(Ob.Obj, T(False{}), o, Equal.trans(G.Obj(), None{}, m, Some{o}, Equal.sym(G.Obj(), m, None{}, u), e))
 
 # the object of a home that is in the program: the one of a compile, and the one in the table
-def got(m: G.Obj(), +h: Nt.Home, +o: Ob.Obj, +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, em: {G.Get(g, h) == m : G.Obj()}, p: T(Maybe.is_some(&2, Ob.Obj, m)), ob: {La.Object(f, ds, h) == Some{o} : G.Obj()}, r: La.Reached(g, g, t, ss, f, ds)) -> {m == Some{o} : G.Obj()}:
+def got(m: G.Obj(), +h: Nt.Home, +o: Ob.Obj, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, em: {G.Get(g, h) == m : G.Obj()}, p: T(Maybe.is_some(&2, Ob.Obj, m)), ob: {La.Object(f, ds, h) == Some{o} : G.Obj()}, r: La.Reached(g, g, t, ss, f, ds)) -> {m == Some{o} : G.Obj()}:
   match m:
     case Some{+q}:
       Equal.trans(G.Obj(), Some{q}, La.Object(f, ds, h), Some{o}, Equal.sym(G.Obj(), La.Object(f, ds, h), Some{q}, home.made(h, q, g, t, ss, f, ds, reached.at(g, h, q, em, g, t, ss, f, ds, r))), ob)
     case None{}:
       K.ff({None{} == Some{o} : G.Obj()}, p)
 
-def got.seen(m: G.Obj(), +h: Nt.Home, +o: Ob.Obj, +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, em: {G.Get(g, h) == m : G.Obj()}, p: T(Maybe.is_some(&2, Ob.Obj, m)), s: {Wk.Seen.obj(Ob.Obj, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, t)) == Some{o} : G.Obj()}, r: La.Reached(g, g, t, ss, f, ds)) -> {m == Some{o} : G.Obj()}:
+def got.seen(m: G.Obj(), +h: Nt.Home, +o: Ob.Obj, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, em: {G.Get(g, h) == m : G.Obj()}, p: T(Maybe.is_some(&2, Ob.Obj, m)), s: {Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t)) == Some{o} : G.Obj()}, r: La.Reached(g, g, t, ss, f, ds)) -> {m == Some{o} : G.Obj()}:
   match m:
     case Some{+q}:
-      Equal.trans(G.Obj(), Some{q}, Wk.Seen.obj(Ob.Obj, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, t)), Some{o}, Equal.sym(G.Obj(), Wk.Seen.obj(Ob.Obj, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, t)), Some{q}, home.seen(h, q, g, t, ss, f, ds, reached.at(g, h, q, em, g, t, ss, f, ds, r))), s)
+      Equal.trans(G.Obj(), Some{q}, Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t)), Some{o}, Equal.sym(G.Obj(), Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t)), Some{q}, home.seen(h, q, g, t, ss, f, ds, reached.at(g, h, q, em, g, t, ss, f, ds, r))), s)
     case None{}:
       K.ff({None{} == Some{o} : G.Obj()}, p)
 
 # FACT: a home that one of js names, and that has an object, is in the program
-def there.get(+js: List<&2, Nt.Home>, +h: Nt.Home, +o: Ob.Obj, in: T(En.Homes.are_in(js, h)), +e: G.Reg(), +u: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, +ob: {La.Object(f, ds, h) == Some{o} : G.Obj()}, th: La.There(js, e, f, ds), re: La.Reached(e, e, u, ss, f, ds)) -> {G.Get(e, h) == Some{o} : G.Obj()}:
+def there.get(+js: List<&2, Nt.Home>, +h: Nt.Home, +o: Ob.Obj, in: T(En.Homes.are_in(js, h)), +e: G.Reg(), +u: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, +ob: {La.Object(f, ds, h) == Some{o} : G.Obj()}, th: La.There(js, e, f, ds), re: La.Reached(e, e, u, ss, f, ds)) -> {G.Get(e, h) == Some{o} : G.Obj()}:
   got(G.Get(e, h), h, o, e, u, ss, f, ds, {==}, is_there(Prog(e, h), o, La.Object(f, ds, h), there.at(js, h, in, e, f, ds, th), ob), ob, re)
 
 # By the rank
 # -----------
 
 # what is used of the programs g and e
-def Both(+ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +e: G.Reg(), +u: Lk.Homes<Wk.Seen<Ob.Obj>>, +f: Nat, +ds: List<&2, Bk.Def>) -> Data:
+def Both(+ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +e: G.Reg(), +u: Hm.Homes<Wk.Seen<Ob.Obj>>, +f: Nat, +ds: List<&2, Bk.Def>) -> Data:
   K.P2(La.Table(t, g), K.P2(La.Reached(g, g, t, ss, f, ds), K.P2(La.There(ss, e, f, ds), La.Reached(e, e, u, ss, f, ds))))
 
 # the rank of m is less than n
@@ -269,8 +271,8 @@ def Under(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +n: Nat) -> Data:
       Unit
 
 # h is there for the home i of the program g, whose rank is less than p
-def over(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +i: Nt.Home, +h: Nt.Home, +o: Ob.Obj, +r: Nat, +p: Nat, +ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +e: G.Reg(), +u: Lk.Homes<Wk.Seen<Ob.Obj>>, +f: Nat, +ds: List<&2, Bk.Def>, +em: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, t) == m : Maybe<&2, Wk.Seen<Ob.Obj>>}, held: T(En.Seen.is_over(m, h, r)), +lt: T(Nat.is_lt(r, 1n+p)), +ob: {La.Object(f, ds, h) == Some{o} : G.Obj()}, both: Both(ss, g, t, e, u, f, ds),
-  ih: (@+m2: Maybe<&2, Wk.Seen<Ob.Obj>> -> @+q: Ob.Obj -> @+x: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, t) == m2 : Maybe<&2, Wk.Seen<Ob.Obj>>} -> Under(m2, p) -> @+y: {G.Get(g, i) == Some{q} : G.Obj()} -> {G.Get(e, i) == Some{q} : G.Obj()})) -> {G.Get(e, h) == Some{o} : G.Obj()}:
+def over(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +i: Nt.Home, +h: Nt.Home, +o: Ob.Obj, +r: Nat, +p: Nat, +ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +e: G.Reg(), +u: Hm.Homes<Wk.Seen<Ob.Obj>>, +f: Nat, +ds: List<&2, Bk.Def>, +em: {Hm.Homes.get(Wk.Seen<Ob.Obj>, i, t) == m : Maybe<&2, Wk.Seen<Ob.Obj>>}, held: T(En.Seen.is_over(m, h, r)), +lt: T(Nat.is_lt(r, 1n+p)), +ob: {La.Object(f, ds, h) == Some{o} : G.Obj()}, both: Both(ss, g, t, e, u, f, ds),
+  ih: (@+m2: Maybe<&2, Wk.Seen<Ob.Obj>> -> @+q: Ob.Obj -> @+x: {Hm.Homes.get(Wk.Seen<Ob.Obj>, i, t) == m2 : Maybe<&2, Wk.Seen<Ob.Obj>>} -> Under(m2, p) -> @+y: {G.Get(g, i) == Some{q} : G.Obj()} -> {G.Get(e, i) == Some{q} : G.Obj()})) -> {G.Get(e, h) == Some{o} : G.Obj()}:
   match m:
     case None{}:
       K.ff({G.Get(e, h) == Some{o} : G.Obj()}, held)
@@ -280,14 +282,14 @@ def over(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +i: Nt.Home, +h: Nt.Home, +o: Ob.Obj, +r
       (_, re1) = b2
       +re = {re1 : La.Reached(e, e, u, ss, f, ds)}
       +hd = {held : T(Bool.and(Nat.is_lt(r1, r), En.Obj.names(q, h)))}
-      +s = {Equal.cong(Maybe<&2, Wk.Seen<Ob.Obj>>, G.Obj(), x => Wk.Seen.obj(Ob.Obj, x), Lk.Homes.get(Wk.Seen<Ob.Obj>, i, t), Some{Wk.Seen{q, r1, p1}}, em) : {Wk.Seen.obj(Ob.Obj, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, t)) == Some{q} : G.Obj()}}
-      +has = {(%Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, t), Some{Wk.Seen{q, r1, p1}}, em) : T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, _)); {==}) : T(Wk.Homes.has(Wk.Seen<Ob.Obj>, i, t))}
+      +s = {Equal.cong(Maybe<&2, Wk.Seen<Ob.Obj>>, G.Obj(), x => Wk.Seen.obj(Ob.Obj, x), Hm.Homes.get(Wk.Seen<Ob.Obj>, i, t), Some{Wk.Seen{q, r1, p1}}, em) : {Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, t)) == Some{q} : G.Obj()}}
+      +has = {(%Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, t), Some{Wk.Seen{q, r1, p1}}, em) : T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, _)); {==}) : T(Wk.Homes.has(Wk.Seen<Ob.Obj>, i, t))}
       +ig = {got.seen(G.Get(g, i), i, q, g, t, ss, f, ds, {==}, table.at(i, t, g, has, tb), s, rg) : {G.Get(g, i) == Some{q} : G.Obj()}}
       +ie = {ih(Some{Wk.Seen{q, r1, p1}})(q)(em)(K.lt.le.lt(r1, r, p, K.and.l(Nat.is_lt(r1, r), En.Obj.names(q, h), hd), K.lt.le(r, 1n+p, lt)))(ig) : {G.Get(e, i) == Some{q} : G.Obj()}}
       there.get(Ob.Obj.homes(q, Nil{}), h, o, names.in(q, h, K.and.r(Nat.is_lt(r1, r), En.Obj.names(q, h), hd)), e, u, ss, f, ds, ob, home.there(i, q, e, u, ss, f, ds, reached.at(e, i, q, ie, e, u, ss, f, ds, re)), re)
 
 # LEMMA: a home of the program g is in the program e. n: more than its rank
-def into(n: Nat, m: Maybe<&2, Wk.Seen<Ob.Obj>>, +h: Nt.Home, +o: Ob.Obj, +ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +e: G.Reg(), +u: Lk.Homes<Wk.Seen<Ob.Obj>>, +f: Nat, +ds: List<&2, Bk.Def>, +both: Both(ss, g, t, e, u, f, ds), +em: {Lk.Homes.get(Wk.Seen<Ob.Obj>, h, t) == m : Maybe<&2, Wk.Seen<Ob.Obj>>}, +lt: Under(m, n), +in: {G.Get(g, h) == Some{o} : G.Obj()}) -> {G.Get(e, h) == Some{o} : G.Obj()}:
+def into(n: Nat, m: Maybe<&2, Wk.Seen<Ob.Obj>>, +h: Nt.Home, +o: Ob.Obj, +ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +e: G.Reg(), +u: Hm.Homes<Wk.Seen<Ob.Obj>>, +f: Nat, +ds: List<&2, Bk.Def>, +both: Both(ss, g, t, e, u, f, ds), +em: {Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t) == m : Maybe<&2, Wk.Seen<Ob.Obj>>}, +lt: Under(m, n), +in: {G.Get(g, h) == Some{o} : G.Obj()}) -> {G.Get(e, h) == Some{o} : G.Obj()}:
   match n m:
     case 0n Some{Wk.Seen{_, +r, _}}:
       K.lt.zero({G.Get(e, h) == Some{o} : G.Obj()}, r, lt)
@@ -305,7 +307,7 @@ def into(n: Nat, m: Maybe<&2, Wk.Seen<Ob.Obj>>, +h: Nt.Home, +o: Ob.Obj, +ss: Li
       (_, b1) = both
       (rg, _) = b1
       +hg = {reached.at(g, h, o, in, g, t, ss, f, ds, rg) : Home(h, o, g, t, ss, f, ds)}
-      over(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, t), i, h, o, r, p, ss, g, t, e, u, f, ds, {==}, (%em : T(En.Seen.is_held(_, h, t, ss)); home.held(h, o, g, t, ss, f, ds, hg)), lt, home.made(h, o, g, t, ss, f, ds, hg), both,
+      over(Hm.Homes.get(Wk.Seen<Ob.Obj>, i, t), i, h, o, r, p, ss, g, t, e, u, f, ds, {==}, (%em : T(En.Seen.is_held(_, h, t, ss)); home.held(h, o, g, t, ss, f, ds, hg)), lt, home.made(h, o, g, t, ss, f, ds, hg), both,
         +m2 => +q2 => +x => l => +y => into(p, m2, i, q2, ss, g, t, e, u, f, ds, both, x, l, y))
 
 # Lists in their order
@@ -315,19 +317,19 @@ def Part() -> Data:
   Maybe<&2, Nb.Part>
 
 # one finds a part by its home alone
-def find.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, +q: Ob.Obj) -> {Lk.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}) == Lk.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, q}) : Part()}:
+def find.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, +q: Ob.Obj) -> {Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}) == Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, q}) : Part()}:
   match g:
     case Nil{}:
       {==}
     case Con{Nb.Part{+i, +p}, +rest}:
-      Equal.cong(Part(), Part(), m => Lk.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, i), Nb.Part{i, p}, u => m), Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, o}), Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, q}), find.key(rest, h, o, q))
+      Equal.cong(Part(), Part(), m => Lb.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, i), Nb.Part{i, p}, u => m), Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, o}), Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, q}), find.key(rest, h, o, q))
 
 def get.has(+g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: S.Has(~Nb.Part, ~G.cmp, g, Nb.Part{h, o})) -> {G.Get(g, h) == Some{o} : G.Obj()}:
-  Equal.cong(Part(), G.Obj(), m => G.Its(m), Lk.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Some{Nb.Part{h, o}},
-    Equal.trans(Part(), Lk.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Lk.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}), Some{Nb.Part{h, o}}, find.key(g, h, Ob.Obj.empty(), o), e))
+  Equal.cong(Part(), G.Obj(), m => G.Its(m), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Some{Nb.Part{h, o}},
+    Equal.trans(Part(), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}), Some{Nb.Part{h, o}}, find.key(g, h, Ob.Obj.empty(), o), e))
 
-def has.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Part(), -n: Part(), ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => m)) == Some{o} : G.Obj()}, more: ({G.Its(m) == Some{o} : G.Obj()} -> {n == Some{Nb.Part{h, o}} : Part()})) ->
-  {Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => n) == Some{Nb.Part{h, o}} : Part()}:
+def has.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Part(), -n: Part(), ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => m)) == Some{o} : G.Obj()}, more: ({G.Its(m) == Some{o} : G.Obj()} -> {n == Some{Nb.Part{h, o}} : Part()})) ->
+  {Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => n) == Some{Nb.Part{h, o}} : Part()}:
   match c:
     case LT{}:
       K.none.some(Ob.Obj, {None{} == Some{Nb.Part{h, o}} : Part()}, o, e)
@@ -343,7 +345,7 @@ def has.get(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(g, h) == Some{o} : G.
     case Nil{}:
       K.none.some(Ob.Obj, S.Has(~Nb.Part, ~G.cmp, Nil{}, Nb.Part{h, o}), o, e)
     case Con{Nb.Part{+i, +q}, +rest}:
-      has.if(Lk.Home.cmp(h, i), h, i, q, o, Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, o}), {==}, e, x => has.get(rest, h, o, x))
+      has.if(Lk.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, o}), {==}, e, x => has.get(rest, h, o, x))
 
 # more than the rank of m
 def Over(m: Maybe<&2, Wk.Seen<Ob.Obj>>) -> Nat:
@@ -361,19 +363,19 @@ def over.is(m: Maybe<&2, Wk.Seen<Ob.Obj>>) -> Under(m, Over(m)):
       Unit{}
 
 # the homes gs of the program g are in the program e
-def all.into(gs: G.Reg(), +ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +e: G.Reg(), +u: Lk.Homes<Wk.Seen<Ob.Obj>>, +f: Nat, +ds: List<&2, Bk.Def>, +both: Both(ss, g, t, e, u, f, ds), h: S.All(Nb.Part, gs, x => S.Has(~Nb.Part, ~G.cmp, g, x))) -> S.All(Nb.Part, gs, x => S.Has(~Nb.Part, ~G.cmp, e, x)):
+def all.into(gs: G.Reg(), +ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +e: G.Reg(), +u: Hm.Homes<Wk.Seen<Ob.Obj>>, +f: Nat, +ds: List<&2, Bk.Def>, +both: Both(ss, g, t, e, u, f, ds), h: S.All(Nb.Part, gs, x => S.Has(~Nb.Part, ~G.cmp, g, x))) -> S.All(Nb.Part, gs, x => S.Has(~Nb.Part, ~G.cmp, e, x)):
   match gs:
     case Nil{}:
       Unit{}
     case Con{Nb.Part{+i, +o}, +rest}:
       (a, b) = h
-      +m = Lk.Homes.get(Wk.Seen<Ob.Obj>, i, t)
+      +m = Hm.Homes.get(Wk.Seen<Ob.Obj>, i, t)
       (has.get(e, i, o, into(Over(m), m, i, o, ss, g, t, e, u, f, ds, both, {==}, over.is(m), get.has(g, i, o, a))), all.into(rest, ss, g, t, e, u, f, ds, both, b))
 
 def part.refl(+a: Nb.Part) -> {G.cmp(a, a) == EQ{} : Cmp}:
   O.home.refl(G.home(a))
 
-def one.of(+f: Nat, +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +e: G.Reg(), +u: Lk.Homes<Wk.Seen<Ob.Obj>>, +ig: G.Is(g), +tg: La.Table(t, g), +sg: La.There(ss, g, f, ds), +rg: La.Reached(g, g, t, ss, f, ds),
+def one.of(+f: Nat, +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +e: G.Reg(), +u: Hm.Homes<Wk.Seen<Ob.Obj>>, +ig: G.Is(g), +tg: La.Table(t, g), +sg: La.There(ss, g, f, ds), +rg: La.Reached(g, g, t, ss, f, ds),
   +ie: G.Is(e), +te: La.Table(u, e), +se: La.There(ss, e, f, ds), +re: La.Reached(e, e, u, ss, f, ds)) -> {g == e : G.Reg()}:
   S.ext(~Nb.Part, ~G.cmp, ~G.flip, ~G.trans, g, e, ig, ie, all.into(g, ss, g, t, e, u, f, ds, (tg, (rg, (se, re))), S.self.all(~Nb.Part, ~G.cmp, ~G.flip, ~G.trans, ~part.refl, g, ig)),
     all.into(e, ss, e, u, g, t, f, ds, (te, (re, (sg, rg))), S.self.all(~Nb.Part, ~G.cmp, ~G.flip, ~G.trans, ~part.refl, e, ie)))

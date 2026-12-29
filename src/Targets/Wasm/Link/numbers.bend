@@ -14,6 +14,8 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../Object/impl.bend as Ob
 import ../Module/impl.bend as Md
 import ./impl.bend as Lk
+import ../../shared/homes.bend as Hm
+import ../../shared/label.bend as Lb
 
 # Programs
 # --------
@@ -69,11 +71,11 @@ def Num.fn(l: Lk.Linked, h: Nt.Home, u: Nat) -> U32:
     case Nt.Home.rt{}:
       U32.from_nat(u)
     case Nt.Home.def{s, k}:
-      Ob.Fns.at(Lk.Member.fns(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l))), u)
+      Ob.Fns.at(Lk.Member.fns(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l))), u)
 
 # the number of the label k; 0 when the program does not have it
 def Num.label(l: Lk.Linked, +k: List<&2, Word(8n)>) -> U32:
-  Lk.Label.number(Nm.Name.hash(k), k, Lk.Linked.labels(l))
+  Lb.Label.number(Nm.Name.hash(k), k, Lk.Linked.labels(l))
 
 # Functions by their numbers
 # --------------------------

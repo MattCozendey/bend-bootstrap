@@ -13,6 +13,7 @@ import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
+import ../../../shared/homes.bend as Hm
 import ../../Link/numbers.bend as Nb
 import ../../Link/proofs/num_func.bend as F
 import ../../Link/proofs/num_edit.bend as E
@@ -82,18 +83,18 @@ def short.le(+i: U32, +x: U32) -> {Nat.is_le(Nat.add(Lk.Uleb.room(i), Lk.Sized.r
   short.sum(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(Digits(Lk.Bits.digits(32n, x)))), Digits(Lk.Bits.digits(32n, x)), full.le(i, Digits(Lk.Bits.digits(32n, x))), bits.len(32n, x))
 
 # the digits of a short name, written out: the Lean kernel compares them only when they are the same text
-def digits.some(+s: Nt.Side, +k: List<&2, Word(8n)>, -v: Nat, +a: U32, +ms: Lk.Homes<Lk.Member>) -> {Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, ms), a, a, k)), 0n))} == Lk.Short.digits(Nt.Home.def{s, k}, 1n+v, a, ms) : Maybe<&2, List<&2, U32>>}:
+def digits.some(+s: Nt.Side, +k: List<&2, Word(8n)>, -v: Nat, +a: U32, +ms: Hm.Homes<Lk.Member>) -> {Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, ms), a, a, k)), 0n))} == Lk.Short.digits(Nt.Home.def{s, k}, 1n+v, a, ms) : Maybe<&2, List<&2, U32>>}:
   {==}
 
 def size.some(+es: List<&2, U32>, -m: Nat) -> {Lk.Sized.room(Digits(es)) == Lk.Short.size(Some{es}, m) : Nat}:
   {==}
 
-def one(h: Nt.Home, u: Nat, +i: U32, +a: U32, +m: Nat, +ms: Lk.Homes<Lk.Member>) -> {Nat.is_le(Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, u, a, ms), m)), Name.room(h, u, m)) == True{} : Bool}:
+def one(h: Nt.Home, u: Nat, +i: U32, +a: U32, +m: Nat, +ms: Hm.Homes<Lk.Member>) -> {Nat.is_le(Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, u, a, ms), m)), Name.room(h, u, m)) == True{} : Bool}:
   match h u:
     case Nt.Home.def{+s, +k} 1n+v:
       %digits.some(s, k, v, a, ms) : {Nat.is_le(Nat.add(Lk.Uleb.room(i), Lk.Short.size(_, m)), 48n) == True{} : Bool}
-      %size.some(Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, ms), a, a, k)), 0n)), m) : {Nat.is_le(Nat.add(Lk.Uleb.room(i), _), 48n) == True{} : Bool}
-      short.le(i, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, ms), a, a, k)), 0n))
+      %size.some(Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, ms), a, a, k)), 0n)), m) : {Nat.is_le(Nat.add(Lk.Uleb.room(i), _), 48n) == True{} : Bool}
+      short.le(i, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, ms), a, a, k)), 0n))
     case Nt.Home.def{_, _} 0n:
       full.le(i, m)
     case Nt.Home.rt{} 0n:
@@ -104,7 +105,7 @@ def one(h: Nt.Home, u: Nat, +i: U32, +a: U32, +m: Nat, +ms: Lk.Homes<Lk.Member>)
 # All names
 # ---------
 
-def slots(ss: L.Ss(), +i: U32, +ms: Lk.Homes<Lk.Member>) -> {Nat.is_le(Lk.Slots.short.size(ss, i, ms), Ps.Ss(~Named, ss)) == True{} : Bool}:
+def slots(ss: L.Ss(), +i: U32, +ms: Hm.Homes<Lk.Member>) -> {Nat.is_le(Lk.Slots.short.size(ss, i, ms), Ps.Ss(~Named, ss)) == True{} : Bool}:
   match ss:
     case Nil{}:
       {==}
@@ -116,7 +117,7 @@ def slots(ss: L.Ss(), +i: U32, +ms: Lk.Homes<Lk.Member>) -> {Nat.is_le(Lk.Slots.
       Li.lin([x, Name.room(h, u, m), y, Ps.Ss(~Named, rest)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (one(h, u, i, a, m, ms), (slots(rest, U32.inc(i), ms), {==})))
 
 # FACT: the short names of the parts ps
-def parts(ps: P.Ps(), +ms: Lk.Homes<Lk.Member>) -> {Nat.is_le(Lk.Parts.short.size(ps, ms), Ps.Ps(~Named, ps)) == True{} : Bool}:
+def parts(ps: P.Ps(), +ms: Hm.Homes<Lk.Member>) -> {Nat.is_le(Lk.Parts.short.size(ps, ms), Ps.Ps(~Named, ps)) == True{} : Bool}:
   match ps:
     case Nil{}:
       {==}

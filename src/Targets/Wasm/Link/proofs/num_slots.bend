@@ -14,6 +14,7 @@ import ../../../../Compiler/Names/proof.bend as Np
 import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md
 import ../impl.bend as Lk
+import ../../../shared/homes.bend as Hm
 import ../numbers.bend as Nb
 import ./num_func.bend as F
 import ./num_cells.bend as C
@@ -239,8 +240,8 @@ def Short(+h: Nt.Home, +u: Nat, +l: Lk.Linked) -> Maybe<&2, List<&2, U32>>:
 # (what the linker finds is written out below, and not as a def: the Lean kernel compares these
 # digits only when they are the same text)
 
-def first.is(+s: Nt.Side, +k: List<&2, Word(8n)>, +l: Lk.Linked) -> {Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n) == Nb.Num.fn(l, Nt.Home.def{s, k}, 0n) : U32}:
-  Np.to.get(Lk.Member, m => {Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n) == Ob.Fns.at(Lk.Member.fns(m), 0n) : U32}, k, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), {==})
+def first.is(+s: Nt.Side, +k: List<&2, Word(8n)>, +l: Lk.Linked) -> {Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n) == Nb.Num.fn(l, Nt.Home.def{s, k}, 0n) : U32}:
+  Np.to.get(Lk.Member, m => {Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n) == Ob.Fns.at(Lk.Member.fns(m), 0n) : U32}, k, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), {==})
 
 # the digits ds with how many they are, then x
 def Sized(+ds: List<&2, U32>, +x: B.Bs()) -> B.Bs():
@@ -249,16 +250,16 @@ def Sized(+ds: List<&2, U32>, +x: B.Bs()) -> B.Bs():
 def short.some(+es: List<&2, U32>, -h: Nt.Home, -ds: List<&2, U32>, -m: Nat, +x: B.Bs()) -> {Lk.Short.name(Some{es}, h, ds, m, x) == Sized(es, x) : B.Bs()}:
   {==}
 
-def short.digits(+s: Nt.Side, +k: List<&2, Word(8n)>, v: Nat, +l: Lk.Linked) -> {Short(Nt.Home.def{s, k}, 1n+v, l) == Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))} : Maybe<&2, List<&2, U32>>}:
+def short.digits(+s: Nt.Side, +k: List<&2, Word(8n)>, v: Nat, +l: Lk.Linked) -> {Short(Nt.Home.def{s, k}, 1n+v, l) == Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))} : Maybe<&2, List<&2, U32>>}:
   {==}
 
 def name.short(+s: Nt.Side, +k: List<&2, Word(8n)>, v: Nat, +l: Lk.Linked, +x: B.Bs()) -> {Sized(Nb.Digits.of(U32.to_nat(Nb.Num.fn(l, Nt.Home.def{s, k}, 0n))), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}:
   {==}
 
 def short.def(+s: Nt.Side, +k: List<&2, Word(8n)>, +v: Nat, +l: Lk.Linked, +x: B.Bs()) -> {Lk.Short.name(Short(Nt.Home.def{s, k}, 1n+v, l), Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}:
-  %Equal.sym(Maybe<&2, List<&2, U32>>, Short(Nt.Home.def{s, k}, 1n+v, l), Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))}, short.digits(s, k, v, l)) : {Lk.Short.name(_, Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
-  %Equal.sym(B.Bs(), Lk.Short.name(Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))}, Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x), Sized(Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n)), x), short.some(Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n)), Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x)) : {_ == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
-  %Equal.sym(U32, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n), Nb.Num.fn(l, Nt.Home.def{s, k}, 0n), first.is(s, k, l)) : {Sized(Lk.Bits.digits(32n, _), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
+  %Equal.sym(Maybe<&2, List<&2, U32>>, Short(Nt.Home.def{s, k}, 1n+v, l), Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))}, short.digits(s, k, v, l)) : {Lk.Short.name(_, Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
+  %Equal.sym(B.Bs(), Lk.Short.name(Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))}, Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x), Sized(Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n)), x), short.some(Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n)), Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x)) : {_ == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
+  %Equal.sym(U32, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n), Nb.Num.fn(l, Nt.Home.def{s, k}, 0n), first.is(s, k, l)) : {Sized(Lk.Bits.digits(32n, _), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
   %Equal.sym(List<&2, U32>, Lk.Bits.digits(32n, Nb.Num.fn(l, Nt.Home.def{s, k}, 0n)), Nb.Digits.of(U32.to_nat(Nb.Num.fn(l, Nt.Home.def{s, k}, 0n))), Dg.digits(Nb.Num.fn(l, Nt.Home.def{s, k}, 0n))) : {Sized(_, x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
   name.short(s, k, v, l, x)
 
@@ -362,13 +363,13 @@ def short.size(ss: Ss(), +n: Nat, +ns: Ns(), +l: Lk.Linked, o: Owned(ss)) -> {B.
 # ----
 
 # the names in the code of f stand for the same as in the statement
-def Rows(rt: Ob.Obj, ps: List<&2, Nb.Part>, l: Lk.Linked, ts: Lk.Homes<Ob.Rows>, t0: Ob.Rows, f: Lk.Func) -> Data:
+def Rows(rt: Ob.Obj, ps: List<&2, Nb.Part>, l: Lk.Linked, ts: Hm.Homes<Ob.Rows>, t0: Ob.Rows, f: Lk.Func) -> Data:
   match f:
     case Lk.Func{_, +h, +u, a, _, _, _, +b}:
       {Lk.Homes.row(h, a, ts, t0) == Nb.Slot.rows(Nb.Slot.fn{h, u, b}, rt, ps, l) : Ob.Rows}
 
 # FACT
-def code(ss: Ss(), +ns: Ns(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows, +r: B.Bs(), h: C.Slots.All(ss, f => Rows(rt, ps, l, ts, t0, f))) ->
+def code(ss: Ss(), +ns: Ns(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +ts: Hm.Homes<Ob.Rows>, +t0: Ob.Rows, +r: B.Bs(), h: C.Slots.All(ss, f => Rows(rt, ps, l, ts, t0, f))) ->
   {Lk.Slots.code(ss, ts, t0, Nb.Slots.code(ns, rt, ps, l, r)) == Nb.Slots.code(Nb.Slots.of(ss, ns), rt, ps, l, r) : B.Bs()}:
   match ss:
     case Nil{}:

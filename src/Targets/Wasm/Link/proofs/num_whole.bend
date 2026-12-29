@@ -13,6 +13,7 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../shared/proofs/access.bend as A
 import ../impl.bend as Lk
+import ../../../shared/homes.bend as Hm
 import ../numbers.bend as Nb
 import ../../../../Shared/proofs/nat.bend as T
 import ./num_first.bend as Fi
@@ -334,7 +335,7 @@ def names.if(full: Bool, +deep: Nat, +l: Lk.Linked, +c: P.Chain(All(deep, l), 0n
         P.short(All(deep, l), 0n, l, Nil{}, c, o), K.app.nil(Word(8n), Nb.Slots.short(Ns(deep, l), 0, l)))
 
 # the sizes of the runtime's names are the same in both forms
-def short.fn(+i: U32, h: Nt.Home, u: Nat, a: U32, m: Nat, +ms: Lk.Homes<Lk.Member>, e: {h == Nt.Home.rt{} : Nt.Home}) -> {Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, u, a, ms), m)) == Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)) : Nat}:
+def short.fn(+i: U32, h: Nt.Home, u: Nat, a: U32, m: Nat, +ms: Hm.Homes<Lk.Member>, e: {h == Nt.Home.rt{} : Nt.Home}) -> {Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, u, a, ms), m)) == Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)) : Nat}:
   match h u:
     case Nt.Home.rt{} 0n:
       {==}
@@ -344,7 +345,7 @@ def short.fn(+i: U32, h: Nt.Home, u: Nat, a: U32, m: Nat, +ms: Lk.Homes<Lk.Membe
       K.ff({Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(Nt.Home.def{s, k}, v, a, ms), m)) == Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)) : Nat},
         Equal.cong(Nt.Home, Bool, x => Bool.not(E.Def.is(x)), Nt.Home.def{s, k}, Nt.Home.rt{}, e))
 
-def rt.size(ss: L.Ss(), +i: U32, +ms: Lk.Homes<Lk.Member>, h: C.Slots.All(ss, f => {F.H(f) == Nt.Home.rt{} : Nt.Home})) -> {Lk.Slots.short.size(ss, i, ms) == L.Exact(ss, i) : Nat}:
+def rt.size(ss: L.Ss(), +i: U32, +ms: Hm.Homes<Lk.Member>, h: C.Slots.All(ss, f => {F.H(f) == Nt.Home.rt{} : Nt.Home})) -> {Lk.Slots.short.size(ss, i, ms) == L.Exact(ss, i) : Nat}:
   match ss:
     case Nil{}:
       {==}

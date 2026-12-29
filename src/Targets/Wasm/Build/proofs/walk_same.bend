@@ -12,6 +12,7 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
+import ../../../shared/label.bend as Lb
 import ../../Link/numbers.bend as Nu
 import ../../../../Compiler/Build/impl.bend as Bd
 import ../spec.bend as Sp
@@ -57,12 +58,12 @@ def both.eq(c: Cmp, -d: Unit -> Cmp, h: {Ord.Cmp.or(c, d) == EQ{} : Cmp}) -> K.P
     case GT{}:
       gt.no(K.P2({GT{} == EQ{} : Cmp}, {d(Unit{}) == EQ{} : Cmp}), h)
 
-def con.eq(+a: Word(8n), +b: Word(8n), +r: Bs(), +s: Bs(), h: K.P2({U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)) == EQ{} : Cmp}, {Lk.Name.cmp(r, s) == EQ{} : Cmp}), f: @e: {Lk.Name.cmp(r, s) == EQ{} : Cmp} -> {r == s : Bs()}) -> {Con{a, r} == Con{b, s} : Bs()}:
+def con.eq(+a: Word(8n), +b: Word(8n), +r: Bs(), +s: Bs(), h: K.P2({U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)) == EQ{} : Cmp}, {Lb.Name.cmp(r, s) == EQ{} : Cmp}), f: @e: {Lb.Name.cmp(r, s) == EQ{} : Cmp} -> {r == s : Bs()}) -> {Con{a, r} == Con{b, s} : Bs()}:
   (x, y) = h
   %byte.eq(a, b, x) : {Con{a, r} == Con{_, s} : Bs()}
   Equal.cong(Bs(), Bs(), z => Con{a, z}, r, s, f(y))
 
-def name.eq(j: Bs(), k: Bs(), h: {Lk.Name.cmp(j, k) == EQ{} : Cmp}) -> {j == k : Bs()}:
+def name.eq(j: Bs(), k: Bs(), h: {Lb.Name.cmp(j, k) == EQ{} : Cmp}) -> {j == k : Bs()}:
   match j k:
     case Nil{} Nil{}:
       {==}
@@ -71,7 +72,7 @@ def name.eq(j: Bs(), k: Bs(), h: {Lk.Name.cmp(j, k) == EQ{} : Cmp}) -> {j == k :
     case Con{+a, +r} Nil{}:
       gt.no({Con{a, r} == Nil{} : Bs()}, h)
     case Con{+a, +r} Con{+b, +s}:
-      con.eq(a, b, r, s, both.eq(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), u => Lk.Name.cmp(r, s), h), e => name.eq(r, s, e))
+      con.eq(a, b, r, s, both.eq(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), u => Lb.Name.cmp(r, s), h), e => name.eq(r, s, e))
 
 def rank.eq(s: Nt.Side, t: Nt.Side, h: {Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)) == EQ{} : Cmp}) -> {s == t : Nt.Side}:
   match s t:
@@ -103,7 +104,7 @@ def cmp.is(c: Cmp, h: {Cmp.is_eq(c) == True{} : Bool}) -> {c == EQ{} : Cmp}:
     case GT{}:
       K.ff({GT{} == EQ{} : Cmp}, h)
 
-def def.eq(+s: Nt.Side, +t: Nt.Side, +j: Bs(), +k: Bs(), h: K.P2({Lk.Name.cmp(j, k) == EQ{} : Cmp}, {Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)) == EQ{} : Cmp})) -> {Nt.Home.def{s, j} == Nt.Home.def{t, k} : Nt.Home}:
+def def.eq(+s: Nt.Side, +t: Nt.Side, +j: Bs(), +k: Bs(), h: K.P2({Lb.Name.cmp(j, k) == EQ{} : Cmp}, {Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)) == EQ{} : Cmp})) -> {Nt.Home.def{s, j} == Nt.Home.def{t, k} : Nt.Home}:
   (x, y) = h
   %name.eq(j, k, x) : {Nt.Home.def{s, j} == Nt.Home.def{t, _} : Nt.Home}
   Equal.cong(Nt.Side, Nt.Home, z => Nt.Home.def{z, j}, s, t, rank.eq(s, t, y))
@@ -118,7 +119,7 @@ def home.eq(h: Nt.Home, i: Nt.Home, e: Boo.True(Nu.Home.is_eq(h, i))) -> {h == i
     case Nt.Home.def{+s, +j} Nt.Home.rt{}:
       K.ff({Nt.Home.def{s, j} == Nt.Home.rt{} : Nt.Home}, e)
     case Nt.Home.def{+s, +j} Nt.Home.def{+t, +k}:
-      def.eq(s, t, j, k, both.eq(Lk.Name.cmp(j, k), u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), cmp.is(Lk.Home.cmp(Nt.Home.def{s, j}, Nt.Home.def{t, k}), e)))
+      def.eq(s, t, j, k, both.eq(Lb.Name.cmp(j, k), u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), cmp.is(Lk.Home.cmp(Nt.Home.def{s, j}, Nt.Home.def{t, k}), e)))
 
 def ne.if(b: Bool, +h: Nt.Home, +i: Nt.Home, e: {Nu.Home.is_eq(h, i) == b : Bool}, n: {Nt.Home.is_eq(i, h) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:

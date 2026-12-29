@@ -11,6 +11,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md
 import ../impl.bend as Lk
+import ../../../shared/homes.bend as Hm
 import ../numbers.bend as Nb
 import ./num_cells.bend as C
 import ./num_bytes.bend as B
@@ -84,7 +85,7 @@ def e.names(+ps: P.Ps(), +names: Lk.Naming, +x: B.Bs(), ex: {Lk.Parts.names(ps, 
   %Equal.sym(B.Bs(), Lk.Parts.names(ps, names, Nil{}), x, ex) : {B.Then(Lk.Head.names(P.Fill(ps), B.Size(x)), _) == Md.Names.section(By.Uleb.nat(P.Fill(ps), x)) : B.Bs()}
   section.names(P.Fill(ps), x)
 
-def e.code(+ps: P.Ps(), +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows, +y: B.Bs(), w: P.Each(ps, ss => C.Slots.All(ss, f => L.Rows(rt, qs, l, ts, t0, f)))) ->
+def e.code(+ps: P.Ps(), +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +ts: Hm.Homes<Ob.Rows>, +t0: Ob.Rows, +y: B.Bs(), w: P.Each(ps, ss => C.Slots.All(ss, f => L.Rows(rt, qs, l, ts, t0, f)))) ->
   {B.Then(Lk.Head.code(P.Total(ps), Nb.Slots.size(Slots(ps))), Lk.Parts.code(ps, ts, t0, y)) == Md.Module.code(P.Total(ps), Nb.Slots.size(Slots(ps)), Nb.Slots.code(Slots(ps), rt, qs, l, y)) : B.Bs()}:
   %Equal.sym(B.Bs(), Lk.Parts.code(ps, ts, t0, y), Nb.Slots.code(Slots(ps), rt, qs, l, y), P.code(ps, rt, qs, l, ts, t0, y, w)) :
     {B.Then(Lk.Head.code(P.Total(ps), Nb.Slots.size(Slots(ps))), _) == Md.Module.code(P.Total(ps), Nb.Slots.size(Slots(ps)), Nb.Slots.code(Slots(ps), rt, qs, l, y)) : B.Bs()}
@@ -101,7 +102,7 @@ def e.start(+ps: P.Ps(), +y: B.Bs()) -> {B.Then(Lk.Head.start(Nb.Slots.top(Slots
   B.start.app(U32.to_nat(Nb.Slots.top(Slots(ps), 0)), P.Total(ps), B.Size(Nb.Slots.types(Slots(ps))), B.Then(Nb.Slots.types(Slots(ps)), y))
 
 # with the right sizes
-def parts(+ps: P.Ps(), +a: Nat, +names: Lk.Naming, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows, +x: B.Bs(), +c: P.Chain(ps, 0n), w: P.Each(ps, ss => C.Slots.All(ss, f => L.Rows(rt, qs, l, ts, t0, f))), ex: {Lk.Parts.names(ps, names, Nil{}) == x : B.Bs()}) ->
+def parts(+ps: P.Ps(), +a: Nat, +names: Lk.Naming, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +ts: Hm.Homes<Ob.Rows>, +t0: Ob.Rows, +x: B.Bs(), +c: P.Chain(ps, 0n), w: P.Each(ps, ss => C.Slots.All(ss, f => L.Rows(rt, qs, l, ts, t0, f))), ex: {Lk.Parts.names(ps, names, Nil{}) == x : B.Bs()}) ->
   {B.Then(Lk.Head.start(Nb.Slots.top(Slots(ps), 0), P.Total(ps), B.Size(Nb.Slots.types(Slots(ps)))), Lk.Parts.types(ps,
       B.Then(Lk.Head.table(P.Total(ps), a, B.Size(L.Up(P.Total(ps), 0n, Nil{}))), Lk.Parts.entries(ps,
         B.Then(Lk.Head.code(P.Total(ps), Nb.Slots.size(Slots(ps))), Lk.Parts.code(ps, ts, t0,
@@ -130,7 +131,7 @@ def byte.list(-a: B.Bs(), -b: B.Bs(), h: {a == b : List<&2, Word(8n)>}) -> {a ==
   h
 
 # Module.of, unfolded once
-def of.is(+size: Nat, +tz: Nat, +es: Nat, +m0: U32, +top: U32, +x0: U32, +o0: Nat, +z: Nat, +n: Nat, +a: Nat, +k: Nat, +ps: P.Ps(), +names: Lk.Naming, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows) ->
+def of.is(+size: Nat, +tz: Nat, +es: Nat, +m0: U32, +top: U32, +x0: U32, +o0: Nat, +z: Nat, +n: Nat, +a: Nat, +k: Nat, +ps: P.Ps(), +names: Lk.Naming, +ts: Hm.Homes<Ob.Rows>, +t0: Ob.Rows) ->
   {B.Then(Lk.Head.start(top, n, tz), Lk.Parts.types(ps, B.Then(Lk.Head.table(n, a, es), Lk.Parts.entries(ps, B.Then(Lk.Head.code(n, size), Lk.Parts.code(ps, ts, t0, B.Then(Lk.Head.names(k, z), Lk.Parts.names(ps, names, Nil{})))))))) ==
     Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, x0, o0}, z}, n, a, k, ps, names, ts, t0) : B.Bs()}:
   +m = Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, x0, o0}, z}, n, a, k, ps, names, ts, t0)
@@ -150,7 +151,7 @@ def Names(t: Lk.Total) -> Nat:
       z
 
 # FACT: with the right sizes, the linker's bytes are the module of its functions
-def of(t: Lk.Total, +n: Nat, +k: Nat, +ps: P.Ps(), +a: Nat, +names: Lk.Naming, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows, +x: B.Bs(), +c: P.Chain(ps, 0n), w: P.Each(ps, ss => C.Slots.All(ss, f => L.Rows(rt, qs, l, ts, t0, f))),
+def of(t: Lk.Total, +n: Nat, +k: Nat, +ps: P.Ps(), +a: Nat, +names: Lk.Naming, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +ts: Hm.Homes<Ob.Rows>, +t0: Ob.Rows, +x: B.Bs(), +c: P.Chain(ps, 0n), w: P.Each(ps, ss => C.Slots.All(ss, f => L.Rows(rt, qs, l, ts, t0, f))),
   ex: {Lk.Parts.names(ps, names, Nil{}) == x : B.Bs()}, +hs: {P.Core(Lk.Total.sum(t)) == P.Sizes(Slots(ps), P.Total(ps), 0n) : Lk.Sum}, hn: {n == P.Total(ps) : Nat}, hk: {k == P.Fill(ps) : Nat}, hz: {Names(t) == B.Size(x) : Nat}) ->
   {Lk.Module.of(t, n, a, k, ps, names, ts, t0) ==
     Md.Module.bytes(U32.to_nat(Nb.Slots.top(Slots(ps), 0)), P.Total(ps), Nb.Slots.types(Slots(ps)), a, 1n+a, Nb.Slots.size(Slots(ps)), Nb.Slots.code(Slots(ps), rt, qs, l, Md.Names.section(By.Uleb.nat(P.Fill(ps), x)))) : B.Bs()}:

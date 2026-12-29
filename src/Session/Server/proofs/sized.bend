@@ -9,6 +9,8 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
+import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/object.bend as Oj
 import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
@@ -146,7 +148,7 @@ def Reg.sized(g: G.Reg()) -> Data:
     case Con{Nb.Part{_, o}, rest}:
       K.P2(Obj.sized(o), Reg.sized(rest))
 
-def get.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), e: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, x => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()}, z: Obj.sized(q), ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Obj.sized(o)) -> Obj.sized(o):
+def get.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()}, z: Obj.sized(q), ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Obj.sized(o)) -> Obj.sized(o):
   match c:
     case LT{}:
       K.none.some(Ob.Obj, Obj.sized(o), o, e)
@@ -186,7 +188,7 @@ def home.sized(h: Nt.Home, +t: Tn.Turn, +us: Tn.Turns(), +f: Fine(t, us)) -> Cod
     case Nt.Home.def{+s, +k}:
       (+c, x) = f
       (_, b) = x
-      member.sized(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, us}))), Tn.Turns.linked(Con{t, us}), Tn.Turns.homes(Con{t, us}), Nt.Home.def{s, k}, b, La.the_turns_objects(t, us, c, Nt.Home.def{s, k}, {==}))
+      member.sized(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, us}))), Tn.Turns.linked(Con{t, us}), Tn.Turns.homes(Con{t, us}), Nt.Home.def{s, k}, b, La.the_turns_objects(t, us, c, Nt.Home.def{s, k}, {==}))
 
 def homes(hs: List<&2, Nt.Home>, +o: Lk.Linked, +t: Tn.Turn, +us: Tn.Turns(), +f: Fine(t, us)) -> P.All.sized(Lk.Homes.patches(hs, o, Tn.Turns.linked(Con{t, us}), Nil{})):
   match hs:

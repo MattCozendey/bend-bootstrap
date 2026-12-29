@@ -10,6 +10,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
+import ../../../shared/label.bend as Lb
 import ../numbers.bend as Nb
 import ./num_order.bend as O
 import ../../../../Shared/proofs/nat.bend as T
@@ -265,7 +266,7 @@ def nth.some(m: Maybe<&2, Ob.Body>, +o: Ob.Obj, +h: Nt.Home, +u: Nat, +b: Ob.Bod
       K.none.some(Lk.Func, {Of(F.Fns.of(Lk.Obj.bodies(o), h, 0n, Funcs(rest)), F.Fn(h, u, b)) == 1n : Nat}, f, (%em : {E.Its(h, u, _) == Some{f} : E.One()}; e))
 
 def once.if(c: Cmp, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +f: Lk.Func, +ec: {Lk.Home.cmp(h, i) == c : Cmp}, l: S.All(Nb.Part, rest, p => {G.cmp(Nb.Part{i, o}, p) == LT{} : Cmp}),
-  e: {E.Of(G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, x => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), h, u) == Some{f} : E.One()}, ih: {St.Fun(rest, h, u) == Some{f} : E.One()} -> {Of(Funcs(rest), F.Fn(h, u, b)) == 1n : Nat}) ->
+  e: {E.Of(G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), h, u) == Some{f} : E.One()}, ih: {St.Fun(rest, h, u) == Some{f} : E.One()} -> {Of(Funcs(rest), F.Fn(h, u, b)) == 1n : Nat}) ->
   {Of(F.Fns.of(Lk.Obj.bodies(o), i, 0n, Funcs(rest)), F.Fn(h, u, b)) == 1n : Nat}:
   match c:
     case LT{}:
@@ -436,7 +437,7 @@ def one(d: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +a: Nat, +t: Lk.Pages, +q: Nat
 
 def there(-deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, +fs: Fns(), +z: Lk.Func, a: Pg.At0(deep, g, b, p, fs), h: S.Has(~Lk.Func, ~Lk.Func.cmp, fs, z)) -> {Of(fs, z) == 1n : Nat}:
   (i, _) = a
-  Equal.trans(Nat, Of(fs, z), C.One(Lk.Sorted.find(~Lk.Func, ~Lk.Func.cmp, fs, z)), 1n, C.sorted.times(fs, z, i), Equal.cong(E.One(), Nat, m => C.One(m), Lk.Sorted.find(~Lk.Func, ~Lk.Func.cmp, fs, z), Some{z}, h))
+  Equal.trans(Nat, Of(fs, z), C.One(Lb.Sorted.find(~Lk.Func, ~Lk.Func.cmp, fs, z)), 1n, C.sorted.times(fs, z, i), Equal.cong(E.One(), Nat, m => C.One(m), Lb.Sorted.find(~Lk.Func, ~Lk.Func.cmp, fs, z), Some{z}, h))
 
 # FACT: a function of the homes is once in the pages
 def pages.once(+deep: Nat, +g: G.Reg(), +b: U32, +w: Lk.Pages, +z: Lk.Func, +dp: Hs.Deep(deep), +s: St.Sound(deep, deep, g, b, 0n, w), hw: St.Whole(g, deep, b, w), n: Pg.Now(g, z)) -> {Of(Ti.Flat(deep, w), z) == 1n : Nat}:

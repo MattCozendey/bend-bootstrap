@@ -13,8 +13,9 @@ import ../../../../Compiler/Naive/proofs/lin.bend as Li
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
+import ../../../shared/label.bend as Lb
 import ../../Link/numbers.bend as Nb
-import ../../Link/proofs/num_sorted.bend as S
+import ../../../shared/proofs/label_sorted.bend as S
 import ../../Link/proofs/num_func.bend as F
 import ../../Link/proofs/num_reg.bend as G
 import ../../Link/proofs/num_edit.bend as E
@@ -312,7 +313,7 @@ def funcs.sum(~V: Lk.Func -> Nat, gs: G.Reg()) -> {Nat.is_le(Fs(~V, Mn.Funcs(gs)
       Li.lin([Fs(~V, F.Fns.of(Lk.Obj.bodies(o), h, 0n, r)), Home(~V, h, o), Fs(~V, r), Homes(~V, rest)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (fns.sum(~V, Lk.Obj.bodies(o), h, 0n, r), (funcs.sum(~V, rest), {==})))
 
 def set.if(~V: Lk.Func -> Nat, c: Cmp, +h: Nt.Home, +o: Ob.Obj, +i: Nt.Home, +q: Ob.Obj, +rest: G.Reg(), +more: G.Reg(), ih: {Nat.is_le(Homes(~V, more), Nat.add(Home(~V, h, o), Homes(~V, rest))) == True{} : Bool}) ->
-  {Nat.is_le(Homes(~V, Lk.Sorted.set.if(Nb.Part, c, Nb.Part{h, o}, Nb.Part{i, q}, rest, u => more)), Nat.add(Home(~V, h, o), Nat.add(Home(~V, i, q), Homes(~V, rest)))) == True{} : Bool}:
+  {Nat.is_le(Homes(~V, Lb.Sorted.set.if(Nb.Part, c, Nb.Part{h, o}, Nb.Part{i, q}, rest, u => more)), Nat.add(Home(~V, h, o), Nat.add(Home(~V, i, q), Homes(~V, rest)))) == True{} : Bool}:
   match c:
     case LT{}:
       K.le.refl(Nat.add(Home(~V, h, o), Nat.add(Home(~V, i, q), Homes(~V, rest))))

@@ -8,6 +8,7 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/numop.bend as Q
 import ../impl.bend as Lk
+import ../../../shared/label.bend as Lb
 import ../../../shared/proofs/label_sorted.bend as S
 import ../../../../Shared/proofs/nat.bend as T
 import ./num_func.bend as F
@@ -47,7 +48,7 @@ def first.or(m: E.One(), -n: E.One(), h: {Is.some(E.First(Lk.Func, m, n)) == Tru
       K.ft({False{} == True{} : Bool}, (%h : {_ == False{} : Bool}; e))
 
 # what one finds in a page is there
-def find.has.if(c: Cmp, +y: Lk.Func, +rest: F.Fns(), +z: Lk.Func, ec: {Lk.Func.cmp(z, y) == c : Cmp}, h: {Is.some(Lk.Sorted.find.if(Lk.Func, c, y, u => M.Fs.find(rest, z))) == True{} : Bool}, ih: {Is.some(M.Fs.find(rest, z)) == True{} : Bool} -> Has(rest, z)) -> Has(Con{y, rest}, z):
+def find.has.if(c: Cmp, +y: Lk.Func, +rest: F.Fns(), +z: Lk.Func, ec: {Lk.Func.cmp(z, y) == c : Cmp}, h: {Is.some(Lb.Sorted.find.if(Lk.Func, c, y, u => M.Fs.find(rest, z))) == True{} : Bool}, ih: {Is.some(M.Fs.find(rest, z)) == True{} : Bool} -> Has(rest, z)) -> Has(Con{y, rest}, z):
   match c:
     case LT{}:
       K.ff(Has(Con{y, rest}, z), h)

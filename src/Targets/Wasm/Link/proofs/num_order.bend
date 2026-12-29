@@ -8,6 +8,7 @@ import Base
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
+import ../../../shared/label.bend as Lb
 import ../../../../Shared/order.bend as Ord
 import ../../../../Shared/proofs/order.bend as Ord1
 import ../../../shared/proofs/label_names.bend as Ln
@@ -58,10 +59,10 @@ def nat.trans(a: Nat, b: Nat, c: Nat, h: {Nat.cmp(a, b) == LT{} : Cmp}, g: {Nat.
 def Name() -> Data:
   Ln.Name()
 
-def name.eq(j: Name(), k: Name(), h: {Lk.Name.cmp(j, k) == EQ{} : Cmp}) -> {j == k : Name()}:
+def name.eq(j: Name(), k: Name(), h: {Lb.Name.cmp(j, k) == EQ{} : Cmp}) -> {j == k : Name()}:
   Ln.name.eq(j, k, h)
 
-def name.refl(k: Name()) -> {Lk.Name.cmp(k, k) == EQ{} : Cmp}:
+def name.refl(k: Name()) -> {Lb.Name.cmp(k, k) == EQ{} : Cmp}:
   Ln.name.refl(k)
 
 # Homes
@@ -97,9 +98,9 @@ def home.eq(h: Nt.Home, i: Nt.Home, e: {Lk.Home.cmp(h, i) == EQ{} : Cmp}) -> {h 
     case Nt.Home.def{s, j} Nt.Home.rt{}:
       Ln.gt.eq({Nt.Home.def{s, j} == Nt.Home.rt{} : Nt.Home}, e)
     case Nt.Home.def{+s, +j} Nt.Home.def{+t, +k}:
-      +g = {e : {Ord.Cmp.or(Lk.Name.cmp(j, k), u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t))) == EQ{} : Cmp}}
-      %Ln.name.eq(j, k, Ln.or.eq.l(Lk.Name.cmp(j, k), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), g)) : {Nt.Home.def{s, j} == Nt.Home.def{t, _} : Nt.Home}
-      %side.eq(s, t, Ln.or.eq.r(Lk.Name.cmp(j, k), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), g)) : {Nt.Home.def{s, j} == Nt.Home.def{_, j} : Nt.Home}
+      +g = {e : {Ord.Cmp.or(Lb.Name.cmp(j, k), u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t))) == EQ{} : Cmp}}
+      %Ln.name.eq(j, k, Ln.or.eq.l(Lb.Name.cmp(j, k), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), g)) : {Nt.Home.def{s, j} == Nt.Home.def{t, _} : Nt.Home}
+      %side.eq(s, t, Ln.or.eq.r(Lb.Name.cmp(j, k), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), g)) : {Nt.Home.def{s, j} == Nt.Home.def{_, j} : Nt.Home}
       {==}
 
 def home.refl(h: Nt.Home) -> {Lk.Home.cmp(h, h) == EQ{} : Cmp}:
@@ -107,7 +108,7 @@ def home.refl(h: Nt.Home) -> {Lk.Home.cmp(h, h) == EQ{} : Cmp}:
     case Nt.Home.rt{}:
       {==}
     case Nt.Home.def{+s, +k}:
-      %Equal.sym(Cmp, Lk.Name.cmp(k, k), EQ{}, Ln.name.refl(k)) : {Ord.Cmp.or(_, u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(s))) == EQ{} : Cmp}
+      %Equal.sym(Cmp, Lb.Name.cmp(k, k), EQ{}, Ln.name.refl(k)) : {Ord.Cmp.or(_, u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(s))) == EQ{} : Cmp}
       K.cmp.refl(Lk.Side.rank(s))
 
 def home.flip(h: Nt.Home, i: Nt.Home) -> {Lk.Home.cmp(i, h) == Ord1.flip(Lk.Home.cmp(h, i)) : Cmp}:
@@ -119,9 +120,9 @@ def home.flip(h: Nt.Home, i: Nt.Home) -> {Lk.Home.cmp(i, h) == Ord1.flip(Lk.Home
     case Nt.Home.def{s, j} Nt.Home.rt{}:
       {==}
     case Nt.Home.def{+s, +j} Nt.Home.def{+t, +k}:
-      %Equal.sym(Cmp, Lk.Name.cmp(k, j), Ord1.flip(Lk.Name.cmp(j, k)), Ln.name.flip(j, k)) :
-        {Ord.Cmp.or(_, u => Nat.cmp(Lk.Side.rank(t), Lk.Side.rank(s))) == Ord1.flip(Ord.Cmp.or(Lk.Name.cmp(j, k), u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)))) : Cmp}
-      Ord1.or.flip(Lk.Name.cmp(j, k), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), Nat.cmp(Lk.Side.rank(t), Lk.Side.rank(s)), nat.flip(Lk.Side.rank(s), Lk.Side.rank(t)))
+      %Equal.sym(Cmp, Lb.Name.cmp(k, j), Ord1.flip(Lb.Name.cmp(j, k)), Ln.name.flip(j, k)) :
+        {Ord.Cmp.or(_, u => Nat.cmp(Lk.Side.rank(t), Lk.Side.rank(s))) == Ord1.flip(Ord.Cmp.or(Lb.Name.cmp(j, k), u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)))) : Cmp}
+      Ord1.or.flip(Lb.Name.cmp(j, k), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), Nat.cmp(Lk.Side.rank(t), Lk.Side.rank(s)), nat.flip(Lk.Side.rank(s), Lk.Side.rank(t)))
 
 def home.trans(h: Nt.Home, i: Nt.Home, j: Nt.Home, x: {Lk.Home.cmp(h, i) == LT{} : Cmp}, y: {Lk.Home.cmp(i, j) == LT{} : Cmp}) -> {Lk.Home.cmp(h, j) == LT{} : Cmp}:
   match h i j:
@@ -136,6 +137,6 @@ def home.trans(h: Nt.Home, i: Nt.Home, j: Nt.Home, x: {Lk.Home.cmp(h, i) == LT{}
     case Nt.Home.def{s, a} Nt.Home.def{_, _} Nt.Home.rt{}:
       Ord1.gt.lt({Lk.Home.cmp(Nt.Home.def{s, a}, Nt.Home.rt{}) == LT{} : Cmp}, y)
     case Nt.Home.def{+s, +a} Nt.Home.def{+t, +b} Nt.Home.def{+u, +c}:
-      Ord1.or.trans(Lk.Name.cmp(a, b), Lk.Name.cmp(b, c), Lk.Name.cmp(a, c), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), Nat.cmp(Lk.Side.rank(t), Lk.Side.rank(u)), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(u)),
+      Ord1.or.trans(Lb.Name.cmp(a, b), Lb.Name.cmp(b, c), Lb.Name.cmp(a, c), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), Nat.cmp(Lk.Side.rank(t), Lk.Side.rank(u)), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(u)),
         p => q => Ln.name.trans(a, b, c, p, q), p => Ln.name.same.l(a, b, c, p), p => Ln.name.same.r(b, c, a, p),
         p => q => nat.trans(Lk.Side.rank(s), Lk.Side.rank(t), Lk.Side.rank(u), p, q), x, y)

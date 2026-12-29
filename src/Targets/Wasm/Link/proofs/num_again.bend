@@ -13,6 +13,8 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
+import ../../../shared/homes.bend as Hm
+import ../../../shared/label.bend as Lb
 import ../numbers.bend as Nb
 import ./num_order.bend as O
 import ../../../shared/proofs/label_sorted.bend as S
@@ -21,7 +23,7 @@ import ./num_edit.bend as E
 import ./num_mem.bend as Me
 import ./num_old.bend as Ol
 import ./num_made.bend as Mk
-import ./num_labels.bend as La
+import ../../../shared/proofs/label_cells.bend as La
 import ./num_pages.bend as Pa
 
 def Got() -> Data:
@@ -82,32 +84,32 @@ def homes.obj(i: Nt.Home, h: Nt.Home, +a: U32, +u: Nat, +n: U32, ms: Me.Members(
   match i h ms:
     case Nt.Home.rt{} _ _:
       {==}
-    case Nt.Home.def{Nt.Side.call{}, +j} Nt.Home.def{Nt.Side.call{}, +k} Lk.Homes{+cs, _, _}:
+    case Nt.Home.def{Nt.Side.call{}, +j} Nt.Home.def{Nt.Side.call{}, +k} Hm.Homes{+cs, _, _}:
       Np.to.get(Lk.Member, m => {Lk.Member.obj(m) == Lk.Member.obj(Nm.Trie.get(Lk.Member, k, cs)) : G.Obj()}, k, Lk.Trie.number(cs, a, a, j, u, n),
         Np.to.get(Lk.Member, m => {Lk.Member.obj(Nm.Trie.find(Lk.Member, Lk.Trie.number(cs, a, a, j, u, n), Nm.Name.hash(k), Nm.Name.hash(k), k)) == Lk.Member.obj(m) : G.Obj()}, k, cs, trie.obj(cs, a, a, j, u, n, Nm.Name.hash(k), Nm.Name.hash(k), k)))
-    case Nt.Home.def{Nt.Side.value{}, +j} Nt.Home.def{Nt.Side.value{}, +k} Lk.Homes{_, +vs, _}:
+    case Nt.Home.def{Nt.Side.value{}, +j} Nt.Home.def{Nt.Side.value{}, +k} Hm.Homes{_, +vs, _}:
       Np.to.get(Lk.Member, m => {Lk.Member.obj(m) == Lk.Member.obj(Nm.Trie.get(Lk.Member, k, vs)) : G.Obj()}, k, Lk.Trie.number(vs, a, a, j, u, n),
         Np.to.get(Lk.Member, m => {Lk.Member.obj(Nm.Trie.find(Lk.Member, Lk.Trie.number(vs, a, a, j, u, n), Nm.Name.hash(k), Nm.Name.hash(k), k)) == Lk.Member.obj(m) : G.Obj()}, k, vs, trie.obj(vs, a, a, j, u, n, Nm.Name.hash(k), Nm.Name.hash(k), k)))
-    case Nt.Home.def{Nt.Side.tree{}, +j} Nt.Home.def{Nt.Side.tree{}, +k} Lk.Homes{_, _, +ts}:
+    case Nt.Home.def{Nt.Side.tree{}, +j} Nt.Home.def{Nt.Side.tree{}, +k} Hm.Homes{_, _, +ts}:
       Np.to.get(Lk.Member, m => {Lk.Member.obj(m) == Lk.Member.obj(Nm.Trie.get(Lk.Member, k, ts)) : G.Obj()}, k, Lk.Trie.number(ts, a, a, j, u, n),
         Np.to.get(Lk.Member, m => {Lk.Member.obj(Nm.Trie.find(Lk.Member, Lk.Trie.number(ts, a, a, j, u, n), Nm.Name.hash(k), Nm.Name.hash(k), k)) == Lk.Member.obj(m) : G.Obj()}, k, ts, trie.obj(ts, a, a, j, u, n, Nm.Name.hash(k), Nm.Name.hash(k), k)))
-    case Nt.Home.def{Nt.Side.call{}, _} Nt.Home.def{Nt.Side.value{}, _} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.call{}, _} Nt.Home.def{Nt.Side.value{}, _} Hm.Homes{_, _, _}:
       {==}
-    case Nt.Home.def{Nt.Side.call{}, _} Nt.Home.def{Nt.Side.tree{}, _} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.call{}, _} Nt.Home.def{Nt.Side.tree{}, _} Hm.Homes{_, _, _}:
       {==}
-    case Nt.Home.def{Nt.Side.call{}, _} Nt.Home.rt{} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.call{}, _} Nt.Home.rt{} Hm.Homes{_, _, _}:
       {==}
-    case Nt.Home.def{Nt.Side.value{}, _} Nt.Home.def{Nt.Side.call{}, _} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.value{}, _} Nt.Home.def{Nt.Side.call{}, _} Hm.Homes{_, _, _}:
       {==}
-    case Nt.Home.def{Nt.Side.value{}, _} Nt.Home.def{Nt.Side.tree{}, _} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.value{}, _} Nt.Home.def{Nt.Side.tree{}, _} Hm.Homes{_, _, _}:
       {==}
-    case Nt.Home.def{Nt.Side.value{}, _} Nt.Home.rt{} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.value{}, _} Nt.Home.rt{} Hm.Homes{_, _, _}:
       {==}
-    case Nt.Home.def{Nt.Side.tree{}, _} Nt.Home.def{Nt.Side.call{}, _} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.tree{}, _} Nt.Home.def{Nt.Side.call{}, _} Hm.Homes{_, _, _}:
       {==}
-    case Nt.Home.def{Nt.Side.tree{}, _} Nt.Home.def{Nt.Side.value{}, _} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.tree{}, _} Nt.Home.def{Nt.Side.value{}, _} Hm.Homes{_, _, _}:
       {==}
-    case Nt.Home.def{Nt.Side.tree{}, _} Nt.Home.rt{} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.tree{}, _} Nt.Home.rt{} Hm.Homes{_, _, _}:
       {==}
 
 def number.obj(p: Lk.Put, +h: Nt.Home, +ms: Me.Members()) -> {Me.Its(Lk.Members.number(p, ms), h) == Me.Its(ms, h) : G.Obj()}:
@@ -161,18 +163,18 @@ def Defs(hs: Homes()) -> Data:
     case Con{h, rest}:
       K.P2({E.Def.is(h) == True{} : Bool}, Defs(rest))
 
-def Taken(+t: Lk.Homes<Unit>, +h: Nt.Home) -> Bool:
-  Maybe.is_some(&2, Unit, Lk.Homes.get(Unit, h, t))
+def Taken(+t: Hm.Homes<Unit>, +h: Nt.Home) -> Bool:
+  Maybe.is_some(&2, Unit, Hm.Homes.get(Unit, h, t))
 
-def take.same(+h: Nt.Home, +t: Lk.Homes<Unit>, d: Def(h)) -> {Taken(Lk.Homes.set(Unit, h, Some{Unit{}}, t), h) == True{} : Bool}:
-  %Equal.sym(Maybe<&2, Unit>, Lk.Homes.get(Unit, h, Lk.Homes.set(Unit, h, Some{Unit{}}, t)), Some{Unit{}}, Me.get.set(Unit, h, Some{Unit{}}, t, d)) : {Maybe.is_some(&2, Unit, _) == True{} : Bool}
+def take.same(+h: Nt.Home, +t: Hm.Homes<Unit>, d: Def(h)) -> {Taken(Hm.Homes.set(Unit, h, Some{Unit{}}, t), h) == True{} : Bool}:
+  %Equal.sym(Maybe<&2, Unit>, Hm.Homes.get(Unit, h, Hm.Homes.set(Unit, h, Some{Unit{}}, t)), Some{Unit{}}, Me.get.set(Unit, h, Some{Unit{}}, t, d)) : {Maybe.is_some(&2, Unit, _) == True{} : Bool}
   {==}
 
-def take.other(+h: Nt.Home, +i: Nt.Home, +t: Lk.Homes<Unit>, a: {Cmp.is_eq(Lk.Home.cmp(h, i)) == False{} : Bool}) -> {Taken(Lk.Homes.set(Unit, i, Some{Unit{}}, t), h) == Taken(t, h) : Bool}:
-  Equal.cong(Maybe<&2, Unit>, Bool, m => Maybe.is_some(&2, Unit, m), Lk.Homes.get(Unit, h, Lk.Homes.set(Unit, i, Some{Unit{}}, t)), Lk.Homes.get(Unit, h, t), Me.get.other(Unit, i, h, Some{Unit{}}, t, a))
+def take.other(+h: Nt.Home, +i: Nt.Home, +t: Hm.Homes<Unit>, a: {Cmp.is_eq(Lk.Home.cmp(h, i)) == False{} : Bool}) -> {Taken(Hm.Homes.set(Unit, i, Some{Unit{}}, t), h) == Taken(t, h) : Bool}:
+  Equal.cong(Maybe<&2, Unit>, Bool, m => Maybe.is_some(&2, Unit, m), Hm.Homes.get(Unit, h, Hm.Homes.set(Unit, i, Some{Unit{}}, t)), Hm.Homes.get(Unit, h, t), Me.get.other(Unit, i, h, Some{Unit{}}, t, a))
 
 # a home that is taken is not one that is not
-def apart(b: Bool, +h: Nt.Home, +i: Nt.Home, +t: Lk.Homes<Unit>, eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}, th: {Taken(t, h) == True{} : Bool}, ti: {Taken(t, i) == False{} : Bool}) -> {b == False{} : Bool}:
+def apart(b: Bool, +h: Nt.Home, +i: Nt.Home, +t: Hm.Homes<Unit>, eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}, th: {Taken(t, h) == True{} : Bool}, ti: {Taken(t, i) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
       Equal.trans(Bool, True{}, Taken(t, h), False{}, Equal.sym(Bool, Taken(t, h), True{}, th), (%Equal.sym(Nt.Home, h, i, O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), eb))) : {Taken(t, _) == False{} : Bool}; ti))
@@ -182,28 +184,28 @@ def apart(b: Bool, +h: Nt.Home, +i: Nt.Home, +t: Lk.Homes<Unit>, eb: {Cmp.is_eq(
 # The edits of the homes, each once
 # ---------------------------------
 
-def Once(+hs: Homes(), +t: Lk.Homes<Unit>, +ms: Me.Members()) -> List<&2, Lk.Edit>:
+def Once(+hs: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Members()) -> List<&2, Lk.Edit>:
   Lk.Homes.edits(Lk.Homes.once(hs, t), ms)
 
-def Took(+i: Nt.Home, +t: Lk.Homes<Unit>) -> Lk.Homes<Unit>:
-  Lk.Homes.set(Unit, i, Some{Unit{}}, t)
+def Took(+i: Nt.Home, +t: Hm.Homes<Unit>) -> Hm.Homes<Unit>:
+  Hm.Homes.set(Unit, i, Some{Unit{}}, t)
 
-def Rest(+i: Nt.Home, +ms: Me.Members(), +rest: Homes(), +t: Lk.Homes<Unit>) -> List<&2, Lk.Edit>:
+def Rest(+i: Nt.Home, +ms: Me.Members(), +rest: Homes(), +t: Hm.Homes<Unit>) -> List<&2, Lk.Edit>:
   Con{Lk.Edit{i, None{}, Me.Its(ms, i)}, Once(rest, Took(i, t), ms)}
 
 # the first home is there already, or it is new
-def once.first(b: Bool, +i: Nt.Home, +rest: Homes(), +t: Lk.Homes<Unit>, +ms: Me.Members()) -> {Lk.Homes.edits(Lk.Homes.once.if(b, i, t, u => Lk.Homes.once(rest, u)), ms) == Bool.pick(List<&2, Lk.Edit>, b, Once(rest, t, ms), Rest(i, ms, rest, t)) : List<&2, Lk.Edit>}:
+def once.first(b: Bool, +i: Nt.Home, +rest: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Members()) -> {Lk.Homes.edits(Lk.Homes.once.if(b, i, t, u => Lk.Homes.once(rest, u)), ms) == Bool.pick(List<&2, Lk.Edit>, b, Once(rest, t, ms), Rest(i, ms, rest, t)) : List<&2, Lk.Edit>}:
   match b:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def once.is(b: Bool, +i: Nt.Home, +rest: Homes(), +t: Lk.Homes<Unit>, +ms: Me.Members(), e: {Taken(t, i) == b : Bool}) -> {Once(Con{i, rest}, t, ms) == Bool.pick(List<&2, Lk.Edit>, b, Once(rest, t, ms), Rest(i, ms, rest, t)) : List<&2, Lk.Edit>}:
+def once.is(b: Bool, +i: Nt.Home, +rest: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Members(), e: {Taken(t, i) == b : Bool}) -> {Once(Con{i, rest}, t, ms) == Bool.pick(List<&2, Lk.Edit>, b, Once(rest, t, ms), Rest(i, ms, rest, t)) : List<&2, Lk.Edit>}:
   %e : {Once(Con{i, rest}, t, ms) == Bool.pick(List<&2, Lk.Edit>, _, Once(rest, t, ms), Rest(i, ms, rest, t)) : List<&2, Lk.Edit>}
   once.first(Taken(t, i), i, rest, t, ms)
 
-def none.if(b: Bool, +i: Nt.Home, +rest: Homes(), +t: Lk.Homes<Unit>, +ms: Me.Members(), +h: Nt.Home, +eb: {Taken(t, i) == b : Bool}, +th: {Taken(t, h) == True{} : Bool}, one: {E.Edited(Once(rest, t, ms), h) == None{} : E.Edit()}, two: {E.Edited(Once(rest, Took(i, t), ms), h) == None{} : E.Edit()}) ->
+def none.if(b: Bool, +i: Nt.Home, +rest: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Members(), +h: Nt.Home, +eb: {Taken(t, i) == b : Bool}, +th: {Taken(t, h) == True{} : Bool}, one: {E.Edited(Once(rest, t, ms), h) == None{} : E.Edit()}, two: {E.Edited(Once(rest, Took(i, t), ms), h) == None{} : E.Edit()}) ->
   {E.Edited(Bool.pick(List<&2, Lk.Edit>, b, Once(rest, t, ms), Rest(i, ms, rest, t)), h) == None{} : E.Edit()}:
   match b:
     case True{}:
@@ -212,7 +214,7 @@ def none.if(b: Bool, +i: Nt.Home, +rest: Homes(), +t: Lk.Homes<Unit>, +ms: Me.Me
       %Equal.sym(Bool, Cmp.is_eq(Lk.Home.cmp(h, i)), False{}, apart(Cmp.is_eq(Lk.Home.cmp(h, i)), h, i, t, {==}, th, eb)) : {E.Edited.if(_, Lk.Edit{i, None{}, Me.Its(ms, i)}, E.Edited(Once(rest, Took(i, t), ms), h)) == None{} : E.Edit()}
       two
 
-def took.taken(b: Bool, +h: Nt.Home, +i: Nt.Home, +t: Lk.Homes<Unit>, +d: Def(h), +eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}, th: {Taken(t, h) == True{} : Bool}) -> {Taken(Took(i, t), h) == True{} : Bool}:
+def took.taken(b: Bool, +h: Nt.Home, +i: Nt.Home, +t: Hm.Homes<Unit>, +d: Def(h), +eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}, th: {Taken(t, h) == True{} : Bool}) -> {Taken(Took(i, t), h) == True{} : Bool}:
   match b:
     case True{}:
       %O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), eb)) : {Taken(Took(_, t), h) == True{} : Bool}
@@ -221,7 +223,7 @@ def took.taken(b: Bool, +h: Nt.Home, +i: Nt.Home, +t: Lk.Homes<Unit>, +d: Def(h)
       Equal.trans(Bool, Taken(Took(i, t), h), Taken(t, h), True{}, take.other(h, i, t, eb), th)
 
 # a home that is taken has no edit
-def once.none(hs: Homes(), +t: Lk.Homes<Unit>, +ms: Me.Members(), +h: Nt.Home, +d: Def(h), +th: {Taken(t, h) == True{} : Bool}) -> {E.Edited(Once(hs, t, ms), h) == None{} : E.Edit()}:
+def once.none(hs: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Members(), +h: Nt.Home, +d: Def(h), +th: {Taken(t, h) == True{} : Bool}) -> {E.Edited(Once(hs, t, ms), h) == None{} : E.Edit()}:
   match hs:
     case Nil{}:
       {==}
@@ -229,7 +231,7 @@ def once.none(hs: Homes(), +t: Lk.Homes<Unit>, +ms: Me.Members(), +h: Nt.Home, +
       %Equal.sym(List<&2, Lk.Edit>, Once(Con{i, rest}, t, ms), Bool.pick(List<&2, Lk.Edit>, Taken(t, i), Once(rest, t, ms), Rest(i, ms, rest, t)), once.is(Taken(t, i), i, rest, t, ms, {==})) : {E.Edited(_, h) == None{} : E.Edit()}
       none.if(Taken(t, i), i, rest, t, ms, h, {==}, th, once.none(rest, t, ms, h, d, th), once.none(rest, Took(i, t), ms, h, d, took.taken(Cmp.is_eq(Lk.Home.cmp(h, i)), h, i, t, d, {==}, th)))
 
-def fair.if(b: Bool, +i: Nt.Home, +rest: Homes(), +t: Lk.Homes<Unit>, +ms: Me.Members(), +d: Def(i), one: E.Fair(Once(rest, t, ms), Nil{}), two: E.Fair(Once(rest, Took(i, t), ms), Nil{})) -> E.Fair(Bool.pick(List<&2, Lk.Edit>, b, Once(rest, t, ms), Rest(i, ms, rest, t)), Nil{}):
+def fair.if(b: Bool, +i: Nt.Home, +rest: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Members(), +d: Def(i), one: E.Fair(Once(rest, t, ms), Nil{}), two: E.Fair(Once(rest, Took(i, t), ms), Nil{})) -> E.Fair(Bool.pick(List<&2, Lk.Edit>, b, Once(rest, t, ms), Rest(i, ms, rest, t)), Nil{}):
   match b:
     case True{}:
       one
@@ -237,7 +239,7 @@ def fair.if(b: Bool, +i: Nt.Home, +rest: Homes(), +t: Lk.Homes<Unit>, +ms: Me.Me
       (d, ({==}, (once.none(rest, Took(i, t), ms, i, d, take.same(i, t, d)), two)))
 
 # FACT: they are edits of no program
-def once.fair(hs: Homes(), +t: Lk.Homes<Unit>, +ms: Me.Members(), ds: Defs(hs)) -> E.Fair(Once(hs, t, ms), Nil{}):
+def once.fair(hs: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Members(), ds: Defs(hs)) -> E.Fair(Once(hs, t, ms), Nil{}):
   match hs:
     case Nil{}:
       Unit{}
@@ -261,7 +263,7 @@ def not.some(m: G.Obj(), h: {Bool.not(Maybe.is_some(&2, Ob.Obj, m)) == True{} : 
       K.ff({None{} == Some{o} : G.Obj()}, h)
 
 # the first home, i, is h or not (c); it is there already or not (b)
-def after.if(c: Bool, b: Bool, +i: Nt.Home, +rest: Homes(), +t: Lk.Homes<Unit>, +ms: Me.Members(), +h: Nt.Home, +d: Def(h), +ec: {Cmp.is_eq(Lk.Home.cmp(h, i)) == c : Bool}, +eb: {Taken(t, i) == b : Bool}, +th: {Taken(t, h) == False{} : Bool},
+def after.if(c: Bool, b: Bool, +i: Nt.Home, +rest: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Members(), +h: Nt.Home, +d: Def(h), +ec: {Cmp.is_eq(Lk.Home.cmp(h, i)) == c : Bool}, +eb: {Taken(t, i) == b : Bool}, +th: {Taken(t, h) == False{} : Bool},
   one: {Cares(rest, ms, h) == True{} : Bool} -> {G.After(Once(rest, t, ms), h, None{}) == Me.Its(ms, h) : G.Obj()},
   two: {Taken(Took(i, t), h) == False{} : Bool} -> {Cares(rest, ms, h) == True{} : Bool} -> {G.After(Once(rest, Took(i, t), ms), h, None{}) == Me.Its(ms, h) : G.Obj()},
   care: {Bool.or(Bool.or(c, Among(rest, h)), Bool.not(Maybe.is_some(&2, Ob.Obj, Me.Its(ms, h)))) == True{} : Bool}) ->
@@ -281,7 +283,7 @@ def after.if(c: Bool, b: Bool, +i: Nt.Home, +rest: Homes(), +t: Lk.Homes<Unit>, 
       two(Equal.trans(Bool, Taken(Took(i, t), h), Taken(t, h), False{}, take.other(h, i, t, ec), th), care)
 
 # each home has the object of its member after them
-def once.after(hs: Homes(), +t: Lk.Homes<Unit>, +ms: Me.Members(), +h: Nt.Home, +d: Def(h), +th: {Taken(t, h) == False{} : Bool}, +care: {Cares(hs, ms, h) == True{} : Bool}) -> {G.After(Once(hs, t, ms), h, None{}) == Me.Its(ms, h) : G.Obj()}:
+def once.after(hs: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Members(), +h: Nt.Home, +d: Def(h), +th: {Taken(t, h) == False{} : Bool}, +care: {Cares(hs, ms, h) == True{} : Bool}) -> {G.After(Once(hs, t, ms), h, None{}) == Me.Its(ms, h) : G.Obj()}:
   match hs:
     case Nil{}:
       not.some(Me.Its(ms, h), care)
@@ -343,18 +345,18 @@ def in.trie(t: Nm.Trie<Lk.Member>, +s: Nt.Side, +ms: Me.Members(), +r: Homes(), 
 
 def in.all(ms: Me.Members(), h: Nt.Home, e: {Maybe.is_some(&2, Ob.Obj, Me.Its(ms, h)) == True{} : Bool}) -> {Among(Lk.Homes.all(ms), h) == True{} : Bool}:
   match ms h:
-    case Lk.Homes{+cs, +vs, +ts} Nt.Home.def{Nt.Side.call{}, +k}:
-      +m = {Lk.Homes{cs, vs, ts} : Me.Members()}
+    case Hm.Homes{+cs, +vs, +ts} Nt.Home.def{Nt.Side.call{}, +k}:
+      +m = {Hm.Homes{cs, vs, ts} : Me.Members()}
       in.trie(cs, Nt.Side.call{}, m, All(Nt.Side.value{}, vs, m, All(Nt.Side.tree{}, ts, m, Nil{})), Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(Lk.Member, m => {Maybe.is_some(&2, Ob.Obj, Lk.Member.obj(m)) == True{} : Bool}, k, cs, e))
-    case Lk.Homes{+cs, +vs, +ts} Nt.Home.def{Nt.Side.value{}, +k}:
-      +m = {Lk.Homes{cs, vs, ts} : Me.Members()}
+    case Hm.Homes{+cs, +vs, +ts} Nt.Home.def{Nt.Side.value{}, +k}:
+      +m = {Hm.Homes{cs, vs, ts} : Me.Members()}
       in.keep(cs, Nt.Side.call{}, m, All(Nt.Side.value{}, vs, m, All(Nt.Side.tree{}, ts, m, Nil{})), Nt.Home.def{Nt.Side.value{}, k}, in.trie(vs, Nt.Side.value{}, m, All(Nt.Side.tree{}, ts, m, Nil{}), Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(Lk.Member, m => {Maybe.is_some(&2, Ob.Obj, Lk.Member.obj(m)) == True{} : Bool}, k, vs, e)))
-    case Lk.Homes{+cs, +vs, +ts} Nt.Home.def{Nt.Side.tree{}, +k}:
-      +m = {Lk.Homes{cs, vs, ts} : Me.Members()}
+    case Hm.Homes{+cs, +vs, +ts} Nt.Home.def{Nt.Side.tree{}, +k}:
+      +m = {Hm.Homes{cs, vs, ts} : Me.Members()}
       in.keep(cs, Nt.Side.call{}, m, All(Nt.Side.value{}, vs, m, All(Nt.Side.tree{}, ts, m, Nil{})), Nt.Home.def{Nt.Side.tree{}, k},
         in.keep(vs, Nt.Side.value{}, m, All(Nt.Side.tree{}, ts, m, Nil{}), Nt.Home.def{Nt.Side.tree{}, k}, in.trie(ts, Nt.Side.tree{}, m, Nil{}, Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(Lk.Member, m => {Maybe.is_some(&2, Ob.Obj, Lk.Member.obj(m)) == True{} : Bool}, k, ts, e))))
-    case Lk.Homes{+cs, +vs, +ts} Nt.Home.rt{}:
-      K.ft({Among(Lk.Homes.all(Lk.Homes{cs, vs, ts}), Nt.Home.rt{}) == True{} : Bool}, Equal.sym(Bool, False{}, True{}, e))
+    case Hm.Homes{+cs, +vs, +ts} Nt.Home.rt{}:
+      K.ft({Among(Lk.Homes.all(Hm.Homes{cs, vs, ts}), Nt.Home.rt{}) == True{} : Bool}, Equal.sym(Bool, False{}, True{}, e))
 
 def cares.if(b: Bool, +ms: Me.Members(), +h: Nt.Home, eb: {Maybe.is_some(&2, Ob.Obj, Me.Its(ms, h)) == b : Bool}) -> {Bool.or(Among(Lk.Homes.all(ms), h), Bool.not(b)) == True{} : Bool}:
   match b:
@@ -372,20 +374,20 @@ def defs.trie(t: Nm.Trie<Lk.Member>, +s: Nt.Side, +ms: Me.Members(), +r: Homes()
 
 def defs.all(ms: Me.Members()) -> Defs(Lk.Homes.all(ms)):
   match ms:
-    case Lk.Homes{+cs, +vs, +ts}:
-      +m = {Lk.Homes{cs, vs, ts} : Me.Members()}
+    case Hm.Homes{+cs, +vs, +ts}:
+      +m = {Hm.Homes{cs, vs, ts} : Me.Members()}
       defs.trie(cs, Nt.Side.call{}, m, All(Nt.Side.value{}, vs, m, All(Nt.Side.tree{}, ts, m, Nil{})), defs.trie(vs, Nt.Side.value{}, m, All(Nt.Side.tree{}, ts, m, Nil{}), defs.trie(ts, Nt.Side.tree{}, m, Nil{}, Unit{})))
 
 # The program made again
 # ----------------------
 
 def Again(+ms: Me.Members()) -> List<&2, Lk.Edit>:
-  Once(Lk.Homes.all(ms), Lk.Homes.none(Unit), ms)
+  Once(Lk.Homes.all(ms), Hm.Homes.none(Unit), ms)
 
 def again.is(+m: Lk.Linked) -> {Again(Lk.Linked.members(m)) == Mk.Again(m) : List<&2, Lk.Edit>}:
   {==}
 
-def none.taken(h: Nt.Home) -> {Taken(Lk.Homes.none(Unit), h) == False{} : Bool}:
+def none.taken(h: Nt.Home) -> {Taken(Hm.Homes.none(Unit), h) == False{} : Bool}:
   match h:
     case Nt.Home.def{Nt.Side.call{}, _}:
       {==}
@@ -398,12 +400,12 @@ def none.taken(h: Nt.Home) -> {Taken(Lk.Homes.none(Unit), h) == False{} : Bool}:
 
 # FACT: its edits are edits of no program
 def again.fair(+ms: Me.Members()) -> E.Fair(Again(ms), Nil{}):
-  once.fair(Lk.Homes.all(ms), Lk.Homes.none(Unit), ms, defs.all(ms))
+  once.fair(Lk.Homes.all(ms), Hm.Homes.none(Unit), ms, defs.all(ms))
 
 # FACT: each home gets the object of its member
 def again.get(+ms: Me.Members(), +h: Nt.Home, +d: Def(h)) -> {G.Get(G.Reg.edits(Again(ms), Nil{}), h) == Me.Its(ms, h) : G.Obj()}:
   Equal.trans(G.Obj(), G.Get(G.Reg.edits(Again(ms), Nil{}), h), G.After(Again(ms), h, None{}), Me.Its(ms, h), G.edits.get(Again(ms), Nil{}, h, Unit{}),
-    once.after(Lk.Homes.all(ms), Lk.Homes.none(Unit), ms, h, d, none.taken(h), cares.if(Maybe.is_some(&2, Ob.Obj, Me.Its(ms, h)), ms, h, {==})))
+    once.after(Lk.Homes.all(ms), Hm.Homes.none(Unit), ms, h, d, none.taken(h), cares.if(Maybe.is_some(&2, Ob.Obj, Me.Its(ms, h)), ms, h, {==})))
 
 # Programs with the same homes
 # ----------------------------
@@ -411,8 +413,8 @@ def again.get(+ms: Me.Members(), +h: Nt.Home, +d: Def(h)) -> {G.Get(G.Reg.edits(
 def Has(+g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> Data:
   S.Has(~Nb.Part, ~G.cmp, g, Nb.Part{h, o})
 
-def has.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()}, ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Has(rest, h, o)) ->
-  {Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, o})) == Some{Nb.Part{h, o}} : Maybe<&2, Nb.Part>}:
+def has.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()}, ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Has(rest, h, o)) ->
+  {Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, o})) == Some{Nb.Part{h, o}} : Maybe<&2, Nb.Part>}:
   match c:
     case LT{}:
       K.none.some(Ob.Obj, {None{} == Some{Nb.Part{h, o}} : Maybe<&2, Nb.Part>}, o, e)
@@ -430,18 +432,18 @@ def get.has(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(g, h) == Some{o} : G.
     case Con{Nb.Part{+i, +q}, +rest}:
       has.if(Lk.Home.cmp(h, i), h, i, q, o, rest, {==}, e, a => get.has(rest, h, o, a))
 
-def find.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lk.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}) == Lk.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) : Maybe<&2, Nb.Part>}:
+def find.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}) == Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) : Maybe<&2, Nb.Part>}:
   match g:
     case Nil{}:
       {==}
     case Con{Nb.Part{+i, +q}, +rest}:
-      %Equal.sym(Maybe<&2, Nb.Part>, Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, o}), Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), find.key(rest, h, o)) :
-        {Lk.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, i), Nb.Part{i, q}, u => _) == Lk.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, i), Nb.Part{i, q}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h))) : Maybe<&2, Nb.Part>}
+      %Equal.sym(Maybe<&2, Nb.Part>, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, o}), Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), find.key(rest, h, o)) :
+        {Lb.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, i), Nb.Part{i, q}, u => _) == Lb.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, i), Nb.Part{i, q}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h))) : Maybe<&2, Nb.Part>}
       {==}
 
 def has.get(+g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: Has(g, h, o)) -> {G.Get(g, h) == Some{o} : G.Obj()}:
   %find.key(g, h, o) : {G.Its(_) == Some{o} : G.Obj()}
-  Equal.cong(Maybe<&2, Nb.Part>, G.Obj(), m => G.Its(m), Lk.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}), Some{Nb.Part{h, o}}, e)
+  Equal.cong(Maybe<&2, Nb.Part>, G.Obj(), m => G.Its(m), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}), Some{Nb.Part{h, o}}, e)
 
 # each home of g is a side of a def
 def Homed(+g: G.Reg()) -> Data:

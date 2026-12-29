@@ -19,7 +19,7 @@ import ../../../Targets/Wasm/Link/proofs/num_slots.bend as N
 import ../../../Targets/Wasm/Link/proofs/num_parts.bend as P
 import ../../../Targets/Wasm/Link/proofs/num_at.bend as Pl
 import ../../../Targets/Wasm/Link/proofs/num_rel.bend as Re
-import ../../../Targets/Wasm/Link/proofs/num_sorted.bend as So
+import ../../../Targets/shared/proofs/label_sorted.bend as So
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_tree.bend as R
 import ../../../Targets/Wasm/Link/proofs/num_known.bend as Kn

@@ -8,6 +8,7 @@ import ../Module/impl.bend as Md
 import ../../../Shared/order.bend as Ord
 import ../../../Shared/tree.bend as Tr
 import ../../shared/label.bend as Lb
+import ../../shared/homes.bend as Hm
 
 # Linker
 # ======
@@ -159,9 +160,6 @@ def Obj.bodies(o: Ob.Obj) -> List<&2, Ob.Body>:
 def Home.funcs(+h: Nt.Home, o: Ob.Obj, r: List<&2, Func>) -> List<&2, Func>:
   Bodies.funcs(Obj.bodies(o), h, Home.hash(h), Home.length(h), 0n, [48], r)
 
-def Name.cmp(j: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> Cmp:
-  Lb.Name.cmp(j, k)
-
 def Side.rank(s: Nt.Side) -> Nat:
   match s:
     case Nt.Side.call{}:
@@ -209,27 +207,6 @@ def Func.same(f: Func, g: Func) -> Bool:
   match f g:
     case Func{x, h, u, _, _, _, _, _} Func{y, i, v, _, _, _, _, _}:
       Same.if(U32.is_eq(x, y), a => Same.if(Nat.is_eq(u, v), b => Home.same(h, i)))
-
-# Sorted lists (forwarded to shared/label.bend for callers outside Wasm/Link)
-# -------------------------------------------------------------------------
-
-def Sorted.set.if(-A: Data, c: Cmp, x: A, y: A, rest: List<&2, A>, more: Unit -> List<&2, A>) -> List<&2, A>:
-  Lb.Sorted.set.if(A, c, x, y, rest, more)
-
-def Sorted.set(~A: Data, ~cmp: A -> A -> Cmp, xs: List<&2, A>, +x: A) -> List<&2, A>:
-  Lb.Sorted.set(~A, ~cmp, xs, x)
-
-def Sorted.cut.if(-A: Data, c: Cmp, y: A, rest: List<&2, A>, more: Unit -> List<&2, A>) -> List<&2, A>:
-  Lb.Sorted.cut.if(A, c, y, rest, more)
-
-def Sorted.cut(~A: Data, ~cmp: A -> A -> Cmp, xs: List<&2, A>, +x: A) -> List<&2, A>:
-  Lb.Sorted.cut(~A, ~cmp, xs, x)
-
-def Sorted.find.if(-A: Data, c: Cmp, y: A, more: Unit -> Maybe<&2, A>) -> Maybe<&2, A>:
-  Lb.Sorted.find.if(A, c, y, more)
-
-def Sorted.find(~A: Data, ~cmp: A -> A -> Cmp, xs: List<&2, A>, +x: A) -> Maybe<&2, A>:
-  Lb.Sorted.find(~A, ~cmp, xs, x)
 
 # Forms
 # -----
@@ -914,40 +891,6 @@ def Pages.parts(d: Nat, t: Pages, +a: U32, +y: Layout, r: List<&2, Part>) -> Lis
 def Fns.set(t: Tr.Tree<U32>, u: Nat, n: U32) -> Tr.Tree<U32>:
   Tr.Tree.set(~U32, ~0, t, U32.from_nat(u), n)
 
-# what is known of the homes of the defs
-type Homes<-V: Data> is Data:
-  Homes{cs: Nm.Trie<V>, vs: Nm.Trie<V>, ts: Nm.Trie<V>}
-
-def Homes.none(-V: Data) -> Homes<V>:
-  Homes{Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}}
-
-def Homes.side(-V: Data, s: Nt.Side, ms: Homes<V>) -> Nm.Trie<V>:
-  match s ms:
-    case Nt.Side.call{} Homes{cs, _, _}:
-      cs
-    case Nt.Side.value{} Homes{_, vs, _}:
-      vs
-    case Nt.Side.tree{} Homes{_, _, ts}:
-      ts
-
-def Homes.get(-V: Data, h: Nt.Home, ms: Homes<V>) -> Maybe<&2, V>:
-  match h:
-    case Nt.Home.def{s, k}:
-      Nm.Trie.get(V, k, Homes.side(V, s, ms))
-    case Nt.Home.rt{}:
-      None{}
-
-def Homes.set(-V: Data, h: Nt.Home, m: Maybe<&2, V>, ms: Homes<V>) -> Homes<V>:
-  match h ms:
-    case Nt.Home.def{Nt.Side.call{}, k} Homes{cs, vs, ts}:
-      Homes{Nm.Trie.set(V, k, m, cs), vs, ts}
-    case Nt.Home.def{Nt.Side.value{}, k} Homes{cs, vs, ts}:
-      Homes{cs, Nm.Trie.set(V, k, m, vs), ts}
-    case Nt.Home.def{Nt.Side.tree{}, k} Homes{cs, vs, ts}:
-      Homes{cs, vs, Nm.Trie.set(V, k, m, ts)}
-    case Nt.Home.rt{} ms0:
-      ms0
-
 # what the program has of a home: its object, and the numbers of its functions
 type Member is Data:
   Member{o: Ob.Obj, ns: Tr.Tree<U32>}
@@ -989,23 +932,23 @@ def Trie.number(t: Nm.Trie<Member>, +b: U32, +h: U32, +k: List<&2, Word(8n)>, +u
         x => Nm.Trie.node{j, l, m, lo, Trie.number(hi, U32.shr(b), h, k, u, i)})
 
 # a: Home.hash(h)
-def Homes.number(h: Nt.Home, +a: U32, u: Nat, i: U32, ms: Homes<Member>) -> Homes<Member>:
+def Homes.number(h: Nt.Home, +a: U32, u: Nat, i: U32, ms: Hm.Homes<Member>) -> Hm.Homes<Member>:
   match h ms:
-    case Nt.Home.def{Nt.Side.call{}, k} Homes{cs, vs, ts}:
-      Homes{Trie.number(cs, a, a, k, u, i), vs, ts}
-    case Nt.Home.def{Nt.Side.value{}, k} Homes{cs, vs, ts}:
-      Homes{cs, Trie.number(vs, a, a, k, u, i), ts}
-    case Nt.Home.def{Nt.Side.tree{}, k} Homes{cs, vs, ts}:
-      Homes{cs, vs, Trie.number(ts, a, a, k, u, i)}
+    case Nt.Home.def{Nt.Side.call{}, k} Hm.Homes{cs, vs, ts}:
+      Hm.Homes{Trie.number(cs, a, a, k, u, i), vs, ts}
+    case Nt.Home.def{Nt.Side.value{}, k} Hm.Homes{cs, vs, ts}:
+      Hm.Homes{cs, Trie.number(vs, a, a, k, u, i), ts}
+    case Nt.Home.def{Nt.Side.tree{}, k} Hm.Homes{cs, vs, ts}:
+      Hm.Homes{cs, vs, Trie.number(ts, a, a, k, u, i)}
     case Nt.Home.rt{} ms0:
       ms0
 
-def Members.number(p: Put, ms: Homes<Member>) -> Homes<Member>:
+def Members.number(p: Put, ms: Hm.Homes<Member>) -> Hm.Homes<Member>:
   match p:
     case Put{Func{_, h, u, a, _, _, _, _}, i}:
       Homes.number(h, a, u, i, ms)
 
-def Members.numbers(ps: List<&2, Put>, ms: Homes<Member>) -> Homes<Member>:
+def Members.numbers(ps: List<&2, Put>, ms: Hm.Homes<Member>) -> Hm.Homes<Member>:
   match ps:
     case Nil{}:
       ms
@@ -1013,142 +956,12 @@ def Members.numbers(ps: List<&2, Put>, ms: Homes<Member>) -> Homes<Member>:
       Members.numbers(rest, Members.number(p, ms))
 
 # a function that is gone has no number
-def Members.zero(fs: List<&2, Func>, ms: Homes<Member>) -> Homes<Member>:
+def Members.zero(fs: List<&2, Func>, ms: Hm.Homes<Member>) -> Hm.Homes<Member>:
   match fs:
     case Nil{}:
       ms
     case Con{f, rest}:
       Members.zero(rest, Members.number(Put{f, 0}, ms))
-
-# Labels
-# ------
-#
-# A label gets its number from the lowest 22 bits of its hash. Of the labels that have
-# these bits in common, only the least one does: the others get small numbers, in the
-# order of their names. There is seldom one. The first 64 numbers are the runtime's, and
-# 2^25 - 1 is none.
-
-# a label, and how many objects use it
-type Use is Data:
-  Use{k: List<&2, Word(8n)>, c: Nat}
-
-def Use.cmp(a: Use, b: Use) -> Cmp:
-  match a b:
-    case Use{j, _} Use{k, _}:
-      Lb.Name.cmp(j, k)
-
-# cs: for the bits of a hash, the labels that have them, in their order; os: all that are
-# not the first there, in their order
-type Labels is Data:
-  Labels{cs: Nm.Trie<List<&2, Use>>, os: List<&2, List<&2, Word(8n)>>}
-
-def Labels.none() -> Labels:
-  Labels{Nm.Trie.empty{}, Nil{}}
-
-def Labels.others(ls: Labels) -> List<&2, List<&2, Word(8n)>>:
-  match ls:
-    case Labels{_, os}:
-      os
-
-def Label.cell(h: U32) -> U32:
-  Lb.Label.cell(h)
-
-# the labels with the bits c
-def Labels.at(ls: Labels, +c: U32) -> List<&2, Use>:
-  match ls:
-    case Labels{cs, _}:
-      Maybe.default(&2, List<&2, Use>, Nm.Trie.find(List<&2, Use>, cs, c, c, Nil{}), Nil{})
-
-def Uses.names(us: List<&2, Use>) -> List<&2, List<&2, Word(8n)>>:
-  match us:
-    case Nil{}:
-      Nil{}
-    case Con{Use{k, _}, rest}:
-      Con{k, Uses.names(rest)}
-
-# the names after the first one
-def Uses.rest(us: List<&2, Use>) -> List<&2, List<&2, Word(8n)>>:
-  match us:
-    case Nil{}:
-      Nil{}
-    case Con{_, rest}:
-      Uses.names(rest)
-
-def Names.sets(js: List<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  Lb.Names.sets(js, ks)
-
-def Names.cuts(js: List<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  Lb.Names.cuts(js, ks)
-
-# the labels with the bits c are now vs, and were us
-def Labels.put(+c: U32, us: List<&2, Use>, +vs: List<&2, Use>, ls: Labels) -> Labels:
-  match ls:
-    case Labels{cs, os}:
-      Labels{Nm.Trie.put(List<&2, Use>, cs, c, c, Nil{}, Some{vs}), Lb.Names.sets(Uses.rest(vs), Lb.Names.cuts(Uses.rest(us), os))}
-
-def Use.more(u: Maybe<&2, Use>, k: List<&2, Word(8n)>) -> Use:
-  match u:
-    case Some{Use{_, c}}:
-      Use{k, 1n+c}
-    case None{}:
-      Use{k, 1n}
-
-# us, when one object more uses k
-def Uses.more(+us: List<&2, Use>, +k: List<&2, Word(8n)>) -> List<&2, Use>:
-  Lb.Sorted.set(~Use, ~Use.cmp, us, Use.more(Lb.Sorted.find(~Use, ~Use.cmp, us, Use{k, 0n}), k))
-
-def Uses.less.if(u: Maybe<&2, Use>, us: List<&2, Use>, +k: List<&2, Word(8n)>) -> List<&2, Use>:
-  match u:
-    case Some{Use{_, 1n+(1n+c)}}:
-      Lb.Sorted.set(~Use, ~Use.cmp, us, Use{k, 1n+c})
-    case _:
-      Lb.Sorted.cut(~Use, ~Use.cmp, us, Use{k, 0n})
-
-# us, when one object less does
-def Uses.less(+us: List<&2, Use>, +k: List<&2, Word(8n)>) -> List<&2, Use>:
-  Uses.less.if(Lb.Sorted.find(~Use, ~Use.cmp, us, Use{k, 0n}), us, k)
-
-def Label.more(+c: U32, k: List<&2, Word(8n)>, +ls: Labels) -> Labels:
-  +us = Labels.at(ls, c)
-  Labels.put(c, us, Uses.more(us, k), ls)
-
-def Label.less(+c: U32, k: List<&2, Word(8n)>, +ls: Labels) -> Labels:
-  +us = Labels.at(ls, c)
-  Labels.put(c, us, Uses.less(us, k), ls)
-
-# one object more has the labels of t
-def Labels.more(t: Nm.Trie<Ob.Place>, ls: Labels) -> Labels:
-  match t:
-    case Nm.Trie.empty{}:
-      ls
-    case Nm.Trie.node{_, +k, _, lo, hi}:
-      Labels.more(hi, Labels.more(lo, Label.more(Lb.Label.cell(Nm.Name.hash(k)), k, ls)))
-
-# one object less does
-def Labels.less(t: Nm.Trie<Ob.Place>, ls: Labels) -> Labels:
-  match t:
-    case Nm.Trie.empty{}:
-      ls
-    case Nm.Trie.node{_, +k, _, lo, hi}:
-      Labels.less(hi, Labels.less(lo, Label.less(Lb.Label.cell(Nm.Name.hash(k)), k, ls)))
-
-def Label.index.if(here: Bool, i: U32, more: Unit -> U32) -> U32:
-  Lb.Label.index.if(here, i, more)
-
-def Label.index(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +i: U32) -> U32:
-  Lb.Label.index(ks, k, i)
-
-def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
-  match us:
-    case Nil{}:
-      False{}
-    case Con{Use{j, _}, _}:
-      Sd.Name.is_eq(j, k)
-
-# the number of the label k, whose hash is h
-def Label.number(h: U32, +k: List<&2, Word(8n)>, +ls: Labels) -> U32:
-  +c = Lb.Label.cell(h)
-  Lb.Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(4194304, c), u => Lb.Label.index(Labels.others(ls), k, 0))
 
 def Obj.labels(o: Ob.Obj) -> Nm.Trie<Ob.Place>:
   match o:
@@ -1165,16 +978,16 @@ def Table.fns(t: Nm.Trie<Ob.Place>, +ms: Nm.Trie<Member>) -> Tr.Tree<Tr.Tree<U32
     case Nm.Trie.node{+h, k, _, lo, hi}:
       Tr.Tree.node{Member.fns(Nm.Trie.find(Member, ms, h, h, k)), Table.fns(lo, ms), Table.fns(hi, ms)}
 
-def Table.kinds(t: Nm.Trie<Ob.Place>, +ls: Labels) -> Tr.Tree<U32>:
+def Table.kinds(t: Nm.Trie<Ob.Place>, +ls: Lb.Labels) -> Tr.Tree<U32>:
   match t:
     case Nm.Trie.empty{}:
       Tr.Tree.none{}
     case Nm.Trie.node{h, k, _, lo, hi}:
-      Tr.Tree.node{Label.number(h, k, ls), Table.kinds(lo, ls), Table.kinds(hi, ls)}
+      Tr.Tree.node{Lb.Label.number(h, k, ls), Table.kinds(lo, ls), Table.kinds(hi, ls)}
 
-def Tables.rows(t: Ob.Tables, ms: Homes<Member>, ls: Labels) -> Ob.Rows:
+def Tables.rows(t: Ob.Tables, ms: Hm.Homes<Member>, ls: Lb.Labels) -> Ob.Rows:
   match t ms:
-    case Ob.Tables{tl, tc, tv, tt} Homes{cs, vs, ts}:
+    case Ob.Tables{tl, tc, tv, tt} Hm.Homes{cs, vs, ts}:
       Ob.Rows{Table.kinds(tl, ls), Table.fns(tc, cs), Table.fns(tv, vs), Table.fns(tt, ts)}
 
 def Obj.tables(o: Ob.Obj) -> Ob.Tables:
@@ -1265,12 +1078,12 @@ def Maybe.labels(o: Maybe<&2, Ob.Obj>) -> Nm.Trie<Ob.Place>:
     case None{}:
       Nm.Trie.empty{}
 
-def Edits.labels(es: List<&2, Edit>, ls: Labels) -> Labels:
+def Edits.labels(es: List<&2, Edit>, ls: Lb.Labels) -> Lb.Labels:
   match es:
     case Nil{}:
       ls
     case Con{Edit{_, o, p}, rest}:
-      Edits.labels(rest, Labels.less(Maybe.labels(o), Labels.more(Maybe.labels(p), ls)))
+      Edits.labels(rest, Lb.Labels.less(Ob.Place, Maybe.labels(o), Lb.Labels.more(Ob.Place, Maybe.labels(p), ls)))
 
 def Edit.member(p: Maybe<&2, Ob.Obj>, m: Maybe<&2, Member>) -> Maybe<&2, Member>:
   match p:
@@ -1279,12 +1092,12 @@ def Edit.member(p: Maybe<&2, Ob.Obj>, m: Maybe<&2, Member>) -> Maybe<&2, Member>
     case None{}:
       None{}
 
-def Edits.members(es: List<&2, Edit>, +ms: Homes<Member>) -> Homes<Member>:
+def Edits.members(es: List<&2, Edit>, +ms: Hm.Homes<Member>) -> Hm.Homes<Member>:
   match es:
     case Nil{}:
       ms
     case Con{Edit{+h, _, p}, rest}:
-      Edits.members(rest, Homes.set(Member, h, Edit.member(p, Homes.get(Member, h, ms)), ms))
+      Edits.members(rest, Hm.Homes.set(Member, h, Edit.member(p, Hm.Homes.get(Member, h, ms)), ms))
 
 def Maybe.count(o: Maybe<&2, Ob.Obj>) -> Nat:
   match o:
@@ -1437,24 +1250,24 @@ type Linked is Data:
   Linked{
     # the object of the runtime, with the functions that start the program and the exports
     rt: Ob.Obj,
-    ms: Homes<Member>, ls: Labels,
+    ms: Hm.Homes<Member>, ls: Lb.Labels,
     # how many functions the homes have, and their pages
     n: Nat, t: Pages}
 
 def Linked.empty() -> Linked:
-  Linked{Ob.Obj.empty(), Homes.none(Member), Labels.none(), 0n, Pages.none{}}
+  Linked{Ob.Obj.empty(), Hm.Homes.none(Member), Lb.Labels.none(), 0n, Pages.none{}}
 
 def Linked.runtime(l: Linked) -> Ob.Obj:
   match l:
     case Linked{rt, _, _, _, _}:
       rt
 
-def Linked.members(l: Linked) -> Homes<Member>:
+def Linked.members(l: Linked) -> Hm.Homes<Member>:
   match l:
     case Linked{_, ms, _, _, _}:
       ms
 
-def Linked.labels(l: Linked) -> Labels:
+def Linked.labels(l: Linked) -> Lb.Labels:
   match l:
     case Linked{_, _, ls, _, _}:
       ls
@@ -1616,7 +1429,7 @@ def Linked.with(l: Linked, +t: Pages, +cs: Changes, +deep: Nat) -> Linked:
 def Linked.edited(o: Linked, +rt: Ob.Obj, +es: List<&2, Edit>) -> Linked:
   match o:
     case Linked{old, ms, ls, n, t}:
-      Linked{rt, Members.zero(Edits.cuts(es), Edits.members(es, ms)), Labels.less(Obj.labels(old), Labels.more(Obj.labels(rt), Edits.labels(es, ls))), Edits.count(es, n), t}
+      Linked{rt, Members.zero(Edits.cuts(es), Edits.members(es, ms)), Lb.Labels.less(Ob.Place, Obj.labels(old), Lb.Labels.more(Ob.Place, Obj.labels(rt), Edits.labels(es, ls))), Edits.count(es, n), t}
 
 def Step.on(+o: Linked, +l: Linked, +es: List<&2, Edit>, +deep: Nat) -> Step:
   +cs = Pages.changes(Linked.pages(o), Linked.width(o), Linked.width(l), Edits.cuts(es), Edits.sets(es), deep)
@@ -1628,40 +1441,40 @@ def Layout.is_eq(y: Layout, z: Layout) -> Bool:
       Bool.and(U32.is_eq(r, s), Nat.is_eq(v, w))
 
 # the homes of the names in t that are in ms, then r
-def Trie.homes(+s: Nt.Side, t: Nm.Trie<Member>, +ms: Homes<Member>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+def Trie.homes(+s: Nt.Side, t: Nm.Trie<Member>, +ms: Hm.Homes<Member>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match t:
     case Nm.Trie.empty{}:
       r
     case Nm.Trie.node{_, k, _, lo, hi}:
       Con{Nt.Home.def{s, k}, Trie.homes(s, lo, ms, Trie.homes(s, hi, ms, r))}
 
-def Homes.all(+ms: Homes<Member>) -> List<&2, Nt.Home>:
+def Homes.all(+ms: Hm.Homes<Member>) -> List<&2, Nt.Home>:
   match ms:
-    case Homes{+cs, +vs, +ts}:
-      Trie.homes(Nt.Side.call{}, cs, Homes{cs, vs, ts}, Trie.homes(Nt.Side.value{}, vs, Homes{cs, vs, ts}, Trie.homes(Nt.Side.tree{}, ts, Homes{cs, vs, ts}, Nil{})))
+    case Hm.Homes{+cs, +vs, +ts}:
+      Trie.homes(Nt.Side.call{}, cs, Hm.Homes{cs, vs, ts}, Trie.homes(Nt.Side.value{}, vs, Hm.Homes{cs, vs, ts}, Trie.homes(Nt.Side.tree{}, ts, Hm.Homes{cs, vs, ts}, Nil{})))
 
-def Homes.once.if(has: Bool, +h: Nt.Home, t: Homes<Unit>, next: Homes<Unit> -> List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+def Homes.once.if(has: Bool, +h: Nt.Home, t: Hm.Homes<Unit>, next: Hm.Homes<Unit> -> List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match has:
     case True{}:
       next(t)
     case False{}:
-      Con{h, next(Homes.set(Unit, h, Some{Unit{}}, t))}
+      Con{h, next(Hm.Homes.set(Unit, h, Some{Unit{}}, t))}
 
 # the homes hs but for those of t, each of them once
-def Homes.once(hs: List<&2, Nt.Home>, +t: Homes<Unit>) -> List<&2, Nt.Home>:
+def Homes.once(hs: List<&2, Nt.Home>, +t: Hm.Homes<Unit>) -> List<&2, Nt.Home>:
   match hs:
     case Nil{}:
       Nil{}
     case Con{+h, rest}:
-      Homes.once.if(Maybe.is_some(&2, Unit, Homes.get(Unit, h, t)), h, t, u => Homes.once(rest, u))
+      Homes.once.if(Maybe.is_some(&2, Unit, Hm.Homes.get(Unit, h, t)), h, t, u => Homes.once(rest, u))
 
 # the edits that make the homes hs of ms out of nothing
-def Homes.edits(hs: List<&2, Nt.Home>, +ms: Homes<Member>) -> List<&2, Edit>:
+def Homes.edits(hs: List<&2, Nt.Home>, +ms: Hm.Homes<Member>) -> List<&2, Edit>:
   match hs:
     case Nil{}:
       Nil{}
     case Con{+h, rest}:
-      Con{Edit{h, None{}, Member.obj(Homes.get(Member, h, ms))}, Homes.edits(rest, ms)}
+      Con{Edit{h, None{}, Member.obj(Hm.Homes.get(Member, h, ms))}, Homes.edits(rest, ms)}
 
 # the program m, from no program
 def Step.whole(+m: Linked, +es: List<&2, Edit>, deep: Nat) -> Step:
@@ -1669,7 +1482,7 @@ def Step.whole(+m: Linked, +es: List<&2, Edit>, deep: Nat) -> Step:
 
 # the program m, which is made again
 def Step.anew(+m: Linked, deep: Nat) -> Step:
-  Step.whole(m, Homes.edits(Homes.once(Homes.all(Linked.members(m)), Homes.none(Unit)), Linked.members(m)), deep)
+  Step.whole(m, Homes.edits(Homes.once(Homes.all(Linked.members(m)), Hm.Homes.none(Unit)), Linked.members(m)), deep)
 
 def Step.if(same: Bool, l: Linked, +m: Linked, es: List<&2, Edit>, deep: Nat) -> Step:
   match same:
@@ -1751,9 +1564,9 @@ type Naming is Data:
   # that one in the module, in decimal digits: a full name of a def's function has a sign
   # in it, so it is not a number. The runtime's functions keep their names, which are
   # short. ms: the homes with their numbers
-  Naming.short{ms: Homes<Member>}
+  Naming.short{ms: Hm.Homes<Member>}
 
-def Naming.if(full: Bool, ms: Homes<Member>) -> Naming:
+def Naming.if(full: Bool, ms: Hm.Homes<Member>) -> Naming:
   match full:
     case True{}:
       Naming.full{}
@@ -1790,10 +1603,10 @@ def Bits.digits(n: Nat, +x: U32) -> List<&2, U32>:
 
 # the function u of the home h, which has a short name: the digits of its number; None{}: it
 # has its full name. a: Home.hash(h)
-def Short.digits(h: Nt.Home, u: Nat, +a: U32, ms: Homes<Member>) -> Maybe<&2, List<&2, U32>>:
+def Short.digits(h: Nt.Home, u: Nat, +a: U32, ms: Hm.Homes<Member>) -> Maybe<&2, List<&2, U32>>:
   match h u:
     case Nt.Home.def{s, k} 1n+_:
-      Some{Bits.digits(32n, Ob.Fns.at(Member.fns(Nm.Trie.find(Member, Homes.side(Member, s, ms), a, a, k)), 0n))}
+      Some{Bits.digits(32n, Ob.Fns.at(Member.fns(Nm.Trie.find(Member, Hm.Homes.side(Member, s, ms), a, a, k)), 0n))}
     case _ _:
       None{}
 
@@ -1814,7 +1627,7 @@ def Short.size(q: Maybe<&2, List<&2, U32>>, m: Nat) -> Nat:
       Sized.room(m)
 
 # as Slots.names, with short names
-def Slots.short(ss: List<&2, Slot>, +i: U32, +ms: Homes<Member>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+def Slots.short(ss: List<&2, Slot>, +i: U32, +ms: Hm.Homes<Member>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match ss:
     case Nil{}:
       r
@@ -1823,7 +1636,7 @@ def Slots.short(ss: List<&2, Slot>, +i: U32, +ms: Homes<Member>, r: List<&2, Wor
     case Con{Slot.free{}, rest}:
       Slots.short(rest, U32.inc(i), ms, r)
 
-def Slots.short.size(ss: List<&2, Slot>, +i: U32, +ms: Homes<Member>) -> Nat:
+def Slots.short.size(ss: List<&2, Slot>, +i: U32, +ms: Hm.Homes<Member>) -> Nat:
   match ss:
     case Nil{}:
       0n
@@ -2110,7 +1923,7 @@ def Home.code(h: Nt.Home, +l: Linked) -> Code:
       +o = Linked.runtime(l)
       Code{Obj.bodies(o), Numbers.all{}, Linked.rows(o, l)}
     case Nt.Home.def{s, k}:
-      Member.code(Homes.get(Member, Nt.Home.def{s, k}, Linked.members(l)), l)
+      Member.code(Hm.Homes.get(Member, Nt.Home.def{s, k}, Linked.members(l)), l)
 
 def Code.patches(c: Code, d: Code, r: List<&2, Patch>) -> List<&2, Patch>:
   match c d:
@@ -2139,7 +1952,7 @@ def Linked.tail(+l: Linked) -> List<&2, Part>:
 def Linked.parts(+l: Linked) -> List<&2, Part>:
   Con{Linked.first(l), Linked.tail(l)}
 
-def Parts.short.size(ps: List<&2, Part>, +ms: Homes<Member>) -> Nat:
+def Parts.short.size(ps: List<&2, Part>, +ms: Hm.Homes<Member>) -> Nat:
   match ps:
     case Nil{}:
       0n
@@ -2257,7 +2070,7 @@ def Linked.fits(+l: Linked) -> Bool:
   Bool.and(Nt.Nat.fits(Nat.twice(5n, Linked.count(l))),
     Bool.and(Nt.Nat.fits(Nat.twice(5n, Linked.size(l))),
       Bool.and(Nt.Nat.fits(Nat.twice(11n, U32.to_nat(Linked.width(l)))),
-        Bool.and(Nt.Nat.fits(Nat.twice(9n, List.length(&2, List<&2, Word(8n)>, Labels.others(Linked.labels(l))))), Total.fits(Linked.total(l))))))
+        Bool.and(Nt.Nat.fits(Nat.twice(9n, List.length(&2, List<&2, Word(8n)>, Lb.Labels.others(Linked.labels(l))))), Total.fits(Linked.total(l))))))
 
 # the numbers that the names of each home are, once for all of its functions
 def Trie.rows(t: Nm.Trie<Member>, +l: Linked) -> Nm.Trie<Ob.Rows>:
@@ -2269,21 +2082,21 @@ def Trie.rows(t: Nm.Trie<Member>, +l: Linked) -> Nm.Trie<Ob.Rows>:
     case Nm.Trie.node{h, k, None{}, lo, hi}:
       Nm.Trie.node{h, k, None{}, Trie.rows(lo, l), Trie.rows(hi, l)}
 
-def Homes.rows(ms: Homes<Member>, +l: Linked) -> Homes<Ob.Rows>:
+def Homes.rows(ms: Hm.Homes<Member>, +l: Linked) -> Hm.Homes<Ob.Rows>:
   match ms:
-    case Homes{cs, vs, ts}:
-      Homes{Trie.rows(cs, l), Trie.rows(vs, l), Trie.rows(ts, l)}
+    case Hm.Homes{cs, vs, ts}:
+      Hm.Homes{Trie.rows(cs, l), Trie.rows(vs, l), Trie.rows(ts, l)}
 
 # the numbers for the home h, of ts, or t0 for the runtime. a: Home.hash(h)
-def Homes.row(h: Nt.Home, +a: U32, ts: Homes<Ob.Rows>, t0: Ob.Rows) -> Ob.Rows:
+def Homes.row(h: Nt.Home, +a: U32, ts: Hm.Homes<Ob.Rows>, t0: Ob.Rows) -> Ob.Rows:
   match h:
     case Nt.Home.def{s, k}:
-      Maybe.default(&2, Ob.Rows, Nm.Trie.find(Ob.Rows, Homes.side(Ob.Rows, s, ts), a, a, k), t0)
+      Maybe.default(&2, Ob.Rows, Nm.Trie.find(Ob.Rows, Hm.Homes.side(Ob.Rows, s, ts), a, a, k), t0)
     case Nt.Home.rt{}:
       t0
 
 # the functions ss, then r. ts: the numbers for the homes; t0: for the runtime
-def Slots.code(ss: List<&2, Slot>, +ts: Homes<Ob.Rows>, +t0: Ob.Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+def Slots.code(ss: List<&2, Slot>, +ts: Hm.Homes<Ob.Rows>, +t0: Ob.Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match ss:
     case Nil{}:
       r
@@ -2306,7 +2119,7 @@ def Parts.entries(ps: List<&2, Part>, r: List<&2, Word(8n)>) -> List<&2, Word(8n
     case Con{Part{_, i, ss}, rest}:
       Slots.entries(ss, i, Parts.entries(rest, r))
 
-def Parts.code(ps: List<&2, Part>, +ts: Homes<Ob.Rows>, +t0: Ob.Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+def Parts.code(ps: List<&2, Part>, +ts: Hm.Homes<Ob.Rows>, +t0: Ob.Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match ps:
     case Nil{}:
       r
@@ -2320,7 +2133,7 @@ def Parts.names(ps: List<&2, Part>, +n: Naming, r: List<&2, Word(8n)>) -> List<&
     case Con{Part{_, i, ss}, rest}:
       Slots.named(ss, i, n, Parts.names(rest, n, r))
 
-def Module.of(t: Total, +n: Nat, a: Nat, k: Nat, +ps: List<&2, Part>, names: Naming, ts: Homes<Ob.Rows>, t0: Ob.Rows) -> List<&2, Word(8n)>:
+def Module.of(t: Total, +n: Nat, a: Nat, k: Nat, +ps: List<&2, Part>, names: Naming, ts: Hm.Homes<Ob.Rows>, t0: Ob.Rows) -> List<&2, Word(8n)>:
   match t:
     case Total{Sum{size, tz, es, _, top, _, _}, z}:
       List.append(&2, Word(8n), Head.start(top, n, tz), Parts.types(ps,

@@ -7,7 +7,7 @@ import ../../../Compiler/Runtime/impl.bend as Rt
 import ../../../Compiler/Build/impl.bend as Bui
 import ../Code/impl.bend as Cd
 import ../Link/impl.bend as Lk
-import ../../Wasm/Link/impl.bend as Wl
+import ../../shared/homes.bend as Wl
 import ../../shared/walk.bend as Wk
 
 # The program of a book

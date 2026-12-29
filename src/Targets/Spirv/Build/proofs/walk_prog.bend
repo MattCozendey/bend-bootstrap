@@ -26,7 +26,7 @@ import ../../../shared/proofs/walk_step.bend as S
 import ../../../shared/proofs/walk_ok.bend as O
 import ../../../shared/proofs/walk_book.bend as Wb
 import ../../../shared/proofs/walk_prog.bend as P
-import ../../../Wasm/Link/impl.bend as Wl
+import ../../../shared/homes.bend as Wl
 import ../../Code/impl.bend as Cd
 import ../../Link/impl.bend as Lk
 import ../../Link/spec.bend as Ls

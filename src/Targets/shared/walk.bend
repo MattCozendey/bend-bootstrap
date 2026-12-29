@@ -14,7 +14,7 @@ import ../../Compiler/Face/impl.bend as Fc
 import ../../Compiler/Drive/impl.bend as Dr
 import ../../Compiler/Select/impl.bend as Sl
 import ../../Compiler/Build/impl.bend as Bd
-import ../Wasm/Link/impl.bend as Lk
+import ./homes.bend as Hm
 
 # Objects
 # -------
@@ -79,19 +79,19 @@ type Seen<-O: Data> is Data:
 # a walk: the homes that are wanted in its next round (ns), those that are there (hs), and
 # the ones that came (ts), each of them once; k: the next rank
 type Walk<-S: Data, -O: Data> is Data:
-  Walk{ns: List<&2, Bd.Want>, hs: Lk.Homes<Seen<O>>, k: Nat, ts: List<&2, Nt.Home>, st: S}
+  Walk{ns: List<&2, Bd.Want>, hs: Hm.Homes<Seen<O>>, k: Nat, ts: List<&2, Nt.Home>, st: S}
 
-def Walk.got(~S: Data, ~O: Data, ~homes: O -> List<&2, Nt.Home>, g: Got<S, O>, +h: Nt.Home, p: Maybe<&2, Nt.Home>, ns: List<&2, Bd.Want>, hs: Lk.Homes<Seen<O>>, +k: Nat, ts: List<&2, Nt.Home>) -> Walk<S, O>:
+def Walk.got(~S: Data, ~O: Data, ~homes: O -> List<&2, Nt.Home>, g: Got<S, O>, +h: Nt.Home, p: Maybe<&2, Nt.Home>, ns: List<&2, Bd.Want>, hs: Hm.Homes<Seen<O>>, +k: Nat, ts: List<&2, Nt.Home>) -> Walk<S, O>:
   match g:
     case Got{Some{Out{+ob, _, _}}, st}:
-      Walk{Bd.Homes.wants(homes(ob), Some{h}, ns), Lk.Homes.set(Seen<O>, h, Some{Seen{ob, k, p}}, hs), 1n+k, Con{h, ts}, st}
+      Walk{Bd.Homes.wants(homes(ob), Some{h}, ns), Hm.Homes.set(Seen<O>, h, Some{Seen{ob, k, p}}, hs), 1n+k, Con{h, ts}, st}
     case Got{None{}, st}:
       Walk{ns, hs, k, ts, st}
 
-def Homes.has(-V: Data, h: Nt.Home, hs: Lk.Homes<V>) -> Bool:
-  Maybe.is_some(&2, V, Lk.Homes.get(V, h, hs))
+def Homes.has(-V: Data, h: Nt.Home, hs: Hm.Homes<V>) -> Bool:
+  Maybe.is_some(&2, V, Hm.Homes.get(V, h, hs))
 
-def Walk.if(~S: Data, ~O: Data, ~homes: O -> List<&2, Nt.Home>, ~get: S -> Nt.Home -> Got<S, O>, has: Bool, +h: Nt.Home, p: Maybe<&2, Nt.Home>, ns: List<&2, Bd.Want>, hs: Lk.Homes<Seen<O>>, k: Nat, ts: List<&2, Nt.Home>, st: S) -> Walk<S, O>:
+def Walk.if(~S: Data, ~O: Data, ~homes: O -> List<&2, Nt.Home>, ~get: S -> Nt.Home -> Got<S, O>, has: Bool, +h: Nt.Home, p: Maybe<&2, Nt.Home>, ns: List<&2, Bd.Want>, hs: Hm.Homes<Seen<O>>, k: Nat, ts: List<&2, Nt.Home>, st: S) -> Walk<S, O>:
   match has:
     case True{}:
       Walk{ns, hs, k, ts, st}
@@ -117,7 +117,7 @@ def Walk.go(~S: Data, ~O: Data, ~homes: O -> List<&2, Nt.Home>, ~get: S -> Nt.Ho
 # the walk over the whole program of the defs ds that starts with the homes ss. Each round
 # but the last one adds a home that has an object, and a def has three: so it ends
 def Program.walk(~S: Data, ~O: Data, ~homes: O -> List<&2, Nt.Home>, ~get: S -> Nt.Home -> Got<S, O>, ds: Nm.Trie<Bk.Def>, ss: List<&2, Nt.Home>, st: S) -> Walk<S, O>:
-  Walk.go(~S, ~O, ~homes, ~get, 1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, ds, 0n)), Walk{Bd.Homes.wants(ss, None{}, Nil{}), Lk.Homes.none(Seen<O>), 0n, Nil{}, st})
+  Walk.go(~S, ~O, ~homes, ~get, 1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, ds, 0n)), Walk{Bd.Homes.wants(ss, None{}, Nil{}), Hm.Homes.none(Seen<O>), 0n, Nil{}, st})
 
 # the objects of a book, from nothing
 def Book.made(~O: Data, ~of: List<&2, Nt.Fun> -> O, +b: Bd.Book, s: Nt.Side, +k: List<&2, Word(8n)>) -> Got<Bd.Book, O>:

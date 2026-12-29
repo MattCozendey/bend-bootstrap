@@ -7,7 +7,7 @@
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../Wasm/Link/impl.bend as Lk
+import ../homes.bend as Hm
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
 import ../../../Compiler/Build/proofs/kit.bend as K
@@ -277,7 +277,7 @@ def Moved(-O: Data, -n0: List<&2, Bd.Want>, -m: Nat, -ns: List<&2, Bd.Want>, -qs
 def At(-O: Data, -homes: O -> List<&2, Nt.Home>, -S: Data, w: Wk.Walk<S, O>, -js: List<&2, Bd.Want>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, O>, -I: S -> List<&2, H.Item<O>> -> Data, -n0: List<&2, Bd.Want>, -m: Nat) -> Data:
   match w:
     case Wk.Walk{ns, hs, k, ts, st}:
-      Sigma<&2, &2, List<&2, H.Item<O>>, qs => K.P2({hs == H.Items.table(O, qs) : Lk.Homes<Wk.Seen<O>>}, H.P5({k == List.length(&2, H.Item<O>, qs) : Nat}, {ts == H.Items.homes(O, qs) : List<&2, Nt.Home>}, I(st, qs), Inv(O, homes, js, ns, qs, ss, obj), Moved(O, n0, m, ns, qs)))>
+      Sigma<&2, &2, List<&2, H.Item<O>>, qs => K.P2({hs == H.Items.table(O, qs) : Hm.Homes<Wk.Seen<O>>}, H.P5({k == List.length(&2, H.Item<O>, qs) : Nat}, {ts == H.Items.homes(O, qs) : List<&2, Nt.Home>}, I(st, qs), Inv(O, homes, js, ns, qs, ss, obj), Moved(O, n0, m, ns, qs)))>
 
 def lt.succ(m: Nat) -> Boo.True(Nat.is_lt(m, 1n+m)):
   match m:

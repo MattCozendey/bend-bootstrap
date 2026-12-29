@@ -9,7 +9,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../Wasm/Link/impl.bend as Lk
+import ../homes.bend as Hm
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../walk.bend as Wk
 import ../../../Shared/proofs/bools.bend as Boo
@@ -129,12 +129,12 @@ def Items.homes(-O: Data, qs: List<&2, Item<O>>) -> List<&2, Nt.Home>:
     case Con{i, rest}:
       Con{Item.home(O, i), Items.homes(O, rest)}
 
-def Items.table(-O: Data, qs: List<&2, Item<O>>) -> Lk.Homes<Wk.Seen<O>>:
+def Items.table(-O: Data, qs: List<&2, Item<O>>) -> Hm.Homes<Wk.Seen<O>>:
   match qs:
     case Nil{}:
-      Lk.Homes.none(Wk.Seen<O>)
+      Hm.Homes.none(Wk.Seen<O>)
     case Con{Item{s, k, v}, rest}:
-      Lk.Homes.set(Wk.Seen<O>, Nt.Home.def{s, k}, Some{v}, Items.table(O, rest))
+      Hm.Homes.set(Wk.Seen<O>, Nt.Home.def{s, k}, Some{v}, Items.table(O, rest))
 
 def Items.find.if(-O: Data, hit: Bool, v: Wk.Seen<O>, rest: Unit -> Maybe<&2, Wk.Seen<O>>) -> Maybe<&2, Wk.Seen<O>>:
   match hit:
@@ -163,29 +163,29 @@ def same.trie(-O: Data, hit: Bool, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)
       Np.get.other(Wk.Seen<O>, j, k, Some{v}, t, Np.name.sym(k, j, e))
 
 # what a table with one home more has of the home def{t, j}
-def set.get(-O: Data, s: Nt.Side, t: Nt.Side, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +v: Wk.Seen<O>, hs: Lk.Homes<Wk.Seen<O>>) ->
-  {Lk.Homes.get(Wk.Seen<O>, Nt.Home.def{t, j}, Lk.Homes.set(Wk.Seen<O>, Nt.Home.def{s, k}, Some{v}, hs)) == Items.find.if(O, Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{t, j}), v, u => Lk.Homes.get(Wk.Seen<O>, Nt.Home.def{t, j}, hs)) : Maybe<&2, Wk.Seen<O>>}:
+def set.get(-O: Data, s: Nt.Side, t: Nt.Side, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +v: Wk.Seen<O>, hs: Hm.Homes<Wk.Seen<O>>) ->
+  {Hm.Homes.get(Wk.Seen<O>, Nt.Home.def{t, j}, Hm.Homes.set(Wk.Seen<O>, Nt.Home.def{s, k}, Some{v}, hs)) == Items.find.if(O, Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{t, j}), v, u => Hm.Homes.get(Wk.Seen<O>, Nt.Home.def{t, j}, hs)) : Maybe<&2, Wk.Seen<O>>}:
   match s t hs:
-    case Nt.Side.call{} Nt.Side.call{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.call{} Nt.Side.call{} Hm.Homes{+a, +b, +c}:
       same.trie(O, Sd.Name.is_eq(k, j), k, j, v, a, {==})
-    case Nt.Side.value{} Nt.Side.value{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.value{} Nt.Side.value{} Hm.Homes{+a, +b, +c}:
       same.trie(O, Sd.Name.is_eq(k, j), k, j, v, b, {==})
-    case Nt.Side.tree{} Nt.Side.tree{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.tree{} Nt.Side.tree{} Hm.Homes{+a, +b, +c}:
       same.trie(O, Sd.Name.is_eq(k, j), k, j, v, c, {==})
-    case Nt.Side.call{} Nt.Side.value{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.call{} Nt.Side.value{} Hm.Homes{+a, +b, +c}:
       {==}
-    case Nt.Side.call{} Nt.Side.tree{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.call{} Nt.Side.tree{} Hm.Homes{+a, +b, +c}:
       {==}
-    case Nt.Side.value{} Nt.Side.call{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.value{} Nt.Side.call{} Hm.Homes{+a, +b, +c}:
       {==}
-    case Nt.Side.value{} Nt.Side.tree{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.value{} Nt.Side.tree{} Hm.Homes{+a, +b, +c}:
       {==}
-    case Nt.Side.tree{} Nt.Side.call{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.tree{} Nt.Side.call{} Hm.Homes{+a, +b, +c}:
       {==}
-    case Nt.Side.tree{} Nt.Side.value{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.tree{} Nt.Side.value{} Hm.Homes{+a, +b, +c}:
       {==}
 
-def none.get(-O: Data, t: Nt.Side, -j: List<&2, Word(8n)>) -> {Lk.Homes.get(Wk.Seen<O>, Nt.Home.def{t, j}, Lk.Homes.none(Wk.Seen<O>)) == None{} : Maybe<&2, Wk.Seen<O>>}:
+def none.get(-O: Data, t: Nt.Side, -j: List<&2, Word(8n)>) -> {Hm.Homes.get(Wk.Seen<O>, Nt.Home.def{t, j}, Hm.Homes.none(Wk.Seen<O>)) == None{} : Maybe<&2, Wk.Seen<O>>}:
   match t:
     case Nt.Side.call{}:
       {==}
@@ -201,16 +201,16 @@ def rt.find(-O: Data, qs: List<&2, Item<O>>) -> {None{} == Items.find(O, qs, Nt.
     case Con{Item{_, _, _}, rest}:
       rt.find(O, rest)
 
-def def.find(-O: Data, qs: List<&2, Item<O>>, +t: Nt.Side, +j: List<&2, Word(8n)>) -> {Lk.Homes.get(Wk.Seen<O>, Nt.Home.def{t, j}, Items.table(O, qs)) == Items.find(O, qs, Nt.Home.def{t, j}) : Maybe<&2, Wk.Seen<O>>}:
+def def.find(-O: Data, qs: List<&2, Item<O>>, +t: Nt.Side, +j: List<&2, Word(8n)>) -> {Hm.Homes.get(Wk.Seen<O>, Nt.Home.def{t, j}, Items.table(O, qs)) == Items.find(O, qs, Nt.Home.def{t, j}) : Maybe<&2, Wk.Seen<O>>}:
   match qs:
     case Nil{}:
       none.get(O, t, j)
     case Con{Item{+s, +k, +v}, +rest}:
-      %def.find(O, rest, t, j) : {Lk.Homes.get(Wk.Seen<O>, Nt.Home.def{t, j}, Lk.Homes.set(Wk.Seen<O>, Nt.Home.def{s, k}, Some{v}, Items.table(O, rest))) == Items.find.if(O, Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{t, j}), v, u => _) : Maybe<&2, Wk.Seen<O>>}
+      %def.find(O, rest, t, j) : {Hm.Homes.get(Wk.Seen<O>, Nt.Home.def{t, j}, Hm.Homes.set(Wk.Seen<O>, Nt.Home.def{s, k}, Some{v}, Items.table(O, rest))) == Items.find.if(O, Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{t, j}), v, u => _) : Maybe<&2, Wk.Seen<O>>}
       set.get(O, s, t, k, j, v, Items.table(O, rest))
 
 # FACT: the table has the homes of the items
-def table.find(-O: Data, +qs: List<&2, Item<O>>, h: Nt.Home) -> {Lk.Homes.get(Wk.Seen<O>, h, Items.table(O, qs)) == Items.find(O, qs, h) : Maybe<&2, Wk.Seen<O>>}:
+def table.find(-O: Data, +qs: List<&2, Item<O>>, h: Nt.Home) -> {Hm.Homes.get(Wk.Seen<O>, h, Items.table(O, qs)) == Items.find(O, qs, h) : Maybe<&2, Wk.Seen<O>>}:
   match h:
     case Nt.Home.def{+t, +j}:
       def.find(O, qs, t, j)

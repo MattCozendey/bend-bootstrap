@@ -11,6 +11,8 @@ import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../impl.bend as Lk
+import ../../../shared/homes.bend as Hm
+import ../../../shared/label.bend as Lb
 import ../numbers.bend as Nb
 import ./num_order.bend as O
 import ../../../shared/proofs/label_sorted.bend as S
@@ -27,7 +29,7 @@ def Got() -> Data:
   Maybe<&2, Lk.Member>
 
 def Get(+ms: Me.Members(), +h: Nt.Home) -> Got():
-  Lk.Homes.get(Lk.Member, h, ms)
+  Hm.Homes.get(Lk.Member, h, ms)
 
 # the member of a home after its edit e, when it was m
 def Then(e: E.Edit(), m: Got()) -> Got():
@@ -46,23 +48,23 @@ def quiet(es: List<&2, Lk.Edit>, +ms: Me.Members(), +h: Nt.Home, +e: {E.Edited(e
     case Nil{}:
       {==}
     case Con{Lk.Edit{+i, +o, +p}, +rest}:
-      +m = Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms)
+      +m = Hm.Homes.set(Lk.Member, i, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, i, ms)), ms)
       Equal.trans(Got(), Get(Lk.Edits.members(rest, m), h), Get(m, h), Get(ms, h), quiet(rest, m, h, E.none.r(Cmp.is_eq(Lk.Home.cmp(h, i)), Lk.Edit{i, o, p}, E.Edited(rest, h), e)),
-        Me.get.other(Lk.Member, i, h, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms, E.none.l(Cmp.is_eq(Lk.Home.cmp(h, i)), Lk.Edit{i, o, p}, E.Edited(rest, h), e)))
+        Me.get.other(Lk.Member, i, h, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, i, ms)), ms, E.none.l(Cmp.is_eq(Lk.Home.cmp(h, i)), Lk.Edit{i, o, p}, E.Edited(rest, h), e)))
 
 def then.if(t: Bool, +h: Nt.Home, +i: Nt.Home, +o: G.Obj(), +p: G.Obj(), +rest: List<&2, Lk.Edit>, +ms: Me.Members(), +et: {Cmp.is_eq(Lk.Home.cmp(h, i)) == t : Bool}, d: Def(h), q: {E.Edited(rest, i) == None{} : E.Edit()},
-  ih: {Get(Lk.Edits.members(rest, Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms)), h) == Then(E.Edited(rest, h), Get(Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms), h)) : Got()}) ->
-  {Get(Lk.Edits.members(rest, Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms)), h) == Then(E.Edited.if(t, Lk.Edit{i, o, p}, E.Edited(rest, h)), Get(ms, h)) : Got()}:
+  ih: {Get(Lk.Edits.members(rest, Hm.Homes.set(Lk.Member, i, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, i, ms)), ms)), h) == Then(E.Edited(rest, h), Get(Hm.Homes.set(Lk.Member, i, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, i, ms)), ms), h)) : Got()}) ->
+  {Get(Lk.Edits.members(rest, Hm.Homes.set(Lk.Member, i, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, i, ms)), ms)), h) == Then(E.Edited.if(t, Lk.Edit{i, o, p}, E.Edited(rest, h)), Get(ms, h)) : Got()}:
   match t:
     case True{}:
       +hi = O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), et))
-      %hi : {Get(Lk.Edits.members(rest, Lk.Homes.set(Lk.Member, _, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, _, ms)), ms)), h) == Lk.Edit.member(p, Get(ms, h)) : Got()}
-      +m = Lk.Homes.set(Lk.Member, h, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, h, ms)), ms)
+      %hi : {Get(Lk.Edits.members(rest, Hm.Homes.set(Lk.Member, _, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, _, ms)), ms)), h) == Lk.Edit.member(p, Get(ms, h)) : Got()}
+      +m = Hm.Homes.set(Lk.Member, h, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, h, ms)), ms)
       Equal.trans(Got(), Get(Lk.Edits.members(rest, m), h), Get(m, h), Lk.Edit.member(p, Get(ms, h)), quiet(rest, m, h, (%Equal.sym(Nt.Home, h, i, hi) : {E.Edited(rest, _) == None{} : E.Edit()}; q)),
-        Me.get.set(Lk.Member, h, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, h, ms)), ms, d))
+        Me.get.set(Lk.Member, h, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, h, ms)), ms, d))
     case False{}:
-      %Me.get.other(Lk.Member, i, h, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms, et) :
-        {Get(Lk.Edits.members(rest, Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms)), h) == Then(E.Edited(rest, h), _) : Got()}
+      %Me.get.other(Lk.Member, i, h, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, i, ms)), ms, et) :
+        {Get(Lk.Edits.members(rest, Hm.Homes.set(Lk.Member, i, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, i, ms)), ms)), h) == Then(E.Edited(rest, h), _) : Got()}
       ih
 
 # FACT: the member of a home after the edits
@@ -74,7 +76,7 @@ def edited(es: List<&2, Lk.Edit>, -g: G.Reg(), +ms: Me.Members(), +h: Nt.Home, +
       (_, f1) = f
       (_, f2) = f1
       (q, more) = f2
-      then.if(Cmp.is_eq(Lk.Home.cmp(h, i)), h, i, o, p, rest, ms, {==}, d, q, edited(rest, g, Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms), h, d, more))
+      then.if(Cmp.is_eq(Lk.Home.cmp(h, i)), h, i, o, p, rest, ms, {==}, d, q, edited(rest, g, Hm.Homes.set(Lk.Member, i, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, i, ms)), ms), h, d, more))
 
 # Numbers that go
 # ---------------
@@ -142,7 +144,7 @@ def le.r(+a: Nat, +b: Nat) -> {Nat.is_le(b, Nat.add(a, b)) == True{} : Bool}:
   K.le.add(b, a)
 
 def count.if(c: Cmp, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, ih: {Nat.is_le(Lk.Maybe.count(G.Get(rest, h)), St.Count(rest)) == True{} : Bool}) ->
-  {Nat.is_le(Lk.Maybe.count(G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h))))), Nat.add(Lk.Obj.count(o), St.Count(rest))) == True{} : Bool}:
+  {Nat.is_le(Lk.Maybe.count(G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h))))), Nat.add(Lk.Obj.count(o), St.Count(rest))) == True{} : Bool}:
   match c:
     case LT{}:
       K.le.of_zero(Nat.add(Lk.Obj.count(o), St.Count(rest)))

@@ -8,12 +8,14 @@ import Base
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
+import ../../../shared/homes.bend as Hm
+import ../../../shared/label.bend as Lb
 import ../numbers.bend as Nb
 
 def Same(a: Lk.Linked, b: Lk.Linked) -> Data:
   match a b:
     case Lk.Linked{r1, m1, l1, n1, t1} Lk.Linked{r2, m2, l2, n2, t2}:
-      K.P2({r1 == r2 : Ob.Obj}, K.P2({m1 == m2 : Lk.Homes<Lk.Member>}, K.P2({l1 == l2 : Lk.Labels}, K.P2({n1 == n2 : Nat}, {t1 == t2 : Lk.Pages}))))
+      K.P2({r1 == r2 : Ob.Obj}, K.P2({m1 == m2 : Hm.Homes<Lk.Member>}, K.P2({l1 == l2 : Lb.Labels}, K.P2({n1 == n2 : Nat}, {t1 == t2 : Lk.Pages}))))
 
 def eq(a: Lk.Linked, b: Lk.Linked, h: Same(a, b)) -> {a == b : Lk.Linked}:
   match a b:
@@ -41,7 +43,7 @@ def Starts(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> Bool:
 
 # the homes of the program m as the edits that make it
 def Again(+m: Lk.Linked) -> List<&2, Lk.Edit>:
-  Lk.Homes.edits(Lk.Homes.once(Lk.Homes.all(Lk.Linked.members(m)), Lk.Homes.none(Unit)), Lk.Linked.members(m))
+  Lk.Homes.edits(Lk.Homes.once(Lk.Homes.all(Lk.Linked.members(m)), Hm.Homes.none(Unit)), Lk.Linked.members(m))
 
 # m is made from nothing
 def Anew(+m: Lk.Linked, +deep: Nat) -> Lk.Step:

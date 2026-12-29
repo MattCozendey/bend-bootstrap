@@ -6,6 +6,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
+import ../../../shared/label.bend as Lb
 import ../numbers.bend as Nb
 import ./num_order.bend as O
 import ../../../shared/proofs/label_sorted.bend as S
@@ -21,7 +22,7 @@ def three(+a: Nat, +b: Nat, +c: Nat) -> {Nat.add(Nat.add(a, b), c) == Nat.add(Na
 
 # a home more, in place of the one that was there
 def set.count.if(c: Cmp, +h: Nt.Home, +q: Ob.Obj, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +more: G.Reg(), ih: {Nat.add(St.Count(more), Lk.Maybe.count(G.Get(rest, h))) == Nat.add(St.Count(rest), Lk.Obj.count(q)) : Nat}) ->
-  {Nat.add(St.Count(Lk.Sorted.set.if(Nb.Part, c, Nb.Part{h, q}, Nb.Part{i, o}, rest, u => more)), Lk.Maybe.count(G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))))) ==
+  {Nat.add(St.Count(Lb.Sorted.set.if(Nb.Part, c, Nb.Part{h, q}, Nb.Part{i, o}, rest, u => more)), Lk.Maybe.count(G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))))) ==
     Nat.add(Nat.add(Lk.Obj.count(o), St.Count(rest)), Lk.Obj.count(q)) : Nat}:
   match c:
     case LT{}:
@@ -44,7 +45,7 @@ def set.count(g: G.Reg(), +h: Nt.Home, +q: Ob.Obj) -> {Nat.add(St.Count(G.Reg.se
       set.count.if(Lk.Home.cmp(h, i), h, q, i, o, rest, G.Reg.set(rest, h, q), set.count(rest, h, q))
 
 def cut.count.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +more: G.Reg(), ih: {Nat.add(St.Count(more), Lk.Maybe.count(G.Get(rest, h))) == St.Count(rest) : Nat}) ->
-  {Nat.add(St.Count(Lk.Sorted.cut.if(Nb.Part, c, Nb.Part{i, o}, rest, u => more)), Lk.Maybe.count(G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))))) == Nat.add(Lk.Obj.count(o), St.Count(rest)) : Nat}:
+  {Nat.add(St.Count(Lb.Sorted.cut.if(Nb.Part, c, Nb.Part{i, o}, rest, u => more)), Lk.Maybe.count(G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))))) == Nat.add(Lk.Obj.count(o), St.Count(rest)) : Nat}:
   match c:
     case LT{}:
       K.add.zero(Nat.add(Lk.Obj.count(o), St.Count(rest)))
