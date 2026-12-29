@@ -467,22 +467,22 @@ def Tld.tight(t: Tld) -> Tld:
 def Book.tld(b: Book, k: U32) -> Maybe<&2, Tld>:
   match b:
     case Book{ts, _, _, _}:
-      Tr.Tree.get(Tld, ts, k)
+      Tr.Tree.get(~Tld, ts, k)
 
 def Book.own(b: Book, k: U32) -> Maybe<&2, Own>:
   match b:
     case Book{_, cs, _, _}:
-      Tr.Tree.get(Own, cs, k)
+      Tr.Tree.get(~Own, cs, k)
 
 def Book.put(b: Book, k: U32, t: Tld) -> Book:
   match b:
     case Book{ts, cs, o, n}:
-      Book{Tr.Tree.add(Tld, ts, k, t), cs, o, n}
+      Book{Tr.Tree.add(~Tld, ts, k, t), cs, o, n}
 
 def Book.put_own(b: Book, k: U32, c: Own) -> Book:
   match b:
     case Book{ts, cs, o, n}:
-      Book{ts, Tr.Tree.add(Own, cs, k, c), o, n}
+      Book{ts, Tr.Tree.add(~Own, cs, k, c), o, n}
 
 # the names of the declarations, in their order
 def Book.names(b: Book) -> List<&2, U32>:

@@ -147,7 +147,7 @@ def own.at(s2: Nt.Side, v: Nat, w: Nat, +o: Ob.Obj, +s: Nt.Side, +k: Name(), +nm
 # the numbers of two homes for w are the same, when they are for each v that fits and has the
 # key of w
 def keyed(+f: Tr.Tree<U32>, +g: Tr.Tree<U32>, +w: Nat, h: @+v: Nat -> {Nu.fits(32n, v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Ob.Fns.at(f, v) == Ob.Fns.at(g, v) : U32}) -> {Ob.Fns.at(f, w) == Ob.Fns.at(g, w) : U32}:
-  %One.low.key(w) : {Tr.Tree.at(U32, f, _, 0) == Tr.Tree.at(U32, g, _, 0) : U32}
+  %One.low.key(w) : {Tr.Tree.at(~U32, ~0, f, _) == Tr.Tree.at(~U32, ~0, g, _) : U32}
   h(One.Low(w), One.low.fits(w), One.low.key(w))
 
 # A home that stays

@@ -569,7 +569,7 @@ def Obj.of(fs: List<&2, Nt.Fun>) -> Obj:
 
 # the number of the function u of a home, or 0
 def Fns.at(t: Tr.Tree<U32>, u: Nat) -> U32:
-  Tr.Tree.at(U32, t, U32.from_nat(u), 0)
+  Tr.Tree.at(~U32, ~0, t, U32.from_nat(u))
 
 # what a linker knows of the names of a table is a tree by their places: what it knows of the name at p, or d
 def Place.at(-A: Data, p: Place, r: Tr.Tree<A>, d: A) -> A:

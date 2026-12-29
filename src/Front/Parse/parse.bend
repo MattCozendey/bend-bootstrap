@@ -191,7 +191,7 @@ def P.var.at(m: Maybe<&2, U32>, +k: U32, +at: U32) -> S.P(T.Term):
 def P.var(+k: U32, +at: U32) -> S.P(T.Term):
   do S.P<T.Term>:
     sc : Tr.Tree<Maybe<&2, U32>> <- S.P.scope
-    P.var.at(Tr.Tree.get(U32, sc, k), k, at)
+    P.var.at(Tr.Tree.get(~U32, sc, k), k, at)
 
 def P.quan() -> S.P(T.Quan):
   do S.P<T.Quan>:

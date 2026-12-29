@@ -28,144 +28,28 @@ import ./place.bend as Pc
 import ./short.bend as Sh
 import ./seen.bend as Se
 import ../../../../Shared/proofs/u32.bend as U321
+import ./ops_view.bend as Vw
 
 # The words of the tests
 # ----------------------
 
 def vis.ctor(x: Nt.Wd, -k: Tb.Key(), -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.ctor{k}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.is_seen(x) == True{} : Bool}:
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{_}:
-      {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      {==}
-    case Nt.Wd.hdr{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.fwd{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.adr{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.num{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.slot{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.raw{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      {==}
+  Vw.any(Bool, x, v => Nt.Test.run(Nt.Test.ctor{k}, v, y), b, v => {Ct.is_seen(v) == True{} : Bool}, e,
+    _ => _ => _ => _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, Vw.Hit{+e => {==}}, Vw.Hit{+e => {==}}, Vw.Hit{+e => {==}},
+    _ => Vw.Hit{+e => {==}}, _ => _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, Vw.Hit{+e => {==}}, _ => _ => Vw.Miss{{==}},
+    _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => _ => _ => _ => Vw.Hit{+e => {==}})
 
 def vis.count(x: Nt.Wd, -k: Tb.Key(), -i: Nat, -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.count{k, i}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.is_value(x) == True{} : Bool}:
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{_}:
-      {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.hdr{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.fwd{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.adr{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.num{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.slot{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.raw{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      {==}
+  Vw.any(Bool, x, v => Nt.Test.run(Nt.Test.count{k, i}, v, y), b, v => {Ct.is_value(v) == True{} : Bool}, e,
+    _ => _ => _ => _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, Vw.Hit{+e => {==}}, Vw.Hit{+e => {==}}, Vw.Hit{+e => {==}},
+    _ => Vw.Hit{+e => {==}}, _ => _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}},
+    _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => _ => _ => _ => Vw.Hit{+e => {==}})
 
 def vis.exact(x: Nt.Wd, -k: Tb.Key(), -i: Nat, -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.exact{k, i}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.is_value(x) == True{} : Bool}:
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{_}:
-      {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.hdr{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.fwd{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.adr{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.num{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.slot{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.raw{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      {==}
+  Vw.any(Bool, x, v => Nt.Test.run(Nt.Test.exact{k, i}, v, y), b, v => {Ct.is_value(v) == True{} : Bool}, e,
+    _ => _ => _ => _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, Vw.Hit{+e => {==}}, Vw.Hit{+e => {==}}, Vw.Hit{+e => {==}},
+    _ => Vw.Hit{+e => {==}}, _ => _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, _ => Vw.Hit{+e => {==}}, Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}},
+    _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => _ => _ => _ => Vw.Hit{+e => {==}})
 
 # The label
 # ---------

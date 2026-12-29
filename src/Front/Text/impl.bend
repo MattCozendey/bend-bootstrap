@@ -430,7 +430,7 @@ def Names.add.if(old: Maybe<&2, U32>, +k: Bytes, ns: Names) -> Names & U32:
     case None{}:
       match ns:
         case Names{ids, txs, ks, +n}:
-          (Names{Nm.Trie.set(U32, k, Some{n}, ids), Tr.Tree.add(Bytes, txs, n, k), ks, U32.add(n, 1)}, n)
+          (Names{Nm.Trie.set(U32, k, Some{n}, ids), Tr.Tree.add(~Bytes, txs, n, k), ks, U32.add(n, 1)}, n)
 
 # the number of k
 def Names.add(+ns: Names, +k: Bytes) -> Names & U32:
@@ -443,7 +443,7 @@ def Names.add.at(old: Maybe<&2, U32>, +h: U32, +k: Bytes, ns: Names) -> Names & 
     case None{}:
       match ns:
         case Names{ids, txs, ks, +n}:
-          (Names{Nm.Trie.put(U32, ids, h, h, k, Some{n}), Tr.Tree.add(Bytes, txs, n, k), ks, U32.add(n, 1)}, n)
+          (Names{Nm.Trie.put(U32, ids, h, h, k, Some{n}), Tr.Tree.add(~Bytes, txs, n, k), ks, U32.add(n, 1)}, n)
 
 def Names.ids(ns: Names) -> Nm.Trie<U32>:
   match ns:
@@ -466,12 +466,12 @@ def Names.key.if(old: Maybe<&2, U32>, ns: Names, +at: U32, k: Pack, js: List<&2,
     case Some{i} ns:
       (ns, i)
     case None{} Names{ids, txs, ks, +n}:
-      (Names{ids, txs, Tr.Tree.add(List<&2, Keyed>, ks, at, Con{Keyed{k, n}, js}), U32.add(n, 1)}, n)
+      (Names{ids, txs, Tr.Tree.add(~List<&2, Keyed>, ks, at, Con{Keyed{k, n}, js}), U32.add(n, 1)}, n)
 
 def Names.keys(ns: Names, at: U32) -> List<&2, Keyed>:
   match ns:
     case Names{_, _, ks, _}:
-      Maybe.default(&2, List<&2, Keyed>, Tr.Tree.get(List<&2, Keyed>, ks, at), Nil{})
+      Maybe.default(&2, List<&2, Keyed>, Tr.Tree.get(~List<&2, Keyed>, ks, at), Nil{})
 
 # the number of the key k: bytes that say what something is (Eval/key.bend). No name has this number, and it has no text
 def Names.key(+ns: Names, +k: Bytes) -> Names & U32:
@@ -487,7 +487,7 @@ def Names.of(r: Names & U32) -> Names:
 def Names.text(ns: Names, i: U32) -> Bytes:
   match ns:
     case Names{_, txs, _, _}:
-      Maybe.default(&2, Bytes, Tr.Tree.get(Bytes, txs, i), Nil{})
+      Maybe.default(&2, Bytes, Tr.Tree.get(~Bytes, txs, i), Nil{})
 
 def Names.adds(ks: +List<String>, ns: Names) -> Names:
   match ks:

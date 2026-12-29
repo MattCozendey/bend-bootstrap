@@ -44,15 +44,13 @@ def Ad.ptr(a: Nat, u: Bool) -> Ad:
 
 # w, or the flat array at p for a tree of the kind t
 def Ad.word(t: Sl.Tree, p: Ad, w: Nt.Wd) -> Nt.Wd:
-  match t p:
-    case Sl.Tree.none{} _:
+  match p:
+    case _:
       w
-    case Sl.Tree.leaf{} Ad{a, s, _, True{}, u}:
+    case Ad{a, s, _, True{}, u}:
       Nt.Wd.arr{a, s, 0n, u}
-    case Sl.Tree.node{} Ad{a, s, k, True{}, u}:
+    case Ad{a, s, k, True{}, u}:
       Nt.Wd.arr{a, s, 1n+k, u}
-    case _ _:
-      w
 
 # a cell of the kind t can be such an array when it is Data
 def Cell.word(t: Nt.Cell, +d: Bool, +p: Ad) -> Nt.Wd:
@@ -87,16 +85,14 @@ def Val.cell(v: Fl.Val, a: Nat, u: Bool) -> Nt.Wd:
 
 # what holds for a cell and for a flat array holds for the word at p
 def either(-P: @-w: Nt.Wd -> Data, t: Sl.Tree, p: Ad, +w: Nt.Wd, one: P(w), two: @+a: Nat -> @+s: Nat -> @+k: Nat -> @+u: Bool -> P(Nt.Wd.arr{a, s, k, u})) -> P(Ad.word(t, p, w)):
-  match t p:
-    case Sl.Tree.none{} _:
+  match p:
+    case _:
       one
-    case Sl.Tree.leaf{} Ad{+a, +s, _, True{}, +u}:
+    case Ad{+a, +s, _, True{}, +u}:
       two(a, s, 0n, u)
-    case Sl.Tree.node{} Ad{+a, +s, +k, True{}, +u}:
+    case Ad{+a, +s, +k, True{}, +u}:
       two(a, s, 1n+k, u)
-    case Sl.Tree.leaf{} Ad{_, _, _, False{}, _}:
-      one
-    case Sl.Tree.node{} Ad{_, _, _, False{}, _}:
+    case Ad{_, _, _, False{}, _}:
       one
 
 def Val.word(v: Fl.Val, a: Ad) -> Nt.Wd:
@@ -116,13 +112,7 @@ def Is.word(+t: Nt.Cell, +d: Bool, +w: Nt.Wd) -> Data:
   Hp.Ex(Ad, p => {w == Cell.word(t, d, p) : Nt.Wd})
 
 def word.at(t: Sl.Tree, +a: Nat, +u: Bool, +w: Nt.Wd) -> {w == Ad.word(t, Ad.ptr(a, u), w) : Nt.Wd}:
-  match t:
-    case Sl.Tree.none{}:
-      {==}
-    case Sl.Tree.leaf{}:
-      {==}
-    case Sl.Tree.node{}:
-      {==}
+  {==}
 
 def cell.at(t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool) -> {Nt.Wd.ptr{t, d, a, u} == Cell.word(t, d, Ad.ptr(a, u)) : Nt.Wd}:
   match t:
@@ -1368,18 +1358,12 @@ def test.count(v: Fl.Val, +j: List<&2, Word(8n)>, +m: Nat, +a: Nat, +uc: Bool, t
 # ----
 
 def seen.data(d: Bool, t: Sl.Tree, +c: Nt.Cell, +p: Ad) -> {Nt.Wd.is_data(Ad.word(Sl.Tree.if(d, t), p, Nt.Wd.ptr{c, d, Ad.a(p), Ad.u(p)})) == d : Bool}:
-  match d t p:
-    case False{} _ _:
+  match p:
+    case _:
       {==}
-    case True{} Sl.Tree.none{} _:
+    case Ad{_, _, _, True{}, _}:
       {==}
-    case True{} Sl.Tree.leaf{} Ad{_, _, _, True{}, _}:
-      {==}
-    case True{} Sl.Tree.node{} Ad{_, _, _, True{}, _}:
-      {==}
-    case True{} Sl.Tree.leaf{} Ad{_, _, _, False{}, _}:
-      {==}
-    case True{} Sl.Tree.node{} Ad{_, _, _, False{}, _}:
+    case Ad{_, _, _, False{}, _}:
       {==}
 
 # the word of a cell is Data when the cell is
@@ -1471,18 +1455,12 @@ def word.data(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.V
       K.ff({Nt.Wd.is_data(Val.word(Fl.Val.con{x, z}, a)) == Fl.Val.is_data(Fl.Val.con{x, z}) : Bool}, term)
 
 def seen.datum(d: Bool, t: Sl.Tree, +c: Nt.Cell, +p: Ad) -> {Nt.Test.run(Nt.Test.data{}, Ad.word(Sl.Tree.if(d, t), p, Nt.Wd.ptr{c, d, Ad.a(p), Ad.u(p)}), Nt.Wd.none{}) == Some{d} : Maybe<&2, Bool>}:
-  match d t p:
-    case False{} _ _:
+  match p:
+    case _:
       {==}
-    case True{} Sl.Tree.none{} _:
+    case Ad{_, _, _, True{}, _}:
       {==}
-    case True{} Sl.Tree.leaf{} Ad{_, _, _, True{}, _}:
-      {==}
-    case True{} Sl.Tree.node{} Ad{_, _, _, True{}, _}:
-      {==}
-    case True{} Sl.Tree.leaf{} Ad{_, _, _, False{}, _}:
-      {==}
-    case True{} Sl.Tree.node{} Ad{_, _, _, False{}, _}:
+    case Ad{_, _, _, False{}, _}:
       {==}
 
 def cell.datum(t: Nt.Cell, +d: Bool, +p: Ad) -> {Nt.Test.run(Nt.Test.data{}, Cell.word(t, d, p), Nt.Wd.none{}) == Some{d} : Maybe<&2, Bool>}:

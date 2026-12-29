@@ -507,18 +507,16 @@ def out.leaf(ds: List<&2, Nv.Pend>, me: Me(), o: Nv.Out, +W: Nat, +most: Nat, h:
       leaf.with(Con{d, rest}, me0, o, W, most, h)
 
 def leaf.front(ds: List<&2, Nv.Pend>, me: Me(), o: Nv.Out, -M: Nat) -> Front(ds, Nv.Out.leaf(ds, me, o), M):
-  match ds me o:
-    case Nil{} None{} Nv.Out{_, _, _, _, _}:
+  match ds o:
+    case Nil{} Nv.Out{_, _, _, _, _}:
       {==}
-    case Nil{} Some{_} Nv.Out{_, _, _, _, _}:
+    case Con{Nv.Pend.two{_}, _} Nv.Out{_, _, _, _, _}:
       {==}
-    case Con{Nv.Pend.two{_}, _} _ Nv.Out{_, _, _, _, _}:
+    case Con{Nv.Pend.arg{_}, _} Nv.Out{_, _, _, _, _}:
       {==}
-    case Con{Nv.Pend.arg{_}, _} _ Nv.Out{_, _, _, _, _}:
+    case Con{Nv.Pend.field{_}, _} Nv.Out{_, _, _, _, _}:
       {==}
-    case Con{Nv.Pend.field{_}, _} _ Nv.Out{_, _, _, _, _}:
-      {==}
-    case Con{Nv.Pend.fields{_, _}, _} _ Nv.Out{_, _, _, _, _}:
+    case Con{Nv.Pend.fields{_, _}, _} Nv.Out{_, _, _, _, _}:
       {==}
 
 def leaf.res(+ds: List<&2, Nv.Pend>, +me: Me(), +o: Nv.Out, +W: Nat, +most: Nat, h: Fit(o, False{}, W, W, most)) -> Res(ds, me, Nv.Out.leaf(ds, me, o), W, most):
@@ -1519,18 +1517,16 @@ def arg.big(+me: Me(), v: Maybe<&2, Nat>, +dead: Bool, +s: List<&2, Bool>, +t: B
       Li.lin([Len(s), C.Code.cost(c, True{}), Wf, Wx, C.Code.cost(d, near), Extra(ds)], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{27n}}}, Li.Hy{1n, Li.Ex.k{28n}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.k{4n}}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.k{0n}}}, Li.Ex.v{1n}}}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.k{7n}}}, {==}, (i, (x, (found.big(me, o, dead, s, Nil{}, s, t, ds, c, near, {==}, max.nil(Len(s))), {==}))))
 
 def extra.le(ds: List<&2, Nv.Pend>, me: Me()) -> {Nat.is_le(Nat.add(Extra(ds), 7n), Nat.add(28n, Pw(ds, me))) == True{} : Bool}:
-  match ds me:
-    case Con{Nv.Pend.two{_}, _} _:
+  match ds:
+    case Con{Nv.Pend.two{_}, _}:
       {==}
-    case Con{Nv.Pend.arg{_}, _} _:
+    case Con{Nv.Pend.arg{_}, _}:
       {==}
-    case Con{Nv.Pend.field{_}, _} _:
+    case Con{Nv.Pend.field{_}, _}:
       {==}
-    case Con{Nv.Pend.fields{_, _}, _} _:
+    case Con{Nv.Pend.fields{_, _}, _}:
       {==}
-    case Nil{} Some{_}:
-      {==}
-    case Nil{} None{}:
+    case Nil{}:
       {==}
 
 # the code d of an application to a variable, which needs the variables s

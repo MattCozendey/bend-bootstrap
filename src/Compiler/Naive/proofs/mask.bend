@@ -75,45 +75,7 @@ def cv.var(raw: Bool, +v: Nat, -tn: List<&2, Bool>, t: Maybe<&2, Bool>, +e: {Lis
       CV.run{(%Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, tn, v), None{}, e) : {Nv.Call.mode.var(False{}, v, _) == Nv.Call.run{} : Nv.Call}; {==}), {==}}
 
 def cm.f(x: Bk.Term, -raw: Bool, -tn: List<&2, Bool>) -> {Nv.Call.mode(False{}, raw, x, tn) == Nv.Call.run{} : Nv.Call}:
-  match x:
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  {==}
 
 def cv(tk: Bool, +raw: Bool, x: Bk.Term, +tn: List<&2, Bool>) -> CV<tk, raw, x, tn>:
   match tk x:

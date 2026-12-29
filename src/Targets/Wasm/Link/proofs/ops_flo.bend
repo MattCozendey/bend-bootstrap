@@ -22,6 +22,7 @@ import ./sim_op3.bend as Wo
 import ./sim_tests.bend as Se
 import ./good.bend as Go
 import ./ops_u32.bend as Ou
+import ./ops_view.bend as Vw
 
 # The words
 # ---------
@@ -40,49 +41,10 @@ def float.if(b: Bool, +n: Nat, +w: Word(n), +a: Word(32n), h: {Nat.is_eq(n, 32n)
       K.none.some(Word(32n), {Nt.Wd.word{n, w} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
 
 def float(w: Nt.Wd, +a: Word(32n), e: {Float(w) == Some{a} : Maybe<&2, Word(32n)>}) -> {w == Nt.Wd.word{32n, a} : Nt.Wd}:
-  match w:
-    case Nt.Wd.word{+n, +x}:
-      float.if(Nat.is_eq(n, 32n), n, x, a, {==}, e)
-    case Nt.Wd.ptr{+p, +q, +r, +uw1121}:
-      K.none.some(Word(32n), {Nt.Wd.ptr{p, q, r, uw1121} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.ctor{+p}:
-      K.none.some(Word(32n), {Nt.Wd.ctor{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.odd{+p}:
-      K.none.some(Word(32n), {Nt.Wd.odd{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.lab{+p}:
-      K.none.some(Word(32n), {Nt.Wd.lab{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Word(32n), {Nt.Wd.rfl{} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Word(32n), {Nt.Wd.opq{} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Word(32n), {Nt.Wd.nil{} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.nat{+p}:
-      K.none.some(Word(32n), {Nt.Wd.nat{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.u32{+p}:
-      K.none.some(Word(32n), {Nt.Wd.u32{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.fun{+p}:
-      K.none.some(Word(32n), {Nt.Wd.fun{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.exp{+p}:
-      K.none.some(Word(32n), {Nt.Wd.exp{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.none{}:
-      K.none.some(Word(32n), {Nt.Wd.none{} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.hdr{+p, +q}:
-      K.none.some(Word(32n), {Nt.Wd.hdr{p, q} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.fwd{+p}:
-      K.none.some(Word(32n), {Nt.Wd.fwd{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.adr{+p}:
-      K.none.some(Word(32n), {Nt.Wd.adr{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.num{+p}:
-      K.none.some(Word(32n), {Nt.Wd.num{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.arr{+p, +q, +r, +uw1122}:
-      K.none.some(Word(32n), {Nt.Wd.arr{p, q, r, uw1122} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.flat{+p, +q}:
-      K.none.some(Word(32n), {Nt.Wd.flat{p, q} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.slot{+p, +q}:
-      K.none.some(Word(32n), {Nt.Wd.slot{p, q} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
-    case Nt.Wd.raw{+p}:
-      K.none.some(Word(32n), {Nt.Wd.raw{p} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
+  Vw.any(Word(32n), w, v => Float(v), a, v => {v == Nt.Wd.word{32n, a} : Nt.Wd}, e,
+    _ => _ => _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    +n => +x => Vw.Hit{+e => float.if(Nat.is_eq(n, 32n), n, x, a, {==}, e)}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}},
+    _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => _ => _ => _ => Vw.Miss{{==}})
 
 # what the operation takes and gives
 def Reads(two: Bool, -o: F32.Flo, -x: Nt.Wd, -y: Nt.Wd, -w: Nt.Wd) -> Data:

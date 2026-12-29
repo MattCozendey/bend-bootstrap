@@ -50,7 +50,7 @@ import ../../Link/impl.bend as Lk
 import ../../Link/spec.bend as Ls
 import ../impl.bend as Sb
 import ./status.bend as St
-import ./walk_ends.bend as We
+import ../../../shared/proofs/walk_homes.bend as We
 import ./walk_prog.bend as Wp
 import ./rt_labs.bend as Rl
 
@@ -2358,13 +2358,13 @@ def rem.once(hs: List<&2, Nt.Home>, +k0: N.Key(),
     case Nil{} _:
       {==}
     case Con{Nt.Home.rt{}, +rest} +h0:
-      +hn = We.not.false(Bp.Homes.has(rest, Nt.Home.rt{}), K.and.l(Bool.not(Bp.Homes.has(rest, Nt.Home.rt{})), Bp.Homes.are_once(rest), h0))
+      +hn = K.not.t(Bp.Homes.has(rest, Nt.Home.rt{}), K.and.l(Bool.not(Bp.Homes.has(rest, Nt.Home.rt{})), Bp.Homes.are_once(rest), h0))
       +hr = K.and.r(Bool.not(Bp.Homes.has(rest, Nt.Home.rt{})), Bp.Homes.are_once(rest), h0)
       %Equal.sym(Bool, Bp.Homes.has(Rem(rest, k0), Nt.Home.rt{}), False{}, rem.not.has(rest, k0, Nt.Home.rt{}, hn)) :
         {Bool.and(Bool.not(_), Bp.Homes.are_once(Rem(rest, k0))) == True{} : Bool}
       rem.once(rest, k0, hr)
     case Con{Nt.Home.def{+s, +k}, +rest} +h0:
-      +hn = We.not.false(Bp.Homes.has(rest, Nt.Home.def{s, k}), K.and.l(Bool.not(Bp.Homes.has(rest, Nt.Home.def{s, k})), Bp.Homes.are_once(rest), h0))
+      +hn = K.not.t(Bp.Homes.has(rest, Nt.Home.def{s, k}), K.and.l(Bool.not(Bp.Homes.has(rest, Nt.Home.def{s, k})), Bp.Homes.are_once(rest), h0))
       +hr = K.and.r(Bool.not(Bp.Homes.has(rest, Nt.Home.def{s, k})), Bp.Homes.are_once(rest), h0)
       rem.once.if(Sd.Name.is_eq(k, k0), s, k, rest, k0, hn, rem.once(rest, k0, hr))
 
@@ -2522,7 +2522,7 @@ def homes.budget.set(hs: List<&2, Nt.Home>, +k0: N.Key(), +d0: Bk.Def, +t: Nm.Tr
       +hr = K.and.r(Bool.not(Bp.Homes.has(rest, Nt.Home.rt{})), Bp.Homes.are_once(rest), h0)
       homes.budget.set(rest, k0, d0, t, bc, bv, bt, hr, has.ok.drop(Nt.Home.rt{}, rest, k0, bc, bv, bt, ho))
     case Con{Nt.Home.def{+s, +k}, +rest} +h0:
-      +hn = We.not.false(Bp.Homes.has(rest, Nt.Home.def{s, k}), K.and.l(Bool.not(Bp.Homes.has(rest, Nt.Home.def{s, k})), Bp.Homes.are_once(rest), h0))
+      +hn = K.not.t(Bp.Homes.has(rest, Nt.Home.def{s, k}), K.and.l(Bool.not(Bp.Homes.has(rest, Nt.Home.def{s, k})), Bp.Homes.are_once(rest), h0))
       +hr = K.and.r(Bool.not(Bp.Homes.has(rest, Nt.Home.def{s, k})), Bp.Homes.are_once(rest), h0)
       homes.budget.set.if(Sd.Name.is_eq(k, k0), s, k, rest, k0, d0, t, bc, bv, bt, {==}, hn, ho,
         +bc2 => +bv2 => +bt2 => ho2 => homes.budget.set(rest, k0, d0, t, bc2, bv2, bt2, hr, ho2))

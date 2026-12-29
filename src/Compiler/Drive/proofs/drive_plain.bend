@@ -85,23 +85,7 @@ def first.vals(v: Fl.Val, +vs: Fl.Val, +E: D.Env, +ys: Cd.Val, +d: R.Is(D.Val.de
 # ------------
 
 def plain.way(w: Fl.Way, b: Dr.Body, -t2: Dr.Tab, -sl: Bool) -> {R.Tpl.way(Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl})) == Fl.Way.run{} : Fl.Way}:
-  match w b:
-    case Fl.Way.frame{} Dr.Body.go{_, _, _, _}:
-      {==}
-    case Fl.Way.frame{} Dr.Body.fun{_, _}:
-      {==}
-    case Fl.Way.frame{} Dr.Body.pap{_, _, _}:
-      {==}
-    case Fl.Way.frame{} Dr.Body.args{_, _}:
-      {==}
-    case Fl.Way.frame{} Dr.Body.frs{_}:
-      {==}
-    case Fl.Way.run{} _:
-      {==}
-    case Fl.Way.fun{_} _:
-      {==}
-    case Fl.Way.exp{} _:
-      {==}
+  {==}
 
 # but for what it does not know of the values, it is
 def Bare(w: Fl.Way, b: Dr.Body) -> Dr.Body:
@@ -115,51 +99,27 @@ def bare(w: Fl.Way, b: Dr.Body, t2: Dr.Tab) -> Dr.Tpl:
   Dr.Tpl{Fl.Way.run{}, Bare(w, b), t2, True{}}
 
 def plain.is(w: Fl.Way, b: Dr.Body, -t2: Dr.Tab, -sl: Bool) -> {bare(w, b, Dr.Tab.plain(t2)) == Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl}) : Dr.Tpl}:
-  match w b:
-    case Fl.Way.frame{} Dr.Body.go{_, _, _, _}:
-      {==}
-    case Fl.Way.frame{} Dr.Body.fun{_, _}:
-      {==}
-    case Fl.Way.frame{} Dr.Body.pap{_, _, _}:
-      {==}
-    case Fl.Way.frame{} Dr.Body.args{_, _}:
-      {==}
-    case Fl.Way.frame{} Dr.Body.frs{_}:
-      {==}
-    case Fl.Way.run{} _:
-      {==}
-    case Fl.Way.fun{_} _:
-      {==}
-    case Fl.Way.exp{} _:
-      {==}
+  {==}
 
 def go.pos(ys: Maybe<&2, Cd.Val>, -c: Cd.Code, -e: List<&2, Dr.Sym>, -fs: List<&2, Dr.Fr>, -n: Nat, -t: Dr.Tab, -kd: List<&2, Cd.Def>, -env: Fl.Val, -kf: List<&2, Cd.Frame>) ->
   {D.Tpl.pos.of(ys, D.Fit.terms{}, Dr.Body.go{c, e, fs, n}, t, kd, env, kf) == D.Tpl.pos.of(ys, D.Fit.terms{}, Dr.Body.go{c, e, fs, 0n}, t, kd, env, kf) : Maybe<&2, Cd.Step>}:
-  match ys:
-    case Some{_}:
-      {==}
-    case None{}:
-      {==}
+  {==}
 
 # it starts at the same place
 def bare.pos(w: Fl.Way, b: Dr.Body, +t2: Dr.Tab, -sl: Bool, +E: D.Env, +env: Fl.Val, +kf: List<&2, Cd.Frame>) ->
   {D.Tpl.pos(Dr.Tpl{w, b, t2, sl}, E, env, kf) == D.Tpl.pos(bare(w, b, t2), E, env, kf) : Maybe<&2, Cd.Step>}:
-  match w b:
-    case Fl.Way.frame{} Dr.Body.go{+c, +e, +fs, +n}:
+  match b:
+    case Dr.Body.go{+c, +e, +fs, +n}:
       go.pos(D.Val.den(E, env), c, e, fs, n, t2, D.Env.defs(E), env, kf)
-    case Fl.Way.frame{} Dr.Body.fun{_, _}:
+    case Dr.Body.fun{_, _}:
       {==}
-    case Fl.Way.frame{} Dr.Body.pap{_, _, _}:
+    case Dr.Body.pap{_, _, _}:
       {==}
-    case Fl.Way.frame{} Dr.Body.args{_, _}:
+    case Dr.Body.args{_, _}:
       {==}
-    case Fl.Way.frame{} Dr.Body.frs{_}:
+    case Dr.Body.frs{_}:
       {==}
-    case Fl.Way.run{} _:
-      {==}
-    case Fl.Way.fun{_} _:
-      {==}
-    case Fl.Way.exp{} _:
+    case _:
       {==}
 
 def plain.pos(+w: Fl.Way, +b: Dr.Body, +t2: Dr.Tab, +sl: Bool, +E: D.Env, +env: Fl.Val, +kf: List<&2, Cd.Frame>, -s: Cd.Step, h: L.StepIs(D.Tpl.pos(Dr.Tpl{w, b, t2, sl}, E, env, kf), s)) -> L.StepIs(D.Tpl.pos(Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl}), E, env, kf), s):
@@ -174,11 +134,7 @@ def first.no(b: Bool, -i: Nat, -rest: List<&2, Dr.Sym>, e: {b == False{} : Bool}
       h
 
 def lt.no(j: Nat) -> {Bool.and(Nat.is_le(0n, j), Nat.is_lt(j, 0n)) == False{} : Bool}:
-  match j:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
+  {==}
 
 def first.none.at(at: Maybe<&2, Fl.Atom>, -i: Nat, -rest: List<&2, Dr.Sym>, h: {rest == Nil{} : List<&2, Dr.Sym>}) -> {Dr.First.con(at, i, 0n, 0n, rest) == Nil{} : List<&2, Dr.Sym>}:
   match at:
@@ -216,47 +172,29 @@ def le.same(-a: Nat, +b: Nat, e: {a == b : Nat}) -> Tn.Le(a, b):
 # only a body go asks which way the values came
 def fun.words(ys: Maybe<&2, Cd.Val>, -w: Fl.Way, -f: Cd.Code, -vs: List<&2, Dr.Sym>, -t: Dr.Tab, -kd: List<&2, Cd.Def>, -kf: List<&2, Cd.Frame>) ->
   {D.Tpl.words.of(ys, Fl.Way.run{}, Dr.Body.fun{f, vs}, t, kd, kf) == D.Tpl.words.of(ys, w, Dr.Body.fun{f, vs}, t, kd, kf) : Nat}:
-  match ys:
-    case Some{_}:
-      {==}
-    case None{}:
-      {==}
+  {==}
 
 def pap.words(ys: Maybe<&2, Cd.Val>, -w: Fl.Way, -k: List<&2, Word(8n)>, -d: Bool, -l: Dr.Sym, -t: Dr.Tab, -kd: List<&2, Cd.Def>, -kf: List<&2, Cd.Frame>) ->
   {D.Tpl.words.of(ys, Fl.Way.run{}, Dr.Body.pap{k, d, l}, t, kd, kf) == D.Tpl.words.of(ys, w, Dr.Body.pap{k, d, l}, t, kd, kf) : Nat}:
-  match ys:
-    case Some{_}:
-      {==}
-    case None{}:
-      {==}
+  {==}
 
 def args.words(ys: Maybe<&2, Cd.Val>, -w: Fl.Way, -k: List<&2, Word(8n)>, -l: Dr.Sym, -t: Dr.Tab, -kd: List<&2, Cd.Def>, -kf: List<&2, Cd.Frame>) ->
   {D.Tpl.words.of(ys, Fl.Way.run{}, Dr.Body.args{k, l}, t, kd, kf) == D.Tpl.words.of(ys, w, Dr.Body.args{k, l}, t, kd, kf) : Nat}:
-  match ys:
-    case Some{_}:
-      {==}
-    case None{}:
-      {==}
+  {==}
 
 def frs.words(ys: Maybe<&2, Cd.Val>, -w: Fl.Way, -fs: List<&2, Dr.Fr>, -t: Dr.Tab, -kd: List<&2, Cd.Def>, -kf: List<&2, Cd.Frame>) ->
   {D.Tpl.words.of(ys, Fl.Way.run{}, Dr.Body.frs{fs}, t, kd, kf) == D.Tpl.words.of(ys, w, Dr.Body.frs{fs}, t, kd, kf) : Nat}:
-  match ys:
-    case Some{_}:
-      {==}
-    case None{}:
-      {==}
+  {==}
 
 # a function and a thunk count their values as a jump does
 def first.way(w: Fl.Way, t: Dr.Tab, -n: Nat, h: {T.Way.is_first(w) == False{} : Bool}) -> {Dr.Tab.first(t, Fl.Way.run{}, n) == Dr.Tab.first(t, w, n) : List<&2, Dr.Sym>}:
-  match w t:
-    case Fl.Way.run{} _:
+  match t:
+    case _:
       {==}
-    case Fl.Way.fun{_} Dr.Tab{_, _, _}:
+    case Dr.Tab{_, _, _}:
       {==}
-    case Fl.Way.exp{} Dr.Tab{_, _, _}:
-      {==}
-    case Fl.Way.frame{} +t0:
-      Tk.ft({Dr.Tab.first(t0, Fl.Way.run{}, n) == Dr.Tab.first(t0, Fl.Way.frame{}, n) : List<&2, Dr.Sym>}, h)
+    case +t0:
+      Tk.ft({Dr.Tab.first(t0, Fl.Way.run{}, n) == Dr.Tab.first(t0, w, n) : List<&2, Dr.Sym>}, h)
 
 def go.way(ys: Maybe<&2, Cd.Val>, +w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +n: Nat, +t: Dr.Tab, +kd: List<&2, Cd.Def>, +kf: List<&2, Cd.Frame>, h: {T.Way.is_first(w) == False{} : Bool}) ->
   {D.Tpl.words.of(ys, Fl.Way.run{}, Dr.Body.go{c, e, fs, n}, t, kd, kf) == D.Tpl.words.of(ys, w, Dr.Body.go{c, e, fs, n}, t, kd, kf) : Nat}:
@@ -406,13 +344,7 @@ def plain.rank(w: Fl.Way, b: Dr.Body, -t2: Dr.Tab, -sl: Bool, -f: Nt.Fn, e: {N.F
       {==}
 
 def sum.more(a: Nat, b: Nat) -> R.True(Nat.is_lt(0n, Nat.add(a, Nat.add(b, 1n)))):
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+_:
-      {==}
-    case 1n+_ _:
-      {==}
+  {==}
 
 def or.r(a: Bool, -b: Bool, h: R.True(b)) -> R.True(Bool.or(a, b)):
   match a:

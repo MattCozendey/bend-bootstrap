@@ -53,15 +53,7 @@ def live(+q: U32, hq: B.IsQuan(q), h: {Ch.Quan.is_live(q) == True{} : Bool}) -> 
 
 # 4 stands for no quantity
 def not_four.at(b0: Bool, b1: Bool) -> {False{} == U32.is_eq(V2(b0, b1), 4) : Bool}:
-  match b0 b1:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
+  {==}
 
 def not_four.go(+q: U32, s: Two<q>) -> {False{} == U32.is_eq(q, 4) : Bool}:
   match s:
@@ -73,15 +65,7 @@ def not_four(+q: U32, hq: B.IsQuan(q)) -> {False{} == U32.is_eq(q, 4) : Bool}:
   not_four.go(q, two(q, hq))
 
 def four_not.at(b0: Bool, b1: Bool) -> {False{} == U32.is_eq(4, V2(b0, b1)) : Bool}:
-  match b0 b1:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
+  {==}
 
 def four_not.go(+q: U32, s: Two<q>) -> {False{} == U32.is_eq(4, q) : Bool}:
   match s:

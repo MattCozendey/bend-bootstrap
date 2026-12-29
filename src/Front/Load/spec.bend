@@ -30,7 +30,7 @@ def Memo.Good(me: Maybe<&2, R.Memo>, ss: List<&2, L.Step>, texts: Nm.Trie<X.Pack
     case Some{R.Memo{b, files, fs, edges}}:
       {R.Memo.ok(R.Memo{b, files, fs, Tr.Tree.none{}}) == True{} : Bool} &
         ({R.Memo{b, files, fs, Tr.Tree.none{}} == R.Memo.of(L.Steps.scans(ss)) : R.Memo} &
-          (@+i: U32 -> Edge.Good(Tr.Tree.get(List<&2, U32>, edges, i), R.Edges.of(R.Memo.of(L.Steps.scans(ss)), texts, i))))
+          (@+i: U32 -> Edge.Good(Tr.Tree.get(~List<&2, U32>, edges, i), R.Edges.of(R.Memo.of(L.Steps.scans(ss)), texts, i))))
 
 def Kept.Good(k: L.Kept) -> Type:
   match k:
@@ -43,7 +43,7 @@ def Kept.Good(k: L.Kept) -> Type:
 # ----------------------------------------------------------------------------
 
 def Rename.at(m: Tr.Tree<Maybe<&2, U32>>, +x: U32) -> U32:
-  Maybe.default(&2, U32, Tr.Tree.get(U32, m, x), x)
+  Maybe.default(&2, U32, Tr.Tree.get(~U32, m, x), x)
 
 def U32s.map(+f: Tr.Tree<Maybe<&2, U32>>, xs: List<&2, U32>) -> List<&2, U32>:
   match xs:

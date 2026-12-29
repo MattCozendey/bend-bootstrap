@@ -42,12 +42,12 @@ def St.name.if(old: Maybe<&2, U32>, +k: U32, s: St) -> St:
     case Some{i} s:
       St.num(i, s)
     case None{} St{ids, +n, ks, out}:
-      St{Tr.Tree.add(U32, ids, k, n), U32.add(n, 1), Con{k, ks}, Pk.Buf.num(n, out)}
+      St{Tr.Tree.add(~U32, ids, k, n), U32.add(n, 1), Con{k, ks}, Pk.Buf.num(n, out)}
 
 def St.name(+k: U32, +s: St) -> St:
   match s:
     case St{ids, _, _, _}:
-      St.name.if(Tr.Tree.get(U32, ids, k), k, s)
+      St.name.if(Tr.Tree.get(~U32, ids, k), k, s)
 
 def St.names(ks: List<&2, U32>, s: St) -> St:
   match ks:
@@ -70,25 +70,25 @@ def Ids.term(t: Kr.Ker, +e: Tr.Tree<Maybe<&2, U32>>, +d: U32, s: St) -> St:
     case Kr.Ker.use{_, x}:
       Ids.term(x, e, d, s)
     case Kr.Ker.var{l}:
-      St.kind(0, St.num(Index.of(Tr.Tree.get(U32, e, l), d), s))
+      St.kind(0, St.num(Index.of(Tr.Tree.get(~U32, e, l), d), s))
     case Kr.Ker.ref{k}:
       St.kind(1, St.name(k, s))
     case Kr.Ker.ann{x, X}:
       St.kind(2, Ids.term(x, e, d, Ids.term(X, e, d, s)))
     case Kr.Ker.let{q, l, v, f}:
-      St.quan(3, q, Ids.term(v, e, d, Ids.term(f, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), s)))
+      St.quan(3, q, Ids.term(v, e, d, Ids.term(f, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1), s)))
     case Kr.Ker.typ{q}:
       St.kind(4, Ids.term(q, e, d, s))
     case Kr.Ker.min{a, b}:
       St.kind(5, Ids.term(a, e, d, Ids.term(b, e, d, s)))
     case Kr.Ker.all{q, l, A, B}:
-      St.quan(6, q, Ids.term(A, e, d, Ids.term(B, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), s)))
+      St.quan(6, q, Ids.term(A, e, d, Ids.term(B, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1), s)))
     case Kr.Ker.lam{q, l, f}:
-      St.quan(7, q, Ids.term(f, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), s))
+      St.quan(7, q, Ids.term(f, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1), s))
     case Kr.Ker.app{q, f, x}:
       St.quan(8, q, Ids.term(f, e, d, Ids.term(x, e, d, s)))
     case Kr.Ker.sig{q, l, A, B}:
-      St.quan(9, q, Ids.term(A, e, d, Ids.term(B, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), s)))
+      St.quan(9, q, Ids.term(A, e, d, Ids.term(B, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1), s)))
     case Kr.Ker.tup{q, a, b}:
       St.quan(10, q, Ids.term(a, e, d, Ids.term(b, e, d, s)))
     case Kr.Ker.prj{h}:
@@ -106,7 +106,7 @@ def Ids.term(t: Kr.Ker, +e: Tr.Tree<Maybe<&2, U32>>, +d: U32, s: St) -> St:
     case Kr.Ker.rfl{}:
       St.kind(17, s)
     case Kr.Ker.rwt{a, +l, P, f}:
-      St.kind(18, Ids.term(a, e, d, Ids.term(P, Tr.Tree.add(U32, Tr.Tree.add(U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2),
+      St.kind(18, Ids.term(a, e, d, Ids.term(P, Tr.Tree.add(~U32, Tr.Tree.add(~U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2),
         Ids.term(f, e, d, s))))
 
 # Short.defs of the defs ds, the first one first, as Kr.Defs.book gives them

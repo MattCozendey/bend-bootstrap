@@ -134,15 +134,7 @@ def sign.dist(x: U32, y: U32) -> {SignOf(x, y) == U32.xor(Vi.Sig(x), Vi.Sig(y)) 
         and.xor.w(32n, wx, wy, Me.Word.of(2147483648)))
 
 def sign.xor(a: Bool, b: Bool) -> {U32.xor(Ro.Sign(a), Ro.Sign(b)) == Ro.Sign(Bool.xor(a, b)) : U32}:
-  match a b:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
+  {==}
 
 def sig.zero(s: Bool) -> {Vi.Sig(Ro.Sign(s)) == Ro.Sign(s) : U32}:
   match s:
@@ -173,11 +165,7 @@ def abs.inf(s: Bool) -> {Vi.Abs(U32{Fi.Inf(s)}) == 2139095040 : U32}:
       {==}
 
 def round.inf(s: Bool) -> {Ro.Round(Ro.Sign(s), 1000, 1) == U32.or(2139095040, Ro.Sign(s)) : U32}:
-  match s:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def sign.eq(+x: U32, +y: U32, +sx: Bool, +sy: Bool, hx: {Vi.Sig(x) == Ro.Sign(sx) : U32}, hy: {Vi.Sig(y) == Ro.Sign(sy) : U32}) ->
   {SignOf(x, y) == Ro.Sign(Bool.xor(sx, sy)) : U32}:
@@ -1779,18 +1767,10 @@ def pure.num.core(+sx: Bool, +ex: Nat, +gx: Nat, +shx: Nat, +sy: Bool, +ey: Nat,
 # ---------------------------
 
 def zero.class(s: Bool) -> {Cl.Class(Me.Word.of(Ro.Sign(s))) == Fl.Float.Class.zero{s} : Fl.Float.Class<24n>}:
-  match s:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def inf.class(s: Bool) -> {Cl.Class(Me.Word.of(U32{Fi.Inf(s)})) == Fl.Float.Class.inf{s} : Fl.Float.Class<24n>}:
-  match s:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def div.class.nan.l(+cx: Bool, b: Fl.Float.Class<24n>) -> {Mt.Out(73n, Fl.Float.div.class(23n, 24n, Fl.Float.Class.nan{cx}, b)) == 2143289344 : U32}:
   match b:

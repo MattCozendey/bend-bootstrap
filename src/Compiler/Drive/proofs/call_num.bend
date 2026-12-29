@@ -46,13 +46,7 @@ def val.bool(b: Bool) -> {Sp.Val.of(Ps.T.bool(b)) == D.K.bool(b) : Cd.Val}:
       {==}
 
 def val.cmp(c: Cmp) -> {Sp.Val.of(Ps.T.cmp(c)) == Cmp.val(c) : Cd.Val}:
-  match c:
-    case LT{}:
-      {==}
-    case EQ{}:
-      {==}
-    case GT{}:
-      {==}
+  {==}
 
 def val.both(+a: Nat, +b: Nat) -> {Sp.Val.of(Ps.T.both(Ps.T.nat(a), Ps.T.nat(b))) == Pair.of(D.K.nat(a), D.K.nat(b)) : Cd.Val}:
   %val.nat(a) : {Sp.Val.of(Ps.T.both(Ps.T.nat(a), Ps.T.nat(b))) == Pair.of(_, D.K.nat(b)) : Cd.Val}
@@ -154,13 +148,7 @@ def dat.bool(b: Bool) -> Dat(Ps.T.bool(b)):
       {==}
 
 def dat.cmp(c: Cmp) -> Dat(Ps.T.cmp(c)):
-  match c:
-    case LT{}:
-      {==}
-    case EQ{}:
-      {==}
-    case GT{}:
-      {==}
+  {==}
 
 def dat.both(+a: Nat, +b: Nat) -> Dat(Ps.T.both(Ps.T.nat(a), Ps.T.nat(b))):
   %Equal.sym(Bool, is_q1(Ps.T.nat(a)), True{}, dat.nat(a)) : {_ && (is_q1(Ps.T.nat(b)) && True{}) == True{} : Bool}
@@ -263,9 +251,7 @@ def cmp.tn(x: Bool, y: Bool, A: Nat, B: Nat) -> {Nat.cmp(tn(x, A), tn(y, B)) == 
 def word.nat(n: Nat, a: Word(n), b: Word(n)) -> {Nat.cmp(Word.to_nat(n, a), Word.to_nat(n, b)) == Word.cmp(n, a, b) : Cmp}:
   match n:
     case 0n:
-      match a b:
-        case WNil{} WNil{}:
-          {==}
+      {==}
     case 1n++p:
       match a b:
         case WCon{+x, +s} WCon{+y, +t}:
@@ -275,38 +261,24 @@ def word.nat(n: Nat, a: Word(n), b: Word(n)) -> {Nat.cmp(Word.to_nat(n, a), Word
           cmp.tn(x, y, Word.to_nat(p, s), Word.to_nat(p, t))
 
 def fin.rev(x: Bool, y: Bool, c: Cmp) -> {Word.cmp.fin(y, x, rev(c)) == rev(Word.cmp.fin(x, y, c)) : Cmp}:
-  match x y c:
-    case True{} True{} LT{}:
+  match x c:
+    case True{} LT{}:
       {==}
-    case True{} True{} EQ{}:
+    case True{} EQ{}:
       {==}
-    case True{} True{} GT{}:
+    case True{} GT{}:
       {==}
-    case True{} False{} LT{}:
+    case False{} LT{}:
       {==}
-    case True{} False{} EQ{}:
+    case False{} EQ{}:
       {==}
-    case True{} False{} GT{}:
-      {==}
-    case False{} True{} LT{}:
-      {==}
-    case False{} True{} EQ{}:
-      {==}
-    case False{} True{} GT{}:
-      {==}
-    case False{} False{} LT{}:
-      {==}
-    case False{} False{} EQ{}:
-      {==}
-    case False{} False{} GT{}:
+    case False{} GT{}:
       {==}
 
 def word.rev(n: Nat, a: Word(n), b: Word(n)) -> {Word.cmp(n, b, a) == rev(Word.cmp(n, a, b)) : Cmp}:
   match n:
     case 0n:
-      match a b:
-        case WNil{} WNil{}:
-          {==}
+      {==}
     case 1n++p:
       match a b:
         case WCon{+x, +s} WCon{+y, +t}:

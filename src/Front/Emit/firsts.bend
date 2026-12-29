@@ -26,18 +26,18 @@ type Firsts is Data:
 def Firsts.of(f: Firsts, k: U32) -> List<&2, T.Term>:
   match f:
     case Firsts{ins, _}:
-      List.reverse(&2, T.Term, Maybe.default(&2, List<&2, T.Term>, Tr.Tree.get(List<&2, T.Term>, ins, k), Nil{}))
+      List.reverse(&2, T.Term, Maybe.default(&2, List<&2, T.Term>, Tr.Tree.get(~List<&2, T.Term>, ins, k), Nil{}))
 
 def Firsts.add(f: Firsts, +k: U32, xs: T.Term, key: U32) -> Firsts:
   match f:
     case Firsts{+ins, seen}:
-      Firsts{Tr.Tree.add(List<&2, T.Term>, ins, k, Con{xs, Maybe.default(&2, List<&2, T.Term>, Tr.Tree.get(List<&2, T.Term>, ins, k), Nil{})}),
-        Tr.Tree.add(Bool, seen, key, True{})}
+      Firsts{Tr.Tree.add(~List<&2, T.Term>, ins, k, Con{xs, Maybe.default(&2, List<&2, T.Term>, Tr.Tree.get(~List<&2, T.Term>, ins, k), Nil{})}),
+        Tr.Tree.add(~Bool, seen, key, True{})}
 
 def Firsts.has(f: Firsts, key: U32) -> Bool:
   match f:
     case Firsts{_, seen}:
-      Maybe.is_some(&2, Bool, Tr.Tree.get(Bool, seen, key))
+      Maybe.is_some(&2, Bool, Tr.Tree.get(~Bool, seen, key))
 
 # The calls that run
 # ------------------

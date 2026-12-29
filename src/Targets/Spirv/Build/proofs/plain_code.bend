@@ -74,7 +74,8 @@ import ../../Link/proofs/prog_ok.bend as Po
 import ../impl.bend as Sb
 import ../program.bend as Spb
 import ./status.bend as St
-import ./walk_ends.bend as We
+import ../../../shared/proofs/walk_homes.bend as We
+import ../../../shared/proofs/walk_ends.bend as Wn
 import ./walk_prog.bend as Wp
 import ./plain_labs.bend as Plb
 import ./rt_len.bend as Rln
@@ -9014,7 +9015,7 @@ def homes.w.set(+all: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, +k0: List<&2, Wor
       +hr = K.and.r(Bool.not(Bp.Homes.has(rest, Nt.Home.rt{})), Bp.Homes.are_once(rest), h0)
       homes.w.set(all, rest, k0, d0, t, bc, bv, bt, hr, Plb.has.ok.drop(Nt.Home.rt{}, rest, k0, bc, bv, bt, ho))
     case Con{Nt.Home.def{+s, +k}, +rest} +h0:
-      +hn = We.not.false(Bp.Homes.has(rest, Nt.Home.def{s, k}), K.and.l(Bool.not(Bp.Homes.has(rest, Nt.Home.def{s, k})), Bp.Homes.are_once(rest), h0))
+      +hn = K.not.t(Bp.Homes.has(rest, Nt.Home.def{s, k}), K.and.l(Bool.not(Bp.Homes.has(rest, Nt.Home.def{s, k})), Bp.Homes.are_once(rest), h0))
       +hr = K.and.r(Bool.not(Bp.Homes.has(rest, Nt.Home.def{s, k})), Bp.Homes.are_once(rest), h0)
       homes.w.set.if(Sd.Name.is_eq(k, k0), all, s, k, rest, k0, d0, t, bc, bv, bt, {==}, hn, ho,
         +bc2 => +bv2 => +bt2 => ho2 => homes.w.set(all, rest, k0, d0, t, bc2, bv2, bt2, hr, ho2))
@@ -9909,7 +9910,7 @@ def key_absent.of.home(bs: List<&2, Cd.Body>, +f: Nt.Fn,
       Unit{}
     case Con{Cd.Body{+g, _, _, _}, +rest} Tuple{+hgv, hv_r} Tuple{+hne, ha_r}:
       (Nu.fn.key.ne(f, g, hfv, hgv,
-         fn.ne.of.home(f, g, We.home.ne(Bp.Fn.home(g), Bp.Fn.home(f), Nt.Home.is_eq(Bp.Fn.home(f), Bp.Fn.home(g)), {==}, hne))),
+         fn.ne.of.home(f, g, Wn.home.ne(Bp.Fn.home(g), Bp.Fn.home(f), Nt.Home.is_eq(Bp.Fn.home(f), Bp.Fn.home(g)), {==}, hne))),
        key_absent.of.home(rest, f, hfv, hv_r, ha_r))
 
 def key_absent.of.rt_lt(bs: List<&2, Cd.Body>, +u: Nat, +bound: Nat,
@@ -10359,7 +10360,7 @@ def parts.distinct(+all: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, +rs: List<&2, 
     case Con{Nt.Home.rt{}, +rest} h0:
       parts.distinct(all, rest, rs, sf, lim, K.and.r(Bool.not(Bp.Homes.has(rest, Nt.Home.rt{})), Bp.Homes.are_once(rest), h0), hsz, hfit_lim, hr_of, hs_of, hbase)
     case Con{Nt.Home.def{+s, +k}, +rest} +h0:
-      +hn = We.not.false(Bp.Homes.has(rest, Nt.Home.def{s, k}), K.and.l(Bool.not(Bp.Homes.has(rest, Nt.Home.def{s, k})), Bp.Homes.are_once(rest), h0))
+      +hn = K.not.t(Bp.Homes.has(rest, Nt.Home.def{s, k}), K.and.l(Bool.not(Bp.Homes.has(rest, Nt.Home.def{s, k})), Bp.Homes.are_once(rest), h0))
       +hr = K.and.r(Bool.not(Bp.Homes.has(rest, Nt.Home.def{s, k})), Bp.Homes.are_once(rest), h0)
       parts.distinct.step(Gh.bod(El.Book.get(all, k)), all, s, k, rest, Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})), lim, {==}, Cf.get(all, k), hsz, hfit_lim, hn,
         parts.distinct(all, rest, rs, sf, lim, hr, hsz, hfit_lim, hr_of, hs_of, hbase),

@@ -36,17 +36,17 @@ def Cell.term(c: Maybe<&2, Cell>) -> T.Term:
 def Heap.term(h: Heap, a: U32) -> T.Term:
   match h:
     case Heap{cs, _, _, _}:
-      Cell.term(Tr.Tree.get(Cell, cs, a))
+      Cell.term(Tr.Tree.get(~Cell, cs, a))
 
 def Heap.cell(h: Heap, a: U32) -> Maybe<&2, Cell>:
   match h:
     case Heap{cs, _, _, _}:
-      Tr.Tree.get(Cell, cs, a)
+      Tr.Tree.get(~Cell, cs, a)
 
 def Heap.put(h: Heap, a: U32, c: Cell) -> Heap:
   match h:
     case Heap{cs, n, ln, mk}:
-      Heap{Tr.Tree.add(Cell, cs, a, c), n, ln, mk}
+      Heap{Tr.Tree.add(~Cell, cs, a, c), n, ln, mk}
 
 def Heap.freeze(h: Heap) -> Heap:
   match h:
@@ -65,7 +65,7 @@ type Hv is Data:
 def Heap.new(h: Heap, t: T.Term) -> Hv:
   match h:
     case Heap{cs, +n, ln, mk}:
-      Hv{Heap{Tr.Tree.add(Cell, cs, n, Raw{t}), U32.add(n, 1), ln, mk}, T.Adr{n}}
+      Hv{Heap{Tr.Tree.add(~Cell, cs, n, Raw{t}), U32.add(n, 1), ln, mk}, T.Adr{n}}
 
 def Heap.share.adr(frozen: Bool, h: Heap, a: U32) -> Hv:
   match frozen:

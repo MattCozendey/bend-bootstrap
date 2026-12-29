@@ -219,11 +219,7 @@ def vals.con(x: Maybe<&2, Cd.Val>, y: Maybe<&2, Cd.Val>) -> {Mb.all(Cd.Atom.vals
         case None{}:
           {==}
     case None{}:
-      match y:
-        case Some{_}:
-          {==}
-        case None{}:
-          {==}
+      {==}
 
 def vals(+ds: List<&2, Cd.Def>, +e: Cd.Val, as: List<&2, Cd.Atom>) -> {Mb.all(Cd.Atom.vals(ds, e, as)) == Cd.Atom.vals(Defs.whole(ds), Val.all(e), as) : Maybe<&2, Cd.Val>}:
   match as:
@@ -304,11 +300,7 @@ def fields.con(dd: Bool, +a: Cd.Val, r: Maybe<&2, Cd.Val>) -> {Mb.all(Cd.Val.fie
         case None{}:
           {==}
     case True{}:
-      match r:
-        case Some{_}:
-          {==}
-        case None{}:
-          {==}
+      {==}
 
 def fields(n: Nat, +v: Cd.Val) -> {Mb.all(Cd.Val.fields(n, v)) == Cd.Val.fields(n, Val.all(v)) : Maybe<&2, Cd.Val>}:
   match n:
@@ -360,11 +352,7 @@ def with2(v: Maybe<&2, Cd.Val>, u: Maybe<&2, Cd.Val>, -f: Cd.Val -> Cd.Val -> Cd
         case None{}:
           {==}
     case None{}:
-      match u:
-        case Some{_}:
-          {==}
-        case None{}:
-          {==}
+      {==}
 
 def next.snoc(+c: Cd.Code, +e: Cd.Val, +x: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   {Cd.Step.next{Cd.State{Cd.Code.whole(c), Cd.Val.snoc(Val.all(e), Val.all(x)), Frames.whole(fs)}} == Step.whole(Cd.Step.next{Cd.State{c, Cd.Val.snoc(e, x), fs}}) : Cd.Step}:

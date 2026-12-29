@@ -62,13 +62,13 @@ def U32s.len(xs: List<&2, U32>, +acc: U32) -> U32:
       U32s.len(r, U32.add(acc, 1))
 
 def Tab.has(t: Tr.Tree<Maybe<&2, Bool>>, k: U32) -> Bool:
-  Maybe.is_some(&2, Bool, Tr.Tree.get(Bool, t, k))
+  Maybe.is_some(&2, Bool, Tr.Tree.get(~Bool, t, k))
 
 def Tab.u32(t: Tr.Tree<Maybe<&2, U32>>, k: U32, fallback: U32) -> U32:
-  Maybe.default(&2, U32, Tr.Tree.get(U32, t, k), fallback)
+  Maybe.default(&2, U32, Tr.Tree.get(~U32, t, k), fallback)
 
 def Adj.get(adj: Adj(), u: U32) -> List<&2, U32>:
-  Maybe.default(&2, List<&2, U32>, Tr.Tree.get(List<&2, U32>, adj, u), Nil{})
+  Maybe.default(&2, List<&2, U32>, Tr.Tree.get(~List<&2, U32>, adj, u), Nil{})
 
 def Edge.has(adj: Adj(), u: U32, v: U32) -> Bool:
   U32s.has(Adj.get(adj, u), v)
@@ -104,7 +104,7 @@ def Enq.step(met: Bool, +v: U32, +path: List<&2, U32>, seen: Tr.Tree<Maybe<&2, B
     case True{}:
       Enq{seen, back}
     case False{}:
-      Enq{Tr.Tree.add(Bool, seen, v, True{}), Con{Con{v, path}, back}}
+      Enq{Tr.Tree.add(~Bool, seen, v, True{}), Con{Con{v, path}, back}}
 
 def Enq.all(vs: List<&2, U32>, +path: List<&2, U32>, e: Enq) -> Enq:
   match vs e:
@@ -128,7 +128,7 @@ def BfsStep.if(hit: Bool, +adj: Adj(), +u: U32, +rest: List<&2, U32>, seen: Tr.T
     case True{}:
       BfsStep.found{List.reverse(&2, U32, Con{u, rest})}
     case False{}:
-      BfsStep.of_enq(Enq.all(Adj.get(adj, u), Con{u, rest}, Enq{Tr.Tree.add(Bool, seen, u, True{}), back}), more)
+      BfsStep.of_enq(Enq.all(Adj.get(adj, u), Con{u, rest}, Enq{Tr.Tree.add(~Bool, seen, u, True{}), back}), more)
 
 def Path.bfs.step(st: BfsStep, go: Tr.Tree<Maybe<&2, Bool>> -> List<&2, List<&2, U32>> -> List<&2, List<&2, U32>> -> Maybe<&2, List<&2, U32>>) -> Maybe<&2, List<&2, U32>>:
   match st:
@@ -235,7 +235,7 @@ def Item.name.scan(s: Maybe<&2, R.Scan>, +i: U32, +at: U32, first: U32) -> X.Byt
 def Item.name.ref(r: Maybe<&2, R.Ref>, files: Tr.Tree<Maybe<&2, R.Scan>>, +i: U32) -> X.Bytes:
   match r:
     case Some{R.Ref{f, at, _, first}}:
-      Item.name.scan(Tr.Tree.get(R.Scan, files, f), i, at, first)
+      Item.name.scan(Tr.Tree.get(~R.Scan, files, f), i, at, first)
     case None{}:
       X.Bytes.num(i)
 
@@ -260,7 +260,7 @@ def Item.loc.scan(s: Maybe<&2, R.Scan>, texts: Nm.Trie<X.Pack>, +at: U32, +next:
 def Item.loc.ref(r: Maybe<&2, R.Ref>, files: Tr.Tree<Maybe<&2, R.Scan>>, texts: Nm.Trie<X.Pack>) -> Loc:
   match r:
     case Some{R.Ref{f, at, next, _}}:
-      Item.loc.scan(Tr.Tree.get(R.Scan, files, f), texts, at, next)
+      Item.loc.scan(Tr.Tree.get(~R.Scan, files, f), texts, at, next)
     case None{}:
       Loc{Nil{}, 0, 0}
 
@@ -278,10 +278,10 @@ type Fill is Data:
 def Fill.visit(+i: U32, r: Maybe<&2, R.Ref>, m: Maybe<&2, R.Scan>, w: Fill, +d: R.Decls(), +fs: Nm.Trie<X.Pack>) -> Fill:
   match r m w:
     case Some{R.Ref{_, _, _, +first}} Some{R.Scan{+path, +ns, +al, +xs, _}} Fill{seen, order, +texts, todo, edges}:
-      +t = R.Texts.of(Tr.Tree.get(X.Bytes, texts, i), i, first, xs, path, fs, texts)
-      +ts = R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(X.Bytes, t, i), Nil{}), Nil{})
+      +t = R.Texts.of(Tr.Tree.get(~X.Bytes, texts, i), i, first, xs, path, fs, texts)
+      +ts = R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, t, i), Nil{}), Nil{})
       +es = R.Ids.all(ts, ns, al, d, Nil{})
-      Fill{seen, order, t, List.append(&2, U32, es, todo), Tr.Tree.add(List<&2, U32>, edges, i, es)}
+      Fill{seen, order, t, List.append(&2, U32, es, todo), Tr.Tree.add(~List<&2, U32>, edges, i, es)}
     case _ _ w:
       w
 
@@ -298,7 +298,7 @@ def Fill.at(met: Bool, +i: U32, w: Fill, +b: R.Known, +files: Tr.Tree<Maybe<&2, 
     case True{} w:
       w
     case False{} Fill{seen, order, texts, todo, +edges}:
-      Fill.step(Tr.Tree.get(List<&2, U32>, edges, i), i, Fill{Tr.Tree.add(Bool, seen, i, True{}), Con{i, order}, texts, todo, edges}, b, files, fs)
+      Fill.step(Tr.Tree.get(~List<&2, U32>, edges, i), i, Fill{Tr.Tree.add(~Bool, seen, i, True{}), Con{i, order}, texts, todo, edges}, b, files, fs)
 
 def Fill.go(n: Nat, w: Fill, +b: R.Known, +files: Tr.Tree<Maybe<&2, R.Scan>>, +fs: Nm.Trie<X.Pack>) -> Fill:
   match n w:
@@ -416,8 +416,8 @@ def Dfs.push_edges(vs: List<&2, U32>, +u: U32, stack: List<&2, DfsFrame>, +preds
     case Nil{}:
       PushRes{stack, preds, in_deg}
     case Con{+v, rest}:
-      +p1 = Tr.Tree.add(List<&2, U32>, preds, v, Con{u, Adj.get(preds, v)})
-      +d1 = Tr.Tree.add(U32, in_deg, v, U32.add(Tab.u32(in_deg, v, 0), 1))
+      +p1 = Tr.Tree.add(~List<&2, U32>, preds, v, Con{u, Adj.get(preds, v)})
+      +d1 = Tr.Tree.add(~U32, in_deg, v, U32.add(Tab.u32(in_deg, v, 0), 1))
       Dfs.push_edges(rest, u, Con{DfsFrame.enter{v}, stack}, p1, d1)
 
 type EnterRes is Data:
@@ -426,7 +426,7 @@ type EnterRes is Data:
 def Dfs.enter.of(pr: PushRes, seen: Tr.Tree<Maybe<&2, Bool>>, post: List<&2, U32>, u: U32) -> EnterRes:
   match pr:
     case PushRes{s1, p1, d1}:
-      EnterRes{s1, Dfs{Tr.Tree.add(Bool, seen, u, True{}), post, p1, d1}}
+      EnterRes{s1, Dfs{Tr.Tree.add(~Bool, seen, u, True{}), post, p1, d1}}
 
 def Dfs.enter(met: Bool, +u: U32, +adj: Adj(), stack: List<&2, DfsFrame>, st: Dfs) -> EnterRes:
   match met st:
@@ -456,7 +456,7 @@ def Rpo.index(rpo: List<&2, U32>, +idx: U32, t: Tr.Tree<Maybe<&2, U32>>) -> Tr.T
     case Nil{}:
       t
     case Con{u, rest}:
-      Rpo.index(rest, U32.add(idx, 1), Tr.Tree.add(U32, t, u, idx))
+      Rpo.index(rest, U32.add(idx, 1), Tr.Tree.add(~U32, t, u, idx))
 
 # Cooper-Harvey-Kennedy intersect of two nodes using RPO numbers
 def Dom.inter.pick(gt: Bool, +b1: U32, +b2: U32, +r1: U32, +r2: U32, +rpo: Tr.Tree<Maybe<&2, U32>>, +idom: Tr.Tree<Maybe<&2, U32>>, go: U32 -> U32 -> U32 -> U32 -> U32) -> U32:
@@ -499,7 +499,7 @@ def Dom.fold_preds(ps: List<&2, U32>, +rpo: Tr.Tree<Maybe<&2, U32>>, +idom: Tr.T
     case Nil{}:
       acc
     case Con{+p, rest}:
-      Dom.fold_preds(rest, rpo, idom, Dom.fold_one(Tr.Tree.get(U32, idom, p), p, rpo, idom, acc))
+      Dom.fold_preds(rest, rpo, idom, Dom.fold_one(Tr.Tree.get(~U32, idom, p), p, rpo, idom, acc))
 
 type DomPass is Data:
   DomPass{idom: Tr.Tree<Maybe<&2, U32>>, changed: Bool}
@@ -509,17 +509,17 @@ def Dom.update.eq(same: Bool, u: U32, new_id: U32, idom: Tr.Tree<Maybe<&2, U32>>
     case True{}:
       DomPass{idom, changed}
     case False{}:
-      DomPass{Tr.Tree.add(U32, idom, u, new_id), True{}}
+      DomPass{Tr.Tree.add(~U32, idom, u, new_id), True{}}
 
 def Dom.update.of(m: Maybe<&2, U32>, u: U32, +new_id: U32, idom: Tr.Tree<Maybe<&2, U32>>, changed: Bool) -> DomPass:
   match m:
     case Some{old}:
       Dom.update.eq(U32.is_eq(old, new_id), u, new_id, idom, changed)
     case None{}:
-      DomPass{Tr.Tree.add(U32, idom, u, new_id), True{}}
+      DomPass{Tr.Tree.add(~U32, idom, u, new_id), True{}}
 
 def Dom.update(+u: U32, +new_id: U32, +idom: Tr.Tree<Maybe<&2, U32>>, changed: Bool) -> DomPass:
-  Dom.update.of(Tr.Tree.get(U32, idom, u), u, new_id, idom, changed)
+  Dom.update.of(Tr.Tree.get(~U32, idom, u), u, new_id, idom, changed)
 
 def Dom.pass.of(m: Maybe<&2, U32>, u: U32, idom: Tr.Tree<Maybe<&2, U32>>, changed: Bool) -> DomPass:
   match m:
@@ -559,7 +559,7 @@ def Dom.fix(iters: Nat, +rpo_list: List<&2, U32>, +root: U32, +preds: Adj(), +rp
 def Dom.sizes.add(m: Maybe<&2, U32>, own: U32, +sz1: Tr.Tree<Maybe<&2, U32>>) -> Tr.Tree<Maybe<&2, U32>>:
   match m:
     case Some{+p}:
-      Tr.Tree.add(U32, sz1, p, U32.add(Tab.u32(sz1, p, 0), own))
+      Tr.Tree.add(~U32, sz1, p, U32.add(Tab.u32(sz1, p, 0), own))
     case None{}:
       sz1
 
@@ -568,7 +568,7 @@ def Dom.sizes.step(is_root: Bool, u: U32, own: U32, idom: Tr.Tree<Maybe<&2, U32>
     case True{}:
       sz1
     case False{}:
-      Dom.sizes.add(Tr.Tree.get(U32, idom, u), own, sz1)
+      Dom.sizes.add(Tr.Tree.get(~U32, idom, u), own, sz1)
 
 def Dom.sizes(post_rev: List<&2, U32>, +root: U32, +idom: Tr.Tree<Maybe<&2, U32>>, +sz: Tr.Tree<Maybe<&2, U32>>) -> Tr.Tree<Maybe<&2, U32>>:
   match post_rev:
@@ -576,7 +576,7 @@ def Dom.sizes(post_rev: List<&2, U32>, +root: U32, +idom: Tr.Tree<Maybe<&2, U32>
       sz
     case Con{+u, rest}:
       +own = U32.add(Tab.u32(sz, u, 0), 1)
-      +sz1 = Tr.Tree.add(U32, sz, u, own)
+      +sz1 = Tr.Tree.add(~U32, sz, u, own)
       Dom.sizes(rest, root, idom, Dom.sizes.step(U32.is_eq(u, root), u, own, idom, sz1))
 
 # count nodes reachable from v in reverse graph preds (exact reverse-reach count)
@@ -585,7 +585,7 @@ def Rev.bfs.step(met: Bool, +u: U32, +preds: Adj(), seen: Tr.Tree<Maybe<&2, Bool
     case True{}:
       go(seen, rest, acc)
     case False{}:
-      go(Tr.Tree.add(Bool, seen, u, True{}), List.append(&2, U32, Adj.get(preds, u), rest), U32.add(acc, 1))
+      go(Tr.Tree.add(~Bool, seen, u, True{}), List.append(&2, U32, Adj.get(preds, u), rest), U32.add(acc, 1))
 
 def Rev.bfs(fuel: Nat, +preds: Adj(), +seen: Tr.Tree<Maybe<&2, Bool>>, todo: List<&2, U32>, +acc: U32) -> U32:
   match fuel todo:
@@ -661,7 +661,7 @@ def Reach.hubs.dfs(d: Dfs, +m: R.Memo, +root: U32, +top_k: U32) -> List<&2, Hub>
   match d:
     case Dfs{_, +rpo_list, +preds, +in_deg}:
       +rpo_idx = Rpo.index(rpo_list, 0, Tr.Tree.none{})
-      +idom = Dom.fix(16n, rpo_list, root, preds, rpo_idx, Tr.Tree.add(U32, Tr.Tree.none{}, root, root))
+      +idom = Dom.fix(16n, rpo_list, root, preds, rpo_idx, Tr.Tree.add(~U32, Tr.Tree.none{}, root, root))
       +doms = Dom.sizes(List.reverse(&2, U32, rpo_list), root, idom, Tr.Tree.none{})
       +cand_n = U32.to_nat(U32.max(U32.mul(top_k, 2), 32))
       +cands = Cand.collect(rpo_list, doms, in_deg, cand_n, Nil{})
@@ -775,14 +775,14 @@ def Item.bytes.scan(s: Maybe<&2, R.Scan>, +i: U32, first: U32, +texts: Nm.Trie<X
   match s:
     case Some{R.Scan{path, _, _, xs, _}}:
       +c1 = R.Texts.of(None{}, i, first, xs, path, texts, cache)
-      ItemBytes{c1, Maybe.default(&2, X.Bytes, Tr.Tree.get(X.Bytes, c1, i), Nil{})}
+      ItemBytes{c1, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, c1, i), Nil{})}
     case None{}:
       ItemBytes{cache, Nil{}}
 
 def Item.bytes.ref(r: Maybe<&2, R.Ref>, files: Tr.Tree<Maybe<&2, R.Scan>>, +i: U32, +texts: Nm.Trie<X.Pack>, cache: Tr.Tree<Maybe<&2, X.Bytes>>) -> ItemBytes:
   match r:
     case Some{R.Ref{f, _, _, first}}:
-      Item.bytes.scan(Tr.Tree.get(R.Scan, files, f), i, first, texts, cache)
+      Item.bytes.scan(Tr.Tree.get(~R.Scan, files, f), i, first, texts, cache)
     case None{}:
       ItemBytes{cache, Nil{}}
 
@@ -794,7 +794,7 @@ def Item.bytes.hit(hit: Maybe<&2, X.Bytes>, +m: R.Memo, +texts: Nm.Trie<X.Pack>,
       Item.bytes.ref(R.Known.ref(Memo.known(m), i), Memo.files(m), i, texts, cache)
 
 def Item.bytes(+m: R.Memo, +texts: Nm.Trie<X.Pack>, +i: U32, +cache: Tr.Tree<Maybe<&2, X.Bytes>>) -> ItemBytes:
-  Item.bytes.hit(Tr.Tree.get(X.Bytes, cache, i), m, texts, i, cache)
+  Item.bytes.hit(Tr.Tree.get(~X.Bytes, cache, i), m, texts, i, cache)
 
 def Holes.record.cone(f: Filled, kind: HoleKind, +i: U32, name: X.Bytes, path: X.Bytes, at: U32, c1: Tr.Tree<Maybe<&2, X.Bytes>>, holes: List<&2, Hole>, +preds: Adj(), +has_preds: Bool) -> HolesAcc:
   match f:

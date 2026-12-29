@@ -136,7 +136,7 @@ def Term.of(n: Nat, fields: Bool, o: Kr.Ker, xs: T.Term, +vs: Tr.Tree<Maybe<&2, 
         r : T.Term <- Term.of(p, True{}, y, T.End{}, vs, d, s)
         return T.Ctr{k, r}
     case 1n+_ False{} Kr.Ker.var{+l}:
-      Var.apply(Level.var(Tr.Tree.get(U32, vs, l), l, s), xs)
+      Var.apply(Level.var(Tr.Tree.get(~U32, vs, l), l, s), xs)
     case 1n+_ False{} Kr.Ker.ref{k}:
       S.C.bind(Maybe<&2, Q.Own>, T.Term, S.C.owned(k), o => Own.apply(o, xs))
     case 1n++p False{} Kr.Ker.app{_, f, x}:
@@ -158,10 +158,10 @@ def Term.of(n: Nat, fields: Bool, o: Kr.Ker, xs: T.Term, +vs: Tr.Tree<Maybe<&2, 
     case 1n++p False{} Kr.Ker.all{q, +l, A, B}:
       do S.C<T.Term>:
         X : T.Term <- Term.of(p, False{}, A, T.End{}, vs, d, s)
-        Y : T.Term <- Term.of(p, False{}, B, T.End{}, Tr.Tree.add(U32, vs, l, d), U32.add(d, 1), s)
+        Y : T.Term <- Term.of(p, False{}, B, T.End{}, Tr.Tree.add(~U32, vs, l, d), U32.add(d, 1), s)
         return T.All{q, d, X, T.Nul{}, Y}
     case 1n+p False{} Kr.Ker.lam{q, l, f}:
-      S.C.bind(T.Term, T.Term, Term.of(p, False{}, f, T.End{}, Tr.Tree.add(U32, vs, l, d), U32.add(d, 1), s), g => S.C.pure(T.Term, T.Term.apps(xs, T.Lam{q, d, T.Nul{}, g})))
+      S.C.bind(T.Term, T.Term, Term.of(p, False{}, f, T.End{}, Tr.Tree.add(~U32, vs, l, d), U32.add(d, 1), s), g => S.C.pure(T.Term, T.Term.apps(xs, T.Lam{q, d, T.Nul{}, g})))
     case 1n+_ False{} Kr.Ker.lab{k}:
       Lab.term(k)
     case 1n+_ False{} Kr.Ker.enu{Con{+k, Con{_, Con{_, Nil{}}}}}:

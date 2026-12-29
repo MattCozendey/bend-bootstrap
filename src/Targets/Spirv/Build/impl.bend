@@ -3,13 +3,12 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Drive/impl.bend as Dr
-import ../../../Compiler/Select/impl.bend as Sl
 import ../../../Compiler/Runtime/impl.bend as Rt
 import ../../../Compiler/Build/impl.bend as Bui
-import ../Machine/impl.bend as Ma
 import ../Code/impl.bend as Cd
 import ../Link/impl.bend as Lk
+import ../../Wasm/Link/impl.bend as Wl
+import ../../shared/walk.bend as Wk
 
 # The program of a book
 # =====================
@@ -21,92 +20,50 @@ def Funs.bodies(fs: List<&2, Nt.Fun>, r: List<&2, Cd.Body>) -> List<&2, Cd.Body>
     case Con{f, rest}:
       Con{Cd.Fun.body(f), Funs.bodies(rest, r)}
 
-def Opt.funs(o: Dr.Opt) -> List<&2, Nt.Fun>:
-  match o:
-    case Dr.Opt{bs, _}:
-      Sl.Home.funs(bs)
-
-# the functions of the side s of the def d
-def Def.funs(kn: Bui.Known, s: Nt.Side, +d: Bk.Def) -> List<&2, Nt.Fun>:
-  match kn:
-    case Bui.Known{n, sg, +ifs, fd}:
-      Opt.funs(Bui.Def.opt(s, n, fd, sg, Bui.Scope.of(Bui.Def.names(d), ifs), Bui.Iface.info(Nm.Trie.get(Bui.Iface, Bui.Def.name(d), ifs)), d))
-
-def Defs.bodies(d: Maybe<&2, Bk.Def>, kn: Bui.Known, s: Nt.Side) -> List<&2, Cd.Body>:
-  match d:
-    case None{}:
-      Nil{}
-    case Some{d0}:
-      Funs.bodies(Def.funs(kn, s, d0), Nil{})
-
 # Walk
 # ----
 #
-# A program has the homes that its start names, those that the functions of these name, and so on.
+# The object of a home is its functions in the code of the machine (Targets/shared/walk.bend).
 
-def Home.key(s: Nt.Side, k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Con{Sd.Byte.from_u32(Lk.Side.byte(s)), k}
+def Obj.of(fs: List<&2, Nt.Fun>) -> List<&2, Cd.Body>:
+  Funs.bodies(fs, Nil{})
 
 def Words.homes(ws: List<&2, Cd.Word32>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match ws:
     case Nil{}:
       r
     case Con{Cd.Word32.fn{Nt.Fn.def{s, k, _}}, rest}:
-      Words.homes(rest, Con{Nt.Home.def{s, k}, r})
+      Con{Nt.Home.def{s, k}, Words.homes(rest, r)}
     case Con{_, rest}:
       Words.homes(rest, r)
 
-def Bodies.homes(bs: List<&2, Cd.Body>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+# the homes that the functions bs name
+def Bodies.homes(bs: List<&2, Cd.Body>) -> List<&2, Nt.Home>:
   match bs:
     case Nil{}:
-      r
+      Nil{}
     case Con{Cd.Body{_, _, _, ws}, rest}:
-      Bodies.homes(rest, Words.homes(ws, r))
+      Words.homes(ws, Bodies.homes(rest))
 
-# the homes that are there, the functions so far, and the homes of the next round
-type Walk is Data:
-  Walk{has: Nm.Trie<Unit>, bs: List<&2, Cd.Body>, ns: List<&2, Nt.Home>}
-
-def Walk.with(+bs: List<&2, Cd.Body>, has: Nm.Trie<Unit>, cs: List<&2, Cd.Body>, ns: List<&2, Nt.Home>) -> Walk:
-  Walk{has, List.append(&2, Cd.Body, bs, cs), Bodies.homes(bs, ns)}
-
-def Walk.add(old: Maybe<&2, Unit>, +s: Nt.Side, +k: List<&2, Word(8n)>, w: Walk, ds: Nm.Trie<Bk.Def>, kn: Bui.Known) -> Walk:
-  match old w:
-    case Some{_} w0:
-      w0
-    case None{} Walk{has, bs, ns}:
-      Walk.with(Defs.bodies(Nm.Trie.get(Bk.Def, k, ds), kn, s), Nm.Trie.set(Unit, Home.key(s, k), Some{Unit{}}, has), bs, ns)
-
-def Walk.has(w: Walk) -> Nm.Trie<Unit>:
-  match w:
-    case Walk{has, _, _}:
-      has
-
-def Walk.round(hs: List<&2, Nt.Home>, +w: Walk, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> Walk:
-  match hs:
+# the functions of the homes ts of hs, then r
+def Homes.bodies(ts: List<&2, Nt.Home>, +hs: Wl.Homes<Wk.Seen<List<&2, Cd.Body>>>, r: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
+  match ts:
     case Nil{}:
-      w
-    case Con{Nt.Home.def{+s, +k}, rest}:
-      Walk.round(rest, Walk.add(Nm.Trie.get(Unit, Home.key(s, k), Walk.has(w)), s, k, w, ds, kn), ds, kn)
-    case Con{Nt.Home.rt{}, rest}:
-      Walk.round(rest, w, ds, kn)
+      r
+    case Con{h, rest}:
+      List.append(&2, Cd.Body, Maybe.default(&2, List<&2, Cd.Body>, Wk.Seen.obj(List<&2, Cd.Body>, Wl.Homes.get(Wk.Seen<List<&2, Cd.Body>>, h, hs)), Nil{}), Homes.bodies(rest, hs, r))
 
-# each round but the last one adds a home
-def Walk.go(n: Nat, w: Walk, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Cd.Body>:
-  match n w:
-    case 1n+p Walk{has, bs, Con{h, ns}}:
-      Walk.go(p, Walk.round(Con{h, ns}, Walk{has, bs, Nil{}}, ds, kn), ds, kn)
-    case _ Walk{_, bs, _}:
-      bs
+def Walk.bodies(w: Wk.Walk<Bui.Book, List<&2, Cd.Body>>, r: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
+  match w:
+    case Wk.Walk{_, hs, _, ts, _}:
+      Homes.bodies(ts, hs, r)
 
-def Start.walk(+bs: List<&2, Cd.Body>) -> Walk:
-  Walk{Nm.Trie.empty{}, bs, Bodies.homes(bs, Nil{})}
+# bs: the functions of the runtime, and those that start the program
+def Start.bodies(+bs: List<&2, Cd.Body>, +b: Bui.Book) -> List<&2, Cd.Body>:
+  Walk.bodies(Wk.Program.walk(~Bui.Book, ~List<&2, Cd.Body>, ~Bodies.homes, ~(st => h => Wk.Book.get(~List<&2, Cd.Body>, ~Obj.of, st, h)), Bui.Book.defs(b), Bodies.homes(bs), b), bs)
 
-def Book.bodies.of(rs: List<&2, Nt.Fun>, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Cd.Body>:
-  Walk.go(1n+Nat.mul(3n, Bui.Trie.size(Bk.Def, ds, 0n)), Start.walk(Funs.bodies(rs, Funs.bodies(Bui.Start.funs(kn), Nil{}))), ds, kn)
-
-def Book.bodies(+ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Cd.Body>:
-  Book.bodies.of(Rt.Runtime.funs(), ds, kn)
+def Book.bodies.of(rs: List<&2, Nt.Fun>, ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Cd.Body>:
+  Start.bodies(Funs.bodies(rs, Funs.bodies(Bui.Start.funs(kn), Nil{})), Bui.Book{ds, kn})
 
 # Bytes
 # -----

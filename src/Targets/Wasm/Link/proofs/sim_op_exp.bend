@@ -24,6 +24,7 @@ import ./sim_read.bend as Sr
 import ./sim_code.bend as Sc
 import ./ops_nat.bend as Bt
 import ./uses.bend as Us
+import ./ops_view.bend as Vw
 
 # With a constant
 # ---------------
@@ -41,49 +42,11 @@ def by.plus.of(+a: Nat, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.
         ((fv, Unit{}), Op.plus.by(p, ps, a, j, Cm.adr.fits(a, Pc.Pl.n(p), ox), fj, Lm.fits(Nat.add(j, a), Re.fit.if(Nt.Nat.fits(Nat.add(j, a)), v, v, fv)), st, h, l, r))))
 
 def by.plus.any(x: Nt.Wd, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.plus{}, x, Nt.Wd.num{j}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.ctor{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.odd{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.lab{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.nat{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.word{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.u32{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.fun{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.exp{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.none{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.hdr{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.fwd{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.adr{+a}:
-      by.plus.of(a, j, fj, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
-    case Nt.Wd.num{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.slot{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.raw{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
+  Vw.any(Nt.Wd, x, v => Nt.Op.calc(Nt.Op.plus{}, v, Nt.Wd.num{j}), w, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), e,
+    _ => _ => _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    +a => Vw.Hit{+e => +rx => by.plus.of(a, j, fj, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    _ => _ => Vw.Miss{{==}}, _ => _ => _ => _ => Vw.Miss{{==}})(rx)
 
 def by.plus.gets(+x: Nt.Wd, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.run(Nt.Op.plus{}, x, Nt.Wd.num{j}) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
   +q = {Go.calc(Nt.Op.plus{}, x, Nt.Wd.num{j}, w, e) : K.P2({Nt.Op.calc(Nt.Op.plus{}, x, Nt.Wd.num{j}) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>})}
@@ -107,49 +70,11 @@ def by.minus.of(+a: Nat, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc
         ((fv, Unit{}), Op.minus.by(p, ps, a, j, Cm.adr.fits(a, Pc.Pl.n(p), ox), fj, Go.ok(Nat.is_le(j, a), Nt.Wd.adr{Nat.sub(a, j)}, w, Go.take(Nat.is_le(j, a), Nt.Wd.adr{Nat.sub(a, j)}, w, e)), Lm.fits(Nat.sub(a, j), Re.fit.if(Nt.Nat.fits(Nat.sub(a, j)), v, v, fv)), st, h, l, r))))
 
 def by.minus.any(x: Nt.Wd, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.minus{}, x, Nt.Wd.num{j}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.ctor{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.odd{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.lab{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.nat{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.word{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.u32{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.fun{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.exp{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.none{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.hdr{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.fwd{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.adr{+a}:
-      by.minus.of(a, j, fj, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
-    case Nt.Wd.num{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.slot{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.raw{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
+  Vw.any(Nt.Wd, x, v => Nt.Op.calc(Nt.Op.minus{}, v, Nt.Wd.num{j}), w, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), e,
+    _ => _ => _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    +a => Vw.Hit{+e => +rx => by.minus.of(a, j, fj, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    _ => _ => Vw.Miss{{==}}, _ => _ => _ => _ => Vw.Miss{{==}})(rx)
 
 def by.minus.gets(+x: Nt.Wd, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.run(Nt.Op.minus{}, x, Nt.Wd.num{j}) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
   +q = {Go.calc(Nt.Op.minus{}, x, Nt.Wd.num{j}, w, e) : K.P2({Nt.Op.calc(Nt.Op.minus{}, x, Nt.Wd.num{j}) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>})}
@@ -180,49 +105,11 @@ def by.shln.of(+x0: Word(32n), +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: 
         Go.with(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{2192, U32{x0}}, st}, h, l, ps, st, v, 2192, U32.shln(U32{x0}, j), ({==}, Unit{}), {==}, Bt.bits.of(U32.shln(U32{x0}, j)), by.shln.run(Nat.is_lt(j, 32n), j, {==}, x0, p, ps, st, h, l, r))))
 
 def by.shln.any(x: Nt.Wd, +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Wd.nat{j}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.ctor{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.odd{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.lab{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.nat{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.word{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.u32{+x0}:
-      by.shln.of(x0, j, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
-    case Nt.Wd.fun{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.exp{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.none{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.hdr{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.fwd{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.adr{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.num{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.slot{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.raw{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
+  Vw.any(Nt.Wd, x, v => Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_shln{}}, v, Nt.Wd.nat{j}), w, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), e,
+    _ => _ => _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    _ => _ => Vw.Miss{{==}}, +x0 => Vw.Hit{+e => +rx => by.shln.of(x0, j, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}},
+    _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}},
+    _ => _ => _ => _ => Vw.Miss{{==}})(rx)
 
 def by.shln.gets(+x: Nt.Wd, +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.run(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Wd.nat{j}) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
   +q = {Go.calc(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Wd.nat{j}, w, e) : K.P2({Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Wd.nat{j}) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>})}
@@ -253,49 +140,11 @@ def by.shrn.of(+x0: Word(32n), +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: 
         Go.with(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{2192, U32{x0}}, st}, h, l, ps, st, v, 2192, U32.shrn(U32{x0}, j), ({==}, Unit{}), {==}, Bt.bits.of(U32.shrn(U32{x0}, j)), by.shrn.run(Nat.is_lt(j, 32n), j, {==}, x0, p, ps, st, h, l, r))))
 
 def by.shrn.any(x: Nt.Wd, +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Wd.nat{j}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.ctor{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.odd{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.lab{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.nat{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.word{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.u32{+x0}:
-      by.shrn.of(x0, j, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
-    case Nt.Wd.fun{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.exp{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.none{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.hdr{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.fwd{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.adr{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.num{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.slot{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.raw{_}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
+  Vw.any(Nt.Wd, x, v => Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_shrn{}}, v, Nt.Wd.nat{j}), w, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), e,
+    _ => _ => _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    _ => _ => Vw.Miss{{==}}, +x0 => Vw.Hit{+e => +rx => by.shrn.of(x0, j, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}},
+    _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}},
+    _ => _ => _ => _ => Vw.Miss{{==}})(rx)
 
 def by.shrn.gets(+x: Nt.Wd, +j: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.run(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Wd.nat{j}) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
   +q = {Go.calc(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Wd.nat{j}, w, e) : K.P2({Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Wd.nat{j}) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>})}

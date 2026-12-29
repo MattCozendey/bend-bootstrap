@@ -541,11 +541,7 @@ def xor.sign(+a: Word(31n), +b: Word(31n), +sa: Bool, +sb: Bool) ->
     xor.sign.go(31n, a, b, sa, sb))
 
 def inf.cat(s: Bool) -> {U32{Fi.Inf(s)} == U32{Sd.Word.cat(31n, 1n, Sd.Word.cat(23n, 8n, Word.zero(23n), W.ones(8n)), WCon{s, WNil{}})} : U32}:
-  match s:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def fin.tf(c: Cmp) -> {Cmp.is_eq(Word.cmp.fin(True{}, False{}, c)) == False{} : Bool}:
   match c:
@@ -864,14 +860,10 @@ def u32.mul(+x: Nat, +y: Nat, +hx: Nu.Fits(x)) -> {U32.mul(Gr.U(x), Gr.U(y)) == 
   Equal.cong(Word(32n), U32, w => U32{w}, Word.mul(32n, N.from(32n, x), N.from(32n, y)), N.from(32n, Nat.mul(x, y)), Su.mul(32n, x, y, hx))
 
 def eq.add.zero(a: Nat, b: Nat) -> {Nat.is_eq(Nat.add(a, b), 0n) == Bool.and(Nat.is_eq(a, 0n), Nat.is_eq(b, 0n)) : Bool}:
-  match a b:
-    case 0n 0n:
+  match a:
+    case 0n:
       {==}
-    case 0n 1n+_:
-      {==}
-    case 1n+_ 0n:
-      {==}
-    case 1n+_ 1n+_:
+    case 1n+_:
       {==}
 
 def eq.double.zero(a: Nat) -> {Nat.is_eq(Nat.double(a), 0n) == Nat.is_eq(a, 0n) : Bool}:
@@ -1180,11 +1172,7 @@ def real.mul.eq(+s: Bool, +sx: Bool, +gx: Nat, +qx: U32, +sy: Bool, +gy: Nat, +q
 # ---------------------------
 
 def zero.class(s: Bool) -> {Cl.Class(Me.Word.of(Ro.Sign(s))) == Fl.Float.Class.zero{s} : Fl.Float.Class<24n>}:
-  match s:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def zero.abs(s: Bool) -> {Vi.Abs(Ro.Sign(s)) == 0 : U32}:
   match s:
@@ -1194,11 +1182,7 @@ def zero.abs(s: Bool) -> {Vi.Abs(Ro.Sign(s)) == 0 : U32}:
       {==}
 
 def inf.class(s: Bool) -> {Cl.Class(Me.Word.of(U32{Fi.Inf(s)})) == Fl.Float.Class.inf{s} : Fl.Float.Class<24n>}:
-  match s:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def inf.abs(s: Bool) -> {Vi.Abs(U32{Fi.Inf(s)}) == 2139095040 : U32}:
   match s:
@@ -1208,11 +1192,7 @@ def inf.abs(s: Bool) -> {Vi.Abs(U32{Fi.Inf(s)}) == 2139095040 : U32}:
       {==}
 
 def round.inf(s: Bool) -> {Ro.Round(Ro.Sign(s), 1000, 1) == U32.or(2139095040, Ro.Sign(s)) : U32}:
-  match s:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def num.abs.nz(+x: U32, +s: Bool, +e: Nat, +g: Nat, +sz: {x == Vi.X(s, Cl.Size(e, g)) : U32}, +all: Ne.Fits(31n, Cl.Size(e, g)), +some: {Nat.is_eq(g, 0n) == False{} : Bool}) ->
   {U32.is_eq(Vi.Abs(x), 0) == False{} : Bool}:

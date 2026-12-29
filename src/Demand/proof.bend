@@ -261,7 +261,7 @@ def bfs_expand_valid(
       %ep : {Sp.Path.Valid(adj, start, goal, _) == True{} : Bool}
       rev_go_valid(rest, u, Nil{}, adj, start, goal, hp, Equal.sym(Bool, True{}, U32.is_eq(u, goal), ehit))
     case False{}:
-      +seen1 = Tr.Tree.add(Bool, seen, u, True{})
+      +seen1 = Tr.Tree.add(~Bool, seen, u, True{})
       +e1 = G.Enq.all(G.Adj.get(adj, u), Con{u, rest}, G.Enq{seen1, back})
       +hb1 = enq_all_valid(G.Adj.get(adj, u), u, rest, G.Enq{seen1, back}, adj, start, all_has_refl(G.Adj.get(adj, u)), hp, hb)
       bfs_of_enq(e1, p, adj, start, goal, more, path, hm, hb1, ih, hres)

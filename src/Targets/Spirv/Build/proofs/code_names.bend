@@ -14,8 +14,8 @@ import ../impl.bend as Sb
 # ==============================================================================
 #
 # Proves that if Fun.Funs.has(fs, s, k) == True, then Nt.Home.def{s, k} appears in
-# Sb.Bodies.homes(Sb.Funs.bodies(fs, bs), r). This connects Build/proofs/join_names.bend
-# to SPIR-V's Walk in Build/impl.bend.
+# Sb.Bodies.homes(Sb.Funs.bodies(fs, bs)). This connects Build/proofs/join_names.bend
+# to the walk (Targets/shared/walk.bend).
 
 def W32.has(w: Cd.Word32, +s: Nt.Side, +k: Fun.Name()) -> Bool:
   match w:
@@ -81,8 +81,7 @@ def words.homes.acc(ws: List<&2, Cd.Word32>, +r: List<&2, Nt.Home>, +h: Nt.Home,
     case Nil{}:
       hr
     case Con{Cd.Word32.fn{Nt.Fn.def{+s0, +k0, _}}, +rest}:
-      words.homes.acc(rest, Con{Nt.Home.def{s0, k0}, r}, h,
-        Boo.or.r(Nt.Home.is_eq(Nt.Home.def{s0, k0}, h), Bp.Homes.has(r, h), hr))
+      Boo.or.r(Nt.Home.is_eq(Nt.Home.def{s0, k0}, h), Bp.Homes.has(Sb.Words.homes(rest, r), h), words.homes.acc(rest, r, h, hr))
     case Con{Cd.Word32.fn{Nt.Fn.rt{_}}, +rest}:
       words.homes.acc(rest, r, h, hr)
     case Con{Cd.Word32.k{_}, +rest}:
@@ -91,14 +90,6 @@ def words.homes.acc(ws: List<&2, Cd.Word32>, +r: List<&2, Nt.Home>, +h: Nt.Home,
       words.homes.acc(rest, r, h, hr)
     case Con{Cd.Word32.high{_, _}, +rest}:
       words.homes.acc(rest, r, h, hr)
-
-def bodies.homes.acc(bs: List<&2, Cd.Body>, +r: List<&2, Nt.Home>, +h: Nt.Home,
-  hr: Boo.True(Bp.Homes.has(r, h))) -> Boo.True(Bp.Homes.has(Sb.Bodies.homes(bs, r), h)):
-  match bs:
-    case Nil{}:
-      hr
-    case Con{Cd.Body{_, _, _, +ws}, +rest}:
-      bodies.homes.acc(rest, Sb.Words.homes(ws, r), h, words.homes.acc(ws, r, h, hr))
 
 def words.homes.has(ws: List<&2, Cd.Word32>, +r: List<&2, Nt.Home>, +s: Nt.Side, +k: Fun.Name(),
   hw: Boo.True(Ws.has(ws, s, k))) -> Boo.True(Bp.Homes.has(Sb.Words.homes(ws, r), Nt.Home.def{s, k})):
@@ -107,10 +98,9 @@ def words.homes.has(ws: List<&2, Cd.Word32>, +r: List<&2, Nt.Home>, +s: Nt.Side,
       K.ff(Boo.True(Bp.Homes.has(r, Nt.Home.def{s, k})), hw)
     case Con{Cd.Word32.fn{Nt.Fn.def{+s0, +k0, _}}, +rest}:
       Boo.or.case(Nt.Home.is_eq(Nt.Home.def{s0, k0}, Nt.Home.def{s, k}), Ws.has(rest, s, k),
-        Boo.True(Bp.Homes.has(Sb.Words.homes(rest, Con{Nt.Home.def{s0, k0}, r}), Nt.Home.def{s, k})), hw,
-        eq => words.homes.acc(rest, Con{Nt.Home.def{s0, k0}, r}, Nt.Home.def{s, k},
-          Boo.or.l(Nt.Home.is_eq(Nt.Home.def{s0, k0}, Nt.Home.def{s, k}), Bp.Homes.has(r, Nt.Home.def{s, k}), eq)),
-        more => words.homes.has(rest, Con{Nt.Home.def{s0, k0}, r}, s, k, more))
+        Boo.True(Bool.or(Nt.Home.is_eq(Nt.Home.def{s0, k0}, Nt.Home.def{s, k}), Bp.Homes.has(Sb.Words.homes(rest, r), Nt.Home.def{s, k}))), hw,
+        eq => Boo.or.l(Nt.Home.is_eq(Nt.Home.def{s0, k0}, Nt.Home.def{s, k}), Bp.Homes.has(Sb.Words.homes(rest, r), Nt.Home.def{s, k}), eq),
+        more => Boo.or.r(Nt.Home.is_eq(Nt.Home.def{s0, k0}, Nt.Home.def{s, k}), Bp.Homes.has(Sb.Words.homes(rest, r), Nt.Home.def{s, k}), words.homes.has(rest, r, s, k, more)))
     case Con{Cd.Word32.fn{Nt.Fn.rt{_}}, +rest}:
       words.homes.has(rest, r, s, k, hw)
     case Con{Cd.Word32.k{_}, +rest}:
@@ -120,16 +110,16 @@ def words.homes.has(ws: List<&2, Cd.Word32>, +r: List<&2, Nt.Home>, +s: Nt.Side,
     case Con{Cd.Word32.high{_, _}, +rest}:
       words.homes.has(rest, r, s, k, hw)
 
-def bodies.homes.has(bs: List<&2, Cd.Body>, +r: List<&2, Nt.Home>, +s: Nt.Side, +k: Fun.Name(),
-  hb: Boo.True(Bodies.has(bs, s, k))) -> Boo.True(Bp.Homes.has(Sb.Bodies.homes(bs, r), Nt.Home.def{s, k})):
+def bodies.homes.has(bs: List<&2, Cd.Body>, +s: Nt.Side, +k: Fun.Name(),
+  hb: Boo.True(Bodies.has(bs, s, k))) -> Boo.True(Bp.Homes.has(Sb.Bodies.homes(bs), Nt.Home.def{s, k})):
   match bs:
     case Nil{}:
-      K.ff(Boo.True(Bp.Homes.has(r, Nt.Home.def{s, k})), hb)
+      K.ff(Boo.True(Bp.Homes.has(Nil{}, Nt.Home.def{s, k})), hb)
     case Con{Cd.Body{_, _, _, +ws}, +rest}:
       Boo.or.case(Ws.has(ws, s, k), Bodies.has(rest, s, k),
-        Boo.True(Bp.Homes.has(Sb.Bodies.homes(rest, Sb.Words.homes(ws, r)), Nt.Home.def{s, k})), hb,
-        h1 => bodies.homes.acc(rest, Sb.Words.homes(ws, r), Nt.Home.def{s, k}, words.homes.has(ws, r, s, k, h1)),
-        h2 => bodies.homes.has(rest, Sb.Words.homes(ws, r), s, k, h2))
+        Boo.True(Bp.Homes.has(Sb.Words.homes(ws, Sb.Bodies.homes(rest)), Nt.Home.def{s, k})), hb,
+        h1 => words.homes.has(ws, Sb.Bodies.homes(rest), s, k, h1),
+        h2 => words.homes.acc(ws, Sb.Bodies.homes(rest), Nt.Home.def{s, k}, bodies.homes.has(rest, s, k, h2)))
 
 # Instrs.words preserves W32.has
 # ------------------------------
@@ -1336,14 +1326,13 @@ def bodies.has.tail(fs: List<&2, Nt.Fun>, +bs: List<&2, Cd.Body>, +s: Nt.Side, +
     case Con{+f, +rest}:
       Boo.or.r(Body.has(Cd.Fun.body(f), s, k), Bodies.has(Sb.Funs.bodies(rest, bs), s, k), bodies.has.tail(rest, bs, s, k, hbs))
 
-# LAW: any def home named by fs appears in Bodies.homes(Funs.bodies(fs, bs), r)
-def funs.homes.has(+fs: List<&2, Nt.Fun>, +bs: List<&2, Cd.Body>, +r: List<&2, Nt.Home>, +s: Nt.Side, +k: Fun.Name(),
-  hfs: Boo.True(Fun.Funs.has(fs, s, k))) -> Boo.True(Bp.Homes.has(Sb.Bodies.homes(Sb.Funs.bodies(fs, bs), r), Nt.Home.def{s, k})):
-  bodies.homes.has(Sb.Funs.bodies(fs, bs), r, s, k, funs.bodies.has(fs, bs, s, k, hfs))
+# FACT: Bodies.homes has each home of a def that the functions fs name
+def funs.homes.has(+fs: List<&2, Nt.Fun>, +bs: List<&2, Cd.Body>, +s: Nt.Side, +k: Fun.Name(),
+  hfs: Boo.True(Fun.Funs.has(fs, s, k))) -> Boo.True(Bp.Homes.has(Sb.Bodies.homes(Sb.Funs.bodies(fs, bs)), Nt.Home.def{s, k})):
+  bodies.homes.has(Sb.Funs.bodies(fs, bs), s, k, funs.bodies.has(fs, bs, s, k, hfs))
 
-# LAW: any def home named by the tail bs appears in Bodies.homes(Funs.bodies(fs, bs), r)
-def start.homes.has(+rt: List<&2, Nt.Fun>, +st: List<&2, Nt.Fun>, +r: List<&2, Nt.Home>, +s: Nt.Side, +k: Fun.Name(),
-  hst: Boo.True(Fun.Funs.has(st, s, k))) -> Boo.True(Bp.Homes.has(Sb.Bodies.homes(Sb.Funs.bodies(rt, Sb.Funs.bodies(st, Nil{})), r), Nt.Home.def{s, k})):
-  bodies.homes.has(Sb.Funs.bodies(rt, Sb.Funs.bodies(st, Nil{})), r, s, k,
+# FACT: and each one that the functions st after the functions rt name
+def start.homes.has(+rt: List<&2, Nt.Fun>, +st: List<&2, Nt.Fun>, +s: Nt.Side, +k: Fun.Name(),
+  hst: Boo.True(Fun.Funs.has(st, s, k))) -> Boo.True(Bp.Homes.has(Sb.Bodies.homes(Sb.Funs.bodies(rt, Sb.Funs.bodies(st, Nil{}))), Nt.Home.def{s, k})):
+  bodies.homes.has(Sb.Funs.bodies(rt, Sb.Funs.bodies(st, Nil{})), s, k,
     bodies.has.tail(rt, Sb.Funs.bodies(st, Nil{}), s, k, funs.bodies.has(st, Nil{}, s, k, hst)))
-

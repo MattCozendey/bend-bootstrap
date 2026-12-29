@@ -34,7 +34,7 @@ def Scope.first() -> Scope:
 def Scope.known(s: Scope, i: U32) -> Maybe<&2, Known>:
   match s:
     case Scope{c, _, _, _, _, _, _, _, _, _, _, _}:
-      Tr.Tree.get(Known, c, i)
+      Tr.Tree.get(~Known, c, i)
 
 def Scope.d(s: Scope) -> U32:
   match s:
@@ -69,7 +69,7 @@ def Scope.sub(s: Scope) -> Bool:
 def Scope.quan(s: Scope, l: U32) -> Maybe<&2, T.Quan>:
   match s:
     case Scope{_, _, _, _, _, _, _, kq, _, _, _, _}:
-      Tr.Tree.get(T.Quan, kq, l)
+      Tr.Tree.get(~T.Quan, kq, l)
 
 def Scope.tags(s: Scope) -> List<&2, U32>:
   match s:
@@ -142,7 +142,7 @@ def Scope.blank(s: Scope, cols: T.Term) -> Scope:
 def Scope.add(s: Scope, k: Known) -> Scope:
   match s:
     case Scope{c, +d, D, cols, self, empty, sub, kq, tags, dry, again, dead}:
-      Scope{Tr.Tree.add(Known, c, d, k), U32.add(d, 1), D, cols, self, empty, sub, kq, tags, dry, again, dead}
+      Scope{Tr.Tree.add(~Known, c, d, k), U32.add(d, 1), D, cols, self, empty, sub, kq, tags, dry, again, dead}
 
 # the next variable of the source is o
 def Scope.bind(s: Scope, o: Kr.Ker, A: Maybe<&2, T.Term>, v: Maybe<&2, T.Term>) -> Scope:
@@ -154,7 +154,7 @@ def Scope.hide(s: Scope, q: Maybe<&2, T.Quan>) -> Scope:
     case Scope{c, d, D, cols, self, empty, sub, kq, tags, dry, again, dead} None{}:
       Scope{c, d, U32.add(D, 1), cols, self, empty, sub, kq, tags, dry, again, dead}
     case Scope{c, d, +D, cols, self, empty, sub, kq, tags, dry, again, dead} Some{q}:
-      Scope{c, d, U32.add(D, 1), cols, self, empty, sub, Tr.Tree.add(T.Quan, kq, D, q), tags, dry, again, dead}
+      Scope{c, d, U32.add(D, 1), cols, self, empty, sub, Tr.Tree.add(~T.Quan, kq, D, q), tags, dry, again, dead}
 
 # a binder of both
 def Scope.var(+s: Scope, A: Maybe<&2, T.Term>, q: Maybe<&2, T.Quan>) -> Scope:

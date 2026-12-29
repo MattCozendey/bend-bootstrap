@@ -203,9 +203,9 @@ def numbered.num(m: Maybe<&2, Lk.Member>, c: Bool, +v: Nat, +u: Nat, +i: U32, +h
       {==}
     case Some{Lk.Member{_, +ns}} True{}:
       %Equal.sym(Nat, u, v, K.eq.nat(u, v, ec)) : {Ob.Fns.at(Lk.Fns.set(ns, v, i), _) == i : U32}
-      Tp.tree.same(U32, ns, Key(v), i, 0)
+      Tp.tree.same(~U32, ~0, ns, Key(v), i)
     case Some{Lk.Member{_, +ns}} False{}:
-      Tp.tree.other(U32, ns, Key(v), Key(u), i, 0, key.ne(v, u, hv, hu, ec))
+      Tp.tree.other(~U32, ~0, ns, Key(v), Key(u), i, key.ne(v, u, hv, hu, ec))
 
 def same.num(c: Bool, +h: Nt.Home, +u: Nat, +v: Nat, +a: Ob.Body, +b: Ob.Body, ec: {Nat.is_eq(u, v) == c : Bool}) -> {Cmp.is_eq(Lk.Func.cmp(F.Fn(h, u, a), F.Fn(h, v, b))) == c : Bool}:
   match c:

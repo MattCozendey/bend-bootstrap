@@ -58,22 +58,22 @@ def Open.forget(b: Open, k: U32) -> Open:
     case Open.no{}:
       Open.no{}
     case Open.on{b, fed, rows, g}:
-      Open.on{b, Tr.Tree.add(Bool, fed, k, False{}), rows, g}
+      Open.on{b, Tr.Tree.add(~Bool, fed, k, False{}), rows, g}
 
 def Ses.def(+k: U32, d: Dfn, v: Ses) -> Ses:
   match v:
     case Ses{ds, os, b}:
-      Ses{Tr.Tree.add(Dfn, ds, k, d), os, Open.forget(b, k)}
+      Ses{Tr.Tree.add(~Dfn, ds, k, d), os, Open.forget(b, k)}
 
 def Ses.own(k: U32, o: Own, v: Ses) -> Ses:
   match v:
     case Ses{ds, os, b}:
-      Ses{ds, Tr.Tree.add(Own, os, k, o), b}
+      Ses{ds, Tr.Tree.add(~Own, os, k, o), b}
 
 def Ses.owned(+k: U32, v: Ses) -> Ses & Maybe<&2, Own>:
   match v:
     case Ses{ds, +os, b}:
-      (Ses{ds, os, b}, Tr.Tree.get(Own, os, k))
+      (Ses{ds, os, b}, Tr.Tree.get(~Own, os, k))
 
 # Names
 # -----
@@ -104,13 +104,13 @@ def Bld.known(m: Maybe<&2, U32>, s: S.St, nk: Tr.Tree<Maybe<&2, U32>>, kn: Tr.Tr
     case Some{i}:
       (Bld{s, nk, kn, next}, i)
     case None{}:
-      (Bld{s, Tr.Tree.add(U32, nk, k, next), Tr.Tree.add(U32, kn, next, k), U32.inc(next)}, next)
+      (Bld{s, Tr.Tree.add(~U32, nk, k, next), Tr.Tree.add(~U32, kn, next, k), U32.inc(next)}, next)
 
 # the number of the name k in the store
 def Bld.name(b: Bld, +k: U32) -> Bld & U32:
   match b:
     case Bld{s, +nk, kn, next}:
-      Bld.known(Tr.Tree.get(U32, nk, k), s, nk, kn, next, k)
+      Bld.known(Tr.Tree.get(~U32, nk, k), s, nk, kn, next, k)
 
 def Bld.names(ks: List<&2, U32>, b: Bld) -> Bld:
   match ks:
@@ -157,23 +157,23 @@ def Ker.put(t: Kr.Ker, +e: Tr.Tree<Maybe<&2, U32>>, +d: U32, b: Bld) -> Bld & U3
     case Kr.Ker.use{_, x}:
       Ker.put(x, e, d, b)
     case Kr.Ker.var{+l}:
-      (b, Level.ref(Tr.Tree.get(U32, e, l), l, d))
+      (b, Level.ref(Tr.Tree.get(~U32, e, l), l, d))
     case Kr.Ker.ref{k}:
       Bld.then(Bld.name(b, k), i => b => (b, S.Ref.ref(i)))
     case Kr.Ker.ann{x, A}:
       Bld.then(Ker.put(x, e, d, b), x => b => Bld.then(Ker.put(A, e, d, b), A => b => Bld.mk(b, s => S.Mk.two(s, S.K.ANN(), 0, x, A, 0))))
     case Kr.Ker.let{q, l, v, f}:
-      Bld.then(Ker.put(v, e, d, b), v => b => Bld.then(Ker.put(f, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), b), f => b => Bld.mk(b, s => S.Mk.two(s, 6, Quan.num(q), v, f, 1))))
+      Bld.then(Ker.put(v, e, d, b), v => b => Bld.then(Ker.put(f, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1), b), f => b => Bld.mk(b, s => S.Mk.two(s, 6, Quan.num(q), v, f, 1))))
     case Kr.Ker.typ{q}:
       Bld.then(Ker.put(q, e, d, b), q => b => Bld.mk(b, s => S.Mk.one(s, S.K.TYP(), 0, q, 0)))
     case Kr.Ker.min{x, y}:
       Bld.then(Ker.put(x, e, d, b), x => b => Bld.then(Ker.put(y, e, d, b), y => b => Bld.mk(b, s => S.Mk.two(s, S.K.MIN(), 0, x, y, 0))))
     case Kr.Ker.all{q, l, A, B}:
-      Bld.then(Ker.put(A, e, d, b), A => b => Bld.then(Ker.put(B, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), b), +B => b => Bld.mk(b, s => S.Mk.two(s, S.K.ALL(), R.Bound.mask(Quan.num(q), B), A, B, 1))))
+      Bld.then(Ker.put(A, e, d, b), A => b => Bld.then(Ker.put(B, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1), b), +B => b => Bld.mk(b, s => S.Mk.two(s, S.K.ALL(), R.Bound.mask(Quan.num(q), B), A, B, 1))))
     case Kr.Ker.sig{q, l, A, B}:
-      Bld.then(Ker.put(A, e, d, b), A => b => Bld.then(Ker.put(B, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), b), +B => b => Bld.mk(b, s => S.Mk.two(s, S.K.SIG(), R.Bound.mask(Quan.num(q), B), A, B, 1))))
+      Bld.then(Ker.put(A, e, d, b), A => b => Bld.then(Ker.put(B, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1), b), +B => b => Bld.mk(b, s => S.Mk.two(s, S.K.SIG(), R.Bound.mask(Quan.num(q), B), A, B, 1))))
     case Kr.Ker.lam{q, l, f}:
-      Bld.then(Ker.put(f, Tr.Tree.add(U32, e, l, d), U32.add(d, 1), b), f => b => Bld.mk(b, s => S.Mk.one(s, S.K.LAM(), Quan.num(q), f, 1)))
+      Bld.then(Ker.put(f, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1), b), f => b => Bld.mk(b, s => S.Mk.one(s, S.K.LAM(), Quan.num(q), f, 1)))
     case Kr.Ker.app{q, f, x}:
       Bld.then(Ker.put(f, e, d, b), f => b => Bld.then(Ker.put(x, e, d, b), x => b => Bld.mk(b, s => S.Mk.app(s, Quan.num(q), f, x))))
     case Kr.Ker.tup{q, x, y}:
@@ -193,7 +193,7 @@ def Ker.put(t: Kr.Ker, +e: Tr.Tree<Maybe<&2, U32>>, +d: U32, b: Bld) -> Bld & U3
     case Kr.Ker.rfl{}:
       (b, S.RFL())
     case Kr.Ker.rwt{v, +l, P, f}:
-      Bld.then(Ker.put(v, e, d, b), v => b => Bld.then(Ker.put(P, Tr.Tree.add(U32, Tr.Tree.add(U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2), b),
+      Bld.then(Ker.put(v, e, d, b), v => b => Bld.then(Ker.put(P, Tr.Tree.add(~U32, Tr.Tree.add(~U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2), b),
         P => b => Bld.then(Ker.put(f, e, d, b), f => b => Bld.mk(b, s => S.Mk.three(s, S.K.RWT(), v, P, f, 2)))))
 
 # Defs
@@ -227,7 +227,7 @@ def Quan.at(m: U32) -> T.Quan:
   Bool.pick(T.Quan, U32.is_zero(q), T.Q0{}, Bool.pick(T.Quan, U32.is_eq(q, 1), T.Q1{}, T.Q2{}))
 
 def Name.get(kn: Tr.Tree<Maybe<&2, U32>>, k: U32) -> U32:
-  Maybe.default(&2, U32, Tr.Tree.get(U32, kn, k), X.K.none)
+  Maybe.default(&2, U32, Tr.Tree.get(~U32, kn, k), X.K.none)
 
 def Level.get(vs: List<&2, U32>, i: Nat) -> U32:
   match vs i:
@@ -504,7 +504,7 @@ type Fed is Type:
 def Fed.put(m: Maybe<&2, Dfn>, +k: U32, f: Fed) -> Fed:
   match m f:
     case Some{d} Fed{b, fed, _}:
-      Fed{Dfn.put(k, d, b), Tr.Tree.add(Bool, fed, k, True{}), True{}}
+      Fed{Dfn.put(k, d, b), Tr.Tree.add(~Bool, fed, k, True{}), True{}}
     case None{} f:
       f
 
@@ -513,14 +513,14 @@ def Fed.if(old: Bool, +k: U32, ds: Tr.Tree<Maybe<&2, Dfn>>, f: Fed) -> Fed:
     case True{}:
       f
     case False{}:
-      Fed.put(Tr.Tree.get(Dfn, ds, k), k, f)
+      Fed.put(Tr.Tree.get(~Dfn, ds, k), k, f)
 
 def Fed.go(ks: List<&2, U32>, +ds: Tr.Tree<Maybe<&2, Dfn>>, f: Fed) -> Fed:
   match ks f:
     case Nil{} f:
       f
     case Con{+k, r} Fed{b, +fed, more}:
-      Fed.go(r, ds, Fed.if(Maybe.default(&2, Bool, Tr.Tree.get(Bool, fed, k), False{}), k, ds, Fed{b, fed, more}))
+      Fed.go(r, ds, Fed.if(Maybe.default(&2, Bool, Tr.Tree.get(~Bool, fed, k), False{}), k, ds, Fed{b, fed, more}))
 
 def Bld.room(b: Bld, rows: U32) -> Bld:
   match b:

@@ -11,7 +11,7 @@ import ../../Shared/proofs/order_inc.bend as Oi
 # Exact enumeration of all reachable entries in a finite the tables of src/Shared/tree.bend
 # ============================================================
 #
-# Tab.entries lists every (k, v) entry reachable by Tr.Tree.get(t, k) == Some{v}, allowing any
+# Tab.entries lists every (k, v) entry reachable by Tr.Tree.get(~t, k) == Some{v}, allowing any
 # linear universal hypothesis over the tables of src/Shared/tree.bend to be reified into an unrestricted Data equality.
 
 type Entry<-V: Data> is Data:
@@ -275,9 +275,9 @@ def path.cons.eq(+b: Bool, +p: List<&2, Bool>, +m: U32, +k: U32, +kr: U32,
 def tab.entries.in.if(-V: Data, z: Bool, o: Bool, +mv: Maybe<&2, V>, +l: Tr.Tree<Maybe<&2, V>>, +r: Tr.Tree<Maybe<&2, V>>, +p: List<&2, Bool>, +k: U32, +kr: U32, +v: V,
   ez: {U32.is_zero(k) == z : Bool}, eo: {U32.is_eq(U32.and(U32.sub(k, 1), 1), 1) == o : Bool},
   +hpk: {Path.key(p, k) == Some{kr} : Maybe<&2, U32>},
-  +hget: {Tr.Tree.if(Maybe<&2, V>, z, o, u => mv, u => Tr.Tree.get(V, l, U32.shr(U32.sub(k, 1))), u => Tr.Tree.get(V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>},
-  ihl: @+m: U32 -> @+pm: {Path.key(Con{False{}, p}, m) == Some{kr} : Maybe<&2, U32>} -> @+gm: {Tr.Tree.get(V, l, m) == Some{v} : Maybe<&2, V>} -> In(Entry<V>, Entry{kr, v}, Tab.entries(V, l, Con{False{}, p})),
-  ihr: @+m: U32 -> @+pm: {Path.key(Con{True{}, p}, m) == Some{kr} : Maybe<&2, U32>} -> @+gm: {Tr.Tree.get(V, r, m) == Some{v} : Maybe<&2, V>} -> In(Entry<V>, Entry{kr, v}, Tab.entries(V, r, Con{True{}, p})))
+  +hget: {Tr.Tree.if(Maybe<&2, V>, z, o, u => mv, u => Tr.Tree.get(~V, l, U32.shr(U32.sub(k, 1))), u => Tr.Tree.get(~V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>},
+  ihl: @+m: U32 -> @+pm: {Path.key(Con{False{}, p}, m) == Some{kr} : Maybe<&2, U32>} -> @+gm: {Tr.Tree.get(~V, l, m) == Some{v} : Maybe<&2, V>} -> In(Entry<V>, Entry{kr, v}, Tab.entries(V, l, Con{False{}, p})),
+  ihr: @+m: U32 -> @+pm: {Path.key(Con{True{}, p}, m) == Some{kr} : Maybe<&2, U32>} -> @+gm: {Tr.Tree.get(~V, r, m) == Some{v} : Maybe<&2, V>} -> In(Entry<V>, Entry{kr, v}, Tab.entries(V, r, Con{True{}, p})))
   -> In(Entry<V>, Entry{kr, v}, Tab.entries(V, Tr.Tree.node{mv, l, r}, p)):
   match z o:
     case True{} _:
@@ -305,7 +305,7 @@ def tab.entries.in.if(-V: Data, z: Bool, o: Bool, +mv: Maybe<&2, V>, +l: Tr.Tree
 
 def tab.entries.in.go(-V: Data, t: Tr.Tree<Maybe<&2, V>>, +p: List<&2, Bool>, +k: U32, +kr: U32, +v: V,
   +hpk: {Path.key(p, k) == Some{kr} : Maybe<&2, U32>},
-  +hget: {Tr.Tree.get(V, t, k) == Some{v} : Maybe<&2, V>})
+  +hget: {Tr.Tree.get(~V, t, k) == Some{v} : Maybe<&2, V>})
   -> In(Entry<V>, Entry{kr, v}, Tab.entries(V, t, p)):
   match t:
     case Tr.Tree.none{}:
@@ -316,7 +316,7 @@ def tab.entries.in.go(-V: Data, t: Tr.Tree<Maybe<&2, V>>, +p: List<&2, Bool>, +k
         +m => +pm => +gm => tab.entries.in.go(V, r, Con{True{}, p}, m, kr, v, pm, gm))
 
 def tab.entries.in(-V: Data, t: Tr.Tree<Maybe<&2, V>>, +k: U32, +v: V,
-  +hget: {Tr.Tree.get(V, t, k) == Some{v} : Maybe<&2, V>})
+  +hget: {Tr.Tree.get(~V, t, k) == Some{v} : Maybe<&2, V>})
   -> In(Entry<V>, Entry{k, v}, Tab.entries(V, t, Nil{})):
   tab.entries.in.go(V, t, Nil{}, k, k, v, {==}, hget)
 
@@ -324,7 +324,7 @@ def tab.entries.in(-V: Data, t: Tr.Tree<Maybe<&2, V>>, +k: U32, +v: V,
 # ---------------------------------------------------------------------
 
 def Hit(-V: Data, t: Tr.Tree<Maybe<&2, V>>, +p: List<&2, Bool>, +kr: U32, +v: V) -> Data:
-  Sigma<&2, &2, U32, +k => Both<{Path.key(p, k) == Some{kr} : Maybe<&2, U32>}, {Tr.Tree.get(V, t, k) == Some{v} : Maybe<&2, V>}>>
+  Sigma<&2, &2, U32, +k => Both<{Path.key(p, k) == Some{kr} : Maybe<&2, U32>}, {Tr.Tree.get(~V, t, k) == Some{v} : Maybe<&2, V>}>>
 
 def maybe.entry.out(-V: Data, mv: Maybe<&2, V>, mk: Maybe<&2, U32>, +l: Tr.Tree<Maybe<&2, V>>, +r: Tr.Tree<Maybe<&2, V>>, +p: List<&2, Bool>, +kr: U32, +v: V,
   emk: {Path.key(p, 0) == mk : Maybe<&2, U32>},
@@ -356,27 +356,27 @@ def path.cons.some(mu: Maybe<&2, U32>, +b: Bool, +p: List<&2, Bool>, +m: U32, +k
 
 def hit.lift.go(-V: Data, b: Bool, +mv: Maybe<&2, V>, +l: Tr.Tree<Maybe<&2, V>>, +r: Tr.Tree<Maybe<&2, V>>, +p: List<&2, Bool>, +m: U32, +k: U32, +kr: U32, +v: V,
   hpk: {Path.key(p, k) == Some{kr} : Maybe<&2, U32>},
-  hgm: {Tr.Tree.get(V, Bool.pick(Tr.Tree<Maybe<&2, V>>, b, r, l), m) == Some{v} : Maybe<&2, V>},
+  hgm: {Tr.Tree.get(~V, Bool.pick(Tr.Tree<Maybe<&2, V>>, b, r, l), m) == Some{v} : Maybe<&2, V>},
   inv: {U32.is_zero(k) == False{} : Bool} & ({U32.is_eq(U32.and(U32.sub(k, 1), 1), 1) == b : Bool} & {U32.shr(U32.sub(k, 1)) == m : U32}))
   -> Hit(V, Tr.Tree.node{mv, l, r}, p, kr, v):
   match b:
     case False{}:
       (hz, (ho, hshr)) = inv
-      +hg : {Tr.Tree.get(V, Tr.Tree.node{mv, l, r}, k) == Some{v} : Maybe<&2, V>} =
-        (%Equal.sym(Bool, U32.is_zero(k), False{}, hz) : {Tr.Tree.if(Maybe<&2, V>, _, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), u => mv, u => Tr.Tree.get(V, l, U32.shr(U32.sub(k, 1))), u => Tr.Tree.get(V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
-         %Equal.sym(Bool, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), False{}, ho) : {Tr.Tree.if(Maybe<&2, V>, False{}, _, u => mv, u => Tr.Tree.get(V, l, U32.shr(U32.sub(k, 1))), u => Tr.Tree.get(V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
-         %Equal.sym(U32, U32.shr(U32.sub(k, 1)), m, hshr) : {Tr.Tree.get(V, l, _) == Some{v} : Maybe<&2, V>}; hgm)
+      +hg : {Tr.Tree.get(~V, Tr.Tree.node{mv, l, r}, k) == Some{v} : Maybe<&2, V>} =
+        (%Equal.sym(Bool, U32.is_zero(k), False{}, hz) : {Tr.Tree.if(Maybe<&2, V>, _, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), u => mv, u => Tr.Tree.get(~V, l, U32.shr(U32.sub(k, 1))), u => Tr.Tree.get(~V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
+         %Equal.sym(Bool, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), False{}, ho) : {Tr.Tree.if(Maybe<&2, V>, False{}, _, u => mv, u => Tr.Tree.get(~V, l, U32.shr(U32.sub(k, 1))), u => Tr.Tree.get(~V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
+         %Equal.sym(U32, U32.shr(U32.sub(k, 1)), m, hshr) : {Tr.Tree.get(~V, l, _) == Some{v} : Maybe<&2, V>}; hgm)
       (k, Both{hpk, hg})
     case True{}:
       (hz, (ho, hshr)) = inv
-      +hg : {Tr.Tree.get(V, Tr.Tree.node{mv, l, r}, k) == Some{v} : Maybe<&2, V>} =
-        (%Equal.sym(Bool, U32.is_zero(k), False{}, hz) : {Tr.Tree.if(Maybe<&2, V>, _, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), u => mv, u => Tr.Tree.get(V, l, U32.shr(U32.sub(k, 1))), u => Tr.Tree.get(V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
-         %Equal.sym(Bool, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), True{}, ho) : {Tr.Tree.if(Maybe<&2, V>, False{}, _, u => mv, u => Tr.Tree.get(V, l, U32.shr(U32.sub(k, 1))), u => Tr.Tree.get(V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
-         %Equal.sym(U32, U32.shr(U32.sub(k, 1)), m, hshr) : {Tr.Tree.get(V, r, _) == Some{v} : Maybe<&2, V>}; hgm)
+      +hg : {Tr.Tree.get(~V, Tr.Tree.node{mv, l, r}, k) == Some{v} : Maybe<&2, V>} =
+        (%Equal.sym(Bool, U32.is_zero(k), False{}, hz) : {Tr.Tree.if(Maybe<&2, V>, _, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), u => mv, u => Tr.Tree.get(~V, l, U32.shr(U32.sub(k, 1))), u => Tr.Tree.get(~V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
+         %Equal.sym(Bool, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), True{}, ho) : {Tr.Tree.if(Maybe<&2, V>, False{}, _, u => mv, u => Tr.Tree.get(~V, l, U32.shr(U32.sub(k, 1))), u => Tr.Tree.get(~V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
+         %Equal.sym(U32, U32.shr(U32.sub(k, 1)), m, hshr) : {Tr.Tree.get(~V, r, _) == Some{v} : Maybe<&2, V>}; hgm)
       (k, Both{hpk, hg})
 
 def hit.lift.k(-V: Data, +b: Bool, +mv: Maybe<&2, V>, +l: Tr.Tree<Maybe<&2, V>>, +r: Tr.Tree<Maybe<&2, V>>, +p: List<&2, Bool>, +m: U32, +kr: U32, +v: V,
-  hgm: {Tr.Tree.get(V, Bool.pick(Tr.Tree<Maybe<&2, V>>, b, r, l), m) == Some{v} : Maybe<&2, V>},
+  hgm: {Tr.Tree.get(~V, Bool.pick(Tr.Tree<Maybe<&2, V>>, b, r, l), m) == Some{v} : Maybe<&2, V>},
   uk: Sigma<&2, &2, U32, +k => Both<{u32.unstep(b, m) == Some{k} : Maybe<&2, U32>}, {Path.key(p, k) == Some{kr} : Maybe<&2, U32>}>>)
   -> Hit(V, Tr.Tree.node{mv, l, r}, p, kr, v):
   (+k, Both{hu, hpk}) = uk
@@ -426,13 +426,13 @@ def tab.entries.out.go(-V: Data, t: Tr.Tree<Maybe<&2, V>>, +p: List<&2, Bool>, +
         hr => tab.entries.out.go(V, r, Con{True{}, p}, kr, v, hr))
 
 def tab.entries.out.fin(-V: Data, t: Tr.Tree<Maybe<&2, V>>, +k: U32, +v: V, h: Hit(V, t, Nil{}, k, v))
-  -> {Tr.Tree.get(V, t, k) == Some{v} : Maybe<&2, V>}:
+  -> {Tr.Tree.get(~V, t, k) == Some{v} : Maybe<&2, V>}:
   (+k0, Both{hpk, hget}) = h
   +ek = some_inj(U32, k0, k, hpk)
-  %ek : {Tr.Tree.get(V, t, _) == Some{v} : Maybe<&2, V>}
+  %ek : {Tr.Tree.get(~V, t, _) == Some{v} : Maybe<&2, V>}
   hget
 
 def tab.entries.out(-V: Data, +t: Tr.Tree<Maybe<&2, V>>, +k: U32, +v: V,
   hin: In(Entry<V>, Entry{k, v}, Tab.entries(V, t, Nil{})))
-  -> {Tr.Tree.get(V, t, k) == Some{v} : Maybe<&2, V>}:
+  -> {Tr.Tree.get(~V, t, k) == Some{v} : Maybe<&2, V>}:
   tab.entries.out.fin(V, t, k, v, tab.entries.out.go(V, t, Nil{}, k, v, hin))

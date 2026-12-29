@@ -570,7 +570,7 @@ def World.over(w: S.World, over: Bool) -> S.World:
 def Names.retext.at(i: Maybe<&2, U32>, t: X.Bytes, ns: X.Names) -> X.Names:
   match i ns:
     case Some{i} X.Names{ids, txs, ks, n}:
-      X.Names{ids, Tr.Tree.add(X.Bytes, txs, i, t), ks, n}
+      X.Names{ids, Tr.Tree.add(~X.Bytes, txs, i, t), ks, n}
     case None{} ns:
       ns
 
@@ -582,7 +582,7 @@ def Names.retext(+ns: X.Names, k: X.Bytes, t: X.Bytes) -> X.Names:
 def Names.take(ns: X.Names, i: U32, +k: X.Bytes, t: X.Bytes) -> X.Names & U32:
   match ns:
     case X.Names{ids, txs, ks, +n}:
-      (X.Names{Nm.Trie.set(U32, k, Some{n}, ids), Tr.Tree.add(X.Bytes, Tr.Tree.add(X.Bytes, txs, i, t), n, k), ks, U32.add(n, 1)}, n)
+      (X.Names{Nm.Trie.set(U32, k, Some{n}, ids), Tr.Tree.add(~X.Bytes, Tr.Tree.add(~X.Bytes, txs, i, t), n, k), ks, U32.add(n, 1)}, n)
 
 # the constructors of Live go out without "Live."
 def Names.bare(ks: +List<String>, +ns: X.Names) -> X.Names:

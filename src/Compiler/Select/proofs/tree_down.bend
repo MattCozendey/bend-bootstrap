@@ -189,22 +189,10 @@ def Below(e: Nat, +x: Ss.Fix) -> Type:
       @+j: Jb.Job -> Jb.Ok(x, j) -> {Jb.J.e(j) == p : Nat} -> Jb.Go(x, j)
 
 def plug.side(b: Bool, +a: Fl.Val, +c: Fl.Val, +d: Bool, +ps: List<&2, Tup.Step>, r: Maybe<&2, Fl.Val>) -> {Tup.Plug.maybe(ps, Fl.Pick.val(b, Lk.Fst(a, c, r), Lk.Snd(a, c, r))) == Tup.Plug.maybe(Con{Tup.Step{b, d, Tk.Side(Not(b), a, c)}, ps}, r) : Maybe<&2, Fl.Val>}:
-  match b r:
-    case True{} Some{_}:
-      {==}
-    case True{} None{}:
-      {==}
-    case False{} Some{_}:
-      {==}
-    case False{} None{}:
-      {==}
+  {==}
 
 def write.pick(b: Bool, +a: Fl.Val, +c: Fl.Val, +i: Nat, +m: Nat, +y: Fl.Val) -> {Fl.Pick.val(b, Lk.Fst(a, c, Fl.Val.write(a, m, i, y)), Lk.Snd(a, c, Fl.Val.write(c, m, Nat.sub(i, m), y))) == Fl.Pick.val(b, Lk.Fst(a, c, Fl.Val.write(Tk.Side(b, a, c), m, Ta.Place(b, i, m), y)), Lk.Snd(a, c, Fl.Val.write(Tk.Side(b, a, c), m, Ta.Place(b, i, m), y))) : Maybe<&2, Fl.Val>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def write.side(+b: Bool, +a: Fl.Val, +c: Fl.Val, +n: Nat, +i: Nat, +y: Fl.Val, +e1: {Fl.Half.is(n, Nt.Nat.half(n)) == True{} : Bool}, +e: {Nat.is_lt(i, Nt.Nat.half(n)) == b : Bool}) ->
   {Fl.Val.write(W.Node(a, c), n, i, y) == Fl.Pick.val(b, Lk.Fst(a, c, Fl.Val.write(Tk.Side(b, a, c), Nt.Nat.half(n), Ta.Place(b, i, Nt.Nat.half(n)), y)), Lk.Snd(a, c, Fl.Val.write(Tk.Side(b, a, c), Nt.Nat.half(n), Ta.Place(b, i, Nt.Nat.half(n)), y))) : Maybe<&2, Fl.Val>}:
@@ -244,32 +232,16 @@ def half.ok(+x: Ss.Fix, +j: Jb.Job, +ok: Jb.Ok(x, j), +b: Bool, +a: Fl.Val, +c: 
         Sh.room.after(2n, h, k, after, Jb.Room(e, 2n+r), Jb.room.le(h, Nat.add(2n, Jb.Room(e, 2n+r)), Jb.J.room(j), room.half(Jb.J.e(j), e, r, ee), Jb.ok.room(x, j, ok)))))))))))))))
 
 def at2.n(c: Bool, +j: Jb.Job, +z: Nt.Wd, +p: Nt.Wd) -> {Nt.Wds.get(At2(j, c, z, p), Lo(c)) == Some{Tn.Wn(Nt.Nat.half(Jb.J.n(j)))} : Maybe<&2, Nt.Wd>}:
-  match c:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def at2.i(c: Bool, +j: Jb.Job, +z: Nt.Wd, +p: Nt.Wd) -> {Nt.Wds.get(At2(j, c, z, p), 2n) == Some{Tn.Wn(Jb.J.i(j))} : Maybe<&2, Nt.Wd>}:
-  match c:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def at2.u(c: Bool, +j: Jb.Job, +z: Nt.Wd, +p: Nt.Wd) -> {Nt.Wds.get(At2(j, c, z, p), 3n) == Some{Jb.J.u(j)} : Maybe<&2, Nt.Wd>}:
-  match c:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def at2.p(c: Bool, +j: Jb.Job, +z: Nt.Wd, +p: Nt.Wd) -> {Nt.Wds.get(At2(j, c, z, p), 1n+Lo(c)) == Some{p} : Maybe<&2, Nt.Wd>}:
-  match c:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def num.is(b: Bool, +c: Bool, +j: Jb.Job, +z: Nt.Wd, +p: Nt.Wd, +k: Ss.Here, +eb: {Nat.is_lt(Jb.J.i(j), Nt.Nat.half(Jb.J.n(j))) == b : Bool}) -> Tk.Exp.is(k, Num(b, Lo(c)), At2(j, c, z, p), Tn.Wn(Ta.Place(b, Jb.J.i(j), Nt.Nat.half(Jb.J.n(j))))):
   match b:
@@ -303,46 +275,22 @@ def side.go(+x: Ss.Fix, +j: Jb.Job, +ok: Jb.Ok(x, j), +b: Bool, +a: Fl.Val, +c: 
         half.gives(x, j, b, a, c, d, wa, p, e, q1, k, Ss.Helper.run(x, q1, Rt.Rt.tree.down(), Jb.Args(s), k), ev, ee, e1, eb, after, ih(s)(half.ok(x, j, ok, b, a, c, fa, fo, d, wa, p, e, q1, k, ee, eq, live, after, ha, hp))({==})))
 
 def step.shape(b: Bool, +o: Nt.Wd, +p: Nt.Wd) -> Hp.Cell.shape(Tup.Step.cell(b), [o, p]):
-  match b:
-    case True{}:
-      ({==}, ({==}, {==}))
-    case False{}:
-      ({==}, ({==}, {==}))
+  ({==}, ({==}, {==}))
 
 def at1.p(c: Bool, +j: Jb.Job, +z: Nt.Wd) -> {Nt.Wds.get(At1(j, c, z), 4n) == Some{Jb.J.p(j)} : Maybe<&2, Nt.Wd>}:
-  match c:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def at1.i(c: Bool, +j: Jb.Job, +z: Nt.Wd) -> {Nt.Wds.get(At1(j, c, z), 2n) == Some{Tn.Wn(Jb.J.i(j))} : Maybe<&2, Nt.Wd>}:
-  match c:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def at1.m(c: Bool, +j: Jb.Job, +z: Nt.Wd) -> {Nt.Wds.get(At1(j, c, z), 1n) == Some{Tn.Wn(Jb.J.n(j))} : Maybe<&2, Nt.Wd>}:
-  match c:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def at1.n(c: Bool, +j: Jb.Job, +z: Nt.Wd) -> {Nt.Wds.get(At1(j, c, z), Lo(c)) == Some{Tn.Wn(Nt.Nat.half(Jb.J.n(j)))} : Maybe<&2, Nt.Wd>}:
-  match c:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def at0.n(c: Bool, +j: Jb.Job, +z: Nt.Wd) -> {Nt.Wds.get(At(j, c, z), 1n) == Some{Tn.Wn(Jb.J.n(j))} : Maybe<&2, Nt.Wd>}:
-  match c:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 # the expression ep gives the half b, also after a new cell
 def Later(+x: Ss.Fix, +j: Jb.Job, +t: Bool, +z: Nt.Wd, +ep: Nt.Exp, +v: Fl.Val) -> Type:
@@ -405,11 +353,7 @@ def halves.now(t: Bool, +x: Ss.Fix, +j: Jb.Job, +ok: Jb.Ok(x, j), +z: Nt.Wd, +ex
 
 def push.pick(b: Bool, +x: Ss.Fix, +j: Jb.Job, +l: Nat, +ex: Nt.Exp, +ey: Nt.Exp, +ls: List<&2, Nt.Wd>, g: Jb.Want(x, j, Tk.Run(x, Jb.J.q(j), Side.code(b, l, Pick.exp(b, ex, ey), Pick.exp(Not(b), ex, ey)), ls, Jb.J.h(j)))) ->
   Jb.Want(x, j, Tk.Run(x, Jb.J.q(j), Sr.Pick(b, Side.code(True{}, l, ex, ey), Side.code(False{}, l, ey, ex)), ls, Jb.J.h(j))):
-  match b:
-    case True{}:
-      g
-    case False{}:
-      g
+  g
 
 # the code after the half of n
 def push(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +a: Fl.Val, +c: Fl.Val, +good: Ss.T(Re.Val.is_good(W.Node(a, c), Re.Place.value{})), +ev: {Jb.J.v(j) == W.Node(a, c) : Fl.Val}, +e1: {Fl.Half.is(Jb.J.n(j), Nt.Nat.half(Jb.J.n(j))) == True{} : Bool}, +t: Bool, +z: Nt.Wd, +ex: Nt.Exp, +ey: Nt.Exp, one: Halves(x, j, ex, ey, a, c), two: Halves(x, j, ex, ey, a, c), +e: Nat, +ee: {Jb.J.e(j) == 1n+e : Nat}, ih: Below(1n+e, x)) ->
@@ -450,18 +394,10 @@ def node(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +a: Fl
 # -----------------------------------------
 
 def cell.halves(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +a: Fl.Val, +c: Fl.Val, +ev: {Jb.J.v(j) == W.Node(a, c) : Fl.Val}, +deep: Tv.Deep(Jb.J.w(j)), b: Bool, +more: List<&2, Nt.Wd>, +k: Ss.Here, +live: Ss.Here.live(x, k), +after: Ss.Here.after(2n, Jb.J.h(j), k)) -> Tk.Part(k, Pick.exp(b, Nt.Exp.load{Rt.L(0n), 0n}, Nt.Exp.load{Rt.L(0n), 1n}), Con{Jb.J.w(j), more}, Tk.Side(b, a, c)):
-  match b:
-    case True{}:
-      Tk.node.part(True{}, x, fine, k, live, a, c, Jb.J.w(j), deep, (%ev : Ss.Here.holds(k, Re.Tree.of(_), Jb.J.w(j)); Sh.keep(2n, Jb.J.h(j), k, after, Re.Tree.of(Jb.J.v(j)), Jb.J.w(j), Jb.ok.v(x, j, ok))), Rt.L(0n), Con{Jb.J.w(j), more}, Tk.loc(k, 0n, Con{Jb.J.w(j), more}, Jb.J.w(j), {==}))
-    case False{}:
-      Tk.node.part(False{}, x, fine, k, live, a, c, Jb.J.w(j), deep, (%ev : Ss.Here.holds(k, Re.Tree.of(_), Jb.J.w(j)); Sh.keep(2n, Jb.J.h(j), k, after, Re.Tree.of(Jb.J.v(j)), Jb.J.w(j), Jb.ok.v(x, j, ok))), Rt.L(0n), Con{Jb.J.w(j), more}, Tk.loc(k, 0n, Con{Jb.J.w(j), more}, Jb.J.w(j), {==}))
+  Tk.node.part(b, x, fine, k, live, a, c, Jb.J.w(j), deep, (%ev : Ss.Here.holds(k, Re.Tree.of(_), Jb.J.w(j)); Sh.keep(2n, Jb.J.h(j), k, after, Re.Tree.of(Jb.J.v(j)), Jb.J.w(j), Jb.ok.v(x, j, ok))), Rt.L(0n), Con{Jb.J.w(j), more}, Tk.loc(k, 0n, Con{Jb.J.w(j), more}, Jb.J.w(j), {==}))
 
 def flat.exp(b: Bool, k: Ss.Here, +p: Nat, +s: Nat, +n: Nat, +uw: Bool, +more: List<&2, Nt.Wd>, +y: Nt.Wd, g: Tk.Exp.is(k, Sl.Exp.half(0n, b), Con{Nt.Wd.arr{p, s, n, uw}, more}, y)) -> Tk.Exp.is(k, Pick.exp(b, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))), Con{Nt.Wd.arr{p, s, n, uw}, more}, y):
-  match b k:
-    case True{} Ss.Here{_, _, _, _, _}:
-      g
-    case False{} Ss.Here{_, _, _, _, _}:
-      g
+  g
 
 def flat.part(+b: Bool, +k: Ss.Here, +p: Nat, +s: Nat, +n: Nat, +uw: Bool, +more: List<&2, Nt.Wd>, +v: Fl.Val, part: Tk.Part(k, Sl.Exp.half(0n, b), Con{Nt.Wd.arr{p, s, n, uw}, more}, v)) -> Tk.Part(k, Pick.exp(b, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))), Con{Nt.Wd.arr{p, s, n, uw}, more}, v):
   (+y, (g, holds)) = part
@@ -483,11 +419,7 @@ def pos.one(e: Nat, +n: Nat, +f: {N.fits(e, n) == True{} : Bool}, +en: {n == 1n 
       pos.of(1n+p, p, {==})
 
 def twice.one(m: Nat) -> {Nat.is_eq(Nat.double(m), 1n) == False{} : Bool}:
-  match m:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      {==}
+  {==}
 
 def leaf.at(t: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +z: Nt.Wd, +pos: Gc.Le(1n, Jb.J.e(j)), +e: {Jb.J.write(j) == Some{W.Leaf(Jb.J.y(j))} : Maybe<&2, Fl.Val>}) -> Jb.Want(x, j, Tk.Run(x, Jb.J.q(j), Rt.Tree.leaf(Lo(t)), At(j, t, z), Jb.J.h(j))):
   match t:

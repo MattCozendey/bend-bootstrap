@@ -174,7 +174,7 @@ def St.tt(s: St) -> Tr.Tree<Maybe<&2, U32>>:
 def St.with_tt(s: St, k: U32, j: U32) -> St:
   match s:
     case St{h, bk, ns, now, model, said, em, tt}:
-      St{h, bk, ns, now, model, said, em, Tr.Tree.add(U32, tt, k, j)}
+      St{h, bk, ns, now, model, said, em, Tr.Tree.add(~U32, tt, k, j)}
 
 def St.with_heap(s: St, h: H.Heap) -> St:
   match s:

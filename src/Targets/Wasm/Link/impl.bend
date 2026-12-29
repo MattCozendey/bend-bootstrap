@@ -954,7 +954,7 @@ def Pages.parts(d: Nat, t: Pages, +a: U32, +y: Layout, r: List<&2, Part>) -> Lis
 
 # t with the number n for the function u
 def Fns.set(t: Tr.Tree<U32>, u: Nat, n: U32) -> Tr.Tree<U32>:
-  Tr.Tree.set(U32, t, U32.from_nat(u), n, 0)
+  Tr.Tree.set(~U32, ~0, t, U32.from_nat(u), n)
 
 # what is known of the homes of the defs
 type Homes<-V: Data> is Data:

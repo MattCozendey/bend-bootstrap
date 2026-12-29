@@ -1307,11 +1307,7 @@ def or.one.r(x: U32) -> {U32.is_ne(U32.or(x, 1), 0) == True{} : Bool}:
       or.nz.fin(Word.cmp(31n, Word.or(31n, t, Word.zero(31n)), Word.zero(31n)))
 
 def round.inf(s: Bool) -> {Ro.Round(Ro.Sign(s), 1000, 1) == U32{Fi.Inf(s)} : U32}:
-  match s:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def inf.abs(s: Bool) -> {Vi.Abs(U32{Fi.Inf(s)}) == 2139095040 : U32}:
   match s:
@@ -1328,18 +1324,10 @@ def inf.sig(s: Bool) -> {Vi.Sig(U32{Fi.Inf(s)}) == Ro.Sign(s) : U32}:
       {==}
 
 def inf.class(s: Bool) -> {Cl.Class(Fi.Inf(s)) == Fl.Float.Class.inf{s} : Fl.Float.Class<24n>}:
-  match s:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def zero.class(s: Bool) -> {Cl.Class(Me.Word.of(Ro.Sign(s))) == Fl.Float.Class.zero{s} : Fl.Float.Class<24n>}:
-  match s:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {==}
 
 def zero.abs(s: Bool) -> {Vi.Abs(Ro.Sign(s)) == 0 : U32}:
   match s:

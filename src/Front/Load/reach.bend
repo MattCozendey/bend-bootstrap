@@ -154,7 +154,7 @@ def Known.add(+f: U32, +first: U32, +ns: X.Bytes, +al: List<&2, S.Alias>, xs: Li
     case Nil{} b:
       b
     case Con{I.Item{+at, ds}, +r} Known{decls, refs, +n, ok}:
-      Known.add(f, first, ns, al, r, end, Known{Decls.all(Decl.list(ds, ns, al), n, decls), Tr.Tree.add(Ref, refs, n, Ref{f, at, Items.next(r, end), first}), U32.add(n, 1), Bool.and(ok, U32.is_lt(n, 4294967295))})
+      Known.add(f, first, ns, al, r, end, Known{Decls.all(Decl.list(ds, ns, al), n, decls), Tr.Tree.add(~Ref, refs, n, Ref{f, at, Items.next(r, end), first}), U32.add(n, 1), Bool.and(ok, U32.is_lt(n, 4294967295))})
 
 # Tokens
 # ------
@@ -233,14 +233,14 @@ def Known.decls(b: Known) -> Decls():
 def Known.ref(b: Known, +i: U32) -> Maybe<&2, Ref>:
   match b:
     case Known{_, refs, _, _}:
-      Tr.Tree.get(Ref, refs, i)
+      Tr.Tree.get(~Ref, refs, i)
 
 def Files.tab(fs: List<&2, Scan>, +i: U32, t: Tr.Tree<Maybe<&2, Scan>>) -> Tr.Tree<Maybe<&2, Scan>>:
   match fs:
     case Nil{}:
       t
     case Con{+f, r}:
-      Files.tab(r, U32.add(i, 1), Tr.Tree.add(Scan, t, i, f))
+      Files.tab(r, U32.add(i, 1), Tr.Tree.add(~Scan, t, i, f))
 
 # the items that declare one of the names ks, before is
 def Ids.of(ks: List<&2, X.Bytes>, +d: Decls(), more: List<&2, U32>) -> List<&2, U32>:
@@ -271,7 +271,7 @@ def Slices(xs: List<&2, I.Item>, +i: U32, +at: U32, +bs: X.Bytes, t: Tr.Tree<May
     case Con{I.Item{+a, _}, +r}:
       +n = U32.sub(Items.next(r, 4294967295), a)
       +from = List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at)))
-      Slices(r, U32.add(i, 1), U32.add(a, n), List.drop(&2, Word(8n), from, U32.to_nat(n)), Tr.Tree.add(X.Bytes, t, i, List.take(&2, Word(8n), from, U32.to_nat(n))))
+      Slices(r, U32.add(i, 1), U32.add(a, n), List.drop(&2, Word(8n), from, U32.to_nat(n)), Tr.Tree.add(~X.Bytes, t, i, List.take(&2, Word(8n), from, U32.to_nat(n))))
 
 # the texts, with those of the items of the file of the item i when they are not there yet: first: the number of its first item
 def Texts.of(m: Maybe<&2, X.Bytes>, +i: U32, +first: U32, +xs: List<&2, I.Item>, +path: X.Bytes, +fs: Nm.Trie<X.Pack>, t: Tr.Tree<Maybe<&2, X.Bytes>>) -> Tr.Tree<Maybe<&2, X.Bytes>>:
@@ -285,17 +285,17 @@ def Texts.of(m: Maybe<&2, X.Bytes>, +i: U32, +first: U32, +xs: List<&2, I.Item>,
 def Walk.visit(+i: U32, r: Maybe<&2, Ref>, m: Maybe<&2, Scan>, w: Walk, +d: Decls(), +fs: Nm.Trie<X.Pack>) -> Walk:
   match r m w:
     case Some{Ref{_, _, _, +first}} Some{Scan{+path, +ns, +al, +xs, _}} Walk{seen, +texts, todo, edges}:
-      +t = Texts.of(Tr.Tree.get(X.Bytes, texts, i), i, first, xs, path, fs, texts)
-      +ts = Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(X.Bytes, t, i), Nil{}), Nil{})
+      +t = Texts.of(Tr.Tree.get(~X.Bytes, texts, i), i, first, xs, path, fs, texts)
+      +ts = Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, t, i), Nil{}), Nil{})
       +es = Ids.all(ts, ns, al, d, Nil{})
-      Walk{seen, t, List.append(&2, U32, es, todo), Tr.Tree.add(List<&2, U32>, edges, i, es)}
+      Walk{seen, t, List.append(&2, U32, es, todo), Tr.Tree.add(~List<&2, U32>, edges, i, es)}
     case _ _ w:
       w
 
 def Ref.file(r: Maybe<&2, Ref>, +files: Tr.Tree<Maybe<&2, Scan>>) -> Maybe<&2, Scan>:
   match r:
     case Some{Ref{f, _, _, _}}:
-      Tr.Tree.get(Scan, files, f)
+      Tr.Tree.get(~Scan, files, f)
     case None{}:
       None{}
 
@@ -313,13 +313,13 @@ def Walk.at(met: Bool, +i: U32, w: Walk, +b: Known, +files: Tr.Tree<Maybe<&2, Sc
     case True{} w:
       w
     case False{} Walk{seen, texts, todo, +edges}:
-      Walk.step(Tr.Tree.get(List<&2, U32>, edges, i), i, Walk{Tr.Tree.add(Bool, seen, i, True{}), texts, todo, edges}, b, files, fs)
+      Walk.step(Tr.Tree.get(~List<&2, U32>, edges, i), i, Walk{Tr.Tree.add(~Bool, seen, i, True{}), texts, todo, edges}, b, files, fs)
 
 # the walk w, when it has reached the items reached from those of its todo
 def Walk.go(n: Nat, w: Walk, +b: Known, +files: Tr.Tree<Maybe<&2, Scan>>, +fs: Nm.Trie<X.Pack>) -> Walk:
   match n w:
     case 1n+p Walk{+seen, texts, Con{+i, rest}, edges}:
-      Walk.go(p, Walk.at(Maybe.is_some(&2, Bool, Tr.Tree.get(Bool, seen, i)), i, Walk{seen, texts, rest, edges}, b, files, fs), b, files, fs)
+      Walk.go(p, Walk.at(Maybe.is_some(&2, Bool, Tr.Tree.get(~Bool, seen, i)), i, Walk{seen, texts, rest, edges}, b, files, fs), b, files, fs)
     case _ w:
       w
 
@@ -346,7 +346,7 @@ def Only.of(xs: List<&2, I.Item>, +i: U32, +seen: Tr.Tree<Maybe<&2, Bool>>) -> L
     case Nil{}:
       Nil{}
     case Con{I.Item{+at, _}, r}:
-      Only.if(Maybe.is_some(&2, Bool, Tr.Tree.get(Bool, seen, i)), at, Only.of(r, U32.add(i, 1), seen))
+      Only.if(Maybe.is_some(&2, Bool, Tr.Tree.get(~Bool, seen, i)), at, Only.of(r, U32.add(i, 1), seen))
 
 def Only.all(xs: List<&2, I.Item>) -> List<&2, U32>:
   match xs:
@@ -504,7 +504,7 @@ def Refs.set(xs: List<&2, I.Item>, +f: U32, +i: U32, +first: U32, +end: U32, t: 
     case Nil{}:
       t
     case Con{I.Item{+at, _}, +r}:
-      Refs.set(r, f, U32.add(i, 1), first, end, Tr.Tree.add(Ref, t, i, Ref{f, at, Items.next(r, end), first}))
+      Refs.set(r, f, U32.add(i, 1), first, end, Tr.Tree.add(~Ref, t, i, Ref{f, at, Items.next(r, end), first}))
 
 # the edges, with none for the items from the number i on, n of them
 def Edges.drop(n: Nat, +i: U32, t: Tr.Tree<Maybe<&2, List<&2, U32>>>) -> Tr.Tree<Maybe<&2, List<&2, U32>>>:
@@ -512,12 +512,12 @@ def Edges.drop(n: Nat, +i: U32, t: Tr.Tree<Maybe<&2, List<&2, U32>>>) -> Tr.Tree
     case 0n:
       t
     case 1n+p:
-      Edges.drop(p, U32.add(i, 1), Tr.Tree.drop(List<&2, U32>, t, i))
+      Edges.drop(p, U32.add(i, 1), Tr.Tree.drop(~List<&2, U32>, t, i))
 
 def Memo.at(m: Maybe<&2, Found>, +path: X.Bytes, +xs: List<&2, I.Item>, b: Known, files: Tr.Tree<Maybe<&2, Scan>>, fs: List<&2, Scan>, edges: Tr.Tree<Maybe<&2, List<&2, U32>>>) -> Maybe<&2, Memo>:
   match m b:
     case Some{Found{+f, +i, Scan{_, ns, al, ys, +end}}} Known{decls, refs, n, ok}:
-      Memo.if(Bool.and(ok, Items.same(ys, xs)), u => Memo{Known{decls, Refs.set(xs, f, i, i, end, refs), n, True{}}, Tr.Tree.add(Scan, files, f, Scan{path, ns, al, xs, end}),
+      Memo.if(Bool.and(ok, Items.same(ys, xs)), u => Memo{Known{decls, Refs.set(xs, f, i, i, end, refs), n, True{}}, Tr.Tree.add(~Scan, files, f, Scan{path, ns, al, xs, end}),
         Scans.with(fs, path, xs), Edges.drop(List.length(&2, I.Item, xs), i, edges)})
     case _ _:
       None{}
@@ -548,7 +548,7 @@ def Memo.edit(m: Memo, +path: X.Bytes, +xs: List<&2, I.Item>) -> Maybe<&2, Memo>
 def Walk.edges(w: Walk, +i: U32) -> List<&2, U32>:
   match w:
     case Walk{_, _, _, edges}:
-      Maybe.default(&2, List<&2, U32>, Tr.Tree.get(List<&2, U32>, edges, i), Nil{})
+      Maybe.default(&2, List<&2, U32>, Tr.Tree.get(~List<&2, U32>, edges, i), Nil{})
 
 # the edges of the item i that a walk finds, from the memo m of the files
 def Edges.of(m: Memo, +texts: Nm.Trie<X.Pack>, +i: U32) -> List<&2, U32>:

@@ -4,6 +4,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Runtime/impl.bend as Rt
 import ../../../Compiler/Runtime/program.bend as Rp
+import ../../shared/place.bend as Pl
 import ../Machine/impl.bend as Ma
 import ../Code/impl.bend as Cd
 
@@ -108,6 +109,15 @@ def Places.of(bs: List<&2, Cd.Body>, +at: U32, t: Nm.Trie<U32>) -> Nm.Trie<U32>:
       t
     case Con{Cd.Body{f, _, n, _}, rest}:
       Places.of(rest, U32.add(at, n), Nm.Trie.set(U32, Fn.key(f), Some{at}, t))
+
+# the names and the sizes of the functions bs. The places that Pl.Places.adds gives them are those of Places.of
+# (./proofs/place_tree.bend), and a new size of one function changes one path of the tree
+def Bodies.parts(bs: List<&2, Cd.Body>) -> List<&2, Pl.Part>:
+  match bs:
+    case Nil{}:
+      Nil{}
+    case Con{Cd.Body{f, _, n, _}, rest}:
+      Con{Pl.Part{Fn.key(f), n}, Bodies.parts(rest)}
 
 # Labels
 # ------

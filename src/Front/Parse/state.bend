@@ -133,7 +133,7 @@ def P.fresh() -> P(U32):
   s => State.fresh(s)
 
 def P.push(k: U32, i: U32) -> P(Unit):
-  +s => Got{State.rescope(s, Tr.Tree.add(U32, State.scope(s), k, i)), Unit{}}
+  +s => Got{State.rescope(s, Tr.Tree.add(~U32, State.scope(s), k, i)), Unit{}}
 
 # a new binder of the name k
 def P.open(+k: U32) -> P(U32):
@@ -145,7 +145,7 @@ def P.open(+k: U32) -> P(U32):
 def State.marked(s: State, at: U32) -> Bool:
   match s:
     case State{_, _, _, an, _}:
-      Maybe.is_some(&2, Bool, Tr.Tree.get(Bool, an, at))
+      Maybe.is_some(&2, Bool, Tr.Tree.get(~Bool, an, at))
 
 def P.marked(at: U32) -> P(Bool):
   +s => Got{s, State.marked(s, at)}
@@ -154,7 +154,7 @@ def P.marked(at: U32) -> P(Bool):
 def State.back(s: State, +c: X.Cur) -> State:
   match s:
     case State{_, sc, fr, an, w}:
-      State{c, sc, fr, Tr.Tree.add(Bool, an, X.Cur.at(c), True{}), w}
+      State{c, sc, fr, Tr.Tree.add(~Bool, an, X.Cur.at(c), True{}), w}
 
 def P.back(c: X.Cur) -> P(Unit):
   s => Got{State.back(s, c), Unit{}}
@@ -315,7 +315,7 @@ def World.qm(w: World) -> Tr.Tree<Maybe<&2, Maybe<&2, U32>>>:
 def World.qm.put(w: World, +k: U32, m: Maybe<&2, U32>) -> World:
   match w:
     case World{ns, bk, own, al, over, qm}:
-      World{ns, bk, own, al, over, Tr.Tree.add(Maybe<&2, U32>, qm, k, m)}
+      World{ns, bk, own, al, over, Tr.Tree.add(~Maybe<&2, U32>, qm, k, m)}
 
 def P.qual.at(got: Maybe<&2, Maybe<&2, U32>>, +k: U32, +t: X.Bytes, +s: State) -> Out<Maybe<&2, U32>>:
   match got:
@@ -328,7 +328,7 @@ def P.qual.at(got: Maybe<&2, Maybe<&2, U32>>, +k: U32, +t: X.Bytes, +s: State) -
 
 # the number of the name t, whose number is k, in the namespace of the file
 def P.qual(+k: U32, +t: X.Bytes) -> P(Maybe<&2, U32>):
-  +s => P.qual.at(Tr.Tree.get(Maybe<&2, U32>, World.qm(State.world(s)), k), k, t, s)
+  +s => P.qual.at(Tr.Tree.get(~Maybe<&2, U32>, World.qm(State.world(s)), k), k, t, s)
 
 # k, in the namespace of the file, has the number i
 def P.qual.set(+k: U32, +i: U32) -> P(U32):

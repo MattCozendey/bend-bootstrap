@@ -99,7 +99,7 @@ def Defs.bodies(ds: List<&2, Kr.Def>, t: Tr.Tree<Maybe<&2, Kr.Ker>>) -> Tr.Tree<
     case Nil{}:
       t
     case Con{Kr.Def{k, _, v, _}, r}:
-      Defs.bodies(r, Tr.Tree.add(Kr.Ker, t, k, v))
+      Defs.bodies(r, Tr.Tree.add(~Kr.Ker, t, k, v))
 
 def Body.runs(v: Maybe<&2, Kr.Ker>, ks: List<&2, U32>) -> List<&2, U32>:
   match v:
@@ -119,8 +119,8 @@ def Names.if(old: Bool, rest: Unit -> Tr.Tree<Maybe<&2, Bool>>, more: Unit -> Tr
 def Names.run(n: Nat, ks: List<&2, U32>, +t: Tr.Tree<Maybe<&2, Kr.Ker>>, +seen: Tr.Tree<Maybe<&2, Bool>>) -> Tr.Tree<Maybe<&2, Bool>>:
   match n ks:
     case 1n++p Con{+k, +r}:
-      Names.if(Maybe.is_some(&2, Bool, Tr.Tree.get(Bool, seen, k)), u => Names.run(p, r, t, seen),
-        u => Names.run(p, Body.runs(Tr.Tree.get(Kr.Ker, t, k), r), t, Tr.Tree.add(Bool, seen, k, True{})))
+      Names.if(Maybe.is_some(&2, Bool, Tr.Tree.get(~Bool, seen, k)), u => Names.run(p, r, t, seen),
+        u => Names.run(p, Body.runs(Tr.Tree.get(~Kr.Ker, t, k), r), t, Tr.Tree.add(~Bool, seen, k, True{})))
     case _ _:
       seen
 
@@ -137,7 +137,7 @@ def Bares.need(ks: List<&2, U32>, +seen: Tr.Tree<Maybe<&2, Bool>>) -> S.C(Unit):
     case Nil{}:
       S.C.pure(Unit, Unit{})
     case Con{+k, r}:
-      S.C.if(Unit, Maybe.is_some(&2, Bool, Tr.Tree.get(Bool, seen, k)), u => S.C.bind(Maybe<&2, Q.Own>, Unit, S.C.owned(k), o => Own.bad(o)),
+      S.C.if(Unit, Maybe.is_some(&2, Bool, Tr.Tree.get(~Bool, seen, k)), u => S.C.bind(Maybe<&2, Q.Own>, Unit, S.C.owned(k), o => Own.bad(o)),
         u => Bares.need(r, seen))
 
 # whether main, in the defs ds that went out, runs no def without a body

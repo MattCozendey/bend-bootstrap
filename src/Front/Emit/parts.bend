@@ -340,7 +340,7 @@ def Copy.of(F: T.Term, x: T.Term, +f: S.Fun, +s: Sc.Scope) -> S.C(T.Term):
 # A variable that both arms of a match use goes into them as an argument.
 
 def Level.has(+us: Tr.Tree<Maybe<&2, U32>>, l: U32) -> Bool:
-  Maybe.is_some(&2, U32, Tr.Tree.get(U32, us, l))
+  Maybe.is_some(&2, U32, Tr.Tree.get(~U32, us, l))
 
 def Ker.is_level(v: Kr.Ker, l: U32) -> Bool:
   match v:

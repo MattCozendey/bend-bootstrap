@@ -5,7 +5,8 @@ import Base
 #
 # A map from numbers. The number 0 is at the top, and a number 1 + p is the number p / 2 on the first side when p is
 # even, else on the second one. So a tree has one shape for what it holds, whatever the order in which that came, and
-# its sides can be made apart. z is what a number has when nothing was put at it.
+# its sides can be made apart. z is what a number has when nothing was put at it: a
+# compile-time value, so no step passes it on.
 
 type Tree<-A: Data> is Data:
   Tree.none{}
@@ -23,16 +24,16 @@ def Tree.if(-R: Data, zero: Bool, odd: Bool, here: Unit -> R, lo: Unit -> R, hi:
 def Key.is_odd(k: U32) -> Bool:
   U32.is_eq(U32.and(k, 1), 1)
 
-def Tree.at(-A: Data, t: Tree<A>, +k: U32, +z: A) -> A:
+def Tree.at(~A: Data, ~z: A, t: Tree<A>, +k: U32) -> A:
   match t:
     case Tree.none{}:
       z
     case Tree.node{x, lo, hi}:
       +p = U32.sub(k, 1)
-      Tree.if(A, U32.is_zero(k), Key.is_odd(p), u => x, u => Tree.at(A, lo, U32.shr(p), z), u => Tree.at(A, hi, U32.shr(p), z))
+      Tree.if(A, U32.is_zero(k), Key.is_odd(p), u => x, u => Tree.at(~A, ~z, lo, U32.shr(p)), u => Tree.at(~A, ~z, hi, U32.shr(p)))
 
 # n: more than the bits of k
-def Tree.put(-A: Data, n: Nat, t: Tree<A>, +k: U32, +x: A, +z: A) -> Tree<A>:
+def Tree.put(~A: Data, ~z: A, n: Nat, t: Tree<A>, +k: U32, +x: A) -> Tree<A>:
   match n t:
     case 0n t0:
       t0
@@ -40,29 +41,29 @@ def Tree.put(-A: Data, n: Nat, t: Tree<A>, +k: U32, +x: A, +z: A) -> Tree<A>:
       +p = U32.sub(k, 1)
       Tree.if(Tree<A>, U32.is_zero(k), Key.is_odd(p),
         u => Tree.node{x, Tree.none{}, Tree.none{}},
-        u => Tree.node{z, Tree.put(A, m, Tree.none{}, U32.shr(p), x, z), Tree.none{}},
-        u => Tree.node{z, Tree.none{}, Tree.put(A, m, Tree.none{}, U32.shr(p), x, z)})
+        u => Tree.node{z, Tree.put(~A, ~z, m, Tree.none{}, U32.shr(p), x), Tree.none{}},
+        u => Tree.node{z, Tree.none{}, Tree.put(~A, ~z, m, Tree.none{}, U32.shr(p), x)})
     case 1n++m Tree.node{+y, +lo, +hi}:
       +p = U32.sub(k, 1)
       Tree.if(Tree<A>, U32.is_zero(k), Key.is_odd(p),
         u => Tree.node{x, lo, hi},
-        u => Tree.node{y, Tree.put(A, m, lo, U32.shr(p), x, z), hi},
-        u => Tree.node{y, lo, Tree.put(A, m, hi, U32.shr(p), x, z)})
+        u => Tree.node{y, Tree.put(~A, ~z, m, lo, U32.shr(p), x), hi},
+        u => Tree.node{y, lo, Tree.put(~A, ~z, m, hi, U32.shr(p), x)})
 
 # t with x at k
-def Tree.set(-A: Data, t: Tree<A>, k: U32, x: A, z: A) -> Tree<A>:
-  Tree.put(A, 33n, t, k, x, z)
+def Tree.set(~A: Data, ~z: A, t: Tree<A>, k: U32, x: A) -> Tree<A>:
+  Tree.put(~A, ~z, 33n, t, k, x)
 
 # Tables
 # ------
 #
 # A tree that says of each number whether it has something
 
-def Tree.get(-V: Data, t: Tree<Maybe<&2, V>>, k: U32) -> Maybe<&2, V>:
-  Tree.at(Maybe<&2, V>, t, k, None{})
+def Tree.get(~V: Data, t: Tree<Maybe<&2, V>>, k: U32) -> Maybe<&2, V>:
+  Tree.at(~Maybe<&2, V>, ~None{}, t, k)
 
-def Tree.add(-V: Data, t: Tree<Maybe<&2, V>>, k: U32, v: V) -> Tree<Maybe<&2, V>>:
-  Tree.set(Maybe<&2, V>, t, k, Some{v}, None{})
+def Tree.add(~V: Data, t: Tree<Maybe<&2, V>>, k: U32, v: V) -> Tree<Maybe<&2, V>>:
+  Tree.set(~Maybe<&2, V>, ~None{}, t, k, Some{v})
 
-def Tree.drop(-V: Data, t: Tree<Maybe<&2, V>>, k: U32) -> Tree<Maybe<&2, V>>:
-  Tree.set(Maybe<&2, V>, t, k, None{}, None{})
+def Tree.drop(~V: Data, t: Tree<Maybe<&2, V>>, k: U32) -> Tree<Maybe<&2, V>>:
+  Tree.set(~Maybe<&2, V>, ~None{}, t, k, None{})

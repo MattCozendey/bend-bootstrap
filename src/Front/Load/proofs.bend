@@ -101,7 +101,7 @@ def memo.good.drop(me: Maybe<&2, R.Memo>, +ss: List<&2, L.Step>, +all: Nm.Trie<X
       hm
     case Some{R.Memo{_, _, _, +edges}}:
       (_, (_, he)) = hm
-      Mw.edge.good.drop(Tr.Tree.get(List<&2, U32>, edges, 0), R.Edges.of(R.Memo.of(L.Steps.scans(ss)), all, 0), he(0))
+      Mw.edge.good.drop(Tr.Tree.get(~List<&2, U32>, edges, 0), R.Edges.of(R.Memo.of(L.Steps.scans(ss)), all, 0), he(0))
 
 def edit.memo(me: Maybe<&2, R.Memo>, +ss: List<&2, L.Step>, +path: X.Bytes, +x: L.Fix, +al: W.Txs(), +bs: X.Bytes,
   hm: S.Memo.Good(me, ss, al))

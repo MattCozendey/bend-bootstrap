@@ -26,5 +26,5 @@ def low.key(+u: Nat) -> {Key(Low(u)) == Key(u) : U32}:
 
 # FACT: two homes with the same numbers for all small u have the same ones for each u
 def agree(+f: Tr.Tree<U32>, +g: Tr.Tree<U32>, +u: Nat, h: @+w: Nat -> {N.fits(32n, w) == True{} : Bool} -> {Ob.Fns.at(f, w) == Ob.Fns.at(g, w) : U32}) -> {Ob.Fns.at(f, u) == Ob.Fns.at(g, u) : U32}:
-  %low.key(u) : {Tr.Tree.at(U32, f, _, 0) == Tr.Tree.at(U32, g, _, 0) : U32}
+  %low.key(u) : {Tr.Tree.at(~U32, ~0, f, _) == Tr.Tree.at(~U32, ~0, g, _) : U32}
   h(Low(u), low.fits(u))

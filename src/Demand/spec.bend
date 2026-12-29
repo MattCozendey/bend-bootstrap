@@ -38,7 +38,7 @@ def Spec.has_u32(xs: List<&2, U32>, +x: U32) -> Bool:
       Bool.or(U32.is_eq(y, x), Spec.has_u32(r, x))
 
 def Spec.has_edge(adj: G.Adj(), u: U32, v: U32) -> Bool:
-  Spec.has_u32(Maybe.default(&2, List<&2, U32>, Tr.Tree.get(List<&2, U32>, adj, u), Nil{}), v)
+  Spec.has_u32(Maybe.default(&2, List<&2, U32>, Tr.Tree.get(~List<&2, U32>, adj, u), Nil{}), v)
 
 # every step from u through rest is an edge in adj, ending at goal
 def Walk.Valid(rest: List<&2, U32>, +adj: G.Adj(), +u: U32, +goal: U32) -> Bool:

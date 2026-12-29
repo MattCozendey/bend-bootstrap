@@ -1253,12 +1253,12 @@ def Const.name(n: Nat, +k: X.Bytes) -> S.C(U32):
 def Em.const(m: S.Em, k: U32) -> Maybe<&2, U32>:
   match m:
     case S.Em{_, _, _, _, _, _, _, _, cs, _}:
-      Tr.Tree.get(U32, cs, k)
+      Tr.Tree.get(~U32, cs, k)
 
 def Em.with_const(m: S.Em, k: U32, c: U32) -> S.Em:
   match m:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
-      S.Em{out, nm, seen, todo, taken, gs, st, grew, Tr.Tree.add(U32, cs, k, c), fin}
+      S.Em{out, nm, seen, todo, taken, gs, st, grew, Tr.Tree.add(~U32, cs, k, c), fin}
 
 def Term.lower_opt(m: Maybe<&2, T.Term>) -> S.C(Maybe<&2, T.Term>):
   match m:
@@ -1533,7 +1533,7 @@ def Keys.any(ks: List<&2, U32>, +nm: Tr.Tree<Maybe<&2, U32>>) -> Bool:
     case Nil{}:
       False{}
     case Con{k, r}:
-      Bool.or(Maybe.is_some(&2, U32, Tr.Tree.get(U32, nm, k)), Keys.any(r, nm))
+      Bool.or(Maybe.is_some(&2, U32, Tr.Tree.get(~U32, nm, k)), Keys.any(r, nm))
 
 def Groups.keys(t: Tr.Tree<Maybe<&2, S.Group>>, +at: U32, +by: U32) -> List<&2, U32>:
   match t:

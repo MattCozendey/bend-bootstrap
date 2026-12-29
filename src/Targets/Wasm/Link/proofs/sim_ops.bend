@@ -34,6 +34,7 @@ import ./sim_tests.bend as Se
 import ../../../../Program/impl.bend as Pg
 import ../../shared/proofs/code.bend as C
 import ../../Model/shared/shared/syntax.bend as Sx
+import ./ops_view.bend as Vw
 
 # A Bool
 # ------
@@ -146,49 +147,11 @@ def cons.some(u: Maybe<&2, Bool>, -c: Nat, -x0: Word(c), -w: Nt.Wd, e: {Nt.Op.co
       K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, None{}) == True{} : Bool}, w, e)
 
 def cons.bit(y: Nt.Wd, +x: Nt.Wd, -w: Nt.Wd, +e: {Nt.Op.calc(Nt.Op.cons{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}:
-  match y:
-    case Nt.Wd.ptr{+t, +d, +a, +uw1678}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.ptr{t, d, a, uw1678}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.ctor{+k}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.ctor{k}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.odd{+k}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.odd{k}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.lab{+k}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.lab{k}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.rfl{}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.rfl{}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.opq{}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.opq{}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.nil{}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.nil{}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.nat{+c}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.nat{c}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.word{+c, +x0}:
-      cons.some(Nt.Wd.bit(x), c, x0, w, (%No.cons(x, c, x0) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {Nt.Op.cons.of(Nt.Wd.bit(x), c, x0) == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.u32{+x0}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.u32{x0}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.fun{+f}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.fun{f}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.exp{+f}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.exp{f}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.none{}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.none{}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.hdr{+c, +f}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.hdr{c, f}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.fwd{+a}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.fwd{a}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.adr{+a}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.adr{a}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.num{+c}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.num{c}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.slot{+a, +c}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.slot{a, c}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.raw{+bs}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.raw{bs}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.flat{+ws, +pg}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.flat{ws, pg}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.arr{+ax, +sx, +kx, +uw1679}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.arr{ax, sx, kx, uw1679}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+  Vw.any(Nt.Wd, y, v => Nt.Op.calc(Nt.Op.cons{}, x, v), w, v => {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, e,
+    _ => _ => _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    +c => +x0 => Vw.Hit{+e => cons.some(Nt.Wd.bit(x), c, x0, w, (%No.cons(x, c, x0) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {Nt.Op.cons.of(Nt.Wd.bit(x), c, x0) == Some{w} : Maybe<&2, Nt.Wd>}))},
+    _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => _ => _ => _ => Vw.Miss{{==}})
 
 def snoc.some(u: Maybe<&2, Bool>, -c: Nat, -x0: Word(c), -w: Nt.Wd, e: {Nt.Op.snoc.of(u, c, x0) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Maybe.is_some(&2, Bool, u) == True{} : Bool}:
   match u:
@@ -198,49 +161,11 @@ def snoc.some(u: Maybe<&2, Bool>, -c: Nat, -x0: Word(c), -w: Nt.Wd, e: {Nt.Op.sn
       K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, None{}) == True{} : Bool}, w, e)
 
 def snoc.bit(y: Nt.Wd, +x: Nt.Wd, -w: Nt.Wd, +e: {Nt.Op.calc(Nt.Op.snoc{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}:
-  match y:
-    case Nt.Wd.ptr{+t, +d, +a, +uw1680}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.ptr{t, d, a, uw1680}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.ctor{+k}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.ctor{k}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.odd{+k}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.odd{k}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.lab{+k}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.lab{k}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.rfl{}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.rfl{}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.opq{}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.opq{}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.nil{}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.nil{}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.nat{+c}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.nat{c}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.word{+c, +x0}:
-      snoc.some(Nt.Wd.bit(x), c, x0, w, (%No.snoc(x, c, x0) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {Nt.Op.snoc.of(Nt.Wd.bit(x), c, x0) == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.u32{+x0}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.u32{x0}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.fun{+f}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.fun{f}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.exp{+f}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.exp{f}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.none{}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.none{}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.hdr{+c, +f}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.hdr{c, f}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.fwd{+a}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.fwd{a}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.adr{+a}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.adr{a}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.num{+c}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.num{c}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.slot{+a, +c}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.slot{a, c}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.raw{+bs}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.raw{bs}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.flat{+ws, +pg}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.flat{ws, pg}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.arr{+ax, +sx, +kx, +uw1681}:
-      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.arr{ax, sx, kx, uw1681}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+  Vw.any(Nt.Wd, y, v => Nt.Op.calc(Nt.Op.snoc{}, x, v), w, v => {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, e,
+    _ => _ => _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    +c => +x0 => Vw.Hit{+e => snoc.some(Nt.Wd.bit(x), c, x0, w, (%No.snoc(x, c, x0) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {Nt.Op.snoc.of(Nt.Wd.bit(x), c, x0) == Some{w} : Maybe<&2, Nt.Wd>}))},
+    _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => _ => _ => _ => Vw.Miss{{==}})
 
 # a value is no bytes of the host
 def whole(x: Nt.Wd, -n: Nu.Nums, -hx: U32, -lx: U32, v: {Ct.is_value(x) == True{} : Bool}, w: Re.Is(n, x, hx, lx)) -> Re.Whole(n, x, hx, lx):
