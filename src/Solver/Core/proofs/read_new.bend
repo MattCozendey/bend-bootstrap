@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -151,7 +152,7 @@ def at_more(-h: Se.Lt, -t: Se.Lts, -k: Mg.Name, a: Rn.At<t, 0, k>) -> Rn.At<Con{
     case Rn.At{b, p, n, in}:
       Rn.At{b, p, n, Se.in_more(h, t, Se.Lt{0, b, p, n, k}, in)}
 
-def nil_if(-h: Se.Lt, -t: Se.Lts, -rows: Ar.Tree<R.Letter>, k: Se.LtOk<h, t, rows, Se.LtsOk(t, rows)>, f: Se.LtsOk(t, rows) -> @q: {Nat.is_eq(Se.Len(t), 0n) == False{} : Bool} -> Rn.At<t, 0, Nil{}>) -> Rn.At<Con{h, t}, 0, Nil{}>:
+def nil_if(-h: Se.Lt, -t: Se.Lts, -rows: Lf.Leaf<R.Letter>, k: Se.LtOk<h, t, rows, Se.LtsOk(t, rows)>, f: Se.LtsOk(t, rows) -> @q: {Nat.is_eq(Se.Len(t), 0n) == False{} : Bool} -> Rn.At<t, 0, Nil{}>) -> Rn.At<Con{h, t}, 0, Nil{}>:
   match k:
     case Se.LtOk.zero{ee, _, _, _}:
       %Equal.sym(Se.Lt, h, Se.Lt{0, 0, 0, 0, Nil{}}, ee) : Rn.At<Con{_, t}, 0, Nil{}>
@@ -160,7 +161,7 @@ def nil_if(-h: Se.Lt, -t: Se.Lts, -rows: Ar.Tree<R.Letter>, k: Se.LtOk<h, t, row
       at_more(h, t, Nil{}, f(r, ti))
 
 # the letter 0 is the empty name
-def nil_at(l: Se.Lts, -rows: Ar.Tree<R.Letter>, ok: Se.LtsOk(l, rows), h: {Nat.is_eq(Se.Len(l), 0n) == False{} : Bool}) -> Rn.At<l, 0, Nil{}>:
+def nil_at(l: Se.Lts, -rows: Lf.Leaf<R.Letter>, ok: Se.LtsOk(l, rows), h: {Nat.is_eq(Se.Len(l), 0n) == False{} : Bool}) -> Rn.At<l, 0, Nil{}>:
   match l:
     case Nil{}:
       K.ft(Rn.At<Nil{}, 0, Nil{}>, h)

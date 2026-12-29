@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
@@ -125,7 +126,7 @@ def new_ne(nw: Bool, +M: Nat, +t: Mg.Rows, +p: Nat,
 # -------------------
 
 # the whole row of an entry: also what its chain goes on to
-type Whole<-k: Bool, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32> is Data:
+type Whole<-k: Bool, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32> is Data:
   Whole{
     next: U32, e: {P.At(S.Row, rows, S.Ref.at(i)) == S.Row{m, a, b, c, next} : S.Row}, op: {St.Parts.ok(k, m, a, b, c) == True{} : Bool}, nx: St.Num<k, all, next>,
     bo: {St.Stays(i, a, b, c, next) == True{} : Bool}, pz: {U32.is_zero(S.Ref.at(i)) == False{} : Bool}}
@@ -140,7 +141,7 @@ def ent_ok(k: Bool, e: Mg.Ent) -> Bool:
     case Mg.Ent{_, m, a, b, c}:
       St.Parts.ok(k, m, a, b, c)
 
-def whole_here(-k: Bool, -M: Nat, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, ok: St.Rows.Ok(k, M, Con{Mg.Ent{i, m, a, b, c}, t}, all, rows)) -> Whole<k, all, rows, i, m, a, b, c>:
+def whole_here(-k: Bool, -M: Nat, -t: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, ok: St.Rows.Ok(k, M, Con{Mg.Ent{i, m, a, b, c}, t}, all, rows)) -> Whole<k, all, rows, i, m, a, b, c>:
   match ok:
     case St.Row.Ok{+i2, m2, a2, b2, c2, +next, +ee, ei, +ea, nz, at, op, bo, nx, r}:
       Whole{next,
@@ -153,7 +154,7 @@ def whole_here(-k: Bool, -M: Nat, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.R
         Equal.trans(Bool, St.Stays(i, a, b, c, next), St.Stays(i2, a2, b2, c2, next), True{}, Equal.cong(Mg.Ent, Bool, h => ent_stays(h, next), Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee), bo),
         (%Equal.sym(U32, i, i2, Equal.cong(Mg.Ent, U32, St.ent_i, Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee)) : {U32.is_zero(S.Ref.at(_)) == False{} : Bool}; nz)}
 
-def whole(-k: Bool, -M: Nat, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, in: Mg.In<w, Mg.Ent{i, m, a, b, c}>, ok: St.Rows.Ok(k, M, w, all, rows)) -> Whole<k, all, rows, i, m, a, b, c>:
+def whole(-k: Bool, -M: Nat, -w: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, in: Mg.In<w, Mg.Ent{i, m, a, b, c}>, ok: St.Rows.Ok(k, M, w, all, rows)) -> Whole<k, all, rows, i, m, a, b, c>:
   match in:
     case Mg.In.here{t, eq}:
       whole_here(k, M, t, all, rows, i, m, a, b, c, (%eq : St.Rows.Ok(k, M, _, all, rows); ok))
@@ -164,18 +165,18 @@ def whole(-k: Bool, -M: Nat, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, 
 # -----------------------------
 
 # the entry of a check at the place p
-type Entry<-k: Bool, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -p: Nat> is Data:
+type Entry<-k: Bool, -w: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, -p: Nat> is Data:
   Entry{
     m: U32, a: U32, b: U32, c: U32, next: U32, in: Mg.In<w, Mg.Ent{U32.or(U.U(p), 2147483648), m, a, b, c}>, e: {P.At(S.Row, rows, U.U(p)) == S.Row{m, a, b, c, next} : S.Row},
     op: {St.Parts.ok(k, m, a, b, c) == True{} : Bool}, nx: St.Num<k, all, next>}
 
-def entry_more(-k: Bool, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -p: Nat, e: Entry<k, t, all, rows, p>) -> Entry<k, Con{h, t}, all, rows, p>:
+def entry_more(-k: Bool, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, -p: Nat, e: Entry<k, t, all, rows, p>) -> Entry<k, Con{h, t}, all, rows, p>:
   match e:
     case Entry{m, a, b, c, next, in, e, op, nx}:
       Entry{m, a, b, c, next, Mg.In.there{h, t, in, {==}}, e, op, nx}
 
 def entry_eq(
-  -k: Bool, -M: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, +j: Nat, z: Bool, ez: {Nat.is_eq(j, St.Nc(t)) == z : Bool},
+  -k: Bool, -M: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, +j: Nat, z: Bool, ez: {Nat.is_eq(j, St.Nc(t)) == z : Bool},
   -i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +next: U32, ee: {h == Mg.Ent{i, m, a, b, c} : Mg.Ent}, +ei: {i == U32.or(U.U(Nat.add(St.Nc(t), M)), 2147483648) : U32},
   at: {P.At(S.Row, rows, U.U(Nat.add(St.Nc(t), M))) == S.Row{m, a, b, c, next} : S.Row}, op: {St.Parts.ok(k, m, a, b, c) == True{} : Bool}, nx: St.Num<k, all, next>,
   r: {Nat.is_eq(j, St.Nc(t)) == False{} : Bool} -> Entry<k, t, all, rows, Nat.add(j, M)>
@@ -190,7 +191,7 @@ def entry_eq(
       entry_more(k, h, t, all, rows, Nat.add(j, M), r(ez))
 
 def entry_at(
-  -k: Bool, -M: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, +j: Nat, nw: Bool,
+  -k: Bool, -M: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, +j: Nat, nw: Bool,
   hj: {Nat.is_lt(j, Bool.pick(Nat, nw, 1n+St.Nc(t), St.Nc(t))) == True{} : Bool},
   -i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +next: U32, ee: {h == Mg.Ent{i, m, a, b, c} : Mg.Ent}, ei: {i == St.Place(M, nw, t) : U32},
   at: {P.At(S.Row, rows, U.U(St.PlaceN(M, nw, t))) == S.Row{m, a, b, c, next} : S.Row}, op: {St.Parts.ok(k, m, a, b, c) == True{} : Bool}, nx: St.Num<k, all, next>,
@@ -204,14 +205,14 @@ def entry_at(
       entry_more(k, h, t, all, rows, Nat.add(j, M), r(hj))
 
 def entry_con(
-  -k: Bool, -M: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, +j: Nat, hj: {Nat.is_lt(j, St.Nc(Con{h, t})) == True{} : Bool},
+  -k: Bool, -M: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, +j: Nat, hj: {Nat.is_lt(j, St.Nc(Con{h, t})) == True{} : Bool},
   ok: St.Rows.Ok(k, M, Con{h, t}, all, rows), r: {Nat.is_lt(j, St.Nc(t)) == True{} : Bool} -> Entry<k, t, all, rows, Nat.add(j, M)>
 ) -> Entry<k, Con{h, t}, all, rows, Nat.add(j, M)>:
   match ok:
     case St.Row.Ok{+i, +m, +a, +b, +c, +next, +ee, ei, ea, nz, at, op, bo, nx, _}:
       entry_at(k, M, h, t, all, rows, j, Mg.Ref.is_new(i), (%ee : {Nat.is_lt(j, St.Nc(Con{_, t})) == True{} : Bool}; hj), i, m, a, b, c, next, ee, ei, at, op, nx, r)
 
-def entry(-k: Bool, -M: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, +j: Nat, +h: {Nat.is_lt(j, St.Nc(w)) == True{} : Bool}, +ok: St.Rows.Ok(k, M, w, all, rows)) -> Entry<k, w, all, rows, Nat.add(j, M)>:
+def entry(-k: Bool, -M: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, +j: Nat, +h: {Nat.is_lt(j, St.Nc(w)) == True{} : Bool}, +ok: St.Rows.Ok(k, M, w, all, rows)) -> Entry<k, w, all, rows, Nat.add(j, M)>:
   match w:
     case Nil{}:
       K.lt.zero(Entry<k, Nil{}, all, rows, Nat.add(j, M)>, j, h)
@@ -223,7 +224,7 @@ def entry(-k: Bool, -M: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, +
 
 # v is a new row at a place that no entry has: after those that stay, and before or after those of a check. Or the
 # row at p with another end of its chain
-type Write<-k: Bool, -M: Nat, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -p: Nat, -v: S.Row, -nb: Nat, -nc: Nat> is Data:
+type Write<-k: Bool, -M: Nat, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, -p: Nat, -v: S.Row, -nb: Nat, -nc: Nat> is Data:
   Write.new{hb: {Nat.is_lt(nb, p) == True{} : Bool}, hc: {Bool.or(Nat.is_lt(p, M), Nat.is_le(Nat.add(nc, M), p)) == True{} : Bool}}
   Write.link{
     hb: {Nat.is_lt(nb, p) == True{} : Bool}, m: U32, a: U32, b: U32, c: U32, n0: U32, n1: U32, eo: {P.At(S.Row, rows, U.U(p)) == S.Row{m, a, b, c, n0} : S.Row}, ev: {v == S.Row{m, a, b, c, n1} : S.Row},
@@ -236,7 +237,7 @@ def or_le(x: Bool, +a: Nat, +b: Nat, +p: Nat, h: {Nat.is_le(a, b) == True{} : Bo
     case False{}:
       K.le.trans(a, b, p, h, g)
 
-def write_less(-k: Bool, +M: Nat, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, +p: Nat, -v: S.Row, +h: Mg.Ent, +t: Mg.Rows, q: Write<k, M, all, rows, p, v, St.Nb(Con{h, t}), St.Nc(Con{h, t})>) -> Write<k, M, all, rows, p, v, St.Nb(t), St.Nc(t)>:
+def write_less(-k: Bool, +M: Nat, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, +p: Nat, -v: S.Row, +h: Mg.Ent, +t: Mg.Rows, q: Write<k, M, all, rows, p, v, St.Nb(Con{h, t}), St.Nc(Con{h, t})>) -> Write<k, M, all, rows, p, v, St.Nb(t), St.Nc(t)>:
   match q:
     case Write.new{hb, hc}:
       Write.new{le_lt(St.Nb(t), St.Nb(Con{h, t}), p, nb_le(h, t), hb),
@@ -244,7 +245,7 @@ def write_less(-k: Bool, +M: Nat, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, +p: Nat,
     case Write.link{hb, m, a, b, c, n0, n1, eo, ev, nx}:
       Write.link{le_lt(St.Nb(t), St.Nb(Con{h, t}), p, nb_le(h, t), hb), m, a, b, c, n0, n1, eo, ev, nx}
 
-def write_new(nw: Bool, -k: Bool, +M: Nat, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, +p: Nat, -v: S.Row, +t: Mg.Rows, -G: Data,
+def write_new(nw: Bool, -k: Bool, +M: Nat, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, +p: Nat, -v: S.Row, +t: Mg.Rows, -G: Data,
   hz: {Nat.is_eq(p, St.PlaceN(M, nw, t)) == True{} : Bool},
   hb: {Nat.is_lt(Bool.pick(Nat, nw, St.Nb(t), 1n+St.Nb(t)), p) == True{} : Bool},
   hc: {Bool.or(Nat.is_lt(p, M), Nat.is_le(Nat.add(Bool.pick(Nat, nw, 1n+St.Nc(t), St.Nc(t)), M), p)) == True{} : Bool}
@@ -265,7 +266,7 @@ def link_ok(nw: Bool, +M: Nat, +t: Mg.Rows, +p: Nat, -i: U32, -a: U32, -b: U32, 
           (%Equal.sym(Nat, p, 1n+St.Nb(t), hz) : {Nat.is_eq(1n+St.Nb(t), _) == True{} : Bool}; K.eq.refl(1n+St.Nb(t)))))
 
 def write_here(
-  -k: Bool, +M: Nat, -h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Ar.Tree<S.Row>, +p: Nat, -v: S.Row, -R2: Data, nw: Bool,
+  -k: Bool, +M: Nat, -h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Lf.Leaf<S.Row>, +p: Nat, -v: S.Row, -R2: Data, nw: Bool,
   +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +next: U32, ee: {h == Mg.Ent{i, m, a, b, c} : Mg.Ent}, ei: {i == St.Place(M, Mg.Ref.is_new(i), t) : U32},
   ea: {S.Ref.at(i) == U.U(St.PlaceN(M, Mg.Ref.is_new(i), t)) : U32}, nz: {U32.is_zero(S.Ref.at(i)) == False{} : Bool}, at: {P.At(S.Row, rows, U.U(St.PlaceN(M, Mg.Ref.is_new(i), t))) == S.Row{m, a, b, c, next} : S.Row},
   op: {St.Parts.ok(k, m, a, b, c) == True{} : Bool}, bo: {St.Stays(i, a, b, c, next) == True{} : Bool},
@@ -288,7 +289,7 @@ def write_here(
         op, link_ok(Mg.Ref.is_new(i), M, t, p, i, a, b, c, n1, {==}, e, hb), nx1, r2}
 
 def write_other(
-  -k: Bool, +M: Nat, -h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Ar.Tree<S.Row>, +d: Nat, f: P.Full(S.Row, d, rows), hf: {N.fits(32n, P.Pow(d)) == True{} : Bool},
+  -k: Bool, +M: Nat, -h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Lf.Leaf<S.Row>, +d: Nat, f: P.Full(S.Row, d, rows), hf: {N.fits(32n, P.Pow(d)) == True{} : Bool},
   +p: Nat, hp: {Nat.is_lt(p, P.Pow(d)) == True{} : Bool}, -v: S.Row, -R2: Data,
   +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +next: U32, ee: {h == Mg.Ent{i, m, a, b, c} : Mg.Ent}, ei: {i == St.Place(M, Mg.Ref.is_new(i), t) : U32},
   ea: {S.Ref.at(i) == U.U(St.PlaceN(M, Mg.Ref.is_new(i), t)) : U32}, nz: {U32.is_zero(S.Ref.at(i)) == False{} : Bool}, at: {P.At(S.Row, rows, U.U(St.PlaceN(M, Mg.Ref.is_new(i), t))) == S.Row{m, a, b, c, next} : S.Row},
@@ -301,7 +302,7 @@ def write_other(
     op, bo, nx, r2}
 
 def write_if(
-  -k: Bool, +M: Nat, -h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Ar.Tree<S.Row>, +d: Nat, f: P.Full(S.Row, d, rows), hf: {N.fits(32n, P.Pow(d)) == True{} : Bool},
+  -k: Bool, +M: Nat, -h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Lf.Leaf<S.Row>, +d: Nat, f: P.Full(S.Row, d, rows), hf: {N.fits(32n, P.Pow(d)) == True{} : Bool},
   +p: Nat, hp: {Nat.is_lt(p, P.Pow(d)) == True{} : Bool}, -v: S.Row, -R2: Data,
   +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +next: U32, ee: {h == Mg.Ent{i, m, a, b, c} : Mg.Ent}, ei: {i == St.Place(M, Mg.Ref.is_new(i), t) : U32},
   ea: {S.Ref.at(i) == U.U(St.PlaceN(M, Mg.Ref.is_new(i), t)) : U32}, nz: {U32.is_zero(S.Ref.at(i)) == False{} : Bool}, at: {P.At(S.Row, rows, U.U(St.PlaceN(M, Mg.Ref.is_new(i), t))) == S.Row{m, a, b, c, next} : S.Row},
@@ -317,7 +318,7 @@ def write_if(
       write_other(k, M, h, t, all, rows, d, f, hf, p, hp, v, R2, i, m, a, b, c, next, ee, ei, ea, nz, at, op, bo, nx, pl, ez, r2)
 
 def write_con(
-  -k: Bool, +M: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Ar.Tree<S.Row>, +d: Nat, f: P.Full(S.Row, d, rows), hf: {N.fits(32n, P.Pow(d)) == True{} : Bool},
+  -k: Bool, +M: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Lf.Leaf<S.Row>, +d: Nat, f: P.Full(S.Row, d, rows), hf: {N.fits(32n, P.Pow(d)) == True{} : Bool},
   hb: {Nat.is_lt(St.Nb(Con{h, t}), P.Pow(d)) == True{} : Bool}, hc: {Nat.is_le(Nat.add(St.Nc(Con{h, t}), M), P.Pow(d)) == True{} : Bool},
   +p: Nat, hp: {Nat.is_lt(p, P.Pow(d)) == True{} : Bool}, -v: S.Row, -R2: Data,
   ok: St.Row.Ok<k, M, h, t, all, rows, St.Rows.Ok(k, M, t, all, rows)>, q: Write<k, M, all, rows, p, v, St.Nb(Con{h, t}), St.Nc(Con{h, t})>, r2: R2
@@ -329,7 +330,7 @@ def write_con(
         Nat.is_eq(p, St.PlaceN(M, Mg.Ref.is_new(i), t)), {==}, (%ee : Write<k, M, all, rows, p, v, St.Nb(Con{_, t}), St.Nc(Con{_, t})>; q), r2)
 
 def write_ok(
-  -k: Bool, +M: Nat, w: Mg.Rows, -all: Mg.Rows, +rows: Ar.Tree<S.Row>, +d: Nat, +f: P.Full(S.Row, d, rows), +hf: {N.fits(32n, P.Pow(d)) == True{} : Bool},
+  -k: Bool, +M: Nat, w: Mg.Rows, -all: Mg.Rows, +rows: Lf.Leaf<S.Row>, +d: Nat, +f: P.Full(S.Row, d, rows), +hf: {N.fits(32n, P.Pow(d)) == True{} : Bool},
   +hb: {Nat.is_lt(St.Nb(w), P.Pow(d)) == True{} : Bool}, +hc: {Nat.is_le(Nat.add(St.Nc(w), M), P.Pow(d)) == True{} : Bool},
   +p: Nat, +hp: {Nat.is_lt(p, P.Pow(d)) == True{} : Bool}, -v: S.Row,
   +ok: St.Rows.Ok(k, M, w, all, rows), +q: Write<k, M, all, rows, p, v, St.Nb(w), St.Nc(w)>

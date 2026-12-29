@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Shared/shared.bend as Sd
@@ -115,14 +116,14 @@ def Part.ok(k: Bool, e: Mg.Ent) -> Bool:
     case Mg.Ent{_, m, a, b, cc}:
       St.Parts.ok(k, m, a, b, cc)
 
-def part_here(-k: Bool, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -e: Mg.Ent, -M: Nat, ok: St.Rows.Ok(k, M, Con{e, t}, all, rows)) -> {Part.ok(k, e) == True{} : Bool}:
+def part_here(-k: Bool, -t: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, -e: Mg.Ent, -M: Nat, ok: St.Rows.Ok(k, M, Con{e, t}, all, rows)) -> {Part.ok(k, e) == True{} : Bool}:
   match ok:
     case St.Row.Ok{i, m, a, b, cc, next, ee, ei, ea, nz, at, op, bo, nx, r}:
       %Equal.sym(Mg.Ent, e, Mg.Ent{i, m, a, b, cc}, ee) : {Part.ok(k, _) == True{} : Bool}
       op
 
 # what holds of the parts of each row
-def part_ok(-k: Bool, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -e: Mg.Ent, in: Mg.In<w, e>, -M: Nat, ok: St.Rows.Ok(k, M, w, all, rows)) -> {Part.ok(k, e) == True{} : Bool}:
+def part_ok(-k: Bool, -w: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, -e: Mg.Ent, in: Mg.In<w, e>, -M: Nat, ok: St.Rows.Ok(k, M, w, all, rows)) -> {Part.ok(k, e) == True{} : Bool}:
   match in:
     case Mg.In.here{t, eq}:
       part_here(k, t, all, rows, e, M, (%eq : St.Rows.Ok(k, M, _, all, rows); ok))
@@ -139,7 +140,7 @@ def rest_closed(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ok: St.Ok<c, w, m>, -i: U32,
   %km : {Bool.or(Bool.not(U32.is_eq(_, 24)), S.Ref.is_closed(b)) == True{} : Bool}
   second(St.Ctx.checks(c), Mk.knows(c, w, m, ok), Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc)))), Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, 27n), 24)), S.Ref.is_closed(b)), part_ok(St.Ctx.checks(c), w, w, St.M.rows(m), Mg.Ent{i, mm, a, b, cc}, in, St.Mark(m), St.ok_rows(c, w, m, ok)))
 
-def whole_nz(-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -mm: U32, -a: U32, -b: U32, -cc: U32, h: R.Whole<k, w, rows, i, mm, a, b, cc>) -> {U32.is_zero(S.Ref.at(i)) == False{} : Bool}:
+def whole_nz(-k: Bool, -w: Mg.Rows, -rows: Lf.Leaf<S.Row>, -i: U32, -mm: U32, -a: U32, -b: U32, -cc: U32, h: R.Whole<k, w, rows, i, mm, a, b, cc>) -> {U32.is_zero(S.Ref.at(i)) == False{} : Bool}:
   match h:
     case R.Whole{next, e, op, nx, bo, pz}:
       pz

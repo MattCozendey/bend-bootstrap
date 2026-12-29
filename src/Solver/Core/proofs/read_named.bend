@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -584,7 +585,7 @@ def def_named(-N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Ro
         (%eg : {Lv.Book.index(ds, _) == Some{j} : Maybe<&2, Nat>}; gj),
         is_named(N, no, k, w, t, T, pt), is_named(N, no, k, w, b, v, pb), ct, cv, nt, nb, op, (%eg : St.RuleOk<Named(N, k), ds, _, v, U32.shr(f)>; rule_named(N, no, ds, k, Mg.Names.get(N, i), v, U32.shr(f), ru))}
 
-def defs_named(n: Nat, -N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: Mg.Name, -t: Ar.Tree<S.Def>, o: St.DefsOk(N, ds, w, t, n)) -> St.DefsOk(Named(N, k), ds, w, t, n):
+def defs_named(n: Nat, -N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: Mg.Name, -t: Lf.Leaf<S.Def>, o: St.DefsOk(N, ds, w, t, n)) -> St.DefsOk(Named(N, k), ds, w, t, n):
   match n o:
     case 0n _:
       Unit{}
@@ -592,21 +593,21 @@ def defs_named(n: Nat, -N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, 
       Ar.Both{def_named(N, no, ds, w, k, U.U(p), P.At(S.Def, t, U.U(p)), q), defs_named(p, N, no, ds, w, k, t, r)}
 
 # a tree has one depth
-def full_one(-T: Data, a: Nat, b: Nat, t: Ar.Tree<T>, f: P.Full(T, a, t), g: P.Full(T, b, t)) -> {a == b : Nat}:
+def full_one(-T: Data, a: Nat, b: Nat, t: Lf.Leaf<T>, f: P.Full(T, a, t), g: P.Full(T, b, t)) -> {a == b : Nat}:
   match a b t f g:
     case 0n 0n _ _ _:
       {==}
-    case 0n 1n++q Ar.Leaf{x} _ g:
+    case 0n 1n++q Lf.Leaf.one{x} _ g:
       Empty.absurd({0n == 1n+q : Nat}, g)
-    case 0n 1n++q Ar.Node{xs, ys} f _:
+    case 0n 1n++q Lf.Leaf.two{xs, ys} f _:
       Empty.absurd({0n == 1n+q : Nat}, f)
-    case 1n++p 0n Ar.Leaf{x} f _:
+    case 1n++p 0n Lf.Leaf.one{x} f _:
       Empty.absurd({1n+p == 0n : Nat}, f)
-    case 1n++p 0n Ar.Node{xs, ys} _ g:
+    case 1n++p 0n Lf.Leaf.two{xs, ys} _ g:
       Empty.absurd({1n+p == 0n : Nat}, g)
-    case 1n++p 1n++q Ar.Leaf{x} f _:
+    case 1n++p 1n++q Lf.Leaf.one{x} f _:
       Empty.absurd({1n+p == 1n+q : Nat}, f)
-    case 1n++p 1n++q Ar.Node{xs, ys} Ar.Both{f, _} Ar.Both{g, _}:
+    case 1n++p 1n++q Lf.Leaf.two{xs, ys} Ar.Both{f, _} Ar.Both{g, _}:
       Equal.cong(Nat, Nat, n => 1n+n, p, q, full_one(T, p, q, xs, f, g))
 
 def ok_named.go(

@@ -251,657 +251,6 @@ def Is.ctor(v: Fl.Val) -> Bool:
     case _:
       False{}
 
-def test.exp.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.exp{}, Tree.word(Re.Ctor.tree(n, k, d, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.exp{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def test.exp.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.exp{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.exp.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.exp{}, Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), y) == Some{True{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.exp(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.exp{}, Val.word(v, a), y) == Some{Is.exp(v)} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.exp.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.exp{}, Val.word(Fl.Val.odd{k}, a), y) == Some{Is.exp(Fl.Val.odd{k})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.exp.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.exp{+f, +vs}:
-      test.exp.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.exp{}, Val.word(Fl.Val.nil{}, a), y) == Some{Is.exp(Fl.Val.nil{})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.exp{}, Val.word(Fl.Val.con{x, z}, a), y) == Some{Is.exp(Fl.Val.con{x, z})} : Maybe<&2, Bool>}, term)
-
-def test.fun.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.fun{}, Tree.word(Re.Ctor.tree(n, k, d, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.fun{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def test.fun.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.fun{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{True{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.fun.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.fun{}, Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.fun(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.fun{}, Val.word(v, a), y) == Some{Is.fun(v)} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.fun.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.fun{}, Val.word(Fl.Val.odd{k}, a), y) == Some{Is.fun(Fl.Val.odd{k})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.fun.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.exp{+f, +vs}:
-      test.fun.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.fun{}, Val.word(Fl.Val.nil{}, a), y) == Some{Is.fun(Fl.Val.nil{})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.fun{}, Val.word(Fl.Val.con{x, z}, a), y) == Some{Is.fun(Fl.Val.con{x, z})} : Maybe<&2, Bool>}, term)
-
-def test.rfl.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.rfl{}, Tree.word(Re.Ctor.tree(n, k, d, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.rfl{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def test.rfl.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.rfl{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.rfl.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.rfl{}, Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.rfl(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.rfl{}, Val.word(v, a), y) == Some{Is.rfl(v)} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.rfl.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.rfl{}, Val.word(Fl.Val.odd{k}, a), y) == Some{Is.rfl(Fl.Val.odd{k})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.rfl.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.exp{+f, +vs}:
-      test.rfl.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.rfl{}, Val.word(Fl.Val.nil{}, a), y) == Some{Is.rfl(Fl.Val.nil{})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.rfl{}, Val.word(Fl.Val.con{x, z}, a), y) == Some{Is.rfl(Fl.Val.con{x, z})} : Maybe<&2, Bool>}, term)
-
-def test.label.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.is_lab{}, Tree.word(Re.Ctor.tree(n, k, d, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.is_lab{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def test.label.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.is_lab{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.label.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.is_lab{}, Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.label(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.is_lab{}, Val.word(v, a), y) == Some{Is.label(v)} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.label.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.is_lab{}, Val.word(Fl.Val.odd{k}, a), y) == Some{Is.label(Fl.Val.odd{k})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.label.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.exp{+f, +vs}:
-      test.label.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.is_lab{}, Val.word(Fl.Val.nil{}, a), y) == Some{Is.label(Fl.Val.nil{})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.is_lab{}, Val.word(Fl.Val.con{x, z}, a), y) == Some{Is.label(Fl.Val.con{x, z})} : Maybe<&2, Bool>}, term)
-
-def test.lab.ctor(n: Nat, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.lab{j}, Tree.word(Re.Ctor.tree(n, k, d, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.lab{j}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def test.lab.fun(n: Nat, +j: List<&2, Word(8n)>, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.lab{j}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.lab.exp(n: Nat, +j: List<&2, Word(8n)>, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.lab{j}, Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.lab(v: Fl.Val, +j: List<&2, Word(8n)>, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.lab{j}, Val.word(v, a), y) == Some{Is.lab(v, j)} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.lab.ctor(Fl.Val.length(vs), j, k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.lab{j}, Val.word(Fl.Val.odd{k}, a), y) == Some{Is.lab(Fl.Val.odd{k}, j)} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.lab.fun(Fl.Val.length(vs), j, f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.exp{+f, +vs}:
-      test.lab.exp(Fl.Val.length(vs), j, f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.lab{j}, Val.word(Fl.Val.nil{}, a), y) == Some{Is.lab(Fl.Val.nil{}, j)} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.lab{j}, Val.word(Fl.Val.con{x, z}, a), y) == Some{Is.lab(Fl.Val.con{x, z}, j)} : Maybe<&2, Bool>}, term)
-
-def test.small.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.small{}, Tree.word(Re.Ctor.tree(n, k, d, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.small{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def test.small.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.small{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.small.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.small{}, Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.small(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.small{}, Val.word(v, a), y) == Some{Is.small(v)} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.small.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.small{}, Val.word(Fl.Val.odd{k}, a), y) == Some{Is.small(Fl.Val.odd{k})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.small.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.exp{+f, +vs}:
-      test.small.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.small{}, Val.word(Fl.Val.nil{}, a), y) == Some{Is.small(Fl.Val.nil{})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.small{}, Val.word(Fl.Val.con{x, z}, a), y) == Some{Is.small(Fl.Val.con{x, z})} : Maybe<&2, Bool>}, term)
-
-def test.pair.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.is_pair{}, Tree.word(Re.Ctor.tree(n, k, d, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.is_pair{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def test.pair.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.is_pair{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.pair.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.is_pair{}, Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.pair(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.is_pair{}, Val.word(v, a), y) == Some{Ss.Is.pair(v)} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.pair.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.is_pair{}, Val.word(Fl.Val.odd{k}, a), y) == Some{Ss.Is.pair(Fl.Val.odd{k})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.pair.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.exp{+f, +vs}:
-      test.pair.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.is_pair{}, Val.word(Fl.Val.nil{}, a), y) == Some{Ss.Is.pair(Fl.Val.nil{})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.is_pair{}, Val.word(Fl.Val.con{x, z}, a), y) == Some{Ss.Is.pair(Fl.Val.con{x, z})} : Maybe<&2, Bool>}, term)
-
-def test.is_ctor.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.is_ctor{}, Tree.word(Re.Ctor.tree(n, k, d, xs), a), y) == Some{True{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.is_ctor{}, w, y) == Some{True{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def test.is_ctor.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.is_ctor{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.is_ctor.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.is_ctor{}, Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.is_ctor(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.is_ctor{}, Val.word(v, a), y) == Some{Is.ctor(v)} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.is_ctor.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.is_ctor{}, Val.word(Fl.Val.odd{k}, a), y) == Some{Is.ctor(Fl.Val.odd{k})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.is_ctor.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.exp{+f, +vs}:
-      test.is_ctor.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.is_ctor{}, Val.word(Fl.Val.nil{}, a), y) == Some{Is.ctor(Fl.Val.nil{})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.is_ctor{}, Val.word(Fl.Val.con{x, z}, a), y) == Some{Is.ctor(Fl.Val.con{x, z})} : Maybe<&2, Bool>}, term)
-
-def test.num.ctor(n: Nat, +t0: Nt.Num, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.num{t0}, Tree.word(Re.Ctor.tree(n, k, d, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.num{t0}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def test.num.fun(n: Nat, +t0: Nt.Num, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.num{t0}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.num.exp(n: Nat, +t0: Nt.Num, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.num{t0}, Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.num(v: Fl.Val, +t0: Nt.Num, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.num{t0}, Val.word(v, a), y) == Some{Fl.Val.is_num(t0, v)} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.num.ctor(Fl.Val.length(vs), t0, k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.num{t0}, Val.word(Fl.Val.odd{k}, a), y) == Some{Fl.Val.is_num(t0, Fl.Val.odd{k})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.num.fun(Fl.Val.length(vs), t0, f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.exp{+f, +vs}:
-      test.num.exp(Fl.Val.length(vs), t0, f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.num{t0}, Val.word(Fl.Val.nil{}, a), y) == Some{Fl.Val.is_num(t0, Fl.Val.nil{})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.num{t0}, Val.word(Fl.Val.con{x, z}, a), y) == Some{Fl.Val.is_num(t0, Fl.Val.con{x, z})} : Maybe<&2, Bool>}, term)
-
-def test.none.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.none{}, Tree.word(Re.Ctor.tree(n, k, d, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.none{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def test.none.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.none{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.none.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.none{}, Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.none(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.none{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.none.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.none{}, Val.word(Fl.Val.odd{k}, a), y) == Some{False{}} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.none.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.exp{+f, +vs}:
-      test.none.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.none{}, Val.word(Fl.Val.nil{}, a), y) == Some{False{}} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.none{}, Val.word(Fl.Val.con{x, z}, a), y) == Some{False{}} : Maybe<&2, Bool>}, term)
-
-def test.nil.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.nil{}, Tree.word(Re.Ctor.tree(n, k, d, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.nil{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def test.nil.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.nil{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.nil.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.nil{}, Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.nil(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.nil{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.nil.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.nil{}, Val.word(Fl.Val.odd{k}, a), y) == Some{False{}} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.nil.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.exp{+f, +vs}:
-      test.nil.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.nil{}, Val.word(Fl.Val.nil{}, a), y) == Some{False{}} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.nil{}, Val.word(Fl.Val.con{x, z}, a), y) == Some{False{}} : Maybe<&2, Bool>}, term)
-
-def test.con.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.con{}, Tree.word(Re.Ctor.tree(n, k, d, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Test.run(Nt.Test.con{}, w, y) == Some{False{}} : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def test.con.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.con{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.con.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd) -> {Nt.Test.run(Nt.Test.con{}, Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.con(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.con{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.con.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.con{}, Val.word(Fl.Val.odd{k}, a), y) == Some{False{}} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.con.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.exp{+f, +vs}:
-      test.con.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, y)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.con{}, Val.word(Fl.Val.nil{}, a), y) == Some{False{}} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.con{}, Val.word(Fl.Val.con{x, z}, a), y) == Some{False{}} : Maybe<&2, Bool>}, term)
-
-# Numbers and constructors
-# ------------------------
-
 # the name of a constructor, and how many fields it has
 def View.label(c: Maybe<&2, Fl.View>) -> Maybe<&2, List<&2, Word(8n)>>:
   match c:
@@ -916,168 +265,6 @@ def View.count(c: Maybe<&2, Fl.View>) -> Nat:
       Fl.Val.length(vs)
     case None{}:
       0n
-
-def word.number.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.number(Tree.word(Re.Ctor.tree(n, k, d, xs), a)) == None{} : Maybe<&2, Nt.Number>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Wd.number(w) == None{} : Maybe<&2, Nt.Number>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def word.number.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.number(Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a)) == None{} : Maybe<&2, Nt.Number>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def word.number.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.number(Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a)) == None{} : Maybe<&2, Nt.Number>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def word.number(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.number(Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      word.number.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Wd.number(Val.word(Fl.Val.odd{k}, a)) == Fl.Val.number(Fl.Val.odd{k}) : Maybe<&2, Nt.Number>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      word.number.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
-    case Fl.Val.exp{+f, +vs}:
-      word.number.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Wd.number(Val.word(Fl.Val.nil{}, a)) == Fl.Val.number(Fl.Val.nil{}) : Maybe<&2, Nt.Number>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Wd.number(Val.word(Fl.Val.con{x, z}, a)) == Fl.Val.number(Fl.Val.con{x, z}) : Maybe<&2, Nt.Number>}, term)
-
-def word.label.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Wd.label(Tree.cell(Re.Ctor.tree(n, k, d, xs), a, uc)) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def word.label.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Wd.label(Tree.cell(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a, uc)) == None{} : Maybe<&2, List<&2, Word(8n)>>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def word.label.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Wd.label(Tree.cell(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a, uc)) == None{} : Maybe<&2, List<&2, Word(8n)>>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def word.label(v: Fl.Val, +a: Nat, +uc: Bool, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.label(Val.cell(v, a, uc)) == View.label(Fl.Val.view(v)) : Maybe<&2, List<&2, Word(8n)>>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      word.label.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Wd.label(Val.cell(Fl.Val.odd{k}, a, uc)) == View.label(Fl.Val.view(Fl.Val.odd{k})) : Maybe<&2, List<&2, Word(8n)>>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      word.label.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.exp{+f, +vs}:
-      word.label.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Wd.label(Val.cell(Fl.Val.nil{}, a, uc)) == View.label(Fl.Val.view(Fl.Val.nil{})) : Maybe<&2, List<&2, Word(8n)>>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Wd.label(Val.cell(Fl.Val.con{x, z}, a, uc)) == View.label(Fl.Val.view(Fl.Val.con{x, z})) : Maybe<&2, List<&2, Word(8n)>>}, term)
-
-def word.count.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Wd.count(Tree.cell(Re.Ctor.tree(n, k, d, xs), a, uc)) == n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def word.count.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Wd.count(Tree.cell(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a, uc)) == 0n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def word.count.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Wd.count(Tree.cell(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a, uc)) == 0n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def word.count(v: Fl.Val, +a: Nat, +uc: Bool, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.count(Val.cell(v, a, uc)) == View.count(Fl.Val.view(v)) : Nat}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      word.count.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Wd.count(Val.cell(Fl.Val.odd{k}, a, uc)) == View.count(Fl.Val.view(Fl.Val.odd{k})) : Nat}, term)
-    case Fl.Val.fun{+f, +vs}:
-      word.count.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.exp{+f, +vs}:
-      word.count.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Wd.count(Val.cell(Fl.Val.nil{}, a, uc)) == View.count(Fl.Val.view(Fl.Val.nil{})) : Nat}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Wd.count(Val.cell(Fl.Val.con{x, z}, a, uc)) == View.count(Fl.Val.view(Fl.Val.con{x, z})) : Nat}, term)
 
 # the bit that a constructor k of n fields is
 def Bit.of(n: Nat, k: List<&2, Word(8n)>) -> Maybe<&2, Bool>:
@@ -1094,275 +281,270 @@ def Val.bit(v: Fl.Val) -> Maybe<&2, Bool>:
     case _:
       None{}
 
-def word.sort.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.sort(Tree.word(Re.Ctor.tree(n, k, d, xs), a)) == Nt.Sort.value{} : Nt.Sort}:
+type WordOk<w: Nt.Wd, v: Fl.Val, bit: Maybe<&2, Bool>, y: Nt.Wd, j: List<&2, Word(8n)>> is Data:
+  WordOk{
+    s: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.Sort},
+    e: {Nt.Test.run(Nt.Test.exp{}, w, y) == Some{Is.exp(v)} : Maybe<&2, Bool>},
+    f: {Nt.Test.run(Nt.Test.fun{}, w, y) == Some{Is.fun(v)} : Maybe<&2, Bool>},
+    r: {Nt.Test.run(Nt.Test.rfl{}, w, y) == Some{Is.rfl(v)} : Maybe<&2, Bool>},
+    l: {Nt.Test.run(Nt.Test.is_lab{}, w, y) == Some{Is.label(v)} : Maybe<&2, Bool>},
+    b: {Nt.Test.run(Nt.Test.lab{j}, w, y) == Some{Is.lab(v, j)} : Maybe<&2, Bool>},
+    m: {Nt.Test.run(Nt.Test.small{}, w, y) == Some{Is.small(v)} : Maybe<&2, Bool>},
+    p: {Nt.Test.run(Nt.Test.is_pair{}, w, y) == Some{Ss.Is.pair(v)} : Maybe<&2, Bool>},
+    c: {Nt.Test.run(Nt.Test.is_ctor{}, w, y) == Some{Is.ctor(v)} : Maybe<&2, Bool>},
+    o: {Nt.Test.run(Nt.Test.none{}, w, y) == Some{False{}} : Maybe<&2, Bool>},
+    n: {Nt.Test.run(Nt.Test.nil{}, w, y) == Some{False{}} : Maybe<&2, Bool>},
+    k: {Nt.Test.run(Nt.Test.con{}, w, y) == Some{False{}} : Maybe<&2, Bool>},
+    u: {Nt.Wd.number(w) == Fl.Val.number(v) : Maybe<&2, Nt.Number>},
+    t: {Nt.Wd.bit(w) == bit : Maybe<&2, Bool>}
+  }
+
+def word.ok.ctor(n: Nat, +k: List<&2, Word(8n)>, +vs: Fl.Val, +d: Bool, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd, +j: List<&2, Word(8n)>) ->
+  WordOk<Tree.word(Re.Ctor.tree(n, k, d, xs), a), Fl.Val.ctor{k, vs}, Bit.of(n, k), y, j>:
   match n:
     case 0n:
-      {==}
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
     case 1n+(+p):
-      either(w => {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.Sort}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
+      either(w => WordOk<w, Fl.Val.ctor{k, vs}, Bit.of(1n+p, k), y, j>, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)},
+        WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}},
+        +b => +s => +i => +u0 => WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}})
 
-def word.sort.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.sort(Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a)) == Nt.Sort.value{} : Nt.Sort}:
+def word.ok.fun(n: Nat, +f: Nt.Fn, +vs: Fl.Val, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd, +j: List<&2, Word(8n)>) ->
+  WordOk<Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), Fl.Val.fun{f, vs}, None{}, y, j>:
   match n:
     case 0n:
-      {==}
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
     case 1n+_:
-      {==}
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
 
-def word.sort.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.sort(Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a)) == Nt.Sort.value{} : Nt.Sort}:
+def word.ok.exp(n: Nat, +f: Nt.Fn, +vs: Fl.Val, +xs: Gc.Tree, +a: Ad, +y: Nt.Wd, +j: List<&2, Word(8n)>) ->
+  WordOk<Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), Fl.Val.exp{f, vs}, None{}, y, j>:
   match n:
     case 0n:
-      {==}
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
     case 1n+_:
-      {==}
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
+
+def word.ok(v: Fl.Val, +a: Ad, +y: Nt.Wd, +j: List<&2, Word(8n)>, term: Ss.T(Fl.Val.is_term(v))) -> WordOk<Val.word(v, a), v, Val.bit(v), y, j>:
+  match v:
+    case Fl.Val.lab{+k}:
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
+    case Fl.Val.rfl{}:
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
+    case Fl.Val.opq{}:
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
+    case Fl.Val.tup{+q, +x, +z}:
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
+    case Fl.Val.ctor{+k, +vs}:
+      word.ok.ctor(Fl.Val.length(vs), k, vs, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, y, j)
+    case Fl.Val.nat{0n}:
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
+    case Fl.Val.nat{1n+(+n)}:
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
+    case Fl.Val.u32{U32{+u}}:
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
+    case Fl.Val.word{0n, +w}:
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
+    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
+      WordOk{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
+    case Fl.Val.odd{+k}:
+      K.ff(WordOk<Val.word(Fl.Val.odd{k}, a), Fl.Val.odd{k}, Val.bit(Fl.Val.odd{k}), y, j>, term)
+    case Fl.Val.fun{+f, +vs}:
+      word.ok.fun(Fl.Val.length(vs), f, vs, Re.Val.tree(vs, True{}), a, y, j)
+    case Fl.Val.exp{+f, +vs}:
+      word.ok.exp(Fl.Val.length(vs), f, vs, Re.Val.tree(vs, True{}), a, y, j)
+    case Fl.Val.nil{}:
+      K.ff(WordOk<Val.word(Fl.Val.nil{}, a), Fl.Val.nil{}, Val.bit(Fl.Val.nil{}), y, j>, term)
+    case Fl.Val.con{+x, +z}:
+      K.ff(WordOk<Val.word(Fl.Val.con{x, z}, a), Fl.Val.con{x, z}, Val.bit(Fl.Val.con{x, z}), y, j>, term)
+
+def word.elim(-R: Data, -w: Nt.Wd, -v: Fl.Val, -bit: Maybe<&2, Bool>, -y: Nt.Wd, -j: List<&2, Word(8n)>, ok: WordOk<w, v, bit, y, j>,
+  go: @+_: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.Sort} ->
+      @+_: {Nt.Test.run(Nt.Test.exp{}, w, y) == Some{Is.exp(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.fun{}, w, y) == Some{Is.fun(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.rfl{}, w, y) == Some{Is.rfl(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.is_lab{}, w, y) == Some{Is.label(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.lab{j}, w, y) == Some{Is.lab(v, j)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.small{}, w, y) == Some{Is.small(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.is_pair{}, w, y) == Some{Ss.Is.pair(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.is_ctor{}, w, y) == Some{Is.ctor(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.none{}, w, y) == Some{False{}} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.nil{}, w, y) == Some{False{}} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.con{}, w, y) == Some{False{}} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Wd.number(w) == Fl.Val.number(v) : Maybe<&2, Nt.Number>} ->
+      @+_: {Nt.Wd.bit(w) == bit : Maybe<&2, Bool>} -> R) -> R:
+  match ok:
+    case WordOk{+s, +e, +f, +r, +l, +b, +m, +p, +c, +o, +n, +k, +u, +t}:
+      go(s, e, f, r, l, b, m, p, c, o, n, k, u, t)
+
+def word.use(-R: Data, +v: Fl.Val, +a: Ad, +y: Nt.Wd, +j: List<&2, Word(8n)>, term: Ss.T(Fl.Val.is_term(v)),
+  go: @+_: {Nt.Wd.sort(Val.word(v, a)) == Nt.Sort.value{} : Nt.Sort} ->
+      @+_: {Nt.Test.run(Nt.Test.exp{}, Val.word(v, a), y) == Some{Is.exp(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.fun{}, Val.word(v, a), y) == Some{Is.fun(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.rfl{}, Val.word(v, a), y) == Some{Is.rfl(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.is_lab{}, Val.word(v, a), y) == Some{Is.label(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.lab{j}, Val.word(v, a), y) == Some{Is.lab(v, j)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.small{}, Val.word(v, a), y) == Some{Is.small(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.is_pair{}, Val.word(v, a), y) == Some{Ss.Is.pair(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.is_ctor{}, Val.word(v, a), y) == Some{Is.ctor(v)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.none{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.nil{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.con{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Wd.number(Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>} ->
+      @+_: {Nt.Wd.bit(Val.word(v, a)) == Val.bit(v) : Maybe<&2, Bool>} -> R) -> R:
+  word.elim(R, Val.word(v, a), v, Val.bit(v), y, j, word.ok(v, a, y, j, term), go)
 
 def word.sort(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.sort(Val.word(v, a)) == Nt.Sort.value{} : Nt.Sort}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      word.sort.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Wd.sort(Val.word(Fl.Val.odd{k}, a)) == Nt.Sort.value{} : Nt.Sort}, term)
-    case Fl.Val.fun{+f, +vs}:
-      word.sort.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
-    case Fl.Val.exp{+f, +vs}:
-      word.sort.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Wd.sort(Val.word(Fl.Val.nil{}, a)) == Nt.Sort.value{} : Nt.Sort}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Wd.sort(Val.word(Fl.Val.con{x, z}, a)) == Nt.Sort.value{} : Nt.Sort}, term)
+  word.use({Nt.Wd.sort(Val.word(v, a)) == Nt.Sort.value{} : Nt.Sort}, v, a, Nt.Wd.none{}, Nil{}, term, +e => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => e)
 
-def word.bit.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.bit(Tree.word(Re.Ctor.tree(n, k, d, xs), a)) == Bit.of(n, k) : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Wd.bit(w) == Bit.of((1n+p), k) : Maybe<&2, Bool>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
+def test.exp(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.exp{}, Val.word(v, a), y) == Some{Is.exp(v)} : Maybe<&2, Bool>}:
+  word.use({Nt.Test.run(Nt.Test.exp{}, Val.word(v, a), y) == Some{Is.exp(v)} : Maybe<&2, Bool>}, v, a, y, Nil{}, term, +_ => +e => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => e)
 
-def word.bit.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.bit(Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a)) == None{} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
+def test.fun(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.fun{}, Val.word(v, a), y) == Some{Is.fun(v)} : Maybe<&2, Bool>}:
+  word.use({Nt.Test.run(Nt.Test.fun{}, Val.word(v, a), y) == Some{Is.fun(v)} : Maybe<&2, Bool>}, v, a, y, Nil{}, term, +_ => +_ => +e => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => e)
 
-def word.bit.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.bit(Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a)) == None{} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
+def test.rfl(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.rfl{}, Val.word(v, a), y) == Some{Is.rfl(v)} : Maybe<&2, Bool>}:
+  word.use({Nt.Test.run(Nt.Test.rfl{}, Val.word(v, a), y) == Some{Is.rfl(v)} : Maybe<&2, Bool>}, v, a, y, Nil{}, term, +_ => +_ => +_ => +e => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => e)
+
+def test.label(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.is_lab{}, Val.word(v, a), y) == Some{Is.label(v)} : Maybe<&2, Bool>}:
+  word.use({Nt.Test.run(Nt.Test.is_lab{}, Val.word(v, a), y) == Some{Is.label(v)} : Maybe<&2, Bool>}, v, a, y, Nil{}, term, +_ => +_ => +_ => +_ => +e => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => e)
+
+def test.lab(v: Fl.Val, +j: List<&2, Word(8n)>, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.lab{j}, Val.word(v, a), y) == Some{Is.lab(v, j)} : Maybe<&2, Bool>}:
+  word.use({Nt.Test.run(Nt.Test.lab{j}, Val.word(v, a), y) == Some{Is.lab(v, j)} : Maybe<&2, Bool>}, v, a, y, j, term, +_ => +_ => +_ => +_ => +_ => +e => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => e)
+
+def test.small(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.small{}, Val.word(v, a), y) == Some{Is.small(v)} : Maybe<&2, Bool>}:
+  word.use({Nt.Test.run(Nt.Test.small{}, Val.word(v, a), y) == Some{Is.small(v)} : Maybe<&2, Bool>}, v, a, y, Nil{}, term, +_ => +_ => +_ => +_ => +_ => +_ => +e => +_ => +_ => +_ => +_ => +_ => +_ => +_ => e)
+
+def test.pair(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.is_pair{}, Val.word(v, a), y) == Some{Ss.Is.pair(v)} : Maybe<&2, Bool>}:
+  word.use({Nt.Test.run(Nt.Test.is_pair{}, Val.word(v, a), y) == Some{Ss.Is.pair(v)} : Maybe<&2, Bool>}, v, a, y, Nil{}, term, +_ => +_ => +_ => +_ => +_ => +_ => +_ => +e => +_ => +_ => +_ => +_ => +_ => +_ => e)
+
+def test.is_ctor(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.is_ctor{}, Val.word(v, a), y) == Some{Is.ctor(v)} : Maybe<&2, Bool>}:
+  word.use({Nt.Test.run(Nt.Test.is_ctor{}, Val.word(v, a), y) == Some{Is.ctor(v)} : Maybe<&2, Bool>}, v, a, y, Nil{}, term, +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +e => +_ => +_ => +_ => +_ => +_ => e)
+
+def test.none(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.none{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>}:
+  word.use({Nt.Test.run(Nt.Test.none{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>}, v, a, y, Nil{}, term, +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +e => +_ => +_ => +_ => +_ => e)
+
+def test.nil(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.nil{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>}:
+  word.use({Nt.Test.run(Nt.Test.nil{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>}, v, a, y, Nil{}, term, +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +e => +_ => +_ => +_ => e)
+
+def test.con(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.con{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>}:
+  word.use({Nt.Test.run(Nt.Test.con{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>}, v, a, y, Nil{}, term, +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +e => +_ => +_ => e)
+
+def word.number(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.number(Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}:
+  word.use({Nt.Wd.number(Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}, v, a, Nt.Wd.none{}, Nil{}, term, +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +e => +_ => e)
 
 def word.bit(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.bit(Val.word(v, a)) == Val.bit(v) : Maybe<&2, Bool>}:
+  word.use({Nt.Wd.bit(Val.word(v, a)) == Val.bit(v) : Maybe<&2, Bool>}, v, a, Nt.Wd.none{}, Nil{}, term, +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +e => e)
+
+def test.num(v: Fl.Val, +t0: Nt.Num, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.num{t0}, Val.word(v, a), y) == Some{Fl.Val.is_num(t0, v)} : Maybe<&2, Bool>}:
+  word.use({Nt.Test.run(Nt.Test.num{t0}, Val.word(v, a), y) == Some{Fl.Val.is_num(t0, v)} : Maybe<&2, Bool>}, v, a, y, Nil{}, term,
+    +s => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +u => +_ =>
+    %Equal.sym(Nt.Sort, Nt.Wd.sort(Val.word(v, a)), Nt.Sort.value{}, s) : {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.num{t0}, _), Some{Nt.Number.has(Nt.Wd.number(Val.word(v, a)), t0)}) == Some{Fl.Val.is_num(t0, v)} : Maybe<&2, Bool>}
+    %Equal.sym(Maybe<&2, Nt.Number>, Nt.Wd.number(Val.word(v, a)), Fl.Val.number(v), u) : {Some{Nt.Number.has(_, t0)} == Some{Fl.Val.is_num(t0, v)} : Maybe<&2, Bool>}
+    {==})
+
+# Numbers and constructors
+# ------------------------
+
+type CellOk<w: Nt.Wd, lbl: Maybe<&2, List<&2, Word(8n)>>, cnt: Nat, j: List<&2, Word(8n)>, m: Nat> is Data:
+  CellOk{
+    l: {Nt.Wd.label(w) == lbl : Maybe<&2, List<&2, Word(8n)>>},
+    n: {Nt.Wd.count(w) == cnt : Nat},
+    c: {Nt.Test.run(Nt.Test.ctor{j}, w, Nt.Wd.none{}) == Some{Nt.Label.is(lbl, j)} : Maybe<&2, Bool>},
+    x: {Nt.Test.run(Nt.Test.exact{j, m}, w, Nt.Wd.none{}) == Some{Bool.and(Nt.Label.is(lbl, j), Nat.is_eq(m, cnt))} : Maybe<&2, Bool>},
+    k: {Nt.Test.run(Nt.Test.count{j, m}, w, Nt.Wd.none{}) == Nt.Test.count.if(Nt.Label.is(lbl, j), m, cnt) : Maybe<&2, Bool>}
+  }
+
+def cell.ok.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Nat, +uc: Bool, +j: List<&2, Word(8n)>, +m: Nat) ->
+  CellOk<Tree.cell(Re.Ctor.tree(n, k, d, xs), a, uc), Some{k}, n, j, m>:
+  match n:
+    case 0n:
+      CellOk{{==}, {==}, {==}, {==}, {==}}
+    case 1n+_:
+      CellOk{{==}, {==}, {==}, {==}, {==}}
+
+def cell.ok.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat, +uc: Bool, +j: List<&2, Word(8n)>, +m: Nat) ->
+  CellOk<Tree.cell(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a, uc), None{}, 0n, j, m>:
+  match n:
+    case 0n:
+      CellOk{{==}, {==}, {==}, {==}, {==}}
+    case 1n+_:
+      CellOk{{==}, {==}, {==}, {==}, {==}}
+
+def cell.ok.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat, +uc: Bool, +j: List<&2, Word(8n)>, +m: Nat) ->
+  CellOk<Tree.cell(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a, uc), None{}, 0n, j, m>:
+  match n:
+    case 0n:
+      CellOk{{==}, {==}, {==}, {==}, {==}}
+    case 1n+_:
+      CellOk{{==}, {==}, {==}, {==}, {==}}
+
+def cell.ok(v: Fl.Val, +a: Nat, +uc: Bool, +j: List<&2, Word(8n)>, +m: Nat, term: Ss.T(Fl.Val.is_term(v))) ->
+  CellOk<Val.cell(v, a, uc), View.label(Fl.Val.view(v)), View.count(Fl.Val.view(v)), j, m>:
   match v:
     case Fl.Val.lab{+k}:
-      {==}
+      CellOk{{==}, {==}, {==}, {==}, {==}}
     case Fl.Val.rfl{}:
-      {==}
+      CellOk{{==}, {==}, {==}, {==}, {==}}
     case Fl.Val.opq{}:
-      {==}
+      CellOk{{==}, {==}, {==}, {==}, {==}}
     case Fl.Val.tup{+q, +x, +z}:
-      {==}
+      CellOk{{==}, {==}, {==}, {==}, {==}}
     case Fl.Val.ctor{+k, +vs}:
-      word.bit.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a)
+      cell.ok.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, uc, j, m)
     case Fl.Val.nat{0n}:
-      {==}
+      CellOk{{==}, {==}, {==}, {==}, {==}}
     case Fl.Val.nat{1n+(+n)}:
-      {==}
+      CellOk{{==}, {==}, {==}, {==}, {==}}
     case Fl.Val.u32{U32{+u}}:
-      {==}
+      CellOk{{==}, {==}, {==}, {==}, {==}}
     case Fl.Val.word{0n, +w}:
-      {==}
+      CellOk{{==}, {==}, {==}, {==}, {==}}
     case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
+      CellOk{{==}, {==}, {==}, {==}, {==}}
     case Fl.Val.odd{+k}:
-      K.ff({Nt.Wd.bit(Val.word(Fl.Val.odd{k}, a)) == Val.bit(Fl.Val.odd{k}) : Maybe<&2, Bool>}, term)
+      K.ff(CellOk<Val.cell(Fl.Val.odd{k}, a, uc), View.label(Fl.Val.view(Fl.Val.odd{k})), View.count(Fl.Val.view(Fl.Val.odd{k})), j, m>, term)
     case Fl.Val.fun{+f, +vs}:
-      word.bit.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
+      cell.ok.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, uc, j, m)
     case Fl.Val.exp{+f, +vs}:
-      word.bit.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
+      cell.ok.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a, uc, j, m)
     case Fl.Val.nil{}:
-      K.ff({Nt.Wd.bit(Val.word(Fl.Val.nil{}, a)) == Val.bit(Fl.Val.nil{}) : Maybe<&2, Bool>}, term)
+      K.ff(CellOk<Val.cell(Fl.Val.nil{}, a, uc), View.label(Fl.Val.view(Fl.Val.nil{})), View.count(Fl.Val.view(Fl.Val.nil{})), j, m>, term)
     case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Wd.bit(Val.word(Fl.Val.con{x, z}, a)) == Val.bit(Fl.Val.con{x, z}) : Maybe<&2, Bool>}, term)
+      K.ff(CellOk<Val.cell(Fl.Val.con{x, z}, a, uc), View.label(Fl.Val.view(Fl.Val.con{x, z})), View.count(Fl.Val.view(Fl.Val.con{x, z})), j, m>, term)
 
-def test.ctor.ctor(n: Nat, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Test.run(Nt.Test.ctor{j}, Tree.cell(Re.Ctor.tree(n, k, d, xs), a, uc), Nt.Wd.none{}) == Some{Sd.Name.is_eq(k, j)} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
+def cell.elim(-R: Data, -w: Nt.Wd, -lbl: Maybe<&2, List<&2, Word(8n)>>, -cnt: Nat, -j: List<&2, Word(8n)>, -m: Nat, ok: CellOk<w, lbl, cnt, j, m>,
+  go: @+_: {Nt.Wd.label(w) == lbl : Maybe<&2, List<&2, Word(8n)>>} ->
+      @+_: {Nt.Wd.count(w) == cnt : Nat} ->
+      @+_: {Nt.Test.run(Nt.Test.ctor{j}, w, Nt.Wd.none{}) == Some{Nt.Label.is(lbl, j)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.exact{j, m}, w, Nt.Wd.none{}) == Some{Bool.and(Nt.Label.is(lbl, j), Nat.is_eq(m, cnt))} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.count{j, m}, w, Nt.Wd.none{}) == Nt.Test.count.if(Nt.Label.is(lbl, j), m, cnt) : Maybe<&2, Bool>} -> R) -> R:
+  match ok:
+    case CellOk{+l, +n, +c, +x, +k}:
+      go(l, n, c, x, k)
 
-def test.ctor.fun(n: Nat, +j: List<&2, Word(8n)>, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Test.run(Nt.Test.ctor{j}, Tree.cell(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a, uc), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
+def cell.use(-R: Data, +v: Fl.Val, +a: Nat, +uc: Bool, +j: List<&2, Word(8n)>, +m: Nat, term: Ss.T(Fl.Val.is_term(v)),
+  go: @+_: {Nt.Wd.label(Val.cell(v, a, uc)) == View.label(Fl.Val.view(v)) : Maybe<&2, List<&2, Word(8n)>>} ->
+      @+_: {Nt.Wd.count(Val.cell(v, a, uc)) == View.count(Fl.Val.view(v)) : Nat} ->
+      @+_: {Nt.Test.run(Nt.Test.ctor{j}, Val.cell(v, a, uc), Nt.Wd.none{}) == Some{Nt.Label.is(View.label(Fl.Val.view(v)), j)} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.exact{j, m}, Val.cell(v, a, uc), Nt.Wd.none{}) == Some{Bool.and(Nt.Label.is(View.label(Fl.Val.view(v)), j), Nat.is_eq(m, View.count(Fl.Val.view(v))))} : Maybe<&2, Bool>} ->
+      @+_: {Nt.Test.run(Nt.Test.count{j, m}, Val.cell(v, a, uc), Nt.Wd.none{}) == Nt.Test.count.if(Nt.Label.is(View.label(Fl.Val.view(v)), j), m, View.count(Fl.Val.view(v))) : Maybe<&2, Bool>} -> R) -> R:
+  cell.elim(R, Val.cell(v, a, uc), View.label(Fl.Val.view(v)), View.count(Fl.Val.view(v)), j, m, cell.ok(v, a, uc, j, m, term), go)
 
-def test.ctor.exp(n: Nat, +j: List<&2, Word(8n)>, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Test.run(Nt.Test.ctor{j}, Tree.cell(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a, uc), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
+def word.label(v: Fl.Val, +a: Nat, +uc: Bool, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.label(Val.cell(v, a, uc)) == View.label(Fl.Val.view(v)) : Maybe<&2, List<&2, Word(8n)>>}:
+  cell.use({Nt.Wd.label(Val.cell(v, a, uc)) == View.label(Fl.Val.view(v)) : Maybe<&2, List<&2, Word(8n)>>}, v, a, uc, Nil{}, 0n, term, +e => +_ => +_ => +_ => +_ => e)
+
+def word.count(v: Fl.Val, +a: Nat, +uc: Bool, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.count(Val.cell(v, a, uc)) == View.count(Fl.Val.view(v)) : Nat}:
+  cell.use({Nt.Wd.count(Val.cell(v, a, uc)) == View.count(Fl.Val.view(v)) : Nat}, v, a, uc, Nil{}, 0n, term, +_ => +e => +_ => +_ => +_ => e)
 
 def test.ctor(v: Fl.Val, +j: List<&2, Word(8n)>, +a: Nat, +uc: Bool, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.ctor{j}, Val.cell(v, a, uc), Nt.Wd.none{}) == Some{Nt.Label.is(View.label(Fl.Val.view(v)), j)} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.ctor.ctor(Fl.Val.length(vs), j, k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.ctor{j}, Val.cell(Fl.Val.odd{k}, a, uc), Nt.Wd.none{}) == Some{Nt.Label.is(View.label(Fl.Val.view(Fl.Val.odd{k})), j)} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.ctor.fun(Fl.Val.length(vs), j, f, Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.exp{+f, +vs}:
-      test.ctor.exp(Fl.Val.length(vs), j, f, Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.ctor{j}, Val.cell(Fl.Val.nil{}, a, uc), Nt.Wd.none{}) == Some{Nt.Label.is(View.label(Fl.Val.view(Fl.Val.nil{})), j)} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.ctor{j}, Val.cell(Fl.Val.con{x, z}, a, uc), Nt.Wd.none{}) == Some{Nt.Label.is(View.label(Fl.Val.view(Fl.Val.con{x, z})), j)} : Maybe<&2, Bool>}, term)
-
-def test.exact.ctor(n: Nat, +j: List<&2, Word(8n)>, +m: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Test.run(Nt.Test.exact{j, m}, Tree.cell(Re.Ctor.tree(n, k, d, xs), a, uc), Nt.Wd.none{}) == Some{Bool.and(Sd.Name.is_eq(k, j), Nat.is_eq(m, n))} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.exact.fun(n: Nat, +j: List<&2, Word(8n)>, +m: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Test.run(Nt.Test.exact{j, m}, Tree.cell(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a, uc), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.exact.exp(n: Nat, +j: List<&2, Word(8n)>, +m: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Test.run(Nt.Test.exact{j, m}, Tree.cell(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a, uc), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
+  cell.use({Nt.Test.run(Nt.Test.ctor{j}, Val.cell(v, a, uc), Nt.Wd.none{}) == Some{Nt.Label.is(View.label(Fl.Val.view(v)), j)} : Maybe<&2, Bool>}, v, a, uc, j, 0n, term, +_ => +_ => +e => +_ => +_ => e)
 
 def test.exact(v: Fl.Val, +j: List<&2, Word(8n)>, +m: Nat, +a: Nat, +uc: Bool, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.exact{j, m}, Val.cell(v, a, uc), Nt.Wd.none{}) == Some{Bool.and(Nt.Label.is(View.label(Fl.Val.view(v)), j), Nat.is_eq(m, View.count(Fl.Val.view(v))))} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.exact.ctor(Fl.Val.length(vs), j, m, k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.exact{j, m}, Val.cell(Fl.Val.odd{k}, a, uc), Nt.Wd.none{}) == Some{Bool.and(Nt.Label.is(View.label(Fl.Val.view(Fl.Val.odd{k})), j), Nat.is_eq(m, View.count(Fl.Val.view(Fl.Val.odd{k}))))} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.exact.fun(Fl.Val.length(vs), j, m, f, Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.exp{+f, +vs}:
-      test.exact.exp(Fl.Val.length(vs), j, m, f, Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.exact{j, m}, Val.cell(Fl.Val.nil{}, a, uc), Nt.Wd.none{}) == Some{Bool.and(Nt.Label.is(View.label(Fl.Val.view(Fl.Val.nil{})), j), Nat.is_eq(m, View.count(Fl.Val.view(Fl.Val.nil{}))))} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.exact{j, m}, Val.cell(Fl.Val.con{x, z}, a, uc), Nt.Wd.none{}) == Some{Bool.and(Nt.Label.is(View.label(Fl.Val.view(Fl.Val.con{x, z})), j), Nat.is_eq(m, View.count(Fl.Val.view(Fl.Val.con{x, z}))))} : Maybe<&2, Bool>}, term)
-
-def test.count.ctor(n: Nat, +j: List<&2, Word(8n)>, +m: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Test.run(Nt.Test.count{j, m}, Tree.cell(Re.Ctor.tree(n, k, d, xs), a, uc), Nt.Wd.none{}) == Nt.Test.count.if(Sd.Name.is_eq(k, j), m, n) : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.count.fun(n: Nat, +j: List<&2, Word(8n)>, +m: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Test.run(Nt.Test.count{j, m}, Tree.cell(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a, uc), Nt.Wd.none{}) == None{} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def test.count.exp(n: Nat, +j: List<&2, Word(8n)>, +m: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Test.run(Nt.Test.count{j, m}, Tree.cell(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a, uc), Nt.Wd.none{}) == None{} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
+  cell.use({Nt.Test.run(Nt.Test.exact{j, m}, Val.cell(v, a, uc), Nt.Wd.none{}) == Some{Bool.and(Nt.Label.is(View.label(Fl.Val.view(v)), j), Nat.is_eq(m, View.count(Fl.Val.view(v))))} : Maybe<&2, Bool>}, v, a, uc, j, m, term, +_ => +_ => +_ => +e => +_ => e)
 
 def test.count(v: Fl.Val, +j: List<&2, Word(8n)>, +m: Nat, +a: Nat, +uc: Bool, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.count{j, m}, Val.cell(v, a, uc), Nt.Wd.none{}) == Nt.Test.count.if(Nt.Label.is(View.label(Fl.Val.view(v)), j), m, View.count(Fl.Val.view(v))) : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      test.count.ctor(Fl.Val.length(vs), j, m, k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.count{j, m}, Val.cell(Fl.Val.odd{k}, a, uc), Nt.Wd.none{}) == Nt.Test.count.if(Nt.Label.is(View.label(Fl.Val.view(Fl.Val.odd{k})), j), m, View.count(Fl.Val.view(Fl.Val.odd{k}))) : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      test.count.fun(Fl.Val.length(vs), j, m, f, Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.exp{+f, +vs}:
-      test.count.exp(Fl.Val.length(vs), j, m, f, Re.Val.tree(vs, True{}), a, uc)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.count{j, m}, Val.cell(Fl.Val.nil{}, a, uc), Nt.Wd.none{}) == Nt.Test.count.if(Nt.Label.is(View.label(Fl.Val.view(Fl.Val.nil{})), j), m, View.count(Fl.Val.view(Fl.Val.nil{}))) : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.count{j, m}, Val.cell(Fl.Val.con{x, z}, a, uc), Nt.Wd.none{}) == Nt.Test.count.if(Nt.Label.is(View.label(Fl.Val.view(Fl.Val.con{x, z})), j), m, View.count(Fl.Val.view(Fl.Val.con{x, z}))) : Maybe<&2, Bool>}, term)
+  cell.use({Nt.Test.run(Nt.Test.count{j, m}, Val.cell(v, a, uc), Nt.Wd.none{}) == Nt.Test.count.if(Nt.Label.is(View.label(Fl.Val.view(v)), j), m, View.count(Fl.Val.view(v))) : Maybe<&2, Bool>}, v, a, uc, j, m, term, +_ => +_ => +_ => +_ => +e => e)
 
 # Data
 # ----
@@ -1406,8 +588,8 @@ def fields.end(vs: Fl.Val, +k: List<&2, Word(8n)>, +a: Ad, good: Ss.T(Re.Val.is_
       {==}
     case Fl.Val.con{+x, +z}:
       cell.data(Nt.Cell.ctor{k, Fl.Val.length(Fl.Val.con{x, z})}, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.con{x, z}}), a)
-    case Fl.Val.lab{+k}:
-      K.ff({Nt.Wd.is_data(Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.lab{k}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.lab{k}}), Re.Val.tree(Fl.Val.lab{k}, True{})), a)) == Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.lab{k}}) : Bool}, good)
+    case Fl.Val.lab{+j}:
+      K.ff({Nt.Wd.is_data(Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.lab{j}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.lab{j}}), Re.Val.tree(Fl.Val.lab{j}, True{})), a)) == Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.lab{j}}) : Bool}, good)
     case Fl.Val.rfl{}:
       K.ff({Nt.Wd.is_data(Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.rfl{}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.rfl{}}), Re.Val.tree(Fl.Val.rfl{}, True{})), a)) == Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.rfl{}}) : Bool}, good)
     case Fl.Val.opq{}:
@@ -1436,143 +618,66 @@ def held.data(n: Nat, +w: Nt.Wd, +t: Nt.Cell, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad, e
     case 1n+_:
       cell.data(t, False{}, a)
 
+type DataOk<v: Fl.Val, a: Ad> is Data:
+  DataOk{
+    d: {Nt.Wd.is_data(Val.word(v, a)) == Fl.Val.is_data(v) : Bool},
+    t: {Nt.Test.run(Nt.Test.data{}, Val.word(v, a), Nt.Wd.none{}) == Some{Fl.Val.is_data(v)} : Maybe<&2, Bool>}
+  }
+
+def data.run(+v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v)), +ed: {Nt.Wd.is_data(Val.word(v, a)) == Fl.Val.is_data(v) : Bool}) -> DataOk<v, a>:
+  DataOk{
+    ed,
+    %Equal.sym(Nt.Sort, Nt.Wd.sort(Val.word(v, a)), Nt.Sort.value{}, word.sort(v, a, term)) : {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.data{}, _), Some{Nt.Wd.is_data(Val.word(v, a))}) == Some{Fl.Val.is_data(v)} : Maybe<&2, Bool>}
+    %Equal.sym(Bool, Nt.Wd.is_data(Val.word(v, a)), Fl.Val.is_data(v), ed) : {Some{_} == Some{Fl.Val.is_data(v)} : Maybe<&2, Bool>}
+    {==}
+  }
+
+def data.ok(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> DataOk<v, a>:
+  match v:
+    case Fl.Val.lab{+k}:
+      DataOk{{==}, {==}}
+    case Fl.Val.rfl{}:
+      DataOk{{==}, {==}}
+    case Fl.Val.opq{}:
+      DataOk{{==}, {==}}
+    case Fl.Val.tup{+q, +x, +z}:
+      DataOk{{==}, {==}}
+    case Fl.Val.ctor{+k, +vs}:
+      data.run(Fl.Val.ctor{k, vs}, a, {==}, fields.end(vs, k, a, K.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), good)))
+    case Fl.Val.nat{0n}:
+      DataOk{{==}, {==}}
+    case Fl.Val.nat{1n+(+n)}:
+      DataOk{{==}, {==}}
+    case Fl.Val.u32{U32{+u}}:
+      DataOk{{==}, {==}}
+    case Fl.Val.word{0n, +w}:
+      DataOk{{==}, {==}}
+    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
+      DataOk{{==}, {==}}
+    case Fl.Val.odd{+k}:
+      K.ff(DataOk<Fl.Val.odd{k}, a>, term)
+    case Fl.Val.fun{+f, +vs}:
+      data.run(Fl.Val.fun{f, vs}, a, {==}, held.data(Fl.Val.length(vs), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Re.Val.tree(vs, True{}), a, {==}))
+    case Fl.Val.exp{+f, +vs}:
+      data.run(Fl.Val.exp{f, vs}, a, {==}, held.data(Fl.Val.length(vs), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Re.Val.tree(vs, True{}), a, {==}))
+    case Fl.Val.nil{}:
+      K.ff(DataOk<Fl.Val.nil{}, a>, term)
+    case Fl.Val.con{+x, +z}:
+      K.ff(DataOk<Fl.Val.con{x, z}, a>, term)
+
+def data.d(-v: Fl.Val, -a: Ad, ok: DataOk<v, a>) -> {Nt.Wd.is_data(Val.word(v, a)) == Fl.Val.is_data(v) : Bool}:
+  match ok:
+    case DataOk{+d, +_}:
+      d
+
+def data.t(-v: Fl.Val, -a: Ad, ok: DataOk<v, a>) -> {Nt.Test.run(Nt.Test.data{}, Val.word(v, a), Nt.Wd.none{}) == Some{Fl.Val.is_data(v)} : Maybe<&2, Bool>}:
+  match ok:
+    case DataOk{+_, +t}:
+      t
+
 # a word says whether its value is Data
 def word.data(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> {Nt.Wd.is_data(Val.word(v, a)) == Fl.Val.is_data(v) : Bool}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      fields.end(vs, k, a, K.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), good))
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Wd.is_data(Val.word(Fl.Val.odd{k}, a)) == Fl.Val.is_data(Fl.Val.odd{k}) : Bool}, term)
-    case Fl.Val.fun{+f, +vs}:
-      held.data(Fl.Val.length(vs), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Re.Val.tree(vs, True{}), a, {==})
-    case Fl.Val.exp{+f, +vs}:
-      held.data(Fl.Val.length(vs), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Re.Val.tree(vs, True{}), a, {==})
-    case Fl.Val.nil{}:
-      K.ff({Nt.Wd.is_data(Val.word(Fl.Val.nil{}, a)) == Fl.Val.is_data(Fl.Val.nil{}) : Bool}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Wd.is_data(Val.word(Fl.Val.con{x, z}, a)) == Fl.Val.is_data(Fl.Val.con{x, z}) : Bool}, term)
-
-def seen.datum(d: Bool, t: Sl.Tree, +c: Nt.Cell, +p: Ad) -> {Nt.Test.run(Nt.Test.data{}, Ad.word(Sl.Tree.if(d, t), p, Nt.Wd.ptr{c, d, Ad.a(p), Ad.u(p)}), Nt.Wd.none{}) == Some{d} : Maybe<&2, Bool>}:
-  match d t p:
-    case False{} _ _:
-      {==}
-    case True{} Sl.Tree.none{} _:
-      {==}
-    case True{} Sl.Tree.leaf{} Ad{_, _, _, True{}, _}:
-      {==}
-    case True{} Sl.Tree.node{} Ad{_, _, _, True{}, _}:
-      {==}
-    case True{} Sl.Tree.leaf{} Ad{_, _, _, False{}, _}:
-      {==}
-    case True{} Sl.Tree.node{} Ad{_, _, _, False{}, _}:
-      {==}
-
-def cell.datum(t: Nt.Cell, +d: Bool, +p: Ad) -> {Nt.Test.run(Nt.Test.data{}, Cell.word(t, d, p), Nt.Wd.none{}) == Some{d} : Maybe<&2, Bool>}:
-  match t:
-    case Nt.Cell.ctor{+k, +n}:
-      seen.datum(d, Sl.Tree.of(k, n), Nt.Cell.ctor{k, n}, p)
-    case Nt.Cell.pair{_}:
-      {==}
-    case Nt.Cell.con{}:
-      {==}
-    case Nt.Cell.fun{}:
-      {==}
-    case Nt.Cell.exp{}:
-      {==}
-    case Nt.Cell.frame{}:
-      {==}
-
-def fields.data(vs: Fl.Val, +k: List<&2, Word(8n)>, +a: Ad, good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) ->
-  {Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Ctor.tree(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{})), a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.ctor{k, vs})} : Maybe<&2, Bool>}:
-  match vs:
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{+x, +z}:
-      cell.datum(Nt.Cell.ctor{k, Fl.Val.length(Fl.Val.con{x, z})}, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.con{x, z}}), a)
-    case Fl.Val.lab{+k}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.lab{k}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.lab{k}}), Re.Val.tree(Fl.Val.lab{k}, True{})), a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.lab{k}})} : Maybe<&2, Bool>}, good)
-    case Fl.Val.rfl{}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.rfl{}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.rfl{}}), Re.Val.tree(Fl.Val.rfl{}, True{})), a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.rfl{}})} : Maybe<&2, Bool>}, good)
-    case Fl.Val.opq{}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.opq{}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.opq{}}), Re.Val.tree(Fl.Val.opq{}, True{})), a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.opq{}})} : Maybe<&2, Bool>}, good)
-    case Fl.Val.tup{+q, +x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.tup{q, x, z}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.tup{q, x, z}}), Re.Val.tree(Fl.Val.tup{q, x, z}, True{})), a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.tup{q, x, z}})} : Maybe<&2, Bool>}, good)
-    case Fl.Val.ctor{+j, +us}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.ctor{j, us}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.ctor{j, us}}), Re.Val.tree(Fl.Val.ctor{j, us}, True{})), a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.ctor{j, us}})} : Maybe<&2, Bool>}, good)
-    case Fl.Val.nat{+n}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.nat{n}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.nat{n}}), Re.Val.tree(Fl.Val.nat{n}, True{})), a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.nat{n}})} : Maybe<&2, Bool>}, good)
-    case Fl.Val.u32{+u}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.u32{u}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.u32{u}}), Re.Val.tree(Fl.Val.u32{u}, True{})), a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.u32{u}})} : Maybe<&2, Bool>}, good)
-    case Fl.Val.word{+n, +w}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.word{n, w}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.word{n, w}}), Re.Val.tree(Fl.Val.word{n, w}, True{})), a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.word{n, w}})} : Maybe<&2, Bool>}, good)
-    case Fl.Val.odd{+j}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.odd{j}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.odd{j}}), Re.Val.tree(Fl.Val.odd{j}, True{})), a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.odd{j}})} : Maybe<&2, Bool>}, good)
-    case Fl.Val.fun{+f, +us}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.fun{f, us}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.fun{f, us}}), Re.Val.tree(Fl.Val.fun{f, us}, True{})), a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.fun{f, us}})} : Maybe<&2, Bool>}, good)
-    case Fl.Val.exp{+f, +us}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Ctor.tree(Fl.Val.length(Fl.Val.exp{f, us}), k, Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.exp{f, us}}), Re.Val.tree(Fl.Val.exp{f, us}, True{})), a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.ctor{k, Fl.Val.exp{f, us}})} : Maybe<&2, Bool>}, good)
-
-def data.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad) -> {Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def data.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad) -> {Nt.Test.run(Nt.Test.data{}, Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
+  data.d(v, a, data.ok(v, a, term, good))
 
 def test.data(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> {Nt.Test.run(Nt.Test.data{}, Val.word(v, a), Nt.Wd.none{}) == Some{Fl.Val.is_data(v)} : Maybe<&2, Bool>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      fields.data(vs, k, a, K.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), good))
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Val.word(Fl.Val.odd{k}, a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.odd{k})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      data.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
-    case Fl.Val.exp{+f, +vs}:
-      data.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Val.word(Fl.Val.nil{}, a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.nil{})} : Maybe<&2, Bool>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Test.run(Nt.Test.data{}, Val.word(Fl.Val.con{x, z}, a), Nt.Wd.none{}) == Some{Fl.Val.is_data(Fl.Val.con{x, z})} : Maybe<&2, Bool>}, term)
+  data.t(v, a, data.ok(v, a, term, good))

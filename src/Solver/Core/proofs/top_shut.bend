@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -44,7 +45,7 @@ import ./top_dead.bend as De
 
 # the core takes no more of the book, and answers no question about it with a 1
 type Shut<-c: C.Core> is Data:
-  Shut{r: Da.RD, us: Ar.Tree<U32>, room: U32, known: Kn.Known, steps: U32, most: U32, reads: U32, o: Ov.Over<Da.re(r)>, e: {c == C.Core{Da.re(r), Ar.arr(U32, us), room, known, False{}, steps, most, reads} : C.Core}}
+  Shut{r: Da.RD, us: Lf.Leaf<U32>, room: U32, known: Kn.Known, steps: U32, most: U32, reads: U32, o: Ov.Over<Da.re(r)>, e: {c == C.Core{Da.re(r), Ar.arr(U32, us), room, known, False{}, steps, most, reads} : C.Core}}
 
 # More of the book
 # ----------------
@@ -87,7 +88,7 @@ def read_core(r: R.Reader, -us: Array<U32>, -room: U32, -known: Kn.Known) -> {La
     case R.Reader{s, ns, st, order, count, bad}:
       {==}
 
-def shut_of(-r: R.Reader, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known, h: Ov.Over<r>) -> Shut<C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}>:
+def shut_of(-r: R.Reader, +us: Lf.Leaf<U32>, +room: U32, +known: Kn.Known, h: Ov.Over<r>) -> Shut<C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}>:
   match h:
     case Ov.Over.bad{+m, +n, +st, +order, +count, e}:
       %Equal.sym(R.Reader, r, R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, True{}}, e) : Shut<C.Core{_, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}>
@@ -157,24 +158,24 @@ def left_eq(m: St.M) -> {S.St.left(St.st(m)) == (St.st(m), St.M.left(m)) : S.St 
 def Whole(bad: Bool, m: St.M, n: Da.NM, st: List<&2, U32>) -> Bool:
   Bool.and(Bool.and(Bool.not(bad), Bool.not(U32.is_zero(Ov.NM.room(n)))), Bool.and(Bool.not(U32.is_zero(St.M.left(m))), C.Stack.is_whole(st)))
 
-def Frozen(+m: St.M, +n: Da.NM, st: List<&2, U32>, order: Ar.Tree<U32>, count: U32, bad: Bool, us: Ar.Tree<U32>, room: U32, +known: Kn.Known) -> C.Core:
+def Frozen(+m: St.M, +n: Da.NM, st: List<&2, U32>, order: Lf.Leaf<U32>, count: U32, bad: Bool, us: Lf.Leaf<U32>, room: U32, +known: Kn.Known) -> C.Core:
   C.Core{R.Reader{C.St.freeze(C.St.known(St.st(m), known)), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Ar.arr(U32, us), room, known, Whole(bad, m, n, st), 0, 0, 0}
 
-def freeze_eq(+m: St.M, +n: Da.NM, -st: List<&2, U32>, -order: Ar.Tree<U32>, -count: U32, -bad: Bool, -us: Ar.Tree<U32>, -room: U32, -known: Kn.Known, -steps: U32, -most: U32, -reads: U32) ->
+def freeze_eq(+m: St.M, +n: Da.NM, -st: List<&2, U32>, -order: Lf.Leaf<U32>, -count: U32, -bad: Bool, -us: Lf.Leaf<U32>, -room: U32, -known: Kn.Known, -steps: U32, -most: U32, -reads: U32) ->
   {C.Core.freeze(C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, False{}, steps, most, reads}) == Frozen(m, n, st, order, count, bad, us, room, known) : C.Core}:
   %Equal.sym(S.St & U32, S.St.left(St.st(m)), (St.st(m), St.M.left(m)), left_eq(m)) : {C.Core.frozen(_, C.Names.fit(Da.na(n)), st, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known) == Frozen(m, n, st, order, count, bad, us, room, known) : C.Core}
   %Equal.sym(R.Names & Bool, C.Names.fit(Da.na(n)), (Da.na(n), Bool.not(U32.is_zero(Ov.NM.room(n)))), fit_eq(n)) : {C.Core.frozen((St.st(m), St.M.left(m)), _, st, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known) == Frozen(m, n, st, order, count, bad, us, room, known) : C.Core}
   {==}
 
 # whatever the store is, the core has it
-def frozen_any(-s: S.St, h: Da.StOf<s>, +n: Da.NM, +order: Ar.Tree<U32>, +count: U32, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known, -w: Bool) ->
+def frozen_any(-s: S.St, h: Da.StOf<s>, +n: Da.NM, +order: Lf.Leaf<U32>, +count: U32, +us: Lf.Leaf<U32>, +room: U32, +known: Kn.Known, -w: Bool) ->
   As.Any<w, True{}, C.Core{R.Reader{s, Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Ar.arr(U32, us), room, known, w, 0, 0, 0}>:
   match h:
     case Da.StOf{+m, e}:
       %Equal.sym(S.St, s, St.st(m), e) : As.Any<w, True{}, C.Core{R.Reader{_, Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Ar.arr(U32, us), room, known, w, 0, 0, 0}>
       As.Any{m, n, Nil{}, order, count, us, room, known, 0, 0, 0, {==}}
 
-def any_frozen(+m: St.M, +n: Da.NM, -st: List<&2, U32>, +order: Ar.Tree<U32>, +count: U32, -bad: Bool, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known, -w: Bool, ew: {Whole(bad, m, n, st) == w : Bool}) ->
+def any_frozen(+m: St.M, +n: Da.NM, -st: List<&2, U32>, +order: Lf.Leaf<U32>, +count: U32, -bad: Bool, +us: Lf.Leaf<U32>, +room: U32, +known: Kn.Known, -w: Bool, ew: {Whole(bad, m, n, st) == w : Bool}) ->
   As.Any<w, True{}, Frozen(m, n, st, order, count, bad, us, room, known)>:
   %Equal.sym(Bool, Whole(bad, m, n, st), w, ew) :
     As.Any<w, True{}, C.Core{R.Reader{C.St.freeze(C.St.known(St.st(m), known)), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Ar.arr(U32, us), room, known, _, 0, 0, 0}>
@@ -190,7 +191,7 @@ def out_whole(+m: St.M, +n: Da.NM, +bad: Bool, -st: List<&2, U32>, o: Ov.Out<m, 
       %Equal.sym(Bool, Bool.and(Bool.not(bad), False{}), False{}, K.and.f(Bool.not(bad))) : {Bool.and(_, Bool.and(Bool.not(U32.is_zero(St.M.left(m))), C.Stack.is_whole(st))) == False{} : Bool}
       {==}
 
-def over_freeze(-r: R.Reader, h: Ov.Over<r>, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known, -steps: U32, -most: U32, -reads: U32) -> As.Any<False{}, True{}, C.Core.freeze(C.Core{r, Ar.arr(U32, us), room, known, False{}, steps, most, reads})>:
+def over_freeze(-r: R.Reader, h: Ov.Over<r>, +us: Lf.Leaf<U32>, +room: U32, +known: Kn.Known, -steps: U32, -most: U32, -reads: U32) -> As.Any<False{}, True{}, C.Core.freeze(C.Core{r, Ar.arr(U32, us), room, known, False{}, steps, most, reads})>:
   match h:
     case Ov.Over.bad{+m, +n, +st, +order, +count, e}:
       %Equal.sym(R.Reader, r, R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, True{}}, e) : As.Any<False{}, True{}, C.Core.freeze(C.Core{_, Ar.arr(U32, us), room, known, False{}, steps, most, reads})>
@@ -236,9 +237,9 @@ def ask_freeze(-bs: List<&2, Word(8n)>, -c: C.Core, k: As.Asking<bs, c>) -> As.A
 
 # the core that a session begins with
 def shut_first() -> Shut<C.Core.first()>:
-  +z : Ar.Tree<U32> = Ar.Leaf{0}
-  +h : Ar.Tree<S.Head> = Ar.Leaf{S.Head{0, 0}}
-  +m : St.M = St.M{Ar.Leaf{S.Row{0, 0, 0, 0, 0}}, h, 0, Ar.Leaf{S.Weak{0, 0, 0}}, 1, 1, 0, 0,
-    St.World{h, 0, Ar.Leaf{S.Def{0, 0, 0, 0}}, Ar.Leaf{S.Same{0, 0, 0, 0}}, z, z, 0, 0, 0, 0, 0, False{}}}
-  +n : Da.NM = Da.NM{Ar.Leaf{R.Letter{0, 0, 0}}, z, 0, 0, 0, z, 0, 0}
+  +z : Lf.Leaf<U32> = Lf.Leaf.one{0}
+  +h : Lf.Leaf<S.Head> = Lf.Leaf.one{S.Head{0, 0}}
+  +m : St.M = St.M{Lf.Leaf.one{S.Row{0, 0, 0, 0, 0}}, h, 0, Lf.Leaf.one{S.Weak{0, 0, 0}}, 1, 1, 0, 0,
+    St.World{h, 0, Lf.Leaf.one{S.Def{0, 0, 0, 0}}, Lf.Leaf.one{S.Same{0, 0, 0, 0}}, z, z, 0, 0, 0, 0, 0, False{}}}
+  +n : Da.NM = Da.NM{Lf.Leaf.one{R.Letter{0, 0, 0}}, z, 0, 0, 0, z, 0, 0}
   Shut{Da.RD{m, n, Nil{}, z, 0, True{}}, z, 0, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, 0, 0, Ov.Over.bad{m, n, Nil{}, z, 0, {==}}, {==}}

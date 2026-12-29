@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Theory/impl.bend as Th
 import ../../../Shared/proofs/kit.bend as K
@@ -92,7 +93,7 @@ def last_get(+M: Mg.Names, -k: Mg.Name, +fm: {N.fits(32n, len(M)) == True{} : Bo
 # -------------------------
 
 # the letters of l are at places that are lower than c
-def dense_if(z: Bool, +M: Mg.Names, +dense: Ar.Tree<U32>, +d: Nat, fd: P.Full(U32, d, dense), fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +i: Nat, hi: {Nat.is_lt(i, P.Pow(d)) == True{} : Bool}, +j: Nat, hj: {Nat.is_lt(j, P.Pow(d)) == True{} : Bool},
+def dense_if(z: Bool, +M: Mg.Names, +dense: Lf.Leaf<U32>, +d: Nat, fd: P.Full(U32, d, dense), fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +i: Nat, hi: {Nat.is_lt(i, P.Pow(d)) == True{} : Bool}, +j: Nat, hj: {Nat.is_lt(j, P.Pow(d)) == True{} : Bool},
   +k0: Mg.Name, +k: Mg.Name, +fm: {N.fits(32n, len(M)) == True{} : Bool}, m1: {Nat.is_eq(len(M), 0n) == False{} : Bool}, +e: {Nat.is_eq(i, j) == z : Bool}, same: @h: {i == j : Nat} -> {k0 == k : Mg.Name}, r: Rn.Num<M, k, P.At(U32, dense, U.U(j))>) ->
   Rn.Num<Rk.Named(M, k0), k, P.At(U32, P.With(U32, dense, U.U(i), U.U(len(M))), U.U(j))>:
   match z:
@@ -114,17 +115,17 @@ def sub_tail(-h: Se.Lt, -t: Se.Lts, -l: Se.Lts, s: Se.Sub<Con{h, t}, l>) -> Se.S
 def head_in(-h: Se.Lt, -t: Se.Lts, -l: Se.Lts, s: Se.Sub<Con{h, t}, l>) -> Se.In<l, h>:
   Se.in_sub(Con{h, t}, l, h, s, Se.In.here{t, {==}})
 
-def small_of(-v: Se.Lts, -rows: Ar.Tree<R.Letter>, -e: Se.Lt, r: Se.Row.Is<v, rows, e>) -> {Nat.is_lt(U32.to_nat(Se.Place(e)), Se.Len(v)) == True{} : Bool}:
+def small_of(-v: Se.Lts, -rows: Lf.Leaf<R.Letter>, -e: Se.Lt, r: Se.Row.Is<v, rows, e>) -> {Nat.is_lt(U32.to_nat(Se.Place(e)), Se.Len(v)) == True{} : Bool}:
   match r:
     case Se.Row.Is{at, nx, lo, sm}:
       sm
 
-def at_low(+v: Se.Lts, -rows: Ar.Tree<R.Letter>, ok: Se.LtsOk(v, rows), fl: {N.fits(32n, Se.Len(v)) == True{} : Bool}, -i: U32, -k: Mg.Name, a: Rn.At<v, i, k>) -> {Nat.is_lt(U32.to_nat(i), Se.Len(v)) == True{} : Bool}:
+def at_low(+v: Se.Lts, -rows: Lf.Leaf<R.Letter>, ok: Se.LtsOk(v, rows), fl: {N.fits(32n, Se.Len(v)) == True{} : Bool}, -i: U32, -k: Mg.Name, a: Rn.At<v, i, k>) -> {Nat.is_lt(U32.to_nat(i), Se.Len(v)) == True{} : Bool}:
   match a:
     case Rn.At{b, p, n, in}:
       small_of(v, rows, Se.Lt{i, b, p, n, k}, Se.row_is(v, rows, Se.Lt{i, b, p, n, k}, ok, in, fl))
 
-def dense_one(+M: Mg.Names, +dense: Ar.Tree<U32>, +d: Nat, +fd: P.Full(U32, d, dense), +fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +i: U32, hi: {Nat.is_lt(U32.to_nat(i), P.Pow(d)) == True{} : Bool}, +j: U32, hj: {Nat.is_lt(U32.to_nat(j), P.Pow(d)) == True{} : Bool},
+def dense_one(+M: Mg.Names, +dense: Lf.Leaf<U32>, +d: Nat, +fd: P.Full(U32, d, dense), +fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +i: U32, hi: {Nat.is_lt(U32.to_nat(i), P.Pow(d)) == True{} : Bool}, +j: U32, hj: {Nat.is_lt(U32.to_nat(j), P.Pow(d)) == True{} : Bool},
   +k0: Mg.Name, +k: Mg.Name, +fm: {N.fits(32n, len(M)) == True{} : Bool}, m1: {Nat.is_eq(len(M), 0n) == False{} : Bool}, same: @h: {i == j : U32} -> {k0 == k : Mg.Name}, r: Rn.Num<M, k, P.At(U32, dense, j)>) ->
   Rn.Num<Rk.Named(M, k0), k, P.At(U32, P.With(U32, dense, i, U.U(len(M))), j)>:
   %T.u_nat(j) : Rn.Num<Rk.Named(M, k0), k, P.At(U32, P.With(U32, dense, i, U.U(len(M))), _)>
@@ -132,7 +133,7 @@ def dense_one(+M: Mg.Names, +dense: Ar.Tree<U32>, +d: Nat, +fd: P.Full(U32, d, d
   dense_if(Nat.is_eq(U32.to_nat(i), U32.to_nat(j)), M, dense, d, fd, fp, U32.to_nat(i), hi, U32.to_nat(j), hj, k0, k, fm, m1, {==}, h => same(T.to_inj(i, j, h)),
     (%Equal.sym(U32, U.U(U32.to_nat(j)), j, T.u_nat(j)) : Rn.Num<M, k, P.At(U32, dense, _)>; r))
 
-def dense_up(t: Se.Lts, +v: Se.Lts, -rows: Ar.Tree<R.Letter>, +ok: Se.LtsOk(v, rows), +fl: {N.fits(32n, Se.Len(v)) == True{} : Bool}, +M: Mg.Names, +dense: Ar.Tree<U32>, +d: Nat, +fd: P.Full(U32, d, dense), +fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +ls: {Nat.is_le(Se.Len(v), P.Pow(d)) == True{} : Bool},
+def dense_up(t: Se.Lts, +v: Se.Lts, -rows: Lf.Leaf<R.Letter>, +ok: Se.LtsOk(v, rows), +fl: {N.fits(32n, Se.Len(v)) == True{} : Bool}, +M: Mg.Names, +dense: Lf.Leaf<U32>, +d: Nat, +fd: P.Full(U32, d, dense), +fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +ls: {Nat.is_le(Se.Len(v), P.Pow(d)) == True{} : Bool},
   +i: U32, +k0: Mg.Name, +a: Rn.At<v, i, k0>, +fm: {N.fits(32n, len(M)) == True{} : Bool}, +m1: {Nat.is_eq(len(M), 0n) == False{} : Bool}, +s: Se.Sub<t, v>, r: Rn.Dense(t, dense, M)) ->
   Rn.Dense(t, P.With(U32, dense, i, U.U(len(M))), Rk.Named(M, k0)):
   match t:
@@ -147,7 +148,7 @@ def dense_up(t: Se.Lts, +v: Se.Lts, -rows: Ar.Tree<R.Letter>, +ok: Se.LtsOk(v, r
         dense_up(t, v, rows, ok, fl, M, dense, d, fd, fp, ls, i, k0, a, fm, m1, sub_tail(Se.Lt{j, b, p, n, k}, t, v, s), y)}
 
 # after a write of x at i, the place j has a number yet
-def nz_if(z: Bool, +dense: Ar.Tree<U32>, +d: Nat, fd: P.Full(U32, d, dense), fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +i: Nat, hi: {Nat.is_lt(i, P.Pow(d)) == True{} : Bool}, +j: Nat, hj: {Nat.is_lt(j, P.Pow(d)) == True{} : Bool}, +x: U32, nx: {U32.is_zero(x) == False{} : Bool},
+def nz_if(z: Bool, +dense: Lf.Leaf<U32>, +d: Nat, fd: P.Full(U32, d, dense), fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +i: Nat, hi: {Nat.is_lt(i, P.Pow(d)) == True{} : Bool}, +j: Nat, hj: {Nat.is_lt(j, P.Pow(d)) == True{} : Bool}, +x: U32, nx: {U32.is_zero(x) == False{} : Bool},
   +e: {Nat.is_eq(i, j) == z : Bool}, r: {U32.is_zero(P.At(U32, dense, U.U(j))) == False{} : Bool}) -> {U32.is_zero(P.At(U32, P.With(U32, dense, U.U(i), x), U.U(j))) == False{} : Bool}:
   match z:
     case True{}:
@@ -158,19 +159,19 @@ def nz_if(z: Bool, +dense: Ar.Tree<U32>, +d: Nat, fd: P.Full(U32, d, dense), fp:
       %Equal.sym(U32, P.At(U32, P.With(U32, dense, U.U(i), x), U.U(j)), P.At(U32, dense, U.U(j)), P.with_other(U32, d, dense, i, j, x, fd, fp, hi, hj, e)) : {U32.is_zero(_) == False{} : Bool}
       r
 
-def nz_up(+dense: Ar.Tree<U32>, +d: Nat, fd: P.Full(U32, d, dense), fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +i: U32, hi: {Nat.is_lt(U32.to_nat(i), P.Pow(d)) == True{} : Bool}, +j: U32, hj: {Nat.is_lt(U32.to_nat(j), P.Pow(d)) == True{} : Bool}, +x: U32, nx: {U32.is_zero(x) == False{} : Bool},
+def nz_up(+dense: Lf.Leaf<U32>, +d: Nat, fd: P.Full(U32, d, dense), fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +i: U32, hi: {Nat.is_lt(U32.to_nat(i), P.Pow(d)) == True{} : Bool}, +j: U32, hj: {Nat.is_lt(U32.to_nat(j), P.Pow(d)) == True{} : Bool}, +x: U32, nx: {U32.is_zero(x) == False{} : Bool},
   r: {U32.is_zero(P.At(U32, dense, j)) == False{} : Bool}) -> {U32.is_zero(P.At(U32, P.With(U32, dense, i, x), j)) == False{} : Bool}:
   %T.u_nat(j) : {U32.is_zero(P.At(U32, P.With(U32, dense, i, x), _)) == False{} : Bool}
   %T.u_nat(i) : {U32.is_zero(P.At(U32, P.With(U32, dense, _, x), U.U(U32.to_nat(j)))) == False{} : Bool}
   nz_if(Nat.is_eq(U32.to_nat(i), U32.to_nat(j)), dense, d, fd, fp, U32.to_nat(i), hi, U32.to_nat(j), hj, x, nx, {==},
     (%Equal.sym(U32, U.U(U32.to_nat(j)), j, T.u_nat(j)) : {U32.is_zero(P.At(U32, dense, _)) == False{} : Bool}; r))
 
-def cov_new(+v: Se.Lts, +dense: Ar.Tree<U32>, +i: U32, +x: U32, nx: {U32.is_zero(x) == False{} : Bool}, -k0: Mg.Name, a: Rn.At<v, i, k0>) -> Rn.Cov<k0, v, P.With(U32, dense, i, x)>:
+def cov_new(+v: Se.Lts, +dense: Lf.Leaf<U32>, +i: U32, +x: U32, nx: {U32.is_zero(x) == False{} : Bool}, -k0: Mg.Name, a: Rn.At<v, i, k0>) -> Rn.Cov<k0, v, P.With(U32, dense, i, x)>:
   match a:
     case Rn.At{b, p, n, in}:
       Rn.Cov{i, b, p, n, in, (%Equal.sym(U32, P.At(U32, P.With(U32, dense, i, x), i), x, P.with_same(U32, dense, i, x)) : {U32.is_zero(_) == False{} : Bool}; nx)}
 
-def cov_write(L: Mg.Names, +v: Se.Lts, -rows: Ar.Tree<R.Letter>, +ok: Se.LtsOk(v, rows), +fl: {N.fits(32n, Se.Len(v)) == True{} : Bool}, +dense: Ar.Tree<U32>, +d: Nat, +fd: P.Full(U32, d, dense), +fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +ls: {Nat.is_le(Se.Len(v), P.Pow(d)) == True{} : Bool},
+def cov_write(L: Mg.Names, +v: Se.Lts, -rows: Lf.Leaf<R.Letter>, +ok: Se.LtsOk(v, rows), +fl: {N.fits(32n, Se.Len(v)) == True{} : Bool}, +dense: Lf.Leaf<U32>, +d: Nat, +fd: P.Full(U32, d, dense), +fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +ls: {Nat.is_le(Se.Len(v), P.Pow(d)) == True{} : Bool},
   +i: U32, +x: U32, +nx: {U32.is_zero(x) == False{} : Bool}, -k0: Mg.Name, +a: Rn.At<v, i, k0>, r: Rn.Covered(L, v, dense)) -> Rn.Covered(List.append(&2, Mg.Name, L, [k0]), v, P.With(U32, dense, i, x)):
   match L:
     case Nil{}:
@@ -194,7 +195,7 @@ def lt_true(-p: Nat, -q: Nat, -c: Nat, -z: Bool, e: {p == q : Nat}, h: {Nat.is_l
   %Equal.sym(Bool, Nat.is_lt(p, c), True{}, h) : {Bool.or(_, z) == True{} : Bool}
   {==}
 
-def blank_if(z: Bool, +dense: Ar.Tree<U32>, +d: Nat, fd: P.Full(U32, d, dense), fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +i: Nat, hi: {Nat.is_lt(i, P.Pow(d)) == True{} : Bool}, +p: Nat, hp: {Nat.is_lt(p, P.Pow(d)) == True{} : Bool}, +c: Nat, ic: {Nat.is_lt(i, c) == True{} : Bool}, +x: U32,
+def blank_if(z: Bool, +dense: Lf.Leaf<U32>, +d: Nat, fd: P.Full(U32, d, dense), fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +i: Nat, hi: {Nat.is_lt(i, P.Pow(d)) == True{} : Bool}, +p: Nat, hp: {Nat.is_lt(p, P.Pow(d)) == True{} : Bool}, +c: Nat, ic: {Nat.is_lt(i, c) == True{} : Bool}, +x: U32,
   +e: {Nat.is_eq(i, p) == z : Bool}, r: {Bool.or(Nat.is_lt(p, c), U32.is_zero(P.At(U32, dense, U.U(p)))) == True{} : Bool}) -> {Bool.or(Nat.is_lt(p, c), U32.is_zero(P.At(U32, P.With(U32, dense, U.U(i), x), U.U(p)))) == True{} : Bool}:
   match z:
     case True{}:
@@ -203,7 +204,7 @@ def blank_if(z: Bool, +dense: Ar.Tree<U32>, +d: Nat, fd: P.Full(U32, d, dense), 
       %Equal.sym(U32, P.At(U32, P.With(U32, dense, U.U(i), x), U.U(p)), P.At(U32, dense, U.U(p)), P.with_other(U32, d, dense, i, p, x, fd, fp, hi, hp, e)) : {Bool.or(Nat.is_lt(p, c), U32.is_zero(_)) == True{} : Bool}
       r
 
-def blank_write(n: Nat, +d: Nat, +hn: {Nat.is_le(n, P.Pow(d)) == True{} : Bool}, +dense: Ar.Tree<U32>, +fd: P.Full(U32, d, dense), +fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +i: Nat, +hi: {Nat.is_lt(i, P.Pow(d)) == True{} : Bool}, +c: Nat, +ic: {Nat.is_lt(i, c) == True{} : Bool}, +x: U32,
+def blank_write(n: Nat, +d: Nat, +hn: {Nat.is_le(n, P.Pow(d)) == True{} : Bool}, +dense: Lf.Leaf<U32>, +fd: P.Full(U32, d, dense), +fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +i: Nat, +hi: {Nat.is_lt(i, P.Pow(d)) == True{} : Bool}, +c: Nat, +ic: {Nat.is_lt(i, c) == True{} : Bool}, +x: U32,
   r: Rn.Blank(n, dense, c)) -> Rn.Blank(n, P.With(U32, dense, U.U(i), x), c):
   match n:
     case 0n:
@@ -216,7 +217,7 @@ def blank_write(n: Nat, +d: Nat, +hn: {Nat.is_le(n, P.Pow(d)) == True{} : Bool},
 # A name with no number is not among them
 # ---------------------------------------
 
-def cov_not(+k: Mg.Name, +v: Se.Lts, -rows: Ar.Tree<R.Letter>, ok: Se.LtsOk(v, rows), +dense: Ar.Tree<U32>, -i: U32, a: Rn.At<v, i, k>, z: {U32.is_zero(P.At(U32, dense, i)) == True{} : Bool}, c: Rn.Cov<k, v, dense>) -> Empty:
+def cov_not(+k: Mg.Name, +v: Se.Lts, -rows: Lf.Leaf<R.Letter>, ok: Se.LtsOk(v, rows), +dense: Lf.Leaf<U32>, -i: U32, a: Rn.At<v, i, k>, z: {U32.is_zero(P.At(U32, dense, i)) == True{} : Bool}, c: Rn.Cov<k, v, dense>) -> Empty:
   match c:
     case Rn.Cov{j, b, p, n, in, nz}:
       Rn.ff2(Empty, U32.is_zero(P.At(U32, dense, i)), z,
@@ -229,7 +230,7 @@ def not_if(z: Bool, -q: Bool, -j: Mg.Name, -k: Mg.Name, e: {j == k : Mg.Name} ->
     case False{}:
       r
 
-def not_there(L: Mg.Names, +k: Mg.Name, +v: Se.Lts, -rows: Ar.Tree<R.Letter>, +ok: Se.LtsOk(v, rows), +dense: Ar.Tree<U32>, -i: U32, +a: Rn.At<v, i, k>, +z: {U32.is_zero(P.At(U32, dense, i)) == True{} : Bool}, c: Rn.Covered(L, v, dense)) -> {Th.Names.has(L, k) == False{} : Bool}:
+def not_there(L: Mg.Names, +k: Mg.Name, +v: Se.Lts, -rows: Lf.Leaf<R.Letter>, +ok: Se.LtsOk(v, rows), +dense: Lf.Leaf<U32>, -i: U32, +a: Rn.At<v, i, k>, +z: {U32.is_zero(P.At(U32, dense, i)) == True{} : Bool}, c: Rn.Covered(L, v, dense)) -> {Th.Names.has(L, k) == False{} : Bool}:
   match L:
     case Nil{}:
       {==}
@@ -255,7 +256,7 @@ def rest_is(M: Mg.Names) -> {Rk.Rest(M) == Rn.Rest(M) : Mg.Names}:
       {==}
 
 def tb_number(
-  +rows: Ar.Tree<R.Letter>, +heads: Ar.Tree<U32>, +dense: Ar.Tree<U32>, +d: Nat, +v: Se.Lts, +M: Mg.Names, +e: Nat,
+  +rows: Lf.Leaf<R.Letter>, +heads: Lf.Leaf<U32>, +dense: Lf.Leaf<U32>, +d: Nat, +v: Se.Lts, +M: Mg.Names, +e: Nat,
   +hd: {Nat.is_le(d, 24n) == True{} : Bool}, +he: {Nat.is_le(e, 24n) == True{} : Bool},
   +fr: P.Full(R.Letter, d, rows), +fh: P.Full(U32, d, heads), +fd: P.Full(U32, d, dense),
   +ok: Se.LtsOk(v, rows), +lk: Rn.Linked(v, v, heads, d), +hv: Ar.All<U32, x => Se.Nx<v, x>, heads>,
@@ -279,12 +280,12 @@ def tb_number(
 # The number of a name
 # --------------------
 
-def NumOf(-M: Mg.Names, -dense: Ar.Tree<U32>, e: Se.Lt) -> Data:
+def NumOf(-M: Mg.Names, -dense: Lf.Leaf<U32>, e: Se.Lt) -> Data:
   match e:
     case Se.Lt{i, _, _, _, k}:
       Rn.Num<M, k, P.At(U32, dense, i)>
 
-def dense_was(-M: Mg.Names, -dense: Ar.Tree<U32>, -h: Se.Lt, -t: Se.Lts, -e: Se.Lt, w: Se.Was<h, t, e>, r: Ar.Both<NumOf(M, dense, h), Rn.Dense(t, dense, M)>, f: Se.In<t, e> -> Rn.Dense(t, dense, M) -> NumOf(M, dense, e)) -> NumOf(M, dense, e):
+def dense_was(-M: Mg.Names, -dense: Lf.Leaf<U32>, -h: Se.Lt, -t: Se.Lts, -e: Se.Lt, w: Se.Was<h, t, e>, r: Ar.Both<NumOf(M, dense, h), Rn.Dense(t, dense, M)>, f: Se.In<t, e> -> Rn.Dense(t, dense, M) -> NumOf(M, dense, e)) -> NumOf(M, dense, e):
   match w r:
     case Se.Was.now{eq} Ar.Both{x, y}:
       %Equal.sym(Se.Lt, e, h, eq) : NumOf(M, dense, _)
@@ -292,19 +293,19 @@ def dense_was(-M: Mg.Names, -dense: Ar.Tree<U32>, -h: Se.Lt, -t: Se.Lts, -e: Se.
     case Se.Was.old{p} Ar.Both{x, y}:
       f(p, y)
 
-def dense_at(l: Se.Lts, -M: Mg.Names, -dense: Ar.Tree<U32>, -e: Se.Lt, p: Se.In<l, e>, r: Rn.Dense(l, dense, M)) -> NumOf(M, dense, e):
+def dense_at(l: Se.Lts, -M: Mg.Names, -dense: Lf.Leaf<U32>, -e: Se.Lt, p: Se.In<l, e>, r: Rn.Dense(l, dense, M)) -> NumOf(M, dense, e):
   match l:
     case Nil{}:
       Se.in_nil(e, NumOf(M, dense, e), p)
     case Con{Se.Lt{+i, +b, +q, +n, +k}, +t}:
       dense_was(M, dense, Se.Lt{i, b, q, n, k}, t, e, Se.was(Se.Lt{i, b, q, n, k}, t, e, p), r, q => y => dense_at(t, M, dense, e, q, y))
 
-def num_at(+v: Se.Lts, -M: Mg.Names, -dense: Ar.Tree<U32>, +i: U32, +k: Mg.Name, a: Rn.At<v, i, k>, r: Rn.Dense(v, dense, M)) -> Rn.Num<M, k, P.At(U32, dense, i)>:
+def num_at(+v: Se.Lts, -M: Mg.Names, -dense: Lf.Leaf<U32>, +i: U32, +k: Mg.Name, a: Rn.At<v, i, k>, r: Rn.Dense(v, dense, M)) -> Rn.Num<M, k, P.At(U32, dense, i)>:
   match a:
     case Rn.At{b, p, n, in}:
       dense_at(v, M, dense, Se.Lt{i, b, p, n, k}, in, r)
 
-def number_new(z: Bool, +rows: Ar.Tree<R.Letter>, +heads: Ar.Tree<U32>, +dense: Ar.Tree<U32>, +d: Nat, +c: Nat, +l: Se.Lts, +M: Mg.Names, +e: Nat, +he: {Nat.is_le(e, 24n) == True{} : Bool}, +ms: {Nat.is_le(len(M), P.Pow(e)) == True{} : Bool}, +i: U32, +x: U32, +k: Mg.Name,
+def number_new(z: Bool, +rows: Lf.Leaf<R.Letter>, +heads: Lf.Leaf<U32>, +dense: Lf.Leaf<U32>, +d: Nat, +c: Nat, +l: Se.Lts, +M: Mg.Names, +e: Nat, +he: {Nat.is_le(e, 24n) == True{} : Bool}, +ms: {Nat.is_le(len(M), P.Pow(e)) == True{} : Bool}, +i: U32, +x: U32, +k: Mg.Name,
   fm: {N.fits(32n, len(M)) == True{} : Bool}, +m1: {Nat.is_eq(len(M), 0n) == False{} : Bool}, no: {Th.Names.has(Rk.Rest(M), k) == False{} : Bool},
   f: @+h: {Nat.is_lt(len(M), P.Pow(e)) == True{} : Bool} -> Rn.Tb<Da.NM{rows, heads, U32.sub(U.U(P.Pow(d)), 1), U.U(c), U.U(P.Pow(d)), P.With(U32, dense, i, U.U(len(M))), U32.inc(U.U(len(M))), U.U(P.Pow(e))}, l, Rk.Named(M, k), e>,
   ez: {U32.is_lt(U.U(len(M)), U.U(P.Pow(e))) == z : Bool}) ->
@@ -326,7 +327,7 @@ def number_old(-l: Se.Lts, +n: Da.NM, -M: Mg.Names, -e: Nat, -k: Mg.Name, +x: U3
     case Rn.Num.some{h, g}:
       Dense.old{n, x, {==}, tb, h, g}
 
-def number_if(z: Bool, +rows: Ar.Tree<R.Letter>, +heads: Ar.Tree<U32>, +dense: Ar.Tree<U32>, +d: Nat, +c: Nat, +l: Se.Lts, +M: Mg.Names, +e: Nat, +he: {Nat.is_le(e, 24n) == True{} : Bool}, +ms: {Nat.is_le(len(M), P.Pow(e)) == True{} : Bool}, +i: U32, +x: U32, +k: Mg.Name,
+def number_if(z: Bool, +rows: Lf.Leaf<R.Letter>, +heads: Lf.Leaf<U32>, +dense: Lf.Leaf<U32>, +d: Nat, +c: Nat, +l: Se.Lts, +M: Mg.Names, +e: Nat, +he: {Nat.is_le(e, 24n) == True{} : Bool}, +ms: {Nat.is_le(len(M), P.Pow(e)) == True{} : Bool}, +i: U32, +x: U32, +k: Mg.Name,
   fm: {N.fits(32n, len(M)) == True{} : Bool}, +m1: {Nat.is_eq(len(M), 0n) == False{} : Bool}, no: @h: {U32.is_zero(x) == True{} : Bool} -> {Th.Names.has(Rk.Rest(M), k) == False{} : Bool},
   f: @+h: {Nat.is_lt(len(M), P.Pow(e)) == True{} : Bool} -> Rn.Tb<Da.NM{rows, heads, U32.sub(U.U(P.Pow(d)), 1), U.U(c), U.U(P.Pow(d)), P.With(U32, dense, i, U.U(len(M))), U32.inc(U.U(len(M))), U.U(P.Pow(e))}, l, Rk.Named(M, k), e>,
   tb: Rn.Tb<Da.NM{rows, heads, U32.sub(U.U(P.Pow(d)), 1), U.U(c), U.U(P.Pow(d)), dense, U.U(len(M)), U.U(P.Pow(e))}, l, M, e>, r: Rn.Num<M, k, x>, ez: {U32.is_zero(x) == z : Bool}) ->

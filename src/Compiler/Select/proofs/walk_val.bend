@@ -5,6 +5,7 @@
 # side of it. This file has what it gives, without the steps.
 
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
@@ -26,24 +27,19 @@ def Node(x: Fl.Val, y: Fl.Val) -> Fl.Val:
 def Both(x: Fl.Val, y: Fl.Val) -> Fl.Val:
   Fl.Val.ctor{Sl.Name.tuple(), Fl.Val.con{x, Fl.Val.con{y, Fl.Val.nil{}}}}
 
-# an array as its elements in their places
-type Tr is Data:
-  Tr.leaf{e: Fl.Val}
-  Tr.node{x: Tr, y: Tr}
-
-def Tr.val(t: Tr) -> Fl.Val:
+def Tr.val(t: Lf.Leaf<Fl.Val>) -> Fl.Val:
   match t:
-    case Tr.leaf{e}:
+    case Lf.Leaf.one{e}:
       Leaf(e)
-    case Tr.node{x, y}:
+    case Lf.Leaf.two{x, y}:
       Node(Tr.val(x), Tr.val(y))
 
 # t has 2^k elements, and each is Data
-def Tr.is(k: Nat, t: Tr) -> Bool:
+def Tr.is(k: Nat, t: Lf.Leaf<Fl.Val>) -> Bool:
   match k t:
-    case 0n Tr.leaf{+e}:
+    case 0n Lf.Leaf.one{+e}:
       Fl.Val.is_term(e) && Fl.Val.is_data(e)
-    case 1n+(+p) Tr.node{x, y}:
+    case 1n+(+p) Lf.Leaf.two{x, y}:
       Tr.is(p, x) && Tr.is(p, y)
     case _ _:
       False{}
@@ -56,16 +52,16 @@ def At.if(b: Bool, x: Fl.Val, y: Fl.Val) -> Fl.Val:
       y
 
 # the element i of 2^k
-def Tr.at(k: Nat, t: Tr, +i: Nat) -> Fl.Val:
+def Tr.at(k: Nat, t: Lf.Leaf<Fl.Val>, +i: Nat) -> Fl.Val:
   match k t:
-    case 1n+(+p) Tr.node{x, y}:
+    case 1n+(+p) Lf.Leaf.two{x, y}:
       At.if(Nat.is_lt(i, Nt.Flat.size(p)), Tr.at(p, x, i), Tr.at(p, y, Nat.sub(i, Nt.Flat.size(p))))
-    case _ Tr.leaf{e}:
+    case _ Lf.Leaf.one{e}:
       e
-    case _ Tr.node{_, _}:
+    case _ Lf.Leaf.two{_, _}:
       Fl.Val.nil{}
 
-def Put.if(b: Bool, x: Tr, y: Tr) -> Tr:
+def Put.if(b: Bool, x: Lf.Leaf<Fl.Val>, y: Lf.Leaf<Fl.Val>) -> Lf.Leaf<Fl.Val>:
   match b:
     case True{}:
       x
@@ -73,25 +69,25 @@ def Put.if(b: Bool, x: Tr, y: Tr) -> Tr:
       y
 
 # t with v in place of the element i
-def Tr.put(k: Nat, t: Tr, +i: Nat, +v: Fl.Val) -> Tr:
+def Tr.put(k: Nat, t: Lf.Leaf<Fl.Val>, +i: Nat, +v: Fl.Val) -> Lf.Leaf<Fl.Val>:
   match k t:
-    case 1n+(+p) Tr.node{+x, +y}:
-      Put.if(Nat.is_lt(i, Nt.Flat.size(p)), Tr.node{Tr.put(p, x, i, v), y}, Tr.node{x, Tr.put(p, y, Nat.sub(i, Nt.Flat.size(p)), v)})
+    case 1n+(+p) Lf.Leaf.two{+x, +y}:
+      Put.if(Nat.is_lt(i, Nt.Flat.size(p)), Lf.Leaf.two{Tr.put(p, x, i, v), y}, Lf.Leaf.two{x, Tr.put(p, y, Nat.sub(i, Nt.Flat.size(p)), v)})
     case _ _:
-      Tr.leaf{v}
+      Lf.Leaf.one{v}
 
-def Tr.all(k: Nat, +v: Fl.Val) -> Tr:
+def Tr.all(k: Nat, +v: Fl.Val) -> Lf.Leaf<Fl.Val>:
   match k:
     case 0n:
-      Tr.leaf{v}
+      Lf.Leaf.one{v}
     case 1n+(+p):
-      Tr.node{Tr.all(p, v), Tr.all(p, v)}
+      Lf.Leaf.two{Tr.all(p, v), Tr.all(p, v)}
 
-def val.term(t: Tr) -> T(Fl.Val.is_term(Tr.val(t))):
+def val.term(t: Lf.Leaf<Fl.Val>) -> T(Fl.Val.is_term(Tr.val(t))):
   match t:
-    case Tr.leaf{_}:
+    case Lf.Leaf.one{_}:
       {==}
-    case Tr.node{_, _}:
+    case Lf.Leaf.two{_, _}:
       {==}
 
 # Numbers

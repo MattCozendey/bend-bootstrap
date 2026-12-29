@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
@@ -94,7 +95,7 @@ def place_is(+m: St.M, +k: U32) -> {L.Place.of(St.st(m), k) == L.Place{St.st(m),
           L.Place{St.st(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}), L.Def.place(P.At(S.Def, defs, k))} : L.Place}
       {==}
 
-def defs_go(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Ar.Tree<S.Def>, r: Nat, -p: Nat, o: St.DefsOk(N, ds, w, defs, Nat.add(r, 1n+p))) -> St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>:
+def defs_go(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Lf.Leaf<S.Def>, r: Nat, -p: Nat, o: St.DefsOk(N, ds, w, defs, Nat.add(r, 1n+p))) -> St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>:
   match r:
     case 0n:
       Ar.Both{l, _} = o
@@ -103,7 +104,7 @@ def defs_go(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Ar.Tree<S.D
       Ar.Both{_, t} = o
       defs_go(N, ds, w, defs, q, p, t)
 
-def defs_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Ar.Tree<S.Def>, +n: Nat, +p: Nat, h: R.Tr(Nat.is_lt(p, n)), o: St.DefsOk(N, ds, w, defs, n)) -> St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>:
+def defs_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Lf.Leaf<S.Def>, +n: Nat, +p: Nat, h: R.Tr(Nat.is_lt(p, n)), o: St.DefsOk(N, ds, w, defs, n)) -> St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>:
   defs_go(N, ds, w, defs, Nat.sub(n, 1n+p), p,
     (%(Equal.sym(Nat, Nat.add(Nat.sub(n, 1n+p), 1n+p), n, Equal.trans(Nat, Nat.add(Nat.sub(n, 1n+p), 1n+p), Nat.add(1n+p, Nat.sub(n, 1n+p)), n, K.add.comm(Nat.sub(n, 1n+p), 1n+p), K.le.sub(1n+p, n, K.lt.le(p, n, h)))) : {n == Nat.add(Nat.sub(n, 1n+p), 1n+p) : Nat}) : St.DefsOk(N, ds, w, defs, _);
      o))

@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
@@ -99,7 +100,7 @@ def small_same(-m: St.M, -m2: St.M, +ek: {St.M.mask(m) == St.M.mask(m2) : U32}, 
 def ro_less(+a: Nat, +b: Nat, +b2: Nat, +z: Nat, h: {Nat.is_le(Nat.add(a, b), z) == True{} : Bool}, g: {Nat.is_le(b2, b) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, b2), z) == True{} : Bool}:
   K.le.trans(Nat.add(a, b2), Nat.add(a, b), z, K.le.mono(a, b2, b, g), h)
 
-def based_left(-c: St.Ctx, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -heads: Ar.Tree<S.Head>, -mask: U32, -weak: Ar.Tree<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32, -left2: U32, -v: St.World, p: St.Based<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>) -> St.Based<c, w, St.M{rows, heads, mask, weak, n, g, new, left2, v}>:
+def based_left(-c: St.Ctx, -w: Mg.Rows, -rows: Lf.Leaf<S.Row>, -heads: Lf.Leaf<S.Head>, -mask: U32, -weak: Lf.Leaf<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32, -left2: U32, -v: St.World, p: St.Based<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>) -> St.Based<c, w, St.M{rows, heads, mask, weak, n, g, new, left2, v}>:
   match p:
     case St.Based.read{e, fr, eg, zw, zs, zb, uc, mz, nc, ze}:
       St.Based.read{e, fr, eg, zw, zs, zb, uc, mz, nc, ze}
@@ -117,7 +118,7 @@ def ro_based(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ml: St.Based<c, w, m>, +M: Nat, 
       ro_less(St.Next(True{}, M, u), b, b2, z, (%e : {Nat.is_le(Nat.add(St.Next(_, M, u), b), z) == True{} : Bool}; h), g)
 
 def fewer(
-  -c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World, ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>, +left2: U32,
+  -c: St.Ctx, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World, ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>, +left2: U32,
   hl: {Nat.is_le(U32.to_nat(left2), U32.to_nat(left)) == True{} : Bool}, +dd: Kp.Dead(St.M{rows, heads, mask, weak, n, g, new, left, v}, St.M{rows, heads, mask, weak, n, g, new, left2, v})
 ) -> St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left2, v}>:
   match ok:
@@ -142,7 +143,7 @@ def mark_is(v: St.World) -> {S.World.mark(St.wo(v)) == (St.wo(v), St.World.mark(
       {==}
 
 def grow_filled(
-  -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World, +t: U32,
+  -c: St.Ctx, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World, +t: U32,
   +hc: {St.Ctx.checks(c) == True{} : Bool}, ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>, +hg: {St.Lt(g, U32.inc(g)) == True{} : Bool},
   -d2: Nat, +ed: {d2 == St.Ctx.d(c) : Nat}, -r: Array<S.Row> & Array<S.Head>, f: Fi.Filled<U32.to_nat(St.World.mark(v)), w, d2, U32.inc(g), r>
 ) -> Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grown(r, Ar.arr(S.Weak, weak), n, U32.inc(g), new, left, St.wo(v), t), t>:
@@ -176,7 +177,7 @@ def bounds_of(+M: Nat, +w: Mg.Rows, +d: Nat, +l: Nat, ro: {Nat.is_le(Nat.add(Nat
 
 # the finder is filled from the first row of the check on
 def grow_parts(
-  -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World, +t: U32, ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>, +hg: {St.Lt(g, U32.inc(g)) == True{} : Bool}, +hc: {St.Ctx.checks(c) == True{} : Bool}, hl: {Nat.is_lt(0n, St.Nc(w)) == True{} : Bool},
+  -c: St.Ctx, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World, +t: U32, ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>, +hg: {St.Lt(g, U32.inc(g)) == True{} : Bool}, +hc: {St.Ctx.checks(c) == True{} : Bool}, hl: {Nat.is_lt(0n, St.Nc(w)) == True{} : Bool},
   +ok2: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>
 ) -> Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grow(True{}, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, St.wo(v), t), t>:
   match ok:
@@ -217,7 +218,7 @@ def small_inc(-c: St.Ctx, -w: Mg.Rows, +m: St.M, hf: {U32.is_eq(St.M.mask(m), S.
   inc_lt(St.M.g(m), small_g(c, w, m, hf, ok))
 
 def grow_ok(
-  -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World, +t: U32, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>, full: Bool, +hf: {Bool.or(Bool.not(full), U32.is_eq(mask, S.Mask.small())) == True{} : Bool}, hl: {St.Ctx.checks(c) == True{} : Bool} -> {Nat.is_lt(0n, St.Nc(w)) == True{} : Bool}
+  -c: St.Ctx, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World, +t: U32, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>, full: Bool, +hf: {Bool.or(Bool.not(full), U32.is_eq(mask, S.Mask.small())) == True{} : Bool}, hl: {St.Ctx.checks(c) == True{} : Bool} -> {Nat.is_lt(0n, St.Nc(w)) == True{} : Bool}
 ) -> Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grow(full, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, St.wo(v), t), t>:
   match full:
     case False{}:

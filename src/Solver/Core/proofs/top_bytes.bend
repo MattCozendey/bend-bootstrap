@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -152,18 +153,18 @@ def odd_go(xs: List<&2, Word(8n)>, -r: R.Reader, h: Da.ReOf<r>, o: {is_even(xs) 
 
 # the core that reads: its book is not whole. Any store
 type Open<-c: C.Core> is Data:
-  Open{r: Da.RD, us: Ar.Tree<U32>, room: U32, known: Kn.Known, steps: U32, most: U32, reads: U32, e: {c == C.Core{Da.re(r), Ar.arr(U32, us), room, known, False{}, steps, most, reads} : C.Core}}
+  Open{r: Da.RD, us: Lf.Leaf<U32>, room: U32, known: Kn.Known, steps: U32, most: U32, reads: U32, e: {c == C.Core{Da.re(r), Ar.arr(U32, us), room, known, False{}, steps, most, reads} : C.Core}}
 
 def fill_of(+r: Da.RD, +room: U32) -> Da.ReOf<C.Reader.refill(Da.re(r), room)>:
   Da.re_of(C.Reader.refill(Da.re(r), room))
 
 # the core after the bytes xs, which reads on
-def open_text.eq(+m: St.M, +n: Da.NM, +st: List<&2, U32>, +order: Ar.Tree<U32>, +count: U32, +bad: Bool, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known, -steps: U32, -most: U32, -reads: U32, +xs: List<&2, Word(8n)>) ->
+def open_text.eq(+m: St.M, +n: Da.NM, +st: List<&2, U32>, +order: Lf.Leaf<U32>, +count: U32, +bad: Bool, +us: Lf.Leaf<U32>, +room: U32, +known: Kn.Known, -steps: U32, -most: U32, -reads: U32, +xs: List<&2, Word(8n)>) ->
   {La.Reply.core(C.Core.text(C.Core{Da.re(Da.RD{m, n, st, order, count, bad}), Ar.arr(U32, us), room, known, False{}, steps, most, reads}, xs))
     == C.Core{R.Reader.bytes(xs, C.Reader.refill(Da.re(Da.RD{m, n, st, order, count, bad}), room)), Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}:
   Sh.read_core(R.Reader.bytes(xs, C.Reader.refill(Da.re(Da.RD{m, n, st, order, count, bad}), room)), Ar.arr(U32, us), room, known)
 
-def open_of(-r: R.Reader, h: Da.ReOf<r>, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known) -> Open<C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}>:
+def open_of(-r: R.Reader, h: Da.ReOf<r>, +us: Lf.Leaf<U32>, +room: U32, +known: Kn.Known) -> Open<C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}>:
   match h:
     case Da.ReOf{+x, e}:
       %Equal.sym(R.Reader, r, Da.re(x), e) : Open<C.Core{_, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}>
@@ -189,7 +190,7 @@ def open_odd(-c: C.Core, h: Open<c>, +xs: List<&2, Word(8n)>, o: {is_even(xs) ==
           open_text.eq(m, n, st, order, count, bad, us, room, known, steps, most, reads, xs)) : Sh.Shut<_>
       Sh.shut_of(R.Reader.bytes(xs, C.Reader.refill(Da.re(r), room)), us, room, known, odd_go(xs, C.Reader.refill(Da.re(r), room), fill_of(r, room), o))
 
-def frozen_ask(z: Bool, -bs: List<&2, Word(8n)>, +m: St.M, +n: Da.NM, +st: List<&2, U32>, +order: Ar.Tree<U32>, +count: U32, +bad: Bool, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known,
+def frozen_ask(z: Bool, -bs: List<&2, Word(8n)>, +m: St.M, +n: Da.NM, +st: List<&2, U32>, +order: Lf.Leaf<U32>, +count: U32, +bad: Bool, +us: Lf.Leaf<U32>, +room: U32, +known: Kn.Known,
   ez: {Sh.Whole(bad, m, n, st) == z : Bool}, h: Never<bs>) -> As.Asking<bs, Sh.Frozen(m, n, st, order, count, bad, us, room, known)>:
   match z:
     case True{}:

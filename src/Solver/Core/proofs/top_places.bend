@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
@@ -61,7 +62,7 @@ def place_wrap(+d: Nat, +x: U32) -> {P.Wrap(U.U(P.Pow(d)), U.U(Place(d, x))) == 
   Equal.trans(U32, P.Wrap(U.U(P.Pow(d)), U.U(Place(d, x))), U.U(Place(d, x)), P.Wrap(U.U(P.Pow(d)), x),
     P.wrap_u(d, Place(d, x), place_low(d, x)), T.u_nat(P.Wrap(U.U(P.Pow(d)), x)))
 
-def at_place(-T: Data, +d: Nat, +a: Ar.Tree<T>, +x: U32, f: P.Full(T, d, a)) -> {P.At(T, a, U.U(Place(d, x))) == P.At(T, a, x) : T}:
+def at_place(-T: Data, +d: Nat, +a: Lf.Leaf<T>, +x: U32, f: P.Full(T, d, a)) -> {P.At(T, a, U.U(Place(d, x))) == P.At(T, a, x) : T}:
   +n = P.Size(T, a)
   %Equal.sym(U32, n, U.U(P.Pow(d)), P.full_size(T, d, a, f)) : {Ar.Look(T, a, _, P.Wrap(_, U.U(Place(d, x))), P.First(_, P.Wrap(_, U.U(Place(d, x))))) == Ar.Look(T, a, _, P.Wrap(_, x), P.First(_, P.Wrap(_, x))) : T}
   %Equal.sym(U32, P.Wrap(U.U(P.Pow(d)), U.U(Place(d, x))), P.Wrap(U.U(P.Pow(d)), x), place_wrap(d, x)) : {Ar.Look(T, a, U.U(P.Pow(d)), _, P.First(U.U(P.Pow(d)), _)) == Ar.Look(T, a, U.U(P.Pow(d)), P.Wrap(U.U(P.Pow(d)), x), P.First(U.U(P.Pow(d)), P.Wrap(U.U(P.Pow(d)), x))) : T}
@@ -74,7 +75,7 @@ def at_place(-T: Data, +d: Nat, +a: Ar.Tree<T>, +x: U32, f: P.Full(T, d, a)) -> 
 type AnyDef<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Def> is Data:
   AnyDef{k: U32, o: St.DefOk<N, ds, w, k, x>}
 
-def defs_go(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Ar.Tree<S.Def>, r: Nat, -p: Nat, o: St.DefsOk(N, ds, w, defs, Nat.add(r, 1n+p))) -> St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>:
+def defs_go(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Lf.Leaf<S.Def>, r: Nat, -p: Nat, o: St.DefsOk(N, ds, w, defs, Nat.add(r, 1n+p))) -> St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>:
   match r:
     case 0n:
       Ar.Both{l, _} = o
@@ -83,11 +84,11 @@ def defs_go(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Ar.Tree<S.D
       Ar.Both{_, t} = o
       defs_go(N, ds, w, defs, q, p, t)
 
-def defs_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Ar.Tree<S.Def>, +n: Nat, +p: Nat, h: {Nat.is_lt(p, n) == True{} : Bool}, o: St.DefsOk(N, ds, w, defs, n)) -> St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>:
+def defs_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Lf.Leaf<S.Def>, +n: Nat, +p: Nat, h: {Nat.is_lt(p, n) == True{} : Bool}, o: St.DefsOk(N, ds, w, defs, n)) -> St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>:
   defs_go(N, ds, w, defs, Nat.sub(n, 1n+p), p,
     (%(Equal.sym(Nat, Nat.add(Nat.sub(n, 1n+p), 1n+p), n, Equal.trans(Nat, Nat.add(Nat.sub(n, 1n+p), 1n+p), Nat.add(1n+p, Nat.sub(n, 1n+p)), n, K.add.comm(Nat.sub(n, 1n+p), 1n+p), K.le.sub(1n+p, n, K.lt.le(p, n, h)))) : {n == Nat.add(Nat.sub(n, 1n+p), 1n+p) : Nat}) : St.DefsOk(N, ds, w, defs, _);
      o))
 
-def defs_any(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +defs: Ar.Tree<S.Def>, +d: Nat, +k: U32, f: P.Full(S.Def, d, defs), o: St.DefsOk(N, ds, w, defs, P.Pow(d))) -> AnyDef<N, ds, w, P.At(S.Def, defs, k)>:
+def defs_any(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +defs: Lf.Leaf<S.Def>, +d: Nat, +k: U32, f: P.Full(S.Def, d, defs), o: St.DefsOk(N, ds, w, defs, P.Pow(d))) -> AnyDef<N, ds, w, P.At(S.Def, defs, k)>:
   %at_place(S.Def, d, defs, k, f) : AnyDef<N, ds, w, _>
   AnyDef{U.U(Place(d, k)), defs_at(N, ds, w, defs, P.Pow(d), Place(d, k), place_low(d, k), o)}

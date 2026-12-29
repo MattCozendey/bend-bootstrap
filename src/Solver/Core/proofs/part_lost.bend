@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -280,7 +281,7 @@ def in_l(-w: Mg.Rows, -t: U32, -u: U32, e: {u == t : U32}, -m: U32, -a: U32, -b:
 
 # a term that names a def out of ks means nothing in the part, when it is of the rows that stay
 def unmeant_cut(
-  -N: Mg.Names, +s: Pc.Split<N>, +ks: Pc.Ks(), -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, +lt: Pc.Live<t>,
+  -N: Mg.Names, +s: Pc.Split<N>, +ks: Pc.Ks(), -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, +lt: Pc.Live<t>,
   nt: {Mg.Ref.is_new(t) == False{} : Bool}, h: {Lw.Term.within(T, ks) == False{} : Bool}
 ) -> Mg.Unmeant<Pc.Cuts(N, ks), w, t>:
   match p lt:
@@ -343,7 +344,7 @@ def unmeant_uncut(-N: Mg.Names, +uc: St.Uncut(N), -w: Mg.Rows, -t: U32, u: Mg.Un
 # The facts of all defs, in the part
 # ----------------------------------
 
-def factw_in(x: Bool, -N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Pw.Closed(ds, ks), -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), +s: U32, +t: U32, +r: U32, -h: S.Weak, e: {h == S.Weak{s, t, r} : S.Weak}, nz: {U32.is_zero(s) == False{} : Bool},
+def factw_in(x: Bool, -N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Pw.Closed(ds, ks), -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), +s: U32, +t: U32, +r: U32, -h: S.Weak, e: {h == S.Weak{s, t, r} : S.Weak}, nz: {U32.is_zero(s) == False{} : Bool},
   +T: Bk.Term, +R: Bk.Term, pt: Mg.Is<N, w, t, T>, pr: Mg.Is<N, w, r, R>, q: MF.Run<Se.Sealed(ds), T, R>, +q2: MF.Run<ds, T, R>, tr: {Mg.Term.loose(R) == 0n : Nat}, +nn: {Mg.Ref.is_new(U32.or(t, r)) == False{} : Bool},
   +ex: {Lw.Term.within(T, ks) == x : Bool}) -> St.FactW<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, h>:
   match x:
@@ -354,7 +355,7 @@ def factw_in(x: Bool, -N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, +
       St.FactW.lost{s, t, r, e, nz, unmeant_cut(N, Pc.split(N, no), ks, kk, M, w, rows, rk, t, T, pt, Pc.Live{t, {==}}, Rf.Old2.na(t, r, Rf.old2(t, r, nn)), ex), nn}
 
 # a fact of the book, in the part: of its terms, or of a term that means nothing there
-def factw_cut(-N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Pw.Closed(ds, ks), -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -h: S.Weak, p: St.FactW<N, ds, w, h>) -> St.FactW<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, h>:
+def factw_cut(-N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Pw.Closed(ds, ks), -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -h: S.Weak, p: St.FactW<N, ds, w, h>) -> St.FactW<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, h>:
   match p:
     case St.FactW.none{e}:
       St.FactW.none{e}
@@ -363,7 +364,7 @@ def factw_cut(-N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +ds: List<&2, 
     case St.FactW.lost{s, +t, r, e, nz, u, nn}:
       Empty.absurd(St.FactW<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, h>, unmeant_uncut(N, uc, w, t, u, Pc.Live{t, {==}}))
 
-def facts_in(x: Bool, y: Bool, -N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Pw.Closed(ds, ks), -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), +s: U32, +a: U32, +b: U32, +r: U32, -h: S.Same, e: {h == S.Same{s, a, b, r} : S.Same}, nz: {U32.is_zero(s) == False{} : Bool},
+def facts_in(x: Bool, y: Bool, -N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Pw.Closed(ds, ks), -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), +s: U32, +a: U32, +b: U32, +r: U32, -h: S.Same, e: {h == S.Same{s, a, b, r} : S.Same}, nz: {U32.is_zero(s) == False{} : Bool},
   +A: Bk.Term, +B: Bk.Term, pa: Mg.Is<N, w, a, A>, pb: Mg.Is<N, w, b, B>, q: TD.ConvD<Se.Sealed(ds), A, B>, q2: TD.ConvD<ds, A, B>, +nn: {Mg.Ref.is_new(U32.or(a, b)) == False{} : Bool},
   +ex: {Lw.Term.within(A, ks) == x : Bool}, +ey: {Lw.Term.within(B, ks) == y : Bool}) -> St.FactS<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, h>:
   match x y:
@@ -375,7 +376,7 @@ def facts_in(x: Bool, y: Bool, -N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, B
     case True{} False{}:
       St.FactS.lost_b{s, a, b, r, e, nz, unmeant_cut(N, Pc.split(N, no), ks, kk, M, w, rows, rk, b, B, pb, Pc.Live{b, {==}}, Rf.Old2.nb(a, b, Rf.old2(a, b, nn)), ey), nn}
 
-def facts_cut(-N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Pw.Closed(ds, ks), -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -h: S.Same, p: St.FactS<N, ds, w, h>) -> St.FactS<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, h>:
+def facts_cut(-N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Pw.Closed(ds, ks), -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -h: S.Same, p: St.FactS<N, ds, w, h>) -> St.FactS<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, h>:
   match p:
     case St.FactS.none{e}:
       St.FactS.none{e}

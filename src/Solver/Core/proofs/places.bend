@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
@@ -21,17 +22,17 @@ def Pow(d: Nat) -> Nat:
       Nat.double(Pow(p))
 
 # a has 2^d elements, each one d steps down
-def Full(-T: Data, d: Nat, a: Ar.Tree<T>) -> Data:
+def Full(-T: Data, d: Nat, a: Lf.Leaf<T>) -> Data:
   match d a:
-    case 0n Ar.Leaf{_}:
+    case 0n Lf.Leaf.one{_}:
       Unit
-    case 1n++p Ar.Node{xs, ys}:
+    case 1n++p Lf.Leaf.two{xs, ys}:
       Ar.Both<Full(T, p, xs), Full(T, p, ys)>
     case _ _:
       Empty
 
 # a has 2^d elements for some d, and an U32 counts them
-type Uses<-a: Ar.Tree<U32>> is Data:
+type Uses<-a: Lf.Leaf<U32>> is Data:
   Uses{d: Nat, hd: {Nat.is_le(d, 24n) == True{} : Bool}, fu: Full(U32, d, a)}
 
 def le_double(n: Nat) -> {Nat.is_le(n, Nat.double(n)) == True{} : Bool}:
@@ -114,17 +115,17 @@ def first_is(+p: Nat, +i: Nat, +h: {N.fits(32n, Pow(1n+p)) == True{} : Bool}, hi
   lt_u(i, Pow(p), fits_below(i, Pow(1n+p), hi, h), fits_pred(p, h))
 
 # the goal for a and the places i and j
-def Parted(-T: Data, a: Ar.Tree<T>, +n: U32, +i: U32, +j: U32) -> Data:
+def Parted(-T: Data, a: Lf.Leaf<T>, +n: U32, +i: U32, +j: U32) -> Data:
   {Ar.Apart(T, a, n, i, j, First(n, i), First(n, j)) == True{} : Bool}
 
 def sub_u(+i: Nat, +p: Nat, h: {Nat.is_lt(i, Pow(p)) == False{} : Bool}) -> {U32.sub(U.U(i), U.U(Pow(p))) == U.U(Nat.sub(i, Pow(p))) : U32}:
   U.sub(i, Pow(p), K.lt.not(i, Pow(p), h))
 
 # the law for arrays of 2^p elements
-def Half(-T: Data, +p: Nat, xs: Ar.Tree<T>) -> Type:
+def Half(-T: Data, +p: Nat, xs: Lf.Leaf<T>) -> Type:
   @+i: Nat -> @+j: Nat -> @+hi: {Nat.is_lt(i, Pow(p)) == True{} : Bool} -> @+hj: {Nat.is_lt(j, Pow(p)) == True{} : Bool} -> @ne: {Nat.is_eq(i, j) == False{} : Bool} -> Parted(T, xs, U.U(Pow(p)), U.U(i), U.U(j))
 
-def apart_node(-T: Data, +p: Nat, -xs: Ar.Tree<T>, -ys: Ar.Tree<T>, +i: Nat, +j: Nat, y: Bool, z: Bool, +h: {N.fits(32n, Pow(1n+p)) == True{} : Bool}, +hi: {Nat.is_lt(i, Pow(1n+p)) == True{} : Bool}, +hj: {Nat.is_lt(j, Pow(1n+p)) == True{} : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}, +ey: {Nat.is_lt(i, Pow(p)) == y : Bool}, +ez: {Nat.is_lt(j, Pow(p)) == z : Bool}, l: Half(T, p, xs), r: Half(T, p, ys)) -> {Ar.Apart(T, Ar.Node{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j), y, z) == True{} : Bool}:
+def apart_node(-T: Data, +p: Nat, -xs: Lf.Leaf<T>, -ys: Lf.Leaf<T>, +i: Nat, +j: Nat, y: Bool, z: Bool, +h: {N.fits(32n, Pow(1n+p)) == True{} : Bool}, +hi: {Nat.is_lt(i, Pow(1n+p)) == True{} : Bool}, +hj: {Nat.is_lt(j, Pow(1n+p)) == True{} : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}, +ey: {Nat.is_lt(i, Pow(p)) == y : Bool}, +ez: {Nat.is_lt(j, Pow(p)) == z : Bool}, l: Half(T, p, xs), r: Half(T, p, ys)) -> {Ar.Apart(T, Lf.Leaf.two{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j), y, z) == True{} : Bool}:
   match y z:
     case True{} True{}:
       %Equal.sym(U32, U32.shr(U.U(Pow(1n+p))), U.U(Pow(p)), shr_pow(p, h)) : {Ar.Apart(T, xs, _, U.U(i), U.U(j), U32.is_lt(U.U(i), U32.shr(_)), U32.is_lt(U.U(j), U32.shr(_))) == True{} : Bool}
@@ -140,42 +141,42 @@ def apart_node(-T: Data, +p: Nat, -xs: Ar.Tree<T>, -ys: Ar.Tree<T>, +i: Nat, +j:
       {==}
 
 # places that differ part
-def apart(-T: Data, d: Nat, a: Ar.Tree<T>, f: Full(T, d, a), +h: {N.fits(32n, Pow(d)) == True{} : Bool}) -> Half(T, d, a):
+def apart(-T: Data, d: Nat, a: Lf.Leaf<T>, f: Full(T, d, a), +h: {N.fits(32n, Pow(d)) == True{} : Bool}) -> Half(T, d, a):
   match d a:
-    case 0n Ar.Leaf{x}:
+    case 0n Lf.Leaf.one{x}:
       +i => +j => +hi => +hj => ne =>
-        Ar.no(Parted(T, Ar.Leaf{x}, U.U(Pow(0n)), U.U(i), U.U(j)),
+        Ar.no(Parted(T, Lf.Leaf.one{x}, U.U(Pow(0n)), U.U(i), U.U(j)),
           (%ne : {_ == True{} : Bool};
            %Equal.sym(Nat, i, 0n, K.lt.one(i, hi)) : {Nat.is_eq(_, j) == True{} : Bool};
            %Equal.sym(Nat, j, 0n, K.lt.one(j, hj)) : {Nat.is_eq(0n, _) == True{} : Bool};
            {==} : {False{} == True{} : Bool}))
-    case 0n Ar.Node{xs, ys}:
-      Empty.absurd(Half(T, 0n, Ar.Node{xs, ys}), f)
-    case 1n+p Ar.Leaf{x}:
-      Empty.absurd(Half(T, 1n+p, Ar.Leaf{x}), f)
-    case 1n++p Ar.Node{xs, ys}:
+    case 0n Lf.Leaf.two{xs, ys}:
+      Empty.absurd(Half(T, 0n, Lf.Leaf.two{xs, ys}), f)
+    case 1n+p Lf.Leaf.one{x}:
+      Empty.absurd(Half(T, 1n+p, Lf.Leaf.one{x}), f)
+    case 1n++p Lf.Leaf.two{xs, ys}:
       Ar.Both{l, r} = f
       +i => +j => +hi => +hj => ne =>
-        (%Equal.sym(Bool, First(U.U(Pow(1n+p)), U.U(i)), Nat.is_lt(i, Pow(p)), first_is(p, i, h, hi)) : {Ar.Apart(T, Ar.Node{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j), _, First(U.U(Pow(1n+p)), U.U(j))) == True{} : Bool};
-         %Equal.sym(Bool, First(U.U(Pow(1n+p)), U.U(j)), Nat.is_lt(j, Pow(p)), first_is(p, j, h, hj)) : {Ar.Apart(T, Ar.Node{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j), Nat.is_lt(i, Pow(p)), _) == True{} : Bool};
-         apart_node(T, p, xs, ys, i, j, Nat.is_lt(i, Pow(p)), Nat.is_lt(j, Pow(p)), h, hi, hj, ne, {==}, {==}, apart(T, p, xs, l, fits_pred(p, h)), apart(T, p, ys, r, fits_pred(p, h))) : Parted(T, Ar.Node{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j)))
+        (%Equal.sym(Bool, First(U.U(Pow(1n+p)), U.U(i)), Nat.is_lt(i, Pow(p)), first_is(p, i, h, hi)) : {Ar.Apart(T, Lf.Leaf.two{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j), _, First(U.U(Pow(1n+p)), U.U(j))) == True{} : Bool};
+         %Equal.sym(Bool, First(U.U(Pow(1n+p)), U.U(j)), Nat.is_lt(j, Pow(p)), first_is(p, j, h, hj)) : {Ar.Apart(T, Lf.Leaf.two{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j), Nat.is_lt(i, Pow(p)), _) == True{} : Bool};
+         apart_node(T, p, xs, ys, i, j, Nat.is_lt(i, Pow(p)), Nat.is_lt(j, Pow(p)), h, hi, hj, ne, {==}, {==}, apart(T, p, xs, l, fits_pred(p, h)), apart(T, p, ys, r, fits_pred(p, h))) : Parted(T, Lf.Leaf.two{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j)))
 
 # Reads and writes
 # ----------------
 
-def Size(-T: Data, a: Ar.Tree<T>) -> U32:
+def Size(-T: Data, a: Lf.Leaf<T>) -> U32:
   match a:
-    case Ar.Leaf{_}:
+    case Lf.Leaf.one{_}:
       1
-    case Ar.Node{xs, _}:
+    case Lf.Leaf.two{xs, _}:
       U32.shl(Size(T, xs))
 
-def size_go(-T: Data, a: Ar.Tree<T>) -> {Array.size(T, Ar.arr(T, a)) == (Ar.arr(T, a), Size(T, a)) : Array<T> & U32}:
+def size_go(-T: Data, a: Lf.Leaf<T>) -> {Array.size(T, Ar.arr(T, a)) == (Ar.arr(T, a), Size(T, a)) : Array<T> & U32}:
   match a:
-    case Ar.Leaf{_}:
+    case Lf.Leaf.one{_}:
       {==}
-    case Ar.Node{+xs, +ys}:
-      %Equal.sym(Array<T> & U32, Array.size(T, Ar.arr(T, xs)), (Ar.arr(T, xs), Size(T, xs)), size_go(T, xs)) : {Array.size.node(T, Ar.arr(T, ys), _) == (Ar.arr(T, Ar.Node{xs, ys}), U32.shl(Size(T, xs))) : Array<T> & U32}
+    case Lf.Leaf.two{+xs, +ys}:
+      %Equal.sym(Array<T> & U32, Array.size(T, Ar.arr(T, xs)), (Ar.arr(T, xs), Size(T, xs)), size_go(T, xs)) : {Array.size.node(T, Ar.arr(T, ys), _) == (Ar.arr(T, Lf.Leaf.two{xs, ys}), U32.shl(Size(T, xs))) : Array<T> & U32}
       {==}
 
 # the place of the index i
@@ -183,21 +184,21 @@ def Wrap(n: U32, i: U32) -> U32:
   U32.and(i, U32.sub(n, 1))
 
 # the element at i
-def At(-T: Data, +a: Ar.Tree<T>, +i: U32) -> T:
+def At(-T: Data, +a: Lf.Leaf<T>, +i: U32) -> T:
   +n = Size(T, a)
   Ar.Look(T, a, n, Wrap(n, i), First(n, Wrap(n, i)))
 
 # a with v at i
-def With(-T: Data, +a: Ar.Tree<T>, +i: U32, v: T) -> Ar.Tree<T>:
+def With(-T: Data, +a: Lf.Leaf<T>, +i: U32, v: T) -> Lf.Leaf<T>:
   +n = Size(T, a)
   Ar.Put(T, a, n, Wrap(n, i), v, First(n, Wrap(n, i)))
 
-def get_is(-T: Data, +a: Ar.Tree<T>, +i: U32) -> {Array.get(T, Ar.arr(T, a), i) == (Ar.arr(T, a), At(T, a, i)) : Array<T> & T}:
+def get_is(-T: Data, +a: Lf.Leaf<T>, +i: U32) -> {Array.get(T, Ar.arr(T, a), i) == (Ar.arr(T, a), At(T, a, i)) : Array<T> & T}:
   +n = Size(T, a)
   %Equal.sym(Array<T> & U32, Array.size(T, Ar.arr(T, a)), (Ar.arr(T, a), n), size_go(T, a)) : {Array.get.at(T, i, _) == (Ar.arr(T, a), At(T, a, i)) : Array<T> & T}
   Ar.get_go(T, a, n, Wrap(n, i), First(n, Wrap(n, i)))
 
-def set_is(-T: Data, +a: Ar.Tree<T>, +i: U32, +v: T) -> {Array.set(T, Ar.arr(T, a), i, v) == Ar.arr(T, With(T, a, i, v)) : Array<T>}:
+def set_is(-T: Data, +a: Lf.Leaf<T>, +i: U32, +v: T) -> {Array.set(T, Ar.arr(T, a), i, v) == Ar.arr(T, With(T, a, i, v)) : Array<T>}:
   +n = Size(T, a)
   +w = Wrap(n, i)
   %Equal.sym(Array<T> & U32, Array.size(T, Ar.arr(T, a)), (Ar.arr(T, a), n), size_go(T, a)) : {Array.set.fin(T, Array.swap.at(T, i, v, _)) == Ar.arr(T, With(T, a, i, v)) : Array<T>}
@@ -205,29 +206,29 @@ def set_is(-T: Data, +a: Ar.Tree<T>, +i: U32, +v: T) -> {Array.set(T, Ar.arr(T, 
   {==}
 
 # a write keeps the size, and the form
-def put_size(-T: Data, a: Ar.Tree<T>, +n: U32, +i: U32, -v: T, z: Bool) -> {Size(T, Ar.Put(T, a, n, i, v, z)) == Size(T, a) : U32}:
+def put_size(-T: Data, a: Lf.Leaf<T>, +n: U32, +i: U32, -v: T, z: Bool) -> {Size(T, Ar.Put(T, a, n, i, v, z)) == Size(T, a) : U32}:
   match a z:
-    case Ar.Leaf{_} _:
+    case Lf.Leaf.one{_} _:
       {==}
-    case Ar.Node{xs, ys} True{}:
+    case Lf.Leaf.two{xs, ys} True{}:
       +h = U32.shr(n)
       Equal.cong(U32, U32, m => U32.shl(m), Size(T, Ar.Put(T, xs, h, i, v, U32.is_lt(i, U32.shr(h)))), Size(T, xs), put_size(T, xs, h, i, v, U32.is_lt(i, U32.shr(h))))
-    case Ar.Node{_, _} False{}:
+    case Lf.Leaf.two{_, _} False{}:
       {==}
 
-def put_full(-T: Data, d: Nat, a: Ar.Tree<T>, +n: U32, +i: U32, -v: T, z: Bool, f: Full(T, d, a)) -> Full(T, d, Ar.Put(T, a, n, i, v, z)):
+def put_full(-T: Data, d: Nat, a: Lf.Leaf<T>, +n: U32, +i: U32, -v: T, z: Bool, f: Full(T, d, a)) -> Full(T, d, Ar.Put(T, a, n, i, v, z)):
   match d a z:
-    case 0n Ar.Leaf{_} _:
+    case 0n Lf.Leaf.one{_} _:
       f
-    case 0n Ar.Node{xs, ys} +z:
-      Empty.absurd(Full(T, 0n, Ar.Put(T, Ar.Node{xs, ys}, n, i, v, z)), f)
-    case 1n+p Ar.Leaf{x} +z:
-      Empty.absurd(Full(T, 1n+p, Ar.Put(T, Ar.Leaf{x}, n, i, v, z)), f)
-    case 1n+p Ar.Node{xs, _} True{}:
+    case 0n Lf.Leaf.two{xs, ys} +z:
+      Empty.absurd(Full(T, 0n, Ar.Put(T, Lf.Leaf.two{xs, ys}, n, i, v, z)), f)
+    case 1n+p Lf.Leaf.one{x} +z:
+      Empty.absurd(Full(T, 1n+p, Ar.Put(T, Lf.Leaf.one{x}, n, i, v, z)), f)
+    case 1n+p Lf.Leaf.two{xs, _} True{}:
       Ar.Both{l, r} = f
       +h = U32.shr(n)
       Ar.Both{put_full(T, p, xs, h, i, v, U32.is_lt(i, U32.shr(h)), l), r}
-    case 1n+p Ar.Node{_, ys} False{}:
+    case 1n+p Lf.Leaf.two{_, ys} False{}:
       Ar.Both{l, r} = f
       +h = U32.shr(n)
       +j = U32.sub(i, h)
@@ -239,15 +240,15 @@ def shl_u(+n: Nat) -> {U32.shl(U.U(n)) == U.U(Nat.double(n)) : U32}:
   %Equal.sym(U32, U.U(Nat.double(n)), U32{N.from(32n, Nat.double(n))}, N.u32.from(Nat.double(n))) : {U32.shl(U32{N.from(32n, n)}) == _ : U32}
   Equal.cong(Word(32n), U32, w => U32{w}, Word.shl(32n, N.from(32n, n)), N.from(32n, Nat.double(n)), Q.shl.one(32n, n))
 
-def full_size(-T: Data, d: Nat, a: Ar.Tree<T>, f: Full(T, d, a)) -> {Size(T, a) == U.U(Pow(d)) : U32}:
+def full_size(-T: Data, d: Nat, a: Lf.Leaf<T>, f: Full(T, d, a)) -> {Size(T, a) == U.U(Pow(d)) : U32}:
   match d a:
-    case 0n Ar.Leaf{_}:
+    case 0n Lf.Leaf.one{_}:
       {==}
-    case 0n Ar.Node{xs, ys}:
-      Empty.absurd({Size(T, Ar.Node{xs, ys}) == U.U(Pow(0n)) : U32}, f)
-    case 1n+p Ar.Leaf{x}:
-      Empty.absurd({Size(T, Ar.Leaf{x}) == U.U(Pow(1n+p)) : U32}, f)
-    case 1n++p Ar.Node{xs, _}:
+    case 0n Lf.Leaf.two{xs, ys}:
+      Empty.absurd({Size(T, Lf.Leaf.two{xs, ys}) == U.U(Pow(0n)) : U32}, f)
+    case 1n+p Lf.Leaf.one{x}:
+      Empty.absurd({Size(T, Lf.Leaf.one{x}) == U.U(Pow(1n+p)) : U32}, f)
+    case 1n++p Lf.Leaf.two{xs, _}:
       Ar.Both{l, _} = f
       Equal.trans(U32, U32.shl(Size(T, xs)), U32.shl(U.U(Pow(p))), U.U(Pow(1n+p)),
         Equal.cong(U32, U32, m => U32.shl(m), Size(T, xs), U.U(Pow(p)), full_size(T, p, xs, l)), shl_u(Pow(p)))
@@ -311,13 +312,13 @@ def wrap_u(+d: Nat, +i: Nat, h: {Nat.is_lt(i, Pow(d)) == True{} : Bool}) -> {Wra
 # A row that is written leaves the ones before it
 # -----------------------------------------------
 
-def with_same(-T: Data, +a: Ar.Tree<T>, +i: U32, -v: T) -> {At(T, With(T, a, i, v), i) == v : T}:
+def with_same(-T: Data, +a: Lf.Leaf<T>, +i: U32, -v: T) -> {At(T, With(T, a, i, v), i) == v : T}:
   +n = Size(T, a)
   +w = Wrap(n, i)
   %Equal.sym(U32, Size(T, With(T, a, i, v)), n, put_size(T, a, n, w, v, First(n, w))) : {Ar.Look(T, With(T, a, i, v), _, Wrap(_, i), First(_, Wrap(_, i))) == v : T}
   Ar.look_put_same(T, a, n, w, v, First(n, w))
 
-def with_other(-T: Data, +d: Nat, +a: Ar.Tree<T>, +i: Nat, +j: Nat, -v: T, +f: Full(T, d, a), +h: {N.fits(32n, Pow(d)) == True{} : Bool}, +hi: {Nat.is_lt(i, Pow(d)) == True{} : Bool}, +hj: {Nat.is_lt(j, Pow(d)) == True{} : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> {At(T, With(T, a, U.U(i), v), U.U(j)) == At(T, a, U.U(j)) : T}:
+def with_other(-T: Data, +d: Nat, +a: Lf.Leaf<T>, +i: Nat, +j: Nat, -v: T, +f: Full(T, d, a), +h: {N.fits(32n, Pow(d)) == True{} : Bool}, +hi: {Nat.is_lt(i, Pow(d)) == True{} : Bool}, +hj: {Nat.is_lt(j, Pow(d)) == True{} : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> {At(T, With(T, a, U.U(i), v), U.U(j)) == At(T, a, U.U(j)) : T}:
   +n = Size(T, a)
   +e = full_size(T, d, a, f)
   +w = Wrap(n, U.U(i))
@@ -329,15 +330,15 @@ def with_other(-T: Data, +d: Nat, +a: Ar.Tree<T>, +i: Nat, +j: Nat, -v: T, +f: F
      apart(T, d, a, f, h)(i, j, hi, hj, ne)
      : {Ar.Apart(T, a, n, w, Wrap(n, U.U(j)), First(n, w), First(n, Wrap(n, U.U(j)))) == True{} : Bool}))
 
-def with_full(-T: Data, +d: Nat, +a: Ar.Tree<T>, +i: U32, -v: T, f: Full(T, d, a)) -> Full(T, d, With(T, a, i, v)):
+def with_full(-T: Data, +d: Nat, +a: Lf.Leaf<T>, +i: U32, -v: T, f: Full(T, d, a)) -> Full(T, d, With(T, a, i, v)):
   +n = Size(T, a)
   put_full(T, d, a, n, Wrap(n, i), v, First(n, Wrap(n, i)), f)
 
 # what holds of each element holds of the one at i, and still holds after a write of one more
-def at_all(-T: Data, -P: T -> Data, +a: Ar.Tree<T>, +i: U32, p: Ar.All<T, P, a>) -> P(At(T, a, i)):
+def at_all(-T: Data, -P: T -> Data, +a: Lf.Leaf<T>, +i: U32, p: Ar.All<T, P, a>) -> P(At(T, a, i)):
   +n = Size(T, a)
   Ar.look_all(T, P, a, p, n, Wrap(n, i), First(n, Wrap(n, i)))
 
-def with_all(-T: Data, -P: T -> Data, +a: Ar.Tree<T>, +i: U32, +v: T, p: Ar.All<T, P, a>, pv: P(v)) -> Ar.All<T, P, With(T, a, i, v)>:
+def with_all(-T: Data, -P: T -> Data, +a: Lf.Leaf<T>, +i: U32, +v: T, p: Ar.All<T, P, a>, pv: P(v)) -> Ar.All<T, P, With(T, a, i, v)>:
   +n = Size(T, a)
   Ar.put_all(T, P, a, p, n, Wrap(n, i), v, First(n, Wrap(n, i)), pv)

@@ -6,6 +6,7 @@
 # is 0 in a U32 (and so none) when m + k is 32 or more.
 
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/num.bend as N
@@ -338,7 +339,7 @@ def flat.prod(+e: Nat, +n: Nat, +x: Ss.Fix, +h: Ss.Here, +m: Nat, +em: {Nat.add(
     prod.end(Nat.is_lt(Nat.add(m, k), 32n), Nat.add(m, k), {==}, e, n, x, h, w, m))
 
 def flat.of(m: Nat, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +le: Gc.Le(k, 31n),
-  +holds: Ss.Here.holds(h, Re.Tree.of(v), Nt.Wd.arr{p, s, k, uw}), +t: W.Tr, +ist: Ss.T(W.Tr.is(k, t)), +ev: {v == W.Tr.val(t) : Fl.Val}, ih: Before(e, x, h, m)) -> G(x, h, e, m, v, Nt.Wd.arr{p, s, k, uw}, n, Flat.code()):
+  +holds: Ss.Here.holds(h, Re.Tree.of(v), Nt.Wd.arr{p, s, k, uw}), +t: Lf.Leaf<Fl.Val>, +ist: Ss.T(W.Tr.is(k, t)), +ev: {v == W.Tr.val(t) : Fl.Val}, ih: Before(e, x, h, m)) -> G(x, h, e, m, v, Nt.Wd.arr{p, s, k, uw}, n, Flat.code()):
   match m:
     case 0n:
       flat.first(e, n, x, h, v, p, s, k, uw, le, (%Equal.sym(Fl.Val, v, W.Tr.val(t), ev) : {Fl.Val.depth(_) == Some{k} : Maybe<&2, Nat>}; Tv.depth(k, t, ist)))

@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -282,7 +283,7 @@ def fact_lost(
         _ => Empty.absurd(St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>, lost_no(c, w, m, ok, l, a, b, A, B, oa, ob, a2, b2, y, u, Ct.u_or_r(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)), eh))))
 
 def fact_at(
-  +c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open: Bool,
+  +c: St.Ctx, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open: Bool,
   +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, l, a, A>, +ob: One<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, l, b, B>, -Q: Data, i: Mays<St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
   +stamp: U32, +x: S.Same, px: St.FactS<St.Ctx.N(c), St.Ctx.ds(c), w, x>
 ) -> Asked<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, Cv.Ask.known(Cv.Same.all(E.Fact.seen(E.Fact.got((Ar.arr(S.Same, same), x), stamp, a, b, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open), Ar.arr(S.Row, rows), left, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new)), l, a, b), Q>:
@@ -303,7 +304,7 @@ def fact_at(
       fact_lost(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok, l, a, b, A, B, oa, ob, Q, i, stamp, s2, a2, b2, r, False{}, u, U32.is_zero(U32.or(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)))), {==})
 
 def fact_world(
-  +c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +x: St.World,
+  +c: St.Ctx, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +x: St.World,
   +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}, l, a, A>, +ob: One<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}, l, b, B>,
   -Q: Data, i: Mays<St.M{rows, heads, mask, weak, n, g, new, left, x}, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>
 ) -> Asked<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}, Cv.Ask.known(Cv.Same.all(E.Fact.get(St.st(St.M{rows, heads, mask, weak, n, g, new, left, x}), E.FACT.same(), a, b)), l, a, b), Q>:

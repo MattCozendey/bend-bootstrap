@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -47,11 +48,11 @@ import ./top_over.bend as Ov
 # the core has these flags, and any store
 type Any<-whole: Bool, -bad: Bool, -c: C.Core> is Data:
   Any{
-    m: St.M, n: Da.NM, st: List<&2, U32>, order: Ar.Tree<U32>, count: U32, us: Ar.Tree<U32>, room: U32, known: Kn.Known, steps: U32, most: U32, reads: U32,
+    m: St.M, n: Da.NM, st: List<&2, U32>, order: Lf.Leaf<U32>, count: U32, us: Lf.Leaf<U32>, room: U32, known: Kn.Known, steps: U32, most: U32, reads: U32,
     e: {c == C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads} : C.Core}}
 
 type MarkOf<-r: C.Mark> is Data:
-  MarkOf{m: St.M, us: Ar.Tree<U32>, b: U32, e: {r == C.Mark{St.st(m), Ar.arr(U32, us), b} : C.Mark}}
+  MarkOf{m: St.M, us: Lf.Leaf<U32>, b: U32, e: {r == C.Mark{St.st(m), Ar.arr(U32, us), b} : C.Mark}}
 
 def mark_go(-s: S.St, -us: Array<U32>, b: U32, x: Da.StOf<s>, y: Da.TreeOf<U32, us>) -> MarkOf<C.Mark{s, us, b}>:
   match x y:
@@ -78,7 +79,7 @@ def any_byte(whole: Bool, z: Bool, +b: U32) -> {Bool.or(whole, Bool.not(I.Is1(Bo
     case False{} False{}:
       {==}
 
-def any_marked(+whole: Bool, +bad: Bool, -r: C.Mark, h: MarkOf<r>, +n: Da.NM, +order: Ar.Tree<U32>, +count: U32, +room: U32, +known: Kn.Known, +steps: U32, +most: U32, +reads: U32, +all: U32) ->
+def any_marked(+whole: Bool, +bad: Bool, -r: C.Mark, h: MarkOf<r>, +n: Da.NM, +order: Lf.Leaf<U32>, +count: U32, +room: U32, +known: Kn.Known, +steps: U32, +most: U32, +reads: U32, +all: U32) ->
   AnyOne<whole, bad, C.Core.marked(r, Da.na(n), Ar.arr(U32, order), count, bad, room, known, whole, steps, most, reads, all)>:
   match h:
     case MarkOf{+m, +us, +b, e}:

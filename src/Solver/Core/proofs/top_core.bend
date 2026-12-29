@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -111,11 +112,11 @@ def after_checks(x: St.Ctx, o: Bool, h: {St.Ctx.checks(x) == True{} : Bool}) -> 
       Tl.shut_checks(x)
 
 # what the session knows of the book, whichever book the store is in
-type SessOk<-x: St.Ctx, -defs: Ar.Tree<S.Def>> is Data:
+type SessOk<-x: St.Ctx, -defs: Lf.Leaf<S.Def>> is Data:
   SessOk{no: St.NamesOk<St.Ctx.N(x)>, da: Ss.DefsAt<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), defs>}
 
-def sess_up(-x: St.Ctx, -a: Ar.Tree<S.Def>, -b: Ar.Tree<S.Def>, e: {a == b : Ar.Tree<S.Def>}, q: SessOk<x, b>) -> SessOk<x, a>:
-  %Equal.sym(Ar.Tree<S.Def>, a, b, e) : SessOk<x, _>
+def sess_up(-x: St.Ctx, -a: Lf.Leaf<S.Def>, -b: Lf.Leaf<S.Def>, e: {a == b : Lf.Leaf<S.Def>}, q: SessOk<x, b>) -> SessOk<x, a>:
+  %Equal.sym(Lf.Leaf<S.Def>, a, b, e) : SessOk<x, _>
   q
 
 # the def that has the place self holds of the book with heads too; or it is opaque
@@ -150,11 +151,11 @@ def began(+x: St.Ctx, o0: Bool, +o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<After
 def Fresh(y: S.Def, +self: U32) -> Bool:
   Bool.and(U32.is_eq(I.Def.i(y), self), Bool.not(U32.is_zero(self)))
 
-def MarkOf(+y: S.Def, s: S.St, us: Ar.Tree<U32>, +self: U32) -> C.Mark:
+def MarkOf(+y: S.Def, s: S.St, us: Lf.Leaf<U32>, +self: U32) -> C.Mark:
   C.Def.mark(Fresh(y, self), s, Ar.arr(U32, us), self, I.Def.t(y), I.Def.b(y))
 
 # a def that is not the one of the place self gets no 1
-def begun_78(-c: St.Ctx, -D: Ar.Tree<S.Def>, -O: Bool, -s: S.St, b: I.Begun<c, D, O, s>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, -t: U32, -v: U32, -Q: Data) ->
+def begun_78(-c: St.Ctx, -D: Lf.Leaf<S.Def>, -O: Bool, -s: S.St, b: I.Begun<c, D, O, s>, +us: Lf.Leaf<U32>, fu: P.Uses<us>, +self: U32, -t: U32, -v: U32, -Q: Data) ->
   I.Checked<c, D, O, C.Def.mark(False{}, s, Ar.arr(U32, us), self, t, v), Q>:
   match b:
     case I.Begun{w, +m, e, ok, ed, eo}:
@@ -192,8 +193,8 @@ def plain_at(-ds: List<&2, Bk.Def>, -j: Nat, -n: Mg.Name, -T: Bk.Term, -v: Bk.Te
   gi
 
 # the def of the place self, checked in its book
-def route_fresh(o: Bool, +x: St.Ctx, -D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<After(x, o), D, o, s>, +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)),
-  +hc: Su.Checks(x), +ba: Sl.Base<x>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k2: U32,
+def route_fresh(o: Bool, +x: St.Ctx, -D: Lf.Leaf<S.Def>, -s: S.St, b: I.Begun<After(x, o), D, o, s>, +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)),
+  +hc: Su.Checks(x), +ba: Sl.Base<x>, +us: Lf.Leaf<U32>, fu: P.Uses<us>, +self: U32, +k2: U32,
   +i: U32, +t: U32, +b0: U32, +f: U32, +j: Nat, -T: Bk.Term, -v: Bk.Term, -op0: Bool, +hk: {Mg.Names.has(St.Ctx.N(x), k2) == True{} : Bool},
   +pl: St.Placed(St.Ctx.ds(x), i, j), +gi: {List.get(&2, Bk.Def, St.Ctx.ds(x), j) == Some{Bk.Def{Mg.Names.get(St.Ctx.N(x), k2), T, v, op0}} : Maybe<&2, Bk.Def>},
   +of: {U32.is_eq(U32.and(f, 1), 1) == op0 : Bool}, +eo: {U32.is_eq(U32.and(f, 1), 1) == o : Bool}, +ey: {Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))) == True{} : Bool},
@@ -222,8 +223,8 @@ def route_fresh(o: Bool, +x: St.Ctx, -D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<Af
         I.def_checked(Tl.Shut(x), w, m, ok, Tl.shut_checks(x), Tl.base_shut(x, no, ba), us, fu, self, k2, S.Def{i, t, b0, f}, Tl.shut_def(x, no, uc, k2, S.Def{i, t, b0, f}, dok),
           Tl.shut_meant(x, k2, S.Def{i, t, b0, f}, self, eo, Sn.is_open(St.Ctx.N(x), Pc.split(St.Ctx.N(x), no), k2, hk, St.uncut_open(St.Ctx.N(x), k2, uc)))))
 
-def route_some(fr: Bool, +x: St.Ctx, +o: Bool, -D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<After(x, o), D, o, s>, +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)),
-  +hc: Su.Checks(x), +ba: Sl.Base<x>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k2: U32,
+def route_some(fr: Bool, +x: St.Ctx, +o: Bool, -D: Lf.Leaf<S.Def>, -s: S.St, b: I.Begun<After(x, o), D, o, s>, +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)),
+  +hc: Su.Checks(x), +ba: Sl.Base<x>, +us: Lf.Leaf<U32>, fu: P.Uses<us>, +self: U32, +k2: U32,
   +i: U32, +t: U32, +b0: U32, +f: U32, +j: Nat, -T: Bk.Term, -v: Bk.Term, -op0: Bool, +hk: {Mg.Names.has(St.Ctx.N(x), k2) == True{} : Bool},
   +pl: St.Placed(St.Ctx.ds(x), i, j), +gi: {List.get(&2, Bk.Def, St.Ctx.ds(x), j) == Some{Bk.Def{Mg.Names.get(St.Ctx.N(x), k2), T, v, op0}} : Maybe<&2, Bk.Def>},
   +of: {U32.is_eq(U32.and(f, 1), 1) == op0 : Bool}, +eo: {U32.is_eq(U32.and(f, 1), 1) == o : Bool}, +ey: {Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))) == fr : Bool},
@@ -235,8 +236,8 @@ def route_some(fr: Bool, +x: St.Ctx, +o: Bool, -D: Ar.Tree<S.Def>, -s: S.St, b: 
     case True{}:
       route_fresh(o, x, D, s, b, no, uc, hc, ba, us, fu, self, k2, i, t, b0, f, j, T, v, op0, hk, pl, gi, of, eo, ey, dok)
 
-def route_ok(+x: St.Ctx, +o: Bool, -D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<After(x, o), D, o, s>, +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)),
-  +hc: Su.Checks(x), +ba: Sl.Base<x>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k2: U32, -y: S.Def, eo: {I.Def.open(y) == o : Bool},
+def route_ok(+x: St.Ctx, +o: Bool, -D: Lf.Leaf<S.Def>, -s: S.St, b: I.Begun<After(x, o), D, o, s>, +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)),
+  +hc: Su.Checks(x), +ba: Sl.Base<x>, +us: Lf.Leaf<U32>, fu: P.Uses<us>, +self: U32, +k2: U32, -y: S.Def, eo: {I.Def.open(y) == o : Bool},
   dok: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k2, y>
 ) -> I.Checked<After(x, o), D, o, MarkOf(y, s, us, self), SaidAt(x, self, s)>:
   match dok:
@@ -254,15 +255,15 @@ def route_ok(+x: St.Ctx, +o: Bool, -D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<Afte
         (%e : {I.Def.open(_) == o : Bool}; eo), {==},
         St.DefOk.some{i, t, b0, f, {==}, j, T, v, op0, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, of, ru})
 
-def route_any(+x: St.Ctx, +o: Bool, -D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<After(x, o), D, o, s>, +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)),
-  +hc: Su.Checks(x), +ba: Sl.Base<x>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, -y: S.Def, eo: {I.Def.open(y) == o : Bool}, a: Tp.AnyDef<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), y>
+def route_any(+x: St.Ctx, +o: Bool, -D: Lf.Leaf<S.Def>, -s: S.St, b: I.Begun<After(x, o), D, o, s>, +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)),
+  +hc: Su.Checks(x), +ba: Sl.Base<x>, +us: Lf.Leaf<U32>, fu: P.Uses<us>, +self: U32, -y: S.Def, eo: {I.Def.open(y) == o : Bool}, a: Tp.AnyDef<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), y>
 ) -> I.Checked<After(x, o), D, o, MarkOf(y, s, us, self), SaidAt(x, self, s)>:
   match a:
     case Tp.AnyDef{+k2, dok}:
       route_ok(x, o, D, s, b, no, uc, hc, ba, us, fu, self, k2, y, eo, dok)
 
 def route_go(+x: St.Ctx, o0: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<After(x, o0), w, m>, +sd: SessOk<x, St.World.defs(St.M.w(m))>, +fx: I.Fixed<x>,
-  +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +steps: U32, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool}, +k: U32
+  +us: Lf.Leaf<U32>, fu: P.Uses<us>, +self: U32, +steps: U32, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool}, +k: U32
 ) -> I.Checked<After(x, I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k))), St.World.defs(St.M.w(m)), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), MarkOf(P.At(S.Def, St.World.defs(St.M.w(m)), k), C.St.begin(St.st(m), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), steps), us, self), SaidAt(x, self, C.St.begin(St.st(m), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), steps))>:
   match sd fx:
     case SessOk{+no, Ss.DefsAt{+dn, +fd, fn, ln, +de}} I.Fixed{+hc, +hn, +ba, +uc}:
@@ -272,7 +273,7 @@ def route_go(+x: St.Ctx, o0: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<After(x, o0)
 
 # the check of the def under the name k, which begins in the store m
 def route(+x: St.Ctx, o0: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<After(x, o0), w, m>, +sd: SessOk<x, St.World.defs(St.M.w(m))>, +fx: I.Fixed<x>,
-  +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k: U32, +steps: U32, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool}
+  +us: Lf.Leaf<U32>, fu: P.Uses<us>, +self: U32, +k: U32, +steps: U32, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool}
 ) -> I.Checked<After(x, I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k))), St.World.defs(St.M.w(m)), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), SaidAt(x, self, C.St.begin(St.st(m), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), steps))>:
   +y = P.At(S.Def, St.World.defs(St.M.w(m)), k)
   +o = I.Def.open(y)
@@ -287,13 +288,13 @@ def route(+x: St.Ctx, o0: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<After(x, o0), w
 type Ran<-x: St.Ctx, -self: U32> is Data:
   Ran{
     o: Bool, -w: Mg.Rows, m: St.M, ok: St.Ok<After(x, o), w, m>, sd: SessOk<x, St.World.defs(St.M.w(m))>, fx: I.Fixed<x>,
-    us: Ar.Tree<U32>, fu: P.Uses<us>, k: U32, steps: U32, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool},
-    m2: St.M, us2: Ar.Tree<U32>, b: U32, e: {C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps) == C.Mark{St.st(m2), Ar.arr(U32, us2), b} : C.Mark},
+    us: Lf.Leaf<U32>, fu: P.Uses<us>, k: U32, steps: U32, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool},
+    m2: St.M, us2: Lf.Leaf<U32>, b: U32, e: {C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps) == C.Mark{St.st(m2), Ar.arr(U32, us2), b} : C.Mark},
     al: I.Alive(m2), h1: {I.Is1(b) == True{} : Bool}}
 
 def ran_marks(z: Bool, y: Bool, +x: St.Ctx, o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<After(x, o), w, m>, sd: SessOk<x, St.World.defs(St.M.w(m))>, fx: I.Fixed<x>,
-  +us: Ar.Tree<U32>, fu: P.Uses<us>, -self: U32, +k: U32, +steps: U32, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool},
-  +m2: St.M, +us2: Ar.Tree<U32>, +b: U32, e: {C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps) == C.Mark{St.st(m2), Ar.arr(U32, us2), b} : C.Mark},
+  +us: Lf.Leaf<U32>, fu: P.Uses<us>, -self: U32, +k: U32, +steps: U32, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool},
+  +m2: St.M, +us2: Lf.Leaf<U32>, +b: U32, e: {C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps) == C.Mark{St.st(m2), Ar.arr(U32, us2), b} : C.Mark},
   ez: {U32.is_zero(St.M.left(m2)) == z : Bool}, ey: {I.Is1(b) == y : Bool}) -> I.Marks<m2, b, Ran<x, self>>:
   match z y:
     case True{} _:
@@ -304,8 +305,8 @@ def ran_marks(z: Bool, y: Bool, +x: St.Ctx, o: Bool, -w: Mg.Rows, +m: St.M, ok: 
       I.Marks.yes{St.May.yes{Ran{o, w, m, ok, sd, fx, us, fu, k, steps, hl, m2, us2, b, e, ez, ey}}}
 
 def ran_of(+x: St.Ctx, o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<After(x, o), w, m>, sd: SessOk<x, St.World.defs(St.M.w(m))>, fx: I.Fixed<x>,
-  +us: Ar.Tree<U32>, fu: P.Uses<us>, -self: U32, +k: U32, +steps: U32, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool},
-  -z: St.Ctx, -D: Ar.Tree<S.Def>, -O: Bool, -Q: Data, q: I.Checked<z, D, O, C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), Q>
+  +us: Lf.Leaf<U32>, fu: P.Uses<us>, -self: U32, +k: U32, +steps: U32, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool},
+  -z: St.Ctx, -D: Lf.Leaf<S.Def>, -O: Bool, -Q: Data, q: I.Checked<z, D, O, C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), Q>
 ) -> I.Checked<z, D, O, C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), Ran<x, self>>:
   match q:
     case I.Checked{w2, +m2, +us2, +b, +e, ok2, fu2, _, ed, eo}:
@@ -372,7 +373,7 @@ def sess_of(-x: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<x, w, m>, hc: Su.Checks
 # the core of a whole book, after any checks: the store is in the book with heads after a def that is not opaque
 type Checking<-x: St.Ctx, -c: C.Core> is Data:
   Checking{
-    -w: Mg.Rows, m: St.M, us: Ar.Tree<U32>, order: Ar.Tree<U32>, n: Da.NM, count: U32, bad: Bool, room: U32, known: Kn.Known, steps: U32, most: U32, reads: U32,
+    -w: Mg.Rows, m: St.M, us: Lf.Leaf<U32>, order: Lf.Leaf<U32>, n: Da.NM, count: U32, bad: Bool, room: U32, known: Kn.Known, steps: U32, most: U32, reads: U32,
     e: {c == C.Core{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads} : C.Core},
     fx: I.Fixed<x>, o: Bool, ok: St.Ok<After(x, o), w, m>, eo: {St.World.open(St.M.w(m)) == o : Bool}, sd: SessOk<x, St.World.defs(St.M.w(m))>, fu: P.Uses<us>,
     ec: {count == U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))) : U32}, nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
@@ -382,9 +383,9 @@ type One<-x: St.Ctx, -t: C.Tell, -self: U32> is Data:
   One{b: U32, -c: C.Core, e: {t == C.Tell{b, c} : C.Tell}, ck: Checking<x, c>, q: St.If<I.Is1(b), Ran<x, self>>}
 
 def one_marked(
-  +x: St.Ctx, -r: C.Mark, +order: Ar.Tree<U32>, +n: Da.NM, +count: U32, +bad: Bool, +room: U32, +known: Kn.Known, +steps: U32, +most: U32, +reads: U32, +all: U32, -self: U32,
+  +x: St.Ctx, -r: C.Mark, +order: Lf.Leaf<U32>, +n: Da.NM, +count: U32, +bad: Bool, +room: U32, +known: Kn.Known, +steps: U32, +most: U32, +reads: U32, +all: U32, -self: U32,
   fx: I.Fixed<x>, ec: {count == U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))) : U32}, nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
-  er: {room == U.U(P.Pow(St.Ctx.d(x))) : U32}, +o: Bool, -D: Ar.Tree<S.Def>, sd: SessOk<x, D>, q: I.Checked<After(x, o), D, o, r, Ran<x, self>>
+  er: {room == U.U(P.Pow(St.Ctx.d(x))) : U32}, +o: Bool, -D: Lf.Leaf<S.Def>, sd: SessOk<x, D>, q: I.Checked<After(x, o), D, o, r, Ran<x, self>>
 ) -> One<x, C.Core.marked(r, Da.na(n), Ar.arr(U32, order), count, bad, room, known, True{}, steps, most, reads, all), self>:
   match q:
     case I.Checked{w, +m, +us, +b, e, ok, fu, q, ed, eo}:

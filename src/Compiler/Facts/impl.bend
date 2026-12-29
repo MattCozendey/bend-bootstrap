@@ -1,5 +1,6 @@
 import Base
 import ../../Shared/shared.bend as Sd
+import ../../Shared/leaf.bend as Lf
 import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
 import ../../Solver/Core/impl.bend as So
@@ -1196,14 +1197,9 @@ type Arg is Data:
   Arg.lab{k: List<&2, Word(8n)>}
   Arg.tup{a: Arg, b: Arg}
 
-# what a def that gives a type gives at each answer for its type arguments; a node answers for one, no then yes
-type Tree is Data:
-  Tree.leaf{h: Bool}
-  Tree.node{no: Tree, yes: Tree}
-
 # ts: for each argument of the def, whether the tree answers for it
 type Fam is Data:
-  Fam{ts: List<&2, Bool>, tree: Tree}
+  Fam{ts: List<&2, Bool>, tree: Lf.Leaf<Bool>}
 
 # the next table, and whether the fam of each def is within the table that the round read
 type Round is Data:
@@ -1237,11 +1233,11 @@ def Labels.hold(ks: List<&2, List<&2, Word(8n)>>) -> Bool:
 
 # what the tree t gives on the arguments args. An argument that may hold an array takes both answers, so that more known
 # of the arguments never gives more
-def Tree.look(ts: List<&2, Bool>, t: Tree, args: List<&2, Arg>) -> Bool:
+def Tree.look(ts: List<&2, Bool>, t: Lf.Leaf<Bool>, args: List<&2, Arg>) -> Bool:
   match ts t args:
-    case Nil{} Tree.leaf{h} Nil{}:
+    case Nil{} Lf.Leaf.one{h} Nil{}:
       h
-    case Con{True{}, +rest} Tree.node{no, yes} Con{a, +more}:
+    case Con{True{}, +rest} Lf.Leaf.two{no, yes} Con{a, +more}:
       Bool.or(Tree.look(rest, no, more), Bool.and(Arg.hold(a), Tree.look(rest, yes, more)))
     case Con{False{}, rest} t0 Con{_, more}:
       Tree.look(rest, t0, more)
@@ -1320,21 +1316,21 @@ def Args.back(pre: List<&2, Arg>, xs: List<&2, Arg>) -> List<&2, Arg>:
       Args.back(rest, Con{a, xs})
 
 # the tree of the body v, where pre is known of the arguments before, the last one first
-def Tree.of(ts: List<&2, Bool>, +v: Bk.Term, +pre: List<&2, Arg>, +tab: Nm.Trie<Fam>) -> Tree:
+def Tree.of(ts: List<&2, Bool>, +v: Bk.Term, +pre: List<&2, Arg>, +tab: Nm.Trie<Fam>) -> Lf.Leaf<Bool>:
   match ts:
     case Nil{}:
-      Tree.leaf{Arg.hold(Arg.of(v, Args.back(pre, Nil{}), Nil{}, tab))}
+      Lf.Leaf.one{Arg.hold(Arg.of(v, Args.back(pre, Nil{}), Nil{}, tab))}
     case Con{True{}, +rest}:
-      Tree.node{Tree.of(rest, v, Con{Arg.any{False{}}, pre}, tab), Tree.of(rest, v, Con{Arg.any{True{}}, pre}, tab)}
+      Lf.Leaf.two{Tree.of(rest, v, Con{Arg.any{False{}}, pre}, tab), Tree.of(rest, v, Con{Arg.any{True{}}, pre}, tab)}
     case Con{False{}, rest}:
       Tree.of(rest, v, Con{Arg.top(), pre}, tab)
 
-def Tree.zero(ts: List<&2, Bool>) -> Tree:
+def Tree.zero(ts: List<&2, Bool>) -> Lf.Leaf<Bool>:
   match ts:
     case Nil{}:
-      Tree.leaf{False{}}
+      Lf.Leaf.one{False{}}
     case Con{True{}, +rest}:
-      Tree.node{Tree.zero(rest), Tree.zero(rest)}
+      Lf.Leaf.two{Tree.zero(rest), Tree.zero(rest)}
     case Con{False{}, rest}:
       Tree.zero(rest)
 
@@ -1364,11 +1360,11 @@ def Bools.is_eq(a: List<&2, Bool>, b: List<&2, Bool>) -> Bool:
     case _ _:
       False{}
 
-def Tree.le(a: Tree, b: Tree) -> Bool:
+def Tree.le(a: Lf.Leaf<Bool>, b: Lf.Leaf<Bool>) -> Bool:
   match a b:
-    case Tree.leaf{x} Tree.leaf{y}:
+    case Lf.Leaf.one{x} Lf.Leaf.one{y}:
       Bool.or(Bool.not(x), y)
-    case Tree.node{p, q} Tree.node{r, s}:
+    case Lf.Leaf.two{p, q} Lf.Leaf.two{r, s}:
       Bool.and(Tree.le(p, r), Tree.le(q, s))
     case _ _:
       False{}

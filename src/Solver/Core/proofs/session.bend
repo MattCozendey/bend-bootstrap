@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -84,12 +85,12 @@ def Link.fs(-N: Mg.Names, +ds: List<&2, Bk.Def>, -N2: Mg.Names, +ds2: List<&2, B
       Sf.facts_back(N2, no, ds2, w, x, (%ed : St.FactS<Sn.Shuts(N2), _, w, x>; %en : St.FactS<_, ds, w, x>; p))
 
 # the table of the defs, as the book N2, ds2 has it
-type DefsAt<-N2: Mg.Names, -ds2: List<&2, Bk.Def>, -w0: Mg.Rows, -defs: Ar.Tree<S.Def>> is Data:
+type DefsAt<-N2: Mg.Names, -ds2: List<&2, Bk.Def>, -w0: Mg.Rows, -defs: Lf.Leaf<S.Def>> is Data:
   DefsAt{
     dn: Nat, fd: P.Full(S.Def, dn, defs), fn: {Nat.is_le(dn, 24n) == True{} : Bool},
     ln: {Nat.is_le(List.length(&2, Mg.Name, N2), P.Pow(dn)) == True{} : Bool}, de: St.DefsOk(N2, ds2, w0, defs, P.Pow(dn))}
 
-def link_w(-N: Mg.Names, +ds: List<&2, Bk.Def>, -N2: Mg.Names, +ds2: List<&2, Bk.Def>, +l: Link<N, ds, N2, ds2>, -w: Mg.Rows, -a: Ar.Tree<S.Weak>,
+def link_w(-N: Mg.Names, +ds: List<&2, Bk.Def>, -N2: Mg.Names, +ds2: List<&2, Bk.Def>, +l: Link<N, ds, N2, ds2>, -w: Mg.Rows, -a: Lf.Leaf<S.Weak>,
   p: Ar.All<S.Weak, h => St.FactW<N, ds, w, h>, a>) -> Ar.All<S.Weak, h => St.FactW<N2, ds2, w, h>, a>:
   match p:
     case Ar.All.leaf{+x, px, e}:
@@ -97,7 +98,7 @@ def link_w(-N: Mg.Names, +ds: List<&2, Bk.Def>, -N2: Mg.Names, +ds2: List<&2, Bk
     case Ar.All.node{+xs, +ys, l1, l2, e}:
       Ar.All.node{xs, ys, link_w(N, ds, N2, ds2, l, w, xs, l1), link_w(N, ds, N2, ds2, l, w, ys, l2), e}
 
-def link_s(-N: Mg.Names, +ds: List<&2, Bk.Def>, -N2: Mg.Names, +ds2: List<&2, Bk.Def>, +l: Link<N, ds, N2, ds2>, -w: Mg.Rows, -a: Ar.Tree<S.Same>,
+def link_s(-N: Mg.Names, +ds: List<&2, Bk.Def>, -N2: Mg.Names, +ds2: List<&2, Bk.Def>, +l: Link<N, ds, N2, ds2>, -w: Mg.Rows, -a: Lf.Leaf<S.Same>,
   p: Ar.All<S.Same, h => St.FactS<N, ds, w, h>, a>) -> Ar.All<S.Same, h => St.FactS<N2, ds2, w, h>, a>:
   match p:
     case Ar.All.leaf{+x, px, e}:
@@ -121,7 +122,7 @@ def Far.no(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk
     case Far.then{N1, ds1, _, b}:
       Far.no(N1, ds1, N2, ds2, b)
 
-def Far.fw(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +f: Far<N, ds, N2, ds2>, -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -x: S.Weak, p: St.FactW<N, ds, w, x>) -> St.FactW<N2, ds2, w, x>:
+def Far.fw(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +f: Far<N, ds, N2, ds2>, -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -x: S.Weak, p: St.FactW<N, ds, w, x>) -> St.FactW<N2, ds2, w, x>:
   match f:
     case Far.link{+l, +a, +b, ea, eb}:
       %eb : St.FactW<N2, _, w, x>
@@ -133,7 +134,7 @@ def Far.fw(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk
     case Far.then{N1, ds1, +a, +b}:
       Far.fw(N1, ds1, N2, ds2, b, kk, M, w, rows, rk, x, Far.fw(N, ds, N1, ds1, a, kk, M, w, rows, rk, x, p))
 
-def Far.fs(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +f: Far<N, ds, N2, ds2>, -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -x: S.Same, p: St.FactS<N, ds, w, x>) -> St.FactS<N2, ds2, w, x>:
+def Far.fs(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +f: Far<N, ds, N2, ds2>, -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -x: S.Same, p: St.FactS<N, ds, w, x>) -> St.FactS<N2, ds2, w, x>:
   match f:
     case Far.link{+l, +a, +b, ea, eb}:
       %eb : St.FactS<N2, _, w, x>
@@ -145,7 +146,7 @@ def Far.fs(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk
     case Far.then{N1, ds1, +a, +b}:
       Far.fs(N1, ds1, N2, ds2, b, kk, M, w, rows, rk, x, Far.fs(N, ds, N1, ds1, a, kk, M, w, rows, rk, x, p))
 
-def far_w(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +f: Far<N, ds, N2, ds2>, -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -a: Ar.Tree<S.Weak>,
+def far_w(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +f: Far<N, ds, N2, ds2>, -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -a: Lf.Leaf<S.Weak>,
   p: Ar.All<S.Weak, h => St.FactW<N, ds, w, h>, a>) -> Ar.All<S.Weak, h => St.FactW<N2, ds2, w, h>, a>:
   match p:
     case Ar.All.leaf{+x, px, e}:
@@ -153,7 +154,7 @@ def far_w(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.
     case Ar.All.node{+xs, +ys, l1, l2, e}:
       Ar.All.node{xs, ys, far_w(N, ds, N2, ds2, f, kk, M, w, rows, rk, xs, l1), far_w(N, ds, N2, ds2, f, kk, M, w, rows, rk, ys, l2), e}
 
-def far_s(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +f: Far<N, ds, N2, ds2>, -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -a: Ar.Tree<S.Same>,
+def far_s(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +f: Far<N, ds, N2, ds2>, -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -a: Lf.Leaf<S.Same>,
   p: Ar.All<S.Same, h => St.FactS<N, ds, w, h>, a>) -> Ar.All<S.Same, h => St.FactS<N2, ds2, w, h>, a>:
   match p:
     case Ar.All.leaf{+x, px, e}:
@@ -171,7 +172,7 @@ def weak_dead(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2,
       St.WeakOk.now{t, r, e, T, R, Link.ic(N, ds, N2, ds2, l, w, t, T, pt), Link.ic(N, ds, N2, ds2, l, w, r, R, pr), St.May.dead{dz}, tr}
 
 def weaks_dead(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +l: Link<N, ds, N2, ds2>, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M,
-  +dz: {U32.is_zero(St.M.left(m2)) == True{} : Bool}, -a: Ar.Tree<S.Weak>, p: Ar.All<S.Weak, h => St.WeakOk<N, ds, w, g, m, h>, a>) -> Ar.All<S.Weak, h => St.WeakOk<N2, ds2, w, g, m2, h>, a>:
+  +dz: {U32.is_zero(St.M.left(m2)) == True{} : Bool}, -a: Lf.Leaf<S.Weak>, p: Ar.All<S.Weak, h => St.WeakOk<N, ds, w, g, m, h>, a>) -> Ar.All<S.Weak, h => St.WeakOk<N2, ds2, w, g, m2, h>, a>:
   match p:
     case Ar.All.leaf{+x, px, e}:
       Ar.All.leaf{x, weak_dead(N, ds, N2, ds2, l, w, g, m, m2, dz, x, px), e}
@@ -189,7 +190,7 @@ def same_dead(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2,
       St.SameOk.now{a, b, r, e, A, B, Link.ic(N, ds, N2, ds2, l, w, a, A, pa), Link.ic(N, ds, N2, ds2, l, w, b, B, pb), St.May.dead{dz}}
 
 def sames_dead(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +l: Link<N, ds, N2, ds2>, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M,
-  +dz: {U32.is_zero(St.M.left(m2)) == True{} : Bool}, -a: Ar.Tree<S.Same>, p: Ar.All<S.Same, h => St.SameOk<N, ds, w, g, m, h>, a>) -> Ar.All<S.Same, h => St.SameOk<N2, ds2, w, g, m2, h>, a>:
+  +dz: {U32.is_zero(St.M.left(m2)) == True{} : Bool}, -a: Lf.Leaf<S.Same>, p: Ar.All<S.Same, h => St.SameOk<N, ds, w, g, m, h>, a>) -> Ar.All<S.Same, h => St.SameOk<N2, ds2, w, g, m2, h>, a>:
   match p:
     case Ar.All.leaf{+x, px, e}:
       Ar.All.leaf{x, same_dead(N, ds, N2, ds2, l, w, g, m, m2, dz, x, px), e}
@@ -202,8 +203,8 @@ def sames_dead(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2
 # with a new stamp: what this check found is old, and the facts of all defs are the same facts in the other book
 def across_check(
   -k: Bool, +N: Mg.Names, +ds: List<&2, Bk.Def>, -N2: Mg.Names, +ds2: List<&2, Bk.Def>, -w0: Mg.Rows, -d0: Nat, -w: Mg.Rows,
-  +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left0: U32,
-  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open0: Bool,
+  +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left0: U32,
+  +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open0: Bool,
   ok: St.Ok<St.Ctx{k, N, ds, w0, d0}, w, St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0}}>,
   +hc: {k == True{} : Bool}, +l: Far<N, ds, N2, ds2>, +da: DefsAt<N2, ds2, w0, defs>, +open: Bool, +left: U32,
   hl: {Nat.is_le(Nat.add(U32.to_nat(mark), U32.to_nat(left)), P.Pow(d0)) == True{} : Bool},
@@ -248,8 +249,8 @@ def across_check(
 # with no stamp left there is no step, so that what the check found says nothing
 def across_dead(
   -k: Bool, +N: Mg.Names, +ds: List<&2, Bk.Def>, -N2: Mg.Names, +ds2: List<&2, Bk.Def>, -w0: Mg.Rows, -d0: Nat, -w: Mg.Rows,
-  +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left0: U32,
-  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open0: Bool,
+  +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left0: U32,
+  +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open0: Bool,
   ok: St.Ok<St.Ctx{k, N, ds, w0, d0}, w, St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0}}>,
   +hc: {k == True{} : Bool}, +l: Link<N, ds, N2, ds2>, +da: DefsAt<N2, ds2, w0, defs>, +open: Bool,
   so: {Bool.and(St.Shut(N2), open) == False{} : Bool}, fs: I.FactsAt<ds2, open, wera>
@@ -279,8 +280,8 @@ def across_dead(
 
 def across_if(
   stamps: Bool, -k: Bool, +N: Mg.Names, +ds: List<&2, Bk.Def>, -N2: Mg.Names, +ds2: List<&2, Bk.Def>, -w0: Mg.Rows, -d0: Nat, -w: Mg.Rows,
-  +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left0: U32,
-  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open0: Bool,
+  +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left0: U32,
+  +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open0: Bool,
   ok: St.Ok<St.Ctx{k, N, ds, w0, d0}, w, St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0}}>,
   +hc: {k == True{} : Bool}, +l: Link<N, ds, N2, ds2>, +da: DefsAt<N2, ds2, w0, defs>, +open: Bool, +left: U32,
   hl: {Nat.is_le(Nat.add(U32.to_nat(mark), U32.to_nat(left)), P.Pow(d0)) == True{} : Bool},

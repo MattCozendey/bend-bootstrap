@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/sums.bend as U
@@ -163,7 +164,7 @@ def num_base(-k: Bool, -w: Mg.Rows, +r: U32, n: St.Num<k, w, r>, nr: {Mg.Ref.is_
 # ----
 
 def row_old(
-  -k: Bool, +M: Nat, +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +next: U32, +t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, +ni: {Mg.Ref.is_new(i) == False{} : Bool},
+  -k: Bool, +M: Nat, +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +next: U32, +t: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, +ni: {Mg.Ref.is_new(i) == False{} : Bool},
   ei: {i == St.Place(M, Mg.Ref.is_new(i), t) : U32}, ea: {S.Ref.at(i) == U.U(St.PlaceN(M, Mg.Ref.is_new(i), t)) : U32}, nz: {U32.is_zero(S.Ref.at(i)) == False{} : Bool},
   at: {P.At(S.Row, rows, U.U(St.PlaceN(M, Mg.Ref.is_new(i), t))) == S.Row{m, a, b, c, next} : S.Row}, op: {St.Parts.ok(k, m, a, b, c) == True{} : Bool},
   +bo: {St.Stays(i, a, b, c, next) == True{} : Bool}, nx: St.Num<k, all, next>, r: St.Rows.Ok(k, M, St.Base(t), St.Base(all), rows)
@@ -177,7 +178,7 @@ def row_old(
     op, bo, num_base(k, all, next, nx, Old.nn(a, b, c, next, stays_old(i, a, b, c, next, bo, ni))), r}
 
 def row_base(
-  nw: Bool, -k: Bool, +M: Nat, +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +next: U32, +t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, +en: {Mg.Ref.is_new(i) == nw : Bool},
+  nw: Bool, -k: Bool, +M: Nat, +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +next: U32, +t: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, +en: {Mg.Ref.is_new(i) == nw : Bool},
   ei: {i == St.Place(M, Mg.Ref.is_new(i), t) : U32}, ea: {S.Ref.at(i) == U.U(St.PlaceN(M, Mg.Ref.is_new(i), t)) : U32}, nz: {U32.is_zero(S.Ref.at(i)) == False{} : Bool},
   at: {P.At(S.Row, rows, U.U(St.PlaceN(M, Mg.Ref.is_new(i), t))) == S.Row{m, a, b, c, next} : S.Row}, op: {St.Parts.ok(k, m, a, b, c) == True{} : Bool},
   bo: {St.Stays(i, a, b, c, next) == True{} : Bool}, nx: St.Num<k, all, next>, r: St.Rows.Ok(k, M, St.Base(t), St.Base(all), rows)
@@ -189,7 +190,7 @@ def row_base(
       row_old(k, M, i, m, a, b, c, next, t, all, rows, en, ei, ea, nz, at, op, bo, nx, r)
 
 def row_con(
-  -k: Bool, +M: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, ok: St.Row.Ok<k, M, h, t, all, rows, St.Rows.Ok(k, M, t, all, rows)>,
+  -k: Bool, +M: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, ok: St.Row.Ok<k, M, h, t, all, rows, St.Rows.Ok(k, M, t, all, rows)>,
   r: St.Rows.Ok(k, M, St.Base(t), St.Base(all), rows)
 ) -> St.Rows.Ok(k, M, St.Base(Con{h, t}), St.Base(all), rows):
   match ok:
@@ -198,7 +199,7 @@ def row_con(
       row_base(Mg.Ref.is_new(i), k, M, i, m, a, b, c, next, t, all, rows, {==}, ei, ea, nz, at, op, bo, nx, r)
 
 # what stays of the rows of the store
-def rows_base(-k: Bool, +M: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, all, rows)) -> St.Rows.Ok(k, M, St.Base(w), St.Base(all), rows):
+def rows_base(-k: Bool, +M: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, +ok: St.Rows.Ok(k, M, w, all, rows)) -> St.Rows.Ok(k, M, St.Base(w), St.Base(all), rows):
   match w:
     case Nil{}:
       Unit{}
@@ -228,27 +229,27 @@ def old_zero(-a: U32, -b: U32, -c: U32, -n: U32, o: Old<a, b, c, n>) -> Old<a, b
     case Old{na, nb, nc, nn}:
       Old{na, nb, nc, {==}}
 
-def rowed_whole(-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, +t: U32, +m: U32, +a: U32, +b: U32, +c: U32, h: R.Whole<k, w, rows, Mg.Idx(t), m, a, b, c>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Old<a, b, c, 0>:
+def rowed_whole(-k: Bool, -w: Mg.Rows, -rows: Lf.Leaf<S.Row>, +t: U32, +m: U32, +a: U32, +b: U32, +c: U32, h: R.Whole<k, w, rows, Mg.Idx(t), m, a, b, c>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Old<a, b, c, 0>:
   match h:
     case R.Whole{+next, e, op, nx, bo, _}:
       old_zero(a, b, c, next, stays_old(Mg.Idx(t), a, b, c, next, bo, idx_old(t, nt)))
 
-def rowed_old.at(-k: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), +t: U32, +m: U32, +a: U32, +b: U32, +c: U32, -T: Bk.Term, r: Mg.Rowed<w, t, m, a, b, c, T>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Old<a, b, c, 0>:
+def rowed_old.at(-k: Bool, +M: Nat, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), +t: U32, +m: U32, +a: U32, +b: U32, +c: U32, -T: Bk.Term, r: Mg.Rowed<w, t, m, a, b, c, T>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Old<a, b, c, 0>:
   match r:
     case Mg.Rowed{in, km, lm, cl, nf}:
       rowed_whole(k, w, rows, t, m, a, b, c, R.whole(k, M, w, w, rows, Mg.Idx(t), m, a, b, c, in, ok), nt)
 
-def rowed_old(-k: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, +m: U32, +a: U32, +b: U32, +c: U32, -T: Bk.Term, r: Mg.Rowed<w, t, m, a, b, c, T>, lt: Live<t>, nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Old<a, b, c, 0>:
+def rowed_old(-k: Bool, +M: Nat, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, +m: U32, +a: U32, +b: U32, +c: U32, -T: Bk.Term, r: Mg.Rowed<w, t, m, a, b, c, T>, lt: Live<t>, nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Old<a, b, c, 0>:
   match lt:
     case Live{+u, +e}:
       rowed_old.at(k, M, w, rows, ok, u, m, a, b, c, T, (%Equal.sym(U32, u, t, e) : Mg.Rowed<w, _, m, a, b, c, T>; r), (%Equal.sym(U32, u, t, e) : {Mg.Ref.is_new(_) == False{} : Bool}; nt))
 
-def labs_whole(-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, +x: U32, +m: U32, +a: U32, +b: U32, +c: U32, h: R.Whole<k, w, rows, x, m, a, b, c>, +nx: {Mg.Ref.is_new(x) == False{} : Bool}) -> {Mg.Ref.is_new(b) == False{} : Bool}:
+def labs_whole(-k: Bool, -w: Mg.Rows, -rows: Lf.Leaf<S.Row>, +x: U32, +m: U32, +a: U32, +b: U32, +c: U32, h: R.Whole<k, w, rows, x, m, a, b, c>, +nx: {Mg.Ref.is_new(x) == False{} : Bool}) -> {Mg.Ref.is_new(b) == False{} : Bool}:
   match h:
     case R.Whole{+next, e, op, nn, bo, _}:
       Old.nb(a, b, c, next, stays_old(x, a, b, c, next, bo, nx))
 
-def labs_go(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -x: U32, -ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, x, ks>, lt: Live<x>, nx: {Mg.Ref.is_new(x) == False{} : Bool}) -> Mg.Labs<N, St.Base(w), x, ks>:
+def labs_go(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -x: U32, -ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, x, ks>, lt: Live<x>, nx: {Mg.Ref.is_new(x) == False{} : Bool}) -> Mg.Labs<N, St.Base(w), x, ks>:
   match p lt:
     case Mg.Labs.none{ex, eq} _:
       Mg.Labs.none{ex, eq}
@@ -269,7 +270,7 @@ def idx_old_l(-t: U32, lt: Live<t>, nt: {Mg.Ref.is_new(t) == False{} : Bool}) ->
       %e : {Mg.Ref.is_new(Mg.Idx(_)) == False{} : Bool}
       idx_old(u, (%Equal.sym(U32, u, t, e) : {Mg.Ref.is_new(_) == False{} : Bool}; nt))
 
-def is_go(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, +lt: Live<t>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Mg.Is<N, St.Base(w), t, T>:
+def is_go(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, +lt: Live<t>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Mg.Is<N, St.Base(w), t, T>:
   match p:
     case Mg.Is.leaf{f, ok2, eq, cu}:
       Mg.Is.leaf{f, ok2, eq, cu}
@@ -292,7 +293,7 @@ def is_go(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +
       Mg.Is.labs{ks, f, ok2, labs_go(k, M, N, w, rows, ok, Mg.Idx(t), ks, q, live_idx(t, lt), idx_old_l(t, lt, nt)), eq}
 
 # a number with no bit 31 means the same with the rows that stay
-def is_base(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), +t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Mg.Is<N, St.Base(w), t, T>:
+def is_base(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), +t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Mg.Is<N, St.Base(w), t, T>:
   is_go(k, M, N, w, rows, ok, t, T, p, Live{t, {==}}, nt)
 
 # The first row of a check
@@ -301,7 +302,7 @@ def is_base(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Ar.Tree<S.Row>,
 # Rows that all stay do not hang on the place of the first row of a check
 
 def row_mark.at(
-  nw: Bool, -k: Bool, +M: Nat, +M2: Nat, +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +next: U32, +t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, +en: {Mg.Ref.is_new(i) == nw : Bool},
+  nw: Bool, -k: Bool, +M: Nat, +M2: Nat, +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +next: U32, +t: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, +en: {Mg.Ref.is_new(i) == nw : Bool},
   h: {Bool.pick(Nat, nw, 1n+St.Nc(t), St.Nc(t)) == 0n : Nat},
   ei: {i == St.Place(M, Mg.Ref.is_new(i), t) : U32}, ea: {S.Ref.at(i) == U.U(St.PlaceN(M, Mg.Ref.is_new(i), t)) : U32}, nz: {U32.is_zero(S.Ref.at(i)) == False{} : Bool},
   at: {P.At(S.Row, rows, U.U(St.PlaceN(M, Mg.Ref.is_new(i), t))) == S.Row{m, a, b, c, next} : S.Row}, op: {St.Parts.ok(k, m, a, b, c) == True{} : Bool},
@@ -318,7 +319,7 @@ def row_mark.at(
         op, bo, nx, r(h)}
 
 def row_mark(
-  -k: Bool, +M: Nat, +M2: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, ok: St.Row.Ok<k, M, h, t, all, rows, St.Rows.Ok(k, M, t, all, rows)>,
+  -k: Bool, +M: Nat, +M2: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, ok: St.Row.Ok<k, M, h, t, all, rows, St.Rows.Ok(k, M, t, all, rows)>,
   nc: {St.Nc(Con{h, t}) == 0n : Nat}, r: {St.Nc(t) == 0n : Nat} -> St.Rows.Ok(k, M2, t, all, rows)
 ) -> St.Rows.Ok(k, M2, Con{h, t}, all, rows):
   match ok:
@@ -326,7 +327,7 @@ def row_mark(
       %Equal.sym(Mg.Ent, h, Mg.Ent{i, m, a, b, c}, ee) : St.Rows.Ok(k, M2, Con{_, t}, all, rows)
       row_mark.at(Mg.Ref.is_new(i), k, M, M2, i, m, a, b, c, next, t, all, rows, {==}, (%ee : {St.Nc(Con{_, t}) == 0n : Nat}; nc), ei, ea, nz, at, op, bo, nx, r)
 
-def rows_mark(-k: Bool, +M: Nat, +M2: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, nc: {St.Nc(w) == 0n : Nat}, +ok: St.Rows.Ok(k, M, w, all, rows)) -> St.Rows.Ok(k, M2, w, all, rows):
+def rows_mark(-k: Bool, +M: Nat, +M2: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, nc: {St.Nc(w) == 0n : Nat}, +ok: St.Rows.Ok(k, M, w, all, rows)) -> St.Rows.Ok(k, M2, w, all, rows):
   match w:
     case Nil{}:
       Unit{}
@@ -334,10 +335,10 @@ def rows_mark(-k: Bool, +M: Nat, +M2: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.
       row_mark(k, M, M2, h, t, all, rows, ok, nc, g => rows_mark(k, M, M2, t, all, rows, g, St.row_rest(k, M, h, t, all, rows, ok)))
 
 # a term without meaning has none in the rows that stay
-def in_old(-k: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), +t: U32, +m: U32, +a: U32, +b: U32, +c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Old<a, b, c, 0>:
+def in_old(-k: Bool, +M: Nat, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), +t: U32, +m: U32, +a: U32, +b: U32, +c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Old<a, b, c, 0>:
   rowed_whole(k, w, rows, t, m, a, b, c, R.whole(k, M, w, w, rows, Mg.Idx(t), m, a, b, c, i, ok), nt)
 
-def in_old_l(-k: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, lt: Live<t>, +m: U32, +a: U32, +b: U32, +c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Old<a, b, c, 0>:
+def in_old_l(-k: Bool, +M: Nat, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, lt: Live<t>, +m: U32, +a: U32, +b: U32, +c: U32, i: Mg.In<w, Mg.Ent{Mg.Idx(t), m, a, b, c}>, nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Old<a, b, c, 0>:
   match lt:
     case Live{+x, +e}:
       in_old(k, M, w, rows, ok, x, m, a, b, c, (%Equal.sym(U32, x, t, e) : Mg.In<w, Mg.Ent{Mg.Idx(_), m, a, b, c}>; i), (%Equal.sym(U32, x, t, e) : {Mg.Ref.is_new(_) == False{} : Bool}; nt))
@@ -348,7 +349,7 @@ def in_base_l(-w: Mg.Rows, -t: U32, lt: Live<t>, +m: U32, +a: U32, +b: U32, +c: 
       %e : Mg.In<St.Base(w), Mg.Ent{Mg.Idx(_), m, a, b, c}>
       in_base(w, Mg.Idx(x), m, a, b, c, (%Equal.sym(U32, x, t, e) : Mg.In<w, Mg.Ent{Mg.Idx(_), m, a, b, c}>; i), idx_old(x, (%Equal.sym(U32, x, t, e) : {Mg.Ref.is_new(_) == False{} : Bool}; nt)))
 
-def unmeant_base.go(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, u: Mg.Unmeant<N, w, t>, +lt: Live<t>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Mg.Unmeant<N, St.Base(w), t>:
+def unmeant_base.go(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -t: U32, u: Mg.Unmeant<N, w, t>, +lt: Live<t>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Mg.Unmeant<N, St.Base(w), t>:
   match u:
     case Mg.Unmeant.leaf{f, k3, hk, cu}:
       Mg.Unmeant.leaf{f, k3, hk, cu}
@@ -380,5 +381,5 @@ def unmeant_base.go(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Ar.Tree
       +o = in_old_l(k, M, w, rows, ok, t, lt, m, a, b, c, i, nt)
       Mg.Unmeant.abc_c{m, a, b, c, f, in_base_l(w, t, lt, m, a, b, c, i, nt), unmeant_base.go(k, M, N, w, rows, ok, c, u, Live{c, {==}}, Old.nc(a, b, c, 0, o))}
 
-def unmeant_base(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), +t: U32, u: Mg.Unmeant<N, w, t>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Mg.Unmeant<N, St.Base(w), t>:
+def unmeant_base(-k: Bool, +M: Nat, -N: Mg.Names, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), +t: U32, u: Mg.Unmeant<N, w, t>, +nt: {Mg.Ref.is_new(t) == False{} : Bool}) -> Mg.Unmeant<N, St.Base(w), t>:
   unmeant_base.go(k, M, N, w, rows, ok, t, u, Live{t, {==}}, nt)

@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -142,7 +143,7 @@ type Begun<-r: Kn.Start, -d: Nat, -dn: Nat> is Data:
   Begun.over{-r2: R.Reader, known: Kn.Known, o: Ov.Over<r2>, e: {r == Kn.Start{r2, known} : Kn.Start}}
   Begun.on{-r2: R.Reader, known: Kn.Known, o: Rt.On<Nil{}, r2, d, dn, Some{known}>, e: {r == Kn.Start{r2, known} : Kn.Start}}
 
-def of_over(st: List<&2, U32>, +m: St.M, +n: Da.NM, +order: Ar.Tree<U32>, +count: U32, +bad: Bool, -d: Nat, -dn: Nat, f: @+b: Bool -> Ov.Over<R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, Bool.or(b, bad)}>) ->
+def of_over(st: List<&2, U32>, +m: St.M, +n: Da.NM, +order: Lf.Leaf<U32>, +count: U32, +bad: Bool, -d: Nat, -dn: Nat, f: @+b: Bool -> Ov.Over<R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, Bool.or(b, bad)}>) ->
   Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}), d, dn>:
   match st:
     case Nil{}:
@@ -176,7 +177,7 @@ def of_over(st: List<&2, U32>, +m: St.M, +n: Da.NM, +order: Ar.Tree<U32>, +count
     case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, _}}}}}}}}}}}}}}:
       Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
 
-def over_bad(b: Bool, +m: St.M, +n: Da.NM, +order: Ar.Tree<U32>, +count: U32) -> Ov.Over<R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, Bool.or(b, True{})}>:
+def over_bad(b: Bool, +m: St.M, +n: Da.NM, +order: Lf.Leaf<U32>, +count: U32) -> Ov.Over<R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, Bool.or(b, True{})}>:
   match b:
     case True{}:
       Ov.Over.bad{m, n, Nil{}, order, count, {==}}

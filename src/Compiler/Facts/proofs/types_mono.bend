@@ -6,6 +6,7 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
@@ -16,20 +17,20 @@ import ./types_order.bend as O
 # Trees
 # -----
 
-def tree.mono(ts: List<&2, Bool>, +t: F.Tree, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +hx: {O.Args.le(xs, ys) == True{} : Bool}) -> {O.Hold.le(F.Tree.look(ts, t, xs), F.Tree.look(ts, t, ys)) == True{} : Bool}:
+def tree.mono(ts: List<&2, Bool>, +t: Lf.Leaf<Bool>, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +hx: {O.Args.le(xs, ys) == True{} : Bool}) -> {O.Hold.le(F.Tree.look(ts, t, xs), F.Tree.look(ts, t, ys)) == True{} : Bool}:
   match ts t xs ys:
-    case Nil{} F.Tree.leaf{+h} Nil{} Nil{}:
+    case Nil{} Lf.Leaf.one{+h} Nil{} Nil{}:
       O.hle.refl(h)
-    case Nil{} F.Tree.leaf{_} Con{_, _} Con{_, _}:
+    case Nil{} Lf.Leaf.one{_} Con{_, _} Con{_, _}:
       {==}
-    case Nil{} F.Tree.node{_, _} _ _:
+    case Nil{} Lf.Leaf.two{_, _} _ _:
       {==}
-    case Con{True{}, +rest} F.Tree.node{+no, +yes} Con{+a, +r} Con{+b, +q}:
+    case Con{True{}, +rest} Lf.Leaf.two{+no, +yes} Con{+a, +r} Con{+b, +q}:
       O.hle.or(F.Tree.look(rest, no, r), Bool.and(F.Arg.hold(a), F.Tree.look(rest, yes, r)), F.Tree.look(rest, no, q), Bool.and(F.Arg.hold(b), F.Tree.look(rest, yes, q)),
         tree.mono(rest, no, r, q, K.and.r(O.Arg.le(a, b), O.Args.le(r, q), hx)),
         O.hle.and(F.Arg.hold(a), F.Tree.look(rest, yes, r), F.Arg.hold(b), F.Tree.look(rest, yes, q), O.le.hold(a, b, K.and.l(O.Arg.le(a, b), O.Args.le(r, q), hx)),
           tree.mono(rest, yes, r, q, K.and.r(O.Arg.le(a, b), O.Args.le(r, q), hx))))
-    case Con{True{}, _} F.Tree.leaf{_} Con{_, _} Con{_, _}:
+    case Con{True{}, _} Lf.Leaf.one{_} Con{_, _} Con{_, _}:
       {==}
     case Con{False{}, +rest} +t0 Con{+a, +r} Con{+b, +q}:
       tree.mono(rest, t0, r, q, K.and.r(O.Arg.le(a, b), O.Args.le(r, q), hx))

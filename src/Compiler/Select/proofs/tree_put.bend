@@ -4,6 +4,7 @@
 # A flat array of scalars gets its new version here. All other arrays go on with Rt.tree.down.
 
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/sums.bend as U
@@ -179,7 +180,7 @@ def data.at(+y: Fl.Val, +u: Nt.Wd, fy: Tk.Fine(y), +d: {Nt.Wd.is_data(u) == True
       Equal.trans(Bool, Fl.Val.is_data(y), Nt.Wd.is_data(u), True{}, Equal.sym(Bool, Nt.Wd.is_data(u), Fl.Val.is_data(y), Wx.run.inj(Nt.Test.is_ok(Nt.Test.data{}, Nt.Wd.sort(u)), Nt.Wd.is_data(u), Fl.Val.is_data(y),
         (%Equal.sym(Nt.Wd, u, Sv.Val.word(y, b), e) : {Wx.T1(Nt.Test.data{}, _) == Some{Fl.Val.is_data(y)} : Maybe<&2, Bool>}; Sv.test.data(y, b, term, good)))), d)
 
-def elem.has(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +y: Fl.Val, +u: Nt.Wd, +fy: Tk.Fine(y), +hy: Ss.Here.holds(h, Re.Tree.of(y), u), +s: {A.Wd.is_scalar(u) == True{} : Bool}) -> Wt.Has(0n, W.Tr.leaf{y}, A.Leaf.tree(A.Row.tree(A.Sh.one(), [u]))):
+def elem.has(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +y: Fl.Val, +u: Nt.Wd, +fy: Tk.Fine(y), +hy: Ss.Here.holds(h, Re.Tree.of(y), u), +s: {A.Wd.is_scalar(u) == True{} : Bool}) -> Wt.Has(0n, Lf.Leaf.one{y}, A.Leaf.tree(A.Row.tree(A.Sh.one(), [u]))):
   +term = {K.p2.fst(Ss.T(Fl.Val.is_term(y)), Ss.T(Re.Val.is_good(y, Re.Place.value{})), fy) : Ss.T(Fl.Val.is_term(y))}
   +good = {K.p2.snd(Ss.T(Fl.Val.is_term(y)), Ss.T(Re.Val.is_good(y, Re.Place.value{})), fy) : Ss.T(Re.Val.is_good(y, Re.Place.value{}))}
   Wt.leaf.has(y, A.Row.tree(A.Sh.one(), [u]), term, data.at(y, u, fy, scalar.data(u, s), Fa.has.word(h, y, u, (good, hy))), good,
@@ -223,18 +224,18 @@ def scalar.if(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +p: Na
   go: {A.Wd.is_scalar(u) == True{} : Bool} -> Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k, uw}, aa, i, u), h))) -> Ts.Finds(x, Room(), h, Fl.Val.write(v, W.Size(k), i, y), Tk.Run(x, 1n+q, Scalar.code(), Args(Nt.Wd.arr{p, s, k, uw}, aa, i, u), h)):
   scalar.go(A.Wd.is_scalar(u), x, fine, h, v, p, s, k, uw, aa, i, y, u, q, ok, {==}, scalar.here(h, Nt.Wd.arr{p, s, k, uw}, aa, Tn.Wn(i), u, word.vs(h, y, u, Jb.ok.fy(x, Job(h, v, Nt.Wd.arr{p, s, k, uw}, W.Size(k), i, y, u, q), ok), Jb.ok.y(x, Job(h, v, Nt.Wd.arr{p, s, k, uw}, W.Size(k), i, y, u, q), ok))), go)
 
-def tr.fine(+k: Nat, +t: W.Tr, +z: Gc.Tree, g: Wt.Has(k, t, z)) -> Tk.Fine(W.Tr.val(t)):
+def tr.fine(+k: Nat, +t: Lf.Leaf<Fl.Val>, +z: Gc.Tree, g: Wt.Has(k, t, z)) -> Tk.Fine(W.Tr.val(t)):
   match g:
     case Tuple{_, Tuple{good, _}}:
       (W.val.term(t), good)
 
-def tr.tree(+k: Nat, +t: W.Tr, +z: Gc.Tree, g: Wt.Has(k, t, z)) -> {Re.Tree.of(W.Tr.val(t)) == z : Gc.Tree}:
+def tr.tree(+k: Nat, +t: Lf.Leaf<Fl.Val>, +z: Gc.Tree, g: Wt.Has(k, t, z)) -> {Re.Tree.of(W.Tr.val(t)) == z : Gc.Tree}:
   match g:
     case Tuple{_, Tuple{_, e}}:
       e
 
 # the scalar u goes in the place i of a flat array
-def flat.hit(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, uw}, W.Size(k), i, y, u, q)),
+def flat.hit(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: Lf.Leaf<Fl.Val>, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, uw}, W.Size(k), i, y, u, q)),
   +sees: A.Dir.sees(ds, p, sh, es), +len: Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), +deep: Gc.Le(k, Nt.Flat.depth()), +has: Wt.Has(k, t, A.Els.tree(sh, k, s, es)), +ist: Ss.T(W.Tr.is(k, t)), +lt: Tn.Lt(i, W.Size(k)), +su: {A.Wd.is_scalar(u) == True{} : Bool}) ->
   Ts.Finds(x, Room(), h, Fl.Val.write(W.Tr.val(t), W.Size(k), i, y), Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k, uw}, aa, i, u), h)):
   +j = Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, uw}, W.Size(k), i, y, u, q)
@@ -257,7 +258,7 @@ def flat.hit(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk
     Aw.write.run(q, p, s, k, uw, aa, Tn.Wn(i), u, st, Ss.Fix.fs(x), ds, Ss.Fix.max(x), sh, es, i, Th.Next.wd(h),
       (Th.next.of(h, Nil{}, Th.hp.fits(x, fine, h, live, room)), (Fa.num.run(U.U(i), i, fi, Fa.to.fits(i, fi)), (({==}, (su, Unit{})), (As.flat.cap(fl, ds, Ss.Fix.max(x), Nd.flats.most(x, h, ds, f), now), now)))), head, sees))
 # LAW: a write of a flat array that has the element i. The second local is of no use
-def set.run(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, uw}, W.Size(k), i, y, u, q)),
+def set.run(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: Lf.Leaf<Fl.Val>, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, uw}, W.Size(k), i, y, u, q)),
   +sees: A.Dir.sees(ds, p, sh, es), +len: Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), +deep: Gc.Le(k, Nt.Flat.depth()), +has: Wt.Has(k, t, A.Els.tree(sh, k, s, es)), +ist: Ss.T(W.Tr.is(k, t)), +lt: Tn.Lt(i, W.Size(k))) ->
   Ts.Finds(x, Room(), h, Fl.Val.write(W.Tr.val(t), W.Size(k), i, y), Tk.Run(x, 1n+q, Rt.Tree.set(), Args(Nt.Wd.arr{p, s, k, uw}, aa, i, u), h)):
   scalar.if(x, fine, h, W.Tr.val(t), p, s, k, uw, aa, i, y, u, q, ok, +su => flat.hit(x, fine, h, ds, f, p, s, k, uw, sh, es, t, aa, i, y, u, q, ok, sees, len, deep, has, ist, lt, su))
@@ -277,7 +278,7 @@ def loc1(+h: Ss.Here, +w: Nt.Wd, +n: Nat, +i: Nat, +u: Nt.Wd) -> Tk.Exp.is(h, Rt
 def loc3(+h: Ss.Here, +w: Nt.Wd, +n: Nat, +i: Nat, +u: Nt.Wd) -> Tk.Exp.is(h, Rt.L(3n), Args(w, Tn.Wn(n), i, u), Tn.Wn(i)):
   Tk.loc(h, 3n, Args(w, Tn.Wn(n), i, u), Tn.Wn(i), {==})
 
-def flat.lt(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, uw}, W.Size(k), i, y, u, q)),
+def flat.lt(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: Lf.Leaf<Fl.Val>, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, uw}, W.Size(k), i, y, u, q)),
   +sees: A.Dir.sees(ds, p, sh, es), +len: Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), +deep: Gc.Le(k, Nt.Flat.depth()), +has: Wt.Has(k, t, A.Els.tree(sh, k, s, es)), +ist: Ss.T(W.Tr.is(k, t)), z: Ae.Known(Nat.is_lt(i, W.Size(k)))) ->
   Goal(x, h, W.Tr.val(t), Nt.Wd.arr{p, s, k, uw}, W.Size(k), i, y, u, q, Flat.in()):
   match z:
@@ -298,7 +299,7 @@ def flat.lt(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>
       Tk.two(r => Ts.Finds(x, Room(), h, Fl.Val.write(W.Tr.val(t), n, i, y), r), x, 1n+q, False{}, Ta.Lt.test(), Rt.L(3n), Rt.L(1n), Scalar.code(), Tu.None.code(), Args(w, Tn.Wn(n), i, u), h, Tn.Wn(i), Tn.Wn(n), loc3(h, w, n, i, u), loc1(h, w, n, i, u), Ta.lt.is(i, n, fi, fk, False{}, e),
         Tu.none.run(x, 1n+q, Room(), Args(w, Tn.Wn(n), i, u), h, Jb.ok.live(x, j, ok), Fl.Val.write(W.Tr.val(t), n, i, y), Lk.put.out(k, t, ist, i, y, e)))
 
-def flat.eq(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +n: Nat, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, uw}, n, i, y, u, q)),
+def flat.eq(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: Lf.Leaf<Fl.Val>, +n: Nat, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, uw}, n, i, y, u, q)),
   +sees: A.Dir.sees(ds, p, sh, es), +len: Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), +deep: Gc.Le(k, Nt.Flat.depth()), +has: Wt.Has(k, t, A.Els.tree(sh, k, s, es)), +ist: Ss.T(W.Tr.is(k, t)), z: Ae.Known(Nat.is_eq(n, W.Size(k)))) ->
   Goal(x, h, W.Tr.val(t), Nt.Wd.arr{p, s, k, uw}, n, i, y, u, q, Flat.code()):
   match z:

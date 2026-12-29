@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
@@ -112,7 +113,7 @@ def num_up(-k: Bool, -w: Mg.Rows, -w2: Mg.Rows, x: Mg.Ext<w, w2>, -i: U32, n: St
     case St.Num.some{+m, +a, +b, +c, nz, in, km, lm, nw, ol}:
       St.Num.some{m, a, b, c, nz, Mg.In.up(w, w2, x, Mg.Ent{Mg.Idx(i), m, a, b, c}, in), km, lm, nw, ol}
 
-def rows_up(-k: Bool, -M: Nat, w: Mg.Rows, -all: Mg.Rows, -all2: Mg.Rows, +x: Mg.Ext<all, all2>, -rows: Ar.Tree<S.Row>, ok: St.Rows.Ok(k, M, w, all, rows)) -> St.Rows.Ok(k, M, w, all2, rows):
+def rows_up(-k: Bool, -M: Nat, w: Mg.Rows, -all: Mg.Rows, -all2: Mg.Rows, +x: Mg.Ext<all, all2>, -rows: Lf.Leaf<S.Row>, ok: St.Rows.Ok(k, M, w, all, rows)) -> St.Rows.Ok(k, M, w, all2, rows):
   match w ok:
     case Nil{} _:
       Unit{}
@@ -128,7 +129,7 @@ def head_up(-k: Bool, -w: Mg.Rows, -w2: Mg.Rows, x: Mg.Ext<w, w2>, +g: U32, +g2:
     case Stamp.more{lt} St.HeadOk.now{r, e, p}:
       St.HeadOk.old{g, r, e, lt}
 
-def heads_up(-k: Bool, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, +g: U32, +g2: U32, +s: Stamp<g, g2>, -a: Ar.Tree<S.Head>, p: Ar.All<S.Head, h => St.HeadOk<k, w, g, h>, a>) -> Ar.All<S.Head, h => St.HeadOk<k, w2, g2, h>, a>:
+def heads_up(-k: Bool, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, +g: U32, +g2: U32, +s: Stamp<g, g2>, -a: Lf.Leaf<S.Head>, p: Ar.All<S.Head, h => St.HeadOk<k, w, g, h>, a>) -> Ar.All<S.Head, h => St.HeadOk<k, w2, g2, h>, a>:
   match p:
     case Ar.All.leaf{+y, py, e}:
       Ar.All.leaf{y, head_up(k, w, w2, x, g, g2, s, y, py), e}
@@ -168,7 +169,7 @@ def weak_up(
       St.WeakOk.old{g, t, r, e, lt}
 
 def weaks_up.all(
-  -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, +g: U32, +g2: U32, +s: Stamp<g, g2>, +m: St.M, -m2: St.M, +dd: Dead(m, m2), -a: Ar.Tree<S.Weak>,
+  -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, +g: U32, +g2: U32, +s: Stamp<g, g2>, +m: St.M, -m2: St.M, +dd: Dead(m, m2), -a: Lf.Leaf<S.Weak>,
   p: Ar.All<S.Weak, h => St.WeakOk<N, ds, w, g, m, h>, a>
 ) -> Ar.All<S.Weak, h => St.WeakOk<N, ds, w2, g2, m2, h>, a>:
   match p:
@@ -194,7 +195,7 @@ def same_up(
       St.SameOk.old{g, a, b, r, e, lt}
 
 def sames_up.all(
-  -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, +g: U32, +g2: U32, +s: Stamp<g, g2>, +m: St.M, -m2: St.M, +dd: Dead(m, m2), -a: Ar.Tree<S.Same>,
+  -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, +g: U32, +g2: U32, +s: Stamp<g, g2>, +m: St.M, -m2: St.M, +dd: Dead(m, m2), -a: Lf.Leaf<S.Same>,
   p: Ar.All<S.Same, h => St.SameOk<N, ds, w, g, m, h>, a>
 ) -> Ar.All<S.Same, h => St.SameOk<N, ds, w2, g2, m2, h>, a>:
   match p:
@@ -212,7 +213,7 @@ def factw_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x:
     case St.FactW.lost{s, t, r, e, nz, u, nn}:
       St.FactW.lost{s, t, r, e, nz, Mg.Unmeant.up(N, w, w2, x, t, u), nn}
 
-def factws_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, -a: Ar.Tree<S.Weak>, p: Ar.All<S.Weak, h => St.FactW<N, ds, w, h>, a>) -> Ar.All<S.Weak, h => St.FactW<N, ds, w2, h>, a>:
+def factws_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, -a: Lf.Leaf<S.Weak>, p: Ar.All<S.Weak, h => St.FactW<N, ds, w, h>, a>) -> Ar.All<S.Weak, h => St.FactW<N, ds, w2, h>, a>:
   match p:
     case Ar.All.leaf{+y, py, e}:
       Ar.All.leaf{y, factw_up(N, ds, w, w2, x, y, py), e}
@@ -230,7 +231,7 @@ def facts_one_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows,
     case St.FactS.lost_b{s, a, b, r, e, nz, u, nn}:
       St.FactS.lost_b{s, a, b, r, e, nz, Mg.Unmeant.up(N, w, w2, x, b, u), nn}
 
-def facts_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, -a: Ar.Tree<S.Same>, p: Ar.All<S.Same, h => St.FactS<N, ds, w, h>, a>) -> Ar.All<S.Same, h => St.FactS<N, ds, w2, h>, a>:
+def facts_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, -a: Lf.Leaf<S.Same>, p: Ar.All<S.Same, h => St.FactS<N, ds, w, h>, a>) -> Ar.All<S.Same, h => St.FactS<N, ds, w2, h>, a>:
   match p:
     case Ar.All.leaf{+y, py, e}:
       Ar.All.leaf{y, facts_one_up(N, ds, w, w2, x, y, py), e}
@@ -239,7 +240,7 @@ def facts_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x:
 
 # the table of weak heads with more rows: the facts stay
 def weaks_up(
-  -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, +g: U32, +g2: U32, +s: Stamp<g, g2>, +m: St.M, -m2: St.M, +dd: Dead(m, m2), -a: Ar.Tree<S.Weak>,
+  -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, +g: U32, +g2: U32, +s: Stamp<g, g2>, +m: St.M, -m2: St.M, +dd: Dead(m, m2), -a: Lf.Leaf<S.Weak>,
   p: St.Weaks<N, ds, w, g, m, a>
 ) -> St.Weaks<N, ds, w2, g2, m2, a>:
   match p:
@@ -265,7 +266,7 @@ def def_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: M
     case St.DefOk.some{i, +t, +b, f, e, j, +T, +v, o, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       St.DefOk.some{i, t, b, f, e, j, T, v, o, hk, nz, pl, gi, gb, gj, Mg.Is.up(N, w, w2, x, t, T, pt), Mg.Is.up(N, w, w2, x, b, v, pb), ct, cv, nt, nb, op, ru}
 
-def defs_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, -defs: Ar.Tree<S.Def>, n: Nat, o: St.DefsOk(N, ds, w, defs, n)) -> St.DefsOk(N, ds, w2, defs, n):
+def defs_up(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, -defs: Lf.Leaf<S.Def>, n: Nat, o: St.DefsOk(N, ds, w, defs, n)) -> St.DefsOk(N, ds, w2, defs, n):
   match n:
     case 0n:
       Unit{}

@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -428,7 +429,7 @@ def def_cut(-N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +sp: Pc.Split<N>
     case St.DefOk.some{+i, +t, +b, +f, e, +j, +T, +v, +o, +hk, nz, pl, +gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       def_named(N, no, uc, sp, ds, ks, hw, w, k, x, named(ds, j, N, k, T, v, o, gi), i, t, b, f, e, j, T, v, o, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru)
 
-def defs_cut(n: Nat, -N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +sp: Pc.Split<N>, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Closed.in(ds, ks), -w: Mg.Rows, -defs: Ar.Tree<S.Def>, q: St.DefsOk(N, ds, w, defs, n)) -> St.DefsOk(Pc.Cuts(N, ks), Pf.filled(ds, ks), w, defs, n):
+def defs_cut(n: Nat, -N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +sp: Pc.Split<N>, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Closed.in(ds, ks), -w: Mg.Rows, -defs: Lf.Leaf<S.Def>, q: St.DefsOk(N, ds, w, defs, n)) -> St.DefsOk(Pc.Cuts(N, ks), Pf.filled(ds, ks), w, defs, n):
   match n q:
     case 0n _:
       Unit{}

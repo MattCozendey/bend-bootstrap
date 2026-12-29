@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/proofs/kit.bend as K
 import ../store.bend as S
 import ../read.bend as R
@@ -13,20 +14,20 @@ import ./state.bend as St
 # Each core is made of trees, so a proof may speak of it more than once.
 
 type TreeOf<-T: Data, -a: Array<T>> is Data:
-  TreeOf{t: Ar.Tree<T>, e: {a == Ar.arr(T, t) : Array<T>}}
+  TreeOf{t: Lf.Leaf<T>, e: {a == Ar.arr(T, t) : Array<T>}}
 
 def tree_node(-T: Data, -xs: Array<T>, -ys: Array<T>, l: TreeOf<T, xs>, r: TreeOf<T, ys>) -> TreeOf<T, ANode{xs, ys}>:
   match l r:
     case TreeOf{+a, ea} TreeOf{+b, eb}:
-      TreeOf{Ar.Node{a, b},
-        (%Equal.sym(Array<T>, xs, Ar.arr(T, a), ea) : {ANode{_, ys} == Ar.arr(T, Ar.Node{a, b}) : Array<T>};
-         %Equal.sym(Array<T>, ys, Ar.arr(T, b), eb) : {ANode{Ar.arr(T, a), _} == Ar.arr(T, Ar.Node{a, b}) : Array<T>};
+      TreeOf{Lf.Leaf.two{a, b},
+        (%Equal.sym(Array<T>, xs, Ar.arr(T, a), ea) : {ANode{_, ys} == Ar.arr(T, Lf.Leaf.two{a, b}) : Array<T>};
+         %Equal.sym(Array<T>, ys, Ar.arr(T, b), eb) : {ANode{Ar.arr(T, a), _} == Ar.arr(T, Lf.Leaf.two{a, b}) : Array<T>};
          {==})}
 
 def tree_of(-T: Data, a: Array<T>) -> TreeOf<T, a>:
   match a:
     case ALeaf{x}:
-      TreeOf{Ar.Leaf{x}, {==}}
+      TreeOf{Lf.Leaf.one{x}, {==}}
     case ANode{xs, ys}:
       tree_node(T, xs, ys, tree_of(T, xs), tree_of(T, ys))
 
@@ -92,7 +93,7 @@ def pair_of(r: S.St & U32) -> PairOf<r>:
 # ---------
 
 type NM is Data:
-  NM{rows: Ar.Tree<R.Letter>, heads: Ar.Tree<U32>, mask: U32, count: U32, room: U32, dense: Ar.Tree<U32>, used: U32, most: U32}
+  NM{rows: Lf.Leaf<R.Letter>, heads: Lf.Leaf<U32>, mask: U32, count: U32, room: U32, dense: Lf.Leaf<U32>, used: U32, most: U32}
 
 def na(n: NM) -> R.Names:
   match n:
@@ -120,7 +121,7 @@ def na_of(n: R.Names) -> NaOf<n>:
 # -----------------------
 
 type RD is Data:
-  RD{m: St.M, n: NM, st: List<&2, U32>, order: Ar.Tree<U32>, count: U32, bad: Bool}
+  RD{m: St.M, n: NM, st: List<&2, U32>, order: Lf.Leaf<U32>, count: U32, bad: Bool}
 
 def re(r: RD) -> R.Reader:
   match r:
@@ -144,7 +145,7 @@ def re_of(r: R.Reader) -> ReOf<r>:
       re_of.go(s, n, st, order, count, bad, st_of(s), na_of(n), tree_of(U32, order))
 
 type CD is Data:
-  CD{r: RD, us: Ar.Tree<U32>, room: U32, known: Kn.Known, whole: Bool, steps: U32, most: U32, reads: U32}
+  CD{r: RD, us: Lf.Leaf<U32>, room: U32, known: Kn.Known, whole: Bool, steps: U32, most: U32, reads: U32}
 
 def co(c: CD) -> C.Core:
   match c:

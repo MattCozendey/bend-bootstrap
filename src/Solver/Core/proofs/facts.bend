@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
@@ -197,50 +198,50 @@ def Lo.in(+H: U32, +i: U32) -> Bool:
 def Hi.in(+H: U32, +i: U32) -> Bool:
   U32.is_lt(Hi(H, i), U32.shr(U32.shr(U32.shl(H))))
 
-def lo_at(-T: Data, -P: T -> Data, +xs: Ar.Tree<T>, +ys: Ar.Tree<T>, +H: U32, sx: {P.Size(T, xs) == H : U32}, +i: U32,
-  hf: {P.First(U32.shl(H), P.Wrap(U32.shl(H), i)) == True{} : Bool}, p: Ar.All<T, P, xs>) -> P(P.At(T, Ar.Node{xs, ys}, i)):
-  %Equal.sym(U32, P.Size(T, xs), H, sx) : P(Ar.Look(T, Ar.Node{xs, ys}, U32.shl(_), P.Wrap(U32.shl(_), i), P.First(U32.shl(_), P.Wrap(U32.shl(_), i))))
-  %Equal.sym(Bool, P.First(U32.shl(H), P.Wrap(U32.shl(H), i)), True{}, hf) : P(Ar.Look(T, Ar.Node{xs, ys}, U32.shl(H), P.Wrap(U32.shl(H), i), _))
+def lo_at(-T: Data, -P: T -> Data, +xs: Lf.Leaf<T>, +ys: Lf.Leaf<T>, +H: U32, sx: {P.Size(T, xs) == H : U32}, +i: U32,
+  hf: {P.First(U32.shl(H), P.Wrap(U32.shl(H), i)) == True{} : Bool}, p: Ar.All<T, P, xs>) -> P(P.At(T, Lf.Leaf.two{xs, ys}, i)):
+  %Equal.sym(U32, P.Size(T, xs), H, sx) : P(Ar.Look(T, Lf.Leaf.two{xs, ys}, U32.shl(_), P.Wrap(U32.shl(_), i), P.First(U32.shl(_), P.Wrap(U32.shl(_), i))))
+  %Equal.sym(Bool, P.First(U32.shl(H), P.Wrap(U32.shl(H), i)), True{}, hf) : P(Ar.Look(T, Lf.Leaf.two{xs, ys}, U32.shl(H), P.Wrap(U32.shl(H), i), _))
   Ar.look_all(T, P, xs, p, U32.shr(U32.shl(H)), Lo(H, i), Lo.in(H, i))
 
-def hi_at(-T: Data, -P: T -> Data, +xs: Ar.Tree<T>, +ys: Ar.Tree<T>, +H: U32, sx: {P.Size(T, xs) == H : U32}, +i: U32,
-  hf: {P.First(U32.shl(H), P.Wrap(U32.shl(H), i)) == False{} : Bool}, p: Ar.All<T, P, ys>) -> P(P.At(T, Ar.Node{xs, ys}, i)):
-  %Equal.sym(U32, P.Size(T, xs), H, sx) : P(Ar.Look(T, Ar.Node{xs, ys}, U32.shl(_), P.Wrap(U32.shl(_), i), P.First(U32.shl(_), P.Wrap(U32.shl(_), i))))
-  %Equal.sym(Bool, P.First(U32.shl(H), P.Wrap(U32.shl(H), i)), False{}, hf) : P(Ar.Look(T, Ar.Node{xs, ys}, U32.shl(H), P.Wrap(U32.shl(H), i), _))
+def hi_at(-T: Data, -P: T -> Data, +xs: Lf.Leaf<T>, +ys: Lf.Leaf<T>, +H: U32, sx: {P.Size(T, xs) == H : U32}, +i: U32,
+  hf: {P.First(U32.shl(H), P.Wrap(U32.shl(H), i)) == False{} : Bool}, p: Ar.All<T, P, ys>) -> P(P.At(T, Lf.Leaf.two{xs, ys}, i)):
+  %Equal.sym(U32, P.Size(T, xs), H, sx) : P(Ar.Look(T, Lf.Leaf.two{xs, ys}, U32.shl(_), P.Wrap(U32.shl(_), i), P.First(U32.shl(_), P.Wrap(U32.shl(_), i))))
+  %Equal.sym(Bool, P.First(U32.shl(H), P.Wrap(U32.shl(H), i)), False{}, hf) : P(Ar.Look(T, Lf.Leaf.two{xs, ys}, U32.shl(H), P.Wrap(U32.shl(H), i), _))
   Ar.look_all(T, P, ys, p, U32.shr(U32.shl(H)), Hi(H, i), Hi.in(H, i))
 
-def lo_with(-T: Data, +xs: Ar.Tree<T>, +ys: Ar.Tree<T>, +H: U32, sx: {P.Size(T, xs) == H : U32}, +i: U32, +v: T,
-  hf: {P.First(U32.shl(H), P.Wrap(U32.shl(H), i)) == True{} : Bool}) -> {P.With(T, Ar.Node{xs, ys}, i, v) == Ar.Node{Ar.Put(T, xs, U32.shr(U32.shl(H)), Lo(H, i), v, Lo.in(H, i)), ys} : Ar.Tree<T>}:
-  %Equal.sym(U32, P.Size(T, xs), H, sx) : {Ar.Put(T, Ar.Node{xs, ys}, U32.shl(_), P.Wrap(U32.shl(_), i), v, P.First(U32.shl(_), P.Wrap(U32.shl(_), i))) == Ar.Node{Ar.Put(T, xs, U32.shr(U32.shl(H)), Lo(H, i), v, Lo.in(H, i)), ys} : Ar.Tree<T>}
-  %Equal.sym(Bool, P.First(U32.shl(H), P.Wrap(U32.shl(H), i)), True{}, hf) : {Ar.Put(T, Ar.Node{xs, ys}, U32.shl(H), P.Wrap(U32.shl(H), i), v, _) == Ar.Node{Ar.Put(T, xs, U32.shr(U32.shl(H)), Lo(H, i), v, Lo.in(H, i)), ys} : Ar.Tree<T>}
+def lo_with(-T: Data, +xs: Lf.Leaf<T>, +ys: Lf.Leaf<T>, +H: U32, sx: {P.Size(T, xs) == H : U32}, +i: U32, +v: T,
+  hf: {P.First(U32.shl(H), P.Wrap(U32.shl(H), i)) == True{} : Bool}) -> {P.With(T, Lf.Leaf.two{xs, ys}, i, v) == Lf.Leaf.two{Ar.Put(T, xs, U32.shr(U32.shl(H)), Lo(H, i), v, Lo.in(H, i)), ys} : Lf.Leaf<T>}:
+  %Equal.sym(U32, P.Size(T, xs), H, sx) : {Ar.Put(T, Lf.Leaf.two{xs, ys}, U32.shl(_), P.Wrap(U32.shl(_), i), v, P.First(U32.shl(_), P.Wrap(U32.shl(_), i))) == Lf.Leaf.two{Ar.Put(T, xs, U32.shr(U32.shl(H)), Lo(H, i), v, Lo.in(H, i)), ys} : Lf.Leaf<T>}
+  %Equal.sym(Bool, P.First(U32.shl(H), P.Wrap(U32.shl(H), i)), True{}, hf) : {Ar.Put(T, Lf.Leaf.two{xs, ys}, U32.shl(H), P.Wrap(U32.shl(H), i), v, _) == Lf.Leaf.two{Ar.Put(T, xs, U32.shr(U32.shl(H)), Lo(H, i), v, Lo.in(H, i)), ys} : Lf.Leaf<T>}
   {==}
 
-def hi_with(-T: Data, +xs: Ar.Tree<T>, +ys: Ar.Tree<T>, +H: U32, sx: {P.Size(T, xs) == H : U32}, +i: U32, +v: T,
-  hf: {P.First(U32.shl(H), P.Wrap(U32.shl(H), i)) == False{} : Bool}) -> {P.With(T, Ar.Node{xs, ys}, i, v) == Ar.Node{xs, Ar.Put(T, ys, U32.shr(U32.shl(H)), Hi(H, i), v, Hi.in(H, i))} : Ar.Tree<T>}:
-  %Equal.sym(U32, P.Size(T, xs), H, sx) : {Ar.Put(T, Ar.Node{xs, ys}, U32.shl(_), P.Wrap(U32.shl(_), i), v, P.First(U32.shl(_), P.Wrap(U32.shl(_), i))) == Ar.Node{xs, Ar.Put(T, ys, U32.shr(U32.shl(H)), Hi(H, i), v, Hi.in(H, i))} : Ar.Tree<T>}
-  %Equal.sym(Bool, P.First(U32.shl(H), P.Wrap(U32.shl(H), i)), False{}, hf) : {Ar.Put(T, Ar.Node{xs, ys}, U32.shl(H), P.Wrap(U32.shl(H), i), v, _) == Ar.Node{xs, Ar.Put(T, ys, U32.shr(U32.shl(H)), Hi(H, i), v, Hi.in(H, i))} : Ar.Tree<T>}
+def hi_with(-T: Data, +xs: Lf.Leaf<T>, +ys: Lf.Leaf<T>, +H: U32, sx: {P.Size(T, xs) == H : U32}, +i: U32, +v: T,
+  hf: {P.First(U32.shl(H), P.Wrap(U32.shl(H), i)) == False{} : Bool}) -> {P.With(T, Lf.Leaf.two{xs, ys}, i, v) == Lf.Leaf.two{xs, Ar.Put(T, ys, U32.shr(U32.shl(H)), Hi(H, i), v, Hi.in(H, i))} : Lf.Leaf<T>}:
+  %Equal.sym(U32, P.Size(T, xs), H, sx) : {Ar.Put(T, Lf.Leaf.two{xs, ys}, U32.shl(_), P.Wrap(U32.shl(_), i), v, P.First(U32.shl(_), P.Wrap(U32.shl(_), i))) == Lf.Leaf.two{xs, Ar.Put(T, ys, U32.shr(U32.shl(H)), Hi(H, i), v, Hi.in(H, i))} : Lf.Leaf<T>}
+  %Equal.sym(Bool, P.First(U32.shl(H), P.Wrap(U32.shl(H), i)), False{}, hf) : {Ar.Put(T, Lf.Leaf.two{xs, ys}, U32.shl(H), P.Wrap(U32.shl(H), i), v, _) == Lf.Leaf.two{xs, Ar.Put(T, ys, U32.shr(U32.shl(H)), Hi(H, i), v, Hi.in(H, i))} : Lf.Leaf<T>}
   {==}
 
 # The table of weak heads
 # -----------------------
 
-def weaks_near(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +a: Ar.Tree<S.Weak>, p: St.Weaks<N, ds, w, g, m, a>, +t: U32) -> St.WeakOk<N, ds, w, g, m, P.At(S.Weak, a, E.Weak.slot(t))>:
+def weaks_near(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +a: Lf.Leaf<S.Weak>, p: St.Weaks<N, ds, w, g, m, a>, +t: U32) -> St.WeakOk<N, ds, w, g, m, P.At(S.Weak, a, E.Weak.slot(t))>:
   match p:
     case St.Weaks{+xs, +ys, e, sx, sy, near, far}:
-      %Equal.sym(Ar.Tree<S.Weak>, a, Ar.Node{xs, ys}, e) : St.WeakOk<N, ds, w, g, m, P.At(S.Weak, _, E.Weak.slot(t))>
+      %Equal.sym(Lf.Leaf<S.Weak>, a, Lf.Leaf.two{xs, ys}, e) : St.WeakOk<N, ds, w, g, m, P.At(S.Weak, _, E.Weak.slot(t))>
       lo_at(S.Weak, h => St.WeakOk<N, ds, w, g, m, h>, xs, ys, 1048576, sx, E.Weak.slot(t), weak_near(t), near)
 
-def weaks_far(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +a: Ar.Tree<S.Weak>, p: St.Weaks<N, ds, w, g, m, a>, +t: U32) -> St.FactW<N, ds, w, P.At(S.Weak, a, E.Weak.far(t))>:
+def weaks_far(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +a: Lf.Leaf<S.Weak>, p: St.Weaks<N, ds, w, g, m, a>, +t: U32) -> St.FactW<N, ds, w, P.At(S.Weak, a, E.Weak.far(t))>:
   match p:
     case St.Weaks{+xs, +ys, e, sx, sy, near, far}:
-      %Equal.sym(Ar.Tree<S.Weak>, a, Ar.Node{xs, ys}, e) : St.FactW<N, ds, w, P.At(S.Weak, _, E.Weak.far(t))>
+      %Equal.sym(Lf.Leaf<S.Weak>, a, Lf.Leaf.two{xs, ys}, e) : St.FactW<N, ds, w, P.At(S.Weak, _, E.Weak.far(t))>
       hi_at(S.Weak, h => St.FactW<N, ds, w, h>, xs, ys, 1048576, sx, E.Weak.far(t), weak_far(t), far)
 
 # the entry v of this check at the place of t
-def weaks_put(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +a: Ar.Tree<S.Weak>, p: St.Weaks<N, ds, w, g, m, a>, +t: U32, +v: S.Weak, pv: St.WeakOk<N, ds, w, g, m, v>) -> St.Weaks<N, ds, w, g, m, P.With(S.Weak, a, E.Weak.slot(t), v)>:
+def weaks_put(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +a: Lf.Leaf<S.Weak>, p: St.Weaks<N, ds, w, g, m, a>, +t: U32, +v: S.Weak, pv: St.WeakOk<N, ds, w, g, m, v>) -> St.Weaks<N, ds, w, g, m, P.With(S.Weak, a, E.Weak.slot(t), v)>:
   match p:
     case St.Weaks{+xs, +ys, e, +sx, +sy, near, far}:
-      %Equal.sym(Ar.Tree<S.Weak>, a, Ar.Node{xs, ys}, e) : St.Weaks<N, ds, w, g, m, P.With(S.Weak, _, E.Weak.slot(t), v)>
+      %Equal.sym(Lf.Leaf<S.Weak>, a, Lf.Leaf.two{xs, ys}, e) : St.Weaks<N, ds, w, g, m, P.With(S.Weak, _, E.Weak.slot(t), v)>
       +n = U32.shr(U32.shl(1048576))
       St.Weaks{Ar.Put(S.Weak, xs, n, Lo(1048576, E.Weak.slot(t)), v, Lo.in(1048576, E.Weak.slot(t))), ys,
         lo_with(S.Weak, xs, ys, 1048576, sx, E.Weak.slot(t), v, weak_near(t)),
@@ -249,10 +250,10 @@ def weaks_put(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.
         sy, Ar.put_all(S.Weak, h => St.WeakOk<N, ds, w, g, m, h>, xs, near, n, Lo(1048576, E.Weak.slot(t)), v, Lo.in(1048576, E.Weak.slot(t)), pv), far}
 
 # the fact v at the place of the fact of t
-def weaks_keep(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +a: Ar.Tree<S.Weak>, p: St.Weaks<N, ds, w, g, m, a>, +t: U32, +v: S.Weak, pv: St.FactW<N, ds, w, v>) -> St.Weaks<N, ds, w, g, m, P.With(S.Weak, a, E.Weak.far(t), v)>:
+def weaks_keep(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +a: Lf.Leaf<S.Weak>, p: St.Weaks<N, ds, w, g, m, a>, +t: U32, +v: S.Weak, pv: St.FactW<N, ds, w, v>) -> St.Weaks<N, ds, w, g, m, P.With(S.Weak, a, E.Weak.far(t), v)>:
   match p:
     case St.Weaks{+xs, +ys, e, +sx, +sy, near, far}:
-      %Equal.sym(Ar.Tree<S.Weak>, a, Ar.Node{xs, ys}, e) : St.Weaks<N, ds, w, g, m, P.With(S.Weak, _, E.Weak.far(t), v)>
+      %Equal.sym(Lf.Leaf<S.Weak>, a, Lf.Leaf.two{xs, ys}, e) : St.Weaks<N, ds, w, g, m, P.With(S.Weak, _, E.Weak.far(t), v)>
       +n = U32.shr(U32.shl(1048576))
       St.Weaks{xs, Ar.Put(S.Weak, ys, n, Hi(1048576, E.Weak.far(t)), v, Hi.in(1048576, E.Weak.far(t))),
         hi_with(S.Weak, xs, ys, 1048576, sx, E.Weak.far(t), v, weak_far(t)), sx,
@@ -273,13 +274,13 @@ def facts_world(-ds: List<&2, Bk.Def>, -x: St.World, -x2: St.World, eo: {St.Worl
 def sames_near(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +x: St.World, p: St.Sames<N, ds, w, g, m, x>, +a: U32, +b: U32) -> St.SameOk<N, ds, w, g, m, P.At(S.Same, St.World.same(x), Cv.Same.slot(a, b))>:
   match p:
     case St.Sames{+xs, +ys, e, sx, sy, near, far, fo}:
-      %Equal.sym(Ar.Tree<S.Same>, St.World.same(x), Ar.Node{xs, ys}, e) : St.SameOk<N, ds, w, g, m, P.At(S.Same, _, Cv.Same.slot(a, b))>
+      %Equal.sym(Lf.Leaf<S.Same>, St.World.same(x), Lf.Leaf.two{xs, ys}, e) : St.SameOk<N, ds, w, g, m, P.At(S.Same, _, Cv.Same.slot(a, b))>
       lo_at(S.Same, h => St.SameOk<N, ds, w, g, m, h>, xs, ys, 524288, sx, Cv.Same.slot(a, b), same_near(S.Hash.of(9, a, b, 0)), near)
 
 def sames_far(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +x: St.World, p: St.Sames<N, ds, w, g, m, x>, +k: U32, +a: U32, +b: U32) -> St.FactS<N, ds, w, P.At(S.Same, St.World.same(x), E.Fact.slot(k, a, b))>:
   match p:
     case St.Sames{+xs, +ys, e, sx, sy, near, far, fo}:
-      %Equal.sym(Ar.Tree<S.Same>, St.World.same(x), Ar.Node{xs, ys}, e) : St.FactS<N, ds, w, P.At(S.Same, _, E.Fact.slot(k, a, b))>
+      %Equal.sym(Lf.Leaf<S.Same>, St.World.same(x), Lf.Leaf.two{xs, ys}, e) : St.FactS<N, ds, w, P.At(S.Same, _, E.Fact.slot(k, a, b))>
       hi_at(S.Same, h => St.FactS<N, ds, w, h>, xs, ys, 524288, sx, E.Fact.slot(k, a, b), same_far(S.Hash.of(U32.add(9, k), a, b, 0)), far)
 
 def sames_fo(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, -x: St.World, p: St.Sames<N, ds, w, g, m, x>) -> St.Facts<ds, x>:
@@ -289,30 +290,30 @@ def sames_fo(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M
 
 # the entry v of this check for a and b, in the world x2
 def sames_put(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +x: St.World, p: St.Sames<N, ds, w, g, m, x>, +a: U32, +b: U32, +v: S.Same, pv: St.SameOk<N, ds, w, g, m, v>,
-  -x2: St.World, es: {St.World.same(x2) == P.With(S.Same, St.World.same(x), Cv.Same.slot(a, b), v) : Ar.Tree<S.Same>}, eo: {St.World.open(x2) == St.World.open(x) : Bool}, ee: {St.World.era(x2) == St.World.era(x) : U32}
+  -x2: St.World, es: {St.World.same(x2) == P.With(S.Same, St.World.same(x), Cv.Same.slot(a, b), v) : Lf.Leaf<S.Same>}, eo: {St.World.open(x2) == St.World.open(x) : Bool}, ee: {St.World.era(x2) == St.World.era(x) : U32}
 ) -> St.Sames<N, ds, w, g, m, x2>:
   match p:
     case St.Sames{+xs, +ys, e, +sx, +sy, near, far, fo}:
       +i = Cv.Same.slot(a, b)
       +n = U32.shr(U32.shl(524288))
       St.Sames{Ar.Put(S.Same, xs, n, Lo(524288, i), v, Lo.in(524288, i)), ys,
-        Equal.trans(Ar.Tree<S.Same>, St.World.same(x2), P.With(S.Same, St.World.same(x), i, v), Ar.Node{Ar.Put(S.Same, xs, n, Lo(524288, i), v, Lo.in(524288, i)), ys}, es,
-          (%Equal.sym(Ar.Tree<S.Same>, St.World.same(x), Ar.Node{xs, ys}, e) : {P.With(S.Same, _, i, v) == Ar.Node{Ar.Put(S.Same, xs, n, Lo(524288, i), v, Lo.in(524288, i)), ys} : Ar.Tree<S.Same>};
+        Equal.trans(Lf.Leaf<S.Same>, St.World.same(x2), P.With(S.Same, St.World.same(x), i, v), Lf.Leaf.two{Ar.Put(S.Same, xs, n, Lo(524288, i), v, Lo.in(524288, i)), ys}, es,
+          (%Equal.sym(Lf.Leaf<S.Same>, St.World.same(x), Lf.Leaf.two{xs, ys}, e) : {P.With(S.Same, _, i, v) == Lf.Leaf.two{Ar.Put(S.Same, xs, n, Lo(524288, i), v, Lo.in(524288, i)), ys} : Lf.Leaf<S.Same>};
            lo_with(S.Same, xs, ys, 524288, sx, i, v, same_near(S.Hash.of(9, a, b, 0))))),
         Equal.trans(U32, P.Size(S.Same, Ar.Put(S.Same, xs, n, Lo(524288, i), v, Lo.in(524288, i))), P.Size(S.Same, xs), 524288, P.put_size(S.Same, xs, n, Lo(524288, i), v, Lo.in(524288, i)), sx),
         sy, Ar.put_all(S.Same, h => St.SameOk<N, ds, w, g, m, h>, xs, near, n, Lo(524288, i), v, Lo.in(524288, i), pv), far, facts_world(ds, x, x2, eo, ee, fo)}
 
 # the fact v of the kind k for a and b, in the world x2
 def sames_keep(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +x: St.World, p: St.Sames<N, ds, w, g, m, x>, +k: U32, +a: U32, +b: U32, +v: S.Same, pv: St.FactS<N, ds, w, v>,
-  -x2: St.World, es: {St.World.same(x2) == P.With(S.Same, St.World.same(x), E.Fact.slot(k, a, b), v) : Ar.Tree<S.Same>}, eo: {St.World.open(x2) == St.World.open(x) : Bool}, ee: {St.World.era(x2) == St.World.era(x) : U32}
+  -x2: St.World, es: {St.World.same(x2) == P.With(S.Same, St.World.same(x), E.Fact.slot(k, a, b), v) : Lf.Leaf<S.Same>}, eo: {St.World.open(x2) == St.World.open(x) : Bool}, ee: {St.World.era(x2) == St.World.era(x) : U32}
 ) -> St.Sames<N, ds, w, g, m, x2>:
   match p:
     case St.Sames{+xs, +ys, e, +sx, +sy, near, far, fo}:
       +i = E.Fact.slot(k, a, b)
       +n = U32.shr(U32.shl(524288))
       St.Sames{xs, Ar.Put(S.Same, ys, n, Hi(524288, i), v, Hi.in(524288, i)),
-        Equal.trans(Ar.Tree<S.Same>, St.World.same(x2), P.With(S.Same, St.World.same(x), i, v), Ar.Node{xs, Ar.Put(S.Same, ys, n, Hi(524288, i), v, Hi.in(524288, i))}, es,
-          (%Equal.sym(Ar.Tree<S.Same>, St.World.same(x), Ar.Node{xs, ys}, e) : {P.With(S.Same, _, i, v) == Ar.Node{xs, Ar.Put(S.Same, ys, n, Hi(524288, i), v, Hi.in(524288, i))} : Ar.Tree<S.Same>};
+        Equal.trans(Lf.Leaf<S.Same>, St.World.same(x2), P.With(S.Same, St.World.same(x), i, v), Lf.Leaf.two{xs, Ar.Put(S.Same, ys, n, Hi(524288, i), v, Hi.in(524288, i))}, es,
+          (%Equal.sym(Lf.Leaf<S.Same>, St.World.same(x), Lf.Leaf.two{xs, ys}, e) : {P.With(S.Same, _, i, v) == Lf.Leaf.two{xs, Ar.Put(S.Same, ys, n, Hi(524288, i), v, Hi.in(524288, i))} : Lf.Leaf<S.Same>};
            hi_with(S.Same, xs, ys, 524288, sx, i, v, same_far(S.Hash.of(U32.add(9, k), a, b, 0))))),
         sx, Equal.trans(U32, P.Size(S.Same, Ar.Put(S.Same, ys, n, Hi(524288, i), v, Hi.in(524288, i))), P.Size(S.Same, ys), 524288, P.put_size(S.Same, ys, n, Hi(524288, i), v, Hi.in(524288, i)), sy),
         near, Ar.put_all(S.Same, h => St.FactS<N, ds, w, h>, ys, far, n, Hi(524288, i), v, Hi.in(524288, i), pv), facts_world(ds, x, x2, eo, ee, fo)}

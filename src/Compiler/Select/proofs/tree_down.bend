@@ -5,6 +5,7 @@
 # (tree_up.bend). A flat array on the way gets one version more; when it can not, it splits.
 
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/sums.bend as U
@@ -499,24 +500,24 @@ def leaf.at(t: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x
 def Split.code(+l: Nat) -> Nt.Ins:
   Rt.Tree.half(Rt.L(1n), l, Rt.Tree.push(l, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))))
 
-def split.put(t: W.Tr, +ist: Ss.T(W.Tr.is(0n, t)), +i: Nat, +y: Fl.Val, +lt: Tn.Lt(i, 1n)) -> {Fl.Val.write(W.Tr.val(t), 1n, i, y) == Some{W.Leaf(y)} : Maybe<&2, Fl.Val>}:
+def split.put(t: Lf.Leaf<Fl.Val>, +ist: Ss.T(W.Tr.is(0n, t)), +i: Nat, +y: Fl.Val, +lt: Tn.Lt(i, 1n)) -> {Fl.Val.write(W.Tr.val(t), 1n, i, y) == Some{W.Leaf(y)} : Maybe<&2, Fl.Val>}:
   match t:
-    case W.Tr.leaf{+e}:
+    case Lf.Leaf.one{+e}:
       Lk.put.leaf.hit(e, i, y, lt)
-    case W.Tr.node{+a, +b}:
-      K.ff({Fl.Val.write(W.Tr.val(W.Tr.node{a, b}), 1n, i, y) == Some{W.Leaf(y)} : Maybe<&2, Fl.Val>}, ist)
+    case Lf.Leaf.two{+a, +b}:
+      K.ff({Fl.Val.write(W.Tr.val(Lf.Leaf.two{a, b}), 1n, i, y) == Some{W.Leaf(y)} : Maybe<&2, Fl.Val>}, ist)
 
 def split.good(+v: Fl.Val, +w: Fl.Val, f: Tk.Fine(v), +e: {v == w : Fl.Val}) -> Ss.T(Re.Val.is_good(w, Re.Place.value{})):
   (_, good) = f
   %e : Ss.T(Re.Val.is_good(_, Re.Place.value{}))
   good
 
-def split.write(+j: Jb.Job, +t: W.Tr, +ist: Ss.T(W.Tr.is(0n, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +en: {Jb.J.n(j) == 1n : Nat}, +lt: Tn.Lt(Jb.J.i(j), 1n)) -> {Jb.J.write(j) == Some{W.Leaf(Jb.J.y(j))} : Maybe<&2, Fl.Val>}:
+def split.write(+j: Jb.Job, +t: Lf.Leaf<Fl.Val>, +ist: Ss.T(W.Tr.is(0n, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +en: {Jb.J.n(j) == 1n : Nat}, +lt: Tn.Lt(Jb.J.i(j), 1n)) -> {Jb.J.write(j) == Some{W.Leaf(Jb.J.y(j))} : Maybe<&2, Fl.Val>}:
   %Equal.sym(Fl.Val, Jb.J.v(j), W.Tr.val(t), ea) : {Fl.Val.write(_, Jb.J.n(j), Jb.J.i(j), Jb.J.y(j)) == Some{W.Leaf(Jb.J.y(j))} : Maybe<&2, Fl.Val>}
   %Equal.sym(Nat, Jb.J.n(j), 1n, en) : {Fl.Val.write(W.Tr.val(t), _, Jb.J.i(j), Jb.J.y(j)) == Some{W.Leaf(Jb.J.y(j))} : Maybe<&2, Fl.Val>}
   split.put(t, ist, Jb.J.i(j), Jb.J.y(j), lt)
 
-def split(k: Nat, t: W.Tr, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ist: Ss.T(W.Tr.is(k, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +p: Nat, +s: Nat, +n: Nat, +uw: Bool, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, n, uw} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +lt: Tn.Lt(Jb.J.i(j), W.Size(k)), +c: Bool, +z: Nt.Wd, +e: Nat, +ee: {Jb.J.e(j) == e : Nat}, ih: Below(e, x)) ->
+def split(k: Nat, t: Lf.Leaf<Fl.Val>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ist: Ss.T(W.Tr.is(k, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +p: Nat, +s: Nat, +n: Nat, +uw: Bool, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, n, uw} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +lt: Tn.Lt(Jb.J.i(j), W.Size(k)), +c: Bool, +z: Nt.Wd, +e: Nat, +ee: {Jb.J.e(j) == e : Nat}, ih: Below(e, x)) ->
   Jb.Want(x, j, Tk.Run(x, Jb.J.q(j), Rt.Tree.split(Lo(c)), At(j, c, z), Jb.J.h(j))):
   match k t:
     case 0n _:
@@ -525,13 +526,13 @@ def split(k: Nat, t: W.Tr, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: J
       +h = Jb.J.h(j)
       Tk.two(r => Jb.Want(x, j, r), x, Jb.J.q(j), True{}, Ta.Eq.test(), Rt.L(1n), Rt.One(), Rt.Tree.leaf(l), Split.code(l), ls, h, Tn.Wn(Jb.J.n(j)), Tn.Wn(1n), Tk.loc(h, 1n, ls, Tn.Wn(Jb.J.n(j)), at0.n(c, j, z)), Tk.imm(h, Tn.Wn(1n), ls), Ta.eq.is(Jb.J.n(j), 1n, Jb.ok.fn(x, j, ok), {==}, True{}, (%Equal.sym(Nat, Jb.J.n(j), 1n, en) : {Nat.is_eq(_, 1n) == True{} : Bool}; {==})),
         leaf.at(c, x, fine, j, ok, z, pos.one(Jb.J.e(j), Jb.J.n(j), Jb.ok.fe(x, j, ok), en), split.write(j, t, ist, ea, en, lt)))
-    case 1n+(+k1) W.Tr.leaf{_}:
+    case 1n+(+k1) Lf.Leaf.one{_}:
       K.ff(Jb.Want(x, j, Tk.Run(x, Jb.J.q(j), Rt.Tree.split(Lo(c)), At(j, c, z), Jb.J.h(j))), ist)
-    case 1n+(+k1) W.Tr.node{+a, +b}:
+    case 1n+(+k1) Lf.Leaf.two{+a, +b}:
       +l = Lo(c)
       +ls = At(j, c, z)
       +h = Jb.J.h(j)
-      +good = {split.good(Jb.J.v(j), W.Tr.val(W.Tr.node{a, b}), Jb.ok.fv(x, j, ok), ea) : Ss.T(Re.Val.is_good(W.Node(W.Tr.val(a), W.Tr.val(b)), Re.Place.value{}))}
+      +good = {split.good(Jb.J.v(j), W.Tr.val(Lf.Leaf.two{a, b}), Jb.ok.fv(x, j, ok), ea) : Ss.T(Re.Val.is_good(W.Node(W.Tr.val(a), W.Tr.val(b)), Re.Place.value{}))}
       Tk.two(r => Jb.Want(x, j, r), x, Jb.J.q(j), False{}, Ta.Eq.test(), Rt.L(1n), Rt.One(), Rt.Tree.leaf(l), Split.code(l), ls, h, Tn.Wn(Jb.J.n(j)), Tn.Wn(1n), Tk.loc(h, 1n, ls, Tn.Wn(Jb.J.n(j)), at0.n(c, j, z)), Tk.imm(h, Tn.Wn(1n), ls), Ta.eq.is(Jb.J.n(j), 1n, Jb.ok.fn(x, j, ok), {==}, False{}, (%Equal.sym(Nat, Jb.J.n(j), W.Size(1n+k1), en) : {Nat.is_eq(_, 1n) == False{} : Bool}; twice.one(W.Size(k1)))),
         node(x, fine, j, ok, W.Tr.val(a), W.Tr.val(b), good, ea, c, z, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n)),
           d => more => k2 => live => after => flat.halves(x, fine, j, ok, W.Tr.val(a), W.Tr.val(b), ea, p, s, n, uw, ew, d, more, k2, live, after),

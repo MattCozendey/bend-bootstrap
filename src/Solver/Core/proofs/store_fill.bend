@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
@@ -129,7 +130,7 @@ def add_lt(+x: Nat, +y: Nat, +M: Nat, h: {Nat.is_lt(x, y) == True{} : Bool}) -> 
 # M: the place of the first row of the check
 type Filled<-M: Nat, -w: Mg.Rows, -d: Nat, -g: U32, -r: Array<S.Row> & Array<S.Head>> is Data:
   Filled{
-    rows: Ar.Tree<S.Row>, heads: Ar.Tree<S.Head>, e: {r == (Ar.arr(S.Row, rows), Ar.arr(S.Head, heads)) : Array<S.Row> & Array<S.Head>},
+    rows: Lf.Leaf<S.Row>, heads: Lf.Leaf<S.Head>, e: {r == (Ar.arr(S.Row, rows), Ar.arr(S.Head, heads)) : Array<S.Row> & Array<S.Head>},
     fr: P.Full(S.Row, d, rows), rk: St.Rows.Ok(True{}, M, w, w, rows), hs: Ar.All<S.Head, h => St.HeadOk<True{}, w, g, h>, heads>}
 
 def le_lt(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_lt(b, c) == True{} : Bool}) -> {Nat.is_lt(a, c) == True{} : Bool}:
@@ -142,7 +143,7 @@ type Bounds<-M: Nat, -w: Mg.Rows, -d: Nat> is Data:
 
 def put_ok(
   +M: Nat, +w: Mg.Rows, +d: Nat, +hd: {Nat.is_le(d, 24n) == True{} : Bool}, +bd: Bounds<M, w, d>, +g: U32,
-  +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +fr: P.Full(S.Row, d, rows), rk: St.Rows.Ok(True{}, M, w, w, rows),
+  +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +fr: P.Full(S.Row, d, rows), rk: St.Rows.Ok(True{}, M, w, w, rows),
   +hs: Ar.All<S.Head, h => St.HeadOk<True{}, w, g, h>, heads>, +j: Nat, +hj: {Nat.is_lt(j, St.Nc(w)) == True{} : Bool},
   +m: U32, +a: U32, +b: U32, +c: U32, +n0: U32, in: Mg.In<w, Mg.Ent{U32.or(U.U(Nat.add(j, M)), 2147483648), m, a, b, c}>, +eo: {P.At(S.Row, rows, U.U(Nat.add(j, M))) == S.Row{m, a, b, c, n0} : S.Row}
 ) -> Filled<M, w, d, g, S.Finder.put_row((Ar.arr(S.Row, rows), P.At(S.Row, rows, U.U(Nat.add(j, M)))), Ar.arr(S.Head, heads), U.U(Nat.add(j, M)), g, 2147483648)>:
@@ -171,7 +172,7 @@ def put_ok(
 
 def step_ok(
   +M: Nat, +w: Mg.Rows, +d: Nat, +hd: {Nat.is_le(d, 24n) == True{} : Bool}, +bd: Bounds<M, w, d>, +g: U32,
-  +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +fr: P.Full(S.Row, d, rows), +rk: St.Rows.Ok(True{}, M, w, w, rows),
+  +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +fr: P.Full(S.Row, d, rows), +rk: St.Rows.Ok(True{}, M, w, w, rows),
   +hs: Ar.All<S.Head, h => St.HeadOk<True{}, w, g, h>, heads>, +j: Nat, +hj: {Nat.is_lt(j, St.Nc(w)) == True{} : Bool},
   e: R.Entry<True{}, w, w, rows, Nat.add(j, M)>
 ) -> Filled<M, w, d, g, S.Finder.put_row(Array.get(S.Row, Ar.arr(S.Row, rows), U.U(Nat.add(j, M))), Ar.arr(S.Head, heads), U.U(Nat.add(j, M)), g, 2147483648)>:

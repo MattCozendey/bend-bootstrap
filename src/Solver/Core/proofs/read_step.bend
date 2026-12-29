@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -65,7 +66,7 @@ def root_up(-e: Se.Lt, +t: Se.Lts, a: Rn.At<t, 0, Nil{}>) -> Rn.At<Con{e, t}, 0,
     case Rn.At{b, p, n, in}:
       Rn.At{b, p, n, Se.In.there{e, t, in, {==}}}
 
-def at_root(l: Se.Lts, -rows: Ar.Tree<R.Letter>, ok: Se.LtsOk(l, rows), h: {Nat.is_eq(Se.Len(l), 0n) == False{} : Bool}) -> Rn.At<l, 0, Nil{}>:
+def at_root(l: Se.Lts, -rows: Lf.Leaf<R.Letter>, ok: Se.LtsOk(l, rows), h: {Nat.is_eq(Se.Len(l), 0n) == False{} : Bool}) -> Rn.At<l, 0, Nil{}>:
   match l ok:
     case Nil{} _:
       K.ff(Rn.At<Nil{}, 0, Nil{}>, Equal.sym(Bool, True{}, False{}, h))
@@ -84,12 +85,12 @@ def none_labs(-N: Mg.Names, -w: Mg.Rows) -> Ss.Ls<N, w, 0, Nil{}>:
   Ss.Ls{Mg.Labs.none{{==}, {==}}, {==}, {==}}
 
 # the defs begin
-def defs_not(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, -X: Maybe<List<&2, Bk.Item>>, -st: List<&2, U32>, x: U32, r: List<&2, U32>, e: {st == Con{x, r} : List<&2, U32>}) ->
+def defs_not(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, -X: Maybe<List<&2, Bk.Item>>, -st: List<&2, U32>, x: U32, r: List<&2, U32>, e: {st == Con{x, r} : List<&2, U32>}) ->
   Rt.Tk<X, R.Token.of(11n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   %Equal.sym(List<&2, U32>, st, Con{x, r}, e) : Rt.Tk<X, R.Token.of(11n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
   Rt.Tk.over{Ov.no(m, n, order, count)}
 
-def t_begin(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, +its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_begin(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, +its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Some{Con{Bk.Item.defs{Nil{}}, its}}, R.Token.of(11n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   match its sk:
     case Nil{} Ar.Both{e, ed}:
@@ -115,7 +116,7 @@ def t_begin(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.N
 # One token
 # =========
 
-def step(t: Nat, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +bt: Word(8n), +its: List<&2, Bk.Item>, +st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def step(t: Nat, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +bt: Word(8n), +its: List<&2, Bk.Item>, +st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.token(t, its, bt), R.Token.of(t, Sd.Byte.to_u32(bt), St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   match t:
     case 0n:

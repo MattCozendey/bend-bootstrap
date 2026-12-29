@@ -112,39 +112,9 @@ def some(c: Nat, h: K.P2({Nat.is_lt(0n, c) == True{} : Bool}, {Nat.is_lt(c, 16n)
     case 0n:
       (h1, _) = h
       K.ff({U32.is_zero(U32.from_nat(0n)) == False{} : Bool}, h1)
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n++j:
+    case 1n++q:
       (_, h2) = h
-      K.lt.zero({U32.is_zero(U32.from_nat(16n+j)) == False{} : Bool}, j, h2)
+      Tg.beq.eq(U32.is_zero(U32.from_nat(1n+q)), False{}, Tg.all.lt(~(+k => Tg.beq(U32.is_zero(U32.from_nat(1n+k)), False{})), 15n, q, h2, {==}))
 
 def hdr.bits(a: Word(18n)) -> {U32.shrn(U32.shln(U32.or(15, U32.shln(U32{W.cat(18n, 14n, a, Word.zero(14n))}, 6n)), 7n), 13n) == U32{W.cat(18n, 14n, a, Word.zero(14n))} : U32}:
   match a:
@@ -310,123 +280,11 @@ def size.fun.of(+d: Bool, +a: Nat, +u: Bool, +c: Nat, +f0: Nt.Fn, +p: Pc.Pl, +ps
             Go.with(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Em.Hi(10, Tg.Owned(True{}, Em.Wd.ptr.flags(d, 0n))), Op.Al(a)}, Con{Fg.El.w{0, U32.shrn(Em.Hi(Em.Kind.hdr(c), 0), 13n)}, st}}, h, l, ps, st, v, 0, U32.shrn(Em.Hi(Em.Kind.hdr(c), 0), 13n), (fv, Unit{}), {==}, hdr.size(c, K.p2.snd({Nt.Wd.fit(Nt.Wd.hdr{c, f0}) == Some{Nt.Wd.hdr{c, f0}} : Maybe<&2, Nt.Wd>}, Re.Sound(Pc.Pl.n(p), Nt.Wd.hdr{c, f0}), ox)), Tw.size.none(p, ps, U32.shrn(Em.Hi(Em.Kind.hdr(c), 0), 13n), Em.Hi(10, Tg.Owned(True{}, Em.Wd.ptr.flags(d, 0n))), Op.Al(a), none.fun(d, True{}), st, h, l, r)))))
 
 def size.fun(+u: Bool, x: Nt.Wd, +d: Bool, +a: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Re.Is(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.fun{}, d, a, u}, hy, ly), +e: {Nt.Op.calc(Nt.Op.size{}, x, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, u}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st):
-  match u:
-    case False{}:
-      match x:
-        case Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, _, uw1576}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, _, _, uw1577}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, _, _, uw1578}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, _, _, uw1579}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.con{}, _, _, uw1580}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.fun{}, _, _, uw1581}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.exp{}, _, _, uw1582}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.frame{}, _, _, uw1583}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ctor{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.odd{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.lab{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.rfl{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.opq{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.nil{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.nat{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.word{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.u32{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.fun{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.exp{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.none{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.hdr{+c, +f0}:
-          size.fun.of(d, a, False{}, c, f0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-        case Nt.Wd.fwd{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.adr{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.num{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.slot{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.raw{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.flat{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.arr{_, _, _, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-    case True{}:
-      match x:
-        case Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, _, uw1576}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, _, _, uw1577}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, _, _, uw1578}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, _, _, uw1579}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.con{}, _, _, uw1580}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.fun{}, _, _, uw1581}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.exp{}, _, _, uw1582}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.frame{}, _, _, uw1583}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ctor{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.odd{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.lab{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.rfl{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.opq{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.nil{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.nat{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.word{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.u32{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.fun{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.exp{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.none{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.hdr{+c, +f0}:
-          size.fun.of(d, a, True{}, c, f0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-        case Nt.Wd.fwd{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.adr{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.num{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.slot{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.raw{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.flat{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.arr{_, _, _, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
+  Vw.any(Nt.Wd, x, v => Nt.Op.calc(Nt.Op.size{}, v, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, u}), w, v => @+rx0: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), e,
+    _ => _ => _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}},
+    +c => +f0 => Vw.Hit{+e1 => +rx0 => size.fun.of(d, a, u, c, f0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx0, ry, e1, f)},
+    _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => _ => _ => _ => Vw.Miss{{==}})(rx)
 
 def size.exp.of(+d: Bool, +a: Nat, +u: Bool, +c: Nat, +f0: Nt.Fn, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.hdr{c, f0}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a, u}, hy, ly), +e: {Some{Nt.Wd.num{c}} == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st):
   match u:
@@ -452,123 +310,11 @@ def size.exp.of(+d: Bool, +a: Nat, +u: Bool, +c: Nat, +f0: Nt.Fn, +p: Pc.Pl, +ps
             Go.with(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Em.Hi(11, Tg.Owned(True{}, Em.Wd.ptr.flags(d, 0n))), Op.Al(a)}, Con{Fg.El.w{0, U32.shrn(Em.Hi(Em.Kind.hdr(c), 0), 13n)}, st}}, h, l, ps, st, v, 0, U32.shrn(Em.Hi(Em.Kind.hdr(c), 0), 13n), (fv, Unit{}), {==}, hdr.size(c, K.p2.snd({Nt.Wd.fit(Nt.Wd.hdr{c, f0}) == Some{Nt.Wd.hdr{c, f0}} : Maybe<&2, Nt.Wd>}, Re.Sound(Pc.Pl.n(p), Nt.Wd.hdr{c, f0}), ox)), Tw.size.none(p, ps, U32.shrn(Em.Hi(Em.Kind.hdr(c), 0), 13n), Em.Hi(11, Tg.Owned(True{}, Em.Wd.ptr.flags(d, 0n))), Op.Al(a), none.exp(d, True{}), st, h, l, r)))))
 
 def size.exp(+u: Bool, x: Nt.Wd, +d: Bool, +a: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Re.Is(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.exp{}, d, a, u}, hy, ly), +e: {Nt.Op.calc(Nt.Op.size{}, x, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, u}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st):
-  match u:
-    case False{}:
-      match x:
-        case Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, _, uw1584}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, _, _, uw1585}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, _, _, uw1586}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, _, _, uw1587}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.con{}, _, _, uw1588}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.fun{}, _, _, uw1589}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.exp{}, _, _, uw1590}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.frame{}, _, _, uw1591}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ctor{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.odd{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.lab{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.rfl{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.opq{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.nil{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.nat{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.word{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.u32{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.fun{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.exp{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.none{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.hdr{+c, +f0}:
-          size.exp.of(d, a, False{}, c, f0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-        case Nt.Wd.fwd{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.adr{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.num{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.slot{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.raw{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.flat{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.arr{_, _, _, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-    case True{}:
-      match x:
-        case Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, _, uw1584}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, _, _, uw1585}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, _, _, uw1586}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, _, _, uw1587}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.con{}, _, _, uw1588}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.fun{}, _, _, uw1589}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.exp{}, _, _, uw1590}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.frame{}, _, _, uw1591}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ctor{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.odd{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.lab{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.rfl{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.opq{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.nil{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.nat{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.word{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.u32{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.fun{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.exp{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.none{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.hdr{+c, +f0}:
-          size.exp.of(d, a, True{}, c, f0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-        case Nt.Wd.fwd{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.adr{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.num{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.slot{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.raw{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.flat{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.arr{_, _, _, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
+  Vw.any(Nt.Wd, x, v => Nt.Op.calc(Nt.Op.size{}, v, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, u}), w, v => @+rx0: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), e,
+    _ => _ => _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}},
+    +c => +f0 => Vw.Hit{+e1 => +rx0 => size.exp.of(d, a, u, c, f0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx0, ry, e1, f)},
+    _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => _ => _ => _ => Vw.Miss{{==}})(rx)
 
 def size.frame.of(+d: Bool, +a: Nat, +u: Bool, +c: Nat, +f0: Nt.Fn, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.hdr{c, f0}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a, u}, hy, ly), +e: {Some{Nt.Wd.num{c}} == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st):
   match u:
@@ -594,179 +340,29 @@ def size.frame.of(+d: Bool, +a: Nat, +u: Bool, +c: Nat, +f0: Nt.Fn, +p: Pc.Pl, +
             Go.with(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Em.Hi(12, Tg.Owned(True{}, Em.Wd.ptr.flags(d, 0n))), Op.Al(a)}, Con{Fg.El.w{0, U32.shrn(Em.Hi(Em.Kind.hdr(c), 0), 13n)}, st}}, h, l, ps, st, v, 0, U32.shrn(Em.Hi(Em.Kind.hdr(c), 0), 13n), (fv, Unit{}), {==}, hdr.size(c, K.p2.snd({Nt.Wd.fit(Nt.Wd.hdr{c, f0}) == Some{Nt.Wd.hdr{c, f0}} : Maybe<&2, Nt.Wd>}, Re.Sound(Pc.Pl.n(p), Nt.Wd.hdr{c, f0}), ox)), Tw.size.none(p, ps, U32.shrn(Em.Hi(Em.Kind.hdr(c), 0), 13n), Em.Hi(12, Tg.Owned(True{}, Em.Wd.ptr.flags(d, 0n))), Op.Al(a), none.frame(d, True{}), st, h, l, r)))))
 
 def size.frame(+u: Bool, x: Nt.Wd, +d: Bool, +a: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Re.Is(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, a, u}, hy, ly), +e: {Nt.Op.calc(Nt.Op.size{}, x, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, u}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st):
-  match u:
-    case False{}:
-      match x:
-        case Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, _, uw1592}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, _, _, uw1593}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, _, _, uw1594}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, _, _, uw1595}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.con{}, _, _, uw1596}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.fun{}, _, _, uw1597}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.exp{}, _, _, uw1598}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.frame{}, _, _, uw1599}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ctor{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.odd{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.lab{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.rfl{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.opq{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.nil{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.nat{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.word{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.u32{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.fun{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.exp{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.none{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.hdr{+c, +f0}:
-          size.frame.of(d, a, False{}, c, f0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-        case Nt.Wd.fwd{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.adr{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.num{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.slot{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.raw{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.flat{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.arr{_, _, _, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-    case True{}:
-      match x:
-        case Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, _, uw1592}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, _, _, uw1593}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, _, _, uw1594}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, _, _, uw1595}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.con{}, _, _, uw1596}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.fun{}, _, _, uw1597}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.exp{}, _, _, uw1598}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ptr{Nt.Cell.frame{}, _, _, uw1599}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.ctor{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.odd{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.lab{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.rfl{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.opq{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.nil{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.nat{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.word{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.u32{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.fun{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.exp{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.none{}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.hdr{+c, +f0}:
-          size.frame.of(d, a, True{}, c, f0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-        case Nt.Wd.fwd{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.adr{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.num{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.slot{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.raw{_}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.flat{_, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
-        case Nt.Wd.arr{_, _, _, _}:
-          K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, e)
+  Vw.any(Nt.Wd, x, v => Nt.Op.calc(Nt.Op.size{}, v, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, u}), w, v => @+rx0: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), e,
+    _ => _ => _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, _ => Vw.Miss{{==}},
+    _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}},
+    +c => +f0 => Vw.Hit{+e1 => +rx0 => size.frame.of(d, a, u, c, f0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx0, ry, e1, f)},
+    _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => _ => _ => _ => Vw.Miss{{==}})(rx)
+
+def size.ptr(t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +x: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Re.Is(Pc.Pl.n(p), Nt.Wd.ptr{t, d, a, u}, hy, ly), +e: {Nt.Op.calc(Nt.Op.size{}, x, Nt.Wd.ptr{t, d, a, u}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st):
+  match t:
+    case Nt.Cell.ctor{+k, +c}:
+      size.ctor(k, c, d, a, u, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, ry, (%No.size.ctor(x, k, c) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e), f)
+    case Nt.Cell.pair{+q}:
+      size.pair(q, d, a, u, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, ry, (%No.size.pair(x, q) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e), f)
+    case Nt.Cell.con{}:
+      size.con(d, a, u, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, ry, (%No.size.con(x) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e), f)
+    case Nt.Cell.fun{}:
+      size.fun(u, x, d, a, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
+    case Nt.Cell.exp{}:
+      size.exp(u, x, d, a, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
+    case Nt.Cell.frame{}:
+      size.frame(u, x, d, a, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
 
 def size(y: Nt.Wd, +x: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.size{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st):
-  match y:
-    case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw1600}:
-      size.ctor(k, c, d, a, uw1600, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, ry, (%No.size.ctor(x, k, c) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; (%No.size(x, Nt.Cell.ctor{k, c}, d, a) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {Nt.Op.size.of(Nt.Cell.ctor{k, c}, x) == Some{w} : Maybe<&2, Nt.Wd>}) : {Some{Nt.Wd.num{c}} == Some{w} : Maybe<&2, Nt.Wd>}), f)
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw1601}:
-      size.pair(Bk.Quan.Q0{}, d, a, uw1601, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, ry, (%No.size.pair(x, Bk.Quan.Q0{}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; (%No.size(x, Nt.Cell.pair{Bk.Quan.Q0{}}, d, a) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {Nt.Op.size.of(Nt.Cell.pair{Bk.Quan.Q0{}}, x) == Some{w} : Maybe<&2, Nt.Wd>}) : {Some{Nt.Wd.num{2n}} == Some{w} : Maybe<&2, Nt.Wd>}), f)
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, +uw1602}:
-      size.pair(Bk.Quan.Q1{}, d, a, uw1602, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, ry, (%No.size.pair(x, Bk.Quan.Q1{}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; (%No.size(x, Nt.Cell.pair{Bk.Quan.Q1{}}, d, a) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {Nt.Op.size.of(Nt.Cell.pair{Bk.Quan.Q1{}}, x) == Some{w} : Maybe<&2, Nt.Wd>}) : {Some{Nt.Wd.num{2n}} == Some{w} : Maybe<&2, Nt.Wd>}), f)
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, +d, +a, +uw1603}:
-      size.pair(Bk.Quan.Q2{}, d, a, uw1603, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, ry, (%No.size.pair(x, Bk.Quan.Q2{}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; (%No.size(x, Nt.Cell.pair{Bk.Quan.Q2{}}, d, a) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {Nt.Op.size.of(Nt.Cell.pair{Bk.Quan.Q2{}}, x) == Some{w} : Maybe<&2, Nt.Wd>}) : {Some{Nt.Wd.num{2n}} == Some{w} : Maybe<&2, Nt.Wd>}), f)
-    case Nt.Wd.ptr{Nt.Cell.con{}, +d, +a, +uw1604}:
-      size.con(d, a, uw1604, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, ry, (%No.size.con(x) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; (%No.size(x, Nt.Cell.con{}, d, a) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {Nt.Op.size.of(Nt.Cell.con{}, x) == Some{w} : Maybe<&2, Nt.Wd>}) : {Some{Nt.Wd.num{2n}} == Some{w} : Maybe<&2, Nt.Wd>}), f)
-    case Nt.Wd.ptr{Nt.Cell.fun{}, +d, +a, +uw1605}:
-      size.fun(uw1605, x, d, a, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-    case Nt.Wd.ptr{Nt.Cell.exp{}, +d, +a, +uw1606}:
-      size.exp(uw1606, x, d, a, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-    case Nt.Wd.ptr{Nt.Cell.frame{}, +d, +a, +uw1607}:
-      size.frame(uw1607, x, d, a, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-    case Nt.Wd.ctor{+k}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.ctor{k}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.odd{+k}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.odd{k}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.lab{+k}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.lab{k}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.rfl{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.rfl{}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.opq{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.opq{}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.nil{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.nil{}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.nat{+c}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.nat{c}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.word{+c, +x0}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.word{c, x0}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.u32{+x0}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.u32{x0}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.fun{+f}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.fun{f}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.exp{+f}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.exp{f}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.none{}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.none{}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.hdr{+c, +f}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.hdr{c, f}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.fwd{+a}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.fwd{a}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.adr{+a}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.adr{a}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.num{+c}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.num{c}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.slot{+a, +c}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.slot{a, c}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.raw{+bs}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.raw{bs}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.flat{+ws, +pg}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.flat{ws, pg}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
-    case Nt.Wd.arr{+ax, +sx, +kx, +uw1608}:
-      K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.arr{ax, sx, kx, uw1608}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+  No.wd.view(y, x, Nil{}, 0n, Bk.Quan.Q0{}, v => @+ry0: Re.Is(Pc.Pl.n(p), v, hy, ly) -> @+e0: {Nt.Op.calc(Nt.Op.size{}, x, v) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st),
+    +t => +d => +a => +u => +ry0 => +e0 => size.ptr(t, d, a, u, x, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry0, e0, f),
+    +c => +x0 => _ => +e0 => K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%No.size.no(x, Nt.Wd.word{c, x0}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e0)),
+    _ => _ => _ => _ => _ => _ => en => _ => +e0 => K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.size{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, U32.shrn(hx, 13n)}, st}}, h, l, ps, w, st), w, (%en : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e0)))(ry, e)

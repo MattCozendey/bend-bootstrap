@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
@@ -249,7 +250,7 @@ def knows_b(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ml: St.Based<c, w, m>) -> Knows<S
       Knows{True{}, Equal.sym(Bool, St.Ctx.checks(c), True{}, e)}
 
 def next_kn(
-  -c: St.Ctx, +w: Mg.Rows, -rows: Ar.Tree<S.Row>, -heads: Ar.Tree<S.Head>, -mask: U32, -weak: Ar.Tree<S.Weak>, -n: U32, -g: U32, -new: U32, +left: U32, +v: St.World, kn: Knows<St.Ctx.checks(c)>, +d: Nat, +hd: {Nat.is_le(d, 24n) == True{} : Bool},
+  -c: St.Ctx, +w: Mg.Rows, -rows: Lf.Leaf<S.Row>, -heads: Lf.Leaf<S.Head>, -mask: U32, -weak: Lf.Leaf<S.Weak>, -n: U32, -g: U32, -new: U32, +left: U32, +v: St.World, kn: Knows<St.Ctx.checks(c)>, +d: Nat, +hd: {Nat.is_le(d, 24n) == True{} : Bool},
   en: {n == U.U(St.Next(St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), w)) : U32}, nw: {new == Bool.pick(U32, St.Ctx.checks(c), 2147483648, 0) : U32},
   ro: {Nat.is_le(Nat.add(St.Next(St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), w), U32.to_nat(left)), P.Pow(d)) == True{} : Bool}, nz: {U32.is_zero(left) == False{} : Bool},
   md: {Mode(St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), w) == True{} : Bool}, -m: U32, -a: U32, -b: U32, -c3: U32
@@ -264,7 +265,7 @@ def next_kn(
         (%Equal.sym(Bool, x, St.Ctx.checks(c), e) : {Mode(_, U32.to_nat(St.World.mark(v)), w) == True{} : Bool}; md))
 
 def next_ok(
-  -c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World,
+  -c: St.Ctx, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World,
   ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>, nz: {U32.is_zero(left) == False{} : Bool}, -m: U32, -a: U32, -b: U32, -c3: U32
 ) -> Next<St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), w, n, new, left, St.Ctx.d(c), m, a, b, c3>:
   match ok:
@@ -313,8 +314,8 @@ def stays_of(-k: Bool, kn: Knows<k>, -w: Mg.Rows, +o: U32, +m: U32, +a: U32, +b:
       stays_x(x, w, o, m, a, b, c, f, (%Equal.sym(Bool, x, k, e) : {Mg.Ref.is_new(o) == _ : Bool}; nn), (%Equal.sym(Bool, x, k, e) : {St.Parts.ok(_, m, a, b, c) == True{} : Bool}; op), (%Equal.sym(Bool, x, k, e) : St.Num<_, w, f>; nf))
 
 def based_row(
-  -c: St.Ctx, +w: Mg.Rows, -rows: Ar.Tree<S.Row>, -heads: Ar.Tree<S.Head>, -mask: U32, -weak: Ar.Tree<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32, +v: St.World,
-  +o: U32, +m: U32, +a: U32, +b: U32, +c3: U32, -rows2: Ar.Tree<S.Row>, -heads2: Ar.Tree<S.Head>, -n2: U32, -left2: U32, fr2: P.Full(S.Row, St.Ctx.d(c), rows2),
+  -c: St.Ctx, +w: Mg.Rows, -rows: Lf.Leaf<S.Row>, -heads: Lf.Leaf<S.Head>, -mask: U32, -weak: Lf.Leaf<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32, +v: St.World,
+  +o: U32, +m: U32, +a: U32, +b: U32, +c3: U32, -rows2: Lf.Leaf<S.Row>, -heads2: Lf.Leaf<S.Head>, -n2: U32, -left2: U32, fr2: P.Full(S.Row, St.Ctx.d(c), rows2),
   md: {Mode(St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), Con{Mg.Ent{o, m, a, b, c3}, w}) == True{} : Bool},
   nb: {St.Nb(Con{Mg.Ent{o, m, a, b, c3}, w}) == Bool.pick(Nat, St.Ctx.checks(c), St.Nb(w), 1n+St.Nb(w)) : Nat},
   p: St.Based<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>
@@ -331,7 +332,7 @@ def based_row(
 
 # the state with the row at n, and the number t of it in the finder
 def row_ok(
-  -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World,
+  -c: St.Ctx, +w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World,
   ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>, +nz: {U32.is_zero(left) == False{} : Bool}, +h: U32, +first: U32, +nf: St.Num<St.Ctx.checks(c), w, first>,
   +m: U32, +a: U32, +b: U32, +c3: U32, +op: {St.Parts.ok(St.Ctx.checks(c), m, a, b, c3) == True{} : Bool}, +t: U32, nt: St.Num<St.Ctx.checks(c), Con{Mg.Ent{U32.or(n, new), m, a, b, c3}, w}, t>,
   nx: Next<St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), w, n, new, left, St.Ctx.d(c), m, a, b, c3>

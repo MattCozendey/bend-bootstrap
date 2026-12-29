@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -71,7 +72,7 @@ type Env<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -n: Da.NM, 
 # the reader r has the items its on its stack
 type On<-its: List<&2, Bk.Item>, -r: R.Reader, -d: Nat, -dn: Nat, -kp: Maybe<&2, Kn.Known>> is Data:
   On{
-    N: Mg.Names, ds: List<&2, Bk.Def>, -w: Mg.Rows, m: St.M, n: Da.NM, l: Se.Lts, st: List<&2, U32>, order: Ar.Tree<U32>, count: U32,
+    N: Mg.Names, ds: List<&2, Bk.Def>, -w: Mg.Rows, m: St.M, n: Da.NM, l: Se.Lts, st: List<&2, U32>, order: Lf.Leaf<U32>, count: U32,
     e: {r == R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, False{}} : R.Reader},
     en: Env<N, ds, w, m, n, l, count, d, dn, kp>, sk: Ss.Sk(its, st, N, ds, w, l)}
 
@@ -84,7 +85,7 @@ type Tk<-X: Maybe<List<&2, Bk.Item>>, -r: R.Reader, -d: Nat, -dn: Nat, -kp: Mayb
 # When the store grows
 # --------------------
 
-def later_defs(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>) -> {St.World.defs(St.M.w(m2)) == St.World.defs(St.M.w(m)) : Ar.Tree<S.Def>}:
+def later_defs(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>) -> {St.World.defs(St.M.w(m2)) == St.World.defs(St.M.w(m)) : Lf.Leaf<S.Def>}:
   match a:
     case St.Later{x, dd, em, eo, ed}:
       ed
@@ -117,7 +118,7 @@ def env_later(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -w2: M
   Env<N, ds, w2, m2, n, l, count, d, dn, kp>:
   match en:
     case Env{ok, tb, fd, pl, ec, fl, fi, sd, kn}:
-      +e = Equal.sym(Ar.Tree<S.Def>, St.World.defs(St.M.w(m2)), St.World.defs(St.M.w(m)), later_defs(w, m, w2, m2, la))
+      +e = Equal.sym(Lf.Leaf<S.Def>, St.World.defs(St.M.w(m2)), St.World.defs(St.M.w(m)), later_defs(w, m, w2, m2, la))
       Env{ok2, tb, (%e : P.Full(S.Def, dn, _); fd), (%e : Ar.All<S.Def, x => {Rr.Def.rule(x) == 0 : U32}, _>; pl), ec, fl,
         firsts_rows(N, w, w2, later_ext(w, m, w2, m2, la), fi), sd, known_rows(kp, N, w, w2, later_ext(w, m, w2, m2, la), kn)}
 
@@ -131,7 +132,7 @@ def not_new(b: Bool, h: {Bool.or(False{}, Bool.not(b)) == True{} : Bool}) -> {b 
 # A made term on the stack
 # ------------------------
 
-def tk_made(-r: S.St & U32, +X: Bk.Term, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, -d: Nat, -dn: Nat, +kp: Maybe<&2, Kn.Known>,
+def tk_made(-r: S.St & U32, +X: Bk.Term, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, -d: Nat, -dn: Nat, +kp: Maybe<&2, Kn.Known>,
   +its: List<&2, Bk.Item>, +st: List<&2, U32>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, sk: Ss.Sk(its, st, N, ds, w, l), a: Sl.made(Rr.Cx(N, ds, d), w, m, r, X)) ->
   Tk<Some{Con{Bk.Item.term{X}, its}}, R.Reader.made(r, Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   match a:
@@ -159,7 +160,7 @@ type Bits<-e: Se.Lt> is Data:
   Bits.zero{e: {e == Se.Lt{0, 0, 0, 0, Nil{}} : Se.Lt}}
   Bits.some{h: {U32.is_zero(Rn.Lt.b(e)) == False{} : Bool}}
 
-def bits_of(-e: Se.Lt, -l: Se.Lts, -rows: Ar.Tree<R.Letter>, c: Se.Cut<e, l, rows>) -> Bits<e>:
+def bits_of(-e: Se.Lt, -l: Se.Lts, -rows: Lf.Leaf<R.Letter>, c: Se.Cut<e, l, rows>) -> Bits<e>:
   match c:
     case Se.Cut{t, Se.LtOk.zero{ee, et, at, r}, lt, up}:
       Bits.zero{ee}
@@ -175,7 +176,7 @@ def solid_if(+c: Word(8n), +r: Mg.Name, h: {U32.is_zero(Sd.Byte.to_u32(c)) == Fa
   %Equal.sym(Bool, Nat.is_eq(Word.to_nat(8n, c), 0n), False{}, byte_nat(c, h)) : {Bool.or(Bool.not(_), Nat.is_lt(List.length(&2, Word(8n), r), 0n)) == True{} : Bool}
   {==}
 
-def solid_con(+l: Se.Lts, -rows: Ar.Tree<R.Letter>, +ok: Se.LtsOk(l, rows), +c: Word(8n), +r: Mg.Name, -i: U32, -b: U32, -p: U32, -n: U32, +in: Se.In<l, Se.Lt{i, b, p, n, Con{c, r}}>, z: Bits<Se.Lt{i, b, p, n, Con{c, r}}>) -> {Mg.Name.below(Con{c, r}, 0n) == True{} : Bool}:
+def solid_con(+l: Se.Lts, -rows: Lf.Leaf<R.Letter>, +ok: Se.LtsOk(l, rows), +c: Word(8n), +r: Mg.Name, -i: U32, -b: U32, -p: U32, -n: U32, +in: Se.In<l, Se.Lt{i, b, p, n, Con{c, r}}>, z: Bits<Se.Lt{i, b, p, n, Con{c, r}}>) -> {Mg.Name.below(Con{c, r}, 0n) == True{} : Bool}:
   match z:
     case Bits.zero{e}:
       Rn.con_no({Mg.Name.below(Con{c, r}, 0n) == True{} : Bool}, c, r, Con{c, r}, {==}, Equal.cong(Se.Lt, Mg.Name, x => Rn.Lt.k(x), Se.Lt{i, b, p, n, Con{c, r}}, Se.Lt{0, 0, 0, 0, Nil{}}, e))
@@ -183,7 +184,7 @@ def solid_con(+l: Se.Lts, -rows: Ar.Tree<R.Letter>, +ok: Se.LtsOk(l, rows), +c: 
       solid_if(c, r, solid_parts(l, c, r, i, b, p, Rn.parts(l, rows, ok, i, b, p, n, Con{c, r}, in), h))
 
 # no name of the reader has a byte 0
-def solid(+l: Se.Lts, -rows: Ar.Tree<R.Letter>, +ok: Se.LtsOk(l, rows), -i: U32, k: Mg.Name, a: Rn.At<l, i, k>) -> {Mg.Name.below(k, 0n) == True{} : Bool}:
+def solid(+l: Se.Lts, -rows: Lf.Leaf<R.Letter>, +ok: Se.LtsOk(l, rows), -i: U32, k: Mg.Name, a: Rn.At<l, i, k>) -> {Mg.Name.below(k, 0n) == True{} : Bool}:
   match k a:
     case Nil{} _:
       {==}
@@ -234,7 +235,7 @@ def env_named(+N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, -n: Da
 # Tokens
 # ------
 
-def tk_push(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, -d: Nat, -dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, +it: Bk.Item, +its: List<&2, Bk.Item>, +x: U32, +st: List<&2, U32>, sk: Ss.Sk(Con{it, its}, Con{x, st}, N, ds, w, l)) ->
+def tk_push(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, -d: Nat, -dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, +it: Bk.Item, +its: List<&2, Bk.Item>, +x: U32, +st: List<&2, U32>, sk: Ss.Sk(Con{it, its}, Con{x, st}, N, ds, w, l)) ->
   Tk<Some{Con{it, its}}, R.Reader.push(St.st(m), Da.na(n), Ar.arr(U32, order), count, st, x), d, dn, kp>:
   Tk.on{Con{it, its}, {==}, On{N, ds, w, m, n, l, Con{x, st}, order, count, {==}, en, sk}}
 
@@ -420,7 +421,7 @@ def pop_quan(-N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, -l: Se.Lts, -d: N
     +K => +T => +v => +o => +r => _ => _ => _ => _ => _ => _ => _ => _ => Tk.lost{m6(Bk.Def{K, T, v, o}, r)},
     Tk.lost{m7(ds, Nil{})})
 
-def t_ann(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_ann(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Tk<Bk.Book.read.ann(its), R.Token.high(0n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.ann(u), u => R.Token.high(0n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
@@ -432,7 +433,7 @@ def t_ann(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM,
       {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
-def t_let(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_let(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Tk<Bk.Book.read.let(its), R.Token.high(1n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.let(u), u => R.Token.high(1n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
@@ -447,7 +448,7 @@ def t_let(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM,
       {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
-def t_typ(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_typ(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Tk<Bk.Book.read.typ(its), R.Token.high(2n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.typ(u), u => R.Token.high(2n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
@@ -456,7 +457,7 @@ def t_typ(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM,
         Sl.mk_one(Rr.Cx(N, ds, d), w, m, ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), 19n, 0, x1, I1, {==}, {==}, p1, older(Rr.Cx(N, ds, d), x1, {==}, o1))),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
-def t_min(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_min(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Tk<Bk.Book.read.min(its), R.Token.high(3n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.min(u), u => R.Token.high(3n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
@@ -468,7 +469,7 @@ def t_min(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM,
       {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
-def t_all(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_all(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Tk<Bk.Book.read.all(its), R.Token.high(4n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.all(u), u => R.Token.high(4n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
@@ -483,7 +484,7 @@ def t_all(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM,
       {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
-def t_sig(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_sig(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Tk<Bk.Book.read.sig(its), R.Token.high(7n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.sig(u), u => R.Token.high(7n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
@@ -498,7 +499,7 @@ def t_sig(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM,
       {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
-def t_lam(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_lam(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Tk<Bk.Book.read.lam(its), R.Token.high(5n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.lam(u), u => R.Token.high(5n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
@@ -510,7 +511,7 @@ def t_lam(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM,
       {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
-def t_app(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_app(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Tk<Bk.Book.read.app(its), R.Token.high(6n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.app(u), u => R.Token.high(6n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
@@ -525,7 +526,7 @@ def t_app(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM,
       {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
-def t_tup(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_tup(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Tk<Bk.Book.read.tup(its), R.Token.high(8n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.tup(u), u => R.Token.high(8n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
@@ -540,7 +541,7 @@ def t_tup(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM,
       {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
-def t_prj(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_prj(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Tk<Bk.Book.read.prj(its), R.Token.high(9n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.prj(u), u => R.Token.high(9n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
@@ -549,7 +550,7 @@ def t_prj(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM,
         Sl.mk_one(Rr.Cx(N, ds, d), w, m, ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), 10n, 0, x1, I1, {==}, {==}, p1, older(Rr.Cx(N, ds, d), x1, {==}, o1))),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
-def t_eql(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_eql(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Tk<Bk.Book.read.eql(its), R.Token.high(14n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.eql(u), u => R.Token.high(14n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
@@ -564,7 +565,7 @@ def t_eql(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM,
       {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
-def t_rwt(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_rwt(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Tk<Bk.Book.read.rwt(its), R.Token.high(16n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.rwt(u), u => R.Token.high(16n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),

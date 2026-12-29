@@ -5,6 +5,7 @@
 # that Flow finds in the array.
 
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/sums.bend as U
@@ -31,7 +32,7 @@ import ./tree_flow.bend as Tf
 
 def Flat(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +w: Nt.Wd) -> Data:
   Hp.Ex(List<&2, A.Blk>, ds => K.P2(Nd.Flats(x, h, ds), Hp.Ex(Nat, p => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Bool, u => K.P2({w == Nt.Wd.arr{p, s, k, u} : Nt.Wd},
-    Hp.Ex(A.Sh, sh => Hp.Ex(List<&2, A.Row()>, es => Hp.Ex(W.Tr, t => Fa.Opened(v, ds, p, s, k, sh, es, t)))))))))))
+    Hp.Ex(A.Sh, sh => Hp.Ex(List<&2, A.Row()>, es => Hp.Ex(Lf.Leaf<Fl.Val>, t => Fa.Opened(v, ds, p, s, k, sh, es, t)))))))))))
 
 # w is not a flat array
 def Deep(+w: Nt.Wd) -> Data:
@@ -70,17 +71,17 @@ def word.fit(u: U32) -> {Maybe.bind(&2, Nt.Wd, Nt.Wd, Some{Nt.Number.wd(Nt.Numbe
 def count(+p: Nat, +s: Nat, +k: Nat, +u: Bool, +y: Nt.Wd) -> {Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{p, s, k, u}, y) == Some{Tn.Wn(W.Size(k))} : Maybe<&2, Nt.Wd>}:
   word.fit(U.U(W.Size(k)))
 
-def depth(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t))) -> {Fl.Val.depth(W.Tr.val(t)) == Some{k} : Maybe<&2, Nat>}:
+def depth(k: Nat, t: Lf.Leaf<Fl.Val>, +ist: Ss.T(W.Tr.is(k, t))) -> {Fl.Val.depth(W.Tr.val(t)) == Some{k} : Maybe<&2, Nat>}:
   match k t:
-    case 0n W.Tr.leaf{+e}:
+    case 0n Lf.Leaf.one{+e}:
       {==}
-    case 1n+(+p) W.Tr.node{+a, +b}:
+    case 1n+(+p) Lf.Leaf.two{+a, +b}:
       %Equal.sym(Maybe<&2, Nat>, Fl.Val.depth(W.Tr.val(a)), Some{p}, depth(p, a, K.and.l(W.Tr.is(p, a), W.Tr.is(p, b), ist))) : {Fl.Depth.node(True{}, _) == Some{1n+p} : Maybe<&2, Nat>}
       {==}
-    case 0n W.Tr.node{+a, +b}:
-      K.ff({Fl.Val.depth(W.Tr.val(W.Tr.node{a, b})) == Some{0n} : Maybe<&2, Nat>}, ist)
-    case 1n+(+p) W.Tr.leaf{+e}:
-      K.ff({Fl.Val.depth(W.Tr.val(W.Tr.leaf{e})) == Some{1n+p} : Maybe<&2, Nat>}, ist)
+    case 0n Lf.Leaf.two{+a, +b}:
+      K.ff({Fl.Val.depth(W.Tr.val(Lf.Leaf.two{a, b})) == Some{0n} : Maybe<&2, Nat>}, ist)
+    case 1n+(+p) Lf.Leaf.one{+e}:
+      K.ff({Fl.Val.depth(W.Tr.val(Lf.Leaf.one{e})) == Some{1n+p} : Maybe<&2, Nat>}, ist)
 
 def size.lt(+k: Nat, +le: Gc.Le(k, 31n)) -> {Fl.Size.of(Some{k}) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}:
   %Equal.sym(Bool, Nat.is_lt(k, 32n), True{}, K.le.lt(k, 32n, le)) : {Fl.Val.when(_, Some{W.Num(W.Size(k))}) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}
@@ -89,11 +90,11 @@ def size.lt(+k: Nat, +le: Gc.Le(k, 31n)) -> {Fl.Size.of(Some{k}) == Some{W.Num(W
 def deep.lt(+k: Nat, le: Gc.Le(k, Nt.Flat.depth())) -> Gc.Le(k, 31n):
   K.le.trans(k, Nt.Flat.depth(), 31n, le, {==})
 
-def size(+k: Nat, +t: W.Tr, +ist: Ss.T(W.Tr.is(k, t)), +le: Gc.Le(k, 31n)) -> {Fl.Val.size(W.Tr.val(t)) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}:
+def size(+k: Nat, +t: Lf.Leaf<Fl.Val>, +ist: Ss.T(W.Tr.is(k, t)), +le: Gc.Le(k, 31n)) -> {Fl.Val.size(W.Tr.val(t)) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}:
   %Equal.sym(Maybe<&2, Nat>, Fl.Val.depth(W.Tr.val(t)), Some{k}, depth(k, t, ist)) : {Fl.Size.of(_) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}
   size.lt(k, le)
 
-def size.flat(+v: Fl.Val, +ds: List<&2, A.Blk>, +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, o: Fa.Opened(v, ds, p, s, k, sh, es, t)) -> {Fl.Val.size(v) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}:
+def size.flat(+v: Fl.Val, +ds: List<&2, A.Blk>, +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: Lf.Leaf<Fl.Val>, o: Fa.Opened(v, ds, p, s, k, sh, es, t)) -> {Fl.Val.size(v) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}:
   match o:
     case Tuple{_, Tuple{_, Tuple{deep, Tuple{_, Tuple{ea, Tuple{ist, _}}}}}}:
       %Equal.sym(Fl.Val, v, W.Tr.val(t), ea) : {Fl.Val.size(_) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}

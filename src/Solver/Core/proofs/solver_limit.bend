@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -42,7 +43,7 @@ def no_byte(z: Bool, -b: U32) -> {Bool.pick(U32, Bool.or(z, True{}), 63, b) == 6
     case False{}:
       {==}
 
-def dull_marked(-r: C.Mark, h: As.MarkOf<r>, +n: Da.NM, +order: Ar.Tree<U32>, +count: U32, +room: U32, +known: Kn.Known, +steps: U32, +most: U32, +reads: U32, +all: U32) ->
+def dull_marked(-r: C.Mark, h: As.MarkOf<r>, +n: Da.NM, +order: Lf.Leaf<U32>, +count: U32, +room: U32, +known: Kn.Known, +steps: U32, +most: U32, +reads: U32, +all: U32) ->
   Dull<C.Core.marked(r, Da.na(n), Ar.arr(U32, order), count, True{}, room, known, False{}, steps, most, reads, all)>:
   match h:
     case As.MarkOf{+m, +us, +b, e}:

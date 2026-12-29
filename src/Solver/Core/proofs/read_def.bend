@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -209,7 +210,7 @@ def Next(+N: Mg.Names, ds: List<&2, Bk.Def>, k: U32, T: Bk.Term, v: Bk.Term, o: 
   Con{Bk.Def{Mg.Names.get(N, k), T, v, o}, ds}
 
 def def_at(
-  b: Bool, +N: Mg.Names, no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +t: Ar.Tree<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool},
+  b: Bool, +N: Mg.Names, no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +t: Lf.Leaf<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool},
   +k: U32, +hk: {Nat.is_lt(U32.to_nat(k), P.Pow(dn)) == True{} : Bool}, +T: Bk.Term, +v: Bk.Term, +o: Bool, hn: {Mg.Names.has(N, k) == True{} : Bool}, +x: S.Def, px: St.DefOk<N, Next(N, ds, k, T, v, o), w, k, x>,
   +p: Nat, +hp: {Nat.is_lt(p, P.Pow(dn)) == True{} : Bool}, +eb: {Nat.is_eq(U32.to_nat(k), p) == b : Bool}, pl: {Rr.Def.rule(P.At(S.Def, t, U.U(p))) == 0 : U32}, q: St.DefOk<N, ds, w, U.U(p), P.At(S.Def, t, U.U(p))>
 ) -> St.DefOk<N, Next(N, ds, k, T, v, o), w, U.U(p), P.At(S.Def, P.With(S.Def, t, k, x), U.U(p))>:
@@ -226,7 +227,7 @@ def def_at(
         (%Equal.sym(Nat, U32.to_nat(U.U(p)), p, T.nat_u(p, P.fits_below(p, P.Pow(dn), hp, hf))) : {Nat.is_eq(U32.to_nat(k), _) == False{} : Bool}; eb), pl, q)
 
 def defs_next(
-  n: Nat, +N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +t: Ar.Tree<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool},
+  n: Nat, +N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +t: Lf.Leaf<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool},
   +k: U32, +hk: {Nat.is_lt(U32.to_nat(k), P.Pow(dn)) == True{} : Bool}, +T: Bk.Term, +v: Bk.Term, +o: Bool, +hn: {Mg.Names.has(N, k) == True{} : Bool}, +x: S.Def, +px: St.DefOk<N, Next(N, ds, k, T, v, o), w, k, x>,
   +pl: Ar.All<S.Def, y => {Rr.Def.rule(y) == 0 : U32}, t>, +hp: {Nat.is_le(n, P.Pow(dn)) == True{} : Bool}, q: St.DefsOk(N, ds, w, t, n)
 ) -> St.DefsOk(N, Next(N, ds, k, T, v, o), w, P.With(S.Def, t, k, x), n):

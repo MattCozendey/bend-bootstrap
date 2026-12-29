@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -131,7 +132,7 @@ def ask_core(-bs: List<&2, Word(8n)>, -c: C.Core, k: As.Asking<bs, c>) -> Da.CoO
     case As.Asking.good{_, _, Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _, _, _, _}}:
       Da.CoOf{Da.CD{Da.RD{m, n, Nil{}, order, count, bad}, us, room, known, True{}, steps, most, reads}, e}
 
-def on_core(-c: C.Core, -r: R.Reader, us: Ar.Tree<U32>, room: U32, known: Kn.Known, e: {c == C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}, o: Da.ReOf<r>) -> Da.CoOf<c>:
+def on_core(-c: C.Core, -r: R.Reader, us: Lf.Leaf<U32>, room: U32, known: Kn.Known, e: {c == C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}, o: Da.ReOf<r>) -> Da.CoOf<c>:
   match o:
     case Da.ReOf{x, q}:
       Da.CoOf{Da.CD{x, us, room, known, False{}, 0, 0, 0}, (%q : {c == C.Core{_, Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}; e)}
@@ -192,12 +193,12 @@ def fo_era(+x: St.Ctx, o: Bool, -v: St.World, eo: {St.World.open(v) == o : Bool}
     case St.Ctx{k, N, +ds, w0, d} False{}:
       St.Facts.on{Sw.sealed_twice(ds)}
 
-def weaks_era(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
-  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +top: U32, +era: U32, +open: Bool, ws: St.Weaks<N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, weak>) -> St.Weaks<N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, weak>:
+def weaks_era(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
+  +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +top: U32, +era: U32, +open: Bool, ws: St.Weaks<N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, weak>) -> St.Weaks<N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, weak>:
   Sk.weaks_up(N, ds, w, w, Mg.Ext.same{{==}}, g, g, Sk.Stamp.same{{==}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, dead_same(U32.is_zero(left)), weak, ws)
 
-def sames_era(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
-  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +top: U32, +era: U32, +open: Bool, fo: St.Facts<ds, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}>, sa: St.Sames<N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}>) -> St.Sames<N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}>:
+def sames_era(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
+  +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +top: U32, +era: U32, +open: Bool, fo: St.Facts<ds, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}>, sa: St.Sames<N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}>) -> St.Sames<N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}>:
   Rf.sames_fo(N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}, {==}, fo,
     Sk.sames_up(N, ds, w, w, Mg.Ext.same{{==}}, g, g, Sk.Stamp.same{{==}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, dead_same(U32.is_zero(left)), St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, sa))
 
@@ -206,8 +207,8 @@ def mk_same(-m: St.M, -m2: St.M, -k: Bool, em: {St.M.mask(m) == St.M.mask(m2) : 
   h
 
 def ok_era_at(
-  -c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
-  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +top: U32, +era: U32, +open: Bool,
+  -c: St.Ctx, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
+  +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +top: U32, +era: U32, +open: Bool,
   ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}>,
   hc: {St.Ctx.checks(c) == True{} : Bool}, fo: St.Facts<St.Ctx.ds(c), St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}>
 ) -> St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}>:

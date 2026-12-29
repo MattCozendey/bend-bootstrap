@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -140,7 +141,7 @@ def steps_fit(+d: Nat, h: {Nat.is_le(d, 24n) == True{} : Bool}) -> {Nat.is_le(Na
   %Equal.sym(U32, U32.shln(1, d), U.U(P.Pow(d)), shln_pow(d)) : {Nat.is_le(Nat.add(1n, U32.to_nat(U32.sub(_, 1))), P.Pow(d)) == True{} : Bool}
   Fz.fill_room.if(False{}, 1n, P.Pow(d), K.lt.le(0n, P.Pow(d), P.pow_pos(d)), T.pow_fits(d, h))
 
-def M0x(+rows: Nat, +book: Nat, +names: Nat, left: U32, wk: Ar.Tree<S.Weak>, sm: Ar.Tree<S.Same>) -> St.M:
+def M0x(+rows: Nat, +book: Nat, +names: Nat, left: U32, wk: Lf.Leaf<S.Weak>, sm: Lf.Leaf<S.Same>) -> St.M:
   St.M{Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0}), Ar.Fill(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), wk, 1, 1, 0, left, St.World{Ar.Fill(S.Head, C.Places.near(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Ar.Fill(S.Def, names, S.Def{0, 0, 0, 0}), sm, Ar.Fill(U32, 1n+names, 0), Ar.Fill(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}
 
 # the arrays of facts are left whole only here: a check of a closed array of 2^21 cells would read them all
@@ -160,7 +161,7 @@ def begun_is(+rows: Nat, +book: Nat, +names: Nat, +left: U32) -> {C.St.new(rows,
 def names0() -> St.NamesOk<Rr.N0()>:
   St.NamesOk{Nil{}, Nil{}, {==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Unit{}}}}}}}}}}}}}}}}}}}}}}}}}}, {==}}
 
-def defs0(n: Nat, -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +t: Ar.Tree<S.Def>, +a: Ar.All<S.Def, x => {x == S.Def{0, 0, 0, 0} : S.Def}, t>) -> St.DefsOk(N, ds, w, t, n):
+def defs0(n: Nat, -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +t: Lf.Leaf<S.Def>, +a: Ar.All<S.Def, x => {x == S.Def{0, 0, 0, 0} : S.Def}, t>) -> St.DefsOk(N, ds, w, t, n):
   match n:
     case 0n:
       Unit{}
@@ -187,15 +188,15 @@ def fixed_n(+r: Nat, +n: Nat) -> {C.Places.fixed(r, n) == n : Nat}:
 def weaks0(-m: St.M, +rows: Nat) -> St.Weaks<Rr.N0(), Nil{}, Nil{}, 1, m, Ar.Fill(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0})>:
   +z = {S.Weak{0, 0, 0} : S.Weak}
   +xs = Ar.Fill(S.Weak, 20n, z)
-  St.Weaks{xs, xs, Equal.cong(Nat, Ar.Tree<S.Weak>, d => Ar.Fill(S.Weak, d, z), C.Places.fixed(rows, 21n), 21n, fixed_n(rows, 21n)),
+  St.Weaks{xs, xs, Equal.cong(Nat, Lf.Leaf<S.Weak>, d => Ar.Fill(S.Weak, d, z), C.Places.fixed(rows, 21n), 21n, fixed_n(rows, 21n)),
     P.full_size(S.Weak, 20n, xs, fill_full(S.Weak, 20n, z)), P.full_size(S.Weak, 20n, xs, fill_full(S.Weak, 20n, z)),
     Fz.weaks_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, xs, Ar.new_all(S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, 20n, z, {==})),
     Fz.factws_zero(Rr.N0(), Nil{}, Nil{}, xs, Ar.new_all(S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, 20n, z, {==}))}
 
-def sames0(-m: St.M, +rows: Nat, -x: St.World, ex: {St.World.same(x) == Ar.Fill(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}) : Ar.Tree<S.Same>}, fo: St.Facts<Nil{}, x>) -> St.Sames<Rr.N0(), Nil{}, Nil{}, 1, m, x>:
+def sames0(-m: St.M, +rows: Nat, -x: St.World, ex: {St.World.same(x) == Ar.Fill(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}) : Lf.Leaf<S.Same>}, fo: St.Facts<Nil{}, x>) -> St.Sames<Rr.N0(), Nil{}, Nil{}, 1, m, x>:
   +z = {S.Same{0, 0, 0, 0} : S.Same}
   +xs = Ar.Fill(S.Same, 19n, z)
-  St.Sames{xs, xs, Equal.trans(Ar.Tree<S.Same>, St.World.same(x), Ar.Fill(S.Same, C.Places.fixed(rows, 20n), z), Ar.Node{xs, xs}, ex, Equal.cong(Nat, Ar.Tree<S.Same>, d => Ar.Fill(S.Same, d, z), C.Places.fixed(rows, 20n), 20n, fixed_n(rows, 20n))),
+  St.Sames{xs, xs, Equal.trans(Lf.Leaf<S.Same>, St.World.same(x), Ar.Fill(S.Same, C.Places.fixed(rows, 20n), z), Lf.Leaf.two{xs, xs}, ex, Equal.cong(Nat, Lf.Leaf<S.Same>, d => Ar.Fill(S.Same, d, z), C.Places.fixed(rows, 20n), 20n, fixed_n(rows, 20n))),
     P.full_size(S.Same, 19n, xs, fill_full(S.Same, 19n, z)), P.full_size(S.Same, 19n, xs, fill_full(S.Same, 19n, z)),
     Fz.sames_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, xs, Ar.new_all(S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, 19n, z, {==})),
     Fz.factss_zero(Rr.N0(), Nil{}, Nil{}, xs, Ar.new_all(S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, 19n, z, {==})), fo}
@@ -284,13 +285,13 @@ def go_next(-w: Mg.Rows, -m1: St.M, -W: Mg.Rows, -w2: Mg.Rows, -m2: St.M, -t: U3
 def later_plain(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, la: St.Later<w, m, w2, m2>, pl: Rr.Plain(m)) -> Rr.Plain(m2):
   match la:
     case St.Later{x, dd, em, eo, ed}:
-      %Equal.sym(Ar.Tree<S.Def>, St.World.defs(St.M.w(m2)), St.World.defs(St.M.w(m)), ed) : Ar.All<S.Def, x => {Rr.Def.rule(x) == 0 : U32}, _>
+      %Equal.sym(Lf.Leaf<S.Def>, St.World.defs(St.M.w(m2)), St.World.defs(St.M.w(m)), ed) : Ar.All<S.Def, x => {Rr.Def.rule(x) == 0 : U32}, _>
       pl
 
 def later_full(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -dn: Nat, la: St.Later<w, m, w2, m2>, fd: P.Full(S.Def, dn, St.World.defs(St.M.w(m)))) -> P.Full(S.Def, dn, St.World.defs(St.M.w(m2))):
   match la:
     case St.Later{x, dd, em, eo, ed}:
-      %Equal.sym(Ar.Tree<S.Def>, St.World.defs(St.M.w(m2)), St.World.defs(St.M.w(m)), ed) : P.Full(S.Def, dn, _)
+      %Equal.sym(Lf.Leaf<S.Def>, St.World.defs(St.M.w(m2)), St.World.defs(St.M.w(m)), ed) : P.Full(S.Def, dn, _)
       fd
 
 def next_raw(
@@ -323,7 +324,7 @@ def firsts() -> Rr.Firsts<Rr.N0(), W6()>:
     Mg.Is.ab{B.Mask.of(1, 0, 13), S.Lab.zero(), S.Lab.unit(), 0, Bk.Term.Lab{Mg.Names.get(Rr.N0(), 6)}, Bk.Term.Lab{Mg.Names.get(Rr.N0(), 4)}, {==}, Mg.Rowed{Mg.In.here{Con{Mg.Ent{5, B.Mask.of(0, 0, 24), 1, S.Ref.leaf(24, 4), 0}, Con{Mg.Ent{4, B.Mask.of(0, 0, 24), 2, S.Ref.leaf(24, 3), 0}, Con{Mg.Ent{3, B.Mask.of(0, 0, 24), 3, 0, 0}, Con{Mg.Ent{2, B.Mask.of(0, 0, 19), S.Q2(), 0, 0}, Con{Mg.Ent{1, B.Mask.of(0, 0, 19), S.Q1(), 0, 0}, Nil{}}}}}}, {==}}, {==}, {==}, {==}, {==}}, Mg.Is.leaf{{==}, {==}, {==}, {==}}, Mg.Is.leaf{{==}, {==}, {==}, {==}}, {==}, {==}}}
 
 def firsts_run(
-  +rows: Nat, +book: Nat, +names: Nat, +left: U32, +wk: Ar.Tree<S.Weak>, +sm: Ar.Tree<S.Same>, ok: St.Ok<Rr.Cx(Rr.N0(), Nil{}, rows), Nil{}, M0x(rows, book, names, left, wk, sm)>, pl: Rr.Plain(M0x(rows, book, names, left, wk, sm)), fd: P.Full(S.Def, names, St.World.defs(St.M.w(M0x(rows, book, names, left, wk, sm))))
+  +rows: Nat, +book: Nat, +names: Nat, +left: U32, +wk: Lf.Leaf<S.Weak>, +sm: Lf.Leaf<S.Same>, ok: St.Ok<Rr.Cx(Rr.N0(), Nil{}, rows), Nil{}, M0x(rows, book, names, left, wk, sm)>, pl: Rr.Plain(M0x(rows, book, names, left, wk, sm)), fd: P.Full(S.Def, names, St.World.defs(St.M.w(M0x(rows, book, names, left, wk, sm))))
 ) -> Run<rows, names, C.St.first(St.st(M0x(rows, book, names, left, wk, sm))), W6()>:
   next(rows, names, C.Mk.next(C.Mk.next(C.Mk.next(C.Mk.next(C.Mk.next((St.st(M0x(rows, book, names, left, wk, sm)), 0), 19, 0, S.Q1(), 0), 19, 0, S.Q2(), 0), 24, 0, 3, 0), 24, 0, 2, S.Ref.leaf(24, 3)), 24, 0, 1, S.Ref.leaf(24, 4)), Con{Mg.Ent{5, B.Mask.of(0, 0, 24), 1, S.Ref.leaf(24, 4), 0}, Con{Mg.Ent{4, B.Mask.of(0, 0, 24), 2, S.Ref.leaf(24, 3), 0}, Con{Mg.Ent{3, B.Mask.of(0, 0, 24), 3, 0, 0}, Con{Mg.Ent{2, B.Mask.of(0, 0, 19), S.Q2(), 0, 0}, Con{Mg.Ent{1, B.Mask.of(0, 0, 19), S.Q1(), 0, 0}, Nil{}}}}}}, next(rows, names, C.Mk.next(C.Mk.next(C.Mk.next(C.Mk.next((St.st(M0x(rows, book, names, left, wk, sm)), 0), 19, 0, S.Q1(), 0), 19, 0, S.Q2(), 0), 24, 0, 3, 0), 24, 0, 2, S.Ref.leaf(24, 3)), Con{Mg.Ent{4, B.Mask.of(0, 0, 24), 2, S.Ref.leaf(24, 3), 0}, Con{Mg.Ent{3, B.Mask.of(0, 0, 24), 3, 0, 0}, Con{Mg.Ent{2, B.Mask.of(0, 0, 19), S.Q2(), 0, 0}, Con{Mg.Ent{1, B.Mask.of(0, 0, 19), S.Q1(), 0, 0}, Nil{}}}}}, next(rows, names, C.Mk.next(C.Mk.next(C.Mk.next((St.st(M0x(rows, book, names, left, wk, sm)), 0), 19, 0, S.Q1(), 0), 19, 0, S.Q2(), 0), 24, 0, 3, 0), Con{Mg.Ent{3, B.Mask.of(0, 0, 24), 3, 0, 0}, Con{Mg.Ent{2, B.Mask.of(0, 0, 19), S.Q2(), 0, 0}, Con{Mg.Ent{1, B.Mask.of(0, 0, 19), S.Q1(), 0, 0}, Nil{}}}}, next(rows, names, C.Mk.next(C.Mk.next((St.st(M0x(rows, book, names, left, wk, sm)), 0), 19, 0, S.Q1(), 0), 19, 0, S.Q2(), 0), Con{Mg.Ent{2, B.Mask.of(0, 0, 19), S.Q2(), 0, 0}, Con{Mg.Ent{1, B.Mask.of(0, 0, 19), S.Q1(), 0, 0}, Nil{}}}, next(rows, names, C.Mk.next((St.st(M0x(rows, book, names, left, wk, sm)), 0), 19, 0, S.Q1(), 0), Con{Mg.Ent{1, B.Mask.of(0, 0, 19), S.Q1(), 0, 0}, Nil{}}, next(rows, names, (St.st(M0x(rows, book, names, left, wk, sm)), 0), Nil{}, Run{Nil{}, M0x(rows, book, names, left, wk, sm), 0, {==}, ok, St.May.yes{{==}}, pl, fd}, 19, 0, S.Q1(), 0, {==}, {==}, {==}, {==}, {==}), 19, 0, S.Q2(), 0, {==}, {==}, {==}, {==}, {==}), 24, 0, 3, 0, {==}, {==}, {==}, {==}, {==}), 24, 0, 2, S.Ref.leaf(24, 3), {==}, {==}, {==}, {==}, {==}), 24, 0, 1, S.Ref.leaf(24, 4), {==}, {==}, {==}, {==}, {==}), 13, 1, S.Lab.zero(), S.Lab.unit(), {==}, {==}, {==}, {==}, {==})
 

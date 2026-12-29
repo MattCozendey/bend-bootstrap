@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
@@ -67,12 +68,12 @@ def Older(-c: Ctx, -t: U32) -> Data:
 
 type World is Data:
   World{
-    book: Ar.Tree<S.Head>, bm: U32, defs: Ar.Tree<S.Def>, same: Ar.Tree<S.Same>, seen: Ar.Tree<U32>, log: Ar.Tree<U32>,
+    book: Lf.Leaf<S.Head>, bm: U32, defs: Lf.Leaf<S.Def>, same: Lf.Leaf<S.Same>, seen: Lf.Leaf<U32>, log: Lf.Leaf<U32>,
     logged: U32, turn: U32, mark: U32, top: U32, era: U32, open: Bool}
 
 type M is Data:
   M{
-    rows: Ar.Tree<S.Row>, heads: Ar.Tree<S.Head>, mask: U32, weak: Ar.Tree<S.Weak>, n: U32, g: U32, new: U32, left: U32, w: World}
+    rows: Lf.Leaf<S.Row>, heads: Lf.Leaf<S.Head>, mask: U32, weak: Lf.Leaf<S.Weak>, n: U32, g: U32, new: U32, left: U32, w: World}
 
 def wo(w: World) -> S.World:
   match w:
@@ -85,12 +86,12 @@ def st(m: M) -> S.St:
     case M{rows, heads, mask, weak, n, g, new, left, w}:
       S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, wo(w)}}
 
-def M.rows(m: M) -> Ar.Tree<S.Row>:
+def M.rows(m: M) -> Lf.Leaf<S.Row>:
   match m:
     case M{x, _, _, _, _, _, _, _, _}:
       x
 
-def M.heads(m: M) -> Ar.Tree<S.Head>:
+def M.heads(m: M) -> Lf.Leaf<S.Head>:
   match m:
     case M{_, x, _, _, _, _, _, _, _}:
       x
@@ -100,7 +101,7 @@ def M.mask(m: M) -> U32:
     case M{_, _, x, _, _, _, _, _, _}:
       x
 
-def M.weak(m: M) -> Ar.Tree<S.Weak>:
+def M.weak(m: M) -> Lf.Leaf<S.Weak>:
   match m:
     case M{_, _, _, x, _, _, _, _, _}:
       x
@@ -136,17 +137,17 @@ def M.fill(m: M, +room: U32) -> M:
     case M{rows, heads, mask, weak, +n, g, new, left, w}:
       M{rows, heads, mask, weak, n, g, new, Bool.pick(U32, U32.is_zero(left), 0, U32.sub(room, n)), w}
 
-def World.book(w: World) -> Ar.Tree<S.Head>:
+def World.book(w: World) -> Lf.Leaf<S.Head>:
   match w:
     case World{x, _, _, _, _, _, _, _, _, _, _, _}:
       x
 
-def World.defs(w: World) -> Ar.Tree<S.Def>:
+def World.defs(w: World) -> Lf.Leaf<S.Def>:
   match w:
     case World{_, _, x, _, _, _, _, _, _, _, _, _}:
       x
 
-def World.same(w: World) -> Ar.Tree<S.Same>:
+def World.same(w: World) -> Lf.Leaf<S.Same>:
   match w:
     case World{_, _, _, x, _, _, _, _, _, _, _, _}:
       x
@@ -252,7 +253,7 @@ def Stays(+i: U32, a: U32, b: U32, c: U32, next: U32) -> Bool:
   Bool.or(Mg.Ref.is_new(i), Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, next))))))
 
 # the row of the entry e, which comes after the rows of rest. R: what holds of those
-type Row.Ok<-k: Bool, -M: Nat, -e: Mg.Ent, -rest: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -R: Data> is Data:
+type Row.Ok<-k: Bool, -M: Nat, -e: Mg.Ent, -rest: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, -R: Data> is Data:
   Row.Ok{
     i: U32, m: U32, a: U32, b: U32, c: U32, next: U32, ee: {e == Mg.Ent{i, m, a, b, c} : Mg.Ent},
     ei: {i == Place(M, Mg.Ref.is_new(i), rest) : U32}, ea: {S.Ref.at(i) == U.U(PlaceN(M, Mg.Ref.is_new(i), rest)) : U32},
@@ -261,7 +262,7 @@ type Row.Ok<-k: Bool, -M: Nat, -e: Mg.Ent, -rest: Mg.Rows, -all: Mg.Rows, -rows:
 
 # the rows of the store hold the entries of w: those of a check one after the other from the place M on, the others
 # from the place 1 on; and each chain goes on to a row of all
-def Rows.Ok(-k: Bool, -M: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>) -> Data:
+def Rows.Ok(-k: Bool, -M: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>) -> Data:
   match w:
     case Nil{}:
       Unit
@@ -269,7 +270,7 @@ def Rows.Ok(-k: Bool, -M: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>)
       Row.Ok<k, M, e, rest, all, rows, Rows.Ok(k, M, rest, all, rows)>
 
 # the same with a copy of w, for the proofs that go over it: elsewhere w is erased
-type Rows.Held<-k: Bool, -M: Nat, -w: Mg.Rows, -rows: Ar.Tree<S.Row>> is Data:
+type Rows.Held<-k: Bool, -M: Nat, -w: Mg.Rows, -rows: Lf.Leaf<S.Row>> is Data:
   Rows.Held{v: Mg.Rows, e: {v == w : Mg.Rows}, ok: Rows.Ok(k, M, v, v, rows)}
 
 # What the tables hold. g: the stamp of now
@@ -334,15 +335,15 @@ type Facts<-ds: List<&2, Bk.Def>, -x: World> is Data:
   Facts.on{e: {Se.Sealed(ds) == ds : List<&2, Bk.Def>}}
 
 # the table of weak heads: 2^20 of this check, then 2^20 facts
-type Weaks<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: M, -a: Ar.Tree<S.Weak>> is Data:
+type Weaks<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: M, -a: Lf.Leaf<S.Weak>> is Data:
   Weaks{
-    xs: Ar.Tree<S.Weak>, ys: Ar.Tree<S.Weak>, e: {a == Ar.Node{xs, ys} : Ar.Tree<S.Weak>}, sx: {P.Size(S.Weak, xs) == 1048576 : U32}, sy: {P.Size(S.Weak, ys) == 1048576 : U32},
+    xs: Lf.Leaf<S.Weak>, ys: Lf.Leaf<S.Weak>, e: {a == Lf.Leaf.two{xs, ys} : Lf.Leaf<S.Weak>}, sx: {P.Size(S.Weak, xs) == 1048576 : U32}, sy: {P.Size(S.Weak, ys) == 1048576 : U32},
     near: Ar.All<S.Weak, h => WeakOk<N, ds, w, g, m, h>, xs>, far: Ar.All<S.Weak, h => FactW<N, ds, w, h>, ys>}
 
 # the table of comparisons: 2^19 of this check, then 2^19 facts; and which checks keep facts
 type Sames<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: M, -x: World> is Data:
   Sames{
-    xs: Ar.Tree<S.Same>, ys: Ar.Tree<S.Same>, e: {World.same(x) == Ar.Node{xs, ys} : Ar.Tree<S.Same>}, sx: {P.Size(S.Same, xs) == 524288 : U32}, sy: {P.Size(S.Same, ys) == 524288 : U32},
+    xs: Lf.Leaf<S.Same>, ys: Lf.Leaf<S.Same>, e: {World.same(x) == Lf.Leaf.two{xs, ys} : Lf.Leaf<S.Same>}, sx: {P.Size(S.Same, xs) == 524288 : U32}, sy: {P.Size(S.Same, ys) == 524288 : U32},
     near: Ar.All<S.Same, h => SameOk<N, ds, w, g, m, h>, xs>, far: Ar.All<S.Same, h => FactS<N, ds, w, h>, ys>, fo: Facts<ds, x>}
 
 # The defs
@@ -432,7 +433,7 @@ type DefOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: U32, -x: S.Def>
     op: {U32.is_eq(U32.and(f, 1), 1) == o : Bool}, ru: RuleOk<N, ds, Mg.Names.get(N, k), v, U32.shr(f)>}
 
 # the first n names
-def DefsOk(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Ar.Tree<S.Def>, n: Nat) -> Data:
+def DefsOk(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Lf.Leaf<S.Def>, n: Nat) -> Data:
   match n:
     case 0n:
       Unit
@@ -569,7 +570,7 @@ type Later<-w: Mg.Rows, -m: M, -w2: Mg.Rows, -m2: M> is Data:
     dd: Kept<U32.is_zero(M.left(m)), U32.is_zero(M.left(m2))>,
     em: {World.mark(M.w(m2)) == World.mark(M.w(m)) : U32},
     eo: {World.open(M.w(m2)) == World.open(M.w(m)) : Bool},
-    ed: {World.defs(M.w(m2)) == World.defs(M.w(m)) : Ar.Tree<S.Def>}}
+    ed: {World.defs(M.w(m2)) == World.defs(M.w(m)) : Lf.Leaf<S.Def>}}
 
 # a function gives the state and the number r: from the state m, the number stands for a term T of which P holds,
 # and Q too while there are steps
@@ -597,7 +598,7 @@ def view_go(+m: M, +t: U32) -> {S.Row.view(st(m), t) == S.View.of((Ar.arr(S.Row,
       {==}
 
 # the row of an entry: its parts are in the store
-type Held<-rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32> is Data:
+type Held<-rows: Lf.Leaf<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32> is Data:
   Held{next: U32, e: {P.At(S.Row, rows, i) == S.Row{m, a, b, c, next} : S.Row}}
 
 def ent_i(e: Mg.Ent) -> U32:
@@ -610,7 +611,7 @@ def ent_row(e: Mg.Ent, next: U32) -> S.Row:
     case Mg.Ent{_, m, a, b, c}:
       S.Row{m, a, b, c, next}
 
-def row_here(-k: Bool, -M: Nat, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, ok: Rows.Ok(k, M, Con{Mg.Ent{i, m, a, b, c}, t}, all, rows)) -> Held<rows, S.Ref.at(i), m, a, b, c>:
+def row_here(-k: Bool, -M: Nat, -t: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, ok: Rows.Ok(k, M, Con{Mg.Ent{i, m, a, b, c}, t}, all, rows)) -> Held<rows, S.Ref.at(i), m, a, b, c>:
   match ok:
     case Row.Ok{+i2, m2, a2, b2, c2, +next, +ee, ei, +ea, nz, at, op, bo, nx, r}:
       Held{next,
@@ -619,12 +620,12 @@ def row_here(-k: Bool, -M: Nat, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row
          %Equal.sym(U32, S.Ref.at(i2), U.U(PlaceN(M, Mg.Ref.is_new(i2), t)), ea) : {P.At(S.Row, rows, _) == S.Row{m2, a2, b2, c2, next} : S.Row};
          at)}
 
-def row_rest(-k: Bool, -M: Nat, -h: Mg.Ent, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, ok: Rows.Ok(k, M, Con{h, t}, all, rows)) -> Rows.Ok(k, M, t, all, rows):
+def row_rest(-k: Bool, -M: Nat, -h: Mg.Ent, -t: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, ok: Rows.Ok(k, M, Con{h, t}, all, rows)) -> Rows.Ok(k, M, t, all, rows):
   match ok:
     case Row.Ok{i, m, a, b, c, next, ee, ei, ea, nz, at, op, bo, nx, r}:
       r
 
-def row_held(-k: Bool, -M: Nat, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, in: Mg.In<w, Mg.Ent{i, m, a, b, c}>, ok: Rows.Ok(k, M, w, all, rows)) -> Held<rows, S.Ref.at(i), m, a, b, c>:
+def row_held(-k: Bool, -M: Nat, -w: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, in: Mg.In<w, Mg.Ent{i, m, a, b, c}>, ok: Rows.Ok(k, M, w, all, rows)) -> Held<rows, S.Ref.at(i), m, a, b, c>:
   match in:
     case Mg.In.here{t, eq}:
       row_here(k, M, t, all, rows, i, m, a, b, c, (%eq : Rows.Ok(k, M, _, all, rows); ok))
@@ -644,7 +645,7 @@ def row_view(+m: M, +t: U32, -mm: U32, -a: U32, -b: U32, -c: U32, h: Held<M.rows
       %Equal.sym(S.Row, P.At(S.Row, M.rows(m), S.Ref.at(t)), S.Row{mm, a, b, c, next}, e) : {S.View.of((Ar.arr(S.Row, M.rows(m)), _), M.left(m), S.Stay{Ar.arr(S.Head, M.heads(m)), M.mask(m), Ar.arr(S.Weak, M.weak(m)), M.n(m), M.g(m), M.new(m), wo(M.w(m))}) == S.View{st(m), mm, a, b, c} : S.View}
       view_st(m, mm, a, b, c)
 
-def rows_ok(-k: Bool, -M: Nat, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, h: Rows.Held<k, M, w, rows>) -> Rows.Ok(k, M, w, w, rows):
+def rows_ok(-k: Bool, -M: Nat, -w: Mg.Rows, -rows: Lf.Leaf<S.Row>, h: Rows.Held<k, M, w, rows>) -> Rows.Ok(k, M, w, w, rows):
   match h:
     case Rows.Held{v, e, ok}:
       %e : Rows.Ok(k, M, _, _, rows)

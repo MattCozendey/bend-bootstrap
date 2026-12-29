@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -113,7 +114,7 @@ def Ruled(x: S.Def, F: U32) -> S.Def:
     case S.Def{i, t, b, f}:
       S.Def{i, t, b, With.rule(F, f)}
 
-def Tab(ok: Bool, +t: Ar.Tree<S.Def>, k: U32, x: S.Def, F: U32) -> Ar.Tree<S.Def>:
+def Tab(ok: Bool, +t: Lf.Leaf<S.Def>, k: U32, x: S.Def, F: U32) -> Lf.Leaf<S.Def>:
   match ok:
     case True{}:
       P.With(S.Def, t, k, Ruled(x, F))
@@ -128,7 +129,7 @@ def Goes(ok: Bool, x: S.Def, F: U32) -> Bool:
     case False{} _:
       False{}
 
-def put_is(ok: Bool, +t: Ar.Tree<S.Def>, +k: U32, x: S.Def, +F: U32) -> {Kn.Rule.put(ok, Ar.arr(S.Def, t), k, x, F) == Kn.Rule{Ar.arr(S.Def, Tab(ok, t, k, x, F)), Goes(ok, x, F)} : Kn.Rule}:
+def put_is(ok: Bool, +t: Lf.Leaf<S.Def>, +k: U32, x: S.Def, +F: U32) -> {Kn.Rule.put(ok, Ar.arr(S.Def, t), k, x, F) == Kn.Rule{Ar.arr(S.Def, Tab(ok, t, k, x, F)), Goes(ok, x, F)} : Kn.Rule}:
   match ok x:
     case True{} S.Def{+i, +a, +b, +f}:
       Equal.cong(Array<S.Def>, Kn.Rule, z => Kn.Rule{z, Bool.or(U32.is_zero(F), U32.is_zero(U32.and(f, 1)))}, Array.set(S.Def, Ar.arr(S.Def, t), k, S.Def{i, a, b, With.rule(F, f)}), Ar.arr(S.Def, P.With(S.Def, t, k, S.Def{i, a, b, With.rule(F, f)})), P.set_is(S.Def, t, k, S.Def{i, a, b, With.rule(F, f)}))
@@ -138,11 +139,11 @@ def put_is(ok: Bool, +t: Ar.Tree<S.Def>, +k: U32, x: S.Def, +F: U32) -> {Kn.Rule
 def Same(ok: Bool, x: S.Def, body: U32) -> Bool:
   Bool.and(ok, Kn.Def.has(x, body))
 
-def of_is(+t: Ar.Tree<S.Def>, +ok: Bool, +k: U32, +body: U32, +F: U32) -> {Kn.Rule.of(Ar.arr(S.Def, t), ok, k, body, F) == Kn.Rule{Ar.arr(S.Def, Tab(Same(ok, P.At(S.Def, t, k), body), t, k, P.At(S.Def, t, k), F)), Goes(Same(ok, P.At(S.Def, t, k), body), P.At(S.Def, t, k), F)} : Kn.Rule}:
+def of_is(+t: Lf.Leaf<S.Def>, +ok: Bool, +k: U32, +body: U32, +F: U32) -> {Kn.Rule.of(Ar.arr(S.Def, t), ok, k, body, F) == Kn.Rule{Ar.arr(S.Def, Tab(Same(ok, P.At(S.Def, t, k), body), t, k, P.At(S.Def, t, k), F)), Goes(Same(ok, P.At(S.Def, t, k), body), P.At(S.Def, t, k), F)} : Kn.Rule}:
   %Equal.sym(Array<S.Def> & S.Def, Array.get(S.Def, Ar.arr(S.Def, t), k), (Ar.arr(S.Def, t), P.At(S.Def, t, k)), P.get_is(S.Def, t, k)) : {Kn.Rule.at(_, ok, k, body, F) == Kn.Rule{Ar.arr(S.Def, Tab(Same(ok, P.At(S.Def, t, k), body), t, k, P.At(S.Def, t, k), F)), Goes(Same(ok, P.At(S.Def, t, k), body), P.At(S.Def, t, k), F)} : Kn.Rule}
   put_is(Same(ok, P.At(S.Def, t, k), body), t, k, P.At(S.Def, t, k), F)
 
-def look_is(+t: Ar.Tree<S.Def>, +ok: Bool, +k: U32, +body: U32) -> {Kn.Rule.look(Kn.Rule{Ar.arr(S.Def, t), ok}, k, body) == Kn.Rule{Ar.arr(S.Def, t), Same(ok, P.At(S.Def, t, k), body)} : Kn.Rule}:
+def look_is(+t: Lf.Leaf<S.Def>, +ok: Bool, +k: U32, +body: U32) -> {Kn.Rule.look(Kn.Rule{Ar.arr(S.Def, t), ok}, k, body) == Kn.Rule{Ar.arr(S.Def, t), Same(ok, P.At(S.Def, t, k), body)} : Kn.Rule}:
   %Equal.sym(Array<S.Def> & S.Def, Array.get(S.Def, Ar.arr(S.Def, t), k), (Ar.arr(S.Def, t), P.At(S.Def, t, k)), P.get_is(S.Def, t, k)) : {Kn.Rule.look.at(_, ok, body) == Kn.Rule{Ar.arr(S.Def, t), Same(ok, P.At(S.Def, t, k), body)} : Kn.Rule}
   {==}
 
@@ -178,7 +179,7 @@ type RuledIs<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: U32, -x: S.De
   RuledIs{d: St.DefOk<N, ds, w, k, x>, b: When<g, BodyIs<ds, Mg.Names.get(N, k), KT, F>>}
 
 def ruled(
-  +N: Mg.Names, +uc: St.Uncut(N), -ds: List<&2, Bk.Def>, -w: Mg.Rows, -q: Bool, -rows: Ar.Tree<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term, +F: U32, +fg: Flags<F>,
+  +N: Mg.Names, +uc: St.Uncut(N), -ds: List<&2, Bk.Def>, -w: Mg.Rows, -q: Bool, -rows: Lf.Leaf<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term, +F: U32, +fg: Flags<F>,
   pb: Mg.Is<N, w, body, KT>, ru: St.RuleOk<N, ds, Mg.Names.get(N, k), KT, F>, pl: {Rr.Def.rule(x) == 0 : U32}, +h: {Kn.Def.has(x, body) == True{} : Bool}, o: St.DefOk<N, ds, w, k, x>
 ) -> RuledIs<N, ds, w, k, Ruled(x, F), KT, F, Goes(True{}, x, F)>:
   match o:
@@ -204,7 +205,7 @@ def ruled(
 
 # the def has the body that a rule looks at, and keeps its own rule
 def body_is(
-  +N: Mg.Names, +uc: St.Uncut(N), -ds: List<&2, Bk.Def>, -w: Mg.Rows, -q: Bool, -rows: Ar.Tree<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term,
+  +N: Mg.Names, +uc: St.Uncut(N), -ds: List<&2, Bk.Def>, -w: Mg.Rows, -q: Bool, -rows: Lf.Leaf<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term,
   pb: Mg.Is<N, w, body, KT>, +h: {Kn.Def.has(x, body) == True{} : Bool}, o: St.DefOk<N, ds, w, k, x>
 ) -> BodyIs<ds, Mg.Names.get(N, k), KT, 0>:
   match o:
@@ -224,7 +225,7 @@ def body_is(
 # -------------------
 
 # the defs of these names have no rule yet
-def Pend(+t: Ar.Tree<S.Def>, js: List<&2, Nat>) -> Data:
+def Pend(+t: Lf.Leaf<S.Def>, js: List<&2, Nat>) -> Data:
   match js:
     case Nil{}:
       Unit
@@ -245,7 +246,7 @@ def not_t(a: Bool, h: {Bool.not(a) == True{} : Bool}) -> {a == False{} : Bool}:
     case True{}:
       K.ff({True{} == False{} : Bool}, h)
 
-def pend_put(js: List<&2, Nat>, +t: Ar.Tree<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, +h26: {Nat.is_le(26n, P.Pow(dn)) == True{} : Bool}, +k: Nat, +hk: {Nat.is_lt(k, P.Pow(dn)) == True{} : Bool}, +x: S.Def,
+def pend_put(js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, +h26: {Nat.is_le(26n, P.Pow(dn)) == True{} : Bool}, +k: Nat, +hk: {Nat.is_lt(k, P.Pow(dn)) == True{} : Bool}, +x: S.Def,
   +c: {Clear(k, js) == True{} : Bool}, p: Pend(t, js)) -> Pend(P.With(S.Def, t, U.U(k), x), js):
   match js p:
     case Nil{} _:
@@ -258,11 +259,11 @@ def pend_put(js: List<&2, Nat>, +t: Ar.Tree<S.Def>, +dn: Nat, +fd: P.Full(S.Def,
         pend_put(rest, t, dn, fd, hf, h26, k, hk, x, Mk.and_r(Bool.and(Bool.not(Nat.is_eq(k, j)), Nat.is_lt(j, 26n)), Clear(k, rest), c), r)}
 
 type Stage<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat, -js: List<&2, Nat>, -r: Kn.Rule, -Z: Data> is Data:
-  Stage{t: Ar.Tree<S.Def>, ok: Bool, e: {r == Kn.Rule{Ar.arr(S.Def, t), ok} : Kn.Rule}, fd: P.Full(S.Def, dn, t), de: St.DefsOk(N, ds, w, t, P.Pow(dn)), pe: Pend(t, js), z: When<ok, Z>}
+  Stage{t: Lf.Leaf<S.Def>, ok: Bool, e: {r == Kn.Rule{Ar.arr(S.Def, t), ok} : Kn.Rule}, fd: P.Full(S.Def, dn, t), de: St.DefsOk(N, ds, w, t, P.Pow(dn)), pe: Pend(t, js), z: When<ok, Z>}
 
 # what all steps know
 type Facts<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat> is Data:
-  Facts{q: Bool, -rows: Ar.Tree<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, h26: {Nat.is_le(26n, P.Pow(dn)) == True{} : Bool}, uc: St.Uncut(N)}
+  Facts{q: Bool, -rows: Lf.Leaf<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, h26: {Nat.is_le(26n, P.Pow(dn)) == True{} : Bool}, uc: St.Uncut(N)}
 
 def with_z(-g: Bool, -Z: Data, -B: Data, z: Z, b: When<g, B>) -> When<g, Ar.Both<Z, B>>:
   match b:
@@ -272,7 +273,7 @@ def with_z(-g: Bool, -Z: Data, -B: Data, z: Z, b: When<g, B>) -> When<g, Ar.Both
       When.yes{Ar.Both{z, b}}
 
 def staged.yes(
-  +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, +hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, +h26: {Nat.is_le(26n, P.Pow(dn)) == True{} : Bool}, js: List<&2, Nat>, +t: Ar.Tree<S.Def>, +fd: P.Full(S.Def, dn, t), de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
+  +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, +hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, +h26: {Nat.is_le(26n, P.Pow(dn)) == True{} : Bool}, js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +fd: P.Full(S.Def, dn, t), de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
   +k: Nat, +kp: {Nat.is_lt(k, P.Pow(dn)) == True{} : Bool}, cl: {Clear(k, js) == True{} : Bool}, pe: Pend(t, js), -KT: Bk.Term, +F: U32, +g: Bool, d: RuledIs<N, ds, w, U.U(k), Ruled(P.At(S.Def, t, U.U(k)), F), KT, F, g>, -Z: Data, z: Z
 ) -> Stage<N, ds, w, dn, js, Kn.Rule{Ar.arr(S.Def, Tab(True{}, t, U.U(k), P.At(S.Def, t, U.U(k)), F)), g}, Ar.Both<Z, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, F>>>:
   match d:
@@ -289,7 +290,7 @@ def is_yes(-ok: Bool, -Z: Data, z: When<ok, Z>, h: {ok == True{} : Bool}) -> Z:
       z
 
 def staged(
-  c: Bool, +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Ar.Tree<S.Def>, +ok: Bool, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
+  c: Bool, +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +ok: Bool, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
   +k: Nat, +hk: {Nat.is_lt(k, 26n) == True{} : Bool}, +cl: {Clear(k, js) == True{} : Bool}, +pl: {Rr.Def.rule(P.At(S.Def, t, U.U(k))) == 0 : U32}, pe: Pend(t, js),
   +body: U32, -KT: Bk.Term, +F: U32, fg: Flags<F>, pb: Mg.Is<N, w, body, KT>, -Z: Data, +z0: When<ok, Z>, ru: Z -> St.RuleOk<N, ds, Mg.Names.get(N, U.U(k)), KT, F>,
   +ec: {Same(ok, P.At(S.Def, t, U.U(k)), body) == c : Bool}
@@ -305,7 +306,7 @@ def staged(
         ruled(N, uc, ds, w, q, rows, M, rk, U.U(k), P.At(S.Def, t, U.U(k)), body, KT, F, fg, pb, ru(y), pl, hh, Tp.defs_at(N, ds, w, t, P.Pow(dn), k, kp, de)), Z, y)
 
 def step(
-  +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Ar.Tree<S.Def>, +ok: Bool, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
+  +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +ok: Bool, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
   +k: Nat, +hk: {Nat.is_lt(k, 26n) == True{} : Bool}, +cl: {Clear(k, js) == True{} : Bool}, pe: Pend(t, Con{k, js}),
   +body: U32, -KT: Bk.Term, +F: U32, fg: Flags<F>, pb: Mg.Is<N, w, body, KT>, -Z: Data, +z0: When<ok, Z>, ru: Z -> St.RuleOk<N, ds, Mg.Names.get(N, U.U(k)), KT, F>
 ) -> Stage<N, ds, w, dn, js, Kn.Rule.of(Ar.arr(S.Def, t), ok, U.U(k), body, F), Ar.Both<Z, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, F>>>:
@@ -336,7 +337,7 @@ def after(
       step(N, ds, w, dn, fa, js, t, ok, fd, de, k, hk, cl, pe, body, KT, F, fg, pb, Z, z, ru)
 
 def looked(
-  c: Bool, +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Ar.Tree<S.Def>, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)), pe: Pend(t, js),
+  c: Bool, +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)), pe: Pend(t, js),
   +k: Nat, +hk: {Nat.is_lt(k, 26n) == True{} : Bool}, +body: U32, -KT: Bk.Term, pb: Mg.Is<N, w, body, KT>, +ec: {Same(True{}, P.At(S.Def, t, U.U(k)), body) == c : Bool}
 ) -> Stage<N, ds, w, dn, js, Kn.Rule{Ar.arr(S.Def, t), c}, Ar.Both<Unit, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, 0>>>:
   match c fa:
@@ -358,7 +359,7 @@ def look(
       looked(Same(True{}, P.At(S.Def, t, U.U(k)), body), N, ds, w, dn, fa, js, t, fd, de, pe, k, hk, body, KT, pb, {==})
 
 type Tabled<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat, -a: Array<S.Def>> is Data:
-  Tabled{t: Ar.Tree<S.Def>, e: {a == Ar.arr(S.Def, t) : Array<S.Def>}, fd: P.Full(S.Def, dn, t), de: St.DefsOk(N, ds, w, t, P.Pow(dn))}
+  Tabled{t: Lf.Leaf<S.Def>, e: {a == Ar.arr(S.Def, t) : Array<S.Def>}, fd: P.Full(S.Def, dn, t), de: St.DefsOk(N, ds, w, t, P.Pow(dn))}
 
 def last(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat, -r: Kn.Rule, -Z: Data, st: Stage<N, ds, w, dn, Nil{}, r, Z>) -> Tabled<N, ds, w, dn, Kn.Rule.defs(r)>:
   match st:
@@ -432,7 +433,7 @@ def dm_of(-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, ek: {k == Mg.Names.g
       dm_rule(N, ds, k, ek, k1, e1, b1)
 
 def rules(
-  +N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, +fa: Facts<N, ds, w, dn>, +t: Ar.Tree<S.Def>, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
+  +N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, +fa: Facts<N, ds, w, dn>, +t: Lf.Leaf<S.Def>, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
   +pl: Ar.All<S.Def, y => {Rr.Def.rule(y) == 0 : U32}, t>, +add: U32, +double: U32, +cmp: U32, +sub: U32, +mul: U32, +nat: U32, +inc: U32, +word: U32, +zero: U32, +wzero: U32, +wnat: U32, +go: U32, +dm: U32,
   p1: Mg.Is<N, w, add, Kt.Kt.add()>, p2: Mg.Is<N, w, double, Kt.Kt.double()>, p3: Mg.Is<N, w, cmp, Kt.Kt.cmp()>, p4: Mg.Is<N, w, sub, Kt.Kt.sub()>, p5: Mg.Is<N, w, mul, Kt.Kt.mul()>,
   p6: Mg.Is<N, w, nat, Kt.Kt.nat()>, p7: Mg.Is<N, w, inc, Kt.Kt.inc()>, +p8: Mg.Is<N, w, word, Kt.Kt.step()>, p9: Mg.Is<N, w, zero, Kt.Kt.u32(0n)>,
