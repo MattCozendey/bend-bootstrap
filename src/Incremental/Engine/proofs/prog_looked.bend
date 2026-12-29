@@ -19,7 +19,7 @@ import ../../../Targets/Wasm/Link/proofs/num_mem.bend as Me
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
 import ./prog_one.bend as Po
-import ./prog_names.bend as Pn
+import ../../../Shared/proofs/bools.bend as Pn
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/shared/walk.bend as Wk

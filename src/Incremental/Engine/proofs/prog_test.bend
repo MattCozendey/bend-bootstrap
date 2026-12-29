@@ -24,7 +24,7 @@ import ./ops.bend as Op
 import ./turns.bend as Tn
 import ./laws.bend as La
 import ./prog_one.bend as Po
-import ./prog_names.bend as Pn
+import ../../../Shared/proofs/bools.bend as Pn
 import ./prog_looked.bend as Pl
 import ./prog_held.bend as H
 import ../../../Targets/Wasm/Build/impl.bend as Bui

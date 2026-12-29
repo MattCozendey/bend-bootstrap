@@ -30,6 +30,7 @@ import ./turns.bend as Tn
 import ./laws.bend as La
 import ./tab_laws.bend as Tl
 import ./prog_one.bend as Po
+import ../../../Shared/proofs/bools.bend as Bo
 import ./prog_names.bend as Pn
 import ./prog_looked.bend as Pl
 import ../../../Targets/Wasm/Build/impl.bend as Bui
@@ -436,7 +437,7 @@ def uses.at(js: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +us: Tn.Users(), +j: 
       K.ff(T(En.Names.has(En.Home.users(j, us), k)), e)
     case Con{+i, +rest}:
       (a, b) = u
-      Pn.or.case(En.Home.is_eq(i, j), En.Homes.are_in(rest, j), T(En.Names.has(En.Home.users(j, us), k)), e, x => (%Po.home.eq(i, j, x) : T(En.Names.has(En.Home.users(_, us), k)); a), x => uses.at(rest, k, us, j, b, x))
+      Bo.or.case(En.Home.is_eq(i, j), En.Homes.are_in(rest, j), T(En.Names.has(En.Home.users(j, us), k)), e, x => (%Po.home.eq(i, j, x) : T(En.Names.has(En.Home.users(_, us), k)); a), x => uses.at(rest, k, us, j, b, x))
 
 # FACT: a home that names j is among the homes of the users of j
 def user(+c: Cx, i: Nt.Home, +o: Ob.Obj, +e: {En.Engine.object(i, New(c)) == Some{o} : G.Obj()}, +j: Nt.Home, in: T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), j))) -> T(En.Homes.are_in(En.Names.homes(En.Home.users(j, En.Engine.users(New(c))), Nil{}), i)):
@@ -549,7 +550,7 @@ def fits.if(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p:
 
 # a home that i names, when i was not looked at
 def fits(+c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Hm.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +q: Quiet(i, o, Last(c), Old(c)), +j: Nt.Home, +in: T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), j))) -> T(Pl.Fits(j, Hs(c), En.Engine.defs(New(c)))):
-  Pn.or.case(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Was(c)), En.Home.is_free(j, En.Engine.defs(Old(c))), T(Pl.Fits(j, Hs(c), En.Engine.defs(New(c)))), Pl.there.at(Ob.Obj.homes(o, Nil{}), Was(c), En.Engine.defs(Old(c)), j, quiet.there(i, o, Last(c), Old(c), q), in),
+  Bo.or.case(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Was(c)), En.Home.is_free(j, En.Engine.defs(Old(c))), T(Pl.Fits(j, Hs(c), En.Engine.defs(New(c)))), Pl.there.at(Ob.Obj.homes(o, Nil{}), Was(c), En.Engine.defs(Old(c)), j, quiet.there(i, o, Last(c), Old(c), q), in),
     x => fits.if(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), c, i, g, o, r, p, e, j, in, x, {==}), x => Po.in.r(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), En.Home.is_free(j, En.Engine.defs(New(c))), free.now(c, j, g, x)))
 
 # js are homes of ls
