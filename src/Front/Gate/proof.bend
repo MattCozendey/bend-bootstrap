@@ -1,6 +1,10 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Wasm/impl.bend as C
+import ../../Compiler/Spirv/impl.bend as Cs
+import ../../Compiler/Spirv/Link/impl.bend as Slk
+import ../../Compiler/Spirv/Build/impl.bend as Sb
+import ../../Compiler/Spirv/proofs/build.bend as Sbu
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Facts/proofs/groups.bend as Gr
@@ -166,3 +170,67 @@ def of.seals(w: G.Written, +ds: List<&2, Bk.Def>, +m: Bs(), e: {G.Module.of(w, T
 
 def Law.Module.Seals() -> S.Law.Module.Seals():
   write => files => +m => e => no => +ds => ew => of.seals(write(files), ds, m, e, no, ew)
+
+# SPIR-V
+# ------
+
+# the gate gives the SPIR-V program of the bytes that it does not write
+def spirv.build.same(+ds: List<&2, Bk.Def>) -> {G.Spirv.build(ds) == Cs.Compiler.compile(Wr.Write.book(ds)) : Bs()}:
+  +p = Wr.Write.book(ds)
+  +n = Cs.Compiler.fuel()
+  %Sbu.form.build(n, p) : {G.Spirv.build(ds) == _ : Bs()}
+  %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds}, Wp.read_write(ds)) : {G.Spirv.build(ds) == Sb.Bytes.build.of(Slk.Box{}, Bd.Own{}, Bd.Bytes.are_few(p, 0), n, _) : Bs()}
+  %Sz.is_under_right(ds) : {G.Spirv.build(ds) == Sb.Bytes.build.of(Slk.Box{}, Bd.Own{}, _, n, Some{ds}) : Bs()}
+  {==}
+
+def SpirvWhole(w: G.Written, m: Bs()) -> Type:
+  Sigma<Bs(), p => Sigma<List<&2, Bk.Def>, ds => Sigma<List<&2, Bs()>, js => {w == G.Written.book{ds} : G.Written} &
+    D.Defs.Good(S.Defs.without(ds, js), 0n, S.Defs.without(ds, js)) & La.Defs.Distinct(S.Defs.without(ds, js)) & {S.Defs.miss(S.Defs.without(ds, js), js) == True{} : Bool} &
+    {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool} & {Bk.Book.read(p) == Some{S.Defs.without(ds, js)} : Maybe<List<&2, Bk.Def>>} & {m == Cs.Compiler.compile(p) : Bs()}>>>
+
+def spirv.gave.of(+m: Bs(), +ds: List<&2, Bk.Def>, +q: List<&2, Bk.Def>, +js: List<&2, Bs()>, g: Gr.Good(q), x: {S.Defs.miss(q, js) == True{} : Bool}, y: {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool},
+  +z: {q == S.Defs.without(ds, js) : List<&2, Bk.Def>}, e: {G.Spirv.build(q) == m : Bs()}) -> SpirvWhole(G.Written.book{ds}, m):
+  (a, b) = g
+  +p = Wr.Write.book(q)
+  (p, (ds, (js, ({==}, ((%z : D.Defs.Good(_, 0n, _); a), ((%z : La.Defs.Distinct(_); b), ((%z : {S.Defs.miss(_, js) == True{} : Bool}; x), (y, ((%z : {Bk.Book.read(p) == Some{_} : Maybe<List<&2, Bk.Def>>}; Wp.read_write(q)),
+    (%e : {_ == Cs.Compiler.compile(p) : Bs()}; spirv.build.same(q)))))))))))
+
+def spirv.gave(+m: Bs(), +ds: List<&2, Bk.Def>, +q: List<&2, Bk.Def>, g: Gr.Good(q), w: Pp.Part(ds, q), e: {G.Spirv.build(q) == m : Bs()}) -> SpirvWhole(G.Written.book{ds}, m):
+  match w:
+    case (+js, (x, (y, z))):
+      spirv.gave.of(m, ds, q, js, g, x, y, z, e)
+
+def spirv.if.good(js: A.Names(), +ds: List<&2, Bk.Def>, +m: Bs(), i: {A.Book.left(P.Book.part(ds)) == js : A.Names()}, e: {G.Spirv.if(js, P.Book.part(ds)) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> SpirvWhole(G.Written.book{ds}, m):
+  match js:
+    case Nil{}:
+      spirv.gave(m, ds, P.Book.part(ds), As.book.good(P.Book.part(ds), i), Pp.part_right(ds), e)
+    case Con{+k, _}:
+      error.no(SpirvWhole(G.Written.book{ds}, m), X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds")), m, e, no)
+
+def spirv.fast.good(ok: Bool, +ds: List<&2, Bk.Def>, +m: Bs(), +t: Nm.Trie<Bk.Def>,
+  et: {t == Bd.Defs.of(P.Book.part(ds)) : Nm.Trie<Bk.Def>},
+  +eo: {Fa.Book.fast(Bd.Known.work(t), P.Book.part(ds)) == ok : Bool},
+  e: {G.Spirv.fast(ok, P.Book.part(ds), t) == m : Bs()},
+  no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> SpirvWhole(G.Written.book{ds}, m):
+  match ok:
+    case True{}:
+      +q = P.Book.part(ds)
+      spirv.gave(m, ds, q, Fst.fast_good(Bd.Known.work(t), q, eo), Pp.part_right(ds),
+        Equal.trans(Bs(), G.Spirv.build(q), G.Spirv.build.in(q, t, True{}), m,
+          Equal.sym(Bs(), G.Spirv.build.in(q, t, True{}), G.Spirv.build(q), Fst.fast_spirv_build(q, t, et, eo)), e))
+    case False{}:
+      spirv.if.good(A.Book.left(P.Book.part(ds)), ds, m, {==}, e, no)
+
+def spirv.of.good(w: G.Written, +m: Bs(), e: {G.Spirv.of(w) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> SpirvWhole(w, m):
+  match w:
+    case G.Written.book{+ds}:
+      +q = P.Book.part(ds)
+      +t = Bd.Defs.of(q)
+      spirv.fast.good(Fa.Book.fast(Bd.Known.work(t), q), ds, m, t, {==}, {==}, e, no)
+    case G.Written.refused{+why}:
+      error.no(SpirvWhole(G.Written.refused{why}, m), why, m, e, no)
+    case G.Written.short{+bs}:
+      error.no(SpirvWhole(G.Written.short{bs}, m), X.Bytes.of("a book that the solver can judge"), m, e, no)
+
+def S.a_spirv_comes_from_a_good_part(write, files, m, e, no):
+  spirv.of.good(write(files), m, e, no)

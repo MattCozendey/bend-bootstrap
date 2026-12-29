@@ -7,6 +7,9 @@ import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Compiler/Wasm/impl.bend as C
+import ../../../Compiler/Spirv/impl.bend as Cs
+import ../../../Compiler/Spirv/Link/impl.bend as Slk
+import ../../../Compiler/Spirv/Build/impl.bend as Sb
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Build/impl.bend as Bd
@@ -89,6 +92,22 @@ def build_in_eq(+o: Bd.Own, few: Bool, +n: Nat, +ds: Defs(), +t: Nm.Trie<Bk.Def>
 def fast_build(+ds: Defs(), +t: Nm.Trie<Bk.Def>, et: {t == Bd.Defs.of(ds) : Nm.Trie<Bk.Def>}, h: {Fa.Book.fast(Bd.Known.work(t), ds) == True{} : Bool}) ->
   {G.Module.build.in(ds, t, True{}) == G.Module.build(ds) : Bs()}:
   build_in_eq(Bd.Own{}, Z.Size.is_under(ds, 67108864), C.Compiler.fuel(), ds, t, et, fast_found_whole(Bd.Known.work(t), ds, h))
+
+def spirv_build_in_eq(+b: Slk.Box, +o: Bd.Own, few: Bool, +n: Nat, +ds: Defs(), +t: Nm.Trie<Bk.Def>, +et: {t == Bd.Defs.of(ds) : Nm.Trie<Bk.Def>},
+  hf: {F.Book.is_found_whole(Bd.Known.work(t), ds) == True{} : Bool}) ->
+  {Sb.Bytes.build.in(b, o, few, n, ds, t, True{}) == Sb.Bytes.build.of(b, o, few, n, Some{ds}) : Bs()}:
+  match few:
+    case False{}:
+      {==}
+    case True{}:
+      +hf2 = {(%et : {F.Book.is_found_whole(Bd.Known.work(_), ds) == True{} : Bool}; hf) : {F.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds) == True{} : Bool}}
+      %Equal.sym(Nm.Trie<Bk.Def>, t, Bd.Defs.of(ds), et) : {Sb.Book.build.of(b, o, _, Bd.Known.of.with(n, ds, _, True{})) == Sb.Book.build(b, o, n, ds) : Bs()}
+      %hf2 : {Sb.Book.build.of(b, o, Bd.Defs.of(ds), Bd.Known.of.with(n, ds, Bd.Defs.of(ds), _)) == Sb.Book.build(b, o, n, ds) : Bs()}
+      {==}
+
+def fast_spirv_build(+ds: Defs(), +t: Nm.Trie<Bk.Def>, et: {t == Bd.Defs.of(ds) : Nm.Trie<Bk.Def>}, h: {Fa.Book.fast(Bd.Known.work(t), ds) == True{} : Bool}) ->
+  {G.Spirv.build.in(ds, t, True{}) == G.Spirv.build(ds) : Bs()}:
+  spirv_build_in_eq(Slk.Box{}, Bd.Own{}, Z.Size.is_under(ds, 67108864), Cs.Compiler.fuel(), ds, t, et, fast_found_whole(Bd.Known.work(t), ds, h))
 
 # 2. Unpacking Fa.Book.fast
 # -------------------------

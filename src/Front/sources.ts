@@ -74,6 +74,6 @@ export const getSources = (command: Command, file: string): Buffer => {
   const laws = join(dirname(entry), "LAWS.bend");
   // the rule of bend for a proof beside its laws
   if (basename(entry) === "PROOF.bend" && existsSync(laws) && !sources.has(getPosixPath(laws))) throw Error("PROOF.bend must import ./LAWS.bend");
-  const files = command === "M" ? [...sources, ...getHostSources(sources)] : [...sources];
+  const files = command === "M" || command === "S" ? [...sources, ...getHostSources(sources)] : [...sources];
   return Buffer.concat([Buffer.from(command), ...files.flatMap(([name, text]) => [getPart(Buffer.from(name)), getPart(text)])]);
 };

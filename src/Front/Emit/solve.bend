@@ -7,6 +7,7 @@ import ../../Solver/Core/impl.bend as So
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ./kernel.bend as Kr
+import ./pack.bend as Pk
 
 # Types from the solver
 # =====================
@@ -20,7 +21,7 @@ import ./kernel.bend as Kr
 
 # a def of the kernel. It has no body yet while it goes out. o: it never unfolds
 type Dfn is Data:
-  Dfn{A: Kr.Ker, v: Maybe<&2, Kr.Ker>, o: Bool}
+  Dfn{A: Pk.Ker(), v: Maybe<&2, Pk.Ker()>, o: Bool}
 
 # what a name of the kernel stands for in the source
 type Own is Data:
@@ -44,6 +45,11 @@ type Ses is Type:
 
 def Ses.first() -> Ses:
   Ses{T.Tip{}, T.Tip{}, Open.no{}}
+
+def Ses.drop_defs(v: Ses) -> Ses:
+  match v:
+    case Ses{_, os, _}:
+      Ses{T.Tip{}, os, Open.no{}}
 
 # the store has nothing of the def k any more: it goes in again when a question reads it
 def Open.forget(b: Open, k: U32) -> Open:
@@ -192,10 +198,10 @@ def Ker.put(t: Kr.Ker, +e: T.Tab<U32>, +d: U32, b: Bld) -> Bld & U32:
 # Defs
 # ----
 
-def Body.put(v: Maybe<&2, Kr.Ker>, b: Bld) -> Bld & U32:
+def Body.put(v: Maybe<&2, Pk.Ker()>, b: Bld) -> Bld & U32:
   match v:
     case Some{v}:
-      Ker.put(v, T.Tip{}, 0, b)
+      Ker.put(Pk.Ker.unpack(v), T.Tip{}, 0, b)
     case None{}:
       (b, S.EFQ())
 
@@ -205,8 +211,8 @@ def St.def(s: S.St, k: U32, A: U32, v: U32, o: Bool) -> S.St & U32:
 def Dfn.put(k: U32, d: Dfn, b: Bld) -> Bld:
   match d:
     case Dfn{A, +v, o}:
-      Bld.b(Bld.then(Bld.name(b, k), i => b => Bld.then(Ker.put(A, T.Tip{}, 0, b), A => b => Bld.then(Body.put(v, b),
-        w => b => Bld.mk(b, s => St.def(s, i, A, w, Bool.or(o, Maybe.is_none(&2, Kr.Ker, v))))))))
+      Bld.b(Bld.then(Bld.name(b, k), i => b => Bld.then(Ker.put(Pk.Ker.unpack(A), T.Tip{}, 0, b), A => b => Bld.then(Body.put(v, b),
+        w => b => Bld.mk(b, s => St.def(s, i, A, w, Bool.or(o, Maybe.is_none(&2, Pk.Ker(), v))))))))
 
 # From a term of the store
 # ------------------------

@@ -7,6 +7,7 @@ import ../Eval/key.bend as K
 import ./state.bend as S
 import ./data.bend as C
 import ./kernel.bend as Kr
+import ./pack.bend as Pk
 import ./solve.bend as Q
 
 # Items
@@ -94,22 +95,22 @@ def Name.fresh_tt(k: U32, t: X.Bytes) -> S.C(U32):
 # Out
 # ---
 
-def Em.push(m: S.Em, d: Kr.Def) -> S.Em:
+def Em.push(m: S.Em, d: Pk.Def) -> S.Em:
   match m:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
       S.Em{Con{d, out}, nm, seen, todo, taken, gs, st, grew, cs, fin}
 
 # the def n goes out. o: the kernel never unfolds it
 def Out.def(+n: U32, A: Kr.Ker, v: Kr.Ker, +o: Bool) -> S.C(Unit):
-  +A = Kr.Ker.done(A)
-  +v = Kr.Ker.done(v)
+  +pA = Pk.Ker.pack(A)
+  +pv = Pk.Ker.pack(v)
   do S.C<Unit>:
-    S.C.ses(q => Q.Ses.def(n, Q.Dfn{A, Some{v}, o}, q))
-    S.C.step(+s => S.St.with_em(s, Em.push(S.St.em(s), Kr.Def{n, A, v, o})))
+    S.C.ses(q => Q.Ses.def(n, Q.Dfn{pA, Some{pv}, o}, q))
+    S.C.step(+s => S.St.with_em(s, Em.push(S.St.em(s), Pk.Def{n, pA, pv, o})))
 
 # the def n, of the type A, is going out
 def Out.going(n: U32, A: Kr.Ker) -> S.C(Unit):
-  S.C.ses(v => Q.Ses.def(n, Q.Dfn{Kr.Ker.done(A), None{}, True{}}, v))
+  S.C.ses(v => Q.Ses.def(n, Q.Dfn{Pk.Ker.pack(A), None{}, True{}}, v))
 
 # Keys
 # ----

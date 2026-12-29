@@ -4,6 +4,7 @@
 # main takes the source files of a program (Front/Load/impl.bend says how) after one byte, the command:
 #
 #   M   the WASM module of the program: our solver finds each def of the book of R, and our compiler compiles that book
+#   S   the SPIR-V program of the program: same checks and host defs as M, compiled by Compiler/Spirv
 #   B   the same book, with each name once (Front/Short/impl.bend), after the same answer of the solver
 #   U   the book for a judge that checks each def itself (tools/verdict.ts), with no answer of the solver. It has the text that
 #       `bend -o` gives: a type that the source wrote and the kernel does not need is left out. For M and B, the solver judges it
@@ -27,6 +28,7 @@ import ./Front/Text/impl.bend as X
 import ./Front/Parse/state.bend as P
 import ./Front/Load/impl.bend as L
 import ./Front/Emit/kernel.bend as Kr
+import ./Front/Emit/pack.bend as Pk
 import ./Front/Emit/state.bend as S
 import ./Front/Emit/laws.bend as La
 import ./Front/Emit/solve.bend as Q
@@ -35,17 +37,17 @@ import ./Front/Short/ids.bend as Id
 import ./Front/Short/compact.bend as Cp
 import ./Front/Gate/impl.bend as G
 
-def Written.ok(short: Bool, compact: Bool, ds: List<&2, Kr.Def>, +ns: X.Names) -> G.Written:
+def Written.ok(short: Bool, compact: Bool, ds: List<&2, Pk.Def>, +ns: X.Names) -> G.Written:
   match short compact:
     case True{} True{}:
-      G.Written.short{Cp.Compact.book(ds, ns)}
+      G.Written.short{Cp.Compact.book(Pk.Defs.unpack(ds), ns)}
     case True{} False{}:
-      G.Written.short{Id.Ids.book(ds, ns)}
+      G.Written.short{Id.Ids.book_packed(ds, ns)}
     case False{} _:
-      G.Written.book{Kr.Defs.book(ds, ns, Nil{})}
+      G.Written.book{Kr.Defs.book(Pk.Defs.unpack(ds), ns, Nil{})}
 
 # short: the book goes out as its bytes with each name once, for the command U
-def Written.of(r: S.Out<List<&2, Kr.Def>>, short: Bool, compact: Bool) -> G.Written:
+def Written.of(r: S.Out<List<&2, Pk.Def>>, short: Bool, compact: Bool) -> G.Written:
   match r:
     case S.Got{S.Run{s, _}, ds}:
       Written.ok(short, compact, ds, S.St.names(s))
@@ -66,9 +68,9 @@ def Program.write(r: L.Res, module: Bool, +said: Bool, compact: Bool) -> G.Writt
       G.Written.refused{X.Bytes.cat(path, X.Bytes.cat(X.Bytes.of(":"), X.Bytes.cat(X.Bytes.num(at), X.Bytes.cat(X.Bytes.of(": expected "), why))))}
     case L.Res.ok{+l}:
       +w = L.Load.program(l)
-      Written.of(S.C.bind(Unit, List<&2, Kr.Def>, La.Book.laws(), u => do S.C<List<&2, Kr.Def>>:
-        +ds : List<&2, Kr.Def> <- E.Book.emit()
-        S.C.if(Unit, module, u => S.C.bind(Unit, Unit, La.Book.no_bare(ds), u => La.Book.runs()), u => S.C.pure(Unit, Unit{}))
+      Written.of(S.C.bind(Unit, List<&2, Pk.Def>, La.Book.laws(), u => do S.C<List<&2, Pk.Def>>:
+        +ds : List<&2, Pk.Def> <- E.Book.emit_packed()
+        S.C.if(Unit, module, u => S.C.bind(Unit, Unit, La.Book.no_bare(Pk.Defs.unpack(ds)), u => La.Book.runs()), u => S.C.pure(Unit, Unit{}))
         return ds)(S.Run{S.St.first(P.World.book(w), P.World.names(w), said), Q.Ses.first}), Bool.not(said), compact)
 
 # the declarations of the files: all of them, or for reach only those that main needs (Front/Load/reach.bend). A module
@@ -85,7 +87,7 @@ def Front.write(c: Word(8n), files: List<&2, Word(8n)>) -> G.Written:
   +k : U32 = Sd.Byte.to_u32(c)
   +c = U32.is_eq(k, 67)
   +r = U32.is_eq(k, 82)
-  +m = U32.is_eq(k, 77)
+  +m = Bool.or(U32.is_eq(k, 77), U32.is_eq(k, 83))
   Program.write(Files.load(Bool.or(r, m), files), m, Bool.not(Bool.or(Bool.or(U32.is_eq(k, 85), c), r)), c)
 
 def main(p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:

@@ -193,3 +193,11 @@ def Bytes.build.of(+b: Lk.Box, +o: Bui.Own, few: Bool, n: Nat, ds: Maybe<List<&2
 # program can have; bytes that are no book give no result
 def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Bytes.build.of(Lk.Box{}, Bui.Own{}, Bui.Bytes.are_few(p, 0), n, Bk.Book.read(p))
+
+# the program of the book ds, given its core trie t = Bui.Defs.of(ds) and found flag fd
+def Bytes.build.in(+b: Lk.Box, +o: Bui.Own, few: Bool, +n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
+  match few:
+    case False{}:
+      Status.bytes.of(b, Bui.Own.funs(o), Nt.Status.memory())
+    case True{}:
+      Book.build.of(b, o, t, Bui.Known.of.with(n, ds, t, fd))
