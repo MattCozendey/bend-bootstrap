@@ -48,13 +48,9 @@ def Counts(+m: Mm.Buffers, +b: U32, +i: Nat, +p: Nat) -> Data:
   Sigma<&2, &2, Nat, q => K.P2({Nat.is_le(p, q) == True{} : Bool}, K.P2({Nat.is_lt(q, 65536n) == True{} : Bool}, K.P2({W.Size(m, b) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>},
     K.P2(W.Holds(m, 0, At(i), U32.from_nat(p), 0), W.Holds(m, 0, At(1n+i), U32.from_nat(q), 0)))))>
 
-# the arrays are the word 1 of the memory of Native
-def Arrays(w: Nt.Wd, +n: Re.Nums, +m: Mm.Buffers) -> Data:
-  match w:
-    case Nt.Wd.flat{ws, +p}:
-      K.P2(Words(ws, n, m, 2, 0n), Counts(m, 2, 18n, p))
-    case _:
-      Empty
+# the arrays are the word 1 of the memory of Native (defaulting to Nil{} / 1 page before first flat_set/flat_grow)
+def Arrays(+w: Nt.Wd, +n: Re.Nums, +m: Mm.Buffers) -> Data:
+  K.P2(Words(Nt.Flat.ws(w), n, m, 2, 0n), Counts(m, 2, 18n, Nt.Flat.pages(w)))
 
 def Is(+n: Re.Nums, s: Nt.State, +m: Mm.Buffers) -> Data:
   match s:
@@ -257,55 +253,13 @@ def counts.low(+vs: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +b: U32, 
     (holds.low(vs, m, m2, 0, At(i), U32.from_nat(p), 0, l, at.far.lo(i, hi, hge), at.far.hi(i, hi, hge), hp),
      holds.low(vs, m, m2, 0, At(1n+i), U32.from_nat(q), 0, l, at.far.lo(1n+i, hf, K.le.succ(6n, i, hge)), at.far.hi(1n+i, hf, K.le.succ(6n, i, hge)), hq))))))
 
-def arrays.map(w: Nt.Wd, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, h: Arrays(w, n, m),
+def arrays.map(+w: Nt.Wd, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, h: Arrays(w, n, m),
   fw: @+ws: List<&2, Nt.Wd> -> Words(ws, n, m, 2, 0n) -> Words(ws, n, m2, 2, 0n),
   fc: @+p: Nat -> Counts(m, 2, 18n, p) -> Counts(m2, 2, 18n, p)) -> Arrays(w, n, m2):
-  match w:
-    case Nt.Wd.flat{+ws, +p}:
-      (a, b) = h
-      (fw(ws)(a), fc(p)(b))
-    case Nt.Wd.ptr{_, _, _, _}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.ctor{_}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.odd{_}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.lab{_}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.rfl{}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.opq{}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.nil{}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.nat{_}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.word{_, _}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.u32{_}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.fun{_}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.exp{_}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.none{}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.hdr{_, _}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.fwd{_}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.adr{_}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.num{_}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.arr{_, _, _, _}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.slot{_, _}:
-      Empty.absurd(Empty, h)
-    case Nt.Wd.raw{_}:
-      Empty.absurd(Empty, h)
+  (a, b) = h
+  (fw(Nt.Flat.ws(w))(a), fc(Nt.Flat.pages(w))(b))
 
-def arrays.low(w: Nt.Wd, +vs: List<&2, Lo.Low>, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +l: Lo.Lows(vs, m, m2), h: Arrays(w, n, m)) -> Arrays(w, n, m2):
+def arrays.low(+w: Nt.Wd, +vs: List<&2, Lo.Low>, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +l: Lo.Lows(vs, m, m2), h: Arrays(w, n, m)) -> Arrays(w, n, m2):
   arrays.map(w, n, m, m2, h, +ws => a => words.low(ws, vs, n, m, m2, 2, 0n, l, {==}, a), +p => b => counts.low(vs, m, m2, 2, 18n, p, l, {==}, {==}, b))
 
 def State.regs(s: Nt.State) -> List<&2, Nt.Wd>:

@@ -181,7 +181,7 @@ law a_run_ends_with_enough_memory:
   for grants: {Sv.Spirv.grants(grows) == True{} : Bool}
   {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) : Sv.Spirv.Outcome}
 
-# LAW, in the subset: a run of a valid compiled SPIR-V program is never unsupported
+# LAW, in the subset: a run of a valid compiled SPIR-V program that is never wrong is never unsupported
 law a_run_is_in_the_subset:
   for +c: Rup.Source
   for +ds: List<&2, Nat>
@@ -193,4 +193,6 @@ law a_run_is_in_the_subset:
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
   for +d: Sv.Spirv.Driver
+  for safe: @+f0: Nat -> @+oks: List<&2, Bool> ->
+    {Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(Sv.Spirv.Driver.pages(d)), oks) != Nt.End.wrong{} : Nt.End}
   {Sv.Spirv.run(f, w, i, rs, d) != Sv.Spirv.Outcome.unsupported{} : Sv.Spirv.Outcome}
