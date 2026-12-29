@@ -545,6 +545,49 @@ def bodies.len.app(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>) ->
           Nat.add(List.length(&2, Cd.Word32, ws), Nat.add(Bodies.len(rest), Bodies.len(ys))),
           K.add.assoc(List.length(&2, Cd.Word32, ws), Bodies.len(rest), Bodies.len(ys))))
 
+def pages.ask.w(+b: U32, +n: U32, +k: U32, r: Cd.Out) ->
+  {Rln.Out.w(Lk.Pages.ask(b, n, k, r)) == Nat.add(14n, Rln.Out.w(r)) : Nat}:
+  match r:
+    case Cd.Out{_, _, _}:
+      {==}
+
+def reg2.w(+i1: U32, +v: U32, +i2: U32, r: Cd.Out) ->
+  {Rln.Out.w(Cd.Reg.put(i1, Cd.Const(v, 0), Cd.Reg.put(i2, Lk.Reg.answer(), r))) == Nat.add(10n, Rln.Out.w(r)) : Nat}:
+  match r:
+    case Cd.Out{_, _, _}:
+      {==}
+
+def boot.tail.w(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat) ->
+  {Rln.Out.w(Lk.Regs.fill(Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))) == 56n : Nat}:
+  {==}
+
+def w.add.eq(+a: Nat, +x: Nat, +y: Nat, e: {x == y : Nat}) -> {Nat.add(a, x) == Nat.add(a, y) : Nat}:
+  Equal.cong(Nat, Nat, k => Nat.add(a, k), x, y, e)
+
+def pages.ask.w.of(+b: U32, +n: U32, +k: U32, +r: Cd.Out, +w: Nat, hr: {Rln.Out.w(r) == w : Nat}) ->
+  {Rln.Out.w(Lk.Pages.ask(b, n, k, r)) == Nat.add(14n, w) : Nat}:
+  Equal.trans(Nat, Rln.Out.w(Lk.Pages.ask(b, n, k, r)), Nat.add(14n, Rln.Out.w(r)), Nat.add(14n, w),
+    pages.ask.w(b, n, k, r), w.add.eq(14n, Rln.Out.w(r), w, hr))
+
+def reg2.w.of(+i1: U32, +v: U32, +i2: U32, +r: Cd.Out, +w: Nat, hr: {Rln.Out.w(r) == w : Nat}) ->
+  {Rln.Out.w(Cd.Reg.put(i1, Cd.Const(v, 0), Cd.Reg.put(i2, Lk.Reg.answer(), r))) == Nat.add(10n, w) : Nat}:
+  Equal.trans(Nat, Rln.Out.w(Cd.Reg.put(i1, Cd.Const(v, 0), Cd.Reg.put(i2, Lk.Reg.answer(), r))), Nat.add(10n, Rln.Out.w(r)), Nat.add(10n, w),
+    reg2.w(i1, v, i2, r), w.add.eq(10n, Rln.Out.w(r), w, hr))
+
+def boot.len.pick(b: Bool, +m: U32, +n: U32, +o2: Cd.Out, ho2: {Rln.Out.w(o2) == 104n : Nat}) ->
+  {Nat.is_le(Rln.Body.len(Cd.Out.body(Bool.pick(Cd.Out, b, Lk.Pages.ask(0, m, n, o2), o2), Lk.Fn.boot(), 0n)), 500n) == True{} : Bool}:
+  match b:
+    case True{}:
+      %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(Lk.Pages.ask(0, m, n, o2), Lk.Fn.boot(), 0n)), 1n+Rln.Out.w(Lk.Pages.ask(0, m, n, o2)),
+        Rln.out.body.len(Lk.Pages.ask(0, m, n, o2), Lk.Fn.boot(), 0n)) : {Nat.is_le(_, 500n) == True{} : Bool}
+      %Equal.sym(Nat, Rln.Out.w(Lk.Pages.ask(0, m, n, o2)), 118n, pages.ask.w.of(0, m, n, o2, 104n, ho2)) : {Nat.is_le(1n+_, 500n) == True{} : Bool}
+      {==}
+    case False{}:
+      %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(o2, Lk.Fn.boot(), 0n)), 1n+Rln.Out.w(o2),
+        Rln.out.body.len(o2, Lk.Fn.boot(), 0n)) : {Nat.is_le(_, 500n) == True{} : Bool}
+      %Equal.sym(Nat, Rln.Out.w(o2), 104n, ho2) : {Nat.is_le(1n+_, 500n) == True{} : Bool}
+      {==}
+
 def boot.len.if(b: Bool, +r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +m: U32, +n: U32) ->
   {Nat.is_le(Rln.Body.len(Cd.Out.body(Bool.pick(Cd.Out, b,
     Lk.Pages.ask(0, m, n,
@@ -557,17 +600,96 @@ def boot.len.if(b: Bool, +r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: 
         Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
           Lk.Regs.fill(Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))),
     Lk.Fn.boot(), 0n)), 500n) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  +p = U32.from_nat(Rt.Start.pages())
+  +o0 = Lk.Regs.fill(Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))
+  +o1 = Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(), o0))
+  +o2 = Lk.Pages.ask(2, 1, 1, o1)
+  +o3 = Cd.Reg.put(16, Cd.Const(p, 0), Cd.Reg.put(17, Lk.Reg.answer(), o2))
+  +o4 = Lk.Pages.ask(1, p, p, o3)
+  +h1 = reg2.w.of(18, 1, 19, o0, 56n, boot.tail.w(r0, r1, r2, r3, r4, r5, r6))
+  +h2 = pages.ask.w.of(2, 1, 1, o1, 66n, h1)
+  +h3 = reg2.w.of(16, p, 17, o2, 80n, h2)
+  +h4 = pages.ask.w.of(1, p, p, o3, 90n, h3)
+  boot.len.pick(b, m, n, o4, h4)
 
 def boot.len.le(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +n: U32) ->
   {Nat.is_le(Rln.Body.len(Cd.Out.body(Lk.Boot.out.of(Regs8(r0, r1, r2, r3, r4, r5, r6), n), Lk.Fn.boot(), 0n)), 500n) == True{} : Bool}:
   boot.len.if(U32.is_lt(1, n), r0, r1, r2, r3, r4, r5, r6, U32.sub(n, 1), n)
 
+def test.w(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +k: U32, r: Cd.Out) ->
+  {Rln.Out.w(Cd.Test(o, x, y, k, r)) == Nat.add(Nat.add(4n, Nat.add(Rln.Ref.w(x), Rln.Ref.w(y))), Rln.Out.w(r)) : Nat}:
+  match r:
+    case Cd.Out{_, _, _}:
+      {==}
+
+def test.w.of(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +k: U32, +r: Cd.Out, +w: Nat, hr: {Rln.Out.w(r) == w : Nat}) ->
+  {Rln.Out.w(Cd.Test(o, x, y, k, r)) == Nat.add(Nat.add(4n, Nat.add(Rln.Ref.w(x), Rln.Ref.w(y))), w) : Nat}:
+  Equal.trans(Nat, Rln.Out.w(Cd.Test(o, x, y, k, r)), Nat.add(Nat.add(4n, Nat.add(Rln.Ref.w(x), Rln.Ref.w(y))), Rln.Out.w(r)),
+    Nat.add(Nat.add(4n, Nat.add(Rln.Ref.w(x), Rln.Ref.w(y))), w),
+    test.w(o, x, y, k, r), w.add.eq(Nat.add(4n, Nat.add(Rln.Ref.w(x), Rln.Ref.w(y))), Rln.Out.w(r), w, hr))
+
+def unless.w(+i: Nat, +n: Nat, +k: U32, r: Cd.Out) ->
+  {Rln.Out.w(Lk.Unless(i, n, k, r)) == Nat.add(6n, Rln.Out.w(r)) : Nat}:
+  match r:
+    case Cd.Out{_, _, _}:
+      {==}
+
+def unless.w.of(+i: Nat, +n: Nat, +k: U32, +r: Cd.Out, +w: Nat, hr: {Rln.Out.w(r) == w : Nat}) ->
+  {Rln.Out.w(Lk.Unless(i, n, k, r)) == Nat.add(6n, w) : Nat}:
+  Equal.trans(Nat, Rln.Out.w(Lk.Unless(i, n, k, r)), Nat.add(6n, Rln.Out.w(r)), Nat.add(6n, w),
+    unless.w(i, n, k, r), w.add.eq(6n, Rln.Out.w(r), w, hr))
+
+def turn.runs.w(r: Cd.Out) ->
+  {Rln.Out.w(Cd.Call.put([Nt.Exp.loc{1n}, Nt.Exp.loc{0n}], Lk.Runtime.ref(Rt.Rt.run()), 2n, 0n, 5n,
+    Cd.Give(Ma.Op.load{}, Cd.Zero(), Cd.Zero(), 3n, Cd.Give(Ma.Op.load{}, Cd.Const(4, 0), Cd.Zero(), 4n, r)))) == Nat.add(26n, Rln.Out.w(r)) : Nat}:
+  match r:
+    case Cd.Out{_, _, _}:
+      {==}
+
+def turn.puts.body.w(r: Cd.Out) ->
+  {Rln.Out.w(Cd.Give(Ma.Op.at{}, Cd.Local(0n), Cd.Const(7, 0), 4n, Cd.Host.put(1, Cd.Local(1n), Cd.Local(4n), r))) == Nat.add(10n, Rln.Out.w(r)) : Nat}:
+  match r:
+    case Cd.Out{_, _, _}:
+      {==}
+
+def turn.top.w(r: Cd.Out) ->
+  {Rln.Out.w(Cd.Host.put(1, Cd.Zero(), Cd.Zero(), Cd.Give(Ma.Op.move{}, Lk.Reg.answer(), Cd.Ref.any{}, 0n,
+    Cd.Call.put([Nt.Exp.loc{0n}], Lk.Runtime.ref(Rt.Rt.alloc()), 1n, 0n, 5n, r)))) == Nat.add(18n, Rln.Out.w(r)) : Nat}:
+  match r:
+    case Cd.Out{_, _, _}:
+      {==}
+
+def turn.w() -> {Rln.Out.w(Lk.Turn.out()) == 104n : Nat}:
+  +none = Lk.Stop(6, Lk.Stop(5, Lk.End()))
+  +halt = Cd.Host.put(2, Cd.Local(3n), Cd.Local(4n), none)
+  +more = Cd.Host.put(3, Cd.Local(3n), Cd.Local(4n), Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, halt))
+  +s0 = Cd.Test(Ma.Op.eq{}, Cd.Local(2n), Cd.Num(3n), Cd.Out.count(none), more)
+  +s1 = Lk.Unless(2n, 1n, 1, s0)
+  +said = Lk.Unless(2n, 0n, Cd.Out.count(halt), s1)
+  +read = Cd.Give(Ma.Op.load{}, Cd.Zero(), Cd.Zero(), 3n, Cd.Give(Ma.Op.load{}, Cd.Const(4, 0), Cd.Zero(), 4n, said))
+  +runs = Cd.Call.put([Nt.Exp.loc{1n}, Nt.Exp.loc{0n}], Lk.Runtime.ref(Rt.Rt.run()), 2n, 0n, 5n, read)
+  +pb = Cd.Give(Ma.Op.at{}, Cd.Local(0n), Cd.Const(7, 0), 4n, Cd.Host.put(1, Cd.Local(1n), Cd.Local(4n), runs))
+  +puts = Lk.Unless(0n, 0n, Cd.Out.count(runs), pb)
+  +rt = Cd.Test(Ma.Op.no{Ma.Op.eq{}}, Cd.Local(1n), Cd.None64(), 1, puts)
+  +hmore : {Rln.Out.w(more) == 20n : Nat} = {==}
+  +hs0 : {Rln.Out.w(s0) == 26n : Nat} = test.w.of(Ma.Op.eq{}, Cd.Local(2n), Cd.Num(3n), Cd.Out.count(none), more, 20n, hmore)
+  +hs1 : {Rln.Out.w(s1) == 32n : Nat} = unless.w.of(2n, 1n, 1, s0, 26n, hs0)
+  +hsaid : {Rln.Out.w(said) == 38n : Nat} = unless.w.of(2n, 0n, Cd.Out.count(halt), s1, 32n, hs1)
+  +hruns : {Rln.Out.w(runs) == 64n : Nat} =
+    Equal.trans(Nat, Rln.Out.w(runs), Nat.add(26n, Rln.Out.w(said)), 64n,
+      turn.runs.w(said), w.add.eq(26n, Rln.Out.w(said), 38n, hsaid))
+  +hpb : {Rln.Out.w(pb) == 74n : Nat} =
+    Equal.trans(Nat, Rln.Out.w(pb), Nat.add(10n, Rln.Out.w(runs)), 74n,
+      turn.puts.body.w(runs), w.add.eq(10n, Rln.Out.w(runs), 64n, hruns))
+  +hputs : {Rln.Out.w(puts) == 80n : Nat} = unless.w.of(0n, 0n, Cd.Out.count(runs), pb, 74n, hpb)
+  +hrt : {Rln.Out.w(rt) == 86n : Nat} = test.w.of(Ma.Op.no{Ma.Op.eq{}}, Cd.Local(1n), Cd.None64(), 1, puts, 80n, hputs)
+  Equal.trans(Nat, Rln.Out.w(Lk.Turn.out()), Nat.add(18n, Rln.Out.w(rt)), 104n,
+    turn.top.w(rt), w.add.eq(18n, Rln.Out.w(rt), 86n, hrt))
+
 def turn.len.le() -> {Nat.is_le(Rln.Body.len(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)), 500n) == True{} : Bool}:
+  %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)), 1n+Rln.Out.w(Lk.Turn.out()),
+    Rln.out.body.len(Lk.Turn.out(), Lk.Fn.turn(), 0n)) : {Nat.is_le(_, 500n) == True{} : Bool}
+  %Equal.sym(Nat, Rln.Out.w(Lk.Turn.out()), 104n, turn.w()) : {Nat.is_le(1n+_, 500n) == True{} : Bool}
   {==}
 
 def start.len.le(none: Bool) -> {Nat.is_le(Bodies.len([Cd.Fun.body(Status.start(none))]), 20n) == True{} : Bool}:
@@ -719,6 +841,35 @@ def bodies.labs.app(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>) ->
           Nat.add(Rl.Ws.labs(ws), Nat.add(Rl.Bodies.labs(rest), Rl.Bodies.labs(ys))),
           K.add.assoc(Rl.Ws.labs(ws), Rl.Bodies.labs(rest), Rl.Bodies.labs(ys))))
 
+def pages.ask.labs(+b: U32, +n: U32, +k: U32, r: Cd.Out) ->
+  {Rl.Out.labs(Lk.Pages.ask(b, n, k, r)) == Rl.Out.labs(r) : Nat}:
+  match r:
+    case Cd.Out{_, _, _}:
+      {==}
+
+def reg2.labs(+i1: U32, +v: U32, +i2: U32, r: Cd.Out) ->
+  {Rl.Out.labs(Cd.Reg.put(i1, Cd.Const(v, 0), Cd.Reg.put(i2, Lk.Reg.answer(), r))) == Rl.Out.labs(r) : Nat}:
+  match r:
+    case Cd.Out{_, _, _}:
+      {==}
+
+def boot.tail.labs(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat) ->
+  {Rl.Out.labs(Lk.Regs.fill(Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))) == 0n : Nat}:
+  {==}
+
+def boot.labs.pick(b: Bool, +m: U32, +n: U32, +o2: Cd.Out, ho2: {Rl.Out.labs(o2) == 0n : Nat}) ->
+  {Rl.Body.labs(Cd.Out.body(Bool.pick(Cd.Out, b, Lk.Pages.ask(0, m, n, o2), o2), Lk.Fn.boot(), 0n)) == 0n : Nat}:
+  match b:
+    case True{}:
+      Equal.trans(Nat, Rl.Body.labs(Cd.Out.body(Lk.Pages.ask(0, m, n, o2), Lk.Fn.boot(), 0n)),
+        Rl.Out.labs(Lk.Pages.ask(0, m, n, o2)), 0n,
+        Rl.out.body.labs(Lk.Pages.ask(0, m, n, o2), Lk.Fn.boot(), 0n),
+        Equal.trans(Nat, Rl.Out.labs(Lk.Pages.ask(0, m, n, o2)), Rl.Out.labs(o2), 0n,
+          pages.ask.labs(0, m, n, o2), ho2))
+    case False{}:
+      Equal.trans(Nat, Rl.Body.labs(Cd.Out.body(o2, Lk.Fn.boot(), 0n)), Rl.Out.labs(o2), 0n,
+        Rl.out.body.labs(o2, Lk.Fn.boot(), 0n), ho2)
+
 def boot.labs.if(b: Bool, +r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +m: U32, +n: U32) ->
   {Rl.Body.labs(Cd.Out.body(Bool.pick(Cd.Out, b,
     Lk.Pages.ask(0, m, n,
@@ -731,18 +882,73 @@ def boot.labs.if(b: Bool, +r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5:
         Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
           Lk.Regs.fill(Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))),
     Lk.Fn.boot(), 0n)) == 0n : Nat}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  +p = U32.from_nat(Rt.Start.pages())
+  +o0 = Lk.Regs.fill(Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))
+  +o1 = Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(), o0))
+  +o2 = Lk.Pages.ask(2, 1, 1, o1)
+  +o3 = Cd.Reg.put(16, Cd.Const(p, 0), Cd.Reg.put(17, Lk.Reg.answer(), o2))
+  +o4 = Lk.Pages.ask(1, p, p, o3)
+  +h1 = Equal.trans(Nat, Rl.Out.labs(o1), Rl.Out.labs(o0), 0n, reg2.labs(18, 1, 19, o0), boot.tail.labs(r0, r1, r2, r3, r4, r5, r6))
+  +h2 = Equal.trans(Nat, Rl.Out.labs(o2), Rl.Out.labs(o1), 0n, pages.ask.labs(2, 1, 1, o1), h1)
+  +h3 = Equal.trans(Nat, Rl.Out.labs(o3), Rl.Out.labs(o2), 0n, reg2.labs(16, p, 17, o2), h2)
+  +h4 = Equal.trans(Nat, Rl.Out.labs(o4), Rl.Out.labs(o3), 0n, pages.ask.labs(1, p, p, o3), h3)
+  boot.labs.pick(b, m, n, o4, h4)
 
 def boot.labs.eq(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +n: U32) ->
   {Rl.Body.labs(Cd.Out.body(Lk.Boot.out.of(Regs8(r0, r1, r2, r3, r4, r5, r6), n), Lk.Fn.boot(), 0n)) == 0n : Nat}:
   boot.labs.if(U32.is_lt(1, n), r0, r1, r2, r3, r4, r5, r6, U32.sub(n, 1), n)
 
+def unless.labs(+i: Nat, +n: Nat, +k: U32, r: Cd.Out) ->
+  {Rl.Out.labs(Lk.Unless(i, n, k, r)) == Rl.Out.labs(r) : Nat}:
+  match r:
+    case Cd.Out{_, _, _}:
+      {==}
+
+def turn.runs.labs(r: Cd.Out) ->
+  {Rl.Out.labs(Cd.Call.put([Nt.Exp.loc{1n}, Nt.Exp.loc{0n}], Lk.Runtime.ref(Rt.Rt.run()), 2n, 0n, 5n,
+    Cd.Give(Ma.Op.load{}, Cd.Zero(), Cd.Zero(), 3n, Cd.Give(Ma.Op.load{}, Cd.Const(4, 0), Cd.Zero(), 4n, r)))) == Rl.Out.labs(r) : Nat}:
+  match r:
+    case Cd.Out{_, _, _}:
+      {==}
+
+def turn.puts.body.labs(r: Cd.Out) ->
+  {Rl.Out.labs(Cd.Give(Ma.Op.at{}, Cd.Local(0n), Cd.Const(7, 0), 4n, Cd.Host.put(1, Cd.Local(1n), Cd.Local(4n), r))) == Rl.Out.labs(r) : Nat}:
+  match r:
+    case Cd.Out{_, _, _}:
+      {==}
+
+def turn.top.labs(r: Cd.Out) ->
+  {Rl.Out.labs(Cd.Host.put(1, Cd.Zero(), Cd.Zero(), Cd.Give(Ma.Op.move{}, Lk.Reg.answer(), Cd.Ref.any{}, 0n,
+    Cd.Call.put([Nt.Exp.loc{0n}], Lk.Runtime.ref(Rt.Rt.alloc()), 1n, 0n, 5n, r)))) == Rl.Out.labs(r) : Nat}:
+  match r:
+    case Cd.Out{_, _, _}:
+      {==}
+
+def turn.labs.out() -> {Rl.Out.labs(Lk.Turn.out()) == 0n : Nat}:
+  +none = Lk.Stop(6, Lk.Stop(5, Lk.End()))
+  +halt = Cd.Host.put(2, Cd.Local(3n), Cd.Local(4n), none)
+  +more = Cd.Host.put(3, Cd.Local(3n), Cd.Local(4n), Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, halt))
+  +s0 = Cd.Test(Ma.Op.eq{}, Cd.Local(2n), Cd.Num(3n), Cd.Out.count(none), more)
+  +s1 = Lk.Unless(2n, 1n, 1, s0)
+  +said = Lk.Unless(2n, 0n, Cd.Out.count(halt), s1)
+  +read = Cd.Give(Ma.Op.load{}, Cd.Zero(), Cd.Zero(), 3n, Cd.Give(Ma.Op.load{}, Cd.Const(4, 0), Cd.Zero(), 4n, said))
+  +runs = Cd.Call.put([Nt.Exp.loc{1n}, Nt.Exp.loc{0n}], Lk.Runtime.ref(Rt.Rt.run()), 2n, 0n, 5n, read)
+  +pb = Cd.Give(Ma.Op.at{}, Cd.Local(0n), Cd.Const(7, 0), 4n, Cd.Host.put(1, Cd.Local(1n), Cd.Local(4n), runs))
+  +puts = Lk.Unless(0n, 0n, Cd.Out.count(runs), pb)
+  +rt = Cd.Test(Ma.Op.no{Ma.Op.eq{}}, Cd.Local(1n), Cd.None64(), 1, puts)
+  +hmore : {Rl.Out.labs(more) == 0n : Nat} = {==}
+  +hs0 = Equal.trans(Nat, Rl.Out.labs(s0), Rl.Out.labs(more), 0n, Rl.test.labs(Ma.Op.eq{}, Cd.Local(2n), Cd.Num(3n), Cd.Out.count(none), more), hmore)
+  +hs1 = Equal.trans(Nat, Rl.Out.labs(s1), Rl.Out.labs(s0), 0n, unless.labs(2n, 1n, 1, s0), hs0)
+  +hsaid = Equal.trans(Nat, Rl.Out.labs(said), Rl.Out.labs(s1), 0n, unless.labs(2n, 0n, Cd.Out.count(halt), s1), hs1)
+  +hruns = Equal.trans(Nat, Rl.Out.labs(runs), Rl.Out.labs(said), 0n, turn.runs.labs(said), hsaid)
+  +hpb = Equal.trans(Nat, Rl.Out.labs(pb), Rl.Out.labs(runs), 0n, turn.puts.body.labs(runs), hruns)
+  +hputs = Equal.trans(Nat, Rl.Out.labs(puts), Rl.Out.labs(pb), 0n, unless.labs(0n, 0n, Cd.Out.count(runs), pb), hpb)
+  +hrt = Equal.trans(Nat, Rl.Out.labs(rt), Rl.Out.labs(puts), 0n, Rl.test.labs(Ma.Op.no{Ma.Op.eq{}}, Cd.Local(1n), Cd.None64(), 1, puts), hputs)
+  Equal.trans(Nat, Rl.Out.labs(Lk.Turn.out()), Rl.Out.labs(rt), 0n, turn.top.labs(rt), hrt)
+
 def turn.labs.eq() -> {Rl.Body.labs(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)) == 0n : Nat}:
-  {==}
+  Equal.trans(Nat, Rl.Body.labs(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)), Rl.Out.labs(Lk.Turn.out()), 0n,
+    Rl.out.body.labs(Lk.Turn.out(), Lk.Fn.turn(), 0n), turn.labs.out())
 
 def start.labs.eq(none: Bool) -> {Rl.Bodies.labs([Cd.Fun.body(Status.start(none))]) == 0n : Nat}:
   match none:
@@ -1171,6 +1377,32 @@ def funs.rt_ok.lack(fs: List<&2, Nt.Fun>, +rest: List<&2, Cd.Body>, +b_boot: Cd.
         body.rt_ok.lack(Cd.Fun.body(f), b_boot, b_turn, rs, b_st, K.and.l(Rto.BodyRtOkAt(128n, Cd.Fun.body(f)), Rto.FunsRtOkAt(128n, gs), h0), sp),
         funs.rt_ok.lack(gs, rest, b_boot, b_turn, rs, b_st, K.and.r(Rto.BodyRtOkAt(128n, Cd.Fun.body(f)), Rto.FunsRtOkAt(128n, gs), h0), hrest, sp))
 
+def pages.ask.rt_ok(+lim: Nat, +b: U32, +n: U32, +k: U32, r: Cd.Out,
+  hr: {Rto.OutRtOk(lim, r) == True{} : Bool}) ->
+  {Rto.OutRtOk(lim, Lk.Pages.ask(b, n, k, r)) == True{} : Bool}:
+  match r hr:
+    case Cd.Out{_, _, _} h:
+      h
+
+def reg2.rt_ok(+lim: Nat, +i1: U32, +v: U32, +i2: U32, r: Cd.Out,
+  hr: {Rto.OutRtOk(lim, r) == True{} : Bool}) ->
+  {Rto.OutRtOk(lim, Cd.Reg.put(i1, Cd.Const(v, 0), Cd.Reg.put(i2, Lk.Reg.answer(), r))) == True{} : Bool}:
+  match r hr:
+    case Cd.Out{_, _, _} h:
+      h
+
+def boot.tail.rt_ok(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat) ->
+  {Rto.OutRtOk(128n, Lk.Regs.fill(Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))) == True{} : Bool}:
+  {==}
+
+def boot.rt_ok.pick(b: Bool, +nm1: U32, +n: U32, +o2: Cd.Out, ho2: {Rto.OutRtOk(128n, o2) == True{} : Bool}) ->
+  {Rto.BodyRtOkAt(128n, Cd.Out.body(Bool.pick(Cd.Out, b, Lk.Pages.ask(0, nm1, n, o2), o2), Lk.Fn.boot(), 0n)) == True{} : Bool}:
+  match b:
+    case True{}:
+      Rto.out.body.rt_ok(128n, Lk.Pages.ask(0, nm1, n, o2), Lk.Fn.boot(), 0n, pages.ask.rt_ok(128n, 0, nm1, n, o2, ho2))
+    case False{}:
+      Rto.out.body.rt_ok(128n, o2, Lk.Fn.boot(), 0n, ho2)
+
 def boot.rt_ok.if(b: Bool, +r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +nm1: U32, +n: U32) ->
   {Rto.BodyRtOkAt(128n, Cd.Out.body(Bool.pick(Cd.Out, b,
     Lk.Pages.ask(0, nm1, n,
@@ -1183,18 +1415,73 @@ def boot.rt_ok.if(b: Bool, +r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5
         Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
           Lk.Regs.fill(Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))),
     Lk.Fn.boot(), 0n)) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  +p = U32.from_nat(Rt.Start.pages())
+  +o0 = Lk.Regs.fill(Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))
+  +o1 = Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(), o0))
+  +o2 = Lk.Pages.ask(2, 1, 1, o1)
+  +o3 = Cd.Reg.put(16, Cd.Const(p, 0), Cd.Reg.put(17, Lk.Reg.answer(), o2))
+  +o4 = Lk.Pages.ask(1, p, p, o3)
+  +h1 = reg2.rt_ok(128n, 18, 1, 19, o0, boot.tail.rt_ok(r0, r1, r2, r3, r4, r5, r6))
+  +h2 = pages.ask.rt_ok(128n, 2, 1, 1, o1, h1)
+  +h3 = reg2.rt_ok(128n, 16, p, 17, o2, h2)
+  +h4 = pages.ask.rt_ok(128n, 1, p, p, o3, h3)
+  boot.rt_ok.pick(b, nm1, n, o4, h4)
 
 def boot.rt_ok(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +n: U32) ->
   {Rto.BodyRtOkAt(128n, Cd.Out.body(Lk.Boot.out.of(Regs8(r0, r1, r2, r3, r4, r5, r6), n), Lk.Fn.boot(), 0n)) == True{} : Bool}:
   boot.rt_ok.if(U32.is_lt(1, n), r0, r1, r2, r3, r4, r5, r6, U32.sub(n, 1), n)
 
+def unless.rt_ok(+lim: Nat, +i: Nat, +n: Nat, +k: U32, r: Cd.Out,
+  hr: {Rto.OutRtOk(lim, r) == True{} : Bool}) ->
+  {Rto.OutRtOk(lim, Lk.Unless(i, n, k, r)) == True{} : Bool}:
+  match r hr:
+    case Cd.Out{_, _, _} h:
+      h
+
+def turn.runs.rt_ok(r: Cd.Out, hr: {Rto.OutRtOk(128n, r) == True{} : Bool}) ->
+  {Rto.OutRtOk(128n, Cd.Call.put([Nt.Exp.loc{1n}, Nt.Exp.loc{0n}], Lk.Runtime.ref(Rt.Rt.run()), 2n, 0n, 5n,
+    Cd.Give(Ma.Op.load{}, Cd.Zero(), Cd.Zero(), 3n, Cd.Give(Ma.Op.load{}, Cd.Const(4, 0), Cd.Zero(), 4n, r)))) == True{} : Bool}:
+  match r hr:
+    case Cd.Out{_, _, _} h:
+      h
+
+def turn.puts.body.rt_ok(r: Cd.Out, hr: {Rto.OutRtOk(128n, r) == True{} : Bool}) ->
+  {Rto.OutRtOk(128n, Cd.Give(Ma.Op.at{}, Cd.Local(0n), Cd.Const(7, 0), 4n, Cd.Host.put(1, Cd.Local(1n), Cd.Local(4n), r))) == True{} : Bool}:
+  match r hr:
+    case Cd.Out{_, _, _} h:
+      h
+
+def turn.top.rt_ok(r: Cd.Out, hr: {Rto.OutRtOk(128n, r) == True{} : Bool}) ->
+  {Rto.OutRtOk(128n, Cd.Host.put(1, Cd.Zero(), Cd.Zero(), Cd.Give(Ma.Op.move{}, Lk.Reg.answer(), Cd.Ref.any{}, 0n,
+    Cd.Call.put([Nt.Exp.loc{0n}], Lk.Runtime.ref(Rt.Rt.alloc()), 1n, 0n, 5n, r)))) == True{} : Bool}:
+  match r hr:
+    case Cd.Out{_, _, _} h:
+      h
+
+def turn.rt_ok.out() -> {Rto.OutRtOk(128n, Lk.Turn.out()) == True{} : Bool}:
+  +none = Lk.Stop(6, Lk.Stop(5, Lk.End()))
+  +halt = Cd.Host.put(2, Cd.Local(3n), Cd.Local(4n), none)
+  +more = Cd.Host.put(3, Cd.Local(3n), Cd.Local(4n), Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, halt))
+  +s0 = Cd.Test(Ma.Op.eq{}, Cd.Local(2n), Cd.Num(3n), Cd.Out.count(none), more)
+  +s1 = Lk.Unless(2n, 1n, 1, s0)
+  +said = Lk.Unless(2n, 0n, Cd.Out.count(halt), s1)
+  +read = Cd.Give(Ma.Op.load{}, Cd.Zero(), Cd.Zero(), 3n, Cd.Give(Ma.Op.load{}, Cd.Const(4, 0), Cd.Zero(), 4n, said))
+  +runs = Cd.Call.put([Nt.Exp.loc{1n}, Nt.Exp.loc{0n}], Lk.Runtime.ref(Rt.Rt.run()), 2n, 0n, 5n, read)
+  +pb = Cd.Give(Ma.Op.at{}, Cd.Local(0n), Cd.Const(7, 0), 4n, Cd.Host.put(1, Cd.Local(1n), Cd.Local(4n), runs))
+  +puts = Lk.Unless(0n, 0n, Cd.Out.count(runs), pb)
+  +rt = Cd.Test(Ma.Op.no{Ma.Op.eq{}}, Cd.Local(1n), Cd.None64(), 1, puts)
+  +hmore : {Rto.OutRtOk(128n, more) == True{} : Bool} = {==}
+  +hs0 = Rto.test.rt_ok(128n, Ma.Op.eq{}, Cd.Local(2n), Cd.Num(3n), Cd.Out.count(none), more, {==}, {==}, hmore)
+  +hs1 = unless.rt_ok(128n, 2n, 1n, 1, s0, hs0)
+  +hsaid = unless.rt_ok(128n, 2n, 0n, Cd.Out.count(halt), s1, hs1)
+  +hruns = turn.runs.rt_ok(said, hsaid)
+  +hpb = turn.puts.body.rt_ok(runs, hruns)
+  +hputs = unless.rt_ok(128n, 0n, 0n, Cd.Out.count(runs), pb, hpb)
+  +hrt = Rto.test.rt_ok(128n, Ma.Op.no{Ma.Op.eq{}}, Cd.Local(1n), Cd.None64(), 1, puts, {==}, {==}, hputs)
+  turn.top.rt_ok(rt, hrt)
+
 def turn.rt_ok() -> {Rto.BodyRtOkAt(128n, Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)) == True{} : Bool}:
-  {==}
+  Rto.out.body.rt_ok(128n, Lk.Turn.out(), Lk.Fn.turn(), 0n, turn.rt_ok.out())
 
 def start.rt_ok(none: Bool) -> {Rto.BodyRtOkAt(128n, Cd.Fun.body(Status.start(none))) == True{} : Bool}:
   match none:
