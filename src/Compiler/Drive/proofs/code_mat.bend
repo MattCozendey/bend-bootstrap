@@ -28,7 +28,7 @@ import ./code_step.bend as Se
 import ./code_act.bend as Ac
 import ./code_look.bend as Lo
 import ./code_rfl.bend as Rf
-import ./view_cd.bend as Vc
+import ../../Code/proofs/view.bend as Vc
 import ./view_dr.bend as Vd
 
 # The code after the split

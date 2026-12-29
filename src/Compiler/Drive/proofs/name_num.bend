@@ -24,8 +24,8 @@ import ./name_sort.bend as S
 import ./name_pair.bend as N
 import ./name_op.bend as O
 import ./name_ops.bend as Os
-import ./view_pick.bend as Vp
-import ./view_fl.bend as Vf
+import ../../../Shared/proofs/view_pick.bend as Vp
+import ../../Flow/proofs/view.bend as Vf
 import ./view_dr.bend as Vd
 
 # The atom of a symbol

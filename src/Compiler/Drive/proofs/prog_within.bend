@@ -16,8 +16,8 @@ import ./run_spec.bend as S
 import ./val_kit.bend as K
 import ./prog_homes.bend as H
 import ./prog_vals.bend as V
-import ./view_fl.bend as Vf
-import ./view_bk.bend as Vb
+import ../../Flow/proofs/view.bend as Vf
+import ../../../Book/proofs/view_term.bend as Vb
 
 # States and steps
 # ----------------

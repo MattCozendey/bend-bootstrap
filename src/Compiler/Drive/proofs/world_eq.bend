@@ -16,7 +16,7 @@ import ./val_kit.bend as K
 import ./val_num.bend as N
 import ./name_eq.bend as Q
 import ./run_spec.bend as W
-import ./view_cd.bend as Vc
+import ../../Code/proofs/view.bend as Vc
 import ./view_dr.bend as Vd
 
 # Helpers

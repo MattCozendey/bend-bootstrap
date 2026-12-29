@@ -26,8 +26,8 @@ import ./act_spec.bend as A
 import ./name_sort.bend as S
 import ./name_pair.bend as N
 import ./name_tab.bend as Tb
-import ./view_cd.bend as Vc
-import ./view_fl.bend as Vf
+import ../../Code/proofs/view.bend as Vc
+import ../../Flow/proofs/view.bend as Vf
 
 # Live pairs of K
 # ---------------

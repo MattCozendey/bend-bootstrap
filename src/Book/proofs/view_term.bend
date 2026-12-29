@@ -1,9 +1,9 @@
-# Drive proofs: structural views and eliminators for Book terms
-# =============================================================
+# Book proofs: structural views and eliminators for Book terms
+# ============================================================
 
 import Base
-import ../../../Book/impl.bend as Bk
-import ./view_pick.bend as P
+import ../impl.bend as Bk
+import ../../Shared/proofs/view_pick.bend as P
 
 # Single-hit function dispatch on Bk.Term (19 constructors)
 # 0:Var 1:Ref 2:Ann 3:Let 4:Typ 5:Min 6:All 7:Lam 8:App 9:Sig

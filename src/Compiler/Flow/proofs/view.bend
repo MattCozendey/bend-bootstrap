@@ -1,11 +1,11 @@
-# Drive proofs: structural views and eliminators for Flow values
-# ==============================================================
+# Flow proofs: structural views and eliminators for Flow values
+# =============================================================
 
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../Native/impl.bend as Nt
-import ../../Flow/impl.bend as Fl
-import ./view_pick.bend as P
+import ../impl.bend as Fl
+import ../../../Shared/proofs/view_pick.bend as P
 
 # Single-hit predicate dispatch on Fl.Val (13 constructors)
 # 0:lab 1:rfl 2:opq 3:tup 4:ctor 5:nat 6:u32 7:word 8:odd 9:fun 10:exp 11:nil 12:con

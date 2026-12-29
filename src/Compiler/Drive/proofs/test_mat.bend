@@ -28,8 +28,8 @@ import ./test_spot.bend as Pl
 import ./test_step.bend as Ts
 import ./test_known.bend as Kn
 import ./test_shape.bend as Sh
-import ./view_cd.bend as Vc
-import ./view_fl.bend as Vf
+import ../../Code/proofs/view.bend as Vc
+import ../../Flow/proofs/view.bend as Vf
 
 # Values that are no labels
 # -------------------------

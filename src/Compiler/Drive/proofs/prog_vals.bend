@@ -12,7 +12,7 @@ import ../../Flow/spec.bend as Fs
 import ./rel.bend as R
 import ./val_kit.bend as K
 import ./prog_homes.bend as H
-import ./view_fl.bend as Vf
+import ../../Flow/proofs/view.bend as Vf
 
 def Ok(-v: Fl.Val, -bk: Nm.Trie<Bk.Def>, -ps: List<&2, Fs.Part>) -> Data:
   R.True(H.Val.in(v, bk, ps))

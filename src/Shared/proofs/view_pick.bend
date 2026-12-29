@@ -1,8 +1,8 @@
-# Drive proofs: shared Pick / dispatch combinators
-# ================================================
+# Shared proofs: generic Pick / dispatch combinators
+# ==================================================
 
 import Base
-import ../../../Shared/proofs/kit.bend as K
+import ./kit.bend as K
 
 # Pick one arm where a Bool predicate holds; all other arms reduce to False{}
 def Pick(hit: Bool, -b: Bool, -G: Type) -> Type:

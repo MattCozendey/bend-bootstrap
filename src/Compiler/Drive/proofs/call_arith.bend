@@ -29,7 +29,7 @@ import ./call_num.bend as Nu
 import ./call_prim.bend as Pr
 import ../../../Shared/f32.bend as F32
 import ./call_flo.bend as Cf
-import ./view_prim.bend as Vp
+import ../../Prims/proofs/view_prim.bend as Vp
 
 # Numbers of a kind
 # -----------------

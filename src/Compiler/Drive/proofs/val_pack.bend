@@ -13,7 +13,7 @@ import ./rel.bend as R
 import ./val_spec.bend as S
 import ./val_kit.bend as K
 import ./val_view.bend as W
-import ./view_fl.bend as Vf
+import ../../Flow/proofs/view.bend as Vf
 
 # Names
 # -----

@@ -7,7 +7,7 @@ import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
-import ./view_pick.bend as P
+import ../../../Shared/proofs/view_pick.bend as P
 
 # Single-hit predicate dispatch on Dr.Node (16 constructors)
 # 0:any 1:tup 2:row 3:ctor 4:norm 5:view 6:two 7:fun

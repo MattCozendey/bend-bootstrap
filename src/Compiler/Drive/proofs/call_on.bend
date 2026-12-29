@@ -14,8 +14,8 @@ import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
 import ../../Naive/proofs/lin.bend as Li
 import ../../Naive/proofs/size.bend as Sz
-import ./view_cd.bend as Vc
-import ./view_bk.bend as Vb
+import ../../Code/proofs/view.bend as Vc
+import ../../../Book/proofs/view_term.bend as Vb
 
 def on(fs: List<&2, Cd.Frame>, kf: List<&2, Cd.Frame>) -> List<&2, Cd.Frame>:
   List.append(&2, Cd.Frame, fs, kf)

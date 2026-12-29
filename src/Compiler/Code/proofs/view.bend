@@ -1,10 +1,10 @@
-# Drive proofs: structural views and eliminators for Code types
-# =============================================================
+# Code proofs: structural views and eliminators for Code types
+# ============================================================
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../Code/impl.bend as Cd
-import ./view_pick.bend as P
+import ../impl.bend as Cd
+import ../../../Shared/proofs/view_pick.bend as P
 
 # Single-hit predicate dispatch on Cd.Atom (7 constructors)
 # 0:loc 1:lab 2:rfl 3:opq 4:nil 5:glo 6:bad

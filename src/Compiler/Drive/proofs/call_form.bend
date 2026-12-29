@@ -40,8 +40,8 @@ import ./call_does.bend as Do
 import ./call_ret.bend as Re
 import ./trie_kit.bend as Tk2
 import ../../../Shared/f32.bend as F32
-import ./view_prim.bend as Vp
-import ./view_cd.bend as Vc
+import ../../Prims/proofs/view_prim.bend as Vp
+import ../../Code/proofs/view.bend as Vc
 
 # Numbers
 # -------

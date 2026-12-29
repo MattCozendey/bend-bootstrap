@@ -22,7 +22,7 @@ import ./call_prim.bend as Pr
 import ./call_arith.bend as Ar
 import ../../../Shared/f32.bend as F32
 import ./call_flo.bend as Cf
-import ./view_prim.bend as Vp
+import ../../Prims/proofs/view_prim.bend as Vp
 
 def Size.fits(ds: List<&2, Bool>, ts: List<&2, Nt.Num>) -> Bool:
   match ds ts:

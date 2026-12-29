@@ -35,8 +35,8 @@ import ./val_pack.bend as Vp
 import ./info_spec.bend as Is
 import ./call_on.bend as O
 import ./call_defs.bend as Df
-import ./view_bk.bend as Vb
-import ./view_fl.bend as Vf
+import ../../../Book/proofs/view_term.bend as Vb
+import ../../Flow/proofs/view.bend as Vf
 
 # The value of a constant
 # -----------------------

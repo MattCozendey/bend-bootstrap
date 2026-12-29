@@ -1,4 +1,4 @@
-# Drive proofs: structural views for Prims.Prim
+# Prims proofs: structural views for Prims.Prim
 # =============================================
 #
 # Partitions the 98 constructors of Pm.Prim into:
@@ -8,8 +8,8 @@
 # - Other (33 helper ctors with Fc.Arith.of = None{})
 
 import Base
-import ../../Prims/impl.bend as Pm
-import ./view_pick.bend as P
+import ../impl.bend as Pm
+import ../../../Shared/proofs/view_pick.bend as P
 
 type FormPrim is Data:
   FP.word_not{}

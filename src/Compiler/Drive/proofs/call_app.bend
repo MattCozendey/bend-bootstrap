@@ -31,8 +31,8 @@ import ./call_state.bend as Cs
 import ./call_calc.bend as Cl
 import ./call_args.bend as Ca
 import ./call_fun.bend as Fu
-import ./view_cd.bend as Vc
-import ./view_fl.bend as Vf
+import ../../Code/proofs/view.bend as Vc
+import ../../Flow/proofs/view.bend as Vf
 
 # The call stays
 # --------------

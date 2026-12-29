@@ -9,7 +9,7 @@ import ../impl.bend as Dr
 import ./rel.bend as R
 import ./val_kit.bend as K
 import ./val_num.bend as N
-import ./view_fl.bend as Vf
+import ../../Flow/proofs/view.bend as Vf
 
 # Booleans
 # --------
