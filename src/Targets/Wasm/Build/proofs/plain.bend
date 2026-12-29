@@ -44,10 +44,10 @@ import ./status_most.bend as Sm
 import ./status_objs.bend as So
 import ./status_sums.bend as Su
 import ./status.bend as Ss
-import ./walk_homes.bend as H
-import ./walk_step.bend as S
-import ./walk_ends.bend as E
-import ./walk_ok.bend as O
+import ../../../shared/proofs/walk_homes.bend as H
+import ../../../shared/proofs/walk_step.bend as S
+import ../../../shared/proofs/walk_ends.bend as E
+import ../../../shared/proofs/walk_ok.bend as O
 import ./walk_book.bend as Wb
 import ./walk_prog.bend as Wp
 import ./walk_same.bend as Wm
@@ -81,6 +81,9 @@ import ../../Flat/proofs/few.bend as Few
 import ../../Flat/proofs/start.bend as Fst
 import ../../Flat/proofs/weight_def.bend as Wd
 import ../impl.bend as Bui
+import ../../../shared/walk.bend as Wk
+import ../../../shared/proofs/walk_book.bend as Swb
+import ../../../shared/proofs/walk_prog.bend as P
 import ../program.bend as Bup
 
 def Le(a: Nat, b: Nat) -> Data:
@@ -184,7 +187,7 @@ def runtime(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +h: {Ss.Few(Oj.Funs.pu
 # ------------------
 
 # the program that the walk k of the book ds links fits. qs: the items of k
-def items.fit(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +e: Nat, +q: Nat, +w: Nat, +o: E.Once(qs), +a: It.All(ds, qs), +he: {Nat.is_le(1n+e, 32n) == True{} : Bool}, +e18: {18n == 1n+e : Nat}, +eq: {q == Lk.Pages.half(e) : Nat}, +sm: Pr.Small(rt), +fr: {Nat.is_le(So.Bodies.room(Oj.Obj.bs(rt)), q) == True{} : Bool},
+def items.fit(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +e: Nat, +q: Nat, +w: Nat, +o: E.Once(Ob.Obj, qs), +a: It.All(ds, qs), +he: {Nat.is_le(1n+e, 32n) == True{} : Bool}, +e18: {18n == 1n+e : Nat}, +eq: {q == Lk.Pages.half(e) : Nat}, +sm: Pr.Small(rt), +fr: {Nat.is_le(So.Bodies.room(Oj.Obj.bs(rt)), q) == True{} : Bool},
   +ew: {w == Pt.Heads() : Nat}, +hw: {N.fits(16n, w) == True{} : Bool}, +wq: {Nat.is_le(w, q) == True{} : Bool}, +hq: {Nat.is_le(5000n, q) == True{} : Bool}, +hy: {N.fits(26n, Nat.add(Pg.Form.size.defs(ds), q)) == True{} : Bool}, +f: It.Fit(ds, Wb.Items.parts(qs, Nil{}))) -> {Lk.Linked.fits(Nb.Parts.linked(rt, Wb.Items.parts(qs, Nil{}))) == True{} : Bool}:
   +ps = Wb.Items.parts(qs, Nil{})
   +s = Pg.Form.size.defs(ds)
@@ -196,15 +199,15 @@ def items.fit(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +e: Nat, +q: Nat
 def Same(+ds: List<&2, Bk.Def>, y: Bd.Book) -> Data:
   {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(0n, ds)} : Bd.Book}
 
-def walk.items(+ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>, +k: Bui.Walk<Bd.Book>, +qs: Wa.Qs(), x: O.Ended(Bd.Book, k, ss, g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y), qs)) -> S.Items.ok(qs, ss, g => Wp.The.obj(0n, ds, g)):
-  Wp.facts.items(qs, ss, g => Wp.The.obj(0n, ds, g), Wp.walk.facts(k, ss, g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y), qs, x))
+def walk.items(+ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>, +k: Wk.Walk<Bd.Book, Ob.Obj>, +qs: Wa.Qs(), x: O.Ended(Ob.Obj, Bui.Obj.homes, Bd.Book, k, ss, g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y), qs)) -> S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => Wp.The.obj(0n, ds, g)):
+  Wp.facts.items(qs, ss, g => Wp.The.obj(0n, ds, g), Swb.ended.facts(Ob.Obj, Bui.Obj.homes, Bd.Book, k, ss, g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y), qs, x))
 
 # the program that a walk k of the book ds links fits
-def walk.fit(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>, +k: Bui.Walk<Bd.Book>, +e: Nat, +q: Nat, +w: Nat, +he: {Nat.is_le(1n+e, 32n) == True{} : Bool}, +e18: {18n == 1n+e : Nat}, +eq: {q == Lk.Pages.half(e) : Nat}, +sm: Pr.Small(rt), +fr: {Nat.is_le(So.Bodies.room(Oj.Obj.bs(rt)), q) == True{} : Bool},
-  +ew: {w == Pt.Heads() : Nat}, +hw: {N.fits(16n, w) == True{} : Bool}, +wq: {Nat.is_le(w, q) == True{} : Bool}, +hq: {Nat.is_le(5000n, q) == True{} : Bool}, +hy: {N.fits(26n, Nat.add(Pg.Form.size.defs(ds), q)) == True{} : Bool}, h: O.Walked(Bd.Book, k, ss, g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y))) -> {Lk.Linked.fits(Bui.Walk.linked(k, rt)) == True{} : Bool}:
+def walk.fit(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>, +k: Wk.Walk<Bd.Book, Ob.Obj>, +e: Nat, +q: Nat, +w: Nat, +he: {Nat.is_le(1n+e, 32n) == True{} : Bool}, +e18: {18n == 1n+e : Nat}, +eq: {q == Lk.Pages.half(e) : Nat}, +sm: Pr.Small(rt), +fr: {Nat.is_le(So.Bodies.room(Oj.Obj.bs(rt)), q) == True{} : Bool},
+  +ew: {w == Pt.Heads() : Nat}, +hw: {N.fits(16n, w) == True{} : Bool}, +wq: {Nat.is_le(w, q) == True{} : Bool}, +hq: {Nat.is_le(5000n, q) == True{} : Bool}, +hy: {N.fits(26n, Nat.add(Pg.Form.size.defs(ds), q)) == True{} : Bool}, h: O.Walked(Ob.Obj, Bui.Obj.homes, Bd.Book, k, ss, g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y))) -> {Lk.Linked.fits(Bui.Walk.linked(k, rt)) == True{} : Bool}:
   (+qs, +x) = h
   +ps = Wb.Items.parts(qs, Nil{})
-  +o = {E.ok.once(qs, ss, g => Wp.The.obj(0n, ds, g), walk.items(ds, ss, k, qs, x)) : E.Once(qs)}
+  +o = {E.ok.once(~Ob.Obj, ~Bui.Obj.homes, qs, ss, g => Wp.The.obj(0n, ds, g), walk.items(ds, ss, k, qs, x)) : E.Once(Ob.Obj, qs)}
   +a = {It.all(qs, ds, ss, walk.items(ds, ss, k, qs, x)) : It.All(ds, qs)}
   %Equal.sym(Lk.Linked, Bui.Walk.linked(k, rt), Nb.Parts.linked(rt, ps), Wb.linked.same(k, rt, qs, ss, g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y), x)) : {Lk.Linked.fits(_) == True{} : Bool}
   items.fit(rt, ds, qs, e, q, w, o, a, he, e18, eq, sm, fr, ew, hw, wq, hq, hy, It.fit(ds, qs, o, a))
@@ -219,20 +222,20 @@ def Homes(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> List<&2, Nt.Home>:
 def Start(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> Ob.Obj:
   Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))))
 
-def Walk(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> Bui.Walk<Bd.Book>:
-  Bui.Program.walk(~Bd.Book, ~Bui.Book.get, Bd.Defs.of(ds), Homes(rt, ds), Bd.Book{Bd.Defs.of(ds), Bd.Known.of(0n, ds)})
+def Walk(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> Wk.Walk<Bd.Book, Ob.Obj>:
+  Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Defs.of(ds), Homes(rt, ds), Bd.Book{Bd.Defs.of(ds), Bd.Known.of(0n, ds)})
 
 # the module of the book is that of what the walk links
 def module.is(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, e: {Lk.Linked.module(Bui.Walk.linked(Walk(rt, ds), Start(rt, ds))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> {Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}:
   +kn = Bd.Known.of(0n, ds)
   +t = Bd.Defs.of(ds)
-  %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Bui.Book.module(rt, t, kn), Lk.Linked.module(Bui.Walk.linked(Bui.Program.walk(~Bd.Book, ~Bui.Book.get, t, Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{t, kn}), Lk.Runtime.with(rt, Bd.Start.funs(kn)))), Wp.book.same(rt, t, kn)) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
-  %Equal.sym(List<&2, Nt.Fun>, Bd.Start.funs(kn), Sl.Home.funs(Bp.Start.blocks(kn)), Wp.start.same(kn)) : {Lk.Linked.module(Bui.Walk.linked(Bui.Program.walk(~Bd.Book, ~Bui.Book.get, t, Ob.Obj.homes(Lk.Runtime.with(rt, _), Nil{}), Bd.Book{t, kn}), Lk.Runtime.with(rt, _))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
-  %Equal.sym(List<&2, Nt.Home>, Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(kn))), Nil{}), Wp.Start.homes(rt, kn), Wp.homes.is(rt, kn)) : {Lk.Linked.module(Bui.Walk.linked(Bui.Program.walk(~Bd.Book, ~Bui.Book.get, t, _, Bd.Book{t, kn}), Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(kn))))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Bui.Book.module(rt, t, kn), Lk.Linked.module(Bui.Walk.linked(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, t, Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{t, kn}), Lk.Runtime.with(rt, Bd.Start.funs(kn)))), Wp.book.same(rt, t, kn)) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  %Equal.sym(List<&2, Nt.Fun>, Bd.Start.funs(kn), Sl.Home.funs(Bp.Start.blocks(kn)), P.start.same(kn)) : {Lk.Linked.module(Bui.Walk.linked(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, t, Ob.Obj.homes(Lk.Runtime.with(rt, _), Nil{}), Bd.Book{t, kn}), Lk.Runtime.with(rt, _))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  %Equal.sym(List<&2, Nt.Home>, Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(kn))), Nil{}), Wp.Start.homes(rt, kn), Wp.homes.is(rt, kn)) : {Lk.Linked.module(Bui.Walk.linked(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, t, _, Bd.Book{t, kn}), Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(kn))))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
   e
 
-def walked(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> O.Walked(Bd.Book, Walk(rt, ds), Homes(rt, ds), g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y)):
-  %Wp.obj.is(0n, ds) : O.Walked(Bd.Book, Walk(rt, ds), Homes(rt, ds), g => _(g), y => q => Same(ds, y))
+def walked(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> O.Walked(Ob.Obj, Bui.Obj.homes, Bd.Book, Walk(rt, ds), Homes(rt, ds), g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y)):
+  %Wp.obj.is(0n, ds) : O.Walked(Ob.Obj, Bui.Obj.homes, Bd.Book, Walk(rt, ds), Homes(rt, ds), g => _(g), y => q => Same(ds, y))
   Wb.defs.walk(Bd.Defs.of(ds), Bd.Known.of(0n, ds), Homes(rt, ds))
 
 # the program of the book ds fits, when the runtime with its start is small. e: 17
@@ -254,7 +257,7 @@ def module.of(+a: U32, +rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +h: {Ss.Few
   +kn = Bd.Known.of(0n, ds)
   module.is(rt, ds, Bytes(rt, ds), Ss.module.bytes(Bui.Walk.linked(Walk(rt, ds), Start(rt, ds)),
     book.fit(rt, ds, 17n, Pt.Heads(), {==}, {==}, {==}, {==}, heads.fit(), big.some(17n, 131072, 5000, {==}, {==}, {==}), big.fits(Pg.Form.size.defs(ds), 17n, a, 131072, {==}, few, c, l),
-      (%Wp.start.same(kn) : Pr.Small(Lk.Runtime.with(rt, _)); runtime(rs, ds, h, m)))))
+      (%P.start.same(kn) : Pr.Small(Lk.Runtime.with(rt, _)); runtime(rs, ds, h, m)))))
 
 # LAW
 def Bup.module.plain(ds, few):

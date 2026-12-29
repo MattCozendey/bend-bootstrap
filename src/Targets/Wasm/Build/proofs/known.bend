@@ -21,6 +21,8 @@ import ../../../../Compiler/Build/proofs/kit.bend as K
 import ../../../../Compiler/Build/proofs/code.bend as Co
 import ../../../../Compiler/Build/proofs/scope.bend as Sc
 import ../impl.bend as Bui
+import ../../Object/impl.bend as Ob
+import ../../../shared/walk.bend as Wk
 
 # FACT: the Iface of a def comes from the signatures of the names in its term, and
 # from what Prims says of it
@@ -34,14 +36,14 @@ def iface.same(+fd: Bool, +d: Bk.Def, +f: Nm.Trie<Nv.Sig>, +g: Nm.Trie<Nv.Sig>, 
 # found the same (fd, gd), on which the code depends (Bd.Def.code)
 def out.same(+s: Nt.Side, +n: Nat, +d: Bk.Def, +f: Nm.Trie<Nv.Sig>, +g: Nm.Trie<Nv.Sig>, +a: Nm.Trie<Bd.Iface>, +b: Nm.Trie<Bd.Iface>, +fd: Bool, +gd: Bool, h: K.Same(Nv.Sig, Bd.Def.names(d), f, g),
   e: K.Same(Bd.Iface, Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), a)), a, b), i: {Nm.Trie.get(Bd.Iface, Bd.Def.name(d), a) == Nm.Trie.get(Bd.Iface, Bd.Def.name(d), b) : Maybe<&2, Bd.Iface>}, q: {fd == gd : Bool}) ->
-  {Bui.Known.out(Bd.Known{n, f, a, fd}, s, d) == Bui.Known.out(Bd.Known{n, g, b, gd}, s, d) : Bui.Out}:
-  %q : {Bui.Known.out(Bd.Known{n, f, a, fd}, s, d) == Bui.Known.out(Bd.Known{n, g, b, _}, s, d) : Bui.Out}
+  {Bui.Known.out(Bd.Known{n, f, a, fd}, s, d) == Bui.Known.out(Bd.Known{n, g, b, gd}, s, d) : Wk.Out<Ob.Obj>}:
+  %q : {Bui.Known.out(Bd.Known{n, f, a, fd}, s, d) == Bui.Known.out(Bd.Known{n, g, b, _}, s, d) : Wk.Out<Ob.Obj>}
   %Co.whole.same(fd, d, f, g, h) :
-    {Bui.Known.out(Bd.Known{n, f, a, fd}, s, d) == Bui.Out.of(Bd.Side.opt(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), b)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), b)), _), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), b))) : Bui.Out}
+    {Bui.Known.out(Bd.Known{n, f, a, fd}, s, d) == Wk.Out.of(~Ob.Obj, ~Ob.Obj.of, Bd.Side.opt(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), b)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), b)), _), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), b))) : Wk.Out<Ob.Obj>}
   %i :
-    {Bui.Known.out(Bd.Known{n, f, a, fd}, s, d) == Bui.Out.of(Bd.Side.opt(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), b)), Bd.Iface.info(_), Bd.Def.code(fd, f, d)), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), b))) : Bui.Out}
+    {Bui.Known.out(Bd.Known{n, f, a, fd}, s, d) == Wk.Out.of(~Ob.Obj, ~Ob.Obj.of, Bd.Side.opt(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), b)), Bd.Iface.info(_), Bd.Def.code(fd, f, d)), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), b))) : Wk.Out<Ob.Obj>}
   %Sc.of.same(Bd.Def.names(d), a, b, e) :
-    {Bui.Known.out(Bd.Known{n, f, a, fd}, s, d) == Bui.Out.of(Bd.Side.opt(s, n, Bd.Scope.infos(_), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), a)), Bd.Def.code(fd, f, d)), Bd.Scope.names(_)) : Bui.Out}
+    {Bui.Known.out(Bd.Known{n, f, a, fd}, s, d) == Wk.Out.of(~Ob.Obj, ~Ob.Obj.of, Bd.Side.opt(s, n, Bd.Scope.infos(_), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), a)), Bd.Def.code(fd, f, d)), Bd.Scope.names(_)) : Wk.Out<Ob.Obj>}
   {==}
 
 # the functions that start a program come from the def main in the same way

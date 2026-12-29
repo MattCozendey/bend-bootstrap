@@ -36,9 +36,11 @@ import ../../../../Compiler/Build/program.bend as Bp
 import ../../../../Compiler/Build/proofs/whole.bend as Bw
 import ./status_code.bend as Sc
 import ./status_objs.bend as So
-import ./walk_homes.bend as H
-import ./walk_step.bend as S
-import ./walk_ends.bend as E
+import ../impl.bend as Bui
+import ../../../shared/proofs/walk_homes.bend as H
+import ../../../shared/proofs/walk_step.bend as S
+import ../../../shared/proofs/walk_ends.bend as E
+import ../../../shared/proofs/walk_book.bend as Swb
 import ./walk_book.bend as Wb
 import ./walk_prog.bend as Wp
 import ./plain_size.bend as Sz
@@ -83,17 +85,17 @@ def Its.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), 
 def Its(+ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj) -> Data:
   Its.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o)
 
-def its.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, +g: {Get(ds, k) == Cf.core.of(q, k) : Maybe<&2, Bk.Def>}, e: {Sp.Def.obj(Bd.Known.of(0n, ds), s, Get(ds, k)) == Some{o} : Maybe<&2, Ob.Obj>}) -> Its.if(q, ds, s, k, o):
+def its.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, +g: {Get(ds, k) == Cf.core.of(q, k) : Maybe<&2, Bk.Def>}, e: {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, Bd.Known.of(0n, ds), s, Get(ds, k)) == Some{o} : Maybe<&2, Ob.Obj>}) -> Its.if(q, ds, s, k, o):
   match q:
     case Some{+v}:
       +d = Cf.core(k, v)
       +kn = Bd.Known.of(0n, ds)
-      (g, Equal.trans(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), Wa.Obj(ds, s, d), Wp.obj.blocks(kn, s, d, o, (%g : {Sp.Def.obj(kn, s, _) == Some{o} : Maybe<&2, Ob.Obj>}; e)),
+      (g, Equal.trans(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), Wa.Obj(ds, s, d), Swb.obj.blocks(~Ob.Obj, ~Ob.Obj.of, kn, s, d, o, (%g : {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, kn, s, _) == Some{o} : Maybe<&2, Ob.Obj>}; e)),
         Equal.cong(List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Home.funs(bs)), Bp.Def.blocks(kn, s, d), Wa.Blocks(ds, s, d), plain.is(s, ds, k, v, g))))
     case None{}:
-      Wp.none.some(Empty, o, (%g : {Sp.Def.obj(Bd.Known.of(0n, ds), s, _) == Some{o} : Maybe<&2, Ob.Obj>}; e))
+      Swb.none.some(Ob.Obj, Empty, o, (%g : {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, Bd.Known.of(0n, ds), s, _) == Some{o} : Maybe<&2, Ob.Obj>}; e))
 
-def its(+ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, e: {Sp.Def.obj(Bd.Known.of(0n, ds), s, Get(ds, k)) == Some{o} : Maybe<&2, Ob.Obj>}) -> Its(ds, s, k, o):
+def its(+ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, e: {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, Bd.Known.of(0n, ds), s, Get(ds, k)) == Some{o} : Maybe<&2, Ob.Obj>}) -> Its(ds, s, k, o):
   its.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, Cf.get(ds, k), e)
 
 # All homes
@@ -105,16 +107,16 @@ def All(+ds: List<&2, Bk.Def>, qs: Wa.Qs()) -> Data:
     case Nil{}:
       Unit
     case Con{H.Item{+s, +k, v}, rest}:
-      K.P2(Its(ds, s, k, S.Seen.obj(v)), All(ds, rest))
+      K.P2(Its(ds, s, k, S.Seen.obj(Ob.Obj, v)), All(ds, rest))
 
 # FACT: so it is for the items of a walk of the book ds
-def all(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, -ss: List<&2, Nt.Home>, h: S.Items.ok(qs, ss, g => Wp.The.obj(0n, ds, g))) -> All(ds, qs):
+def all(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, -ss: List<&2, Nt.Home>, h: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => Wp.The.obj(0n, ds, g))) -> All(ds, qs):
   match qs:
     case Nil{}:
       Unit{}
     case Con{H.Item{+s, +k, +v}, +rest}:
       (e, (_, (_, (_, ok)))) = h
-      (its(ds, s, k, S.Seen.obj(v), e), all(rest, ds, ss, ok))
+      (its(ds, s, k, S.Seen.obj(Ob.Obj, v), e), all(rest, ds, ss, ok))
 
 # Sums
 # ----
@@ -135,7 +137,7 @@ def load(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
       K.le.refl(Sz.Load(r))
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
-      +o = S.Seen.obj(v)
+      +o = S.Seen.obj(Ob.Obj, v)
       +p = Sz.Load(Wb.Items.parts(rest, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}))
       +q = Wa.Items(~De.Load, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Load, ds, s, Get(ds, k))
@@ -158,7 +160,7 @@ def funs(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
       K.le.refl(Sz.Count(r))
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
-      +o = S.Seen.obj(v)
+      +o = S.Seen.obj(Ob.Obj, v)
       +p = Sz.Count(Wb.Items.parts(rest, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}))
       +q = Wa.Items(~De.Funs, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Funs, ds, s, Get(ds, k))
@@ -181,7 +183,7 @@ def labs(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
       K.le.refl(Lb.Labs(r))
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
-      +o = S.Seen.obj(v)
+      +o = S.Seen.obj(Ob.Obj, v)
       +p = Lb.Labs(Wb.Items.parts(rest, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}))
       +q = Wa.Items(~De.Labs, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Labs, ds, s, Get(ds, k))
@@ -204,7 +206,7 @@ def long(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
       K.le.refl(Na.Names(r))
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
-      +o = S.Seen.obj(v)
+      +o = S.Seen.obj(Ob.Obj, v)
       +p = Na.Names(Wb.Items.parts(rest, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}))
       +q = Wa.Items(~De.Long, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Long, ds, s, Get(ds, k))
@@ -237,7 +239,7 @@ def lows(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
       l
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
-      lows(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(v)}, r}, a, (low.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, S.Seen.obj(v), x), l))
+      lows(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r}, a, (low.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, S.Seen.obj(Ob.Obj, v), x), l))
 
 # each home is that of a def
 def defs(qs: Wa.Qs(), +r: List<&2, Nb.Part>, d: Na.Defs(r)) -> Na.Defs(Wb.Items.parts(qs, r)):
@@ -245,7 +247,7 @@ def defs(qs: Wa.Qs(), +r: List<&2, Nb.Part>, d: Na.Defs(r)) -> Na.Defs(Wb.Items.
     case Nil{}:
       d
     case Con{H.Item{+s, +k, +v}, +rest}:
-      defs(rest, Con{Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(v)}, r}, ({==}, d))
+      defs(rest, Con{Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r}, ({==}, d))
 
 # The program
 # -----------
@@ -256,7 +258,7 @@ def Fit(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>) -> Data:
   K.P2({Nat.is_le(Sz.Load(ps), Nat.mul(64n, n)) == True{} : Bool}, K.P2({Nat.is_le(Nat.mul(2n, Sz.Count(ps)), n) == True{} : Bool}, K.P2({Nat.is_le(Nat.mul(4n, Lb.Labs(ps)), n) == True{} : Bool}, K.P2({Nat.is_le(Na.Names(ps), Nat.mul(2n, n)) == True{} : Bool}, K.P2(Lows(ps), Na.Defs(ps))))))
 
 # FACT: the parts of a walk of the book
-def fit(+ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +o: E.Once(qs), +a: All(ds, qs)) -> Fit(ds, Wb.Items.parts(qs, Nil{})):
+def fit(+ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +o: E.Once(Ob.Obj, qs), +a: All(ds, qs)) -> Fit(ds, Wb.Items.parts(qs, Nil{})):
   +n = Pg.Form.size.defs(ds)
   +ps = Wb.Items.parts(qs, Nil{})
   +t = Bd.Defs.of(ds)

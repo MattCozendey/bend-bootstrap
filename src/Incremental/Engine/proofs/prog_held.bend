@@ -31,6 +31,7 @@ import ./prog_one.bend as Po
 import ./prog_names.bend as Pn
 import ./prog_looked.bend as Pl
 import ../../../Targets/Wasm/Build/impl.bend as Bui
+import ../../../Targets/shared/walk.bend as Wk
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -44,7 +45,7 @@ def F(b: Bool) -> Data:
 # n, h, ds, t, ts: the engine, its book and its turns; as: what it was asked for since then;
 # js, ps: what the search proposes; ss: the homes that the start names now
 type Cx is Data:
-  Cx{n: Op.Seed, h: Op.Ops(), ds: List<&2, Bk.Def>, t: Tn.Turn, ts: Tn.Turns(), as: List<&2, Nt.Home>, js: List<&2, Nt.Home>, ps: Lk.Homes<Bui.Seen>, ss: List<&2, Nt.Home>}
+  Cx{n: Op.Seed, h: Op.Ops(), ds: List<&2, Bk.Def>, t: Tn.Turn, ts: Tn.Turns(), as: List<&2, Nt.Home>, js: List<&2, Nt.Home>, ps: Lk.Homes<Wk.Seen<Ob.Obj>>, ss: List<&2, Nt.Home>}
 
 def Seed(c: Cx) -> Op.Seed:
   match c:
@@ -81,7 +82,7 @@ def Js(c: Cx) -> List<&2, Nt.Home>:
     case Cx{_, _, _, _, _, _, js, _, _}:
       js
 
-def Ps(c: Cx) -> Lk.Homes<Bui.Seen>:
+def Ps(c: Cx) -> Lk.Homes<Wk.Seen<Ob.Obj>>:
   match c:
     case Cx{_, _, _, _, _, _, _, ps, _}:
       ps
@@ -108,10 +109,10 @@ def Marks(+c: Cx) -> En.Picked:
 def Us(+c: Cx) -> List<&2, Nt.Home>:
   La.Looked(Last(c), Js(c))
 
-def Was(+c: Cx) -> Lk.Homes<Bui.Seen>:
+def Was(+c: Cx) -> Lk.Homes<Wk.Seen<Ob.Obj>>:
   En.Last.homes(Last(c))
 
-def Hs(+c: Cx) -> Lk.Homes<Bui.Seen>:
+def Hs(+c: Cx) -> Lk.Homes<Wk.Seen<Ob.Obj>>:
   En.Homes.renew(Us(c), Ps(c), New(c), Was(c))
 
 # the last program
@@ -206,11 +207,11 @@ def stay.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : 
       (a, b) = s
       stay.if(Lk.Home.cmp(h, i), h, i, q, o, Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), la, st, {==}, e, a, x => stay.at(rest, h, o, x, la, st, b))
 
-def stays.seen(-i: Nt.Home, -o: Ob.Obj, -la: En.Last, -st: En.Engine, s: La.Stays(i, o, la, st)) -> {Bui.Seen.obj(Lk.Homes.get(Bui.Seen, i, En.Last.homes(la))) == Some{o} : G.Obj()}:
+def stays.seen(-i: Nt.Home, -o: Ob.Obj, -la: En.Last, -st: En.Engine, s: La.Stays(i, o, la, st)) -> {Wk.Seen.obj(Ob.Obj, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, En.Last.homes(la))) == Some{o} : G.Obj()}:
   (a, _) = s
   a
 
-def stays.held(-i: Nt.Home, -o: Ob.Obj, -la: En.Last, -st: En.Engine, s: La.Stays(i, o, la, st)) -> T(En.Seen.is_held(Lk.Homes.get(Bui.Seen, i, En.Last.homes(la)), i, En.Last.homes(la), En.Last.start(la))):
+def stays.held(-i: Nt.Home, -o: Ob.Obj, -la: En.Last, -st: En.Engine, s: La.Stays(i, o, la, st)) -> T(En.Seen.is_held(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, En.Last.homes(la)), i, En.Last.homes(la), En.Last.start(la))):
   (_, (a, _)) = s
   a
 
@@ -229,25 +230,25 @@ def stays.quiet(+i: Nt.Home, +o: Ob.Obj, +la: En.Last, +st: En.Engine, q: F(En.P
   (_, (_, a)) = s
   unless.no(En.Picked.has(En.Last.changes(la), En.Home.name(i)), Quiet(i, o, la, st), q, a)
 
-def was.if(m: Maybe<&2, Bui.Seen>, x: G.Obj(), +c: Cx, +i: Nt.Home, +g: Given(c), +em: {Lk.Homes.get(Bui.Seen, i, Was(c)) == m : Maybe<&2, Bui.Seen>}, +ex: {G.Get(Reg(c), i) == x : G.Obj()}) -> {Bui.Seen.obj(m) == x : G.Obj()}:
+def was.if(m: Maybe<&2, Wk.Seen<Ob.Obj>>, x: G.Obj(), +c: Cx, +i: Nt.Home, +g: Given(c), +em: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c)) == m : Maybe<&2, Wk.Seen<Ob.Obj>>}, +ex: {G.Get(Reg(c), i) == x : G.Obj()}) -> {Wk.Seen.obj(Ob.Obj, m) == x : G.Obj()}:
   match m x:
     case _ Some{+q}:
-      %em : {Bui.Seen.obj(_) == Some{q} : G.Obj()}
+      %em : {Wk.Seen.obj(Ob.Obj, _) == Some{q} : G.Obj()}
       stays.seen(i, q, Last(c), Old(c), stay.at(Reg(c), i, q, ex, Last(c), Old(c), stay(c, g)))
     case None{} None{}:
       {==}
     case Some{+s} None{}:
-      +has = {(%Equal.sym(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, i, Was(c)), Some{s}, em) : T(Maybe.is_some(&2, Bui.Seen, _)); {==}) : T(Bui.Homes.has(Bui.Seen, i, Was(c)))}
-      K.ff({Bui.Seen.obj(Some{s}) == None{} : G.Obj()}, (%ex : T(Maybe.is_some(&2, Ob.Obj, _)); Po.table.at(i, Was(c), Reg(c), has, table(c, g))))
+      +has = {(%Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c)), Some{s}, em) : T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, _)); {==}) : T(Wk.Homes.has(Wk.Seen<Ob.Obj>, i, Was(c)))}
+      K.ff({Wk.Seen.obj(Ob.Obj, Some{s}) == None{} : G.Obj()}, (%ex : T(Maybe.is_some(&2, Ob.Obj, _)); Po.table.at(i, Was(c), Reg(c), has, table(c, g))))
 
 # FACT: the old table has the objects of the last program
-def was(+c: Cx, +i: Nt.Home, +g: Given(c)) -> {Bui.Seen.obj(Lk.Homes.get(Bui.Seen, i, Was(c))) == G.Get(Reg(c), i) : G.Obj()}:
-  was.if(Lk.Homes.get(Bui.Seen, i, Was(c)), G.Get(Reg(c), i), c, i, g, {==}, {==})
+def was(+c: Cx, +i: Nt.Home, +g: Given(c)) -> {Wk.Seen.obj(Ob.Obj, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c))) == G.Get(Reg(c), i) : G.Obj()}:
+  was.if(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c)), G.Get(Reg(c), i), c, i, g, {==}, {==})
 
 # what is known of a home of the old table
-def was.stays(+c: Cx, +i: Nt.Home, +g: Given(c), +s: Bui.Seen, +o: Ob.Obj, +e: {Lk.Homes.get(Bui.Seen, i, Was(c)) == Some{s} : Maybe<&2, Bui.Seen>}, eo: {Bui.Seen.obj(Some{s}) == Some{o} : G.Obj()}) -> La.Stays(i, o, Last(c), Old(c)):
-  stay.at(Reg(c), i, o, Equal.trans(G.Obj(), G.Get(Reg(c), i), Bui.Seen.obj(Lk.Homes.get(Bui.Seen, i, Was(c))), Some{o}, Equal.sym(G.Obj(), Bui.Seen.obj(Lk.Homes.get(Bui.Seen, i, Was(c))), G.Get(Reg(c), i), was(c, i, g)),
-    (%Equal.sym(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, i, Was(c)), Some{s}, e) : {Bui.Seen.obj(_) == Some{o} : G.Obj()}; eo)), Last(c), Old(c), stay(c, g))
+def was.stays(+c: Cx, +i: Nt.Home, +g: Given(c), +s: Wk.Seen<Ob.Obj>, +o: Ob.Obj, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c)) == Some{s} : Maybe<&2, Wk.Seen<Ob.Obj>>}, eo: {Wk.Seen.obj(Ob.Obj, Some{s}) == Some{o} : G.Obj()}) -> La.Stays(i, o, Last(c), Old(c)):
+  stay.at(Reg(c), i, o, Equal.trans(G.Obj(), G.Get(Reg(c), i), Wk.Seen.obj(Ob.Obj, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c))), Some{o}, Equal.sym(G.Obj(), Wk.Seen.obj(Ob.Obj, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c))), G.Get(Reg(c), i), was(c, i, g)),
+    (%Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c)), Some{s}, e) : {Wk.Seen.obj(Ob.Obj, _) == Some{o} : G.Obj()}; eo)), Last(c), Old(c), stay(c, g))
 
 # Marks
 # -----
@@ -274,34 +275,34 @@ def quiet(+c: Cx, +i: Nt.Home, +g: Given(c), +d: T(E.Def.is(i)), n: F(En.Homes.a
 # The new table
 # -------------
 
-def some.def(i: Nt.Home, -hs: Lk.Homes<Bui.Seen>, e: T(Bui.Homes.has(Bui.Seen, i, hs))) -> T(E.Def.is(i)):
+def some.def(i: Nt.Home, -hs: Lk.Homes<Wk.Seen<Ob.Obj>>, e: T(Wk.Homes.has(Wk.Seen<Ob.Obj>, i, hs))) -> T(E.Def.is(i)):
   match i:
     case Nt.Home.def{_, _}:
       {==}
     case Nt.Home.rt{}:
       e
 
-def has.some(+i: Nt.Home, +hs: Lk.Homes<Bui.Seen>, -s: Bui.Seen, e: {Lk.Homes.get(Bui.Seen, i, hs) == Some{s} : Maybe<&2, Bui.Seen>}) -> T(Bui.Homes.has(Bui.Seen, i, hs)):
-  %Equal.sym(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, i, hs), Some{s}, e) : T(Maybe.is_some(&2, Bui.Seen, _))
+def has.some(+i: Nt.Home, +hs: Lk.Homes<Wk.Seen<Ob.Obj>>, -s: Wk.Seen<Ob.Obj>, e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, hs) == Some{s} : Maybe<&2, Wk.Seen<Ob.Obj>>}) -> T(Wk.Homes.has(Wk.Seen<Ob.Obj>, i, hs)):
+  %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, hs), Some{s}, e) : T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, _))
   {==}
 
 # a home that was looked at is as the search proposes, with its object now; the others stay
-def new.in(+c: Cx, +i: Nt.Home, d: T(E.Def.is(i)), e: T(En.Homes.are_in(Us(c), i))) -> {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Pl.Now(i, Ps(c), New(c)) : Maybe<&2, Bui.Seen>}:
-  (%e : {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Bool.pick(Maybe<&2, Bui.Seen>, _, Pl.Now(i, Ps(c), New(c)), Lk.Homes.get(Bui.Seen, i, Was(c))) : Maybe<&2, Bui.Seen>}; Pl.renew.get(Us(c), Ps(c), New(c), Was(c), i, d))
+def new.in(+c: Cx, +i: Nt.Home, d: T(E.Def.is(i)), e: T(En.Homes.are_in(Us(c), i))) -> {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Pl.Now(i, Ps(c), New(c)) : Maybe<&2, Wk.Seen<Ob.Obj>>}:
+  (%e : {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Bool.pick(Maybe<&2, Wk.Seen<Ob.Obj>>, _, Pl.Now(i, Ps(c), New(c)), Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c))) : Maybe<&2, Wk.Seen<Ob.Obj>>}; Pl.renew.get(Us(c), Ps(c), New(c), Was(c), i, d))
 
-def new.out(+c: Cx, +i: Nt.Home, d: T(E.Def.is(i)), e: F(En.Homes.are_in(Us(c), i))) -> {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Lk.Homes.get(Bui.Seen, i, Was(c)) : Maybe<&2, Bui.Seen>}:
-  (%e : {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Bool.pick(Maybe<&2, Bui.Seen>, _, Pl.Now(i, Ps(c), New(c)), Lk.Homes.get(Bui.Seen, i, Was(c))) : Maybe<&2, Bui.Seen>}; Pl.renew.get(Us(c), Ps(c), New(c), Was(c), i, d))
+def new.out(+c: Cx, +i: Nt.Home, d: T(E.Def.is(i)), e: F(En.Homes.are_in(Us(c), i))) -> {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c)) : Maybe<&2, Wk.Seen<Ob.Obj>>}:
+  (%e : {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Bool.pick(Maybe<&2, Wk.Seen<Ob.Obj>>, _, Pl.Now(i, Ps(c), New(c)), Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c))) : Maybe<&2, Wk.Seen<Ob.Obj>>}; Pl.renew.get(Us(c), Ps(c), New(c), Was(c), i, d))
 
-def now.object(m: Maybe<&2, Bui.Seen>, x: G.Obj(), +s: Bui.Seen, +o: Ob.Obj, e: {En.Seen.with(m, x) == Some{s} : Maybe<&2, Bui.Seen>}, eo: {Bui.Seen.obj(Some{s}) == Some{o} : G.Obj()}) -> {x == Some{o} : G.Obj()}:
+def now.object(m: Maybe<&2, Wk.Seen<Ob.Obj>>, x: G.Obj(), +s: Wk.Seen<Ob.Obj>, +o: Ob.Obj, e: {En.Seen.with(m, x) == Some{s} : Maybe<&2, Wk.Seen<Ob.Obj>>}, eo: {Wk.Seen.obj(Ob.Obj, Some{s}) == Some{o} : G.Obj()}) -> {x == Some{o} : G.Obj()}:
   match m x:
-    case Some{Bui.Seen{_, +k, +q}} Some{+o0}:
-      Equal.trans(G.Obj(), Some{o0}, Bui.Seen.obj(Some{s}), Some{o}, Equal.cong(Maybe<&2, Bui.Seen>, G.Obj(), y => Bui.Seen.obj(y), Some{Bui.Seen{o0, k, q}}, Some{s}, e), eo)
-    case Some{Bui.Seen{_, _, _}} None{}:
-      K.none.some(Bui.Seen, {None{} == Some{o} : G.Obj()}, s, e)
+    case Some{Wk.Seen{_, +k, +q}} Some{+o0}:
+      Equal.trans(G.Obj(), Some{o0}, Wk.Seen.obj(Ob.Obj, Some{s}), Some{o}, Equal.cong(Maybe<&2, Wk.Seen<Ob.Obj>>, G.Obj(), y => Wk.Seen.obj(Ob.Obj, y), Some{Wk.Seen{o0, k, q}}, Some{s}, e), eo)
+    case Some{Wk.Seen{_, _, _}} None{}:
+      K.none.some(Wk.Seen<Ob.Obj>, {None{} == Some{o} : G.Obj()}, s, e)
     case None{} Some{+o0}:
-      K.none.some(Bui.Seen, {Some{o0} == Some{o} : G.Obj()}, s, e)
+      K.none.some(Wk.Seen<Ob.Obj>, {Some{o0} == Some{o} : G.Obj()}, s, e)
     case None{} None{}:
-      K.none.some(Bui.Seen, {None{} == Some{o} : G.Obj()}, s, e)
+      K.none.some(Wk.Seen<Ob.Obj>, {None{} == Some{o} : G.Obj()}, s, e)
 
 # an object is there after more questions
 def object.asks(as: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), +i: Nt.Home, +o: Ob.Obj, has: {En.Engine.object(i, Op.run(h, n)) == Some{o} : G.Obj()}) -> {En.Engine.object(i, Op.run(Op.asks(as, h), n)) == Some{o} : G.Obj()}:
@@ -314,8 +315,8 @@ def object.asks(as: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), +i: Nt.Home, +
       object.asks(rest, n, h, i, o, has)
 
 # what is known of a home that was not looked at
-def old.quiet(+c: Cx, +i: Nt.Home, +g: Given(c), +d: T(E.Def.is(i)), +n: F(En.Homes.are_in(Us(c), i)), +s: Bui.Seen, +o: Ob.Obj, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{s} : Maybe<&2, Bui.Seen>}, eo: {Bui.Seen.obj(Some{s}) == Some{o} : G.Obj()}) -> Quiet(i, o, Last(c), Old(c)):
-  stays.quiet(i, o, Last(c), Old(c), quiet(c, i, g, d, n), was.stays(c, i, g, s, o, Equal.trans(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, i, Was(c)), Lk.Homes.get(Bui.Seen, i, Hs(c)), Some{s}, Equal.sym(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, i, Hs(c)), Lk.Homes.get(Bui.Seen, i, Was(c)), new.out(c, i, d, n)), e), eo))
+def old.quiet(+c: Cx, +i: Nt.Home, +g: Given(c), +d: T(E.Def.is(i)), +n: F(En.Homes.are_in(Us(c), i)), +s: Wk.Seen<Ob.Obj>, +o: Ob.Obj, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{s} : Maybe<&2, Wk.Seen<Ob.Obj>>}, eo: {Wk.Seen.obj(Ob.Obj, Some{s}) == Some{o} : G.Obj()}) -> Quiet(i, o, Last(c), Old(c)):
+  stays.quiet(i, o, Last(c), Old(c), quiet(c, i, g, d, n), was.stays(c, i, g, s, o, Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c)), Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), Some{s}, Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c)), new.out(c, i, d, n)), e), eo))
 
 def quiet.object(-i: Nt.Home, -o: Ob.Obj, -la: En.Last, -st: En.Engine, q: Quiet(i, o, la, st)) -> {En.Engine.object(i, st) == Some{o} : G.Obj()}:
   (a, _) = q
@@ -325,15 +326,15 @@ def quiet.there(-i: Nt.Home, -o: Ob.Obj, -la: En.Last, -st: En.Engine, q: Quiet(
   (_, a) = q
   a
 
-def object.if(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +d: T(E.Def.is(i)), +s: Bui.Seen, +o: Ob.Obj, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{s} : Maybe<&2, Bui.Seen>}, eo: {Bui.Seen.obj(Some{s}) == Some{o} : G.Obj()}, +eb: {En.Homes.are_in(Us(c), i) == b : Bool}) -> {En.Engine.object(i, New(c)) == Some{o} : G.Obj()}:
+def object.if(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +d: T(E.Def.is(i)), +s: Wk.Seen<Ob.Obj>, +o: Ob.Obj, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{s} : Maybe<&2, Wk.Seen<Ob.Obj>>}, eo: {Wk.Seen.obj(Ob.Obj, Some{s}) == Some{o} : G.Obj()}, +eb: {En.Homes.are_in(Us(c), i) == b : Bool}) -> {En.Engine.object(i, New(c)) == Some{o} : G.Obj()}:
   match b:
     case True{}:
-      now.object(Lk.Homes.get(Bui.Seen, i, Ps(c)), En.Engine.object(i, New(c)), s, o, Equal.trans(Maybe<&2, Bui.Seen>, Pl.Now(i, Ps(c), New(c)), Lk.Homes.get(Bui.Seen, i, Hs(c)), Some{s}, Equal.sym(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, i, Hs(c)), Pl.Now(i, Ps(c), New(c)), new.in(c, i, d, eb)), e), eo)
+      now.object(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Ps(c)), En.Engine.object(i, New(c)), s, o, Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Pl.Now(i, Ps(c), New(c)), Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), Some{s}, Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), Pl.Now(i, Ps(c), New(c)), new.in(c, i, d, eb)), e), eo)
     case False{}:
       object.asks(Asks(c), Seed(c), Ops(c), i, o, quiet.object(i, o, Last(c), Old(c), old.quiet(c, i, g, d, eb, s, o, e, eo)))
 
 # FACT: a home of the new table has the object that the engine has now
-def object(+c: Cx, +i: Nt.Home, +g: Given(c), +s: Bui.Seen, +o: Ob.Obj, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{s} : Maybe<&2, Bui.Seen>}, eo: {Bui.Seen.obj(Some{s}) == Some{o} : G.Obj()}) -> {En.Engine.object(i, New(c)) == Some{o} : G.Obj()}:
+def object(+c: Cx, +i: Nt.Home, +g: Given(c), +s: Wk.Seen<Ob.Obj>, +o: Ob.Obj, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{s} : Maybe<&2, Wk.Seen<Ob.Obj>>}, eo: {Wk.Seen.obj(Ob.Obj, Some{s}) == Some{o} : G.Obj()}) -> {En.Engine.object(i, New(c)) == Some{o} : G.Obj()}:
   object.if(En.Homes.are_in(Us(c), i), c, i, g, some.def(i, Hs(c), has.some(i, Hs(c), s, e)), s, o, e, eo, {==})
 
 # A compile of the book
@@ -343,9 +344,9 @@ def same.now(+c: Cx, g: Given(c)) -> Op.Same(Ds(c), Op.asks(Asks(c), Ops(c))):
   %Equal.sym(List<&2, Bk.Def>, Op.book(Op.asks(Asks(c), Ops(c))), Op.book(Ops(c)), Op.asks.book(Asks(c), Ops(c))) : Sp.Books.same(Ds(c), _)
   given.same(c, g)
 
-def got.object.if(m: Maybe<&2, Bui.Out>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: En.Engine, +o: Ob.Obj, e: {Maybe.map(&2, Bui.Out, Ob.Obj, x => Bui.Out.obj(x), m) == Some{o} : G.Obj()}) -> {La.Got.obj(En.Engine, En.Engine.look(m, s, k, st)) == Some{o} : G.Obj()}:
+def got.object.if(m: Maybe<&2, Wk.Out<Ob.Obj>>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: En.Engine, +o: Ob.Obj, e: {Maybe.map(&2, Wk.Out<Ob.Obj>, Ob.Obj, x => Wk.Out.obj(Ob.Obj, x), m) == Some{o} : G.Obj()}) -> {La.Got.obj(En.Engine, En.Engine.look(m, s, k, st)) == Some{o} : G.Obj()}:
   match m:
-    case Some{Bui.Out{_, _, _}}:
+    case Some{Wk.Out{_, _, _}}:
       e
     case None{}:
       K.none.some(Ob.Obj, {La.Got.obj(En.Engine, En.Engine.look(None{}, s, k, st)) == Some{o} : G.Obj()}, o, e)
@@ -365,18 +366,18 @@ def compiled(+c: Cx, +i: Nt.Home, g: Given(c), +o: Ob.Obj, e: {En.Engine.object(
 def Made(+o: Ob.Obj) -> Data:
   Sigma<&2, &2, List<&2, Nt.Fun>, fs => {o == Ob.Obj.of(fs) : Ob.Obj}>
 
-def made.opt(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>, -b: Bd.Book, +ob: Ob.Obj, e: {La.Got.obj(Bd.Book, Bui.Got{Some{Bui.Out.of(o, ks)}, b}) == Some{ob} : G.Obj()}) -> Made(ob):
+def made.opt(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>, -b: Bd.Book, +ob: Ob.Obj, e: {La.Got.obj(Bd.Book, Wk.Got{Some{Wk.Out.of(~Ob.Obj, ~Ob.Obj.of, o, ks)}, b}) == Some{ob} : G.Obj()}) -> Made(ob):
   match o:
     case Dr.Opt{+bs, _}:
       (Sl.Home.funs(bs), Equal.sym(Ob.Obj, Ob.Obj.of(Sl.Home.funs(bs)), ob, K.some.inj(Ob.Obj, Ob.Obj.of(Sl.Home.funs(bs)), ob, e)))
 
-def made.known(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def, -b: Bd.Book, +ob: Ob.Obj, e: {La.Got.obj(Bd.Book, Bui.Got{Some{Bui.Known.out(kn, s, d)}, b}) == Some{ob} : G.Obj()}) -> Made(ob):
+def made.known(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def, -b: Bd.Book, +ob: Ob.Obj, e: {La.Got.obj(Bd.Book, Wk.Got{Some{Bui.Known.out(kn, s, d)}, b}) == Some{ob} : G.Obj()}) -> Made(ob):
   match kn:
     case Bd.Known{+n, +sg, +ifs, +fd}:
       +r = Bd.Scope.of(Bd.Def.names(d), ifs)
       made.opt(Bd.Def.opt(s, n, fd, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(r), b, ob, e)
 
-def made.def(m: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, -b: Bd.Book, +ob: Ob.Obj, e: {La.Got.obj(Bd.Book, Bui.Got{Bui.Known.made(m, kn, s), b}) == Some{ob} : G.Obj()}) -> Made(ob):
+def made.def(m: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, -b: Bd.Book, +ob: Ob.Obj, e: {La.Got.obj(Bd.Book, Wk.Got{Bui.Known.made(m, kn, s), b}) == Some{ob} : G.Obj()}) -> Made(ob):
   match m:
     case Some{+d}:
       made.known(kn, s, d, b, ob, e)
@@ -398,10 +399,10 @@ def names.made(+o: Ob.Obj, m: Made(o), +j: Nt.Home, e: T(En.Homes.are_in(Ob.Obj.
 # Homes without a def
 # -------------------
 
-def free.if(m: Maybe<&2, Bk.Def>, -kn: Bd.Known, -s: Nt.Side, -b: Bd.Book, e: T(Bool.not(Maybe.is_some(&2, Bk.Def, m)))) -> {La.Got.obj(Bd.Book, Bui.Got{Bui.Known.made(m, kn, s), b}) == None{} : G.Obj()}:
+def free.if(m: Maybe<&2, Bk.Def>, -kn: Bd.Known, -s: Nt.Side, -b: Bd.Book, e: T(Bool.not(Maybe.is_some(&2, Bk.Def, m)))) -> {La.Got.obj(Bd.Book, Wk.Got{Bui.Known.made(m, kn, s), b}) == None{} : G.Obj()}:
   match m:
     case Some{+d}:
-      K.ff({La.Got.obj(Bd.Book, Bui.Got{Bui.Known.made(Some{d}, kn, s), b}) == None{} : G.Obj()}, e)
+      K.ff({La.Got.obj(Bd.Book, Wk.Got{Bui.Known.made(Some{d}, kn, s), b}) == None{} : G.Obj()}, e)
     case None{}:
       {==}
 
@@ -448,54 +449,54 @@ def user(+c: Cx, i: Nt.Home, +o: Ob.Obj, +e: {En.Engine.object(i, New(c)) == Som
 # ----------------------------------
 
 # the test of a home that was looked at, and of those that its old object names
-def tested(+c: Cx, +i: Nt.Home, +g: Given(c), e: T(En.Homes.are_in(Us(c), i))) -> T(En.Seen.is_fine(Lk.Homes.get(Bui.Seen, i, Hs(c)), i, Hs(c), Ss(c), New(c))):
-  K.and.l(En.Seen.is_fine(Lk.Homes.get(Bui.Seen, i, Hs(c)), i, Hs(c), Ss(c), New(c)), En.Homes.are_held(En.Seen.homes(Lk.Homes.get(Bui.Seen, i, Was(c))), Hs(c), Ss(c)), Pl.fine.at(Us(c), Hs(c), Was(c), Ss(c), New(c), i, looked.fine(c, g), e))
+def tested(+c: Cx, +i: Nt.Home, +g: Given(c), e: T(En.Homes.are_in(Us(c), i))) -> T(En.Seen.is_fine(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), i, Hs(c), Ss(c), New(c))):
+  K.and.l(En.Seen.is_fine(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), i, Hs(c), Ss(c), New(c)), En.Homes.are_held(En.Seen.homes(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c))), Hs(c), Ss(c)), Pl.fine.at(Us(c), Hs(c), Was(c), Ss(c), New(c), i, looked.fine(c, g), e))
 
-def tested.old(+c: Cx, +i: Nt.Home, +g: Given(c), e: T(En.Homes.are_in(Us(c), i))) -> T(En.Homes.are_held(En.Seen.homes(Lk.Homes.get(Bui.Seen, i, Was(c))), Hs(c), Ss(c))):
-  K.and.r(En.Seen.is_fine(Lk.Homes.get(Bui.Seen, i, Hs(c)), i, Hs(c), Ss(c), New(c)), En.Homes.are_held(En.Seen.homes(Lk.Homes.get(Bui.Seen, i, Was(c))), Hs(c), Ss(c)), Pl.fine.at(Us(c), Hs(c), Was(c), Ss(c), New(c), i, looked.fine(c, g), e))
+def tested.old(+c: Cx, +i: Nt.Home, +g: Given(c), e: T(En.Homes.are_in(Us(c), i))) -> T(En.Homes.are_held(En.Seen.homes(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c))), Hs(c), Ss(c))):
+  K.and.r(En.Seen.is_fine(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), i, Hs(c), Ss(c), New(c)), En.Homes.are_held(En.Seen.homes(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c))), Hs(c), Ss(c)), Pl.fine.at(Us(c), Hs(c), Was(c), Ss(c), New(c), i, looked.fine(c, g), e))
 
-def held.in(+c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{Bui.Seen{o, r, p}} : Maybe<&2, Bui.Seen>}, b: T(En.Homes.are_in(Us(c), i))) -> T(En.Seen.is_held(Lk.Homes.get(Bui.Seen, i, Hs(c)), i, Hs(c), Ss(c))):
-  +all = {(%e : T(En.Seen.is_fine(_, i, Hs(c), Ss(c), New(c))); tested(c, i, g, b)) : T(Bool.and(En.Seen.is_held(Some{Bui.Seen{o, r, p}}, i, Hs(c), Ss(c)), En.Homes.are_there(Ob.Obj.homes(o, Nil{}), Hs(c), En.Engine.defs(New(c)))))}
-  %Equal.sym(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, i, Hs(c)), Some{Bui.Seen{o, r, p}}, e) : T(En.Seen.is_held(_, i, Hs(c), Ss(c)))
-  K.and.l(En.Seen.is_held(Some{Bui.Seen{o, r, p}}, i, Hs(c), Ss(c)), En.Homes.are_there(Ob.Obj.homes(o, Nil{}), Hs(c), En.Engine.defs(New(c))), all)
+def held.in(+c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, b: T(En.Homes.are_in(Us(c), i))) -> T(En.Seen.is_held(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), i, Hs(c), Ss(c))):
+  +all = {(%e : T(En.Seen.is_fine(_, i, Hs(c), Ss(c), New(c))); tested(c, i, g, b)) : T(Bool.and(En.Seen.is_held(Some{Wk.Seen{o, r, p}}, i, Hs(c), Ss(c)), En.Homes.are_there(Ob.Obj.homes(o, Nil{}), Hs(c), En.Engine.defs(New(c)))))}
+  %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), Some{Wk.Seen{o, r, p}}, e) : T(En.Seen.is_held(_, i, Hs(c), Ss(c)))
+  K.and.l(En.Seen.is_held(Some{Wk.Seen{o, r, p}}, i, Hs(c), Ss(c)), En.Homes.are_there(Ob.Obj.homes(o, Nil{}), Hs(c), En.Engine.defs(New(c))), all)
 
 # h: the home that i is there for. b: h was looked at
-def held.by(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +h: Nt.Home, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{Bui.Seen{o, r, Some{h}}} : Maybe<&2, Bui.Seen>}, +q: Ob.Obj, +r1: Nat, +p1: Maybe<&2, Nt.Home>, +em: {Lk.Homes.get(Bui.Seen, h, Was(c)) == Some{Bui.Seen{q, r1, p1}} : Maybe<&2, Bui.Seen>}, +a: T(Bool.and(Nat.is_lt(r1, r), En.Obj.names(q, i))),
-  eb: {En.Homes.are_in(Us(c), h) == b : Bool}) -> T(En.Seen.is_held(Lk.Homes.get(Bui.Seen, i, Hs(c)), i, Hs(c), Ss(c))):
+def held.by(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +h: Nt.Home, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, Some{h}}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +q: Ob.Obj, +r1: Nat, +p1: Maybe<&2, Nt.Home>, +em: {Lk.Homes.get(Wk.Seen<Ob.Obj>, h, Was(c)) == Some{Wk.Seen{q, r1, p1}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +a: T(Bool.and(Nat.is_lt(r1, r), En.Obj.names(q, i))),
+  eb: {En.Homes.are_in(Us(c), h) == b : Bool}) -> T(En.Seen.is_held(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), i, Hs(c), Ss(c))):
   match b:
     case True{}:
       Pl.held.at(Ob.Obj.homes(q, Nil{}), Hs(c), Ss(c), i, (%em : T(En.Homes.are_held(En.Seen.homes(_), Hs(c), Ss(c))); tested.old(c, h, g, eb)), Po.names.in(q, i, K.and.r(Nat.is_lt(r1, r), En.Obj.names(q, i), a)))
     case False{}:
-      %Equal.sym(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, i, Hs(c)), Some{Bui.Seen{o, r, Some{h}}}, e) : T(En.Seen.is_held(_, i, Hs(c), Ss(c)))
-      %Equal.sym(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, h, Hs(c)), Lk.Homes.get(Bui.Seen, h, Was(c)), new.out(c, h, some.def(h, Was(c), has.some(h, Was(c), Bui.Seen{q, r1, p1}, em)), eb)) : T(En.Seen.is_over(_, i, r))
-      %Equal.sym(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, h, Was(c)), Some{Bui.Seen{q, r1, p1}}, em) : T(En.Seen.is_over(_, i, r))
+      %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), Some{Wk.Seen{o, r, Some{h}}}, e) : T(En.Seen.is_held(_, i, Hs(c), Ss(c)))
+      %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, Hs(c)), Lk.Homes.get(Wk.Seen<Ob.Obj>, h, Was(c)), new.out(c, h, some.def(h, Was(c), has.some(h, Was(c), Wk.Seen{q, r1, p1}, em)), eb)) : T(En.Seen.is_over(_, i, r))
+      %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, h, Was(c)), Some{Wk.Seen{q, r1, p1}}, em) : T(En.Seen.is_over(_, i, r))
       a
 
-def held.for(m: Maybe<&2, Bui.Seen>, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +h: Nt.Home, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{Bui.Seen{o, r, Some{h}}} : Maybe<&2, Bui.Seen>}, +em: {Lk.Homes.get(Bui.Seen, h, Was(c)) == m : Maybe<&2, Bui.Seen>}, +a: T(En.Seen.is_over(m, i, r))) -> T(En.Seen.is_held(Lk.Homes.get(Bui.Seen, i, Hs(c)), i, Hs(c), Ss(c))):
+def held.for(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +h: Nt.Home, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, Some{h}}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +em: {Lk.Homes.get(Wk.Seen<Ob.Obj>, h, Was(c)) == m : Maybe<&2, Wk.Seen<Ob.Obj>>}, +a: T(En.Seen.is_over(m, i, r))) -> T(En.Seen.is_held(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), i, Hs(c), Ss(c))):
   match m:
     case None{}:
-      K.ff(T(En.Seen.is_held(Lk.Homes.get(Bui.Seen, i, Hs(c)), i, Hs(c), Ss(c))), a)
-    case Some{Bui.Seen{+q, +r1, +p1}}:
+      K.ff(T(En.Seen.is_held(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), i, Hs(c), Ss(c))), a)
+    case Some{Wk.Seen{+q, +r1, +p1}}:
       held.by(En.Homes.are_in(Us(c), h), c, i, g, o, r, h, e, q, r1, p1, em, a, {==})
 
 # a home that was not looked at: it was there for p before
-def held.out(p: Maybe<&2, Nt.Home>, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{Bui.Seen{o, r, p}} : Maybe<&2, Bui.Seen>}, a: T(En.Seen.is_held(Some{Bui.Seen{o, r, p}}, i, Was(c), En.Last.start(Last(c))))) -> T(En.Seen.is_held(Lk.Homes.get(Bui.Seen, i, Hs(c)), i, Hs(c), Ss(c))):
+def held.out(p: Maybe<&2, Nt.Home>, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, a: T(En.Seen.is_held(Some{Wk.Seen{o, r, p}}, i, Was(c), En.Last.start(Last(c))))) -> T(En.Seen.is_held(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), i, Hs(c), Ss(c))):
   match p:
     case None{}:
       Pl.held.at(En.Last.start(Last(c)), Hs(c), Ss(c), i, starts.held(c, g), a)
     case Some{+h}:
-      held.for(Lk.Homes.get(Bui.Seen, h, Was(c)), c, i, g, o, r, h, e, {==}, a)
+      held.for(Lk.Homes.get(Wk.Seen<Ob.Obj>, h, Was(c)), c, i, g, o, r, h, e, {==}, a)
 
-def held.if(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{Bui.Seen{o, r, p}} : Maybe<&2, Bui.Seen>}, +eb: {En.Homes.are_in(Us(c), i) == b : Bool}) -> T(En.Seen.is_held(Lk.Homes.get(Bui.Seen, i, Hs(c)), i, Hs(c), Ss(c))):
+def held.if(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +eb: {En.Homes.are_in(Us(c), i) == b : Bool}) -> T(En.Seen.is_held(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), i, Hs(c), Ss(c))):
   match b:
     case True{}:
       held.in(c, i, g, o, r, p, e, eb)
     case False{}:
-      +ew = {Equal.trans(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, i, Was(c)), Lk.Homes.get(Bui.Seen, i, Hs(c)), Some{Bui.Seen{o, r, p}}, Equal.sym(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, i, Hs(c)), Lk.Homes.get(Bui.Seen, i, Was(c)), new.out(c, i, some.def(i, Hs(c), has.some(i, Hs(c), Bui.Seen{o, r, p}, e)), eb)), e) : {Lk.Homes.get(Bui.Seen, i, Was(c)) == Some{Bui.Seen{o, r, p}} : Maybe<&2, Bui.Seen>}}
-      held.out(p, c, i, g, o, r, e, (%ew : T(En.Seen.is_held(_, i, Was(c), En.Last.start(Last(c)))); stays.held(i, o, Last(c), Old(c), was.stays(c, i, g, Bui.Seen{o, r, p}, o, ew, {==}))))
+      +ew = {Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c)), Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), Some{Wk.Seen{o, r, p}}, Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c)), new.out(c, i, some.def(i, Hs(c), has.some(i, Hs(c), Wk.Seen{o, r, p}, e)), eb)), e) : {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}}
+      held.out(p, c, i, g, o, r, e, (%ew : T(En.Seen.is_held(_, i, Was(c), En.Last.start(Last(c)))); stays.held(i, o, Last(c), Old(c), was.stays(c, i, g, Wk.Seen{o, r, p}, o, ew, {==}))))
 
 # FACT: each home of the new table is there for the start, or for a home that names it
-def held(+c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{Bui.Seen{o, r, p}} : Maybe<&2, Bui.Seen>}) -> T(En.Seen.is_held(Lk.Homes.get(Bui.Seen, i, Hs(c)), i, Hs(c), Ss(c))):
+def held(+c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}) -> T(En.Seen.is_held(Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), i, Hs(c), Ss(c))):
   held.if(En.Homes.are_in(Us(c), i), c, i, g, o, r, p, e, {==})
 
 # No home is missed
@@ -508,15 +509,15 @@ def not.not(a: Bool, h: T(Bool.not(Bool.not(a)))) -> T(a):
     case False{}:
       h
 
-def none.of(m: Maybe<&2, Bui.Seen>, e: F(Maybe.is_some(&2, Bui.Seen, m))) -> {m == None{} : Maybe<&2, Bui.Seen>}:
+def none.of(m: Maybe<&2, Wk.Seen<Ob.Obj>>, e: F(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, m))) -> {m == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}:
   match m:
     case Some{+s}:
-      K.ft({Some{s} == None{} : Maybe<&2, Bui.Seen>}, e)
+      K.ft({Some{s} == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}, e)
     case None{}:
       {==}
 
 # the home j is gone, but i names it. f: j has no def
-def missed.if(f: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{Bui.Seen{o, r, p}} : Maybe<&2, Bui.Seen>}, +j: Nt.Home, +in: T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), j)), a: T(Bool.not(En.Home.is_missed(f, En.Home.users(j, En.Engine.users(New(c))), j, Hs(c), Ss(c))))) -> T(f):
+def missed.if(f: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +j: Nt.Home, +in: T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), j)), a: T(Bool.not(En.Home.is_missed(f, En.Home.users(j, En.Engine.users(New(c))), j, Hs(c), Ss(c))))) -> T(f):
   match f:
     case True{}:
       {==}
@@ -524,30 +525,30 @@ def missed.if(f: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +
       +l = Bool.not(En.Homes.are_in(Ss(c), j))
       +us = En.Names.homes(En.Home.users(j, En.Engine.users(New(c))), Nil{})
       +m = En.Homes.are_apart(us, j, Hs(c))
-      +ob = {object(c, i, g, Bui.Seen{o, r, p}, o, e, {==}) : {En.Engine.object(i, New(c)) == Some{o} : G.Obj()}}
+      +ob = {object(c, i, g, Wk.Seen{o, r, p}, o, e, {==}) : {En.Engine.object(i, New(c)) == Some{o} : G.Obj()}}
       Pl.not.both(En.Obj.names(o, j), names.made(o, made(Op.Seed.fuel(Seed(c)), Ds(c), i, o, compiled(c, i, g, o, ob)), j, in),
         K.not.t(En.Obj.names(o, j), (%e : T(Bool.not(En.Seen.names(_, j))); Pl.apart.at(us, j, Hs(c), i, K.and.r(l, m, not.not(Bool.and(l, m), a)), user(c, i, o, ob, j, in)))), T(False{}))
 
 # b: j was looked at
-def gone.if(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{Bui.Seen{o, r, p}} : Maybe<&2, Bui.Seen>}, +j: Nt.Home, +in: T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), j)), +w: T(Bui.Homes.has(Bui.Seen, j, Was(c))), +n: F(Bui.Homes.has(Bui.Seen, j, Hs(c))), +eb: {En.Homes.are_in(Us(c), j) == b : Bool}) -> T(En.Home.is_free(j, En.Engine.defs(New(c)))):
+def gone.if(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +j: Nt.Home, +in: T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), j)), +w: T(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Was(c))), +n: F(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c))), +eb: {En.Homes.are_in(Us(c), j) == b : Bool}) -> T(En.Home.is_free(j, En.Engine.defs(New(c)))):
   match b:
     case True{}:
-      missed.if(En.Home.is_free(j, En.Engine.defs(New(c))), c, i, g, o, r, p, e, j, in, (%none.of(Lk.Homes.get(Bui.Seen, j, Hs(c)), n) : T(En.Seen.is_fine(_, j, Hs(c), Ss(c), New(c))); tested(c, j, g, eb)))
+      missed.if(En.Home.is_free(j, En.Engine.defs(New(c))), c, i, g, o, r, p, e, j, in, (%none.of(Lk.Homes.get(Wk.Seen<Ob.Obj>, j, Hs(c)), n) : T(En.Seen.is_fine(_, j, Hs(c), Ss(c), New(c))); tested(c, j, g, eb)))
     case False{}:
-      Pl.not.both(Bui.Homes.has(Bui.Seen, j, Hs(c)), (%Equal.sym(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, j, Hs(c)), Lk.Homes.get(Bui.Seen, j, Was(c)), new.out(c, j, some.def(j, Was(c), w), eb)) : T(Maybe.is_some(&2, Bui.Seen, _)); w), n, T(En.Home.is_free(j, En.Engine.defs(New(c)))))
+      Pl.not.both(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), (%Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Lk.Homes.get(Wk.Seen<Ob.Obj>, j, Hs(c)), Lk.Homes.get(Wk.Seen<Ob.Obj>, j, Was(c)), new.out(c, j, some.def(j, Was(c), w), eb)) : T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, _)); w), n, T(En.Home.is_free(j, En.Engine.defs(New(c)))))
 
 # b: j is there now
-def fits.if(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{Bui.Seen{o, r, p}} : Maybe<&2, Bui.Seen>}, +j: Nt.Home, +in: T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), j)), +w: T(Bui.Homes.has(Bui.Seen, j, Was(c))), +eb: {Bui.Homes.has(Bui.Seen, j, Hs(c)) == b : Bool}) -> T(Pl.Fits(j, Hs(c), En.Engine.defs(New(c)))):
+def fits.if(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +j: Nt.Home, +in: T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), j)), +w: T(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Was(c))), +eb: {Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)) == b : Bool}) -> T(Pl.Fits(j, Hs(c), En.Engine.defs(New(c)))):
   match b:
     case True{}:
-      Po.in.l(Bui.Homes.has(Bui.Seen, j, Hs(c)), En.Home.is_free(j, En.Engine.defs(New(c))), eb)
+      Po.in.l(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), En.Home.is_free(j, En.Engine.defs(New(c))), eb)
     case False{}:
-      Po.in.r(Bui.Homes.has(Bui.Seen, j, Hs(c)), En.Home.is_free(j, En.Engine.defs(New(c))), gone.if(En.Homes.are_in(Us(c), j), c, i, g, o, r, p, e, j, in, w, eb, {==}))
+      Po.in.r(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), En.Home.is_free(j, En.Engine.defs(New(c))), gone.if(En.Homes.are_in(Us(c), j), c, i, g, o, r, p, e, j, in, w, eb, {==}))
 
 # a home that i names, when i was not looked at
-def fits(+c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{Bui.Seen{o, r, p}} : Maybe<&2, Bui.Seen>}, +q: Quiet(i, o, Last(c), Old(c)), +j: Nt.Home, +in: T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), j))) -> T(Pl.Fits(j, Hs(c), En.Engine.defs(New(c)))):
-  Pn.or.case(Bui.Homes.has(Bui.Seen, j, Was(c)), En.Home.is_free(j, En.Engine.defs(Old(c))), T(Pl.Fits(j, Hs(c), En.Engine.defs(New(c)))), Pl.there.at(Ob.Obj.homes(o, Nil{}), Was(c), En.Engine.defs(Old(c)), j, quiet.there(i, o, Last(c), Old(c), q), in),
-    x => fits.if(Bui.Homes.has(Bui.Seen, j, Hs(c)), c, i, g, o, r, p, e, j, in, x, {==}), x => Po.in.r(Bui.Homes.has(Bui.Seen, j, Hs(c)), En.Home.is_free(j, En.Engine.defs(New(c))), free.now(c, j, g, x)))
+def fits(+c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +q: Quiet(i, o, Last(c), Old(c)), +j: Nt.Home, +in: T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), j))) -> T(Pl.Fits(j, Hs(c), En.Engine.defs(New(c)))):
+  Pn.or.case(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Was(c)), En.Home.is_free(j, En.Engine.defs(Old(c))), T(Pl.Fits(j, Hs(c), En.Engine.defs(New(c)))), Pl.there.at(Ob.Obj.homes(o, Nil{}), Was(c), En.Engine.defs(Old(c)), j, quiet.there(i, o, Last(c), Old(c), q), in),
+    x => fits.if(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), c, i, g, o, r, p, e, j, in, x, {==}), x => Po.in.r(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), En.Home.is_free(j, En.Engine.defs(New(c))), free.now(c, j, g, x)))
 
 # js are homes of ls
 def Sub(js: List<&2, Nt.Home>, +ls: List<&2, Nt.Home>) -> Data:
@@ -572,7 +573,7 @@ def sub.refl(js: List<&2, Nt.Home>) -> Sub(js, js):
     case Con{+j, +rest}:
       (Po.in.l(En.Home.is_eq(j, j), En.Homes.are_in(rest, j), Po.home.same(j)), sub.con(rest, rest, j, sub.refl(rest)))
 
-def there.out(js: List<&2, Nt.Home>, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{Bui.Seen{o, r, p}} : Maybe<&2, Bui.Seen>}, +q: Quiet(i, o, Last(c), Old(c)), s: Sub(js, Ob.Obj.homes(o, Nil{}))) -> T(En.Homes.are_there(js, Hs(c), En.Engine.defs(New(c)))):
+def there.out(js: List<&2, Nt.Home>, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +q: Quiet(i, o, Last(c), Old(c)), s: Sub(js, Ob.Obj.homes(o, Nil{}))) -> T(En.Homes.are_there(js, Hs(c), En.Engine.defs(New(c)))):
   match js:
     case Nil{}:
       {==}
@@ -580,13 +581,13 @@ def there.out(js: List<&2, Nt.Home>, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.O
       (a, b) = s
       K.and.i(Pl.Fits(j, Hs(c), En.Engine.defs(New(c))), En.Homes.are_there(rest, Hs(c), En.Engine.defs(New(c))), fits(c, i, g, o, r, p, e, q, j, a), there.out(rest, c, i, g, o, r, p, e, q, b))
 
-def there.if(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{Bui.Seen{o, r, p}} : Maybe<&2, Bui.Seen>}, +eb: {En.Homes.are_in(Us(c), i) == b : Bool}) -> T(En.Homes.are_there(Ob.Obj.homes(o, Nil{}), Hs(c), En.Engine.defs(New(c)))):
+def there.if(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +eb: {En.Homes.are_in(Us(c), i) == b : Bool}) -> T(En.Homes.are_there(Ob.Obj.homes(o, Nil{}), Hs(c), En.Engine.defs(New(c)))):
   match b:
     case True{}:
-      K.and.r(En.Seen.is_held(Some{Bui.Seen{o, r, p}}, i, Hs(c), Ss(c)), En.Homes.are_there(Ob.Obj.homes(o, Nil{}), Hs(c), En.Engine.defs(New(c))), (%e : T(En.Seen.is_fine(_, i, Hs(c), Ss(c), New(c))); tested(c, i, g, eb)))
+      K.and.r(En.Seen.is_held(Some{Wk.Seen{o, r, p}}, i, Hs(c), Ss(c)), En.Homes.are_there(Ob.Obj.homes(o, Nil{}), Hs(c), En.Engine.defs(New(c))), (%e : T(En.Seen.is_fine(_, i, Hs(c), Ss(c), New(c))); tested(c, i, g, eb)))
     case False{}:
-      there.out(Ob.Obj.homes(o, Nil{}), c, i, g, o, r, p, e, old.quiet(c, i, g, some.def(i, Hs(c), has.some(i, Hs(c), Bui.Seen{o, r, p}, e)), eb, Bui.Seen{o, r, p}, o, e, {==}), sub.refl(Ob.Obj.homes(o, Nil{})))
+      there.out(Ob.Obj.homes(o, Nil{}), c, i, g, o, r, p, e, old.quiet(c, i, g, some.def(i, Hs(c), has.some(i, Hs(c), Wk.Seen{o, r, p}, e)), eb, Wk.Seen{o, r, p}, o, e, {==}), sub.refl(Ob.Obj.homes(o, Nil{})))
 
 # FACT: each home that a home of the new table names is there, or has no def
-def there(+c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Bui.Seen, i, Hs(c)) == Some{Bui.Seen{o, r, p}} : Maybe<&2, Bui.Seen>}) -> T(En.Homes.are_there(Ob.Obj.homes(o, Nil{}), Hs(c), En.Engine.defs(New(c)))):
+def there(+c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Lk.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}) -> T(En.Homes.are_there(Ob.Obj.homes(o, Nil{}), Hs(c), En.Engine.defs(New(c)))):
   there.if(En.Homes.are_in(Us(c), i), c, i, g, o, r, p, e, {==})

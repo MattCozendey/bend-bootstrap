@@ -17,6 +17,7 @@ import ../impl.bend as En
 import ../spec.bend as Sp
 import ./moves.bend as Mv
 import ../../../Targets/Wasm/Build/impl.bend as Bui
+import ../../../Targets/shared/walk.bend as Wk
 
 type Op is Data:
   Op.move{m: Mv.Move}
@@ -42,9 +43,9 @@ def Seed.runtime(n: Seed) -> Ob.Obj:
     case Seed{_, rt}:
       rt
 
-def Got.state(g: Bui.Got<En.Engine>) -> En.Engine:
+def Got.state(g: Wk.Got<En.Engine, Ob.Obj>) -> En.Engine:
   match g:
-    case Bui.Got{_, st}:
+    case Wk.Got{_, st}:
       st
 
 # the engine after the operations h, the last one first

@@ -18,6 +18,7 @@ import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Engine/spec.bend as Is
 import ./impl.bend as Sv
 import ../../Targets/Wasm/Build/impl.bend as Bui
+import ../../Targets/shared/walk.bend as Wk
 import ../../Targets/Wasm/Build/spec.bend as BuiSpec
 
 def Bytes() -> Data:
@@ -256,15 +257,15 @@ def Used.if(fits: Bool, n: Nat, ds: Book()) -> Bd.Known:
 def Used(rt: Ob.Obj, +n: Nat, +ds: Book()) -> Bd.Known:
   Used.if(Maybe.is_some(&2, Bytes(), Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(n, ds))), n, ds)
 
-def Walk.has(w: Bui.Walk<Bd.Book>, h: Nt.Home) -> Bool:
+def Walk.has(w: Wk.Walk<Bd.Book, Ob.Obj>, h: Nt.Home) -> Bool:
   match w:
-    case Bui.Walk{_, hs, _, _, _}:
-      Bui.Homes.has(Bui.Seen, h, hs)
+    case Wk.Walk{_, hs, _, _, _}:
+      Wk.Homes.has(Wk.Seen<Ob.Obj>, h, hs)
 
 # whether the program of the book ds has functions of the home h: whether a walk from its
 # start, through all that is named, meets h
 def Program.has(h: Nt.Home, rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
-  Walk.has(Bui.Program.walk(~Bd.Book, ~Bui.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{Bd.Defs.of(ds), kn}), h)
+  Walk.has(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{Bd.Defs.of(ds), kn}), h)
 
 # the letter of a side: c for the calls of a def, v for its value
 def Side.letter(value: Bool) -> U32:
@@ -311,8 +312,8 @@ def Replies.last(rs: List<&2, Bytes()>) -> Bytes():
 def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
   Either<&2, &2,
     Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
-      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Bui.Out.log(Bui.Known.out(kn, s, d)), lg), _ =>
-        Sigma<&2, &2, {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(kn, s, d)), lg), _ =>
+        Sigma<&2, &2, {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
           {r == Sv.Reply.put(Sv.Reply.log{lg}) : Bytes()}>>>>>,
     Sigma<&2, &2, {r == Sv.Reply.put(Sv.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
 

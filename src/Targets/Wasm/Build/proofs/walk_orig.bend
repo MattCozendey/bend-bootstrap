@@ -23,10 +23,10 @@ import ../../../../Compiler/Build/impl.bend as Bd
 import ../spec.bend as Sp
 import ../../../../Compiler/Build/program.bend as Bp
 import ../../../../Compiler/Build/proofs/kit.bend as K
-import ./walk_homes.bend as H
-import ./walk_step.bend as S
-import ./walk_ends.bend as E
-import ./walk_ok.bend as O
+import ../../../shared/proofs/walk_homes.bend as H
+import ../../../shared/proofs/walk_step.bend as S
+import ../../../shared/proofs/walk_ends.bend as E
+import ../../../shared/proofs/walk_ok.bend as O
 import ./walk_book.bend as Wb
 import ./walk_prog.bend as Wp
 import ./walk_module.bend as Mo
@@ -37,6 +37,8 @@ import ./status.bend as St
 import ../../Link/proofs/module_laws.bend as ModuleLaws
 import ../../Link/proofs/fn_laws.bend as FnLaws
 import ../impl.bend as Bui
+import ../../../shared/walk.bend as Wk
+import ../../../shared/proofs/walk_book.bend as Swb
 
 # Programs, read back
 # -------------------
@@ -159,31 +161,31 @@ def parts.read(-m: Sp.Made, -t: Nm.Trie<Bk.Def>, +own: Ob.Obj, +ps: List<&2, Nu.
 # -----
 
 # what Object makes for a side of a def has the size of its bytes
-def made.sized(m: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +o: Ob.Obj, e: {Sp.Def.obj(kn, s, m) == Some{o} : Maybe<&2, Ob.Obj>}) -> So.Bodies.sized(Lk.Obj.bodies(o)):
+def made.sized(m: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +o: Ob.Obj, e: {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, kn, s, m) == Some{o} : Maybe<&2, Ob.Obj>}) -> So.Bodies.sized(Lk.Obj.bodies(o)):
   match m:
     case Some{+d}:
-      %Equal.sym(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), Wp.obj.blocks(kn, s, d, o, e)) : So.Bodies.sized(Lk.Obj.bodies(_))
+      %Equal.sym(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), Swb.obj.blocks(~Ob.Obj, ~Ob.Obj.of, kn, s, d, o, e)) : So.Bodies.sized(Lk.Obj.bodies(_))
       So.bodies.sized(Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), So.of.sized(Sl.Home.funs(Bp.Def.blocks(kn, s, d))))
     case None{}:
-      Wp.none.some(So.Bodies.sized(Lk.Obj.bodies(o)), o, e)
+      Swb.none.some(Ob.Obj, So.Bodies.sized(Lk.Obj.bodies(o)), o, e)
 
-def items.sized(qs: List<&2, H.Item>, +r: List<&2, Nu.Part>, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known, -ss: List<&2, Nt.Home>, h: S.Items.ok(qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g)), g: So.Parts.sized(r)) -> So.Parts.sized(Wb.Items.parts(qs, r)):
+def items.sized(qs: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nu.Part>, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known, -ss: List<&2, Nt.Home>, h: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g)), g: So.Parts.sized(r)) -> So.Parts.sized(Wb.Items.parts(qs, r)):
   match qs:
     case Nil{}:
       g
     case Con{H.Item{+s, +k, +v}, +rest}:
       (e, (_, (_, (_, o)))) = h
-      items.sized(rest, Con{Nu.Part{Nt.Home.def{s, k}, S.Seen.obj(v)}, r}, t, kn, ss, o, (made.sized(Nm.Trie.get(Bk.Def, k, t), kn, s, S.Seen.obj(v), e), g))
+      items.sized(rest, Con{Nu.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r}, t, kn, ss, o, (made.sized(Nm.Trie.get(Bk.Def, k, t), kn, s, S.Seen.obj(Ob.Obj, v), e), g))
 
 # a walk k of a book, and the module w of what it links. rs: the functions of the runtime;
 # fs: those that start the program
-def walk.read(+rs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known, +w: List<&2, Word(8n)>, +k: Bui.Walk<Bd.Book>, +ss: List<&2, Nt.Home>,
-  h: O.Walked(Bd.Book, k, ss, g => Wb.Obj(Bd.Book{t, kn}, g), y => q => {y == Bd.Book{t, kn} : Bd.Book}), known: Numbers(),
+def walk.read(+rs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known, +w: List<&2, Word(8n)>, +k: Wk.Walk<Bd.Book, Ob.Obj>, +ss: List<&2, Nt.Home>,
+  h: O.Walked(Ob.Obj, Bui.Obj.homes, Bd.Book, k, ss, g => Wb.Obj(Bd.Book{t, kn}, g), y => q => {y == Bd.Book{t, kn} : Bd.Book}), known: Numbers(),
   e: {Lk.Linked.module(Bui.Walk.linked(k, Lk.Runtime.with(Ob.Obj.of(rs), fs))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Read(Sp.Made.book{kn}, t, Lk.Runtime.with(Ob.Obj.of(rs), fs), w):
   (+qs, +x) = h
   +own = Lk.Runtime.with(Ob.Obj.of(rs), fs)
-  +io = {Wp.facts.items(qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g), Wp.walk.facts(k, ss, g => Wb.Obj(Bd.Book{t, kn}, g), y => q => {y == Bd.Book{t, kn} : Bd.Book}, qs, x)) : S.Items.ok(qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g))}
-  parts.read(Sp.Made.book{kn}, t, own, Wb.Items.parts(qs, Nil{}), w, Sa.parts.made(qs, Nil{}, t, kn, ss, io, Unit{}), Sa.parts.once(qs, own, E.ok.once(qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g), io)),
+  +io = {Wp.facts.items(qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g), Swb.ended.facts(Ob.Obj, Bui.Obj.homes, Bd.Book, k, ss, g => Wb.Obj(Bd.Book{t, kn}, g), y => q => {y == Bd.Book{t, kn} : Bd.Book}, qs, x)) : S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g))}
+  parts.read(Sp.Made.book{kn}, t, own, Wb.Items.parts(qs, Nil{}), w, Sa.parts.made(qs, Nil{}, t, kn, ss, io, Unit{}), Sa.parts.once(qs, own, E.ok.once(~Ob.Obj, ~Bui.Obj.homes, qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g), io)),
     (So.bodies.sized(own, So.with.sized(rs, fs)), items.sized(qs, Nil{}, t, kn, ss, io, Unit{})), known,
     (%Wb.linked.same(k, own, qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g), y => q => {y == Bd.Book{t, kn} : Bd.Book}, x) : {Lk.Linked.module(_) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; e))
 
@@ -193,7 +195,7 @@ def book.read(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2
   +kn = Bd.Known.of(n, ds)
   +t = Bd.Defs.of(ds)
   +ss = Ob.Obj.homes(Lk.Runtime.with(Ob.Obj.of(rs), Bd.Start.funs(kn)), Nil{})
-  walk.read(rs, Bd.Start.funs(kn), t, kn, w, Bui.Program.walk(~Bd.Book, ~Bui.Book.get, t, ss, Bd.Book{t, kn}), ss, Wb.book.walk(Bd.Book{t, kn}, ss), known,
+  walk.read(rs, Bd.Start.funs(kn), t, kn, w, Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, t, ss, Bd.Book{t, kn}), ss, Wb.book.walk(Bd.Book{t, kn}, ss), known,
     (%Wp.book.same(Ob.Obj.of(rs), t, kn) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; e))
 
 # No book

@@ -13,6 +13,8 @@ import ../impl.bend as Eg
 import ./sets.bend as St
 import ./users.bend as Us
 import ../../../Targets/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/shared/walk.bend as Wk
 
 # Bare entries
 # ------------
@@ -24,7 +26,7 @@ def bare.names(ks: List<&2, List<&2, Word(8n)>>) -> {Eg.Entry.names(Eg.Entry.bar
     case Con{_, _}:
       {==}
 
-def bare.out(ks: List<&2, List<&2, Word(8n)>>, s: Nt.Side) -> {Eg.Entry.out(Eg.Entry.bare(ks), s) == None{} : Maybe<&2, Bui.Out>}:
+def bare.out(ks: List<&2, List<&2, Word(8n)>>, s: Nt.Side) -> {Eg.Entry.out(Eg.Entry.bare(ks), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}:
   match ks s:
     case Nil{} Nt.Side.call{}:
       {==}
@@ -78,18 +80,18 @@ def drop.out(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Eg.Entry>, +k: List<
         drop.out(rest, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es), k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o)),
         Np.get.other(Eg.Entry, k, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es, Np.name.sym(j, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o))))
 
-def drop.none.if(b: Bool, +j: List<&2, Word(8n)>, +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, +s: Nt.Side, +e: {Sd.Name.is_eq(j, k) == b : Bool}, h: {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, es), s) == None{} : Maybe<&2, Bui.Out>}) ->
-  {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), s) == None{} : Maybe<&2, Bui.Out>}:
+def drop.none.if(b: Bool, +j: List<&2, Word(8n)>, +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, +s: Nt.Side, +e: {Sd.Name.is_eq(j, k) == b : Bool}, h: {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, es), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}) ->
+  {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}:
   match b:
     case True{}:
-      %Np.name.eq(j, k, e) : {Eg.Entry.out(Nm.Trie.get(Eg.Entry, _, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), s) == None{} : Maybe<&2, Bui.Out>}
-      %Equal.sym(Maybe<&2, Eg.Entry>, Nm.Trie.get(Eg.Entry, j, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), Bare(Nm.Trie.get(Eg.Entry, j, es)), Np.get.same(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)) : {Eg.Entry.out(_, s) == None{} : Maybe<&2, Bui.Out>}
+      %Np.name.eq(j, k, e) : {Eg.Entry.out(Nm.Trie.get(Eg.Entry, _, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}
+      %Equal.sym(Maybe<&2, Eg.Entry>, Nm.Trie.get(Eg.Entry, j, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), Bare(Nm.Trie.get(Eg.Entry, j, es)), Np.get.same(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)) : {Eg.Entry.out(_, s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}
       bare.out(Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es)), s)
     case False{}:
-      %Equal.sym(Maybe<&2, Eg.Entry>, Nm.Trie.get(Eg.Entry, k, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), Nm.Trie.get(Eg.Entry, k, es), Np.get.other(Eg.Entry, k, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es, Np.name.sym(j, k, e))) : {Eg.Entry.out(_, s) == None{} : Maybe<&2, Bui.Out>}
+      %Equal.sym(Maybe<&2, Eg.Entry>, Nm.Trie.get(Eg.Entry, k, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), Nm.Trie.get(Eg.Entry, k, es), Np.get.other(Eg.Entry, k, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es, Np.name.sym(j, k, e))) : {Eg.Entry.out(_, s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}
       h
 
-def drop.none(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, +s: Nt.Side, h: {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, es), s) == None{} : Maybe<&2, Bui.Out>}) -> {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(js, es)), s) == None{} : Maybe<&2, Bui.Out>}:
+def drop.none(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, +s: Nt.Side, h: {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, es), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}) -> {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(js, es)), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}:
   match js:
     case Nil{}:
       h
@@ -97,22 +99,22 @@ def drop.none(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Eg.Entry>, +k: List
       drop.none(rest, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es), k, s, drop.none.if(Sd.Name.is_eq(j, k), j, es, k, s, {==}, h))
 
 def drop.in.if(b: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, +s: Nt.Side, +e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool},
-  next: St.In(rest, k) -> {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(rest, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es))), s) == None{} : Maybe<&2, Bui.Out>}) ->
-  {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(rest, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es))), s) == None{} : Maybe<&2, Bui.Out>}:
+  next: St.In(rest, k) -> {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(rest, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es))), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}) ->
+  {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(rest, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es))), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}:
   match b:
     case True{}:
       drop.none(rest, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es), k, s,
-        (%Np.name.eq(j, k, e) : {Eg.Entry.out(Nm.Trie.get(Eg.Entry, _, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), s) == None{} : Maybe<&2, Bui.Out>};
-          %Equal.sym(Maybe<&2, Eg.Entry>, Nm.Trie.get(Eg.Entry, j, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), Bare(Nm.Trie.get(Eg.Entry, j, es)), Np.get.same(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)) : {Eg.Entry.out(_, s) == None{} : Maybe<&2, Bui.Out>};
-          bare.out(Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es)), s) : {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), s) == None{} : Maybe<&2, Bui.Out>}))
+        (%Np.name.eq(j, k, e) : {Eg.Entry.out(Nm.Trie.get(Eg.Entry, _, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>};
+          %Equal.sym(Maybe<&2, Eg.Entry>, Nm.Trie.get(Eg.Entry, j, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), Bare(Nm.Trie.get(Eg.Entry, j, es)), Np.get.same(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)) : {Eg.Entry.out(_, s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>};
+          bare.out(Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es)), s) : {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es)), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}))
     case False{}:
       next(i)
 
 # FACT: a def that is dropped has no object
-def drop.in(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, +s: Nt.Side, i: St.In(js, k)) -> {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(js, es)), s) == None{} : Maybe<&2, Bui.Out>}:
+def drop.in(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, +s: Nt.Side, i: St.In(js, k)) -> {Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(js, es)), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}:
   match js:
     case Nil{}:
-      K.ff({Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, es), s) == None{} : Maybe<&2, Bui.Out>}, i)
+      K.ff({Eg.Entry.out(Nm.Trie.get(Eg.Entry, k, es), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}, i)
     case Con{+j, +rest}:
       drop.in.if(Sd.Name.is_eq(j, k), j, rest, es, k, s, {==}, i, x => drop.in(rest, Nm.Trie.set(Eg.Entry, j, Bare(Nm.Trie.get(Eg.Entry, j, es)), es), k, s, x))
 

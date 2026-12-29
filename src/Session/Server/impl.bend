@@ -11,6 +11,7 @@ import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Engine/impl.bend as En
 import ./share.bend as Sh
 import ../../Targets/Wasm/Build/impl.bend as Bui
+import ../../Targets/shared/walk.bend as Wk
 
 # Compile server
 # ==============
@@ -151,9 +152,9 @@ def Reply.of(lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>) -> Reply:
     case None{}:
       Reply.unknown{}
 
-def Made.of(s: Nt.Side, k: List<&2, Word(8n)>, o: Maybe<&2, Bui.Out>) -> Made:
+def Made.of(s: Nt.Side, k: List<&2, Word(8n)>, o: Maybe<&2, Wk.Out<Ob.Obj>>) -> Made:
   match o:
-    case Some{Bui.Out{Ob.Obj{n, size, _, _}, lg, _}}:
+    case Some{Wk.Out{Ob.Obj{n, size, _, _}, lg, _}}:
       Made{s, k, n, size, List.length(&2, Dr.Choice, Maybe.default(&2, List<&2, Dr.Choice>, lg, Nil{}))}
     case None{}:
       Made{s, k, 0n, 0n, 0n}

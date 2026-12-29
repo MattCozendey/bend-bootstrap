@@ -20,12 +20,13 @@ import ../../../Targets/Wasm/Link/proofs/out.bend as Ot
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../../../Targets/Wasm/Build/proofs/walk_homes.bend as H
+import ../../../Targets/shared/proofs/walk_homes.bend as H
 import ../../../Targets/Wasm/Build/proofs/walk_obj.bend as O
 import ../impl.bend as En
 import ../../../Shared/proofs/bools.bend as Boo
 import ../../../Compiler/Build/proofs/fun_names.bend as Fun
 import ../../../Targets/Wasm/Build/impl.bend as Bui
+import ../../../Targets/shared/walk.bend as Wk
 
 # Tables
 # ------
@@ -200,13 +201,13 @@ def funs.full(fs: List<&2, Nt.Fun>, +o: Ob.Obj, h: Full(O.Obj.tabs(o))) -> Full(
 def of.full(+fs: List<&2, Nt.Fun>) -> Full(O.Obj.tabs(Ob.Obj.of(fs))):
   funs.full(fs, Ob.Obj.empty(), (Unit{}, (Unit{}, Unit{})))
 
-def opt.full(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>) -> Full(O.Obj.tabs(Bui.Out.obj(Bui.Out.of(o, ks)))):
+def opt.full(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>) -> Full(O.Obj.tabs(Wk.Out.obj(Ob.Obj, Wk.Out.of(~Ob.Obj, ~Ob.Obj.of, o, ks)))):
   match o:
     case Dr.Opt{+bs, _}:
       of.full(Sl.Home.funs(bs))
 
 # FACT: one finds each def that the object of a def lists
-def out.full(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def) -> Full(O.Obj.tabs(Bui.Out.obj(Bui.Known.out(kn, s, d)))):
+def out.full(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def) -> Full(O.Obj.tabs(Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d)))):
   match kn:
     case Bd.Known{+n, +sg, +ifs, +fd}:
       +r = Bd.Scope.of(Bd.Def.names(d), ifs)

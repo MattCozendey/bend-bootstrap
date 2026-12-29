@@ -22,7 +22,6 @@ import ../../Link/numbers.bend as Nu
 import ../../Link/proofs/object.bend as Oj
 import ../spec.bend as Sp
 import ../../../../Compiler/Build/proofs/kit.bend as K
-import ./walk_homes.bend as H
 
 def Bs() -> Data:
   List<&2, Word(8n)>

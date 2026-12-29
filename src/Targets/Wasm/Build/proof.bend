@@ -24,6 +24,7 @@ import ./spec.bend as Sp
 import ../../../Compiler/Build/proofs/replay.bend as Re
 import ../../../Compiler/Facts/proof.bend as Fp
 import ./impl.bend as Bui
+import ../../shared/walk.bend as Wk
 
 def Log() -> Data:
   Maybe<&2, List<&2, Dr.Choice>>
@@ -192,7 +193,7 @@ def funs.same(bs: List<&2, Fl.Block>) -> {Sl.Blocks.funs(bs) == Sl.Home.funs(bs)
       {==}
 
 def out.ok(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>, -s: Nt.Side, -ns: Nm.Trie<Fc.Info>, -i: Fc.Info, -d: Cd.Def, e: Told.right(s, o, ns, i, d)) ->
-  {Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(bs)), Sp.Side.replay(s, Bui.Out.log(Bui.Out.of(o, ks)), ns, i, d)) == Some{Bui.Out.obj(Bui.Out.of(o, ks))} : Maybe<&2, Ob.Obj>}:
+  {Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(bs)), Sp.Side.replay(s, Wk.Out.log(Ob.Obj, Wk.Out.of(~Ob.Obj, ~Ob.Obj.of, o, ks)), ns, i, d)) == Some{Wk.Out.obj(Ob.Obj, Wk.Out.of(~Ob.Obj, ~Ob.Obj.of, o, ks))} : Maybe<&2, Ob.Obj>}:
   match o:
     case Dr.Opt{+bs, +lg}:
       %Equal.sym(Maybe<&2, List<&2, Fl.Block>>, Sp.Side.replay(s, lg, ns, i, d), Some{bs}, e) : {Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(bs)), _) == Some{Ob.Obj.of(Sl.Home.funs(bs))} : Maybe<&2, Ob.Obj>}
@@ -201,7 +202,7 @@ def out.ok(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>, -s: Nt.Side, -ns: Nm.Tr
 
 # FACT: the same for all that is known of a book
 def known.ok(+n: Nat, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, +s: Nt.Side, +d: Bk.Def) ->
-  {Sp.Known.replay(Bd.Known{0n, sg, ifs, fd}, s, Bui.Out.log(Bui.Known.out(Bd.Known{n, sg, ifs, fd}, s, d)), d) == Some{Bui.Out.obj(Bui.Known.out(Bd.Known{n, sg, ifs, fd}, s, d))} : Maybe<&2, Ob.Obj>}:
+  {Sp.Known.replay(Bd.Known{0n, sg, ifs, fd}, s, Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known{n, sg, ifs, fd}, s, d)), d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known{n, sg, ifs, fd}, s, d))} : Maybe<&2, Ob.Obj>}:
   out.ok(Bd.Side.opt(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), ifs)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), Bd.Def.code(fd, sg, d)), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), ifs)), s, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), ifs)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), Bd.Def.code(fd, sg, d), side.ok(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), ifs)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), Bd.Def.code(fd, sg, d)))
 
 def log_perm_refl(lg: Log()) -> Sp.Log.Perm(lg, lg):
@@ -215,8 +216,8 @@ def log_perm_refl(lg: Log()) -> Sp.Log.Perm(lg, lg):
 # -------
 
 def Sp.the_log_is_the_truth(n, ds, s, d):
-  (Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d)),
-    (log_perm_refl(Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d))),
+  (Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d)),
+    (log_perm_refl(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d))),
       known.ok(n, Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Bd.Known.found(Bd.Known.of(n, ds)), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Bd.Known.of(n, ds)), s, d)))
 
 # What the answer of our solver means

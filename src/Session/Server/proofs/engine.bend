@@ -29,18 +29,19 @@ import ../../../Incremental/Engine/proofs/law_steps.bend as Ls
 import ./parts.bend as P
 import ./sized.bend as Sz
 import ../../../Targets/Wasm/Build/impl.bend as Bui
+import ../../../Targets/shared/walk.bend as Wk
 
 # Objects
 # -------
 
-def Out.sized(m: Maybe<&2, Bui.Out>) -> Data:
+def Out.sized(m: Maybe<&2, Wk.Out<Ob.Obj>>) -> Data:
   match m:
-    case Some{Bui.Out{ob, _, _}}:
+    case Some{Wk.Out{ob, _, _}}:
       Sz.Obj.sized(ob)
     case None{}:
       Unit
 
-def opt.sized(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>) -> Out.sized(Some{Bui.Out.of(o, ks)}):
+def opt.sized(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>) -> Out.sized(Some{Wk.Out.of(~Ob.Obj, ~Ob.Obj.of, o, ks)}):
   match o:
     case Dr.Opt{+bs, +lg}:
       Wl.bodies.sized(Ob.Obj.of(Sl.Home.funs(bs)), Wl.of.sized(Sl.Home.funs(bs)))
@@ -53,9 +54,9 @@ def known.sized(d: Maybe<&2, Bk.Def>, kn: Bd.Known, +s: Nt.Side) -> Out.sized(Bu
     case None{} Bd.Known{_, _, _, _}:
       Unit{}
 
-def got.sized(m: Maybe<&2, Bui.Out>, +b: Bd.Book, +o: Ob.Obj, z: Out.sized(m), e: {La.Got.obj(Bd.Book, Bui.Got{m, b}) == Some{o} : G.Obj()}) -> Sz.Obj.sized(o):
+def got.sized(m: Maybe<&2, Wk.Out<Ob.Obj>>, +b: Bd.Book, +o: Ob.Obj, z: Out.sized(m), e: {La.Got.obj(Bd.Book, Wk.Got{m, b}) == Some{o} : G.Obj()}) -> Sz.Obj.sized(o):
   match m:
-    case Some{Bui.Out{+ob, _, _}}:
+    case Some{Wk.Out{+ob, _, _}}:
       %K.some.inj(Ob.Obj, ob, o, e) : Sz.Obj.sized(_)
       z
     case None{}:
@@ -69,7 +70,7 @@ def object.sized(+f: Nat, +ds: List<&2, Bk.Def>, h: Nt.Home, +o: Ob.Obj, e: {La.
     case Nt.Home.rt{}:
       K.none.some(Ob.Obj, Sz.Obj.sized(o), o, e)
 
-def reached.sized(gs: G.Reg(), +g: G.Reg(), +t: Lk.Homes<Bui.Seen>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Reached(gs, g, t, ss, f, ds)) -> Sz.Reg.sized(gs):
+def reached.sized(gs: G.Reg(), +g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Reached(gs, g, t, ss, f, ds)) -> Sz.Reg.sized(gs):
   match gs:
     case Nil{}:
       Unit{}
@@ -80,7 +81,7 @@ def reached.sized(gs: G.Reg(), +g: G.Reg(), +t: Lk.Homes<Bui.Seen>, +ss: List<&2
       (_, r) = y
       (object.sized(f, ds, i, o, a), reached.sized(rest, g, t, ss, f, ds, r))
 
-def program.sized(+g: G.Reg(), +t: Lk.Homes<Bui.Seen>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Program(g, t, ss, f, ds)) -> Sz.Reg.sized(g):
+def program.sized(+g: G.Reg(), +t: Lk.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Program(g, t, ss, f, ds)) -> Sz.Reg.sized(g):
   (_, x) = h
   (_, y) = x
   (_, r) = y

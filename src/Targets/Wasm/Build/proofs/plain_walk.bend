@@ -25,15 +25,16 @@ import ../../../../Compiler/Drive/proofs/prog_land.bend as A
 import ../../../../Compiler/Drive/proofs/prog_part.bend as T
 import ../../../../Compiler/Build/impl.bend as Bd
 import ../../../../Compiler/Build/proofs/whole.bend as Bw
-import ./walk_homes.bend as H
-import ./walk_ends.bend as E
+import ../../../shared/proofs/walk_homes.bend as H
+import ../../../shared/proofs/walk_ends.bend as E
 import ../impl.bend as Bui
+import ../../../shared/walk.bend as Wk
 
 def Le(a: Nat, b: Nat) -> Data:
   {Nat.is_le(a, b) == True{} : Bool}
 
 def Qs() -> Data:
-  List<&2, H.Item>
+  List<&2, H.Item<Ob.Obj>>
 
 def Key() -> Data:
   List<&2, Word(8n)>
@@ -114,24 +115,24 @@ def pick.no(b: Bool, +a: Nat, h: {b == False{} : Bool}) -> {Nat.is_le(Pick(b, a)
     case False{}:
       {==}
 
-def none(qs: Qs(), +g: Nt.Home, +a: Nat, h: {H.Items.find(qs, g) == None{} : Maybe<&2, Bui.Seen>}) -> {Nat.is_le(At(g, a, qs), 0n) == True{} : Bool}:
+def none(qs: Qs(), +g: Nt.Home, +a: Nat, h: {H.Items.find(Ob.Obj, qs, g) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}) -> {Nat.is_le(At(g, a, qs), 0n) == True{} : Bool}:
   match qs:
     case Nil{}:
       {==}
     case Con{H.Item{+s, +k, +v}, +rest}:
       +b = Nt.Home.is_eq(Nt.Home.def{s, k}, g)
-      +n = {E.none.ne(b, v, H.Items.find(rest, g), h) : K.P2({b == False{} : Bool}, {H.Items.find(rest, g) == None{} : Maybe<&2, Bui.Seen>})}
-      Li.lin([Pick(b, a), At(g, a, rest)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{0n}, {==}, (pick.no(b, a, K.p2.fst({b == False{} : Bool}, {H.Items.find(rest, g) == None{} : Maybe<&2, Bui.Seen>}, n)), (none(rest, g, a, K.p2.snd({b == False{} : Bool}, {H.Items.find(rest, g) == None{} : Maybe<&2, Bui.Seen>}, n)), {==})))
+      +n = {E.none.ne(Ob.Obj, b, v, H.Items.find(Ob.Obj, rest, g), h) : K.P2({b == False{} : Bool}, {H.Items.find(Ob.Obj, rest, g) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>})}
+      Li.lin([Pick(b, a), At(g, a, rest)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{0n}, {==}, (pick.no(b, a, K.p2.fst({b == False{} : Bool}, {H.Items.find(Ob.Obj, rest, g) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}, n)), (none(rest, g, a, K.p2.snd({b == False{} : Bool}, {H.Items.find(Ob.Obj, rest, g) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}, n)), {==})))
 
-def once.if(b: Bool, +s: Nt.Side, +k: Key(), +g: Nt.Home, +a: Nat, +rest: Qs(), eb: {Nt.Home.is_eq(Nt.Home.def{s, k}, g) == b : Bool}, n: {H.Items.find(rest, Nt.Home.def{s, k}) == None{} : Maybe<&2, Bui.Seen>}, ih: {Nat.is_le(At(g, a, rest), a) == True{} : Bool}) -> {Nat.is_le(Nat.add(Pick(b, a), At(g, a, rest)), a) == True{} : Bool}:
+def once.if(b: Bool, +s: Nt.Side, +k: Key(), +g: Nt.Home, +a: Nat, +rest: Qs(), eb: {Nt.Home.is_eq(Nt.Home.def{s, k}, g) == b : Bool}, n: {H.Items.find(Ob.Obj, rest, Nt.Home.def{s, k}) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}, ih: {Nat.is_le(At(g, a, rest), a) == True{} : Bool}) -> {Nat.is_le(Nat.add(Pick(b, a), At(g, a, rest)), a) == True{} : Bool}:
   match b:
     case True{}:
-      Li.lin([At(g, a, rest), a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (none(rest, g, a, (%H.home.eq(Nt.Home.def{s, k}, g, eb) : {H.Items.find(rest, _) == None{} : Maybe<&2, Bui.Seen>}; n)), {==}))
+      Li.lin([At(g, a, rest), a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (none(rest, g, a, (%H.home.eq(Nt.Home.def{s, k}, g, eb) : {H.Items.find(Ob.Obj, rest, _) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}; n)), {==}))
     case False{}:
       ih
 
 # an item has the home g once at most
-def once(qs: Qs(), +g: Nt.Home, +a: Nat, o: E.Once(qs)) -> {Nat.is_le(At(g, a, qs), a) == True{} : Bool}:
+def once(qs: Qs(), +g: Nt.Home, +a: Nat, o: E.Once(Ob.Obj, qs)) -> {Nat.is_le(At(g, a, qs), a) == True{} : Bool}:
   match qs:
     case Nil{}:
       Li.le.zero(a)
@@ -224,7 +225,7 @@ def empty(~Z: Bk.Def -> Ob.Obj -> Nat, qs: Qs(), +all: List<&2, Bk.Def>) -> {Nat
       empty(~Z, rest, all)
 
 # FACT: items with different homes have at most what the defs of the book have
-def book(~Z: Bk.Def -> Ob.Obj -> Nat, ds: List<&2, Bk.Def>, +all: List<&2, Bk.Def>, +qs: Qs(), +o: E.Once(qs)) -> {Nat.is_le(Items(~Z, all, qs, Bd.Defs.of(ds)), Defs(~Z, all, ds)) == True{} : Bool}:
+def book(~Z: Bk.Def -> Ob.Obj -> Nat, ds: List<&2, Bk.Def>, +all: List<&2, Bk.Def>, +qs: Qs(), +o: E.Once(Ob.Obj, qs)) -> {Nat.is_le(Items(~Z, all, qs, Bd.Defs.of(ds)), Defs(~Z, all, ds)) == True{} : Bool}:
   match ds:
     case Nil{}:
       empty(~Z, qs, all)

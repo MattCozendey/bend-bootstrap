@@ -29,6 +29,8 @@ import ./tab_books.bend as Bo
 import ./found_gets.bend as Fg
 import ./kept.bend as Ke
 import ../../../Targets/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/shared/walk.bend as Wk
 
 # Edits
 # -----
@@ -154,7 +156,7 @@ def edits.same(es: List<&2, Inc.DefDelta>, +t: Nm.Trie<Bk.Def>, +ds: List<&2, Bk
 # The book of a history
 # ---------------------
 
-def keep.facts(+o: Bui.Out, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.Engine) -> {Eg.Engine.facts(Eg.Engine.keep(o, s, j, st)) == Eg.Engine.facts(st) : Eg.Facts}:
+def keep.facts(+o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.Engine) -> {Eg.Engine.facts(Eg.Engine.keep(o, s, j, st)) == Eg.Engine.facts(st) : Eg.Facts}:
   %Equal.sym(Eg.Engine, Eg.Engine.keep(o, s, j, st), Eg.Engine.keep.of(Hi.New(o, j, st), Hi.Wide(Hi.Fits(o, j, st)), o, s, j, st), Hi.keep.is(o, s, j, st)) : {Eg.Engine.facts(_) == Eg.Engine.facts(st) : Eg.Facts}
   {==}
 

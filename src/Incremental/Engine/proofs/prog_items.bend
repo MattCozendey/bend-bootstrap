@@ -14,35 +14,36 @@ import ../../../Targets/Wasm/Link/proofs/num_sorted.bend as Sr
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../../../Targets/Wasm/Build/proofs/walk_homes.bend as H
-import ../../../Targets/Wasm/Build/proofs/walk_step.bend as S
+import ../../../Targets/shared/proofs/walk_homes.bend as H
+import ../../../Targets/shared/proofs/walk_step.bend as S
 import ../../../Targets/Wasm/Build/proofs/walk_book.bend as Wb
 import ../../../Targets/Wasm/Build/impl.bend as Bui
+import ../../../Targets/shared/walk.bend as Wk
 
 # The program of some items
 # -------------------------
 
-def Reg(qs: List<&2, H.Item>) -> G.Reg():
+def Reg(qs: List<&2, H.Item<Ob.Obj>>) -> G.Reg():
   match qs:
     case Nil{}:
       Nil{}
     case Con{H.Item{+s, +k, +v}, rest}:
-      G.Reg.set(Reg(rest), Nt.Home.def{s, k}, S.Seen.obj(v))
+      G.Reg.set(Reg(rest), Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v))
 
-def reg.is(qs: List<&2, H.Item>) -> G.Is(Reg(qs)):
+def reg.is(qs: List<&2, H.Item<Ob.Obj>>) -> G.Is(Reg(qs)):
   match qs:
     case Nil{}:
       Unit{}
     case Con{H.Item{+s, +k, +v}, +rest}:
-      G.put.is(Some{S.Seen.obj(v)}, Reg(rest), Nt.Home.def{s, k}, reg.is(rest))
+      G.put.is(Some{S.Seen.obj(Ob.Obj, v)}, Reg(rest), Nt.Home.def{s, k}, reg.is(rest))
 
 # the edits that a walk makes give this program
-def reg.edits(qs: List<&2, H.Item>, +r: List<&2, Nb.Part>) -> {G.Reg.edits(Nb.Parts.edits(Wb.Items.parts(qs, r)), Nil{}) == G.Reg.edits(Nb.Parts.edits(r), Reg(qs)) : G.Reg()}:
+def reg.edits(qs: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nb.Part>) -> {G.Reg.edits(Nb.Parts.edits(Wb.Items.parts(qs, r)), Nil{}) == G.Reg.edits(Nb.Parts.edits(r), Reg(qs)) : G.Reg()}:
   match qs:
     case Nil{}:
       {==}
     case Con{H.Item{+s, +k, +v}, +rest}:
-      reg.edits(rest, Con{Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(v)}, r})
+      reg.edits(rest, Con{Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r})
 
 # Two homes
 # ---------
@@ -60,59 +61,59 @@ def home.ne.l(+i: Nt.Home, +h: Nt.Home, +e: {Nt.Home.is_eq(i, h) == False{} : Bo
 # Objects
 # -------
 
-def obj.some(v: Bui.Seen) -> {Some{S.Seen.obj(v)} == Bui.Seen.obj(Some{v}) : G.Obj()}:
+def obj.some(v: Wk.Seen<Ob.Obj>) -> {Some{S.Seen.obj(Ob.Obj, v)} == Wk.Seen.obj(Ob.Obj, Some{v}) : G.Obj()}:
   match v:
-    case Bui.Seen{_, _, _}:
+    case Wk.Seen{_, _, _}:
       {==}
 
-def get.if(hit: Bool, +i: Nt.Home, +h: Nt.Home, +v: Bui.Seen, +x: G.Obj(), +m: Maybe<&2, Bui.Seen>, +e: {Nt.Home.is_eq(i, h) == hit : Bool}, ih: {x == Bui.Seen.obj(m) : G.Obj()}) ->
-  {Sr.At(Ob.Obj, Lk.Home.cmp(h, i), Some{S.Seen.obj(v)}, x) == Bui.Seen.obj(H.Items.find.if(hit, v, u => m)) : G.Obj()}:
+def get.if(hit: Bool, +i: Nt.Home, +h: Nt.Home, +v: Wk.Seen<Ob.Obj>, +x: G.Obj(), +m: Maybe<&2, Wk.Seen<Ob.Obj>>, +e: {Nt.Home.is_eq(i, h) == hit : Bool}, ih: {x == Wk.Seen.obj(Ob.Obj, m) : G.Obj()}) ->
+  {Sr.At(Ob.Obj, Lk.Home.cmp(h, i), Some{S.Seen.obj(Ob.Obj, v)}, x) == Wk.Seen.obj(Ob.Obj, H.Items.find.if(Ob.Obj, hit, v, u => m)) : G.Obj()}:
   match hit:
     case True{}:
-      %H.home.eq(i, h, e) : {Sr.At(Ob.Obj, Lk.Home.cmp(_, i), Some{S.Seen.obj(v)}, x) == Bui.Seen.obj(Some{v}) : G.Obj()}
-      %Equal.sym(Cmp, Lk.Home.cmp(i, i), EQ{}, Or.home.refl(i)) : {Sr.At(Ob.Obj, _, Some{S.Seen.obj(v)}, x) == Bui.Seen.obj(Some{v}) : G.Obj()}
+      %H.home.eq(i, h, e) : {Sr.At(Ob.Obj, Lk.Home.cmp(_, i), Some{S.Seen.obj(Ob.Obj, v)}, x) == Wk.Seen.obj(Ob.Obj, Some{v}) : G.Obj()}
+      %Equal.sym(Cmp, Lk.Home.cmp(i, i), EQ{}, Or.home.refl(i)) : {Sr.At(Ob.Obj, _, Some{S.Seen.obj(Ob.Obj, v)}, x) == Wk.Seen.obj(Ob.Obj, Some{v}) : G.Obj()}
       obj.some(v)
     case False{}:
-      %Equal.sym(G.Obj(), Sr.At(Ob.Obj, Lk.Home.cmp(h, i), Some{S.Seen.obj(v)}, x), x, E.at.no(Ob.Obj, Lk.Home.cmp(h, i), Some{S.Seen.obj(v)}, x, home.ne(i, h, e))) : {_ == Bui.Seen.obj(m) : G.Obj()}
+      %Equal.sym(G.Obj(), Sr.At(Ob.Obj, Lk.Home.cmp(h, i), Some{S.Seen.obj(Ob.Obj, v)}, x), x, E.at.no(Ob.Obj, Lk.Home.cmp(h, i), Some{S.Seen.obj(Ob.Obj, v)}, x, home.ne(i, h, e))) : {_ == Wk.Seen.obj(Ob.Obj, m) : G.Obj()}
       ih
 
 # FACT: the program has the object of each item, and no other home
-def get(qs: List<&2, H.Item>, +h: Nt.Home) -> {G.Get(Reg(qs), h) == Bui.Seen.obj(H.Items.find(qs, h)) : G.Obj()}:
+def get(qs: List<&2, H.Item<Ob.Obj>>, +h: Nt.Home) -> {G.Get(Reg(qs), h) == Wk.Seen.obj(Ob.Obj, H.Items.find(Ob.Obj, qs, h)) : G.Obj()}:
   match qs:
     case Nil{}:
       {==}
     case Con{H.Item{+s, +k, +v}, +rest}:
       +i = {Nt.Home.def{s, k} : Nt.Home}
-      Equal.trans(G.Obj(), G.Get(G.Reg.set(Reg(rest), i, S.Seen.obj(v)), h), Sr.At(Ob.Obj, Lk.Home.cmp(h, i), Some{S.Seen.obj(v)}, G.Get(Reg(rest), h)), Bui.Seen.obj(H.Items.find.if(Nt.Home.is_eq(i, h), v, u => H.Items.find(rest, h))),
-        G.get.set(Reg(rest), i, S.Seen.obj(v), h),
-        get.if(Nt.Home.is_eq(i, h), i, h, v, G.Get(Reg(rest), h), H.Items.find(rest, h), {==}, get(rest, h)))
+      Equal.trans(G.Obj(), G.Get(G.Reg.set(Reg(rest), i, S.Seen.obj(Ob.Obj, v)), h), Sr.At(Ob.Obj, Lk.Home.cmp(h, i), Some{S.Seen.obj(Ob.Obj, v)}, G.Get(Reg(rest), h)), Wk.Seen.obj(Ob.Obj, H.Items.find.if(Ob.Obj, Nt.Home.is_eq(i, h), v, u => H.Items.find(Ob.Obj, rest, h))),
+        G.get.set(Reg(rest), i, S.Seen.obj(Ob.Obj, v), h),
+        get.if(Nt.Home.is_eq(i, h), i, h, v, G.Get(Reg(rest), h), H.Items.find(Ob.Obj, rest, h), {==}, get(rest, h)))
 
 # The edits are fair
 # ------------------
 
-def none.hit(hit: Bool, -v: Bui.Seen, -m: Maybe<&2, Bui.Seen>, e: {H.Items.find.if(hit, v, u => m) == None{} : Maybe<&2, Bui.Seen>}) -> {hit == False{} : Bool}:
+def none.hit(hit: Bool, -v: Wk.Seen<Ob.Obj>, -m: Maybe<&2, Wk.Seen<Ob.Obj>>, e: {H.Items.find.if(Ob.Obj, hit, v, u => m) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}) -> {hit == False{} : Bool}:
   match hit:
     case True{}:
-      S.none.some({True{} == False{} : Bool}, v, Equal.sym(Maybe<&2, Bui.Seen>, Some{v}, None{}, e))
+      S.none.some(Ob.Obj, {True{} == False{} : Bool}, v, Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Some{v}, None{}, e))
     case False{}:
       {==}
 
-def none.rest(hit: Bool, -v: Bui.Seen, -m: Maybe<&2, Bui.Seen>, e: {H.Items.find.if(hit, v, u => m) == None{} : Maybe<&2, Bui.Seen>}) -> {m == None{} : Maybe<&2, Bui.Seen>}:
+def none.rest(hit: Bool, -v: Wk.Seen<Ob.Obj>, -m: Maybe<&2, Wk.Seen<Ob.Obj>>, e: {H.Items.find.if(Ob.Obj, hit, v, u => m) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}) -> {m == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}:
   match hit:
     case True{}:
-      S.none.some({m == None{} : Maybe<&2, Bui.Seen>}, v, Equal.sym(Maybe<&2, Bui.Seen>, Some{v}, None{}, e))
+      S.none.some(Ob.Obj, {m == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}, v, Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Some{v}, None{}, e))
     case False{}:
       e
 
 # no part of r is of the home of an item
-def Apart(qs: List<&2, H.Item>, +r: List<&2, Nb.Part>) -> Data:
+def Apart(qs: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nb.Part>) -> Data:
   match qs:
     case Nil{}:
       Unit
     case Con{H.Item{s, k, _}, rest}:
       K.P2({E.Edited(Nb.Parts.edits(r), Nt.Home.def{s, k}) == None{} : E.Edit()}, Apart(rest, r))
 
-def apart.none(ms: List<&2, H.Item>) -> Apart(ms, Nil{}):
+def apart.none(ms: List<&2, H.Item<Ob.Obj>>) -> Apart(ms, Nil{}):
   match ms:
     case Nil{}:
       Unit{}
@@ -126,28 +127,28 @@ def skip.edit(b: Bool, -e: Lk.Edit, -r: E.Edit(), h: {b == False{} : Bool}, x: {
     case False{}:
       x
 
-def apart.con(ms: List<&2, H.Item>, +i: Nt.Home, +o: Ob.Obj, +r: List<&2, Nb.Part>, a: Apart(ms, r), +n: {H.Items.find(ms, i) == None{} : Maybe<&2, Bui.Seen>}) -> Apart(ms, Con{Nb.Part{i, o}, r}):
+def apart.con(ms: List<&2, H.Item<Ob.Obj>>, +i: Nt.Home, +o: Ob.Obj, +r: List<&2, Nb.Part>, a: Apart(ms, r), +n: {H.Items.find(Ob.Obj, ms, i) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}) -> Apart(ms, Con{Nb.Part{i, o}, r}):
   match ms:
     case Nil{}:
       Unit{}
     case Con{H.Item{+t, +j, +w}, +rest}:
       (x, y) = a
       +g = {Nt.Home.def{t, j} : Nt.Home}
-      (skip.edit(Cmp.is_eq(Lk.Home.cmp(g, i)), Lk.Edit{i, None{}, Some{o}}, E.Edited(Nb.Parts.edits(r), g), home.ne.l(g, i, none.hit(Nt.Home.is_eq(g, i), w, H.Items.find(rest, i), n)), x),
-        apart.con(rest, i, o, r, y, none.rest(Nt.Home.is_eq(g, i), w, H.Items.find(rest, i), n)))
+      (skip.edit(Cmp.is_eq(Lk.Home.cmp(g, i)), Lk.Edit{i, None{}, Some{o}}, E.Edited(Nb.Parts.edits(r), g), home.ne.l(g, i, none.hit(Nt.Home.is_eq(g, i), w, H.Items.find(Ob.Obj, rest, i), n)), x),
+        apart.con(rest, i, o, r, y, none.rest(Nt.Home.is_eq(g, i), w, H.Items.find(Ob.Obj, rest, i), n)))
 
-def fair.parts(qs: List<&2, H.Item>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, +r: List<&2, Nb.Part>, ok: S.Items.ok(qs, ss, obj), a: Apart(qs, r), f: E.Fair(Nb.Parts.edits(r), Nil{})) -> E.Fair(Nb.Parts.edits(Wb.Items.parts(qs, r)), Nil{}):
+def fair.parts(qs: List<&2, H.Item<Ob.Obj>>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, +r: List<&2, Nb.Part>, ok: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, obj), a: Apart(qs, r), f: E.Fair(Nb.Parts.edits(r), Nil{})) -> E.Fair(Nb.Parts.edits(Wb.Items.parts(qs, r)), Nil{}):
   match qs:
     case Nil{}:
       f
     case Con{H.Item{+s, +k, +v}, +rest}:
       (_, (n, (_, (_, o)))) = ok
       (x, y) = a
-      +p = {Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(v)} : Nb.Part}
-      fair.parts(rest, ss, obj, Con{p, r}, o, apart.con(rest, Nt.Home.def{s, k}, S.Seen.obj(v), r, y, n), ({==}, ({==}, (x, f))))
+      +p = {Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)} : Nb.Part}
+      fair.parts(rest, ss, obj, Con{p, r}, o, apart.con(rest, Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v), r, y, n), ({==}, ({==}, (x, f))))
 
 # FACT: each home of a walk is new, and it is there once
-def fair(+qs: List<&2, H.Item>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, ok: S.Items.ok(qs, ss, obj)) -> E.Fair(Nb.Parts.edits(Wb.Items.parts(qs, Nil{})), Nil{}):
+def fair(+qs: List<&2, H.Item<Ob.Obj>>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, ok: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, obj)) -> E.Fair(Nb.Parts.edits(Wb.Items.parts(qs, Nil{})), Nil{}):
   fair.parts(qs, ss, obj, Nil{}, ok, apart.none(qs), Unit{})
 
 # Homes of the program
@@ -182,5 +183,5 @@ def gets.of(gs: G.Reg(), +g: G.Reg(), a: Sr.All(Nb.Part, gs, x => Sr.Has(~Nb.Par
          Equal.trans(Maybe<&2, Nb.Part>, Lk.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Lk.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}), Some{Nb.Part{h, o}}, find.key(g, h, o), x)),
         gets.of(rest, g, y))
 
-def gets(+qs: List<&2, H.Item>) -> Gets(Reg(qs), Reg(qs)):
+def gets(+qs: List<&2, H.Item<Ob.Obj>>) -> Gets(Reg(qs), Reg(qs)):
   gets.of(Reg(qs), Reg(qs), Sr.self.all(~Nb.Part, ~G.cmp, ~G.flip, ~G.trans, ~part.refl, Reg(qs), reg.is(qs)))

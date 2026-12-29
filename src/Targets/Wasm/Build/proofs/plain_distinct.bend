@@ -44,8 +44,8 @@ import ../../Link/proofs/num_first.bend as Fi
 import ./status_code.bend as Sc
 import ./status_labs.bend as Sb
 import ../../../../Compiler/Build/proofs/whole.bend as Bw
-import ./walk_homes.bend as H
-import ./walk_step.bend as Ws
+import ../../../shared/proofs/walk_homes.bend as H
+import ../../../shared/proofs/walk_step.bend as Ws
 import ./walk_book.bend as Wb
 import ./plain_labs.bend as Lb
 import ./plain_walk.bend as Wa
@@ -337,7 +337,7 @@ def items.keys(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: It.
       hr
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
-      items.keys(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, Ws.Seen.obj(v)}, r}, a, (item.keys(Gh.bod(El.Book.get(ds, k)), ds, s, k, Ws.Seen.obj(v), {==}, x), hr))
+      items.keys(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, Ws.Seen.obj(Ob.Obj, v)}, r}, a, (item.keys(Gh.bod(El.Book.get(ds, k)), ds, s, k, Ws.Seen.obj(Ob.Obj, v), {==}, x), hr))
 
 # Membership bridge
 # -----------------

@@ -20,8 +20,8 @@ import ../../Link/proofs/toks.bend as To
 import ../../Link/proofs/out.bend as Ot
 import ../../../../Compiler/Build/program.bend as Bp
 import ../../../../Compiler/Build/proofs/kit.bend as K
-import ./walk_homes.bend as H
-import ./walk_ends.bend as E
+import ../../../shared/proofs/walk_homes.bend as H
+import ../../../shared/proofs/walk_ends.bend as E
 import ./walk_names.bend as N
 import ./walk_ins.bend as I
 import ../../../../Compiler/Build/proofs/fun_names.bend as Fun

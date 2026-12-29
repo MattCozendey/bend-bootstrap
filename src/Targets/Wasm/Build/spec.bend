@@ -19,6 +19,7 @@ import ../Link/impl.bend as Lk
 import ../Link/numbers.bend as Nu
 import ../../../Compiler/Build/impl.bend as Bd
 import ./impl.bend as Bui
+import ../../shared/walk.bend as Wk
 
 # Logs
 # ----
@@ -73,8 +74,8 @@ law the_log_is_the_truth:
   for +s: Nt.Side
   for +d: Bk.Def
   exs lg: Maybe<&2, List<&2, Dr.Choice>>
-  Log.Perm(Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
-    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
 
 # Names of functions
 # ------------------
@@ -278,7 +279,7 @@ def Made.own(m: Made, rt: Ob.Obj) -> Ob.Obj:
 def Def.obj(kn: Bd.Known, s: Nt.Side, d: Maybe<&2, Bk.Def>) -> Maybe<&2, Ob.Obj>:
   match d:
     case Some{+d0}:
-      Some{Bui.Out.obj(Bui.Known.out(kn, s, d0))}
+      Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d0))}
     case None{}:
       None{}
 

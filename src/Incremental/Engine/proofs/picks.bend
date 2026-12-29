@@ -15,6 +15,8 @@ import ../../../Shared/proofs/kit.bend as Kt
 import ../impl.bend as Eg
 import ./sets.bend as St
 import ../../../Targets/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/shared/walk.bend as Wk
 
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
@@ -242,27 +244,27 @@ def hit.here(ks: Names(), +cs: Eg.Picked, +es: Nm.Trie<Eg.Entry>, +k: List<&2, W
     case Con{+j, +rest}:
       hit.if(Sd.Name.is_eq(j, k), j, rest, cs, es, k, {==}, i, h, x => hit.here(rest, cs, es, k, x, h))
 
-def out.hit(+o: Bui.Out, +cs: Eg.Picked, +i: List<&2, Word(8n)>, n: St.In(Bui.Out.names(o), i), h: {Eg.Picked.has(cs, i) == True{} : Bool}) -> {Eg.Out.hit(Some{o}, cs) == True{} : Bool}:
-  %Equal.sym(Bool, Eg.Picked.misses(Bui.Out.names(o), cs), False{}, misses.no(Bui.Out.names(o), cs, i, n, h)) : {Bool.not(_) == True{} : Bool}
+def out.hit(+o: Wk.Out<Ob.Obj>, +cs: Eg.Picked, +i: List<&2, Word(8n)>, n: St.In(Wk.Out.names(Ob.Obj, o), i), h: {Eg.Picked.has(cs, i) == True{} : Bool}) -> {Eg.Out.hit(Some{o}, cs) == True{} : Bool}:
+  %Equal.sym(Bool, Eg.Picked.misses(Wk.Out.names(Ob.Obj, o), cs), False{}, misses.no(Wk.Out.names(Ob.Obj, o), cs, i, n, h)) : {Bool.not(_) == True{} : Bool}
   {==}
 
-def three(c: Maybe<&2, Bui.Out>, v: Maybe<&2, Bui.Out>, t: Maybe<&2, Bui.Out>, +cs: Eg.Picked) -> Bool:
+def three(c: Maybe<&2, Wk.Out<Ob.Obj>>, v: Maybe<&2, Wk.Out<Ob.Obj>>, t: Maybe<&2, Wk.Out<Ob.Obj>>, +cs: Eg.Picked) -> Bool:
   Bool.or(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(t, cs))
 
 # FACT: an entry with an object that comes from a name of cs
-def entry.hit(e: Maybe<&2, Eg.Entry>, s: Nt.Side, +o: Bui.Out, +cs: Eg.Picked, +i: List<&2, Word(8n)>, eo: {Eg.Entry.out(e, s) == Some{o} : Maybe<&2, Bui.Out>}, n: St.In(Bui.Out.names(o), i), h: {Eg.Picked.has(cs, i) == True{} : Bool}) -> {Eg.Entry.hit(e, cs) == True{} : Bool}:
+def entry.hit(e: Maybe<&2, Eg.Entry>, s: Nt.Side, +o: Wk.Out<Ob.Obj>, +cs: Eg.Picked, +i: List<&2, Word(8n)>, eo: {Eg.Entry.out(e, s) == Some{o} : Maybe<&2, Wk.Out<Ob.Obj>>}, n: St.In(Wk.Out.names(Ob.Obj, o), i), h: {Eg.Picked.has(cs, i) == True{} : Bool}) -> {Eg.Entry.hit(e, cs) == True{} : Bool}:
   match e s:
     case Some{Eg.Entry{_, +c, +v, +t}} Nt.Side.call{}:
-      %Equal.sym(Maybe<&2, Bui.Out>, c, Some{o}, eo) : {three(_, v, t, cs) == True{} : Bool}
+      %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, c, Some{o}, eo) : {three(_, v, t, cs) == True{} : Bool}
       St.or.l(Bool.or(Eg.Out.hit(Some{o}, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(t, cs), St.or.l(Eg.Out.hit(Some{o}, cs), Eg.Out.hit(v, cs), out.hit(o, cs, i, n, h)))
     case Some{Eg.Entry{_, +c, +v, +t}} Nt.Side.value{}:
-      %Equal.sym(Maybe<&2, Bui.Out>, v, Some{o}, eo) : {three(c, _, t, cs) == True{} : Bool}
+      %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, v, Some{o}, eo) : {three(c, _, t, cs) == True{} : Bool}
       St.or.l(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(Some{o}, cs)), Eg.Out.hit(t, cs), St.or.r(Eg.Out.hit(c, cs), Eg.Out.hit(Some{o}, cs), out.hit(o, cs, i, n, h)))
     case Some{Eg.Entry{_, +c, +v, +t}} Nt.Side.tree{}:
-      %Equal.sym(Maybe<&2, Bui.Out>, t, Some{o}, eo) : {three(c, v, _, cs) == True{} : Bool}
+      %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, t, Some{o}, eo) : {three(c, v, _, cs) == True{} : Bool}
       St.or.r(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(Some{o}, cs), out.hit(o, cs, i, n, h))
     case None{} _:
-      Kt.none.some(Bui.Out, {False{} == True{} : Bool}, o, eo)
+      Kt.none.some(Wk.Out<Ob.Obj>, {False{} == True{} : Bool}, o, eo)
 
 def hit.other(b: Bool, +j: List<&2, Word(8n)>, +ks: Names(), +k: List<&2, Word(8n)>, n: {Sd.Name.is_eq(j, k) == False{} : Bool}, o: St.Out(ks, k)) -> St.Out(Eg.Names.hit.if(b, j, ks), k):
   match b:
