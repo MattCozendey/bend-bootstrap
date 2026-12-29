@@ -614,9 +614,24 @@ def inside.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e:
 # The four laws
 # -------------
 
-def big.as(-a: Nat, -b: Nat, -y: Nat, e: {a == b : Nat}, h: {Nat.is_le(a, y) == True{} : Bool}) -> {Nat.is_le(b, y) == True{} : Bool}:
-  %e : {Nat.is_le(_, y) == True{} : Bool}
+def big.as(-a: Nat, -b: Nat, -y1: Nat, -y2: Nat, ea: {a == b : Nat}, ey: {y1 == y2 : Nat},
+  h: {Nat.is_le(a, y1) == True{} : Bool}) -> {Nat.is_le(b, y2) == True{} : Bool}:
+  %ea : {Nat.is_le(_, y2) == True{} : Bool}
+  %ey : {Nat.is_le(a, _) == True{} : Bool}
   h
+
+def mem.eq(+m: Word(64n)) -> {Sv.Spirv.memory(m) == Nat.mul(65536n, Ls.Pages(m)) : Nat}:
+  Equal.cong(Nat, Nat, x => Nat.mul(65536n, x), Nat.min(Word.to_nat(64n, m), 65535n), Ls.Pages(m), {==})
+
+def need.eq(+p: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +ns: List<&2, Nat>) ->
+  {Sp.Spirv.need(p, i, rs, ns) ==
+   Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Bk.Book.read(p)), Sn.Session.largest.of(Bk.Book.read(p), ns, i, rs))), 16777216n), Nat.mul(960n, Pg.Program.size.of(Bk.Book.read(p)))) : Nat}:
+  Equal.cong(Nat, Nat, x => Nat.add(x, Nat.mul(960n, Pg.Program.size.of(Bk.Book.read(p)))),
+    Sn.Session.need(p, i, rs, ns),
+    Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Bk.Book.read(p)), Sn.Session.largest.of(Bk.Book.read(p), ns, i, rs))), 16777216n),
+    Equal.cong(Nat, Nat, y => Nat.add(y, 16777216n),
+      Nat.mul(64n, Nat.add(Pg.Program.size(p), Sn.Session.largest(p, i, rs, ns))),
+      Nat.mul(64n, Nat.add(Pg.Program.size.of(Bk.Book.read(p)), Sn.Session.largest.of(Bk.Book.read(p), ns, i, rs))), {==}))
 
 def right(+n: Nat, +p: Mo.Bytes()) -> Mo.Right(Sb.Bytes.build(n, p), Bk.Book.read(p)):
   %Bu.form.build(n, p) : Mo.Right(_, Bk.Book.read(p))
@@ -649,7 +664,7 @@ def Sp.enough_memory(n, p, i, rs, ns, tr, m, k, e, big):
   holds(n, p, i, rs, ns, tr, m, k, gives.is(p, i, rs, ns, Some{tr}, e),
     big.as(Sp.Spirv.need(p, i, rs, ns),
       Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Bk.Book.read(p)), Sn.Session.largest.of(Bk.Book.read(p), ns, i, rs))), 16777216n), Nat.mul(960n, Pg.Program.size.of(Bk.Book.read(p)))),
-      Nat.mul(65536n, Ls.Pages(m)), {==}, big))
+      Sv.Spirv.memory(m), Nat.mul(65536n, Ls.Pages(m)), need.eq(p, i, rs, ns), mem.eq(m), big))
 
 def Sp.in_subset(n, f, p, i, rs, d):
   inside(n, p, f, i, rs, d)

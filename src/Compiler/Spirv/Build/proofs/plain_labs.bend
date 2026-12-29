@@ -52,6 +52,7 @@ import ../impl.bend as Sb
 import ./status.bend as St
 import ./walk_ends.bend as We
 import ./walk_prog.bend as Wp
+import ./rt_labs.bend as Rl
 
 # Labels invariant via missing-key potential
 # ------------------------------------------
@@ -2680,9 +2681,43 @@ def boot.labs(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: N
 def turn.labs() -> {Bodies.labs([Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)]) == 0n : Nat}:
   {==}
 
+def w32.labs.eq(w: Cd.Word32) -> {W32.labs(w) == Rl.W32.labs(w) : Nat}:
+  match w:
+    case Cd.Word32.k{_}:
+      {==}
+    case Cd.Word32.label{_}:
+      {==}
+    case Cd.Word32.high{_, _}:
+      {==}
+    case Cd.Word32.fn{_}:
+      {==}
+
+def ws.labs.eq(ws: List<&2, Cd.Word32>) -> {Ws.labs(ws) == Rl.Ws.labs(ws) : Nat}:
+  match ws:
+    case Nil{}:
+      {==}
+    case Con{+w, +rest}:
+      Equal.trans(Nat, Nat.add(W32.labs(w), Ws.labs(rest)), Nat.add(Rl.W32.labs(w), Ws.labs(rest)), Nat.add(Rl.W32.labs(w), Rl.Ws.labs(rest)),
+        Equal.cong(Nat, Nat, a => Nat.add(a, Ws.labs(rest)), W32.labs(w), Rl.W32.labs(w), w32.labs.eq(w)),
+        Equal.cong(Nat, Nat, b => Nat.add(Rl.W32.labs(w), b), Ws.labs(rest), Rl.Ws.labs(rest), ws.labs.eq(rest)))
+
+def bodies.labs.eq(bs: List<&2, Cd.Body>) -> {Bodies.labs(bs) == Rl.Bodies.labs(bs) : Nat}:
+  match bs:
+    case Nil{}:
+      {==}
+    case Con{Cd.Body{_, _, _, +ws}, +rest}:
+      Equal.trans(Nat, Nat.add(Ws.labs(ws), Bodies.labs(rest)), Nat.add(Rl.Ws.labs(ws), Bodies.labs(rest)), Nat.add(Rl.Ws.labs(ws), Rl.Bodies.labs(rest)),
+        Equal.cong(Nat, Nat, a => Nat.add(a, Bodies.labs(rest)), Ws.labs(ws), Rl.Ws.labs(ws), ws.labs.eq(ws)),
+        Equal.cong(Nat, Nat, b => Nat.add(Rl.Ws.labs(ws), b), Bodies.labs(rest), Rl.Bodies.labs(rest), bodies.labs.eq(rest)))
+
+def rt.labs.le.of(+bs: List<&2, Cd.Body>, h: {Nat.is_le(Rl.Bodies.labs(bs), 2000n) == True{} : Bool}) ->
+  {Nat.is_le(Bodies.labs(bs), 2000n) == True{} : Bool}:
+  %Equal.sym(Nat, Bodies.labs(bs), Rl.Bodies.labs(bs), bodies.labs.eq(bs)) : {Nat.is_le(_, 2000n) == True{} : Bool}
+  h
+
 def rt.labs.le(+y: Rt.Layout) ->
   {Nat.is_le(Bodies.labs(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{})), 2000n) == True{} : Bool}:
-  {==}
+  rt.labs.le.of(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{}), Rl.rt.labs.le(y))
 
 # Final arithmetic: 4 * (66 + 2000 + b) <= 8264 + 66977791 < 4 * 16777216
 # -----------------------------------------------------------------------
@@ -2751,11 +2786,11 @@ def labels.fit.of(ls: Lk.Labels, +bound: Nat, +lim: U32,
 # Main theorems (abstracting Rt.Layout, Start.regs, and U32 limits)
 # -----------------------------------------------------------------
 
-def base.labs.le(+y: Rt.Layout, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, +ls0: Lk.Labels, +bound: Nat, +lim: U32,
+def base.labs.le.of(+rs: List<&2, Nt.Fun>, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, +ls0: Lk.Labels, +bound: Nat, +lim: U32,
   +hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
+  hrt_le: {Nat.is_le(Bodies.labs(Ls.Funs.bodies(rs, Nil{})), 2000n) == True{} : Bool},
   hle: {Nat.is_le(Nat.add(Labels.len(ls0), 2000n), bound) == True{} : Bool}) ->
-  {Nat.is_le(Labels.len(Lk.Labels.of(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{})), ls0)), bound) == True{} : Bool}:
-  +rs = Rt.Runtime.funs.of(y)
+  {Nat.is_le(Labels.len(Lk.Labels.of(Ls.Funs.bodies(rs, Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{})), ls0)), bound) == True{} : Bool}:
   +st = Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{})
   +bs_rt = Ls.Funs.bodies(rs, Nil{})
   +eapp = Equal.trans(Lk.Labels,
@@ -2767,12 +2802,18 @@ def base.labs.le(+y: Rt.Layout, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +
   %Equal.sym(Lk.Labels, Lk.Labels.of(Ls.Funs.bodies(rs, st), ls0), Lk.Labels.of(st, Lk.Labels.of(bs_rt, ls0)), eapp) :
     {Nat.is_le(Labels.len(_), bound) == True{} : Bool}
   +hrt = labels.of.count(bs_rt, ls0, bound, lim, hlim,
-    Li.lin([Labels.len(ls0), Bodies.labs(bs_rt), bound],
-      [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{2000n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2000n}}, Li.Ex.v{2n}}],
-      Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (rt.labs.le(y), (hle, {==}))))
+    Li.lin([Labels.len(ls0), Bodies.labs(bs_rt), bound, 2000n],
+      [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.v{2n}}],
+      Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hrt_le, (hle, {==}))))
   labels.of.only(st, Lk.Labels.of(bs_rt, ls0), Nil{}, bound, lim, hlim, start.bodies.only(sg, ifs, fd),
     Li.lin([Labels.len(Lk.Labels.of(bs_rt, ls0)), bound],
       [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}, {==}, (hrt, {==})))
+
+def base.labs.le(+y: Rt.Layout, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, +ls0: Lk.Labels, +bound: Nat, +lim: U32,
+  +hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
+  hle: {Nat.is_le(Nat.add(Labels.len(ls0), 2000n), bound) == True{} : Bool}) ->
+  {Nat.is_le(Labels.len(Lk.Labels.of(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{})), ls0)), bound) == True{} : Bool}:
+  base.labs.le.of(Rt.Runtime.funs.of(y), sg, ifs, fd, ls0, bound, lim, hlim, rt.labs.le(y), hle)
 
 def known.eta(kn: Bd.Known, +h: {Bd.Known.fuel(kn) == 0n : Nat}) ->
   {kn == Bd.Known{0n, Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)} : Bd.Known}:

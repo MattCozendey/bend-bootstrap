@@ -1008,6 +1008,31 @@ def u32.lt.nat(+a: Nat, +b: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fb: {N
   %Equal.sym(U32, U32.from_nat(b), Gr.U(b), N.u32.from(b)) : {U32.is_lt(Gr.U(a), _) == Nat.is_lt(a, b) : Bool}
   Nu.lt(a, b, fa, fb)
 
+def fits.times2(+k: Nat, +w: Nat, +n: Nat, h: {N.fits(w, n) == True{} : Bool}) ->
+  {N.fits(Nat.add(k, w), Q.times2(k, n)) == True{} : Bool}:
+  match k:
+    case 0n:
+      h
+    case 1n++p:
+      %Q.times2.out(p, n) : {N.fits(1n+Nat.add(p, w), _) == True{} : Bool}
+      Q.fits.double(Q.times2(p, n), Nat.add(p, w), fits.times2(p, w, n, h))
+
+def p65536.eq() -> {Q.times2(16n, 1n) == 65536n : Nat}:
+  {==}
+
+def fits32.p65536() -> {N.fits(32n, 65536n) == True{} : Bool}:
+  %p65536.eq() : {N.fits(32n, _) == True{} : Bool}
+  N.fits.more(17n, 15n, Q.times2(16n, 1n), fits.times2(16n, 1n, 1n, {==}))
+
+def u32.from_nat.p65536() -> {U32.from_nat(65536n) == 65536 : U32}:
+  %p65536.eq() : {U32.from_nat(_) == 65536 : U32}
+  Equal.sym(U32, 65536, U32.from_nat(Q.times2(16n, 1n)), Q.u32.shl(16n, 1n))
+
+def u32.lt.p65536(+a: Nat, +fa: {N.fits(32n, a) == True{} : Bool}) ->
+  {U32.is_lt(U32.from_nat(a), 65536) == Nat.is_lt(a, 65536n) : Bool}:
+  %Equal.sym(U32, U32.from_nat(65536n), 65536, u32.from_nat.p65536()) : {U32.is_lt(U32.from_nat(a), _) == Nat.is_lt(a, 65536n) : Bool}
+  u32.lt.nat(a, 65536n, fa, fits32.p65536())
+
 def nat.not.lt.le(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == False{} : Bool}) -> Li.Le(b, a):
   match a b h:
     case _ 0n _:
@@ -1358,8 +1383,8 @@ def open.grew.host_fail.if2(b: Bool, +gs_h: List<&2, Maybe<&2, Nat>>, +pg: Nat, 
         Equal.trans(Nat, Nat.add(q, need), Nat.add(need, q), sum, K.add.comm(q, need), nat.sub.add(sum, q, hle_qsum))
       +hneed_lt : {Nat.is_lt(need, 65536n) == True{} : Bool} =
         K.le.lt(need, 65536n,
-          Li.le([need, q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{65536n}}],
-            Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{65536n},
+          Li.le([need, q, 65536n], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}],
+            Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n},
             ((%Equal.sym(Nat, Nat.add(need, q), sum, nat.sub.add(sum, q, hle_qsum)) : Li.Le(1n+_, 65536n); K.lt.le(sum, 65536n, hsum_lt)), Unit{}), {==}))
       +hle_qn : Li.Le(Nat.add(q, need), U32.to_nat(most)) =
         (%Equal.sym(Nat, Nat.add(q, need), sum, eq_qn) : Li.Le(_, U32.to_nat(most));
@@ -2482,6 +2507,189 @@ def grow.flat.tail0(+x: Cd.Ref, +d: Nat, +t: Nat, +rc: U32, +rtop: Nat, +rxs: Li
   {Out.xs(Cd.Grow.put(2, x, d, t, Cd.Out{rc, rtop, rxs})) == GrowTail0(2, 18, 19, x, d, t, rc, rxs) : List<&2, Cd.Instr>}:
   {==}
 
+def block.cast(+xs: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers,
+  +pc1: U32, +pc2: U32, +kc1: U32, +kc2: U32,
+  epc: {pc1 == pc2 : U32}, ekc: {kc1 == kc2 : U32},
+  hb: Bl.Block(xs, n, m, pc1, kc1)) -> Bl.Block(xs, n, m, pc2, kc2):
+  %epc : Bl.Block(xs, n, m, _, kc2)
+  %ekc : Bl.Block(xs, n, m, pc1, _)
+  hb
+
+def hb0.mem(+x: Cd.Ref, +d: Nat, +t: Nat, +rc: U32, +rtop: Nat, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32,
+  hb: Bl.Block(Out.xs(Cd.Grow.put(1, x, d, t, Cd.Out{rc, rtop, rxs})), n, m, pc, kc)) ->
+  Bl.Block(GrowTail0(1, 16, 17, x, d, t, rc, rxs), n, m, pc, kc):
+  %grow.mem.tail0(x, d, t, rc, rtop, rxs) : Bl.Block(_, n, m, pc, kc)
+  hb
+
+def hb0.flat(+x: Cd.Ref, +d: Nat, +t: Nat, +rc: U32, +rtop: Nat, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32,
+  hb: Bl.Block(Out.xs(Cd.Grow.put(2, x, d, t, Cd.Out{rc, rtop, rxs})), n, m, pc, kc)) ->
+  Bl.Block(GrowTail0(2, 18, 19, x, d, t, rc, rxs), n, m, pc, kc):
+  %grow.flat.tail0(x, d, t, rc, rtop, rxs) : Bl.Block(_, n, m, pc, kc)
+  hb
+
+def tail.s01(+b: U32, +p: U32, +q: U32, +x: Cd.Ref, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32,
+  hb0: Bl.Block(GrowTail0(b, p, q, x, d, t, rc, rxs), n, m, pc, kc)) ->
+  Bl.Block(GrowTail1(b, p, q, x, d, t, rc, rxs), n, m, pc.step(1n, pc), Kc1(x, pc, kc)):
+  (_, (_, tail)) = hb0
+  +at = U32.sub(kc, pc)
+  +mx = Cd.Ref.mode(x, at)
+  +my = Cd.Ref.mode(Cd.Const(65536, 0), U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail1(b, p, q, x, d, t, rc, rxs), n, m, U32.add(pc, 4), pc.step(1n, pc),
+    U32.add(kc, Bl.Mode.consts(mx, my)), Kc1(x, pc, kc), {==}, {==}, tail)
+
+def tail.s12(+b: U32, +p: U32, +q: U32, +x: Cd.Ref, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32,
+  hb1: Bl.Block(GrowTail1(b, p, q, x, d, t, rc, rxs), n, m, pc.step(1n, pc), Kc1(x, pc, kc))) ->
+  Bl.Block(GrowTail2(b, p, q, d, t, rc, rxs), n, m, pc.step(2n, pc),
+    U32.add(Kc1(x, pc, kc), U32.add(0, Cd.Mode.size(Cd.Ref.mode(x, U32.add(U32.sub(Kc1(x, pc, kc), pc.step(1n, pc)), 0)))))):
+  (_, (_, tail)) = hb1
+  +pc1 = pc.step(1n, pc)
+  +kc1 = Kc1(x, pc, kc)
+  +at = U32.sub(kc1, pc1)
+  +mx = Cd.Ref.mode(Cd.Ref.reg{p}, at)
+  +my = Cd.Ref.mode(x, U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail2(b, p, q, d, t, rc, rxs), n, m, U32.add(pc1, 4), pc.step(2n, pc),
+    U32.add(kc1, Bl.Mode.consts(mx, my)),
+    U32.add(kc1, U32.add(0, Cd.Mode.size(Cd.Ref.mode(x, U32.add(U32.sub(kc1, pc1), 0))))), {==}, {==}, tail)
+
+def tail.s23(+b: U32, +p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc2: U32,
+  hb2: Bl.Block(GrowTail2(b, p, q, d, t, rc, rxs), n, m, pc.step(2n, pc), kc2)) ->
+  Bl.Block(GrowTail3(b, p, q, d, t, rc, rxs), n, m, pc.step(3n, pc), U32.add(kc2, 2)):
+  (_, (_, tail)) = hb2
+  +pc2 = pc.step(2n, pc)
+  +at = U32.sub(kc2, pc2)
+  +mx = Cd.Ref.mode(Cd.Ref.local{t}, at)
+  +my = Cd.Ref.mode(Cd.Const(65536, 0), U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail3(b, p, q, d, t, rc, rxs), n, m, U32.add(pc2, 4), pc.step(3n, pc),
+    U32.add(kc2, Bl.Mode.consts(mx, my)), U32.add(kc2, 2), {==}, {==}, tail)
+
+def tail.s34(+b: U32, +p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc3: U32,
+  hb3: Bl.Block(GrowTail3(b, p, q, d, t, rc, rxs), n, m, pc.step(3n, pc), kc3)) ->
+  Bl.Block(GrowTail4(b, p, q, d, t, rc, rxs), n, m, pc.step(4n, pc), U32.add(kc3, 0)):
+  (_, (_, tail)) = hb3
+  +pc3 = pc.step(3n, pc)
+  +at = U32.sub(kc3, pc3)
+  +mx = Cd.Ref.mode(Cd.Ref.reg{q}, at)
+  +my = Cd.Ref.mode(Cd.Ref.local{t}, U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail4(b, p, q, d, t, rc, rxs), n, m, U32.add(pc3, 4), pc.step(4n, pc),
+    U32.add(kc3, Bl.Mode.consts(mx, my)), U32.add(kc3, 0), {==}, {==}, tail)
+
+def tail.s45(+b: U32, +p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc4: U32,
+  hb4: Bl.Block(GrowTail4(b, p, q, d, t, rc, rxs), n, m, pc.step(4n, pc), kc4)) ->
+  Bl.Block(GrowTail5(b, p, q, d, t, rc, rxs), n, m, pc.step(5n, pc), U32.add(kc4, 0)):
+  (_, (_, tail)) = hb4
+  +pc4 = pc.step(4n, pc)
+  +at = U32.sub(kc4, pc4)
+  +mx = Cd.Ref.mode(Cd.Ref.local{t}, at)
+  +my = Cd.Ref.mode(Cd.Ref.reg{q}, U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail5(b, p, q, d, t, rc, rxs), n, m, U32.add(pc4, 4), pc.step(5n, pc),
+    U32.add(kc4, Bl.Mode.consts(mx, my)), U32.add(kc4, 0), {==}, {==}, tail)
+
+def tail.s56(+b: U32, +p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc5: U32,
+  hb5: Bl.Block(GrowTail5(b, p, q, d, t, rc, rxs), n, m, pc.step(5n, pc), kc5)) ->
+  Bl.Block(GrowTail6(p, q, d, t, rc, rxs), n, m, pc.step(6n, pc), U32.add(kc5, 2)):
+  (_, (_, tail)) = hb5
+  +pc5 = pc.step(5n, pc)
+  +at = U32.sub(kc5, pc5)
+  +mx = Cd.Ref.mode(Cd.Const(b, 0), at)
+  +my = Cd.Ref.mode(Cd.Ref.local{1n+t}, U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail6(p, q, d, t, rc, rxs), n, m, U32.add(pc5, 4), pc.step(6n, pc),
+    U32.add(kc5, Bl.Mode.consts(mx, my)), U32.add(kc5, 2), {==}, {==}, tail)
+
+def tail.s67(+p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc6: U32,
+  hb6: Bl.Block(GrowTail6(p, q, d, t, rc, rxs), n, m, pc.step(6n, pc), kc6)) ->
+  Bl.Block(GrowTail7(p, q, d, t, rc, rxs), n, m, pc.step(7n, pc), U32.add(kc6, 0)):
+  (_, (_, tail)) = hb6
+  +pc6 = pc.step(6n, pc)
+  +at = U32.sub(kc6, pc6)
+  +mx = Cd.Ref.mode(Cd.Ref.reg{2}, at)
+  +my = Cd.Ref.mode(Cd.Ref.any{}, U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail7(p, q, d, t, rc, rxs), n, m, U32.add(pc6, 4), pc.step(7n, pc),
+    U32.add(kc6, Bl.Mode.consts(mx, my)), U32.add(kc6, 0), {==}, {==}, tail)
+
+def tail.s78(+p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc7: U32,
+  hb7: Bl.Block(GrowTail7(p, q, d, t, rc, rxs), n, m, pc.step(7n, pc), kc7)) ->
+  Bl.Block(GrowTail8(p, d, t, rc, rxs), n, m, pc.step(8n, pc), U32.add(kc7, 0)):
+  (_, (_, tail)) = hb7
+  +pc7 = pc.step(7n, pc)
+  +at = U32.sub(kc7, pc7)
+  +mx = Cd.Ref.mode(Cd.Ref.reg{q}, at)
+  +my = Cd.Ref.mode(Cd.Ref.local{t}, U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail8(p, d, t, rc, rxs), n, m, U32.add(pc7, 4), pc.step(8n, pc),
+    U32.add(kc7, Bl.Mode.consts(mx, my)), U32.add(kc7, 0), {==}, {==}, tail)
+
+def tail.s89(+p: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc8: U32,
+  hb8: Bl.Block(GrowTail8(p, d, t, rc, rxs), n, m, pc.step(8n, pc), kc8)) ->
+  Bl.Block(GrowTail9(p, d, t, rc, rxs), n, m, pc.step(9n, pc), U32.add(kc8, 0)):
+  (_, (_, tail)) = hb8
+  +pc8 = pc.step(8n, pc)
+  +at = U32.sub(kc8, pc8)
+  +mx = Cd.Ref.mode(Cd.Ref.reg{p}, at)
+  +my = Cd.Ref.mode(Cd.Ref.any{}, U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail9(p, d, t, rc, rxs), n, m, U32.add(pc8, 4), pc.step(9n, pc),
+    U32.add(kc8, Bl.Mode.consts(mx, my)), U32.add(kc8, 0), {==}, {==}, tail)
+
+def tail.s910(+p: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc9: U32,
+  hb9: Bl.Block(GrowTail9(p, d, t, rc, rxs), n, m, pc.step(9n, pc), kc9)) ->
+  Bl.Block(GrowTail10(d, rc, rxs), n, m, pc.step(10n, pc), U32.add(kc9, 0)):
+  (_, (_, tail)) = hb9
+  +pc9 = pc.step(9n, pc)
+  +at = U32.sub(kc9, pc9)
+  +mx = Cd.Ref.mode(Cd.Ref.local{t}, at)
+  +my = Cd.Ref.mode(Cd.Ref.any{}, U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail10(d, rc, rxs), n, m, U32.add(pc9, 4), pc.step(10n, pc),
+    U32.add(kc9, Bl.Mode.consts(mx, my)), U32.add(kc9, 0), {==}, {==}, tail)
+
+def tail.s1011(+d: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc10: U32,
+  hb10: Bl.Block(GrowTail10(d, rc, rxs), n, m, pc.step(10n, pc), kc10)) ->
+  Bl.Block(GrowTail11(d, rxs), n, m, pc.step(11n, pc), U32.add(kc10, 0)):
+  (_, (_, tail)) = hb10
+  +pc10 = pc.step(10n, pc)
+  +at = U32.sub(kc10, pc10)
+  +mx = Cd.Ref.mode(Cd.Ref.any{}, at)
+  +my = Cd.Ref.mode(Cd.Ref.any{}, U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail11(d, rxs), n, m, U32.add(pc10, 4), pc.step(11n, pc),
+    U32.add(kc10, Bl.Mode.consts(mx, my)), U32.add(kc10, 0), {==}, {==}, tail)
+
+def tail.s37(+b: U32, +p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc3: U32,
+  hb3: Bl.Block(GrowTail3(b, p, q, d, t, rc, rxs), n, m, pc.step(3n, pc), kc3)) ->
+  Bl.Block(GrowTail7(p, q, d, t, rc, rxs), n, m, pc.step(7n, pc), U32.add(U32.add(U32.add(U32.add(kc3, 0), 0), 2), 0)):
+  hb4 = tail.s34(b, p, q, d, t, rc, rxs, n, m, pc, kc3, hb3)
+  hb5 = tail.s45(b, p, q, d, t, rc, rxs, n, m, pc, U32.add(kc3, 0), hb4)
+  hb6 = tail.s56(b, p, q, d, t, rc, rxs, n, m, pc, U32.add(U32.add(kc3, 0), 0), hb5)
+  tail.s67(p, q, d, t, rc, rxs, n, m, pc, U32.add(U32.add(U32.add(kc3, 0), 0), 2), hb6)
+
+def tail.s711(+p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc7: U32,
+  hb7: Bl.Block(GrowTail7(p, q, d, t, rc, rxs), n, m, pc.step(7n, pc), kc7)) ->
+  Bl.Block(GrowTail11(d, rxs), n, m, pc.step(11n, pc), U32.add(U32.add(U32.add(U32.add(kc7, 0), 0), 0), 0)):
+  hb8 = tail.s78(p, q, d, t, rc, rxs, n, m, pc, kc7, hb7)
+  hb9 = tail.s89(p, d, t, rc, rxs, n, m, pc, U32.add(kc7, 0), hb8)
+  hb10 = tail.s910(p, d, t, rc, rxs, n, m, pc, U32.add(U32.add(kc7, 0), 0), hb9)
+  tail.s1011(d, rc, rxs, n, m, pc, U32.add(U32.add(U32.add(kc7, 0), 0), 0), hb10)
+
+def tail.s211(+b: U32, +p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc2: U32,
+  hb2: Bl.Block(GrowTail2(b, p, q, d, t, rc, rxs), n, m, pc.step(2n, pc), kc2)) ->
+  Bl.Block(GrowTail11(d, rxs), n, m, pc.step(11n, pc),
+    U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(kc2, 2), 0), 0), 2), 0), 0), 0), 0), 0)):
+  hb3 = tail.s23(b, p, q, d, t, rc, rxs, n, m, pc, kc2, hb2)
+  hb7 = tail.s37(b, p, q, d, t, rc, rxs, n, m, pc, U32.add(kc2, 2), hb3)
+  tail.s711(p, q, d, t, rc, rxs, n, m, pc, U32.add(U32.add(U32.add(U32.add(U32.add(kc2, 2), 0), 0), 2), 0), hb7)
+
 # Instruction decoders for Instrs 0..11
 
 def dec.ins0(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
@@ -3154,10 +3362,10 @@ def exec.p01(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.W
   hx1: XArg1(x, xv, n, top, two, s, vs, cs, bank, m, pc, kc)) ->
   StepP(4n, n, top, two, s, vs, cs, bank, c, m, pc.step(2n, pc), acc, gs_h, xs, qs, most,
     m2 => K.P2(K.P2(W.Holds(m2, 0, St.At(Nat.add(t, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank))), U32.from_nat(Nat.add(pv, xv)), 0), HoldsQ(b, q_nat, q, m2)), SameSizes(m, m2))):
-  (_, (_, +hb1)) = hb0
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = Fr.Fp(sp, top, bank)
   +d = List.length(&2, Nt.Wd, vs)
+  +hb1 = tail.s01(b, p, q_r, x, d, t, rc, rxs, n, m, pc, kc, hb0)
   +slot_d = Nat.add(d, fp)
   +hd_top = Li.le([d, t, top], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (ht_lo, (ht_hi, Unit{})), {==})
   +hvs = Li.le([d, t, top], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.v{0n}, Li.E.v{2n}, (ht_lo, (ht_hi, Unit{})), {==})
@@ -3167,7 +3375,7 @@ def exec.p01(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.W
   +hge6_d = Li.le([d, fp], [Li.Two{Li.E.k{64n}, Li.E.v{1n}}], Li.E.k{6n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
   +hfx : {N.fits(32n, xv) == True{} : Bool} = N.fits.more(16n, 16n, xv, Wr.lt.fits.of(16n, xv, K.lt.le(xv, Q.times2(16n, 1n), hx_lt)))
   +elt : {U32.is_lt(U32.from_nat(xv), 65536) == True{} : Bool} =
-    Equal.trans(Bool, U32.is_lt(U32.from_nat(xv), 65536), Nat.is_lt(xv, 65536n), True{}, u32.lt.nat(xv, 65536n, hfx, {==}), hx_lt)
+    Equal.trans(Bool, U32.is_lt(U32.from_nat(xv), 65536), Nat.is_lt(xv, 65536n), True{}, u32.lt.p65536(xv, hfx), hx_lt)
   +epc1 : {Ts.Next(False{}, U32.is_lt(U32.from_nat(xv), 65536), pc, 44) == pc.step(1n, pc) : U32} =
     Equal.cong(Bool, U32, cond => Ts.Next(False{}, cond, pc, 44), U32.is_lt(U32.from_nat(xv), 65536), True{}, elt)
   +at0 = U32.sub(kc, pc)
@@ -3232,17 +3440,17 @@ def exec.p012(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.
   hx1: XArg1(x, xv, n, top, two, s, vs, cs, bank, m, pc, kc)) ->
   StepP(6n, n, top, two, s, vs, cs, bank, c, m, pc.step(3n, pc), acc, gs_h, xs, qs, most,
     m2 => K.P2(K.P2(W.Holds(m2, 0, St.At(Nat.add(t, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank))), U32.from_nat(Nat.add(pv, xv)), 0), HoldsQ(b, q_nat, q, m2)), SameSizes(m, m2))):
-  (_, (_, hb1)) = hb0
-  (_, (_, +hb2)) = hb1
+  +hb1 = tail.s01(b, p, q_r, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb0)
+  +hb2 = tail.s12(b, p, q_r, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb1)
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = Fr.Fp(sp, top, bank)
   +sum = Nat.add(pv, xv)
   +hx_lt : {Nat.is_lt(xv, 65536n) == True{} : Bool} =
-    K.le.lt(xv, 65536n, Li.le([pv, xv], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{65536n}}],
-      Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{65536n}, (K.lt.le(sum, 65536n, hsum_lt), Unit{}), {==}))
+    K.le.lt(xv, 65536n, Li.le([pv, xv, 65536n], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}],
+      Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.v{2n}, (K.lt.le(sum, 65536n, hsum_lt), Unit{}), {==}))
   +hfsum : {N.fits(32n, sum) == True{} : Bool} = N.fits.more(16n, 16n, sum, Wr.lt.fits.of(16n, sum, K.lt.le(sum, Q.times2(16n, 1n), hsum_lt)))
   +elt2 : {U32.is_lt(U32.from_nat(sum), 65536) == True{} : Bool} =
-    Equal.trans(Bool, U32.is_lt(U32.from_nat(sum), 65536), Nat.is_lt(sum, 65536n), True{}, u32.lt.nat(sum, 65536n, hfsum, {==}), hsum_lt)
+    Equal.trans(Bool, U32.is_lt(U32.from_nat(sum), 65536), Nat.is_lt(sum, 65536n), True{}, u32.lt.p65536(sum, hfsum), hsum_lt)
   +pc2 = pc.step(2n, pc)
   +epc3 : {Ts.Next(False{}, U32.is_lt(U32.from_nat(sum), 65536), pc2, 36) == pc.step(3n, pc) : U32} =
     Equal.cong(Bool, U32, cond => Ts.Next(False{}, cond, pc2, 36), U32.is_lt(U32.from_nat(sum), 65536), True{}, elt2)
@@ -3534,9 +3742,15 @@ def exec.host.flat(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs:
 
 def fits32.add16(+a: Nat, +b: Nat, +ha: {Nat.is_lt(a, 65536n) == True{} : Bool}, +hb: {Nat.is_lt(b, 65536n) == True{} : Bool}) ->
   {N.fits(32n, Nat.add(a, b)) == True{} : Bool}:
-  N.fits.le(32n, Nat.add(a, b), 131072n,
-    Li.le([a, b], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{65536n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{65536n}}],
-      Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.k{131072n}, (K.lt.le(a, 65536n, ha), (K.lt.le(b, 65536n, hb), Unit{})), {==}), {==})
+  +h16a : Li.Le(1n+a, Q.times2(16n, 1n)) = (%Equal.sym(Nat, Q.times2(16n, 1n), 65536n, p65536.eq()) : Li.Le(1n+a, _); K.lt.le(a, 65536n, ha))
+  +h16b : Li.Le(1n+b, Q.times2(16n, 1n)) = (%Equal.sym(Nat, Q.times2(16n, 1n), 65536n, p65536.eq()) : Li.Le(1n+b, _); K.lt.le(b, 65536n, hb))
+  +h17 : Li.Le(1n+Nat.add(a, b), Q.times2(17n, 1n)) =
+    (%Q.times2.out(16n, 1n) : Li.Le(1n+Nat.add(a, b), _);
+     Li.le([a, b, Q.times2(16n, 1n)],
+       [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.v{2n}}],
+       Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.d{Li.E.v{2n}},
+       (h16a, (h16b, Unit{})), {==}))
+  N.fits.more(17n, 15n, Nat.add(a, b), Wr.lt.fits.of(17n, Nat.add(a, b), h17))
 
 # Branch 1 (generic for b=1 and b=2): x >= 65536 -> None64 in <= 4 steps
 def grow.big_x.gen(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
@@ -3553,31 +3767,23 @@ def grow.big_x.gen(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2
   hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, gs_h, xs, qs),
   hx0: XArg0(x, xv, n, top, two, s, vs, cs, bank, m, pc, kc)) ->
   StepP(4n, n, top, two, s, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, gs_h, xs, qs, most, m2 => SameSizes(m, m2)):
-  (_, (_, hb1)) = hb0
-  (_, (_, hb2)) = hb1
-  (_, (_, hb3)) = hb2
-  (_, (_, hb4)) = hb3
-  (_, (_, hb5)) = hb4
-  (_, (_, hb6)) = hb5
-  (_, (_, hb7)) = hb6
-  (_, (_, hb8)) = hb7
-  (_, (_, hb9)) = hb8
-  (_, (_, hb10)) = hb9
-  (_, (_, +hb11)) = hb10
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = Fr.Fp(sp, top, bank)
   +d = List.length(&2, Nt.Wd, vs)
+  +kc1 = Kc1(x, pc, kc)
+  +kc2 = U32.add(kc1, U32.add(0, Cd.Mode.size(Cd.Ref.mode(x, U32.add(U32.sub(kc1, pc.step(1n, pc)), 0)))))
+  +hb1 = tail.s01(b, p, q_r, x, d, t, rc, rxs, n, m, pc, kc, hb0)
+  +hb2 = tail.s12(b, p, q_r, x, d, t, rc, rxs, n, m, pc, kc, hb1)
+  +hb11 = tail.s211(b, p, q_r, d, t, rc, rxs, n, m, pc, kc2, hb2)
   +slot_d = Nat.add(d, fp)
   +hr0 = inv5.room(n, top, two, s, vs, cs, bank, m, hi5)
   +hfit_d = Fr.room.fits(m, top, slot_d, hr0, (%K.add.comm(fp, d) : Li.Le(1n+_, Fr.Frame.end(top)); Fr.local.lt.end(sp, top, bank, d, hsp, hvs)))
   +hge6_d = Li.le([d, fp], [Li.Two{Li.E.k{64n}, Li.E.v{1n}}], Li.E.k{6n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
-  +kc1 = Kc1(x, pc, kc)
-  +kc2 = U32.add(kc1, U32.add(0, Cd.Mode.size(Cd.Ref.mode(x, U32.add(U32.sub(kc1, pc.step(1n, pc)), 0)))))
   +kc11 = U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(kc2, 2), 0), 0), 2), 0), 0), 0), 0), 0)
   +hvs_le = Li.le([d, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hvs, Unit{}), {==})
   +htop = Li.le([d, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.v{1n}, (hvs, Unit{}), {==})
   +elt : {U32.is_lt(U32.from_nat(xv), 65536) == False{} : Bool} =
-    Equal.trans(Bool, U32.is_lt(U32.from_nat(xv), 65536), Nat.is_lt(xv, 65536n), False{}, u32.lt.nat(xv, 65536n, hfx, {==}), hx_ge)
+    Equal.trans(Bool, U32.is_lt(U32.from_nat(xv), 65536), Nat.is_lt(xv, 65536n), False{}, u32.lt.p65536(xv, hfx), hx_ge)
   +epc11 : {Ts.Next(False{}, U32.is_lt(U32.from_nat(xv), 65536), pc, 44) == pc.step(11n, pc) : U32} =
     Equal.trans(U32, Ts.Next(False{}, U32.is_lt(U32.from_nat(xv), 65536), pc, 44), U32.add(pc, 44), pc.step(11n, pc),
       Equal.cong(Bool, U32, cond => Ts.Next(False{}, cond, pc, 44), U32.is_lt(U32.from_nat(xv), 65536), False{}, elt),
@@ -3622,23 +3828,15 @@ def grow.big_sum.gen(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<
   hx0: XArg0(x, xv, n, top, two, s, vs, cs, bank, m, pc, kc),
   hx1: XArg1(x, xv, n, top, two, s, vs, cs, bank, m, pc, kc)) ->
   StepP(8n, n, top, two, s, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, gs_h, xs, qs, most, m2 => SameSizes(m, m2)):
-  (_, (_, hb1)) = hb0
-  (_, (_, +hb2)) = hb1
-  (_, (_, hb3)) = hb2
-  (_, (_, hb4)) = hb3
-  (_, (_, hb5)) = hb4
-  (_, (_, hb6)) = hb5
-  (_, (_, hb7)) = hb6
-  (_, (_, hb8)) = hb7
-  (_, (_, hb9)) = hb8
-  (_, (_, hb10)) = hb9
-  (_, (_, +hb11)) = hb10
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = Fr.Fp(sp, top, bank)
   +sum = Nat.add(pv, xv)
   +kc1 = Kc1(x, pc, kc)
   +kc2 = U32.add(kc1, U32.add(0, Cd.Mode.size(Cd.Ref.mode(x, U32.add(U32.sub(kc1, pc.step(1n, pc)), 0)))))
   +kc11 = U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(kc2, 2), 0), 0), 2), 0), 0), 0), 0), 0)
+  +hb1 = tail.s01(b, p, q_r, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb0)
+  +hb2 = tail.s12(b, p, q_r, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb1)
+  +hb11 = tail.s211(b, p, q_r, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc2, hb2)
   +ht_lo = Li.le([List.length(&2, Nt.Wd, vs), t], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hdt, Unit{}), {==})
   +hvs = Li.le([List.length(&2, Nt.Wd, vs), t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (hdt, (ht_hi, Unit{})), {==})
   +hvs_le = Li.le([List.length(&2, Nt.Wd, vs), top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hvs, Unit{}), {==})
@@ -3646,7 +3844,7 @@ def grow.big_sum.gen(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<
   +hge6_t = Li.le([t, fp], [Li.Two{Li.E.k{64n}, Li.E.v{1n}}], Li.E.k{6n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
   +hfsum = fits32.add16(pv, xv, hpv_lt, hx_lt)
   +elt2 : {U32.is_lt(U32.from_nat(sum), 65536) == False{} : Bool} =
-    Equal.trans(Bool, U32.is_lt(U32.from_nat(sum), 65536), Nat.is_lt(sum, 65536n), False{}, u32.lt.nat(sum, 65536n, hfsum, {==}), hsum_ge)
+    Equal.trans(Bool, U32.is_lt(U32.from_nat(sum), 65536), Nat.is_lt(sum, 65536n), False{}, u32.lt.p65536(sum, hfsum), hsum_ge)
   +pc2 = pc.step(2n, pc)
   +epc11 : {Ts.Next(False{}, U32.is_lt(U32.from_nat(sum), 65536), pc2, 36) == pc.step(11n, pc) : U32} =
     Equal.trans(U32, Ts.Next(False{}, U32.is_lt(U32.from_nat(sum), 65536), pc2, 36), U32.add(pc2, 36), pc.step(11n, pc),
@@ -3705,7 +3903,7 @@ def grow.mem.big_x(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs:
   hx0: XArg0(x, xv, n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, pc, kc)) ->
   StepP(4n, n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, gs_h, xs, qs, most, m2 => SameSizes(m, m2)):
   grow.big_x.gen(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, 1, 16, 17, x, xv, t, rc, rxs, c, m, pc, kc, acc, gs_h, xs, qs, most,
-    hfx, hx_ge, hgs, hvs, hsp, hi5, hb, hat, hx0)
+    hfx, hx_ge, hgs, hvs, hsp, hi5, hb0.mem(x, List.length(&2, Nt.Wd, vs), t, rc, rtop, rxs, n, m, pc, kc, hb), hat, hx0)
 
 def grow.mem.big_sum.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
@@ -3749,7 +3947,8 @@ def grow.mem.big_sum(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +g
   hx1: XArg1(x, xv, n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, pc, kc)) ->
   StepP(8n, n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, gs_h, xs, qs, most, m2 => SameSizes(m, m2)):
   grow.mem.big_sum.of(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, x, xv, t, rc, rxs, c, m, pc, kc, acc, gs_h, xs, qs, most,
-    hx_lt, hsum_ge, hgs, hdt, ht_hi, hsp, inv5.counts.mem(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m, hi5), hi5, hb, hat, hx0, hx1)
+    hx_lt, hsum_ge, hgs, hdt, ht_hi, hsp, inv5.counts.mem(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m, hi5), hi5,
+    hb0.mem(x, List.length(&2, Nt.Wd, vs), t, rc, rtop, rxs, n, m, pc, kc, hb), hat, hx0, hx1)
 
 # LAW: Grow.put(1, ...) cached branch (pg + xv <= q < 65536) succeeds with Wd.num{pg} and pg -> xv + pg in <= 14 steps (no host call)
 def grow.mem.cached(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
@@ -3769,14 +3968,6 @@ def grow.mem.cached(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs
   hx0: XArg0(x, xv, n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, pc, kc),
   hx1: XArg1(x, xv, n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, pc, kc)) ->
   StepP(14n, n, top, two, Nt.State{ws, gs, Nat.add(xv, pg), cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.num{pg}), cs, bank, c, m, U32.add(pc, 48), acc, gs_h, xs, qs, most, m2 => SameSizes(m, m2)):
-  (_, (_, hb1)) = hb0
-  (_, (_, hb2)) = hb1
-  (_, (_, +hb3)) = hb2
-  (_, (_, hb4)) = hb3
-  (_, (_, hb5)) = hb4
-  (_, (_, hb6)) = hb5
-  (_, (_, hb7)) = hb6
-  (_, (_, +hb8)) = hb7
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = Fr.Fp(sp, top, bank)
   +s : Nt.State = Nt.State{ws, gs, pg, cap, ok}
@@ -3785,6 +3976,12 @@ def grow.mem.cached(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs
   +kc2 = U32.add(kc1, U32.add(0, Cd.Mode.size(Cd.Ref.mode(x, U32.add(U32.sub(kc1, pc.step(1n, pc)), 0)))))
   +kc3 = U32.add(kc2, 2)
   +kc8 = U32.add(U32.add(U32.add(U32.add(U32.add(kc3, 0), 0), 2), 0), 0)
+  +hb0g = hb0.mem(x, List.length(&2, Nt.Wd, vs), t, rc, rtop, rxs, n, m, pc, kc, hb0)
+  +hb1 = tail.s01(1, 16, 17, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb0g)
+  +hb2 = tail.s12(1, 16, 17, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb1)
+  +hb3 = tail.s23(1, 16, 17, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc2, hb2)
+  +hb7 = tail.s37(1, 16, 17, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc3, hb3)
+  +hb8 = tail.s78(16, 17, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, U32.add(U32.add(U32.add(U32.add(kc3, 0), 0), 2), 0), hb7)
   +ht_lo = Li.le([List.length(&2, Nt.Wd, vs), t], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hdt, Unit{}), {==})
   +hvs_le = Li.le([List.length(&2, Nt.Wd, vs), t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.v{0n}, Li.E.v{2n}, (hdt, (ht_hi, Unit{})), {==})
   +htop = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.v{1n}, (ht_hi, Unit{}), {==})
@@ -3792,8 +3989,8 @@ def grow.mem.cached(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs
   +hsum_lt : {Nat.is_lt(sum, 65536n) == True{} : Bool} =
     K.le.lt(sum, 65536n, K.le.trans(1n+sum, 1n+q, 65536n, hle_sum_q, K.lt.le(q, 65536n, hlt_q)))
   +hpg_lt : {Nat.is_lt(pg, 65536n) == True{} : Bool} =
-    K.le.lt(pg, 65536n, Li.le([pg, xv], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{65536n}}],
-      Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{65536n}, (K.lt.le(sum, 65536n, hsum_lt), Unit{}), {==}))
+    K.le.lt(pg, 65536n, Li.le([pg, xv, 65536n], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}],
+      Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (K.lt.le(sum, 65536n, hsum_lt), Unit{}), {==}))
   +hpg_fit = N.fits.more(16n, 16n, pg, Wr.lt.fits.of(16n, pg, K.lt.le(pg, Q.times2(16n, 1n), hpg_lt)))
   +hfq32 = N.fits.more(16n, 16n, q, Wr.lt.fits.of(16n, q, K.lt.le(q, Q.times2(16n, 1n), hlt_q)))
   +hfsum32 = N.fits.more(16n, 16n, sum, Wr.lt.fits.of(16n, sum, K.lt.le(sum, Q.times2(16n, 1n), hsum_lt)))
@@ -3809,7 +4006,7 @@ def grow.mem.cached(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs
   +es_comm : {Nt.State{ws, gs, sum, cap, ok} == Nt.State{ws, gs, Nat.add(xv, pg), cap, ok} : Nt.State} =
     Equal.cong(Nat, Nt.State, p2 => Nt.State{ws, gs, p2, cap, ok}, sum, Nat.add(xv, pg), K.add.comm(pg, xv))
   +st012 = exec.p012(n, top, two, s, vs, cs, bank, 1, 16, 17, 16n, 17n, pg, q, x, xv, t, rc, rxs, c, m, pc, kc, acc, gs_h, xs, qs, most,
-    {==}, {==}, {==}, {==}, hsum_lt, hgs, ht_lo, ht_hi, hsp, hQ, hi5, hb0, hat,
+    {==}, {==}, {==}, {==}, hsum_lt, hgs, ht_lo, ht_hi, hsp, hQ, hi5, hb0g, hat,
     +m1 => hi1 => inv5.holds.p.mem(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, hi1), hx0, hx1)
   step.state(14n, n, top, two, Nt.State{ws, gs, sum, cap, ok}, Nt.State{ws, gs, Nat.add(xv, pg), cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.num{pg}), cs, bank, c, m, U32.add(pc, 48), acc, gs_h, xs, qs, most,
     m3 => SameSizes(m, m3), es_comm,
@@ -3883,14 +4080,6 @@ def grow.mem.host_ok(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +g
   hx1: XArg1(x, xv, n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, pc, kc)) ->
   StepP(23n, n, top, two, Nt.State{ws, gs, Nat.add(xv, pg), cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.num{pg}), cs, bank, c, m, U32.add(pc, 48), acc, Sv.Spirv.rest(Maybe<&2, Nat>, gs_h), xs, qs, most,
     m2 => K.P2({W.Size(m2, 1) == Some{U32.mul(U32.from_nat(q2), 16384)} : Maybe<&2, U32>}, {W.Size(m2, 2) == W.Size(m, 2) : Maybe<&2, U32>})):
-  (_, (_, hb1)) = hb0
-  (_, (_, hb2)) = hb1
-  (_, (_, +hb3)) = hb2
-  (_, (_, hb4)) = hb3
-  (_, (_, hb5)) = hb4
-  (_, (_, hb6)) = hb5
-  (_, (_, +hb7)) = hb6
-  (_, (_, +hb8)) = hb7
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = Fr.Fp(sp, top, bank)
   +s : Nt.State = Nt.State{ws, gs, pg, cap, ok}
@@ -3901,14 +4090,20 @@ def grow.mem.host_ok(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +g
   +kc3 = U32.add(kc2, 2)
   +kc7 = U32.add(U32.add(U32.add(U32.add(kc3, 0), 0), 2), 0)
   +kc8 = U32.add(kc7, 0)
+  +hb0g = hb0.mem(x, List.length(&2, Nt.Wd, vs), t, rc, rtop, rxs, n, m, pc, kc, hb0)
+  +hb1 = tail.s01(1, 16, 17, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb0g)
+  +hb2 = tail.s12(1, 16, 17, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb1)
+  +hb3 = tail.s23(1, 16, 17, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc2, hb2)
+  +hb7 = tail.s37(1, 16, 17, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc3, hb3)
+  +hb8 = tail.s78(16, 17, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc7, hb7)
   +ht_lo = Li.le([List.length(&2, Nt.Wd, vs), t], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hdt, Unit{}), {==})
   +ht_hi0 = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (ht_hi, Unit{}), {==})
   +hvs_le = Li.le([List.length(&2, Nt.Wd, vs), t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.v{0n}, Li.E.v{2n}, (hdt, (ht_hi, Unit{})), {==})
   +htop = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.v{1n}, (ht_hi, Unit{}), {==})
   +hge6_t = Li.le([t, fp], [Li.Two{Li.E.k{64n}, Li.E.v{1n}}], Li.E.k{6n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
   +hpg_lt : {Nat.is_lt(pg, 65536n) == True{} : Bool} =
-    K.le.lt(pg, 65536n, Li.le([pg, xv], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{65536n}}],
-      Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{65536n}, (K.lt.le(sum, 65536n, hsum_lt), Unit{}), {==}))
+    K.le.lt(pg, 65536n, Li.le([pg, xv, 65536n], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}],
+      Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (K.lt.le(sum, 65536n, hsum_lt), Unit{}), {==}))
   +hpg_fit = N.fits.more(16n, 16n, pg, Wr.lt.fits.of(16n, pg, K.lt.le(pg, Q.times2(16n, 1n), hpg_lt)))
   +hfq2 = N.fits.more(16n, 16n, q2, Wr.lt.fits.of(16n, q2, K.lt.le(q2, Q.times2(16n, 1n), hlt_q2)))
   +hfsum = N.fits.more(16n, 16n, sum, Wr.lt.fits.of(16n, sum, K.lt.le(sum, Q.times2(16n, 1n), hsum_lt)))
@@ -3922,7 +4117,7 @@ def grow.mem.host_ok(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +g
   +es_comm : {Nt.State{ws, gs, sum, cap, ok} == Nt.State{ws, gs, Nat.add(xv, pg), cap, ok} : Nt.State} =
     Equal.cong(Nat, Nt.State, p2 => Nt.State{ws, gs, p2, cap, ok}, sum, Nat.add(xv, pg), K.add.comm(pg, xv))
   +st012 = exec.p012(n, top, two, s, vs, cs, bank, 1, 16, 17, 16n, 17n, pg, q, x, xv, t, rc, rxs, c, m, pc, kc, acc, gs_h, xs, qs, most,
-    {==}, {==}, {==}, {==}, hsum_lt, hgs, ht_lo, ht_hi0, hsp, hQ, hi5, hb0, hat,
+    {==}, {==}, {==}, {==}, hsum_lt, hgs, ht_lo, ht_hi0, hsp, hQ, hi5, hb0g, hat,
     +m1 => hi1 => inv5.holds.p.mem(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, hi1), hx0, hx1)
   step.state(23n, n, top, two, Nt.State{ws, gs, sum, cap, ok}, Nt.State{ws, gs, Nat.add(xv, pg), cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.num{pg}), cs, bank, c, m, U32.add(pc, 48), acc, gs_h2, xs, qs, most,
     m4 => K.P2({W.Size(m4, 1) == Some{U32.mul(U32.from_nat(q2), 16384)} : Maybe<&2, U32>}, {W.Size(m4, 2) == W.Size(m, 2) : Maybe<&2, U32>}), es_comm,
@@ -4019,17 +4214,6 @@ def grow.mem.host_fail(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, 
   hx1: XArg1(x, xv, n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, pc, kc)) ->
   StepP(19n, n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, Sv.Spirv.rest(Maybe<&2, Nat>, gs_h), xs, qs, most,
     m2 => K.P2({W.Size(m2, 1) == Some{U32.mul(U32.from_nat(q2), 16384)} : Maybe<&2, U32>}, {W.Size(m2, 2) == W.Size(m, 2) : Maybe<&2, U32>})):
-  (_, (_, hb1)) = hb0
-  (_, (_, hb2)) = hb1
-  (_, (_, +hb3)) = hb2
-  (_, (_, hb4)) = hb3
-  (_, (_, hb5)) = hb4
-  (_, (_, hb6)) = hb5
-  (_, (_, +hb7)) = hb6
-  (_, (_, hb8)) = hb7
-  (_, (_, hb9)) = hb8
-  (_, (_, hb10)) = hb9
-  (_, (_, +hb11)) = hb10
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = Fr.Fp(sp, top, bank)
   +s : Nt.State = Nt.State{ws, gs, pg, cap, ok}
@@ -4040,6 +4224,12 @@ def grow.mem.host_fail(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, 
   +kc3 = U32.add(kc2, 2)
   +kc7 = U32.add(U32.add(U32.add(U32.add(kc3, 0), 0), 2), 0)
   +kc11 = U32.add(U32.add(U32.add(U32.add(kc7, 0), 0), 0), 0)
+  +hb0g = hb0.mem(x, List.length(&2, Nt.Wd, vs), t, rc, rtop, rxs, n, m, pc, kc, hb0)
+  +hb1 = tail.s01(1, 16, 17, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb0g)
+  +hb2 = tail.s12(1, 16, 17, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb1)
+  +hb3 = tail.s23(1, 16, 17, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc2, hb2)
+  +hb7 = tail.s37(1, 16, 17, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc3, hb3)
+  +hb11 = tail.s711(16, 17, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc7, hb7)
   +ht_lo = Li.le([List.length(&2, Nt.Wd, vs), t], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hdt, Unit{}), {==})
   +ht_hi0 = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (ht_hi, Unit{}), {==})
   +hvs = Li.le([List.length(&2, Nt.Wd, vs), t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (hdt, (ht_hi, Unit{})), {==})
@@ -4056,7 +4246,7 @@ def grow.mem.host_fail(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, 
       Equal.cong(Bool, U32, cond => Ts.Next(True{}, cond, pc7, 16), U32.is_lt(U32.from_nat(q2), U32.from_nat(sum)), True{}, elt7),
       pc.jump(7n, 11n, 16n, pc, {==}))
   +st012 = exec.p012(n, top, two, s, vs, cs, bank, 1, 16, 17, 16n, 17n, pg, q, x, xv, t, rc, rxs, c, m, pc, kc, acc, gs_h, xs, qs, most,
-    {==}, {==}, {==}, {==}, hsum_lt, hgs, ht_lo, ht_hi0, hsp, hQ, hi5, hb0, hat,
+    {==}, {==}, {==}, {==}, hsum_lt, hgs, ht_lo, ht_hi0, hsp, hQ, hi5, hb0g, hat,
     +m1 => hi1 => inv5.holds.p.mem(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, hi1), hx0, hx1)
   step.trans(6n, 13n, n, top, two, s, vs, s, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, pc.step(3n, pc), acc, U32.add(pc, 48), acc, gs_h, gs_h2, xs, qs, most,
     m1 => K.P2(K.P2(W.Holds(m1, 0, St.At(Nat.add(t, fp)), U32.from_nat(sum), 0), HoldsQ(1, 17n, q, m1)), SameSizes(m, m1)),
@@ -4134,7 +4324,7 @@ def grow.flat.big_x(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs
   hx0: XArg0(x, xv, n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, pc, kc)) ->
   StepP(4n, n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, gs_h, xs, qs, most, m2 => SameSizes(m, m2)):
   grow.big_x.gen(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, 2, 18, 19, x, xv, t, rc, rxs, c, m, pc, kc, acc, gs_h, xs, qs, most,
-    hfx, hx_ge, hgs, hvs, hsp, hi5, hb, hat, hx0)
+    hfx, hx_ge, hgs, hvs, hsp, hi5, hb0.flat(x, List.length(&2, Nt.Wd, vs), t, rc, rtop, rxs, n, m, pc, kc, hb), hat, hx0)
 
 def grow.flat.big_sum.of(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
@@ -4179,7 +4369,8 @@ def grow.flat.big_sum(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   hx1: XArg1(x, xv, n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, pc, kc)) ->
   StepP(8n, n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, gs_h, xs, qs, most, m2 => SameSizes(m, m2)):
   grow.flat.big_sum.of(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, x, xv, t, rc, rxs, c, m, pc, kc, acc, gs_h, xs, qs, most,
-    hx_lt, hsum_ge, hgs, hdt, ht_hi, hsp, inv5.counts.flat(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m, hi5), hi5, hb, hat, hx0, hx1)
+    hx_lt, hsum_ge, hgs, hdt, ht_hi, hsp, inv5.counts.flat(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m, hi5), hi5,
+    hb0.flat(x, List.length(&2, Nt.Wd, vs), t, rc, rtop, rxs, n, m, pc, kc, hb), hat, hx0, hx1)
 
 # LAW: Grow.put(2, ...) cached branch (fpg + xv <= q < 65536) succeeds with Wd.num{fpg} and flat pages -> xv + fpg in <= 14 steps (no host call)
 def grow.flat.cached(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
@@ -4202,14 +4393,6 @@ def grow.flat.cached(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +g
   StepP(14n, n, top, two,
     Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), Nat.add(xv, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())))}), gs, pg, cap, ok},
     Nt.Wds.snoc(vs, Nt.Wd.num{Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))}), cs, bank, c, m, U32.add(pc, 48), acc, gs_h, xs, qs, most, m2 => SameSizes(m, m2)):
-  (_, (_, hb1)) = hb0
-  (_, (_, hb2)) = hb1
-  (_, (_, +hb3)) = hb2
-  (_, (_, hb4)) = hb3
-  (_, (_, hb5)) = hb4
-  (_, (_, hb6)) = hb5
-  (_, (_, hb7)) = hb6
-  (_, (_, +hb8)) = hb7
   +fws = Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at()))
   +fpg = Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))
   +sp = List.length(&2, Fr.Saved, cs)
@@ -4220,6 +4403,12 @@ def grow.flat.cached(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +g
   +kc2 = U32.add(kc1, U32.add(0, Cd.Mode.size(Cd.Ref.mode(x, U32.add(U32.sub(kc1, pc.step(1n, pc)), 0)))))
   +kc3 = U32.add(kc2, 2)
   +kc8 = U32.add(U32.add(U32.add(U32.add(U32.add(kc3, 0), 0), 2), 0), 0)
+  +hb0g = hb0.flat(x, List.length(&2, Nt.Wd, vs), t, rc, rtop, rxs, n, m, pc, kc, hb0)
+  +hb1 = tail.s01(2, 18, 19, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb0g)
+  +hb2 = tail.s12(2, 18, 19, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb1)
+  +hb3 = tail.s23(2, 18, 19, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc2, hb2)
+  +hb7 = tail.s37(2, 18, 19, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc3, hb3)
+  +hb8 = tail.s78(18, 19, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, U32.add(U32.add(U32.add(U32.add(kc3, 0), 0), 2), 0), hb7)
   +ht_lo = Li.le([List.length(&2, Nt.Wd, vs), t], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hdt, Unit{}), {==})
   +hvs_le = Li.le([List.length(&2, Nt.Wd, vs), t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.v{0n}, Li.E.v{2n}, (hdt, (ht_hi, Unit{})), {==})
   +htop = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.v{1n}, (ht_hi, Unit{}), {==})
@@ -4227,8 +4416,8 @@ def grow.flat.cached(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +g
   +hsum_lt : {Nat.is_lt(sum, 65536n) == True{} : Bool} =
     K.le.lt(sum, 65536n, K.le.trans(1n+sum, 1n+q, 65536n, hle_sum_q, K.lt.le(q, 65536n, hlt_q)))
   +hfpg_lt : {Nat.is_lt(fpg, 65536n) == True{} : Bool} =
-    K.le.lt(fpg, 65536n, Li.le([fpg, xv], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{65536n}}],
-      Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{65536n}, (K.lt.le(sum, 65536n, hsum_lt), Unit{}), {==}))
+    K.le.lt(fpg, 65536n, Li.le([fpg, xv, 65536n], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}],
+      Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (K.lt.le(sum, 65536n, hsum_lt), Unit{}), {==}))
   +hfpg_fit = N.fits.more(16n, 16n, fpg, Wr.lt.fits.of(16n, fpg, K.lt.le(fpg, Q.times2(16n, 1n), hfpg_lt)))
   +hfq32 = N.fits.more(16n, 16n, q, Wr.lt.fits.of(16n, q, K.lt.le(q, Q.times2(16n, 1n), hlt_q)))
   +hfsum32 = N.fits.more(16n, 16n, sum, Wr.lt.fits.of(16n, sum, K.lt.le(sum, Q.times2(16n, 1n), hsum_lt)))
@@ -4244,7 +4433,7 @@ def grow.flat.cached(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +g
   +es_comm : {Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{fws, sum}), gs, pg, cap, ok} == Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{fws, Nat.add(xv, fpg)}), gs, pg, cap, ok} : Nt.State} =
     Equal.cong(Nat, Nt.State, p2 => Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{fws, p2}), gs, pg, cap, ok}, sum, Nat.add(xv, fpg), K.add.comm(fpg, xv))
   +st012 = exec.p012(n, top, two, s, vs, cs, bank, 2, 18, 19, 18n, 19n, fpg, q, x, xv, t, rc, rxs, c, m, pc, kc, acc, gs_h, xs, qs, most,
-    {==}, {==}, {==}, {==}, hsum_lt, hgs, ht_lo, ht_hi, hsp, hQ, hi5, hb0, hat,
+    {==}, {==}, {==}, {==}, hsum_lt, hgs, ht_lo, ht_hi, hsp, hQ, hi5, hb0g, hat,
     +m1 => hi1 => inv5.holds.p.flat(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, hi1), hx0, hx1)
   step.state(14n, n, top, two, Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{fws, sum}), gs, pg, cap, ok}, Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{fws, Nat.add(xv, fpg)}), gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.num{fpg}), cs, bank, c, m, U32.add(pc, 48), acc, gs_h, xs, qs, most,
     m3 => SameSizes(m, m3), es_comm,
@@ -4321,14 +4510,6 @@ def grow.flat.host_ok(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
     Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), Nat.add(xv, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())))}), gs, pg, cap, ok},
     Nt.Wds.snoc(vs, Nt.Wd.num{Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))}), cs, bank, c, m, U32.add(pc, 48), acc, Sv.Spirv.rest(Maybe<&2, Nat>, gs_h), xs, qs, most,
     m2 => K.P2({W.Size(m2, 2) == Some{U32.mul(U32.from_nat(q2), 16384)} : Maybe<&2, U32>}, {W.Size(m2, 1) == W.Size(m, 1) : Maybe<&2, U32>})):
-  (_, (_, hb1)) = hb0
-  (_, (_, hb2)) = hb1
-  (_, (_, +hb3)) = hb2
-  (_, (_, hb4)) = hb3
-  (_, (_, hb5)) = hb4
-  (_, (_, hb6)) = hb5
-  (_, (_, +hb7)) = hb6
-  (_, (_, +hb8)) = hb7
   +fws = Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at()))
   +fpg = Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))
   +sp = List.length(&2, Fr.Saved, cs)
@@ -4341,14 +4522,20 @@ def grow.flat.host_ok(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   +kc3 = U32.add(kc2, 2)
   +kc7 = U32.add(U32.add(U32.add(U32.add(kc3, 0), 0), 2), 0)
   +kc8 = U32.add(kc7, 0)
+  +hb0g = hb0.flat(x, List.length(&2, Nt.Wd, vs), t, rc, rtop, rxs, n, m, pc, kc, hb0)
+  +hb1 = tail.s01(2, 18, 19, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb0g)
+  +hb2 = tail.s12(2, 18, 19, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb1)
+  +hb3 = tail.s23(2, 18, 19, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc2, hb2)
+  +hb7 = tail.s37(2, 18, 19, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc3, hb3)
+  +hb8 = tail.s78(18, 19, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc7, hb7)
   +ht_lo = Li.le([List.length(&2, Nt.Wd, vs), t], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hdt, Unit{}), {==})
   +ht_hi0 = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (ht_hi, Unit{}), {==})
   +hvs_le = Li.le([List.length(&2, Nt.Wd, vs), t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.v{0n}, Li.E.v{2n}, (hdt, (ht_hi, Unit{})), {==})
   +htop = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.v{1n}, (ht_hi, Unit{}), {==})
   +hge6_t = Li.le([t, fp], [Li.Two{Li.E.k{64n}, Li.E.v{1n}}], Li.E.k{6n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
   +hfpg_lt : {Nat.is_lt(fpg, 65536n) == True{} : Bool} =
-    K.le.lt(fpg, 65536n, Li.le([fpg, xv], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{65536n}}],
-      Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{65536n}, (K.lt.le(sum, 65536n, hsum_lt), Unit{}), {==}))
+    K.le.lt(fpg, 65536n, Li.le([fpg, xv, 65536n], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}],
+      Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (K.lt.le(sum, 65536n, hsum_lt), Unit{}), {==}))
   +hfpg_fit = N.fits.more(16n, 16n, fpg, Wr.lt.fits.of(16n, fpg, K.lt.le(fpg, Q.times2(16n, 1n), hfpg_lt)))
   +hfq2 = N.fits.more(16n, 16n, q2, Wr.lt.fits.of(16n, q2, K.lt.le(q2, Q.times2(16n, 1n), hlt_q2)))
   +hfsum = N.fits.more(16n, 16n, sum, Wr.lt.fits.of(16n, sum, K.lt.le(sum, Q.times2(16n, 1n), hsum_lt)))
@@ -4362,7 +4549,7 @@ def grow.flat.host_ok(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   +es_comm : {Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{fws, sum}), gs, pg, cap, ok} == Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{fws, Nat.add(xv, fpg)}), gs, pg, cap, ok} : Nt.State} =
     Equal.cong(Nat, Nt.State, p2 => Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{fws, p2}), gs, pg, cap, ok}, sum, Nat.add(xv, fpg), K.add.comm(fpg, xv))
   +st012 = exec.p012(n, top, two, s, vs, cs, bank, 2, 18, 19, 18n, 19n, fpg, q, x, xv, t, rc, rxs, c, m, pc, kc, acc, gs_h, xs, qs, most,
-    {==}, {==}, {==}, {==}, hsum_lt, hgs, ht_lo, ht_hi0, hsp, hQ, hi5, hb0, hat,
+    {==}, {==}, {==}, {==}, hsum_lt, hgs, ht_lo, ht_hi0, hsp, hQ, hi5, hb0g, hat,
     +m1 => hi1 => inv5.holds.p.flat(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, hi1), hx0, hx1)
   step.state(23n, n, top, two, Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{fws, sum}), gs, pg, cap, ok}, Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{fws, Nat.add(xv, fpg)}), gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.num{fpg}), cs, bank, c, m, U32.add(pc, 48), acc, gs_h2, xs, qs, most,
     m4 => K.P2({W.Size(m4, 2) == Some{U32.mul(U32.from_nat(q2), 16384)} : Maybe<&2, U32>}, {W.Size(m4, 1) == W.Size(m, 1) : Maybe<&2, U32>}), es_comm,
@@ -4459,17 +4646,6 @@ def grow.flat.host_fail(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>,
   hx1: XArg1(x, xv, n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, pc, kc)) ->
   StepP(19n, n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, Sv.Spirv.rest(Maybe<&2, Nat>, gs_h), xs, qs, most,
     m2 => K.P2({W.Size(m2, 2) == Some{U32.mul(U32.from_nat(q2), 16384)} : Maybe<&2, U32>}, {W.Size(m2, 1) == W.Size(m, 1) : Maybe<&2, U32>})):
-  (_, (_, hb1)) = hb0
-  (_, (_, hb2)) = hb1
-  (_, (_, +hb3)) = hb2
-  (_, (_, hb4)) = hb3
-  (_, (_, hb5)) = hb4
-  (_, (_, hb6)) = hb5
-  (_, (_, +hb7)) = hb6
-  (_, (_, hb8)) = hb7
-  (_, (_, hb9)) = hb8
-  (_, (_, hb10)) = hb9
-  (_, (_, +hb11)) = hb10
   +fpg = Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = Fr.Fp(sp, top, bank)
@@ -4481,6 +4657,12 @@ def grow.flat.host_fail(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>,
   +kc3 = U32.add(kc2, 2)
   +kc7 = U32.add(U32.add(U32.add(U32.add(kc3, 0), 0), 2), 0)
   +kc11 = U32.add(U32.add(U32.add(U32.add(kc7, 0), 0), 0), 0)
+  +hb0g = hb0.flat(x, List.length(&2, Nt.Wd, vs), t, rc, rtop, rxs, n, m, pc, kc, hb0)
+  +hb1 = tail.s01(2, 18, 19, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb0g)
+  +hb2 = tail.s12(2, 18, 19, x, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc, hb1)
+  +hb3 = tail.s23(2, 18, 19, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc2, hb2)
+  +hb7 = tail.s37(2, 18, 19, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc3, hb3)
+  +hb11 = tail.s711(18, 19, List.length(&2, Nt.Wd, vs), t, rc, rxs, n, m, pc, kc7, hb7)
   +ht_lo = Li.le([List.length(&2, Nt.Wd, vs), t], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hdt, Unit{}), {==})
   +ht_hi0 = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (ht_hi, Unit{}), {==})
   +hvs = Li.le([List.length(&2, Nt.Wd, vs), t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (hdt, (ht_hi, Unit{})), {==})
@@ -4497,7 +4679,7 @@ def grow.flat.host_fail(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>,
       Equal.cong(Bool, U32, cond => Ts.Next(True{}, cond, pc7, 16), U32.is_lt(U32.from_nat(q2), U32.from_nat(sum)), True{}, elt7),
       pc.jump(7n, 11n, 16n, pc, {==}))
   +st012 = exec.p012(n, top, two, s, vs, cs, bank, 2, 18, 19, 18n, 19n, fpg, q, x, xv, t, rc, rxs, c, m, pc, kc, acc, gs_h, xs, qs, most,
-    {==}, {==}, {==}, {==}, hsum_lt, hgs, ht_lo, ht_hi0, hsp, hQ, hi5, hb0, hat,
+    {==}, {==}, {==}, {==}, hsum_lt, hgs, ht_lo, ht_hi0, hsp, hQ, hi5, hb0g, hat,
     +m1 => hi1 => inv5.holds.p.flat(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m1, hi1), hx0, hx1)
   step.trans(6n, 13n, n, top, two, s, vs, s, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, pc.step(3n, pc), acc, U32.add(pc, 48), acc, gs_h, gs_h2, xs, qs, most,
     m1 => K.P2(K.P2(W.Holds(m1, 0, St.At(Nat.add(t, fp)), U32.from_nat(sum), 0), HoldsQ(2, 19n, q, m1)), SameSizes(m, m1)),
@@ -4698,8 +4880,8 @@ def grow.mem.if_q(lt_q: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, N
       +hle_qsum = Li.le([q, Nat.add(pg, xv)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (K.lt.le(q, Nat.add(pg, xv), hlt_qsum), Unit{}), {==})
       +hneed_lt : {Nat.is_lt(Nat.sub(Nat.add(pg, xv), q), 65536n) == True{} : Bool} =
         K.le.lt(Nat.sub(Nat.add(pg, xv), q), 65536n,
-          Li.le([Nat.sub(Nat.add(pg, xv), q), q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{65536n}}],
-            Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{65536n},
+          Li.le([Nat.sub(Nat.add(pg, xv), q), q, 65536n], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}],
+            Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n},
             ((%Equal.sym(Nat, Nat.add(Nat.sub(Nat.add(pg, xv), q), q), Nat.add(pg, xv), nat.sub.add(Nat.add(pg, xv), q, hle_qsum)) : Li.Le(1n+_, 65536n); K.lt.le(Nat.add(pg, xv), 65536n, hsum_lt)), Unit{}), {==}))
       grow.mem.host.dispatch(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, q, x, xv, t, rc, rtop, rxs, c, m, pc, kc, acc, gs_h, xs, qs, most,
         hle_pq, hlt_q, hlt_qsum, hsum_lt, hgs, hdt, ht_hi, hsp, hmost, hqm, hQ, hi5, hb, hat, hx0, hx1,
@@ -4792,8 +4974,8 @@ def grow.mem.if_x(lt_x: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, N
       +hsz1 = p2.fst({W.Size(m, 1) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>}, W.Holds(m, 0, St.At(17n), U32.from_nat(q), 0), hQ)
       +hvs = Li.le([List.length(&2, Nt.Wd, vs), t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (hdt, (ht_hi, Unit{})), {==})
       +hgt : Li.Le(1n+U32.to_nat(most), Nat.add(xv, pg)) =
-        Li.le([U32.to_nat(most), xv, pg],
-          [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{65536n}}, Li.Two{Li.E.k{65536n}, Li.E.v{1n}}],
+        Li.le([U32.to_nat(most), xv, pg, 65536n],
+          [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{3n}}, Li.Two{Li.E.v{3n}, Li.E.v{1n}}],
           Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}},
           (K.lt.le(U32.to_nat(most), 65536n, hmost), (nat.not.lt.le(xv, 65536n, hx_ge), Unit{})), {==})
       (False{}, (False{}, (Unit{}, (grants.kept.same(gs_h),
@@ -4964,8 +5146,8 @@ def grow.flat.if_q(lt_q: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, 
       +hle_qsum = Li.le([q, Nat.add(fpg, xv)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (K.lt.le(q, Nat.add(fpg, xv), hlt_qsum), Unit{}), {==})
       +hneed_lt : {Nat.is_lt(Nat.sub(Nat.add(fpg, xv), q), 65536n) == True{} : Bool} =
         K.le.lt(Nat.sub(Nat.add(fpg, xv), q), 65536n,
-          Li.le([Nat.sub(Nat.add(fpg, xv), q), q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{65536n}}],
-            Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{65536n},
+          Li.le([Nat.sub(Nat.add(fpg, xv), q), q, 65536n], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}],
+            Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n},
             ((%Equal.sym(Nat, Nat.add(Nat.sub(Nat.add(fpg, xv), q), q), Nat.add(fpg, xv), nat.sub.add(Nat.add(fpg, xv), q, hle_qsum)) : Li.Le(1n+_, 65536n); K.lt.le(Nat.add(fpg, xv), 65536n, hsum_lt)), Unit{}), {==}))
       grow.flat.host.dispatch(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, q, x, xv, t, rc, rtop, rxs, c, m, pc, kc, acc, gs_h, xs, qs, most,
         hpg1, hle_pq, hlt_q, hlt_qsum, hsum_lt, hgs, hdt, ht_hi, hsp, hmost, hqm, hQ, hi5, hb, hat, hx0, hx1,
@@ -5066,8 +5248,8 @@ def grow.flat.if_x(lt_x: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, 
       +hsz2 = p2.fst({W.Size(m, 2) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>}, W.Holds(m, 0, St.At(19n), U32.from_nat(q), 0), hQ)
       +hvs = Li.le([List.length(&2, Nt.Wd, vs), t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (hdt, (ht_hi, Unit{})), {==})
       +hgt : Li.Le(1n+U32.to_nat(most), Nat.add(xv, fpg)) =
-        Li.le([U32.to_nat(most), xv, fpg],
-          [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{65536n}}, Li.Two{Li.E.k{65536n}, Li.E.v{1n}}],
+        Li.le([U32.to_nat(most), xv, fpg, 65536n],
+          [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{3n}}, Li.Two{Li.E.v{3n}, Li.E.v{1n}}],
           Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}},
           (K.lt.le(U32.to_nat(most), 65536n, hmost), (nat.not.lt.le(xv, 65536n, hx_ge), Unit{})), {==})
       (False{}, (False{}, (Unit{}, (grants.kept.same(gs_h),

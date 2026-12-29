@@ -1548,6 +1548,37 @@ def pure.zero.num(+sx: Bool, +y: U32, +sy: Bool, +ey: Nat, +gy: Nat, +hy: Vi.Num
       Equal.trans(U32, SignOf(Ro.Sign(sx), y), Ro.Sign(Bool.xor(sx, sy)), Mt.Out(73n, Fl.Float.Class.zero{Bool.xor(sx, sy)}),
         hs, Equal.sym(U32, Mt.Out(73n, Fl.Float.Class.zero{Bool.xor(sx, sy)}), Ro.Sign(Bool.xor(sx, sy)), Mt.out.zero(73n, Bool.xor(sx, sy))))
 
+def Div.at(+fs: U32, +ax: U32, +ay: U32, +rn: U32) -> U32:
+  Bool.pick(U32, U32.is_ne(CondNan(ax, ay), 0), 2143289344,
+    Bool.pick(U32, U32.is_ne(CondInf(ax, ay), 0), Ro.Round(fs, 1000, 1),
+      Bool.pick(U32, U32.is_ne(CondNum(ax, ay), 0), rn, fs)))
+
+def div.at.num.zero(+fs: U32, +ax: U32, +rn: U32,
+  +xnlt: {U32.is_lt(2139095040, ax) == False{} : Bool},
+  +xninf: {U32.is_eq(ax, 2139095040) == False{} : Bool},
+  +xnz: {U32.is_eq(ax, 0) == False{} : Bool}) ->
+  {Div.at(fs, ax, 2139095040, rn) == Ro.Round(fs, 1000, 1) : U32}:
+  %Equal.sym(Bool, U32.is_lt(2139095040, ax), False{}, xnlt) :
+    {Bool.pick(U32, U32.is_ne(U32.or(Me.Bit(_), U32.or(0, U32.or(U32.and(Me.Bit(U32.is_eq(ax, 2139095040)), 0), U32.and(Me.Bit(U32.is_eq(ax, 0)), 1)))), 0), 2143289344, Bool.pick(U32, U32.is_ne(U32.or(Me.Bit(U32.is_eq(ax, 2139095040)), 1), 0), Ro.Round(fs, 1000, 1), Bool.pick(U32, U32.is_ne(U32.and(Me.Bit(U32.is_ne(ax, 0)), 1), 0), rn, fs))) == Ro.Round(fs, 1000, 1) : U32}
+  %Equal.sym(Bool, U32.is_eq(ax, 2139095040), False{}, xninf) :
+    {Bool.pick(U32, U32.is_ne(U32.or(0, U32.or(0, U32.or(U32.and(Me.Bit(_), 0), U32.and(Me.Bit(U32.is_eq(ax, 0)), 1)))), 0), 2143289344, Bool.pick(U32, U32.is_ne(U32.or(Me.Bit(_), 1), 0), Ro.Round(fs, 1000, 1), Bool.pick(U32, U32.is_ne(U32.and(Me.Bit(U32.is_ne(ax, 0)), 1), 0), rn, fs))) == Ro.Round(fs, 1000, 1) : U32}
+  %Equal.sym(Bool, U32.is_eq(ax, 0), False{}, xnz) :
+    {Bool.pick(U32, U32.is_ne(U32.or(0, U32.or(0, U32.or(0, U32.and(Me.Bit(_), 1)))), 0), 2143289344, Bool.pick(U32, True{}, Ro.Round(fs, 1000, 1), Bool.pick(U32, U32.is_ne(U32.and(Me.Bit(Bool.not(_)), 1), 0), rn, fs))) == Ro.Round(fs, 1000, 1) : U32}
+  {==}
+
+def div.at.num.inf(+fs: U32, +ax: U32, +rn: U32,
+  +xnlt: {U32.is_lt(2139095040, ax) == False{} : Bool},
+  +xninf: {U32.is_eq(ax, 2139095040) == False{} : Bool},
+  +xnz: {U32.is_eq(ax, 0) == False{} : Bool}) ->
+  {Div.at(fs, ax, 0, rn) == fs : U32}:
+  %Equal.sym(Bool, U32.is_lt(2139095040, ax), False{}, xnlt) :
+    {Bool.pick(U32, U32.is_ne(U32.or(Me.Bit(_), U32.or(0, U32.or(U32.and(Me.Bit(U32.is_eq(ax, 2139095040)), 1), U32.and(Me.Bit(U32.is_eq(ax, 0)), 0)))), 0), 2143289344, Bool.pick(U32, U32.is_ne(U32.or(Me.Bit(U32.is_eq(ax, 2139095040)), 0), 0), Ro.Round(fs, 1000, 1), Bool.pick(U32, U32.is_ne(U32.and(Me.Bit(U32.is_ne(ax, 0)), 0), 0), rn, fs))) == fs : U32}
+  %Equal.sym(Bool, U32.is_eq(ax, 2139095040), False{}, xninf) :
+    {Bool.pick(U32, U32.is_ne(U32.or(0, U32.or(0, U32.or(U32.and(Me.Bit(_), 1), U32.and(Me.Bit(U32.is_eq(ax, 0)), 0)))), 0), 2143289344, Bool.pick(U32, U32.is_ne(U32.or(Me.Bit(_), 0), 0), Ro.Round(fs, 1000, 1), Bool.pick(U32, U32.is_ne(U32.and(Me.Bit(U32.is_ne(ax, 0)), 0), 0), rn, fs))) == fs : U32}
+  %Equal.sym(Bool, U32.is_eq(ax, 0), False{}, xnz) :
+    {Bool.pick(U32, U32.is_ne(U32.or(0, U32.or(0, U32.or(0, U32.and(Me.Bit(_), 0)))), 0), 2143289344, Bool.pick(U32, False{}, Ro.Round(fs, 1000, 1), Bool.pick(U32, U32.is_ne(U32.and(Me.Bit(Bool.not(_)), 0), 0), rn, fs))) == fs : U32}
+  {==}
+
 def pure.num.zero(+x: U32, +sx: Bool, +ex: Nat, +gx: Nat, +hx: Vi.Number<x, sx, ex, gx>, +sy: Bool) ->
   {Div(x, Ro.Sign(sy)) == U32{F32.Float32.div(Me.Word.of(x), Me.Word.of(Ro.Sign(sy)))} : U32}:
   match hx:
@@ -1556,19 +1587,21 @@ def pure.num.zero(+x: U32, +sx: Bool, +ex: Nat, +gx: Nat, +hx: Vi.Number<x, sx, 
       +xnz = num.abs.nz2(x, sx, ex, gx, szx, allx, somex)
       +xninf = u32.cmp.ne.lt(Vi.Abs(x), 2139095040, lessx)
       +xnlt = u32.lt.flip(Vi.Abs(x), 2139095040, Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), U32.cmp(Vi.Abs(x), 2139095040), LT{}, lessx))
-      %Equal.sym(U32, Vi.Abs(Ro.Sign(sy)), 0, abs.zero(sy)) :
-        {Bool.pick(U32, U32.is_ne(CondNan(Vi.Abs(x), Swap(_)), 0), 2143289344, Bool.pick(U32, U32.is_ne(CondInf(Vi.Abs(x), Swap(_)), 0), Ro.Round(SignOf(x, Ro.Sign(sy)), 1000, 1), Bool.pick(U32, U32.is_ne(CondNum(Vi.Abs(x), Swap(_)), 0), Ro.Round(SignOf(x, Ro.Sign(sy)), DivFE(NormE(Vi.Abs(x)), NormE(Swap(_))), DivFM(NormV(Vi.Abs(x)), NormV(Swap(_)))), SignOf(x, Ro.Sign(sy))))) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Cl.Class(Me.Word.of(x)), Cl.Class(Me.Word.of(Ro.Sign(sy))))) : U32}
-      %Equal.sym(Bool, U32.is_lt(2139095040, Vi.Abs(x)), False{}, xnlt) :
-        {Bool.pick(U32, U32.is_ne(U32.or(Me.Bit(_), U32.or(0, U32.or(U32.and(Me.Bit(U32.is_eq(Vi.Abs(x), 2139095040)), 0), U32.and(Me.Bit(U32.is_eq(Vi.Abs(x), 0)), 1)))), 0), 2143289344, Bool.pick(U32, U32.is_ne(U32.or(Me.Bit(U32.is_eq(Vi.Abs(x), 2139095040)), 1), 0), Ro.Round(SignOf(x, Ro.Sign(sy)), 1000, 1), Bool.pick(U32, U32.is_ne(U32.and(Me.Bit(U32.is_ne(Vi.Abs(x), 0)), 1), 0), Ro.Round(SignOf(x, Ro.Sign(sy)), DivFE(NormE(Vi.Abs(x)), NormE(2139095040)), DivFM(NormV(Vi.Abs(x)), NormV(2139095040))), SignOf(x, Ro.Sign(sy))))) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Cl.Class(Me.Word.of(x)), Cl.Class(Me.Word.of(Ro.Sign(sy))))) : U32}
-      %Equal.sym(Bool, U32.is_eq(Vi.Abs(x), 2139095040), False{}, xninf) :
-        {Bool.pick(U32, U32.is_ne(U32.or(0, U32.or(0, U32.or(U32.and(Me.Bit(_), 0), U32.and(Me.Bit(U32.is_eq(Vi.Abs(x), 0)), 1)))), 0), 2143289344, Bool.pick(U32, U32.is_ne(U32.or(Me.Bit(_), 1), 0), Ro.Round(SignOf(x, Ro.Sign(sy)), 1000, 1), Bool.pick(U32, U32.is_ne(U32.and(Me.Bit(U32.is_ne(Vi.Abs(x), 0)), 1), 0), Ro.Round(SignOf(x, Ro.Sign(sy)), DivFE(NormE(Vi.Abs(x)), NormE(2139095040)), DivFM(NormV(Vi.Abs(x)), NormV(2139095040))), SignOf(x, Ro.Sign(sy))))) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Cl.Class(Me.Word.of(x)), Cl.Class(Me.Word.of(Ro.Sign(sy))))) : U32}
-      %Equal.sym(Bool, U32.is_eq(Vi.Abs(x), 0), False{}, xnz) :
-        {Bool.pick(U32, U32.is_ne(U32.or(0, U32.or(0, U32.or(0, U32.and(Me.Bit(_), 1)))), 0), 2143289344, Bool.pick(U32, True{}, Ro.Round(SignOf(x, Ro.Sign(sy)), 1000, 1), Bool.pick(U32, U32.is_ne(U32.and(Me.Bit(Bool.not(_)), 1), 0), Ro.Round(SignOf(x, Ro.Sign(sy)), DivFE(NormE(Vi.Abs(x)), NormE(2139095040)), DivFM(NormV(Vi.Abs(x)), NormV(2139095040))), SignOf(x, Ro.Sign(sy))))) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Cl.Class(Me.Word.of(x)), Cl.Class(Me.Word.of(Ro.Sign(sy))))) : U32}
+      +esw : {Swap(Vi.Abs(Ro.Sign(sy))) == 2139095040 : U32} =
+        Equal.cong(U32, U32, a => Swap(a), Vi.Abs(Ro.Sign(sy)), 0, abs.zero(sy))
+      +fs = SignOf(x, Ro.Sign(sy))
+      +ax = Vi.Abs(x)
+      +rn = Ro.Round(fs, DivFE(NormE(ax), NormE(Swap(Vi.Abs(Ro.Sign(sy))))), DivFM(NormV(ax), NormV(Swap(Vi.Abs(Ro.Sign(sy))))))
+      +ediv : {Div(x, Ro.Sign(sy)) == Ro.Round(fs, 1000, 1) : U32} =
+        (%Equal.sym(U32, Swap(Vi.Abs(Ro.Sign(sy))), 2139095040, esw) : {Div.at(fs, ax, _, rn) == Ro.Round(fs, 1000, 1) : U32};
+         div.at.num.zero(fs, ax, rn, xnlt, xninf, xnz))
+      %Equal.sym(U32, Div(x, Ro.Sign(sy)), Ro.Round(fs, 1000, 1), ediv) :
+        {_ == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Cl.Class(Me.Word.of(x)), Cl.Class(Me.Word.of(Ro.Sign(sy))))) : U32}
       %Equal.sym(Fl.Float.Class<24n>, Cl.Class(Me.Word.of(x)), Mt.Num(23n, sx, gx, Vi.Low(ex)), clx) :
-        {Ro.Round(SignOf(x, Ro.Sign(sy)), 1000, 1) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, _, Cl.Class(Me.Word.of(Ro.Sign(sy))))) : U32}
+        {Ro.Round(fs, 1000, 1) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, _, Cl.Class(Me.Word.of(Ro.Sign(sy))))) : U32}
       %Equal.sym(Fl.Float.Class<24n>, Cl.Class(Me.Word.of(Ro.Sign(sy))), Fl.Float.Class.zero{sy}, zero.class(sy)) :
-        {Ro.Round(SignOf(x, Ro.Sign(sy)), 1000, 1) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Mt.Num(23n, sx, gx, Vi.Low(ex)), _)) : U32}
-      %Equal.sym(U32, SignOf(x, Ro.Sign(sy)), Ro.Sign(Bool.xor(sx, sy)), hs) :
+        {Ro.Round(fs, 1000, 1) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Mt.Num(23n, sx, gx, Vi.Low(ex)), _)) : U32}
+      %Equal.sym(U32, fs, Ro.Sign(Bool.xor(sx, sy)), hs) :
         {Ro.Round(_, 1000, 1) == Mt.Out(73n, Fl.Float.Class.inf{Bool.xor(sx, sy)}) : U32}
       Equal.trans(U32, Ro.Round(Ro.Sign(Bool.xor(sx, sy)), 1000, 1), U32.or(2139095040, Ro.Sign(Bool.xor(sx, sy))), Mt.Out(73n, Fl.Float.Class.inf{Bool.xor(sx, sy)}),
         round.inf(Bool.xor(sx, sy)), Equal.sym(U32, Mt.Out(73n, Fl.Float.Class.inf{Bool.xor(sx, sy)}), U32.or(2139095040, Ro.Sign(Bool.xor(sx, sy))), Mt.out.inf(73n, Bool.xor(sx, sy))))
@@ -1611,19 +1644,21 @@ def pure.num.inf(+x: U32, +sx: Bool, +ex: Nat, +gx: Nat, +hx: Vi.Number<x, sx, e
       +xnz = num.abs.nz2(x, sx, ex, gx, szx, allx, somex)
       +xninf = u32.cmp.ne.lt(Vi.Abs(x), 2139095040, lessx)
       +xnlt = u32.lt.flip(Vi.Abs(x), 2139095040, Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), U32.cmp(Vi.Abs(x), 2139095040), LT{}, lessx))
-      %Equal.sym(U32, Vi.Abs(U32{Fi.Inf(sy)}), 2139095040, abs.inf(sy)) :
-        {Bool.pick(U32, U32.is_ne(CondNan(Vi.Abs(x), Swap(_)), 0), 2143289344, Bool.pick(U32, U32.is_ne(CondInf(Vi.Abs(x), Swap(_)), 0), Ro.Round(SignOf(x, U32{Fi.Inf(sy)}), 1000, 1), Bool.pick(U32, U32.is_ne(CondNum(Vi.Abs(x), Swap(_)), 0), Ro.Round(SignOf(x, U32{Fi.Inf(sy)}), DivFE(NormE(Vi.Abs(x)), NormE(Swap(_))), DivFM(NormV(Vi.Abs(x)), NormV(Swap(_)))), SignOf(x, U32{Fi.Inf(sy)})))) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Cl.Class(Me.Word.of(x)), Cl.Class(Me.Word.of(U32{Fi.Inf(sy)})))) : U32}
-      %Equal.sym(Bool, U32.is_lt(2139095040, Vi.Abs(x)), False{}, xnlt) :
-        {Bool.pick(U32, U32.is_ne(U32.or(Me.Bit(_), U32.or(0, U32.or(U32.and(Me.Bit(U32.is_eq(Vi.Abs(x), 2139095040)), 1), U32.and(Me.Bit(U32.is_eq(Vi.Abs(x), 0)), 0)))), 0), 2143289344, Bool.pick(U32, U32.is_ne(U32.or(Me.Bit(U32.is_eq(Vi.Abs(x), 2139095040)), 0), 0), Ro.Round(SignOf(x, U32{Fi.Inf(sy)}), 1000, 1), Bool.pick(U32, U32.is_ne(U32.and(Me.Bit(U32.is_ne(Vi.Abs(x), 0)), 0), 0), Ro.Round(SignOf(x, U32{Fi.Inf(sy)}), DivFE(NormE(Vi.Abs(x)), NormE(0)), DivFM(NormV(Vi.Abs(x)), NormV(0))), SignOf(x, U32{Fi.Inf(sy)})))) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Cl.Class(Me.Word.of(x)), Cl.Class(Me.Word.of(U32{Fi.Inf(sy)})))) : U32}
-      %Equal.sym(Bool, U32.is_eq(Vi.Abs(x), 2139095040), False{}, xninf) :
-        {Bool.pick(U32, U32.is_ne(U32.or(0, U32.or(0, U32.or(U32.and(Me.Bit(_), 1), U32.and(Me.Bit(U32.is_eq(Vi.Abs(x), 0)), 0)))), 0), 2143289344, Bool.pick(U32, U32.is_ne(U32.or(Me.Bit(_), 0), 0), Ro.Round(SignOf(x, U32{Fi.Inf(sy)}), 1000, 1), Bool.pick(U32, U32.is_ne(U32.and(Me.Bit(U32.is_ne(Vi.Abs(x), 0)), 0), 0), Ro.Round(SignOf(x, U32{Fi.Inf(sy)}), DivFE(NormE(Vi.Abs(x)), NormE(0)), DivFM(NormV(Vi.Abs(x)), NormV(0))), SignOf(x, U32{Fi.Inf(sy)})))) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Cl.Class(Me.Word.of(x)), Cl.Class(Me.Word.of(U32{Fi.Inf(sy)})))) : U32}
-      %Equal.sym(Bool, U32.is_eq(Vi.Abs(x), 0), False{}, xnz) :
-        {Bool.pick(U32, U32.is_ne(U32.or(0, U32.or(0, U32.or(0, U32.and(Me.Bit(_), 0)))), 0), 2143289344, Bool.pick(U32, False{}, Ro.Round(SignOf(x, U32{Fi.Inf(sy)}), 1000, 1), Bool.pick(U32, U32.is_ne(U32.and(Me.Bit(Bool.not(_)), 0), 0), Ro.Round(SignOf(x, U32{Fi.Inf(sy)}), DivFE(NormE(Vi.Abs(x)), NormE(0)), DivFM(NormV(Vi.Abs(x)), NormV(0))), SignOf(x, U32{Fi.Inf(sy)})))) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Cl.Class(Me.Word.of(x)), Cl.Class(Me.Word.of(U32{Fi.Inf(sy)})))) : U32}
+      +esw : {Swap(Vi.Abs(U32{Fi.Inf(sy)})) == 0 : U32} =
+        Equal.cong(U32, U32, a => Swap(a), Vi.Abs(U32{Fi.Inf(sy)}), 2139095040, abs.inf(sy))
+      +fs = SignOf(x, U32{Fi.Inf(sy)})
+      +ax = Vi.Abs(x)
+      +rn = Ro.Round(fs, DivFE(NormE(ax), NormE(Swap(Vi.Abs(U32{Fi.Inf(sy)})))), DivFM(NormV(ax), NormV(Swap(Vi.Abs(U32{Fi.Inf(sy)})))))
+      +ediv : {Div(x, U32{Fi.Inf(sy)}) == fs : U32} =
+        (%Equal.sym(U32, Swap(Vi.Abs(U32{Fi.Inf(sy)})), 0, esw) : {Div.at(fs, ax, _, rn) == fs : U32};
+         div.at.num.inf(fs, ax, rn, xnlt, xninf, xnz))
+      %Equal.sym(U32, Div(x, U32{Fi.Inf(sy)}), fs, ediv) :
+        {_ == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Cl.Class(Me.Word.of(x)), Cl.Class(Me.Word.of(U32{Fi.Inf(sy)})))) : U32}
       %Equal.sym(Fl.Float.Class<24n>, Cl.Class(Me.Word.of(x)), Mt.Num(23n, sx, gx, Vi.Low(ex)), clx) :
-        {SignOf(x, U32{Fi.Inf(sy)}) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, _, Cl.Class(Me.Word.of(U32{Fi.Inf(sy)})))) : U32}
+        {fs == Mt.Out(73n, Fl.Float.div.class(23n, 24n, _, Cl.Class(Me.Word.of(U32{Fi.Inf(sy)})))) : U32}
       %Equal.sym(Fl.Float.Class<24n>, Cl.Class(Me.Word.of(U32{Fi.Inf(sy)})), Fl.Float.Class.inf{sy}, inf.class(sy)) :
-        {SignOf(x, U32{Fi.Inf(sy)}) == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Mt.Num(23n, sx, gx, Vi.Low(ex)), _)) : U32}
-      Equal.trans(U32, SignOf(x, U32{Fi.Inf(sy)}), Ro.Sign(Bool.xor(sx, sy)), Mt.Out(73n, Fl.Float.Class.zero{Bool.xor(sx, sy)}),
+        {fs == Mt.Out(73n, Fl.Float.div.class(23n, 24n, Mt.Num(23n, sx, gx, Vi.Low(ex)), _)) : U32}
+      Equal.trans(U32, fs, Ro.Sign(Bool.xor(sx, sy)), Mt.Out(73n, Fl.Float.Class.zero{Bool.xor(sx, sy)}),
         hs, Equal.sym(U32, Mt.Out(73n, Fl.Float.Class.zero{Bool.xor(sx, sy)}), Ro.Sign(Bool.xor(sx, sy)), Mt.out.zero(73n, Bool.xor(sx, sy))))
 
 def pure.num.norm.do(+x: U32, +sx: Bool, +ex: Nat, +gx: Nat, +shx: Nat, +fgx: Ne.Fits(24n, gx), +mex: Li.Le(ex, 253n),
