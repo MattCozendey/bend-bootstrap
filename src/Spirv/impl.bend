@@ -194,11 +194,21 @@ def Spirv.parts.con(p: Maybe<&2, Spirv.Part>, ps: Maybe<&2, Spirv.Program>) -> M
     case _ _:
       None{}
 
+# whether ws, past n words, has at most 1073725440 words in all (the code buffer limit)
+def Spirv.few.go(ws: List<&2, U32>, few: Bool, +n: U32) -> Bool:
+  match ws few:
+    case Con{_, rest} True{}:
+      Spirv.few.go(rest, U32.is_lt(n, 1073725440), U32.inc(n))
+    case Nil{} True{}:
+      True{}
+    case _ False{}:
+      False{}
+
 # the modules with these numbers of words, which ws starts with; the others are the code
 def Spirv.parts(ns: List<&2, U32>, +ws: List<&2, U32>) -> Maybe<&2, Spirv.Program>:
   match ns:
     case Nil{}:
-      Bool.pick(Maybe<&2, Spirv.Program>, Nat.is_le(List.length(&2, U32, ws), U32.to_nat(1073725440)), Some{Spirv.Program{Nil{}, ws}}, None{})
+      Bool.pick(Maybe<&2, Spirv.Program>, Spirv.few.go(ws, True{}, 0), Some{Spirv.Program{Nil{}, ws}}, None{})
     case Con{+n, rest}:
       Spirv.parts.con(Spirv.part(List.take(&2, U32, ws, U32.to_nat(n))), Spirv.parts(rest, List.drop(&2, U32, ws, U32.to_nat(n))))
 
