@@ -5,7 +5,7 @@ import Shared.Script
 -- Host
 -- ====
 --
--- A test of kind a (bend2 skill): the model's Host section (Wasm.run of
+-- A test of kind a (bend2 skill): the model's Host section (Wasm.run_session of
 -- src/Wasm/impl.bend), run by the Lean interpreter, against a real host
 -- (src/Compiler/tests/host.ts in bun's engine). src/Wasm/tests/agree.ts runs
 -- both on the same modules and inputs, and compares them.
@@ -21,19 +21,21 @@ import Shared.Script
 -- numbers separated by commas. Else it is 2^16 pages, an engine that accepts
 -- the module, and no answers. The engine makes no choice (bits): the modules
 -- leave the spec none. Then the job writes to the output the outcome of
--- Wasm.run on the module and the input, with 2^22 steps, on that engine: its
--- name (Wasm.Outcome), and for a result, a second line of its bytes in hex.
+-- Wasm.run_session on the module and the input, with 2^22 steps and no answers,
+-- on that engine: its name (Outcome, src/Shared/outcome.bend), and when it halts,
+-- result and a second line of its bytes in hex.
 
 open Quan Term
 
 -- the name of an outcome and, for a result, its bytes
 def outcome : Term → String × Option (List UInt8)
-  | Tup Q1 (Lab k) (Tup Q1 bs (Lab "()")) => (outcomeName k, unbytes bs)
+  | Tup Q1 (Lab _) (Tup Q1 _ (Tup Q1 bs (Lab "()"))) => ("result", unbytes bs)
+  | Tup Q1 (Lab k) (Tup Q1 _ (Lab "()")) => (outcomeName k, none)
   | Tup Q1 (Lab k) (Lab "()") => (outcomeName k, none)
   | _ => ("stuck", none)
 where
   outcomeName (k : String) : String :=
-    (Script.unprefixName ["Wasm.Outcome."] k).replace "__" "_"
+    (Script.unprefixName ["Shared_2f_outcome_3a_Outcome."] k).replace "__" "_"
 
 def hex (bs : List UInt8) : String :=
   String.join (bs.map fun b => String.ofList ((Nat.toDigits 16 (b.toNat + 256)).drop 1))
@@ -62,7 +64,8 @@ def main' : IO Unit := do
       | _ => throw (IO.userError s!"bad job {job}")
     let w := (← IO.FS.readBinFile module).toList
     let i := (← IO.FS.readBinFile input).toList
-    let run := App Q1 (App Q1 (App Q1 (App Q1 (Ref "Wasm.run") fuel) (bytes w)) (bytes i)) (engine pages grows accepts cs)
+    let run := spine (Ref "Wasm.run__session")
+      [(Q2, fuel), (Q1, bytes w), (Q1, bytes i), (Q1, list []), (Q1, engine pages grows accepts cs)]
     let (v, _) := steps B 40000000000 run 0
     let (name, bs) := outcome v
     IO.FS.writeFile out (name ++ "\n" ++ (bs.map hex).getD "" ++ "\n")

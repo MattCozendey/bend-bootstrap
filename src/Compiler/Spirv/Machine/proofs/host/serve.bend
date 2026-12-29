@@ -1,4 +1,5 @@
 import Base
+import ../../../../../Shared/outcome.bend as Oc
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Spirv/impl.bend as Sv
 import ../../../../../Spirv/shared/memory.bend as Mm
@@ -18,7 +19,7 @@ def Starts(+h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts: List<&2, Nat>, +x: Sv.
 
 # the model is where nothing is defined, or the host x and the model c end the same way, or both start a dispatch
 def Rel(+h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts: List<&2, Nat>, +x: Sv.Spirv.Next, +c: M.Cfg) -> Data:
-  Either<&2, &2, {c == M.Cfg.bad{} : M.Cfg}, Either<&2, &2, Sigma<&2, &2, Sv.Spirv.Outcome, +o => K.P2({x == Sv.Spirv.Next.end{o} : Sv.Spirv.Next}, {c == M.Cfg.end{o} : M.Cfg})>, Starts(h, order, ts, x, c)>>
+  Either<&2, &2, {c == M.Cfg.bad{} : M.Cfg}, Either<&2, &2, Sigma<&2, &2, Oc.Outcome, +o => K.P2({x == Sv.Spirv.Next.end{o} : Sv.Spirv.Next}, {c == M.Cfg.end{o} : M.Cfg})>, Starts(h, order, ts, x, c)>>
 
 def next(m: Maybe<&2, Mm.Buffers>, +h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
   Rel(h, order, ts, Sv.Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Sv.Spirv.Next, cs => Sv.Spirv.dispatch(h, cs, order, ts, gs, xs, qs), m)), M.Next.if(Se.Still(m), M.Rest{ts, gs, xs, qs})):
@@ -37,24 +38,24 @@ def input.if(ok: Bool, +x: List<&2, Word(8n)>, +rest: M.Bytes(), +h: Sv.Spirv.Ho
         Rel(h, order, ts, Sv.Spirv.input.if(True{}, x, rest, h, ds, a, n, order, ts, gs, qs), M.Next.if(_, M.Rest{ts, gs, xs, qs}))
       next(Sv.Spirv.put(ds, a, n, x), h, order, ts, gs, xs, qs)
     case False{}:
-      Inr{Inl{(Sv.Spirv.Outcome.out_of_memory{}, ({==}, {==}))}}
+      Inr{Inl{(Oc.Outcome.out_of_memory{}, ({==}, {==}))}}
 
 def input(ins: M.Bytes(), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +qs: M.Bytes()) ->
   Rel(h, order, ts, Sv.Spirv.input(ins, h, ds, a, n, order, ts, gs, qs), M.Input(Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, ins, qs})):
   match ins:
     case Nil{}:
-      Inr{Inl{(Sv.Spirv.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, qs)}, ({==}, {==}))}}
+      Inr{Inl{(Oc.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, qs)}, ({==}, {==}))}}
     case Con{+x, +rest}:
       input.if(Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), x, rest, h, ds, a, n, order, ts, gs, qs)
 
 def halt(out: Maybe<&2, List<&2, Word(8n)>>, +h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
-  Rel(h, order, ts, Sv.Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Sv.Spirv.Next, out => Sv.Spirv.Next.end{Sv.Spirv.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), out}}, out)),
+  Rel(h, order, ts, Sv.Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Sv.Spirv.Next, out => Sv.Spirv.Next.end{Oc.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), out}}, out)),
     M.Halt(out, M.Rest{ts, gs, xs, qs})):
   match out:
     case None{}:
       Inl{{==}}
     case Some{+y}:
-      Inr{Inl{(Sv.Spirv.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), y}, ({==}, {==}))}}
+      Inr{Inl{(Oc.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), y}, ({==}, {==}))}}
 
 def ask(q: Maybe<&2, List<&2, Word(8n)>>, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
   Rel(h, order, ts, Sv.Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Sv.Spirv.Next, q => Sv.Spirv.dispatch(h, ds, order, ts, gs, xs, Con{q, qs}), q)), M.Ask(q, Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, qs})):
@@ -223,9 +224,9 @@ def low(b0: Bool, b1: Bool, b2: Bool, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U3
         Rel(h, order, ts, Sv.Spirv.serve(4, h, ds, a, n, order, ts, gs, xs, qs), M.Next.if(_, M.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs}))
       next(Sv.Spirv.grow(ds, a, n, x, most), h, order, ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs)
     case True{} False{} True{}:
-      Inr{Inl{(Sv.Spirv.Outcome.out_of_memory{}, ({==}, {==}))}}
+      Inr{Inl{(Oc.Outcome.out_of_memory{}, ({==}, {==}))}}
     case False{} True{} True{}:
-      Inr{Inl{(Sv.Spirv.Outcome.no_result{}, ({==}, {==}))}}
+      Inr{Inl{(Oc.Outcome.no_result{}, ({==}, {==}))}}
     case True{} True{} True{}:
       Inl{{==}}
 

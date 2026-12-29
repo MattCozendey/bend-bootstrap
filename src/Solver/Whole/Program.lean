@@ -7,7 +7,7 @@ import Joining.SelfHost
 -- =======
 --
 -- found_whole: the law of Whole.lean, for the program of src/Solver/Program/main.bend. The model of WASM runs the module as
--- the program (no_wrong_trace), this run is one of the program in Lean (Turns.lean), and so one of its defs in main.bend's
+-- the program (wasm_is_right), this run is one of the program in Lean (Turns.lean), and so one of its defs in main.bend's
 -- book B, where the proofs of Law.Found, Law.Readable and Law.Whole say what a found owes (Found.lean).
 -- missingWhole: what this asks of B.
 
@@ -90,8 +90,8 @@ def ourKnown (B : Book) : List (String × String) :=
 
 -- what found_whole asks of the book B of src/main.bend, about the book S of src/Solver/Program/main.bend, and that B lacks:
 -- the program's defs, as S has them; the theory, the laws, the reader and the reply that the laws speak of; the three proofs,
--- by name and type; and what says that a run of a module is one of its program (traceLaw, compileLaw of
--- src/Joining/Promises.lean). A session asks its host with the constructor Do. The compiler takes this name only without the
+-- by name and type. That a run of a module is one of its program is asked by Trusted.missing (src/Joining/Trusted.lean).
+-- A session asks its host with the constructor Do. The compiler takes this name only without the
 -- path of a file, so a program that has its Do in another file never answers, and found_whole says nothing about it: then S
 -- has no name Do, the walk finds no pair for it, and "the program's Do" is missing here
 def _root_.Supersolver.missingWhole (B S : Book) : List String :=
@@ -111,8 +111,7 @@ def _root_.Supersolver.missingWhole (B S : Book) : List String :=
   (laws.flatMap (fun (k, T) => typed k T (·.T)) ++
   (need (τ (σ "Do") == "main_3a_Do") "the program's Do" ++
   (lacks B s2 ((S.defs.map (Rename.defn (other s1))).map (Rename.defn (other s2))) ++
-  (lacks B t2 ((ours.map (Rename.defn (other t1))).map (Rename.defn (other t2))) ++
-  (traceLaw.missing B ++ compileLaw.missing B))))))))))
+  lacks B t2 ((ours.map (Rename.defn (other t1))).map (Rename.defn (other t2)))))))))))
 
 -- Facts
 -- -----
@@ -296,7 +295,7 @@ theorem linked {B S : Book} {w : List UInt8} (hc : Book.Sound B) (hB : Trusted.m
   simp only [missingWhole, List.append_eq_nil_iff] at hm
   generalize hps : namesIn B (prune S).defs [("main", mainName)] = ps at hm
   generalize hqs : namesIn B ours (ourKnown B) = qs at hm
-  obtain ⟨m1, m2, m3, m4, m7, m9, m10, m8, m5, m6, m11, m12⟩ := hm
+  obtain ⟨m1, m2, m3, m4, m7, m9, m10, m8, m5, m6⟩ := hm
   have m1 := need_nil m1
   have m2 := need_nil m2
   have m3 := need_nil m3
@@ -325,11 +324,9 @@ theorem linked {B S : Book} {w : List UInt8} (hc : Book.Sound B) (hB : Trusted.m
   have hB' := Trusted.of_missing hB
   obtain ⟨fuel, wc, k, f', e', hi, hw⟩ := hw
   obtain ⟨_, hi⟩ := self_host hc hB hi hw
-  obtain ⟨n, hn⟩ := hc.compiles_build hB' m12 hi
-  obtain ⟨ns, t⟩ := hc.no_wrong_trace hB' m11 hn run
-  have hb : Contains B baseVersion := fun d m => Law.holds m11 d (by simp [traceLaw, m])
-  have hE : Contains B sessionVersion := fun d m => Law.holds m11 d (by simp [traceLaw, m])
-  have talk := Server.talk_of_trace (trace_in hB' cl hb hE t)
+  obtain ⟨n, hn⟩ := hc.compiles_build hB' hi
+  obtain ⟨ns, t⟩ := (hc.wasm_is_right hB' hn).1 _ _ _ _ _ run
+  have talk := Server.talk_of_trace (trace_in hB' cl hB'.base hB'.sessions t)
   -- and of its defs in B, and in C
   have talk := talk_term (B := Rename.book (other (first ps)) (prune S)) (swaps_ok m1) (swaps_fixed m1) (fun _ _ h => h) talk
   have talk := talk_term (B := B) (swaps_ok m2) (swaps_fixed m2) (get_contains (lacks_nil m5)) talk

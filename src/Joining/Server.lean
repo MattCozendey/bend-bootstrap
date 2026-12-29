@@ -8,7 +8,7 @@ import Joining.SelfHost
 -- session. The laws of Session/Server/spec.bend are about the server's code in the book of src/main.bend, which --verdict
 -- accepts. The program's own book needs no verdict: its defs are those of main.bend's book (Server.missing, which
 -- src/Joining/scripts/Trusted.lean checks). So what a host gets from the running server is what the laws say
--- (trusted_server): the model of WASM runs the module as the program (no_wrong_trace), this run is one of the program in Lean
+-- (trusted_server): the model of WASM runs the module as the program (wasm_is_right), this run is one of the program in Lean
 -- (Turns.lean), and so one of the server's code in main.bend's book, whose replies are Server.replies.
 
 open Quan Term Protocol
@@ -452,8 +452,8 @@ end Server
 -- The running server
 -- ------------------
 
--- what trusted_server asks of main.bend's book, besides Trusted: the laws of the server, that of the sessions, and the compiler
-def serverLaws : List Law := [compileLaw, traceLaw, clientLaw, partLaw, tellsLaw, workLaw, sameLaw]
+-- what trusted_server asks of main.bend's book, besides Trusted: the laws of the server, and how its compiler is made
+def serverLaws : List Law := [compileLaw, clientLaw, partLaw, tellsLaw, workLaw, sameLaw]
 
 -- Book.build and Used, with the fuel of the program, which is the one of the compiler (Compiler.fuel)
 def serverFresh (ds : Term) : Term := freshOf serverFuel ds
@@ -517,7 +517,6 @@ sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Tru
   have cl := lv.1
   have hT := hB'.types
   have h1 := hL compileLaw (by simp [serverLaws])
-  have h2 := hL traceLaw (by simp [serverLaws])
   have h3 := hL clientLaw (by simp [serverLaws])
   have h4 := hL partLaw (by simp [serverLaws])
   have h5 := hL tellsLaw (by simp [serverLaws])
@@ -526,7 +525,7 @@ sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Tru
   have hb : Contains B baseVersion := fun d m => Law.holds h3 d (by simp [clientLaw, m])
   have hI : Contains B incrementalVersion := fun d m => Law.holds h3 d (by simp [clientLaw, m])
   have hV : Contains B serverVersion := fun d m => Law.holds h3 d (by simp [clientLaw, m])
-  have hE : Contains B sessionVersion := fun d m => Law.holds h2 d (by simp [traceLaw, m])
+  have hE := hB'.sessions
   have hn : Has B serverFuel (Ref "Nat") := by
     obtain ⟨d, hg, hN⟩ := Law.get h1
     have h := Has.ref hg
@@ -535,11 +534,11 @@ sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Tru
   have ht := Server.has_turns hb hV
   -- the module of the program, and what its runs give
   obtain ⟨_, hi⟩ := self_host hc hB hs hw
-  obtain ⟨m, hm⟩ := hc.compiles_build hB' h1 hi
+  obtain ⟨m, hm⟩ := hc.compiles_build hB' hi
   have talks {qs rs} (h : Serves B w qs rs) : ∃ q more, qs = q :: more ∧
       Server.Talk B "Session_2f_Server_2f_impl_3a_Do" (Server.sessionAt "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" q) more rs := by
     obtain ⟨f, e, q, more, rfl, r⟩ := h
-    obtain ⟨ns, t⟩ := hc.no_wrong_trace hB' h2 hm r
+    obtain ⟨ns, t⟩ := (hc.wasm_is_right hB' hm).1 _ _ _ _ _ r
     exact ⟨q, more, rfl, Server.talk_start hS (Server.talk_of_trace (trace_in hB' cl hb hE t))⟩
   have key {qs rs} (h : Serves B w qs rs) : Pars B (Server.serverReplies (Form.texts qs)) (Form.texts rs) := by
     obtain ⟨q, more, rfl, t⟩ := talks h

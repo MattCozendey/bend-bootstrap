@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/outcome.bend as Oc
 import ../lane.bend as Ln
 import ../dispatch.bend as Ds
 import ../../impl.bend as Sv
@@ -13,13 +14,13 @@ def Grows() -> Data:
   List<&2, Maybe<&2, Nat>>
 
 # the run of the host goes on with what a dispatch leaves of the steps and of the order
-def On(x: Ds.Ran, c: Ln.Code, turns: List<&2, Nat>, grows: Grows(), ins: Bytes(), reqs: Bytes(), h: Sv.Spirv.Host) -> Sv.Spirv.Outcome:
+def On(x: Ds.Ran, c: Ln.Code, turns: List<&2, Nat>, grows: Grows(), ins: Bytes(), reqs: Bytes(), h: Sv.Spirv.Host) -> Oc.Outcome:
   match x:
     case Ds.Ran{r, f, order}:
       Sv.Spirv.go(f, Sv.Spirv.Next.go{Sv.Spirv.State{r, c, order, turns, grows, ins, reqs}}, h)
 
 def on.over(f: Nat, +r: Ds.Run, +c: Ln.Code, +order: List<&2, Nat>, +turns: List<&2, Nat>, +grows: Grows(), +ins: Bytes(), +reqs: Bytes(), +h: Sv.Spirv.Host) ->
-  {Sv.Spirv.go(f, Sv.Spirv.Next.go{Sv.Spirv.State{r, c, order, turns, grows, ins, reqs}}, h) == On(Ds.Run.go.if(f, True{}, r, c, order), c, turns, grows, ins, reqs, h) : Sv.Spirv.Outcome}:
+  {Sv.Spirv.go(f, Sv.Spirv.Next.go{Sv.Spirv.State{r, c, order, turns, grows, ins, reqs}}, h) == On(Ds.Run.go.if(f, True{}, r, c, order), c, turns, grows, ins, reqs, h) : Oc.Outcome}:
   match f:
     case 0n:
       {==}
@@ -28,7 +29,7 @@ def on.over(f: Nat, +r: Ds.Run, +c: Ln.Code, +order: List<&2, Nat>, +turns: List
 
 # LAW: so Ds.Run.go is what the host does between two dispatches
 def on(f: Nat, r: Ds.Run, +c: Ln.Code, order: List<&2, Nat>, +turns: List<&2, Nat>, +grows: Grows(), +ins: Bytes(), +reqs: Bytes(), +h: Sv.Spirv.Host) ->
-  {Sv.Spirv.go(f, Sv.Spirv.Next.go{Sv.Spirv.State{r, c, order, turns, grows, ins, reqs}}, h) == On(Ds.Run.go(f, r, c, order), c, turns, grows, ins, reqs, h) : Sv.Spirv.Outcome}:
+  {Sv.Spirv.go(f, Sv.Spirv.Next.go{Sv.Spirv.State{r, c, order, turns, grows, ins, reqs}}, h) == On(Ds.Run.go(f, r, c, order), c, turns, grows, ins, reqs, h) : Oc.Outcome}:
   match f r order:
     case +f Ds.Run.unsupported{} +order:
       on.over(f, Ds.Run.unsupported{}, c, order, turns, grows, ins, reqs, h)

@@ -9,7 +9,8 @@
 
 // imports
 
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { getArgs, getLake, REPO, run } from "../Shared/shared.ts";
 
@@ -30,6 +31,16 @@ type Version = {
   readonly apart?: boolean;
 };
 
+// a Lean file to write, and what Defs.lean takes for it
+type Output = {
+  readonly output: string;
+  readonly NAME: string;
+  readonly ONLY: string;
+  readonly TYPES?: string;
+  readonly NAMES?: string;
+  readonly STRIP?: string;
+};
+
 // constants
 
 // Base's defs have no file before their names
@@ -39,31 +50,29 @@ const VERSIONS: readonly Version[] = [
     file: "Trusted",
     name: "trustedVersion",
     defs: {
-      [BASE]: ["Nat.is_le", "Empty", "Either.arms", "Either", "Or", "main"],
+      [BASE]: ["Nat.is_le", "Empty", "Either.arms", "Either", "main"],
       "Program/impl": ["Program.frames"],
-      "Wasm/impl": ["Wasm.Outcome", "Wasm.Engine.arms", "Wasm.Engine", "Wasm.holds", "Wasm.run"],
+      "Wasm/impl": ["Wasm.Engine.arms", "Wasm.Engine", "Wasm.holds"],
     },
-    types: {
-      "Compiler/Wasm/impl": ["Compiler.compile"],
-      "Compiler/Wasm/spec": ["no_wrong_result", "no_other_failure", "enough_memory", "in_subset"],
-    },
+    types: { "Compiler/Wasm/impl": ["Compiler.compile"] },
     main: true,
   },
   {
     file: "Sessions",
     name: "sessionVersion",
-    files: ["Session/impl", "Session/spec"],
+    files: ["Shared/outcome", "Session/impl", "Session/target", "Compiler/Wasm/spec"],
     defs: {},
     types: {
-      "Compiler/Wasm/spec": [
-        "no_wrong_trace",
-        "no_other_failure_in_sessions",
-        "enough_memory_in_sessions",
-        "in_subset_in_sessions",
-        "incremental_is_right",
-        "a_client_has_a_right_module",
-      ],
+      "Compiler/Wasm/spec": ["right", "incremental_is_right", "a_client_has_a_right_module"],
     },
+  },
+  {
+    file: "Spirv",
+    name: "spirvVersion",
+    files: ["Compiler/Spirv/spec"],
+    defs: { "Spirv/impl": ["Spirv.Driver.arms", "Spirv.Driver", "Spirv.Driver.is_open", "Spirv.grants", "Spirv.memory"] },
+    types: { "Compiler/Spirv/spec": ["right"] },
+    apart: true,
   },
   {
     file: "Build",
@@ -219,7 +228,7 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-[
+const outputs: readonly Output[] = [
   ...chosen.map(({ version, only, typed, uses }) => ({
     output: version.file,
     NAME: version.name,
@@ -234,13 +243,21 @@ if (missing.length > 0) {
   })),
   // what the defs of the others need of Base, all of it: what they say depends on it
   { output: "Base", NAME: "baseVersion", ONLY: [...base].join(",") },
-].forEach(({ output, ...env }) =>
+];
+
+// Lean reads the defs of an output from a book of only these: the whole one takes it minutes
+const folder = mkdtempSync(join(tmpdir(), "joining-"));
+const part = join(folder, "part.bendtt");
+outputs.forEach(({ output, ...env }) => {
+  const names = [env.ONLY, env.TYPES ?? ""].flatMap((list) => list.split(",")).filter((name) => name !== "");
+  writeFileSync(part, [...new Set(names)].map((name) => `${texts.get(name)}\n`).join(""));
   run(
     getLake(["lean", "src/Shared/scripts/Defs.lean", "--", "--tstack=4194304"], {
-      BOOK: file,
+      BOOK: part,
       SOURCE: "src/main.bend (src/Joining/generate.ts)",
       OUTPUT: join(REPO, "src/Joining/Generated", `${output}.lean`),
       ...env,
     }),
-  ),
-);
+  );
+});
+rmSync(folder, { recursive: true });

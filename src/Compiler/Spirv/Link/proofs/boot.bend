@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/outcome.bend as Oc
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as Wd
@@ -1379,7 +1380,7 @@ def Stop5Instr() -> Cd.Instr:
   Cd.Instr{Ma.Op.host{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.k{5}}
 
 def BootOom.of(+bound: Nat, -c: Md.Cfg, -most: U32) -> Data:
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}} : Md.Cfg})>
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg})>
 
 def BootOom(-c: Md.Cfg, -most: U32) -> Data:
   BootOom.of(48n, c, most)
@@ -1402,7 +1403,7 @@ def stop5.ins(+n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: U32,
     O.Mode.const{}, O.Mode.const{}, w0, 0, w0, 0, {==}, {==}, {==}, hc, hxy, hxy)
 
 def boot.stop5.of(+c: Md.Cfg, +most: U32,
-  h: Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}} : Md.Cfg})>) -> BootOom.of(3n, c, most):
+  h: Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg})>) -> BootOom.of(3n, c, most):
   h
 
 # LAW: Stop(5, End()) reaches Outcome.out_of_memory
@@ -1518,9 +1519,9 @@ def boot.oom.chain(+c: Md.Cfg, +k1: Nat, +k2: Nat, +most: U32,
   +k12 = Nat.add(k1, k2)
   (Nat.add(k12, k3),
     (le.add(k12, 5n, k3, 3n, le.add(k1, 3n, k2, 2n, hk1, hk2), hk3),
-     Equal.trans(Md.Cfg, Md.Steps(Nat.add(k12, k3), c, most), Md.Steps(k3, Md.Steps(k12, c, most), most), Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}},
+     Equal.trans(Md.Cfg, Md.Steps(Nat.add(k12, k3), c, most), Md.Steps(k3, Md.Steps(k12, c, most), most), Md.Cfg.end{Oc.Outcome.out_of_memory{}},
        Hs.steps.add(k12, k3, c, most),
-       (%Equal.sym(Md.Cfg, Md.Steps(k12, c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Hs.steps.add(k1, k2, c, most)) : {Md.Steps(k3, _, most) == Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}} : Md.Cfg}; ec3))))
+       (%Equal.sym(Md.Cfg, Md.Steps(k12, c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Hs.steps.add(k1, k2, c, most)) : {Md.Steps(k3, _, most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg}; ec3))))
 
 def boot.pages.ask.oom(+c: Md.Cfg, +n: Re.Nums, +m2: Mm.Buffers, +k1: Nat, +k2: Nat,
   +pc_s: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
@@ -2820,8 +2821,8 @@ def boot.o2.after2(lt2: Bool, +b_pre: Nat, +regs: List<&2, Nt.Wd>, +c: Md.Cfg, +
   match lt2 elt2 hask2:
     case True{} _ Tuple{+ko, Tuple{hko, eco}}:
       Inl{(Nat.add(k_pre, ko), (le.add(k_pre, b_pre, ko, 8n, hk_pre, hko),
-        Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, ko), c, most), Md.Steps(ko, Md.Steps(k_pre, c, most), most), Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}},
-          Hs.steps.add(k_pre, ko, c, most), (%Equal.sym(Md.Cfg, Md.Steps(k_pre, c, most), c1, ec1) : {Md.Steps(ko, _, most) == Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}} : Md.Cfg}; eco))))}
+        Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, ko), c, most), Md.Steps(ko, Md.Steps(k_pre, c, most), most), Md.Cfg.end{Oc.Outcome.out_of_memory{}},
+          Hs.steps.add(k_pre, ko, c, most), (%Equal.sym(Md.Cfg, Md.Steps(k_pre, c, most), c1, ec1) : {Md.Steps(ko, _, most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg}; eco))))}
     case False{} elt2f hask2_ok:
       Inr{(Sv.Spirv.rest(Maybe<&2, Nat>, gs1),
         boot.done.chain(b_pre, 27n, regs, n, top, two, at_turn, max, oks, c, c1, k_pre, m0, m1, xs, qs, most, Sv.Spirv.rest(Maybe<&2, Nat>, gs1), hk_pre, ec1, s3_pre, s2_pre,
@@ -2932,7 +2933,7 @@ def boot.either.chain(+b0: Nat, +bo: Nat, +bd: Nat, +regs: List<&2, Nt.Wd>, +n: 
   match res:
     case Inl{Tuple{+k2, Tuple{hk2, ec2}}}:
       Inl{(Nat.add(k0, k2), (le.add(k0, b0, k2, bo, hk0, hk2),
-        Equal.trans(Md.Cfg, Md.Steps(Nat.add(k0, k2), c, most), Md.Steps(k2, Md.Steps(k0, c, most), most), Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}},
+        Equal.trans(Md.Cfg, Md.Steps(Nat.add(k0, k2), c, most), Md.Steps(k2, Md.Steps(k0, c, most), most), Md.Cfg.end{Oc.Outcome.out_of_memory{}},
           Hs.steps.add(k0, k2, c, most), ec2)))}
     case Inr{Tuple{+gs_f, hdone}}:
       Inr{(gs_f, boot.done.chain(b0, bd, regs, n, top, two, at_turn, max, oks, c, Md.Steps(k0, c, most), k0, m0, m1, xs, qs, most, gs_f, hk0, {==}, s3_0, s2_0, hdone))}

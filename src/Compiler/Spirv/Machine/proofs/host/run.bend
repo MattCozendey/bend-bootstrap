@@ -1,4 +1,5 @@
 import Base
+import ../../../../../Shared/outcome.bend as Oc
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/u32.bend as U
 import ../../../../Naive/proofs/lin.bend as Li
@@ -95,7 +96,7 @@ def model(+n: Nat, +m: Mm.Buffers, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.B
 # x comes to y in one step more than the lanes take, b at most, and y goes on as the model does with k steps left
 def Joined(+b: Nat, +h: Sv.Spirv.Host, +ts: List<&2, Nat>, +x: Sv.Spirv.Next, +k: Nat, +c: M.Cfg) -> Type:
   Sigma<&2, &1, Nat, u => Sigma<&2, &1, Sv.Spirv.Next, y => Sigma<&2, &1, M.Cfg, d => Sigma<&2, &1, List<&2, Nat>, os => Sigma<&2, &1, K.P2(L.Le(u, b), K.P2(Sr.Rel(h, os, ts, y, d), {M.Steps(k, d, Sv.Spirv.Host.most(h)) == c : M.Cfg})), _ =>
-    @+f: Nat -> {Sv.Spirv.go(Nat.add(u, 1n+f), x, h) == Sv.Spirv.go(f, y, h) : Sv.Spirv.Outcome}>>>>>
+    @+f: Nat -> {Sv.Spirv.go(Nat.add(u, 1n+f), x, h) == Sv.Spirv.go(f, y, h) : Oc.Outcome}>>>>>
 
 def over(+h: Sv.Spirv.Host, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +s: Me.St, e: {Mm.Buffers.settle(ds) == C.St.bs(s) : Mm.Buffers}) ->
   Sr.Rel(h, order, ts, Sv.Spirv.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs), M.Over(Some{s}, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):

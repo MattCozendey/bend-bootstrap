@@ -1,122 +1,79 @@
-# compiler: the laws of README 2.5
-# =================================
+# Wasm: the law of README 2.5 for the target of README 3.1
+# ========================================================
 #
-# They hold for every program, not only for the ones that the kernel accepts
-# (README 2.5), and all but enough_memory on every engine (Wasm.Engine:
-# what an engine decides that the spec leaves open). Wasm.run is the Bend
-# version of WASM's meaning (3.1), Program.gives what a program gives by
-# the Bend version of Eval (2.2 and 1.3), Program.need the memory F
-# that 3.1 grants it, and Program.frames the frames that its
-# call stack may hold.
+# Session/target.bend says what Right is. A program that asks for nothing is a session that ends
+# in its first turn, so the law is also about it.
 
 import Base
+import ../../Shared/outcome.bend as Oc
 import ../../Book/impl.bend as Bk
-import ../../Wasm/impl.bend as Wa
 import ../../Program/impl.bend as Pg
-import ../../Session/spec.bend as Sp
+import ../../Session/impl.bend as Sn
+import ../../Session/target.bend as T
+import ../../Wasm/impl.bend as Wa
 import ../../Incremental/Engine/impl.bend as En
 import ../../Incremental/Engine/spec.bend as Is
 import ../../Session/Server/spec.bend as Sv
 import ../Build/impl.bend as Bd
-import ./impl.bend as C
 import ./Build/impl.bend as Bui
 
-# LAW (README 2.5), no wrong result: a result that the compiled program
-# gives is the one that Eval gives
-law no_wrong_result:
-  for +f: Nat
+# one fuel is enough for all engines with these pages
+def Engine.pages(e: Wa.Wasm.Engine) -> Word(64n):
+  match e:
+    case Wa.Wasm.Engine{m, _, _, _, _}:
+      m
+
+def Engine.is_open.of(gs: List<&2, Bool>, a: Bool, cs: List<&2, Nat>) -> Bool:
+  match gs:
+    case Nil{}:
+      a && Wa.Wasm.holds(cs, Pg.Program.frames())
+    case Con{_, _}:
+      False{}
+
+# whether the engine grants each grow within its pages, takes the module, and holds
+# Program.frames frames at each call
+def Engine.is_open(e: Wa.Wasm.Engine) -> Bool:
+  match e:
+    case Wa.Wasm.Engine{_, gs, a, cs, _}:
+      Engine.is_open.of(gs, a, cs)
+
+# whether m pages have the memory that Session.need asks for
+def Pages.are_enough(+p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, ns: List<&2, Nat>, m: Word(64n)) -> Bool:
+  Nat.is_le(Sn.Session.need(p, i, rs, ns), Pg.Program.memory(m))
+
+# an engine may run out of memory or of call stack, or refuse the module
+def Outcome.is_limit(o: Oc.Outcome) -> Bool:
+  match o:
+    case Oc.Outcome.out_of_memory{}:
+      True{}
+    case Oc.Outcome.out_of_stack{}:
+      True{}
+    case Oc.Outcome.refused{}:
+      True{}
+    case _:
+      False{}
+
+# the module w is right for the book bytes p
+def Right(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  T.Right(Wa.Wasm.Engine, Word(64n), e => Engine.pages(e), e => Engine.is_open(e), o => Outcome.is_limit(o),
+    q => i => rs => ns => m => Pages.are_enough(q, i, rs, ns, m), f => v => i => rs => e => Wa.Wasm.run_session(f, v, i, rs, e), w, p)
+
+# LAW (README 2.5): what the compiler makes of a book is right
+law right:
+  for +n: Nat
   for +p: List<&2, Word(8n)>
-  for +i: List<&2, Word(8n)>
-  for +eng: Wa.Wasm.Engine
-  for +o: List<&2, Word(8n)>
-  for e: {Wa.Wasm.run(f, C.Compiler.compile(p), i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
-  exs n: Nat
-  {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
-
-# LAW (README 2.5), no other failure: when Eval gives a result, the compiled
-# program gives it, runs out of memory or of call stack, or the engine
-# refuses its module, on an engine of m pages, in one fuel f for all the
-# engine's other choices: its answers gs to grows, whether it accepts the
-# module (a), its answers cs to calls, and its bits x; so on each engine,
-# also one whose answers never end (Wasm.Engine)
-law no_other_failure:
-  for +p: List<&2, Word(8n)>
-  for +i: List<&2, Word(8n)>
-  for +n: Nat
-  for +o: List<&2, Word(8n)>
-  for +m: Word(64n)
-  for e: {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
-  exs f: Nat
-  for +gs: List<&2, Bool>
-  for +a: Bool
-  for +cs: List<&2, Nat>
-  for +x: List<&2, Bool>
-  {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome} |
-    {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.Outcome.out_of_memory{} : Wa.Wasm.Outcome} |
-    {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.Outcome.out_of_stack{} : Wa.Wasm.Outcome} |
-    {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.Outcome.refused{} : Wa.Wasm.Outcome}
-
-# LAW (README 2.5), enough memory: with the memory that
-# Program.need asks, on an engine that grants each grow within m pages,
-# accepts the module, and holds Program.frames frames at each call
-# (Wasm.holds), the compiled program gives the result that Eval gives, in
-# one fuel f for all such answers cs to calls and bits x
-law enough_memory:
-  for +p: List<&2, Word(8n)>
-  for +i: List<&2, Word(8n)>
-  for +n: Nat
-  for +o: List<&2, Word(8n)>
-  for +m: Word(64n)
-  for e: {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
-  for big: {Nat.is_le(Pg.Program.need(p, i, n), Pg.Program.memory(m)) == True{} : Bool}
-  exs f: Nat
-  for +cs: List<&2, Nat>
-  for deep: {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool}
-  for +x: List<&2, Bool>
-  {Wa.Wasm.run(f, C.Compiler.compile(p), i, Wa.Wasm.Engine{m, [], True{}, cs, x}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
-
-# LAW (README 2.5), in the subset: the compiled program, on every
-# input and engine, is never outside the part of WASM that Wasm.run covers
-# (1.6), which is all that its trust covers
-law in_subset:
-  for +f: Nat
-  for +p: List<&2, Word(8n)>
-  for +i: List<&2, Word(8n)>
-  for +eng: Wa.Wasm.Engine
-  {Wa.Wasm.run(f, C.Compiler.compile(p), i, eng) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}
-
-# Sessions
-# --------
-#
-# The same laws for a program that runs for many turns (src/Session/spec.bend says what
-# each one is), for each amount of optimization n, so also for Compiler.fuel()
-
-law no_wrong_trace:
-  for +n: Nat
-  Sp.Session.NoWrongTrace(p => Bui.Bytes.build(n, p))
-
-law no_other_failure_in_sessions:
-  for +n: Nat
-  Sp.Session.NoOtherFailure(p => Bui.Bytes.build(n, p))
-
-law enough_memory_in_sessions:
-  for +n: Nat
-  Sp.Session.EnoughMemory(p => Bui.Bytes.build(n, p))
-
-law in_subset_in_sessions:
-  for +n: Nat
-  Sp.Session.InSubset(p => Bui.Bytes.build(n, p))
+  Right(Bui.Bytes.build(n, p), p)
 
 # Behavioral incremental and server laws
 # --------------------------------------
 #
 # Alongside incremental_equals_fresh and a_client_has_the_fresh_module (which pin down
-# deterministic byte identity), these laws state the four session laws (README 2.5) directly
-# for the module produced by the incremental engine and the compile server.
+# deterministic byte identity), these laws state Right directly for the module that the
+# incremental engine and the compile server produce.
 
 # LAW, incremental is right: after any steps xs and a compile, the module that the host puts
-# together satisfies all four session laws (README 2.5) for any small book bytes p whose book ds
-# has the same defs as the final one, in whatever order
+# together is right for any small book bytes p whose book ds has the same defs as the final one,
+# in whatever order
 law incremental_is_right:
   for +o: Bd.Own
   for +n: Nat
@@ -126,12 +83,11 @@ law incremental_is_right:
   for +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}
   for +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}
   for +same: Is.Books.same(ds, Is.Book.steps(xs, Nil{}))
-  Sp.Module.Right(Is.Session.module(Is.Session.steps(xs, Is.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})), p)
+  Right(Is.Session.module(Is.Session.steps(xs, Is.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})), p)
 
 # LAW, a client has a right module: a client that has sent any requests, then C, and then any
-# others but C, gets a module once a reply is a last part that satisfies all four session laws
-# (README 2.5) for any small book bytes p whose book ds has the same defs as the book at C,
-# in whatever order; edits after C do not show in it
+# others but C, gets a module once a reply is a last part. It is right for any small book bytes p
+# whose book ds has the same defs as the book at C, in whatever order; edits after C do not show in it
 law a_client_has_a_right_module:
   for +o: Bd.Own
   for +n: Nat
@@ -146,4 +102,4 @@ law a_client_has_a_right_module:
   for +read: {Bk.Book.read(p) == Some{ds} : Maybe<Sv.Book()>}
   for +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}
   for +same: Is.Books.same(ds, Sv.Requests.book(before, Nil{}))
-  Sp.Module.Right(Sv.Client.module(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))), p)
+  Right(Sv.Client.module(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))), p)

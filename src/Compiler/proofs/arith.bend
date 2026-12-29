@@ -1,7 +1,7 @@
 # compiler: the memory that the law grants is enough
 # ==================================================
 #
-# Program.need counts bytes: 64 for each node of the program's size and of the largest term,
+# Session.need counts bytes: 64 for each node of the program's size and of the largest term,
 # and 2^24. The run in the low language counts words of eight bytes (Select: Need.words).
 # Here is that the first is more than the second. The large constants are variables: Bend
 # would count to them.

@@ -8,8 +8,8 @@ import ../Eval/impl.bend as El
 #
 # What a program gives on its input (README 1.3), and the memory
 # that the laws of 2.5 (Compiler/Wasm/spec.bend) grant it (3.1). The terms mirror
-# src/Shared/Bytes.lean, and Program.gives mirrors Gives in
-# Interpreter/Program.lean, so that the theorem of 2.5 can join them.
+# src/Shared/Bytes.lean, so that the theorem of 2.5 can join them. Session.gives and
+# Session.need (src/Session/impl.bend) say what a run gives and needs, a single run too.
 
 # the names of the constructors of a list of bytes, as `bend -o` writes them
 def Program.name.unit() -> List<&2, Word(8n)>:
@@ -168,19 +168,6 @@ def Program.result(ds: List<&2, Bk.Def>, r: Maybe<Bk.Term>) -> Maybe<&2, List<&2
     case Some{+v}:
       Program.result.if(El.Eval.vals(ds, v, False{}), v)
 
-def Program.gives.of(r: Maybe<List<&2, Bk.Def>>, i: List<&2, Word(8n)>, n: Nat) -> Maybe<&2, List<&2, Word(8n)>>:
-  match r:
-    case None{}:
-      None{}
-    case Some{+ds}:
-      Program.result(ds, El.Eval.steps(n, ds, Program.start(i)))
-
-# README 1.3: what the program of the book bytes p (2.3) gives on
-# the input i after exactly n steps of Eval: the list of bytes of the value that
-# it reaches, or nothing
-def Program.gives(p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, n: Nat) -> Maybe<&2, List<&2, Word(8n)>>:
-  Program.gives.of(Bk.Book.read(p), i, n)
-
 # the nodes of a term
 def Term.size(t: Bk.Term) -> Nat:
   match t:
@@ -238,18 +225,6 @@ def Program.largest.go(n: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term) -> Nat:
       Term.size(t)
     case 1n+m:
       Nat.max(Term.size(t), Program.largest.next(El.Eval.step(ds, t), u => Program.largest.go(m, ds, u)))
-
-def Program.largest.of(r: Maybe<List<&2, Bk.Def>>, i: List<&2, Word(8n)>, n: Nat) -> Nat:
-  match r:
-    case None{}:
-      0n
-    case Some{ds}:
-      Program.largest.go(n, ds, Program.start(i))
-
-# The largest term of README 3.1: the most nodes of a term that
-# the run on the input i reaches within n steps; the input is in the first term
-def Program.largest(p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, n: Nat) -> Nat:
-  Program.largest.of(Bk.Book.read(p), i, n)
 
 # The nodes of a value's data form (README 2.3), as `bend -o` writes it: a
 # constructor k{f1, .., fn} is (.k, (f1, (.., (fn, ())))), 3 + n nodes with
@@ -335,11 +310,6 @@ def Program.size.of(r: Maybe<List<&2, Bk.Def>>) -> Nat:
 # of the bytes p; 0 when they are no book
 def Program.size(p: List<&2, Word(8n)>) -> Nat:
   Program.size.of(Bk.Book.read(p))
-
-# F of README 3.1: 64 × (the program's size + the largest term) + 2^24
-# bytes
-def Program.need(+p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, n: Nat) -> Nat:
-  Nat.add(Nat.mul(64n, Nat.add(Program.size(p), Program.largest(p, i, n))), 16777216n)
 
 # the frames that a run's call stack may hold, which the target promises at each call (Wasm.holds)
 def Program.frames() -> Nat:

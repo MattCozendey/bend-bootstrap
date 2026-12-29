@@ -1,4 +1,4 @@
-// agree.ts WORK: tests of kind a (bend2 skill) of the model's Host section (Wasm.run of
+// agree.ts WORK: tests of kind a (bend2 skill) of the model's Host section (Wasm.run_session of
 // src/Wasm/impl.bend, README 1.6): on each case, the model, run by the Lean interpreter
 // (src/Wasm/scripts/Host.lean), and a real host, src/Compiler/tests/host.ts in bun's engine, give
 // the same outcome. A law cannot state it: the real host is not Bend. The cases are the paths of
@@ -57,7 +57,7 @@ const NOMEMORY = join(HERE, "host", "nomemory.wasm");
 
 // the paths of host/cases.wasm, picked by the input's first byte (alloc's, by its length), and of
 // host/init.wasm and host/nomemory.wasm, and what they give: an outcome is its name
-// (Wasm.Outcome), with a result's bytes in hex
+// (Outcome, src/Shared/outcome.bend; result when it halts), with a result's bytes in hex
 const HOSTED: readonly Case[] = [
   { name: "e", input: "ehello", want: `result ${Buffer.from("ehello").toString("hex")}` },
   { name: "o", input: "o", want: "out_of_memory" },

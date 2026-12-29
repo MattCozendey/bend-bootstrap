@@ -2,7 +2,7 @@
 # ==================================
 #
 # A book of 2^26 bytes or more, and one whose plain code makes no module, asks for more memory
-# (Program.need) than a module can have. Bend can not count to these numbers: they are sums of
+# (Session.need) than a module can have. Bend can not count to these numbers: they are sums of
 # U32 numbers here, and only the counts of big.bend count. As few as two of them do: there is
 # a module for a program of up to 2^26 - 2^17 nodes, not only for one of the law's 2^26 - 2^18.
 

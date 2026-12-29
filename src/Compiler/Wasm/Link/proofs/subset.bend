@@ -6,6 +6,7 @@
 # of an instance never changes, so each call of a session finds its function.
 
 import Base
+import ../../../../Shared/outcome.bend as Oc
 import ../../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../../Wasm/shared/shared/memory.bend as Mm
 import ../../../../Wasm/shared/decode.bend as Dc
@@ -80,42 +81,18 @@ def Turned(t: Wm.Wasm.Turn, -fx: Ex.Wasm.Fixed) -> Data:
     case _:
       Unit
 
-def out.halt(r: Wm.Wasm.Outcome, -fx: Ex.Wasm.Fixed) -> Turned(Wm.Wasm.turn.out_halt(r), fx):
+def out.halt(r: Maybe<&2, List<&2, Word(8n)>>, -fx: Ex.Wasm.Fixed) -> Turned(Wm.Wasm.turn.out_halt(r), fx):
   match r:
-    case Wm.Wasm.Outcome.result{_}:
+    case Some{_}:
       Unit{}
-    case Wm.Wasm.Outcome.out_of_memory{}:
-      Unit{}
-    case Wm.Wasm.Outcome.out_of_stack{}:
-      Unit{}
-    case Wm.Wasm.Outcome.refused{}:
-      Unit{}
-    case Wm.Wasm.Outcome.no_result{}:
-      Unit{}
-    case Wm.Wasm.Outcome.unsupported{}:
-      Unit{}
-    case Wm.Wasm.Outcome.trap{}:
-      Unit{}
-    case Wm.Wasm.Outcome.not_done{}:
+    case None{}:
       Unit{}
 
-def out.effect(r: Wm.Wasm.Outcome, -fx: Ex.Wasm.Fixed, -inst: Wm.Wasm.Instance, -left: Nat, h: {Instance.fixed(inst) == fx : Ex.Wasm.Fixed}) -> Turned(Wm.Wasm.turn.out_effect(r, inst, left), fx):
+def out.effect(r: Maybe<&2, List<&2, Word(8n)>>, -fx: Ex.Wasm.Fixed, -inst: Wm.Wasm.Instance, -left: Nat, h: {Instance.fixed(inst) == fx : Ex.Wasm.Fixed}) -> Turned(Wm.Wasm.turn.out_effect(r, inst, left), fx):
   match r:
-    case Wm.Wasm.Outcome.result{_}:
+    case Some{_}:
       h
-    case Wm.Wasm.Outcome.out_of_memory{}:
-      Unit{}
-    case Wm.Wasm.Outcome.out_of_stack{}:
-      Unit{}
-    case Wm.Wasm.Outcome.refused{}:
-      Unit{}
-    case Wm.Wasm.Outcome.no_result{}:
-      Unit{}
-    case Wm.Wasm.Outcome.unsupported{}:
-      Unit{}
-    case Wm.Wasm.Outcome.trap{}:
-      Unit{}
-    case Wm.Wasm.Outcome.not_done{}:
+    case None{}:
       Unit{}
 
 def status(zero: Bool, one: Bool, two: Bool, three: Bool, +inst: Wm.Wasm.Instance, -left: Nat, -fx: Ex.Wasm.Fixed, h: {Instance.fixed(inst) == fx : Ex.Wasm.Fixed}) -> Turned(Wm.Wasm.turn.status(zero, one, two, three, inst, left), fx):
@@ -264,32 +241,32 @@ def turn(+inst: Wm.Wasm.Instance, +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +g: Ho.H
 # --------
 
 # a session that is not outside of the model
-def Inside(o: Wm.Wasm.SessionOutcome) -> Data:
+def Inside(o: Oc.Outcome) -> Data:
   match o:
-    case Wm.Wasm.SessionOutcome.unsupported{}:
+    case Oc.Outcome.unsupported{}:
       No()
     case _:
       Unit
 
-def cons(-req: Bs(), o: Wm.Wasm.SessionOutcome, h: Inside(o)) -> Inside(Wm.Wasm.session.cons(req, o)):
+def cons(-req: Bs(), o: Oc.Outcome, h: Inside(o)) -> Inside(Wm.Wasm.session.cons(req, o)):
   match o:
-    case Wm.Wasm.SessionOutcome.unsupported{}:
+    case Oc.Outcome.unsupported{}:
       h
-    case Wm.Wasm.SessionOutcome.halt{_, _}:
+    case Oc.Outcome.halt{_, _}:
       Unit{}
-    case Wm.Wasm.SessionOutcome.yield{_}:
+    case Oc.Outcome.yield{_}:
       Unit{}
-    case Wm.Wasm.SessionOutcome.out_of_memory{}:
+    case Oc.Outcome.out_of_memory{}:
       Unit{}
-    case Wm.Wasm.SessionOutcome.out_of_stack{}:
+    case Oc.Outcome.out_of_stack{}:
       Unit{}
-    case Wm.Wasm.SessionOutcome.refused{}:
+    case Oc.Outcome.refused{}:
       Unit{}
-    case Wm.Wasm.SessionOutcome.no_result{}:
+    case Oc.Outcome.no_result{}:
       Unit{}
-    case Wm.Wasm.SessionOutcome.trap{}:
+    case Oc.Outcome.trap{}:
       Unit{}
-    case Wm.Wasm.SessionOutcome.not_done{}:
+    case Oc.Outcome.not_done{}:
       Unit{}
 
 def turns(rs: List<&2, Bs()>, t: Wm.Wasm.Turn, +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +g: Ho.Host(fx, a, r), h: Turned(t, fx)) -> Inside(Wm.Wasm.run_session.turn(rs, t)):
@@ -411,5 +388,5 @@ def linked(l: Sl.Linked, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +h: Sl.Good(
       session(e, w, ss, n, a, r, ns, number.fits(ss, a, Sl.Slot.alloc{}, h6, h4), number.fits(ss, r, Sl.Slot.run{}, h6, h5), h4, h5, f, i, rs, 
         (%Equal.sym(M.Mod, Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), Sl.Linked.mod(Sl.Linked{ss, n, w, a, r, ns}), Sl.mod.is(ss, n, w, a, r, ns)) : {In.Mod.fine(_) == True{} : Bool}; Fi.fine(Sl.Linked{ss, n, w, a, r, ns}, fs, ds, h, v)), count(w, ss, n, a, r, ns, h6))
 
-def inside(o: Wm.Wasm.SessionOutcome, h: Inside(o), e: {o == Wm.Wasm.SessionOutcome.unsupported{} : Wm.Wasm.SessionOutcome}) -> Empty:
-  K.ft(Empty, (%e : Inside(_); h : Inside(Wm.Wasm.SessionOutcome.unsupported{})))
+def inside(o: Oc.Outcome, h: Inside(o), e: {o == Oc.Outcome.unsupported{} : Oc.Outcome}) -> Empty:
+  K.ft(Empty, (%e : Inside(_); h : Inside(Oc.Outcome.unsupported{})))

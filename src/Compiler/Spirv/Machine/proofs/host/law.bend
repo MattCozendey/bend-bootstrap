@@ -1,4 +1,5 @@
 import Base
+import ../../../../../Shared/outcome.bend as Oc
 import ../../../../../Spirv/impl.bend as Sv
 import ../../../../../Spirv/shared/memory.bend as Mm
 import ../../../../../Spirv/shared/dispatch.bend as Ds
@@ -22,7 +23,7 @@ def Host(+words: Nat, +groups: U32, most: U32) -> Sv.Spirv.Host:
   Sv.Spirv.Host{[Sv.Spirv.Part{Ck.Tree(words), Ds.Code.of(Ck.Tree(words))}], groups, most}
 
 # the run of the host, for the most f steps
-def Run(f: Nat, +h: Sv.Spirv.Host, code: List<&2, U32>, order: List<&2, Nat>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>, ins: M.Bytes()) -> Sv.Spirv.Outcome:
+def Run(f: Nat, +h: Sv.Spirv.Host, code: List<&2, U32>, order: List<&2, Nat>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>, ins: M.Bytes()) -> Oc.Outcome:
   Sv.Spirv.go(f, Sv.Spirv.dispatch(h, Sv.Spirv.first(code), order, turns, grows, ins, Nil{}), h)
 
 # as many steps as k steps of the model take at most: each other lane takes up to 71. Nothing that the driver
@@ -50,12 +51,12 @@ law ends:
   for +ins: M.Bytes()
   for +k: Nat
   for +f: Nat
-  for +o: Sv.Spirv.Outcome
+  for +o: Oc.Outcome
   for few: L.Le(Single(), words)
   for some: {U32.is_lt(0, groups) == True{} : Bool}
   for e: {M.Steps(k, M.Start(code, turns, grows, ins), most) == M.Cfg.end{o} : M.Cfg}
   for enough: L.Le(Bound(k, groups), f)
-  {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == o : Sv.Spirv.Outcome}
+  {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == o : Oc.Outcome}
 
 # LAW: and with any number of steps, it ends that way or is not done
 law early:
@@ -69,12 +70,12 @@ law early:
   for +ins: M.Bytes()
   for +k: Nat
   for +f: Nat
-  for +o: Sv.Spirv.Outcome
+  for +o: Oc.Outcome
   for few: L.Le(Single(), words)
   for some: {U32.is_lt(0, groups) == True{} : Bool}
   for e: {M.Steps(k, M.Start(code, turns, grows, ins), most) == M.Cfg.end{o} : M.Cfg}
-  {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == o : Sv.Spirv.Outcome} |
-    {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}
+  {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == o : Oc.Outcome} |
+    {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == Oc.Outcome.not_done{} : Oc.Outcome}
 
 # LAW: while the model goes on, the host is not done
 law goes_on:
@@ -94,4 +95,4 @@ law goes_on:
   for few: L.Le(Single(), words)
   for some: {U32.is_lt(0, groups) == True{} : Bool}
   for e: {M.Steps(Long(f, turns), M.Start(code, turns, grows, ins), most) == M.Cfg.on{vs, m, b, r} : M.Cfg}
-  {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}
+  {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == Oc.Outcome.not_done{} : Oc.Outcome}

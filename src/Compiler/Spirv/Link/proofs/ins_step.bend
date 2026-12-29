@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/outcome.bend as Oc
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as Wd
@@ -119,7 +120,7 @@ def CallTrap(+bound: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +w
   K.P2(OpenAllTrue(gs, oks),
     K.P2({Nt.Ins.run(nf, body, vs_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs) == Nt.Res.trap{} : Nt.Res},
       Sigma<&2, &2, Nat, k =>
-        K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.no_result{}} : Md.Cfg})>))
+        K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>))
 
 def Program.funs(c: Rp.Source) -> List<&2, Nt.Fun>:
   match c:
@@ -7801,7 +7802,7 @@ def goto.put.ok5(es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>,
 # TrapOut5 for goto.put.wrong5 and trap
 def TrapOut5(+bound: Nat, -c: Md.Cfg, +most: U32) -> Data:
   Sigma<&2, &2, Nat, k =>
-    K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.no_result{}} : Md.Cfg})>
+    K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>
 
 def trap.out5.chain(+b1: Nat, +b2: Nat, +bt: Nat, +c: Md.Cfg, +k1: Nat, +most: U32,
   +hle: L.Le(Nat.add(b1, b2), bt), +hk1: L.Le(k1, b1),
@@ -7809,7 +7810,7 @@ def trap.out5.chain(+b1: Nat, +b2: Nat, +bt: Nat, +c: Md.Cfg, +k1: Nat, +most: U
   (+k2, (+hk2, hend)) = h2
   (Nat.add(k1, k2),
     (K.le.trans(Nat.add(k1, k2), Nat.add(b1, b2), bt, Ct.le.add(k1, b1, k2, b2, hk1, hk2), hle),
-     Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Md.Cfg.end{Sv.Spirv.Outcome.no_result{}},
+     Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Md.Cfg.end{Oc.Outcome.no_result{}},
        Hs.steps.add(k1, k2, c, most), hend)))
 
 def goto.put.wrong5.nil(+n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,

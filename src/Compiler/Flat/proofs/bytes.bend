@@ -3,7 +3,7 @@
 #
 # Code.cost counts the bytes that Emit writes for the functions of a naive code: those of its
 # own block, and those of the blocks that it makes. A def of n nodes may have 64 for each node
-# (README 3.1: Program.need), and the worst terms need 55 of them.
+# (README 3.1: Session.need), and the worst terms need 55 of them.
 #
 # r is how many bytes the index of a local has at most, and o an offset in a cell. They depend
 # on how many locals the function has, so each block is counted for three sizes (Fun.cost).

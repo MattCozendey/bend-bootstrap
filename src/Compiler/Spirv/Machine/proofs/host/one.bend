@@ -1,4 +1,5 @@
 import Base
+import ../../../../../Shared/outcome.bend as Oc
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/divide.bend as Dv
 import ../../../../../Spirv/impl.bend as Sv
@@ -146,15 +147,15 @@ def done(+words: Nat, +g: U32, +n: Nat, +bs: Mm.Buffers, +order: List<&2, Nat>, 
 # from x on, the host comes to the end of the dispatch within k steps, and the buffers are t but for the marks
 def Served(+k: Nat, +h: Sv.Spirv.Host, +c: Ln.Code, +t: Mm.Buffers, +x: Sv.Spirv.Next, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Ho.Grows(), +xs: Ho.Bytes(), +qs: Ho.Bytes()) -> Type:
   Sigma<&2, &1, Nat, u => Sigma<&2, &1, Mm.Buffers, ds => Sigma<&2, &1, K.P2(L.Le(u, k), L.End(ds, t)), _ =>
-    @+f: Nat -> {Sv.Spirv.go(Nat.add(u, f), x, h) == Sv.Spirv.go(f, Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.on{Nil{}, ds}, c, List.drop(&2, Nat, order, u), ts, gs, xs, qs}}, h) : Sv.Spirv.Outcome}>>>
+    @+f: Nat -> {Sv.Spirv.go(Nat.add(u, f), x, h) == Sv.Spirv.go(f, Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.on{Nil{}, ds}, c, List.drop(&2, Nat, order, u), ts, gs, xs, qs}}, h) : Oc.Outcome}>>>
 
 def served(+k: Nat, +h: Sv.Spirv.Host, +c: Ln.Code, +t: Mm.Buffers, +r: Ds.Run, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Ho.Grows(), +xs: Ho.Bytes(), +qs: Ho.Bytes(), d: Od.Done(k, c, t, r, order)) ->
   Served(k, h, c, t, Sv.Spirv.Next.go{Sv.Spirv.State{r, c, order, ts, gs, xs, qs}}, order, ts, gs, xs, qs):
   match d:
     case (+u, (+ds, (p, g))):
-      (u, (ds, (p, +f => Equal.trans(Sv.Spirv.Outcome, Sv.Spirv.go(Nat.add(u, f), Sv.Spirv.Next.go{Sv.Spirv.State{r, c, order, ts, gs, xs, qs}}, h), Ho.On(Ds.Run.go(Nat.add(u, f), r, c, order), c, ts, gs, xs, qs, h),
+      (u, (ds, (p, +f => Equal.trans(Oc.Outcome, Sv.Spirv.go(Nat.add(u, f), Sv.Spirv.Next.go{Sv.Spirv.State{r, c, order, ts, gs, xs, qs}}, h), Ho.On(Ds.Run.go(Nat.add(u, f), r, c, order), c, ts, gs, xs, qs, h),
         Ho.On(Ds.Ran{Ds.Run.on{Nil{}, ds}, f, List.drop(&2, Nat, order, u)}, c, ts, gs, xs, qs, h), Ho.on(Nat.add(u, f), r, c, order, ts, gs, xs, qs, h),
-        Equal.cong(Ds.Ran, Sv.Spirv.Outcome, x => Ho.On(x, c, ts, gs, xs, qs, h), Ds.Run.go(Nat.add(u, f), r, c, order), Ds.Ran{Ds.Run.on{Nil{}, ds}, f, List.drop(&2, Nat, order, u)}, g(f))))))
+        Equal.cong(Ds.Ran, Oc.Outcome, x => Ho.On(x, c, ts, gs, xs, qs, h), Ds.Run.go(Nat.add(u, f), r, c, order), Ds.Ran{Ds.Run.on{Nil{}, ds}, f, List.drop(&2, Nat, order, u)}, g(f))))))
 
 # the buffers of the next dispatch
 def Fresh(+ds: Mm.Buffers, +n: Nat) -> Mm.Buffers:

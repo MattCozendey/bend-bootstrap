@@ -29,7 +29,7 @@ law module.prog:
   Module.of(n, ds, w)
 
 # LAW: a book has a module of its plain code when its program may use less than 2^32 bytes
-# (Program.need): so when it has at most 2^26 - 2^18 nodes in its data form
+# (Session.need): so when it has at most 2^26 - 2^18 nodes in its data form
 law module.plain:
   for +ds: List<&2, Bk.Def>
   for few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66846720)) == True{} : Bool}

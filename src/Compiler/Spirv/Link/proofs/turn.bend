@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/outcome.bend as Oc
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as Wd
@@ -1882,16 +1883,16 @@ def wake45(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, 
 # -----------------------------------------------
 
 def TurnOom.at(+bound: Nat, -c: Md.Cfg, -most: U32) -> Data:
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}} : Md.Cfg})>
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg})>
 
 def TurnTrap.at(+bound: Nat, -c: Md.Cfg, -most: U32) -> Data:
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.no_result{}} : Md.Cfg})>
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>
 
 def TurnYield.at(+bound: Nat, -c: Md.Cfg, -qs: Md.Bytes(), -most: U32) -> Data:
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.yield{List.reverse(&2, Re.Bs(), qs)}} : Md.Cfg})>
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.yield{List.reverse(&2, Re.Bs(), qs)}} : Md.Cfg})>
 
 def TurnHalt.at(+bound: Nat, -c: Md.Cfg, -qs: Md.Bytes(), -out: Re.Bs(), -most: U32) -> Data:
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}} : Md.Cfg})>
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}} : Md.Cfg})>
 
 def TurnAsk.at(+bound: Nat, +n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32, +bank: Bool, +s_out: Nt.State, +q: Re.Bs(),
   -c: Md.Cfg, +m: Mm.Buffers, +acc: U32, -gs: List<&2, Maybe<&2, Nat>>, -xs: Md.Bytes(), -qs: Md.Bytes(), -most: U32) -> Data:
@@ -1918,15 +1919,15 @@ def CallRet.at(+bound: Nat, +n: Re.Nums, +top: Nat, +two: U32, +bank: Bool, +pc_
 
 def oom.pre(+b1: Nat, +b2: Nat, +c: Md.Cfg, +k: Nat, +most: U32, hk: L.Le(k, b1), h: TurnOom.at(b2, Md.Steps(k, c, most), most)) -> TurnOom.at(Nat.add(b1, b2), c, most):
   (+k2, (hk2, e2)) = h
-  (Nat.add(k, k2), (le.add(k, b1, k2, b2, hk, hk2), Equal.trans(Md.Cfg, Md.Steps(Nat.add(k, k2), c, most), Md.Steps(k2, Md.Steps(k, c, most), most), Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}}, Hs.steps.add(k, k2, c, most), e2)))
+  (Nat.add(k, k2), (le.add(k, b1, k2, b2, hk, hk2), Equal.trans(Md.Cfg, Md.Steps(Nat.add(k, k2), c, most), Md.Steps(k2, Md.Steps(k, c, most), most), Md.Cfg.end{Oc.Outcome.out_of_memory{}}, Hs.steps.add(k, k2, c, most), e2)))
 
 def trap.pre(+b1: Nat, +b2: Nat, +c: Md.Cfg, +k: Nat, +most: U32, hk: L.Le(k, b1), h: TurnTrap.at(b2, Md.Steps(k, c, most), most)) -> TurnTrap.at(Nat.add(b1, b2), c, most):
   (+k2, (hk2, e2)) = h
-  (Nat.add(k, k2), (le.add(k, b1, k2, b2, hk, hk2), Equal.trans(Md.Cfg, Md.Steps(Nat.add(k, k2), c, most), Md.Steps(k2, Md.Steps(k, c, most), most), Md.Cfg.end{Sv.Spirv.Outcome.no_result{}}, Hs.steps.add(k, k2, c, most), e2)))
+  (Nat.add(k, k2), (le.add(k, b1, k2, b2, hk, hk2), Equal.trans(Md.Cfg, Md.Steps(Nat.add(k, k2), c, most), Md.Steps(k2, Md.Steps(k, c, most), most), Md.Cfg.end{Oc.Outcome.no_result{}}, Hs.steps.add(k, k2, c, most), e2)))
 
 def halt.pre(+b1: Nat, +b2: Nat, +c: Md.Cfg, +k: Nat, +qs: Md.Bytes(), +out: Re.Bs(), +most: U32, hk: L.Le(k, b1), h: TurnHalt.at(b2, Md.Steps(k, c, most), qs, out, most)) -> TurnHalt.at(Nat.add(b1, b2), c, qs, out, most):
   (+k2, (hk2, e2)) = h
-  (Nat.add(k, k2), (le.add(k, b1, k2, b2, hk, hk2), Equal.trans(Md.Cfg, Md.Steps(Nat.add(k, k2), c, most), Md.Steps(k2, Md.Steps(k, c, most), most), Md.Cfg.end{Sv.Spirv.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}}, Hs.steps.add(k, k2, c, most), e2)))
+  (Nat.add(k, k2), (le.add(k, b1, k2, b2, hk, hk2), Equal.trans(Md.Cfg, Md.Steps(Nat.add(k, k2), c, most), Md.Steps(k2, Md.Steps(k, c, most), most), Md.Cfg.end{Oc.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}}, Hs.steps.add(k, k2, c, most), e2)))
 
 def ask.pre(+b1: Nat, +b2: Nat, +n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32, +bank: Bool, +s_out: Nt.State, +q: Re.Bs(),
   +c: Md.Cfg, +k: Nat, +m0: Mm.Buffers, +m1: Mm.Buffers, +acc: U32, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,

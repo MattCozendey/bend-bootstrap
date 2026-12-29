@@ -7,11 +7,9 @@ import Program.Generated.Program
 -- Gives
 -- =====
 --
--- The Bend Program.gives (src/Program/impl.bend), on the bytes that the Lean writer
--- writes for a book bk, gives what Lean's Gives says that bk gives: through
--- the reader (read_write), the Bend version of Eval (version_steps, vals_version), and the
--- versions of Program.start and Program.unbytes, which give the forms of Lean's
--- start and unbytes.
+-- What the Bend Session.gives (src/Session/impl.bend) is made of, on the bytes that the Lean
+-- writer writes for a book bk: the versions of Program.start and Program.unbytes
+-- (src/Program/impl.bend) give the forms of Lean's start and unbytes.
 
 open Quan Term
 open EvalVersion (fromLit)
@@ -19,7 +17,7 @@ open EvalVersion (fromLit)
 set_option linter.unusedSimpArgs false
 set_option maxRecDepth 20000
 
--- the versions that Program.gives needs
+-- the versions that Session.gives needs
 structure Holds (B : Book) : Prop where
   eval : Contains B evalVersion
   reader : Contains B reader

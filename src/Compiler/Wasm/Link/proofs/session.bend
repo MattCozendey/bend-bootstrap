@@ -5,6 +5,7 @@
 # the module, with the fuel g, is the end e of the program, with the fuel k.
 
 import Base
+import ../../../../Shared/outcome.bend as Oc
 import ../../../../Wasm/shared/shared/memory.bend as Mm
 import ../../../../Wasm/shared/exec.bend as Ex
 import ../../../../Wasm/impl.bend as Wm
@@ -26,16 +27,16 @@ def Bs() -> Data:
   List<&2, Word(8n)>
 
 def Out() -> Data:
-  Wm.Wasm.SessionOutcome
+  Oc.Outcome
 
 # What a session is
 # -----------------
 
 def Early(+g: Nat, +b: Nat, -x: Out()) -> Data:
-  K.P2({x == Wm.Wasm.SessionOutcome.not_done{} : Out()}, {Nat.is_lt(g, b) == True{} : Bool})
+  K.P2({x == Oc.Outcome.not_done{} : Out()}, {Nat.is_lt(g, b) == True{} : Bool})
 
 def Refused(+cs: Do.Asks(), -x: Out()) -> Data:
-  K.P2({Do.Holds(cs) == False{} : Bool}, {x == Wm.Wasm.SessionOutcome.out_of_stack{} : Out()})
+  K.P2({Do.Holds(cs) == False{} : Bool}, {x == Oc.Outcome.out_of_stack{} : Out()})
 
 # the end e, or no end with the fuel g, which is less than b; or the engine refuses a call
 def Known(+e: Nt.End, +g: Nat, +b: Nat, +cs: Do.Asks(), -x: Out()) -> Data:
@@ -48,7 +49,7 @@ def Ended(e: Nt.End, +k: Nat, +g: Nat, +b: Nat, +cs: Do.Asks(), -x: Out()) -> Da
       Unit
     # the program needs more fuel: so does the module
     case Nt.End.more{}:
-      Either<&2, &2, {Nat.is_le(g, k) == False{} : Bool}, Either<&2, &2, Refused(cs, x), {x == Wm.Wasm.SessionOutcome.not_done{} : Out()}>>
+      Either<&2, &2, {Nat.is_le(g, k) == False{} : Bool}, Either<&2, &2, Refused(cs, x), {x == Oc.Outcome.not_done{} : Out()}>>
     case Nt.End.halt{+reqs, +out}:
       Known(Nt.End.halt{reqs, out}, g, b, cs, x)
     case Nt.End.yield{+reqs}:
@@ -101,12 +102,12 @@ def refused(e: Nt.End, -k: Nat, -g: Nat, -b: Nat, -cs: Do.Asks(), -x: Out(), h: 
 # the turns after a request have the fuel l of g, and the answers ds of cs
 def early.after(+req: Bs(), +g: Nat, +l: Nat, +a: Nat, +b: Nat, -x: Out(), l2: {Nat.is_le(g, Nat.add(a, l)) == True{} : Bool}, h: Early(l, b, x)) -> Early(g, Nat.add(a, b), Wm.Wasm.session.cons(req, x)):
   (e, m) = h
-  (Equal.cong(Out(), Out(), y => Wm.Wasm.session.cons(req, y), x, Wm.Wasm.SessionOutcome.not_done{}, e),
+  (Equal.cong(Out(), Out(), y => Wm.Wasm.session.cons(req, y), x, Oc.Outcome.not_done{}, e),
     K.le.lt(g, Nat.add(a, b), K.le.trans(1n+g, 1n+Nat.add(a, l), Nat.add(a, b), l2, (%K.add.succ(a, l) : {Nat.is_le(_, Nat.add(a, b)) == True{} : Bool}; K.le.mono(a, 1n+l, b, K.lt.le(l, b, m)) : {Nat.is_le(1n+Nat.add(a, l), Nat.add(a, b)) == True{} : Bool}))))
 
 def refused.after(+req: Bs(), +cs: Do.Asks(), +ds: Do.Asks(), -x: Out(), p: Do.Keeps(cs, ds), h: Refused(ds, x)) -> Refused(cs, Wm.Wasm.session.cons(req, x)):
   (d, e) = h
-  (Do.keeps.not(cs, ds, p, d), Equal.cong(Out(), Out(), y => Wm.Wasm.session.cons(req, y), x, Wm.Wasm.SessionOutcome.out_of_stack{}, e))
+  (Do.keeps.not(cs, ds, p, d), Equal.cong(Out(), Out(), y => Wm.Wasm.session.cons(req, y), x, Oc.Outcome.out_of_stack{}, e))
 
 def more.after(b: Bool, +k: Nat, +g: Nat, +l: Nat, +eb: {Nat.is_le(g, k) == b : Bool}, l1: {Nat.is_le(l, g) == True{} : Bool}, h: {Nat.is_le(l, k) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
@@ -138,8 +139,8 @@ def after(e: Nt.End, +req: Bs(), +k: Nat, +g: Nat, +l: Nat, +a: Nat, +b: Nat, +c
     case Nt.End.wrong{}:
       Unit{}
     case Nt.End.more{}:
-      Tu.later.of({Nat.is_le(l, k) == False{} : Bool}, Refused(ds, x), {x == Wm.Wasm.SessionOutcome.not_done{} : Out()}, {Nat.is_le(g, k) == False{} : Bool}, Refused(cs, Wm.Wasm.session.cons(req, x)), {Wm.Wasm.session.cons(req, x) == Wm.Wasm.SessionOutcome.not_done{} : Out()},
-        v => more.after(Nat.is_le(g, k), k, g, l, {==}, l1, v), v => refused.after(req, cs, ds, x, p, v), v => Equal.cong(Out(), Out(), z => Wm.Wasm.session.cons(req, z), x, Wm.Wasm.SessionOutcome.not_done{}, v), h)
+      Tu.later.of({Nat.is_le(l, k) == False{} : Bool}, Refused(ds, x), {x == Oc.Outcome.not_done{} : Out()}, {Nat.is_le(g, k) == False{} : Bool}, Refused(cs, Wm.Wasm.session.cons(req, x)), {Wm.Wasm.session.cons(req, x) == Oc.Outcome.not_done{} : Out()},
+        v => more.after(Nat.is_le(g, k), k, g, l, {==}, l1, v), v => refused.after(req, cs, ds, x, p, v), v => Equal.cong(Out(), Out(), z => Wm.Wasm.session.cons(req, z), x, Oc.Outcome.not_done{}, v), h)
 
 # Turns
 # -----
@@ -160,14 +161,14 @@ def total.le(rs: List<&2, Bs()>, +b: Nat) -> {Nat.is_le(b, Total(rs, b)) == True
       K.le.add(b, Total(rest, b))
 
 # the session whose last turn is u
-def last.not_done(rs: List<&2, Bs()>) -> {Wm.Wasm.run_session.turn(rs, Wm.Wasm.Turn.not_done{}) == Wm.Wasm.SessionOutcome.not_done{} : Out()}:
+def last.not_done(rs: List<&2, Bs()>) -> {Wm.Wasm.run_session.turn(rs, Wm.Wasm.Turn.not_done{}) == Oc.Outcome.not_done{} : Out()}:
   match rs:
     case Nil{}:
       {==}
     case Con{_, _}:
       {==}
 
-def last.refused(rs: List<&2, Bs()>) -> {Wm.Wasm.run_session.turn(rs, Wm.Wasm.Turn.out_of_stack{}) == Wm.Wasm.SessionOutcome.out_of_stack{} : Out()}:
+def last.refused(rs: List<&2, Bs()>) -> {Wm.Wasm.run_session.turn(rs, Wm.Wasm.Turn.out_of_stack{}) == Oc.Outcome.out_of_stack{} : Out()}:
   match rs:
     case Nil{}:
       {==}
@@ -179,11 +180,11 @@ def last.eq(+rs: List<&2, Bs()>, -u: Wm.Wasm.Turn, +t: Wm.Wasm.Turn, +x: Out(), 
 
 def early.last(+rs: List<&2, Bs()>, +g: Nat, +b: Nat, -u: Wm.Wasm.Turn, h: Tu.Early(g, b, u)) -> Early(g, Total(rs, b), Wm.Wasm.run_session.turn(rs, u)):
   (e, l) = h
-  (last.eq(rs, u, Wm.Wasm.Turn.not_done{}, Wm.Wasm.SessionOutcome.not_done{}, e, last.not_done(rs)), K.lt.le.lt(g, b, Total(rs, b), l, total.le(rs, b)))
+  (last.eq(rs, u, Wm.Wasm.Turn.not_done{}, Oc.Outcome.not_done{}, e, last.not_done(rs)), K.lt.le.lt(g, b, Total(rs, b), l, total.le(rs, b)))
 
 def refused.last(+rs: List<&2, Bs()>, +cs: Do.Asks(), -u: Wm.Wasm.Turn, h: Tu.Refused(cs, u)) -> Refused(cs, Wm.Wasm.run_session.turn(rs, u)):
   (d, e) = h
-  (d, last.eq(rs, u, Wm.Wasm.Turn.out_of_stack{}, Wm.Wasm.SessionOutcome.out_of_stack{}, e, last.refused(rs)))
+  (d, last.eq(rs, u, Wm.Wasm.Turn.out_of_stack{}, Oc.Outcome.out_of_stack{}, e, last.refused(rs)))
 
 # the turn t of the module ends the session with e
 def over(+e: Nt.End, +t: Wm.Wasm.Turn, +rs: List<&2, Bs()>, +g: Nat, +b: Nat, +cs: Do.Asks(), -u: Wm.Wasm.Turn, +et: {Wm.Wasm.run_session.turn(rs, t) == Ls.End.session(e) : Out()}, h: Either<&2, &2, Tu.Early(g, b, u), Either<&2, &2, Tu.Refused(cs, u), {u == t : Wm.Wasm.Turn}>>) -> Known(e, g, Total(rs, b), cs, Wm.Wasm.run_session.turn(rs, u)):
@@ -191,12 +192,12 @@ def over(+e: Nt.End, +t: Wm.Wasm.Turn, +rs: List<&2, Bs()>, +g: Nat, +b: Nat, +c
     v => early.last(rs, g, b, u, v), v => refused.last(rs, cs, u, v), v => last.eq(rs, u, t, Ls.End.session(e), v, et), h)
 
 def over.more(+rs: List<&2, Bs()>, +k: Nat, +g: Nat, +cs: Do.Asks(), -u: Wm.Wasm.Turn, h: Either<&2, &2, {Nat.is_le(g, k) == False{} : Bool}, Either<&2, &2, Tu.Refused(cs, u), {u == Wm.Wasm.Turn.not_done{} : Wm.Wasm.Turn}>>) ->
-  Either<&2, &2, {Nat.is_le(g, k) == False{} : Bool}, Either<&2, &2, Refused(cs, Wm.Wasm.run_session.turn(rs, u)), {Wm.Wasm.run_session.turn(rs, u) == Wm.Wasm.SessionOutcome.not_done{} : Out()}>>:
-  Tu.later.of({Nat.is_le(g, k) == False{} : Bool}, Tu.Refused(cs, u), {u == Wm.Wasm.Turn.not_done{} : Wm.Wasm.Turn}, {Nat.is_le(g, k) == False{} : Bool}, Refused(cs, Wm.Wasm.run_session.turn(rs, u)), {Wm.Wasm.run_session.turn(rs, u) == Wm.Wasm.SessionOutcome.not_done{} : Out()},
-    v => v, v => refused.last(rs, cs, u, v), v => last.eq(rs, u, Wm.Wasm.Turn.not_done{}, Wm.Wasm.SessionOutcome.not_done{}, v, last.not_done(rs)), h)
+  Either<&2, &2, {Nat.is_le(g, k) == False{} : Bool}, Either<&2, &2, Refused(cs, Wm.Wasm.run_session.turn(rs, u)), {Wm.Wasm.run_session.turn(rs, u) == Oc.Outcome.not_done{} : Out()}>>:
+  Tu.later.of({Nat.is_le(g, k) == False{} : Bool}, Tu.Refused(cs, u), {u == Wm.Wasm.Turn.not_done{} : Wm.Wasm.Turn}, {Nat.is_le(g, k) == False{} : Bool}, Refused(cs, Wm.Wasm.run_session.turn(rs, u)), {Wm.Wasm.run_session.turn(rs, u) == Oc.Outcome.not_done{} : Out()},
+    v => v, v => refused.last(rs, cs, u, v), v => last.eq(rs, u, Wm.Wasm.Turn.not_done{}, Oc.Outcome.not_done{}, v, last.not_done(rs)), h)
 
 # a request with no answer
-def asked(+req: Bs(), +s: Nt.State, +g: Nat, +b: Nat, -fx: Ex.Wasm.Fixed, -o: Ms.Out, -n: Nu.Nums, -cs: Do.Asks(), -u: Wm.Wasm.Turn, h: Tu.Asks(req, s, g, b, fx, o, n, cs, u)) -> {Wm.Wasm.run_session.turn(Nil{}, u) == Wm.Wasm.SessionOutcome.yield{[req]} : Out()}:
+def asked(+req: Bs(), +s: Nt.State, +g: Nat, +b: Nat, -fx: Ex.Wasm.Fixed, -o: Ms.Out, -n: Nu.Nums, -cs: Do.Asks(), -u: Wm.Wasm.Turn, h: Tu.Asks(req, s, g, b, fx, o, n, cs, u)) -> {Wm.Wasm.run_session.turn(Nil{}, u) == Oc.Outcome.yield{[req]} : Out()}:
   (+gl, h1) = h
   (+mem, h2) = h1
   (+ds, h3) = h2
@@ -263,7 +264,7 @@ def turns(rs: List<&2, Bs()>, t: Nt.Turn, +k: Nat, +g: Nat, +ps: List<&2, Nt.Par
     case Con{+i, +rest} Nt.Turn.more{}:
       over.more(Con{i, rest}, k, g, cs, u, x)
     case Nil{} Nt.Turn.ask{+req, +s}:
-      Tu.later.of(Tu.Early(g, Tu.Cost(k, Nt.Parts.funs(ps), n), u), Tu.Refused(cs, u), Tu.Asks(req, s, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u), Early(g, Tu.Cost(k, Nt.Parts.funs(ps), n), Wm.Wasm.run_session.turn(Nil{}, u)), Refused(cs, Wm.Wasm.run_session.turn(Nil{}, u)), {Wm.Wasm.run_session.turn(Nil{}, u) == Wm.Wasm.SessionOutcome.yield{[req]} : Out()},
+      Tu.later.of(Tu.Early(g, Tu.Cost(k, Nt.Parts.funs(ps), n), u), Tu.Refused(cs, u), Tu.Asks(req, s, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u), Early(g, Tu.Cost(k, Nt.Parts.funs(ps), n), Wm.Wasm.run_session.turn(Nil{}, u)), Refused(cs, Wm.Wasm.run_session.turn(Nil{}, u)), {Wm.Wasm.run_session.turn(Nil{}, u) == Oc.Outcome.yield{[req]} : Out()},
         v => early.last(Nil{}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), u, v), v => refused.last(Nil{}, cs, u, v), v => asked(req, s, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u, v), x)
     case Con{+i, +rest} Nt.Turn.ask{+req, +s}:
       match x:

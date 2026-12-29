@@ -1,48 +1,22 @@
 # compiler: the proofs of the laws of README 2.5
 # ================================================
 #
-# proofs/laws.bend has them for each amount of optimization, from the laws of the stages:
+# proofs/right.bend has the law for each amount of optimization, from the laws of the stages:
 #   Naive (a book to K), Drive (the optimizer) and Flat (none), Select (to the low language
 #   Native, with the runtime), Link and Module (to the bytes of a module).
 
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Session/spec.bend as Sp
 import ../../Incremental/Engine/impl.bend as En
 import ../../Incremental/Engine/spec.bend as Is
 import ../../Incremental/Engine/proof.bend as Ip
 import ../../Session/Server/spec.bend as Sv
 import ../../Session/Server/proof.bend as SvProof
 import ../Build/impl.bend as Bd
-import ./impl.bend as C
 import ./Build/impl.bend as Bui
 import ./spec.bend as S
 import ./proofs/build.bend as Wb
-import ./proofs/laws.bend as L
-
-def S.no_wrong_result(f, p, i, eng, o, e):
-  L.run.right(C.Compiler.fuel(), f, p, i, eng, o, e)
-
-def S.no_other_failure(p, i, n, o, m, e):
-  L.run.fine(C.Compiler.fuel(), p, i, n, o, m, e)
-
-def S.enough_memory(p, i, n, o, m, e, big):
-  L.run.holds(C.Compiler.fuel(), p, i, n, o, m, e, big)
-
-def S.in_subset(f, p, i, eng):
-  L.run.inside(C.Compiler.fuel(), f, p, i, eng)
-
-def S.no_wrong_trace(n):
-  L.no_wrong_trace(n)
-
-def S.no_other_failure_in_sessions(n):
-  L.no_other_failure(n)
-
-def S.enough_memory_in_sessions(n):
-  L.enough_memory(n)
-
-def S.in_subset_in_sessions(n):
-  L.in_subset(n)
+import ./proofs/right.bend as R
 
 def build_of_read(+o: Bd.Own, +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
   +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
@@ -61,21 +35,15 @@ def bytes_build_is(o: Bd.Own, +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.
       Equal.trans(List<&2, Word(8n)>, Bui.Book.build(Bui.Own.runtime(Bd.Own{}), n, ds), Bui.Bytes.build.of(Bd.Own{}, Bd.Bytes.are_few(p, 0), n, Bk.Book.read(p)), Bui.Bytes.build(n, p),
         build_of_read(Bd.Own{}, n, p, ds, read, few), Wb.form.build(n, p))
 
-def bytes_module_right(+n: Nat, +p: List<&2, Word(8n)>) -> Sp.Module.Right(Bui.Bytes.build(n, p), p):
-  (+f => +i => +rs => +eng => +tr => h => L.no_wrong_trace(n, f, p, i, rs, eng, tr, h),
-    (L.no_other_failure(n, p),
-      (L.enough_memory(n, p),
-        +f => +i => +rs => +eng => L.in_subset(n, f, p, i, rs, eng))))
-
 def module_right_of_eq(+o: Bd.Own, +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
   +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool},
   +w: List<&2, Word(8n)>,
-  eq: {w == Bui.Book.build(Bui.Own.runtime(o), n, ds) : List<&2, Word(8n)>}) -> Sp.Module.Right(w, p):
+  eq: {w == Bui.Book.build(Bui.Own.runtime(o), n, ds) : List<&2, Word(8n)>}) -> S.Right(w, p):
   %Equal.sym(List<&2, Word(8n)>, w, Bui.Bytes.build(n, p),
     Equal.trans(List<&2, Word(8n)>, w, Bui.Book.build(Bui.Own.runtime(o), n, ds), Bui.Bytes.build(n, p), eq, bytes_build_is(o, n, p, ds, read, few))) :
-    Sp.Module.Right(_, p)
-  bytes_module_right(n, p)
+    S.Right(_, p)
+  S.right(n, p)
 
 def books_agree_refl(ks: List<&2, List<&2, Word(8n)>>, -ds: List<&2, Bk.Def>) -> Is.Books.agree(ks, ds, ds):
   match ks:

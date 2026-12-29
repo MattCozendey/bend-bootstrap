@@ -6,6 +6,7 @@
 # (Of).
 
 import Base
+import ../../../../Shared/outcome.bend as Oc
 import ../../../../Wasm/impl.bend as Wm
 import ../../../Native/impl.bend as Nt
 import ../../../Runtime/impl.bend as Rt
@@ -58,5 +59,5 @@ def session.inside(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), h: {Nt.Program.
 
 # a_session_is_in_the_subset
 def session(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), h: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, l: Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +e: Wm.Wasm.Engine) ->
-  {Wm.Wasm.run_session(f, w, i, as, e) != Wm.Wasm.SessionOutcome.unsupported{} : Wm.Wasm.SessionOutcome}:
+  {Wm.Wasm.run_session(f, w, i, as, e) != Oc.Outcome.unsupported{} : Oc.Outcome}:
   Su.inside(Wm.Wasm.run_session(f, w, i, as, e), session.inside(c, ds, w, h, l, f, i, as, e))

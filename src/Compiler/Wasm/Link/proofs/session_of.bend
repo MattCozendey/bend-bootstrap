@@ -5,6 +5,7 @@
 # only, when: what the two laws of ../spec.bend say of it.
 
 import Base
+import ../../../../Shared/outcome.bend as Oc
 import ../../../../Wasm/shared/shared/memory.bend as Mm
 import ../../../../Wasm/shared/exec.bend as Ex
 import ../../../../Wasm/impl.bend as Wm
@@ -70,9 +71,9 @@ def closed(+g: Nat, +m: M.Mod, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +
 
 # the engine does not accept the module
 def refused(+g: Nat, +m: M.Mod, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +oks: List<&2, Bool>, +cs: Do.Asks(), +bits: List<&2, Bool>, +hf: {In.Mod.fine(m) == True{} : Bool}, +hn: {N.fits(32n, In.Mod.count(m)) == True{} : Bool}) ->
-  {Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, False{}, cs, bits}) == Wm.Wasm.SessionOutcome.refused{} : Se.Out()}:
+  {Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, False{}, cs, bits}) == Oc.Outcome.refused{} : Se.Out()}:
   +en = {Wm.Wasm.Engine{lim, oks, False{}, cs, bits} : Wm.Wasm.Engine}
-  %Equal.sym(Wm.Wasm.Made, Wm.Wasm.instantiate(g, M.Mod.bytes(m), en), Wm.Wasm.instantiate.valid(True{}, g, M.Mod.module(m), en), Su.looked(g, m, en, hf, hn)) : {Wm.Wasm.run_session.made(g, _, i, as) == Wm.Wasm.SessionOutcome.refused{} : Se.Out()}
+  %Equal.sym(Wm.Wasm.Made, Wm.Wasm.instantiate(g, M.Mod.bytes(m), en), Wm.Wasm.instantiate.valid(True{}, g, M.Mod.module(m), en), Su.looked(g, m, en, hf, hn)) : {Wm.Wasm.run_session.made(g, _, i, as) == Oc.Outcome.refused{} : Se.Out()}
   {==}
 
 # the store at the start is that of the program's state
@@ -110,7 +111,7 @@ def accepted(l: Bool, +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +ps: List
 # --------
 
 def Not(+acc: Bool, -x: Se.Out()) -> Data:
-  K.P2({acc == False{} : Bool}, {x == Wm.Wasm.SessionOutcome.refused{} : Se.Out()})
+  K.P2({acc == False{} : Bool}, {x == Oc.Outcome.refused{} : Se.Out()})
 
 # the outcome x of the module on an engine that accepts it when acc is True
 def Final(+e: Nt.End, +k: Nat, +g: Nat, +b: Nat, +acc: Bool, +cs: Do.Asks(), -x: Se.Out()) -> Data:
@@ -118,7 +119,7 @@ def Final(+e: Nt.End, +k: Nat, +g: Nat, +b: Nat, +acc: Bool, +cs: Do.Asks(), -x:
 
 # the first law, with the same fuel for both
 def Only(-e: Nt.End, -x: Se.Out()) -> Type:
-  {e == Nt.End.wrong{} : Nt.End} | {x == Ls.End.session(e) : Se.Out()} | {x == Wm.Wasm.SessionOutcome.not_done{} : Se.Out()} | {x == Wm.Wasm.SessionOutcome.out_of_stack{} : Se.Out()} | {x == Wm.Wasm.SessionOutcome.refused{} : Se.Out()}
+  {e == Nt.End.wrong{} : Nt.End} | {x == Ls.End.session(e) : Se.Out()} | {x == Oc.Outcome.not_done{} : Se.Out()} | {x == Oc.Outcome.out_of_stack{} : Se.Out()} | {x == Oc.Outcome.refused{} : Se.Out()}
 
 def only.known(-e: Nt.End, -g: Nat, -b: Nat, -cs: Do.Asks(), -x: Se.Out(), h: Se.Known(e, g, b, cs, x)) -> Only(e, x):
   match h:
@@ -165,7 +166,7 @@ def only(+e: Nt.End, +k: Nat, -b: Nat, -acc: Bool, -cs: Do.Asks(), -x: Se.Out(),
 
 # the second law, with enough fuel for the module
 def When(-e: Nt.End, -acc: Bool, -cs: Do.Asks(), -x: Se.Out()) -> Type:
-  {x == Ls.End.session(e) : Se.Out()} | ({acc == False{} : Bool} & {x == Wm.Wasm.SessionOutcome.refused{} : Se.Out()}) | ({Wm.Wasm.holds(cs, Pg.Program.frames()) == False{} : Bool} & {x == Wm.Wasm.SessionOutcome.out_of_stack{} : Se.Out()})
+  {x == Ls.End.session(e) : Se.Out()} | ({acc == False{} : Bool} & {x == Oc.Outcome.refused{} : Se.Out()}) | ({Wm.Wasm.holds(cs, Pg.Program.frames()) == False{} : Bool} & {x == Oc.Outcome.out_of_stack{} : Se.Out()})
 
 def not.less(-X: Type, +b: Nat, h: {Nat.is_lt(b, b) == True{} : Bool}) -> X:
   K.ff(X, Equal.trans(Bool, False{}, Nat.is_eq(b, b), True{}, Equal.sym(Bool, Nat.is_eq(b, b), False{}, K.lt.ne(b, b, h)), K.eq.refl(b)))
@@ -313,10 +314,10 @@ def source(+l: Sl.Linked, +c: Rup.Source, +ds: List<&2, Nat>, +valid: {Nt.Progra
 # a_session_ends_only_as_its_program_does
 def ends_only(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, o: So.Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +m: Word(64n), +gs: List<&2, Bool>, +a: Bool, +cs: List<&2, Nat>, +x: List<&2, Bool>) ->
   {Rup.Source.run(f, c, i, as, m, gs) == Nt.End.wrong{} : Nt.End} |
-    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Ls.End.session(Rup.Source.run(f, c, i, as, m, gs)) : Wm.Wasm.SessionOutcome} |
-    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.not_done{} : Wm.Wasm.SessionOutcome} |
-    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.out_of_stack{} : Wm.Wasm.SessionOutcome} |
-    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.refused{} : Wm.Wasm.SessionOutcome}:
+    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Ls.End.session(Rup.Source.run(f, c, i, as, m, gs)) : Oc.Outcome} |
+    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.not_done{} : Oc.Outcome} |
+    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.out_of_stack{} : Oc.Outcome} |
+    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.refused{} : Oc.Outcome}:
   (+l, p) = o
   (h, q) = p
   (lb, e) = q
@@ -335,9 +336,9 @@ def when.source(+l: Sl.Linked, +c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), +va
 # a_session_ends_when_its_program_does
 def ends_when(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, o: So.Of(c, w), +n: Nat, +as: List<&2, Bs()>) ->
   &f: Nat -> @+i: Bs() -> @+m: Word(64n) -> @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> @known: {Ls.End.is_known(Rup.Source.run(n, c, i, as, m, gs)) == True{} : Bool} ->
-  {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Ls.End.session(Rup.Source.run(n, c, i, as, m, gs)) : Wm.Wasm.SessionOutcome} |
-    ({a == False{} : Bool} & {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.refused{} : Wm.Wasm.SessionOutcome}) |
-    ({Wm.Wasm.holds(cs, Pg.Program.frames()) == False{} : Bool} & {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.out_of_stack{} : Wm.Wasm.SessionOutcome}):
+  {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Ls.End.session(Rup.Source.run(n, c, i, as, m, gs)) : Oc.Outcome} |
+    ({a == False{} : Bool} & {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.refused{} : Oc.Outcome}) |
+    ({Wm.Wasm.holds(cs, Pg.Program.frames()) == False{} : Bool} & {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.out_of_stack{} : Oc.Outcome}):
   (+l, p) = o
   (h, q) = p
   (lb, e) = q

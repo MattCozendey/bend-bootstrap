@@ -3,16 +3,19 @@ import Book.Generated.Reader
 import Joining.Generated.Exists
 import Program.Generated.Program
 import Program.Generated.Need
+import Joining.Generated.Base
+import Joining.Generated.Sessions
+import Joining.Generated.Compile
 
 -- Trusted
 -- =======
 --
 -- The book of src/main.bend, whose main is our
--- own compiler, and which holds the laws of Compiler/Wasm/spec.bend with their proofs: what
+-- own compiler, and which holds the law of Compiler/Wasm/spec.bend with its proof: what
 -- the theorems of Compiler.lean ask of a book B that the interpreter runs.
 -- B holds the Lean versions of our code's defs that the theorems need, under
 -- the names that main.bend's book gives them (Impl.lean), its main,
--- Wasm.run, Wasm.holds and Program.frames, Base's Exists, and a def of the type of each law: a theorem
+-- Wasm.holds and Program.frames, Base's Exists, the defs that say what the law means, and a def of its type: a theorem
 -- needs a law's proof to exist, not to be a given one.
 
 open Quan Term
@@ -20,64 +23,78 @@ open Quan Term
 set_option linter.unusedSimpArgs false
 
 -- the versions of our code's defs (from its own book), and of main.bend's
--- main, Wasm.run, Wasm.holds and Program.frames (with our code's names as in Generated/), under
+-- main, Wasm.holds and Program.frames (with our code's names as in Generated/), under
 -- the names that main.bend's book gives them
 def trustedDefs : List Def := (evalVersion ++ reader ++ programVersion ++ needVersion ++ trustedVersion).map (Rename.defn impl)
 
--- our compiler, by name and type only: so no theorem depends on how it is made (README 4.1)
-def compiler : String × Term := (impl "Compiler.compile", «trustedVersion.Compiler.compile».2)
+-- a law, by its name and type, and the defs that say what it means
+structure Law where
+  defs : List Def
+  law : String × Term
 
--- it and the laws of Compiler/Wasm/spec.bend, by name and type (with our code's names as in
--- Generated/)
-def laws : List (String × Term) :=
-  [compiler, «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_no__wrong__result», «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_no__other__failure»,
-    «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_enough__memory», «trustedVersion.Compiler_2f_Wasm_2f_spec_3a_in__subset»]
+-- the names of these defs, and of the law, that B lacks or holds otherwise
+def Law.missing (l : Law) (B : Book) : List String :=
+  (l.defs.filter fun d => match Book.get B d.k with
+    | some e => !(e.k == d.k && e.T == d.T && e.v == d.v && e.o == d.o)
+    | none => true).map (·.k) ++
+  (match Book.get B l.law.1 with
+    | some e => if e.T == l.law.2 then [] else [l.law.1]
+    | none => [l.law.1])
 
--- B has a def named l.1, of the type l.2 under the names of main.bend's book
-def Declares (B : Book) (l : String × Term) : Prop :=
-  ∃ d, Book.get B l.1 = some d ∧ d.T = Rename.term impl l.2
+theorem Law.holds {l : Law} (h : l.missing B = []) : Contains B l.defs := by
+  have h1 := (List.append_eq_nil_iff.1 h).1
+  simp only [List.map_eq_nil_iff, List.filter_eq_nil_iff] at h1
+  intro d m
+  have := h1 d m
+  revert this
+  cases hg : Book.get B d.k with
+  | none => simp
+  | some d' =>
+    obtain ⟨k, T, v, o⟩ := d
+    obtain ⟨k', T', v', o'⟩ := d'
+    simp only [Bool.not_eq_false, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_eq_eq_not, Bool.not_true,
+      Option.some.injEq]
+    intro ⟨⟨⟨hk, hT⟩, hv⟩, ho⟩
+    subst hk hT hv ho
+    rfl
+
+theorem Law.get {l : Law} (h : l.missing B = []) : ∃ d, Book.get B l.law.1 = some d ∧ d.T = l.law.2 := by
+  have h2 := (List.append_eq_nil_iff.1 h).2
+  cases hg : Book.get B l.law.1 with
+  | none => simp [hg] at h2
+  | some d =>
+    by_cases e : d.T = l.law.2
+    · exact ⟨d, rfl, e⟩
+    · simp [hg, e] at h2
+
+-- what the compiler makes of a book is right (Compiler/Wasm/spec.bend, README 2.5)
+def rightLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_right»⟩
+
+-- no law, but what ties our compiler to rightLaw: Compiler.compile(p) is Bytes.build(Compiler.fuel(), p), whose own def is not
+-- here, so no theorem depends on how it is made (README 4.1); and Compiler.fuel is a Nat
+def compilerLaw : Law :=
+  ⟨[«compileVersion.Compiler_2f_Wasm_2f_impl_3a_Compiler.compile»], «compileVersion.Compiler_2f_Wasm_2f_impl_3a_Compiler.fuel»⟩
 
 structure Trusted (B : Book) : Prop where
   defs : Contains B trustedDefs
   exists_ : Contains B existsVersion
-  declares : ∀ l ∈ laws, Declares B l
+  right : rightLaw.missing B = []
+  compiler : compilerLaw.missing B = []
+
+theorem Trusted.base (hB : Trusted B) : Contains B baseVersion := fun d m => Law.holds hB.right d (by simp [rightLaw, m])
+theorem Trusted.sessions (hB : Trusted B) : Contains B sessionVersion := fun d m => Law.holds hB.right d (by simp [rightLaw, m])
 
 -- the names of the defs that Trusted asks of bk and that bk lacks, or holds
 -- otherwise: none, when bk holds what Trusted asks (Trusted.of_missing). The
 -- scripts run it
 def Trusted.missing (bk : Book) : List String :=
-  let same (a b : Def) : Bool := a.k == b.k && a.T == b.T && a.v == b.v && a.o == b.o
-  let bad := (trustedDefs ++ existsVersion).filter fun d => match bk.get d.k with
-    | some d' => !same d d'
-    | none => true
-  let badLaws := laws.filter fun (k, T) => match bk.get k with
-    | some d => d.T != Rename.term impl T
-    | none => true
-  bad.map (·.k) ++ badLaws.map (·.1)
+  (Law.missing ⟨trustedDefs ++ existsVersion, «sessionVersion.Compiler_2f_Wasm_2f_spec_3a_right»⟩ bk) ++
+  (rightLaw.missing bk ++ compilerLaw.missing bk)
 
 theorem Trusted.of_missing (h : Trusted.missing B = []) : Trusted B := by
-  simp only [Trusted.missing, List.append_eq_nil_iff, List.map_eq_nil_iff, List.filter_eq_nil_iff] at h
-  obtain ⟨hd, hl⟩ := h
-  have get (d : Def) (m : d ∈ trustedDefs ++ existsVersion) : Book.get B d.k = some d := by
-    have := hd d m
-    revert this
-    cases hg : Book.get B d.k with
-    | none => simp
-    | some d' =>
-      obtain ⟨k, T, v, o⟩ := d
-      obtain ⟨k', T', v', o'⟩ := d'
-      simp only [Bool.not_eq_false, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_eq_eq_not, Bool.not_true,
-        Option.some.injEq]
-      intro ⟨⟨⟨hk, hT⟩, hv⟩, ho⟩
-      subst hk hT hv ho
-      rfl
-  refine ⟨fun d m => get d (List.mem_append_left _ m), fun d m => get d (List.mem_append_right _ m), ?_⟩
-  rintro ⟨k, T⟩ m
-  have := hl _ m
-  revert this
-  cases hg : Book.get B k with
-  | none => simp
-  | some d => simp [Declares, hg]
+  have ⟨h1, h2⟩ := List.append_eq_nil_iff.1 h
+  have ⟨h2, h3⟩ := List.append_eq_nil_iff.1 h2
+  exact ⟨fun d m => Law.holds h1 d (by simp [m]), fun d m => Law.holds h1 d (by simp [m]), h2, h3⟩
 
 -- The terms of the theorems
 -- -------------------------
@@ -97,25 +114,12 @@ def engineOf (e : Engine) : Term :=
   ctor (impl "Wasm.Engine")
     [_root_.bits 64 e.pages.toNat, Form.bools e.grows, Form.bool e.accepts, Form.nats e.calls, Form.bools e.bits]
 
--- the Bend version of WASM (Wasm/impl.bend's Wasm.run), run with the fuel f on the
--- module w, the input i and the engine e
-def wasmRun (f : Nat) (w i : List UInt8) (e : Engine) : Term :=
-  spine (Ref (impl "Wasm.run")) [(Q2, Form.nat f), (Q1, bytes w), (Q1, bytes i), (Q1, engineOf e)]
+-- Compiler.compile(p), at quantity 2, as the interpreter's run of main has it
+def compileOf (p : List UInt8) : Term := App Q2 (Ref (impl "Compiler.compile")) (bytes p)
 
--- Wasm.Outcome.result{o}
-def resultOf (o : List UInt8) : Term := ctor (impl "Wasm.Outcome.result") [bytes o]
-
--- Wasm.Outcome.out_of_memory{}
-def outOfMemory : Term := ctor (impl "Wasm.Outcome.out__of__memory") []
-
--- Wasm.Outcome.out_of_stack{}
-def outOfStack : Term := ctor (impl "Wasm.Outcome.out__of__stack") []
-
--- Wasm.Outcome.refused{}
-def refused : Term := ctor (impl "Wasm.Outcome.refused") []
-
--- Wasm.Outcome.unsupported{}: the module is outside the subset (README 1.6)
-def unsupported : Term := ctor (impl "Wasm.Outcome.unsupported") []
+-- Wasm.holds(cs, Program.frames())
+def holdsOf (cs : List Nat) : Term :=
+  App Q2 (App Q1 (Ref (impl "Wasm.holds")) (Form.nats cs)) (Ref (impl "Program.frames"))
 
 -- Facts
 -- -----
@@ -175,13 +179,6 @@ theorem live_call' (hk : Book.get B k = some d) (h : ∀ a ∈ xs, Plain a.2) :
   refine live_spine.2 ⟨?_, fun a ha _ => (h a ha).live⟩
   obtain ⟨j, hj⟩ := index_of_get hk
   simp [Term.Live, Term.live, called, unspine, hj, index_lt hj]
-
--- the type of a law, from its def
-theorem Trusted.law {l : String × Term} (hB : Trusted B) (hl : l ∈ _root_.laws) :
-    Typed B [] (Ref l.1) (Rename.term impl l.2) := by
-  obtain ⟨d, hd, hT⟩ := hB.declares l hl
-  have := Typed.ref (Γ := []) (σ := Var) hd
-  rwa [sub_var, hT] at this
 
 -- an engine is a value of Wasm.Engine
 theorem typed_engine (hB : Trusted B) (cl : Book.Closed B) :

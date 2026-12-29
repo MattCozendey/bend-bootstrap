@@ -1,14 +1,16 @@
-# Spirv: the laws of README 2.5 for the target of README 3.2
-# ==========================================================
+# Spirv: the law of README 2.5 for the target of README 3.2
+# =========================================================
 #
-# For every book bytes p, a program that the kernel accepts or not, each amount of
-# optimization n, each input i and responses rs. A program that asks for nothing is a session
-# that ends in its first turn, so these laws are also about it.
+# For every book bytes p, a program that the kernel accepts or not, and each amount of
+# optimization n. Session/target.bend says what Right is. A program that asks for nothing is a
+# session that ends in its first turn, so the law is also about it.
 
 import Base
+import ../../Shared/outcome.bend as Oc
 import ../../Program/impl.bend as Pg
 import ../../Spirv/impl.bend as Sv
 import ../../Session/impl.bend as Sn
+import ../../Session/target.bend as T
 import ./Build/impl.bend as C
 
 # the memory that a SPIR-V run needs for the book p: Session.need plus 960 more bytes per node of p
@@ -16,76 +18,38 @@ import ./Build/impl.bend as C
 def Spirv.need(+p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, ns: List<&2, Nat>) -> Nat:
   Nat.add(Sn.Session.need(p, i, rs, ns), Nat.mul(960n, Pg.Program.size(p)))
 
-# the end of a run that shows the trace tr
-def Outcome.of(tr: Sn.Session.Trace) -> Sv.Spirv.Outcome:
-  match tr:
-    case Sn.Session.Trace.halt{reqs, out}:
-      Sv.Spirv.Outcome.halt{reqs, out}
-    case Sn.Session.Trace.yield{reqs}:
-      Sv.Spirv.Outcome.yield{reqs}
+# one fuel is enough for all drivers with these pages and groups
+type Size is Data:
+  Size{pages: Word(64n), groups: Word(16n)}
 
-# LAW, no wrong result: what the compiled program gives is what Eval gives
-law no_wrong_trace:
-  for +n: Nat
-  for +f: Nat
-  for +p: List<&2, Word(8n)>
-  for +i: List<&2, Word(8n)>
-  for +rs: List<&2, List<&2, Word(8n)>>
-  for +d: Sv.Spirv.Driver
-  for +tr: Sn.Session.Trace
-  for e: {Sv.Spirv.run(f, C.Bytes.build(n, p), i, rs, d) == Outcome.of(tr) : Sv.Spirv.Outcome}
-  exs ns: List<&2, Nat>
-  {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}
+def Size.of(d: Sv.Spirv.Driver) -> Size:
+  match d:
+    case Sv.Spirv.Driver{m, _, _, _, k, _}:
+      Size{m, k}
 
-# LAW, no other failure: when Eval gives a result, the compiled program gives it, runs out of
-# memory, or the driver refuses its modules; in one fuel f for all drivers of m pages
-# and k groups
-law no_other_failure:
-  for +n: Nat
-  for +p: List<&2, Word(8n)>
-  for +i: List<&2, Word(8n)>
-  for +rs: List<&2, List<&2, Word(8n)>>
-  for +ns: List<&2, Nat>
-  for +tr: Sn.Session.Trace
-  for +m: Word(64n)
-  for +k: Word(16n)
-  for e: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}
-  exs f: Nat
-  for +d: Sv.Spirv.Driver
-  for of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)}
-  for ok: {Sv.Spirv.Driver.groups(d) == k : Word(16n)}
-  {Sv.Spirv.run(f, C.Bytes.build(n, p), i, rs, d) == Outcome.of(tr) : Sv.Spirv.Outcome} |
-    {Sv.Spirv.run(f, C.Bytes.build(n, p), i, rs, d) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome} |
-    {Sv.Spirv.run(f, C.Bytes.build(n, p), i, rs, d) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}
+# whether a driver of the size s has the memory that Spirv.need asks for
+def Size.is_enough(+p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, ns: List<&2, Nat>, s: Size) -> Bool:
+  match s:
+    case Size{m, _}:
+      Nat.is_le(Spirv.need(p, i, rs, ns), Sv.Spirv.memory(m))
 
-# LAW, enough memory: on a driver that accepts the modules and grants each request for pages
-# within the memory that Spirv.need asks for, the compiled program gives what Eval gives. More
-# lanes need no more memory
-law enough_memory:
+# a driver may run out of memory or refuse the modules. It has no call stack to run out of
+def Outcome.is_limit(o: Oc.Outcome) -> Bool:
+  match o:
+    case Oc.Outcome.out_of_memory{}:
+      True{}
+    case Oc.Outcome.refused{}:
+      True{}
+    case _:
+      False{}
+
+# the module w is right for the book bytes p
+def Right(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  T.Right(Sv.Spirv.Driver, Size, d => Size.of(d), d => Sv.Spirv.Driver.is_open(d), o => Outcome.is_limit(o),
+    q => i => rs => ns => s => Size.is_enough(q, i, rs, ns, s), f => v => i => rs => d => Sv.Spirv.run(f, v, i, rs, d), w, p)
+
+# LAW (README 2.5): what the compiler makes of a book is right
+law right:
   for +n: Nat
   for +p: List<&2, Word(8n)>
-  for +i: List<&2, Word(8n)>
-  for +rs: List<&2, List<&2, Word(8n)>>
-  for +ns: List<&2, Nat>
-  for +tr: Sn.Session.Trace
-  for +m: Word(64n)
-  for +k: Word(16n)
-  for e: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}
-  for big: {Nat.is_le(Spirv.need(p, i, rs, ns), Sv.Spirv.memory(m)) == True{} : Bool}
-  exs f: Nat
-  for +d: Sv.Spirv.Driver
-  for of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)}
-  for ok: {Sv.Spirv.Driver.groups(d) == k : Word(16n)}
-  for open: {Sv.Spirv.Driver.is_open(d) == True{} : Bool}
-  {Sv.Spirv.run(f, C.Bytes.build(n, p), i, rs, d) == Outcome.of(tr) : Sv.Spirv.Outcome}
-
-# LAW, in the subset: the compiled program never comes to what the model does not cover, to
-# what the specs leave undefined, or to a dispatch that takes too long
-law in_subset:
-  for +n: Nat
-  for +f: Nat
-  for +p: List<&2, Word(8n)>
-  for +i: List<&2, Word(8n)>
-  for +rs: List<&2, List<&2, Word(8n)>>
-  for +d: Sv.Spirv.Driver
-  {Sv.Spirv.run(f, C.Bytes.build(n, p), i, rs, d) != Sv.Spirv.Outcome.unsupported{} : Sv.Spirv.Outcome}
+  Right(C.Bytes.build(n, p), p)

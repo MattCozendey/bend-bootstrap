@@ -5,6 +5,7 @@
 # Here are the four laws of src/Compiler/Spirv/spec.bend for every n.
 
 import Base
+import ../../../Shared/outcome.bend as Oc
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../../Session/impl.bend as Sn
@@ -46,6 +47,7 @@ import ../Build/proofs/walk_prog.bend as Bw
 import ../Build/proofs/plain_code.bend as Bc
 import ../Build/proofs/plain_frames.bend as Bf
 import ../spec.bend as Sp
+import ../../../Session/target.bend as T
 import ./modules.bend as Mo
 import ./build.bend as Bu
 
@@ -611,8 +613,8 @@ def inside.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e:
           no => Mo.status.inside(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{})),
           f, i, rs, d)
 
-# The four laws
-# -------------
+# The law
+# -------
 
 def big.as(-a: Nat, -b: Nat, -y1: Nat, -y2: Nat, ea: {a == b : Nat}, ey: {y1 == y2 : Nat},
   h: {Nat.is_le(a, y1) == True{} : Bool}) -> {Nat.is_le(b, y2) == True{} : Bool}:
@@ -654,17 +656,74 @@ def gives.is(+p: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +ns: Lis
   {Sn.Session.gives.of(Bk.Book.read(p), ns, i, rs) == t : Maybe<&2, Sn.Session.Trace>}:
   h
 
-def Sp.no_wrong_trace(n, f, p, i, rs, d, tr, e):
-  right(n, p, f, i, rs, d, tr, e)
+def Size.pages(s: Sp.Size) -> Word(64n):
+  match s:
+    case Sp.Size{m, _}:
+      m
 
-def Sp.no_other_failure(n, p, i, rs, ns, tr, m, k, e):
-  fine(n, p, i, rs, ns, tr, m, k, gives.is(p, i, rs, ns, Some{tr}, e))
+def Size.groups(s: Sp.Size) -> Word(16n):
+  match s:
+    case Sp.Size{_, k}:
+      k
 
-def Sp.enough_memory(n, p, i, rs, ns, tr, m, k, e, big):
-  holds(n, p, i, rs, ns, tr, m, k, gives.is(p, i, rs, ns, Some{tr}, e),
-    big.as(Sp.Spirv.need(p, i, rs, ns),
-      Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Bk.Book.read(p)), Sn.Session.largest.of(Bk.Book.read(p), ns, i, rs))), 16777216n), Nat.mul(960n, Pg.Program.size.of(Bk.Book.read(p)))),
-      Sv.Spirv.memory(m), Nat.mul(65536n, Ls.Pages(m)), need.eq(p, i, rs, ns), mem.eq(m), big))
+# the size of a driver says its pages and its groups
+def size.pages(+d: Sv.Spirv.Driver, -m: Word(64n), -k: Word(16n), e: {Sp.Size.of(d) == Sp.Size{m, k} : Sp.Size}) -> {Sv.Spirv.Driver.pages(d) == m : Word(64n)}:
+  match d:
+    case Sv.Spirv.Driver{+a, +gs, +ok, +ts, +g, +o}:
+      Equal.cong(Sp.Size, Word(64n), s => Size.pages(s), Sp.Size{a, g}, Sp.Size{m, k}, e)
 
-def Sp.in_subset(n, f, p, i, rs, d):
-  inside(n, p, f, i, rs, d)
+def size.groups(+d: Sv.Spirv.Driver, -m: Word(64n), -k: Word(16n), e: {Sp.Size.of(d) == Sp.Size{m, k} : Sp.Size}) -> {Sv.Spirv.Driver.groups(d) == k : Word(16n)}:
+  match d:
+    case Sv.Spirv.Driver{+a, +gs, +ok, +ts, +g, +o}:
+      Equal.cong(Sp.Size, Word(16n), s => Size.groups(s), Sp.Size{a, g}, Sp.Size{m, k}, e)
+
+def limit(-o: Oc.Outcome, +tr: Sn.Session.Trace, h: Mo.Outcomes(o, tr)) -> Either<{o == T.Outcome.of(tr) : Oc.Outcome}, {Sp.Outcome.is_limit(o) == True{} : Bool}>:
+  match h:
+    case Inl{e}:
+      Inl{e}
+    case Inr{Inl{e}}:
+      Inr{Equal.cong(Oc.Outcome, Bool, u => Sp.Outcome.is_limit(u), o, Oc.Outcome.out_of_memory{}, e)}
+    case Inr{Inr{e}}:
+      Inr{Equal.cong(Oc.Outcome, Bool, u => Sp.Outcome.is_limit(u), o, Oc.Outcome.refused{}, e)}
+
+# w: the module; m and k: the pages and the groups of the driver
+def fine.to(+w: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), +k: Word(16n),
+  h: Sigma<Nat, f => @+d: Sv.Spirv.Driver -> @of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)} -> @ok: {Sv.Spirv.Driver.groups(d) == k : Word(16n)} -> Mo.Outcomes(Sv.Spirv.run(f, w, i, rs, d), tr)>) ->
+  Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == Sp.Size{m, k} : Sp.Size} ->
+    Either<{Sv.Spirv.run(f, w, i, rs, d) == T.Outcome.of(tr) : Oc.Outcome}, {Sp.Outcome.is_limit(Sv.Spirv.run(f, w, i, rs, d)) == True{} : Bool}>>:
+  (+f, g) = h
+  (f, +d => of => (+o = of; limit(Sv.Spirv.run(f, w, i, rs, d), tr, g(d, size.pages(d, m, k, o), size.groups(d, m, k, o)))))
+
+def fine.size(+n: Nat, +p: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace, m: Sp.Size,
+  e: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) ->
+  Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == m : Sp.Size} ->
+    Either<{Sv.Spirv.run(f, Sb.Bytes.build(n, p), i, rs, d) == T.Outcome.of(tr) : Oc.Outcome}, {Sp.Outcome.is_limit(Sv.Spirv.run(f, Sb.Bytes.build(n, p), i, rs, d)) == True{} : Bool}>>:
+  match m:
+    case Sp.Size{+m0, +k}:
+      fine.to(Sb.Bytes.build(n, p), i, rs, tr, m0, k, fine(n, p, i, rs, ns, tr, m0, k, gives.is(p, i, rs, ns, Some{tr}, e)))
+
+def holds.to(+w: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), +k: Word(16n),
+  h: Sigma<Nat, f => @+d: Sv.Spirv.Driver -> @of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)} -> @ok: {Sv.Spirv.Driver.groups(d) == k : Word(16n)} -> @open: {Sv.Spirv.Driver.is_open(d) == True{} : Bool} ->
+    {Sv.Spirv.run(f, w, i, rs, d) == T.Outcome.of(tr) : Oc.Outcome}>) ->
+  Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == Sp.Size{m, k} : Sp.Size} -> {Sv.Spirv.Driver.is_open(d) == True{} : Bool} ->
+    {Sv.Spirv.run(f, w, i, rs, d) == T.Outcome.of(tr) : Oc.Outcome}>:
+  (+f, g) = h
+  (f, +d => of => open => (+o = of; g(d, size.pages(d, m, k, o), size.groups(d, m, k, o), open)))
+
+def holds.size(+n: Nat, +p: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace, m: Sp.Size,
+  e: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>},
+  big: {Sp.Size.is_enough(p, i, rs, ns, m) == True{} : Bool}) ->
+  Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == m : Sp.Size} -> {Sv.Spirv.Driver.is_open(d) == True{} : Bool} ->
+    {Sv.Spirv.run(f, Sb.Bytes.build(n, p), i, rs, d) == T.Outcome.of(tr) : Oc.Outcome}>:
+  match m:
+    case Sp.Size{+m0, +k}:
+      holds.to(Sb.Bytes.build(n, p), i, rs, tr, m0, k, holds(n, p, i, rs, ns, tr, m0, k, gives.is(p, i, rs, ns, Some{tr}, e),
+        big.as(Sp.Spirv.need(p, i, rs, ns),
+          Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Bk.Book.read(p)), Sn.Session.largest.of(Bk.Book.read(p), ns, i, rs))), 16777216n), Nat.mul(960n, Pg.Program.size.of(Bk.Book.read(p)))),
+          Sv.Spirv.memory(m0), Nat.mul(65536n, Ls.Pages(m0)), need.eq(p, i, rs, ns), mem.eq(m0), big)))
+
+def Sp.right(n, p):
+  (+f => +i => +rs => +d => +tr => e => right(n, p, f, i, rs, d, tr, e),
+    (+i => +rs => +ns => +tr => +m => e => fine.size(n, p, i, rs, ns, tr, m, e),
+      (+i => +rs => +ns => +tr => +m => e => big => holds.size(n, p, i, rs, ns, tr, m, e, big),
+        +f => +i => +rs => +d => inside(n, p, f, i, rs, d))))

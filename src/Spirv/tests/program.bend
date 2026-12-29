@@ -1,4 +1,5 @@
 import Base
+import ../../Shared/outcome.bend as Oc
 import ../../Shared/shared.bend as Sd
 import ../impl.bend as Sv
 
@@ -9,7 +10,7 @@ import ../impl.bend as Sv
 # page more than the program needs, or refuses: 0, 1 or 2; how many words the program has, in 4 bytes, the lowest first; the
 # program; its input. The program gets no response.
 #
-# The output: a byte for how it ends, in the order of Spirv.Outcome, then the output or the last request.
+# The output: a byte for how it ends, in the order of Oc.Outcome, then the output or the last request.
 
 def Said.of(n: U32, bs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Con{Sd.Byte.from_u32(n), bs}
@@ -21,22 +22,27 @@ def Reqs.last(rs: List<&2, List<&2, Word(8n)>>, r: List<&2, Word(8n)>) -> List<&
     case Con{q, rest}:
       Reqs.last(rest, q)
 
-def Outcome.show(o: Sv.Spirv.Outcome) -> List<&2, Word(8n)>:
+def Outcome.show(o: Oc.Outcome) -> List<&2, Word(8n)>:
   match o:
-    case Sv.Spirv.Outcome.halt{_, out}:
+    case Oc.Outcome.halt{_, out}:
       Said.of(0, out)
-    case Sv.Spirv.Outcome.yield{reqs}:
+    case Oc.Outcome.yield{reqs}:
       Said.of(1, Reqs.last(reqs, Nil{}))
-    case Sv.Spirv.Outcome.out_of_memory{}:
+    case Oc.Outcome.out_of_memory{}:
       Said.of(2, Nil{})
-    case Sv.Spirv.Outcome.refused{}:
+    case Oc.Outcome.refused{}:
       Said.of(3, Nil{})
-    case Sv.Spirv.Outcome.no_result{}:
+    case Oc.Outcome.no_result{}:
       Said.of(4, Nil{})
-    case Sv.Spirv.Outcome.unsupported{}:
+    case Oc.Outcome.unsupported{}:
       Said.of(5, Nil{})
-    case Sv.Spirv.Outcome.not_done{}:
+    case Oc.Outcome.not_done{}:
       Said.of(6, Nil{})
+    # the model gives none of these two
+    case Oc.Outcome.out_of_stack{}:
+      Said.of(7, Nil{})
+    case Oc.Outcome.trap{}:
+      Said.of(8, Nil{})
 
 def Order.of(k: Nat, +seed: U32) -> List<&2, Nat>:
   match k:

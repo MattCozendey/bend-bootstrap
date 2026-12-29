@@ -307,15 +307,15 @@ def glob.with(-fx: Ex.Wasm.Fixed, +n: Nu.Nums, -gl: Pc.Values(), +mem: Ms.Two, +
 
 # what the host reads at the end of a turn
 def out(+fx: Ex.Wasm.Fixed, -a: U32, -r: U32, h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +gl: Pc.Values(), +mem: Ms.Two, -es: Do.Asks(), +m: Sa.Wds(), +gs: Sa.Wds(), +p: Nat, +max: Nat, +gr: List<&2, Bool>, +hg: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, p, max, gr}), +bs: Bs(),
-  +e: {Nt.State.read(Nt.State{m, gs, p, max, gr}) == Some{bs} : Maybe<&2, Bs()>}) -> {Wm.Wasm.run.output(Wm.Wasm.run.mem(Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), es})) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}:
-  %Equal.sym(Maybe<&2, Mm.Wasm.Mem>, Wm.Wasm.run.mem(Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), es}), Some{A.Pages(p, Ms.Two.b(mem))}, run.mem(fx, a, r, h, o, gl, p, mem, gr, es)) : {Wm.Wasm.run.output(_) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}
+  +e: {Nt.State.read(Nt.State{m, gs, p, max, gr}) == Some{bs} : Maybe<&2, Bs()>}) -> {Wm.Wasm.run.output(Wm.Wasm.run.mem(Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), es})) == Some{bs} : Maybe<&2, Bs()>}:
+  %Equal.sym(Maybe<&2, Mm.Wasm.Mem>, Wm.Wasm.run.mem(Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), es}), Some{A.Pages(p, Ms.Two.b(mem))}, run.mem(fx, a, r, h, o, gl, p, mem, gr, es)) : {Wm.Wasm.run.output(_) == Some{bs} : Maybe<&2, Bs()>}
   Tg.output(m, p, Ms.Two.b(mem), n, bs, glob.few(fx, n, gl, mem, m, gs, p, max, gr, hg), glob.words(fx, n, gl, mem, m, gs, p, max, gr, hg), e)
 
 def status.halt(x: Maybe<&2, Bs()>, -k: Nat, -g: Nat, -b: Nat, +fx: Ex.Wasm.Fixed, -a: U32, -r: U32, h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, -cs: Do.Asks(), +gl: Pc.Values(), +mem: Ms.Two, +es: Do.Asks(), +m: Sa.Wds(), +gs: Sa.Wds(), +p: Nat, +max: Nat, +gr: List<&2, Bool>, +hg: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, p, max, gr}),
   +ex: {Nt.State.read(Nt.State{m, gs, p, max, gr}) == x : Maybe<&2, Bs()>}) -> Turned(Nt.Turn.read(x, bs => Nt.Turn.halt{bs}), k, g, b, fx, o, n, cs, Wm.Wasm.turn.out_halt(Wm.Wasm.run.output(Wm.Wasm.run.mem(Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), es})))):
   match x:
     case Some{+bs}:
-      Inr{Inr{Equal.cong(Wm.Wasm.Outcome, Wm.Wasm.Turn, y => Wm.Wasm.turn.out_halt(y), Wm.Wasm.run.output(Wm.Wasm.run.mem(Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), es})), Wm.Wasm.Outcome.result{bs}, out(fx, a, r, h, o, n, gl, mem, es, m, gs, p, max, gr, hg, bs, ex))}}
+      Inr{Inr{Equal.cong(Maybe<&2, Bs()>, Wm.Wasm.Turn, y => Wm.Wasm.turn.out_halt(y), Wm.Wasm.run.output(Wm.Wasm.run.mem(Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), es})), Some{bs}, out(fx, a, r, h, o, n, gl, mem, es, m, gs, p, max, gr, hg, bs, ex))}}
     case None{}:
       Unit{}
 
@@ -331,7 +331,7 @@ def status.ask(x: Maybe<&2, Bs()>, -k: Nat, +g: Nat, +c: Nat, +b: Nat, +fx: Ex.W
   match x:
     case Some{+bs}:
       +inst = {Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), es} : Wm.Wasm.Instance}
-      Inr{Inr{(gl, (mem, (es, (Nat.sub(g, c), (o, (Equal.cong(Wm.Wasm.Outcome, Wm.Wasm.Turn, y => Wm.Wasm.turn.out_effect(y, inst, Nat.sub(g, c)), Wm.Wasm.run.output(Wm.Wasm.run.mem(inst)), Wm.Wasm.Outcome.result{bs}, out(fx, a, r, h, o, n, gl, mem, es, m, gs, p, max, gr, hg, bs, ex)),
+      Inr{Inr{(gl, (mem, (es, (Nat.sub(g, c), (o, (Equal.cong(Maybe<&2, Bs()>, Wm.Wasm.Turn, y => Wm.Wasm.turn.out_effect(y, inst, Nat.sub(g, c)), Wm.Wasm.run.output(Wm.Wasm.run.mem(inst)), Some{bs}, out(fx, a, r, h, o, n, gl, mem, es, m, gs, p, max, gr, hg, bs, ex)),
         (hg, (hk, ({==}, (sub.le(g, c, l1), fuel.used(g, c, b, l1, l2)))))))))))}}
     case None{}:
       Unit{}

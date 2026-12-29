@@ -1,4 +1,5 @@
 import Base
+import ../Shared/outcome.bend as Oc
 import ../Shared/shared.bend as Sd
 import ./shared/shared/syntax.bend as Sx
 import ./shared/shared/memory.bend as Mm
@@ -12,25 +13,13 @@ import ./shared/exec.bend as Ex
 # WebAssembly 3.0, as the core spec defines it (README 1.6), but for Wasm
 # GC and imports: the binary format (decode.bend), validation (valid.bend)
 # and execution (exec.bend), with the engine's choices (Wasm.Engine).
-# Wasm.run(f, w, i, e) runs the module of the bytes w on the input bytes i,
-# in at most f steps, on the engine e, which decides what the spec leaves
-# open. A module that the model does not decode or validate gives
+# Wasm.run_session(f, w, i, rs, e) runs the module of the bytes w on the input
+# bytes i and the responses rs, in at most f steps, on the engine e, which
+# decides what the spec leaves open. A module that the model does not decode or validate gives
 # unsupported and does not run.
 
 # Types
 # -----
-
-# how a run ends: what run gives (Host); out_of_stack when the engine refuses
-# a call, and refused when it refuses the module (Wasm.Engine)
-type Wasm.Outcome is Data:
-  Wasm.Outcome.result{bytes: List<&2, Word(8n)>}
-  Wasm.Outcome.out_of_memory{}
-  Wasm.Outcome.out_of_stack{}
-  Wasm.Outcome.refused{}
-  Wasm.Outcome.no_result{}
-  Wasm.Outcome.unsupported{}
-  Wasm.Outcome.trap{}
-  Wasm.Outcome.not_done{}
 
 # what an engine decides that the spec leaves open: the most pages that it
 # gives each memory, and its answers to grows within the limits, of memories
@@ -819,54 +808,54 @@ def Wasm.mem.read_bytes(n: Nat, +is64: Bool, +m: Mm.Wasm.Bytes, +a: Word(64n)) -
     case 1n+p:
       Con{Mm.Wasm.Bytes.get(is64, a, m), Wasm.mem.read_bytes(p, is64, m, Word.inc(64n, a))}
 
-def Wasm.run.read.if(ok: Bool, is64: Bool, m: Mm.Wasm.Bytes, a: Word(64n), n: Word(32n)) -> Wasm.Outcome:
+def Wasm.run.read.if(ok: Bool, is64: Bool, m: Mm.Wasm.Bytes, a: Word(64n), n: Word(32n)) -> Maybe<&2, List<&2, Word(8n)>>:
   match ok:
     case True{}:
-      Wasm.Outcome.result{Wasm.mem.read_bytes(Word.to_nat(32n, n), is64, m, a)}
+      Some{Wasm.mem.read_bytes(Word.to_nat(32n, n), is64, m, a)}
     case False{}:
-      Wasm.Outcome.trap{}
+      None{}
 
 # the output: the n bytes from the address a, when they fit
-def Wasm.run.read(m: Mm.Wasm.Mem, +a: Word(32n), +n: Word(32n)) -> Wasm.Outcome:
+def Wasm.run.read(m: Mm.Wasm.Mem, +a: Word(32n), +n: Word(32n)) -> Maybe<&2, List<&2, Word(8n)>>:
   match m:
     case Mm.Wasm.Mem{is64, pages, _, bytes}:
       Wasm.run.read.if(Mm.Wasm.Mem.fits(pages, Mm.Wasm.Mem.wide(Sd.Word.pad(32n, 32n, a)), Sd.Word.pad(32n, 32n, n)), is64, bytes,
         Sd.Word.pad(32n, 32n, a), n)
 
-def Wasm.run.output.of(a: Maybe<&2, Word(32n)>, n: Maybe<&2, Word(32n)>, m: Mm.Wasm.Mem) -> Wasm.Outcome:
+def Wasm.run.output.of(a: Maybe<&2, Word(32n)>, n: Maybe<&2, Word(32n)>, m: Mm.Wasm.Mem) -> Maybe<&2, List<&2, Word(8n)>>:
   match a n:
     case Some{x} Some{k}:
       Wasm.run.read(m, x, k)
     case _ _:
-      Wasm.Outcome.trap{}
+      None{}
 
-def Wasm.run.output.if(ok: Bool, bytes: Mm.Wasm.Bytes, a: U32, n: U32) -> Wasm.Outcome:
+def Wasm.run.output.if(ok: Bool, bytes: Mm.Wasm.Bytes, a: U32, n: U32) -> Maybe<&2, List<&2, Word(8n)>>:
   match ok:
     case True{}:
-      Wasm.Outcome.result{Ex.Wasm.read.bytes(U32.to_nat(n), bytes, a)}
+      Some{Ex.Wasm.read.bytes(U32.to_nat(n), bytes, a)}
     case False{}:
-      Wasm.Outcome.trap{}
+      None{}
 
-def Wasm.run.output.n(+p: U32, +a: U32, r: Ex.Wasm.Peek<U32>) -> Wasm.Outcome:
+def Wasm.run.output.n(+p: U32, +a: U32, r: Ex.Wasm.Peek<U32>) -> Maybe<&2, List<&2, Word(8n)>>:
   match r:
     case Ex.Wasm.Peek{+n, bytes}:
       Wasm.run.output.if(Ex.Wasm.fits(p, a, n), bytes, a, n)
 
-def Wasm.run.output.a(+p: U32, r: Ex.Wasm.Peek<U32>) -> Wasm.Outcome:
+def Wasm.run.output.a(+p: U32, r: Ex.Wasm.Peek<U32>) -> Maybe<&2, List<&2, Word(8n)>>:
   match r:
     case Ex.Wasm.Peek{a, bytes}:
       Wasm.run.output.n(p, a, Ex.Wasm.read32(bytes, 4))
 
-def Wasm.run.output.at(ok: Bool, p: U32, bytes: Mm.Wasm.Bytes) -> Wasm.Outcome:
+def Wasm.run.output.at(ok: Bool, p: U32, bytes: Mm.Wasm.Bytes) -> Maybe<&2, List<&2, Word(8n)>>:
   match ok:
     case True{}:
       Wasm.run.output.a(p, Ex.Wasm.read32(bytes, 0))
     case False{}:
-      Wasm.Outcome.trap{}
+      None{}
 
 # the output: the length at byte 4 of the bytes from the address at byte 0;
 # of a 32-bit memory
-def Wasm.run.output(m: Maybe<&2, Mm.Wasm.Mem>) -> Wasm.Outcome:
+def Wasm.run.output(m: Maybe<&2, Mm.Wasm.Mem>) -> Maybe<&2, List<&2, Word(8n)>>:
   match m:
     case Some{Mm.Wasm.Mem{False{}, +pages, _, bytes}}:
       Wasm.run.output.at(Ex.Wasm.fits(Ex.Wasm.u32(pages), 0, 8), Ex.Wasm.u32(pages), bytes)
@@ -875,101 +864,7 @@ def Wasm.run.output(m: Maybe<&2, Mm.Wasm.Mem>) -> Wasm.Outcome:
         Mm.Wasm.Mem.load(4n, Mm.Wasm.Mem{True{}, pages, max, bytes}, Word.zero(64n), Sd.Word.from_nat(64n, 4n)),
         Mm.Wasm.Mem{True{}, pages, max, bytes})
     case None{}:
-      Wasm.Outcome.trap{}
-
-def Wasm.run.status(zero: Bool, one: Bool, two: Bool, m: Maybe<&2, Mm.Wasm.Mem>) -> Wasm.Outcome:
-  match zero one two:
-    case True{} _ _:
-      Wasm.run.output(m)
-    case False{} True{} _:
-      Wasm.Outcome.out_of_memory{}
-    case False{} False{} True{}:
-      Wasm.Outcome.no_result{}
-    case False{} False{} False{}:
-      Wasm.Outcome.trap{}
-
-# what run gave
-def Wasm.run.ran(r: Wasm.Invoked) -> Wasm.Outcome:
-  match r:
-    case Wasm.Invoked.values{Con{Sx.Wasm.Value.i32{+s}, _}, inst, _}:
-      Wasm.run.status(U32.is_eq(s, 0), U32.is_eq(s, 1), U32.is_eq(s, 2), Wasm.run.mem(inst))
-    case Wasm.Invoked.trap{_}:
-      Wasm.Outcome.trap{}
-    case Wasm.Invoked.exception{_}:
-      Wasm.Outcome.trap{}
-    case Wasm.Invoked.out_of_stack{_}:
-      Wasm.Outcome.out_of_stack{}
-    case Wasm.Invoked.not_done{}:
-      Wasm.Outcome.not_done{}
-    case Wasm.Invoked.unsupported{}:
-      Wasm.Outcome.unsupported{}
-    case _:
-      Wasm.Outcome.trap{}
-
-def Wasm.run.written(m: Maybe<&2, Mm.Wasm.Mem>, f: Nat, inst: Wasm.Instance, a: U32, n: U32) -> Wasm.Outcome:
-  match m inst:
-    case Some{mem} Wasm.Instance{+fx, s, cs}:
-      Wasm.run.ran(Wasm.invoke(f,
-        Wasm.Instance{fx, Ex.Wasm.Store.with_mem(s, Maybe.default(&2, U32, Wasm.host.index(fx), 0), mem), cs}, Wasm.name.run(),
-        [Sx.Wasm.Value.i32{a}, Sx.Wasm.Value.i32{n}]))
-    case None{} _:
-      Wasm.Outcome.trap{}
-
-def Wasm.run.written32(ok: Bool, f: Nat, inst: Wasm.Instance, m: Mm.Wasm.Mem, a: U32, n: U32) -> Wasm.Outcome:
-  match ok:
-    case True{}:
-      Wasm.run.written(Some{m}, f, inst, a, n)
-    case False{}:
-      Wasm.Outcome.trap{}
-
-def Wasm.run.input.of(m: Maybe<&2, Mm.Wasm.Mem>, f: Nat, inst: Wasm.Instance, +a: U32, +n: U32, i: List<&2, Word(8n)>) -> Wasm.Outcome:
-  match m:
-    case Some{Mm.Wasm.Mem{False{}, +pages, max, bytes}}:
-      Wasm.run.written32(Ex.Wasm.fits(Ex.Wasm.u32(pages), a, n), f, inst,
-        Mm.Wasm.Mem{False{}, pages, max, Ex.Wasm.write.bytes(i, a, bytes)}, a, n)
-    case Some{Mm.Wasm.Mem{True{}, pages, max, bytes}}:
-      Wasm.run.written(Mm.Wasm.Mem.write(Mm.Wasm.Mem{True{}, pages, max, bytes}, Ex.Wasm.w64(a), i), f, inst, a, n)
-    case None{}:
-      Wasm.Outcome.trap{}
-
-# the input written from the address a, when its n bytes fit; in a 32-bit
-# memory
-def Wasm.run.input(f: Nat, +inst: Wasm.Instance, a: U32, n: U32, i: List<&2, Word(8n)>) -> Wasm.Outcome:
-  Wasm.run.input.of(Wasm.run.mem(inst), f, inst, a, n, i)
-
-def Wasm.run.alloced.if(full: Bool, f: Nat, inst: Wasm.Instance, a: U32, n: U32, i: List<&2, Word(8n)>) -> Wasm.Outcome:
-  match full:
-    case True{}:
-      Wasm.Outcome.out_of_memory{}
-    case False{}:
-      Wasm.run.input(f, inst, a, n, i)
-
-# what alloc gave: the input's address, or -1 for out of memory; run then
-# has the steps that alloc left
-def Wasm.run.alloced(r: Wasm.Invoked, f: Nat, n: U32, i: List<&2, Word(8n)>) -> Wasm.Outcome:
-  match r:
-    case Wasm.Invoked.values{Con{Sx.Wasm.Value.i32{+a}, _}, inst, used}:
-      Wasm.run.alloced.if(U32.is_eq(a, 4294967295), Nat.sub(f, used), inst, a, n, i)
-    case Wasm.Invoked.trap{_}:
-      Wasm.Outcome.trap{}
-    case Wasm.Invoked.exception{_}:
-      Wasm.Outcome.trap{}
-    case Wasm.Invoked.out_of_stack{_}:
-      Wasm.Outcome.out_of_stack{}
-    case Wasm.Invoked.not_done{}:
-      Wasm.Outcome.not_done{}
-    case Wasm.Invoked.unsupported{}:
-      Wasm.Outcome.unsupported{}
-    case _:
-      Wasm.Outcome.trap{}
-
-# the input's length: an input of 2^32 bytes or more cannot fit in memory
-def Wasm.run.sized(n: Maybe<&2, U32>, +f: Nat, inst: Wasm.Instance, i: List<&2, Word(8n)>) -> Wasm.Outcome:
-  match n:
-    case None{}:
-      Wasm.Outcome.out_of_memory{}
-    case Some{+k}:
-      Wasm.run.alloced(Wasm.invoke(f, inst, Wasm.name.alloc(), [Sx.Wasm.Value.i32{k}]), f, k, i)
+      None{}
 
 # the module exports what the host uses
 def Wasm.run.is_host(inst: Wasm.Instance) -> Bool:
@@ -980,37 +875,6 @@ def Wasm.run.is_host(inst: Wasm.Instance) -> Bool:
         Wasm.host.func(fx, Wasm.export(es, Wasm.name.alloc()), 1n, 1n) &&
         Wasm.host.func(fx, Wasm.export(es, Wasm.name.run()), 2n, 1n)
 
-def Wasm.run.instance(ok: Bool, f: Nat, inst: Wasm.Instance, +i: List<&2, Word(8n)>) -> Wasm.Outcome:
-  match ok:
-    case True{}:
-      Wasm.run.sized(Wasm.length32(i), f, inst, i)
-    case False{}:
-      Wasm.Outcome.unsupported{}
-
-def Wasm.run.made(f: Nat, made: Wasm.Made, i: List<&2, Word(8n)>) -> Wasm.Outcome:
-  match made:
-    case Wasm.Made.instance{+inst, used}:
-      Wasm.run.instance(Wasm.run.is_host(inst), Nat.sub(f, used), inst, i)
-    case Wasm.Made.unsupported{}:
-      Wasm.Outcome.unsupported{}
-    case Wasm.Made.refused{}:
-      Wasm.Outcome.refused{}
-    case Wasm.Made.out_of_memory{}:
-      Wasm.Outcome.out_of_memory{}
-    case Wasm.Made.trap{}:
-      Wasm.Outcome.trap{}
-    case Wasm.Made.exception{}:
-      Wasm.Outcome.trap{}
-    case Wasm.Made.out_of_stack{}:
-      Wasm.Outcome.out_of_stack{}
-    case Wasm.Made.not_done{}:
-      Wasm.Outcome.not_done{}
-
-# a run of the module of the bytes w on the input bytes i, in at most f
-# steps of its functions, on the engine e
-def Wasm.run(+f: Nat, w: List<&2, Word(8n)>, i: List<&2, Word(8n)>, e: Wasm.Engine) -> Wasm.Outcome:
-  Wasm.run.made(f, Wasm.instantiate(f, w, e), i)
-
 # Sessions (status 3 = effect)
 # ----------------------------
 #
@@ -1018,17 +882,6 @@ def Wasm.run(+f: Nat, w: List<&2, Word(8n)>, i: List<&2, Word(8n)>, e: Wasm.Engi
 # (effect): run emits request bytes at mem[0..8] while keeping the instance
 # alive; the host passes each response via alloc + run. Batch programs never
 # return status 3.
-
-type Wasm.SessionOutcome is Data:
-  Wasm.SessionOutcome.halt{reqs: List<&2, List<&2, Word(8n)>>, out: List<&2, Word(8n)>}
-  Wasm.SessionOutcome.yield{reqs: List<&2, List<&2, Word(8n)>>}
-  Wasm.SessionOutcome.out_of_memory{}
-  Wasm.SessionOutcome.out_of_stack{}
-  Wasm.SessionOutcome.refused{}
-  Wasm.SessionOutcome.no_result{}
-  Wasm.SessionOutcome.unsupported{}
-  Wasm.SessionOutcome.trap{}
-  Wasm.SessionOutcome.not_done{}
 
 type Wasm.Turn is Data:
   Wasm.Turn.halt{out: List<&2, Word(8n)>}
@@ -1040,18 +893,18 @@ type Wasm.Turn is Data:
   Wasm.Turn.trap{}
   Wasm.Turn.not_done{}
 
-def Wasm.turn.out_halt(r: Wasm.Outcome) -> Wasm.Turn:
+def Wasm.turn.out_halt(r: Maybe<&2, List<&2, Word(8n)>>) -> Wasm.Turn:
   match r:
-    case Wasm.Outcome.result{bs}:
+    case Some{bs}:
       Wasm.Turn.halt{bs}
-    case _:
+    case None{}:
       Wasm.Turn.trap{}
 
-def Wasm.turn.out_effect(r: Wasm.Outcome, inst: Wasm.Instance, left: Nat) -> Wasm.Turn:
+def Wasm.turn.out_effect(r: Maybe<&2, List<&2, Word(8n)>>, inst: Wasm.Instance, left: Nat) -> Wasm.Turn:
   match r:
-    case Wasm.Outcome.result{req}:
+    case Some{req}:
       Wasm.Turn.effect{req, inst, left}
-    case _:
+    case None{}:
       Wasm.Turn.trap{}
 
 def Wasm.turn.status(zero: Bool, one: Bool, two: Bool, three: Bool, +inst: Wasm.Instance, left: Nat) -> Wasm.Turn:
@@ -1145,63 +998,63 @@ def Wasm.turn.sized(n: Maybe<&2, U32>, +f: Nat, inst: Wasm.Instance, i: List<&2,
 def Wasm.turn(f: Nat, inst: Wasm.Instance, +i: List<&2, Word(8n)>) -> Wasm.Turn:
   Wasm.turn.sized(Wasm.length32(i), f, inst, i)
 
-def Wasm.session.cons(req: List<&2, Word(8n)>, o: Wasm.SessionOutcome) -> Wasm.SessionOutcome:
+def Wasm.session.cons(req: List<&2, Word(8n)>, o: Oc.Outcome) -> Oc.Outcome:
   match o:
-    case Wasm.SessionOutcome.halt{reqs, out}:
-      Wasm.SessionOutcome.halt{Con{req, reqs}, out}
-    case Wasm.SessionOutcome.yield{reqs}:
-      Wasm.SessionOutcome.yield{Con{req, reqs}}
+    case Oc.Outcome.halt{reqs, out}:
+      Oc.Outcome.halt{Con{req, reqs}, out}
+    case Oc.Outcome.yield{reqs}:
+      Oc.Outcome.yield{Con{req, reqs}}
     case other:
       other
 
-def Wasm.run_session.turn(rs: List<&2, List<&2, Word(8n)>>, t: Wasm.Turn) -> Wasm.SessionOutcome:
+def Wasm.run_session.turn(rs: List<&2, List<&2, Word(8n)>>, t: Wasm.Turn) -> Oc.Outcome:
   match rs t:
     case _ Wasm.Turn.halt{out}:
-      Wasm.SessionOutcome.halt{[], out}
+      Oc.Outcome.halt{[], out}
     case _ Wasm.Turn.out_of_memory{}:
-      Wasm.SessionOutcome.out_of_memory{}
+      Oc.Outcome.out_of_memory{}
     case _ Wasm.Turn.out_of_stack{}:
-      Wasm.SessionOutcome.out_of_stack{}
+      Oc.Outcome.out_of_stack{}
     case _ Wasm.Turn.no_result{}:
-      Wasm.SessionOutcome.no_result{}
+      Oc.Outcome.no_result{}
     case _ Wasm.Turn.unsupported{}:
-      Wasm.SessionOutcome.unsupported{}
+      Oc.Outcome.unsupported{}
     case _ Wasm.Turn.trap{}:
-      Wasm.SessionOutcome.trap{}
+      Oc.Outcome.trap{}
     case _ Wasm.Turn.not_done{}:
-      Wasm.SessionOutcome.not_done{}
+      Oc.Outcome.not_done{}
     case Nil{} Wasm.Turn.effect{req, _, _}:
-      Wasm.SessionOutcome.yield{[req]}
+      Oc.Outcome.yield{[req]}
     case Con{r, rs2} Wasm.Turn.effect{req, inst, left}:
       Wasm.session.cons(req, Wasm.run_session.turn(rs2, Wasm.turn(left, inst, r)))
 
-def Wasm.run_session.instance(ok: Bool, f: Nat, inst: Wasm.Instance, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>) -> Wasm.SessionOutcome:
+def Wasm.run_session.instance(ok: Bool, f: Nat, inst: Wasm.Instance, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>) -> Oc.Outcome:
   match ok:
     case True{}:
       Wasm.run_session.turn(rs, Wasm.turn(f, inst, i))
     case False{}:
-      Wasm.SessionOutcome.unsupported{}
+      Oc.Outcome.unsupported{}
 
-def Wasm.run_session.made(f: Nat, made: Wasm.Made, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>) -> Wasm.SessionOutcome:
+def Wasm.run_session.made(f: Nat, made: Wasm.Made, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>) -> Oc.Outcome:
   match made:
     case Wasm.Made.instance{+inst, used}:
       Wasm.run_session.instance(Wasm.run.is_host(inst), Nat.sub(f, used), inst, i, rs)
     case Wasm.Made.unsupported{}:
-      Wasm.SessionOutcome.unsupported{}
+      Oc.Outcome.unsupported{}
     case Wasm.Made.refused{}:
-      Wasm.SessionOutcome.refused{}
+      Oc.Outcome.refused{}
     case Wasm.Made.out_of_memory{}:
-      Wasm.SessionOutcome.out_of_memory{}
+      Oc.Outcome.out_of_memory{}
     case Wasm.Made.trap{}:
-      Wasm.SessionOutcome.trap{}
+      Oc.Outcome.trap{}
     case Wasm.Made.exception{}:
-      Wasm.SessionOutcome.trap{}
+      Oc.Outcome.trap{}
     case Wasm.Made.out_of_stack{}:
-      Wasm.SessionOutcome.out_of_stack{}
+      Oc.Outcome.out_of_stack{}
     case Wasm.Made.not_done{}:
-      Wasm.SessionOutcome.not_done{}
+      Oc.Outcome.not_done{}
 
 # a multi-turn session run of module w on initial input i and subsequent host
 # responses rs, in at most f total steps across all turns, on engine e
-def Wasm.run_session(+f: Nat, w: List<&2, Word(8n)>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, e: Wasm.Engine) -> Wasm.SessionOutcome:
+def Wasm.run_session(+f: Nat, w: List<&2, Word(8n)>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, e: Wasm.Engine) -> Oc.Outcome:
   Wasm.run_session.made(f, Wasm.instantiate(f, w, e), i, rs)

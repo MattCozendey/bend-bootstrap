@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/outcome.bend as Oc
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Shared/proofs/numop.bend as Q
@@ -265,7 +266,7 @@ def next.at4(+c: Md.Cfg, +m: Mm.Buffers, +ts: List<&2, Nat>, +gs: List<&2, Maybe
 def serve.oom(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +x1: U32, +y1: U32, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   hs: HostServed(c, m, pc, fp, alt, sp, two, acc, 5, x1, y1, gs, xs, qs, most)) ->
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}} : Md.Cfg})>:
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg})>:
   (+k, (_, (_, (_, (hk, (ec, _)))))) = hs
   (k, (hk, ec))
 
@@ -273,7 +274,7 @@ def serve.oom(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U3
 def serve.none(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +x1: U32, +y1: U32, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   hs: HostServed(c, m, pc, fp, alt, sp, two, acc, 6, x1, y1, gs, xs, qs, most)) ->
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.no_result{}} : Md.Cfg})>:
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>:
   (+k, (_, (_, (_, (hk, (ec, _)))))) = hs
   (k, (hk, ec))
 
@@ -282,11 +283,11 @@ def serve.halt(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U
   +a: U32, +n: U32, +out: List<&2, Word(8n)>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   hs: HostServed(c, m, pc, fp, alt, sp, two, acc, 2, a, n, gs, xs, qs, most),
   fsaid: @+m5: Mm.Buffers -> @+ws: List<&2, Lo.Low> -> Lo.Lows(ws, m, m5) -> {Sv.Spirv.said(m5, a, n) == Some{out} : Maybe<&2, List<&2, Word(8n)>>}) ->
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), out}} : Md.Cfg})>:
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), out}} : Md.Cfg})>:
   (+k, (+m5, (+ws, (+ts, (hk, (ec, (l, _))))))) = hs
   +es = fsaid(m5)(ws)(l)
   (k, (hk, Equal.trans(Md.Cfg, Md.Steps(k, c, most), Md.Halt(Sv.Spirv.said(m5, a, n), Md.Rest{ts, gs, xs, qs}),
-    Md.Cfg.end{Sv.Spirv.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), out}}, ec,
+    Md.Cfg.end{Oc.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), out}}, ec,
     Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Md.Cfg, o => Md.Halt(o, Md.Rest{ts, gs, xs, qs}), Sv.Spirv.said(m5, a, n), Some{out}, es))))
 
 def serve.ask.go(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +ws: List<&2, Lo.Low>, +k: Nat,
@@ -325,7 +326,7 @@ def serve.ask(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U3
 def serve.input.yield(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +a: U32, +n: U32, +gs: List<&2, Maybe<&2, Nat>>, +qs: Md.Bytes(), +most: U32,
   hs: HostServed(c, m, pc, fp, alt, sp, two, acc, 1, a, n, gs, Nil{}, qs, most)) ->
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, qs)}} : Md.Cfg})>:
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, qs)}} : Md.Cfg})>:
   (+k, (_, (_, (_, (hk, (ec, _)))))) = hs
   (k, (hk, ec))
 
@@ -359,14 +360,14 @@ def serve.input.oom(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +
   +a: U32, +n: U32, +gs: List<&2, Maybe<&2, Nat>>, +x: List<&2, Word(8n)>, +rest: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hno: {Sv.Spirv.input.fits(List.length(&2, Word(8n), x)) == False{} : Bool},
   hs: HostServed(c, m, pc, fp, alt, sp, two, acc, 1, a, n, gs, Con{x, rest}, qs, most)) ->
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}} : Md.Cfg})>:
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg})>:
   (+k, (+m5, (+ws, (+ts, (hk, (ec, _)))))) = hs
   (k, (hk,
     Equal.trans(Md.Cfg, Md.Steps(k, c, most),
       Md.Input.if(Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), m5, a, n, x, rest, ts, gs, qs),
-      Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}}, ec,
+      Md.Cfg.end{Oc.Outcome.out_of_memory{}}, ec,
       (%Equal.sym(Bool, Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), False{}, hno) :
-        {Md.Input.if(_, m5, a, n, x, rest, ts, gs, qs) == Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}} : Md.Cfg}; {==}))))
+        {Md.Input.if(_, m5, a, n, x, rest, ts, gs, qs) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg}; {==}))))
 
 # LAW: status 1 when len(x) fits in 32 bits and n < U32.from_nat(len(x)) writes len(x) to word 4 and keeps Con{x, rest}
 def serve.input.short(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,

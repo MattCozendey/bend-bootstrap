@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/outcome.bend as Oc
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
@@ -79,7 +80,7 @@ def lw.bound.mono(+k1: Nat, +k2: Nat, +groups: U32, hle: L.Le(k1, k2)) ->
   L.Le(Lw.Bound(k1, groups), Lw.Bound(k2, groups)):
   Fr.mul.le.l(k1, k2, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(groups), 71n)), hle)
 
-def steps.end(k: Nat, +o: Sv.Spirv.Outcome, +most: U32) ->
+def steps.end(k: Nat, +o: Oc.Outcome, +most: U32) ->
   {Md.Steps(k, Md.Cfg.end{o}, most) == Md.Cfg.end{o} : Md.Cfg}:
   match k:
     case 0n:
@@ -1366,7 +1367,7 @@ def CallTrap(+bound: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +w
   +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, +most: U32, +oks: List<&2, Bool>) -> Data:
   K.P2(OpenAllTrue(gs, oks),
     K.P2({Nt.Ins.run(nf, body, vs_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs) == Nt.Res.trap{} : Nt.Res},
-      Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.no_result{}} : Md.Cfg})>))
+      Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>))
 
 def CallRet(+bound: Nat, +nf: Nat, +n: Re.Nums, +top: Nat, +two: U32, +bank: Bool, +pc_call: U32,
   +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +vs_caller: List<&2, Nt.Wd>,
@@ -1968,25 +1969,25 @@ def tb.le.turns(rs: Md.Bytes(), +fb: Nat) -> L.Le(TurnStepBound(fb), TurnsBound(
 # CPS unpackers for Turn/Session/Boot results (avoids destructuring computed expressions)
 def with.halt(-R: Type, +b: Nat, -c: Md.Cfg, -qs: Md.Bytes(), -out: Re.Bs(), -most: U32,
   h: Tu.TurnHalt.at(b, c, qs, out, most),
-  go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}} : Md.Cfg} -> R) -> R:
+  go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}} : Md.Cfg} -> R) -> R:
   (+k, (hk, eh)) = h
   go(k)(hk)(eh)
 
 def with.oom(-R: Type, +b: Nat, -c: Md.Cfg, -most: U32,
   h: Tu.TurnOom.at(b, c, most),
-  go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}} : Md.Cfg} -> R) -> R:
+  go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg} -> R) -> R:
   (+k, (hk, eo)) = h
   go(k)(hk)(eo)
 
 def with.trap(-R: Type, +b: Nat, -c: Md.Cfg, -most: U32,
   h: Tu.TurnTrap.at(b, c, most),
-  go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.no_result{}} : Md.Cfg} -> R) -> R:
+  go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg} -> R) -> R:
   (+k, (hk, en)) = h
   go(k)(hk)(en)
 
 def with.yield(-R: Type, +b: Nat, -c: Md.Cfg, -qs: Md.Bytes(), -most: U32,
   h: Tu.TurnYield.at(b, c, qs, most),
-  go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.yield{List.reverse(&2, Re.Bs(), qs)}} : Md.Cfg} -> R) -> R:
+  go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.yield{List.reverse(&2, Re.Bs(), qs)}} : Md.Cfg} -> R) -> R:
   (+k, (hk, ey)) = h
   go(k)(hk)(ey)
 
@@ -2264,7 +2265,7 @@ def turn.after.run.read0(rd: Maybe<&2, Re.Bs()>, +bound: Nat, +nf: Nat, +c_src: 
                Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
                Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_h), cfg0, most), Md.Steps(k_h, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_h, cfg2, most),
                  Hs.steps.add(k_pre, k_h, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_h, c, most), Md.Steps(k_pre, cfg0, most), cfg2, ecfg)),
-               Equal.trans(Md.Cfg, Md.Steps(k_h, cfg2, most), Md.Cfg.end{Sv.Spirv.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}},
+               Equal.trans(Md.Cfg, Md.Steps(k_h, cfg2, most), Md.Cfg.end{Oc.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}},
                  Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
                  eh,
                  Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(e)},
@@ -2424,7 +2425,7 @@ def turn.after.run.read3.cont(rs: Md.Bytes(), +fb: Nat,
                Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(Nil{}, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
                Equal.trans(Md.Cfg, Md.Steps(Nat.add(k03, k_y), cfg0, most), Md.Steps(k_y, Md.Steps(k03, cfg0, most), most), Md.Steps(k_y, cfg3, most),
                  Hs.steps.add(k03, k_y, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_y, c, most), Md.Steps(k03, cfg0, most), cfg3, ec03)),
-               Equal.trans(Md.Cfg, Md.Steps(k_y, cfg3, most), Md.Cfg.end{Sv.Spirv.Outcome.yield{List.reverse(&2, Re.Bs(), Con{q_out, qs})}},
+               Equal.trans(Md.Cfg, Md.Steps(k_y, cfg3, most), Md.Cfg.end{Oc.Outcome.yield{List.reverse(&2, Re.Bs(), Con{q_out, qs})}},
                  Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(Nil{}, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
                  ey,
                  Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(e)},
@@ -2592,7 +2593,7 @@ def turn.after.run.dispatch(w_st: Nt.Wd, +fb: Nat,
                Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
                Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_o), cfg0, most), Md.Steps(k_o, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_o, cfg2, most),
                  Hs.steps.add(k_pre, k_o, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_o, c, most), Md.Steps(k_pre, cfg0, most), cfg2, ecfg)),
-               Equal.trans(Md.Cfg, Md.Steps(k_o, cfg2, most), Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}},
+               Equal.trans(Md.Cfg, Md.Steps(k_o, cfg2, most), Md.Cfg.end{Oc.Outcome.out_of_memory{}},
                  Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
                  eo,
                  Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.memory{},
@@ -2629,7 +2630,7 @@ def turn.after.run.dispatch(w_st: Nt.Wd, +fb: Nat,
                Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
                Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_n), cfg0, most), Md.Steps(k_n, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_n, cfg2, most),
                  Hs.steps.add(k_pre, k_n, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_n, c, most), Md.Steps(k_pre, cfg0, most), cfg2, ecfg)),
-               Equal.trans(Md.Cfg, Md.Steps(k_n, cfg2, most), Md.Cfg.end{Sv.Spirv.Outcome.no_result{}},
+               Equal.trans(Md.Cfg, Md.Steps(k_n, cfg2, most), Md.Cfg.end{Oc.Outcome.no_result{}},
                  Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
                  en,
                  Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.none{},
@@ -2791,7 +2792,7 @@ def turn.after.run.call(+fb: Nat,
              Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_12}), nf, prog)))},
              Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_t), cfg0, most), Md.Steps(k_t, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_t, cfg_r, most),
                Hs.steps.add(k_pre, k_t, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_t, c, most), Md.Steps(k_pre, cfg0, most), cfg_r, ecfg)),
-             Equal.trans(Md.Cfg, Md.Steps(k_t, cfg_r, most), Md.Cfg.end{Sv.Spirv.Outcome.no_result{}},
+             Equal.trans(Md.Cfg, Md.Steps(k_t, cfg_r, most), Md.Cfg.end{Oc.Outcome.no_result{}},
                Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_12}), nf, prog)))},
                et_cfg,
                Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.trap{},
@@ -3047,7 +3048,7 @@ def turn.after.alloc.wd(w_al: Nt.Wd, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
                Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}), nf, prog)))},
                Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_o), cfg0, most), Md.Steps(k_o, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_o, cfg1, most),
                  Hs.steps.add(k_pre, k_o, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_o, c, most), Md.Steps(k_pre, cfg0, most), cfg1, ecfg)),
-               Equal.trans(Md.Cfg, Md.Steps(k_o, cfg1, most), Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}},
+               Equal.trans(Md.Cfg, Md.Steps(k_o, cfg1, most), Md.Cfg.end{Oc.Outcome.out_of_memory{}},
                  Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}), nf, prog)))},
                  eo,
                  Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.memory{},
@@ -3202,7 +3203,7 @@ def turn.after.alloc.call(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_run: ExecF
            Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}), nf, prog)))},
            Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_ta, k_t), cfg0, most), Md.Steps(k_t, Md.Steps(k_ta, cfg0, most), most), Md.Steps(k_t, cfg_a, most),
              Hs.steps.add(k_ta, k_t, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_t, c, most), Md.Steps(k_ta, cfg0, most), cfg_a, ecfg)),
-           Equal.trans(Md.Cfg, Md.Steps(k_t, cfg_a, most), Md.Cfg.end{Sv.Spirv.Outcome.no_result{}},
+           Equal.trans(Md.Cfg, Md.Steps(k_t, cfg_a, most), Md.Cfg.end{Oc.Outcome.no_result{}},
              Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}), nf, prog)))},
              et_cfg,
              Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.trap{},
@@ -3408,7 +3409,7 @@ def run.turn.sized(fits: Bool, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_pair:
           +hb3 : L.Le(3n, TurnsBound(rs, fb)) =
             K.le.trans(3n, tb, TurnsBound(rs, fb), le.add.r(3n, 35n, Nat.add(fb, fb), {==}), htb_le)
           (Nil{}, (open_all_true.nil(gs), Inr{Inr{(k_o, (K.le.trans(k_o, 3n, TurnsBound(rs, fb), hk_o, hb3),
-            Equal.trans(Md.Cfg, Md.Steps(k_o, cfg, most), Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}},
+            Equal.trans(Md.Cfg, Md.Steps(k_o, cfg, most), Md.Cfg.end{Oc.Outcome.out_of_memory{}},
               Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}), nf, prog)))},
               eo,
               Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.memory{},
@@ -3663,7 +3664,7 @@ def with.boot.run(A: Type, +regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_t
     Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, gs, ins),
     Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ins, Nil{}, most),
   on_oom: @+kb: Nat -> L.Le(kb, 48n) ->
-    {Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, gs, ins), most) == Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}} : Md.Cfg} -> A,
+    {Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, gs, ins), most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg} -> A,
   on_ok: @+gs_b: List<&2, Maybe<&2, Nat>> -> @+kb: Nat -> @+mb: Mm.Buffers -> L.Le(kb, 48n) ->
     Bl.Same3(Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb) ->
     Bt.SameBuf2(Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb) ->
@@ -3696,11 +3697,11 @@ def with.boot.ok(A: Type, +regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_tu
 
 def with.early(A: Type, +f: Nat, +code: List<&2, U32>, +i: Re.Bs(), +rs: Md.Bytes(),
   +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +turns: List<&2, Nat>, +k: Word(16n), +order: List<&2, Nat>,
-  +o: Sv.Spirv.Outcome,
-  h: {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == o : Sv.Spirv.Outcome} |
-     {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome},
-  on_done: {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == o : Sv.Spirv.Outcome} -> A,
-  on_nd: {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome} -> A) -> A:
+  +o: Oc.Outcome,
+  h: {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == o : Oc.Outcome} |
+     {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome},
+  on_done: {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == o : Oc.Outcome} -> A,
+  on_nd: {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome} -> A) -> A:
   match h:
     case Inl{eo}:
       on_done(eo)
@@ -4033,10 +4034,10 @@ def EndsOnlyGoal(+c: Rp.Source, +w: List<&2, Word(8n)>, +f: Nat, +i: Re.Bs(), +r
   +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +ok: Bool, +turns: List<&2, Nat>, +k: Word(16n), +order: List<&2, Nat>) -> Type:
   Sigma<&2, &1, Nat, f0 => Sigma<&2, &1, List<&2, Bool>, oks =>
     {Nt.Program.run(f0, Rp.Source.program(c), i, rs, Ls.Pages(m), oks) == Nt.End.wrong{} : Nt.End} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Ls.End.outcome(Nt.Program.run(f0, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) : Sv.Spirv.Outcome} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}>>
+      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Ls.End.outcome(Nt.Program.run(f0, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) : Oc.Outcome} |
+      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome} |
+      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}>>
 
 def run.ends_only.ok(ok: Bool, +fb: Nat,
   +c: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
@@ -4051,7 +4052,7 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
         +regs => +top => +ps => +ls => +linked => _ => _ => _ => _ => _ => _ => _ => _ => ew => hlim => _ => _ => _ => _ => _ => _ => _ => _ => _ =>
           (0n, (Nil{}, Inr{Inr{Inr{Inr{
             %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
-              {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, False{}, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}
+              {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, False{}, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
             Dp.run.refused(f, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, hlim)}}}})))
     case True{}:
       with.compiled(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, turns, k, order), c, ds, w, hcomp,
@@ -4077,16 +4078,16 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
                     Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c), ps, Lk.Labels.trie(ls), linked, mb, elinked, bodies.len.at(regs, top, c), hcd)),
                 +kb => _ => eoom =>
                   with.early(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, turns, k, order),
-                    f, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Sv.Spirv.Outcome.out_of_memory{},
-                    Dp.run.early(f, kb, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Sv.Spirv.Outcome.out_of_memory{}, hlim, eoom),
+                    f, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Oc.Outcome.out_of_memory{},
+                    Dp.run.early(f, kb, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Oc.Outcome.out_of_memory{}, hlim, eoom),
                     eo =>
                       (0n, (Nil{}, Inr{Inr{Inr{Inl{
                         %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
-                          {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome}; eo}}}})),
+                          {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome}; eo}}}})),
                     end0 =>
                       (0n, (Nil{}, Inr{Inr{Inl{
                         %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
-                          {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}; end0}}}))),
+                          {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome}; end0}}}))),
                 +gs_b => +kb => +mb => _ => +s3_b => s2_b => sm1_b => sm2_b => r5_b => +hinv_b => hat_b =>
                   +sb1_b = size_most.to.bound(mb, 1, most, hmost_lt, sm1_b)
                   +hpg_le = boot.pages.le(regs, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hinv_b, sb1_b)
@@ -4127,15 +4128,15 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
                           +ego = Dp.run.goes_on(f, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, vs2, mb2, b2, r2, hlim, eon_f0)
                           (f0, (oks, Inr{Inr{Inl{
                             %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
-                              {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}; ego}}}))),
+                              {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome}; ego}}}))),
                     +oks => _ => +kt => _ => edone =>
                       +erun_eq : {Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks) ==
                                   Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), f0, prog) : Nt.End} =
                         (%emost : {Nt.Program.run(f0, prog, i, rs, _, oks) == Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), f0, prog) : Nt.End};
                          prog.run.of.turns(c, f0, i, rs, U32.to_nat(most), oks, regs, eregs, hpg_le))
                       +eout : {Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), f0, prog))) ==
-                               Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks)) : Sv.Spirv.Outcome} =
-                        Equal.cong(Nt.End, Sv.Spirv.Outcome, e => Ls.End.outcome(e),
+                               Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks)) : Oc.Outcome} =
+                        Equal.cong(Nt.End, Oc.Outcome, e => Ls.End.outcome(e),
                           End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), f0, prog)),
                           Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks),
                           Equal.trans(Nt.End,
@@ -4153,7 +4154,7 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
                           Equal.trans(Md.Cfg, Md.Steps(kt, Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), most),
                             Md.Cfg.end{Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), f0, prog)))},
                             Md.Cfg.end{Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks))},
-                            edone, Equal.cong(Sv.Spirv.Outcome, Md.Cfg, o => Md.Cfg.end{o},
+                            edone, Equal.cong(Oc.Outcome, Md.Cfg, o => Md.Cfg.end{o},
                               Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), f0, prog))),
                               Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks)), eout)))
                       with.early(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, turns, k, order),
@@ -4162,11 +4163,11 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
                         eo =>
                           (f0, (oks, Inr{Inl{
                             %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
-                              {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks)) : Sv.Spirv.Outcome}; eo}})),
+                              {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks)) : Oc.Outcome}; eo}})),
                         end0 =>
                           (f0, (oks, Inr{Inr{Inl{
                             %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
-                              {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}; end0}}})))))))
+                              {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome}; end0}}})))))))
 
 def run.ends_only_as_program(+fb: Nat,
   +c: Rp.Source, +ds: List<&2, Nat>, +most_c: U32, +w: List<&2, Word(8n)>,
@@ -4183,9 +4184,9 @@ def EndsWhenInner(+f: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: 
   +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +ok: Bool, +turns: List<&2, Nat>, +k: Word(16n), +order: List<&2, Nat>) -> Type:
   Sigma<&2, &1, List<&2, Bool>, oks =>
     @known: {Ls.End.is_known(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) == True{} : Bool} ->
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) : Sv.Spirv.Outcome} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}>
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) : Oc.Outcome} |
+      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}>
 
 def run.ends_when.ok(ok: Bool, +fb: Nat,
   +c: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
@@ -4203,7 +4204,7 @@ def run.ends_when.ok(ok: Bool, +fb: Nat,
           +f = Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), U32.inc(U32{Sd.Word.pad(16n, 16n, k)}))
           (Nil{}, known => Inr{Inr{
             %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
-              {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, False{}, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome};
+              {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, False{}, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome};
             Dp.run.refused(f, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, hlim)}}))
     case True{}:
       with.compiled(EndsWhenInner(Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), U32.inc(U32{Sd.Word.pad(16n, 16n, k)})),
@@ -4234,8 +4235,8 @@ def run.ends_when.ok(ok: Bool, +fb: Nat,
                 +kb => hkb => eoom =>
                   (Nil{}, known => Inr{Inl{
                     %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
-                      {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome};
-                    Dp.run.ends(f, kb, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Sv.Spirv.Outcome.out_of_memory{}, hlim, eoom,
+                      {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome};
+                    Dp.run.ends(f, kb, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Oc.Outcome.out_of_memory{}, hlim, eoom,
                       lw.bound.mono(kb, k_max, groups, le.add.r(kb, 48n, TurnsBound(rs, fb), hkb)))}}),
                 +gs_b => +kb => +mb => hkb => +s3_b => s2_b => sm1_b => sm2_b => r5_b => +hinv_b => hat_b =>
                   +sb1_b = size_most.to.bound(mb, 1, most, hmost_lt, sm1_b)
@@ -4268,9 +4269,9 @@ def run.ends_when.ok(ok: Bool, +fb: Nat,
                                 Equal.trans(Nt.End, Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks),
                                   Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog),
                                   Nt.End.wrong{}, erun_eq, ewr))), known)
-                        K.ff({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)) : Sv.Spirv.Outcome} |
-                          {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome} |
-                          {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}, ef)),
+                        K.ff({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)) : Oc.Outcome} |
+                          {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+                          {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}, ef)),
                     +oks => _ => emo => _ => _ => _ => _ => _ => _ => _ =>
                       +erun_eq : {Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks) ==
                                   Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog) : Nt.End} =
@@ -4284,17 +4285,17 @@ def run.ends_when.ok(ok: Bool, +fb: Nat,
                                 Equal.trans(Nt.End, Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks),
                                   Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog),
                                   Nt.End.more{}, erun_eq, emo))), known)
-                        K.ff({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)) : Sv.Spirv.Outcome} |
-                          {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome} |
-                          {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}, ef)),
+                        K.ff({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)) : Oc.Outcome} |
+                          {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+                          {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}, ef)),
                     +oks => _ => +kt => hkt => edone =>
                       +erun_eq : {Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks) ==
                                   Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog) : Nt.End} =
                         (%emost : {Nt.Program.run(nf, prog, i, rs, _, oks) == Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog) : Nt.End};
                          prog.run.of.turns(c, nf, i, rs, U32.to_nat(most), oks, regs, eregs, hpg_le))
                       +eout : {Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog))) ==
-                               Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)) : Sv.Spirv.Outcome} =
-                        Equal.cong(Nt.End, Sv.Spirv.Outcome, e => Ls.End.outcome(e),
+                               Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)) : Oc.Outcome} =
+                        Equal.cong(Nt.End, Oc.Outcome, e => Ls.End.outcome(e),
                           End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog)),
                           Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks),
                           Equal.trans(Nt.End,
@@ -4312,11 +4313,11 @@ def run.ends_when.ok(ok: Bool, +fb: Nat,
                           Equal.trans(Md.Cfg, Md.Steps(kt, Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), most),
                             Md.Cfg.end{Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog)))},
                             Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks))},
-                            edone, Equal.cong(Sv.Spirv.Outcome, Md.Cfg, o => Md.Cfg.end{o},
+                            edone, Equal.cong(Oc.Outcome, Md.Cfg, o => Md.Cfg.end{o},
                               Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog))),
                               Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)), eout)))
                       (oks, known => Inl{%Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
-                        {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)) : Sv.Spirv.Outcome};
+                        {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)) : Oc.Outcome};
                         Dp.run.ends(f, Nat.add(kb, kt), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)), hlim, ed_all,
                           lw.bound.mono(Nat.add(kb, kt), k_max, groups, le.add(kb, 48n, kt, TurnsBound(rs, fb), hkb, hkt)))})))))
 
@@ -4350,7 +4351,7 @@ def run.enough.finish(+fb: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>,
     Md.Steps(kb, Md.Start(code, turns, grows, Con{i, rs}), Sv.Spirv.most(m)), gs_b, Nil{}, Sv.Spirv.most(m))) ->
   {Sv.Spirv.run(Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), U32.inc(U32{Sd.Word.pad(16n, 16n, k)})),
     w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) ==
-   Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome}:
+   Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}:
   match res:
     case Tuple{+oks, Tuple{hoat, Inl{ewr}}}:
       +most = Sv.Spirv.most(m)
@@ -4375,7 +4376,7 @@ def run.enough.finish(+fb: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>,
               Equal.trans(Nt.End, Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}),
                 Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog),
                 Nt.End.wrong{}, erun_eq, ewr))), known)
-      K.ff({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome}, ef)
+      K.ff({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}, ef)
     case Tuple{+oks, Tuple{hoat, Inr{Inl{Tuple{emo, _}}}}}:
       +most = Sv.Spirv.most(m)
       +prog = Rp.Source.program(c)
@@ -4399,7 +4400,7 @@ def run.enough.finish(+fb: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>,
               Equal.trans(Nt.End, Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}),
                 Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog),
                 Nt.End.more{}, erun_eq, emo))), known)
-      K.ff({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome}, ef)
+      K.ff({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}, ef)
     case Tuple{+oks, Tuple{hoat, Inr{Inr{Tuple{+kt, Tuple{hkt, edone}}}}}}:
       +most = Sv.Spirv.most(m)
       +prog = Rp.Source.program(c)
@@ -4417,8 +4418,8 @@ def run.enough.finish(+fb: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>,
           (%emost : {Nt.Program.run(nf, prog, i, rs, _, oks) == Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog) : Nt.End};
            prog.run.of.turns(c, nf, i, rs, U32.to_nat(most), oks, regs, eregs, h33_most)))
       +eout : {Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog))) ==
-               Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome} =
-        Equal.cong(Nt.End, Sv.Spirv.Outcome, e => Ls.End.outcome(e),
+               Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome} =
+        Equal.cong(Nt.End, Oc.Outcome, e => Ls.End.outcome(e),
           End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog)),
           Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}),
           Equal.trans(Nt.End,
@@ -4436,11 +4437,11 @@ def run.enough.finish(+fb: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>,
           Equal.trans(Md.Cfg, Md.Steps(kt, Md.Steps(kb, Md.Start(code, turns, grows, Con{i, rs}), most), most),
             Md.Cfg.end{Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog)))},
             Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}))},
-            edone, Equal.cong(Sv.Spirv.Outcome, Md.Cfg, o => Md.Cfg.end{o},
+            edone, Equal.cong(Oc.Outcome, Md.Cfg, o => Md.Cfg.end{o},
               Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(), U32.to_nat(most), oks}), nf, prog))),
               Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})), eout)))
       %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), code), ew) :
-        {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome}
+        {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}
       Dp.run.ends(f, Nat.add(kb, kt), code, i, rs, m, grows, turns, k, order, Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})), hlim, ed_all,
         lw.bound.mono(Nat.add(kb, kt), k_max, groups, le.add(kb, 48n, kt, TurnsBound(rs, fb), hkb, hkt)))
 
@@ -4456,13 +4457,13 @@ def run.enough.branch(has33: Bool, +fb: Nat,
   pool: ExecPool(rs, c, nf, fb)) ->
   {Sv.Spirv.run(Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), U32.inc(U32{Sd.Word.pad(16n, 16n, k)})),
     w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) ==
-   Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome}:
+   Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}:
   match has33 ehas:
     case False{} +hno:
       with.compiled(
         {Sv.Spirv.run(Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), U32.inc(U32{Sd.Word.pad(16n, 16n, k)})),
           w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) ==
-         Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome},
+         Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome},
         c, ds, w, hcomp,
         +regs => +top => +ps => +ls => +linked => +eregs => _ => elinked => +at_turn => _ => _ => _ => _ => ew => +hlim => _ => ht24 => hpl_turn => _ => _ => _ => _ => _ => _ =>
           +prog = Rp.Source.program(c)
@@ -4478,12 +4479,12 @@ def run.enough.branch(has33: Bool, +fb: Nat,
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Bt.AllOk(_, Re.Nums{ps, Lk.Labels.trie(ls)}); Bt.start.regs.ok(Re.Nums{ps, Lk.Labels.trie(ls)}))
           +eshort : {Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}) == Nt.End.memory{} : Nt.End} =
             prog.run.short(c, nf, i, rs, Ls.Pages(m), Nil{}, hno)
-          +eout_m : {Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome} =
-            Equal.cong(Nt.End, Sv.Spirv.Outcome, e => Ls.End.outcome(e), Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}), Nt.End.memory{}, eshort)
-          with.code.fits({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome},
+          +eout_m : {Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) == Oc.Outcome.out_of_memory{} : Oc.Outcome} =
+            Equal.cong(Nt.End, Oc.Outcome, e => Ls.End.outcome(e), Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}), Nt.End.memory{}, eshort)
+          with.code.fits({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome},
             Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim,
             +lim => elim => hlen0 =>
-              with.boot.run({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome},
+              with.boot.run({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome},
                 regs, top, Re.Nums{ps, Lk.Labels.trie(ls)}, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
                 Bt.start.boot.run(regs, top, Re.Nums{ps, Lk.Labels.trie(ls)}, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
                   hpl_turn, elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
@@ -4491,11 +4492,11 @@ def run.enough.branch(has33: Bool, +fb: Nat,
                     Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
                     Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c), ps, Lk.Labels.trie(ls), linked, mb, elinked, bodies.len.at(regs, top, c), hcd)),
                 +kb => hkb => eoom =>
-                  %Equal.sym(Sv.Spirv.Outcome, Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})), Sv.Spirv.Outcome.out_of_memory{}, eout_m) :
-                    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == _ : Sv.Spirv.Outcome}
+                  %Equal.sym(Oc.Outcome, Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})), Oc.Outcome.out_of_memory{}, eout_m) :
+                    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == _ : Oc.Outcome}
                   %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
-                    {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome}
-                  Dp.run.ends(f, kb, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Sv.Spirv.Outcome.out_of_memory{}, hlim, eoom,
+                    {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome}
+                  Dp.run.ends(f, kb, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, turns, k, order, Oc.Outcome.out_of_memory{}, hlim, eoom,
                     lw.bound.mono(kb, k_max, groups, le.add.r(kb, 48n, TurnsBound(rs, fb), hkb))),
                 _ => _ => +mb => _ => _ => _ => sm1_b => _ => _ => hinv_b => _ =>
                   +hpg_le = boot.pages.le(regs, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hinv_b, size_most.to.bound(mb, 1, most, hmost_lt, sm1_b))
@@ -4503,12 +4504,12 @@ def run.enough.branch(has33: Bool, +fb: Nat,
                     Equal.trans(Bool, True{}, Nat.is_le(Rt.Start.pages(), Ls.Pages(m)), False{},
                       Equal.sym(Bool, Nat.is_le(Rt.Start.pages(), Ls.Pages(m)), True{},
                         (%emost : {Nat.is_le(Rt.Start.pages(), _) == True{} : Bool}; hpg_le)), hno)
-                  K.ft({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome}, ef))))
+                  K.ft({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}, ef))))
     case True{} +h33_pg:
       with.compiled(
         {Sv.Spirv.run(Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), U32.inc(U32{Sd.Word.pad(16n, 16n, k)})),
           w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) ==
-         Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome},
+         Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome},
         c, ds, w, hcomp,
         +regs => +top => +ps => +ls => +linked => +eregs => etop => elinked => +at_turn => +at_alloc => +at_run => +body_alloc => +body_run => ew => +hlim => ht8 => +ht24 => +hpl_turn => hpl_alloc => hpl_run => hfind_alloc => hfind_run => henv0 => hbl_turn0 =>
           +prog = Rp.Source.program(c)
@@ -4532,10 +4533,10 @@ def run.enough.branch(has33: Bool, +fb: Nat,
           +hmost_fp : {U32.is_le(Lk.Frames.pages(U32.from_nat(top)), most) == True{} : Bool} = Bt.u32.le.of.nat(Lk.Frames.pages(U32.from_nat(top)), most, hfp_most)
           +hmost_33 : {U32.is_le(U32.from_nat(Rt.Start.pages()), most) == True{} : Bool} = Bt.u32.le.of.nat(U32.from_nat(Rt.Start.pages()), most, h33_most)
           +hmost_1 : {U32.is_le(1, most) == True{} : Bool} = Bt.u32.le.of.nat(1, most, K.le.trans(1n, Rt.Start.pages(), U32.to_nat(most), {==}, h33_most))
-          with.code.fits({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome},
+          with.code.fits({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome},
             Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim,
             +lim => elim => hlen0 =>
-              with.boot.ok({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome},
+              with.boot.ok({Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome},
                 regs, top, Re.Nums{ps, Lk.Labels.trie(ls)}, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
                 Bt.start.boot.ok(regs, top, Re.Nums{ps, Lk.Labels.trie(ls)}, at_turn, U32.to_nat(most), Nil{}, linked, turns, grows, Con{i, rs}, most,
                   hpl_turn, elen_regs, hrok, ht24, grants, hmost_fp, hmost_33, hmost_1, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
@@ -4568,63 +4569,63 @@ def run.ends_with_enough_memory(+fb: Nat,
   Sigma<&2, &1, Nat, f =>
     @+grows: List<&2, Maybe<&2, Nat>> -> @+turns: List<&2, Nat> -> @+order: List<&2, Nat> ->
     @grants: {Sv.Spirv.grants(grows) == True{} : Bool} ->
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Sv.Spirv.Outcome}>:
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}>:
   +f = Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), U32.inc(U32{Sd.Word.pad(16n, 16n, k)}))
   (f, +grows => +turns => +order => grants =>
     run.enough.branch(Nat.is_le(Rt.Start.pages(), Ls.Pages(m)), fb, c, ds, w, nf, i, rs, m, k, grows, turns, order,
       compiled.prog.of(c, ds, most_c, w, valid, made), frames_fit, known, grants, {==}, pool))
 
 # LAW 4: a_run_is_in_the_subset (corollary of Law 1 + safe)
-def outcome.is_unsupported(o: Sv.Spirv.Outcome) -> Bool:
+def outcome.is_unsupported(o: Oc.Outcome) -> Bool:
   match o:
-    case Sv.Spirv.Outcome.unsupported{}:
+    case Oc.Outcome.unsupported{}:
       True{}
     case _:
       False{}
 
-def end.outcome.ne.unsupported(e: Nt.End, h: {Ls.End.outcome(e) == Sv.Spirv.Outcome.unsupported{} : Sv.Spirv.Outcome}) -> Empty:
+def end.outcome.ne.unsupported(e: Nt.End, h: {Ls.End.outcome(e) == Oc.Outcome.unsupported{} : Oc.Outcome}) -> Empty:
   match e h:
     case Nt.End.halt{+reqs, +out} h0:
-      K.ff(Empty, Equal.cong(Sv.Spirv.Outcome, Bool, o => outcome.is_unsupported(o), Sv.Spirv.Outcome.halt{reqs, out}, Sv.Spirv.Outcome.unsupported{}, h0))
+      K.ff(Empty, Equal.cong(Oc.Outcome, Bool, o => outcome.is_unsupported(o), Oc.Outcome.halt{reqs, out}, Oc.Outcome.unsupported{}, h0))
     case Nt.End.yield{+reqs} h0:
-      K.ff(Empty, Equal.cong(Sv.Spirv.Outcome, Bool, o => outcome.is_unsupported(o), Sv.Spirv.Outcome.yield{reqs}, Sv.Spirv.Outcome.unsupported{}, h0))
+      K.ff(Empty, Equal.cong(Oc.Outcome, Bool, o => outcome.is_unsupported(o), Oc.Outcome.yield{reqs}, Oc.Outcome.unsupported{}, h0))
     case Nt.End.memory{} h0:
-      K.ff(Empty, Equal.cong(Sv.Spirv.Outcome, Bool, o => outcome.is_unsupported(o), Sv.Spirv.Outcome.out_of_memory{}, Sv.Spirv.Outcome.unsupported{}, h0))
+      K.ff(Empty, Equal.cong(Oc.Outcome, Bool, o => outcome.is_unsupported(o), Oc.Outcome.out_of_memory{}, Oc.Outcome.unsupported{}, h0))
     case Nt.End.none{} h0:
-      K.ff(Empty, Equal.cong(Sv.Spirv.Outcome, Bool, o => outcome.is_unsupported(o), Sv.Spirv.Outcome.no_result{}, Sv.Spirv.Outcome.unsupported{}, h0))
+      K.ff(Empty, Equal.cong(Oc.Outcome, Bool, o => outcome.is_unsupported(o), Oc.Outcome.no_result{}, Oc.Outcome.unsupported{}, h0))
     case Nt.End.trap{} h0:
-      K.ff(Empty, Equal.cong(Sv.Spirv.Outcome, Bool, o => outcome.is_unsupported(o), Sv.Spirv.Outcome.no_result{}, Sv.Spirv.Outcome.unsupported{}, h0))
+      K.ff(Empty, Equal.cong(Oc.Outcome, Bool, o => outcome.is_unsupported(o), Oc.Outcome.no_result{}, Oc.Outcome.unsupported{}, h0))
     case Nt.End.wrong{} h0:
-      K.ff(Empty, Equal.cong(Sv.Spirv.Outcome, Bool, o => outcome.is_unsupported(o), Sv.Spirv.Outcome.not_done{}, Sv.Spirv.Outcome.unsupported{}, h0))
+      K.ff(Empty, Equal.cong(Oc.Outcome, Bool, o => outcome.is_unsupported(o), Oc.Outcome.not_done{}, Oc.Outcome.unsupported{}, h0))
     case Nt.End.more{} h0:
-      K.ff(Empty, Equal.cong(Sv.Spirv.Outcome, Bool, o => outcome.is_unsupported(o), Sv.Spirv.Outcome.not_done{}, Sv.Spirv.Outcome.unsupported{}, h0))
+      K.ff(Empty, Equal.cong(Oc.Outcome, Bool, o => outcome.is_unsupported(o), Oc.Outcome.not_done{}, Oc.Outcome.unsupported{}, h0))
 
 def run.in_subset.of(+c: Rp.Source, +w: List<&2, Word(8n)>, +f: Nat, +i: Re.Bs(), +rs: Md.Bytes(),
   +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +ok: Bool, +turns: List<&2, Nat>, +k: Word(16n), +order: List<&2, Nat>,
   safe0: @+f0: Nat -> @+oks: List<&2, Bool> -> {Nt.Program.run(f0, Rp.Source.program(c), i, rs, Ls.Pages(m), oks) != Nt.End.wrong{} : Nt.End},
   h: EndsOnlyGoal(c, w, f, i, rs, m, grows, ok, turns, k, order)) ->
-  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) != Sv.Spirv.Outcome.unsupported{} : Sv.Spirv.Outcome}:
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) != Oc.Outcome.unsupported{} : Oc.Outcome}:
   match h:
     case Tuple{+f0, Tuple{+oks, Inl{ewr}}}:
       eu => safe0(f0)(oks)(ewr)
     case Tuple{+f0, Tuple{+oks, Inr{Inl{eout}}}}:
       eu => end.outcome.ne.unsupported(Nt.Program.run(f0, Rp.Source.program(c), i, rs, Ls.Pages(m), oks),
-        Equal.trans(Sv.Spirv.Outcome, Ls.End.outcome(Nt.Program.run(f0, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)),
-          Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Sv.Spirv.Outcome.unsupported{},
-          Equal.sym(Sv.Spirv.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}),
+        Equal.trans(Oc.Outcome, Ls.End.outcome(Nt.Program.run(f0, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)),
+          Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Oc.Outcome.unsupported{},
+          Equal.sym(Oc.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}),
             Ls.End.outcome(Nt.Program.run(f0, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)), eout), eu))
     case Tuple{_, Tuple{_, Inr{Inr{Inl{end0}}}}}:
-      eu => K.ff(Empty, Equal.cong(Sv.Spirv.Outcome, Bool, o => outcome.is_unsupported(o), Sv.Spirv.Outcome.not_done{}, Sv.Spirv.Outcome.unsupported{},
-        Equal.trans(Sv.Spirv.Outcome, Sv.Spirv.Outcome.not_done{}, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Sv.Spirv.Outcome.unsupported{},
-          Equal.sym(Sv.Spirv.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Sv.Spirv.Outcome.not_done{}, end0), eu)))
+      eu => K.ff(Empty, Equal.cong(Oc.Outcome, Bool, o => outcome.is_unsupported(o), Oc.Outcome.not_done{}, Oc.Outcome.unsupported{},
+        Equal.trans(Oc.Outcome, Oc.Outcome.not_done{}, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Oc.Outcome.unsupported{},
+          Equal.sym(Oc.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Oc.Outcome.not_done{}, end0), eu)))
     case Tuple{_, Tuple{_, Inr{Inr{Inr{Inl{eoom}}}}}}:
-      eu => K.ff(Empty, Equal.cong(Sv.Spirv.Outcome, Bool, o => outcome.is_unsupported(o), Sv.Spirv.Outcome.out_of_memory{}, Sv.Spirv.Outcome.unsupported{},
-        Equal.trans(Sv.Spirv.Outcome, Sv.Spirv.Outcome.out_of_memory{}, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Sv.Spirv.Outcome.unsupported{},
-          Equal.sym(Sv.Spirv.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Sv.Spirv.Outcome.out_of_memory{}, eoom), eu)))
+      eu => K.ff(Empty, Equal.cong(Oc.Outcome, Bool, o => outcome.is_unsupported(o), Oc.Outcome.out_of_memory{}, Oc.Outcome.unsupported{},
+        Equal.trans(Oc.Outcome, Oc.Outcome.out_of_memory{}, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Oc.Outcome.unsupported{},
+          Equal.sym(Oc.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Oc.Outcome.out_of_memory{}, eoom), eu)))
     case Tuple{_, Tuple{_, Inr{Inr{Inr{Inr{eref}}}}}}:
-      eu => K.ff(Empty, Equal.cong(Sv.Spirv.Outcome, Bool, o => outcome.is_unsupported(o), Sv.Spirv.Outcome.refused{}, Sv.Spirv.Outcome.unsupported{},
-        Equal.trans(Sv.Spirv.Outcome, Sv.Spirv.Outcome.refused{}, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Sv.Spirv.Outcome.unsupported{},
-          Equal.sym(Sv.Spirv.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Sv.Spirv.Outcome.refused{}, eref), eu)))
+      eu => K.ff(Empty, Equal.cong(Oc.Outcome, Bool, o => outcome.is_unsupported(o), Oc.Outcome.refused{}, Oc.Outcome.unsupported{},
+        Equal.trans(Oc.Outcome, Oc.Outcome.refused{}, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Oc.Outcome.unsupported{},
+          Equal.sym(Oc.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}), Oc.Outcome.refused{}, eref), eu)))
 
 def driver.turns(d: Sv.Spirv.Driver) -> List<&2, Nat>:
   match d:
@@ -4639,7 +4640,7 @@ def run.in_subset(+fb: Nat,
   safe: @+f0: Nat -> @+oks: List<&2, Bool> ->
     {Nt.Program.run(f0, Rp.Source.program(c), i, rs, Ls.Pages(Sv.Spirv.Driver.pages(d)), oks) != Nt.End.wrong{} : Nt.End},
   pool: ExecPool(rs, c, Lw.Long(f, driver.turns(d)), fb)) ->
-  {Sv.Spirv.run(f, w, i, rs, d) != Sv.Spirv.Outcome.unsupported{} : Sv.Spirv.Outcome}:
+  {Sv.Spirv.run(f, w, i, rs, d) != Oc.Outcome.unsupported{} : Oc.Outcome}:
   match d safe pool:
     case Sv.Spirv.Driver{+m, +grows, +ok, +turns, +k, +order} safe0 pool0:
       run.in_subset.of(c, w, f, i, rs, m, grows, ok, turns, k, order, safe0,

@@ -1,10 +1,11 @@
 import Base
+import ../../../../../Shared/outcome.bend as Oc
 import ../../../../../Spirv/impl.bend as Sv
 
 # More steps of the host change nothing after the end
 # ===================================================
 
-def ended(f: Nat, +o: Sv.Spirv.Outcome, +h: Sv.Spirv.Host) -> {Sv.Spirv.go(f, Sv.Spirv.Next.end{o}, h) == o : Sv.Spirv.Outcome}:
+def ended(f: Nat, +o: Oc.Outcome, +h: Sv.Spirv.Host) -> {Sv.Spirv.go(f, Sv.Spirv.Next.end{o}, h) == o : Oc.Outcome}:
   match f:
     case 0n:
       {==}
@@ -13,7 +14,7 @@ def ended(f: Nat, +o: Sv.Spirv.Outcome, +h: Sv.Spirv.Host) -> {Sv.Spirv.go(f, Sv
 
 # LAW: a run is not done after f steps, or g more give the same
 def more(f: Nat, +g: Nat, x: Sv.Spirv.Next, +h: Sv.Spirv.Host) ->
-  {Sv.Spirv.go(f, x, h) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome} | {Sv.Spirv.go(Nat.add(f, g), x, h) == Sv.Spirv.go(f, x, h) : Sv.Spirv.Outcome}:
+  {Sv.Spirv.go(f, x, h) == Oc.Outcome.not_done{} : Oc.Outcome} | {Sv.Spirv.go(Nat.add(f, g), x, h) == Sv.Spirv.go(f, x, h) : Oc.Outcome}:
   match f x:
     case 0n Sv.Spirv.Next.end{+o}:
       Inr{ended(g, o, h)}

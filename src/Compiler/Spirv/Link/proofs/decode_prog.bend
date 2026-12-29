@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/outcome.bend as Oc
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as Wd
@@ -1624,18 +1625,18 @@ def run.refused.of(+ms: List<&2, U32>, +m0: Sx.Module, +f: Nat, +code: List<&2, 
   +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +turns: List<&2, Nat>, +groups: Word(16n), +order: List<&2, Nat>,
   ep: {Maybe.bind(&2, List<&2, U32>, Sv.Spirv.Program, Sv.Spirv.words(Ls.Code.bytes(ms, code)), ws => Sv.Spirv.program(ws)) ==
        Some{Sv.Spirv.Program{[Sv.Spirv.Part{m0, Ds.Code.of(m0)}], code}} : Maybe<&2, Sv.Spirv.Program>}) ->
-  {Sv.Spirv.run(f, Ls.Code.bytes(ms, code), i, rs, Sv.Spirv.Driver{m, grows, False{}, turns, groups, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}:
+  {Sv.Spirv.run(f, Ls.Code.bytes(ms, code), i, rs, Sv.Spirv.Driver{m, grows, False{}, turns, groups, order}) == Oc.Outcome.refused{} : Oc.Outcome}:
   %Equal.sym(Maybe<&2, Sv.Spirv.Program>,
     Maybe.bind(&2, List<&2, U32>, Sv.Spirv.Program, Sv.Spirv.words(Ls.Code.bytes(ms, code)), ws => Sv.Spirv.program(ws)),
     Some{Sv.Spirv.Program{[Sv.Spirv.Part{m0, Ds.Code.of(m0)}], code}}, ep) :
-    {Sv.Spirv.start(_, False{}, f, U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m), order, turns, grows, Con{i, rs}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}
+    {Sv.Spirv.start(_, False{}, f, U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m), order, turns, grows, Con{i, rs}) == Oc.Outcome.refused{} : Oc.Outcome}
   {==}
 
 # LAW: When accepts == False, Sv.Spirv.run returns refused for any valid compiled code
 def run.refused(+f: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>,
   +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +turns: List<&2, Nat>, +groups: Word(16n), +order: List<&2, Nat>,
   hlim: CodeFits(code)) ->
-  {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, False{}, turns, groups, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}:
+  {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, False{}, turns, groups, order}) == Oc.Outcome.refused{} : Oc.Outcome}:
   run.refused.of(Ma.Machine.words(), Ck.Tree(List.length(&2, U32, Ma.Machine.words())), f, code, i, rs, m, grows, turns, groups, order, program.machine(code, hlim))
 
 def run.eq.host.of(+ms: List<&2, U32>, +f: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>,
@@ -1643,12 +1644,12 @@ def run.eq.host.of(+ms: List<&2, U32>, +f: Nat, +code: List<&2, U32>, +i: List<&
   ep: {Maybe.bind(&2, List<&2, U32>, Sv.Spirv.Program, Sv.Spirv.words(Ls.Code.bytes(ms, code)), ws => Sv.Spirv.program(ws)) ==
        Some{Sv.Spirv.Program{[Sv.Spirv.Part{Ck.Tree(List.length(&2, U32, ms)), Ds.Code.of(Ck.Tree(List.length(&2, U32, ms)))}], code}} : Maybe<&2, Sv.Spirv.Program>}) ->
   {Sv.Spirv.run(f, Ls.Code.bytes(ms, code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, groups, order}) ==
-   Lw.Run(f, Lw.Host(List.length(&2, U32, ms), U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m)), code, order, turns, grows, Con{i, rs}) : Sv.Spirv.Outcome}:
+   Lw.Run(f, Lw.Host(List.length(&2, U32, ms), U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m)), code, order, turns, grows, Con{i, rs}) : Oc.Outcome}:
   %Equal.sym(Maybe<&2, Sv.Spirv.Program>,
     Maybe.bind(&2, List<&2, U32>, Sv.Spirv.Program, Sv.Spirv.words(Ls.Code.bytes(ms, code)), ws => Sv.Spirv.program(ws)),
     Some{Sv.Spirv.Program{[Sv.Spirv.Part{Ck.Tree(List.length(&2, U32, ms)), Ds.Code.of(Ck.Tree(List.length(&2, U32, ms)))}], code}}, ep) :
     {Sv.Spirv.start(_, True{}, f, U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m), order, turns, grows, Con{i, rs}) ==
-     Lw.Run(f, Lw.Host(List.length(&2, U32, ms), U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m)), code, order, turns, grows, Con{i, rs}) : Sv.Spirv.Outcome}
+     Lw.Run(f, Lw.Host(List.length(&2, U32, ms), U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m)), code, order, turns, grows, Con{i, rs}) : Oc.Outcome}
   {==}
 
 # LAW: When accepts == True, Sv.Spirv.run equals Lw.Run over Lw.Host(len(Machine.words()), ...)
@@ -1656,17 +1657,17 @@ def run.eq.host(+f: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List
   +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +turns: List<&2, Nat>, +groups: Word(16n), +order: List<&2, Nat>,
   hlim: CodeFits(code)) ->
   {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, groups, order}) ==
-   Lw.Run(f, Lw.Host(List.length(&2, U32, Ma.Machine.words()), U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m)), code, order, turns, grows, Con{i, rs}) : Sv.Spirv.Outcome}:
+   Lw.Run(f, Lw.Host(List.length(&2, U32, Ma.Machine.words()), U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m)), code, order, turns, grows, Con{i, rs}) : Oc.Outcome}:
   run.eq.host.of(Ma.Machine.words(), f, code, i, rs, m, grows, turns, groups, order, program.machine(code, hlim))
 
 # LAW: Bridge from Md.Steps ending in o to Sv.Spirv.run ending in o (with sufficient fuel)
 def run.ends(+f: Nat, +k: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>,
-  +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +turns: List<&2, Nat>, +groups: Word(16n), +order: List<&2, Nat>, +o: Sv.Spirv.Outcome,
+  +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +turns: List<&2, Nat>, +groups: Word(16n), +order: List<&2, Nat>, +o: Oc.Outcome,
   hlim: CodeFits(code),
   he: {Md.Steps(k, Md.Start(code, turns, grows, Con{i, rs}), Sv.Spirv.most(m)) == Md.Cfg.end{o} : Md.Cfg},
   enough: L.Le(Lw.Bound(k, U32.inc(U32{Sd.Word.pad(16n, 16n, groups)})), f)) ->
-  {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, groups, order}) == o : Sv.Spirv.Outcome}:
-  Equal.trans(Sv.Spirv.Outcome,
+  {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, groups, order}) == o : Oc.Outcome}:
+  Equal.trans(Oc.Outcome,
     Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, groups, order}),
     Lw.Run(f, Lw.Host(List.length(&2, U32, Ma.Machine.words()), U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m)), code, order, turns, grows, Con{i, rs}),
     o,
@@ -1674,22 +1675,22 @@ def run.ends(+f: Nat, +k: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs
     Lw.ends(List.length(&2, U32, Ma.Machine.words()), U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m), code, order, turns, grows, Con{i, rs}, k, f, o,
       machine.single.le(), groups.pos(groups), he, enough))
 
-def early.map(+a: Sv.Spirv.Outcome, +b: Sv.Spirv.Outcome, +o: Sv.Spirv.Outcome, e: {a == b : Sv.Spirv.Outcome},
-  h: {b == o : Sv.Spirv.Outcome} | {b == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}) ->
-  {a == o : Sv.Spirv.Outcome} | {a == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}:
+def early.map(+a: Oc.Outcome, +b: Oc.Outcome, +o: Oc.Outcome, e: {a == b : Oc.Outcome},
+  h: {b == o : Oc.Outcome} | {b == Oc.Outcome.not_done{} : Oc.Outcome}) ->
+  {a == o : Oc.Outcome} | {a == Oc.Outcome.not_done{} : Oc.Outcome}:
   match h:
     case Inl{h1}:
-      Inl{Equal.trans(Sv.Spirv.Outcome, a, b, o, e, h1)}
+      Inl{Equal.trans(Oc.Outcome, a, b, o, e, h1)}
     case Inr{h2}:
-      Inr{Equal.trans(Sv.Spirv.Outcome, a, b, Sv.Spirv.Outcome.not_done{}, e, h2)}
+      Inr{Equal.trans(Oc.Outcome, a, b, Oc.Outcome.not_done{}, e, h2)}
 
 # LAW: Bridge from Md.Steps ending in o to Sv.Spirv.run ending in o or not_done for any fuel f
 def run.early(+f: Nat, +k: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>,
-  +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +turns: List<&2, Nat>, +groups: Word(16n), +order: List<&2, Nat>, +o: Sv.Spirv.Outcome,
+  +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +turns: List<&2, Nat>, +groups: Word(16n), +order: List<&2, Nat>, +o: Oc.Outcome,
   hlim: CodeFits(code),
   he: {Md.Steps(k, Md.Start(code, turns, grows, Con{i, rs}), Sv.Spirv.most(m)) == Md.Cfg.end{o} : Md.Cfg}) ->
-  {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, groups, order}) == o : Sv.Spirv.Outcome} |
-    {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, groups, order}) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}:
+  {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, groups, order}) == o : Oc.Outcome} |
+    {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, groups, order}) == Oc.Outcome.not_done{} : Oc.Outcome}:
   early.map(
     Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, groups, order}),
     Lw.Run(f, Lw.Host(List.length(&2, U32, Ma.Machine.words()), U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m)), code, order, turns, grows, Con{i, rs}),
@@ -1704,11 +1705,11 @@ def run.goes_on(+f: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List
   +vs: List<&2, U32>, +mb: Mm.Buffers, +b: Nat, +r: Md.Rest,
   hlim: CodeFits(code),
   he: {Md.Steps(Lw.Long(f, turns), Md.Start(code, turns, grows, Con{i, rs}), Sv.Spirv.most(m)) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}) ->
-  {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, groups, order}) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}:
-  Equal.trans(Sv.Spirv.Outcome,
+  {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, groups, order}) == Oc.Outcome.not_done{} : Oc.Outcome}:
+  Equal.trans(Oc.Outcome,
     Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, groups, order}),
     Lw.Run(f, Lw.Host(List.length(&2, U32, Ma.Machine.words()), U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m)), code, order, turns, grows, Con{i, rs}),
-    Sv.Spirv.Outcome.not_done{},
+    Oc.Outcome.not_done{},
     run.eq.host(f, code, i, rs, m, grows, turns, groups, order, hlim),
     Lw.goes_on(List.length(&2, U32, Ma.Machine.words()), U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), Sv.Spirv.most(m), code, order, turns, grows, Con{i, rs}, f, vs, mb, b, r,
       machine.single.le(), groups.pos(groups), he))

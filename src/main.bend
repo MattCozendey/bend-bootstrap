@@ -28,7 +28,6 @@ import ./Compiler/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
 import ./Compiler/Wasm/Fast/proofs/transport.bend as FastProof
 import ./Incremental/Engine/proof.bend as IncrementalProof
-import ./Session/proof.bend as SessionProof
 import ./Session/Server/proof.bend as ServerProof
 import ./Session/Server/impl.bend as Server
 import ./Solver/Program/proofs/main.bend as SolverProgram

@@ -6,6 +6,7 @@
 # out of memory. They hold for any functions that make a valid program (Nt.Program.is_valid).
 
 import Base
+import ../../../Shared/outcome.bend as Oc
 import ../../../Shared/shared.bend as Sd
 import ../../../Spirv/impl.bend as Sv
 import ../../Native/impl.bend as Nt
@@ -88,20 +89,20 @@ def End.is_known(e: Nt.End) -> Bool:
       True{}
 
 # the SPIR-V outcome that corresponds to e
-def End.outcome(e: Nt.End) -> Sv.Spirv.Outcome:
+def End.outcome(e: Nt.End) -> Oc.Outcome:
   match e:
     case Nt.End.halt{reqs, out}:
-      Sv.Spirv.Outcome.halt{reqs, out}
+      Oc.Outcome.halt{reqs, out}
     case Nt.End.yield{reqs}:
-      Sv.Spirv.Outcome.yield{reqs}
+      Oc.Outcome.yield{reqs}
     case Nt.End.memory{}:
-      Sv.Spirv.Outcome.out_of_memory{}
+      Oc.Outcome.out_of_memory{}
     case Nt.End.none{}:
-      Sv.Spirv.Outcome.no_result{}
+      Oc.Outcome.no_result{}
     case Nt.End.trap{}:
-      Sv.Spirv.Outcome.no_result{}
+      Oc.Outcome.no_result{}
     case _:
-      Sv.Spirv.Outcome.not_done{}
+      Oc.Outcome.not_done{}
 
 # Laws
 # ----
@@ -127,10 +128,10 @@ law a_run_ends_only_as_its_program_does:
   exs f0: Nat
   exs oks: List<&2, Bool>
   {Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks) == Nt.End.wrong{} : Nt.End} |
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks)) : Sv.Spirv.Outcome} |
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome} |
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome} |
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
 
 # LAW, an end: when the Native program ends within n for every grow sequence oks, the SPIR-V
 # program ends within one fuel f for all drivers of m pages and k groups, in the same way,
@@ -154,9 +155,9 @@ law a_run_ends_when_its_program_does:
   for +order: List<&2, Nat>
   exs oks: List<&2, Bool>
   for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) == True{} : Bool}
-  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) : Sv.Spirv.Outcome} |
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome} |
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
 
 # LAW, enough memory: when frames fit in Pages(m) and the driver is open (accepts modules
 # and grants every grow within m pages), the SPIR-V program gives what Native gives with Nil{}
@@ -179,7 +180,7 @@ law a_run_ends_with_enough_memory:
   for +turns: List<&2, Nat>
   for +order: List<&2, Nat>
   for grants: {Sv.Spirv.grants(grows) == True{} : Bool}
-  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) : Sv.Spirv.Outcome}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) : Oc.Outcome}
 
 # LAW, in the subset: a run of a valid compiled SPIR-V program that is never wrong is never unsupported
 law a_run_is_in_the_subset:
@@ -195,4 +196,4 @@ law a_run_is_in_the_subset:
   for +d: Sv.Spirv.Driver
   for safe: @+f0: Nat -> @+oks: List<&2, Bool> ->
     {Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(Sv.Spirv.Driver.pages(d)), oks) != Nt.End.wrong{} : Nt.End}
-  {Sv.Spirv.run(f, w, i, rs, d) != Sv.Spirv.Outcome.unsupported{} : Sv.Spirv.Outcome}
+  {Sv.Spirv.run(f, w, i, rs, d) != Oc.Outcome.unsupported{} : Oc.Outcome}

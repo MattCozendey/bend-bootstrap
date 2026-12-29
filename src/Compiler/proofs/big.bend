@@ -1,7 +1,7 @@
 # compiler: the constant of the law
 # =================================
 #
-# Program.need has 16777216 bytes for what every program needs. Bend and the kernel can only
+# Session.need has 16777216 bytes for what every program needs. Bend and the kernel can only
 # count to such a number, one unit after the other, and the kernel takes at most 400,000,000
 # steps for one def. So three defs count, once each, as far as the proof needs (first, second,
 # third).

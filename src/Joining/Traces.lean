@@ -32,10 +32,17 @@ def traceOf : Trace → Term
   | .halt reqs out => ctor "Session_2f_impl_3a_Session.Trace.halt" [Form.texts reqs, bytes out]
   | .yield reqs => ctor "Session_2f_impl_3a_Session.Trace.yield" [Form.texts reqs]
 
--- the trace, as a value of Wasm.SessionOutcome
+-- the trace, as a value of Outcome (Shared/outcome.bend)
 def outcomeOf : Trace → Term
-  | .halt reqs out => ctor "Wasm_2f_impl_3a_Wasm.SessionOutcome.halt" [Form.texts reqs, bytes out]
-  | .yield reqs => ctor "Wasm_2f_impl_3a_Wasm.SessionOutcome.yield" [Form.texts reqs]
+  | .halt reqs out => ctor "Shared_2f_outcome_3a_Outcome.halt" [Form.texts reqs, bytes out]
+  | .yield reqs => ctor "Shared_2f_outcome_3a_Outcome.yield" [Form.texts reqs]
+
+-- the outcomes that are no trace: Outcome.out_of_memory{} and so on
+def outOfMemory : Term := ctor "Shared_2f_outcome_3a_Outcome.out__of__memory" []
+def outOfStack : Term := ctor "Shared_2f_outcome_3a_Outcome.out__of__stack" []
+def refused : Term := ctor "Shared_2f_outcome_3a_Outcome.refused" []
+-- what the model of a machine does not cover
+def unsupported : Term := ctor "Shared_2f_outcome_3a_Outcome.unsupported" []
 
 theorem plain_texts : Plain (Form.texts rs) := plain_list (by
   intro x hx
@@ -113,7 +120,7 @@ theorem typed_list (hT : Contains B baseTypes) (cl : Book.Closed B) (hA : Term.C
     refine typed_pair (Bt := Enu ["()"]) (ih fun y hy => h y (by simp [hy])) (typed_label (ks := ["()"]) (by simp) ?_) .refl
     simp only [Term.inst, Term.sub]; exact .refl
 
-private theorem canon_unit (wt : Book.WellTyped B) (v : Value B u) (h : Typed B [] u T) (c : Conv B T (Enu ["()"])) : u = Lab "()" := by
+theorem canon_unit (wt : Book.WellTyped B) (v : Value B u) (h : Typed B [] u T) (c : Conv B T (Enu ["()"])) : u = Lab "()" := by
   obtain ⟨k, hk, rfl⟩ := canon_enu wt v (.conv h (.conv c))
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
   rw [hk]
@@ -326,13 +333,13 @@ theorem typed_trace (hT : Contains B baseTypes) (cl : Book.Closed B) (hS : Conta
       | refine typed_pair (Bt := Enu ["()"]) (typed_texts hT cl) (typed_label (ks := ["()"]) (by simp) .refl) ?_
         exact .step (.app (.delta h2 (cl _ _ h2)) par_refl) (.step (.miss (by decide) par_refl) (.step (.hit par_refl) .refl))
 
--- Session.outcome_of(tr)
+-- Outcome.of(tr)
 theorem outcome_run (hS : Contains B sessionVersion) :
-    Runs B (App Q1 (Ref "Session_2f_spec_3a_Session.outcome__of") (traceOf tr)) (outcomeOf tr) := by
-  have hk := hS «sessionVersion.Session_2f_spec_3a_Session.outcome__of» (by simp [sessionVersion])
+    Runs B (App Q1 (Ref "Session_2f_target_3a_Outcome.of") (traceOf tr)) (outcomeOf tr) := by
+  have hk := hS «sessionVersion.Session_2f_target_3a_Outcome.of» (by simp [sessionVersion])
   cases tr <;>
     exact Kit.call hk (.cons (fun _ => plain_trace.value) .nil)
-      (by simp [«sessionVersion.Session_2f_spec_3a_Session.outcome__of», traceOf, ctor, walk, bindsAt, Quan.live, Quan.fld, takes, Term.sub,
+      (by simp [«sessionVersion.Session_2f_target_3a_Outcome.of», traceOf, ctor, walk, bindsAt, Quan.live, Quan.fld, takes, Term.sub,
         Env.sub, Term.spine]; rfl) (.refl plain_outcome.value)
 
 end

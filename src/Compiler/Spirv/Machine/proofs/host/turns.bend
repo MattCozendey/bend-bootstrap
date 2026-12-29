@@ -1,4 +1,5 @@
 import Base
+import ../../../../../Shared/outcome.bend as Oc
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/u32.bend as U
 import ../../../../../Spirv/impl.bend as Sv
@@ -39,7 +40,7 @@ def stuck(k: Nat, +most: U32) -> {M.Steps(k, M.Cfg.bad{}, most) == M.Cfg.bad{} :
     case 1n+p:
       stuck(p, most)
 
-def ended(k: Nat, +o: Sv.Spirv.Outcome, +most: U32) -> {M.Steps(k, M.Cfg.end{o}, most) == M.Cfg.end{o} : M.Cfg}:
+def ended(k: Nat, +o: Oc.Outcome, +most: U32) -> {M.Steps(k, M.Cfg.end{o}, most) == M.Cfg.end{o} : M.Cfg}:
   match k:
     case 0n:
       {==}

@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/outcome.bend as Oc
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as Wd
@@ -783,9 +784,9 @@ def block.drop(xs: List<&2, Cd.Instr>, k: Nat, +n: Re.Nums, +m: Mm.Buffers, +pc:
 def stop6.served(+c: Md.Cfg, +k1: Nat, +m2: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32,
   +r: Md.Rest, +most: U32, +a: U32, +n: U32,
   hk1: L.Le(k1, 1n), hs: Ac.Served(Md.Step(Md.Steps(k1, c, most), most), m2, pc2, fp2, alt2, sp2, acc2, r, most, 6, a, n)) ->
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.no_result{}} : Md.Cfg})>:
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>:
   (_, (esrv, _)) = hs
-  +ec = Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, 2n), c, most), Md.Step(Md.Step(Md.Steps(k1, c, most), most), most), Md.Cfg.end{Sv.Spirv.Outcome.no_result{}},
+  +ec = Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, 2n), c, most), Md.Step(Md.Step(Md.Steps(k1, c, most), most), most), Md.Cfg.end{Oc.Outcome.no_result{}},
     Hs.steps.add(k1, 2n, c, most), esrv)
   (Nat.add(k1, 2n), (Li.le([k1], [Li.Two{Li.E.v{0n}, Li.E.k{1n}}], Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.k{3n}, (hk1, Unit{}), {==}), ec))
 
@@ -795,7 +796,7 @@ def stop6.words(+c: Md.Cfg, +k1: Nat, +m2: Mm.Buffers, +pc2: U32, +fp2: U32, +al
   hlive: Lv.Live(Md.Step(Md.Steps(k1, c, most), most), T.Kept{0, left2, pc2, fp2, alt2, sp2, two, acc2, m2}, b2, Md.Rest{ts2, gs, xs, qs}),
   h3: Sigma<&2, &2, U32, a => Ov.Reads(m2, 0, 3, a)>,
   h4: Sigma<&2, &2, U32, nv => Ov.Reads(m2, 0, 4, nv)>) ->
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.no_result{}} : Md.Cfg})>:
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>:
   (+a, ha) = h3
   (+nv, hn) = h4
   stop6.served(c, k1, m2, pc2, fp2, alt2, sp2, acc2, Md.Rest{ts2, gs, xs, qs}, most, a, nv, hk1,
@@ -805,7 +806,7 @@ def stop6.none(+c: Md.Cfg, +k1: Nat, +m2: Mm.Buffers, +pc2: U32, +fp2: U32, +alt
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   hk1: L.Le(k1, 1n), +g2: Lo.Big(m2), r0: Ov.Reads(m2, 0, 0, 6),
   hst: Aw.Stopped(Md.Step(Md.Steps(k1, c, most), most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs)) ->
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.no_result{}} : Md.Cfg})>:
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>:
   (+left2, (+b2, (+ts2, hlive))) = hst
   stop6.words(c, k1, m2, pc2, fp2, alt2, sp2, two, acc2, left2, b2, ts2, gs, xs, qs, most, hk1, g2, r0, hlive,
     Aw.word(m2, 3, g2, {==}), Aw.word(m2, 4, g2, {==}))
@@ -2180,19 +2181,19 @@ def jump.put(es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>,
 
 # Trap outcome types (reused by goto.wrong, goto_one.wrong, and trap.step)
 def TrapStep(-c: Md.Cfg, -most: U32) -> Data:
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.no_result{}} : Md.Cfg})>
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>
 
 def TrapOut(-c: Md.Cfg, -most: U32) -> Data:
-  Sigma<&2, &2, Nat, k => {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.no_result{}} : Md.Cfg}>
+  Sigma<&2, &2, Nat, k => {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg}>
 
 def trap.out.step(+c: Md.Cfg, +k1: Nat, +most: U32, h2: TrapStep(Md.Steps(k1, c, most), most)) -> TrapOut(c, most):
   (+k2, (_, eq2)) = h2
-  (Nat.add(k1, k2), Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Md.Cfg.end{Sv.Spirv.Outcome.no_result{}},
+  (Nat.add(k1, k2), Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Md.Cfg.end{Oc.Outcome.no_result{}},
     Hs.steps.add(k1, k2, c, most), eq2))
 
 def trap.out.chain(+c: Md.Cfg, +k1: Nat, +most: U32, h2: TrapOut(Md.Steps(k1, c, most), most)) -> TrapOut(c, most):
   (+k2, eq2) = h2
-  (Nat.add(k1, k2), Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Md.Cfg.end{Sv.Spirv.Outcome.no_result{}},
+  (Nat.add(k1, k2), Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Md.Cfg.end{Oc.Outcome.no_result{}},
     Hs.steps.add(k1, k2, c, most), eq2))
 
 def ref.holds.place(+r: Cd.Ref, +n: Re.Nums, +w: Nt.Wd, +place: U32, +m: Mm.Buffers, +fp: Nat,

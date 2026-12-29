@@ -6,6 +6,7 @@
 # They hold for any functions that make a valid program (Nt.Program.is_valid).
 
 import Base
+import ../../../Shared/outcome.bend as Oc
 import ../../../Wasm/impl.bend as Wa
 import ../../../Program/impl.bend as Pg
 import ../../Native/impl.bend as Nt
@@ -45,20 +46,20 @@ def End.is_known(e: Nt.End) -> Bool:
       True{}
 
 # a session that ends with e
-def End.session(e: Nt.End) -> Wa.Wasm.SessionOutcome:
+def End.session(e: Nt.End) -> Oc.Outcome:
   match e:
     case Nt.End.halt{reqs, out}:
-      Wa.Wasm.SessionOutcome.halt{reqs, out}
+      Oc.Outcome.halt{reqs, out}
     case Nt.End.yield{reqs}:
-      Wa.Wasm.SessionOutcome.yield{reqs}
+      Oc.Outcome.yield{reqs}
     case Nt.End.memory{}:
-      Wa.Wasm.SessionOutcome.out_of_memory{}
+      Oc.Outcome.out_of_memory{}
     case Nt.End.none{}:
-      Wa.Wasm.SessionOutcome.no_result{}
+      Oc.Outcome.no_result{}
     case Nt.End.trap{}:
-      Wa.Wasm.SessionOutcome.trap{}
+      Oc.Outcome.trap{}
     case _:
-      Wa.Wasm.SessionOutcome.not_done{}
+      Oc.Outcome.not_done{}
 
 # Laws
 # ----
@@ -81,10 +82,10 @@ law a_session_ends_only_as_its_program_does:
   for +cs: List<&2, Nat>
   for +x: List<&2, Bool>
   {Rup.Source.run(f, c, i, as, m, gs) == Nt.End.wrong{} : Nt.End} |
-    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.session(Rup.Source.run(f, c, i, as, m, gs)) : Wa.Wasm.SessionOutcome} |
-    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.not_done{} : Wa.Wasm.SessionOutcome} |
-    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.out_of_stack{} : Wa.Wasm.SessionOutcome} |
-    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.refused{} : Wa.Wasm.SessionOutcome}
+    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.session(Rup.Source.run(f, c, i, as, m, gs)) : Oc.Outcome} |
+    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.not_done{} : Oc.Outcome} |
+    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.out_of_stack{} : Oc.Outcome} |
+    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.refused{} : Oc.Outcome}
 
 # LAW, an end: a session ends when its program does within n, and in the same way, in
 # one fuel f for all inputs and engines; or the engine does not accept the module; or
@@ -105,11 +106,11 @@ law a_session_ends_when_its_program_does:
   for +cs: List<&2, Nat>
   for +x: List<&2, Bool>
   for known: {End.is_known(Rup.Source.run(n, c, i, as, m, gs)) == True{} : Bool}
-  {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.session(Rup.Source.run(n, c, i, as, m, gs)) : Wa.Wasm.SessionOutcome} |
+  {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.session(Rup.Source.run(n, c, i, as, m, gs)) : Oc.Outcome} |
     ({a == False{} : Bool} &
-      {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.refused{} : Wa.Wasm.SessionOutcome}) |
+      {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.refused{} : Oc.Outcome}) |
     ({Wa.Wasm.holds(cs, Pg.Program.frames()) == False{} : Bool} &
-      {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.out_of_stack{} : Wa.Wasm.SessionOutcome})
+      {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.out_of_stack{} : Oc.Outcome})
 
 # LAW, in the subset: a session is never outside of the part of Wasm that the model
 # covers
@@ -123,4 +124,4 @@ law a_session_is_in_the_subset:
   for +i: List<&2, Word(8n)>
   for +as: List<&2, List<&2, Word(8n)>>
   for +eng: Wa.Wasm.Engine
-  {Wa.Wasm.run_session(f, w, i, as, eng) != Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}
+  {Wa.Wasm.run_session(f, w, i, as, eng) != Oc.Outcome.unsupported{} : Oc.Outcome}

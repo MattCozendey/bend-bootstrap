@@ -394,7 +394,7 @@ def Fast.book(+ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
 # Later: a retry for enough_memory
 # --------------------------------
 #
-# Not built. A swapped book may need more memory than Program.need asks, which only the plain book's
+# Not built. A swapped book may need more memory than Session.need asks, which only the plain book's
 # run bounds (README 4.2 keeps "enough" free of the compiler). So the compiler of README 2.5 uses no
 # rule yet, and a compile with rules is the entry of measure/fastdefs/compiler.bend. The plan, for a
 # program (a session can not run again: its requests are out):

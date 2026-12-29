@@ -1,4 +1,5 @@
 import Base
+import ../../../../../Shared/outcome.bend as Oc
 import ../../../../../Spirv/impl.bend as Sv
 import ../../../../../Spirv/shared/memory.bend as Mm
 import ../../../Shader/proofs/meaning.bend as Me
@@ -26,7 +27,7 @@ type Rest is Data:
 # specs define nothing
 type Cfg is Data:
   Cfg.on{vs: List<&2, U32>, m: Mm.Buffers, b: Nat, r: Rest}
-  Cfg.end{o: Sv.Spirv.Outcome}
+  Cfg.end{o: Oc.Outcome}
   Cfg.bad{}
 
 # The start of a dispatch
@@ -68,20 +69,20 @@ def Input.if(ok: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +x: List<&2, Word(8n)>,
     case True{}:
       Next.if(Sv.Spirv.put(m, a, n, x), Rest{ts, gs, Bool.pick(Bytes(), Sv.Spirv.is_short(x, n), Con{x, xs}, xs), qs})
     case False{}:
-      Cfg.end{Sv.Spirv.Outcome.out_of_memory{}}
+      Cfg.end{Oc.Outcome.out_of_memory{}}
 
 # the input or the next response, for n bytes at a
 def Input(+m: Mm.Buffers, +a: U32, +n: U32, r: Rest) -> Cfg:
   match r:
     case Rest{_, _, Nil{}, qs}:
-      Cfg.end{Sv.Spirv.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, qs)}}
+      Cfg.end{Oc.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, qs)}}
     case Rest{ts, gs, Con{+x, +xs}, qs}:
       Input.if(Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), m, a, n, x, xs, ts, gs, qs)
 
 def Halt(out: Maybe<&2, List<&2, Word(8n)>>, r: Rest) -> Cfg:
   match out r:
     case Some{x} Rest{_, _, _, qs}:
-      Cfg.end{Sv.Spirv.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), x}}
+      Cfg.end{Oc.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), x}}
     case None{} _:
       Cfg.bad{}
 
@@ -110,9 +111,9 @@ def Serve(s: U32, +m: Mm.Buffers, +a: U32, +n: U32, r: Rest, most: U32) -> Cfg:
     case 4:
       Pages(m, a, n, r, most)
     case 5:
-      Cfg.end{Sv.Spirv.Outcome.out_of_memory{}}
+      Cfg.end{Oc.Outcome.out_of_memory{}}
     case 6:
-      Cfg.end{Sv.Spirv.Outcome.no_result{}}
+      Cfg.end{Oc.Outcome.no_result{}}
     case _:
       Cfg.bad{}
 
