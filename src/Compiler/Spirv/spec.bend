@@ -6,9 +6,15 @@
 # that ends in its first turn, so these laws are also about it.
 
 import Base
+import ../../Program/impl.bend as Pg
 import ../../Spirv/impl.bend as Sv
 import ../../Session/impl.bend as Sn
 import ./Build/impl.bend as C
+
+# the memory that a SPIR-V run needs for the book p: Session.need plus 960 more bytes per node of p
+# (1024 bytes per node in all for the fixed-width shader bytecode and frame buffers)
+def Spirv.need(+p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, ns: List<&2, Nat>) -> Nat:
+  Nat.add(Sn.Session.need(p, i, rs, ns), Nat.mul(960n, Pg.Program.size(p)))
 
 # the end of a run that shows the trace tr
 def Outcome.of(tr: Sn.Session.Trace) -> Sv.Spirv.Outcome:
@@ -53,7 +59,7 @@ law no_other_failure:
     {Sv.Spirv.run(f, C.Bytes.build(n, p), i, rs, d) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}
 
 # LAW, enough memory: on a driver that accepts the modules and grants each request for pages
-# within the memory that Session.need asks for, the compiled program gives what Eval gives. More
+# within the memory that Spirv.need asks for, the compiled program gives what Eval gives. More
 # lanes need no more memory
 law enough_memory:
   for +n: Nat
@@ -65,7 +71,7 @@ law enough_memory:
   for +m: Word(64n)
   for +k: Word(16n)
   for e: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}
-  for big: {Nat.is_le(Sn.Session.need(p, i, rs, ns), Sv.Spirv.memory(m)) == True{} : Bool}
+  for big: {Nat.is_le(Spirv.need(p, i, rs, ns), Sv.Spirv.memory(m)) == True{} : Bool}
   exs f: Nat
   for +d: Sv.Spirv.Driver
   for of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)}
