@@ -1038,19 +1038,56 @@ def shader.cost1.le(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code) ->
     Li.E.v{0n}, Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.v{4n}, Li.E.v{6n}}}}},
     (ha, (hl1, (hc, Unit{}))), {==})
 
+def machine.single.le.unfold(-u: Unit) -> {Lw.Single() == 28n+Nat.add(28n, Tu.Cost(1n)) : Nat}:
+  {==}
+
+def machine.single.le.cost.unfold(+k: Nat) ->
+  {Tu.Cost(k) == Ss.Shader.cost(Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), k) : Nat}:
+  {==}
+
+def machine.single.le.cost.open(+n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code) ->
+  {Ss.Shader.cost(Ck.A(Sh.Shader{n, a, t, b, c}), Ck.T(Sh.Shader{n, a, t, b, c}), Ck.B(Sh.Shader{n, a, t, b, c}), Ck.Z(Sh.Shader{n, a, t, b, c}), 1n) ==
+   Ss.Shader.cost(a, t, b, c, 1n) : Nat}:
+  {==}
+
+def machine.single.le.eq() ->
+  {Lw.Single() == 28n+Nat.add(28n, Ss.Shader.cost(Ks.A(Ma.Machine.shader()), Ks.T(Ma.Machine.shader()), Ma.Turn(), Ks.Z(Ma.Machine.shader()), 1n)) : Nat}:
+  +a = Ks.A(Ma.Machine.shader())
+  +t = Ks.T(Ma.Machine.shader())
+  +b = Ma.Turn()
+  +c = Ks.Z(Ma.Machine.shader())
+  +s : Sh.Shader = Sh.Shader{Ma.Vars.count(), a, t, b, c}
+  +e1 : {Tu.Cost(1n) == Ss.Shader.cost(Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), 1n) : Nat} =
+    machine.single.le.cost.unfold(1n)
+  +e2 : {Ss.Shader.cost(Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), 1n) == Ss.Shader.cost(Ck.A(s), Ck.T(s), Ck.B(s), Ck.Z(s), 1n) : Nat} =
+    Equal.cong(Sh.Shader, Nat, x => Ss.Shader.cost(Ck.A(x), Ck.T(x), Ck.B(x), Ck.Z(x), 1n), Ma.Machine.shader(), s, Ks.shader.parts())
+  +e3 : {Ss.Shader.cost(Ck.A(s), Ck.T(s), Ck.B(s), Ck.Z(s), 1n) == Ss.Shader.cost(a, t, b, c, 1n) : Nat} =
+    machine.single.le.cost.open(Ma.Vars.count(), a, t, b, c)
+  +ec : {Tu.Cost(1n) == Ss.Shader.cost(a, t, b, c, 1n) : Nat} =
+    Equal.trans(Nat, Tu.Cost(1n), Ss.Shader.cost(Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), 1n), Ss.Shader.cost(a, t, b, c, 1n),
+      e1, Equal.trans(Nat, Ss.Shader.cost(Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), 1n), Ss.Shader.cost(Ck.A(s), Ck.T(s), Ck.B(s), Ck.Z(s), 1n), Ss.Shader.cost(a, t, b, c, 1n), e2, e3))
+  Equal.trans(Nat, Lw.Single(), 28n+Nat.add(28n, Tu.Cost(1n)), 28n+Nat.add(28n, Ss.Shader.cost(a, t, b, c, 1n)),
+    machine.single.le.unfold(Unit{}),
+    Equal.cong(Nat, Nat, k => 28n+Nat.add(28n, k), Tu.Cost(1n), Ss.Shader.cost(a, t, b, c, 1n), ec))
+
+def machine.single.le.of(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +ks: List<&2, U32>) ->
+  L.Le(28n+Nat.add(28n, Ss.Shader.cost(a, t, b, c, 1n)), Shader.total(Ma.Vars.count(), a, t, b, c, ks)):
+  +hc1 = shader.cost1.le(a, t, b, c)
+  Li.le([Ss.Shader.cost(a, t, b, c, 1n), Code.words(a), Exp.words(t), Code.words(b), Code.words(c), Nat.mul(List.length(&2, U32, ks), 4n)],
+    [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}}}}],
+    Li.E.a{Li.E.k{28n}, Li.E.a{Li.E.k{28n}, Li.E.v{0n}}},
+    Li.E.a{Li.E.k{169n}, Li.E.a{Li.E.k{112n}, Li.E.a{Li.E.k{84n}, Li.E.a{Li.E.v{5n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}}}}}},
+    (hc1, Unit{}), {==})
+
 # LAW: The machine module has at least Lw.Single() words (required by Machine/host/law.bend)
 def machine.single.le() -> L.Le(Lw.Single(), List.length(&2, U32, Ma.Machine.words())):
   +a = Ks.A(Ma.Machine.shader())
   +t = Ks.T(Ma.Machine.shader())
   +b = Ma.Turn()
   +c = Ks.Z(Ma.Machine.shader())
-  +hc1 = shader.cost1.le(a, t, b, c)
-  %Equal.sym(Nat, List.length(&2, U32, Ma.Machine.words()), Shader.total(Ma.Vars.count(), a, t, b, c, Ks.KS()), machine.words.len()) : L.Le(Lw.Single(), _)
-  Li.le([Ss.Shader.cost(a, t, b, c, 1n), Code.words(a), Exp.words(t), Code.words(b), Code.words(c), Nat.mul(List.length(&2, U32, Ks.KS()), 4n)],
-    [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}}}}],
-    Li.E.a{Li.E.k{28n}, Li.E.a{Li.E.k{28n}, Li.E.v{0n}}},
-    Li.E.a{Li.E.k{169n}, Li.E.a{Li.E.k{112n}, Li.E.a{Li.E.k{84n}, Li.E.a{Li.E.v{5n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}}}}}},
-    (hc1, Unit{}), {==})
+  %Equal.sym(Nat, Lw.Single(), 28n+Nat.add(28n, Ss.Shader.cost(a, t, b, c, 1n)), machine.single.le.eq()) : L.Le(_, List.length(&2, U32, Ma.Machine.words()))
+  %Equal.sym(Nat, List.length(&2, U32, Ma.Machine.words()), Shader.total(Ma.Vars.count(), a, t, b, c, Ks.KS()), machine.words.len()) : L.Le(28n+Nat.add(28n, Ss.Shader.cost(a, t, b, c, 1n)), _)
+  machine.single.le.of(a, t, b, c, Ks.KS())
 
 # Piecewise upper bound on List.length(Ma.Machine.words()) so N.fits(32n, len) checks instantaneously
 # -------------------------------------------------------------------------------------------------

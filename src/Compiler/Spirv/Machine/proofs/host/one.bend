@@ -46,8 +46,18 @@ def fold(+a: Nat, +c: Nat, +w: Nat, +n: Nat, +x: Nat, +h: L.Le(x, Nat.mul(1n+n, 
 def cost(+n: Nat, +j: Nat, +h: L.Le(j, 1n+n)) -> L.Le(T.Cost(j), Nat.mul(1n+n, T.Cost(1n))):
   Co.turns(n, j, Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), h)
 
+def single.def(-u: Unit) -> {Lw.Single() == 28n+Nat.add(28n, T.Cost(1n)) : Nat}:
+  {==}
+
+def add.fifty_six(+c: Nat) -> {28n+Nat.add(28n, c) == Nat.add(56n, c) : Nat}:
+  {==}
+
+def room.of(+words: Nat, +n: Nat, +j: Nat, +c: Nat, +x: Nat, +few: L.Le(Nat.add(56n, c), words), +hc: L.Le(x, Nat.mul(1n+n, c))) -> L.Le(Nat.add(56n, x), Nat.mul(1n+n, words)):
+  fold(56n, c, words, n, x, hc, few, K.le.trans(c, Nat.add(56n, c), words, Dv.le.right(56n, c), few))
+
 def room(+words: Nat, +n: Nat, +j: Nat, +few: L.Le(Lw.Single(), words), +h: L.Le(j, 1n+n)) -> L.Le(Nat.add(56n, T.Cost(j)), Nat.mul(1n+n, words)):
-  fold(56n, T.Cost(1n), words, n, T.Cost(j), cost(n, j, h), few, K.le.trans(T.Cost(1n), Lw.Single(), words, Dv.le.right(56n, T.Cost(1n)), few))
+  +e = Equal.trans(Nat, Lw.Single(), 28n+Nat.add(28n, T.Cost(1n)), Nat.add(56n, T.Cost(1n)), single.def(Unit{}), add.fifty_six(T.Cost(1n)))
+  room.of(words, n, j, T.Cost(1n), T.Cost(j), (%e : L.Le(_, words); few), cost(n, j, h))
 
 def single() -> L.Le(71n, Lw.Single()):
   {==}

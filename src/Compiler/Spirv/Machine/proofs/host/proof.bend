@@ -47,8 +47,20 @@ def sums(+u: Nat, +x: Nat, +c: Nat, +j: Nat, +k: Nat, +p: Nat, +q: Nat, +h1: L.L
   %Equal.sym(Nat, Nat.mul(Nat.add(j, k), t), Nat.add(Nat.mul(j, t), Nat.mul(k, t)), Li.mul.add.l(j, k, t)) : L.Le(Nat.add(1n+u, Nat.mul(k, t)), Nat.add(t, _))
   sum(u, x, c, Nat.mul(j, c), p, q, Nat.mul(j, t), Nat.mul(k, t), h1, h2, h3, On.mul.le(j, c, t, Li.lin([c, q], [], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}}, {==}, {==})))
 
+def bound.open(+m: Nat, +g: U32) -> {Lw.Bound(m, g) == Nat.mul(m, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(g), 71n))) : Nat}:
+  {==}
+
+def bound.def(+m: Nat, +g: U32) -> {Lw.Bound(m, g) == Nat.mul(m, 1n+Nat.add(28n+Nat.add(28n, T.Cost(1n)), Nat.mul(U32.to_nat(g), 71n))) : Nat}:
+  Equal.trans(Nat, Lw.Bound(m, g), Nat.mul(m, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(g), 71n))),
+    Nat.mul(m, 1n+Nat.add(28n+Nat.add(28n, T.Cost(1n)), Nat.mul(U32.to_nat(g), 71n))),
+    bound.open(m, g),
+    Equal.cong(Nat, Nat, s => Nat.mul(m, 1n+Nat.add(s, Nat.mul(U32.to_nat(g), 71n))), Lw.Single(), 28n+Nat.add(28n, T.Cost(1n)), On.single.def(Unit{})))
+
 # a dispatch of j turns takes no more than what the bound has for it
 def bound(+g: U32, +j: Nat, +k: Nat, +u: Nat, +h: L.Le(u, Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), 71n)))) -> L.Le(Nat.add(1n+u, Lw.Bound(k, g)), Lw.Bound(1n+Nat.add(j, k), g)):
+  +t : Nat = 1n+Nat.add(28n+Nat.add(28n, T.Cost(1n)), Nat.mul(U32.to_nat(g), 71n))
+  %Equal.sym(Nat, Lw.Bound(k, g), Nat.mul(k, t), bound.def(k, g)) : L.Le(Nat.add(1n+u, _), Lw.Bound(1n+Nat.add(j, k), g))
+  %Equal.sym(Nat, Lw.Bound(1n+Nat.add(j, k), g), Nat.mul(1n+Nat.add(j, k), t), bound.def(1n+Nat.add(j, k), g)) : L.Le(Nat.add(1n+u, Nat.mul(k, t)), _)
   sums(u, T.Cost(j), T.Cost(1n), j, k, Nat.mul(K.pred(U32.to_nat(g)), 71n), Nat.mul(U32.to_nat(g), 71n), h, On.cost(j, j, K.le.succ(j, j, K.le.refl(j))), less(U32.to_nat(g)))
 
 def cancel(a: Nat, +b: Nat, +c: Nat, h: L.Le(Nat.add(a, b), Nat.add(a, c))) -> L.Le(b, c):

@@ -3919,33 +3919,134 @@ def raws.valid.head(+rest: List<&2, De.Raw>, +oids: Tr.Tree<Sx.Opc>, mk: MakersO
          Bool.and(Va.Maybe.holds(Maybe.map(&2, Sx.Opc, Bool, p => Va.Deco.fits([3], p, 33), _)), Va.Raws.are_valid(r_types, w))) == Va.Raws.are_valid(rest, w) : Bool}
       h_types
 
+def main.raws.eq(+n: Nat, +v0: U32, +c0: U32, +na: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code,
+  en: {n == 28n : Nat}, ev: {v0 == 92 : U32}, ec: {c0 == 18 : U32}, ena: {na == 121 : U32}) ->
+  {Con{De.Raw{Sx.Opc.Function{}, [1, 13, 0, 11]},
+     Con{De.Raw{Sx.Opc.Label{}, [120]},
+       Rw.Vars.raws(n, v0, Rw.Clear.raws(n, v0, c0,
+         Rw.Code.raws(a, Ks.Ids0(), na, 0, 0,
+           Rw.Loop.raws(Tt.Code.next(a, na), t, b, c, Ks.Ids0(), Nil{}))))}} ==
+   Con{De.Raw{Sx.Opc.Function{}, [1, 13, 0, 11]},
+     Con{De.Raw{Sx.Opc.Label{}, [120]},
+       Rw.Vars.raws(28n, 92, Rw.Clear.raws(28n, 92, 18,
+         Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0,
+           Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}))))}} : List<&2, De.Raw>}:
+  %en :
+    {Con{De.Raw{Sx.Opc.Function{}, [1, 13, 0, 11]},
+       Con{De.Raw{Sx.Opc.Label{}, [120]},
+         Rw.Vars.raws(n, v0, Rw.Clear.raws(n, v0, c0,
+           Rw.Code.raws(a, Ks.Ids0(), na, 0, 0,
+             Rw.Loop.raws(Tt.Code.next(a, na), t, b, c, Ks.Ids0(), Nil{}))))}} ==
+     Con{De.Raw{Sx.Opc.Function{}, [1, 13, 0, 11]},
+       Con{De.Raw{Sx.Opc.Label{}, [120]},
+         Rw.Vars.raws(_, 92, Rw.Clear.raws(_, 92, 18,
+           Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0,
+             Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}))))}} : List<&2, De.Raw>}
+  %ev :
+    {Con{De.Raw{Sx.Opc.Function{}, [1, 13, 0, 11]},
+       Con{De.Raw{Sx.Opc.Label{}, [120]},
+         Rw.Vars.raws(n, v0, Rw.Clear.raws(n, v0, c0,
+           Rw.Code.raws(a, Ks.Ids0(), na, 0, 0,
+             Rw.Loop.raws(Tt.Code.next(a, na), t, b, c, Ks.Ids0(), Nil{}))))}} ==
+     Con{De.Raw{Sx.Opc.Function{}, [1, 13, 0, 11]},
+       Con{De.Raw{Sx.Opc.Label{}, [120]},
+         Rw.Vars.raws(n, _, Rw.Clear.raws(n, _, 18,
+           Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0,
+             Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}))))}} : List<&2, De.Raw>}
+  %ec :
+    {Con{De.Raw{Sx.Opc.Function{}, [1, 13, 0, 11]},
+       Con{De.Raw{Sx.Opc.Label{}, [120]},
+         Rw.Vars.raws(n, v0, Rw.Clear.raws(n, v0, c0,
+           Rw.Code.raws(a, Ks.Ids0(), na, 0, 0,
+             Rw.Loop.raws(Tt.Code.next(a, na), t, b, c, Ks.Ids0(), Nil{}))))}} ==
+     Con{De.Raw{Sx.Opc.Function{}, [1, 13, 0, 11]},
+       Con{De.Raw{Sx.Opc.Label{}, [120]},
+         Rw.Vars.raws(n, v0, Rw.Clear.raws(n, v0, _,
+           Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0,
+             Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}))))}} : List<&2, De.Raw>}
+  %ena :
+    {Con{De.Raw{Sx.Opc.Function{}, [1, 13, 0, 11]},
+       Con{De.Raw{Sx.Opc.Label{}, [120]},
+         Rw.Vars.raws(n, v0, Rw.Clear.raws(n, v0, c0,
+           Rw.Code.raws(a, Ks.Ids0(), na, 0, 0,
+             Rw.Loop.raws(Tt.Code.next(a, na), t, b, c, Ks.Ids0(), Nil{}))))}} ==
+     Con{De.Raw{Sx.Opc.Function{}, [1, 13, 0, 11]},
+       Con{De.Raw{Sx.Opc.Label{}, [120]},
+         Rw.Vars.raws(n, v0, Rw.Clear.raws(n, v0, c0,
+           Rw.Code.raws(a, Ks.Ids0(), _, 0, 0,
+             Rw.Loop.raws(Tt.Code.next(a, _), t, b, c, Ks.Ids0(), Nil{}))))}} : List<&2, De.Raw>}
+  {==}
+
+def main.raws.open(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code) ->
+  {Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Nil{}) ==
+   Con{De.Raw{Sx.Opc.Function{}, [1, 13, 0, 11]},
+     Con{De.Raw{Sx.Opc.Label{}, [120]},
+       Rw.Vars.raws(28n, 92, Rw.Clear.raws(28n, 92, 18,
+         Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0,
+           Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}))))}} : List<&2, De.Raw>}:
+  main.raws.eq(U32.to_nat(Ma.Vars.count()), Sh.Ids.var(Ks.Ids0(), 0), Sh.Ids.const(Ks.Ids0(), 0), U32.inc(120),
+    a, t, b, c, {==}, {==}, {==}, {==})
+
+def raws.valid.label(+id: U32, +rest: List<&2, De.Raw>, +w: Va.Whole) ->
+  {Va.Raws.are_valid(Con{De.Raw{Sx.Opc.Label{}, [id]}, rest}, w) == Va.Raws.are_valid(rest, w) : Bool}:
+  {==}
+
+def raws.valid.chain(+w: Va.Whole,
+  +rs: List<&2, De.Raw>, +r_hd: List<&2, De.Raw>, +r_co: List<&2, De.Raw>,
+  +r_gl: List<&2, De.Raw>, +r_mr: List<&2, De.Raw>, +r_fn: List<&2, De.Raw>,
+  +r_l120: List<&2, De.Raw>, +r_v: List<&2, De.Raw>, +r_cl: List<&2, De.Raw>,
+  +r_a: List<&2, De.Raw>, +r_loop: List<&2, De.Raw>,
+  e_open: {rs == r_hd : List<&2, De.Raw>},
+  h_hd: {Va.Raws.are_valid(r_hd, w) == Va.Raws.are_valid(r_co, w) : Bool},
+  h_co: {Va.Raws.are_valid(r_co, w) == Va.Raws.are_valid(r_gl, w) : Bool},
+  h_gl: {Va.Raws.are_valid(r_gl, w) == Va.Raws.are_valid(r_mr, w) : Bool},
+  e_mr: {r_mr == r_fn : List<&2, De.Raw>},
+  h_fn: {Va.Raws.are_valid(r_fn, w) == Va.Raws.are_valid(r_l120, w) : Bool},
+  h_l120: {Va.Raws.are_valid(r_l120, w) == Va.Raws.are_valid(r_v, w) : Bool},
+  h_v: {Va.Raws.are_valid(r_v, w) == Va.Raws.are_valid(r_cl, w) : Bool},
+  h_cl: {Va.Raws.are_valid(r_cl, w) == Va.Raws.are_valid(r_a, w) : Bool},
+  h_a: {Va.Raws.are_valid(r_a, w) == Va.Raws.are_valid(r_loop, w) : Bool},
+  h_loop: {Va.Raws.are_valid(r_loop, w) == Va.Raws.are_valid(Nil{}, w) : Bool}) ->
+  {Va.Raws.are_valid(rs, w) == True{} : Bool}:
+  %Equal.sym(List<&2, De.Raw>, rs, r_hd, e_open) : {Va.Raws.are_valid(_, w) == True{} : Bool}
+  %Equal.sym(Bool, Va.Raws.are_valid(r_hd, w), Va.Raws.are_valid(r_co, w), h_hd) : {_ == True{} : Bool}
+  %Equal.sym(Bool, Va.Raws.are_valid(r_co, w), Va.Raws.are_valid(r_gl, w), h_co) : {_ == True{} : Bool}
+  %Equal.sym(Bool, Va.Raws.are_valid(r_gl, w), Va.Raws.are_valid(r_mr, w), h_gl) : {_ == True{} : Bool}
+  %Equal.sym(List<&2, De.Raw>, r_mr, r_fn, e_mr) : {Va.Raws.are_valid(_, w) == True{} : Bool}
+  %Equal.sym(Bool, Va.Raws.are_valid(r_fn, w), Va.Raws.are_valid(r_l120, w), h_fn) : {_ == True{} : Bool}
+  %Equal.sym(Bool, Va.Raws.are_valid(r_l120, w), Va.Raws.are_valid(r_v, w), h_l120) : {_ == True{} : Bool}
+  %Equal.sym(Bool, Va.Raws.are_valid(r_v, w), Va.Raws.are_valid(r_cl, w), h_v) : {_ == True{} : Bool}
+  %Equal.sym(Bool, Va.Raws.are_valid(r_cl, w), Va.Raws.are_valid(r_a, w), h_cl) : {_ == True{} : Bool}
+  %Equal.sym(Bool, Va.Raws.are_valid(r_a, w), Va.Raws.are_valid(r_loop, w), h_a) : {_ == True{} : Bool}
+  %Equal.sym(Bool, Va.Raws.are_valid(r_loop, w), Va.Raws.are_valid(Nil{}, w), h_loop) : {_ == True{} : Bool}
+  {==}
+
 def raws.valid.shader(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +oids: Tr.Tree<Sx.Opc>, mk: MakersOk(oids)) ->
   {Va.Raws.are_valid(Rw.Shader.raws(a, t, b, c), Va.Whole{66816, Rw.Env0(), oids, 13}) == True{} : Bool}:
-  +w : Va.Whole = Va.Whole{66816, Rw.Env0(), oids, 13}
-  +r_loop = Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{})
-  +r_a = Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0, r_loop)
-  +r_cl = Rw.Clear.raws(28n, 92, 18, r_a)
-  +r_v = Rw.Vars.raws(28n, 92, r_cl)
-  +r_l120 : List<&2, De.Raw> = Con{De.Raw{Sx.Opc.Label{}, [120]}, r_v}
-  +mr = Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Nil{})
-  %Equal.sym(List<&2, De.Raw>, Rw.Shader.raws(a, t, b, c), Rw.Head.raws(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(mr))), Tf.shader.raws.open(a, t, b, c)) :
-    {Va.Raws.are_valid(_, w) == True{} : Bool}
-  Equal.trans(Bool, Va.Raws.are_valid(Rw.Head.raws(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(mr))), w),
-    Va.Raws.are_valid(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(mr)), w), True{},
-    raws.valid.head(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(mr)), oids, mk),
-    Equal.trans(Bool, Va.Raws.are_valid(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(mr)), w), Va.Raws.are_valid(Rw.Globals.raws(mr), w), True{},
-      raws.valid.consts(Ks.KS(), 18, Rw.Globals.raws(mr), w),
-      Equal.trans(Bool, Va.Raws.are_valid(Rw.Globals.raws(mr), w), Va.Raws.are_valid(mr, w), True{},
-        raws.valid.globals(mr, oids),
-        Equal.trans(Bool, Va.Raws.are_valid(mr, w), Va.Raws.are_valid(r_l120, w), True{},
-          raws.valid.fn13(r_l120, oids),
-          Equal.trans(Bool, Va.Raws.are_valid(r_v, w), Va.Raws.are_valid(r_cl, w), True{},
-            raws.valid.vars(28n, 92, r_cl, oids),
-            Equal.trans(Bool, Va.Raws.are_valid(r_cl, w), Va.Raws.are_valid(r_a, w), True{},
-              raws.valid.clear(28n, 92, 18, r_a, w),
-              Equal.trans(Bool, Va.Raws.are_valid(r_a, w), Va.Raws.are_valid(r_loop, w), True{},
-                raws.valid.code(a, Ks.Ids0(), 121, 0, 0, r_loop, oids),
-                raws.valid.loop(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}, oids))))))))
+  raws.valid.chain(
+    Va.Whole{66816, Rw.Env0(), oids, 13},
+    Rw.Shader.raws(a, t, b, c),
+    Rw.Head.raws(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Nil{})))),
+    Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Nil{}))),
+    Rw.Globals.raws(Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Nil{})),
+    Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Nil{}),
+    Con{De.Raw{Sx.Opc.Function{}, [1, 13, 0, 11]}, Con{De.Raw{Sx.Opc.Label{}, [120]}, Rw.Vars.raws(28n, 92, Rw.Clear.raws(28n, 92, 18, Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0, Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}))))}},
+    Con{De.Raw{Sx.Opc.Label{}, [120]}, Rw.Vars.raws(28n, 92, Rw.Clear.raws(28n, 92, 18, Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0, Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}))))},
+    Rw.Vars.raws(28n, 92, Rw.Clear.raws(28n, 92, 18, Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0, Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{})))),
+    Rw.Clear.raws(28n, 92, 18, Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0, Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}))),
+    Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0, Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{})),
+    Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}),
+    Tf.shader.raws.open(a, t, b, c),
+    raws.valid.head(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Nil{}))), oids, mk),
+    raws.valid.consts(Ks.KS(), 18, Rw.Globals.raws(Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Nil{})), Va.Whole{66816, Rw.Env0(), oids, 13}),
+    raws.valid.globals(Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Nil{}), oids),
+    main.raws.open(a, t, b, c),
+    raws.valid.fn13(Con{De.Raw{Sx.Opc.Label{}, [120]}, Rw.Vars.raws(28n, 92, Rw.Clear.raws(28n, 92, 18, Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0, Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}))))}, oids),
+    raws.valid.label(120, Rw.Vars.raws(28n, 92, Rw.Clear.raws(28n, 92, 18, Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0, Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{})))), Va.Whole{66816, Rw.Env0(), oids, 13}),
+    raws.valid.vars(28n, 92, Rw.Clear.raws(28n, 92, 18, Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0, Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}))), oids),
+    raws.valid.clear(28n, 92, 18, Rw.Code.raws(a, Ks.Ids0(), 121, 0, 0, Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{})), Va.Whole{66816, Rw.Env0(), oids, 13}),
+    raws.valid.code(a, Ks.Ids0(), 121, 0, 0, Rw.Loop.raws(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}), oids),
+    raws.valid.loop(Tt.Code.next(a, 121), t, b, c, Ks.Ids0(), Nil{}, oids))
 
 # Part 3: Capabilities, types, modes, and globals
 # -----------------------------------------------
@@ -6966,6 +7067,48 @@ def whole.has_funs(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +oids: Tr.
 # Part 5: Final assembly of Module.is_valid
 # -----------------------------------------
 
+def whole.is_valid.step(+words: Nat, +e: De.Env, +oids: Tr.Tree<Sx.Opc>, +rs: List<&2, De.Raw>, +f0: Sx.Fun,
+  +caps: List<&2, U32>,
+  ecaps: {Va.Raws.capabilities(rs) == caps : List<&2, U32>},
+  h1: {Va.Raws.are_valid(rs, Va.Whole{66816, e, oids, 13}) == True{} : Bool},
+  h2: {Va.Raws.models(rs, 0n) == 1n : Nat},
+  h3: {Va.Whole.has_types(Va.Whole{66816, e, oids, 13}, caps, Va.Env.types_list(e)) == True{} : Bool},
+  h4: {Va.Whole.has_globals(Va.Whole{66816, e, oids, 13}, Tt.Globals()) == True{} : Bool},
+  h5: {Va.Whole.has_modes(Va.Whole{66816, e, oids, 13}, 13, caps, Sx.Three{1, 1, 1}) == True{} : Bool},
+  h6: {Va.Whole.has_funs(Va.Whole{66816, e, oids, 13}, 13, [f0]) == True{} : Bool}) ->
+  {Va.Whole.is_valid(Va.Whole{66816, e, oids, 13}, rs,
+     Sx.Module{words, 13, Sx.Three{1, 1, 1}, False{}, Tt.Consts.of(Ks.KS(), 18, Tr.Tree.none{}), Tt.Globals(), [f0]}) == True{} : Bool}:
+  %Equal.sym(Bool, Va.Raws.are_valid(rs, Va.Whole{66816, e, oids, 13}), True{}, h1) :
+    {Bool.and(Bool.and(Bool.and(Bool.and(Bool.and(_, Nat.is_eq(Va.Raws.models(rs, 0n), 1n)),
+      Va.Whole.has_types(Va.Whole{66816, e, oids, 13}, Va.Raws.capabilities(rs), Va.Env.types_list(e))),
+      Va.Whole.has_globals(Va.Whole{66816, e, oids, 13}, Tt.Globals())),
+      Va.Whole.has_modes(Va.Whole{66816, e, oids, 13}, 13, Va.Raws.capabilities(rs), Sx.Three{1, 1, 1})),
+      Va.Whole.has_funs(Va.Whole{66816, e, oids, 13}, 13, [f0])) == True{} : Bool}
+  %Equal.sym(Nat, Va.Raws.models(rs, 0n), 1n, h2) :
+    {Bool.and(Bool.and(Bool.and(Bool.and(Nat.is_eq(_, 1n),
+      Va.Whole.has_types(Va.Whole{66816, e, oids, 13}, Va.Raws.capabilities(rs), Va.Env.types_list(e))),
+      Va.Whole.has_globals(Va.Whole{66816, e, oids, 13}, Tt.Globals())),
+      Va.Whole.has_modes(Va.Whole{66816, e, oids, 13}, 13, Va.Raws.capabilities(rs), Sx.Three{1, 1, 1})),
+      Va.Whole.has_funs(Va.Whole{66816, e, oids, 13}, 13, [f0])) == True{} : Bool}
+  %Equal.sym(List<&2, U32>, Va.Raws.capabilities(rs), caps, ecaps) :
+    {Bool.and(Bool.and(Bool.and(Va.Whole.has_types(Va.Whole{66816, e, oids, 13}, _, Va.Env.types_list(e)),
+      Va.Whole.has_globals(Va.Whole{66816, e, oids, 13}, Tt.Globals())),
+      Va.Whole.has_modes(Va.Whole{66816, e, oids, 13}, 13, _, Sx.Three{1, 1, 1})),
+      Va.Whole.has_funs(Va.Whole{66816, e, oids, 13}, 13, [f0])) == True{} : Bool}
+  %Equal.sym(Bool, Va.Whole.has_types(Va.Whole{66816, e, oids, 13}, caps, Va.Env.types_list(e)), True{}, h3) :
+    {Bool.and(Bool.and(Bool.and(_,
+      Va.Whole.has_globals(Va.Whole{66816, e, oids, 13}, Tt.Globals())),
+      Va.Whole.has_modes(Va.Whole{66816, e, oids, 13}, 13, caps, Sx.Three{1, 1, 1})),
+      Va.Whole.has_funs(Va.Whole{66816, e, oids, 13}, 13, [f0])) == True{} : Bool}
+  %Equal.sym(Bool, Va.Whole.has_globals(Va.Whole{66816, e, oids, 13}, Tt.Globals()), True{}, h4) :
+    {Bool.and(Bool.and(_,
+      Va.Whole.has_modes(Va.Whole{66816, e, oids, 13}, 13, caps, Sx.Three{1, 1, 1})),
+      Va.Whole.has_funs(Va.Whole{66816, e, oids, 13}, 13, [f0])) == True{} : Bool}
+  %Equal.sym(Bool, Va.Whole.has_modes(Va.Whole{66816, e, oids, 13}, 13, caps, Sx.Three{1, 1, 1}), True{}, h5) :
+    {Bool.and(_,
+      Va.Whole.has_funs(Va.Whole{66816, e, oids, 13}, 13, [f0])) == True{} : Bool}
+  h6
+
 def whole.is_valid.of(+words: Nat, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +oids: Tr.Tree<Sx.Opc>,
   +mk: MakersOk(oids),
   +ha: {CodeOk(a, False{}) == True{} : Bool}, +ht: {ExpOk(t) == True{} : Bool},
@@ -6974,30 +7117,16 @@ def whole.is_valid.of(+words: Nat, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.
   {Va.Whole.is_valid(Va.Whole{66816, Rw.Env0(), oids, 13}, Rw.Shader.raws(a, t, b, c),
      Sx.Module{words, 13, Sx.Three{1, 1, 1}, False{}, Tt.Consts.of(Ks.KS(), 18, Tr.Tree.none{}), Tt.Globals(),
        [Sx.Fun{13, Tt.Ty.main(), Nil{}, Tt.Shader.blocks(Sh.Shader{Ma.Vars.count(), a, t, b, c}, Ks.Ids0(), 120)}]}) == True{} : Bool}:
-  +w : Va.Whole = Va.Whole{66816, Rw.Env0(), oids, 13}
-  +rs = Rw.Shader.raws(a, t, b, c)
-  +f0 : Sx.Fun = Sx.Fun{13, Tt.Ty.main(), Nil{}, Tt.Shader.blocks(Sh.Shader{Ma.Vars.count(), a, t, b, c}, Ks.Ids0(), 120)}
-  +h1 = raws.valid.shader(a, t, b, c, oids, mk)
-  +h2 : {Nat.is_eq(Va.Raws.models(rs, 0n), 1n) == True{} : Bool} =
-    (%Equal.sym(Nat, Va.Raws.models(rs, 0n), 1n, models.shader(a, t, b, c)) : {Nat.is_eq(_, 1n) == True{} : Bool}; {==})
-  +hcaps = raws.caps(a, t, b, c)
-  +h3 : {Va.Whole.has_types(w, Va.Raws.capabilities(rs), Va.Env.types_list(Rw.Env0())) == True{} : Bool} =
-    (%Equal.sym(List<&2, U32>, Va.Raws.capabilities(rs), [1, 5345], hcaps) : {Va.Whole.has_types(w, _, Va.Env.types_list(Rw.Env0())) == True{} : Bool}; whole.has_types(oids))
-  +h4 = whole.has_globals(oids)
-  +h5 : {Va.Whole.has_modes(w, 13, Va.Raws.capabilities(rs), Sx.Three{1, 1, 1}) == True{} : Bool} =
-    (%Equal.sym(List<&2, U32>, Va.Raws.capabilities(rs), [1, 5345], hcaps) : {Va.Whole.has_modes(w, 13, _, Sx.Three{1, 1, 1}) == True{} : Bool}; whole.has_modes(oids))
-  +h6 = whole.has_funs(a, t, b, c, oids, ha, ht, hb, hc, esz)
-  +b1 = Va.Raws.are_valid(rs, w)
-  +b2 = Nat.is_eq(Va.Raws.models(rs, 0n), 1n)
-  +b3 = Va.Whole.has_types(w, Va.Raws.capabilities(rs), Va.Env.types_list(Rw.Env0()))
-  +b4 = Va.Whole.has_globals(w, Tt.Globals())
-  +b5 = Va.Whole.has_modes(w, 13, Va.Raws.capabilities(rs), Sx.Three{1, 1, 1})
-  +b6 = Va.Whole.has_funs(w, 13, [f0])
-  +h12 = Rw.and.both(b1, b2, h1, h2)
-  +h123 = Rw.and.both(Bool.and(b1, b2), b3, h12, h3)
-  +h1234 = Rw.and.both(Bool.and(Bool.and(b1, b2), b3), b4, h123, h4)
-  +h12345 = Rw.and.both(Bool.and(Bool.and(Bool.and(b1, b2), b3), b4), b5, h1234, h5)
-  Rw.and.both(Bool.and(Bool.and(Bool.and(Bool.and(b1, b2), b3), b4), b5), b6, h12345, h6)
+  whole.is_valid.step(words, Rw.Env0(), oids, Rw.Shader.raws(a, t, b, c),
+    Sx.Fun{13, Tt.Ty.main(), Nil{}, Tt.Shader.blocks(Sh.Shader{Ma.Vars.count(), a, t, b, c}, Ks.Ids0(), 120)},
+    [1, 5345],
+    raws.caps(a, t, b, c),
+    raws.valid.shader(a, t, b, c, oids, mk),
+    models.shader(a, t, b, c),
+    whole.has_types(oids),
+    whole.has_globals(oids),
+    whole.has_modes(oids),
+    whole.has_funs(a, t, b, c, oids, ha, ht, hb, hc, esz))
 
 def module.check.step(+rs: List<&2, De.Raw>, +v: U32, +bound: U32, +m: Sx.Module, +h: De.Head, +o: Va.Order,
   eh: {De.Head.go(rs, Some{De.Env.new()}, Nil{}) == Some{h} : Maybe<&2, De.Head>},
@@ -7027,6 +7156,71 @@ def valid.header(+bound: U32, +rest: List<&2, U32>, +rs: List<&2, De.Raw>, +m: S
     {Va.Maybe.holds(Maybe.map(&2, Sx.Module, Bool, x => Va.Module.check(rs, 66816, bound, x), _)) == True{} : Bool}
   hc
 
+def valid.bound(+n0: U32, +end: U32, +sz: Nat,
+  h1: {n0 == end : U32},
+  h2: {end == U.U(sz) : U32},
+  h3: {sz == BoundNat() : Nat}) -> {n0 == 2722 : U32}:
+  %Equal.sym(U32, n0, end, h1) : {_ == 2722 : U32}
+  %Equal.sym(U32, end, U.U(sz), h2) : {_ == 2722 : U32}
+  %Equal.sym(Nat, sz, BoundNat(), h3) : {U.U(_) == 2722 : U32}
+  bound.u32()
+
+def valid.ws.eq(+ws: List<&2, U32>, +o: Sh.Out,
+  ew: {ws == Sh.Out.words(o) : List<&2, U32>},
+  ebound: {Rw.Out.n(o) == 2722 : U32}) ->
+  {ws == Con{119734787, Con{66816, Con{0, Con{2722, Con{0, List.reverse(&2, U32, Rw.Out.ws(o))}}}}} : List<&2, U32>}:
+  %Equal.sym(List<&2, U32>, ws, Sh.Out.words(o), ew) :
+    {_ == Con{119734787, Con{66816, Con{0, Con{2722, Con{0, List.reverse(&2, U32, Rw.Out.ws(o))}}}}} : List<&2, U32>}
+  %Equal.sym(List<&2, U32>, Sh.Out.words(o), Con{119734787, Con{66816, Con{0, Con{Rw.Out.n(o), Con{0, List.reverse(&2, U32, Rw.Out.ws(o))}}}}}, Tf.out.words.eq(o)) :
+    {_ == Con{119734787, Con{66816, Con{0, Con{2722, Con{0, List.reverse(&2, U32, Rw.Out.ws(o))}}}}} : List<&2, U32>}
+  %Equal.sym(U32, Rw.Out.n(o), 2722, ebound) :
+    {Con{119734787, Con{66816, Con{0, Con{_, Con{0, List.reverse(&2, U32, Rw.Out.ws(o))}}}}} == Con{119734787, Con{66816, Con{0, Con{2722, Con{0, List.reverse(&2, U32, Rw.Out.ws(o))}}}}} : List<&2, U32>}
+  {==}
+
+def valid.head.go.step(+rs: List<&2, De.Raw>, +mr: List<&2, De.Raw>,
+  eopen: {rs == Rw.Head.raws(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(mr))) : List<&2, De.Raw>},
+  hmain: {De.Head.go(mr, Some{Rw.Env0()}, Nil{}) == Some{De.Head{Rw.Env0(), Nil{}, mr}} : Maybe<&2, De.Head>}) ->
+  {De.Head.go(rs, Some{De.Env.new()}, Nil{}) == Some{De.Head{Rw.Env0(), Nil{}, mr}} : Maybe<&2, De.Head>}:
+  %Equal.sym(List<&2, De.Raw>, rs, Rw.Head.raws(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(mr))), eopen) :
+    {De.Head.go(_, Some{De.Env.new()}, Nil{}) == Some{De.Head{Rw.Env0(), Nil{}, mr}} : Maybe<&2, De.Head>}
+  %Equal.sym(Maybe<&2, De.Head>, De.Head.go(Rw.Head.raws(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(mr))), Some{De.Env.new()}, Nil{}), De.Head.go(mr, Some{Rw.Env0()}, Nil{}), Rw.head.go.plain(mr)) :
+    {_ == Some{De.Head{Rw.Env0(), Nil{}, mr}} : Maybe<&2, De.Head>}
+  hmain
+
+def valid.decode.step(+ws: List<&2, U32>, +ws0: List<&2, U32>, +s: Sh.Shader, +m0: Sx.Module,
+  ew0: {ws == ws0 : List<&2, U32>},
+  hdec: {De.Module.decode(ws, [1852399981, 0]) == Some{Tt.Shader.module(List.length(&2, U32, ws), s)} : Maybe<&2, Sx.Module>},
+  em: {m0 == Tt.Shader.module(List.length(&2, U32, ws0), s) : Sx.Module}) ->
+  {De.Module.decode(ws0, [1852399981, 0]) == Some{m0} : Maybe<&2, Sx.Module>}:
+  %Equal.sym(Sx.Module, m0, Tt.Shader.module(List.length(&2, U32, ws0), s), em) :
+    {De.Module.decode(ws0, [1852399981, 0]) == Some{_} : Maybe<&2, Sx.Module>}
+  %ew0 : {De.Module.decode(_, [1852399981, 0]) == Some{Tt.Shader.module(List.length(&2, U32, _), s)} : Maybe<&2, Sx.Module>}
+  hdec
+
+def valid.of.step(+ws: List<&2, U32>, +rest: List<&2, U32>, +s: Sh.Shader, +rs: List<&2, De.Raw>,
+  +f0: Sx.Fun, +mr: List<&2, De.Raw>, +oids: Tr.Tree<Sx.Opc>,
+  +ew0: {ws == Con{119734787, Con{66816, Con{0, Con{2722, Con{0, rest}}}}} : List<&2, U32>},
+  hr: {De.Module.raws(rest) == Some{Con{De.Raw{Sx.Opc.Nop{}, Nil{}}, rs}} : Maybe<&2, List<&2, De.Raw>>},
+  hdec: {De.Module.decode(ws, [1852399981, 0]) == Some{Tt.Shader.module(List.length(&2, U32, ws), s)} : Maybe<&2, Sx.Module>},
+  em: {Sx.Module{List.length(&2, U32, Con{119734787, Con{66816, Con{0, Con{2722, Con{0, rest}}}}}), 13, Sx.Three{1, 1, 1}, False{}, Tt.Consts.of(Ks.KS(), 18, Tr.Tree.none{}), Tt.Globals(), [f0]} ==
+       Tt.Shader.module(List.length(&2, U32, Con{119734787, Con{66816, Con{0, Con{2722, Con{0, rest}}}}}), s) : Sx.Module},
+  hh: {De.Head.go(rs, Some{De.Env.new()}, Nil{}) == Some{De.Head{Rw.Env0(), Nil{}, mr}} : Maybe<&2, De.Head>},
+  hord: {Va.Order.go(rs, Some{Va.Order{0, Tr.Tree.none{}}}, 2722) == Some{Va.Order{9, oids}} : Maybe<&2, Va.Order>},
+  hw: {Va.Whole.is_valid(Va.Whole{66816, Rw.Env0(), oids, 13}, rs,
+         Sx.Module{List.length(&2, U32, Con{119734787, Con{66816, Con{0, Con{2722, Con{0, rest}}}}}), 13, Sx.Three{1, 1, 1}, False{}, Tt.Consts.of(Ks.KS(), 18, Tr.Tree.none{}), Tt.Globals(), [f0]}) == True{} : Bool}) ->
+  {Va.Module.is_valid(ws, [1852399981, 0]) == True{} : Bool}:
+  %Equal.sym(List<&2, U32>, ws, Con{119734787, Con{66816, Con{0, Con{2722, Con{0, rest}}}}}, ew0) :
+    {Va.Module.is_valid(_, [1852399981, 0]) == True{} : Bool}
+  valid.header(2722, rest, rs,
+    Sx.Module{List.length(&2, U32, Con{119734787, Con{66816, Con{0, Con{2722, Con{0, rest}}}}}), 13, Sx.Three{1, 1, 1}, False{}, Tt.Consts.of(Ks.KS(), 18, Tr.Tree.none{}), Tt.Globals(), [f0]},
+    {==}, hr,
+    valid.decode.step(ws, Con{119734787, Con{66816, Con{0, Con{2722, Con{0, rest}}}}}, s,
+      Sx.Module{List.length(&2, U32, Con{119734787, Con{66816, Con{0, Con{2722, Con{0, rest}}}}}), 13, Sx.Three{1, 1, 1}, False{}, Tt.Consts.of(Ks.KS(), 18, Tr.Tree.none{}), Tt.Globals(), [f0]},
+      ew0, hdec, em),
+    module.check.step(rs, 66816, 2722,
+      Sx.Module{List.length(&2, U32, Con{119734787, Con{66816, Con{0, Con{2722, Con{0, rest}}}}}), 13, Sx.Three{1, 1, 1}, False{}, Tt.Consts.of(Ks.KS(), 18, Tr.Tree.none{}), Tt.Globals(), [f0]},
+      De.Head{Rw.Env0(), Nil{}, mr}, Va.Order{9, oids}, hh, hord, hw))
+
 def valid.of(+ws: List<&2, U32>, +o: Sh.Out, +s: Sh.Shader, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code,
   +ew: {ws == Sh.Out.words(o) : List<&2, U32>},
   ho: Rw.Out.ok(o, Rw.Shader.end(a, t, b, c, 120),
@@ -7042,43 +7236,27 @@ def valid.of(+ws: List<&2, U32>, +o: Sh.Out, +s: Sh.Shader, +a: Sh.Code, +t: Sh.
   +ha: {CodeOk(a, False{}) == True{} : Bool}, +ht: {ExpOk(t) == True{} : Bool},
   +hb: {CodeOk(b, False{}) == True{} : Bool}, +hc: {CodeOk(c, False{}) == True{} : Bool}) ->
   {Va.Module.is_valid(ws, [1852399981, 0]) == True{} : Bool}:
-  +rest = List.reverse(&2, U32, Rw.Out.ws(o))
-  +ebound : {Rw.Out.n(o) == 2722 : U32} =
-    Equal.trans(U32, Rw.Out.n(o), Rw.Shader.end(a, t, b, c, 120), 2722,
-      Rw.out.num(o, Rw.Shader.end(a, t, b, c, 120),
-        r => Rw.Head.raws(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, r)))), ho),
-      Equal.trans(U32, Rw.Shader.end(a, t, b, c, 120), U.U(Shader.size(a, t, b, c)), 2722,
-        shader.end.size(a, t, b, c),
-        Equal.trans(U32, U.U(Shader.size(a, t, b, c)), U.U(BoundNat()), 2722,
-          Equal.cong(Nat, U32, k => U.U(k), Shader.size(a, t, b, c), BoundNat(), esz), bound.u32())))
-  +ws0 : List<&2, U32> = Con{119734787, Con{66816, Con{0, Con{2722, Con{0, rest}}}}}
-  +ew0 : {ws == ws0 : List<&2, U32>} =
-    Equal.trans(List<&2, U32>, ws, Con{119734787, Con{66816, Con{0, Con{Rw.Out.n(o), Con{0, rest}}}}}, ws0,
-      Equal.trans(List<&2, U32>, ws, Sh.Out.words(o), Con{119734787, Con{66816, Con{0, Con{Rw.Out.n(o), Con{0, rest}}}}}, ew, Tf.out.words.eq(o)),
-      Equal.cong(U32, List<&2, U32>, n => Con{119734787, Con{66816, Con{0, Con{n, Con{0, rest}}}}}, Rw.Out.n(o), 2722, ebound))
-  +words = List.length(&2, U32, ws0)
-  +f0 : Sx.Fun = Sx.Fun{13, Tt.Ty.main(), Nil{}, Tt.Shader.blocks(Sh.Shader{Ma.Vars.count(), a, t, b, c}, Ks.Ids0(), 120)}
-  +m0 : Sx.Module = Sx.Module{words, 13, Sx.Three{1, 1, 1}, False{}, Tt.Consts.of(Ks.KS(), 18, Tr.Tree.none{}), Tt.Globals(), [f0]}
-  +hdec0 : {De.Module.decode(ws0, [1852399981, 0]) == Some{m0} : Maybe<&2, Sx.Module>} =
-    Equal.trans(Maybe<&2, Sx.Module>, De.Module.decode(ws0, [1852399981, 0]), Some{Tt.Shader.module(words, s)}, Some{m0},
-      (%ew0 : {De.Module.decode(_, [1852399981, 0]) == Some{Tt.Shader.module(List.length(&2, U32, _), s)} : Maybe<&2, Sx.Module>}; hdec),
-      Equal.cong(Sx.Module, Maybe<&2, Sx.Module>, m => Some{m}, Tt.Shader.module(words, s), m0,
-        Equal.sym(Sx.Module, m0, Tt.Shader.module(words, s), Tf.shader.module.eq(words, s, a, t, b, c, hs, hk, hi, hl))))
-  +rs = Rw.Shader.raws(a, t, b, c)
-  +mr = Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Nil{})
-  +hh : {De.Head.go(rs, Some{De.Env.new()}, Nil{}) == Some{De.Head{Rw.Env0(), Nil{}, mr}} : Maybe<&2, De.Head>} =
-    Equal.trans(Maybe<&2, De.Head>, De.Head.go(rs, Some{De.Env.new()}, Nil{}),
-      De.Head.go(Rw.Head.raws(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(mr))), Some{De.Env.new()}, Nil{}), Some{De.Head{Rw.Env0(), Nil{}, mr}},
-      Equal.cong(List<&2, De.Raw>, Maybe<&2, De.Head>, r => De.Head.go(r, Some{De.Env.new()}, Nil{}), rs, Rw.Head.raws(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(mr))), Tf.shader.raws.open(a, t, b, c)),
-      Equal.trans(Maybe<&2, De.Head>, De.Head.go(Rw.Head.raws(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(mr))), Some{De.Env.new()}, Nil{}),
-        De.Head.go(mr, Some{Rw.Env0()}, Nil{}), Some{De.Head{Rw.Env0(), Nil{}, mr}},
-        Rw.head.go.plain(mr), Tf.head.go.main(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Rw.Env0())))
-  +hord = order.shader(a, t, b, c, sa, sb, sc, esz)
-  +hmk = makers.shader(a, t, b, c, sa, sb, sc, esz)
-  +hw = whole.is_valid.of(words, a, t, b, c, OpcTree.shader(a, t, b, c), hmk, ha, ht, hb, hc, esz)
-  +hchk = module.check.step(rs, 66816, 2722, m0, De.Head{Rw.Env0(), Nil{}, mr}, Va.Order{9, OpcTree.shader(a, t, b, c)}, hh, hord, hw)
-  %Equal.sym(List<&2, U32>, ws, ws0, ew0) : {Va.Module.is_valid(_, [1852399981, 0]) == True{} : Bool}
-  valid.header(2722, rest, rs, m0, {==}, hr, hdec0, hchk)
+  valid.of.step(
+    ws,
+    List.reverse(&2, U32, Rw.Out.ws(o)),
+    s,
+    Rw.Shader.raws(a, t, b, c),
+    Sx.Fun{13, Tt.Ty.main(), Nil{}, Tt.Shader.blocks(Sh.Shader{Ma.Vars.count(), a, t, b, c}, Ks.Ids0(), 120)},
+    Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Nil{}),
+    OpcTree.shader(a, t, b, c),
+    valid.ws.eq(ws, o, ew,
+      valid.bound(Rw.Out.n(o), Rw.Shader.end(a, t, b, c, 120), Shader.size(a, t, b, c),
+        Rw.out.num(o, Rw.Shader.end(a, t, b, c, 120),
+          r => Rw.Head.raws(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, r)))), ho),
+        shader.end.size(a, t, b, c), esz)),
+    hr,
+    hdec,
+    Tf.shader.module.eq(List.length(&2, U32, Con{119734787, Con{66816, Con{0, Con{2722, Con{0, List.reverse(&2, U32, Rw.Out.ws(o))}}}}}), s, a, t, b, c, hs, hk, hi, hl),
+    valid.head.go.step(Rw.Shader.raws(a, t, b, c), Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Nil{}),
+      Tf.shader.raws.open(a, t, b, c), Tf.head.go.main(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Rw.Env0())),
+    order.shader(a, t, b, c, sa, sb, sc, esz),
+    whole.is_valid.of(List.length(&2, U32, Con{119734787, Con{66816, Con{0, Con{2722, Con{0, List.reverse(&2, U32, Rw.Out.ws(o))}}}}}), a, t, b, c, OpcTree.shader(a, t, b, c),
+      makers.shader(a, t, b, c, sa, sb, sc, esz), ha, ht, hb, hc, esz))
 
 # The words of the machine are a valid SPIR-V module
 def valid() -> {Va.Module.is_valid(Ma.Machine.words(), [1852399981, 0]) == True{} : Bool}:
