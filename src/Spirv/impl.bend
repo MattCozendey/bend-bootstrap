@@ -340,7 +340,9 @@ def Spirv.grown(x: Maybe<&2, Nat>, +old: U32, +n: U32, +most: U32) -> U32:
       old
     case Some{k}:
       +room = U32.sub(most, old)
-      Bool.pick(U32, U32.is_lt(room, n), old, U32.add(old, U32.add(n, U32.from_nat(Spirv.least(k, U32.to_nat(U32.sub(room, n)))))))
+      Bool.pick(U32, U32.is_le(old, most),
+        Bool.pick(U32, U32.is_lt(room, n), old, U32.add(old, U32.add(n, U32.from_nat(Spirv.least(k, U32.to_nat(U32.sub(room, n))))))),
+        old)
 
 # the answer of the driver to a request for pages: past the list, what the program needs
 def Spirv.answer(gs: List<&2, Maybe<&2, Nat>>) -> Maybe<&2, Nat>:
