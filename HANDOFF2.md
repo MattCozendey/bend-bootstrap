@@ -41,6 +41,7 @@ Make the repo much smaller through better abstractions, and lose nothing.
 | `91379975`, `48e3c35e` | The tree replaces `Tab` in `Front` and `Demand` | chk.sh green; our parser builds `front.bend` |
 | `9c5c38e7` | `bools` and `order_inc` import nothing from the compiler | chk.sh green |
 | `65dae48f` | **WIP**: all the rest, see 2.2 | **NOT green** |
+| `286f7c7d` and later | Scripts, the WASM half of the walk as a patch, this file; six broken proofs restored | |
 
 Size, committed before the WIP: 1,836 lines fewer. The WIP: 9,197 lines fewer, tools included, with old copies still there.
 
@@ -59,9 +60,9 @@ Size, committed before the WIP: 1,836 lines fewer. The WIP: 9,197 lines fewer, t
 1. Compile-time default: these files changed but were not checked again after it: the other files of `src/Front` and
    `src/Demand` that import the tree (`git diff --name-only 9c5c38e7 65dae48f -- src/Front src/Demand`), also
    `Front/Load/proofs.bend` (36 s, the slowest) and `Demand/proof.bend`. Their run-time code did build in a copy.
-2. Smaller proofs (agent PROOFS): see section 7. The orchestrator has not checked again that all statements are unchanged.
-3. One walk (agent WALK): **the SPIR-V part of the repo is broken**: `Spirv/Build/proofs/plain_labs.bend` and
-   `Spirv/proofs/laws.bend` did not load ("unknown: impl.Walk"). See section 7 for the part that is outside the repo.
+2. Smaller proofs (agent PROOFS), section 7.2. The orchestrator has not checked again that all statements are unchanged.
+3. One walk (agent WALK), section 7.1. `Spirv/Build/proofs/plain_labs.bend` and `Spirv/proofs/laws.bend` did not load at one
+   moment ("unknown: impl.Walk"). Perhaps that was in the middle of an edit, perhaps an old use is left. Check these first.
 4. SPIR-V linker (agent SPIRV-LINK): new files that pass, but the linker does **not use them yet**. See 4.2.
 
 ### 2.3 Never run on the present code
@@ -142,7 +143,8 @@ Run from the repo root, with `PYTHONIOENCODING=utf8`.
 | `lgg.py runtime\|proof [Area]` | defs that differ only in a few places (anti-unification) |
 | `mods.py` | modules that do the same work |
 | `bigo.py [-v]` | loops that walk a whole structure at each step. Last result: `bigo.txt`, 219 run-time calls in 166 defs. They are candidates, not proven to be slow |
-| `golf.py list\|try` | match columns that a proof does not need (see section 7) |
+| `golf.py`, `proofs/golf2.py` | match columns that a proof does not need. Slow, little gain: 10 of 39 files gained |
+| `proofs/`, `walk/` | scripts of the two agents, section 7 |
 | `chks.sh`, `cmpchk.sh` | checks in parallel; check time against the base |
 | `mkfront.ts`, `cmpfront.ts`, `cntfront.ts` | build a front compiler; same bytes?; exact instructions |
 | `tmpl.py`, `tmpl2.py` | already applied. Do not run again |
@@ -202,3 +204,85 @@ One agent owns both targets in its area. Never give one agent WASM and another o
 Tell each agent: its files; the limits of section 1; the traps of section 3; do not commit; no `lake` and no whole book; work
 in the repo and not in a private copy; statements stay unchanged, or are listed; check each changed file by name; build with our
 parser when run-time code changes; report counts for each file. Then check its work yourself, and commit it.
+
+## 7. The agents' work, in detail
+
+Both agents were stopped in the middle, on 2026-12-29. What follows is their own report, plus what is marked as checked by the
+orchestrator.
+
+### 7.1 One walk for both targets (WALK)
+
+`src/Targets/shared/walk.bend` has the walk over the homes of a program and the fallback ladder.
+
+- Types: `Out<O>`, `Got<S,O>`, `Seen<O>` (object, rank, parent), `Walk<S,O>`. `O` is what a target makes of one home.
+- Defs: `Known.out`, `Known.made`, `Book.get`, `Walk.got/if/round/go`, `Program.walk`, `Homes.has`, `Seen.obj`, `Book.build`.
+- What a target gives, as `~` parameters:
+
+| | WASM | SPIR-V |
+|---|---|---|
+| `~O` | `Ob.Obj` | `List<&2, Cd.Body>` |
+| `~of` | `Ob.Obj.of` | `Obj.of` |
+| `~homes` | `Obj.homes` | `Bodies.homes` |
+
+- `~get`: both targets use `Book.get`; the engine uses `Engine.get`. `Seen` keeps rank and parent, so that SPIR-V can be incremental.
+- Laws: `shared/proofs/walk_prog.bend` proves `Bp.Homes.are_ok` once, for both orders: `new.ok` (newest first, SPIR-V) and `old.ok`
+  (oldest first, WASM). A target proves only that its object names the homes that its blocks name (`names`, `start.names`). Its
+  output is that of `Rup.Source` through `prog.source`.
+
+**SPIR-V: in the repo.** It uses the shared walk. `walk_prog.bend` went from 1,329 to 297 lines, and `walk_ends.bend` is gone. 0 failures:
+the eight shared walk files, `Spirv/Build/{impl,program}`, `proofs/{code_names,walk_prog}`. The same output bytes on 10 books. Not
+checked: `plain_code` (changed), `status`, `plain_frames`, `Spirv/proofs/{build,laws}`, `Spirv/proof`, `Front/Gate`.
+
+**WASM: NOT in the repo.** It is `tools/refactor/walk/wasm.patch`: 52 files, 1,561 lines fewer. The orchestrator made it again
+from the agent's script and saw that it applies to this commit. Edits that the agent made by hand after its script are lost.
+`bash tools/refactor/walk/rebuild.sh` (in WSL) makes the copy `~/walk_wasm` and the patch again. Do not run `gen.py` alone: it
+overwrites shared proofs that were edited by hand.
+In the agent's copy, 0 failures: `Wasm/Build/{impl,spec}`, `proofs/walk_book`, `Engine/impl`. The rest is not checked.
+
+Next, in order:
+
+1. Check the SPIR-V files that are named above as not checked. Search for `Sb.Walk`.
+2. `git apply tools/refactor/walk/wasm.patch`. Check **each** changed file. Look for imports of deleted `walk_*` files.
+3. The patch changes specs: `Session/Server/spec.bend` matches on `Bui.Walk{..}`, and the log law of `Wasm/Build/spec.bend` gets new
+   names, not a new meaning. List both for the user.
+4. Before the commit: the same WASM bytes, and `cost.ts`. **If WASM pays anything, stop.** Apply Build, Engine, Session and Gate
+   together, since a part of it breaks Session.
+5. Move `Lk.Homes` from WASM's Link to `Targets/shared`: the shared walk imports it from WASM now, which is against section 6.
+6. Then share the status program and `Bytes.build.*`, and give SPIR-V the shared ladder (it still has its own).
+
+Traps: `walk_prog` files need over 75 s only to load. `~` parameters come before all others. State a proof that goes to a template as
+one Bool. Each parallel check needs its own output folder.
+
+### 7.2 Smaller proofs, same statements (PROOFS)
+
+Method that works: prove one **view** of the data once, then replace each long match table by a call to it.
+`Wasm/Link/proofs/ops_view.bend` is that for words: `Vw.one.*` and `Vw.two.*` for operations that read only `Nt.Wd.number`, `Vw.any` with one
+argument for each constructor, `Vw.cells` and `Vw.says` for tests.
+
+Done, 0 failures, checked by name: 17 files in `src/Targets/Wasm/Link/proofs`, from about 19,100 to 6,100 lines: `ops_{none,u32,div,nat,adr,arr,
+tag,word,flo}`, `sim_{load,op_exp,ops,ctor,field}`, `asks_{count,exact,ctor}`. 30 helper defs are gone (`*.no_nat`, `*.no_u32`, `*.no_word`).
+Not done: the headers of `asks_*` and `sim_field` against the old ones (`proofs/gone.py`), and the check time before and after.
+
+To check by name (only the agent's tool checked them): `Compiler/Code/proofs/whole`, `Select/proofs/sim_val`, `Flat/proofs/{words,weight_lam}`,
+`Runtime/proofs/arr_cell`, `Naive/proofs/mask`, `Solver/Core/proofs/check_quan`, `Targets/Spirv/Machine/proofs/floats/{add,div,mul}`.
+
+Restored to their old version, since they were half edited: `Theory/proofs/quans`, `Compiler/Naive/proofs/bytes`,
+`Select/proofs/{byte_read,tree_down}`, `Drive/proofs/{call_num,drive_plain}`. The unfinished versions are in `65dae48f`.
+`Theory/proofs/read_terms.bend` (68 ok) is the view that the first two need. Nothing uses it now: finish that step or delete it.
+
+Next, with the most lines that each can save:
+
+1. `quans` 878 and `Naive/bytes` 664, with `read_terms`. Fix `readers_use.py`: `word_same.0` is no legal name; give `Rt.nothing` the
+   element type, not the `Maybe`; the shape argument comes first in `bytes.go` and `bytes_same.go`. Keep the old headers.
+2. The same views in `Code/proofs/whole`, `Theory/proofs/swap_program`, `Build/proofs/{whole_halt,whole_askq1}`: about 660 each.
+3. `Compiler/Recode` 685 + 391. `Wasm/Link`: `owned.*` 915, `size.*` 233. `Compiler/Prims` 390 + 390. `Solver/Core` 389 + 164 + 128 + 101.
+   SPIR-V 223 + 179 + 179.
+4. The largest pool, with no method yet: tables over `Term` (43,000 lines), `Val` (24,000) and `Code` (16,000). About half of the arms are trivial.
+
+Does not work: `case _:` does not refine the goal; a variable of a lambda cannot be taken apart; recursion through an eliminator is
+refused as not smaller.
+
+### 7.3 Where the old conversations are
+
+`~/.claude/projects/C--Users-mathe-source-repos-bend-bootstrap/1293ef8d-9775-4236-a1e6-2a20721d6631.jsonl`, and the agents in the folder of the
+same name, under `subagents`. Search them only for a detail that is not here.
