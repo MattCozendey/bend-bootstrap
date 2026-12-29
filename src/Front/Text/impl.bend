@@ -3,6 +3,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Compiler/Names/impl.bend as Nm
 import ../Term/impl.bend as T
 import ../../Shared/tree.bend as Tr
+import ../../Shared/wire.bend as Wi
 
 # Text
 # ====
@@ -49,7 +50,7 @@ def Bytes.num.go(f: Nat, +n: U32, acc: Bytes) -> Bytes:
     case 1n+p:
       +q = U32.div(n, 10)
       +a = {Con{Sd.Byte.from_u32(U32.add(48, U32.sub(n, U32.mul(q, 10)))), acc} : Bytes}
-      Bool.pick(Bytes, U32.is_zero(q), a, Bytes.num.go(p, q, a))
+      Wi.If(~Bytes, U32.is_zero(q), u => a, u => Bytes.num.go(p, q, a))
 
 def Bytes.num(n: U32) -> Bytes:
   Bytes.num.go(10n, n, Nil{})

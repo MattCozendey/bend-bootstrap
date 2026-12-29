@@ -412,8 +412,8 @@ def meets_apart(p: V.Part, open: Fi.Names(), m: Sp.Part.Marked(p), +h: {V.Part.m
     case V.Part{+ks, +s} Con{+k, +rest}:
       +m = m
       K.and.i(Bool.not(Th.Names.has(ks, k)), Sl.Names.apart(rest, ks),
-        not_true(Th.Names.has(ks, k), (%Ck.marks(ks, k) : {_ == False{} : Bool}; %m : {Y.Marks.has(k, _) == False{} : Bool}; R.or_l(Y.Marks.has(k, s), Y.Names.meet(rest, s), h))),
-        meets_apart(V.Part{ks, s}, rest, m, R.or_r(Y.Marks.has(k, s), Y.Names.meet(rest, s), h)))
+        not_true(Th.Names.has(ks, k), (%Ck.marks(ks, k) : {_ == False{} : Bool}; %m : {Y.Marks.has(k, _) == False{} : Bool}; Ck.or_then_l(Y.Marks.has(k, s), u => Y.Names.meet(rest, s), h))),
+        meets_apart(V.Part{ks, s}, rest, m, Ck.or_then_r(Y.Marks.has(k, s), u => Y.Names.meet(rest, s), h)))
 
 def flip(+a: Fi.Names(), +b: Fi.Names(), h: Apart(a, b)) -> Apart(b, a):
   apart_sym(b, a, b, Pb.within_self(b), h)

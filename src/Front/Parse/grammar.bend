@@ -7,6 +7,7 @@ import ./tokens.bend as K
 import ./flat.bend as F
 import ./parse.bend as U
 import ../../Shared/tree.bend as Tr
+import ../../Shared/wire.bend as Wi
 
 # The grammar
 # ===========
@@ -616,7 +617,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
           Parse.go(p, Job.let{ts, vs, neg, col, Bool.not(one)}), u => do S.P<T.Term>:
           k : U32 <- S.P.own(X.K.arr_set, False{})
           more : Bool <- U.P.more(start)
-          +w : Maybe<&2, T.Term> = Bool.pick(Maybe<&2, T.Term>, more, U.Write.array(Term.first(ts), k, at), None{})
+          +w : Maybe<&2, T.Term> = Wi.If(~Maybe<&2, T.Term>, more, u => U.Write.array(Term.first(ts), k, at), u => None{})
           S.P.if(T.Term, Maybe.is_some(&2, T.Term, w),
             u => Parse.go(p, Job.let{T.Term.args1(Maybe.default(&2, T.Term, w, T.End{})), ts, neg, col, False{}}),
             u => S.P.pure(T.Term, Term.first(ts))))

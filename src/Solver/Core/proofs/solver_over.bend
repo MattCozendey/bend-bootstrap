@@ -65,7 +65,7 @@ def meet_no(ks: Names(), +r: Names(), +s: Marks(), +o: Off(r, s), +h: O.In(ks, r
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      %Equal.sym(Bool, Y.Marks.has(k, s), False{}, off_at(r, s, k, o, K.and.l(Th.Names.has(r, k), Th.Names.within(rest, r), h))) : {Bool.or(_, Y.Names.meet(rest, s)) == False{} : Bool}
+      %Equal.sym(Bool, Y.Marks.has(k, s), False{}, off_at(r, s, k, o, K.and.l(Th.Names.has(r, k), Th.Names.within(rest, r), h))) : {Y.Or.then(_, u => Y.Names.meet(rest, s)) == False{} : Bool}
       meet_no(rest, r, s, o, K.and.r(Th.Names.has(r, k), Th.Names.within(rest, r), h))
 
 # a mark for another name changes nothing
@@ -157,16 +157,16 @@ def no_two(a: Bool, -b: Bool, ha: {a == False{} : Bool}, hb: {b == False{} : Boo
       hb
 
 def hit_in(m: Bool, +k: Name(), +js: Names(), +s: Marks(), +r: Names(), +refs: Refs(), +i: Inner(r, r, refs), +o: Off(r, s), +ejs: {js == Y.Refs.list(Nm.Trie.get(Names(), k, refs)) : Names()}, +em: {Th.Names.has(r, k) == m : Bool},
-  h: {Bool.or(Y.Marks.has(k, s), Y.Names.meet(js, s)) == True{} : Bool}) -> {Th.Names.has(r, k) == False{} : Bool}:
+  h: {Y.Or.then(Y.Marks.has(k, s), u => Y.Names.meet(js, s)) == True{} : Bool}) -> {Th.Names.has(r, k) == False{} : Bool}:
   match m:
     case True{}:
-      K.ft({Th.Names.has(r, k) == False{} : Bool}, Equal.trans(Bool, True{}, Bool.or(Y.Marks.has(k, s), Y.Names.meet(js, s)), False{}, Equal.sym(Bool, Bool.or(Y.Marks.has(k, s), Y.Names.meet(js, s)), True{}, h),
-        no_two(Y.Marks.has(k, s), Y.Names.meet(js, s), off_at(r, s, k, o, em), meet_no(js, r, s, o, (%Equal.sym(Names(), js, Y.Refs.list(Nm.Trie.get(Names(), k, refs)), ejs) : O.In(_, r); inner_at(r, r, refs, k, i, em))))))
+      K.ft({Th.Names.has(r, k) == False{} : Bool}, Equal.trans(Bool, True{}, Y.Or.then(Y.Marks.has(k, s), u => Y.Names.meet(js, s)), False{}, Equal.sym(Bool, Y.Or.then(Y.Marks.has(k, s), u => Y.Names.meet(js, s)), True{}, h),
+        Ck.or_then_no(Y.Marks.has(k, s), u => Y.Names.meet(js, s), off_at(r, s, k, o, em), meet_no(js, r, s, o, (%Equal.sym(Names(), js, Y.Refs.list(Nm.Trie.get(Names(), k, refs)), ejs) : O.In(_, r); inner_at(r, r, refs, k, i, em))))))
     case False{}:
       em
 
 def one_step(b: Bool, +k: Name(), +js: Names(), +free: Names(), +s: Marks(), +more: Bool, +r: Names(), +refs: Refs(), +i: Inner(r, r, refs), +j: Name(), +rest: Names(), +hj: {Th.Names.has(r, j) == True{} : Bool}, +ejs: {js == Y.Refs.list(Nm.Trie.get(Names(), k, refs)) : Names()},
-  eb: {Bool.or(Y.Marks.has(k, s), Y.Names.meet(js, s)) == b : Bool}, x: Holds(Y.Free{free, s, more}, r, j, Con{k, rest})) -> Holds(Y.Free.if(b, k, Y.Free{free, s, more}), r, j, rest):
+  eb: {Y.Or.then(Y.Marks.has(k, s), u => Y.Names.meet(js, s)) == b : Bool}, x: Holds(Y.Free{free, s, more}, r, j, Con{k, rest})) -> Holds(Y.Free.if(b, k, Y.Free{free, s, more}), r, j, rest):
   match b x:
     case True{} Sp.And{+o, h}:
       +no = hit_in(Th.Names.has(r, k), k, js, s, r, refs, i, o, ejs, {==}, eb)
@@ -179,7 +179,7 @@ def step(x: Y.Free, +k: Name(), +r: Names(), +refs: Refs(), +i: Inner(r, r, refs
   match x:
     case Y.Free{+free, +s, +more}:
       +js = Y.Refs.list(Nm.Trie.get(Names(), k, refs))
-      one_step(Bool.or(Y.Marks.has(k, s), Y.Names.meet(js, s)), k, js, free, s, more, r, refs, i, j, rest, hj, {==}, {==}, h)
+      one_step(Y.Or.then(Y.Marks.has(k, s), u => Y.Names.meet(js, s)), k, js, free, s, more, r, refs, i, j, rest, hj, {==}, {==}, h)
 
 def pass(ks: Names(), +x: Y.Free, +r: Names(), +refs: Refs(), +i: Inner(r, r, refs), +j: Name(), +hj: {Th.Names.has(r, j) == True{} : Bool}, h: Holds(x, r, j, ks)) -> Holds(Y.Free.pass(ks, refs, x), r, j, Nil{}):
   match ks:

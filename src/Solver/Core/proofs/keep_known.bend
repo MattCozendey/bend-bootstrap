@@ -89,7 +89,7 @@ def meet_apart(js: R.Names(), +ks: R.Names(), +g: Nm.Trie<Bool>, +a: R.Apart(ks,
       {==}
     case Con{+j, +rest}:
       %Equal.sym(Bool, Y.Marks.has(j, g), False{}, R.every_has(ks, j, k => {Y.Marks.has(k, g) == False{} : Bool}, a, K.and.l(Th.Names.has(ks, j), Th.Names.within(rest, ks), h))) :
-        {Bool.or(_, Y.Names.meet(rest, g)) == False{} : Bool}
+        {Y.Or.then(_, u => Y.Names.meet(rest, g)) == False{} : Bool}
       meet_apart(rest, ks, g, a, K.and.r(Th.Names.has(ks, j), Th.Names.within(rest, ks), h))
 
 # what the runs that go leave as parts holds the names after the change

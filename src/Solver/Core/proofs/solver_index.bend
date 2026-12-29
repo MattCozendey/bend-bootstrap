@@ -43,8 +43,8 @@ def in_list(l: Names(), +ks: Names(), +h: {Y.Names.in(l, V.Marks.of(ks)) == True
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      K.and.i(Th.Names.has(ks, k), Th.Names.within(rest, ks), (%Ck.marks(ks, k) : {_ == True{} : Bool}; K.and.l(Y.Marks.has(k, V.Marks.of(ks)), Y.Names.in(rest, V.Marks.of(ks)), h)),
-        in_list(rest, ks, K.and.r(Y.Marks.has(k, V.Marks.of(ks)), Y.Names.in(rest, V.Marks.of(ks)), h)))
+      K.and.i(Th.Names.has(ks, k), Th.Names.within(rest, ks), (%Ck.marks(ks, k) : {_ == True{} : Bool}; Ck.and_then_l(Y.Marks.has(k, V.Marks.of(ks)), u => Y.Names.in(rest, V.Marks.of(ks)), h)),
+        in_list(rest, ks, Ck.and_then_r(Y.Marks.has(k, V.Marks.of(ks)), u => Y.Names.in(rest, V.Marks.of(ks)), h)))
 
 def are_in(m: Re.Found(), +ks: Names(), +h: {Y.Refs.are_in(m, V.Marks.of(ks)) == True{} : Bool}) -> O.In(Y.Refs.list(m), ks):
   match m:
@@ -62,8 +62,8 @@ def all_of(ls: Names(), +x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks
       +refs = Re.Ix.refs(Sh.Shelf.x(x))
       +a = Y.Refs.are_in(Nm.Trie.get(Names(), k, refs), s)
       K.and.i(Th.Names.within(Y.Refs.list(Re.Spec(ds, k)), ks), All(rest, ds, ks),
-        (%Sf.serves(x, ds, sf, k) : O.In(Y.Refs.list(_), ks); are_in(Nm.Trie.get(Names(), k, refs), ks, K.and.l(a, Y.Index.closed(rest, s, refs), h))),
-        all_of(rest, x, ds, sf, ks, K.and.r(a, Y.Index.closed(rest, s, refs), h)))
+        (%Sf.serves(x, ds, sf, k) : O.In(Y.Refs.list(_), ks); are_in(Nm.Trie.get(Names(), k, refs), ks, Ck.and_then_l(a, u => Y.Index.closed(rest, s, refs), h))),
+        all_of(rest, x, ds, sf, ks, Ck.and_then_r(a, u => Y.Index.closed(rest, s, refs), h)))
 
 def all_rest(ls: Names(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +xs: Defs(), +ks: Names(), +h: {All(ls, Con{Bk.Def{n, T, v, o}, xs}, ks) == True{} : Bool}) -> {All(ls, xs, ks) == True{} : Bool}:
   match ls:

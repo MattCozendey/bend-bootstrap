@@ -63,7 +63,7 @@ def in_has(ks: Names(), +s: Nm.Trie<Bool>, +k: Name(), +hi: Is(Y.Names.in(ks, s)
     case Nil{}:
       K.ff(Is(Y.Marks.has(k, s)), h)
     case Con{+j, +rest}:
-      in_if(Sd.Name.is_eq(j, k), j, k, s, Th.Names.has(rest, k), {==}, K.and.l(Y.Marks.has(j, s), Y.Names.in(rest, s), hi), h, x => in_has(rest, s, k, K.and.r(Y.Marks.has(j, s), Y.Names.in(rest, s), hi), x))
+      in_if(Sd.Name.is_eq(j, k), j, k, s, Th.Names.has(rest, k), {==}, Ck.and_then_l(Y.Marks.has(j, s), u => Y.Names.in(rest, s), hi), h, x => in_has(rest, s, k, Ck.and_then_r(Y.Marks.has(j, s), u => Y.Names.in(rest, s), hi), x))
 
 # a part that has nothing more than p
 def less_has(x: V.Part, p: V.Part, +k: Name(), m: Sp.Part.Marked(x), hl: Is(V.Part.is_less(x, p)), h: Is(V.Part.has(x, k))) -> Is(V.Part.has(p, k)):

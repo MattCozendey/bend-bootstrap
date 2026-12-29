@@ -101,8 +101,8 @@ def meet_apart(os: Names(), +c: Names(), +r: Names(), +open: Names(), +hc: O.In(
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      %Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(c)), Th.Names.has(c, k), Ck.marks(c, k)) : {Bool.or(_, Y.Names.meet(rest, V.Marks.of(c))) == False{} : Bool}
-      %Equal.sym(Bool, Th.Names.has(c, k), False{}, no_hole(Th.Names.has(c, k), c, r, open, k, hc, ap, K.and.l(Th.Names.has(open, k), Th.Names.within(rest, open), ho), {==})) : {Bool.or(_, Y.Names.meet(rest, V.Marks.of(c))) == False{} : Bool}
+      %Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(c)), Th.Names.has(c, k), Ck.marks(c, k)) : {Y.Or.then(_, u => Y.Names.meet(rest, V.Marks.of(c))) == False{} : Bool}
+      %Equal.sym(Bool, Th.Names.has(c, k), False{}, no_hole(Th.Names.has(c, k), c, r, open, k, hc, ap, K.and.l(Th.Names.has(open, k), Th.Names.within(rest, open), ho), {==})) : {Y.Or.then(_, u => Y.Names.meet(rest, V.Marks.of(c))) == False{} : Bool}
       meet_apart(rest, c, r, open, hc, ap, K.and.r(Th.Names.has(open, k), Th.Names.within(rest, open), ho))
 
 # Marks
@@ -113,14 +113,14 @@ def in_marks(ks: Names(), +c: Names(), +h: {Y.Names.in(ks, V.Marks.of(c)) == Tru
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      K.and.i(Th.Names.has(c, k), Th.Names.within(rest, c), (%Ck.marks(c, k) : {_ == True{} : Bool}; K.and.l(Y.Marks.has(k, V.Marks.of(c)), Y.Names.in(rest, V.Marks.of(c)), h)), in_marks(rest, c, K.and.r(Y.Marks.has(k, V.Marks.of(c)), Y.Names.in(rest, V.Marks.of(c)), h)))
+      K.and.i(Th.Names.has(c, k), Th.Names.within(rest, c), (%Ck.marks(c, k) : {_ == True{} : Bool}; Ck.and_then_l(Y.Marks.has(k, V.Marks.of(c)), u => Y.Names.in(rest, V.Marks.of(c)), h)), in_marks(rest, c, Ck.and_then_r(Y.Marks.has(k, V.Marks.of(c)), u => Y.Names.in(rest, V.Marks.of(c)), h)))
 
 def marks_in(ks: Names(), +c: Names(), +h: O.In(ks, c)) -> {Y.Names.in(ks, V.Marks.of(c)) == True{} : Bool}:
   match ks:
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      K.and.i(Y.Marks.has(k, V.Marks.of(c)), Y.Names.in(rest, V.Marks.of(c)), (%Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(c)), Th.Names.has(c, k), Ck.marks(c, k)) : {_ == True{} : Bool}; K.and.l(Th.Names.has(c, k), Th.Names.within(rest, c), h)), marks_in(rest, c, K.and.r(Th.Names.has(c, k), Th.Names.within(rest, c), h)))
+      Ck.and_then_i(Y.Marks.has(k, V.Marks.of(c)), u => Y.Names.in(rest, V.Marks.of(c)), (%Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(c)), Th.Names.has(c, k), Ck.marks(c, k)) : {_ == True{} : Bool}; K.and.l(Th.Names.has(c, k), Th.Names.within(rest, c), h)), marks_in(rest, c, K.and.r(Th.Names.has(c, k), Th.Names.within(rest, c), h)))
 
 # The letters that the core gives
 # -------------------------------
@@ -280,7 +280,7 @@ def none_old(c: Names(), +p: V.Part, +old: V.Part, +step: Nat, +x: Sh.Shelf, +ds
       %Equal.sym(Defs(), D.Defs.keep(ds, Nil{}), Nil{}, keep_nil(ds)) : {V.Heard{Nil{}, True{}} == V.Core.heard(V.Sizes.of(step, _), _) : V.Heard}
       {==}
     case Con{+k, +rest}:
-      %Equal.sym(Bool, Y.Marks.has(k, Nm.Trie.empty{}), False{}, Ck.marks_empty(k)) : {V.Job.heard.if(Bool.and(_, Y.Names.in(rest, Nm.Trie.empty{})), p, V.Part{Nil{}, Nm.Trie.empty{}}, step, x) == V.Core.heard(V.Sizes.of(step, V.Part.book(p, x)), V.Part.book(p, x)) : V.Heard}
+      %Equal.sym(Bool, Y.Marks.has(k, Nm.Trie.empty{}), False{}, Ck.marks_empty(k)) : {V.Job.heard.if(Y.And.then(_, u => Y.Names.in(rest, Nm.Trie.empty{})), p, V.Part{Nil{}, Nm.Trie.empty{}}, step, x) == V.Core.heard(V.Sizes.of(step, V.Part.book(p, x)), V.Part.book(p, x)) : V.Heard}
       {==}
 
 # The last run, written out

@@ -355,14 +355,14 @@ def part_heard(+n: Sl.Sizes, +ds: Defs(), old: V.Part, +read: Ck.Reads(ds, Sl.Co
 # A run of which each def was accepted before asks for nothing
 # ------------------------------------------------------------
 
-def in_step(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>, eb: {Sd.Name.is_eq(j, k) == b : Bool}, +h: {Bool.and(Y.Marks.has(j, s), Y.Names.in(rest, s)) == True{} : Bool}, hk: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool},
+def in_step(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>, eb: {Sd.Name.is_eq(j, k) == b : Bool}, +h: {Y.And.then(Y.Marks.has(j, s), u => Y.Names.in(rest, s)) == True{} : Bool}, hk: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool},
   go: {Y.Names.in(rest, s) == True{} : Bool} -> {Th.Names.has(rest, k) == True{} : Bool} -> {Y.Marks.has(k, s) == True{} : Bool}) -> {Y.Marks.has(k, s) == True{} : Bool}:
   match b:
     case True{}:
       %Np.name.eq(j, k, eb) : {Y.Marks.has(_, s) == True{} : Bool}
-      K.and.l(Y.Marks.has(j, s), Y.Names.in(rest, s), h)
+      Ck.and_then_l(Y.Marks.has(j, s), u => Y.Names.in(rest, s), h)
     case False{}:
-      go(K.and.r(Y.Marks.has(j, s), Y.Names.in(rest, s), h), hk)
+      go(Ck.and_then_r(Y.Marks.has(j, s), u => Y.Names.in(rest, s), h), hk)
 
 def in_has(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>, +k: List<&2, Word(8n)>, +h: {Y.Names.in(ks, s) == True{} : Bool}, hk: {Th.Names.has(ks, k) == True{} : Bool}) -> {Y.Marks.has(k, s) == True{} : Bool}:
   match ks:

@@ -72,8 +72,8 @@ def names_in(js: R.Names(), +ps: R.Names(), h: {Y.Names.in(js, V.Marks.of(ps)) =
     case Con{+j, +more}:
       +h2 = h
       K.and.i(Th.Names.has(ps, j), Th.Names.within(more, ps),
-        (%Ck.marks(ps, j) : {_ == True{} : Bool}; K.and.l(Y.Marks.has(j, V.Marks.of(ps)), Y.Names.in(more, V.Marks.of(ps)), h2)),
-        names_in(more, ps, K.and.r(Y.Marks.has(j, V.Marks.of(ps)), Y.Names.in(more, V.Marks.of(ps)), h2)))
+        (%Ck.marks(ps, j) : {_ == True{} : Bool}; Ck.and_then_l(Y.Marks.has(j, V.Marks.of(ps)), u => Y.Names.in(more, V.Marks.of(ps)), h2)),
+        names_in(more, ps, Ck.and_then_r(Y.Marks.has(j, V.Marks.of(ps)), u => Y.Names.in(more, V.Marks.of(ps)), h2)))
 
 # One failed run
 # --------------

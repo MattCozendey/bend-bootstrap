@@ -6,6 +6,7 @@ import ./search_goal.bend as G
 import ./search_law.bend as Lw
 import ./search_close.bend as Cs
 import ./search_way.bend as Wy
+import ../../Shared/wire.bend as Wi
 
 # Search
 # ======
@@ -356,7 +357,7 @@ def Tick.waits(q: K.Q, +g: G.Goal, +d: U32, +fs: List<&2, Frame>, +max: U32, +t:
     G.Terms.on(Told, Waits.vars(Cs.Goal.vars(g), q, xs), q => +ys =>
     G.Vars.on(Told, Order(ys, q, Cs.Goal.vars(g), Nil{}, Nil{}), q => +zs =>
     K.On(Told, K.Q.get(q, K.Reg.wide()), q => +wide =>
-    Search.at(q, Go.split{g, d, Bool.pick(List<&2, G.V>, U32.is_eq(first, 1), List.take(&2, G.V, zs, U32.to_nat(wide)), zs)}, fs, max, t))))))))
+    Search.at(q, Go.split{g, d, Wi.If(~List<&2, G.V>, U32.is_eq(first, 1), u => List.take(&2, G.V, zs, U32.to_nat(wide)), u => zs)}, fs, max, t))))))))
 
 # a hash of two numbers
 def Mix(+h: U32, +x: U32) -> U32:
@@ -487,7 +488,7 @@ def Has.mv(es: List<&2, U32>) -> Bool:
     case Nil{}:
       False{}
     case Con{+e, rest}:
-      Bool.or(Is.mv(e), Has.mv(rest))
+      Wi.If(~Bool, Is.mv(e), u => True{}, u => Has.mv(rest))
 
 def Mv.swap(es: List<&2, U32>, +m: U32, +e: U32) -> List<&2, U32>:
   match es:
@@ -500,7 +501,7 @@ def Mv.swap(es: List<&2, U32>, +m: U32, +e: U32) -> List<&2, U32>:
 def Mv.get(bs: List<&2, U32>, +m: U32) -> U32:
   match bs:
     case Con{+k, Con{+v, rest}}:
-      Bool.pick(U32, U32.is_eq(k, m), v, Mv.get(rest, m))
+      Wi.If(~U32, U32.is_eq(k, m), u => v, u => Mv.get(rest, m))
     case _:
       0
 
@@ -657,7 +658,9 @@ def Tick.call(ts: List<&2, U32>, q: K.Q, +f: U32, +es: List<&2, U32>, +later: Li
                   q => K.On(Told, K.Q.get(q, K.Reg.price()), q => +price =>
                   Search.at(q, Go.enter{G.Goal{vs, ty, args, new}, U32.sub(d, U32.min(d, price))}, Con{Frame.call{f, es, later, b2, rest, down, i, u, G.Goal{vs, gt, args, new}, d, ws}, fs}, max, t))))))),
             q => K.On(Told, Lw.Fact(q, vs, new, ty), q => +y0 =>
-            +y = Bool.pick(U32, Bool.and(U32.is_zero(y0), Bool.and(Bool.and(U32.is_eq(down, 1), U32.is_lt(i, NOMV())), U32.is_lt(Mv.count(es), 8))), MV.at(Mv.count(es)), y0)
+            +y = Wi.If(~U32, Bool.and(U32.is_zero(y0), Bool.and(U32.is_eq(down, 1), U32.is_lt(i, NOMV()))),
+              u1 => +mc = Mv.count(es); Wi.If(~U32, U32.is_lt(mc, 8), u2 => MV.at(mc), u2 => y0),
+              u1 => y0)
             K.On(Told, Lw.Arg.down(q, vs, args, u, y, i, down), q => +down2 =>
             K.If(Told, Bool.or(U32.is_zero(y), U32.is_eq(down2, 2)), q,
               q => Search.at(q, Go.ways{G.Goal{vs, gt, args, new}, d, ws}, fs, max, t),

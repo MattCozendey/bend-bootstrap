@@ -120,3 +120,53 @@ def part_keep(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> {Sh.De
       {==}
     case Con{Bk.Def{+k, T, v, o}, +rest}:
       keep_if(Y.Marks.has(k, V.Marks.of(ks)), Th.Names.has(ks, k), Bk.Def{k, T, v, o}, Sh.Defs.part(rest, V.Marks.of(ks)), D.Defs.keep(rest, ks), marks(ks, k), part_keep(rest, ks))
+
+def or_then_l(a: Bool, -b: Unit -> Bool, h: {Y.Or.then(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
+  match a:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
+def or_then_r(a: Bool, -b: Unit -> Bool, h: {Y.Or.then(a, b) == False{} : Bool}) -> {b(Unit{}) == False{} : Bool}:
+  match a:
+    case True{}:
+      K.ft({b(Unit{}) == False{} : Bool}, h)
+    case False{}:
+      h
+
+def or_then_no(a: Bool, -b: Unit -> Bool, ha: {a == False{} : Bool}, hb: {b(Unit{}) == False{} : Bool}) -> {Y.Or.then(a, b) == False{} : Bool}:
+  match a:
+    case True{}:
+      K.ft({True{} == False{} : Bool}, ha)
+    case False{}:
+      hb
+
+def or_then_cong(a: Bool, -b: Unit -> Bool, -c: Unit -> Bool, h: {b(Unit{}) == c(Unit{}) : Bool}) -> {Y.Or.then(a, b) == Y.Or.then(a, c) : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def and_then_l(a: Bool, -b: Unit -> Bool, h: {Y.And.then(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def and_then_r(a: Bool, -b: Unit -> Bool, h: {Y.And.then(a, b) == True{} : Bool}) -> {b(Unit{}) == True{} : Bool}:
+  match a:
+    case True{}:
+      h
+    case False{}:
+      K.ff({b(Unit{}) == True{} : Bool}, h)
+
+def and_then_i(a: Bool, -b: Unit -> Bool, ha: {a == True{} : Bool}, hb: {b(Unit{}) == True{} : Bool}) -> {Y.And.then(a, b) == True{} : Bool}:
+  match a:
+    case True{}:
+      hb
+    case False{}:
+      K.ff({False{} == True{} : Bool}, ha)
+

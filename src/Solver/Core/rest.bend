@@ -237,12 +237,26 @@ def Index.reach(x: Index, +ks: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, Seen>:
 # What rests on no one of some names
 # ----------------------------------
 
+def Or.then(a: Bool, b: Unit -> Bool) -> Bool:
+  match a:
+    case True{}:
+      True{}
+    case False{}:
+      b(Unit{})
+
+def And.then(a: Bool, b: Unit -> Bool) -> Bool:
+  match a:
+    case True{}:
+      b(Unit{})
+    case False{}:
+      False{}
+
 def Names.meet(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>) -> Bool:
   match ks:
     case Nil{}:
       False{}
     case Con{k, rest}:
-      Bool.or(Marks.has(k, s), Names.meet(rest, s))
+      Or.then(Marks.has(k, s), u => Names.meet(rest, s))
 
 # free: names that rest on no one of the names s, so far
 type Free is Data:
@@ -258,7 +272,7 @@ def Free.if(hit: Bool, +k: List<&2, Word(8n)>, x: Free) -> Free:
 def Free.hit(x: Free, +k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match x:
     case Free{_, +s, _}:
-      Bool.or(Marks.has(k, s), Names.meet(ks, s))
+      Or.then(Marks.has(k, s), u => Names.meet(ks, s))
 
 def Free.pass(ks: List<&2, List<&2, Word(8n)>>, +refs: Nm.Trie<List<&2, List<&2, Word(8n)>>>, +x: Free) -> Free:
   match ks:
@@ -286,7 +300,7 @@ def Names.in(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>) -> Bool:
     case Nil{}:
       True{}
     case Con{k, rest}:
-      Bool.and(Marks.has(k, s), Names.in(rest, s))
+      And.then(Marks.has(k, s), u => Names.in(rest, s))
 
 def Refs.are_in(m: Maybe<&2, List<&2, List<&2, Word(8n)>>>, s: Nm.Trie<Bool>) -> Bool:
   match m:
@@ -301,7 +315,7 @@ def Index.closed(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>, +refs: Nm.
     case Nil{}:
       True{}
     case Con{k, rest}:
-      Bool.and(Refs.are_in(Nm.Trie.get(List<&2, List<&2, Word(8n)>>, k, refs), s), Index.closed(rest, s, refs))
+      And.then(Refs.are_in(Nm.Trie.get(List<&2, List<&2, Word(8n)>>, k, refs), s), u => Index.closed(rest, s, refs))
 
 def Index.is_closed(x: Index, ks: List<&2, List<&2, Word(8n)>>, s: Nm.Trie<Bool>) -> Bool:
   match x:

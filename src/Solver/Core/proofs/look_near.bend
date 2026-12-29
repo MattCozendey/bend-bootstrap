@@ -84,7 +84,7 @@ def meet_not(js: Names(), +s: Marks(), h: Er.Apart(js, s)) -> Not(Y.Names.meet(j
     case Nil{} _:
       {==}
     case Con{+j, +rest} Sp.And{h, more}:
-      %Equal.sym(Bool, Y.Marks.has(j, s), False{}, h) : Not(Bool.or(_, Y.Names.meet(rest, s)))
+      %Equal.sym(Bool, Y.Marks.has(j, s), False{}, h) : Not(Y.Or.then(_, u => Y.Names.meet(rest, s)))
       meet_not(rest, s, more)
 
 def or_no(a: Bool, -b: Bool, h: Not(Bool.or(a, b))) -> Sp.And<Not(a), Not(b)>:
@@ -107,7 +107,8 @@ def not_meet(js: Names(), +s: Marks(), h: Not(Y.Names.meet(js, s))) -> Er.Apart(
     case Nil{}:
       Unit{}
     case Con{+j, +rest}:
-      not_meet_two(j, rest, s, or_no(Y.Marks.has(j, s), Y.Names.meet(rest, s), h), g => not_meet(rest, s, g))
+      +h = h
+      not_meet_two(j, rest, s, Sp.And{Ck.or_then_l(Y.Marks.has(j, s), u => Y.Names.meet(rest, s), h), Ck.or_then_r(Y.Marks.has(j, s), u => Y.Names.meet(rest, s), h)}, g => not_meet(rest, s, g))
 
 def out_if(b: Bool, m: Re.Found(), +k: Name(), +more: Names(), +y: Y.Seen, +s: Marks(), ha: Not(Y.Marks.has(k, s)), hm: Er.Apart(more, s), hy: Er.Apart(Y.Seen.ks(y), s), hj: Er.Apart(Y.Refs.list(m), s), -G: Type,
   go: @+todo: Names() -> @+y2: Y.Seen -> {Y.Reach.if(b, m, k, more, y) == Y.Reach{todo, y2} : Y.Reach} -> Er.Apart(todo, s) -> Er.Apart(Y.Seen.ks(y2), s) -> G) -> G:
@@ -287,7 +288,7 @@ def meet_none(js: Names()) -> Not(Y.Names.meet(js, Nm.Trie.empty{})):
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      %Equal.sym(Bool, Y.Marks.has(j, Nm.Trie.empty{}), False{}, Ck.marks_empty(j)) : Not(Bool.or(_, Y.Names.meet(rest, Nm.Trie.empty{})))
+      %Equal.sym(Bool, Y.Marks.has(j, Nm.Trie.empty{}), False{}, Ck.marks_empty(j)) : Not(Y.Or.then(_, u => Y.Names.meet(rest, Nm.Trie.empty{})))
       meet_none(rest)
 
 def no_def(b: Bool, +x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, +js: Names(), +k: Name(), eb: {Th.Names.has(Pt.C(x, js), k) == b : Bool}, hn: Not(Th.Names.has(Re.Ks(ds), k))) -> Not(Th.Names.has(Pt.C(x, js), k)):
@@ -468,8 +469,8 @@ def meet_alike(l: Names(), +a: Marks(), +b: Marks(), h: Alike(l, a, b)) -> {Y.Na
     case Nil{} _:
       {==}
     case Con{+k, +rest} Sp.And{e, more}:
-      %e : {Bool.or(Y.Marks.has(k, a), Y.Names.meet(rest, a)) == Bool.or(_, Y.Names.meet(rest, b)) : Bool}
-      Equal.cong(Bool, Bool, z => Bool.or(Y.Marks.has(k, a), z), Y.Names.meet(rest, a), Y.Names.meet(rest, b), meet_alike(rest, a, b, more))
+      %e : {Y.Or.then(Y.Marks.has(k, a), u => Y.Names.meet(rest, a)) == Y.Or.then(_, u => Y.Names.meet(rest, b)) : Bool}
+      Ck.or_then_cong(Y.Marks.has(k, a), u => Y.Names.meet(rest, a), u => Y.Names.meet(rest, b), meet_alike(rest, a, b, more))
 
 def whys_alike(why: List<&2, V.Why>, +a: Marks(), +b: Marks(), h: Alike(V.Whys.names(why, Nil{}), a, b)) -> {V.Whys.meet(why, a) == V.Whys.meet(why, b) : Bool}:
   match why h:

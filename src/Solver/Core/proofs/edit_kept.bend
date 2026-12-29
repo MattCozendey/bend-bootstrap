@@ -29,6 +29,7 @@ import ./solver_index.bend as Si
 import ./solver_rest.bend as R
 import ../../../Theory/proofs/part.bend as Pa
 import ../../../Theory/proofs/part_book.bend as Pb
+import ./solver_check.bend as Ck
 
 # A failed run that stays over an edit
 # ====================================
@@ -97,8 +98,8 @@ def meet_append(js: Names(), +ks: Names(), +s: Marks(), +a: {Y.Names.meet(js, s)
     case Nil{}:
       b
     case Con{+j, +rest}:
-      %Equal.sym(Bool, Y.Marks.has(j, s), False{}, or_false_l(Y.Marks.has(j, s), Y.Names.meet(rest, s), a)) : {Bool.or(_, Y.Names.meet(List.append(&2, List<&2, Word(8n)>, rest, ks), s)) == False{} : Bool}
-      meet_append(rest, ks, s, or_false_r(Y.Marks.has(j, s), Y.Names.meet(rest, s), a), b)
+      %Equal.sym(Bool, Y.Marks.has(j, s), False{}, Ck.or_then_l(Y.Marks.has(j, s), u => Y.Names.meet(rest, s), a)) : {Y.Or.then(_, u => Y.Names.meet(List.append(&2, List<&2, Word(8n)>, rest, ks), s)) == False{} : Bool}
+      meet_append(rest, ks, s, Ck.or_then_r(Y.Marks.has(j, s), u => Y.Names.meet(rest, s), a), b)
 
 def step_same(b: Bool, m: Maybe<&2, Names()>, n: Nat, +k: Name(), +ks: Names(), +x: Y.Seen, +a: Index(), +c: Index(), +g: Marks(),
   hm: {Y.Names.meet(Y.Refs.list(m), g) == False{} : Bool}, hk: {Y.Names.meet(ks, g) == False{} : Bool},
@@ -163,10 +164,10 @@ def spec_change(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(
 # ------------------------------
 
 def refs_hit(b: Bool, +x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, +n: Name(), +g: Marks(), +w: Eu.Walk<x, n, g>, +j: Name(), +r: Name(), +rest: Names(), eb: {Y.Marks.has(r, g) == b : Bool},
-  hj: {Y.Marks.has(j, g) == False{} : Bool}, hr: Eu.Has(Eu.Refs(Eu.Rf(x), j), r), go: {Y.Names.meet(rest, g) == False{} : Bool}) -> {Bool.or(b, Y.Names.meet(rest, g)) == False{} : Bool}:
+  hj: {Y.Marks.has(j, g) == False{} : Bool}, hr: Eu.Has(Eu.Refs(Eu.Rf(x), j), r), go: {Y.Names.meet(rest, g) == False{} : Bool}) -> {Y.Or.then(b, u => Y.Names.meet(rest, g)) == False{} : Bool}:
   match b:
     case True{}:
-      K.ft({Bool.or(True{}, Y.Names.meet(rest, g)) == False{} : Bool}, Equal.trans(Bool, True{}, Y.Marks.has(j, g), False{}, Equal.sym(Bool, Y.Marks.has(j, g), True{}, Eu.up(x, ds, p, n, g, w, j, r, hr, eb)), hj))
+      K.ft({Y.Or.then(True{}, u => Y.Names.meet(rest, g)) == False{} : Bool}, Equal.trans(Bool, True{}, Y.Marks.has(j, g), False{}, Equal.sym(Bool, Y.Marks.has(j, g), True{}, Eu.up(x, ds, p, n, g, w, j, r, hr, eb)), hj))
     case False{}:
       go
 
@@ -216,11 +217,11 @@ def go_same(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +
     case 0n Y.Reach{Con{_, _}, _}:
       {==}
     case 1n++q Y.Reach{Con{+k, +ks}, +y}:
-      +hk = or_false_l(Y.Marks.has(k, g), Y.Names.meet(ks, g), h)
+      +hk = Ck.or_then_l(Y.Marks.has(k, g), u => Y.Names.meet(ks, g), h)
       %agree_at(i, w, c, g, x, p, x2, p2, e, hn, k, hk) :
         {Y.Reach.go(q, Y.Reach.if(Y.Seen.has(y, k), Nm.Trie.get(Names(), k, Eu.Rf(x)), k, ks, y), Eu.Rf(x)) == Y.Reach.go(q, Y.Reach.if(Y.Seen.has(y, k), _, k, ks, y), Eu.Rf(x2)) : Maybe<&2, Y.Seen>}
       step_same(Y.Seen.has(y, k), Nm.Trie.get(Names(), k, Eu.Rf(x)), q, k, ks, y, Eu.Rf(x), Eu.Rf(x2), g,
-        refs_apart(Eu.Refs(Eu.Rf(x), k), x, Before(i, w), p, Sl.Change.name(c), g, wk, k, hk, O.in_self(Eu.Refs(Eu.Rf(x), k))), or_false_r(Y.Marks.has(k, g), Y.Names.meet(ks, g), h),
+        refs_apart(Eu.Refs(Eu.Rf(x), k), x, Before(i, w), p, Sl.Change.name(c), g, wk, k, hk, O.in_self(Eu.Refs(Eu.Rf(x), k))), Ck.or_then_r(Y.Marks.has(k, g), u => Y.Names.meet(ks, g), h),
         t => ht => go_same(i, w, c, g, x, p, x2, p2, e, hn, wk, q, t, ht))
 
 def part_from(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +x: Sh.Shelf, +p: Sp.Shelf.For<x, Before(i, w)>, +x2: Sh.Shelf, +p2: Sp.Shelf.For<x2, After(i, w, c)>,
@@ -404,9 +405,9 @@ def meet_not(ks: Names(), +g: Marks(), +n: Name(), +h: {Y.Names.meet(ks, g) == F
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      +hj = or_false_l(Y.Marks.has(j, g), Y.Names.meet(rest, g), h)
+      +hj = Ck.or_then_l(Y.Marks.has(j, g), u => Y.Names.meet(rest, g), h)
       %Equal.sym(Bool, Sd.Name.is_eq(j, n), False{}, ne_if(Sd.Name.is_eq(j, n), j, n, g, {==}, hj, hn)) : {Bool.or(_, Th.Names.has(rest, n)) == False{} : Bool}
-      meet_not(rest, g, n, or_false_r(Y.Marks.has(j, g), Y.Names.meet(rest, g), h), hn)
+      meet_not(rest, g, n, Ck.or_then_r(Y.Marks.has(j, g), u => Y.Names.meet(rest, g), h), hn)
 
 def ne_in(b: Bool, +k: Name(), +n: Name(), +cs: Names(), eb: {Sd.Name.is_eq(k, n) == b : Bool}, hk: {Th.Names.has(cs, k) == True{} : Bool}, hn: {Th.Names.has(cs, n) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
@@ -631,11 +632,11 @@ def meet_mof(ls: Names(), +i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +
     case Nil{}:
       {==}
     case Con{+l, +rest}:
-      +hl = or_false_l(Y.Marks.has(l, g), Y.Names.meet(rest, g), h)
+      +hl = Ck.or_then_l(Y.Marks.has(l, g), u => Y.Names.meet(rest, g), h)
       +a : {Y.Names.meet(Y.Refs.list(Re.Spec(Before(i, w), l)), g) == False{} : Bool} =
         (%Sf.serves(x, Before(i, w), p, l) : {Y.Names.meet(Y.Refs.list(_), g) == False{} : Bool};
          refs_apart(Eu.Refs(Eu.Rf(x), l), x, Before(i, w), p, n, g, wk, l, hl, O.in_self(Eu.Refs(Eu.Rf(x), l))))
-      meet_append(Y.Refs.list(Re.Spec(Before(i, w), l)), Mof(Before(i, w), rest), g, a, meet_mof(rest, i, w, x, p, n, g, wk, or_false_r(Y.Marks.has(l, g), Y.Names.meet(rest, g), h)))
+      meet_append(Y.Refs.list(Re.Spec(Before(i, w), l)), Mof(Before(i, w), rest), g, a, meet_mof(rest, i, w, x, p, n, g, wk, Ck.or_then_r(Y.Marks.has(l, g), u => Y.Names.meet(rest, g), h)))
 
 # what is known of names in a part that does not meet what goes is known after the change
 def knowns_after(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +x0: Sh.Shelf, +p0: Sp.Shelf.For<x0, Before(i, w)>,

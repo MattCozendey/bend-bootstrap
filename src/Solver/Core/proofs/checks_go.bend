@@ -21,6 +21,7 @@ import ./store_grow.bend as Gr
 import ./solver_out.bend as O
 import ./solver_part.bend as Pt
 import ./ones_known.bend as Ok
+import ./solver_check.bend as Ck
 
 # Each whole run takes a question further
 # =======================================
@@ -571,8 +572,8 @@ def in_all(ks: Names(), +p: V.Part, +rest: List<&2, V.Part>, +h: {Y.Names.in(ks,
       {==}
     case Con{+k, +more} V.Part{+js, +s}:
       K.and.i(Bool.or(Y.Marks.has(k, s), V.Parts.has(rest, k)), V.Parts.all(more, Con{V.Part{js, s}, rest}),
-        (%Equal.sym(Bool, Y.Marks.has(k, s), True{}, K.and.l(Y.Marks.has(k, s), Y.Names.in(more, s), h)) : {Bool.or(_, V.Parts.has(rest, k)) == True{} : Bool}; {==}),
-        in_all(more, V.Part{js, s}, rest, K.and.r(Y.Marks.has(k, s), Y.Names.in(more, s), h)))
+        (%Equal.sym(Bool, Y.Marks.has(k, s), True{}, Ck.and_then_l(Y.Marks.has(k, s), u => Y.Names.in(more, s), h)) : {Bool.or(_, V.Parts.has(rest, k)) == True{} : Bool}; {==}),
+        in_all(more, V.Part{js, s}, rest, Ck.and_then_r(Y.Marks.has(k, s), u => Y.Names.in(more, s), h)))
 
 def held_if(same: Bool, fit: Bool, +inside: Bool, -b: Bool, h: {Bool.or(same, Bool.and(fit, Bool.and(inside, b))) == True{} : Bool}, go: {same == True{} : Bool} -> {inside == True{} : Bool}) -> {inside == True{} : Bool}:
   match same fit:
