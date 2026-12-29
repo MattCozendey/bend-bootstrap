@@ -3826,14 +3826,42 @@ def prog.run.if.false(+nf: Nat, +ps: List<&2, Nt.Part>, +alloc: Nat, +run: Nat, 
     {Nt.Program.run.if(_, u => Nt.Program.turns(rs, Nt.Program.turn(nf, pr, i, Nt.State{Nil{}, gs, pages, max, oks}), nf, pr)) == Nt.End.memory{} : Nt.End}
   {==}
 
-def prog.run.of.turns.base(c_src: Rp.Source, +nf: Nat, +i: Re.Bs(), +rs: Md.Bytes(), +max: Nat, +oks: List<&2, Bool>,
+def source.parts(c_src: Rp.Source) -> List<&2, Nt.Part>:
+  match c_src:
+    case Rp.Source{rs_f, ss_f, ps_f}:
+      Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs_f, ss_f)}, ps_f}
+
+def source.program.eq(c_src: Rp.Source) ->
+  {Rp.Source.program(c_src) == Nt.Program{source.parts(c_src), Rt.Rt.alloc(), Rt.Rt.run(), Rp.Start.regs(), Rt.Start.pages()} : Nt.Program}:
+  match c_src:
+    case Rp.Source{_, _, _}:
+      {==}
+
+def prog.run.eq.true(+p: Nt.Program, +nf: Nat, +ps: List<&2, Nt.Part>, +alloc: Nat, +run: Nat, +gs: List<&2, Nt.Wd>, +pages: Nat,
+  +i: Re.Bs(), +rs: Md.Bytes(), +max: Nat, +oks: List<&2, Bool>,
+  ep: {p == Nt.Program{ps, alloc, run, gs, pages} : Nt.Program},
+  +hle: Li.Le(pages, max)) ->
+  {Nt.Program.run(nf, p, i, rs, max, oks) ==
+   Nt.Program.turns(rs, Nt.Program.turn(nf, p, i, Nt.State{Nil{}, gs, pages, max, oks}), nf, p) : Nt.End}:
+  %Equal.sym(Nt.Program, p, Nt.Program{ps, alloc, run, gs, pages}, ep) :
+    {Nt.Program.run(nf, _, i, rs, max, oks) ==
+     Nt.Program.turns(rs, Nt.Program.turn(nf, _, i, Nt.State{Nil{}, gs, pages, max, oks}), nf, _) : Nt.End}
+  prog.run.if.true(nf, ps, alloc, run, gs, pages, i, rs, max, oks, hle)
+
+def prog.run.eq.false(+p: Nt.Program, +nf: Nat, +ps: List<&2, Nt.Part>, +alloc: Nat, +run: Nat, +gs: List<&2, Nt.Wd>, +pages: Nat,
+  +i: Re.Bs(), +rs: Md.Bytes(), +max: Nat, +oks: List<&2, Bool>,
+  ep: {p == Nt.Program{ps, alloc, run, gs, pages} : Nt.Program},
+  +hno: {Nat.is_le(pages, max) == False{} : Bool}) ->
+  {Nt.Program.run(nf, p, i, rs, max, oks) == Nt.End.memory{} : Nt.End}:
+  %Equal.sym(Nt.Program, p, Nt.Program{ps, alloc, run, gs, pages}, ep) :
+    {Nt.Program.run(nf, _, i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+  prog.run.if.false(nf, ps, alloc, run, gs, pages, i, rs, max, oks, hno)
+
+def prog.run.of.turns.base(+c_src: Rp.Source, +nf: Nat, +i: Re.Bs(), +rs: Md.Bytes(), +max: Nat, +oks: List<&2, Bool>,
   +hle: Li.Le(Rt.Start.pages(), max)) ->
   {Nt.Program.run(nf, Rp.Source.program(c_src), i, rs, max, oks) ==
    Nt.Program.turns(rs, Nt.Program.turn(nf, Rp.Source.program(c_src), i, Nt.State{Nil{}, Rp.Start.regs(), Rt.Start.pages(), max, oks}), nf, Rp.Source.program(c_src)) : Nt.End}:
-  match c_src:
-    case Rp.Source{+rs_f, +ss_f, +ps_f}:
-      prog.run.if.true(nf, Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs_f, ss_f)}, ps_f},
-        Rt.Rt.alloc(), Rt.Rt.run(), Rp.Start.regs(), Rt.Start.pages(), i, rs, max, oks, hle)
+  prog.run.eq.true(Rp.Source.program(c_src), nf, source.parts(c_src), Rt.Rt.alloc(), Rt.Rt.run(), Rp.Start.regs(), Rt.Start.pages(), i, rs, max, oks, source.program.eq(c_src), hle)
 
 def prog.run.of.turns(+c_src: Rp.Source, +nf: Nat, +i: Re.Bs(), +rs: Md.Bytes(), +max: Nat, +oks: List<&2, Bool>,
   +regs: List<&2, Nt.Wd>, +eregs: {regs == Rp.Start.regs() : List<&2, Nt.Wd>},
@@ -3845,13 +3873,10 @@ def prog.run.of.turns(+c_src: Rp.Source, +nf: Nat, +i: Re.Bs(), +rs: Md.Bytes(),
      Nt.Program.turns(rs, Nt.Program.turn(nf, Rp.Source.program(c_src), i, Nt.State{Nil{}, _, Rt.Start.pages(), max, oks}), nf, Rp.Source.program(c_src)) : Nt.End}
   prog.run.of.turns.base(c_src, nf, i, rs, max, oks, hle)
 
-def prog.run.short(c_src: Rp.Source, +nf: Nat, +i: Re.Bs(), +rs: Md.Bytes(), +max: Nat, +oks: List<&2, Bool>,
+def prog.run.short(+c_src: Rp.Source, +nf: Nat, +i: Re.Bs(), +rs: Md.Bytes(), +max: Nat, +oks: List<&2, Bool>,
   +hno: {Nat.is_le(Rt.Start.pages(), max) == False{} : Bool}) ->
   {Nt.Program.run(nf, Rp.Source.program(c_src), i, rs, max, oks) == Nt.End.memory{} : Nt.End}:
-  match c_src:
-    case Rp.Source{+rs_f, +ss_f, +ps_f}:
-      prog.run.if.false(nf, Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs_f, ss_f)}, ps_f},
-        Rt.Rt.alloc(), Rt.Rt.run(), Rp.Start.regs(), Rt.Start.pages(), i, rs, max, oks, hno)
+  prog.run.eq.false(Rp.Source.program(c_src), nf, source.parts(c_src), Rt.Rt.alloc(), Rt.Rt.run(), Rp.Start.regs(), Rt.Start.pages(), i, rs, max, oks, source.program.eq(c_src), hno)
 
 # LAW 1: a_run_ends_only_as_its_program_does (parameterized by ExecPool)
 def EndsOnlyGoal(+c: Rp.Source, +w: List<&2, Word(8n)>, +f: Nat, +i: Re.Bs(), +rs: Md.Bytes(),

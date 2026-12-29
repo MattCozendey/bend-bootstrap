@@ -146,10 +146,16 @@ def mul.le.r(a: Nat, b: Nat, +c: Nat, h: Li.Le(a, b)) -> Li.Le(Nat.mul(a, c), Na
         Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, {==},
         (mul.le.r(p, q, c, h0), {==}))
 
+def mul.p256.of(+a: U32, +b: U32, +c: U32,
+  f1: {Nm.Times.fits(16n, a) == True{} : Bool}, e1: {Nm.Times(16n, a) == b : U32},
+  f2: {Nm.Times.fits(16n, b) == True{} : Bool}, e2: {Nm.Times(16n, b) == c : U32}) ->
+  {Nat.mul(256n, U32.to_nat(a)) == U32.to_nat(c) : Nat}:
+  %{Li.mul.mul(16n, 16n, U32.to_nat(a)) : {Nat.mul(16n, Nat.mul(16n, U32.to_nat(a))) == Nat.mul(256n, U32.to_nat(a)) : Nat}} : {_ == U32.to_nat(c) : Nat}
+  %Equal.sym(Nat, Nat.mul(16n, U32.to_nat(a)), U32.to_nat(b), Hu.times.one(16n, a, b, f1, e1)) : {Nat.mul(16n, _) == U32.to_nat(c) : Nat}
+  Hu.times.one(16n, b, c, f2, e2)
+
 def mul.p256.p2048() -> {Nat.mul(256n, U32.to_nat(2048)) == U32.to_nat(524288) : Nat}:
-  %Equal.sym(Nat, Nat.mul(16n, Nat.mul(16n, U32.to_nat(2048))), Nat.mul(256n, U32.to_nat(2048)), Li.mul.mul(16n, 16n, U32.to_nat(2048))) : {_ == U32.to_nat(524288) : Nat}
-  %Equal.sym(Nat, Nat.mul(16n, U32.to_nat(2048)), U32.to_nat(32768), Hu.times.one(16n, 2048, 32768, {==}, {==})) : {Nat.mul(16n, _) == U32.to_nat(524288) : Nat}
-  Hu.times.one(16n, 32768, 524288, {==}, {==})
+  mul.p256.of(2048, 32768, 524288, {==}, {==}, {==}, {==})
 
 def mul.pages.le(+pages: Nat, e: Li.Le(pages, 256n)) -> Li.Le(Nat.mul(2048n, pages), U32.to_nat(524288)):
   %Equal.sym(Nat, Nat.mul(2048n, pages), Nat.mul(pages, 2048n), Li.mul.flip(2048n, pages)) : Li.Le(_, U32.to_nat(524288))
@@ -167,6 +173,29 @@ def fewer.spirv.early(+s: Nat, +l: Nat, +b: Nat, +t: Nat, +v: Nat,
     Li.Ex.mul{32n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{3n}}}},
     Li.Ex.mul{32n, Li.Ex.v{4n}}, {==}, (h, (g, {==}))), Ar.total(x, v))
 
+def pages.ge_few.core(+pages: Nat, +s: Nat, +l: Nat, +b: Nat, +q: Nat, +t0: Nat, +u0: Nat,
+  +eq: {Nat.mul(32n, 2048n) == q : Nat},
+  +hs: {Nat.is_le(3n, s) == True{} : Bool},
+  +h: {Nat.is_le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(960n, s)), Nat.mul(q, pages)) == True{} : Bool},
+  +hb: Li.Le(Nat.mul(32n, t0), b),
+  +hp: Li.Le(Nat.mul(2048n, pages), u0),
+  +hnext: Li.Le(u0, 1n+t0)) -> Empty:
+  +v = Nat.mul(2048n, pages)
+  +hf : Li.Le(Nat.add(Nat.mul(32n, s), Nat.add(Nat.mul(2n, l), t0)), v) =
+    fewer.spirv.early(s, l, b, t0, v,
+      (%Equal.sym(Nat, Nat.mul(32n, Nat.mul(2048n, pages)), Nat.mul(Nat.mul(32n, 2048n), pages), Li.mul.mul(32n, 2048n, pages)) :
+        Li.Le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(960n, s)), _);
+       %Equal.sym(Nat, Nat.mul(32n, 2048n), q, eq) :
+        Li.Le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(960n, s)), Nat.mul(_, pages));
+       h), hb)
+  Ar.no.less(t0, Empty,
+    Li.lin([s, l, t0, u0, v],
+      [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.v{4n}},
+       Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.v{3n}},
+       Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}},
+       Li.Hy{32n, Li.Ex.k{3n}, Li.Ex.v{0n}}],
+      Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.v{2n}, {==}, (hf, (hp, (hnext, (hs, {==}))))))
+
 # If (64*(size + L) + 16777216) + 960*size <= 65536 * pages and size >= 3, then 257 <= pages
 def pages.ge_few.go(+pages: Nat, +s: Nat, +l: Nat, +hs: {Nat.is_le(3n, s) == True{} : Bool},
   h: {Nat.is_le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(s, l)), 16777216n), Nat.mul(960n, s)), Nat.mul(65536n, pages)) == True{} : Bool},
@@ -175,25 +204,11 @@ def pages.ge_few.go(+pages: Nat, +s: Nat, +l: Nat, +hs: {Nat.is_le(3n, s) == Tru
     case Inl{e}:
       e
     case Inr{e}:
-      +v = Nat.mul(2048n, pages)
-      +hf : Li.Le(Nat.add(Nat.mul(32n, s), Nat.add(Nat.mul(2n, l), U32.to_nat(524287))), v) =
-        fewer.spirv.early(s, l, 16777216n, U32.to_nat(524287), v,
-          (%Equal.sym(Nat, Nat.mul(32n, Nat.mul(2048n, pages)), Nat.mul(Nat.mul(32n, 2048n), pages), Li.mul.mul(32n, 2048n, pages)) :
-            Li.Le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(s, l)), 16777216n), Nat.mul(960n, s)), _);
-           %Equal.sym(Nat, Nat.mul(32n, 2048n), 65536n, Hu.page()) :
-            Li.Le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(s, l)), 16777216n), Nat.mul(960n, s)), Nat.mul(_, pages));
-           h), counted.half_meg())
-      +hp : Li.Le(v, U32.to_nat(524288)) = mul.pages.le(pages, e)
-      +hnext : Li.Le(U32.to_nat(524288), 1n+U32.to_nat(524287)) =
-        Si.le.eq(U32.to_nat(524288), 1n+U32.to_nat(524287),
-          Equal.sym(Nat, 1n+U32.to_nat(524287), U32.to_nat(524288), Hu.next(524287, 524288, {==}, {==})))
-      Ar.no.less(U32.to_nat(524287), {Nat.is_le(257n, pages) == True{} : Bool},
-        Li.lin([s, l, U32.to_nat(524287), U32.to_nat(524288), v],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.v{4n}},
-           Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.v{3n}},
-           Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}},
-           Li.Hy{32n, Li.Ex.k{3n}, Li.Ex.v{0n}}],
-          Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.v{2n}, {==}, (hf, (hp, (hnext, (hs, {==}))))))
+      Empty.absurd({Nat.is_le(257n, pages) == True{} : Bool},
+        pages.ge_few.core(pages, s, l, 16777216n, 65536n, U32.to_nat(524287), U32.to_nat(524288),
+          Hu.page(), hs, h, counted.half_meg(), mul.pages.le(pages, e),
+          Si.le.eq(U32.to_nat(524288), 1n+U32.to_nat(524287),
+            Equal.sym(Nat, 1n+U32.to_nat(524287), U32.to_nat(524288), Hu.next(524287, 524288, {==}, {==})))))
 
 def pages.ge_few(+ds: List<&2, Bk.Def>, +l: Nat, +m: Word(64n),
   big: {Nat.is_le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), l)), 16777216n), Nat.mul(960n, Pg.Form.size.defs(ds))), Nat.mul(65536n, Ls.Pages(m))) == True{} : Bool}) ->
@@ -295,13 +310,20 @@ def add.le.r(c: Nat, +a: Nat, +b: Nat, h: Li.Le(a, b)) -> Li.Le(Nat.add(c, a), N
     case 1n+p:
       add.le.r(p, a, b, h)
 
+def frames.pages.sn.of(+k: Nat, +a: Nat, +b: Nat, +c: Nat,
+  h: {Nat.is_le(k, a) == True{} : Bool},
+  hm: Li.Le(Nat.mul(32n, a), b),
+  ha: Li.Le(Nat.add(63n, b), c)) ->
+  {Nat.is_le(Nat.add(63n, Nat.mul(32n, k)), c) == True{} : Bool}:
+  Si.le.trans(Nat.add(63n, Nat.mul(32n, k)), Nat.add(63n, b), c,
+    add.le.r(63n, Nat.mul(32n, k), b,
+      Si.le.trans(Nat.mul(32n, k), Nat.mul(32n, a), b,
+        mul.le.l(32n, k, a, h), hm)),
+    ha)
+
 def frames.pages.sn(+k: Nat, h: {Nat.is_le(k, U32.to_nat(65536)) == True{} : Bool}) ->
   {Nat.is_le(Nat.add(63n, Nat.mul(32n, k)), U32.to_nat(2097215)) == True{} : Bool}:
-  Si.le.trans(Nat.add(63n, Nat.mul(32n, k)), Nat.add(63n, U32.to_nat(2097152)), U32.to_nat(2097215),
-    add.le.r(63n, Nat.mul(32n, k), U32.to_nat(2097152),
-      Si.le.trans(Nat.mul(32n, k), Nat.mul(32n, U32.to_nat(65536)), U32.to_nat(2097152),
-        mul.le.l(32n, k, U32.to_nat(65536), h), mul32.p65536())),
-    add63.p2097152())
+  frames.pages.sn.of(k, U32.to_nat(65536), U32.to_nat(2097152), U32.to_nat(2097215), h, mul32.p65536(), add63.p2097152())
 
 # For any k <= 65536, Frames.pages(U32.from_nat(k)) <= 257
 def frames.pages.few(+k: Nat, h: {Nat.is_le(k, U32.to_nat(65536)) == True{} : Bool}) ->
