@@ -535,6 +535,6 @@ law the_turns_numbers:
   for +h: Nt.Home
   for side: {E.Def.is(h) == True{} : Bool}
   for +u: Nat
-  for low: {N.fits(32n, 1n+u) == True{} : Bool}
+  for low: {N.fits(32n, u) == True{} : Bool}
   for +b: Ob.Body
   {Nb.Num.fn(Tn.Turns.linked(Con{t, ts}), h, u) == Sa.Where(Tn.Turns.linked(Con{t, ts}), F.Fn(h, u, b)) : U32}

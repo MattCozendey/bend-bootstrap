@@ -6,6 +6,7 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../Object/impl.bend as Ob
 import ../Module/impl.bend as Md
 import ../../../Shared/order.bend as Ord
+import ../../../Shared/tree.bend as Tr
 
 # Linker
 # ======
@@ -951,32 +952,9 @@ def Pages.parts(d: Nat, t: Pages, +a: U32, +y: Layout, r: List<&2, Part>) -> Lis
 # Numbers
 # -------
 
-def Fns.put.if(here: Bool, zero: Bool, n: U32, +t: Ob.Fns, go: Ob.Fns -> Ob.Fns) -> Ob.Fns:
-  match here zero t:
-    case True{} _ Ob.Fns.node{_, a, b}:
-      Ob.Fns.node{n, a, b}
-    case True{} _ Ob.Fns.none{}:
-      Ob.Fns.node{n, Ob.Fns.none{}, Ob.Fns.none{}}
-    case False{} True{} Ob.Fns.node{m, a, b}:
-      Ob.Fns.node{m, go(a), b}
-    case False{} True{} Ob.Fns.none{}:
-      Ob.Fns.node{0, go(Ob.Fns.none{}), Ob.Fns.none{}}
-    case False{} False{} Ob.Fns.node{m, a, b}:
-      Ob.Fns.node{m, a, go(b)}
-    case False{} False{} Ob.Fns.none{}:
-      Ob.Fns.node{0, Ob.Fns.none{}, go(Ob.Fns.none{})}
-
-# t with the number n at the way x (Ob.Fns.go); d: at most how long it is
-def Fns.put(d: Nat, t: Ob.Fns, +x: U32, +n: U32) -> Ob.Fns:
-  match d:
-    case 0n:
-      t
-    case 1n++e:
-      Fns.put.if(U32.is_eq(x, 1), Nm.Bit.is_zero(x), n, t, a => Fns.put(e, a, U32.shr(x), n))
-
 # t with the number n for the function u
-def Fns.set(t: Ob.Fns, u: Nat, n: U32) -> Ob.Fns:
-  Fns.put(32n, t, U32.inc(U32.from_nat(u)), n)
+def Fns.set(t: Tr.Tree<U32>, u: Nat, n: U32) -> Tr.Tree<U32>:
+  Tr.Tree.set(U32, t, U32.from_nat(u), n, 0)
 
 # what is known of the homes of the defs
 type Homes<-V: Data> is Data:
@@ -1014,14 +992,14 @@ def Homes.set(-V: Data, h: Nt.Home, m: Maybe<&2, V>, ms: Homes<V>) -> Homes<V>:
 
 # what the program has of a home: its object, and the numbers of its functions
 type Member is Data:
-  Member{o: Ob.Obj, ns: Ob.Fns}
+  Member{o: Ob.Obj, ns: Tr.Tree<U32>}
 
-def Member.fns(m: Maybe<&2, Member>) -> Ob.Fns:
+def Member.fns(m: Maybe<&2, Member>) -> Tr.Tree<U32>:
   match m:
     case Some{Member{_, ns}}:
       ns
     case None{}:
-      Ob.Fns.none{}
+      Tr.Tree.none{}
 
 def Member.obj(m: Maybe<&2, Member>) -> Maybe<&2, Ob.Obj>:
   match m:
@@ -1240,19 +1218,19 @@ def Obj.labels(o: Ob.Obj) -> Nm.Trie<Ob.Place>:
 # Rows
 # ----
 
-def Table.fns(t: Nm.Trie<Ob.Place>, +ms: Nm.Trie<Member>) -> Ob.Row<Ob.Fns>:
+def Table.fns(t: Nm.Trie<Ob.Place>, +ms: Nm.Trie<Member>) -> Tr.Tree<Tr.Tree<U32>>:
   match t:
     case Nm.Trie.empty{}:
-      Ob.Row.none{}
+      Tr.Tree.none{}
     case Nm.Trie.node{+h, k, _, lo, hi}:
-      Ob.Row.node{Member.fns(Nm.Trie.find(Member, ms, h, h, k)), Table.fns(lo, ms), Table.fns(hi, ms)}
+      Tr.Tree.node{Member.fns(Nm.Trie.find(Member, ms, h, h, k)), Table.fns(lo, ms), Table.fns(hi, ms)}
 
-def Table.kinds(t: Nm.Trie<Ob.Place>, +ls: Labels) -> Ob.Row<U32>:
+def Table.kinds(t: Nm.Trie<Ob.Place>, +ls: Labels) -> Tr.Tree<U32>:
   match t:
     case Nm.Trie.empty{}:
-      Ob.Row.none{}
+      Tr.Tree.none{}
     case Nm.Trie.node{h, k, _, lo, hi}:
-      Ob.Row.node{Label.number(h, k, ls), Table.kinds(lo, ls), Table.kinds(hi, ls)}
+      Tr.Tree.node{Label.number(h, k, ls), Table.kinds(lo, ls), Table.kinds(hi, ls)}
 
 def Tables.rows(t: Ob.Tables, ms: Homes<Member>, ls: Labels) -> Ob.Rows:
   match t ms:
@@ -2030,7 +2008,7 @@ def Patch.room(p: Patch) -> Nat:
       U32.to_nat(400)
 
 def Rows.none() -> Ob.Rows:
-  Ob.Rows{Ob.Row.none{}, Ob.Row.none{}, Ob.Row.none{}, Ob.Row.none{}}
+  Ob.Rows{Tr.Tree.none{}, Tr.Tree.none{}, Tr.Tree.none{}, Tr.Tree.none{}}
 
 def Free.patch(i: U32) -> Patch:
   Patch.fn{i, Ob.Body.filler(), Rows.none()}
@@ -2140,7 +2118,7 @@ def Body.same(b: Ob.Body, c: Ob.Body, t: Ob.Rows, u: Ob.Rows) -> Bool:
 
 # the numbers of the functions of a home: the runtime's are their own
 type Numbers is Data:
-  Numbers.of{ns: Ob.Fns}
+  Numbers.of{ns: Tr.Tree<U32>}
   Numbers.all{}
 
 def Numbers.at(ns: Numbers, u: Nat) -> U32:

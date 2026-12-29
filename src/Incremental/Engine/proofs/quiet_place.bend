@@ -14,7 +14,8 @@ import ../../../Targets/Wasm/Link/proofs/num_labels.bend as L
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
 import ./sets.bend as St
-import ./one_tries.bend as Tr
+import ./one_tries.bend as Ot
+import ../../../Shared/tree.bend as Tr
 import ./quiet_out.bend as Q
 
 def Name() -> Data:
@@ -43,12 +44,12 @@ def At(p: Ob.Place, t: Table()) -> Maybe<&2, Spot>:
       None{}
 
 # the numbers of the functions of the name m
-def Fns.of(m: Maybe<&2, Spot>, +ms: Nm.Trie<Lk.Member>) -> Ob.Fns:
+def Fns.of(m: Maybe<&2, Spot>, +ms: Nm.Trie<Lk.Member>) -> Tr.Tree<U32>:
   match m:
     case Some{Spot{+h, k}}:
       Lk.Member.fns(Nm.Trie.find(Lk.Member, ms, h, h, k))
     case None{}:
-      Ob.Fns.none{}
+      Tr.Tree.none{}
 
 def Kind.of(m: Maybe<&2, Spot>, +ls: Lk.Labels) -> U32:
   match m:
@@ -57,7 +58,7 @@ def Kind.of(m: Maybe<&2, Spot>, +ls: Lk.Labels) -> U32:
     case None{}:
       0
 
-def row.fns(p: Ob.Place, t: Table(), +ms: Nm.Trie<Lk.Member>) -> {Ob.Row.at(Ob.Fns, p, Lk.Table.fns(t, ms), Ob.Fns.none{}) == Fns.of(At(p, t), ms) : Ob.Fns}:
+def row.fns(p: Ob.Place, t: Table(), +ms: Nm.Trie<Lk.Member>) -> {Ob.Place.at(Tr.Tree<U32>, p, Lk.Table.fns(t, ms), Tr.Tree.none{}) == Fns.of(At(p, t), ms) : Tr.Tree<U32>}:
   match p t:
     case Ob.Place.here{} Nm.Trie.empty{}:
       {==}
@@ -72,7 +73,7 @@ def row.fns(p: Ob.Place, t: Table(), +ms: Nm.Trie<Lk.Member>) -> {Ob.Row.at(Ob.F
     case Ob.Place.hi{+q} Nm.Trie.node{_, _, _, _, +hi}:
       row.fns(q, hi, ms)
 
-def row.kinds(p: Ob.Place, t: Table(), +ls: Lk.Labels) -> {Ob.Row.at(U32, p, Lk.Table.kinds(t, ls), 0) == Kind.of(At(p, t), ls) : U32}:
+def row.kinds(p: Ob.Place, t: Table(), +ls: Lk.Labels) -> {Ob.Place.at(U32, p, Lk.Table.kinds(t, ls), 0) == Kind.of(At(p, t), ls) : U32}:
   match p t:
     case Ob.Place.here{} Nm.Trie.empty{}:
       {==}
@@ -216,8 +217,8 @@ def way.node(has: Bool, zero: Bool, +i: U32, +j: Name(), +v: Maybe<&2, Ob.Place>
   match has zero:
     case True{} _:
       %K.some.inj(Ob.Place, Ob.Place.here{}, p, e) : {At(_, Nm.Trie.node{i, j, v, lo, hi}) == Some{Spot{h, k}} : Maybe<&2, Spot>}
-      %Tr.has.hash(i, j, h, k, U32.is_eq(i, h), {==}, eh) : {Some{Spot{i, j}} == Some{Spot{_, k}} : Maybe<&2, Spot>}
-      %Tr.has.name(i, j, h, k, eh) : {Some{Spot{i, j}} == Some{Spot{i, _}} : Maybe<&2, Spot>}
+      %Ot.has.hash(i, j, h, k, U32.is_eq(i, h), {==}, eh) : {Some{Spot{i, j}} == Some{Spot{_, k}} : Maybe<&2, Spot>}
+      %Ot.has.name(i, j, h, k, eh) : {Some{Spot{i, j}} == Some{Spot{i, _}} : Maybe<&2, Spot>}
       {==}
     case False{} True{}:
       way.lo(i, j, v, lo, hi, a, p, Spot{h, k}, before.lo(a, p, e), il)

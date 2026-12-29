@@ -473,7 +473,7 @@ def num.of(h: Nt.Home, -l: Lk.Linked, -u: Nat, d: Ol.Def(h)) -> {Me.Num(Lk.Linke
       K.ff({Me.Num(Lk.Linked.members(l), Nt.Home.rt{}, u) == Nb.Num.fn(l, Nt.Home.rt{}, u) : U32}, d)
 
 # FACT: each function has the number of its slot in the program of the homes ps
-def parts.number(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +u: Nat, +b: Ob.Body, +new: Ne.New(ps, Ne.Rt(rt)), +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: {E.Def.is(h) == True{} : Bool}, +hu: {N.fits(32n, 1n+u) == True{} : Bool}) ->
+def parts.number(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +u: Nat, +b: Ob.Body, +new: Ne.New(ps, Ne.Rt(rt)), +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: {E.Def.is(h) == True{} : Bool}, +hu: {N.fits(32n, u) == True{} : Bool}) ->
   {Nb.Num.fn(Nb.Parts.linked(rt, ps), h, u) == St.Where(Nb.Parts.linked(rt, ps), F.Fn(h, u, b)) : U32}:
   +l = Nb.Parts.linked(rt, ps)
   +z = F.Fn(h, u, b)

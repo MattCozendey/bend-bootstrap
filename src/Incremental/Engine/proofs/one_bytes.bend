@@ -14,6 +14,7 @@ import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/Wasm/Link/proofs/num_rows.bend as Ro
 import ../../../Targets/Wasm/shared/bytes.bend as By
 import ./one_facts.bend as Fa
+import ../../../Shared/tree.bend as Tr
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -21,7 +22,7 @@ def Bs() -> Data:
 # Rows
 # ----
 
-def fns.row(t: Nm.Trie<Ob.Place>, p: Ob.Place, +s: Nt.Side, +u: Nat, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(t, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l))), Ob.Fns.none{}), u) == Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(t, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(m))), Ob.Fns.none{}), u) : U32}:
+def fns.row(t: Nm.Trie<Ob.Place>, p: Ob.Place, +s: Nt.Side, +u: Nat, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Fns.at(Ob.Place.at(Tr.Tree<U32>, p, Lk.Table.fns(t, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l))), Tr.Tree.none{}), u) == Ob.Fns.at(Ob.Place.at(Tr.Tree<U32>, p, Lk.Table.fns(t, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(m))), Tr.Tree.none{}), u) : U32}:
   match t p:
     case Nm.Trie.empty{} Ob.Place.here{}:
       {==}
@@ -42,7 +43,7 @@ def label.is(+h: U32, +k: Fa.Name(), +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(
   %Fa.twins.others(l, m, q) : {Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(4194304, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(l)), k, 0)) == Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(4194304, c), u => Lk.Label.index(_, k, 0)) : U32}
   {==}
 
-def kind.row(t: Nm.Trie<Ob.Place>, p: Ob.Place, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Row.at(U32, p, Lk.Table.kinds(t, Lk.Linked.labels(l)), 0) == Ob.Row.at(U32, p, Lk.Table.kinds(t, Lk.Linked.labels(m)), 0) : U32}:
+def kind.row(t: Nm.Trie<Ob.Place>, p: Ob.Place, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Place.at(U32, p, Lk.Table.kinds(t, Lk.Linked.labels(l)), 0) == Ob.Place.at(U32, p, Lk.Table.kinds(t, Lk.Linked.labels(m)), 0) : U32}:
   match t p:
     case Nm.Trie.empty{} Ob.Place.here{}:
       {==}
@@ -67,7 +68,7 @@ def Table(s: Nt.Side, o: Ob.Obj) -> Nm.Trie<Ob.Place>:
     case Nt.Side.tree{} Ob.Obj{_, _, _, Ob.Tables{_, _, _, t}}:
       t
 
-def rows.fn(s: Nt.Side, o: Ob.Obj, l: Lk.Linked, +p: Ob.Place, +u: Nat) -> {Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)) == Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l))), Ob.Fns.none{}), u) : U32}:
+def rows.fn(s: Nt.Side, o: Ob.Obj, l: Lk.Linked, +p: Ob.Place, +u: Nat) -> {Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)) == Ob.Fns.at(Ob.Place.at(Tr.Tree<U32>, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l))), Tr.Tree.none{}), u) : U32}:
   match s o l:
     case Nt.Side.call{} Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}} Lk.Linked{_, Lk.Homes{_, _, _}, _, _, _}:
       {==}
@@ -76,19 +77,19 @@ def rows.fn(s: Nt.Side, o: Ob.Obj, l: Lk.Linked, +p: Ob.Place, +u: Nat) -> {Ob.R
     case Nt.Side.tree{} Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}} Lk.Linked{_, Lk.Homes{_, _, _}, _, _, _}:
       {==}
 
-def rows.kind(o: Ob.Obj, l: Lk.Linked, +p: Ob.Place) -> {Ob.Rows.kind(p, Lk.Linked.rows(o, l)) == Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(l)), 0) : U32}:
+def rows.kind(o: Ob.Obj, l: Lk.Linked, +p: Ob.Place) -> {Ob.Rows.kind(p, Lk.Linked.rows(o, l)) == Ob.Place.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(l)), 0) : U32}:
   match o l:
     case Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}} Lk.Linked{_, Lk.Homes{_, _, _}, _, _, _}:
       {==}
 
 # FACT: the numbers for an object are the same
 def fn.is(+o: Ob.Obj, +s: Nt.Side, +p: Ob.Place, +u: Nat, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)) == Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)) : U32}:
-  Equal.trans(U32, Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l))), Ob.Fns.none{}), u), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), rows.fn(s, o, l, p, u),
-    Equal.trans(U32, Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l))), Ob.Fns.none{}), u), Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(m))), Ob.Fns.none{}), u), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), fns.row(Table(s, o), p, s, u, l, m, q), Equal.sym(U32, Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(m))), Ob.Fns.none{}), u), rows.fn(s, o, m, p, u))))
+  Equal.trans(U32, Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), Ob.Fns.at(Ob.Place.at(Tr.Tree<U32>, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l))), Tr.Tree.none{}), u), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), rows.fn(s, o, l, p, u),
+    Equal.trans(U32, Ob.Fns.at(Ob.Place.at(Tr.Tree<U32>, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l))), Tr.Tree.none{}), u), Ob.Fns.at(Ob.Place.at(Tr.Tree<U32>, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(m))), Tr.Tree.none{}), u), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), fns.row(Table(s, o), p, s, u, l, m, q), Equal.sym(U32, Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), Ob.Fns.at(Ob.Place.at(Tr.Tree<U32>, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(m))), Tr.Tree.none{}), u), rows.fn(s, o, m, p, u))))
 
 def kind.is(+o: Ob.Obj, +p: Ob.Place, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Rows.kind(p, Lk.Linked.rows(o, l)) == Ob.Rows.kind(p, Lk.Linked.rows(o, m)) : U32}:
-  Equal.trans(U32, Ob.Rows.kind(p, Lk.Linked.rows(o, l)), Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(l)), 0), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), rows.kind(o, l, p),
-    Equal.trans(U32, Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(l)), 0), Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(m)), 0), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), kind.row(Lk.Obj.labels(o), p, l, m, q), Equal.sym(U32, Ob.Rows.kind(p, Lk.Linked.rows(o, m)), Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(m)), 0), rows.kind(o, m, p))))
+  Equal.trans(U32, Ob.Rows.kind(p, Lk.Linked.rows(o, l)), Ob.Place.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(l)), 0), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), rows.kind(o, l, p),
+    Equal.trans(U32, Ob.Place.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(l)), 0), Ob.Place.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(m)), 0), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), kind.row(Lk.Obj.labels(o), p, l, m, q), Equal.sym(U32, Ob.Rows.kind(p, Lk.Linked.rows(o, m)), Ob.Place.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(m)), 0), rows.kind(o, m, p))))
 
 # Code
 # ----

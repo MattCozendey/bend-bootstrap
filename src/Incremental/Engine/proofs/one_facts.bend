@@ -29,7 +29,7 @@ import ./turns.bend as Tn
 import ./laws.bend as Lw
 import ./turn_homes.bend as Th
 import ./all_laws.bend as Al
-import ./one_tries.bend as Tr
+import ./one_tries.bend as Ot
 import ./one_numbers.bend as Nu
 
 def Name() -> Data:
@@ -78,7 +78,7 @@ def made.object(+l: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, h: Made(l, g, rt), +i: 
       %Equal.sym(G.Reg(), g, Tn.Turns.homes(Con{t, ts}), eg) : {Me.Its(Lk.Linked.members(Tn.Turns.linked(Con{t, ts})), i) == G.Get(_, i) : G.Obj()}
       Lw.the_turns_objects(t, ts, co, i, d)
 
-def made.number(+l: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, h: Made(l, g, rt), +i: Nt.Home, d: {E.Def.is(i) == True{} : Bool}, +u: Nat, low: {N.fits(32n, 1n+u) == True{} : Bool}, +b: Ob.Body) -> {Nb.Num.fn(l, i, u) == Sa.Where(l, F.Fn(i, u, b)) : U32}:
+def made.number(+l: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, h: Made(l, g, rt), +i: Nt.Home, d: {E.Def.is(i) == True{} : Bool}, +u: Nat, low: {N.fits(32n, u) == True{} : Bool}, +b: Ob.Body) -> {Nb.Num.fn(l, i, u) == Sa.Where(l, F.Fn(i, u, b)) : U32}:
   match h:
     case Tuple{+t, Tuple{+ts, Tuple{+el, Tuple{+eg, Tuple{+er, Tuple{+co, fe}}}}}}:
       +few = {(%el : Lw.Few(_); fe) : Lw.Few(Tn.Turns.linked(Con{t, ts}))}
@@ -101,11 +101,11 @@ def made.others(+l: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, h: Made(l, g, rt)) -> {
       %Equal.sym(G.Reg(), g, Tn.Turns.homes(Con{t, ts}), eg) : {Lk.Labels.others(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts}))) == Lk.Labels.others(Lk.Linked.labels(Nb.Parts.linked(Tn.Turn.runtime(t), _))) : List<&2, Name()>}
       Lw.the_turns_others(t, ts, co)
 
-def made.hashes(+l: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, h: Made(l, g, rt)) -> Tr.All(Lk.Linked.members(l)):
+def made.hashes(+l: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, h: Made(l, g, rt)) -> Ot.All(Lk.Linked.members(l)):
   match h:
     case Tuple{+t, Tuple{+ts, Tuple{+el, Tuple{+eg, Tuple{+er, Tuple{+co, fe}}}}}}:
-      %Equal.sym(Lk.Linked, l, Tn.Turns.linked(Con{t, ts}), el) : Tr.All(Lk.Linked.members(_))
-      Tr.turns(Con{t, ts})
+      %Equal.sym(Lk.Linked, l, Tn.Turns.linked(Con{t, ts}), el) : Ot.All(Lk.Linked.members(_))
+      Ot.turns(Con{t, ts})
 
 # What twins have
 # ---------------
@@ -170,7 +170,7 @@ def where.is(l: Lk.Linked, m: Lk.Linked, +z: Lk.Func, +er: {Lk.Linked.runtime(l)
 
 # one finds nothing by a wrong hash
 def miss(+l: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, h: Made(l, g, rt), +s: Nt.Side, +a: U32, +k: Name(), +ne: {U32.is_eq(a, Nm.Name.hash(k)) == False{} : Bool}) -> {Find(l, s, a, k) == None{} : Maybe<&2, Lk.Member>}:
-  Tr.wrong(Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), a, a, k, Tr.side(s, Lk.Linked.members(l), made.hashes(l, g, rt, h)), ne)
+  Ot.wrong(Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), a, a, k, Ot.side(s, Lk.Linked.members(l), made.hashes(l, g, rt, h)), ne)
 
 # the right hash, or another one
 def object.if(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +x: Made(l, g, rt), +y: Made(m, g, rt), +s: Nt.Side, +a: U32, +k: Name(), +eb: {U32.is_eq(a, Nm.Name.hash(k)) == b : Bool}) -> {Lk.Member.obj(Find(l, s, a, k)) == Lk.Member.obj(Find(m, s, a, k)) : G.Obj()}:
@@ -189,7 +189,7 @@ def twins.obj(+l: Lk.Linked, +m: Lk.Linked, +q: Twins(l, m), +s: Nt.Side, +a: U3
       +b = {b0 : Made(m, g, rt)}
       object.if(U32.is_eq(a, Nm.Name.hash(k)), l, m, g, rt, a1, b, s, a, k, {==})
 
-def number.of(+l: Lk.Linked, +m: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +x: Made(l, g, rt), +y: Made(m, g, rt), +s: Nt.Side, +k: Name(), +u: Nat, +low: {N.fits(32n, 1n+u) == True{} : Bool}) -> {Ob.Fns.at(Lk.Member.fns(Find(l, s, Nm.Name.hash(k), k)), u) == Ob.Fns.at(Lk.Member.fns(Find(m, s, Nm.Name.hash(k), k)), u) : U32}:
+def number.of(+l: Lk.Linked, +m: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +x: Made(l, g, rt), +y: Made(m, g, rt), +s: Nt.Side, +k: Name(), +u: Nat, +low: {N.fits(32n, u) == True{} : Bool}) -> {Ob.Fns.at(Lk.Member.fns(Find(l, s, Nm.Name.hash(k), k)), u) == Ob.Fns.at(Lk.Member.fns(Find(m, s, Nm.Name.hash(k), k)), u) : U32}:
   +q = {(g, (rt, (x, y))) : Twins(l, m)}
   +i = {Nt.Home.def{s, k} : Nt.Home}
   +z = F.Fn(i, u, Ob.Body.filler())

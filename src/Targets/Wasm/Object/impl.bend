@@ -5,6 +5,7 @@ import ../shared/flo.bend as Fo
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../Emit/impl.bend as Em
+import ../../../Shared/tree.bend as Tr
 
 # Objects
 # =======
@@ -566,56 +567,28 @@ def Obj.of(fs: List<&2, Nt.Fun>) -> Obj:
 # A linker gives a number to each function and to each label of a program. For the
 # names of an object it has these numbers at their places.
 
-# the numbers of the functions of a home. The function u is where the bits of u + 1 say,
-# from the lowest one on: 0 for lo, 1 for hi, and the highest one ends the way
-type Fns is Data:
-  Fns.none{}
-  Fns.node{n: U32, lo: Fns, hi: Fns}
+# the number of the function u of a home, or 0
+def Fns.at(t: Tr.Tree<U32>, u: Nat) -> U32:
+  Tr.Tree.at(U32, t, U32.from_nat(u), 0)
 
-def Fns.if(here: Bool, zero: Bool, n: U32, lo: Unit -> U32, hi: Unit -> U32) -> U32:
-  match here zero:
-    case True{} _:
-      n
-    case False{} True{}:
-      lo(Unit{})
-    case False{} False{}:
-      hi(Unit{})
-
-# the number at the end of the way x
-def Fns.go(t: Fns, +x: U32) -> U32:
-  match t:
-    case Fns.none{}:
-      0
-    case Fns.node{n, lo, hi}:
-      Fns.if(U32.is_eq(x, 1), Nm.Bit.is_zero(x), n, y => Fns.go(lo, U32.shr(x)), y => Fns.go(hi, U32.shr(x)))
-
-# that of the function u, or 0
-def Fns.at(t: Fns, u: Nat) -> U32:
-  Fns.go(t, U32.inc(U32.from_nat(u)))
-
-# what a linker knows of the names of a table, by their places
-type Row<-A: Data> is Data:
-  Row.none{}
-  Row.node{x: A, lo: Row<A>, hi: Row<A>}
-
-# what it knows of the name at p, or d
-def Row.at(-A: Data, p: Place, r: Row<A>, d: A) -> A:
+# what a linker knows of the names of a table is a tree by their places: what it knows of the name at p, or d
+def Place.at(-A: Data, p: Place, r: Tr.Tree<A>, d: A) -> A:
   match p r:
-    case Place.here{} Row.node{x, _, _}:
+    case Place.here{} Tr.Tree.node{x, _, _}:
       x
-    case Place.lo{q} Row.node{_, lo, _}:
-      Row.at(A, q, lo, d)
-    case Place.hi{q} Row.node{_, _, hi}:
-      Row.at(A, q, hi, d)
+    case Place.lo{q} Tr.Tree.node{_, lo, _}:
+      Place.at(A, q, lo, d)
+    case Place.hi{q} Tr.Tree.node{_, _, hi}:
+      Place.at(A, q, hi, d)
     case _ _:
       d
 
 # the same for the tables of an object: the numbers of the labels, and of the functions
 # of the defs
 type Rows is Data:
-  Rows{ls: Row<U32>, cs: Row<Fns>, vs: Row<Fns>, ts: Row<Fns>}
+  Rows{ls: Tr.Tree<U32>, cs: Tr.Tree<Tr.Tree<U32>>, vs: Tr.Tree<Tr.Tree<U32>>, ts: Tr.Tree<Tr.Tree<U32>>}
 
-def Rows.side(s: Nt.Side, r: Rows) -> Row<Fns>:
+def Rows.side(s: Nt.Side, r: Rows) -> Tr.Tree<Tr.Tree<U32>>:
   match s r:
     case Nt.Side.call{} Rows{_, cs, _, _}:
       cs
@@ -626,13 +599,13 @@ def Rows.side(s: Nt.Side, r: Rows) -> Row<Fns>:
 
 # the number of the function u of the set s of the def at the place p
 def Rows.fn(s: Nt.Side, p: Place, u: Nat, r: Rows) -> U32:
-  Fns.at(Row.at(Fns, p, Rows.side(s, r), Fns.none{}), u)
+  Fns.at(Place.at(Tr.Tree<U32>, p, Rows.side(s, r), Tr.Tree.none{}), u)
 
 # the number of the label at the place p
 def Rows.kind(p: Place, r: Rows) -> U32:
   match r:
     case Rows{ls, _, _, _}:
-      Row.at(U32, p, ls, 0)
+      Place.at(U32, p, ls, 0)
 
 # Bytes of functions
 # ------------------

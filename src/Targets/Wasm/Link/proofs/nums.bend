@@ -18,6 +18,7 @@ import ../numbers.bend as Nb
 import ./table.bend as Tb
 # the fills of the laws on labels, for label, used and apart
 import ./label_laws.bend as Ll
+import ../../../../Shared/tree.bend as Tr
 
 # Numbers
 # -------
@@ -58,10 +59,10 @@ def Rows(n: Nums, t: Ob.Tables) -> Ob.Rows:
 
 # the row of a table has at the place of k the number of k
 def row.kind(t: Tb.Tab(), p: Ob.Place, -f: Ob.Place -> Ob.Place, +k: Tb.Key(), +ls: Lk.Labels, o: Tb.Own(t, f), e: {Tb.at(t, p) == Some{k} : Maybe<&2, Tb.Key()>}) ->
-  {Ob.Row.at(U32, p, Lk.Table.kinds(t, ls), 0) == Lk.Label.number(Nm.Name.hash(k), k, ls) : U32}:
+  {Ob.Place.at(U32, p, Lk.Table.kinds(t, ls), 0) == Lk.Label.number(Nm.Name.hash(k), k, ls) : U32}:
   match t p:
     case Nm.Trie.empty{} +q:
-      K.none.some(Tb.Key(), {Ob.Row.at(U32, q, Ob.Row.none{}, 0) == Lk.Label.number(Nm.Name.hash(k), k, ls) : U32}, k, e)
+      K.none.some(Tb.Key(), {Ob.Place.at(U32, q, Tr.Tree.none{}, 0) == Lk.Label.number(Nm.Name.hash(k), k, ls) : U32}, k, e)
     case Nm.Trie.node{+h, +j, _, _, _} Ob.Place.here{}:
       (_, r) = o
       (eh, _) = r
@@ -80,15 +81,15 @@ def row.kind(t: Tb.Tab(), p: Ob.Place, -f: Ob.Place -> Ob.Place, +k: Tb.Key(), +
 
 # or those of the functions of k
 def row.fns(t: Tb.Tab(), p: Ob.Place, -f: Ob.Place -> Ob.Place, +k: Tb.Key(), +ms: Nm.Trie<Lk.Member>, o: Tb.Own(t, f), e: {Tb.at(t, p) == Some{k} : Maybe<&2, Tb.Key()>}) ->
-  {Ob.Row.at(Ob.Fns, p, Lk.Table.fns(t, ms), Ob.Fns.none{}) == Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ms)) : Ob.Fns}:
+  {Ob.Place.at(Tr.Tree<U32>, p, Lk.Table.fns(t, ms), Tr.Tree.none{}) == Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ms)) : Tr.Tree<U32>}:
   match t p:
     case Nm.Trie.empty{} +q:
-      K.none.some(Tb.Key(), {Ob.Row.at(Ob.Fns, q, Ob.Row.none{}, Ob.Fns.none{}) == Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ms)) : Ob.Fns}, k, e)
+      K.none.some(Tb.Key(), {Ob.Place.at(Tr.Tree<U32>, q, Tr.Tree.none{}, Tr.Tree.none{}) == Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ms)) : Tr.Tree<U32>}, k, e)
     case Nm.Trie.node{+h, +j, _, _, _} Ob.Place.here{}:
       (_, r) = o
       (eh, _) = r
-      %Equal.sym(U32, h, Nm.Name.hash(j), eh) : {Lk.Member.fns(Nm.Trie.find(Lk.Member, ms, _, _, j)) == Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ms)) : Ob.Fns}
-      Np.to.find(Lk.Member, m => {Lk.Member.fns(m) == Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ms)) : Ob.Fns}, j, ms, Equal.cong(Tb.Key(), Ob.Fns, x => Lk.Member.fns(Nm.Trie.get(Lk.Member, x, ms)), j, k, K.some.inj(Tb.Key(), j, k, e)))
+      %Equal.sym(U32, h, Nm.Name.hash(j), eh) : {Lk.Member.fns(Nm.Trie.find(Lk.Member, ms, _, _, j)) == Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ms)) : Tr.Tree<U32>}
+      Np.to.find(Lk.Member, m => {Lk.Member.fns(m) == Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ms)) : Tr.Tree<U32>}, j, ms, Equal.cong(Tb.Key(), Tr.Tree<U32>, x => Lk.Member.fns(Nm.Trie.get(Lk.Member, x, ms)), j, k, K.some.inj(Tb.Key(), j, k, e)))
     case Nm.Trie.node{_, _, _, lo, _} Ob.Place.lo{q}:
       (_, r) = o
       (_, s) = r
@@ -127,11 +128,11 @@ def kind(+p: Ob.Place, +k: Tb.Key(), n: Nums, t: Ob.Tables, o: Tb.Fine(Tables.la
 def fn(s: Nt.Side, +p: Ob.Place, +u: Nat, +k: Tb.Key(), n: Nums, t: Ob.Tables, o: Tb.Fine(Tables.side(s, t)), e: {Tb.at(Tables.side(s, t), p) == Some{k} : Maybe<&2, Tb.Key()>}) -> {Ob.Rows.fn(s, p, u, Rows(n, t)) == Fun(n, s, k, u) : U32}:
   match s n t:
     case Nt.Side.call{} Nums{_, _, Lk.Linked{_, Lk.Homes{+cs, _, _}, _, _, _}} Ob.Tables{_, +tc, _, _}:
-      Equal.cong(Ob.Fns, U32, x => Ob.Fns.at(x, u), Ob.Row.at(Ob.Fns, p, Lk.Table.fns(tc, cs), Ob.Fns.none{}), Lk.Member.fns(Nm.Trie.get(Lk.Member, k, cs)), row.fns(tc, p, q => q, k, cs, o, e))
+      Equal.cong(Tr.Tree<U32>, U32, x => Ob.Fns.at(x, u), Ob.Place.at(Tr.Tree<U32>, p, Lk.Table.fns(tc, cs), Tr.Tree.none{}), Lk.Member.fns(Nm.Trie.get(Lk.Member, k, cs)), row.fns(tc, p, q => q, k, cs, o, e))
     case Nt.Side.value{} Nums{_, _, Lk.Linked{_, Lk.Homes{_, +vs, _}, _, _, _}} Ob.Tables{_, _, +tv, _}:
-      Equal.cong(Ob.Fns, U32, x => Ob.Fns.at(x, u), Ob.Row.at(Ob.Fns, p, Lk.Table.fns(tv, vs), Ob.Fns.none{}), Lk.Member.fns(Nm.Trie.get(Lk.Member, k, vs)), row.fns(tv, p, q => q, k, vs, o, e))
+      Equal.cong(Tr.Tree<U32>, U32, x => Ob.Fns.at(x, u), Ob.Place.at(Tr.Tree<U32>, p, Lk.Table.fns(tv, vs), Tr.Tree.none{}), Lk.Member.fns(Nm.Trie.get(Lk.Member, k, vs)), row.fns(tv, p, q => q, k, vs, o, e))
     case Nt.Side.tree{} Nums{_, _, Lk.Linked{_, Lk.Homes{_, _, +ts}, _, _, _}} Ob.Tables{_, _, _, +tt}:
-      Equal.cong(Ob.Fns, U32, x => Ob.Fns.at(x, u), Ob.Row.at(Ob.Fns, p, Lk.Table.fns(tt, ts), Ob.Fns.none{}), Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ts)), row.fns(tt, p, q => q, k, ts, o, e))
+      Equal.cong(Tr.Tree<U32>, U32, x => Ob.Fns.at(x, u), Ob.Place.at(Tr.Tree<U32>, p, Lk.Table.fns(tt, ts), Tr.Tree.none{}), Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ts)), row.fns(tt, p, q => q, k, ts, o, e))
 
 # Labels
 # ------

@@ -21,6 +21,7 @@ import ./num_mem.bend as Me
 import ./num_moving.bend as V
 import ./num_state.bend as St
 import ./num_pages.bend as P
+import ../../../../Shared/tree.bend as Tr
 
 def Got() -> Data:
   Maybe<&2, Lk.Member>
@@ -164,7 +165,7 @@ def fns.fine(bs: List<&2, Ob.Body>, +h: Nt.Home, +n: Nat, +r: F.Fns(), +hb: {N.f
       hr
     case Con{+b, +rest}:
       +hc = {(%K.add.succ(n, List.length(&2, Ob.Body, rest)) : {N.fits(32n, _) == True{} : Bool}; hb) : {N.fits(32n, 1n+Nat.add(n, List.length(&2, Ob.Body, rest))) == True{} : Bool}}
-      ((F.own(h, n, b), N.fits.le(32n, 1n+n, 1n+Nat.add(n, List.length(&2, Ob.Body, rest)), K.le.add(n, List.length(&2, Ob.Body, rest)), hc)), fns.fine(rest, h, 1n+n, r, hc, hr))
+      ((F.own(h, n, b), N.fits.pred(32n, n, N.fits.le(32n, 1n+n, 1n+Nat.add(n, List.length(&2, Ob.Body, rest)), K.le.add(n, List.length(&2, Ob.Body, rest)), hc))), fns.fine(rest, h, 1n+n, r, hc, hr))
 
 def funcs.fine(p: G.Obj(), +h: Nt.Home, +r: F.Fns(), hb: {N.fits(32n, Lk.Maybe.count(p)) == True{} : Bool}, hr: Fine(r)) -> Fine(Lk.Maybe.funcs(h, p, r)):
   match p:
@@ -264,7 +265,7 @@ def Num(+ms: Me.Members(), +h: Nt.Home, +u: Nat) -> U32:
   Me.Num(ms, h, u)
 
 def Fits(+u: Nat) -> Data:
-  {N.fits(32n, 1n+u) == True{} : Bool}
+  {N.fits(32n, u) == True{} : Bool}
 
 def zero.num(+es: List<&2, Lk.Edit>, +g: G.Reg(), +ms: Me.Members(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +d: Def(h), +hu: Fits(u), +s: Small(g), +f: E.Fair(es, g)) ->
   {Num(Now(es, ms), h, u) == Me.Got(Lk.Member.obj(Then(E.Edited(es, h), Get(ms, h))), At0(E.In(Lk.Edits.cuts(es), F.Fn(h, u, c0))), Ob.Fns.at(Lk.Member.fns(Then(E.Edited(es, h), Get(ms, h))), u)) : U32}:
@@ -294,7 +295,7 @@ def stays.if(e: E.Edit(), +es: List<&2, Lk.Edit>, +g: G.Reg(), +m: Got(), +h: Nt
       %Equal.sym(E.One(), E.In(Lk.Edits.cuts(es), F.Fn(h, u, c0)), None{}, ct) : {Me.Got(Lk.Member.obj(m), At0(_), Ob.Fns.at(Lk.Member.fns(m), u)) == Ob.Fns.at(Lk.Member.fns(m), u) : U32}
       Me.got.none(Lk.Member.obj(m), Ob.Fns.at(Lk.Member.fns(m), u))
     case Some{Lk.Edit{_, _, None{}}}:
-      K.ff({Ob.Fns.at(Ob.Fns.none{}, u) == Ob.Fns.at(Lk.Member.fns(m), u) : U32}, i)
+      K.ff({Ob.Fns.at(Tr.Tree.none{}, u) == Ob.Fns.at(Lk.Member.fns(m), u) : U32}, i)
     case Some{Lk.Edit{_, +o, Some{+q}}}:
       (_, s1) = s
       (ct, _) = s1

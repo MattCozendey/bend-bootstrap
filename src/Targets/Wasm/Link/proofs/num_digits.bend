@@ -11,9 +11,27 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
-import ./num_fns.bend as Nf
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/double.bend as Dou
+
+def and.zero(n: Nat, w: Word(n)) -> {Word.and(n, w, Word.zero(n)) == Word.zero(n) : Word(n)}:
+  match n w:
+    case 0n WNil{}:
+      {==}
+    case 1n++p WCon{True{}, +t}:
+      Equal.cong(Word(p), Word(1n+p), v => WCon{False{}, v}, Word.and(p, t, Word.zero(p)), Word.zero(p), and.zero(p, t))
+    case 1n++p WCon{False{}, +t}:
+      Equal.cong(Word(p), Word(1n+p), v => WCon{False{}, v}, Word.and(p, t, Word.zero(p)), Word.zero(p), and.zero(p, t))
+
+# whether the lowest bit is 0
+def zero.is(b: Bool, +t: Word(31n)) -> {Nm.Bit.is_zero(U32{WCon{b, t}}) == Bool.not(b) : Bool}:
+  match b:
+    case True{}:
+      %Equal.sym(Word(31n), Word.and(31n, t, Word.zero(31n)), Word.zero(31n), and.zero(31n, t)) : {U32.is_zero(U32{WCon{True{}, _}}) == False{} : Bool}
+      {==}
+    case False{}:
+      %Equal.sym(Word(31n), Word.and(31n, t, Word.zero(31n)), Word.zero(31n), and.zero(31n, t)) : {U32.is_zero(U32{WCon{False{}, _}}) == True{} : Bool}
+      {==}
 
 # Lists of digits
 # ---------------
@@ -228,10 +246,10 @@ def double(n: Nat, +b: Bool) -> {Lk.Digits.twice(Nb.Digits.of(n), b) == Nb.Digit
 def low.of(b: Bool, +t: Word(31n)) -> {Bool.not(Nm.Bit.is_zero(U32{WCon{b, t}})) == b : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Bool, Nm.Bit.is_zero(U32{WCon{True{}, t}}), False{}, Nf.zero.is(True{}, t)) : {Bool.not(_) == True{} : Bool}
+      %Equal.sym(Bool, Nm.Bit.is_zero(U32{WCon{True{}, t}}), False{}, zero.is(True{}, t)) : {Bool.not(_) == True{} : Bool}
       {==}
     case False{}:
-      %Equal.sym(Bool, Nm.Bit.is_zero(U32{WCon{False{}, t}}), True{}, Nf.zero.is(False{}, t)) : {Bool.not(_) == False{} : Bool}
+      %Equal.sym(Bool, Nm.Bit.is_zero(U32{WCon{False{}, t}}), True{}, zero.is(False{}, t)) : {Bool.not(_) == False{} : Bool}
       {==}
 
 # the lowest bit of a number

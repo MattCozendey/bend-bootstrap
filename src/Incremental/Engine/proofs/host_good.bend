@@ -168,7 +168,7 @@ def good.of(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Ri
   (Lw.the_turns_runtime(t, ts), ((%ed : Hs.Deep(_); Hs.deep()), ((%ed : Sa.Paged(_, Tn.Turns.homes(Con{t, ts}), Tn.Turns.linked(Con{t, ts})); Lw.the_turns_pages(t, ts, c, few(t, ts, r))), ((%ed : W.Fits(_, Tn.Turns.linked(Con{t, ts})); W.few(Tn.Turns.linked(Con{t, ts}), f)), (f,
     (Lw.the_turns_new(t, ts, c), Lw.the_turns_homes(t, ts, c)))))))
 
-def number.of(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +d: {E.Def.is(h) == True{} : Bool}, +u: Nat, +b: Ob.Body, low: {Nu.fits(32n, 1n+u) == True{} : Bool}) -> Number(deep, Tn.Turns.linked(Con{t, ts}), h, u, b):
+def number.of(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +d: {E.Def.is(h) == True{} : Bool}, +u: Nat, +b: Ob.Body, low: {Nu.fits(32n, u) == True{} : Bool}) -> Number(deep, Tn.Turns.linked(Con{t, ts}), h, u, b):
   Equal.trans(U32, Nb.Num.fn(Tn.Turns.linked(Con{t, ts}), h, u), Sa.Where(Tn.Turns.linked(Con{t, ts}), F.Fn(h, u, b)), Maybe.default(&2, U32, Sa.Parts.where(W.All(deep, Tn.Turns.linked(Con{t, ts})), F.Fn(h, u, b)), 0),
     Lw.the_turns_numbers(t, ts, comes(t, ts, r), few(t, ts, r), h, d, u, low, b), where.deep(deep, ed, Tn.Turns.linked(Con{t, ts}), F.Fn(h, u, b)))
 
