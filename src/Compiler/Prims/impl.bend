@@ -1886,19 +1886,19 @@ def Names.join(ns: List<&2, List<&2, Word(8n)>>, ms: List<&2, List<&2, Word(8n)>
 type Ren is Data:
   Ren{a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>}
 
-def Ren.at(is_x: Bool, is_y: Bool, x: List<&2, Word(8n)>, y: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+def Ren.at(is_x: Bool, is_y: Bool, x: List<&2, Word(8n)>, y: List<&2, Word(8n)>, more: Unit -> List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match is_x is_y:
     case True{} _:
       y
     case False{} True{}:
       x
     case False{} False{}:
-      k
+      more(Unit{})
 
 def Ren.go(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match a b:
     case Con{+x, as} Con{+y, bs}:
-      Ren.at(Sd.Name.is_eq(k, x), Sd.Name.is_eq(k, y), x, y, Ren.go(as, bs, k))
+      Ren.at(Sd.Name.is_eq(k, x), Sd.Name.is_eq(k, y), x, y, u => Ren.go(as, bs, k))
     case _ _:
       k
 
