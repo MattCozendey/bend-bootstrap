@@ -3,6 +3,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/bools.bend as Boo
 import ../../../Shared/proofs/num.bend as N
 import ../label.bend as Lb
 import ./label_names.bend as O
@@ -80,7 +81,9 @@ def index.if(b: Bool, +n: Nat, +m: Nat, -r: U32, ih: {b == False{} : Bool} -> {r
       ih({==})
 
 def mem.next(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, -b: Bool, h: {Bool.or(Cmp.is_eq(Lb.Name.cmp(k, j)), b) == True{} : Bool}, e: {Sd.Name.is_eq(j, k) == False{} : Bool}) -> {b == True{} : Bool}:
-  (%Equal.trans(Bool, Cmp.is_eq(Lb.Name.cmp(k, j)), Sd.Name.is_eq(j, k), False{}, Equal.sym(Bool, Sd.Name.is_eq(j, k), Cmp.is_eq(Lb.Name.cmp(k, j)), same.names(j, k)), e) : {Bool.or(_, b) == True{} : Bool}; h)
+  %e : {Bool.or(_, b) == True{} : Bool}
+  %Equal.sym(Bool, Sd.Name.is_eq(j, k), Cmp.is_eq(Lb.Name.cmp(k, j)), same.names(j, k)) : {Bool.or(_, b) == True{} : Bool}
+  h
 
 # FACT: a name of ks is counted by its place
 def index.is(ks: La.Names(), +k: List<&2, Word(8n)>, +n: Nat, h: {La.Mem(ks, k) == True{} : Bool}) -> {Lb.Label.index(ks, k, U32.from_nat(n)) == U32.or(8388608, U32.from_nat(Nat.add(n, At(ks, k)))) : U32}:
@@ -90,25 +93,16 @@ def index.is(ks: La.Names(), +k: List<&2, Word(8n)>, +n: Nat, h: {La.Mem(ks, k) 
     case Con{+j, +rest}:
       index.if(Sd.Name.is_eq(j, k), n, At(rest, k), Lb.Label.index(rest, k, U32.from_nat(1n+n)), e => index.is(rest, k, 1n+n, mem.next(j, k, La.Mem(rest, k), h, e)))
 
-def or.none(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> K.P2({a == False{} : Bool}, {b == False{} : Bool}):
-  match a:
-    case True{}:
-      K.ft(K.P2({True{} == False{} : Bool}, {b == False{} : Bool}), h)
-    case False{}:
-      ({==}, h)
-
-def index.no(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, -i: U32, -r: U32, -b: Bool, h: K.P2({Cmp.is_eq(Lb.Name.cmp(k, j)) == False{} : Bool}, {b == False{} : Bool}), ih: {b == False{} : Bool} -> {r == 0 : U32}) -> {Lb.Label.index.if(Sd.Name.is_eq(j, k), i, u => r) == 0 : U32}:
-  (a, c) = h
-  %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, Equal.trans(Bool, Sd.Name.is_eq(j, k), Cmp.is_eq(Lb.Name.cmp(k, j)), False{}, same.names(j, k), a)) : {Lb.Label.index.if(_, i, u => r) == 0 : U32}
-  ih(c)
-
 # another name has the number 0
-def index.none(ks: La.Names(), +k: List<&2, Word(8n)>, +i: U32, h: {La.Mem(ks, k) == False{} : Bool}) -> {Lb.Label.index(ks, k, i) == 0 : U32}:
+def index.none(ks: La.Names(), +k: List<&2, Word(8n)>, +i: U32, +h: {La.Mem(ks, k) == False{} : Bool}) -> {Lb.Label.index(ks, k, i) == 0 : U32}:
   match ks:
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      index.no(j, k, U32.or(8388608, i), Lb.Label.index(rest, k, U32.inc(i)), La.Mem(rest, k), or.none(Cmp.is_eq(Lb.Name.cmp(k, j)), La.Mem(rest, k), h), q => index.none(rest, k, U32.inc(i), q))
+      +a = Boo.or.f.l(Cmp.is_eq(Lb.Name.cmp(k, j)), La.Mem(rest, k), h)
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), Cmp.is_eq(Lb.Name.cmp(k, j)), same.names(j, k)) : {Lb.Label.index.if(_, U32.or(8388608, i), u => Lb.Label.index(rest, k, U32.inc(i))) == 0 : U32}
+      %Equal.sym(Bool, Cmp.is_eq(Lb.Name.cmp(k, j)), False{}, a) : {Lb.Label.index.if(_, U32.or(8388608, i), u => Lb.Label.index(rest, k, U32.inc(i))) == 0 : U32}
+      index.none(rest, k, U32.inc(i), Boo.or.f.r(Cmp.is_eq(Lb.Name.cmp(k, j)), La.Mem(rest, k), h))
 
 def low.if(b: Bool, +m: Nat, +n: Nat, ih: {b == False{} : Bool} -> {Nat.is_lt(m, n) == True{} : Bool}) -> {Nat.is_lt(Skip(b, m), 1n+n) == True{} : Bool}:
   match b:
@@ -140,12 +134,12 @@ def at.get(ks: La.Names(), +k: List<&2, Word(8n)>, h: {La.Mem(ks, k) == True{} :
     case Con{+j, +rest}:
       get.if(Sd.Name.is_eq(j, k), j, k, At(rest, k), rest, {==}, e => at.get(rest, k, mem.next(j, k, La.Mem(rest, k), h, e)))
 
-def look.mem.if(c: Cmp, +j: Lb.Use, -m: Maybe<&2, Lb.Use>, -x: Lb.Use, -b: Bool, e: {Lb.Sorted.find.if(Lb.Use, c, j, u => m) == Some{x} : Maybe<&2, Lb.Use>}, ih: {m == Some{x} : Maybe<&2, Lb.Use>} -> {b == True{} : Bool}) -> {Bool.or(Cmp.is_eq(c), b) == True{} : Bool}:
+def sorted.mem.if(-A: Data, c: Cmp, +j: A, -m: Maybe<&2, A>, -x: A, -b: Bool, e: {Lb.Sorted.find.if(A, c, j, u => m) == Some{x} : Maybe<&2, A>}, ih: {m == Some{x} : Maybe<&2, A>} -> {b == True{} : Bool}) -> {Bool.or(Cmp.is_eq(c), b) == True{} : Bool}:
   match c:
     case EQ{}:
       {==}
     case LT{}:
-      K.ff({b == True{} : Bool}, Equal.cong(Maybe<&2, Lb.Use>, Bool, o => Maybe.is_some(&2, Lb.Use, o), None{}, Some{x}, e))
+      K.none.some(A, {b == True{} : Bool}, x, e)
     case GT{}:
       ih(e)
 
@@ -154,7 +148,7 @@ def look.mem(us: La.Uses(), +k: List<&2, Word(8n)>, +x: Lb.Use, e: {La.Look(us, 
     case Nil{}:
       K.none.some(Lb.Use, {False{} == True{} : Bool}, x, e)
     case Con{Lb.Use{+j, +n}, +rest}:
-      look.mem.if(Lb.Name.cmp(k, j), Lb.Use{j, n}, La.Look(rest, k), x, La.Mem(Lb.Uses.names(rest), k), e, q => look.mem(rest, k, x, q))
+      sorted.mem.if(Lb.Use, Lb.Name.cmp(k, j), Lb.Use{j, n}, La.Look(rest, k), x, La.Mem(Lb.Uses.names(rest), k), e, q => look.mem(rest, k, x, q))
 
 # a name that one finds, but not in the first place, is in the rest
 def look.rest(us: La.Uses(), +k: List<&2, Word(8n)>, +x: Lb.Use, e: {La.Look(us, k) == Some{x} : Maybe<&2, Lb.Use>}, h: {Lb.Uses.is_first(us, k) == False{} : Bool}) -> {La.Mem(Lb.Uses.rest(us), k) == True{} : Bool}:
@@ -164,22 +158,12 @@ def look.rest(us: La.Uses(), +k: List<&2, Word(8n)>, +x: Lb.Use, e: {La.Look(us,
     case Con{Lb.Use{+j, +n}, +rest}:
       mem.next(j, k, La.Mem(Lb.Uses.names(rest), k), look.mem(Con{Lb.Use{j, n}, rest}, k, x, e), h)
 
-def find.mem.if(c: Cmp, +j: List<&2, Word(8n)>, -m: Maybe<&2, List<&2, Word(8n)>>, -x: List<&2, Word(8n)>, -b: Bool, e: {Lb.Sorted.find.if(List<&2, Word(8n)>, c, j, u => m) == Some{x} : Maybe<&2, List<&2, Word(8n)>>},
-  ih: {m == Some{x} : Maybe<&2, List<&2, Word(8n)>>} -> {b == True{} : Bool}) -> {Bool.or(Cmp.is_eq(c), b) == True{} : Bool}:
-  match c:
-    case EQ{}:
-      {==}
-    case LT{}:
-      K.ff({b == True{} : Bool}, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, o => Maybe.is_some(&2, List<&2, Word(8n)>, o), None{}, Some{x}, e))
-    case GT{}:
-      ih(e)
-
 def find.mem(ks: La.Names(), +k: List<&2, Word(8n)>, +x: List<&2, Word(8n)>, e: {La.Find(ks, k) == Some{x} : Maybe<&2, List<&2, Word(8n)>>}) -> {La.Mem(ks, k) == True{} : Bool}:
   match ks:
     case Nil{}:
       K.none.some(List<&2, Word(8n)>, {False{} == True{} : Bool}, x, e)
     case Con{+j, +rest}:
-      find.mem.if(Lb.Name.cmp(k, j), j, La.Find(rest, k), x, La.Mem(rest, k), e, q => find.mem(rest, k, x, q))
+      sorted.mem.if(List<&2, Word(8n)>, Lb.Name.cmp(k, j), j, La.Find(rest, k), x, La.Mem(rest, k), e, q => find.mem(rest, k, x, q))
 
 # whether k is the first one with its bits
 def Is(+ls: Lb.Labels, +k: List<&2, Word(8n)>) -> Bool:
@@ -190,13 +174,13 @@ def late.is.if(n: Nat, +os: La.Ops(), +k: List<&2, Word(8n)>, e: {La.Count(os, k
     case 0n:
       K.ft({La.Late(La.Run(os), k) == True{} : Bool}, p)
     case 1n++m:
-      look.rest(Lb.Labels.at(La.Run(os), La.Cell(k)), k, Lb.Use{k, 1n+m}, Equal.trans(Maybe<&2, Lb.Use>, La.Look(Lb.Labels.at(La.Run(os), La.Cell(k)), k), La.Seen(k, La.Count(os, k)), Some{Lb.Use{k, 1n+m}}, La.at.find(os, k),
-        Equal.cong(Nat, Maybe<&2, Lb.Use>, i => La.Seen(k, i), La.Count(os, k), 1n+m, e)), h)
+      look.rest(Lb.Labels.at(La.Run(os), La.Cell(k)), k, Lb.Use{k, 1n+m},
+        (%e : {La.Look(Lb.Labels.at(La.Run(os), La.Cell(k)), k) == La.Seen(k, _) : Maybe<&2, Lb.Use>}; La.at.find(os, k)), h)
 
 # FACT: a name in use that is not the first one with its bits is one of the others
 def late.is(+os: La.Ops(), +k: List<&2, Word(8n)>, p: Pos(La.Count(os, k)), h: {Is(La.Run(os), k) == False{} : Bool}) -> {La.Mem(Lb.Labels.others(La.Run(os)), k) == True{} : Bool}:
-  find.mem(Lb.Labels.others(La.Run(os)), k, k, Equal.trans(Maybe<&2, List<&2, Word(8n)>>, La.Find(Lb.Labels.others(La.Run(os)), k), La.Also(La.Late(La.Run(os), k), k, None{}), Some{k}, La.others.find(os, k),
-    Equal.cong(Bool, Maybe<&2, List<&2, Word(8n)>>, b => La.Also(b, k, None{}), La.Late(La.Run(os), k), True{}, late.is.if(La.Count(os, k), os, k, {==}, p, h))))
+  find.mem(Lb.Labels.others(La.Run(os)), k, k,
+    (%late.is.if(La.Count(os, k), os, k, {==}, p, h) : {La.Find(Lb.Labels.others(La.Run(os)), k) == La.Also(_, k, None{}) : Maybe<&2, List<&2, Word(8n)>>}; La.others.find(os, k)))
 
 def Few(+ls: Lb.Labels) -> Data:
   {N.fits(23n, Len(Lb.Labels.others(ls))) == True{} : Bool}
@@ -211,71 +195,62 @@ def Number(b: Bool, +ls: Lb.Labels, +k: List<&2, Word(8n)>) -> U32:
 def second.is(+ls: Lb.Labels, +k: List<&2, Word(8n)>, h: {La.Mem(Lb.Labels.others(ls), k) == True{} : Bool}) -> {Lb.Label.index(Lb.Labels.others(ls), k, 0) == Ln.Second(At(Lb.Labels.others(ls), k)) : U32}:
   index.is(Lb.Labels.others(ls), k, 0n, h)
 
-def small.other(b: Bool, +ls: Lb.Labels, +k: List<&2, Word(8n)>, +f: Few(ls), +e: {La.Mem(Lb.Labels.others(ls), k) == b : Bool}) -> {U32.is_lt(Lb.Label.index(Lb.Labels.others(ls), k, 0), 33554431) == True{} : Bool}:
+def bound.other(b: Bool, +ls: Lb.Labels, +k: List<&2, Word(8n)>, +lim: U32, +f: Few(ls), +e: {La.Mem(Lb.Labels.others(ls), k) == b : Bool},
+  h0: {U32.is_lt(0, lim) == True{} : Bool}, hs: @+j: Nat -> {N.fits(23n, j) == True{} : Bool} -> {U32.is_lt(Ln.Second(j), lim) == True{} : Bool}) -> {U32.is_lt(Lb.Label.index(Lb.Labels.others(ls), k, 0), lim) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(U32, Lb.Label.index(Lb.Labels.others(ls), k, 0), Ln.Second(At(Lb.Labels.others(ls), k)), second.is(ls, k, e)) : {U32.is_lt(_, 33554431) == True{} : Bool}
-      Ln.second.small(At(Lb.Labels.others(ls), k), at.fits(Lb.Labels.others(ls), k, e, f))
+      %Equal.sym(U32, Lb.Label.index(Lb.Labels.others(ls), k, 0), Ln.Second(At(Lb.Labels.others(ls), k)), second.is(ls, k, e)) : {U32.is_lt(_, lim) == True{} : Bool}
+      hs(At(Lb.Labels.others(ls), k), at.fits(Lb.Labels.others(ls), k, e, f))
     case False{}:
-      %Equal.sym(U32, Lb.Label.index(Lb.Labels.others(ls), k, 0), 0, index.none(Lb.Labels.others(ls), k, 0, e)) : {U32.is_lt(_, 33554431) == True{} : Bool}
-      {==}
+      %Equal.sym(U32, Lb.Label.index(Lb.Labels.others(ls), k, 0), 0, index.none(Lb.Labels.others(ls), k, 0, e)) : {U32.is_lt(_, lim) == True{} : Bool}
+      h0
 
 def small.if(b: Bool, +ls: Lb.Labels, +k: List<&2, Word(8n)>, +f: Few(ls)) -> {U32.is_lt(Number(b, ls, k), 33554431) == True{} : Bool}:
   match b:
     case True{}:
       Ln.first.small(Nm.Name.hash(k))
     case False{}:
-      small.other(La.Mem(Lb.Labels.others(ls), k), ls, k, f, {==})
-
-def flat.other(b: Bool, +ls: Lb.Labels, +k: List<&2, Word(8n)>, +f: Few(ls), +e: {La.Mem(Lb.Labels.others(ls), k) == b : Bool}) -> {U32.is_lt(Lb.Label.index(Lb.Labels.others(ls), k, 0), 16777216) == True{} : Bool}:
-  match b:
-    case True{}:
-      %Equal.sym(U32, Lb.Label.index(Lb.Labels.others(ls), k, 0), Ln.Second(At(Lb.Labels.others(ls), k)), second.is(ls, k, e)) : {U32.is_lt(_, 16777216) == True{} : Bool}
-      Ln.second.flat(At(Lb.Labels.others(ls), k), at.fits(Lb.Labels.others(ls), k, e, f))
-    case False{}:
-      %Equal.sym(U32, Lb.Label.index(Lb.Labels.others(ls), k, 0), 0, index.none(Lb.Labels.others(ls), k, 0, e)) : {U32.is_lt(_, 16777216) == True{} : Bool}
-      {==}
+      bound.other(La.Mem(Lb.Labels.others(ls), k), ls, k, 33554431, f, {==}, {==}, +j => hf => Ln.second.small(j, hf))
 
 def flat.if(b: Bool, +ls: Lb.Labels, +k: List<&2, Word(8n)>, +f: Few(ls)) -> {U32.is_lt(Number(b, ls, k), 16777216) == True{} : Bool}:
   match b:
     case True{}:
       Ln.first.flat(Nm.Name.hash(k))
     case False{}:
-      flat.other(La.Mem(Lb.Labels.others(ls), k), ls, k, f, {==})
-
-def big.other(+os: La.Ops(), +k: List<&2, Word(8n)>, +f: Few(La.Run(os)), +h: {La.Mem(Lb.Labels.others(La.Run(os)), k) == True{} : Bool}) -> {U32.is_le(66, Lb.Label.index(Lb.Labels.others(La.Run(os)), k, 0)) == True{} : Bool}:
-  %Equal.sym(U32, Lb.Label.index(Lb.Labels.others(La.Run(os)), k, 0), Ln.Second(At(Lb.Labels.others(La.Run(os)), k)), second.is(La.Run(os), k, h)) : {U32.is_le(66, _) == True{} : Bool}
-  Ln.second.big(At(Lb.Labels.others(La.Run(os)), k), at.fits(Lb.Labels.others(La.Run(os)), k, h, f))
+      bound.other(La.Mem(Lb.Labels.others(ls), k), ls, k, 16777216, f, {==}, {==}, +j => hf => Ln.second.flat(j, hf))
 
 def big.if(b: Bool, +os: La.Ops(), +k: List<&2, Word(8n)>, +f: Few(La.Run(os)), p: Pos(La.Count(os, k)), e: {Is(La.Run(os), k) == b : Bool}) -> {U32.is_le(66, Number(b, La.Run(os), k)) == True{} : Bool}:
   match b:
     case True{}:
       Ln.first.big(Nm.Name.hash(k))
     case False{}:
-      big.other(os, k, f, late.is(os, k, p, e))
+      +h = late.is(os, k, p, e)
+      %Equal.sym(U32, Lb.Label.index(Lb.Labels.others(La.Run(os)), k, 0), Ln.Second(At(Lb.Labels.others(La.Run(os)), k)), second.is(La.Run(os), k, h)) : {U32.is_le(66, _) == True{} : Bool}
+      Ln.second.big(At(Lb.Labels.others(La.Run(os)), k), at.fits(Lb.Labels.others(La.Run(os)), k, h, f))
 
 def first.same(us: La.Uses(), +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, h: {Lb.Uses.is_first(us, j) == True{} : Bool}, g: {Lb.Uses.is_first(us, k) == True{} : Bool}) -> {j == k : List<&2, Word(8n)>}:
   match us:
     case Nil{}:
       K.ff({j == k : List<&2, Word(8n)>}, h)
     case Con{Lb.Use{+i, _}, _}:
-      Equal.trans(List<&2, Word(8n)>, j, i, k, Equal.sym(List<&2, Word(8n)>, i, j, Np.name.eq(i, j, h)), Np.name.eq(i, k, g))
+      %Np.name.eq(i, j, h) : {_ == k : List<&2, Word(8n)>}
+      Np.name.eq(i, k, g)
 
 def second.same(+ks: La.Names(), +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +f: {N.fits(23n, Len(ks)) == True{} : Bool}, +hj: {La.Mem(ks, j) == True{} : Bool}, +hk: {La.Mem(ks, k) == True{} : Bool}, e: {Ln.Second(At(ks, j)) == Ln.Second(At(ks, k)) : U32}) -> {j == k : List<&2, Word(8n)>}:
-  K.some.inj(List<&2, Word(8n)>, j, k, Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Some{j}, List.get(&2, List<&2, Word(8n)>, ks, At(ks, j)), Some{k}, Equal.sym(Maybe<&2, List<&2, Word(8n)>>, List.get(&2, List<&2, Word(8n)>, ks, At(ks, j)), Some{j}, at.get(ks, j, hj)),
-    (%Equal.sym(Nat, At(ks, j), At(ks, k), Ln.second.inj(At(ks, j), At(ks, k), at.fits(ks, j, hj, f), at.fits(ks, k, hk, f), e)) : {List.get(&2, List<&2, Word(8n)>, ks, _) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}; at.get(ks, k, hk))))
+  K.some.inj(List<&2, Word(8n)>, j, k,
+    (%at.get(ks, j, hj) : {_ == Some{k} : Maybe<&2, List<&2, Word(8n)>>};
+     %Equal.sym(Nat, At(ks, j), At(ks, k), Ln.second.inj(At(ks, j), At(ks, k), at.fits(ks, j, hj, f), at.fits(ks, k, hk, f), e)) : {List.get(&2, List<&2, Word(8n)>, ks, _) == Some{k} : Maybe<&2, List<&2, Word(8n)>>};
+     at.get(ks, k, hk)))
 
 # the number of one of the others is not that of a first one
 def mixed(-G: Type, +os: La.Ops(), +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +f: Few(La.Run(os)), +hj: {La.Mem(Lb.Labels.others(La.Run(os)), j) == True{} : Bool}, e: {Lb.Label.index(Lb.Labels.others(La.Run(os)), j, 0) == Ln.First(Nm.Name.hash(k)) : U32}) -> G:
   Ln.second.first(G, At(Lb.Labels.others(La.Run(os)), j), Nm.Name.hash(k), at.fits(Lb.Labels.others(La.Run(os)), j, hj, f),
-    Equal.trans(U32, Ln.Second(At(Lb.Labels.others(La.Run(os)), j)), Lb.Label.index(Lb.Labels.others(La.Run(os)), j, 0), Ln.First(Nm.Name.hash(k)),
-      Equal.sym(U32, Lb.Label.index(Lb.Labels.others(La.Run(os)), j, 0), Ln.Second(At(Lb.Labels.others(La.Run(os)), j)), second.is(La.Run(os), j, hj)), e))
+    (%second.is(La.Run(os), j, hj) : {_ == Ln.First(Nm.Name.hash(k)) : U32}; e))
 
 def two.others(+os: La.Ops(), +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +f: Few(La.Run(os)), +hj: {La.Mem(Lb.Labels.others(La.Run(os)), j) == True{} : Bool}, +hk: {La.Mem(Lb.Labels.others(La.Run(os)), k) == True{} : Bool},
   e: {Lb.Label.index(Lb.Labels.others(La.Run(os)), j, 0) == Lb.Label.index(Lb.Labels.others(La.Run(os)), k, 0) : U32}) -> {j == k : List<&2, Word(8n)>}:
   +ks = Lb.Labels.others(La.Run(os))
-  second.same(ks, j, k, f, hj, hk, Equal.trans(U32, Ln.Second(At(ks, j)), Lb.Label.index(ks, j, 0), Ln.Second(At(ks, k)), Equal.sym(U32, Lb.Label.index(ks, j, 0), Ln.Second(At(ks, j)), second.is(La.Run(os), j, hj)),
-    Equal.trans(U32, Lb.Label.index(ks, j, 0), Lb.Label.index(ks, k, 0), Ln.Second(At(ks, k)), e, second.is(La.Run(os), k, hk))))
+  second.same(ks, j, k, f, hj, hk, (%second.is(La.Run(os), j, hj) : {_ == Ln.Second(At(ks, k)) : U32}; %second.is(La.Run(os), k, hk) : {Lb.Label.index(ks, j, 0) == _ : U32}; e))
 
 def two.if(b: Bool, c: Bool, +os: La.Ops(), +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +f: Few(La.Run(os)), pj: Pos(La.Count(os, j)), pk: Pos(La.Count(os, k)), ej: {Is(La.Run(os), j) == b : Bool}, ek: {Is(La.Run(os), k) == c : Bool},
   e: {Number(b, La.Run(os), j) == Number(c, La.Run(os), k) : U32}) -> {j == k : List<&2, Word(8n)>}:

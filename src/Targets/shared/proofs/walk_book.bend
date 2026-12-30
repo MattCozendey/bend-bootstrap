@@ -13,6 +13,7 @@ import ../../../Compiler/Select/impl.bend as Sl
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
 import ../../../Compiler/Build/proofs/kit.bend as K
+import ../../../Shared/proofs/kit.bend as Sk
 import ../../../Shared/proofs/bools.bend as Boo
 import ../walk.bend as Wk
 import ./walk_homes.bend as H
@@ -49,17 +50,10 @@ def out.blocks(~O: Data, ~of: List<&2, Nt.Fun> -> O, kn: Bd.Known, +s: Nt.Side, 
     case Bd.Known{+n, +sg, +ifs, +fd}:
       opt.blocks(~O, ~of, Bd.Def.opt(s, n, fd, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), ifs)))
 
-def obj.or(-O: Data, m: Maybe<&2, O>, d: O) -> O:
-  match m:
-    case Some{o}:
-      o
-    case None{}:
-      d
-
 # FACT: the object o of a home is made of the blocks of its def
 def obj.blocks(~O: Data, ~of: List<&2, Nt.Fun> -> O, +kn: Bd.Known, +s: Nt.Side, +d: Bk.Def, +o: O, e: {Def.obj(~O, ~of, kn, s, Some{d}) == Some{o} : Maybe<&2, O>}) -> {o == of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))) : O}:
-  Equal.trans(O, o, Wk.Out.obj(O, Wk.Known.out(~O, ~of, kn, s, d)), of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))),
-    Equal.sym(O, Wk.Out.obj(O, Wk.Known.out(~O, ~of, kn, s, d)), o, Equal.cong(Maybe<&2, O>, O, m => obj.or(O, m, o), Some{Wk.Out.obj(O, Wk.Known.out(~O, ~of, kn, s, d))}, Some{o}, e)), out.blocks(~O, ~of, kn, s, d))
+  %Sk.some.inj(O, Wk.Out.obj(O, Wk.Known.out(~O, ~of, kn, s, d)), o, e) : {_ == of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))) : O}
+  out.blocks(~O, ~of, kn, s, d)
 
 # The walk
 # --------
@@ -99,7 +93,7 @@ def get.right(~O: Data, ~of: List<&2, Nt.Fun> -> O, +x: Bd.Book, +st: Bd.Book, h
       get.of(~O, ~of, x, Nt.Home.rt{}, p, qs)
 
 def none.some(-O: Data, -G: Type, -o: O, e: {None{} == Some{o} : Maybe<&2, O>}) -> G:
-  K.ff(G, Equal.cong(Maybe<&2, O>, Bool, m => Maybe.is_some(&2, O, m), None{}, Some{o}, e))
+  Sk.none.some(O, G, o, e)
 
 def known.if(~O: Data, ~of: List<&2, Nt.Fun> -> O, m: Maybe<&2, Bk.Def>, -kn: Bd.Known, -s: Nt.Side, -o: O, e: {Def.obj(~O, ~of, kn, s, m) == Some{o} : Maybe<&2, O>}) -> Boo.True(Maybe.is_some(&2, Bk.Def, m)):
   match m:

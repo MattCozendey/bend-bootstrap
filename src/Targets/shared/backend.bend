@@ -15,23 +15,16 @@ import ./walk.bend as Wk
 # Homes
 # -----
 
-def Side.is_eq(a: Nt.Side, b: Nt.Side) -> Bool:
-  match a b:
-    case Nt.Side.call{} Nt.Side.call{}:
-      True{}
-    case Nt.Side.value{} Nt.Side.value{}:
-      True{}
-    case Nt.Side.tree{} Nt.Side.tree{}:
-      True{}
-    case _ _:
-      False{}
-
 def Home.is_eq(h: Nt.Home, i: Nt.Home) -> Bool:
   match h i:
     case Nt.Home.rt{} Nt.Home.rt{}:
       True{}
-    case Nt.Home.def{a, j} Nt.Home.def{b, k}:
-      Side.is_eq(a, b) && Sd.Name.is_eq(j, k)
+    case Nt.Home.def{Nt.Side.call{}, j} Nt.Home.def{Nt.Side.call{}, k}:
+      Sd.Name.is_eq(j, k)
+    case Nt.Home.def{Nt.Side.value{}, j} Nt.Home.def{Nt.Side.value{}, k}:
+      Sd.Name.is_eq(j, k)
+    case Nt.Home.def{Nt.Side.tree{}, j} Nt.Home.def{Nt.Side.tree{}, k}:
+      Sd.Name.is_eq(j, k)
     case _ _:
       False{}
 

@@ -10,7 +10,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Naive/proofs/kit.bend as Nk
+import ../../../Shared/proofs/kit.bend as Sk
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
 import ../../../Compiler/Build/proofs/kit.bend as K
@@ -164,7 +164,7 @@ def less(hs: List<&2, Nt.Home>, +h: Nt.Home) -> List<&2, Nt.Home>:
 def home.ne(+g: Nt.Home, +h: Nt.Home, b: Bool, +eb: {Nt.Home.is_eq(h, g) == b : Bool}, e: {Nt.Home.is_eq(g, h) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Nt.Home.is_eq(g, h), False{}, Equal.sym(Bool, Nt.Home.is_eq(g, h), True{}, (%H.home.eq(h, g, eb) : {Nt.Home.is_eq(_, h) == True{} : Bool}; H.home.refl(h))), e))
+      K.ft({True{} == False{} : Bool}, (%H.home.refl(h) : {_ == False{} : Bool}; (%Equal.sym(Nt.Home, h, g, H.home.eq(h, g, eb)) : {Nt.Home.is_eq(_, h) == False{} : Bool}; e)))
     case False{}:
       {==}
 
@@ -179,28 +179,19 @@ def len.if(hit: Bool, -g: Nt.Home, -h: Nt.Home, -rest: List<&2, Nt.Home>, e: Boo
 def less.len(hs: List<&2, Nt.Home>, +h: Nt.Home, e: Boo.True(Bp.Homes.has(hs, h))) -> {count(hs) == 1n+count(less(hs, h)) : Nat}:
   match hs:
     case Nil{}:
-      Empty.absurd({count([]) == 1n+count(less([], h)) : Nat}, {(%e : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
+      K.ff({0n == 1n+0n : Nat}, e)
     case Con{head, tail}:
       len.if(Nt.Home.is_eq(head, h), head, h, tail, e, x => less.len(tail, h, x))
-
-def ne.has(-x: Nt.Home, -g: Nt.Home, -r: Bool, n: {Nt.Home.is_eq(x, g) == False{} : Bool}, e: Boo.True(Bool.or(Nt.Home.is_eq(x, g), r))) -> Boo.True(r):
-  %n : Boo.True(Bool.or(_, r))
-  e
-
-def or.on(a: Bool, -b: Bool, -c: Bool, e: Boo.True(Bool.or(a, b)), f: @x: Boo.True(b) -> Boo.True(c)) -> Boo.True(Bool.or(a, c)):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      f(e)
 
 def less.has.if(hit: Bool, +x: Nt.Home, +g: Nt.Home, +h: Nt.Home, +rest: List<&2, Nt.Home>, eq: {Nt.Home.is_eq(x, h) == hit : Bool}, n: {Nt.Home.is_eq(g, h) == False{} : Bool}, e: Boo.True(Bool.or(Nt.Home.is_eq(x, g), Bp.Homes.has(rest, g))), f: @a: Boo.True(Bp.Homes.has(rest, g)) -> Boo.True(Bp.Homes.has(less(rest, h), g))) ->
   Boo.True(Bp.Homes.has(less.if(hit, x, rest, u => less(rest, h)), g)):
   match hit:
     case True{}:
-      ne.has(x, g, Bp.Homes.has(rest, g), (%Equal.sym(Nt.Home, x, h, H.home.eq(x, h, eq)) : {Nt.Home.is_eq(_, g) == False{} : Bool}; home.ne(g, h, Nt.Home.is_eq(h, g), {==}, n)), e)
+      +ne : {Nt.Home.is_eq(x, g) == False{} : Bool} = (%Equal.sym(Nt.Home, x, h, H.home.eq(x, h, eq)) : {Nt.Home.is_eq(_, g) == False{} : Bool}; home.ne(g, h, Nt.Home.is_eq(h, g), {==}, n))
+      %ne : Boo.True(Bool.or(_, Bp.Homes.has(rest, g)))
+      e
     case False{}:
-      or.on(Nt.Home.is_eq(x, g), Bp.Homes.has(rest, g), Bp.Homes.has(less(rest, h), g), e, f)
+      Boo.or.map(Nt.Home.is_eq(x, g), Bp.Homes.has(rest, g), Nt.Home.is_eq(x, g), Bp.Homes.has(less(rest, h), g), e, a => a, f)
 
 # the other homes stay
 def less.has(hs: List<&2, Nt.Home>, +g: Nt.Home, +h: Nt.Home, +n: {Nt.Home.is_eq(g, h) == False{} : Bool}, e: Boo.True(Bp.Homes.has(hs, g))) -> Boo.True(Bp.Homes.has(less(hs, h), g)):
@@ -234,12 +225,7 @@ def none.ne(-O: Data, hit: Bool, -v: Wk.Seen<O>, -m: Maybe<&2, Wk.Seen<O>>, e: {
     case False{}:
       Tuple{{==}, e}
     case True{}:
-      Empty.absurd(K.P2({True{} == False{} : Bool}, {m == None{} : Maybe<&2, Wk.Seen<O>>}), {(%e : {\{None: Empty; \{Some: f0 => Unit; \{}}} : Maybe<&2, Wk.Seen<O>> -> Type}(_); Unit{}) : Empty})
-
-def each.if(-O: Data, +s: Nt.Side, +k: Name(), -v: Wk.Seen<O>, +rest: List<&2, H.Item<O>>, +hs: List<&2, Nt.Home>, +h: Nt.Home, n: K.P2({Nt.Home.is_eq(Nt.Home.def{s, k}, h) == False{} : Bool}, {H.Items.find(O, rest, h) == None{} : Maybe<&2, Wk.Seen<O>>}), a: Boo.True(Bp.Homes.has(hs, Nt.Home.def{s, k})), f: @c: {H.Items.find(O, rest, h) == None{} : Maybe<&2, Wk.Seen<O>>} -> Each(O, rest, less(hs, h))) ->
-  Each(O, Con{H.Item{s, k, v}, rest}, less(hs, h)):
-  (x, y) = n
-  (less.has(hs, Nt.Home.def{s, k}, h, x, a), f(y))
+      Sk.none.some(Wk.Seen<O>, K.P2({True{} == False{} : Bool}, {m == None{} : Maybe<&2, Wk.Seen<O>>}), v, Equal.sym(Maybe<&2, Wk.Seen<O>>, Some{v}, None{}, e))
 
 def each.less(-O: Data, qs: List<&2, H.Item<O>>, +hs: List<&2, Nt.Home>, +h: Nt.Home, n: {H.Items.find(O, qs, h) == None{} : Maybe<&2, Wk.Seen<O>>}, e: Each(O, qs, hs)) -> Each(O, qs, less(hs, h)):
   match qs:
@@ -247,20 +233,15 @@ def each.less(-O: Data, qs: List<&2, H.Item<O>>, +hs: List<&2, Nt.Home>, +h: Nt.
       Unit{}
     case Con{H.Item{+s, +k, +v}, +rest}:
       (a, b) = e
-      each.if(O, s, k, v, rest, hs, h, none.ne(O, Nt.Home.is_eq(Nt.Home.def{s, k}, h), v, H.Items.find(O, rest, h), n), a, c => each.less(O, rest, hs, h, c, b))
-
-def le.zero(n: Nat) -> Boo.True(Nat.is_le(0n, n)):
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
+      +p = none.ne(O, Nt.Home.is_eq(Nt.Home.def{s, k}, h), v, H.Items.find(O, rest, h), n)
+      (less.has(hs, Nt.Home.def{s, k}, h, Sk.p2.fst({Nt.Home.is_eq(Nt.Home.def{s, k}, h) == False{} : Bool}, {H.Items.find(O, rest, h) == None{} : Maybe<&2, Wk.Seen<O>>}, p), a),
+       each.less(O, rest, hs, h, Sk.p2.snd({Nt.Home.is_eq(Nt.Home.def{s, k}, h) == False{} : Bool}, {H.Items.find(O, rest, h) == None{} : Maybe<&2, Wk.Seen<O>>}, p), b))
 
 # FACT: items with different homes of hs are no more than hs
 def pigeon(-O: Data, qs: List<&2, H.Item<O>>, +hs: List<&2, Nt.Home>, o: Once(O, qs), e: Each(O, qs, hs)) -> Boo.True(Nat.is_le(List.length(&2, H.Item<O>, qs), count(hs))):
   match qs:
     case Nil{}:
-      le.zero(count(hs))
+      Sk.le.of_zero(count(hs))
     case Con{H.Item{+s, +k, +v}, +rest}:
       (n, o2) = o
       (+a, e2) = e

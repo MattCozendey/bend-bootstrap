@@ -38,18 +38,10 @@ def Alt(-A: Data, -B: Data) -> Data:
   Sigma<&2, &2, Bool, b => Pick(b, A, B)>
 
 def or.false.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      {==}
+  Boo.or.f.l(a, b, h)
 
 def or.false.r(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  match a:
-    case True{}:
-      K.ft({b == False{} : Bool}, h)
-    case False{}:
-      h
+  Boo.or.f.r(a, b, h)
 
 # The same home
 # -------------

@@ -29,6 +29,7 @@ import ../../../Compiler/Build/proofs/start_funs.bend as Sf
 import ../../../Compiler/Build/proofs/walk_bare.bend as B
 import ../../../Compiler/Build/proofs/join_names.bend as Jn
 import ../../../Compiler/Build/proofs/fun_names.bend as Fun
+import ../../../Shared/proofs/kit.bend as Sk
 import ../../../Shared/proofs/bools.bend as Boo
 import ../walk.bend as Wk
 import ./walk_homes.bend as H
@@ -141,19 +142,12 @@ def has.get(-O: Data, ms: List<&2, H.Item<O>>, +hs: List<&2, Nt.Home>, +g: Nt.Ho
 def The(~O: Data, ~of: List<&2, Nt.Fun> -> O, +n: Nat, +ds: List<&2, Bk.Def>, g: Nt.Home) -> Maybe<&2, O>:
   Wb.Obj(~O, ~of, Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)}, g)
 
-def or.f(a: Bool, h: Boo.True(Bool.or(a, False{}))) -> Boo.True(a):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 # a home that has a def, and that the walk had to go to, has a part
 def known.part(~O: Data, ~of: List<&2, Nt.Fun> -> O, m: Maybe<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +qs: List<&2, H.Item<O>>, +n: Nat, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +e: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == m : Maybe<&2, Bk.Def>}, a: Has(O, qs, hs), d: Boo.True(S.Done(O, Nt.Home.def{s, k}, qs, Wb.Def.obj(~O, ~of, Bd.Known.of(n, ds), s, m)))) ->
   Boo.True(Bool.or(Bool.not(Maybe.is_some(&2, Bk.Def, m)), Fs.Parts.has(W.Parts.of(hs, n, ds), Nt.Home.def{s, k}))):
   match m:
     case Some{+x}:
-      W.has.part(hs, n, ds, s, k, x, e, has.get(O, qs, hs, Nt.Home.def{s, k}, a, or.f(Maybe.is_some(&2, Wk.Seen<O>, H.Items.find(O, qs, Nt.Home.def{s, k})), d)))
+      W.has.part(hs, n, ds, s, k, x, e, has.get(O, qs, hs, Nt.Home.def{s, k}, a, (%Sk.or.f(Maybe.is_some(&2, Wk.Seen<O>, H.Items.find(O, qs, Nt.Home.def{s, k}))) : Boo.True(_); d)))
     case None{}:
       {==}
 
@@ -346,25 +340,16 @@ def apart.nil(-O: Data, qs: List<&2, H.Item<O>>) -> Apart(O, qs, Nil{}):
     case Con{H.Item{_, _, _}, +rest}:
       ({==}, apart.nil(O, rest))
 
-def or.no(a: Bool, -b: Bool, h: {a == False{} : Bool}, g: {b == False{} : Bool}) -> {Bool.or(a, b) == False{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      g
-
-def apart.if(-O: Data, +s: Nt.Side, +k: List<&2, Word(8n)>, -v: Wk.Seen<O>, +rest: List<&2, H.Item<O>>, +h: Nt.Home, +r: List<&2, Nt.Home>, n: K.P2({Nt.Home.is_eq(Nt.Home.def{s, k}, h) == False{} : Bool}, {H.Items.find(O, rest, h) == None{} : Maybe<&2, Wk.Seen<O>>}), a: {Bp.Homes.has(r, Nt.Home.def{s, k}) == False{} : Bool},
-  f: @c: {H.Items.find(O, rest, h) == None{} : Maybe<&2, Wk.Seen<O>>} -> Apart(O, rest, Con{h, r})) -> Apart(O, Con{H.Item{s, k, v}, rest}, Con{h, r}):
-  (x, y) = n
-  (or.no(Nt.Home.is_eq(h, Nt.Home.def{s, k}), Bp.Homes.has(r, Nt.Home.def{s, k}), E.home.ne(Nt.Home.def{s, k}, h, Nt.Home.is_eq(h, Nt.Home.def{s, k}), {==}, x), a), f(y))
-
 def apart.con(-O: Data, qs: List<&2, H.Item<O>>, +h: Nt.Home, +r: List<&2, Nt.Home>, n: {H.Items.find(O, qs, h) == None{} : Maybe<&2, Wk.Seen<O>>}, d: Apart(O, qs, r)) -> Apart(O, qs, Con{h, r}):
   match qs:
     case Nil{}:
       Unit{}
     case Con{H.Item{+s, +k, +v}, +rest}:
       (a, b) = d
-      apart.if(O, s, k, v, rest, h, r, E.none.ne(O, Nt.Home.is_eq(Nt.Home.def{s, k}, h), v, H.Items.find(O, rest, h), n), a, c => apart.con(O, rest, h, r, c, b))
+      +p = E.none.ne(O, Nt.Home.is_eq(Nt.Home.def{s, k}, h), v, H.Items.find(O, rest, h), n)
+      (Boo.or.f.i(Nt.Home.is_eq(h, Nt.Home.def{s, k}), Bp.Homes.has(r, Nt.Home.def{s, k}),
+         E.home.ne(Nt.Home.def{s, k}, h, Nt.Home.is_eq(h, Nt.Home.def{s, k}), {==}, Sk.p2.fst({Nt.Home.is_eq(Nt.Home.def{s, k}, h) == False{} : Bool}, {H.Items.find(O, rest, h) == None{} : Maybe<&2, Wk.Seen<O>>}, p)), a),
+       apart.con(O, rest, h, r, Sk.p2.snd({Nt.Home.is_eq(Nt.Home.def{s, k}, h) == False{} : Bool}, {H.Items.find(O, rest, h) == None{} : Maybe<&2, Wk.Seen<O>>}, p), b))
 
 def once.old(-O: Data, qs: List<&2, H.Item<O>>, +r: List<&2, Nt.Home>, o: E.Once(O, qs), d: Apart(O, qs, r), a: Boo.True(Bp.Homes.are_once(r))) -> Boo.True(Bp.Homes.are_once(Items.old(O, qs, r))):
   match qs:
@@ -375,16 +360,15 @@ def once.old(-O: Data, qs: List<&2, H.Item<O>>, +r: List<&2, Nt.Home>, o: E.Once
       (x, d2) = d
       once.old(O, rest, Con{Nt.Home.def{s, k}, r}, o2, apart.con(O, rest, Nt.Home.def{s, k}, r, n, d2), (%Equal.sym(Bool, Bp.Homes.has(r, Nt.Home.def{s, k}), False{}, x) : Boo.True(Bool.and(Bool.not(_), Bp.Homes.are_once(r))); a))
 
-def miss.if(-O: Data, +i: Nt.Home, +h: Nt.Home, +hs: List<&2, Nt.Home>, -m: Maybe<&2, Wk.Seen<O>>, n: K.P2({Nt.Home.is_eq(i, h) == False{} : Bool}, {m == None{} : Maybe<&2, Wk.Seen<O>>}), f: @c: {m == None{} : Maybe<&2, Wk.Seen<O>>} -> {Bp.Homes.has(hs, h) == False{} : Bool}) -> {Bp.Homes.has(Con{i, hs}, h) == False{} : Bool}:
-  (x, y) = n
-  or.no(Nt.Home.is_eq(i, h), Bp.Homes.has(hs, h), x, f(y))
-
 def miss.new(-O: Data, qs: List<&2, H.Item<O>>, +h: Nt.Home, n: {H.Items.find(O, qs, h) == None{} : Maybe<&2, Wk.Seen<O>>}) -> {Bp.Homes.has(H.Items.homes(O, qs), h) == False{} : Bool}:
   match qs:
     case Nil{}:
       {==}
     case Con{H.Item{+s, +k, +v}, +rest}:
-      miss.if(O, Nt.Home.def{s, k}, h, H.Items.homes(O, rest), H.Items.find(O, rest, h), E.none.ne(O, Nt.Home.is_eq(Nt.Home.def{s, k}, h), v, H.Items.find(O, rest, h), n), c => miss.new(O, rest, h, c))
+      +p = E.none.ne(O, Nt.Home.is_eq(Nt.Home.def{s, k}, h), v, H.Items.find(O, rest, h), n)
+      Boo.or.f.i(Nt.Home.is_eq(Nt.Home.def{s, k}, h), Bp.Homes.has(H.Items.homes(O, rest), h),
+        Sk.p2.fst({Nt.Home.is_eq(Nt.Home.def{s, k}, h) == False{} : Bool}, {H.Items.find(O, rest, h) == None{} : Maybe<&2, Wk.Seen<O>>}, p),
+        miss.new(O, rest, h, Sk.p2.snd({Nt.Home.is_eq(Nt.Home.def{s, k}, h) == False{} : Bool}, {H.Items.find(O, rest, h) == None{} : Maybe<&2, Wk.Seen<O>>}, p)))
 
 def once.new(-O: Data, qs: List<&2, H.Item<O>>, o: E.Once(O, qs)) -> Boo.True(Bp.Homes.are_once(H.Items.homes(O, qs))):
   match qs:

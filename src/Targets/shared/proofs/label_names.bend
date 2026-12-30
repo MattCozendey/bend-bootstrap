@@ -2,6 +2,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/word.bend as W
+import ../../../Shared/proofs/half.bend as H
 import ../../../Shared/order.bend as Ord
 import ../../../Shared/proofs/order.bend as Ord1
 import ../label.bend as Lb
@@ -36,20 +37,15 @@ def or.eq.r(c: Cmp, -d: Cmp, h: {Ord.Cmp.or(c, u => d) == EQ{} : Cmp}) -> {d == 
 def Name() -> Data:
   List<&2, Word(8n)>
 
-def bits(u: U32) -> Word(32n):
-  match u:
-    case U32{w}:
-      w
-
 # a byte is the lowest 8 bits of its number
-def byte.low(+a: Word(8n)) -> {Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))) == a : Word(8n)}:
+def byte.low(+a: Word(8n)) -> {Sd.Word.low(8n, 24n, H.bits(Sd.Byte.to_u32(a))) == a : Word(8n)}:
   %Equal.sym(Word(32n), Sd.Word.pad(8n, 24n, a), W.cat(8n, 24n, a, Word.zero(24n)), W.pad.cat(8n, 24n, a)) : {Sd.Word.low(8n, 24n, _) == a : Word(8n)}
   W.low.cat(8n, 24n, a, Word.zero(24n))
 
 def byte.eq(+a: Word(8n), +b: Word(8n), h: {Sd.Byte.to_u32(a) == Sd.Byte.to_u32(b) : U32}) -> {a == b : Word(8n)}:
-  Equal.trans(Word(8n), a, Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))), b, Equal.sym(Word(8n), Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))), a, byte.low(a)),
-    Equal.trans(Word(8n), Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))), Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(b))), b,
-      Equal.cong(U32, Word(8n), u => Sd.Word.low(8n, 24n, bits(u)), Sd.Byte.to_u32(a), Sd.Byte.to_u32(b), h), byte.low(b)))
+  %byte.low(a) : {_ == b : Word(8n)}
+  %byte.low(b) : {Sd.Word.low(8n, 24n, H.bits(Sd.Byte.to_u32(a))) == _ : Word(8n)}
+  Equal.cong(U32, Word(8n), u => Sd.Word.low(8n, 24n, H.bits(u)), Sd.Byte.to_u32(a), Sd.Byte.to_u32(b), h)
 
 def name.eq(j: Name(), k: Name(), h: {Lb.Name.cmp(j, k) == EQ{} : Cmp}) -> {j == k : Name()}:
   match j k:

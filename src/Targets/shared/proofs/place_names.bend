@@ -3,6 +3,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/u32_group.bend as Gr
 import ../place.bend as Pl
 import ./place_laws.bend as La
@@ -42,8 +43,8 @@ def len.add(+t: Pl.Sums, +n: U32, +h: La.Ok(t)) -> {Pl.Sums.count(Pl.Sums.add(t,
   %Equal.sym(La.Xs(), La.Flat(Pl.Sums.add(t, n)), K.app(U32, La.Flat(t), [n]), La.flat.add(t, n)) : {K.len(U32, _) == 1n+Pl.Sums.count(t) : Nat}
   %Equal.sym(Nat, K.len(U32, K.app(U32, La.Flat(t), [n])), Nat.add(K.len(U32, La.Flat(t)), 1n), K.len.app(U32, La.Flat(t), [n])) : {_ == 1n+Pl.Sums.count(t) : Nat}
   %La.count.is(t, h) : {Nat.add(_, 1n) == 1n+Pl.Sums.count(t) : Nat}
-  Equal.trans(Nat, Nat.add(Pl.Sums.count(t), 1n), 1n+Nat.add(Pl.Sums.count(t), 0n), 1n+Pl.Sums.count(t), K.add.succ(Pl.Sums.count(t), 0n),
-    Equal.cong(Nat, Nat, m => 1n+m, Nat.add(Pl.Sums.count(t), 0n), Pl.Sums.count(t), K.add.zero(Pl.Sums.count(t))))
+  %Equal.sym(Nat, Nat.add(Pl.Sums.count(t), 1n), 1n+Nat.add(Pl.Sums.count(t), 0n), K.add.succ(Pl.Sums.count(t), 0n)) : {_ == 1n+Pl.Sums.count(t) : Nat}
+  Equal.cong(Nat, Nat, m => 1n+m, Nat.add(Pl.Sums.count(t), 0n), Pl.Sums.count(t), K.add.zero(Pl.Sums.count(t)))
 
 def total.add(+t: Pl.Sums, +n: U32, +h: La.Ok(t)) -> {Pl.Sums.total(Pl.Sums.add(t, n)) == U32.add(Pl.Sums.total(t), n) : U32}:
   %Equal.sym(U32, Pl.Sums.total(Pl.Sums.add(t, n)), La.Sum(La.Flat(Pl.Sums.add(t, n))), La.total.is(Pl.Sums.add(t, n), La.ok.add(t, n, h))) : {_ == U32.add(Pl.Sums.total(t), n) : U32}
@@ -59,23 +60,11 @@ def at.old(+t: Pl.Sums, +n: U32, +j: Nat, +h: La.Ok(t), +b: {Nat.is_lt(j, Pl.Sum
   %Equal.sym(U32, Pl.Sums.at(t, j), La.Upto(La.Flat(t), j), La.at.is(t, j, h)) : {La.Upto(K.app(U32, La.Flat(t), [n]), j) == _ : U32}
   La.upto.lo(La.Flat(t), [n], j, (%La.count.is(t, h) : {Nat.is_lt(j, _) == True{} : Bool}; b))
 
-def lt.irrefl(n: Nat) -> {Nat.is_lt(n, n) == False{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      lt.irrefl(p)
-
-def sub.self(n: Nat) -> {Nat.sub(n, n) == 0n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      sub.self(p)
-
 def upto.end(+xs: La.Xs(), +n: U32) -> {La.Upto(K.app(U32, xs, [n]), K.len(U32, xs)) == La.Sum(xs) : U32}:
-  %Equal.sym(U32, La.Upto(K.app(U32, xs, [n]), K.len(U32, xs)), U32.add(La.Sum(xs), La.Upto([n], Nat.sub(K.len(U32, xs), K.len(U32, xs)))), La.upto.hi(xs, [n], K.len(U32, xs), lt.irrefl(K.len(U32, xs)))) : {_ == La.Sum(xs) : U32}
-  %Equal.sym(Nat, Nat.sub(K.len(U32, xs), K.len(U32, xs)), 0n, sub.self(K.len(U32, xs))) : {U32.add(La.Sum(xs), La.Upto([n], _)) == La.Sum(xs) : U32}
+  +l = K.len(U32, xs)
+  %Equal.sym(U32, La.Upto(K.app(U32, xs, [n]), l), U32.add(La.Sum(xs), La.Upto([n], Nat.sub(l, l))), La.upto.hi(xs, [n], l, U321.lt.no(l, l, K.le.refl(l)))) : {_ == La.Sum(xs) : U32}
+  %K.add.zero(l) : {U32.add(La.Sum(xs), La.Upto([n], Nat.sub(_, l))) == La.Sum(xs) : U32}
+  %Equal.sym(Nat, Nat.sub(Nat.add(l, 0n), l), 0n, K.sub.add(l, 0n)) : {U32.add(La.Sum(xs), La.Upto([n], _)) == La.Sum(xs) : U32}
   Gr.zero(La.Sum(xs))
 
 # and it is where the others end
@@ -103,12 +92,8 @@ def below.more(i: Maybe<&2, Nat>, +c: Nat, b: Below(i, c)) -> Below(i, 1n+c):
     case Some{+j} b0:
       K.lt.succ(j, c, b0)
 
-def lt.next(n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      lt.next(p)
+def lt.next(+n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
+  K.le.lt(n, 1n+n, K.le.refl(1n+n))
 
 # what the name k has, before and after the part j of the size n
 def Now(+ks: Nm.Trie<Nat>, +t: Pl.Sums, +r: Nm.Trie<U32>, +at: U32, +k: Key()) -> Data:

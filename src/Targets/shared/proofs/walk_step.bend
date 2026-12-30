@@ -13,6 +13,7 @@ import ../../../Compiler/Build/program.bend as Bp
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ./walk_homes.bend as H
 import ../walk.bend as Wk
+import ../../../Shared/proofs/kit.bend as Sk
 import ../../../Shared/proofs/bools.bend as Boo
 
 # What is there
@@ -109,14 +110,14 @@ def Fresh(-O: Data, new: List<&2, H.Item<O>>, -qs: List<&2, H.Item<O>>) -> Data:
       K.P2({H.Items.find(O, more(O, rest, qs), Nt.Home.def{s, k}) == None{} : Maybe<&2, Wk.Seen<O>>}, Fresh(O, rest, qs))
 
 def none.some(-O: Data, -G: Type, -x: Wk.Seen<O>, e: {None{} == Some{x} : Maybe<&2, Wk.Seen<O>>}) -> G:
-  K.ff(G, Equal.cong(Maybe<&2, Wk.Seen<O>>, Bool, m => Maybe.is_some(&2, Wk.Seen<O>, m), None{}, Some{x}, e))
+  Sk.none.some(Wk.Seen<O>, G, x, e)
 
 def find.if(-O: Data, hit: Bool, +i: Nt.Home, +g: Nt.Home, -u: Wk.Seen<O>, -v: Wk.Seen<O>, +ms: List<&2, H.Item<O>>, eq: {Nt.Home.is_eq(i, g) == hit : Bool}, n: {H.Items.find(O, ms, i) == None{} : Maybe<&2, Wk.Seen<O>>}, e: {H.Items.find(O, ms, g) == Some{v} : Maybe<&2, Wk.Seen<O>>}) ->
   {H.Items.find.if(O, hit, u, x => H.Items.find(O, ms, g)) == Some{v} : Maybe<&2, Wk.Seen<O>>}:
   match hit:
     case True{}:
-      none.some(O, {Some{u} == Some{v} : Maybe<&2, Wk.Seen<O>>}, v, Equal.trans(Maybe<&2, Wk.Seen<O>>, None{}, H.Items.find(O, ms, i), Some{v}, Equal.sym(Maybe<&2, Wk.Seen<O>>, H.Items.find(O, ms, i), None{}, n),
-        (%Equal.sym(Nt.Home, i, g, H.home.eq(i, g, eq)) : {H.Items.find(O, ms, _) == Some{v} : Maybe<&2, Wk.Seen<O>>}; e)))
+      Sk.none.some(Wk.Seen<O>, {Some{u} == Some{v} : Maybe<&2, Wk.Seen<O>>}, v,
+        (%n : {_ == Some{v} : Maybe<&2, Wk.Seen<O>>}; (%Equal.sym(Nt.Home, i, g, H.home.eq(i, g, eq)) : {H.Items.find(O, ms, _) == Some{v} : Maybe<&2, Wk.Seen<O>>}; e)))
     case False{}:
       e
 
@@ -287,13 +288,7 @@ def lt.succ(m: Nat) -> Boo.True(Nat.is_lt(m, 1n+m)):
       lt.succ(p)
 
 def lt.next(m: Nat, n: Nat, h: Boo.True(Nat.is_lt(m, n))) -> Boo.True(Nat.is_lt(m, 1n+n)):
-  match m n:
-    case 0n _:
-      {==}
-    case 1n+p 0n:
-      K.ff(Boo.True(Nat.is_lt(1n+p, 1n)), h)
-    case 1n+p 1n+q:
-      lt.next(p, q, h)
+  Sk.lt.succ(m, n, h)
 
 def moved.if(-O: Data, b: Bool, -n0: List<&2, Bd.Want>, +m: Nat, -ns: List<&2, Bd.Want>, +qs: List<&2, H.Item<O>>, h: H.Pick(b, K.P2({ns == n0 : List<&2, Bd.Want>}, {List.length(&2, H.Item<O>, qs) == m : Nat}), Boo.True(Nat.is_lt(m, List.length(&2, H.Item<O>, qs))))) -> Boo.True(Nat.is_lt(m, 1n+List.length(&2, H.Item<O>, qs))):
   match b:

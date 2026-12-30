@@ -17,6 +17,7 @@ import ./walk_homes.bend as H
 import ./walk_step.bend as S
 import ./walk_go.bend as G
 import ./walk_ends.bend as E
+import ../../../Shared/proofs/kit.bend as Sk
 import ../../../Shared/proofs/bools.bend as Boo
 import ../walk.bend as Wk
 
@@ -36,7 +37,7 @@ def Walked(-O: Data, -homes: O -> List<&2, Nt.Home>, -T: Data, w: Wk.Walk<T, O>,
 def no.le(m: Nat, h: Boo.True(Nat.is_le(1n+Nat.add(m, 0n), m))) -> Empty:
   match m:
     case 0n:
-      {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}
+      K.ff(Empty, h)
     case 1n+mp:
       no.le(mp, h)
 
@@ -75,7 +76,7 @@ def end.if(~O: Data, ~homes: O -> List<&2, Nt.Home>, ~X: Data, ~obj: X -> Nt.Hom
       (qs, done.ok(~O, ~homes, T, w, ss, g => obj(x, g), I, qs, l, b))
     case False{}:
       Empty.absurd(Walked(O, homes, T, w, ss, g => obj(x, g), I), no.le(Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)),
-        G.le.trans(1n+Nat.add(Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), 0n), List.length(&2, H.Item<O>, qs), Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), l,
+        Sk.le.trans(1n+Nat.add(Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), 0n), List.length(&2, H.Item<O>, qs), Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), l,
           E.ok.few(~O, ~homes, ~X, ~obj, ~dom, ~kn, qs, x, ss, between.items(~O, ~homes, T, w, ss, g => obj(x, g), I, qs, b)))))
 
 def end.ok(~O: Data, ~homes: O -> List<&2, Nt.Home>, ~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, O>, ~dom: X -> Nm.Trie<Bk.Def>, ~kn: @+x: X -> @+h: Nt.Home -> Boo.True(Bool.or(Bool.not(Maybe.is_some(&2, O, obj(x, h))), Bp.Home.is_known(h, dom(x)))),

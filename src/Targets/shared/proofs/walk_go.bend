@@ -12,7 +12,7 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../homes.bend as Hm
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
-import ../../../Compiler/Naive/proofs/kit.bend as Nk
+import ../../../Shared/proofs/kit.bend as Sk
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ./walk_homes.bend as H
 import ./walk_step.bend as S
@@ -162,32 +162,6 @@ def go.done(~O: Data, ~homes: O -> List<&2, Nt.Home>, ~T: Data, ~get: T -> Nt.Ho
     case 1n+_:
       {==}
 
-def lt.le(a: Nat, b: Nat, h: Boo.True(Nat.is_lt(a, b))) -> Boo.True(Nat.is_le(1n+a, b)):
-  match a b:
-    case 0n 0n:
-      K.ff(Boo.True(Nat.is_le(1n, 0n)), h)
-    case 0n 1n+0n:
-      {==}
-    case 0n 1n+1n+_:
-      {==}
-    case 1n+p 0n:
-      K.ff(Boo.True(Nat.is_le(2n+p, 0n)), h)
-    case 1n+p 1n+q:
-      lt.le(p, q, h)
-
-def le.trans(a: Nat, b: Nat, c: Nat, h: Boo.True(Nat.is_le(a, b)), g: Boo.True(Nat.is_le(b, c))) -> Boo.True(Nat.is_le(a, c)):
-  match a b c:
-    case 0n _ 0n:
-      {==}
-    case 0n _ 1n+_:
-      {==}
-    case 1n+p 0n _:
-      K.ff(Boo.True(Nat.is_le(1n+p, c)), h)
-    case 1n+p 1n+q 0n:
-      K.ff(Boo.True(Nat.is_le(1n+p, 0n)), g)
-    case 1n+p 1n+q 1n+r:
-      le.trans(p, q, r, h, g)
-
 def Wants.are_some(js: List<&2, Bd.Want>) -> Bool:
   match js:
     case Con{_, _}:
@@ -214,7 +188,7 @@ def next.ok(~O: Data, ~homes: O -> List<&2, Nt.Home>, ~T: Data, ~get: T -> Nt.Ho
       (qs, ((e1, (e2, (e3, (i, v)))), (True{}, {==})))
     case Wk.Walk{Con{+y, +ns}, +hs, +k, +ts, +st}:
       (+qs, (e1, (e2, (e3, (i, (v, (b, mv))))))) = h
-      go(qs, (e1, (e2, (e3, (i, v)))), le.trans(1n+a, 1n+m, List.length(&2, H.Item<O>, qs), l, lt.le(m, List.length(&2, H.Item<O>, qs), moved.on(O, b, m, y, ns, qs, mv))))
+      go(qs, (e1, (e2, (e3, (i, v)))), Sk.le.trans(1n+a, 1n+m, List.length(&2, H.Item<O>, qs), l, Sk.lt.le(m, List.length(&2, H.Item<O>, qs), moved.on(O, b, m, y, ns, qs, mv))))
 
 # n rounds, after a items
 def go.ok(~O: Data, ~homes: O -> List<&2, Nt.Home>, ~X: Data, ~T: Data, ~get: T -> Nt.Home -> Wk.Got<T, O>, ~I: X -> T -> List<&2, H.Item<O>> -> Data, ~obj: X -> Nt.Home -> Maybe<&2, O>, ~dom: X -> Nm.Trie<Bk.Def>, ~ok: @+x: X -> @+st: T -> @+h: Nt.Home -> @+p: Maybe<&2, Nt.Home> -> @+qs: List<&2, H.Item<O>> -> @i: I(x, st, qs) -> Right(O, T, get(st, h), h, p, qs, g => obj(x, g), s => q => I(x, s, q)),
@@ -228,7 +202,7 @@ def go.ok(~O: Data, ~homes: O -> List<&2, Nt.Home>, ~X: Data, ~T: Data, ~get: T 
     case 1n+(+m) Wk.Walk{Con{+y, +ns}, +hs, +k, +ts, +st}:
       (e1, (e2, (e3, (i, v)))) = b
       +w1 = Wk.Walk.round(~T, ~O, ~homes, ~get, Con{y, ns}, Wk.Walk{Nil{}, hs, k, ts, st})
-      %Nk.add_succ(m, a) : Went(O, homes, T, Wk.Walk.go(~T, ~O, ~homes, ~get, m, w1), _, ss, g => obj(x, g), s => q => I(x, s, q))
+      %Sk.add.succ(m, a) : Went(O, homes, T, Wk.Walk.go(~T, ~O, ~homes, ~get, m, w1), _, ss, g => obj(x, g), s => q => I(x, s, q))
       next.ok(~O, ~homes, ~T, ~get, m, w1, ss, g => obj(x, g), s => q => I(x, s, q), List.length(&2, H.Item<O>, qs), a, l,
         round.ok(~O, ~homes, ~X, ~T, ~get, ~I, ~obj, ~dom, ~ok, ~kn, Con{y, ns}, Wk.Walk{Nil{}, hs, k, ts, st}, x, ss, Nil{}, List.length(&2, H.Item<O>, qs), (qs, (e1, (e2, (e3, (i, (Inv.swap(~O, ~homes, Con{y, ns}, qs, ss, g => obj(x, g), v), (True{}, ({==}, {==}))))))))),
         qs2 => b2 => l2 => go.ok(~O, ~homes, ~X, ~T, ~get, ~I, ~obj, ~dom, ~ok, ~kn, m, w1, x, ss, qs2, b2, 1n+a, l2))
