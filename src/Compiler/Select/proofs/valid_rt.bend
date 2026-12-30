@@ -19,6 +19,7 @@ import ../../Runtime/proofs/gc_lin.bend as Ln
 import ./find.bend as F
 import ./found.bend as Fo
 import ./valid.bend as V
+import ./layout.bend as Lm
 import ./valid_lax.bend as X
 import ./valid_fun.bend as U
 import ./valid_code.bend as C
@@ -26,24 +27,15 @@ import ./valid_code.bend as C
 # The numbers of a layout
 # -----------------------
 
-def Layout.sums(y: Rt.Layout) -> Bool:
-  match y:
-    case Rt.Layout{+a, +b, _, d, _, f, _}:
-      Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(8n, U32.to_nat(f)), 8192))
-
 # each of them
-def sums.old(+a: U32, +b: U32, +d: U32, +f: U32, h: V.T(Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(8n, U32.to_nat(f)), 8192)))) -> V.T(Gl.Sum.fits(a, b)):
-  K.and.l(Gl.Sum.fits(a, b), Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(8n, U32.to_nat(f)), 8192), h)
+def sums.old(+a: U32, +b: U32, +d: U32, +f: U32, +extra: Nat, h: V.T(Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192)))) -> V.T(Gl.Sum.fits(a, b)):
+  K.and.l(Gl.Sum.fits(a, b), Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192), h)
 
-def sums.slack(+a: U32, +b: U32, +d: U32, +f: U32, h: V.T(Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(8n, U32.to_nat(f)), 8192)))) -> V.T(Gl.Sum.fits(d, U32.add(a, b))):
-  K.and.l(Gl.Sum.fits(d, U32.add(a, b)), M.Times.fits(Nat.mul(8n, U32.to_nat(f)), 8192), K.and.r(Gl.Sum.fits(a, b), Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(8n, U32.to_nat(f)), 8192), h))
+def sums.slack(+a: U32, +b: U32, +d: U32, +f: U32, +extra: Nat, h: V.T(Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192)))) -> V.T(Gl.Sum.fits(d, U32.add(a, b))):
+  K.and.l(Gl.Sum.fits(d, U32.add(a, b)), M.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192), K.and.r(Gl.Sum.fits(a, b), Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192), h))
 
-def sums.grow(+a: U32, +b: U32, +d: U32, +f: U32, h: V.T(Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(8n, U32.to_nat(f)), 8192)))) -> V.T(M.Times.fits(Nat.mul(8n, U32.to_nat(f)), 8192)):
-  K.and.r(Gl.Sum.fits(d, U32.add(a, b)), M.Times.fits(Nat.mul(8n, U32.to_nat(f)), 8192), K.and.r(Gl.Sum.fits(a, b), Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(8n, U32.to_nat(f)), 8192), h))
-
-# the sums that the functions of the runtime hold have 32 bits
-def Layout.fits(+y: Rt.Layout) -> Bool:
-  Layout.sums(y) && Gl.Again.test(y, 4294967295)
+def sums.grow(+a: U32, +b: U32, +d: U32, +f: U32, +extra: Nat, h: V.T(Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192)))) -> V.T(M.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192)):
+  K.and.r(Gl.Sum.fits(d, U32.add(a, b)), M.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192), K.and.r(Gl.Sum.fits(a, b), Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192), h))
 
 # M.Times.fits(n, a) computes each product from the start; this test takes one sum a step from t
 def Times.go(n: Nat, +a: U32, +t: U32) -> Bool:
@@ -70,54 +62,50 @@ def times.of(+n: Nat, +a: U32, h: V.T(Times.go(n, a, 0))) -> V.T(M.Times.fits(n,
 # Layout.sums with that test
 def Layout.sums.go(y: Rt.Layout) -> Bool:
   match y:
-    case Rt.Layout{+a, +b, _, d, _, f, _}:
-      Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && Times.go(Nat.mul(8n, U32.to_nat(f)), 8192, 0))
+    case Rt.Layout{+a, +b, _, d, _, f, _, extra}:
+      Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && Times.go(Nat.mul(1n+extra, U32.to_nat(f)), 8192, 0))
 
-def sums.of(y: Rt.Layout, +h: V.T(Layout.sums.go(y))) -> V.T(Layout.sums(y)):
+def sums.of(y: Rt.Layout, +h: V.T(Layout.sums.go(y))) -> V.T(Lm.Layout.sums(y)):
   match y:
-    case Rt.Layout{+a, +b, _, +d, _, +f, _}:
-      +n = Nat.mul(8n, U32.to_nat(f))
+    case Rt.Layout{+a, +b, _, +d, _, +f, _, +extra}:
+      +n = Nat.mul(1n+extra, U32.to_nat(f))
       +s = Gl.Sum.fits(a, b)
       +t = Gl.Sum.fits(d, U32.add(a, b))
       +u = Times.go(n, 8192, 0)
       +r = {K.and.r(s, t && u, h) : V.T(t && u)}
       V.both(s, t && M.Times.fits(n, 8192), K.and.l(s, t && u, h), V.both(t, M.Times.fits(n, 8192), K.and.l(t, u, r), times.of(n, 8192, K.and.r(t, u, r))))
 
-def fits.of(+y: Rt.Layout, +h: V.T(Layout.sums.go(y) && Gl.Again.test(y, 4294967295))) -> V.T(Layout.fits(y)):
+def fits.of(+y: Rt.Layout, +h: V.T(Layout.sums.go(y) && Gl.Again.test(y, 4294967295))) -> V.T(Lm.Layout.fits(y)):
   +s = Layout.sums.go(y)
   +t = Gl.Again.test(y, 4294967295)
-  V.both(Layout.sums(y), t, sums.of(y, K.and.l(s, t, h)), K.and.r(s, t, h))
-
-# the layout of a module: a def without parameters, where the kernel computes a sum once
-def main.fits() -> V.T(Layout.fits(Rt.Layout.main())):
-  fits.of(Rt.Layout.main(), {==})
+  V.both(Lm.Layout.sums(y), t, sums.of(y, K.and.l(s, t, h)), K.and.r(s, t, h))
 
 def lit.ok(+a: U32) -> V.T(Nt.Nat.fits(U32.to_nat(a))):
   Fit.fits.of(U32.to_nat(a), Na.to.fits(a))
 
 def start.ok(y: Rt.Layout) -> V.T(Nt.Nat.fits(Rt.Layout.start(y))):
   match y:
-    case Rt.Layout{+a, _, _, _, _, _, _}:
+    case Rt.Layout{+a, _, _, _, _, _, _, _}:
       lit.ok(a)
 
 def spare.ok(y: Rt.Layout) -> V.T(Nt.Nat.fits(Rt.Layout.spare(y))):
   match y:
-    case Rt.Layout{_, _, +c, _, _, _, _}:
+    case Rt.Layout{_, _, +c, _, _, _, _, _}:
       lit.ok(c)
 
 def slack.ok(y: Rt.Layout) -> V.T(Nt.Nat.fits(Rt.Layout.slack(y))):
   match y:
-    case Rt.Layout{_, _, _, +d, _, _, _}:
+    case Rt.Layout{_, _, _, +d, _, _, _, _}:
       lit.ok(d)
 
 def grow.ok(y: Rt.Layout) -> V.T(Nt.Nat.fits(Rt.Layout.grow(y))):
   match y:
-    case Rt.Layout{_, _, _, _, _, +f, _}:
+    case Rt.Layout{_, _, _, _, _, +f, _, _}:
       lit.ok(f)
 
 def input.ok(y: Rt.Layout) -> V.T(Nt.Nat.fits(Rt.Layout.input(y))):
   match y:
-    case Rt.Layout{_, _, _, _, _, _, +g}:
+    case Rt.Layout{_, _, _, _, _, _, +g, _}:
       lit.ok(g)
 
 def sub.le(a: Nat, b: Nat) -> V.Le(Nat.sub(a, b), a):
@@ -133,30 +121,30 @@ def sub.le(a: Nat, b: Nat) -> V.Le(Nat.sub(a, b), a):
 def less.ok(+n: Nat, +m: Nat, +k: U32, e: {U32.to_nat(k) == m : Nat}, h: V.Le(n, m)) -> V.T(Nt.Nat.fits(n)):
   Fit.fits.le(n, k, (%Equal.sym(Nat, U32.to_nat(k), m, e) : V.Le(n, _); h))
 
-def old.ok(y: Rt.Layout, h: V.T(Layout.sums(y))) -> V.T(Nt.Nat.fits(Rt.Layout.old(y))):
+def old.ok(y: Rt.Layout, h: V.T(Lm.Layout.sums(y))) -> V.T(Nt.Nat.fits(Rt.Layout.old(y))):
   match y:
-    case Rt.Layout{+a, +b, _, +d, _, +f, _}:
+    case Rt.Layout{+a, +b, _, +d, _, +f, _, +extra}:
       less.ok(Nat.add(U32.to_nat(a), U32.to_nat(b)), Nat.add(U32.to_nat(a), U32.to_nat(b)), U32.add(a, b),
-        Gl.sum(a, b, U32.to_nat(a), U32.to_nat(b), sums.old(a, b, d, f, h), {==}, {==}), K.le.refl(Nat.add(U32.to_nat(a), U32.to_nat(b))))
+        Gl.sum(a, b, U32.to_nat(a), U32.to_nat(b), sums.old(a, b, d, f, extra, h), {==}, {==}), K.le.refl(Nat.add(U32.to_nat(a), U32.to_nat(b))))
 
 # where a small old space ends at most
-def small.ok(y: Rt.Layout, +h: V.T(Layout.sums(y))) -> V.T(Nt.Nat.fits(Nat.add(Rt.Layout.slack(y), Rt.Layout.old(y)))):
+def small.ok(y: Rt.Layout, +h: V.T(Lm.Layout.sums(y))) -> V.T(Nt.Nat.fits(Nat.add(Rt.Layout.slack(y), Rt.Layout.old(y)))):
   match y:
-    case Rt.Layout{+a, +b, _, +d, _, +f, _}:
+    case Rt.Layout{+a, +b, _, +d, _, +f, _, +extra}:
       +n = Nat.add(U32.to_nat(d), Nat.add(U32.to_nat(a), U32.to_nat(b)))
-      less.ok(n, n, U32.add(d, U32.add(a, b)), Gl.sum(d, U32.add(a, b), U32.to_nat(d), Nat.add(U32.to_nat(a), U32.to_nat(b)), sums.slack(a, b, d, f, h), {==},
-        Gl.sum(a, b, U32.to_nat(a), U32.to_nat(b), sums.old(a, b, d, f, h), {==}, {==})), K.le.refl(n))
+      less.ok(n, n, U32.add(d, U32.add(a, b)), Gl.sum(d, U32.add(a, b), U32.to_nat(d), Nat.add(U32.to_nat(a), U32.to_nat(b)), sums.slack(a, b, d, f, extra, h), {==},
+        Gl.sum(a, b, U32.to_nat(a), U32.to_nat(b), sums.old(a, b, d, f, extra, h), {==}, {==})), K.le.refl(n))
 
-def lim.ok(y: Rt.Layout, h: V.T(Layout.sums(y))) -> V.T(Nt.Nat.fits(Rt.Layout.lim(y))):
+def lim.ok(y: Rt.Layout, h: V.T(Lm.Layout.sums(y))) -> V.T(Nt.Nat.fits(Rt.Layout.lim(y))):
   match y:
-    case Rt.Layout{+a, +b, +c, +d, _, +f, _}:
+    case Rt.Layout{+a, +b, +c, +d, _, +f, _, +extra}:
       less.ok(Nat.sub(Nat.add(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(c)), Nat.add(U32.to_nat(a), U32.to_nat(b)), U32.add(a, b),
-        Gl.sum(a, b, U32.to_nat(a), U32.to_nat(b), sums.old(a, b, d, f, h), {==}, {==}),
+        Gl.sum(a, b, U32.to_nat(a), U32.to_nat(b), sums.old(a, b, d, f, extra, h), {==}, {==}),
         sub.le(Nat.add(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(c)))
 
 def room.ok(y: Rt.Layout) -> V.T(Nt.Nat.fits(Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)))):
   match y:
-    case Rt.Layout{_, +b, +c, _, _, _, _}:
+    case Rt.Layout{_, +b, +c, _, _, _, _, _}:
       less.ok(Nat.sub(U32.to_nat(b), U32.to_nat(c)), U32.to_nat(b), b, {==}, sub.le(U32.to_nat(b), U32.to_nat(c)))
 
 # n pages have at least n words
@@ -169,32 +157,32 @@ def le.words(n: Nat) -> V.Le(n, Nat.mul(n, Nt.Page.words())):
       Ln.tr(1n+p, Nat.add(1n, x), Nat.add(Nt.Page.words(), x), le.words(p), Gl.le.right(1n, Nt.Page.words(), x, {==}))
 
 # a number that is no more than the words of the first try of a grow
-def leap.le(+a: U32, +b: U32, +d: U32, +f: U32, +n: Nat, h: V.T(Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(8n, U32.to_nat(f)), 8192))), le: V.Le(n, Nat.mul(Nat.mul(8n, U32.to_nat(f)), Nt.Page.words()))) -> V.T(Nt.Nat.fits(n)):
-  +k = Nat.mul(8n, U32.to_nat(f))
-  less.ok(n, Nat.mul(k, Nt.Page.words()), Gl.Pages.words(k), Gl.pages(k, sums.grow(a, b, d, f, h)), le)
+def leap.le(+a: U32, +b: U32, +d: U32, +f: U32, +extra: Nat, +n: Nat, h: V.T(Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192))), le: V.Le(n, Nat.mul(Nat.mul(1n+extra, U32.to_nat(f)), Nt.Page.words()))) -> V.T(Nt.Nat.fits(n)):
+  +k = Nat.mul(1n+extra, U32.to_nat(f))
+  less.ok(n, Nat.mul(k, Nt.Page.words()), Gl.Pages.words(k), Gl.pages(k, sums.grow(a, b, d, f, extra, h)), le)
 
-def leap.ok(y: Rt.Layout, h: V.T(Layout.sums(y))) -> V.T(Nt.Nat.fits(Rt.Layout.leap(y))):
+def leap.ok(y: Rt.Layout, h: V.T(Lm.Layout.sums(y))) -> V.T(Nt.Nat.fits(Rt.Layout.leap(y))):
   match y:
-    case Rt.Layout{+a, +b, _, +d, _, +f, _}:
-      leap.le(a, b, d, f, Nat.mul(8n, U32.to_nat(f)), h, le.words(Nat.mul(8n, U32.to_nat(f))))
+    case Rt.Layout{+a, +b, _, +d, _, +f, _, +extra}:
+      leap.le(a, b, d, f, extra, Nat.mul(1n+extra, U32.to_nat(f)), h, le.words(Nat.mul(1n+extra, U32.to_nat(f))))
 
 def le.same(+n: Nat) -> V.Le(n, n):
   K.le.refl(n)
 
-def leap.words.ok(y: Rt.Layout, h: V.T(Layout.sums(y))) -> V.T(Nt.Nat.fits(Nat.mul(Rt.Layout.leap(y), Nt.Page.words()))):
+def leap.words.ok(y: Rt.Layout, h: V.T(Lm.Layout.sums(y))) -> V.T(Nt.Nat.fits(Nat.mul(Rt.Layout.leap(y), Nt.Page.words()))):
   match y:
-    case Rt.Layout{+a, +b, _, +d, _, +f, _}:
-      +n = Nat.mul(Nat.mul(8n, U32.to_nat(f)), Nt.Page.words())
-      leap.le(a, b, d, f, n, h, le.same(n))
+    case Rt.Layout{+a, +b, _, +d, _, +f, _, +extra}:
+      +n = Nat.mul(Nat.mul(1n+extra, U32.to_nat(f)), Nt.Page.words())
+      leap.le(a, b, d, f, extra, n, h, le.same(n))
 
-def words.ok(y: Rt.Layout, h: V.T(Layout.sums(y))) -> V.T(Nt.Nat.fits(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()))):
+def words.ok(y: Rt.Layout, h: V.T(Lm.Layout.sums(y))) -> V.T(Nt.Nat.fits(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()))):
   match y:
-    case Rt.Layout{+a, +b, _, +d, _, +f, _}:
+    case Rt.Layout{+a, +b, _, +d, _, +f, _, +extra}:
       +x = U32.to_nat(f)
-      leap.le(a, b, d, f, Nat.mul(x, Nt.Page.words()), h, Ln.le.mul(x, Nat.mul(8n, x), Nt.Page.words(), K.le.add(x, Nat.mul(7n, x))))
+      leap.le(a, b, d, f, extra, Nat.mul(x, Nt.Page.words()), h, Ln.le.mul(x, Nat.mul(1n+extra, x), Nt.Page.words(), K.le.add(x, Nat.mul(extra, x))))
 
-def again.ok(+y: Rt.Layout, +h: V.T(Layout.fits(y))) -> V.T(Nt.Nat.fits(Rt.Layout.again(y))):
-  Fit.fits.le(Rt.Layout.again(y), 4294967295, Gl.again.le(y, 4294967295, K.and.r(Layout.sums(y), Gl.Again.test(y, 4294967295), h)))
+def again.ok(+y: Rt.Layout, +h: V.T(Lm.Layout.fits(y))) -> V.T(Nt.Nat.fits(Rt.Layout.again(y))):
+  Fit.fits.le(Rt.Layout.again(y), 4294967295, Gl.again.le(y, 4294967295, K.and.r(Lm.Layout.sums(y), Gl.Again.test(y, 4294967295), h)))
 
 # The functions that hold numbers of the layout
 # ---------------------------------------------
@@ -223,39 +211,39 @@ def fun.strict(d: Nt.Fun, +fs: List<&2, Nt.Fun>, +h: V.T(Fun.lax(d, fs)), g: X.N
       %U.valid.con(f, n, c, fs) : V.T(_)
       V.both(a, Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths())), U.truth(a, K.and.l(a, b, h2)), X.ins.strict(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()), K.and.r(a, b, h2), g))
 
-def ensure.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.ensure(y), F.Prog.funs(y, st, ps))):
+def ensure.ok(+y: Rt.Layout, +h: V.T(Lm.Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.ensure(y), F.Prog.funs(y, st, ps))):
   fun.strict(Rt.Fun.ensure(y), F.Prog.funs(y, st, ps), {==}, (leap.ok(y, h), (grow.ok(y), (words.ok(y, h), (leap.words.ok(y, h), ({==}, Unit{}))))))
 
-def reserve.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.reserve(y), F.Prog.funs(y, st, ps))):
+def reserve.ok(+y: Rt.Layout, +h: V.T(Lm.Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.reserve(y), F.Prog.funs(y, st, ps))):
   fun.strict(Rt.Fun.reserve(y), F.Prog.funs(y, st, ps), {==}, (lim.ok(y, h), (start.ok(y), (lim.ok(y, h), Unit{}))))
 
 def reserve.from.ok(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.reserve.from(y), F.Prog.funs(y, st, ps))):
   fun.strict(Rt.Fun.reserve.from(y), F.Prog.funs(y, st, ps), {==}, (start.ok(y), Unit{}))
 
-def gather.ok(+y: Rt.Layout, +h: V.T(Layout.fits(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.gather(y), F.Prog.funs(y, st, ps))):
-  +a = {old.ok(y, K.and.l(Layout.sums(y), Gl.Again.test(y, 4294967295), h)) : V.T(Nt.Nat.fits(Rt.Layout.old(y)))}
+def gather.ok(+y: Rt.Layout, +h: V.T(Lm.Layout.fits(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.gather(y), F.Prog.funs(y, st, ps))):
+  +a = {old.ok(y, K.and.l(Lm.Layout.sums(y), Gl.Again.test(y, 4294967295), h)) : V.T(Nt.Nat.fits(Rt.Layout.old(y)))}
   fun.strict(Rt.Fun.gather(y), F.Prog.funs(y, st, ps), {==}, (start.ok(y), (start.ok(y), (a, (again.ok(y, h), (a, Unit{}))))))
 
 def make.ok(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.room(y), F.Prog.funs(y, st, ps))):
   fun.strict(Rt.Fun.room(y), F.Prog.funs(y, st, ps), {==}, (room.ok(y), (spare.ok(y), Unit{})))
 
-def major.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.major(y), F.Prog.funs(y, st, ps))):
+def major.ok(+y: Rt.Layout, +h: V.T(Lm.Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.major(y), F.Prog.funs(y, st, ps))):
   fun.strict(Rt.Fun.major(y), F.Prog.funs(y, st, ps), {==}, (slack.ok(y), (old.ok(y, h), (old.ok(y, h), (slack.ok(y), (old.ok(y, h), (slack.ok(y), Unit{})))))))
 
-def tidy.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.tidy(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps))):
+def tidy.ok(+y: Rt.Layout, +h: V.T(Lm.Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.tidy(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps))):
   fun.strict(Rt.Fun.tidy(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps), {==}, ({==}, ({==}, ({==}, ({==}, ({==}, (old.ok(y, h), (old.ok(y, h), ({==}, Unit{})))))))))
 
-def tidy.sweep.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.tidy.sweep(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps))):
+def tidy.sweep.ok(+y: Rt.Layout, +h: V.T(Lm.Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.tidy.sweep(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps))):
   fun.strict(Rt.Fun.tidy.sweep(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps), {==}, ({==}, ({==}, ({==}, (old.ok(y, h), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (old.ok(y, h), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))
 
-def tidy.walk.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.tidy.walk(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps))):
+def tidy.walk.ok(+y: Rt.Layout, +h: V.T(Lm.Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.tidy.walk(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps))):
   fun.strict(Rt.Fun.tidy.walk(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps), {==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (old.ok(y, h), ({==}, ({==}, (old.ok(y, h), (old.ok(y, h), ({==}, ({==}, (old.ok(y, h), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))))))
 
-def alloc.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.alloc(y), F.Prog.funs(y, st, ps))):
+def alloc.ok(+y: Rt.Layout, +h: V.T(Lm.Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.alloc(y), F.Prog.funs(y, st, ps))):
   +a = {old.ok(y, h) : V.T(Nt.Nat.fits(Rt.Layout.old(y)))}
   fun.strict(Rt.Fun.alloc(y), F.Prog.funs(y, st, ps), {==}, (input.ok(y), ({==}, ({==}, ({==}, ({==}, (old.ok(y, h), (old.ok(y, h), ({==}, ({==}, ({==}, (slack.ok(y), (old.ok(y, h), (old.ok(y, h), (slack.ok(y), (small.ok(y, h), (old.ok(y, h), Unit{})))))))))))))))))
 
-def done.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.done(y), F.Prog.funs(y, st, ps))):
+def done.ok(+y: Rt.Layout, +h: V.T(Lm.Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.done(y), F.Prog.funs(y, st, ps))):
   fun.strict(Rt.Fun.done(y), F.Prog.funs(y, st, ps), {==}, (lim.ok(y, h), (spare.ok(y), ({==}, ({==}, (lim.ok(y, h), (spare.ok(y), ({==}, ({==}, Unit{})))))))))
 
 # The start of a turn
@@ -291,9 +279,9 @@ def funs.valid(ds: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, h: Funs.ok(ds, fs)) 
       U.all.con(d, rest, fs, a, funs.valid(rest, fs, b))
 
 # in the order of their numbers
-def rt.ok(+y: Rt.Layout, +h: V.T(Layout.fits(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, named: F.Named(st, ps), start: Start(st, ps)) ->
+def rt.ok(+y: Rt.Layout, +h: V.T(Lm.Layout.fits(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, named: F.Named(st, ps), start: Start(st, ps)) ->
   Funs.ok(Rt.Runtime.funs.of(y), F.Prog.funs(y, st, ps)):
-  +s = {K.and.l(Layout.sums(y), Gl.Again.test(y, 4294967295), h) : V.T(Layout.sums(y))}
+  +s = {K.and.l(Lm.Layout.sums(y), Gl.Again.test(y, 4294967295), h) : V.T(Lm.Layout.sums(y))}
   (done.ok(y, s, st, ps), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (ensure.ok(y, s, st, ps), ({==}, ({==}, ({==}, ({==},
     (reserve.ok(y, s, st, ps), (reserve.from.ok(y, st, ps), (gather.ok(y, h, st, ps), (make.ok(y, st, ps), (major.ok(y, s, st, ps), ({==}, ({==},
     ({==}, ({==}, ({==}, (alloc.ok(y, s, st, ps), ({==}, ({==}, (turn.ok(y, st, ps, named, start), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},

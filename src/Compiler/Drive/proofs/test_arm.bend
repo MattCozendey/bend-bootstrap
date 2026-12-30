@@ -5,6 +5,7 @@
 # of its fields.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
@@ -170,8 +171,8 @@ def arm.act(a: Fl.Atom, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>,
       arm.way(y, Dr.Code.is_stuck(m1), c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, Dr.Ent{at, Dr.Node.norm{Fl.Atom.loc{j0}}, so, up}, ke, {==}, g, j0, p, k, l, few, h1, m1, kk, ny)
 
 # ask the normal form at the atom a, which the entry of the name i knows
-def arm.ok(+a: Fl.Atom, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +at: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +ke: R.EntOk(Dr.Ent{at, Dr.Node.norm{a}, so, up}, x, i, env, r, v), +g: R.Is(D.Rho.at(r, i), v), +k: List<&2, Word(8n)>, +l: Nat, +few: R.True(Nat.is_lt(l, 16n)),
+def arm.ok(~limits: Cfg.Limits, +a: Fl.Atom, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +at: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +ke: R.EntOk(Dr.Ent{at, Dr.Node.norm{a}, so, up}, x, i, env, r, v), +g: R.Is(D.Rho.at(r, i), v), +k: List<&2, Word(8n)>, +l: Nat, +few: R.True(Nat.is_lt(l, 16n)),
   +h1: Cd.Code, +m1: Cd.Code, +kk: Kn.Casing(x, n, v, k, l, h1, m1, xs, gs)) ->
-  R.Act.is(Dr.St.emit(Sp.at(c, e, fs, t, o), u => Dr.Act.test(Dr.Fork.arm{a, k, l}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, a, i, Dr.Ent{at, Dr.Node.norm{a}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1)), x, env):
-  Ac.emit.ok(Sp.at(c, e, fs, t, o), u => Dr.Act.test(Dr.Fork.arm{a, k, l}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, a, i, Dr.Ent{at, Dr.Node.norm{a}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1), x, env, Pl.right(c, e, fs, t, o, x, env, r, n, xs, gs, sp),
+  R.Act.is(Dr.St.emit(~limits, Sp.at(c, e, fs, t, o), u => Dr.Act.test(Dr.Fork.arm{a, k, l}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, a, i, Dr.Ent{at, Dr.Node.norm{a}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1)), x, env):
+  Ac.emit.ok(~limits, Sp.at(c, e, fs, t, o), u => Dr.Act.test(Dr.Fork.arm{a, k, l}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, a, i, Dr.Ent{at, Dr.Node.norm{a}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1), x, env, Pl.right(c, e, fs, t, o, x, env, r, n, xs, gs, sp),
     arm.act(a, c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, at, so, up, ke, g, k, l, few, h1, m1, kk, En.ent.known(Dr.Ent{at, Dr.Node.norm{a}, so, up}, x, i, env, r, v, ke)))

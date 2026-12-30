@@ -2,6 +2,7 @@
 # ======================================
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Naive/impl.bend as Nv
@@ -24,7 +25,7 @@ def Obj.weight(o: Ob.Obj) -> Pla.Weight:
       Pla.Weight{n, size, Table.size(ls)}
 
 def Plain.weight(s: Nt.Side, sg: Nm.Trie<Nv.Sig>, ns: Nm.Trie<Fc.Info>, d: Bk.Def) -> Pla.Weight:
-  Obj.weight(Ob.Obj.of(Sl.Home.funs(Pla.Plain.blocks(s, sg, ns, d))))
+  Obj.weight(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), Pla.Plain.blocks(s, sg, ns, d))))
 
 # that of the three objects of d
 def Def.weight(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) -> Pla.Weight:
@@ -45,7 +46,7 @@ def Obj.load(o: Ob.Obj) -> Nat:
       Bodies.load(bs)
 
 def Plain.load(s: Nt.Side, sg: Nm.Trie<Nv.Sig>, ns: Nm.Trie<Fc.Info>, d: Bk.Def) -> Nat:
-  Obj.load(Ob.Obj.of(Sl.Home.funs(Pla.Plain.blocks(s, sg, ns, d))))
+  Obj.load(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), Pla.Plain.blocks(s, sg, ns, d))))
 
 # that of the three objects of d
 def Def.load(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) -> Nat:

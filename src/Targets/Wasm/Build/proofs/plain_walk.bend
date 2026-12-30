@@ -6,6 +6,7 @@
 # Z gives a number for a def and its object: these are templates, Z is a def.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Book/impl.bend as Bk
 import ../../../../Shared/proofs/kit.bend as K
@@ -44,9 +45,9 @@ def Key() -> Data:
 def Tab(s: Nt.Side, +all: List<&2, Bk.Def>, +k: Key(), +v: Bk.Term) -> Nm.Trie<Fc.Info>:
   match s:
     case Nt.Side.tree{}:
-      A.Known.infos(None{}, T.Names.at(k, v), all)
+      A.Known.infos(~Tune.limits(), None{}, T.Names.at(k, v), all)
     case _:
-      A.Known.infos(T.Own.at(all, k, v), T.Names.at(k, v), all)
+      A.Known.infos(~Tune.limits(), T.Own.at(~Tune.limits(), all, k, v), T.Names.at(k, v), all)
 
 def Blocks(+all: List<&2, Bk.Def>, +s: Nt.Side, d: Bk.Def) -> List<&2, Fl.Block>:
   match d:
@@ -54,7 +55,7 @@ def Blocks(+all: List<&2, Bk.Def>, +s: Nt.Side, d: Bk.Def) -> List<&2, Fl.Block>
       Wp.Blocks(Bw.Book.found(all), s, Nv.Sigs.of(all), Tab(s, all, k, v), Cf.core(k, v))
 
 def Obj(+all: List<&2, Bk.Def>, +s: Nt.Side, d: Bk.Def) -> Ob.Obj:
-  Ob.Obj.of(Sl.Home.funs(Blocks(all, s, d)))
+  Ob.Obj.of(Sl.Home.funs(~Tune.limits(), Blocks(all, s, d)))
 
 # Sums
 # ----

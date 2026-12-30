@@ -9,6 +9,7 @@
 # reads are of Q1 (./whole_q1.bend); a session or an Efq main ends at no bytes (./whole_session.bend).
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Program/impl.bend as Pg
@@ -180,10 +181,10 @@ def found.ends(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +v: Cd.Val, +o: Li
       found.at(ds, i, v, o, m1, u, e, t, b, fo)
 
 # FACT (O3b): when our solver finds ds and its halts hold pairs of Q1 (F.Book.is_whole), the value v at the end of its run gives the bytes o just when its whole does
-def found.bytes(+m: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +n: Nat, +v: Cd.Val, +o: List<&2, Word(8n)>,
-  fd: {Bd.Known.found(Bd.Known.of(m, ds)) == True{} : Bool},
+def found.bytes(~limits: Cfg.Limits, +m: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +n: Nat, +v: Cd.Val, +o: List<&2, Word(8n)>,
+  fd: {Bd.Known.found(Bd.Known.of(~limits, m, ds)) == True{} : Bool},
   hw: {F.Book.is_whole(ds) == True{} : Bool},
   h: {Sp.Book.run(n, ds, i) == Cd.Step.done{v} : Cd.Step},
   b: {Sp.Val.bytes(W.Val.all(v)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) ->
   {Sp.Val.bytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
-  found.ends(ds, i, v, o, b, Wa.found.of(m, ds, fd, hw), Wn.naive.ends(ds, i, n, v, h))
+  found.ends(ds, i, v, o, b, Wa.found.of(~limits, m, ds, fd, hw), Wn.naive.ends(ds, i, n, v, h))

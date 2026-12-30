@@ -5,6 +5,8 @@
 # Here are the four laws of src/Targets/Spirv/spec.bend for every n.
 
 import Base
+import ./layout_proof.bend as Lyt
+import ../tuning.bend as Tune
 import ../../../Shared/proofs/max.bend as Mx
 import ../../shared/outcome.bend as Oc
 import ../../../Book/impl.bend as Bk
@@ -358,19 +360,19 @@ def right.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: 
     case False{} r0:
       +f => +i => +rs => +d => +tr => h =>
         Bu.case.big(w => Mo.Right(w, r0), n, r0,
-          Mo.status.right(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{}), r0),
+          Mo.status.right(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(False{})), Spb.program.status(False{}), r0),
           f, i, rs, d, tr, h)
     case True{} None{}:
       +f => +i => +rs => +d => +tr => h =>
         Bu.case.none(w => Mo.Right(w, None{}), n,
-          Mo.status.right(True{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(True{})), Spb.program.status(True{}), None{}),
+          Mo.status.right(True{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(True{})), Spb.program.status(True{}), None{}),
           f, i, rs, d, tr, h)
     case True{} Some{+ds}:
       +s = Sbu.small(p, ds, g, e)
       +f => +i => +rs => +d => +tr => h =>
         Bu.case.book(w => Mo.Right(w, Some{ds}), n, ds,
-          m => hs => hok => most => w => made => lim => Mo.right.prog(m, ds, hs, hok, Sbu.ok(m, ds, hs, hok, s), most, w, made),
-          no => Mo.status.right(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{}), Some{ds}),
+          m => hs => hok => most => w => made => lim => Mo.right.prog(m, ds, hs, hok, Sbu.ok(~Tune.limits(), m, ds, hs, hok, s), most, w, made),
+          no => Mo.status.right(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(False{})), Spb.program.status(False{}), Some{ds}),
           f, i, rs, d, tr, h)
 
 # A book of 2^26 bytes, or without a program
@@ -395,11 +397,11 @@ def holds.many(-w: Mo.Bytes(), +p: Mo.Bytes(), r: Maybe<List<&2, Bk.Def>>, many:
     case Some{+ds}:
       holds.large(w, ds, big.size(p, ds, g, many))
 
-def quick.size(+ds: List<&2, Bk.Def>, no: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == None{} : Maybe<&2, List<&2, Word(8n)>>},
+def quick.size(+ds: List<&2, Bk.Def>, no: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Sb.Locals.most()) == None{} : Maybe<&2, List<&2, Word(8n)>>},
   few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(4186111)) == True{} : Bool}) -> Empty:
-  Sbu.none.there(Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()), no, Spb.program.plain(ds, few))
+  Sbu.none.there(Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Sb.Locals.most()), no, Spb.program.plain(ds, few))
 
-def holds.quick(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, no: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == None{} : Maybe<&2, List<&2, Word(8n)>>}) -> Mo.Holds(w, Some{ds}):
+def holds.quick(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, no: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Sb.Locals.most()) == None{} : Maybe<&2, List<&2, Word(8n)>>}) -> Mo.Holds(w, Some{ds}):
   Sbu.quick.of(Mo.Holds(w, Some{ds}), Pg.Form.size.defs(ds), U32.to_nat(4186111), Ar.total(Pg.Form.size.defs(ds), U32.to_nat(4186111)), quick.size(ds, no), h => holds.large(w, ds, h))
 
 def frames.fit.few(+c: Rp.Source, +ds: List<&2, Bk.Def>, +most: U32, +w: Mo.Bytes(),
@@ -417,30 +419,30 @@ def frames.fit.few(+c: Rp.Source, +ds: List<&2, Bk.Def>, +most: U32, +w: Mo.Byte
 def frames.fit.plain.go(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>,
   ez: {n == 0n : Nat}, +m: Word(64n), +l: Nat,
   big: {Nat.is_le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), l)), 16777216n), Nat.mul(960n, Pg.Form.size.defs(ds))), Nat.mul(65536n, Ls.Pages(m))) == True{} : Bool}) ->
-  @+hok: Pr.Homes.are_ok(n, ds, hs) ->
-  {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Ss.Prog.source(Pr.Book.prog(n, ds, hs))), 8n)))), Ls.Pages(m)) == True{} : Bool}:
+  @+hok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs) ->
+  {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs))), 8n)))), Ls.Pages(m)) == True{} : Bool}:
   %Equal.sym(Nat, n, 0n, ez) :
-    @+hok: Pr.Homes.are_ok(_, ds, hs) ->
-    {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Ss.Prog.source(Pr.Book.prog(_, ds, hs))), 8n)))), Ls.Pages(m)) == True{} : Bool}
+    @+hok: Pr.Homes.are_ok(~Tune.limits(), _, ds, hs) ->
+    {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), _, ds, hs))), 8n)))), Ls.Pages(m)) == True{} : Bool}
   +hok => Spb.program.plain.frames(ds, hs, hok, l, m, big)
 
-def frames.fit.plain(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs),
+def frames.fit.plain(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs),
   ez: {n == 0n : Nat}, +m: Word(64n), +l: Nat,
   big: {Nat.is_le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), l)), 16777216n), Nat.mul(960n, Pg.Form.size.defs(ds))), Nat.mul(65536n, Ls.Pages(m))) == True{} : Bool}) ->
-  {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Ss.Prog.source(Pr.Book.prog(n, ds, hs))), 8n)))), Ls.Pages(m)) == True{} : Bool}:
+  {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs))), 8n)))), Ls.Pages(m)) == True{} : Bool}:
   frames.fit.plain.go(n, ds, hs, ez, m, l, big, hs.ok)
 
 # Frames fit for both cases of Book.build (Locals.few or plain n == 0)
-def frames.fit.case(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs),
+def frames.fit.case(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs),
   +most: U32, +w: Mo.Bytes(),
-  +made: {Ls.Source.bytes(Ss.Prog.source(Pr.Book.prog(n, ds, hs)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
+  +made: {Ls.Source.bytes(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
   lim: {most == Sb.Locals.few() : U32} | {n == 0n : Nat},
   +m: Word(64n), +l: Nat,
   big: {Nat.is_le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), l)), 16777216n), Nat.mul(960n, Pg.Form.size.defs(ds))), Nat.mul(65536n, Ls.Pages(m))) == True{} : Bool}) ->
-  {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Ss.Prog.source(Pr.Book.prog(n, ds, hs))), 8n)))), Ls.Pages(m)) == True{} : Bool}:
+  {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs))), 8n)))), Ls.Pages(m)) == True{} : Bool}:
   match lim:
     case Inl{efew}:
-      frames.fit.few(Ss.Prog.source(Pr.Book.prog(n, ds, hs)), ds, most, w, made, efew, m, l, big)
+      frames.fit.few(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), ds, most, w, made, efew, m, l, big)
     case Inr{ez}:
       frames.fit.plain(n, ds, hs, hs.ok, ez, m, l, big)
 
@@ -457,17 +459,17 @@ def fine.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {
     case False{} r0:
       +i => +rs => +ns => +tr => +m => +k => h =>
         Bu.case.big(w => Mo.Fine(w, r0), n, r0,
-          Mo.status.fine(Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{}), r0),
+          Mo.status.fine(Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(False{})), Spb.program.status(False{}), r0),
           i, rs, ns, tr, m, k, h)
     case True{} None{}:
       +i => +rs => +ns => +tr => +m => +k => h =>
-        Bu.case.none(w => Mo.Fine(w, None{}), n, fine.none(Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(True{}))), i, rs, ns, tr, m, k, h)
+        Bu.case.none(w => Mo.Fine(w, None{}), n, fine.none(Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(True{}))), i, rs, ns, tr, m, k, h)
     case True{} Some{+ds}:
       +s = Sbu.small(p, ds, g, e)
       +i => +rs => +ns => +tr => +m => +k => h =>
         Bu.case.book(w => Mo.Fine(w, Some{ds}), n, ds,
-          m0 => hs => hok => most => w => made => lim => Mo.fine.prog(m0, ds, hs, hok, Sbu.ok(m0, ds, hs, hok, s), most, w, made),
-          no => Mo.status.fine(Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{}), Some{ds}),
+          m0 => hs => hok => most => w => made => lim => Mo.fine.prog(m0, ds, hs, hok, Sbu.ok(~Tune.limits(), m0, ds, hs, hok, s), most, w, made),
+          no => Mo.status.fine(Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(False{})), Spb.program.status(False{}), Some{ds}),
           i, rs, ns, tr, m, k, h)
 
 def holds.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {Bd.Bytes.are_few(p, 0) == few : Bool}, g: {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>}) ->
@@ -482,21 +484,21 @@ def holds.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: 
       +i => +rs => +ns => +tr => +m => +k => h => +big =>
         Bu.case.book(w => Mo.Holds(w, Some{ds}), n, ds,
           m0 => hs => hok => most => w => made => lim =>
-            Mo.holds.prog(m0, ds, hs, hok, Sbu.ok(m0, ds, hs, hok, s), most, w, made,
+            Mo.holds.prog(m0, ds, hs, hok, Sbu.ok(~Tune.limits(), m0, ds, hs, hok, s), most, w, made,
               m1 => l1 => b1 => frames.fit.case(m0, ds, hs, hok, most, w, made, lim, m1, l1, b1)),
-          no => holds.quick(Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), ds, no),
+          no => holds.quick(Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(False{})), ds, no),
           i, rs, ns, tr, m, k, h, big)
 
 def inside.prog.of(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +most: U32, +w: Mo.Bytes(),
-  +made: {Ls.Source.bytes(Ss.Prog.source(p), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
+  +made: {Ls.Source.bytes(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
   safe: @+i: Mo.Bytes() -> @+rs: List<&2, Mo.Bytes()> -> Fs.Safe(p, i, rs)) -> Mo.Inside(w):
-  Mo.inside.of(Ss.Prog.source(p), most, w, made, Smo.valid(p, ok),
-    i => rs => m => f0 => oks => Ss.a_run_is_never_wrong(p, ok, i, rs, safe(i, rs), f0, Ls.Pages(m), Mo.pages.fit(m), oks))
+  Mo.inside.of(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), most, w, made, Smo.valid(~Lyt.memory, ~Tune.limits(), p, ok),
+    i => rs => m => f0 => oks => Ss.a_run_is_never_wrong(~Lyt.memory, ~Tune.limits(), p, ok, i, rs, safe(i, rs), f0, Ls.Pages(m), Mo.pages.fit(m), oks))
 
-def inside.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs),
-  +ok: {Fs.Prog.is_ok(Pr.Book.prog(n, ds, hs)) == True{} : Bool}, +most: U32, +w: Mo.Bytes(),
-  +made: {Ls.Source.bytes(Ss.Prog.source(Pr.Book.prog(n, ds, hs)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Mo.Inside(w):
-  inside.prog.of(Pr.Book.prog(n, ds, hs), ok, most, w, made, i => rs => Pr.prog.safe(n, ds, hs, hs.ok, i, rs))
+def inside.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs),
+  +ok: {Fs.Prog.is_ok(Pr.Book.prog(~Tune.limits(), n, ds, hs)) == True{} : Bool}, +most: U32, +w: Mo.Bytes(),
+  +made: {Ls.Source.bytes(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Mo.Inside(w):
+  inside.prog.of(Pr.Book.prog(~Tune.limits(), n, ds, hs), ok, most, w, made, i => rs => Pr.prog.safe(~Tune.limits(), n, ds, hs, hs.ok, i, rs))
 
 def inside.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {Bd.Bytes.are_few(p, 0) == few : Bool}, g: {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>}) ->
   Mo.Inside(Sb.Bytes.build.of(Lk.Box{}, Bd.Own{}, few, n, r)):
@@ -504,19 +506,19 @@ def inside.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e:
     case False{} r0:
       +f => +i => +rs => +d =>
         Bu.case.big(w => Mo.Inside(w), n, r0,
-          Mo.status.inside(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{})),
+          Mo.status.inside(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(False{})), Spb.program.status(False{})),
           f, i, rs, d)
     case True{} None{}:
       +f => +i => +rs => +d =>
         Bu.case.none(w => Mo.Inside(w), n,
-          Mo.status.inside(True{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(True{})), Spb.program.status(True{})),
+          Mo.status.inside(True{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(True{})), Spb.program.status(True{})),
           f, i, rs, d)
     case True{} Some{+ds}:
       +s = Sbu.small(p, ds, g, e)
       +f => +i => +rs => +d =>
         Bu.case.book(w => Mo.Inside(w), n, ds,
-          m0 => hs => hok => most => w => made => lim => inside.prog(m0, ds, hs, hok, Sbu.ok(m0, ds, hs, hok, s), most, w, made),
-          no => Mo.status.inside(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{})),
+          m0 => hs => hok => most => w => made => lim => inside.prog(m0, ds, hs, hok, Sbu.ok(~Tune.limits(), m0, ds, hs, hok, s), most, w, made),
+          no => Mo.status.inside(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(False{})), Spb.program.status(False{})),
           f, i, rs, d)
 
 # The law

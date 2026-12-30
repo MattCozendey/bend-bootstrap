@@ -6,6 +6,7 @@
 # status word identities, book node/size bounds, and session-gives helpers.
 
 import Base
+import ../../../Compiler/shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../../Session/impl.bend as Sn
 import ../../../Shared/proofs/kit.bend as Wk
@@ -54,32 +55,32 @@ def ladder(-P: List<&2, Word(8n)> -> Type, -A: Type, a: A, +m1: Maybe<&2, List<&
 # Build forms and runtime identity
 # --------------------------------
 
-def form.read(~O: Data, ~R: Data, ~own: O -> R,
+def form.read(~limits: Cfg.Limits, ~O: Data, ~R: Data, ~own: O -> R,
   ~fast: R -> Names.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~plain: R -> Names.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
   +o: O, +few: Bool, +n: Nat, +p: Bytes()) ->
-  {Tb.Bytes.build.of(~O, ~R, ~own, ~fast, ~plain, ~status, o, few, n, Bk.Book.read(p)) ==
-   Tb.Bytes.build.read(~O, ~R, ~own, ~fast, ~plain, ~status, o, few, n, p) : Bytes()}:
+  {Tb.Bytes.build.of(~limits, ~O, ~R, ~own, ~fast, ~plain, ~status, o, few, n, Bk.Book.read(p)) ==
+   Tb.Bytes.build.read(~limits, ~O, ~R, ~own, ~fast, ~plain, ~status, o, few, n, p) : Bytes()}:
   match few:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def form.known(+n: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.of.in(n, ds, Bd.Defs.of(ds)) == Bd.Known.of(n, ds) : Bd.Known}:
+def form.known(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.of.in(~limits, n, ds, Bd.Defs.of(ds)) == Bd.Known.of(~limits, n, ds) : Bd.Known}:
   {==}
 
-def form.plain(+n: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.plain(Bd.Known.of(n, ds)) == Bd.Known.of(0n, ds) : Bd.Known}:
+def form.plain(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.plain(Bd.Known.of(~limits, n, ds)) == Bd.Known.of(~limits, 0n, ds) : Bd.Known}:
   {==}
 
 # The runtime functions are compared one by one, where Bend finds that they are written alike;
 # it would evaluate them all else.
-def own.same() -> So.Same(Rt.Runtime.funs(), Bd.Own.funs(Bd.Own{})):
+def own.same(~memory: Rt.Layout) -> So.Same(Rt.Runtime.funs(~memory), Bd.Own.funs(~memory, Bd.Own{})):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 
-def own.is() -> {Rt.Runtime.funs() == Bd.Own.funs(Bd.Own{}) : List<&2, Nt.Fun>}:
-  So.same.eq(Rt.Runtime.funs(), Bd.Own.funs(Bd.Own{}), own.same())
+def own.is(~memory: Rt.Layout) -> {Rt.Runtime.funs(~memory) == Bd.Own.funs(~memory, Bd.Own{}) : List<&2, Nt.Fun>}:
+  So.same.eq(Rt.Runtime.funs(~memory), Bd.Own.funs(~memory, Bd.Own{}), own.same(~memory))
 
 def status.big() -> {Ss.Status.word(False{}) == Nt.Status.memory() : Nt.Wd}:
   {==}
@@ -133,8 +134,8 @@ def twice() -> {Nat.add(U32.to_nat(33554432), U32.to_nat(33554432)) == U32.to_na
 def small(+p: Bytes(), +ds: List<&2, Bk.Def>, read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}) -> {Nat.is_lt(Pr.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}:
   half.lt(Pr.Book.nodes(ds), List.length(&2, Word(8n), p), U32.to_nat(33554432), U32.to_nat(67108864), Rd.book.nodes(p, ds, read), Rd.few.yes(p, few), twice())
 
-def ok(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(n, ds, hs), +small: {Nat.is_lt(Pr.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}) -> {Fs.Prog.is_ok(Pr.Book.prog(n, ds, hs)) == True{} : Bool}:
-  Pr.prog.is_ok(n, ds, small, hs, hs.ok)
+def ok(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~limits, n, ds, hs), +small: {Nat.is_lt(Pr.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}) -> {Fs.Prog.is_ok(Pr.Book.prog(~limits, n, ds, hs)) == True{} : Bool}:
+  Pr.prog.is_ok(~limits, n, ds, small, hs, hs.ok)
 
 # bytes that are no book give nothing
 def gives.none(-X: Type, ns: List<&2, Nat>, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, h: {Sn.Session.gives.of(None{}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> X:

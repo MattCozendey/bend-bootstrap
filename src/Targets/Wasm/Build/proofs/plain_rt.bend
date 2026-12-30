@@ -5,6 +5,7 @@
 # have fewer than 2^16 bytes. The start of a program depends on the kind of main only.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Book/impl.bend as Bk
 import ../../../../Program/impl.bend as Pg
 import ../../../../Shared/proofs/kit.bend as K
@@ -90,7 +91,7 @@ def both(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>, +h: {St.Few(fs) == True
 
 # the functions that start a program, for what is known of main (g), and the two exports
 def Start.of(+ns: Nm.Trie<Fc.Info>, +g: Maybe<&2, Nv.Sig>) -> List<&2, Em.Body>:
-  List.append(&2, Em.Body, Oj.Funs.put(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Fs.Start.code(g)))), Ws.Ends())
+  List.append(&2, Em.Body, Oj.Funs.put(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Fs.Start.code(g)))), Ws.Ends())
 
 def start.little(+ns: Nm.Trie<Fc.Info>, g: Maybe<&2, Nv.Sig>) -> {Little(Start.of(ns, g)) == True{} : Bool}:
   match g:
@@ -104,8 +105,8 @@ def start.little(+ns: Nm.Trie<Fc.Info>, g: Maybe<&2, Nv.Sig>) -> {Little(Start.o
 # The runtime
 # -----------
 
-def runtime.small() -> {St.Small(Sm.Funs.most(Oj.Funs.put(Rt.Runtime.funs()))) == True{} : Bool}:
-  St.few.small(Oj.Funs.put(Rt.Runtime.funs()), St.runtime.few())
+def runtime.small() -> {St.Small(Sm.Funs.most(Oj.Funs.put(Rt.Runtime.funs(~Tune.layout())))) == True{} : Bool}:
+  St.few.small(Oj.Funs.put(Rt.Runtime.funs(~Tune.layout())), St.runtime.few())
 
 # One by one
 # ----------

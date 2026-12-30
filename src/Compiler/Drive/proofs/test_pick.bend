@@ -5,6 +5,7 @@
 # again, and each way knows the value.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -145,8 +146,8 @@ def pick.known(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.T
           as => e2 => two.stored(a, b0, t, x, env, r, Pl.Spot.tab(c, e, fs, t, o, x, env, r, n, xs, gs, sp), y1, z1, ea, eb, K.and.l(Dr.Syms.are_nums([a, b0], t), Dr.Tab.is_short(t), nn), as, e2)))
 
 # look into the value v, which is one of y and z, and Data
-def pick.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), +at: Maybe<&2, Fl.Atom>, +a: Dr.Sym, +b0: Dr.Sym, +rl: Nt.Rel, +y: Dr.Sym, +z: Dr.Sym, +up: Maybe<&2, Nat>, +ke: R.EntOk(Dr.Ent{at, Dr.Node.pick{rl, a, b0, y, z}, Dr.Sort.data{}, up}, x, i, env, r, v), +m1: Cd.Code) ->
-  R.Act.is(Dr.St.emit(Sp.at(c, e, fs, t, o), u => Dr.St.build.num([a, b0], Sp.at(c, e, fs, t, o), w => Dr.St.case.pick.got(Dr.Tab.atoms(t, [a, b0]), rl, y, z, Sp.at(c, e, fs, t, o), i, Dr.Ent{at, Dr.Node.pick{rl, a, b0, y, z}, Dr.Sort.data{}, up}, m1))), x, env):
-  Ac.emit.ok(Sp.at(c, e, fs, t, o), u => Dr.St.build.num([a, b0], Sp.at(c, e, fs, t, o), w => Dr.St.case.pick.got(Dr.Tab.atoms(t, [a, b0]), rl, y, z, Sp.at(c, e, fs, t, o), i, Dr.Ent{at, Dr.Node.pick{rl, a, b0, y, z}, Dr.Sort.data{}, up}, m1)), x, env, Pl.right(c, e, fs, t, o, x, env, r, n, xs, gs, sp),
+def pick.ok(~limits: Cfg.Limits, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), +at: Maybe<&2, Fl.Atom>, +a: Dr.Sym, +b0: Dr.Sym, +rl: Nt.Rel, +y: Dr.Sym, +z: Dr.Sym, +up: Maybe<&2, Nat>, +ke: R.EntOk(Dr.Ent{at, Dr.Node.pick{rl, a, b0, y, z}, Dr.Sort.data{}, up}, x, i, env, r, v), +m1: Cd.Code) ->
+  R.Act.is(Dr.St.emit(~limits, Sp.at(c, e, fs, t, o), u => Dr.St.build.num([a, b0], Sp.at(c, e, fs, t, o), w => Dr.St.case.pick.got(Dr.Tab.atoms(t, [a, b0]), rl, y, z, Sp.at(c, e, fs, t, o), i, Dr.Ent{at, Dr.Node.pick{rl, a, b0, y, z}, Dr.Sort.data{}, up}, m1))), x, env):
+  Ac.emit.ok(~limits, Sp.at(c, e, fs, t, o), u => Dr.St.build.num([a, b0], Sp.at(c, e, fs, t, o), w => Dr.St.case.pick.got(Dr.Tab.atoms(t, [a, b0]), rl, y, z, Sp.at(c, e, fs, t, o), i, Dr.Ent{at, Dr.Node.pick{rl, a, b0, y, z}, Dr.Sort.data{}, up}, m1)), x, env, Pl.right(c, e, fs, t, o, x, env, r, n, xs, gs, sp),
     pick.known(c, e, fs, t, o, x, env, r, n, xs, gs, sp, a, b0, rl, i, v, g, Dr.Ent{at, Dr.Node.pick{rl, a, b0, y, z}, Dr.Sort.data{}, up}, ke, En.ent.sorted(Dr.Ent{at, Dr.Node.pick{rl, a, b0, y, z}, Dr.Sort.data{}, up}, x, i, env, r, v, ke), y, z, m1,
       En.ent.known(Dr.Ent{at, Dr.Node.pick{rl, a, b0, y, z}, Dr.Sort.data{}, up}, x, i, env, r, v, ke)))
