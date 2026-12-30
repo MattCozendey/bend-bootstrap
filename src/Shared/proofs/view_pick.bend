@@ -122,9 +122,12 @@ def nat.sees(k: Nat, -R: Type, -d: Nat -> R) -> Nat -> R -> Type:
     case 0n: cases(Nat -> R -> Type, \{Zero: Mark(R, d(0n)); \{Succ: +p => Mark(R, d(1n+p)); \{}}})
     case 1n+k1: cases(Nat -> R -> Type, \{Zero: Mark(R, d(0n)); \{Succ: +p => nat.sees(k1, R, x => d(1n+x))(p); \{}}})
 
+def nat.Masked(k: Nat, -R: Type, -f: Nat -> R, -d: Nat -> R) -> Type:
+  {nat.sees(k, R, nat.mask_f(k, R, f, d)) == nat.sees(k, R, nat.def_f(k, R, d)) : Nat -> R -> Type}
+
 def nat.at.f(k: Nat, -R: Type, n: Nat, -f: Nat -> R, -d: Nat -> R, -G: Nat -> R -> Type,
   hd: @+m: Nat -> G(m, d(m)),
-  e: {nat.sees(k, R, nat.mask_f(k, R, f, d)) == nat.sees(k, R, nat.def_f(k, R, d)) : Nat -> R -> Type},
+  e: nat.Masked(k, R, f, d),
   h: G(k, f(k))) -> G(n, f(n)):
   match k n:
     case 0n 0n: h

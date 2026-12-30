@@ -48,8 +48,8 @@ def TrapFn() -> Nat -> PlainFn():
 
 def nat.k2(k0: Nat, k1: Nat, n: Nat, -f: Nat -> PlainFn(), -d: Nat -> PlainFn(), -s: Ex.Wasm.Store, -b: List<&2, Bool>,
   hd: @+m: Nat -> Keeps(d(m), s, b),
-  e1: {Vp.nat.sees(k0, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, Vp.nat.mask_f(k0, PlainFn(), f, d))) == Vp.nat.sees(k0, PlainFn(), Vp.nat.def_f(k0, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d))) : Nat -> PlainFn() -> Type},
-  e2: {Vp.nat.sees(k1, PlainFn(), Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d)) == Vp.nat.sees(k1, PlainFn(), Vp.nat.def_f(k1, PlainFn(), d)) : Nat -> PlainFn() -> Type},
+  e1: Vp.nat.Masked(k0, PlainFn(), f, Vp.nat.mask_f(k0, PlainFn(), f, d)),
+  e2: Vp.nat.Masked(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d),
   h0: Keeps(f(k0), s, b),
   h1: Keeps(Vp.nat.mask_f(k0, PlainFn(), f, d)(k1), s, b)) -> Keeps(f(n), s, b):
   Vp.nat.at.f(k0, PlainFn(), n, f, Vp.nat.mask_f(k0, PlainFn(), f, d), _ => g => Keeps(g, s, b),
@@ -58,9 +58,9 @@ def nat.k2(k0: Nat, k1: Nat, n: Nat, -f: Nat -> PlainFn(), -d: Nat -> PlainFn(),
 
 def nat.k3(k0: Nat, k1: Nat, k2: Nat, n: Nat, -f: Nat -> PlainFn(), -d: Nat -> PlainFn(), -s: Ex.Wasm.Store, -b: List<&2, Bool>,
   hd: @+m: Nat -> Keeps(d(m), s, b),
-  e1: {Vp.nat.sees(k0, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, Vp.nat.mask_f(k0, PlainFn(), f, d))) == Vp.nat.sees(k0, PlainFn(), Vp.nat.def_f(k0, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d))) : Nat -> PlainFn() -> Type},
-  e2: {Vp.nat.sees(k1, PlainFn(), Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d))) == Vp.nat.sees(k1, PlainFn(), Vp.nat.def_f(k1, PlainFn(), Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d))) : Nat -> PlainFn() -> Type},
-  e3: {Vp.nat.sees(k2, PlainFn(), Vp.nat.mask_f(k2, PlainFn(), Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d), d)) == Vp.nat.sees(k2, PlainFn(), Vp.nat.def_f(k2, PlainFn(), d)) : Nat -> PlainFn() -> Type},
+  e1: Vp.nat.Masked(k0, PlainFn(), f, Vp.nat.mask_f(k0, PlainFn(), f, d)),
+  e2: Vp.nat.Masked(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d)),
+  e3: Vp.nat.Masked(k2, PlainFn(), Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d), d),
   h0: Keeps(f(k0), s, b),
   h1: Keeps(Vp.nat.mask_f(k0, PlainFn(), f, d)(k1), s, b),
   h2: Keeps(Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d)(k2), s, b)) -> Keeps(f(n), s, b):

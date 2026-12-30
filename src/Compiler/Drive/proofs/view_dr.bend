@@ -113,6 +113,14 @@ def node.at(+idx: Nat, nd: Dr.Node, -pr: Dr.Node -> Bool, -G: Dr.Node -> Type,
 # Single-hit predicate dispatch on Dr.Body (5 constructors)
 # 0:fun 1:pap 2:args 3:frs 4:go
 
+def body.sees(-pr: Dr.Body -> Bool) -> Dr.Body -> Bool -> Type:
+  P.cases(Dr.Body -> Bool -> Type,
+  \{Dr.Body.fun: f => vs => P.Mark(Bool, pr(Dr.Body.fun{f, vs}));
+  \{Dr.Body.pap: k => d => p => P.Mark(Bool, pr(Dr.Body.pap{k, d, p}));
+  \{Dr.Body.args: k => p => P.Mark(Bool, pr(Dr.Body.args{k, p}));
+  \{Dr.Body.frs: fs => P.Mark(Bool, pr(Dr.Body.frs{fs}));
+  \{Dr.Body.go: c => e => fs => n => P.Mark(Bool, pr(Dr.Body.go{c, e, fs, n})); \{}}}}}})
+
 def body.no() -> Dr.Body -> Bool:
   \{Dr.Body.fun: f => vs => False{}; \{Dr.Body.pap: k => d => p => False{};
   \{Dr.Body.args: k => p => False{}; \{Dr.Body.frs: fs => False{};
@@ -136,19 +144,19 @@ def Body.Hit(idx: Nat, -pr: Dr.Body -> Bool, -G: Dr.Body -> Type) -> Type:
 
 def body.at(+idx: Nat, b: Dr.Body, -pr: Dr.Body -> Bool, -G: Dr.Body -> Type,
   h: {pr(b) == True{} : Bool},
-  e: {body.mask(idx, pr) == body.no() : Dr.Body -> Bool},
+  e: {body.sees(body.mask(idx, pr)) == body.sees(body.no()) : Dr.Body -> Bool -> Type},
   hit: Body.Hit(idx, pr, G)) -> G(b):
   match b:
     case Dr.Body.fun{+fn, +vs}:
-      P.at.b(idx, 0n, pr(Dr.Body.fun{fn, vs}), G(Dr.Body.fun{fn, vs}), n => Body.Hit(n, pr, G), h, Equal.cong(Dr.Body -> Bool, Bool, f => f(Dr.Body.fun{fn, vs}), body.mask(idx, pr), body.no(), e), hit, f => h0 => f(fn, vs, h0))
+      P.at.b(idx, 0n, pr(Dr.Body.fun{fn, vs}), G(Dr.Body.fun{fn, vs}), n => Body.Hit(n, pr, G), h, P.point(Dr.Body, Bool, Dr.Body.fun{fn, vs}, body.sees(body.mask(idx, pr)), body.sees(body.no()), e, False{}, {==}), hit, f => h0 => f(fn, vs, h0))
     case Dr.Body.pap{+k, +d, +p}:
-      P.at.b(idx, 1n, pr(Dr.Body.pap{k, d, p}), G(Dr.Body.pap{k, d, p}), n => Body.Hit(n, pr, G), h, Equal.cong(Dr.Body -> Bool, Bool, f => f(Dr.Body.pap{k, d, p}), body.mask(idx, pr), body.no(), e), hit, f => h0 => f(k, d, p, h0))
+      P.at.b(idx, 1n, pr(Dr.Body.pap{k, d, p}), G(Dr.Body.pap{k, d, p}), n => Body.Hit(n, pr, G), h, P.point(Dr.Body, Bool, Dr.Body.pap{k, d, p}, body.sees(body.mask(idx, pr)), body.sees(body.no()), e, False{}, {==}), hit, f => h0 => f(k, d, p, h0))
     case Dr.Body.args{+k, +p}:
-      P.at.b(idx, 2n, pr(Dr.Body.args{k, p}), G(Dr.Body.args{k, p}), n => Body.Hit(n, pr, G), h, Equal.cong(Dr.Body -> Bool, Bool, f => f(Dr.Body.args{k, p}), body.mask(idx, pr), body.no(), e), hit, f => h0 => f(k, p, h0))
+      P.at.b(idx, 2n, pr(Dr.Body.args{k, p}), G(Dr.Body.args{k, p}), n => Body.Hit(n, pr, G), h, P.point(Dr.Body, Bool, Dr.Body.args{k, p}, body.sees(body.mask(idx, pr)), body.sees(body.no()), e, False{}, {==}), hit, f => h0 => f(k, p, h0))
     case Dr.Body.frs{+fs}:
-      P.at.b(idx, 3n, pr(Dr.Body.frs{fs}), G(Dr.Body.frs{fs}), n => Body.Hit(n, pr, G), h, Equal.cong(Dr.Body -> Bool, Bool, f => f(Dr.Body.frs{fs}), body.mask(idx, pr), body.no(), e), hit, f => h0 => f(fs, h0))
+      P.at.b(idx, 3n, pr(Dr.Body.frs{fs}), G(Dr.Body.frs{fs}), n => Body.Hit(n, pr, G), h, P.point(Dr.Body, Bool, Dr.Body.frs{fs}, body.sees(body.mask(idx, pr)), body.sees(body.no()), e, False{}, {==}), hit, f => h0 => f(fs, h0))
     case Dr.Body.go{+c, +e0, +fs, +n}:
-      P.at.b(idx, 4n, pr(Dr.Body.go{c, e0, fs, n}), G(Dr.Body.go{c, e0, fs, n}), n0 => Body.Hit(n0, pr, G), h, Equal.cong(Dr.Body -> Bool, Bool, f => f(Dr.Body.go{c, e0, fs, n}), body.mask(idx, pr), body.no(), e), hit, f => h0 => f(c, e0, fs, n, h0))
+      P.at.b(idx, 4n, pr(Dr.Body.go{c, e0, fs, n}), G(Dr.Body.go{c, e0, fs, n}), n0 => Body.Hit(n0, pr, G), h, P.point(Dr.Body, Bool, Dr.Body.go{c, e0, fs, n}, body.sees(body.mask(idx, pr)), body.sees(body.no()), e, False{}, {==}), hit, f => h0 => f(c, e0, fs, n, h0))
 
 # Closure vs non-closure dispatch on Dr.Node (fun/pap/exp vs all other 13 constructors)
 

@@ -358,9 +358,12 @@ def Exp.HitF(idx: Nat, -R: Type, f: Nt.Exp -> R, G: Nt.Exp -> R -> Type) -> Type
     case 7n: @+o: Nt.Test -> @+x: Nt.Exp -> @+y: Nt.Exp -> @+a: Nt.Exp -> @+b: Nt.Exp -> G(Nt.Exp.if{o, x, y, a, b}, P.applied(Nt.Exp, R, f, Nt.Exp.if{o, x, y, a, b}))
     case _: Unit
 
+def exp.Masked(+idx: Nat, -R: Type, -f: Nt.Exp -> R, -d: Nt.Exp -> R) -> Type:
+  {exp.sees(R, exp.mask_f(idx, R, f, d)) == exp.sees(R, exp.def_f(R, d)) : Nt.Exp -> R -> Type}
+
 def exp.at.f(+idx: Nat, -R: Type, ex: Nt.Exp, -f: Nt.Exp -> R, -d: Nt.Exp -> R, -G: Nt.Exp -> R -> Type,
   hd: @+x: Nt.Exp -> G(x, d(x)),
-  e: {exp.sees(R, exp.mask_f(idx, R, f, d)) == exp.sees(R, exp.def_f(R, d)) : Nt.Exp -> R -> Type},
+  e: exp.Masked(idx, R, f, d),
   hit: Exp.HitF(idx, R, f, G)) -> G(ex, f(ex)):
   match ex:
     case Nt.Exp.loc{+i}: P.at.f(idx, 0n, R, f(Nt.Exp.loc{i}), d(Nt.Exp.loc{i}), r => G(Nt.Exp.loc{i}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.loc{i}), P.point(Nt.Exp, R, Nt.Exp.loc{i}, exp.sees(R, exp.mask_f(idx, R, f, d)), exp.sees(R, exp.def_f(R, d)), e, d(Nt.Exp.loc{i}), {==}), hit, h => h(i))
