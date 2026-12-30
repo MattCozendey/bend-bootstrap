@@ -248,15 +248,32 @@ type Delta is Data:
     shifted: Bool,
     dirty: List<&2, Nat>}
 
-def Delta.put.at(slot: Maybe<&2, Nat>, +key: List<&2, Word(8n)>, +b: Cd.Body, +n: U32, d: Delta) -> Delta:
-  match slot d:
-    case Some{+j} Delta{ps, ls, +bs, shifted, dirty}:
-      +old = Bodies.get(bs, j)
-      +sh = Bool.or(shifted, Bool.not(U32.is_eq(Body.size(old), n)))
-      Delta{Pl.Places.set(ps, key, n), ls, Bodies.set(bs, j, Some{b}), sh, Con{j, dirty}}
-    case None{} Delta{+ps, ls, bs, shifted, dirty}:
-      +j = Places.count(ps)
-      Delta{Pl.Places.add(ps, key, n), ls, Bodies.set(bs, j, Some{b}), shifted, Con{j, dirty}}
+# The slot was resolved once by Places.slot. Only a change in length moves the following slots.
+def Places.resize(same: Bool, ps: Pl.Places, j: Nat, n: U32) -> Pl.Places:
+  match same:
+    case True{}:
+      ps
+    case False{}:
+      match ps:
+        case Pl.Places{ks, sums}:
+          Pl.Places.sized(Some{j}, ks, sums, n)
+
+def Delta.write(+j: Nat, +b: Maybe<&2, Cd.Body>, d: Delta) -> Delta:
+  match d:
+    case Delta{ps, ls, +bs, shifted, dirty}:
+      +n = Body.size(b)
+      +same = U32.is_eq(Body.size(Bodies.get(bs, j)), n)
+      Delta{Places.resize(same, ps, j, n), ls, Bodies.set(bs, j, b), Bool.or(shifted, Bool.not(same)), Con{j, dirty}}
+
+def Delta.put.at(slot: Maybe<&2, Nat>, key: List<&2, Word(8n)>, b: Cd.Body, n: U32, d: Delta) -> Delta:
+  match slot:
+    case Some{j}:
+      Delta.write(j, Some{b}, d)
+    case None{}:
+      match d:
+        case Delta{+ps, ls, bs, shifted, dirty}:
+          +j = Places.count(ps)
+          Delta{Pl.Places.add(ps, key, n), ls, Bodies.set(bs, j, Some{b}), shifted, Con{j, dirty}}
 
 def Delta.put.body(b: Cd.Body, d: Delta) -> Delta:
   match b d:
@@ -272,21 +289,17 @@ def Delta.put.bodies(bs: List<&2, Cd.Body>, d: Delta) -> Delta:
     case Con{b, rest}:
       Delta.put.bodies(rest, Delta.put.body(b, d))
 
-def Delta.drop.at(slot: Maybe<&2, Nat>, +key: List<&2, Word(8n)>, d: Delta) -> Delta:
-  match slot d:
-    case Some{+j} Delta{ps, ls, +bs, shifted, dirty}:
-      +old = Bodies.get(bs, j)
-      +sh = Bool.or(shifted, Bool.not(U32.is_eq(Body.size(old), 0)))
-      Delta{Pl.Places.set(ps, key, 0), ls, Bodies.set(bs, j, None{}), sh, Con{j, dirty}}
-    case None{} d0:
-      d0
+def Delta.drop.at(slot: Maybe<&2, Nat>, d: Delta) -> Delta:
+  match slot:
+    case Some{j}:
+      Delta.write(j, None{}, d)
+    case None{}:
+      d
 
 def Delta.drop.body(b: Cd.Body, d: Delta) -> Delta:
   match b d:
-    case Cd.Body{+f, _, _, +ws} Delta{+ps, ls, bs, shifted, dirty}:
-      +key = Lk.Fn.key(f)
-      Delta.drop.at(Places.slot(ps, key), key,
-        Delta{ps, Labels.words.less(ws, ls), bs, shifted, dirty})
+    case Cd.Body{f, _, _, ws} Delta{+ps, ls, bs, shifted, dirty}:
+      Delta.drop.at(Places.slot(ps, Lk.Fn.key(f)), Delta{ps, Labels.words.less(ws, ls), bs, shifted, dirty})
 
 def Delta.drop.bodies(bs: List<&2, Cd.Body>, d: Delta) -> Delta:
   match bs:
@@ -294,6 +307,33 @@ def Delta.drop.bodies(bs: List<&2, Cd.Body>, d: Delta) -> Delta:
       d
     case Con{b, rest}:
       Delta.drop.bodies(rest, Delta.drop.body(b, d))
+
+# A replacement at the same function keys must compare sizes with the old slots.
+# Clearing those slots to zero first would force a full relink on every edit.
+def Bodies.same_keys(old: List<&2, Cd.Body>, new: List<&2, Cd.Body>, same: Bool) -> Bool:
+  match old new:
+    case Nil{} Nil{}:
+      same
+    case Con{Cd.Body{f, _, _, _}, os} Con{Cd.Body{g, _, _, _}, ns}:
+      match same:
+        case True{}:
+          Bodies.same_keys(os, ns, Nt.Fn.is_eq(f, g))
+        case False{}:
+          False{}
+    case _ _:
+      False{}
+
+def Delta.clear(same: Bool, old: List<&2, Cd.Body>, d: Delta) -> Delta:
+  match same:
+    case True{}:
+      match d:
+        case Delta{ps, ls, bs, shifted, dirty}:
+          Delta{ps, Labels.drop(old, ls), bs, shifted, dirty}
+    case False{}:
+      Delta.drop.bodies(old, d)
+
+def Delta.replace(+old: List<&2, Cd.Body>, +new: List<&2, Cd.Body>, d: Delta) -> Delta:
+  Delta.put.bodies(new, Delta.clear(Bodies.same_keys(old, new, True{}), old, d))
 
 def Delta.edit(e: Be.Edit<List<&2, Cd.Body>>, d: Delta) -> Delta:
   match e:
@@ -304,7 +344,7 @@ def Delta.edit(e: Be.Edit<List<&2, Cd.Body>>, d: Delta) -> Delta:
     case Be.Edit{_, None{}, Some{new}}:
       Delta.put.bodies(new, d)
     case Be.Edit{_, Some{old}, Some{new}}:
-      Delta.put.bodies(new, Delta.drop.bodies(old, d))
+      Delta.replace(old, new, d)
 
 def Delta.edits(es: List<&2, Be.Edit<List<&2, Cd.Body>>>, d: Delta) -> Delta:
   match es:
@@ -408,10 +448,11 @@ def Step.emit(d: Delta, +top: Nat, +old_count: Nat, +old_others: List<&2, List<&
     case Delta{+ps, +ls, +bs, +shifted, +dirty}:
       +count = Places.count(ps)
       +cap = Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215)
-      +same_labs = Sm.Names.same(old_others, Lb.Labels.others(ls))
-      +full = Bool.or(was_empty, Bool.or(shifted, Bool.not(same_labs)))
-      +lack = Ct.If(~Bool, full, u => Tree.lack(bs, ps), u => Slots.lack.dirty(dirty, bs, ps))
-      +fits = Bool.not(lack) && Nt.Nat.fits(count) && Nat.is_le(top, U32.to_nat(cap)) && Lk.Labels.fit(ls) && Nat.is_le(Nat.add(5n, U32.to_nat(Places.total(ps))), U32.to_nat(Lk.Box.limit(b)))
+      +full = Ct.Or.then(Bool.or(was_empty, shifted), u => Bool.not(Sm.Names.same(old_others, Lb.Labels.others(ls))))
+      +room = Nt.Nat.fits(count) && Nat.is_le(top, U32.to_nat(cap)) &&
+        Nat.is_le(Nat.add(5n, U32.to_nat(Places.total(ps))), U32.to_nat(Lk.Box.limit(b)))
+      +fits = Ct.And.then(room, u => Ct.And.then(Lk.Labels.fit(ls),
+        v => Bool.not(Ct.If(~Bool, full, w => Tree.lack(bs, ps), w => Slots.lack.dirty(dirty, bs, ps)))))
       +patches = Ct.If(~List<&2, Patch>, fits,
         u => Patches.of(full, was_empty, top_changed, Bool.not(Nat.is_eq(count, old_count)), b, U32.from_nat(top), count, dirty, bs, ps, ls),
         u => Nil{})
@@ -441,8 +482,8 @@ def Linked.step(old: Linked, +r: Runtime, es: List<&2, Be.Edit<List<&2, Cd.Body>
       +d0 = Delta.init(ps0, ls0, bs0)
       +d1 = Ct.If(~Delta, was_empty,
         u => Delta.put.bodies(Runtime.rt(r), Delta.put.body(Turn.body(), Delta.put.body(Boot.body(b, U32.from_nat(top0)), d0))),
-        u => Delta.drop.bodies(old_start, d0))
-      +d2 = Delta.edits(es, Delta.put.bodies(Runtime.start(r), d1))
+        u => d0)
+      +d2 = Delta.edits(es, Delta.replace(old_start, Runtime.start(r), d1))
       Step.finish(d2, top0, old_count, old_others, was_empty, b, Runtime.start(r), most)
 
 # Full-program patches from raw linked code words (used by plain/status fallback ladder)
