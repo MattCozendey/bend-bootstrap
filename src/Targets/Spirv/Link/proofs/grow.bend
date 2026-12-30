@@ -1303,7 +1303,7 @@ def serve.grow.con.fin(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +m6: Mm.Buff
   (k, (m5, (ws, (tws, (tcs, (m_fin, (List.append(&2, Lo.Low, [Lo.Low{4, q2}], ws2),
     (hk, (l, (hat, (l_post, (hcalm_f, (r4c_f, (r5_f, hat_f))))))))))))))
 
-def serve.grow.con.split(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +ws: List<&2, Lo.Low>, +ts: List<&2, Nat>, +k: Nat,
+def serve.grow.con.split(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +ws: List<&2, Lo.Low>, +ts: List<&2, Sv.Spirv.Round>, +k: Nat,
   +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +b: U32, +n: U32, +sz1: U32, +q2: U32, +io: Sp.Streams, +most: U32,
   +hb: {U32.is_lt(b, 3) == True{} : Bool}, +hb0: {U32.is_eq(0, b) == False{} : Bool}, +hb3: {U32.is_eq(3, b) == False{} : Bool},
@@ -1628,7 +1628,7 @@ def step.host.grow.gen.put(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: Li
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +q: Nat, +q2: Nat, +t: Nat, +lv: U32, +y1: U32, +y2: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +m1: Mm.Buffers, +pc: U32, +acc: U32,
-  +k1: Nat, +k2: Nat, +left: U32, +b: Nat, +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +k1: Nat, +k2: Nat, +left: U32, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk1: L.Le(k1, 3n), +hk2: L.Le(k2, 1n),
   +s3_01: Bl.Same3(m, m1), +s2_01: Bf.SameBuf2(m, m1),
   +eszo_01: {W.Size(m1, Gb.obuf(fl)) == W.Size(m, Gb.obuf(fl)) : Maybe<&2, U32>},

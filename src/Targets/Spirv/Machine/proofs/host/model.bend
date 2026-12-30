@@ -18,10 +18,10 @@ import ../checks.bend as Ck
 def Bytes() -> Data:
   List<&2, List<&2, Word(8n)>>
 
-# what the driver and the host still have: the turns of the next dispatches, the answers to requests for
+# what the driver and the host still have: the widths and budgets of the next dispatches, the answers to requests for
 # pages, the input and the responses, and the requests so far, the last first
 type Rest is Data:
-  Rest{turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>, ins: Bytes(), reqs: Bytes()}
+  Rest{rounds: List<&2, Sv.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, ins: Bytes(), reqs: Bytes()}
 
 # in a dispatch, with the variables vs, the buffers m and at most b turns more; at the end; or where the
 # specs define nothing
@@ -52,7 +52,7 @@ def Next(+m: Mm.Buffers, r: Rest) -> Cfg:
   match r:
     case Rest{+ts, gs, xs, qs}:
       +t = Sv.Spirv.turn(ts)
-      Bool.pick(Cfg, U32.is_eq(Sv.Spirv.control(m, 1), 0), On(Load(Ready(m, t)), 1n+t, Rest{Sv.Spirv.rest(Nat, ts), gs, xs, qs}), Cfg.bad{})
+      Bool.pick(Cfg, U32.is_eq(Sv.Spirv.control(m, 1), 0), On(Load(Ready(m, t)), 1n+t, Rest{Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}), Cfg.bad{})
 
 def Next.if(m: Maybe<&2, Mm.Buffers>, r: Rest) -> Cfg:
   match m:
@@ -64,7 +64,7 @@ def Next.if(m: Maybe<&2, Mm.Buffers>, r: Rest) -> Cfg:
 # What the host does
 # ------------------
 
-def Input.if(ok: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +x: List<&2, Word(8n)>, +xs: Bytes(), ts: List<&2, Nat>, gs: List<&2, Maybe<&2, Nat>>, qs: Bytes()) -> Cfg:
+def Input.if(ok: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +x: List<&2, Word(8n)>, +xs: Bytes(), ts: List<&2, Sv.Spirv.Round>, gs: List<&2, Maybe<&2, Nat>>, qs: Bytes()) -> Cfg:
   match ok:
     case True{}:
       Next.if(Sv.Spirv.put(m, a, n, x), Rest{ts, gs, Bool.pick(Bytes(), Sv.Spirv.is_short(x, n), Con{x, xs}, xs), qs})
@@ -160,5 +160,5 @@ def Steps(k: Nat, c: Cfg, +most: U32) -> Cfg:
       Steps(p, Step(c, most), most)
 
 # the start of a run of the code, for the input i and the responses rs
-def Start(code: List<&2, U32>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>, ins: Bytes()) -> Cfg:
-  Next(Sv.Spirv.first(code), Rest{turns, grows, ins, Nil{}})
+def Start(code: List<&2, U32>, rounds: List<&2, Sv.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, ins: Bytes()) -> Cfg:
+  Next(Sv.Spirv.first(code), Rest{rounds, grows, ins, Nil{}})

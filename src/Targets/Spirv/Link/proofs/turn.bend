@@ -1588,7 +1588,7 @@ def re.is.hi(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, h: Re.Whole(n, w, lo, h
 def with.wake45(-R: Type, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32,
   +io: Sp.Streams, +most: U32,
   h: Hs.Woke45(c, m, pc, fp, alt, sp, two, acc, ans, io, most),
-  go: @+k1: Nat -> @+m2: Mm.Buffers -> @+ws: List<&2, Lo.Low> -> @+left: U32 -> @+b: Nat -> @+ts: List<&2, Nat> ->
+  go: @+k1: Nat -> @+m2: Mm.Buffers -> @+ws: List<&2, Lo.Low> -> @+left: U32 -> @+b: Nat -> @+ts: List<&2, Sv.Spirv.Round> ->
     L.Le(k1, 1n) -> @+lw: Lo.Lows(ws, m, m2) -> Aw.Calm(m2, two) -> Ov.Reads(m2, 0, 4, ans) -> @+r5_2: Ov.Reads(m2, 0, 5, 0) ->
     Aw.Up(Md.Steps(k1, c, most), m2, left, pc, fp, alt, sp, two, acc, b, Sp.Rest(ts, io)) -> R) -> R:
   (+k1, (+m2, (+ws, (+left, (+b, (+ts, (hk1, (+lw, (hcalm2, (r4c2, (+r5_2, hup))))))))))) = h
@@ -1597,7 +1597,7 @@ def with.wake45(-R: Type, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: 
 def with.wake5(-R: Type, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
   h: Hs.Woke5(c, m, pc, fp, alt, sp, two, acc, io, most),
-  go: @+k1: Nat -> @+m2: Mm.Buffers -> @+ws: List<&2, Lo.Low> -> @+left: U32 -> @+b: Nat -> @+ts: List<&2, Nat> ->
+  go: @+k1: Nat -> @+m2: Mm.Buffers -> @+ws: List<&2, Lo.Low> -> @+left: U32 -> @+b: Nat -> @+ts: List<&2, Sv.Spirv.Round> ->
     L.Le(k1, 1n) -> @+lw: Lo.Lows(ws, m, m2) -> Aw.Calm(m2, two) -> Ov.Reads(m2, 0, 5, 0) ->
     Aw.Up(Md.Steps(k1, c, most), m2, left, pc, fp, alt, sp, two, acc, b, Sp.Rest(ts, io)) -> R) -> R:
   (+k1, (+m2, (+ws, (+left, (+b, (+ts, (hk1, (+lw, (hcalm2, (r5_2, hup)))))))))) = h
@@ -1606,7 +1606,7 @@ def with.wake5(-R: Type, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U
 def with.host.serve(-R: Type, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +st: U32, +x1: U32, +y1: U32, +io: Sp.Streams, +most: U32,
   h: Hs.HostServed(c, m, pc, fp, alt, sp, two, acc, st, x1, y1, io, most),
-  go: @+k: Nat -> @+m5: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> @+ts: List<&2, Nat> -> L.Le(k, 3n) ->
+  go: @+k: Nat -> @+m5: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> @+ts: List<&2, Sv.Spirv.Round> -> L.Le(k, 3n) ->
     {Md.Steps(k, c, most) == Md.Serve(st, m5, x1, y1, Sp.Rest(ts, io), most) : Md.Cfg} ->
     @+l1: Lo.Lows(ws1, m, m5) -> @+g5: Lo.Big(m5) -> Ov.Reads(m5, 0, 1, 0) -> Ov.Reads(m5, 0, 5, 0) ->
     Ov.Reads(m5, 3, 4, two) -> Ov.Kept(m5, U32.add(pc, 4), fp, alt, sp, acc) -> R) -> R:
@@ -2537,18 +2537,18 @@ def turn.host.copy(+n: Re.Nums, +top: Nat, +two: U32,
                Equal.cong(Cmp, Bool, cm => Cmp.is_le(cm), U32.cmp(Gr.U(len), Gr.U(Q.times2(3n, Nt.Byte.words(len)))), Nat.cmp(len, Q.times2(3n, Nt.Byte.words(len))),
                  Nu.cmp(len, Q.times2(3n, Nt.Byte.words(len)), f32_len, f32_8bw)), len.le.byte_words8(len)))
           +hnot_short : {U32.is_lt(n8, len_u) == False{} : Bool} = Q.le.not(len_u, n8, hle_len_n8)
-          +hhas : {Sv.Spirv.has(b1, Cd.Low8(a), U32.and(U32.add(len_u, 3), 4294967292)) == True{} : Bool} =
-            (%Equal.sym(U32, U32.and(U32.add(len_u, 3), 4294967292), Gr.U(Q.times2(2n, Q.halved(2n, Nat.add(len, 3n)))), mask4.eq(len)) :
+          +hhas : {Sv.Spirv.has(b1, Cd.Low8(a), len_u) == True{} : Bool} =
+            (%Equal.sym(U32, len_u, Gr.U(len), N.u32.from(len)) :
               {Sv.Spirv.has(b1, Cd.Low8(a), _) == True{} : Bool};
-             spirv.has.ok(b1, a, len, pg, q, Q.times2(2n, Q.halved(2n, Nat.add(len, 3n))), hsz_b1, hle_pq, hq_lt, hhb, mask4.le.byte_words8(len)))
+             spirv.has.ok(b1, a, len, pg, q, len, hsz_b1, hle_pq, hq_lt, hhb, len.le.byte_words8(len)))
           +b_wr = Sv.Spirv.write(x, St.At(a), b1)
           +m_wr = Mm.Buffers.with(m6, 1, b_wr)
           +eput : {Sv.Spirv.put(m5, Cd.Low8(a), n8, x) == Some{m_wr} : Maybe<&2, Mm.Buffers>} =
             (%Equal.sym(Bool, U32.is_lt(n8, len_u), False{}, hnot_short) :
-              {Bool.pick(Maybe<&2, Mm.Buffers>, _, Some{m6}, Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(m6, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, Cd.Low8(a), U32.and(U32.add(len_u, 3), 4294967292)), Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, Ln.U32.div4(Cd.Low8(a)), b))}, None{}))) == Some{m_wr} : Maybe<&2, Mm.Buffers>};
+              {Bool.pick(Maybe<&2, Mm.Buffers>, _, Some{m6}, Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(m6, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, Cd.Low8(a), len_u), Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, Ln.U32.div4(Cd.Low8(a)), b))}, None{}))) == Some{m_wr} : Maybe<&2, Mm.Buffers>};
              %Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m6, 1), Some{b1}, hat1_6) :
-              {Maybe.bind(&2, Mm.Buffer, Mm.Buffers, _, +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, Cd.Low8(a), U32.and(U32.add(len_u, 3), 4294967292)), Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, Ln.U32.div4(Cd.Low8(a)), b))}, None{})) == Some{m_wr} : Maybe<&2, Mm.Buffers>};
-             %Equal.sym(Bool, Sv.Spirv.has(b1, Cd.Low8(a), U32.and(U32.add(len_u, 3), 4294967292)), True{}, hhas) :
+              {Maybe.bind(&2, Mm.Buffer, Mm.Buffers, _, +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, Cd.Low8(a), len_u), Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, Ln.U32.div4(Cd.Low8(a)), b))}, None{})) == Some{m_wr} : Maybe<&2, Mm.Buffers>};
+             %Equal.sym(Bool, Sv.Spirv.has(b1, Cd.Low8(a), len_u), True{}, hhas) :
               {Bool.pick(Maybe<&2, Mm.Buffers>, _, Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, Ln.U32.div4(Cd.Low8(a)), b1))}, None{}) == Some{m_wr} : Maybe<&2, Mm.Buffers>};
              Equal.cong(U32, Maybe<&2, Mm.Buffers>, j => Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, j, b1))}, Ln.U32.div4(Cd.Low8(a)), St.At(a), div4.low8(a, hf8)))
           +hfits_len : {Sv.Spirv.input.fits(len) == True{} : Bool} =
