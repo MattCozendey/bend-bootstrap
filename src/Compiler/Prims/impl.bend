@@ -2046,7 +2046,8 @@ def Px.ren(px: List<&2, Word(8n)>) -> Ren:
     case Nil{}:
       Ren{Nil{}, Nil{}}
     case Con{+c, +rest}:
-      Ren{Px.names(), Px.put(Con{c, rest}, Px.names())}
+      +ns = Px.names()
+      Ren{ns, Px.put(Con{c, rest}, ns)}
 
 def Name.starts(k: List<&2, Word(8n)>, cs: List<&2, U32>) -> Bool:
   match k cs:
@@ -2128,37 +2129,52 @@ def Row.fit(r: Row, p: Prim, +ns: List<&2, List<&2, Word(8n)>>, b: Bk.Term) -> M
     case Row{us, v}:
       Fit.if(Term.is_eq(b, Pat.term(v, ns, Pg.Program.name.unit())), p, us, ns)
 
-# Return the called names in the original book. Px.check validates the same
-# swap for the entire call tree before accepting a primitive.
-def Fit.back(r: Ren, m: Maybe<&2, Fit>) -> Maybe<&2, Fit>:
-  match m:
-    case Some{Fit{p, us, cs}}:
-      Some{Fit{p, us, Ren.names(r, cs)}}
-    case None{}:
+# One renaming and its validity for the whole dependency walk.
+type Swap is Data:
+  Swap{r: Ren, ok: Bool}
+
+def Ren.swap(+r: Ren) -> Swap:
+  Swap{r, Ren.ok(r)}
+
+def Fit.when(ok: Bool, f: Fit) -> Maybe<&2, Fit>:
+  match ok:
+    case True{}:
+      Some{f}
+    case False{}:
       None{}
 
-# the def k with the body b as g, through the Ren of px: there the def has the
-# name Ren.name(r, k) and the body Term.ren(r, b)
-def Guess.fit(rename: Unit -> Ren, g: Maybe<&2, Prim>, +k: List<&2, Word(8n)>, b: Bk.Term) -> Maybe<&2, Fit>:
-  match g:
-    case Some{+p}:
-      +r = rename(Unit{})
+# Return the called names in the original book only for a valid swap.
+def Fit.back(s: Swap, m: Maybe<&2, Fit>) -> Maybe<&2, Fit>:
+  match s m:
+    case Swap{r, ok} Some{Fit{p, us, cs}}:
+      Fit.when(ok, Fit{p, us, Ren.names(r, cs)})
+    case _ None{}:
+      None{}
+
+def Swap.fit(s: Swap, +p: Prim, k: List<&2, Word(8n)>, b: Bk.Term) -> Maybe<&2, Fit>:
+  match s:
+    case Swap{+r, ok}:
       +v = Term.ren(r, b)
-      Fit.back(r, Row.fit(Prim.row(p), p, Names.join(Term.names(v, Nil{}), [Ren.name(r, k)]), v))
+      Fit.back(Swap{r, ok}, Row.fit(Prim.row(p), p, Names.join(Term.names(v, Nil{}), [Ren.name(r, k)]), v))
+
+# Only build a swap if the name or body can be a primitive.
+def Guess.fit(rename: Unit -> Swap, g: Maybe<&2, Prim>, k: List<&2, Word(8n)>, b: Bk.Term) -> Maybe<&2, Fit>:
+  match g:
+    case Some{p}:
+      Swap.fit(rename(Unit{}), p, k, b)
     case None{}:
       None{}
 
 # what the body of the def d of the name k says, through the Ren of px
-def Def.fit.by(px: List<&2, Word(8n)>, rename: Unit -> Ren, d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Fit>:
+def Def.fit.by(px: List<&2, Word(8n)>, rename: Unit -> Swap, d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Fit>:
   match d:
     case Some{Bk.Def{_, _, +b, _}}:
       Guess.fit(rename, Prim.guess(Prim.named(Px.strip(px, k)), b), k, b)
     case None{}:
       None{}
 
-# Only build a swap if the name or body can be a primitive.
 def Def.fit(+px: List<&2, Word(8n)>, d: Maybe<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Maybe<&2, Fit>:
-  Def.fit.by(px, u => Px.ren(px), d, k)
+  Def.fit.by(px, u => Ren.swap(Px.ren(px)), d, k)
 
 # whether f says that its def is p; go: whether these defs are these primitives
 def Fit.is(f: Maybe<&2, Fit>, p: Prim, go: List<&2, Prim> -> List<&2, List<&2, Word(8n)>> -> Bool) -> Bool:
@@ -2170,7 +2186,7 @@ def Fit.is(f: Maybe<&2, Fit>, p: Prim, go: List<&2, Prim> -> List<&2, List<&2, W
 
 # whether the defs cs of t are the primitives us, through the Ren of px. n: how
 # deep their calls go
-def Prims.are.go(+px: List<&2, Word(8n)>, +r: Ren, n: Nat, +t: Nm.Trie<Bk.Def>, us: List<&2, Prim>, cs: List<&2, List<&2, Word(8n)>>) -> Bool:
+def Prims.are.go(+px: List<&2, Word(8n)>, +r: Swap, n: Nat, +t: Nm.Trie<Bk.Def>, us: List<&2, Prim>, cs: List<&2, List<&2, Word(8n)>>) -> Bool:
   match n us cs:
     case _ Nil{} Nil{}:
       True{}
@@ -2179,9 +2195,8 @@ def Prims.are.go(+px: List<&2, Word(8n)>, +r: Ren, n: Nat, +t: Nm.Trie<Bk.Def>, 
     case _ _ _:
       False{}
 
-# All dependencies are read through one swap.
 def Prims.are(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, us: List<&2, Prim>, cs: List<&2, List<&2, Word(8n)>>) -> Bool:
-  Prims.are.go(px, Px.ren(px), n, t, us, cs)
+  Prims.are.go(px, Ren.swap(Px.ren(px)), n, t, us, cs)
 
 def Prim.if(ok: Bool, p: Prim) -> Maybe<&2, Prim>:
   match ok:

@@ -245,12 +245,12 @@ def when.fits(b: Bool, +r: Pm.Ren, +e: {Pm.Ren.ok(r) == b : Bool}, -q: Pm.Prim, 
       sub.ren(r, e, cs, Pm.Ren.names(r, ks), hm(e))
     case False{}: Unit{}
 
-def back.fits(+r: Pm.Ren, m: Maybe<&2, Pm.Fit>, +ks: Names(), hm: Rn.Ok(r) -> Fits(m, Pm.Ren.names(r, ks))) -> Fits(Pm.Fit.back(r, m), ks):
+def back.fits(+r: Pm.Ren, m: Maybe<&2, Pm.Fit>, +ks: Names(), hm: Rn.Ok(r) -> Fits(m, Pm.Ren.names(r, ks))) -> Fits(Pm.Fit.back(Pm.Ren.swap(r), m), ks):
   match m:
     case None{}: Unit{}
     case Some{Pm.Fit{+q, +us, +cs}}: when.fits(Pm.Ren.ok(r), r, {==}, q, us, cs, ks, hm)
 
-def guess.fit(+px: Name(), g: Maybe<&2, Pm.Prim>, +k: Name(), +b: Bk.Term, +ks: Names(), +i: St.In(ks, k), r: Refs(b, ks)) -> Fits(Pm.Guess.fit(px, g, k, b), ks):
+def guess.fit(+px: Name(), g: Maybe<&2, Pm.Prim>, +k: Name(), +b: Bk.Term, +ks: Names(), +i: St.In(ks, k), r: Refs(b, ks)) -> Fits(Pm.Guess.fit(u => Pm.Ren.swap(Pm.Px.ren(px)), g, k, b), ks):
   match g:
     case Some{+p}:
       +r0 = Pm.Px.ren(px)
