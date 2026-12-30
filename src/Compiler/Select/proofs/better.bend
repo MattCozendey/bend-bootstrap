@@ -22,6 +22,7 @@ import ./join_spec.bend as J
 import ./raw_spec.bend as Rs
 import ./source.bend as So
 import ./spec.bend as Ss
+import ../../Runtime/impl.bend as Run
 import ../../Runtime/program.bend as Rup
 
 def T(b: Bool) -> Data:
@@ -200,7 +201,7 @@ def parts.source(~limits: Cfg.Limits, ps: Pts()) -> {Rs.Parts.sel(J.Parts.join(~
       Equal.cong(List<&2, Nt.Part>, List<&2, Nt.Part>, x => Con{Nt.Part{h, Sl.Home.funs(~limits, bs)}, x}, Rs.Parts.sel(J.Parts.join(~limits, rest)), Ss.Parts.native(~limits, rest), parts.source(~limits, rest))
 
 # LAW: the functions of p are those of its compiled blocks, which are taken as they are
-def source(~memory: Rt.Layout, ~limits: Cfg.Limits, p: Fs.Prog) -> {Rs.Prog.sel(~memory, J.Prog.join(~limits, p)) == Ss.Prog.source(~memory, ~limits, p) : Rup.Source}:
+def source(~memory: Run.Layout, ~limits: Cfg.Limits, p: Fs.Prog) -> {Rs.Prog.sel(~memory, J.Prog.join(~limits, p)) == Ss.Prog.source(~memory, ~limits, p) : Rup.Source}:
   match p:
     case Fs.Prog{+st, +ps}:
       So.source.same(Rs.Prog.sel(~memory, J.Prog.join(~limits, Fs.Prog{st, ps})), Ss.Prog.source(~memory, ~limits, Fs.Prog{st, ps}), ({==}, ({==}, parts.source(~limits, ps))))
