@@ -29,12 +29,29 @@ def us(p: Pm.Prim) -> List<&2, Pm.Prim>:
 def tm(p: Pm.Prim, ns: List<&2, List<&2, Word(8n)>>) -> Bk.Term:
   Pm.Pat.term(Row.v(Pm.Prim.row(p)), ns, Pg.Program.name.unit())
 
+# The selected row must describe both the body and all its dependencies.
+def Row.at(r: Pm.Row, other: Maybe<&2, Pm.Row>, eager: Bool) -> Pm.Row:
+  match other:
+    case None{}:
+      r
+    case Some{s}:
+      Bool.pick(Pm.Row, eager, s, r)
+
+def row.at(+p: Pm.Prim, eager: Bool) -> Pm.Row:
+  Row.at(Pm.Prim.row(p), Pm.Prim.strict(p), eager)
+
+def us.at(p: Pm.Prim, eager: Bool) -> List<&2, Pm.Prim>:
+  Row.us(row.at(p, eager))
+
+def tm.at(p: Pm.Prim, eager: Bool, ns: List<&2, List<&2, Word(8n)>>) -> Bk.Term:
+  Pm.Pat.term(Row.v(row.at(p, eager)), ns, Pg.Program.name.unit())
+
 # Primitives of a book
 # --------------------
 
 # the def n of ds has the body of p, and so do the defs that it calls
 type Good<-ds: List<&2, Bk.Def>, -p: Pm.Prim, -n: List<&2, Word(8n)>> is Data:
-  Good.mk{ns: List<&2, List<&2, Word(8n)>>, hb: L.Body(ds, n, tm(p, Con{n, ns})), hg: Goods(ds, us(p), ns)}
+  Good.mk{eager: Bool, ns: List<&2, List<&2, Word(8n)>>, hb: L.Body(ds, n, tm.at(p, eager, Con{n, ns})), hg: Goods(ds, us.at(p, eager), ns)}
 
 def Goods(-ds: List<&2, Bk.Def>, ps: List<&2, Pm.Prim>, ns: List<&2, List<&2, Word(8n)>>) -> Data:
   match ps ns:
@@ -132,27 +149,37 @@ def i4.of(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Pri
       (_, (_, (_, (_, e)))) = hg
       Empty.absurd(I4<ds, n, p, a, b, c, d>, e)
 
-def i0(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, g: Good<ds, p, n>, h: {us(p) == [] : List<&2, Pm.Prim>}) -> I0<ds, n, p>:
+def i0(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, g: Good<ds, p, n>, +unique: {Pm.Prim.strict(p) == None{} : Maybe<&2, Pm.Row>}, h: {us(p) == [] : List<&2, Pm.Prim>}) -> I0<ds, n, p>:
   match g:
-    case Good.mk{+ns, hb, hg}:
-      i0.of(ds, n, p, ns, hb, (%h : Goods(ds, _, ns); hg))
+    case Good.mk{+eager, +ns, hb, hg}:
+      i0.of(ds, n, p, ns,
+        (%unique : L.Body(ds, n, Pm.Pat.term(Row.v(Row.at(Pm.Prim.row(p), _, eager)), Con{n, ns}, Pg.Program.name.unit())); hb),
+        (%h : Goods(ds, _, ns); %unique : Goods(ds, Row.us(Row.at(Pm.Prim.row(p), _, eager)), ns); hg))
 
-def i1(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Prim, g: Good<ds, p, n>, h: {us(p) == [a] : List<&2, Pm.Prim>}) -> I1<ds, n, p, a>:
+def i1(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Prim, g: Good<ds, p, n>, +unique: {Pm.Prim.strict(p) == None{} : Maybe<&2, Pm.Row>}, h: {us(p) == [a] : List<&2, Pm.Prim>}) -> I1<ds, n, p, a>:
   match g:
-    case Good.mk{+ns, hb, hg}:
-      i1.of(ds, n, p, a, ns, hb, (%h : Goods(ds, _, ns); hg))
+    case Good.mk{+eager, +ns, hb, hg}:
+      i1.of(ds, n, p, a, ns,
+        (%unique : L.Body(ds, n, Pm.Pat.term(Row.v(Row.at(Pm.Prim.row(p), _, eager)), Con{n, ns}, Pg.Program.name.unit())); hb),
+        (%h : Goods(ds, _, ns); %unique : Goods(ds, Row.us(Row.at(Pm.Prim.row(p), _, eager)), ns); hg))
 
-def i2(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Prim, -b: Pm.Prim, g: Good<ds, p, n>, h: {us(p) == [a, b] : List<&2, Pm.Prim>}) -> I2<ds, n, p, a, b>:
+def i2(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Prim, -b: Pm.Prim, g: Good<ds, p, n>, +unique: {Pm.Prim.strict(p) == None{} : Maybe<&2, Pm.Row>}, h: {us(p) == [a, b] : List<&2, Pm.Prim>}) -> I2<ds, n, p, a, b>:
   match g:
-    case Good.mk{+ns, hb, hg}:
-      i2.of(ds, n, p, a, b, ns, hb, (%h : Goods(ds, _, ns); hg))
+    case Good.mk{+eager, +ns, hb, hg}:
+      i2.of(ds, n, p, a, b, ns,
+        (%unique : L.Body(ds, n, Pm.Pat.term(Row.v(Row.at(Pm.Prim.row(p), _, eager)), Con{n, ns}, Pg.Program.name.unit())); hb),
+        (%h : Goods(ds, _, ns); %unique : Goods(ds, Row.us(Row.at(Pm.Prim.row(p), _, eager)), ns); hg))
 
-def i3(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Prim, -b: Pm.Prim, -c: Pm.Prim, g: Good<ds, p, n>, h: {us(p) == [a, b, c] : List<&2, Pm.Prim>}) -> I3<ds, n, p, a, b, c>:
+def i3(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Prim, -b: Pm.Prim, -c: Pm.Prim, g: Good<ds, p, n>, +unique: {Pm.Prim.strict(p) == None{} : Maybe<&2, Pm.Row>}, h: {us(p) == [a, b, c] : List<&2, Pm.Prim>}) -> I3<ds, n, p, a, b, c>:
   match g:
-    case Good.mk{+ns, hb, hg}:
-      i3.of(ds, n, p, a, b, c, ns, hb, (%h : Goods(ds, _, ns); hg))
+    case Good.mk{+eager, +ns, hb, hg}:
+      i3.of(ds, n, p, a, b, c, ns,
+        (%unique : L.Body(ds, n, Pm.Pat.term(Row.v(Row.at(Pm.Prim.row(p), _, eager)), Con{n, ns}, Pg.Program.name.unit())); hb),
+        (%h : Goods(ds, _, ns); %unique : Goods(ds, Row.us(Row.at(Pm.Prim.row(p), _, eager)), ns); hg))
 
-def i4(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Prim, -b: Pm.Prim, -c: Pm.Prim, -d: Pm.Prim, g: Good<ds, p, n>, h: {us(p) == [a, b, c, d] : List<&2, Pm.Prim>}) -> I4<ds, n, p, a, b, c, d>:
+def i4(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Prim, -b: Pm.Prim, -c: Pm.Prim, -d: Pm.Prim, g: Good<ds, p, n>, +unique: {Pm.Prim.strict(p) == None{} : Maybe<&2, Pm.Row>}, h: {us(p) == [a, b, c, d] : List<&2, Pm.Prim>}) -> I4<ds, n, p, a, b, c, d>:
   match g:
-    case Good.mk{+ns, hb, hg}:
-      i4.of(ds, n, p, a, b, c, d, ns, hb, (%h : Goods(ds, _, ns); hg))
+    case Good.mk{+eager, +ns, hb, hg}:
+      i4.of(ds, n, p, a, b, c, d, ns,
+        (%unique : L.Body(ds, n, Pm.Pat.term(Row.v(Row.at(Pm.Prim.row(p), _, eager)), Con{n, ns}, Pg.Program.name.unit())); hb),
+        (%h : Goods(ds, _, ns); %unique : Goods(ds, Row.us(Row.at(Pm.Prim.row(p), _, eager)), ns); hg))
