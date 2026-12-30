@@ -30,43 +30,12 @@ import ../edit.bend as Ed
 # 1. Short-circuiting helper equivalences
 # ---------------------------------------
 
-def words.homes.app(ws: List<&2, Cd.Word32>, +r: List<&2, Nt.Home>) ->
-  {Bui.Words.homes(ws, r) == K.app(Nt.Home, Bui.Words.homes(ws, Nil{}), r) : List<&2, Nt.Home>}:
-  match ws:
-    case Nil{}: {==}
-    case Con{Cd.Word32.fn{Nt.Fn.def{+s, +k, _}}, +rest}:
-      Equal.cong(List<&2, Nt.Home>, List<&2, Nt.Home>, xs => Con{Nt.Home.def{s, k}, xs},
-        Bui.Words.homes(rest, r), K.app(Nt.Home, Bui.Words.homes(rest, Nil{}), r), words.homes.app(rest, r))
-    case Con{Cd.Word32.fn{Nt.Fn.rt{_}}, +rest}: words.homes.app(rest, r)
-    case Con{Cd.Word32.k{_}, +rest}: words.homes.app(rest, r)
-    case Con{Cd.Word32.label{_}, +rest}: words.homes.app(rest, r)
-    case Con{Cd.Word32.high{_, _}, +rest}: words.homes.app(rest, r)
-
-def bodies.homes.onto.eq(bs: List<&2, Cd.Body>, +r: List<&2, Nt.Home>) ->
-  {Ed.Bodies.homes.onto(bs, r) == K.app(Nt.Home, Bui.Bodies.homes(bs), r) : List<&2, Nt.Home>}:
-  match bs:
-    case Nil{}: {==}
-    case Con{Cd.Body{_, _, _, +ws}, +rest}:
-      %Equal.sym(List<&2, Nt.Home>, Bui.Words.homes(ws, Ed.Bodies.homes.onto(rest, r)), K.app(Nt.Home, Bui.Words.homes(ws, Nil{}), Ed.Bodies.homes.onto(rest, r)), words.homes.app(ws, Ed.Bodies.homes.onto(rest, r))) :
-        {_ == K.app(Nt.Home, Bui.Words.homes(ws, Bui.Bodies.homes(rest)), r) : List<&2, Nt.Home>}
-      %Equal.sym(List<&2, Nt.Home>, Bui.Words.homes(ws, Bui.Bodies.homes(rest)), K.app(Nt.Home, Bui.Words.homes(ws, Nil{}), Bui.Bodies.homes(rest)), words.homes.app(ws, Bui.Bodies.homes(rest))) :
-        {K.app(Nt.Home, Bui.Words.homes(ws, Nil{}), Ed.Bodies.homes.onto(rest, r)) == K.app(Nt.Home, _, r) : List<&2, Nt.Home>}
-      %Equal.sym(List<&2, Nt.Home>, K.app(Nt.Home, K.app(Nt.Home, Bui.Words.homes(ws, Nil{}), Bui.Bodies.homes(rest)), r), K.app(Nt.Home, Bui.Words.homes(ws, Nil{}), K.app(Nt.Home, Bui.Bodies.homes(rest), r)), K.app.assoc(Nt.Home, Bui.Words.homes(ws, Nil{}), Bui.Bodies.homes(rest), r)) :
-        {K.app(Nt.Home, Bui.Words.homes(ws, Nil{}), Ed.Bodies.homes.onto(rest, r)) == _ : List<&2, Nt.Home>}
-      Equal.cong(List<&2, Nt.Home>, List<&2, Nt.Home>, xs => K.app(Nt.Home, Bui.Words.homes(ws, Nil{}), xs),
-        Ed.Bodies.homes.onto(rest, r), K.app(Nt.Home, Bui.Bodies.homes(rest), r), bodies.homes.onto.eq(rest, r))
-
-def app.eq(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) -> {K.app(A, xs, ys) == List.append(&2, A, xs, ys) : List<&2, A>}:
-  match xs:
-    case Nil{}: {==}
-    case Con{+x, +rest}: Equal.cong(List<&2, A>, List<&2, A>, zs => Con{x, zs}, K.app(A, rest, ys), List.append(&2, A, rest, ys), app.eq(A, rest, ys))
-
 def runtime.homes.eq(r: Ed.Runtime) ->
   {Ed.Runtime.homes(r) == List.append(&2, Nt.Home, Bui.Bodies.homes(Ed.Runtime.rt(r)), Bui.Bodies.homes(Ed.Runtime.start(r))) : List<&2, Nt.Home>}:
   match r:
-    case Ed.Runtime{_, +rt, +st}:
-      Equal.trans(List<&2, Nt.Home>, Ed.Bodies.homes.onto(rt, Bui.Bodies.homes(st)), K.app(Nt.Home, Bui.Bodies.homes(rt), Bui.Bodies.homes(st)), List.append(&2, Nt.Home, Bui.Bodies.homes(rt), Bui.Bodies.homes(st)),
-        bodies.homes.onto.eq(rt, Bui.Bodies.homes(st)), app.eq(Nt.Home, Bui.Bodies.homes(rt), Bui.Bodies.homes(st)))
+    case Ed.Runtime{_, +rt, +st, +hs, eq}:
+      Equal.cong(List<&2, Nt.Home>, List<&2, Nt.Home>, xs => List.append(&2, Nt.Home, xs, Bui.Bodies.homes(st)),
+        hs, Bui.Bodies.homes(rt), eq)
 
 def Words.names.spec(ws: List<&2, Cd.Word32>, +h: Nt.Home) -> Bool:
   match ws:

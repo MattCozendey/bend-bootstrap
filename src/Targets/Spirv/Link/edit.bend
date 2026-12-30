@@ -31,44 +31,40 @@ import ../Build/impl.bend as Bui
 # Objects & runtime
 # -----------------
 
-# runtime handle kept by the incremental engine: opaque box, compiled runtime bodies, and start bodies
+# Only the start changes on an edit. Keep the ordered home references of the
+# fixed runtime so the next walk does not rescan every instruction word.
 type Runtime is Data:
-  Runtime{box: Lk.Box, rt: List<&2, Cd.Body>, start: List<&2, Cd.Body>}
+  Runtime{box: Lk.Box, rt: List<&2, Cd.Body>, start: List<&2, Cd.Body>, homes: List<&2, Nt.Home>,
+    valid: {homes == Bui.Bodies.homes(rt) : List<&2, Nt.Home>}}
 
 def Runtime.own(b: Lk.Box, o: Bd.Own) -> Runtime:
-  Runtime{b, Bui.Obj.of(Bd.Own.funs(o)), Nil{}}
+  +rt = Bui.Obj.of(Bd.Own.funs(o))
+  Runtime{b, rt, Nil{}, Bui.Bodies.homes(rt), {==}}
 
 def Runtime.with(r: Runtime, fs: List<&2, Nt.Fun>) -> Runtime:
   match r:
-    case Runtime{b, rt, _}:
-      Runtime{b, rt, Bui.Obj.of(fs)}
+    case Runtime{b, rt, _, hs, valid}:
+      Runtime{b, rt, Bui.Obj.of(fs), hs, valid}
 
 def Runtime.box(r: Runtime) -> Lk.Box:
   match r:
-    case Runtime{b, _, _}:
+    case Runtime{b, _, _, _, _}:
       b
 
 def Runtime.rt(r: Runtime) -> List<&2, Cd.Body>:
   match r:
-    case Runtime{_, rt, _}:
+    case Runtime{_, rt, _, _, _}:
       rt
 
 def Runtime.start(r: Runtime) -> List<&2, Cd.Body>:
   match r:
-    case Runtime{_, _, st}:
+    case Runtime{_, _, st, _, _}:
       st
-
-def Bodies.homes.onto(bs: List<&2, Cd.Body>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
-  match bs:
-    case Nil{}:
-      r
-    case Con{Cd.Body{_, _, _, ws}, rest}:
-      Bui.Words.homes(ws, Bodies.homes.onto(rest, r))
 
 def Runtime.homes(r: Runtime) -> List<&2, Nt.Home>:
   match r:
-    case Runtime{_, rt, st}:
-      Bodies.homes.onto(rt, Bui.Bodies.homes(st))
+    case Runtime{_, _, st, homes, _}:
+      List.append(&2, Nt.Home, homes, Bui.Bodies.homes(st))
 
 def Word.names(w: Cd.Word32, h: Nt.Home) -> Bool:
   match w:
