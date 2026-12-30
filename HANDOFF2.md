@@ -37,11 +37,11 @@ Autopsy of remaining `src/`: `70,311` defs (avg `10.6` L/def — tens of thousan
 3. **Unified reflection + rewrite kit (`55k` L of manual `Equal.trans`/`cong` + `%`):** Unify `Shared/proofs/{lin,linear,u32_group}` + generic state-framing combinators so multi-step arithmetic & memory-framing chains collapse into 1-line calls.
 4. **Collapse shared compiler/target `impl`s:** One shared `~Backend` linker, `Wasm/Emit` vs `Spirv/Code` `Nt` lowering, `Model/` bit-trees (`Spirv/Model` `Tree`, `Wasm/Model` `Wasm.Bytes`), `Compiler/Levels` + `Drive:Env` -> `Shared/ralist`, `Compiler/Names:Trie` -> canonical parallel `Shared/trie`, `Val`/`Prim`/`Def` equalities.
 
-## 2. Current State (`feature/refactor-2` @ `0f8a61d`)
+## 2. Current State (`feature/refactor-2` @ `f67f5d1`)
 
 ### Committed Size vs `main` (`44b0df73`)
-- **All `src/**/*.bend`:** `829,100` -> `~767,645` (**`~-61,455` net L / `-7.41%` committed**; plus **`~-25k+` net L** actively finishing across the last 3 Batch 2 engineers -> **`~-10.5%+` live**).
-- **Broken proofs in committed `HEAD` (`0f8a61d`):** **NONE (`0` failures)** — every committed wave was verified `fail=0` file-by-file via `tools/bend-synth/chk.sh`.
+- **All `src/**/*.bend`:** `829,100` -> `~756,224` (**`~-72,876` net L / `-8.79%` committed**; plus **`~-15k+` net L** actively finishing across the last 2 Batch 2 engineers -> **`~-10.7%+` live**).
+- **Broken proofs in committed `HEAD` (`f67f5d1`):** **NONE (`0` failures)** — every committed wave was verified `fail=0` file-by-file via `tools/bend-synth/chk.sh`.
 - **Boundary leaks:** **0** non-`Shared` imports inside `src/Shared/`; **0** concrete-target (`Wasm`/`Spirv`) imports inside `src/Targets/shared/`.
 
 ### Verified Benchmarks vs `main` (`44b0df73`)
@@ -54,7 +54,7 @@ Autopsy of remaining `src/`: `70,311` defs (avg `10.6` L/def — tens of thousan
 
 ### Landed Milestones on `feature/refactor-2` (all `chk.sh` `fail=0`)
 - **Shared containers & proof kits:** `Shared/{tree,tree_nat,set,sort,leaf,queue,wire,bittree,path,vec}`, `Shared/proofs/{tree,tree_nat,set,leaf,list,bools,lin,linear,u32_group,tree_all,bittree,view_pick}`.
-- **Canonical IR view kits:** `Book/proofs/view_term.bend`, `Compiler/Code/proofs/view.bend`, `Compiler/Flow/proofs/view.bend`, `Compiler/Prims/proofs/view_prim.bend`, `Targets/Wasm/shared/proofs/view_wasm.bend`, `Targets/Wasm/Link/proofs/op_put.bend`, `Solver/Core/proofs/{kind_view,term_refs}.bend`.
+- **Canonical IR view kits:** `Book/proofs/view_term.bend`, `Compiler/Code/proofs/view.bend`, `Compiler/Flow/proofs/view.bend` (expanded + compressed 36 `Select/proofs/` & 16 `Drive/proofs/` files by **`-11,421` net L** in `f67f5d1`), `Compiler/Prims/proofs/view_prim.bend`, `Targets/Wasm/shared/proofs/view_wasm.bend`, `Targets/Wasm/Link/proofs/op_put.bend`, `Solver/Core/proofs/{kind_view,term_refs}.bend`.
 - **Shared target layer:** `Targets/shared/{walk,homes,place,label,build,word,backend}` + `Targets/shared/proofs/{walk_*,place_*,label_*,build,modules,counts}`.
 - **Unified domains:** `Wasm/Build`, `Wasm/Link` (labels/places/op_put/`O(n log n)` `Funcs.edit`), `Wasm/Emit` -> `Targets/shared/word.bend`, `Spirv/Build`, `Spirv/Link` (labels/places/word), `Spirv/Machine/proofs/{module,tree}` (`-3,324` L), `Drive:Ix` -> `Shared/tree`, `Front/Term:Quan` -> `Book:Quan`, 3 leaf-trees -> `Shared/leaf` (78 files), `Solver/Program/reader` -> `Shared/bittree` (`table.bend` `383 -> 20` L), `Wasm/Model/simd:Lanes` -> `Shared/vec`, `Demand/impl` -> `Shared/wire`.
 - **Incremental SPIR-V (`42c5e8f`):** Target-agnostic `~`-parameterized `Incremental/Engine/core.bend` & `Session/Server/core.bend` + `Targets/Spirv/Link/edit.bend` (`O(log N)` `Pl.Places` + `tree_nat` slot cache, ref-counted `Lb.Labels`, dirty-slot `F[slot]` patching) + thin `{Engine,Server}/spirv.bend`.
@@ -69,10 +69,9 @@ Autopsy of remaining `src/`: `70,311` defs (avg `10.6` L/def — tens of thousan
 
 ## 3. Active Batch 2 & Remaining Roadmap
 
-### Batch 2 (3 of 6 engineers finishing right now; `WALK`, `FRONT`, `SHARED` committed)
-1. **`DRIVE` (`Flow`/`Select`/`Drive`, ~3 min left):** `~-11,500+` net L across 53 files (`Flow/proofs/view.bend`, 36 `Select/proofs/` files, 13 `Drive/proofs/` files) — checking last 4 `Select/proofs/` files + header audit.
-2. **`LINK` (`plain_code` + `Wasm/Flat` + `word`):** `~-7,677` net L so far (`plain_code.bend` `20,049 -> 9,549` L, `-52%`!; new `Targets/shared/proofs/word.bend`, `Compiler/Flat/proofs/{bytes_walk,refs,select_refs}.bend`; `rt_labs` `2,000 -> 47` L) — finishing `plain_code` check + compressing lifted `refs.bend` & `Wasm/Flat/proofs/*`.
-3. **`PROOFS` (`Book`/`Theory`/`Prims`):** `~-7,089` net L so far (`Book/proofs/view_term.bend` full inductive kit; unified all 3 `Bk.Term` equalities & deleted `Prims/proofs/same.bend`; 53 files) — compressing remaining `Theory/proofs/` tables toward `-10k+` net L.
+### Batch 2 (2 of 6 engineers finishing right now; `WALK`, `FRONT`, `SHARED`, `DRIVE` committed)
+1. **`LINK` (`plain_code` + `Wasm/Flat` + `word`):** `~-7,677+` net L (`plain_code.bend` `20,049 -> 9,549` L, `-52%`, already passing `ok=579 fail=0` in `17.5s`!; new `Targets/shared/proofs/word.bend`, `Compiler/Flat/proofs/{bytes_walk,refs,select_refs}.bend`; `rt_labs` `2,000 -> 47` L) — compressing lifted `Compiler/Flat/proofs/` & `Wasm/Flat/proofs/*`.
+2. **`PROOFS` (`Book`/`Theory`/`Prims`):** `~-7,089+` net L (`Book/proofs/view_term.bend` full inductive kit; unified all 3 `Bk.Term` equalities & deleted `Prims/proofs/same.bend`; 53 files) — compressing remaining `Theory/proofs/` tables toward `-10k+` net L.
 
 ### Shared Pass 2 (IMMEDIATELY after Batch 2 commits)
 - Unify `Shared/proofs/lin.bend` + `Shared/proofs/linear.bend` into ONE linear solver; delete `Compiler/Naive/proofs/lin.bend` (`598` L, 114 importers) and retire `Runtime/proofs/gc_lin.bend` adapter once `Select/proofs/` unlocks.
