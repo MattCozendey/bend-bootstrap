@@ -321,14 +321,18 @@ def Vars.clear(n: Nat, +id: U32, +zero: U32, o: Out) -> Out:
 
 # the capabilities Shader and VulkanMemoryModel, main with wg lanes in a group, the places of the
 # buffers, and the types
-def Head.put.group(wg: U32, o: Out) -> Out:
-  +o1 = Out.ins(Out.ins(Out.ins(o, 17, [1]), 17, [5345]), 14, [0, 3])
-  +o2 = Out.ins(Out.ins(o1, 15, [5, 13, 1852399981, 0, 12, 14, 15, 16, 17]), 16, [13, 17, wg, 1, 1])
-  +o3 = Out.ins(Out.ins(Out.ins(Out.ins(o2, 71, [12, 11, 28]), 71, [5, 6, 4]), 71, [6, 2]), 72, [6, 0, 35, 0])
+def Head.start(o: Out) -> Out:
+  Out.ins(Out.ins(Out.ins(o, 17, [1]), 17, [5345]), 14, [0, 3])
+
+def Head.types(o: Out) -> Out:
+  +o3 = Out.ins(Out.ins(Out.ins(Out.ins(o, 71, [12, 11, 28]), 71, [5, 6, 4]), 71, [6, 2]), 72, [6, 0, 35, 0])
   +o4 = Out.ins(Out.ins(Out.ins(Out.ins(o3, 71, [14, 34, 0]), 71, [14, 33, 0]), 71, [15, 34, 0]), 71, [15, 33, 1])
   +o5 = Out.ins(Out.ins(Out.ins(Out.ins(o4, 71, [16, 34, 0]), 71, [16, 33, 2]), 71, [17, 34, 0]), 71, [17, 33, 3])
   +o6 = Out.ins(Out.ins(Out.ins(Out.ins(Out.ins(Out.ins(o5, 19, [1]), 20, [2]), 21, [3, 32, 0]), 23, [4, 3, 3]), 29, [5, 3]), 30, [6, 5])
   Out.ins(Out.ins(Out.ins(Out.ins(Out.ins(o6, 32, [7, 1, 4]), 32, [8, 12, 6]), 32, [9, 12, 3]), 32, [10, 7, 3]), 33, [11, 1])
+
+def Head.put.group(wg: U32, o: Out) -> Out:
+  Head.types(Out.ins(Out.ins(Head.start(o), 15, [5, 13, 1852399981, 0, 12, 14, 15, 16, 17]), 16, [13, 17, wg, 1, 1]))
 
 def Head.put(o: Out) -> Out:
   Head.put.group(1, o)
@@ -343,10 +347,15 @@ def Loop.put(+h: U32, t: Exp, b: Code, c: Code, +ids: Ids, o: Out) -> Out:
   +o2 = Goto.put(Label.put(Goto.put(Code.out(b, ids, 0, 0, Label.put(o1, U32.add(h, 1))), U32.add(h, 2)), U32.add(h, 2)), h)
   Out.ins(Out.ins(Code.out(c, ids, 0, 0, Label.put(o2, U32.add(h, 3))), 253, Nil{}), 56, Nil{})
 
+def Main.start(n: U32, +ids: Ids, o: Out) -> Out:
+  Val.out(Out.new(Out.ins(o, 54, [1, 13, 0, 11])), l => o1 =>
+    Vars.put(U32.to_nat(n), Ids.var(ids, 0), Label.put(o1, l)))
+
+def Main.body(a: Code, t: Exp, b: Code, c: Code, +ids: Ids, o: Out) -> Out:
+  Val.out(Out.new(Code.out(a, ids, 0, 0, o)), h => o2 => Loop.put(h, t, b, c, ids, o2))
+
 def Main.put(+n: U32, a: Code, t: Exp, b: Code, c: Code, +ids: Ids, o: Out) -> Out:
-  Val.out(Out.new(Out.ins(o, 54, [1, 13, 0, 11])), l => o1 => Val.out(Out.new(
-    Code.out(a, ids, 0, 0, Vars.clear(U32.to_nat(n), Ids.var(ids, 0), Ids.const(ids, 0), Vars.put(U32.to_nat(n), Ids.var(ids, 0), Label.put(o1, l))))),
-    h => o2 => Loop.put(h, t, b, c, ids, o2)))
+  Main.body(a, t, b, c, ids, Vars.clear(U32.to_nat(n), Ids.var(ids, 0), Ids.const(ids, 0), Main.start(n, ids, o)))
 
 def Out.words(o: Out) -> List<&2, U32>:
   match o:
@@ -369,3 +378,30 @@ def Shader.words.group(wg: U32, s: Shader) -> List<&2, U32>:
 # the module of a shader
 def Shader.words(s: Shader) -> List<&2, U32>:
   Shader.words.group(1, s)
+
+# A dispatch with one lane per workgroup. Variables n and n+1 start
+# with NumWorkgroups.x and the length in words of the control buffer.
+# Both may change between dispatches.
+def Dispatch.head(+id: U32, o: Out) -> Out:
+  +e = Out.ins(Head.start(o), 15, [5, 13, 1852399981, 0, 12, 14, 15, 16, 17, id])
+  Head.types(Out.ins(Out.ins(e, 16, [13, 17, 1, 1, 1]), 71, [id, 11, 24]))
+
+def Dispatch.start(+n: U32, +ids: Ids, id: U32, o: Out) -> Out:
+  +first = Main.start(U32.add(n, 2), ids, o)
+  +init = Vars.clear(U32.to_nat(n), Ids.var(ids, 0), Ids.const(ids, 0), first)
+  +size = Val.out(Out.val(init, 68, 3, [14, 0]), x => p => Out.ins(p, 62, [Ids.var(ids, U32.inc(n)), x]))
+  Val.out(Out.val(size, 61, 4, [id]), v => p =>
+    Val.out(Out.val(p, 81, 3, [v, 0]), x => q => Out.ins(q, 62, [Ids.var(ids, n), x])))
+
+def Dispatch.put(+n: U32, a: Code, t: Exp, b: Code, c: Code, +ks: List<&2, U32>) -> List<&2, U32>:
+  +vars = U32.add(Id.consts(), U32.from_nat(List.length(&2, U32, ks)))
+  +ids : Ids = Ids{ks, vars}
+  +id = U32.add(U32.add(vars, n), 2)
+  +head = Dispatch.head(id, Out{U32.inc(id), Nil{}})
+  +globals = Out.ins(Globals.put(Consts.put(ks, Id.consts(), head)), 59, [7, id, 1])
+  Out.words(Main.body(a, t, b, c, ids, Dispatch.start(n, ids, id, globals)))
+
+def Dispatch.words(s: Shader) -> List<&2, U32>:
+  match s:
+    case Shader{n, +a, +t, +b, +c}:
+      Dispatch.put(n, a, t, b, c, Code.ks(c, Code.ks(b, Exp.ks(t, Code.ks(a, [0, 1])))))
