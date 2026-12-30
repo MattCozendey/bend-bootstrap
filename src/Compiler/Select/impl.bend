@@ -1432,23 +1432,42 @@ def Code.join(z: Nat, c: Fl.Code, +n: Nat, +env: List<&2, Sym>, +ks: List<&2, Kn
 # One instruction does both: Code.at and Code.put with no value for n. The steps between, which
 # the code after them does not need, are left for the way that finds nothing.
 
-# old levels in the new code
-def Lev.at(env: List<&2, Fl.Atom>, a: Fl.Atom) -> Fl.Atom:
-  match a:
-    case Fl.Atom.imm{v}:
-      Fl.Atom.imm{v}
-    case Fl.Atom.loc{i}:
-      Atoms.nth(env, i)
+# A wrapped access removes one consecutive range of levels. Levels below
+# first keep their number. From after to limit they shift down by width.
+type Lev is Data:
+  Lev{first: Nat, after: Nat, width: Nat, limit: Nat}
 
-def Lev.all(+env: List<&2, Fl.Atom>, as: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
+def Lev.start(+n: Nat, +width: Nat) -> Lev:
+  +after = Nat.add(width, n)
+  Lev{n, after, width, 1n+after}
+
+def Lev.more(env: Lev, r: Nat) -> Lev:
+  match env:
+    case Lev{first, after, width, limit}:
+      Lev{first, after, width, Nat.add(r, limit)}
+
+def Lev.local(before: Bool, live: Bool, i: Nat, width: Nat) -> Fl.Atom:
+  match before live:
+    case True{} _:
+      Loc(i)
+    case False{} True{}:
+      Loc(Nat.sub(i, width))
+    case False{} False{}:
+      Fl.Atom.imm{Fl.Val.opq{}}
+
+def Lev.at(env: Lev, a: Fl.Atom) -> Fl.Atom:
+  match env a:
+    case _ Fl.Atom.imm{v}:
+      Fl.Atom.imm{v}
+    case Lev{first, after, width, limit} Fl.Atom.loc{+i}:
+      Lev.local(Nat.is_lt(i, first), Nat.is_le(after, i) && Nat.is_lt(i, limit), i, width)
+
+def Lev.all(+env: Lev, as: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
   match as:
     case Nil{}:
       Nil{}
     case Con{a, rest}:
       Con{Lev.at(env, a), Lev.all(env, rest)}
-
-def Lev.more(env: List<&2, Fl.Atom>, r: Nat, n: Nat) -> List<&2, Fl.Atom>:
-  List.append(&2, Fl.Atom, env, Locs.from(r, n))
 
 def Atom.is_in(a: Fl.Atom, n: Nat, end: Nat) -> Bool:
   match a:
@@ -1520,43 +1539,43 @@ def Code.looks(c: Fl.Code, hit: Bool, +n: Nat, +end: Nat) -> Bool:
     case Fl.Code.stuck{} False{}:
       False{}
 
-# c with its levels in the new code, where n is the next one
-def Code.lev(c: Fl.Code, +n: Nat, +env: List<&2, Fl.Atom>) -> Fl.Code:
+# c with its levels in the new code
+def Code.lev(c: Fl.Code, +env: Lev) -> Fl.Code:
   match c:
     case Fl.Code.op{+o, d}:
-      Fl.Code.op{Op.on(o, Lev.all(env, Op.atoms(o))), Code.lev(d, 1n+n, Lev.more(env, 1n, n))}
+      Fl.Code.op{Op.on(o, Lev.all(env, Op.atoms(o))), Code.lev(d, Lev.more(env, 1n))}
     case Fl.Code.push{f, as, d}:
-      Fl.Code.push{f, Lev.all(env, as), Code.lev(d, n, env)}
+      Fl.Code.push{f, Lev.all(env, as), Code.lev(d, env)}
     case Fl.Code.open{a, d}:
-      Fl.Code.open{Lev.at(env, a), Code.lev(d, 2n+n, Lev.more(env, 2n, n))}
+      Fl.Code.open{Lev.at(env, a), Code.lev(d, Lev.more(env, 2n))}
     case Fl.Code.split{q, a, d}:
-      Fl.Code.split{q, Lev.at(env, a), Code.lev(d, 2n+n, Lev.more(env, 2n, n))}
+      Fl.Code.split{q, Lev.at(env, a), Code.lev(d, Lev.more(env, 2n))}
     case Fl.Code.unpair{a, d}:
-      Fl.Code.unpair{Lev.at(env, a), Code.lev(d, 3n+n, Lev.more(env, 3n, n))}
+      Fl.Code.unpair{Lev.at(env, a), Code.lev(d, Lev.more(env, 3n))}
     case Fl.Code.pair{q, a, d}:
-      Fl.Code.pair{q, Lev.at(env, a), Code.lev(d, 2n+n, Lev.more(env, 2n, n))}
+      Fl.Code.pair{q, Lev.at(env, a), Code.lev(d, Lev.more(env, 2n))}
     case Fl.Code.data{a, d}:
-      Fl.Code.data{Lev.at(env, a), Code.lev(d, n, env)}
+      Fl.Code.data{Lev.at(env, a), Code.lev(d, env)}
     case Fl.Code.rfl{a, d}:
-      Fl.Code.rfl{Lev.at(env, a), Code.lev(d, n, env)}
+      Fl.Code.rfl{Lev.at(env, a), Code.lev(d, env)}
     case Fl.Code.norm{a, d}:
-      Fl.Code.norm{Lev.at(env, a), Code.lev(d, 1n+n, Lev.more(env, 1n, n))}
+      Fl.Code.norm{Lev.at(env, a), Code.lev(d, Lev.more(env, 1n))}
     case Fl.Code.mat{a, k, x, y}:
-      Fl.Code.mat{Lev.at(env, a), k, Code.lev(x, n, env), Code.lev(y, n, env)}
+      Fl.Code.mat{Lev.at(env, a), k, Code.lev(x, env), Code.lev(y, env)}
     case Fl.Code.more{a, x, y}:
-      Fl.Code.more{Lev.at(env, a), Code.lev(x, n, env), Code.lev(y, n, env)}
+      Fl.Code.more{Lev.at(env, a), Code.lev(x, env), Code.lev(y, env)}
     case Fl.Code.arm{a, k, +r, x, o, y}:
-      Fl.Code.arm{Lev.at(env, a), k, r, Code.lev(x, Nat.add(r, n), Lev.more(env, r, n)), Code.lev(o, n, env), Code.lev(y, n, env)}
+      Fl.Code.arm{Lev.at(env, a), k, r, Code.lev(x, Lev.more(env, r)), Code.lev(o, env), Code.lev(y, env)}
     case Fl.Code.num{t, a, x, y}:
-      Fl.Code.num{t, Lev.at(env, a), Code.lev(x, n, env), Code.lev(y, n, env)}
+      Fl.Code.num{t, Lev.at(env, a), Code.lev(x, env), Code.lev(y, env)}
     case Fl.Code.test{r, a, b, x, y}:
-      Fl.Code.test{r, Lev.at(env, a), Lev.at(env, b), Code.lev(x, n, env), Code.lev(y, n, env)}
+      Fl.Code.test{r, Lev.at(env, a), Lev.at(env, b), Code.lev(x, env), Code.lev(y, env)}
     case Fl.Code.len{a, x, y}:
-      Fl.Code.len{Lev.at(env, a), Code.lev(x, 1n+n, Lev.more(env, 1n, n)), Code.lev(y, n, env)}
+      Fl.Code.len{Lev.at(env, a), Code.lev(x, Lev.more(env, 1n)), Code.lev(y, env)}
     case Fl.Code.at{a, k, i, x, y}:
-      Fl.Code.at{Lev.at(env, a), Lev.at(env, k), Lev.at(env, i), Code.lev(x, 1n+n, Lev.more(env, 1n, n)), Code.lev(y, n, env)}
+      Fl.Code.at{Lev.at(env, a), Lev.at(env, k), Lev.at(env, i), Code.lev(x, Lev.more(env, 1n)), Code.lev(y, env)}
     case Fl.Code.put{a, k, i, v, x, y}:
-      Fl.Code.put{Lev.at(env, a), Lev.at(env, k), Lev.at(env, i), Lev.at(env, v), Code.lev(x, 1n+n, Lev.more(env, 1n, n)), Code.lev(y, n, env)}
+      Fl.Code.put{Lev.at(env, a), Lev.at(env, k), Lev.at(env, i), Lev.at(env, v), Code.lev(x, Lev.more(env, 1n)), Code.lev(y, env)}
     case Fl.Code.ret{a}:
       Fl.Code.ret{Lev.at(env, a)}
     case Fl.Code.jump{f, as}:
@@ -1571,17 +1590,6 @@ def Code.lev(c: Fl.Code, +n: Nat, +env: List<&2, Fl.Atom>) -> Fl.Code:
       Fl.Code.min{Lev.at(env, a), Lev.at(env, b)}
     case Fl.Code.stuck{}:
       Fl.Code.stuck{}
-
-def Lev.gone(r: Nat, as: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
-  match r:
-    case 0n:
-      as
-    case 1n+p:
-      Con{Fl.Atom.imm{Fl.Val.opq{}}, Lev.gone(p, as)}
-
-# the levels below n, r levels that nothing looks at, and one more
-def Lev.start(+n: Nat, r: Nat) -> List<&2, Fl.Atom>:
-  List.append(&2, Fl.Atom, Locs.from(n, 0n), Lev.gone(r, [Loc(n)]))
 
 # no value, for the size of an array
 def Atom.nil() -> Fl.Atom:
@@ -1609,10 +1617,10 @@ def Near.read(+n: Nat, +a: Fl.Atom, +x0: Fl.Atom, c: Fl.Code, +os: List<&2, Fl.O
       same = Atom.same(b1, a) && (Atom.same(k1, Loc(n)) && Atom.same(i1, Loc(2n+n)))
       Near.pick(Code.looks(x, Bool.not(same) || Atom.is_in(v, n, end), n, end),
         u => Fl.Code.len{a, Ops.code(os, Fl.Code.at{b, k, i, Fl.Code.put{b1, k1, i1, v, x, w1}, w}), y},
-        u => Fl.Code.put{a, Atom.nil(), x0, v, Code.lev(x, 1n+n, Lev.start(n, 6n)), Fl.Code.len{a, Ops.code(os, Fl.Code.at{b, k, i, w1, w}), y}})
+        u => Fl.Code.put{a, Atom.nil(), x0, v, Code.lev(x, Lev.start(n, 6n)), Fl.Code.len{a, Ops.code(os, Fl.Code.at{b, k, i, w1, w}), y}})
     case +x:
       Near.pick(Code.looks(x, False{}, n, 5n+n), u => Fl.Code.len{a, Ops.code(os, Fl.Code.at{b, k, i, x, w}), y},
-        u => Fl.Code.at{a, Atom.nil(), x0, Code.lev(x, 1n+n, Lev.start(n, 5n)), Fl.Code.len{a, Ops.code(os, w), y}})
+        u => Fl.Code.at{a, Atom.nil(), x0, Code.lev(x, Lev.start(n, 5n)), Fl.Code.len{a, Ops.code(os, w), y}})
 
 def Near.len(+n: Nat, +a: Fl.Atom, x: Fl.Code, +y: Fl.Code) -> Fl.Code:
   match x:
