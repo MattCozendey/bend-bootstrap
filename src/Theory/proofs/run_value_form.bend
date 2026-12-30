@@ -121,6 +121,13 @@ def waits.view(u: Bk.Term) -> List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Maybe<May
 def waits.Goal(u: Bk.Term, r: List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Maybe<Maybe<Bk.Term>>) -> Type:
   @+ds0: List<&2, Bk.Def> -> @+book0: Cl.Defs.Typed(ds0, ds0) -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, Ev.Arg> -> @+T0: Bk.Term -> @p0: TD.TypedD<ds0, Nil{}, Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n)), T0> -> @w0: {r(e0, xs0) == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds0, T0>
 
+def waits.leaf(u: Bk.Term) -> List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Maybe<Maybe<Bk.Term>>:
+  e => xs => Some{Some{Ev.Term.spine(xs, Ev.Term.subst(u, e, 0n))}}
+
+def waits.on_leaf(+u: Bk.Term) -> waits.Goal(u, waits.leaf(u)):
+  +ds => _ => +e => +xs => +T => _ => w =>
+    leaf_waits(Taker<ds, T>, Ev.Term.spine(xs, Ev.Term.subst(u, e, 0n)), w)
+
 def waits.on_app(+q: Bk.Quan, +f: Bk.Term, +a: Bk.Term,
   ih: waits.Goal(f, waits.view(f))) -> waits.Goal(Bk.Term.App{q, f, a}, waits.view(Bk.Term.App{q, f, a})):
   +ds0 => +book0 => +e0 => +xs0 => +T0 => p0 => w0 =>
@@ -134,8 +141,8 @@ def waits.on_app(+q: Bk.Quan, +f: Bk.Term, +a: Bk.Term,
 # a case tree that waits for more arguments is, by reduction, a λ or a λ-match
 def waits(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n)), T>, w: {Ev.Eval.walk(t, e, xs) == Some{None{}} : Maybe<Maybe<Bk.Term>>}) -> Taker<ds, T>:
   Vt.term.walk_ind(~(List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Maybe<Maybe<Bk.Term>>), ~waits.view,
-    ~(u => e0 => xs0 => Some{Some{Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n))}}), ~waits.Goal,
-    ~(u => ds0 => _ => e0 => xs0 => T0 => _ => w0 => leaf_waits(Taker<ds0, T0>, Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n)), w0)), ~{==},
+    ~waits.leaf, ~waits.Goal,
+    ~waits.on_leaf, ~{==},
     ~(l => f => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.lam(ds0, book0, l, f, e0, xs0, T0, p0, w0, ih)),
     ~waits.on_app,
     ~(h => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.prj(ds0, book0, h, e0, xs0, T0, p0, w0, ih)),
