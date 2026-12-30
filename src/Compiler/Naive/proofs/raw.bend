@@ -85,29 +85,48 @@ def rawr.tm(m: Maybe<Bk.Term>, -k: List<&2, Word(8n)>, -es: Gh.G) -> {Gh.tm(rawr
     case None{}:
       {==}
 
-def raw.tm.nt(+ds: List<&2, Bk.Def>, +es: Gh.G, u: Bk.Term) -> Bk.Term:
-  Vt.term.mask_f(10n, Bk.Term, v => Gh.tm(RAW(ds, v, es)), v => El.Term.subst(v, Gh.te(es), 0n))(u)
-
-def raw.tm.tup(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G,
-  ha: {Gh.tm(RAW(ds, a, es)) == El.Term.subst(a, Gh.te(es), 0n) : Bk.Term},
-  hb: {Gh.tm(RAW(ds, b, es)) == El.Term.subst(b, Gh.te(es), 0n) : Bk.Term}) ->
-  {Bk.Term.Tup{q, Gh.tm(RAW(ds, a, es)), Gh.tm(RAW(ds, b, es))} == Bk.Term.Tup{q, El.Term.subst(a, Gh.te(es), 0n), El.Term.subst(b, Gh.te(es), 0n)} : Bk.Term}:
-  %ha : {Bk.Term.Tup{q, Gh.tm(RAW(ds, a, es)), Gh.tm(RAW(ds, b, es))} == Bk.Term.Tup{q, _, El.Term.subst(b, Gh.te(es), 0n)} : Bk.Term}
-  %hb : {Bk.Term.Tup{q, Gh.tm(RAW(ds, a, es)), Gh.tm(RAW(ds, b, es))} == Bk.Term.Tup{q, Gh.tm(RAW(ds, a, es)), _} : Bk.Term}
-  {==}
-
 def raw.tm(u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G) -> {Gh.tm(RAW(ds, u, es)) == El.Term.subst(u, Gh.te(es), 0n) : Bk.Term}:
-  Vt.term.tup.ind(~(v => @+ds0: List<&2, Bk.Def> -> @+es0: Gh.G -> {Gh.tm(RAW(ds0, v, es0)) == El.Term.subst(v, Gh.te(es0), 0n) : Bk.Term}),
-    ~(+v => sub => +ds0 => +es0 => Vt.term.at.f(10n, Bk.Term, v, x => Gh.tm(RAW(ds0, x, es0)), x => raw.tm.nt(ds0, es0, x),
-      x => r => Vt.Tup.Sub(~(y => @+d1: List<&2, Bk.Def> -> @+e1: Gh.G -> {Gh.tm(RAW(d1, y, e1)) == El.Term.subst(y, Gh.te(e1), 0n) : Bk.Term}), x) -> {r == El.Term.subst(x, Gh.te(es0), 0n) : Bk.Term},
-      +x => _ => Vt.term.at.f2(0n, 1n, Bk.Term, x, w => raw.tm.nt(ds0, es0, w), w => El.Term.subst(w, Gh.te(es0), 0n),
-        w => r => {r == El.Term.subst(w, Gh.te(es0), 0n) : Bk.Term},
-        _ => {==}, {==},
-        +i => Gh.ng.tm(es0, i),
-        +k => rawr.tm(Gh.bod(El.Book.get(ds0, k)), k, es0)),
-      {==},
-      +q => +a => +b => s => s({Bk.Term.Tup{q, Gh.tm(RAW(ds0, a, es0)), Gh.tm(RAW(ds0, b, es0))} == Bk.Term.Tup{q, El.Term.subst(a, Gh.te(es0), 0n), El.Term.subst(b, Gh.te(es0), 0n)} : Bk.Term}, iha => ihb => raw.tm.tup(q, a, b, ds0, es0, iha(ds0, es0), ihb(ds0, es0))))(sub)),
-    u)(ds, es)
+  match u:
+    case Bk.Term.Var{i}:
+      Gh.ng.tm(es, i)
+    case Bk.Term.Ref{+k}:
+      rawr.tm(Gh.bod(El.Book.get(ds, k)), k, es)
+    case Bk.Term.Tup{+q, +a, +b}:
+      %raw.tm(a, ds, es) : {Bk.Term.Tup{q, Gh.tm(RAW(ds, a, es)), Gh.tm(RAW(ds, b, es))} == Bk.Term.Tup{q, _, El.Term.subst(b, Gh.te(es), 0n)} : Bk.Term}
+      %raw.tm(b, ds, es) : {Bk.Term.Tup{q, Gh.tm(RAW(ds, a, es)), Gh.tm(RAW(ds, b, es))} == Bk.Term.Tup{q, Gh.tm(RAW(ds, a, es)), _} : Bk.Term}
+      {==}
+    case Bk.Term.Ann{_, _}:
+      {==}
+    case Bk.Term.Let{_, _, _}:
+      {==}
+    case Bk.Term.Typ{_}:
+      {==}
+    case Bk.Term.Min{_, _}:
+      {==}
+    case Bk.Term.All{_, _, _}:
+      {==}
+    case Bk.Term.Lam{_, _}:
+      {==}
+    case Bk.Term.App{_, _, _}:
+      {==}
+    case Bk.Term.Sig{_, _, _}:
+      {==}
+    case Bk.Term.Prj{_}:
+      {==}
+    case Bk.Term.Enu{_}:
+      {==}
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Mat{_, _, _}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{_, _, _}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{_, _, _}:
+      {==}
 
 def rawf.wf(tk: Bool, -v: Bk.Term, -k: List<&2, Word(8n)>, -es: Gh.G, -ds: List<&2, Bk.Def>, h: Gh.we(es, ds), e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, g: {Nv.Term.is_fun(v) == tk : Bool}) ->
   Gh.wf(rawf(tk, v, k, es), ds):
