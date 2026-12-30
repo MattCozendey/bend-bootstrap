@@ -99,8 +99,8 @@ def give.end(fs: List<&2, Fl.Frame>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat,
 # As with.one, with.any and with.two, but the run stays at the state s, which makes the call.
 
 def tail.one(+x: Ss.Fix, +fine: Ss.Fix.fine(x), -y: Nat, -k: Nat, -n: Nat, +p: Sp.Pt, -room: Nat, +at: Sp.At(x, p, room), +b: Fl.Atom, fits: Ss.T(Fl.Atom.fits(b)), +s: Fl.State, -f: Fl.Val -> Fl.Step, -r: Nt.Res,
-  o: Sn.One(Ss.Fix.bs(x), s, Fl.Atom.val(Sp.Pt.e(p), b), f),
-  go: @+v: Fl.Val -> @+a: Sv.Ad -> {Fl.Atom.val(Sp.Pt.e(p), b) == Some{v} : Maybe<&2, Fl.Val>} -> Ss.T(Fl.Val.is_term(v)) -> St.Given(p, b, v, a) -> {Fl.State.step(Ss.Fix.bs(x), s) == f(v) : Fl.Step} -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r)) -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r):
+  o: Sn.One(Ss.Fix.bs(x), s, Sp.Pt.val(p, b), f),
+  go: @+v: Fl.Val -> @+a: Sv.Ad -> {Sp.Pt.val(p, b) == Some{v} : Maybe<&2, Fl.Val>} -> Ss.T(Fl.Val.is_term(v)) -> St.Given(p, b, v, a) -> {Fl.State.step(Ss.Fix.bs(x), s) == f(v) : Fl.Step} -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r)) -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r):
   match o:
     case Inl{e}:
       Sn.ends.wrong(x, y, k, n, s, r, e)
@@ -108,8 +108,8 @@ def tail.one(+x: Ss.Fix, +fine: Ss.Fix.fine(x), -y: Nat, -k: Nat, -n: Nat, +p: S
       St.given.use(p, b, v, Ss.Ends(x, y, k, n, Fl.Step.next{s}, r), St.given.word(p, b, v, Sn.atom.word(b, p, x, fine, room, at, fits, v, ev)), +a => g => go(v, a, ev, term, g, es))
 
 def tail.any(+x: Ss.Fix, +fine: Ss.Fix.fine(x), -y: Nat, -k: Nat, -n: Nat, +p: Sp.Pt, -room: Nat, +at: Sp.At(x, p, room), +b: Fl.Atom, fits: Ss.T(Fl.Atom.fits(b)), +s: Fl.State, -f: Fl.Val -> Fl.Step, -r: Nt.Res,
-  o: Sn.Any(Ss.Fix.bs(x), s, Fl.Atom.val(Sp.Pt.e(p), b), f),
-  go: @+v: Fl.Val -> @+a: Sv.Ad -> {Fl.Atom.val(Sp.Pt.e(p), b) == Some{v} : Maybe<&2, Fl.Val>} -> St.Given(p, b, v, a) -> {Fl.State.step(Ss.Fix.bs(x), s) == f(v) : Fl.Step} -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r)) -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r):
+  o: Sn.Any(Ss.Fix.bs(x), s, Sp.Pt.val(p, b), f),
+  go: @+v: Fl.Val -> @+a: Sv.Ad -> {Sp.Pt.val(p, b) == Some{v} : Maybe<&2, Fl.Val>} -> St.Given(p, b, v, a) -> {Fl.State.step(Ss.Fix.bs(x), s) == f(v) : Fl.Step} -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r)) -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r):
   match o:
     case Inl{e}:
       Sn.ends.wrong(x, y, k, n, s, r, e)
@@ -117,8 +117,8 @@ def tail.any(+x: Ss.Fix, +fine: Ss.Fix.fine(x), -y: Nat, -k: Nat, -n: Nat, +p: S
       St.given.use(p, b, v, Ss.Ends(x, y, k, n, Fl.Step.next{s}, r), St.given.word(p, b, v, Sn.atom.word(b, p, x, fine, room, at, fits, v, ev)), +a => g => go(v, a, ev, g, es))
 
 def tail.two(+x: Ss.Fix, +fine: Ss.Fix.fine(x), -y: Nat, -k: Nat, -n: Nat, +p: Sp.Pt, -room: Nat, +at: Sp.At(x, p, room), +a: Fl.Atom, +b: Fl.Atom, fa: Ss.T(Fl.Atom.fits(a)), fb: Ss.T(Fl.Atom.fits(b)), +s: Fl.State,
-  -q: Fl.Val -> Fl.Val -> Bool, -f: Fl.Val -> Fl.Val -> Fl.Step, -r: Nt.Res, o: Sw.Two(Ss.Fix.bs(x), s, Fl.Atom.val(Sp.Pt.e(p), a), Fl.Atom.val(Sp.Pt.e(p), b), q, f),
-  go: @+v: Fl.Val -> @+w: Fl.Val -> @+i: Sv.Ad -> @+j: Sv.Ad -> {Fl.Atom.val(Sp.Pt.e(p), a) == Some{v} : Maybe<&2, Fl.Val>} -> {Fl.Atom.val(Sp.Pt.e(p), b) == Some{w} : Maybe<&2, Fl.Val>} -> Ss.T(q(v, w)) -> St.Given(p, a, v, i) -> St.Given(p, b, w, j) ->
+  -q: Fl.Val -> Fl.Val -> Bool, -f: Fl.Val -> Fl.Val -> Fl.Step, -r: Nt.Res, o: Sw.Two(Ss.Fix.bs(x), s, Sp.Pt.val(p, a), Sp.Pt.val(p, b), q, f),
+  go: @+v: Fl.Val -> @+w: Fl.Val -> @+i: Sv.Ad -> @+j: Sv.Ad -> {Sp.Pt.val(p, a) == Some{v} : Maybe<&2, Fl.Val>} -> {Sp.Pt.val(p, b) == Some{w} : Maybe<&2, Fl.Val>} -> Ss.T(q(v, w)) -> St.Given(p, a, v, i) -> St.Given(p, b, w, j) ->
     {Fl.State.step(Ss.Fix.bs(x), s) == f(v, w) : Fl.Step} -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r)) -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r):
   match o:
     case Inl{e}:
@@ -130,28 +130,29 @@ def tail.two(+x: Ss.Fix, +fine: Ss.Fix.fine(x), -y: Nat, -k: Nat, -n: Nat, +p: S
 # Return
 # ------
 
-def ret.end(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +v: Fl.Val, +i: Sv.Ad, +ev: {Fl.Atom.val(e, a) == Some{v} : Maybe<&2, Fl.Val>}, given: St.Given(Sp.Pt{env, k, m, ls, h, e, fs}, a, v, i), term: Ss.T(Give.term(v, fs)), kw: Se.Evals(k, Re.Frames.tree(fs), ls, h), step: {Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.ret{a}, e, fs}) == Fl.Step.ret(Ss.Fix.bs(x), v, fs) : Fl.Step}) ->
-  Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{Fl.Code.ret{a}, e, fs}}, Nt.Ins.run(n, Sl.Ins.give(Sl.Atom.exp(env, a), k), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
+def Frame.held(+pt: Sp.Pt) -> Data:
+  Se.Evals(Sp.Pt.k(pt), Re.Frames.tree(Sp.Pt.fs(pt)), Sp.Pt.ls(pt), Sp.Pt.h(pt))
+
+def ret.end(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +v: Fl.Val, +i: Sv.Ad, +ev: {Sp.Pt.val(pt, a) == Some{v} : Maybe<&2, Fl.Val>}, given: St.Given(pt, a, v, i), term: Ss.T(Give.term(v, Sp.Pt.fs(pt))), kw: Frame.held(pt), step: {Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.ret{a}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}) == Fl.Step.ret(Ss.Fix.bs(x), v, Sp.Pt.fs(pt)) : Fl.Step}) ->
+  Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{Fl.Code.ret{a}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}}, Sn.Pt.run(x, pt, n, Sl.Ins.give(Sp.Pt.exp(pt, a), Sp.Pt.k(pt)))):
   match given kw:
     case Tuple{good, Tuple{g, holds}} Tuple{+wk, Tuple{gk, hk}}:
-      give.end(fs, x, fine, n, Fl.State{Fl.Code.ret{a}, e, fs}, v, Sl.Atom.exp(env, a), k, ls, h, Sa.at.tight(x, room, env, k, m, ls, h, e, fs, at), i, g, holds, good, Sa.at.top(x, room, env, k, m, ls, h, e, fs, at), term, wk, gk, hk, step,
-        (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, ev) : {Maybe.map(&2, Fl.Val, Ss.Call, v => Ss.Give.call(v, fs), _) == Some{Ss.Give.call(v, fs)} : Maybe<&2, Ss.Call>}; {==}))
+      give.end(Sp.Pt.fs(pt), x, fine, n, Fl.State{Fl.Code.ret{a}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}, v, Sp.Pt.exp(pt, a), Sp.Pt.k(pt), Sp.Pt.ls(pt), Sp.Pt.h(pt), Sa.at.tight(x, room, pt, at), i, g, holds, good, Sa.at.top(x, room, pt, at), term, wk, gk, hk, step,
+        (%Equal.sym(Maybe<&2, Fl.Val>, Sp.Pt.val(pt, a), Some{v}, ev) : {Maybe.map(&2, Fl.Val, Ss.Call, v => Ss.Give.call(v, Sp.Pt.fs(pt)), _) == Some{Ss.Give.call(v, Sp.Pt.fs(pt))} : Maybe<&2, Ss.Call>}; {==}))
 
 def ret.go(fs: List<&2, Fl.Frame>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +fits: Ss.T(Fl.Atom.fits(a))) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{Fl.Code.ret{a}, e, fs}}, Nt.Ins.run(n, Sl.Ins.give(Sl.Atom.exp(env, a), k), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match fs:
     case Nil{}:
       +s = {Fl.State{Fl.Code.ret{a}, e, Nil{}} : Fl.State}
       tail.one(x, fine, Sn.Code.steps(x), 1n, n, Sp.Pt{env, k, m, ls, h, e, Nil{}}, room, at, a, fits, s, v => Fl.Step.ret(Ss.Fix.bs(x), v, Nil{}), Nt.Ins.run(n, Sl.Ins.give(Sl.Atom.exp(env, a), k), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Sn.one.step(Fl.Atom.val(e, a), Ss.Fix.bs(x), s, v => Fl.Step.ret(Ss.Fix.bs(x), v, Nil{}), {==}, {==}),
-        +v => +i => ev => term => given => step => ret.end(x, fine, n, a, room, env, k, m, ls, h, e, Nil{}, at, v, i, ev, given, term, Sn.frame.word(Sp.Pt{env, k, m, ls, h, e, Nil{}}, x, fine, room, at), step))
+        +v => +i => ev => term => given => step => ret.end(x, fine, n, a, room, Sp.Pt{env, k, m, ls, h, e, Nil{}}, at, v, i, ev, given, term, Sn.frame.word(Sp.Pt{env, k, m, ls, h, e, Nil{}}, x, fine, room, at), step))
     case Con{+f0, +fs0}:
       +s = {Fl.State{Fl.Code.ret{a}, e, Con{f0, fs0}} : Fl.State}
       tail.any(x, fine, Sn.Code.steps(x), 1n, n, Sp.Pt{env, k, m, ls, h, e, Con{f0, fs0}}, room, at, a, fits, s, v => Fl.Step.ret(Ss.Fix.bs(x), v, Con{f0, fs0}), Nt.Ins.run(n, Sl.Ins.give(Sl.Atom.exp(env, a), k), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Sn.any.step(Fl.Atom.val(e, a), Ss.Fix.bs(x), s, v => Fl.Step.ret(Ss.Fix.bs(x), v, Con{f0, fs0}), {==}, {==}),
-        +v => +i => ev => given => step => ret.end(x, fine, n, a, room, env, k, m, ls, h, e, Con{f0, fs0}, at, v, i, ev, given, {==}, Sn.frame.word(Sp.Pt{env, k, m, ls, h, e, Con{f0, fs0}}, x, fine, room, at), step))
+        +v => +i => ev => given => step => ret.end(x, fine, n, a, room, Sp.Pt{env, k, m, ls, h, e, Con{f0, fs0}}, at, v, i, ev, given, {==}, Sn.frame.word(Sp.Pt{env, k, m, ls, h, e, Con{f0, fs0}}, x, fine, room, at), step))
 
-def sim.ret(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +room: Nat, p: Sp.Pt, +at: Sp.At(x, p, room), +fits: Ss.T(Fl.Atom.fits(a))) -> Sn.Sim(x, n, Fl.Code.ret{a}, p):
-  match p:
-    case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs}:
-      ret.go(fs, x, fine, n, a, room, env, k, m, ls, h, e, at, fits)
+def sim.ret(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, room), +fits: Ss.T(Fl.Atom.fits(a))) -> Sn.Sim(x, n, Fl.Code.ret{a}, p):
+  ret.go(Sp.Pt.fs(p), x, fine, n, a, room, Sp.Pt.env(p), Sp.Pt.k(p), Sp.Pt.n(p), Sp.Pt.ls(p), Sp.Pt.h(p), Sp.Pt.e(p), at, fits)
 
 # Functions and thunks
 # --------------------
@@ -259,19 +260,17 @@ def eval.go(b: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +fs: List<&2, F
       St.ends.same(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Nt.Ins.run(n, Sl.Ins.eval(ea, k), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, Nt.Ins.if{Nt.Test.exp{}, ea, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(ea), [ea, k]}, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.eval()}, [ea, k]}}, ls, Ss.Here.state(h), Ss.Fix.fs(x)), St.run.one(n, False{}, Nt.Test.data{}, ea, Sl.Ins.give(ea, k), Nt.Ins.if{Nt.Test.exp{}, ea, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(ea), [ea, k]}, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.eval()}, [ea, k]}}, ls, h, Ss.Fix.fs(x), Sv.Val.word(v, i), g, (%eb : {Nt.Test.run(Nt.Test.data{}, Sv.Val.word(v, i), Nt.Wd.none{}) == Some{_} : Maybe<&2, Bool>}; Sv.test.data(v, i, term, good))),
         eval.not(v, x, fine, n, fs, s, ea, k, ls, h, live, i, g, holds, good, gf, term, wk, gk, hk, step, (%eb : {Ss.Tail.call(s) == Some{Ss.Eval.call(_, v, fs)} : Maybe<&2, Ss.Call>}; tail)))
 
-def eval.end(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +v: Fl.Val, +i: Sv.Ad, +ev: {Fl.Atom.val(e, a) == Some{v} : Maybe<&2, Fl.Val>}, given: St.Given(Sp.Pt{env, k, m, ls, h, e, fs}, a, v, i), +term: Ss.T(Fl.Val.is_term(v)), kw: Se.Evals(k, Re.Frames.tree(fs), ls, h), step: {Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.eval{a}, e, fs}) == Fl.Step.eval(Ss.Fix.bs(x), v, fs) : Fl.Step}) ->
-  Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{Fl.Code.eval{a}, e, fs}}, Nt.Ins.run(n, Sl.Ins.eval(Sl.Atom.exp(env, a), k), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
+def eval.end(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +v: Fl.Val, +i: Sv.Ad, +ev: {Sp.Pt.val(pt, a) == Some{v} : Maybe<&2, Fl.Val>}, given: St.Given(pt, a, v, i), +term: Ss.T(Fl.Val.is_term(v)), kw: Frame.held(pt), step: {Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.eval{a}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}) == Fl.Step.eval(Ss.Fix.bs(x), v, Sp.Pt.fs(pt)) : Fl.Step}) ->
+  Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{Fl.Code.eval{a}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}}, Sn.Pt.run(x, pt, n, Sl.Ins.eval(Sp.Pt.exp(pt, a), Sp.Pt.k(pt)))):
   match given kw:
     case Tuple{good, Tuple{g, holds}} Tuple{+wk, Tuple{gk, hk}}:
-      eval.go(Fl.Val.is_data(v), x, fine, n, fs, Fl.State{Fl.Code.eval{a}, e, fs}, v, Sl.Atom.exp(env, a), k, ls, h, Sa.at.tight(x, room, env, k, m, ls, h, e, fs, at), i, g, holds, good, Sa.at.top(x, room, env, k, m, ls, h, e, fs, at), term, wk, gk, hk, {==}, step,
-        (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, ev) : {Maybe.map(&2, Fl.Val, Ss.Call, +v => Ss.Eval.call(Fl.Val.is_data(v), v, fs), _) == Some{Ss.Eval.call(Fl.Val.is_data(v), v, fs)} : Maybe<&2, Ss.Call>}; {==}))
+      eval.go(Fl.Val.is_data(v), x, fine, n, Sp.Pt.fs(pt), Fl.State{Fl.Code.eval{a}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}, v, Sp.Pt.exp(pt, a), Sp.Pt.k(pt), Sp.Pt.ls(pt), Sp.Pt.h(pt), Sa.at.tight(x, room, pt, at), i, g, holds, good, Sa.at.top(x, room, pt, at), term, wk, gk, hk, {==}, step,
+        (%Equal.sym(Maybe<&2, Fl.Val>, Sp.Pt.val(pt, a), Some{v}, ev) : {Maybe.map(&2, Fl.Val, Ss.Call, +v => Ss.Eval.call(Fl.Val.is_data(v), v, Sp.Pt.fs(pt)), _) == Some{Ss.Eval.call(Fl.Val.is_data(v), v, Sp.Pt.fs(pt))} : Maybe<&2, Ss.Call>}; {==}))
 
-def sim.eval(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +room: Nat, p: Sp.Pt, +at: Sp.At(x, p, room), +fits: Ss.T(Fl.Atom.fits(a))) -> Sn.Sim(x, n, Fl.Code.eval{a}, p):
-  match p:
-    case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs}:
-      +s = {Fl.State{Fl.Code.eval{a}, e, fs} : Fl.State}
-      tail.one(x, fine, Sn.Code.steps(x), 1n, n, Sp.Pt{env, k, m, ls, h, e, fs}, room, at, a, fits, s, v => Fl.Step.eval(Ss.Fix.bs(x), v, fs), Nt.Ins.run(n, Sl.Ins.eval(Sl.Atom.exp(env, a), k), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Sn.one.step(Fl.Atom.val(e, a), Ss.Fix.bs(x), s, v => Fl.Step.eval(Ss.Fix.bs(x), v, fs), {==}, {==}),
-        +v => +i => ev => term => given => step => eval.end(x, fine, n, a, room, env, k, m, ls, h, e, fs, at, v, i, ev, given, term, Sn.frame.word(Sp.Pt{env, k, m, ls, h, e, fs}, x, fine, room, at), step))
+def sim.eval(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, room), +fits: Ss.T(Fl.Atom.fits(a))) -> Sn.Sim(x, n, Fl.Code.eval{a}, p):
+  +s = {Fl.State{Fl.Code.eval{a}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
+  tail.one(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, a, fits, s, v => Fl.Step.eval(Ss.Fix.bs(x), v, Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Sl.Ins.eval(Sp.Pt.exp(p, a), Sp.Pt.k(p))), Sn.one.step(Sp.Pt.val(p, a), Ss.Fix.bs(x), s, v => Fl.Step.eval(Ss.Fix.bs(x), v, Sp.Pt.fs(p)), {==}, {==}),
+    +v => +i => ev => term => given => step => eval.end(x, fine, n, a, room, p, at, v, i, ev, given, term, Sn.frame.word(p, x, fine, room, at), step))
 
 # A run that stops
 # ----------------
@@ -279,10 +278,8 @@ def sim.eval(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +room: Nat
 def halt.end(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +s: Fl.State, +ls: List<&2, Nt.Wd>, +h: Ss.Here, step: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.stuck{} : Fl.Step}) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   Sn.ends.stuck(x, Sn.Code.steps(x), 1n, n, s, Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Ss.Here.state(h), step, St.stuck.run(n, ls, h, Ss.Fix.fs(x)))
 
-def sim.stuck(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +room: Nat, p: Sp.Pt, +at: Sp.At(x, p, room)) -> Sn.Sim(x, n, Fl.Code.stuck{}, p):
-  match p:
-    case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs}:
-      halt.end(x, fine, n, Fl.State{Fl.Code.stuck{}, e, fs}, ls, h, {==})
+def sim.stuck(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, room)) -> Sn.Sim(x, n, Fl.Code.stuck{}, p):
+  halt.end(x, fine, n, Fl.State{Fl.Code.stuck{}, Sp.Pt.e(p), Sp.Pt.fs(p)}, Sp.Pt.ls(p), Sp.Pt.h(p), {==})
 
 # Call a function
 # ---------------
@@ -383,19 +380,17 @@ def app.tail(+d0: Bool, +a: Fl.Atom, +b: Fl.Atom, +e: Fl.Val, +fs: List<&2, Fl.F
   %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, b), Some{u}, eu) : {Maybe.bind(&2, Fl.Val, Ss.Call, _, z => Ss.App.call(d0, v, z, fs)) == Ss.App.call(d0, v, u, fs) : Maybe<&2, Ss.Call>}
   {==}
 
-def app.end(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +d0: Bool, +a: Fl.Atom, +b: Fl.Atom, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +v: Fl.Val, +u: Fl.Val, +i: Sv.Ad, +j: Sv.Ad, ev: {Fl.Atom.val(e, a) == Some{v} : Maybe<&2, Fl.Val>}, eu: {Fl.Atom.val(e, b) == Some{u} : Maybe<&2, Fl.Val>}, p1: St.Given(Sp.Pt{env, k, m, ls, h, e, fs}, a, v, i), p2: St.Given(Sp.Pt{env, k, m, ls, h, e, fs}, b, u, j), term: Ss.T(Fl.Val.is_term(v)), kw: Se.Evals(k, Re.Frames.tree(fs), ls, h),
-  step: {Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.app{d0, a, b}, e, fs}) == Fl.Step.app(Ss.Fix.bs(x), d0, v, u, fs) : Fl.Step}) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{Fl.Code.app{d0, a, b}, e, fs}}, Nt.Ins.run(n, Sl.Ins.app(d0, Sl.Atom.exp(env, a), Sl.Atom.exp(env, b), k), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
+def app.end(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +d0: Bool, +a: Fl.Atom, +b: Fl.Atom, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +v: Fl.Val, +u: Fl.Val, +i: Sv.Ad, +j: Sv.Ad, ev: {Sp.Pt.val(pt, a) == Some{v} : Maybe<&2, Fl.Val>}, eu: {Sp.Pt.val(pt, b) == Some{u} : Maybe<&2, Fl.Val>}, p1: St.Given(pt, a, v, i), p2: St.Given(pt, b, u, j), term: Ss.T(Fl.Val.is_term(v)), kw: Frame.held(pt),
+  step: {Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.app{d0, a, b}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}) == Fl.Step.app(Ss.Fix.bs(x), d0, v, u, Sp.Pt.fs(pt)) : Fl.Step}) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{Fl.Code.app{d0, a, b}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}}, Sn.Pt.run(x, pt, n, Sl.Ins.app(d0, Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b), Sp.Pt.k(pt)))):
   match p1 p2 kw:
     case Tuple{o1, Tuple{g1, h1}} Tuple{o2, Tuple{g2, h2}} Tuple{+wk, Tuple{gk, hk}}:
-      app.go(v, x, fine, n, d0, fs, Fl.State{Fl.Code.app{d0, a, b}, e, fs}, Sl.Atom.exp(env, a), Sl.Atom.exp(env, b), k, ls, h, Sa.at.tight(x, room, env, k, m, ls, h, e, fs, at), i, j, u, g1, h1, o1, g2, h2, o2, Sa.at.top(x, room, env, k, m, ls, h, e, fs, at), wk, gk, hk, term, step, app.tail(d0, a, b, e, fs, v, u, ev, eu))
+      app.go(v, x, fine, n, d0, Sp.Pt.fs(pt), Fl.State{Fl.Code.app{d0, a, b}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}, Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b), Sp.Pt.k(pt), Sp.Pt.ls(pt), Sp.Pt.h(pt), Sa.at.tight(x, room, pt, at), i, j, u, g1, h1, o1, g2, h2, o2, Sa.at.top(x, room, pt, at), wk, gk, hk, term, step, app.tail(d0, a, b, Sp.Pt.e(pt), Sp.Pt.fs(pt), v, u, ev, eu))
 
-def sim.app(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +d0: Bool, +a: Fl.Atom, +b: Fl.Atom, +room: Nat, p: Sp.Pt, +at: Sp.At(x, p, room), +fits: Ss.T(Fl.Atom.fits(a) && Fl.Atom.fits(b))) -> Sn.Sim(x, n, Fl.Code.app{d0, a, b}, p):
-  match p:
-    case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs}:
-      +s = {Fl.State{Fl.Code.app{d0, a, b}, e, fs} : Fl.State}
-      tail.two(x, fine, Sn.Code.steps(x), 1n, n, Sp.Pt{env, k, m, ls, h, e, fs}, room, at, a, b, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), fits), K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), fits), s, v => w => Fl.Val.is_term(v), v => w => Fl.Step.app(Ss.Fix.bs(x), d0, v, w, fs), Nt.Ins.run(n, Sl.Ins.app(d0, Sl.Atom.exp(env, a), Sl.Atom.exp(env, b), k), ls, Ss.Here.state(h), Ss.Fix.fs(x)),
-        Sw.two.step(Fl.Atom.val(e, a), Fl.Atom.val(e, b), Ss.Fix.bs(x), s, v => w => Fl.Val.is_term(v), v => w => Fl.Step.app(Ss.Fix.bs(x), d0, v, w, fs), {==}, {==}),
-        +v => +u => +i => +j => ev => eu => term => p1 => p2 => step => app.end(x, fine, n, d0, a, b, room, env, k, m, ls, h, e, fs, at, v, u, i, j, ev, eu, p1, p2, term, Sn.frame.word(Sp.Pt{env, k, m, ls, h, e, fs}, x, fine, room, at), step))
+def sim.app(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +d0: Bool, +a: Fl.Atom, +b: Fl.Atom, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, room), +fits: Ss.T(Fl.Atom.fits(a) && Fl.Atom.fits(b))) -> Sn.Sim(x, n, Fl.Code.app{d0, a, b}, p):
+  +s = {Fl.State{Fl.Code.app{d0, a, b}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
+  tail.two(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, a, b, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), fits), K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), fits), s, v => w => Fl.Val.is_term(v), v => w => Fl.Step.app(Ss.Fix.bs(x), d0, v, w, Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Sl.Ins.app(d0, Sp.Pt.exp(p, a), Sp.Pt.exp(p, b), Sp.Pt.k(p))),
+    Sw.two.step(Sp.Pt.val(p, a), Sp.Pt.val(p, b), Ss.Fix.bs(x), s, v => w => Fl.Val.is_term(v), v => w => Fl.Step.app(Ss.Fix.bs(x), d0, v, w, Sp.Pt.fs(p)), {==}, {==}),
+    +v => +u => +i => +j => ev => eu => term => p1 => p2 => step => app.end(x, fine, n, d0, a, b, room, p, at, v, u, i, j, ev, eu, p1, p2, term, Sn.frame.word(p, x, fine, room, at), step))
 
 # Call a function with a list
 # ---------------------------
@@ -405,23 +400,21 @@ def apply.tail(+t0: Bool, +a: Fl.Atom, +b: Fl.Atom, +e: Fl.Val, +fs: List<&2, Fl
   %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, b), Some{u}, eu) : {Maybe.map(&2, Fl.Val, Ss.Call, xs => Ss.Call.apply{t0, v, xs, fs}, _) == Some{Ss.Call.apply{t0, v, u, fs}} : Maybe<&2, Ss.Call>}
   {==}
 
-def apply.end(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t0: Bool, +a: Fl.Atom, +b: Fl.Atom, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +v: Fl.Val, +u: Fl.Val, +i: Sv.Ad, +j: Sv.Ad, ev: {Fl.Atom.val(e, a) == Some{v} : Maybe<&2, Fl.Val>}, eu: {Fl.Atom.val(e, b) == Some{u} : Maybe<&2, Fl.Val>}, p1: St.Given(Sp.Pt{env, k, m, ls, h, e, fs}, a, v, i), p2: St.Given(Sp.Pt{env, k, m, ls, h, e, fs}, b, u, j), term: Ss.T(Fl.Val.is_term(v)), kw: Se.Evals(k, Re.Frames.tree(fs), ls, h),
-  step: {Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.apply{t0, a, b}, e, fs}) == Fl.Step.apply(Ss.Fix.bs(x), t0, v, u, fs) : Fl.Step}) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{Fl.Code.apply{t0, a, b}, e, fs}}, Nt.Ins.run(n, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.apply(t0)}, [Sl.Atom.exp(env, a), Sl.Atom.exp(env, b), k]}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
+def apply.end(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t0: Bool, +a: Fl.Atom, +b: Fl.Atom, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +v: Fl.Val, +u: Fl.Val, +i: Sv.Ad, +j: Sv.Ad, ev: {Sp.Pt.val(pt, a) == Some{v} : Maybe<&2, Fl.Val>}, eu: {Sp.Pt.val(pt, b) == Some{u} : Maybe<&2, Fl.Val>}, p1: St.Given(pt, a, v, i), p2: St.Given(pt, b, u, j), term: Ss.T(Fl.Val.is_term(v)), kw: Frame.held(pt),
+  step: {Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.apply{t0, a, b}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}) == Fl.Step.apply(Ss.Fix.bs(x), t0, v, u, Sp.Pt.fs(pt)) : Fl.Step}) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{Fl.Code.apply{t0, a, b}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}}, Sn.Pt.run(x, pt, n, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.apply(t0)}, [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b), Sp.Pt.k(pt)]})):
   match p1 p2 kw:
     case Tuple{o1, Tuple{g1, h1}} Tuple{o2, Tuple{g2, h2}} Tuple{+wk, Tuple{gk, hk}}:
-      end.jump(n, x, Fl.State{Fl.Code.apply{t0, a, b}, e, fs}, Ss.Call.apply{t0, v, u, fs}, [Sl.Atom.exp(env, a), Sl.Atom.exp(env, b), k], ls, h, [Sv.Val.word(v, i), Sv.Val.word(u, j), wk],
-        Sc.exps.con(h, Sl.Atom.exp(env, a), [Sl.Atom.exp(env, b), k], ls, Sv.Val.word(v, i), [Sv.Val.word(u, j), wk], g1, Sc.exps.con(h, Sl.Atom.exp(env, b), [k], ls, Sv.Val.word(u, j), [wk], g2, Sc.exps.one(h, k, ls, wk, gk))), {==}, step, apply.tail(t0, a, b, e, fs, v, u, ev, eu),
-        Sa.at.tight(x, room, env, k, m, ls, h, e, fs, at), Sa.all.con(h, Re.Tree.of(v), Re.Pair.trees(Re.Tree.of(u), Re.Frames.tree(fs)), Sv.Val.word(v, i), [Sv.Val.word(u, j), wk], h1, So.all.two(h, Re.Tree.of(u), Re.Frames.tree(fs), Sv.Val.word(u, j), wk, h2, hk)),
-        K.and.i(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{}) && Re.Val.is_good(u, Re.Place.value{}), Re.Frames.are_good(fs), K.and.i(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{}), Re.Val.is_good(u, Re.Place.value{}),
-          K.and.i(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), term, o1), o2), Sa.at.top(x, room, env, k, m, ls, h, e, fs, at)))
+      end.jump(n, x, Fl.State{Fl.Code.apply{t0, a, b}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}, Ss.Call.apply{t0, v, u, Sp.Pt.fs(pt)}, [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b), Sp.Pt.k(pt)], Sp.Pt.ls(pt), Sp.Pt.h(pt), [Sv.Val.word(v, i), Sv.Val.word(u, j), wk],
+        Sc.exps.con(Sp.Pt.h(pt), Sp.Pt.exp(pt, a), [Sp.Pt.exp(pt, b), Sp.Pt.k(pt)], Sp.Pt.ls(pt), Sv.Val.word(v, i), [Sv.Val.word(u, j), wk], g1, Sc.exps.con(Sp.Pt.h(pt), Sp.Pt.exp(pt, b), [Sp.Pt.k(pt)], Sp.Pt.ls(pt), Sv.Val.word(u, j), [wk], g2, Sc.exps.one(Sp.Pt.h(pt), Sp.Pt.k(pt), Sp.Pt.ls(pt), wk, gk))), {==}, step, apply.tail(t0, a, b, Sp.Pt.e(pt), Sp.Pt.fs(pt), v, u, ev, eu),
+        Sa.at.tight(x, room, pt, at), Sa.all.con(Sp.Pt.h(pt), Re.Tree.of(v), Re.Pair.trees(Re.Tree.of(u), Re.Frames.tree(Sp.Pt.fs(pt))), Sv.Val.word(v, i), [Sv.Val.word(u, j), wk], h1, So.all.two(Sp.Pt.h(pt), Re.Tree.of(u), Re.Frames.tree(Sp.Pt.fs(pt)), Sv.Val.word(u, j), wk, h2, hk)),
+        K.and.i(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{}) && Re.Val.is_good(u, Re.Place.value{}), Re.Frames.are_good(Sp.Pt.fs(pt)), K.and.i(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{}), Re.Val.is_good(u, Re.Place.value{}),
+          K.and.i(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), term, o1), o2), Sa.at.top(x, room, pt, at)))
 
-def sim.apply(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t0: Bool, +a: Fl.Atom, +b: Fl.Atom, +room: Nat, p: Sp.Pt, +at: Sp.At(x, p, room), +fits: Ss.T(Fl.Atom.fits(a) && Fl.Atom.fits(b))) -> Sn.Sim(x, n, Fl.Code.apply{t0, a, b}, p):
-  match p:
-    case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs}:
-      +s = {Fl.State{Fl.Code.apply{t0, a, b}, e, fs} : Fl.State}
-      tail.two(x, fine, Sn.Code.steps(x), 1n, n, Sp.Pt{env, k, m, ls, h, e, fs}, room, at, a, b, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), fits), K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), fits), s, v => w => Fl.Val.is_term(v), v => w => Fl.Step.apply(Ss.Fix.bs(x), t0, v, w, fs), Nt.Ins.run(n, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.apply(t0)}, [Sl.Atom.exp(env, a), Sl.Atom.exp(env, b), k]}, ls, Ss.Here.state(h), Ss.Fix.fs(x)),
-        Sw.two.step(Fl.Atom.val(e, a), Fl.Atom.val(e, b), Ss.Fix.bs(x), s, v => w => Fl.Val.is_term(v), v => w => Fl.Step.apply(Ss.Fix.bs(x), t0, v, w, fs), {==}, {==}),
-        +v => +u => +i => +j => ev => eu => term => p1 => p2 => step => apply.end(x, fine, n, t0, a, b, room, env, k, m, ls, h, e, fs, at, v, u, i, j, ev, eu, p1, p2, term, Sn.frame.word(Sp.Pt{env, k, m, ls, h, e, fs}, x, fine, room, at), step))
+def sim.apply(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t0: Bool, +a: Fl.Atom, +b: Fl.Atom, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, room), +fits: Ss.T(Fl.Atom.fits(a) && Fl.Atom.fits(b))) -> Sn.Sim(x, n, Fl.Code.apply{t0, a, b}, p):
+  +s = {Fl.State{Fl.Code.apply{t0, a, b}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
+  tail.two(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, a, b, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), fits), K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), fits), s, v => w => Fl.Val.is_term(v), v => w => Fl.Step.apply(Ss.Fix.bs(x), t0, v, w, Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.apply(t0)}, [Sp.Pt.exp(p, a), Sp.Pt.exp(p, b), Sp.Pt.k(p)]}),
+    Sw.two.step(Sp.Pt.val(p, a), Sp.Pt.val(p, b), Ss.Fix.bs(x), s, v => w => Fl.Val.is_term(v), v => w => Fl.Step.apply(Ss.Fix.bs(x), t0, v, w, Sp.Pt.fs(p)), {==}, {==}),
+    +v => +u => +i => +j => ev => eu => term => p1 => p2 => step => apply.end(x, fine, n, t0, a, b, room, p, at, v, u, i, j, ev, eu, p1, p2, term, Sn.frame.word(p, x, fine, room, at), step))
 
 # Go on with a block
 # ------------------
@@ -489,13 +482,13 @@ def all.then(h: Ss.Here, +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.i
     case Ss.Here{+ms, _, _, +new, +old}:
       all.then.of(vs, ws, ms, new, old, good, all, zk, wk, hk)
 
-def jump.end(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.Fn, +as: List<&2, Fl.Atom>, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +vs: Fl.Val, ev: {Fl.Atom.vals(e, as) == Some{vs} : Maybe<&2, Fl.Val>}, w1: Sa.Atoms.word(Sp.Pt{env, k, m, ls, h, e, fs}, as, vs), kw: Se.Evals(k, Re.Frames.tree(fs), ls, h),
-  step: {Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.jump{f, as}, e, fs}) == Fl.Step.enter(Fl.Block.find(Ss.Fix.bs(x), f), Fl.Way.run{}, vs, fs) : Fl.Step}) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{Fl.Code.jump{f, as}, e, fs}}, Nt.Ins.run(n, Nt.Ins.jump{f, Sl.Atom.exps.then(env, as, [k])}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
+def jump.end(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.Fn, +as: List<&2, Fl.Atom>, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +vs: Fl.Val, ev: {Fl.Atom.vals(Sp.Pt.e(pt), as) == Some{vs} : Maybe<&2, Fl.Val>}, w1: Sa.Atoms.word(pt, as, vs), kw: Frame.held(pt),
+  step: {Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.jump{f, as}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}) == Fl.Step.enter(Fl.Block.find(Ss.Fix.bs(x), f), Fl.Way.run{}, vs, Sp.Pt.fs(pt)) : Fl.Step}) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{Fl.Code.jump{f, as}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}}, Sn.Pt.run(x, pt, n, Nt.Ins.jump{f, Sl.Atom.exps.then(Sp.Pt.env(pt), as, [Sp.Pt.k(pt)])})):
   match w1 kw:
     case Tuple{+good, Tuple{+ws, Tuple{g, all}}} Tuple{+wk, Tuple{gk, hk}}:
-      end.jump(n, x, Fl.State{Fl.Code.jump{f, as}, e, fs}, Ss.Call.block{f, Fl.Way.run{}, vs, fs}, Sl.Atom.exps.then(env, as, [k]), ls, h, List.append(&2, Nt.Wd, ws, [wk]), exps.then(Sl.Atom.exps(env, as), h, ls, ws, g, k, wk, gk), {==}, step,
-        (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.vals(e, as), Some{vs}, ev) : {Maybe.map(&2, Fl.Val, Ss.Call, vs => Ss.Call.block{f, Fl.Way.run{}, vs, fs}, _) == Some{Ss.Call.block{f, Fl.Way.run{}, vs, fs}} : Maybe<&2, Ss.Call>}; {==}),
-        Sa.at.tight(x, room, env, k, m, ls, h, e, fs, at), all.then(h, vs, ws, good, all, Re.Frames.tree(fs), wk, hk), K.and.i(Re.Val.is_good(vs, Re.Place.held{}), Re.Frames.are_good(fs), good, Sa.at.top(x, room, env, k, m, ls, h, e, fs, at)))
+      end.jump(n, x, Fl.State{Fl.Code.jump{f, as}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}, Ss.Call.block{f, Fl.Way.run{}, vs, Sp.Pt.fs(pt)}, Sl.Atom.exps.then(Sp.Pt.env(pt), as, [Sp.Pt.k(pt)]), Sp.Pt.ls(pt), Sp.Pt.h(pt), List.append(&2, Nt.Wd, ws, [wk]), exps.then(Sp.Pt.exps(pt, as), Sp.Pt.h(pt), Sp.Pt.ls(pt), ws, g, Sp.Pt.k(pt), wk, gk), {==}, step,
+        (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.vals(Sp.Pt.e(pt), as), Some{vs}, ev) : {Maybe.map(&2, Fl.Val, Ss.Call, vs => Ss.Call.block{f, Fl.Way.run{}, vs, Sp.Pt.fs(pt)}, _) == Some{Ss.Call.block{f, Fl.Way.run{}, vs, Sp.Pt.fs(pt)}} : Maybe<&2, Ss.Call>}; {==}),
+        Sa.at.tight(x, room, pt, at), all.then(Sp.Pt.h(pt), vs, ws, good, all, Re.Frames.tree(Sp.Pt.fs(pt)), wk, hk), K.and.i(Re.Val.is_good(vs, Re.Place.held{}), Re.Frames.are_good(Sp.Pt.fs(pt)), good, Sa.at.top(x, room, pt, at)))
 
 def tail.op(-x: Ss.Fix, -y: Nat, -k: Nat, -n: Nat, +s: Fl.State, -m: Maybe<&2, Fl.Val>, -b: Bool, -f: Fl.Val -> Fl.Step, -r: Nt.Res, o: So.Has(Ss.Fix.bs(x), s, m, b, f),
   go: @+v: Fl.Val -> {m == Some{v} : Maybe<&2, Fl.Val>} -> {Fl.State.step(Ss.Fix.bs(x), s) == f(v) : Fl.Step} -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r)) -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r):
@@ -505,10 +498,8 @@ def tail.op(-x: Ss.Fix, -y: Nat, -k: Nat, -n: Nat, +s: Fl.State, -m: Maybe<&2, F
     case Inr{Tuple{+v, Tuple{+ev, Tuple{_, es}}}}:
       go(v, ev, es)
 
-def sim.jump(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.Fn, +as: List<&2, Fl.Atom>, +room: Nat, p: Sp.Pt, +at: Sp.At(x, p, room), +fits: Ss.T(Fl.Atoms.fit(as))) -> Sn.Sim(x, n, Fl.Code.jump{f, as}, p):
-  match p:
-    case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs}:
-      +s = {Fl.State{Fl.Code.jump{f, as}, e, fs} : Fl.State}
-      tail.op(x, Sn.Code.steps(x), 1n, n, s, Fl.Atom.vals(e, as), True{}, vs => Fl.Step.enter(Fl.Block.find(Ss.Fix.bs(x), f), Fl.Way.run{}, vs, fs), Nt.Ins.run(n, Nt.Ins.jump{f, Sl.Atom.exps.then(env, as, [k])}, ls, Ss.Here.state(h), Ss.Fix.fs(x)),
-        So.has.step(Fl.Atom.vals(e, as), True{}, Ss.Fix.bs(x), s, vs => Fl.Step.enter(Fl.Block.find(Ss.Fix.bs(x), f), Fl.Way.run{}, vs, fs), {==}, {==}),
-        +vs => +ev => step => jump.end(x, fine, n, f, as, room, env, k, m, ls, h, e, fs, at, vs, ev, Sa.atoms.word(as, Sp.Pt{env, k, m, ls, h, e, fs}, x, fine, room, at, fits, vs, ev), Sn.frame.word(Sp.Pt{env, k, m, ls, h, e, fs}, x, fine, room, at), step))
+def sim.jump(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.Fn, +as: List<&2, Fl.Atom>, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, room), +fits: Ss.T(Fl.Atoms.fit(as))) -> Sn.Sim(x, n, Fl.Code.jump{f, as}, p):
+  +s = {Fl.State{Fl.Code.jump{f, as}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
+  tail.op(x, Sn.Code.steps(x), 1n, n, s, Fl.Atom.vals(Sp.Pt.e(p), as), True{}, vs => Fl.Step.enter(Fl.Block.find(Ss.Fix.bs(x), f), Fl.Way.run{}, vs, Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Nt.Ins.jump{f, Sl.Atom.exps.then(Sp.Pt.env(p), as, [Sp.Pt.k(p)])}),
+    So.has.step(Fl.Atom.vals(Sp.Pt.e(p), as), True{}, Ss.Fix.bs(x), s, vs => Fl.Step.enter(Fl.Block.find(Ss.Fix.bs(x), f), Fl.Way.run{}, vs, Sp.Pt.fs(p)), {==}, {==}),
+    +vs => +ev => step => jump.end(x, fine, n, f, as, room, p, at, vs, ev, Sa.atoms.word(as, p, x, fine, room, at, fits, vs, ev), Sn.frame.word(p, x, fine, room, at), step))

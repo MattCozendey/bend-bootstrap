@@ -11,12 +11,9 @@ import ../../Flow/impl.bend as Fl
 import ../../Names/proof.bend as Np
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
-import ../../Runtime/proofs/gc_heap.bend as Hp
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
-import ./sim_heap.bend as Sh
 import ./sim_run.bend as Sr
-import ./sim_env.bend as Se
 import ./sim_pt.bend as Sp
 import ./sim_end.bend as Sn
 import ./sim_call.bend as Sc
@@ -143,13 +140,6 @@ def of(+k: List<&2, Word(8n)>, n: Nat) -> Is.of(Sl.Tree.of(k, n), k, n):
 def Node.val(+u: Fl.Val, +v: Fl.Val) -> Fl.Val:
   Fl.Val.ctor{Sl.Name.node(), Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}}
 
-def Code(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>) -> Nt.Ins:
-  Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))
-
-# the instruction c, for the operation that makes v
-def Goal(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +v: Fl.Val, +c: Nt.Ins) -> Data:
-  Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, v), fs}}, Nt.Ins.run(n, c, ls, Ss.Here.state(h), Ss.Fix.fs(x)))
-
 def two.good(+u: Fl.Val, +v: Fl.Val, t1: Ss.T(Fl.Val.is_term(u)), g1: Ss.T(Re.Val.is_good(u, Re.Place.value{})), t2: Ss.T(Fl.Val.is_term(v)), g2: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) ->
   Ss.T(Re.Val.is_good(Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, Re.Place.fields{})):
   K.and.i(Fl.Val.is_term(u) && Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(Fl.Val.con{v, Fl.Val.nil{}}, Re.Place.fields{}), K.and.i(Fl.Val.is_term(u), Re.Val.is_good(u, Re.Place.value{}), t1, g1),
@@ -159,35 +149,35 @@ def two.good(+u: Fl.Val, +v: Fl.Val, t1: Ss.T(Fl.Val.is_term(u)), g1: Ss.T(Re.Va
 def node.tree(+u: Fl.Val, +v: Fl.Val, +w: Nt.Wd, +y: Nt.Wd, e: {Nt.Wd.all_data([w, y]) == Fl.Val.is_data.go(Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, True{}) : Bool}) -> {Nd.Node.tree(w, y, Re.Tree.of(u), Re.Tree.of(v)) == Re.Tree.of(Node.val(u, v)) : Gc.Tree}:
   Equal.cong(Bool, Gc.Tree, d => Gc.Tree.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, d, Nd.Node.trees(Re.Tree.of(u), Re.Tree.of(v))}, Nt.Wd.all_data([w, y]), Fl.Val.is_data.go(Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, True{}), e)
 
-def node.more(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +p: Nat, +v: Fl.Val, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, +c: Nt.Ins, a: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, g: Ss.Ends.more(Nd.Enough(x), p, Ss.Helper.run(x, p, Sl.Rt.node(), ws, h))) ->
-  Goal(x, 1n+p, d, env, k, m, ls, h, e, fs, v, Nt.Ins.call{Sl.Rt.node(), es, c}):
+def node.more(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +pt: Sp.Pt, +p: Nat, +v: Fl.Val, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, +c: Nt.Ins, a: {Nt.State.exps(Sp.Pt.state(pt), es, Sp.Pt.ls(pt)) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, g: Ss.Ends.more(Nd.Enough(x), p, Ss.Helper.run(x, p, Sl.Rt.node(), ws, Sp.Pt.h(pt)))) ->
+  Sn.Pt.goal(x, 1n+p, d, pt, v, Nt.Ins.call{Sl.Rt.node(), es, c}):
   (r, l) = g
-  Sn.ends.more(x, Sn.Code.steps(x), 1n, 1n+p, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, v), fs}}, Nt.Ins.run(1n+p, Nt.Ins.call{Sl.Rt.node(), es, c}, ls, Ss.Here.state(h), Ss.Fix.fs(x)), Sr.run.call(p, Sl.Rt.node(), es, c, ls, Ss.Here.state(h), Ss.Fix.fs(x), ws, Nt.Res.more{}, a, r), l)
+  Sn.ends.more(x, Sn.Code.steps(x), 1n, 1n+p, Sn.Pt.next(pt, d, v), Sn.Pt.run(x, pt, 1n+p, Nt.Ins.call{Sl.Rt.node(), es, c}), Sr.run.call(p, Sl.Rt.node(), es, c, Sp.Pt.ls(pt), Sp.Pt.state(pt), Ss.Fix.fs(x), ws, Nt.Res.more{}, a, r), l)
 
-def node.use(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +p: Nat, +room: Nat, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(2n, room)), +z: Gc.Tree, +v: Fl.Val, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, a: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>},
-  +tree: {z == Re.Tree.of(v) : Gc.Tree}, good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, 1n+p, d, q), g: Nd.Ends(x, 2n, h, z, p, Ss.Helper.run(x, p, Sl.Rt.node(), ws, h))) -> Goal(x, 1n+p, d, env, k, m, ls, h, e, fs, v, Nt.Ins.call{Sl.Rt.node(), es, Code(x, 1n+p, d, env, k, m, ls, h, e, fs)}):
+def node.use(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +pt: Sp.Pt, +p: Nat, +room: Nat, +at: Sp.At(x, pt, Nat.add(2n, room)), +z: Gc.Tree, +v: Fl.Val, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, a: {Nt.State.exps(Sp.Pt.state(pt), es, Sp.Pt.ls(pt)) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>},
+  +tree: {z == Re.Tree.of(v) : Gc.Tree}, good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), ih: Sn.Continue(x, 1n+p, d, room), g: Nd.Ends(x, 2n, Sp.Pt.h(pt), z, p, Ss.Helper.run(x, p, Sl.Rt.node(), ws, Sp.Pt.h(pt)))) -> Sn.Pt.goal(x, 1n+p, d, pt, v, Nt.Ins.call{Sl.Rt.node(), es, Sn.Pt.bind(pt, d)}):
   match g:
     case Inl{q}:
-      node.more(x, 1n+p, d, env, k, m, ls, h, e, fs, p, v, es, ws, Code(x, 1n+p, d, env, k, m, ls, h, e, fs), a, q)
+      node.more(x, 1n+p, d, pt, p, v, es, ws, Sn.Pt.bind(pt, d), a, q)
     case Inr{Tuple{+w, Tuple{+i, Tuple{r, Tuple{live, Tuple{after, holds}}}}}}:
-      Sc.call.ret(x, Sn.Code.steps(x), 1n, p, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, v), fs}}, Sl.Rt.node(), es, Code(x, 1n+p, d, env, k, m, ls, h, e, fs), ls, h, Ss.Fix.fs(x), ws, w, i, a, r,
-        Sa.bind.point(x, 1n+p, d, 2n, room, env, k, m, ls, h, e, fs, at, v, i, live, after, w, (%tree : Ss.Here.holds(i, _, w); holds), good, ih))
+      Sc.call.ret(x, Sn.Code.steps(x), 1n, p, Sn.Pt.next(pt, d, v), Sl.Rt.node(), es, Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), Ss.Fix.fs(x), ws, w, i, a, r,
+        Sa.bind.point(x, 1n+p, d, 2n, room, pt, at, v, i, live, after, w, (%tree : Ss.Here.holds(i, _, w); holds), good, ih))
 
-def node.words(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(2n, room)), +u: Fl.Val, +v: Fl.Val, +es: List<&2, Nt.Exp>, +w: Nt.Wd, +y: Nt.Wd,
-  a: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{[w, y]} : Maybe<&2, List<&2, Nt.Wd>>}, +one: Ss.Here.holds(h, Re.Tree.of(u), w), +two: Ss.Here.holds(h, Re.Tree.of(v), y), +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, Re.Place.fields{})), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) ->
-  Goal(x, n, d, env, k, m, ls, h, e, fs, Node.val(u, v), Nt.Ins.call{Sl.Rt.node(), es, Code(x, n, d, env, k, m, ls, h, e, fs)}):
+def node.words(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(2n, room)), +u: Fl.Val, +v: Fl.Val, +es: List<&2, Nt.Exp>, +w: Nt.Wd, +y: Nt.Wd,
+  a: {Nt.State.exps(Sp.Pt.state(pt), es, Sp.Pt.ls(pt)) == Some{[w, y]} : Maybe<&2, List<&2, Nt.Wd>>}, +one: Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(u), w), +two: Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(v), y), +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, Re.Place.fields{})), ih: Sn.Continue(x, n, d, room)) ->
+  Sn.Pt.goal(x, n, d, pt, Node.val(u, v), Nt.Ins.call{Sl.Rt.node(), es, Sn.Pt.bind(pt, d)}):
   match n:
     case 0n:
-      Sn.ends.more(x, Sn.Code.steps(x), 1n, 0n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Node.val(u, v)), fs}}, Nt.Ins.run(0n, Nt.Ins.call{Sl.Rt.node(), es, Code(x, 0n, d, env, k, m, ls, h, e, fs)}, ls, Ss.Here.state(h), Ss.Fix.fs(x)), {==}, {==})
+      Sn.ends.more(x, Sn.Code.steps(x), 1n, 0n, Sn.Pt.next(pt, d, Node.val(u, v)), Sn.Pt.run(x, pt, 0n, Nt.Ins.call{Sl.Rt.node(), es, Sn.Pt.bind(pt, d)}), {==}, {==})
     case 1n+(+p):
-      node.use(x, 1n+p, d, env, k, m, ls, h, e, fs, p, room, at, Nd.Node.tree(w, y, Re.Tree.of(u), Re.Tree.of(v)), Node.val(u, v), es, [w, y], a,
-        node.tree(u, v, w, y, Sa.all.data(h, Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, [w, y], good, Nd.both(h, w, y, Re.Tree.of(u), Re.Tree.of(v), one, two))), good, ih,
-        Nd.node(x, fine, h, Sa.at.live(x, Nat.add(2n, room), env, k, m, ls, h, e, fs, at), Sa.at.room(x, 2n, room, env, k, m, ls, h, e, fs, at, {==}), w, y, Re.Tree.of(u), Re.Tree.of(v), tree.whole(u), tree.whole(v), one, two, p))
+      node.use(x, 1n+p, d, pt, p, room, at, Nd.Node.tree(w, y, Re.Tree.of(u), Re.Tree.of(v)), Node.val(u, v), es, [w, y], a,
+        node.tree(u, v, w, y, Sa.all.data(Sp.Pt.h(pt), Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, [w, y], good, Nd.both(Sp.Pt.h(pt), w, y, Re.Tree.of(u), Re.Tree.of(v), one, two))), good, ih,
+        Nd.node(x, fine, Sp.Pt.h(pt), Sa.at.live(x, Nat.add(2n, room), pt, at), Sa.at.room(x, 2n, room, pt, at, {==}), w, y, Re.Tree.of(u), Re.Tree.of(v), tree.whole(u), tree.whole(v), one, two, p))
 
 # LAW: the call of Rt.node is the operation
-def node(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(2n, room)), +u: Fl.Val, +v: Fl.Val,
-  w1: Sn.Atom.word(Sp.Pt{env, k, m, ls, h, e, fs}, a, u), w2: Sn.Atom.word(Sp.Pt{env, k, m, ls, h, e, fs}, b, v), +t1: Ss.T(Fl.Val.is_term(u)), +t2: Ss.T(Fl.Val.is_term(v)), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) ->
-  Goal(x, n, d, env, k, m, ls, h, e, fs, Node.val(u, v), Nt.Ins.call{Sl.Rt.node(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], Code(x, n, d, env, k, m, ls, h, e, fs)}):
+def node(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(2n, room)), +u: Fl.Val, +v: Fl.Val,
+  w1: Sn.Atom.word(pt, a, u), w2: Sn.Atom.word(pt, b, v), +t1: Ss.T(Fl.Val.is_term(u)), +t2: Ss.T(Fl.Val.is_term(v)), ih: Sn.Continue(x, n, d, room)) ->
+  Sn.Pt.goal(x, n, d, pt, Node.val(u, v), Nt.Ins.call{Sl.Rt.node(), [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)], Sn.Pt.bind(pt, d)}):
   match w1 w2:
     case Tuple{Tuple{+w, Tuple{g1, +h1}}, +o1} Tuple{Tuple{+y, Tuple{g2, +h2}}, +o2}:
-      node.words(n, x, fine, d, room, env, k, m, ls, h, e, fs, at, u, v, [Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], w, y, Sc.exps.con(h, Sl.Atom.exp(env, a), [Sl.Atom.exp(env, b)], ls, w, [y], g1, Sc.exps.one(h, Sl.Atom.exp(env, b), ls, y, g2)), h1, h2, two.good(u, v, t1, o1, t2, o2), ih)
+      node.words(n, x, fine, d, room, pt, at, u, v, [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)], w, y, Sc.exps.con(Sp.Pt.h(pt), Sp.Pt.exp(pt, a), [Sp.Pt.exp(pt, b)], Sp.Pt.ls(pt), w, [y], g1, Sc.exps.one(Sp.Pt.h(pt), Sp.Pt.exp(pt, b), Sp.Pt.ls(pt), y, g2)), h1, h2, two.good(u, v, t1, o1, t2, o2), ih)

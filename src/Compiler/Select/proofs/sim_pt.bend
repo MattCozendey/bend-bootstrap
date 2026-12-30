@@ -8,7 +8,6 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/proofs/view.bend as Vf
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
-import ../../Runtime/proofs/gc_heap.bend as Hp
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
@@ -107,31 +106,6 @@ def flat.good(v: Fl.Val, flat: Ss.T(Fl.Val.is_flat(v))) -> Ss.T(Re.Val.is_good(v
 type Pt is Data:
   Pt{env: Sl.Env, k: Nt.Exp, n: Nat, ls: List<&2, Nt.Wd>, h: Ss.Here, e: Fl.Val, fs: List<&2, Fl.Frame>}
 
-# the locals and the heap at p are those of Flow's values, and there is room for a words
-def At(+x: Ss.Fix, p: Pt, +a: Nat) -> Data:
-  match p:
-    case Pt{+env, k, +n, +ls, +h, +e, +fs}:
-      Gc.And(Ss.Here.live(x, h), Gc.And(Ss.Here.room(h, a), Gc.And({List.length(&2, Nt.Wd, ls) == n : Nat}, Gc.And(Se.Env.rel(e, env, 0n, ls, h),
-        Gc.And(Se.Exp.holds(k, Re.Frames.tree(fs), ls, h), Gc.And(Ss.T(Re.Val.is_good(e, Re.Place.held{})), Ss.T(Re.Frames.are_good(fs))))))))
-
-# one more local, and the heap i
-def Pt.local(p: Pt, w: Nt.Wd, i: Ss.Here) -> Pt:
-  match p:
-    case Pt{env, k, n, ls, _, e, fs}:
-      Pt{env, k, 1n+n, Nt.Wds.snoc(ls, w), i, e, fs}
-
-# one more value v, which the expression x gives
-def Pt.value(p: Pt, x: Nt.Exp, v: Fl.Val) -> Pt:
-  match p:
-    case Pt{env, k, n, ls, h, e, fs}:
-      Pt{Sl.Env.snoc(env, x), k, n, ls, h, Fl.Val.snoc(e, v), fs}
-
-# one more frame f, which the expression x gives
-def Pt.frame(p: Pt, x: Nt.Exp, f: Fl.Frame) -> Pt:
-  match p:
-    case Pt{env, _, n, ls, h, e, fs}:
-      Pt{env, x, n, ls, h, e, Con{f, fs}}
-
 def Pt.env(p: Pt) -> Sl.Env:
   match p:
     case Pt{env, _, _, _, _, _, _}: env
@@ -159,6 +133,41 @@ def Pt.e(p: Pt) -> Fl.Val:
 def Pt.fs(p: Pt) -> List<&2, Fl.Frame>:
   match p:
     case Pt{_, _, _, _, _, _, fs}: fs
+
+def Pt.exp(p: Pt, b: Fl.Atom) -> Nt.Exp:
+  Sl.Atom.exp(Pt.env(p), b)
+
+def Pt.exps(p: Pt, bs: List<&2, Fl.Atom>) -> List<&2, Nt.Exp>:
+  Sl.Atom.exps(Pt.env(p), bs)
+
+def Pt.val(p: Pt, b: Fl.Atom) -> Maybe<&2, Fl.Val>:
+  Fl.Atom.val(Pt.e(p), b)
+
+def Pt.state(p: Pt) -> Nt.State:
+  Ss.Here.state(Pt.h(p))
+
+def Pt.eval(+p: Pt, b: Fl.Atom) -> Maybe<&2, Nt.Wd>:
+  Nt.State.exp(Pt.state(p), Pt.exp(p, b), Pt.ls(p))
+
+def Pt.loc(p: Pt) -> Nt.Exp:
+  Nt.Exp.loc{Pt.n(p)}
+
+# the locals and the heap at p are those of Flow's values, and there is room for a words
+def At(+x: Ss.Fix, +p: Pt, +a: Nat) -> Data:
+  Gc.And(Ss.Here.live(x, Pt.h(p)), Gc.And(Ss.Here.room(Pt.h(p), a), Gc.And({List.length(&2, Nt.Wd, Pt.ls(p)) == Pt.n(p) : Nat}, Gc.And(Se.Env.rel(Pt.e(p), Pt.env(p), 0n, Pt.ls(p), Pt.h(p)),
+    Gc.And(Se.Exp.holds(Pt.k(p), Re.Frames.tree(Pt.fs(p)), Pt.ls(p), Pt.h(p)), Gc.And(Ss.T(Re.Val.is_good(Pt.e(p), Re.Place.held{})), Ss.T(Re.Frames.are_good(Pt.fs(p)))))))))
+
+# one more local, and the heap i
+def Pt.local(+p: Pt, w: Nt.Wd, i: Ss.Here) -> Pt:
+  Pt{Pt.env(p), Pt.k(p), 1n+Pt.n(p), Nt.Wds.snoc(Pt.ls(p), w), i, Pt.e(p), Pt.fs(p)}
+
+# one more value v, which the expression x gives
+def Pt.value(+p: Pt, x: Nt.Exp, v: Fl.Val) -> Pt:
+  Pt{Sl.Env.snoc(Pt.env(p), x), Pt.k(p), Pt.n(p), Pt.ls(p), Pt.h(p), Fl.Val.snoc(Pt.e(p), v), Pt.fs(p)}
+
+# one more frame f, which the expression x gives
+def Pt.frame(+p: Pt, x: Nt.Exp, f: Fl.Frame) -> Pt:
+  Pt{Pt.env(p), x, Pt.n(p), Pt.ls(p), Pt.h(p), Pt.e(p), Con{f, Pt.fs(p)}}
 
 def good.snoc(e: Fl.Val, +v: Fl.Val, +h: Ss.T(Re.Val.is_good(e, Re.Place.held{})), +g: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Ss.T(Re.Val.is_good(Fl.Val.snoc(e, v), Re.Place.held{})):
   Vf.val.list.rec(~Fl.Val, ~(_ => u => Re.Val.is_good(u, Re.Place.held{})),
