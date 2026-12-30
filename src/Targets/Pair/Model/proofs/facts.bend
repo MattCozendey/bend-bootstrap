@@ -1,0 +1,233 @@
+# What the host of a pair keeps: the words for the lemmas on views, ports, results and wrong ends
+# ==============================================================================================
+
+import Base
+import ../../../../Shared/tree.bend as Tr
+import ../../../../Shared/tree_nat.bend as Tn
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../shared/target.bend as T
+import ../../../shared/reach.bend as R
+import ../../../shared/outcome.bend as Oc
+import ../host.bend as H
+import ./host.bend as S
+
+# Ports
+# -----
+
+def Pins.readers(pins: List<&2, H.Pin>, +o: Nat) -> Nat:
+  match pins:
+    case Nil{}:
+      0n
+    case Con{H.Pin{j, _, _, True{}}, rest}:
+      Nat.add(Bool.pick(Nat, Nat.is_eq(j, o), 1n, 0n), Pins.readers(rest, o))
+    case Con{H.Pin{_, _, _, False{}}, rest}:
+      Pins.readers(rest, o)
+
+def Port.readers(p: S.MP(), +o: Nat) -> Nat:
+  match p:
+    case Some{H.Port.running{pins}}:
+      Pins.readers(pins, o)
+    case _:
+      0n
+
+# the number of the between-views on o, of all running ports
+def Ports.readers(ps: H.Ports(), +o: Nat) -> Nat:
+  match ps:
+    case Tr.Tree.none{}:
+      0n
+    case Tr.Tree.node{p, l, r}:
+      Nat.add(Port.readers(p, o), Nat.add(Ports.readers(l, o), Ports.readers(r, o)))
+
+# the port p of a slot counts its n readers. A slot that runs, or that is not open, has none
+def Port.counts(p: S.MP(), +n: Nat) -> Data:
+  match p:
+    case Some{H.Port.idle{c}}:
+      {c == n : Nat}
+    case _:
+      {0n == n : Nat}
+
+# Views
+# -----
+
+def In(-A: Data, +x: A, xs: List<&2, A>) -> Data:
+  match xs:
+    case Nil{}:
+      Empty
+    case Con{y, rest}:
+      S.Any({x == y : A}, In(A, x, rest))
+
+# a slice that runs has a view of the bytes from a to a + n of the slot o
+def Pinned(+ps: H.Ports(), +o: Nat, +a: Nat, +n: Nat) -> Data:
+  S.Ex(Nat, k => S.Ex(List<&2, H.Pin>, pins => S.Ex(Bool, w => K.P2({S.port(ps, k) == Some{H.Port.running{pins}} : S.MP()}, In(H.Pin, H.Pin{o, a, n, w}, pins)))))
+
+# a range of the table or a view keeps these bytes
+def Held(+t: H.Regions(), +ps: H.Ports(), +o: Nat, +a: Nat, +n: Nat) -> Data:
+  S.Any(S.Named(t, Some{o}, a, n), Pinned(ps, o, a, n))
+
+# the bytes of b in the host
+def Host.at(~E: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: H.Host<E, X>, b: H.Backing) -> Maybe<&2, T.Bytes()>:
+  match h b:
+    case H.Host{e, _, xs} H.Backing{o, _, a, n}:
+      H.Host.read(~X, xs, read, local(e), o, a, n)
+
+# the machine of the slot o is stopped or has ended
+def Gone(~X: Data, +xs: S.Actors(X), o: Maybe<&2, Nat>) -> Data:
+  match o:
+    case Some{k}:
+      {S.actor(~X, xs, k) == None{} : Maybe<&2, H.Actor<X>>}
+    case None{}:
+      Empty
+
+def Backing.owner(b: H.Backing) -> Maybe<&2, Nat>:
+  match b:
+    case H.Backing{o, _, _, _}:
+      o
+
+# each state from h on finds r at b
+def Finds(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, +h: H.Host<E, X>, qs: List<&2, H.Request>, +r: H.Range, +b: H.Backing) -> Data:
+  match qs:
+    case Nil{}:
+      {H.Range.lookup(r, registry(S.Host.env(E, X, h))) == Some{b} : Maybe<&2, H.Backing>}
+    case Con{+q, +before}:
+      K.P2({H.Range.lookup(r, registry(S.Host.env(E, X, S.Host.after(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, Con{q, before})))) == Some{b} : Maybe<&2, H.Backing>}, Finds(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, before, r, b))
+
+def collects(qs: List<&2, H.Request>, +k: Nat) -> Bool:
+  match qs:
+    case Nil{}:
+      False{}
+    case Con{q, rest}:
+      Bool.or(S.Request.is_collect(q, k), collects(rest, k))
+
+# What the lemmas need from an adapter and a session
+# --------------------------------------------------
+
+# A slice that does not end wrong did not write where Live.safe is false. An empty range counts, too: the memory does not get shorter.
+# A slice gives back only the machine of its own slot, so it cannot change another memory
+def Drive.keeps(-E: Data, -X: Data, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>) -> Type:
+  @+e: E -> @+k: Nat -> @+t: H.Regions() -> @+ps: H.Ports() -> @+w: Bool -> @+x: X -> @+i: T.Bytes() -> @+y: X -> @+q: T.Bytes() -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() ->
+    {drive(e)(k)(H.Live{k, t, ps})(w)(x)(i) == H.Pulse.reply{y, q} : H.Pulse<X>} ->
+    (@+j: Nat -> {Nat.is_lt(j, n) == True{} : Bool} -> {H.Live.safe(H.Live{k, t, ps}, Nat.add(a, j), 1n) == False{} : Bool}) ->
+    {read(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>}
+
+def Pulse.shows(-X: Data, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, p: H.Pulse<X>, +a: Nat, +n: Nat) -> Data:
+  match p:
+    case H.Pulse.reply{x, _}:
+      S.Ex(T.Bytes(), bs => {read(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>})
+    case H.Pulse.end{_, _}:
+      Unit
+
+# The bytes that a request may add to the table: private ones, and at a collect those that the machine of this slot has now
+def Moved.adds(-E: Data, -X: Data, -registry: E -> H.Regions(), -change: E -> H.Change -> Maybe<&2, E>, -route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -start: E -> Nat -> Maybe<&2, X>, -drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, -publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, -ask: E -> T.Bytes() -> H.Response<E>, -external: E -> H.Request -> H.Response<E>, -e: E, -g: E, m: S.Moved<E, X, change, publish, ask, external, e, g>, o: Maybe<&2, Nat>, +a: Nat, +n: Nat) -> Data:
+  match m o:
+    case S.Moved.change{_, _} _:
+      Empty
+    case S.Moved.ask{_, _, _} None{}:
+      Unit
+    case S.Moved.ask{_, _, _} Some{_}:
+      Empty
+    case S.Moved.other{_, _, _} None{}:
+      Unit
+    case S.Moved.other{_, _, _} Some{_}:
+      Empty
+    case S.Moved.publish{_, _, _, _, _} None{}:
+      Unit
+    case S.Moved.publish{k, _, p, _, _} Some{j}:
+      K.P2({j == k : Nat}, Pulse.shows(X, read, p, a, n))
+
+# each range of the table after a request is one from before, or a new one
+def Table.back(-E: Data, -X: Data, -registry: E -> H.Regions(), -change: E -> H.Change -> Maybe<&2, E>, -route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -start: E -> Nat -> Maybe<&2, X>, -drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, -publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, -ask: E -> T.Bytes() -> H.Response<E>, -external: E -> H.Request -> H.Response<E>) -> Type:
+  @+e: E -> @+g: E -> @+m: S.Moved<E, X, change, publish, ask, external, e, g> -> @+o: Maybe<&2, Nat> -> @+a: Nat -> @+n: Nat ->
+    S.Named(registry(g), o, a, n) -> S.Any(S.Named(registry(e), o, a, n), Moved.adds(E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, g, m, o, a, n))
+
+# private bytes with a range before and after a request are the same
+def Private.stays(-E: Data, -X: Data, -registry: E -> H.Regions(), -change: E -> H.Change -> Maybe<&2, E>, -route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -start: E -> Nat -> Maybe<&2, X>, -drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, -publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, -ask: E -> T.Bytes() -> H.Response<E>, -external: E -> H.Request -> H.Response<E>) -> Type:
+  @+e: E -> @+g: E -> @+m: S.Moved<E, X, change, publish, ask, external, e, g> -> @+a: Nat -> @+n: Nat ->
+    S.Named(registry(e), None{}, a, n) -> S.Named(registry(g), None{}, a, n) -> {local(g)(a)(n) == local(e)(a)(n) : Maybe<&2, T.Bytes()>}
+
+# the first table has no range of a machine
+def Table.clean(+t: H.Regions()) -> Type:
+  @+o: Nat -> @+a: Nat -> @+n: Nat -> S.Named(t, Some{o}, a, n) -> Empty
+
+# The input of a launch
+# ---------------------
+
+def Input.join(a: Maybe<&2, T.Bytes()>, b: Maybe<&2, T.Bytes()>) -> Maybe<&2, T.Bytes()>:
+  match a b:
+    case Some{x} Some{y}:
+      Some{List.append(&2, Word(8n), x, y)}
+    case _ _:
+      None{}
+
+def Range.reads(~E: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, e: E, xs: S.Actors(X), b: Maybe<&2, H.Backing>) -> Maybe<&2, T.Bytes()>:
+  match b:
+    case Some{H.Backing{o, _, a, n}}:
+      H.Host.read(~X, xs, read, local(e), o, a, n)
+    case None{}:
+      None{}
+
+# the bytes of the input, each range read where it is now
+def Input.reads(~E: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +e: E, +xs: S.Actors(X), +t: H.Regions(), i: H.Input) -> Maybe<&2, T.Bytes()>:
+  match i:
+    case H.Input.end{}:
+      Some{Nil{}}
+    case H.Input.byte{b, tail}:
+      Input.join(Some{[b]}, Input.reads(~E, ~X, ~read, ~local, e, xs, t, tail))
+    case H.Input.bind{r, tail}:
+      Input.join(Range.reads(~E, ~X, ~read, ~local, e, xs, H.Range.lookup(r, t)), Input.reads(~E, ~X, ~read, ~local, e, xs, t, tail))
+    case H.Input.copy{r, tail}:
+      Input.join(Range.reads(~E, ~X, ~read, ~local, e, xs, H.Range.lookup(r, t)), Input.reads(~E, ~X, ~read, ~local, e, xs, t, tail))
+
+# the ranges that the input binds, in their order
+def Input.binds(+t: H.Regions(), i: H.Input) -> List<&2, Maybe<&2, H.Backing>>:
+  match i:
+    case H.Input.end{}:
+      Nil{}
+    case H.Input.byte{_, tail}:
+      Input.binds(t, tail)
+    case H.Input.copy{_, tail}:
+      Input.binds(t, tail)
+    case H.Input.bind{r, tail}:
+      Con{H.Range.lookup(r, t), Input.binds(t, tail)}
+
+# the views pins are of the ranges bs
+def Pins.are(pins: List<&2, H.Pin>, bs: List<&2, Maybe<&2, H.Backing>>) -> Data:
+  match pins bs:
+    case Nil{} Nil{}:
+      Unit
+    case Con{H.Pin{+o, +a, +n, _}, rest} Con{+b, more}:
+      K.P2(S.Ex(Nat, v => {b == Some{H.Backing{Some{o}, v, a, n}} : Maybe<&2, H.Backing>}), Pins.are(rest, more))
+    case _ _:
+      Empty
+
+# Results that wait
+# -----------------
+
+# the host h, where the result p of the slot k waits
+def Host.waits(~E: Data, ~X: Data, h: H.Host<E, X>, k: Nat, x: X, p: H.Pulse<X>) -> H.Host<E, X>:
+  match h:
+    case H.Host{e, ps, xs}:
+      H.Host{e, ps, Tn.Tree.nat.add(~H.Actor<X>, xs, k, H.Actor{x, Some{p}})}
+
+def Response.waits(~E: Data, ~X: Data, r: H.Response<H.Host<E, X>>, k: Nat, x: X, p: H.Pulse<X>) -> H.Response<H.Host<E, X>>:
+  match r:
+    case H.Response{h, a}:
+      H.Response{Host.waits(~E, ~X, h, k, x, p), a}
+
+# the actor of a slot does not wait with a wrong end
+def Actor.fine(-X: Data, m: Maybe<&2, H.Actor<X>>) -> Data:
+  match m:
+    case Some{H.Actor{_, Some{p}}}:
+      {S.Pulse.is_wrong(X, p) == False{} : Bool}
+    case _:
+      Unit
+
+def Outcome.answer(o: Oc.Outcome) -> H.Answer:
+  match o:
+    case Oc.Outcome.trap{}:
+      H.Answer.trap{}
+    case Oc.Outcome.not_done{}:
+      H.Answer.not_done{}
+    case Oc.Outcome.no_result{}:
+      H.Answer.no_result{}
+    case _:
+      H.Answer.unsupported{}

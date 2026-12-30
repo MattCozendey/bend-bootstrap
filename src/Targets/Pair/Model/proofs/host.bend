@@ -13,6 +13,9 @@ import ../host.bend as H
 def Ex(-A: Data, -P: @-x: A -> Data) -> Data:
   Sigma<&2, &2, A, x => P(x)>
 
+def Any(-A: Data, -B: Data) -> Data:
+  Either<&2, &2, A, B>
+
 def MP() -> Data:
   Maybe<&2, H.Port>
 
