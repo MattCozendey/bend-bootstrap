@@ -30,6 +30,7 @@ import ../../../shared/homes.bend as Wl
 import ../../Code/impl.bend as Cd
 import ../../Link/impl.bend as Lk
 import ../../Link/spec.bend as Ls
+import ../../Link/proofs/prog_ok.bend as Po
 import ../impl.bend as Sb
 import ../program.bend as Spb
 import ./code_names.bend as Cn
@@ -269,10 +270,6 @@ def from.law.of(+b: Lk.Box, +rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def
     Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Sb.Bodies.bytes.of(b, bs2, most), Sb.Bodies.bytes.of(b, bs1, most), Some{w},
       Equal.cong(List<&2, Cd.Body>, Maybe<&2, List<&2, Word(8n)>>, bs => Sb.Bodies.bytes.of(b, bs, most), bs2, bs1, Equal.sym(List<&2, Cd.Body>, bs1, bs2, eb)), e))
 
-def source.bytes.def(+c: Rup.Source, +most: U32) ->
-  {Ls.Source.bytes(c, most) == Ls.Bodies.bytes.of(Lk.Box{}, Ls.Source.bodies(c), most) : Maybe<&2, List<&2, Word(8n)>>}:
-  {==}
-
 def bodies.bytes.def(+bs: List<&2, Cd.Body>, +most: U32) ->
   {Sb.Bodies.bytes(bs, most) == Sb.Bodies.bytes.of(Lk.Box{}, bs, most) : Maybe<&2, List<&2, Word(8n)>>}:
   {==}
@@ -286,7 +283,7 @@ def prog.of(+n: Nat, +ds: List<&2, Bk.Def>, +most: U32, +w: List<&2, Word(8n)>,
   +bs = Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(n, ds))
   (hs, (ok,
     (%P.prog.source(n, ds, hs) : {Ls.Source.bytes(_, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
-     %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Ls.Source.bytes(c, most), Ls.Bodies.bytes.of(Lk.Box{}, Ls.Source.bodies(c), most), source.bytes.def(c, most)) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
+     %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Ls.Source.bytes(c, most), Ls.Bodies.bytes.of(Lk.Box{}, Ls.Source.bodies(c), most), Po.source.bytes.def(c, most)) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
      from.law.of(Lk.Box{}, Rt.Runtime.funs(), n, ds, hs, ok, most, w, eb,
        (%bodies.bytes.def(bs, most) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; e)))))
 

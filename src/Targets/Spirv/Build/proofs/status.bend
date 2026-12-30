@@ -6,6 +6,7 @@
 
 import Base
 import ../../../../Shared/shared.bend as Sd
+import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/bools.bend as Boo
 import ../../../../Shared/proofs/nat.bend as Ta
@@ -96,11 +97,16 @@ def program.code.gen(+regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U32,
   +ps = Lk.Bodies.places(as)
   +ls = Lk.Labels.of(as, Lb.Labels.none())
   +ws : List<&2, U32> = Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(as, ps, ls)}}}}}
-  +hok = Boo.and.i(Bool.and(Bool.not(Lk.Bodies.lack(as, ps)), Lk.Labels.fit(ls)), Lk.Places.distinct(as, Nm.Trie.empty{}),
-    Boo.and.i(Bool.not(Lk.Bodies.lack(as, ps)), Lk.Labels.fit(ls),
-      Equal.cong(Bool, Bool, Bool.not, Lk.Bodies.lack(as, ps), False{}, hlack), hlab), hdis)
+  +hok : {Ct.And.then(Bool.not(Lk.Bodies.lack(as, ps)), u => Ct.And.then(Lk.Labels.fit(ls), v => Lk.Places.distinct(as, Nm.Trie.empty{}))) == True{} : Bool} =
+    (%Equal.sym(Bool, Lk.Bodies.lack(as, ps), False{}, hlack) :
+       {Ct.And.then(Bool.not(_), u => Ct.And.then(Lk.Labels.fit(ls), v => Lk.Places.distinct(as, Nm.Trie.empty{}))) == True{} : Bool};
+     %Equal.sym(Bool, Lk.Labels.fit(ls), True{}, hlab) :
+       {Ct.And.then(_, v => Lk.Places.distinct(as, Nm.Trie.empty{})) == True{} : Bool};
+     hdis)
   +hbc : {Lk.Bodies.code(as, n) == Some{ws} : Maybe<&2, List<&2, U32>>} =
-    Boo.pick.t(Maybe<&2, List<&2, U32>>, Bool.and(Bool.and(Bool.not(Lk.Bodies.lack(as, ps)), Lk.Labels.fit(ls)), Lk.Places.distinct(as, Nm.Trie.empty{})), Some{ws}, None{}, hok)
+    (%Equal.sym(Bool, Ct.And.then(Bool.not(Lk.Bodies.lack(as, ps)), u => Ct.And.then(Lk.Labels.fit(ls), v => Lk.Places.distinct(as, Nm.Trie.empty{}))), True{}, hok) :
+       {Lk.Bodies.code.if(_, as, ps, ls, n) == Some{ws} : Maybe<&2, List<&2, U32>>};
+     {==})
   +elen : {List.length(&2, U32, ws) == Nat.add(Bodies.len(as), 5n) : Nat} =
     Equal.trans(Nat, 5n+List.length(&2, U32, Lk.Bodies.link(as, ps, ls)), 5n+Bodies.len(as), Nat.add(Bodies.len(as), 5n),
       Equal.cong(Nat, Nat, k => 5n+k, List.length(&2, U32, Lk.Bodies.link(as, ps, ls)), Bodies.len(as), bodies.link.len(as, ps, ls)),
@@ -871,10 +877,6 @@ def status.bytes.subst(+b: Lk.Box, +rs1: List<&2, Nt.Fun>, +rs2: List<&2, Nt.Fun
     {Ls.Bodies.bytes.of(b, Ls.Source.bodies(Rp.Source{_, [Status.start(none)], Nil{}}), Sb.Locals.few()) == Some{Sb.Status.bytes.of(b, _, Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
   h
 
-def source.bytes.def(+c: Rp.Source, +most: U32) ->
-  {Ls.Source.bytes(c, most) == Ls.Bodies.bytes.of(Lk.Box{}, Ls.Source.bodies(c), most) : Maybe<&2, List<&2, Word(8n)>>}:
-  {==}
-
 def status.bytes.eq(+none: Bool) ->
   {Ls.Source.bytes(Ss.Status.source(none), Sb.Locals.few()) == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}:
   %Se.source.same(Rp.Source{Rt.Runtime.funs(), [Status.start(none)], Nil{}}, Ss.Status.source(none), ({==}, ({==}, {==}))) :
@@ -882,7 +884,7 @@ def status.bytes.eq(+none: Bool) ->
   %Equal.sym(Maybe<&2, List<&2, Word(8n)>>,
     Ls.Source.bytes(Rp.Source{Rt.Runtime.funs(), [Status.start(none)], Nil{}}, Sb.Locals.few()),
     Ls.Bodies.bytes.of(Lk.Box{}, Ls.Source.bodies(Rp.Source{Rt.Runtime.funs(), [Status.start(none)], Nil{}}), Sb.Locals.few()),
-    source.bytes.def(Rp.Source{Rt.Runtime.funs(), [Status.start(none)], Nil{}}, Sb.Locals.few())) :
+    Po.source.bytes.def(Rp.Source{Rt.Runtime.funs(), [Status.start(none)], Nil{}}, Sb.Locals.few())) :
     {_ == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
   status.bytes.subst(Lk.Box{}, Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), none, Se.runtime.eq(), status.bytes.at(Lk.Box{}, Rt.Layout.main(), none))
 

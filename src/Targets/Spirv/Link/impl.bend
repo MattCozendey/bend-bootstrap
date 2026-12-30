@@ -1,5 +1,6 @@
 import Base
 import ../../../Shared/shared.bend as Sd
+import ../../../Shared/ctrl.bend as Ct
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Runtime/impl.bend as Rt
@@ -236,11 +237,18 @@ def Places.distinct(bs: List<&2, Cd.Body>, +t: Nm.Trie<Unit>) -> Bool:
       +k = Fn.key(f)
       Bool.pick(Bool, Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, k, t)), Places.distinct(rest, Nm.Trie.set(Unit, k, Some{Unit{}}, t)), False{})
 
-def Bodies.code(+bs: List<&2, Cd.Body>, +n: U32) -> Maybe<&2, List<&2, U32>>:
+def Bodies.code.if(ok: Bool, bs: List<&2, Cd.Body>, ps: Pl.Places, ls: Lb.Labels, n: U32) -> Maybe<&2, List<&2, U32>>:
+  match ok:
+    case True{}:
+      Some{Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Bodies.link(bs, ps, ls)}}}}}}
+    case False{}:
+      None{}
+
+def Bodies.code(+bs: List<&2, Cd.Body>, n: U32) -> Maybe<&2, List<&2, U32>>:
   +ps = Bodies.places(bs)
   +ls = Labels.of(bs, Lb.Labels.none())
-  Bool.pick(Maybe<&2, List<&2, U32>>, Bool.not(Bodies.lack(bs, ps)) && Labels.fit(ls) && Places.distinct(bs, Nm.Trie.empty{}),
-    Some{Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Bodies.link(bs, ps, ls)}}}}}}, None{})
+  +ok = Ct.And.then(Bool.not(Bodies.lack(bs, ps)), u => Ct.And.then(Labels.fit(ls), v => Places.distinct(bs, Nm.Trie.empty{})))
+  Bodies.code.if(ok, bs, ps, ls, n)
 
 # the most words of 32 bits that the host takes as code (Targets/Spirv/Model/impl.bend)
 def Code.limit() -> U32:

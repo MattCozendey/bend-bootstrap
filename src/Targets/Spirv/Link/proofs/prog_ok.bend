@@ -1,5 +1,6 @@
 import Base
 import ../../../../Shared/shared.bend as Sd
+import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as W
 import ../../../../Shared/proofs/num.bend as N
@@ -9,11 +10,13 @@ import ../../../../Shared/proofs/double.bend as Do
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Names/proof.bend as Nmp
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Runtime/program.bend as Rup
 import ../../Machine/impl.bend as Ma
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../Code/impl.bend as Cd
 import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
+import ../spec.bend as Ls
 import ./rel.bend as Re
 import ./nums.bend as Nu
 
@@ -329,25 +332,6 @@ def maybe.bind.some(-A: Data, -B: Data, x: Maybe<&2, A>, -f: A -> Maybe<&2, B>, 
     case Some{a} h0:
       (a, ({==}, h0))
 
-def and3.split(a: Bool, b: Bool, c: Bool, h: {a && b && c == True{} : Bool}) ->
-  K.P2({a == True{} : Bool}, K.P2({b == True{} : Bool}, {c == True{} : Bool})):
-  match a b c h:
-    case True{} True{} True{} _:
-      ({==}, ({==}, {==}))
-    case False{} _ _ hf:
-      K.ff(K.P2({False{} == True{} : Bool}, K.P2({b == True{} : Bool}, {c == True{} : Bool})), hf)
-    case True{} False{} _ hf:
-      K.ff(K.P2({True{} == True{} : Bool}, K.P2({False{} == True{} : Bool}, {c == True{} : Bool})), hf)
-    case True{} True{} False{} hf:
-      K.ff(K.P2({True{} == True{} : Bool}, K.P2({True{} == True{} : Bool}, {False{} == True{} : Bool})), hf)
-
-def not.t.f(a: Bool, h: {Bool.not(a) == True{} : Bool}) -> {a == False{} : Bool}:
-  match a h:
-    case False{} _:
-      {==}
-    case True{} hf:
-      K.ff({True{} == False{} : Bool}, hf)
-
 def BodiesCodeOk(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>) -> Data:
   +ps = Lk.Bodies.places(bs)
   +ls = Lk.Labels.of(bs, Lb.Labels.none())
@@ -356,25 +340,25 @@ def BodiesCodeOk(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>) -> Data:
       K.P2(Nu.DistinctKeys(bs),
         {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, ps, ls)}}}}} : List<&2, U32>})))
 
-def bodies.code.ok.split(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
-  hsp: K.P2({Bool.not(Lk.Bodies.lack(bs, Lk.Bodies.places(bs))) == True{} : Bool},
-         K.P2({Lk.Labels.fit(Lk.Labels.of(bs, Lb.Labels.none())) == True{} : Bool},
-              {Lk.Places.distinct(bs, Nm.Trie.empty{}) == True{} : Bool})),
-  ecode: {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, Lk.Bodies.places(bs), Lk.Labels.of(bs, Lb.Labels.none()))}}}}} : List<&2, U32>}) ->
+def bodies.code.ok.if(lack: Bool, fit: Bool, distinct: Bool, +bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
+  hlack: {Lk.Bodies.lack(bs, Lk.Bodies.places(bs)) == lack : Bool},
+  hfit: {Lk.Labels.fit(Lk.Labels.of(bs, Lb.Labels.none())) == fit : Bool},
+  hdist: {Lk.Places.distinct(bs, Nm.Trie.empty{}) == distinct : Bool},
+  h: {Lk.Bodies.code.if(Ct.And.then(Bool.not(lack), u => Ct.And.then(fit, v => distinct)), bs,
+       Lk.Bodies.places(bs), Lk.Labels.of(bs, Lb.Labels.none()), n) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
   BodiesCodeOk(bs, n, code):
-  (hnlack, (hlfit, hdist)) = hsp
-  (not.t.f(Lk.Bodies.lack(bs, Lk.Bodies.places(bs)), hnlack), (hlfit, (places.distinct.to.keys(bs, hdist), ecode)))
-
-def bodies.code.ok.of(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
-  r: K.P2({Bool.not(Lk.Bodies.lack(bs, Lk.Bodies.places(bs))) && Lk.Labels.fit(Lk.Labels.of(bs, Lb.Labels.none())) && Lk.Places.distinct(bs, Nm.Trie.empty{}) == True{} : Bool},
-       {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, Lk.Bodies.places(bs), Lk.Labels.of(bs, Lb.Labels.none()))}}}}} : List<&2, U32>})) ->
-  BodiesCodeOk(bs, n, code):
-  (hcond, ecode) = r
-  +ps = Lk.Bodies.places(bs)
-  +ls = Lk.Labels.of(bs, Lb.Labels.none())
-  bodies.code.ok.split(bs, n, code,
-    and3.split(Bool.not(Lk.Bodies.lack(bs, ps)), Lk.Labels.fit(ls), Lk.Places.distinct(bs, Nm.Trie.empty{}), hcond),
-    ecode)
+  match lack fit distinct hlack hfit hdist h:
+    case False{} True{} True{} ha hb hc he:
+      +ps = Lk.Bodies.places(bs)
+      +ls = Lk.Labels.of(bs, Lb.Labels.none())
+      +ws : List<&2, U32> = Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, ps, ls)}}}}}
+      (ha, (hb, (places.distinct.to.keys(bs, hc), Equal.sym(List<&2, U32>, ws, code, K.some.inj(List<&2, U32>, ws, code, he)))))
+    case True{} _ _ _ _ _ hf:
+      K.none.some(List<&2, U32>, BodiesCodeOk(bs, n, code), code, hf)
+    case False{} False{} _ _ _ _ hf:
+      K.none.some(List<&2, U32>, BodiesCodeOk(bs, n, code), code, hf)
+    case False{} True{} False{} _ _ _ hf:
+      K.none.some(List<&2, U32>, BodiesCodeOk(bs, n, code), code, hf)
 
 # LAW: Bodies.code(bs, n) == Some{code} yields Bodies.lack == False, Labels.fit == True, DistinctKeys, and exact code words
 def bodies.code.ok(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
@@ -382,11 +366,8 @@ def bodies.code.ok(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
   BodiesCodeOk(bs, n, code):
   +ps = Lk.Bodies.places(bs)
   +ls = Lk.Labels.of(bs, Lb.Labels.none())
-  bodies.code.ok.of(bs, n, code,
-    pick.some.none(List<&2, U32>,
-      Bool.not(Lk.Bodies.lack(bs, ps)) && Lk.Labels.fit(ls) && Lk.Places.distinct(bs, Nm.Trie.empty{}),
-      Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, ps, ls)}}}}},
-      code, h))
+  bodies.code.ok.if(Lk.Bodies.lack(bs, ps), Lk.Labels.fit(ls), Lk.Places.distinct(bs, Nm.Trie.empty{}),
+    bs, n, code, {==}, {==}, {==}, h)
 
 # Full unpacked certificate parameterized by all_bs so Boot/Turn bodies are never unfolded
 def ProgOkOf(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +most: U32, +lim: U32, +code: List<&2, U32>) -> Data:
@@ -496,3 +477,7 @@ def program.code.ok(+bs: List<&2, Cd.Body>, +most: U32, +code: List<&2, U32>,
   h: {Lk.Program.code(bs, most) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
   ProgOkClosed(bs, most, code):
   program.code.closed.box(Lk.Box{}, bs, most, code, {==}, {==}, h)
+
+def source.bytes.def(+c: Rup.Source, +most: U32) ->
+  {Ls.Source.bytes(c, most) == Ls.Bodies.bytes.of(Lk.Box{}, Ls.Source.bodies(c), most) : Maybe<&2, List<&2, Word(8n)>>}:
+  {==}
