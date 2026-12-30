@@ -46,7 +46,7 @@ def Ok(r: Sl.Got, +as: Y.Atms(), +e: Fl.Val, +g: Fl.Val) -> Data:
       Hp.Ex(Fl.Val, +g1 => K.P2(Ops(os, g, g1), K.P2(E.Ext(g, g1), K.P2({Fl.Val.length(g1) == m : Nat}, E.Vals(as, e, bs, g1)))))
 
 def at.snoc(g: Fl.Val, +x: Fl.Val) -> {Fl.Val.at(Fl.Val.snoc(g, x), Fl.Val.length(g)) == Some{x} : E.Mv()}:
-  Fv.val.con.ind(~Fl.Val, ~(x0 => z => {Fl.Val.at(Fl.Val.snoc(z, x0), Fl.Val.length(z)) == Some{x0} : E.Mv()}), ~(x0 => {Some{x0} == Some{x0} : E.Mv()}), ~(_ => {==}), ~(_ => _ => _ => ih => ih), ~(_ => {==}), x, g)
+  Fv.val.con.ind(~Fl.Val, ~(x0 => z => {Fl.Val.at(Fl.Val.snoc(z, x0), Fl.Val.length(z)) == Some{x0} : E.Mv()}), ~(x0 => {Some{x0} == Some{x0} : E.Mv()}), ~(+_ => {==}), ~(+_ => +_ => +_ => ih => ih), ~(+_ => {==}), x, g)
 
 def at.level(+g: Fl.Val, +x: Fl.Val, +n: Nat, l: {Fl.Val.length(g) == n : Nat}) -> {Fl.Val.at(Fl.Val.snoc(g, x), n) == Some{x} : E.Mv()}:
   %l : {Fl.Val.at(Fl.Val.snoc(g, x), _) == Some{x} : E.Mv()}
