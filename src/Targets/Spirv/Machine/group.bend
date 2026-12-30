@@ -119,8 +119,12 @@ def U0() -> U32:
 def Late.var() -> U32:
   56
 
-def Vars() -> U32:
+# how many entries are there since the dispatch began
+def Aged() -> U32:
   57
+
+def Vars() -> U32:
+  58
 
 # the pages of the first lane, the pages of each other one, and the most lanes
 def First.pages() -> U32:
@@ -232,9 +236,9 @@ def Said() -> Sh.Exp:
 
 # what the last entry is, after a change of them; the collector reads how many there are
 def Top() -> Sh.Code:
-  Ma.Put(1, Ma.Sub(Ma.Shr(Reg(Reg.start()), 2), K(1920)), V(Ent()), Ma.Let(Fc(), Pick(Ma.Lt(V(Ent()), V(Fc())), V(Ent()), V(Fc())),
+  Ma.Put(1, Ma.Sub(Ma.Shr(Reg(Reg.start()), 2), K(1920)), V(Ent()), Ma.Let(Aged(), Pick(Ma.Lt(V(Ent()), V(Aged())), V(Ent()), V(Aged())), Ma.Let(Fc(), Pick(Ma.Lt(V(Ent()), V(Fc())), V(Ent()), V(Fc())),
     Ma.Let(Watch(), None32(), Ma.Let(Phase(), K(0), When(V(Ent()), Ma.Let(Watch(), Sh.Exp.at{1, Root(Ma.Sub(V(Ent()), K(1)))},
-      When(Ma.Eq(V(Ent()), V(Fc())), Ma.Let(Phase(), M(Last(1)), Ma.End()))))))))
+      When(Ma.Eq(V(Ent()), V(Fc())), Ma.Let(Phase(), M(Last(1)), Ma.End())))))))))
 
 # the child J is free of its entry. When it has not ended, it gets a new number and no work
 def Drop() -> Sh.Code:
@@ -344,9 +348,10 @@ def Late() -> Sh.Code:
       Ma.Let(T2(), Root(V(KF())), Ma.Let(GL(), Sh.Exp.at{1, V(T2())}, Ma.Let(GH(), Sh.Exp.at{1, Ma.Add(V(T2()), K(1))},
         Seq(Top(), Seq(Pop(), Seq(Deliver(), Count(107, K(1)))))))))))))))
 
-# whether to get ready to offer: a call is noted, a child is free, and the dispatch ends soon
+# whether to get ready to offer: a call is noted since the dispatch began, so it is not a small one, a child
+# is free, and the dispatch ends soon
 def Soon() -> Sh.Exp:
-  Ma.And(Ma.Lt(V(Fc()), V(Ent())), Ma.And(Ma.Ne(Free(), K(0)), Ma.Lt(V(Ma.Left()), K(Soon.turns()))))
+  Ma.And(Ma.Lt(V(Fc()), V(Aged())), Ma.And(Ma.Ne(Free(), K(0)), Ma.Lt(V(Ma.Left()), K(Soon.turns()))))
 
 # a jump of the program to its function at f, whose words are values
 def Known(f: Sh.Exp, n: Sh.Exp, +c: Sh.Code) -> Sh.Code:
@@ -467,9 +472,9 @@ def Helper.start() -> Sh.Code:
         Ma.Let(Ma.Run(), Ma.Eq(M(K(17)), K(1)), Ma.End()))))
 
 def Group.start() -> Sh.Code:
-  Seq(Ma.Machine.resume(V(Turns())), Ma.Let(Rel(), Ma.Add(K(128), Ma.Shl(V(Ma.Two()), 5)), Ma.Let(Ent(), M(K(20)), Ma.Let(Join(), M(K(21)), Ma.Let(Busy(), M(K(22)), Ma.Let(Fc(), M(K(44)),
+  Seq(Ma.Machine.resume(V(Turns())), Ma.Let(Rel(), Ma.Add(K(128), Ma.Shl(V(Ma.Two()), 5)), Ma.Let(Ent(), M(K(20)), Ma.Let(Join(), M(K(21)), Ma.Let(Busy(), M(K(22)), Ma.Let(Fc(), M(K(44)), Ma.Let(Aged(), V(Ent()),
     Seq(Each(~(i => Heard(i)), Bits(), 0), Seq(Sh.Code.if{V(Me()), Helper.start(), Ma.Let(Ma.Run(), Ma.Eq(Sh.Exp.at{0, K(0)}, K(0)), Ma.End()), Ma.End()},
-      When(Ma.And(V(Ma.Run()), Ma.Ne(Reg(Reg.start()), K(0))), Seq(Lates(), Top()))))))))))
+      When(Ma.And(V(Ma.Run()), Ma.Ne(Reg(Reg.start()), K(0))), Seq(Lates(), Top())))))))))))
 
 # what this lane says to the child i
 def Tell(+i: U32) -> Sh.Code:
