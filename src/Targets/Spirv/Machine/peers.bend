@@ -5,10 +5,10 @@ import ./impl.bend as Ma
 # Peers of a dispatch
 # ===================
 #
-# Lane i may give to i + bit for each power of two greater than i.
-# Clearing the highest bit gives a worker its only parent. This gives
-# 0 -> 1, then 0 -> 2 and 1 -> 3, and so on. The two ends use the
-# same bit in their own word of clocks.
+# A link joins lanes whose numbers differ in one bit. Prefer children
+# in the tree that clears the highest bit, then any other idle neighbor.
+# Both ends change the same bit of their clocks on each common turn.
+# A busy neighbor does not prevent either lane doing its own work.
 
 def Peer.parent_bit() -> U32:
   Ma.Vars.count()
@@ -19,8 +19,11 @@ def Peer.children() -> U32:
 def Peer.clock() -> U32:
   U32.inc(Peer.children())
 
-def Peer.vars() -> U32:
+def Peer.links() -> U32:
   U32.inc(Peer.clock())
+
+def Peer.vars() -> U32:
+  U32.inc(Peer.links())
 
 # Fill every bit below the highest one. Bind each intermediate once,
 # since a shader expression for it would occur in both operands.
@@ -37,7 +40,9 @@ def Peer.first(+bits: Sh.Exp) -> Sh.Exp:
   Ma.And(bits, Ma.Sub(Ma.K(0), bits))
 
 def Peer.free(busy: Sh.Exp) -> Sh.Exp:
-  Peer.first(Ma.And(Ma.V(Peer.children()), Ma.Xor(busy, Ma.K(U32.not(0)))))
+  +available = Ma.And(Ma.V(Peer.links()), Ma.Xor(busy, Ma.K(U32.not(0))))
+  +preferred = Ma.And(available, Ma.V(Peer.children()))
+  Peer.first(Ma.Pick(preferred, preferred, available))
 
 # The sender writes one bank and the receiver reads the other. The
 # clock belongs to the link, so shrinking a dispatch does not leave a
@@ -56,11 +61,14 @@ def Peer.begin(width: Sh.Exp, +slot: Sh.Exp, d: Sh.Code) -> Sh.Code:
   +c = Peer.children()
   +v = Peer.clock()
   +last = Ma.Sub(Ma.Sub(width, Ma.K(1)), Sh.Exp.lane{})
-  +advance = Ma.Xor(Ma.V(v), Ma.Join(Ma.V(p), Ma.V(c)))
+  # Clearing a bit always fits. A zero bit may be set only up to last.
+  +links = Peer.links()
+  +advance = Ma.Xor(Ma.V(v), Ma.V(links))
   Bits.fill(p, Sh.Exp.lane{}, Bits.fill(c, last,
-    Ma.Let(c, Ma.And(Ma.V(c), Ma.Xor(Ma.V(p), Ma.K(U32.not(0)))),
-      Ma.Let(p, Ma.Xor(Ma.V(p), Ma.Shr(Ma.V(p), 1)),
-        Ma.Let(v, Sh.Exp.at{0, slot}, Ma.Put(0, slot, advance, d))))))
+    Ma.Let(links, Ma.Join(Sh.Exp.lane{}, Ma.V(c)),
+      Ma.Let(c, Ma.And(Ma.V(c), Ma.Xor(Ma.V(p), Ma.K(U32.not(0)))),
+        Ma.Let(p, Ma.Xor(Ma.V(p), Ma.Shr(Ma.V(p), 1)),
+          Ma.Let(v, Sh.Exp.at{0, slot}, Ma.Put(0, slot, advance, d)))))))
 
 # Unlike independent sessions only control is sliced. Each lane gets
 # the 28 leading qwords of Frames.qwords as well as Lane.stride. Its
