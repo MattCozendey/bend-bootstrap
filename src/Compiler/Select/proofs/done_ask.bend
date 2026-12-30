@@ -36,9 +36,9 @@ def Is.list(vs: Fl.Val) -> Bool:
 def list.of(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Ss.T(Is.list(vs)):
   Vf.val.con.rec(~Unit, ~Bool, ~(_ => u => Re.Val.is_good(u, Re.Place.fields{})), ~(_ => u => Is.list(u)),
     ~(_ => u => b => @+g: {b == True{} : Bool} -> Ss.T(Is.list(u))),
-    ~(_ => _ => g => g),
-    ~(_ => c0 => c1 => ih => g => ih(K.and.r(Fl.Val.is_term(c0) && Re.Val.is_good(c0, Re.Place.value{}), Re.Val.is_good(c1, Re.Place.fields{}), g))),
-    ~(_ => {==}), Unit{}, vs)(good)
+    ~(+_ => +_ => +g => g),
+    ~(+_ => +c0 => +c1 => ih => +g => ih(K.and.r(Fl.Val.is_term(c0) && Re.Val.is_good(c0, Re.Place.value{}), Re.Val.is_good(c1, Re.Place.fields{}), g))),
+    ~(+_ => {==}), Unit{}, vs)(good)
 
 # Requests
 # --------

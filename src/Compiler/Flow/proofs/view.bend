@@ -479,7 +479,7 @@ def val.con.ind(~C: Data, ~G: C -> Fl.Val -> Data, ~D: C -> Data,
   ~h_con: @+c: C -> @+a: Fl.Val -> @+b: Fl.Val -> G(c, b) -> G(c, Fl.Val.con{a, b}),
   ~e: @+c: C -> {val.mask_f(12n, Data, u => G(c, u), _ => D(c)) == val.def_f(Data, _ => D(c)) : Fl.Val -> Data},
   +c: C, v: Fl.Val) -> G(c, v):
-  val.con.rec(~C, ~Data, ~G, ~(c0 => _ => D(c0)), ~(_ => _ => r => r), ~(c0 => _ => hd(c0)), ~h_con, ~e, c, v)
+  val.con.rec(~C, ~Data, ~G, ~(c0 => _ => D(c0)), ~(_ => _ => r => r), ~(+c0 => +_ => hd(c0)), ~h_con, ~e, c, v)
 
 # Structural list-recursor on Fl.Val gated by a nil/con Bool predicate (allows context c to vary on tail b)
 def val.list.rec(~C: Data, ~pr: C -> Fl.Val -> Bool, ~G: C -> Fl.Val -> Type,
