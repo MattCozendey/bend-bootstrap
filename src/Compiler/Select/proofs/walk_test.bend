@@ -297,49 +297,9 @@ def exact.test(b: Bool, +z: Fl.Val, +a: Sv.Ad, +t: Ss.T(Fl.Val.is_term(z))) -> {
 # Expressions
 # -----------
 
-def when.exp(h: Ss.Here, +o: Nt.Test, +a: Nt.Exp, +b: Nt.Exp, +x: Nt.Exp, +ls: List<&2, Nt.Wd>) -> {Nt.State.exp(Ss.Here.state(h), Sl.Exp.when(o, a, b, x), ls) == When(Nt.State.test(Ss.Here.state(h), o, a, b, ls), Nt.State.exp(Ss.Here.state(h), x, ls)) : Maybe<&2, Nt.Wd>}:
-  match h:
-    case Ss.Here{_, _, _, _, _}:
-      {==}
-
 def Raw(+a: Maybe<&2, Nt.Wd>, +n: Maybe<&2, Nt.Wd>, +i: Maybe<&2, Nt.Wd>, +z: Maybe<&2, Nt.Wd>, +r: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
   When(Nt.Exp.test.run(Nt.Test.arr{}, a, None1()), When(Nt.Exp.test.run(Nt.Test.num{Nt.Num.u32{}}, n, None1()), When(Nt.Exp.test.run(Nt.Test.num{Nt.Num.u32{}}, i, None1()), When(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, n, Nt.Exp.op.run(Nt.Op.count{}, a, None1())), When(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, i, n),
     Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, i, Nt.Exp.op.run(Nt.Op.prim{Nt.Prim.u32_shr{}}, n, None1())), When(Nt.Exp.test.run(Nt.Test.exact{Nt.Name.bool(True{}), 0n}, z, None1()), r), When(Nt.Exp.test.run(Nt.Test.exact{Nt.Name.bool(False{}), 0n}, z, None1()), r)))))))
-
-# the first test: a is a flat array of 2^k elements
-def inside.exp(h: Ss.Here, +a: Nt.Exp, +n: Nt.Exp, +i: Nt.Exp, +z: Nt.Exp, +x: Nt.Exp, +ls: List<&2, Nt.Wd>, +p: Nat, +s: Nat, +k: Nat, +wn: Nt.Wd, +wi: Nt.Wd, +wz: Nt.Wd, +ga: {Nt.State.exp(Ss.Here.state(h), a, ls) == Some{Nt.Wd.arr{p, s, k, False{}}} : Maybe<&2, Nt.Wd>}, +gn: {Nt.State.exp(Ss.Here.state(h), n, ls) == Some{wn} : Maybe<&2, Nt.Wd>},
-  +gi: {Nt.State.exp(Ss.Here.state(h), i, ls) == Some{wi} : Maybe<&2, Nt.Wd>}, +gz: {Nt.State.exp(Ss.Here.state(h), z, ls) == Some{wz} : Maybe<&2, Nt.Wd>}) ->
-  {Nt.State.exp(Ss.Here.state(h), Sl.Exp.inside(a, n, i, z, x), ls) == Inside(U32.from_nat(Nt.Flat.size(k)), wn, wi, wz, Nt.State.exp(Ss.Here.state(h), x, ls)) : Maybe<&2, Nt.Wd>}:
-  match h:
-    case Ss.Here{+m, +r, +g, +new, +old}:
-      +st = Ss.Here.state(Ss.Here{m, r, g, new, old})
-      +ma = {Nt.State.exp(st, a, ls) : Maybe<&2, Nt.Wd>}
-      +mn = {Nt.State.exp(st, n, ls) : Maybe<&2, Nt.Wd>}
-      +mi = {Nt.State.exp(st, i, ls) : Maybe<&2, Nt.Wd>}
-      +mz = {Nt.State.exp(st, z, ls) : Maybe<&2, Nt.Wd>}
-      +mx = {Nt.State.exp(st, x, ls) : Maybe<&2, Nt.Wd>}
-      %Equal.sym(Maybe<&2, Nt.Wd>, ma, Some{Nt.Wd.arr{p, s, k, False{}}}, ga) : {Raw(_, mn, mi, mz, mx) == Inside(U32.from_nat(Nt.Flat.size(k)), wn, wi, wz, mx) : Maybe<&2, Nt.Wd>}
-      %Equal.sym(Maybe<&2, Nt.Wd>, mn, Some{wn}, gn) : {Raw(Some{Nt.Wd.arr{p, s, k, False{}}}, _, mi, mz, mx) == Inside(U32.from_nat(Nt.Flat.size(k)), wn, wi, wz, mx) : Maybe<&2, Nt.Wd>}
-      %Equal.sym(Maybe<&2, Nt.Wd>, mi, Some{wi}, gi) : {Raw(Some{Nt.Wd.arr{p, s, k, False{}}}, Some{wn}, _, mz, mx) == Inside(U32.from_nat(Nt.Flat.size(k)), wn, wi, wz, mx) : Maybe<&2, Nt.Wd>}
-      %Equal.sym(Maybe<&2, Nt.Wd>, mz, Some{wz}, gz) : {Raw(Some{Nt.Wd.arr{p, s, k, False{}}}, Some{wn}, Some{wi}, _, mx) == Inside(U32.from_nat(Nt.Flat.size(k)), wn, wi, wz, mx) : Maybe<&2, Nt.Wd>}
-      {==}
-
-def raw.no(+a: Maybe<&2, Nt.Wd>, +n: Maybe<&2, Nt.Wd>, +i: Maybe<&2, Nt.Wd>, +z: Maybe<&2, Nt.Wd>, +r: Maybe<&2, Nt.Wd>, no: {Nt.Exp.test.run(Nt.Test.arr{}, a, None1()) == Some{False{}} : Maybe<&2, Bool>}) -> {Raw(a, n, i, z, r) == Nil1() : Maybe<&2, Nt.Wd>}:
-  when.no(Nt.Exp.test.run(Nt.Test.arr{}, a, None1()), When(Nt.Exp.test.run(Nt.Test.num{Nt.Num.u32{}}, n, None1()), When(Nt.Exp.test.run(Nt.Test.num{Nt.Num.u32{}}, i, None1()), When(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, n, Nt.Exp.op.run(Nt.Op.count{}, a, None1())), When(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, i, n),
-    Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.lt{}}, i, Nt.Exp.op.run(Nt.Op.prim{Nt.Prim.u32_shr{}}, n, None1())), When(Nt.Exp.test.run(Nt.Test.exact{Nt.Name.bool(True{}), 0n}, z, None1()), r), When(Nt.Exp.test.run(Nt.Test.exact{Nt.Name.bool(False{}), 0n}, z, None1()), r)))))), no)
-
-# it is no flat array
-def inside.no(h: Ss.Here, +a: Nt.Exp, +n: Nt.Exp, +i: Nt.Exp, +z: Nt.Exp, +x: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +ga: {Nt.State.exp(Ss.Here.state(h), a, ls) == Some{w} : Maybe<&2, Nt.Wd>}, +no: {Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}) ->
-  {Nt.State.exp(Ss.Here.state(h), Sl.Exp.inside(a, n, i, z, x), ls) == Nil1() : Maybe<&2, Nt.Wd>}:
-  match h:
-    case Ss.Here{+m, +r, +g, +new, +old}:
-      +st = Ss.Here.state(Ss.Here{m, r, g, new, old})
-      +mn = {Nt.State.exp(st, n, ls) : Maybe<&2, Nt.Wd>}
-      +mi = {Nt.State.exp(st, i, ls) : Maybe<&2, Nt.Wd>}
-      +mz = {Nt.State.exp(st, z, ls) : Maybe<&2, Nt.Wd>}
-      +mx = {Nt.State.exp(st, x, ls) : Maybe<&2, Nt.Wd>}
-      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(st, a, ls), Some{w}, ga) : {Raw(_, mn, mi, mz, mx) == Nil1() : Maybe<&2, Nt.Wd>}
-      raw.no(Some{w}, mn, mi, mz, mx, no)
 
 # The value that goes in the array
 # --------------------------------

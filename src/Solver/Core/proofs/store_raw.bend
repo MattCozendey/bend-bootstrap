@@ -336,19 +336,6 @@ def lt_nat(a: U32, b: U32, h: Bo.True(U32.is_lt(a, b))) -> Bo.True(St.Lt(a, b)):
       %Q.cmp.to(32n, x, y) : Bo.True(Cmp.is_lt(_))
       h
 
-def ref_if(b: Bool, -r: U32, h: Bo.False(Mg.Ref.is_new(r))) -> Bo.False(Mg.Ref.is_new(Bool.pick(U32, b, r, 0))):
-  match b:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
-# the chain of the book goes on to a term of the book or of its arena
-def head_old(x: S.Head, h: Bo.False(Mg.Ref.is_new(St.Head.r(x)))) -> Bo.False(Mg.Ref.is_new(S.Head.ref(x, 1))):
-  match x:
-    case S.Head{+g2, +r}:
-      ref_if(U32.is_eq(1, g2), r, h)
-
 def refis_old(-t: U32, -k: U32, -i: U32, -l: U32, r: B.RefIs<t, k, i, l, False{}>) -> Bo.False(Mg.Ref.is_new(t)):
   match r:
     case B.RefIs{ek, ea, el, en}:

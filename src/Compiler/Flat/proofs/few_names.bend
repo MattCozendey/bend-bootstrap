@@ -18,9 +18,6 @@ def Key() -> Data:
 def Keys() -> Data:
   List<&2, List<&2, Word(8n)>>
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Names in a list
 # ---------------
 

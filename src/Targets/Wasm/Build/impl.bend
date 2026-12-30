@@ -5,7 +5,6 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Runtime/impl.bend as Rt
 import ../Object/impl.bend as Ob
 import ../Link/impl.bend as Lk
 import ../../shared/homes.bend as Hm
@@ -81,9 +80,6 @@ def Book.module(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, kn: Bui.Known) -> Maybe<&2, Lis
 def Status.module(rt: Ob.Obj, s: Nt.Wd) -> List<&2, Word(8n)>:
   Lk.Linked.bytes(Status.linked(rt, s))
 
-def Runtime.obj() -> Ob.Obj:
-  Ob.Obj.of(Rt.Runtime.funs())
-
 def Own.runtime(o: Bui.Own) -> Ob.Obj:
   Ob.Obj.of(Bui.Own.funs(o))
 
@@ -95,9 +91,6 @@ def Book.build.of(+rt: Ob.Obj, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2,
 def Book.build.in(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
   Tb.Book.build.in(~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, n, ds, t, fd)
 
-def Book.build.with(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  Tb.Book.build.with(~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, n, ds, fd)
-
 # the module of the book ds. rt: the object of the runtime; n: how many defs the
 # optimizer may put in place of calls, in each object
 def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
@@ -105,9 +98,6 @@ def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
 
 def Bytes.build.in(+o: Bui.Own, few: Bool, n: Nat, ds: List<&2, Bk.Def>, t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
   Tb.Bytes.build.in(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, o, few, n, ds, t, fd)
-
-def Bytes.build.with(+o: Bui.Own, few: Bool, n: Nat, +ds: List<&2, Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  Tb.Bytes.build.with(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, o, few, n, ds, fd)
 
 def Bytes.build.of(+o: Bui.Own, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
   Tb.Bytes.build.of(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, o, few, n, ds)

@@ -7,24 +7,10 @@ import ../run.bend as R
 import ../operand.bend as O
 import ../words.bend as Wo
 import ./state.bend as St
-import ./length.bend as Le
 import ./round.bend as Ro
 
 # The runs of the rounding
 # ========================
-
-# how many bits fm / xl / yl needs (all 5 steps in Ma.Length reduce definitionally)
-def length.fm(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +c: Sh.Code, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, next: P(R.Run(c, 0, 0, St.V(o, xl, xh, yl, yh, rl, Le.Len(fm), w, fs, fe, fm), m))) ->
-  P(R.Run(Ma.Length(Ma.FM(), c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  next
-
-def length.xl(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +c: Sh.Code, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, next: P(R.Run(c, 0, 0, St.V(o, xl, xh, yl, yh, rl, Le.Len(xl), w, fs, fe, fm), m))) ->
-  P(R.Run(Ma.Length(Ma.XL(), c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  next
-
-def length.yl(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +c: Sh.Code, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, next: P(R.Run(c, 0, 0, St.V(o, xl, xh, yl, yh, rl, Le.Len(yl), w, fs, fe, fm), m))) ->
-  P(R.Run(Ma.Length(Ma.YL(), c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  next
 
 # fm without the last n digits
 def lose.fm(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +c: Sh.Code, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +k: Sh.Exp, +n: U32, +hk: R.Is(k, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, n), next: @+u2: U32 -> @+w2: U32 -> P(R.Run(c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u2, w2, fs, fe, Ro.Lose(fm, n)), m))) ->

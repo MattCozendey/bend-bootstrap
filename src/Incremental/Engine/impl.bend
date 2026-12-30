@@ -29,20 +29,11 @@ import ./core.bend as Co
 # Core forwards (target-agnostic defs in ./core.bend & Targets/shared/backend.bend)
 # ---------------------------------------------------------------------------------
 
-def Bool.same(a: Bool, b: Bool) -> Bool:
-  Co.Bool.same(a, b)
-
 def Def.same(d: Maybe<&2, Bk.Def>, e: Maybe<&2, Bk.Def>) -> Bool:
   Co.Def.same(d, e)
 
 def Def.names(d: Maybe<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
   Co.Def.names(d)
-
-def Sig.same(f: Maybe<&2, Nv.Sig>, g: Maybe<&2, Nv.Sig>) -> Bool:
-  Co.Sig.same(f, g)
-
-def Flags.same(as: List<&2, Bool>, bs: List<&2, Bool>) -> Bool:
-  Co.Flags.same(as, bs)
 
 def Picked.empty() -> Co.Picked:
   Co.Picked.empty()
@@ -80,9 +71,6 @@ def Users.get(us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, j: List<&2, Word(8n)>) 
 def Users.all(js: List<&2, List<&2, Word(8n)>>, +us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, s: Co.Picked) -> Co.Picked:
   Co.Users.all(js, us, s)
 
-def Users.list(ks: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
-  Co.Users.list(ks)
-
 def Users.set(+j: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
   Co.Users.set(j, ks, us)
 
@@ -104,17 +92,11 @@ def Users.move(+old: Co.Picked, +new: Co.Picked, +k: List<&2, Word(8n)>, us: Nm.
 def Home.users(h: Nt.Home, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> List<&2, List<&2, Word(8n)>>:
   Co.Home.users(h, us)
 
-def Kept.none() -> Co.Kept:
-  Co.Kept.none()
-
 def Facts.types(fs: Co.Facts) -> Nm.Trie<Bk.Def>:
   Co.Facts.types(fs)
 
 def Facts.kept(fs: Co.Facts) -> Co.Kept:
   Co.Facts.kept(fs)
-
-def Notes.plain(nt: Co.Notes) -> Bool:
-  Co.Notes.plain(nt)
 
 def Notes.wide(nt: Co.Notes) -> Bool:
   Co.Notes.wide(nt)
@@ -124,9 +106,6 @@ def Notes.was(nt: Co.Notes) -> List<&2, Nt.Home>:
 
 def Notes.made(nt: Co.Notes, wide: Bool, h: Nt.Home) -> Co.Notes:
   Co.Notes.made(nt, wide, h)
-
-def Notes.end(nt: Co.Notes, pl: Bool) -> Co.Notes:
-  Co.Notes.end(nt, pl)
 
 def Entry.names(e: Maybe<&2, Co.Entry<Ob.Obj>>) -> List<&2, List<&2, Word(8n)>>:
   Co.Entry.names(Ob.Obj, e)
@@ -176,12 +155,6 @@ def Diff.defs(r: Co.Diff) -> Co.Picked:
 def Diff.sigs(r: Co.Diff) -> Co.Picked:
   Co.Diff.sigs(r)
 
-def Diff.sig(same: Bool, k: List<&2, Word(8n)>, r: Co.Diff) -> Co.Diff:
-  Co.Diff.sig(same, k, r)
-
-def Diff.def(same: Bool, +k: List<&2, Word(8n)>, f: Maybe<&2, Nv.Sig>, g: Maybe<&2, Nv.Sig>, r: Co.Diff) -> Co.Diff:
-  Co.Diff.def(same, k, f, g, r)
-
 def Diff.of(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +fg: Nm.Trie<Nv.Sig>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, r: Co.Diff) -> Co.Diff:
   Co.Diff.of(js, es, fg, ds, sg, r)
 
@@ -221,56 +194,17 @@ def Entries.renew(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +es: N
 def Users.renew(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Co.Entry<Ob.Obj>>, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
   Co.Users.renew(Ob.Obj, js, ds, es, us)
 
-def Prims.under(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, cs: List<&2, List<&2, Word(8n)>>, js: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  Co.Prims.under(px, n, t, cs, js)
-
 def Prims.names(t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
   Co.Prims.names(t, k)
 
 def Names.has(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> Bool:
   Co.Names.has(ks, k)
 
-def Lookers.get(ws: Nm.Trie<Co.Picked>, j: List<&2, Word(8n)>) -> Co.Picked:
-  Co.Lookers.get(ws, j)
-
 def Lookers.all(js: List<&2, List<&2, Word(8n)>>, +ws: Nm.Trie<Co.Picked>, s: Co.Picked) -> Co.Picked:
   Co.Lookers.all(js, ws, s)
 
-def Lookers.if(same: Bool, +j: List<&2, Word(8n)>, k: List<&2, Word(8n)>, +ws: Nm.Trie<Co.Picked>) -> Nm.Trie<Co.Picked>:
-  Co.Lookers.if(same, j, k, ws)
-
-def Lookers.add(js: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +ws: Nm.Trie<Co.Picked>) -> Nm.Trie<Co.Picked>:
-  Co.Lookers.add(js, k, ws)
-
 def Lookers.adds(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, ws: Nm.Trie<Co.Picked>) -> Nm.Trie<Co.Picked>:
   Co.Lookers.adds(js, ds, ws)
-
-def Defs.same(ds: List<&2, Bk.Def>, es: List<&2, Bk.Def>) -> Bool:
-  Co.Defs.same(ds, es)
-
-def Asks.if(is_it: Bool, ok: Bool, next: Unit -> Maybe<&2, Bool>) -> Maybe<&2, Bool>:
-  Co.Asks.if(is_it, ok, next)
-
-def Asks.find(xs: List<&2, Co.Ask>, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> Maybe<&2, Bool>:
-  Co.Asks.find(xs, js, ds)
-
-def Ask.done(m: Maybe<&2, Bool>, k: U32, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> Co.Ask:
-  Co.Ask.done(m, k, js, ds)
-
-def Ask.of(k: U32, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, xs: List<&2, Co.Ask>) -> Co.Ask:
-  Co.Ask.of(k, js, ds, xs)
-
-def Asks.ok(xs: List<&2, Co.Ask>) -> Bool:
-  Co.Asks.ok(xs)
-
-def Asks.list(m: Maybe<&2, List<&2, Co.Ask>>) -> List<&2, Co.Ask>:
-  Co.Asks.list(m)
-
-def Names.first(js: List<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
-  Co.Names.first(js)
-
-def Told.then(ok: Bool, +t: Nm.Trie<List<&2, Co.Ask>>, next: Nm.Trie<List<&2, Co.Ask>> -> Co.Told) -> Co.Told:
-  Co.Told.then(ok, t, next)
 
 def Links.renew(js: List<&2, List<&2, Word(8n)>>, +ts: Nm.Trie<Bk.Def>, +ls: Nm.Trie<Fx.Link>) -> Nm.Trie<Fx.Link>:
   Co.Links.renew(js, ts, ls)
@@ -278,23 +212,11 @@ def Links.renew(js: List<&2, List<&2, Word(8n)>>, +ts: Nm.Trie<Bk.Def>, +ls: Nm.
 def Kept.links(ke: Co.Kept, js: List<&2, List<&2, Word(8n)>>, ts: Nm.Trie<Bk.Def>) -> Nm.Trie<Fx.Link>:
   Co.Kept.links(ke, js, ts)
 
-def Kept.asks.if(same: Bool, t: Nm.Trie<List<&2, Co.Ask>>) -> Nm.Trie<List<&2, Co.Ask>>:
-  Co.Kept.asks.if(same, t)
-
-def Kept.asks(ke: Co.Kept, k: U32) -> Nm.Trie<List<&2, Co.Ask>>:
-  Co.Kept.asks(ke, k)
-
 def Answer.fd(a: Co.Answer) -> Bool:
   Co.Answer.fd(a)
 
 def Answer.kept(a: Co.Answer) -> Co.Kept:
   Co.Answer.kept(a)
-
-def Told.answer(x: Co.Told, w: Bool, k: U32, ls: Nm.Trie<Fx.Link>) -> Co.Answer:
-  Co.Told.answer(x, w, k, ls)
-
-def Kept.move(n: Nat, js: List<&2, List<&2, Word(8n)>>, ts: Nm.Trie<Bk.Def>, +ke: Co.Kept) -> Co.Answer:
-  Co.Kept.move(n, js, ts, ke)
 
 def Facts.move(same: Bool, js: List<&2, List<&2, Word(8n)>>, +ts: Nm.Trie<Bk.Def>, fd: Bool, ke: Co.Kept) -> Co.Answer:
   Co.Facts.move(same, js, ts, fd, ke)
@@ -361,9 +283,6 @@ def Home.name(h: Nt.Home) -> List<&2, Word(8n)>:
 
 def Home.is_free(h: Nt.Home, ds: Nm.Trie<Bk.Def>) -> Bool:
   Be.Home.is_free(h, ds)
-
-def Homes.if(add: Bool, h: Nt.Home, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
-  Be.Homes.if(add, h, r)
 
 def Homes.list(hs: List<&2, Nt.Home>, r: Hm.Homes<Unit>) -> Hm.Homes<Unit>:
   Be.Homes.list(hs, r)
@@ -559,17 +478,8 @@ def Obj.names(o: Ob.Obj, h: Nt.Home) -> Bool:
 def Home.is_eq(h: Nt.Home, i: Nt.Home) -> Bool:
   Cmp.is_eq(Lk.Home.cmp(h, i))
 
-def Parent.is_eq(p: Maybe<&2, Nt.Home>, q: Maybe<&2, Nt.Home>) -> Bool:
-  Be.Parent.is_eq.by(~Home.is_eq, p, q)
-
-def Seen.is_for(m: Maybe<&2, Wk.Seen<Ob.Obj>>, p: Maybe<&2, Nt.Home>) -> Bool:
-  Co.Seen.is_for(~Ob.Obj, ~Home.is_eq, m, p)
-
 def Homes.below(ls: List<&2, Nt.Home>, +p: Maybe<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   Co.Homes.below(~Ob.Obj, ~Home.is_eq, ls, p, hs, r)
-
-def Homes.others(hs: List<&2, Nt.Home>, +o: Ob.Obj, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
-  Co.Homes.others(~Ob.Obj, ~Obj.names, hs, o, r)
 
 def Loss.got(g: Wk.Got<Engine, Ob.Obj>, +h: Nt.Home, o: Ob.Obj, k: Nat, p: Maybe<&2, Nt.Home>, js: List<&2, Bd.Want>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, n: Nat, ts: List<&2, Nt.Home>, ls: List<&2, Nt.Home>) -> Co.Loss<Engine, Ob.Obj>:
   Co.Loss.got(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Home.is_eq, g, h, o, k, p, js, hs, n, ts, ls)
@@ -585,9 +495,6 @@ def Loss.home(+h: Nt.Home, +r: Co.Loss<Engine, Ob.Obj>) -> Co.Loss<Engine, Ob.Ob
 
 def Loss.all(ks: List<&2, List<&2, Word(8n)>>, r: Co.Loss<Engine, Ob.Obj>) -> Co.Loss<Engine, Ob.Obj>:
   Co.Loss.all(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Home.is_eq, ~Engine.get, ks, r)
-
-def Doubt.add(new: Bool, +h: Nt.Home, m: Maybe<&2, Wk.Seen<Ob.Obj>>, ls: List<&2, Nt.Home>, qs: Hm.Homes<Unit>, ds: List<&2, Nt.Home>, hs: Hm.Homes<Wk.Seen<Ob.Obj>>) -> Co.Doubt:
-  Co.Doubt.add(~Ob.Obj, ~Bui.Obj.homes, ~Home.is_eq, new, h, m, ls, qs, ds, hs)
 
 def Doubt.go(n: Nat, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, d: Co.Doubt) -> Co.Doubt:
   Co.Doubt.go(~Ob.Obj, ~Bui.Obj.homes, ~Home.is_eq, n, hs, d)

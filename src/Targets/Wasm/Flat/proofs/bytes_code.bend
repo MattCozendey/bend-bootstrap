@@ -27,12 +27,6 @@ import ./bytes_hold.bend as Ho
 import ./bytes_args.bend as Ar
 import ./bytes_ways.bend as Wa
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
-def Lt(a: Nat, b: Nat) -> Data:
-  {Nat.is_lt(a, b) == True{} : Bool}
-
 # Codes after a new cell
 # ----------------------
 

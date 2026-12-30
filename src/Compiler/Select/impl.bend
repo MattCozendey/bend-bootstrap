@@ -1764,14 +1764,6 @@ def Exp.kept(+e: Nt.Exp, x: Nt.Exp) -> Nt.Exp:
 def Exp.scalar(+e: Nt.Exp, x: Nt.Exp) -> Nt.Exp:
   Exp.when(Nt.Test.data{}, e, Exp.any(), Nt.Exp.if{Nt.Test.ptr{}, e, Exp.any(), Nt.Exp.imm{Nt.Wd.nil{}}, Exp.arr(e, Nt.Exp.imm{Nt.Wd.nil{}}, x)})
 
-# x when a is a flat array of n elements that has the element i, and z says whether i is in the
-# first half
-def Exp.inside(+a: Nt.Exp, +n: Nt.Exp, +i: Nt.Exp, +z: Nt.Exp, +x: Nt.Exp) -> Nt.Exp:
-  Exp.when(Nt.Test.arr{}, a, Exp.any(), Exp.when(Nt.Test.num{Nt.Num.u32{}}, n, Exp.any(), Exp.when(Nt.Test.num{Nt.Num.u32{}}, i, Exp.any(),
-    Exp.when(Nt.Test.rel{Nt.Rel.eq{}}, n, Exp.count(a), Exp.when(Test.less(), i, n,
-      Nt.Exp.if{Test.less(), i, Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shr{}}, n, Exp.any()},
-        Exp.when(Nt.Test.exact{Nt.Name.bool(True{}), 0n}, z, Exp.any(), x), Exp.when(Nt.Test.exact{Nt.Name.bool(False{}), 0n}, z, Exp.any(), x)})))))
-
 def Ins.both(a: Nt.Exp, b: Nt.Exp, n: Nat, k: Nt.Exp) -> Nt.Ins:
   Nt.Ins.cell{Nt.Cell.ctor{Name.tuple(), 2n}, [a, b], Ins.give(Nt.Exp.loc{n}, k)}
 

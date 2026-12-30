@@ -118,10 +118,6 @@ def word.room.all() -> {Wo.Each(~Room.is, 32n, 0n) == True{} : Bool}:
 def word.room(+m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {Ra.Range(Em.Kind.word(m), 18, 32) == Nat.is_lt(m, 32n) : Bool}:
   same(Ra.Range(Em.Kind.word(m), 18, 32), Nat.is_lt(m, 32n), Wo.each(~Room.is, 32n, m, word.room.all(), h))
 
-# the first word of a cell has low 6 bits equal to 15 (never 13 or any other low kind != 15)
-def hdr.low6(x: U32) -> {U32.and(63, U32.or(15, U32.shln(x, 6n))) == 15 : U32}:
-  WoP.hdr.low6(x)
-
 def hdr.ne.low(+m: Nat, +j: U32, hj: {U32.is_eq(U32.and(63, j), 15) == False{} : Bool}) -> {U32.is_eq(Em.Kind.hdr(m), j) == False{} : Bool}:
   WoP.hdr.ne.low(m, j, hj)
 

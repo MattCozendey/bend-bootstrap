@@ -33,10 +33,3 @@ def Or.then(a: Bool, b: Unit -> Bool) -> Bool:
       True{}
     case False{}:
       b(Unit{})
-
-def Maybe.or_then(~A: Data, m: Maybe<&2, A>, d: Unit -> A) -> A:
-  match m:
-    case Some{x}:
-      x
-    case None{}:
-      d(Unit{})

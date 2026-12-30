@@ -64,10 +64,6 @@ def Tags(g: L.Guard) -> List<&2, L.Tag>:
 def Open(+N: Mg.Names, ds: Ctx.Defs(), i: Nat, +g: L.Guard, k: Nat) -> Lv.Guard:
   Lv.Guard{ds, i, L.Bools.turn(Cols(g), Nil{}), R.Nones(k, R.tgs(Tags(g))), R.hs(N, R.Ghits(g))}
 
-def open_is(-N: Mg.Names, -ds: Ctx.Defs(), -i: Nat, g: L.Guard, -k: Nat) -> {Open(N, ds, i, g, k) == R.gd(N, ds, i, g, k) : Lv.Guard}:
-  match g:
-    case L.Guard{depth, tags, cols, n, hits}: {==}
-
 # the way of the kind k
 def Way(+k: Nat, +x: U32, +g: L.Guard, +l: U32, +j: U32, +p: L.Path) -> Nat:
   Bool.pick(Nat, L.Is.go(Bool.pick(Nat, Nat.is_eq(k, 23n), 0n, Bool.pick(Nat, Nat.is_eq(k, 15n), 1n, 2n)), x, g, l, j, p), 0n, Bool.pick(Nat, Nat.is_eq(k, 4n), 2n, 1n))
@@ -89,21 +85,6 @@ def nz_go(n: Nat, +a: U32, +e: {U32.to_nat(a) == n : Nat}, h: R.Fa(U32.is_zero(a
 
 def nz(+a: U32, h: R.Fa(U32.is_zero(a))) -> R.Fa(Nat.is_eq(U32.to_nat(a), 0n)):
   nz_go(U32.to_nat(a), a, {==}, h)
-
-# a run of at least one successor is a pair
-def sucs_open(n: Nat, -s: Mg.Name, -u: Mg.Name, -X: Bk.Term, h: R.Fa(Nat.is_eq(n, 0n))) -> {Mg.Sucs(n, s, u, X) == Mg.Suc(s, u, Mg.Sucs(Nat.sub(n, 1n), s, u, X)) : Bk.Term}:
-  match n:
-    case 0n: K.ft({X == Mg.Suc(s, u, X) : Bk.Term}, h)
-    case 1n+0n: {==}
-    case 1n+1n+p: {==}
-
-def not_t(a: Bool, h: R.Tr(Bool.not(a))) -> R.Fa(a):
-  match a:
-    case True{}: R.sym_b(False{}, True{}, h)
-    case False{}: {==}
-
-def run_nz(+a: U32, -X: Bk.Term, h: R.Tr(Mg.Row.b.ok(14n, a, X))) -> R.Fa(U32.is_zero(a)):
-  not_t(U32.is_zero(a), K.and.l(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), h))
 
 def at_not_piece(-N: Mg.Names, -ds: Ctx.Defs(), -i: Nat, g: L.Guard, -n: Nat, -j: Nat, -p: R.Steps, +X: Bk.Term, h: R.Tr(Kv.NotPiece(X))) -> R.Fa(Lv.Guard.at(R.gd(N, ds, i, g, n), j, p, X)):
   match g:

@@ -180,10 +180,6 @@ def arr.fits(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, +u: Bool, o: Ok(n, Nt.Wd.ar
 def arr.few(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, +u: Bool, o: Ok(n, Nt.Wd.arr{a, s, k, u})) -> Tg.Few(Em.Flat.kind(s, k)):
   Ft.few(s, k, arr.fits(n, a, s, k, u, o))
 
-# its kind is none of the first 64, and not that of none{}
-def arr.past(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, +u: Bool, +j: U32, o: Ok(n, Nt.Wd.arr{a, s, k, u}), hj: {U32.is_lt(j, 64) == True{} : Bool}) -> {U32.is_lt(j, Em.Flat.kind(s, k)) == True{} : Bool}:
-  Ft.past(j, s, k, arr.fits(n, a, s, k, u, o), Q.lt.trans(j, 64, 16777216, hj, {==}))
-
 def arr.ne(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, +u: Bool, +j: U32, o: Ok(n, Nt.Wd.arr{a, s, k, u}), hj: {U32.is_lt(j, 64) == True{} : Bool}) -> {U32.is_eq(Em.Flat.kind(s, k), j) == False{} : Bool}:
   Ft.ne(s, k, j, arr.fits(n, a, s, k, u, o), Q.lt.trans(j, 64, 16777216, hj, {==}))
 

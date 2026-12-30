@@ -239,14 +239,6 @@ def Bytes.name(bs: Bytes) -> Bytes:
     case Con{+b, r}:
       Bytes.name.if(Code.is_name(Sd.Byte.to_u32(b)), u => Con{b, Bytes.name(r)})
 
-# whether each dot of a name has a letter or _ after it
-def Bytes.is_words(k: Bytes) -> Bool:
-  match k:
-    case Nil{}:
-      True{}
-    case Con{b, +r}:
-      Bool.and(Bool.or(Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 46)), Code.is_head(Bytes.peek(r))), Bytes.is_words(r))
-
 # a name read from the text, in one walk: its bytes, how many they are, the hash of Nm.Name.hash before its end (h),
 # whether each dot in it has a letter or _ after it, and the text after it
 type Lex is Data:
@@ -525,7 +517,6 @@ def K.WNil() -> U32: 23
 def K.WCon() -> U32: 24
 def K.True() -> U32: 25
 def K.False() -> U32: 26
-def K.String() -> U32: 27
 def K.SNil() -> U32: 28
 def K.SCon() -> U32: 29
 def K.Chr() -> U32: 30

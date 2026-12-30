@@ -8,7 +8,6 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
 import ../../Build/proofs/whole.bend as Bw
 import ../../Code/proofs/whole.bend as W
@@ -19,12 +18,8 @@ import ../../Code/proofs/book.bend as Bo
 import ../../Naive/impl.bend as Nv
 import ../../Naive/spec.bend as Sp
 import ../../../Shared/proofs/lin.bend as Li
-import ../../Prims/spec.bend as Ps
-import ../../Native/impl.bend as Nt
 import ../../../Shared/proofs/kit.bend as Kw
-import ./den.bend as D
 import ./call_on.bend as O
-import ./call_num.bend as Nu
 
 # Values that are whole
 # ---------------------
@@ -33,92 +28,9 @@ import ./call_num.bend as Nu
 def Whole(v: Cd.Val) -> Data:
   {W.Val.all(v) == v : Cd.Val}
 
-def con.hd(v: Cd.Val) -> Cd.Val:
-  match v:
-    case Cd.Val.con{a, _}:
-      a
-    case v0:
-      v0
-
-def con.tl(v: Cd.Val) -> Cd.Val:
-  match v:
-    case Cd.Val.con{_, b}:
-      b
-    case v0:
-      v0
-
-def con.l(-a: Cd.Val, -b: Cd.Val, h: Whole(Cd.Val.con{a, b})) -> Whole(a):
-  Equal.cong(Cd.Val, Cd.Val, con.hd, Cd.Val.con{W.Val.all(a), W.Val.all(b)}, Cd.Val.con{a, b}, h)
-
-def con.r(-a: Cd.Val, -b: Cd.Val, h: Whole(Cd.Val.con{a, b})) -> Whole(b):
-  Equal.cong(Cd.Val, Cd.Val, con.tl, Cd.Val.con{W.Val.all(a), W.Val.all(b)}, Cd.Val.con{a, b}, h)
-
 def con.whole(+a: Cd.Val, +b: Cd.Val, ha: Whole(a), hb: Whole(b)) -> Whole(Cd.Val.con{a, b}):
   %Equal.sym(Cd.Val, W.Val.all(a), a, ha) : {Cd.Val.con{_, W.Val.all(b)} == Cd.Val.con{a, b} : Cd.Val}
   %Equal.sym(Cd.Val, W.Val.all(b), b, hb) : {Cd.Val.con{a, _} == Cd.Val.con{a, b} : Cd.Val}
-  {==}
-
-def row.whole(xs: Cd.Val, +h: Whole(xs)) -> Whole(D.K.row(xs)):
-  match xs:
-    case Cd.Val.con{+a, +b}:
-      %Equal.sym(Cd.Val, W.Val.all(a), a, con.l(a, b, h)) : {Cd.Val.tup{Bk.Quan.Q1{}, _, W.Val.all(D.K.row(b))} == Cd.Val.tup{Bk.Quan.Q1{}, a, D.K.row(b)} : Cd.Val}
-      %Equal.sym(Cd.Val, W.Val.all(D.K.row(b)), D.K.row(b), row.whole(b, con.r(a, b, h))) : {Cd.Val.tup{Bk.Quan.Q1{}, a, _} == Cd.Val.tup{Bk.Quan.Q1{}, a, D.K.row(b)} : Cd.Val}
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-
-def ctor.whole(+k: List<&2, Word(8n)>, +xs: Cd.Val, h: Whole(xs)) -> Whole(D.K.ctor(k, xs)):
-  %Equal.sym(Cd.Val, W.Val.all(D.K.row(xs)), D.K.row(xs), row.whole(xs, h)) : {Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{k}, _} == Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{k}, D.K.row(xs)} : Cd.Val}
-  {==}
-
-def bool.whole(+b: Bool) -> Whole(D.K.bool(b)):
-  ctor.whole(Nt.Name.bool(b), Cd.Val.nil{}, {==})
-
-def nat.whole(n: Nat) -> Whole(D.K.nat(n)):
-  match n:
-    case 0n:
-      ctor.whole(Nt.Name.zero(), Cd.Val.nil{}, {==})
-    case 1n+(+p):
-      ctor.whole(Nt.Name.succ(), D.K.one(D.K.nat(p)), con.whole(D.K.nat(p), Cd.Val.nil{}, nat.whole(p), {==}))
-
-def word.whole(n: Nat, w: Word(n)) -> Whole(D.K.word(n, w)):
-  match n w:
-    case 0n _:
-      ctor.whole(Pg.Program.name.wnil(), Cd.Val.nil{}, {==})
-    case 1n+(+p) WCon{+b, +w2}:
-      ctor.whole(Pg.Program.name.wcon(), Cd.Val.con{D.K.bool(b), D.K.one(D.K.word(p, w2))},
-        con.whole(D.K.bool(b), D.K.one(D.K.word(p, w2)), bool.whole(b), con.whole(D.K.word(p, w2), Cd.Val.nil{}, word.whole(p, w2), {==})))
-
-def u32.whole(x: U32) -> Whole(D.K.u32(x)):
-  match x:
-    case U32{+w}:
-      ctor.whole(Nt.Name.u32(), D.K.one(D.K.word(32n, w)), con.whole(D.K.word(32n, w), Cd.Val.nil{}, word.whole(32n, w), {==}))
-
-def pair.whole(+a: Cd.Val, +b: Cd.Val, ha: Whole(a), hb: Whole(b)) -> Whole(Nu.Pair.of(a, b)):
-  ctor.whole(Nt.Name.tuple(), Cd.Val.con{a, Cd.Val.con{b, Cd.Val.nil{}}}, con.whole(a, Cd.Val.con{b, Cd.Val.nil{}}, ha, con.whole(b, Cd.Val.nil{}, hb, {==})))
-
-def cmp.whole(+c: Cmp) -> Whole(Nu.Cmp.val(c)):
-  ctor.whole(Ps.Name.cmp(c), Cd.Val.nil{}, {==})
-
-# a list of live arguments
-def li.whole(+x: Cd.Val, +r: Cd.Val, hx: Whole(x), hr: Whole(r)) -> Whole(Cd.Val.con{Cd.Val.lab{Cd.Name.quan(False{})}, Cd.Val.con{x, r}}):
-  con.whole(Cd.Val.lab{Cd.Name.quan(False{})}, Cd.Val.con{x, r}, {==}, con.whole(x, r, hx, hr))
-
-def nil.whole() -> Whole(Cd.Val.nil{}):
   {==}
 
 # The whole code

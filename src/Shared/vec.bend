@@ -82,29 +82,6 @@ def Vec.all.go(~A: Data, ~f: A -> Bool, c: Nat, xs: Vec(c, A), ok: Bool) -> Bool
 def Vec.all(~A: Data, ~f: A -> Bool, c: Nat, xs: Vec(c, A)) -> Bool:
   Vec.all.go(~A, ~f, c, xs, True{})
 
-def Vec.any.go(~A: Data, ~f: A -> Bool, c: Nat, xs: Vec(c, A), hit: Bool) -> Bool:
-  match c:
-    case 0n:
-      hit
-    case 1n+p:
-      match xs hit:
-        case Vec.con{_, _} True{}:
-          True{}
-        case Vec.con{x, t} False{}:
-          Vec.any.go(~A, ~f, p, t, f(x))
-
-def Vec.any(~A: Data, ~f: A -> Bool, c: Nat, xs: Vec(c, A)) -> Bool:
-  Vec.any.go(~A, ~f, c, xs, False{})
-
-def Vec.fold(~A: Data, ~B: Data, ~f: A -> B -> B, c: Nat, xs: Vec(c, A), z: B) -> B:
-  match c:
-    case 0n:
-      z
-    case 1n+p:
-      match xs:
-        case Vec.con{x, t}:
-          f(x, Vec.fold(~A, ~B, ~f, p, t, z))
-
 # element i; d when i >= c
 def Vec.get(-A: Data, c: Nat, xs: Vec(c, A), i: Nat, d: A) -> A:
   match c:
@@ -170,15 +147,6 @@ def Vec.from_list(-A: Data, c: Nat, xs: List<&2, A>, +d: A) -> Vec(c, A):
         case Con{x, t}:
           Vec.con{x, Vec.from_list(A, p, t, d)}
 
-def Vec.to_list(-A: Data, c: Nat, xs: Vec(c, A)) -> List<&2, A>:
-  match c:
-    case 0n:
-      Nil{}
-    case 1n+p:
-      match xs:
-        case Vec.con{x, t}:
-          Con{x, Vec.to_list(A, p, t)}
-
 # pack c Booleans into a Word(c), index 0 lowest
 def Vec.to_word(c: Nat, bs: Vec(c, Bool)) -> Word(c):
   match c:
@@ -188,10 +156,3 @@ def Vec.to_word(c: Nat, bs: Vec(c, Bool)) -> Word(c):
       match bs:
         case Vec.con{b, t}:
           WCon{b, Vec.to_word(p, t)}
-
-def Vec.from_word(c: Nat, w: Word(c)) -> Vec(c, Bool):
-  match c w:
-    case 0n WNil{}:
-      Vec.nil{}
-    case 1n+p WCon{b, t}:
-      Vec.con{b, Vec.from_word(p, t)}

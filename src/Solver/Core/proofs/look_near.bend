@@ -60,11 +60,6 @@ def meet_not(js: Ctx.Names(), +s: Ctx.Marks(), h: Er.Apart(js, s)) -> Bo.False(Y
     case Nil{} _: {==}
     case Con{+j, +rest} Sp.And{h, more}: %Equal.sym(Bool, Y.Marks.has(j, s), False{}, h) : Bo.False(Y.Names.meet.go(rest, _, s)); meet_not(rest, s, more)
 
-def or_no(a: Bool, -b: Bool, h: Bo.False(Bool.or(a, b))) -> Sp.And<Bo.False(a), Bo.False(b)>:
-  match a:
-    case True{}: K.ft(Sp.And<Bo.False(True{}), Bo.False(b)>, h)
-    case False{}: Sp.And{{==}, h}
-
 def not_meet_two(-j: Ctx.Name(), -rest: Ctx.Names(), -s: Ctx.Marks(), h: Sp.And<Bo.False(Y.Marks.has(j, s)), Bo.False(Y.Names.meet(rest, s))>, go: Bo.False(Y.Names.meet(rest, s)) -> Er.Apart(rest, s)) -> Er.Apart(Con{j, rest}, s):
   match h:
     case Sp.And{a, b}: Sp.And{a, go(b)}

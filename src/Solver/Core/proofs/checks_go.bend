@@ -342,11 +342,6 @@ def settled_idle(t: V.Tried, +i: D.Instance, +names: Ctx.Marks(), +over: Ctx.Mar
         {V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, os, fs, open, over), i, over, w, x, ps, os, fs, rs, g) == V.Work.idle{Tr(w, x, ps, os, fs, rs, g)} : V.Work}
       {==}
 
-def go_idle(n: Nat, +t: V.Tried, -i: D.Instance, -names: Ctx.Marks(), -over: Ctx.Marks(), -qs: List<&2, D.Question>, -again: Bool, -st: V.Stay) -> {Pair.fst(V.Worked, V.Stay, V.Work.go(n, V.Work.idle{t}, i, names, over, qs, again, st)) == V.Worked{n, t} : V.Worked}:
-  match n:
-    case 0n: {==}
-    case 1n+_: {==}
-
 # The core hears of a run when it is paid
 # ---------------------------------------
 
@@ -573,9 +568,6 @@ def job_ends(j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over
     case V.Job{+asked, +p, +old, +step, +choices, +fit}:
       +js = V.Names.out(V.Part.ks(p), V.Part.s(old))
       few_ends(V.Names.few(js, step, V.Part.ks(p)), js, V.Job{asked, p, old, step, choices, fit}, t, s, ks, open, over, h)
-
-def run_ends(+j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Ctx.Marks(), hs: Bo.True(V.Job.serves(j, ks, V.Names.part(ks, V.Tried.x(t)), open)), le: Le(s, Job.step(j)), ep: {Job.part(j) == V.Names.part(Job.asked(j), V.Tried.x(t)) : V.Part}, hk: Bo.True(Y.Names.in(ks, V.Part.s(V.Names.part(ks, V.Tried.x(t))))), hst: Bo.True(Bool.or(Bool.not(V.Job.stays(j)), V.Names.same(V.Job.asked(j), ks)))) -> After<ks, open, over, s, V.Tried.run(j, t)>:
-  job_ends(j, t, s, ks, open, over, Starts{hs, le, ep, hk, hst})
 
 # The work of a page
 # ------------------

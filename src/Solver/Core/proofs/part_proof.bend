@@ -1,5 +1,4 @@
 import Base
-import ../../../Shared/proofs/list.bend as Ls
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
@@ -22,7 +21,6 @@ import ./laws.bend as Lp
 import ./part_cut.bend as Pc
 import ./part_run.bend as Rc
 import ./part_told.bend as Pd
-import ./part_law.bend as Pw
 import ./part_ran.bend as Pr
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
@@ -159,57 +157,3 @@ def drop_get(ds: Ctx.Defs(), i: Nat, -d: Bk.Def, -r: Ctx.Defs(), e: {Pa.drop(ds,
       Equal.cong(Ctx.Defs(), Maybe<&2, Bk.Def>, z => List.get(&2, Bk.Def, z, 0n), Con{d1, rest}, Con{d, r}, e)
     case Con{_, rest} 1n+p:
       drop_get(rest, p, d, r, e)
-
-type Some.mine<-h: Bool, -ds: Ctx.Defs(), -ks: Pc.Ks(), -i: Nat, -T: Bk.Term, -v: Bk.Term> is Data:
-  In{m: Mine<ds, ks, i, T, v>}
-  Out{e: Bo.False(h)}
-
-def mine_if(h: Bool, +ds: Ctx.Defs(), +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), +n: Nat, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, eh: {Th.Names.has(ks, k) == h : Bool}, +at: {List.get(&2, Bk.Def, ds, n) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>},
-  f: La.Found<ds, n>) -> Some.mine<h, ds, ks, n, T, v>:
-  match h:
-    case True{}:
-      In{mine_found(ds, ks, hw, n, k, T, v, o, eh, at, f)}
-    case False{}:
-      Out{{==}}
-
-def typeds_step(h: Bool, +ds: Ctx.Defs(), +ks: Pc.Ks(), -i: Nat, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -r: Ctx.Defs(), m: Some.mine<h, ds, ks, i, T, v>, later: Pa.Typeds(D.Defs.keep(ds, ks), r))
-  -> Pa.Typeds(D.Defs.keep(ds, ks), D.Defs.keep.if(h, Bk.Def{k, T, v, o}, r)):
-  match h m:
-    case True{} In{Mine{pT, pv, ec, lv}}:
-      (Th.Def.Typed{k, T, v, o, TD.TypedD.th(D.Defs.keep(ds, ks), Nil{}, T, Th.Term.T1(), pT), TD.TypedD.th(D.Defs.keep(ds, ks), Nil{}, v, T, pv), ec, {==}}, later)
-    case True{} Out{e}:
-      K.ff(Pa.Typeds(D.Defs.keep(ds, ks), Con{Bk.Def{k, T, v, o}, r}), Equal.sym(Bool, True{}, False{}, e))
-    case False{} _:
-      later
-
-def live_step(h: Bool, -ds: Ctx.Defs(), -ks: Pc.Ks(), -i: Nat, -T: Bk.Term, -v: Bk.Term, m: Some.mine<h, ds, ks, i, T, v>) -> Pa.Live.if(h, ds, i, v):
-  match h m:
-    case True{} In{Mine{pT, pv, ec, lv}}:
-      lv
-    case True{} Out{e}:
-      K.ff(Bo.True(Lv.Def.is_live(ds, i, v)), Equal.sym(Bool, True{}, False{}, e))
-    case False{} _:
-      Unit{}
-
-def mine_at(+ds: Ctx.Defs(), +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), +fs: La.Founds(ds, List.length(&2, Bk.Def, ds)), +i: Nat, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -r: Ctx.Defs(), e: {Pa.drop(ds, i) == Con{Bk.Def{k, T, v, o}, r} : Ctx.Defs()})
-  -> Some.mine<Th.Names.has(ks, k), ds, ks, i, T, v>:
-  +at = drop_get(ds, i, Bk.Def{k, T, v, o}, r, e)
-  mine_if(Th.Names.has(ks, k), ds, ks, hw, i, k, T, v, o, {==}, at, Lp.founds_at(List.length(&2, Bk.Def, ds), ds, fs, i, Ls.get.lt(Bk.Def, ds, i, Bk.Def{k, T, v, o}, at)))
-
-def typeds_go(+ds: Ctx.Defs(), rest: Ctx.Defs(), +i: Nat, +ks: Pc.Ks(), +e: {Pa.drop(ds, i) == rest : Ctx.Defs()}, +hw: Rc.Closed.in(ds, ks), +fs: La.Founds(ds, List.length(&2, Bk.Def, ds))) -> Pa.Typeds(D.Defs.keep(ds, ks), D.Defs.keep(rest, ks)):
-  match rest:
-    case Nil{}:
-      Unit{}
-    case Con{Bk.Def{+k, +T, +v, +o}, +r}:
-      typeds_step(Th.Names.has(ks, k), ds, ks, i, k, T, v, o, D.Defs.keep(r, ks), mine_at(ds, ks, hw, fs, i, k, T, v, o, r, e), typeds_go(ds, r, 1n+i, ks, Pa.drop_next(ds, i, Bk.Def{k, T, v, o}, r, e), hw, fs))
-
-def lives_go(+ds: Ctx.Defs(), rest: Ctx.Defs(), +i: Nat, +ks: Pc.Ks(), +e: {Pa.drop(ds, i) == rest : Ctx.Defs()}, +hw: Rc.Closed.in(ds, ks), +fs: La.Founds(ds, List.length(&2, Bk.Def, ds))) -> Pa.LivesIn(ds, i, rest, ks):
-  match rest:
-    case Nil{}:
-      Unit{}
-    case Con{Bk.Def{+k, +T, +v, +o}, +r}:
-      (live_step(Th.Names.has(ks, k), ds, ks, i, T, v, mine_at(ds, ks, hw, fs, i, k, T, v, o, r, e)), lives_go(ds, r, 1n+i, ks, Pa.drop_next(ds, i, Bk.Def{k, T, v, o}, r, e), hw, fs))
-
-def Law.Part() -> Pw.Law.Part():
-  +ds => +ks => +fs => +hw =>
-    Pa.part_good(ds, ks, hw, typeds_go(ds, ds, 0n, ks, Pa.drop_zero(ds), hw, fs), lives_go(ds, ds, 0n, ks, Pa.drop_zero(ds), hw, fs))

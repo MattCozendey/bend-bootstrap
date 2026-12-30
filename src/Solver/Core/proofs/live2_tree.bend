@@ -36,13 +36,6 @@ def TakesK(+kd: U32) -> Bool:
 def Hd(T: Bk.Term) -> Bool:
   Ev.Term.takes(Ev.Term.head(T))
 
-def nat_same(+a: Nat, -b: Nat, e: {a == b : Nat}) -> R.Tr(Nat.is_eq(a, b)):
-  %e : R.Tr(Nat.is_eq(a, _))
-  K.eq.refl(a)
-
-def form_no(-G: Data, +a: Nat, -b: Nat, e: {a == b : Nat}, h: R.Fa(Nat.is_eq(a, b))) -> G:
-  K.ft(G, (%nat_same(a, b, e) : R.Fa(_); h))
-
 def hd_leaf(k: Nat, -N: Mg.Names, -x: U32, f: {Mg.Form(k) == 0n : Nat}, h: R.Tr(TakesK(U.U(k)))) -> R.Tr(Hd(Mg.Leaf(N, k, x))):
   Kv.on_form0_eq(k, k => R.Tr(TakesK(U.U(k))) -> R.Tr(Hd(Mg.Leaf(N, k, x))), f,
     h => K.ff(R.Tr(Hd(Mg.Leaf(N, 3n, x))), h),

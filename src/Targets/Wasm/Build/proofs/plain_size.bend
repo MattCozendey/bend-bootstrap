@@ -30,9 +30,6 @@ import ./plain_sum.bend as Ps
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../Flat/proofs/plain.bend as Pla
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Halves
 # ------
 

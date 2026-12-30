@@ -253,9 +253,6 @@ def good.low(+x: Fl.Val, +y: Fl.Val, g: Ss.T(Re.Val.is_good(W.Node(x, y), Re.Pla
 def good.high(+x: Fl.Val, +y: Fl.Val, g: Ss.T(Re.Val.is_good(W.Node(x, y), Re.Place.value{}))) -> Ss.T(Re.Val.is_good(y, Re.Place.value{})):
   So.first.good(y, Fl.Val.nil{}, So.rest.good(x, Fl.Val.con{y, Fl.Val.nil{}}, fields.good(W.Node(x, y), Sl.Name.node(), Fl.Val.con{x, Fl.Val.con{y, Fl.Val.nil{}}}, {==}, g)))
 
-def T3(+v: Fl.Val, +z: Gc.Tree) -> Data:
-  K.P2(Ss.T(Re.Val.is_good(v, Re.Place.value{})), {Re.Tree.of(v) == z : Gc.Tree})
-
 def low.tree(+x: Fl.Val, +y: Fl.Val, +z1: Gc.Tree, +z2: Gc.Tree, dx: {Fl.Val.is_data(x) == True{} : Bool}, dy: {Fl.Val.is_data(y) == True{} : Bool}, e: {Re.Tree.of(W.Node(x, y)) == A.Node.tree(z1, z2) : Gc.Tree}) -> {Re.Tree.of(x) == z1 : Gc.Tree}:
   Equal.cong(Gc.Tree, Gc.Tree, x => Tree.head(Tree.parts(x)), A.Node.tree(Re.Tree.of(x), Re.Tree.of(y)), A.Node.tree(z1, z2), Equal.trans(Gc.Tree, A.Node.tree(Re.Tree.of(x), Re.Tree.of(y)), Re.Tree.of(W.Node(x, y)), A.Node.tree(z1, z2), Equal.sym(Gc.Tree, Re.Tree.of(W.Node(x, y)), A.Node.tree(Re.Tree.of(x), Re.Tree.of(y)), node.tree(x, y, dx, dy)), e))
 

@@ -56,10 +56,6 @@ def values.two(+l: Ln.Lane, +c: Ln.Code, +x: U32, +y: U32, +a: Sx.Val, +b: Sx.Va
   {Ln.Lane.values([x, y], l, c) == Some{[a, b]} : Maybe<&2, List<&2, Sx.Val>>}:
   values.con(l, c, x, a, [y], [b], h, values.one(l, c, y, b, g))
 
-def values.three(+l: Ln.Lane, +c: Ln.Code, +x: U32, +y: U32, +z: U32, +a: Sx.Val, +b: Sx.Val, +d: Sx.Val, h: Holds(l, c, x, a), g: Holds(l, c, y, b), k: Holds(l, c, z, d)) ->
-  {Ln.Lane.values([x, y, z], l, c) == Some{[a, b, d]} : Maybe<&2, List<&2, Sx.Val>>}:
-  values.con(l, c, x, a, [y, z], [b, d], h, values.two(l, c, y, z, b, d, g, k))
-
 def pure(+r: U32, +t: Sx.Ty, +o: Sx.Opc, +xs: List<&2, U32>, +ns: List<&2, U32>, +l: Ln.Lane, +c: Ln.Code, +bs: Mm.Buffers, +vs: List<&2, Sx.Val>, +v: Sx.Val,
   h: {Ln.Lane.values(xs, l, c) == Some{vs} : Maybe<&2, List<&2, Sx.Val>>}, g: {Vl.Val.apply(o, vs, ns, t, Ln.Code.exact(c)) == Some{v} : Maybe<&2, Sx.Val>}) ->
   Does(Sx.Ins.pure{r, t, o, xs, ns}, l, c, bs, Ln.Lane.with(l, r, v), bs):

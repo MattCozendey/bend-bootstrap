@@ -375,10 +375,6 @@ def seq.ge(a: Cmp, -b: Cmp, h: {Cmp.is_lt(a) == False{} : Bool}) -> {Cmp.is_lt(W
     case GT{}:
       {==}
 
-def cmp.lt.nat(+a: Nat, +b: Nat, h: Li.Le(1n+a, b)) -> {Cmp.is_lt(W.seq(Nat.cmp(a, b), Nat.cmp(N.to(23n, N.from(23n, a)), 0n))) == True{} : Bool}:
-  %Equal.sym(Cmp, Nat.cmp(a, b), LT{}, Vi.lt.cmp(a, b, h)) : {Cmp.is_lt(W.seq(_, Nat.cmp(N.to(23n, N.from(23n, a)), 0n))) == True{} : Bool}
-  {==}
-
 def size.lt(+e: Nat, +g: Nat, +c: Nat, +ha: Ne.Fits(31n, Cl.Size(e, g)), +hc: Ne.Fits(8n, c), +hl: Li.Le(1n+Q.halved(23n, Cl.Size(e, g)), c)) ->
   {U32.is_lt(Gr.U(Cl.Size(e, g)), U32{Sd.Word.cat(23n, 9n, N.from(23n, 0n), N.from(9n, c))}) == True{} : Bool}:
   %Equal.sym(Cmp, U32.cmp(Gr.U(Cl.Size(e, g)), U32{Sd.Word.cat(23n, 9n, N.from(23n, 0n), N.from(9n, c))}), W.seq(Nat.cmp(Q.halved(23n, Cl.Size(e, g)), c), Nat.cmp(N.to(23n, N.from(23n, Cl.Size(e, g))), 0n)), size.cmp(e, g, c, ha, hc)) :

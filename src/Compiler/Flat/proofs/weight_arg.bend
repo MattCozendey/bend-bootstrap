@@ -18,9 +18,6 @@ import ./weight_kit.bend as Kw
 import ./weight_ops.bend as Os
 import ./weight_trim.bend as Tr
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # States
 # ------
 

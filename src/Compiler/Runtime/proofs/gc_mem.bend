@@ -135,9 +135,6 @@ def put.high(vs: List<&2, Nt.Wd>, +k: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +b: Nat
 def get.low(+vs: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +a: Nat, +b: Nat, +h: Sp.Le(1n+b, a)) -> {Nt.Mem.get(Nt.Mem.put(vs, m, a), b) == Nt.Mem.get(m, b) : Nt.Wd}:
   Equal.cong(List<&2, Nt.Wd>, Nt.Wd, ws => Nt.Mem.get(ws, 0n), Hp.Mem.words(1n, Nt.Mem.put(vs, m, a), b), Hp.Mem.words(1n, m, b), put.low(vs, 1n, m, a, b, h))
 
-def get.high(+vs: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +a: Nat, +b: Nat, +h: Sp.Le(Nat.add(len(vs), a), b)) -> {Nt.Mem.get(Nt.Mem.put(vs, m, a), b) == Nt.Mem.get(m, b) : Nt.Wd}:
-  Equal.cong(List<&2, Nt.Wd>, Nt.Wd, ws => Nt.Mem.get(ws, 0n), Hp.Mem.words(1n, Nt.Mem.put(vs, m, a), b), Hp.Mem.words(1n, m, b), put.high(vs, 1n, m, a, b, h))
-
 # the words that were written
 def Hp.put.words(vs, m, a):
   match vs:

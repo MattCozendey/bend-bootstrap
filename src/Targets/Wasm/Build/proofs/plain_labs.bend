@@ -23,9 +23,6 @@ import ./status_code.bend as Sc
 import ./status_labs.bend as Sb
 import ../../../../Shared/proofs/order.bend as Ord
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Len(ks: La.Names()) -> Nat:
   List.length(&2, La.Name(), ks)
 

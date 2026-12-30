@@ -71,44 +71,11 @@ def Turn.sw() -> Sh.Code:
 def turn.split() -> {Ma.Turn() == Seq(Turn.head(), Turn.sw()) : Sh.Code}:
   {==}
 
-def Tested.e1() -> Sh.Exp:
-  Ma.Lt(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.K(6))
-
-def Tested.b1() -> Sh.Code:
-  Sh.Code.if{Ma.Eq(Ma.V(Ma.Ok()), Ma.Shr(Ma.V(Ma.Code()), 7)), Ma.Let(Ma.Next(), Ma.Add(Ma.V(Ma.Pc()), Ma.V(Ma.PD())), Ma.End()), Ma.End(), Ma.End()}
-
-def Tested.e2() -> Sh.Exp:
-  Ma.Lt(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.K(71))
-
-def Fl.add() -> Sh.Code:
-  Ma.Let(Ma.YL(), Ma.Xor(Ma.Y(), Ma.Shl(Ma.Eq(Ma.V(Ma.Code()), Ma.K(72)), 31)), Ma.Float.add())
-
-def Fl.times() -> Sh.Code:
-  Ma.Float.times(Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)))
-
-def Fl.rest() -> Sh.Code:
-  Sh.Code.if{Ma.Until(7), Ma.Float.whole(Ma.Eq(Ma.V(Ma.Code()), Ma.Sub(Ma.K(77), Ma.Shr(Ma.X(), 31)))), Ma.Float.nat(), Ma.End()}
-
-def Fl.b3() -> Sh.Code:
-  Sh.Code.if{Ma.Until(4), Ma.Float.root(), Fl.rest(), Ma.End()}
-
-def Fl.b2() -> Sh.Code:
-  Sh.Code.if{Ma.Until(3), Fl.times(), Fl.b3(), Ma.End()}
-
-def floats.eq() -> {Ma.Floats() == Sh.Code.if{Ma.Until(1), Fl.add(), Fl.b2(), Ma.Give()} : Sh.Code}:
-  {==}
-
-def tested.eq() -> {Ma.Tested(Turn.tail()) == Sh.Code.if{Tested.e1(), Tested.b1(), Sh.Code.if{Tested.e2(), Ma.End(), Ma.Floats(), Ma.Given()}, Turn.tail()} : Sh.Code}:
-  {==}
-
 # Constants
 # ---------
 
 def KS() -> List<&2, U32>:
   [0, 1, 2, 4, 7, 6, 64, 8, 9, 10, 4294967295, 3, 12, 255, 127, 32, 31, 16, 29, 4294967288, 4294967231, 8336, 128, 18, 8208, 656, 15, 13, 3344, 16777215, 2192, 16777216, 80, 71, 73, 72, 2147483648, 2147483647, 2139095040, 23, 8388607, 254, 2143289344, 1000, 75, 74, 24, 132, 126, 76, 873, 8388608, 4194304, 2097152, 1048576, 524288, 262144, 131072, 65536, 32768, 16384, 8192, 4096, 2048, 1024, 512, 256, 367, 79, 1258291200, 1065353216, 77, 150, 158]
-
-def turn.sw.eq() -> {Turn.sw() == Sh.Code.switch{Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.Ops.cases(Ma.Ops.all()), Ma.Tested(Turn.tail())} : Sh.Code}:
-  {==}
 
 def shader.parts() -> {Ma.Machine.shader() == Sh.Shader{Ma.Vars.count(), A(Ma.Machine.shader()), T(Ma.Machine.shader()), Ma.Turn(), Z(Ma.Machine.shader())} : Sh.Shader}:
   {==}

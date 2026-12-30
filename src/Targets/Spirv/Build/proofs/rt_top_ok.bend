@@ -1509,14 +1509,6 @@ def body.rt_ok.of(+lim: Nat, b: Cd.Body, h: AllBody(b, (f => {RtFnAt(lim, f) == 
 def out.body.rt_ok(+lim: Nat, +o: Cd.Out, +f: Nt.Fn, +k: Nat, ho: {OutRtOk(lim, o) == True{} : Bool}) -> {BodyRtOkAt(lim, Cd.Out.body(o, f, k)) == True{} : Bool}:
   body.rt_ok.of(lim, Cd.Out.body(o, f, k), out.body.all(o, f, k, (fn => {RtFnAt(lim, fn) == True{} : Bool}), (_ => Unit), out.rt_ok.to(lim, o, ho)))
 
-def out.ins.rt_ok(+lim: Nat, o: Cd.Out, +i: Cd.Instr, hi: {InstrRtOk(lim, i) == True{} : Bool}, ho: {OutRtOk(lim, o) == True{} : Bool}) -> {OutRtOk(lim, Cd.Out.ins(o, i)) == True{} : Bool}:
-  match o:
-    case Cd.Out{_, _, +xs}: K.and.i(InstrRtOk(lim, i), InstrsRtOk(lim, xs), hi, ho)
-
-def test.rt_ok(+lim: Nat, +o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +k: U32, +r: Cd.Out,
-  hx: {RefRtOk(lim, x) == True{} : Bool}, hy: {RefRtOk(lim, y) == True{} : Bool}, hr: {OutRtOk(lim, r) == True{} : Bool}) -> {OutRtOk(lim, Cd.Test(o, x, y, k, r)) == True{} : Bool}:
-  out.ins.rt_ok(lim, r, Cd.Instr{o, x, y, 0, Cd.Far(k, r)}, K.and.i(RefRtOk(lim, x), RefRtOk(lim, y) && True{}, hx, K.and.i(RefRtOk(lim, y), True{}, hy, {==})), hr)
-
 def WdRtOk(lim: Nat, w: Nt.Wd) -> Bool:
   match w:
     case Nt.Wd.fun{f}: RtFnAt(lim, f)

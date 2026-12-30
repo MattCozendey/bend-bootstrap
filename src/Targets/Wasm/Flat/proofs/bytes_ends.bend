@@ -15,9 +15,6 @@ import ./bytes_ins.bend as In
 import ./bytes_fits.bend as Fi
 import ./bytes_step.bend as St
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # no local more
 def max.same(l: Nat) -> {Nat.max(l, Nat.max(l, 0n)) == Nat.max(l, 0n) : Nat}:
   match l:

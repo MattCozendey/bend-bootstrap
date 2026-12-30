@@ -33,9 +33,6 @@ import ./status_fits.bend as Sf
 import ./status.bend as St
 import ./walk_sound.bend as Ws
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Any runtime
 # -----------
 

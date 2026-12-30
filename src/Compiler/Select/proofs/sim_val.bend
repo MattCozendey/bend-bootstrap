@@ -366,9 +366,6 @@ def test.nil(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt
 def test.con(v: Fl.Val, +a: Ad, +y: Nt.Wd, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.con{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>}:
   word.use({Nt.Test.run(Nt.Test.con{}, Val.word(v, a), y) == Some{False{}} : Maybe<&2, Bool>}, v, a, y, Nil{}, term, +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +e => +_ => +_ => e)
 
-def word.number(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.number(Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}:
-  word.use({Nt.Wd.number(Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}, v, a, Nt.Wd.none{}, Nil{}, term, +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +e => +_ => e)
-
 def word.bit(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.bit(Val.word(v, a)) == Val.bit(v) : Maybe<&2, Bool>}:
   word.use({Nt.Wd.bit(Val.word(v, a)) == Val.bit(v) : Maybe<&2, Bool>}, v, a, Nt.Wd.none{}, Nil{}, term, +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +e => e)
 

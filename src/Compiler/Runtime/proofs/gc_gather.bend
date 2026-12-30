@@ -397,9 +397,6 @@ def after.of(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: Li
 def Gather.words(+r: Nat, +n: Nat, +a: Nat, +v: Nat) -> List<&2, Nt.Wd>:
   [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.adr{v}]
 
-def Gather(+k: Nat, +r: Nat, +n: Nat, +a: Nat, +v: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>) -> Nt.Res:
-  Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.gather()}, Gather.words(r, n, a, v), Hp.State.of(m, rg, g), fs)
-
 # Rt.gather with the roots at r, past the old space
 def Gathered(+y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +k: Nat, +r: Nat, +n: Nat, +a: Nat, +v: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +xs: Sp.Tree, +fs: List<&2, Nt.Fun>) -> Data:
   Hp.Ex(Rm.Got, e => Sp.And({Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.gather()}, Gather.words(r, n, a, v), Hp.State.of(m, rg, g), fs) == Rm.Got.res(e) : Nt.Res}, Rm.Got.is(y, lq, fl, dn, g, xs, a, e)))

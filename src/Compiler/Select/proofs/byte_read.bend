@@ -470,18 +470,6 @@ def step.none(e: Bool, +p: Nat, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, 
     case True{}: {==}
     case False{}: {==}
 
-# a constructor of one field right after the label; b: it is a leaf of an array
-def con.leaf(b: Bool, +p: Nat, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +y: Fl.Val, ws: Fl.Val, h: {Dr.Is.last(ws) == True{} : Bool}) ->
-  {None{} == Step.of(p, Dr.Pairs(k, Bool.pick(Maybe<&2, Fl.Val>, b, None{}, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}})))) : Maybe<&2, Word(1n+p)>}:
-  match b:
-    case True{}: {==}
-    case False{}:
-      Vf.val.at.f(11n, Maybe<&2, Word(1n+p)>, ws,
-        u => Step.of(p, Dr.Pairs(k, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, u}}))),
-        _ => None{}, u => r => {Dr.Is.last(u) == True{} : Bool} -> {None{} == r : Maybe<&2, Word(1n+p)>},
-        _ => _ => {==}, {==},
-        f => K.ff({None{} == Step.of(p, Dr.Pairs(k, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.nil{}}}))) : Maybe<&2, Word(1n+p)>}, f))(h)
-
 def con.last(b: Bool, +p: Nat, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +y: Fl.Val) ->
   {Pg.Program.unword.con(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && True{}, None{}, Pg.Program.unword(p, Fs.Val.term(y, False{}))) == Step.of(p, Dr.Pairs(k, Bool.pick(Maybe<&2, Fl.Val>, b, None{}, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.nil{}}})))) : Maybe<&2, Word(1n+p)>}:
   match b:
@@ -587,4 +575,3 @@ def step.read(v: Fl.Val, +p: Nat, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}
     +w0 => term.con(Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(Fl.Val.word{32n, w0}, False{}), Bk.Term.Lab{Pg.Program.name.unit()}}, p, Nt.Name.u32()),
     +_ => {==},
     +n0 => +c0 => +w0 => step.word(p, c0, n0, w0))
-

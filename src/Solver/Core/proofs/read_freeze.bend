@@ -42,11 +42,6 @@ def rows_check(+k: Bool, w: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, -M: N
     case Con{e, t} St.Row.Ok{i, +m, +a, +b, +c, next, ee, ei, ea, nz, at, op, bo, nx, r}:
       St.Row.Ok{i, m, a, b, c, next, ee, ei, ea, nz, at, parts_check(k, m, a, b, c, op), bo, num_check(k, all, next, nx), rows_check(k, t, all, rows, M, r)}
 
-def held_check(+k: Bool, -w: Mg.Rows, -rows: Lf.Leaf<S.Row>, -M: Nat, h: St.Rows.Held<k, M, w, rows>) -> St.Rows.Held<True{}, M, w, rows>:
-  match h:
-    case St.Rows.Held{+v, e, ok}:
-      St.Rows.Held{v, e, rows_check(k, v, v, rows, M, ok)}
-
 def head_check(-k: Bool, -w: Mg.Rows, -g: U32, -h: S.Head, o: St.HeadOk<k, w, g, h>) -> St.HeadOk<True{}, w, g, h>:
   match o:
     case St.HeadOk.old{g2, r, e, lt}:

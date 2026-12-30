@@ -296,13 +296,6 @@ def Sp.check_hints_sound(i, batch, implied, s, h, fuel, limits):
 def def_same_eq(+d1: Bk.Def, +d2: Bk.Def, +h: {En.Def.same(Some{d1}, Some{d2}) == True{} : Bool}) -> {d1 == d2 : Bk.Def}:
   K.some.inj(Bk.Def, d1, d2, Ism.defs.eq(Some{d1}, Some{d2}, h))
 
-def list_empty_nil(-A: Data, xs: List<&2, A>, h: {List.is_empty(&2, A, xs) == True{} : Bool}) -> {xs == Nil{} : List<&2, A>}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{x, r}:
-      K.ff({Con{x, r} == Nil{} : List<&2, A>}, h)
-
 def count_if_add(b: Bool, n: Nat, m: Nat) -> {Sl.Defs.count.if(b, Nat.add(n, m)) == Nat.add(Sl.Defs.count.if(b, n), m) : Nat}:
   match b:
     case True{}:

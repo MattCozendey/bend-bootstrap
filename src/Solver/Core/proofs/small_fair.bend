@@ -403,11 +403,6 @@ def after_kinds(sealed: Bool, +n: Nat, +ks: Ctx.Names(), +ds: Ctx.Defs(), h: Bo.
     case True{}: after_opaque(n, ks, ds, h)
     case False{}: {==}
 
-def open_true(real: Real(), +x: Sh.Shelf) -> {V.Real.open(True{}, real, x) == real : Real()}:
-  match real:
-    case Nm.Trie.empty{}: {==}
-    case Nm.Trie.node{i, j, m, lo, hi}: {==}
-
 def group_fair(sealed: Bool, +ks: Ctx.Names(), +real: Real(), +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, h: Bo.True(Kinds(sealed, ds, ks))) -> Fairs<sealed, ds, ks, V.Real.open(sealed, real, x)>:
   match sealed:
     case True{}: Fairs.opaque{{==}, h}

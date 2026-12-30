@@ -87,9 +87,6 @@ import ../../../shared/proofs/walk_book.bend as Swb
 import ../../../shared/proofs/walk_prog.bend as P
 import ../program.bend as Bup
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # A program
 # ---------
 

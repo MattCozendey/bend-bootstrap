@@ -26,9 +26,6 @@ import ./asks.bend as A
 def Me() -> Data:
   Maybe<&2, List<&2, Word(8n)>>
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
 

@@ -20,9 +20,6 @@ import ./bytes_piece.bend as Pi
 import ./bytes_ins.bend as In
 import ./bytes_fits.bend as Fi
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Select
 # ------
 

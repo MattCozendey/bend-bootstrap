@@ -111,9 +111,6 @@ def or_of(a: Bool, b: Bool, -G: Type, h: Bo.True(Bool.or(a, b)), f: Bo.True(a) -
 def lt31(+n: Nat, h: Bo.True(N.fits(30n, n))) -> Bo.True(U32.is_lt(U.U(n), 2147483648)):
   small_lt(31n, n, 2147483648, {==}, {==}, N.fits.more(30n, 1n, n, h))
 
-def double_lt(+n: Nat, hn: Bo.True(N.fits(32n, n)), h: Bo.True(U32.is_lt(U.U(n), 536870912))) -> Bo.True(N.fits(30n, Nat.double(n))):
-  Q.fits.double(n, 29n, small(29n, n, 536870912, {==}, hn, h))
-
 def one_fits(+j: Nat, +i: Nat, +a: Nat, +b: Nat, +j2: U32, +i2: U32, ej: {j2 == U32{Bit(j, 32n)} : U32}, ei: {i2 == U32{Bit(i, 32n)} : U32}, ha: Bo.True(N.fits(32n, a)), hb: Bo.True(N.fits(32n, b)), +h: Bo.True(Bool.and(U32.is_lt(U.U(a), j2), U32.is_lt(U.U(b), i2)))) -> Bo.True(N.fits(Nat.add(j, i), Nat.mul(a, b))):
   U.fits.mul(j, i, a, b, small(j, a, j2, ej, ha, Kt.and.l(U32.is_lt(U.U(a), j2), U32.is_lt(U.U(b), i2), h)), small(i, b, i2, ei, hb, Kt.and.r(U32.is_lt(U.U(a), j2), U32.is_lt(U.U(b), i2), h)))
 

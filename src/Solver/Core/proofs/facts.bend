@@ -401,9 +401,3 @@ def sealed_eq(-ds: Ctx.Defs(), -x: St.World, +open: Bool, +era: U32, +k: U32, eo
     case St.Facts.off{e}:
       +e2 : Bo.True(Bool.or(open, U32.is_zero(era))) = (%eo : Bo.True(Bool.or(_, U32.is_zero(era))); %ee : Bo.True(Bool.or(St.World.open(x), U32.is_zero(_))); e)
       Kt.ff({Se.Sealed(ds) == ds : Ctx.Defs()}, Equal.sym(Bool, True{}, False{}, (%e2 : Bo.False(U32.is_zero(Bool.pick(U32, _, 0, U32.add(U32.shln(era, 2n), k)))); nz)))
-
-# what the entry x of the facts says of a and b, for the stamp of now
-def Fact.hit(x: S.Same, +stamp: U32, +a: U32, +b: U32) -> U32:
-  match x:
-    case S.Same{g2, a2, b2, v}:
-      Bool.pick(U32, U32.is_zero(U32.or(U32.xor(g2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)))), v, 0)

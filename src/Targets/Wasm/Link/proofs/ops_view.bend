@@ -144,17 +144,6 @@ def one.word(x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, +p: Nt.Prim, -P: Nt.Wd -> Type,
 # The second word
 # ---------------
 
-# P at y, when p takes a Nat there
-def two.nat(y: Nt.Wd, +a: Nt.Number, +w: Nt.Wd, +p: Nt.Prim, -P: Nt.Wd -> Type, t: {Nt.Prim.is_two(p) == True{} : Bool}, 
-  n0: @+v: Word(32n) -> {Nt.Prim.run(p, a, Nt.Number.u32{U32{v}}) == None{} : Maybe<&2, Nt.Number>},
-  n1: @+n: Nat -> @+v: Word(n) -> {Nt.Prim.run(p, a, Nt.Number.word{n, v}) == None{} : Maybe<&2, Nt.Number>},
-  hit: @+n: Nat -> P(Nt.Wd.nat{n}), e: Gives(p, Some{a}, Nt.Wd.number(y), w)) -> P(y):
-  by(y, u => {Nt.Prim.is_two(p) == True{} : Bool} -> Gives(p, Some{a}, Nt.Wd.number(u), w) -> P(u),
-    +n => t => f => hit(n),
-    +v => t => f => no.both(P(Nt.Wd.u32{v}), p, a, Nt.Number.u32{U32{v}}, w, t, n0(v), f),
-    +n => +v => t => f => no.both(P(Nt.Wd.word{n, v}), p, a, Nt.Number.word{n, v}, w, t, n1(n, v), f),
-    +u => g => t => f => no.two(P(u), p, a, Nt.Wd.number(u), w, t, g, f))(t, e)
-
 # P at y, when p takes a U32 there
 def two.u32(y: Nt.Wd, +a: Nt.Number, +w: Nt.Wd, +p: Nt.Prim, -P: Nt.Wd -> Type, t: {Nt.Prim.is_two(p) == True{} : Bool}, 
   n0: @+n: Nat -> {Nt.Prim.run(p, a, Nt.Number.nat{n}) == None{} : Maybe<&2, Nt.Number>},

@@ -112,13 +112,6 @@ def do.ok(o: Dr.Mode, +u: Dr.Run, +x: R.Cx, +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx
 # Another block
 # -------------
 
-def or.ok(a: Maybe<&2, Dr.Act>, -b: Unit -> Dr.Act, -x: R.Cx, +env: Fl.Val, h: A.Maybe.right(a, x, env), g: R.Act.is(b(Unit{}), x, env)) -> R.Act.is(Dr.Act.or(a, b), x, env):
-  match a:
-    case Some{_}:
-      h
-    case None{}:
-      g
-
 # a failure in place of a step
 def leave.step.ok(a: Dr.Act, -x: R.Cx, +env: Fl.Val, h: R.Act.is(a, x, env)) -> R.Act.is(Dr.Leave.step(a), x, env):
   match a:

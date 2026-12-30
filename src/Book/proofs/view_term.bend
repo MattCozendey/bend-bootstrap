@@ -235,13 +235,6 @@ def term.tup.ind(~G: Bk.Term -> Type, ~step: @+x: Bk.Term -> Tup.Sub(~G, x) -> G
 # 5-case child-shape view on Bk.Term: var | k0 | k1(d) | k2(d1,d2) | k3(d1,d2,d3)
 # -------------------------------------------------------------------------------
 
-type Term.K0 is Data:
-  K0.Ref{k: List<&2, Word(8n)>}
-  K0.Enu{ks: List<&2, List<&2, Word(8n)>>}
-  K0.Lab{k: List<&2, Word(8n)>}
-  K0.Efq{}
-  K0.Rfl{}
-
 # Structural Term -> Term and Term -> Bool homomorphism combinators
 # -----------------------------------------------------------------
 

@@ -182,9 +182,6 @@ def side.ok(s: Nt.Side, n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) 
 # The object of a def
 # -------------------
 
-def Blocks.obj(bs: List<&2, Fl.Block>) -> Ob.Obj:
-  Ob.Obj.of(Sl.Home.funs(bs))
-
 def funs.same(bs: List<&2, Fl.Block>) -> {Sl.Blocks.funs(bs) == Sl.Home.funs(bs) : List<&2, Nt.Fun>}:
   match bs:
     case Nil{}:

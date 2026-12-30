@@ -30,9 +30,6 @@ import ./bytes_flat.bend as Ft
 import ./bytes_state.bend as Sa
 import ./bytes_ends.bend as Ed
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Words() -> Data:
   List<&2, Nt.Exp>
 

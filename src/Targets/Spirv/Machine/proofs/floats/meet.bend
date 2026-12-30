@@ -100,10 +100,6 @@ def number.done(+s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +fb: Ne.Fits(31
   number.if(U32.is_ge(Gr.U(Nat.add(b, Q.halved(23n, Fi.Keep(t)))), 255), s, Nat.add(Q.times2(23n, b), Fi.Keep(t)), Nat.add(b, Q.halved(23n, Fi.Keep(t))), Dg.halved.sum(23n, b, Fi.Keep(t)),
     Su.fits.sum(b, Q.halved(23n, Fi.Keep(t)), 31n, fb, N.fits.le(31n, Q.halved(23n, Fi.Keep(t)), 2n, Pu.keep.le(t, h), {==})), {==})
 
-def number.eq(a: Word(32n), -b: Word(32n), h: {a == b : Word(32n)}, n: Number(a)) -> Number(b):
-  %h : Number(_)
-  n
-
 def number.of.if(o: Bool, +s: Bool, +t: Nat, +x: Nat, +c: Nat, +fx: Ne.Fits(31n, x), +fc: Ne.Fits(31n, c), +hc: {65410 == Gr.U(c) : U32}, +ht: Ne.Fits(26n, t), +z: {Nat.is_lt(x, c) == o : Bool}) -> Number(Fi.Final(s, t, Gr.U(x), U32.max(Gr.U(x), 65410))):
   match o:
     case False{}:
@@ -182,9 +178,6 @@ def out.inf(+w: Nat, s: Bool) -> {Out(w, Fl.Float.Class.inf{s}) == U32.or(213909
       {==}
     case False{}:
       {==}
-
-def out.nan(+w: Nat, c: Bool) -> {Out(w, Fl.Float.Class.nan{c}) == 2143289344 : U32}:
-  {==}
 
 # One number, in two ways
 # -----------------------

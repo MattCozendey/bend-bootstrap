@@ -12,9 +12,6 @@ import ./gc_keep.bend as Kp
 import ./gc_held.bend as Hd
 import ./gc_sim.bend as Sm
 
-def Wds.app(xs: List<&2, Nt.Wd>, ys: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
-  K.app(Nt.Wd, xs, ys)
-
 # Ranges
 # ------
 
@@ -25,26 +22,6 @@ def same.first(+p: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +n: List<&2, Nt.Wd>, +b: N
 def same.rest(+p: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +n: List<&2, Nt.Wd>, +b: Nat, h: {Hp.Mem.words(1n+p, n, b) == Hp.Mem.words(1n+p, m, a) : List<&2, Nt.Wd>}) ->
   {Hp.Mem.words(p, n, 1n+b) == Hp.Mem.words(p, m, 1n+a) : List<&2, Nt.Wd>}:
   Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, ws => Kp.tail(ws), Hp.Mem.words(1n+p, n, b), Hp.Mem.words(1n+p, m, a), h)
-
-# j words, then k words
-def words.app(j: Nat, +k: Nat, +m: List<&2, Nt.Wd>, +a: Nat) -> {Hp.Mem.words(Nat.add(j, k), m, a) == Wds.app(Hp.Mem.words(j, m, a), Hp.Mem.words(k, m, Nat.add(j, a))) : List<&2, Nt.Wd>}:
-  match j:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      %K.add.succ(p, a) : {Con{Nt.Mem.get(m, a), Hp.Mem.words(Nat.add(p, k), m, 1n+a)} == Con{Nt.Mem.get(m, a), Wds.app(Hp.Mem.words(p, m, 1n+a), Hp.Mem.words(k, m, _))} : List<&2, Nt.Wd>}
-      Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, ws => Con{Nt.Mem.get(m, a), ws}, Hp.Mem.words(Nat.add(p, k), m, 1n+a), Wds.app(Hp.Mem.words(p, m, 1n+a), Hp.Mem.words(k, m, Nat.add(p, 1n+a))),
-        words.app(p, k, m, 1n+a))
-
-# two ranges that are the same make one
-def same.app(+j: Nat, +k: Nat, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +a: Nat, g: {Hp.Mem.words(j, n, a) == Hp.Mem.words(j, m, a) : List<&2, Nt.Wd>},
-  h: {Hp.Mem.words(k, n, Nat.add(j, a)) == Hp.Mem.words(k, m, Nat.add(j, a)) : List<&2, Nt.Wd>}) -> {Hp.Mem.words(Nat.add(j, k), n, a) == Hp.Mem.words(Nat.add(j, k), m, a) : List<&2, Nt.Wd>}:
-  %Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(Nat.add(j, k), n, a), Wds.app(Hp.Mem.words(j, n, a), Hp.Mem.words(k, n, Nat.add(j, a))), words.app(j, k, n, a)) : {_ == Hp.Mem.words(Nat.add(j, k), m, a) : List<&2, Nt.Wd>}
-  %Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(Nat.add(j, k), m, a), Wds.app(Hp.Mem.words(j, m, a), Hp.Mem.words(k, m, Nat.add(j, a))), words.app(j, k, m, a)) :
-    {Wds.app(Hp.Mem.words(j, n, a), Hp.Mem.words(k, n, Nat.add(j, a))) == _ : List<&2, Nt.Wd>}
-  %Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(j, n, a), Hp.Mem.words(j, m, a), g) : {Wds.app(_, Hp.Mem.words(k, n, Nat.add(j, a))) == Wds.app(Hp.Mem.words(j, m, a), Hp.Mem.words(k, m, Nat.add(j, a))) : List<&2, Nt.Wd>}
-  %Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(k, n, Nat.add(j, a)), Hp.Mem.words(k, m, Nat.add(j, a)), h) : {Wds.app(Hp.Mem.words(j, m, a), _) == Wds.app(Hp.Mem.words(j, m, a), Hp.Mem.words(k, m, Nat.add(j, a))) : List<&2, Nt.Wd>}
-  {==}
 
 # Words that have become others
 # -----------------------------

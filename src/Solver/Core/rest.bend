@@ -241,9 +241,6 @@ def Index.reach(x: Index, +ks: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, Seen>:
 def Or.then(a: Bool, b: Unit -> Bool) -> Bool:
   Ct.Or.then(a, b)
 
-def And.then(a: Bool, b: Unit -> Bool) -> Bool:
-  Ct.And.then(a, b)
-
 def Names.meet.go(ks: List<&2, List<&2, Word(8n)>>, b: Bool, +s: Nm.Trie<Bool>) -> Bool:
   match ks b:
     case _ True{}: True{}

@@ -72,14 +72,8 @@ def us.depth.at(-p: Pm.Prim, a: I.At<p>) -> {ranks(G.us(p), I.depth(p)) == True{
 def us.depth(p: Pm.Prim) -> {ranks(G.us(p), I.depth(p)) == True{} : Bool}:
   us.depth.at(p, I.prim.at(p))
 
-def us.flt(f: Pm.Flt) -> {ranks(G.us(Pm.Prim.flt{f}), I.flt.depth(f)) == True{} : Bool}:
-  us.depth(Pm.Prim.flt{f})
-
 def depth.top(p: Pm.Prim) -> {le(I.depth(p), Pm.Prims.depth()) == True{} : Bool}:
   I.prim.all(+x => le(I.depth(x), Pm.Prims.depth()), p, {==}, {==})
-
-def top.flt(f: Pm.Flt) -> {le(I.flt.depth(f), Pm.Prims.depth()) == True{} : Bool}:
-  depth.top(Pm.Prim.flt{f})
 
 def us.ranks(+p: Pm.Prim, +n: Nat, h: {le(I.depth(p), n) == True{} : Bool}) -> {ranks(G.us(p), n) == True{} : Bool}:
   ranks.up(G.us(p), I.depth(p), n, us.depth(p), h)

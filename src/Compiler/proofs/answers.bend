@@ -179,9 +179,6 @@ def same.run(+n: Nat, p: Nt.Program, +i: Bytes(), +rs: List<&2, Bytes()>, +max: 
 def Few(-us: List<&2, Bytes()>, -G: Nat) -> Data:
   Li.Le(Nat.mul(8n, Fs.Inputs.room(us)), G)
 
-def few.up(+us: List<&2, Bytes()>, +G: Nat, +H: Nat, h: Few(us, G), g: Li.Le(G, H)) -> Few(us, H):
-  Si.le.trans(Nat.mul(8n, Fs.Inputs.room(us)), G, H, h, g)
-
 # the bytes of an input are in words
 def words.le(n: Nat) -> Li.Le(Nt.Byte.words(n), n):
   match n:
@@ -260,9 +257,6 @@ def turn.few(+n: Nat, +ds: List<&2, Bk.Def>, +f: Bk.Term, +i: Bytes()) -> Li.Le(
 # answers (G), and have room for the answers
 def Kept(+ds: List<&2, Bk.Def>, +us: List<&2, Bytes()>, +st: Maybe<&2, Sn.Session.Step>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +G: Nat) -> Data:
   K.P2({Sn.Session.gives.turn(ds, us, st, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}, K.P2({Sn.Session.largest.turn(ds, us, st, ns) == G : Nat}, Few(us, G)))
-
-def eval.asked(+q: Bytes(), +tr: Sn.Session.Trace, h: {Some{Sn.Session.Trace.yield{[q]}} == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> {[q] == reqs(tr) : List<&2, Bytes()>}:
-  Equal.cong(Sn.Session.Trace, List<&2, Bytes()>, t => reqs(t), Sn.Session.Trace.yield{[q]}, tr, Se.tr.some.inj(Sn.Session.Trace.yield{[q]}, tr, h))
 
 def eval.halted(+o: Bytes(), +tr: Sn.Session.Trace, h: {Some{Sn.Session.Trace.halt{Nil{}, o}} == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> {Nil{} == reqs(tr) : List<&2, Bytes()>}:
   Equal.cong(Sn.Session.Trace, List<&2, Bytes()>, t => reqs(t), Sn.Session.Trace.halt{Nil{}, o}, tr, Se.tr.some.inj(Sn.Session.Trace.halt{Nil{}, o}, tr, h))

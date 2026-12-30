@@ -36,10 +36,6 @@ def Args.kept(xs: List<&2, El.Arg>) -> Bool:
     case Con{El.Arg{_, x}, rest}:
       kept(x) && Args.kept(rest)
 
-def kept.pl(t: Bk.Term, +h: Kp(t)) -> C.Pl(t):
-  C.tree.ind(~keeps, ~Unit, ~(_ => x => C.Pl(x)), ~(+_ => +_ => _ => {==}),
-    ~(+_ => +a => +b => x => y => K.and.i(C.plain(a), C.plain(b), x, y)), Unit{}, t, h)
-
 type Swap is Data:
   Swap{r: Pm.Ren, ok: N.Ok(r)}
 

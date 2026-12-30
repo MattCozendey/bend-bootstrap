@@ -159,11 +159,6 @@ def World.mark(w: World) -> U32:
     case World{_, _, _, _, _, _, _, _, x, _, _, _}:
       x
 
-def Head.r(h: S.Head) -> U32:
-  match h:
-    case S.Head{_, r}:
-      r
-
 # the place of the first row of a check
 def Mark(m: M) -> Nat:
   U32.to_nat(World.mark(M.w(m)))

@@ -31,9 +31,6 @@ import ../../Link/proofs/num_tiles.bend as Ti
 import ../../Link/proofs/num_many.bend as Mn
 import ../../Link/proofs/num_whole.bend as W
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Fns() -> Data:
   List<&2, Lk.Func>
 

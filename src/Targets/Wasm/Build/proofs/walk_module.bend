@@ -29,9 +29,6 @@ import ./walk_secs.bend as Se
 def Bs() -> Data:
   List<&2, Word(8n)>
 
-def Fs() -> Data:
-  Maybe<&2, List<&2, Sp.Function>>
-
 # The reader
 # ----------
 

@@ -23,9 +23,6 @@ import ./weight_wait.bend as Wa
 import ./weight_fun.bend as Fn
 import ../../Code/proofs/view.bend as Cv
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Pends() -> Data:
   List<&2, Nv.Pend>
 
@@ -899,9 +896,6 @@ def bodies(+k0: List<&2, Word(8n)>, +i: Nat, +j: Nat, +sh: Pc.Mask(), +ch: Cd.Co
 
 def few.most(+n: Nat, e: {Nat.is_lt(n, 16n) == True{} : Bool}) -> {Nat.is_le(n, 15n) == True{} : Bool}:
   K.lt.le(n, 16n, e)
-
-def name.up(+x: Nat, +w: Nat) -> {Nat.is_le(w, Nat.add(x, w)) == True{} : Bool}:
-  Li.lin([x, w], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==})
 
 # a claim with x more
 def claim.up(+ds: Pends(), +me: Pc.Me(), +path: Bool, +n: Nat, +s: Pc.Mask(), +c: Cd.Code, +w: Nat, +x: Nat, +z: Pc.Size, h: Pc.Claim(ds, me, path, n, s, c, w, z)) -> Pc.Claim(ds, me, path, n, s, c, Nat.add(x, w), z):

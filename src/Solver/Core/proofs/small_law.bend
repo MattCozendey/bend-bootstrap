@@ -1,5 +1,4 @@
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/part_book.bend as Pb
 import ../../spec.bend as D
 import ../laws.bend as L
@@ -26,9 +25,6 @@ type Small<-S: Ctx.Defs(), -j: Nat, -ds: Ctx.Defs(), -i: Nat> is Data:
     ks: List<&2, Ctx.Name()>, hd: Hd.Heads(S, D.Defs.keep(ds, ks)),
     ek: Bo.True(Pb.kept(ds, i, ks)), ej: {j == Pb.rank(ds, i, ks) : Nat}}
 
-def Law.Small() -> Type:
-  @+S: Ctx.Defs() -> @+j: Nat -> L.Found<S, j> -> @+ds: Ctx.Defs() -> @+i: Nat -> Small<S, j, ds, i> -> L.Good<ds, i>
-
 # the core accepted the def i of ds in a small book of ds
 type Stands<-ds: Ctx.Defs(), -i: Nat> is Data:
   Stands{S: Ctx.Defs(), j: Nat, f: L.Found<S, j>, s: Small<S, j, ds, i>}
@@ -40,6 +36,3 @@ def StandsAll(-ds: Ctx.Defs(), n: Nat) -> Data:
       Unit
     case 1n++p:
       Sigma<&2, &2, Stands<ds, p>, _ => StandsAll(ds, p)>
-
-def Law.Stands() -> Type:
-  @+ds: Ctx.Defs() -> StandsAll(ds, List.length(&2, Bk.Def, ds)) -> Sigma<D.Defs.Good(ds, 0n, ds), _ => L.Defs.Distinct(ds)>

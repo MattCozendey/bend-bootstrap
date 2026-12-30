@@ -137,9 +137,6 @@ def last.n(c: Nt.Ins, +n: Nat, +m: Nat) -> {Nat.is_le(n, Last(c, n, m)) == True{
 def layout.m(c: Co.Layout, +n: Nat, +m: Nat) -> {Nat.is_le(m, Layout.last(c, n, m)) == True{} : Bool}:
   K.p2.snd({Nat.is_le(n, Layout.last(c, n, m)) == True{} : Bool}, {Nat.is_le(m, Layout.last(c, n, m)) == True{} : Bool}, layout.bounds(c, n, m))
 
-def last.m(c: Nt.Ins, +n: Nat, +m: Nat) -> {Nat.is_le(m, Last(c, n, m)) == True{} : Bool}:
-  layout.m(Co.Layout.of(c), n, m)
-
 # it is no more than x, when n with the locals that c binds is, and m
 def bind.le(+b: Nat, +n: Nat, +x: Nat, h: {Nat.is_le(Nat.add(1n+b, n), x) == True{} : Bool}) -> {Nat.is_le(Nat.add(b, 1n+n), x) == True{} : Bool}:
   %Equal.sym(Nat, Nat.add(b, 1n+n), 1n+Nat.add(b, n), K.add.succ(b, n)) : {Nat.is_le(_, x) == True{} : Bool}

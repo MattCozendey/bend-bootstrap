@@ -62,9 +62,6 @@ def Tab.u32(t: Tr.Tree<Maybe<&2, U32>>, k: U32, fallback: U32) -> U32:
 def Adj.get(adj: Adj(), u: U32) -> List<&2, U32>:
   Maybe.default(&2, List<&2, U32>, Tr.Tree.get(~List<&2, U32>, adj, u), Nil{})
 
-def Edge.has(adj: Adj(), u: U32, v: U32) -> Bool:
-  Se.U32s.has(Adj.get(adj, u), v)
-
 def Pack.len(p: X.Pack, +acc: U32) -> U32:
   match p:
     case X.Pack.end{}:

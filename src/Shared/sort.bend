@@ -7,21 +7,6 @@ import Base
 # insertion into a small sorted list (for bounded top-k). Merge is associative
 # so runs built in parallel join with the same step.
 
-def Sort.insert.if(~A: Data, b: Bool, x: A, y: A, r: List<&2, A>, more: Unit -> List<&2, A>) -> List<&2, A>:
-  match b:
-    case True{}:
-      Con{x, Con{y, r}}
-    case False{}:
-      Con{y, more(Unit{})}
-
-# x in sorted xs; x precedes y when before(x, y) is True
-def Sort.insert(~A: Data, ~before: A -> A -> Bool, +x: A, xs: List<&2, A>) -> List<&2, A>:
-  match xs:
-    case Nil{}:
-      [x]
-    case Con{+y, +r}:
-      Sort.insert.if(~A, before(x, y), x, y, r, u => Sort.insert(~A, ~before, x, r))
-
 def Sort.merge.if(~A: Data, b: Bool, x: A, rest: List<&2, A> -> List<&2, A>, y: A, yr: List<&2, A>, more: (List<&2, A> -> List<&2, A>) -> List<&2, A>) -> List<&2, A>:
   match b:
     case True{}:

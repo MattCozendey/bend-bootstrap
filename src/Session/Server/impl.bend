@@ -67,9 +67,6 @@ def Engine.made(+st: En.Engine) -> List<&2, Made>:
 def Server.open(o: Bd.Own, n: Nat) -> Sc.Server<En.Engine, Lk.Patch>:
   Sc.Server.open(En.Engine, Lk.Patch, En.Engine.open(Bui.Own.runtime(o), n))
 
-def Server.changed(st: En.Engine, +rev: U32, ps: List<&2, Lk.Patch>) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
-  Sc.Server.changed(En.Engine, Lk.Patch, Made, st, rev, ps)
-
 def Server.load(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32, ps: List<&2, Lk.Patch>) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
   Sc.Server.load(~En.Engine, ~Lk.Patch, ~Made, ~(ds0 => s => En.Engine.load(ds0, s)), ds, st, rev, ps)
 

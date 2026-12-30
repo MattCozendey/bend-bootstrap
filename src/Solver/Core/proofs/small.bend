@@ -1,5 +1,4 @@
 import Base
-import ../../../Shared/proofs/list.bend as Ls
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
@@ -105,9 +104,6 @@ def small_good(+S: Ds(), +j: Nat, f: L.Found<S, j>, +ds: Ds(), +i: Nat, s: Sm.Sm
     case Sm.Small{+ks, +hd, +ek, +ej}:
       La.good_of(ds, i, part_fact(ds, i, ks, ek, (%ej : I.Good<D.Defs.keep(ds, ks), _>; He.fact(S, D.Defs.keep(ds, ks), hd, j, La.found_fact(S, j, f)))))
 
-def Law.Small() -> Sm.Law.Small():
-  +S => +j => f => +ds => +i => s => small_good(S, j, f, ds, i, s)
-
 # A book
 # ------
 
@@ -123,27 +119,6 @@ def defs_good(n: Nat, +ds: Ds(), ss: Sm.StandsAll(ds, n), rest: D.Defs.Good(ds, 
     case 1n++p:
       (s, ss) = ss
       defs_good(p, ds, ss, La.defs_next(ds, p, stands_good(ds, p, s), rest))
-
-def stands_go(z: Bool, -ds: Ds(), +p: Nat, +i: Nat, e: {Nat.is_eq(i, p) == z : Bool}, h: Bo.True(Nat.is_lt(i, 1n+p)), s: Sm.Stands<ds, p>, k: @h: Bo.True(Nat.is_lt(i, p)) -> Sm.Stands<ds, i>) -> Sm.Stands<ds, i>:
-  match z:
-    case True{}:
-      %Equal.sym(Nat, i, p, K.eq.nat(i, p, e)) : Sm.Stands<ds, _>
-      s
-    case False{}:
-      k(K.lt.before(i, p, h, e))
-
-def stands_at(n: Nat, -ds: Ds(), ss: Sm.StandsAll(ds, n), +i: Nat, h: Bo.True(Nat.is_lt(i, n))) -> Sm.Stands<ds, i>:
-  match n:
-    case 0n:
-      K.lt.zero(Sm.Stands<ds, i>, i, h)
-    case 1n++p:
-      (s, ss) = ss
-      stands_go(Nat.is_eq(i, p), ds, p, i, {==}, h, s, h => stands_at(p, ds, ss, i, h))
-
-def Law.Stands() -> Sm.Law.Stands():
-  +ds => +ss => (
-    defs_good(List.length(&2, Bk.Def, ds), ds, ss, (%Equal.sym(Ds(), La.drop(List.length(&2, Bk.Def, ds), ds), Nil{}, La.drop_all(ds)) : D.Defs.Good(ds, List.length(&2, Bk.Def, ds), _); Unit{})),
-    +i => +d => +h => La.first_of(ds, i, d, h, stands_good(ds, i, stands_at(List.length(&2, Bk.Def, ds), ds, ss, i, Ls.get.lt(Bk.Def, ds, i, d, h)))))
 
 # By its name
 # -----------

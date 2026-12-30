@@ -175,11 +175,6 @@ def Meta.kept_plain(m: Meta) -> L.Kept:
     case Meta{_, kp, _, _, _, _, _, _, _, _, _, _, _, _}:
       kp
 
-def Meta.costs(m: Meta) -> Nm.Trie<U32>:
-  match m:
-    case Meta{_, _, _, _, _, _, _, costs, _, _, _, _, _, _}:
-      costs
-
 def Meta.with_kept(m: Meta, k: L.Kept) -> Meta:
   match m:
     case Meta{_, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}:
@@ -583,20 +578,6 @@ def Check.end_kept(p: F.Kept<B.Kept> & List<&2, D.Question>) -> F.Kept<B.Kept>:
 def Check.compile_kept(p: F.Kept<B.Kept> & U32) -> F.Kept<B.Kept>:
   (sk, _) = p
   sk
-
-def Solver.sync(
-  can_edit: Bool,
-  changes: List<&2, Sl.Change>,
-  sk_opt: Maybe<&1, F.Kept<B.Kept>>,
-  ds: List<&2, Bk.Def>,
-  open: List<&2, X.Bytes>,
-  fuel: U32
-) -> F.Kept<B.Kept>:
-  match can_edit sk_opt:
-    case True{} Some{sk}:
-      Solver.apply_changes(changes, sk)
-    case _ _:
-      Check.compile_kept(Check.compile(D.Instance{ds, open}, fuel))
 
 def Solver.sync_len(
   small: Bool,

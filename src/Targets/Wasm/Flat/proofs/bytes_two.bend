@@ -18,9 +18,6 @@ import ./bytes_fits.bend as Fi
 import ./bytes_flat.bend as Ft
 import ../../../../Compiler/Flat/proofs/bytes_walk.bend as Bwk
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Any two codes
 # -------------
 

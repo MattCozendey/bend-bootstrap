@@ -165,9 +165,6 @@ def top.false(a: Bool, b: Bool, h: Ss.T(a), e: {Bool.and(a, Bool.not(b)) == Fals
     case False{} +b0:
       K.ff(Ss.T(b0), h)
 
-def succ.fits(+n1: Nat, fits: Ss.T(Nt.Nat.fits(n1))) -> {Nt.Op.run(Nt.Op.succ{}, Nt.Wd.nat{n1}, Nt.Wd.none{}) == Nt.Op.fit(Nt.Nat.fits(1n+n1), Nt.Wd.nat{1n+n1}) : Maybe<&2, Nt.Wd>}:
-  {==}
-
 def succ.nat(b: Bool, +n1: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +k0: List<&2, Word(8n)>, +es: {Nt.Special.of(k0) == Nt.Special.succ{} : Nt.Special}, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(1n, room)), +i: Sv.Ad, +eb: {Nt.Nat.is_top(n1) == b : Bool}, +term: Ss.T(Fl.Val.is_term(Fl.Val.nat{n1})), +good: Ss.T(Re.Val.is_good(Fl.Val.nat{n1}, Re.Place.value{})), +g: {Sp.Pt.eval(pt, a) == Some{Sv.Val.word(Fl.Val.nat{n1}, i)} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(Fl.Val.nat{n1}), Sv.Val.word(Fl.Val.nat{n1}, i)), ih: Sn.Continue(x, n, d, room)) -> Sn.Pt.goal(x, n, d, pt, Fl.Val.pack.of(Nt.Special.succ{}, k0, Fl.Val.con{Fl.Val.nat{n1}, Fl.Val.nil{}}), Sl.Ctor.special(Nt.Special.succ{}, k0, [Sp.Pt.exp(pt, a)], Sn.Pt.bind(pt, d))):
   match b:
     case False{}:

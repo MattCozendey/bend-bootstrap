@@ -200,16 +200,6 @@ def out.less(ps: List<&2, Put>, +lo: Nat, +hi: Nat, +lo2: Nat, +hi2: Nat, +a: Sp
     case Con{Put{+x, _}, +rest} Tuple{Inr{+l}, more}:
       (Inr{K.le.trans(hi2, hi, x, b, l)}, out.less(rest, lo, hi, lo2, hi2, a, b, more))
 
-def blk.fits(x: A.Blk, -b: Nat, fine: A.Blk.fine(x, b)) -> A.Blk.fits(x):
-  match x:
-    case A.Gap{_}:
-      Unit{}
-    case A.Log{_, _}:
-      Unit{}
-    case A.Blk{_, _, _, _}:
-      (h, _) = fine
-      h
-
 def dir.out(ds: List<&2, A.Blk>, +ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +out: Out(ps, 8n, A.Dir.end(ds)), in: A.Dir.in(ds, ws)) -> A.Dir.in(ds, Puts(ps, ws)):
   match ds:
     case Nil{}:

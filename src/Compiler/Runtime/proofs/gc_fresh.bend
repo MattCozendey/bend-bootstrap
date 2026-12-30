@@ -26,10 +26,6 @@ import ./gc_inv.bend as In
 #
 # The k words of the cell at a go to top, in both memories; m has a mark at a then.
 
-# the places of a step: 4 <= lo <= a, and the cell is below hi <= at <= i <= top
-def Spot.fine(+lo: Nat, +hi: Nat, +at: Nat, +i: Nat, +top: Nat, +a: Nat, +k: Nat) -> Data:
-  Sp.And(Sp.Le(4n, lo), Sp.And(Sp.Le(lo, a), Sp.And(Sp.Le(Nat.add(k, a), hi), Sp.And(Sp.Le(1n, k), Sp.And(Sp.Le(hi, at), Sp.And(Sp.Le(at, i), Sp.Le(i, top)))))))
-
 # n words from b on, between at and top, stay as they are
 def stay(+n: Nat, +b: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +k: Nat, +top: Nat, +lt: Sp.Le(1n+a, b), +le: Sp.Le(Nat.add(n, b), top)) -> {Hp.Mem.words(n, Mv.Mem.moved(k, m, a, top), b) == Hp.Mem.words(n, m, b) : List<&2, Nt.Wd>}:
   Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(n, Mv.Mem.moved(k, m, a, top), b), Hp.Mem.words(n, Cp.Copied(k, m, a, top), b), Hp.Mem.words(n, m, b),

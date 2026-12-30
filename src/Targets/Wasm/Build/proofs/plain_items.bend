@@ -51,9 +51,6 @@ import ./plain_walk.bend as Wa
 import ./plain_defs.bend as De
 import ../../Flat/proofs/plain.bend as Pla
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # One home
 # --------
 
@@ -278,12 +275,6 @@ def fit.load(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> {
 def fit.count(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> {Nat.is_le(Nat.mul(2n, Sz.Count(ps)), Pg.Form.size.defs(ds)) == True{} : Bool}:
   (_, r0) = h
   (a, _) = r0
-  a
-
-def fit.labs(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> {Nat.is_le(Nat.mul(4n, Lb.Labs(ps)), Pg.Form.size.defs(ds)) == True{} : Bool}:
-  (_, r0) = h
-  (_, r1) = r0
-  (a, _) = r1
   a
 
 def fit.names(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> {Nat.is_le(Na.Names(ps), Nat.mul(2n, Pg.Form.size.defs(ds))) == True{} : Bool}:

@@ -37,9 +37,6 @@ def Parent.is_eq.by(~eq: Nt.Home -> Nt.Home -> Bool, p: Maybe<&2, Nt.Home>, q: M
     case _ _:
       False{}
 
-def Parent.is_eq(p: Maybe<&2, Nt.Home>, q: Maybe<&2, Nt.Home>) -> Bool:
-  Parent.is_eq.by(~Home.is_eq, p, q)
-
 def Home.name(h: Nt.Home) -> List<&2, Word(8n)>:
   match h:
     case Nt.Home.def{_, k}:
@@ -89,9 +86,6 @@ def Homes.are_in.go(~eq: Nt.Home -> Nt.Home -> Bool, hs: List<&2, Nt.Home>, foun
 
 def Homes.are_in.by(~eq: Nt.Home -> Nt.Home -> Bool, hs: List<&2, Nt.Home>, +h: Nt.Home) -> Bool:
   Homes.are_in.go(~eq, hs, False{}, h)
-
-def Homes.are_in(hs: List<&2, Nt.Home>, +h: Nt.Home) -> Bool:
-  Homes.are_in.by(~Home.is_eq, hs, h)
 
 def Homes.list(hs: List<&2, Nt.Home>, r: Hm.Homes<Unit>) -> Hm.Homes<Unit>:
   match hs:

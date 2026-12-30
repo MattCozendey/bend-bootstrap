@@ -25,9 +25,6 @@ import ./bytes_ins.bend as In
 import ./bytes_fits.bend as Fi
 import ./bytes_fun.bend as Fu
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
 

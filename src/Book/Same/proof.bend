@@ -34,17 +34,6 @@ def then.r(a: Bool, -b: Unit -> Bool, h: {Sm.Bool.then(a, b) == True{} : Bool}) 
     case True{}:
       h
 
-def bool.eq(x: Bool, y: Bool, +h: {Sm.Bool.same(x, y) == True{} : Bool}) -> {x == y : Bool}:
-  match x y:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      K.ff({True{} == False{} : Bool}, h)
-    case False{} True{}:
-      K.ff({False{} == True{} : Bool}, h)
-    case False{} False{}:
-      {==}
-
 def quan.eq(x: Bk.Quan, y: Bk.Quan, +h: {Sm.Quan.same(x, y) == True{} : Bool}) -> {x == y : Bk.Quan}:
   match x y:
     case Bk.Quan.Q0{} Bk.Quan.Q0{}:
@@ -157,20 +146,3 @@ def def.name(d: Bk.Def) -> List<&2, Word(8n)>:
   match d:
     case Bk.Def{k, _, _, _}:
       k
-
-def def.eq_body(d: Bk.Def, e: Bk.Def, +h: {Sm.Def.same_body(d, e) == True{} : Bool}, ek: {def.name(d) == def.name(e) : List<&2, Word(8n)>}) -> {d == e : Bk.Def}:
-  match d e:
-    case Bk.Def{+k, +T, +v, +o} Bk.Def{+j, +U, +w, +p}:
-      %ek : {Bk.Def{k, T, v, o} == Bk.Def{_, U, w, p} : Bk.Def}
-      eq3(Bool, Bk.Term, Bk.Term, Bk.Def, o0 => v0 => T0 => Bk.Def{k, T0, v0, o0}, o, p, v, w, T, U,
-        Sm.Bool.same(o, p), Sm.Term.same(v, w), _ => Sm.Term.same(T, U), h,
-        z => bool.eq(o, p, z), z => term.eq(v, w, z), z => term.eq(T, U, z))
-
-def def.eq(d: Bk.Def, e: Bk.Def, +h: {Sm.Def.same(d, e) == True{} : Bool}) -> {d == e : Bk.Def}:
-  match d e:
-    case Bk.Def{+k, +T, +v, +o} Bk.Def{+j, +U, +w, +p}:
-      +h1 = {then.r(Sm.Bool.same(o, p), _ => Sm.Bool.then(Sm.Term.same(v, w), _ => Sm.Bool.then(Sm.Term.same(T, U), _ => Sd.Name.is_eq(k, j))), h) : {Sm.Bool.then(Sm.Term.same(v, w), _ => Sm.Bool.then(Sm.Term.same(T, U), _ => Sd.Name.is_eq(k, j))) == True{} : Bool}}
-      %bool.eq(o, p, then.l(Sm.Bool.same(o, p), _ => Sm.Bool.then(Sm.Term.same(v, w), _ => Sm.Bool.then(Sm.Term.same(T, U), _ => Sd.Name.is_eq(k, j))), h)) : {Bk.Def{k, T, v, o} == Bk.Def{j, U, w, _} : Bk.Def}
-      eq3(Bk.Term, Bk.Term, List<&2, Word(8n)>, Bk.Def, v0 => T0 => k0 => Bk.Def{k0, T0, v0, o}, v, w, T, U, k, j,
-        Sm.Term.same(v, w), Sm.Term.same(T, U), _ => Sd.Name.is_eq(k, j), h1,
-        z => term.eq(v, w, z), z => term.eq(T, U, z), z => Np.name.eq(k, j, z))

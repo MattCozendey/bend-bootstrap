@@ -86,9 +86,6 @@ def Seg.all_word.go(k: X.Bytes, ok: Bool) -> Bool:
     case Con{b, r} True{}:
       Seg.all_word.go(r, Code.is_word(Sd.Byte.to_u32(b)))
 
-def Seg.all_word(k: X.Bytes) -> Bool:
-  Seg.all_word.go(k, True{})
-
 # whether k is a plain name: a letter or _, then letters, digits, _ and -
 def Seg.is_plain(k: X.Bytes) -> Bool:
   match k:
@@ -105,9 +102,6 @@ def Segs.all_plain.go(ks: Segs, ok: Bool) -> Bool:
       True{}
     case Con{k, r} True{}:
       Segs.all_plain.go(r, Seg.is_plain(k))
-
-def Segs.all_plain(ks: Segs) -> Bool:
-  Segs.all_plain.go(ks, True{})
 
 def Segs.is_ok.go(ks: Segs, is_up: Bool, +k: X.Bytes) -> Bool:
   match ks is_up:

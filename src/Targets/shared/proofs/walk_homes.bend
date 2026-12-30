@@ -55,11 +55,6 @@ def Item.home(-O: Data, i: Item<O>) -> Nt.Home:
     case Item{s, k, _}:
       Nt.Home.def{s, k}
 
-def Item.seen(-O: Data, i: Item<O>) -> Wk.Seen<O>:
-  match i:
-    case Item{_, _, v}:
-      v
-
 def Items.homes(-O: Data, qs: List<&2, Item<O>>) -> List<&2, Nt.Home>:
   match qs:
     case Nil{}:

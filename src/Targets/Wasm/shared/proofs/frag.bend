@@ -216,9 +216,6 @@ def Pop.ww(-R: Data, st: Els(), f: U32 -> U32 -> U32 -> U32 -> Els() -> Maybe<&2
 def Pop.uu(-R: Data, st: Els(), f: U32 -> U32 -> Els() -> Maybe<&2, R>) -> Maybe<&2, R>:
   Pop.u(R, st, y => r1 => Pop.u(R, r1, x => r => f(x, y, r)))
 
-def Pop.tt(-R: Data, st: Els(), f: Bool -> Bool -> Els() -> Maybe<&2, R>) -> Maybe<&2, R>:
-  Pop.t(R, st, b => r1 => Pop.t(R, r1, a => r => f(a, b, r)))
-
 def Pop.ut(-R: Data, st: Els(), fu: U32 -> Els() -> Maybe<&2, R>, ft: Bool -> Els() -> Maybe<&2, R>) -> Maybe<&2, R>:
   match st:
     case Con{El.u{x}, r}: fu(x, r)

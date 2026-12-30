@@ -14,9 +14,6 @@ import ../../../../Shared/proofs/eight.bend as Ei
 import ../../Link/impl.bend as Lk
 import ../../Build/proofs/status_code.bend as Sc
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # One byte more
 # -------------
 

@@ -15,13 +15,6 @@ def is_ptr(y: Nt.Wd) -> Bool:
     case _:
       False{}
 
-def is_word(y: Nt.Wd) -> Bool:
-  match y:
-    case Nt.Wd.word{_, _}:
-      True{}
-    case _:
-      False{}
-
 # With the word that the operation needs
 # --------------------------------------
 
@@ -103,18 +96,6 @@ def size.con(x: Nt.Wd) -> {Nt.Op.size.of(Nt.Cell.con{}, x) == Some{Nt.Wd.num{2n}
 
 # With another word
 # -----------------
-
-def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.calc(Nt.Op.cons{}, x, y) == None{} : Maybe<&2, Nt.Wd>}:
-  +x = x
-  wd.view(y, x, Nil{}, 0n, Bk.Quan.Q0{}, v => {is_word(v) == False{} : Bool} -> {Nt.Op.calc(Nt.Op.cons{}, x, v) == None{} : Maybe<&2, Nt.Wd>},
-    _ => _ => _ => _ => _ => {==}, +a => +b => h0 => K.ft({Nt.Op.calc(Nt.Op.cons{}, x, Nt.Wd.word{a, b}) == None{} : Maybe<&2, Nt.Wd>}, h0),
-    _ => _ => _ => _ => e => _ => _ => _ => e)(h)
-
-def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.calc(Nt.Op.snoc{}, x, y) == None{} : Maybe<&2, Nt.Wd>}:
-  +x = x
-  wd.view(y, x, Nil{}, 0n, Bk.Quan.Q0{}, v => {is_word(v) == False{} : Bool} -> {Nt.Op.calc(Nt.Op.snoc{}, x, v) == None{} : Maybe<&2, Nt.Wd>},
-    _ => _ => _ => _ => _ => {==}, +a => +b => h0 => K.ft({Nt.Op.calc(Nt.Op.snoc{}, x, Nt.Wd.word{a, b}) == None{} : Maybe<&2, Nt.Wd>}, h0),
-    _ => _ => _ => _ => _ => e => _ => _ => e)(h)
 
 def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc(Nt.Op.size{}, x, y) == None{} : Maybe<&2, Nt.Wd>}:
   +x = x

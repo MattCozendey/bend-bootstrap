@@ -175,13 +175,6 @@ def no_give(why: List<&2, V.Why>, +s: Ctx.Marks(), h: Bo.False(V.Whys.give_up(wh
     case Con{V.Why{_, +k, +b}, +rest}:
       give_or(Y.Marks.has(k, s), Sl.Letter.gives_up(Sd.Byte.to_u32(b)), V.Whys.give_up(rest), V.Whys.gave_up(rest, s), h, y => no_give(rest, s, y))
 
-def and_no(a: Bool, +b: Bool, h: Bo.True(Bool.not(Bool.or(Bool.not(a), b)))) -> Sp.And<Bo.True(a), Bo.False(b)>:
-  match a:
-    case True{}:
-      Sp.And{{==}, K.not.t(b, h)}
-    case False{}:
-      K.ff(Sp.And<Bo.True(False{}), Bo.False(b)>, h)
-
 def none_of(a: Bool, b: Bool, +g: Bool, h: Bo.True(Bool.not(Bool.or(Bool.or(Bool.not(a), b), g)))) -> Sp.And<Bo.True(a), Sp.And<Bo.False(b), Bo.False(g)>>:
   match a b:
     case True{} False{}:

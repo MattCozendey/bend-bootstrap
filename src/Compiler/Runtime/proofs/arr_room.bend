@@ -63,10 +63,6 @@ def grow.goes(s: Nt.State, +f: Nt.Wd, +n: Nat, +max: Nat, hf: {Nt.State.flat(s) 
 # The two numbers
 # ---------------
 
-# the number c, or x when it is 0
-def pick.zero(+x: Nat) -> {Nt.Exp.if.run(Some{Nat.is_eq(0n, 0n)}, Some{Nt.Wd.num{x}}, Some{Nt.Wd.num{0n}}) == Some{Nt.Wd.num{x}} : Maybe<&2, Nt.Wd>}:
-  {==}
-
 def pick.some(+x: Nat, +c: Nat, +h: Sp.Le(1n, c)) -> {Nt.Exp.if.run(Some{Nat.is_eq(c, 0n)}, Some{Nt.Wd.num{x}}, Some{Nt.Wd.num{c}}) == Some{Nt.Wd.num{c}} : Maybe<&2, Nt.Wd>}:
   %Equal.sym(Bool, Nat.is_eq(c, 0n), False{}, M.ne.gt(c, 0n, h)) : {Nt.Exp.if.run(Some{_}, Some{Nt.Wd.num{x}}, Some{Nt.Wd.num{c}}) == Some{Nt.Wd.num{c}} : Maybe<&2, Nt.Wd>}
   {==}
@@ -106,9 +102,6 @@ def grown.end(+f: Nt.Wd, +n: Nat) -> {Nat.add(Nat.mul(n, Nt.Page.words()), A.Fla
 def grown.le(+f: Nt.Wd, +n: Nat) -> Sp.Le(A.Flat.end(f), A.Flat.end(Grown(f, n))):
   %grown.end(f, n) : Sp.Le(A.Flat.end(f), _)
   L.le.up(Nat.mul(n, Nt.Page.words()), A.Flat.end(f))
-
-def more.end(+f: Nt.Wd, +n: Nat) -> {A.Flat.end(More(f, n)) == A.Flat.end(Grown(f, n)) : Nat}:
-  {==}
 
 def word.zero(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, h: Sp.Alt(Sp.And(A.Is(ws, 0n, Nt.Wd.num{0n}), {ds == Nil{} : List<&2, A.Blk>}), A.Is(ws, 0n, Nt.Wd.num{A.Dir.end(ds)}))) ->
   Sp.Alt(Sp.And(A.Is(Nt.Flat.sets(ws, 1n, w), 0n, Nt.Wd.num{0n}), {ds == Nil{} : List<&2, A.Blk>}), A.Is(Nt.Flat.sets(ws, 1n, w), 0n, Nt.Wd.num{A.Dir.end(ds)})):

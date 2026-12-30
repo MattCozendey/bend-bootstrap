@@ -12,7 +12,6 @@ import ./gc_heap.bend as Hp
 import ./gc_lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_held.bend as Hd
-import ./gc_sim.bend as Sm
 import ./gc_words.bend as W
 import ./gc_marks.bend as Mk
 import ./gc_list.bend as Li
@@ -194,9 +193,6 @@ def Soon(q: Sp.Tree, es: List<&2, Bool>, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>
       Unit
     case Sp.Tree.cell{_, _, _} Con{_, _}:
       Empty
-
-def early.is(-lo: Nat, -hi: Nat, -f: List<&2, Nt.Wd>, -w: Nt.Wd, -v: Nt.Wd, e: Early(lo, hi, f, w, v)) -> Sm.Moved(lo, hi, f, w, v):
-  Inr{e}
 
 # marks lie below hi, and only a word that is none becomes one
 def early.put(+lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd, +vs: List<&2, Nt.Wd>, +z: Nat, +le: Sp.Le(hi, z), +e: Early(lo, hi, f, w, v)) -> Early(lo, hi, Nt.Mem.put(vs, f, z), w, v):

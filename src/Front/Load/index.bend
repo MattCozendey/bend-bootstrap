@@ -17,16 +17,6 @@ type Decl is Data:
 type Item is Data:
   Item{at: U32, decls: List<&2, Decl>}
 
-def Item.at(i: Item) -> U32:
-  match i:
-    case Item{at, _}:
-      at
-
-def Item.decls(i: Item) -> List<&2, Decl>:
-  match i:
-    case Item{_, ds}:
-      ds
-
 # Lines
 # -----
 

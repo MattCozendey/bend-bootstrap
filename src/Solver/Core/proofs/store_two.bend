@@ -24,9 +24,6 @@ import ../../../Shared/proofs/bools.bend as Bo
 # Kinds
 # -----
 
-def form_no(-G: Type, +x: Nat, +y: Nat, f: {x == y : Nat}, e: Bo.False(Nat.is_eq(x, y))) -> G:
-  Ar.no(G, Equal.trans(Bool, False{}, Nat.is_eq(x, y), True{}, Equal.sym(Bool, Nat.is_eq(x, y), False{}, e), (%f : Bo.True(Nat.is_eq(x, _)); K.eq.refl(x))))
-
 type KindOk<-k: Nat> is Data:
   KindOk{fi: Bo.True(N.fits(32n, k)), f5: Bo.True(B.Fits(5n, U.U(k))), no: Bo.False(U32.is_eq(U.U(k), 24))}
 

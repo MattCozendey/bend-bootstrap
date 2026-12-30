@@ -173,33 +173,6 @@ def steps.w.le(ss: List<&2, Cd.Step>, +h: U32, +k: U32, +r: Cd.Out) -> Le(Rln.Ou
         Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, {==},
         (test.w.le(Ma.Op.no{o}, x, y, h, o1), (steps.w.le(rest, h, k, r), {==})))
 
-def steps.join.len(xs: List<&2, Cd.Step>, +ys: List<&2, Cd.Step>) ->
-  {List.length(&2, Cd.Step, Cd.Steps.join(xs, ys)) == Nat.add(List.length(&2, Cd.Step, xs), List.length(&2, Cd.Step, ys)) : Nat}:
-  K.len.app(Cd.Step, xs, ys)
-
-def special.is.len(s: Nt.Special, +x: Cd.Ref) -> Le(List.length(&2, Cd.Step, Cd.Special.is(s, x)), 1n):
-  Length.special.is.le1(s, x)
-
-def pick.step.len(b: Bool, +xs: List<&2, Cd.Step>, +ys: List<&2, Cd.Step>, +k: Nat,
-  hx: Le(List.length(&2, Cd.Step, xs), k), hy: Le(List.length(&2, Cd.Step, ys), k)) ->
-  Le(List.length(&2, Cd.Step, Bool.pick(List<&2, Cd.Step>, b, xs, ys)), k):
-  match b:
-    case True{}:
-      hx
-    case False{}:
-      hy
-
-def count.is.len(n: Nat, +x: Cd.Ref) -> Le(List.length(&2, Cd.Step, Cd.Count.is(n, x)), 1n):
-  %Equal.sym(Nat, List.length(&2, Cd.Step, Cd.Count.is(n, x)), 1n, Length.count.is.len1(n, x)) : Le(_, 1n)
-  {==}
-
-def cell.is.len(n: Nat, +k: List<&2, Word(8n)>, +x: Cd.Ref) -> Le(List.length(&2, Cd.Step, Cd.Cell.is(n, k, x)), 1n):
-  %Equal.sym(Nat, List.length(&2, Cd.Step, Cd.Cell.is(n, k, x)), 1n, Length.cell.is.len1(n, k, x)) : Le(_, 1n)
-  {==}
-
-def fields.is.len(s: Nt.Special, +n: Nat, +x: Cd.Ref) -> Le(List.length(&2, Cd.Step, Cd.Fields.is(s, n, x)), 2n):
-  Length.fields.is.le2(s, n, x)
-
 def test.steps.len(o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref) -> Le(List.length(&2, Cd.Step, Cd.Test.steps(o, x, y)), 2n):
   Length.test.steps.len_le2(o, x, y)
 

@@ -277,9 +277,6 @@ def sims.both(xs: Sp.Tree, ys: Sp.Tree, +ds: List<&2, A.Blk>, +es: List<&2, A.Bl
 def sims.count(xs: Sp.Tree, ys: Sp.Tree, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, h: Ke.Sims(xs, ys, ds, es)) -> {Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}:
   L.fst({Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, {Sp.Tree.words(ys) == Sp.Tree.words(xs) : Nat}, sims.both(xs, ys, ds, es, h))
 
-def sims.words(xs: Sp.Tree, ys: Sp.Tree, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, h: Ke.Sims(xs, ys, ds, es)) -> {Sp.Tree.words(ys) == Sp.Tree.words(xs) : Nat}:
-  L.snd({Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, {Sp.Tree.words(ys) == Sp.Tree.words(xs) : Nat}, sims.both(xs, ys, ds, es, h))
-
 # the bottom frame has no arrays
 def leaves.same(xs: Sp.Tree, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +m: List<&2, Nt.Wd>, +a: Nat, h: Sp.Holds.leaves(xs, m, a)) -> Ke.Sims(xs, xs, ds, es):
   match xs h:

@@ -118,9 +118,6 @@ def or(+k: U32, +f: U32, +m: U32, hk: Few(k), hf: Seven(f), hm: Seven(m)) -> {U3
 # Comparisons
 # -----------
 
-def cmp.of(+k: U32, +f: U32, +j: U32, +g: U32, hk: Few(k), hf: Seven(f), +hj: Few(j), +hg: Seven(g)) -> {U32.cmp(Em.Hi(k, f), Em.Hi(j, g)) == W.seq(U32.cmp(k, j), U32.cmp(f, g)) : Cmp}:
-  WoP.high.cmp(k, f, j, g, WoP.few.to.fits25(k, hk), WoP.seven.to.fits7(f, hf), WoP.few.to.fits25(j, hj), WoP.seven.to.fits7(g, hg))
-
 def eq(+k: U32, +f: U32, +j: U32, +g: U32, hk: Few(k), hf: Seven(f), hj: Few(j), hg: Seven(g)) -> {U32.is_eq(Em.Hi(k, f), Em.Hi(j, g)) == Bool.and(U32.is_eq(k, j), U32.is_eq(f, g)) : Bool}:
   WoP.high.eq(k, f, j, g, WoP.few.to.fits25(k, hk), WoP.seven.to.fits7(f, hf), WoP.few.to.fits25(j, hj), WoP.seven.to.fits7(g, hg))
 

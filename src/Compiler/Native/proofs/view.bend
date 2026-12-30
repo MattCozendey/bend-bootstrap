@@ -64,17 +64,9 @@ def cell.except(+idx: Nat, -R: Type, v: Nt.Cell, -f: Nt.Cell -> R, -g: Nt.Cell -
   hit: Cell.HitF(idx, R, f, x => y => {y == g(x) : R})) -> {f(v) == g(v) : R}:
   cell.at.f(idx, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, hit)
 
-
 def cell.eq(-R: Type, v: Nt.Cell, -f: Nt.Cell -> R, -g: Nt.Cell -> R,
   e: {cell.def_f(R, f) == cell.def_f(R, g) : Nt.Cell -> R}) -> {f(v) == g(v) : R}:
   cell.at.f(6n, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, Unit{})
-
-
-type Cell.Unit is Data:
-  Cell.Unit.con{}
-  Cell.Unit.fun{}
-  Cell.Unit.exp{}
-  Cell.Unit.frame{}
 
 # =========================================================================
 # 2. Nt.Wd (21 constructors)
@@ -250,103 +242,11 @@ def wd.at2(+i0: Nat, +i1: Nat, w: Nt.Wd, -pr: Nt.Wd -> Bool, -G: Nt.Wd -> Type,
   h1: Wd.HitF(i1, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(w):
   wd.at.f2(i0, i1, Bool, w, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, h0, h1)(h)
 
-# Structural category views on Nt.Wd
-type Wd.Owned is Data:
-  Wd.Owned.ptr{t: Nt.Cell, d: Bool, a: Nat, u: Bool}
-  Wd.Owned.arr{a: Nat, s: Nat, k: Nat, u: Bool}
-
-def Wd.Owned.wd(x: Wd.Owned) -> Nt.Wd:
-  match x:
-    case Wd.Owned.ptr{t, d, a, u}: Nt.Wd.ptr{t, d, a, u}
-    case Wd.Owned.arr{a, s, k, u}: Nt.Wd.arr{a, s, k, u}
-
-type Wd.Named is Data:
-  Wd.Named.ctor{k: List<&2, Word(8n)>}
-  Wd.Named.odd{k: List<&2, Word(8n)>}
-  Wd.Named.lab{k: List<&2, Word(8n)>}
-
-def Wd.Named.wd(x: Wd.Named) -> Nt.Wd:
-  match x:
-    case Wd.Named.ctor{k}: Nt.Wd.ctor{k}
-    case Wd.Named.odd{k}: Nt.Wd.odd{k}
-    case Wd.Named.lab{k}: Nt.Wd.lab{k}
-
-type Wd.Atom is Data:
-  Wd.Atom.rfl{}
-  Wd.Atom.opq{}
-  Wd.Atom.nil{}
-  Wd.Atom.none{}
-
-def Wd.Atom.wd(x: Wd.Atom) -> Nt.Wd:
-  match x:
-    case Wd.Atom.rfl{}: Nt.Wd.rfl{}
-    case Wd.Atom.opq{}: Nt.Wd.opq{}
-    case Wd.Atom.nil{}: Nt.Wd.nil{}
-    case Wd.Atom.none{}: Nt.Wd.none{}
-
-type Wd.Code is Data:
-  Wd.Code.fun{f: Nt.Fn}
-  Wd.Code.exp{f: Nt.Fn}
-  Wd.Code.hdr{n: Nat, f: Nt.Fn}
-
-def Wd.Code.wd(x: Wd.Code) -> Nt.Wd:
-  match x:
-    case Wd.Code.fun{f}: Nt.Wd.fun{f}
-    case Wd.Code.exp{f}: Nt.Wd.exp{f}
-    case Wd.Code.hdr{n, f}: Nt.Wd.hdr{n, f}
-
-type Wd.Meta is Data:
-  Wd.Meta.fwd{a: Nat}
-  Wd.Meta.adr{a: Nat}
-  Wd.Meta.num{n: Nat}
-  Wd.Meta.flat{ws: List<&2, Nt.Wd>, pages: Nat}
-  Wd.Meta.slot{a: Nat, n: Nat}
-  Wd.Meta.raw{bs: List<&2, Word(8n)>}
-
-def Wd.Meta.wd(x: Wd.Meta) -> Nt.Wd:
-  match x:
-    case Wd.Meta.fwd{a}: Nt.Wd.fwd{a}
-    case Wd.Meta.adr{a}: Nt.Wd.adr{a}
-    case Wd.Meta.num{n}: Nt.Wd.num{n}
-    case Wd.Meta.flat{ws, ps}: Nt.Wd.flat{ws, ps}
-    case Wd.Meta.slot{a, n}: Nt.Wd.slot{a, n}
-    case Wd.Meta.raw{bs}: Nt.Wd.raw{bs}
-
 def Wd.Num.wd(x: Nt.Number) -> Nt.Wd:
   match x:
     case Nt.Number.nat{n}: Nt.Wd.nat{n}
     case Nt.Number.u32{U32{w}}: Nt.Wd.u32{w}
     case Nt.Number.word{n, w}: Nt.Wd.word{n, w}
-
-def wd.shape_elim(-G: Nt.Wd -> Type, w: Nt.Wd,
-  h_own: @+x: Wd.Owned -> G(Wd.Owned.wd(x)),
-  h_nam: @+x: Wd.Named -> G(Wd.Named.wd(x)),
-  h_atm: @+x: Wd.Atom -> G(Wd.Atom.wd(x)),
-  h_num: @+x: Nt.Number -> G(Wd.Num.wd(x)),
-  h_cod: @+x: Wd.Code -> G(Wd.Code.wd(x)),
-  h_met: @+x: Wd.Meta -> G(Wd.Meta.wd(x))) -> G(w):
-  match w:
-    case Nt.Wd.ptr{+t, +d, +a, +u}: h_own(Wd.Owned.ptr{t, d, a, u})
-    case Nt.Wd.arr{+a, +s, +k, +u}: h_own(Wd.Owned.arr{a, s, k, u})
-    case Nt.Wd.ctor{+k}: h_nam(Wd.Named.ctor{k})
-    case Nt.Wd.odd{+k}: h_nam(Wd.Named.odd{k})
-    case Nt.Wd.lab{+k}: h_nam(Wd.Named.lab{k})
-    case Nt.Wd.rfl{}: h_atm(Wd.Atom.rfl{})
-    case Nt.Wd.opq{}: h_atm(Wd.Atom.opq{})
-    case Nt.Wd.nil{}: h_atm(Wd.Atom.nil{})
-    case Nt.Wd.none{}: h_atm(Wd.Atom.none{})
-    case Nt.Wd.nat{+n}: h_num(Nt.Number.nat{n})
-    case Nt.Wd.u32{+w0}: h_num(Nt.Number.u32{U32{w0}})
-    case Nt.Wd.word{+n, +w0}: h_num(Nt.Number.word{n, w0})
-    case Nt.Wd.fun{+fn}: h_cod(Wd.Code.fun{fn})
-    case Nt.Wd.exp{+fn}: h_cod(Wd.Code.exp{fn})
-    case Nt.Wd.hdr{+n, +fn}: h_cod(Wd.Code.hdr{n, fn})
-    case Nt.Wd.fwd{+a}: h_met(Wd.Meta.fwd{a})
-    case Nt.Wd.adr{+a}: h_met(Wd.Meta.adr{a})
-    case Nt.Wd.num{+n}: h_met(Wd.Meta.num{n})
-    case Nt.Wd.flat{+ws, +ps}: h_met(Wd.Meta.flat{ws, ps})
-    case Nt.Wd.slot{+a, +n}: h_met(Wd.Meta.slot{a, n})
-    case Nt.Wd.raw{+bs}: h_met(Wd.Meta.raw{bs})
 
 # Eliminator for Nt.Wd.is_data(w) == True{} (8 data ctors; 13 others discharged)
 # Eliminator separating u-bit words (ptr, arr) from the 19 non-u words
@@ -428,47 +328,11 @@ def exp.at.f(+idx: Nat, -R: Type, ex: Nt.Exp, -f: Nt.Exp -> R, -d: Nt.Exp -> R, 
     case Nt.Exp.op{+o, +x, +y}: P.at.f(idx, 6n, R, f(Nt.Exp.op{o, x, y}), d(Nt.Exp.op{o, x, y}), r => G(Nt.Exp.op{o, x, y}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.op{o, x, y}), Equal.cong(Nt.Exp -> R, R, g => g(Nt.Exp.op{o, x, y}), exp.mask_f(idx, R, f, d), exp.def_f(R, d), e), hit, h => h(o, x, y))
     case Nt.Exp.if{+o, +x, +y, +a, +b}: P.at.f(idx, 7n, R, f(Nt.Exp.if{o, x, y, a, b}), d(Nt.Exp.if{o, x, y, a, b}), r => G(Nt.Exp.if{o, x, y, a, b}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.if{o, x, y, a, b}), Equal.cong(Nt.Exp -> R, R, g => g(Nt.Exp.if{o, x, y, a, b}), exp.mask_f(idx, R, f, d), exp.def_f(R, d), e), hit, h => h(o, x, y, a, b))
 
-# Child-shape view and structural induction on Nt.Exp
-type Exp.Leaf is Data:
-  Exp.Leaf.loc{i: Nat}
-  Exp.Leaf.imm{w: Nt.Wd}
-  Exp.Leaf.reg{i: Nat}
-
-type Exp.U1 is Data:
-  Exp.U1.load{i: Nat}
-  Exp.U1.field{k: List<&2, Word(8n)>, i: Nat}
-
-type Exp.U2 is Data:
-  Exp.U2.byte{}
-  Exp.U2.op{o: Nt.Op}
-
 # =========================================================================
 # 4. Nt.Ins (16 constructors)
 # 0:let 1:if 2:cell 3:call 4:fix 5:store 6:set 7:put
 # 8:grow 9:flat_get 10:flat_set 11:flat_grow 12:jump 13:goto 14:ret 15:trap
 # =========================================================================
-
-# Child-shape view and structural induction on Nt.Ins (with binder-depth env)
-type Ins.Bind1 is Data:
-  Ins.Bind1.let{}
-  Ins.Bind1.set{i: Nat}
-  Ins.Bind1.grow{}
-  Ins.Bind1.flat_get{}
-  Ins.Bind1.flat_grow{}
-
-type Ins.BindEs is Data:
-  Ins.BindEs.cell{t: Nt.Cell}
-  Ins.BindEs.call{u: Nat}
-
-type Ins.Store2 is Data:
-  Ins.Store2.store{i: Nat}
-  Ins.Store2.flat_set{}
-
-type Ins.Tail is Data:
-  Ins.Tail.jump{f: Nt.Fn, es: List<&2, Nt.Exp>}
-  Ins.Tail.goto{i: Nt.Exp, es: List<&2, Nt.Exp>}
-  Ins.Tail.ret{e: Nt.Exp}
-  Ins.Tail.trap{}
 
 # =========================================================================
 # 5. Nt.Test (27 constructors)
@@ -603,50 +467,6 @@ def test.at.f(+idx: Nat, -R: Type, o: Nt.Test, -f: Nt.Test -> R, -d: Nt.Test -> 
 def test.eq(-R: Type, w: Nt.Test, -f: Nt.Test -> R, -d: Nt.Test -> R,
   e: {test.mask_f(27n, R, f, d) == test.def_f(R, d) : Nt.Test -> R}) -> {f(w) == d(w) : R}:
   test.at.f(27n, R, w, f, d, x => r => {r == d(x) : R}, +_ => {==}, e, Unit{})
-
-# Category view on Nt.Test (8 groups)
-type Test.Cmp2 is Data:
-  Test.Cmp2.eq{}
-  Test.Cmp2.lt{}
-
-type Test.Ctor is Data:
-  Test.Ctor.is_ctor{}
-  Test.Ctor.ctor{k: List<&2, Word(8n)>}
-  Test.Ctor.count{k: List<&2, Word(8n)>, n: Nat}
-  Test.Ctor.exact{k: List<&2, Word(8n)>, n: Nat}
-
-type Test.Pair is Data:
-  Test.Pair.is_pair{}
-  Test.Pair.pair{q: Bk.Quan}
-  Test.Pair.live{}
-
-type Test.Code is Data:
-  Test.Code.fun{}
-  Test.Code.exp{}
-
-type Test.Lab is Data:
-  Test.Lab.is_lab{}
-  Test.Lab.lab{k: List<&2, Word(8n)>}
-  Test.Lab.same{}
-
-type Test.Atom is Data:
-  Test.Atom.rfl{}
-  Test.Atom.nil{}
-  Test.Atom.con{}
-  Test.Atom.none{}
-
-type Test.Num is Data:
-  Test.Num.small{}
-  Test.Num.bits{}
-  Test.Num.num{t: Nt.Num}
-  Test.Num.rel{r: Nt.Rel}
-
-type Test.Meta is Data:
-  Test.Meta.ptr{}
-  Test.Meta.data{}
-  Test.Meta.fwd{}
-  Test.Meta.arr{}
-  Test.Meta.unique{}
 
 # =========================================================================
 # 6. Nt.Op (35 constructors)
@@ -816,53 +636,6 @@ def op.at(+idx: Nat, o: Nt.Op, -pr: Nt.Op -> Bool, -G: Nt.Op -> Type,
   hit: Op.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(o):
   op.at.f(idx, Bool, o, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)
 
-# Category view on Nt.Op (7 groups)
-type Op.Tag is Data:
-  Op.Tag.q1{}
-  Op.Tag.label{}
-  Op.Tag.build{}
-  Op.Tag.odd{}
-  Op.Tag.data{}
-  Op.Tag.move{}
-  Op.Tag.adr{}
-  Op.Tag.fwd{}
-  Op.Tag.size{}
-
-type Op.Pack is Data:
-  Op.Pack.succ{}
-  Op.Pack.cons{}
-  Op.Pack.snoc{}
-  Op.Pack.to_u32{}
-
-type Op.Addr is Data:
-  Op.Addr.plus{}
-  Op.Addr.minus{}
-  Op.Addr.at{}
-  Op.Addr.span{}
-  Op.Addr.slot{}
-
-type Op.Arith is Data:
-  Op.Arith.add{}
-  Op.Arith.sub{}
-  Op.Arith.half{}
-  Op.Arith.words{}
-  Op.Arith.num{}
-  Op.Arith.mul{}
-  Op.Arith.u32_of_num{}
-
-type Op.Arr is Data:
-  Op.Arr.left{}
-  Op.Arr.right{}
-  Op.Arr.from{}
-  Op.Arr.count{}
-  Op.Arr.arr{}
-
-type Op.Own is Data:
-  Op.Own.share{}
-  Op.Own.keep{}
-  Op.Own.own{}
-  Op.Own.fresh{}
-
 # =========================================================================
 # 7. Nt.Prim (30 constructors)
 # 0:nat_add 1:nat_sub 2:nat_mul 3:nat_double 4:nat_pred 5:nat_div 6:nat_mod
@@ -1011,132 +784,3 @@ def prim.at(+idx: Nat, p: Nt.Prim, -pr: Nt.Prim -> Bool, -G: Nt.Prim -> Type,
   e: {prim.mask_f(idx, Bool, pr, _ => False{}) == prim.def_f(Bool, _ => False{}) : Nt.Prim -> Bool},
   hit: Prim.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(p):
   prim.at.f(idx, Bool, p, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)
-
-# Category view on Nt.Prim (7 groups)
-type Prim.NatBin is Data:
-  Prim.NatBin.add{}
-  Prim.NatBin.sub{}
-  Prim.NatBin.mul{}
-  Prim.NatBin.div{}
-  Prim.NatBin.mod{}
-
-def Prim.NatBin.prim(x: Prim.NatBin) -> Nt.Prim:
-  match x:
-    case Prim.NatBin.add{}: Nt.Prim.nat_add{}
-    case Prim.NatBin.sub{}: Nt.Prim.nat_sub{}
-    case Prim.NatBin.mul{}: Nt.Prim.nat_mul{}
-    case Prim.NatBin.div{}: Nt.Prim.nat_div{}
-    case Prim.NatBin.mod{}: Nt.Prim.nat_mod{}
-
-type Prim.NatUn is Data:
-  Prim.NatUn.double{}
-  Prim.NatUn.pred{}
-
-def Prim.NatUn.prim(x: Prim.NatUn) -> Nt.Prim:
-  match x:
-    case Prim.NatUn.double{}: Nt.Prim.nat_double{}
-    case Prim.NatUn.pred{}: Nt.Prim.nat_pred{}
-
-type Prim.U32Bin is Data:
-  Prim.U32Bin.add{}
-  Prim.U32Bin.sub{}
-  Prim.U32Bin.mul{}
-  Prim.U32Bin.div{}
-  Prim.U32Bin.mod{}
-  Prim.U32Bin.and{}
-  Prim.U32Bin.or{}
-  Prim.U32Bin.xor{}
-
-def Prim.U32Bin.prim(x: Prim.U32Bin) -> Nt.Prim:
-  match x:
-    case Prim.U32Bin.add{}: Nt.Prim.u32_add{}
-    case Prim.U32Bin.sub{}: Nt.Prim.u32_sub{}
-    case Prim.U32Bin.mul{}: Nt.Prim.u32_mul{}
-    case Prim.U32Bin.div{}: Nt.Prim.u32_div{}
-    case Prim.U32Bin.mod{}: Nt.Prim.u32_mod{}
-    case Prim.U32Bin.and{}: Nt.Prim.u32_and{}
-    case Prim.U32Bin.or{}: Nt.Prim.u32_or{}
-    case Prim.U32Bin.xor{}: Nt.Prim.u32_xor{}
-
-type Prim.U32Un is Data:
-  Prim.U32Un.not{}
-  Prim.U32Un.inc{}
-  Prim.U32Un.shl{}
-  Prim.U32Un.shr{}
-  Prim.U32Un.count{c: Nt.Count}
-
-def Prim.U32Un.prim(x: Prim.U32Un) -> Nt.Prim:
-  match x:
-    case Prim.U32Un.not{}: Nt.Prim.u32_not{}
-    case Prim.U32Un.inc{}: Nt.Prim.u32_inc{}
-    case Prim.U32Un.shl{}: Nt.Prim.u32_shl{}
-    case Prim.U32Un.shr{}: Nt.Prim.u32_shr{}
-    case Prim.U32Un.count{c}: Nt.Prim.u32_count{c}
-
-type Prim.U32Shift is Data:
-  Prim.U32Shift.shln{}
-  Prim.U32Shift.shrn{}
-
-def Prim.U32Shift.prim(x: Prim.U32Shift) -> Nt.Prim:
-  match x:
-    case Prim.U32Shift.shln{}: Nt.Prim.u32_shln{}
-    case Prim.U32Shift.shrn{}: Nt.Prim.u32_shrn{}
-
-type Prim.Conv is Data:
-  Prim.Conv.u32_to_nat{}
-  Prim.Conv.u32_from_nat{}
-  Prim.Conv.u32_fit{n: Nat}
-  Prim.Conv.word_u32{n: Nat}
-  Prim.Conv.word_nat{n: Nat}
-  Prim.Conv.u32_word{}
-  Prim.Conv.word_tail{n: Nat}
-
-def Prim.Conv.prim(x: Prim.Conv) -> Nt.Prim:
-  match x:
-    case Prim.Conv.u32_to_nat{}: Nt.Prim.u32_to_nat{}
-    case Prim.Conv.u32_from_nat{}: Nt.Prim.u32_from_nat{}
-    case Prim.Conv.u32_fit{n}: Nt.Prim.u32_fit{n}
-    case Prim.Conv.word_u32{n}: Nt.Prim.word_u32{n}
-    case Prim.Conv.word_nat{n}: Nt.Prim.word_nat{n}
-    case Prim.Conv.u32_word{}: Nt.Prim.u32_word{}
-    case Prim.Conv.word_tail{n}: Nt.Prim.word_tail{n}
-
-def prim.cat_elim(-G: Nt.Prim -> Type, p: Nt.Prim,
-  h_nb: @+x: Prim.NatBin -> G(Prim.NatBin.prim(x)),
-  h_nu: @+x: Prim.NatUn -> G(Prim.NatUn.prim(x)),
-  h_ub: @+x: Prim.U32Bin -> G(Prim.U32Bin.prim(x)),
-  h_uu: @+x: Prim.U32Un -> G(Prim.U32Un.prim(x)),
-  h_sh: @+x: Prim.U32Shift -> G(Prim.U32Shift.prim(x)),
-  h_cv: @+x: Prim.Conv -> G(Prim.Conv.prim(x)),
-  h_fl: @+o: F.Flo -> G(Nt.Prim.f32{o})) -> G(p):
-  match p:
-    case Nt.Prim.nat_add{}: h_nb(Prim.NatBin.add{})
-    case Nt.Prim.nat_sub{}: h_nb(Prim.NatBin.sub{})
-    case Nt.Prim.nat_mul{}: h_nb(Prim.NatBin.mul{})
-    case Nt.Prim.nat_div{}: h_nb(Prim.NatBin.div{})
-    case Nt.Prim.nat_mod{}: h_nb(Prim.NatBin.mod{})
-    case Nt.Prim.nat_double{}: h_nu(Prim.NatUn.double{})
-    case Nt.Prim.nat_pred{}: h_nu(Prim.NatUn.pred{})
-    case Nt.Prim.u32_add{}: h_ub(Prim.U32Bin.add{})
-    case Nt.Prim.u32_sub{}: h_ub(Prim.U32Bin.sub{})
-    case Nt.Prim.u32_mul{}: h_ub(Prim.U32Bin.mul{})
-    case Nt.Prim.u32_div{}: h_ub(Prim.U32Bin.div{})
-    case Nt.Prim.u32_mod{}: h_ub(Prim.U32Bin.mod{})
-    case Nt.Prim.u32_and{}: h_ub(Prim.U32Bin.and{})
-    case Nt.Prim.u32_or{}: h_ub(Prim.U32Bin.or{})
-    case Nt.Prim.u32_xor{}: h_ub(Prim.U32Bin.xor{})
-    case Nt.Prim.u32_not{}: h_uu(Prim.U32Un.not{})
-    case Nt.Prim.u32_inc{}: h_uu(Prim.U32Un.inc{})
-    case Nt.Prim.u32_shl{}: h_uu(Prim.U32Un.shl{})
-    case Nt.Prim.u32_shr{}: h_uu(Prim.U32Un.shr{})
-    case Nt.Prim.u32_count{+c}: h_uu(Prim.U32Un.count{c})
-    case Nt.Prim.u32_shln{}: h_sh(Prim.U32Shift.shln{})
-    case Nt.Prim.u32_shrn{}: h_sh(Prim.U32Shift.shrn{})
-    case Nt.Prim.u32_to_nat{}: h_cv(Prim.Conv.u32_to_nat{})
-    case Nt.Prim.u32_from_nat{}: h_cv(Prim.Conv.u32_from_nat{})
-    case Nt.Prim.u32_fit{+n}: h_cv(Prim.Conv.u32_fit{n})
-    case Nt.Prim.word_u32{+n}: h_cv(Prim.Conv.word_u32{n})
-    case Nt.Prim.word_nat{+n}: h_cv(Prim.Conv.word_nat{n})
-    case Nt.Prim.u32_word{}: h_cv(Prim.Conv.u32_word{})
-    case Nt.Prim.word_tail{+n}: h_cv(Prim.Conv.word_tail{n})
-    case Nt.Prim.f32{+o}: h_fl(o)

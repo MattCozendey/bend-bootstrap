@@ -14,9 +14,6 @@ import ./weight_kit.bend as Kt
 import ./weight_fun.bend as Fu
 import ./weight_lam.bend as La
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Its code
 # --------
 

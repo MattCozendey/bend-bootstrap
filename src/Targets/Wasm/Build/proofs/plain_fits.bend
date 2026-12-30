@@ -43,9 +43,6 @@ import ./plain_items.bend as It
 import ./plain_rt.bend as Rt
 import ../../../../Shared/proofs/double.bend as Dou
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Numbers
 # -------
 

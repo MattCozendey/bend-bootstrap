@@ -335,16 +335,6 @@ def keep_named(ds: Ctx.Defs(), +ks: Names(), +j: Name(), +hk: Has(ks, j), h: Nam
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       keep_step(Sd.Name.is_eq(k, j), k, T, v, o, rest, ks, j, {==}, hk, h, a => keep_named(rest, ks, j, hk, a))
 
-type SomeDef<-m: Maybe<Bk.Def>> is Data:
-  SomeDef{d: Bk.Def, e: {m == Some{d} : Maybe<Bk.Def>}}
-
-def some_def(m: Maybe<Bk.Def>, h: Bo.True(Maybe.is_some(&1, Bk.Def, m))) -> SomeDef<m>:
-  match m:
-    case None{}:
-      K.ff(SomeDef<None{}>, h)
-    case Some{+d}:
-      SomeDef{d, {==}}
-
 # a def of the core that stays is proven
 def kept_if(b: Bool, +ds: Ctx.Defs(), +i: Nat, +k: Name(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: Ctx.Defs(),
   +e: {Pa.drop(ds, i) == Con{Bk.Def{n, T, v, o}, r} : Ctx.Defs()}, +eb: {Sd.Name.is_eq(n, k) == b : Bool},

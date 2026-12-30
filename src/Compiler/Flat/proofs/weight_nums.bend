@@ -30,12 +30,6 @@ def n31() -> Nat:
 def n32() -> Nat:
   32n
 
-def n33() -> Nat:
-  33n
-
-def n34() -> Nat:
-  34n
-
 def n35() -> Nat:
   35n
 
@@ -44,9 +38,6 @@ def n36() -> Nat:
 
 def n37() -> Nat:
   37n
-
-def n38() -> Nat:
-  38n
 
 def n39() -> Nat:
   39n
@@ -60,14 +51,8 @@ def n41() -> Nat:
 def n42() -> Nat:
   42n
 
-def n43() -> Nat:
-  43n
-
 def n44() -> Nat:
   44n
-
-def n45() -> Nat:
-  45n
 
 def n46() -> Nat:
   46n
@@ -83,9 +68,6 @@ def n49() -> Nat:
 
 def n50() -> Nat:
   50n
-
-def n52() -> Nat:
-  52n
 
 def n54() -> Nat:
   54n
@@ -123,9 +105,6 @@ def n68() -> Nat:
 def n70() -> Nat:
   70n
 
-def n76() -> Nat:
-  76n
-
 def n77() -> Nat:
   77n
 
@@ -138,17 +117,11 @@ def n79() -> Nat:
 def n80() -> Nat:
   80n
 
-def n85() -> Nat:
-  85n
-
 def n86() -> Nat:
   86n
 
 def n90() -> Nat:
   90n
-
-def n94() -> Nat:
-  94n
 
 def n96() -> Nat:
   96n
@@ -159,9 +132,6 @@ def n103() -> Nat:
 def n107() -> Nat:
   107n
 
-def n112() -> Nat:
-  112n
-
 def n114() -> Nat:
   114n
 
@@ -171,35 +141,17 @@ def n118() -> Nat:
 def n123() -> Nat:
   123n
 
-def n124() -> Nat:
-  124n
-
-def n126() -> Nat:
-  126n
-
 def n128() -> Nat:
   128n
 
 def n144() -> Nat:
   144n
 
-def n148() -> Nat:
-  148n
-
 def n156() -> Nat:
   156n
 
-def n158() -> Nat:
-  158n
-
 def n160() -> Nat:
   160n
-
-def n161() -> Nat:
-  161n
-
-def n162() -> Nat:
-  162n
 
 def n164() -> Nat:
   164n
@@ -210,17 +162,8 @@ def n170() -> Nat:
 def n176() -> Nat:
   176n
 
-def n180() -> Nat:
-  180n
-
-def n188() -> Nat:
-  188n
-
 def n192() -> Nat:
   192n
-
-def n216() -> Nat:
-  216n
 
 def n232() -> Nat:
   232n
@@ -228,29 +171,14 @@ def n232() -> Nat:
 def n238() -> Nat:
   238n
 
-def n246() -> Nat:
-  246n
-
 def n248() -> Nat:
   248n
-
-def n252() -> Nat:
-  252n
 
 def n256() -> Nat:
   256n
 
-def n260() -> Nat:
-  260n
-
-def n262() -> Nat:
-  262n
-
 def n264() -> Nat:
   264n
-
-def n273() -> Nat:
-  273n
 
 def n280() -> Nat:
   280n
@@ -261,29 +189,11 @@ def n300() -> Nat:
 def n320() -> Nat:
   320n
 
-def n322() -> Nat:
-  322n
-
 def n326() -> Nat:
   326n
 
-def n335() -> Nat:
-  335n
-
-def n336() -> Nat:
-  336n
-
 def n342() -> Nat:
   342n
-
-def n344() -> Nat:
-  344n
-
-def n346() -> Nat:
-  346n
-
-def n351() -> Nat:
-  351n
 
 def n352() -> Nat:
   352n
@@ -297,38 +207,17 @@ def n366() -> Nat:
 def n368() -> Nat:
   368n
 
-def n373() -> Nat:
-  373n
-
 def n381() -> Nat:
   381n
 
 def n382() -> Nat:
   382n
 
-def n396() -> Nat:
-  396n
-
 def n400() -> Nat:
   400n
 
 def n406() -> Nat:
   406n
-
-def n410() -> Nat:
-  410n
-
-def n420() -> Nat:
-  420n
-
-def n422() -> Nat:
-  422n
-
-def n433() -> Nat:
-  433n
-
-def n442() -> Nat:
-  442n
 
 def n448() -> Nat:
   448n
@@ -339,41 +228,11 @@ def n453() -> Nat:
 def n458() -> Nat:
   458n
 
-def n494() -> Nat:
-  494n
-
-def n496() -> Nat:
-  496n
-
 def n500() -> Nat:
   500n
 
-def n526() -> Nat:
-  526n
-
-def n528() -> Nat:
-  528n
-
-def n534() -> Nat:
-  534n
-
-def n538() -> Nat:
-  538n
-
-def n550() -> Nat:
-  550n
-
-def n560() -> Nat:
-  560n
-
-def n574() -> Nat:
-  574n
-
 def n576() -> Nat:
   576n
-
-def n588() -> Nat:
-  588n
 
 def n608() -> Nat:
   608n
@@ -384,44 +243,8 @@ def n612() -> Nat:
 def n624() -> Nat:
   624n
 
-def n632() -> Nat:
-  632n
-
-def n689() -> Nat:
-  689n
-
-def n791() -> Nat:
-  791n
-
-def n860() -> Nat:
-  860n
-
-def n873() -> Nat:
-  873n
-
 def n896() -> Nat:
   896n
 
-def n920() -> Nat:
-  920n
-
 def n1024() -> Nat:
   1024n
-
-def n1039() -> Nat:
-  1039n
-
-def n1052() -> Nat:
-  1052n
-
-def n1108() -> Nat:
-  1108n
-
-def n1137() -> Nat:
-  1137n
-
-def n1146() -> Nat:
-  1146n
-
-def n1184() -> Nat:
-  1184n

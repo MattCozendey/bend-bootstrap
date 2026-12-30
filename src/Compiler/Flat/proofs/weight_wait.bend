@@ -16,9 +16,6 @@ import ./weight_spec.bend as Ws
 import ./weight_ops.bend as Os
 import ./weight_trim.bend as Tr
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Masks
 # -----
 

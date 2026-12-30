@@ -13,8 +13,6 @@ type E is Data:
   C{n: Nat}
   P{a: E, b: E}
 
-def E.at(env: List<&2, Nat>, i: Nat) -> Nat: Li.nth(env, i)
-
 def E.val(e: E, +env: List<&2, Nat>) -> Nat:
   match e:
     case V{i}: Li.nth(env, i)

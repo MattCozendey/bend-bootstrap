@@ -16,9 +16,6 @@ import ./cost.bend as C
 import ../../Flow/proofs/view.bend as Fv
 import ../../Code/proofs/view.bend as CdView
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
 

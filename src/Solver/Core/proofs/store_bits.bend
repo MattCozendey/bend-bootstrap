@@ -535,16 +535,6 @@ def Fits(d: Nat, x: U32) -> Bool:
     case U32{w}:
       Low(d, 32n, w)
 
-def CutU(d: Nat, x: U32) -> U32:
-  match x:
-    case U32{w}:
-      U32{Cut(d, 32n, w)}
-
-def fits_cut(+d: Nat, x: U32, h: {Fits(d, x) == True{} : Bool}) -> {x == CutU(d, x) : U32}:
-  match x:
-    case U32{+w}:
-      u32_eq(w, Cut(d, 32n, w), low_cut(d, 32n, w, h))
-
 def fits_nat(+d: Nat, x: U32, h: {Nat.is_lt(U32.to_nat(x), P.Pow(d)) == True{} : Bool}) -> {Fits(d, x) == True{} : Bool}:
   match x:
     case U32{+w}:

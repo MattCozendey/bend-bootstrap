@@ -415,13 +415,6 @@ def Memo.close(q: K.Q, +g: G.Goal, +w: U32, +n: Nat) -> K.Q & U32:
     q => (q, Bool.pick(U32, U32.is_lt(v, FAILED()), v, 0)),
     q => Memo.keep(Cs.Goal.close(q, g, w, n), slot, a, b, ask, k))))))))
 
-def First.v(vs: List<&2, G.V>) -> G.V:
-  match vs:
-    case Con{v, _}:
-      v
-    case Nil{}:
-      G.V{0, 0, 0, 0, 0}
-
 def First.whole(vs: List<&2, G.V>) -> U32:
   match vs:
     case Nil{}: 0

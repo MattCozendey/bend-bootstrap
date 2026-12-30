@@ -7,13 +7,9 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/impl.bend as Rt
-import ../../Machine/impl.bend as Ma
 import ../../Code/impl.bend as Cd
 import ../../Link/spec.bend as Ls
 import ./rt_len.bend as Rln
-
-def W32.labs(w: Cd.Word32) -> Nat:
-  Rln.W32.m(0n, w)
 
 def Ws.labs(ws: List<&2, Cd.Word32>) -> Nat:
   Rln.Ws.m(0n, ws)
@@ -33,10 +29,6 @@ def bodies.labs.con(b: Cd.Body, +rest: List<&2, Cd.Body>) ->
 
 def out.body.labs(o: Cd.Out, +f: Nt.Fn, +k: Nat) -> {Body.labs(Cd.Out.body(o, f, k)) == Out.labs(o) : Nat}:
   Rln.out.body.m(0n, o, f, k)
-
-def test.labs(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +k: U32, +r: Cd.Out) ->
-  {Out.labs(Cd.Test(o, x, y, k, r)) == Nat.add(Nat.add(Rln.Ref.m(0n, x), Rln.Ref.m(0n, y)), Out.labs(r)) : Nat}:
-  Rln.test.m(0n, o, x, y, k, r)
 
 def rt.labs.bound(+y: Rt.Layout) -> {Nat.is_le(Rln.Funs.m(0n, Rt.Runtime.funs.of(y)), 2000n) == True{} : Bool}:
   {==}

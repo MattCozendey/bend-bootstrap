@@ -26,28 +26,6 @@ import ../../../Shared/proofs/u32.bend as U321
 type Most<-a: Nat, -b: Nat> is Data:
   Most{n: Nat, e: {n == a : Nat}, h: Bo.True(Nat.is_le(n, b))}
 
-def most_more(-a: Nat, +b: Nat, m: Most<a, b>) -> Most<a, 1n+b>:
-  match m:
-    case Most{+n, e, h}:
-      Most{n, e, K.le.succ(n, b, h)}
-
-def most_is(-a: Nat, -b: Nat, m: Most<a, b>) -> Bo.True(Nat.is_le(a, b)):
-  match m:
-    case Most{n, e, h}:
-      %e : Bo.True(Nat.is_le(_, b))
-      h
-
-def ext_most(-a: Mg.Rows, -b: Mg.Rows, x: Mg.Ext<a, b>, +b2: Mg.Rows, e: {b2 == b : Mg.Rows}) -> Most<Kp.Len(a), Kp.Len(b2)>:
-  match x:
-    case Mg.Ext.same{eq}:
-      Most{Kp.Len(b2), Equal.cong(Mg.Rows, Nat, z => Kp.Len(z), b2, a, Equal.trans(Mg.Rows, b2, b, a, e, eq)), K.le.refl(Kp.Len(b2))}
-    case Mg.Ext.more{h, +t, p, eq}:
-      %Equal.sym(Mg.Rows, b2, Con{h, t}, Equal.trans(Mg.Rows, b2, b, Con{h, t}, e, eq)) : Most<Kp.Len(a), Kp.Len(_)>
-      most_more(Kp.Len(a), Kp.Len(t), ext_most(a, t, p, t, {==}))
-
-def ext_len(-a: Mg.Rows, +b: Mg.Rows, x: Mg.Ext<a, b>) -> Bo.True(Nat.is_le(Kp.Len(a), Kp.Len(b))):
-  most_is(Kp.Len(a), Kp.Len(b), ext_most(a, b, x, b, {==}))
-
 def full_small(p: Bool, q: Bool) -> Bo.True(Bool.or(Bool.not(Bool.and(p, q)), p)):
   match p q:
     case True{} True{}:
@@ -65,12 +43,6 @@ def dead_nz(-l: U32, -b: Bool, nz: Bo.False(U32.is_zero(l))) -> Bo.True(Bool.or(
 def pred_le(+l: U32, nz: Bo.False(U32.is_zero(l))) -> Bo.True(Nat.is_le(U32.to_nat(U32.sub(l, 1)), U32.to_nat(l))):
   %Equal.sym(Nat, U32.to_nat(l), 1n+U32.to_nat(U32.sub(l, 1)), Gr.pred(l, nz)) : Bo.True(Nat.is_le(U32.to_nat(U32.sub(l, 1)), _))
   K.le.succ(U32.to_nat(U32.sub(l, 1)), U32.to_nat(U32.sub(l, 1)), K.le.refl(U32.to_nat(U32.sub(l, 1))))
-
-def ro_next(+a: Nat, +l: U32, +z: Nat, nz: Bo.False(U32.is_zero(l)), h: Bo.True(Nat.is_le(Nat.add(1n+a, U32.to_nat(l)), z))) -> Bo.True(Nat.is_le(Nat.add(2n+a, U32.to_nat(U32.sub(l, 1))), z)):
-  +x = U32.to_nat(U32.sub(l, 1))
-  %K.add.succ(1n+a, x) : Bo.True(Nat.is_le(_, z))
-  %Gr.pred(l, nz) : Bo.True(Nat.is_le(Nat.add(1n+a, _), z))
-  h
 
 # whether a def is checked
 type Knows<-b: Bool> is Data:
@@ -100,11 +72,6 @@ def mode_of(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ml: St.Based<c, w, m>) -> Bo.True
     case St.Based.check{+e, _, _, tm, _, _, _, _, _, _, _}:
       %Equal.sym(Bool, St.Ctx.checks(c), True{}, e) : Bo.True(Mode(_, St.Mark(m), w))
       tm
-
-def mode_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Bo.True(Mode(St.Ctx.checks(c), St.Mark(m), w)):
-  match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
-      mode_of(c, w, m, ml)
 
 # the place n of the row that comes after the rows w, its number with new, and what holds after it
 type Next<-k: Bool, -M: Nat, -w: Mg.Rows, -n: U32, -new: U32, -left: U32, -d: Nat, -m: U32, -a: U32, -b: U32, -c: U32> is Data:

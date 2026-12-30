@@ -242,11 +242,6 @@ def out.parses(-o: Sh.Out, -n: U32, -out: List<&2, De.Raw> -> List<&2, De.Raw>, 
     case (_, p):
       p
 
-def out.num(-o: Sh.Out, -n: U32, -out: List<&2, De.Raw> -> List<&2, De.Raw>, h: Out.ok(o, n, out)) -> {Out.n(o) == n : U32}:
-  match h:
-    case (e, _):
-      e
-
 # Batched instruction sequences (collapses Head/Globals/If/Loop)
 # --------------------------------------------------------------
 
@@ -1062,9 +1057,6 @@ def machine.words.eq() -> {Ma.Machine.words() == Sh.Out.words(Shader.out(Ks.A(Ma
               Ks.shader.ks())),
           shader.put.open(a, t, Ma.Turn(), z)))))
 
-def and.both(a: Bool, +b: Bool, ea: {a == True{} : Bool}, eb: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
-  K.and.i(a, b, ea, eb)
-
 def mul2(k: Nat) -> Nat:
   match k:
     case 0n:
@@ -1155,11 +1147,6 @@ def shader.raws.eq(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code,
     Equal.cong(Maybe<&2, List<&2, De.Raw>>, Maybe<&2, List<&2, De.Raw>>, m => De.Raw.con(Some{Sx.Opc.Nop{}}, Nil{}, m),
       Raws.after(List.reverse(&2, U32, Out.ws(Shader.out(a, t, b, c)))),
       Some{Shader.raws(a, t, b, c)}, p(Nil{})(Nil{})({==})))
-
-def machine.out.ok() -> Out.ok(Shader.out(Ks.A(Ma.Machine.shader()), Ks.T(Ma.Machine.shader()), Ma.Turn(), Ks.Z(Ma.Machine.shader())),
-  Shader.end(Ks.A(Ma.Machine.shader()), Ks.T(Ma.Machine.shader()), Ma.Turn(), Ks.Z(Ma.Machine.shader()), 120),
-  r => Head.raws(Consts.raws(Ks.KS(), 18, Globals.raws(Main.raws(Ma.Vars.count(), Ks.A(Ma.Machine.shader()), Ks.T(Ma.Machine.shader()), Ma.Turn(), Ks.Z(Ma.Machine.shader()), Ks.Ids0(), 120, r))))):
-  shader.out.ok(Ks.A(Ma.Machine.shader()), Ks.T(Ma.Machine.shader()), Ma.Turn(), Ks.Z(Ma.Machine.shader()), {==}, sw.ok.b(), {==})
 
 def machine.raws() -> {De.Module.raws(List.reverse(&2, U32, Out.ws(Shader.out(Ks.A(Ma.Machine.shader()), Ks.T(Ma.Machine.shader()), Ma.Turn(), Ks.Z(Ma.Machine.shader()))))) == Some{Con{De.Raw{Sx.Opc.Nop{}, Nil{}}, Shader.raws(Ks.A(Ma.Machine.shader()), Ks.T(Ma.Machine.shader()), Ma.Turn(), Ks.Z(Ma.Machine.shader()))}} : Maybe<&2, List<&2, De.Raw>>}:
   shader.raws.eq(Ks.A(Ma.Machine.shader()), Ks.T(Ma.Machine.shader()), Ma.Turn(), Ks.Z(Ma.Machine.shader()), {==}, sw.ok.b(), {==})

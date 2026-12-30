@@ -1108,14 +1108,6 @@ def shader.module.eq(+words: Nat, +s: Sh.Shader, +a: Sh.Code, +t: Sh.Exp, +b: Sh
     {Sx.Module{words, 13, Sx.Three{1, 1, 1}, False{}, Tt.Consts.of(Tt.Shader.ks(s), 18, Tr.Tree.none{}), Tt.Globals(), [_]} == Sx.Module{words, 13, Sx.Three{1, 1, 1}, False{}, Tt.Consts.of(Tt.Shader.ks(s), 18, Tr.Tree.none{}), Tt.Globals(), [Tt.Shader.main(s)]} : Sx.Module}
   {==}
 
-def shader.raws.open(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code) ->
-  {Rw.Shader.raws(a, t, b, c) == Rw.Head.raws(Rw.Consts.raws(Ks.KS(), 18, Rw.Globals.raws(Rw.Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, Nil{})))) : List<&2, De.Raw>}:
-  {==}
-
-def head.go.main(+vars: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +ids: Sh.Ids, +l: U32, +e0: De.Env) ->
-  {De.Head.go(Rw.Main.raws(vars, a, t, b, c, ids, l, Nil{}), Some{e0}, Nil{}) == Some{De.Head{e0, Nil{}, Rw.Main.raws(vars, a, t, b, c, ids, l, Nil{})}} : Maybe<&2, De.Head>}:
-  {==}
-
 def decode.of(+n: U32, +rest: List<&2, U32>, +s: Sh.Shader, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code,
   +hr: {De.Module.raws(rest) == Some{Con{De.Raw{Sx.Opc.Nop{}, Nil{}}, Rw.Shader.raws(a, t, b, c)}} : Maybe<&2, List<&2, De.Raw>>},
   +hs: {s == Sh.Shader{Ma.Vars.count(), a, t, b, c} : Sh.Shader},

@@ -31,9 +31,6 @@ import ../../../shared/proofs/walk_ends.bend as E
 import ../impl.bend as Bui
 import ../../../shared/walk.bend as Wk
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Qs() -> Data:
   List<&2, H.Item<Ob.Obj>>
 

@@ -51,10 +51,6 @@ def Law.Own() -> Type:
   @+x: Sh.Shelf -> @+ds: Re.Defs() -> Sp.Shelf.For<x, ds> -> @+asked: Re.Names() -> @+real: Ctx.Marks() -> @+ks: Re.Names() -> {Sb.Small.names(asked, real, x) == Some{ks} : Maybe<&2, Re.Names()>} ->
     @+k: Re.Name() -> @+js: Re.Names() -> {Sb.Small.names([k], real, x) == Some{js} : Maybe<&2, Re.Names()>} -> Asked(x, ds, ks, real, k, js)
 
-def Law.Joint() -> Type:
-  @+x: Sh.Shelf -> @+ds: Re.Defs() -> Sp.Shelf.For<x, ds> -> @+asked: Re.Names() -> @+real: Ctx.Marks() -> @+ks: Re.Names() -> {Sb.Small.names(asked, real, x) == Some{ks} : Maybe<&2, Re.Names()>} ->
-    @+k: Re.Name() -> Asked(x, ds, ks, real, k, ks)
-
 # What the names of a term add
 # ----------------------------
 
@@ -497,10 +493,3 @@ def own_go(+x: Sh.Shelf, +ds: Re.Defs(), +p: Sp.Shelf.For<x, ds>, +real: Ctx.Mar
 def law_own() -> Law.Own():
   +x => +ds => +p => +asked => +real => +ks => ek => +k => +js => +ej => +j => f => +at => once => fair =>
     own_go(x, ds, p, real, ks, k, js, ej, asked, names_fact(x, ds, p, asked, real, ks, ek), names_fact(x, ds, p, [k], real, js, ej), j, f, at, once, fair)
-
-def joint_go(+x: Sh.Shelf, +ds: Re.Defs(), +p: Sp.Shelf.For<x, ds>, +real: Ctx.Marks(), +ks: Re.Names(), +k: Re.Name(), -asked: Re.Names(), fk: Fact<asked, ds, real, ks>, +j: Nat, f: L.Found<Sb.Small.book(ks, real, x), j>, +at: {Sb.Small.at(Sb.Small.book(ks, real, x), k) == Some{j} : Maybe<&2, Nat>}, once: {Sl.Defs.count(ds, k) == 1n : Nat}, fair: Fair<ds, real, k>) -> Sp.Stood<ds, k, Sb.Small.marks(ks, real)>:
-  match fk:
-    case Fact{dk, _}: stood_of(Sb.Small.book(ks, real, x), ds, ks, real, Sb.Defs.is_open(D.Defs.keep(ds, ks), real), k, ks, book_is(x, ds, p, ks, real), O.in_self(ks), dk, book_has(x, ds, p, ks, real, k, j, at), j, f, at, once, fair)
-
-def law_joint() -> Law.Joint():
-  +x => +ds => +p => +asked => +real => +ks => ek => +k => +j => f => +at => once => fair => joint_go(x, ds, p, real, ks, k, asked, names_fact(x, ds, p, asked, real, ks, ek), j, f, at, once, fair)

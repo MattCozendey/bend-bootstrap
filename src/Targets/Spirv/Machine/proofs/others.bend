@@ -131,12 +131,6 @@ def Tail.end(+l: U32) -> Sx.Term:
   +l3 = U32.inc(U32.inc(U32.inc(l)))
   Sx.Term.cond{U32.add(l3, 3), U32.add(l3, 1), U32.add(l3, 2)}
 
-def Tail.vals(+vals: F.Vals(), +l: U32, +n: U32, +more: List<&2, Sx.Val>) -> F.Vals():
-  +l1 = U32.inc(l)
-  +l2 = U32.inc(l1)
-  +lc = U32.add(U32.inc(l2), 3)
-  Tr.Tree.set(Sx.Val, Tr.Tree.set(Sx.Val, Tr.Tree.set(Sx.Val, vals, l1, St.Number(n, more)), l2, Sp.Lit(n)), lc, Sx.Val.bool{As.Other(n)})
-
 def Z.tail(+ids: Sh.Ids, +nc: U32) -> Tt.Tail:
   +n1 = U32.inc(nc)
   +lz = U32.inc(n1)

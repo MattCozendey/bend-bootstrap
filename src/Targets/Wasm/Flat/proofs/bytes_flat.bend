@@ -18,9 +18,6 @@ import ./bytes_piece.bend as Pi
 import ./bytes_fits.bend as Fi
 import ./bytes_step.bend as St
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # the word that Select has for the atom a, in the environment of the n words es
 def Wd(n: Nat, es: List<&2, Nt.Exp>, a: Fl.Atom) -> Nt.Exp:
   Sl.Atom.exp(Sl.Env{n, es}, a)

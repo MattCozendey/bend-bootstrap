@@ -23,9 +23,6 @@ def Keys.add(s: Keys(), k: U32) -> Keys():
 def Keys.del(s: Keys(), k: U32) -> Keys():
   Tr.Tree.set(~Bool, ~False{}, s, k, False{})
 
-def Keys.union(a: Keys(), b: Keys()) -> Keys():
-  Tr.Tree.merge(~Bool, ~Bool.or, a, b)
-
 def Keys.adds(ks: List<&2, U32>, s: Keys()) -> Keys():
   match ks:
     case Nil{}:

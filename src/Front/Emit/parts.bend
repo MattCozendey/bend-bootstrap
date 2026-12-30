@@ -1015,13 +1015,6 @@ def Lam.twice(m: Maybe<&2, S.Fun>, twice: Bool, +s: Sc.Scope) -> S.C(Bool):
     case _ _:
       S.C.pure(Bool, False{})
 
-def Ref.name(t: T.Term) -> U32:
-  match t:
-    case T.Ref{k}:
-      k
-    case _:
-      X.K.none
-
 def Passed.of(A: Maybe<&2, T.Term>, xs: T.Term, n: Nat, k: U32, s: Sc.Scope) -> S.C(Passed):
   match A xs:
     case Some{+A} xs:

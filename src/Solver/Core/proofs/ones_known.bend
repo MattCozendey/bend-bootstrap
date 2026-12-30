@@ -539,25 +539,6 @@ def stood_known(+ds: Ctx.Defs(), +i: Nat, +k: Ctx.Name(), -d: Bk.Def, +s: Small(
 #
 # Its book is the whole book ds, so all that the def rests on is there, with its bodies, and no def is a head
 
-def names_same(ds: Ctx.Defs()) -> {Sl.Defs.names(ds) == Pb.Book.names(ds) : Ctx.Names()}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      %names_same(rest) : {Con{k, Sl.Defs.names(rest)} == Con{k, _} : Ctx.Names()}
-      {==}
-
-def keep_names(+ds: Ctx.Defs()) -> {ds == D.Defs.keep(ds, Sl.Defs.names(ds)) : Ctx.Defs()}:
-  %Equal.sym(Ctx.Names(), Sl.Defs.names(ds), Pb.Book.names(ds), names_same(ds)) : {ds == D.Defs.keep(ds, _) : Ctx.Defs()}
-  Pb.keep_all(ds, Pb.Book.names(ds), Pb.names_in(ds))
-
-def seal_self(o: Bool, +ds: Ctx.Defs(), +i: Nat, +X: Ctx.Defs(), +eo: {Se.Def.flag(ds, i) == o : Bool}) -> Se.Seal<ds, i, X, X, o>:
-  match o:
-    case True{}:
-      Se.Seal.opaque{{==}}
-    case False{}:
-      Se.Seal.both{eo, Pk.heads_refl(Se.Sealed(X))}
-
 def mark_of(b: Bool) -> Maybe<&2, Bool>:
   match b:
     case True{}:

@@ -923,15 +923,6 @@ def kind.pair.fits(q: Bk.Quan) -> {N.fits(25n, U32.to_nat(Wo.Kind.pair(q))) == T
     case Bk.Quan.Q2{}:
       {==}
 
-def kind.pair.lt24(q: Bk.Quan) -> {U32.is_lt(Wo.Kind.pair(q), 16777216) == True{} : Bool}:
-  match q:
-    case Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q2{}:
-      {==}
-
 def kind.pair.lt16(q: Bk.Quan) -> {U32.is_lt(Wo.Kind.pair(q), 16) == True{} : Bool}:
   match q:
     case Bk.Quan.Q0{}:
@@ -998,14 +989,6 @@ def seven.pad(f: U32, h: Seven(f)) -> {f == U32{Pad7(Sd.Word.low(7n, 25n, H.bits
 def few.to.fits25(+k: U32, h: Few(k)) -> {N.fits(25n, U32.to_nat(k)) == True{} : Bool}:
   %Equal.sym(U32, k, U32{Pad25(Sd.Word.low(25n, 7n, H.bits(k)))}, few.pad(k, h)) : {N.fits(25n, U32.to_nat(_)) == True{} : Bool}
   pad25.fits(Sd.Word.low(25n, 7n, H.bits(k)))
-
-def fits25.to.few(+k: U32, +h: {N.fits(25n, U32.to_nat(k)) == True{} : Bool}) -> Few(k):
-  +wk = N.from(25n, U32.to_nat(k))
-  %Equal.sym(U32, k, U32{Pad25(wk)}, u32.pad25(k, h)) : {U32.is_lt(_, 33554432) == True{} : Bool}
-  %Equal.sym(Cmp, Word.cmp(32n, Pad25(wk), W.cat(25n, 7n, Word.zero(25n), WCon{True{}, Word.zero(6n)})),
-    W.seq(Word.cmp(7n, Word.zero(7n), WCon{True{}, Word.zero(6n)}), Word.cmp(25n, wk, Word.zero(25n))),
-    W.cmp.cat(25n, 7n, wk, Word.zero(25n), Word.zero(7n), WCon{True{}, Word.zero(6n)})) : {Cmp.is_lt(_) == True{} : Bool}
-  {==}
 
 def seven.to.fits7(+f: U32, h: Seven(f)) -> {N.fits(7n, U32.to_nat(f)) == True{} : Bool}:
   %Equal.sym(U32, f, U32{Pad7(Sd.Word.low(7n, 25n, H.bits(f)))}, seven.pad(f, h)) : {N.fits(7n, U32.to_nat(_)) == True{} : Bool}
@@ -1105,14 +1088,6 @@ def word.or.ones(n: Nat, a: Word(n)) -> {Word.or(n, a, W.ones(n)) == W.ones(n) :
 def or.pad7(+wf1: Word(7n), +wf2: Word(7n)) -> {U32.or(U32{Pad7(wf1)}, U32{Pad7(wf2)}) == U32{Pad7(Word.or(7n, wf1, wf2))} : U32}:
   %Equal.sym(Word(32n), Word.or(32n, Pad7(wf1), Pad7(wf2)), Cat7(Word.or(7n, wf1, wf2), Word.or(25n, Word.zero(25n), Word.zero(25n))), W.or.cat(7n, 25n, wf1, wf2, Word.zero(25n), Word.zero(25n))) : {U32{_} == U32{Pad7(Word.or(7n, wf1, wf2))} : U32}
   {==}
-
-def fits7.or(+f: U32, +m: U32, +hf: {N.fits(7n, U32.to_nat(f)) == True{} : Bool}, +hm: {N.fits(7n, U32.to_nat(m)) == True{} : Bool}) -> {N.fits(7n, U32.to_nat(U32.or(f, m))) == True{} : Bool}:
-  +wf = N.from(7n, U32.to_nat(f))
-  +wm = N.from(7n, U32.to_nat(m))
-  %Equal.sym(U32, f, U32{Pad7(wf)}, u32.pad7(f, hf)) : {N.fits(7n, U32.to_nat(U32.or(_, m))) == True{} : Bool}
-  %Equal.sym(U32, m, U32{Pad7(wm)}, u32.pad7(m, hm)) : {N.fits(7n, U32.to_nat(U32.or(U32{Pad7(wf)}, _))) == True{} : Bool}
-  %Equal.sym(U32, U32.or(U32{Pad7(wf)}, U32{Pad7(wm)}), U32{Pad7(Word.or(7n, wf, wm))}, or.pad7(wf, wm)) : {N.fits(7n, U32.to_nat(_)) == True{} : Bool}
-  pad7.fits(Word.or(7n, wf, wm))
 
 def fits7.and(+f: U32, +m: U32, +hf: {N.fits(7n, U32.to_nat(f)) == True{} : Bool}, +hm: {N.fits(7n, U32.to_nat(m)) == True{} : Bool}) -> {N.fits(7n, U32.to_nat(U32.and(f, m))) == True{} : Bool}:
   +wf = N.from(7n, U32.to_nat(f))
@@ -1303,61 +1278,8 @@ def hdr.ne.of(b: Bool, +m: Nat, +j: U32, hj: {U32.is_eq(U32.and(63, j), 15) == F
 def hdr.ne.low(+m: Nat, +j: U32, hj: {U32.is_eq(U32.and(63, j), 15) == False{} : Bool}) -> {U32.is_eq(Wo.Kind.hdr(m), j) == False{} : Bool}:
   hdr.ne.of(U32.is_eq(Wo.Kind.hdr(m), j), m, j, hj, {==})
 
-def hdr.kind.fits25(+m: Nat, +hm: {N.fits(18n, m) == True{} : Bool}) -> {N.fits(25n, U32.to_nat(Wo.Kind.hdr(m))) == True{} : Bool}:
-  lt24.fits25(Wo.Kind.hdr(m), hdr.kind.lt24(m, hm))
-
 def word.kind.ne_lt18(+m: Nat, +j: U32, hm: {Nat.is_le(m, 32n) == True{} : Bool}, hj: {U32.is_lt(j, 18) == True{} : Bool}) -> {U32.is_eq(Wo.Kind.word(m), j) == False{} : Bool}:
   Q.eq.sym(j, Wo.Kind.word(m), False{}, Q.lt.ne(j, Wo.Kind.word(m), Q.lt.le.trans(j, 18, Wo.Kind.word(m), hj, word.kind.ge18(m, hm))))
-
-def Num.fits(t: Nt.Num) -> Bool:
-  match t:
-    case Nt.Num.word{n}: Nat.is_le(n, 32n)
-    case _: True{}
-
-def num.kind.ge16(t: Nt.Num, h: {Num.fits(t) == True{} : Bool}) -> {U32.is_le(16, Wo.Num.kind(t)) == True{} : Bool}:
-  match t h:
-    case Nt.Num.nat{} _: {==}
-    case Nt.Num.u32{} _: {==}
-    case Nt.Num.word{+m} h0: Ord.le.trans(16, 18, Wo.Kind.word(m), {==}, word.kind.ge18(m, h0))
-
-def num.kind.lt64(t: Nt.Num, h: {Num.fits(t) == True{} : Bool}) -> {U32.is_lt(Wo.Num.kind(t), 64) == True{} : Bool}:
-  match t h:
-    case Nt.Num.nat{} _: {==}
-    case Nt.Num.u32{} _: {==}
-    case Nt.Num.word{+m} h0: word.kind.lt64(m, h0)
-
-def num.kind.lt24(t: Nt.Num, h: {Num.fits(t) == True{} : Bool}) -> {U32.is_lt(Wo.Num.kind(t), 16777216) == True{} : Bool}:
-  match t h:
-    case Nt.Num.nat{} _: {==}
-    case Nt.Num.u32{} _: {==}
-    case Nt.Num.word{+m} h0: word.kind.lt24(m, h0)
-
-def num.kind.fits25(t: Nt.Num, h: {Num.fits(t) == True{} : Bool}) -> {N.fits(25n, U32.to_nat(Wo.Num.kind(t))) == True{} : Bool}:
-  match t h:
-    case Nt.Num.nat{} _: {==}
-    case Nt.Num.u32{} _: {==}
-    case Nt.Num.word{+m} h0: word.kind.fits25(m, h0)
-
-def flat.kind.fits25(+s: Nat, +k: Nat, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {N.fits(25n, U32.to_nat(Wo.Flat.kind(s, k))) == True{} : Bool}:
-  arr.kind.fits25(U32.from_nat(Nt.Flat.code(s, k)), flat.code.lt24(s, k, h))
-
-def flat.kind.ge24(+s: Nat, +k: Nat, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {U32.is_le(16777216, Wo.Flat.kind(s, k)) == True{} : Bool}:
-  arr.kind.ge24(U32.from_nat(Nt.Flat.code(s, k)), flat.code.lt24(s, k, h))
-
-def flat.kind.lt25(+s: Nat, +k: Nat, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> Few(Wo.Flat.kind(s, k)):
-  arr.kind.lt25(U32.from_nat(Nt.Flat.code(s, k)), flat.code.lt24(s, k, h))
-
-def flat.kind.and_bit24(+s: Nat, +k: Nat, +h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {U32.and(Wo.Flat.kind(s, k), 16777216) == 16777216 : U32}:
-  arr.kind.and.bit24(U32.from_nat(Nt.Flat.code(s, k)), flat.code.lt24(s, k, h))
-
-def flat.kind.shrn7(+s: Nat, +k: Nat, +f: U32, +h: {Nt.Flat.fits(s, k) == True{} : Bool}, +hf: {N.fits(7n, U32.to_nat(f)) == True{} : Bool}) -> {U32.shrn(Wo.High(Wo.Flat.kind(s, k), f), 7n) == Wo.Flat.kind(s, k) : U32}:
-  high.shrn7(Wo.Flat.kind(s, k), f, flat.kind.fits25(s, k, h), hf)
-
-def word.false.shape() -> HiShape(Wo.Word.false(), 64, 16):
-  ({==}, ({==}, {==}))
-
-def word.true.shape() -> HiShape(Wo.Word.true(), 65, 16):
-  ({==}, ({==}, {==}))
 
 def test.run.ok_out(c: Bool, -a: Maybe<&2, Bool>, -b: Bool, e: {Nt.Test.run.if(c, a) == Some{b} : Maybe<&2, Bool>}) -> K.P2({c == True{} : Bool}, {a == Some{b} : Maybe<&2, Bool>}):
   match c e:

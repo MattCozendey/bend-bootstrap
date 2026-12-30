@@ -48,13 +48,6 @@ def Out.ins(o: Out, i: Instr) -> Out:
     case Out{n, top, xs}:
       Out{U32.inc(n), top, Con{i, xs}}
 
-# o, then r: parts of code that were made apart. Each def here that puts code before r gives the same as this join with
-# what it puts before nothing (./proofs/join.bend), so Out.ins and Out.uses are joins where the first part is one thing
-def Out.join(o: Out, r: Out) -> Out:
-  match o r:
-    case Out{n, a, xs} Out{m, b, ys}:
-      Out{U32.add(n, m), Nat.max(a, b), List.append(&2, Instr, xs, ys)}
-
 # o uses the local i too
 def Out.uses(o: Out, i: Nat) -> Out:
   match o:
@@ -221,13 +214,6 @@ def Special.count(s: Nt.Special) -> Nat:
       1n
     case _:
       0n
-
-def Special.is_none(s: Nt.Special) -> Bool:
-  match s:
-    case Nt.Special.none{}:
-      True{}
-    case _:
-      False{}
 
 def Steps.join(xs: List<&2, Step>, ys: List<&2, Step>) -> List<&2, Step>:
   List.append(&2, Step, xs, ys)

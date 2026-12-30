@@ -24,9 +24,6 @@ import ./bytes_piece.bend as Pi
 def Z(xs: Pi.Is()) -> Nat:
   Sc.Code.size(xs)
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Where a code is
 # ---------------
 

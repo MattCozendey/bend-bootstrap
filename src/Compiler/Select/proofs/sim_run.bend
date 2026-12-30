@@ -84,13 +84,6 @@ def run.ret(n: Nat, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2
 # Calls that come back
 # --------------------
 
-def is_ret(r: Nt.Res) -> Bool:
-  match r:
-    case Nt.Res.ret{_, _}:
-      True{}
-    case _:
-      False{}
-
 def code.then(m: Maybe<&2, Nt.Ins>, -g: Nt.Ins -> Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res) -> {Nt.Res.code(m, b => Nt.Res.then(g(b), f)) == Nt.Res.then(Nt.Res.code(m, g), f) : Nt.Res}:
   match m:
     case Some{_}:

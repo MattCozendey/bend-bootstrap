@@ -51,15 +51,6 @@ def Keep(ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +e: Na
       +b = A.Dir.end(rest)
       Sp.And(Sp.Alt(Dead(ws, e, b, x), A.Dir.has(es, b, Ab.Bare(x))), Keep(rest, es, ws, e))
 
-def keep.con(ds: List<&2, A.Blk>, +z: A.Blk, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +e: Nat, h: Keep(ds, es, ws, e)) -> Keep(ds, Con{z, es}, ws, e):
-  match ds h:
-    case Nil{} _:
-      Unit{}
-    case Con{+x, +rest} Tuple{Inl{d}, more}:
-      (Inl{d}, keep.con(rest, z, es, ws, e, more))
-    case Con{+x, +rest} Tuple{Inr{k}, more}:
-      (Inr{Inr{k}}, keep.con(rest, z, es, ws, e, more))
-
 # One block
 # ---------
 

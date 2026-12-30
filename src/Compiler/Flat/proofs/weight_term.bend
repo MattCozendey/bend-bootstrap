@@ -33,9 +33,6 @@ import ./weight_tup.bend as Q8
 import ./weight_lift.bend as Q9
 import ./weight_run.bend as Q10
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Shapes
 # ------
 

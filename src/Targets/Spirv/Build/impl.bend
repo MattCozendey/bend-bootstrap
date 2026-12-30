@@ -3,7 +3,6 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Runtime/impl.bend as Rt
 import ../../../Compiler/Build/impl.bend as Bui
 import ../Code/impl.bend as Cd
 import ../Link/impl.bend as Lk
@@ -121,9 +120,6 @@ def Locals.most.of(b: Lk.Box) -> U32:
 # a program that ends at once with the status s
 def Status.bytes.of(b: Lk.Box, rs: List<&2, Nt.Fun>, s: Nt.Wd) -> List<&2, Word(8n)>:
   Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes.of(b, Funs.bodies(rs, Funs.bodies(Tb.Status.funs(s), Nil{})), Locals.few()), Nil{})
-
-def Status.bytes(s: Nt.Wd) -> List<&2, Word(8n)>:
-  Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), s)
 
 type BoxOwn is Data:
   BoxOwn{b: Lk.Box, o: Bui.Own}

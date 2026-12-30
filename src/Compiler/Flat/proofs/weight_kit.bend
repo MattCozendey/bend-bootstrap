@@ -7,9 +7,6 @@ import ../../../Shared/proofs/lin.bend as Li
 import ./asks.bend as A
 import ./bytes.bend as By
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # a sum with the larger of a and b
 def with.max(q: Nat, +a: Nat, +b: Nat, m: Nat, h: {Nat.is_le(Nat.add(q, a), m) == True{} : Bool}, g: {Nat.is_le(Nat.add(q, b), m) == True{} : Bool}) -> {Nat.is_le(Nat.add(q, Nat.max(a, b)), m) == True{} : Bool}:
   match q m:

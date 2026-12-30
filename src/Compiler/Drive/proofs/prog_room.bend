@@ -20,7 +20,6 @@ import ../../Flow/proof.bend as Fp
 import ../../Face/impl.bend as Fc
 import ../../Flat/impl.bend as Fa
 import ../../Flat/proofs/plain.bend as Pl
-import ../../Flat/proofs/spec.bend as Ps
 import ../../Flat/proofs/room.bend as Pr
 import ../../Flat/proofs/whole_plain.bend as Wp
 import ../../Build/impl.bend as Bd
@@ -134,9 +133,6 @@ def value.low(n: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.Def, +m: Nat, l: Ki.Le(
 
 # The objects of a def
 # --------------------
-
-def plain.low(+s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def, +m: Nat, b: Ki.Le(Pl.Room.bound(d), m)) -> Low(Pl.Plain.blocks(s, sg, ns, d), m):
-  Ki.le.trans(Fs.Blocks.room(Pl.Plain.blocks(s, sg, ns, d)), Pl.Room.bound(d), m, Ps.room(s, sg, ns, d), b)
 
 def plain.low.with(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def, +m: Nat, b: Ki.Le(Pl.Room.bound(d), m)) -> Low(Wp.Blocks(fd, s, sg, ns, d), m):
   Ki.le.trans(Fs.Blocks.room(Wp.Blocks(fd, s, sg, ns, d)), Pl.Room.bound(d), m, Wp.room(fd, s, sg, ns, d), b)

@@ -28,13 +28,6 @@ def has.left(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +a: Nat, +k: Nat, h:
     case Con{Sp.Spot{_, _}, +rest} Inr{t}:
       Inr{has.left(rest, ps, a, k, t)}
 
-def fit.app(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +mid: Nat, +base: Nat, +hi: Nat, h: Sp.Spots.fit(ks, base, hi), +g: Sp.Spots.fit(ps, lo, mid), +le: Sp.Le(mid, base)) -> Sp.Spots.fit(Kp.app(ks, ps), lo, hi):
-  match ks h:
-    case Nil{} e:
-      Wr.fit.up(ps, lo, mid, hi, g, K.le.trans(mid, base, hi, le, e))
-    case Con{Sp.Spot{+a, +k}, +rest} Tuple{some, Tuple{e, f}}:
-      (some, (e, fit.app(rest, ps, lo, mid, base, a, f, g, le)))
-
 # Places
 # ------
 

@@ -187,12 +187,6 @@ def filled_step(+ds: Ctx.Defs(), +ks: Ctx.Names(), +hw: Closed(ds, ks), -t: Bk.T
     case MP.Step.cast{+P, +f, +pf, +et}: MP.Step.cast{P, f, filled_step(ds, ks, hw, f, u, pf, K.and.r(Bool.and(True{}, Lw.Term.within(P, ks)), Lw.Term.within(f, ks), (%et : Bo.True(Lw.Term.within(_, ks)); ht))), et}
     case MP.Step.meet{+a, +a2, +b, +b2, +pa, +pb, +et, +eu}: f_2(MP.Step<Pf.filled(ds, ks), t, u>, t, a, b, ks, x => y => Bk.Term.Min{x, y}, et, {==}, ht, ha => hb => MP.Step.meet{a, a2, b, b2, filled_step(ds, ks, hw, a, a2, pa, ha), filled_step(ds, ks, hw, b, b2, pb, hb), et, eu})
 
-def step_within(+ds: Ctx.Defs(), +ks: Ctx.Names(), hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>, ht: In(t, ks)) -> In(u, ks):
-  within_step(ds, ks, hw, t, u, p, ht)
-
-def step_filled(+ds: Ctx.Defs(), +ks: Ctx.Names(), hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>, ht: In(t, ks)) -> MP.Step<Pf.filled(ds, ks), t, u>:
-  filled_step(ds, ks, hw, t, u, p, ht)
-
 # Runs and conversions
 # --------------------
 
@@ -240,12 +234,6 @@ def sealed_in(ds: Ctx.Defs(), +ks: Ctx.Names(), +h: Bo.True(Dw(ds, ks))) -> Bo.T
     case Nil{}: {==}
     case Con{Bk.Def{+k, +T, +v, True{}}, +rest}: seal_if(Th.Names.has(ks, k), True{}, k, T, v, rest, ks, {==}, h, g => sealed_in(rest, ks, g))
     case Con{Bk.Def{+k, +T, +v, False{}}, +rest}: seal_if(Th.Names.has(ks, k), False{}, k, T, v, rest, ks, {==}, h, g => sealed_in(rest, ks, g))
-
-def closed_sealed(+ds: Ctx.Defs(), +ks: Ctx.Names(), hw: Closed(ds, ks)) -> Closed(Se.Sealed(ds), ks):
-  sealed_in(ds, ks, hw)
-
-def run_sealed_within(+ds: Ctx.Defs(), +ks: Ctx.Names(), hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MF.Run<Se.Sealed(ds), t, u>, ht: In(t, ks)) -> In(u, ks):
-  within_run(Se.Sealed(ds), ks, sealed_in(ds, ks, hw), t, u, p, ht)
 
 def run_sealed_filled(+ds: Ctx.Defs(), +ks: Ctx.Names(), hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MF.Run<Se.Sealed(ds), t, u>, ht: In(t, ks)) -> MF.Run<Se.Sealed(Pf.filled(ds, ks)), t, u>:
   (%Equal.sym(Ctx.Defs(), Se.Sealed(Pf.filled(ds, ks)), Pf.filled(Se.Sealed(ds), ks), Sq.seal_filled(ds, ks)) : MF.Run<_, t, u>; filled_run(Se.Sealed(ds), ks, sealed_in(ds, ks, hw), t, u, p, ht))

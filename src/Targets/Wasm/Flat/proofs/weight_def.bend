@@ -41,9 +41,6 @@ import ./weight_spec.bend as prw
 import ./plain.bend as Pla
 import ./spec.bend as prs
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Load(bs: List<&2, Fl.Block>) -> Nat:
   prw.Blocks.load(bs)
 

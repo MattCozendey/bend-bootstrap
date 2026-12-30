@@ -17,9 +17,6 @@ import ./weight_place.bend as Pc
 import ./weight_spec.bend as Ws
 import ./weight_ops.bend as Os
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Atoms() -> Data:
   List<&2, Cd.Atom>
 
@@ -76,15 +73,6 @@ def loc.seven(z: Pc.Size) -> {Nat.is_le(1n+R(z), 7n) == True{} : Bool}:
       {==}
 
 def load.most(z: Pc.Size) -> {Nat.is_le(5n+R(z), Most(z)) == True{} : Bool}:
-  match z:
-    case Pc.Size.small{}:
-      {==}
-    case Pc.Size.mid{}:
-      {==}
-    case Pc.Size.large{}:
-      {==}
-
-def seven.most(z: Pc.Size) -> {Nat.is_le(7n, Most(z)) == True{} : Bool}:
   match z:
     case Pc.Size.small{}:
       {==}

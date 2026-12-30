@@ -31,11 +31,6 @@ def Bare.work(w: V.Work) -> V.Work:
     case V.Work.run{t, r}:
       V.Work.run{bare(t), r}
 
-def Bare.worked(w: V.Worked) -> V.Worked:
-  match w:
-    case V.Worked{n, t}:
-      V.Worked{n, bare(t)}
-
 def Bare(c: V.Compiled) -> V.Compiled:
   match c:
     case V.Compiled{i, names, bad, whole, over, t, more, turns}:

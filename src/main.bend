@@ -36,7 +36,6 @@ import ./Solver/Core/proofs/seal_proof.bend as SealProof
 import ./Theory/proofs/part_whole.bend as TheoryProof
 import ./Theory/proofs/specs.bend as SpecsProof
 import ./Front/Gate/proof.bend as GateProof
-import ./Front/Emit/proofs/uses.bend as EmitUses
 import ./Front/Load/proofs.bend as LoadProof
 import ./Demand/proof.bend as DemandProof
 import ./front.bend as Front

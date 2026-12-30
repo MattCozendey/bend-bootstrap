@@ -265,7 +265,3 @@ def get.other(-V: Data, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +v: Mayb
   to.get(V, m => {m == Nm.Trie.get(V, j, t) : Maybe<&2, V>}, j, Nm.Trie.set(V, k, v, t),
     to.get(V, m => {Nm.Trie.find(V, Nm.Trie.set(V, k, v, t), Nm.Name.hash(j), Nm.Name.hash(j), j) == m : Maybe<&2, V>}, j, t,
       find.other(V, t, Nm.Name.hash(k), Nm.Name.hash(j), Nm.Name.hash(k), k, v, Nm.Name.hash(j), j, name.sym(j, k, h))))
-
-# the same for names that are not equal
-def get.ne(-V: Data, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +v: Maybe<&2, V>, +t: Nm.Trie<V>, f: {j != k : List<&2, Word(8n)>}) -> {Nm.Trie.get(V, j, Nm.Trie.set(V, k, v, t)) == Nm.Trie.get(V, j, t) : Maybe<&2, V>}:
-  get.other(V, j, k, v, t, name.ne(j, k, f))

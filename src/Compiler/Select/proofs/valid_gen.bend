@@ -66,27 +66,6 @@ def fields.ok(r: Nat, +k: List<&2, Word(8n)>, +e: Nt.Exp, +i: Nat, +c: Nt.Ins, +
     case 1n+(+p):
       (he, fields.ok(p, k, e, 1n+i, c, 1n+n, fs, E.exp.more(e, n, 1n+n, E.le.up(1n, n), he), (%Equal.sym(Nat, Nat.add(p, 1n+n), 1n+Nat.add(p, n), K.add.succ(p, n)) : V.Ins.ok(c, _, fs); hc)))
 
-# the word e in a local
-def bind.gen(e: Nt.Exp, +n: Nat, go: Nat -> Nat -> Sl.Gen, +fs: List<&2, Nt.Fun>, +he: V.Exp.ok(e, n),
-  hgo: @+l: Nat -> @+n2: Nat -> V.T(Nat.is_lt(l, n2)) -> V.Le(n, n2) -> Gen.ok(go(l, n2), n2, fs)) -> Gen.ok(Sl.Exp.bind(e, n, go), n, fs):
-  match e:
-    case Nt.Exp.loc{+l}:
-      hgo(l, n, he, K.le.refl(n))
-    case Nt.Exp.imm{+w}:
-      gen.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.imm{w}, c}, 1n+n, n, fs, hgo(n, 1n+n, E.lt.one(n), E.le.up(1n, n)), c => h => (he, h))
-    case Nt.Exp.reg{+i}:
-      gen.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.reg{i}, c}, 1n+n, n, fs, hgo(n, 1n+n, E.lt.one(n), E.le.up(1n, n)), c => h => (he, h))
-    case Nt.Exp.load{+x, +i}:
-      gen.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.load{x, i}, c}, 1n+n, n, fs, hgo(n, 1n+n, E.lt.one(n), E.le.up(1n, n)), c => h => (he, h))
-    case Nt.Exp.field{+j, +x, +i}:
-      gen.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.field{j, x, i}, c}, 1n+n, n, fs, hgo(n, 1n+n, E.lt.one(n), E.le.up(1n, n)), c => h => (he, h))
-    case Nt.Exp.byte{+x, +b}:
-      gen.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.byte{x, b}, c}, 1n+n, n, fs, hgo(n, 1n+n, E.lt.one(n), E.le.up(1n, n)), c => h => (he, h))
-    case Nt.Exp.op{+o, +x, +b}:
-      gen.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.op{o, x, b}, c}, 1n+n, n, fs, hgo(n, 1n+n, E.lt.one(n), E.le.up(1n, n)), c => h => (he, h))
-    case Nt.Exp.if{+o, +x, +b, +u, +v}:
-      gen.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.if{o, x, b, u, v}, c}, 1n+n, n, fs, hgo(n, 1n+n, E.lt.one(n), E.le.up(1n, n)), c => h => (he, h))
-
 def half.ok(d: Bool, +l: Nat, +n: Nat, +h: V.T(Nat.is_lt(l, n))) -> V.Exp.ok(Sl.Exp.half(l, d), n):
   match d:
     case True{}:

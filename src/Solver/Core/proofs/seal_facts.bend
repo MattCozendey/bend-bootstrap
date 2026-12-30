@@ -1,10 +1,8 @@
 import Base
-import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
 import ../store.bend as S
-import ./array.bend as Ar
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./sealed.bend as Se
@@ -121,31 +119,3 @@ def facts_back(-N: Mg.Names, +no: St.NamesOk<N>, +ds: Ctx.Defs(), -w: Mg.Rows, -
       St.FactS.lost{s, a, b, r, e, nz, unmeant_back(N, Pc.split(N, no), w, a, u, Pc.Live{a, {==}}), nn}
     case St.FactS.lost_b{s, a, +b, r, e, nz, u, nn}:
       St.FactS.lost_b{s, a, b, r, e, nz, unmeant_back(N, Pc.split(N, no), w, b, u, Pc.Live{b, {==}}), nn}
-
-def factws_shut(-N: Mg.Names, +no: St.NamesOk<N>, +ds: Ctx.Defs(), -w: Mg.Rows, -a: Lf.Leaf<S.Weak>, p: Ar.All<S.Weak, h => St.FactW<N, ds, w, h>, a>) -> Ar.All<S.Weak, h => St.FactW<Sn.Shuts(N), Se.Sealed(ds), w, h>, a>:
-  match p:
-    case Ar.All.leaf{+x, px, e}:
-      Ar.All.leaf{x, factw_shut(N, no, ds, w, x, px), e}
-    case Ar.All.node{+xs, +ys, l1, l2, e}:
-      Ar.All.node{xs, ys, factws_shut(N, no, ds, w, xs, l1), factws_shut(N, no, ds, w, ys, l2), e}
-
-def factss_shut(-N: Mg.Names, +no: St.NamesOk<N>, +ds: Ctx.Defs(), -w: Mg.Rows, -a: Lf.Leaf<S.Same>, p: Ar.All<S.Same, h => St.FactS<N, ds, w, h>, a>) -> Ar.All<S.Same, h => St.FactS<Sn.Shuts(N), Se.Sealed(ds), w, h>, a>:
-  match p:
-    case Ar.All.leaf{+x, px, e}:
-      Ar.All.leaf{x, facts_shut(N, no, ds, w, x, px), e}
-    case Ar.All.node{+xs, +ys, l1, l2, e}:
-      Ar.All.node{xs, ys, factss_shut(N, no, ds, w, xs, l1), factss_shut(N, no, ds, w, ys, l2), e}
-
-def factws_back(-N: Mg.Names, +no: St.NamesOk<N>, +ds: Ctx.Defs(), -w: Mg.Rows, -a: Lf.Leaf<S.Weak>, p: Ar.All<S.Weak, h => St.FactW<Sn.Shuts(N), Se.Sealed(ds), w, h>, a>) -> Ar.All<S.Weak, h => St.FactW<N, ds, w, h>, a>:
-  match p:
-    case Ar.All.leaf{+x, px, e}:
-      Ar.All.leaf{x, factw_back(N, no, ds, w, x, px), e}
-    case Ar.All.node{+xs, +ys, l1, l2, e}:
-      Ar.All.node{xs, ys, factws_back(N, no, ds, w, xs, l1), factws_back(N, no, ds, w, ys, l2), e}
-
-def factss_back(-N: Mg.Names, +no: St.NamesOk<N>, +ds: Ctx.Defs(), -w: Mg.Rows, -a: Lf.Leaf<S.Same>, p: Ar.All<S.Same, h => St.FactS<Sn.Shuts(N), Se.Sealed(ds), w, h>, a>) -> Ar.All<S.Same, h => St.FactS<N, ds, w, h>, a>:
-  match p:
-    case Ar.All.leaf{+x, px, e}:
-      Ar.All.leaf{x, facts_back(N, no, ds, w, x, px), e}
-    case Ar.All.node{+xs, +ys, l1, l2, e}:
-      Ar.All.node{xs, ys, factss_back(N, no, ds, w, xs, l1), factss_back(N, no, ds, w, ys, l2), e}

@@ -222,17 +222,6 @@ def pairs.one(b: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +good: Ss.T(Re.Val.
     c0 => _ => end.one(Sd.Name.is_eq(c0, Pg.Program.name.unit()), k, x),
     q => c0 => c1 => g => tup.one(q, c0, c1, k, x))(good)
 
-# a constructor of one field right after the label; b: it is a leaf of an array
-def rest.other(b: Bool, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +y: Fl.Val, +ws: Fl.Val, h: {Dr.Is.last(ws) == True{} : Bool}) -> {Fs.Ask.if(Bool.and(Sd.Name.is_eq(k, Sn.Session.name.do()), True{}), None{}, y) == Got(k, Bool.pick(Maybe<&2, Fl.Val>, b, None{}, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}}))) : Fs.Turn}:
-  match b:
-    case True{}: if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
-    case False{}: Equal.trans(Fs.Turn, Fs.Ask.if(Bool.and(Sd.Name.is_eq(k, Sn.Session.name.do()), True{}), None{}, y), Fs.Turn.none{}, Ask.at(Sd.Name.is_eq(k, Sn.Session.name.do()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}}), if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y), other(Sd.Name.is_eq(k, Sn.Session.name.do()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}}, h))
-
-def rest.nil(b: Bool, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +y: Fl.Val) -> {Fs.Ask.if(Bool.and(Sd.Name.is_eq(k, Sn.Session.name.do()), True{}), None{}, y) == Got(k, Bool.pick(Maybe<&2, Fl.Val>, b, None{}, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.nil{}}}))) : Fs.Turn}:
-  match b:
-    case True{}: if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
-    case False{}: if.yes(Sd.Name.is_eq(k, Sn.Session.name.do()), None{}, y)
-
 def ctor.rest.if(b: Bool, ws: Fl.Val, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +y: Fl.Val) ->
   {Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), Fl.Val.lab{j}, Some{Fs.Live{y, Fl.Val.chain(ws)}}) == Got(k, Bool.pick(Maybe<&2, Fl.Val>, Nat.is_eq(0n, Fl.Val.length(ws)) && b, None{}, Fl.Fields.ctor(Nat.is_lt(1n+Fl.Val.length(ws), 15n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}}))) : Fs.Turn}:
   match b:

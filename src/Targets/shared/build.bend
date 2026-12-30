@@ -38,12 +38,6 @@ def Book.build.in(~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2,
   rt: R, n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
   Book.build.of(~R, ~fast, ~plain, ~status, rt, t, Bd.Known.of.with(n, ds, t, fd))
 
-def Book.build.with(~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
-  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
-  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
-  rt: R, n: Nat, +ds: List<&2, Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  Book.build.in(~R, ~fast, ~plain, ~status, rt, n, ds, Bd.Defs.of(ds), fd)
-
 def Book.build(~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
@@ -61,17 +55,6 @@ def Bytes.build.in(~O: Data, ~R: Data, ~own: O -> R,
       status(own(o), Nt.Status.memory())
     case True{}:
       Book.build.in(~R, ~fast, ~plain, ~status, own(o), n, ds, t, fd)
-
-def Bytes.build.with(~O: Data, ~R: Data, ~own: O -> R,
-  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
-  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
-  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
-  +o: O, few: Bool, n: Nat, +ds: List<&2, Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  match few:
-    case False{}:
-      status(own(o), Nt.Status.memory())
-    case True{}:
-      Book.build.with(~R, ~fast, ~plain, ~status, own(o), n, ds, fd)
 
 def Bytes.build.of(~O: Data, ~R: Data, ~own: O -> R,
   ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,

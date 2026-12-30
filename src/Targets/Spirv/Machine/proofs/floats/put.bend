@@ -77,13 +77,6 @@ def carry(n: Nat, +a: Nat, +f: Ne.Fits(1n+n, a), h: Dg.Eq(Q.halved(n, 1n+a), 2n)
 def le.not(+a: Nat, +b: Nat, -G: Type, +h: Li.Le(1n+b, a), g: Li.Le(a, b)) -> G:
   K.ff(G, (%Na.succ.not(b) : {_ == True{} : Bool}; K.le.trans(1n+b, a, b, h, g) : {False{} == True{} : Bool}))
 
-def one.le(b: Bool) -> Li.Le(Fi.One(b), 1n):
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def one.next(b: Bool, +n: Nat, +a: Nat) -> Li.Le(Q.halved(n, Nat.add(Fi.One(b), a)), 1n+Q.halved(n, a)):
   match b:
     case True{}:

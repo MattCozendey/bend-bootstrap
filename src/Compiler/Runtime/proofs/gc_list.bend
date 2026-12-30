@@ -32,21 +32,6 @@ def count.app(xs: Sp.Tree, +ys: Sp.Tree) -> {Sp.Tree.count(Tree.app(xs, ys)) == 
     case Sp.Tree.cell{_, _, _}:
       {==}
 
-# the words of the cells of two lists; xs is a list since words hold it
-def words.app(xs: Sp.Tree, +ys: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, h: Sp.Holds.list(xs, m, new, old, a)) ->
-  {Sp.Tree.words(Tree.app(xs, ys)) == Nat.add(Sp.Tree.words(xs), Sp.Tree.words(ys)) : Nat}:
-  match xs h:
-    case Sp.Tree.con{+x, +rest} Tuple{_, t}:
-      Equal.trans(Nat, Nat.add(Sp.Tree.words(x), Sp.Tree.words(Tree.app(rest, ys))), Nat.add(Sp.Tree.words(x), Nat.add(Sp.Tree.words(rest), Sp.Tree.words(ys))), Nat.add(Nat.add(Sp.Tree.words(x), Sp.Tree.words(rest)), Sp.Tree.words(ys)),
-        Equal.cong(Nat, Nat, n => Nat.add(Sp.Tree.words(x), n), Sp.Tree.words(Tree.app(rest, ys)), Nat.add(Sp.Tree.words(rest), Sp.Tree.words(ys)), words.app(rest, ys, m, new, old, 1n+a, t)),
-        Equal.sym(Nat, Nat.add(Nat.add(Sp.Tree.words(x), Sp.Tree.words(rest)), Sp.Tree.words(ys)), Nat.add(Sp.Tree.words(x), Nat.add(Sp.Tree.words(rest), Sp.Tree.words(ys))), K.add.assoc(Sp.Tree.words(x), Sp.Tree.words(rest), Sp.Tree.words(ys))))
-    case Sp.Tree.nil{} _:
-      {==}
-    case Sp.Tree.leaf{_} g:
-      match g:
-    case Sp.Tree.cell{_, _, _} g:
-      match g:
-
 # a list, and the next one past it
 def holds.app(xs: Sp.Tree, +ys: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, +b: Nat, +e: {Nat.add(Sp.Tree.count(xs), a) == b : Nat}, h: Sp.Holds.list(xs, m, new, old, a), g: Sp.Holds.list(ys, m, new, old, b)) ->
   Sp.Holds.list(Tree.app(xs, ys), m, new, old, a):

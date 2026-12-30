@@ -1,5 +1,4 @@
 import Base
-import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Book/impl.bend as Bk
 import ../../spec.bend as D
@@ -10,8 +9,6 @@ import ../impl.bend as C
 import ./solver_grow.bend as G
 import ./solver_work.bend as W
 import ./solver_stay.bend as St
-import ./run_clear.bend as Rc
-import ./solver_shelf.bend as Sf
 import ../shelf.bend as Sh
 import ../ones.bend as O
 import ./ones_kept.bend as Ok2
@@ -49,11 +46,6 @@ def grows_world(-t: V.Tried, -u: V.Tried, -i: D.Instance, g: G.Grows<t, u>, ew: 
   match g:
     case G.Grows{e, _, _, _, _, _}:
       Equal.trans(Ctx.Terms(), V.Tried.world(u), V.Tried.world(t), Given(i), e, ew)
-
-def shelf_book(t: V.Tried, +i: D.Instance, h: Sp.Tried.Ok(i, t), ew: World.Is(i, t)) -> {Sh.Shelf.defs(V.Tried.x(t)) == Sp.Stay.book(i) : Ctx.Defs()}:
-  match t h:
-    case V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances} Sp.Tried.Of{_, ex, _, _, _, _, _}:
-      Equal.trans(Ctx.Defs(), Sh.Shelf.defs(x), D.Instance.fill(i, world), Sp.Stay.book(i), Sf.defs(x, D.Instance.fill(i, world), ex), St.fill_given(i, V.Tried{world, x, parts, ones, fails, runs, glances}, ew))
 
 def shelf_for(t: V.Tried, +i: D.Instance, h: Sp.Tried.Ok(i, t), ew: World.Is(i, t)) -> Sp.Shelf.For<V.Tried.x(t), Sp.Stay.book(i)>:
   match t h:
@@ -122,17 +114,6 @@ def kept_grows(+book: Ctx.Defs(), +bs: Ctx.Name(), +j: V.Job, t: V.Tried) -> G.G
       +old = V.Part.s(V.Job.old(j))
       heard_grows(V.Heard.of(book, bs, 0n, Nil{}, True{}), j, world, x, parts, ones, V.Ones.kept(book, bs, old, ones), fails, runs, glances,
         ks => h => known_kept(ks, parts, book, bs, old, ones, h))
-
-# the asked defs of a run of the core that stays are defs of its book
-def kept_book_in(+asked: Ctx.Names(), t: V.Tried, +i: D.Instance, h: Sp.Tried.Ok(i, t), ew: World.Is(i, t)) ->
-  Bo.True(Th.Names.within(Sl.Defs.names(V.Kept.book(asked, V.Tried.x(t))), Sl.Defs.names(Sp.Stay.book(i)))):
-  match t h:
-    case V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances} Sp.Tried.Of{_, +ex, _, _, _, _, _}:
-      +ds = D.Instance.fill(i, world)
-      %Equal.sym(Ctx.Defs(), V.Kept.book(asked, x), D.Defs.keep(ds, asked), Sf.take(x, ds, ex, asked)) : Bo.True(Th.Names.within(Sl.Defs.names(_), Sl.Defs.names(Sp.Stay.book(i))))
-      +ef : {D.Instance.fill(i, world) == Sp.Stay.book(i) : Ctx.Defs()} = St.fill_given(i, V.Tried{world, x, parts, ones, fails, runs, glances}, ew)
-      %ef : Bo.True(Th.Names.within(Sl.Defs.names(D.Defs.keep(ds, asked)), Sl.Defs.names(_)))
-      Rc.names_in(ds, asked)
 
 # A run in the core that stays, which got the closed part of the book of the names ks, or in a new one. bs: its letters, one
 # for each asked def

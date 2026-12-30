@@ -16,9 +16,6 @@ import ./weight_place.bend as Pc
 import ./weight_low.bend as Lo
 import ./weight_spec.bend as Ws
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Constants
 # ---------
 

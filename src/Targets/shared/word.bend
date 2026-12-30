@@ -78,19 +78,8 @@ def Kind.label() -> U32:
 def Kind.hdr(n: Nat) -> U32:
   U32.or(15, U32.shln(U32.from_nat(n), 6n))
 
-# the kind of a flat array
-def Flat.kind(s: Nat, k: Nat) -> U32:
-  U32.or(16777216, U32.from_nat(Nt.Flat.code(s, k)))
-
-# the flag bits in the high half of a word
-def Flag.data() -> U32:
-  16
-
 def Flag.ptr() -> U32:
   32
-
-def Flag.unique() -> U32:
-  64
 
 # the flags of a pointer to a cell of n < 16 words, with Data bit d
 def Ptr.flags(d: Bool, n: Nat) -> U32:

@@ -36,9 +36,6 @@ import ./gc_olds.bend as Gw
 # Words 0 and 4 of the memory of arrays
 # -------------------------------------
 
-def adr.at(+x: Nat) -> {Some{Nt.Wd.adr{x}} == Some{Nt.Wd.adr{x}} : Maybe<&2, Nt.Wd>}:
-  {==}
-
 def is.zero(w: Nt.Wd) -> Bool:
   match w:
     case Nt.Wd.num{0n}:
@@ -141,10 +138,6 @@ def due(+f: Nt.Wd, +z: Nat, +some: Sp.Le(1n, z), +ds: List<&2, A.Blk>, +max: Nat
 def flat.eight(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, flat: A.Flat.is(f, ds, max)) -> Sp.Le(8n, A.Flat.end(f)):
   (_, (_, (_, (le, _)))) = flat
   K.le.trans(8n, A.Dir.end(ds), A.Flat.end(f), Am.end.low(ds), le)
-
-def flat.most(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, flat: A.Flat.is(f, ds, max)) -> Sp.Le(A.Dir.end(ds), Nat.mul(max, Nt.Page.words())):
-  (_, (_, (_, (le, (_, pm))))) = flat
-  K.le.trans(A.Dir.end(ds), A.Flat.end(f), Nat.mul(max, Nt.Page.words()), le, L.le.mul(Nt.Flat.pages(f), max, Nt.Page.words(), pm))
 
 # The law
 # -------

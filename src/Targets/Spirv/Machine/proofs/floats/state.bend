@@ -171,8 +171,3 @@ def after(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +r: U32, +e: R.End(), 
 
 # Setting one variable
 # --------------------
-
-def code.eq(-P: R.End() -> Data, +c1: Sh.Code, +c2: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers,
-  e: {c1 == c2 : Sh.Code}, h: P(R.Run(c1, 0, 0, vs, m))) -> P(R.Run(c2, 0, 0, vs, m)):
-  %e : P(R.Run(_, 0, 0, vs, m))
-  h

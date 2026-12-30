@@ -133,29 +133,5 @@ def back(u: U32) -> {U32.from_nat(U32.to_nat(u)) == u : U32}:
       %Equal.sym(U32, U32.from_nat(N.to(32n, x)), U32{N.from(32n, N.to(32n, x))}, N.u32.from(N.to(32n, x))) : {_ == U32{x} : U32}
       Equal.cong(Word(32n), U32, y => U32{y}, N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x))
 
-def fits.le(+a: Nat, +b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, f: {N.fits(32n, b) == True{} : Bool}) -> {N.fits(32n, a) == True{} : Bool}:
-  N.fits.le(32n, a, b, h, f)
-
-def fits.p(+a: Nat, f: {N.fits(32n, 1n+a) == True{} : Bool}) -> {N.fits(32n, a) == True{} : Bool}:
-  N.fits.le(32n, a, 1n+a, K.le.succ(a, a, K.le.refl(a)), f)
-
-def fits.a(+a: Nat, +b: Nat, f: {N.fits(32n, Nat.add(a, b)) == True{} : Bool}) -> {N.fits(32n, a) == True{} : Bool}:
-  N.fits.le(32n, a, Nat.add(a, b), K.le.add(a, b), f)
-
 def u32.eq.nat(+a: Nat, +b: Nat, +ha: {N.fits(32n, a) == True{} : Bool}, +hb: {N.fits(32n, b) == True{} : Bool}) -> {U32.is_eq(U.U(a), U.U(b)) == Nat.is_eq(a, b) : Bool}:
   Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), U32.cmp(U.U(a), U.U(b)), Nat.cmp(a, b), U.cmp(a, b, ha, hb))
-
-def cmp.lt.ne(c: Cmp, h: {Cmp.is_lt(c) == True{} : Bool}) -> {Cmp.is_eq(c) == False{} : Bool}:
-  match c:
-    case LT{}: {==}
-    case EQ{}: K.ff({True{} == False{} : Bool}, h)
-    case GT{}: {==}
-
-def cmp.gt.ne(c: Cmp, h: {Cmp.is_gt(c) == True{} : Bool}) -> {Cmp.is_eq(c) == False{} : Bool}:
-  match c:
-    case LT{}: {==}
-    case EQ{}: K.ff({True{} == False{} : Bool}, h)
-    case GT{}: {==}
-
-def u32.ne.of.gt(+a: U32, +b: U32, h: {U32.is_gt(a, b) == True{} : Bool}) -> {U32.is_eq(a, b) == False{} : Bool}:
-  cmp.gt.ne(U32.cmp(a, b), h)

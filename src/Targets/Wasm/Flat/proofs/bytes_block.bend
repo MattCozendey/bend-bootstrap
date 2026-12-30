@@ -31,9 +31,6 @@ import ./bytes_state.bend as Sa
 import ./bytes_ends.bend as Ed
 import ./bytes_load.bend as Ld
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
 

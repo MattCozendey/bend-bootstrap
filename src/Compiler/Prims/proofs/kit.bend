@@ -22,12 +22,6 @@ def both(-A: Data, -B: Data, -G: Type, p: P2(A, B), f: @+a: A -> @+b: B -> G) ->
 # Booleans
 # --------
 
-def is_t(b: Bool) -> Type:
-  Sk.is_t(b)
-
-def is_f(b: Bool) -> Type:
-  Sk.is_f(b)
-
 def ff(-G: Type, e: {False{} == True{} : Bool}) -> G:
   Sk.ff(G, e)
 
@@ -75,17 +69,9 @@ def inj2(-A: Data, +x: A, +y: A, h: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x =
 # Words and names
 # ---------------
 
-# words that compare equal are equal
-def word.eq(n: Nat, a: Word(n), b: Word(n), +h: {Cmp.is_eq(Word.cmp(n, a, b)) == True{} : Bool}) -> {a == b : Word(n)}:
-  Np.word.eq(n, a, b, h)
-
 # names that compare equal are equal
 def name.eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>, +h: {Sd.Name.is_eq(a, b) == True{} : Bool}) -> {a == b : List<&2, Word(8n)>}:
   Np.name.eq(a, b, h)
-
-# a word compares equal to itself
-def word.refl(n: Nat, a: Word(n)) -> {Word.cmp(n, a, a) == EQ{} : Cmp}:
-  Np.word.refl(n, a)
 
 # a name compares equal to itself
 def name.refl(a: List<&2, Word(8n)>) -> {Sd.Name.is_eq(a, a) == True{} : Bool}:

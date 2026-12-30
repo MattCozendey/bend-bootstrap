@@ -380,13 +380,6 @@ def same(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step, +bs: List<&2, Cd.Frame>) -> 
 # The states of a run on frames
 # -----------------------------
 
-def bool.no(b: Bool) -> Type:
-  match b:
-    case True{}:
-      Empty
-    case False{}:
-      Unit
-
 def wait.up(fs: List<&2, Cd.Frame>, -bs: List<&2, Cd.Frame>, h: K.True(Ks.Frames.wait(fs))) -> K.True(Ks.Frames.wait(Up(fs, bs))):
   match fs:
     case Nil{}:

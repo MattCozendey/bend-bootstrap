@@ -462,9 +462,6 @@ def at.nth(-p: Pm.Prim, a: At<p>) -> {nth(all(), Pm.Prim.id(p)) == p : Pm.Prim}:
       %en : {nth(all(), _) == p : Pm.Prim}
       e
 
-def flt.nth(f: Pm.Flt) -> {nth(all(), Pm.Prim.id(Pm.Prim.flt{f})) == Pm.Prim.flt{f} : Pm.Prim}:
-  at.nth(Pm.Prim.flt{f}, flt.at(f))
-
 def id.nth(p: Pm.Prim) -> {nth(all(), Pm.Prim.id(p)) == p : Pm.Prim}:
   at.nth(p, prim.at(p))
 
@@ -520,10 +517,6 @@ def nth.nat(ns: List<&2, Nat>, n: Nat) -> Nat:
       x
     case Con{_, rest} 1n+m:
       nth.nat(rest, m)
-
-# how deep the calls of the defs that p calls go
-def flt.depth(f: Pm.Flt) -> Nat:
-  nth.nat(depths(), Pm.Prim.id(Pm.Prim.flt{f}))
 
 def depth(p: Pm.Prim) -> Nat:
   nth.nat(depths(), Pm.Prim.id(p))

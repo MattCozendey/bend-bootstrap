@@ -25,12 +25,6 @@ import ./sim_meet.bend as Mt
 # The code
 # --------
 
-# the last word of ls, in any state
-def last.exp(s: Nt.State, +i: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, g: {Nt.Wds.get(ls, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(s, Nt.Exp.loc{i}, ls) == Some{w} : Maybe<&2, Nt.Wd>}:
-  match s:
-    case Nt.State{_, _, _, _, _}:
-      g
-
 def last.test(s: Nt.State, +i: Nat, +ls: List<&2, Nt.Wd>, g: {Nt.Wds.get(ls, i) == Some{Nt.Wd.none{}} : Maybe<&2, Nt.Wd>}) -> {Nt.State.test(s, Nt.Test.none{}, Nt.Exp.loc{i}, Sl.Exp.any(), ls) == Some{True{}} : Maybe<&2, Bool>}:
   match s:
     case Nt.State{_, _, _, _, _}:
