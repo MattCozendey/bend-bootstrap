@@ -7,6 +7,7 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Nt
 import ../calls.bend as Nc
@@ -22,19 +23,12 @@ def Under(hc: Nc.Holes(), +ha: Nc.Holes(), +hb: Nc.Holes()) -> Bool:
     case Con{+j, rest}:
       Bool.or(Nc.Holes.has(ha, j), Nc.Holes.has(hb, j)) && Under(rest, ha, hb)
 
-def or.false(a: Bool, -b: Bool, p: A.F(a), q: A.F(b)) -> A.F(Bool.or(a, b)):
-  match a:
-    case True{}:
-      K.ft(A.F(True{}), p)
-    case False{}:
-      q
-
 def same.has(b: Bool, +i: Nat, +j: Nat, -c: Bool, +ha: Nc.Holes(), +hb: Nc.Holes(), e: {Nat.is_eq(j, i) == b : Bool}, +t: A.T(Bool.or(Nc.Holes.has(ha, j), Nc.Holes.has(hb, j))), fa: A.F(Nc.Holes.has(ha, i)), fb: A.F(Nc.Holes.has(hb, i)), q: A.F(c)) ->
   A.F(Bool.or(b, c)):
   match b:
     case True{}:
       K.ft(A.F(True{}), Equal.trans(Bool, True{}, Bool.or(Nc.Holes.has(ha, i), Nc.Holes.has(hb, i)), False{},
-        Equal.sym(Bool, Bool.or(Nc.Holes.has(ha, i), Nc.Holes.has(hb, i)), True{}, (%K.eq.nat(j, i, e) : A.T(Bool.or(Nc.Holes.has(ha, _), Nc.Holes.has(hb, _))); t)), or.false(Nc.Holes.has(ha, i), Nc.Holes.has(hb, i), fa, fb)))
+        Equal.sym(Bool, Bool.or(Nc.Holes.has(ha, i), Nc.Holes.has(hb, i)), True{}, (%K.eq.nat(j, i, e) : A.T(Bool.or(Nc.Holes.has(ha, _), Nc.Holes.has(hb, _))); t)), Bo.or.f.i(Nc.Holes.has(ha, i), Nc.Holes.has(hb, i), fa, fb)))
     case False{}:
       q
 
@@ -101,34 +95,13 @@ def has.first(+n: Nat, +hs: Nc.Holes()) -> A.T(Nc.Holes.has(Con{n, hs}, n)):
   %Equal.sym(Bool, Nat.is_eq(n, n), True{}, K.eq.refl(n)) : A.T(Bool.or(_, Nc.Holes.has(hs, n)))
   {==}
 
-def or.i(a: Bool, -b: Bool, h: A.T(a)) -> A.T(Bool.or(a, b)):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      K.ff(A.T(Bool.or(False{}, b)), h)
-
-def or.j(a: Bool, -b: Bool, h: A.T(b)) -> A.T(Bool.or(a, b)):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 # What a code uses
 # ----------------
-
-def not.f(a: Bool, h: A.F(a)) -> A.T(Bool.not(a)):
-  match a:
-    case True{}:
-      K.ft(A.T(False{}), h)
-    case False{}:
-      {==}
 
 def atom.cover(a: Fl.Atom, +ha: Nc.Holes(), +hb: Nc.Holes(), +hc: Nc.Holes(), +u: A.T(Under(hc, ha, hb)), ta: A.T(Nc.Atom.is_there(a, ha)), tb: A.T(Nc.Atom.is_there(a, hb))) -> A.T(Nc.Atom.is_there(a, hc)):
   match a:
     case Fl.Atom.loc{+i}:
-      not.f(Nc.Holes.has(hc, i), under.at(hc, ha, hb, i, u, K.not.t(Nc.Holes.has(ha, i), ta), K.not.t(Nc.Holes.has(hb, i), tb)))
+      Bo.not.of_false(Nc.Holes.has(hc, i), under.at(hc, ha, hb, i, u, K.not.t(Nc.Holes.has(ha, i), ta), K.not.t(Nc.Holes.has(hb, i), tb)))
     case Fl.Atom.imm{_}:
       {==}
 
@@ -162,24 +135,14 @@ def op.cover(o: Fl.Op, +ha: Nc.Holes(), +hb: Nc.Holes(), +hc: Nc.Holes(), +u: A.
 # What the walk over a code says
 # ------------------------------
 
-def Calls(s: Nc.Reads) -> Bool:
-  match s:
-    case Nc.Reads{_, c, _}:
-      c
-
 # s uses no hole, and makes a call when t does
 def Sure(+s: Nc.Reads, +t: Nc.Reads) -> Data:
-  K.P2(A.T(Sc.There(s)), {Calls(s) == Calls(t) : Bool})
+  K.P2(A.T(Sc.There(s)), {Sc.Calls(s) == Sc.Calls(t) : Bool})
 
 def use.sure(-a: Bool, -c: Bool, -s: Nc.Reads, -t: Nc.Reads, -ws: Sc.Ws(), -us: Sc.Ws(), ta: A.T(a), tc: A.T(c), h: Sure(s, t)) -> Sure(Nc.Reads.use(c, s, ws), Nc.Reads.use(a, t, us)):
   %Equal.sym(Bool, a, True{}, ta) : Sure(Nc.Reads.use(c, s, ws), Nc.Reads.use(_, t, us))
   %Equal.sym(Bool, c, True{}, tc) : Sure(Nc.Reads.use(_, s, ws), t)
   h
-
-def hide.calls(b: Bool, s: Nc.Reads) -> {Calls(Nc.Reads.hide(b, s)) == Calls(s) : Bool}:
-  match s:
-    case Nc.Reads{_, _, _}:
-      {==}
 
 def hide.sure(s: Nc.Reads, t: Nc.Reads, h: Sure(s, t)) -> Sure(Nc.Reads.hide(True{}, s), Nc.Reads.hide(True{}, t)):
   match s t:
@@ -192,7 +155,7 @@ def op.sure(+o: Fl.Op, +n: Nat, +ha: Nc.Holes(), +hc: Nc.Holes(), ma: Nc.Holes()
   %Equal.sym(Bool, Nc.Op.is_there(o, hc), True{}, tc) : Sure(Nc.Reads.op(_, Nc.Op.holes.if(_, Nc.Op.is_cell(o), n, hc), mc, ws), Nc.Reads.hide(True{}, ma(ha)))
   hide.sure(mc(hc), ma(ha), h)
 
-def push.calls(s: Nc.Reads, -g: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), -ws: Sc.Ws()) -> A.T(Calls(Nc.Reads.push(g, as, hs, s, ws))):
+def push.calls(s: Nc.Reads, -g: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), -ws: Sc.Ws()) -> A.T(Sc.Calls(Nc.Reads.push(g, as, hs, s, ws))):
   match s:
     case Nc.Reads{True{}, True{}, _}:
       {==}
@@ -217,13 +180,10 @@ def push.on(s: Nc.Reads, -g: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), -ws
 def push.sure(+s: Nc.Reads, +t: Nc.Reads, -g: Nt.Fn, -as: List<&2, Fl.Atom>, -ha: Nc.Holes(), -hc: Nc.Holes(), -ws: Sc.Ws(), -us: Sc.Ws(), tc: A.T(Nc.Atoms.are_there(as, hc)), h: Sure(s, t)) ->
   Sure(Nc.Reads.push(g, as, hc, s, ws), Nc.Reads.push(g, as, ha, t, us)):
   (x, _) = h
-  (push.on(s, g, as, hc, ws, tc, x), Equal.trans(Bool, Calls(Nc.Reads.push(g, as, hc, s, ws)), True{}, Calls(Nc.Reads.push(g, as, ha, t, us)), push.calls(s, g, as, hc, ws),
-    Equal.sym(Bool, Calls(Nc.Reads.push(g, as, ha, t, us)), True{}, push.calls(t, g, as, ha, us))))
+  (push.on(s, g, as, hc, ws, tc, x), Equal.trans(Bool, Sc.Calls(Nc.Reads.push(g, as, hc, s, ws)), True{}, Sc.Calls(Nc.Reads.push(g, as, ha, t, us)), push.calls(s, g, as, hc, ws),
+    Equal.sym(Bool, Sc.Calls(Nc.Reads.push(g, as, ha, t, us)), True{}, push.calls(t, g, as, ha, us))))
 
-def W(s: Nc.Reads) -> Sc.Ws():
-  Nc.Reads.waits(s)
-
-def both.split(h: Sc.Ws() -> Nc.Reads, m: Nc.Reads, g: A.T(Sc.There(Nc.Reads.both(h, m)))) -> K.P2(A.T(Sc.There(m)), A.T(Sc.There(h(W(m))))):
+def both.split(h: Sc.Ws() -> Nc.Reads, m: Nc.Reads, g: A.T(Sc.There(Nc.Reads.both(h, m)))) -> K.P2(A.T(Sc.There(m)), A.T(Sc.There(h(Sc.W(m))))):
   match m:
     case Nc.Reads{+t, +c, +ws}:
       Sc.join.there(t, c, h(ws), g)
@@ -234,7 +194,7 @@ def join.sure(+a: Bool, +b: Bool, +c: Bool, +d: Bool, s: Nc.Reads, t: Nc.Reads, 
       (e, f) = g
       (K.and.i(a, x, p, e), K.cong2(Bool, Bool, Bool, i => j => Bool.or(i, j), c, d, y, w, q, f))
 
-def both.sure(h: Sc.Ws() -> Nc.Reads, h2: Sc.Ws() -> Nc.Reads, m: Nc.Reads, m2: Nc.Reads, g: Sure(m, m2), f: Sure(h(W(m)), h2(W(m2)))) -> Sure(Nc.Reads.both(h, m), Nc.Reads.both(h2, m2)):
+def both.sure(h: Sc.Ws() -> Nc.Reads, h2: Sc.Ws() -> Nc.Reads, m: Nc.Reads, m2: Nc.Reads, g: Sure(m, m2), f: Sure(h(Sc.W(m)), h2(Sc.W(m2)))) -> Sure(Nc.Reads.both(h, m), Nc.Reads.both(h2, m2)):
   match m m2:
     case Nc.Reads{+a, +c, +ws} Nc.Reads{+b, +d, +us}:
       (p, q) = g
@@ -248,19 +208,19 @@ def two.cover(+h: Fl.Code, +m: Fl.Code, +i: Nat, +n: Nat, +ha: Nc.Holes(), +hb: 
   +a: A.T(Sc.There(Nc.Reads.both(r => Nc.Code.scan(h, i, ha, r), Nc.Code.scan(m, n, ha, wa)))), +b: A.T(Sc.There(Nc.Reads.both(r => Nc.Code.scan(h, i, hb, r), Nc.Code.scan(m, n, hb, wb))))) ->
   Sure(Nc.Reads.both(r => Nc.Code.scan(h, i, hc, r), Nc.Code.scan(m, n, hc, wc)), Nc.Reads.both(r => Nc.Code.scan(h, i, ha, r), Nc.Code.scan(m, n, ha, wa))):
   both.sure(r => Nc.Code.scan(h, i, hc, r), r => Nc.Code.scan(h, i, ha, r), Nc.Code.scan(m, n, hc, wc), Nc.Code.scan(m, n, ha, wa),
-    fm(n, wa, wb, wc, K.p2.fst(A.T(Sc.There(Nc.Code.scan(m, n, ha, wa))), A.T(Sc.There(Nc.Code.scan(h, i, ha, W(Nc.Code.scan(m, n, ha, wa))))), both.split(r => Nc.Code.scan(h, i, ha, r), Nc.Code.scan(m, n, ha, wa), a)),
-      K.p2.fst(A.T(Sc.There(Nc.Code.scan(m, n, hb, wb))), A.T(Sc.There(Nc.Code.scan(h, i, hb, W(Nc.Code.scan(m, n, hb, wb))))), both.split(r => Nc.Code.scan(h, i, hb, r), Nc.Code.scan(m, n, hb, wb), b))),
-    fh(i, W(Nc.Code.scan(m, n, ha, wa)), W(Nc.Code.scan(m, n, hb, wb)), W(Nc.Code.scan(m, n, hc, wc)), K.p2.snd(A.T(Sc.There(Nc.Code.scan(m, n, ha, wa))), A.T(Sc.There(Nc.Code.scan(h, i, ha, W(Nc.Code.scan(m, n, ha, wa))))), both.split(r => Nc.Code.scan(h, i, ha, r), Nc.Code.scan(m, n, ha, wa), a)),
-      K.p2.snd(A.T(Sc.There(Nc.Code.scan(m, n, hb, wb))), A.T(Sc.There(Nc.Code.scan(h, i, hb, W(Nc.Code.scan(m, n, hb, wb))))), both.split(r => Nc.Code.scan(h, i, hb, r), Nc.Code.scan(m, n, hb, wb), b))))
+    fm(n, wa, wb, wc, K.p2.fst(A.T(Sc.There(Nc.Code.scan(m, n, ha, wa))), A.T(Sc.There(Nc.Code.scan(h, i, ha, Sc.W(Nc.Code.scan(m, n, ha, wa))))), both.split(r => Nc.Code.scan(h, i, ha, r), Nc.Code.scan(m, n, ha, wa), a)),
+      K.p2.fst(A.T(Sc.There(Nc.Code.scan(m, n, hb, wb))), A.T(Sc.There(Nc.Code.scan(h, i, hb, Sc.W(Nc.Code.scan(m, n, hb, wb))))), both.split(r => Nc.Code.scan(h, i, hb, r), Nc.Code.scan(m, n, hb, wb), b))),
+    fh(i, Sc.W(Nc.Code.scan(m, n, ha, wa)), Sc.W(Nc.Code.scan(m, n, hb, wb)), Sc.W(Nc.Code.scan(m, n, hc, wc)), K.p2.snd(A.T(Sc.There(Nc.Code.scan(m, n, ha, wa))), A.T(Sc.There(Nc.Code.scan(h, i, ha, Sc.W(Nc.Code.scan(m, n, ha, wa))))), both.split(r => Nc.Code.scan(h, i, ha, r), Nc.Code.scan(m, n, ha, wa), a)),
+      K.p2.snd(A.T(Sc.There(Nc.Code.scan(m, n, hb, wb))), A.T(Sc.There(Nc.Code.scan(h, i, hb, Sc.W(Nc.Code.scan(m, n, hb, wb))))), both.split(r => Nc.Code.scan(h, i, hb, r), Nc.Code.scan(m, n, hb, wb), b))))
 
 def arm.cover(+h: Fl.Code, +o: Fl.Code, +m: Fl.Code, +i: Nat, +n: Nat, +ha: Nc.Holes(), +hb: Nc.Holes(), +hc: Nc.Holes(), +wa: Sc.Ws(), +wb: Sc.Ws(), +wc: Sc.Ws(), fh: Good(h, ha, hb, hc), fo: Good(o, ha, hb, hc), fm: Good(m, ha, hb, hc),
   +a: A.T(Sc.There(Nc.Reads.both(r => Nc.Code.scan(h, i, ha, r), Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa))))), +b: A.T(Sc.There(Nc.Reads.both(r => Nc.Code.scan(h, i, hb, r), Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb)))))) ->
   Sure(Nc.Reads.both(r => Nc.Code.scan(h, i, hc, r), Nc.Reads.both(r => Nc.Code.scan(o, n, hc, r), Nc.Code.scan(m, n, hc, wc))), Nc.Reads.both(r => Nc.Code.scan(h, i, ha, r), Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)))):
   both.sure(r => Nc.Code.scan(h, i, hc, r), r => Nc.Code.scan(h, i, ha, r), Nc.Reads.both(r => Nc.Code.scan(o, n, hc, r), Nc.Code.scan(m, n, hc, wc)), Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)),
-    two.cover(o, m, n, n, ha, hb, hc, wa, wb, wc, fo, fm, K.p2.fst(A.T(Sc.There(Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)))), A.T(Sc.There(Nc.Code.scan(h, i, ha, W(Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)))))), both.split(r => Nc.Code.scan(h, i, ha, r), Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)), a)),
-      K.p2.fst(A.T(Sc.There(Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb)))), A.T(Sc.There(Nc.Code.scan(h, i, hb, W(Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb)))))), both.split(r => Nc.Code.scan(h, i, hb, r), Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb)), b))),
-    fh(i, W(Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa))), W(Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb))), W(Nc.Reads.both(r => Nc.Code.scan(o, n, hc, r), Nc.Code.scan(m, n, hc, wc))), K.p2.snd(A.T(Sc.There(Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)))), A.T(Sc.There(Nc.Code.scan(h, i, ha, W(Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)))))), both.split(r => Nc.Code.scan(h, i, ha, r), Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)), a)),
-      K.p2.snd(A.T(Sc.There(Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb)))), A.T(Sc.There(Nc.Code.scan(h, i, hb, W(Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb)))))), both.split(r => Nc.Code.scan(h, i, hb, r), Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb)), b))))
+    two.cover(o, m, n, n, ha, hb, hc, wa, wb, wc, fo, fm, K.p2.fst(A.T(Sc.There(Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)))), A.T(Sc.There(Nc.Code.scan(h, i, ha, Sc.W(Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)))))), both.split(r => Nc.Code.scan(h, i, ha, r), Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)), a)),
+      K.p2.fst(A.T(Sc.There(Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb)))), A.T(Sc.There(Nc.Code.scan(h, i, hb, Sc.W(Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb)))))), both.split(r => Nc.Code.scan(h, i, hb, r), Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb)), b))),
+    fh(i, Sc.W(Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa))), Sc.W(Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb))), Sc.W(Nc.Reads.both(r => Nc.Code.scan(o, n, hc, r), Nc.Code.scan(m, n, hc, wc))), K.p2.snd(A.T(Sc.There(Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)))), A.T(Sc.There(Nc.Code.scan(h, i, ha, Sc.W(Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)))))), both.split(r => Nc.Code.scan(h, i, ha, r), Nc.Reads.both(r => Nc.Code.scan(o, n, ha, r), Nc.Code.scan(m, n, ha, wa)), a)),
+      K.p2.snd(A.T(Sc.There(Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb)))), A.T(Sc.There(Nc.Code.scan(h, i, hb, Sc.W(Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb)))))), both.split(r => Nc.Code.scan(h, i, hb, r), Nc.Reads.both(r => Nc.Code.scan(o, n, hb, r), Nc.Code.scan(m, n, hb, wb)), b))))
 
 # a code that uses no hole of ha and none of hb uses none of hc
 def scan.cover(c: Fl.Code, +ha: Nc.Holes(), +hb: Nc.Holes(), +hc: Nc.Holes(), +u: A.T(Under(hc, ha, hb)), +n: Nat, +wa: Sc.Ws(), +wb: Sc.Ws(), +wc: Sc.Ws(), +pa: A.T(Sc.There(Nc.Code.scan(c, n, ha, wa))), +pb: A.T(Sc.There(Nc.Code.scan(c, n, hb, wb)))) ->

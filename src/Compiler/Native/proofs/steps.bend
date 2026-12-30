@@ -3,7 +3,9 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../Flow/impl.bend as Fl
+import ../../Select/proofs/sim_atoms.bend as Sm
 import ../impl.bend as Nt
 import ../calls.bend as Nc
 import ./alike.bend as A
@@ -63,7 +65,7 @@ def op.next(ba: Bool, bb: Bool, bc: Bool, cell: Bool, +n: Nat, +ha: Nc.Holes(), 
     case True{} False{} True{} False{}:
       K.none.some(Nc.Holes(), Next(Nc.Op.holes.if(True{}, False{}, n, hc), xa, xb), xb, pb)
     case True{} False{} False{} True{}:
-      (Con{n, hc}, ({==}, under.eq(Con{n, hc}, ha, Con{n, hb}, xa, xb, under.new(n, hc, ha, Con{n, hb}, Co.or.j(Nc.Holes.has(ha, n), Nc.Holes.has(Con{n, hb}, n), Co.has.first(n, hb)), Co.under.wide2(hc, ha, hb, n, u)), pa, pb)))
+      (Con{n, hc}, ({==}, under.eq(Con{n, hc}, ha, Con{n, hb}, xa, xb, under.new(n, hc, ha, Con{n, hb}, Bo.or.r(Nc.Holes.has(ha, n), Nc.Holes.has(Con{n, hb}, n), Co.has.first(n, hb)), Co.under.wide2(hc, ha, hb, n, u)), pa, pb)))
     case True{} False{} False{} False{}:
       K.none.some(Nc.Holes(), Next(Nc.Op.holes.if(False{}, False{}, n, hc), xa, xb), xb, pb)
     case False{} True{} True{} True{}:
@@ -71,7 +73,7 @@ def op.next(ba: Bool, bb: Bool, bc: Bool, cell: Bool, +n: Nat, +ha: Nc.Holes(), 
     case False{} True{} True{} False{}:
       K.none.some(Nc.Holes(), Next(Nc.Op.holes.if(True{}, False{}, n, hc), xa, xb), xa, pa)
     case False{} True{} False{} True{}:
-      (Con{n, hc}, ({==}, under.eq(Con{n, hc}, Con{n, ha}, hb, xa, xb, under.new(n, hc, Con{n, ha}, hb, Co.or.i(Nc.Holes.has(Con{n, ha}, n), Nc.Holes.has(hb, n), Co.has.first(n, ha)), Co.under.wide(hc, ha, hb, n, u)), pa, pb)))
+      (Con{n, hc}, ({==}, under.eq(Con{n, hc}, Con{n, ha}, hb, xa, xb, under.new(n, hc, Con{n, ha}, hb, Bo.or.l(Nc.Holes.has(Con{n, ha}, n), Nc.Holes.has(hb, n), Co.has.first(n, ha)), Co.under.wide(hc, ha, hb, n, u)), pa, pb)))
     case False{} True{} False{} False{}:
       K.none.some(Nc.Holes(), Next(Nc.Op.holes.if(False{}, False{}, n, hc), xa, xb), xa, pa)
     case False{} False{} True{} True{}:
@@ -79,7 +81,7 @@ def op.next(ba: Bool, bb: Bool, bc: Bool, cell: Bool, +n: Nat, +ha: Nc.Holes(), 
     case False{} False{} True{} False{}:
       K.none.some(Nc.Holes(), Next(Nc.Op.holes.if(True{}, False{}, n, hc), xa, xb), xa, pa)
     case False{} False{} False{} True{}:
-      (Con{n, hc}, ({==}, under.eq(Con{n, hc}, Con{n, ha}, Con{n, hb}, xa, xb, under.new(n, hc, Con{n, ha}, Con{n, hb}, Co.or.i(Nc.Holes.has(Con{n, ha}, n), Nc.Holes.has(Con{n, hb}, n), Co.has.first(n, ha)), Co.under.wide2(hc, Con{n, ha}, hb, n, Co.under.wide(hc, ha, hb, n, u))), pa, pb)))
+      (Con{n, hc}, ({==}, under.eq(Con{n, hc}, Con{n, ha}, Con{n, hb}, xa, xb, under.new(n, hc, Con{n, ha}, Con{n, hb}, Bo.or.l(Nc.Holes.has(Con{n, ha}, n), Nc.Holes.has(Con{n, hb}, n), Co.has.first(n, ha)), Co.under.wide2(hc, Con{n, ha}, hb, n, Co.under.wide(hc, ha, hb, n, u))), pa, pb)))
     case False{} False{} False{} False{}:
       K.none.some(Nc.Holes(), Next(Nc.Op.holes.if(False{}, False{}, n, hc), xa, xb), xa, pa)
 
@@ -508,19 +510,12 @@ def at(k: Nat, +bs: List<&2, Fl.Block>, s: Fl.Step, +hs: Nc.Holes(), +b: Nc.Besi
     case 1n+(+m) Fl.Step.wrong{}:
       K.none.some(Nc.Beside, At(Fl.State.run(1n+m, bs, Fl.Step.wrong{}), b), b, f)
 
-def Runs(s: Fl.Step) -> Bool:
-  match s:
-    case Fl.Step.next{_}:
-      True{}
-    case _:
-      False{}
-
 # after one step more the machine still runs
 def at.runs(-G: Type, s: Fl.Step, +bs: List<&2, Fl.Block>, b: Nc.Beside, h: At(s, b), w: {Fl.State.run(1n, bs, s) == Fl.Step.wrong{} : Fl.Step}) -> G:
   match s b:
     case Fl.Step.next{Fl.State{Fl.Code.push{+g, +as, +d}, +e, +js}} Nc.Beside{+c, +u, +hs, Fl.Frame{+f, +vs}, +gs, +js2}:
       (_, (_, (_, (v, _)))) = h
-      K.ft(G, Equal.cong(Fl.Step, Bool, x => Runs(x), Fl.Step.next{Fl.State{d, e, Con{Fl.Frame{g, vs}, js}}}, Fl.Step.wrong{},
+      K.ft(G, Equal.cong(Fl.Step, Bool, x => Wa.Runs(x), Fl.Step.next{Fl.State{d, e, Con{Fl.Frame{g, vs}, js}}}, Fl.Step.wrong{},
         (%v : {Fl.Step.with(_, xs => Fl.Step.next{Fl.State{d, e, Con{Fl.Frame{g, xs}, js}}}) == Fl.Step.wrong{} : Fl.Step}; w)))
     case Fl.Step.next{Fl.State{Fl.Code.op{_, _}, _, _}} Nc.Beside{_, _, _, Fl.Frame{_, _}, _, _}:
       K.ff(G, h)
@@ -660,33 +655,6 @@ def Fit(b: Nc.Beside) -> Data:
     case Nc.Beside{_, _, _, Fl.Frame{_, +vs}, +gs, _}:
       K.P2(A.T(Nc.Holes.has(gs, 0n)), A.T(Range(gs, Fl.Val.length(vs))))
 
-def Atoms.count(as: List<&2, Fl.Atom>) -> Nat:
-  match as:
-    case Nil{}:
-      0n
-    case Con{_, rest}:
-      1n+Atoms.count(rest)
-
-def count.con(a: A.MV(), b: A.MV(), +n: Nat, +vs: Fl.Val, h: {Fl.Atom.vals.con(a, b) == Some{vs} : A.MV()}, ih: @+ws: Fl.Val -> {b == Some{ws} : A.MV()} -> {Fl.Val.length(ws) == n : Nat}) -> {Fl.Val.length(vs) == 1n+n : Nat}:
-  match a b:
-    case Some{+x} Some{+xs}:
-      %K.some.inj(Fl.Val, Fl.Val.con{x, xs}, vs, h) : {Fl.Val.length(_) == 1n+n : Nat}
-      Equal.cong(Nat, Nat, i => 1n+i, Fl.Val.length(xs), n, ih(xs, {==}))
-    case Some{_} None{}:
-      K.none.some(Fl.Val, {Fl.Val.length(vs) == 1n+n : Nat}, vs, h)
-    case None{} Some{_}:
-      K.none.some(Fl.Val, {Fl.Val.length(vs) == 1n+n : Nat}, vs, h)
-    case None{} None{}:
-      K.none.some(Fl.Val, {Fl.Val.length(vs) == 1n+n : Nat}, vs, h)
-
-def vals.count(as: List<&2, Fl.Atom>, +e: Fl.Val, +vs: Fl.Val, h: {Fl.Atom.vals(e, as) == Some{vs} : A.MV()}) -> {Fl.Val.length(vs) == Atoms.count(as) : Nat}:
-  match as:
-    case Nil{}:
-      %K.some.inj(Fl.Val, Fl.Val.nil{}, vs, h) : {Fl.Val.length(_) == 0n : Nat}
-      {==}
-    case Con{+a, +rest}:
-      count.con(Fl.Atom.val(e, a), Fl.Atom.vals(e, rest), Atoms.count(rest), vs, h, +ws => g => vals.count(rest, e, ws, g))
-
 def range.add(b: Bool, +j: Nat, +hs: Nc.Holes(), +n: Nat, l: A.T(Nat.is_le(j, n)), r: A.T(Range(hs, n))) -> A.T(Range(Nc.Holes.add(b, j, hs), n)):
   match b:
     case True{}:
@@ -694,25 +662,25 @@ def range.add(b: Bool, +j: Nat, +hs: Nc.Holes(), +n: Nat, l: A.T(Nat.is_le(j, n)
     case False{}:
       K.and.i(Nat.is_le(j, n), Range(hs, n), l, r)
 
-def kept.range(as: List<&2, Fl.Atom>, +i: Nat, +hs: Nc.Holes()) -> A.T(Range(Nc.Holes.kept(as, 1n+i, hs), Nat.add(i, Atoms.count(as)))):
+def kept.range(as: List<&2, Fl.Atom>, +i: Nat, +hs: Nc.Holes()) -> A.T(Range(Nc.Holes.kept(as, 1n+i, hs), Nat.add(i, List.length(&2, Fl.Atom, as)))):
   match as:
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      +n = Atoms.count(rest)
+      +n = List.length(&2, Fl.Atom, rest)
       %Equal.sym(Nat, Nat.add(i, 1n+n), 1n+Nat.add(i, n), K.add.succ(i, n)) : A.T(Range(Nc.Holes.add(Nc.Atom.is_there(a, hs), 1n+i, Nc.Holes.kept(rest, 2n+i, hs)), _))
       range.add(Nc.Atom.is_there(a, hs), 1n+i, Nc.Holes.kept(rest, 2n+i, hs), 1n+Nat.add(i, n), K.le.both(i, Nat.add(i, n), K.le.add(i, n)), kept.range(rest, 1n+i, hs))
 
-def frame.range(+as: List<&2, Fl.Atom>, +hs: Nc.Holes(), +n: Nat, e: {n == Atoms.count(as) : Nat}) -> A.T(Range(Nc.Holes.frame(as, hs), n)):
-  %Equal.sym(Nat, n, Atoms.count(as), e) : A.T(Range(Nc.Holes.frame(as, hs), _))
-  K.and.i(Nat.is_le(0n, Atoms.count(as)), Range(Nc.Holes.kept(as, 1n, hs), Atoms.count(as)), K.le.of_zero(Atoms.count(as)), kept.range(as, 0n, hs))
+def frame.range(+as: List<&2, Fl.Atom>, +hs: Nc.Holes(), +n: Nat, e: {n == List.length(&2, Fl.Atom, as) : Nat}) -> A.T(Range(Nc.Holes.frame(as, hs), n)):
+  %Equal.sym(Nat, n, List.length(&2, Fl.Atom, as), e) : A.T(Range(Nc.Holes.frame(as, hs), _))
+  K.and.i(Nat.is_le(0n, List.length(&2, Fl.Atom, as)), Range(Nc.Holes.kept(as, 1n, hs), List.length(&2, Fl.Atom, as)), K.le.of_zero(List.length(&2, Fl.Atom, as)), kept.range(as, 0n, hs))
 
 def at.fit(s: Fl.Step, b: Nc.Beside, h: At(s, b)) -> Fit(b):
   match s b:
     case Fl.Step.next{Fl.State{Fl.Code.push{+g, +as, +d}, +e, +js}} Nc.Beside{+c, +u, +hs, Fl.Frame{+f, +vs}, +gs, +js2}:
       (_, (_, (_, (v, (q, _))))) = h
       %Equal.sym(Nc.Holes(), gs, Nc.Holes.frame(as, hs), q) : K.P2(A.T(Nc.Holes.has(_, 0n)), A.T(Range(_, Fl.Val.length(vs))))
-      ({==}, frame.range(as, hs, Fl.Val.length(vs), vals.count(as, e, vs, v)))
+      ({==}, frame.range(as, hs, Fl.Val.length(vs), Sm.vals.length(as, e, vs, v)))
     case Fl.Step.next{Fl.State{Fl.Code.op{_, _}, _, _}} Nc.Beside{+c, +u, +hs, Fl.Frame{+f, +vs}, +gs, +js2}:
       K.ff(Fit(Nc.Beside{c, u, hs, Fl.Frame{f, vs}, gs, js2}), h)
     case Fl.Step.next{Fl.State{Fl.Code.open{_, _}, _, _}} Nc.Beside{+c, +u, +hs, Fl.Frame{+f, +vs}, +gs, +js2}:

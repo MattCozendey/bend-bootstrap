@@ -173,13 +173,6 @@ def Frames(s: Fl.Step) -> Ac.Fs():
     case _:
       Nil{}
 
-def Runs(s: Fl.Step) -> Bool:
-  match s:
-    case Fl.Step.next{_}:
-      True{}
-    case _:
-      False{}
-
 # frames with something on top are more
 def not.less(-G: Type, +js: Ac.Fs(), +g: Fl.Frame, +fs: Ac.Fs(), h: {Wa.On(js, Con{g, fs}) == fs : Ac.Fs()}) -> G:
   +n = K.len(Fl.Frame, fs)
@@ -192,7 +185,7 @@ def start.leaves(ok: Bool, -G: Type, +c: Fl.Code, +vs: Fl.Val, +fs: Ac.Fs(), +js
     case True{}:
       not.less(G, js, g, fs, Equal.cong(Fl.Step, Ac.Fs(), s => Frames(s), Wa.St(c1, e1, Wa.On(js, Con{g, fs})), Wa.St(c, vs, fs), h))
     case False{}:
-      K.ft(G, Equal.cong(Fl.Step, Bool, s => Runs(s), Wa.St(c1, e1, Wa.On(js, Con{g, fs})), Fl.Step.wrong{}, h))
+      K.ft(G, Equal.cong(Fl.Step, Bool, s => Wa.Runs(s), Wa.St(c1, e1, Wa.On(js, Con{g, fs})), Fl.Step.wrong{}, h))
 
 # after a value came back to g, g does not wait any more
 def ret.leaves(b: Maybe<&2, Fl.Block>, -G: Type, +w: Fl.Way, +vs: Fl.Val, +fs: Ac.Fs(), +js: Ac.Fs(), +g: Fl.Frame, +c1: Fl.Code, +e1: Fl.Val, h: {Wa.St(c1, e1, Wa.On(js, Con{g, fs})) == Fl.Step.enter(b, w, vs, fs) : Fl.Step}) -> G:
@@ -200,7 +193,7 @@ def ret.leaves(b: Maybe<&2, Fl.Block>, -G: Type, +w: Fl.Way, +vs: Fl.Val, +fs: A
     case Some{Fl.Block{_, +w2, +n, +c}}:
       start.leaves(Fl.Way.is_eq(w2, w) && Nat.is_eq(n, Fl.Val.length(vs)), G, c, vs, fs, js, g, c1, e1, h)
     case None{}:
-      K.ft(G, Equal.cong(Fl.Step, Bool, s => Runs(s), Wa.St(c1, e1, Wa.On(js, Con{g, fs})), Fl.Step.wrong{}, h))
+      K.ft(G, Equal.cong(Fl.Step, Bool, s => Wa.Runs(s), Wa.St(c1, e1, Wa.On(js, Con{g, fs})), Fl.Step.wrong{}, h))
 
 def more.not(-G: Type, +bs: List<&2, Fl.Block>, +s: Fl.Step, +y: Fl.Val, g: Fl.Frame, +fs: Ac.Fs(), w: Nc.Stage.holds(Nc.Stage.more{}, bs, Con{g, fs}, s), h: {s == Fl.Step.ret(bs, y, Con{g, fs}) : Fl.Step}) -> G:
   match g:

@@ -29,47 +29,39 @@ def Nth(ws: Sc.Ws(), i: Nat) -> Maybe<&2, Nc.Rejoin>:
 def Listed(+r: Nc.Rejoin, +ws: Sc.Ws()) -> Data:
   A.Ex(Nat, i => {Nth(ws, i) == Some{r} : Maybe<&2, Nc.Rejoin>})
 
-def W(s: Nc.Reads) -> Sc.Ws():
-  Nc.Reads.waits(s)
-
-def Calls(s: Nc.Reads) -> Bool:
-  match s:
-    case Nc.Reads{_, c, _}:
-      c
-
 # What the frames found before change
 # -----------------------------------
 
-def hide.waits(b: Bool, s: Nc.Reads) -> {W(Nc.Reads.hide(b, s)) == W(s) : Sc.Ws()}:
+def hide.waits(b: Bool, s: Nc.Reads) -> {Sc.W(Nc.Reads.hide(b, s)) == Sc.W(s) : Sc.Ws()}:
   match s:
     case Nc.Reads{_, _, _}:
       {==}
 
-def join.waits(-t: Bool, -c: Bool, s: Nc.Reads) -> {W(Nc.Reads.join(t, c, s)) == W(s) : Sc.Ws()}:
+def join.waits(-t: Bool, -c: Bool, s: Nc.Reads) -> {Sc.W(Nc.Reads.join(t, c, s)) == Sc.W(s) : Sc.Ws()}:
   match s:
     case Nc.Reads{_, _, _}:
       {==}
 
-def both.waits(h: Sc.Ws() -> Nc.Reads, m: Nc.Reads) -> {W(Nc.Reads.both(h, m)) == W(h(W(m))) : Sc.Ws()}:
+def both.waits(h: Sc.Ws() -> Nc.Reads, m: Nc.Reads) -> {Sc.W(Nc.Reads.both(h, m)) == Sc.W(h(Sc.W(m))) : Sc.Ws()}:
   match m:
     case Nc.Reads{t, c, +ws}:
       join.waits(t, c, h(ws))
 
-def both.listed(-h: Sc.Ws() -> Nc.Reads, -m: Nc.Reads, -r: Nc.Rejoin, e: {W(Nc.Reads.both(h, m)) == W(h(W(m))) : Sc.Ws()}, g: Listed(r, W(h(W(m))))) -> Listed(r, W(Nc.Reads.both(h, m))):
-  %Equal.sym(Sc.Ws(), W(Nc.Reads.both(h, m)), W(h(W(m))), e) : Listed(r, _)
+def both.listed(-h: Sc.Ws() -> Nc.Reads, -m: Nc.Reads, -r: Nc.Rejoin, e: {Sc.W(Nc.Reads.both(h, m)) == Sc.W(h(Sc.W(m))) : Sc.Ws()}, g: Listed(r, Sc.W(h(Sc.W(m))))) -> Listed(r, Sc.W(Nc.Reads.both(h, m))):
+  %Equal.sym(Sc.Ws(), Sc.W(Nc.Reads.both(h, m)), Sc.W(h(Sc.W(m))), e) : Listed(r, _)
   g
 
-def use.keeps(b: Bool, -s: Nc.Reads, -ws: Sc.Ws(), -r: Nc.Rejoin, l: Listed(r, ws), g: Listed(r, W(s))) -> Listed(r, W(Nc.Reads.use(b, s, ws))):
+def use.keeps(b: Bool, -s: Nc.Reads, -ws: Sc.Ws(), -r: Nc.Rejoin, l: Listed(r, ws), g: Listed(r, Sc.W(s))) -> Listed(r, Sc.W(Nc.Reads.use(b, s, ws))):
   match b:
     case True{}:
       g
     case False{}:
       l
 
-def op.keeps(+b: Bool, hs: Maybe<&2, Nc.Holes()>, more: Nc.Holes() -> Nc.Reads, -ws: Sc.Ws(), -r: Nc.Rejoin, l: Listed(r, ws), g: @+k: Nc.Holes() -> Listed(r, W(more(k)))) -> Listed(r, W(Nc.Reads.op(b, hs, more, ws))):
+def op.keeps(+b: Bool, hs: Maybe<&2, Nc.Holes()>, more: Nc.Holes() -> Nc.Reads, -ws: Sc.Ws(), -r: Nc.Rejoin, l: Listed(r, ws), g: @+k: Nc.Holes() -> Listed(r, Sc.W(more(k)))) -> Listed(r, Sc.W(Nc.Reads.op(b, hs, more, ws))):
   match hs:
     case Some{+k}:
-      %Equal.sym(Sc.Ws(), W(Nc.Reads.hide(b, more(k))), W(more(k)), hide.waits(b, more(k))) : Listed(r, _)
+      %Equal.sym(Sc.Ws(), Sc.W(Nc.Reads.hide(b, more(k))), Sc.W(more(k)), hide.waits(b, more(k))) : Listed(r, _)
       g(k)
     case None{}:
       l
@@ -78,7 +70,7 @@ def con.keeps(-x: Nc.Rejoin, -ws: Sc.Ws(), -r: Nc.Rejoin, l: Listed(r, ws)) -> L
   (+i, e) = l
   (1n+i, e)
 
-def push.keeps(s: Nc.Reads, -g: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), -ws: Sc.Ws(), -r: Nc.Rejoin, l: Listed(r, ws), h: Listed(r, W(s))) -> Listed(r, W(Nc.Reads.push(g, as, hs, s, ws))):
+def push.keeps(s: Nc.Reads, -g: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), -ws: Sc.Ws(), -r: Nc.Rejoin, l: Listed(r, ws), h: Listed(r, Sc.W(s))) -> Listed(r, Sc.W(Nc.Reads.push(g, as, hs, s, ws))):
   match s:
     case Nc.Reads{True{}, True{}, _}:
       con.keeps(Nc.Rejoin{g, Nc.Holes.frame(as, hs)}, ws, r, l)
@@ -90,7 +82,7 @@ def push.keeps(s: Nc.Reads, -g: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), 
       h
 
 # a frame found before stays in the list
-def scan.keeps(c: Fl.Code, +n: Nat, +hs: Nc.Holes(), +ws: Sc.Ws(), +r: Nc.Rejoin, +l: Listed(r, ws)) -> Listed(r, W(Nc.Code.scan(c, n, hs, ws))):
+def scan.keeps(c: Fl.Code, +n: Nat, +hs: Nc.Holes(), +ws: Sc.Ws(), +r: Nc.Rejoin, +l: Listed(r, ws)) -> Listed(r, Sc.W(Nc.Code.scan(c, n, hs, ws))):
   match c:
     case Fl.Code.op{+o, +d}:
       op.keeps(Nc.Op.is_there(o, hs), Nc.Op.holes(o, n, hs), k => Nc.Code.scan(d, 1n+n, k, ws), ws, r, l, +k => scan.keeps(d, 1n+n, k, ws, r, l))
@@ -109,23 +101,23 @@ def scan.keeps(c: Fl.Code, +n: Nat, +hs: Nc.Holes(), +ws: Sc.Ws(), +r: Nc.Rejoin
     case Fl.Code.rfl{+a, +d}:
       use.keeps(Nc.Atom.is_there(a, hs), Nc.Code.scan(d, n, hs, ws), ws, r, l, scan.keeps(d, n, hs, ws, r, l))
     case Fl.Code.mat{+a, _, +h, +m}:
-      use.keeps(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
+      use.keeps(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
     case Fl.Code.norm{+a, +d}:
       use.keeps(Nc.Atom.is_there(a, hs), Nc.Code.scan(d, 1n+n, hs, ws), ws, r, l, scan.keeps(d, 1n+n, hs, ws, r, l))
     case Fl.Code.arm{+a, _, +w, +h, +o, +m}:
-      use.keeps(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), ws, r, l, both.listed(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), r, both.waits(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), scan.keeps(h, Nat.add(w, n), hs, W(Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), r, both.listed(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(o, n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))))
+      use.keeps(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), ws, r, l, both.listed(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), r, both.waits(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), scan.keeps(h, Nat.add(w, n), hs, Sc.W(Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), r, both.listed(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(o, n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))))
     case Fl.Code.more{+a, +h, +m}:
-      use.keeps(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
+      use.keeps(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
     case Fl.Code.num{_, +a, +h, +m}:
-      use.keeps(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
+      use.keeps(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
     case Fl.Code.test{_, +a, +b, +h, +m}:
-      use.keeps(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(b, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
+      use.keeps(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(b, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
     case Fl.Code.len{+a, +h, +m}:
-      use.keeps(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, 1n+n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
+      use.keeps(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, 1n+n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
     case Fl.Code.at{+a, +k, +i, +h, +m}:
-      use.keeps(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, 1n+n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
+      use.keeps(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, 1n+n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
     case Fl.Code.put{+a, +k, +i, +x, +h, +m}:
-      use.keeps(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs) && Nc.Atom.is_there(x, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, 1n+n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
+      use.keeps(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs) && Nc.Atom.is_there(x, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, l, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, 1n+n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, scan.keeps(m, n, hs, ws, r, l))))
     case Fl.Code.ret{_}:
       l
     case Fl.Code.eval{_}:
@@ -143,7 +135,7 @@ def scan.keeps(c: Fl.Code, +n: Nat, +hs: Nc.Holes(), +ws: Sc.Ws(), +r: Nc.Rejoin
 
 # whether a code is a B does not depend on the frames found before
 def Flags(+s: Nc.Reads, +t: Nc.Reads) -> Data:
-  K.P2({Sc.There(s) == Sc.There(t) : Bool}, {Calls(s) == Calls(t) : Bool})
+  K.P2({Sc.There(s) == Sc.There(t) : Bool}, {Sc.Calls(s) == Sc.Calls(t) : Bool})
 
 def use.flags(b: Bool, -s: Nc.Reads, -t: Nc.Reads, -ws: Sc.Ws(), -us: Sc.Ws(), g: Flags(s, t)) -> Flags(Nc.Reads.use(b, s, ws), Nc.Reads.use(b, t, us)):
   match b:
@@ -288,123 +280,123 @@ def beside.flags(s: Nc.Reads, t: Nc.Reads, g: Flags(s, t)) -> {Nc.Reads.is_besid
 def There(+r: Nc.Rejoin, +hs: Nc.Holes(), +n: Nat, x: Ac.Kid) -> Type:
   match x:
     case Ac.Kid{+c, +k}:
-      @+ws: Sc.Ws() -> Listed(r, W(Nc.Code.scan(c, Nat.add(k, n), hs, ws)))
+      @+ws: Sc.Ws() -> Listed(r, Sc.W(Nc.Code.scan(c, Nat.add(k, n), hs, ws)))
 
 def kid.move(+x: Ac.Kid, +y: Ac.Kid, +r: Nc.Rejoin, +hs: Nc.Holes(), +n: Nat, e: {Some{x} == Some{y} : Maybe<&2, Ac.Kid>}, ih: There(r, hs, n, y)) -> There(r, hs, n, x):
   %Equal.sym(Ac.Kid, x, y, K.some.inj(Ac.Kid, x, y, e)) : There(r, hs, n, _)
   ih
 
-def use.on(-b: Bool, -s: Nc.Reads, -ws: Sc.Ws(), -r: Nc.Rejoin, t: A.T(b), g: Listed(r, W(s))) -> Listed(r, W(Nc.Reads.use(b, s, ws))):
-  %Equal.sym(Bool, b, True{}, t) : Listed(r, W(Nc.Reads.use(_, s, ws)))
+def use.on(-b: Bool, -s: Nc.Reads, -ws: Sc.Ws(), -r: Nc.Rejoin, t: A.T(b), g: Listed(r, Sc.W(s))) -> Listed(r, Sc.W(Nc.Reads.use(b, s, ws))):
+  %Equal.sym(Bool, b, True{}, t) : Listed(r, Sc.W(Nc.Reads.use(_, s, ws)))
   g
 
-def op.on(+o: Fl.Op, +n: Nat, +hs: Nc.Holes(), more: Nc.Holes() -> Nc.Reads, -ws: Sc.Ws(), -r: Nc.Rejoin, t: A.T(Nc.Op.is_there(o, hs)), g: Listed(r, W(more(hs)))) -> Listed(r, W(Nc.Reads.op(Nc.Op.is_there(o, hs), Nc.Op.holes(o, n, hs), more, ws))):
-  %Equal.sym(Bool, Nc.Op.is_there(o, hs), True{}, t) : Listed(r, W(Nc.Reads.op(_, Nc.Op.holes.if(_, Nc.Op.is_cell(o), n, hs), more, ws)))
-  %Equal.sym(Sc.Ws(), W(Nc.Reads.hide(True{}, more(hs))), W(more(hs)), hide.waits(True{}, more(hs))) : Listed(r, _)
+def op.on(+o: Fl.Op, +n: Nat, +hs: Nc.Holes(), more: Nc.Holes() -> Nc.Reads, -ws: Sc.Ws(), -r: Nc.Rejoin, t: A.T(Nc.Op.is_there(o, hs)), g: Listed(r, Sc.W(more(hs)))) -> Listed(r, Sc.W(Nc.Reads.op(Nc.Op.is_there(o, hs), Nc.Op.holes(o, n, hs), more, ws))):
+  %Equal.sym(Bool, Nc.Op.is_there(o, hs), True{}, t) : Listed(r, Sc.W(Nc.Reads.op(_, Nc.Op.holes.if(_, Nc.Op.is_cell(o), n, hs), more, ws)))
+  %Equal.sym(Sc.Ws(), Sc.W(Nc.Reads.hide(True{}, more(hs))), Sc.W(more(hs)), hide.waits(True{}, more(hs))) : Listed(r, _)
   g
 
 # c goes on with y: what is listed for y is listed for c
 def kid.lists(c: Fl.Code, i: Nat, +y: Ac.Kid, +n: Nat, +hs: Nc.Holes(), +ws: Sc.Ws(), +r: Nc.Rejoin, +t: A.T(Ac.Head(c, hs)), e: {Ac.Kid.at(c, i) == Some{y} : Maybe<&2, Ac.Kid>}, ih: There(r, hs, n, y)) ->
-  Listed(r, W(Nc.Code.scan(c, n, hs, ws))):
+  Listed(r, Sc.W(Nc.Code.scan(c, n, hs, ws))):
   match c i:
     case Fl.Code.op{+o, +d} 0n:
       op.on(o, n, hs, k => Nc.Code.scan(d, 1n+n, k, ws), ws, r, t, kid.move(Ac.Kid{d, 1n}, y, r, hs, n, e, ih)(ws))
     case Fl.Code.op{+o, +d} 1n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.op{o, d}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.op{o, d}, n, hs, ws))), y, e)
     case Fl.Code.push{+f, +as, +d} _:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.push{f, as, d}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.push{f, as, d}, n, hs, ws))), y, e)
     case Fl.Code.open{+a, +d} 0n:
       use.on(Nc.Atom.is_there(a, hs), Nc.Code.scan(d, 2n+n, hs, ws), ws, r, t, kid.move(Ac.Kid{d, 2n}, y, r, hs, n, e, ih)(ws))
     case Fl.Code.open{+a, +d} 1n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.open{a, d}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.open{a, d}, n, hs, ws))), y, e)
     case Fl.Code.split{+z, +a, +d} 0n:
       use.on(Nc.Atom.is_there(a, hs), Nc.Code.scan(d, 2n+n, hs, ws), ws, r, t, kid.move(Ac.Kid{d, 2n}, y, r, hs, n, e, ih)(ws))
     case Fl.Code.split{+z, +a, +d} 1n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.split{z, a, d}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.split{z, a, d}, n, hs, ws))), y, e)
     case Fl.Code.unpair{+a, +d} 0n:
       use.on(Nc.Atom.is_there(a, hs), Nc.Code.scan(d, 3n+n, hs, ws), ws, r, t, kid.move(Ac.Kid{d, 3n}, y, r, hs, n, e, ih)(ws))
     case Fl.Code.unpair{+a, +d} 1n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.unpair{a, d}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.unpair{a, d}, n, hs, ws))), y, e)
     case Fl.Code.pair{+z, +a, +d} 0n:
       use.on(Nc.Atom.is_there(a, hs), Nc.Code.scan(d, 2n+n, hs, ws), ws, r, t, kid.move(Ac.Kid{d, 2n}, y, r, hs, n, e, ih)(ws))
     case Fl.Code.pair{+z, +a, +d} 1n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.pair{z, a, d}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.pair{z, a, d}, n, hs, ws))), y, e)
     case Fl.Code.data{+a, +d} 0n:
       use.on(Nc.Atom.is_there(a, hs), Nc.Code.scan(d, n, hs, ws), ws, r, t, kid.move(Ac.Kid{d, 0n}, y, r, hs, n, e, ih)(ws))
     case Fl.Code.data{+a, +d} 1n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.data{a, d}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.data{a, d}, n, hs, ws))), y, e)
     case Fl.Code.rfl{+a, +d} 0n:
       use.on(Nc.Atom.is_there(a, hs), Nc.Code.scan(d, n, hs, ws), ws, r, t, kid.move(Ac.Kid{d, 0n}, y, r, hs, n, e, ih)(ws))
     case Fl.Code.rfl{+a, +d} 1n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.rfl{a, d}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.rfl{a, d}, n, hs, ws))), y, e)
     case Fl.Code.mat{+a, +k, +h, +m} 0n:
-      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 0n}, y, r, hs, n, e, ih)(W(Nc.Code.scan(m, n, hs, ws)))))
+      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 0n}, y, r, hs, n, e, ih)(Sc.W(Nc.Code.scan(m, n, hs, ws)))))
     case Fl.Code.mat{+a, +k, +h, +m} 1n:
-      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
+      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
     case Fl.Code.mat{+a, +k, +h, +m} 2n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.mat{a, k, h, m}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.mat{a, k, h, m}, n, hs, ws))), y, e)
     case Fl.Code.norm{+a, +d} 0n:
       use.on(Nc.Atom.is_there(a, hs), Nc.Code.scan(d, 1n+n, hs, ws), ws, r, t, kid.move(Ac.Kid{d, 1n}, y, r, hs, n, e, ih)(ws))
     case Fl.Code.norm{+a, +d} 1n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.norm{a, d}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.norm{a, d}, n, hs, ws))), y, e)
     case Fl.Code.arm{+a, +k, +w, +h, +o, +m} 0n:
-      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), ws, r, t, both.listed(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), r, both.waits(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), kid.move(Ac.Kid{h, w}, y, r, hs, n, e, ih)(W(Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))))))
+      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), ws, r, t, both.listed(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), r, both.waits(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), kid.move(Ac.Kid{h, w}, y, r, hs, n, e, ih)(Sc.W(Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))))))
     case Fl.Code.arm{+a, +k, +w, +h, +o, +m} 1n:
-      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), ws, r, t, both.listed(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), r, both.waits(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), scan.keeps(h, Nat.add(w, n), hs, W(Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), r, both.listed(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{o, 0n}, y, r, hs, n, e, ih)(W(Nc.Code.scan(m, n, hs, ws)))))))
+      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), ws, r, t, both.listed(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), r, both.waits(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), scan.keeps(h, Nat.add(w, n), hs, Sc.W(Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), r, both.listed(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{o, 0n}, y, r, hs, n, e, ih)(Sc.W(Nc.Code.scan(m, n, hs, ws)))))))
     case Fl.Code.arm{+a, +k, +w, +h, +o, +m} 2n:
-      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), ws, r, t, both.listed(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), r, both.waits(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), scan.keeps(h, Nat.add(w, n), hs, W(Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), r, both.listed(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(o, n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))))
+      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), ws, r, t, both.listed(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), r, both.waits(u => Nc.Code.scan(h, Nat.add(w, n), hs, u), Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), scan.keeps(h, Nat.add(w, n), hs, Sc.W(Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))), r, both.listed(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(o, n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))))
     case Fl.Code.arm{+a, +k, +w, +h, +o, +m} 3n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.arm{a, k, w, h, o, m}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.arm{a, k, w, h, o, m}, n, hs, ws))), y, e)
     case Fl.Code.more{+a, +h, +m} 0n:
-      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 0n}, y, r, hs, n, e, ih)(W(Nc.Code.scan(m, n, hs, ws)))))
+      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 0n}, y, r, hs, n, e, ih)(Sc.W(Nc.Code.scan(m, n, hs, ws)))))
     case Fl.Code.more{+a, +h, +m} 1n:
-      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
+      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
     case Fl.Code.more{+a, +h, +m} 2n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.more{a, h, m}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.more{a, h, m}, n, hs, ws))), y, e)
     case Fl.Code.num{+z, +a, +h, +m} 0n:
-      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 0n}, y, r, hs, n, e, ih)(W(Nc.Code.scan(m, n, hs, ws)))))
+      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 0n}, y, r, hs, n, e, ih)(Sc.W(Nc.Code.scan(m, n, hs, ws)))))
     case Fl.Code.num{+z, +a, +h, +m} 1n:
-      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
+      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
     case Fl.Code.num{+z, +a, +h, +m} 2n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.num{z, a, h, m}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.num{z, a, h, m}, n, hs, ws))), y, e)
     case Fl.Code.test{+z, +a, +b, +h, +m} 0n:
-      use.on(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(b, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 0n}, y, r, hs, n, e, ih)(W(Nc.Code.scan(m, n, hs, ws)))))
+      use.on(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(b, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 0n}, y, r, hs, n, e, ih)(Sc.W(Nc.Code.scan(m, n, hs, ws)))))
     case Fl.Code.test{+z, +a, +b, +h, +m} 1n:
-      use.on(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(b, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
+      use.on(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(b, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
     case Fl.Code.test{+z, +a, +b, +h, +m} 2n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.test{z, a, b, h, m}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.test{z, a, b, h, m}, n, hs, ws))), y, e)
     case Fl.Code.len{+a, +h, +m} 0n:
-      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 1n}, y, r, hs, n, e, ih)(W(Nc.Code.scan(m, n, hs, ws)))))
+      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 1n}, y, r, hs, n, e, ih)(Sc.W(Nc.Code.scan(m, n, hs, ws)))))
     case Fl.Code.len{+a, +h, +m} 1n:
-      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, 1n+n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
+      use.on(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, 1n+n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
     case Fl.Code.len{+a, +h, +m} 2n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.len{a, h, m}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.len{a, h, m}, n, hs, ws))), y, e)
     case Fl.Code.at{+a, +k, +i, +h, +m} 0n:
-      use.on(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 1n}, y, r, hs, n, e, ih)(W(Nc.Code.scan(m, n, hs, ws)))))
+      use.on(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 1n}, y, r, hs, n, e, ih)(Sc.W(Nc.Code.scan(m, n, hs, ws)))))
     case Fl.Code.at{+a, +k, +i, +h, +m} 1n:
-      use.on(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, 1n+n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
+      use.on(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, 1n+n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
     case Fl.Code.at{+a, +k, +i, +h, +m} 2n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.at{a, k, i, h, m}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.at{a, k, i, h, m}, n, hs, ws))), y, e)
     case Fl.Code.put{+a, +k, +i, +x, +h, +m} 0n:
-      use.on(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs) && Nc.Atom.is_there(x, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 1n}, y, r, hs, n, e, ih)(W(Nc.Code.scan(m, n, hs, ws)))))
+      use.on(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs) && Nc.Atom.is_there(x, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), kid.move(Ac.Kid{h, 1n}, y, r, hs, n, e, ih)(Sc.W(Nc.Code.scan(m, n, hs, ws)))))
     case Fl.Code.put{+a, +k, +i, +x, +h, +m} 1n:
-      use.on(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs) && Nc.Atom.is_there(x, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, 1n+n, hs, W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
+      use.on(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs) && Nc.Atom.is_there(x, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, r, t, both.listed(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), r, both.waits(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), scan.keeps(h, 1n+n, hs, Sc.W(Nc.Code.scan(m, n, hs, ws)), r, kid.move(Ac.Kid{m, 0n}, y, r, hs, n, e, ih)(ws))))
     case Fl.Code.put{+a, +k, +i, +x, +h, +m} 2n+_:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.put{a, k, i, x, h, m}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.put{a, k, i, x, h, m}, n, hs, ws))), y, e)
     case Fl.Code.ret{+a} _:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.ret{a}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.ret{a}, n, hs, ws))), y, e)
     case Fl.Code.eval{+a} _:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.eval{a}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.eval{a}, n, hs, ws))), y, e)
     case Fl.Code.app{+z, +a, +b} _:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.app{z, a, b}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.app{z, a, b}, n, hs, ws))), y, e)
     case Fl.Code.apply{+z, +a, +b} _:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.apply{z, a, b}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.apply{z, a, b}, n, hs, ws))), y, e)
     case Fl.Code.jump{+f, +as} _:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.jump{f, as}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.jump{f, as}, n, hs, ws))), y, e)
     case Fl.Code.min{+a, +b} _:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.min{a, b}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.min{a, b}, n, hs, ws))), y, e)
     case Fl.Code.stuck{} _:
-      K.none.some(Ac.Kid, Listed(r, W(Nc.Code.scan(Fl.Code.stuck{}, n, hs, ws))), y, e)
+      K.none.some(Ac.Kid, Listed(r, Sc.W(Nc.Code.scan(Fl.Code.stuck{}, n, hs, ws))), y, e)
 
 def nexts.kid(c: Fl.Code) -> Ac.Nexts(c, Ac.Want.kid{c}):
   match c:
@@ -467,7 +459,7 @@ def Of(b: Nc.Beside) -> Nc.Rejoin:
       Nc.Rejoin{g, gs}
 
 def Lists(+b: Nc.Beside, +c: Fl.Code, +e: Fl.Val, +hs: Nc.Holes()) -> Type:
-  @+ws: Sc.Ws() -> Listed(Of(b), W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws)))
+  @+ws: Sc.Ws() -> Listed(Of(b), Sc.W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws)))
 
 def Later(+m: Nat, +bs: List<&2, Fl.Block>, +b: Nc.Beside) -> Type:
   @+c: Fl.Code -> @+hs: Nc.Holes() -> @+e: Fl.Val -> @+js: Ac.Fs() -> {Nc.Beside.find(m, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()} -> Lists(b, c, e, hs)
@@ -477,20 +469,20 @@ def goes.to(+m: Nat, +bs: List<&2, Fl.Block>, +c: Fl.Code, +hs: Nc.Holes(), +e: 
   Wa.found.on(Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs), Nc.Beside.find(m, bs, s, hs), b,
     (%q : {Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs) == Nc.Beside.find(m, bs, _, hs) : Wa.MB()}; Wa.goes(c, m, bs, hs, t, e, js)), h)
 
-def kid.of(+c: Fl.Code, +c2: Fl.Code, +k: Nat, +n: Nat, +hs: Nc.Holes(), +ws: Sc.Ws(), +r: Nc.Rejoin, +t: A.T(Ac.Head(c, hs)), g: Ac.Good(Ac.Want.kid{c}, c2, k), ih: @+us: Sc.Ws() -> Listed(r, W(Nc.Code.scan(c2, Nat.add(k, n), hs, us)))) ->
-  Listed(r, W(Nc.Code.scan(c, n, hs, ws))):
+def kid.of(+c: Fl.Code, +c2: Fl.Code, +k: Nat, +n: Nat, +hs: Nc.Holes(), +ws: Sc.Ws(), +r: Nc.Rejoin, +t: A.T(Ac.Head(c, hs)), g: Ac.Good(Ac.Want.kid{c}, c2, k), ih: @+us: Sc.Ws() -> Listed(r, Sc.W(Nc.Code.scan(c2, Nat.add(k, n), hs, us)))) ->
+  Listed(r, Sc.W(Nc.Code.scan(c, n, hs, ws))):
   (+i, e) = g
   kid.lists(c, i, Ac.Kid{c2, k}, n, hs, ws, r, t, e, ih)
 
-def more.lists(+c2: Fl.Code, +e: Fl.Val, +vs: Fl.Val, +hs: Nc.Holes(), +r: Nc.Rejoin, +us: Sc.Ws(), h: Listed(r, W(Nc.Code.scan(c2, Fl.Val.length(Fl.Val.append(e, vs)), hs, us)))) ->
-  Listed(r, W(Nc.Code.scan(c2, Nat.add(Fl.Val.length(vs), Fl.Val.length(e)), hs, us))):
+def more.lists(+c2: Fl.Code, +e: Fl.Val, +vs: Fl.Val, +hs: Nc.Holes(), +r: Nc.Rejoin, +us: Sc.Ws(), h: Listed(r, Sc.W(Nc.Code.scan(c2, Fl.Val.length(Fl.Val.append(e, vs)), hs, us)))) ->
+  Listed(r, Sc.W(Nc.Code.scan(c2, Nat.add(Fl.Val.length(vs), Fl.Val.length(e)), hs, us))):
   %Equal.trans(Nat, Fl.Val.length(Fl.Val.append(e, vs)), Nat.add(Fl.Val.length(e), Fl.Val.length(vs)), Nat.add(Fl.Val.length(vs), Fl.Val.length(e)), Vs.length.append(e, vs), K.add.comm(Fl.Val.length(e), Fl.Val.length(vs))) :
-    Listed(r, W(Nc.Code.scan(c2, _, hs, us)))
+    Listed(r, Sc.W(Nc.Code.scan(c2, _, hs, us)))
   h
 
 def act.lists(o: Ac.Act, +m: Nat, +bs: List<&2, Fl.Block>, +c: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +js: Ac.Fs(), +b: Nc.Beside, +t: A.T(Ac.Head(c, hs)), g: Ac.Act.ok(o, c0 => k0 => Ac.Good(Ac.Want.kid{c}, c0, k0)),
   q: {Fl.State.step(bs, Fl.State{c, e, js}) == Ac.Act.step(o, e, js) : Fl.Step}, h: {Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}, ih: Later(m, bs, b), +ws: Sc.Ws()) ->
-  Listed(Of(b), W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))):
+  Listed(Of(b), Sc.W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))):
   match o:
     case Ac.Act.stay{+d}:
       kid.of(c, d, 0n, Fl.Val.length(e), hs, ws, Of(b), t, g, ih(d, hs, e, js, goes.to(m, bs, c, hs, e, js, b, t, Wa.St(d, e, js), q, h)))
@@ -498,51 +490,51 @@ def act.lists(o: Ac.Act, +m: Nat, +bs: List<&2, Fl.Block>, +c: Fl.Code, +hs: Nc.
       kid.of(c, d, Fl.Val.length(vs), Fl.Val.length(e), hs, ws, Of(b), t, g,
         +us => more.lists(d, e, vs, hs, Of(b), us, ih(d, hs, Fl.Val.append(e, vs), js, goes.to(m, bs, c, hs, e, js, b, t, Wa.St(d, Fl.Val.append(e, vs), js), q, h), us)))
     case Ac.Act.stuck{}:
-      Wa.not.found(Listed(Of(b), W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))), Nc.Beside.find(m, bs, Fl.Step.stuck{}, hs), Nc.Beside.find(m, bs, Fl.Step.stuck{}, hs), b, {==}, Wa.find.stuck(m, bs, hs), goes.to(m, bs, c, hs, e, js, b, t, Fl.Step.stuck{}, q, h))
+      Wa.not.found(Listed(Of(b), Sc.W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))), Nc.Beside.find(m, bs, Fl.Step.stuck{}, hs), Nc.Beside.find(m, bs, Fl.Step.stuck{}, hs), b, {==}, Wa.find.stuck(m, bs, hs), goes.to(m, bs, c, hs, e, js, b, t, Fl.Step.stuck{}, q, h))
     case Ac.Act.wrong{}:
-      Wa.not.found(Listed(Of(b), W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))), Nc.Beside.find(m, bs, Fl.Step.wrong{}, hs), Nc.Beside.find(m, bs, Fl.Step.wrong{}, hs), b, {==}, Wa.find.wrong(m, bs, hs), goes.to(m, bs, c, hs, e, js, b, t, Fl.Step.wrong{}, q, h))
+      Wa.not.found(Listed(Of(b), Sc.W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))), Nc.Beside.find(m, bs, Fl.Step.wrong{}, hs), Nc.Beside.find(m, bs, Fl.Step.wrong{}, hs), b, {==}, Wa.find.wrong(m, bs, hs), goes.to(m, bs, c, hs, e, js, b, t, Fl.Step.wrong{}, q, h))
 
 def inner.lists(+m: Nat, +bs: List<&2, Fl.Block>, +c: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +js: Ac.Fs(), +b: Nc.Beside, +t: A.T(Ac.Head(c, hs)), i: Ac.Instr(bs, c, hs, e, c0 => k0 => Ac.Good(Ac.Want.kid{c}, c0, k0)),
-  h: {Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}, ih: Later(m, bs, b), +ws: Sc.Ws()) -> Listed(Of(b), W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))):
+  h: {Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}, ih: Later(m, bs, b), +ws: Sc.Ws()) -> Listed(Of(b), Sc.W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))):
   (o, r) = i
   (g, f) = r
   act.lists(o, m, bs, c, hs, e, js, b, t, g, f(e, A.same.refl(hs, e), js), h, ih, ws)
 
 def plain.lists(z: Bool, +m: Nat, +bs: List<&2, Fl.Block>, +c: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +js: Ac.Fs(), +b: Nc.Beside, +t: {Ac.Head(c, hs) == z : Bool}, n: A.T(Re.Stops(c)),
-  h: {Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}, ih: Later(m, bs, b), +ws: Sc.Ws()) -> Listed(Of(b), W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))):
+  h: {Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}, ih: Later(m, bs, b), +ws: Sc.Ws()) -> Listed(Of(b), Sc.W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))):
   match z:
     case True{}:
       inner.lists(m, bs, c, hs, e, js, b, t, Ac.inner(bs, hs, e, Ac.Want.kid{c}, c, t, nexts.kid(c)), h, ih, ws)
     case False{}:
-      Wa.not.found(Listed(Of(b), W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))), Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs), Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs), b, {==}, Re.stops(c, m, bs, hs, e, js, t, n), h)
+      Wa.not.found(Listed(Of(b), Sc.W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))), Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs), Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs), b, {==}, Re.stops(c, m, bs, hs, e, js, t, n), h)
 
 # a cell with a hole
-def hole.scan(+o: Fl.Op, +n: Nat, +hs: Nc.Holes(), more: Nc.Holes() -> Nc.Reads, -ws: Sc.Ws(), -r: Nc.Rejoin, p: A.F(Nc.Op.is_there(o, hs)), c: A.T(Nc.Op.is_cell(o)), g: Listed(r, W(more(Con{n, hs})))) ->
-  Listed(r, W(Nc.Reads.op(Nc.Op.is_there(o, hs), Nc.Op.holes(o, n, hs), more, ws))):
-  %Equal.sym(Bool, Nc.Op.is_there(o, hs), False{}, p) : Listed(r, W(Nc.Reads.op(_, Nc.Op.holes.if(_, Nc.Op.is_cell(o), n, hs), more, ws)))
-  %Equal.sym(Bool, Nc.Op.is_cell(o), True{}, c) : Listed(r, W(Nc.Reads.op(False{}, Nc.Op.holes.if(False{}, _, n, hs), more, ws)))
-  %Equal.sym(Sc.Ws(), W(Nc.Reads.hide(False{}, more(Con{n, hs}))), W(more(Con{n, hs})), hide.waits(False{}, more(Con{n, hs}))) : Listed(r, _)
+def hole.scan(+o: Fl.Op, +n: Nat, +hs: Nc.Holes(), more: Nc.Holes() -> Nc.Reads, -ws: Sc.Ws(), -r: Nc.Rejoin, p: A.F(Nc.Op.is_there(o, hs)), c: A.T(Nc.Op.is_cell(o)), g: Listed(r, Sc.W(more(Con{n, hs})))) ->
+  Listed(r, Sc.W(Nc.Reads.op(Nc.Op.is_there(o, hs), Nc.Op.holes(o, n, hs), more, ws))):
+  %Equal.sym(Bool, Nc.Op.is_there(o, hs), False{}, p) : Listed(r, Sc.W(Nc.Reads.op(_, Nc.Op.holes.if(_, Nc.Op.is_cell(o), n, hs), more, ws)))
+  %Equal.sym(Bool, Nc.Op.is_cell(o), True{}, c) : Listed(r, Sc.W(Nc.Reads.op(False{}, Nc.Op.holes.if(False{}, _, n, hs), more, ws)))
+  %Equal.sym(Sc.Ws(), Sc.W(Nc.Reads.hide(False{}, more(Con{n, hs}))), Sc.W(more(Con{n, hs})), hide.waits(False{}, more(Con{n, hs}))) : Listed(r, _)
   g
 
-def one.more(+d: Fl.Code, +e: Fl.Val, +v: Fl.Val, +ks: Nc.Holes(), +r: Nc.Rejoin, +ws: Sc.Ws(), h: Listed(r, W(Nc.Code.scan(d, Fl.Val.length(Fl.Val.append(e, A.One(v))), ks, ws)))) -> Listed(r, W(Nc.Code.scan(d, 1n+Fl.Val.length(e), ks, ws))):
-  %Equal.trans(Nat, Fl.Val.length(Fl.Val.append(e, A.One(v))), Nat.add(Fl.Val.length(e), 1n), 1n+Fl.Val.length(e), Vs.length.append(e, A.One(v)), K.add.comm(Fl.Val.length(e), 1n)) : Listed(r, W(Nc.Code.scan(d, _, ks, ws)))
+def one.more(+d: Fl.Code, +e: Fl.Val, +v: Fl.Val, +ks: Nc.Holes(), +r: Nc.Rejoin, +ws: Sc.Ws(), h: Listed(r, Sc.W(Nc.Code.scan(d, Fl.Val.length(Fl.Val.append(e, A.One(v))), ks, ws)))) -> Listed(r, Sc.W(Nc.Code.scan(d, 1n+Fl.Val.length(e), ks, ws))):
+  %Equal.trans(Nat, Fl.Val.length(Fl.Val.append(e, A.One(v))), Nat.add(Fl.Val.length(e), 1n), 1n+Fl.Val.length(e), Vs.length.append(e, A.One(v)), K.add.comm(Fl.Val.length(e), 1n)) : Listed(r, Sc.W(Nc.Code.scan(d, _, ks, ws)))
   h
 
 def cell.lists(fe: Bool, me: A.MV(), +m: Nat, +bs: List<&2, Fl.Block>, +o: Fl.Op, +d: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +js: Ac.Fs(), +b: Nc.Beside, +p: A.F(Nc.Op.is_there(o, hs)), +c: A.T(Nc.Op.is_cell(o)),
-  h: {Nc.Beside.find(m, bs, Re.Cell(fe, me, d, e, js), Con{Fl.Val.length(e), hs}) == Some{b} : Wa.MB()}, ih: Later(m, bs, b), +ws: Sc.Ws()) -> Listed(Of(b), W(Nc.Code.scan(Fl.Code.op{o, d}, Fl.Val.length(e), hs, ws))):
+  h: {Nc.Beside.find(m, bs, Re.Cell(fe, me, d, e, js), Con{Fl.Val.length(e), hs}) == Some{b} : Wa.MB()}, ih: Later(m, bs, b), +ws: Sc.Ws()) -> Listed(Of(b), Sc.W(Nc.Code.scan(Fl.Code.op{o, d}, Fl.Val.length(e), hs, ws))):
   match fe me:
     case True{} Some{+v}:
       hole.scan(o, Fl.Val.length(e), hs, k => Nc.Code.scan(d, 1n+Fl.Val.length(e), k, ws), ws, Of(b), p, c,
         one.more(d, e, v, Con{Fl.Val.length(e), hs}, Of(b), ws, ih(d, Con{Fl.Val.length(e), hs}, Fl.Val.append(e, A.One(v)), js, h, ws)))
     case True{} None{}:
-      Wa.not.found(Listed(Of(b), W(Nc.Code.scan(Fl.Code.op{o, d}, Fl.Val.length(e), hs, ws))), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), b, {==}, Wa.find.wrong(m, bs, Con{Fl.Val.length(e), hs}), h)
+      Wa.not.found(Listed(Of(b), Sc.W(Nc.Code.scan(Fl.Code.op{o, d}, Fl.Val.length(e), hs, ws))), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), b, {==}, Wa.find.wrong(m, bs, Con{Fl.Val.length(e), hs}), h)
     case False{} Some{_}:
-      Wa.not.found(Listed(Of(b), W(Nc.Code.scan(Fl.Code.op{o, d}, Fl.Val.length(e), hs, ws))), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), b, {==}, Wa.find.wrong(m, bs, Con{Fl.Val.length(e), hs}), h)
+      Wa.not.found(Listed(Of(b), Sc.W(Nc.Code.scan(Fl.Code.op{o, d}, Fl.Val.length(e), hs, ws))), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), b, {==}, Wa.find.wrong(m, bs, Con{Fl.Val.length(e), hs}), h)
     case False{} None{}:
-      Wa.not.found(Listed(Of(b), W(Nc.Code.scan(Fl.Code.op{o, d}, Fl.Val.length(e), hs, ws))), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), b, {==}, Wa.find.wrong(m, bs, Con{Fl.Val.length(e), hs}), h)
+      Wa.not.found(Listed(Of(b), Sc.W(Nc.Code.scan(Fl.Code.op{o, d}, Fl.Val.length(e), hs, ws))), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), b, {==}, Wa.find.wrong(m, bs, Con{Fl.Val.length(e), hs}), h)
 
 def op.lists(z: Bool, cell: Bool, +m: Nat, +bs: List<&2, Fl.Block>, +o: Fl.Op, +d: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +js: Ac.Fs(), +b: Nc.Beside, +q: {Nc.Op.is_there(o, hs) == z : Bool}, +c: {Nc.Op.is_cell(o) == cell : Bool},
-  h: {Nc.Beside.find(1n+m, bs, Wa.St(Fl.Code.op{o, d}, e, js), hs) == Some{b} : Wa.MB()}, ih: Later(m, bs, b), +ws: Sc.Ws()) -> Listed(Of(b), W(Nc.Code.scan(Fl.Code.op{o, d}, Fl.Val.length(e), hs, ws))):
+  h: {Nc.Beside.find(1n+m, bs, Wa.St(Fl.Code.op{o, d}, e, js), hs) == Some{b} : Wa.MB()}, ih: Later(m, bs, b), +ws: Sc.Ws()) -> Listed(Of(b), Sc.W(Nc.Code.scan(Fl.Code.op{o, d}, Fl.Val.length(e), hs, ws))):
   match z cell:
     case True{} True{}:
       inner.lists(m, bs, Fl.Code.op{o, d}, hs, e, js, b, q, Ac.inner(bs, hs, e, Ac.Want.kid{Fl.Code.op{o, d}}, Fl.Code.op{o, d}, q, nexts.kid(Fl.Code.op{o, d})), h, ih, ws)
@@ -553,11 +545,11 @@ def op.lists(z: Bool, cell: Bool, +m: Nat, +bs: List<&2, Fl.Block>, +o: Fl.Op, +
         Wa.found.on(Nc.Beside.find(1n+m, bs, Wa.St(Fl.Code.op{o, d}, e, js), hs), Nc.Beside.find(m, bs, Re.Cell(Fl.Op.is_fine(o, e), Fl.Op.run(o, e), d, e, js), Con{Fl.Val.length(e), hs}), b,
           Re.cell.find(m, bs, o, d, e, hs, js, Fl.Val.length(e), Re.Cell(Fl.Op.is_fine(o, e), Fl.Op.run(o, e), d, e, js), {==}, q, c, Re.cell.step(bs, o, d, e, js, Fl.Op.is_fine(o, e), Fl.Op.run(o, e), {==}, {==})), h), ih, ws)
     case False{} False{}:
-      Wa.not.found(Listed(Of(b), W(Nc.Code.scan(Fl.Code.op{o, d}, Fl.Val.length(e), hs, ws))), Nc.Beside.find(1n+m, bs, Wa.St(Fl.Code.op{o, d}, e, js), hs), Nc.Beside.find(1n+m, bs, Wa.St(Fl.Code.op{o, d}, e, js), hs), b, {==},
+      Wa.not.found(Listed(Of(b), Sc.W(Nc.Code.scan(Fl.Code.op{o, d}, Fl.Val.length(e), hs, ws))), Nc.Beside.find(1n+m, bs, Wa.St(Fl.Code.op{o, d}, e, js), hs), Nc.Beside.find(1n+m, bs, Wa.St(Fl.Code.op{o, d}, e, js), hs), b, {==},
         Re.stops(Fl.Code.op{o, d}, m, bs, hs, e, js, q, (%Equal.sym(Bool, Nc.Op.is_cell(o), False{}, c) : A.T(Bool.not(_)); {==})), h)
 
 # a push of a B is the first frame of the list
-def push.first(s: Nc.Reads, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +hs: Nc.Holes(), +ws: Sc.Ws(), p: A.T(Nc.Reads.is_beside(s))) -> Listed(Nc.Rejoin{g, Nc.Holes.frame(as, hs)}, W(Nc.Reads.push(g, as, hs, s, ws))):
+def push.first(s: Nc.Reads, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +hs: Nc.Holes(), +ws: Sc.Ws(), p: A.T(Nc.Reads.is_beside(s))) -> Listed(Nc.Rejoin{g, Nc.Holes.frame(as, hs)}, Sc.W(Nc.Reads.push(g, as, hs, s, ws))):
   match s:
     case Nc.Reads{True{}, True{}, _}:
       (0n, {==})
@@ -569,7 +561,7 @@ def push.first(s: Nc.Reads, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +hs: Nc.Holes(), 
       K.ff(Listed(Nc.Rejoin{g, Nc.Holes.frame(as, hs)}, us), p)
 
 # the frames after another push stay in the list
-def push.skip(s: Nc.Reads, -g: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), -ws: Sc.Ws(), -r: Nc.Rejoin, p: A.F(Nc.Reads.is_beside(s)), h: Listed(r, W(s))) -> Listed(r, W(Nc.Reads.push(g, as, hs, s, ws))):
+def push.skip(s: Nc.Reads, -g: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), -ws: Sc.Ws(), -r: Nc.Rejoin, p: A.F(Nc.Reads.is_beside(s)), h: Listed(r, Sc.W(s))) -> Listed(r, Sc.W(Nc.Reads.push(g, as, hs, s, ws))):
   match s:
     case Nc.Reads{True{}, True{}, _}:
       K.ft(Listed(r, Con{Nc.Rejoin{g, Nc.Holes.frame(as, hs)}, ws}), p)
@@ -586,20 +578,20 @@ def b.any(+d: Fl.Code, +e: Fl.Val, +hs: Nc.Holes(), +ws: Sc.Ws(), +z: Bool, p: {
     beside.flags(Nc.Code.scan(d, Fl.Val.length(e), hs, ws), Nc.Code.scan(d, Fl.Val.length(e), hs, Nil{}), scan.flags(d, Fl.Val.length(e), hs, ws, Nil{})), p)
 
 def push.lists(ok: Bool, v: A.MV(), +m: Nat, +bs: List<&2, Fl.Block>, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +d: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +js: Ac.Fs(), +b: Nc.Beside, +p: {Re.Is.b(d, e, hs) == ok : Bool},
-  h: {Re.Pushed(ok, v, m, bs, g, as, d, e, hs, js) == Some{b} : Wa.MB()}, ih: Later(m, bs, b), +ws: Sc.Ws()) -> Listed(Of(b), W(Nc.Code.scan(Fl.Code.push{g, as, d}, Fl.Val.length(e), hs, ws))):
+  h: {Re.Pushed(ok, v, m, bs, g, as, d, e, hs, js) == Some{b} : Wa.MB()}, ih: Later(m, bs, b), +ws: Sc.Ws()) -> Listed(Of(b), Sc.W(Nc.Code.scan(Fl.Code.push{g, as, d}, Fl.Val.length(e), hs, ws))):
   match ok v:
     case True{} Some{+vs}:
-      %K.some.inj(Nc.Beside, Nc.Beside{d, e, hs, Fl.Frame{g, vs}, Nc.Holes.frame(as, hs), js}, b, h) : Listed(Of(_), W(Nc.Code.scan(Fl.Code.push{g, as, d}, Fl.Val.length(e), hs, ws)))
+      %K.some.inj(Nc.Beside, Nc.Beside{d, e, hs, Fl.Frame{g, vs}, Nc.Holes.frame(as, hs), js}, b, h) : Listed(Of(_), Sc.W(Nc.Code.scan(Fl.Code.push{g, as, d}, Fl.Val.length(e), hs, ws)))
       push.first(Nc.Code.scan(d, Fl.Val.length(e), hs, ws), g, as, hs, ws, b.any(d, e, hs, ws, True{}, p))
     case False{} Some{+vs}:
       push.skip(Nc.Code.scan(d, Fl.Val.length(e), hs, ws), g, as, hs, ws, Of(b), b.any(d, e, hs, ws, False{}, p), ih(d, hs, e, Con{Fl.Frame{g, vs}, js}, h, ws))
     case True{} None{}:
-      Wa.not.found(Listed(Of(b), W(Nc.Code.scan(Fl.Code.push{g, as, d}, Fl.Val.length(e), hs, ws))), Re.Pushed(True{}, None{}, m, bs, g, as, d, e, hs, js), Re.Pushed(True{}, None{}, m, bs, g, as, d, e, hs, js), b, {==}, Re.pushed.none(True{}, m, bs, g, as, d, e, hs, js), h)
+      Wa.not.found(Listed(Of(b), Sc.W(Nc.Code.scan(Fl.Code.push{g, as, d}, Fl.Val.length(e), hs, ws))), Re.Pushed(True{}, None{}, m, bs, g, as, d, e, hs, js), Re.Pushed(True{}, None{}, m, bs, g, as, d, e, hs, js), b, {==}, Re.pushed.none(True{}, m, bs, g, as, d, e, hs, js), h)
     case False{} None{}:
-      Wa.not.found(Listed(Of(b), W(Nc.Code.scan(Fl.Code.push{g, as, d}, Fl.Val.length(e), hs, ws))), Re.Pushed(False{}, None{}, m, bs, g, as, d, e, hs, js), Re.Pushed(False{}, None{}, m, bs, g, as, d, e, hs, js), b, {==}, Re.pushed.none(False{}, m, bs, g, as, d, e, hs, js), h)
+      Wa.not.found(Listed(Of(b), Sc.W(Nc.Code.scan(Fl.Code.push{g, as, d}, Fl.Val.length(e), hs, ws))), Re.Pushed(False{}, None{}, m, bs, g, as, d, e, hs, js), Re.Pushed(False{}, None{}, m, bs, g, as, d, e, hs, js), b, {==}, Re.pushed.none(False{}, m, bs, g, as, d, e, hs, js), h)
 
 def code.lists(c: Fl.Code, +m: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +e: Fl.Val, +js: Ac.Fs(), +b: Nc.Beside, h: {Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}, ih: Later(m, bs, b), +ws: Sc.Ws()) ->
-  Listed(Of(b), W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))):
+  Listed(Of(b), Sc.W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))):
   match c:
     case Fl.Code.op{+o, +d}:
       op.lists(Nc.Op.is_there(o, hs), Nc.Op.is_cell(o), m, bs, o, d, hs, e, js, b, {==}, {==}, h, ih, ws)
@@ -651,10 +643,10 @@ def code.lists(c: Fl.Code, +m: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +e
       plain.lists(Ac.Head(Fl.Code.stuck{}, hs), m, bs, Fl.Code.stuck{}, hs, e, js, b, {==}, {==}, h, ih, ws)
 
 def find.lists(k: Nat, +bs: List<&2, Fl.Block>, +c: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +js: Ac.Fs(), +b: Nc.Beside, h: {Nc.Beside.find(k, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}, +ws: Sc.Ws()) ->
-  Listed(Of(b), W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))):
+  Listed(Of(b), Sc.W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))):
   match k:
     case 0n:
-      K.none.some(Nc.Beside, Listed(Of(b), W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))), b, h)
+      K.none.some(Nc.Beside, Listed(Of(b), Sc.W(Nc.Code.scan(c, Fl.Val.length(e), hs, ws))), b, h)
     case 1n+(+m):
       code.lists(c, m, bs, hs, e, js, b, h, +c2 => +hs2 => +e2 => +js2 => h2 => +us => find.lists(m, bs, c2, hs2, e2, js2, b, h2, us), ws)
 
@@ -665,13 +657,13 @@ def wrong.lists(-G: Type, +k: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +b:
   Wa.not.found(G, Nc.Beside.find(k, bs, Fl.Step.wrong{}, hs), Nc.Beside.find(k, bs, Fl.Step.wrong{}, hs), b, {==}, Wa.find.wrong(k, bs, hs), h)
 
 def start.lists(ok: Bool, +k: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +b: Nc.Beside, +n: Nat, +c: Fl.Code, +e: Fl.Val, q: {Nat.is_eq(n, Fl.Val.length(e)) == ok : Bool},
-  h: {Nc.Beside.find(k, bs, Fl.Step.start(ok, c, e, Nil{}), hs) == Some{b} : Wa.MB()}) -> Listed(Of(b), W(Nc.Code.scan(c, n, hs, Nil{}))):
+  h: {Nc.Beside.find(k, bs, Fl.Step.start(ok, c, e, Nil{}), hs) == Some{b} : Wa.MB()}) -> Listed(Of(b), Sc.W(Nc.Code.scan(c, n, hs, Nil{}))):
   match ok:
     case True{}:
-      %Equal.sym(Nat, n, Fl.Val.length(e), K.eq.nat(n, Fl.Val.length(e), q)) : Listed(Of(b), W(Nc.Code.scan(c, _, hs, Nil{})))
+      %Equal.sym(Nat, n, Fl.Val.length(e), K.eq.nat(n, Fl.Val.length(e), q)) : Listed(Of(b), Sc.W(Nc.Code.scan(c, _, hs, Nil{})))
       find.lists(k, bs, c, hs, e, Nil{}, b, h, Nil{})
     case False{}:
-      wrong.lists(Listed(Of(b), W(Nc.Code.scan(c, n, hs, Nil{}))), k, bs, hs, b, h)
+      wrong.lists(Listed(Of(b), Sc.W(Nc.Code.scan(c, n, hs, Nil{}))), k, bs, hs, b, h)
 
 def block.lists(a: Fl.Block, +k: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +b: Nc.Beside, +e: Fl.Val, h: {Nc.Beside.find(k, bs, Fl.Step.enter(Some{a}, Fl.Way.frame{}, e, Nil{}), hs) == Some{b} : Wa.MB()}) -> Listed(Of(b), Nc.Block.waits(a, hs)):
   match a:

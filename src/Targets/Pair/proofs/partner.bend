@@ -3,6 +3,7 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../shared/target.bend as T
 import ../../../Compiler/Flow/impl.bend as Fl
 import ../../../Compiler/Flow/spec.bend as Fs
@@ -186,7 +187,7 @@ def under.self(c: Nc.Holes(), +a: Nc.Holes()) -> A.T(Co.Under(c, a, c)):
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      K.and.i(Bool.or(Nc.Holes.has(a, j), Nc.Holes.has(Con{j, rest}, j)), Co.Under(rest, a, Con{j, rest}), Co.or.j(Nc.Holes.has(a, j), Nc.Holes.has(Con{j, rest}, j), Co.has.first(j, rest)),
+      K.and.i(Bool.or(Nc.Holes.has(a, j), Nc.Holes.has(Con{j, rest}, j)), Co.Under(rest, a, Con{j, rest}), Bo.or.r(Nc.Holes.has(a, j), Nc.Holes.has(Con{j, rest}, j), Co.has.first(j, rest)),
         Co.under.wide2(rest, a, rest, j, under.self(rest, a)))
 
 def under.right(xs: Nc.Holes(), +hs: Nc.Holes(), +a: Nc.Holes()) -> A.T(Co.Under(hs, a, With(xs, hs))):
@@ -201,7 +202,7 @@ def under.left(xs: Nc.Holes(), +hs: Nc.Holes(), +a: Nc.Holes()) -> A.T(Co.Under(
     case Nil{}:
       {==}
     case Con{+x, +rest}:
-      K.and.i(Bool.or(Nc.Holes.has(a, x), Nc.Holes.has(Con{x, With(rest, hs)}, x)), Co.Under(rest, a, Con{x, With(rest, hs)}), Co.or.j(Nc.Holes.has(a, x), Nc.Holes.has(Con{x, With(rest, hs)}, x), Co.has.first(x, With(rest, hs))),
+      K.and.i(Bool.or(Nc.Holes.has(a, x), Nc.Holes.has(Con{x, With(rest, hs)}, x)), Co.Under(rest, a, Con{x, With(rest, hs)}), Bo.or.r(Nc.Holes.has(a, x), Nc.Holes.has(Con{x, With(rest, hs)}, x), Co.has.first(x, With(rest, hs))),
         Co.under.wide2(rest, a, With(rest, hs), x, under.left(rest, hs, a)))
 
 def has.right(xs: Nc.Holes(), +hs: Nc.Holes(), +i: Nat, h: A.T(Nc.Holes.has(hs, i))) -> A.T(Nc.Holes.has(With(xs, hs), i)):
@@ -209,7 +210,7 @@ def has.right(xs: Nc.Holes(), +hs: Nc.Holes(), +i: Nat, h: A.T(Nc.Holes.has(hs, 
     case Nil{}:
       h
     case Con{+x, +rest}:
-      Co.or.j(Nat.is_eq(x, i), Nc.Holes.has(With(rest, hs), i), has.right(rest, hs, i, h))
+      Bo.or.r(Nat.is_eq(x, i), Nc.Holes.has(With(rest, hs), i), has.right(rest, hs, i, h))
 
 # The holes of an offer
 # ---------------------
@@ -237,10 +238,10 @@ def hole.more(+k: Nat, +bs: List<&2, Fl.Block>, +s: Fl.Step, +hs: Nc.Holes(), +n
   match w:
     case Inl{t}:
       St.fewer(1n+k, bs, s, With(xs, hs), Con{i, With(xs, hs)}, K.and.i(Bool.or(Nc.Holes.has(With(xs, hs), i), Nc.Holes.has(With(xs, hs), i)), Co.Under(With(xs, hs), With(xs, hs), With(xs, hs)),
-        Co.or.i(Nc.Holes.has(With(xs, hs), i), Nc.Holes.has(With(xs, hs), i), has.right(xs, hs, i, t)), under.self(With(xs, hs), With(xs, hs))), ih)
+        Bo.or.l(Nc.Holes.has(With(xs, hs), i), Nc.Holes.has(With(xs, hs), i), has.right(xs, hs, i, t)), under.self(With(xs, hs), With(xs, hs))), ih)
     case Inr{g}:
       St.cover(k, bs, s, Con{i, hs}, With(xs, hs), Con{i, With(xs, hs)},
-        K.and.i(Bool.or(Nc.Holes.has(Con{i, hs}, i), Nc.Holes.has(With(xs, hs), i)), Co.Under(With(xs, hs), Con{i, hs}, With(xs, hs)), Co.or.i(Nc.Holes.has(Con{i, hs}, i), Nc.Holes.has(With(xs, hs), i), Co.has.first(i, hs)),
+        K.and.i(Bool.or(Nc.Holes.has(Con{i, hs}, i), Nc.Holes.has(With(xs, hs), i)), Co.Under(With(xs, hs), Con{i, hs}, With(xs, hs)), Bo.or.l(Nc.Holes.has(Con{i, hs}, i), Nc.Holes.has(With(xs, hs), i), Co.has.first(i, hs)),
           under.self(With(xs, hs), Con{i, hs})),
         St.more(k, bs, s, Con{i, hs}, hs, Co.under.wide2(hs, Con{i, hs}, hs, i, under.self(hs, Con{i, hs})), n0), g, St.more(k, bs, s, With(xs, hs), hs, under.right(xs, hs, With(xs, hs)), n0), ih)
 
@@ -298,7 +299,7 @@ def add.has(b: Bool, +i: Nat, +xs: Nc.Holes(), +j: Nat, h: A.T(Nc.Holes.has(xs, 
     case True{}:
       h
     case False{}:
-      Co.or.j(Nat.is_eq(i, j), Nc.Holes.has(xs, j), h)
+      Bo.or.r(Nat.is_eq(i, j), Nc.Holes.has(xs, j), h)
 
 def add.not(b: Bool, +i: Nat, +xs: Nc.Holes(), +j: Nat, h: A.F(Nc.Holes.has(Nc.Holes.add(b, i, xs), j))) -> A.F(Nc.Holes.has(xs, j)):
   match b:
@@ -312,7 +313,7 @@ def add.low(b: Bool, +i: Nat, +xs: Nc.Holes(), +j: Nat, l: A.T(Nat.is_lt(j, i)),
     case True{}:
       h
     case False{}:
-      Co.or.false(Nat.is_eq(i, j), Nc.Holes.has(xs, j), eq.less(Nat.is_eq(i, j), i, j, {==}, l), h)
+      Bo.or.f.i(Nat.is_eq(i, j), Nc.Holes.has(xs, j), eq.less(Nat.is_eq(i, j), i, j, {==}, l), h)
 
 # the levels of the holes start at i
 def holes.low(vs: Fl.Val, +k: Nat, +bs: List<&2, Fl.Block>, +f: Fl.Frame, +hs: Nc.Holes(), +i: Nat, +j: Nat, +l: A.T(Nat.is_lt(j, i))) -> A.F(Nc.Holes.has(Holes(k, bs, f, hs, vs, i), j)):
@@ -413,7 +414,7 @@ def gaps.over(c: Nc.Holes(), +k: Nat, +bs: List<&2, Fl.Block>, +f: Fl.Frame, +hs
       {==}
     case Con{+j, +rest}:
       K.and.i(Bool.or(Nc.Holes.has(Gaps(k, bs, f, hs, vs), j), Nc.Holes.has(Gaps(k, bs, f, hs, vs), j)), Co.Under(rest, Gaps(k, bs, f, hs, vs), Gaps(k, bs, f, hs, vs)),
-        Co.or.i(Nc.Holes.has(Gaps(k, bs, f, hs, vs), j), Nc.Holes.has(Gaps(k, bs, f, hs, vs), j),
+        Bo.or.l(Nc.Holes.has(Gaps(k, bs, f, hs, vs), j), Nc.Holes.has(Gaps(k, bs, f, hs, vs), j),
           gap.kept(j, k, bs, f, hs, vs, or.same(Nc.Holes.has(hs, j), K.and.l(Bool.or(Nc.Holes.has(hs, j), Nc.Holes.has(hs, j)), Co.Under(rest, hs, hs), u)), K.and.l(Nat.is_le(j, Fl.Val.length(vs)), St.Range(rest, Fl.Val.length(vs)), r))),
         gaps.over(rest, k, bs, f, hs, vs, K.and.r(Bool.or(Nc.Holes.has(hs, j), Nc.Holes.has(hs, j)), Co.Under(rest, hs, hs), u), K.and.r(Nat.is_le(j, Fl.Val.length(vs)), St.Range(rest, Fl.Val.length(vs)), r)))
 
@@ -421,7 +422,7 @@ def gaps.found(+k: Nat, +bs: List<&2, Fl.Block>, +f: Fl.Frame, +hs: Nc.Holes(), 
   A.T(St.Found(1n+k, bs, Start(bs, f, Fl.Val.opq{}), Gaps(k, bs, f, hs, vs))):
   +xs = Holes(k, bs, f, hs, vs, 1n)
   St.fewer(1n+k, bs, Start(bs, f, Fl.Val.opq{}), With(xs, hs), Con{0n, xs},
-    K.and.i(Bool.or(Nc.Holes.has(With(xs, hs), 0n), Nc.Holes.has(With(xs, hs), 0n)), Co.Under(xs, With(xs, hs), With(xs, hs)), Co.or.i(Nc.Holes.has(With(xs, hs), 0n), Nc.Holes.has(With(xs, hs), 0n), has.right(xs, hs, 0n, z)), under.left(xs, hs, With(xs, hs))),
+    K.and.i(Bool.or(Nc.Holes.has(With(xs, hs), 0n), Nc.Holes.has(With(xs, hs), 0n)), Co.Under(xs, With(xs, hs), With(xs, hs)), Bo.or.l(Nc.Holes.has(With(xs, hs), 0n), Nc.Holes.has(With(xs, hs), 0n), has.right(xs, hs, 0n, z)), under.left(xs, hs, With(xs, hs))),
     holes.found(vs, k, bs, f, hs, n0, f0, 1n))
 
 # The values of an offer

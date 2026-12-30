@@ -45,6 +45,13 @@ def Walked(+k: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +g: Bool, +c: Fl.C
 # The step before
 # ---------------
 
+def Runs(s: Fl.Step) -> Bool:
+  match s:
+    case Fl.Step.next{_}:
+      True{}
+    case _:
+      False{}
+
 def run.wrong(m: Nat, +bs: List<&2, Fl.Block>) -> {Fl.State.run(m, bs, Fl.Step.wrong{}) == Fl.Step.wrong{} : Fl.Step}:
   match m:
     case 0n:

@@ -17,6 +17,14 @@ def There(s: Nc.Reads) -> Bool:
     case Nc.Reads{t, _, _}:
       t
 
+def Calls(s: Nc.Reads) -> Bool:
+  match s:
+    case Nc.Reads{_, c, _}:
+      c
+
+def W(s: Nc.Reads) -> Ws():
+  Nc.Reads.waits(s)
+
 def beside.there(s: Nc.Reads, h: A.T(Nc.Reads.is_beside(s))) -> A.T(There(s)):
   match s:
     case Nc.Reads{+t, +c, _}:
