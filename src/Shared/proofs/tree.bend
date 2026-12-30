@@ -130,9 +130,6 @@ def way(n: Nat, +k: U32) -> Pa.Path:
     case 0n: Pa.Path.here{}
     case 1n+m: way.if(U32.is_zero(k), T.Key.is_odd(U32.sub(k, 1)), way(m, U32.shr(U32.sub(k, 1))))
 
-def Of(k: U32) -> Pa.Path:
-  way(33n, k)
-
 def zero.no(-G: Type, +k: U32, hb: {B.u32.hi_zero(0n, k) == True{} : Bool}, g: {U32.is_zero(k) == False{} : Bool}) -> G:
   K.ff(G, Equal.trans(Bool, False{}, U32.is_zero(k), True{}, Equal.sym(Bool, U32.is_zero(k), False{}, g), B.u32.hi_zero.zero(k, hb)))
 
@@ -226,52 +223,56 @@ def way.one(d: Nat, +a: U32, +b: U32, +ha: {B.u32.hi_zero(d, a) == True{} : Bool
       way.one.if(U32.is_zero(a), T.Key.is_odd(U32.sub(a, 1)), U32.is_zero(b), T.Key.is_odd(U32.sub(b, 1)), a, b, way(1n+p, s), way(1n+p, t), {==}, {==}, {==}, {==}, h,
         g => f => e => way.one(p, s, t, B.u32.hi_zero.step(a, p, ha, g), B.u32.hi_zero.step(b, p, hb, f), e))
 
-def way.apart.if(c: Bool, +a: U32, +b: U32, e: {Pa.Path.is_eq(Of(a), Of(b)) == c : Bool}, h: {U32.is_eq(a, b) == False{} : Bool}) -> {c == False{} : Bool}:
+# Keep way(33n, k) visible on both sides. Expanding a path alias during conversion
+# forces the checker through all 33 steps for each new table type.
+def way.apart.if(c: Bool, +a: U32, +b: U32, e: {Pa.Path.is_eq(way(33n, a), way(33n, b)) == c : Bool}, h: {U32.is_eq(a, b) == False{} : Bool}) -> {c == False{} : Bool}:
   match c:
     case False{}: {==}
     case True{}:
       K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, U32.is_eq(a, a), False{}, Equal.sym(Bool, U32.is_eq(a, a), True{}, Q.eq.same(a)),
         (%Equal.sym(U32, a, b, way.one(32n, a, b, small(a), small(b), e)) : {U32.is_eq(a, _) == False{} : Bool}; h)))
 
-def way.apart(+a: U32, +b: U32, h: {U32.is_eq(a, b) == False{} : Bool}) -> {Pa.Path.is_eq(Of(a), Of(b)) == False{} : Bool}:
-  way.apart.if(Pa.Path.is_eq(Of(a), Of(b)), a, b, {==}, h)
+def way.apart(+a: U32, +b: U32, h: {U32.is_eq(a, b) == False{} : Bool}) -> {Pa.Path.is_eq(way(33n, a), way(33n, b)) == False{} : Bool}:
+  way.apart.if(Pa.Path.is_eq(way(33n, a), way(33n, b)), a, b, {==}, h)
 
-def at.of(~A: Data, ~z: A, t: T.Tree<A>, +k: U32) -> {T.Tree.at(~A, ~z, t, k) == at(A, Of(k), t, z) : A}:
+def at.of(~A: Data, ~z: A, t: T.Tree<A>, +k: U32) -> {T.Tree.at(~A, ~z, t, k) == at(A, way(33n, k), t, z) : A}:
   at.is(~A, ~z, 32n, t, k, small(k))
 
-def set.of(~A: Data, ~z: A, t: T.Tree<A>, +k: U32, +x: A) -> {T.Tree.set(~A, ~z, t, k, x) == set(A, Of(k), t, x, z) : T.Tree<A>}:
-  put.is(~A, ~z, 32n, t, k, x, small(k))
+# Expose the single set-to-put step before applying the recursive proof.
+def set.of(~A: Data, ~z: A, t: T.Tree<A>, +k: U32, +x: A) -> {T.Tree.set(~A, ~z, t, k, x) == set(A, way(33n, k), t, x, z) : T.Tree<A>}:
+  Equal.trans(T.Tree<A>, T.Tree.set(~A, ~z, t, k, x), T.Tree.put(~A, ~z, 33n, t, k, x),
+    set(A, way(33n, k), t, x, z), {==}, put.is(~A, ~z, 32n, t, k, x, small(k)))
 
 # The laws of a tree
 # ------------------
 
 # LAW: what was put at k is there
 def tree.same(~A: Data, ~z: A, +t: T.Tree<A>, +k: U32, +x: A) -> {T.Tree.at(~A, ~z, T.Tree.set(~A, ~z, t, k, x), k) == x : A}:
-  %Equal.sym(A, T.Tree.at(~A, ~z, T.Tree.set(~A, ~z, t, k, x), k), at(A, Of(k), T.Tree.set(~A, ~z, t, k, x), z), at.of(~A, ~z, T.Tree.set(~A, ~z, t, k, x), k)) : {_ == x : A}
-  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, t, k, x), set(A, Of(k), t, x, z), set.of(~A, ~z, t, k, x)) : {at(A, Of(k), _, z) == x : A}
-  set.same(A, Of(k), t, x, z)
+  %Equal.sym(A, T.Tree.at(~A, ~z, T.Tree.set(~A, ~z, t, k, x), k), at(A, way(33n, k), T.Tree.set(~A, ~z, t, k, x), z), at.of(~A, ~z, T.Tree.set(~A, ~z, t, k, x), k)) : {_ == x : A}
+  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, t, k, x), set(A, way(33n, k), t, x, z), set.of(~A, ~z, t, k, x)) : {at(A, way(33n, k), _, z) == x : A}
+  set.same(A, way(33n, k), t, x, z)
 
 # LAW: and any other number has what it had
 def tree.other(~A: Data, ~z: A, +t: T.Tree<A>, +j: U32, +k: U32, +x: A, h: {U32.is_eq(j, k) == False{} : Bool}) -> {T.Tree.at(~A, ~z, T.Tree.set(~A, ~z, t, j, x), k) == T.Tree.at(~A, ~z, t, k) : A}:
-  %Equal.sym(A, T.Tree.at(~A, ~z, T.Tree.set(~A, ~z, t, j, x), k), at(A, Of(k), T.Tree.set(~A, ~z, t, j, x), z), at.of(~A, ~z, T.Tree.set(~A, ~z, t, j, x), k)) : {_ == T.Tree.at(~A, ~z, t, k) : A}
-  %Equal.sym(A, T.Tree.at(~A, ~z, t, k), at(A, Of(k), t, z), at.of(~A, ~z, t, k)) : {at(A, Of(k), T.Tree.set(~A, ~z, t, j, x), z) == _ : A}
-  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, t, j, x), set(A, Of(j), t, x, z), set.of(~A, ~z, t, j, x)) : {at(A, Of(k), _, z) == at(A, Of(k), t, z) : A}
-  set.other(A, Of(j), Of(k), t, x, z, way.apart(j, k, h))
+  %Equal.sym(A, T.Tree.at(~A, ~z, T.Tree.set(~A, ~z, t, j, x), k), at(A, way(33n, k), T.Tree.set(~A, ~z, t, j, x), z), at.of(~A, ~z, T.Tree.set(~A, ~z, t, j, x), k)) : {_ == T.Tree.at(~A, ~z, t, k) : A}
+  %Equal.sym(A, T.Tree.at(~A, ~z, t, k), at(A, way(33n, k), t, z), at.of(~A, ~z, t, k)) : {at(A, way(33n, k), T.Tree.set(~A, ~z, t, j, x), z) == _ : A}
+  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, t, j, x), set(A, way(33n, j), t, x, z), set.of(~A, ~z, t, j, x)) : {at(A, way(33n, k), _, z) == at(A, way(33n, k), t, z) : A}
+  set.other(A, way(33n, j), way(33n, k), t, x, z, way.apart(j, k, h))
 
 # LAW: the last one put at k is the one that counts
 def tree.again(~A: Data, ~z: A, +t: T.Tree<A>, +k: U32, +x: A, +y: A) -> {T.Tree.set(~A, ~z, T.Tree.set(~A, ~z, t, k, x), k, y) == T.Tree.set(~A, ~z, t, k, y) : T.Tree<A>}:
-  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, T.Tree.set(~A, ~z, t, k, x), k, y), set(A, Of(k), T.Tree.set(~A, ~z, t, k, x), y, z), set.of(~A, ~z, T.Tree.set(~A, ~z, t, k, x), k, y)) : {_ == T.Tree.set(~A, ~z, t, k, y) : T.Tree<A>}
-  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, t, k, x), set(A, Of(k), t, x, z), set.of(~A, ~z, t, k, x)) : {set(A, Of(k), _, y, z) == T.Tree.set(~A, ~z, t, k, y) : T.Tree<A>}
-  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, t, k, y), set(A, Of(k), t, y, z), set.of(~A, ~z, t, k, y)) : {set(A, Of(k), set(A, Of(k), t, x, z), y, z) == _ : T.Tree<A>}
-  set.again(A, Of(k), t, x, y, z)
+  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, T.Tree.set(~A, ~z, t, k, x), k, y), set(A, way(33n, k), T.Tree.set(~A, ~z, t, k, x), y, z), set.of(~A, ~z, T.Tree.set(~A, ~z, t, k, x), k, y)) : {_ == T.Tree.set(~A, ~z, t, k, y) : T.Tree<A>}
+  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, t, k, x), set(A, way(33n, k), t, x, z), set.of(~A, ~z, t, k, x)) : {set(A, way(33n, k), _, y, z) == T.Tree.set(~A, ~z, t, k, y) : T.Tree<A>}
+  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, t, k, y), set(A, way(33n, k), t, y, z), set.of(~A, ~z, t, k, y)) : {set(A, way(33n, k), set(A, way(33n, k), t, x, z), y, z) == _ : T.Tree<A>}
+  set.again(A, way(33n, k), t, x, y, z)
 
 # LAW: at two numbers, the order does not count
 def tree.swap(~A: Data, ~z: A, +t: T.Tree<A>, +j: U32, +k: U32, +x: A, +y: A, h: {U32.is_eq(j, k) == False{} : Bool}) -> {T.Tree.set(~A, ~z, T.Tree.set(~A, ~z, t, j, x), k, y) == T.Tree.set(~A, ~z, T.Tree.set(~A, ~z, t, k, y), j, x) : T.Tree<A>}:
-  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, T.Tree.set(~A, ~z, t, j, x), k, y), set(A, Of(k), T.Tree.set(~A, ~z, t, j, x), y, z), set.of(~A, ~z, T.Tree.set(~A, ~z, t, j, x), k, y)) : {_ == T.Tree.set(~A, ~z, T.Tree.set(~A, ~z, t, k, y), j, x) : T.Tree<A>}
-  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, T.Tree.set(~A, ~z, t, k, y), j, x), set(A, Of(j), T.Tree.set(~A, ~z, t, k, y), x, z), set.of(~A, ~z, T.Tree.set(~A, ~z, t, k, y), j, x)) : {set(A, Of(k), T.Tree.set(~A, ~z, t, j, x), y, z) == _ : T.Tree<A>}
-  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, t, j, x), set(A, Of(j), t, x, z), set.of(~A, ~z, t, j, x)) : {set(A, Of(k), _, y, z) == set(A, Of(j), T.Tree.set(~A, ~z, t, k, y), x, z) : T.Tree<A>}
-  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, t, k, y), set(A, Of(k), t, y, z), set.of(~A, ~z, t, k, y)) : {set(A, Of(k), set(A, Of(j), t, x, z), y, z) == set(A, Of(j), _, x, z) : T.Tree<A>}
-  set.swap(A, Of(j), Of(k), t, x, y, z, way.apart(j, k, h))
+  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, T.Tree.set(~A, ~z, t, j, x), k, y), set(A, way(33n, k), T.Tree.set(~A, ~z, t, j, x), y, z), set.of(~A, ~z, T.Tree.set(~A, ~z, t, j, x), k, y)) : {_ == T.Tree.set(~A, ~z, T.Tree.set(~A, ~z, t, k, y), j, x) : T.Tree<A>}
+  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, T.Tree.set(~A, ~z, t, k, y), j, x), set(A, way(33n, j), T.Tree.set(~A, ~z, t, k, y), x, z), set.of(~A, ~z, T.Tree.set(~A, ~z, t, k, y), j, x)) : {set(A, way(33n, k), T.Tree.set(~A, ~z, t, j, x), y, z) == _ : T.Tree<A>}
+  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, t, j, x), set(A, way(33n, j), t, x, z), set.of(~A, ~z, t, j, x)) : {set(A, way(33n, k), _, y, z) == set(A, way(33n, j), T.Tree.set(~A, ~z, t, k, y), x, z) : T.Tree<A>}
+  %Equal.sym(T.Tree<A>, T.Tree.set(~A, ~z, t, k, y), set(A, way(33n, k), t, y, z), set.of(~A, ~z, t, k, y)) : {set(A, way(33n, k), set(A, way(33n, j), t, x, z), y, z) == set(A, way(33n, j), _, x, z) : T.Tree<A>}
+  set.swap(A, way(33n, j), way(33n, k), t, x, y, z, way.apart(j, k, h))
 
 # The laws of a table
 # -------------------
