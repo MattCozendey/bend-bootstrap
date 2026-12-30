@@ -25,14 +25,21 @@ import ../../Drive/proofs/val_den.bend as Vd
 # Lists of K
 # ----------
 
+def terms.append.Goal(t0: Cd.Val, u: Cd.Val) -> Type:
+  @+h0: R.True(Ks.Val.are_terms(u)) -> @+g0: R.True(Ks.Val.are_terms(t0)) -> R.True(Ks.Val.are_terms(Cd.Val.append(u, t0)))
+
+def terms.append.cons(+t0: Cd.Val, +a: Cd.Val, +b: Cd.Val, ih: terms.append.Goal(t0, b)) ->
+  terms.append.Goal(t0, Cd.Val.con{a, b}):
+  +h0 => +g0 => K.and.i(Ks.Val.is_term(a), Ks.Val.are_terms(Cd.Val.append(b, t0)), K.and.l(Ks.Val.is_term(a), Ks.Val.are_terms(b), h0), ih(K.and.r(Ks.Val.is_term(a), Ks.Val.are_terms(b), h0), g0))
+
 def terms.append(xs: Cd.Val, +ts: Cd.Val, +h: R.True(Ks.Val.are_terms(xs)), +g: R.True(Ks.Val.are_terms(ts))) -> R.True(Ks.Val.are_terms(Cd.Val.append(xs, ts))):
   Cv.val.con.rec(~Cd.Val, ~Type,
-    ~(t0 => u => @+h0: R.True(Ks.Val.are_terms(u)) -> @+g0: R.True(Ks.Val.are_terms(t0)) -> R.True(Ks.Val.are_terms(Cd.Val.append(u, t0)))),
+    ~terms.append.Goal,
     ~(t0 => u => @+h0: R.True(Ks.Val.are_terms(u)) -> @+g0: R.True(Ks.Val.are_terms(t0)) -> R.True(Ks.Val.are_terms(t0))),
     ~(_ => _ => R => R),
-    ~(_ => _ => _ => g0 => g0),
-    ~(t0 => +a => +b => ih => +h0 => +g0 => K.and.i(Ks.Val.is_term(a), Ks.Val.are_terms(Cd.Val.append(b, t0)), K.and.l(Ks.Val.is_term(a), Ks.Val.are_terms(b), h0), ih(K.and.r(Ks.Val.is_term(a), Ks.Val.are_terms(b), h0), g0))),
-    ~(_ => {==}), ts, xs)(h, g)
+    ~(+_ => +_ => +_ => +g0 => g0),
+    ~terms.append.cons,
+    ~(+_ => {==}), ts, xs)(h, g)
 
 # a list with a value is a list
 def long.terms(xs: Cd.Val, h: R.True(D.Val.is_long(1n, xs))) -> R.True(Ks.Val.are_terms(xs)):
@@ -55,14 +62,21 @@ def long.snoc(zs: Cd.Val, -y: Cd.Val, h: R.True(Ks.Val.are_terms(Cd.Val.snoc(zs,
   Cv.val.at.f(9n, Bool, zs, u => Ks.Val.are_terms(Cd.Val.snoc(u, y)), u => D.Val.is_long(1n, Cd.Val.snoc(u, y)),
     u => b => {b == True{} : Bool} -> R.True(D.Val.is_long(1n, Cd.Val.snoc(u, y))), _ => h0 => h0, {==}, Unit{})(h)
 
+def terms.proper.Goal(ctx: Unit, u: Cd.Val) -> Type:
+  @+h0: R.True(Ks.Val.are_terms(u)) -> R.True(Ta.proper(u))
+
+def terms.proper.cons(+ctx: Unit, +a: Cd.Val, +b: Cd.Val, ih: terms.proper.Goal(ctx, b)) ->
+  terms.proper.Goal(ctx, Cd.Val.con{a, b}):
+  +h0 => ih(K.and.r(Ks.Val.is_term(a), Ks.Val.are_terms(b), h0))
+
 def terms.proper(xs: Cd.Val, +h: R.True(Ks.Val.are_terms(xs))) -> R.True(Ta.proper(xs)):
   Cv.val.con.rec(~Unit, ~Type,
-    ~(_ => u => @+h0: R.True(Ks.Val.are_terms(u)) -> R.True(Ta.proper(u))),
+    ~terms.proper.Goal,
     ~(_ => u => @+h0: R.True(Ks.Val.are_terms(u)) -> R.True(Ks.Val.are_terms(u))),
     ~(_ => _ => R => R),
-    ~(_ => _ => h0 => h0),
-    ~(_ => +a => +b => ih => +h0 => ih(K.and.r(Ks.Val.is_term(a), Ks.Val.are_terms(b), h0))),
-    ~(_ => {==}), Unit{}, xs)(h)
+    ~(+_ => +_ => +h0 => h0),
+    ~terms.proper.cons,
+    ~(+_ => {==}), Unit{}, xs)(h)
 
 def terms.zip(ds: List<&2, Bool>, ys: Cd.Val, +h: R.True(Ks.Val.are_terms(ys))) -> R.True(Ks.Val.are_terms(Ta.zip(ds, ys))):
   match ds:
