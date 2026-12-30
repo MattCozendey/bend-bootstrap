@@ -117,18 +117,23 @@ def nat.mask_f(k: Nat, -R: Type, f: Nat -> R, d: Nat -> R) -> Nat -> R:
     case 0n: \{Zero: d(0n); \{Succ: +p => f(1n+p); \{}}}
     case 1n+k1: \{Zero: f(0n); \{Succ: +p => nat.mask_f(k1, R, x => f(1n+x), x => d(1n+x))(p); \{}}}
 
+def nat.sees(k: Nat, -R: Type, -d: Nat -> R) -> Nat -> R -> Type:
+  match k:
+    case 0n: cases(Nat -> R -> Type, \{Zero: Mark(R, d(0n)); \{Succ: +p => Mark(R, d(1n+p)); \{}}})
+    case 1n+k1: cases(Nat -> R -> Type, \{Zero: Mark(R, d(0n)); \{Succ: +p => nat.sees(k1, R, x => d(1n+x))(p); \{}}})
+
 def nat.at.f(k: Nat, -R: Type, n: Nat, -f: Nat -> R, -d: Nat -> R, -G: Nat -> R -> Type,
   hd: @+m: Nat -> G(m, d(m)),
-  e: {nat.mask_f(k, R, f, d) == nat.def_f(k, R, d) : Nat -> R},
+  e: {nat.sees(k, R, nat.mask_f(k, R, f, d)) == nat.sees(k, R, nat.def_f(k, R, d)) : Nat -> R -> Type},
   h: G(k, f(k))) -> G(n, f(n)):
   match k n:
     case 0n 0n: h
     case 0n 1n+(+p):
-      %Equal.sym(R, f(1n+p), d(1n+p), Equal.cong(Nat -> R, R, g => g(1n+p), nat.mask_f(0n, R, f, d), nat.def_f(0n, R, d), e)) : G(1n+p, _)
+      %Equal.sym(R, f(1n+p), d(1n+p), point(Nat, R, 1n+p, nat.sees(0n, R, nat.mask_f(0n, R, f, d)), nat.sees(0n, R, nat.def_f(0n, R, d)), e, d(1n+p), {==})) : G(1n+p, _)
       hd(1n+p)
     case 1n+(+k1) 0n:
-      %Equal.sym(R, f(0n), d(0n), Equal.cong(Nat -> R, R, g => g(0n), nat.mask_f(1n+k1, R, f, d), nat.def_f(1n+k1, R, d), e)) : G(0n, _)
+      %Equal.sym(R, f(0n), d(0n), point(Nat, R, 0n, nat.sees(1n+k1, R, nat.mask_f(1n+k1, R, f, d)), nat.sees(1n+k1, R, nat.def_f(1n+k1, R, d)), e, d(0n), {==})) : G(0n, _)
       hd(0n)
     case 1n+(+k1) 1n+(+p):
       nat.at.f(k1, R, p, x => f(1n+x), x => d(1n+x), x => r => G(1n+x, r), m => hd(1n+m),
-        Equal.cong(Nat -> R, Nat -> R, g => x => g(1n+x), nat.mask_f(1n+k1, R, f, d), nat.def_f(1n+k1, R, d), e), h)
+        Equal.cong(Nat -> R -> Type, Nat -> R -> Type, g => x => g(1n+x), nat.sees(1n+k1, R, nat.mask_f(1n+k1, R, f, d)), nat.sees(1n+k1, R, nat.def_f(1n+k1, R, d)), e), h)

@@ -249,22 +249,22 @@ def node.mask_f(+idx: Nat, -R: Type, f: Dr.Node -> R, d: Dr.Node -> R) -> Dr.Nod
 
 def Node.HitF(idx: Nat, -R: Type, f: Dr.Node -> R, G: Dr.Node -> R -> Type) -> Type:
   match idx:
-    case 0n: G(Dr.Node.any{}, f(Dr.Node.any{}))
-    case 1n: @+q: Bk.Quan -> @+a: Dr.Sym -> @+b: Dr.Sym -> G(Dr.Node.tup{q, a, b}, f(Dr.Node.tup{q, a, b}))
-    case 2n: @+as: List<&2, Dr.Sym> -> G(Dr.Node.row{as}, f(Dr.Node.row{as}))
-    case 3n: @+k: List<&2, Word(8n)> -> @+as: List<&2, Dr.Sym> -> G(Dr.Node.ctor{k, as}, f(Dr.Node.ctor{k, as}))
-    case 4n: @+a: Fl.Atom -> G(Dr.Node.norm{a}, f(Dr.Node.norm{a}))
-    case 5n: @+k: List<&2, Word(8n)> -> @+as: List<&2, Dr.Sym> -> G(Dr.Node.view{k, as}, f(Dr.Node.view{k, as}))
-    case 6n: @+l: Dr.Sym -> @+a: Dr.Sym -> @+b: Dr.Sym -> G(Dr.Node.two{l, a, b}, f(Dr.Node.two{l, a, b}))
-    case 7n: @+d0: Bool -> @+fn: Cd.Code -> @+vs: List<&2, Dr.Sym> -> G(Dr.Node.fun{d0, fn, vs}, f(Dr.Node.fun{d0, fn, vs}))
-    case 8n: @+k: List<&2, Word(8n)> -> @+d0: Bool -> @+p: Dr.Sym -> G(Dr.Node.pap{k, d0, p}, f(Dr.Node.pap{k, d0, p}))
-    case 9n: @+fn: Cd.Code -> @+vs: List<&2, Dr.Sym> -> G(Dr.Node.exp{fn, vs}, f(Dr.Node.exp{fn, vs}))
-    case 10n: @+x: Dr.Sym -> @+fst: Bool -> @+j: Maybe<&2, Nat> -> G(Dr.Node.part{x, fst, j}, f(Dr.Node.part{x, fst, j}))
-    case 11n: @+x: Dr.Sym -> @+i: Nat -> G(Dr.Node.rest{x, i}, f(Dr.Node.rest{x, i}))
-    case 12n: @+x: Dr.Sym -> @+i: Nat -> @+as: List<&2, Dr.Sym> -> G(Dr.Node.tail{x, i, as}, f(Dr.Node.tail{x, i, as}))
-    case 13n: @+i: Nat -> G(Dr.Node.open{i}, f(Dr.Node.open{i}))
-    case 14n: @+p: Nt.Prim -> @+a: Dr.Sym -> @+b: Dr.Sym -> G(Dr.Node.prim{p, a, b}, f(Dr.Node.prim{p, a, b}))
-    case 15n: @+r: Nt.Rel -> @+a: Dr.Sym -> @+b: Dr.Sym -> @+x: Dr.Sym -> @+y: Dr.Sym -> G(Dr.Node.pick{r, a, b, x, y}, f(Dr.Node.pick{r, a, b, x, y}))
+    case 0n: G(Dr.Node.any{}, P.applied(Dr.Node, R, f, Dr.Node.any{}))
+    case 1n: @+q: Bk.Quan -> @+a: Dr.Sym -> @+b: Dr.Sym -> G(Dr.Node.tup{q, a, b}, P.applied(Dr.Node, R, f, Dr.Node.tup{q, a, b}))
+    case 2n: @+as: List<&2, Dr.Sym> -> G(Dr.Node.row{as}, P.applied(Dr.Node, R, f, Dr.Node.row{as}))
+    case 3n: @+k: List<&2, Word(8n)> -> @+as: List<&2, Dr.Sym> -> G(Dr.Node.ctor{k, as}, P.applied(Dr.Node, R, f, Dr.Node.ctor{k, as}))
+    case 4n: @+a: Fl.Atom -> G(Dr.Node.norm{a}, P.applied(Dr.Node, R, f, Dr.Node.norm{a}))
+    case 5n: @+k: List<&2, Word(8n)> -> @+as: List<&2, Dr.Sym> -> G(Dr.Node.view{k, as}, P.applied(Dr.Node, R, f, Dr.Node.view{k, as}))
+    case 6n: @+l: Dr.Sym -> @+a: Dr.Sym -> @+b: Dr.Sym -> G(Dr.Node.two{l, a, b}, P.applied(Dr.Node, R, f, Dr.Node.two{l, a, b}))
+    case 7n: @+d0: Bool -> @+fn: Cd.Code -> @+vs: List<&2, Dr.Sym> -> G(Dr.Node.fun{d0, fn, vs}, P.applied(Dr.Node, R, f, Dr.Node.fun{d0, fn, vs}))
+    case 8n: @+k: List<&2, Word(8n)> -> @+d0: Bool -> @+p: Dr.Sym -> G(Dr.Node.pap{k, d0, p}, P.applied(Dr.Node, R, f, Dr.Node.pap{k, d0, p}))
+    case 9n: @+fn: Cd.Code -> @+vs: List<&2, Dr.Sym> -> G(Dr.Node.exp{fn, vs}, P.applied(Dr.Node, R, f, Dr.Node.exp{fn, vs}))
+    case 10n: @+x: Dr.Sym -> @+fst: Bool -> @+j: Maybe<&2, Nat> -> G(Dr.Node.part{x, fst, j}, P.applied(Dr.Node, R, f, Dr.Node.part{x, fst, j}))
+    case 11n: @+x: Dr.Sym -> @+i: Nat -> G(Dr.Node.rest{x, i}, P.applied(Dr.Node, R, f, Dr.Node.rest{x, i}))
+    case 12n: @+x: Dr.Sym -> @+i: Nat -> @+as: List<&2, Dr.Sym> -> G(Dr.Node.tail{x, i, as}, P.applied(Dr.Node, R, f, Dr.Node.tail{x, i, as}))
+    case 13n: @+i: Nat -> G(Dr.Node.open{i}, P.applied(Dr.Node, R, f, Dr.Node.open{i}))
+    case 14n: @+p: Nt.Prim -> @+a: Dr.Sym -> @+b: Dr.Sym -> G(Dr.Node.prim{p, a, b}, P.applied(Dr.Node, R, f, Dr.Node.prim{p, a, b}))
+    case 15n: @+r: Nt.Rel -> @+a: Dr.Sym -> @+b: Dr.Sym -> @+x: Dr.Sym -> @+y: Dr.Sym -> G(Dr.Node.pick{r, a, b, x, y}, P.applied(Dr.Node, R, f, Dr.Node.pick{r, a, b, x, y}))
     case _: Unit
 
 def node.at.f(+idx: Nat, -R: Type, nd: Dr.Node, -f: Dr.Node -> R, -d: Dr.Node -> R, -G: Dr.Node -> R -> Type,

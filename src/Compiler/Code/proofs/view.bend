@@ -287,15 +287,15 @@ def val.mask_f(+idx: Nat, -R: Type, f: Cd.Val -> R, d: Cd.Val -> R) -> Cd.Val ->
 
 def Val.HitF(idx: Nat, -R: Type, f: Cd.Val -> R, G: Cd.Val -> R -> Type) -> Type:
   match idx:
-    case 0n: @+k: List<&2, Word(8n)> -> G(Cd.Val.lab{k}, f(Cd.Val.lab{k}))
-    case 1n: G(Cd.Val.rfl{}, f(Cd.Val.rfl{}))
-    case 2n: G(Cd.Val.opq{}, f(Cd.Val.opq{}))
-    case 3n: @+q: Bk.Quan -> @+a: Cd.Val -> @+b: Cd.Val -> G(Cd.Val.tup{q, a, b}, f(Cd.Val.tup{q, a, b}))
-    case 4n: @+d0: Bool -> @+fn: Cd.Code -> @+w: Cd.Val -> G(Cd.Val.fun{d0, fn, w}, f(Cd.Val.fun{d0, fn, w}))
-    case 5n: @+fn: Cd.Code -> @+w: Cd.Val -> G(Cd.Val.exp{fn, w}, f(Cd.Val.exp{fn, w}))
-    case 6n: @+k: List<&2, Word(8n)> -> @+d0: Bool -> @+w: Cd.Val -> G(Cd.Val.pap{k, d0, w}, f(Cd.Val.pap{k, d0, w}))
-    case 7n: G(Cd.Val.nil{}, f(Cd.Val.nil{}))
-    case 8n: @+a: Cd.Val -> @+b: Cd.Val -> G(Cd.Val.con{a, b}, f(Cd.Val.con{a, b}))
+    case 0n: @+k: List<&2, Word(8n)> -> G(Cd.Val.lab{k}, P.applied(Cd.Val, R, f, Cd.Val.lab{k}))
+    case 1n: G(Cd.Val.rfl{}, P.applied(Cd.Val, R, f, Cd.Val.rfl{}))
+    case 2n: G(Cd.Val.opq{}, P.applied(Cd.Val, R, f, Cd.Val.opq{}))
+    case 3n: @+q: Bk.Quan -> @+a: Cd.Val -> @+b: Cd.Val -> G(Cd.Val.tup{q, a, b}, P.applied(Cd.Val, R, f, Cd.Val.tup{q, a, b}))
+    case 4n: @+d0: Bool -> @+fn: Cd.Code -> @+w: Cd.Val -> G(Cd.Val.fun{d0, fn, w}, P.applied(Cd.Val, R, f, Cd.Val.fun{d0, fn, w}))
+    case 5n: @+fn: Cd.Code -> @+w: Cd.Val -> G(Cd.Val.exp{fn, w}, P.applied(Cd.Val, R, f, Cd.Val.exp{fn, w}))
+    case 6n: @+k: List<&2, Word(8n)> -> @+d0: Bool -> @+w: Cd.Val -> G(Cd.Val.pap{k, d0, w}, P.applied(Cd.Val, R, f, Cd.Val.pap{k, d0, w}))
+    case 7n: G(Cd.Val.nil{}, P.applied(Cd.Val, R, f, Cd.Val.nil{}))
+    case 8n: @+a: Cd.Val -> @+b: Cd.Val -> G(Cd.Val.con{a, b}, P.applied(Cd.Val, R, f, Cd.Val.con{a, b}))
     case _: Unit
 
 def val.at.f(+idx: Nat, -R: Type, v: Cd.Val, -f: Cd.Val -> R, -d: Cd.Val -> R, -G: Cd.Val -> R -> Type,
@@ -388,13 +388,13 @@ def atom.mask_f(+idx: Nat, -R: Type, f: Cd.Atom -> R, d: Cd.Atom -> R) -> Cd.Ato
 
 def Atom.HitF(idx: Nat, -R: Type, f: Cd.Atom -> R, G: Cd.Atom -> R -> Type) -> Type:
   match idx:
-    case 0n: @+i: Nat -> G(Cd.Atom.loc{i}, f(Cd.Atom.loc{i}))
-    case 1n: @+k: List<&2, Word(8n)> -> G(Cd.Atom.lab{k}, f(Cd.Atom.lab{k}))
-    case 2n: G(Cd.Atom.rfl{}, f(Cd.Atom.rfl{}))
-    case 3n: G(Cd.Atom.opq{}, f(Cd.Atom.opq{}))
-    case 4n: G(Cd.Atom.nil{}, f(Cd.Atom.nil{}))
-    case 5n: @+k: List<&2, Word(8n)> -> G(Cd.Atom.glo{k}, f(Cd.Atom.glo{k}))
-    case 6n: G(Cd.Atom.bad{}, f(Cd.Atom.bad{}))
+    case 0n: @+i: Nat -> G(Cd.Atom.loc{i}, P.applied(Cd.Atom, R, f, Cd.Atom.loc{i}))
+    case 1n: @+k: List<&2, Word(8n)> -> G(Cd.Atom.lab{k}, P.applied(Cd.Atom, R, f, Cd.Atom.lab{k}))
+    case 2n: G(Cd.Atom.rfl{}, P.applied(Cd.Atom, R, f, Cd.Atom.rfl{}))
+    case 3n: G(Cd.Atom.opq{}, P.applied(Cd.Atom, R, f, Cd.Atom.opq{}))
+    case 4n: G(Cd.Atom.nil{}, P.applied(Cd.Atom, R, f, Cd.Atom.nil{}))
+    case 5n: @+k: List<&2, Word(8n)> -> G(Cd.Atom.glo{k}, P.applied(Cd.Atom, R, f, Cd.Atom.glo{k}))
+    case 6n: G(Cd.Atom.bad{}, P.applied(Cd.Atom, R, f, Cd.Atom.bad{}))
     case _: Unit
 
 def atom.at.f(+idx: Nat, -R: Type, a: Cd.Atom, -f: Cd.Atom -> R, -d: Cd.Atom -> R, -G: Cd.Atom -> R -> Type,
@@ -519,30 +519,30 @@ def code.mask_f(+idx: Nat, -R: Type, f: Cd.Code -> R, d: Cd.Code -> R) -> Cd.Cod
 
 def Code.HitF(idx: Nat, -R: Type, f: Cd.Code -> R, G: Cd.Code -> R -> Type) -> Type:
   match idx:
-    case 0n: @+x: Cd.Atom -> G(Cd.Code.ret{x}, f(Cd.Code.ret{x}))
-    case 1n: @+v: Cd.Val -> G(Cd.Code.lit{v}, f(Cd.Code.lit{v}))
-    case 2n: @+x: Cd.Atom -> G(Cd.Code.eval{x}, f(Cd.Code.eval{x}))
-    case 3n: @+b: Bool -> @+fn: Cd.Atom -> @+x: Cd.Atom -> G(Cd.Code.app{b, fn, x}, f(Cd.Code.app{b, fn, x}))
-    case 4n: @+t: Bool -> @+fn: Cd.Atom -> @+p: Cd.Atom -> G(Cd.Code.apply{t, fn, p}, f(Cd.Code.apply{t, fn, p}))
-    case 5n: @+k: List<&2, Word(8n)> -> @+as: List<&2, Cd.Atom> -> G(Cd.Code.call{k, as}, f(Cd.Code.call{k, as}))
-    case 6n: @+k: List<&2, Word(8n)> -> G(Cd.Code.jump{k}, f(Cd.Code.jump{k}))
-    case 7n: @+fn: Cd.Code -> @+as: List<&2, Cd.Atom> -> @+c0: Cd.Code -> G(Cd.Code.push{fn, as, c0}, f(Cd.Code.push{fn, as, c0}))
-    case 8n: @+q: Bk.Quan -> @+x: Cd.Atom -> @+y: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.tup{q, x, y, c0}, f(Cd.Code.tup{q, x, y, c0}))
-    case 9n: @+x: Cd.Atom -> @+y: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.con{x, y, c0}, f(Cd.Code.con{x, y, c0}))
-    case 10n: @+b: Bool -> @+fn: Cd.Code -> @+as: List<&2, Cd.Atom> -> @+c0: Cd.Code -> G(Cd.Code.clo{b, fn, as, c0}, f(Cd.Code.clo{b, fn, as, c0}))
-    case 11n: @+fn: Cd.Code -> @+as: List<&2, Cd.Atom> -> @+c0: Cd.Code -> G(Cd.Code.exp{fn, as, c0}, f(Cd.Code.exp{fn, as, c0}))
-    case 12n: @+k: List<&2, Word(8n)> -> @+b: Bool -> @+x: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.pap{k, b, x, c0}, f(Cd.Code.pap{k, b, x, c0}))
-    case 13n: @+x: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.open{x, c0}, f(Cd.Code.open{x, c0}))
-    case 14n: @+b: Bool -> @+x: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.split{b, x, c0}, f(Cd.Code.split{b, x, c0}))
-    case 15n: @+x: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.unpair{x, c0}, f(Cd.Code.unpair{x, c0}))
-    case 16n: @+x: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.data{x, c0}, f(Cd.Code.data{x, c0}))
-    case 17n: @+x: Cd.Atom -> @+k: List<&2, Word(8n)> -> @+h0: Cd.Code -> @+m0: Cd.Code -> G(Cd.Code.mat{x, k, h0, m0}, f(Cd.Code.mat{x, k, h0, m0}))
-    case 18n: @+x: Cd.Atom -> @+k: List<&2, Word(8n)> -> @+n: Nat -> @+h0: Cd.Code -> @+m0: Cd.Code -> G(Cd.Code.case{x, k, n, h0, m0}, f(Cd.Code.case{x, k, n, h0, m0}))
-    case 19n: @+x: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.rfl{x, c0}, f(Cd.Code.rfl{x, c0}))
-    case 20n: @+x: Cd.Atom -> @+y: Cd.Atom -> G(Cd.Code.min{x, y}, f(Cd.Code.min{x, y}))
-    case 21n: @+as: List<&2, Cd.Atom> -> @+c0: Cd.Code -> G(Cd.Code.cut{as, c0}, f(Cd.Code.cut{as, c0}))
-    case 22n: @+x: Cd.Atom -> @+h0: Cd.Code -> @+m0: Cd.Code -> G(Cd.Code.more{x, h0, m0}, f(Cd.Code.more{x, h0, m0}))
-    case 23n: G(Cd.Code.stuck{}, f(Cd.Code.stuck{}))
+    case 0n: @+x: Cd.Atom -> G(Cd.Code.ret{x}, P.applied(Cd.Code, R, f, Cd.Code.ret{x}))
+    case 1n: @+v: Cd.Val -> G(Cd.Code.lit{v}, P.applied(Cd.Code, R, f, Cd.Code.lit{v}))
+    case 2n: @+x: Cd.Atom -> G(Cd.Code.eval{x}, P.applied(Cd.Code, R, f, Cd.Code.eval{x}))
+    case 3n: @+b: Bool -> @+fn: Cd.Atom -> @+x: Cd.Atom -> G(Cd.Code.app{b, fn, x}, P.applied(Cd.Code, R, f, Cd.Code.app{b, fn, x}))
+    case 4n: @+t: Bool -> @+fn: Cd.Atom -> @+p: Cd.Atom -> G(Cd.Code.apply{t, fn, p}, P.applied(Cd.Code, R, f, Cd.Code.apply{t, fn, p}))
+    case 5n: @+k: List<&2, Word(8n)> -> @+as: List<&2, Cd.Atom> -> G(Cd.Code.call{k, as}, P.applied(Cd.Code, R, f, Cd.Code.call{k, as}))
+    case 6n: @+k: List<&2, Word(8n)> -> G(Cd.Code.jump{k}, P.applied(Cd.Code, R, f, Cd.Code.jump{k}))
+    case 7n: @+fn: Cd.Code -> @+as: List<&2, Cd.Atom> -> @+c0: Cd.Code -> G(Cd.Code.push{fn, as, c0}, P.applied(Cd.Code, R, f, Cd.Code.push{fn, as, c0}))
+    case 8n: @+q: Bk.Quan -> @+x: Cd.Atom -> @+y: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.tup{q, x, y, c0}, P.applied(Cd.Code, R, f, Cd.Code.tup{q, x, y, c0}))
+    case 9n: @+x: Cd.Atom -> @+y: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.con{x, y, c0}, P.applied(Cd.Code, R, f, Cd.Code.con{x, y, c0}))
+    case 10n: @+b: Bool -> @+fn: Cd.Code -> @+as: List<&2, Cd.Atom> -> @+c0: Cd.Code -> G(Cd.Code.clo{b, fn, as, c0}, P.applied(Cd.Code, R, f, Cd.Code.clo{b, fn, as, c0}))
+    case 11n: @+fn: Cd.Code -> @+as: List<&2, Cd.Atom> -> @+c0: Cd.Code -> G(Cd.Code.exp{fn, as, c0}, P.applied(Cd.Code, R, f, Cd.Code.exp{fn, as, c0}))
+    case 12n: @+k: List<&2, Word(8n)> -> @+b: Bool -> @+x: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.pap{k, b, x, c0}, P.applied(Cd.Code, R, f, Cd.Code.pap{k, b, x, c0}))
+    case 13n: @+x: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.open{x, c0}, P.applied(Cd.Code, R, f, Cd.Code.open{x, c0}))
+    case 14n: @+b: Bool -> @+x: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.split{b, x, c0}, P.applied(Cd.Code, R, f, Cd.Code.split{b, x, c0}))
+    case 15n: @+x: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.unpair{x, c0}, P.applied(Cd.Code, R, f, Cd.Code.unpair{x, c0}))
+    case 16n: @+x: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.data{x, c0}, P.applied(Cd.Code, R, f, Cd.Code.data{x, c0}))
+    case 17n: @+x: Cd.Atom -> @+k: List<&2, Word(8n)> -> @+h0: Cd.Code -> @+m0: Cd.Code -> G(Cd.Code.mat{x, k, h0, m0}, P.applied(Cd.Code, R, f, Cd.Code.mat{x, k, h0, m0}))
+    case 18n: @+x: Cd.Atom -> @+k: List<&2, Word(8n)> -> @+n: Nat -> @+h0: Cd.Code -> @+m0: Cd.Code -> G(Cd.Code.case{x, k, n, h0, m0}, P.applied(Cd.Code, R, f, Cd.Code.case{x, k, n, h0, m0}))
+    case 19n: @+x: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.rfl{x, c0}, P.applied(Cd.Code, R, f, Cd.Code.rfl{x, c0}))
+    case 20n: @+x: Cd.Atom -> @+y: Cd.Atom -> G(Cd.Code.min{x, y}, P.applied(Cd.Code, R, f, Cd.Code.min{x, y}))
+    case 21n: @+as: List<&2, Cd.Atom> -> @+c0: Cd.Code -> G(Cd.Code.cut{as, c0}, P.applied(Cd.Code, R, f, Cd.Code.cut{as, c0}))
+    case 22n: @+x: Cd.Atom -> @+h0: Cd.Code -> @+m0: Cd.Code -> G(Cd.Code.more{x, h0, m0}, P.applied(Cd.Code, R, f, Cd.Code.more{x, h0, m0}))
+    case 23n: G(Cd.Code.stuck{}, P.applied(Cd.Code, R, f, Cd.Code.stuck{}))
     case _: Unit
 
 def code.at.f(+idx: Nat, -R: Type, c: Cd.Code, -f: Cd.Code -> R, -d: Cd.Code -> R, -G: Cd.Code -> R -> Type,
