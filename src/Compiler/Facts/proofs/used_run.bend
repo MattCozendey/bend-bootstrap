@@ -150,17 +150,29 @@ def spine(xs: List<&2, El.Arg>, +t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +
     case Con{El.Arg{+q, +x}, +rest}:
       spine(rest, Bk.Term.App{q, t, x}, N, Kt.and.r(N.known(x, N), args(rest, N), h), N.both(N.known(t, N), N.known(x, N), g, Kt.and.l(N.known(x, N), args(rest, N), h)))
 
+def HeadG(u: Bk.Term, r: Bk.Term) -> Type:
+  @+N: N.Names() -> @+h: {N.known(u, N) == True{} : Bool} -> {N.known(r, N) == True{} : Bool}
+
+def head.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, ih: HeadG(f, El.Term.head(f))) ->
+  HeadG(Bk.Term.App{q, f, x}, El.Term.head(f)):
+  +N => +h => ih(N, Kt.and.l(N.known(f, N), N.known(x, N), h))
+
 def head(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(t, N) == True{} : Bool}) -> {N.known(El.Term.head(t), N) == True{} : Bool}:
-  Vt.term.app_ind(~Bk.Term, ~El.Term.head, ~(u => u),
-    ~(u => r => @+N0: List<&2, List<&2, Word(8n)>> -> @+h0: {N.known(u, N0) == True{} : Bool} -> {N.known(r, N0) == True{} : Bool}),
-    ~(_ => _ => +h0 => h0), ~{==},
-    ~(_ => +f => +x => ih => +N0 => +h0 => ih(N0, Kt.and.l(N.known(f, N0), N.known(x, N0), h0))), t)(N, h)
+  Vt.term.app_ind(~Bk.Term, ~El.Term.head, ~(u => u), ~HeadG, ~(_ => _ => h0 => h0), ~{==}, ~head.app, t)(N, h)
+
+def SpreadG(u: Bk.Term, r: List<&2, El.Arg> -> List<&2, El.Arg>) -> Type:
+  @+xs: List<&2, El.Arg> -> @+N: N.Names() -> @+h: {N.known(u, N) == True{} : Bool} ->
+  {args(xs, N) == True{} : Bool} -> {args(r(xs), N) == True{} : Bool}
+
+def spread.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, ih: SpreadG(f, El.Term.args(f))) ->
+  SpreadG(Bk.Term.App{q, f, x}, El.Term.args(Bk.Term.App{q, f, x})):
+  +xs => +N => +h => g =>
+    ih(Con{El.Arg{q, x}, xs}, N, Kt.and.l(N.known(f, N), N.known(x, N), h),
+      N.both(N.known(x, N), args(xs, N), Kt.and.r(N.known(f, N), N.known(x, N), h), g))
 
 def spread(t: Bk.Term, +xs: List<&2, El.Arg>, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(t, N) == True{} : Bool}, g: {args(xs, N) == True{} : Bool}) -> {args(El.Term.args(t, xs), N) == True{} : Bool}:
-  Vt.term.app_ind(~(List<&2, El.Arg> -> List<&2, El.Arg>), ~(u => xs0 => El.Term.args(u, xs0)), ~(_ => xs0 => xs0),
-    ~(u => r => @+xs0: List<&2, El.Arg> -> @+N0: List<&2, List<&2, Word(8n)>> -> @+h0: {N.known(u, N0) == True{} : Bool} -> @g0: {args(xs0, N0) == True{} : Bool} -> {args(r(xs0), N0) == True{} : Bool}),
-    ~(_ => _ => _ => _ => g0 => g0), ~{==},
-    ~(+q => +f => +x => ih => +xs0 => +N0 => +h0 => g0 => ih(Con{El.Arg{q, x}, xs0}, N0, Kt.and.l(N.known(f, N0), N.known(x, N0), h0), N.both(N.known(x, N0), args(xs0, N0), Kt.and.r(N.known(f, N0), N.known(x, N0), h0), g0))), t)(xs, N, h, g)
+  Vt.term.app_ind(~(List<&2, El.Arg> -> List<&2, El.Arg>), ~El.Term.args, ~(_ => xs0 => xs0),
+    ~SpreadG, ~(_ => _ => _ => _ => g0 => g0), ~{==}, ~spread.app, t)(xs, N, h, g)
 
 # Calls
 # -----
@@ -372,6 +384,11 @@ def vals.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
   %call.same(Bk.Term.App{q, f, x}, N, ds, es, a, h) : {l == El.Eval.vals.app(b, Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{}))), _) : Bool}
   {==}
 
+def vals.ref(+k: List<&2, Word(8n)>, +b: Bool, +N: N.Names(), +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.Ref{k}, N) == True{} : Bool}) ->
+  {El.Eval.vals(ds, Bk.Term.Ref{k}, b) == El.Eval.vals(es, Bk.Term.Ref{k}, b) : Bool}:
+  %call.same(Bk.Term.Ref{k}, N, ds, es, a, h) : {El.Eval.vals.ref(b, El.Eval.callWalk(ds, Bk.Term.Ref{k})) == El.Eval.vals.ref(b, _) : Bool}
+  {==}
+
 def vals.same(t: Bk.Term, b: Bool, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(t, N) == True{} : Bool}) -> {El.Eval.vals(ds, t, b) == El.Eval.vals(es, t, b) : Bool}:
   Vt.term.vals_ind(
     ~(List<&2, Bk.Def> -> List<&2, Bk.Def> -> Bool -> P2(Bool)),
@@ -379,7 +396,7 @@ def vals.same(t: Bk.Term, b: Bool, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&
     ~(u => _ => _ => b0 => Tuple{El.Eval.vals(Nil{}, u, b0), El.Eval.vals(Nil{}, u, b0)}),
     ~ValsG,
     ~(_ => _ => _ => _ => _ => _ => _ => {==}), ~{==},
-    ~(+k => +b0 => +N0 => +ds0 => +es0 => +a0 => +h0 => (%call.same(Bk.Term.Ref{k}, N0, ds0, es0, a0, h0) : {El.Eval.vals.ref(b0, El.Eval.callWalk(ds0, Bk.Term.Ref{k})) == El.Eval.vals.ref(b0, _) : Bool}; {==})),
+    ~vals.ref,
     ~vals.app,
     ~(+q => +x => +y => ihx => ihy => +b0 => +N0 => +ds0 => +es0 => +a0 => +h0 => vals.tup(q, x, y, ihx, ihy, b0, N0, ds0, es0, a0, h0)),
     t)(b, N, ds, es, a, h)
@@ -504,6 +521,10 @@ def step.s_rwt(+e: Bk.Term, +P: Bk.Term, +f: Bk.Term, ihe: StepSameG(e, ds => es
   %vals.same(e, False{}, N, ds, es, a, Kt.and.l(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h)) : {El.Eval.step.rwt(e, P, f, El.Eval.step(ds, e), El.Eval.vals(ds, e, False{})) == El.Eval.step.rwt(e, P, f, El.Eval.step(ds, e), _) : Maybe<Bk.Term>}
   {==}
 
+def step.ref(+k: List<&2, Word(8n)>, +N: N.Names(), +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.Ref{k}, N) == True{} : Bool}) ->
+  {El.Eval.step(ds, Bk.Term.Ref{k}) == El.Eval.step(es, Bk.Term.Ref{k}) : Maybe<Bk.Term>}:
+  run.same(Bk.Term.Ref{k}, N, ds, es, a, h)
+
 def step.same(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(t, N) == True{} : Bool}) -> {El.Eval.step(ds, t) == El.Eval.step(es, t) : Maybe<Bk.Term>}:
   Vt.term.step_ind(
     ~(List<&2, Bk.Def> -> List<&2, Bk.Def> -> P2(Maybe<Bk.Term>)),
@@ -512,7 +533,7 @@ def step.same(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def
     ~StepSameG,
     ~(_ => _ => _ => _ => _ => _ => {==}), ~{==},
     ~(_ => _ => _ => _ => _ => _ => {==}),
-    ~(+k => +N0 => +ds0 => +es0 => +a0 => +h0 => run.same(Bk.Term.Ref{k}, N0, ds0, es0, a0, h0)),
+    ~step.ref,
     ~(_ => _ => _ => _ => _ => _ => _ => {==}),
     ~step.s_let,
     ~step.s_min,
@@ -648,6 +669,10 @@ def step.i_rwt(+e: Bk.Term, +P: Bk.Term, +f: Bk.Term, ihe: StepInG(e, ds => El.E
   +hp = {Kt.and.r(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h) : {Bool.and(N.known(P, N), N.known(f, N)) == True{} : Bool}}
   Rwt.in(e, P, f, El.Eval.step(ds, e), El.Eval.vals(ds, e, False{}), N, hp, Kt.and.r(N.known(P, N), N.known(f, N), hp), ihe(N, ds, es, a, Kt.and.l(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h)))
 
+def step.ref_in(+k: List<&2, Word(8n)>, +N: N.Names(), +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.Ref{k}, N) == True{} : Bool}) ->
+  {one(El.Eval.step(ds, Bk.Term.Ref{k}), N) == True{} : Bool}:
+  run.in(Bk.Term.Ref{k}, N, ds, es, a, h)
+
 def step.in(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(t, N) == True{} : Bool}) -> {one(El.Eval.step(ds, t), N) == True{} : Bool}:
   Vt.term.step_ind(
     ~(List<&2, Bk.Def> -> Maybe<Bk.Term>),
@@ -656,7 +681,7 @@ def step.in(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>,
     ~StepInG,
     ~(_ => _ => _ => _ => _ => _ => {==}), ~{==},
     ~(_ => _ => _ => _ => _ => _ => {==}),
-    ~(+k => +N0 => +ds0 => +es0 => +a0 => +h0 => run.in(Bk.Term.Ref{k}, N0, ds0, es0, a0, h0)),
+    ~step.ref_in,
     ~(+x => +T => +N0 => _ => _ => _ => +h0 => Kt.and.l(N.known(x, N0), N.known(T, N0), h0)),
     ~step.i_let,
     ~step.i_min,

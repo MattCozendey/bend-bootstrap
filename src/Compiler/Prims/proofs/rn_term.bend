@@ -181,6 +181,13 @@ def spine(+r: Pm.Ren, xs: List<&2, El.Arg>, +t: Bk.Term) -> {Pm.Term.ren(r, El.T
     case Con{El.Arg{+q, +x}, +rest}:
       spine(r, rest, Bk.Term.App{q, t, x})
 
+def is_data.tup(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term,
+  iha: @+r: Pm.Ren -> {El.Term.is_data(Pm.Term.ren(r, a)) == El.Term.is_data(a) : Bool},
+  ihb: @+r: Pm.Ren -> {El.Term.is_data(Pm.Term.ren(r, b)) == El.Term.is_data(b) : Bool},
+  +r: Pm.Ren) -> {El.Term.is_data(Pm.Term.ren(r, Bk.Term.Tup{q, a, b})) == El.Term.is_data(Bk.Term.Tup{q, a, b}) : Bool}:
+  Sk.cong2(Bool, Bool, Bool, u => v => Bool.and(Bool.or(Bool.not(El.Quan.live(q)), u), v),
+    El.Term.is_data(Pm.Term.ren(r, a)), El.Term.is_data(a), El.Term.is_data(Pm.Term.ren(r, b)), El.Term.is_data(b), iha(r), ihb(r))
+
 # FACT
 def is_data(+r: Pm.Ren, t: Bk.Term) -> {El.Term.is_data(Pm.Term.ren(r, t)) == El.Term.is_data(t) : Bool}:
   Vt.term.tup_ind(~(@+r0: Pm.Ren -> Sk.P2(Bool, Bool)),
@@ -188,9 +195,7 @@ def is_data(+r: Pm.Ren, t: Bk.Term) -> {El.Term.is_data(Pm.Term.ren(r, t)) == El
     ~(u => _ => (El.Term.is_data(u), El.Term.is_data(u))),
     ~(_ => p => @+r0: Pm.Ren -> {Sk.p2.fst(Bool, Bool, p(r0)) == Sk.p2.snd(Bool, Bool, p(r0)) : Bool}),
     ~(_ => _ => {==}), ~{==},
-    ~(+q => +a => +b => iha => ihb => +r0 =>
-      Sk.cong2(Bool, Bool, Bool, u => v => Bool.and(Bool.or(Bool.not(El.Quan.live(q)), u), v),
-        El.Term.is_data(Pm.Term.ren(r0, a)), El.Term.is_data(a), El.Term.is_data(Pm.Term.ren(r0, b)), El.Term.is_data(b), iha(r0), ihb(r0))), t)(r)
+    ~is_data.tup, t)(r)
 
 # FACT
 def is_former(+r: Pm.Ren, t: Bk.Term) -> {El.Term.is_former(Pm.Term.ren(r, t)) == El.Term.is_former(t) : Bool}:
