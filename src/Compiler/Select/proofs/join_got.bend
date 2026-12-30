@@ -275,7 +275,7 @@ def loc.same(a: Fl.Atom, +i: Nat, h: E.T(Sl.Atom.same(a, Fl.Atom.loc{i}))) -> {a
 def bool.same.imm(v: Fl.Val, +b: Bool, h: E.T(Sl.Atom.same(Fl.Atom.imm{v}, Sl.Atom.bool(b)))) -> {Fl.Atom.imm{v} == Sl.Atom.bool(b) : Fl.Atom}:
   Fv.val.at(4n, v, u => Sl.Atom.same(Fl.Atom.imm{u}, Sl.Atom.bool(b)), u => {Fl.Atom.imm{u} == Sl.Atom.bool(b) : Fl.Atom}, h, {==},
     k => vs => h0 => Fv.val.at(11n, vs, w => Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k, w}}, Sl.Atom.bool(b)), w => {Fl.Atom.imm{Fl.Val.ctor{k, w}} == Sl.Atom.bool(b) : Fl.Atom}, h0, {==},
-      h1 => Equal.cong(List<&2, Word(8n)>, Fl.Atom, j => Fl.Atom.imm{Fl.Val.ctor{j, Fl.Val.nil{}}}, k, Nt.Name.bool(b), Np.name.eq(k, Nt.Name.bool(b), h1))))
+      h1 => Equal.cong(List<&2, Word(8n)>, Fl.Atom, j => Fl.Atom.imm{Fl.Val.ctor{j, Fl.Val.nil{}}}, k, Nt.Name.bool(b), Np.same.eq(k, Nt.Name.bool(b), h1))))
 
 def bool.same(a: Fl.Atom, +b: Bool, h: E.T(Sl.Atom.same(a, Sl.Atom.bool(b)))) -> {a == Sl.Atom.bool(b) : Fl.Atom}:
   match a:

@@ -352,7 +352,7 @@ def keeps.trans(+m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.
 def Cell.is_solid(t: Nt.Cell) -> Bool:
   match t:
     case Nt.Cell.ctor{+k, +n}:
-      Bool.not(Sd.Name.is_eq(k, Sl.Name.leaf()) && Nat.is_eq(n, 1n)) && Bool.not(Sd.Name.is_eq(k, Sl.Name.node()) && Nat.is_eq(n, 2n))
+      Bool.not(Sd.Name.same(k, Sl.Name.leaf()) && Nat.is_eq(n, 1n)) && Bool.not(Sd.Name.same(k, Sl.Name.node()) && Nat.is_eq(n, 2n))
     case _:
       True{}
 
