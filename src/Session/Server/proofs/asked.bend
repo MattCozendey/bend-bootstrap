@@ -6,6 +6,7 @@
 # and logs keep it. So the last reply is what logs.bend says of it (told).
 
 import Base
+import ../../../Shared/queue.bend as Qu
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
@@ -71,13 +72,14 @@ def same.goes(+n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), kept: La.Kept(n, h, us
 # a part leaves the engine as it is
 def cut.engine(k: Sc.Cut<Lk.Patch>, +st: En.Engine, +rev: U32, +sv: Sc.Server<En.Engine, Lk.Patch>) -> {Turn.engine(Sv.Server.cut(k, st, rev), sv) == st : En.Engine}:
   match k:
-    case Sc.Cut{_, Nil{}}: {==}
-    case Sc.Cut{_, Con{_, _}}: {==}
+    case Sc.Cut{_, Qu.Queue{Nil{}, Nil{}}}: {==}
+    case Sc.Cut{_, Qu.Queue{Nil{}, Con{_, _}}}: {==}
+    case Sc.Cut{_, Qu.Queue{Con{_, _}, _}}: {==}
 
 # the server has the engine of the compile
-def compiled.engine(c: En.Compiled, +ps: P.Patches(), +rev: U32, +sv: Sc.Server<En.Engine, Lk.Patch>) -> {Turn.engine(Sv.Server.compiled(c, ps, rev), sv) == La.Compiled.engine(c) : En.Engine}:
+def compiled.engine(c: En.Compiled, +ps: P.Pending(), +rev: U32, +sv: Sc.Server<En.Engine, Lk.Patch>) -> {Turn.engine(Sv.Server.compiled(c, ps, rev), sv) == La.Compiled.engine(c) : En.Engine}:
   match c:
-    case En.Compiled{+qs, +st, _}: cut.engine(Sv.Patches.cut(List.append(&2, Lk.Patch, ps, qs), Sv.Reply.room(), Nil{}), st, rev, sv)
+    case En.Compiled{+qs, +st, _}: cut.engine(Sv.Patches.cut(Sv.Patches.enqueue(ps, qs), Sv.Reply.room(), Nil{}), st, rev, sv)
 
 def compiled.goes(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +w: P.Pieces(), good: Lc.Good(c, n, h, Op.book(h), w)) -> Goes(La.Compiled.engine(c), n, Op.book(h)):
   match c:
@@ -94,14 +96,14 @@ def compiled.goes(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +w: P.Pieces(), goo
 # Requests
 # --------
 
-def load.engine(-P: En.Engine -> Sp.Book() -> Type, b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches(), +sv: Sc.Server<En.Engine, Lk.Patch>, +ds: Sp.Book(),
+def load.engine(-P: En.Engine -> Sp.Book() -> Type, b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Pending(), +sv: Sc.Server<En.Engine, Lk.Patch>, +ds: Sp.Book(),
   on_same: P(st, ds), on_move: @+m: Mv.Move -> P(Mv.Move.run(m, st), Move.book(m, ds))) ->
   P(Turn.engine(Sv.Server.load(b, st, rev, ps), sv), Sp.Book.loaded(b, ds)):
   match b:
     case Some{+es}: on_move(Mv.Move.load{es})
     case None{}: on_same
 
-def upsert.engine(-P: En.Engine -> Sp.Book() -> Type, b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches(), +sv: Sc.Server<En.Engine, Lk.Patch>, +ds: Sp.Book(),
+def upsert.engine(-P: En.Engine -> Sp.Book() -> Type, b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Pending(), +sv: Sc.Server<En.Engine, Lk.Patch>, +ds: Sp.Book(),
   on_same: P(st, ds), on_move: @+m: Mv.Move -> P(Mv.Move.run(m, st), Move.book(m, ds))) ->
   P(Turn.engine(Sv.Server.upsert(b, st, rev, ps), sv), Sp.Book.upserted(b, ds)):
   match b:
@@ -111,7 +113,7 @@ def upsert.engine(-P: En.Engine -> Sp.Book() -> Type, b: Maybe<Sp.Book()>, +st: 
     case None{}: on_same
 
 # FACT: engine-level eliminator for any non-halt command
-def step.engine(-P: En.Engine -> Sp.Book() -> Type, k: Sc.Cmd, +st: En.Engine, +rev: U32, +ps: P.Patches(), +ds: Sp.Book(), no: F(Sp.Cmd.is_halt(k)),
+def step.engine(-P: En.Engine -> Sp.Book() -> Type, k: Sc.Cmd, +st: En.Engine, +rev: U32, +ps: P.Pending(), +ds: Sp.Book(), no: F(Sp.Cmd.is_halt(k)),
   on_same: P(st, ds), on_move: @+m: Mv.Move -> P(Mv.Move.run(m, st), Move.book(m, ds)), on_compile: P(La.Compiled.engine(En.Engine.compile(st)), ds)) ->
   P(Turn.engine(Sv.Server.step(Sc.Server{st, rev, ps}, k), Sc.Server{st, rev, ps}), Sp.Cmd.book(k, ds)):
   match k:
@@ -134,7 +136,7 @@ def step.engine(-P: En.Engine -> Sp.Book() -> Type, k: Sc.Cmd, +st: En.Engine, +
     case Sc.Cmd.bad{}: on_same
 
 # FACT: any command but a halt
-def step.goes(k: Sc.Cmd, +rev: U32, +ps: P.Patches(), +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +room: Lc.Room(n), +kept: La.Kept(n, h, us), no: F(Sp.Cmd.is_halt(k))) ->
+def step.goes(k: Sc.Cmd, +rev: U32, +ps: P.Pending(), +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +room: Lc.Room(n), +kept: La.Kept(n, h, us), no: F(Sp.Cmd.is_halt(k))) ->
   Goes(Turn.engine(Sv.Server.step(Sc.Server{Op.run(h, n), rev, ps}, k), Sc.Server{Op.run(h, n), rev, ps}), n, Sp.Cmd.book(k, Op.book(h))):
   step.engine(st2 => ds2 => Goes(st2, n, ds2), k, Op.run(h, n), rev, ps, Op.book(h), no,
     same.goes(n, h, us, kept),

@@ -189,11 +189,11 @@ def after.keeps(+st1: En.Engine, +h: Op.Ops(), +n: Op.Seed, +ds: Sp.Book(), +s: 
   Gw.present.ended(Op.run(Op.asks(as, h), n), la, pl, s, k, Gw.present.asks(as, h, n, s, k, p))
 
 # the engine after a compile
-def compile.engine(+h: Op.Ops(), +n: Op.Seed, +rev: U32, +ps: P.Patches(), +sv: Sc.Server<En.Engine, Lk.Patch>) -> {Q.Turn.engine(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev), sv) == La.Compiled.engine(En.Engine.compile(Op.run(h, n))) : En.Engine}:
+def compile.engine(+h: Op.Ops(), +n: Op.Seed, +rev: U32, +ps: P.Pending(), +sv: Sc.Server<En.Engine, Lk.Patch>) -> {Q.Turn.engine(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev), sv) == La.Compiled.engine(En.Engine.compile(Op.run(h, n))) : En.Engine}:
   Q.compiled.engine(En.Engine.compile(Op.run(h, n)), ps, rev, sv)
 
 # FACT: any command that keeps the group keeps its sides
-def step.keeps(k: Sc.Cmd, +rev: U32, +ps: P.Patches(), +h: Op.Ops(), +n: Op.Seed, +us: Tn.Turns(), +kept: La.Kept(n, h, us), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(Op.book(h))), no: F(Sp.Cmd.is_halt(k)), b: Sp.Book.keeps(ks, Op.book(h), Sp.Cmd.book(k, Op.book(h))), +s: Nt.Side, +j: List<&2, Word(8n)>, +p: Side(h, n, ks, s, j)) ->
+def step.keeps(k: Sc.Cmd, +rev: U32, +ps: P.Pending(), +h: Op.Ops(), +n: Op.Seed, +us: Tn.Turns(), +kept: La.Kept(n, h, us), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(Op.book(h))), no: F(Sp.Cmd.is_halt(k)), b: Sp.Book.keeps(ks, Op.book(h), Sp.Cmd.book(k, Op.book(h))), +s: Nt.Side, +j: List<&2, Word(8n)>, +p: Side(h, n, ks, s, j)) ->
   Gw.Present(Q.Turn.engine(Sv.Server.step(Sc.Server{Op.run(h, n), rev, ps}, k), Sc.Server{Op.run(h, n), rev, ps}), s, j):
   Q.step.engine(st2 => ds2 => Sp.Book.keeps(ks, Op.book(h), ds2) -> Gw.Present(st2, s, j), k, Op.run(h, n), rev, ps, Op.book(h), no,
     _ => side.has(h, n, ks, s, j, p),
@@ -294,7 +294,7 @@ def after.idle(+st1: En.Engine, +h: Op.Ops(), +n: Op.Seed, +ds: Sp.Book(), a: Gw
   %Equal.sym(En.Engine, st1, Gw.Ended(Op.run(Op.asks(as, h), n), la, pl), e) : Idle(_)
   Gw.now.ended(Op.run(Op.asks(as, h), n), la, pl)
 
-def step.idle(k: Sc.Cmd, +rev: U32, +ps: P.Patches(), +h: Op.Ops(), +n: Op.Seed, +us: Tn.Turns(), +kept: La.Kept(n, h, us), no: F(Sp.Cmd.is_halt(k)), +z: Idle(Op.run(h, n))) -> Idle(Q.Turn.engine(Sv.Server.step(Sc.Server{Op.run(h, n), rev, ps}, k), Sc.Server{Op.run(h, n), rev, ps})):
+def step.idle(k: Sc.Cmd, +rev: U32, +ps: P.Pending(), +h: Op.Ops(), +n: Op.Seed, +us: Tn.Turns(), +kept: La.Kept(n, h, us), no: F(Sp.Cmd.is_halt(k)), +z: Idle(Op.run(h, n))) -> Idle(Q.Turn.engine(Sv.Server.step(Sc.Server{Op.run(h, n), rev, ps}, k), Sc.Server{Op.run(h, n), rev, ps})):
   Q.step.engine(st2 => _ => Idle(st2), k, Op.run(h, n), rev, ps, Op.book(h), no,
     z,
     +m => move.idle(m, Op.run(h, n), z),
