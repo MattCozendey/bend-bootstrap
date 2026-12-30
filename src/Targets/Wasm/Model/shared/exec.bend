@@ -645,31 +645,18 @@ def Wasm.v.joined(+c: Nat, +n: Nat, r: Vc.Vec(c, Word(n)) & List<&2, Bool>) -> W
   (ls, bits) = r
   (Sm.V128.from_lanes(c, n, ls), bits)
 
-# iadd_N of each lane (spec 4.3.5, ivbinop)
-def Wasm.v.iadd(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
+# SIMD integer instructions (spec 4.3.5). Each family has its own set
+# of lane widths. Specialize the lane function at each supported width.
+def Wasm.v.int.binary(~op: @+n: Nat -> Word(n) -> Word(n) -> Word(n), k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
   match k:
     case 8n:
-      Sm.V128.ivbinop(~8n, ~(x => y => Word.add(8n, x, y)), 16n, a, b)
+      Sm.V128.ivbinop(~8n, ~(x => y => op(8n, x, y)), 16n, a, b)
     case 16n:
-      Sm.V128.ivbinop(~16n, ~(x => y => Word.add(16n, x, y)), 8n, a, b)
+      Sm.V128.ivbinop(~16n, ~(x => y => op(16n, x, y)), 8n, a, b)
     case 32n:
-      Sm.V128.ivbinop(~32n, ~(x => y => Word.add(32n, x, y)), 4n, a, b)
+      Sm.V128.ivbinop(~32n, ~(x => y => op(32n, x, y)), 4n, a, b)
     case 64n:
-      Sm.V128.ivbinop(~64n, ~(x => y => Word.add(64n, x, y)), 2n, a, b)
-    case _:
-      a
-
-# isub_N of each lane
-def Wasm.v.isub(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.ivbinop(~8n, ~(x => y => Word.sub(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.ivbinop(~16n, ~(x => y => Word.sub(16n, x, y)), 8n, a, b)
-    case 32n:
-      Sm.V128.ivbinop(~32n, ~(x => y => Word.sub(32n, x, y)), 4n, a, b)
-    case 64n:
-      Sm.V128.ivbinop(~64n, ~(x => y => Word.sub(64n, x, y)), 2n, a, b)
+      Sm.V128.ivbinop(~64n, ~(x => y => op(64n, x, y)), 2n, a, b)
     case _:
       a
 
@@ -685,129 +672,36 @@ def Wasm.v.imul(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
     case _:
       a
 
-# iadd_sat_s_N of each lane
-def Wasm.v.add_sat_s(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
+def Wasm.v.int.narrow(~op: @+n: Nat -> Word(n) -> Word(n) -> Word(n), k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
   match k:
     case 8n:
-      Sm.V128.ivbinop(~8n, ~(x => y => In.Int.add_sat_s(8n, x, y)), 16n, a, b)
+      Sm.V128.ivbinop(~8n, ~(x => y => op(8n, x, y)), 16n, a, b)
     case 16n:
-      Sm.V128.ivbinop(~16n, ~(x => y => In.Int.add_sat_s(16n, x, y)), 8n, a, b)
+      Sm.V128.ivbinop(~16n, ~(x => y => op(16n, x, y)), 8n, a, b)
     case _:
       a
 
-# iadd_sat_u_N of each lane
-def Wasm.v.add_sat_u(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
+def Wasm.v.int.minmax(~op: @+n: Nat -> Word(n) -> Word(n) -> Word(n), k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
   match k:
     case 8n:
-      Sm.V128.ivbinop(~8n, ~(x => y => In.Int.add_sat_u(8n, x, y)), 16n, a, b)
+      Sm.V128.ivbinop(~8n, ~(x => y => op(8n, x, y)), 16n, a, b)
     case 16n:
-      Sm.V128.ivbinop(~16n, ~(x => y => In.Int.add_sat_u(16n, x, y)), 8n, a, b)
-    case _:
-      a
-
-# isub_sat_s_N of each lane
-def Wasm.v.sub_sat_s(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.ivbinop(~8n, ~(x => y => In.Int.sub_sat_s(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.ivbinop(~16n, ~(x => y => In.Int.sub_sat_s(16n, x, y)), 8n, a, b)
-    case _:
-      a
-
-# isub_sat_u_N of each lane
-def Wasm.v.sub_sat_u(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.ivbinop(~8n, ~(x => y => In.Int.sub_sat_u(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.ivbinop(~16n, ~(x => y => In.Int.sub_sat_u(16n, x, y)), 8n, a, b)
-    case _:
-      a
-
-# iavgr_u_N of each lane
-def Wasm.v.avgr_u(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.ivbinop(~8n, ~(x => y => In.Int.avgr_u(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.ivbinop(~16n, ~(x => y => In.Int.avgr_u(16n, x, y)), 8n, a, b)
-    case _:
-      a
-
-# imin_s_N of each lane
-def Wasm.v.min_s(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.ivbinop(~8n, ~(x => y => In.Int.min_s(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.ivbinop(~16n, ~(x => y => In.Int.min_s(16n, x, y)), 8n, a, b)
+      Sm.V128.ivbinop(~16n, ~(x => y => op(16n, x, y)), 8n, a, b)
     case 32n:
-      Sm.V128.ivbinop(~32n, ~(x => y => In.Int.min_s(32n, x, y)), 4n, a, b)
+      Sm.V128.ivbinop(~32n, ~(x => y => op(32n, x, y)), 4n, a, b)
     case _:
       a
 
-# imin_u_N of each lane
-def Wasm.v.min_u(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
+def Wasm.v.int.unary(~op: @+n: Nat -> Word(n) -> Word(n), k: Nat, a: Word(128n)) -> Word(128n):
   match k:
     case 8n:
-      Sm.V128.ivbinop(~8n, ~(x => y => In.Int.min_u(8n, x, y)), 16n, a, b)
+      Sm.V128.ivunop(~8n, ~(x => op(8n, x)), 16n, a)
     case 16n:
-      Sm.V128.ivbinop(~16n, ~(x => y => In.Int.min_u(16n, x, y)), 8n, a, b)
+      Sm.V128.ivunop(~16n, ~(x => op(16n, x)), 8n, a)
     case 32n:
-      Sm.V128.ivbinop(~32n, ~(x => y => In.Int.min_u(32n, x, y)), 4n, a, b)
-    case _:
-      a
-
-# imax_s_N of each lane
-def Wasm.v.max_s(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.ivbinop(~8n, ~(x => y => In.Int.max_s(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.ivbinop(~16n, ~(x => y => In.Int.max_s(16n, x, y)), 8n, a, b)
-    case 32n:
-      Sm.V128.ivbinop(~32n, ~(x => y => In.Int.max_s(32n, x, y)), 4n, a, b)
-    case _:
-      a
-
-# imax_u_N of each lane
-def Wasm.v.max_u(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.ivbinop(~8n, ~(x => y => In.Int.max_u(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.ivbinop(~16n, ~(x => y => In.Int.max_u(16n, x, y)), 8n, a, b)
-    case 32n:
-      Sm.V128.ivbinop(~32n, ~(x => y => In.Int.max_u(32n, x, y)), 4n, a, b)
-    case _:
-      a
-
-# iabs_N of each lane (spec 4.3.5, ivunop)
-def Wasm.v.iabs(k: Nat, a: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.ivunop(~8n, ~(x => In.Int.abs(8n, x)), 16n, a)
-    case 16n:
-      Sm.V128.ivunop(~16n, ~(x => In.Int.abs(16n, x)), 8n, a)
-    case 32n:
-      Sm.V128.ivunop(~32n, ~(x => In.Int.abs(32n, x)), 4n, a)
+      Sm.V128.ivunop(~32n, ~(x => op(32n, x)), 4n, a)
     case 64n:
-      Sm.V128.ivunop(~64n, ~(x => In.Int.abs(64n, x)), 2n, a)
-    case _:
-      a
-
-# ineg_N of each lane
-def Wasm.v.ineg(k: Nat, a: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.ivunop(~8n, ~(x => In.Int.neg(8n, x)), 16n, a)
-    case 16n:
-      Sm.V128.ivunop(~16n, ~(x => In.Int.neg(16n, x)), 8n, a)
-    case 32n:
-      Sm.V128.ivunop(~32n, ~(x => In.Int.neg(32n, x)), 4n, a)
-    case 64n:
-      Sm.V128.ivunop(~64n, ~(x => In.Int.neg(64n, x)), 2n, a)
+      Sm.V128.ivunop(~64n, ~(x => op(64n, x)), 2n, a)
     case _:
       a
 
@@ -819,214 +713,77 @@ def Wasm.v.popcnt(k: Nat, a: Word(128n)) -> Word(128n):
     case _:
       a
 
-# ieq_N of each lane (spec 4.3.5, ivrelop)
-def Wasm.v.ieq(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
+def Wasm.v.int.compare(~op: @+n: Nat -> Word(n) -> Word(n) -> Bool, k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
   match k:
     case 8n:
-      Sm.V128.relop(~8n, ~(x => y => In.Int.is_eq(8n, x, y)), 16n, a, b)
+      Sm.V128.relop(~8n, ~(x => y => op(8n, x, y)), 16n, a, b)
     case 16n:
-      Sm.V128.relop(~16n, ~(x => y => In.Int.is_eq(16n, x, y)), 8n, a, b)
+      Sm.V128.relop(~16n, ~(x => y => op(16n, x, y)), 8n, a, b)
     case 32n:
-      Sm.V128.relop(~32n, ~(x => y => In.Int.is_eq(32n, x, y)), 4n, a, b)
+      Sm.V128.relop(~32n, ~(x => y => op(32n, x, y)), 4n, a, b)
     case 64n:
-      Sm.V128.relop(~64n, ~(x => y => In.Int.is_eq(64n, x, y)), 2n, a, b)
+      Sm.V128.relop(~64n, ~(x => y => op(64n, x, y)), 2n, a, b)
     case _:
       a
 
-# ine_N of each lane
-def Wasm.v.ine(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
+def Wasm.v.int.unsigned(~op: @+n: Nat -> Word(n) -> Word(n) -> Bool, k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
   match k:
     case 8n:
-      Sm.V128.relop(~8n, ~(x => y => In.Int.is_ne(8n, x, y)), 16n, a, b)
+      Sm.V128.relop(~8n, ~(x => y => op(8n, x, y)), 16n, a, b)
     case 16n:
-      Sm.V128.relop(~16n, ~(x => y => In.Int.is_ne(16n, x, y)), 8n, a, b)
+      Sm.V128.relop(~16n, ~(x => y => op(16n, x, y)), 8n, a, b)
     case 32n:
-      Sm.V128.relop(~32n, ~(x => y => In.Int.is_ne(32n, x, y)), 4n, a, b)
+      Sm.V128.relop(~32n, ~(x => y => op(32n, x, y)), 4n, a, b)
+    case _:
+      a
+
+def Wasm.v.int.shift(~op: @+n: Nat -> Word(n) -> Word(n) -> Word(n), k: Nat, a: Word(128n), n: Word(32n)) -> Word(128n):
+  match k:
+    case 8n:
+      Sm.V128.shiftop(~8n, ~(x => y => op(8n, x, y)), 16n, a, n)
+    case 16n:
+      Sm.V128.shiftop(~16n, ~(x => y => op(16n, x, y)), 8n, a, n)
+    case 32n:
+      Sm.V128.shiftop(~32n, ~(x => y => op(32n, x, y)), 4n, a, n)
     case 64n:
-      Sm.V128.relop(~64n, ~(x => y => In.Int.is_ne(64n, x, y)), 2n, a, b)
-    case _:
-      a
-
-# ilt_s_N of each lane
-def Wasm.v.ilt_s(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.relop(~8n, ~(x => y => In.Int.is_lt_s(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.relop(~16n, ~(x => y => In.Int.is_lt_s(16n, x, y)), 8n, a, b)
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => In.Int.is_lt_s(32n, x, y)), 4n, a, b)
-    case 64n:
-      Sm.V128.relop(~64n, ~(x => y => In.Int.is_lt_s(64n, x, y)), 2n, a, b)
-    case _:
-      a
-
-# ilt_u_N of each lane
-def Wasm.v.ilt_u(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.relop(~8n, ~(x => y => In.Int.is_lt_u(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.relop(~16n, ~(x => y => In.Int.is_lt_u(16n, x, y)), 8n, a, b)
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => In.Int.is_lt_u(32n, x, y)), 4n, a, b)
-    case _:
-      a
-
-# igt_s_N of each lane
-def Wasm.v.igt_s(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.relop(~8n, ~(x => y => In.Int.is_gt_s(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.relop(~16n, ~(x => y => In.Int.is_gt_s(16n, x, y)), 8n, a, b)
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => In.Int.is_gt_s(32n, x, y)), 4n, a, b)
-    case 64n:
-      Sm.V128.relop(~64n, ~(x => y => In.Int.is_gt_s(64n, x, y)), 2n, a, b)
-    case _:
-      a
-
-# igt_u_N of each lane
-def Wasm.v.igt_u(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.relop(~8n, ~(x => y => In.Int.is_gt_u(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.relop(~16n, ~(x => y => In.Int.is_gt_u(16n, x, y)), 8n, a, b)
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => In.Int.is_gt_u(32n, x, y)), 4n, a, b)
-    case _:
-      a
-
-# ile_s_N of each lane
-def Wasm.v.ile_s(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.relop(~8n, ~(x => y => In.Int.is_le_s(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.relop(~16n, ~(x => y => In.Int.is_le_s(16n, x, y)), 8n, a, b)
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => In.Int.is_le_s(32n, x, y)), 4n, a, b)
-    case 64n:
-      Sm.V128.relop(~64n, ~(x => y => In.Int.is_le_s(64n, x, y)), 2n, a, b)
-    case _:
-      a
-
-# ile_u_N of each lane
-def Wasm.v.ile_u(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.relop(~8n, ~(x => y => In.Int.is_le_u(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.relop(~16n, ~(x => y => In.Int.is_le_u(16n, x, y)), 8n, a, b)
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => In.Int.is_le_u(32n, x, y)), 4n, a, b)
-    case _:
-      a
-
-# ige_s_N of each lane
-def Wasm.v.ige_s(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.relop(~8n, ~(x => y => In.Int.is_ge_s(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.relop(~16n, ~(x => y => In.Int.is_ge_s(16n, x, y)), 8n, a, b)
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => In.Int.is_ge_s(32n, x, y)), 4n, a, b)
-    case 64n:
-      Sm.V128.relop(~64n, ~(x => y => In.Int.is_ge_s(64n, x, y)), 2n, a, b)
-    case _:
-      a
-
-# ige_u_N of each lane
-def Wasm.v.ige_u(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.relop(~8n, ~(x => y => In.Int.is_ge_u(8n, x, y)), 16n, a, b)
-    case 16n:
-      Sm.V128.relop(~16n, ~(x => y => In.Int.is_ge_u(16n, x, y)), 8n, a, b)
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => In.Int.is_ge_u(32n, x, y)), 4n, a, b)
-    case _:
-      a
-
-# ishl_N of each lane and the count (spec 4.3.5, ivshiftop)
-def Wasm.v.shl(k: Nat, a: Word(128n), n: Word(32n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.shiftop(~8n, ~(x => y => In.Int.shl(8n, x, y)), 16n, a, n)
-    case 16n:
-      Sm.V128.shiftop(~16n, ~(x => y => In.Int.shl(16n, x, y)), 8n, a, n)
-    case 32n:
-      Sm.V128.shiftop(~32n, ~(x => y => In.Int.shl(32n, x, y)), 4n, a, n)
-    case 64n:
-      Sm.V128.shiftop(~64n, ~(x => y => In.Int.shl(64n, x, y)), 2n, a, n)
-    case _:
-      a
-
-# ishr_s_N of each lane and the count
-def Wasm.v.shr_s(k: Nat, a: Word(128n), n: Word(32n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.shiftop(~8n, ~(x => y => In.Int.shr_s(8n, x, y)), 16n, a, n)
-    case 16n:
-      Sm.V128.shiftop(~16n, ~(x => y => In.Int.shr_s(16n, x, y)), 8n, a, n)
-    case 32n:
-      Sm.V128.shiftop(~32n, ~(x => y => In.Int.shr_s(32n, x, y)), 4n, a, n)
-    case 64n:
-      Sm.V128.shiftop(~64n, ~(x => y => In.Int.shr_s(64n, x, y)), 2n, a, n)
-    case _:
-      a
-
-# ishr_u_N of each lane and the count
-def Wasm.v.shr_u(k: Nat, a: Word(128n), n: Word(32n)) -> Word(128n):
-  match k:
-    case 8n:
-      Sm.V128.shiftop(~8n, ~(x => y => In.Int.shr_u(8n, x, y)), 16n, a, n)
-    case 16n:
-      Sm.V128.shiftop(~16n, ~(x => y => In.Int.shr_u(16n, x, y)), 8n, a, n)
-    case 32n:
-      Sm.V128.shiftop(~32n, ~(x => y => In.Int.shr_u(32n, x, y)), 4n, a, n)
-    case 64n:
-      Sm.V128.shiftop(~64n, ~(x => y => In.Int.shr_u(64n, x, y)), 2n, a, n)
+      Sm.V128.shiftop(~64n, ~(x => y => op(64n, x, y)), 2n, a, n)
     case _:
       a
 
 def Wasm.v.add_sat(k: Nat, s: Bool, a: Word(128n), b: Word(128n)) -> Word(128n):
   match s:
     case True{}:
-      Wasm.v.add_sat_s(k, a, b)
+      Wasm.v.int.narrow(~(+n => x => y => In.Int.add_sat_s(n, x, y)), k, a, b)
     case False{}:
-      Wasm.v.add_sat_u(k, a, b)
+      Wasm.v.int.narrow(~(+n => x => y => In.Int.add_sat_u(n, x, y)), k, a, b)
 
 def Wasm.v.sub_sat(k: Nat, s: Bool, a: Word(128n), b: Word(128n)) -> Word(128n):
   match s:
     case True{}:
-      Wasm.v.sub_sat_s(k, a, b)
+      Wasm.v.int.narrow(~(+n => x => y => In.Int.sub_sat_s(n, x, y)), k, a, b)
     case False{}:
-      Wasm.v.sub_sat_u(k, a, b)
+      Wasm.v.int.narrow(~(+n => x => y => In.Int.sub_sat_u(n, x, y)), k, a, b)
 
 def Wasm.v.min(k: Nat, s: Bool, a: Word(128n), b: Word(128n)) -> Word(128n):
   match s:
     case True{}:
-      Wasm.v.min_s(k, a, b)
+      Wasm.v.int.minmax(~(+n => x => y => In.Int.min_s(n, x, y)), k, a, b)
     case False{}:
-      Wasm.v.min_u(k, a, b)
+      Wasm.v.int.minmax(~(+n => x => y => In.Int.min_u(n, x, y)), k, a, b)
 
 def Wasm.v.max(k: Nat, s: Bool, a: Word(128n), b: Word(128n)) -> Word(128n):
   match s:
     case True{}:
-      Wasm.v.max_s(k, a, b)
+      Wasm.v.int.minmax(~(+n => x => y => In.Int.max_s(n, x, y)), k, a, b)
     case False{}:
-      Wasm.v.max_u(k, a, b)
+      Wasm.v.int.minmax(~(+n => x => y => In.Int.max_u(n, x, y)), k, a, b)
 
 def Wasm.v.shr(k: Nat, s: Bool, a: Word(128n), n: Word(32n)) -> Word(128n):
   match s:
     case True{}:
-      Wasm.v.shr_s(k, a, n)
+      Wasm.v.int.shift(~(+n => x => y => In.Int.shr_s(n, x, y)), k, a, n)
     case False{}:
-      Wasm.v.shr_u(k, a, n)
+      Wasm.v.int.shift(~(+n => x => y => In.Int.shr_u(n, x, y)), k, a, n)
 
 # all_true (spec 4.4.2, vtestop): no lane is 0
 def Wasm.v.all_true(k: Nat, a: Word(128n)) -> Bool:
@@ -1364,213 +1121,50 @@ def Wasm.f32.promote(x: Word(32n)) -> Fl.Float.Out<64n>:
     case WCon{b, r}:
       Fl.Float.to_format(23n, 8n, 52n, 11n, WCon{b, r})
 
-# fabs_N of each lane (spec 4.3.5, fvunop)
-def Wasm.v.fabs(k: Nat, a: Word(128n)) -> Word(128n):
+# SIMD float instructions (spec 4.3.5). Arithmetic consumes the
+# engine's choice bits for NaNs. Bit operations and comparisons do not.
+def Wasm.v.float.bits(~f32: Word(32n) -> Word(32n), ~f64: Word(64n) -> Word(64n), k: Nat, a: Word(128n)) -> Word(128n):
   match k:
     case 32n:
-      Sm.V128.ivunop(~32n, ~(x => Wasm.f32.abs(x)), 4n, a)
+      Sm.V128.ivunop(~32n, ~f32, 4n, a)
     case 64n:
-      Sm.V128.ivunop(~64n, ~(x => Wasm.f64.abs(x)), 2n, a)
+      Sm.V128.ivunop(~64n, ~f64, 2n, a)
     case _:
       a
 
-# fneg_N of each lane
-def Wasm.v.fneg(k: Nat, a: Word(128n)) -> Word(128n):
+def Wasm.v.float.unary(~f32: Word(32n) -> Fl.Float.Out<32n>, ~f64: Word(64n) -> Fl.Float.Out<64n>, k: Nat, a: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
   match k:
     case 32n:
-      Sm.V128.ivunop(~32n, ~(x => Wasm.f32.neg(x)), 4n, a)
+      Wasm.v.joined(4n, 32n, Wasm.lanes.out(22n, 8n, 4n, Sm.V128.map(~32n, ~Fl.Float.Out<32n>, ~f32, 4n, a), bits))
     case 64n:
-      Sm.V128.ivunop(~64n, ~(x => Wasm.f64.neg(x)), 2n, a)
+      Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n, Sm.V128.map(~64n, ~Fl.Float.Out<64n>, ~f64, 2n, a), bits))
+    case _:
+      (a, bits)
+
+def Wasm.v.float.binary(~f32: Word(32n) -> Word(32n) -> Fl.Float.Out<32n>, ~f64: Word(64n) -> Word(64n) -> Fl.Float.Out<64n>, k: Nat, a: Word(128n), b: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
+  match k:
+    case 32n:
+      Wasm.v.joined(4n, 32n, Wasm.lanes.out(22n, 8n, 4n, Sm.V128.zip(~32n, ~Fl.Float.Out<32n>, ~f32, 4n, a, b), bits))
+    case 64n:
+      Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n, Sm.V128.zip(~64n, ~Fl.Float.Out<64n>, ~f64, 2n, a, b), bits))
+    case _:
+      (a, bits)
+
+def Wasm.v.float.pseudo(~f32: Word(32n) -> Word(32n) -> Word(32n), ~f64: Word(64n) -> Word(64n) -> Word(64n), k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
+  match k:
+    case 32n:
+      Sm.V128.ivbinop(~32n, ~f32, 4n, a, b)
+    case 64n:
+      Sm.V128.ivbinop(~64n, ~f64, 2n, a, b)
     case _:
       a
 
-# fsqrt_N of each lane, the NaNs the engine's (Wasm.out)
-def Wasm.v.fsqrt(k: Nat, a: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
+def Wasm.v.float.compare(~f32: Word(32n) -> Word(32n) -> Bool, ~f64: Word(64n) -> Word(64n) -> Bool, k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
   match k:
     case 32n:
-      Wasm.v.joined(4n, 32n, Wasm.lanes.out(22n, 8n, 4n, Sm.V128.map(~32n, ~Fl.Float.Out<32n>, ~(x => Wasm.f32.sqrt(x)), 4n, a), bits))
+      Sm.V128.relop(~32n, ~f32, 4n, a, b)
     case 64n:
-      Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n, Sm.V128.map(~64n, ~Fl.Float.Out<64n>, ~(x => Wasm.f64.sqrt(x)), 2n, a), bits))
-    case _:
-      (a, bits)
-
-# fceil_N of each lane
-def Wasm.v.fceil(k: Nat, a: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
-  match k:
-    case 32n:
-      Wasm.v.joined(4n, 32n, Wasm.lanes.out(22n, 8n, 4n, Sm.V128.map(~32n, ~Fl.Float.Out<32n>, ~(x => Wasm.f32.ceil(x)), 4n, a), bits))
-    case 64n:
-      Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n, Sm.V128.map(~64n, ~Fl.Float.Out<64n>, ~(x => Wasm.f64.ceil(x)), 2n, a), bits))
-    case _:
-      (a, bits)
-
-# ffloor_N of each lane
-def Wasm.v.ffloor(k: Nat, a: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
-  match k:
-    case 32n:
-      Wasm.v.joined(4n, 32n, Wasm.lanes.out(22n, 8n, 4n, Sm.V128.map(~32n, ~Fl.Float.Out<32n>, ~(x => Wasm.f32.floor(x)), 4n, a), bits))
-    case 64n:
-      Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n, Sm.V128.map(~64n, ~Fl.Float.Out<64n>, ~(x => Wasm.f64.floor(x)), 2n, a), bits))
-    case _:
-      (a, bits)
-
-# ftrunc_N of each lane
-def Wasm.v.ftrunc(k: Nat, a: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
-  match k:
-    case 32n:
-      Wasm.v.joined(4n, 32n, Wasm.lanes.out(22n, 8n, 4n, Sm.V128.map(~32n, ~Fl.Float.Out<32n>, ~(x => Wasm.f32.trunc(x)), 4n, a), bits))
-    case 64n:
-      Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n, Sm.V128.map(~64n, ~Fl.Float.Out<64n>, ~(x => Wasm.f64.trunc(x)), 2n, a), bits))
-    case _:
-      (a, bits)
-
-# fnearest_N of each lane
-def Wasm.v.fnearest(k: Nat, a: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
-  match k:
-    case 32n:
-      Wasm.v.joined(4n, 32n, Wasm.lanes.out(22n, 8n, 4n, Sm.V128.map(~32n, ~Fl.Float.Out<32n>, ~(x => Wasm.f32.nearest(x)), 4n, a), bits))
-    case 64n:
-      Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n, Sm.V128.map(~64n, ~Fl.Float.Out<64n>, ~(x => Wasm.f64.nearest(x)), 2n, a), bits))
-    case _:
-      (a, bits)
-
-# fadd_N of each lane (spec 4.3.5, fvbinop), the NaNs the engine's
-def Wasm.v.fadd(k: Nat, a: Word(128n), b: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
-  match k:
-    case 32n:
-      Wasm.v.joined(4n, 32n, Wasm.lanes.out(22n, 8n, 4n, Sm.V128.zip(~32n, ~Fl.Float.Out<32n>, ~(x => y => Wasm.f32.add(x, y)), 4n, a, b), bits))
-    case 64n:
-      Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n, Sm.V128.zip(~64n, ~Fl.Float.Out<64n>, ~(x => y => Wasm.f64.add(x, y)), 2n, a, b), bits))
-    case _:
-      (a, bits)
-
-# fsub_N of each lane (spec 4.3.5, fvbinop), the NaNs the engine's
-def Wasm.v.fsub(k: Nat, a: Word(128n), b: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
-  match k:
-    case 32n:
-      Wasm.v.joined(4n, 32n, Wasm.lanes.out(22n, 8n, 4n, Sm.V128.zip(~32n, ~Fl.Float.Out<32n>, ~(x => y => Wasm.f32.sub(x, y)), 4n, a, b), bits))
-    case 64n:
-      Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n, Sm.V128.zip(~64n, ~Fl.Float.Out<64n>, ~(x => y => Wasm.f64.sub(x, y)), 2n, a, b), bits))
-    case _:
-      (a, bits)
-
-# fmul_N of each lane (spec 4.3.5, fvbinop), the NaNs the engine's
-def Wasm.v.fmul(k: Nat, a: Word(128n), b: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
-  match k:
-    case 32n:
-      Wasm.v.joined(4n, 32n, Wasm.lanes.out(22n, 8n, 4n, Sm.V128.zip(~32n, ~Fl.Float.Out<32n>, ~(x => y => Wasm.f32.mul(x, y)), 4n, a, b), bits))
-    case 64n:
-      Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n, Sm.V128.zip(~64n, ~Fl.Float.Out<64n>, ~(x => y => Wasm.f64.mul(x, y)), 2n, a, b), bits))
-    case _:
-      (a, bits)
-
-# fdiv_N of each lane (spec 4.3.5, fvbinop), the NaNs the engine's
-def Wasm.v.fdiv(k: Nat, a: Word(128n), b: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
-  match k:
-    case 32n:
-      Wasm.v.joined(4n, 32n, Wasm.lanes.out(22n, 8n, 4n, Sm.V128.zip(~32n, ~Fl.Float.Out<32n>, ~(x => y => Wasm.f32.div(x, y)), 4n, a, b), bits))
-    case 64n:
-      Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n, Sm.V128.zip(~64n, ~Fl.Float.Out<64n>, ~(x => y => Wasm.f64.div(x, y)), 2n, a, b), bits))
-    case _:
-      (a, bits)
-
-# fmin_N of each lane (spec 4.3.5, fvbinop), the NaNs the engine's
-def Wasm.v.fmin(k: Nat, a: Word(128n), b: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
-  match k:
-    case 32n:
-      Wasm.v.joined(4n, 32n, Wasm.lanes.out(22n, 8n, 4n, Sm.V128.zip(~32n, ~Fl.Float.Out<32n>, ~(x => y => Wasm.f32.min(x, y)), 4n, a, b), bits))
-    case 64n:
-      Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n, Sm.V128.zip(~64n, ~Fl.Float.Out<64n>, ~(x => y => Wasm.f64.min(x, y)), 2n, a, b), bits))
-    case _:
-      (a, bits)
-
-# fmax_N of each lane (spec 4.3.5, fvbinop), the NaNs the engine's
-def Wasm.v.fmax(k: Nat, a: Word(128n), b: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
-  match k:
-    case 32n:
-      Wasm.v.joined(4n, 32n, Wasm.lanes.out(22n, 8n, 4n, Sm.V128.zip(~32n, ~Fl.Float.Out<32n>, ~(x => y => Wasm.f32.max(x, y)), 4n, a, b), bits))
-    case 64n:
-      Wasm.v.joined(2n, 64n, Wasm.lanes.out(51n, 11n, 2n, Sm.V128.zip(~64n, ~Fl.Float.Out<64n>, ~(x => y => Wasm.f64.max(x, y)), 2n, a, b), bits))
-    case _:
-      (a, bits)
-
-# fpmin_N of each lane
-def Wasm.v.pmin(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 32n:
-      Sm.V128.ivbinop(~32n, ~(x => y => Wasm.f32.pmin(x, y)), 4n, a, b)
-    case 64n:
-      Sm.V128.ivbinop(~64n, ~(x => y => Wasm.f64.pmin(x, y)), 2n, a, b)
-    case _:
-      a
-
-# fpmax_N of each lane
-def Wasm.v.pmax(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 32n:
-      Sm.V128.ivbinop(~32n, ~(x => y => Wasm.f32.pmax(x, y)), 4n, a, b)
-    case 64n:
-      Sm.V128.ivbinop(~64n, ~(x => y => Wasm.f64.pmax(x, y)), 2n, a, b)
-    case _:
-      a
-
-# feq_N of each lane (spec 4.3.5, fvrelop)
-def Wasm.v.feq(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => Wasm.f32.eq(x, y)), 4n, a, b)
-    case 64n:
-      Sm.V128.relop(~64n, ~(x => y => Wasm.f64.eq(x, y)), 2n, a, b)
-    case _:
-      a
-
-# fne_N of each lane (spec 4.3.5, fvrelop)
-def Wasm.v.fne(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => Wasm.f32.ne(x, y)), 4n, a, b)
-    case 64n:
-      Sm.V128.relop(~64n, ~(x => y => Wasm.f64.ne(x, y)), 2n, a, b)
-    case _:
-      a
-
-# flt_N of each lane (spec 4.3.5, fvrelop)
-def Wasm.v.flt(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => Wasm.f32.lt(x, y)), 4n, a, b)
-    case 64n:
-      Sm.V128.relop(~64n, ~(x => y => Wasm.f64.lt(x, y)), 2n, a, b)
-    case _:
-      a
-
-# fgt_N of each lane (spec 4.3.5, fvrelop)
-def Wasm.v.fgt(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => Wasm.f32.gt(x, y)), 4n, a, b)
-    case 64n:
-      Sm.V128.relop(~64n, ~(x => y => Wasm.f64.gt(x, y)), 2n, a, b)
-    case _:
-      a
-
-# fle_N of each lane (spec 4.3.5, fvrelop)
-def Wasm.v.fle(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => Wasm.f32.le(x, y)), 4n, a, b)
-    case 64n:
-      Sm.V128.relop(~64n, ~(x => y => Wasm.f64.le(x, y)), 2n, a, b)
-    case _:
-      a
-
-# fge_N of each lane (spec 4.3.5, fvrelop)
-def Wasm.v.fge(k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
-  match k:
-    case 32n:
-      Sm.V128.relop(~32n, ~(x => y => Wasm.f32.ge(x, y)), 4n, a, b)
-    case 64n:
-      Sm.V128.relop(~64n, ~(x => y => Wasm.f64.ge(x, y)), 2n, a, b)
+      Sm.V128.relop(~64n, ~f64, 2n, a, b)
     case _:
       a
 
@@ -1951,9 +1545,9 @@ def Wasm.v.relaxed_q15mulr(r: Bool, a: Word(128n), b: Word(128n)) -> Word(128n):
 def Wasm.v.iunop(op: Sx.Wasm.Unop, k: Nat, a: Word(128n)) -> Word(128n):
   match op:
     case Sx.Wasm.Unop.abs{}:
-      Wasm.v.iabs(k, a)
+      Wasm.v.int.unary(~(+n => x => In.Int.abs(n, x)), k, a)
     case Sx.Wasm.Unop.neg{}:
-      Wasm.v.ineg(k, a)
+      Wasm.v.int.unary(~(+n => x => In.Int.neg(n, x)), k, a)
     case Sx.Wasm.Unop.popcnt{}:
       Wasm.v.popcnt(k, a)
     case _:
@@ -1962,19 +1556,19 @@ def Wasm.v.iunop(op: Sx.Wasm.Unop, k: Nat, a: Word(128n)) -> Word(128n):
 def Wasm.v.funop(op: Sx.Wasm.Unop, k: Nat, a: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
   match op:
     case Sx.Wasm.Unop.abs{}:
-      (Wasm.v.fabs(k, a), bits)
+      (Wasm.v.float.bits(~Wasm.f32.abs, ~Wasm.f64.abs, k, a), bits)
     case Sx.Wasm.Unop.neg{}:
-      (Wasm.v.fneg(k, a), bits)
+      (Wasm.v.float.bits(~Wasm.f32.neg, ~Wasm.f64.neg, k, a), bits)
     case Sx.Wasm.Unop.sqrt{}:
-      Wasm.v.fsqrt(k, a, bits)
+      Wasm.v.float.unary(~Wasm.f32.sqrt, ~Wasm.f64.sqrt, k, a, bits)
     case Sx.Wasm.Unop.ceil{}:
-      Wasm.v.fceil(k, a, bits)
+      Wasm.v.float.unary(~Wasm.f32.ceil, ~Wasm.f64.ceil, k, a, bits)
     case Sx.Wasm.Unop.floor{}:
-      Wasm.v.ffloor(k, a, bits)
+      Wasm.v.float.unary(~Wasm.f32.floor, ~Wasm.f64.floor, k, a, bits)
     case Sx.Wasm.Unop.trunc{}:
-      Wasm.v.ftrunc(k, a, bits)
+      Wasm.v.float.unary(~Wasm.f32.trunc, ~Wasm.f64.trunc, k, a, bits)
     case Sx.Wasm.Unop.nearest{}:
-      Wasm.v.fnearest(k, a, bits)
+      Wasm.v.float.unary(~Wasm.f32.nearest, ~Wasm.f64.nearest, k, a, bits)
     case _:
       (a, bits)
 
@@ -1989,9 +1583,9 @@ def Wasm.v.unop(sh: Sx.Wasm.Shape, op: Sx.Wasm.Unop, a: Word(128n), bits: List<&
 def Wasm.v.ibinop(op: Sx.Wasm.Binop, k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
   match op:
     case Sx.Wasm.Binop.add{}:
-      Wasm.v.iadd(k, a, b)
+      Wasm.v.int.binary(~(+n => x => y => Word.add(n, x, y)), k, a, b)
     case Sx.Wasm.Binop.sub{}:
-      Wasm.v.isub(k, a, b)
+      Wasm.v.int.binary(~(+n => x => y => Word.sub(n, x, y)), k, a, b)
     case Sx.Wasm.Binop.mul{}:
       Wasm.v.imul(k, a, b)
     case _:
@@ -2000,17 +1594,17 @@ def Wasm.v.ibinop(op: Sx.Wasm.Binop, k: Nat, a: Word(128n), b: Word(128n)) -> Wo
 def Wasm.v.fbinop(op: Sx.Wasm.Binop, k: Nat, a: Word(128n), b: Word(128n), bits: List<&2, Bool>) -> Word(128n) & List<&2, Bool>:
   match op:
     case Sx.Wasm.Binop.add{}:
-      Wasm.v.fadd(k, a, b, bits)
+      Wasm.v.float.binary(~Wasm.f32.add, ~Wasm.f64.add, k, a, b, bits)
     case Sx.Wasm.Binop.sub{}:
-      Wasm.v.fsub(k, a, b, bits)
+      Wasm.v.float.binary(~Wasm.f32.sub, ~Wasm.f64.sub, k, a, b, bits)
     case Sx.Wasm.Binop.mul{}:
-      Wasm.v.fmul(k, a, b, bits)
+      Wasm.v.float.binary(~Wasm.f32.mul, ~Wasm.f64.mul, k, a, b, bits)
     case Sx.Wasm.Binop.fdiv{}:
-      Wasm.v.fdiv(k, a, b, bits)
+      Wasm.v.float.binary(~Wasm.f32.div, ~Wasm.f64.div, k, a, b, bits)
     case Sx.Wasm.Binop.min{}:
-      Wasm.v.fmin(k, a, b, bits)
+      Wasm.v.float.binary(~Wasm.f32.min, ~Wasm.f64.min, k, a, b, bits)
     case Sx.Wasm.Binop.max{}:
-      Wasm.v.fmax(k, a, b, bits)
+      Wasm.v.float.binary(~Wasm.f32.max, ~Wasm.f64.max, k, a, b, bits)
     case _:
       (a, bits)
 
@@ -2025,50 +1619,50 @@ def Wasm.v.binop(sh: Sx.Wasm.Shape, op: Sx.Wasm.Binop, a: Word(128n), b: Word(12
 def Wasm.v.irelop(op: Sx.Wasm.Relop, +k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
   match op:
     case Sx.Wasm.Relop.eq{}:
-      Wasm.v.ieq(k, a, b)
+      Wasm.v.int.compare(~(+n => x => y => In.Int.is_eq(n, x, y)), k, a, b)
     case Sx.Wasm.Relop.ne{}:
-      Wasm.v.ine(k, a, b)
+      Wasm.v.int.compare(~(+n => x => y => In.Int.is_ne(n, x, y)), k, a, b)
     case Sx.Wasm.Relop.lt{s}:
       match s:
         case True{}:
-          Wasm.v.ilt_s(k, a, b)
+          Wasm.v.int.compare(~(+n => x => y => In.Int.is_lt_s(n, x, y)), k, a, b)
         case False{}:
-          Wasm.v.ilt_u(k, a, b)
+          Wasm.v.int.unsigned(~(+n => x => y => In.Int.is_lt_u(n, x, y)), k, a, b)
     case Sx.Wasm.Relop.gt{s}:
       match s:
         case True{}:
-          Wasm.v.igt_s(k, a, b)
+          Wasm.v.int.compare(~(+n => x => y => In.Int.is_gt_s(n, x, y)), k, a, b)
         case False{}:
-          Wasm.v.igt_u(k, a, b)
+          Wasm.v.int.unsigned(~(+n => x => y => In.Int.is_gt_u(n, x, y)), k, a, b)
     case Sx.Wasm.Relop.le{s}:
       match s:
         case True{}:
-          Wasm.v.ile_s(k, a, b)
+          Wasm.v.int.compare(~(+n => x => y => In.Int.is_le_s(n, x, y)), k, a, b)
         case False{}:
-          Wasm.v.ile_u(k, a, b)
+          Wasm.v.int.unsigned(~(+n => x => y => In.Int.is_le_u(n, x, y)), k, a, b)
     case Sx.Wasm.Relop.ge{s}:
       match s:
         case True{}:
-          Wasm.v.ige_s(k, a, b)
+          Wasm.v.int.compare(~(+n => x => y => In.Int.is_ge_s(n, x, y)), k, a, b)
         case False{}:
-          Wasm.v.ige_u(k, a, b)
+          Wasm.v.int.unsigned(~(+n => x => y => In.Int.is_ge_u(n, x, y)), k, a, b)
     case _:
       a
 
 def Wasm.v.frelop(op: Sx.Wasm.Relop, k: Nat, a: Word(128n), b: Word(128n)) -> Word(128n):
   match op:
     case Sx.Wasm.Relop.eq{}:
-      Wasm.v.feq(k, a, b)
+      Wasm.v.float.compare(~Wasm.f32.eq, ~Wasm.f64.eq, k, a, b)
     case Sx.Wasm.Relop.ne{}:
-      Wasm.v.fne(k, a, b)
+      Wasm.v.float.compare(~Wasm.f32.ne, ~Wasm.f64.ne, k, a, b)
     case Sx.Wasm.Relop.flt{}:
-      Wasm.v.flt(k, a, b)
+      Wasm.v.float.compare(~Wasm.f32.lt, ~Wasm.f64.lt, k, a, b)
     case Sx.Wasm.Relop.fgt{}:
-      Wasm.v.fgt(k, a, b)
+      Wasm.v.float.compare(~Wasm.f32.gt, ~Wasm.f64.gt, k, a, b)
     case Sx.Wasm.Relop.fle{}:
-      Wasm.v.fle(k, a, b)
+      Wasm.v.float.compare(~Wasm.f32.le, ~Wasm.f64.le, k, a, b)
     case Sx.Wasm.Relop.fge{}:
-      Wasm.v.fge(k, a, b)
+      Wasm.v.float.compare(~Wasm.f32.ge, ~Wasm.f64.ge, k, a, b)
     case _:
       a
 
@@ -2163,7 +1757,7 @@ def Wasm.v2(r: Wasm.Relaxed, op: Sx.Wasm.Vecop, +a: Word(128n), +b: Word(128n), 
     case Sx.Wasm.Vecop.sub_sat{sh, s}:
       (Wasm.v.sub_sat(Sx.Wasm.Shape.bits(sh), s, a, b), bits)
     case Sx.Wasm.Vecop.avgr_u{sh}:
-      (Wasm.v.avgr_u(Sx.Wasm.Shape.bits(sh), a, b), bits)
+      (Wasm.v.int.narrow(~(+n => x => y => In.Int.avgr_u(n, x, y)), Sx.Wasm.Shape.bits(sh), a, b), bits)
     case Sx.Wasm.Vecop.q15mulr_sat_s{}:
       (Wasm.v.q15mulr(a, b), bits)
     case Sx.Wasm.Vecop.relaxed_q15mulr_s{}:
@@ -2173,9 +1767,9 @@ def Wasm.v2(r: Wasm.Relaxed, op: Sx.Wasm.Vecop, +a: Word(128n), +b: Word(128n), 
     case Sx.Wasm.Vecop.imax{sh, s}:
       (Wasm.v.max(Sx.Wasm.Shape.bits(sh), s, a, b), bits)
     case Sx.Wasm.Vecop.pmin{sh}:
-      (Wasm.v.pmin(Sx.Wasm.Shape.bits(sh), a, b), bits)
+      (Wasm.v.float.pseudo(~Wasm.f32.pmin, ~Wasm.f64.pmin, Sx.Wasm.Shape.bits(sh), a, b), bits)
     case Sx.Wasm.Vecop.pmax{sh}:
-      (Wasm.v.pmax(Sx.Wasm.Shape.bits(sh), a, b), bits)
+      (Wasm.v.float.pseudo(~Wasm.f32.pmax, ~Wasm.f64.pmax, Sx.Wasm.Shape.bits(sh), a, b), bits)
     case Sx.Wasm.Vecop.relaxed_min{sh}:
       Wasm.v.relaxed_min(Sx.Wasm.Shape.bits(sh), Wasm.Relaxed.fmin(r), a, b, bits)
     case Sx.Wasm.Vecop.relaxed_max{sh}:
@@ -2259,7 +1853,7 @@ def Wasm.v.test(op: Sx.Wasm.Vecop, a: Word(128n)) -> Maybe<&2, Sx.Wasm.Value>:
 def Wasm.v.shift(op: Sx.Wasm.Vecop, a: Word(128n), n: Word(32n)) -> Word(128n):
   match op:
     case Sx.Wasm.Vecop.shl{sh}:
-      Wasm.v.shl(Sx.Wasm.Shape.bits(sh), a, n)
+      Wasm.v.int.shift(~(+n => x => y => In.Int.shl(n, x, y)), Sx.Wasm.Shape.bits(sh), a, n)
     case Sx.Wasm.Vecop.shr{sh, s}:
       Wasm.v.shr(Sx.Wasm.Shape.bits(sh), s, a, n)
     case _:
