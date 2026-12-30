@@ -4,20 +4,17 @@ import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as Su
-import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../Model/shared/memory.bend as Mm
+import ../../Shader/impl.bend as Sh
+import ../../Shader/proofs/meaning.bend as Me
 import ../impl.bend as Ma
 
 # Per-lane SPIR-V machine stack invariants
 # ========================================
 #
-# Proves:
-# 1. Lane 0 coincides identically with the single-lane control layout (base = 0, call_at = 32 + sp,
-#    deep = 64 + d * two, Frames.qwords(1, two) = 64 + 16 * two, Frames.pages.lanes(1, n) = Frames.pages(n)).
-# 2. Zero-gap packing: lane l ends at exact start of lane l + 1's saved regs.
-# 3. Strict disjointness: saved < call_stack < frames within each lane, and lane l1 < lane l2 for l1 < l2.
-# 4. In-bounds: every saved/call/frame address for l < lanes is strictly below Frames.qwords(lanes, two).
-# 5. Active-lane gate: for lanes = 1, only lane 0 passes (l < 1 <-> l == 0).
+# The packed layout counts 64-bit slots. Each slice of the batch shader
+# uses lane zero's layout, in words of 32 bits with padding to a page.
 
 def lane0.base(two: Nat) -> {Ma.Lane.base(0n, two) == 0n : Nat}:
   {==}
@@ -42,18 +39,7 @@ def u32.mul1(+x: U32) -> {U32.mul(1, x) == x : U32}:
       {==}
 
 def u32.add27(+x: U32) -> {U32.add(27, U32.add(36, x)) == U32.add(63, x) : U32}:
-  match x:
-    case U32{+w}:
-      +k = N.to(32n, w)
-      %Q.inc.to(32n, w) : {U32.add(27, U32.add(36, U32{_})) == U32.add(63, U32{_}) : U32}
-      %Equal.sym(U32, U32.add(U32{N.from(32n, 36n)}, U32{N.from(32n, k)}), U32{N.from(32n, Nat.add(36n, k))}, Gr.add.nat(36n, k)) :
-        {U32.add(U32{N.from(32n, 27n)}, _) == U32.add(U32{N.from(32n, 63n)}, U32{N.from(32n, k)}) : U32}
-      %Equal.sym(U32, U32.add(U32{N.from(32n, 27n)}, U32{N.from(32n, Nat.add(36n, k))}), U32{N.from(32n, Nat.add(27n, Nat.add(36n, k)))}, Gr.add.nat(27n, Nat.add(36n, k))) :
-        {_ == U32.add(U32{N.from(32n, 63n)}, U32{N.from(32n, k)}) : U32}
-      %Equal.sym(U32, U32.add(U32{N.from(32n, 63n)}, U32{N.from(32n, k)}), U32{N.from(32n, Nat.add(63n, k))}, Gr.add.nat(63n, k)) :
-        {U32{N.from(32n, Nat.add(27n, Nat.add(36n, k)))} == _ : U32}
-      %K.add.assoc(27n, 36n, k) : {U32{N.from(32n, _)} == U32{N.from(32n, Nat.add(63n, k))} : U32}
-      {==}
+  Equal.sym(U32, U32.add(63, x), U32.add(27, U32.add(36, x)), Gr.assoc(27, 36, x))
 
 def lane0.pages(+n: U32) -> {Ma.Frames.pages.lanes(1, n) == U32.inc(U32.shrn(U32.add(63, U32.mul(32, n)), 13n)) : U32}:
   %Equal.sym(U32, U32.mul(1, U32.add(36, U32.mul(32, n))), U32.add(36, U32.mul(32, n)), u32.mul1(U32.add(36, U32.mul(32, n)))) :
@@ -64,19 +50,8 @@ def lane0.pages(+n: U32) -> {Ma.Frames.pages.lanes(1, n) == U32.inc(U32.shrn(U32
 
 # Zero-gap packing: end of lane l equals start of lane l + 1
 def lane.end.eq(+l: Nat, +two: Nat) -> {Nat.add(64n, Nat.add(Ma.Lane.base(l, two), Nat.mul(16n, two))) == Ma.Lane.saved_q(1n+l, two) : Nat}:
-  +s = Ma.Lane.stride(two)
-  +e1 = Equal.trans(Nat, Ma.Lane.saved_q(1n+l, two), Nat.add(28n, Nat.add(Nat.mul(1n, s), Nat.mul(l, s))), Nat.add(28n, Nat.add(s, Nat.mul(l, s))),
-    Equal.cong(Nat, Nat, x => Nat.add(28n, x), Nat.mul(1n+l, s), Nat.add(Nat.mul(1n, s), Nat.mul(l, s)), Li.mul.add.l(1n, l, s)),
-    Equal.cong(Nat, Nat, x => Nat.add(28n, Nat.add(x, Nat.mul(l, s))), Nat.mul(1n, s), s, K.add.zero(s)))
-  +e2 : {Nat.add(64n, Nat.add(Nat.mul(l, s), Nat.mul(16n, two))) == Nat.add(28n, Nat.add(Nat.add(36n, Nat.mul(16n, two)), Nat.mul(l, s))) : Nat} =
-    %K.add.comm(Nat.mul(16n, two), Nat.mul(l, s)) : {Nat.add(64n, _) == Nat.add(28n, Nat.add(Nat.add(36n, Nat.mul(16n, two)), Nat.mul(l, s))) : Nat}
-    %Equal.sym(Nat, Nat.add(Nat.add(36n, Nat.mul(16n, two)), Nat.mul(l, s)), Nat.add(36n, Nat.add(Nat.mul(16n, two), Nat.mul(l, s))), K.add.assoc(36n, Nat.mul(16n, two), Nat.mul(l, s))) :
-      {Nat.add(64n, Nat.add(Nat.mul(16n, two), Nat.mul(l, s))) == Nat.add(28n, _) : Nat}
-    %K.add.assoc(28n, 36n, Nat.add(Nat.mul(16n, two), Nat.mul(l, s))) :
-      {Nat.add(64n, Nat.add(Nat.mul(16n, two), Nat.mul(l, s))) == _ : Nat}
-    {==}
-  Equal.trans(Nat, Nat.add(64n, Nat.add(Ma.Lane.base(l, two), Nat.mul(16n, two))), Nat.add(28n, Nat.add(s, Nat.mul(l, s))), Ma.Lane.saved_q(1n+l, two),
-    e2, Equal.sym(Nat, Ma.Lane.saved_q(1n+l, two), Nat.add(28n, Nat.add(s, Nat.mul(l, s))), e1))
+  %K.add.comm(Nat.mul(16n, two), Ma.Lane.base(l, two)) : {Nat.add(64n, _) == Ma.Lane.saved_q(1n+l, two) : Nat}
+  {==}
 
 # Within-lane disjointness: saved < call < frames
 def lane.saved_lt_call(+l: Nat, +two: Nat, +k: Nat, +sp: Nat, hk: Li.Le(1n+k, 4n)) -> Li.Le(1n+Nat.add(Ma.Lane.saved_q(l, two), k), Ma.Lane.call_at(l, two, sp)):
@@ -91,18 +66,25 @@ def lane.call_lt_frame(+l: Nat, +two: Nat, +sp: Nat, +d: Nat, hsp: Li.Le(1n+sp, 
     Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}},
     Li.Ex.add{Li.Ex.k{64n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (hsp, {==}))
 
+def slice.before(+l: Nat, +next: Nat, +pitch: Nat, +i: Nat,
+    order: Li.Le(1n+l, next), local: Li.Le(1n+i, pitch)) ->
+    Li.Le(1n+Nat.add(Nat.mul(l, pitch), i), Nat.mul(next, pitch)):
+  +b = Nat.mul(l, pitch)
+  +inside : Li.Le(1n+Nat.add(b, i), Nat.mul(1n+l, pitch)) =
+    %K.add.succ(b, i) : Li.Le(_, Nat.add(pitch, b))
+    %K.add.comm(b, pitch) : Li.Le(Nat.add(b, 1n+i), _)
+    K.le.mono(b, 1n+i, pitch, local)
+  K.le.trans(1n+Nat.add(b, i), Nat.mul(1n+l, pitch), Nat.mul(next, pitch), inside,
+    Li.le.of(Nat.mul(1n+l, pitch), Nat.mul(next, pitch), Li.d.mul(1n+l, next, pitch, Li.d.of(1n+l, next, order))))
+
 # Frame element stays below lane l + 1's saved regs
 def lane.frame_lt_next(+l: Nat, +two: Nat, +d: Nat, +off: Nat, hd: Li.Le(1n+d, 16n), hoff: Li.Le(1n+off, two)) ->
     Li.Le(1n+Nat.add(Ma.Lane.deep(l, two, d), off), Ma.Lane.saved_q(1n+l, two)):
   +b = Ma.Lane.base(l, two)
-  +hstep : Li.D(Nat.add(Nat.mul(d, two), 1n+off), Nat.mul(1n+d, two)) =
-    %K.add.comm(Nat.mul(d, two), two) : Li.D(Nat.add(Nat.mul(d, two), 1n+off), _)
-    Li.d.add(Nat.mul(d, two), Nat.mul(d, two), 1n+off, two, Li.d.of(Nat.mul(d, two), Nat.mul(d, two), Li.eq.le(Nat.mul(d, two), Nat.mul(d, two), {==})), Li.d.of(1n+off, two, hoff))
-  +hinner = Li.le.of(Nat.add(Nat.mul(d, two), 1n+off), Nat.mul(16n, two),
-    Li.d.trans(Nat.add(Nat.mul(d, two), 1n+off), Nat.mul(1n+d, two), Nat.mul(16n, two), hstep, Li.d.mul(1n+d, 16n, two, Li.d.of(1n+d, 16n, hd))))
+  +hinner = slice.before(d, 16n, two, off, hd, hoff)
   %lane.end.eq(l, two) : Li.Le(1n+Nat.add(Ma.Lane.deep(l, two, d), off), _)
   Li.lin([b, Nat.mul(d, two), off, Nat.mul(16n, two)],
-    [Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
+    [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
     Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{64n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}},
     Li.Ex.add{Li.Ex.k{64n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, {==}, (hinner, {==}))
 
@@ -128,9 +110,7 @@ def lanes.bounds.call(+l: Nat, +lanes: Nat, +two: Nat, +sp: Nat, hl: Li.Le(1n+l,
     Li.Le(1n+Ma.Lane.call_at(l, two, sp), Ma.Frames.qwords(lanes, two)):
   +h1 : Li.Le(1n+Ma.Lane.call_at(l, two, sp), Ma.Lane.saved_q(1n+l, two)) =
     %lane.end.eq(l, two) : Li.Le(1n+Ma.Lane.call_at(l, two, sp), _)
-    Li.lin([Ma.Lane.base(l, two), sp, Nat.mul(16n, two)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.k{32n}}],
-      Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}},
-      Li.Ex.add{Li.Ex.k{64n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (hsp, {==}))
+    lane.call_lt_frame(l, two, sp, 16n, hsp)
   K.le.trans(1n+Ma.Lane.call_at(l, two, sp), Ma.Lane.saved_q(1n+l, two), Ma.Frames.qwords(lanes, two),
     h1, lane.saved.mono(1n+l, lanes, two, hl))
 
@@ -142,3 +122,47 @@ def lanes.gate(l: Nat) -> {Nat.is_lt(l, 1n) == Nat.is_eq(l, 0n) : Bool}:
       match p:
         case 0n: {==}
         case 1n+_: {==}
+
+# A batch places a private copy of lane zero in every slice. The offsets
+# here are 32-bit word indices, including both halves of each stack slot.
+def slice.word(+l: Nat, +next: Nat, +pitch: Nat, +two: Nat, +i: Nat, +half: Nat,
+    order: Li.Le(1n+l, next), slot: Li.Le(1n+i, Ma.Frames.qwords(1n, two)),
+    bit: Li.Le(1n+half, 2n), room: Li.Le(Nat.mul(2n, Ma.Frames.qwords(1n, two)), pitch)) ->
+    Li.Le(1n+Nat.add(Nat.mul(l, pitch), Nat.add(Nat.mul(2n, i), half)), Nat.mul(next, pitch)):
+  +size = Ma.Frames.qwords(1n, two)
+  +inside : Li.Le(1n+Nat.add(Nat.mul(2n, i), half), Nat.mul(2n, size)) =
+    %Li.mul.flip(i, 2n) : Li.Le(1n+Nat.add(_, half), Nat.mul(2n, size))
+    %Li.mul.flip(size, 2n) : Li.Le(1n+Nat.add(Nat.mul(i, 2n), half), _)
+    slice.before(i, size, 2n, half, slot, bit)
+  slice.before(l, next, pitch, Nat.add(Nat.mul(2n, i), half), order,
+    K.le.trans(1n+Nat.add(Nat.mul(2n, i), half), Nat.mul(2n, size), pitch, inside, room))
+
+def slice.offset(+l: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +pitch: U32,
+    got: {Me.Read(bs, 0, Ma.Lane.pitch()) == Some{pitch} : Maybe<&2, U32>}) ->
+    {Me.Exp.eval(Ma.Lane.offset(), l, vs, bs) == Some{U32.mul(l, pitch)} : Maybe<&2, U32>}:
+  %Equal.sym(Maybe<&2, U32>, Me.Read(bs, 0, Ma.Lane.pitch()), Some{pitch}, got) :
+    {Maybe.bind(&2, U32, U32, _, b => Me.Bin.eval(Sh.Bin.mul{}, l, b)) == Some{U32.mul(l, pitch)} : Maybe<&2, U32>}
+  {==}
+
+def slice.index(+l: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +pitch: U32, +e: Sh.Exp, +i: U32,
+    base: {Me.At(U32, vs, Ma.Lane.base_var(), 0) == Some{U32.mul(l, pitch)} : Maybe<&2, U32>},
+    at: {Me.Exp.eval(e, l, vs, bs) == Some{i} : Maybe<&2, U32>}) ->
+    {Me.Exp.eval(Ma.Lane.index(0, e), l, vs, bs) == Some{U32.add(U32.mul(l, pitch), i)} : Maybe<&2, U32>}:
+  %Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, Ma.Lane.base_var(), 0), Some{U32.mul(l, pitch)}, base) :
+    {Maybe.bind(&2, U32, U32, _, +a => Maybe.bind(&2, U32, U32, Me.Exp.eval(e, l, vs, bs), b => Me.Bin.eval(Sh.Bin.add{}, a, b))) == Some{U32.add(U32.mul(l, pitch), i)} : Maybe<&2, U32>}
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(e, l, vs, bs), Some{i}, at) :
+    {Maybe.bind(&2, U32, U32, _, b => Me.Bin.eval(Sh.Bin.add{}, U32.mul(l, pitch), b)) == Some{U32.add(U32.mul(l, pitch), i)} : Maybe<&2, U32>}
+  {==}
+
+def slice.exact(+l: Nat, +lanes: Nat, +pitch: Nat, +i: Nat, +order: Li.Le(1n+l, lanes),
+    +local: Li.Le(1n+i, pitch), +lane: {N.fits(32n, l) == True{} : Bool},
+    +room: {N.fits(32n, Nat.mul(lanes, pitch)) == True{} : Bool}) ->
+    {U32.to_nat(U32.add(U32.mul(Gr.U(l), Gr.U(pitch)), Gr.U(i))) == Nat.add(Nat.mul(l, pitch), i) : Nat}:
+  +b = Nat.mul(l, pitch)
+  +j = Nat.add(b, i)
+  +end = Nat.mul(lanes, pitch)
+  +fits = N.fits.le(32n, j, end, K.lt.weak(j, end, K.le.lt(j, end, slice.before(l, lanes, pitch, i, order, local))), room)
+  +mul = Equal.cong(Word(32n), U32, w => U32{w}, Word.mul(32n, N.from(32n, l), N.from(32n, pitch)), N.from(32n, b), Su.mul(32n, l, pitch, lane))
+  %Equal.sym(U32, U32.mul(Gr.U(l), Gr.U(pitch)), Gr.U(b), mul) : {U32.to_nat(U32.add(_, Gr.U(i))) == j : Nat}
+  %Equal.sym(U32, U32.add(Gr.U(b), Gr.U(i)), Gr.U(j), Gr.add.nat(b, i)) : {U32.to_nat(_) == j : Nat}
+  N.fits.eq(32n, j, fits)

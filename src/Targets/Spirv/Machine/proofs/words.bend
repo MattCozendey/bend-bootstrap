@@ -1,4 +1,7 @@
 import Base
+import ../../../../Shared/proofs/amount.bend as Am
+import ../../../../Shared/proofs/word.bend as Wd
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/divide.bend as Dv
@@ -19,85 +22,14 @@ import ./operand.bend as O
 
 def low.zeros(a: Bool, b: Bool, c: Bool, d: Bool, e: Bool) ->
   {Nat.is_lt(U32.to_nat(U32{WCon{a, WCon{b, WCon{c, WCon{d, WCon{e, Word.zero(27n)}}}}}}), 32n) == True{} : Bool}:
-  match a b c d e:
-    case False{} False{} False{} False{} False{}:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} True{} False{}:
-      {==}
-    case True{} True{} True{} True{} True{}:
-      {==}
-
-def and.zero(n: Nat, w: Word(n)) -> {Word.and(n, w, Word.zero(n)) == Word.zero(n) : Word(n)}:
-  match n w:
-    case 0n WNil{}:
-      {==}
-    case 1n++p WCon{+b, +t}:
-      %Equal.sym(Word(p), Word.and(p, t, Word.zero(p)), Word.zero(p), and.zero(p, t)) : {WCon{Bool.and(b, False{}), _} == WCon{False{}, Word.zero(p)} : Word(1n+p)}
-      %Equal.sym(Bool, Bool.and(b, False{}), False{}, K.and.f(b)) : {WCon{_, Word.zero(p)} == WCon{False{}, Word.zero(p)} : Word(1n+p)}
-      {==}
+  +low : Word(5n) = WCon{a, WCon{b, WCon{c, WCon{d, WCon{e, WNil{}}}}}}
+  %Equal.sym(Nat, N.to(32n, Sd.Word.pad(5n, 27n, low)), N.to(5n, low), N.to.pad(5n, 27n, low)) : {Nat.is_lt(_, 32n) == True{} : Bool}
+  Am.to.lt(5n, low)
 
 def few(y: U32) -> {Nat.is_lt(U32.to_nat(U32.and(y, 31)), 32n) == True{} : Bool}:
   match y:
     case U32{WCon{+a, WCon{+b, WCon{+c, WCon{+d, WCon{+e, +t}}}}}}:
-      %Equal.sym(Word(27n), Word.and(27n, t, Word.zero(27n)), Word.zero(27n), and.zero(27n, t)) :
+      %Equal.sym(Word(27n), Word.and(27n, t, Word.zero(27n)), Word.zero(27n), Wd.and.zero(27n, t)) :
         {Nat.is_lt(U32.to_nat(U32{WCon{Bool.and(a, True{}), WCon{Bool.and(b, True{}), WCon{Bool.and(c, True{}), WCon{Bool.and(d, True{}), WCon{Bool.and(e, True{}), _}}}}}}), 32n) == True{} : Bool}
       low.zeros(Bool.and(a, True{}), Bool.and(b, True{}), Bool.and(c, True{}), Bool.and(d, True{}), Bool.and(e, True{}))
 
@@ -206,21 +138,8 @@ def under(+x: U32, +y: U32) -> {Me.Bin.eval(Sh.Bin.mod{}, x, One(y)) == Some{U32
 def same(x: U32) -> {U32.is_eq(x, x) == True{} : Bool}:
   No.eq.same(x)
 
-def add.nat(+a: Nat, +b: Nat) -> {U32.add(U32{N.from(32n, a)}, U32{N.from(32n, b)}) == U32{N.from(32n, Nat.add(a, b))} : U32}:
-  Equal.cong(Word(32n), U32, w => U32{w}, Word.add(32n, N.from(32n, a), N.from(32n, b)), N.from(32n, Nat.add(a, b)), N.add(a, b, 32n))
-
-def assoc.nat(+a: Nat, +b: Nat, +c: Nat) -> {U32.add(U32.add(U32{N.from(32n, a)}, U32{N.from(32n, b)}), U32{N.from(32n, c)}) == U32.add(U32{N.from(32n, a)}, U32.add(U32{N.from(32n, b)}, U32{N.from(32n, c)})) : U32}:
-  %Equal.sym(U32, U32.add(U32{N.from(32n, a)}, U32{N.from(32n, b)}), U32{N.from(32n, Nat.add(a, b))}, add.nat(a, b)) : {U32.add(_, U32{N.from(32n, c)}) == U32.add(U32{N.from(32n, a)}, U32.add(U32{N.from(32n, b)}, U32{N.from(32n, c)})) : U32}
-  %Equal.sym(U32, U32.add(U32{N.from(32n, b)}, U32{N.from(32n, c)}), U32{N.from(32n, Nat.add(b, c))}, add.nat(b, c)) : {U32.add(U32{N.from(32n, Nat.add(a, b))}, U32{N.from(32n, c)}) == U32.add(U32{N.from(32n, a)}, _) : U32}
-  %Equal.sym(U32, U32.add(U32{N.from(32n, Nat.add(a, b))}, U32{N.from(32n, c)}), U32{N.from(32n, Nat.add(Nat.add(a, b), c))}, add.nat(Nat.add(a, b), c)) : {_ == U32.add(U32{N.from(32n, a)}, U32{N.from(32n, Nat.add(b, c))}) : U32}
-  %Equal.sym(U32, U32.add(U32{N.from(32n, a)}, U32{N.from(32n, Nat.add(b, c))}), U32{N.from(32n, Nat.add(a, Nat.add(b, c)))}, add.nat(a, Nat.add(b, c))) : {U32{N.from(32n, Nat.add(Nat.add(a, b), c))} == _ : U32}
-  Equal.cong(Nat, U32, n => U32{N.from(32n, n)}, Nat.add(Nat.add(a, b), c), Nat.add(a, Nat.add(b, c)), K.add.assoc(a, b, c))
-
 def assoc(+x: U32, +y: U32, +z: U32) -> {U32.add(U32.add(x, y), z) == U32.add(x, U32.add(y, z)) : U32}:
-  %Equal.sym(U32, x, U32{N.from(32n, U32.to_nat(x))}, Dv.U32.nat(x)) : {U32.add(U32.add(_, y), z) == U32.add(_, U32.add(y, z)) : U32}
-  %Equal.sym(U32, y, U32{N.from(32n, U32.to_nat(y))}, Dv.U32.nat(y)) : {U32.add(U32.add(U32{N.from(32n, U32.to_nat(x))}, _), z) == U32.add(U32{N.from(32n, U32.to_nat(x))}, U32.add(_, z)) : U32}
-  %Equal.sym(U32, z, U32{N.from(32n, U32.to_nat(z))}, Dv.U32.nat(z)) : {U32.add(U32.add(U32{N.from(32n, U32.to_nat(x))}, U32{N.from(32n, U32.to_nat(y))}), _) == U32.add(U32{N.from(32n, U32.to_nat(x))}, U32.add(U32{N.from(32n, U32.to_nat(y))}, _)) : U32}
-  assoc.nat(U32.to_nat(x), U32.to_nat(y), U32.to_nat(z))
+  Gr.assoc(x, y, z)
 
 # What a test gives
 # -----------------

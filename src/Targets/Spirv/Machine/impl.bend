@@ -882,23 +882,9 @@ def Machine.words() -> List<&2, U32>:
 # Per-lane stacks
 # ---------------
 #
-# Control qword layout for L active lanes (at u32 12, defaulting 0 -> 1 via Or1):
-#   stride(two) = 36 + 16 * two  qwords per lane (Depth = 16 call depths)
-#   base(l, two) = l * stride(two)  qwords  (base(0, two) == 0!)
-#   lane 0: saved regs u32 6..10 & heap ptr u32 16; call stack qwords 32..63; frames 64..64+16*two-1
-#   lane l > 0: saved regs qwords 28+B..31+B (u32 56+2*B..60+2*B, heap u32 62+2*B);
-#               call stack qwords 32+B..63+B (u32 64+2*B..127+2*B);
-#               frames qwords 64+B..64+B+16*two-1
-#   total control qwords: 28 + L * (36 + 16 * two)  (== 64 + 32 * n at L = 1, two = 2 * n!)
-
-def Base() -> U32:
-  28
-
-def Heap() -> U32:
-  29
-
-def Vars.lanes.count() -> U32:
-  30
+# A stack alone needs four saved words, 32 calls and 16 pairs of frames.
+# The first 28 qwords in a single machine include its host and runtime registers.
+# Independent sessions also need private copies of those registers.
 
 def Lane.stride(two: Nat) -> Nat:
   Nat.add(36n, Nat.mul(16n, two))
@@ -921,71 +907,76 @@ def Frames.qwords(lanes: Nat, two: Nat) -> Nat:
 def Frames.pages.lanes(lanes: U32, n: U32) -> U32:
   U32.inc(U32.shrn(U32.add(27, U32.mul(lanes, U32.add(36, U32.mul(32, n)))), 13n))
 
-def Deep.lane(n: Sh.Exp) -> Sh.Exp:
-  Add(Add(K(64), V(Base())), Mul(n, V(Two())))
+# A batch runs independent sessions of the same code. Each writable buffer
+# has one equally large slice per session. Control words 11 and 12 lie between
+# the saved state and the registers. The host sets them once in slice zero.
+def Lane.pitch() -> U32:
+  11
 
-def Call.lane(n: Sh.Exp) -> Sh.Code:
-  Let(U(), Add(Shl(Add(V(Sp()), V(Base())), 1), K(64)), Put(0, V(U()), V(Pc()), Put(0, Add(V(U()), K(1)), V(Fp()), Let(Sp(), Add(V(Sp()), K(1)),
-    Let(Fp(), Deep.lane(V(Sp())), Let(Alt(), Add(V(Fp()), Shr(V(Two()), 1)), Let(To(), V(Fp()), Let(PD(), V(PE()), Let(Next(), Add(Y(), K(1)), Many(n))))))))))
+def Lane.count() -> U32:
+  12
 
-def Op.code.lanes(o: Op) -> Sh.Code:
-  match o:
-    case Op.new{}:
-      Let(U(), Sh.Exp.at{0, V(Heap())}, Let(RL(), V(U()), Let(RH(), Add(YH(), And(V(Acc()), X())), Put(0, V(Heap()), Add(V(U()), Y()), Let(Acc(), K(4294967295), Give())))))
-    case Op.call_arg{}:
-      Let(To(), Deep.lane(Add(V(Sp()), K(1))), Give())
-    case Op.call_arg_two{}:
-      Let(To(), Deep.lane(Add(V(Sp()), K(1))), Many(K(2)))
-    case Op.cell{}:
-      Let(U(), Add(Shr(Sh.Exp.at{0, V(Heap())}, 2), Shl(V(PD()), 1)), Put(1, V(U()), X(), Put(1, Add(V(U()), K(1)), XH(), Let(Acc(), And(V(Acc()), XH()), End()))))
-    case Op.cell_two{}:
-      Let(U(), Add(Shr(Sh.Exp.at{0, V(Heap())}, 2), Shl(V(PD()), 1)), Put(1, V(U()), X(), Put(1, Add(V(U()), K(1)), XH(), Put(1, Add(V(U()), K(2)), Y(), Put(1, Add(V(U()), K(3)), YH(),
-        Let(Acc(), And(V(Acc()), And(XH(), YH())), End()))))))
-    case Op.call{}:
-      Call.lane(K(0))
-    case Op.call_one{}:
-      Call.lane(K(1))
-    case Op.return{}:
-      Let(Sp(), Sub(V(Sp()), K(1)), Let(U(), Add(Shl(Add(V(Sp()), V(Base())), 1), K(64)), Let(Next(), Sh.Exp.at{0, V(U())}, Let(Fp(), Sh.Exp.at{0, Add(V(U()), K(1))},
-        Let(Alt(), Sub(Add(Shl(Deep.lane(V(Sp())), 1), Shr(V(Two()), 1)), V(Fp())), Let(To(), V(Fp()), Let(PD(), Sh.Exp.at{3, Add(V(Next()), K(3))},
-          Let(Next(), Add(V(Next()), K(4)), Give()))))))))
+def Lane.base_var() -> U32:
+  Vars.count()
+
+def Lane.idle_var() -> U32:
+  U32.inc(Lane.base_var())
+
+def Lane.offset() -> Sh.Exp:
+  Mul(Sh.Exp.lane{}, Sh.Exp.at{0, K(Lane.pitch())})
+
+def Lane.index(b: U32, i: Sh.Exp) -> Sh.Exp:
+  match b:
+    case 3:
+      i
     case _:
-      Op.code(o)
+      Add(V(Lane.base_var()), i)
 
-def Ops.cases.lanes(os: List<&2, Op>) -> Sh.Code:
-  match os:
-    case Nil{}:
+# Relocate accesses, including accesses inside addresses. The program's
+# pointers, frame positions and saved registers remain relative to its slice.
+def Lane.exp(e: Sh.Exp) -> Sh.Exp:
+  match e:
+    case Sh.Exp.at{+b, i}:
+      Sh.Exp.at{b, Lane.index(b, Lane.exp(i))}
+    case Sh.Exp.op{o, x, y}:
+      Sh.Exp.op{o, Lane.exp(x), Lane.exp(y)}
+    case Sh.Exp.ones{x}:
+      Sh.Exp.ones{Lane.exp(x)}
+    case Sh.Exp.pick{c, x, y}:
+      Sh.Exp.pick{Lane.exp(c), Lane.exp(x), Lane.exp(y)}
+    case Sh.Exp.lane{}:
+      V(Lane.idle_var())
+    case x:
+      x
+
+def Lane.code(c: Sh.Code) -> Sh.Code:
+  match c:
+    case Sh.Code.end{}:
       End()
-    case Con{o, rest}:
-      Sh.Code.case{Op.code.lanes(o), Ops.cases.lanes(rest)}
+    case Sh.Code.set{v, e, d}:
+      Let(v, Lane.exp(e), Lane.code(d))
+    case Sh.Code.put{+b, i, e, d}:
+      Put(b, Lane.index(b, Lane.exp(i)), Lane.exp(e), Lane.code(d))
+    case Sh.Code.if{t, a, b, d}:
+      Sh.Code.if{Lane.exp(t), Lane.code(a), Lane.code(b), Lane.code(d)}
+    case Sh.Code.switch{e, cs, d}:
+      Sh.Code.switch{Lane.exp(e), Lane.code(cs), Lane.code(d)}
+    case Sh.Code.case{a, cs}:
+      Sh.Code.case{Lane.code(a), Lane.code(cs)}
 
-def Turn.lanes() -> Sh.Code:
-  Let(Code(), Sh.Exp.at{3, V(Pc())}, Let(PA(), Sh.Exp.at{3, Add(V(Pc()), K(1))}, Let(PB(), Sh.Exp.at{3, Add(V(Pc()), K(2))}, Let(PD(), Sh.Exp.at{3, Add(V(Pc()), K(3))},
-    Let(PE(), Shr(V(Code()), 12), Let(Next(), Add(V(Pc()), K(4)), Let(To(), V(Fp()), Let(Many.var(), K(0),
-      Operand(Shr(V(Code()), 8), PA(), XL(), XHi(), Operand(Shr(V(Code()), 10), PB(), YL(), YHi(),
-        Let(RL(), X(), Let(RH(), XH(), Let(Code(), And(V(Code()), K(255)),
-          Sh.Code.switch{And(V(Code()), K(127)), Ops.cases.lanes(Ops.all()),
-            Tested(Let(Pc(), V(Next()), Sh.Code.if{V(Left()), Let(Left(), Sub(V(Left()), K(1)), End()), Let(Run(), K(0), End()), End()}))})))))))))))))
-
-def Lane.saved_u32() -> Sh.Exp:
-  Pick(Sh.Exp.lane{}, Add(K(56), Shl(V(Base()), 1)), K(6))
+# The original shader skips nonzero lanes at entry and exit. Here it skips
+# sessions which had already stopped at entry, even if another lane resumes.
+def Lane.shader(s: Sh.Shader) -> Sh.Shader:
+  match s:
+    case Sh.Shader{_, a, t, b, c}:
+      +outside = Ge(Sh.Exp.lane{}, Or1(Sh.Exp.at{0, K(Lane.count())}))
+      Sh.Shader{U32.inc(Lane.idle_var()),
+        Sh.Code.if{outside, End(), Let(Lane.base_var(), Lane.offset(),
+          Let(Lane.idle_var(), Sh.Exp.at{0, V(Lane.base_var())}, Lane.code(a))), End()},
+        Lane.exp(t), Lane.code(b), Sh.Code.if{outside, End(), Lane.code(c), End()}}
 
 def Machine.lanes.shader() -> Sh.Shader:
-  Sh.Shader{Vars.lanes.count(),
-    Sh.Code.if{Ge(Sh.Exp.lane{}, Or1(Sh.Exp.at{0, K(12)})), End(),
-      Let(Run(), K(1), Let(Left(), Sh.Exp.at{0, K(2)}, Let(Two(), Sh.Exp.at{3, K(4)},
-        Let(Base(), Mul(Sh.Exp.lane{}, Add(K(36), Shl(V(Two()), 4))),
-          Let(Heap(), Pick(Sh.Exp.lane{}, Add(K(62), Shl(V(Base()), 1)), K(16)),
-            Let(W(), Lane.saved_u32(), Let(U(), Sh.Exp.at{0, Add(V(W()), K(1))},
-              Let(Pc(), Sh.Exp.at{0, V(W())},
-                Let(Fp(), Pick(V(U()), Sh.Exp.at{0, Add(V(W()), K(1))}, Add(K(64), V(Base()))),
-                  Let(Alt(), Pick(V(U()), Sh.Exp.at{0, Add(V(W()), K(2))}, Add(Add(K(64), V(Base())), Shr(V(Two()), 1))),
-                    Let(Sp(), Sh.Exp.at{0, Add(V(W()), K(3))},
-                      Let(Acc(), Pick(V(U()), Sh.Exp.at{0, Add(V(W()), K(4))}, K(4294967295)), End())))))))))))), End()},
-    V(Run()), Turn.lanes(),
-    Sh.Code.if{Ge(Sh.Exp.lane{}, Or1(Sh.Exp.at{0, K(12)})), End(),
-      Let(W(), Lane.saved_u32(),
-        Put(0, V(W()), V(Pc()), Put(0, Add(V(W()), K(1)), V(Fp()), Put(0, Add(V(W()), K(2)), V(Alt()), Put(0, Add(V(W()), K(3)), V(Sp()), Put(0, Add(V(W()), K(4)), V(Acc()), End())))))), End()}}
+  Lane.shader(Machine.shader())
 
 def Machine.lanes.words(wg: U32) -> List<&2, U32>:
   Sh.Shader.words.group(wg, Machine.lanes.shader())

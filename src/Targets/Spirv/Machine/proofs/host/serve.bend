@@ -86,118 +86,47 @@ def zero.is(n: Nat, w: Word(n), h: {Zero(n, w) == True{} : Bool}) -> {w == Word.
     case 1n++p WCon{False{}, +r}:
       Equal.cong(Word(p), Word(1n+p), x => WCon{False{}, x}, r, Word.zero(p), zero.is(p, r, h))
 
-# what holds for each word that is not 0, by its lowest bit
-def lowest(-P: @-w: Word(29n) -> Data, w: Word(29n), z: {Zero(29n, w) == False{} : Bool},
-  p0: @-r: Word(28n) -> P(WCon{True{}, r}),
-  p1: @-r: Word(27n) -> P(WCon{False{}, WCon{True{}, r}}),
-  p2: @-r: Word(26n) -> P(WCon{False{}, WCon{False{}, WCon{True{}, r}}}),
-  p3: @-r: Word(25n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}),
-  p4: @-r: Word(24n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}),
-  p5: @-r: Word(23n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}),
-  p6: @-r: Word(22n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}),
-  p7: @-r: Word(21n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}),
-  p8: @-r: Word(20n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}),
-  p9: @-r: Word(19n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}),
-  p10: @-r: Word(18n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}),
-  p11: @-r: Word(17n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}),
-  p12: @-r: Word(16n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}),
-  p13: @-r: Word(15n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}),
-  p14: @-r: Word(14n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}),
-  p15: @-r: Word(13n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}),
-  p16: @-r: Word(12n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}),
-  p17: @-r: Word(11n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}),
-  p18: @-r: Word(10n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}),
-  p19: @-r: Word(9n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}),
-  p20: @-r: Word(8n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}),
-  p21: @-r: Word(7n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}),
-  p22: @-r: Word(6n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}),
-  p23: @-r: Word(5n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}}),
-  p24: @-r: Word(4n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}}}),
-  p25: @-r: Word(3n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}}}}),
-  p26: @-r: Word(2n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}}}}}),
-  p27: @-r: Word(1n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}}}}}}),
-  p28: @-r: Word(0n) -> P(WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}}}}}}})) -> P(w):
-  match w:
-    case WCon{True{}, r}:
-      p0(r)
-    case WCon{False{}, WCon{True{}, r}}:
-      p1(r)
-    case WCon{False{}, WCon{False{}, WCon{True{}, r}}}:
-      p2(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}:
-      p3(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}:
-      p4(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}:
-      p5(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}:
-      p6(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}:
-      p7(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}:
-      p8(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}:
-      p9(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}:
-      p10(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}:
-      p11(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}:
-      p12(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}:
-      p13(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}:
-      p14(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}:
-      p15(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}:
-      p16(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}:
-      p17(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}:
-      p18(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}:
-      p19(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}:
-      p20(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}:
-      p21(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}:
-      p22(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}}:
-      p23(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}}}:
-      p24(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      p25(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      p26(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      p27(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, r}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      p28(r)
-    case WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      K.ft(P(Word.zero(29n)), z)
+# Each case fixes the first set bit and leaves the higher bits arbitrary.
+def Cases(n: Nat, -P: @-w: Word(n) -> Data) -> Type:
+  match n:
+    case 0n: {True{} == True{} : Bool}
+    case 1n++p: Sigma<&1, &1, @-r: Word(p) -> P(WCon{True{}, r}), _ => Cases(p, r => P(WCon{False{}, r}))>
+
+def lowest(n: Nat, -P: @-w: Word(n) -> Data, w: Word(n), z: {Zero(n, w) == False{} : Bool}, cases: Cases(n, P)) -> P(w):
+  match n w:
+    case 0n WNil{}: K.ft(P(WNil{}), z)
+    case 1n++p WCon{True{}, r}:
+      (on, _) = cases
+      on(r)
+    case 1n++p WCon{False{}, r}:
+      (_, rest) = cases
+      lowest(p, x => P(WCon{False{}, x}), r, z, rest)
+
+# Reuse when every first-set-bit case reduces to the same state.
+def constant(n: Nat, -x: M.Cfg) -> Cases(n, _ => {x == x : M.Cfg}):
+  match n:
+    case 0n: {==}
+    case 1n+p: (r => {==}, constant(p, x))
 
 def high(b0: Bool, b1: Bool, b2: Bool, w: Word(29n), +m: Mm.Buffers, +a: U32, +n: U32, +r: M.Rest, +most: U32, z: {Zero(29n, w) == False{} : Bool}) ->
   {M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}:
   match b0 b1 b2:
     case False{} False{} False{}:
-      lowest(w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(29n, w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
     case True{} False{} False{}:
-      lowest(w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(29n, w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
     case False{} True{} False{}:
-      lowest(w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(29n, w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
     case True{} True{} False{}:
-      lowest(w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(29n, w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
     case False{} False{} True{}:
-      lowest(w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(29n, w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
     case True{} False{} True{}:
-      lowest(w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(29n, w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
     case False{} True{} True{}:
-      lowest(w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(29n, w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
     case True{} True{} True{}:
-      lowest(w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(29n, w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
 
 # The others
 # ----------
