@@ -11,13 +11,13 @@ import ../rest.bend as Y
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
+import ./proposer.bend as Ops
 import ./solver_check.bend as Ck
 import ./solver_found.bend as F
 import ./solver_page.bend as P
 import ./solver_rows.bend as Rw
 import ./solver_went.bend as Wt
 import ../search.bend as Se
-import ../proposal.bend as Pr
 import ./ctx.bend as Ctx
 
 # A found has a body for each hole: Law.Bodies
@@ -153,11 +153,11 @@ def with_page(+c: V.Compiled, +next: Nat, +i: D.Instance, +batch: List<&2, D.Que
   with_gives(P.Limits.m(limits), batch, next, c, i, P.Limits.room(limits), room(limits, allowed), r, at, g)
 
 # each page, for the solver of any proposer
-def bodies(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, s: Se.Session<X>, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits,
-  +allowed: Sl.Some.Allowed(Contract.Limits.max_witnesses_per_answer(limits))) -> Sl.Bodies.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, batch, Se.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits)):
-  Wt.page(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, x => Sl.Bodies.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, batch, x),
+def bodies(~X: Type, ~ops: Ops.Proposer<X>, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, s: Se.Session<X>, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits,
+  +allowed: Sl.Some.Allowed(Contract.Limits.max_witnesses_per_answer(limits))) -> Sl.Bodies.Of(Ops.solver(~X, ~ops), i, batch, Ops.Solver.page(~X, ~ops, s, fuel, limits)):
+  Wt.page(~X, ~ops, s, i, batch, implied, h, fuel, limits, x => Sl.Bodies.Of(Ops.solver(~X, ~ops), i, batch, x),
     c => again => +next => r => n => +c2 => fuel2 => w => s2 => done => n2 => st2 => at => g => with_page(c2, next, i, batch, limits, allowed, went_ok(i, c, fuel, c2, fuel2, w), at, g))
 
 # Law.Bodies, whole
-def law_bodies(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Bodies(Sp.solver(~X, ~make, ~edit, ~propose, ~steps)):
-  i => batch => implied => s => h => fuel => limits => allowed => bodies(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, s, h, fuel, limits, allowed)
+def law_bodies(~X: Type, ~ops: Ops.Proposer<X>) -> Sl.Law.Bodies(Ops.solver(~X, ~ops)):
+  i => batch => implied => s => h => fuel => limits => allowed => bodies(~X, ~ops, i, batch, implied, s, h, fuel, limits, allowed)

@@ -7,12 +7,12 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Shared/proofs/nat.bend as Nn
 import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
-import ../proposal.bend as Pr
 import ../search.bend as F
 import ../shelf.bend as Sh
 import ../solver.bend as V
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
+import ./proposer.bend as Ops
 import ./checks_answer.bend as An
 import ./checks_bare.bend as B
 import ./checks_end.bend as En
@@ -315,38 +315,38 @@ def the_at(m: Nat, -q: D.Question, -c: V.Compiled, -room: Bool, h: {Nat.is_eq(m,
     case 1n+(1n+_):
       {==}
 
-def Solver(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Solver():
-  Sp.solver(~X, ~make, ~edit, ~propose, ~steps)
+def Solver(~X: Type, ~ops: Ops.Proposer<X>) -> Sl.Solver():
+  Ops.solver(~X, ~ops)
 
 # one page more
-def page_say(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, -c: V.Compiled, -held: P.Held(X), -q: D.Question, -again: Bool, -fuel: U32, -limits: Contract.Limits, -st: V.Stay, -n: Nat, -Q: V.Page -> Type, -done: U32,
-  +e: {F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, Tu.Open(X, c, held, q, again, st), fuel, limits)
+def page_say(~X: Type, ~ops: Ops.Proposer<X>, -c: V.Compiled, -held: P.Held(X), -q: D.Question, -again: Bool, -fuel: U32, -limits: Contract.Limits, -st: V.Stay, -n: Nat, -Q: V.Page -> Type, -done: U32,
+  +e: {Ops.Solver.page(~X, ~ops, Tu.Open(X, c, held, q, again, st), fuel, limits)
     == Contract.Solved{P.The(Tu.Then(c, fuel, q, again, limits, st), [q], 0n, limits), Tu.Open(X, Tu.Then(c, fuel, q, again, limits, st), held, q, True{}, P.Stays(c, fuel, [q], again, st)), done, True{}} : P.Solved(X)},
-  a: Either<Q(P.The(Tu.Then(c, fuel, q, again, limits, st), [q], 0n, limits)), Sl.Pages.Say(n, Solver(~X, ~make, ~edit, ~propose, ~steps), Tu.Open(X, Tu.Then(c, fuel, q, again, limits, st), held, q, True{}, P.Stays(c, fuel, [q], again, st)), fuel, limits, Q)>) ->
-  Sl.Pages.Say(1n+n, Solver(~X, ~make, ~edit, ~propose, ~steps), Tu.Open(X, c, held, q, again, st), fuel, limits, Q):
-  %Equal.sym(P.Solved(X), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, Tu.Open(X, c, held, q, again, st), fuel, limits),
+  a: Either<Q(P.The(Tu.Then(c, fuel, q, again, limits, st), [q], 0n, limits)), Sl.Pages.Say(n, Solver(~X, ~ops), Tu.Open(X, Tu.Then(c, fuel, q, again, limits, st), held, q, True{}, P.Stays(c, fuel, [q], again, st)), fuel, limits, Q)>) ->
+  Sl.Pages.Say(1n+n, Solver(~X, ~ops), Tu.Open(X, c, held, q, again, st), fuel, limits, Q):
+  %Equal.sym(P.Solved(X), Ops.Solver.page(~X, ~ops, Tu.Open(X, c, held, q, again, st), fuel, limits),
     Contract.Solved{P.The(Tu.Then(c, fuel, q, again, limits, st), [q], 0n, limits), Tu.Open(X, Tu.Then(c, fuel, q, again, limits, st), held, q, True{}, P.Stays(c, fuel, [q], again, st)), done, True{}}, e) :
-    Sl.Solved.Say(Solver(~X, ~make, ~edit, ~propose, ~steps), _, Q, next => Sl.Pages.Say(n, Solver(~X, ~make, ~edit, ~propose, ~steps), next, fuel, limits, Q))
+    Sl.Solved.Say(Solver(~X, ~ops), _, Q, next => Sl.Pages.Say(n, Solver(~X, ~ops), next, fuel, limits, Q))
   a
 
 # what the page of a state is, when the question asks for its names
-def turn(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
+def turn(~X: Type, ~ops: Ops.Proposer<X>, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
   +kw: St.Known<book, open, q, ks>, +again: Bool, +mx: U32, +limits: Contract.Limits, -st: V.Stay, +cp: Copy(st, D.Instance{book, open}), +hm: {D.Questions.drop(P.Limits.m(limits), [q]) == Nil{} : List<&2, D.Question>}) ->
-  {F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, Tu.Open(X, c, held, q, again, st), mx, limits)
+  {Ops.Solver.page(~X, ~ops, Tu.Open(X, c, held, q, again, st), mx, limits)
     == Contract.Solved{P.The(Tu.Then(c, mx, q, again, limits, st), [q], 0n, limits), Tu.Open(X, Tu.Then(c, mx, q, again, limits, st), held, q, True{}, P.Stays(c, mx, [q], again, st)), P.Paid.fuel(P.Ran(c, mx, [q], again, st)), True{}} : P.Solved(X)}:
   match cp:
     case Ad.Copy{+pk, +closed, Lst.Copy{+m, +em, +read}, +f0}:
       +fi = {(%em : Sp.Stay.Fits(D.Instance{book, open}, _); f0) : Sp.Stay.Fits(D.Instance{book, open}, Ad.S0(m, pk, D.Instance{book, open}))}
       +i = {D.Instance{book, open} : D.Instance}
-      %Equal.sym(V.Stay, st, S0(m, pk, i), em) : {F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, Tu.Open(X, c, held, q, again, _), mx, limits)
+      %Equal.sym(V.Stay, st, S0(m, pk, i), em) : {Ops.Solver.page(~X, ~ops, Tu.Open(X, c, held, q, again, _), mx, limits)
         == Contract.Solved{P.The(Tu.Then(c, mx, q, again, limits, _), [q], 0n, limits), Tu.Open(X, Tu.Then(c, mx, q, again, limits, _), held, q, True{}, P.Stays(c, mx, [q], again, _)), P.Paid.fuel(P.Ran(c, mx, [q], again, _)), True{}} : P.Solved(X)}
-      Tu.page(~X, ~make, ~edit, ~propose, ~steps, c, held, sh, q, again, mx, limits, S0(m, pk, i), hm, Cs.Question.names(q),
+      Tu.page(~X, ~ops, c, held, sh, q, again, mx, limits, S0(m, pk, i), hm, Cs.Question.names(q),
         St.plain(book, open, q, ks, kw, B.Worked(c, mx, [q], again, S0(m, pk, i)), worked_ok(i, c, r, mx, q, again, S0(m, pk, i), Ad.ok_at(m, pk, i, closed, read, fi))))
 
 # what holds of the third page comes out in three pages
-def three(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
+def three(~X: Type, ~ops: Ops.Proposer<X>, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
   +kw: St.Known<book, open, q, ks>, +mx: U32, +limits: Contract.Limits, +hz: {Nat.is_eq(P.Limits.m(limits), 0n) == False{} : Bool}, +m: Maybe<&2, Lst.Cmds()>, +pk: Ctx.Names(), +closed: Ad.Closed(D.Instance{book, open}, pk), +read: Lst.Reads(m, Ad.Part(D.Instance{book, open}, pk)), +fi: Sp.Stay.Fits(D.Instance{book, open}, Ad.S0(m, pk, D.Instance{book, open})), -Q: V.Page -> Type, a: Q(P.The(A3(c, mx, q, limits, m, pk, D.Instance{book, open}), [q], 0n, limits))) ->
-  Sl.Pages.Say(3n, Solver(~X, ~make, ~edit, ~propose, ~steps), Tu.Open(X, c, held, q, False{}, S0(m, pk, D.Instance{book, open})), mx, limits, Q):
+  Sl.Pages.Say(3n, Solver(~X, ~ops), Tu.Open(X, c, held, q, False{}, S0(m, pk, D.Instance{book, open})), mx, limits, Q):
   +i = {D.Instance{book, open} : D.Instance}
   +hm = Tu.drop_one(P.Limits.m(limits), q, hz)
   +a1 = A1(c, mx, q, limits, m, pk, i)
@@ -357,9 +357,9 @@ def three(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<
   +r2 = now_ok(i, a2, D2(c, mx, q, m, pk, i), S2(c, mx, q, limits, m, pk, i), U2(c, mx, q, m, pk, i), n2)
   +c1 = now_cp(i, a1, D1(c, mx, q, m, pk, i), S1(c, mx, q, m, pk, i), U1(c, mx, q, m, pk, i), n1)
   +c2 = now_cp(i, a2, D2(c, mx, q, m, pk, i), S2(c, mx, q, limits, m, pk, i), U2(c, mx, q, m, pk, i), n2)
-  page_say(~X, ~make, ~edit, ~propose, ~steps, c, held, q, False{}, mx, limits, S0(m, pk, i), 2n, Q, P.Paid.fuel(P.Ran(c, mx, [q], False{}, S0(m, pk, i))), turn(~X, ~make, ~edit, ~propose, ~steps, book, open, c, r, held, sh, q, ks, kw, False{}, mx, limits, S0(m, pk, i), Ad.Copy{pk, closed, Lst.Copy{m, {==}, read}, fi}, hm),
-    Inr{page_say(~X, ~make, ~edit, ~propose, ~steps, a1, held, q, True{}, mx, limits, S1(c, mx, q, m, pk, i), 1n, Q, P.Paid.fuel(P.Ran(a1, mx, [q], True{}, S1(c, mx, q, m, pk, i))), turn(~X, ~make, ~edit, ~propose, ~steps, book, open, a1, r1, held, sh, q, ks, kw, True{}, mx, limits, S1(c, mx, q, m, pk, i), c1, hm),
-      Inr{page_say(~X, ~make, ~edit, ~propose, ~steps, a2, held, q, True{}, mx, limits, S2(c, mx, q, limits, m, pk, i), 0n, Q, P.Paid.fuel(P.Ran(a2, mx, [q], True{}, S2(c, mx, q, limits, m, pk, i))), turn(~X, ~make, ~edit, ~propose, ~steps, book, open, a2, r2, held, sh, q, ks, kw, True{}, mx, limits, S2(c, mx, q, limits, m, pk, i), c2, hm), Inl{a})})})
+  page_say(~X, ~ops, c, held, q, False{}, mx, limits, S0(m, pk, i), 2n, Q, P.Paid.fuel(P.Ran(c, mx, [q], False{}, S0(m, pk, i))), turn(~X, ~ops, book, open, c, r, held, sh, q, ks, kw, False{}, mx, limits, S0(m, pk, i), Ad.Copy{pk, closed, Lst.Copy{m, {==}, read}, fi}, hm),
+    Inr{page_say(~X, ~ops, a1, held, q, True{}, mx, limits, S1(c, mx, q, m, pk, i), 1n, Q, P.Paid.fuel(P.Ran(a1, mx, [q], True{}, S1(c, mx, q, m, pk, i))), turn(~X, ~ops, book, open, a1, r1, held, sh, q, ks, kw, True{}, mx, limits, S1(c, mx, q, m, pk, i), c1, hm),
+      Inr{page_say(~X, ~ops, a2, held, q, True{}, mx, limits, S2(c, mx, q, limits, m, pk, i), 0n, Q, P.Paid.fuel(P.Ran(a2, mx, [q], True{}, S2(c, mx, q, limits, m, pk, i))), turn(~X, ~ops, book, open, a2, r2, held, sh, q, ks, kw, True{}, mx, limits, S2(c, mx, q, limits, m, pk, i), c2, hm), Inl{a})})})
 
 # From the state without the glances to the answer
 # ------------------------------------------------
@@ -383,112 +383,112 @@ def found_page(+book: List<&2, Bk.Def>, +open: Ctx.Names(), +q: D.Question, +ks:
         An.found_say(c, D.Instance{book, open}, q, room, ks, ea, r, clears_bare(c, ks, (%Equal.sym(V.Compiled, B.Bare(c), d, e) : Sa.Clears(St.Compiled.t(_), ks); h)))}
 
 # the page is sure, or it has the hint
-def Tells(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +k: List<&2, Word(8n)>, +b: Word(8n), page: V.Page) -> Type:
+def Tells(~X: Type, ~ops: Ops.Proposer<X>, +k: List<&2, Word(8n)>, +b: Word(8n), page: V.Page) -> Type:
   +page = page
   Either<
-    Sigma<Contract.Verdict, v => Sigma<Sl.Sure(v), _ => Contract.Solver.Gives(D.domain(), Solver(~X, ~make, ~edit, ~propose, ~steps), page, 0n, v)>>,
-    Sl.Hinted(Solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, page, 0n, Sl.Hint.refused{Nil{}, k, b})>
+    Sigma<Contract.Verdict, v => Sigma<Sl.Sure(v), _ => Contract.Solver.Gives(D.domain(), Solver(~X, ~ops), page, 0n, v)>>,
+    Sl.Hinted(Solver(~X, ~ops), V.Page.rows, page, 0n, Sl.Hint.refused{Nil{}, k, b})>
 
-def sure_page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +k: List<&2, Word(8n)>, +b: Word(8n), +page: V.Page, g: Sp.Gives<page, 0n, Contract.Verdict.Found{}>) ->
-  Tells(~X, ~make, ~edit, ~propose, ~steps, k, b, page):
+def sure_page(~X: Type, ~ops: Ops.Proposer<X>, +k: List<&2, Word(8n)>, +b: Word(8n), +page: V.Page, g: Sp.Gives<page, 0n, Contract.Verdict.Found{}>) ->
+  Tells(~X, ~ops, k, b, page):
   Inl{Tuple{Contract.Verdict.Found{}, Tuple{Ys.is_sure(), g}}}
 
-def answer_page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +k: List<&2, Word(8n)>, +b: Word(8n), +page: V.Page, +y: V.Say, +e: {V.Page.at(page, 0n) == Some{y} : Maybe<&2, V.Say>}, a: An.Answer(y, Tl.R(k, b))) ->
-  Tells(~X, ~make, ~edit, ~propose, ~steps, k, b, page):
+def answer_page(~X: Type, ~ops: Ops.Proposer<X>, +k: List<&2, Word(8n)>, +b: Word(8n), +page: V.Page, +y: V.Say, +e: {V.Page.at(page, 0n) == Some{y} : Maybe<&2, V.Say>}, a: An.Answer(y, Tl.R(k, b))) ->
+  Tells(~X, ~ops, k, b, page):
   match a:
     case Inl{g}:
-      sure_page(~X, ~make, ~edit, ~propose, ~steps, k, b, page, Sp.Gives{y, e, g})
+      sure_page(~X, ~ops, k, b, page, Sp.Gives{y, e, g})
     case Inr{l}:
-      Inr{Ys.hint_row(~X, ~make, ~edit, ~propose, ~steps, page, 0n, Tl.R(k, b), y, e, l)}
+      Inr{Ys.hint_row(~X, ~ops, page, 0n, Tl.R(k, b), y, e, l)}
 
-def told_page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +q: D.Question, +ks: Ctx.Names(), +ea: Go.Asks(q, Sp.Names.marked(D.Instance{book, open}), ks),
+def told_page(~X: Type, ~ops: Ops.Proposer<X>, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +q: D.Question, +ks: Ctx.Names(), +ea: Go.Asks(q, Sp.Names.marked(D.Instance{book, open}), ks),
   +c: V.Compiled, +d: V.Compiled, -s: V.Stay, -u: V.Stay, +n: Now<D.Instance{book, open}, c, d, s, u>, +limits: Contract.Limits, +hz: {Nat.is_eq(P.Limits.m(limits), 0n) == False{} : Bool}, +k: List<&2, Word(8n)>, +b: Word(8n), h: Either<Sa.Clears(St.Compiled.t(d), ks), Sa.Row(St.Compiled.t(d), open, ks, k, b)>) ->
-  Tells(~X, ~make, ~edit, ~propose, ~steps, k, b, P.The(c, [q], 0n, limits)):
+  Tells(~X, ~ops, k, b, P.The(c, [q], 0n, limits)):
   match n h:
     case Now{+r, +e, +es, +cp} Inl{+h}:
-      sure_page(~X, ~make, ~edit, ~propose, ~steps, k, b, P.The(c, [q], 0n, limits), found_page(book, open, q, ks, ea, c, d, s, u, Now{r, e, es, cp}, limits, hz, h))
+      sure_page(~X, ~ops, k, b, P.The(c, [q], 0n, limits), found_page(book, open, q, ks, ea, c, d, s, u, Now{r, e, es, cp}, limits, hz, h))
     case Now{+r, +e, _, _} Inr{h}:
       +room = P.Limits.room(limits)
-      answer_page(~X, ~make, ~edit, ~propose, ~steps, k, b, P.The(c, [q], 0n, limits), V.Say.of(c, q, room), the_at(P.Limits.m(limits), q, c, room, hz),
+      answer_page(~X, ~ops, k, b, P.The(c, [q], 0n, limits), V.Say.of(c, q, room), the_at(P.Limits.m(limits), q, c, room, hz),
         An.row_say(c, D.Instance{book, open}, q, room, ks, ea, r, k, b, row_bare(c, open, ks, k, b, (%Equal.sym(V.Compiled, B.Bare(c), d, e) : Sa.Row(St.Compiled.t(_), open, ks, k, b); h))))
 
 # The law
 # -------
 
-def with_page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
+def with_page(~X: Type, ~ops: Ops.Proposer<X>, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
   +kw: St.Known<book, open, q, ks>, +mx: U32, +limits: Contract.Limits, +hz: {Nat.is_eq(P.Limits.m(limits), 0n) == False{} : Bool}, +m: Maybe<&2, Lst.Cmds()>, +pk: Ctx.Names(), +closed: Ad.Closed(D.Instance{book, open}, pk), +read: Lst.Reads(m, Ad.Part(D.Instance{book, open}, pk)), +fi: Sp.Stay.Fits(D.Instance{book, open}, Ad.S0(m, pk, D.Instance{book, open})), -Q: V.Page -> Type, go: @+limits: Contract.Limits -> {Nat.is_eq(P.Limits.m(limits), 0n) == False{} : Bool} -> Q(P.The(A3(c, mx, q, limits, m, pk, D.Instance{book, open}), [q], 0n, limits))) ->
-  Sl.Pages.Say(3n, Solver(~X, ~make, ~edit, ~propose, ~steps), Tu.Open(X, c, held, q, False{}, S0(m, pk, D.Instance{book, open})), mx, limits, Q):
-  three(~X, ~make, ~edit, ~propose, ~steps, book, open, c, r, held, sh, q, ks, kw, mx, limits, hz, m, pk, closed, read, fi, Q, go(limits, hz))
+  Sl.Pages.Say(3n, Solver(~X, ~ops), Tu.Open(X, c, held, q, False{}, S0(m, pk, D.Instance{book, open})), mx, limits, Q):
+  three(~X, ~ops, book, open, c, r, held, sh, q, ks, kw, mx, limits, hz, m, pk, closed, read, fi, Q, go(limits, hz))
 
 # what holds of the last state comes out, for all limits
-def soon(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
+def soon(~X: Type, ~ops: Ops.Proposer<X>, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
   +kw: St.Known<book, open, q, ks>, +mx: U32, +m: Maybe<&2, Lst.Cmds()>, +pk: Ctx.Names(), +closed: Ad.Closed(D.Instance{book, open}, pk), +read: Lst.Reads(m, Ad.Part(D.Instance{book, open}, pk)), +fi: Sp.Stay.Fits(D.Instance{book, open}, Ad.S0(m, pk, D.Instance{book, open})), -Q: V.Page -> Type, go: @+limits: Contract.Limits -> {Nat.is_eq(P.Limits.m(limits), 0n) == False{} : Bool} -> Q(P.The(A3(c, mx, q, limits, m, pk, D.Instance{book, open}), [q], 0n, limits))) ->
-  Sl.Soon(Solver(~X, ~make, ~edit, ~propose, ~steps), F.Kept{c, held, S0(m, pk, D.Instance{book, open})}, q, mx, Q):
-  +limits => ha => with_page(~X, ~make, ~edit, ~propose, ~steps, book, open, c, r, held, sh, q, ks, kw, mx, limits, some_page(limits, ha), m, pk, closed, read, fi, Q, go)
+  Sl.Soon(Solver(~X, ~ops), F.Kept{c, held, S0(m, pk, D.Instance{book, open})}, q, mx, Q):
+  +limits => ha => with_page(~X, ~ops, book, open, c, r, held, sh, q, ks, kw, mx, limits, some_page(limits, ha), m, pk, closed, read, fi, Q, go)
 
-def Whole(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, c: F.Kept<X>, +q: D.Question, +ks: Ctx.Names(), +fuel: U32) -> Type:
+def Whole(~X: Type, ~ops: Ops.Proposer<X>, +i: D.Instance, c: F.Kept<X>, +q: D.Question, +ks: Ctx.Names(), +fuel: U32) -> Type:
   Sigma<Ctx.Names(), js => Sigma<Sl.Holds.more(i, ks, js), _ => Sigma<Sl.Sizes, n => Sigma<
     Sl.Sizes.Fit(n, D.Defs.keep(Sl.Instance.book(i), js), ks),
     _ => Sigma<
-      Sl.Comes.found(Solver(~X, ~make, ~edit, ~propose, ~steps), c, q, fuel, n, D.Defs.keep(Sl.Instance.book(i), js), ks),
-      _ => Sl.Comes.refused(Solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, c, q, fuel, n, D.Defs.keep(Sl.Instance.book(i), js), ks)>>>>>
+      Sl.Comes.found(Solver(~X, ~ops), c, q, fuel, n, D.Defs.keep(Sl.Instance.book(i), js), ks),
+      _ => Sl.Comes.refused(Solver(~X, ~ops), V.Page.rows, c, q, fuel, n, D.Defs.keep(Sl.Instance.book(i), js), ks)>>>>>
 
 def known_same(q: D.Question, +i: D.Instance, h: Sl.Question.Known(i, q)) -> {Cs.Asked.known(q, Sl.Defs.names(Sl.Instance.book(i))) == True{} : Bool}:
   match q:
     case D.Question{_, _}:
       h
 
-def row_enough(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
+def row_enough(~X: Type, ~ops: Ops.Proposer<X>, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
   +kw: St.Known<book, open, q, ks>, +m: Maybe<&2, Lst.Cmds()>, +pk: Ctx.Names(), +closed: Ad.Closed(D.Instance{book, open}, pk), +read: Lst.Reads(m, Ad.Part(D.Instance{book, open}, pk)), +fi: Sp.Stay.Fits(D.Instance{book, open}, Ad.S0(m, pk, D.Instance{book, open})), +ea: Go.Asks(q, Sp.Names.marked(D.Instance{book, open}), Cs.Question.names(q)), +mx: U32, +k: List<&2, Word(8n)>, +b: Word(8n), h: Either<Sa.Clears(St.Compiled.t(Last(c, mx, q, m, pk, D.Instance{book, open})), Cs.Question.names(q)), Sa.Row(St.Compiled.t(Last(c, mx, q, m, pk, D.Instance{book, open})), open, Cs.Question.names(q), k, b)>) ->
-  Sl.Soon(Solver(~X, ~make, ~edit, ~propose, ~steps), F.Kept{c, held, S0(m, pk, D.Instance{book, open})}, q, mx, page => Tells(~X, ~make, ~edit, ~propose, ~steps, k, b, page)):
-  soon(~X, ~make, ~edit, ~propose, ~steps, book, open, c, r, held, sh, q, ks, kw, mx, m, pk, closed, read, fi, page => Tells(~X, ~make, ~edit, ~propose, ~steps, k, b, page),
-    +limits => hz => (told_page(~X, ~make, ~edit, ~propose, ~steps, book, open, q, Cs.Question.names(q), ea, A3(c, mx, q, limits, m, pk, D.Instance{book, open}), Last(c, mx, q, m, pk, D.Instance{book, open}), S3(c, mx, q, limits, m, pk, D.Instance{book, open}), U3(c, mx, q, m, pk, D.Instance{book, open}), last_now(D.Instance{book, open}, c, r, m, pk, closed, read, fi, mx, q, limits), limits, hz, k, b, h)))
+  Sl.Soon(Solver(~X, ~ops), F.Kept{c, held, S0(m, pk, D.Instance{book, open})}, q, mx, page => Tells(~X, ~ops, k, b, page)):
+  soon(~X, ~ops, book, open, c, r, held, sh, q, ks, kw, mx, m, pk, closed, read, fi, page => Tells(~X, ~ops, k, b, page),
+    +limits => hz => (told_page(~X, ~ops, book, open, q, Cs.Question.names(q), ea, A3(c, mx, q, limits, m, pk, D.Instance{book, open}), Last(c, mx, q, m, pk, D.Instance{book, open}), S3(c, mx, q, limits, m, pk, D.Instance{book, open}), U3(c, mx, q, m, pk, D.Instance{book, open}), last_now(D.Instance{book, open}, c, r, m, pk, closed, read, fi, mx, q, limits), limits, hz, k, b, h)))
 
-def clears_out(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
+def clears_out(~X: Type, ~ops: Ops.Proposer<X>, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
   +kw: St.Known<book, open, q, ks>, +m: Maybe<&2, Lst.Cmds()>, +pk: Ctx.Names(), +closed: Ad.Closed(D.Instance{book, open}, pk), +read: Lst.Reads(m, Ad.Part(D.Instance{book, open}, pk)), +fi: Sp.Stay.Fits(D.Instance{book, open}, Ad.S0(m, pk, D.Instance{book, open})), +ea: Go.Asks(q, Sp.Names.marked(D.Instance{book, open}), Cs.Question.names(q)), +mx: U32, +h: Sa.Clears(St.Compiled.t(Last(c, mx, q, m, pk, D.Instance{book, open})), Cs.Question.names(q))) ->
-  Sl.Soon(Solver(~X, ~make, ~edit, ~propose, ~steps), F.Kept{c, held, S0(m, pk, D.Instance{book, open})}, q, mx, page => Contract.Solver.Gives(D.domain(), Solver(~X, ~make, ~edit, ~propose, ~steps), page, 0n, Contract.Verdict.Found{})):
-  soon(~X, ~make, ~edit, ~propose, ~steps, book, open, c, r, held, sh, q, ks, kw, mx, m, pk, closed, read, fi, page => Contract.Solver.Gives(D.domain(), Solver(~X, ~make, ~edit, ~propose, ~steps), page, 0n, Contract.Verdict.Found{}),
+  Sl.Soon(Solver(~X, ~ops), F.Kept{c, held, S0(m, pk, D.Instance{book, open})}, q, mx, page => Contract.Solver.Gives(D.domain(), Solver(~X, ~ops), page, 0n, Contract.Verdict.Found{})):
+  soon(~X, ~ops, book, open, c, r, held, sh, q, ks, kw, mx, m, pk, closed, read, fi, page => Contract.Solver.Gives(D.domain(), Solver(~X, ~ops), page, 0n, Contract.Verdict.Found{}),
     +limits => hz => (found_page(book, open, q, Cs.Question.names(q), ea, A3(c, mx, q, limits, m, pk, D.Instance{book, open}), Last(c, mx, q, m, pk, D.Instance{book, open}), S3(c, mx, q, limits, m, pk, D.Instance{book, open}), U3(c, mx, q, m, pk, D.Instance{book, open}), last_now(D.Instance{book, open}, c, r, m, pk, closed, read, fi, mx, q, limits), limits, hz, h)))
 
-def row_out(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
+def row_out(~X: Type, ~ops: Ops.Proposer<X>, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
   +kw: St.Known<book, open, q, ks>, +m: Maybe<&2, Lst.Cmds()>, +pk: Ctx.Names(), +closed: Ad.Closed(D.Instance{book, open}, pk), +read: Lst.Reads(m, Ad.Part(D.Instance{book, open}, pk)), +fi: Sp.Stay.Fits(D.Instance{book, open}, Ad.S0(m, pk, D.Instance{book, open})), +ea: Go.Asks(q, Sp.Names.marked(D.Instance{book, open}), Cs.Question.names(q)), +mx: U32, j: Nat, +k: List<&2, Word(8n)>, +b: Word(8n), hk: {Th.Names.has(ks, k) == True{} : Bool}, +n: Sl.Sizes, +ds: List<&2, Bk.Def>, at: Sl.Def.at(ds, j, k), hl: {Sl.Letter(n, ds, j) == Some{b} : Maybe<&2, Word(8n)>}, hb: {Sl.Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool},
-  h: Sa.Refused(St.Compiled.t(Last(c, mx, q, m, pk, D.Instance{book, open})), open, Cs.Question.names(q), ks, n, ds)) -> Sl.Soon(Solver(~X, ~make, ~edit, ~propose, ~steps), F.Kept{c, held, S0(m, pk, D.Instance{book, open})}, q, mx, page => Tells(~X, ~make, ~edit, ~propose, ~steps, k, b, page)):
-  row_enough(~X, ~make, ~edit, ~propose, ~steps, book, open, c, r, held, sh, q, ks, kw, m, pk, closed, read, fi, ea, mx, k, b, h(j, k, b, hk, at, hl, hb))
+  h: Sa.Refused(St.Compiled.t(Last(c, mx, q, m, pk, D.Instance{book, open})), open, Cs.Question.names(q), ks, n, ds)) -> Sl.Soon(Solver(~X, ~ops), F.Kept{c, held, S0(m, pk, D.Instance{book, open})}, q, mx, page => Tells(~X, ~ops, k, b, page)):
+  row_enough(~X, ~ops, book, open, c, r, held, sh, q, ks, kw, m, pk, closed, read, fi, ea, mx, k, b, h(j, k, b, hk, at, hl, hb))
 
-def told_all(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
+def told_all(~X: Type, ~ops: Ops.Proposer<X>, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), -held: P.Held(X), +sh: Tu.Shape<X, held>, +q: D.Question, +ks: Ctx.Names(),
   +kw: St.Known<book, open, q, ks>, +m: Maybe<&2, Lst.Cmds()>, +pk: Ctx.Names(), +closed: Ad.Closed(D.Instance{book, open}, pk), +read: Lst.Reads(m, Ad.Part(D.Instance{book, open}, pk)), +fi: Sp.Stay.Fits(D.Instance{book, open}, Ad.S0(m, pk, D.Instance{book, open})), +ea: Go.Asks(q, Sp.Names.marked(D.Instance{book, open}), Cs.Question.names(q)), +mx: U32, a: Sa.Tells(book, open, St.Compiled.t(Last(c, mx, q, m, pk, D.Instance{book, open})), Cs.Question.names(q), ks)) ->
-  Whole(~X, ~make, ~edit, ~propose, ~steps, D.Instance{book, open}, F.Kept{c, held, S0(m, pk, D.Instance{book, open})}, q, ks, mx):
+  Whole(~X, ~ops, D.Instance{book, open}, F.Kept{c, held, S0(m, pk, D.Instance{book, open})}, q, ks, mx):
   match a:
     case Tuple{+js, Tuple{more, Tuple{+n, Tuple{fit, Tuple{found, refused}}}}}:
       +i = {D.Instance{book, open} : D.Instance}
       +qs = Cs.Question.names(q)
       +d = Last(c, mx, q, m, pk, D.Instance{book, open})
       Tuple{js, Tuple{more, Tuple{n, Tuple{fit, Tuple{
-        l => clears_out(~X, ~make, ~edit, ~propose, ~steps, book, open, c, r, held, sh, q, ks, kw, m, pk, closed, read, fi, ea, mx, found(l)),
-        j => +k => +b => hk => at => hl => hb => row_out(~X, ~make, ~edit, ~propose, ~steps, book, open, c, r, held, sh, q, ks, kw, m, pk, closed, read, fi, ea, mx, j, k, b, hk, n, D.Defs.keep(book, js), at, hl, hb, refused)}}}}}
+        l => clears_out(~X, ~ops, book, open, c, r, held, sh, q, ks, kw, m, pk, closed, read, fi, ea, mx, found(l)),
+        j => +k => +b => hk => at => hl => hb => row_out(~X, ~ops, book, open, c, r, held, sh, q, ks, kw, m, pk, closed, read, fi, ea, mx, j, k, b, hk, n, D.Defs.keep(book, js), at, hl, hb, refused)}}}}}
 
 # with the core that stays built again from its commands
-def kept_whole(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), held: P.Held(X), -st: V.Stay, +q: D.Question, +ks: Ctx.Names(), +kw: St.Known<book, open, q, ks>,
+def kept_whole(~X: Type, ~ops: Ops.Proposer<X>, +book: List<&2, Bk.Def>, +open: Ctx.Names(), +c: V.Compiled, +r: Sp.Represents(c, D.Instance{book, open}), held: P.Held(X), -st: V.Stay, +q: D.Question, +ks: Ctx.Names(), +kw: St.Known<book, open, q, ks>,
   +hq: {Sl.Question.within(q, ks) == True{} : Bool}, +kn: {Cs.Asked.known(q, Sl.Defs.names(book)) == True{} : Bool}, +fuel: U32, +pay: St.Pays<fuel, book, ks>, least: Sa.Least(book, open, q, ks), cp: Copy(st, D.Instance{book, open})) ->
-  Whole(~X, ~make, ~edit, ~propose, ~steps, D.Instance{book, open}, F.Kept{c, held, st}, q, ks, fuel):
+  Whole(~X, ~ops, D.Instance{book, open}, F.Kept{c, held, st}, q, ks, fuel):
   match cp:
     case Ad.Copy{+pk, +closed, Lst.Copy{+m, +e, +read}, +f0}:
       +fi = {(%e : Sp.Stay.Fits(D.Instance{book, open}, _); f0) : Sp.Stay.Fits(D.Instance{book, open}, Ad.S0(m, pk, D.Instance{book, open}))}
       +i = {D.Instance{book, open} : D.Instance}
-      %Equal.sym(V.Stay, st, S0(m, pk, i), e) : Whole(~X, ~make, ~edit, ~propose, ~steps, i, F.Kept{c, held, _}, q, ks, fuel)
-      told_all(~X, ~make, ~edit, ~propose, ~steps, book, open, c, r, held, Tu.shape(X, held), q, ks, kw, m, pk, closed, read, fi, En.asks(q, ks, Sl.Defs.names(book), hq, kn), fuel,
+      %Equal.sym(V.Stay, st, S0(m, pk, i), e) : Whole(~X, ~ops, i, F.Kept{c, held, _}, q, ks, fuel)
+      told_all(~X, ~ops, book, open, c, r, held, Tu.shape(X, held), q, ks, kw, m, pk, closed, read, fi, En.asks(q, ks, Sl.Defs.names(book), hq, kn), fuel,
         last_tells(book, open, q, ks, kw, fuel, pay, c, r, m, pk, closed, read, fi, least))
 
-def checks(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, i: D.Instance, c: F.Kept<X>, rep: Sp.Kept.Represents(X, c, i), +q: D.Question, +ks: Ctx.Names(), part: Sl.Part(i, q, ks), +fuel: U32,
-  pays: Sl.Pays(fuel, List.length(&2, Bk.Def, D.Defs.keep(Sl.Instance.book(i), ks)))) -> Whole(~X, ~make, ~edit, ~propose, ~steps, i, c, q, ks, fuel):
+def checks(~X: Type, ~ops: Ops.Proposer<X>, i: D.Instance, c: F.Kept<X>, rep: Sp.Kept.Represents(X, c, i), +q: D.Question, +ks: Ctx.Names(), part: Sl.Part(i, q, ks), +fuel: U32,
+  pays: Sl.Pays(fuel, List.length(&2, Bk.Def, D.Defs.keep(Sl.Instance.book(i), ks)))) -> Whole(~X, ~ops, i, c, q, ks, fuel):
   match i c rep part:
     case D.Instance{+book, +open} F.Kept{+c, held, st} Tuple{+r, hs} Tuple{kn, Tuple{Tuple{+hq, +hc}, Tuple{least, +ap}}}:
       +i = {D.Instance{book, open} : D.Instance}
       +kn2 = known_same(q, i, kn)
       +kw = {St.Known{kn2, hq, hc, ap} : St.Known<book, open, q, ks>}
       +pay = St.pays_of(fuel, book, ks, pays)
-      kept_whole(~X, ~make, ~edit, ~propose, ~steps, book, open, c, r, held, st, q, ks, kw, hq, kn2, fuel, pay, least, Ad.copy_of(st, i, hs))
+      kept_whole(~X, ~ops, book, open, c, r, held, st, q, ks, kw, hq, kn2, fuel, pay, least, Ad.copy_of(st, i, hs))
 
 # Law.Checks of the solver of any proposer
-def law_checks(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Checks(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows):
-  i => c => rep => q => ks => part => fuel => pays => checks(~X, ~make, ~edit, ~propose, ~steps, i, c, rep, q, ks, part, fuel, pays)
+def law_checks(~X: Type, ~ops: Ops.Proposer<X>) -> Sl.Law.Checks(Ops.solver(~X, ~ops), V.Page.rows):
+  i => c => rep => q => ks => part => fuel => pays => checks(~X, ~ops, i, c, rep, q, ks, part, fuel, pays)

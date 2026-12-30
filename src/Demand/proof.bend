@@ -24,6 +24,7 @@ import ../Solver/Core/solver_spec.bend as Ssp
 import ../Solver/Core/search.bend as F
 import ../Solver/Core/search_book.bend as B
 import ../Solver/Core/propose.bend as Pr
+import ../Solver/Core/proofs/standard.bend as Std
 import ../Solver/Core/proofs/solver_meets.bend as Me
 import ../Solver/Core/proofs/solver_edit.bend as Ed
 import ../Solver/Core/proofs/solver_work.bend as Wk
@@ -284,10 +285,10 @@ def Sp.edit_advances_revision(meta, sk, cur, path, bs):
 # -----------------------------------------------
 
 def Sp.check_soundness(i, batch, implied, s, h, fuel, limits):
-  Me.page_law(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps, i, batch, implied, s, h, fuel, limits)
+  Me.page_law(~B.Kept, ~Std.proposer(), i, batch, implied, s, h, fuel, limits)
 
 def Sp.check_hints_sound(i, batch, implied, s, h, fuel, limits):
-  Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps)(i, batch, implied, s, h, fuel, limits)
+  Hi.law_hints(~B.Kept, ~Std.proposer())(i, batch, implied, s, h, fuel, limits)
 
 # Proof of kept_check_equals_fresh_after_edits
 # --------------------------------------------

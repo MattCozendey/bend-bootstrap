@@ -5,12 +5,12 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
 import ../ones.bend as On
-import ../proposal.bend as Pr
 import ../search.bend as F
 import ../shelf.bend as Sh
 import ../solver.bend as V
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
+import ./proposer.bend as Ops
 import ./checks_bare.bend as Ba
 import ./costs_say.bend as Cy
 import ./costs_want.bend as Wa
@@ -192,11 +192,11 @@ def row(+m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +i: D.Instance, +room
   e: {V.Page.at(V.Page{next, V.Says.of(m, D.Questions.drop(next, batch), c, room)}, at) == Some{y} : Maybe<&2, V.Say>}) -> Row<batch, i, left, at, y>:
   row_say(batch, c, i, room, left, at, y, rep, q => eq => one_of(batch, at, i, Sm.Core(c), q, left, eq, en), Rw.of_page(m, batch, next, at, c, room, y, e))
 
-def one_first(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +p: V.Page, +at: Nat, +y: V.Say, e: {V.Page.at(p, at) == Some{y} : Maybe<&2, V.Say>}, f: FirstOf(Y.Say.hints(y))) ->
-  Sigma<Sl.Hint, h => Sl.Hinted(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, p, at, h)>:
+def one_first(~X: Type, ~ops: Ops.Proposer<X>, +p: V.Page, +at: Nat, +y: V.Say, e: {V.Page.at(p, at) == Some{y} : Maybe<&2, V.Say>}, f: FirstOf(Y.Say.hints(y))) ->
+  Sigma<Sl.Hint, h => Sl.Hinted(Ops.solver(~X, ~ops), V.Page.rows, p, at, h)>:
   match f:
     case Tuple{+h, l}:
-      Tuple{h, Y.hint_row(~X, ~make, ~edit, ~propose, ~steps, p, at, h, y, e, l)}
+      Tuple{h, Y.hint_row(~X, ~ops, p, at, h, y, e, l)}
 
 def row_first(+y: V.Say, -batch: Qs(), -i: D.Instance, -left: U32, -at: Nat, ev: {Sp.Say.verdict(y) == Contract.Verdict.Unknown{} : Contract.Verdict}, r: Row<batch, i, left, at, y>) -> FirstOf(Y.Say.hints(y)):
   match r:
@@ -208,11 +208,11 @@ def row_true(+y: V.Say, -batch: Qs(), -i: D.Instance, -left: U32, -at: Nat, -h: 
     case Row{+q, eq, x}:
       Tuple{q, Tuple{eq, said(y, i, q, left, h, x, l)}}
 
-def gives_hint(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +i: D.Instance, +room: Bool, +left: U32, +rep: Sp.Represents(c, i), +en: Sm.Ended<i, batch, Sm.Core(c), left>, +at: Nat,
-  g: Sp.Gives<V.Page{next, V.Says.of(m, D.Questions.drop(next, batch), c, room)}, at, Contract.Verdict.Unknown{}>) -> Sigma<Sl.Hint, h => Sl.Hinted(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, V.Page{next, V.Says.of(m, D.Questions.drop(next, batch), c, room)}, at, h)>:
+def gives_hint(~X: Type, ~ops: Ops.Proposer<X>, +m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +i: D.Instance, +room: Bool, +left: U32, +rep: Sp.Represents(c, i), +en: Sm.Ended<i, batch, Sm.Core(c), left>, +at: Nat,
+  g: Sp.Gives<V.Page{next, V.Says.of(m, D.Questions.drop(next, batch), c, room)}, at, Contract.Verdict.Unknown{}>) -> Sigma<Sl.Hint, h => Sl.Hinted(Ops.solver(~X, ~ops), V.Page.rows, V.Page{next, V.Says.of(m, D.Questions.drop(next, batch), c, room)}, at, h)>:
   match g:
     case Sp.Gives{+y, +e, ev}:
-      one_first(~X, ~make, ~edit, ~propose, ~steps, V.Page{next, V.Says.of(m, D.Questions.drop(next, batch), c, room)}, at, y, e, row_first(y, batch, i, left, at, ev, row(m, batch, next, c, i, room, left, at, y, rep, en, e)))
+      one_first(~X, ~ops, V.Page{next, V.Says.of(m, D.Questions.drop(next, batch), c, room)}, at, y, e, row_first(y, batch, i, left, at, ev, row(m, batch, next, c, i, room, left, at, y, rep, en, e)))
 
 def hint_holds(+m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +i: D.Instance, +room: Bool, +left: U32, +rep: Sp.Represents(c, i), +en: Sm.Ended<i, batch, Sm.Core(c), left>, +at: Nat, +h: Sl.Hint, x: Y.Hinting<V.Page{next, V.Says.of(m, D.Questions.drop(next, batch), c, room)}, at, h>) ->
   Contract.Asked(D.domain(), batch, at, q => Sl.Hint.True(i, left, h, q)):
@@ -223,19 +223,19 @@ def hint_holds(+m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +i: D.Instance
 # The law
 # -------
 
-def solved(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, +next: Nat, +i: D.Instance, +batch: Qs(), +limits: Contract.Limits, +left: U32, -s: F.Session<X>, -done: Bool, +rep: Sp.Represents(c, i), +en: Sm.Ended<i, batch, Sm.Core(c), left>) ->
-  Sl.Hints.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, i, batch, Contract.Solved{P.The(c, D.Questions.drop(next, batch), next, limits), s, left, done}):
-  Tuple{+at => g => gives_hint(~X, ~make, ~edit, ~propose, ~steps, P.Limits.m(limits), batch, next, c, i, P.Limits.room(limits), left, rep, en, at, g),
-    +at => +h => x => hint_holds(P.Limits.m(limits), batch, next, c, i, P.Limits.room(limits), left, rep, en, at, h, Y.row_hint(~X, ~make, ~edit, ~propose, ~steps, P.The(c, D.Questions.drop(next, batch), next, limits), at, h, x))}
+def solved(~X: Type, ~ops: Ops.Proposer<X>, +c: V.Compiled, +next: Nat, +i: D.Instance, +batch: Qs(), +limits: Contract.Limits, +left: U32, -s: F.Session<X>, -done: Bool, +rep: Sp.Represents(c, i), +en: Sm.Ended<i, batch, Sm.Core(c), left>) ->
+  Sl.Hints.Of(Ops.solver(~X, ~ops), V.Page.rows, i, batch, Contract.Solved{P.The(c, D.Questions.drop(next, batch), next, limits), s, left, done}):
+  Tuple{+at => g => gives_hint(~X, ~ops, P.Limits.m(limits), batch, next, c, i, P.Limits.room(limits), left, rep, en, at, g),
+    +at => +h => x => hint_holds(P.Limits.m(limits), batch, next, c, i, P.Limits.room(limits), left, rep, en, at, h, Y.row_hint(~X, ~ops, P.The(c, D.Questions.drop(next, batch), next, limits), at, h, x))}
 
-def of_page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, i: D.Instance, +batch: Qs(), +limits: Contract.Limits, -page: V.Page, -s: F.Session<X>, +left: U32, -done: Bool, h: Sm.Page<i, batch, limits, page, left>) -> Sl.Hints.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, i, batch, Contract.Solved{page, s, left, done}):
+def of_page(~X: Type, ~ops: Ops.Proposer<X>, i: D.Instance, +batch: Qs(), +limits: Contract.Limits, -page: V.Page, -s: F.Session<X>, +left: U32, -done: Bool, h: Sm.Page<i, batch, limits, page, left>) -> Sl.Hints.Of(Ops.solver(~X, ~ops), V.Page.rows, i, batch, Contract.Solved{page, s, left, done}):
   match h:
     case Sm.Page{+c, +next, +r, +en, ep}:
       +i = i
-      %Equal.sym(V.Page, page, P.The(c, D.Questions.drop(next, batch), next, limits), ep) : Sl.Hints.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, i, batch, Contract.Solved{_, s, left, done})
-      solved(~X, ~make, ~edit, ~propose, ~steps, c, next, i, batch, limits, left, s, done, r, en)
+      %Equal.sym(V.Page, page, P.The(c, D.Questions.drop(next, batch), next, limits), ep) : Sl.Hints.Of(Ops.solver(~X, ~ops), V.Page.rows, i, batch, Contract.Solved{_, s, left, done})
+      solved(~X, ~ops, c, next, i, batch, limits, left, s, done, r, en)
 
 # Law.Hints, whole
-def law_hints(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Hints(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows):
-  +i => +batch => implied => s => h => +fuel => +limits => Sm.page_ends(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, +c => +again => st => r => hs => G => k => Id.work_ends(c, i, fuel, batch, again, st, r, hs, G, k),
-    x => Sl.Hints.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, i, batch, x), page => s2 => +left => done => h2 => of_page(~X, ~make, ~edit, ~propose, ~steps, i, batch, limits, page, s2, left, done, h2))
+def law_hints(~X: Type, ~ops: Ops.Proposer<X>) -> Sl.Law.Hints(Ops.solver(~X, ~ops), V.Page.rows):
+  +i => +batch => implied => s => h => +fuel => +limits => Sm.page_ends(~X, ~ops, s, i, batch, implied, h, fuel, limits, +c => +again => st => r => hs => G => k => Id.work_ends(c, i, fuel, batch, again, st, r, hs, G, k),
+    x => Sl.Hints.Of(Ops.solver(~X, ~ops), V.Page.rows, i, batch, x), page => s2 => +left => done => h2 => of_page(~X, ~ops, i, batch, limits, page, s2, left, done, h2))

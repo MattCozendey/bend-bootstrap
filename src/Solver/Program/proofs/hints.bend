@@ -1,12 +1,11 @@
 import Base
+import ../../Core/proofs/proposer.bend as Ops
 import ../../../Book/impl.bend as Bk
 import ../../../solver_contract/spec.bend as Contract
 import ../../spec.bend as D
-import ../../Core/proposal.bend as Pr
 import ../../Core/solver.bend as V
 import ../../Core/search.bend as Se
 import ../../Core/solver_laws.bend as Sl
-import ../../Core/solver_spec.bend as Sp
 import ../../Core/proofs/solver_meets.bend as Me
 import ../../Core/proofs/solver_edit.bend as Ed
 import ../../Core/proofs/solver_reads.bend as Rd
@@ -181,9 +180,9 @@ def answer(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meet
     Equal.trans(P.Sent, M.Sent.at(M.Back(cs, Nil{})), P.Sent.after(cs, P.Sent.bytes{Nil{}}), P.Sent.asked{i, batch, implied}, M.sent(cs, Nil{}), ey), Q, M.says(~s, ~edit, ~rows, cs, Nil{}, a, Q, h))
 
 # for the solver of any proposer, with no premise
-def solver_answer(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +cs: List<&2, P.Cmd>, +a: P.Cmd, +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict,
+def solver_answer(~X: Type, ~ops: Ops.Proposer<X>, +cs: List<&2, P.Cmd>, +a: P.Cmd, +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict,
   +ey: {P.Sent.after(cs, P.Sent.bytes{Nil{}}) == P.Sent.asked{i, batch, implied} : P.Sent}, -Q: Maybe<&2, P.Reply> -> Type,
-  h: W.Machine.Says(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), c => change => Se.Solver.edit(~X, ~edit, c, change), V.Page.rows, cs, W.State.bytes{Nil{}}, a, Q)) -> Answer(i, batch, Q):
-  answer(~Sp.solver(~X, ~make, ~edit, ~propose, ~steps), ~(c => change => Se.Solver.edit(~X, ~edit, c, change)), ~V.Page.rows,
-    ~Me.law_meets(~X, ~make, ~edit, ~propose, ~steps), ~Ed.law_edit(~X, ~make, ~edit, ~propose, ~steps), ~Rd.law_reads(~X, ~make, ~edit, ~propose, ~steps), ~O.law_only(~X, ~make, ~edit, ~propose, ~steps), ~Hi.law_hints(~X, ~make, ~edit, ~propose, ~steps),
+  h: W.Machine.Says(Ops.solver(~X, ~ops), c => change => Se.Solver.edit(~X, ~Ops.edit(X, ops), c, change), V.Page.rows, cs, W.State.bytes{Nil{}}, a, Q)) -> Answer(i, batch, Q):
+  answer(~Ops.solver(~X, ~ops), ~(c => change => Se.Solver.edit(~X, ~Ops.edit(X, ops), c, change)), ~V.Page.rows,
+    ~Me.law_meets(~X, ~ops), ~Ed.law_edit(~X, ~ops), ~Rd.law_reads(~X, ~ops), ~O.law_only(~X, ~ops), ~Hi.law_hints(~X, ~ops),
     cs, a, i, batch, implied, ey, Q, h)

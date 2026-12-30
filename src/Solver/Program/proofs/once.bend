@@ -1,4 +1,5 @@
 import Base
+import ../../Core/proofs/proposer.bend as Ops
 import ../../Core/proofs/ones_known.bend as Ok
 import ../../Core/proofs/seal_book.bend as Sb
 import ../../Core/proofs/sealed.bend as Ss
@@ -17,7 +18,6 @@ import ../../spec.bend as D
 import ../../Core/laws.bend as L
 import ../../Core/rest.bend as Y
 import ../../Core/solver.bend as V
-import ../../Core/proposal.bend as Pr
 import ../../Core/solver_laws.bend as Sl
 import ../../Core/solver_spec.bend as Sp
 import ../../Core/proofs/impl.bend as I
@@ -533,8 +533,8 @@ def page_one(+m: Nat, +batch: List<&2, D.Question>, +next: Nat, +c: V.Compiled, 
     case Sp.Witnesses{e}:
       of_one(batch, c, i, room, at, w, r, Rw.of_page(m, batch, next, at, c, room, V.Say.found{Some{w}}, e), q, hq, k, eq)
 
-def law_only(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Law.Only(Sp.solver(~X, ~make, ~edit, ~propose, ~steps)):
+def law_only(~X: Type, ~ops: Ops.Proposer<X>) -> Law.Only(Ops.solver(~X, ~ops)):
   +i => +batch => implied => s => h => +fuel => +limits =>
-    Wt.page(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, x => Once.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, batch, x),
+    Wt.page(~X, ~ops, s, i, batch, implied, h, fuel, limits, x => Once.Of(Ops.solver(~X, ~ops), i, batch, x),
       c => again => +next => r => n => +c2 => fuel2 => went => s2 => done => n2 => st2 => +at => +w => g => +q => hq => +k => eq =>
         page_one(P.Limits.m(limits), batch, next, c2, i, P.Limits.room(limits), Bo.went_ok(i, c, fuel, c2, fuel2, went), at, w, g, q, hq, k, eq))

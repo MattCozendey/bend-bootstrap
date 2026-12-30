@@ -3,8 +3,8 @@ import ../../../Book/impl.bend as Bk
 import ../../spec.bend as S
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
-import ../proposal.bend as Pr
 import ../search.bend as F
+import ./proposer.bend as Ops
 import ./edit_law.bend as El
 import ../solver.bend as V
 
@@ -28,5 +28,5 @@ def edited(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, kept: F.Kep
     case F.Kept{c, held, _} Tuple{r, _}:
       Tuple{El.edited(c, i, change, r), none_part(Sl.Instance.change(i, change))}
 
-def law_edit(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Edit(Sp.solver(~K, ~make, ~edit, ~propose, ~steps), c => change => F.Solver.edit(~K, ~edit, c, change)):
-  c => +i => +change => r => edited(~K, ~edit, c, i, change, r)
+def law_edit(~X: Type, ~ops: Ops.Proposer<X>) -> Sl.Law.Edit(Ops.solver(~X, ~ops), c => change => F.Solver.edit(~X, ~Ops.edit(X, ops), c, change)):
+  c => +i => +change => r => edited(~X, ~Ops.edit(X, ops), c, i, change, r)
