@@ -7,6 +7,7 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/bools.bend as Boo
+import ../../../../Shared/proofs/pack.bend as Pk
 import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -182,17 +183,17 @@ def walk.from(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>) -> WalkFrom
 def u32.bytes.same(x: U32, +r: List<&2, Word(8n)>) ->
   {Sb.U32.bytes(x, r) == Ls.U32.bytes(x, r) : List<&2, Word(8n)>}:
   match x:
-    case U32{_}:
-      {==}
+    case U32{+w}:
+      Pk.put.u32(U32{w}, r)
 
 def words.bytes.same(ws: List<&2, U32>, +r: List<&2, Word(8n)>) ->
   {Sb.Words.bytes(ws, r) == Ls.Words.bytes(ws, r) : List<&2, Word(8n)>}:
   match ws:
     case Nil{}:
       {==}
-    case Con{U32{+w}, +rest}:
-      Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, t => Ls.U32.bytes(U32{w}, t),
-        Sb.Words.bytes(rest, r), Ls.Words.bytes(rest, r), words.bytes.same(rest, r))
+    case Con{+x, +rest}:
+      %words.bytes.same(rest, r) : {Sb.U32.bytes(x, Sb.Words.bytes(rest, r)) == Ls.U32.bytes(x, _) : List<&2, Word(8n)>}
+      u32.bytes.same(x, Sb.Words.bytes(rest, r))
 
 def code.bytes.same(+ms: List<&2, U32>, ws: List<&2, U32>) ->
   {Sb.Code.bytes(ms, ws) == Ls.Code.bytes(ms, ws) : List<&2, Word(8n)>}:

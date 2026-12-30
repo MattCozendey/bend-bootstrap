@@ -10,6 +10,7 @@ import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/bools.bend as Boo
 import ../../../../Shared/proofs/nat.bend as Ta
+import ../../../../Shared/proofs/pack.bend as Pk
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/lin.bend as Li
@@ -135,14 +136,14 @@ def funs.bodies.same(fs: List<&2, Nt.Fun>, +r: List<&2, Cd.Body>) -> {Ls.Funs.bo
 
 def u32.bytes.same(x: U32, +r: List<&2, Word(8n)>) -> {Ls.U32.bytes(x, r) == Sb.U32.bytes(x, r) : List<&2, Word(8n)>}:
   match x:
-    case U32{_}: {==}
+    case U32{+w}: Equal.sym(List<&2, Word(8n)>, Sb.U32.bytes(U32{w}, r), Ls.U32.bytes(U32{w}, r), Pk.put.u32(U32{w}, r))
 
 def words.bytes.same(ws: List<&2, U32>, +r: List<&2, Word(8n)>) -> {Ls.Words.bytes(ws, r) == Sb.Words.bytes(ws, r) : List<&2, Word(8n)>}:
   match ws:
     case Nil{}: {==}
-    case Con{U32{+w}, +rest}:
-      Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, t => Sb.U32.bytes(U32{w}, t),
-        Ls.Words.bytes(rest, r), Sb.Words.bytes(rest, r), words.bytes.same(rest, r))
+    case Con{+x, +rest}:
+      %words.bytes.same(rest, r) : {Ls.U32.bytes(x, Ls.Words.bytes(rest, r)) == Sb.U32.bytes(x, _) : List<&2, Word(8n)>}
+      u32.bytes.same(x, Ls.Words.bytes(rest, r))
 
 def code.bytes.hdr(+ms: List<&2, U32>, +lt: List<&2, Word(8n)>, +st: List<&2, Word(8n)>, et: {lt == st : List<&2, Word(8n)>}) ->
   {Ls.U32.bytes(1, Ls.U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Ls.Words.bytes(ms, lt))) ==
