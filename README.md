@@ -38,6 +38,8 @@ A proven Bend2 compiler, written in proven Bend2.
 
    3.2: SPIR-V: the SPIR-V 1.6 spec (revision 9) as Vulkan uses it, interpreted by ./src/Targets/Spirv/Model/impl.bend[reviewed + tested against Khronos' official tests + our own, whose expected results several drivers agree on], for every memory + number of lanes + order of lanes + time limit + NaN + small-float flush choice of the driver, with enough memory as ./src/Targets/Spirv/spec.bend's `Spirv.need` states, for programs and sessions alike, self-hosted as ./bin/seed.spirv.
 
+   3.3: Pairs: any two targets of this list, pairs included, as one target: the first runs the program and gives pure calls to the second. For every choice that the two let their machines make + every choice of which calls are given + every way that the two reach each other's memory (never, between steps, always), with enough memory + call stack as the first one's states. The first pair is WASM + SPIR-V.
+
 4. Always:
    4.1: The compiler may change in any way (new targets, optimizations, caches, incrementality, other representations) as long as 2.5 holds; only the laws' statements, each target's interpreter and each target's "enough" need my review.
 

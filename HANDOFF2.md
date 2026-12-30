@@ -75,7 +75,7 @@ A type with no parameters can be used as a bare name (tried on a small file). So
 
 Equal does not mean identical. Targets differ in shape and in tuned values: SPIR-V will have many lanes, and WASM has numbers tuned for V8. A target gives such a thing as a compile-time (`~`) parameter, which costs nothing at run time. Shared code never picks a tuned value itself. `Compiler/Runtime/impl.bend` breaks this today: it holds V8's `leap` (lines 86 to 89) and other tuned numbers, and SPIR-V takes them too. Make a parameter only where two targets really differ.
 
-SPIR-V lanes are planned. Keep `Targets/Spirv/Machine/batch.bend` and the lane relocation, although nothing uses them yet.
+SPIR-V must run on many lanes before this branch merges. The goal is one program that spreads its own work over many lanes. Today one lane runs the program and all the others stop at once (`Machine.shader` in `Targets/Spirv/Machine/impl.bend`). `Targets/Spirv/Machine/batch.bend` is not that goal: it runs separate sessions of one program, one on each lane. Keep it and the lane relocation, although nothing uses them yet.
 
 What the engine proofs depend on (counted by names, 21,295 lines in 88 files): about 8,800 lines name WASM only by its types or by one to eight names. About 12,500 lines (`host_*`, `quiet_*`, `one_*` and others) are about the WASM linker, so they belong to `Targets/Wasm/Link`. That gives the contract: a target proves that its linker gives the host the module of the step, and the engine proves the rest once.
 
