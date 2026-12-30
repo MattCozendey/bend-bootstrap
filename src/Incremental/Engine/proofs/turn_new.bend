@@ -31,6 +31,7 @@ import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Compiler/Native/proofs/same.bend as Same
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/shared/parts.bend as Pt
 
 # Hidden functions
 # ----------------
@@ -51,7 +52,7 @@ def odd.more(g: G.Reg(), +i: Nt.Home, +os: List<&2, Nt.Home>, q: Tn.Odd(g, os)) 
   match g:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       (a, b) = q
       %Po.homes.or(i, os, h) :
         K.P2({Bool.or(Lk.Home.keeps(h, o), _) == True{} : Bool}, Tn.Odd(rest, Con{i, os}))
@@ -74,7 +75,7 @@ def one.new(b: Bool, +h: Nt.Home, +o: Ob.Obj, +os: List<&2, Nt.Home>, e: {Lk.Hom
       Po.homes.head(h, os, h, Same.home.refl(h))
 
 def odd.set.if(c: Cmp, +h: Nt.Home, +o: Ob.Obj, +i: Nt.Home, +p: Ob.Obj, +rest: G.Reg(), -s: G.Reg(), +os: List<&2, Nt.Home>, n: One(h, o, os), a: One(i, p, os), b: Tn.Odd(rest, os), ih: Tn.Odd(s, os)) ->
-  Tn.Odd(Lb.Sorted.set.if(Nb.Part, c, Nb.Part{h, o}, Nb.Part{i, p}, rest, u => s), os):
+  Tn.Odd(Lb.Sorted.set.if(Nb.Part, c, Pt.Part{h, o}, Pt.Part{i, p}, rest, u => s), os):
   match c:
     case LT{}:
       (n, (a, b))
@@ -87,11 +88,11 @@ def odd.set(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, +os: List<&2, Nt.Home>, +n: One
   match g:
     case Nil{}:
       (n, Unit{})
-    case Con{Nb.Part{+i, +p}, +rest}:
+    case Con{Pt.Part{+i, +p}, +rest}:
       (a, +b) = q
       odd.set.if(Lk.Home.cmp(h, i), h, o, i, p, rest, G.Reg.set(rest, h, o), os, n, a, b, odd.set(rest, h, o, os, n, b))
 
-def odd.cut.if(c: Cmp, +i: Nt.Home, +p: Ob.Obj, +rest: G.Reg(), -s: G.Reg(), +os: List<&2, Nt.Home>, a: One(i, p, os), b: Tn.Odd(rest, os), ih: Tn.Odd(s, os)) -> Tn.Odd(Lb.Sorted.cut.if(Nb.Part, c, Nb.Part{i, p}, rest, u => s), os):
+def odd.cut.if(c: Cmp, +i: Nt.Home, +p: Ob.Obj, +rest: G.Reg(), -s: G.Reg(), +os: List<&2, Nt.Home>, a: One(i, p, os), b: Tn.Odd(rest, os), ih: Tn.Odd(s, os)) -> Tn.Odd(Lb.Sorted.cut.if(Nb.Part, c, Pt.Part{i, p}, rest, u => s), os):
   match c:
     case LT{}:
       (a, b)
@@ -104,7 +105,7 @@ def odd.cut(g: G.Reg(), +h: Nt.Home, +os: List<&2, Nt.Home>, q: Tn.Odd(g, os)) -
   match g:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+i, +p}, +rest}:
+    case Con{Pt.Part{+i, +p}, +rest}:
       (a, +b) = q
       odd.cut.if(Lk.Home.cmp(h, i), i, p, rest, G.Reg.cut(rest, h), os, a, b, odd.cut(rest, h, os, b))
 
@@ -130,7 +131,7 @@ def is.some(m: Maybe<&2, Wk.Seen<Ob.Obj>>, -o: Ob.Obj, e: {Wk.Seen.obj(Ob.Obj, m
     case None{}:
       K.none.some(Ob.Obj, {False{} == True{} : Bool}, o, e)
 
-def get.if(c: Cmp, +j: Nt.Home, +i: Nt.Home, +p: Ob.Obj, +q: Ob.Obj, -m: Maybe<&2, Nb.Part>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, ec: {Lk.Home.cmp(j, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, p}, u => m)) == Some{q} : G.Obj()},
+def get.if(c: Cmp, +j: Nt.Home, +i: Nt.Home, +p: Ob.Obj, +q: Ob.Obj, -m: Maybe<&2, Nb.Part>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, ec: {Lk.Home.cmp(j, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, p}, u => m)) == Some{q} : G.Obj()},
   a: {Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, hs)) == Some{p} : G.Obj()}, ih: {G.Its(m) == Some{q} : G.Obj()} -> {Maybe.is_some(&2, Wk.Seen<Ob.Obj>, Hm.Homes.get(Wk.Seen<Ob.Obj>, j, hs)) == True{} : Bool}) -> {Maybe.is_some(&2, Wk.Seen<Ob.Obj>, Hm.Homes.get(Wk.Seen<Ob.Obj>, j, hs)) == True{} : Bool}:
   match c:
     case LT{}:
@@ -146,7 +147,7 @@ def get(gs: G.Reg(), +g: G.Reg(), +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, 
   match gs:
     case Nil{}:
       K.none.some(Ob.Obj, {Maybe.is_some(&2, Wk.Seen<Ob.Obj>, Hm.Homes.get(Wk.Seen<Ob.Obj>, j, hs)) == True{} : Bool}, q, e)
-    case Con{Nb.Part{+i, +p}, +rest}:
+    case Con{Pt.Part{+i, +p}, +rest}:
       (_, r1) = r
       (a, r2) = r1
       (_, r3) = r2
@@ -201,7 +202,7 @@ def stay(gs: G.Reg(), +g: G.Reg(), +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2,
   match gs:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       (_, r1) = r
       (a, r2) = r1
       (b, r3) = r2

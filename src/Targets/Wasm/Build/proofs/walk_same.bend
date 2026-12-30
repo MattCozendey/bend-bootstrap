@@ -23,6 +23,7 @@ import ../../../shared/proofs/walk_ends.bend as E
 import ./walk_book.bend as Wb
 import ../impl.bend as Bui
 import ../../../shared/walk.bend as Wk
+import ../../../shared/parts.bend as Pt
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -46,37 +47,37 @@ def Items.now(qs: List<&2, H.Item<Ob.Obj>>, r: List<&2, Nu.Part>) -> List<&2, Nu
     case Nil{}:
       r
     case Con{H.Item{s, k, v}, rest}:
-      Con{Nu.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, Items.now(rest, r)}
+      Con{Pt.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, Items.now(rest, r)}
 
 def now.if(+h: Nt.Home, +i: Nt.Home, -o: Ob.Obj, -ps: List<&2, Nu.Part>, -m: Maybe<&2, Wk.Seen<Ob.Obj>>, n: K.P2({Nt.Home.is_eq(i, h) == False{} : Bool}, {m == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}), f: @c: {m == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>} -> {Nu.Parts.find(ps, h) == None{} : Maybe<&2, Ob.Obj>}) ->
-  {Nu.Parts.find(Con{Nu.Part{i, o}, ps}, h) == None{} : Maybe<&2, Ob.Obj>}:
+  {Nu.Parts.find(Con{Pt.Part{i, o}, ps}, h) == None{} : Maybe<&2, Ob.Obj>}:
   (x, y) = n
   %Equal.sym(Bool, Nu.Home.is_eq(h, i), False{}, ne.if(Nu.Home.is_eq(h, i), h, i, {==}, x)) : {Nu.Parts.find.if(_, o, u => Nu.Parts.find(ps, h)) == None{} : Maybe<&2, Ob.Obj>}
   f(y)
 
 # a home that is not there is none of the parts, nor the runtime
-def now.none(qs: List<&2, H.Item<Ob.Obj>>, +s: Nt.Side, +k: Bs(), +o: Ob.Obj, n: {H.Items.find(Ob.Obj, qs, Nt.Home.def{s, k}) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}) -> {Nu.Parts.find(Items.now(qs, [Nu.Part{Nt.Home.rt{}, o}]), Nt.Home.def{s, k}) == None{} : Maybe<&2, Ob.Obj>}:
+def now.none(qs: List<&2, H.Item<Ob.Obj>>, +s: Nt.Side, +k: Bs(), +o: Ob.Obj, n: {H.Items.find(Ob.Obj, qs, Nt.Home.def{s, k}) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}) -> {Nu.Parts.find(Items.now(qs, [Pt.Part{Nt.Home.rt{}, o}]), Nt.Home.def{s, k}) == None{} : Maybe<&2, Ob.Obj>}:
   match qs:
     case Nil{}:
       {==}
     case Con{H.Item{+t, +j, +v}, +rest}:
-      now.if(Nt.Home.def{s, k}, Nt.Home.def{t, j}, S.Seen.obj(Ob.Obj, v), Items.now(rest, [Nu.Part{Nt.Home.rt{}, o}]), H.Items.find(Ob.Obj, rest, Nt.Home.def{s, k}),
+      now.if(Nt.Home.def{s, k}, Nt.Home.def{t, j}, S.Seen.obj(Ob.Obj, v), Items.now(rest, [Pt.Part{Nt.Home.rt{}, o}]), H.Items.find(Ob.Obj, rest, Nt.Home.def{s, k}),
         E.none.ne(Ob.Obj, Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), v, H.Items.find(Ob.Obj, rest, Nt.Home.def{s, k}), n), c => now.none(rest, s, k, o, c))
 
-def parts.new(qs: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nu.Part>, +o: Ob.Obj, h: E.Once(Ob.Obj, qs)) -> {Nu.Parts.are_new(Wb.Items.parts(qs, r), [Nu.Part{Nt.Home.rt{}, o}]) == Nu.Parts.are_new(r, Items.now(qs, [Nu.Part{Nt.Home.rt{}, o}])) : Bool}:
+def parts.new(qs: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nu.Part>, +o: Ob.Obj, h: E.Once(Ob.Obj, qs)) -> {Nu.Parts.are_new(Wb.Items.parts(qs, r), [Pt.Part{Nt.Home.rt{}, o}]) == Nu.Parts.are_new(r, Items.now(qs, [Pt.Part{Nt.Home.rt{}, o}])) : Bool}:
   match qs:
     case Nil{}:
       {==}
     case Con{H.Item{+s, +k, +v}, +rest}:
       (n, b) = h
-      +p = {Nu.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)} : Nu.Part}
-      +now = Items.now(rest, [Nu.Part{Nt.Home.rt{}, o}])
-      %Equal.sym(Bool, Nu.Parts.are_new(Wb.Items.parts(rest, Con{p, r}), [Nu.Part{Nt.Home.rt{}, o}]), Nu.Parts.are_new(Con{p, r}, now), parts.new(rest, Con{p, r}, o, b)) : {_ == Nu.Parts.are_new(r, Con{p, now}) : Bool}
+      +p = {Pt.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)} : Nu.Part}
+      +now = Items.now(rest, [Pt.Part{Nt.Home.rt{}, o}])
+      %Equal.sym(Bool, Nu.Parts.are_new(Wb.Items.parts(rest, Con{p, r}), [Pt.Part{Nt.Home.rt{}, o}]), Nu.Parts.are_new(Con{p, r}, now), parts.new(rest, Con{p, r}, o, b)) : {_ == Nu.Parts.are_new(r, Con{p, now}) : Bool}
       %Equal.sym(Maybe<&2, Ob.Obj>, Nu.Parts.find(now, Nt.Home.def{s, k}), None{}, now.none(rest, s, k, o, n)) : {Bool.and(Bool.not(Maybe.is_some(&2, Ob.Obj, _)), Nu.Parts.are_new(r, Con{p, now})) == Nu.Parts.are_new(r, Con{p, now}) : Bool}
       {==}
 
 # FACT: each part is there once, and none is the runtime
-def parts.once(+qs: List<&2, H.Item<Ob.Obj>>, +o: Ob.Obj, h: E.Once(Ob.Obj, qs)) -> {Nu.Parts.are_new(Wb.Items.parts(qs, Nil{}), [Nu.Part{Nt.Home.rt{}, o}]) == True{} : Bool}:
+def parts.once(+qs: List<&2, H.Item<Ob.Obj>>, +o: Ob.Obj, h: E.Once(Ob.Obj, qs)) -> {Nu.Parts.are_new(Wb.Items.parts(qs, Nil{}), [Pt.Part{Nt.Home.rt{}, o}]) == True{} : Bool}:
   parts.new(qs, Nil{}, o, h)
 
 # FACT: each part has the object that the compiler makes of its def
@@ -86,5 +87,5 @@ def parts.made(qs: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nu.Part>, +t: Nm.Trie<
       m
     case Con{H.Item{+s, +k, +v}, +rest}:
       (e, (_, (_, (_, o)))) = h
-      parts.made(rest, Con{Nu.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r}, t, kn, ss, o,
+      parts.made(rest, Con{Pt.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r}, t, kn, ss, o,
         ((%Wb.def.obj.eq(kn, s, Nm.Trie.get(Bk.Def, k, t)) : {_ == Some{S.Seen.obj(Ob.Obj, v)} : Maybe<&2, Ob.Obj>}; e), m))

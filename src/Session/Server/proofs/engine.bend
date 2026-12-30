@@ -33,6 +33,7 @@ import ./parts.bend as P
 import ./sized.bend as Sz
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
+import ../../../Targets/shared/parts.bend as Pt
 
 # Objects
 # -------
@@ -77,7 +78,7 @@ def reached.sized(gs: G.Reg(), +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: 
   match gs:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       (a, b) = h
       (_, x) = b
       (_, y) = x

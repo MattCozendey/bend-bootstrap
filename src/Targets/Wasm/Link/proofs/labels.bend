@@ -22,6 +22,7 @@ import ./labels_there.bend as Th
 import ./labels_obj.bend as Lb
 import ./labels_ins.bend as Li
 import ../../../../Compiler/Runtime/program.bend as Rup
+import ../../../shared/parts.bend as Pt
 
 # One home
 # --------
@@ -125,7 +126,7 @@ def homes(ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Lin
       app(fs, Nt.Parts.funs(rest), Nu.Nums{rt, qs, l}, codes(fs, rt, qs, l, h, Ob.Obj.of(fs), a, Lb.home(fs)), homes(rest, rt, qs, l, b))
 
 # FACT: the program of the source Source{rs, ss, ps} uses the labels of its functions
-def labels(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>, +l: Lk.Linked, +new: {Nb.Parts.are_new(Ls.Parts.objs(ps), [Nb.Part{Nt.Home.rt{}, Lk.Runtime.with(Ob.Obj.of(rs), ss)}]) == True{} : Bool}) ->
+def labels(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>, +l: Lk.Linked, +new: {Nb.Parts.are_new(Ls.Parts.objs(ps), [Pt.Part{Nt.Home.rt{}, Lk.Runtime.with(Ob.Obj.of(rs), ss)}]) == True{} : Bool}) ->
   Wo.Labs(So.Funs(Rup.Source{rs, ss, ps}), Nu.Nums{Lk.Runtime.with(Ob.Obj.of(rs), ss), Ls.Parts.objs(ps), l}):
   +rt = Lk.Runtime.with(Ob.Obj.of(rs), ss)
   +qs = Ls.Parts.objs(ps)

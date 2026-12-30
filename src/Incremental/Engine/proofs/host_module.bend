@@ -39,6 +39,7 @@ import ./host_turns.bend as Ts
 # the proofs of the laws that are used here
 import ./all_homes.bend as New
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Targets/shared/parts.bend as Pt
 
 # Parts
 # -----
@@ -67,7 +68,7 @@ def def.rows(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +s: Nt.Side
     case Tuple{+p, Tuple{e, Tuple{_, Tuple{_, er}}}}:
       +h = {Nt.Home.def{s, k} : Nt.Home}
       Equal.trans(Ob.Rows, Fn.Code.rows(Lk.Home.code(h, Tn.Turns.linked(Con{t, ts}))), Lk.Linked.rows(p, Tn.Turns.linked(Con{t, ts})), Nb.Slot.rows(Nb.Slot.fn{h, u, b}, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), Tn.Turns.linked(Con{t, ts})), er,
-        (%Equal.sym(G.Obj(), Nb.Parts.find(Con{Nb.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}, Tn.Turns.homes(Con{t, ts})}, h), Some{p}, Kn.find.rest(h, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), p, Lw.the_turns_new(t, ts, Gd.comes(t, ts, r)), (%find.of(t, ts, r, h) : {_ == Some{p} : G.Obj()}; e))) :
+        (%Equal.sym(G.Obj(), Nb.Parts.find(Con{Pt.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}, Tn.Turns.homes(Con{t, ts})}, h), Some{p}, Kn.find.rest(h, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), p, Lw.the_turns_new(t, ts, Gd.comes(t, ts, r)), (%find.of(t, ts, r, h) : {_ == Some{p} : G.Obj()}; e))) :
           {Lk.Linked.rows(p, Tn.Turns.linked(Con{t, ts})) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, _, Tn.Turn.runtime(t)), Tn.Turns.linked(Con{t, ts})) : Ob.Rows}; {==}))
 
 # FACT: the numbers for the names in a function of the program

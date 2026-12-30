@@ -38,6 +38,7 @@ import ./host_fns.bend as Fn
 import ./host_nums.bend as M
 import ./host_turn.bend as T
 import ./host_good.bend as Gd
+import ../../../Targets/shared/parts.bend as Pt
 
 # After the runtime
 # -----------------
@@ -74,7 +75,7 @@ def First(+l: Lk.Linked) -> L.Slots():
   Lk.Runtime.slots(Lk.Linked.runtime(l))
 
 # a home of g is the home of a def
-def side(h: Nt.Home, +g: G.Reg(), +rt: Ob.Obj, +o: Ob.Obj, +nw: {Nb.Parts.are_new(g, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +ho: {Sa.Homes.of(g) == g : G.Reg()}, e: {G.Get(g, h) == Some{o} : G.Obj()}) -> {E.Def.is(h) == True{} : Bool}:
+def side(h: Nt.Home, +g: G.Reg(), +rt: Ob.Obj, +o: Ob.Obj, +nw: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +ho: {Sa.Homes.of(g) == g : G.Reg()}, e: {G.Get(g, h) == Some{o} : G.Obj()}) -> {E.Def.is(h) == True{} : Bool}:
   match h:
     case Nt.Home.def{_, _}:
       {==}
@@ -86,7 +87,7 @@ def side(h: Nt.Home, +g: G.Reg(), +rt: Ob.Obj, +o: Ob.Obj, +nw: {Nb.Parts.are_ne
 def Behind(+deep: Nat, +l: Lk.Linked, +g: G.Reg(), +j: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
   K.P2(M.Has(g, h, u, b), K.P2({E.Def.is(h) == True{} : Bool}, {Sa.Parts.where(W.All(deep, l), F.Fn(h, u, b)) == Some{N.U(Nat.add(N.Len(First(l)), j))} : Maybe<&2, U32>}))
 
-def behind.def(+g: G.Reg(), +rt: Ob.Obj, +h: Nt.Home, +u: Nat, +b: Ob.Body, +nw: {Nb.Parts.are_new(g, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +ho: {Sa.Homes.of(g) == g : G.Reg()}, i: M.Has(g, h, u, b)) -> {E.Def.is(h) == True{} : Bool}:
+def behind.def(+g: G.Reg(), +rt: Ob.Obj, +h: Nt.Home, +u: Nat, +b: Ob.Body, +nw: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +ho: {Sa.Homes.of(g) == g : G.Reg()}, i: M.Has(g, h, u, b)) -> {E.Def.is(h) == True{} : Bool}:
   match i:
     case Tuple{+o, Tuple{e, _}}:
       side(h, g, rt, o, nw, ho, e)

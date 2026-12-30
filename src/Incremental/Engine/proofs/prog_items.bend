@@ -22,6 +22,7 @@ import ../../../Targets/shared/proofs/walk_step.bend as S
 import ../../../Targets/Wasm/Build/proofs/walk_book.bend as Wb
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
+import ../../../Targets/shared/parts.bend as Pt
 
 # The program of some items
 # -------------------------
@@ -46,7 +47,7 @@ def reg.edits(qs: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nb.Part>) -> {G.Reg.edi
     case Nil{}:
       {==}
     case Con{H.Item{+s, +k, +v}, +rest}:
-      reg.edits(rest, Con{Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r})
+      reg.edits(rest, Con{Pt.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r})
 
 # Two homes
 # ---------
@@ -130,7 +131,7 @@ def skip.edit(b: Bool, -e: Lk.Edit, -r: E.Edit(), h: {b == False{} : Bool}, x: {
     case False{}:
       x
 
-def apart.con(ms: List<&2, H.Item<Ob.Obj>>, +i: Nt.Home, +o: Ob.Obj, +r: List<&2, Nb.Part>, a: Apart(ms, r), +n: {H.Items.find(Ob.Obj, ms, i) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}) -> Apart(ms, Con{Nb.Part{i, o}, r}):
+def apart.con(ms: List<&2, H.Item<Ob.Obj>>, +i: Nt.Home, +o: Ob.Obj, +r: List<&2, Nb.Part>, a: Apart(ms, r), +n: {H.Items.find(Ob.Obj, ms, i) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}) -> Apart(ms, Con{Pt.Part{i, o}, r}):
   match ms:
     case Nil{}:
       Unit{}
@@ -147,7 +148,7 @@ def fair.parts(qs: List<&2, H.Item<Ob.Obj>>, -ss: List<&2, Nt.Home>, -obj: Nt.Ho
     case Con{H.Item{+s, +k, +v}, +rest}:
       (_, (n, (_, (_, o)))) = ok
       (x, y) = a
-      +p = {Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)} : Nb.Part}
+      +p = {Pt.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)} : Nb.Part}
       fair.parts(rest, ss, obj, Con{p, r}, o, apart.con(rest, Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v), r, y, n), ({==}, ({==}, (x, f))))
 
 # FACT: each home of a walk is new, and it is there once
@@ -162,13 +163,13 @@ def Gets(gs: G.Reg(), +g: G.Reg()) -> Data:
   match gs:
     case Nil{}:
       Unit
-    case Con{Nb.Part{h, o}, rest}:
+    case Con{Pt.Part{h, o}, rest}:
       K.P2({G.Get(g, h) == Some{o} : G.Obj()}, Gets(rest, g))
 
 def part.refl(+a: Nb.Part) -> {G.cmp(a, a) == EQ{} : Cmp}:
   Or.home.refl(G.home(a))
 
-def find.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) == Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}) : Maybe<&2, Nb.Part>}:
+def find.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) == Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Pt.Part{h, o}) : Maybe<&2, Nb.Part>}:
   match g:
     case Nil{}:
       {==}
@@ -180,10 +181,10 @@ def gets.of(gs: G.Reg(), +g: G.Reg(), a: Sr.All(Nb.Part, gs, x => Sr.Has(~Nb.Par
   match gs:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       (x, y) = a
-      (Equal.cong(Maybe<&2, Nb.Part>, G.Obj(), m => G.Its(m), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Some{Nb.Part{h, o}},
-         Equal.trans(Maybe<&2, Nb.Part>, Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}), Some{Nb.Part{h, o}}, find.key(g, h, o), x)),
+      (Equal.cong(Maybe<&2, Nb.Part>, G.Obj(), m => G.Its(m), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Some{Pt.Part{h, o}},
+         Equal.trans(Maybe<&2, Nb.Part>, Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Pt.Part{h, o}), Some{Pt.Part{h, o}}, find.key(g, h, o), x)),
         gets.of(rest, g, y))
 
 def gets(+qs: List<&2, H.Item<Ob.Obj>>) -> Gets(Reg(qs), Reg(qs)):

@@ -16,13 +16,14 @@ import ../Module/impl.bend as Md
 import ./impl.bend as Lk
 import ../../shared/homes.bend as Hm
 import ../../shared/label.bend as Lb
+import ../../shared/parts.bend as Pt
 
 # Programs
 # --------
 
 # a home of a program, with its object
-type Part is Data:
-  Part{h: Nt.Home, o: Ob.Obj}
+def Part() -> Data:
+  Pt.Part<Ob.Obj>
 
 def Home.is_eq(h: Nt.Home, i: Nt.Home) -> Bool:
   Cmp.is_eq(Lk.Home.cmp(h, i))
@@ -39,7 +40,7 @@ def Parts.find(ps: List<&2, Part>, +h: Nt.Home) -> Maybe<&2, Ob.Obj>:
   match ps:
     case Nil{}:
       None{}
-    case Con{Part{i, o}, rest}:
+    case Con{Pt.Part{i, o}, rest}:
       Parts.find.if(Home.is_eq(h, i), o, u => Parts.find(rest, h))
 
 # whether each home is there once, and none is the runtime
@@ -47,15 +48,15 @@ def Parts.are_new(ps: List<&2, Part>, qs: List<&2, Part>) -> Bool:
   match ps:
     case Nil{}:
       True{}
-    case Con{Part{+h, o}, +rest}:
+    case Con{Pt.Part{+h, o}, +rest}:
       +rs = qs
-      Bool.and(Bool.not(Maybe.is_some(&2, Ob.Obj, Parts.find(rs, h))), Parts.are_new(rest, Con{Part{h, o}, rs}))
+      Bool.and(Bool.not(Maybe.is_some(&2, Ob.Obj, Parts.find(rs, h))), Parts.are_new(rest, Con{Pt.Part{h, o}, rs}))
 
 def Parts.edits(ps: List<&2, Part>) -> List<&2, Lk.Edit>:
   match ps:
     case Nil{}:
       Nil{}
-    case Con{Part{h, o}, rest}:
+    case Con{Pt.Part{h, o}, rest}:
       Con{Lk.Edit{h, None{}, Some{o}}, Parts.edits(rest)}
 
 # the program of the homes ps. rt: the object of the runtime
@@ -152,7 +153,7 @@ def Slots.size(ss: List<&2, Slot>) -> Nat:
 def Slot.rows(s: Slot, +rt: Ob.Obj, ps: List<&2, Part>, +l: Lk.Linked) -> Ob.Rows:
   match s:
     case Slot.fn{h, _, _}:
-      Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h), rt), l)
+      Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h), rt), l)
     case Slot.empty{}:
       Lk.Rows.none()
 
@@ -239,13 +240,13 @@ def Slots.module(+ss: List<&2, Slot>, +rt: Ob.Obj, ps: List<&2, Part>, +l: Lk.Li
 law a_function_is_at_its_number:
   for +rt: Ob.Obj
   for +ps: List<&2, Part>
-  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
   for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
   for +h: Nt.Home
   for +o: Ob.Obj
   for +u: Nat
   for +b: Ob.Body
-  for there: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for there: {Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
   for fn: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}
   {List.get(&2, Slot, Linked.slots(Parts.linked(rt, ps)), U32.to_nat(Num.fn(Parts.linked(rt, ps), h, u))) == Some{Slot.fn{h, u, b}} : Maybe<&2, Slot>}
 
@@ -254,7 +255,7 @@ law a_function_is_at_its_number:
 law two_functions_have_two_numbers:
   for +rt: Ob.Obj
   for +ps: List<&2, Part>
-  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
   for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
   for +h: Nt.Home
   for +i: Nt.Home
@@ -264,8 +265,8 @@ law two_functions_have_two_numbers:
   for +v: Nat
   for +b: Ob.Body
   for +c: Ob.Body
-  for has_h: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
-  for has_i: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, i) == Some{p} : Maybe<&2, Ob.Obj>}
+  for has_h: {Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for has_i: {Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, i) == Some{p} : Maybe<&2, Ob.Obj>}
   for has_u: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}
   for has_v: {List.get(&2, Ob.Body, Lk.Obj.bodies(p), v) == Some{c} : Maybe<&2, Ob.Body>}
   for same: {Num.fn(Parts.linked(rt, ps), h, u) == Num.fn(Parts.linked(rt, ps), i, v) : U32}
@@ -281,7 +282,7 @@ def Obj.uses(o: Ob.Obj, k: List<&2, Word(8n)>) -> Bool:
 law a_label_has_a_small_number:
   for +rt: Ob.Obj
   for +ps: List<&2, Part>
-  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
   for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
   for +k: List<&2, Word(8n)>
   {U32.is_lt(Num.label(Parts.linked(rt, ps), k), 33554431) == True{} : Bool}
@@ -289,12 +290,12 @@ law a_label_has_a_small_number:
 law a_used_label_has_its_number:
   for +rt: Ob.Obj
   for +ps: List<&2, Part>
-  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
   for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
   for +h: Nt.Home
   for +o: Ob.Obj
   for +k: List<&2, Word(8n)>
-  for there: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for there: {Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
   for uses: {Obj.uses(o, k) == True{} : Bool}
   {U32.is_le(64, Num.label(Parts.linked(rt, ps), k)) == True{} : Bool}
 
@@ -302,7 +303,7 @@ law a_used_label_has_its_number:
 law two_labels_have_two_numbers:
   for +rt: Ob.Obj
   for +ps: List<&2, Part>
-  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
   for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
   for +h: Nt.Home
   for +i: Nt.Home
@@ -310,8 +311,8 @@ law two_labels_have_two_numbers:
   for +p: Ob.Obj
   for +j: List<&2, Word(8n)>
   for +k: List<&2, Word(8n)>
-  for has_h: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
-  for has_i: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, i) == Some{p} : Maybe<&2, Ob.Obj>}
+  for has_h: {Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for has_i: {Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, i) == Some{p} : Maybe<&2, Ob.Obj>}
   for uses_j: {Obj.uses(o, j) == True{} : Bool}
   for uses_k: {Obj.uses(p, k) == True{} : Bool}
   for same: {Num.label(Parts.linked(rt, ps), j) == Num.label(Parts.linked(rt, ps), k) : U32}
@@ -322,7 +323,7 @@ law two_labels_have_two_numbers:
 law the_module_is_its_functions:
   for +rt: Ob.Obj
   for +ps: List<&2, Part>
-  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
   for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
   {Lk.Linked.bytes(Parts.linked(rt, ps)) == Slots.module(Linked.slots(Parts.linked(rt, ps)), rt, ps, Parts.linked(rt, ps)) : List<&2, Word(8n)>}
 
@@ -332,7 +333,7 @@ law the_module_is_its_functions:
 law a_module_that_fits_is_small:
   for +rt: Ob.Obj
   for +ps: List<&2, Part>
-  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
   for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
   {N.fits(27n, List.length(&2, Slot, Linked.slots(Parts.linked(rt, ps)))) == True{} : Bool} &
     {N.fits(32n, Nat.add(5n, Slots.size(Linked.slots(Parts.linked(rt, ps))))) == True{} : Bool} &

@@ -16,6 +16,7 @@ import ../impl.bend as Lk
 import ../../../shared/label.bend as Lb
 import ../numbers.bend as Nb
 import ../../../shared/proofs/label_cells.bend as La
+import ../../../shared/parts.bend as Pt
 
 # What Linked.fits says
 # ---------------------
@@ -89,7 +90,7 @@ def Parts.ops(ps: List<&2, Nb.Part>, r: La.Ops()) -> La.Ops():
   match ps:
     case Nil{}:
       r
-    case Con{Nb.Part{_, o}, rest}:
+    case Con{Pt.Part{_, o}, rest}:
       Parts.ops(rest, La.More(Ob.Place, Lk.Obj.labels(o), r))
 
 # those of the program
@@ -100,7 +101,7 @@ def parts.ops(ps: List<&2, Nb.Part>, +r: La.Ops()) -> {Lk.Edits.labels(Nb.Parts.
   match ps:
     case Nil{}:
       {==}
-    case Con{Nb.Part{_, +o}, +rest}:
+    case Con{Pt.Part{_, +o}, +rest}:
       %La.run.more(Ob.Place, Lk.Obj.labels(o), r) : {Lk.Edits.labels(Nb.Parts.edits(rest), _) == La.Run(Parts.ops(rest, La.More(Ob.Place, Lk.Obj.labels(o), r))) : Lb.Labels}
       parts.ops(rest, La.More(Ob.Place, Lk.Obj.labels(o), r))
 

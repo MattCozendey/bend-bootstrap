@@ -17,6 +17,7 @@ import ../../../shared/proofs/label_cells.bend as La
 import ../../../shared/proofs/label_laws.bend as Sll
 import ./num_first.bend as Fi
 import ../../../../Shared/proofs/order.bend as Ord1
+import ../../../shared/parts.bend as Pt
 
 # Names in use
 # ------------
@@ -52,7 +53,7 @@ def parts.keep(ps: List<&2, Nb.Part>, +r: La.Ops(), +k: List<&2, Word(8n)>, h: S
   match ps:
     case Nil{}:
       h
-    case Con{Nb.Part{_, +o}, +rest}:
+    case Con{Pt.Part{_, +o}, +rest}:
       parts.keep(rest, La.More(Ob.Place, Lk.Obj.labels(o), r), k, more.pos(Lk.Obj.labels(o), r, k, Sll.pos.r(La.Nodes(Ob.Place, Lk.Obj.labels(o), k), La.Count(r, k), h)))
 
 def Uses(+o: Ob.Obj, +k: List<&2, Word(8n)>) -> Data:
@@ -75,7 +76,7 @@ def used.parts(ps: List<&2, Nb.Part>, +r: La.Ops(), +i: Nt.Home, +o: Ob.Obj, +k:
   match ps:
     case Nil{}:
       K.none.some(Ob.Obj, Sll.Pos(La.Count(r, k)), o, e)
-    case Con{Nb.Part{+j, +q}, +rest}:
+    case Con{Pt.Part{+j, +q}, +rest}:
       used.if(Nb.Home.is_eq(i, j), q, o, Nb.Parts.find(rest, i), k, r, rest, e, h, a => b => used.parts(rest, La.More(Ob.Place, Lk.Obj.labels(q), r), i, o, k, a, b))
 
 def used.first(it: Bool, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +i: Nt.Home, +o: Ob.Obj, +k: List<&2, Word(8n)>, e: {Nb.Parts.find.if(it, rt, u => Nb.Parts.find(ps, i)) == Some{o} : Maybe<&2, Ob.Obj>}, h: Uses(o, k)) -> Sll.Pos(La.Count(Fi.Program.ops(rt, ps), k)):
@@ -86,7 +87,7 @@ def used.first(it: Bool, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +i: Nt.Home, +o: O
       more.pos(Lk.Obj.labels(rt), Fi.Parts.ops(ps, Nil{}), k, Sll.pos.r(La.Nodes(Ob.Place, Lk.Obj.labels(rt), k), La.Count(Fi.Parts.ops(ps, Nil{}), k), used.parts(ps, Nil{}, i, o, k, e, h)))
 
 # FACT: a label that an object of the program uses is in use
-def used(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +i: Nt.Home, +o: Ob.Obj, +k: List<&2, Word(8n)>, e: {Nb.Parts.find(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, i) == Some{o} : Maybe<&2, Ob.Obj>}, h: Uses(o, k)) -> Sll.Pos(La.Count(Fi.Program.ops(rt, ps), k)):
+def used(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +i: Nt.Home, +o: Ob.Obj, +k: List<&2, Word(8n)>, e: {Nb.Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, i) == Some{o} : Maybe<&2, Ob.Obj>}, h: Uses(o, k)) -> Sll.Pos(La.Count(Fi.Program.ops(rt, ps), k)):
   used.first(Nb.Home.is_eq(i, Nt.Home.rt{}), rt, ps, i, o, k, e, h)
 
 # The laws

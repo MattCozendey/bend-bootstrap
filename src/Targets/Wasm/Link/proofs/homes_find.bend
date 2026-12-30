@@ -20,6 +20,7 @@ import ./nums.bend as Nu
 import ./slots.bend as Sl
 import ./homes.bend as Hm
 import ../../../../Compiler/Native/proofs/same.bend as Sam
+import ../../../shared/parts.bend as Pt
 
 # Homes
 # -----
@@ -47,7 +48,7 @@ def Objs(hs: List<&2, Home>) -> List<&2, Nb.Part>:
     case Nil{}:
       Nil{}
     case Con{Home{h, ts}, rest}:
-      Con{Nb.Part{h, Hm.Obj(ts)}, Objs(rest)}
+      Con{Pt.Part{h, Hm.Obj(ts)}, Objs(rest)}
 
 def Homes(ps: List<&2, Nt.Part>) -> List<&2, Home>:
   match ps:
@@ -65,13 +66,13 @@ def objs.of(ps: List<&2, Nt.Part>) -> {Ls.Parts.objs(ps) == Objs(Homes(ps)) : Li
     case Nil{}:
       {==}
     case Con{Nt.Part{+h, +fs}, +rest}:
-      %Equal.sym(Ob.Obj, Ob.Obj.of(fs), Hm.Obj(Hm.Funs(fs, Nil{})), Hm.obj.of(fs)) : {Con{Nb.Part{h, _}, Ls.Parts.objs(rest)} == Con{Nb.Part{h, Hm.Obj(Hm.Funs(fs, Nil{}))}, Objs(Homes(rest))} : List<&2, Nb.Part>}
-      Equal.cong(List<&2, Nb.Part>, List<&2, Nb.Part>, x => Con{Nb.Part{h, Hm.Obj(Hm.Funs(fs, Nil{}))}, x}, Ls.Parts.objs(rest), Objs(Homes(rest)), objs.of(rest))
+      %Equal.sym(Ob.Obj, Ob.Obj.of(fs), Hm.Obj(Hm.Funs(fs, Nil{})), Hm.obj.of(fs)) : {Con{Pt.Part{h, _}, Ls.Parts.objs(rest)} == Con{Pt.Part{h, Hm.Obj(Hm.Funs(fs, Nil{}))}, Objs(Homes(rest))} : List<&2, Nb.Part>}
+      Equal.cong(List<&2, Nb.Part>, List<&2, Nb.Part>, x => Con{Pt.Part{h, Hm.Obj(Hm.Funs(fs, Nil{}))}, x}, Ls.Parts.objs(rest), Objs(Homes(rest)), objs.of(rest))
 
 # what the linker gets of a source
 def objs(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>) -> {Nu.Homes(Lk.Runtime.with(Ob.Obj.of(rs), ss), Ls.Parts.objs(ps)) == Objs(All(rs, ss, ps)) : List<&2, Nb.Part>}:
   %Equal.sym(Ob.Obj, Lk.Runtime.with(Ob.Obj.of(rs), ss), Hm.Obj(Hm.Funs(List.append(&2, Nt.Fun, rs, ss), Hm.Exports())), Hm.obj.rt(rs, ss)) : {Nu.Homes(_, Ls.Parts.objs(ps)) == Objs(All(rs, ss, ps)) : List<&2, Nb.Part>}
-  Equal.cong(List<&2, Nb.Part>, List<&2, Nb.Part>, x => Con{Nb.Part{Nt.Home.rt{}, Hm.Obj(Hm.Funs(List.append(&2, Nt.Fun, rs, ss), Hm.Exports()))}, x}, Ls.Parts.objs(ps), Objs(Homes(ps)), objs.of(ps))
+  Equal.cong(List<&2, Nb.Part>, List<&2, Nb.Part>, x => Con{Pt.Part{Nt.Home.rt{}, Hm.Obj(Hm.Funs(List.append(&2, Nt.Fun, rs, ss), Hm.Exports()))}, x}, Ls.Parts.objs(ps), Objs(Homes(ps)), objs.of(ps))
 
 # Homes and objects
 # -----------------
@@ -180,7 +181,7 @@ def apart.none(ps: List<&2, Nt.Part>) -> Apart(ps, Nil{}):
     case Con{Nt.Part{_, _}, +rest}:
       ({==}, apart.none(rest))
 
-def apart.more(ps: List<&2, Nt.Part>, +qs: List<&2, Nb.Part>, +h: Nt.Home, +o: Ob.Obj, +n: {Nt.Parts.has(ps, h) == False{} : Bool}, a: Apart(ps, qs)) -> Apart(ps, Con{Nb.Part{h, o}, qs}):
+def apart.more(ps: List<&2, Nt.Part>, +qs: List<&2, Nb.Part>, +h: Nt.Home, +o: Ob.Obj, +n: {Nt.Parts.has(ps, h) == False{} : Bool}, a: Apart(ps, qs)) -> Apart(ps, Con{Pt.Part{h, o}, qs}):
   match ps:
     case Nil{}:
       Unit{}
@@ -197,12 +198,12 @@ def new.of(ps: List<&2, Nt.Part>, +qs: List<&2, Nb.Part>, +n: {Nt.Parts.are_name
       (a1, a2) = a
       +o = Ob.Obj.of(fs)
       +b = Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h))
-      K.and.i(Bool.not(b), Nb.Parts.are_new(Ls.Parts.objs(rest), Con{Nb.Part{h, o}, qs}), Bo.not.of_false(b, a1),
-        new.of(rest, Con{Nb.Part{h, o}, qs}, named.rest(h, fs, rest, n), apart.more(rest, qs, h, o, named.no(h, fs, rest, n), a2)))
+      K.and.i(Bool.not(b), Nb.Parts.are_new(Ls.Parts.objs(rest), Con{Pt.Part{h, o}, qs}), Bo.not.of_false(b, a1),
+        new.of(rest, Con{Pt.Part{h, o}, qs}, named.rest(h, fs, rest, n), apart.more(rest, qs, h, o, named.no(h, fs, rest, n), a2)))
 
 # the homes ps, after the runtime with the functions gs and the object o
-def new(+ps: List<&2, Nt.Part>, +gs: List<&2, Nt.Fun>, +o: Ob.Obj, +n: {Nt.Parts.are_named(Con{Nt.Part{Nt.Home.rt{}, gs}, ps}) == True{} : Bool}) -> {Nb.Parts.are_new(Ls.Parts.objs(ps), [Nb.Part{Nt.Home.rt{}, o}]) == True{} : Bool}:
-  new.of(ps, [Nb.Part{Nt.Home.rt{}, o}], named.rest(Nt.Home.rt{}, gs, ps, n), apart.more(ps, Nil{}, Nt.Home.rt{}, o, named.no(Nt.Home.rt{}, gs, ps, n), apart.none(ps)))
+def new(+ps: List<&2, Nt.Part>, +gs: List<&2, Nt.Fun>, +o: Ob.Obj, +n: {Nt.Parts.are_named(Con{Nt.Part{Nt.Home.rt{}, gs}, ps}) == True{} : Bool}) -> {Nb.Parts.are_new(Ls.Parts.objs(ps), [Pt.Part{Nt.Home.rt{}, o}]) == True{} : Bool}:
+  new.of(ps, [Pt.Part{Nt.Home.rt{}, o}], named.rest(Nt.Home.rt{}, gs, ps, n), apart.more(ps, Nil{}, Nt.Home.rt{}, o, named.no(Nt.Home.rt{}, gs, ps, n), apart.none(ps)))
 
 # Functions at their numbers
 # --------------------------

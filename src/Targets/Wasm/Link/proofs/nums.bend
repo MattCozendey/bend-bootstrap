@@ -21,6 +21,7 @@ import ./table.bend as Tb
 # the fills of the laws on labels, for label, used and apart
 import ./label_laws.bend as Ll
 import ../../../../Shared/tree.bend as Tr
+import ../../../shared/parts.bend as Pt
 
 # Numbers
 # -------
@@ -48,7 +49,7 @@ def Fun(n: Nums, s: Nt.Side, +k: Tb.Key(), u: Nat) -> U32:
 
 # all homes
 def Homes(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> List<&2, Nb.Part>:
-  Con{Nb.Part{Nt.Home.rt{}, rt}, ps}
+  Con{Pt.Part{Nt.Home.rt{}, rt}, ps}
 
 # Rows
 # ----
@@ -147,7 +148,7 @@ def fn(s: Nt.Side, +p: Ob.Place, +u: Nat, +k: Tb.Key(), n: Nums, t: Ob.Tables, o
 def Made(n: Nums) -> Data:
   match n:
     case Nums{+rt, +ps, +l}:
-      K.P2({l == Nb.Parts.linked(rt, ps) : Lk.Linked}, K.P2({Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, {Lk.Linked.fits(l) == True{} : Bool}))
+      K.P2({l == Nb.Parts.linked(rt, ps) : Lk.Linked}, K.P2({Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, {Lk.Linked.fits(l) == True{} : Bool}))
 
 def label(n: Nums, +k: Tb.Key(), h: Made(n)) -> {U32.is_lt(Lab(n, k), 33554431) == True{} : Bool}:
   match n:

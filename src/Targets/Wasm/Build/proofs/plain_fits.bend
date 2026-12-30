@@ -42,6 +42,7 @@ import ./plain_names.bend as Na
 import ./plain_items.bend as It
 import ./plain_rt.bend as Rt
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../shared/parts.bend as Pt
 
 # Numbers
 # -------
@@ -145,7 +146,7 @@ def homes.one(ps: List<&2, Nb.Part>) -> {Nat.is_le(Ps.Homes(~One, ps), Sz.Count(
   match ps:
     case Nil{}:
       {==}
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       +n = Lk.Obj.count(o)
       %Equal.sym(Nat, Ps.Home(~One, h, o), n, Equal.trans(Nat, Ps.Home(~One, h, o), List.length(&2, Ob.Body, Lk.Obj.bodies(o)), n, ones(Lk.Obj.bodies(o), h, 0n), E.count.len(o))) : {Nat.is_le(Nat.add(_, Ps.Homes(~One, rest)), Nat.add(n, Sz.Count(rest))) == True{} : Bool}
       Li.lin([Ps.Homes(~One, rest), Sz.Count(rest), n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, {==}, (homes.one(rest), {==}))
@@ -220,7 +221,7 @@ def find.low(ps: List<&2, Nb.Part>, +h: Nt.Home, +o: Ob.Obj, e: {Nb.Parts.find(p
   match ps:
     case Nil{}:
       K.none.some(Ob.Obj, Lows(o), o, e)
-    case Con{Nb.Part{+i, +q}, +rest}:
+    case Con{Pt.Part{+i, +q}, +rest}:
       (a, +r) = l
       find.if(Nb.Home.is_eq(h, i), q, Nb.Parts.find(rest, h), o, e, a, x => find.low(rest, h, o, x, r))
 
@@ -313,7 +314,7 @@ def Heads() -> Nat:
 # the program l of rt and ps, with pages of the depth deep. The facts on ps are those of
 # plain_items.bend, and the ones on rt those of plain_rt.bend
 def tests(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Nat, +q: Nat, +w: Nat, +dp: Hs.Deep(deep), +ed: {21n == deep : Nat}, +tl: {Lk.Linked.tail(l) == W.Tail(deep, l) : P.Ps()}, +run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, +ec: {Lk.Linked.count(l) == Sz.Count(ps) : Nat},
-  +lab: {Nat.is_le(Nat.mul(8n, Lb.Len(Slb.Labels.others(Lk.Linked.labels(l)))), Nat.add(Nat.mul(8n, Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt))), Nat.add(56n, s))) == True{} : Bool}, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +p: St.Paged(deep, St.Homes.of(ps), l),
+  +lab: {Nat.is_le(Nat.mul(8n, Lb.Len(Slb.Labels.others(Lk.Linked.labels(l)))), Nat.add(Nat.mul(8n, Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt))), Nat.add(56n, s))) == True{} : Bool}, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +p: St.Paged(deep, St.Homes.of(ps), l),
   +f1: {Nat.is_le(Sz.Load(ps), Nat.mul(64n, s)) == True{} : Bool}, +f2: {Nat.is_le(Nat.mul(2n, Sz.Count(ps)), s) == True{} : Bool}, +f4: {Nat.is_le(Na.Names(ps), Nat.mul(2n, s)) == True{} : Bool}, +f5: It.Lows(ps), +f6: Na.Defs(ps), +fk: {Nat.is_le(Sz.Large(Sz.Load(ps)), Nat.add(q, q)) == True{} : Bool},
   +r1: {Nat.is_le(Lk.Obj.count(rt), 255n) == True{} : Bool}, +r2: {Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), 127n) == True{} : Bool}, +r3: Lows(rt), +fr: {Nat.is_le(So.Bodies.room(Oj.Obj.bs(rt)), q) == True{} : Bool}, +ew: {w == Heads() : Nat}, +hw: {N.fits(16n, w) == True{} : Bool}, +wq: {Nat.is_le(w, q) == True{} : Bool}, +hq: {Nat.is_le(5000n, q) == True{} : Bool}, +hv: {Nat.is_le(Pf.Extra(l), Nat.mul(144n, q)) == True{} : Bool}, +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool},
   fa: W.Facts(deep, St.Homes.of(ps), l)) -> {Lk.Linked.fits(l) == True{} : Bool}:
@@ -337,7 +338,7 @@ def tests(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Na
     labels.fits(Lb.Len(Slb.Labels.others(Lk.Linked.labels(l))), Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), s, q, lab, r2, hq, hy),
     total.of(Lk.Linked.total(l),
       (%Equal.sym(Lk.Sum, P.Core(Lk.Total.sum(Lk.Linked.total(l))), P.Sizes(W.Ns(deep, l), P.Total(W.All(deep, l)), 0n), hs) : Low(M.Top(_));
-        top.low(W.Ns(deep, l), Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, 0, Kn.linked.known(deep, l, rt, ps, new, run, p), (r3, f5), {==})),
+        top.low(W.Ns(deep, l), Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, 0, Kn.linked.known(deep, l, rt, ps, new, run, p), (r3, f5), {==})),
       fits.sixty(Nat.add(5n, M.Size(P.Core(Lk.Total.sum(Lk.Linked.total(l))))), Nat.add(s, q),
         (%Equal.sym(Lk.Sum, P.Core(Lk.Total.sum(Lk.Linked.total(l))), P.Sum(W.All(deep, l)), W.sum(deep, l, K.p2.fst(W.Good(deep, l), K.P2(St.Sound(deep, deep, St.Homes.of(ps), Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), St.Whole(St.Homes.of(ps), deep, Lk.Linked.width(l), Lk.Linked.pages(l))), K.p2.snd({Lk.Linked.count(l) == St.Count(St.Homes.of(ps)) : Nat}, K.P2(W.Good(deep, l), K.P2(St.Sound(deep, deep, St.Homes.of(ps), Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), St.Whole(St.Homes.of(ps), deep, Lk.Linked.width(l), Lk.Linked.pages(l)))), p)))) :
             {Nat.is_le(Nat.add(5n, M.Size(_)), Nat.mul(64n, Nat.add(s, q))) == True{} : Bool};

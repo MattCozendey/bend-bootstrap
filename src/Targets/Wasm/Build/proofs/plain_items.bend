@@ -51,6 +51,7 @@ import ./plain_low.bend as Lw
 import ./plain_walk.bend as Wa
 import ./plain_defs.bend as De
 import ../../Flat/proofs/plain.bend as Pla
+import ../../../shared/parts.bend as Pt
 
 # One home
 # --------
@@ -136,11 +137,11 @@ def load(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
       +o = S.Seen.obj(Ob.Obj, v)
-      +p = Sz.Load(Wb.Items.parts(rest, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}))
+      +p = Sz.Load(Wb.Items.parts(rest, Con{Pt.Part{Nt.Home.def{s, k}, o}, r}))
       +q = Wa.Items(~De.Load, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Load, ds, s, Get(ds, k))
       +m = {Pla.Obj.load(o) : Nat}
-      Li.lin([p, q, m, Sz.Load(r), y], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, (load(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (load.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
+      Li.lin([p, q, m, Sz.Load(r), y], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, (load(rest, ds, Con{Pt.Part{Nt.Home.def{s, k}, o}, r}, a), (load.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
 
 def funs.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, x: Its.if(q, ds, s, k, o)) -> {Nat.is_le(Lk.Obj.count(o), Wa.One(~De.Funs, ds, s, Get(ds, k))) == True{} : Bool}:
   match q:
@@ -159,11 +160,11 @@ def funs(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
       +o = S.Seen.obj(Ob.Obj, v)
-      +p = Sz.Count(Wb.Items.parts(rest, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}))
+      +p = Sz.Count(Wb.Items.parts(rest, Con{Pt.Part{Nt.Home.def{s, k}, o}, r}))
       +q = Wa.Items(~De.Funs, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Funs, ds, s, Get(ds, k))
       +m = {Lk.Obj.count(o) : Nat}
-      Li.lin([p, q, m, Sz.Count(r), y], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, (funs(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (funs.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
+      Li.lin([p, q, m, Sz.Count(r), y], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, (funs(rest, ds, Con{Pt.Part{Nt.Home.def{s, k}, o}, r}, a), (funs.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
 
 def labs.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, x: Its.if(q, ds, s, k, o)) -> {Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)), Wa.One(~De.Labs, ds, s, Get(ds, k))) == True{} : Bool}:
   match q:
@@ -182,11 +183,11 @@ def labs(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
       +o = S.Seen.obj(Ob.Obj, v)
-      +p = Lb.Labs(Wb.Items.parts(rest, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}))
+      +p = Lb.Labs(Wb.Items.parts(rest, Con{Pt.Part{Nt.Home.def{s, k}, o}, r}))
       +q = Wa.Items(~De.Labs, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Labs, ds, s, Get(ds, k))
       +m = {Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)) : Nat}
-      Li.lin([p, q, m, Lb.Labs(r), y], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, (labs(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (labs.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
+      Li.lin([p, q, m, Lb.Labs(r), y], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, (labs(rest, ds, Con{Pt.Part{Nt.Home.def{s, k}, o}, r}, a), (labs.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
 
 def long.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, x: Its.if(q, ds, s, k, o)) -> {Nat.is_le(12n+List.length(&2, Word(8n), k), Wa.One(~De.Long, ds, s, Get(ds, k))) == True{} : Bool}:
   match q:
@@ -205,11 +206,11 @@ def long(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
       +o = S.Seen.obj(Ob.Obj, v)
-      +p = Na.Names(Wb.Items.parts(rest, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}))
+      +p = Na.Names(Wb.Items.parts(rest, Con{Pt.Part{Nt.Home.def{s, k}, o}, r}))
       +q = Wa.Items(~De.Long, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Long, ds, s, Get(ds, k))
       +m = {12n+List.length(&2, Word(8n), k) : Nat}
-      Li.lin([p, q, m, Na.Names(r), y], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, (long(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (long.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
+      Li.lin([p, q, m, Na.Names(r), y], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, (long(rest, ds, Con{Pt.Part{Nt.Home.def{s, k}, o}, r}, a), (long.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
 
 # Types
 # -----
@@ -219,7 +220,7 @@ def Lows(ps: List<&2, Nb.Part>) -> Data:
   match ps:
     case Nil{}:
       Unit
-    case Con{Nb.Part{_, o}, rest}:
+    case Con{Pt.Part{_, o}, rest}:
       K.P2({So.Bodies.low(Oj.Obj.bs(o), 32768) == True{} : Bool}, Lows(rest))
 
 def low.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, x: Its.if(q, ds, s, k, o)) -> {So.Bodies.low(Oj.Obj.bs(o), 32768) == True{} : Bool}:
@@ -237,7 +238,7 @@ def lows(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
       l
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
-      lows(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r}, a, (low.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, S.Seen.obj(Ob.Obj, v), x), l))
+      lows(rest, ds, Con{Pt.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r}, a, (low.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, S.Seen.obj(Ob.Obj, v), x), l))
 
 # each home is that of a def
 def defs(qs: Wa.Qs(), +r: List<&2, Nb.Part>, d: Na.Defs(r)) -> Na.Defs(Wb.Items.parts(qs, r)):
@@ -245,7 +246,7 @@ def defs(qs: Wa.Qs(), +r: List<&2, Nb.Part>, d: Na.Defs(r)) -> Na.Defs(Wb.Items.
     case Nil{}:
       d
     case Con{H.Item{+s, +k, +v}, +rest}:
-      defs(rest, Con{Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r}, ({==}, d))
+      defs(rest, Con{Pt.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r}, ({==}, d))
 
 # The program
 # -----------

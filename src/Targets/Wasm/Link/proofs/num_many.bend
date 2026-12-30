@@ -26,6 +26,7 @@ import ./num_hash.bend as Hs
 import ./num_moving.bend as V
 import ./num_pages.bend as Pg
 import ./num_tiles.bend as Ti
+import ../../../shared/parts.bend as Pt
 
 def Fns() -> Data:
   List<&2, Lk.Func>
@@ -169,7 +170,7 @@ def Funcs(gs: G.Reg()) -> Fns():
   match gs:
     case Nil{}:
       Nil{}
-    case Con{Nb.Part{h, o}, rest}:
+    case Con{Pt.Part{h, o}, rest}:
       Lk.Maybe.funcs(h, Some{o}, Funcs(rest))
 
 def fns.len(bs: List<&2, Ob.Body>, +h: Nt.Home, +n: Nat, +r: Fns()) -> {Len(F.Fns.of(bs, h, n, r)) == Nat.add(List.length(&2, Ob.Body, bs), Len(r)) : Nat}:
@@ -187,7 +188,7 @@ def funcs.len(gs: G.Reg()) -> {Len(Funcs(gs)) == St.Count(gs) : Nat}:
   match gs:
     case Nil{}:
       {==}
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       %Equal.sym(Fns(), Lk.Maybe.funcs(h, Some{o}, Funcs(rest)), F.Fns.of(Lk.Obj.bodies(o), h, 0n, Funcs(rest)), funcs.is(h, o, Funcs(rest))) : {Len(_) == Nat.add(Lk.Obj.count(o), St.Count(rest)) : Nat}
       Equal.trans(Nat, Len(F.Fns.of(Lk.Obj.bodies(o), h, 0n, Funcs(rest))), Nat.add(List.length(&2, Ob.Body, Lk.Obj.bodies(o)), Len(Funcs(rest))), Nat.add(Lk.Obj.count(o), St.Count(rest)), fns.len(Lk.Obj.bodies(o), h, 0n, Funcs(rest)),
         (%funcs.len(rest) : {Nat.add(List.length(&2, Ob.Body, Lk.Obj.bodies(o)), Len(Funcs(rest))) == Nat.add(Lk.Obj.count(o), _) : Nat};
@@ -234,14 +235,14 @@ def None(gs: G.Reg(), +z: Lk.Func) -> Data:
   match gs:
     case Nil{}:
       Unit
-    case Con{Nb.Part{h, _}, rest}:
+    case Con{Pt.Part{h, _}, rest}:
       K.P2({Cmp.is_eq(Lk.Home.cmp(F.H(z), h)) == False{} : Bool}, None(rest, z))
 
 def of.none(gs: G.Reg(), +z: Lk.Func, h: None(gs, z)) -> {Of(Funcs(gs), z) == 0n : Nat}:
   match gs:
     case Nil{}:
       {==}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       (e, k) = h
       %Equal.sym(Fns(), Lk.Maybe.funcs(i, Some{o}, Funcs(rest)), F.Fns.of(Lk.Obj.bodies(o), i, 0n, Funcs(rest)), funcs.is(i, o, Funcs(rest))) : {Of(_, z) == 0n : Nat}
       Equal.trans(Nat, Of(F.Fns.of(Lk.Obj.bodies(o), i, 0n, Funcs(rest)), z), Of(Funcs(rest), z), 0n, of.home(Lk.Obj.bodies(o), i, 0n, Funcs(rest), z, e), of.none(rest, z, k))
@@ -250,11 +251,11 @@ def home.lt(+i: Nt.Home, +j: Nt.Home, +z: Lk.Func, e: {F.H(z) == i : Nt.Home}, h
   %Equal.sym(Nt.Home, F.H(z), i, e) : {Cmp.is_eq(Lk.Home.cmp(_, j)) == False{} : Bool}
   Equal.cong(Cmp, Bool, x => Cmp.is_eq(x), Lk.Home.cmp(i, j), LT{}, h)
 
-def low.none(rest: G.Reg(), +i: Nt.Home, +o: Ob.Obj, +z: Lk.Func, +e: {F.H(z) == i : Nt.Home}, l: S.All(Nb.Part, rest, p => {G.cmp(Nb.Part{i, o}, p) == LT{} : Cmp})) -> None(rest, z):
+def low.none(rest: G.Reg(), +i: Nt.Home, +o: Ob.Obj, +z: Lk.Func, +e: {F.H(z) == i : Nt.Home}, l: S.All(Nb.Part, rest, p => {G.cmp(Pt.Part{i, o}, p) == LT{} : Cmp})) -> None(rest, z):
   match rest:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+j, _}, +more}:
+    case Con{Pt.Part{+j, _}, +more}:
       (h, k) = l
       (home.lt(i, j, z, e, h), low.none(more, i, o, z, e, k))
 
@@ -266,8 +267,8 @@ def nth.some(m: Maybe<&2, Ob.Body>, +o: Ob.Obj, +h: Nt.Home, +u: Nat, +b: Ob.Bod
     case None{}:
       K.none.some(Lk.Func, {Of(F.Fns.of(Lk.Obj.bodies(o), h, 0n, Funcs(rest)), F.Fn(h, u, b)) == 1n : Nat}, f, (%em : {E.Its(h, u, _) == Some{f} : E.One()}; e))
 
-def once.if(c: Cmp, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +f: Lk.Func, +ec: {Lk.Home.cmp(h, i) == c : Cmp}, l: S.All(Nb.Part, rest, p => {G.cmp(Nb.Part{i, o}, p) == LT{} : Cmp}),
-  e: {E.Of(G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), h, u) == Some{f} : E.One()}, ih: {St.Fun(rest, h, u) == Some{f} : E.One()} -> {Of(Funcs(rest), F.Fn(h, u, b)) == 1n : Nat}) ->
+def once.if(c: Cmp, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +f: Lk.Func, +ec: {Lk.Home.cmp(h, i) == c : Cmp}, l: S.All(Nb.Part, rest, p => {G.cmp(Pt.Part{i, o}, p) == LT{} : Cmp}),
+  e: {E.Of(G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, o}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), h, u) == Some{f} : E.One()}, ih: {St.Fun(rest, h, u) == Some{f} : E.One()} -> {Of(Funcs(rest), F.Fn(h, u, b)) == 1n : Nat}) ->
   {Of(F.Fns.of(Lk.Obj.bodies(o), i, 0n, Funcs(rest)), F.Fn(h, u, b)) == 1n : Nat}:
   match c:
     case LT{}:
@@ -285,10 +286,10 @@ def once(gs: G.Reg(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +f: Lk.Func, gi: G.Is(g
   match gs:
     case Nil{}:
       K.none.some(Lk.Func, {0n == 1n : Nat}, f, e)
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       (lo, +ir) = gi
       %Equal.sym(Fns(), Lk.Maybe.funcs(i, Some{o}, Funcs(rest)), F.Fns.of(Lk.Obj.bodies(o), i, 0n, Funcs(rest)), funcs.is(i, o, Funcs(rest))) : {Of(_, F.Fn(h, u, b)) == 1n : Nat}
-      once.if(Lk.Home.cmp(h, i), i, o, rest, h, u, b, f, {==}, S.lows(~Nb.Part, ~G.cmp, ~G.trans, rest, Nb.Part{i, o}, lo, ir), e, q => once(rest, h, u, b, f, ir, q))
+      once.if(Lk.Home.cmp(h, i), i, o, rest, h, u, b, f, {==}, S.lows(~Nb.Part, ~G.cmp, ~G.trans, rest, Pt.Part{i, o}, lo, ir), e, q => once(rest, h, u, b, f, ir, q))
 
 def once.now(+g: G.Reg(), +z: Lk.Func, +gi: G.Is(g), +n: Pg.Now(g, z)) -> {Of(Funcs(g), z) == 1n : Nat}:
   %Equal.sym(Lk.Func, z, F.Fn(F.H(z), F.U(z), F.B(z)), F.own.eq(z, Pg.now.own(z, g, n))) : {Of(Funcs(g), _) == 1n : Nat}
@@ -313,7 +314,7 @@ def funcs.now(gs: G.Reg(), +g: G.Reg(), h: S.All(Nb.Part, gs, p => S.Has(~Nb.Par
   match gs:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       (hp, hr) = h
       %Equal.sym(Fns(), Lk.Maybe.funcs(i, Some{o}, Funcs(rest)), F.Fns.of(Lk.Obj.bodies(o), i, 0n, Funcs(rest)), funcs.is(i, o, Funcs(rest))) : S.All(Lk.Func, _, z => Pg.Now(g, z))
       fns.now(Lk.Obj.bodies(o), Nil{}, i, o, g, Funcs(rest), Pg.reg.get(g, i, o, hp), {==}, funcs.now(rest, g, hr))

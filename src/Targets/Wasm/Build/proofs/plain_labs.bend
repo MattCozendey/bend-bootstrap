@@ -20,6 +20,7 @@ import ../../Link/proofs/num_edit.bend as E
 import ../../../shared/proofs/label_cells.bend as La
 import ./status_code.bend as Sc
 import ../../../../Shared/proofs/order.bend as Ord
+import ../../../shared/parts.bend as Pt
 
 def Len(ks: La.Names()) -> Nat:
   List.length(&2, La.Name(), ks)
@@ -198,5 +199,5 @@ def Labs(ps: List<&2, Nb.Part>) -> Nat:
   match ps:
     case Nil{}:
       0n
-    case Con{Nb.Part{_, o}, rest}:
+    case Con{Pt.Part{_, o}, rest}:
       Nat.add(Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)), Labs(rest))

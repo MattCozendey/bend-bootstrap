@@ -18,6 +18,7 @@ import ./impl.bend as Bui
 import ../../shared/walk.bend as Wk
 import ../../shared/log.bend as Logs
 import ../../shared/origin.bend as Or
+import ../../shared/parts.bend as Pt
 
 # Logs
 # ----
@@ -261,7 +262,7 @@ def Parts.are_made(ps: List<&2, Nu.Part>, -m: Made, -ds: Nm.Trie<Bk.Def>) -> Dat
   match ps:
     case Nil{}:
       Unit
-    case Con{Nu.Part{h, o}, rest}:
+    case Con{Pt.Part{h, o}, rest}:
       Sigma<&2, &2, {Made.obj(m, h, ds) == Some{o} : Maybe<&2, Ob.Obj>}, _ => Parts.are_made(rest, m, ds)>
 
 def Body.code(b: Ob.Body, t: Ob.Rows) -> List<&2, Word(8n)>:
@@ -325,7 +326,7 @@ law every_function_has_the_right_origin:
   exs c: Tried
   exs ps: List<&2, Nu.Part>
   Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
-    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}]) == True{} : Bool} &
-    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}, ps}) &
+    {Nu.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)), Con{Pt.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}, ps}) &
     {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)) ==
       Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)} : Maybe<&2, List<&2, Function>>}

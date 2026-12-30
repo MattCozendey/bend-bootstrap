@@ -25,6 +25,7 @@ import ../../Link/proofs/num_whole.bend as W
 import ./status_most.bend as Sm
 import ./plain_sum.bend as Ps
 import ./plain_size.bend as Sz
+import ../../../shared/parts.bend as Pt
 
 # Digits
 # ------
@@ -147,7 +148,7 @@ def Names(ps: List<&2, Nb.Part>) -> Nat:
   match ps:
     case Nil{}:
       0n
-    case Con{Nb.Part{h, _}, rest}:
+    case Con{Pt.Part{h, _}, rest}:
       Nat.add(Long(h), Names(rest))
 
 # none of ps is the runtime
@@ -155,7 +156,7 @@ def Defs(ps: List<&2, Nb.Part>) -> Data:
   match ps:
     case Nil{}:
       Unit
-    case Con{Nb.Part{h, _}, rest}:
+    case Con{Pt.Part{h, _}, rest}:
       K.P2({E.Def.is(h) == True{} : Bool}, Defs(rest))
 
 # the functions after the first one
@@ -189,6 +190,6 @@ def homes(ps: List<&2, Nb.Part>, d: Defs(ps)) -> {Nat.is_le(Ps.Homes(~Named, ps)
   match ps:
     case Nil{}:
       {==}
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       (a, r) = d
       Li.lin([Ps.Home(~Named, h, o), Lk.Obj.count(o), Long(h), Ps.Homes(~Named, rest), Sz.Count(rest), Names(rest)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{48n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.mul{48n, Li.Ex.v{4n}}, Li.Ex.v{5n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.mul{48n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{5n}}}, {==}, (home(h, o, a), (homes(rest, r), {==})))

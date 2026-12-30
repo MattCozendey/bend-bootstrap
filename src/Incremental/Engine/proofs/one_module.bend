@@ -23,6 +23,7 @@ import ./laws.bend as Lw
 import ./all_homes.bend as Ah
 import ./one_facts.bend as Fa
 import ./one_same.bend as Sm
+import ../../../Targets/shared/parts.bend as Pt
 
 # the homes g with the runtime rt, all at once
 def Single(+g: G.Reg(), +rt: Ob.Obj) -> Tn.Turn:
@@ -43,20 +44,20 @@ def first.is(+t: Tn.Turn, +g: G.Reg(), +rt: Ob.Obj, +er: {rt == Tn.Turn.runtime(
 def alone.is(+g: G.Reg(), +rt: Ob.Obj) -> {Nb.Parts.linked(rt, g) == Tn.Turns.linked(Con{Single(g, rt), Nil{}}) : Lk.Linked}:
   first.is(Single(g, rt), g, rt, {==}, {==})
 
-def single.comes(+g: G.Reg(), +rt: Ob.Obj, +new: {Nb.Parts.are_new(g, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}) -> Lw.Comes(Single(g, rt), Nil{}):
+def single.comes(+g: G.Reg(), +rt: Ob.Obj, +new: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}) -> Lw.Comes(Single(g, rt), Nil{}):
   (Unit{}, Ne.fair(g, Ne.Rt(rt), {==}, new))
 
 def single.homes(+g: G.Reg(), +rt: Ob.Obj, +order: {Sa.Homes.of(g) == g : G.Reg()}) -> {g == Tn.Turns.homes(Con{Single(g, rt), Nil{}}) : G.Reg()}:
   Equal.sym(G.Reg(), Sa.Homes.of(g), g, order)
 
 # how many functions it has
-def alone.count(+g: G.Reg(), +rt: Ob.Obj, +new: {Nb.Parts.are_new(g, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +order: {Sa.Homes.of(g) == g : G.Reg()}) -> {Lk.Linked.count(Nb.Parts.linked(rt, g)) == Sa.Count(g) : Nat}:
+def alone.count(+g: G.Reg(), +rt: Ob.Obj, +new: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +order: {Sa.Homes.of(g) == g : G.Reg()}) -> {Lk.Linked.count(Nb.Parts.linked(rt, g)) == Sa.Count(g) : Nat}:
   +t = Single(g, rt)
   %Equal.sym(Lk.Linked, Nb.Parts.linked(rt, g), Tn.Turns.linked(Con{Single(g, rt), Nil{}}), alone.is(g, rt)) : {Lk.Linked.count(_) == Sa.Count(g) : Nat}
   Equal.trans(Nat, Lk.Linked.count(Tn.Turns.linked(Con{Single(g, rt), Nil{}})), Sa.Count(Tn.Turns.homes(Con{Single(g, rt), Nil{}})), Sa.Count(g), Lw.the_turns_count(Single(g, rt), Nil{}, single.comes(g, rt, new)),
     Equal.cong(G.Reg(), Nat, x => Sa.Count(x), Tn.Turns.homes(Con{Single(g, rt), Nil{}}), g, Equal.sym(G.Reg(), g, Tn.Turns.homes(Con{Single(g, rt), Nil{}}), single.homes(g, rt, order))))
 
-def alone.made(+g: G.Reg(), +rt: Ob.Obj, +new: {Nb.Parts.are_new(g, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +order: {Sa.Homes.of(g) == g : G.Reg()}, few: Lw.Few(Nb.Parts.linked(rt, g))) -> Fa.Made(Nb.Parts.linked(rt, g), g, rt):
+def alone.made(+g: G.Reg(), +rt: Ob.Obj, +new: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +order: {Sa.Homes.of(g) == g : G.Reg()}, few: Lw.Few(Nb.Parts.linked(rt, g))) -> Fa.Made(Nb.Parts.linked(rt, g), g, rt):
   (Single(g, rt), (Nil{}, (alone.is(g, rt), (single.homes(g, rt, order), ({==}, (single.comes(g, rt, new), few))))))
 
 # The modules

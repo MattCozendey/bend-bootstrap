@@ -26,11 +26,12 @@ import ./moves.bend as Mv
 import ./ops.bend as Op
 import ./turns.bend as Tn
 import ./laws.bend as La
-# the proof of a law that is used here
 import ./tab_laws.bend as Ta
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/shared/parts.bend as Pt
+# the proof of a law that is used here
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -230,7 +231,7 @@ def stay(g: G.Reg(), +n: Op.Seed, +h: Op.Ops(), +m: Mv.Move, +a: Alike(En.Engine
   match g:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       (x, y) = s
       (stays(n, h, m, i, o, a, x), stay(rest, n, h, m, a, y))
 

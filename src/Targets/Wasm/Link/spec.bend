@@ -15,6 +15,7 @@ import ../Object/impl.bend as Ob
 import ./impl.bend as Lk
 import ./numbers.bend as Nu
 import ../../../Compiler/Runtime/program.bend as Rup
+import ../../shared/parts.bend as Pt
 
 # Sources
 # -------
@@ -25,7 +26,7 @@ def Parts.objs(ps: List<&2, Nt.Part>) -> List<&2, Nu.Part>:
     case Nil{}:
       Nil{}
     case Con{Nt.Part{h, fs}, rest}:
-      Con{Nu.Part{h, Ob.Obj.of(fs)}, Parts.objs(rest)}
+      Con{Pt.Part{h, Ob.Obj.of(fs)}, Parts.objs(rest)}
 
 # the program that the linker makes of c
 def Source.linked(c: Rup.Source) -> Lk.Linked:

@@ -44,6 +44,7 @@ import ./source.bend as So
 import ./module_laws.bend as ModuleLaws
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Compiler/Runtime/program.bend as Rup
+import ../../../shared/parts.bend as Pt
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -86,22 +87,22 @@ def fits.at(+l: Lk.Linked, +m: Lk.Linked, e: {l == m : Lk.Linked}, h: {Lk.Linked
   %e : {Lk.Linked.fits(_) == True{} : Bool}
   h
 
-def small(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +el: {l == Nb.Parts.linked(rt, ps) : Lk.Linked}, en: {nb == Nb.Linked.slots(l) : La.Ns()}, new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, fits: {Lk.Linked.fits(l) == True{} : Bool}) ->
+def small(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +el: {l == Nb.Parts.linked(rt, ps) : Lk.Linked}, en: {nb == Nb.Linked.slots(l) : La.Ns()}, new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, fits: {Lk.Linked.fits(l) == True{} : Bool}) ->
   Small(nb, l):
   %Equal.sym(La.Ns(), nb, Nb.Linked.slots(l), en) : Small(_, l)
   %Equal.sym(Lk.Linked, l, Nb.Parts.linked(rt, ps), el) : Small(Nb.Linked.slots(_), _)
   small.of(Nb.Linked.slots(Nb.Parts.linked(rt, ps)), Nb.Parts.linked(rt, ps), Nb.a_module_that_fits_is_small(rt, ps, new, fits.at(l, Nb.Parts.linked(rt, ps), el, fits)))
 
-def module(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +el: {l == Nb.Parts.linked(rt, ps) : Lk.Linked}, en: {nb == Nb.Linked.slots(l) : La.Ns()}, new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, fits: {Lk.Linked.fits(l) == True{} : Bool}) ->
+def module(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +el: {l == Nb.Parts.linked(rt, ps) : Lk.Linked}, en: {nb == Nb.Linked.slots(l) : La.Ns()}, new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, fits: {Lk.Linked.fits(l) == True{} : Bool}) ->
   {Lk.Linked.bytes(l) == Nb.Slots.module(nb, rt, ps, l) : List<&2, Word(8n)>}:
   %Equal.sym(La.Ns(), nb, Nb.Linked.slots(l), en) : {Lk.Linked.bytes(l) == Nb.Slots.module(_, rt, ps, l) : List<&2, Word(8n)>}
   %Equal.sym(Lk.Linked, l, Nb.Parts.linked(rt, ps), el) : {Lk.Linked.bytes(_) == Nb.Slots.module(Nb.Linked.slots(_), rt, ps, _) : List<&2, Word(8n)>}
   Nb.the_module_is_its_functions(rt, ps, new, fits.at(l, Nb.Parts.linked(rt, ps), el, fits))
 
-def known(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +el: {l == Nb.Parts.linked(rt, ps) : Lk.Linked}, en: {nb == Nb.Linked.slots(l) : La.Ns()}, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, fits: {Lk.Linked.fits(l) == True{} : Bool}) ->
-  Kn.Slots.known(nb, Con{Nb.Part{Nt.Home.rt{}, rt}, ps}):
-  %Equal.sym(La.Ns(), nb, Nb.Linked.slots(l), en) : Kn.Slots.known(_, Con{Nb.Part{Nt.Home.rt{}, rt}, ps})
-  %Equal.sym(Lk.Linked, l, Nb.Parts.linked(rt, ps), el) : Kn.Slots.known(Nb.Linked.slots(_), Con{Nb.Part{Nt.Home.rt{}, rt}, ps})
+def known(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +el: {l == Nb.Parts.linked(rt, ps) : Lk.Linked}, en: {nb == Nb.Linked.slots(l) : La.Ns()}, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, fits: {Lk.Linked.fits(l) == True{} : Bool}) ->
+  Kn.Slots.known(nb, Con{Pt.Part{Nt.Home.rt{}, rt}, ps}):
+  %Equal.sym(La.Ns(), nb, Nb.Linked.slots(l), en) : Kn.Slots.known(_, Con{Pt.Part{Nt.Home.rt{}, rt}, ps})
+  %Equal.sym(Lk.Linked, l, Nb.Parts.linked(rt, ps), el) : Kn.Slots.known(Nb.Linked.slots(_), Con{Pt.Part{Nt.Home.rt{}, rt}, ps})
   Kn.slots.known(rt, ps, new, fits.at(l, Nb.Parts.linked(rt, ps), el, fits))
 
 # How many words a function takes

@@ -26,6 +26,7 @@ import ../impl.bend as Bui
 import ../../../shared/walk.bend as Wk
 import ../../../shared/proofs/walk_book.bend as Swb
 import ../../../../Shared/proofs/bools.bend as Boo
+import ../../../shared/parts.bend as Pt
 
 # Objects
 # -------
@@ -62,7 +63,7 @@ def Items.parts(qs: List<&2, H.Item<Ob.Obj>>, r: List<&2, Nu.Part>) -> List<&2, 
     case Nil{}:
       r
     case Con{H.Item{s, k, v}, rest}:
-      Items.parts(rest, Con{Nu.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r})
+      Items.parts(rest, Con{Pt.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r})
 
 def edits.same(qs: List<&2, H.Item<Ob.Obj>>, +all: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nu.Part>, f: Swb.Found(Ob.Obj, qs, all)) -> {Bui.Edits.new(H.Items.homes(Ob.Obj, qs), H.Items.table(Ob.Obj, all), Nu.Parts.edits(r)) == Nu.Parts.edits(Items.parts(qs, r)) : List<&2, Lk.Edit>}:
   match qs:
@@ -73,8 +74,8 @@ def edits.same(qs: List<&2, H.Item<Ob.Obj>>, +all: List<&2, H.Item<Ob.Obj>>, +r:
       +h = {Nt.Home.def{s, k} : Nt.Home}
       +e = {Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)), H.Items.find(Ob.Obj, all, h), Some{Wk.Seen{o, j, p}}, H.table.find(Ob.Obj, all, h), a) : {Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)) == Some{Wk.Seen{o, j, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}}
       %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)), Some{Wk.Seen{o, j, p}}, e) :
-        {Bui.Edits.new(H.Items.homes(Ob.Obj, rest), H.Items.table(Ob.Obj, all), Con{Lk.Edit{h, None{}, Wk.Seen.obj(Ob.Obj, _)}, Nu.Parts.edits(r)}) == Nu.Parts.edits(Items.parts(rest, Con{Nu.Part{h, o}, r})) : List<&2, Lk.Edit>}
-      edits.same(rest, all, Con{Nu.Part{h, o}, r}, b)
+        {Bui.Edits.new(H.Items.homes(Ob.Obj, rest), H.Items.table(Ob.Obj, all), Con{Lk.Edit{h, None{}, Wk.Seen.obj(Ob.Obj, _)}, Nu.Parts.edits(r)}) == Nu.Parts.edits(Items.parts(rest, Con{Pt.Part{h, o}, r})) : List<&2, Lk.Edit>}
+      edits.same(rest, all, Con{Pt.Part{h, o}, r}, b)
 
 def edits.all(+qs: List<&2, H.Item<Ob.Obj>>, f: Swb.Found(Ob.Obj, qs, qs)) -> {Bui.Edits.new(H.Items.homes(Ob.Obj, qs), H.Items.table(Ob.Obj, qs), Nil{}) == Nu.Parts.edits(Items.parts(qs, Nil{})) : List<&2, Lk.Edit>}:
   edits.same(qs, qs, Nil{}, f)

@@ -29,6 +29,7 @@ import ./num_whole.bend as W
 import ./num_at.bend as At
 import ./num_members.bend as Me
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../shared/parts.bend as Pt
 
 # Numbers that are there
 # ----------------------
@@ -75,7 +76,7 @@ def runtime.at(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), +g: G.Reg(), +rt: 
 # The homes
 # ---------
 
-def count.if(c: Cmp, +i: Nt.Home, +p: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, p}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()},
+def count.if(c: Cmp, +i: Nt.Home, +p: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, p}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()},
   ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> {Nat.is_le(Lk.Obj.count(o), St.Count(rest)) == True{} : Bool}) -> {Nat.is_le(Lk.Obj.count(o), Nat.add(Lk.Obj.count(p), St.Count(rest))) == True{} : Bool}:
   match c:
     case LT{}:
@@ -91,8 +92,8 @@ def count.le(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(g, h) == Some{o} : G
   match g:
     case Nil{}:
       K.ff({Nat.is_le(Lk.Obj.count(o), 0n) == True{} : Bool}, Equal.cong(G.Obj(), Bool, m => Maybe.is_some(&2, Ob.Obj, m), None{}, Some{o}, e))
-    case Con{Nb.Part{+i, +p}, +rest}:
-      count.if(G.cmp(G.Key(h), Nb.Part{i, p}), i, p, o, rest, h, e, q => count.le(rest, h, o, q))
+    case Con{Pt.Part{+i, +p}, +rest}:
+      count.if(G.cmp(G.Key(h), Pt.Part{i, p}), i, p, o, rest, h, e, q => count.le(rest, h, o, q))
 
 # so the number of a function in its home is small
 def number.small(-deep: Nat, +l: Lk.Linked, +g: G.Reg(), +i: Nt.Home, +o: Ob.Obj, +u: Nat, +b: Ob.Body, +fits: {Lk.Linked.fits(l) == True{} : Bool}, +h: St.Paged(deep, g, l), +e: {G.Get(g, i) == Some{o} : G.Obj()}, +fn: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}) -> {N.fits(32n, u) == True{} : Bool}:
@@ -111,11 +112,11 @@ def place(+deep: Nat, +l: Lk.Linked, +z: Lk.Func, +f: {N.fits(32n, P.Total(W.All
       g
 
 # FACT: the function u of a home of ps is at the number of its first slot
-def home.at(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), +rt: Ob.Obj, +ps: Kn.Homes(), +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +e: {Lk.Linked.runtime(l) == rt : Ob.Obj}, +h: St.Paged(deep, St.Homes.of(ps), l), +w: W.Fits(deep, l), +fits: {Lk.Linked.fits(l) == True{} : Bool}, +i: Nt.Home, +o: Ob.Obj, +u: Nat, +b: Ob.Body,
+def home.at(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), +rt: Ob.Obj, +ps: Kn.Homes(), +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +e: {Lk.Linked.runtime(l) == rt : Ob.Obj}, +h: St.Paged(deep, St.Homes.of(ps), l), +w: W.Fits(deep, l), +fits: {Lk.Linked.fits(l) == True{} : Bool}, +i: Nt.Home, +o: Ob.Obj, +u: Nat, +b: Ob.Body,
   +find: {Nb.Parts.find(ps, i) == Some{o} : G.Obj()}, +fn: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}) ->
   {List.get(&2, Nb.Slot, Nb.Parts.slots(W.All(deep, l)), U32.to_nat(Maybe.default(&2, U32, St.Parts.where(W.All(deep, l), F.Fn(i, u, b)), 0))) == Some{Nb.Slot.fn{i, u, b}} : Maybe<&2, Nb.Slot>}:
   (_, (+good, _)) = h
-  +qs = {Con{Nb.Part{Nt.Home.rt{}, rt}, ps} : Kn.Homes()}
+  +qs = {Con{Pt.Part{Nt.Home.rt{}, rt}, ps} : Kn.Homes()}
   +g = St.Homes.of(ps)
   +z = F.Fn(i, u, b)
   +known = {(o, (Kn.find.rest(i, rt, ps, o, new, find), fn)) : Kn.Known(qs, z)}
@@ -144,7 +145,7 @@ def runtime.number(+l: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +e: {Lk.Linked.runti
   %slots.is(l) : {List.get(&2, Nb.Slot, _, U32.to_nat(U32.from_nat(u))) == Some{Nb.Slot.fn{Nt.Home.rt{}, u, b}} : Maybe<&2, Nb.Slot>}
   runtime.at(Lk.Pages.depth(), l, Hs.deep(), g, rt, e, p, w, fits, u, b, fn)
 
-def number(h: Nt.Home, +rt: Ob.Obj, +ps: Kn.Homes(), +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +o: Ob.Obj, +u: Nat, +b: Ob.Body, there: {Nb.Parts.find(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : G.Obj()}, +fn: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}) ->
+def number(h: Nt.Home, +rt: Ob.Obj, +ps: Kn.Homes(), +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +o: Ob.Obj, +u: Nat, +b: Ob.Body, there: {Nb.Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : G.Obj()}, +fn: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}) ->
   {List.get(&2, Nb.Slot, Nb.Linked.slots(Nb.Parts.linked(rt, ps)), U32.to_nat(Nb.Num.fn(Nb.Parts.linked(rt, ps), h, u))) == Some{Nb.Slot.fn{h, u, b}} : Maybe<&2, Nb.Slot>}:
   match h:
     case Nt.Home.rt{}:
@@ -182,6 +183,6 @@ def Nb.a_function_is_at_its_number(rt, ps, new, fits, h, o, u, b, there, fn):
 
 # LAW: two functions with one number are one function
 def Nb.two_functions_have_two_numbers(rt, ps, new, fits, h, i, o, p, u, v, b, c, has_h, has_i, has_u, has_v, same):
-  +n = {new : {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}}
+  +n = {new : {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}}
   +f = {fits : {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}}
   one.slot(Nb.Linked.slots(Nb.Parts.linked(rt, ps)), Nb.Num.fn(Nb.Parts.linked(rt, ps), h, u), Nb.Num.fn(Nb.Parts.linked(rt, ps), i, v), h, i, u, v, b, c, number(h, rt, ps, n, f, o, u, b, has_h, has_u), number(i, rt, ps, n, f, p, v, c, has_i, has_v), same)

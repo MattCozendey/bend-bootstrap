@@ -31,6 +31,7 @@ import ./host_turn.bend as T
 # the proofs of the laws that are used here
 import ./all_laws.bend as Al
 import ./all_homes.bend as Ah
+import ../../../Targets/shared/parts.bend as Pt
 
 # A right program
 # ---------------
@@ -38,7 +39,7 @@ import ./all_homes.bend as Ah
 # the program l with the runtime rt and the homes g, whose tree of pages has the depth deep
 def Good(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg()) -> Data:
   K.P2({Lk.Linked.runtime(l) == rt : Ob.Obj}, K.P2(Hs.Deep(deep), K.P2(Sa.Paged(deep, g, l), K.P2(W.Fits(deep, l), K.P2({Lk.Linked.fits(l) == True{} : Bool},
-    K.P2({Nb.Parts.are_new(g, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, {Sa.Homes.of(g) == g : G.Reg()}))))))
+    K.P2({Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, {Sa.Homes.of(g) == g : G.Reg()}))))))
 
 def Chain(+deep: Nat, +l: Lk.Linked) -> Data:
   P.Chain(W.All(deep, l), 0n)
@@ -69,7 +70,7 @@ def g.fits(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), h: Good(deep, l,
   (_, (_, (_, (_, (a, _))))) = h
   a
 
-def g.new(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), h: Good(deep, l, rt, g)) -> {Nb.Parts.are_new(g, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}:
+def g.new(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), h: Good(deep, l, rt, g)) -> {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}:
   (_, (_, (_, (_, (_, (a, _)))))) = h
   a
 

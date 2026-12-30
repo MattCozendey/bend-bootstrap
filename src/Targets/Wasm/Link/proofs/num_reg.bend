@@ -14,6 +14,7 @@ import ./num_order.bend as O
 import ../../../shared/proofs/label_sorted.bend as S
 import ./num_func.bend as F
 import ../../../../Shared/proofs/order.bend as Ord
+import ../../../shared/parts.bend as Pt
 
 # Homes in their order
 # --------------------
@@ -26,7 +27,7 @@ def Obj() -> Data:
 
 def home(p: Nb.Part) -> Nt.Home:
   match p:
-    case Nb.Part{h, _}:
+    case Pt.Part{h, _}:
       h
 
 def cmp(a: Nb.Part, b: Nb.Part) -> Cmp:
@@ -45,11 +46,11 @@ def same(+a: Nb.Part, +b: Nb.Part, +c: Nb.Part, h: {cmp(a, b) == EQ{} : Cmp}) ->
 # ----------------------
 
 def Key(h: Nt.Home) -> Nb.Part:
-  Nb.Part{h, Ob.Obj.empty()}
+  Pt.Part{h, Ob.Obj.empty()}
 
 def Its(m: Maybe<&2, Nb.Part>) -> Obj():
   match m:
-    case Some{Nb.Part{_, o}}:
+    case Some{Pt.Part{_, o}}:
       Some{o}
     case None{}:
       None{}
@@ -68,7 +69,7 @@ def its.at(c: Cmp, -x: Maybe<&2, Nb.Part>, -m: Maybe<&2, Nb.Part>) -> {Its(S.At(
       {==}
 
 def Reg.set(g: Reg(), +h: Nt.Home, +q: Ob.Obj) -> Reg():
-  Lb.Sorted.set(~Nb.Part, ~cmp, g, Nb.Part{h, q})
+  Lb.Sorted.set(~Nb.Part, ~cmp, g, Pt.Part{h, q})
 
 def Reg.cut(g: Reg(), +h: Nt.Home) -> Reg():
   Lb.Sorted.cut(~Nb.Part, ~cmp, g, Key(h))
@@ -77,10 +78,10 @@ def Is(g: Reg()) -> Data:
   S.Is(~Nb.Part, ~cmp, g)
 
 def get.set(+g: Reg(), +h: Nt.Home, +q: Ob.Obj, +i: Nt.Home) -> {Get(Reg.set(g, h, q), i) == S.At(Ob.Obj, Lk.Home.cmp(i, h), Some{q}, Get(g, i)) : Obj()}:
-  Equal.trans(Obj(), Get(Reg.set(g, h, q), i), Its(S.At(Nb.Part, cmp(Key(i), Nb.Part{h, q}), Some{Nb.Part{h, q}}, Lb.Sorted.find(~Nb.Part, ~cmp, g, Key(i)))), S.At(Ob.Obj, Lk.Home.cmp(i, h), Some{q}, Get(g, i)),
-    Equal.cong(Maybe<&2, Nb.Part>, Obj(), m => Its(m), Lb.Sorted.find(~Nb.Part, ~cmp, Reg.set(g, h, q), Key(i)), S.At(Nb.Part, cmp(Key(i), Nb.Part{h, q}), Some{Nb.Part{h, q}}, Lb.Sorted.find(~Nb.Part, ~cmp, g, Key(i))),
-      S.set.find(~Nb.Part, ~cmp, ~flip, ~trans, ~same, g, Nb.Part{h, q}, Key(i))),
-    its.at(cmp(Key(i), Nb.Part{h, q}), Some{Nb.Part{h, q}}, Lb.Sorted.find(~Nb.Part, ~cmp, g, Key(i))))
+  Equal.trans(Obj(), Get(Reg.set(g, h, q), i), Its(S.At(Nb.Part, cmp(Key(i), Pt.Part{h, q}), Some{Pt.Part{h, q}}, Lb.Sorted.find(~Nb.Part, ~cmp, g, Key(i)))), S.At(Ob.Obj, Lk.Home.cmp(i, h), Some{q}, Get(g, i)),
+    Equal.cong(Maybe<&2, Nb.Part>, Obj(), m => Its(m), Lb.Sorted.find(~Nb.Part, ~cmp, Reg.set(g, h, q), Key(i)), S.At(Nb.Part, cmp(Key(i), Pt.Part{h, q}), Some{Pt.Part{h, q}}, Lb.Sorted.find(~Nb.Part, ~cmp, g, Key(i))),
+      S.set.find(~Nb.Part, ~cmp, ~flip, ~trans, ~same, g, Pt.Part{h, q}, Key(i))),
+    its.at(cmp(Key(i), Pt.Part{h, q}), Some{Pt.Part{h, q}}, Lb.Sorted.find(~Nb.Part, ~cmp, g, Key(i))))
 
 def get.cut(+g: Reg(), +h: Nt.Home, +i: Nt.Home, e: Is(g)) -> {Get(Reg.cut(g, h), i) == S.At(Ob.Obj, Lk.Home.cmp(i, h), None{}, Get(g, i)) : Obj()}:
   Equal.trans(Obj(), Get(Reg.cut(g, h), i), Its(S.At(Nb.Part, cmp(Key(i), Key(h)), None{}, Lb.Sorted.find(~Nb.Part, ~cmp, g, Key(i)))), S.At(Ob.Obj, Lk.Home.cmp(i, h), None{}, Get(g, i)),
@@ -110,7 +111,7 @@ def Reg.edits(es: List<&2, Lk.Edit>, g: Reg()) -> Reg():
 def put.is(p: Obj(), +g: Reg(), +h: Nt.Home, e: Is(g)) -> Is(Reg.put(g, h, p)):
   match p:
     case Some{+q}:
-      S.set.is(~Nb.Part, ~cmp, ~flip, ~same, g, Nb.Part{h, q}, e)
+      S.set.is(~Nb.Part, ~cmp, ~flip, ~same, g, Pt.Part{h, q}, e)
     case None{}:
       S.cut.is(~Nb.Part, ~cmp, ~trans, g, Key(h), e)
 

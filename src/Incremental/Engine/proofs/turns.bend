@@ -18,6 +18,7 @@ import ../impl.bend as En
 import ../spec.bend as Sp
 import ../../../Targets/shared/backend.bend as Be
 import ../core.bend as Co
+import ../../../Targets/shared/parts.bend as Pt
 
 def Users() -> Data:
   Nm.Trie<List<&2, List<&2, Word(8n)>>>
@@ -100,7 +101,7 @@ def Used(g: G.Reg(), +us: Users()) -> Data:
   match g:
     case Nil{}:
       Unit
-    case Con{Nb.Part{h, o}, rest}:
+    case Con{Pt.Part{h, o}, rest}:
       K.P2(Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(h), us), Used(rest, us))
 
 # each home names no hidden function of another one, or it is among os
@@ -108,7 +109,7 @@ def Odd(g: G.Reg(), +os: List<&2, Nt.Home>) -> Data:
   match g:
     case Nil{}:
       Unit
-    case Con{Nb.Part{+h, o}, rest}:
+    case Con{Pt.Part{+h, o}, rest}:
       K.P2({Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}, Odd(rest, os))
 
 # what the choice of the homes that go out rests on. The first turn sends all of them

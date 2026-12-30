@@ -23,6 +23,7 @@ import ../../Link/proofs/object.bend as Oj
 import ../../Link/proofs/num_known.bend as Nk
 import ../../../../Compiler/Build/proofs/kit.bend as K
 import ./walk_codes.bend as Cd
+import ../../../shared/parts.bend as Pt
 
 # Objects
 # -------
@@ -147,7 +148,7 @@ def Parts.sized(ps: List<&2, Nu.Part>) -> Data:
   match ps:
     case Nil{}:
       Unit
-    case Con{Nu.Part{_, o}, rest}:
+    case Con{Pt.Part{_, o}, rest}:
       K.P2(Bodies.sized(Lk.Obj.bodies(o)), Parts.sized(rest))
 
 def obj.or(m: Maybe<&2, Ob.Obj>, d: Ob.Obj) -> Ob.Obj:
@@ -169,7 +170,7 @@ def find.sized(ps: List<&2, Nu.Part>, +h: Nt.Home, +o: Ob.Obj, s: Parts.sized(ps
   match ps:
     case Nil{}:
       K.ff(Bodies.sized(Lk.Obj.bodies(o)), Equal.cong(Maybe<&2, Ob.Obj>, Bool, m => Maybe.is_some(&2, Ob.Obj, m), None{}, Some{o}, e))
-    case Con{Nu.Part{+i, +x}, +rest}:
+    case Con{Pt.Part{+i, +x}, +rest}:
       (a, b) = s
       find.if(Nu.Home.is_eq(h, i), x, Nu.Parts.find(rest, h), o, a, e, q => find.sized(rest, h, o, b, q))
 

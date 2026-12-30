@@ -87,6 +87,7 @@ import ../../../shared/walk.bend as Wk
 import ../../../shared/proofs/walk_book.bend as Swb
 import ../../../shared/proofs/walk_prog.bend as P
 import ../program.bend as Bup
+import ../../../shared/parts.bend as Pt2
 
 # A program
 # ---------
@@ -95,7 +96,7 @@ def edits.count(ps: List<&2, Nb.Part>, +n: Nat) -> {Lk.Edits.count(Nb.Parts.edit
   match ps:
     case Nil{}:
       Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n))
-    case Con{Nb.Part{_, +o}, +rest}:
+    case Con{Pt2.Part{_, +o}, +rest}:
       +c = Lk.Obj.count(o)
       %K.add.assoc(n, c, Sz.Count(rest)) : {Lk.Edits.count(Nb.Parts.edits(rest), Nat.sub(Nat.add(n, c), 0n)) == _ : Nat}
       %Equal.sym(Nat, Nat.sub(Nat.add(n, c), 0n), Nat.add(n, c), K.sub.zero(Nat.add(n, c))) : {Lk.Edits.count(Nb.Parts.edits(rest), _) == Nat.add(Nat.add(n, c), Sz.Count(rest)) : Nat}
@@ -111,7 +112,7 @@ def linked.count(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Lk.Linked.count(Nb.Par
   Equal.trans(Nat, Lk.Linked.count(Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), m, es, Lk.Pages.depth()))), Lk.Linked.count(m), Sz.Count(ps), Nw.step.count(Lk.Linked.empty(), m, es, Lk.Pages.depth()), edited.count(rt, ps))
 
 # the program of rt and ps fits (plain_fits.bend)
-def program(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Nat, +q: Nat, +w: Nat, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool},
+def program(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Nat, +q: Nat, +w: Nat, +new: {Nb.Parts.are_new(ps, [Pt2.Part{Nt.Home.rt{}, rt}]) == True{} : Bool},
   +lab: {Nat.is_le(Nat.mul(8n, Lb.Len(Slb.Labels.others(Lk.Linked.labels(Nb.Parts.linked(rt, ps))))), Nat.add(Nat.mul(8n, Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt))), Nat.add(56n, s))) == True{} : Bool},
   +f1: {Nat.is_le(Sz.Load(ps), Nat.mul(64n, s)) == True{} : Bool}, +f2: {Nat.is_le(Nat.mul(2n, Sz.Count(ps)), s) == True{} : Bool}, +f4: {Nat.is_le(Na.Names(ps), Nat.mul(2n, s)) == True{} : Bool}, +f5: It.Lows(ps), +f6: Na.Defs(ps), +fk: {Nat.is_le(Sz.Large(Sz.Load(ps)), Nat.add(q, q)) == True{} : Bool},
   +r1: {Nat.is_le(Lk.Obj.count(rt), 255n) == True{} : Bool}, +r2: {Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), 127n) == True{} : Bool}, +r3: Pt.Lows(rt), +fr: {Nat.is_le(So.Bodies.room(Oj.Obj.bs(rt)), q) == True{} : Bool}, +ew: {w == Pt.Heads() : Nat}, +hw: {N.fits(16n, w) == True{} : Bool}, +wq: {Nat.is_le(w, q) == True{} : Bool}, +hq: {Nat.is_le(5000n, q) == True{} : Bool}, +hv: {Nat.is_le(Pf.More(Fo.Few(Sz.Count(ps)), Sz.Count(ps)), Nat.mul(144n, q)) == True{} : Bool}, +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool}) ->

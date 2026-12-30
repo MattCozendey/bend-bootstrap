@@ -46,6 +46,7 @@ import ../../../shared/proofs/walk_book.bend as Swb
 import ../../../shared/proofs/walk_prog.bend as P
 import ../program.bend as Bup
 import ../../../../Compiler/Build/proofs/fun_names.bend as Fun
+import ../../../shared/parts.bend as Pt
 
 # The objects of the parts
 # ------------------------
@@ -55,13 +56,13 @@ def Objs(ps: List<&2, Fs.Part>) -> List<&2, Nu.Part>:
   Ls.Parts.objs(Ss.Parts.native(~Tune.limits(), ps))
 
 def part.same(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +kn: Bd.Known, +o: Ob.Obj, +ps: List<&2, Fs.Part>, e: {Swb.Def.obj(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, kn, s, m) == Some{o} : Maybe<&2, Ob.Obj>}) ->
-  {Objs(Bp.Part.con(~Tune.limits(), m, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, o}, Objs(ps)} : List<&2, Nu.Part>}:
+  {Objs(Bp.Part.con(~Tune.limits(), m, Nt.Home.def{s, k}, s, kn, ps)) == Con{Pt.Part{Nt.Home.def{s, k}, o}, Objs(ps)} : List<&2, Nu.Part>}:
   match m:
     case Some{+d}:
-      %Equal.sym(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(~Tune.limits(), Bp.Def.blocks(~Tune.limits(), kn, s, d))), Swb.obj.blocks(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, kn, s, d, o, e)) : {Objs(Bp.Part.con(~Tune.limits(), Some{d}, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, _}, Objs(ps)} : List<&2, Nu.Part>}
+      %Equal.sym(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(~Tune.limits(), Bp.Def.blocks(~Tune.limits(), kn, s, d))), Swb.obj.blocks(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, kn, s, d, o, e)) : {Objs(Bp.Part.con(~Tune.limits(), Some{d}, Nt.Home.def{s, k}, s, kn, ps)) == Con{Pt.Part{Nt.Home.def{s, k}, _}, Objs(ps)} : List<&2, Nu.Part>}
       {==}
     case None{}:
-      K1.none.some(Ob.Obj, {Objs(Bp.Part.con(~Tune.limits(), None{}, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, o}, Objs(ps)} : List<&2, Nu.Part>}, o, e)
+      K1.none.some(Ob.Obj, {Objs(Bp.Part.con(~Tune.limits(), None{}, Nt.Home.def{s, k}, s, kn, ps)) == Con{Pt.Part{Nt.Home.def{s, k}, o}, Objs(ps)} : List<&2, Nu.Part>}, o, e)
 
 # the parts of the homes are the parts that the walk links
 def parts.same(qs: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known, -ss: List<&2, Nt.Home>, h: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g))) ->

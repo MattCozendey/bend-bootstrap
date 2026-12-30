@@ -18,6 +18,7 @@ import ./turns.bend as Tn
 import ./laws.bend as La
 import ./turn_homes.bend as Th
 import ../../../Shared/proofs/order.bend as Ord
+import ../../../Targets/shared/parts.bend as Pt
 
 def Parts() -> Data:
   List<&2, Nb.Part>
@@ -39,28 +40,28 @@ def find.more(b: Bool, -o: Ob.Obj, -m: G.Obj(), e: {b == False{} : Bool}, h: {m 
   %Equal.sym(Bool, b, False{}, e) : {Nb.Parts.find.if(_, o, u => m) == None{} : G.Obj()}
   h
 
-def apart.more(ps: Parts(), +h: Nt.Home, +o: Ob.Obj, +qs: Parts(), l: S.All(Nb.Part, ps, y => {G.cmp(Nb.Part{h, o}, y) == LT{} : Cmp}), a: Apart(ps, qs)) -> Apart(ps, Con{Nb.Part{h, o}, qs}):
+def apart.more(ps: Parts(), +h: Nt.Home, +o: Ob.Obj, +qs: Parts(), l: S.All(Nb.Part, ps, y => {G.cmp(Pt.Part{h, o}, y) == LT{} : Cmp}), a: Apart(ps, qs)) -> Apart(ps, Con{Pt.Part{h, o}, qs}):
   match ps:
     case Nil{}:
       Unit{}
     case Con{+y, +rest}:
       (ly, lr) = l
       (ay, ar) = a
-      (find.more(Nb.Home.is_eq(G.home(y), h), o, Nb.Parts.find(qs, G.home(y)), over(Nb.Part{h, o}, y, ly), ay), apart.more(rest, h, o, qs, lr, ar))
+      (find.more(Nb.Home.is_eq(G.home(y), h), o, Nb.Parts.find(qs, G.home(y)), over(Pt.Part{h, o}, y, ly), ay), apart.more(rest, h, o, qs, lr, ar))
 
 # FACT: homes in their order are new, when none of them is among qs
 def new(ps: Parts(), +qs: Parts(), i: G.Is(ps), a: Apart(ps, qs)) -> {Nb.Parts.are_new(ps, qs) == True{} : Bool}:
   match ps:
     case Nil{}:
       {==}
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       (+lo, +ir) = i
       (ah, ar) = a
-      %Equal.sym(G.Obj(), Nb.Parts.find(qs, h), None{}, ah) : {Bool.and(Bool.not(Maybe.is_some(&2, Ob.Obj, _)), Nb.Parts.are_new(rest, Con{Nb.Part{h, o}, qs})) == True{} : Bool}
-      new(rest, Con{Nb.Part{h, o}, qs}, ir, apart.more(rest, h, o, qs, S.lows(~Nb.Part, ~G.cmp, ~G.trans, rest, Nb.Part{h, o}, lo, ir), ar))
+      %Equal.sym(G.Obj(), Nb.Parts.find(qs, h), None{}, ah) : {Bool.and(Bool.not(Maybe.is_some(&2, Ob.Obj, _)), Nb.Parts.are_new(rest, Con{Pt.Part{h, o}, qs})) == True{} : Bool}
+      new(rest, Con{Pt.Part{h, o}, qs}, ir, apart.more(rest, h, o, qs, S.lows(~Nb.Part, ~G.cmp, ~G.trans, rest, Pt.Part{h, o}, lo, ir), ar))
 
 # a side of a def is not the runtime
-def apart.rt(ps: Parts(), +o: Ob.Obj, d: Ag.Homed(ps)) -> Apart(ps, [Nb.Part{Nt.Home.rt{}, o}]):
+def apart.rt(ps: Parts(), +o: Ob.Obj, d: Ag.Homed(ps)) -> Apart(ps, [Pt.Part{Nt.Home.rt{}, o}]):
   match ps:
     case Nil{}:
       Unit{}
@@ -71,7 +72,7 @@ def apart.rt(ps: Parts(), +o: Ob.Obj, d: Ag.Homed(ps)) -> Apart(ps, [Nb.Part{Nt.
 # LAW
 def La.the_turns_new(t, ts, comes):
   +c = {comes : La.Comes(t, ts)}
-  new(Tn.Turns.homes(Con{t, ts}), [Nb.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}], Th.turns.is(Con{t, ts}),
+  new(Tn.Turns.homes(Con{t, ts}), [Pt.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}], Th.turns.is(Con{t, ts}),
     apart.rt(Tn.Turns.homes(Con{t, ts}), Tn.Turn.runtime(t), Th.next.homed(t, ts, Th.comes.fair(t, ts, c), Th.turns.homed(ts, Th.comes.right(t, ts, c)))))
 
 # From nothing
@@ -132,10 +133,10 @@ def edits.end(qs: Parts(), +ps: Parts(), i: G.Is(qs), u: Under(ps, qs)) -> {G.Re
   match qs:
     case Nil{}:
       Equal.sym(Parts(), List.append(&2, Nb.Part, ps, Nil{}), ps, append.nil(ps))
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       (+lo, +ir) = i
       (uh, ur) = u
-      +y = {Nb.Part{h, o} : Nb.Part}
+      +y = {Pt.Part{h, o} : Nb.Part}
       %append.more(ps, y, rest) : {G.Reg.edits(Nb.Parts.edits(rest), G.Reg.set(ps, h, o)) == _ : Parts()}
       %Equal.sym(Parts(), Lb.Sorted.set(~Nb.Part, ~G.cmp, ps, y), List.append(&2, Nb.Part, ps, [y]), set.end(ps, y, uh)) :
         {G.Reg.edits(Nb.Parts.edits(rest), _) == List.append(&2, Nb.Part, List.append(&2, Nb.Part, ps, [y]), rest) : Parts()}

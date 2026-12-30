@@ -33,6 +33,7 @@ import ../../../Targets/shared/walk.bend as Wk
 import ../../../Compiler/Native/proofs/same.bend as Same
 import ../../../Targets/shared/proofs/walk_ends.bend as We
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/shared/parts.bend as Pt
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -424,7 +425,7 @@ def reached(gs: G.Reg(), +c: H.Cx, +g: H.Given(c), h: S.All(Nb.Part, gs, x => S.
   match gs:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       (a, b) = h
       +x = {one(c, g, i, o, Po.get.has(Prog(c), i, o, a)) : One(c, i, o)}
       (one.made(c, i, o, x), (one.seen(c, i, o, x), (one.held(c, i, o, x), (there(Ob.Obj.homes(o, Nil{}), c, g, one.there(c, i, o, x)), reached(rest, c, g, b)))))
@@ -433,7 +434,7 @@ def stay(gs: G.Reg(), +c: H.Cx, +g: H.Given(c), +l: Lk.Linked, +k: Nat, +os: Lis
   match gs:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       (a, b) = h
       +x = {one(c, g, i, o, Po.get.has(Prog(c), i, o, a)) : One(c, i, o)}
       ((one.seen(c, i, o, x), (one.held(c, i, o, x), (one.object(c, i, o, x), one.there(c, i, o, x)))), stay(rest, c, g, l, k, os, b))
@@ -502,7 +503,7 @@ def odd.new(es: Edits(), +r: List<&2, Nt.Home>, +i: Nt.Home, -h: Nt.Home, -a: G.
     case Con{Lk.Edit{+j, +x, None{}}, +rest}:
       odd.none(Cmp.is_eq(Lk.Home.cmp(i, j)), j, x, rest, r, i, h, a, o, e, y => odd.new(rest, r, i, h, a, o, y))
 
-def odd.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +os: List<&2, Nt.Home>, ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => m)) == Some{o} : G.Obj()}, a: T(Bool.or(Lk.Home.keeps(i, q), En.Homes.are_in(os, i))),
+def odd.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +os: List<&2, Nt.Home>, ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : G.Obj()}, a: T(Bool.or(Lk.Home.keeps(i, q), En.Homes.are_in(os, i))),
   more: ({G.Its(m) == Some{o} : G.Obj()} -> T(Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h))))) -> T(Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h))):
   match c:
     case LT{}:
@@ -518,7 +519,7 @@ def odd.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : G
   match gs:
     case Nil{}:
       K.none.some(Ob.Obj, T(Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h))), o, e)
-    case Con{Nb.Part{+i, +q}, +rest}:
+    case Con{Pt.Part{+i, +q}, +rest}:
       (a, b) = d
       odd.if(Lk.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), os, {==}, e, a, x => odd.at(rest, h, o, x, os, b))
 
@@ -536,7 +537,7 @@ def odd(gs: G.Reg(), +c: H.Cx, +g: H.Given(c), h: S.All(Nb.Part, gs, x => S.Has(
   match gs:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       (a, b) = h
       (odd.of(Bool.and(En.Homes.are_in(H.Us(c), i), Has(c, i)), c, g, i, o, {==}, one.seen(c, i, o, one(c, g, i, o, Po.get.has(Prog(c), i, o, a))), edited(H.Us(c), c, Nil{}, i)), odd(rest, c, g, b))
 

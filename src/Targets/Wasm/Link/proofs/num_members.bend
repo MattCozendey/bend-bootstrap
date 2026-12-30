@@ -33,6 +33,7 @@ import ./num_made.bend as Mk
 import ./num_step.bend as Sp
 import ./num_first.bend as Fi
 import ./num_new.bend as Ne
+import ../../../shared/parts.bend as Pt
 
 # The number of a function in a program
 # -------------------------------------
@@ -462,7 +463,7 @@ def as.maybe(-a: G.Obj(), -b: G.Obj(), h: {a == b : G.Obj()}) -> {a == b : Maybe
   h
 
 # FACT: each home has its object in the program of the homes ps
-def member.obj(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: {E.Def.is(h) == True{} : Bool}) ->
+def member.obj(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: {E.Def.is(h) == True{} : Bool}) ->
   {Lk.Member.obj(Hm.Homes.get(Lk.Member, h, Lk.Linked.members(Nb.Parts.linked(rt, ps)))) == Nb.Parts.find(ps, h) : Maybe<&2, Ob.Obj>}:
   as.maybe(Lk.Member.obj(Hm.Homes.get(Lk.Member, h, Lk.Linked.members(Nb.Parts.linked(rt, ps)))), Nb.Parts.find(ps, h), member.got(rt, ps, h, new, fits, d))
 

@@ -29,6 +29,7 @@ import ./plain_form.bend as Pf
 import ./plain_sum.bend as Ps
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../Flat/proofs/plain.bend as Pla
+import ../../../shared/parts.bend as Pt
 
 # Halves
 # ------
@@ -147,14 +148,14 @@ def Load(ps: List<&2, Nb.Part>) -> Nat:
   match ps:
     case Nil{}:
       0n
-    case Con{Nb.Part{_, o}, rest}:
+    case Con{Pt.Part{_, o}, rest}:
       Nat.add(Pla.Obj.load(o), Load(rest))
 
 def Count(ps: List<&2, Nb.Part>) -> Nat:
   match ps:
     case Nil{}:
       0n
-    case Con{Nb.Part{_, o}, rest}:
+    case Con{Pt.Part{_, o}, rest}:
       Nat.add(Lk.Obj.count(o), Count(rest))
 
 def fns.room(bs: Bs(), +h: Nt.Home, +u: Nat) -> {Ps.Fs(~Room, F.Fns.of(bs, h, u, Nil{})) == So.Bodies.room(bs) : Nat}:
@@ -177,7 +178,7 @@ def parts(ps: List<&2, Nb.Part>) -> {Nat.is_le(Nat.add(Nat.mul(4n, Ps.Homes(~Roo
   match ps:
     case Nil{}:
       {==}
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       +x = So.Bodies.room(Oj.Obj.bs(o))
       +r = Ps.Homes(~Room, rest)
       +c = Lk.Obj.count(o)

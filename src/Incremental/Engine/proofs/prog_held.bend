@@ -40,6 +40,7 @@ import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Compiler/Native/proofs/same.bend as Same
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/shared/parts.bend as Pt
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -195,7 +196,7 @@ def looked.fine(+c: Cx, g: Given(c)) -> T(En.Homes.are_fine(Us(c), Hs(c), Was(c)
 # A home of the last program
 # --------------------------
 
-def stay.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => m)) == Some{o} : G.Obj()},
+def stay.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : G.Obj()},
   a: La.Stays(i, q, la, st), more: ({G.Its(m) == Some{o} : G.Obj()} -> La.Stays(h, o, la, st))) -> La.Stays(h, o, la, st):
   match c:
     case LT{}:
@@ -211,7 +212,7 @@ def stay.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : 
   match gs:
     case Nil{}:
       K.none.some(Ob.Obj, La.Stays(h, o, la, st), o, e)
-    case Con{Nb.Part{+i, +q}, +rest}:
+    case Con{Pt.Part{+i, +q}, +rest}:
       (a, b) = s
       stay.if(Lk.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), la, st, {==}, e, a, x => stay.at(rest, h, o, x, la, st, b))
 

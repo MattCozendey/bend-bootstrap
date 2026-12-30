@@ -29,6 +29,7 @@ import ./num_pages.bend as Pg
 import ./num_many.bend as Mn
 import ./num_known.bend as Kn
 import ./num_whole.bend as W
+import ../../../shared/parts.bend as Pt
 
 # One slot
 # --------
@@ -228,9 +229,9 @@ def found.there(+w: Maybe<&2, U32>, +c: Nat, +n: Nat, +t: Nat, +ns: L.Ns(), +z: 
       t
 
 # each function of the parts is one of the homes
-def all.known(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: Kn.Homes(), +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, e: {Lk.Linked.runtime(l) == rt : Ob.Obj}, h: St.Paged(deep, St.Homes.of(ps), l)) -> Kn.Parts.All(W.All(deep, l), f => Kn.Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f)):
+def all.known(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: Kn.Homes(), +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, e: {Lk.Linked.runtime(l) == rt : Ob.Obj}, h: St.Paged(deep, St.Homes.of(ps), l)) -> Kn.Parts.All(W.All(deep, l), f => Kn.Known(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, f)):
   (_, (good, (sound, _))) = h
-  +qs = {Con{Nb.Part{Nt.Home.rt{}, rt}, ps} : Kn.Homes()}
+  +qs = {Con{Pt.Part{Nt.Home.rt{}, rt}, ps} : Kn.Homes()}
   +t = {Kn.tree.all(deep, Lk.Linked.pages(l), U32.to_nat(Lk.Linked.width(l)), 0n, 0n, Lk.Linked.layout(l), deep, Lk.Linked.width(l), rt, ps, new, good, sound) : Kn.Tree.All(deep, Lk.Linked.pages(l), f => Kn.Known(qs, f))}
   (Kn.first.all(l, rt, ps, e), Kn.parts.all(deep, Lk.Linked.pages(l), 0, Lk.Linked.layout(l), [Lk.Linked.over(l)], f => Kn.Known(qs, f), t,
     (Kn.slots.all(Lk.Pages.over(Lk.Linked.pages(l), Nil{}), Nil{}, f => Kn.Known(qs, f), Kn.over.all(deep, Lk.Linked.pages(l), Nil{}, f => Kn.Known(qs, f), t, Unit{}), Unit{}), Unit{})))

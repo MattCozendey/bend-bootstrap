@@ -55,6 +55,7 @@ import ./plain_walk.bend as Wa
 import ./plain_items.bend as It
 import ../../Flat/proofs/few_names.bend as Few
 import ../../Flat/proofs/whole_plain.bend as Who
+import ../../../shared/parts.bend as Pt
 
 # All long label names of a book
 # ------------------------------
@@ -331,7 +332,7 @@ def Parts.keys(ps: List<&2, Nb.Part>, +ys: Fn.Keys()) -> Data:
   match ps:
     case Nil{}:
       Unit
-    case Con{Nb.Part{_, o}, rest}:
+    case Con{Pt.Part{_, o}, rest}:
       K.P2(Fk.Keys(Lk.Obj.labels(o), ys), Parts.keys(rest, ys))
 
 def items.keys(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: It.All(ds, qs), hr: Parts.keys(r, Fk.Pre(Longs(ds)))) -> Parts.keys(Wb.Items.parts(qs, r), Fk.Pre(Longs(ds))):
@@ -340,7 +341,7 @@ def items.keys(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: It.
       hr
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
-      items.keys(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, Ws.Seen.obj(Ob.Obj, v)}, r}, a, (item.keys(Gh.bod(El.Book.get(ds, k)), ds, s, k, Ws.Seen.obj(Ob.Obj, v), {==}, x), hr))
+      items.keys(rest, ds, Con{Pt.Part{Nt.Home.def{s, k}, Ws.Seen.obj(Ob.Obj, v)}, r}, a, (item.keys(Gh.bod(El.Book.get(ds, k)), ds, s, k, Ws.Seen.obj(Ob.Obj, v), {==}, x), hr))
 
 # Membership bridge
 # -----------------
@@ -414,7 +415,7 @@ def parts.within(ps: List<&2, Nb.Part>, +r: La.Ops(), +pre: La.Names(), +ys: Fn.
   match ps:
     case Nil{}:
       hr
-    case Con{Nb.Part{_, +o}, +rest}:
+    case Con{Pt.Part{_, +o}, +rest}:
       (ho, hrest) = h
       parts.within(rest, La.More(Ob.Place, Lk.Obj.labels(o), r), pre, ys, hrest, within.more(Lk.Obj.labels(o), r, pre, ys, ho, hr))
 

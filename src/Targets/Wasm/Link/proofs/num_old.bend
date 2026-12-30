@@ -25,6 +25,7 @@ import ./num_moving.bend as V
 import ./num_state.bend as St
 import ./num_pages.bend as P
 import ../../../../Shared/tree.bend as Tr
+import ../../../shared/parts.bend as Pt
 
 def Got() -> Data:
   Maybe<&2, Lk.Member>
@@ -141,7 +142,7 @@ def Small(+g: G.Reg()) -> Data:
   {N.fits(27n, St.Count(g)) == True{} : Bool}
 
 def count.if(c: Cmp, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, ih: {Nat.is_le(Lk.Maybe.count(G.Get(rest, h)), St.Count(rest)) == True{} : Bool}) ->
-  {Nat.is_le(Lk.Maybe.count(G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h))))), Nat.add(Lk.Obj.count(o), St.Count(rest))) == True{} : Bool}:
+  {Nat.is_le(Lk.Maybe.count(G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, o}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h))))), Nat.add(Lk.Obj.count(o), St.Count(rest))) == True{} : Bool}:
   match c:
     case LT{}:
       K.le.of_zero(Nat.add(Lk.Obj.count(o), St.Count(rest)))
@@ -155,7 +156,7 @@ def count.le(g: G.Reg(), +h: Nt.Home) -> {Nat.is_le(Lk.Maybe.count(G.Get(g, h)),
   match g:
     case Nil{}:
       {==}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       count.if(Lk.Home.cmp(h, i), i, o, rest, h, count.le(rest, h))
 
 def fns.fine(bs: List<&2, Ob.Body>, +h: Nt.Home, +n: Nat, +r: F.Fns(), +hb: {N.fits(32n, Nat.add(n, List.length(&2, Ob.Body, bs))) == True{} : Bool}, hr: Fine(r)) -> Fine(F.Fns.of(bs, h, n, r)):

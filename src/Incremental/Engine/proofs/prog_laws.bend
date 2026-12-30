@@ -36,6 +36,7 @@ import ./prog_walk.bend as W
 import ../../../Shared/proofs/bools.bend as Boo
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
+import ../../../Targets/shared/parts.bend as Pt
 
 # What the engine is asked for
 # ----------------------------
@@ -136,7 +137,7 @@ def had.all(gs: G.Reg(), +qs: List<&2, H.Item<Ob.Obj>>, +st: En.Engine, +i: Its(
   match gs:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       (a, b) = x
       (had.one(H.Items.find(Ob.Obj, qs, h), h, o, qs, st, i, {==}, Equal.trans(G.Obj(), Wk.Seen.obj(Ob.Obj, H.Items.find(Ob.Obj, qs, h)), G.Get(I.Reg(qs), h), Some{o}, Equal.sym(G.Obj(), G.Get(I.Reg(qs), h), Wk.Seen.obj(Ob.Obj, H.Items.find(Ob.Obj, qs, h)), I.get(qs, h)), a)),
         had.all(rest, qs, st, i, b))

@@ -27,6 +27,7 @@ import ./num_slots.bend as L
 import ./num_parts.bend as P
 import ./num_module.bend as M
 import ./num_whole.bend as W
+import ../../../shared/parts.bend as Pt
 
 # The program of rt and ps is a variable l here, with the equality that says what it is:
 # else the checker goes through its tree of pages when it compares two types
@@ -38,7 +39,7 @@ import ./num_whole.bend as W
 def Right(ss: L.Ss(), rt: Ob.Obj, ps: List<&2, Nb.Part>, +l: Lk.Linked) -> Data:
   C.Slots.All(ss, f => L.Rows(rt, ps, l, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), f))
 
-def slots.right(ss: L.Ss(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +e: {Nb.Parts.linked(rt, ps) == l : Lk.Linked}, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, o: L.Owned(ss)) -> Right(ss, rt, ps, l):
+def slots.right(ss: L.Ss(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +e: {Nb.Parts.linked(rt, ps) == l : Lk.Linked}, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, o: L.Owned(ss)) -> Right(ss, rt, ps, l):
   match ss:
     case Nil{}:
       Unit{}
@@ -49,7 +50,7 @@ def slots.right(ss: L.Ss(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, 
       (a, b) = o
       ((%e : L.Rows(rt, ps, _, Lk.Homes.rows(Lk.Linked.members(_), _), Lk.Linked.rows(Lk.Linked.runtime(_), _), f); Rw.rows(rt, ps, f, new, fits, a)), slots.right(rest, rt, ps, l, e, new, fits, b))
 
-def parts.right(qs: P.Ps(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +e: {Nb.Parts.linked(rt, ps) == l : Lk.Linked}, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, o: P.Owned(qs)) -> P.Each(qs, ss => Right(ss, rt, ps, l)):
+def parts.right(qs: P.Ps(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +e: {Nb.Parts.linked(rt, ps) == l : Lk.Linked}, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, o: P.Owned(qs)) -> P.Each(qs, ss => Right(ss, rt, ps, l)):
   match qs:
     case Nil{}:
       Unit{}
@@ -84,7 +85,7 @@ def alloc.is(+l: Lk.Linked, +rt: Ob.Obj, run: {Lk.Linked.runtime(l) == rt : Ob.O
 def byte.list(-a: B.Bs(), -b: B.Bs(), h: {a == b : B.Bs()}) -> {a == b : List<&2, Word(8n)>}:
   h
 
-def bytes(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +e: {Nb.Parts.linked(rt, qs) == l : Lk.Linked}, +new: {Nb.Parts.are_new(qs, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, qs)) == True{} : Bool},
+def bytes(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +e: {Nb.Parts.linked(rt, qs) == l : Lk.Linked}, +new: {Nb.Parts.are_new(qs, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, qs)) == True{} : Bool},
   +run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, +pa: {Lk.Linked.parts(l) == W.All(deep, l) : P.Ps()}, +c: P.Chain(W.All(deep, l), 0n), oo: K.P2(P.Owned(W.All(deep, l)), K.P2(P.Owned(W.All(deep, l)), P.Owned(W.All(deep, l)))),
   +hs: {P.Core(Lk.Total.sum(Lk.Linked.total(l))) == P.Sizes(W.Ns(deep, l), P.Total(W.All(deep, l)), 0n) : Lk.Sum}, +hn: {Lk.Linked.size(l) == P.Total(W.All(deep, l)) : Nat}, +hk: {Lk.Linked.funcs(l) == P.Fill(W.All(deep, l)) : Nat},
   +hz: {M.Names(Lk.Linked.total(l)) == B.Size(Nb.Slots.named(W.Ns(deep, l), l)) : Nat}) -> {Lk.Linked.bytes(l) == Nb.Slots.module(Nb.Linked.slots(l), rt, qs, l) : List<&2, Word(8n)>}:
@@ -117,10 +118,10 @@ def linked.tail(+l: Lk.Linked) -> {Lk.Linked.tail(l) == W.Tail(Lk.Pages.depth(),
   {==}
 
 # what the linker says of the program
-def facts(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}) -> W.Facts(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps)):
+def facts(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}) -> W.Facts(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps)):
   W.facts(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps), G.edits.is(Nb.Parts.edits(ps), Nil{}, Unit{}), Hs.deep(), W.few(Nb.Parts.linked(rt, ps), fits), linked.tail(Nb.Parts.linked(rt, ps)), Nw.paged(rt, ps, new, fits))
 
-def module.of(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, e: {Nb.Parts.linked(rt, ps) == l : Lk.Linked}, new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool},
+def module.of(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, e: {Nb.Parts.linked(rt, ps) == l : Lk.Linked}, new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool},
   run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, pa: {Lk.Linked.parts(l) == W.All(deep, l) : P.Ps()}, h: W.Facts(deep, g, l)) -> {Lk.Linked.bytes(l) == Nb.Slots.module(Nb.Linked.slots(l), rt, ps, l) : List<&2, Word(8n)>}:
   (c, h1) = h
   (o, h2) = h1

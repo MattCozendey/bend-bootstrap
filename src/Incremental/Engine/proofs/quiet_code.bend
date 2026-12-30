@@ -45,6 +45,7 @@ import ./quiet_place.bend as P
 import ../../../Compiler/Native/proofs/same.bend as Same
 import ../core.bend as Co
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/shared/parts.bend as Pt
 
 def Name() -> Data: List<&2, Word(8n)>
 def Yes(b: Bool) -> Data: {b == True{} : Bool}
@@ -151,7 +152,7 @@ def g.obj(-deep: Nat, -t: Tn.Turn, -u: Tn.Turn, -ts: Tn.Turns(), -s: Nt.Side, -k
   a
 
 def reg.if(-P: Nt.Home -> Ob.Obj -> Data, c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), ec: {Lk.Home.cmp(h, i) == c : Cmp},
-  e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()},
+  e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()},
   w: P(i, q), ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> P(h, o)) -> P(h, o):
   match c:
     case LT{}: K.none.some(Ob.Obj, P(h, o), o, e)
@@ -164,14 +165,14 @@ def reg.if(-P: Nt.Home -> Ob.Obj -> Data, c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: 
 def used.at(g: G.Reg(), +us: Tn.Users(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Used(g, us), e: {G.Get(g, h) == Some{o} : G.Obj()}) -> Tn.Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(h), us):
   match g:
     case Nil{}: K.none.some(Ob.Obj, Tn.Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(h), us), o, e)
-    case Con{Nb.Part{+i, +q}, +rest}:
+    case Con{Pt.Part{+i, +q}, +rest}:
       (a, b) = w
       reg.if(i0 => q0 => Tn.Uses(Ob.Obj.homes(q0, Nil{}), Be.Home.name(i0), us), Lk.Home.cmp(h, i), h, i, q, o, rest, {==}, e, a, x => used.at(rest, us, h, o, b, x))
 
 def odd.at(g: G.Reg(), +os: Q.Homes(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Odd(g, os), e: {G.Get(g, h) == Some{o} : G.Obj()}) -> {Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}:
   match g:
     case Nil{}: K.none.some(Ob.Obj, {Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}, o, e)
-    case Con{Nb.Part{+i, +q}, +rest}:
+    case Con{Pt.Part{+i, +q}, +rest}:
       (a, b) = w
       reg.if(i0 => q0 => {Bool.or(Lk.Home.keeps(i0, q0), En.Homes.are_in(os, i0)) == True{} : Bool}, Lk.Home.cmp(h, i), h, i, q, o, rest, {==}, e, a, x => odd.at(rest, os, h, o, b, x))
 
@@ -300,7 +301,7 @@ def number.by(+a: Lb.Labels, +b: Lb.Labels, +h: U32, +k: Name(), e: {Lb.Labels.a
 def ops.number(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), +h: U32, +k: Name()) -> {Lb.Label.number(h, k, Lk.Linked.labels(Tn.Turns.linked(Con{t, ts}))) == Lb.Label.number(h, k, L.Run(Ops(t, ts))) : U32}:
   number.by(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts})), L.Run(Ops(t, ts)), h, k, ops.at(t, ts, c, Lb.Label.cell(h)), ops.others(t, ts, c))
 
-def users.if(c: Cmp, +k: Name(), +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()},
+def users.if(c: Cmp, +k: Name(), +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()},
   +n: Yes(Nat.is_lt(0n, Al.Uses(o, k))), ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Yes(Nat.is_lt(0n, Al.Users(rest, k)))) -> Yes(Nat.is_lt(0n, Nat.add(Al.Uses(q, k), Al.Users(rest, k)))):
   match c:
     case LT{}: K.none.some(Ob.Obj, Yes(Nat.is_lt(0n, Nat.add(Al.Uses(q, k), Al.Users(rest, k)))), o, e)
@@ -310,7 +311,7 @@ def users.if(c: Cmp, +k: Name(), +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Ob
 def users.at(g: G.Reg(), +k: Name(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(g, h) == Some{o} : G.Obj()}, +n: Yes(Nat.is_lt(0n, Al.Uses(o, k)))) -> Yes(Nat.is_lt(0n, Al.Users(g, k))):
   match g:
     case Nil{}: K.none.some(Ob.Obj, Yes(Nat.is_lt(0n, 0n)), o, e)
-    case Con{Nb.Part{+i, +q}, +rest}: users.if(Lk.Home.cmp(h, i), k, h, i, q, o, rest, e, n, x => users.at(rest, k, h, o, x, n))
+    case Con{Pt.Part{+i, +q}, +rest}: users.if(Lk.Home.cmp(h, i), k, h, i, q, o, rest, e, n, x => users.at(rest, k, h, o, x, n))
 
 def used.of(n: Nat, +os: L.Ops(), +k: Name(), e: {L.Look(Lb.Labels.at(L.Run(os), L.Cell(k)), k) == L.Seen(k, n) : Maybe<&2, Lb.Use>}, h: Yes(Nat.is_lt(0n, n))) -> Ql.Used(os, k):
   match n:

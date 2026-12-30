@@ -16,6 +16,7 @@ import ./num_func.bend as F
 import ./num_reg.bend as G
 import ./num_edit.bend as E
 import ./num_tree.bend as R
+import ../../../shared/parts.bend as Pt
 
 # Homes
 # -----
@@ -29,7 +30,7 @@ def Count(g: G.Reg()) -> Nat:
   match g:
     case Nil{}:
       0n
-    case Con{Nb.Part{_, o}, rest}:
+    case Con{Pt.Part{_, o}, rest}:
       Nat.add(Lk.Obj.count(o), Count(rest))
 
 # the function u of the home h
@@ -61,7 +62,7 @@ def Whole(gs: G.Reg(), +deep: Nat, +b: U32, +t: Lk.Pages) -> Data:
   match gs:
     case Nil{}:
       Unit
-    case Con{Nb.Part{+h, o}, +rest}:
+    case Con{Pt.Part{+h, o}, +rest}:
       K.P2(S.All(Lk.Func, Lk.Maybe.funcs(h, Some{o}, Nil{}), f => S.Has(~Lk.Func, ~Lk.Func.cmp, R.Fs(deep, t, Page.of(deep, b, f)), f)), Whole(rest, deep, b, t))
 
 # the pages of the program l are those of the homes g

@@ -22,12 +22,13 @@ import ./sets.bend as St
 import ./ops.bend as Op
 import ./turns.bend as Tn
 import ./laws.bend as La
-# the proofs of the laws that are used here
 import ./prog_one.bend as Po
 import ./turn_plain.bend as Pl
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/shared/parts.bend as Pt
+# the proofs of the laws that are used here
 
 # The engine after a compile
 # --------------------------
@@ -67,7 +68,7 @@ def stay.after(g: G.Reg(), +lb: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, +la:
   match g:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       (x, y) = s
       (stays.after(i, o, lb, st, la, x), stay.after(rest, lb, st, la, y))
 
@@ -172,7 +173,7 @@ def had.of(g: G.Reg(), +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, +e: {En.
   match g:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       (a, b) = s
       (_, c) = a
       (_, d) = c

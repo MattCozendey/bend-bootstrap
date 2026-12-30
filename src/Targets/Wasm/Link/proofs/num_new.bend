@@ -21,6 +21,7 @@ import ./num_state.bend as St
 import ./num_made.bend as Mk
 import ./num_step.bend as Sp
 import ./num_first.bend as Fi
+import ../../../shared/parts.bend as Pt
 
 def Parts() -> Data:
   List<&2, Nb.Part>
@@ -39,15 +40,15 @@ def among.more(b: Bool, -o: Ob.Obj, -m: G.Obj(), h: {Maybe.is_some(&2, Ob.Obj, m
     case False{}:
       h
 
-def among.first(+h: Nt.Home, +o: Ob.Obj, +qs: Parts()) -> Among(Con{Nb.Part{h, o}, qs}, h):
+def among.first(+h: Nt.Home, +o: Ob.Obj, +qs: Parts()) -> Among(Con{Pt.Part{h, o}, qs}, h):
   %Equal.sym(Cmp, Lk.Home.cmp(h, h), EQ{}, O.home.refl(h)) : {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find.if(Cmp.is_eq(_), o, u => Nb.Parts.find(qs, h))) == True{} : Bool}
   {==}
 
-def new.head(+h: Nt.Home, +o: Ob.Obj, +rest: Parts(), +qs: Parts(), n: New(Con{Nb.Part{h, o}, rest}, qs)) -> {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)) == False{} : Bool}:
-  K.not.t(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), K.and.l(Bool.not(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h))), Nb.Parts.are_new(rest, Con{Nb.Part{h, o}, qs}), n))
+def new.head(+h: Nt.Home, +o: Ob.Obj, +rest: Parts(), +qs: Parts(), n: New(Con{Pt.Part{h, o}, rest}, qs)) -> {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)) == False{} : Bool}:
+  K.not.t(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), K.and.l(Bool.not(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h))), Nb.Parts.are_new(rest, Con{Pt.Part{h, o}, qs}), n))
 
-def new.rest(+h: Nt.Home, +o: Ob.Obj, +rest: Parts(), +qs: Parts(), n: New(Con{Nb.Part{h, o}, rest}, qs)) -> New(rest, Con{Nb.Part{h, o}, qs}):
-  K.and.r(Bool.not(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h))), Nb.Parts.are_new(rest, Con{Nb.Part{h, o}, qs}), n)
+def new.rest(+h: Nt.Home, +o: Ob.Obj, +rest: Parts(), +qs: Parts(), n: New(Con{Pt.Part{h, o}, rest}, qs)) -> New(rest, Con{Pt.Part{h, o}, qs}):
+  K.and.r(Bool.not(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h))), Nb.Parts.are_new(rest, Con{Pt.Part{h, o}, qs}), n)
 
 # a home that is new is not h, which is there already
 def apart(b: Bool, +h: Nt.Home, +i: Nt.Home, +qs: Parts(), eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}, a: Among(qs, h), n: {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, i)) == False{} : Bool}) -> {b == False{} : Bool}:
@@ -63,19 +64,19 @@ def once(ps: Parts(), +qs: Parts(), +h: Nt.Home, +a: Among(qs, h), +n: New(ps, q
   match ps:
     case Nil{}:
       {==}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       %Equal.sym(Bool, Cmp.is_eq(Lk.Home.cmp(h, i)), False{}, apart(Cmp.is_eq(Lk.Home.cmp(h, i)), h, i, qs, {==}, a, new.head(i, o, rest, qs, n))) :
         {E.Edited.if(_, Lk.Edit{i, None{}, Some{o}}, E.Edited(Nb.Parts.edits(rest), h)) == None{} : E.Edit()}
-      once(rest, Con{Nb.Part{i, o}, qs}, h, among.more(Nb.Home.is_eq(h, i), o, Nb.Parts.find(qs, h), a), new.rest(i, o, rest, qs, n))
+      once(rest, Con{Pt.Part{i, o}, qs}, h, among.more(Nb.Home.is_eq(h, i), o, Nb.Parts.find(qs, h), a), new.rest(i, o, rest, qs, n))
 
 def gone(ps: Parts(), +qs: Parts(), +h: Nt.Home, +a: Among(qs, h), +n: New(ps, qs)) -> {Nb.Parts.find(ps, h) == None{} : G.Obj()}:
   match ps:
     case Nil{}:
       {==}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       %Equal.sym(Bool, Cmp.is_eq(Lk.Home.cmp(h, i)), False{}, apart(Cmp.is_eq(Lk.Home.cmp(h, i)), h, i, qs, {==}, a, new.head(i, o, rest, qs, n))) :
         {Nb.Parts.find.if(_, o, u => Nb.Parts.find(rest, h)) == None{} : G.Obj()}
-      gone(rest, Con{Nb.Part{i, o}, qs}, h, among.more(Nb.Home.is_eq(h, i), o, Nb.Parts.find(qs, h), a), new.rest(i, o, rest, qs, n))
+      gone(rest, Con{Pt.Part{i, o}, qs}, h, among.more(Nb.Home.is_eq(h, i), o, Nb.Parts.find(qs, h), a), new.rest(i, o, rest, qs, n))
 
 def def.of(h: Nt.Home, +qs: Parts(), a: Among(qs, Nt.Home.rt{}), n: {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)) == False{} : Bool}) -> {E.Def.is(h) == True{} : Bool}:
   match h:
@@ -89,10 +90,10 @@ def fair(ps: Parts(), +qs: Parts(), +a: Among(qs, Nt.Home.rt{}), +n: New(ps, qs)
   match ps:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       +m = new.rest(h, o, rest, qs, n)
-      (def.of(h, qs, a, new.head(h, o, rest, qs, n)), ({==}, (once(rest, Con{Nb.Part{h, o}, qs}, h, among.first(h, o, qs), m),
-        fair(rest, Con{Nb.Part{h, o}, qs}, among.more(Nb.Home.is_eq(Nt.Home.rt{}, h), o, Nb.Parts.find(qs, Nt.Home.rt{}), a), m))))
+      (def.of(h, qs, a, new.head(h, o, rest, qs, n)), ({==}, (once(rest, Con{Pt.Part{h, o}, qs}, h, among.first(h, o, qs), m),
+        fair(rest, Con{Pt.Part{h, o}, qs}, among.more(Nb.Home.is_eq(Nt.Home.rt{}, h), o, Nb.Parts.find(qs, Nt.Home.rt{}), a), m))))
 
 def after.if(b: Bool, +h: Nt.Home, +i: Nt.Home, +o: Ob.Obj, +m: G.Obj(), +f: G.Obj(), eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}, e: {b == True{} : Bool} -> {f == None{} : G.Obj()}) ->
   {E.First(Ob.Obj, f, S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m)) == E.First(Ob.Obj, Nb.Parts.find.if(b, o, u => f), m) : G.Obj()}:
@@ -109,19 +110,19 @@ def after.find(ps: Parts(), +qs: Parts(), +h: Nt.Home, +m: G.Obj(), +n: New(ps, 
   match ps:
     case Nil{}:
       {==}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       +k = new.rest(i, o, rest, qs, n)
       Equal.trans(G.Obj(), G.After(Nb.Parts.edits(rest), h, S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m)), E.First(Ob.Obj, Nb.Parts.find(rest, h), S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m)),
         E.First(Ob.Obj, Nb.Parts.find.if(Nb.Home.is_eq(h, i), o, u => Nb.Parts.find(rest, h)), m),
-        after.find(rest, Con{Nb.Part{i, o}, qs}, h, S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m), k),
+        after.find(rest, Con{Pt.Part{i, o}, qs}, h, S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m), k),
         after.if(Nb.Home.is_eq(h, i), h, i, o, m, Nb.Parts.find(rest, h), {==},
-          e => gone(rest, Con{Nb.Part{i, o}, qs}, h, (%O.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), e)) : Among(Con{Nb.Part{_, o}, qs}, h); among.first(h, o, qs)), k)))
+          e => gone(rest, Con{Pt.Part{i, o}, qs}, h, (%O.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), e)) : Among(Con{Pt.Part{_, o}, qs}, h); among.first(h, o, qs)), k)))
 
 # The program
 # -----------
 
 def Rt(rt: Ob.Obj) -> Parts():
-  [Nb.Part{Nt.Home.rt{}, rt}]
+  [Pt.Part{Nt.Home.rt{}, rt}]
 
 # FACT: one finds the homes in the program
 def get(+ps: Parts(), +rt: Ob.Obj, +h: Nt.Home, n: New(ps, Rt(rt))) -> {G.Get(St.Homes.of(ps), h) == Nb.Parts.find(ps, h) : G.Obj()}:

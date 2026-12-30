@@ -26,6 +26,7 @@ import ../../../Incremental/Engine/proofs/laws.bend as La
 import ./parts.bend as P
 # the proofs of the laws that are used here
 import ../../../Incremental/Engine/proofs/turn_homes.bend as Th
+import ../../../Targets/shared/parts.bend as Pt
 
 # Lists of patches
 # ----------------
@@ -145,10 +146,10 @@ def Reg.sized(g: G.Reg()) -> Data:
   match g:
     case Nil{}:
       Unit
-    case Con{Nb.Part{_, o}, rest}:
+    case Con{Pt.Part{_, o}, rest}:
       K.P2(Obj.sized(o), Reg.sized(rest))
 
-def get.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()}, z: Obj.sized(q), ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Obj.sized(o)) -> Obj.sized(o):
+def get.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()}, z: Obj.sized(q), ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Obj.sized(o)) -> Obj.sized(o):
   match c:
     case LT{}:
       K.none.some(Ob.Obj, Obj.sized(o), o, e)
@@ -163,7 +164,7 @@ def get.sized(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, z: Reg.sized(g), e: {G.Get(g,
   match g:
     case Nil{}:
       K.none.some(Ob.Obj, Obj.sized(o), o, e)
-    case Con{Nb.Part{+i, +q}, +rest}:
+    case Con{Pt.Part{+i, +q}, +rest}:
       (a, b) = z
       get.if(Lk.Home.cmp(h, i), h, i, q, o, rest, e, a, x => get.sized(rest, h, o, b, x))
 

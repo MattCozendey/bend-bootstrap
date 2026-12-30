@@ -33,6 +33,7 @@ import ./prog_items.bend as I
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Shared/proofs/bools.bend as Boo
+import ../../../Targets/shared/parts.bend as Pt
 
 # Objects
 # -------
@@ -264,7 +265,7 @@ def held.is(v: Wk.Seen<Ob.Obj>, +h: Nt.Home, +qs: List<&2, H.Item<Ob.Obj>>, +ss:
 # ------------------------
 
 def reached.one(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +h: Nt.Home, +o: Ob.Obj, +qs: List<&2, H.Item<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, +ok: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => La.Object(f, ds, g)), cl: S.Closed(Ob.Obj, Bui.Obj.homes, qs, Nil{}, Nil{}, qs, g => La.Object(f, ds, g)),
-  +em: {H.Items.find(Ob.Obj, qs, h) == m : Maybe<&2, Wk.Seen<Ob.Obj>>}, +eo: {Wk.Seen.obj(Ob.Obj, m) == Some{o} : G.Obj()}, +rest: G.Reg(), more: La.Reached(rest, I.Reg(qs), H.Items.table(Ob.Obj, qs), ss, f, ds)) -> La.Reached(Con{Nb.Part{h, o}, rest}, I.Reg(qs), H.Items.table(Ob.Obj, qs), ss, f, ds):
+  +em: {H.Items.find(Ob.Obj, qs, h) == m : Maybe<&2, Wk.Seen<Ob.Obj>>}, +eo: {Wk.Seen.obj(Ob.Obj, m) == Some{o} : G.Obj()}, +rest: G.Reg(), more: La.Reached(rest, I.Reg(qs), H.Items.table(Ob.Obj, qs), ss, f, ds)) -> La.Reached(Con{Pt.Part{h, o}, rest}, I.Reg(qs), H.Items.table(Ob.Obj, qs), ss, f, ds):
   match m:
     case Some{+v}:
       +t = {Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, qs)), H.Items.find(Ob.Obj, qs, h), Some{v}, H.table.find(Ob.Obj, qs, h), em) : {Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, qs)) == Some{v} : Maybe<&2, Wk.Seen<Ob.Obj>>}}
@@ -274,14 +275,14 @@ def reached.one(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +h: Nt.Home, +o: Ob.Obj, +qs: Lis
           ((%Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, qs)), Some{v}, t) : {En.Seen.is_held(_, h, H.Items.table(Ob.Obj, qs), ss) == True{} : Bool}; held.is(v, h, qs, ss, f, ds, ok, held.at(qs, h, v, ss, g => La.Object(f, ds, g), ok, em))),
             ((%vo : La.There(Ob.Obj.homes(_, Nil{}), I.Reg(qs), f, ds); there.all(Ob.Obj.homes(S.Seen.obj(Ob.Obj, v), Nil{}), qs, f, ds, closed.at(qs, qs, h, v, g => La.Object(f, ds, g), cl, em))), more))))
     case None{}:
-      no.obj(La.Reached(Con{Nb.Part{h, o}, rest}, I.Reg(qs), H.Items.table(Ob.Obj, qs), ss, f, ds), o, eo)
+      no.obj(La.Reached(Con{Pt.Part{h, o}, rest}, I.Reg(qs), H.Items.table(Ob.Obj, qs), ss, f, ds), o, eo)
 
 def reached.all(gs: G.Reg(), +qs: List<&2, H.Item<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, +ok: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => La.Object(f, ds, g)), +cl: S.Closed(Ob.Obj, Bui.Obj.homes, qs, Nil{}, Nil{}, qs, g => La.Object(f, ds, g)), x: I.Gets(gs, I.Reg(qs))) ->
   La.Reached(gs, I.Reg(qs), H.Items.table(Ob.Obj, qs), ss, f, ds):
   match gs:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       (a, b) = x
       reached.one(H.Items.find(Ob.Obj, qs, h), h, o, qs, ss, f, ds, ok, cl, {==}, Equal.trans(G.Obj(), Wk.Seen.obj(Ob.Obj, H.Items.find(Ob.Obj, qs, h)), G.Get(I.Reg(qs), h), Some{o}, Equal.sym(G.Obj(), G.Get(I.Reg(qs), h), Wk.Seen.obj(Ob.Obj, H.Items.find(Ob.Obj, qs, h)), I.get(qs, h)), a),
         rest, reached.all(rest, qs, ss, f, ds, ok, cl, b))

@@ -22,19 +22,20 @@ import ./turns.bend as Tn
 import ./laws.bend as La
 import ./turn_of.bend as Of
 import ./turn_compile.bend as Co
-# the proofs of the laws that are used here
 import ./tab_laws.bend as Ta
 import ./prog_search.bend as Se
 import ./prog_test.bend as Te
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
+import ../../../Targets/shared/parts.bend as Pt
+# the proofs of the laws that are used here
 
 # the users of the homes that a program names, when the engine has its objects
 def used(g: G.Reg(), +n: Op.Seed, +h: Op.Ops(), +l: Lk.Linked, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ss: List<&2, Nt.Home>, +os: List<&2, Nt.Home>, s: La.Stay(g, Ec.Last{l, hs, k, ss, os, Ec.Picked.empty()}, Op.run(h, n))) -> Tn.Used(g, En.Engine.users(Op.run(h, n))):
   match g:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       (x, y) = s
       (_, x1) = x
       (_, x2) = x1

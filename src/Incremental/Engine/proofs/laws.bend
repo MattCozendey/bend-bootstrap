@@ -50,6 +50,7 @@ import ./turns.bend as Tn
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/shared/parts.bend as Pt
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -133,7 +134,7 @@ def Stay(g: G.Reg(), +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine) -> Data:
   match g:
     case Nil{}:
       Unit
-    case Con{Nb.Part{+h, +o}, rest}:
+    case Con{Pt.Part{+h, +o}, rest}:
       K.P2(Stays(h, o, la, st), Stay(rest, la, st))
 
 # a home of the side s that is in hs, and has its name in the table t, is in the program g
@@ -184,7 +185,7 @@ def Had(g: G.Reg(), +st: En.Engine) -> Data:
   match g:
     case Nil{}:
       Unit
-    case Con{Nb.Part{h, o}, rest}:
+    case Con{Pt.Part{h, o}, rest}:
       K.P2({En.Engine.object(h, st) == Some{o} : G.Obj()}, Had(rest, st))
 
 # the operations g are h and requests for objects, and the engine has the objects of the program
@@ -378,7 +379,7 @@ def Reached(gs: G.Reg(), +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&
   match gs:
     case Nil{}:
       Unit
-    case Con{Nb.Part{+h, +o}, rest}:
+    case Con{Pt.Part{+h, +o}, rest}:
       K.P2({Object(f, ds, h) == Some{o} : G.Obj()}, K.P2({Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t)) == Some{o} : G.Obj()},
         K.P2({En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t), h, t, ss) == True{} : Bool}, K.P2(There(Ob.Obj.homes(o, Nil{}), g, f, ds), Reached(rest, g, t, ss, f, ds)))))
 
@@ -505,7 +506,7 @@ law the_turns_new:
   for +t: Tn.Turn
   for +ts: Tn.Turns()
   for comes: Comes(t, ts)
-  {Nb.Parts.are_new(Tn.Turns.homes(Con{t, ts}), [Nb.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}]) == True{} : Bool}
+  {Nb.Parts.are_new(Tn.Turns.homes(Con{t, ts}), [Pt.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}]) == True{} : Bool}
 
 # LAW: from nothing they make the same homes
 law the_turns_homes:

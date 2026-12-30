@@ -16,6 +16,7 @@ import ./num_func.bend as F
 import ./num_known.bend as Kn
 import ./num_slots.bend as L
 import ./num_members.bend as Mb
+import ../../../shared/parts.bend as Pt
 
 # the numbers for an object that is there
 def Found(m: Maybe<&2, Ob.Obj>, +l: Lk.Linked) -> Maybe<&2, Ob.Rows>:
@@ -88,7 +89,7 @@ def Members(-ps: List<&2, Nb.Part>, -l: Lk.Linked) -> Type:
   @+s: Nt.Side -> @+k: List<&2, Word(8n)> -> {Lk.Member.obj(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l))) == Nb.Parts.find(ps, Nt.Home.def{s, k}) : Maybe<&2, Ob.Obj>}
 
 def home(h: Nt.Home, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, members: Members(ps, l)) ->
-  {Lk.Homes.row(h, Lk.Home.hash(h), Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l)) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Nb.Parts.find(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, h), rt), l) : Ob.Rows}:
+  {Lk.Homes.row(h, Lk.Home.hash(h), Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l)) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Nb.Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h), rt), l) : Ob.Rows}:
   match h:
     case Nt.Home.rt{}:
       Equal.cong(Ob.Obj, Ob.Rows, o => Lk.Linked.rows(o, l), Lk.Linked.runtime(l), rt, run)
@@ -109,6 +110,6 @@ def rows.of(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +f: Lk.Func, own
   home(F.H(f), rt, ps, l, run, members)
 
 # LEMMA: the same for the program that the homes ps make
-def rows(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +f: Lk.Func, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, own: F.Own(f)) ->
+def rows(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +f: Lk.Func, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, own: F.Own(f)) ->
   L.Rows(rt, ps, Nb.Parts.linked(rt, ps), Lk.Homes.rows(Lk.Linked.members(Nb.Parts.linked(rt, ps)), Nb.Parts.linked(rt, ps)), Lk.Linked.rows(Lk.Linked.runtime(Nb.Parts.linked(rt, ps)), Nb.Parts.linked(rt, ps)), f):
   rows.of(rt, ps, Nb.Parts.linked(rt, ps), f, own, Kn.runtime.is(rt, ps), +s => +k => Mb.member.obj(rt, ps, Nt.Home.def{s, k}, new, fits, {==}))

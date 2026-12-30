@@ -26,6 +26,7 @@ import ./num_old.bend as Ol
 import ./num_made.bend as Mk
 import ../../../shared/proofs/label_cells.bend as La
 import ./num_pages.bend as Pa
+import ../../../shared/parts.bend as Pt
 
 def Got() -> Data:
   Maybe<&2, Lk.Member>
@@ -398,16 +399,16 @@ def again.get(+ms: Me.Members(), +h: Nt.Home, +d: Def(h)) -> {G.Get(G.Reg.edits(
 # ----------------------------
 
 def Has(+g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> Data:
-  S.Has(~Nb.Part, ~G.cmp, g, Nb.Part{h, o})
+  S.Has(~Nb.Part, ~G.cmp, g, Pt.Part{h, o})
 
-def has.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()}, ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Has(rest, h, o)) ->
-  {Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, o})) == Some{Nb.Part{h, o}} : Maybe<&2, Nb.Part>}:
+def has.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()}, ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Has(rest, h, o)) ->
+  {Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Pt.Part{h, o})) == Some{Pt.Part{h, o}} : Maybe<&2, Nb.Part>}:
   match c:
     case LT{}:
-      K.none.some(Ob.Obj, {None{} == Some{Nb.Part{h, o}} : Maybe<&2, Nb.Part>}, o, e)
+      K.none.some(Ob.Obj, {None{} == Some{Pt.Part{h, o}} : Maybe<&2, Nb.Part>}, o, e)
     case EQ{}:
-      %O.home.eq(h, i, ec) : {Some{Nb.Part{_, q}} == Some{Nb.Part{h, o}} : Maybe<&2, Nb.Part>}
-      %K.some.inj(Ob.Obj, q, o, e) : {Some{Nb.Part{h, q}} == Some{Nb.Part{h, _}} : Maybe<&2, Nb.Part>}
+      %O.home.eq(h, i, ec) : {Some{Pt.Part{_, q}} == Some{Pt.Part{h, o}} : Maybe<&2, Nb.Part>}
+      %K.some.inj(Ob.Obj, q, o, e) : {Some{Pt.Part{h, q}} == Some{Pt.Part{h, _}} : Maybe<&2, Nb.Part>}
       {==}
     case GT{}:
       ih(e)
@@ -416,21 +417,21 @@ def get.has(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(g, h) == Some{o} : G.
   match g:
     case Nil{}:
       K.none.some(Ob.Obj, Has(Nil{}, h, o), o, e)
-    case Con{Nb.Part{+i, +q}, +rest}:
+    case Con{Pt.Part{+i, +q}, +rest}:
       has.if(Lk.Home.cmp(h, i), h, i, q, o, rest, {==}, e, a => get.has(rest, h, o, a))
 
-def find.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}) == Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) : Maybe<&2, Nb.Part>}:
+def find.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Pt.Part{h, o}) == Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) : Maybe<&2, Nb.Part>}:
   match g:
     case Nil{}:
       {==}
-    case Con{Nb.Part{+i, +q}, +rest}:
-      %Equal.sym(Maybe<&2, Nb.Part>, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, o}), Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), find.key(rest, h, o)) :
-        {Lb.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, i), Nb.Part{i, q}, u => _) == Lb.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, i), Nb.Part{i, q}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h))) : Maybe<&2, Nb.Part>}
+    case Con{Pt.Part{+i, +q}, +rest}:
+      %Equal.sym(Maybe<&2, Nb.Part>, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Pt.Part{h, o}), Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), find.key(rest, h, o)) :
+        {Lb.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, i), Pt.Part{i, q}, u => _) == Lb.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, i), Pt.Part{i, q}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h))) : Maybe<&2, Nb.Part>}
       {==}
 
 def has.get(+g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: Has(g, h, o)) -> {G.Get(g, h) == Some{o} : G.Obj()}:
   %find.key(g, h, o) : {G.Its(_) == Some{o} : G.Obj()}
-  Equal.cong(Maybe<&2, Nb.Part>, G.Obj(), m => G.Its(m), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}), Some{Nb.Part{h, o}}, e)
+  Equal.cong(Maybe<&2, Nb.Part>, G.Obj(), m => G.Its(m), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Pt.Part{h, o}), Some{Pt.Part{h, o}}, e)
 
 # each home of g is a side of a def
 def Homed(+g: G.Reg()) -> Data:
@@ -439,7 +440,7 @@ def Homed(+g: G.Reg()) -> Data:
 def put.homed(p: G.Obj(), +g: G.Reg(), +h: Nt.Home, +d: Def(h), hg: Homed(g)) -> Homed(G.Reg.put(g, h, p)):
   match p:
     case Some{+q}:
-      La.set.all(~Nb.Part, ~G.cmp, g, Nb.Part{h, q}, y => {E.Def.is(G.home(y)) == True{} : Bool}, d, hg)
+      La.set.all(~Nb.Part, ~G.cmp, g, Pt.Part{h, q}, y => {E.Def.is(G.home(y)) == True{} : Bool}, d, hg)
     case None{}:
       La.cut.all(~Nb.Part, ~G.cmp, g, G.Key(h), y => {E.Def.is(G.home(y)) == True{} : Bool}, hg)
 
@@ -459,7 +460,7 @@ def same.in(~X: Data, ~a: X -> G.Reg(), ~b: X -> G.Reg(), ~same: @+x: X -> @+h: 
   match ps:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       (d, dr) = ds
       (e, er) = hs
       (get.has(b(x), h, o, Equal.trans(G.Obj(), G.Get(b(x), h), G.Get(a(x), h), Some{o}, Equal.sym(G.Obj(), G.Get(a(x), h), G.Get(b(x), h), same(x, h, d)), has.get(a(x), h, o, e))), same.in(~X, ~a, ~b, ~same, x, rest, dr, er))

@@ -25,6 +25,7 @@ import ./num_moves.bend as M
 import ./num_moving.bend as V
 import ./num_state.bend as St
 import ../../../../Shared/proofs/order.bend as Ord
+import ../../../shared/parts.bend as Pt
 
 # Things of a sorted list
 # -----------------------
@@ -121,19 +122,19 @@ def Each(gs: G.Reg(), -p: Lk.Func -> Data) -> Data:
   match gs:
     case Nil{}:
       Unit
-    case Con{Nb.Part{h, o}, rest}:
+    case Con{Pt.Part{h, o}, rest}:
       K.P2(S.All(Lk.Func, Lk.Maybe.funcs(h, Some{o}, Nil{}), p), Each(rest, p))
 
 def whole.each(gs: G.Reg(), +deep: Nat, +b: U32, +t: Lk.Pages, h: St.Whole(gs, deep, b, t)) -> Each(gs, f => In0(deep, b, t, f)):
   match gs:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{_, _}, +rest}:
+    case Con{Pt.Part{_, _}, +rest}:
       (a, r) = h
       (a, whole.each(rest, deep, b, t, r))
 
 def whole.if(c: Cmp, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, +u: Nat, +f: Lk.Func, -p: Lk.Func -> Data, ec: {Lk.Home.cmp(h, i) == c : Cmp}, a: S.All(Lk.Func, Lk.Maybe.funcs(i, Some{o}, Nil{}), p),
-  e: {E.Of(G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), h, u) == Some{f} : E.One()}, ih: {St.Fun(rest, h, u) == Some{f} : E.One()} -> p(f)) -> p(f):
+  e: {E.Of(G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, o}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), h, u) == Some{f} : E.One()}, ih: {St.Fun(rest, h, u) == Some{f} : E.One()} -> p(f)) -> p(f):
   match c:
     case LT{}:
       K.none.some(Lk.Func, p(f), f, e)
@@ -147,7 +148,7 @@ def each(gs: G.Reg(), +h: Nt.Home, +u: Nat, +f: Lk.Func, -p: Lk.Func -> Data, a:
   match gs:
     case Nil{}:
       K.none.some(Lk.Func, p(f), f, e)
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Pt.Part{+i, +o}, +rest}:
       (ai, ar) = a
       whole.if(Lk.Home.cmp(h, i), i, o, rest, h, u, f, p, {==}, ai, e, g => each(rest, h, u, f, p, ar, g))
 
@@ -928,18 +929,18 @@ def new.home(bs: List<&2, Ob.Body>, +pre: List<&2, Ob.Body>, +deep: Nat, +g: G.R
           %Equal.sym(Maybe<&2, Ob.Body>, List.get(&2, Ob.Body, Back(pre, Con{x, rest}), Nat.add(n, 0n)), Some{x}, back.get(pre, Con{x, rest}, 0n)) : {E.Its(h, n, _) == Some{F.Fn(h, n, x)} : E.One()}; {==})),
        new.home(rest, Con{x, pre}, deep, g, b, c, y, w, es, h, o, dp, r, gi, fr, hc, eo, eb))
 
-def reg.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}) == Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) : Maybe<&2, Nb.Part>}:
+def reg.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Pt.Part{h, o}) == Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) : Maybe<&2, Nb.Part>}:
   match g:
     case Nil{}:
       {==}
     case Con{+y, +rest}:
-      %reg.key(rest, h, o) : {Lb.Sorted.find.if(Nb.Part, G.cmp(Nb.Part{h, o}, y), y, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Nb.Part{h, o})) == Lb.Sorted.find.if(Nb.Part, G.cmp(G.Key(h), y), y, u => _) : Maybe<&2, Nb.Part>}
+      %reg.key(rest, h, o) : {Lb.Sorted.find.if(Nb.Part, G.cmp(Pt.Part{h, o}, y), y, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Pt.Part{h, o})) == Lb.Sorted.find.if(Nb.Part, G.cmp(G.Key(h), y), y, u => _) : Maybe<&2, Nb.Part>}
       {==}
 
 # a home of a list finds its object there
-def reg.get(+g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: S.Has(~Nb.Part, ~G.cmp, g, Nb.Part{h, o})) -> {G.Get(g, h) == Some{o} : G.Obj()}:
+def reg.get(+g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: S.Has(~Nb.Part, ~G.cmp, g, Pt.Part{h, o})) -> {G.Get(g, h) == Some{o} : G.Obj()}:
   %reg.key(g, h, o) : {G.Its(_) == Some{o} : G.Obj()}
-  Equal.cong(Maybe<&2, Nb.Part>, G.Obj(), m => G.Its(m), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}), Some{Nb.Part{h, o}}, e)
+  Equal.cong(Maybe<&2, Nb.Part>, G.Obj(), m => G.Its(m), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Pt.Part{h, o}), Some{Pt.Part{h, o}}, e)
 
 # the functions of a home need a page
 def home.room(bs: List<&2, Ob.Body>, +deep: Nat, +g: G.Reg(), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Lk.Edit>, +h: Nt.Home, +o: Ob.Obj, +n: Nat, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(g), +fr: E.Fair(es, g),
@@ -959,7 +960,7 @@ def new.whole(gs: G.Reg(), +deep: Nat, +g: G.Reg(), +b: U32, +c: U32, +y: Lk.Lay
   match gs:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       (ho, hr) = hs
       ((%Equal.sym(F.Fns(), Lk.Home.funcs(h, o, Nil{}), F.Fns.of(Lk.Obj.bodies(o), h, 0n, Nil{}), F.home.funcs(h, o, Nil{})) : S.All(Lk.Func, _, f => In0(deep, c, New(deep, b, c, y, w, es), f));
         home.room(Lk.Obj.bodies(o), deep, g, b, c, y, w, es, h, o, St.Count(rest), dp, r, gi, fr, reg.get(G.Reg.edits(es, g), h, o, ho), {==}, rm)),

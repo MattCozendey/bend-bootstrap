@@ -30,6 +30,7 @@ import ../../Link/proofs/num_parts.bend as P
 import ../../Link/proofs/num_tiles.bend as Ti
 import ../../Link/proofs/num_many.bend as Mn
 import ../../Link/proofs/num_whole.bend as W
+import ../../../shared/parts.bend as Pt
 
 def Fns() -> Data:
   List<&2, Lk.Func>
@@ -66,7 +67,7 @@ def Homes(~V: Lk.Func -> Nat, ps: List<&2, Nb.Part>) -> Nat:
   match ps:
     case Nil{}:
       0n
-    case Con{Nb.Part{h, o}, rest}:
+    case Con{Pt.Part{h, o}, rest}:
       Nat.add(Home(~V, h, o), Homes(~V, rest))
 
 # A page
@@ -305,13 +306,13 @@ def funcs.sum(~V: Lk.Func -> Nat, gs: G.Reg()) -> {Nat.is_le(Fs(~V, Mn.Funcs(gs)
   match gs:
     case Nil{}:
       {==}
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       +r = Mn.Funcs(rest)
       %Equal.sym(Fns(), Lk.Maybe.funcs(h, Some{o}, r), F.Fns.of(Lk.Obj.bodies(o), h, 0n, r), Mn.funcs.is(h, o, r)) : {Nat.is_le(Fs(~V, _), Nat.add(Home(~V, h, o), Homes(~V, rest))) == True{} : Bool}
       Li.lin([Fs(~V, F.Fns.of(Lk.Obj.bodies(o), h, 0n, r)), Home(~V, h, o), Fs(~V, r), Homes(~V, rest)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (fns.sum(~V, Lk.Obj.bodies(o), h, 0n, r), (funcs.sum(~V, rest), {==})))
 
 def set.if(~V: Lk.Func -> Nat, c: Cmp, +h: Nt.Home, +o: Ob.Obj, +i: Nt.Home, +q: Ob.Obj, +rest: G.Reg(), +more: G.Reg(), ih: {Nat.is_le(Homes(~V, more), Nat.add(Home(~V, h, o), Homes(~V, rest))) == True{} : Bool}) ->
-  {Nat.is_le(Homes(~V, Lb.Sorted.set.if(Nb.Part, c, Nb.Part{h, o}, Nb.Part{i, q}, rest, u => more)), Nat.add(Home(~V, h, o), Nat.add(Home(~V, i, q), Homes(~V, rest)))) == True{} : Bool}:
+  {Nat.is_le(Homes(~V, Lb.Sorted.set.if(Nb.Part, c, Pt.Part{h, o}, Pt.Part{i, q}, rest, u => more)), Nat.add(Home(~V, h, o), Nat.add(Home(~V, i, q), Homes(~V, rest)))) == True{} : Bool}:
   match c:
     case LT{}:
       K.le.refl(Nat.add(Home(~V, h, o), Nat.add(Home(~V, i, q), Homes(~V, rest))))
@@ -324,15 +325,15 @@ def set(~V: Lk.Func -> Nat, g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Nat.is_le(H
   match g:
     case Nil{}:
       K.le.refl(Nat.add(Home(~V, h, o), 0n))
-    case Con{Nb.Part{+i, +q}, +rest}:
-      set.if(~V, G.cmp(Nb.Part{h, o}, Nb.Part{i, q}), h, o, i, q, rest, G.Reg.set(rest, h, o), set(~V, rest, h, o))
+    case Con{Pt.Part{+i, +q}, +rest}:
+      set.if(~V, G.cmp(Pt.Part{h, o}, Pt.Part{i, q}), h, o, i, q, rest, G.Reg.set(rest, h, o), set(~V, rest, h, o))
 
 # the homes in their order
 def reg(~V: Lk.Func -> Nat, ps: List<&2, Nb.Part>, +g: G.Reg()) -> {Nat.is_le(Homes(~V, G.Reg.edits(Nb.Parts.edits(ps), g)), Nat.add(Homes(~V, ps), Homes(~V, g))) == True{} : Bool}:
   match ps:
     case Nil{}:
       K.le.refl(Homes(~V, g))
-    case Con{Nb.Part{+h, +o}, +rest}:
+    case Con{Pt.Part{+h, +o}, +rest}:
       +k = G.Reg.set(g, h, o)
       +x = Homes(~V, G.Reg.edits(Nb.Parts.edits(rest), k))
       Li.lin([x, Homes(~V, rest), Homes(~V, k), Home(~V, h, o), Homes(~V, g)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}, Li.Ex.v{4n}}, {==}, (reg(~V, rest, k), (set(~V, g, h, o), {==})))
