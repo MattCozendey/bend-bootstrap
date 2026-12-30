@@ -712,9 +712,14 @@ def Ring.of(st: List<&2, S.Item>, +key: U32, +m: S.Em) -> Ring:
 # whether the circle joins defs that were not one group already
 def Ring.is_new(r: Ring) -> Bool:
   match r:
-    case Ring{+ms, gs, most}:
-      Bool.not(Bool.or(Nat.is_lt(List.length(&2, U32, ms), 2n),
-        Bool.and(Nat.is_eq(List.length(&2, U32, gs), 1n), Nat.is_eq(List.length(&2, U32, ms), most))))
+    case Ring{Nil{}, _, _}:
+      False{}
+    case Ring{Con{_, Nil{}}, _, _}:
+      False{}
+    case Ring{ms, Con{_, Nil{}}, most}:
+      Bool.not(Nat.is_eq(List.length(&2, U32, ms), most))
+    case _:
+      True{}
 
 def Ring.ms(r: Ring) -> List<&2, U32>:
   match r:
@@ -744,8 +749,10 @@ def Quans.live(qs: List<&2, Bk.Quan>, x: Nat) -> Bool:
       False{}
     case Con{_, r} 1n+x:
       Quans.live(r, x)
-    case Con{q, r} 0n:
-      Bool.or(Bool.not(T.Quan.is_none(q)), Quans.live(r, 0n))
+    case Con{Bk.Quan.Q0{}, r} 0n:
+      Quans.live(r, 0n)
+    case Con{_, _} 0n:
+      True{}
 
 def Quans.take(n: Nat, qs: List<&2, Bk.Quan>) -> List<&2, Bk.Quan>:
   List.take(&2, Bk.Quan, qs, n)

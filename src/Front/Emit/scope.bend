@@ -649,13 +649,13 @@ def Quan.num(q: Bk.Quan) -> U32:
     case Bk.Quan.Q2{}:
       2
 
-def Nums.same(xs: List<&2, U32>, ys: List<&2, U32>) -> Bool:
-  match xs ys:
-    case Nil{} Nil{}:
+def Nums.same(xs: List<&2, U32>, same: Bool, ys: List<&2, U32>) -> Bool:
+  match xs same ys:
+    case Nil{} True{} Nil{}:
       True{}
-    case Con{x, r} Con{y, s}:
-      Bool.and(U32.is_eq(x, y), Nums.same(r, s))
-    case _ _:
+    case Con{x, r} True{} Con{y, s}:
+      Nums.same(r, U32.is_eq(x, y), s)
+    case _ _ _:
       False{}
 
 # the parts js, unless ok is false: then the terms differ
@@ -688,7 +688,7 @@ def Subs.of(a: T.Term, b: T.Term, +d: U32) -> Maybe<&2, Subs>:
     case T.Ap{f, x} T.Ap{g, y}:
       Some{[Sub.head{f, g, d}, Sub.term{x, y, d}]}
     case T.Adt{k, xs, r} T.Adt{j, ys, s}:
-      Subs.when(Bool.and(U32.is_eq(k, j), Nums.same(r, s)), [Sub.args{xs, ys, d}])
+      Subs.when(Nums.same(r, U32.is_eq(k, j), s), [Sub.args{xs, ys, d}])
     case T.Ctr{k, xs} T.Ctr{j, ys}:
       Subs.when(U32.is_eq(k, j), [Sub.args{xs, ys, d}])
     case T.Eql{a, x, X} T.Eql{b, y, Y}:
@@ -706,7 +706,7 @@ def Subs.of(a: T.Term, b: T.Term, +d: U32) -> Maybe<&2, Subs>:
     case T.Wrd{k, v} T.Wrd{j, w}:
       Subs.when(Bool.and(U32.is_eq(k, j), U32.is_eq(v, w)), Nil{})
     case T.Str{x} T.Str{y}:
-      Subs.when(Nums.same(x, y), Nil{})
+      Subs.when(Nums.same(x, True{}, y), Nil{})
     case T.Qnt{} T.Qnt{}:
       Some{Nil{}}
     case T.Efq{} T.Efq{}:

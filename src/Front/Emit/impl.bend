@@ -439,22 +439,25 @@ def Own.fixed(o: Maybe<&2, T.Own>, k: U32, arity: Nat, bk: T.Book) -> Maybe<&2, 
     case None{}:
       None{}
 
-def Pure.ctr.go(fuel: Nat, t: T.Term, +bk: T.Book) -> Bool:
-  match fuel t:
-    case 0n _:
-      False{}
-    case 1n+_ T.Rfl{}:
-      True{}
-    case 1n+_ T.End{}:
-      True{}
-    case 1n++p T.Arg{x, r}:
-      Bool.pick(Unit -> Bool, Pure.ctr.go(p, x, bk), _ => Pure.ctr.go(p, r, bk), _ => False{})(Unit{})
-    case 1n+p T.Ctr{+k, +xs}:
-      Bool.pick(Unit -> Bool, Maybe.is_some(&2, T.Term, Own.fixed(T.Book.own(bk, k), k, T.Term.len(xs), bk)),
-        _ => Pure.ctr.go(p, xs, bk),
-        _ => False{})(Unit{})
+# Zero means failure. A positive result is one plus the budget left after
+# checking this term. Siblings share the same budget, even for very wide trees.
+def Pure.ctr.go(t: T.Term, fuel: Nat, +bk: T.Book) -> Nat:
+  match t fuel:
+    case _ 0n:
+      0n
+    case _ 1n+0n:
+      0n
+    case T.Rfl{} 1n+1n+p:
+      1n+p
+    case T.End{} 1n+1n+p:
+      1n+p
+    case T.Arg{x, r} 1n+1n+p:
+      Pure.ctr.go(r, Pure.ctr.go(x, 1n+p, bk), bk)
+    case T.Ctr{+k, +xs} 1n+1n+p:
+      fixed = Own.fixed(T.Book.own(bk, k), k, T.Term.len(xs), bk)
+      Pure.ctr.go(xs, Bool.pick(Nat, Maybe.is_some(&2, T.Term, fixed), 1n+p, 0n), bk)
     case _ _:
-      False{}
+      0n
 
 def Pure.ctr.fields.if(ok: Bool, +k: U32, +xs: T.Term, +bk: T.Book) -> Maybe<&2, T.Term>:
   match ok:
@@ -464,7 +467,7 @@ def Pure.ctr.fields.if(ok: Bool, +k: U32, +xs: T.Term, +bk: T.Book) -> Maybe<&2,
       None{}
 
 def Pure.ctr.fields(+k: U32, +xs: T.Term, +bk: T.Book) -> Maybe<&2, T.Term>:
-  Pure.ctr.fields.if(Pure.ctr.go(4096n, xs, bk), k, xs, bk)
+  Pure.ctr.fields.if(Nat.is_gt(Pure.ctr.go(xs, 4097n, bk), 0n), k, xs, bk)
 
 def Node.for(leaf: Bool, x: T.Term) -> P.Node:
   match leaf:
@@ -1622,23 +1625,25 @@ def Roots.go(ks: List<&2, U32>, +i: U32, +fs: F.Firsts) -> S.C(Unit):
         Root.emit(k, i, fs)
         Roots.go(r, U32.add(i, 1), fs)
 
-def Keys.any(ks: List<&2, U32>, +nm: Tr.Tree<Maybe<&2, U32>>) -> Bool:
-  match ks:
-    case Nil{}:
+# A pass is stale if it joined groups, or if a newly enlarged group table
+# contains a name already emitted in this pass.
+def Keys.any(ks: List<&2, U32>, hit: Bool, +nm: Tr.Tree<Maybe<&2, U32>>) -> Bool:
+  match ks hit:
+    case _ True{}:
+      True{}
+    case Nil{} False{}:
       False{}
-    case Con{k, r}:
-      Bool.or(Maybe.is_some(&2, U32, Tr.Tree.get(~U32, nm, k)), Keys.any(r, nm))
+    case Con{k, r} False{}:
+      Keys.any(r, Maybe.is_some(&2, U32, Tr.Tree.get(~U32, nm, k)), nm)
 
-# whether the groups that were found make this pass stale
-def Em.is_stale(m: S.Em, keys: List<&2, U32>) -> Bool:
-  match m:
-    case S.Em{_, nm, _, _, _, _, _, grew, _, _}:
-      Bool.or(grew, Keys.any(keys, nm))
-
-def Em.members(m: S.Em) -> List<&2, U32>:
-  match m:
-    case S.Em{_, _, _, _, _, gs, _, _, _, _}:
-      Tr.Tree.keys(~S.Group, gs)
+def Em.is_stale(m: S.Em, old: S.Em) -> Bool:
+  match m old:
+    case S.Em{_, _, _, _, _, _, _, True{}, _, _} _:
+      True{}
+    case S.Em{_, nm, _, _, _, gs, _, False{}, _, _} S.Em{_, _, _, _, _, prev, _, _, _, _}:
+      +keys = Tr.Tree.keys(~S.Group, gs)
+      more = Nat.is_gt(List.length(&2, U32, keys), List.length(&2, U32, Tr.Tree.keys(~S.Group, prev)))
+      Keys.any(Bool.pick(List<&2, U32>, more, keys, Nil{}), False{}, nm)
 
 def Em.again(m: S.Em, old: S.Em) -> S.Em:
   match m old:
@@ -1657,15 +1662,13 @@ def Passes.go(n: Nat, +ks: List<&2, U32>, +fs: F.Firsts, +old: S.St) -> S.C(List
       S.C.out(List<&2, Pk.Def>, "fewer groups")
     case 1n+n:
       do S.C<List<&2, Pk.Def>>:
-        +g0 : List<&2, U32> = Em.members(S.St.em(old))
         S.C.set(old)
         M.Models.show(False{})
         Roots.go(ks, 0, fs)
         Todo.go(H.Fuel)
         m : S.Em <- I.Em.get
         +m : S.Em = m
-        +g1 : List<&2, U32> = Em.members(m)
-        S.C.if(List<&2, Pk.Def>, Em.is_stale(m, Bool.pick(List<&2, U32>, Nat.is_gt(List.length(&2, U32, g1), List.length(&2, U32, g0)), g1, Nil{})),
+        S.C.if(List<&2, Pk.Def>, Em.is_stale(m, S.St.em(old)),
           u => Passes.go(n, ks, fs, S.St.with_em(old, Em.again(m, S.St.em(old)))), u => S.C.pure(List<&2, Pk.Def>, Em.out(m)))
 
 # the packed defs of the kernel's book for a book of the source, the last one first
