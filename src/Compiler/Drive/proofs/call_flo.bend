@@ -142,6 +142,8 @@ def def.is(f: Pm.Flt, +o: F32.Flo, h: {Fc.Flt.flo(f) == Some{o} : Maybe<&2, F32.
       Kt.none.some(F32.Flo, {Pm.Flt.sum_signed{} == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.sum_align{}:
       Kt.none.some(F32.Flo, {Pm.Flt.sum_align{} == Def(o) : Pm.Flt}, o, h)
+    case Pm.Flt.sum_order{}:
+      Kt.none.some(F32.Flo, {Pm.Flt.sum_order{} == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.sum_of{}:
       Kt.none.some(F32.Flo, {Pm.Flt.sum_of{} == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.sum{}:

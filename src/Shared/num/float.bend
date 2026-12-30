@@ -343,11 +343,18 @@ def Float.sum.align(+n: Nat, +sa: Bool, ga: Word(n), +qa: U32, +sb: Bool, gb: Wo
     Float.shr_jam(U32.to_nat(U32.min(U32.sub(qa, qb), U32.from_nat(1n+n))), 1n+n, Sd.Word.resize(n, 1n+n, gb)),
     qa)
 
+# Choose the larger exponent before shifting the other significand.
+def Float.sum.order(first: Bool, n: Nat, sa: Bool, ga: Word(n), qa: U32, sb: Bool, gb: Word(n), qb: U32) -> Float.Real<1n+n>:
+  match first:
+    case False{}:
+      Float.sum.align(n, sb, gb, qb, sa, ga, qa)
+    case True{}:
+      Float.sum.align(n, sa, ga, qa, sb, gb, qb)
+
 def Float.sum.of(+n: Nat, x: Float.Real<n>, y: Float.Real<n>) -> Float.Real<1n+n>:
   match x y:
-    case Float.Real{+sa, +ga, +qa} Float.Real{+sb, +gb, +qb}:
-      Bool.pick(Float.Real<1n+n>, U32.is_ge(qa, qb),
-        Float.sum.align(n, sa, ga, qa, sb, gb, qb), Float.sum.align(n, sb, gb, qb, sa, ga, qa))
+    case Float.Real{sa, ga, +qa} Float.Real{sb, gb, +qb}:
+      Float.sum.order(U32.is_ge(qa, qb), n, sa, ga, qa, sb, gb, qb)
 
 # x + y, for sigs other than 0 of fewer than n bits, n at least m + 4: both
 # sigs move to the top of n bits, so a sum that drops bits keeps n - 1 bits
@@ -577,8 +584,8 @@ def Float.Real.integral.of(d: Float.Dir, +w: Nat, +s: Bool, t: Word(2n+w)) -> Fl
 def Float.Real.integral(d: Float.Dir, +w: Nat, x: Float.Real<w>) -> Float.Real<w>:
   match x:
     case Float.Real{+s, +g, +q}:
-      Bool.pick(Float.Real<w>, U32.is_ge(q, Float.offset()), Float.Real{s, g, q},
-        Float.Real.integral.of(d, w, s,
+      Float.normalize.if(w, U32.is_ge(q, Float.offset()), Float.Real{s, g, q},
+        _ => Float.Real.integral.of(d, w, s,
           Float.shr_jam(U32.to_nat(U32.min(U32.sub(Float.offset(), q), U32.from_nat(2n+w))), 2n+w,
             WCon{False{}, WCon{False{}, g}})))
 

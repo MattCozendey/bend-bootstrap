@@ -41,7 +41,7 @@ def all() -> List<&2, Pm.Prim>:
     Pm.Prim.flt{Pm.Flt.real_sqrt_of{}}, Pm.Prim.flt{Pm.Flt.isqrt_step{}}, Pm.Prim.flt{Pm.Flt.isqrt{}}, Pm.Prim.flt{Pm.Flt.real_sqrt{}}, Pm.Prim.flt{Pm.Flt.sqrt_num{}},
     Pm.Prim.flt{Pm.Flt.sqrt_class{}}, Pm.Prim.flt{Pm.Flt.sqrt{}}, Pm.Prim.flt{Pm.Flt.f32_sqrt{}}, Pm.Prim.flt{Pm.Flt.lsb{}}, Pm.Prim.flt{Pm.Flt.real_integral_of{}},
     Pm.Prim.flt{Pm.Flt.real_integral{}}, Pm.Prim.flt{Pm.Flt.integral_class{}}, Pm.Prim.flt{Pm.Flt.integral{}}, Pm.Prim.flt{Pm.Flt.f32_floor{}}, Pm.Prim.flt{Pm.Flt.f32_ceil{}},
-    Pm.Prim.flt{Pm.Flt.f32_trunc{}}, Pm.Prim.flt{Pm.Flt.convert_u{}}, Pm.Prim.flt{Pm.Flt.f32_convert{}}]
+    Pm.Prim.flt{Pm.Flt.f32_trunc{}}, Pm.Prim.flt{Pm.Flt.convert_u{}}, Pm.Prim.flt{Pm.Flt.f32_convert{}}, Pm.Prim.flt{Pm.Flt.sum_order{}}]
 
 def nth(ps: List<&2, Pm.Prim>, n: Nat) -> Pm.Prim:
   match ps n:
@@ -253,6 +253,8 @@ def flt.at(f: Pm.Flt) -> At<Pm.Prim.flt{f}>:
       At{193n, {==}, {==}}
     case Pm.Flt.f32_convert{}:
       At{194n, {==}, {==}}
+    case Pm.Flt.sum_order{}:
+      At{195n, {==}, {==}}
 
 def prim.at(p: Pm.Prim) -> At<p>:
   match p:
@@ -523,9 +525,9 @@ def depths() -> List<&2, Nat>:
     10n, 11n, 0n, 10n, 11n, 0n, 1n, 0n, 0n, 0n, 0n, 0n, 1n, 5n, 8n, 9n, 6n, 0n, 0n, 1n,
     2n, 0n, 0n, 5n, 6n, 0n, 1n, 0n, 1n, 2n, 3n, 3n, 0n, 3n, 0n, 0n, 1n, 6n, 7n, 1n,
     1n, 4n, 6n, 7n, 8n, 1n, 2n, 3n, 0n, 9n, 10n, 0n, 0n, 1n, 6n, 11n, 12n, 2n, 5n, 6n,
-    7n, 8n, 9n, 10n, 0n, 1n, 8n, 3n, 9n, 10n, 1n, 2n, 3n, 11n, 13n, 14n, 3n, 1n, 4n, 14n,
+    7n, 9n, 10n, 11n, 0n, 1n, 8n, 3n, 9n, 10n, 1n, 2n, 3n, 11n, 13n, 14n, 3n, 1n, 4n, 14n,
     15n, 7n, 8n, 0n, 9n, 13n, 14n, 4n, 5n, 6n, 7n, 8n, 9n, 10n, 11n, 13n, 14n, 4n, 5n, 6n,
-    7n, 8n, 9n, 13n, 14n, 0n, 2n, 6n, 7n, 13n, 14n, 14n, 14n, 12n, 13n]
+    7n, 8n, 9n, 13n, 14n, 0n, 2n, 6n, 7n, 13n, 14n, 14n, 14n, 12n, 13n, 8n]
 
 def nth.nat(ns: List<&2, Nat>, n: Nat) -> Nat:
   match ns n:

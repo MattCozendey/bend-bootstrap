@@ -399,13 +399,72 @@ def sum_align(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +g: G.Good<ds, Pm.P
       +gd7 = Cn.pick(G.us(Pm.Prim.flt{Pm.Flt.sum_align{}}), ns, 7n, ds, hg, {==})
       E.cl(ds, n, [W.A.l{Sp.T.nat(n0)}, W.A.l{Sp.T.bool(sa)}, W.A.l{Sp.T.word(n0, ga)}, W.A.l{Sp.T.u32(qa)}, W.A.l{Sp.T.bool(sb)}, W.A.l{Sp.T.word(n0, gb)}, W.A.l{Sp.T.u32(qb)}], En.T.real(1n+n0, Fl.Float.sum.align(n0, sa, ga, qa, sb, gb, qb)), G.tm(Pm.Prim.flt{Pm.Flt.sum_align{}}, Con{n, ns}), E.X.f{Pm.Names.at(ns, 0n), E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.nat(n0)}, E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 1n), E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.bool(sa)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.bool(sb)}, E.X.nil{}}}, Sp.T.bool(Bool.xor(sa, sb))}, E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.bool(sa)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.bool(sb)}, E.X.arg{Bk.Quan.Q2{}, E.X.f{Pm.Names.at(ns, 2n), E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(n0)}, E.X.arg{Bk.Quan.Q1{}, E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.succ()}}, E.X.tup{E.X.v{Sp.T.nat(n0)}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.word(n0, ga)}, E.X.nil{}}}}, Sp.T.word(1n+n0, Sd.Word.resize(n0, 1n+n0, ga))}, E.X.arg{Bk.Quan.Q2{}, E.X.f{Pm.Names.at(ns, 3n), E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 4n), E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 5n), E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 6n), E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(qa)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(qb)}, E.X.nil{}}}, Sp.T.u32(U32.sub(qa, qb))}, E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 7n), E.X.arg{Bk.Quan.Q1{}, E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.succ()}}, E.X.tup{E.X.v{Sp.T.nat(n0)}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}, E.X.nil{}}, Sp.T.u32(U32.from_nat(1n+n0))}, E.X.nil{}}}, Sp.T.u32(U32.min(U32.sub(qa, qb), U32.from_nat(1n+n0)))}, E.X.nil{}}, Sp.T.nat(U32.to_nat(U32.min(U32.sub(qa, qb), U32.from_nat(1n+n0))))}, E.X.arg{Bk.Quan.Q2{}, E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.succ()}}, E.X.tup{E.X.v{Sp.T.nat(n0)}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}, E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 2n), E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(n0)}, E.X.arg{Bk.Quan.Q1{}, E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.succ()}}, E.X.tup{E.X.v{Sp.T.nat(n0)}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.word(n0, gb)}, E.X.nil{}}}}, Sp.T.word(1n+n0, Sd.Word.resize(n0, 1n+n0, gb))}, E.X.nil{}}}}, Sp.T.word(1n+n0, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(qa, qb), U32.from_nat(1n+n0))), 1n+n0, Sd.Word.resize(n0, 1n+n0, gb)))}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(qa)}, E.X.nil{}}}}}}}}, En.T.real(1n+n0, Fl.Float.sum.signed(n0, Bool.xor(sa, sb), sa, sb, Sd.Word.resize(n0, 1n+n0, ga), Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(qa, qb), U32.from_nat(1n+n0))), 1n+n0, Sd.Word.resize(n0, 1n+n0, gb)), qa))}, hb, {==}, ((({==}, P.nat(n0)), (({==}, ((({==}, P.bool(sa)), (({==}, P.bool(sb)), Unit{})), Ba.bool_xor(ds, Pm.Names.at(ns, 1n), gd1, sa, sb))), (({==}, P.bool(sa)), (({==}, P.bool(sb)), (({==}, ((({==}, P.nat(n0)), (({==}, ({==}, (P.nat(n0), {==}))), (({==}, P.word(n0, ga)), Unit{}))), sd_resize(ds, Pm.Names.at(ns, 2n), gd2, n0, 1n+n0, ga))), (({==}, ((({==}, ((({==}, ((({==}, ((({==}, P.u32(qa)), (({==}, P.u32(qb)), Unit{})), Ba.u32_sub(ds, Pm.Names.at(ns, 6n), gd6, qa, qb))), (({==}, ((({==}, ({==}, (P.nat(n0), {==}))), Unit{}), Ba.u32_from_nat(ds, Pm.Names.at(ns, 7n), gd7, 1n+n0))), Unit{})), Ba.u32_min(ds, Pm.Names.at(ns, 5n), gd5, U32.sub(qa, qb), U32.from_nat(1n+n0)))), Unit{}), Ba.u32_to_nat(ds, Pm.Names.at(ns, 4n), gd4, U32.min(U32.sub(qa, qb), U32.from_nat(1n+n0))))), (({==}, ({==}, (P.nat(n0), {==}))), (({==}, ((({==}, P.nat(n0)), (({==}, ({==}, (P.nat(n0), {==}))), (({==}, P.word(n0, gb)), Unit{}))), sd_resize(ds, Pm.Names.at(ns, 2n), gd2, n0, 1n+n0, gb))), Unit{}))), shr_jam(ds, Pm.Names.at(ns, 3n), gd3, U32.to_nat(U32.min(U32.sub(qa, qb), U32.from_nat(1n+n0))), 1n+n0, Sd.Word.resize(n0, 1n+n0, gb)))), (({==}, P.u32(qa)), Unit{}))))))), sum_signed(ds, Pm.Names.at(ns, 0n), gd0, n0, Bool.xor(sa, sb), sa, sb, Sd.Word.resize(n0, 1n+n0, ga), Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(qa, qb), U32.from_nat(1n+n0))), 1n+n0, Sd.Word.resize(n0, 1n+n0, gb)), qa)), {==})
 
+# Both orders evaluate just one alignment.
+def align.call(k: List<&2, Word(8n)>, +n0: Nat, +sa: Bool, +ga: Word(n0), +qa: U32, +sb: Bool, +gb: Word(n0), +qb: U32) -> E.X:
+  E.X.f{k,
+    E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.nat(n0)},
+    E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.bool(sa)},
+    E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.word(n0, ga)},
+    E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.u32(qa)},
+    E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.bool(sb)},
+    E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.word(n0, gb)},
+    E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(qb)}, E.X.nil{}}}}}}}},
+    En.T.real(1n+n0, Fl.Float.sum.align(n0, sa, ga, qa, sb, gb, qb))}
+
+def align.ok(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.flt{Pm.Flt.sum_align{}}, k>,
+  +n0: Nat, +sa: Bool, +ga: Word(n0), +qa: U32, +sb: Bool, +gb: Word(n0), +qb: U32) ->
+  E.X.ok(ds, align.call(k, n0, sa, ga, qa, sb, gb, qb), True{}):
+  ((({==}, P.nat(n0)), (({==}, P.bool(sa)), (({==}, P.word(n0, ga)),
+   (({==}, P.u32(qa)), (({==}, P.bool(sb)), (({==}, P.word(n0, gb)),
+   (({==}, P.u32(qb)), Unit{}))))))),
+   sum_align(ds, k, g, n0, sa, ga, qa, sb, gb, qb))
+
+def sum_order(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +g: G.Good<ds, Pm.Prim.flt{Pm.Flt.sum_order{}}, n>,
+  +first: Bool, +n0: Nat, +sa: Bool, +ga: Word(n0), +qa: U32, +sb: Bool, +gb: Word(n0), +qb: U32) ->
+  E.Cl<ds, n, [W.A.l{Sp.T.bool(first)}, W.A.l{Sp.T.nat(n0)}, W.A.l{Sp.T.bool(sa)}, W.A.l{Sp.T.word(n0, ga)},
+    W.A.l{Sp.T.u32(qa)}, W.A.l{Sp.T.bool(sb)}, W.A.l{Sp.T.word(n0, gb)}, W.A.l{Sp.T.u32(qb)}],
+    En.T.real(1n+n0, Fl.Float.sum.order(first, n0, sa, ga, qa, sb, gb, qb))>:
+  match g first:
+    case G.Good.mk{+ns, +hb, +hg} False{}:
+      +ga0 = Cn.pick(G.us(Pm.Prim.flt{Pm.Flt.sum_order{}}), ns, 0n, ds, hg, {==})
+      E.cl(ds, n, [W.A.l{Sp.T.bool(False{})}, W.A.l{Sp.T.nat(n0)}, W.A.l{Sp.T.bool(sa)}, W.A.l{Sp.T.word(n0, ga)},
+        W.A.l{Sp.T.u32(qa)}, W.A.l{Sp.T.bool(sb)}, W.A.l{Sp.T.word(n0, gb)}, W.A.l{Sp.T.u32(qb)}],
+        En.T.real(1n+n0, Fl.Float.sum.align(n0, sb, gb, qb, sa, ga, qa)),
+        G.tm(Pm.Prim.flt{Pm.Flt.sum_order{}}, Con{n, ns}),
+        align.call(Pm.Names.at(ns, 0n), n0, sb, gb, qb, sa, ga, qa), hb, {==},
+        align.ok(ds, Pm.Names.at(ns, 0n), ga0, n0, sb, gb, qb, sa, ga, qa), {==})
+    case G.Good.mk{+ns, +hb, +hg} True{}:
+      +ga0 = Cn.pick(G.us(Pm.Prim.flt{Pm.Flt.sum_order{}}), ns, 0n, ds, hg, {==})
+      E.cl(ds, n, [W.A.l{Sp.T.bool(True{})}, W.A.l{Sp.T.nat(n0)}, W.A.l{Sp.T.bool(sa)}, W.A.l{Sp.T.word(n0, ga)},
+        W.A.l{Sp.T.u32(qa)}, W.A.l{Sp.T.bool(sb)}, W.A.l{Sp.T.word(n0, gb)}, W.A.l{Sp.T.u32(qb)}],
+        En.T.real(1n+n0, Fl.Float.sum.align(n0, sa, ga, qa, sb, gb, qb)),
+        G.tm(Pm.Prim.flt{Pm.Flt.sum_order{}}, Con{n, ns}),
+        align.call(Pm.Names.at(ns, 0n), n0, sa, ga, qa, sb, gb, qb), hb, {==},
+        align.ok(ds, Pm.Names.at(ns, 0n), ga0, n0, sa, ga, qa, sb, gb, qb), {==})
+
 def sum_of(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +g: G.Good<ds, Pm.Prim.flt{Pm.Flt.sum_of{}}, n>, +n0: Nat, +x: Fl.Float.Real<n0>, +y: Fl.Float.Real<n0>) -> E.Cl<ds, n, [W.A.l{Sp.T.nat(n0)}, W.A.l{En.T.real(n0, x)}, W.A.l{En.T.real(n0, y)}], En.T.real(1n+n0, Fl.Float.sum.of(n0, x, y))>:
   match g x y:
-    case G.Good.mk{+ns, +hb, +hg} Fl.Float.Real{+b1, +w2, +q3} Fl.Float.Real{+b4, +w5, +q6}:
+    case G.Good.mk{+ns, +hb, +hg} Fl.Float.Real{+sa, +ga, +qa} Fl.Float.Real{+sb, +gb, +qb}:
       +gd0 = Cn.pick(G.us(Pm.Prim.flt{Pm.Flt.sum_of{}}), ns, 0n, ds, hg, {==})
       +gd1 = Cn.pick(G.us(Pm.Prim.flt{Pm.Flt.sum_of{}}), ns, 1n, ds, hg, {==})
-      +gd2 = Cn.pick(G.us(Pm.Prim.flt{Pm.Flt.sum_of{}}), ns, 2n, ds, hg, {==})
-      E.cl(ds, n, [W.A.l{Sp.T.nat(n0)}, W.A.l{En.T.real(n0, Fl.Float.Real{b1, w2, q3})}, W.A.l{En.T.real(n0, Fl.Float.Real{b4, w5, q6})}], En.T.real(1n+n0, Fl.Float.sum.of(n0, Fl.Float.Real{b1, w2, q3}, Fl.Float.Real{b4, w5, q6})), G.tm(Pm.Prim.flt{Pm.Flt.sum_of{}}, Con{n, ns}), E.X.f{Pm.Names.at(ns, 0n), E.X.dead{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{Pm.Name.fl_real()}, E.pair(Bk.Term.Lab{Pm.Name.succ()}, E.pair(Sp.T.nat(n0), Bk.Term.Lab{Pg.Program.name.unit()}))}, E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 1n), E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(q3)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(q6)}, E.X.nil{}}}, Sp.T.bool(U32.is_ge(q3, q6))}, E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 2n), E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.nat(n0)}, E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.bool(b1)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.word(n0, w2)}, E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.u32(q3)}, E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.bool(b4)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.word(n0, w5)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(q6)}, E.X.nil{}}}}}}}}, En.T.real(1n+n0, Fl.Float.sum.align(n0, b1, w2, q3, b4, w5, q6))}, E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 2n), E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.nat(n0)}, E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.bool(b4)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.word(n0, w5)}, E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.u32(q6)}, E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.bool(b1)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.word(n0, w2)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(q3)}, E.X.nil{}}}}}}}}, En.T.real(1n+n0, Fl.Float.sum.align(n0, b4, w5, q6, b1, w2, q3))}, E.X.nil{}}}}}, En.T.real(1n+n0, Bool.pick(Fl.Float.Real<1n+n0>, U32.is_ge(q3, q6), Fl.Float.sum.align(n0, b1, w2, q3, b4, w5, q6), Fl.Float.sum.align(n0, b4, w5, q6, b1, w2, q3)))}, hb, {==}, ((({==}, ((({==}, P.u32(q3)), (({==}, P.u32(q6)), Unit{})), Ba.u32_is_ge(ds, Pm.Names.at(ns, 1n), gd1, q3, q6))), (({==}, ((({==}, P.nat(n0)), (({==}, P.bool(b1)), (({==}, P.word(n0, w2)), (({==}, P.u32(q3)), (({==}, P.bool(b4)), (({==}, P.word(n0, w5)), (({==}, P.u32(q6)), Unit{}))))))), sum_align(ds, Pm.Names.at(ns, 2n), gd2, n0, b1, w2, q3, b4, w5, q6))), (({==}, ((({==}, P.nat(n0)), (({==}, P.bool(b4)), (({==}, P.word(n0, w5)), (({==}, P.u32(q6)), (({==}, P.bool(b1)), (({==}, P.word(n0, w2)), (({==}, P.u32(q3)), Unit{}))))))), sum_align(ds, Pm.Names.at(ns, 2n), gd2, n0, b4, w5, q6, b1, w2, q3))), Unit{}))), Ba.pick_real(ds, Pm.Names.at(ns, 0n), gd0, Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{Pm.Name.fl_real()}, E.pair(Bk.Term.Lab{Pm.Name.succ()}, E.pair(Sp.T.nat(n0), Bk.Term.Lab{Pg.Program.name.unit()}))}, 1n+n0, U32.is_ge(q3, q6), Fl.Float.sum.align(n0, b1, w2, q3, b4, w5, q6), Fl.Float.sum.align(n0, b4, w5, q6, b1, w2, q3))), {==})
+      E.cl(ds, n, [W.A.l{Sp.T.nat(n0)}, W.A.l{En.T.real(n0, Fl.Float.Real{sa, ga, qa})}, W.A.l{En.T.real(n0, Fl.Float.Real{sb, gb, qb})}],
+        En.T.real(1n+n0, Fl.Float.sum.order(U32.is_ge(qa, qb), n0, sa, ga, qa, sb, gb, qb)),
+        G.tm(Pm.Prim.flt{Pm.Flt.sum_of{}}, Con{n, ns}),
+        E.X.f{Pm.Names.at(ns, 0n),
+          E.X.arg{Bk.Quan.Q1{}, E.f2(Pm.Names.at(ns, 1n), E.X.v{Sp.T.u32(qa)}, E.X.v{Sp.T.u32(qb)}, Sp.T.bool(U32.is_ge(qa, qb))),
+          E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(n0)},
+          E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.bool(sa)},
+          E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.word(n0, ga)},
+          E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(qa)},
+          E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.bool(sb)},
+          E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.word(n0, gb)},
+          E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(qb)}, E.X.nil{}}}}}}}}},
+          En.T.real(1n+n0, Fl.Float.sum.order(U32.is_ge(qa, qb), n0, sa, ga, qa, sb, gb, qb))},
+        hb, {==},
+        ((({==}, ((({==}, P.u32(qa)), (({==}, P.u32(qb)), Unit{})), Ba.u32_is_ge(ds, Pm.Names.at(ns, 1n), gd1, qa, qb))), (({==}, P.nat(n0)), (({==}, P.bool(sa)),
+         (({==}, P.word(n0, ga)), (({==}, P.u32(qa)), (({==}, P.bool(sb)),
+         (({==}, P.word(n0, gb)), (({==}, P.u32(qb)), Unit{})))))))),
+         sum_order(ds, Pm.Names.at(ns, 0n), gd0, U32.is_ge(qa, qb), n0, sa, ga, qa, sb, gb, qb)), {==})
 
 def sum(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +g: G.Good<ds, Pm.Prim.flt{Pm.Flt.sum{}}, n>, +n0: Nat, +x: Fl.Float.Real<n0>, +y: Fl.Float.Real<n0>) -> E.Cl<ds, n, [W.A.l{Sp.T.nat(n0)}, W.A.l{En.T.real(n0, x)}, W.A.l{En.T.real(n0, y)}], En.T.real(1n+n0, Fl.Float.sum(n0, x, y))>:
   match g x y:
@@ -926,7 +985,84 @@ def real_integral(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +g: G.Good<ds, 
       +gd6 = Cn.pick(G.us(Pm.Prim.flt{Pm.Flt.real_integral{}}), ns, 6n, ds, hg, {==})
       +gd7 = Cn.pick(G.us(Pm.Prim.flt{Pm.Flt.real_integral{}}), ns, 7n, ds, hg, {==})
       +gd8 = Cn.pick(G.us(Pm.Prim.flt{Pm.Flt.real_integral{}}), ns, 8n, ds, hg, {==})
-      E.cl(ds, n, [W.A.l{En.T.dir(d)}, W.A.l{Sp.T.nat(w)}, W.A.l{En.T.real(w, Fl.Float.Real{b1, w2, q3})}], En.T.real(w, Fl.Float.Real.integral(d, w, Fl.Float.Real{b1, w2, q3})), G.tm(Pm.Prim.flt{Pm.Flt.real_integral{}}, Con{n, ns}), E.X.f{Pm.Names.at(ns, 0n), E.X.dead{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{Pm.Name.fl_real()}, Sp.T.nat(w)}, E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 1n), E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(q3)}, E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 2n), E.X.nil{}, Sp.T.u32(Fl.Float.offset())}, E.X.nil{}}}, Sp.T.bool(U32.is_ge(q3, Fl.Float.offset()))}, E.X.arg{Bk.Quan.Q1{}, E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.fl_real()}}, E.X.tup{E.X.v{Sp.T.bool(b1)}, E.X.tup{E.X.v{Sp.T.word(w, w2)}, E.X.tup{E.X.v{Sp.T.u32(q3)}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}}}, E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 3n), E.X.arg{Bk.Quan.Q1{}, E.X.v{En.T.dir(d)}, E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.nat(w)}, E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.bool(b1)}, E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 4n), E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 5n), E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 6n), E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 7n), E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 2n), E.X.nil{}, Sp.T.u32(Fl.Float.offset())}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(q3)}, E.X.nil{}}}, Sp.T.u32(U32.sub(Fl.Float.offset(), q3))}, E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 8n), E.X.arg{Bk.Quan.Q1{}, E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.succ()}}, E.X.tup{E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.succ()}}, E.X.tup{E.X.v{Sp.T.nat(w)}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}, E.X.nil{}}, Sp.T.u32(U32.from_nat(1n+1n+w))}, E.X.nil{}}}, Sp.T.u32(U32.min(U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w)))}, E.X.nil{}}, Sp.T.nat(U32.to_nat(U32.min(U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w))))}, E.X.arg{Bk.Quan.Q2{}, E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.succ()}}, E.X.tup{E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.succ()}}, E.X.tup{E.X.v{Sp.T.nat(w)}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}, E.X.arg{Bk.Quan.Q1{}, E.X.tup{E.X.v{Bk.Term.Lab{Pg.Program.name.wcon()}}, E.X.tup{E.X.tup{E.X.v{Bk.Term.Lab{Pg.Program.name.false()}}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}, E.X.tup{E.X.tup{E.X.v{Bk.Term.Lab{Pg.Program.name.wcon()}}, E.X.tup{E.X.tup{E.X.v{Bk.Term.Lab{Pg.Program.name.false()}}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}, E.X.tup{E.X.v{Sp.T.word(w, w2)}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}}, E.X.nil{}}}}, Sp.T.word(1n+1n+w, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w))), 1n+1n+w, WCon{False{}, WCon{False{}, w2}}))}, E.X.nil{}}}}}, En.T.real(w, Fl.Float.Real.integral.of(d, w, b1, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w))), 1n+1n+w, WCon{False{}, WCon{False{}, w2}})))}, E.X.nil{}}}}}, En.T.real(w, Bool.pick(Fl.Float.Real<w>, U32.is_ge(q3, Fl.Float.offset()), Fl.Float.Real{b1, w2, q3}, Fl.Float.Real.integral.of(d, w, b1, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w))), 1n+1n+w, WCon{False{}, WCon{False{}, w2}}))))}, hb, {==}, ((({==}, ((({==}, P.u32(q3)), (({==}, (Unit{}, offset(ds, Pm.Names.at(ns, 2n), gd2))), Unit{})), Ba.u32_is_ge(ds, Pm.Names.at(ns, 1n), gd1, q3, Fl.Float.offset()))), (({==}, ({==}, (P.bool(b1), (P.word(w, w2), (P.u32(q3), {==}))))), (({==}, ((({==}, En.dir(d)), (({==}, P.nat(w)), (({==}, P.bool(b1)), (({==}, ((({==}, ((({==}, ((({==}, ((({==}, (Unit{}, offset(ds, Pm.Names.at(ns, 2n), gd2))), (({==}, P.u32(q3)), Unit{})), Ba.u32_sub(ds, Pm.Names.at(ns, 7n), gd7, Fl.Float.offset(), q3))), (({==}, ((({==}, ({==}, (({==}, (P.nat(w), {==})), {==}))), Unit{}), Ba.u32_from_nat(ds, Pm.Names.at(ns, 8n), gd8, 1n+1n+w))), Unit{})), Ba.u32_min(ds, Pm.Names.at(ns, 6n), gd6, U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w)))), Unit{}), Ba.u32_to_nat(ds, Pm.Names.at(ns, 5n), gd5, U32.min(U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w))))), (({==}, ({==}, (({==}, (P.nat(w), {==})), {==}))), (({==}, ({==}, (({==}, {==}), (({==}, (({==}, {==}), (P.word(w, w2), {==}))), {==})))), Unit{}))), shr_jam(ds, Pm.Names.at(ns, 4n), gd4, U32.to_nat(U32.min(U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w))), 1n+1n+w, WCon{False{}, WCon{False{}, w2}}))), Unit{})))), real_integral_of(ds, Pm.Names.at(ns, 3n), gd3, d, w, b1, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w))), 1n+1n+w, WCon{False{}, WCon{False{}, w2}})))), Unit{}))), Ba.pick_real(ds, Pm.Names.at(ns, 0n), gd0, Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{Pm.Name.fl_real()}, Sp.T.nat(w)}, w, U32.is_ge(q3, Fl.Float.offset()), Fl.Float.Real{b1, w2, q3}, Fl.Float.Real.integral.of(d, w, b1, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w))), 1n+1n+w, WCon{False{}, WCon{False{}, w2}})))), {==})
+      +cx = {E.X.f{Pm.Names.at(ns, 1n), E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(q3)}, E.X.arg{Bk.Quan.Q1{},
+        E.X.f{Pm.Names.at(ns, 2n), E.X.nil{}, Sp.T.u32(Fl.Float.offset())}, E.X.nil{}}}, Sp.T.bool(U32.is_ge(q3,
+        Fl.Float.offset()))} : E.X}
+      +zx = {E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.fl_real()}}, E.X.tup{E.X.v{Sp.T.bool(b1)}, E.X.tup{E.X.v{Sp.T.word(w, w2)},
+        E.X.tup{E.X.v{Sp.T.u32(q3)}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}}} : E.X}
+      +sk = {If.Sk.app{Bk.Quan.Q1{}, If.Sk.app{Bk.Quan.Q2{}, If.Sk.app{Bk.Quan.Q2{}, If.Sk.app{Bk.Quan.Q1{},
+        If.Sk.k{Bk.Term.Ref{Pm.Names.at(ns, 3n)}}, If.Sk.p{En.T.dir(d)}}, If.Sk.p{Sp.T.nat(w)}},
+        If.Sk.p{Sp.T.bool(b1)}}, If.Sk.app{Bk.Quan.Q1{}, If.Sk.app{Bk.Quan.Q2{}, If.Sk.app{Bk.Quan.Q1{},
+        If.Sk.k{Bk.Term.Ref{Pm.Names.at(ns, 4n)}}, If.Sk.app{Bk.Quan.Q1{}, If.Sk.k{Bk.Term.Ref{Pm.Names.at(ns, 5n)}},
+        If.Sk.app{Bk.Quan.Q1{}, If.Sk.app{Bk.Quan.Q1{}, If.Sk.k{Bk.Term.Ref{Pm.Names.at(ns, 6n)}},
+        If.Sk.app{Bk.Quan.Q1{}, If.Sk.app{Bk.Quan.Q1{}, If.Sk.k{Bk.Term.Ref{Pm.Names.at(ns, 7n)}},
+        If.Sk.k{Bk.Term.Ref{Pm.Names.at(ns, 2n)}}}, If.Sk.p{Sp.T.u32(q3)}}}, If.Sk.app{Bk.Quan.Q1{},
+        If.Sk.k{Bk.Term.Ref{Pm.Names.at(ns, 8n)}}, If.Sk.tup{Bk.Quan.Q1{}, If.Sk.k{Bk.Term.Lab{Pm.Name.succ()}},
+        If.Sk.tup{Bk.Quan.Q1{}, If.Sk.tup{Bk.Quan.Q1{}, If.Sk.k{Bk.Term.Lab{Pm.Name.succ()}}, If.Sk.tup{Bk.Quan.Q1{},
+        If.Sk.p{Sp.T.nat(w)}, If.Sk.k{Bk.Term.Lab{Pg.Program.name.unit()}}}},
+        If.Sk.k{Bk.Term.Lab{Pg.Program.name.unit()}}}}}}}}, If.Sk.tup{Bk.Quan.Q1{},
+        If.Sk.k{Bk.Term.Lab{Pm.Name.succ()}}, If.Sk.tup{Bk.Quan.Q1{}, If.Sk.tup{Bk.Quan.Q1{},
+        If.Sk.k{Bk.Term.Lab{Pm.Name.succ()}}, If.Sk.tup{Bk.Quan.Q1{}, If.Sk.p{Sp.T.nat(w)},
+        If.Sk.k{Bk.Term.Lab{Pg.Program.name.unit()}}}}, If.Sk.k{Bk.Term.Lab{Pg.Program.name.unit()}}}}},
+        If.Sk.tup{Bk.Quan.Q1{}, If.Sk.k{Bk.Term.Lab{Pg.Program.name.wcon()}}, If.Sk.tup{Bk.Quan.Q1{},
+        If.Sk.tup{Bk.Quan.Q1{}, If.Sk.k{Bk.Term.Lab{Pg.Program.name.false()}},
+        If.Sk.k{Bk.Term.Lab{Pg.Program.name.unit()}}}, If.Sk.tup{Bk.Quan.Q1{}, If.Sk.tup{Bk.Quan.Q1{},
+        If.Sk.k{Bk.Term.Lab{Pg.Program.name.wcon()}}, If.Sk.tup{Bk.Quan.Q1{}, If.Sk.tup{Bk.Quan.Q1{},
+        If.Sk.k{Bk.Term.Lab{Pg.Program.name.false()}}, If.Sk.k{Bk.Term.Lab{Pg.Program.name.unit()}}},
+        If.Sk.tup{Bk.Quan.Q1{}, If.Sk.p{Sp.T.word(w, w2)}, If.Sk.k{Bk.Term.Lab{Pg.Program.name.unit()}}}}},
+        If.Sk.k{Bk.Term.Lab{Pg.Program.name.unit()}}}}}}} : If.Sk}
+      +yx = {E.X.f{Pm.Names.at(ns, 3n), E.X.arg{Bk.Quan.Q1{}, E.X.v{En.T.dir(d)}, E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.nat(w)},
+        E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.bool(b1)}, E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 4n),
+        E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 5n), E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 6n),
+        E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 7n), E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 2n), E.X.nil{},
+        Sp.T.u32(Fl.Float.offset())}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(q3)}, E.X.nil{}}},
+        Sp.T.u32(U32.sub(Fl.Float.offset(), q3))}, E.X.arg{Bk.Quan.Q1{}, E.X.f{Pm.Names.at(ns, 8n),
+        E.X.arg{Bk.Quan.Q1{}, E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.succ()}},
+        E.X.tup{E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.succ()}}, E.X.tup{E.X.v{Sp.T.nat(w)},
+        E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}, E.X.nil{}},
+        Sp.T.u32(U32.from_nat(1n+1n+w))}, E.X.nil{}}}, Sp.T.u32(U32.min(U32.sub(Fl.Float.offset(), q3),
+        U32.from_nat(1n+1n+w)))}, E.X.nil{}}, Sp.T.nat(U32.to_nat(U32.min(U32.sub(Fl.Float.offset(), q3),
+        U32.from_nat(1n+1n+w))))}, E.X.arg{Bk.Quan.Q2{}, E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.succ()}},
+        E.X.tup{E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.succ()}}, E.X.tup{E.X.v{Sp.T.nat(w)},
+        E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}},
+        E.X.arg{Bk.Quan.Q1{}, E.X.tup{E.X.v{Bk.Term.Lab{Pg.Program.name.wcon()}},
+        E.X.tup{E.X.tup{E.X.v{Bk.Term.Lab{Pg.Program.name.false()}}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}},
+        E.X.tup{E.X.tup{E.X.v{Bk.Term.Lab{Pg.Program.name.wcon()}},
+        E.X.tup{E.X.tup{E.X.v{Bk.Term.Lab{Pg.Program.name.false()}}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}},
+        E.X.tup{E.X.v{Sp.T.word(w, w2)}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}},
+        E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}}, E.X.nil{}}}}, Sp.T.word(1n+1n+w,
+        Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w))), 1n+1n+w,
+        WCon{False{}, WCon{False{}, w2}}))}, E.X.nil{}}}}}, En.T.real(w, Fl.Float.Real.integral.of(d, w, b1,
+        Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w))), 1n+1n+w,
+        WCon{False{}, WCon{False{}, w2}})))} : E.X}
+      E.cl(ds, n, [W.A.l{En.T.dir(d)}, W.A.l{Sp.T.nat(w)}, W.A.l{En.T.real(w, Fl.Float.Real{b1, w2, q3})}],
+        En.T.real(w, Fl.Float.Real.integral(d, w, Fl.Float.Real{b1, w2, q3})),
+        G.tm(Pm.Prim.flt{Pm.Flt.real_integral{}}, Con{n, ns}),
+        E.X.run{If.normalize_if.tm(Pm.Names.at(ns, 0n), Sp.T.nat(w), cx, zx, If.Sk.src(sk, 0n)),
+          En.T.real(w, Fl.Float.Real.integral(d, w, Fl.Float.Real{b1, w2, q3}))}, hb, {==},
+        If.normalize_if(ds, Pm.Names.at(ns, 0n), gd0, Sp.T.nat(w), cx, zx, If.Sk.src(sk, 0n), yx,
+          w, U32.is_ge(q3, Fl.Float.offset()), Fl.Float.Real{b1, w2, q3},
+          Fl.Float.Real.integral.of(d, w, b1, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(Fl.Float.offset(), q3),
+          U32.from_nat(1n+1n+w))), 1n+1n+w, WCon{False{}, WCon{False{}, w2}})),
+          ((({==}, P.u32(q3)), (({==}, (Unit{}, offset(ds, Pm.Names.at(ns, 2n), gd2))), Unit{})), Ba.u32_is_ge(ds,
+          Pm.Names.at(ns, 1n), gd1, q3, Fl.Float.offset())),
+          ({==}, (P.bool(b1), (P.word(w, w2), (P.u32(q3), {==})))),
+          If.sk.inst(sk, If.nothing(), ((((Unit{}, En.dir(d)), P.nat(w)), P.bool(b1)), (((Unit{}, (Unit{}, ((Unit{}, ((Unit{},
+            Unit{}), P.u32(q3))), (Unit{}, (Unit{}, ((Unit{}, (P.nat(w), Unit{})), Unit{})))))),
+            (Unit{}, ((Unit{}, (P.nat(w), Unit{})), Unit{}))), (Unit{}, ((Unit{}, Unit{}), ((Unit{},
+            ((Unit{}, Unit{}), (P.word(w, w2), Unit{}))), Unit{})))))),
+          ((({==}, En.dir(d)), (({==}, P.nat(w)), (({==}, P.bool(b1)), (({==}, ((({==}, ((({==}, ((({==}, ((({==},
+          (Unit{}, offset(ds, Pm.Names.at(ns, 2n), gd2))), (({==}, P.u32(q3)), Unit{})), Ba.u32_sub(ds, Pm.Names.at(ns,
+          7n), gd7, Fl.Float.offset(), q3))), (({==}, ((({==}, ({==}, (({==}, (P.nat(w), {==})), {==}))), Unit{}),
+          Ba.u32_from_nat(ds, Pm.Names.at(ns, 8n), gd8, 1n+1n+w))), Unit{})), Ba.u32_min(ds, Pm.Names.at(ns, 6n), gd6,
+          U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w)))), Unit{}), Ba.u32_to_nat(ds, Pm.Names.at(ns, 5n), gd5,
+          U32.min(U32.sub(Fl.Float.offset(), q3), U32.from_nat(1n+1n+w))))), (({==}, ({==}, (({==}, (P.nat(w), {==})),
+          {==}))), (({==}, ({==}, (({==}, {==}), (({==}, (({==}, {==}), (P.word(w, w2), {==}))), {==})))), Unit{}))),
+          shr_jam(ds, Pm.Names.at(ns, 4n), gd4, U32.to_nat(U32.min(U32.sub(Fl.Float.offset(), q3),
+          U32.from_nat(1n+1n+w))), 1n+1n+w, WCon{False{}, WCon{False{}, w2}}))), Unit{})))), real_integral_of(ds,
+          Pm.Names.at(ns, 3n), gd3, d, w, b1, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(Fl.Float.offset(), q3),
+          U32.from_nat(1n+1n+w))), 1n+1n+w, WCon{False{}, WCon{False{}, w2}}))),
+          {==}, {==}, {==}), {==})
 
 def integral_class(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +g: G.Good<ds, Pm.Prim.flt{Pm.Flt.integral_class{}}, n>, +d: Fl.Float.Dir, +w: Nat, +a: Fl.Float.Class<w>) -> E.Cl<ds, n, [W.A.l{En.T.dir(d)}, W.A.l{Sp.T.nat(w)}, W.A.l{En.T.class(w, a)}], En.T.class(w, Fl.Float.integral.class(d, w, a))>:
   match g a:

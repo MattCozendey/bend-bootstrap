@@ -450,7 +450,7 @@ def pure.big(+d: Fl.Float.Dir, +s: Bool, +e: Nat, +g: Nat, +aw: U32, +h: Vi.Numb
         {Bool.pick(U32, _, 2143289344, Vi.X(s, Cl.Size(e, g))) == Mt.Out(24n, Fl.Float.integral.class(d, 24n, Mt.Num(23n, s, g, Vi.Low(e)))) : U32}
       +qge = pure.big.ge(e, U32.to_nat(65387), U32.to_nat(65536), most, ge, {==}, {==})
       %Equal.sym(Bool, U32.is_ge(Vi.Low(e), 65536), True{}, qge) :
-        {Vi.X(s, Cl.Size(e, g)) == Mt.Out(24n, Fl.Float.Class.num{Bool.pick(Fl.Float.Real<24n>, _, Fl.Float.Real{s, N.from(24n, g), Vi.Low(e)}, Fl.Float.Real.integral.of(d, 24n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(65536, Vi.Low(e)), 26)), 26n, WCon{False{}, WCon{False{}, N.from(24n, g)}})))}) : U32}
+        {Vi.X(s, Cl.Size(e, g)) == Mt.Out(24n, Fl.Float.Class.num{Fl.Float.normalize.if(24n, _, Fl.Float.Real{s, N.from(24n, g), Vi.Low(e)}, u => Fl.Float.Real.integral.of(d, 24n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(65536, Vi.Low(e)), 26)), 26n, WCon{False{}, WCon{False{}, N.from(24n, g)}})))}) : U32}
       Equal.sym(U32, Mt.Out(24n, Mt.Num(23n, s, g, Vi.Low(e))), Vi.X(s, Cl.Size(e, g)),
         exact.of(s, e, 23n, 0n, g, Vi.Low(e), U32.to_nat(65410), {==}, top, {==}, most,
           pure.big.eq(e, U32.to_nat(65410), {==})))
@@ -580,7 +580,7 @@ def pure.small(+d: Fl.Float.Dir, +s: Bool, +e: Nat, +g: Nat, +h: Vi.Number<Vi.X(
         {U32.or(Ro.Sign(s), Bool.pick(U32, _, 1065353216, 0)) == Mt.Out(24n, Fl.Float.integral.class(d, 24n, Mt.Num(23n, s, g, Vi.Low(e)))) : U32}
       +qlt = low.lt(e, U32.to_nat(65387), U32.to_nat(65536), Li.le([e], [Li.Two{Li.E.v{0n}, Li.E.k{125n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{149n}, (le, Unit{}), {==}), {==}, {==})
       %Equal.sym(Bool, U32.is_ge(Vi.Low(e), 65536), False{}, qlt) :
-        {U32.or(Ro.Sign(s), Bool.pick(U32, Away(d, s), 1065353216, 0)) == Mt.Out(24n, Fl.Float.Class.num{Bool.pick(Fl.Float.Real<24n>, _, Fl.Float.Real{s, N.from(24n, g), Vi.Low(e)}, Fl.Float.Real.integral.of(d, 24n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(65536, Vi.Low(e)), 26)), 26n, WCon{False{}, WCon{False{}, N.from(24n, g)}})))}) : U32}
+        {U32.or(Ro.Sign(s), Bool.pick(U32, Away(d, s), 1065353216, 0)) == Mt.Out(24n, Fl.Float.Class.num{Fl.Float.normalize.if(24n, _, Fl.Float.Real{s, N.from(24n, g), Vi.Low(e)}, u => Fl.Float.Real.integral.of(d, 24n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(65536, Vi.Low(e)), 26)), 26n, WCon{False{}, WCon{False{}, N.from(24n, g)}})))}) : U32}
       +k = Nat.sub(149n, e)
       +ek = K.le.sub(e, 149n, Li.le([e], [Li.Two{Li.E.v{0n}, Li.E.k{125n}}], Li.E.v{0n}, Li.E.k{149n}, (le, Unit{}), {==}))
       +lk = Li.le([e, k], [Li.Two{Li.E.v{0n}, Li.E.k{125n}}, Li.Two{Li.E.k{149n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}], Li.E.k{24n}, Li.E.v{1n},
@@ -835,7 +835,7 @@ def pure.mid(+d: Fl.Float.Dir, +s: Bool, +e: Nat, +g: Nat, +h: Vi.Number<Vi.X(s,
         {_ == Mt.Out(24n, Fl.Float.integral.class(d, 24n, Mt.Num(23n, s, g, Vi.Low(e)))) : U32}
       +qlt = low.lt(e, U32.to_nat(65387), U32.to_nat(65536), Li.le([e], [Li.Two{Li.E.v{0n}, Li.E.k{148n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{149n}, (le, Unit{}), {==}), {==}, {==})
       %Equal.sym(Bool, U32.is_ge(Vi.Low(e), 65536), False{}, qlt) :
-        {Vi.X(s, Cl.Size(e, Q.times2(k, Nat.add(Fi.One(up), i)))) == Mt.Out(24n, Fl.Float.Class.num{Bool.pick(Fl.Float.Real<24n>, _, Fl.Float.Real{s, N.from(24n, g), Vi.Low(e)}, Fl.Float.Real.integral.of(d, 24n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(65536, Vi.Low(e)), 26)), 26n, WCon{False{}, WCon{False{}, N.from(24n, g)}})))}) : U32}
+        {Vi.X(s, Cl.Size(e, Q.times2(k, Nat.add(Fi.One(up), i)))) == Mt.Out(24n, Fl.Float.Class.num{Fl.Float.normalize.if(24n, _, Fl.Float.Real{s, N.from(24n, g), Vi.Low(e)}, u => Fl.Float.Real.integral.of(d, 24n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(65536, Vi.Low(e)), 26)), 26n, WCon{False{}, WCon{False{}, N.from(24n, g)}})))}) : U32}
       %Equal.sym(U32, U32.sub(65536, Vi.Low(e)), Gr.U(k), low.sub(e, k, ee)) :
         {Vi.X(s, Cl.Size(e, Q.times2(k, Nat.add(Fi.One(up), i)))) == Mt.Out(24n, Fl.Float.Class.num{Fl.Float.Real.integral.of(d, 24n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(_, 26)), 26n, WCon{False{}, WCon{False{}, N.from(24n, g)}}))}) : U32}
       +emin = min.u32(True{}, k, 26n, fk, {==}, K.le.lt(k, 26n, Li.le([k], [Li.Two{Li.E.v{0n}, Li.E.k{23n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{26n}, (lk23, Unit{}), {==})))

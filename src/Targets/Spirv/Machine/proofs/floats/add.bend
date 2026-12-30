@@ -351,26 +351,26 @@ def sum.of.comm.c(+n: Nat, c: Cmp, +sa: Bool, +ga: Word(n), +qa: U32, +sb: Bool,
     case GT{}:
       +hf = Equal.trans(Cmp, U32.cmp(qb, qa), Cmp.flip(U32.cmp(qa, qb)), LT{}, u32.cmp.flip(qa, qb), Equal.cong(Cmp, Cmp, k => Cmp.flip(k), U32.cmp(qa, qb), GT{}, hc))
       %Equal.sym(Cmp, U32.cmp(qa, qb), GT{}, hc) :
-        {Bool.pick(Fl.Float.Real<1n+n>, Cmp.is_ge(_), Fl.Float.sum.align(n, sa, ga, qa, sb, gb, qb), Fl.Float.sum.align(n, sb, gb, qb, sa, ga, qa)) ==
-         Bool.pick(Fl.Float.Real<1n+n>, U32.is_ge(qb, qa), Fl.Float.sum.align(n, sb, gb, qb, sa, ga, qa), Fl.Float.sum.align(n, sa, ga, qa, sb, gb, qb)) : Fl.Float.Real<1n+n>}
+        {Fl.Float.sum.order(Cmp.is_ge(_), n, sa, ga, qa, sb, gb, qb) ==
+         Fl.Float.sum.order(U32.is_ge(qb, qa), n, sb, gb, qb, sa, ga, qa) : Fl.Float.Real<1n+n>}
       %Equal.sym(Cmp, U32.cmp(qb, qa), LT{}, hf) :
-        {Fl.Float.sum.align(n, sa, ga, qa, sb, gb, qb) == Bool.pick(Fl.Float.Real<1n+n>, Cmp.is_ge(_), Fl.Float.sum.align(n, sb, gb, qb, sa, ga, qa), Fl.Float.sum.align(n, sa, ga, qa, sb, gb, qb)) : Fl.Float.Real<1n+n>}
+        {Fl.Float.sum.align(n, sa, ga, qa, sb, gb, qb) == Fl.Float.sum.order(Cmp.is_ge(_), n, sb, gb, qb, sa, ga, qa) : Fl.Float.Real<1n+n>}
       {==}
     case LT{}:
       +hf = Equal.trans(Cmp, U32.cmp(qb, qa), Cmp.flip(U32.cmp(qa, qb)), GT{}, u32.cmp.flip(qa, qb), Equal.cong(Cmp, Cmp, k => Cmp.flip(k), U32.cmp(qa, qb), LT{}, hc))
       %Equal.sym(Cmp, U32.cmp(qa, qb), LT{}, hc) :
-        {Bool.pick(Fl.Float.Real<1n+n>, Cmp.is_ge(_), Fl.Float.sum.align(n, sa, ga, qa, sb, gb, qb), Fl.Float.sum.align(n, sb, gb, qb, sa, ga, qa)) ==
-         Bool.pick(Fl.Float.Real<1n+n>, U32.is_ge(qb, qa), Fl.Float.sum.align(n, sb, gb, qb, sa, ga, qa), Fl.Float.sum.align(n, sa, ga, qa, sb, gb, qb)) : Fl.Float.Real<1n+n>}
+        {Fl.Float.sum.order(Cmp.is_ge(_), n, sa, ga, qa, sb, gb, qb) ==
+         Fl.Float.sum.order(U32.is_ge(qb, qa), n, sb, gb, qb, sa, ga, qa) : Fl.Float.Real<1n+n>}
       %Equal.sym(Cmp, U32.cmp(qb, qa), GT{}, hf) :
-        {Fl.Float.sum.align(n, sb, gb, qb, sa, ga, qa) == Bool.pick(Fl.Float.Real<1n+n>, Cmp.is_ge(_), Fl.Float.sum.align(n, sb, gb, qb, sa, ga, qa), Fl.Float.sum.align(n, sa, ga, qa, sb, gb, qb)) : Fl.Float.Real<1n+n>}
+        {Fl.Float.sum.align(n, sb, gb, qb, sa, ga, qa) == Fl.Float.sum.order(Cmp.is_ge(_), n, sb, gb, qb, sa, ga, qa) : Fl.Float.Real<1n+n>}
       {==}
     case EQ{}:
       +eq = Q.eq.of(qa, qb, Equal.cong(Cmp, Bool, k => Cmp.is_eq(k), U32.cmp(qa, qb), EQ{}, hc))
       %eq :
         {Fl.Float.sum.of(n, Fl.Float.Real{sa, ga, qa}, Fl.Float.Real{sb, gb, _}) == Fl.Float.sum.of(n, Fl.Float.Real{sb, gb, _}, Fl.Float.Real{sa, ga, qa}) : Fl.Float.Real<1n+n>}
       %Equal.sym(Bool, U32.is_ge(qa, qa), True{}, Equal.cong(Cmp, Bool, k => Cmp.is_ge(k), U32.cmp(qa, qa), EQ{}, (%Equal.sym(U32, qa, qb, eq) : {U32.cmp(qa, _) == EQ{} : Cmp}; hc))) :
-        {Bool.pick(Fl.Float.Real<1n+n>, _, Fl.Float.sum.align(n, sa, ga, qa, sb, gb, qa), Fl.Float.sum.align(n, sb, gb, qa, sa, ga, qa)) ==
-         Bool.pick(Fl.Float.Real<1n+n>, _, Fl.Float.sum.align(n, sb, gb, qa, sa, ga, qa), Fl.Float.sum.align(n, sa, ga, qa, sb, gb, qa)) : Fl.Float.Real<1n+n>}
+        {Fl.Float.sum.order(_, n, sa, ga, qa, sb, gb, qa) ==
+         Fl.Float.sum.order(_, n, sb, gb, qa, sa, ga, qa) : Fl.Float.Real<1n+n>}
       %Equal.sym(U32, U32.sub(qa, qa), 0, Gr.eq([], [qa], Gr.G.s{Gr.G.v{0n}, Gr.G.v{0n}}, Gr.G.k{0}, {==})) :
         {Fl.Float.sum.signed(n, Bool.xor(sa, sb), sa, sb, Sd.Word.resize(n, 1n+n, ga), Fl.Float.shr_jam(U32.to_nat(U32.min(_, U32.from_nat(1n+n))), 1n+n, Sd.Word.resize(n, 1n+n, gb)), qa) ==
          Fl.Float.sum.signed(n, Bool.xor(sb, sa), sb, sa, Sd.Word.resize(n, 1n+n, gb), Fl.Float.shr_jam(U32.to_nat(U32.min(_, U32.from_nat(1n+n))), 1n+n, Sd.Word.resize(n, 1n+n, ga)), qa) : Fl.Float.Real<1n+n>}
@@ -1195,7 +1195,7 @@ def spec.sum.norm(+sa: Bool, +ea: Nat, +ga: Nat, +ka: Nat, +sb: Bool, +eb: Nat, 
     {Fl.Float.sum.of(27n, Fl.Float.Real{sa, N.from(27n, Q.times2(da, ga)), qa}, _) ==
      Fl.Float.sum.signed(27n, Bool.xor(sa, sb), sa, sb, N.from(28n, Q.times2(da, ga)), N.from(28n, Dg.Lose(Ro.Least(del, 28n), Q.times2(db, gb))), qa) : Fl.Float.Real<28n>}
   %Equal.sym(Bool, U32.is_ge(qa, qb), True{}, hge) :
-    {Bool.pick(Fl.Float.Real<28n>, _, Fl.Float.sum.align(27n, sa, N.from(27n, Q.times2(da, ga)), qa, sb, N.from(27n, Q.times2(db, gb)), qb), Fl.Float.sum.align(27n, sb, N.from(27n, Q.times2(db, gb)), qb, sa, N.from(27n, Q.times2(da, ga)), qa)) ==
+    {Fl.Float.sum.order(_, 27n, sa, N.from(27n, Q.times2(da, ga)), qa, sb, N.from(27n, Q.times2(db, gb)), qb) ==
      Fl.Float.sum.signed(27n, Bool.xor(sa, sb), sa, sb, N.from(28n, Q.times2(da, ga)), N.from(28n, Dg.Lose(Ro.Least(del, 28n), Q.times2(db, gb))), qa) : Fl.Float.Real<28n>}
   %Equal.sym(Word(28n), Sd.Word.resize(27n, 28n, N.from(27n, Q.times2(da, ga))), N.from(28n, Q.times2(da, ga)), Ne.pad(27n, 28n, Q.times2(da, ga), fan, {==})) :
     {Fl.Float.sum.signed(27n, Bool.xor(sa, sb), sa, sb, _, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(qa, qb), 28)), 28n, Sd.Word.resize(27n, 28n, N.from(27n, Q.times2(db, gb)))), qa) ==

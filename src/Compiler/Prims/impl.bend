@@ -121,6 +121,7 @@ type Flt is Data:
   Flt.f32_trunc{}
   Flt.convert_u{}
   Flt.f32_convert{}
+  Flt.sum_order{}
 
 type Prim is Data:
   Prim.nat_add{}
@@ -637,6 +638,18 @@ def Name.base_nat_double() -> List<&2, Word(8n)>:
 def Pat.ref(k: List<&2, Word(8n)>) -> Pat:
   Pat.is{Bk.Term.Ref{k}}
 
+# Float.sum.order passes the operand with the larger exponent first.
+def Pat.sum.align(sa: Nat, ga: Nat, qa: Nat, sb: Nat, gb: Nat, qb: Nat) -> Pat:
+  Pat.lam1(7n, Pat.on{Pat.on{Pat.app2(Pat.app2(
+    Pat.on{Pat.app2(Pat.app2(Pat.def{1n}, Pat.var(6n)), Pat.var(sa)), ga},
+    Pat.var(qa)), Pat.var(sb)), gb}, qb})
+
+# Float.sum.of uses each exponent twice, once for comparison and once for alignment.
+def Pat.sum.real(h: Pat) -> Pat:
+  +efq = {Pat.is{Bk.Term.Efq{}} : Pat}
+  fields = {Pat.prj{Pat.lam{Bk.Quan.Q2{}, 1n, Pat.mat{Pg.Program.name.unit(), h, efq}}} : Pat}
+  Pat.prj{Pat.mat{Name.fl_real(), Pat.prj{Pat.lam1(1n, Pat.prj{Pat.lam1(1n, fields)})}, efq}}
+
 def Flt.row(f: Flt) -> Row:
   match f:
     case Flt.f32_bits{}:
@@ -727,8 +740,13 @@ def Flt.row(f: Flt) -> Row:
       Row{[Prim.word_add{}, Prim.flt{Flt.sum_diff{}}, Prim.word_cmp{}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.con3(Name.fl_real(), Pat.var(4n), Pat.on{Pat.on{Pat.app1(Pat.def{1n}, Pat.succ(Pat.var(5n))), 2n}, 1n}, Pat.var(0n)))})}, Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.on{Pat.app2(Pat.app2(Pat.on{Pat.on{Pat.app1(Pat.app2(Pat.def{2n}, Pat.var(5n)), Pat.on{Pat.on{Pat.app1(Pat.def{3n}, Pat.succ(Pat.var(5n))), 2n}, 1n}), 4n}, 3n}, Pat.var(2n)), Pat.var(1n)), 0n})})}, Pat.is{Bk.Term.Efq{}}}}}}}
     case Flt.sum_align{}:
       Row{[Prim.flt{Flt.sum_signed{}}, Prim.bool_xor{}, Prim.flt{Flt.sd_resize{}}, Prim.flt{Flt.shr_jam{}}, Prim.u32_to_nat{}, Prim.u32_min{}, Prim.u32_sub{}, Prim.u32_from_nat{}], Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(2n, Pat.on{Pat.app2(Pat.app2(Pat.on{Pat.app2(Pat.app1(Pat.app2(Pat.def{1n}, Pat.var(6n)), Pat.on{Pat.on{Pat.def{2n}, 5n}, 2n}), Pat.var(5n)), 2n}, Pat.on{Pat.app1(Pat.on{Pat.def{3n}, 6n}, Pat.succ(Pat.var(6n))), 4n}), Pat.app1(Pat.app2(Pat.app1(Pat.def{4n}, Pat.app1(Pat.def{5n}, Pat.app1(Pat.app1(Pat.def{6n}, Pat.on{Pat.on{Pat.def{7n}, 3n}, 0n}), Pat.app1(Pat.def{8n}, Pat.succ(Pat.var(6n)))))), Pat.succ(Pat.var(6n))), Pat.on{Pat.app1(Pat.on{Pat.def{3n}, 6n}, Pat.succ(Pat.var(6n))), 1n})), 3n})})}}
+    case Flt.sum_order{}:
+      Row{[Prim.flt{Flt.sum_align{}}], Pat.bool{Pat.sum.align(2n, 1n, 0n, 5n, 4n, 3n), Pat.sum.align(5n, 4n, 3n, 2n, 1n, 0n)}}
     case Flt.sum_of{}:
-      Row{[Prim.bool_pick{}, Prim.u32_is_ge{}, Prim.flt{Flt.sum_align{}}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q2{}, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q2{}, Pat.app1(Pat.app1(Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.app{Bk.Quan.Q0{}, Pat.ref(Name.fl_real()), Pat.succ(Pat.var(6n))}}, Pat.on{Pat.on{Pat.def{2n}, 3n}, 0n}), Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.on{Pat.app2(Pat.app2(Pat.def{3n}, Pat.var(6n)), Pat.var(5n)), 4n}, Pat.var(3n)), Pat.var(2n)), 1n}, 0n}), Pat.on{Pat.on{Pat.app2(Pat.app2(Pat.on{Pat.app2(Pat.app2(Pat.def{3n}, Pat.var(6n)), Pat.var(2n)), 1n}, Pat.var(0n)), Pat.var(5n)), 4n}, 3n}), Pat.is{Bk.Term.Efq{}}}}, Pat.is{Bk.Term.Efq{}}}}}}
+      ordered = Pat.app1(Pat.def{1n}, Pat.call2(2n, 3n, 0n))
+      body = {Pat.on{Pat.on{Pat.on{Pat.on{Pat.on{Pat.on{Pat.on{ordered, 6n}, 5n}, 4n}, 3n}, 2n}, 1n}, 0n} : Pat}
+      Row{[Prim.flt{Flt.sum_order{}}, Prim.u32_is_ge{}],
+        Pat.lam{Bk.Quan.Q2{}, 1n, Pat.sum.real(Pat.sum.real(body))}}
     case Flt.sum{}:
       Row{[Prim.flt{Flt.sum_of{}}, Prim.flt{Flt.normalize{}}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q1{}, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q1{}, Pat.app1(Pat.app1(Pat.app2(Pat.def{1n}, Pat.var(6n)), Pat.app2(Pat.app2(Pat.app2(Pat.app2(Pat.on{Pat.def{2n}, 6n}, Pat.var(6n)), Pat.var(5n)), Pat.var(4n)), Pat.var(3n))), Pat.app2(Pat.app2(Pat.app2(Pat.app2(Pat.on{Pat.def{2n}, 6n}, Pat.var(6n)), Pat.var(2n)), Pat.var(1n)), Pat.var(0n))), Pat.is{Bk.Term.Efq{}}}}, Pat.is{Bk.Term.Efq{}}}}}}
     case Flt.add_class{}:
@@ -820,7 +838,16 @@ def Flt.row(f: Flt) -> Row:
     case Flt.real_integral_of{}:
       Row{[Prim.bool_pick{}, Prim.flt{Flt.dir_is_up{}}, Prim.flt{Flt.lsb{}}, Prim.word_inc{}, Prim.flt{Flt.offset{}}], Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.prj{Pat.mat{Pg.Program.name.wcon(), Pat.prj{Pat.lam1(1n, Pat.prj{Pat.prj{Pat.mat{Pg.Program.name.wcon(), Pat.prj{Pat.lam1(1n, Pat.prj{Pat.lam{Bk.Quan.Q2{}, 1n, Pat.mat{Pg.Program.name.unit(), Pat.mat{Pg.Program.name.unit(), Pat.con3(Name.fl_real(), Pat.var(3n), Pat.on{Pat.app1(Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.on{Pat.ref(Name.word()), 4n}}, Pat.app1(Pat.app2(Pat.app2(Pat.on{Pat.on{Pat.def{2n}, 5n}, 3n}, Pat.var(2n)), Pat.var(1n)), Pat.on{Pat.on{Pat.def{3n}, 4n}, 0n})), Pat.on{Pat.on{Pat.def{4n}, 4n}, 0n}), 0n}, Pat.def{5n}), Pat.is{Bk.Term.Efq{}}}, Pat.is{Bk.Term.Efq{}}}}})}, Pat.is{Bk.Term.Efq{}}}}})}, Pat.is{Bk.Term.Efq{}}}}})}
     case Flt.real_integral{}:
-      Row{[Prim.bool_pick{}, Prim.u32_is_ge{}, Prim.flt{Flt.offset{}}, Prim.flt{Flt.real_integral_of{}}, Prim.flt{Flt.shr_jam{}}, Prim.u32_to_nat{}, Prim.u32_min{}, Prim.u32_sub{}, Prim.u32_from_nat{}], Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Name.fl_real(), 3n, Bk.Quan.Q2{}, Pat.app1(Pat.app1(Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.app{Bk.Quan.Q0{}, Pat.ref(Name.fl_real()), Pat.var(3n)}}, Pat.app1(Pat.on{Pat.def{2n}, 0n}, Pat.def{3n})), Pat.con3(Name.fl_real(), Pat.var(2n), Pat.var(1n), Pat.var(0n))), Pat.app1(Pat.app2(Pat.app2(Pat.on{Pat.def{4n}, 4n}, Pat.var(3n)), Pat.var(2n)), Pat.app1(Pat.app2(Pat.app1(Pat.def{5n}, Pat.app1(Pat.def{6n}, Pat.app1(Pat.app1(Pat.def{7n}, Pat.on{Pat.app1(Pat.def{8n}, Pat.def{3n}), 0n}), Pat.app1(Pat.def{9n}, Pat.succ(Pat.succ(Pat.var(3n))))))), Pat.succ(Pat.succ(Pat.var(3n)))), Pat.wcon(Pat.con0(Pg.Program.name.false()), Pat.wcon(Pat.con0(Pg.Program.name.false()), Pat.var(1n)))))), Pat.is{Bk.Term.Efq{}}}}})}
+      Row{[Prim.flt{Flt.normalize_if{}}, Prim.u32_is_ge{}, Prim.flt{Flt.offset{}}, Prim.flt{Flt.real_integral_of{}}, Prim.flt{Flt.shr_jam{}}, Prim.u32_to_nat{}, Prim.u32_min{}, Prim.u32_sub{}, Prim.u32_from_nat{}],
+        Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.one{Name.fl_real(), 3n, Bk.Quan.Q2{},
+          Pat.app1(Pat.app1(Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.var(3n)},
+            Pat.app1(Pat.on{Pat.def{2n}, 0n}, Pat.def{3n})), Pat.con3(Name.fl_real(), Pat.var(2n), Pat.var(1n), Pat.var(0n))),
+            Pat.lam1(1n, Pat.app1(Pat.app2(Pat.app2(Pat.on{Pat.def{4n}, 5n}, Pat.var(4n)), Pat.var(3n)),
+              Pat.app1(Pat.app2(Pat.app1(Pat.def{5n}, Pat.app1(Pat.def{6n}, Pat.app1(Pat.app1(Pat.def{7n},
+              Pat.on{Pat.app1(Pat.def{8n}, Pat.def{3n}), 1n}), Pat.app1(Pat.def{9n},
+              Pat.succ(Pat.succ(Pat.var(4n))))))), Pat.succ(Pat.succ(Pat.var(4n)))),
+              Pat.wcon(Pat.con0(Pg.Program.name.false()), Pat.wcon(Pat.con0(Pg.Program.name.false()),
+              Pat.var(2n)))))))}})}
     case Flt.integral_class{}:
       Row{[Prim.flt{Flt.real_integral{}}], Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.case{Name.fl_class_num(), 1n, Bk.Quan.Q1{}, Pat.con1{Name.fl_class_num(), Pat.on{Pat.app2(Pat.on{Pat.def{1n}, 2n}, Pat.var(1n)), 0n}}, Pat.lam1(2n, Pat.tup{Pat.var(1n), Pat.var(0n)})}}})}
     case Flt.integral{}:
@@ -1193,6 +1220,7 @@ def Names.float() -> List<&2, Named>:
     Named{[115, 117, 109, 46, 100, 105, 102, 102], Prim.flt{Flt.sum_diff{}}},
     Named{[115, 117, 109, 46, 115, 105, 103, 110, 101, 100], Prim.flt{Flt.sum_signed{}}},
     Named{[115, 117, 109, 46, 97, 108, 105, 103, 110], Prim.flt{Flt.sum_align{}}},
+    Named{[115, 117, 109, 46, 111, 114, 100, 101, 114], Prim.flt{Flt.sum_order{}}},
     Named{[115, 117, 109, 46, 111, 102], Prim.flt{Flt.sum_of{}}},
     Named{[115, 117, 109], Prim.flt{Flt.sum{}}},
     Named{[97, 100, 100, 46, 99, 108, 97, 115, 115], Prim.flt{Flt.add_class{}}},
@@ -1554,6 +1582,8 @@ def Flt.id(f: Flt) -> Nat:
       96n
     case Flt.f32_convert{}:
       97n
+    case Flt.sum_order{}:
+      98n
 
 def Prim.id(p: Prim) -> Nat:
   match p:
