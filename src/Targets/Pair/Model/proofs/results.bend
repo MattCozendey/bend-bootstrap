@@ -109,7 +109,7 @@ def move.waits(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.
     case S.Move.env{_, +g, +a, _, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{g, ps, xs}, a}, er) : Waits(~X, E, S.Response.host(H.Host<E, X>, _), k, x, p, pins)
       h
-    case S.Move.open{_, +j, +y, +no, er}:
+    case S.Move.open{_, +j, +y, _, +no, er}:
       (wa, +wp) = h
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), Tn.Tree.nat.add(~H.Actor<X>, xs, j, H.Actor{y, None{}})}, H.Answer.ok{}}, er) : Waits(~X, E, S.Response.host(H.Host<E, X>, _), k, x, p, pins)
       +ne = apart.none(ps, j, k, pins, wp, no)
@@ -118,7 +118,7 @@ def move.waits(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.
       (wa, +wp) = h
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), xs}, H.Answer.lost{}}, er) : Waits(~X, E, S.Response.host(H.Host<E, X>, _), k, x, p, pins)
       (wa, port.other(ps, j, k, H.Port.idle{0n}, Some{H.Port.running{pins}}, apart.none(ps, j, k, pins, wp, no), wp))
-    case S.Move.launch{+j, _, _, _, +e1, +e2, +y, +z, _, _, +ys, +qs, _, _, +idle, _, +bound, _, _, er}:
+    case S.Move.launch{+j, _, _, _, +e1, +e2, +y, +z, _, _, +ys, +qs, _, _, +idle, _, +bound, _, _, _, er}:
       (wa, +wp) = h
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e2, Po.Run(qs, j, ys), Tn.Tree.nat.add(~H.Actor<X>, xs, j, H.Actor{y, Some{z}})}, H.Answer.ok{}}, er) : Waits(~X, E, S.Response.host(H.Host<E, X>, _), k, x, p, pins)
       +ne = apart.idle(ps, j, k, pins, 0n, wp, idle)
@@ -130,7 +130,7 @@ def move.waits(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.
       +ne = not.this(j, k, q, qe, nc)
       (settle.other(~X, z, xs, j, k, y, Some{H.Actor{x, Some{p}}}, ne, wa),
         freed.runs(ys, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), qs, k, pins, freed, port.other(ps, j, k, H.Port.idle{0n}, Some{H.Port.running{pins}}, ne, wp)))
-    case S.Move.stop{_, +j, +idle, _, er}:
+    case S.Move.stop{_, +j, _, +idle, _, er}:
       (wa, +wp) = h
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e, ps, S.Actors.end(~X, xs, j)}, H.Answer.ok{}}, er) : Waits(~X, E, S.Response.host(H.Host<E, X>, _), k, x, p, pins)
       (actor.other(~X, xs, j, k, None{}, Some{H.Actor{x, Some{p}}}, apart.idle(ps, j, k, pins, 0n, wp, idle), wa), wp)
@@ -183,19 +183,19 @@ def move.fine(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.C
     case S.Move.env{_, +g, +a, _, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{g, ps, xs}, a}, er) : FA(~X, E, S.Response.host(H.Host<E, X>, _), k)
       h
-    case S.Move.open{_, +j, +y, _, er}:
+    case S.Move.open{_, +j, +y, _, _, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), Tn.Tree.nat.add(~H.Actor<X>, xs, j, H.Actor{y, None{}})}, H.Answer.ok{}}, er) : FA(~X, E, S.Response.host(H.Host<E, X>, _), k)
       fine.set(~X, Nat.is_eq(j, k), xs, j, k, Some{H.Actor{y, None{}}}, {==}, Unit{}, h)
     case S.Move.lost{_, +j, _, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), xs}, H.Answer.lost{}}, er) : FA(~X, E, S.Response.host(H.Host<E, X>, _), k)
       h
-    case S.Move.launch{+j, _, _, _, +e1, +e2, +y, +z, _, _, +ys, +qs, _, _, _, _, _, _, fine, er}:
+    case S.Move.launch{+j, _, _, _, +e1, +e2, +y, +z, _, _, +ys, +qs, _, _, _, _, _, _, _, fine, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e2, Po.Run(qs, j, ys), Tn.Tree.nat.add(~H.Actor<X>, xs, j, H.Actor{y, Some{z}})}, H.Answer.ok{}}, er) : FA(~X, E, S.Response.host(H.Host<E, X>, _), k)
       fine.set(~X, Nat.is_eq(j, k), xs, j, k, Some{H.Actor{y, Some{z}}}, {==}, fine, h)
     case S.Move.collect{_, +j, _, +y, +z, +ys, +qs, +g, +a, _, _, _, _, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{g, qs, S.Actors.settle(~X, xs, j, y, z)}, a}, er) : FA(~X, E, S.Response.host(H.Host<E, X>, _), k)
       settle.fine(~X, z, xs, j, k, y, h)
-    case S.Move.stop{_, +j, _, _, er}:
+    case S.Move.stop{_, +j, _, _, _, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e, ps, S.Actors.end(~X, xs, j)}, H.Answer.ok{}}, er) : FA(~X, E, S.Response.host(H.Host<E, X>, _), k)
       fine.set(~X, Nat.is_eq(j, k), xs, j, k, None{}, {==}, Unit{}, h)
 
@@ -317,3 +317,34 @@ def wrong.slice_is_seen(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change
     {H.Host.launch(~E, ~X, ~route, ~read, ~local, H.Host{e, ps, xs}, ps, xs, k, Some{H.Actor{x, None{}}}, _, i, drops, registry, change, drive) == H.Response{H.Host{e, ps, xs}, F.Outcome.answer(o)} : H.Response<H.Host<E, X>>}
   record.wrong(~E, ~X, o, H.Host{e, ps, xs}, xs, k, x, qs, y,
     H.Port.launch(~X, k, S.port(ps, k), H.InputImage.of(~E, ~X, ~route, ~read, ~local, e1, xs, i, k, ps, registry(e1)), w => drive(e1)(k)(H.Live{k, registry(e1), ps})(w)(x)), change(e1)(H.Change{Nil{}, drops}), ran, w)
+
+def next.answer(~H: Data, o: Oc.Outcome, +h: H, more: H -> H.Answer -> H.Response<H>) -> {H.Response.next(~H, H.Response{h, F.Outcome.answer(o)}, more) == H.Response{h, F.Outcome.answer(o)} : H.Response<H>}:
+  match o:
+    case Oc.Outcome.halt{_, _}:
+      {==}
+    case Oc.Outcome.yield{_}:
+      {==}
+    case Oc.Outcome.out_of_memory{}:
+      {==}
+    case Oc.Outcome.out_of_stack{}:
+      {==}
+    case Oc.Outcome.refused{}:
+      {==}
+    case Oc.Outcome.no_result{}:
+      {==}
+    case Oc.Outcome.unsupported{}:
+      {==}
+    case Oc.Outcome.trap{}:
+      {==}
+    case Oc.Outcome.not_done{}:
+      {==}
+
+# LEMMA 4d: a slice with a wrong end ends the loop at its launch, whatever the coordinator does. No request comes after it
+def wrong.slice_is_last(~C: Data, ~next: C -> H.Answer -> H.Action<C>, ~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, +n: Nat, +c: C, +e: E, +ps: H.Ports(), +xs: S.Actors(X), +k: Nat, +keep: List<&2, H.Range>, +drops: List<&2, H.Range>, +i: H.Input, +e1: E, +x: X, +y: X, +o: Oc.Outcome, +qs: H.Ports(),
+  cur: {S.actor(~X, xs, k) == Some{H.Actor{x, None{}}} : MA(X)}, kept: {change(e)(H.Change{keep, Nil{}}) == Some{e1} : Maybe<&2, E>},
+  ran: {H.Port.launch(~X, k, S.port(ps, k), H.InputImage.of(~E, ~X, ~route, ~read, ~local, e1, xs, i, k, ps, registry(e1)), w => drive(e1)(k)(H.Live{k, registry(e1), ps})(w)(x)) == Some{H.Launch{qs, H.Pulse.end{y, o}}} : Maybe<&2, H.Launch<X>>},
+  w: {S.Outcome.is_wrong(o) == True{} : Bool}) ->
+  {H.Loop(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, 1n+n, H.Host{e, ps, xs}, H.Action.send{c, H.Request.step{k, H.Change{keep, drops}, i}}) == H.Response{H.Host{e, ps, xs}, F.Outcome.answer(o)} : H.Response<H.Host<E, X>>}:
+  %Equal.sym(H.Response<H.Host<E, X>>, H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, H.Host{e, ps, xs}, H.Request.step{k, H.Change{keep, drops}, i}), H.Response{H.Host{e, ps, xs}, F.Outcome.answer(o)}, wrong.slice_is_seen(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, e, ps, xs, k, keep, drops, i, e1, x, y, o, qs, cur, kept, ran, w)) :
+    {H.Response.next(~H.Host<E, X>, _, host => reply => H.Loop(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, n, host, next(c)(reply))) == H.Response{H.Host{e, ps, xs}, F.Outcome.answer(o)} : H.Response<H.Host<E, X>>}
+  next.answer(~H.Host<E, X>, o, H.Host{e, ps, xs}, host => reply => H.Loop(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, n, host, next(c)(reply)))

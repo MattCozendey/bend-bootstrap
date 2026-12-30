@@ -387,19 +387,19 @@ def move.count(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.
     case S.Move.env{_, +g, +a, _, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{g, ps, xs}, a}, er) : Count(RH(E, X, _), o)
       h
-    case S.Move.open{_, +k, +x, +no, er}:
+    case S.Move.open{_, +k, +x, _, +no, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e, Tn.Tree.nat.add(~H.Port, ps, k, H.Port.idle{0n}), Tn.Tree.nat.add(~H.Actor<X>, xs, k, H.Actor{x, None{}})}, H.Answer.ok{}}, er) : Count(RH(E, X, _), o)
       opened.count(ps, k, o, no, h)
     case S.Move.lost{_, +k, +no, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e, Tn.Tree.nat.add(~H.Port, ps, k, H.Port.idle{0n}), xs}, H.Answer.lost{}}, er) : Count(RH(E, X, _), o)
       opened.count(ps, k, o, no, h)
-    case S.Move.launch{+k, _, _, _, +e1, +e2, +x, +p, _, _, +pins, +qs, _, _, +idle, _, +bound, _, _, er}:
+    case S.Move.launch{+k, _, _, _, +e1, +e2, +x, +p, _, _, +pins, +qs, _, _, +idle, _, +bound, _, _, _, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e2, Run(qs, k, pins), Tn.Tree.nat.add(~H.Actor<X>, xs, k, H.Actor{x, Some{p}})}, H.Answer.ok{}}, er) : Count(RH(E, X, _), o)
       launched.count(registry(e1), ps, qs, k, pins, o, idle, bound, h)
     case S.Move.collect{_, +k, _, +x, +p, +pins, +qs, +g, +a, _, +runs, freed, _, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{g, qs, S.Actors.settle(~X, xs, k, x, p)}, a}, er) : Count(RH(E, X, _), o)
       freed.count(pins, Tn.Tree.nat.add(~H.Port, ps, k, H.Port.idle{0n}), qs, o, freed, owes.start(ps, k, pins, o, runs, h))
-    case S.Move.stop{_, +k, _, _, er}:
+    case S.Move.stop{_, +k, _, _, _, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e, ps, S.Actors.end(~X, xs, k)}, H.Answer.ok{}}, er) : Count(RH(E, X, _), o)
       h
 

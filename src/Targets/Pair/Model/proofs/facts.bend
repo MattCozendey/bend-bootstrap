@@ -98,13 +98,29 @@ def collects(qs: List<&2, H.Request>, +k: Nat) -> Bool:
     case Con{q, rest}:
       Bool.or(S.Request.is_collect(q, k), collects(rest, k))
 
+def stops(qs: List<&2, H.Request>, +k: Nat) -> Bool:
+  match qs:
+    case Nil{}:
+      False{}
+    case Con{q, rest}:
+      Bool.or(S.Request.is_stop(q, k), stops(rest, k))
+
+# the owner of private bytes is never stopped
+def owner_stops(+qs: List<&2, H.Request>, o: Maybe<&2, Nat>) -> Bool:
+  match o:
+    case Some{+k}:
+      stops(qs, k)
+    case None{}:
+      False{}
+
 # What the lemmas need from an adapter and a session
 # --------------------------------------------------
 
 # Sized is what an adapter knows of each machine that a run comes to, for example that a memory has whole pages. It holds at the start, and each slice that gives a reply keeps it.
+# Fine is in Table.keeps below: the plan of another environment could hold a machine that is not Sized.
 # Owed by: start of each adapter
-def Start.sized(-E: Data, -X: Data, -start: E -> Nat -> Maybe<&2, X>, -Sized: X -> Data) -> Type:
-  @+e: E -> @+k: Nat -> @+x: X -> {start(e)(k) == Some{x} : Maybe<&2, X>} -> Sized(x)
+def Start.sized(-E: Data, -X: Data, -start: E -> Nat -> Maybe<&2, X>, -Sized: X -> Data, -Fine: E -> Data) -> Type:
+  @+e: E -> @+k: Nat -> @+x: X -> Fine(e) -> {start(e)(k) == Some{x} : Maybe<&2, X>} -> Sized(x)
 
 # Owed by: drive of each adapter
 def Drive.sized(-E: Data, -X: Data, -drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, -Sized: X -> Data) -> Type:
@@ -122,6 +138,7 @@ def Drive.keeps(-E: Data, -X: Data, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes(
     {read(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>}
 
 # each machine that an actor holds is Sized: the one it goes on from, the one in a reply that waits, and the one of an ended slot, which is still read
+# The state in a Pulse.end that waits is not here: the host never reads it. The ended slot keeps the state from before that slice.
 def Actor.sized(~X: Data, ~Sized: X -> Data, m: Maybe<&2, H.Actor<X>>) -> Data:
   match m:
     case Some{H.Actor{x, Some{H.Pulse.reply{y, _}}}}:

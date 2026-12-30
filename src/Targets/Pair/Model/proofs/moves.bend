@@ -136,6 +136,126 @@ def input.image(~E: Data, ~X: Data, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach
       part.image(r, H.Range.lookup(r, t), False{}, H.InputImage.of(~E, ~X, ~route, ~read, ~local, e, xs, tail, k, ps, t), t, k, ps,
         owner => a => n => H.Host.read(~X, xs, read, local(e), owner, a, n), route(e), input.image(~E, ~X, ~route, ~read, ~local, e, xs, tail, k, ps, t), {==})
 
+# Each view of the input was read, so its owner has a machine
+# ----------------------------------------------------------
+
+def Shown(~X: Data, +xs: S.Actors(X), m: MI()) -> Data:
+  match m:
+    case Some{H.InputImage{_, _, _, +pins}}:
+      S.Viewed(~X, xs, pins)
+    case None{}:
+      Unit
+
+def Got(~X: Data, +xs: S.Actors(X), +o: Nat, r: MB()) -> Data:
+  match r:
+    case Some{_}:
+      S.Ex(H.Actor<X>, y => {S.actor(~X, xs, o) == Some{y} : Maybe<&2, H.Actor<X>>})
+    case None{}:
+      Unit
+
+def got.some(~X: Data, +xs: S.Actors(X), +o: Nat, r: MB(), +y: H.Actor<X>, e: {S.actor(~X, xs, o) == Some{y} : Maybe<&2, H.Actor<X>>}) -> Got(~X, xs, o, r):
+  match r:
+    case Some{_}:
+      (y, e)
+    case None{}:
+      Unit{}
+
+def got.read(~X: Data, ~read: X -> Nat -> Nat -> MB(), m: Maybe<&2, H.Actor<X>>, +xs: S.Actors(X), +o: Nat, +a: Nat, +n: Nat, e: {S.actor(~X, xs, o) == m : Maybe<&2, H.Actor<X>>}) ->
+  Got(~X, xs, o, Maybe.bind(&2, H.Actor<X>, T.Bytes(), m, y => H.Actor.read(~X, y, read, a, n))):
+  match m:
+    case Some{+y}:
+      got.some(~X, xs, o, H.Actor.read(~X, y, read, a, n), y, e)
+    case None{}:
+      Unit{}
+
+def add.shown(~X: Data, +xs: S.Actors(X), -bs: T.Bytes(), m: MI(), h: Shown(~X, xs, m)) -> Shown(~X, xs, H.InputImage.add(bs, m)):
+  match m:
+    case Some{H.InputImage{_, _, _, _}}:
+      h
+    case None{}:
+      h
+
+def bind.shown(~X: Data, +xs: S.Actors(X), r: MB(), +m: MI(), h: Shown(~X, xs, m)) -> Shown(~X, xs, Maybe.bind(&2, T.Bytes(), H.InputImage, r, bs => H.InputImage.add(bs, m))):
+  match r:
+    case Some{+bs}:
+      add.shown(~X, xs, bs, m, h)
+    case None{}:
+      Unit{}
+
+def view.shown(~X: Data, +xs: S.Actors(X), +o: Nat, -a: Nat, -n: Nat, -w: Bool, -ms: H.Ports(), +pins: List<&2, H.Pin>, -rest: T.Bytes(), r: MB(), g: Got(~X, xs, o, r), h: S.Viewed(~X, xs, pins)) ->
+  Shown(~X, xs, Maybe.map(&2, T.Bytes(), H.InputImage, bs => H.InputImage{True{}, List.append(&2, Word(8n), bs, rest), ms, Con{H.Pin{o, a, n, w}, pins}}, r)):
+  match r:
+    case Some{_}:
+      (g, h)
+    case None{}:
+      Unit{}
+
+def never.shown(~X: Data, +xs: S.Actors(X), -ms: H.Ports(), +pins: List<&2, H.Pin>, -mapped: Bool, -rest: T.Bytes(), r: MB(), h: S.Viewed(~X, xs, pins)) ->
+  Shown(~X, xs, Maybe.map(&2, T.Bytes(), H.InputImage, bs => H.InputImage{mapped, List.append(&2, Word(8n), bs, rest), ms, pins}, r)):
+  match r:
+    case Some{_}:
+      h
+    case None{}:
+      Unit{}
+
+def use.shown(~X: Data, m: Maybe<&2, R.Reach>, mode: Bool, p: S.MP(), +xs: S.Actors(X), +o: Nat, +a: Nat, +n: Nat, -ms: H.Ports(), +pins: List<&2, H.Pin>, -mapped: Bool, -rest: T.Bytes(),
+  +look: MB(), -read: Maybe<&2, Nat> -> Nat -> Nat -> MB(), e: {look == read(Some{o})(a)(n) : MB()}, g: Got(~X, xs, o, look), h: S.Viewed(~X, xs, pins)) -> Shown(~X, xs, H.InputImage.use(a, n, o, m, mode, ms, pins, mapped, rest, p, read)):
+  match m mode p:
+    case None{} _ _:
+      Unit{}
+    case Some{R.Reach.between{}} True{} Some{H.Port.idle{+c}}:
+      %e : Shown(~X, xs, Maybe.map(&2, T.Bytes(), H.InputImage, bs => H.InputImage{True{}, List.append(&2, Word(8n), bs, rest), Tn.Tree.nat.add(~H.Port, ms, o, H.Port.idle{1n+c}), Con{H.Pin{o, a, n, True{}}, pins}}, _))
+      view.shown(~X, xs, o, a, n, True{}, Tn.Tree.nat.add(~H.Port, ms, o, H.Port.idle{1n+c}), pins, rest, look, g, h)
+    case Some{R.Reach.between{}} True{} Some{H.Port.running{_}}:
+      Unit{}
+    case Some{R.Reach.between{}} True{} None{}:
+      Unit{}
+    case Some{R.Reach.between{}} False{} _:
+      Unit{}
+    case Some{R.Reach.always{}} True{} Some{_}:
+      %e : Shown(~X, xs, Maybe.map(&2, T.Bytes(), H.InputImage, bs => H.InputImage{True{}, List.append(&2, Word(8n), bs, rest), ms, Con{H.Pin{o, a, n, False{}}, pins}}, _))
+      view.shown(~X, xs, o, a, n, False{}, ms, pins, rest, look, g, h)
+    case Some{R.Reach.always{}} True{} None{}:
+      Unit{}
+    case Some{R.Reach.always{}} False{} _:
+      Unit{}
+    case Some{R.Reach.never{}} False{} Some{H.Port.idle{_}}:
+      %e : Shown(~X, xs, Maybe.map(&2, T.Bytes(), H.InputImage, bs => H.InputImage{mapped, List.append(&2, Word(8n), bs, rest), ms, pins}, _))
+      never.shown(~X, xs, ms, pins, mapped, rest, look, h)
+    case Some{R.Reach.never{}} False{} Some{H.Port.running{_}}:
+      Unit{}
+    case Some{R.Reach.never{}} False{} None{}:
+      Unit{}
+    case Some{R.Reach.never{}} True{} _:
+      Unit{}
+
+def part.shown(~E: Data, ~X: Data, ~read: X -> Nat -> Nat -> MB(), ~local: E -> Nat -> Nat -> MB(), s: Maybe<&2, H.Backing>, mode: Bool, m: MI(), +e: E, +xs: S.Actors(X), +k: Nat, route: Nat -> Nat -> Maybe<&2, R.Reach>, h: Shown(~X, xs, m)) ->
+  Shown(~X, xs, H.InputImage.part(k, s, mode, m, owner => a => n => H.Host.read(~X, xs, read, local(e), owner, a, n), route)):
+  match s mode m:
+    case None{} _ _:
+      Unit{}
+    case Some{H.Backing{None{}, _, _, _}} True{} _:
+      Unit{}
+    case Some{H.Backing{None{}, _, +a, +n}} False{} +m0:
+      bind.shown(~X, xs, local(e)(a)(n), m0, h)
+    case Some{H.Backing{Some{_}, _, _, _}} _ None{}:
+      Unit{}
+    case Some{H.Backing{Some{+o}, _, +a, +n}} +w Some{H.InputImage{+mapped, +rest, +ms, +pins}}:
+      use.shown(~X, Bool.pick(Maybe<&2, R.Reach>, Nat.is_eq(k, o), None{}, route(o)(k)), w, S.port(ms, o), xs, o, a, n, ms, pins, mapped, rest, H.Host.read(~X, xs, read, local(e), Some{o}, a, n), owner => a => n => H.Host.read(~X, xs, read, local(e), owner, a, n), {==},
+        got.read(~X, ~read, S.actor(~X, xs, o), xs, o, a, n, {==}), h)
+
+def input.shown(~E: Data, ~X: Data, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> MB(), ~local: E -> Nat -> Nat -> MB(),
+  +e: E, +xs: S.Actors(X), i: H.Input, +k: Nat, +ps: H.Ports(), +t: H.Regions()) -> Shown(~X, xs, H.InputImage.of(~E, ~X, ~route, ~read, ~local, e, xs, i, k, ps, t)):
+  match i:
+    case H.Input.end{}:
+      Unit{}
+    case H.Input.byte{+b, +tail}:
+      add.shown(~X, xs, [b], H.InputImage.of(~E, ~X, ~route, ~read, ~local, e, xs, tail, k, ps, t), input.shown(~E, ~X, ~route, ~read, ~local, e, xs, tail, k, ps, t))
+    case H.Input.bind{+r, +tail}:
+      part.shown(~E, ~X, ~read, ~local, H.Range.lookup(r, t), True{}, H.InputImage.of(~E, ~X, ~route, ~read, ~local, e, xs, tail, k, ps, t), e, xs, k, route(e), input.shown(~E, ~X, ~route, ~read, ~local, e, xs, tail, k, ps, t))
+    case H.Input.copy{+r, +tail}:
+      part.shown(~E, ~X, ~read, ~local, H.Range.lookup(r, t), False{}, H.InputImage.of(~E, ~X, ~route, ~read, ~local, e, xs, tail, k, ps, t), e, xs, k, route(e), input.shown(~E, ~X, ~route, ~read, ~local, e, xs, tail, k, ps, t))
+
 # The end of the views of a slice
 # -------------------------------
 
@@ -190,13 +310,13 @@ def reply.other(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H
   S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, H.Host.reply(~E, ~X, ps, xs, r)>:
   match r:
     case H.Response{+g, +a}:
-      S.Move.env{nl, g, a, S.Moved.other{q, a, by}, {==}}
+      S.Move.env{nl, g, a, (S.Moved.other{q, a, by}, {==}), {==}}
 
 def reply.ask(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, r: H.Response<E>, +e: E, +ps: H.Ports(), +xs: S.Actors(X), -q: H.Request, +bs: T.Bytes(), by: {ask(e)(bs) == r : H.Response<E>}, nl: {S.Request.is_step(q) == False{} : Bool}) ->
   S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, H.Host.reply(~E, ~X, ps, xs, r)>:
   match r:
     case H.Response{+g, +a}:
-      S.Move.env{nl, g, a, S.Moved.ask{bs, a, by}, {==}}
+      S.Move.env{nl, g, a, (S.Moved.ask{bs, a, by}, {==}), {==}}
 
 def asked(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, m: MB(), +e: E, +ps: H.Ports(), +xs: S.Actors(X), -q: H.Request, nl: {S.Request.is_step(q) == False{} : Bool}) ->
   S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, Maybe.default(&2, H.Response<H.Host<E, X>>, Maybe.map(&2, T.Bytes(), H.Response<H.Host<E, X>>,
@@ -220,11 +340,11 @@ def changed(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Cha
     env => H.Response{H.Host{env, ps, xs}, H.Answer.ok{}}, m), H.Host.bad(~E, ~X, H.Host{e, ps, xs}))>:
   match m:
     case Some{+g}:
-      S.Move.env{nl, g, H.Answer.ok{}, S.Moved.change{c, by}, {==}}
+      S.Move.env{nl, g, H.Answer.ok{}, (S.Moved.change{c, by}, {==}), {==}}
     case None{}:
       S.Move.none{H.Answer.unsupported{}, {==}, {==}}
 
-def started(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, p: S.MP(), m: Maybe<&2, X>, +e: E, +ps: H.Ports(), +xs: S.Actors(X), -q: H.Request, +k: Nat, no: {S.port(ps, k) == p : S.MP()}, nl: {S.Request.is_step(q) == False{} : Bool}) ->
+def started(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, p: S.MP(), m: Maybe<&2, X>, +e: E, +ps: H.Ports(), +xs: S.Actors(X), -q: H.Request, +k: Nat, got: {start(e)(k) == m : Maybe<&2, X>}, no: {S.port(ps, k) == p : S.MP()}, nl: {S.Request.is_step(q) == False{} : Bool}) ->
   S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, H.Host.start(~E, ~X, H.Host{e, ps, xs}, e, xs, k,
     Bool.pick(Maybe<&2, H.Ports()>, Maybe.is_some(&2, H.Port, p), None{}, Some{Tn.Tree.nat.add(~H.Port, ps, k, H.Port.idle{0n})}), m)>:
   match p m:
@@ -233,23 +353,23 @@ def started(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Cha
     case Some{_} None{}:
       S.Move.none{H.Answer.unsupported{}, {==}, {==}}
     case None{} Some{+x}:
-      S.Move.open{nl, k, x, no, {==}}
+      S.Move.open{nl, k, x, got, no, {==}}
     case None{} None{}:
       S.Move.lost{nl, k, no, {==}}
 
-def stopped.if(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, b: Bool, +e: E, +ps: H.Ports(), +xs: S.Actors(X), -q: H.Request, +k: Nat, at: {S.port(ps, k) == Some{H.Port.idle{0n}} : S.MP()}, free: {H.Ports.has(ps, k) == b : Bool}, nl: {S.Request.is_step(q) == False{} : Bool}) ->
+def stopped.if(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, b: Bool, +e: E, +ps: H.Ports(), +xs: S.Actors(X), -q: H.Request, +k: Nat, at: {S.port(ps, k) == Some{H.Port.idle{0n}} : S.MP()}, free: {H.Ports.has(ps, k) == b : Bool}, qe: {q == H.Request.stop{k} : H.Request}, nl: {S.Request.is_step(q) == False{} : Bool}) ->
   S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, Bool.pick(H.Response<H.Host<E, X>>, b, H.Host.bad(~E, ~X, H.Host{e, ps, xs}), H.Response{H.Host{e, ps, S.Actors.end(~X, xs, k)}, H.Answer.ok{}})>:
   match b:
     case True{}:
       S.Move.none{H.Answer.unsupported{}, {==}, {==}}
     case False{}:
-      S.Move.stop{nl, k, at, free, {==}}
+      S.Move.stop{nl, k, qe, at, free, {==}}
 
-def stopped(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, p: S.MP(), +e: E, +ps: H.Ports(), +xs: S.Actors(X), -q: H.Request, +k: Nat, at: {S.port(ps, k) == p : S.MP()}, nl: {S.Request.is_step(q) == False{} : Bool}) ->
+def stopped(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, p: S.MP(), +e: E, +ps: H.Ports(), +xs: S.Actors(X), -q: H.Request, +k: Nat, at: {S.port(ps, k) == p : S.MP()}, qe: {q == H.Request.stop{k} : H.Request}, nl: {S.Request.is_step(q) == False{} : Bool}) ->
   S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, H.Host.stop(~E, ~X, H.Host{e, ps, xs}, ps, xs, k, p, e)>:
   match p:
     case Some{H.Port.idle{0n}}:
-      stopped.if(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, H.Ports.has(ps, k), e, ps, xs, q, k, at, {==}, nl)
+      stopped.if(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, H.Ports.has(ps, k), e, ps, xs, q, k, at, {==}, qe, nl)
     case Some{H.Port.idle{1n+_}}:
       S.Move.none{H.Answer.unsupported{}, {==}, {==}}
     case Some{H.Port.running{_}}:
@@ -311,33 +431,33 @@ def ended(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Chang
 
 # a slice that ends right is recorded, and a wrong end is the answer
 def recorded(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, y: H.Pulse<X>, m: Maybe<&2, E>, +e: E, +ps: H.Ports(), +xs: S.Actors(X), +k: Nat, +c: H.Change, +i: H.Input, +e1: E, +d: H.Change, +x: X, +mapped: Bool, +bs: T.Bytes(), +pins: List<&2, H.Pin>, +qs: H.Ports(),
-  m1: S.Moved<E, X, change, publish, ask, external, e, e1>, by: {change(e1)(d) == m : Maybe<&2, E>}, idle: {S.port(ps, k) == Some{H.Port.idle{0n}} : S.MP()},
-  cur: {S.actor(~X, xs, k) == Some{H.Actor{x, None{}}} : Maybe<&2, H.Actor<X>>}, bound: S.Bound(registry(e1), k, ps, pins, qs),
+  m1: S.Ex(H.Change, d => {change(e)(d) == Some{e1} : Maybe<&2, E>}), by: {change(e1)(d) == m : Maybe<&2, E>}, idle: {S.port(ps, k) == Some{H.Port.idle{0n}} : S.MP()},
+  cur: {S.actor(~X, xs, k) == Some{H.Actor{x, None{}}} : Maybe<&2, H.Actor<X>>}, bound: S.Bound(registry(e1), k, ps, pins, qs), seen: S.Viewed(~X, xs, pins),
   ran: {y == drive(e1)(k)(H.Live{k, registry(e1), ps})(mapped)(x)(bs) : H.Pulse<X>}) ->
   S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, H.Request.step{k, c, i}, H.Host.record(~E, ~X, H.Host{e, ps, xs}, xs, k, x, Some{H.Launch{Tn.Tree.nat.add(~H.Port, qs, k, H.Port.running{pins}), y}}, m)>:
   match y m:
     case H.Pulse.reply{+z, +w} Some{+e2}:
-      S.Move.launch{k, c, i, {==}, e1, e2, x, H.Pulse.reply{z, w}, mapped, bs, pins, qs, m1, S.Moved.change{d, by}, idle, cur, bound, ran, {==}, {==}}
+      S.Move.launch{k, c, i, {==}, e1, e2, x, H.Pulse.reply{z, w}, mapped, bs, pins, qs, m1, (d, by), idle, cur, bound, seen, ran, {==}, {==}}
     case H.Pulse.reply{_, _} None{}:
       S.Move.none{H.Answer.unsupported{}, {==}, {==}}
     case H.Pulse.end{+z, Oc.Outcome.halt{+w, +v}} Some{+e2}:
-      S.Move.launch{k, c, i, {==}, e1, e2, x, H.Pulse.end{z, Oc.Outcome.halt{w, v}}, mapped, bs, pins, qs, m1, S.Moved.change{d, by}, idle, cur, bound, ran, {==}, {==}}
+      S.Move.launch{k, c, i, {==}, e1, e2, x, H.Pulse.end{z, Oc.Outcome.halt{w, v}}, mapped, bs, pins, qs, m1, (d, by), idle, cur, bound, seen, ran, {==}, {==}}
     case H.Pulse.end{_, Oc.Outcome.halt{_, _}} None{}:
       S.Move.none{H.Answer.unsupported{}, {==}, {==}}
     case H.Pulse.end{+z, Oc.Outcome.yield{+w}} Some{+e2}:
-      S.Move.launch{k, c, i, {==}, e1, e2, x, H.Pulse.end{z, Oc.Outcome.yield{w}}, mapped, bs, pins, qs, m1, S.Moved.change{d, by}, idle, cur, bound, ran, {==}, {==}}
+      S.Move.launch{k, c, i, {==}, e1, e2, x, H.Pulse.end{z, Oc.Outcome.yield{w}}, mapped, bs, pins, qs, m1, (d, by), idle, cur, bound, seen, ran, {==}, {==}}
     case H.Pulse.end{_, Oc.Outcome.yield{_}} None{}:
       S.Move.none{H.Answer.unsupported{}, {==}, {==}}
     case H.Pulse.end{+z, Oc.Outcome.out_of_memory{}} Some{+e2}:
-      S.Move.launch{k, c, i, {==}, e1, e2, x, H.Pulse.end{z, Oc.Outcome.out_of_memory{}}, mapped, bs, pins, qs, m1, S.Moved.change{d, by}, idle, cur, bound, ran, {==}, {==}}
+      S.Move.launch{k, c, i, {==}, e1, e2, x, H.Pulse.end{z, Oc.Outcome.out_of_memory{}}, mapped, bs, pins, qs, m1, (d, by), idle, cur, bound, seen, ran, {==}, {==}}
     case H.Pulse.end{_, Oc.Outcome.out_of_memory{}} None{}:
       S.Move.none{H.Answer.unsupported{}, {==}, {==}}
     case H.Pulse.end{+z, Oc.Outcome.out_of_stack{}} Some{+e2}:
-      S.Move.launch{k, c, i, {==}, e1, e2, x, H.Pulse.end{z, Oc.Outcome.out_of_stack{}}, mapped, bs, pins, qs, m1, S.Moved.change{d, by}, idle, cur, bound, ran, {==}, {==}}
+      S.Move.launch{k, c, i, {==}, e1, e2, x, H.Pulse.end{z, Oc.Outcome.out_of_stack{}}, mapped, bs, pins, qs, m1, (d, by), idle, cur, bound, seen, ran, {==}, {==}}
     case H.Pulse.end{_, Oc.Outcome.out_of_stack{}} None{}:
       S.Move.none{H.Answer.unsupported{}, {==}, {==}}
     case H.Pulse.end{+z, Oc.Outcome.refused{}} Some{+e2}:
-      S.Move.launch{k, c, i, {==}, e1, e2, x, H.Pulse.end{z, Oc.Outcome.refused{}}, mapped, bs, pins, qs, m1, S.Moved.change{d, by}, idle, cur, bound, ran, {==}, {==}}
+      S.Move.launch{k, c, i, {==}, e1, e2, x, H.Pulse.end{z, Oc.Outcome.refused{}}, mapped, bs, pins, qs, m1, (d, by), idle, cur, bound, seen, ran, {==}, {==}}
     case H.Pulse.end{_, Oc.Outcome.refused{}} None{}:
       S.Move.none{H.Answer.unsupported{}, {==}, {==}}
     case H.Pulse.end{_, Oc.Outcome.trap{}} Some{_}:
@@ -358,8 +478,8 @@ def recorded(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Ch
       S.Move.none{H.Answer.no_result{}, {==}, {==}}
 
 def launched(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, p: S.MP(), im: MI(), +e: E, +ps: H.Ports(), +xs: S.Actors(X), +k: Nat, +c: H.Change, +i: H.Input, +e1: E, +d: H.Change, +x: X,
-  m1: S.Moved<E, X, change, publish, ask, external, e, e1>, idle: {S.port(ps, k) == p : S.MP()},
-  cur: {S.actor(~X, xs, k) == Some{H.Actor{x, None{}}} : Maybe<&2, H.Actor<X>>}, bound: Taken(registry(e1), k, ps, im)) ->
+  m1: S.Ex(H.Change, d => {change(e)(d) == Some{e1} : Maybe<&2, E>}), idle: {S.port(ps, k) == p : S.MP()},
+  cur: {S.actor(~X, xs, k) == Some{H.Actor{x, None{}}} : Maybe<&2, H.Actor<X>>}, bound: Taken(registry(e1), k, ps, im), seen: Shown(~X, xs, im)) ->
   S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, H.Request.step{k, c, i}, H.Host.record(~E, ~X, H.Host{e, ps, xs}, xs, k, x,
     H.Port.launch(~X, k, p, im, mapped => drive(e1)(k)(H.Live{k, registry(e1), ps})(mapped)(x)), change(e1)(d))>:
   match p im:
@@ -372,7 +492,7 @@ def launched(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Ch
     case Some{H.Port.idle{0n}} None{}:
       S.Move.none{H.Answer.unsupported{}, {==}, {==}}
     case Some{H.Port.idle{0n}} Some{H.InputImage{+mapped, +bs, +qs, +pins}}:
-      recorded(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, drive(e1)(k)(H.Live{k, registry(e1), ps})(mapped)(x)(bs), change(e1)(d), e, ps, xs, k, c, i, e1, d, x, mapped, bs, pins, qs, m1, {==}, idle, cur, bound, {==})
+      recorded(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, drive(e1)(k)(H.Live{k, registry(e1), ps})(mapped)(x)(bs), change(e1)(d), e, ps, xs, k, c, i, e1, d, x, mapped, bs, pins, qs, m1, {==}, idle, cur, bound, seen, {==})
 
 def launch(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, a: Maybe<&2, H.Actor<X>>, m: Maybe<&2, E>, +e: E, +ps: H.Ports(), +xs: S.Actors(X), +k: Nat, +keep: List<&2, H.Range>, +drops: List<&2, H.Range>, +i: H.Input,
   cur: {S.actor(~X, xs, k) == a : Maybe<&2, H.Actor<X>>}, by: {change(e)(H.Change{keep, Nil{}}) == m : Maybe<&2, E>}) ->
@@ -388,7 +508,8 @@ def launch(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Chan
       S.Move.none{H.Answer.unsupported{}, {==}, {==}}
     case Some{H.Actor{+x, None{}}} Some{+e1}:
       launched(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, S.port(ps, k), H.InputImage.of(~E, ~X, ~route, ~read, ~local, e1, xs, i, k, ps, registry(e1)), e, ps, xs, k, H.Change{keep, drops}, i, e1, H.Change{Nil{}, drops}, x,
-        S.Moved.change{H.Change{keep, Nil{}}, by}, {==}, cur, input.image(~E, ~X, ~route, ~read, ~local, e1, xs, i, k, ps, registry(e1)))
+        (H.Change{keep, Nil{}}, by), {==}, cur, input.image(~E, ~X, ~route, ~read, ~local, e1, xs, i, k, ps, registry(e1)),
+        input.shown(~E, ~X, ~route, ~read, ~local, e1, xs, i, k, ps, registry(e1)))
 
 def moves(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, +e: E, +ps: H.Ports(), +xs: S.Actors(X), q: H.Request) -> S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, H.Host{e, ps, xs}, q)>:
   match q:
@@ -399,7 +520,7 @@ def moves(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Chang
     case H.Request.decision{+l, +w}:
       reply.other(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, external(e)(H.Request.decision{l, w}), e, ps, xs, H.Request.decision{l, w}, {==}, {==})
     case H.Request.start{+k}:
-      started(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, S.port(ps, k), start(e)(k), e, ps, xs, H.Request.start{k}, k, {==}, {==})
+      started(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, S.port(ps, k), start(e)(k), e, ps, xs, H.Request.start{k}, k, {==}, {==}, {==})
     case H.Request.step{+k, H.Change{+keep, +drops}, +i}:
       launch(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, S.actor(~X, xs, k), change(e)(H.Change{keep, Nil{}}), e, ps, xs, k, keep, drops, i, {==}, {==})
     case H.Request.collect{+k}:
@@ -407,7 +528,7 @@ def moves(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Chang
     case H.Request.change{+c}:
       changed(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, change(e)(c), e, ps, xs, H.Request.change{c}, c, {==}, {==})
     case H.Request.stop{+k}:
-      stopped(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, S.port(ps, k), e, ps, xs, H.Request.stop{k}, k, {==}, {==})
+      stopped(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, S.port(ps, k), e, ps, xs, H.Request.stop{k}, k, {==}, {==}, {==})
     case H.Request.ask{+r}:
       expose(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, H.Range.lookup(r, registry(e)), e, ps, xs, H.Request.ask{r}, owner => a => n => H.Host.read(~X, xs, read, local(e), owner, a, n), {==})
     case H.Request.restore{+k}:
