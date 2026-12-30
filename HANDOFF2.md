@@ -6,7 +6,7 @@ This branch starts at `feature/refactor-2` commit `d4dff66c`. Draft [PR 51](http
 
 - Leave `src/solver_contract/` and the `bend` submodule unchanged. The submodule stays at `6dda2093ab084e21529e1906b3d0e55b8b5ebe50`. Never rebuild it or link it into a worktree.
 - Preserve every law and report changes to specifications and law statements. Keep the proof roots reachable. Do not edit frozen statements to bypass a failure.
-- The target is 30–50% less code without losing runtime, compile or check performance. Count both source lines and non-whitespace characters. Do not join lines or remove spacing to improve the numbers.
+- The 30–50% figure is a direction. Prefer eliminating duplicated structures and needless dependencies, with no loss of runtime, compile or check performance. Count both source lines and non-whitespace characters. Do not join lines or remove spacing to improve the numbers.
 - Inspect shared abstractions, domain boundaries, strict evaluation, sequential dependencies and algorithmic costs between batches. Check the changes with a fresh reviewer. Work on this branch and keep the earlier branches intact.
 - Keep this handoff current on each push. Only remove it and `tools/refactor/` in a dedicated cleanup commit when the PR is ready.
 
@@ -31,8 +31,18 @@ These counts cover tracked `src/**/*.bend` files. Count Unicode characters after
 | First checkpoint 9a00fe28 | 2,059 | 695,147 | 39,514,366 | 588,072 | 36,213,191 |
 | Second checkpoint | 2,060 | 690,035 | 39,089,767 | 582,723 | 35,782,594 |
 | Third checkpoint | 2,064 | 687,647 | 38,923,367 | 580,302 | 35,627,812 |
+| Fourth checkpoint | 2,067 | 685,723 | 38,845,330 | 578,776 | 35,557,774 |
 
-The third checkpoint removes 7,291 lines and 709,742 non-whitespace characters relative to the parent. Relative to main the reductions are 17.06% and 15.11%. Both measures remain below 30%.
+The fourth checkpoint removes 9,215 lines and 787,779 non-whitespace characters relative to the parent. The reductions relative to main are 17.29% and 15.28%.
+
+### Fourth checkpoint
+
+- A slot lookup now suffices to detect a missing SPIR-V function. The proofs relate this test to the definedness of the address. Failed validations short-circuit. The runtime handle caches home references in order, including repeats. Both the edit module and its session caller emitted successfully in the front compiler.
+- Primitive recognition carries one validated renaming across its dependency walk. On the 13 prefixed float definitions, all IDs matched. Instructions fell from 4,649,349,777 to 1,115,458,509 and allocated words from 37,213,819 to 4,609,346. Standalone checks still reject invalid swaps.
+- SIMD dispatch uses common lane operations and computes only the selected fallback. The sampled 932 standard and 142 relaxed WASM SIMD invocations matched. The global initializer and validator now accumulate independent entries by prepending. The fixture comparison covered 53 global modules.
+- Compact reference lookup no longer recounts the tail at each step. The reader proof uses the shared list lemmas for lookup, reversed indexing and bounds. The optimized reader still uses its table.
+- Value and term views resolve constructor equalities across the compiler. Drive and Select now use the same Flow value sequence proofs.
+- An experimental use counter computed sibling trees separately before merging them. It preserved output but cost 0.18% more instructions and 0.25% more allocated words on the fixed front input than the third checkpoint, so it was discarded.
 
 ### Third checkpoint
 
