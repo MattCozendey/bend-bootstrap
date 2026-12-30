@@ -136,24 +136,22 @@ def Of(k: U32) -> Pa.Path:
 def zero.no(-G: Type, +k: U32, hb: {B.u32.hi_zero(0n, k) == True{} : Bool}, g: {U32.is_zero(k) == False{} : Bool}) -> G:
   K.ff(G, Equal.trans(Bool, False{}, U32.is_zero(k), True{}, Equal.sym(Bool, U32.is_zero(k), False{}, g), B.u32.hi_zero.zero(k, hb)))
 
-def at.in.eq(~A: Data, ~z: A, t: T.Tree<A>, +k: U32) ->
-  {T.Tree.at.in(~A, ~z, t, U32.is_zero(k), T.Key.is_odd(U32.sub(k, 1)), U32.shr(U32.sub(k, 1))) == T.Tree.at(~A, ~z, t, k) : A}:
-  match t:
-    case T.Tree.none{}: {==}
-    case T.Tree.node{_, _, _}: {==}
-
-def at.is.if(~A: Data, ~z: A, zero: Bool, odd: Bool, w: Pa.Path, -x: A, +lo: T.Tree<A>, +hi: T.Tree<A>, +s: U32,
+def at.is.if(~A: Data, ~z: A, zero: Bool, odd: Bool, w: Pa.Path, -x: A, lo: T.Tree<A>, hi: T.Tree<A>, +s: U32,
   ih: {zero == False{} : Bool} -> @+t: T.Tree<A> -> {T.Tree.at(~A, ~z, t, s) == at(A, w, t, z) : A})
-  -> {T.Tree.at.in(~A, ~z, T.Tree.node{x, lo, hi}, zero, odd, s) == at(A, way.if(zero, odd, w), T.Tree.node{x, lo, hi}, z) : A}:
+  -> {T.Tree.if(A, zero, odd, u => x, u => T.Tree.at(~A, ~z, lo, s), u => T.Tree.at(~A, ~z, hi, s)) == at(A, way.if(zero, odd, w), T.Tree.node{x, lo, hi}, z) : A}:
   match zero odd:
-    case True{} _: {==}
-    case False{} True{}: Equal.trans(A, T.Tree.at.in(~A, ~z, hi, U32.is_zero(s), T.Key.is_odd(U32.sub(s, 1)), U32.shr(U32.sub(s, 1))), T.Tree.at(~A, ~z, hi, s), at(A, w, hi, z), at.in.eq(~A, ~z, hi, s), ih({==}, hi))
-    case False{} False{}: Equal.trans(A, T.Tree.at.in(~A, ~z, lo, U32.is_zero(s), T.Key.is_odd(U32.sub(s, 1)), U32.shr(U32.sub(s, 1))), T.Tree.at(~A, ~z, lo, s), at(A, w, lo, z), at.in.eq(~A, ~z, lo, s), ih({==}, lo))
+    case True{} _:
+      {==}
+    case False{} True{}:
+      ih({==}, hi)
+    case False{} False{}:
+      ih({==}, lo)
 
 # FACT: the walk by k is the one by its path
 def at.is(~A: Data, ~z: A, d: Nat, t: T.Tree<A>, +k: U32, +hb: {B.u32.hi_zero(d, k) == True{} : Bool}) -> {T.Tree.at(~A, ~z, t, k) == at(A, way(1n+d, k), t, z) : A}:
   match d t:
-    case +d0 T.Tree.none{}: Equal.sym(A, at(A, way(1n+d0, k), T.Tree.none{}, z), z, at.none(A, way(1n+d0, k), z))
+    case +d0 T.Tree.none{}:
+      Equal.sym(A, at(A, way(1n+d0, k), T.Tree.none{}, z), z, at.none(A, way(1n+d0, k), z))
     case 0n T.Tree.node{x, lo, hi}:
       +s = U32.shr(U32.sub(k, 1))
       at.is.if(~A, ~z, U32.is_zero(k), T.Key.is_odd(U32.sub(k, 1)), Pa.Path.here{}, x, lo, hi, s, g => +t0 => zero.no({T.Tree.at(~A, ~z, t0, s) == at(A, Pa.Path.here{}, t0, z) : A}, k, hb, g))
@@ -161,40 +159,43 @@ def at.is(~A: Data, ~z: A, d: Nat, t: T.Tree<A>, +k: U32, +hb: {B.u32.hi_zero(d,
       +s = U32.shr(U32.sub(k, 1))
       at.is.if(~A, ~z, U32.is_zero(k), T.Key.is_odd(U32.sub(k, 1)), way(1n+p, s), x, lo, hi, s, g => +t0 => at.is(~A, ~z, p, t0, s, B.u32.hi_zero.step(k, p, hb, g)))
 
-def put.step(~A: Data, ~z: A, zero: Bool, odd: Bool, +m: Nat, +w: Pa.Path, +k: U32, +x: A, t: T.Tree<A>,
-  eo: {T.Key.is_odd(U32.sub(k, 1)) == odd : Bool},
-  ih: {zero == False{} : Bool} -> @+t0: T.Tree<A> -> {T.Tree.put.go(~A, ~z, m, U32.is_zero(U32.shr(U32.sub(k, 1))), t0, U32.shr(U32.sub(k, 1)), x) == set(A, w, t0, x, z) : T.Tree<A>})
-  -> {T.Tree.put.go(~A, ~z, 1n+m, zero, t, k, x) == set(A, way.if(zero, odd, w), t, x, z) : T.Tree<A>}:
-  match zero odd t:
-    case True{} _ T.Tree.none{}: {==}
-    case True{} _ T.Tree.node{_, _, _}: {==}
-    case False{} False{} T.Tree.none{}:
-      %Equal.sym(Bool, T.Key.is_odd(U32.sub(k, 1)), False{}, eo) : {T.Tree.side(~A, _, z, T.Tree.put.go(~A, ~z, m, U32.is_zero(U32.shr(U32.sub(k, 1))), T.Tree.none{}, U32.shr(U32.sub(k, 1)), x), T.Tree.none{}) == T.Tree.node{z, set(A, w, T.Tree.none{}, x, z), T.Tree.none{}} : T.Tree<A>}
-      %Equal.sym(T.Tree<A>, T.Tree.put.go(~A, ~z, m, U32.is_zero(U32.shr(U32.sub(k, 1))), T.Tree.none{}, U32.shr(U32.sub(k, 1)), x), set(A, w, T.Tree.none{}, x, z), ih({==}, T.Tree.none{})) : {T.Tree.node{z, _, T.Tree.none{}} == T.Tree.node{z, set(A, w, T.Tree.none{}, x, z), T.Tree.none{}} : T.Tree<A>}
+def put.none.if(~A: Data, ~z: A, zero: Bool, odd: Bool, +m: Nat, +w: Pa.Path, +s: U32, +x: A,
+  ih: {zero == False{} : Bool} -> @+t: T.Tree<A> -> {T.Tree.put(~A, ~z, m, t, s, x) == set(A, w, t, x, z) : T.Tree<A>})
+  -> {T.Tree.if(T.Tree<A>, zero, odd, u => T.Tree.node{x, T.Tree.none{}, T.Tree.none{}}, u => T.Tree.node{z, T.Tree.put(~A, ~z, m, T.Tree.none{}, s, x), T.Tree.none{}}, u => T.Tree.node{z, T.Tree.none{}, T.Tree.put(~A, ~z, m, T.Tree.none{}, s, x)}) == set(A, way.if(zero, odd, w), T.Tree.none{}, x, z) : T.Tree<A>}:
+  match zero odd:
+    case True{} _:
       {==}
-    case False{} True{} T.Tree.none{}:
-      %Equal.sym(Bool, T.Key.is_odd(U32.sub(k, 1)), True{}, eo) : {T.Tree.side(~A, _, z, T.Tree.put.go(~A, ~z, m, U32.is_zero(U32.shr(U32.sub(k, 1))), T.Tree.none{}, U32.shr(U32.sub(k, 1)), x), T.Tree.none{}) == T.Tree.node{z, T.Tree.none{}, set(A, w, T.Tree.none{}, x, z)} : T.Tree<A>}
-      %Equal.sym(T.Tree<A>, T.Tree.put.go(~A, ~z, m, U32.is_zero(U32.shr(U32.sub(k, 1))), T.Tree.none{}, U32.shr(U32.sub(k, 1)), x), set(A, w, T.Tree.none{}, x, z), ih({==}, T.Tree.none{})) : {T.Tree.node{z, T.Tree.none{}, _} == T.Tree.node{z, T.Tree.none{}, set(A, w, T.Tree.none{}, x, z)} : T.Tree<A>}
+    case False{} True{}:
+      Equal.cong(T.Tree<A>, T.Tree<A>, u => T.Tree.node{z, T.Tree.none{}, u}, T.Tree.put(~A, ~z, m, T.Tree.none{}, s, x), set(A, w, T.Tree.none{}, x, z), ih({==}, T.Tree.none{}))
+    case False{} False{}:
+      Equal.cong(T.Tree<A>, T.Tree<A>, u => T.Tree.node{z, u, T.Tree.none{}}, T.Tree.put(~A, ~z, m, T.Tree.none{}, s, x), set(A, w, T.Tree.none{}, x, z), ih({==}, T.Tree.none{}))
+
+def put.node.if(~A: Data, ~z: A, zero: Bool, odd: Bool, +m: Nat, +w: Pa.Path, +s: U32, +q: A, +lo: T.Tree<A>, +hi: T.Tree<A>, +x: A,
+  ih: {zero == False{} : Bool} -> @+t: T.Tree<A> -> {T.Tree.put(~A, ~z, m, t, s, x) == set(A, w, t, x, z) : T.Tree<A>})
+  -> {T.Tree.if(T.Tree<A>, zero, odd, u => T.Tree.node{x, lo, hi}, u => T.Tree.node{q, T.Tree.put(~A, ~z, m, lo, s, x), hi}, u => T.Tree.node{q, lo, T.Tree.put(~A, ~z, m, hi, s, x)}) == set(A, way.if(zero, odd, w), T.Tree.node{q, lo, hi}, x, z) : T.Tree<A>}:
+  match zero odd:
+    case True{} _:
       {==}
-    case False{} False{} T.Tree.node{+q, +lo, +hi}:
-      %Equal.sym(Bool, T.Key.is_odd(U32.sub(k, 1)), False{}, eo) : {T.Tree.side(~A, _, q, T.Tree.put.go(~A, ~z, m, U32.is_zero(U32.shr(U32.sub(k, 1))), Bool.pick(T.Tree<A>, _, hi, lo), U32.shr(U32.sub(k, 1)), x), Bool.pick(T.Tree<A>, _, lo, hi)) == T.Tree.node{q, set(A, w, lo, x, z), hi} : T.Tree<A>}
-      %Equal.sym(T.Tree<A>, T.Tree.put.go(~A, ~z, m, U32.is_zero(U32.shr(U32.sub(k, 1))), lo, U32.shr(U32.sub(k, 1)), x), set(A, w, lo, x, z), ih({==}, lo)) : {T.Tree.node{q, _, hi} == T.Tree.node{q, set(A, w, lo, x, z), hi} : T.Tree<A>}
-      {==}
-    case False{} True{} T.Tree.node{+q, +lo, +hi}:
-      %Equal.sym(Bool, T.Key.is_odd(U32.sub(k, 1)), True{}, eo) : {T.Tree.side(~A, _, q, T.Tree.put.go(~A, ~z, m, U32.is_zero(U32.shr(U32.sub(k, 1))), Bool.pick(T.Tree<A>, _, hi, lo), U32.shr(U32.sub(k, 1)), x), Bool.pick(T.Tree<A>, _, lo, hi)) == T.Tree.node{q, lo, set(A, w, hi, x, z)} : T.Tree<A>}
-      %Equal.sym(T.Tree<A>, T.Tree.put.go(~A, ~z, m, U32.is_zero(U32.shr(U32.sub(k, 1))), hi, U32.shr(U32.sub(k, 1)), x), set(A, w, hi, x, z), ih({==}, hi)) : {T.Tree.node{q, lo, _} == T.Tree.node{q, lo, set(A, w, hi, x, z)} : T.Tree<A>}
-      {==}
+    case False{} True{}:
+      Equal.cong(T.Tree<A>, T.Tree<A>, u => T.Tree.node{q, lo, u}, T.Tree.put(~A, ~z, m, hi, s, x), set(A, w, hi, x, z), ih({==}, hi))
+    case False{} False{}:
+      Equal.cong(T.Tree<A>, T.Tree<A>, u => T.Tree.node{q, u, hi}, T.Tree.put(~A, ~z, m, lo, s, x), set(A, w, lo, x, z), ih({==}, lo))
 
 # FACT: and so is the change
 def put.is(~A: Data, ~z: A, d: Nat, t: T.Tree<A>, +k: U32, +x: A, +hb: {B.u32.hi_zero(d, k) == True{} : Bool}) -> {T.Tree.put(~A, ~z, 1n+d, t, k, x) == set(A, way(1n+d, k), t, x, z) : T.Tree<A>}:
-  match d:
-    case 0n:
-      put.step(~A, ~z, U32.is_zero(k), T.Key.is_odd(U32.sub(k, 1)), 0n, Pa.Path.here{}, k, x, t, {==},
-        g => +t0 => zero.no({t0 == set(A, Pa.Path.here{}, t0, x, z) : T.Tree<A>}, k, hb, g))
-    case 1n++p:
+  match d t:
+    case 0n T.Tree.none{}:
       +s = U32.shr(U32.sub(k, 1))
-      put.step(~A, ~z, U32.is_zero(k), T.Key.is_odd(U32.sub(k, 1)), 1n+p, way(1n+p, s), k, x, t, {==},
-        g => +t0 => put.is(~A, ~z, p, t0, s, x, B.u32.hi_zero.step(k, p, hb, g)))
+      put.none.if(~A, ~z, U32.is_zero(k), T.Key.is_odd(U32.sub(k, 1)), 0n, Pa.Path.here{}, s, x, g => +t0 => zero.no({t0 == set(A, Pa.Path.here{}, t0, x, z) : T.Tree<A>}, k, hb, g))
+    case 0n T.Tree.node{q, lo, hi}:
+      +s = U32.shr(U32.sub(k, 1))
+      put.node.if(~A, ~z, U32.is_zero(k), T.Key.is_odd(U32.sub(k, 1)), 0n, Pa.Path.here{}, s, q, lo, hi, x, g => +t0 => zero.no({t0 == set(A, Pa.Path.here{}, t0, x, z) : T.Tree<A>}, k, hb, g))
+    case 1n++p T.Tree.none{}:
+      +s = U32.shr(U32.sub(k, 1))
+      put.none.if(~A, ~z, U32.is_zero(k), T.Key.is_odd(U32.sub(k, 1)), 1n+p, way(1n+p, s), s, x, g => +t0 => put.is(~A, ~z, p, t0, s, x, B.u32.hi_zero.step(k, p, hb, g)))
+    case 1n++p T.Tree.node{q, lo, hi}:
+      +s = U32.shr(U32.sub(k, 1))
+      put.node.if(~A, ~z, U32.is_zero(k), T.Key.is_odd(U32.sub(k, 1)), 1n+p, way(1n+p, s), s, q, lo, hi, x, g => +t0 => put.is(~A, ~z, p, t0, s, x, B.u32.hi_zero.step(k, p, hb, g)))
 
 def small(k: U32) -> {B.u32.hi_zero(32n, k) == True{} : Bool}:
   match k:
