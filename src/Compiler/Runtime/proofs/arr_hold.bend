@@ -191,7 +191,7 @@ def rep.less(+ds: List<&2, A.Blk>, x: Sp.Tree, y: Sp.Tree, h: A.Rep(ds, x, y)) -
     +c => ({==}, {==}),
     +c => +x1 => +xs => +y1 => +ys => _ => ih1 => ih2 => less.con(x1, xs, y1, ys, ih1, ih2),
     +c => +v => +w => _ => ({==}, {==}),
-    +c => +t => +d => +xs => +a => +s => +k => +u => _ => ({==}, L.lin([Sp.Tree.words(Sp.Tree.cell{t, d, xs})], L.C{0n}, L.V{0n}, [], Unit{}, {==})),
+    +c => +t => +d => +xs => +a => +s => +k => +u => _ => ({==}, K.le.of_zero(Sp.Tree.words(Sp.Tree.cell{t, d, xs}))),
     +c => +t => +d => +xs => +u => +e => +ys => _ => _ => ih => less.cell(t, d, xs, u, e, ys, ih),
     ds, x, y, h)
 
