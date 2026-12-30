@@ -63,7 +63,7 @@ type Job is Data:
   Job.arg{x: T.Term, A: T.Term, live: Bool}
   Job.ctr{k: U32, xs: T.Term, A: Maybe<&2, T.Term>, live: Bool}
   Job.fields{xs: T.Term, A: T.Term, live: Bool}
-  Job.pure_fields{xs: T.Term, qs: List<&2, Bk.Quan>, live: Bool}
+  Job.pure_fields{xs: T.Term, fields: T.Term, live: Bool}
   # the def of the word v of the type k
   Job.word{k: U32, v: U32}
   # the lets bs around f, which has the type A. Those at the places inl stand where they are used
@@ -391,86 +391,80 @@ def Tld.A(t: Maybe<&2, T.Tld>) -> T.Term:
 def Job.told(m: S.C(Maybe<&2, T.Term>)) -> S.C(P.Res):
   S.C.bind(Maybe<&2, T.Term>, P.Res, m, A => S.C.pure(P.Res, P.Res.type{A}))
 
-# Pure constructor / Rfl tree check for Job.ctr: avoids unfolding giant expected types (e.g. F.Consts(Ck.Ids()))
-# when every field is Rfl or a nested constructor with fixed field quantities (g == 0).
-
-def Cst.quans.drop(n: Nat, t: T.Term) -> Maybe<&2, T.Term>:
-  match n t:
-    case 0n t:
-      Some{t}
-    case 1n+p T.All{_, _, _, _, B}:
-      Cst.quans.drop(p, B)
-    case _ _:
-      None{}
-
-def Cst.quans.take(n: Nat, t: T.Term) -> Maybe<&2, List<&2, Bk.Quan>>:
+# Keep the field telescope itself. The fast path needs a fixed quantity for every
+# field, but only emission reads those quantities.
+def Cst.fields(n: Nat, t: T.Term, start: T.Term) -> Maybe<&2, T.Term>:
   match n t:
     case 0n _:
-      Some{Nil{}}
-    case 1n+p T.All{q, _, _, _, B}:
-      Maybe.map(&2, List<&2, Bk.Quan>, List<&2, Bk.Quan>, r => Con{q, r}, Cst.quans.take(p, B))
+      Some{start}
+    case 1n+p T.All{_, _, _, _, B}:
+      Cst.fields(p, B, start)
     case _ _:
       None{}
 
-def Cst.fixed_quans(params: Nat, fields: Nat, t: T.Term) -> Maybe<&2, List<&2, Bk.Quan>>:
-  Maybe.bind(&2, T.Term, List<&2, Bk.Quan>, Cst.quans.drop(params, t), b => Cst.quans.take(fields, b))
+def Cst.fixed(n: Nat, fields: Nat, t: T.Term) -> Maybe<&2, T.Term>:
+  match n t:
+    case 0n +start:
+      Cst.fields(fields, start, start)
+    case 1n+p T.All{_, _, _, _, B}:
+      Cst.fixed(p, fields, B)
+    case _ _:
+      None{}
 
-def Tld.fixed_quans.if(eq: Bool, n: Nat, arity: Nat, c: T.Con) -> Maybe<&2, List<&2, Bk.Quan>>:
+def Tld.fixed.if(eq: Bool, n: Nat, arity: Nat, c: T.Con) -> Maybe<&2, T.Term>:
   match eq:
     case True{}:
-      Cst.fixed_quans(n, arity, C.Cst.type(c))
+      Cst.fixed(n, arity, C.Cst.type(c))
     case False{}:
       None{}
 
-def Tld.fixed_quans.at(m: Maybe<&2, T.Con>, n: Nat, +arity: Nat) -> Maybe<&2, List<&2, Bk.Quan>>:
+def Tld.fixed.at(m: Maybe<&2, T.Con>, n: Nat, +arity: Nat) -> Maybe<&2, T.Term>:
   match m:
     case Some{+c}:
-      Tld.fixed_quans.if(Nat.is_eq(C.Cst.n(c), arity), n, arity, c)
+      Tld.fixed.if(Nat.is_eq(C.Cst.n(c), arity), n, arity, c)
     case None{}:
       None{}
 
-def Tld.fixed_quans(d: Maybe<&2, T.Tld>, k: U32, arity: Nat) -> Maybe<&2, List<&2, Bk.Quan>>:
+def Tld.fixed(d: Maybe<&2, T.Tld>, k: U32, arity: Nat) -> Maybe<&2, T.Term>:
   match d:
     case Some{T.Dat{n, _, _, cs, _, _}}:
-      Tld.fixed_quans.at(C.Cons.find(cs, k), n, arity)
+      Tld.fixed.at(C.Cons.find(cs, k), n, arity)
     case _:
       None{}
 
-def Own.fixed_quans(o: Maybe<&2, T.Own>, k: U32, arity: Nat, bk: T.Book) -> Maybe<&2, List<&2, Bk.Quan>>:
+def Own.fixed(o: Maybe<&2, T.Own>, k: U32, arity: Nat, bk: T.Book) -> Maybe<&2, T.Term>:
   match o:
     case Some{T.Own{_, d}}:
-      Tld.fixed_quans(T.Book.tld(bk, d), k, arity)
+      Tld.fixed(T.Book.tld(bk, d), k, arity)
     case None{}:
       None{}
 
-def Pure.ctr.go(fuel: Nat, ok: Bool, ts: List<&2, T.Term>, +bk: T.Book) -> Bool:
-  match fuel ok ts:
-    case _ False{} _:
+def Pure.ctr.go(fuel: Nat, t: T.Term, +bk: T.Book) -> Bool:
+  match fuel t:
+    case 0n _:
       False{}
-    case _ True{} Nil{}:
+    case 1n+_ T.Rfl{}:
       True{}
-    case 0n True{} Con{_, _}:
-      False{}
-    case 1n+p True{} Con{T.Rfl{}, more}:
-      Pure.ctr.go(p, True{}, more, bk)
-    case 1n+p True{} Con{T.End{}, more}:
-      Pure.ctr.go(p, True{}, more, bk)
-    case 1n+p True{} Con{T.Arg{x, r}, more}:
-      Pure.ctr.go(p, True{}, Con{x, Con{r, more}}, bk)
-    case 1n+p True{} Con{T.Ctr{+k, +xs}, more}:
-      Pure.ctr.go(p, Maybe.is_some(&2, List<&2, Bk.Quan>, Own.fixed_quans(T.Book.own(bk, k), k, T.Term.len(xs), bk)), Con{xs, more}, bk)
-    case _ True{} Con{_, _}:
+    case 1n+_ T.End{}:
+      True{}
+    case 1n++p T.Arg{x, r}:
+      Bool.pick(Unit -> Bool, Pure.ctr.go(p, x, bk), _ => Pure.ctr.go(p, r, bk), _ => False{})(Unit{})
+    case 1n+p T.Ctr{+k, +xs}:
+      Bool.pick(Unit -> Bool, Maybe.is_some(&2, T.Term, Own.fixed(T.Book.own(bk, k), k, T.Term.len(xs), bk)),
+        _ => Pure.ctr.go(p, xs, bk),
+        _ => False{})(Unit{})
+    case _ _:
       False{}
 
-def Pure.ctr.quans.if(ok: Bool, +k: U32, +xs: T.Term, +bk: T.Book) -> Maybe<&2, List<&2, Bk.Quan>>:
+def Pure.ctr.fields.if(ok: Bool, +k: U32, +xs: T.Term, +bk: T.Book) -> Maybe<&2, T.Term>:
   match ok:
     case True{}:
-      Own.fixed_quans(T.Book.own(bk, k), k, T.Term.len(xs), bk)
+      Own.fixed(T.Book.own(bk, k), k, T.Term.len(xs), bk)
     case False{}:
       None{}
 
-def Pure.ctr.quans(+k: U32, +xs: T.Term, +bk: T.Book) -> Maybe<&2, List<&2, Bk.Quan>>:
-  Pure.ctr.quans.if(Pure.ctr.go(4096n, True{}, [xs], bk), k, xs, bk)
+def Pure.ctr.fields(+k: U32, +xs: T.Term, +bk: T.Book) -> Maybe<&2, T.Term>:
+  Pure.ctr.fields.if(Pure.ctr.go(4096n, xs, bk), k, xs, bk)
 
 def Node.for(leaf: Bool, x: T.Term) -> P.Node:
   match leaf:
@@ -875,8 +869,8 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         w : Maybe<&2, U32> <- S.C.if(Maybe<&2, U32>, Sc.Scope.sub(s), u => S.C.pure(Maybe<&2, U32>, None{}), u => S.C.pure(Maybe<&2, U32>, P.Term.word(T.Ctr{k, xs}, h)))
         P.Opt.of(U32, w, v => Emit.go(p, Job.word{k, v}, s), u => do S.C<P.Res>:
           bk : T.Book <- S.C.book
-          P.Opt.of(List<&2, Bk.Quan>, Pure.ctr.quans(k, xs, bk), qs => do S.C<P.Res>:
-            r : P.Res <- Emit.go(p, Job.pure_fields{xs, qs, live}, s)
+          P.Opt.of(T.Term, Pure.ctr.fields(k, xs, bk), fields => do S.C<P.Res>:
+            r : P.Res <- Emit.go(p, Job.pure_fields{xs, fields, live}, s)
             j : U32 <- I.Name.tt(k)
             P.ker(Kr.Ker.tuple(Con{Kr.Ker.Arg.of{Bk.Quan.Q1{}, Kr.Ker.lab{j}}, P.Res.as(r)})), u => do S.C<P.Res>:
             +cf : P.Ctr <- P.Ctr.with(k)
@@ -885,10 +879,10 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
             r : P.Res <- Emit.go(p, Job.fields{xs, B, live}, s)
             j : U32 <- I.Name.tt(k)
             P.ker(Kr.Ker.tuple(Con{Kr.Ker.Arg.of{Bk.Quan.Q1{}, Kr.Ker.lab{j}}, P.Res.as(r)}))))
-    case 1n++p Job.pure_fields{T.Arg{x, r}, Con{+q, qs}, +live}:
+    case 1n++p Job.pure_fields{T.Arg{x, r}, T.All{+q, _, _, _, rest}, +live}:
       do S.C<P.Res>:
         o : Kr.Ker <- P.got(Emit.go(p, Job.term{x, Kr.Quan.runs(live, q)}, s))
-        t : P.Res <- Emit.go(p, Job.pure_fields{r, qs, live}, s)
+        t : P.Res <- Emit.go(p, Job.pure_fields{r, rest, live}, s)
         return P.Res.args{Con{Kr.Ker.Arg.of{q, o}, P.Res.as(t)}}
     case 1n+_ Job.pure_fields{_, _, _}:
       S.C.pure(P.Res, P.Res.args{Nil{}})
