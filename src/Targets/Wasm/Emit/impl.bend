@@ -3,6 +3,7 @@ import ../../../Shared/f32.bend as F32
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Native/impl.bend as Nt
+import ../../shared/word.bend as Tw
 
 # Emission
 # ========
@@ -151,74 +152,32 @@ def Ref.put(hi: U32, f: Nt.Fn, ps: List<&2, Instr>) -> List<&2, Instr>:
 # Kinds
 # -----
 
-def Kind.rfl() -> U32:
-  2
-
-def Kind.opq() -> U32:
-  3
-
-def Kind.nil() -> U32:
-  4
-
-def Kind.lab() -> U32:
-  5
-
-# a pair of the quantity q
-def Kind.pair(q: Bk.Quan) -> U32:
-  match q:
-    case Bk.Quan.Q0{}:
-      6
-    case Bk.Quan.Q1{}:
-      7
-    case Bk.Quan.Q2{}:
-      8
-
-def Kind.con() -> U32:
-  9
-
-def Kind.fun() -> U32:
-  10
-
-def Kind.exp() -> U32:
-  11
-
-def Kind.frame() -> U32:
-  12
-
-def Kind.fwd() -> U32:
-  13
+def Kind.rfl() -> U32: Tw.Kind.rfl()
+def Kind.opq() -> U32: Tw.Kind.opq()
+def Kind.nil() -> U32: Tw.Kind.nil()
+def Kind.lab() -> U32: Tw.Kind.lab()
+def Kind.pair(q: Bk.Quan) -> U32: Tw.Kind.pair(q)
+def Kind.con() -> U32: Tw.Kind.con()
+def Kind.fun() -> U32: Tw.Kind.fun()
+def Kind.exp() -> U32: Tw.Kind.exp()
+def Kind.frame() -> U32: Tw.Kind.frame()
+def Kind.fwd() -> U32: Tw.Kind.fwd()
 
 # the first word of a cell of n words: 15 + 128n
 def Kind.hdr(n: Nat) -> U32:
   U32.or(15, U32.shln(U32.from_nat(n), 6n))
 
 # from here on, the kinds of constructors
-def Kind.nat() -> U32:
-  16
-
-def Kind.u32() -> U32:
-  17
-
-# a Word of n bits
-def Kind.word(n: Nat) -> U32:
-  U32.add(18, U32.from_nat(n))
+def Kind.nat() -> U32: Tw.Kind.nat()
+def Kind.u32() -> U32: Tw.Kind.u32()
+def Kind.word(n: Nat) -> U32: Tw.Kind.word(n)
 
 # the bits of a word of n <= 32 bits
 def Kind.mask(+n: Nat) -> U32:
   U32{Sd.Word.resize(n, 32n, Sd.Word.fill(n, True{}))}
 
-def Num.kind(t: Nt.Num) -> U32:
-  match t:
-    case Nt.Num.nat{}:
-      Kind.nat()
-    case Nt.Num.u32{}:
-      Kind.u32()
-    case Nt.Num.word{n}:
-      Kind.word(n)
-
-# the kind of the first label
-def Kind.label() -> U32:
-  64
+def Num.kind(t: Nt.Num) -> U32: Tw.Num.kind(t)
+def Kind.label() -> U32: Tw.Kind.label()
 
 def Flag.data() -> U32:
   16
@@ -227,8 +186,7 @@ def Flag.ptr() -> U32:
   32
 
 # the high half of a word
-def Hi(kind: U32, flags: U32) -> U32:
-  U32.or(U32.shln(kind, 7n), flags)
+def Hi(kind: U32, flags: U32) -> U32: Tw.High(kind, flags)
 
 # the kind of a flat array
 def Flat.kind(s: Nat, k: Nat) -> U32:

@@ -224,12 +224,34 @@ def Fns.of(bs: List<&2, Ob.Body>, +h: Nt.Home, +u: Nat, r: Fns()) -> Fns():
     case Con{b, rest}:
       Con{Fn(h, u, b), Fns.of(rest, h, 1n+u, r)}
 
-def funcs.of(bs: List<&2, Ob.Body>, +h: Nt.Home, +u: Nat, +r: Fns()) -> {Lk.Bodies.funcs(bs, h, Lk.Home.hash(h), Lk.Home.length(h), u, Nb.Digits.of(u), r) == Fns.of(bs, h, u, r) : Fns()}:
+def digits.step.if(nine: Bool, +d: U32, +rest: List<&2, U32>, +m0: Nat,
+  ih: {Lk.Digits.step(rest, Nat.add(List.length(&2, U32, rest), 1n+m0)) == Lk.Counted{Lk.Digits.next(rest), Nat.add(List.length(&2, U32, Lk.Digits.next(rest)), 1n+m0)} : Lk.Counted}) ->
+  {Lk.Digits.step.if(nine, d, rest, 1n+Nat.add(List.length(&2, U32, rest), m0), u => Lk.Digits.step(rest, 1n+Nat.add(List.length(&2, U32, rest), m0))) == Lk.Counted{Lk.Digits.next.if(nine, d, rest, u => Lk.Digits.next(rest)), Nat.add(List.length(&2, U32, Lk.Digits.next.if(nine, d, rest, u => Lk.Digits.next(rest))), m0)} : Lk.Counted}:
+  match nine:
+    case True{}:
+      %K.add.succ(List.length(&2, U32, rest), m0) : {Lk.Digits.cons48(Lk.Digits.step(rest, _)) == Lk.Counted{Con{48, Lk.Digits.next(rest)}, 1n+Nat.add(List.length(&2, U32, Lk.Digits.next(rest)), m0)} : Lk.Counted}
+      %Equal.sym(Lk.Counted, Lk.Digits.step(rest, Nat.add(List.length(&2, U32, rest), 1n+m0)), Lk.Counted{Lk.Digits.next(rest), Nat.add(List.length(&2, U32, Lk.Digits.next(rest)), 1n+m0)}, ih) :
+        {Lk.Digits.cons48(_) == Lk.Counted{Con{48, Lk.Digits.next(rest)}, 1n+Nat.add(List.length(&2, U32, Lk.Digits.next(rest)), m0)} : Lk.Counted}
+      %K.add.succ(List.length(&2, U32, Lk.Digits.next(rest)), m0) : {Lk.Counted{Con{48, Lk.Digits.next(rest)}, Nat.add(List.length(&2, U32, Lk.Digits.next(rest)), 1n+m0)} == Lk.Counted{Con{48, Lk.Digits.next(rest)}, _} : Lk.Counted}
+      {==}
+    case False{}:
+      {==}
+
+def digits.step.eq(ds: List<&2, U32>, +m0: Nat) -> {Lk.Digits.step(ds, Nat.add(List.length(&2, U32, ds), m0)) == Lk.Counted{Lk.Digits.next(ds), Nat.add(List.length(&2, U32, Lk.Digits.next(ds)), m0)} : Lk.Counted}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+d, +rest}:
+      digits.step.if(U32.is_eq(d, 57), d, rest, m0, digits.step.eq(rest, 1n+m0))
+
+def funcs.of(bs: List<&2, Ob.Body>, +h: Nt.Home, +u: Nat, +r: Fns()) -> {Lk.Bodies.funcs(bs, h, Lk.Home.hash(h), u, Lk.Counted{Nb.Digits.of(u), Nat.add(List.length(&2, U32, Nb.Digits.of(u)), Lk.Home.length(h))}, r) == Fns.of(bs, h, u, r) : Fns()}:
   match bs:
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      Equal.cong(Fns(), Fns(), l => Con{Fn(h, u, b), l}, Lk.Bodies.funcs(rest, h, Lk.Home.hash(h), Lk.Home.length(h), 1n+u, Nb.Digits.of(1n+u), r), Fns.of(rest, h, 1n+u, r), funcs.of(rest, h, 1n+u, r))
+      %Equal.sym(Lk.Counted, Lk.Digits.step(Nb.Digits.of(u), Nat.add(List.length(&2, U32, Nb.Digits.of(u)), Lk.Home.length(h))), Lk.Counted{Nb.Digits.of(1n+u), Nat.add(List.length(&2, U32, Nb.Digits.of(1n+u)), Lk.Home.length(h))}, digits.step.eq(Nb.Digits.of(u), Lk.Home.length(h))) :
+        {Con{Fn(h, u, b), Lk.Bodies.funcs(rest, h, Lk.Home.hash(h), 1n+u, _, r)} == Con{Fn(h, u, b), Fns.of(rest, h, 1n+u, r)} : Fns()}
+      Equal.cong(Fns(), Fns(), l => Con{Fn(h, u, b), l}, Lk.Bodies.funcs(rest, h, Lk.Home.hash(h), 1n+u, Lk.Counted{Nb.Digits.of(1n+u), Nat.add(List.length(&2, U32, Nb.Digits.of(1n+u)), Lk.Home.length(h))}, r), Fns.of(rest, h, 1n+u, r), funcs.of(rest, h, 1n+u, r))
 
 # FACT: the functions of a home
 def home.funcs(+h: Nt.Home, +o: Ob.Obj, +r: Fns()) -> {Lk.Home.funcs(h, o, r) == Fns.of(Lk.Obj.bodies(o), h, 0n, r) : Fns()}:

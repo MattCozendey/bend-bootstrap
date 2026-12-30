@@ -238,14 +238,18 @@ def News.of(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +h: Nt.Home, +n: Nat, 
     case Con{+b, rest} Con{+c, more}:
       Lk.Bodies.news.if(Lk.Body.is_eq(b, c), x => F.Fn(h, n, b), News.of(rest, more, h, 1n+n, r))
 
-def news.of(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +h: Nt.Home, +u: Nat, +r: F.Fns()) -> {Lk.Bodies.news(bs, cs, h, Lk.Home.hash(h), Lk.Home.length(h), u, Nb.Digits.of(u), r) == News.of(bs, cs, h, u, r) : F.Fns()}:
+def news.of(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +h: Nt.Home, +u: Nat, +r: F.Fns()) -> {Lk.Bodies.news(bs, cs, h, Lk.Home.hash(h), u, Lk.Counted{Nb.Digits.of(u), Nat.add(List.length(&2, U32, Nb.Digits.of(u)), Lk.Home.length(h))}, r) == News.of(bs, cs, h, u, r) : F.Fns()}:
   match bs cs:
     case Nil{} _:
       {==}
     case Con{+b, +rest} Nil{}:
-      Equal.cong(F.Fns(), F.Fns(), l => Con{F.Fn(h, u, b), l}, Lk.Bodies.news(rest, Nil{}, h, Lk.Home.hash(h), Lk.Home.length(h), 1n+u, Nb.Digits.of(1n+u), r), News.of(rest, Nil{}, h, 1n+u, r), news.of(rest, Nil{}, h, 1n+u, r))
+      %Equal.sym(Lk.Counted, Lk.Digits.step(Nb.Digits.of(u), Nat.add(List.length(&2, U32, Nb.Digits.of(u)), Lk.Home.length(h))), Lk.Counted{Nb.Digits.of(1n+u), Nat.add(List.length(&2, U32, Nb.Digits.of(1n+u)), Lk.Home.length(h))}, F.digits.step.eq(Nb.Digits.of(u), Lk.Home.length(h))) :
+        {Con{F.Fn(h, u, b), Lk.Bodies.news(rest, Nil{}, h, Lk.Home.hash(h), 1n+u, _, r)} == Con{F.Fn(h, u, b), News.of(rest, Nil{}, h, 1n+u, r)} : F.Fns()}
+      Equal.cong(F.Fns(), F.Fns(), l => Con{F.Fn(h, u, b), l}, Lk.Bodies.news(rest, Nil{}, h, Lk.Home.hash(h), 1n+u, Lk.Counted{Nb.Digits.of(1n+u), Nat.add(List.length(&2, U32, Nb.Digits.of(1n+u)), Lk.Home.length(h))}, r), News.of(rest, Nil{}, h, 1n+u, r), news.of(rest, Nil{}, h, 1n+u, r))
     case Con{+b, +rest} Con{+c, +more}:
-      Equal.cong(F.Fns(), F.Fns(), l => Lk.Bodies.news.if(Lk.Body.is_eq(b, c), x => F.Fn(h, u, b), l), Lk.Bodies.news(rest, more, h, Lk.Home.hash(h), Lk.Home.length(h), 1n+u, Nb.Digits.of(1n+u), r), News.of(rest, more, h, 1n+u, r), news.of(rest, more, h, 1n+u, r))
+      %Equal.sym(Lk.Counted, Lk.Digits.step(Nb.Digits.of(u), Nat.add(List.length(&2, U32, Nb.Digits.of(u)), Lk.Home.length(h))), Lk.Counted{Nb.Digits.of(1n+u), Nat.add(List.length(&2, U32, Nb.Digits.of(1n+u)), Lk.Home.length(h))}, F.digits.step.eq(Nb.Digits.of(u), Lk.Home.length(h))) :
+        {Lk.Bodies.news.if(Lk.Body.is_eq(b, c), x => F.Fn(h, u, b), Lk.Bodies.news(rest, more, h, Lk.Home.hash(h), 1n+u, _, r)) == Lk.Bodies.news.if(Lk.Body.is_eq(b, c), x => F.Fn(h, u, b), News.of(rest, more, h, 1n+u, r)) : F.Fns()}
+      Equal.cong(F.Fns(), F.Fns(), l => Lk.Bodies.news.if(Lk.Body.is_eq(b, c), x => F.Fn(h, u, b), l), Lk.Bodies.news(rest, more, h, Lk.Home.hash(h), 1n+u, Lk.Counted{Nb.Digits.of(1n+u), Nat.add(List.length(&2, U32, Nb.Digits.of(1n+u)), Lk.Home.length(h))}, r), News.of(rest, more, h, 1n+u, r), news.of(rest, more, h, 1n+u, r))
 
 def news.skip(t: Bool, +f: Lk.Func, +l: F.Fns(), +z: Lk.Func, h: {Cmp.is_eq(Lk.Func.cmp(z, f)) == False{} : Bool}) -> {In(Lk.Bodies.news.if(t, x => f, l), z) == In(l, z) : One()}:
   match t:

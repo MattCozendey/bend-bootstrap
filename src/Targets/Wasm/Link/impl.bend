@@ -127,6 +127,30 @@ def Digits.next(ds: List<&2, U32>) -> List<&2, U32>:
     case Con{+d, +rest}:
       Digits.next.if(U32.is_eq(d, 57), d, rest, u => Digits.next(rest))
 
+# digits ds together with the full byte length m = len(ds) + Home.length(h)
+type Counted is Data:
+  Counted{ds: List<&2, U32>, m: Nat}
+
+def Digits.cons48(c: Counted) -> Counted:
+  match c:
+    case Counted{ds, k}:
+      Counted{Con{48, ds}, k}
+
+def Digits.step.if(nine: Bool, d: U32, rest: List<&2, U32>, m: Nat, more: Unit -> Counted) -> Counted:
+  match nine:
+    case True{}:
+      Digits.cons48(more(Unit{}))
+    case False{}:
+      Counted{Con{U32.inc(d), rest}, m}
+
+# the number after ds, bumping the total byte length m only on carry-out
+def Digits.step(ds: List<&2, U32>, +m: Nat) -> Counted:
+  match ds:
+    case Nil{}:
+      Counted{[49], 1n+m}
+    case Con{+d, +rest}:
+      Digits.step.if(U32.is_eq(d, 57), d, rest, m, u => Digits.step(rest, m))
+
 # how many bytes a name of h has besides the digits
 def Home.length(h: Nt.Home) -> Nat:
   match h:
@@ -135,14 +159,14 @@ def Home.length(h: Nt.Home) -> Nat:
     case Nt.Home.rt{}:
       4n
 
-# the functions bs of the home h, from the one with the number u and the digits ds on;
-# then r. a: Home.hash(h); m: Home.length(h)
-def Bodies.funcs(bs: List<&2, Ob.Body>, +h: Nt.Home, +a: U32, +m: Nat, +u: Nat, +ds: List<&2, U32>, r: List<&2, Func>) -> List<&2, Func>:
-  match bs:
-    case Nil{}:
+# the functions bs of the home h, from the one with the number u and the digits+length c on;
+# then r. a: Home.hash(h)
+def Bodies.funcs(bs: List<&2, Ob.Body>, +h: Nt.Home, +a: U32, +u: Nat, c: Counted, r: List<&2, Func>) -> List<&2, Func>:
+  match bs c:
+    case Nil{} _:
       r
-    case Con{+b, rest}:
-      Con{Func{Func.hash(h, a, u), h, u, a, ds, Nat.add(List.length(&2, U32, ds), m), Body.room(b), b}, Bodies.funcs(rest, h, a, m, 1n+u, Digits.next(ds), r)}
+    case Con{+b, rest} Counted{+ds, +m}:
+      Con{Func{Func.hash(h, a, u), h, u, a, ds, m, Body.room(b), b}, Bodies.funcs(rest, h, a, 1n+u, Digits.step(ds, m), r)}
 
 def Bodies.rev(bs: List<&2, Ob.Body>, r: List<&2, Ob.Body>) -> List<&2, Ob.Body>:
   match bs:
@@ -158,7 +182,7 @@ def Obj.bodies(o: Ob.Obj) -> List<&2, Ob.Body>:
 
 # the functions of the home h, whose object is o; then r
 def Home.funcs(+h: Nt.Home, o: Ob.Obj, r: List<&2, Func>) -> List<&2, Func>:
-  Bodies.funcs(Obj.bodies(o), h, Home.hash(h), Home.length(h), 0n, [48], r)
+  Bodies.funcs(Obj.bodies(o), h, Home.hash(h), 0n, Counted{[48], 1n+Home.length(h)}, r)
 
 def Side.rank(s: Nt.Side) -> Nat:
   match s:
@@ -707,15 +731,105 @@ def Changes.range(d: Nat, +o: Nat, +n: Nat, cs: Changes) -> Changes:
       +z = Pages.half(e)
       Range.if(Range.same(o, n, Nat.add(z, z)), cs, +t => Changes.node{Changes.range(e, o, n, Changes.lo(t)), Changes.range(e, Nat.sub(o, z), Nat.sub(n, z), Changes.hi(t))})
 
+def Change.func(c: Change) -> Func:
+  match c:
+    case Change.set{f}:
+      f
+    case Change.cut{f}:
+      f
+
+def Changes.merge.if(o: Cmp, x: Change, y: Change, yr: List<&2, Change>,
+  rest: List<&2, Change> -> List<&2, Change>, more: (List<&2, Change> -> List<&2, Change>) -> List<&2, Change>) -> List<&2, Change>:
+  match o:
+    case LT{}:
+      Con{x, rest(Con{y, yr})}
+    case EQ{}:
+      Con{x, rest(yr)}
+    case GT{}:
+      Con{y, more(rest)}
+
+def Changes.merge.step(+x: Change, ys: List<&2, Change>, rest: List<&2, Change> -> List<&2, Change>) -> List<&2, Change>:
+  match ys:
+    case Nil{}:
+      Con{x, rest(Nil{})}
+    case Con{+y, +yr}:
+      Changes.merge.if(Func.cmp(Change.func(x), Change.func(y)), x, y, yr, rest, r => Changes.merge.step(x, yr, r))
+
+# merge two strictly-sorted change lists; xs is newer and shadows equal keys in ys
+def Changes.merge(xs: List<&2, Change>, ys: List<&2, Change>) -> List<&2, Change>:
+  match xs:
+    case Nil{}:
+      ys
+    case Con{x, xr}:
+      Changes.merge.step(x, ys, zs => Changes.merge(xr, zs))
+
+def Changes.carry(stack: List<&2, Maybe<&2, List<&2, Change>>>, run: List<&2, Change>) -> List<&2, Maybe<&2, List<&2, Change>>>:
+  match stack:
+    case Nil{}:
+      [Some{run}]
+    case Con{None{}, rest}:
+      Con{Some{run}, rest}
+    case Con{Some{old}, rest}:
+      Con{None{}, Changes.carry(rest, Changes.merge(old, run))}
+
+def Changes.push(cs: List<&2, Change>, stack: List<&2, Maybe<&2, List<&2, Change>>>) -> List<&2, Maybe<&2, List<&2, Change>>>:
+  match cs:
+    case Nil{}:
+      stack
+    case Con{c, rest}:
+      Changes.push(rest, Changes.carry(stack, [c]))
+
+def Changes.flush(stack: List<&2, Maybe<&2, List<&2, Change>>>, acc: List<&2, Change>) -> List<&2, Change>:
+  match stack:
+    case Nil{}:
+      acc
+    case Con{None{}, rest}:
+      Changes.flush(rest, acc)
+    case Con{Some{old}, rest}:
+      Changes.flush(rest, Changes.merge(old, acc))
+
+def Changes.sort(cs: List<&2, Change>) -> List<&2, Change>:
+  Changes.flush(Changes.push(cs, Nil{}), Nil{})
+
+def Funcs.put(c: Change, rest: List<&2, Func>) -> List<&2, Func>:
+  match c:
+    case Change.set{f}:
+      Con{f, rest}
+    case Change.cut{_}:
+      rest
+
+def Funcs.apply.if(o: Cmp, c: Change, f: Func, fr: List<&2, Func>,
+  rest: List<&2, Func> -> List<&2, Func>, more: (List<&2, Func> -> List<&2, Func>) -> List<&2, Func>) -> List<&2, Func>:
+  match o:
+    case LT{}:
+      Funcs.put(c, rest(Con{f, fr}))
+    case EQ{}:
+      Funcs.put(c, rest(fr))
+    case GT{}:
+      Con{f, more(rest)}
+
+def Funcs.apply.step(+c: Change, fs: List<&2, Func>, rest: List<&2, Func> -> List<&2, Func>) -> List<&2, Func>:
+  match fs:
+    case Nil{}:
+      Funcs.put(c, rest(Nil{}))
+    case Con{+f, +fr}:
+      Funcs.apply.if(Func.cmp(Change.func(c), f), c, f, fr, rest, r => Funcs.apply.step(c, fr, r))
+
+# apply strictly-sorted changes cs to strictly-sorted fs in one linear pass
+def Funcs.apply(cs: List<&2, Change>, fs: List<&2, Func>) -> List<&2, Func>:
+  match cs:
+    case Nil{}:
+      fs
+    case Con{c, cr}:
+      Funcs.apply.step(c, fs, gs => Funcs.apply(cr, gs))
+
 # fs after the changes cs
 def Funcs.edit(cs: List<&2, Change>, fs: List<&2, Func>) -> List<&2, Func>:
   match cs:
     case Nil{}:
       fs
-    case Con{Change.set{f}, rest}:
-      Lb.Sorted.set(~Func, ~Func.cmp, Funcs.edit(rest, fs), f)
-    case Con{Change.cut{f}, rest}:
-      Lb.Sorted.cut(~Func, ~Func.cmp, Funcs.edit(rest, fs), f)
+    case Con{c, rest}:
+      Funcs.apply(Changes.sort(Con{c, rest}), fs)
 
 # where the numbers are: the pages of 2^w numbers come after the first r ones
 type Layout is Data:
@@ -1183,21 +1297,21 @@ def Bodies.news.if(same: Bool, f: Unit -> Func, r: List<&2, Func>) -> List<&2, F
       Con{f(Unit{}), r}
 
 # the functions bs of the home h, from the number u on, but for those that cs has at the same number; then r
-def Bodies.news(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +h: Nt.Home, +a: U32, +m: Nat, +u: Nat, +ds: List<&2, U32>, r: List<&2, Func>) -> List<&2, Func>:
-  match bs cs:
-    case Nil{} _:
+def Bodies.news(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +h: Nt.Home, +a: U32, +u: Nat, k: Counted, r: List<&2, Func>) -> List<&2, Func>:
+  match bs cs k:
+    case Nil{} _ _:
       r
-    case Con{+b, rest} Nil{}:
-      Con{Func{Func.hash(h, a, u), h, u, a, ds, Nat.add(List.length(&2, U32, ds), m), Body.room(b), b}, Bodies.news(rest, Nil{}, h, a, m, 1n+u, Digits.next(ds), r)}
-    case Con{+b, rest} Con{c, more}:
-      Bodies.news.if(Body.is_eq(b, c), x => Func{Func.hash(h, a, u), h, u, a, ds, Nat.add(List.length(&2, U32, ds), m), Body.room(b), b}, Bodies.news(rest, more, h, a, m, 1n+u, Digits.next(ds), r))
+    case Con{+b, rest} Nil{} Counted{+ds, +m}:
+      Con{Func{Func.hash(h, a, u), h, u, a, ds, m, Body.room(b), b}, Bodies.news(rest, Nil{}, h, a, 1n+u, Digits.step(ds, m), r)}
+    case Con{+b, rest} Con{c, more} Counted{+ds, +m}:
+      Bodies.news.if(Body.is_eq(b, c), x => Func{Func.hash(h, a, u), h, u, a, ds, m, Body.room(b), b}, Bodies.news(rest, more, h, a, 1n+u, Digits.step(ds, m), r))
 
 def Maybe.news(+h: Nt.Home, o: Maybe<&2, Ob.Obj>, p: Maybe<&2, Ob.Obj>, r: List<&2, Func>) -> List<&2, Func>:
   match o p:
     case _ None{}:
       r
     case Some{e} Some{q}:
-      Bodies.news(Obj.bodies(q), Obj.bodies(e), h, Home.hash(h), Home.length(h), 0n, [48], r)
+      Bodies.news(Obj.bodies(q), Obj.bodies(e), h, Home.hash(h), 0n, Counted{[48], 1n+Home.length(h)}, r)
     case None{} Some{q}:
       Home.funcs(h, q, r)
 
