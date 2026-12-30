@@ -170,12 +170,11 @@ def walk(+r: Pm.Ren, +ok: N.Ok(r), t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<
     ~(u => +r0 => +e0 => +xs0 => walk.leaf_p(r0, u, e0, xs0)),
     ~walk.goal,
     ~walk.default,
-    ~{==},
     ~walk.lam,
     ~walk.app,
     ~walk.prj,
     ~walk.mat,
-    ~walk.default(Bk.Term.Efq{}),
+    ~walk.default(Bk.Term.Efq{}), {==},
     t)(r, ok, e, xs)
 
 def cw.def(+r: Pm.Ren, +ok: N.Ok(r), m: Maybe<Bk.Def>, +xs: List<&2, El.Arg>) -> {El.Eval.callWalk.def(T.Mdef.ren(r, m), T.Args.ren(r, xs)) == T.Mmt.ren(r, El.Eval.callWalk.def(m, xs)) : Maybe<Maybe<Bk.Term>>}:
@@ -267,9 +266,8 @@ def vals(+r: Pm.Ren, +ok: N.Ok(r), +ds: List<&2, Bk.Def>, t: Bk.Term, +as_args: 
     ~(u => +r0 => +_ => +a0 => Tuple{El.Eval.vals.other(a0, El.Term.is_former(Pm.Term.ren(r0, u))), El.Eval.vals.other(a0, El.Term.is_former(u))}),
     ~vals.goal,
     ~(+u => +r0 => +_ => +_ => +a0 => Equal.cong(Bool, Bool, b => El.Eval.vals.other(a0, b), El.Term.is_former(Pm.Term.ren(r0, u)), El.Term.is_former(u), T.is_former(r0, u))),
-    ~{==},
     ~vals.ref, ~vals.app,
-    ~vals.tup,
+    ~vals.tup, {==},
     t)(r, ok, ds, as_args)
 
 def call.if.ren(c: Bool, +r: Pm.Ren, m: Maybe<Maybe<Bk.Term>>) -> {El.Eval.call.if(c, T.Mmt.ren(r, m)) == T.Mt.ren(r, El.Eval.call.if(c, m)) : Maybe<Bk.Term>}:
@@ -557,7 +555,6 @@ def step(+r: Pm.Ren, +ok: N.Ok(r), +ds: List<&2, Bk.Def>, t: Bk.Term) ->
     ~(_ => +_ => +_ => Tuple{None{}, None{}}),
     ~step.goal,
     ~(_ => +_ => +_ => +_ => {==}),
-    ~{==},
     ~(_ => +_ => +_ => +_ => {==}),
     ~step.c_ref,
     ~(_ => _ => +_ => +_ => +_ => {==}),
@@ -565,7 +562,7 @@ def step(+r: Pm.Ren, +ok: N.Ok(r), +ds: List<&2, Bk.Def>, t: Bk.Term) ->
     ~step.c_min,
     ~step.c_app,
     ~step.c_tup,
-    ~step.c_rwt,
+    ~step.c_rwt, {==},
     t)(r, ok, ds)
 
 # FACT: n steps of the swap are the swap of n steps

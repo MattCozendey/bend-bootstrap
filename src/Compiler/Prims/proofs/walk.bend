@@ -381,10 +381,9 @@ def walk.ok(t: Bk.Term, +e: List<&2, A>, +ys: List<&2, El.Arg>, -r: Maybe<Bk.Ter
     ~(u => +e0 => +ys0 => WkD(u, e0, ys0)),
     ~WkG,
     ~(+u => +e0 => +ys0 => r0 => _ => _ => +h0 => leaf.ok(ys0, El.Term.subst(u, terms(e0), 0n), r0, h0)),
-    ~{==},
     ~(+p => +f => ih => +e0 => +ys0 => r0 => +he0 => +hy0 => +h0 => walk.lam(p, f, ih, e0, ys0, r0, he0, hy0, h0)),
     ~(+q => +f => +x => ih => +e0 => +ys0 => r0 => +he0 => +hy0 => +h0 => walk.c_app(q, f, x, ih, e0, ys0, r0, he0, hy0, h0)),
     ~(+f => ih => +e0 => +ys0 => r0 => +he0 => +hy0 => +h0 => walk.prj(f, ih, e0, ys0, r0, he0, hy0, h0)),
     ~(+k => +f => +g => ihf => ihg => +e0 => +ys0 => r0 => +he0 => +hy0 => +h0 => walk.mat(k, f, g, ihf, ihg, e0, ys0, r0, he0, hy0, h0)),
-    ~(+e0 => +ys0 => r0 => _ => _ => +h0 => walk.efq(ys0, e0, r0, h0)),
+    ~(+e0 => +ys0 => r0 => _ => _ => +h0 => walk.efq(ys0, e0, r0, h0)), {==},
     t)(e, ys, r, he, hy, h)

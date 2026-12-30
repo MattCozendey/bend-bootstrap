@@ -189,8 +189,8 @@ def data_same.tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
 def data_same(t: Bk.Term) -> {Ev.Term.is_data(t) == Ev.Term.is_data(nrm(t)) : Bool}:
   Vt.term.tup_ind(~K.P2(Bool, Bool), ~data_same.view,
     ~(u => (Ev.Term.is_data(u), Ev.Term.is_data(u))), ~data_same.Goal,
-    ~(_ => {==}), ~{==},
-    ~data_same.tup, t)
+    ~(_ => {==}),
+    ~data_same.tup, {==}, t)
 
 def fits_same(q: Bk.Quan, +x: Bk.Term) -> {Ev.Quan.fits(q, x) == Ev.Quan.fits(q, nrm(x)) : Bool}:
   match q:
@@ -313,7 +313,7 @@ def walk_same(b: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>) -> {nW(E
     case Bk.Term.Rwt{a, P, f}: walk_same.leaf(Bk.Term.Rwt{a, P, f}, e, xs)
 
 def head_nrm(t: Bk.Term) -> {nrm(Ev.Term.head(t)) == Ev.Term.head(nrm(t)) : Bk.Term}:
-  Vt.term.app_ind(~K.P2(Bk.Term, Bk.Term), ~(u => (nrm(Ev.Term.head(u)), Ev.Term.head(nrm(u)))), ~(u => (nrm(u), nrm(u))), ~(_ => r => {K.p2.fst(Bk.Term, Bk.Term, r) == K.p2.snd(Bk.Term, Bk.Term, r) : Bk.Term}), ~(_ => {==}), ~{==}, ~(_ => _ => _ => ih => ih), t)
+  Vt.term.app_ind(~K.P2(Bk.Term, Bk.Term), ~(u => (nrm(Ev.Term.head(u)), Ev.Term.head(nrm(u)))), ~(u => (nrm(u), nrm(u))), ~(_ => r => {K.p2.fst(Bk.Term, Bk.Term, r) == K.p2.snd(Bk.Term, Bk.Term, r) : Bk.Term}), ~(_ => {==}), ~(_ => _ => _ => ih => ih), {==}, t)
 
 def args_nrm.view(u: Bk.Term) -> List<&2, Ev.Arg> -> K.P2(List<&2, Ev.Arg>, List<&2, Ev.Arg>):
   xs0 =>
@@ -332,8 +332,8 @@ def args_nrm.app(+z0: Bk.Quan, +f: Bk.Term, +z2: Bk.Term,
 def args_nrm(t: Bk.Term, +xs: List<&2, Ev.Arg>) -> {nX(Ev.Term.args(t, xs)) == Ev.Term.args(nrm(t), nX(xs)) : List<&2, Ev.Arg>}:
   Vt.term.app_ind(~(List<&2, Ev.Arg> -> K.P2(List<&2, Ev.Arg>, List<&2, Ev.Arg>)), ~args_nrm.view,
     ~(_ => xs0 => (nX(xs0), nX(xs0))), ~args_nrm.Goal,
-    ~(_ => _ => {==}), ~{==},
-    ~args_nrm.app, t)(xs)
+    ~(_ => _ => {==}),
+    ~args_nrm.app, {==}, t)(xs)
 
 def call_def(m: Maybe<Bk.Def>, +xs: List<&2, Ev.Arg>) -> {nW(Ev.Eval.callWalk.def(m, xs)) == nW(Ev.Eval.callWalk.def(m, nX(xs))) : Maybe<Maybe<Bk.Term>>}:
   match m:
@@ -396,10 +396,10 @@ def vals_same.on_tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
 def vals_same(t: Bk.Term, +ds: List<&2, Bk.Def>, b: Bool) -> {Ev.Eval.vals(ds, t, b) == Ev.Eval.vals(ds, nrm(t), b) : Bool}:
   Vt.term.vals_ind(~(List<&2, Bk.Def> -> Bool -> K.P2(Bool, Bool)), ~vals_same.view,
     ~(u => ds0 => b0 => (Ev.Eval.vals(ds0, u, b0), Ev.Eval.vals(ds0, u, b0))), ~vals_same.Goal,
-    ~(_ => _ => _ => {==}), ~{==},
+    ~(_ => _ => _ => {==}),
     ~(_ => _ => _ => {==}),
     ~vals_same.app,
-    ~vals_same.on_tup, t)(ds, b)
+    ~vals_same.on_tup, {==}, t)(ds, b)
 
 # Steps
 # -----

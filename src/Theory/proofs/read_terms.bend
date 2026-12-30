@@ -309,7 +309,7 @@ def AllG(z: Bk.Term, r: AllR) -> Type:
     case AllR{n, F, T}: {no_of(z) == n : NoR} -> K.P2(Bytes<z>, K.P2(F, T))
 
 def all(t: Bk.Term) -> Below(t):
-  Vt.term.tup_ind(~AllR, ~z => AllR{no_of(z), First(z), Third(z)}, ~_ => AllR{NoR{None{}, None{}, None{}}, Unit, Unit}, ~AllG, ~+z => e => (bytes_no(z, e), (Unit{}, Unit{})), ~{==}, ~+q => +a => +b => iha => ihb => _ => join(q, a, b, iha({==}), ihb({==})), t)({==})
+  Vt.term.tup_ind(~AllR, ~z => AllR{no_of(z), First(z), Third(z)}, ~_ => AllR{NoR{None{}, None{}, None{}}, Unit, Unit}, ~AllG, ~+z => e => (bytes_no(z, e), (Unit{}, Unit{})), ~+q => +a => +b => iha => ihb => _ => join(q, a, b, iha({==}), ihb({==})), {==}, t)({==})
 
 def bytes(t: Bk.Term) -> Bytes<t>:
   K.p2.fst(Bytes<t>, K.P2(First(t), Third(t)), all(t))

@@ -114,10 +114,9 @@ def plain_vals.on_rfl(u: Unit) -> plain_vals.goal(Bk.Term.Rfl{}, True{}):
 def plain_vals(+ds: List<&2, Bk.Def>, u: Bk.Term, h: {Sv.Term.is_plain(u) == True{} : Bool}) -> {Ev.Eval.vals(ds, u, False{}) == True{} : Bool}:
   Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~Vt.term.no_data, ~plain_vals.goal,
     ~plain_vals.on_other,
-    ~{==},
     ~plain_vals.on_pair,
     ~plain_vals.on_lab,
-    ~plain_vals.on_rfl, u)(ds, h)
+    ~plain_vals.on_rfl, {==}, u)(ds, h)
 
 def plain_to.tup(-rs: List<&2, Sw.Rule>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, -t: Bk.Term, y: SB.Paired<rs, q, a, b, t>, fa: @+a2: Bk.Term -> @s: Sw.Swap<rs, a, a2> -> {a2 == a : Bk.Term}, fb: @+b2: Bk.Term -> @s: Sw.Swap<rs, b, b2> -> {b2 == b : Bk.Term}) -> {t == Bk.Term.Tup{q, a, b} : Bk.Term}:
   match y:
@@ -146,10 +145,9 @@ def plain_to.on_rfl(u: Unit) -> plain_to.goal(Bk.Term.Rfl{}, True{}):
 def plain_to(-rs: List<&2, Sw.Rule>, u: Bk.Term, -t: Bk.Term, w: Sw.Swap<rs, u, t>, h: {Sv.Term.is_plain(u) == True{} : Bool}) -> {t == u : Bk.Term}:
   Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~Vt.term.no_data, ~plain_to.goal,
     ~plain_to.on_other,
-    ~{==},
     ~plain_to.on_pair,
     ~plain_to.on_lab,
-    ~plain_to.on_rfl, u)(rs, t, w, h)
+    ~plain_to.on_rfl, {==}, u)(rs, t, w, h)
 
 def seen_live(q: Bk.Quan, -rs: List<&2, Sw.Rule>, -u: Bk.Term, -x: Bk.Term, h: {Ev.Quan.live(q) == True{} : Bool}, w: SW.When(q, SW.Seen(rs, u, x))) -> SW.Seen(rs, u, x):
   match q:
@@ -193,10 +191,9 @@ def plain_of.on_rfl(u: Unit) -> plain_of.goal(Bk.Term.Rfl{}, True{}):
 def plain_of(-rs: List<&2, Sw.Rule>, u: Bk.Term, -y: Bk.Term, r: SW.Seen(rs, u, y), h: {Sv.Term.is_plain(u) == True{} : Bool}) -> {y == u : Bk.Term}:
   Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~Vt.term.no_data, ~plain_of.goal,
     ~plain_of.on_other,
-    ~{==},
     ~plain_of.on_pair,
     ~plain_of.on_lab,
-    ~plain_of.on_rfl, u)(rs, y, r, h)
+    ~plain_of.on_rfl, {==}, u)(rs, y, r, h)
 
 # Both runs
 # ---------

@@ -801,12 +801,12 @@ def term.at.step(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: B
 def term.app_ind(
   ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
   ~hd: @+u: Bk.Term -> G(u, d(u)),
-  ~e: {term.sees(R, term.mask_f(8n, R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   ~happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> @ih: G(fn, f(fn)) -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
+  +e: {term.sees(R, term.mask_f(8n, R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   t: Bk.Term) -> G(t, f(t)):
   match t:
     case Bk.Term.App{+q, +fn, +x}:
-      happ(q, fn, x, term.app_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~happ, fn))
+      happ(q, fn, x, term.app_ind(~R, ~f, ~d, ~G, ~hd, ~happ, e, fn))
     case Bk.Term.Var{+i}:
       walk_def(R, Bk.Term.Var{i}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}))
     case Bk.Term.Ref{+k}:
@@ -847,12 +847,12 @@ def term.app_ind(
 def term.tup_ind(
   ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
   ~hd: @+u: Bk.Term -> G(u, d(u)),
-  ~e: {term.sees(R, term.mask_f(10n, R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   ~htup: @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: G(a, f(a)) -> @ihb: G(b, f(b)) -> G(Bk.Term.Tup{q, a, b}, f(Bk.Term.Tup{q, a, b})),
+  +e: {term.sees(R, term.mask_f(10n, R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   t: Bk.Term) -> G(t, f(t)):
   match t:
     case Bk.Term.Tup{+q, +a, +b}:
-      htup(q, a, b, term.tup_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~htup, a), term.tup_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~htup, b))
+      htup(q, a, b, term.tup_ind(~R, ~f, ~d, ~G, ~hd, ~htup, e, a), term.tup_ind(~R, ~f, ~d, ~G, ~hd, ~htup, e, b))
     case Bk.Term.Var{+i}:
       walk_def(R, Bk.Term.Var{i}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}))
     case Bk.Term.Ref{+k}:
@@ -914,18 +914,18 @@ def term.mask_vals(-R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
 def term.vals_ind(
   ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
   ~hd: @+u: Bk.Term -> G(u, d(u)),
-  ~e: {term.sees(R, term.mask_vals(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   ~href: @+k: List<&2, Word(8n)> -> G(Bk.Term.Ref{k}, f(Bk.Term.Ref{k})),
   ~happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> @ihf: G(fn, f(fn)) -> @ihx: G(x, f(x)) -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
   ~htup: @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: G(a, f(a)) -> @ihb: G(b, f(b)) -> G(Bk.Term.Tup{q, a, b}, f(Bk.Term.Tup{q, a, b})),
+  +e: {term.sees(R, term.mask_vals(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   t: Bk.Term) -> G(t, f(t)):
   match t:
     case Bk.Term.Ref{+k}:
       href(k)
     case Bk.Term.App{+q, +fn, +x}:
-      happ(q, fn, x, term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~href, ~happ, ~htup, fn), term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~href, ~happ, ~htup, x))
+      happ(q, fn, x, term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~href, ~happ, ~htup, e, fn), term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~href, ~happ, ~htup, e, x))
     case Bk.Term.Tup{+q, +a, +b}:
-      htup(q, a, b, term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~href, ~happ, ~htup, a), term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~href, ~happ, ~htup, b))
+      htup(q, a, b, term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~href, ~happ, ~htup, e, a), term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~href, ~happ, ~htup, e, b))
     case Bk.Term.Var{+i}:
       walk_def(R, Bk.Term.Var{i}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}))
     case Bk.Term.Ann{+x, +T}:
@@ -962,22 +962,22 @@ def term.vals_ind(
 def term.walk_ind(
   ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
   ~hd: @+u: Bk.Term -> G(u, d(u)),
-  ~e: {term.sees(R, term.mask_walk(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   ~hlam: @+q: Bk.Quan -> @+fn: Bk.Term -> @ih: G(fn, f(fn)) -> G(Bk.Term.Lam{q, fn}, f(Bk.Term.Lam{q, fn})),
   ~happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> @ih: G(fn, f(fn)) -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
   ~hprj: @+h: Bk.Term -> @ih: G(h, f(h)) -> G(Bk.Term.Prj{h}, f(Bk.Term.Prj{h})),
   ~hmat: @+k: List<&2, Word(8n)> -> @+h: Bk.Term -> @+m: Bk.Term -> @ihh: G(h, f(h)) -> @ihm: G(m, f(m)) -> G(Bk.Term.Mat{k, h, m}, f(Bk.Term.Mat{k, h, m})),
   ~hefq: G(Bk.Term.Efq{}, f(Bk.Term.Efq{})),
+  +e: {term.sees(R, term.mask_walk(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   t: Bk.Term) -> G(t, f(t)):
   match t:
     case Bk.Term.Lam{+q, +fn}:
-      hlam(q, fn, term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, fn))
+      hlam(q, fn, term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, e, fn))
     case Bk.Term.App{+q, +fn, +x}:
-      happ(q, fn, x, term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, fn))
+      happ(q, fn, x, term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, e, fn))
     case Bk.Term.Prj{+h}:
-      hprj(h, term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, h))
+      hprj(h, term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, e, h))
     case Bk.Term.Mat{+k, +h, +m}:
-      hmat(k, h, m, term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, h), term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, m))
+      hmat(k, h, m, term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, e, h), term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, e, m))
     case Bk.Term.Efq{}:
       hefq
     case Bk.Term.Var{+i}:
@@ -1012,7 +1012,6 @@ def term.walk_ind(
 def term.step_ind(
   ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
   ~hd: @+u: Bk.Term -> G(u, d(u)),
-  ~e: {term.sees(R, term.mask_step(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   ~hvar: @+i: Nat -> G(Bk.Term.Var{i}, f(Bk.Term.Var{i})),
   ~href: @+k: List<&2, Word(8n)> -> G(Bk.Term.Ref{k}, f(Bk.Term.Ref{k})),
   ~hann: @+x: Bk.Term -> @+T: Bk.Term -> G(Bk.Term.Ann{x, T}, f(Bk.Term.Ann{x, T})),
@@ -1021,6 +1020,7 @@ def term.step_ind(
   ~happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> @ihf: G(fn, f(fn)) -> @ihx: G(x, f(x)) -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
   ~htup: @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: G(a, f(a)) -> @ihb: G(b, f(b)) -> G(Bk.Term.Tup{q, a, b}, f(Bk.Term.Tup{q, a, b})),
   ~hrwt: @+e0: Bk.Term -> @+P0: Bk.Term -> @+fn: Bk.Term -> @ihe: G(e0, f(e0)) -> G(Bk.Term.Rwt{e0, P0, fn}, f(Bk.Term.Rwt{e0, P0, fn})),
+  +e: {term.sees(R, term.mask_step(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   t: Bk.Term) -> G(t, f(t)):
   match t:
     case Bk.Term.Var{+i}:
@@ -1030,15 +1030,15 @@ def term.step_ind(
     case Bk.Term.Ann{+x, +T}:
       hann(x, T)
     case Bk.Term.Let{+q, +v, +fn}:
-      hlet(q, v, fn, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, v))
+      hlet(q, v, fn, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, e, v))
     case Bk.Term.Min{+a, +b}:
-      hmin(a, b, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, a), term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, b))
+      hmin(a, b, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, e, a), term.step_ind(~R, ~f, ~d, ~G, ~hd, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, e, b))
     case Bk.Term.App{+q, +fn, +x}:
-      happ(q, fn, x, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, fn), term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, x))
+      happ(q, fn, x, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, e, fn), term.step_ind(~R, ~f, ~d, ~G, ~hd, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, e, x))
     case Bk.Term.Tup{+q, +a, +b}:
-      htup(q, a, b, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, a), term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, b))
+      htup(q, a, b, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, e, a), term.step_ind(~R, ~f, ~d, ~G, ~hd, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, e, b))
     case Bk.Term.Rwt{+e0, +P0, +fn}:
-      hrwt(e0, P0, fn, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, e0))
+      hrwt(e0, P0, fn, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, e, e0))
     case Bk.Term.Typ{+q}:
       walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Typ{q}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Typ{q}), {==}))
     case Bk.Term.All{+q, +A, +B}:
@@ -1145,13 +1145,13 @@ def term.no_data(u: Bk.Term) -> Bool:
 def term.data_ind(
   ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
   ~hd: @+u: Bk.Term -> G(u, d(u)),
-  ~e: {term.sees(R, term.mask_data(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   ~htup: @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: G(a, f(a)) -> @ihb: G(b, f(b)) -> G(Bk.Term.Tup{q, a, b}, f(Bk.Term.Tup{q, a, b})),
   ~hlab: @+k: List<&2, Word(8n)> -> G(Bk.Term.Lab{k}, f(Bk.Term.Lab{k})),
   ~hrfl: Unit -> G(Bk.Term.Rfl{}, f(Bk.Term.Rfl{})),
+  +e: {term.sees(R, term.mask_data(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   t: Bk.Term) -> G(t, f(t)):
   match t:
-    case Bk.Term.Tup{+q, +a, +b}: htup(q, a, b, term.data_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~htup, ~hlab, ~hrfl, a), term.data_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~htup, ~hlab, ~hrfl, b))
+    case Bk.Term.Tup{+q, +a, +b}: htup(q, a, b, term.data_ind(~R, ~f, ~d, ~G, ~hd, ~htup, ~hlab, ~hrfl, e, a), term.data_ind(~R, ~f, ~d, ~G, ~hd, ~htup, ~hlab, ~hrfl, e, b))
     case Bk.Term.Lab{+k}: hlab(k)
     case Bk.Term.Rfl{}: hrfl(Unit{})
     case Bk.Term.Var{+i}: walk_def(R, Bk.Term.Var{i}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}))

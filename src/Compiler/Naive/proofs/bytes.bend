@@ -205,7 +205,7 @@ def gd.rfl(u: Unit) -> GdG(Bk.Term.Rfl{}, True{}):
 
 def gd.ok(t: Bk.Term, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, +h: {isd(t) == True{} : Bool}) -> GD<t, sg, ds>:
   Vt.term.data_ind(~Bool, ~isd, ~Vt.term.no_data, ~GdG,
-    ~gd.other, ~{==}, ~gd.pair, ~gd.label, ~gd.rfl, t)(sg, ds, h)
+    ~gd.other, ~gd.pair, ~gd.label, ~gd.rfl, {==}, t)(sg, ds, h)
 
 # a value whose term is data is the value of that term
 def ty.isd(t: Bk.Term, h: {Gh.is_ty(t) == True{} : Bool}) -> {False{} == isd(t) : Bool}:

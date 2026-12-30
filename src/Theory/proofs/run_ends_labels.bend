@@ -226,8 +226,8 @@ def labels.le.tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
 def labels.le(+t: Bk.Term, +ds: List<&2, Bk.Def>, +as: List<&2, Maybe<&2, Nat>>, +bs: List<&2, Maybe<&2, Nat>>, +h: Sizes.le(as, bs)) -> O.Le(Term.labels(t, ds, as), Term.labels(t, ds, bs)):
   Vt.term.vals_ind(~(List<&2, Bk.Def> -> List<&2, Maybe<&2, Nat>> -> List<&2, List<&2, Nat>>), ~labels.le.view,
     ~labels.le.base, ~labels.le.Goal,
-    ~labels.le.other, ~{==},
-    ~labels.le.ref, ~labels.le.app, ~labels.le.tup, t)(ds, as, bs, h)
+    ~labels.le.other,
+    ~labels.le.ref, ~labels.le.app, ~labels.le.tup, {==}, t)(ds, as, bs, h)
 
 # the labels of t on the arguments xs
 def spine.le(xs: List<&2, Ev.Arg>, +t: Bk.Term, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>) -> O.Le(Term.labels(Ev.Term.spine(xs, t), ds, ys), List.append(&2, List<&2, Nat>, Term.labels(t, ds, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), ys)), Args.labels(xs, ds))):
@@ -274,8 +274,8 @@ def head.le.tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
 def head.le(+t: Bk.Term, +xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>) -> O.Le(List.append(&2, List<&2, Nat>, Head.labels(Ev.Term.head(t), ds, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, Ev.Term.args(t, xs)), ys)), Args.labels(Ev.Term.args(t, xs), ds)), List.append(&2, List<&2, Nat>, Term.labels(t, ds, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), ys)), Args.labels(xs, ds))):
   Vt.term.vals_ind(~(List<&2, Ev.Arg> -> List<&2, Bk.Def> -> List<&2, Maybe<&2, Nat>> -> List<&2, List<&2, Nat>>), ~head.le.view,
     ~head.le.base, ~head.le.Goal,
-    ~head.le.other, ~{==},
-    ~head.le.ref, ~head.le.app, ~head.le.tup, t)(xs, ds, ys)
+    ~head.le.other,
+    ~head.le.ref, ~head.le.app, ~head.le.tup, {==}, t)(xs, ds, ys)
 
 # A term put in
 # -------------
@@ -703,8 +703,8 @@ def data.none.go.other(+u: Bk.Term) -> data.none.go.Goal(u, data.none.go.base(u)
 def data.none.go(+t: Bk.Term, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>) -> {data.if(Ev.Term.is_data(t), Term.labels(t, ds, ys)) == Nil{} : List<&2, List<&2, Nat>>}:
   Vt.term.tup_ind(~(List<&2, Bk.Def> -> List<&2, Maybe<&2, Nat>> -> List<&2, List<&2, Nat>>), ~data.none.go.view,
     ~data.none.go.base, ~data.none.go.Goal,
-    ~data.none.go.other, ~{==},
-    ~data.none.go.tup, t)(ds, ys)
+    ~data.none.go.other,
+    ~data.none.go.tup, {==}, t)(ds, ys)
 
 # Data has no labels
 def data.none(+t: Bk.Term, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>, +h: {Ev.Term.is_data(t) == True{} : Bool}) -> {Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}:
