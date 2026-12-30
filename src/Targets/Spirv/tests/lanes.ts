@@ -397,8 +397,8 @@ const built: ReadonlyMap<string, Built> = new Map(
 );
 // the first run says whether the host has what this script needs
 const bench: Bench = { ...picks, work, host: getSpirvHost(), resultCases, built };
-const first = getRun(bench, getLengthCase("count", 5), { turns: SHORT, rounds: [{ turns: SHORT, groups: 1 }] });
-if (first.stats === undefined) stop(`the host does not run with --turns and --rounds. ${first.wrong.join("\n")}`);
+const first = getRun(bench, getLengthCase("count", 5), { rounds: [{ turns: SHORT, groups: 1 }] });
+if (first.stats === undefined) stop(`the host does not run with --rounds. ${first.wrong.join("\n")}`);
 const device = first.stats?.device ?? "";
 console.log(`device ${device}`);
 
