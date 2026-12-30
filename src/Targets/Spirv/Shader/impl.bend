@@ -379,22 +379,24 @@ def Shader.words.group(wg: U32, s: Shader) -> List<&2, U32>:
 def Shader.words(s: Shader) -> List<&2, U32>:
   Shader.words.group(1, s)
 
-# A dispatch with one lane per workgroup. The extra variable n starts
-# with NumWorkgroups.x. The driver may change it at every boundary.
+# A dispatch with one lane per workgroup. Variables n and n+1 start
+# with NumWorkgroups.x and the length in words of the control buffer.
+# Both may change between dispatches.
 def Dispatch.head(+id: U32, o: Out) -> Out:
   +e = Out.ins(Head.start(o), 15, [5, 13, 1852399981, 0, 12, 14, 15, 16, 17, id])
   Head.types(Out.ins(Out.ins(e, 16, [13, 17, 1, 1, 1]), 71, [id, 11, 24]))
 
 def Dispatch.start(+n: U32, +ids: Ids, id: U32, o: Out) -> Out:
-  +first = Main.start(U32.inc(n), ids, o)
+  +first = Main.start(U32.add(n, 2), ids, o)
   +init = Vars.clear(U32.to_nat(n), Ids.var(ids, 0), Ids.const(ids, 0), first)
-  Val.out(Out.val(init, 61, 4, [id]), v => p =>
+  +size = Val.out(Out.val(init, 68, 3, [14, 0]), x => p => Out.ins(p, 62, [Ids.var(ids, U32.inc(n)), x]))
+  Val.out(Out.val(size, 61, 4, [id]), v => p =>
     Val.out(Out.val(p, 81, 3, [v, 0]), x => q => Out.ins(q, 62, [Ids.var(ids, n), x])))
 
 def Dispatch.put(+n: U32, a: Code, t: Exp, b: Code, c: Code, +ks: List<&2, U32>) -> List<&2, U32>:
   +vars = U32.add(Id.consts(), U32.from_nat(List.length(&2, U32, ks)))
   +ids : Ids = Ids{ks, vars}
-  +id = U32.inc(U32.add(vars, n))
+  +id = U32.add(U32.add(vars, n), 2)
   +head = Dispatch.head(id, Out{U32.inc(id), Nil{}})
   +globals = Out.ins(Globals.put(Consts.put(ks, Id.consts(), head)), 59, [7, id, 1])
   Out.words(Main.body(a, t, b, c, ids, Dispatch.start(n, ids, id, globals)))

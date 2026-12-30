@@ -61,3 +61,23 @@ def Peer.begin(width: Sh.Exp, +slot: Sh.Exp, d: Sh.Code) -> Sh.Code:
     Ma.Let(c, Ma.And(Ma.V(c), Ma.Xor(Ma.V(p), Ma.K(U32.not(0)))),
       Ma.Let(p, Ma.Xor(Ma.V(p), Ma.Shr(Ma.V(p), 1)),
         Ma.Let(v, Sh.Exp.at{0, slot}, Ma.Put(0, slot, advance, d))))))
+
+# Unlike independent sessions only control is sliced. Each lane gets
+# the 28 leading qwords of Frames.qwords as well as Lane.stride. Its
+# stack does not overlap the next lane's registers or clock.
+def Peer.pitch() -> Sh.Exp:
+  Ma.Add(Ma.K(128), Ma.Shl(Sh.Exp.at{3, Ma.K(4)}, 5))
+
+def Peer.base() -> Sh.Exp:
+  Ma.Mul(Sh.Exp.lane{}, Peer.pitch())
+
+# Read the size of the actual buffer after a growth request. Even if
+# it was refused the first lane can continue with boot or run alone.
+def Peer.start(+vars: U32, d: Sh.Code) -> Sh.Code:
+  +width = Ma.V(vars)
+  +room = Ma.V(U32.inc(vars))
+  +use = Ma.Pick(Ma.Lt(width, room), width, room)
+  Ma.Let(U32.inc(vars), Ma.Div(room, Peer.pitch()),
+    Ma.Let(vars, Ma.Pick(room, use, Ma.K(1)),
+      Sh.Code.if{Ma.Lt(Sh.Exp.lane{}, width),
+        Peer.begin(width, Ma.Add(Peer.base(), Ma.K(40)), d), Ma.End(), Ma.End()}))
