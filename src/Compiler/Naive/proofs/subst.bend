@@ -128,10 +128,9 @@ def shift_zero(+t: Bk.Term, +c: Nat) -> {El.Term.shift(t, 0n, c) == t : Bk.Term}
     ~(_ => e => i => Bk.Term.Var{El.Term.shift.at(Nat.is_lt(i, e), i, 0n)}), ~(_ => _ => i => Bk.Term.Var{i}),
     ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}),
     ~(_ => k => k), ~(_ => k => k), ~(_ => ks => ks), ~(_ => ks => ks),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
     ~(_ => +e => +i => Equal.cong(Nat, Bk.Term, n => Bk.Term.Var{n}, El.Term.shift.at(Nat.is_lt(i, e), i, 0n), i, shift_zero.var(Nat.is_lt(i, e), i))),
     ~(_ => _ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => {==}),
-    t, Unit{}, c)
+    t, Unit{}, c, {==}, {==})
 
 # A [x]-substitution cancels a shift by one more
 # ----------------------------------------------
@@ -202,9 +201,8 @@ def shsub(+u: Bk.Term, +x: Bk.Term, +c: Nat, +d: Nat) ->
     ~(+p => +k => +i => Bk.Term.Var{El.Term.shift.at(Nat.is_lt(i, k), i, ShC.d(p))}),
     ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}),
     ~(_ => k => k), ~(_ => k => k), ~(_ => ks => ks), ~(_ => ks => ks),
-    ~(+_ => +_ => {==}), ~(+_ => +_ => {==}),
     ~sh.hv, ~(_ => _ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => {==}),
-    u, ShC{x, d}, c)
+    u, ShC{x, d}, c, {==}, {==})
 
 # Instantiation after substitution under one binder
 # -------------------------------------------------
@@ -318,9 +316,8 @@ def sc(+t: Bk.Term, +x: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat) ->
     ~(+p => +k => +i => El.Term.lift(Con{ScC.x(p), ScC.e(p)}, k, i)),
     ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}),
     ~(_ => k => k), ~(_ => k => k), ~(_ => ks => ks), ~(_ => ks => ks),
-    ~(+_ => +_ => {==}), ~(+_ => +_ => {==}),
     ~sc.hv, ~(_ => _ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => {==}),
-    t, ScC{x, e}, d)
+    t, ScC{x, e}, d, {==}, {==})
 
 # the Lam redex: instantiating the body substituted under its binder
 def inst_subst(+b: Bk.Term, +x: Bk.Term, +e: List<&2, Bk.Term>) ->

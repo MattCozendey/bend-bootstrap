@@ -72,22 +72,11 @@ def shift.pr(sc: ShiftC, c: Nat, k: List<&2, Word(8n)>) -> Bool:
     case ShiftC{_, N}:
       N.has(N, k)
 
-def shift.ep(sc: ShiftC, +c: Nat) -> {Vt.term.def_f(Bool, shift.p(sc, c)) == Vt.term.bstep(~ShiftC, ~Nat, ~True{}, ~(n => e => Nat.add(n, e)), ~(_ => _ => _ => True{}), ~shift.pr, ~shift.p, sc, c) : Bk.Term -> Bool}:
-  match sc:
-    case ShiftC{_, _}:
-      {==}
-
-def shift.eq(sc: ShiftC, +c: Nat) -> {Vt.term.def_f(Bool, shift.q(sc, c)) == Vt.term.bstep(~ShiftC, ~Nat, ~True{}, ~(n => e => Nat.add(n, e)), ~(_ => _ => _ => True{}), ~shift.pr, ~shift.q, sc, c) : Bk.Term -> Bool}:
-  match sc:
-    case ShiftC{_, _}:
-      {==}
-
 def shift(t: Bk.Term, +d: Nat, +c: Nat, +N: List<&2, List<&2, Word(8n)>>, +hh: {N.known(t, N) == True{} : Bool}) -> {N.known(El.Term.shift(t, d, c), N) == True{} : Bool}:
   Vt.term.bool_imp(~ShiftC, ~(_ => Unit), ~Nat, ~True{}, ~True{}, ~(n => e => Nat.add(n, e)),
     ~shift.p, ~shift.q, ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~shift.pr, ~shift.pr,
-    ~(+sc => +c0 => shift.ep(sc, c0)), ~(+sc => +c0 => shift.eq(sc, c0)),
-    ~(_ => _ => _ => _ => _ => {==}), ~(_ => _ => _ => _ => +h => h),
-    t, ShiftC{d, N}, Unit{}, c, hh)
+    ~(_ => _ => _ => _ => _ => {==}), ~(_ => _ => _ => _ => _ => {==}),
+    t, ShiftC{d, N}, Unit{}, c, hh, {==}, {==})
 
 def sub(e: List<&2, Bk.Term>, i: Nat, +N: List<&2, List<&2, Word(8n)>>, +h: {envs(e, N) == True{} : Bool}) -> {N.known(El.Env.sub(e, i), N) == True{} : Bool}:
   match e i:
@@ -140,16 +129,6 @@ def subst.pr(sc: SubstC, c: Nat, k: List<&2, Word(8n)>) -> Bool:
     case SubstC{_, N}:
       N.has(N, k)
 
-def subst.ep(sc: SubstC, +c: Nat) -> {Vt.term.def_f(Bool, subst.p(sc, c)) == Vt.term.bstep(~SubstC, ~Nat, ~True{}, ~(n => e => Nat.add(n, e)), ~(_ => _ => _ => True{}), ~subst.pr, ~subst.p, sc, c) : Bk.Term -> Bool}:
-  match sc:
-    case SubstC{_, _}:
-      {==}
-
-def subst.eq(sc: SubstC, +c: Nat) -> {Vt.term.def_f(Bool, subst.q(sc, c)) == Vt.term.bstep(~SubstC, ~Nat, ~True{}, ~(n => e => Nat.add(n, e)), ~subst.qv, ~subst.pr, ~subst.q, sc, c) : Bk.Term -> Bool}:
-  match sc:
-    case SubstC{_, _}:
-      {==}
-
 def subst.hv(sc: SubstC, +w: SubstW(sc), +d: Nat, +i: Nat, +h: {True{} == True{} : Bool}) -> {subst.qv(sc, d, i) == True{} : Bool}:
   match sc:
     case SubstC{e, N}:
@@ -158,9 +137,8 @@ def subst.hv(sc: SubstC, +w: SubstW(sc), +d: Nat, +i: Nat, +h: {True{} == True{}
 def subst(t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +N: List<&2, List<&2, Word(8n)>>, +hh: {N.known(t, N) == True{} : Bool}, +g: {envs(e, N) == True{} : Bool}) -> {N.known(El.Term.subst(t, e, d), N) == True{} : Bool}:
   Vt.term.bool_imp(~SubstC, ~SubstW, ~Nat, ~True{}, ~True{}, ~(n => e0 => Nat.add(n, e0)),
     ~subst.p, ~subst.q, ~(_ => _ => _ => True{}), ~subst.qv, ~subst.pr, ~subst.pr,
-    ~(+sc => +c0 => subst.ep(sc, c0)), ~(+sc => +c0 => subst.eq(sc, c0)),
-    ~(+sc => +w => +c0 => +i => +h => subst.hv(sc, w, c0, i, h)), ~(_ => _ => _ => _ => +h => h),
-    t, SubstC{e, N}, g, d, hh)
+    ~(+sc => +w => +c0 => +i => +h => subst.hv(sc, w, c0, i, h)), ~(_ => _ => _ => _ => _ => {==}),
+    t, SubstC{e, N}, g, d, hh, {==}, {==})
 
 def inst(+f: Bk.Term, +v: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, h: {N.known(f, N) == True{} : Bool}, g: {N.known(v, N) == True{} : Bool}) -> {N.known(El.Term.inst(f, v), N) == True{} : Bool}:
   subst(f, Con{v, Nil{}}, 0n, N, h, N.both(N.known(v, N), True{}, g, {==}))

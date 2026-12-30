@@ -106,7 +106,7 @@ def fld_nq(r: Bk.Quan, q: Bk.Quan) -> {nq(Ev.Quan.fld(r, q)) == nq(Ev.Quan.fld(r
 
 # nrm twice is nrm
 def nrm2(t: Bk.Term) -> {nrm(t) == nrm(nrm(t)) : Bk.Term}:
-  Vt.term.hom_eq_q(~Unit, ~Unit, ~(_ => _ => Unit{}), ~(_ => _ => u => nrm(u)), ~(_ => _ => u => nrm(nrm(u))), ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}), ~nq, ~(q => nq(nq(q))), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => _ => {==}), ~(_ => _ => _ => {==}), ~(q => nq2(q)), t, Unit{}, Unit{})
+  Vt.term.hom_eq_q(~Unit, ~Unit, ~(_ => _ => Unit{}), ~(_ => _ => u => nrm(u)), ~(_ => _ => u => nrm(nrm(u))), ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}), ~nq, ~(q => nq(nq(q))), ~(_ => _ => _ => {==}), ~(_ => _ => _ => {==}), ~(q => nq2(q)), t, Unit{}, Unit{}, {==}, {==})
 
 def nE2(e: List<&2, Bk.Term>) -> {nE(e) == nE(nE(e)) : List<&2, Bk.Term>}:
   match e:
@@ -126,7 +126,7 @@ def nX2(xs: List<&2, Ev.Arg>) -> {nX(xs) == nX(nX(xs)) : List<&2, Ev.Arg>}:
 # ------------
 
 def nrm_shift(t: Bk.Term, +k: Nat, +d: Nat) -> {nrm(Ev.Term.shift(t, k, d)) == Ev.Term.shift(nrm(t), k, d) : Bk.Term}:
-  Vt.term.hom_eq_q(~Nat, ~Nat, ~Nat.add, ~(k0 => d0 => u => nrm(Ev.Term.shift(u, k0, d0))), ~(k0 => d0 => u => Ev.Term.shift(nrm(u), k0, d0)), ~(k0 => d0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, d0), i, k0)}), ~(k0 => d0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, d0), i, k0)}), ~(_ => _ => r => Bk.Term.Ref{r}), ~(_ => _ => r => Bk.Term.Ref{r}), ~nq, ~nq, ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => _ => {==}), ~(_ => _ => _ => {==}), ~(_ => {==}), t, k, d)
+  Vt.term.hom_eq_q(~Nat, ~Nat, ~Nat.add, ~(k0 => d0 => u => nrm(Ev.Term.shift(u, k0, d0))), ~(k0 => d0 => u => Ev.Term.shift(nrm(u), k0, d0)), ~(k0 => d0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, d0), i, k0)}), ~(k0 => d0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, d0), i, k0)}), ~(_ => _ => r => Bk.Term.Ref{r}), ~(_ => _ => r => Bk.Term.Ref{r}), ~nq, ~nq, ~(_ => _ => _ => {==}), ~(_ => _ => _ => {==}), ~(_ => {==}), t, k, d, {==}, {==})
 
 def nrm_sub(e: List<&2, Bk.Term>, i: Nat) -> {nrm(Ev.Env.sub(e, i)) == Ev.Env.sub(nE(e), i) : Bk.Term}:
   match e i:
@@ -145,7 +145,7 @@ def nrm_lift(+e: List<&2, Bk.Term>, d: Nat, +i: Nat) -> {nrm(Ev.Term.lift(e, d, 
     case 1n++p: nrm_lift.at(Nat.is_lt(i, 1n+p), i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n), Ev.Term.shift(Ev.Env.sub(nE(e), Nat.sub(i, 1n+p)), 1n+p, 0n), (%nrm_sub(e, Nat.sub(i, 1n+p)) : {nrm(Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n)) == Ev.Term.shift(_, 1n+p, 0n) : Bk.Term}; nrm_shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n)))
 
 def nrm_subst(t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat) -> {nrm(Ev.Term.subst(t, e, d)) == Ev.Term.subst(nrm(t), nE(e), d) : Bk.Term}:
-  Vt.term.hom_eq_q(~List<&2, Bk.Term>, ~Nat, ~Nat.add, ~(e0 => d0 => u => nrm(Ev.Term.subst(u, e0, d0))), ~(e0 => d0 => u => Ev.Term.subst(nrm(u), nE(e0), d0)), ~(e0 => d0 => i => nrm(Ev.Term.lift(e0, d0, i))), ~(e0 => d0 => i => Ev.Term.lift(nE(e0), d0, i)), ~(_ => _ => r => Bk.Term.Ref{r}), ~(_ => _ => r => Bk.Term.Ref{r}), ~nq, ~nq, ~(_ => _ => {==}), ~(_ => _ => {==}), ~(e0 => d0 => i => nrm_lift(e0, d0, i)), ~(_ => _ => _ => {==}), ~(_ => {==}), t, e, d)
+  Vt.term.hom_eq_q(~List<&2, Bk.Term>, ~Nat, ~Nat.add, ~(e0 => d0 => u => nrm(Ev.Term.subst(u, e0, d0))), ~(e0 => d0 => u => Ev.Term.subst(nrm(u), nE(e0), d0)), ~(e0 => d0 => i => nrm(Ev.Term.lift(e0, d0, i))), ~(e0 => d0 => i => Ev.Term.lift(nE(e0), d0, i)), ~(_ => _ => r => Bk.Term.Ref{r}), ~(_ => _ => r => Bk.Term.Ref{r}), ~nq, ~nq, ~(e0 => d0 => i => nrm_lift(e0, d0, i)), ~(_ => _ => _ => {==}), ~(_ => {==}), t, e, d, {==}, {==})
 
 def nrm_spine(xs: List<&2, Ev.Arg>, +t: Bk.Term) -> {nrm(Ev.Term.spine(xs, t)) == Ev.Term.spine(nX(xs), nrm(t)) : Bk.Term}:
   match xs:

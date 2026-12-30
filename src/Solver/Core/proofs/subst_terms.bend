@@ -103,7 +103,7 @@ def loose_b(T: Bk.Term, +d: Nat, +h: {Nat.is_le(Mg.Term.loose(T), d) == True{} :
 
 # with no index from d on, a substitution there changes nothing
 def subst_low(+T: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +h: {Nat.is_le(Mg.Term.loose(T), d) == True{} : Bool}) -> {T == Ev.Term.subst(T, es, d) : Bk.Term}:
-  Vt.term.hom_eq_g(~List<&2, Bk.Term>, ~Nat, ~Nat.add, ~(_ => _ => u => u), ~(c => e => u => Ev.Term.subst(u, c, e)), ~(_ => _ => i => Bk.Term.Var{i}), ~(c => e => i => Ev.Term.subst(Bk.Term.Var{i}, c, e)), ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}), ~True{}, ~(_ => e => u => LooseB(u, e)), ~(_ => e => i => Nat.is_lt(i, e)), ~(_ => _ => _ => True{}), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(c => e => i => h0 => TS.lift_lt(c, e, i, Equal.sym(Bool, Nat.is_lt(i, e), True{}, h0))), ~(_ => _ => _ => _ => {==}), T, es, d, loose_b(T, d, h))
+  Vt.term.hom_eq_g(~List<&2, Bk.Term>, ~Nat, ~Nat.add, ~(_ => _ => u => u), ~(c => e => u => Ev.Term.subst(u, c, e)), ~(_ => _ => i => Bk.Term.Var{i}), ~(c => e => i => Ev.Term.subst(Bk.Term.Var{i}, c, e)), ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}), ~True{}, ~(_ => e => u => LooseB(u, e)), ~(_ => e => i => Nat.is_lt(i, e)), ~(_ => _ => _ => True{}), ~(c => e => i => h0 => TS.lift_lt(c, e, i, Equal.sym(Bool, Nat.is_lt(i, e), True{}, h0))), ~(_ => _ => _ => _ => {==}), T, es, d, loose_b(T, d, h), {==}, {==}, {==})
 
 def at_true(-i: Nat, -d: Nat, lt: Bool, e: {lt == True{} : Bool}) -> {Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(lt, i, d)} : Bk.Term}:
   match lt:
@@ -112,10 +112,12 @@ def at_true(-i: Nat, -d: Nat, lt: Bool, e: {lt == True{} : Bool}) -> {Bk.Term.Va
 
 # and neither does a shift
 def shift_low(+T: Bk.Term, +d: Nat, +c: Nat, +h: {Nat.is_le(Mg.Term.loose(T), c) == True{} : Bool}) -> {T == Ev.Term.shift(T, d, c) : Bk.Term}:
-  Vt.term.hom_eq_g(~Nat, ~Nat, ~Nat.add, ~(_ => _ => u => u), ~(c0 => e => u => Ev.Term.shift(u, c0, e)), ~(_ => _ => i => Bk.Term.Var{i}), ~(c0 => e => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, e), i, c0)}), ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}), ~True{}, ~(_ => e => u => LooseB(u, e)), ~(_ => e => i => Nat.is_lt(i, e)), ~(_ => _ => _ => True{}), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(c0 => e => i => h0 => at_true(i, c0, Nat.is_lt(i, e), h0)), ~(_ => _ => _ => _ => {==}), T, d, c, loose_b(T, c, h))
+  Vt.term.hom_eq_g(~Nat, ~Nat, ~Nat.add, ~(_ => _ => u => u), ~(c0 => e => u => Ev.Term.shift(u, c0, e)), ~(_ => _ => i => Bk.Term.Var{i}), ~(c0 => e => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, e), i, c0)}), ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}), ~True{}, ~(_ => e => u => LooseB(u, e)), ~(_ => e => i => Nat.is_lt(i, e)), ~(_ => _ => _ => True{}), ~(c0 => e => i => h0 => at_true(i, c0, Nat.is_lt(i, e), h0)), ~(_ => _ => _ => _ => {==}), T, d, c, loose_b(T, c, h), {==}, {==}, {==})
 
 def lacks_high(+T: Bk.Term, +i: Nat, +h: {Nat.is_le(Mg.Term.loose(T), i) == True{} : Bool}) -> {Mg.Term.lacks(T, i) == True{} : Bool}:
-  Vt.term.bool_imp(~Unit, ~(_ => Unit), ~Nat, ~True{}, ~True{}, ~Nat.add, ~(_ => e => u => LooseB(u, e)), ~(_ => e => u => Mg.Term.lacks(u, e)), ~(_ => e => j => Nat.is_lt(j, e)), ~(_ => e => j => Bool.not(Nat.is_eq(j, e))), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => e => j => h0 => lt_ne2(j, e, h0)), ~(_ => _ => _ => _ => _ => {==}), T, Unit{}, Unit{}, i, loose_b(T, i, h))
+  Vt.term.bool_imp(~Unit, ~(_ => Unit), ~Nat, ~True{}, ~True{}, ~Nat.add, ~(_ => e => u => LooseB(u, e)), ~(_ => e => u => Mg.Term.lacks(u, e)), ~(_ => e => j => Nat.is_lt(j, e)), ~(_ => e => j => Bool.not(Nat.is_eq(j, e))), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(_ => _ => +e => +j => +h0 =>
+      %Equal.sym(Bool, Nat.is_lt(j, e), True{}, h0) : {Bool.not(Nat.is_eq(j, e)) == _ : Bool}
+      lt_ne2(j, e, h0)), ~(_ => _ => _ => _ => _ => {==}), T, Unit{}, Unit{}, i, loose_b(T, i, h), {==}, {==})
 
 def name_up.if(b: Bool, +n: Nat, +x: Nat, +y: Nat, l: {Nat.is_le(x, y) == True{} : Bool}, h: {Bool.or(b, Nat.is_lt(n, x)) == True{} : Bool}) -> {Bool.or(b, Nat.is_lt(n, y)) == True{} : Bool}:
   match b:
@@ -129,7 +131,9 @@ def name_up(k: Mg.Name, +a: Nat, +b: Nat, +l: {Nat.is_le(a, b) == True{} : Bool}
 
 # a level goes up
 def below_up(T: Bk.Term, +a1: Nat, +b1: Nat, +l: {Nat.is_le(a1, b1) == True{} : Bool}, +h: {Mg.Term.below(T, a1) == True{} : Bool}) -> {Mg.Term.below(T, b1) == True{} : Bool}:
-  Vt.term.bool_imp( ~K.P2(Nat, Nat), ~(x => {Nat.is_le(K.p2.fst(Nat, Nat, x), K.p2.snd(Nat, Nat, x)) == True{} : Bool}), ~Unit, ~True{}, ~True{}, ~(_ => e => e), ~(x => _ => u => Mg.Term.below(u, K.p2.fst(Nat, Nat, x))), ~(x => _ => u => Mg.Term.below(u, K.p2.snd(Nat, Nat, x))), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(x => _ => k => Mg.Name.below(k, K.p2.fst(Nat, Nat, x))), ~(x => _ => k => Mg.Name.below(k, K.p2.snd(Nat, Nat, x))), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => _ => _ => _ => {==}), ~(x => w => _ => k => h0 => name_up(k, K.p2.fst(Nat, Nat, x), K.p2.snd(Nat, Nat, x), w, h0)), T, (a1, b1), l, Unit{}, h)
+  Vt.term.bool_imp( ~K.P2(Nat, Nat), ~(x => {Nat.is_le(K.p2.fst(Nat, Nat, x), K.p2.snd(Nat, Nat, x)) == True{} : Bool}), ~Unit, ~True{}, ~True{}, ~(_ => e => e), ~(x => _ => u => Mg.Term.below(u, K.p2.fst(Nat, Nat, x))), ~(x => _ => u => Mg.Term.below(u, K.p2.snd(Nat, Nat, x))), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(x => _ => k => Mg.Name.below(k, K.p2.fst(Nat, Nat, x))), ~(x => _ => k => Mg.Name.below(k, K.p2.snd(Nat, Nat, x))), ~(_ => _ => _ => _ => _ => {==}), ~(+x => +w => _ => +k => +h0 =>
+      %Equal.sym(Bool, Mg.Name.below(k, K.p2.fst(Nat, Nat, x)), True{}, h0) : {Mg.Name.below(k, K.p2.snd(Nat, Nat, x)) == _ : Bool}
+      name_up(k, K.p2.fst(Nat, Nat, x), K.p2.snd(Nat, Nat, x), w, h0)), T, (a1, b1), l, Unit{}, h, {==}, {==})
 
 # Terms by their kinds
 # --------------------

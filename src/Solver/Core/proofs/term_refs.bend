@@ -224,7 +224,7 @@ def and_eq(
   +c: C, t: Bk.Term) -> {P(c, t) == rand(~C, ~r, ~p, c, rtree(t)) : Bool}:
   Vt.term.bool_eq(~C, ~Unit, ~r, ~(_ => u => u), ~(c0 => _ => t0 => P(c0, t0)), ~(c0 => _ => t0 => rand(~C, ~r, ~p, c0, rtree(t0))),
     ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(c0 => _ => k => p(c0, k)), ~(c0 => _ => k => p(c0, k)),
-    ~(c0 => _ => eP(c0)), ~(_ => _ => {==}), ~(_ => _ => _ => {==}), ~(_ => _ => _ => {==}), t, c, Unit{})
+    ~(_ => _ => _ => {==}), ~(_ => _ => _ => {==}), t, c, Unit{}, Equal.cong(Bk.Term -> Bool, @+z: Unit -> Bk.Term -> Bool, f => _ => f, Vt.term.def_f(Bool, P(c)), Vt.term.bstep(~C, ~Unit, ~r, ~(_ => u => u), ~(_ => _ => _ => True{}), ~(c0 => _ => k => p(c0, k)), ~(c0 => _ => t0 => P(c0, t0)), c, Unit{}), eP(c)), {==})
 
 def ostep(~C: Data, ~p: @+c: C -> @+k: Ctx.Name() -> Bool, ~P: @+c: C -> Bk.Term -> Bool, +c: C) -> Bk.Term -> Bool:
   \{Bk.Term.Var: _ => False{};

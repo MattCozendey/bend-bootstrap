@@ -35,9 +35,8 @@ def within_subst(t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +ks: Names(), +h: W
     ~(_ => _ => _ => True{}),
     ~(x => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, Names(), x), k)),
     ~(x => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, Names(), x), k)),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
-    ~(_ => _ => _ => _ => _ => {==}), ~(_ => _ => _ => _ => h0 => h0),
-    t, (e, ks), Unit{}, d, h)
+    ~(+x => _ => +d0 => +i => +hp => Equal.sym(Bool, Sl.Term.within(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, Names(), x), d0, i), K.p2.snd(List<&2, Bk.Term>, Names(), x)), True{}, hp)), ~(_ => _ => _ => _ => _ => {==}),
+    t, (e, ks), Unit{}, d, h, {==}, {==})
 
 def and_both(-a: Bool, -b: Bool, ea: {a == True{} : Bool}, eb: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
   %Equal.sym(Bool, a, True{}, ea) : {Bool.and(_, b) == True{} : Bool}

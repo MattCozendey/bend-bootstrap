@@ -45,10 +45,9 @@ def lacks_subst(+t: Bk.Term, +a: Bk.Term, +b: Bk.Term, +es: List<&2, Bk.Term>, +
     ~(x => d0 => i => Ev.Term.lift(Con{K.p2.fst(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x)), K.p2.snd(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x))}, d0, i)),
     ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}),
     ~True{}, ~(_ => d0 => u => Mg.Term.lacks(u, d0)), ~(_ => d0 => i => Bool.not(Nat.is_eq(i, d0))), ~(_ => _ => _ => True{}),
-    ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => {==}),
     ~(x => d0 => i => h0 => lacks_var(i, K.p2.fst(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x), K.p2.fst(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x)), K.p2.snd(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x)), d0, h0, MS.Tri.of(i, d0))),
     ~(_ => _ => _ => _ => {==}),
-    t, (a, (b, es)), d, h)
+    t, (a, (b, es)), d, h, {==}, {==}, {==})
 
 # Quantities
 # ----------

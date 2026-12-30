@@ -91,10 +91,9 @@ def shift(+r: Pm.Ren, t: Bk.Term, +d: Nat, +c: Nat) -> {Pm.Term.ren(r, El.Term.s
     ~(+x => _ => +j => Bk.Term.Ref{Pm.Ren.name(ShiftC.r(x), j)}),
     ~(+x => +j => Pm.Ren.name(ShiftC.r(x), j)), ~(+x => +j => Pm.Ren.name(ShiftC.r(x), j)),
     ~(+x => +js => Pm.Ren.names(ShiftC.r(x), js)), ~(+x => +js => Pm.Ren.names(ShiftC.r(x), js)),
-    ~(+_ => +_ => {==}), ~(+_ => +_ => {==}),
     ~(+_ => +_ => +_ => {==}), ~(+_ => +_ => +_ => {==}),
     ~(+_ => +_ => {==}), ~(+_ => +_ => {==}),
-    t, ShiftC{r, d}, c)
+    t, ShiftC{r, d}, c, {==}, {==})
 
 # FACT
 def sub(+r: Pm.Ren, e: List<&2, Bk.Term>, i: Nat) -> {Pm.Term.ren(r, El.Env.sub(e, i)) == El.Env.sub(Env.ren(r, e), i) : Bk.Term}:
@@ -150,10 +149,9 @@ def subst(+r: Pm.Ren, t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat) -> {Pm.Term.re
     ~(+x => _ => +j => Bk.Term.Ref{Pm.Ren.name(SubstC.r(x), j)}),
     ~(+x => +j => Pm.Ren.name(SubstC.r(x), j)), ~(+x => +j => Pm.Ren.name(SubstC.r(x), j)),
     ~(+x => +js => Pm.Ren.names(SubstC.r(x), js)), ~(+x => +js => Pm.Ren.names(SubstC.r(x), js)),
-    ~(+_ => +_ => {==}), ~(+_ => +_ => {==}),
     ~(+x => +k => +i => lift(SubstC.r(x), SubstC.e(x), k, i)), ~(+_ => +_ => +_ => {==}),
     ~(+_ => +_ => {==}), ~(+_ => +_ => {==}),
-    t, SubstC{r, e}, d)
+    t, SubstC{r, e}, d, {==}, {==})
 
 # FACT
 def inst(+r: Pm.Ren, f: Bk.Term, +v: Bk.Term) -> {Pm.Term.ren(r, El.Term.inst(f, v)) == El.Term.inst(Pm.Term.ren(r, f), Pm.Term.ren(r, v)) : Bk.Term}:
@@ -254,12 +252,11 @@ def term.inv(+r: Pm.Ren, +ok: N.Ok(r), t: Bk.Term) -> {Pm.Term.ren(r, Pm.Term.re
     ~(+c => _ => +j => Bk.Term.Ref{Pm.Ren.name(InvC.r(c), Pm.Ren.name(InvC.r(c), j))}), ~(_ => _ => +j => Bk.Term.Ref{j}),
     ~(+c => +j => Pm.Ren.name(InvC.r(c), Pm.Ren.name(InvC.r(c), j))), ~(_ => +j => j),
     ~(+c => +js => Pm.Ren.names(InvC.r(c), Pm.Ren.names(InvC.r(c), js))), ~(_ => +js => js),
-    ~(+_ => +_ => {==}), ~(+_ => +_ => {==}),
     ~(+_ => +_ => +_ => {==}),
     ~(+c => _ => +j => Equal.cong(List<&2, Word(8n)>, Bk.Term, z => Bk.Term.Ref{z}, Pm.Ren.name(InvC.r(c), Pm.Ren.name(InvC.r(c), j)), j, N.inv(InvC.r(c), InvC.ok(c), j))),
     ~(+c => +j => N.inv(InvC.r(c), InvC.ok(c), j)),
     ~(+c => +js => N.names.inv(InvC.r(c), InvC.ok(c), js)),
-    t, InvC{r, ok}, Unit{})
+    t, InvC{r, ok}, Unit{}, {==}, {==})
 
 # FACT: r undoes itself on a book
 def defs.inv(+r: Pm.Ren, +h: N.Ok(r), ds: List<&2, Bk.Def>) -> {Defs.ren(r, Defs.ren(r, ds)) == ds : List<&2, Bk.Def>}:

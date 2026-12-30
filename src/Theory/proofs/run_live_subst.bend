@@ -255,10 +255,11 @@ def closed_subst(+t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +c: {Env.closed(e)
     ~(e0 => d0 => i => Nat.is_lt(i, Nat.add(d0, List.length(&2, Bk.Term, e0)))),
     ~(e0 => d0 => i => Th.Term.is_closed(Ev.Term.lift(e0, d0, i), d0)),
     ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
-    ~(e0 => c0 => d0 => i => h0 => closed_subst.v(e0, c0, d0, i, h0)),
+    ~(+e0 => +c0 => +d0 => +i => +h0 =>
+      %Equal.sym(Bool, Nat.is_lt(i, Nat.add(d0, List.length(&2, Bk.Term, e0))), True{}, h0) : {Th.Term.is_closed(Ev.Term.lift(e0, d0, i), d0) == _ : Bool}
+      closed_subst.v(e0, c0, d0, i, h0)),
     ~(_ => _ => _ => _ => _ => {==}),
-    t, e, c, d, h)
+    t, e, c, d, h, {==}, {==})
 
 # Alive
 # -----

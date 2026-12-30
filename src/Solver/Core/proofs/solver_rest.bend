@@ -732,16 +732,16 @@ def term_closed(t: Bk.Term, +ds: Ctx.Defs(), +r: Ctx.Names(), +js: Ctx.Names(), 
     ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
     ~(x => _ => k => Th.Names.has(K.p2.snd(Ctx.Names(), Ctx.Names(), K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)), k)),
     ~(x => _ => k => Cl.Name.is_closed(k, V.Marks.of(K.p2.fst(Ctx.Names(), Ctx.Names(), K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x))), H.Known(K.p2.fst(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)))),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
     ~(_ => _ => _ => _ => _ => {==}),
-    ~(x => c0 => _ => k => w0 =>
+    ~(+x => +c0 => _ => +k => +w0 =>
+      %Equal.sym(Bool, Th.Names.has(K.p2.snd(Ctx.Names(), Ctx.Names(), K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)), k), True{}, w0) : {Cl.Name.is_closed(k, V.Marks.of(K.p2.fst(Ctx.Names(), Ctx.Names(), K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x))), H.Known(K.p2.fst(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x))) == _ : Bool}
       +d0 = K.p2.fst(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)
       +rj = K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)
       +r0 = K.p2.fst(Ctx.Names(), Ctx.Names(), rj)
       +j0 = K.p2.snd(Ctx.Names(), Ctx.Names(), rj)
       %Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(r0)), Th.Names.has(r0, k), Ck.marks(r0, k)) : {Bool.or(_, Bool.not(Y.Marks.has(k, H.Known(d0)))) == True{} : Bool}
       ref_closed(Y.Marks.has(k, H.Known(d0)), d0, r0, k, {==}, cover_at(j0, r0, Sl.Defs.names(Rev(d0)), k, c0, w0))),
-    t, (ds, (r, js)), c, Unit{}, w)
+    t, (ds, (r, js)), c, Unit{}, w, {==}, {==})
 
 def keep_closed_if(b: Bool, +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +xs: Ctx.Defs(), +ds: Ctx.Defs(), +r: Ctx.Names(), +js: Ctx.Names(), +c: {Cover(js, r, Sl.Defs.names(Rev(ds))) == True{} : Bool}, +w: {Bool.or(Bool.not(b), Bool.and(Sl.Term.within(T, js), Sl.Term.within(v, js))) == True{} : Bool}, +ih: {Cl.Defs.closed(xs, V.Marks.of(r), H.Known(ds)) == True{} : Bool}) ->
   {Cl.Defs.closed(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, xs), V.Marks.of(r), H.Known(ds)) == True{} : Bool}:

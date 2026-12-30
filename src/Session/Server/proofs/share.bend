@@ -166,12 +166,11 @@ def term.same(t: Bk.Term, +s: Sh.Names(), +o: Ok(s)) -> {Sh.Term.share(t, s) == 
     ~(c => _ => k => Bk.Term.Ref{Sh.Name.of(k, ok.s(c))}), ~(_ => _ => k => Bk.Term.Ref{k}),
     ~(c => k => Sh.Name.of(k, ok.s(c))), ~(_ => k => k),
     ~(c => ks => Sh.Names.of(ks, ok.s(c))), ~(_ => ks => ks),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
     ~(_ => _ => _ => {==}),
     ~(c => _ => k => Equal.cong(List<&2, Word(8n)>, Bk.Term, u => Bk.Term.Ref{u}, Sh.Name.of(k, ok.s(c)), k, ok.name(c, k))),
     ~(c => k => ok.name(c, k)),
     ~(c => ks => ok.names(c, ks)),
-    t, OkS{s, o}, Unit{})
+    t, OkS{s, o}, Unit{}, {==}, {==})
 
 def defs.same(ds: List<&2, Bk.Def>, +s: Sh.Names(), +o: Ok(s)) -> {Sh.Defs.share(ds, s) == ds : List<&2, Bk.Def>}:
   match ds:

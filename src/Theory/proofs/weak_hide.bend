@@ -78,10 +78,9 @@ def E.same(t: Bk.Term, +ks: W.Names(), +hw: {Sl.Term.within(t, ks) == True{} : B
     ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => i => Bk.Term.Var{i}),
     ~(ks0 => _ => k => E.ref(Th.Names.has(ks0, k), k)), ~(_ => _ => k => Bk.Term.Ref{k}),
     ~False{}, ~(ks0 => _ => u => Sl.Term.within(u, ks0)), ~(_ => _ => _ => True{}), ~(ks0 => _ => k => Th.Names.has(ks0, k)),
-    ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => {==}),
     ~(_ => _ => _ => _ => {==}),
     ~(ks0 => _ => k => h0 => E.same.ref(ks0, k, h0)),
-    t, ks, Unit{}, hw)
+    t, ks, Unit{}, hw, {==}, {==}, {==})
 
 # a term that has only names of ks is its own
 def same(+t: Bk.Term, -ds: W.Defs(), +ks: W.Names(), -n: Nat, +hw: {Sl.Term.within(t, ks) == True{} : Bool}) -> W.U<ds, ks, n, t, t>:

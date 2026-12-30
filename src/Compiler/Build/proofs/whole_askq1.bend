@@ -93,9 +93,10 @@ def shift_closed(t: Bk.Term, +d: Nat, +k: Nat, +n: Nat, +ht: {Th.Term.is_closed(
   Vt.term.bool_imp(~Nat, ~(_ => Unit), ~KN, ~False{}, ~False{}, ~(s => e => KN{Nat.add(s, kn.k(e)), Nat.add(s, kn.n(e))}),
     ~(_ => e => u => Th.Term.is_closed(u, kn.n(e))), ~(d0 => e => u => Th.Term.is_closed(Ev.Term.shift(u, d0, kn.k(e)), Nat.add(kn.n(e), d0))),
     ~(_ => e => i => Nat.is_lt(i, kn.n(e))), ~(d0 => e => i => Nat.is_lt(Ev.Term.shift.at(Nat.is_lt(i, kn.k(e)), i, d0), Nat.add(kn.n(e), d0))),
-    ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(_ => _ => {==}), ~(_ => _ => {==}),
-    ~(d0 => _ => e => i => h => shift_closed.var(Nat.is_lt(i, kn.k(e)), i, d0, kn.n(e), h)), ~(_ => _ => _ => _ => _ => {==}),
-    t, d, Unit{}, KN{k, n}, ht)
+    ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(+d0 => _ => +e => +i => +h =>
+      %Equal.sym(Bool, Nat.is_lt(i, kn.n(e)), True{}, h) : {Nat.is_lt(Ev.Term.shift.at(Nat.is_lt(i, kn.k(e)), i, d0), Nat.add(kn.n(e), d0)) == _ : Bool}
+      shift_closed.var(Nat.is_lt(i, kn.k(e)), i, d0, kn.n(e), h)), ~(_ => _ => _ => _ => _ => {==}),
+    t, d, Unit{}, KN{k, n}, ht, {==}, {==})
 
 def subst1_closed.var(+i: Nat, +x: Bk.Term, +k: Nat, +d: Nat, w: MS.Tri<i, k>, +ht: {Nat.is_lt(i, Nat.add(k, 1n+d)) == True{} : Bool}, +hx: {Th.Term.is_closed(x, d) == True{} : Bool}) -> {Th.Term.is_closed(Ev.Term.lift(Con{x, Nil{}}, k, i), Nat.add(k, d)) == True{} : Bool}:
   match w:
@@ -129,9 +130,10 @@ def subst1_closed(t: Bk.Term, +x: Bk.Term, +k: Nat, +d: Nat, +ht: {Th.Term.is_cl
   Vt.term.bool_imp(~XD, ~(c => {Th.Term.is_closed(xd.x(c), xd.d(c)) == True{} : Bool}), ~Nat, ~False{}, ~False{}, ~Nat.add,
     ~(c => k0 => u => Th.Term.is_closed(u, Nat.add(k0, 1n+xd.d(c)))), ~(c => k0 => u => Th.Term.is_closed(Ev.Term.subst(u, Con{xd.x(c), Nil{}}, k0), Nat.add(k0, xd.d(c)))),
     ~(c => k0 => i => Nat.is_lt(i, Nat.add(k0, 1n+xd.d(c)))), ~(c => k0 => i => Th.Term.is_closed(Ev.Term.lift(Con{xd.x(c), Nil{}}, k0, i), Nat.add(k0, xd.d(c)))),
-    ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(_ => _ => {==}), ~(_ => _ => {==}),
-    ~(c => w => k0 => i => h => subst1_closed.var(i, xd.x(c), k0, xd.d(c), MS.Tri.of(i, k0), h, w)), ~(_ => _ => _ => _ => _ => {==}),
-    t, XD{x, d}, hx, k, ht)
+    ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(+c => +w => +k0 => +i => +h =>
+      %Equal.sym(Bool, Nat.is_lt(i, Nat.add(k0, 1n+xd.d(c))), True{}, h) : {Th.Term.is_closed(Ev.Term.lift(Con{xd.x(c), Nil{}}, k0, i), Nat.add(k0, xd.d(c))) == _ : Bool}
+      subst1_closed.var(i, xd.x(c), k0, xd.d(c), MS.Tri.of(i, k0), h, w)), ~(_ => _ => _ => _ => _ => {==}),
+    t, XD{x, d}, hx, k, ht, {==}, {==})
 
 def qmin_closed.pick(a2: Bool, b2: Bool, a0: Bool, b0: Bool, both1: Bool, +a: Bk.Term, +b: Bk.Term, +d: Nat, ha: {Th.Term.is_closed(a, d) == True{} : Bool}, hb: {Th.Term.is_closed(b, d) == True{} : Bool}) -> {Th.Term.is_closed(Th.Term.qmin.pick(a2, b2, a0, b0, both1, a, b), d) == True{} : Bool}:
   match a2 b2 a0 b0 both1:
@@ -301,9 +303,8 @@ def inst_var0_closed(t: Bk.Term, +d: Nat, +ht: {Th.Term.is_closed(t, 1n+d) == Tr
     ~(_ => d0 => i => Ev.Term.lift(Con{Bk.Term.Var{0n}, Nil{}}, d0, i)), ~(_ => _ => i => Bk.Term.Var{i}),
     ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}),
     ~False{}, ~(_ => d0 => u => Th.Term.is_closed(u, 1n+d0)), ~(_ => d0 => i => Nat.is_lt(i, 1n+d0)), ~(_ => _ => _ => True{}),
-    ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => {==}),
     ~(_ => d0 => i => h => inst_var0_closed.var(i, d0, MS.Tri.of(i, d0), h)), ~(_ => _ => _ => _ => {==}),
-    t, Unit{}, d, ht)
+    t, Unit{}, d, ht, {==}, {==}, {==})
 
 # Backward FitsD inversion on All, and Var inversion
 # --------------------------------------------------

@@ -23,9 +23,8 @@ def before(t: Bk.Term, +y0: List<&2, Bk.Term>, +d: Nat, +ks: W.Names(), +h_: {Sl
     ~(_ => _ => _ => True{}),
     ~(p => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k)),
     ~(p => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k)),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
-    ~(_ => _ => _ => _ => _ => {==}), ~(_ => _ => _ => _ => h => h),
-    t, (y0, ks), Unit{}, d, h_)
+    ~(+p => _ => +d0 => +i => +hp => Equal.sym(Bool, Sl.Term.within(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), d0, i), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), True{}, hp)), ~(_ => _ => _ => _ => _ => {==}),
+    t, (y0, ks), Unit{}, d, h_, {==}, {==})
 
 def names(+ds: W.Defs(), +ks: W.Names(), -G: List<&2, Bk.Term>, -t: Bk.Term, -T0: Bk.Term, p0: Th.Typed<D.Defs.keep(ds, ks), G, t, T0>) -> {Sl.Term.within(t, ks) == True{} : Bool}:
   match p0:

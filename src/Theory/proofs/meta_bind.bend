@@ -90,7 +90,6 @@ def shift_subst(+t: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +k: Nat, +h: {Th.T
     ~(c => d0 => u => Th.Term.is_closed(u, Nat.add(d0, Env.len(K.p2.fst(List<&2, Bk.Term>, Nat, c))))),
     ~(c => d0 => i => Nat.is_lt(i, Nat.add(d0, Env.len(K.p2.fst(List<&2, Bk.Term>, Nat, c))))),
     ~(_ => _ => _ => True{}),
-    ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => {==}),
     ~(c => d0 => i => h0 => shift_subst.v(K.p2.fst(List<&2, Bk.Term>, Nat, c), d0, K.p2.snd(List<&2, Bk.Term>, Nat, c), i, h0)),
     ~(_ => _ => _ => _ => {==}),
-    t, (es, k), d, h)
+    t, (es, k), d, h, {==}, {==}, {==})

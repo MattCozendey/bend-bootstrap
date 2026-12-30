@@ -132,7 +132,9 @@ def covers(xs: Fi.Names(), +a: Fi.Names(), +b: Fi.Names(), +h: In(xs, Join(a, b)
 # -------------------------------
 
 def within_in(t: Bk.Term, +a: Fi.Names(), +b: Fi.Names(), +h: In(a, b), +w: {Sl.Term.within(t, a) == True{} : Bool}) -> {Sl.Term.within(t, b) == True{} : Bool}:
-  Vt.term.bool_imp( ~K.P2(Fi.Names(), Fi.Names()), ~(x => In(K.p2.fst(Fi.Names(), Fi.Names(), x), K.p2.snd(Fi.Names(), Fi.Names(), x))), ~Unit, ~False{}, ~False{}, ~(_ => e => e), ~(x => _ => u => Sl.Term.within(u, K.p2.fst(Fi.Names(), Fi.Names(), x))), ~(x => _ => u => Sl.Term.within(u, K.p2.snd(Fi.Names(), Fi.Names(), x))), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(x => _ => k => Th.Names.has(K.p2.fst(Fi.Names(), Fi.Names(), x), k)), ~(x => _ => k => Th.Names.has(K.p2.snd(Fi.Names(), Fi.Names(), x), k)), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => _ => _ => _ => {==}), ~(x => w0 => _ => k => h0 => Pk.within_has(K.p2.fst(Fi.Names(), Fi.Names(), x), K.p2.snd(Fi.Names(), Fi.Names(), x), k, w0, h0)), t, (a, b), h, Unit{}, w)
+  Vt.term.bool_imp( ~K.P2(Fi.Names(), Fi.Names()), ~(x => In(K.p2.fst(Fi.Names(), Fi.Names(), x), K.p2.snd(Fi.Names(), Fi.Names(), x))), ~Unit, ~False{}, ~False{}, ~(_ => e => e), ~(x => _ => u => Sl.Term.within(u, K.p2.fst(Fi.Names(), Fi.Names(), x))), ~(x => _ => u => Sl.Term.within(u, K.p2.snd(Fi.Names(), Fi.Names(), x))), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(x => _ => k => Th.Names.has(K.p2.fst(Fi.Names(), Fi.Names(), x), k)), ~(x => _ => k => Th.Names.has(K.p2.snd(Fi.Names(), Fi.Names(), x), k)), ~(_ => _ => _ => _ => _ => {==}), ~(+x => +w0 => _ => +k => +h0 =>
+      %Equal.sym(Bool, Th.Names.has(K.p2.fst(Fi.Names(), Fi.Names(), x), k), True{}, h0) : {Th.Names.has(K.p2.snd(Fi.Names(), Fi.Names(), x), k) == _ : Bool}
+      Pk.within_has(K.p2.fst(Fi.Names(), Fi.Names(), x), K.p2.snd(Fi.Names(), Fi.Names(), x), k, w0, h0)), t, (a, b), h, Unit{}, w, {==}, {==})
 
 def Z(+ms: Fi.Names(), +u: Fi.Names(), +c: Fi.Names()) -> Fi.Names():
   Pk.Meet(ms, Pk.Meet(u, c))

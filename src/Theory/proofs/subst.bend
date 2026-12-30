@@ -183,7 +183,7 @@ def shift_zero(+t: Bk.Term, +c: Nat) -> {t == Ev.Term.shift(t, 0n, c) : Bk.Term}
     ~(_ => _ => u => u), ~(_ => n => u => Ev.Term.shift(u, 0n, n)),
     ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => n => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, n), i, 0n)}),
     ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}),
-    ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => n => i => shift_zero.at(Nat.is_lt(i, n), i)), ~(_ => _ => _ => {==}), t, Unit{}, c)
+    ~(_ => n => i => shift_zero.at(Nat.is_lt(i, n), i)), ~(_ => _ => _ => {==}), t, Unit{}, c, {==}, {==})
 
 # a substitution of no term changes nothing
 def subst_nil(+t: Bk.Term, +d: Nat) -> {t == Ev.Term.subst(t, Nil{}, d) : Bk.Term}:
@@ -191,7 +191,7 @@ def subst_nil(+t: Bk.Term, +d: Nat) -> {t == Ev.Term.subst(t, Nil{}, d) : Bk.Ter
     ~(_ => _ => u => u), ~(_ => n => u => Ev.Term.subst(u, Nil{}, n)),
     ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => n => i => Ev.Term.lift(Nil{}, n, i)),
     ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}),
-    ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => n => i => lift_nil(n, i)), ~(_ => _ => _ => {==}), t, Unit{}, d)
+    ~(_ => n => i => lift_nil(n, i)), ~(_ => _ => _ => {==}), t, Unit{}, d, {==}, {==})
 
 # a term that went up by 1 + d from c on, with one term put in under c + d binders, is the
 # term that went up by d: the term that is put in meets no variable
@@ -202,9 +202,8 @@ def unshift(+t: Bk.Term, +x: Bk.Term, +d: Nat, +c: Nat) -> {Ev.Term.shift(t, d, 
     ~(p => n => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, n), i, K.p2.snd(Bk.Term, Nat, p))}),
     ~(p => n => i => Ev.Term.lift(Con{K.p2.fst(Bk.Term, Nat, p), Nil{}}, Nat.add(n, K.p2.snd(Bk.Term, Nat, p)), Ev.Term.shift.at(Nat.is_lt(i, n), i, 1n+K.p2.snd(Bk.Term, Nat, p)))),
     ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
     ~(p => n => i => unshift.var(Nat.is_lt(i, n), i, K.p2.fst(Bk.Term, Nat, p), K.p2.snd(Bk.Term, Nat, p), n, {==})),
-    ~(_ => _ => _ => {==}), t, (x, d), c)
+    ~(_ => _ => _ => {==}), t, (x, d), c, {==}, {==})
 
 def subst_inst.var(lt: Bool, d: Nat, +i: Nat, +e: List<&2, Bk.Term>, +x: Bk.Term, +h: {lt == Nat.is_lt(i, 1n+d) : Bool}) -> {Ev.Term.lift(Con{x, e}, d, i) == Ev.Term.subst(Ev.Term.lift.at(lt, i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+d)), 1n+d, 0n)), Con{x, Nil{}}, d) : Bk.Term}:
   match lt:
@@ -245,9 +244,8 @@ def subst_inst.at(+t: Bk.Term, +e: List<&2, Bk.Term>, +x: Bk.Term, +d: Nat) -> {
     ~(p => n => i => Ev.Term.lift(Con{K.p2.snd(List<&2, Bk.Term>, Bk.Term, p), K.p2.fst(List<&2, Bk.Term>, Bk.Term, p)}, n, i)),
     ~(p => n => i => Ev.Term.subst(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, Bk.Term, p), 1n+n, i), Con{K.p2.snd(List<&2, Bk.Term>, Bk.Term, p), Nil{}}, n)),
     ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
     ~(p => n => i => subst_inst.var(Nat.is_lt(i, 1n+n), n, i, K.p2.fst(List<&2, Bk.Term>, Bk.Term, p), K.p2.snd(List<&2, Bk.Term>, Bk.Term, p), {==})),
-    ~(_ => _ => _ => {==}), t, (e, x), d)
+    ~(_ => _ => _ => {==}), t, (e, x), d, {==}, {==})
 
 # a body with the terms e put in under its binder, and then x for the binder, is the body
 # with x and e put in

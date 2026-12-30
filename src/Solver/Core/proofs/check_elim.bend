@@ -38,9 +38,8 @@ def low_of(+t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +l: Nat, +h: FT.Below(l,
     ~(_ => _ => _ => True{}),
     ~(x => _ => k => Mg.Name.below(k, K.p2.snd(List<&2, Bk.Term>, Nat, x))),
     ~(x => _ => k => Mg.Name.below(k, K.p2.snd(List<&2, Bk.Term>, Nat, x))),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
-    ~(_ => _ => _ => _ => _ => {==}), ~(_ => _ => _ => _ => h0 => h0),
-    t, (e, l), Unit{}, d, h)
+    ~(+x => _ => +d0 => +i => +hp => Equal.sym(Bool, Mg.Term.below(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, Nat, x), d0, i), K.p2.snd(List<&2, Bk.Term>, Nat, x)), True{}, hp)), ~(_ => _ => _ => _ => _ => {==}),
+    t, (e, l), Unit{}, d, h, {==}, {==})
 
 def good_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, la: St.Later<w, m, w2, m2>, +v: U32, +S0: Bk.Term, g: Etr.Good(c, w, v, S0)) -> Etr.Good(c, w2, v, S0):
   match g:

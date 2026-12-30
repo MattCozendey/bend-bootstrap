@@ -47,10 +47,9 @@ def shifts(t: Bk.Term, +ks: W.Names(), +d: Nat, +c: Nat) -> {E(Ev.Term.shift(t, 
     ~(p => c0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, c0), i, K.p2.snd(W.Names(), Nat, p))}),
     ~(p => c0 => k => Hi.E.ref(Th.Names.has(K.p2.fst(W.Names(), Nat, p), k), k)),
     ~(p => c0 => k => Ev.Term.shift(Hi.E.ref(Th.Names.has(K.p2.fst(W.Names(), Nat, p), k), k), K.p2.snd(W.Names(), Nat, p), c0)),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
     ~(_ => _ => _ => {==}),
     ~(p => c0 => k => shift.ref(Th.Names.has(K.p2.fst(W.Names(), Nat, p), k), k, K.p2.snd(W.Names(), Nat, p), c0)),
-    t, (ks, d), c)
+    t, (ks, d), c, {==}, {==})
 
 def sub(e: List<&2, Bk.Term>, +ks: W.Names(), i: Nat) -> {E(Ev.Env.sub(e, i), ks) == Ev.Env.sub(Es(e, ks), i) : Bk.Term}:
   match e i:
@@ -85,10 +84,9 @@ def substs(t: Bk.Term, +y0: List<&2, Bk.Term>, +ks: W.Names(), +d: Nat) -> {E(Ev
     ~(p => d0 => i => Ev.Term.lift(Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0, i)),
     ~(p => d0 => k => Hi.E.ref(Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k), k)),
     ~(p => d0 => k => Ev.Term.subst(Hi.E.ref(Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k), k), Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0)),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
     ~(p => d0 => i => lift(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p), d0, i)),
     ~(p => d0 => k => subst.ref(Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k), k, Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0)),
-    t, (y0, ks), d)
+    t, (y0, ks), d, {==}, {==})
 
 def insts(+f: Bk.Term, +x: Bk.Term, +ks: W.Names()) -> {E(Ev.Term.inst(f, x), ks) == Ev.Term.inst(E(f, ks), E(x, ks)) : Bk.Term}:
   substs(f, Con{x, Nil{}}, ks, 0n)
