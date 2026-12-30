@@ -55,6 +55,14 @@ def Tag.con() -> U32:
 def Tag.odd() -> U32:
   14
 
+# the call that waits under a frame: the function of the frame, and its values
+def Tag.offer() -> U32:
+  15
+
+# the value of another block, by its place in the children of this one
+def Tag.child() -> U32:
+  17
+
 # a value of an offer that does not go over
 def Tag.hole() -> U32:
   18
@@ -98,7 +106,8 @@ def Label.funs(left: List<&2, Nm.Name()>, +ks: List<&2, Nm.Name()>, +ns: Nm.Name
 #
 # Its stack has entries of two words: a value, and 0 when it is still to be written, or 1 when
 # its fields are written and its own word is next. Each entry gives a word of the row, so m, how
-# many more words there may be, bounds both.
+# many more words there may be, bounds both. An entry can also be a word of
+# the row that is known: its low half, and 2 more than its high half.
 
 def Code.next(b: Nat) -> Nat:
   b
@@ -190,8 +199,9 @@ def Fun.next(+b: Nat) -> Nt.Fun:
   Rt.Def(Code.next(b), 5n, Rt.Eq(Rt.L(2n), Rt.L(3n), Nt.Ins.ret{Rt.L(1n)},
     Nt.Ins.let{Nt.Exp.op{Nt.Op.minus{}, Rt.L(2n), Rt.N(2n)}, Nt.Ins.let{Nt.Exp.load{Rt.L(5n), 0n}, Nt.Ins.let{Nt.Exp.load{Rt.L(5n), 1n},
       Rt.Eq(Rt.L(7n), Rt.N(1n), Rt.Go(Code.last(b), [Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.L(3n), Rt.L(4n), Rt.L(5n), w]),
-        Rt.If1(Nt.Test.none{}, w, Leaf(b, Cd.Exp.u32(0), Cd.Exp.u32(Tag.hole())),
-          Rt.If1(Nt.Test.ptr{}, w, cell, Leaf.value(b))))}}}))
+        Rt.Eq(Rt.L(7n), Rt.N(0n), Rt.If1(Nt.Test.none{}, w, Leaf(b, Cd.Exp.u32(0), Cd.Exp.u32(Tag.hole())),
+          Rt.If1(Nt.Test.ptr{}, w, cell, Leaf.value(b))),
+          Leaf(b, w, Rt.Op1(Nt.Op.u32_of_num{}, Rt.Sub(Rt.L(7n), Rt.N(2n))))))}}}))
 
 # p, x, s, z, m, a, i: the first i words at a are entries, the first one on top
 def Fun.push(+b: Nat) -> Nt.Fun:
@@ -212,6 +222,13 @@ def Fun.last(+b: Nat) -> Nt.Fun:
     Rt.If1(Nt.Test.is_pair{}, w, Rt.If1(Nt.Test.pair{Bk.Quan.Q0{}}, w, Leaf.pair(b, Bk.Quan.Q0{}), Rt.If1(Nt.Test.pair{Bk.Quan.Q1{}}, w, Leaf.pair(b, Bk.Quan.Q1{}), Leaf.pair(b, Bk.Quan.Q2{}))),
       Leaf.label(b, Rt.Op1(Nt.Op.label{}, w), 7n, Cd.Exp.add(Cd.Exp.u32(Tag.ctor()), Cd.Exp.mul(Cd.Exp.u32(256), count))))))
 
+# the entry of a child, and of an offer of n values, after its low half
+def Entry.child() -> Nt.Exp:
+  Rt.N(19n)
+
+def Entry.offer(n: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.op{Nt.Op.add{}, Rt.N(17n), Nt.Exp.op{Nt.Op.mul{}, Rt.N(256n), n}}
+
 # bind the place after the row of the value w, of at most 1 + m words, from the address p on. It
 # takes 3 + 3m words of the memory there
 def Block.write(b: Nat, +p: Nt.Exp, w: Nt.Exp, +m: Nat, c: Nt.Ins) -> Nt.Ins:
@@ -223,7 +240,10 @@ def Block.write(b: Nat, +p: Nt.Exp, w: Nt.Exp, +m: Nat, c: Nt.Ins) -> Nt.Ins:
 #
 # Its stack has one word for each value. Each word of the row gives at most one word of a cell
 # and one of the stack, so a row of n words takes room for n words at Reg.hp, and n words for the
-# stack after them.
+# stack after them. The values of its children are in the words from the address at Kids.at on.
+
+def Kids.at() -> Nat:
+  29n
 
 type Numbered is Data:
   Numbered{n: U32, k: Nm.Name()}
@@ -295,7 +315,8 @@ def Fun.read(+b: Nat) -> Nt.Fun:
   +num = {Tag.is(7, Read.push(b, Rt.L(3n), Low(Nt.Prim.u32_to_nat{}, Rt.L(4n))), Tag.is(8, Read.push(b, Rt.L(3n), Rt.L(4n)),
     Rt.Go(Code.bits(b), [Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.L(3n), Rt.L(4n), Rt.L(6n)]))) : Nt.Ins}
   +rest = {Tag.is(Tag.nil(), Read.push(b, Rt.L(3n), Rt.W(Nt.Wd.nil{})), Tag.is(Tag.con(), Read.con(b),
-    Tag.is(Tag.odd(), Read.name(b, Read.push(b, Rt.L(3n), Rt.Op1(Nt.Op.odd{}, Rt.L(7n)))), Tag.is(Tag.hole(), Read.push(b, Rt.L(3n), Rt.W(Nt.Wd.opq{})), No())))) : Nt.Ins}
+    Tag.is(Tag.odd(), Read.name(b, Read.push(b, Rt.L(3n), Rt.Op1(Nt.Op.odd{}, Rt.L(7n)))), Tag.is(Tag.hole(), Read.push(b, Rt.L(3n), Rt.W(Nt.Wd.opq{})),
+      Tag.is(Tag.child(), Read.push(b, Rt.L(3n), Nt.Exp.load{Rt.Plus(Nt.Exp.load{Rt.A(Kids.at()), 0n}, Rt.Op1(Nt.Op.num{}, Rt.L(4n))), 0n}), No()))))) : Nt.Ins}
   Rt.Def(Code.read(b), 4n, Rt.Eq(Rt.L(1n), Rt.L(2n), Nt.Ins.ret{Nt.Exp.load{Read.top(1n), 0n}},
     Nt.Ins.let{Cd.Half.get(Rt.L(0n), Rt.L(1n)), Nt.Ins.let{Cd.Byte.get(Rt.L(0n), Cd.Exp.skip(Rt.L(1n), 4n)), Nt.Ins.let{Cd.Exp.right(Cd.Half.get(Rt.L(0n), Cd.Exp.skip(Rt.L(1n), 4n)), 8n),
       Tag.is(Tag.ctor(), Read.ctor(b), Tag.below(Tag.ctor(), Tag.below(3, one, pair), Tag.below(Tag.fun(), num, rest)))}}}))
