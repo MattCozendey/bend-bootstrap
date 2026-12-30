@@ -29,157 +29,50 @@ import ./ops_view.bend as Vw
 # U32s
 # ----
 
-def u32_add.of(+x0: Word(32n), +y0: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{y0}, hy, ly), +e: {Some{Nt.Wd.u32{Bt.bits(U32.add(U32{x0}, U32{y0}))}} == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_add{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st):
-  (+ox, +qx) = rx
-  (+oy, +qy) = ry
-  Go.of(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_add{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, st, Nt.Wd.u32{Bt.bits(U32.add(U32{x0}, U32{y0}))}, w, e,
-    Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_add{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{y}, st}}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.add(U32{x0}, U32{y0}))}, st), hx, lx, 2192, U32{x0}, qx,
-      Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_add{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{x, y}, Con{Fg.El.u{U32{x0}}, st}}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.add(U32{x0}, U32{y0}))}, st), hy, ly, 2192, U32{y0}, qy,
-        (({==}, Unit{}), Pu.u32_add(p, ps, U32{x0}, U32{y0}, st, h, l, r)))))
+def halves(-n: Nu.Nums, -a: Word(32n), -i: U32, -j: U32, r: Re.Is(n, Nt.Wd.u32{a}, i, j)) -> K.P2({i == 2192 : U32}, {j == U32{a} : U32}):
+  (_, pair) = r
+  pair
 
-def u32_add.y(y: Nt.Wd, +s: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{s}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_add{}}, Nt.Wd.u32{s}, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_add{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st):
-  Vw.two.u32(y, Nt.Number.u32{U32{s}}, w, Nt.Prim.u32_add{}, v => @+ry: Re.Is(Pc.Pl.n(p), v, hy, ly) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_add{}}, Nt.Wd.u32{s}, v) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_add{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st),
-    {==}, c => {==}, c => d => {==},
-    +x0 => +ry => +e => u32_add.of(s, x0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f), e)(ry, e)
+# Extract the two U32 operands once. Arithmetic wraps the first low half,
+# while bitwise instructions retain its tag.
+def binary(+q: Nt.Prim, +x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd,
+  rx: Re.Is(Pc.Pl.n(p), x, hx, lx), ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.prim{q}, x, y) == Some{w} : Maybe<&2, Nt.Wd>},
+  -first: U32 -> U32 -> Fg.El, result: Word(32n) -> Word(32n) -> Nt.Wd,
+  xn: @+n: Nat -> @+b: Nt.Number -> {Nt.Prim.run(q, Nt.Number.nat{n}, b) == None{} : Maybe<&2, Nt.Number>},
+  xw: @+n: Nat -> @+v: Word(n) -> @+b: Nt.Number -> {Nt.Prim.run(q, Nt.Number.word{n, v}, b) == None{} : Maybe<&2, Nt.Number>},
+  two: {Nt.Prim.is_two(q) == True{} : Bool},
+  yn: @+a: Word(32n) -> @+n: Nat -> {Nt.Prim.run(q, Nt.Number.u32{U32{a}}, Nt.Number.nat{n}) == None{} : Maybe<&2, Nt.Number>},
+  yw: @+a: Word(32n) -> @+n: Nat -> @+v: Word(n) -> {Nt.Prim.run(q, Nt.Number.u32{U32{a}}, Nt.Number.word{n, v}) == None{} : Maybe<&2, Nt.Number>},
+  calc: @+a: Word(32n) -> @+b: Word(32n) -> {Nt.Op.calc(Nt.Op.prim{q}, Nt.Wd.u32{a}, Nt.Wd.u32{b}) == Some{result(a, b)} : Maybe<&2, Nt.Wd>},
+  run: @+a: Word(32n) -> @+b: Word(32n) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{q}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, U32{b}}, Con{first(2192, U32{a}), st}}, h, l, ps, result(a, b), st)) ->
+  Go.Good(p, Em.Op.fin(Nt.Op.prim{q}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{first(hx, lx), st}}, h, l, ps, w, st):
+  +code = Em.Op.fin(Nt.Op.prim{q}, Pc.Pl.t(p), ps)
+  Vw.one.u32(x, y, w, q, v => Re.Is(Pc.Pl.n(p), v, hx, lx) -> @+ex: {Nt.Op.calc(Nt.Op.prim{q}, v, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, code, Con{Fg.El.w{hy, ly}, Con{first(hx, lx), st}}, h, l, ps, w, st),
+    xn, xw, +a => ax => +ex =>
+      Vw.two.u32(y, Nt.Number.u32{U32{a}}, w, q, v => Re.Is(Pc.Pl.n(p), v, hy, ly) -> {Nt.Op.calc(Nt.Op.prim{q}, Nt.Wd.u32{a}, v) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, code, Con{Fg.El.w{hy, ly}, Con{first(hx, lx), st}}, h, l, ps, w, st),
+        two, yn(a), yw(a), +b => by => ey =>
+          qx = halves(Pc.Pl.n(p), a, hx, lx, ax)
+          qy = halves(Pc.Pl.n(p), b, hy, ly, by)
+          Go.of(p, code, Con{Fg.El.w{hy, ly}, Con{first(hx, lx), st}}, h, l, ps, st, result(a, b), w, (%calc(a, b) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; ey),
+            Go.one(i => j => Go.Good(p, code, Con{Fg.El.w{hy, ly}, Con{first(i, j), st}}, h, l, ps, result(a, b), st), hx, lx, 2192, U32{a}, qx,
+              Go.one(i => j => Go.Good(p, code, Con{Fg.El.w{i, j}, Con{first(2192, U32{a}), st}}, h, l, ps, result(a, b), st), hy, ly, 2192, U32{b}, qy, run(a, b)))),
+        ex)(ry, ex), e)(rx, e)
 
-def u32_add(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_add{}}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_add{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st):
-  Vw.one.u32(x, y, w, Nt.Prim.u32_add{}, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_add{}}, v, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_add{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st),
-    c => b => {==}, c => d => b => {==},
-    +x0 => +rx => +e => u32_add.y(y, x0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f), e)(rx, e)
-
-def u32_sub.of(+x0: Word(32n), +y0: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{y0}, hy, ly), +e: {Some{Nt.Wd.u32{Bt.bits(U32.sub(U32{x0}, U32{y0}))}} == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_sub{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st):
-  (+ox, +qx) = rx
-  (+oy, +qy) = ry
-  Go.of(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_sub{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, st, Nt.Wd.u32{Bt.bits(U32.sub(U32{x0}, U32{y0}))}, w, e,
-    Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_sub{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{y}, st}}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.sub(U32{x0}, U32{y0}))}, st), hx, lx, 2192, U32{x0}, qx,
-      Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_sub{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{x, y}, Con{Fg.El.u{U32{x0}}, st}}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.sub(U32{x0}, U32{y0}))}, st), hy, ly, 2192, U32{y0}, qy,
-        (({==}, Unit{}), Pu.u32_sub(p, ps, U32{x0}, U32{y0}, st, h, l, r)))))
-
-def u32_sub.y(y: Nt.Wd, +s: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{s}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_sub{}}, Nt.Wd.u32{s}, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_sub{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st):
-  Vw.two.u32(y, Nt.Number.u32{U32{s}}, w, Nt.Prim.u32_sub{}, v => @+ry: Re.Is(Pc.Pl.n(p), v, hy, ly) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_sub{}}, Nt.Wd.u32{s}, v) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_sub{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st),
-    {==}, c => {==}, c => d => {==},
-    +x0 => +ry => +e => u32_sub.of(s, x0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f), e)(ry, e)
-
-def u32_sub(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_sub{}}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_sub{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st):
-  Vw.one.u32(x, y, w, Nt.Prim.u32_sub{}, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_sub{}}, v, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_sub{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st),
-    c => b => {==}, c => d => b => {==},
-    +x0 => +rx => +e => u32_sub.y(y, x0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f), e)(rx, e)
-
-def u32_mul.of(+x0: Word(32n), +y0: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{y0}, hy, ly), +e: {Some{Nt.Wd.u32{Bt.bits(U32.mul(U32{x0}, U32{y0}))}} == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mul{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st):
-  (+ox, +qx) = rx
-  (+oy, +qy) = ry
-  Go.of(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mul{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, st, Nt.Wd.u32{Bt.bits(U32.mul(U32{x0}, U32{y0}))}, w, e,
-    Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mul{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{y}, st}}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.mul(U32{x0}, U32{y0}))}, st), hx, lx, 2192, U32{x0}, qx,
-      Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mul{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{x, y}, Con{Fg.El.u{U32{x0}}, st}}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.mul(U32{x0}, U32{y0}))}, st), hy, ly, 2192, U32{y0}, qy,
-        (({==}, Unit{}), Pu.u32_mul(p, ps, U32{x0}, U32{y0}, st, h, l, r)))))
-
-def u32_mul.y(y: Nt.Wd, +s: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{s}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_mul{}}, Nt.Wd.u32{s}, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mul{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st):
-  Vw.two.u32(y, Nt.Number.u32{U32{s}}, w, Nt.Prim.u32_mul{}, v => @+ry: Re.Is(Pc.Pl.n(p), v, hy, ly) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_mul{}}, Nt.Wd.u32{s}, v) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mul{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st),
-    {==}, c => {==}, c => d => {==},
-    +x0 => +ry => +e => u32_mul.of(s, x0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f), e)(ry, e)
-
-def u32_mul(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_mul{}}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mul{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st):
-  Vw.one.u32(x, y, w, Nt.Prim.u32_mul{}, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_mul{}}, v, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_mul{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.u{lx}, st}}, h, l, ps, w, st),
-    c => b => {==}, c => d => b => {==},
-    +x0 => +rx => +e => u32_mul.y(y, x0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f), e)(rx, e)
-
-def u32_and.of(+x0: Word(32n), +y0: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{y0}, hy, ly), +e: {Some{Nt.Wd.u32{Bt.bits(U32.and(U32{x0}, U32{y0}))}} == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_and{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st):
-  (+ox, +qx) = rx
-  (+oy, +qy) = ry
-  Go.of(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_and{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, Nt.Wd.u32{Bt.bits(U32.and(U32{x0}, U32{y0}))}, w, e,
-    Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_and{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{x, y}, st}}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.and(U32{x0}, U32{y0}))}, st), hx, lx, 2192, U32{x0}, qx,
-      Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_and{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{x, y}, Con{Fg.El.w{2192, U32{x0}}, st}}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.and(U32{x0}, U32{y0}))}, st), hy, ly, 2192, U32{y0}, qy,
-        (({==}, Unit{}), Pu.u32_and(p, ps, U32{x0}, U32{y0}, st, h, l, r)))))
-
-def u32_and.y(y: Nt.Wd, +s: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{s}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_and{}}, Nt.Wd.u32{s}, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_and{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st):
-  Vw.two.u32(y, Nt.Number.u32{U32{s}}, w, Nt.Prim.u32_and{}, v => @+ry: Re.Is(Pc.Pl.n(p), v, hy, ly) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_and{}}, Nt.Wd.u32{s}, v) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_and{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st),
-    {==}, c => {==}, c => d => {==},
-    +x0 => +ry => +e => u32_and.of(s, x0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f), e)(ry, e)
-
-def u32_and(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_and{}}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_and{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st):
-  Vw.one.u32(x, y, w, Nt.Prim.u32_and{}, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_and{}}, v, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_and{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st),
-    c => b => {==}, c => d => b => {==},
-    +x0 => +rx => +e => u32_and.y(y, x0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f), e)(rx, e)
-
-def u32_or.of(+x0: Word(32n), +y0: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{y0}, hy, ly), +e: {Some{Nt.Wd.u32{Bt.bits(U32.or(U32{x0}, U32{y0}))}} == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_or{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st):
-  (+ox, +qx) = rx
-  (+oy, +qy) = ry
-  Go.of(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_or{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, Nt.Wd.u32{Bt.bits(U32.or(U32{x0}, U32{y0}))}, w, e,
-    Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_or{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{x, y}, st}}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.or(U32{x0}, U32{y0}))}, st), hx, lx, 2192, U32{x0}, qx,
-      Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_or{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{x, y}, Con{Fg.El.w{2192, U32{x0}}, st}}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.or(U32{x0}, U32{y0}))}, st), hy, ly, 2192, U32{y0}, qy,
-        (({==}, Unit{}), Pu.u32_or(p, ps, U32{x0}, U32{y0}, st, h, l, r)))))
-
-def u32_or.y(y: Nt.Wd, +s: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{s}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_or{}}, Nt.Wd.u32{s}, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_or{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st):
-  Vw.two.u32(y, Nt.Number.u32{U32{s}}, w, Nt.Prim.u32_or{}, v => @+ry: Re.Is(Pc.Pl.n(p), v, hy, ly) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_or{}}, Nt.Wd.u32{s}, v) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_or{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st),
-    {==}, c => {==}, c => d => {==},
-    +x0 => +ry => +e => u32_or.of(s, x0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f), e)(ry, e)
-
-def u32_or(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_or{}}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_or{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st):
-  Vw.one.u32(x, y, w, Nt.Prim.u32_or{}, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_or{}}, v, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_or{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st),
-    c => b => {==}, c => d => b => {==},
-    +x0 => +rx => +e => u32_or.y(y, x0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f), e)(rx, e)
-
-def u32_xor.of(+x0: Word(32n), +y0: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{y0}, hy, ly), +e: {Some{Nt.Wd.u32{Bt.bits(U32.xor(U32{x0}, U32{y0}))}} == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_xor{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st):
-  (+ox, +qx) = rx
-  (+oy, +qy) = ry
-  Go.of(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_xor{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, st, Nt.Wd.u32{Bt.bits(U32.xor(U32{x0}, U32{y0}))}, w, e,
-    Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_xor{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{x, y}, st}}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.xor(U32{x0}, U32{y0}))}, st), hx, lx, 2192, U32{x0}, qx,
-      Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_xor{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{x, y}, Con{Fg.El.w{2192, U32{x0}}, st}}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.xor(U32{x0}, U32{y0}))}, st), hy, ly, 2192, U32{y0}, qy,
-        (({==}, Unit{}), Pu.u32_xor(p, ps, U32{x0}, U32{y0}, st, h, l, r)))))
-
-def u32_xor.y(y: Nt.Wd, +s: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{s}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_xor{}}, Nt.Wd.u32{s}, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_xor{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st):
-  Vw.two.u32(y, Nt.Number.u32{U32{s}}, w, Nt.Prim.u32_xor{}, v => @+ry: Re.Is(Pc.Pl.n(p), v, hy, ly) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_xor{}}, Nt.Wd.u32{s}, v) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_xor{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st),
-    {==}, c => {==}, c => d => {==},
-    +x0 => +ry => +e => u32_xor.of(s, x0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f), e)(ry, e)
-
-def u32_xor(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_xor{}}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_xor{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st):
-  Vw.one.u32(x, y, w, Nt.Prim.u32_xor{}, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_xor{}}, v, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_xor{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, w, st),
-    c => b => {==}, c => d => b => {==},
-    +x0 => +rx => +e => u32_xor.y(y, x0, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f), e)(rx, e)
-
-def u32_not.of(+y: Nt.Wd, +x0: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +e: {Some{Nt.Wd.u32{Bt.bits(U32.not(U32{x0}))}} == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_not{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
-  (+ox, +qx) = rx
-  Go.of(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_not{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, Nt.Wd.u32{Bt.bits(U32.not(U32{x0}))}, w, e,
-    Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_not{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{x, y}, st}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.not(U32{x0}))}, st), hx, lx, 2192, U32{x0}, qx,
-        (({==}, Unit{}), Pu.u32_not(p, ps, U32{x0}, st, h, l, r))))
-
-def u32_not(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_not{}}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_not{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
-  Vw.one.u32(x, y, w, Nt.Prim.u32_not{}, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_not{}}, v, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_not{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st),
-    c => b => {==}, c => d => b => {==},
-    +x0 => +rx => +e => u32_not.of(y, x0, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f), e)(rx, e)
-
-def u32_inc.of(+y: Nt.Wd, +x0: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +e: {Some{Nt.Wd.u32{Bt.bits(U32.inc(U32{x0}))}} == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_inc{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
-  (+ox, +qx) = rx
-  Go.of(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_inc{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, Nt.Wd.u32{Bt.bits(U32.inc(U32{x0}))}, w, e,
-    Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_inc{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{x, y}, st}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.inc(U32{x0}))}, st), hx, lx, 2192, U32{x0}, qx,
-        (({==}, Unit{}), Pu.u32_inc(p, ps, U32{x0}, st, h, l, r))))
-
-def u32_inc(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_inc{}}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_inc{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
-  Vw.one.u32(x, y, w, Nt.Prim.u32_inc{}, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_inc{}}, v, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_inc{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st),
-    c => b => {==}, c => d => b => {==},
-    +x0 => +rx => +e => u32_inc.of(y, x0, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f), e)(rx, e)
-
-def u32_shl.of(+y: Nt.Wd, +x0: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +e: {Some{Nt.Wd.u32{Bt.bits(U32.shl(U32{x0}))}} == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_shl{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
-  (+ox, +qx) = rx
-  Go.of(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_shl{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, Nt.Wd.u32{Bt.bits(U32.shl(U32{x0}))}, w, e,
-    Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_shl{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{x, y}, st}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.shl(U32{x0}))}, st), hx, lx, 2192, U32{x0}, qx,
-        (({==}, Unit{}), Pu.u32_shl(p, ps, U32{x0}, st, h, l, r))))
-
-def u32_shl(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_shl{}}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_shl{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
-  Vw.one.u32(x, y, w, Nt.Prim.u32_shl{}, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_shl{}}, v, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_shl{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st),
-    c => b => {==}, c => d => b => {==},
-    +x0 => +rx => +e => u32_shl.of(y, x0, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f), e)(rx, e)
-
-def u32_shr.of(+y: Nt.Wd, +x0: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +e: {Some{Nt.Wd.u32{Bt.bits(U32.shr(U32{x0}))}} == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_shr{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
-  (+ox, +qx) = rx
-  Go.of(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_shr{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, Nt.Wd.u32{Bt.bits(U32.shr(U32{x0}))}, w, e,
-    Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_shr{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{x, y}, st}, h, l, ps, Nt.Wd.u32{Bt.bits(U32.shr(U32{x0}))}, st), hx, lx, 2192, U32{x0}, qx,
-        (({==}, Unit{}), Pu.u32_shr(p, ps, U32{x0}, st, h, l, r))))
-
-def u32_shr(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_shr{}}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_shr{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
-  Vw.one.u32(x, y, w, Nt.Prim.u32_shr{}, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> @+e: {Nt.Op.calc(Nt.Op.prim{Nt.Prim.u32_shr{}}, v, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_shr{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st),
-    c => b => {==}, c => d => b => {==},
-    +x0 => +rx => +e => u32_shr.of(y, x0, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f), e)(rx, e)
+def unary(+q: Nt.Prim, +x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd,
+  rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.prim{q}, x, y) == Some{w} : Maybe<&2, Nt.Wd>},
+  result: Word(32n) -> Nt.Wd,
+  xn: @+n: Nat -> @+b: Nt.Number -> {Nt.Prim.run(q, Nt.Number.nat{n}, b) == None{} : Maybe<&2, Nt.Number>},
+  xw: @+n: Nat -> @+v: Word(n) -> @+b: Nt.Number -> {Nt.Prim.run(q, Nt.Number.word{n, v}, b) == None{} : Maybe<&2, Nt.Number>},
+  calc: @+a: Word(32n) -> {Nt.Op.calc(Nt.Op.prim{q}, Nt.Wd.u32{a}, y) == Some{result(a)} : Maybe<&2, Nt.Wd>},
+  run: @+a: Word(32n) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{q}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, U32{a}}, st}, h, l, ps, result(a), st)) ->
+  Go.Good(p, Em.Op.fin(Nt.Op.prim{q}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
+  +code = Em.Op.fin(Nt.Op.prim{q}, Pc.Pl.t(p), ps)
+  Vw.one.u32(x, y, w, q, v => Re.Is(Pc.Pl.n(p), v, hx, lx) -> {Nt.Op.calc(Nt.Op.prim{q}, v, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Go.Good(p, code, Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st),
+    xn, xw, +a => ax => ex =>
+      qx = halves(Pc.Pl.n(p), a, hx, lx, ax)
+      Go.of(p, code, Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, result(a), w, (%calc(a) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; ex),
+        Go.one(i => j => Go.Good(p, code, Con{Fg.El.w{i, j}, st}, h, l, ps, result(a), st), hx, lx, 2192, U32{a}, qx, run(a))),
+    e)(rx, e)
 
 def u32_shln.of(+x0: Word(32n), +c: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), Nt.Wd.nat{c}, hy, ly), +e: {Some{Nt.Number.wd(Nt.Number.u32{U32.shln(U32{x0}, c)})} == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_shln{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{0, lx}, st}}, h, l, ps, w, st):
   (+ox, +qx) = rx

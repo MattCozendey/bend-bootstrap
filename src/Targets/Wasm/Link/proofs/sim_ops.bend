@@ -87,31 +87,6 @@ def bit.mid(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(
 # All operations
 # --------------
 
-# what mid leaves of the word x
-def Prim.Mid(q: Nt.Prim, hx: U32, lx: U32) -> Fg.El:
-  match q:
-    case Nt.Prim.nat_mul{}: Fg.El.w{0, lx}
-    case Nt.Prim.nat_div{}: Fg.El.w{0, lx}
-    case Nt.Prim.nat_mod{}: Fg.El.w{0, lx}
-    case Nt.Prim.u32_div{}: Fg.El.w{0, lx}
-    case Nt.Prim.u32_mod{}: Fg.El.w{0, lx}
-    case Nt.Prim.u32_shln{}: Fg.El.w{0, lx}
-    case Nt.Prim.u32_shrn{}: Fg.El.w{0, lx}
-    case Nt.Prim.u32_add{}: Fg.El.u{lx}
-    case Nt.Prim.u32_sub{}: Fg.El.u{lx}
-    case Nt.Prim.u32_mul{}: Fg.El.u{lx}
-    case _: Fg.El.w{hx, lx}
-
-def Mid(o: Nt.Op, x: Nt.Wd, hx: U32, lx: U32) -> Fg.El:
-  match o:
-    case Nt.Op.prim{q}: Prim.Mid(q, hx, lx)
-    case Nt.Op.cons{}: Fg.El.w{0, Bool.to_u32(Wo.Bit(x))}
-    case Nt.Op.snoc{}: Fg.El.w{0, Bool.to_u32(Wo.Bit(x))}
-    case Nt.Op.build{}: Fg.El.w{U32.shln(lx, 7n), 0}
-    case Nt.Op.move{}: Fg.El.w{hx, 0}
-    case Nt.Op.size{}: Fg.El.w{0, U32.shrn(hx, 13n)}
-    case _: Fg.El.w{hx, lx}
-
 type MidK is Data:
   MidK.low{}
   MidK.wrap{}
@@ -143,6 +118,20 @@ def MidK.el(k: MidK, hx: U32, lx: U32) -> Fg.El:
     case MidK.wrap{}: Fg.El.u{lx}
     case MidK.none{}: Fg.El.w{hx, lx}
 
+# what mid leaves of the word x
+def Prim.Mid(q: Nt.Prim, hx: U32, lx: U32) -> Fg.El:
+  MidK.el(Prim.mid.k(q), hx, lx)
+
+def Mid(o: Nt.Op, x: Nt.Wd, hx: U32, lx: U32) -> Fg.El:
+  match o:
+    case Nt.Op.prim{q}: Prim.Mid(q, hx, lx)
+    case Nt.Op.cons{}: Fg.El.w{0, Bool.to_u32(Wo.Bit(x))}
+    case Nt.Op.snoc{}: Fg.El.w{0, Bool.to_u32(Wo.Bit(x))}
+    case Nt.Op.build{}: Fg.El.w{U32.shln(lx, 7n), 0}
+    case Nt.Op.move{}: Fg.El.w{hx, 0}
+    case Nt.Op.size{}: Fg.El.w{0, U32.shrn(hx, 13n)}
+    case _: Fg.El.w{hx, lx}
+
 def midk.run(k: MidK, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Pc.Runs(p, MidK.code(k, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{MidK.el(k, hx, lx), st}):
   match k:
     case MidK.low{}: Pn.low.mid(p, ps, hx, lx, st, h, l, r)
@@ -150,14 +139,12 @@ def midk.run(k: MidK, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els()
     case MidK.none{}: Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
 
 def prim.mid(q: Nt.Prim, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Pc.Runs(p, Em.Prim.mid(q, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Prim.Mid(q, hx, lx), st}):
-  Nv.prim.at.f(99n, Pair(Pc.Is(), Fg.El), q,
-    z => (Em.Prim.mid(z, ps), Prim.Mid(z, hx, lx)),
-    z => (MidK.code(Prim.mid.k(z), ps), MidK.el(Prim.mid.k(z), hx, lx)),
-    _ => pr => Pc.Runs(p, Pair.fst(Pc.Is(), Fg.El, pr), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Pair.snd(Pc.Is(), Fg.El, pr), st}),
+  Nv.prim.at.f(99n, Pc.Is(), q, z => Em.Prim.mid(z, ps), z => MidK.code(Prim.mid.k(z), ps),
+    z => xs => Pc.Runs(p, xs, Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Prim.Mid(z, hx, lx), st}),
     +z => midk.run(Prim.mid.k(z), p, ps, hx, lx, st, h, l, r), {==}, Unit{})
 
 type OpMidK is Data:
-  OpMidK.prim{}
+  OpMidK.prim{q: Nt.Prim}
   OpMidK.cons{}
   OpMidK.snoc{}
   OpMidK.build{}
@@ -167,7 +154,7 @@ type OpMidK is Data:
 
 def Op.mid.k(o: Nt.Op) -> OpMidK:
   match o:
-    case Nt.Op.prim{_}: OpMidK.prim{}
+    case Nt.Op.prim{q}: OpMidK.prim{q}
     case Nt.Op.cons{}: OpMidK.cons{}
     case Nt.Op.snoc{}: OpMidK.snoc{}
     case Nt.Op.build{}: OpMidK.build{}
@@ -175,40 +162,48 @@ def Op.mid.k(o: Nt.Op) -> OpMidK:
     case Nt.Op.size{}: OpMidK.size{}
     case _: OpMidK.none{}
 
-def OpMidK.eq(a: OpMidK, b: OpMidK) -> Bool:
-  match a b:
-    case OpMidK.prim{} OpMidK.prim{}: True{}
-    case OpMidK.cons{} OpMidK.cons{}: True{}
-    case OpMidK.snoc{} OpMidK.snoc{}: True{}
-    case OpMidK.build{} OpMidK.build{}: True{}
-    case OpMidK.move{} OpMidK.move{}: True{}
-    case OpMidK.size{} OpMidK.size{}: True{}
-    case OpMidK.none{} OpMidK.none{}: True{}
-    case _ _: False{}
+# Only the six nonempty prefixes need an instruction-specific proof.
+type Prefix is Data:
+  Prefix{p: Pc.Pl, ps: Pc.Is(), x: Nt.Wd, y: Nt.Wd, hx: U32, lx: U32, st: Pc.Els(), h: U32, l: U32, w: Nt.Wd}
 
-def OpMidK.pr(k: OpMidK, +o: Nt.Op, +ps: Pc.Is(), +x: Nt.Wd, +hx: U32, +lx: U32) -> Pair(Pc.Is(), Fg.El):
-  match k:
-    case OpMidK.none{}: (ps, Fg.El.w{hx, lx})
-    case _: (Em.Op.mid(o, ps), Mid(o, x, hx, lx))
+def Prefix.Need(z: Prefix, +o: Nt.Op) -> Type:
+  match z:
+    case Prefix{+p, +ps, +x, y, +hx, +lx, +st, h, l, w}:
+      Us.Knows(Em.Op.mid(o, Nil{}), Pc.Pl.n(p)) -> {Nt.Op.run(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>} ->
+      Pc.Runs(p, Em.Op.mid(o, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Mid(o, x, hx, lx), st})
 
-def mid.by(k: OpMidK, +o: Nt.Op, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), g: Us.Knows(Em.Op.mid(o, Nil{}), Pc.Pl.n(p)), +e: {Nt.Op.run(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>},
-  ek: {Op.mid.k(o) == k : OpMidK}) -> Pc.Runs(p, Pair.fst(Pc.Is(), Fg.El, OpMidK.pr(k, o, ps, x, hx, lx)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Pair.snd(Pc.Is(), Fg.El, OpMidK.pr(k, o, ps, x, hx, lx)), st}):
+def Prefix.Id(z: Prefix, o: Nt.Op) -> Type:
+  match z:
+    case Prefix{+p, +ps, +x, y, +hx, +lx, +st, h, l, w}:
+      Us.Knows(Nil{}, Pc.Pl.n(p)) -> {Nt.Op.run(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>} ->
+      Pc.Runs(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Fg.El.w{hx, lx}, st})
+
+def OpMidK.Need(k: OpMidK, z: Prefix, o: Nt.Op) -> Type:
   match k:
-    case OpMidK.none{}: Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
-    case OpMidK.prim{}: Nv.op.at(9n, o, z => OpMidK.eq(OpMidK.prim{}, Op.mid.k(z)), z => Pc.Runs(p, Em.Op.mid(z, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Mid(z, x, hx, lx), st}), Equal.cong(OpMidK, Bool, k0 => OpMidK.eq(OpMidK.prim{}, k0), Op.mid.k(o), OpMidK.prim{}, ek), {==}, +q => _ => prim.mid(q, p, ps, hx, lx, st, h, l, r))
-    case OpMidK.cons{}: Nv.op.at(2n, o, z => OpMidK.eq(OpMidK.cons{}, Op.mid.k(z)), z => Us.Knows(Em.Op.mid(z, Nil{}), Pc.Pl.n(p)) -> {Nt.Op.run(z, x, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Pc.Runs(p, Em.Op.mid(z, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Mid(z, x, hx, lx), st}), Equal.cong(OpMidK, Bool, k0 => OpMidK.eq(OpMidK.cons{}, k0), Op.mid.k(o), OpMidK.cons{}, ek), {==}, _ => g0 => e0 => bit.mid(p, ps, x, hx, lx, st, h, l, r, m, rx, K.p2.fst(Nu.Used(Pc.Pl.n(p), Nt.Name.bool(True{})), Unit, g0), cons.bit(y, x, w, K.p2.fst({Nt.Op.calc(Nt.Op.cons{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, Go.calc(Nt.Op.cons{}, x, y, w, e0)))))(g, e)
-    case OpMidK.snoc{}: Nv.op.at(3n, o, z => OpMidK.eq(OpMidK.snoc{}, Op.mid.k(z)), z => Us.Knows(Em.Op.mid(z, Nil{}), Pc.Pl.n(p)) -> {Nt.Op.run(z, x, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Pc.Runs(p, Em.Op.mid(z, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Mid(z, x, hx, lx), st}), Equal.cong(OpMidK, Bool, k0 => OpMidK.eq(OpMidK.snoc{}, k0), Op.mid.k(o), OpMidK.snoc{}, ek), {==}, _ => g0 => e0 => bit.mid(p, ps, x, hx, lx, st, h, l, r, m, rx, K.p2.fst(Nu.Used(Pc.Pl.n(p), Nt.Name.bool(True{})), Unit, g0), snoc.bit(y, x, w, K.p2.fst({Nt.Op.calc(Nt.Op.snoc{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, Go.calc(Nt.Op.snoc{}, x, y, w, e0)))))(g, e)
-    case OpMidK.build{}: Nv.op.at(6n, o, z => OpMidK.eq(OpMidK.build{}, Op.mid.k(z)), z => Pc.Runs(p, Em.Op.mid(z, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Mid(z, x, hx, lx), st}), Equal.cong(OpMidK, Bool, k0 => OpMidK.eq(OpMidK.build{}, k0), Op.mid.k(o), OpMidK.build{}, ek), {==}, _ => Tw.build.mid(p, ps, hx, lx, st, h, l, r))
-    case OpMidK.move{}: Nv.op.at(10n, o, z => OpMidK.eq(OpMidK.move{}, Op.mid.k(z)), z => Pc.Runs(p, Em.Op.mid(z, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Mid(z, x, hx, lx), st}), Equal.cong(OpMidK, Bool, k0 => OpMidK.eq(OpMidK.move{}, k0), Op.mid.k(o), OpMidK.move{}, ek), {==}, _ => Tw.move.mid(p, ps, hx, lx, st, h, l, r))
-    case OpMidK.size{}: Nv.op.at(13n, o, z => OpMidK.eq(OpMidK.size{}, Op.mid.k(z)), z => Pc.Runs(p, Em.Op.mid(z, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Mid(z, x, hx, lx), st}), Equal.cong(OpMidK, Bool, k0 => OpMidK.eq(OpMidK.size{}, k0), Op.mid.k(o), OpMidK.size{}, ek), {==}, _ => Tw.size.mid(p, ps, hx, lx, st, h, l, r))
+    case OpMidK.none{}: Prefix.Id(z, o)
+    case OpMidK.prim{q}: Prefix.Need(z, Nt.Op.prim{q})
+    case OpMidK.cons{}: Prefix.Need(z, Nt.Op.cons{})
+    case OpMidK.snoc{}: Prefix.Need(z, Nt.Op.snoc{})
+    case OpMidK.build{}: Prefix.Need(z, Nt.Op.build{})
+    case OpMidK.move{}: Prefix.Need(z, Nt.Op.move{})
+    case OpMidK.size{}: Prefix.Need(z, Nt.Op.size{})
+
+def mid.by(k: OpMidK, -o: Nt.Op, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx)) ->
+  OpMidK.Need(k, Prefix{p, ps, x, y, hx, lx, st, h, l, w}, o):
+  match k:
+    case OpMidK.none{}: _ => _ => Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case OpMidK.prim{q}: _ => _ => prim.mid(q, p, ps, hx, lx, st, h, l, r)
+    case OpMidK.cons{}: g => e => bit.mid(p, ps, x, hx, lx, st, h, l, r, m, rx, K.p2.fst(Nu.Used(Pc.Pl.n(p), Nt.Name.bool(True{})), Unit, g), cons.bit(y, x, w, K.p2.fst({Nt.Op.calc(Nt.Op.cons{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, Go.calc(Nt.Op.cons{}, x, y, w, e))))
+    case OpMidK.snoc{}: g => e => bit.mid(p, ps, x, hx, lx, st, h, l, r, m, rx, K.p2.fst(Nu.Used(Pc.Pl.n(p), Nt.Name.bool(True{})), Unit, g), snoc.bit(y, x, w, K.p2.fst({Nt.Op.calc(Nt.Op.snoc{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, Go.calc(Nt.Op.snoc{}, x, y, w, e))))
+    case OpMidK.build{}: _ => _ => Tw.build.mid(p, ps, hx, lx, st, h, l, r)
+    case OpMidK.move{}: _ => _ => Tw.move.mid(p, ps, hx, lx, st, h, l, r)
+    case OpMidK.size{}: _ => _ => Tw.size.mid(p, ps, hx, lx, st, h, l, r)
 
 def mid(o: Nt.Op, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), g: Us.Knows(Em.Op.mid(o, Nil{}), Pc.Pl.n(p)),
   +e: {Nt.Op.run(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> Pc.Runs(p, Em.Op.mid(o, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Mid(o, x, hx, lx), st}):
-  Nv.op.at.f(99n, Pair(Pc.Is(), Fg.El), o,
-    z => (Em.Op.mid(z, ps), Mid(z, x, hx, lx)),
-    z => OpMidK.pr(Op.mid.k(z), z, ps, x, hx, lx),
-    z => pr => Us.Knows(Em.Op.mid(z, Nil{}), Pc.Pl.n(p)) -> {Nt.Op.run(z, x, y) == Some{w} : Maybe<&2, Nt.Wd>} -> Pc.Runs(p, Pair.fst(Pc.Is(), Fg.El, pr), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Pair.snd(Pc.Is(), Fg.El, pr), st}),
-    +z => g0 => e0 => mid.by(Op.mid.k(z), z, p, ps, x, y, hx, lx, st, h, l, w, r, m, rx, g0, e0, {==}), {==}, Unit{})(g, e)
+  +z = {Prefix{p, ps, x, y, hx, lx, st, h, l, w} : Prefix}
+  Nv.op.at.f(99n, Type, o, u => Prefix.Need(z, u), u => OpMidK.Need(Op.mid.k(u), z, u),
+    _ => T => T, +u => mid.by(Op.mid.k(u), u, p, ps, x, y, hx, lx, st, h, l, w, r, m, rx), {==}, Unit{})(g, e)
 
 def prim.fin(q: Nt.Prim, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Se.Second(Em.Op.is_two(Nt.Op.prim{q}), Pc.Pl.n(p), y, hy, ly),
   +e: {Nt.Op.calc(Nt.Op.prim{q}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{q}, Pc.Pl.t(p), ps), Se.Opnds(Em.Op.is_two(Nt.Op.prim{q}), hy, ly, Mid(Nt.Op.prim{q}, x, hx, lx), st), h, l, ps, w, st):
@@ -220,20 +215,56 @@ def prim.fin(q: Nt.Prim, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32
     case Nt.Prim.nat_mod{}: Od.nat_mod(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
     case Nt.Prim.u32_div{}: Od.u32_div(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
     case Nt.Prim.u32_mod{}: Od.u32_mod(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-    case Nt.Prim.u32_add{}: Ou.u32_add(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-    case Nt.Prim.u32_sub{}: Ou.u32_sub(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-    case Nt.Prim.u32_mul{}: Ou.u32_mul(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-    case Nt.Prim.u32_and{}: Ou.u32_and(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-    case Nt.Prim.u32_or{}: Ou.u32_or(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
-    case Nt.Prim.u32_xor{}: Ou.u32_xor(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
+    case Nt.Prim.u32_add{}:
+      Ou.binary(Nt.Prim.u32_add{}, x, y, p, ps, hx, lx, hy, ly, st, h, l, w, rx, ry, e,
+        _ => j => Fg.El.u{j}, a => b => Nt.Wd.u32{On.bits(U32.add(U32{a}, U32{b}))},
+        _ => _ => {==}, _ => _ => _ => {==}, {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==},
+        +a => +b => (({==}, Unit{}), Pu.u32_add(p, ps, U32{a}, U32{b}, st, h, l, r)))
+    case Nt.Prim.u32_sub{}:
+      Ou.binary(Nt.Prim.u32_sub{}, x, y, p, ps, hx, lx, hy, ly, st, h, l, w, rx, ry, e,
+        _ => j => Fg.El.u{j}, a => b => Nt.Wd.u32{On.bits(U32.sub(U32{a}, U32{b}))},
+        _ => _ => {==}, _ => _ => _ => {==}, {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==},
+        +a => +b => (({==}, Unit{}), Pu.u32_sub(p, ps, U32{a}, U32{b}, st, h, l, r)))
+    case Nt.Prim.u32_mul{}:
+      Ou.binary(Nt.Prim.u32_mul{}, x, y, p, ps, hx, lx, hy, ly, st, h, l, w, rx, ry, e,
+        _ => j => Fg.El.u{j}, a => b => Nt.Wd.u32{On.bits(U32.mul(U32{a}, U32{b}))},
+        _ => _ => {==}, _ => _ => _ => {==}, {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==},
+        +a => +b => (({==}, Unit{}), Pu.u32_mul(p, ps, U32{a}, U32{b}, st, h, l, r)))
+    case Nt.Prim.u32_and{}:
+      Ou.binary(Nt.Prim.u32_and{}, x, y, p, ps, hx, lx, hy, ly, st, h, l, w, rx, ry, e,
+        i => j => Fg.El.w{i, j}, a => b => Nt.Wd.u32{On.bits(U32.and(U32{a}, U32{b}))},
+        _ => _ => {==}, _ => _ => _ => {==}, {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==},
+        +a => +b => (({==}, Unit{}), Pu.u32_and(p, ps, U32{a}, U32{b}, st, h, l, r)))
+    case Nt.Prim.u32_or{}:
+      Ou.binary(Nt.Prim.u32_or{}, x, y, p, ps, hx, lx, hy, ly, st, h, l, w, rx, ry, e,
+        i => j => Fg.El.w{i, j}, a => b => Nt.Wd.u32{On.bits(U32.or(U32{a}, U32{b}))},
+        _ => _ => {==}, _ => _ => _ => {==}, {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==},
+        +a => +b => (({==}, Unit{}), Pu.u32_or(p, ps, U32{a}, U32{b}, st, h, l, r)))
+    case Nt.Prim.u32_xor{}:
+      Ou.binary(Nt.Prim.u32_xor{}, x, y, p, ps, hx, lx, hy, ly, st, h, l, w, rx, ry, e,
+        i => j => Fg.El.w{i, j}, a => b => Nt.Wd.u32{On.bits(U32.xor(U32{a}, U32{b}))},
+        _ => _ => {==}, _ => _ => _ => {==}, {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==},
+        +a => +b => (({==}, Unit{}), Pu.u32_xor(p, ps, U32{a}, U32{b}, st, h, l, r)))
     case Nt.Prim.u32_shln{}: Ou.u32_shln(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
     case Nt.Prim.u32_shrn{}: Ou.u32_shrn(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
     case Nt.Prim.nat_double{}: On.nat_double(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
     case Nt.Prim.nat_pred{}: On.nat_pred(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
-    case Nt.Prim.u32_not{}: Ou.u32_not(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
-    case Nt.Prim.u32_inc{}: Ou.u32_inc(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
-    case Nt.Prim.u32_shl{}: Ou.u32_shl(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
-    case Nt.Prim.u32_shr{}: Ou.u32_shr(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
+    case Nt.Prim.u32_not{}:
+      Ou.unary(Nt.Prim.u32_not{}, x, y, p, ps, hx, lx, st, h, l, w, rx, e,
+        a => Nt.Wd.u32{On.bits(U32.not(U32{a}))}, _ => _ => {==}, _ => _ => _ => {==}, _ => {==},
+        +a => (({==}, Unit{}), Pu.u32_not(p, ps, U32{a}, st, h, l, r)))
+    case Nt.Prim.u32_inc{}:
+      Ou.unary(Nt.Prim.u32_inc{}, x, y, p, ps, hx, lx, st, h, l, w, rx, e,
+        a => Nt.Wd.u32{On.bits(U32.inc(U32{a}))}, _ => _ => {==}, _ => _ => _ => {==}, _ => {==},
+        +a => (({==}, Unit{}), Pu.u32_inc(p, ps, U32{a}, st, h, l, r)))
+    case Nt.Prim.u32_shl{}:
+      Ou.unary(Nt.Prim.u32_shl{}, x, y, p, ps, hx, lx, st, h, l, w, rx, e,
+        a => Nt.Wd.u32{On.bits(U32.shl(U32{a}))}, _ => _ => {==}, _ => _ => _ => {==}, _ => {==},
+        +a => (({==}, Unit{}), Pu.u32_shl(p, ps, U32{a}, st, h, l, r)))
+    case Nt.Prim.u32_shr{}:
+      Ou.unary(Nt.Prim.u32_shr{}, x, y, p, ps, hx, lx, st, h, l, w, rx, e,
+        a => Nt.Wd.u32{On.bits(U32.shr(U32{a}))}, _ => _ => {==}, _ => _ => _ => {==}, _ => {==},
+        +a => (({==}, Unit{}), Pu.u32_shr(p, ps, U32{a}, st, h, l, r)))
     case Nt.Prim.u32_to_nat{}: Ou.u32_to_nat(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
     case Nt.Prim.u32_count{+c0}: Ou.u32_count(x, c0, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
     case Nt.Prim.u32_from_nat{}: Ou.u32_from_nat(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
