@@ -7,13 +7,8 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../Model/shared/decode.bend as Dc
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/Code/impl.bend as Cd
-import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Flow/impl.bend as Fl
-import ../../../Compiler/Face/impl.bend as Fc
 import ../../../Compiler/Drive/impl.bend as Dr
-import ../../../Compiler/Select/impl.bend as Sl
 import ../../../Compiler/Runtime/impl.bend as Rt
 import ../Object/impl.bend as Ob
 import ../Link/impl.bend as Lk
@@ -21,48 +16,16 @@ import ../Link/numbers.bend as Nu
 import ../../../Compiler/Build/impl.bend as Bd
 import ./impl.bend as Bui
 import ../../shared/walk.bend as Wk
+import ../../shared/log.bend as Logs
 
 # Logs
 # ----
 
-def Opt.blocks(o: Dr.Opt) -> List<&2, Fl.Block>:
-  match o:
-    case Dr.Opt{bs, _}:
-      bs
-
-# the blocks of the side s of the def with the code d, when the optimizer takes all
-# its decisions from the log lg: Some{} when these are the ones that it asks for, no
-# more and no less. A log None{} says that the def has its plain code
-def Side.replay(s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Maybe<&2, List<&2, Fl.Block>>:
-  match s lg:
-    case Nt.Side.call{} Some{cs}:
-      Dr.Blocks.replayed(Dr.Def.calls(~Tune.limits(), d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Tune.limits(), Fc.Def.size(d))))
-    case Nt.Side.value{} Some{cs}:
-      Dr.Blocks.replayed(Dr.Def.values(~Tune.limits(), d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Tune.limits(), Fc.Def.size(d))))
-    case s0 _:
-      Some{Opt.blocks(Bd.Side.opt(~Tune.limits(), s0, 0n, ns, i, d))}
-
-# the object of the side s of the def d that the log lg gives
-def Known.replay(+kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, +d: Bk.Def) -> Maybe<&2, Ob.Obj>:
-  Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(~Tune.limits(), bs)),
-    Side.replay(s, lg, Bd.Scope.infos(Bd.Scope.of(~Tune.limits(), Bd.Def.names(d), Bd.Known.ifaces(kn))),
-      Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Bd.Def.code(Bd.Known.found(kn), Bd.Known.sigs(kn), d)))
-
-# Permutations of optimizer choice logs
-type Choices.Perm<-xs: List<&2, Dr.Choice>, -ys: List<&2, Dr.Choice>> is Data:
-  Choices.Perm.refl{e: {xs == ys : List<&2, Dr.Choice>}}
-  Choices.Perm.skip{x: Dr.Choice, a: List<&2, Dr.Choice>, b: List<&2, Dr.Choice>, ex: {xs == Con{x, a} : List<&2, Dr.Choice>}, ey: {ys == Con{x, b} : List<&2, Dr.Choice>}, p: Choices.Perm<a, b>}
-  Choices.Perm.swap{x: Dr.Choice, y: Dr.Choice, a: List<&2, Dr.Choice>, ex: {xs == Con{x, Con{y, a}} : List<&2, Dr.Choice>}, ey: {ys == Con{y, Con{x, a}} : List<&2, Dr.Choice>}}
-  Choices.Perm.trans{mid: List<&2, Dr.Choice>, p: Choices.Perm<xs, mid>, q: Choices.Perm<mid, ys>}
+def Known.replay(kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, d: Bk.Def) -> Maybe<&2, Ob.Obj>:
+  Logs.Known.replay(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, kn, s, lg, d)
 
 def Log.Perm(a: Maybe<&2, List<&2, Dr.Choice>>, b: Maybe<&2, List<&2, Dr.Choice>>) -> Data:
-  match a b:
-    case None{} None{}:
-      Unit
-    case Some{xs} Some{ys}:
-      Choices.Perm<xs, ys>
-    case _ _:
-      Empty
+  Logs.Log.Perm(a, b)
 
 # LAW, the log is the truth: there is a permutation lg of the log of the compile of a def
 # whose replay on the source of this def gives exactly the object that the compile made of it.

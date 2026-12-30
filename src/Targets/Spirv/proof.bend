@@ -19,3 +19,4 @@ import ./Build/proofs/plain_code.bend as PlainCode
 import ./Build/proofs/plain_frames.bend as PlainFrames
 import ./Build/proofs/status.bend as StatusProof
 import ./proofs/laws.bend as LawsProof
+import ./Build/proof.bend as BuildProof

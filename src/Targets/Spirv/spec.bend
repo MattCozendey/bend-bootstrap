@@ -12,6 +12,9 @@ import ./Model/impl.bend as Sv
 import ../../Session/impl.bend as Sn
 import ../shared/target.bend as T
 import ./Build/impl.bend as C
+import ./Code/impl.bend as Cd
+import ./tuning.bend as Tune
+import ../shared/log.bend as Logs
 
 # the memory that a SPIR-V run needs for the book p: Session.need plus 960 more bytes per node of p
 # (1024 bytes per node in all for the fixed-width shader bytecode and frame buffers)
@@ -53,3 +56,7 @@ law right:
   for +n: Nat
   for +p: List<&2, Word(8n)>
   Right(C.Bytes.build(n, p), p)
+
+# The log recovers each symbolic body before relocation.
+law the_log_is_the_truth:
+  Logs.Truth(~Tune.limits(), ~List<&2, Cd.Body>, ~C.Obj.of)
